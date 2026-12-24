@@ -12,6 +12,10 @@ public class EarsHeard : MonoBehaviour
 
     public static float Air { get; set; }
 
+    TownHeard.Reaching reaches = TownHeard.Reaching.All;
+
+    public static TownHeard.Reaching Reaches => Instance != null ? Instance.reaches : TownHeard.Reaching.All;
+
     public static bool On => Instance != null;
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -61,6 +65,7 @@ public class EarsHeard : MonoBehaviour
         Ahead = new Vector2(ahead.x, ahead.z).normalized;
         var wind = water.weather.Wind;
         if (wind.sqrMagnitude > 0.01f) WindFrom = new Vector2(-wind.x, -wind.z).normalized;
+        reaches = TownHeard.Outside(ear);
         Look(ear, water.level);
         Voiced(ear);
         Answered();
@@ -80,15 +85,7 @@ public class EarsHeard : MonoBehaviour
         if (isles != null)
         {
             var flat = new Vector2(ear.x, ear.z);
-            float a = bearing * Mathf.PI * 2f / LandRound.Bearings;
-            float horizon = LandRound.Horizon(flat, ear.y, new Vector2(Mathf.Sin(a), Mathf.Cos(a)), isles.HeightAt, level, out float shore, out _);
-            seaLooked = Mathf.Max(seaLooked, LandRound.SeaOver(horizon, shore));
-            if (++bearing == LandRound.Bearings)
-            {
-                bearing = 0;
-                sea = seaLooked;
-                seaLooked = 0f;
-            }
+            if (LooksAtTheLand) Bearing(flat, ear.y, level, isles);
             if (GameClock.Reached(nextLand))
             {
                 nextLand = GameClock.Next(LandEvery);
@@ -105,6 +102,19 @@ public class EarsHeard : MonoBehaviour
         if (made.Like(played)) return;
         room.Now(made);
         played = made;
+    }
+
+    static bool LooksAtTheLand => GameClock.Frame % 2 == 0;
+
+    void Bearing(Vector2 flat, float high, float level, Islands isles)
+    {
+        float a = bearing * Mathf.PI * 2f / LandRound.Bearings;
+        float horizon = LandRound.Horizon(flat, high, new Vector2(Mathf.Sin(a), Mathf.Cos(a)), isles.HeightAt, level, out float shore, out _);
+        seaLooked = Mathf.Max(seaLooked, LandRound.SeaOver(horizon, shore));
+        if (++bearing < LandRound.Bearings) return;
+        bearing = 0;
+        sea = seaLooked;
+        seaLooked = 0f;
     }
 
     EarHit Cast(Vector3 ear, Vector3 way, float level, bool hut)
@@ -152,7 +162,7 @@ public class EarsHeard : MonoBehaviour
             p.longer = Mathf.Lerp(p.longer, p.longerWanted, EarPlace.Share(GameClock.Step));
             p.Ask(p.source.volume > 1e-4f ? Want(p, ear) : EarWant.Off);
         }
-        if (many == 0) return;
+        if (many == 0 || LooksAtTheLand) return;
         for (int k = 0; k < many; k++)
         {
             looked = (looked + 1) % Mathf.Max(Voices.Paths.Count, 1);
@@ -186,7 +196,7 @@ public class EarsHeard : MonoBehaviour
     {
         if (p.echoed) return p.echo;
         var bed = p.voice?.bed ?? p.bed;
-        if (bed != AllRound.None) return EarWants.Of(bed, Now, Ahead, Air);
+        if (bed != AllRound.None) return EarWants.Of(bed, Now, Ahead, Air).Times(bed is AllRound.Sea or AllRound.Wind ? 1f : Reaches.sky);
         if (p.voice != null && p.voice.onThings) return EarWants.OnThings(p.voice.from, Ahead, 1f, RainOn.Around, p.voice.topHz);
         if (p.far <= 0f) return EarWants.Own(1f);
         var at = p.source.transform.position;

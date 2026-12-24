@@ -11,6 +11,8 @@ Shader "Hidden/Boat/Tone Curve"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ NIGHT_EYE
+            #pragma multi_compile_fragment _ DARK_PLACES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
@@ -20,6 +22,19 @@ Shader "Hidden/Boat/Tone Curve"
             float _ToneWhiteSpread;
             float4 _SunsetBlue;
             float _LandOver;
+            #if defined(NIGHT_EYE)
+            float4 _NightEye;
+            static const float3 AsRodsSee = float3(0.62, 0.86, 1.5);
+
+            float3 WithoutColour(float3 c)
+            {
+                float bright = dot(c, float3(0.06, 0.62, 0.32));
+                return lerp(c, bright * AsRodsSee, _NightEye.x * (1.0 - smoothstep(_NightEye.y, _NightEye.z, bright)));
+            }
+            #endif
+            #ifdef DARK_PLACES
+            float _EyeOpens, _EyeBlackness;
+            #endif
             static const float LandTill = 2500.0, LandGone = 7000.0, WaterLine = 0.3;
             static const float Richer = 1.4, OverheadEased = 0.7, OverheadFrom = 0.05, OverheadWhole = 0.34;
 
@@ -53,6 +68,14 @@ Shader "Hidden/Boat/Tone Curve"
                     float3 spread = pow(max(c / max(max(c.r, max(c.g, c.b)), 1e-5), 1e-4), deepened * Richer * (1.0 - share));
                     c *= spread * max(pow(max(share, 1e-5), deepened * (1.0 - OverheadEased * Overhead(input.texcoord))), _SunsetBlue.w);
                 }
+                #if defined(NIGHT_EYE)
+                c = WithoutColour(c);
+                #endif
+                #ifdef DARK_PLACES
+                c *= _EyeOpens;
+                float dim = max(c.r, max(c.g, c.b));
+                c *= dim / max(dim + _EyeBlackness, 1e-5);
+                #endif
                 float m = max(c.r, max(c.g, c.b));
                 float k = _ToneKnee;
                 float held = m <= k ? m : k + (1.0 - k) * (1.0 - exp(-(m - k) / (1.0 - k)));

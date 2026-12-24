@@ -75,6 +75,25 @@ public sealed class HomeVillageLamps : MonoBehaviour
         glow.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
+    FireAfar afar;
+    Vector3 highest;
+    bool seenAfar;
+
+    public void SeenAfar()
+    {
+        if (!DarkNights.Switched || lamps.Count == 0) return;
+        seenAfar = true;
+        highest = lamps[0].at;
+        foreach (var (at, _) in lamps) if (at.y > highest.y) highest = at;
+    }
+
+    void Afar(bool burns, Camera cam)
+    {
+        if (!seenAfar || cam == null || Village.Instance is not { FlameMaterial: { } flame } || SkyInScene.Handed.InScene is not { } sky) return;
+        if (afar == null) afar = FireAfar.Hang(transform, highest, flame);
+        afar.Show(burns, highest, cam.transform, sky, (float)(GameClock.Now % 1000.0));
+    }
+
     void Emitted()
     {
         glows.Clear();
@@ -105,6 +124,7 @@ public sealed class HomeVillageLamps : MonoBehaviour
         using var cost = Cost.Of("HomeVillageLamps.LateUpdate");
         bool any = Asked();
         var cam = Camera.main;
+        Afar(any, cam);
         int near = any && cam != null ? Nearest(cam.transform.position) : 0;
         if (near > 0 && away[0] > within) (near, any) = (0, false);
         if (any) Glow();

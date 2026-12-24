@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The dark by ear</title>
+<link rel="stylesheet" href="dark.css">
+</head>
+<body>
+<main id="before">
+<h1>The dark by ear</h1>
+<p class="lead">Headphones on, eyes shut. Five and a half minutes, from the sea to a town that lies inside a mountain.</p>
+<p>Three times you will hear two pats on the rock. Then answer with a thumb, on the left or the right half of the screen.</p>
+<ol id="asked"></ol>
+<p class="small" id="level">Set it so that this breath is as loud as your own. <button id="breathe" type="button">A breath</button></p>
+<p><button id="go" type="button" disabled>Listening to the rock</button></p>
+</main>
+<section id="during" hidden aria-live="polite">
+<button class="half" id="left" type="button"><span></span></button>
+<button class="half" id="right" type="button"><span></span></button>
+<p id="ask"></p>
+<button id="leave" type="button">Stop</button>
+</section>
+<section id="after" hidden>
+<h2>Where you were</h2>
+<ol id="told"></ol>
+<h2>The way in, to scale</h2>
+<p>Touch a place and take one step there.</p>
+<div id="roll"><canvas id="map" role="img" aria-label="The way in from the side: sea cave, dive, crawl, crack, shaft, and the great hall with its lake."></canvas></div>
+<div id="places"></div>
+<p><button id="light" type="button">The ledge, in the hour of the light</button></p>
+<p><button id="again" type="button">Once more from the sea</button></p>
+<details><summary>Whose recordings</summary><ul id="credits"></ul></details>
+</section>
+<script type="module" src="page.js"></script>
+</body>
+</html>

@@ -17,7 +17,7 @@ public sealed class ValleyCellLook
     readonly int side;
     readonly Dictionary<int, byte[]> kept = new Dictionary<int, byte[]>();
     readonly Dictionary<int, List<int>> burning = new Dictionary<int, List<int>>(), smoking = new Dictionary<int, List<int>>();
-    readonly HashSet<int> drying = new HashSet<int>(), ageing = new HashSet<int>();
+    readonly HashSet<int> drying = new HashSet<int>(), ageing = new HashSet<int>(), pools = new HashSet<int>();
     readonly Dictionary<int, int[]> scorchedSince = new Dictionary<int, int[]>();
     readonly SortedSet<int> marked = new SortedSet<int>();
     readonly List<(int cx, int cy)> changed = new List<(int cx, int cy)>();
@@ -51,6 +51,15 @@ public sealed class ValleyCellLook
     }
 
     public int Marked => marked.Count;
+
+    public bool Quiet => marked.Count == 0 && !AnyAwake(burning.Keys) && !AnyAwake(smoking.Keys) && !AnyAwake(drying) && !AnyAwake(ageing) && !AnyAwake(pools);
+
+    bool AnyAwake(IEnumerable<int> chunks)
+    {
+        foreach (int k in chunks)
+            if (chem.world.IsActive(k % side, k / side)) return true;
+        return false;
+    }
 
     static readonly Func<bool> Never = () => false;
 
@@ -122,7 +131,7 @@ public sealed class ValleyCellLook
         var w = chem.world;
         int tick = w.Tick, damp = w.Rules.Sim.DampTicks, k = Key(cx, cy);
         var cells = w.ChunkCells(cx, cy);
-        bool wet = false;
+        bool wet = false, pooled = false;
         burningScratch.Clear();
         smokingScratch.Clear();
         int x0 = cx << Chunks.Shift, y0 = cy << Chunks.Shift;
@@ -132,11 +141,14 @@ public sealed class ValleyCellLook
             int x = x0 + (i & Chunks.Mask), y = y0 + (i >> Chunks.Shift);
             var made = ValleyCells.Of(chem.cells.ground.LookOf(x, y));
             wet |= Pack(c, made, tick, damp, ash, smoke, scratch, i * Channels);
+            pooled |= made.water == 0 && c.Water > 0;
             if (c.Fire > 0) burningScratch.Add(i);
             if (c.Gas == smoke && c.GasAmt > 0) smokingScratch.Add(i);
         }
         if (wet) drying.Add(k);
         else drying.Remove(k);
+        if (pooled) pools.Add(k);
+        else pools.Remove(k);
         if (Age(k, tick)) ageing.Add(k);
         else ageing.Remove(k);
         BurningCount += Keep(burning, k, burningScratch);

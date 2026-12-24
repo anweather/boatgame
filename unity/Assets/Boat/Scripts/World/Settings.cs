@@ -17,6 +17,9 @@ public static class Settings
     public static int Width, Height;
     public static int Detail = DetailDefault;
     public static bool DetailGiven, CloudsKeptLight;
+
+    public static bool LowDetail => Detail <= 0;
+
     public const int NoRungKept = -1;
     public static int PictureSize, PictureRung = NoRungKept;
     public static string PictureKeptFor = "";
@@ -59,7 +62,7 @@ public static class Settings
         Width = Mathf.Clamp(GameFolder.GetInt(Key + "width", 0), 0, 16384);
         Height = Mathf.Clamp(GameFolder.GetInt(Key + "height", 0), 0, 16384);
         if (Width < 320 || Height < 200) Width = Height = 0;
-        Detail = Mathf.Clamp(GameFolder.GetInt(Key + "detail", DetailDefault), 0, 2);
+        (Detail, DetailGiven) = DetailAsked(CommandLine.Given);
         CloudsKeptLight = GameFolder.GetInt(Key + "cloudsLight", 0) != 0;
         PictureSize = GameFolder.GetInt(Key + "picture", 0);
         PictureRung = GameFolder.GetInt(Key + "pictureRung", NoRungKept);
@@ -81,11 +84,13 @@ public static class Settings
             Save();
             Debug.Log($"SETTINGS kept: a window {sw}x{sh}");
         }
+    }
+
+    public static (int detail, bool given) DetailAsked(string[] args)
+    {
         int i = System.Array.IndexOf(args, "-detail");
-        DetailGiven = false;
-        if (i < 0 || i + 1 >= args.Length || !int.TryParse(args[i + 1], out int d)) return;
-        DetailGiven = true;
-        Detail = Mathf.Clamp(d, 0, 2);
+        bool given = i >= 0 && i + 1 < args.Length && int.TryParse(args[i + 1], out _);
+        return (Mathf.Clamp(given ? int.Parse(args[i + 1]) : GameFolder.GetInt(Key + "detail", DetailDefault), 0, 2), given);
     }
 
     public static void Save()

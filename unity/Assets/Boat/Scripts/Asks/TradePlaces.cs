@@ -49,7 +49,13 @@ public static class TradePlaces
     public const int Pegs = 8, PegsARow = 4;
     public const float PegPitch = 0.42f, TopPeg = 1.68f, LowPeg = 1.26f, PegOut = 0.11f, ReachesToken = 0.17f, TokenSize = 1.5f, CoinSize = 1.6f;
     public const float CounterUp = 0.83f, StallBack = 0.25f, StallFront = 1.05f, StallHalf = 1.5f, PricesAt = 0.93f, ThingsAt = 0.55f, PostBlock = 0.36f;
-    public const float Beside = 0.4f, CoinsRound = 0.13f;
+    public const float Beside = 0.4f, CoinsRound = 0.13f, NearStallKeptWithin = 700f;
+
+    public static bool StandsNear(bool raisedHere, bool keeper, float nearestOfTheCrew)
+    {
+        if (raisedHere) return true;
+        return keeper && nearestOfTheCrew < NearStallKeptWithin;
+    }
 
     public static readonly TradeMat Giving = new(new Vector3(-0.55f, 0.02f, 1.45f), 1.9f, 1.5f);
     public static readonly TradeMat Trading = new(new Vector3(0f, 0.02f, 1.72f), 1.8f, 1f);

@@ -15,7 +15,8 @@ static const float SilverFacing = 0.85, SilverFringe = 6.0, SilverFringeFocus = 
 
 float3 Silvered(float3 c)
 {
-    return SilverTinted(c, Silver);
+    [branch] if (Silver > 0.0) c = SilverTinted(c, Silver);
+    return c;
 }
 
 float3 SilverSky(float3 d, float3 moon, float3 c)

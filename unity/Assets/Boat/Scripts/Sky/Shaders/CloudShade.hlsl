@@ -13,6 +13,7 @@ static const uint DiscParts = 256, DiscSide = 16;
 float ThroughToward(float3 p, float3 sun, float within)
 {
     float depth = 0.0, height = _CloudBase + 80.0, step = 260.0;
+    LandCloudsOnRay = LandCloudsAlong(p.xz, sun.xz);
     [loop] for (int j = 0; j < 7; j++)
     {
         depth += DensityAlone(p + sun * ((height + step * within - p.y) / sun.y), true) * step / sun.y;

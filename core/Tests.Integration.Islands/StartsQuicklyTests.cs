@@ -12,7 +12,7 @@ using UnityEngine;
 public class StartsQuicklyTests
 {
     const int Jungle = 537460720;
-    const string Rock = "4a12b3a721895e1b";
+    const string Rock = "aad653652d6a39fe";
     const double MegabytesThrough = 381, TimesThePlainSum = 16;
     const int BlocksFathomed = 3693, TilesHeld = 933;
 
@@ -75,6 +75,7 @@ public class StartsQuicklyTests
 
     static string PrintOf(RaisedIsland island)
     {
+        MadeWhole.Fill(island);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         void Bits<T>(T[] all) where T : struct
         {
@@ -139,6 +140,19 @@ public class StartsQuicklyTests
         Assert.IsTrue(Raised(plan).Of<BrokenCliffsStep.Made>().read, "a file cut short is not made again");
         WorkKept.CodeFrom(() => "the tests, a version on");
         Assert.IsFalse(Raised(plan).Of<BrokenCliffsStep.Made>().read, "another version's file");
+    }
+
+    [Test]
+    public void AFullDiskIsNotFilledFurtherByHalfFiles()
+    {
+        RockKept.Folder = folder;
+        for (int start = 0; start < 3; start++)
+            RockKept.Write("a rock", w =>
+            {
+                w.Write(new byte[300000]);
+                throw new IOException("There is not enough space on the disk.");
+            });
+        Assert.IsEmpty(Directory.GetFiles(folder), "nothing of what could not be written whole");
     }
 
     [Test]

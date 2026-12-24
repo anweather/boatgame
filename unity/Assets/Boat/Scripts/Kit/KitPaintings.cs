@@ -174,6 +174,8 @@ public static class KitPaintings
         { CityLooks.StoodOld, TimberPaint.Stood("stood-old", CityLooks.OldPlank) },
         { CityLooks.StoodWhite, TimberPaint.Stood("stood-white", CityLooks.WhiteBoard) },
         { CityLooks.StoodOchre, TimberPaint.Stood("stood-ochre", CityLooks.OchreBoard) },
+        { CityLooks.StoodBlue, TimberPaint.Stood("stood-blue", CityLooks.BlueBoard) },
+        { CityLooks.StoodGreen, TimberPaint.Stood("stood-green", CityLooks.GreenBoard) },
         { CityLooks.LogWallFresh, TimberPaint.LogWall("logs-fresh", CityLooks.Log) },
         { CityLooks.LogWallOld, TimberPaint.LogWall("logs-old", CityLooks.OldLog) },
         { CityLooks.LogWallGrey, TimberPaint.LogWall("logs-grey", CityLooks.GreyLog) },
@@ -214,6 +216,7 @@ public static class KitPaintings
         { CityLooks.DeckWoodTrod, AboardPaint.Wood("deck-wood-trod", CityLooks.WornPlank, CityLooks.OldPlank, CityLooks.GreyLog, 0.35f, 0.16f, CityLooks.ShipTrodden, 0.72f) },
         { CityLooks.QuayStone, RockPaint.DarkBlocks("quay-stone") },
         { CityLooks.WreckPlank, WreckPaint.Planks("wreck-planks") },
+        { CityLooks.HomeFire, FlamePaint.Tongue("home-fire") },
         { CityLooks.DeadCoral, WreckPaint.Coral("dead-coral") },
         { CityLooks.MarketBoards, TidePaint.Boards("market-boards", CityLooks.OldPlank, CityLooks.WornPlank, 0.06f, CityLooks.In("birdmount", "scrub"), 0.2f, 0.3f) },
         { CityLooks.CrownTop, GrownPaint.Crowned("crown-top", 0.84f, 9921, CityLooks.Flame) },
@@ -245,8 +248,8 @@ public static class KitPaintings
 
     public static IEnumerable<string> Looks => byLook.Keys;
 
-    public static IEnumerable<KitPainting> All => byLook.Values;
     public static void Hand(string look, KitPainting painting) => byLook = new Dictionary<string, KitPainting>(byLook) { [look] = painting };
+    public static IEnumerable<KitPainting> All => byLook.Values;
 
     static readonly HashSet<string> aboard = new() { CityLooks.LaidLine, CityLooks.RaftLog, CityLooks.RaftLogWet, CityLooks.RaftPole, CityLooks.RoofLeaf, CityLooks.RoofHem, CityLooks.RoofThatch, CityLooks.RoofUnder, CityLooks.SplitFish, CityLooks.RaftMat, CityLooks.RaftMatWorn, CityLooks.ThrownClay, CityLooks.SackCloth, CityLooks.WrapRed, CityLooks.WrapBlue, CityLooks.WaterCask, CityLooks.DeckWood, CityLooks.DeckWoodTrod };
 

@@ -61,5 +61,5 @@ children, solid boards and the harbour's water are the cap town's own clips. Fro
 
 1. The carriers' calls are a made voice, and may sound like one.
 2. The listening page stands on fifteen boxes, not on the quarter as built, and there no house dulls what is behind it.
-3. The game itself does not give a town its wind yet: Unity's `TownSound` hands over no `air`, so there the wind's sounds would stay at their middle.
+3. In the game (`Resources/TownSound/peak-hanging.json`, laid by `tools/sound/in-play/lay.mjs`) the wind is worked out from what is solid there (`TownInEarshot`); no Unity has played it: `../../studies/414-the-cities-heard/README.md`.
 4. The crown (2,450 m and up) has no sounds of its own yet but the nets.

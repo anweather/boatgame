@@ -22,7 +22,6 @@ public sealed class BoatSails
     readonly SailTrim.Shape trimShape = new();
     readonly SailShape.Hang hang = new();
     readonly HashSet<Mesh> stillFurled = new();
-
     public float Posed { get; set; } = float.NaN;
 
     static readonly bool Tucks = CommandLine.Has(SailShape.TuckedFlag);

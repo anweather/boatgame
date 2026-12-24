@@ -22,6 +22,7 @@ public sealed class BoatOnSand
     {
         this.boat = boat;
         rules = new PulledUp(boat.design);
+        seaAt = p => asked.HeightAt(new Vector3(p.x, 0f, p.y));
     }
 
     public bool Able => PulledUp.On && PulledUp.Can(boat.design);
@@ -63,7 +64,16 @@ public sealed class BoatOnSand
         return (SolidTrunks.Out(p) - p).sqrMagnitude > 1e-4f;
     }
 
-    PulledUp.Sand Sand(ISea sea) => new(Bed, p => sea.HeightAt(new Vector3(p.x, 0f, p.y)), sea.Level, rules.Floats(boat.Hull.Water, boat.Body.mass), Blocked);
+    static readonly System.Func<Vector2, float> bed = Bed;
+    static readonly System.Func<Vector2, bool> blocked = Blocked;
+    readonly System.Func<Vector2, float> seaAt;
+    ISea asked;
+
+    PulledUp.Sand Sand(ISea sea)
+    {
+        asked = sea;
+        return new(bed, seaAt, sea.Level, rules.Floats(boat.Hull.Water, boat.Body.mass), blocked);
+    }
 
     public bool Step(ISea sea, float dt)
     {
@@ -99,7 +109,7 @@ public sealed class BoatOnSand
             body.AddForce(pull);
             body.AddForce(push, ForceMode.Acceleration);
             body.AddTorque(Vector3.up * turn, ForceMode.Acceleration);
-            if (rules.GoesRound(alone, boat.Afloat.Aground, SwimmerNear(body.position), sea.Level - Bed(Flat(body.position)), dt)) SetOff(sea);
+            if (rules.GoesRound(alone, boat.Afloat.Aground, SwimmerNear(body.position), Flat(body.position), sand, dt)) SetOff(sea);
         }
         else Hold(rules.At, rules.Turned, sea, dt);
         tugs += (ushort)(rules.Tugs - tugsWere);

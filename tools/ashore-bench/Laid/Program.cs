@@ -32,6 +32,14 @@ public static class Program
             HomeMap.Said(int.Parse(args[1]), args[2]);
             return 0;
         }
+        if (args[0] == "sheet")
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var made = IslandSprayPaint.Sheet(Enum.Parse<LeafSheet>(args[1]));
+            Console.WriteLine($"{args[1]}: painted in {clock.Elapsed.TotalSeconds:0.00} s");
+            SheetTo(args[2], made);
+            return 0;
+        }
         if (args[0] == "life")
         {
             foreach (string one in args.Skip(1)) AnimalsCounted.Said(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]));
@@ -39,13 +47,20 @@ public static class Program
         }
         if (args[0] == "counts")
         {
-            foreach (string one in args.Skip(1))
-                foreach (bool plants in new[] { false, true }) Costs.IslandSaid(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]), plants);
+            foreach (string one in args.Skip(1).Where(a => a != "--cut-leaves"))
+                foreach (bool cut in args.Contains("--cut-leaves") ? new[] { false, true } : new[] { false }) Costs.IslandSaid(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]), true, cut);
+            if (args.Contains("--cut-leaves")) return 0;
+            foreach (string one in args.Skip(1)) Costs.IslandSaid(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]), false);
             return 0;
         }
         if (args[0] == "flora")
         {
             FloraFound(int.Parse(args[1]), int.Parse(args[2]));
+            return 0;
+        }
+        if (args[0] == "cities")
+        {
+            FarScene.Cities(int.Parse(args[1]));
             return 0;
         }
         if (args[0] == "legends")
@@ -54,6 +69,7 @@ public static class Program
             return 0;
         }
         GorgeSwitch.On = args.Contains("--gorge");
+        GorgeLaid.Dark = args.Contains("--dark");
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();
         BrokenCliffsStep.On = args.Contains("--cliffs");
@@ -63,16 +79,38 @@ public static class Program
         int seed = int.Parse(args[2]);
         var asked = args[4].Split(',');
         var view = new View { fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f), hour = Number(args, "hour", 10f), day = (long)Number(args, "day", 4f), rate = Number(args, "rate", 10f), film = (int)Number(args, "film", 1f), animals = Word(args, "animals"), beasts = Word(args, "beasts"), look = Word(args, "look"), crew = Word(args, "crew"), leaf = Number(args, "leaf", 0f), sunUp = Number(args, "sun-up", 1f), sunWay = new Vector3(Number(args, "sun-x", -1f), Number(args, "sun-up", 1f), Number(args, "sun-z", 0f)) };
+        if (args[0] == "far")
+        {
+            FarScene.Again(folder, seed, args[3], args.Contains("--plants"));
+            return 0;
+        }
         if (args[0] == "film")
         {
             var film = new Film { shot = args[4], from = Number(args, "from", 0f), rate = Number(args, "rate", 8f), frames = (int)Number(args, "frames", 1f), which = (int)Number(args, "passing", 0f) };
             Scene.Write(folder, seed, IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])), film.Asked, view, true, film);
             return 0;
         }
+        HomeFall.On = args.Contains("--home-fall");
+        CutLeaves.On = args.Contains("--cut-leaves");
+        TroddenLook.Shown = args.Contains("--trodden");
+        UnderfootLook.On = args.Contains("--underfoot");
+        if (CutLeaves.On)
+        {
+            var own = args[3] is "cay" or "near" or "home" ? null : IslandLeaves.Of(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])).recipe.biome.id);
+            Stands.Sheet = own;
+            if (own is { } sheet) SheetTo(Path.Combine(folder, $"sprays{Stand.OwnSheet}.f32"), IslandSprayPaint.Sheet(sheet));
+            for (int k = 0; k < CutLeaves.Sheets; k++) SheetTo(Path.Combine(folder, $"sprays{k}.f32"), SprayPaint.Sheet(k));
+        }
         if (args[3] is "cay" or "near") PlaceScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
         else if (args[3] is "home" or "forest") HomeScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
         else Scene.Write(folder, seed, IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])), asked, view, args.Contains("--plants"));
         return 0;
+    }
+
+    static void SheetTo(string file, Color[][] mips)
+    {
+        using var into = File.Create(file);
+        foreach (var mip in mips) into.Write(MemoryMarshal.AsBytes<Color>(mip));
     }
 
     static string Word(string[] args, string name)

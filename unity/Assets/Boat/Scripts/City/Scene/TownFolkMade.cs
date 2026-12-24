@@ -3,7 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The people of a place at one hour made off the main thread as plain shapes, for TownFolkShown to draw: those who stand, sit and work in one lot, and those who walk as so many steps of one stride, a step's shape made once for everybody of the same dress and size (Dresses) and laid under each; each corner's place across the hour's own small palette beside it. Who draws a body is the place's to say (MadePlace.body).
+// The people of a place at one hour made off the main thread as plain shapes, for TownFolkShown to draw: those who stand, sit and work in one lot, and those who walk as so many steps of one stride, a step's shape made once for everybody of the same dress and size (Dresses) and laid under each; each corner's place across the hour's own small palette beside it. Where people talk, whoever stands can be taken out of the one lot (Without) and turned by themselves (Own), and has a second shape with a hand held out (handsOut). Who draws a body is the place's to say (MadePlace.body).
+public struct TownStoodOne
+{
+    public Vector3 at;
+    public float turn, tall;
+    public PlacePose pose;
+    public bool here, walks;
+}
+
 public sealed class TownFolkMade
 {
     public const int Phases = 12, Dresses = 12;
@@ -17,24 +25,28 @@ public sealed class TownFolkMade
 
     public readonly Shape still;
     public readonly PlacePerson[] standing;
+    public readonly List<(PlacePerson who, int vertices, int triangles)> from = new();
+    public readonly Dictionary<int, Shape> handsOut = new();
     public readonly List<(TownStroll stroll, Shape[] steps)> walkers = new();
     public readonly List<Color> palette = new();
 
     public static PlacePerson Dressed(PlacePerson p) => new(Vector3.zero, 0f, p.pose, p.number % Dresses, p.Young ? 1.12f : 1.7f, p.cloth, p.old, p.dress);
 
-    public TownFolkMade(MadePlace place, IReadOnlyList<TownPerson> folk)
+    public TownFolkMade(MadePlace place, IReadOnlyList<TownPerson> folk, bool talks = false, Func<PlacePerson, PlacePerson> handOut = null)
     {
         var standing = folk.Where(f => !f.Walks).ToArray();
         this.standing = standing.Select(f => f.who).ToArray();
         var walking = folk.Where(f => f.Walks).ToArray();
         var dress = walking.Select(w => Dressed(w.who)).GroupBy(Key).ToDictionary(g => g.Key, g => g.First());
         var keys = dress.Keys.ToArray();
-        var skins = new PersonSkins[keys.Length * Phases + standing.Length];
+        var gives = talks ? standing.Where(f => Upright(f.who)).Select(f => f.who).ToArray() : Array.Empty<PlacePerson>();
+        int stood = keys.Length * Phases, all = stood + standing.Length;
+        var skins = new PersonSkins[all + gives.Length];
         LowWork.For(0, skins.Length, i =>
         {
             skins[i] = new PersonSkins();
-            if (i < keys.Length * Phases) place.body(dress[keys[i / Phases]], skins[i], 2f * Mathf.PI * (i % Phases) / Phases);
-            else place.body(standing[i - keys.Length * Phases].who, skins[i], float.NaN);
+            if (i < stood) place.body(dress[keys[i / Phases]], skins[i], 2f * Mathf.PI * (i % Phases) / Phases);
+            else place.body(i < all ? standing[i - stood].who : HandOut(handOut != null ? handOut(gives[i - all]) : gives[i - all]), skins[i], float.NaN);
         });
         var looks = new Dictionary<string, int>();
         foreach (var (look, skin) in skins.SelectMany(s => s.all))
@@ -46,9 +58,45 @@ public sealed class TownFolkMade
         var steps = new Shape[keys.Length * Phases];
         LowWork.For(0, steps.Length, i => Lay(steps[i] = new Shape(), skins[i], looks));
         still = new Shape();
-        for (int i = steps.Length; i < skins.Length; i++) Lay(still, skins[i], looks);
+        for (int i = stood; i < all; i++)
+        {
+            from.Add((standing[i - stood].who, still.vertices.Count, still.triangles.Count));
+            Lay(still, skins[i], looks);
+        }
+        for (int i = all; i < skins.Length; i++) Lay(handsOut[gives[i - all].number] = new Shape(), skins[i], looks);
         var of = Enumerable.Range(0, keys.Length).ToDictionary(k => keys[k], k => steps.Skip(k * Phases).Take(Phases).ToArray());
         foreach (var w in walking) walkers.Add((new TownStroll(w), of[Key(Dressed(w.who))]));
+    }
+
+    public static bool Upright(PlacePerson p) => !p.Young && p.pose is PlacePose.Stand or PlacePose.Wave or PlacePose.Give or PlacePose.Reach or PlacePose.Work;
+
+    static PlacePerson HandOut(PlacePerson p) => new(Vector3.zero, 0f, PlacePose.HandOut, p.number, p.tall, p.cloth, p.old, p.dress);
+
+    public Shape Own(int k)
+    {
+        var (who, first, tri) = from[k];
+        int until = k + 1 < from.Count ? from[k + 1].vertices : still.vertices.Count, end = k + 1 < from.Count ? from[k + 1].triangles : still.triangles.Count;
+        var back = Quaternion.Euler(0f, -who.turn, 0f);
+        var own = new Shape();
+        for (int i = first; i < until; i++)
+        {
+            own.vertices.Add(back * (still.vertices[i] - who.at));
+            own.normals.Add(back * still.normals[i]);
+            own.uvs.Add(still.uvs[i]);
+        }
+        for (int i = tri; i < end; i++) own.triangles.Add(still.triangles[i] - first);
+        return own;
+    }
+
+    public List<int> Without(ICollection<int> numbers)
+    {
+        var left = new List<int>(still.triangles.Count);
+        for (int k = 0; k < from.Count; k++)
+        {
+            int end = k + 1 < from.Count ? from[k + 1].triangles : still.triangles.Count;
+            if (!numbers.Contains(from[k].who.number)) left.AddRange(still.triangles.GetRange(from[k].triangles, end - from[k].triangles));
+        }
+        return left;
     }
 
     static (PlacePose, int, bool, bool, Color?, PersonDress?) Key(PlacePerson p) => (p.pose, p.number, p.Young, p.old, p.cloth, p.dress);

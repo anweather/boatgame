@@ -85,9 +85,9 @@ public static class OverPicture
             var near = renderGraph.CreateTexture(desc);
             (desc.width, desc.height, desc.name) = (Mathf.Max(1, across / 16), Mathf.Max(1, down / 16), "Round behind the words");
             var wide = renderGraph.CreateTexture(desc);
-            renderGraph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(picture, near, brightest, brightestPass), "Behind the words");
-            renderGraph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(near, wide, brightest, brightestPass), "Round behind the words");
-            using var builder = renderGraph.AddRasterRenderPass<Data>("Words over the picture", out var data);
+            renderGraph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(picture, near, brightest, brightestPass), "Behind the words", file: nameof(OverPicture));
+            renderGraph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(near, wide, brightest, brightestPass), "Round behind the words", file: nameof(OverPicture));
+            using var builder = renderGraph.AddRasterRenderPass<Data>("Words over the picture", out var data, file: nameof(OverPicture));
             (data.near, data.wide, data.place, data.dot) = (near, wide, eye.camera.transform.localToWorldMatrix, new Vector4(1f / across, 1f / down));
             builder.UseTexture(near);
             builder.UseTexture(wide);

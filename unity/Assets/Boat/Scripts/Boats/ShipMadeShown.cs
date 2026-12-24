@@ -77,6 +77,7 @@ public sealed class ShipMadeShown
             pennants[m.index] = flies;
         }
         lamps.Under(root);
+        DarkPlaces.Take(this);
         shown.Clear();
         making.Clear();
         worked = null;
@@ -99,6 +100,7 @@ public sealed class ShipMadeShown
             wanted = false;
             var dress = story.Dress();
             worked = Task.Run(() => Worked(dress));
+            DarkPlaces.Give(this, () => ShipMadeDark.Laid(dress), p => root != null ? root.InverseTransformPoint(p) : p);
         }
         if (worked != null && (worked.IsCompleted || atOnce))
         {
@@ -133,7 +135,7 @@ public sealed class ShipMadeShown
         }
         if (skin < p.skins.Count)
         {
-            var r = KitDrawn.Skin(into.root.transform, p.name, p.skins[skin], false);
+            var r = KitDrawn.Skin(into.root.transform, p.name, p.skins[skin], false, homely: false);
             if (r != null)
             {
                 r.forceRenderingOff = true;

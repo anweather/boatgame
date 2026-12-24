@@ -5,7 +5,7 @@
 #ifndef BOAT_OPEN_SKIES
 #define BOAT_OPEN_SKIES
 
-static float DampRound = 0.0, GreyRound = 0.0, OpensHere = 0.0;
+static float DampRound = 0.0, GreyRound = 0.0, OpensHere = 0.0, OpensLevel = 0.0, OpensCommon = 0.0, SplitHere = 0.0;
 static const float RoundMip = 3.0, OpensFrom = 0.3, OpensOwn = 0.4, OpensOwnMost = 0.03, OpensGreyFrom = 0.2, OpensGreyGone = 0.35, OpensAbove = 2500.0;
 static const float OpensFairTill = 0.57, OpensDampFrom = 0.61, OpensLess = 0.29;
 static const float OpensTill = 0.64, OpensCloses = 2.4, SplitFrom = 0.44, SplitWhole = 0.62, SplitShare = 0.5, SplitLower = 0.5, SplitScale = 0.6;
@@ -24,15 +24,13 @@ float OpensUnder(float overcast, float damp)
 
 float HeapsAir(float air)
 {
-    float past = max(DampRound - OpensFrom, 0.0), closing = max(DampRound - OpensTill, 0.0);
-    float level = min(DampRound, OpensFrom) + past * OpensLess + closing * closing * OpensCloses;
-    float opened = clamp(level * _CloudCoverage + min((air - DampRound * _CloudCoverage) * OpensOwn, OpensOwnMost), 0.0, air);
+    float opened = clamp(OpensLevel + min((air - OpensCommon) * OpensOwn, OpensOwnMost), 0.0, air);
     return lerp(air, opened, OpensHere);
 }
 
 float HeapsSplit()
 {
-    return smoothstep(SplitFrom, SplitWhole, DampRound) * OpensHere;
+    return SplitHere;
 }
 
 float3 RoundOf(float4 round)
@@ -45,6 +43,10 @@ void RoundIs(float3 round)
     DampRound = round.x;
     OpensHere = round.y;
     GreyRound = round.z;
+    float past = max(DampRound - OpensFrom, 0.0), closing = max(DampRound - OpensTill, 0.0);
+    OpensLevel = (min(DampRound, OpensFrom) + past * OpensLess + closing * closing * OpensCloses) * _CloudCoverage;
+    OpensCommon = DampRound * _CloudCoverage;
+    SplitHere = smoothstep(SplitFrom, SplitWhole, DampRound) * OpensHere;
 }
 
 float FairVeils(float3 d, float3 camera)

@@ -52,4 +52,39 @@ public class FogPlansTogetherTests
         foreach (var (i, j, g, plan) in Fog.PlansKnownAround(Seed, places[0], pace.Weather(world), pace))
             Assert.That(plan.start, Is.EqualTo(Fog.PlanAlone(Seed, i, j, g, pace).start));
     }
+
+    [Test]
+    public void FogWhosePlansAreKnownIsAskedTheSameHundredsOfTimesAFrameAndLeavesNoGarbage()
+    {
+        var pace = PaceSettings.Default;
+        var other = pace;
+        other[Fog.FogDays] = 2f;
+        int thick = 0;
+        for (int k = 0; k < 120; k++)
+        {
+            var at = World.HomeCentre + new Vector2(900f * (k % 11), -700f * (k % 7));
+            double when = pace.DaySeconds * (1.0 + 0.07 * k);
+            foreach (var asked in new[] { pace, other })
+            {
+                Fog.PlanAround(Seed, at, when, asked, 0f);
+                var together = Fog.At(Seed, at, when, asked);
+                var known = Fog.AtKnown(Seed, at, when, asked, 0f);
+                Assert.AreEqual((together.fog, together.haze, together.ease, together.why, together.deep), (known.fog, known.haze, known.ease, known.why, known.deep));
+                if (together.fog > 0f) thick++;
+            }
+        }
+        Assert.Greater(thick, 0, "some of them stood in fog");
+        var here = World.HomeCentre;
+        double now = pace.DaySeconds * 2.0;
+        void Ask()
+        {
+            Fog.Known(Seed, here, now, pace, 0f);
+            Fog.AtKnown(Seed, here, now, pace, 0f);
+            Fog.At(Seed, here, now, pace);
+        }
+        for (int k = 0; k < 40; k++) Ask();
+        long made = System.GC.GetAllocatedBytesForCurrentThread();
+        for (int k = 0; k < 100; k++) Ask();
+        Assert.Less(System.GC.GetAllocatedBytesForCurrentThread() - made, 2000);
+    }
 }

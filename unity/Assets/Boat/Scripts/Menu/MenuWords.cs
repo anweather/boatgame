@@ -52,7 +52,7 @@ public static class MenuWords
         : "Move  <b>WASD</b>      Look  <b>mouse</b>      Run  <b>Shift</b>\n" +
           "Jump  <b>Space</b>      Rest  <b>C</b>\n" +
           "Hands  <b>left and right mouse</b>: hold one down to take hold with that hand, let go to drop\n" +
-          "Raise an open hand  <b>middle mouse</b>, held, with your hands empty: a greeting, and somebody near may answer\n" +
+          "Raise an open hand  <b>middle mouse</b> or <b>E</b>, held, with your hands empty: a greeting, and somebody near may answer\n" +
           "What you hold decides what WASD does. To throw, close the other, empty hand to wind up, then let go.\n" +
           "Menu  <b>Esc</b>      Mute your voice  <b>M</b>\n" +
           NoteKept("");

@@ -6,12 +6,13 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
-// Turns the game's plain C# into one JavaScript module for the page. Usage: turner <repository> <out.js> <type[:member,member]>... [--with <file.cs>]... [--stay] [--small (names of one or two letters)] [--apart (small structs of numbers taken apart: longer, and several times as fast)]. It reads the very files under unity/Assets/Boat/Scripts and core/UnityMath, writes only what the asked types reach, and refuses, by file and line, whatever it does not know. With --stay it keeps everything read, says which numbers may be turned (Numbers.cs), and turns again for each line it is told: {"read": [files changed on disk], "tries": [{"file", "at", "was", "now"}]}, the numbers tried in place of those in the files, which it never writes.
+// Turns the game's plain C# into one JavaScript module for the page. Usage: turner <repository> <out.js> <type[:member,member]>... [--with <file.cs>]... [--stay] [--small (names of one or two letters)] [--apart (small structs of numbers taken apart: longer, and several times as fast)]. It reads the very files under unity/Assets/Boat/Scripts and core/UnityMath, writes only what the asked types reach, and refuses, by file and line, whatever it does not know, or with --still says which of the files listed in <out.js> are no longer turned whole (Still.cs), in a few seconds when the files changed are named in place of the types and nothing in them is refused that was not before (--was: a folder of them as they were). With --stay it keeps everything read, says which numbers may be turned (Numbers.cs), and turns again for each line it is told: {"read": [files changed on disk], "tries": [{"file", "at", "was", "now"}]}, the numbers tried in place of those in the files, which it never writes.
 var stay = args.Contains("--stay");
 var with = args.Select((a, i) => a == "--with" ? Path.GetFullPath(args[i + 1]) : null).Where(f => f != null).ToArray();
-var rest = args.Where((a, i) => !a.StartsWith("--") && (i == 0 || args[i - 1] != "--with")).ToArray();
+var rest = args.Where((a, i) => !a.StartsWith("--") && (i == 0 || args[i - 1] is not ("--with" or "--was"))).ToArray();
 string root = Path.GetFullPath(rest[0]), to = Path.GetFullPath(rest[1]);
 var asked = rest.Skip(2).ToArray();
+var still = args.Contains("--still");
 Writer.Shortly = args.Contains("--small");
 Writer.TakesApart = args.Contains("--apart");
 var clock = Stopwatch.StartNew();
@@ -28,6 +29,35 @@ var place = Path.GetDirectoryName(typeof(object).Assembly.Location);
 var known = new[] { "System.Private.CoreLib", "System.Runtime", "System.Collections", "System.Linq", "System.Threading", "System.Threading.Thread", "System.Threading.Tasks.Parallel", "System.Collections.Concurrent", "System.Runtime.InteropServices", "System.Memory", "System.Console", "System.Diagnostics.StackTrace", "System.Text.RegularExpressions" }
     .Select(n => Path.Combine(place, n + ".dll")).Where(File.Exists).Select(f => MetadataReference.CreateFromFile(f));
 var all = CSharpCompilation.Create("game", trees, known, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true, concurrentBuild: true));
+
+if (still)
+{
+    var listed = File.ReadAllLines(to).Where(l => l != "" && l[0] != '#').Select(l => Path.Combine(scripts, l)).ToHashSet();
+    var changed = asked.Select(a => Path.Combine(scripts, a)).ToHashSet();
+    string was = args.SkipWhile(a => a != "--was").Skip(1).FirstOrDefault();
+    CSharpCompilation Before()
+    {
+        var before = all;
+        foreach (var t in all.SyntaxTrees.Where(t => changed.Contains(t.FilePath)).ToArray())
+        {
+            string old = Path.Combine(was, t.FilePath[scripts.Length..]);
+            before = File.Exists(old) ? before.ReplaceSyntaxTree(t, CSharpSyntaxTree.ParseText(SourceText.From(File.ReadAllText(old), Encoding.UTF8), reads, t.FilePath)) : before.RemoveSyntaxTrees(t);
+        }
+        return before;
+    }
+    bool Stands()
+    {
+        var now = Still.RefusedIn(all, changed);
+        if (now.Count == 0) return true;
+        if (was == null || now.Any(m => listed.Contains(m.Value))) return false;
+        var before = Still.MembersIn(Before(), changed);
+        return now.Keys.All(m => !before.TryGetValue(m, out bool refused) || refused);
+    }
+    var fallen = changed.Count > 0 && Stands() ? new()
+        : Still.Fallen(all, all.SyntaxTrees.Where(t => listed.Contains(t.FilePath)).Select(t => (t.FilePath[scripts.Length..].Replace('\\', '/'), Still.TypesOf(all, t))).ToArray(), types => Still.Alone(all, types));
+    Console.WriteLine(JsonSerializer.Serialize(new { ms = clock.ElapsedMilliseconds, fallen }));
+    return 0;
+}
 
 var fresh = new HashSet<string>();
 

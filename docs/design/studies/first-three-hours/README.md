@@ -32,10 +32,10 @@ hours of the sun long, so that put the squall at 19:37, in the dark; it waits ne
 | 36 | The footpath's earth is painted up the side of a boulder standing at its edge | **mended** |
 | 22, 27 | A square of dots in still water on both sides of the raft: she is taken for her own reflection | **mended** |
 | 35, 36 | Cloud harps, their strings thinner than a pixel, are swarms of white dashes | **mended** |
-| 08, 34 | Rain far off by night stands as black posts, in the sky and in the water | not mended: below |
-| 08 | The glow in the surf ends at a line behind the raft, with a straight cut across the water | not mended |
-| 31 | The path up the hill of the flax island is a scribbled W | not mended |
-| 38 | The grass ends in black blots on the sand; a driftwood log is a grey six-sided bar | not mended |
+| 08, 34 | Rain far off by night stands as black posts, in the sky and in the water | **mended** (5) |
+| 08 | The glow in the surf ends at a line behind the raft, with a straight cut across the water | **mended** (6); what is left of the cut is a wave's crest hiding the water behind it |
+| 31 | The path up the hill of the flax island is a scribbled W | **mended** (7) |
+| 38 | The grass ends in black blots on the sand; a driftwood log is a grey six-sided bar | **mended** (8, 9) |
 
 ### 2. What gives it away as not real
 
@@ -43,9 +43,9 @@ hours of the sun long, so that put the squall at 19:37, in the dark; it waits ne
 2. The fire as solid spikes (25, 26). In others' hands.
 3. Still water close by like marbled paper (16, 23, 40): the ashore bench's stand-in, **not the game**.
 4. The seated friend, always in one pose, a hole at the shoulder (10, 22, 27, 28): the bench's stand-in, **not the game**. So are the paper birds (30, 33) and the grass through mats (15, 24).
-5. Bushes on dark green bowls, grass dotted evenly (06).
-6. The smooth green floor of a landing, no grass on it for ten metres (35).
-7. Smooth grey ovals among the clouds (23, 30, 39, 40).
+5. Bushes on dark green bowls, grass dotted evenly (06). **Mended** (11, 8).
+6. The smooth green floor of a landing, no grass on it for ten metres (35). **Mended** (10).
+7. Smooth grey ovals among the clouds (23, 30, 39, 40). **Mended** (12).
 
 ### 3. Nothing to see or do for more than two minutes, or no way to know where to go
 
@@ -59,9 +59,9 @@ A pair sails for 99 of the first 180 minutes.
 | 4 to 12 | 8 min | Building the raft, the last three minutes in the dark |
 | 145 to 153, 163 to 171 | 8 min each | Walking a new island to its view; the first view is reached at 21:20, in the dark (37) |
 
-Nowhere to go, in the strangers' words: 18 ("nothing ahead that I can see"), 20, 22 ("nothing tells me which way"), 27, 38 ("nothing calls me"). At 10, 18 and 22 the sail stands before whatever one steers for.
+Nowhere to go, in the strangers' words: 18 ("nothing ahead that I can see"), 20, 22 ("nothing tells me which way"), 27, 38 ("nothing calls me"). At 10, 18 and 22 the sail stood before whatever one steers for: **mended** (13).
 
-## The strangers' words
+## The strangers' words, before the ten mends below
 
 **The five worst.**
 
@@ -93,25 +93,44 @@ Each a commit of its own; before left, after right.
 | [4](mends/4-cloud-harps.jpg) | Far cloud harps have fewer, wider, duller strings (35, 36) | fewer triangles |
 | [the first day](first-day-waits/) | The first day waits, off | nothing when off |
 
-The first day stands as the fifth. **Not proved:** none of it has been seen in Unity. It compiles there (68 assemblies, 24 shaders), and the rule is held by tests. The wait itself is not yet played: not the save and load in the middle of it, nor a second player joining.
+The first day stands as the fifth.
 
-**A test that fails, and failed before this:** `EveningLightTests.OnWithNoSwitchAndNothingWhenLeftOut` (0.328 where 0 is asked), on `stack/1224-next` as well.
+### The next ten
+
+| | Mend | What it was | Cost |
+|---|---|---|---|
+| [5](mends/5-rain-by-night.jpg) | Rain far off by night is a softer dark (08, 34, 39) | nothing lit it at night; it takes the night sky behind it | asked at night, where rain is drawn |
+| [6](mends/6-glow-edge.jpg) | The surf's glow comes in by tongues (08) | waves begin to break along a line of one depth | asked at night only |
+| [7](mends/7-path-on-the-hill.jpg) | No W on the hill (31) | **no path at all:** halfway between two legs of a hairpin the ground painted a second one. The real paths on a steep hill are now narrower, in the ground's colour, cut in, with stone steps | one more read, on steep path only |
+| [8](mends/8-grass-edge.jpg) | Grass thins out into single tufts (38); the shore's tufts stand in companies (06) | the mat under the blades was cut at one value | less than a blade more at the edge |
+| [9](mends/9-driftwood.jpg) | A driftwood log tapers, bends and is split (38) | a seven-sided bar in one colour | about 400 triangles, from 112 |
+| [10](mends/10-landing.jpg) | A landing has trodden earth and short grass, and grass comes up to every path (35) | grass was kept seven metres off a made island's paths | more grass by paths, as on any lawn |
+| [11](mends/11-bushes.jpg) | A bush is leaves to its foot (06) | a solid core under the leaves | some 80 triangles more a bush near by |
+| [12](mends/12-ovals.jpg) | The ovals are torn sheets (23, 30, 40) | the weather map's round discs of high and grey veil | less than before under a sky with no veil |
+| [13](mends/13-sail-tucked.jpg) | The sail tucked up, **on** (10, 18, 22): on all three one sees ahead under it; at 18 the island is seen that was not | it was off on `feature/walk-page-second`; `-not sail-tucked` turns it off | none |
+| [14](mends/14-hillside.jpg) | A steep green hillside is scrub (16, 23, 40) | no tree stands there, and it was flat green | past 45 m, on steep green only |
+
+**Two strangers over eleven of these pictures,** told only "this is a game". Neither named the rain, the ovals, the W, the bowls, the grey bar's shape, the sail or the bare hillside. What of the ten they still named:
+
+- **the glow (08), both:** "hard straight lines" near the raft, "a seam between two sheets of water". The far edge is gone. This is the crest of the wave in front hiding the water behind it, and with the glow on both it reads as a seam. Not mended.
+- **the landing's earth (35), both:** "a flat cut-out, like a spilled puddle". Mended since: its earth now thins out into the grass. Not shown to them again.
+- **the grass's edge (38), both:** no more spilt ink, but "separate dark tufts, like iron filings", with no shadow. Half mended.
+- **the shore's tufts (06), one:** "sparse and evenly dotted". Half mended.
+- **the driftwood (38), one:** "more like a bone or pipe": too smooth and pale.
+
+New to the list, both strangers' words: a mat of flowers hovers over the sand (06, right; the mats hovered before, and one more stands there now that the tufts have moved); the falls are a white bar that starts in the air (16, 40; the bench draws them); a cloud harp by the path is "thin white lines, a glitch" (35); stars shine through thick cloud (18); a path on the beach is a tongue with a raised rim (31). The first of all to both is the seated friend and the near water, which are the bench's.
+
+**Not proved:** none of it has been seen in Unity, nor its cost measured on a build. It compiles there (68 assemblies, and every shader touched, for D3D11 and Metal). The first day's wait itself is not yet played: not the save and load in the middle of it, nor a second player joining.
+**For whoever merges:** the islands' kept fingerprints (`IslandSeedsTests`) are retaken, for the shore's tufts alone. `look/1518-the-sea-under-a-storm` changes the same veil's lines in `SkyCommon.hlsl` (`StormVeilRags`): take these, which hold with no storm about too.
+**Tests that fail, and failed the same before these ten:** `EveningLightTests.OnWithNoSwitchAndNothingWhenLeftOut`, not run again; the ship's `EveryDressOfHerIsWithinItsTriangles` (60,185 where 60,000 is asked); and in `Tests.Integration.Islands` `AnOrdinaryIslandsHomeHasASeat` (2, 7, 8, 10), `NothingOnTheFirstCrossingsAndCitiesIsDrawnWithoutItsLook` (467 rocks), `OneShapeGrowsIntoTheOther`, `SeedOnesNearIsleIsMadeTheSame`, `AboutOneIslandInThreeHasOneAndEachGivesSomethingAway`, and four that take the starting rock's measure (`StartsQuicklyTests`' three and `AnIslandReadFromItsFilesIsTheSameAndACutFileIsNone`). In a whole run of that project `HomeVillageMadeTests` fail too ("no settlement home-village"); in a smaller run they pass, here and before. A whole run was not made on the tree of before.
 
 **Four faults were the bench's and not the game's,** found only by going to the root: ridges on the sand, stars on windy water, the squall from the wrong side, a village lit too hard at dawn. The bench is mended.
 
 ## The rest: a line a maker could begin from
 
-- **08, 34, rain by night:** `StormRain.hlsl` draws a far storm's rain by darkening what is behind it. By day it is a soft veil (see 08 waiting), by night two posts and their mirror. It wants the sky's own night colour as its floor. `look/1518-the-sea-under-a-storm` has this file in hand.
 - **42 to 132, the same sea four times:** the board asks only for what two islands have. Let the second round's ask be met on the way to the first shore somebody tells of.
-- **31, the W:** these are honest hairpins (4 m climbed for nothing), all alike and seen end on. Round and vary them in `IslandPlantsHanded.Walked`, and let the path fade with the slope.
-- **38, the grass's edge:** the shells stop where the ground turns to sand, whole blots at a time. Thin the blades toward the edge, as on the cay.
-- **38, driftwood:** `PlantShapes.Driftwood` is a seven-sided log in one colour. The cay's planks have a painting (`WreckPaint`).
-- **08, the glow's edge:** find whether the line is the foam square's border (`GlowSeen`'s `inside`) or the beach bench's.
-- **35, the bare landing:** `GrassPlan` keeps the landing round clear; a landing wants short grass, not none.
 - **37, the first view:** the walk of eight minutes ends at 21:20. Let whoever tells of a shore say "go in the morning".
-- **10, 18, 22, the sail before the goal:** see whether the sail is seen through from the helm on the raft as it is now (B77).
 - **21, the green squares** by the falls of the high island: not traced.
-- **06, bowls under the bushes:** the core of `PlantShapes.Bush`.
 
 ## Would I want to play on tomorrow?
 

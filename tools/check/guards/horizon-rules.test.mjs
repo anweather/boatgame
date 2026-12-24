@@ -231,3 +231,29 @@ test("T158's ruling: looking into the sun the far band is not judged from about 
   assert.equal(verdict('at-7-km').flat.pass, false, 'judged from 7 km, the same patch fails as it did');
   assert.match(farBandExcused.ruling, /2026-12-11/);
 });
+
+test("#1518: by day the bright haze that darkens softly up into a far bank's grey base is no block; the same haze cut off by an edge, or a dull band with brighter sky over it, is one", () => {
+  const program = `
+import sys
+sys.path.insert(0, sys.argv[1])
+import horizon_rules as h
+from PIL import Image
+def sky(over, on_line):
+    im = Image.new('RGB', (h.W, h.H))
+    for y in range(h.H):
+        up = 180 - y
+        v = 90 if up <= 0 else on_line if up <= 12 else over[min(up - 13, len(over) - 1)]
+        for x in range(h.W):
+            im.putpixel((x, y), (int(v),) * 3)
+    im.save(sys.argv[2])
+    return h.Picture(sys.argv[2], [0.5, 0.5, 0.5], 60)
+soft, hard, dull = [218, 214, 209, 203, 197, 192, 188, 185, 183, 182], [185], [225, 229, 233, 236, 238, 239, 240, 240]
+print(*[h.block(sky(over, line), 0.0, sun)['height'] for over, line, sun in [(soft, 222, 0.9), (hard, 222, 0.9), (dull, 215, 0.9), (soft, 222, -0.5)]])
+`;
+  const python = process.platform === 'win32' ? 'python' : 'python3';
+  const r = spawnSync(python, ['-W', 'ignore', '-c', program, own, path.join(mkdtempSync(path.join(os.tmpdir(), 'haze-')), 'sky.png')], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const [soft, hard, dull, night] = r.stdout.trim().split(' ').map(Number);
+  assert.equal(soft, 0);
+  for (const [name, height] of Object.entries({ hard, dull, night })) assert.ok(height > limits.block, `${name}: ${height}`);
+});

@@ -140,6 +140,36 @@ public class IslandPlantsTests
     }
 
     [Test]
+    public void WithLeavesCutNothingThatStandsMovesAndTheFarShapeHasTheWoodsCrowns()
+    {
+        var (_, seed, key, _) = quick[1];
+        var plain = Raised(seed, key, true);
+        Assert.IsEmpty(PlantedCrowns.Of(plain.plan));
+        CutLeaves.On = true;
+        try
+        {
+            var cut = Raised(seed, key, true);
+            List<PlantedPiece> a = PiecesOf(plain), b = PiecesOf(cut);
+            Assert.AreEqual(a.Count, b.Count);
+            for (int i = 0; i < a.Count; i++) Assert.IsTrue(a[i].kind == b[i].kind && a[i].shape == b[i].shape && a[i].at.Equals(b[i].at) && a[i].size.Equals(b[i].size) && a[i].stem.Equals(b[i].stem));
+            var laid = cut.Of<IslandPlantsStep.Made>().laid;
+            Assert.AreEqual(LeafSheet.Fells, laid.sheet);
+            int heather = IslandPlantStand.Slot(IslandPlant.Heather, 0);
+            float was = 0f, now = 0f;
+            foreach (var patch in laid.patches)
+                if (patch.kinds.TryGetValue(heather, out var list)) (was, now) = (was + list.Count, now + IslandPlantStand.Leafed(heather, LeafSheet.Fells, list).Count);
+            Assert.AreEqual(IslandPlantShapes.StandsFor(IslandPlant.Heather, LeafSheet.Fells).keeps, now / was, 0.05f);
+            var crowns = PlantedCrowns.Of(cut.plan);
+            int trees = b.Count(p => p.kind is IslandPlant.RedPine or IslandPlant.Birch);
+            Assert.AreEqual(trees, crowns.Count, 0.1f * trees);
+        }
+        finally
+        {
+            CutLeaves.On = false;
+        }
+    }
+
+    [Test]
     public void TheSameIslandHoweverManyCoresLayIt() => Same(quick[0].seed, quick[0].key);
 
     [Test]

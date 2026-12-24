@@ -6,6 +6,7 @@ public static partial class IslandPlantShapes
 {
     static ForestShapes.Shape HillBush(int shape, Level level)
     {
+        if (CutLeaves.On) return CutHillBush(shape, level);
         var b = new PlantBrush(35100 + shape * 37);
         for (int k = 0; k < By(level, 5, 2, 0); k++) b.Stem(V(b.U(-0.1f, 0.1f), -0.05f, -0.35f), V(b.U(-0.45f, 0.45f), 0.55f, b.U(-0.1f, 0.7f)), 0.03f, BentTwig);
         for (int k = 0; k < 4; k++)
@@ -13,9 +14,9 @@ public static partial class IslandPlantShapes
             float t = k / 3f;
             var at = V((k % 2 == 0 ? 0.24f : -0.26f) * (1f + 0.2f * shape), Mathf.Lerp(0.26f, 0.72f, t), Mathf.Lerp(-0.45f, 0.62f, t));
             var size = V(0.52f, 0.3f, 0.6f) * Mathf.Lerp(0.85f, 1.1f, t);
-            b.Lump(at, size * (level == Level.Far ? 1.08f : 0.78f), By(level, 6, 5, 5), 2, BentDeep * (level == Level.Far ? 1f : 0.8f), Color.Lerp(BentDeep, BentLit, level == Level.Far ? 0.6f : 0.25f), 0.35f, 0.15f, 0.4f);
+            b.Lump(at, size * By(level, 52, 66, 108) * 0.01f, By(level, 6, 5, 5), 2, BentDeep * (level == Level.Far ? 1f : 0.8f), Color.Lerp(BentDeep, BentLit, level == Level.Far ? 0.6f : 0.25f), 0.35f, 0.15f, 0.4f);
             if (level == Level.Far) continue;
-            b.Leaves(at, size, By(level, 40, 12, 0), By(level, 17, 34, 0) * 0.01f, By(level, 9, 22, 0) * 0.01f, BentDeep, BentLit, 0.2f, 0.1f);
+            b.Leaves(at, size, By(level, 46, 12, 0), By(level, 24, 36, 0) * 0.01f, By(level, 13, 23, 0) * 0.01f, BentDeep, BentLit, 0.2f, 0.1f);
         }
         return b.Done(0.12f);
     }
@@ -35,6 +36,11 @@ public static partial class IslandPlantShapes
             float a = k * 2.1f + shape;
             var foot = V(Mathf.Sin(a) * 0.1f, 0f, Mathf.Cos(a) * 0.1f);
             var neck = foot + V(Mathf.Sin(a) * 0.16f, b.U(1.25f, 1.6f), 0.28f);
+            if (CutLeaves.On)
+            {
+                Silver(b, foot, neck - foot, (neck - foot).magnitude * 1.12f, By(level, 3, 1, 1));
+                continue;
+            }
             b.Stem(foot, neck, By(level, 7, 12, 20) * 0.001f, SwordTip, 0.8f, 0.8f);
             var silk = Color.Lerp(SwordPlume, SwordPlumeRose, b.U());
             for (int i = 0; i < By(level, 15, 4, 1); i++) b.Kite(neck - V(0f, 0.022f * i, 0.008f * i), V(b.U(-0.5f, 0.5f), b.U(0.3f, 1f), 0.8f), Vector3.up, By(level, 20, 30, 44) * 0.01f, By(level, 15, 50, 110) * 0.001f, silk * 0.9f, silk, 0.9f, 0.4f);
@@ -44,6 +50,7 @@ public static partial class IslandPlantShapes
 
     static ForestShapes.Shape WoodFern(int shape, Level level)
     {
+        if (CutLeaves.On) return CutWoodFern(shape, level);
         var b = new PlantBrush(35900 + shape * 43);
         int fronds = By(level, 9, 6, 4), parts = By(level, 6, 1, 1);
         for (int f = 0; f < fronds; f++)
@@ -74,6 +81,7 @@ public static partial class IslandPlantShapes
 
     static ForestShapes.Shape Ginger(int shape, Level level)
     {
+        if (CutLeaves.On) return CutGinger(shape, level);
         var b = new PlantBrush(36300 + shape * 47);
         int stalks = By(level, 6, 4, 3);
         for (int s = 0; s < stalks; s++)
@@ -171,20 +179,25 @@ public static partial class IslandPlantShapes
     {
         var b = new PlantBrush(38300 + shape * 61);
         const float half = 0.99f;
-        int parts = By(level, 6, 2, 1);
-        int l = -1, r = -1;
+        int parts = By(level, 6, 2, 1), over = level == Level.Whole ? 3 : 1;
+        var bank = Color.Lerp(RowPool, new Color(0.05f, 0.03f, 0.012f, 0f), 0.75f);
+        var was = new int[over + 1];
         for (int k = 0; k <= parts; k++)
         {
-            float t = k / (float)parts, z = Mathf.Lerp(-half, half, t), wide = 0.23f + (k == 0 || k == parts ? 0f : b.U(-0.05f, 0.05f));
-            var c = Color.Lerp(RowPool, RowSky, b.U(0.1f, 0.9f));
-            int nl = b.Corner(V(-wide, 0f, z), Vector3.up, c), nr = b.Corner(V(wide, 0f, z), Vector3.up, c);
-            if (k > 0)
+            float t = k / (float)parts, z = Mathf.Lerp(-half, half, t), wide = 0.23f + (k == 0 || k == parts ? 0f : b.U(-0.08f, 0.07f)), aside = k == 0 || k == parts ? 0f : b.U(-0.05f, 0.05f);
+            var c = Color.Lerp(RowPool * 0.7f, RowSky, k == 0 || k == parts ? 0.25f : b.U(0f, 0.6f));
+            for (int i = 0; i <= over; i++)
             {
-                b.Tri(l, nl, r);
-                b.Tri(r, nl, nr);
+                float x = 2f * i / over - 1f;
+                int at = b.Corner(V(aside + wide * (over == 1 ? x : x * (i is 1 or 2 ? 1.6f : 1f)), 0f, z), Vector3.up, over > 1 && i is 0 or 3 ? bank : c);
+                if (k > 0 && i > 0)
+                {
+                    b.Tri(was[i - 1], at - 1, was[i]);
+                    b.Tri(was[i], at - 1, at);
+                }
+                if (i > 0) was[i - 1] = at - 1;
+                if (i == over) was[i] = at;
             }
-            l = nl;
-            r = nr;
         }
         return b.Done(0f);
     }

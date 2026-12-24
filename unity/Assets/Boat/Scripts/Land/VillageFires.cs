@@ -303,7 +303,8 @@ public partial class Village
             fireAt[slot] = new Vector4(p.x, p.y, p.z, best != null ? Torches.Size * best.Bright : 0f);
             int held = FireLights.FirstTorch + slot - fires.Count;
             if (held >= FireLights.FirstTorch + FireLights.TorchSlots) continue;
-            if (best != null) FireLights.Hold(held, p, TorchReach, TorchLight, best.Flame * TorchBright);
+            if (night && held == FireLights.FirstTorch + FireLights.TorchSlots - 1 && LidLamps.LitGround(held, eye, bestFar)) continue;
+            if (best != null && !DarkPlaces.Now.here) FireLights.Hold(held, p, DarkNights.Switched ? NightReach : TorchReach, TorchLight, best.Flame * (DarkNights.Switched ? NightBright : TorchBright), DarkNights.Switched ? NightWide : 1f, DarkNights.Switched ? NightGlare : 1f);
             else FireLights.Drop(held);
         }
         var away = FireLooks.Far;
@@ -312,5 +313,6 @@ public partial class Village
 
     public const int FireSticks = 7;
     public const float TorchReach = 5f, TorchBright = 2.2f;
+    public const float NightReach = 18f, NightBright = 20f, NightWide = 2f, NightGlare = 0.05f;
     static readonly Color TorchLight = new(1f, 0.45f, 0.15f);
 }

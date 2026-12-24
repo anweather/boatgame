@@ -269,19 +269,18 @@ public class WindShadowTests
     }
 
     [Test]
-    public void OffNoPixelOfTheSeaAsksAboutIt()
+    public void EverybodyHasItSoTheSeaIsCompiledOneWay()
     {
         string shaders = Path.Combine(IslandsKeptInTheCore.Root(), "unity", "Assets", "Boat", "Scripts", "Sea", "Shaders");
         foreach (string file in new[] { "Sea.shader", "SeaFoam.compute", "WetSand.compute" })
         {
             string text = File.ReadAllText(Path.Combine(shaders, file));
-            StringAssert.Contains($"multi_compile _ {WindShadow.Keyword}", text, file);
-            Assert.Less(text.IndexOf("#define SEA_LEE_COMPILED"), text.IndexOf("#include \"SeaWaves.hlsl\""), file);
-            Assert.GreaterOrEqual(text.IndexOf("#define SEA_LEE_COMPILED"), 0, file);
+            StringAssert.DoesNotContain("SEA_LEE", text, file);
+            StringAssert.Contains("#include \"SeaWaves.hlsl\"", text, file);
         }
         string lee = File.ReadAllText(Path.Combine(shaders, "SeaLee.hlsl"));
-        StringAssert.Contains($"#if defined(SEA_LEE_COMPILED) && !defined({WindShadow.Keyword})", lee);
-        Assert.Less(lee.IndexOf("#else"), lee.IndexOf("float4 _SeaWindLee;"));
+        StringAssert.Contains("if (_SeaWindLee.x < 0.5) return float3(1.0, 0.0, 0.0);", lee, "with no hill it answers at once");
+        StringAssert.DoesNotContain("defined(", lee);
     }
 
     [Test]

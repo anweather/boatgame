@@ -46,7 +46,7 @@ public sealed class DoorRock
     public const float Cube = 48f, Under = 24f, Unit = 1f / 128f, Crease = 0.86f, SameWay = 0.005f, CurtainPast = 0.35f, StonesShown = 190f, ColumnsFiner = 1.9f, ColumnsFinest = 90f, ArchEast = -200f, ArchReach = 100f;
     public static readonly float[] ShownTo = { 68f, 300f, 800f, 2000f };
     public static readonly float[] CurtainDeep = { 0.7f, 1.2f, 2.4f };
-    public static readonly float[] Errors = { 0.05f, 0.3f, 1f, 2.4f, 4.6f };
+    public static readonly float[] Errors = { 0.05f, 0.34f, 1.1f, 2.4f, 4.6f };
 
     public readonly List<DoorRockCube> cubes = new();
     public DoorRockSkin far;
@@ -90,6 +90,17 @@ public sealed class DoorRock
     }
 
     public static DoorRock Read(string folder) => Of(File.ReadAllBytes(Path.Combine(folder, FileName)));
+
+    Func<DoorRock> again;
+
+    public DoorRock FromAfar(Func<DoorRock> again)
+    {
+        var seen = new DoorRock { far = far, ground = ground, again = again };
+        seen.scars.AddRange(scars);
+        return seen;
+    }
+
+    public DoorRock Whole() => again == null ? this : again();
 
     public static DoorRock Of(byte[] packed)
     {

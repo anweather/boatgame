@@ -11,6 +11,11 @@ public sealed class TownLift : MonoBehaviour
     Transform basket, barrel, basketRope, barrelRope;
     readonly HashSet<Object> made = new();
     float gone = PlaceLift.Lasts;
+    float? since;
+
+    public float? SinceItLeft => since;
+
+    public float Hurries => Rides ? PlaceLift.Hurries(gone) : 0f;
 
     public bool Rides => gone < PlaceLift.Lasts;
 
@@ -75,6 +80,7 @@ public sealed class TownLift : MonoBehaviour
     public void Take(ILandCrew s)
     {
         gone = 0f;
+        since = 0f;
         Stand();
         Physics.SyncTransforms();
         var look = lift.axle - lift.basketAt;
@@ -98,6 +104,7 @@ public sealed class TownLift : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("TownLift.Update");
+        since += GameClock.Step;
         if (!Rides) return;
         var was = basket.position;
         gone = Mathf.Min(PlaceLift.Lasts, gone + GameClock.Step);

@@ -92,6 +92,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 **The ground and the water**
 
 - `--snow 0.8` lies where the sun falls (set it overhead, `--sun 86,205`) and falls, but not with `--in`.
+- `--underfoot` what lies on the ground near the eye, as `-ground-underfoot` draws it in a town (`Look/Shaders/Underfoot.hlsl`'s `FloorTown`).
 - `--trodden` the ground as `-trodden-ground` draws it (the game's `TroddenGround.hlsl` over the painting, and the loose bits).
 - `--wet 0.8` after rain. `--ripple 1` small waves on water laid flat. `--sea r,g,b,r,g,b,metres` its colour shallow, deep, and how far
   down it clears. The swell, the shut water, and still water

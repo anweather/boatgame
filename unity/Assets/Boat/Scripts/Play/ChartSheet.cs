@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The crew's chart as a sheet in the world (H11; the user: "an item on the ship and in the village, held up to read"): a bark-cloth sheet lying on a lectern beside the ship's wheel and another in the village, both showing the crew's chart; an empty hand closed looking at one takes it up and holds it before the eyes in both hands, 4 by 3, filling most of the view; a hand closed again stows it. The picture is ChartDrawing.Draw's, drawn on a worker from a copy of the chart's text when it changes (in a scripted run shown ScriptedShownAfter of the game's time after it began, waited for then if not done, so the run is the same every time, B400), at most every DrawsEvery (the whole chart, Chart.Whole, when the debug row unlocks it); at a redraw the new drawing is inked over the last from the middle out over the chart's easing time, with a soft brush heard, and any other change is swapped in at once. The arrow is the way of whoever holds it (CrewChart.ArrowOf, asked every ArrowsEvery). Another player holding it is seen holding it (NetSailor's chart flag). With -no-arrow-at-sea it is drawn as its holder's company knows it (ChartCrewSaved.Seen), and when they know where they are again it is inked over as at a redraw, the brush heard where the sheet lies or is held.
+// The crew's chart as a sheet in the world (H11; the user: "an item on the ship and in the village, held up to read"): a bark-cloth sheet lying on a lectern beside the ship's wheel and another in the village, both showing the crew's chart; an empty hand closed looking at one takes it up and holds it before the eyes in both hands, 4 by 3, filling most of the view; a hand closed again stows it. The picture is ChartDrawing.Draw's, drawn on a worker from a copy of the chart's text when it changes (in a scripted run shown ScriptedShownAfter of the game's time after it began, waited for then if not done, so the run is the same every time, B400), at most every DrawsEvery and only while somebody here can see a sheet (held, or lying open in sight: OpenSheet.InSight) or the brush is due (the whole chart, Chart.Whole, when the debug row unlocks it); at a redraw the new drawing is inked over the last from the middle out over the chart's easing time, with a soft brush heard, and any other change is swapped in at once. The arrow is the way of whoever holds it (CrewChart.ArrowOf, asked every ArrowsEvery). Another player holding it is seen holding it (NetSailor's chart flag). With -no-arrow-at-sea it is drawn as its holder's company knows it (ChartCrewSaved.Seen), and when they know where they are again it is inked over as at a redraw, the brush heard where the sheet lies or is held.
 public class ChartSheet : MonoBehaviour
 {
     public const float DrawsEvery = 3f, ArrowsEvery = 1f, ScriptedShownAfter = 10f, Wide = 0.6f, High = 0.45f, HeldAt = 0.42f, HeldDown = 0.03f, Reach = 1.4f, LecternHigh = 1.05f, LecternTilt = 25f, VillageOut = 5f, VillageTurn = 120f;
@@ -17,11 +17,12 @@ public class ChartSheet : MonoBehaviour
     Material material;
     Texture2D older, newer;
     Task<ChartPicture> task;
+    readonly ChartRoom room = new();
     int drawnChange = -1, redrawsHeard;
     float nextDraw, nextArrow, shownAt;
     (string of, bool afoot) arrow, drawnArrow;
     string holder, drawnHolder;
-    long found, drawnFound;
+    long found, foundNow, drawnFound;
     float blend = 1f;
     Transform village, ship, held;
     Boat shipBoat;
@@ -67,8 +68,10 @@ public class ChartSheet : MonoBehaviour
             nextArrow = GameClock.Next(ArrowsEvery);
             arrow = chart.ArrowOf();
             if (KnownInSight.On) holder = chart.HolderOf();
+            foundNow = chart.FoundBy(holder);
+            if (foundNow == 0L && task == null) drawnFound = 0L;
         }
-        if (task == null && (chart.Changes != drawnChange || arrow != drawnArrow || holder != drawnHolder) && (GameClock.Reached(nextDraw) || chart.Redraws != redrawsHeard))
+        if (task == null && (chart.Changes != drawnChange || arrow != drawnArrow || holder != drawnHolder) && (GameClock.Reached(nextDraw) || chart.Redraws != redrawsHeard) && Wanted(chart))
         {
             nextDraw = GameClock.Next(DrawsEvery);
             drawnChange = chart.Changes;
@@ -85,7 +88,9 @@ public class ChartSheet : MonoBehaviour
                 if (copy == null) return null;
                 var mark = by != null && !whole ? ChartCrewSaved.Seen(text, copy, by) : null;
                 found = mark?.found ?? 0L;
-                return ChartDrawing.Draw(copy, way.of, way.afoot, mark);
+                var drawn = ChartDrawing.Draw(copy, way.of, way.afoot, mark, room);
+                flipped = ChartSheetPlan.Flipped(drawn.rgb, drawn.width, drawn.height, flipped);
+                return drawn;
             };
             task = Task.Run(draw);
             shownAt = GameClock.Time + ScriptedShownAfter;
@@ -112,11 +117,25 @@ public class ChartSheet : MonoBehaviour
 
     byte[] flipped;
 
+    bool Wanted(CrewChart chart) => drawnChange < 0 || Held || chart.Redraws != redrawsHeard || foundNow != drawnFound || InSight();
+
+    bool InSight()
+    {
+        var cam = Camera.main;
+        if (cam == null) return true;
+        var eye = cam.transform;
+        if (Open(village, eye) || Open(ship, eye)) return true;
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner && c is IMate { ChartUp: true } && OpenSheet.InSight(c.Eyes, eye.position, eye.forward)) return true;
+        return false;
+    }
+
+    static bool Open(Transform sheet, Transform eye) => sheet != null && sheet.gameObject.activeInHierarchy && OpenSheet.InSight(sheet.position, eye.position, eye.forward);
+
     void Show(ChartPicture p, bool redrawn, bool knownAgain)
     {
         (older, newer) = (newer, older);
         if (newer.width != p.width || newer.height != p.height) newer.Reinitialize(p.width, p.height);
-        flipped = ChartSheetPlan.Flipped(p.rgb, p.width, p.height, flipped);
         newer.LoadRawTextureData(flipped);
         newer.Apply(false);
         material.SetTexture(OldId, older);

@@ -3,10 +3,10 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// An island's palms drawn many at a time (F49, D53, docs/design/lod-standins.md S4; PalmStand.shader): PalmGroves' palms in squares of the island, each palm's place worked out once from where PalmsStep laid it, drawn whole within TreeLevels.PalmWholeTo of the eye and plain past it, each level and shape one draw of the shape's own mesh for the trunks and one for the fronds (B409: before, a level's five shapes shared one draw pulling every corner of every triangle, each palm as many as the largest shape's, from buffers), those within ShadowReach of the eye casting shadows and those past it none (B401: past it no shadow of theirs falls in the near shadows' 50 m, and each was drawn into all four cascades); a palm crossing its line cross-fades between its two shapes over TreeLevels.FadeSeconds, none in a square out of the view unless it is near enough to shade it, and one out of the view takes its level at once; a square whose palms have all come to their levels and lie wholly on one side of each line is passed over until it crosses one (B409). PalmsStep makes it with the island and Islands draws it while the island itself is shown. Lift gives one palm back as a thing of its own (a near view's palm taken away, ViewTaker), and drawn whole from then on.
+// An island's palms drawn many at a time (F49, D53, docs/design/lod-standins.md S4; PalmStand.shader): PalmGroves' palms in squares of the island, each palm's place worked out once from where PalmsStep laid it, drawn whole within TreeLevels.PalmWholeTo of the eye and plain past it, each level and shape one draw of the shape's own mesh for the trunks and one for the fronds (B409: before, a level's five shapes shared one draw pulling every corner of every triangle, each palm as many as the largest shape's, from buffers), those within ShadowReach of the eye casting shadows and those past it none (B401: past it no shadow of theirs falls in the near shadows' 50 m, and each was drawn into all four cascades); a palm crossing its line cross-fades between its two shapes over TreeLevels.FadeSeconds, none in a square out of the view unless it is near enough to shade it, and one out of the view takes its level at once; a square whose palms have all come to their levels and lie wholly on one side of each line is passed over until it crosses one (B409). PalmsStep makes it with the island and Islands draws it while the island itself is shown. Lift gives one palm back as a thing of its own (a near view's palm taken away, ViewTaker), and drawn whole from then on. With -cut-leaves (#1709) the trunks are drawn as the trees are and the fronds cut from the leaves' sheet (PalmCut, OfCut), in the same squares, levels and buffers.
 public sealed partial class PalmStand
 {
-    static readonly int PlacesId = Shader.PropertyToID("_PalmPlaces"), FirstId = Shader.PropertyToID("_PalmFirst"), CullId = Shader.PropertyToID("_Cull");
+    static readonly int PlacesId = Shader.PropertyToID("_PalmPlaces"), FirstId = Shader.PropertyToID("_PalmFirst"), CullId = Shader.PropertyToID("_Cull"), TreesId = Shader.PropertyToID("_Trees"), CrownId = Shader.PropertyToID("_PalmCrown"), TintId = Shader.PropertyToID("_Tint"), FootLightId = Shader.PropertyToID("_FootLight");
 
     public sealed class Shapes
     {
@@ -16,7 +16,9 @@ public sealed partial class PalmStand
         internal Material shade;
         internal Mesh[] shades;
         internal Mesh[] whole;
+        internal Vector4[] crowns;
 
+        public bool Cut => crowns != null;
         public int Count => whole.Length;
         public int Triangles(int level) => triangles[level, 0] + triangles[level, 1];
 
@@ -34,11 +36,37 @@ public sealed partial class PalmStand
             s.Fill(0, whole);
             s.Fill(1, plain);
             s.Fill(2, distant);
-            s.shade = new Material(s.drawn[1]) { name = ShaderName + ", shade", hideFlags = HideFlags.DontSave };
-            s.shade.SetFloat(CullId, (float)CullMode.Off);
-            s.shades = System.Array.ConvertAll(whole, Shade);
+            s.Shading(s.drawn[1]);
             return s;
         }
+
+        void Shading(Material frond)
+        {
+            shade = new Material(frond) { name = ShaderName + ", shade", hideFlags = HideFlags.DontSave };
+            shade.SetFloat(CullId, (float)CullMode.Off);
+            shades = System.Array.ConvertAll(whole, Shade);
+        }
+
+        public static Shapes OfCut(int worldSeed, Mesh[] whole, Material trunk, Material frond, Material stood)
+        {
+            var s = new Shapes { whole = whole, own = new[] { trunk, frond }, drawn = new[] { new Material(stood) { hideFlags = HideFlags.DontSave }, null }, crowns = new Vector4[whole.Length] };
+            for (int i = 0; i < whole.Length; i++) s.crowns[i] = PalmCut.Crown(PalmPlan.Seed(worldSeed, i), PalmPlan.Height(i));
+            for (int level = 0; level < Levels; level++)
+            {
+                var meshes = new Mesh[whole.Length];
+                for (int i = 0; i < whole.Length; i++) meshes[i] = PlantStand.Make(PalmCut.Make(PalmPlan.Seed(worldSeed, i), PalmPlan.Height(i), (IslandPlantShapes.Level)level), $"Palm {i}, cut, {level}");
+                s.Fill(level, meshes);
+            }
+            var shader = Shader.Find(ShaderName);
+            if (shader == null) return null;
+            var fronds = new Material(shader) { hideFlags = HideFlags.DontSave };
+            fronds.CopyPropertiesFromMaterial(frond);
+            s.Shading(fronds);
+            Gone(fronds);
+            return s;
+        }
+
+        internal Material Drawn(int part) => Cut && part == 1 ? CutLeavesDrawn.Palms(CutLeaves.SheetOf(LeafSpray.PalmFrond)) : drawn[part];
 
         void Fill(int level, Mesh[] meshes)
         {
@@ -72,6 +100,7 @@ public sealed partial class PalmStand
         {
             foreach (var m in drawn)
             {
+                if (m == null) continue;
                 StandInFades.LetGo(m);
                 Gone(m);
             }
@@ -101,6 +130,7 @@ public sealed partial class PalmStand
     readonly int[] shapeOf;
     readonly bool[] shading, felled;
     readonly Plane[] planes = new Plane[6];
+    readonly BoxesSeen looked = new();
     bool[] seen, framed;
     int[] sides;
     readonly bool[] fades;
@@ -179,23 +209,25 @@ public sealed partial class PalmStand
         GeometryUtility.CalculateFrustumPlanes(cam, planes);
         var eye = cam.transform.position;
         float step = GameClock.Step;
-        hidden.Look(hills, patches.Count, i => (patches[i].bounds.min, patches[i].bounds.max));
+        bool low = Settings.LowDetail;
+        for (int i = hidden.Known(hills, patches.Count); i < patches.Count; i++) hidden.Add(patches[i].bounds.min, patches[i].bounds.max);
+        ForestStand.Look(looked, planes, hidden, eye);
         for (int i = 0; i < patches.Count; i++)
         {
             var p = patches[i];
-            float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
-            bool inPicture = !hidden[i] && GeometryUtility.TestPlanesAABB(planes, p.bounds), inView = away <= ShadeNear || inPicture;
+            float away = looked.Away[i];
+            bool inPicture = !hidden[i] && looked.InPicture[i], inView = away <= StandIns.To(ShadeNear, low) || inPicture;
             if (inPicture != framed[i]) stale = true;
             framed[i] = inPicture;
             if (inView != seen[i]) stale = true;
             float at = inView && seen[i] ? step : -1f;
-            int side = Side(away, Farthest(eye, p.bounds));
+            int side = Side(StandIns.Seen(away, low), StandIns.Seen(Farthest(eye, p.bounds), low));
             if (inView == seen[i] && side >= 0 && side == sides[i]) continue;
             seen[i] = inView;
             bool settled = side >= 0;
             foreach (int palm in p.palms)
             {
-                float off = Vector3.Distance(eye, middles[palm]);
+                float off = StandIns.Seen(Vector3.Distance(eye, middles[palm]), low);
                 bool near = off < TreeLevels.PalmWholeTo, far = off > TreeLevels.PalmPlainTo;
                 float w = TreeLevels.Toward(whole[palm], near, at);
                 float d = TreeLevels.Toward(distant[palm], far, at);
@@ -310,11 +342,18 @@ public sealed partial class PalmStand
             fades[list] = TreeLevels.AnyFades(places);
         }
         var block = blocks[list] ??= new MaterialPropertyBlock();
-        block.SetBuffer(PlacesId, buffer);
+        block.SetBuffer(shapes.Cut ? TreesId : PlacesId, buffer);
+        if (shapes.Cut)
+        {
+            block.SetVector(CrownId, shapes.crowns[shape]);
+            block.SetVector(TintId, IslandPlantStand.Tint);
+            block.SetFloat(FootLightId, PlantStand.OpenSkyFoot);
+        }
         var mesh = shapes.levels[level][shape];
         for (int part = 0; part < Parts; part++)
         {
-            var rp = new RenderParams(StandInFades.Of(shapes.drawn[part], fades[list])) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, worldBounds = extent, matProps = block };
+            if (shapes.Drawn(part) is not { } look) continue;
+            var rp = new RenderParams(shapes.Cut && part == 1 ? look : StandInFades.Of(look, fades[list])) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, worldBounds = extent, matProps = block };
             DrawsTold.Tell("palms", rp, mesh, part, places.Count);
             Graphics.RenderMeshPrimitives(rp, mesh, part, places.Count);
         }

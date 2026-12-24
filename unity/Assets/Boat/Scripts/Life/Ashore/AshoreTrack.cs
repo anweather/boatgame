@@ -8,11 +8,26 @@ public sealed class AshoreTrack
 
     readonly Vector2[] at = new Vector2[Kept * MostCrew];
     readonly bool[] here = new bool[Kept * MostCrew];
+    readonly float[] shows = new float[Kept * MostCrew];
     long newest = long.MinValue;
 
     public long Newest => newest;
 
     public static long TickOf(double clock) => (long)System.Math.Floor(clock * PerSecond);
+
+    public const double GoneFor = 3.0;
+
+    public static int Seat(int who)
+    {
+        int seat = who % MostCrew;
+        return seat < 0 ? seat + MostCrew : seat;
+    }
+
+    public static bool HasLeft(double clock, double lastSeen, double since)
+    {
+        double here = lastSeen > since ? lastSeen : since;
+        return clock - here > GoneFor;
+    }
 
     static int Slot(long tick, int who) => (int)(((tick % Kept) + Kept) % Kept) * MostCrew + who;
 
@@ -30,11 +45,12 @@ public sealed class AshoreTrack
         for (int who = 0; who < MostCrew; who++) here[Slot(tick, who)] = false;
     }
 
-    public void Put(long tick, int who, Vector2 p)
+    public void Put(long tick, int who, Vector2 p, float seenAs = 1f)
     {
         if (who < 0 || who >= MostCrew) return;
         at[Slot(tick, who)] = p;
         here[Slot(tick, who)] = true;
+        shows[Slot(tick, who)] = seenAs;
     }
 
     public bool At(long tick, int who, out Vector2 p)
@@ -48,9 +64,9 @@ public sealed class AshoreTrack
     public float Loudness(long tick, int who)
     {
         if (!At(tick, who, out var now)) return 0f;
-        if (!At(tick - 3, who, out var then)) return 1f;
+        if (!At(tick - 3, who, out var then)) return shows[Slot(tick, who)];
         float pace = (now - then).magnitude / (3f * Tick);
-        return pace < WalkPace ? Mathf.Lerp(Still, 1f, pace / WalkPace) : Mathf.Lerp(1f, Hasty, (pace - WalkPace) / (RunPace - WalkPace));
+        return shows[Slot(tick, who)] * (pace < WalkPace ? Mathf.Lerp(Still, 1f, pace / WalkPace) : Mathf.Lerp(1f, Hasty, (pace - WalkPace) / (RunPace - WalkPace)));
     }
 
     public bool Behind(int who, double clock, float metres, out Vector2 p, out Vector2 way)

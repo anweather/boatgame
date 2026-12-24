@@ -11,7 +11,7 @@ public class VillageStandIns : MonoBehaviour
     LODGroup group;
     Vector3 middle;
     float size = 1f, roofs = 1f, shown = 1f, keptFov = -1f, keptBias = -1f;
-    bool off;
+    bool off, keptLow;
     readonly List<Renderer> whole = new(), plain = new(), block = new(), apartDrawn = new(), parts = new(), grouped = new();
 
     public int Parts { get; private set; }
@@ -35,6 +35,7 @@ public class VillageStandIns : MonoBehaviour
     {
         foreach (var r in parts)
             if (r != null) r.enabled = true;
+        if (seen != null) Destroy(seen);
         OnDestroy();
         if (transform.Find(Named) is { } old) DestroyImmediate(old.gameObject);
         foreach (var list in new[] { whole, plain, block, apartDrawn, parts, grouped }) list.Clear();
@@ -125,10 +126,13 @@ public class VillageStandIns : MonoBehaviour
         group.animateCrossFading = true;
         LODGroup.crossFadeAnimationDuration = VillageLevels.FadeSeconds;
         FollowTheView();
-        if (Application.isPlaying) shade = VillageShade.Make(gameObject, whole);
+        if (!Application.isPlaying) return;
+        shade = VillageShade.Make(gameObject, whole);
+        seen = VillageInPicture.Make(gameObject, whole);
     }
 
     VillageShade shade;
+    VillageInPicture seen;
 
     static VillageLevels.Shape Local(VillageLevels.Shape world, Matrix4x4 toLocal) => VillageStandInsPlan.Local(world, toLocal);
 
@@ -233,10 +237,12 @@ public class VillageStandIns : MonoBehaviour
     {
         var cam = Camera.main;
         float fov = cam != null ? cam.fieldOfView : 60f, bias = QualitySettings.lodBias;
-        if (Mathf.Abs(fov - keptFov) < 0.5f && Mathf.Abs(bias - keptBias) < 0.01f) return;
+        bool low = Settings.LowDetail;
+        if (Mathf.Abs(fov - keptFov) < 0.5f && Mathf.Abs(bias - keptBias) < 0.01f && low == keptLow) return;
         keptFov = fov;
         keptBias = bias;
-        VillageStandInsPlan.Levels(size, fov, bias, out float wholeTo, out float plainTo, out float blockTo);
+        keptLow = low;
+        VillageStandInsPlan.Levels(size, fov, bias, low, out float wholeTo, out float plainTo, out float blockTo);
         group.SetLODs(new[]
         {
             new LOD(wholeTo, whole.ToArray()),

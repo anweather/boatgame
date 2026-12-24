@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How near a person must be to be drawn as what, and what that costs, counted (#149): the whole body with its face, two pieces and a hat, to Near metres and for the nearest few only; the baked figure, a draw a build however many wear it, to Baked metres, which casts the whole ones' shadows too; past that the plain shapes the cities' people already have, to where people stop being drawn. A place's cost is worked out here from where its people stand, and held by tests (CrowdCostTests).
+// How near a person must be to be drawn as what, and what that costs, counted (#149): the whole body with its face, two pieces and a hat, to Near metres and for the nearest few only; the baked figure, a draw a build however many wear it, for everybody to Baked metres and the nearest MostFarOff, which is a village, to where people stop being drawn, throwing a shade to Shades, and the whole ones' shades too; the plain shapes the cities' people have for the rest of a crowd, and for a build not handed to the card yet (seen from the water at 60 m a village of them was white pegs). At low detail (Low...) two are whole, from nearer, and shades end sooner. A place's cost is worked out here from where its people stand, and held by tests (CrowdCostTests).
 public enum CrowdLevel { Whole, Baked, Plain, None }
 
 public struct CrowdBill
@@ -12,12 +12,16 @@ public struct CrowdBill
 
 public static class CrowdCost
 {
-    public const float Near = 11f, Baked = 45f, Shown = 150f;
-    public const int MostWhole = 10;
+    public const float Near = 11f, Baked = 45f, Shades = 55f, Shown = 150f;
+    public const int MostWhole = 10, MostFarOff = 60;
+    public const float LowNear = 5f, LowShades = 14f;
+    public const int LowMostWhole = 2;
     public const int WholeDraws = 2, HatDraws = 1, WholeBones = PersonBones.Count, PlainDraws = 3, PlainVertices = 120, PlainTriangles = 60, PlainVariants = 8;
 
-    public static List<CrowdLevel> Levels(IReadOnlyList<float> metres)
+    public static List<CrowdLevel> Levels(IReadOnlyList<float> metres, bool low = false)
     {
+        float near = low ? LowNear : Near;
+        int most = low ? LowMostWhole : MostWhole;
         var order = new List<int>();
         for (int i = 0; i < metres.Count; i++) order.Add(i);
         order.Sort((a, b) => metres[a] != metres[b] ? metres[a].CompareTo(metres[b]) : a.CompareTo(b));
@@ -25,7 +29,7 @@ public static class CrowdCost
         for (int k = 0; k < order.Count; k++)
         {
             float m = metres[order[k]];
-            levels[order[k]] = m > Shown ? CrowdLevel.None : m > Baked ? CrowdLevel.Plain : m <= Near && k < MostWhole ? CrowdLevel.Whole : CrowdLevel.Baked;
+            levels[order[k]] = m > Shown ? CrowdLevel.None : m <= near && k < most ? CrowdLevel.Whole : m <= Baked || k < MostFarOff ? CrowdLevel.Baked : CrowdLevel.Plain;
         }
         return new List<CrowdLevel>(levels);
     }

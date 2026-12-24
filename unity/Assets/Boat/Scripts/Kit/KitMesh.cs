@@ -13,6 +13,7 @@ public class KitMesh
         public readonly List<Vector2> uvs = new();
         public readonly List<int> triangles = new();
         public readonly List<(int from, int to)> soft = new();
+        public KitPainting grain;
 
         public Skin(string look, string part = null, Vector2Int cell = default)
         {
@@ -694,14 +695,20 @@ public class KitMesh
         var facing = inPlot;
         if (mirrored) inPlot.x = -inPlot.x;
         var normal = (turn * inPlot).normalized;
-        bool flip = outward == mirrored;
+        bool flip = outward == mirrored, turned = Turned(plain ? Squared(s.shape) : s.shape, mid);
         int first = k.vertices.Count;
+        Vector3 RoundNormal(Vector3 p)
+        {
+            var way = s.turn * Vector3.Scale(Roundness(s.shape, p), scaled);
+            if (mirrored) way.x = -way.x;
+            return (turn * way).normalized;
+        }
         foreach (var p in local)
         {
             var q = s.at + s.turn * Vector3.Scale(p, s.size);
             if (mirrored) q.x = mirrorFrontage - q.x;
             k.vertices.Add(corner + turn * q);
-            k.normals.Add(normal);
+            k.normals.Add(turned ? RoundNormal(p) : normal);
             if (laying.ByTheMetre) GrownSkin.Lay(k.uvs, k.vertices.Count - 1, laying.On(s.at + s.turn * Vector3.Scale(p, s.size), facing, s.turn, sown));
         }
         for (int i = 1; i + 1 < local.Length; i++)
@@ -711,6 +718,10 @@ public class KitMesh
             k.triangles.Add(flip ? first + i : first + i + 1);
         }
     }
+
+    static bool Turned(SolidShape shape, Vector3 mid) => shape is SolidShape.Round or SolidShape.Smooth or SolidShape.Dome && Mathf.Abs(mid.x) + Mathf.Abs(mid.z) > 1e-3f;
+
+    static Vector3 Roundness(SolidShape shape, Vector3 p) => shape == SolidShape.Dome ? new Vector3(4f * p.x, p.y + 0.5f, 4f * p.z) : new Vector3(p.x, 0f, p.z);
 
     static float Inverse(float v) => Mathf.Abs(v) > 1e-6f ? 1f / v : 0f;
 

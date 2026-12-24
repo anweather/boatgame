@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The village's lights as plain sums (D6, C149, R47, from Village): when its fires are lit, how much daylight stands in a long house, each hut's and room's box, doorway and hearth as the kit's indoor light reads them, the fire's glow seen from afar through clear air or fog, the fires' flicker, the logs and sticks of the village fire, and the thatch's height over a hut.
+// The village's lights as plain sums (D6, C149, R47, from Village): when its fires are lit, how much daylight stands in a long house, each hut's and room's box, doorway and hearth as the kit's indoor light reads them, the fire's glow seen from afar through clear air or fog, on a dark night until the world's edge hides it and not at a set distance (SeenFrom), and as wide as the brightest stars and more (Wide), the fires' flicker, the logs and sticks of the village fire, and the thatch's height over a hut.
 public static class VillageLights
 {
     public const float GlowHigh = 4f, ClearGlowHigh = 1f, ClearGlowLeast = 1.2f, ClearGlowWide = 0.0025f, GlowLowInFog = 1.2f, GlowRisesInFog = 0.3f;
@@ -13,6 +13,12 @@ public static class VillageLights
     public static float Day(float hour) => Mathf.Clamp01((hour - DaylightFrom) / DaylightRises) * Mathf.Clamp01((DaylightTo - hour) / DaylightRises);
 
     public static float Flicker(float t, int i) => 1f + 0.025f * Mathf.Sin(t * 10.7f + i * 2.3f) + 0.015f * Mathf.Sin(t * 23.1f + i * 1.1f) + 0.012f * Mathf.Sin(t * 4.3f + i * 0.7f);
+
+    public const float SeenInTheDark = 5800f, WideInTheDark = 0.018f;
+
+    public static float Wide(float usually, float far, bool darkNights) => darkNights ? Mathf.Max(usually, far * WideInTheDark) : usually;
+
+    public static float SeenFrom(float usually, bool darkNights) => darkNights ? Mathf.Max(usually, SeenInTheDark) : usually;
 
     public static float ClearGlow(bool lit, float seenFrom, float far) => lit ? Mathf.Clamp01((seenFrom - far) / 400f) * Mathf.Clamp01((far - 80f) / 200f) : 0f;
 

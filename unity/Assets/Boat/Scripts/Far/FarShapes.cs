@@ -10,6 +10,7 @@ public class FarShapes : MonoBehaviour
     public const string IslandShader = "Boat/Far Island";
     public const int Workers = 2;
     public const float LookAgainPast = 250f, LookAgainHigher = Reach.LooksFrom, DropPast = 1.2f, HandOverPull = 0.02f;
+    public const int BeforeFallsAndSmoke = 5;
     static readonly int SrcBlendId = Shader.PropertyToID("_SrcBlend"), DstBlendId = Shader.PropertyToID("_DstBlend"), ZWriteId = Shader.PropertyToID("_ZWrite"), PullId = Shader.PropertyToID("_Pull"), FarLeftId = Shader.PropertyToID("_FarLeft"), CullId = Shader.PropertyToID("_Cull"), LitId = Shader.PropertyToID("_Lit"), StillWasId = Shader.PropertyToID("_StillWas");
 
     public static FarShapes Instance { get; private set; }
@@ -247,7 +248,7 @@ public class FarShapes : MonoBehaviour
         Make(seed, cam);
         if (island == null) return;
         var air = AirInPlay.Written;
-        if (FarSights.On) sights.Begin();
+        if (FarSights.SmokeShown) sights.Begin();
         foreach (var f in far.Values)
         {
             if (f.mesh == null) continue;
@@ -257,11 +258,8 @@ public class FarShapes : MonoBehaviour
             float away = (centre - eye).magnitude;
             bool handing = islands != null && islands.ShowsNear(f.plan);
             float left = handing ? Reach.FarLeft(f.plan, Reach.Away(centre, eye, FarGrown.Over(height, f.plan.Extent.peak))) : 1f;
-            if (FarSights.On)
-            {
-                sights.Draw(Key(f.plan), f.smoke, centre, cam.transform.position, air, left);
-                sights.Draw(Key(f.plan), f.birds, centre, cam.transform.position, air, left);
-            }
+            if (FarSights.SmokeShown) sights.Draw(Key(f.plan), f.smoke, centre, cam.transform.position, air, left);
+            if (FarSights.On) sights.Draw(Key(f.plan), f.birds, centre, cam.transform.position, air, left);
             if (left <= 0f || handing && handingOver == null) continue;
             if (away - f.plan.half > Reach.SeenTo(f.plan, air, height, f.highest)) continue;
             var at = new Vector3(centre.x, 0f, centre.y);
@@ -280,7 +278,7 @@ public class FarShapes : MonoBehaviour
             Drawn++;
             if (besides.TryGetValue(FarKeys.Beside(f.plan.centre), out var b)) DrawBeside(b, at, away, handing, left, cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
         }
-        if (FarSights.On) sights.End();
+        if (FarSights.SmokeShown) sights.End();
         DrawThings(cam.transform.position, air);
     }
 
@@ -334,7 +332,7 @@ public class FarShapes : MonoBehaviour
 
     static Material HandingOver(Shader shader)
     {
-        var m = new Material(shader) { name = IslandShader + ", handing over", hideFlags = HideFlags.DontSave, renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent };
+        var m = new Material(shader) { name = IslandShader + ", handing over", hideFlags = HideFlags.DontSave, renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - BeforeFallsAndSmoke };
         m.SetFloat(SrcBlendId, (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
         m.SetFloat(DstBlendId, (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
         m.SetFloat(ZWriteId, 0f);
@@ -446,7 +444,7 @@ public class FarShapes : MonoBehaviour
             if (far.TryGetValue(key, out var had))
             {
                 if (p.FarDetail < had.plan.FarDetail && had.making == null && had.next == null) had.plan = p;
-                else if ((p.FarDetail > had.plan.FarDetail || had.bare && !LowWork.InTheDark && p.WoodsKnown) && had.making == null && had.next == null)
+                else if ((p.FarDetail > had.plan.FarDetail || had.bare && !LowWork.InTheDark && Reach.WoodsAsked(p, cam.transform.position)) && had.making == null && had.next == null)
                 {
                     had.nextPlan = p;
                     had.bare = false;

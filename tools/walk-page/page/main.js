@@ -22,7 +22,7 @@ const state = { t: 0.5, want: 0.5, yaw: 0, pitch: 0, keys: new Set(), stick: nul
 const canvas = $('view');
 const together = new Together({ onChange: () => company() }), marks = new Marks($('marks')), finds = new Finds($('birds'), $('house')), sits = new Sits($('sits'), touch), DayLasts = 1200;
 sits.markOf = (who) => Who[who].mark;
-let slides = new Slides(), firm = new Firm(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null, first = null, voyage = null, setsOut = null;
+let diver = null, slides = new Slides(), firm = new Firm(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null, first = null, voyage = null, setsOut = null;
 const Crossing = { 'the-cay': 'the-crossing', 'home-village': 'the-crossing' }, DeckWalk = 1.4, DeckRun = 4, ByTheRaft = { eye: [161.2, 183.4], look: [160, 191.2] };
 
 const shown = (id, on) => $(id).classList.toggle('on', on);
@@ -41,6 +41,7 @@ const slid = (t) => (state.nights && t > 1 ? 1 + (t - 1) / 2 : t), hourOf = (v) 
 
 async function choose() {
   state.walking = false;
+  unties();
   key = null;
   voyage?.drops();
   state.evening = null;
@@ -82,6 +83,7 @@ function spotOf(eye, look, who) {
 }
 
 async function enter(place, from = null, skips = false) {
+  unties();
   const came = from ?? (skips ? ByTheRaft : null);
   if (!from && voyage && (place.key === 'the-cay' || voyage.morning?.quiet)) {
     ends();
@@ -104,10 +106,15 @@ async function enter(place, from = null, skips = false) {
     told(0.7);
     await wait();
     sized();
+    const deep = town.facts.under ? await Promise.all([import('./dived.js'), import('./diver.js')]) : null;
+    drawn.dives = deep?.[0].dived;
     drawn.take(town, place.key);
     solid = new Solid(town);
     body = new Body(solid, town.facts.water);
-    const [x, up, z] = came ? [came.eye[0], null, came.eye[1]] : town.facts.eye, [lx, , lz] = came ? [came.look[0], 0, came.look[1]] : town.facts.look, hourWas = state.t;
+    diver?.ends?.();
+    diver = deep ? new deep[1].Diver(drawn.under, body, solid, drawn.under.reef?.tops()) : null;
+    document.body.classList.toggle('dives', !!diver);
+    const begins = !came && place.starts ? town.facts.peak?.rope : null, [x, up, z] = begins ? [begins.edge[0] + 0.3, begins.edge[1], begins.edge[2] + 1.9] : came ? [came.eye[0], null, came.eye[1]] : town.facts.eye, [lx, , lz] = begins ? [begins.edge[0] - 0.4, 0, begins.edge[2] - 4] : came ? [came.look[0], 0, came.look[1]] : town.facts.look, hourWas = state.t;
     for (const c of solid.near(x, z, 3)) drawn.near(c, solid);
     told(0.85);
     await wait();
@@ -116,9 +123,10 @@ async function enter(place, from = null, skips = false) {
       told(0.98 - Math.min(0.13, left / 3000));
       await wait();
     }
-    const [sx, sy, sz] = spotOf([x, up, z], [lx, 0, lz], state.who);
+    const [sx, sy, sz] = begins ? [x + 0.55 * ((state.who % 4) - 1.2), up, z + 0.5 * (state.who >> 2)] : spotOf([x, up, z], [lx, 0, lz], state.who);
     body.home = null;
     body.set(sx, sy, sz);
+    for (let i = 0; i < 240 && drawn.under?.reef?.comes([sx, sy + 1.6, sz], small ? 14 : 24); i++) await new Promise((r) => setTimeout(r, 25));
     folk = life = null;
     drawn.paintedFrom(place.key).catch((e) => console.error(e));
     const here = { key: place.key, place, town, drawn, solid, body };
@@ -135,22 +143,22 @@ async function enter(place, from = null, skips = false) {
     finds.take(town, solid, Number(kept(`birds ${key}`) ?? 0) & 31);
     company();
     state.high = body.at[1];
-    state.yaw = Math.atan2(lx - x, lz - z);
-    state.pitch = state.wakes ? town.facts.wakes.pitch : town.facts.tilt ?? 0.05;
+    state.yaw = begins ? Math.atan2(begins.edge[0] - 0.3 - sx, begins.edge[2] - 0.6 - sz) : Math.atan2(lx - x, lz - z);
+    state.pitch = state.wakes ? town.facts.wakes.pitch : begins ? -0.1 : town.facts.tilt ?? 0.05;
     if (state.wakes) Object.assign(state, { yaw: state.wakes.yaw, low: 0.34, rises: null });
     state.t = state.want = from ? Math.min(1, hourWas) : town.facts.hour ?? Number(kept('hour') ?? 0.5);
     const sets = town.facts.sets;
     state.evening = sets ? new Evening(sets, Date.now() / 1000) : null;
     state.nights = !!(sets || town.facts.nights);
-    drawn.lift = town.facts.peak && !from ? new Lift(town.facts.peak) : null;
+    drawn.lift = town.facts.peak && !from && !begins ? new Lift(town.facts.peak) : null;
     state.rides = null;
     if (drawn.lift) {
       state.rides = { yaw: state.yaw, pitch: state.pitch };
       Object.assign(state, { yaw: Outward[0], pitch: Outward[1] });
     }
     state.falls = null;
-    $('hour-said').replaceChildren(...['Noon', 'Low sun', 'Dusk', ...(state.nights ? ['Night'] : [])].map((n) => Object.assign(document.createElement('span'), { textContent: n })));
-    $('hour').max = state.nights ? 1.5 : 1;
+    $('hour-said').replaceChildren(...['Noon', 'Low sun', 'Dusk', ...(state.nights ? ['Night'] : [])].map((n, i) => town.facts.hoursNamed?.[i] ?? n).concat(town.facts.hoursNamed?.slice(sets ? 4 : 3) ?? []).map((n) => Object.assign(document.createElement('span'), { textContent: n })));
+    $('hour').max = state.nights || town.facts.hours.after ? 1.5 : 1;
     $('hour').value = slid(state.t);
     state.joins = joined(place);
     state.walking = true;
@@ -158,7 +166,7 @@ async function enter(place, from = null, skips = false) {
     state.bytes = place.bytes;
     shown('wait', false);
     shown('bar', true);
-    shown('birds', true);
+    shown('birds', !begins);
     if (skips) been();
     shown('been', place.key === 'the-cay' && !!voyage?.morning?.quiet && kept('been') === '1');
     if (voyage?.morning?.quiet) $('hint').textContent = '';
@@ -186,6 +194,19 @@ function lived(here, came) {
   slides = new Slides();
   voyage?.lived(here.key, came);
   together.enter(here.key, here.town, folk, Crossing[here.key]);
+  if (here.town.facts.peak?.rope) ties(here);
+}
+
+async function ties({ town, drawn: on, solid }) {
+  const { Tied } = await import('./tied.js');
+  if (drawn !== on || on.town !== town) return;
+  unties();
+  state.tied = new Tied({ drawn: on, town, solid, folk, life, state, together, touch, kept, hints });
+}
+
+function unties() {
+  state.tied?.gone();
+  state.tied = null;
 }
 
 async function sails(here, told = () => {}, skips = false) {
@@ -284,6 +305,8 @@ function wish() {
     }
   }
   state.ahead = z ? (z / Math.hypot(x, z)) * much : 0;
+  state.aside = x ? (x / Math.hypot(x, z)) * much : 0;
+  state.hastes = runs;
   const m = (Math.hypot(x, z) || 1) / (much || 1), s = Math.sin(state.yaw), c = Math.cos(state.yaw);
   return [(x * c + z * s) / m, (z * c - x * s) / m, runs && !voyage?.morning?.carries];
 }
@@ -316,22 +339,26 @@ function frame(now) {
   if (state.wakes) state.low = 0.34;
   else if (state.rises) rising(dt);
   else state.low = afloat ? state.low + (low - state.low) * (1 - Math.exp(-dt * 7)) : low;
-  const seen = afloat ? voyage.eye(dt, stood, state.low) : null, back = body.own.backBy, turned = (body.own.bodyYaw * Math.PI) / 180, eye = state.held?.eye ?? seen?.eye ?? [stood[0] - Math.sin(turned) * back, stood[1] + state.low, stood[2] - Math.cos(turned) * back], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
-  const wet = afloat ? 0 : body.water - eye[1];
+  const seen = afloat ? voyage.eye(dt, stood, state.low) : null, swum = diver && !afloat ? diver.eye(dt, state.yaw) : null, back = body.own.backBy, turned = (body.own.bodyYaw * Math.PI) / 180, own = [stood[0] - Math.sin(turned) * back, stood[1] + state.low, stood[2] - Math.cos(turned) * back], eye = state.held?.eye ?? seen?.eye ?? swum ?? (state.tied?.body ? (state.tied.eyeAt = state.tied.eye(own, null, dt)) : own), way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
+  const wet = afloat || diver ? 0 : body.water - eye[1];
   $('wet').style.opacity = wet > 0 ? Math.min(0.9, 0.62 + wet * 0.12).toFixed(2) : 0;
   state.left = drawn.fill(eye, state.held ? 40 : 5, solid);
   voyage?.fills(eye);
   const tall = innerHeight > innerWidth, others = together.step(dt);
-  const sea = voyage?.after(dt, now, eye, way), told = { at: stood.map((v, i) => Math.round((v + (i === 1 && body.swims && !afloat ? SwimFigure : 0)) * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, sits: sits.says(), s: Math.round(now) / 1000, waves: state.waves, ...(Crossing[key] ? { place: key } : {}), high: state.sat?.high ?? 0.42, found: finds.now, ...(evening ? { evening: evening.told(second) } : { hour: [state.want, state.hourTurn] }) }, says = voyage ? voyage.tells(told, now / 1000) : key ? told : null;
+  if (state.tied?.body) state.figures = state.tied.figures(dt, stood);
+  const sea = voyage?.after(dt, now, eye, way), told = { at: stood.map((v, i) => Math.round((v + (i === 1 && body.swims && !afloat ? SwimFigure : 0)) * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, sits: sits.says(), s: Math.round(now) / 1000, waves: state.waves, ...(Crossing[key] ? { place: key } : {}), high: state.sat?.high ?? 0.42, found: finds.now, ...(state.tied?.body ? { rope: state.tied.tells() } : {}), ...(evening ? { evening: evening.told(second) } : { hour: [state.want, state.hourTurn] }) }, says = voyage ? voyage.tells(told, now / 1000) : key ? told : null;
   if (key && says) together.tell(says);
   if (!state.held && !voyage?.on) {
     noted(finds.step(stood), now / 1000);
     finds.enters(stood, now);
   }
   if (drawn.peak) drawn.peak.down = state.held ? (state.held.down ?? 0) : (drawn.lift?.down ?? 0);
+  if (drawn.under) dives(dt, now, eye, way);
   drawn.terns?.step([...(state.held ? [eye] : [stood]), ...others.map((f) => f.at)], dt);
-  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64) + (voyage?.wide ?? 0), ...(sea ?? {}), roll: state.held ? null : (seen?.roll ?? null), t: state.t, clock: now / 1000, shared: (Date.now() / 1000 + sits.ahead) % 86400, still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
-  marks.step(others, { eye, seen: drawn.seen, solid, now });
+  const shows = () => drawn.frame({ eye, way, also: state.tied?.body ? [state.tied.sketch] : [], fov: state.held?.fov ?? (tall ? 76 : 64) + (voyage?.wide ?? 0) + (state.tied?.narrows ?? 0), ...(sea ?? {}), roll: state.held ? null : (seen?.roll ?? null), t: state.t, clock: now / 1000, shared: (Date.now() / 1000 + sits.ahead) % 86400, still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
+  if (debug) drawn.timed(shows);
+  else shows();
+  marks.step(state.tied?.near ? [] : others, { eye, seen: drawn.seen, solid, now });
   frames.push(now);
   if (frames.length > 90) frames.shift();
   const rate = frames.length > 2 ? ((frames.length - 1) * 1000) / (now - frames[0]) : 0;
@@ -344,7 +371,20 @@ function frame(now) {
       frames = [];
     }
   }
-  if (debug && Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) $('debug').textContent = `${rate.toFixed(0)} a second, ${canvas.width} x ${canvas.height}\n${Math.round(drawn.counted.triangles).toLocaleString('en')} triangles, ${drawn.counted.draws} draws (shadows ${Math.round(drawn.shadowed.triangles).toLocaleString('en')})\n${(state.bytes / 1e6).toFixed(2)} MB, ${(state.ready / 1000).toFixed(1)} s to walk, ${state.left} to lay\nat ${eye.map((v) => v.toFixed(1)).join(' ')}`;
+  if (debug && Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) $('debug').textContent = `${rate.toFixed(0)} a second, ${drawn.timer.own.toFixed(1)} ms to ask for it, ${drawn.timer.card === null ? 'the card says no time' : `${drawn.timer.card.toFixed(1)} ms on the card`}, ${canvas.width} x ${canvas.height}\n${Math.round(drawn.counted.triangles).toLocaleString('en')} triangles, ${drawn.counted.draws} draws (shadows ${Math.round(drawn.shadowed.triangles).toLocaleString('en')})\n${(state.bytes / 1e6).toFixed(2)} MB, ${(state.ready / 1000).toFixed(1)} s to walk, ${state.left} to lay\nat ${eye.map((v) => v.toFixed(1)).join(' ')}`;
+}
+
+function dives(dt, now, eye, way) {
+  const { under } = drawn, clock = state.held?.clock ?? (Date.now() / 1000) % 86400, held = !!state.held;
+  under.step(dt, clock);
+  under.reef?.step(eye);
+  under.shoals?.step(dt, clock, eye, under.depth > -0.4);
+  under.slow?.step(dt, clock, eye);
+  if (!held) under.breathes(dt, eye, way, diver.breath <= 0);
+  if (!held) under.stirs(dt, eye, diver.moved ?? 0);
+  under.moves(dt);
+  diver.heard?.step(under.depth > 0, now / 1000, document.hidden);
+  diver.moved = 0;
 }
 
 function timeRuns(dt) {
@@ -403,6 +443,16 @@ function moved(dt) {
   rested = false;
   if (state.sat && !Rest$.Seated(body.own.pose)) state.sat = null;
   if (state.sat || body.down || Rest$.Seated(body.own.pose)) return;
+  const { tied } = state;
+  if (tied && !drawn.lift && !state.falls) {
+    tied.before(dt, body);
+    const by = tied.moves(dt, vx, vz, body, jumped);
+    if (by === 'out') return void (state.high = body.at[1]);
+    if (by) {
+      [vx, vz] = by;
+      jumped = false;
+    }
+  }
   state.ladder ??= Ladder.met(drawn.town.facts.ladders, body, vx, vz);
   if (state.ladder) {
     const from = [body.at[0], state.high, body.at[2]], left = jumped || state.ladder.step(dt, state.ahead, body, state.pitch);
@@ -415,6 +465,14 @@ function moved(dt) {
     return;
   }
   if (voyage?.moves(dt, vx * DeckWalk, vz * DeckWalk, jumped, body, state.high)) return;
+  if (diver) {
+    if (jumped && diver.dives) diver.rises = 0.9;
+    if (diver.step(dt, { ahead: state.ahead, aside: state.aside, hastes: state.hastes, yaw: state.yaw, pitch: state.pitch, up: state.keys.has('Space') })) {
+      state.high = body.at[1];
+      state.air = 0;
+      return;
+    }
+  }
   if (drawn.lift) return lifted_(dt, vx, vz);
   if (state.falls || (drawn.peak && body.at[1] < -Falls)) return falls(dt);
   const { gorge } = drawn.town;
@@ -503,6 +561,8 @@ function sitsDown() {
   if (state.wakes) return;
   if (sits.answers(true) && (state.sat || Rest$.Seated(body.own.pose))) return;
   if (!body.stands || body.down) return;
+  if (state.tied?.out) return void (state.tied.low = !state.tied.low);
+  if (state.tied?.holds) return state.tied.sits(!state.tied.sat);
   if (state.sat) return stands();
   if (Rest$.Seated(body.own.pose) || Math.hypot(body.own.pace.x, body.own.pace.z) > 0.2) return void (rested = true);
   const [x, y, z] = body.at, s = Math.sin(state.yaw), c = Math.cos(state.yaw);
@@ -559,6 +619,11 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => state.keys.delete(e.code));
 addEventListener('blur', () => state.keys.clear());
+addEventListener('pointerdown', () => diver && !diver.heard && import('./diver.js').then((m) => (diver.heard ??= new m.Heard())).catch(() => {}));
+$('breath').addEventListener('change', (e) => {
+  if (diver) diver.endless = !e.target.checked;
+  e.target.blur();
+});
 
 const fingers = {
   all: new Map(),
@@ -584,6 +649,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const mouse = e.pointerType === 'mouse';
   const taken = voyage?.down({ id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp }, mouse);
   if (taken) taken === 'hand' || fingers.down(e);
+  else if (!mouse && state.tied?.thumb(e.clientX, true)) (state.thumbs ??= new Map()).set(e.pointerId, state.tied.thumb(e.clientX, false)), (e.clientX < innerWidth / 2 ? (state.stick ??= { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }) : (state.look ??= { id: e.pointerId, x: e.clientX, y: e.clientY, from: performance.now(), far: 99 }));
   else if (mouse) {
     if (voyage?.on === 'raft' && (document.pointerLockElement || voyage.pointsAt(e.clientX, e.clientY))) voyage.uses();
     state.look = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -608,6 +674,14 @@ addEventListener('pointermove', (e) => {
   Object.assign(state.look, { x: e.clientX, y: e.clientY });
 });
 const lifted = (e) => {
+  const thumb = state.thumbs?.get(e.pointerId);
+  if (thumb) {
+    state.thumbs.delete(e.pointerId);
+    if (state.tied) state.tied.hands[thumb] = false;
+    if (state.stick?.id === e.pointerId) state.stick = null;
+    if (state.look?.id === e.pointerId) state.look = null;
+    return;
+  }
   if (voyage?.up(e.pointerId, e.type === 'pointerup', e.timeStamp)) return void fingers.up(e);
   if (e.pointerType !== 'mouse' && fingers.up(e)) {
     state.stick = state.look = null;
@@ -713,7 +787,7 @@ async function start() {
   together.start();
 }
 
-window.walk = { state, together, sits, sounds: new Set(), get voyage() { return voyage; }, get key() { return key; }, get folk() { return folk; }, get life() { return life; }, get body() { return body; }, get drawn() { return drawn; }, get solid() { return solid; } };
+window.walk = { state, together, sits, sounds: new Set(), get voyage() { return voyage; }, get key() { return key; }, get folk() { return folk; }, get life() { return life; }, get tied() { return state.tied; }, get body() { return body; }, get diver() { return diver; }, get drawn() { return drawn; }, get solid() { return solid; } };
 start().catch((e) => {
   $('trouble-said').textContent = e.message;
   shown('trouble', true);

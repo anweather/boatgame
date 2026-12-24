@@ -39,7 +39,6 @@ public static class RaftMadeGifts
         if (shelter && d.Has(RaftGift.SaltLump)) SaltLump(s);
         if (rack && d.Has(RaftGift.CrabFloat)) CrabFloat(s);
         if (!d.Has(RaftStep.Lamp)) return;
-        if (d.Has(RaftGift.GlowCap)) s.Round(CityLooks.CapRim, LampAt + Vector3.up * 0.055f, Quaternion.identity, new[] { (0f, 0.15f), (0.02f, 0.155f), (0.06f, 0.12f), (0.095f, 0.06f), (0.105f, 0.012f) }, 10, false);
         if (d.Has(RaftGift.ShipBell)) Bell(s, new Vector3(RaftSteps.LampX + 0.045f, RaftSteps.LampPole - 0.13f, RaftSteps.LampZ), 0.055f, 0.1f, CityLooks.Bronze);
         if (d.Has(RaftGift.FeatherVane)) FeatherVane(s);
     }

@@ -100,13 +100,19 @@ public sealed class HalfWayShown : MonoBehaviour
         return s;
     }
 
-    Quaternion Lies(Vector3 at, float turn, float reach)
+    static readonly Vector3[] asked = new Vector3[Fishes], flows = new Vector3[Fishes];
+    static readonly float[] heights = new float[Fishes];
+
+    void Lie(Transform thing, Vector3 at, float turn, float reach)
     {
         var q = Quaternion.Euler(0f, turn, 0f);
         Vector3 f = q * Vector3.forward * reach, r = q * Vector3.right * reach;
-        var along = new Vector3(f.x * 2f, theSea.HeightAt(at + f) - theSea.HeightAt(at - f), f.z * 2f);
-        var across = new Vector3(r.x * 2f, theSea.HeightAt(at + r) - theSea.HeightAt(at - r), r.z * 2f);
-        return Quaternion.LookRotation(along, Vector3.Cross(along, across));
+        (asked[0], asked[1], asked[2], asked[3], asked[4]) = (at, at + f, at - f, at + r, at - r);
+        theSea.SampleMany(asked, 5, heights, flows);
+        at.y = heights[0];
+        var along = new Vector3(f.x * 2f, heights[1] - heights[2], f.z * 2f);
+        var across = new Vector3(r.x * 2f, heights[3] - heights[4], r.z * 2f);
+        thing.SetPositionAndRotation(at, Quaternion.LookRotation(along, Vector3.Cross(along, across)));
     }
 
     void Show(Shown s, SomebodyKnows knows, Vector3 eye, float away)
@@ -124,8 +130,9 @@ public sealed class HalfWayShown : MonoBehaviour
                 s.root.SetPositionAndRotation(at, Quaternion.Euler(0f, s.of.turn, 0f));
                 break;
             case HalfWay.Cask:
-                at.y = theSea.Here ? theSea.HeightAt(at) : 0f;
-                s.root.SetPositionAndRotation(at, theSea.Here ? Lies(at, s.of.turn + 6f * Mathf.Sin((float)(now * 0.13 % 6.2831853)), 0.5f) : Quaternion.Euler(0f, s.of.turn, 0f));
+                if (theSea.Here) Lie(s.root, at, s.of.turn + 6f * Mathf.Sin((float)(now * 0.13 % 6.2831853)), 0.5f);
+                else s.root.SetPositionAndRotation(at, Quaternion.Euler(0f, s.of.turn, 0f));
+                at = s.root.position;
                 s.whole.gameObject.SetActive(s.of.stage < ThingMet.Used);
                 s.opened.gameObject.SetActive(s.of.stage >= ThingMet.Used);
                 break;
@@ -199,7 +206,7 @@ public sealed class HalfWayShown : MonoBehaviour
 
     static Vector2 Flat(Vector3 v) => new(v.x, v.z);
 
-    static Boat Named(string name)
+    public static Boat Named(string name)
     {
         if (string.IsNullOrEmpty(name)) return null;
         foreach (var b in Every<Boat>.All)
@@ -207,7 +214,7 @@ public sealed class HalfWayShown : MonoBehaviour
         return null;
     }
 
-    static Vector3 SternOf(Boat boat)
+    public static Vector3 SternOf(Boat boat)
     {
         BoatDesign design = boat.design;
         return boat.transform.TransformPoint(new Vector3(0f, boat.Floor + 0.2f, -design.length * 0.5f));
@@ -238,8 +245,10 @@ public sealed class HalfWayShown : MonoBehaviour
             }
             if (Flat(at - stern).magnitude > 40f) at = stern - Vector3.ProjectOnPlane(boat.transform.forward, Vector3.up).normalized * (Line + HalfWayShapes.CanoeLong * 0.5f);
         }
-        at.y = theSea.Here ? theSea.HeightAt(at) : 0f;
-        s.root.SetPositionAndRotation(at, theSea.Here ? Lies(at, s.turn.eulerAngles.y, 1.4f) : s.turn);
+        at.y = 0f;
+        if (theSea.Here) Lie(s.root, at, s.turn.eulerAngles.y, 1.4f);
+        else s.root.SetPositionAndRotation(at, s.turn);
+        at = s.root.position;
         if (boat != null) knows.Towed(s.of, at);
         Rope(s, boat, stern);
     }
@@ -313,11 +322,14 @@ public sealed class HalfWayShown : MonoBehaviour
             fishes.SetColor(BackId, FishKind.Jack.back);
             fishes.SetColor(BellyId, FishKind.Jack.belly);
         }
+        for (int f = 0; f < Fishes; f++) asked[f] = at + SeaBirds.Fish(seed, f, now).Item1;
+        if (theSea.Here) theSea.SampleMany(asked, Fishes, heights, flows);
+        else System.Array.Clear(heights, 0, Fishes);
         for (int f = 0; f < Fishes; f++)
         {
             var (place, going, _) = SeaBirds.Fish(seed, f, now);
-            var p = at + place;
-            p.y = (theSea.Here ? theSea.HeightAt(p) : 0f) + place.y;
+            var p = asked[f];
+            p.y = heights[f] + place.y;
             matrices[f] = Matrix4x4.TRS(p, Quaternion.LookRotation(going), Vector3.one * (FishKind.Jack.length * Fish.Instance.larger));
             beats[f] = new Vector4((float)(now * 2.1 % 1.0) * Mathf.PI * 2f + f * 2.3f, 0.8f, 0f, 0f);
         }

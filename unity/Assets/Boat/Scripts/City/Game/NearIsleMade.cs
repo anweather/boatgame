@@ -13,10 +13,7 @@ public sealed class NearIsleMade
     public readonly SettlementPlan settlement;
     public readonly TownLight town;
     public readonly List<(Vector3 at, float wide)> lamps = new();
-    public readonly List<Vector3> vertices = new(), normals = new();
-    public readonly List<Color> colours = new();
-    public readonly List<int> triangles = new();
-    public readonly float highest;
+    public readonly NearIsleFar far;
     public readonly KitRecipe raft;
     public readonly (KitRecipe recipe, Vector3 corner, float turn)? hung, covers;
     public readonly Vector3 fire;
@@ -44,16 +41,7 @@ public sealed class NearIsleMade
         Lamps();
         rests = VillageSeats.Of(settlement, (x, z) => plan.Ground(new Vector2(x, z)));
         town = new TownLight(settlement, (x, z) => plan.Ground(new Vector2(x, z)), NearVillageMade.SightMost);
-        foreach (var k in town.block)
-        {
-            int first = vertices.Count;
-            var colour = KitMesh.ColourOf(KitMesh.Outdoors(k.look));
-            vertices.AddRange(k.vertices);
-            normals.AddRange(k.normals);
-            for (int i = 0; i < k.vertices.Count; i++) colours.Add(colour);
-            foreach (int t in k.triangles) triangles.Add(first + t);
-            foreach (var v in k.vertices) highest = Mathf.Max(highest, v.y);
-        }
+        far = NearIsleFar.Of(town.block, lamps);
     }
 
     public List<NearSolids.Box> Solids() => solids ??= NearSolids.Of(plan, settlement);

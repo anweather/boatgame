@@ -9,7 +9,7 @@ public static class KitDrawn
 
     public static void Skins(Transform root, string name, IEnumerable<KitMesh.Skin> skins, bool solid)
     {
-        foreach (var group in KitTogether.Of(skins, RainyTowns.On))
+        foreach (var group in KitTogether.Of(System.Linq.Enumerable.Select(skins, HomeGrain.Laid), RainyTowns.On))
             if (group.skins.Count == 1 || Coloured(group.key) is not { } look) foreach (var k in group.skins) Skin(root, name, k, solid);
             else Together(root, name, group, look, solid);
     }
@@ -78,25 +78,46 @@ public static class KitDrawn
         return root;
     }
 
-    public static MeshRenderer Skin(Transform root, string name, KitMesh.Skin k, bool solid)
+    public static MeshRenderer Skin(Transform root, string name, KitMesh.Skin k, bool solid, bool homely = true)
     {
         if (k.vertices.Count == 0) return null;
+        if (homely) k = HomeGrain.Laid(k);
         var go = new GameObject(k.look);
         go.transform.SetParent(root, false);
         var m = new Mesh { name = name + ", " + k.look, indexFormat = k.vertices.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
         m.SetVertices(k.vertices);
         m.SetNormals(k.normals);
         m.SetTriangles(k.triangles, 0);
-        if (k.look == CityLooks.Missing) m.SetUVs(0, Checked(k));
-        else if (Plaited(k.look)) m.SetUVs(0, Metred(k, PlaitMetres));
-        else if (k.Painted) m.SetUVs(0, System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(0, k.vertices.Count), k.UvOf)));
+        if (UvsOf(k) is { Count: > 0 } uvs) m.SetUVs(0, uvs);
         m.RecalculateBounds();
         go.AddComponent<MeshFilter>().sharedMesh = m;
         var drawn = go.AddComponent<MeshRenderer>();
-        drawn.sharedMaterial = k.Painted && KitGrain.Of(k.look) is { } grain ? Grained(k.look, grain) : Material(KitTogether.DrawnIn(k.look));
+        drawn.sharedMaterial = LookOf(k);
         Layered(drawn, k.look);
-        if (solid) go.AddComponent<MeshCollider>().sharedMesh = m;
+        if (FlamePaint.Is(k.look)) Burning(drawn);
+        if (solid && !CutLeavesDrawn.Is(k.look)) go.AddComponent<MeshCollider>().sharedMesh = m;
         return drawn;
+    }
+
+    static readonly int GlowId = Shader.PropertyToID("_KitGlow");
+    static MaterialPropertyBlock burning;
+
+    static void Burning(MeshRenderer drawn)
+    {
+        burning ??= new MaterialPropertyBlock();
+        burning.SetVector(GlowId, new Vector4(0f, FlamePaint.Burns, 0f, 0f));
+        drawn.SetPropertyBlock(burning);
+    }
+
+    public static Material LookOf(KitMesh.Skin k) => k.Painted && k.grain is { } grain ? Grained(k.look, grain) : Material(KitTogether.DrawnIn(k.look));
+
+    public static List<Vector2> UvsOf(KitMesh.Skin k)
+    {
+        if (k.look == CityLooks.Missing) return Checked(k);
+        if (Plaited(k.look)) return Metred(k, PlaitMetres);
+        var uvs = new List<Vector2>();
+        for (int i = 0; k.Painted && i < k.vertices.Count; i++) uvs.Add(k.UvOf(i));
+        return uvs;
     }
 
     public static void Layered(MeshRenderer drawn, string look)
@@ -123,10 +144,7 @@ public static class KitDrawn
 
     static readonly Dictionary<string, Texture2D> paintings = new();
 
-    static Texture2D Painting(string look)
-    {
-        return KitPaintings.Of(look) is { } p ? Painting(p) : null;
-    }
+    static Texture2D Painting(string look) => KitPaintings.Of(look) is { } p ? Painting(p) : null;
 
     static Texture2D Painting(KitPainting p)
     {
@@ -230,12 +248,14 @@ public static class KitDrawn
         return (i + 0.5f) / PaletteSize;
     }
 
+    static bool Apart(string look) => KitPaintings.Of(look) != null || CutLeavesDrawn.Is(look);
+
     public static MeshRenderer Paletted(Transform parent, string name, KitMesh mesh)
     {
         int count = 0, indices = 0;
-        var plain = mesh.skins.FindAll(k => KitPaintings.Of(k.look) == null);
+        var plain = mesh.skins.FindAll(k => !Apart(k.look));
         foreach (var k in mesh.skins)
-            if (KitPaintings.Of(k.look) != null) Skin(parent, name, k, false);
+            if (Apart(k.look)) Skin(parent, name, k, false);
         foreach (var k in plain)
         {
             count += k.vertices.Count;
@@ -321,14 +341,17 @@ public static class KitDrawn
     static Material Grained(string look, KitPainting grain)
     {
         look = KitMesh.Outdoors(look);
-        if (grained.TryGetValue(look, out var known) && known != null) return known;
+        string key = grain.name + " " + look;
+        if (grained.TryGetValue(key, out var known) && known != null) return known;
         if (materials.Count == 0) Indoors();
         var paint = System.Enum.TryParse<KitLook>(KitMesh.PaintOf(look), out var l) && Paint(l) != null ? l : KitLook.Stone;
         var from = Paint(paint);
         if (from == null) return null;
-        var mat = MaterialFaces.Materials.Averaging(paint, Painting(KitGrain.TonesOf(KitGrain.StuffOf(look))), grain.Mean, MeanSide, from.name + " (" + grain.name + ")");
+        bool towns = KitGrain.Of(look) == grain;
+        var mat = MaterialFaces.Materials.Averaging(paint, Painting(towns ? KitGrain.TonesOf(KitGrain.StuffOf(look)) : grain), towns ? grain.Mean : KitPaintings.Seen(look), MeanSide, from.name + " (" + grain.name + ")");
         if (RainyTowns.On && mat != null) TownRain.Stuff(mat, KitWetLooks.Of(look));
-        return grained[look] = mat;
+        if (mat != null && KitLeaves.Lets(look) is > 0f and var lets) mat.SetFloat(LeafLetsId, 1f + lets);
+        return grained[key] = mat;
     }
 
     public static Material Paint(KitLook look) => MaterialFaces.Materials.For(look, KitTheme.Home, false);
@@ -338,6 +361,7 @@ public static class KitDrawn
     public static Material Material(string look)
     {
         if (look == CityLooks.Missing) return MaterialFaces.Materials.Missing;
+        if (CutLeavesDrawn.Is(look)) return CutLeavesDrawn.Laid(look);
         if (materials.TryGetValue(look, out var known) && known != null) return known;
         var paint = System.Enum.TryParse<KitLook>(KitMesh.PaintOf(look), out var l) && Paint(l) != null ? l : KitLook.Stone;
         var from = Paint(paint);

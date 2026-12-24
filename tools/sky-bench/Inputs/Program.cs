@@ -239,7 +239,7 @@ public static class Program
         Global("_SunDim", Mathf.Lerp(1f, 0.85f, seen.high) * Mathf.Lerp(1f, 0.35f, seen.mid) * Mathf.Lerp(1f, 0.5f, seen.rainSheet));
         float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast * 0.6f), Mathf.Max(seen.rainSheet * 0.8f, seen.stratus * 0.7f));
         Vector4[] storms = new Vector4[StormsAfar.Most], stormsLife = new Vector4[StormsAfar.Most];
-        int stormsFar = Look("cloud-fluff") > 0f && weather.Everywhere == null ? StormsAfar.Find(systems, at, Vector2.zero, storms, stormsLife, Look("storm-on-the-sea") > 0f) : 0;
+        int stormsFar = Look("cloud-fluff") > 0f && weather.Everywhere == null ? StormsAfar.Find(systems, at, Vector2.zero, storms, stormsLife, StormsAfar.GoneAt(trueSun.y), Look("storm-on-the-sea") > 0f) : 0;
         Global("_StormAfar", storms.SelectMany(v => new[] { v.x, v.y, v.z, v.w }).ToArray());
         Global("_StormAfarLife", stormsLife.SelectMany(v => new[] { v.x, v.y, v.z, v.w }).ToArray());
         Four("_StormAfarWay", StormsAfar.Way(WeatherCells.Steering(seed), Sky.DefaultCloudBase, Sky.DefaultCloudTop, stormsFar));
@@ -263,10 +263,13 @@ public static class Program
 
     static void CoveredNight(WeatherCells.Local seen)
     {
-        float closed = Environment.GetEnvironmentVariable("BENCH_CLOUD_GLOW") == "0" ? 0f : NightClouds.Closed(seen), used = Environment.GetEnvironmentVariable("BENCH_USED_TO_THE_DARK") is { Length: > 0 } u ? Number(u) : 1f, eye = used * closed * nightNow * (1f - moonNow);
+        float closed = Environment.GetEnvironmentVariable("BENCH_CLOUD_GLOW") == "0" ? 0f : NightClouds.Closed(seen), used = Environment.GetEnvironmentVariable("BENCH_USED_TO_THE_DARK") is { Length: > 0 } u ? Number(u) : 1f, dark = Environment.GetEnvironmentVariable("BENCH_NIGHT_EYE") == "1" ? 1f : closed, eye = used * dark * nightNow * (1f - moonNow);
         var glow = NightClouds.Glow(closed, nightNow, moonNow, eye, 1f);
         Global("_CloudGlow", glow.x, glow.y, glow.z);
-        Global("_BenchNightKept", keptNow * NightClouds.Sees(eye));
+        bool nightEye = dark > closed || closed >= 1f && Environment.GetEnvironmentVariable("BENCH_NIGHT_EYE") == "1";
+        Global("_BenchNightKept", keptNow * NightEye.Things(eye, closed, nightEye));
+        var shown = NightEye.Shown(NightEye.NoColour(used, nightNow, moonNow, nightEye));
+        Global("_NightEye", shown.x, shown.y, shown.z, shown.w);
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "skyinputs: the sky {0:0.00} closed, its cloud glows {1:0.0000}", closed, glow.y));
     }
 
@@ -624,6 +627,7 @@ public static class Program
             var overcast = new byte[cells];
             WeatherMapBake.GatherOvercast(bake.drawn, overcast);
             WeatherMapBake.Plain(bake.tops, bake.storm, bake.rain, overcast, share, across, plain);
+            Texture("_CloudWilds", 2, CloudWilds.Cells, CloudWilds.Cells, 1, 1, 4, "clamp", "nearest", bake.wilds);
         }
         float[] damp = new float[cells], shown = new float[cells * 4];
         WeatherMapBake.Damp(bake.drawn, bake.sheets, !fluff, damp);

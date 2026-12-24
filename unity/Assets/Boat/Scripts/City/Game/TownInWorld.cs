@@ -36,6 +36,8 @@ public sealed class TownInWorld : MonoBehaviour
         public IMadeGround isle;
         public MadePlace place;
         public TownLift.Shapes lift;
+        public TownTold told;
+        public Folk talk;
     }
 
     static Task<Opened> opening;
@@ -53,6 +55,8 @@ public sealed class TownInWorld : MonoBehaviour
     IEnumerator<int> laying;
     OverTheEdge edge;
     TownLift lift;
+    TownHeard heard;
+    TownTalkInPlay talk;
     Bollard post;
     float nextLit, laidFrom, dark;
     static GUIStyle named;
@@ -109,7 +113,13 @@ public sealed class TownInWorld : MonoBehaviour
     {
         var town = TownKept.Read(file, () => GameClock.WorkerSeconds, TownHandsInWorld.On);
         var place = PlaceList.All.First(p => p.key == town.key);
-        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = seat != null ? seat.Ground : new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place) };
+        var told = TownTalkInPlay.On ? TownTalkInPlay.Told(town.key) : null;
+        var corner = spot.CornerAt(town.land.sea);
+        return new Opened
+        {
+            town = town, folk = TownTold.Hours(told, town.folk).Select(f => new TownFolkMade(place, RopeInPlay.On ? PeakTold.ClearOfTheRope(f) : f, told != null, told?.handOut)).ToArray(), corner = corner, isle = seat != null ? seat.Ground : new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place),
+            told = told, talk = TownTalking.PeopleOf(told, corner, town.folk),
+        };
     }
 
     public static readonly WeatherCells.Local FairEvening = new() { humidity = 0.46f, tops = 0.2f, high = 0.3f, mid = 0.12f, cirrus = 0.55f };
@@ -130,6 +140,8 @@ public sealed class TownInWorld : MonoBehaviour
         float Of(int k) => float.Parse(said[k], CultureInfo.InvariantCulture);
         return said.Length == 3 ? (Of(0), Of(1), Of(2)) : null;
     }
+
+    static TalkSign? SignHeld() => !StartsHere ? null : StormAsked() != null ? TalkSign.Storm : TalkSign.Fair;
 
     static void HoldTheEvening(Sky sky)
     {
@@ -174,7 +186,7 @@ public sealed class TownInWorld : MonoBehaviour
         Instance = this;
         var o = opening.Result;
         transform.position = o.corner;
-        (start, land, isle) = (o.town.start, o.town.land, o.isle);
+        (start, land, isle) = (RopeInPlay.Begins(o.town.start), o.town.land, o.isle);
         Arriving = StartsHere;
         dark = Arriving ? 1f : 0f;
         edge = new OverTheEdge(o.place.lostUnder);
@@ -186,6 +198,7 @@ public sealed class TownInWorld : MonoBehaviour
         }
         TownWalk.Here = InTown;
         TownWalk.Ground = at => land.Height(at.x - Corner.x, at.z - Corner.z) + Corner.y;
+        heard = TownInEarshot.Of(o.place.key, Corner, o.town.lamps.rooms, lift);
     }
 
     void OnDestroy()
@@ -195,6 +208,7 @@ public sealed class TownInWorld : MonoBehaviour
         TownWalk.Here = null;
         TownWalk.Ground = null;
         if (Sounds.LandBetween == LandBetween) Sounds.LandBetween = null;
+        TownInEarshot.Gone(heard);
     }
 
     static float LandBetween(Vector3 ear, Vector3 from) => InTown(ear) ? Instance.land.LandBetween(ear - Instance.Corner, from - Instance.Corner, Sounds.ShelterStep) : 0f;
@@ -225,6 +239,7 @@ public sealed class TownInWorld : MonoBehaviour
         if (s == null || Arriving || lift != null && lift.Rides || !edge.Falls && (s.Aboard || !Laid || !InTown(s.transform.position))) return;
         if (!edge.Step(s.transform.position.y - Corner.y, GameClock.FrameTookSeconds)) return;
         s.Strand(Corner + start.stand, start.yaw);
+        if (talk != null) talk.Fell();
         Debug.Log("TOWN set back where one begins from over the edge");
     }
 
@@ -271,7 +286,7 @@ public sealed class TownInWorld : MonoBehaviour
         SeaInScene.Handed.InScene.weather = QuietSea;
         yield return Standing();
         StartPlace.Eye = null;
-        if (lift != null) lift.Take(LandCrew.Mine);
+        if (lift != null && !RopeInPlay.BeginsThere) lift.Take(LandCrew.Mine);
         Moor();
         if (theSky.Here) theSky.ShiftHour(Mathf.Repeat(hour - theSky.Hour + 12f, 24f) - 12f);
     }
@@ -349,11 +364,12 @@ public sealed class TownInWorld : MonoBehaviour
             laidFrom = GameClock.RealFrameTime;
             laid = new GameObject("Laid").AddComponent<TownLaid>();
             laid.transform.SetParent(transform, false);
-            laying = laid.Laying(o.town, o.folk, at).GetEnumerator();
+            laying = laid.Laying(o.town, o.folk, at, o.told?.ids).GetEnumerator();
         }
         if (laying != null) Lay();
         laid.Cooked();
         laid.Round(at);
+        if (talk != null && lift != null && lift.Rides) talk.Rode();
         if (GameClock.Reached(nextLit)) Light(at);
         if (Laid && GameClock.Reached(nextFooting)) Footing();
         KitLevels.FollowTheView();
@@ -370,6 +386,8 @@ public sealed class TownInWorld : MonoBehaviour
                 continue;
             }
             laying = null;
+            if (RopeInPlay.On) RopeInPlay.Begin(transform);
+            if (opening.Result is { told: { } told } o) talk = TownTalkInPlay.Begin(transform, told, o.talk, () => laid.Folk, SignHeld);
             if (TownHandsInWorld.On) gameObject.AddComponent<TownHandsInWorld>().Begin(opening.Result.town, laid);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "TOWN laid in {0:0.0} s, {1} solids", GameClock.RealFrameTime - laidFrom, laid.Solids));
             return;
@@ -381,20 +399,8 @@ public sealed class TownInWorld : MonoBehaviour
         nextLit = GameClock.Next(LitEvery);
         float hour = theSky.Here ? theSky.Hour : 12f;
         var burns = TownHours.At(hour);
-        laid.At((int)TownHours.FolkAt(hour));
-        CanopyLight.Burn(burns.lamps, burns.small, Daylight() * burns.windows, burns.bounce);
+        laid.At(opening.Result.told?.day is { } day ? day.PartAt(hour) : (int)TownHours.FolkAt(hour));
+        CanopyLight.Burn(burns.lamps, burns.small, TownDaylight.Now() * burns.windows, burns.bounce);
         laid.Lit(at, burns.fire, burns.lamp);
-    }
-
-    static readonly Vector3[] ways = { Vector3.up, Vector3.forward, Vector3.back, Vector3.left, Vector3.right };
-    static readonly Color[] seen = new Color[ways.Length];
-
-    static Color Daylight()
-    {
-        RenderSettings.ambientProbe.Evaluate(ways, seen);
-        var sides = (seen[1] + seen[2] + seen[3] + seen[4]) * 0.25f;
-        var sun = RenderSettings.sun;
-        var day = sides + seen[0] * 0.35f + (sun != null ? sun.color.linear * (0.05f * sun.intensity) : Color.black);
-        return new Color(Mathf.Max(0f, day.r) * 0.85f, Mathf.Max(0f, day.g) * 0.96f, Mathf.Max(0f, day.b) * 1.15f, 1f);
     }
 }

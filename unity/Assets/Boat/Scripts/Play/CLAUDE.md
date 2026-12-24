@@ -435,7 +435,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   carried or dug, not hanging on, pulling or swimming) and nothing aimed at (`Sailor.AimsAtSomething`: no aim ring),
   each arm answers only its own side's buttons (B319, the user: "L1 and L2 should be with the left arm, and R1 and R2
   should move the right arm"): a hand's trigger (the left or right mouse button) holds its arm out ahead, its bumper
-  (`SailorIntent.upLeft`, `upRight`: the mouse's back side button for the left, the middle or forward side button for
+  (`SailorIntent.upLeft`, `upRight`: the mouse's back side button for the left, the middle or forward side button, or E, for
   the right) holds it above the head, and both together out to the side; let go and it falls back. Each arm's pose is
   its own (`ArmPoses`). Each hand goes to arm's length from its shoulder (`FreeHands.Hand`); held out ahead it lies
   along the look, in yaw and pitch, not the body's turn, so a crewmate's arm points where they look (B444, experiment
@@ -545,6 +545,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   each call, and the sky's maps copied by `SetPixelData`.
 - **Quitting by the menu in a build (T95, `QuitByMenuTest`):** `-quit-by-menu <seconds>` quits that many seconds after the
   start as the pause menu's Quit does (`PauseMenu.QuitNow`), alone, as a host or as a guest, with a `QUIT BY MENU` line.
+- **The shaders made ready ahead (`-warm-ahead`, off; `WarmAhead`, `WarmPace`, `ShaderForm`)** and each stop told (`StopsSaid`):
+  `unity/docs/first-met.md`.
 - **The graphics API (T115, T116, the user):** the Windows build starts under Direct3D 11, with Direct3D 12 as the
   fallback (`ProjectSettings.asset`, `WindowsStandaloneSupport`: `0200000012000000`, not automatic); the Editor follows
   the list's first and runs under 11 too. T115 measured 11 6.4% faster in the bench's middle view, its slowest frames
@@ -749,9 +751,13 @@ rung, low detail at 75%, high detail and a detail given on the command line on t
 in a player's own game (`GameFolder.PlayersOwn`) with the light clouds: a tool's run has a folder of its own, so no measurement changes midway.
 The log says each rung (`PICTURE drawn at`) and what is drawn (`EDGES smoothed`); the menu says "by itself: lighter" and why. Under 100 URP spreads the picture with its FSR filter and sharpens it; at 100 the
 filter is back on Auto, since FSR chosen there still runs both its passes. OnGUI (the menu, the ring, the marks) is drawn after, at the screen's size.
+On a machine that has never chosen, `PictureGrows` comes first: it begins at 67% and grows within seconds to what the card carries, each step drawn
+as the view turns or after 6 s; `-picture-grows` lets a tool's run, with a folder of its own, do so too.
 
 **Low detail (#1647)** draws the light clouds, 75% of each side, four layers of grass out to 16 m, half the far sea's waves, no soft shade in
-corners and two rings of the sun's shadow for four (`ShadeByDetail`, Menu). A build holds no shader without the soft shade (URP strips
+corners and two rings of the sun's shadow for four, at seven tenths of their reach and half their picture's side (`ShadeByDetail`, Menu). Middle detail goes without the first two alone (`ShadeChoice`), and `-shade-light` does so at high.
+Whatever has a plainer form takes it at 0.55 of the distance (`StandIns.To`, `Settings.LowDetail`: plants, trees, small things, boats,
+houses and their shade); two of a village's people are whole bodies for ten, and those past 14 m throw no shade (`CrowdCost`). A build holds no shader without the soft shade (URP strips
 them: every renderer has it), so switching URP's feature off alone would lose the materials; the shaders are handed a white picture.
 
 **What counts pixels:** `_ScreenParams` and a camera's `pixelHeight` are the screen's; the picture's own are `_ScaledScreenParams`

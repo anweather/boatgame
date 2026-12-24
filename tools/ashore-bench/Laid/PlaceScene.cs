@@ -29,7 +29,7 @@ public static class PlaceScene
         double made = clock.Elapsed.TotalSeconds;
         var stands = Stands.Today(island).Where(s => s.name != "Weed").ToList();
         Func<string, (Vector3, Vector3)> eyes = name => Eye(name, plan, island, cay ? plan.cay.Local : p => ((NearIsleLaid)plan.made).Plan.site.At(p.x, p.y));
-        var looked = asked.Select(a => eyes(a).Item1).ToList();
+        var looked = asked.Select(a => FarScene.Eye(a.Split('~')[0], plan, eyes).Item1).ToList();
         if (cay)
         {
             var g = island.Of<CayStep.Made>();

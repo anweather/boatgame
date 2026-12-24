@@ -24,6 +24,7 @@ public static class HomeVillageLaid
         HomesLaying.BeastsGoAbout = VillageAnimals.On;
         Coconuts.Gathered = Trades;
         IslandPlan.VillageStandsOn = Made ? StandsOn : null;
+        IslandPlan.VillageRoofsOf = Made ? Roofs : null;
     }
 
     public const float ReachEaves = 1.5f, PlantsOff = 0.7f, TreeRoom = 8f;
@@ -36,6 +37,22 @@ public static class HomeVillageLaid
         foreach (var h in plan.huts)
             if (h.Outside(xz) < PlantsOff) return true;
         return Trades && OnATrade(plan, xz);
+    }
+
+    static System.Collections.Generic.List<VillageRoof> Roofs(IslandPlan island)
+    {
+        var roofs = new System.Collections.Generic.List<VillageRoof>();
+        if (!Ready(island)) return roofs;
+        var plan = PlanOf(island);
+        var straw = KitMesh.ColourOf(CityLooks.HomeStraw).linear * 0.72f;
+        foreach (var h in plan.huts)
+            if (h.form != HomeForm.Shed) roofs.Add(new VillageRoof { at = h.at, turn = h.doorTo * Mathf.Deg2Rad, wide = h.wide + ReachEaves, deep = h.deep + ReachEaves, foot = h.groundLow, eaves = h.floor + h.eaves, top = h.floor + h.peak, colour = straw });
+        var tree = plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y);
+        float foot = plan.Ground(tree);
+        var flower = KitMesh.ColourOf(CityLooks.Flame).linear * 0.32f;
+        roofs.Add(new VillageRoof { at = tree, foot = foot, eaves = foot, top = foot + HomeFlameTree.High - 3f, wide = HomeFlameTree.TrunkRound * 1.8f });
+        foreach (var c in HomeFlameTree.Crown()) roofs.Add(new VillageRoof { at = tree + new Vector2(c.at.x, c.at.z), foot = foot, eaves = foot + c.at.y - c.size.y, top = foot + c.at.y + c.size.y * 0.6f, wide = c.size.x * 1.1f, colour = flower });
+        return roofs;
     }
 
     static bool OnATrade(HomeVillagePlan plan, Vector2 xz)
@@ -130,7 +147,7 @@ public static class HomeVillageLaid
         var plan = PlanOf(island);
         var map = HomeVillageGround.Of(plan);
         var g = new VillageGroundMap { corner = map.corner - island.centre, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba };
-        g.bare = VillageGroundMap.Trodden(g.corner, g.texel, g.width, g.height, g.rgba);
+        g.bare = GrassByStones.Laid(VillageGroundMap.Trodden(g.corner, g.texel, g.width, g.height, g.rgba), HomeVillageWorks.StonesInGrass(plan).ConvertAll(k => k.From(island.centre)));
         foreach (WornPath path in map.paths) g.paths.Add(path);
         TroddenGiven.To(g, plan, island.centre);
         foreach (var t in HomeVillageGround.Tucked(plan)) g.plants.Add((t.at - island.centre, t.size, t.turn, (int)t.kind));

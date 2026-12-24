@@ -49,4 +49,17 @@ public class OverlappingIslandsTests
         Assert.AreSame(grown, IslandPlan.GroundUnder(new[] { wreck, grown }, p => p, grown.DockHead));
         Assert.IsNull(IslandPlan.GroundUnder(new[] { wreck, grown }, p => p, grown.centre + new Vector2(grown.half * 3f, 0f)));
     }
+
+    [Test]
+    public void TheIslandsThatStandAreAskedTheSameAndNothingIsLeftBehind()
+    {
+        var (grown, wreck) = Pair();
+        var standing = new Dictionary<long, IslandPlan> { [1] = grown, [2] = wreck };
+        System.Func<IslandPlan, IslandPlan> itself = p => p;
+        var places = new[] { grown.centre, grown.DockHead, wreck.centre, wreck.centre - new Vector2(wreck.half * 0.6f, 0f), grown.centre + new Vector2(grown.half * 3f, 0f) };
+        foreach (var at in places) Assert.AreSame(IslandPlan.GroundUnder(new[] { grown, wreck }, itself, at), IslandPlan.GroundUnder(standing.Values, itself, at), $"at {at}");
+        long before = System.GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1000; i++) IslandPlan.GroundUnder(standing.Values, itself, places[4]);
+        Assert.Less(System.GC.GetAllocatedBytesForCurrentThread() - before, 1000, "the ground is asked hundreds of times a frame: it makes no garbage");
+    }
 }

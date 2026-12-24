@@ -13,6 +13,7 @@
 #define SAMPLER(name) [[vk::binding(__COUNTER__ + 100)]] SamplerState name
 #define SAMPLE_TEXTURE2D(tex, smp, uv) tex.Sample(smp, uv)
 #define SAMPLE_TEXTURE2D_LOD(tex, smp, uv, lod) tex.SampleLevel(smp, uv, lod)
+#define SAMPLE_TEXTURE3D_LOD(tex, smp, uv, lod) tex.SampleLevel(smp, uv, lod)
 #define LOAD_TEXTURE2D(tex, at) tex.Load(int3(at, 0))
 #define CBUFFER_START(name)
 #define CBUFFER_END
@@ -29,6 +30,7 @@ float4 unity_FogColor;
 float4x4 unity_MatrixVP;
 float4x4 unity_MatrixV;
 #define UNITY_MATRIX_V unity_MatrixV
+#define UNITY_MATRIX_VP unity_MatrixVP
 
 float3 TransformObjectToWorld(float3 p) { return p; }
 float3 TransformObjectToWorldNormal(float3 n) { return n; }

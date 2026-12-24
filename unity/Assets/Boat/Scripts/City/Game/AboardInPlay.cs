@@ -296,6 +296,11 @@ public sealed class AboardInPlay : MonoBehaviour
 
     public bool ComingAshore => Told.begun && Told.Count(CarriedAt.Landing) + Told.Count(CarriedAt.Landed) > 0;
 
+    const double NoShoreFor = 5.0;
+    Vector3 noShoreFrom = Vector3.one * float.MaxValue;
+    float noShoreTurned;
+    double noShoreUntil;
+
     LandedBy Landing(Boat ship)
     {
         if (ship == null || Told.Count(CarriedAt.Aboard) + Told.Count(CarriedAt.Landing) == 0 || ship.Afloat.Alongside || !ship.Afloat.Resting && ship.Body.linearVelocity.magnitude > StillUnder) return default;
@@ -308,7 +313,13 @@ public sealed class AboardInPlay : MonoBehaviour
             same.side = Vector2.Dot(off, new Vector2(ship.transform.right.x, ship.transform.right.z)) >= 0f ? 1 : -1;
             return same;
         }
-        if (!AshoreWay.Find(at, ship.transform.eulerAngles.y, Height, out var land)) return default;
+        float turned = ship.transform.eulerAngles.y;
+        if ((at - noShoreFrom).sqrMagnitude < 1f && Mathf.Abs(Mathf.DeltaAngle(turned, noShoreTurned)) < 2f && GameClock.World < noShoreUntil) return default;
+        if (!AshoreWay.Find(at, turned, Height, out var land))
+        {
+            (noShoreFrom, noShoreTurned, noShoreUntil) = (at, turned, GameClock.World + NoShoreFor);
+            return default;
+        }
         land.shore = World.Of(land.shore);
         return land;
     }

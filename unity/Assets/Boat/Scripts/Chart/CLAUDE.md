@@ -132,13 +132,14 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   afoot on land, `Visited` the home village within its round. The cord is tied by the crew's slowest boat afloat (`CrewChart.Slowest`:
   a raft, a canoe, the ship), its fair-weather pace the boats' own data (`World/BoatPace`, the world module: the goals'
   `AskPace` and the player read the same numbers, the curator's ruling). Its text (`ChartSaved`) goes to the crew when
-  it changes, at most every 2 s, and again every 10 s for one who joins (`NetWorld.ChartTextRpc`); a crew member's copy
+  it changes, at most every 2 s, and again every 10 s for one who joins (`NetWorld.ChartTextRpc`, packed by `TextPacked`: one call carries 64 KB); a crew member's copy
   is that text read back. Saved (`SaveGame.chart`, `PauseMenu`) and loaded when the save keeps it (version 23).
 - **The sheet** (`ChartSheet`): bark cloth on a lectern at the ship's chart table by her wheel (`ShipPlan.ChartTable`,
   made when she is laid) and one in the village (5 m from the fire, 120 degrees from the way to the sea), both showing
   the crew's chart. An empty hand closed looking at one (anywhere on it, within reach; the aim ring on it) takes it up:
   held before the eyes, 0.6 by 0.45 m at 0.42 m, filling most of the view; a hand closed again stows it. Drawn by
-  `ChartDrawing.Draw` on a worker from a copy of the chart's text, at most every 3 s (the whole chart, `Chart.Whole`, while
+  `ChartDrawing.Draw` on a worker from a copy of the chart's text, in kept arrays (`ChartRoom`), at most every 3 s and only while a sheet is held or in sight
+  (`OpenSheet`) or the brush is due; `Chart.Version` says whether anything changed, so what changes the text must raise it (the whole chart, `Chart.Whole`, while
   the debug row unlocks it; in a scripted run shown 10 s of the game's time after it began, `ScriptedShownAfter`, B400), rows flipped for Unity; at a redraw the new drawing is inked over the old from the middle out
   over the chart's easing time (`Play/Shaders/ChartSheet.shader`, which the building kit carries so a build has it) with a
   soft brush (`Chart: inked`); other changes are swapped in at once. Lit by the daylight. Another player holding it is

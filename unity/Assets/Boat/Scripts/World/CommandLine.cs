@@ -3,7 +3,7 @@ public static class CommandLine
 {
     static string[] given;
 
-    public static string[] Given => given ??= AllNew.Started(System.Environment.GetCommandLineArgs());
+    public static string[] Given => given ??= AllNew.Started(ThreeCities.Given(System.Environment.GetCommandLineArgs()));
 
     public static bool Has(string name) => System.Array.IndexOf(Given, name) >= 0;
 
@@ -12,6 +12,8 @@ public static class CommandLine
         int at = System.Array.IndexOf(Given, name);
         return at >= 0 && at + 1 < Given.Length ? Given[at + 1] : null;
     }
+
+    public static bool BeginsThere(string name) => Has(name) && After(name) != ThreeCities.InTheCity;
 
     public static float Strength(string[] args, string flag, float off, float most = float.MaxValue)
     {
@@ -23,6 +25,7 @@ public static class CommandLine
 
     public static readonly CommandSwitch[] Switches =
     {
+        new("-a-lamp-with-a-lid", "land", "off: no lidded lamp stands on the dock's piles, and none hangs in a window"),
         new("-a-ship-that-stops", "boats", "off: her crew hold the course the wheel was left on, against hands turning her from the oars", "#1693"),
         new("-aboard", "land", "off"),
         new("-afterglow", "sky", "on (D65); -not afterglow: the sky and clouds after sunset as before (a number after it: its share)"),
@@ -39,6 +42,7 @@ public static class CommandLine
         new("-bench-film", "measure", "unset: no film"),
         new("-bench-film-rate", "measure", "6"),
         new("-bench-isles", "measure", "off"),
+        new("-bench-heap", "measure", "off"),
         new("-bench-memory", "measure", "off", "#1277"),
         new("-bench-own-weather", "measure", "off"),
         new("-bench-profile", "measure", "unset: no profile"),
@@ -66,6 +70,9 @@ public static class CommandLine
         new("-city", "city", "off"),
         new("-city-above", "measure", "off"),
         new("-city-above-at", "measure", "unset: the market"),
+        new("-city-above-the-clouds", "city", "off: that city stands nowhere; on, it and all of its own (ThreeCities), beginning in its lift"),
+        new("-city-in-the-cave", "city", "off: that city stands nowhere; on, it and all of its own (ThreeCities), beginning at the end of the way in"),
+        new("-city-under-the-sea", "city", "off: that city stands nowhere; on, it and all of its own (ThreeCities), beginning in the diving bell"),
         new("-city-at", "city", "unset: BOAT_CITY_AT, else the start's own"),
         new("-city-doors-away", "measure", "off"),
         new("-city-unshifted", "measure", "off: the city's own scene stands shifted round its city (F38)"),
@@ -90,8 +97,10 @@ public static class CommandLine
         new("-cloud-sea", "sky", "on (D65); -not cloud-sea: no cloud drawn below the horizon, even from above the clouds (a number after it: the strength)"),
         new("-clouds-drawn", "measure", "off: on Metal the clouds' trace is a compute job (CloudsComputed)"),
         new("-clouds-light", "sky", "off but at the menu's low detail and, at its middle one, on a weak graphics card (CloudsChoice): the clouds traced in full"),
-        new("-dark-nights", "sky", "off: a night with no moon lit about ten times brighter than its sky (D60, #1632)"),
+        new("-cut-leaves", "world", "on (D66); -not cut-leaves: home's trees, bushes and garden plants a card a leaf, and the other islands' plants by their plain shapes, as before (not at low detail)"),
+        new("-dark-nights", "sky", "on (D66); -not dark-nights: a night with no moon lit about ten times brighter than its sky (D60, #1632)"),
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),
+        new("-dark-places", "world", "off: the cave behind the falls, a home and the ship's hold are lit as before; on, the sky's light, the sun and the haze go down by how much of the sky a place sees, the eye opens slowly, and a torch throws a shadow"),
         new("-deck-voice", "boats", "on (D66); -not deck-voice: a voice gone at 26 m everywhere"),
         new("-detail", "world", "unset: the saved detail, and at the middle one the clouds the graphics card can draw (given, the same picture on every machine)"),
         new("-door-start", "city", "off: a new game begins wrecked on the small island (on, with -evening-door-rock: aboard the ship a few minutes west of the Evening Door)"),
@@ -115,7 +124,12 @@ public static class CommandLine
         new("-gc-slice", "player", "1 ms (Collector.SliceMs)"),
         new("-glow-held", "world", "off: a glow on the mast in each lit spell of the clock, each its own sign", "#1343"),
         new("-gust-spares-lowered", "land", "1: on"),
-        new("-first-day-waits", "world", "in a new game off: in a new game the sun waits past noon until the raft is under way, an hour at most"),
+        new("-first-lamp", "landplan", "on (D66); -not first-lamp: no lamp hangs at the camp somebody left on the island one wakes on (with -cay-made; hung on the raft's pole with -raft-made and -trade)"),
+        new("-first-day-waits", "world", "on (D66); -not first-day-waits: in a new game the sun goes on while the raft is built, and the first crossing lies in the dark"),
+        new("-hollow", "city", "off: the city in the cave stands nowhere"),
+        new("-the-chair", "city", "off: nobody in the city in the cave has a chair to be carried into the Light (with -hollow)"),
+        new("-hold-the-rope", "city", "off: nobody in the city above the clouds ties a rope round herself and gives you its end (with -town peak-hanging)"),
+        new("-hollow-ways", "city", "off: the two ways to the city in the cave stand nowhere; on, they and the city do and one begins in the sea cave (river after it: on the raft in the cove)"),
         new("-home-planted", "landplan", "on (D66); -not home-planted: home's hill and woods planted as before"),
         new("-worn-gorges", "landplan", "on (D66); -not worn-gorges: a made island's gorge is the straight cut of the height map, with no bridge, pool or cave"),
         new("-new-home", "islandmaker", "on (D66); -not new-home: nobody raises a new home on the Evening Door (with -evening-door-rock)"),
@@ -135,6 +149,7 @@ public static class CommandLine
         new("-join-code", "net", "unset: no join"),
         new("-leaf-light", "world", "on (D65); -not leaf-light: a leaf lit only on its face, black against a low sun, as before (a number after it: the strength from 0 to 1)"),
         new("-legends", "islandmaker", "on (D66); -not legends: no giant bird's shadow and no tracks that glow (on, with -made-islands and -island-plants)"),
+        new("-ground-underfoot", "world", "on (D66); -not ground-underfoot: the ground near the eye a smooth painted floor, as before (not at low detail)"),
         new("-loose-many", "measure", "off"),
         new("-made-islands", "islandmaker", "on (D66); -not made-islands: without it"),
         new("-many-stars", "sky", "on (D66); -not many-stars: the night's stars all much alike and no evening star"),
@@ -274,6 +289,7 @@ public static class CommandLine
         new("-sail-tucked", "boats", "on (D66); -not sail-tucked: the raft's sail hangs straight to its foot; on, its foot is tucked up at the middle, so that one sees where one sails"),
         new("-hand-shown", "land", "on (D66); -not hand-shown: a log or the mast is carried low, before one's feet, goes in from close by only, and the raft's empty places are marked until the first log is laid"),
         new("-helm-shown", "menu", "on (D66); -not helm-shown: the mark of the steering oar does not say how far over it lies, and nothing points to the oars when the mast is gone"),
+        new("-home-fall", "world", "on (D66); -not home-fall: home's waterfall, its pool and its streams as before"),
         new("-notice-picture", "save", "unset: no picture"),
         new("-paint-files", "kit", "off: the kit's paintings are read from the build, or painted when a wall first wears them (on: all of them painted into files beside the game, for the tool, and the game ends)"),
         new("-passage", "measure", "off"),
@@ -285,8 +301,11 @@ public static class CommandLine
         new("-one-body", "player", "off: one's own body walks, jumps, swims and climbs by the game's numbers (on, by those felt out on the walking page: Play/BodyFelt)"),
         new("-people", "player", "on (D66); -not people: the players' bodies are the robot (a name after it, Ice-cutter: the first player is that person)"),
         new("-people-make-way", "people", "on (D66); -not people-make-way: townspeople walk through you (with -people the home village's, with -cap-town the caps')"),
+        new("-picture-grows", "menu", "on in the player's own folder alone: a machine that has never chosen its picture begins at two thirds of each side and lets it grow; with the switch a tool's run does so too"),
         new("-pso-started-again", "player", "off"),
         new("-quit-by-menu", "measure", "unset: no quit"),
+        new("-record-forms", "measure", "unset: no recording of the shaders' forms (the folder after it)"),
+        new("-running-sand", "land", "on (D66); -not running-sand: the sand of a beach lies still in any wind"),
         new("-sail-in", "city", "off"),
         new("-sail-in-film", "measure", "off"),
         new("-sail-in-hurry", "measure", "off"),
@@ -304,12 +323,14 @@ public static class CommandLine
         new("-screen-width", "world", "Unity's own: the window as saved"),
         new("-settings-window", "world", "unset: the saved window"),
         new("-shade-kept", "sky", "0, the shade as dark as a clear sky makes it (D65); -not shade-kept: 1, the sky's light on shaded ground as bright as before the haze under the horizon was dimmed (a number from 0 to 1 after it: that much of it)"),
+        new("-shade-light", "menu", "off, and nothing to ask for under high detail (ShadeChoice); on: at high detail too no soft shade in corners and two rings of the sun's shadow for four, as at low"),
         new("-ship-check", "measure", "unset: no check"),
         new("-ship-made", "boats", "on (D66); -not ship-made: the ship drawn from her parts list (lived-in or last-night after it: how far her story has gone before a save says so; new when neither)"),
         new("-ship-on-the-slip", "boats", "on (D66); -not ship-on-the-slip: the ship's five pieces stood on the yard's slip as -ship-made has them (it needs -ship-made and a city's yard: the whole yard drawn, her days' work, her launch)"),
         new("-sky-deep", "sky", "off: the clear sky deepened upward at strength 1 (a number after it: another strength)", "#1519"),
         new("-sky-flat", "sky", "off: the clear sky deepened upward", "#1519"),
         new("-sky-openness", "land", "off: the ground and its grass take the whole sky's light wherever they are", "#1536"),
+        new("-soft-flames", "world", "on (D66); -not soft-flames: the huts' hearths as before (the gathering fire stays as it is)"),
         new("-song", "sound", "on (D66); -not song: the old song and the great storm not heard (S08, #1628)"),
         new("-sound-2", "sound", "off: the first recipes (B05)", "#1335"),
         new("-sound-3", "sound", "off: the recipes made from numbers (T181)", "T181"),
@@ -342,6 +363,10 @@ public static class CommandLine
         new("-tour-times", "measure", "unset: 1"),
         new("-tour-wrap", "measure", "off"),
         new("-trade", "city", "on (D66); -not trade: nothing can be earned or bought: the made village's board and stall are for the eye (it needs -home-village-made)"),
+        new("-the-deep", "city", "off: no city stands under the sea (its file: node tools/make/deep.mjs file)"),
+        new("-the-deep-start", "city", "off: a new game begins wrecked on the small island"),
+        new("-the-third-note", "city", "off: nobody in the city under the sea leaves a note free for one to hum (with -the-deep)"),
+        new("-the-deep-try", "measure", "unset: no scripted player"),
         new("-town", "city", "unset: no town of the list stands on the sea (its place in the list, PlaceList)"),
         new("-town-hands", "city", "on (D66); -not town-hands: a town's doors stand open, its ladders are not climbed and nothing in it can be sat on, struck or taken"),
         new("-town-start", "city", "off: a new game begins wrecked on the small island"),
@@ -349,6 +374,7 @@ public static class CommandLine
         new("-town-try", "measure", "unset: no scripted player"),
         new("-under-clear", "sea", "on (D65); -not under-clear: the water under the surface and its line as before (a number after it: any over 0 turns it on)"),
         new("-village-weather", "city", "on (D66); -not village-weather: the people of the villages know no weather; on, it turns on -people-make-way, -towns-in-the-rain, -town-sound and -trodden-ground too"),
+        new("-undrawn", "islandmaker", "off in a player's build: a piece a city's kit does not have is left out; on in the Editor and in the core's tests: the magenta-and-black mark stands for it"),
         new("-under-teal", "sea", "off: the water under the surface as before (a number after it: the strength, 1 when none)", "#1493"),
         new("-towns-in-the-rain", "kit", "on (D66); -not towns-in-the-rain: rain leaves the towns dry, as before (#1110)"),
         new("-update-line", "save", "unset: no update line"),
@@ -356,6 +382,7 @@ public static class CommandLine
         new("-views", "measure", "off"),
         new("-views-saved", "measure", "off"),
         new("-village-animals", "city", "on (D66); -not village-animals: nobody in the home village keeps an animal, and the farms' beasts stand still (it needs -people and -home-village-made, the farms -island-homes; #99)"),
+        new("-warm-ahead", "player", "off: a shader's form is made ready when it is first drawn, and the game stops for it"),
         new("-weather-pace", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-weather-start", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-wind-shadow", "sky", "on (D66); -not wind-shadow: the wind behind a high island as on the open sea"),

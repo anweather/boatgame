@@ -34,6 +34,7 @@ public partial class PauseMenu
     void JoinTyped(IPlayTogether net)
     {
         string to = joinCode.Trim();
+        SaveBeforeGoing();
         if (MenuWords.IsAddress(to))
         {
             net.Join(to);

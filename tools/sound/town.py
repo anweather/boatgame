@@ -142,6 +142,22 @@ def moths(plan, raw, rng):
     return out
 
 
+def clock(plan, raw, rng):
+    n = int(plan['seconds'] * RATE)
+    out, t = np.zeros(n), np.arange(int(0.42 * RATE)) / RATE
+    brass, case = ((1720, .011, .5), (2870, .008, .6), (4350, .005, .4), (6100, .003, .2)), ((148, .055, .5), (236, .05, .7), (413, .034, .5), (690, .02, .35))
+    for k in range(int(plan['seconds'])):
+        high = 1.0 if k % 2 == 0 else 0.86
+        for late, loud in ((0.0, 1.0), (0.021 + 0.002 * rng.random(), 0.34), (0.052, 0.12)):
+            y = np.zeros(len(t))
+            for hz, dies, share in brass + case:
+                y += share * (0.9 + 0.2 * rng.random()) * np.sin(2 * np.pi * hz * high * t + 6 * rng.random() * (hz > 1000)) * np.exp(-t / dies)
+            y += 0.5 * between(rng.standard_normal(len(t)), 900, 7000) * np.exp(-t / 0.0022)
+            at = int((k + late) * RATE)
+            np.add.at(out, (at + np.arange(len(y))) % n, y * loud * np.minimum(1, t / 0.0004))
+    return out
+
+
 def onsets(x, least_db, apart):
     e = envelope(between(x, 200, None))
     level = db(e)
@@ -186,6 +202,13 @@ def ended(y, rises, dies):
     y[:a] *= np.sin(0.5 * np.pi * np.arange(a) / a) ** 2
     y[-b:] *= np.cos(0.5 * np.pi * np.arange(b) / b) ** 2
     return y
+
+
+def spans(plan, raw, rng):
+    out = []
+    for y in pieces(plan, raw):
+        out.append(ended(y, plan.get('rises', 0.05), plan.get('dies', 0.3)))
+    return out
 
 
 def syllables(x):
@@ -238,8 +261,8 @@ def murmurs(plan, raw, rng):
     return phrases
 
 
-MADE = {'loop': loop, 'moths': moths}
-TAKEN = {'strokes': strokes, 'murmurs': murmurs}
+MADE = {'loop': loop, 'moths': moths, 'clock': clock}
+TAKEN = {'spans': spans, 'strokes': strokes, 'murmurs': murmurs}
 
 
 def mp3(path, x, kbps):
@@ -256,7 +279,7 @@ def one(job):
     path = os.path.join(out, name + '.mp3')
     if plan['make'] in MADE:
         x = MADE[plan['make']](plan, raw, rng)
-        x = soft(x / rms(x) * 0.1)
+        x = soft(x / rms(x) * plan.get('rms', 0.1))
         a, b = int(BEFORE * RATE), int(AFTER * RATE)
         mp3(path, np.concatenate([x[-a:], x, x[:b]]), plan.get('kbps', 64))
         return name, {'file': name + '.mp3', 'loop': [BEFORE, len(x) / RATE]}
@@ -285,6 +308,8 @@ def fetch(spec, raw):
         name, r = kv
         to = os.path.join(raw, name)
         if os.path.exists(to):
+            return
+        if 'own' in r:
             return
         if 'git' in r:
             with open(to, 'wb') as f:

@@ -180,13 +180,13 @@ public static partial class IslandPlantShapes
         for (int k = 0; k < By(level, 26, 10, 4); k++)
         {
             float a = k * 2.39996f, r = 0.8f * Mathf.Sqrt(b.U());
-            b.Kite(V(Mathf.Sin(a) * r, 0.02f, Mathf.Cos(a) * r), V(b.U(-1f, 1f), 0.35f, b.U(-1f, 1f)), Vector3.up, By(level, 16, 30, 60) * 0.01f, By(level, 9, 22, 48) * 0.01f, MatLeafRed, MatLeaf, 0f, 0f);
+            b.Kite(V(Mathf.Sin(a) * r, 0.02f, Mathf.Cos(a) * r), V(b.U(-1f, 1f), 0.35f, b.U(-1f, 1f)), Vector3.up, By(level, 11, 30, 60) * 0.01f, By(level, 5, 22, 48) * 0.01f, MatLeafRed, MatLeaf, 0f, 0f);
         }
         int blooms = By(level, 17, 9, 5);
         for (int k = 0; k < blooms; k++)
         {
             float a = k * 2.39996f + 1f, r = 0.8f * Mathf.Sqrt((k + b.U()) / blooms);
-            b.Fan(V(Mathf.Sin(a) * r, b.U(0.06f, 0.12f), Mathf.Cos(a) * r), V(b.U(-0.3f, 0.3f), 1f, b.U(-0.3f, 0.3f)), By(level, 74, 115, 190) * 0.001f, By(level, 7, 5, 4), Color.Lerp(FlowerCream, petal, 0.35f), petal, 0.1f, 0f);
+            b.Fan(V(Mathf.Sin(a) * r, b.U(0.06f, 0.12f), Mathf.Cos(a) * r), V(b.U(-0.3f, 0.3f), 1f, b.U(-0.3f, 0.3f)), By(level, 55, 105, 180) * 0.001f, By(level, 6, 5, 4), Color.Lerp(FlowerCream, petal, 0.35f), petal, By(level, 25, 10, 10) * 0.01f, 0f, level == Level.Whole ? 0.42f : 1f);
         }
         return b.Done(0f);
     }

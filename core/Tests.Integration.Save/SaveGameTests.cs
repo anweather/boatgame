@@ -166,6 +166,7 @@ public class SaveGameTests
                 if (version >= 9) l.Add("flame", 0.25f * i);
                 if (version >= 19) l.Add("boat", i == 1 ? "Village canoe" : "");
                 if (version >= 38) l.Add("gotAt", GotAt + i);
+                if (version >= 46) l.Add("wet", i == 1);
                 loose.Add(l);
             }
             n.Add("loose", loose.ToArray()).Add("pulls", new object[] { new Node().Add("island", Island).Add("stand", 3).Add("at", PulledAt) });
@@ -226,6 +227,7 @@ public class SaveGameTests
         if (version >= 43) n.Add("ruin", TheRuin);
         if (version >= 44) n.Add("shores", ShoresTold);
         if (version >= 45) n.Add("raftSand", LiesUp);
+        if (version >= 46) n.Add("firstDayWaits", true);
         return Text(n);
     }
 
@@ -288,7 +290,7 @@ public class SaveGameTests
         if (version >= 6)
         {
             for (int i = 0; i < LooseKinds.Length; i++)
-                e.loose.Add(new LooseSaved { kind = version >= 10 && i == 2 ? 7 : LooseKinds[i], state = i, slot = i == 1 ? 5 : -1, moved = version < 7 || i != 2, at = LooseAt[i], turn = PartTurn[i % 2], flame = version >= 9 ? 0.25f * i : 0f, gotAt = version >= 38 ? GotAt + i : 0.0 });
+                e.loose.Add(new LooseSaved { kind = version >= 10 && i == 2 ? 7 : LooseKinds[i], state = i, slot = i == 1 ? 5 : -1, moved = version < 7 || i != 2, at = LooseAt[i], turn = PartTurn[i % 2], flame = version >= 9 ? 0.25f * i : 0f, gotAt = version >= 38 ? GotAt + i : 0.0, wet = version >= 46 && i == 1 });
             e.pulls.Add(new FlaxPull { island = Island, stand = 3, at = PulledAt });
         }
         if (version >= 7)
@@ -385,6 +387,7 @@ public class SaveGameTests
         if (version >= 43) e.ruin = TheRuin;
         if (version >= 44) e.shores = ShoresTold;
         if (version >= 45) e.raftSand = e.ownRafts[0].sand = LiesUp;
+        if (version >= 46) e.firstDayWaits = true;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }

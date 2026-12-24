@@ -13,7 +13,8 @@ public static class ForestFar
         public float step;
         public Vector3[] verts, normals;
         public Color[] colors;
-        public int[] tris;
+        public int[] tris, things;
+        public int standing;
         public float highest;
         public Vector4[] was;
         public Vector3[] wasNormals;
@@ -36,7 +37,7 @@ public static class ForestFar
                 }
                 t[k] = at[v];
             }
-            var s = new Shape { n = n, step = step, highest = highest, smoke = smoke, birds = birds, tris = t, verts = new Vector3[kept.Count], normals = new Vector3[kept.Count], colors = new Color[kept.Count] };
+            var s = new Shape { n = n, step = step, highest = highest, smoke = smoke, birds = birds, tris = t, things = things, verts = new Vector3[kept.Count], normals = new Vector3[kept.Count], colors = new Color[kept.Count] };
             for (int k = 0; k < kept.Count; k++)
             {
                 s.verts[k] = verts[kept[k]];
@@ -59,7 +60,7 @@ public static class ForestFar
     public struct Top
     {
         public Vector3 tip;
-        public float crown, dip;
+        public float crown, dip, stem;
         public Color leaf;
     }
 

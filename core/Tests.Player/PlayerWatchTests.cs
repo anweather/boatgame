@@ -163,6 +163,10 @@ public class PlayerWatchTests
         Assert.That(ChartSheetPlan.Daylight(false, 0f), Is.EqualTo(1f));
         Assert.That(ChartSheetPlan.Daylight(true, 12f), Is.EqualTo(1f));
         Assert.That(ChartSheetPlan.Daylight(true, 0f), Is.EqualTo(0.18f));
+        Assert.That(OpenSheet.InSight(new Vector3(8f, 0f, 9f), Vector3.zero, Vector3.forward), Is.True);
+        Assert.That(OpenSheet.InSight(new Vector3(0f, 0f, -9f), Vector3.zero, Vector3.forward), Is.False);
+        Assert.That(OpenSheet.InSight(new Vector3(0f, 0f, -1f), Vector3.zero, Vector3.forward), Is.True);
+        Assert.That(OpenSheet.InSight(new Vector3(0f, 0f, 60f), Vector3.zero, Vector3.forward), Is.False);
         Assert.That(ChartSheetPlan.LookedAt(new Vector3(0f, 0f, 1f), Vector3.zero, Vector3.forward, 2f, 0.45f), Is.True);
         Assert.That(ChartSheetPlan.LookedAt(new Vector3(0f, 0f, -1f), Vector3.zero, Vector3.forward, 2f, 0.45f), Is.False);
         Assert.That(ChartSheetPlan.Eased(0.9f, 1f, 2f), Is.EqualTo(1f));
@@ -211,5 +215,31 @@ public class PlayerWatchTests
         Assert.IsTrue(CrewChartFeed.Holds(true, true), "my own sheet shows my own way");
         Assert.IsFalse(CrewChartFeed.Holds(false, true), "a mate's sheet shows theirs");
         Assert.IsTrue(CrewChartFeed.Holds(false, false), "a sheet on its lectern shows its reader's");
+    }
+
+    [Test]
+    public void AnIslandWhoseSquareDoesNotReachThereHasNoLandAHurriedCrewMustSee([Values(1, 2, 3, 4)] int seed)
+    {
+        var world = new IslandWorld();
+        var near = new System.Collections.Generic.List<IslandPlan>();
+        for (int k = 0; k < 9; k++)
+        {
+            var around = new System.Collections.Generic.List<IslandPlan>();
+            world.Near(seed, new Vector2((k % 3 - 1) * 9000f, (k / 3 - 1) * 9000f), 4000f, around);
+            foreach (var p in around) if (!near.Contains(p)) near.Add(p);
+        }
+        Assert.Greater(near.Count, 3);
+        int asked = 0;
+        foreach (var plan in near)
+            for (int b = 0; b < 360; b += 2)
+                foreach (float past in new[] { 1.0001f, 1.02f, 1.1f, 1.3f, 1.7f, 2.5f })
+                {
+                    var way = new Vector2(Mathf.Sin(b * Mathf.Deg2Rad), Mathf.Cos(b * Mathf.Deg2Rad));
+                    var at = plan.centre + way * (plan.half * past / Mathf.Max(Mathf.Abs(way.x), Mathf.Abs(way.y)));
+                    Assert.IsFalse(plan.Covers(at));
+                    Assert.LessOrEqual(plan.Height(at), Hurry.Shallow, $"{plan.kind} at {plan.centre}, {past} of its half out at {b}");
+                    asked++;
+                }
+        TestContext.Out?.WriteLine($"{near.Count} islands, {asked} places");
     }
 }

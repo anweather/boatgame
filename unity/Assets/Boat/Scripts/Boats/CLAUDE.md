@@ -162,7 +162,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   each leaves free), `RaftKeeps` (what must stay free, read from the raft's own sums), `RaftSea` (weed, barnacles, fish, the mat, what a
   sea takes: only what is loose, after it has slid), `RaftMade` (her drawn, through `RaftSkins`, a file a thing: `RaftMadeSides`, `RaftMadeShelter`, `RaftMadeStores`, `RaftMadeLamp`, `RaftMadeGifts`, `RaftMadeGrowth`, `RaftSailMark`; `Over` is what is laid on the game's raft)
   are plain, in `core/Tests.Boats/RaftMadeTests.cs`; `RaftMadeShown` draws it in play in place of the
-  raft's own logs, every step at once or as many as a script asks (`Redraw`); `RaftLamp` lights the deck from dusk to dawn and gives the glass its glow;
+  raft's own logs, every step at once or as many as a script asks (`Redraw`); `RaftLamp` lights the deck from dusk to dawn and gives the glass its glow; with `-dark-nights` it hangs apart and swings (`LampSwing`), one cone with one shadow (`LampLight`), its light in the sea (`Sea/SeaLamp`) and a point from afar (`Sea/OverTheSeas`): `docs/design/studies/a-night-at-sea/`;
   `RaftMark` draws the crew's mark once into a picture the size of the sail, which `SailCloth.hlsl` soaks into the cloth (`_SailMark`). Nothing taller
   than 0.42 m can stand at her bow: the sail's foot sweeps it. Pictures in play: `tools/measure/boats/raft-made.mjs`. Study: `docs/design/studies/raft-made/README.md`.
 - **The carved boats' fittings from kit parts (C176, the user: "some of the wood planks on edges of boat are jagged and

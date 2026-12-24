@@ -14,7 +14,8 @@ public static class HurryWatch
     public static float Highest(Vector2 at)
     {
         float most = -1000f;
-        foreach (var plan in Near) most = Mathf.Max(most, plan.Height(at));
+        foreach (var plan in Near)
+            if (plan.Covers(at)) most = Mathf.Max(most, plan.Height(at));
         return most;
     }
 

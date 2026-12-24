@@ -67,6 +67,7 @@ public class PatchesShown : MonoBehaviour
         {
             Instance = null;
             KitPatches.Hide();
+            LooksCompiled.Cut(false);
         }
     }
 
@@ -83,6 +84,7 @@ public class PatchesShown : MonoBehaviour
         if (!shown)
         {
             KitPatches.Hide();
+            LooksCompiled.Cut(false);
             return;
         }
         if (Share == null || keeper != Shared.Keeper)
@@ -94,8 +96,7 @@ public class PatchesShown : MonoBehaviour
         if (keeper)
         {
             if (!Held) Step();
-            var due = Share.Due();
-            if (due != null && Shared.Together && Shared.Joined) Shared.Send.Patches(due);
+            if (Shared.Together && Shared.Joined && Share.Due() is { } due) Shared.Send.Patches(due);
         }
         else
         {

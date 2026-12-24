@@ -16,6 +16,8 @@ public sealed partial class GroundStep : RaisingStep
         public GroundTiles.Tile[] tiles;
         public List<LandLevels> squares;
         public FineGround skin;
+        public UnderfootCells cells, skinCells;
+        public GroundPoints points { get; set; }
         internal Vector4[] skinLooks, skinOvers;
     }
 
@@ -84,6 +86,11 @@ public sealed partial class GroundStep : RaisingStep
         island.n = n;
         island.step = step;
         island.heights = new float[n * n];
+        if (Big(plan) && GroundTiles.Across(n) > 1)
+        {
+            MakeBig(island);
+            return;
+        }
         island.verts = new Vector3[n * n];
         island.normals = new Vector3[n * n];
         island.colors = new Color[n * n];
@@ -108,7 +115,7 @@ public sealed partial class GroundStep : RaisingStep
             }
         }
         if (made == null) HomeRows(island, Row);
-        else for (int j = 0; j < n; j++) Row(j);
+        else GridRows.Each(n, Row);
         BrokenCliffsStep.Under(island);
         BrokenCliffsStep.Begin(island);
         var layers = LowWork.Run(() => GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan)));
@@ -120,12 +127,8 @@ public sealed partial class GroundStep : RaisingStep
         var areas = laying?.Result;
         g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, island.colors, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
-        if (g.skin != null && made != null)
-        {
-            g.skinLooks = new Vector4[g.skin.verts.Length];
-            g.skinOvers = new Vector4[g.skin.verts.Length];
-            for (int k = 0; k < g.skinLooks.Length; k++) g.skinLooks[k] = MadeLooks.Drawn(made, new Vector2(g.skin.verts[k].x, g.skin.verts[k].z), out _, out g.skinOvers[k]);
-        }
+        if (UnderfootLook.On && g.skin != null) g.skinCells = UnderfootCells.Sort(g.skin.verts, g.skin.tris);
+        if (made != null) SkinLooked(g, made);
         island.fine = g.skin;
         System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds;
         var cliffHole = CliffsStep.Hole(island);
@@ -134,55 +137,105 @@ public sealed partial class GroundStep : RaisingStep
         System.Func<int, int, bool> hole = cliffHole == null ? fineHole : fineHole == null ? cliffHole : (i, j) => fineHole(i, j) || cliffHole(i, j);
         island.colorBytes = new Color32[n * n];
         for (int k = 0; k < n * n; k++) island.colorBytes[k] = island.colors[k];
-        bool big = Big(plan) && GroundTiles.Across(n) > 1;
-        if (!big) g.tris = GroundTiles.Grid(n, n, hole);
+        g.tris = GroundTiles.Grid(n, n, hole);
         g.tiles = GroundTiles.Across(n) > 1 ? GroundTiles.Cut(island.verts, n, hole) : null;
         g.squares = g.tiles != null ? Squares(island, hole) : null;
+        if (UnderfootLook.On && g.squares == null) g.cells = UnderfootCells.Sort(island.verts, g.tris);
         PackForTheMesh(island, g, hole);
         island.layers = layers.Result;
-        Far(island, g, made != null, brokenHole);
-        if (big) LetGo(island);
+        Far(island, g, new GroundPoints(island, null), brokenHole);
     }
 
     public static bool Big(IslandPlan plan) => plan.planted is { bySquares: true };
 
-    static void LetGo(RaisedIsland island)
+    static void MakeBig(RaisedIsland island)
     {
-        island.verts = island.normals = null;
-        island.colors = null;
-        island.looks = island.overs = null;
+        var plan = island.plan;
+        int n = island.n;
+        float step = island.step;
+        island.colorBytes = new Color32[n * n];
+        var laying = plan.laid is IWorkedLand worked ? worked.Fine(plan.centre) : IslandPlan.FineAreasOf?.Invoke(plan);
+        BrokenCliffsStep.Ahead(island);
+        GridRows.Each(n, j =>
+        {
+            for (int k = j * n; k < (j + 1) * n; k++)
+            {
+                var local = new Vector2(-plan.half + k % n * step, -plan.half + j * step);
+                island.heights[k] = plan.Shape(plan.centre + local, out float coral, out float rock, out _);
+                bool water = false;
+                if (plan.made != null) MadeLooks.Drawn(plan.made, local, out water, out _);
+                island.colorBytes[k] = new Color(coral, rock, 0f, water ? 0f : 1f);
+            }
+        });
+        BrokenCliffsStep.Begin(island);
+        var layers = LowWork.Run(() => GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan)));
+        var g = island.Of<Made>();
+        var bare = new GroundPoints(island, null);
+        g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, bare.ColourAt, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
+        if (g.skin != null && !g.skin.Any) g.skin = null;
+        if (UnderfootLook.On && g.skin != null) g.skinCells = UnderfootCells.Sort(g.skin.verts, g.skin.tris);
+        if (plan.made != null) SkinLooked(g, plan.made);
+        island.fine = g.skin;
+        System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds, brokenHole = BrokenCliffsStep.Hole(island);
+        g.points = new GroundPoints(island, brokenHole == null ? fineHole : fineHole == null ? brokenHole : (i, j) => fineHole(i, j) || brokenHole(i, j));
+        island.layers = layers.Result;
+        Far(island, g, bare, brokenHole);
     }
 
-    static void Far(RaisedIsland island, Made g, bool looked, System.Func<int, int, bool> brokenHole)
+    static void SkinLooked(Made g, IMadeGround made)
+    {
+        if (g.skin == null) return;
+        g.skinLooks = new Vector4[g.skin.verts.Length];
+        g.skinOvers = new Vector4[g.skin.verts.Length];
+        for (int k = 0; k < g.skinLooks.Length; k++) g.skinLooks[k] = MadeLooks.Drawn(made, new Vector2(g.skin.verts[k].x, g.skin.verts[k].z), out _, out g.skinOvers[k]);
+    }
+
+    public static void Whole(RaisedIsland island)
+    {
+        var g = island.Of<Made>();
+        if (g.points is not { } points) return;
+        int n = island.n;
+        var all = new GroundPoints.Point[n * n];
+        GridRows.Each(n, j =>
+        {
+            for (int k = j * n; k < (j + 1) * n; k++) all[k] = points.At(k);
+        });
+        island.verts = System.Array.ConvertAll(all, p => p.position);
+        island.normals = System.Array.ConvertAll(all, p => p.normal);
+        island.colors = System.Array.ConvertAll(all, p => p.color);
+        island.looks = points.Looked ? System.Array.ConvertAll(all, p => p.look) : null;
+        island.overs = points.Looked ? System.Array.ConvertAll(all, p => p.over) : null;
+        g.tris = GroundTiles.Grid(n, n, points.Hole);
+        g.squares = Squares(island, points.Hole);
+    }
+
+    static void Far(RaisedIsland island, Made g, GroundPoints points, System.Func<int, int, bool> brokenHole)
     {
         int n = island.n;
+        bool looked = points.Looked;
         int m = (n - 1) / 4 + 1;
         g.farVerts = new Vector3[m * m];
         g.farNormals = new Vector3[m * m];
         g.farColors = new Color[m * m];
         g.farLooks = looked ? new Vector4[m * m] : null;
         g.farOvers = looked ? new Vector4[m * m] : null;
-        for (int j = 0; j < m; j++)
-            for (int i = 0; i < m; i++)
-            {
-                int from = j * 4 * n + i * 4;
-                g.farVerts[j * m + i] = island.verts[from];
-                g.farNormals[j * m + i] = island.normals[from];
-                g.farColors[j * m + i] = island.colors[from];
-                if (!looked) continue;
-                g.farLooks[j * m + i] = island.looks[from];
-                g.farOvers[j * m + i] = new Vector4(0f, 0f, 0f, island.overs[from].w);
-            }
+        for (int k = 0; k < m * m; k++)
+        {
+            var p = points.At(k / m * 4 * n + k % m * 4);
+            (g.farVerts[k], g.farNormals[k], g.farColors[k]) = (p.position, p.normal, p.color);
+            if (looked) (g.farLooks[k], g.farOvers[k]) = (p.look, new Vector4(0f, 0f, 0f, p.over.w));
+        }
         g.farTris = GroundTiles.Grid(m, m);
         if (brokenHole == null) return;
         var far = FarGround.Of(island.heights, n, island.step, island.plan.half, brokenHole);
         g.farTris = far.tris;
         g.farVerts = far.verts;
-        g.farNormals = System.Array.ConvertAll(far.from, k => island.normals[k]);
-        g.farColors = System.Array.ConvertAll(far.from, k => island.colors[k]);
+        var from = System.Array.ConvertAll(far.from, k => points.At(k));
+        g.farNormals = System.Array.ConvertAll(from, p => p.normal);
+        g.farColors = System.Array.ConvertAll(from, p => p.color);
         if (!looked) return;
-        g.farLooks = System.Array.ConvertAll(far.from, k => island.looks[k]);
-        g.farOvers = System.Array.ConvertAll(far.from, k => new Vector4(0f, 0f, 0f, island.overs[k].w));
+        g.farLooks = System.Array.ConvertAll(from, p => p.look);
+        g.farOvers = System.Array.ConvertAll(from, p => new Vector4(0f, 0f, 0f, p.over.w));
     }
 
     static List<LandLevels> Squares(RaisedIsland island, System.Func<int, int, bool> hole)

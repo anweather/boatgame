@@ -33,7 +33,9 @@ public sealed partial class Writer
             case IVariableDeclarationOperation d: return string.Concat(d.Declarators.Select(v => Declared(v, d)));
             case ILocalFunctionOperation f:
                 if (f.Symbol.IsGenericMethod || f.Symbol.IsAsync) return Say(f, "a local function of an odd kind");
-                return $"const {Local(f.Symbol.Name)} = {Arrow(f.Symbol, f.Body)};\n";
+                return $"const {Local(f.Symbol.Name)} = {(Yields(f.Body) ? Walked(f.Symbol, f.Body) : Arrow(f.Symbol, f.Body))};\n";
+            case IReturnOperation { Kind: OperationKind.YieldReturn } y: return $"yield {Value(y.ReturnedValue, null)};\n";
+            case IReturnOperation { Kind: OperationKind.YieldBreak }: return "return;\n";
             case IReturnOperation { ReturnedValue: { } gives } own when within != null && Mine(own): return Gives(gives);
             case IReturnOperation r: return r.ReturnedValue == null ? "return;\n" : r.ReturnedValue.Syntax.Parent is RefExpressionSyntax ? $"return {Expression(r.ReturnedValue)};\n" : $"return {Returned(r.ReturnedValue)};\n";
             case IConditionalOperation c: return $"if ({Expression(c.Condition)}) {Block(c.WhenTrue)}{(c.WhenFalse == null ? "" : " else " + Block(c.WhenFalse))}";
@@ -56,6 +58,25 @@ public sealed partial class Writer
         }
     }
 
+    IEnumerable<string> Laid(IOperation to, string held) => to is IDiscardOperation ? System.Array.Empty<string>() : to is ITupleOperation inner ? inner.Elements.SelectMany((x, k) => Laid(x, $"{held}[{k}]")) : new[] { Assign(to, held) };
+
+    static bool Yields(IOperation body) => body != null && Deep(body).Any(o => o is IReturnOperation { Kind: OperationKind.YieldReturn or OperationKind.YieldBreak });
+
+    static IEnumerable<IOperation> Deep(IOperation o)
+    {
+        yield return o;
+        foreach (var c in o.ChildOperations)
+            if (c is not (IAnonymousFunctionOperation or ILocalFunctionOperation)) foreach (var d in Deep(c)) yield return d;
+    }
+
+    string Walked(IMethodSymbol m, IOperation body)
+    {
+        if (m.ReturnType.OriginalDefinition.SpecialType != SpecialType.System_Collections_Generic_IEnumerable_T || m.Parameters.Any(p => p.RefKind != RefKind.None)) return Say(body, "a yield that hands back a walker");
+        temps.Push(new());
+        string inside = Statement(body), named = Parameters(m.Parameters);
+        return $"({named}) => $seq((function* ({named}) {{ {Copied(m.Parameters)}{Temps(temps.Pop())}{inside}}}).bind(this{(named == "" ? "" : ", " + named)}))";
+    }
+
     void Captured(IOperation loop, SyntaxNode at, IEnumerable<ILocalSymbol> locals)
     {
         if (!at.DescendantNodes().Any(n => n is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)) return;
@@ -66,9 +87,11 @@ public sealed partial class Writer
     string Loan(IOperation from)
     {
         if (from is ILocalReferenceOperation { Local.IsRef: true } or IParameterReferenceOperation { Parameter.RefKind: RefKind.Ref } && !Lent(from.Type)) return Expression(from)[..^2];
-        if (from is IInvocationOperation { TargetMethod.ReturnsByRefReadonly: true } || from is IPropertyReferenceOperation { Property.IsIndexer: true, Instance: { } span } && IsSpan(span.Type) && Lent(from.Type)) return Expression(from);
+        if (from is IInvocationOperation { TargetMethod.ReturnsByRefReadonly: true } || from is IPropertyReferenceOperation { Property.IsIndexer: true, Instance: { } seen } && IsSpan(seen.Type) && Lent(from.Type)) return Expression(from);
+        if (from is IPropertyReferenceOperation { Property.IsIndexer: true, Arguments.Length: 1 } span && Spans(span.Instance.Type) is { } of && Plain(of)) return $"$lends({Expression(span.Instance)}, {Expression(span.Arguments[0].Value)})";
         if (from is not (IArrayElementReferenceOperation or ILocalReferenceOperation or IParameterReferenceOperation or IFieldReferenceOperation)) return Say(from, $"a ref to {from.Kind}");
         if (Lent(from.Type)) return Expression(from);
+        if (from is IArrayElementReferenceOperation grid && InGrid(grid)) return $"$gridLends({Place(grid)})";
         if (from is IArrayElementReferenceOperation { Indices.Length: 1 } e) return $"$lends({Expression(e.ArrayReference)}, {Expression(e.Indices[0])})";
         if (from is IFieldReferenceOperation { Field.IsStatic: false } f) return $"$lends({Expression(f.Instance)}, '{Part(f.Field)[1..]}', true)";
         return $"{{ get v() {{ return {Expression(from)}; }}, set v($q) {{ {Assign(from, "$q")}; }} }}";
@@ -100,29 +123,32 @@ public sealed partial class Writer
         var over = e.Collection;
         while (over is IConversionOperation { IsImplicit: true, OperatorMethod: null } c) over = c.Operand;
         string from = Expression(over), name, first = "";
-        string type = over.Type is IArrayTypeSymbol { Rank: 1 } ? "[]" : over.Type.OriginalDefinition.ToDisplayString();
-        ITypeSymbol of = over.Type is IArrayTypeSymbol a ? a.ElementType : over.Type is INamedTypeSymbol { TypeArguments.Length: 1 } n ? n.TypeArguments[0] : null;
+        string type = over.Type is IArrayTypeSymbol { Rank: 1 } ? "[]" : over.Type is IArrayTypeSymbol ? "[,]" : over.Type.OriginalDefinition.ToDisplayString();
+        ITypeSymbol of = OfRow(over.Type);
         switch (type)
         {
             case "[]" or "System.Collections.Generic.List<T>" or "System.Collections.Generic.IReadOnlyList<T>": break;
+            case "[,]": from += ".all"; break;
+            case "System.Array" when Valued(over) != null: break;
+            case var other when rows.Contains(other) && !(over is IPropertyReferenceOperation { Property.Name: "Keys" or "Values", Instance: { } table } && Whose(table.Type) == "Dictionary"): from = $"$each({from})"; break;
             case "string": from = $"$chars({from})"; break;
             case "System.Collections.Generic.HashSet<T>": from += ".keys()"; break;
-            case "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>" or "System.Collections.Generic.SortedDictionary<TKey, TValue>" or "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.Dictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.Dictionary<TKey, TValue>.KeyCollection": break;
-            case "System.Collections.Generic.IEnumerable<T>" when over is IPropertyReferenceOperation { Property.Name: "Keys" or "Values", Instance: { } table } && Whose(table.Type) == "Dictionary": break;
+            case "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>" or "System.Collections.Generic.SortedDictionary<TKey, TValue>" or "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.Dictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.Dictionary<TKey, TValue>.KeyCollection" or "System.Collections.Generic.SortedDictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.SortedDictionary<TKey, TValue>.KeyCollection": break;
+            case "System.Collections.Generic.IEnumerable<T>": break;
             default: return Say(over, $"foreach over {type}");
         }
         string one = null;
         if (e.LoopControlVariable is IVariableDeclaratorOperation v)
         {
             name = Local(v.Symbol.Name);
-            if (type == "[]" && !Plain(of) && reached.RowChanged(of)) first = $"{name} = $copy({name}); ";
+            if ((type is "[]" or "[,]" || rows.Contains(type)) && !Plain(of) && reached.RowChanged(of)) first = $"{name} = $copy({name}); ";
         }
         else if ((e.LoopControlVariable is IDeclarationExpressionOperation d ? d.Expression : e.LoopControlVariable) is ITupleOperation t)
         {
             one = Temp();
             name = "$it";
-            string many = type.EndsWith("TValue>") ? "KeyValuePair" : "";
-            first = $"{one} = $it; {string.Join("; ", t.Elements.Select((x, k) => x is IDiscardOperation ? "" : Assign(x, many == "" ? $"{one}[{k}]" : $"{one}.{(k == 0 ? "Key" : "Value")}")))}; ";
+            string many = of is INamedTypeSymbol { Name: "KeyValuePair" } ? "KeyValuePair" : "";
+            first = $"{one} = $it; {string.Join("; ", t.Elements.SelectMany((x, k) => Laid(x, many == "" ? $"{one}[{k}]" : $"{one}.{(k == 0 ? "Key" : "Value")}")))}; ";
         }
         else return Say(e, "a foreach of an odd kind");
         string inside = Block(e.Body);

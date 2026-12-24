@@ -23,13 +23,55 @@ public static class ForestShapes
         public readonly List<int> tris = new();
         public readonly List<Vector4> sway = new();
         public readonly List<Color> unders = new();
+        public readonly List<Vector2> cut = new();
+        public readonly List<float> grew = new();
+        public int cutSheet, cutFrom = -1;
+
+        public bool Cut => cut.Count > 0;
+
+        public int CutFrom => cutFrom >= 0 ? cutFrom : Cut ? 0 : tris.Count;
+
+        public List<Vector4> Second()
+        {
+            var second = Unders().ConvertAll(c => (Vector4)c);
+            for (int i = 0; i < cut.Count; i++)
+                if (cut[i] != Vector2.zero) second[i] = new Vector4(cut[i].x, cut[i].y, i < grew.Count ? grew[i] : 0f, 0f);
+            return second;
+        }
+
+        public void CutLast()
+        {
+            if (!Cut) return;
+            while (cut.Count < verts.Count) cut.Add(default);
+            var leaves = new List<int>();
+            int kept = 0;
+            for (int i = 0; i < tris.Count; i += 3)
+            {
+                bool leaf = cut[tris[i]] != Vector2.zero;
+                for (int k = 0; k < 3; k++)
+                    if (leaf) leaves.Add(tris[i + k]);
+                    else tris[kept++] = tris[i + k];
+            }
+            tris.RemoveRange(kept, tris.Count - kept);
+            cutFrom = kept;
+            tris.AddRange(leaves);
+        }
 
         public int Tris => tris.Count / 3;
+
+        static float Light(Color c) => 0.3f * c.r + 0.59f * c.g + 0.11f * c.b;
 
         public void UnderFrom(int from, Color under)
         {
             while (unders.Count < from && unders.Count < colors.Count) unders.Add(colors[unders.Count]);
-            while (unders.Count < verts.Count) unders.Add(under);
+            float whole = 0f;
+            for (int i = from; i < colors.Count; i++) whole += Light(colors[i]) / (colors.Count - from);
+            while (unders.Count < verts.Count)
+            {
+                float by = whole > 1e-5f && unders.Count < colors.Count ? Mathf.Clamp(Light(colors[unders.Count]) / whole, 0.62f, 1.3f) : 1f;
+                if (unders.Count == from) by = 1f;
+                unders.Add(new Color(under.r * by, under.g * by, under.b * by, under.a));
+            }
         }
 
         public List<Color> Unders()

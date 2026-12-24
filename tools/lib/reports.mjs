@@ -61,7 +61,7 @@ export const pennantApart = (a, b) => {
   return (Math.acos(dot) * 180) / Math.PI;
 };
 
-export const PennantSwings = 10, PennantSwingsShare = 0.05;
+export const PennantSwings = 10, PennantSwingsShare = 0.1;
 
 export function pennantFrom(was, then, t, mine) {
   const turn = ((then.yaw - was.yaw + 540) % 360) - 180, at = (u) => ({ yaw: was.yaw + turn * u, droop: was.droop + (then.droop - was.droop) * u });

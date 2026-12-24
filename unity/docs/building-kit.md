@@ -332,6 +332,13 @@ All in `IslandMaker/City/Quarters/`.
   with blades along its edges only.
 - Three board paints among the shared looks: `RedBoard`, `OchreBoard`, `WhiteBoard`; and `GreyLog`, a log weathered silver. Tests: `FjordTownKitTests`; sheets:
   `docs/design/studies/city-from-ground/towns/fjord/kinds.md`.
+- **Its homes (#1709):** `FjordHousehold.Of(name)` says who lives in each of its 53 homes, by the trade the plan gives it: one of eight
+  livings (`FjordLiving`), what is only theirs (`Owns`), their paint and dyes, no two of five neighbours the same. `FjordHomes.Lay` splits a house into its
+  rooms (a hall, the warm room, a work room, a loft or a sleeping shelf up a ladder), lines them, opens true windows and stands `FjordThings` in
+  them by the households' rule (`HulkRoom`: nothing before a door, a window or a stair, every place reached). A thing before a window shutters it.
+  `FjordFolk.At(hour)` is who is at home, `FjordFolk.Heard()` where a fire, a clock and a room sound. A new thing is a `HulkThing` in
+  `FjordThings`; its name is what `r.placedAt` and the tests call it. Tool `fjord-homes [name]`; `FjordHomesTests`, `FjordTownSoundTests`,
+  and `walked fjord-town` walks every door, stair and ladder. Pictures: `docs/design/studies/what-gives-it-away/towns/fjord-rooms/`.
 
 ## The stilt quarter's kinds (2026-12-23, plain C# in the core)
 

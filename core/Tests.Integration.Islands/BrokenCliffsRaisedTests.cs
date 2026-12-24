@@ -66,6 +66,7 @@ public class BrokenCliffsRaisedTests
         if (raised.TryGetValue(which, out var had)) return had;
         var island = new RaisedIsland(which == "home" ? IslandPlan.Home(1) : Plan(int.Parse(which)), 1);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
+        MadeWhole.Fill(island);
         var g = island.Of<BrokenCliffsStep.Made>();
         long bytes = Whole(g).Sum(p => (long)p.Bytes) + g.cores.Sum(c => (long)c.Bytes), solids = At(g, 1).Sum(p => 12L * p.solid.at.Length + 2L * p.solid.tris.Length);
         TestContext.Out.WriteLine($"{which}: {Cliffs(g).holes} squares of ground left out, {At(g, 0).Count()} chunks at 4 m, {At(g, 1).Count()} at 2 m, {bytes / 1e6:0.0} MB drawn and {solids / 1e6:0.0} MB solid kept");

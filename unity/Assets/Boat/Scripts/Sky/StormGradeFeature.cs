@@ -22,7 +22,7 @@ public class StormGradeFeature : ScriptableRendererFeature
 
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
-        if (material == null || Sky.GradeNow < LeastGrade || renderingData.cameraData.cameraType != CameraType.Game) return;
+        if (material == null || Sky.GradeNow < LeastGrade || renderingData.cameraData.cameraType != CameraType.Game || CloudFeature.DepthAlone(renderingData.cameraData.camera)) return;
         pass.material = material;
         renderer.EnqueuePass(pass);
     }
@@ -47,7 +47,7 @@ public class StormGradeFeature : ScriptableRendererFeature
             desc.clearBuffer = false;
             desc.msaaSamples = MSAASamples.None;
             var graded = renderGraph.CreateTexture(desc);
-            renderGraph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(source, graded, material, 0), "Storm grade");
+            renderGraph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(source, graded, material, 0), "Storm grade", file: nameof(StormGradeFeature));
             resources.cameraColor = graded;
         }
     }

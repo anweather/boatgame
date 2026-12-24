@@ -86,13 +86,18 @@ public sealed class VillagerShown
 
     public void Step(LiveNow now, float t, float dt, Vector3 player, bool hat, float? voice = null, WayAside aside = default, Vector3? child = null)
     {
-        if (!live.Step(now, t, dt, player, voice, aside, child)) return;
+        if (live.Step(now, t, dt, player, voice, aside, child)) Lies(live, Vector3.zero, player, hat);
+    }
+
+    public void Lies(LiveBody live, Vector3 from, Vector3 player, bool hat)
+    {
+        var now = live.Now;
         if (wetColours != null && wet != now.wet)
         {
             wet = now.wet;
             look.SetTexture("_BaseMap", wet ? wetColours : colours);
         }
-        body.transform.SetPositionAndRotation(live.Now.at, live.Now.Turned);
+        body.transform.SetPositionAndRotation(from + now.at, now.Turned);
         for (int b = 0; b < bones.Length; b++)
         {
             bones[b].localPosition = live.pose.at[b];

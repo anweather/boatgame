@@ -137,6 +137,27 @@ public class CayMadeTests
     }
 
     [Test]
+    public void TheLampHangsByTheOldFireInSightOfWhereOneWakes([NUnit.Framework.Range(1, Seeds)] int seed)
+    {
+        var i = Raised(seed);
+        var cay = i.plan.cay;
+        var lamp = FirstLamp.PlaceOn(i.plan) - new Vector3(i.plan.centre.x, 0f, i.plan.centre.y);
+        var at = new Vector2(lamp.x, lamp.z);
+        Assert.That(lamp.y - High(i, at), Is.InRange(1.4f, 1.8f), "as high as a hand reaches");
+        Assert.Less((FirstLamp.Hangs.At - CayPlan.FireRing.At).magnitude, 4.5f, "at the camp");
+        Vector3 Eye(Vector2 own) => new(cay.Local(own).x, High(i, cay.Local(own)) + EyeHigh, cay.Local(own).y);
+        foreach (var from in new[] { CayPlan.Wakes.At, CayPlan.Wakes.At + new Vector2(-1f, 2f), CayPlan.Wakes.At + new Vector2(0f, -2f) })
+            Assert.IsTrue(Sees(i, Eye(from), lamp), $"seed {seed}: seen from {from}");
+        foreach (var palm in i.Of<PalmsStep.Made>().palms) Assert.Greater((palm.Foot - at).magnitude, 1.1f, "clear of the palms");
+        foreach (var p in i.Of<PlantsStep.Made>().inland) Assert.Greater((new Vector2(p.at.x, p.at.z) - at).magnitude, 2f, "no bush before it");
+        var stick = CayCamp.TheLampsStick(cay, lamp, l => High(i, l), seed);
+        var hook = lamp + Vector3.up * FirstLamp.High;
+        Assert.Less(stick.recipe.grown.SelectMany(s => s.vertices).Min(v => (v - hook).magnitude), 0.06f, "it hangs from the stick");
+        Assert.Greater(stick.recipe.grown.SelectMany(s => s.vertices).Min(v => (v - lamp).magnitude), FirstLamp.Wide * 0.5f, "and is not in it");
+        Assert.Less(stick.Triangles, 1500);
+    }
+
+    [Test]
     public void ABodyWalksToAllOfItAndIsCaughtNowhere([Values(1, 4, 9)] int seed)
     {
         const float cell = 0.25f, body = 0.28f, wade = -1.1f, steepest = 0.9f, step = 0.4f;

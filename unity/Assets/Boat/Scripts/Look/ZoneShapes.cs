@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The island flora's lowland, stream-bank and hilltop kinds as shapes (F60, docs/design/studies/island-flora/ sections 4, 5 and 8, B13 to B19): the bird's-nest fern (a rosette of broad bright strap fronds; shape 1 a smaller, more upright one for a fork), ginger (a clump of leafy canes, red cones at some feet), heliconia (paddle leaves on stalks, scarlet and yellow bracts upright or hanging), the beach hibiscus or hau (a low sprawling tree of heart-shaped leaves, pale beneath, yellow flowers), the dwarf ohia (a wind-shorn shrub leaning one way with red pom-poms), the amau fern (stiff fronds, the new ones red) and lichen (flat grey-green and orange crusts). Each a unit across and a unit high, in a whole level and a plain one under a fifth of its triangles; colours from FloraPalette in the vertices with no gloss, a leaf's underside beside them, the wind's share in uv3.
+// The island flora's lowland, stream-bank and hilltop kinds as shapes (F60, docs/design/studies/island-flora/ sections 4, 5 and 8, B13 to B19): the bird's-nest fern (a rosette of broad bright strap fronds; shape 1 a smaller, more upright one for a fork), ginger (a clump of leafy canes, red cones at some feet), heliconia (paddle leaves on stalks, scarlet and yellow bracts upright or hanging), the beach hibiscus or hau (a low sprawling tree of heart-shaped leaves, pale beneath, yellow flowers), the dwarf ohia (a wind-shorn shrub leaning one way with red pom-poms), the amau fern (stiff fronds, the new ones red) and lichen (flat grey-green and orange crusts). Each a unit across and a unit high, in a whole level and a plain one under a fifth of its triangles (ginger's and heliconia's a fan of pointed leaves, which no distance shows as a square); colours from FloraPalette in the vertices with no gloss, a leaf's underside beside them, the wind's share in uv3.
 public static class ZoneShapes
 {
     public static readonly FloraKind[] Kinds = { FloraKind.BirdsNestFern, FloraKind.Ginger, FloraKind.Heliconia, FloraKind.BeachHibiscus, FloraKind.DwarfOhia, FloraKind.Amau, FloraKind.Lichen };
@@ -22,8 +22,8 @@ public static class ZoneShapes
         var s = k switch
         {
             FloraKind.BirdsNestFern => NestFern(shape, whole),
-            FloraKind.Ginger => whole ? Ginger() : Cards(k, 3, true),
-            FloraKind.Heliconia => whole ? Heliconia(shape) : Cards(k, 3, true),
+            FloraKind.Ginger => whole ? Ginger() : Fan(k, 9),
+            FloraKind.Heliconia => whole ? Heliconia(shape) : Fan(k, 9),
             FloraKind.BeachHibiscus => whole ? Hau() : HauPlain(),
             FloraKind.DwarfOhia => whole ? Ohia() : OhiaPlain(),
             FloraKind.Amau => Amau(whole),
@@ -309,21 +309,22 @@ public static class ZoneShapes
         return s;
     }
 
-    static ForestShapes.Shape Cards(FloraKind k, int cards, bool flowers)
+    static ForestShapes.Shape Fan(FloraKind k, int leaves)
     {
         var p = P(k);
         var s = new ForestShapes.Shape();
-        for (int c = 0; c < cards; c++)
+        for (int c = 0; c < leaves; c++)
         {
-            float a = c * Mathf.PI / cards;
-            var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 0.5f;
-            var n = new Vector3(-d.z, 0f, d.x).normalized;
-            s.Quad(-d, -d * 0.7f + Vector3.up, d * 0.7f + Vector3.up, d, n, C(p.Leaf(0.65f)));
+            float a = c * 2.39996f, high = Mathf.Lerp(0.55f, 1f, S(5211, c)), out_ = Mathf.Lerp(0.18f, 0.5f, 1f - high * 0.6f);
+            var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            var side = new Vector3(-way.z, 0f, way.x) * 0.085f;
+            Vector3 middle = way * (out_ * 0.45f) + Vector3.up * (high * 0.62f), tip = way * out_ + Vector3.up * high;
+            s.Quad(way * 0.03f, middle - side, tip, middle + side, (Vector3.up - way * 0.4f).normalized, C(p.Leaf(Mathf.Lerp(0.35f, 0.75f, S(5212, c)))));
         }
-        if (flowers && p.Flowers)
+        if (p.Flowers)
         {
             var at = new Vector3(0.1f, 0.25f, 0.05f);
-            s.Quad(at, at + new Vector3(0.12f, 0.15f, 0f), at + new Vector3(0f, 0.3f, 0f), at + new Vector3(-0.12f, 0.15f, 0f), Vector3.forward, C(p.Flower(0f)));
+            s.Quad(at, at + new Vector3(0.05f, 0.12f, 0f), at + new Vector3(0f, 0.24f, 0f), at + new Vector3(-0.05f, 0.12f, 0f), Vector3.forward, C(p.Flower(0f)));
         }
         s.UnderFrom(0, C(p.underside));
         Sway(s, 0, 0.5f);

@@ -19,6 +19,7 @@ public sealed partial class PlantStand
     readonly Material material;
     readonly List<Matrix4x4>[] near = new List<Matrix4x4>[Kinds];
     readonly Plane[] planes = new Plane[6];
+    readonly BoxesSeen looked = new();
     readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Kinds];
     readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Kinds];
     readonly bool[] fades = new bool[Kinds];
@@ -92,9 +93,11 @@ public sealed partial class PlantStand
         m.SetVertices(s.verts);
         m.SetNormals(s.normals);
         m.SetColors(s.colors.ConvertAll(c => new Color(c.r, c.g, c.b, Mathf.Min(c.a, Glossiest))));
-        m.SetUVs(2, s.Unders().ConvertAll(c => (Vector4)c));
+        m.SetUVs(2, s.Second());
         m.SetUVs(3, s.sway);
-        m.SetTriangles(s.tris, 0);
+        if (s.Cut) m.subMeshCount = 2;
+        m.SetTriangles(s.tris, 0, s.CutFrom, 0);
+        if (s.Cut) m.SetTriangles(s.tris, s.CutFrom, s.tris.Count - s.CutFrom, 1);
         m.RecalculateBounds();
         return m;
     }
@@ -113,17 +116,19 @@ public sealed partial class PlantStand
             stale = true;
         }
         float step = GameClock.Step;
+        bool less = Settings.LowDetail;
         System.Array.Clear(shades, 0, Kinds);
-        hidden.Look(hills, patches.Count, i => (patches[i].bounds.min, patches[i].bounds.max));
+        for (int i = hidden.Known(hills, patches.Count); i < patches.Count; i++) hidden.Add(patches[i].bounds.min, patches[i].bounds.max);
+        ForestStand.Look(looked, planes, hidden, eye);
         for (int i = 0; i < patches.Count; i++)
         {
             var p = patches[i];
-            float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
-            bool inView = !hidden[i] && GeometryUtility.TestPlanesAABB(planes, p.bounds);
-            if (away < PalmStand.ShadowReach && inView)
+            float away = looked.Away[i];
+            bool inView = !hidden[i] && looked.InPicture[i];
+            if (away < StandIns.To(PalmStand.ShadowReach, less) && inView)
                 for (int k = 0; k < Kinds; k++) shades[k] |= p.kinds[k].Count > 0;
             float at = inView && seen[i] ? step : -1f;
-            float l = TreeLevels.Toward(low[i], away < Low, at), h = TreeLevels.Toward(high[i], away < High, at);
+            float l = TreeLevels.Toward(low[i], away < StandIns.To(Low, less), at), h = TreeLevels.Toward(high[i], away < StandIns.To(High, less), at);
             if (inView != seen[i] || l != low[i] || h != high[i]) stale = true;
             seen[i] = inView;
             low[i] = l;
@@ -175,9 +180,8 @@ public sealed partial class PlantStand
         block.SetFloat(FootLightId, UnderOpenSky((Kind)slot) ? OpenSkyFoot : material.GetFloat(FootLightId));
         var shadows = !shades[slot] || Shadowless((Kind)slot) ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
         var rp = new RenderParams(StandInFades.Of(material, fades[slot])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
-        var mesh = slot == (int)Kind.Vine && !ShoreShapes.GloryOpen(Hour) ? gloryClosed : meshes[slot];
-        DrawsTold.Tell("plants", rp, mesh, 0, list.Count);
-        Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
+        bool closed = slot == (int)Kind.Vine && !ShoreShapes.GloryOpen(Hour);
+        CutLeavesStood.Draw("plants", rp, closed ? gloryClosed : meshes[slot], closed ? gloryClosedShape : shapes[slot], list.Count);
     }
 
     public void Release()

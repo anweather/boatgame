@@ -81,6 +81,45 @@ public sealed class CliffStreamTests
     }
 
     [Test]
+    public void WhatIsPassedByIsWhatWouldHaveAskedForNothing()
+    {
+        var streams = new[] { CliffHeadland.Stream(of), CliffHeadland.Stream(of) };
+        var nowhere = new CliffKey(0, 9999, 9999, 9999);
+        List<CliffKey> on = new(), off = new();
+        var making = new Queue<(int ready, CliffKey key)>();
+        var baking = new Queue<(int ready, CliffKey key)>();
+        int passed = 0, still = 0;
+        for (int frame = 0; frame < 3000; frame++)
+        {
+            int moved = frame % 500 < 300 ? frame : frame / 500 * 500 + 300;
+            var eye = At(moved * 0.003f, 75f + 40f * Mathf.Sin(moved * 0.01f), 3f + (frame % 500 > 400 ? 0.002f * Mathf.Sin(frame) : 0f));
+            streams[1].Baked(nowhere);
+            foreach (var s in streams) s.Look(eye);
+            if (streams[0].Looked == 0) passed++;
+            if (frame % 500 >= 300) still++;
+            while (true)
+            {
+                bool asks = streams[0].Asks(out var key), other = streams[1].Asks(out var otherKey);
+                Assert.That((asks, key), Is.EqualTo((other, otherKey)), $"frame {frame}");
+                if (!asks) break;
+                making.Enqueue((frame + 3, key));
+            }
+            var job = streams[0].Next();
+            var next = streams[1].Next();
+            Assert.That((job.work, job.key, streams[0].Busy), Is.EqualTo((next.work, next.key, streams[1].Busy)), $"frame {frame}");
+            foreach (var s in streams)
+                if (job.work != CliffWork.Nothing) s.Did(job, on, off);
+            if (job.work == CliffWork.Lay) baking.Enqueue((frame + 2, job.key));
+            for (; baking.Count > 0 && baking.Peek().ready <= frame; baking.Dequeue())
+                foreach (var s in streams) s.Baked(baking.Peek().key);
+            for (; making.Count > 0 && making.Peek().ready <= frame; making.Dequeue())
+                foreach (var s in streams) s.Made(making.Peek().key, (frame & 7) == 0);
+        }
+        TestContext.Out.WriteLine($"{passed} of 3000 frames passed by, {still} of them stood still");
+        Assert.That(passed, Is.GreaterThan(still / 2));
+    }
+
+    [Test]
     public void FineByTheEyeAndSolidAtOneMetreWithinForty()
     {
         var s = CliffHeadland.Stream(of);

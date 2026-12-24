@@ -46,7 +46,10 @@ public partial class Village
     {
         foreach (var shown in GetComponentsInChildren<Renderer>(true)) shown.renderingLayerMask |= IndoorLight.Roomed;
         roomsLit = VillageLights.Rooms(huts, rooms, roomAt, roomSize, roomDoor, roomFire);
+        for (int i = 0; i < roomsLit; i++) DarkHome(roomAt[i], roomSize[i], roomDoor[i]);
     }
+
+    static void DarkHome(Vector4 at, Vector4 size, Vector4 door) => DarkPlaces.Give((Vector3)at, () => DarkRoom.Box(at, size, new[] { new DarkOpening { at = door, wide = HutPlan.DoorWide, high = HutPlan.DoorHigh } }), p => p);
 
     void LightRooms(Vector3 eye)
     {
@@ -75,6 +78,7 @@ public partial class Village
         var (light, flames) = Flames("Hearth", at, size);
         light.range = reach;
         hearths.Add((light, flames, size));
+        if (size >= HearthSize) Unseen(flames);
     }
 
     public IReadOnlyList<HutPlan.Hut> Huts => huts;

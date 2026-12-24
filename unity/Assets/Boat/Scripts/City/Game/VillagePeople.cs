@@ -29,7 +29,7 @@ public class VillagePeople : MonoBehaviour
     public static (LiveVillage alive, float t) Home { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Forget() => (Home, Says) = (default, null);
+    static void Forget() => (Home, Says, shared) = (default, null, default);
 
     public static System.Action<int, string> Says { get; private set; }
 
@@ -42,12 +42,14 @@ public class VillagePeople : MonoBehaviour
     sealed class Made
     {
         public LiveVillage alive;
-        public Dictionary<string, PersonShape> far, near;
+        public PeopleRead files;
         public Dictionary<string, CrowdBake> bakes;
         public Dictionary<string, CrowdPacked> packed;
         public PersonActing acting;
-        public PeopleRows rows;
+        public IReadOnlyDictionary<string, PersonFrame> frames;
+        public PeopleRows rows => files.rows;
         public int day, stamp;
+        public string took;
         public StormOverHome greatStorm;
         public List<LivePost> stools;
         public VillageTalk talk;
@@ -153,17 +155,26 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual Vector2 Middle => Vector2.zero;
 
-    static Made stock;
+    static (Made stock, Task<PeopleRead> files) shared;
 
-    static Dictionary<string, CrowdBake> Baked(Dictionary<string, CrowdBake> had, LiveVillage alive, PersonActing acting, IEnumerable<PersonAct> acts)
+    Task<PeopleRead> ReadOnce()
     {
-        var all = had;
+        string people = rows.text, pictures = parts.text;
+        (string name, byte[] data)[] m = Read(moves), c = Read(crowd), w = Read(whole);
+        return Task.Run(() => new PeopleRead(people, pictures, m, c, w));
+    }
+
+    static Dictionary<string, CrowdBake> Baked(Dictionary<string, CrowdBake> had, LiveVillage alive, PersonMoves moves, IEnumerable<PersonAct> acts)
+    {
+        var due = new Dictionary<string, PersonFrame>();
         foreach (var p in alive.life.people)
-        {
-            if (all.ContainsKey(p.row.model)) continue;
-            if (all == had) all = new Dictionary<string, CrowdBake>(had);
-            all[p.row.model] = new CrowdBake(p.frame, acting, acts);
-        }
+            if (!had.ContainsKey(p.row.model)) due[p.row.model] = p.frame;
+        if (due.Count == 0) return had;
+        var models = new List<string>(due.Keys);
+        var made = new CrowdBake[models.Count];
+        LowWork.For(0, made.Length, k => made[k] = new CrowdBake(due[models[k]], new PersonActing(moves), acts));
+        var all = new Dictionary<string, CrowdBake>(had);
+        for (int k = 0; k < made.Length; k++) all[models[k]] = made[k];
         return all;
     }
 
@@ -185,7 +196,7 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual IEnumerable<PersonAct> Acts => null;
 
-    protected virtual List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => CrowdCost.Levels(far);
+    protected virtual List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => CrowdCost.Levels(far, Settings.LowDetail);
 
     protected virtual void OnLaid(LiveVillage village) { }
 
@@ -208,10 +219,11 @@ public class VillagePeople : MonoBehaviour
 
     void Begin(int day)
     {
-        var was = made ?? (Shares ? stock : null);
+        var was = made ?? (Shares ? shared.stock : null);
         bool own = made != null, first = was == null, undrawn = drawn == null, wet = GetsWet;
-        string people = first ? rows.text : null, pictures = first ? parts.text : null, frames = own ? null : bodies.text;
-        (string name, byte[] data)[] m = first ? Read(moves) : null, c = first ? Read(crowd) : null, w = first ? Read(whole) : null;
+        string frames = own ? null : bodies.text;
+        if (first) shared.files ??= ReadOnce();
+        var files = shared.files;
         int world = seed, stamp = Stamp;
         bool ways = makesWay && Weathers;
         Dawns(GameClock.World, Hour(GameClock.World));
@@ -233,6 +245,7 @@ public class VillagePeople : MonoBehaviour
             if (great != null && hours != null && o.alive is HomeVillageAlive ruinedHome) HomeStormLife.Lay(ruinedHome, great.morning, hours);
             return o;
         }
+        double begun = GameClock.WorkerSeconds;
         Made Make()
         {
             var o = Folk();
@@ -244,17 +257,16 @@ public class VillagePeople : MonoBehaviour
             if (talks || keeps && !Shares) sky ??= TalkTowns.SkyOf(world, home ? World.Of(HomeVillageLaid.PlanOf(IslandPlan.Home(world)).site.middle) : place, day, TalkSettings.Default, pace);
             if (was != null)
             {
-                var again = Living(world, was.rows, own ? was.alive.life.Frames : PersonFrame.Read(frames), day, sky, names, storm);
-                return Packed(undrawn, wet, Through(Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { alive = again, far = was.far, near = was.near, bakes = Baked(own || acts == null ? was.bakes : new(), again, was.acting, acts), acting = was.acting, rows = was.rows, day = day, stamp = stamp }))));
+                var known = own ? was.frames : PersonFrame.Read(frames);
+                var again = Living(world, was.rows, known, day, sky, names, storm);
+                return Packed(undrawn, wet, Through(Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { greatStorm = great, alive = again, files = was.files, frames = known, acting = new PersonActing(was.files.moves), bakes = Baked(own || acts == null ? was.bakes : new(), again, was.files.moves, acts), day = day, stamp = stamp }))));
             }
-            var all = new PersonMoves();
-            foreach (var (name, data) in m) all.Add(name, data);
-            var o = new Made { rows = new PeopleRows(people, pictures), acting = new PersonActing(all), far = new(), near = new(), bakes = new(), day = day, stamp = stamp, greatStorm = great };
-            foreach (var (name, data) in c) o.far[name] = new PersonShape(name, data);
-            foreach (var (name, data) in w) o.near[name] = new PersonShape(name, data);
-            o.alive = Living(world, o.rows, PersonFrame.Read(frames), day, sky, names, storm);
-            foreach (var p in o.alive.life.people)
-                if (!o.bakes.ContainsKey(p.row.model)) o.bakes[p.row.model] = new CrowdBake(p.frame, o.acting, acts);
+            var o = new Made { files = files.Result, frames = PersonFrame.Read(frames), bakes = new(), day = day, stamp = stamp, greatStorm = great };
+            o.acting = new PersonActing(o.files.moves);
+            o.alive = Living(world, o.rows, o.frames, day, sky, names, storm);
+            double alive = GameClock.WorkerSeconds;
+            o.bakes = Baked(o.bakes, o.alive, o.files.moves, acts);
+            o.took = $"alive in {alive - begun:0.0} s, their moves baked in {GameClock.WorkerSeconds - alive:0.0}";
             return Packed(undrawn, wet, Through(Weathered(world, day, pace, weather, Ways(ways, null, o))));
         }
         making = Shares ? LowWork.OutOfSight(Make) : Task.Run(Make);
@@ -263,8 +275,9 @@ public class VillagePeople : MonoBehaviour
     static Made Packed(bool undrawn, bool wet, Made o)
     {
         var people = o.alive.life.people;
-        if (undrawn) o.packed = CrowdPacked.All(o.far, o.rows, people.ConvertAll(p => p.row), wet);
-        foreach (var p in people) VillagerMeshes.Pack(o.near[p.row.model], p.frame);
+        if (undrawn) o.packed = CrowdPacked.All(o.files.far, o.rows, people.ConvertAll(p => p.row), wet);
+        foreach (var p in people)
+            if (!VillagerMeshes.Has(p.row.model)) VillagerMeshes.Pack(o.files.Whole(p.row.model), p.frame);
         return o;
     }
 
@@ -477,9 +490,10 @@ public class VillagePeople : MonoBehaviour
             made?.talk?.Dispose();
             made?.beasts?.Dispose();
             made = making.Result;
+            if (made.took != null) Debug.Log($"PEOPLE {GetType().Name}: {made.alive.life.people.Count} of them, {made.took}");
             if (made.herd != null) made.beasts = new BeastsDrawn(made.herd, made.alive, BeastLook, seed, transform);
             if (Talks && talkLetters != null && made.alive.Folk != null) made.talk = new VillageTalk(made.alive, made.acting, talkLetters, seed);
-            if (Shares) stock = made;
+            if (Shares) shared.stock = made;
             if (SongPieces.InPlay && made.alive is HomeVillageAlive singing) made.sings = new VillageSings(singing, made.talk);
             made.stools = Stools(made.alive.life);
             making = null;
@@ -579,7 +593,7 @@ public class VillagePeople : MonoBehaviour
         living?.Stands(now, t);
         StormAsks(t, people);
         var levels = LevelsOf(metres);
-        bool bodied = false;
+        bool bodied = false, low = Settings.LowDetail;
         shownWhole = shownBaked = shownPlain = 0;
         wasWhole.Clear();
         drawn.Begin();
@@ -599,7 +613,7 @@ public class VillagePeople : MonoBehaviour
             {
                 shownWhole++;
                 wasWhole.Add(people[i].index);
-                if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.near[people[i].row.model], made.rows, made.acting, WholeLook, seed, made.way != null, GetsWet);
+                if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.files.Painted(people[i].row.model), made.rows, made.acting, WholeLook, seed, made.way != null, GetsWet);
                 body.Step(now[i], t, GameClock.Step, eye, hat, made.talk != null && made.talk.shown.Speaking(i, t) ? made.talk.shown.Voice(i, t) : made.sings != null ? made.sings.Voice(i, t) : Voice(i, t), made.way == null ? default : made.way.Of(i), ChildBy(i));
                 made.talk?.MouthIs(i, body.Mouth);
                 MouthIs(i, body.Mouth);
@@ -610,7 +624,7 @@ public class VillagePeople : MonoBehaviour
             else if (levels[i] is CrowdLevel.Baked or CrowdLevel.Whole && drawn.Whole(i))
             {
                 shownBaked++;
-                drawn.Person(i, now[i], hat);
+                drawn.Person(i, now[i], hat, metres[i] < (low ? CrowdCost.LowShades : CrowdCost.Shades));
                 if (now[i].act.thing != PersonThing.None && metres[i] < ThingsTo)
                 {
                     if (!laid.TryGetValue(i, out var pose)) laid[i] = pose = new PersonPose(people[i].frame);

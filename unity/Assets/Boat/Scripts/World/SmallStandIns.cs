@@ -16,6 +16,7 @@ public class SmallStandIns : MonoBehaviour
     readonly List<Kept> fading = new();
     readonly List<LODGroup> crossing = new();
     float keptFov = -1f, keptBias = -1f;
+    bool keptLow;
     bool off;
     public const float ShadesEvery = 0.25f;
     readonly ThinShades shades = new();
@@ -96,8 +97,9 @@ public class SmallStandIns : MonoBehaviour
             return;
         }
         if (k.plain != null) foreach (var r in k.plain) if (r != null) r.forceRenderingOff = false;
-        float wholeTo = SmallLevels.Share(k.size, k.wholeTo, fov, bias);
-        if (k.plain == null || k.plain.Length == 0)
+        bool farther = k.plain != null && k.plain.Length > 0;
+        float wholeTo = SmallLevels.Share(k.size, StandIns.To(k.wholeTo, farther && Settings.LowDetail), fov, bias);
+        if (!farther)
         {
             k.group.SetLODs(new[] { new LOD(wholeTo, k.whole) });
             k.group.size = Local(k);
@@ -119,7 +121,7 @@ public class SmallStandIns : MonoBehaviour
             foreach (var g in crossing) Mode(g, off);
         }
         float fov = CameraFov(), bias = QualitySettings.lodBias;
-        bool moved = Mathf.Abs(fov - keptFov) >= 0.5f || Mathf.Abs(bias - keptBias) >= 0.01f;
+        bool low = Settings.LowDetail, moved = Mathf.Abs(fov - keptFov) >= 0.5f || Mathf.Abs(bias - keptBias) >= 0.01f || low != keptLow;
         fading.RemoveAll(k => k.group == null);
         if (!off && GameClock.Reached(nextShades) && Camera.main is { } eye)
         {
@@ -129,6 +131,7 @@ public class SmallStandIns : MonoBehaviour
         if (!turned && !moved) return;
         keptFov = fov;
         keptBias = bias;
+        keptLow = low;
         foreach (var k in fading) Set(k, fov, bias, off);
     }
 

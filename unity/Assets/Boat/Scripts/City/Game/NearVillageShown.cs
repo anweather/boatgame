@@ -77,11 +77,18 @@ public sealed class NearVillageShown : MonoBehaviour
         }
         block = new Piece { name = "Far block", skins = town.block, middle = (town.lo + town.hi) * 0.5f };
         var at = transform.position;
-        HomeVillageLamps.Hang(drawn, made.lamps.ConvertAll(l => (l.at + at, l.wide)));
+        var lamps = made.lamps.ConvertAll(l => (l.at + at, l.wide));
+        HomeVillageLamps.Hang(drawn, lamps);
+        WindowLamps.Hang(drawn, lamps, transform.TransformPoint(made.PostAt(0)), true);
         Posts();
         var mesh = new KitMesh();
         mesh.Add(made.raft, new Vector3(-NearIsleFinds.ReefRaft.x, 0f, -NearIsleFinds.ReefRaft.y), Quaternion.identity);
         raft = KitDrawn.Draw(transform, "The gleaners' raft", mesh, false);
+        if (TrailsToViews.On)
+        {
+            var (lies, turned) = NearIsleTrail.SailLies(made.plan);
+            FindsLying.Here?.Lay(this, FoundThings.IslandKey(IslandPlan.NearIsleCentre), Find.MarusSail, TrailFinds.ByTrail, transform.position + lies, turned);
+        }
         if (bodies == null) return;
         people = NearPeople.Begin(transform, made.plan, new Vector2(at.x, at.z), bodies);
         if (!VillageDay.On) return;
@@ -249,6 +256,7 @@ public sealed class NearVillageShown : MonoBehaviour
         Lid(covered);
         bool lit = home.Lit;
         fireLight.enabled = lit;
+        Afar(home, lit);
         foreach (var ps in new[] { flames, licks })
         {
             bool open = lit && covered < 0.5f;
@@ -267,6 +275,16 @@ public sealed class NearVillageShown : MonoBehaviour
         fireLight.intensity = glow * FireSize * how.bright * VillageLights.Flicker((float)(GameClock.Now % 1000.0), 5);
         FireLights.Hold(FireLights.VillageFire, fireLight.transform.position, how.reach * Mathf.Sqrt(FireSize), fireLight.color, glow * FireSize * how.bright, how.wide);
         FireLights.ShadowFrom(FireLights.VillageFire, fireLight);
+    }
+
+    FireAfar afar;
+
+    void Afar(Village home, bool lit)
+    {
+        if (!DarkNights.Switched || Camera.main == null || SkyInScene.Handed.InScene is not { } sky) return;
+        var fire = transform.position + made.fire;
+        if (afar == null) afar = FireAfar.Hang(transform, fire, home.FlameMaterial);
+        afar.Show(lit, fire, Camera.main.transform, sky, (float)(GameClock.Now % 1000.0));
     }
 
     void InTheRain()
@@ -311,6 +329,7 @@ public sealed class NearVillageShown : MonoBehaviour
     void OnDestroy()
     {
         SeatsLaid.Take(this);
+        FindsLying.Here?.Take(this);
         Village.FireHeldElsewhere = false;
         foreach (var f in GetComponentsInChildren<MeshFilter>(true))
             if (f.sharedMesh != null) Destroy(f.sharedMesh);

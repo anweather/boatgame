@@ -38,7 +38,7 @@ public static class PeakWays
         new(Hollow, PeakFooting.Rock, 1.3f, new(80.6f, 14f, 94.8f), new(77f, 14f, 98.4f), new(66f, 14f, 101.6f), new(58.6f, 14f, 104.5f)),
         new(Hewn, PeakFooting.Hewn, 0.6f, PeakRock.Stair),
         new(Lip, PeakFooting.Planks, 1.6f, new(35.6f, 20.03f, 111.2f), new(22.6f, 20.03f, 111.2f)),
-        new(Cleft, PeakFooting.Planks, 0.9f, new(118.3f, 12.04f, 93.4f), new(116.4f, 12.04f, 97f), new(116.4f, 12.04f, 101.4f)),
+        new(Cleft, PeakFooting.Planks, 0.9f, new(118f, 12.04f, 94.25f), new(116.4f, 12.04f, 97f), new(116.4f, 12.04f, 101.4f)),
         new(Cleft, PeakFooting.Stair, 0.8f, new(116.4f, 12.04f, 101.4f), new(116.4f, 18f, 111f)),
         new(Cleft, PeakFooting.Planks, 0.95f, new(116.4f, 18f, 110.8f), new(116.8f, 18f, 112.4f), new(119.4f, 18f, 112.4f), new(119.8f, 18f, 110.8f)),
         new(Cleft, PeakFooting.Stair, 0.8f, new(119.8f, 18f, 111f), new(119.8f, 24.04f, 101.4f)),
@@ -81,6 +81,23 @@ public static class PeakWays
             floor = Mathf.Lerp(a.y, b.y, t);
         }
         return best;
+    }
+
+    const float StepsOff = 0.35f, Level = 0.9f;
+
+    public static bool OnBoards(Vector3 feet)
+    {
+        foreach (var d in Decks)
+            if (feet.x >= d.x0 && feet.x <= d.x1 && feet.z >= d.z0 && feet.z <= d.z1 && Mathf.Abs(feet.y - d.high) < Level) return true;
+        float best = StepsOff;
+        bool boards = false;
+        foreach (var w in All)
+        {
+            float off = Near(w, feet, out float floor) - w.half;
+            if (off >= best || Mathf.Abs(floor - feet.y) > Level) continue;
+            (best, boards) = (off, w.footing is not (PeakFooting.Rock or PeakFooting.Hewn));
+        }
+        return boards;
     }
 
     public static float Clear(Vector3 p)

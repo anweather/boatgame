@@ -5,7 +5,9 @@ using UnityEngine;
 public static class TrailPieces
 {
     public const string Start = "the start of a trail", Days = "a trunk with days cut in it", Stumps = "stumps", Beside = "what grows beside the trail", View = "the seat with a view", Wreck = "the raft on the reef", Stop = "something worth a stop", Beached = "the canoe on the shore";
-    public const float SeatHigh = 0.44f, SeatHalf = 1.05f, RaftLong = 15f, MastHigh = 12f, CanoeLong = 8.5f;
+    public const float SeatHigh = 0.44f, SeatHalf = 1.05f, RaftLong = 15f, MastHigh = 12f, CanoeLong = 8.5f, RaftDeck = 0.72f, CanoeThwart = 0.415f, CanoeUp = 0.12f;
+
+    public static Quaternion RaftLies(float turn, float heel) => Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(-5f, 0f, heel);
 
     static float U(int seed, int k, int salt) => HomeParts.U(seed, k, salt);
 
@@ -142,7 +144,7 @@ public static class TrailPieces
 
     public static void Raft(KitRecipe r, Vector3 at, float turn, float heel, float flies, int seed, string flag, bool signed = true)
     {
-        var by = Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(-5f, 0f, heel);
+        var by = RaftLies(turn, heel);
         Vector3 P(float x, float y, float z) => at + by * new Vector3(x, y, z);
         r.Begin(KitPart.Plank, CityLooks.HullBleached);
         var g = new Grown(r);
@@ -185,7 +187,11 @@ public static class TrailPieces
         HomeParts.Bar(r, CityLooks.Pandanus, P(-1.1f, 0.86f, -4.6f), P(0.5f, 0.86f, -4.7f), 0.28f);
         HomeParts.Jar(r, P(1f, 0.7f, -3.3f), 0.42f, 0.55f, CityLooks.OldCoral, seed);
         HomeParts.Basket(r, P(-0.9f, 0.7f, -3.2f), 0.5f, 0.34f, CityLooks.Coral, seed + 1);
-        if (signed) Sunboard(r, P(0f, 0.7f, 2.1f), by, seed);
+        if (signed)
+        {
+            Sunboard(r, P(0f, 0.7f, 2.1f), by, seed);
+            WhoseSheWas(r, g, P, by, seed);
+        }
         for (int k = 0; k < 16; k++)
         {
             float a = 22.5f * k;
@@ -194,10 +200,38 @@ public static class TrailPieces
         }
     }
 
+    public static void Bowl(Grown g, Vector3 at, float wide) =>
+        HomeParts.Lathe(g, at, new[] { new Vector2(0.35f, 0f), new Vector2(0.75f, 0.14f), new Vector2(1f, 0.55f), new Vector2(0.84f, 0.54f), new Vector2(0.6f, 0.22f), new Vector2(0f, 0.12f) }, wide, 18, CityLooks.DarkWood);
+
+    static void WhoseSheWas(KitRecipe r, Grown g, Func<float, float, float, Vector3> P, Quaternion by, int seed)
+    {
+        var bowl = P(1.05f, 0.72f, -1.75f);
+        Bowl(g, bowl, 0.15f);
+        HomeParts.Bar(r, CityLooks.OldBone, bowl + by * new Vector3(-0.05f, 0.05f, 0.02f), bowl + by * new Vector3(0.2f, 0.13f, 0.06f), 0.02f);
+        for (int turn = 0; turn < 4; turn++)
+        {
+            var hank = new Vector3[25];
+            for (int k = 0; k <= 24; k++)
+            {
+                float a = 2f * Mathf.PI * k / 24f, s = 0.46f - 0.05f * turn + 0.05f * U(seed, k % 24 + 30 * turn, 9159);
+                hank[k] = P(-1.75f + s * Mathf.Cos(a), 0.745f + 0.035f * turn, -0.55f + 0.8f * s * Mathf.Sin(a));
+            }
+            g.Tube(hank, _ => 0.024f, 6, (_, _) => CityLooks.OldRope, null, false);
+        }
+        var over = new Vector3[37];
+        for (int k = 0; k <= 36; k++)
+        {
+            float t = k / 36f;
+            over[k] = P(-1.42f + 0.2f * Mathf.Sin(9.5f * t) + 0.07f * Mathf.Sin(23f * t + 1f), 0.79f - 0.045f * Mathf.Min(1f, 5f * t), -0.3f + 3.2f * t);
+        }
+        g.Tube(over, _ => 0.024f, 6, (_, _) => CityLooks.OldRope);
+        for (int k = 0; k < 7; k++) g.Tube(new[] { over[^1], over[^1] + by * new Vector3(0.1f * (U(seed, k, 9160) - 0.5f), 0.02f * U(seed, k, 9162), 0.1f), over[^1] + by * new Vector3(0.34f * (U(seed, k, 9160) - 0.5f), 0.005f, 0.2f + 0.1f * U(seed, k, 9164)) }, t => 0.008f - 0.005f * t, 4, (_, _) => CityLooks.Rope);
+    }
+
     public static void Canoe(KitRecipe r, Func<float, float, float, Vector3> on, Vector2 at, float turn, float length, int seed, string rag)
     {
         r.Begin(KitPart.Plank, CityLooks.TreeBark);
-        HomeParts.Canoe(r, on(at.x, at.y, 0.12f), turn, length, seed, rag, true);
+        HomeParts.Canoe(r, on(at.x, at.y, CanoeUp), turn, length, seed, rag, true);
         Vector3 bow = HomeParts.Way(turn) * (length * 0.5f), stake = on(at.x + bow.x * 1.5f, at.y + bow.z * 1.5f, -0.4f);
         HomeParts.Bar(r, CityLooks.HullBleached, stake, stake + new Vector3(0.05f, 1.3f, 0f), 0.09f);
         StiltParts.Line(r, on(at.x + bow.x * 0.95f, at.y + bow.z * 0.95f, 0.8f), stake + Vector3.up * 0.9f, 0.2f, 0.035f, 6);
@@ -216,6 +250,8 @@ public static class TrailPieces
             r.Add(SolidShape.Round, CityLooks.Saffron, P(0f, 0.55f, z), new Vector3(0.36f, 0.03f, 0.36f), by * Quaternion.Euler(90f, 0f, 0f));
             HomeParts.Bar(r, CityLooks.Coral, P(-0.68f, 0.36f, z), P(0.68f, 0.36f, z), 0.05f);
         }
+        foreach (float s in new[] { -0.55f, 0.55f }) HomeParts.Bar(r, CityLooks.Drift, P(s, -0.02f, 0.75f), P(s, 1.05f, 0.03f), 0.07f);
+        HomeParts.Bar(r, CityLooks.Drift, P(-0.85f, 0.06f, 0.02f), P(0.85f, 0.06f, 0.02f), 0.12f);
         CloverKnot.Tie(g, P(0.62f, 1.36f, 0.08f), by, 0.12f);
         _ = seed;
     }

@@ -35,12 +35,13 @@ public sealed partial class LandShownStep : RaisingStep
 
         public void Look(Vector3 eye, Vector3 centre)
         {
-            bool again = hidden.Look(hills, squares.Count);
+            for (int k = hidden.Known(hills, squares.Count); k < squares.Count; k++) hidden.Add(squares[k].of.lo + centre, squares[k].of.hi + centre);
+            bool again = hidden.Changed();
             var light = MainLight;
             if (!again && !shade.Turned(light) && (eye - looked).sqrMagnitude < LooksPast * LooksPast) return;
             looked = eye;
             shade = new ShadeThrown(eye - centre, light);
-            foreach (var s in squares) Show(s, eye - centre, hills != null && hills.Hides(s.of.lo + centre, s.of.hi + centre));
+            for (int k = 0; k < squares.Count; k++) Show(squares[k], eye - centre, hidden[k]);
             foreach (var j in joins) j.Hand();
         }
 
@@ -89,6 +90,14 @@ public sealed partial class LandShownStep : RaisingStep
         bool on = casts || !hidden;
         if (drawn.enabled != on) drawn.enabled = on;
         if (drawn.shadowCastingMode != mode) drawn.shadowCastingMode = mode;
+    }
+
+    public static bool Within(PictureEnds seen, Vector3 eye, float reach)
+    {
+        if (Islands.Instance == null) return false;
+        foreach (var island in Islands.Instance.Raised)
+            if (island.shown && island.Of<Made>().hills?.near is { } ground && seen.All(ground, eye - island.Centre, reach)) return true;
+        return false;
     }
 
     public override void Draw(RaisedIsland island, Camera eye)

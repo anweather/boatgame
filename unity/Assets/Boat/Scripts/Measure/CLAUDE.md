@@ -18,9 +18,11 @@ tool's use is in `../../../../../tools/CLAUDE.md`.
   `NewMastStretch`, `WashedUpStretch`). `TourShots` and `SeaTransect` give its pictures and its SEA lines.
 - **The bench:** `BenchRun` measures a view after the other; `BenchViews` is the table (a view a `BenchView`, its weather a
   `ViewWeather`), `BenchPlaces` where a named place stands, `BenchScene` sets a view out, `BenchSail` the way toward an
-  island, `BenchCast` a charm, `BenchProfile`, `BenchMemory`, `BenchFiles` what is written beside the table;
+  island, `BenchCast` a charm, `BenchProfile`, `BenchMemory`, `BenchHeap` who holds the managed heap, `BenchFiles` what is written beside the table;
   `FrameTally`, `FrameHitches` and `RenderCounts` count. `FrameMeter` is the F3 line, starts what the command line asks
   and hosts `FrameFilm`.
+- **The shaders' forms recorded:** `FormsRecorded` (`-record-forms`), its views and chapters `FormChapters`; a new place adds its
+  view there (`unity/docs/first-met.md`).
 - **A great city:** `CityWalkAsked` says which switch starts what: `CityWalk` (the walker; the tools call the others
   through it), `CityStandMeasured`, `CityAbove`, `CitySailRound`; `CityWalkIn` with `KitWalkedIn` (one house),
   `LockedDoorTried` and `CityDoorHand`; `CityVisit` with `CityPictured`; `CitySailIn` with `QuayStep` and `SailInFilm`;

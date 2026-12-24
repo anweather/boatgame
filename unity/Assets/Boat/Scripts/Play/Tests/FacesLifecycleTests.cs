@@ -51,6 +51,8 @@ public class FacesLifecycleTests
         public bool rings;
         public IReadOnlyList<ILandBoat> All => new List<ILandBoat>();
         public bool BellBrings() => rings;
+        public void DrawTheLamp(Transform lamp) { }
+        public Vector3? LampHangsAt(ILandBoat boat) => null;
     }
 
     sealed class MadeWater : IEyeInWater

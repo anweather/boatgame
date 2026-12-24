@@ -52,18 +52,18 @@ public class TradeRoundTests
         int need = asks.Find(id).steps[0].need, pay = asks.Find(id).reward.coins;
         for (int k = 0; k < need; k++)
         {
-            Assert.IsTrue(asks.Wants("coconut", now));
+            Assert.IsTrue(asks.HomesAsks.Wants("coconut", now));
             Assert.IsTrue(asks.Give("coconut", now, now, new Vector3(k, 1f, 2f), 30f));
             if (savedBetween) asks = Reread(asks, true);
         }
-        Assert.IsFalse(asks.Wants("coconut", now), "one more just lies there");
-        Assert.AreEqual(need, asks.given.Count);
+        Assert.IsFalse(asks.HomesAsks.Wants("coconut", now), "one more just lies there");
+        Assert.AreEqual(need, asks.HomesAsks.given.Count);
         var paid = Closes(Bo);
         Assert.AreEqual((pay, RaftEarned.MatGood), (paid.coins, paid.handed));
         Assert.AreEqual((pay, 0, 1), (asks.Purse(Bo).coins, asks.Purse(Ann).coins, asks.jobs));
         Assert.IsFalse(Closes(Bo).done);
         asks.Advance(At(1));
-        Assert.IsEmpty(asks.given, "taken in as the day turns");
+        Assert.IsEmpty(asks.HomesAsks.given, "taken in as the day turns");
     }
 
     [Test]
@@ -166,6 +166,24 @@ public class TradeRoundTests
     }
 
     [Test]
+    public void TheLampFoundAtTheCampIsHungByHandAndHomeLendsNoSecond()
+    {
+        var asks = new CrewAsks(1, HomeBoardTests.SeaOf(1));
+        asks.Advance(At(0));
+        Assert.AreEqual(RaftEarned.Lamp, RaftEarned.StepOf(RaftEarned.LampGood));
+        Assert.IsTrue(asks.raft.HangTheFound());
+        Assert.IsTrue(asks.raft.Has(RaftEarned.Lamp) && asks.raft.lampFound);
+        Assert.IsFalse(asks.raft.AtHome(true), "she fills it and lends none");
+        Assert.IsTrue(Reread(asks, false).raft.lampFound, "a save keeps whose lamp it is");
+        Assert.IsTrue(Reread(asks, true).raft.lampFound, "and a friend who joins hears it");
+        var lent = new CrewAsks(1, HomeBoardTests.SeaOf(1));
+        lent.Advance(At(0));
+        Assert.IsTrue(lent.raft.AtHome(true));
+        Assert.IsFalse(lent.raft.HangTheFound(), "a pole holds one lamp");
+        Assert.IsFalse(Reread(lent, false).raft.lampFound);
+    }
+
+    [Test]
     public void TheNearStallTradesByTheSameLines()
     {
         var asks = Begun();
@@ -183,6 +201,20 @@ public class TradeRoundTests
         Assert.AreEqual("flax", TradeRound.Do(asks, TradeDeed.Of(TradeAct.Buy, NearStall.Place, near.ForSale()[0], 0), Ann, At(0)).bought);
         Assert.AreEqual(coins, asks.Coins);
         Assert.IsTrue(Reread(asks, true).stalls.ContainsKey(NearStall.Place));
+    }
+
+    [Test]
+    public void AFriendAloneAtTheNearIsleTradesThoughTheHostIsFarAway()
+    {
+        const float hostsWayOff = 7400f, friendsWayOff = 90f;
+        Assert.IsTrue(TradePlaces.StandsNear(raisedHere: false, keeper: true, Mathf.Min(hostsWayOff, friendsWayOff)), "the host keeps the stall the friend stands at");
+        Assert.IsFalse(TradePlaces.StandsNear(raisedHere: false, keeper: true, hostsWayOff));
+        Assert.IsFalse(TradePlaces.StandsNear(raisedHere: false, keeper: false, friendsWayOff), "only who keeps the asks");
+        Assert.IsTrue(TradePlaces.StandsNear(raisedHere: true, keeper: false, friendsWayOff));
+        var asks = Begun();
+        Assert.IsFalse(Reread(asks, true).stalls.ContainsKey(NearStall.Place), "until the host's stall stands a friend is told of none");
+        Assert.IsTrue(TradeDeed.Of(TradeAct.Buy, NearStall.Place, asks.OpenNear().ForSale()[0], 0).NeedsItsStall, "with no stall standing at the host nothing is paid");
+        Assert.IsFalse(new TradeDeed(TradeAct.Coins, 0, "", 3, 0, 0, 0).NeedsItsStall, "a heap on a beach has none");
     }
 
     [Test]

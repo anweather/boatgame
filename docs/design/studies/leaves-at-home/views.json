@@ -1,0 +1,212 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "noon": {
+   "sun": "60,150",
+   "sun-strength": 1.75,
+   "low": "0.70,0.82,0.90",
+   "high": "0.20,0.44,0.75",
+   "haze": 3200,
+   "shade": 0.5,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 0.25
+  },
+  "low-sun": {
+   "sun": "13,128",
+   "sun-strength": 2.0,
+   "sun-colour": "1,0.74,0.44",
+   "low": "0.96,0.78,0.56",
+   "high": "0.34,0.48,0.70",
+   "haze": 1800,
+   "sky": "0.52,0.58,0.72",
+   "side": "0.62,0.55,0.5",
+   "ground": "0.34,0.28,0.2",
+   "shade": 0.5,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 0.5
+  },
+  "dusk": {
+   "sun": "3,262",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.5,0.32",
+   "low": "0.70,0.44,0.37",
+   "high": "0.08,0.14,0.33",
+   "haze": 4200,
+   "sky": "0.40,0.45,0.64",
+   "side": "0.36,0.33,0.42",
+   "ground": "0.2,0.17,0.2",
+   "lamps": 16,
+   "lit": 2.0,
+   "shade": 0.5,
+   "hour": "dusk",
+   "sea": "0.16,0.34,0.38,0.03,0.10,0.18,3.4"
+  },
+  "after-rain": {
+   "sun": "17,112",
+   "sun-strength": 0.9,
+   "sun-colour": "1,0.9,0.74",
+   "low": "0.80,0.84,0.84",
+   "high": "0.55,0.65,0.73",
+   "haze": 420,
+   "sky": "0.66,0.72,0.76",
+   "side": "0.6,0.64,0.65",
+   "ground": "0.36,0.36,0.32",
+   "shade": 0.5,
+   "lit": 0.9,
+   "lamps": 3,
+   "hour": "dawn",
+   "wet": 0.75,
+   "mist": "2.2,34",
+   "sea": "0.42,0.68,0.66,0.12,0.30,0.38,3.4"
+  },
+  "in-noon": {
+   "sun": "60,150",
+   "sun-strength": 1.75,
+   "low": "0.70,0.82,0.90",
+   "high": "0.20,0.44,0.75",
+   "haze": 3200,
+   "shade": 0.85,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 1.3
+  },
+  "night": {
+   "sun": "40,200",
+   "sun-strength": 0.06,
+   "sun-colour": "0.6,0.75,1",
+   "low": "0.05,0.07,0.13",
+   "high": "0.01,0.02,0.05",
+   "haze": 4200,
+   "sky": "0.10,0.13,0.22",
+   "side": "0.08,0.1,0.16",
+   "ground": "0.05,0.05,0.07",
+   "lamps": 16,
+   "lit": 2.0,
+   "shade": 0.5,
+   "hour": "dusk",
+   "sea": "0.16,0.34,0.38,0.03,0.10,0.18,3.4",
+   "stars": "0.8,0"
+  },
+  "morning": {
+   "sun": "13,128",
+   "sun-strength": 2.0,
+   "sun-colour": "1,0.74,0.44",
+   "low": "0.96,0.78,0.56",
+   "high": "0.34,0.48,0.70",
+   "haze": 1800,
+   "sky": "0.52,0.58,0.72",
+   "side": "0.62,0.55,0.5",
+   "ground": "0.34,0.28,0.2",
+   "shade": 0.5,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 0.5
+  }
+ },
+ "views": [
+  {
+   "name": "tree-path",
+   "key": "home-village",
+   "eye": [
+    1300.5,
+    1.65,
+    869.6
+   ],
+   "at": [
+    1281,
+    9.5,
+    866
+   ],
+   "fov": 70,
+   "lights": [
+    "morning",
+    "noon",
+    "dusk",
+    "after-rain"
+   ]
+  },
+  {
+   "name": "tree-under",
+   "key": "home-village",
+   "eye": [
+    1286.0,
+    1.65,
+    872.5
+   ],
+   "at": [
+    1279,
+    13,
+    865
+   ],
+   "fov": 74,
+   "lights": [
+    "morning",
+    "noon",
+    "dusk",
+    "after-rain"
+   ]
+  },
+  {
+   "name": "bush",
+   "key": "home-village",
+   "eye": [
+    1276.5,
+    1.6,
+    890.4
+   ],
+   "at": [
+    1279.7,
+    0.5,
+    888.4
+   ],
+   "fov": 58,
+   "lights": [
+    "morning",
+    "noon",
+    "dusk",
+    "after-rain"
+   ]
+  },
+  {
+   "name": "taro",
+   "key": "home-village",
+   "eye": [
+    1271.2,
+    1.6,
+    862.9
+   ],
+   "at": [
+    1266.6,
+    0.3,
+    860.2
+   ],
+   "fov": 62,
+   "lights": [
+    "morning",
+    "noon",
+    "dusk",
+    "after-rain"
+   ]
+  },
+  {
+   "name": "bananas",
+   "key": "home-village",
+   "eye": [
+    1286,
+    1.65,
+    872.5
+   ],
+   "at": [
+    1290,
+    1.6,
+    862
+   ],
+   "fov": 62,
+   "lights": [
+    "morning",
+    "noon",
+    "dusk",
+    "after-rain"
+   ]
+  }
+ ],
+ "about": "Leaves with an edge and soft flames (#1709): each from the same eye before and after. node tools/kit-bench/scenes.mjs <this> <folder> [--cut-leaves] [--flames soft,12.3 | game,12.3]"
+}

@@ -42,6 +42,7 @@ public sealed class PathNear
         var edge = new float[map.wide * map.deep];
         var who = new int[map.wide * map.deep];
         var width = new float[map.wide * map.deep];
+        var wear = new float[map.wide * map.deep];
         for (int k = 0; k < from.Length; k++)
         {
             from[k] = float.MaxValue;
@@ -51,9 +52,9 @@ public sealed class PathNear
         for (int n = 0; n < paths.Count; n++)
         {
             var p = paths[n];
-            if (p.Area) map.Near(lo, p.line[0], p.line[0], p.halfWide[0], p.halfWide[0], n, from, edge, who, width);
+            if (p.Area) map.Near(lo, p.line[0], p.line[0], p.halfWide[0], p.halfWide[0], p.WearAt(0), p.WearAt(0), n, from, edge, who, width, wear);
             else
-                for (int i = 0; i + 1 < p.line.Count; i++) map.Near(lo, p.line[i], p.line[i + 1], p.halfWide[i], p.halfWide[i + 1], n, from, edge, who, width);
+                for (int i = 0; i + 1 < p.line.Count; i++) map.Near(lo, p.line[i], p.line[i + 1], p.halfWide[i], p.halfWide[i + 1], p.WearAt(i), p.WearAt(i + 1), n, from, edge, who, width, wear);
         }
         for (int k = 0; k < from.Length; k++)
         {
@@ -61,14 +62,22 @@ public sealed class PathNear
             map.cells[c] = (byte)Mathf.RoundToInt(Mathf.Clamp01(from[k] / Range) * 255f);
             if (who[k] < 0) continue;
             var p = paths[who[k]];
-            map.cells[c + 1] = (byte)Mathf.RoundToInt(Mathf.Clamp01(p.wear) * 255f);
+            map.cells[c + 1] = (byte)Mathf.RoundToInt(Mathf.Clamp01(wear[k]) * 255f);
             map.cells[c + 2] = (byte)Mathf.RoundToInt(Mathf.Clamp01(width[k] / MostHalfWide) * 255f);
             map.cells[c + 3] = (byte)Mathf.RoundToInt((float)p.ground / (Kinds - 1) * 255f);
         }
         return map;
     }
 
-    void Near(Vector2 lo, Vector2 a, Vector2 b, float wideA, float wideB, int n, float[] from, float[] edge, int[] who, float[] width)
+    public bool On(Vector2 at, float room)
+    {
+        int i = Mathf.FloorToInt((at.x - corner.x) / cell), j = Mathf.FloorToInt((at.y - corner.y) / cell);
+        if (i < 0 || j < 0 || i >= wide || j >= deep) return false;
+        int c = (j * wide + i) * 4;
+        return cells[c] < 255 && cells[c] / 255f * Range < cells[c + 2] / 255f * MostHalfWide + room;
+    }
+
+    void Near(Vector2 lo, Vector2 a, Vector2 b, float wideA, float wideB, float wearA, float wearB, int n, float[] from, float[] edge, int[] who, float[] width, float[] wear)
     {
         float reach = Range + Mathf.Max(wideA, wideB);
         var low = Vector2.Min(a, b) - Vector2.one * reach;
@@ -90,6 +99,7 @@ public sealed class PathNear
                 from[k] = d;
                 who[k] = n;
                 width[k] = w;
+                wear[k] = Mathf.Lerp(wearA, wearB, t);
             }
     }
 

@@ -219,7 +219,7 @@ public sealed partial class TheVoyage
     {
         Opens(Storm, "seeing the signs come one by one, hauling the canoes up, going up the hill with everybody");
         if (Story.StormGivenAt <= 0.0) return;
-        pace = StormOverHome.Timed(RuiningStorm.Begin(pace, Story.StormGivenAt), RuiningStorm.Village(seed));
+        pace = StormOverHome.Timed(RuiningStorm.BeginAfterAny(seed, pace, Story.StormGivenAt), RuiningStorm.Village(seed));
         sea.pace = pace;
         VillageNow();
         storm = StormOverHome.Of(seed, pace, null, singers.Sheltered(Story));

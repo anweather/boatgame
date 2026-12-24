@@ -219,6 +219,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     static System.Func<WeatherCells.Local, Vector2, int, WeatherCells.Local> forcedAt;
     float sunIntensity = -1f, sunFelt = -1f, landRaised = 1f;
     Color sunBase = Color.white;
+    LightShadows sunShadows;
     bool sunBaseKept;
     float nextAir = -1f, airHour = float.NaN;
     Vector3 horizonLight, ambientTopLight, ambientBottomLight, horizonMean, aloftMean;
@@ -288,6 +289,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (sun != null && !sunBaseKept)
         {
             sunBase = sun.color;
+            sunShadows = sun.shadows;
             sunBaseKept = true;
         }
         nextAir = -1f;
@@ -329,7 +331,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (shadowMaterial != null) { DestroyImmediate(shadowMaterial); shadowMaterial = null; }
         storms = null;
         if (sun != null && sunIntensity >= 0f) sun.intensity = sunIntensity;
-        if (sun != null && sunBaseKept && Application.isPlaying) sun.color = sunBase;
+        if (sun != null && sunBaseKept && Application.isPlaying) (sun.color, sun.shadows) = (sunBase, sunShadows);
         if (probe != null)
         {
             probe.enabled = false;
@@ -601,9 +603,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
         float shadeLost = ambient != null ? ambient.ShadeLost : 1f;
         landRaised = EveningLight.Sun(sunUp);
         float shadeRaised = EveningLight.Shade(shadeLost, sunUp);
+        float moonGives = DarkNights.Moon(MoonLit, MoonDirection.y);
         LowSunLight.Set(landRaised, EveningLight.SunThrough(sunUp), EveningLight.ThroughFrom, EveningLight.ThroughWhole, EveningLight.BladesCatch(sunUp));
         LeafLightShown.Set(sunUp);
-        ambient?.Dimmed(FireDim * shadeRaised * DarkNights.Shown(Night, MoonLit, MoonDirection.y) * NightClouds.Sees(usedToTheDark), EveningLight.ShadeTint(sunUp));
+        ambient?.Dimmed(FireDim * shadeRaised * DarkNights.Shown(Night, MoonLit, MoonDirection.y) * NightEye.Things(usedToTheDark, closedHere, DarkNights.Switched), EveningLight.ShadeTint(sunUp));
+        SetV(NightEyeId, NightEye.Shown(NightEye.NoColour(usedToTheDark, Night, moonGives, DarkNights.Switched)));
         IndoorLight.Lifted(shadeLost / shadeRaised);
         var sunLight = lightNow * (adapt * FireDim);
         SetF(SunDimId, hereLook.y);
@@ -640,6 +644,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
             var warm = SunWarmth(dir.y);
             var onLand = EveningLight.Colour(new Vector3(above.x * t.x * warm.x, above.y * t.y * warm.y, above.z * t.z * warm.z), sunUp);
             sun.color = (new Color(onLand.x, onLand.y, onLand.z) * shadowHere).gamma;
+            var shades = SunsDisc.Shades(onLand * (shadowHere * sun.intensity)) ? sunShadows : LightShadows.None;
+            if (sun.shadows != shades) sun.shadows = shades;
         }
         else if (!Application.isPlaying)
         {
@@ -705,11 +711,12 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
         aloftMean = FogAloft.Over(dir, horizonMean, deep);
         if (noonHorizon < 0f) noonHorizon = Luminance(Atmosphere.Sky(new Vector3(1f, 0.035f, 0f).normalized, SunDirection(12f, DefaultLatitude)));
-        adapt = Mathf.Clamp(Mathf.Sqrt(noonHorizon / Mathf.Max(Luminance(horizonSum / 8f), 1e-6f)), 1f, 8f);
+        adapt = Mathf.Clamp(Mathf.Sqrt(noonHorizon / Mathf.Max(Luminance(horizonSum / 8f), 1e-6f)), 1f, FlashSeen.EyeWidest);
         s *= adapt;
         var glow = (Vector4)(NightGlow * (Night * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f))));
         horizonLight = Scale(horizonSum / 8f * exposure, s) + new Vector3(glow.x, glow.y, glow.z);
         ambientTopLight = Scale(topSum / 24f * (exposure * adapt) * 1.6f, SunsetBlue.Tint(s, SunsetBlue.Untinted(SunsetBlueStrength, sunUp))) + new Vector3(glow.x, glow.y, glow.z) * 0.8f;
+        DarkPlaces.Now.outside = Luminance(ambientTopLight);
         var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y) * Mathf.Max(dir.y, 0f) * 0.06f;
         ambientBottomLight = ambientTopLight * 0.4f + Scale(sea, s);
     }
@@ -722,13 +729,16 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public float FireDim { get; private set; } = 1f;
 
+    public static readonly int NightEyeId = Shader.PropertyToID("_NightEye");
+
     float closedHere, usedToTheDark;
 
     void CloudsGlow(bool smooth)
     {
         float wanted = NightClouds.Closed(Here.Seen), moon = DarkNights.Moon(MoonLit, MoonDirection.y);
         closedHere = smooth ? Mathf.Lerp(closedHere, wanted, 1f - Mathf.Exp(-GameClock.Step / HereFollows)) : wanted;
-        usedToTheDark = Application.isPlaying ? NightClouds.Eye(usedToTheDark, closedHere, Night, moon, FireDim, GameClock.Step) : closedHere * Night * (1f - moon);
+        float dark = NightEye.Darkness(closedHere, DarkNights.Switched);
+        usedToTheDark = Application.isPlaying ? NightClouds.Eye(usedToTheDark, dark, Night, moon, FireDim, GameClock.Step) : dark * Night * (1f - moon);
         SetV(CloudGlowId, NightClouds.Glow(closedHere, Night, moon, usedToTheDark, FireDim));
     }
 
@@ -880,7 +890,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     void StormsOut(Vector2 at, Vector2 toward)
     {
-        int count = StormsStand = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar, stormsLife, StormOnTheSeaShown.Switched) : 0;
+        int count = StormsStand = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar, stormsLife, StormsAfar.GoneAt(SunDirection(HourHere, Latitude).y), StormOnTheSeaShown.Switched) : 0;
         Shader.SetGlobalVectorArray(StormAfarId, stormsAfar);
         Shader.SetGlobalVectorArray(StormAfarLifeId, stormsLife);
         SetV(StormAfarWayId, StormsAfar.Way(toward, cloudBase, cloudTop, count));
@@ -1105,7 +1115,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     [System.NonSerialized] byte[] wasTops, wasStorm, wasRain, overcastMost;
     static readonly int CeilingsId = Shader.PropertyToID("_CloudCeilings");
 
-    static readonly int NeedsId = Shader.PropertyToID("_CloudNeeds"), NeedsLookId = Shader.PropertyToID("_CloudNeedsLook"), RoofId = Shader.PropertyToID("_CloudRoof");
+    static readonly int NeedsId = Shader.PropertyToID("_CloudNeeds"), NeedsLookId = Shader.PropertyToID("_CloudNeedsLook"), RoofId = Shader.PropertyToID("_CloudRoof"), WildsId = Shader.PropertyToID("_CloudWilds");
     [System.NonSerialized] CloudNeeds needs;
     [System.NonSerialized] System.Threading.Tasks.Task<CloudNeeds> needsMade;
     Texture2D needsShown;
@@ -1136,9 +1146,34 @@ public partial class Sky : MonoBehaviour, IAirMaker
         SetV(NeedsLookId, needs != null && (plain || gathered) ? needs.Look : Vector4.zero);
     }
 
+    Texture2D wildsShown;
+    [System.NonSerialized] float[] wildsPx;
+    [System.NonSerialized] CloudWilds wildsWere;
+
+    void Wilds(bool gathered)
+    {
+        if (!gathered)
+        {
+            SetT(WildsId, Texture2D.blackTexture);
+            return;
+        }
+        wildsPx ??= new float[bake.wilds.Length];
+        System.Array.Copy(bake.wilds, wildsPx, wildsPx.Length);
+        if (mapBlend.FromShown) (wildsWere ??= new CloudWilds()).Fill(mapBlend.FromWeather, mapBlend.FromSheets, MapSize, wildsPx, true);
+        if (wildsShown == null)
+            wildsShown = new Texture2D(CloudWilds.Cells, CloudWilds.Cells, TextureFormat.RGBAFloat, false, true)
+            {
+                name = "Cloud wilds", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave,
+            };
+        wildsShown.SetPixelData(wildsPx, 0);
+        wildsShown.Apply(false, false);
+        SetT(WildsId, wildsShown);
+    }
+
     void Ceilings()
     {
         Needs();
+        Wilds(CloudFluff.Strength >= 1f && CloudFields.Made);
         const int cells = CeilingCells * CeilingCells;
         ceilingShare ??= new float[cells];
         ceilingAcross ??= new float[cells];

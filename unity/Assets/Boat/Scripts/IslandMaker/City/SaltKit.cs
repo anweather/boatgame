@@ -3,7 +3,7 @@ public static class SaltKit
 {
     public const string Id = "salt";
 
-    public static readonly KitCity City = new KitCity(Id, "salt", "city", "the white grid", "letters painted in the brine's pink on a whitened board",
+    public static readonly KitCity City = SaltStreetKit.Filled(new KitCity(Id, "salt", "city", "the white grid", "letters painted in the brine's pink on a whitened board",
         new[]
         {
             new KitType("courtyard house", BuildingRole.House, false, 12f, 12f, SaltCityBuildings.House, "one floor of salt block round a court, a flat roof, a slatted windcatcher turned to the wind, gypsum windows"),
@@ -45,5 +45,5 @@ public static class SaltKit
                 "in the market square and the salting house's court", "read the hour on the gypsum by the crust's line; at dawn lift the full lowest pan with both hands and pour it into the top one"),
             KitType.Piece("", "salt-cone rack", 1.8f, 0.6f, SaltCityPieces.ConeRack, "a palm lattice of three shelves of moulded salt cones drying in the wind",
                 "on the salt store's terraces and along the dikes by the boiler", "take a cone in a hand to buy or carry; set a wet one on a shelf to dry"),
-        });
+        }));
 }

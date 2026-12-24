@@ -52,7 +52,7 @@ public static class Voices
     public const int RealAtOnce = 80;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RoomForAll()
+    public static void RoomForAll()
     {
         if (!NewSounds.Ears) return;
         var set = AudioSettings.GetConfiguration();
@@ -151,11 +151,30 @@ public static class Voices
         Object.Destroy(voice.source.gameObject);
     }
 
+    public static void LetsClipGo(Voice voice)
+    {
+        var clip = voice.source.clip;
+        voice.source.Stop();
+        voice.source.clip = null;
+        if (endless.ContainsKey(clip)) Dropped(clip);
+        else Object.Destroy(clip);
+    }
+
     static void Dropped(AudioClip clip)
     {
         if (clip is null || !endless.Remove(clip)) return;
         data.Remove(clip);
         if (clip != null) Object.Destroy(clip);
+    }
+
+    const float RingsOut = 4f;
+
+    public static void LetGo(AudioClip clip)
+    {
+        if (clip == null) return;
+        endless.Remove(clip);
+        data.Remove(clip);
+        Object.Destroy(clip, RingsOut);
     }
 
     static AudioSource Free(int matter)

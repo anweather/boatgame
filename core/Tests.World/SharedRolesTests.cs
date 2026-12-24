@@ -4,6 +4,15 @@ using NUnit.Framework;
 public class SharedRolesTests
 {
     [Test]
+    public void AFriendFarFromTheHostCannotSkipAheadThoughTheirMachineRunsTheRaft()
+    {
+        Assert.IsFalse(SharedRoles.MaySkipAhead(SharedRoles.Keeper(joined: true, host: false), raftRunHere: true), "F6 to F9 are the host's");
+        Assert.IsTrue(SharedRoles.MaySkipAhead(SharedRoles.Keeper(joined: true, host: true), raftRunHere: true));
+        Assert.IsTrue(SharedRoles.MaySkipAhead(SharedRoles.Keeper(joined: false, host: true), raftRunHere: true));
+        Assert.IsFalse(SharedRoles.MaySkipAhead(SharedRoles.Keeper(joined: true, host: true), raftRunHere: false), "a raft a friend's machine runs is not the host's to move");
+    }
+
+    [Test]
     public void AloneIsTheKeeperAndNotTogether()
     {
         Assert.IsFalse(SharedRoles.Together(joined: false, listening: false));

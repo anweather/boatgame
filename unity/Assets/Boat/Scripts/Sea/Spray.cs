@@ -308,6 +308,7 @@ public class Spray : MonoBehaviour, ISprayDrawn
         flecks.Crests(sea, this, sea.level, eye, wind, strength, hs, dt);
 
         bowOwed += dt;
+        AskForHulls(sea, eye);
         for (int n = 0; n < hulls.Count; n++)
         {
             var hull = hulls[n];
@@ -350,10 +351,9 @@ public class Spray : MonoBehaviour, ISprayDrawn
                             0.4f + 0.5f * Next(), 0.25f + 0.45f * Next(), 0.4f + 0.3f * Next());
                 }
             }
-            Awash(hull, body, b, sea, wind, eye);
-            var bow = hull.transform.TransformPoint(new Vector3(0f, b.min.y + b.size.y * 0.55f, b.max.z * 0.94f));
-            if ((bow - eye).sqrMagnitude > 200f * 200f) continue;
-            var (h, water) = sea.Sample(bow);
+            if (deckOf[n] >= 0) Awash(hull, b, hullPlaces[deckOf[n]], hullHeights[deckOf[n]], hullFlows[deckOf[n]], wind);
+            if (bowOf[n] < 0) continue;
+            var (bow, h, water) = (hullPlaces[bowOf[n]], hullHeights[bowOf[n]], hullFlows[bowOf[n]]);
             bool isUnder = h > bow.y;
             under.TryGetValue(hull, out bool was);
             under[hull] = isUnder;
@@ -398,11 +398,44 @@ public class Spray : MonoBehaviour, ISprayDrawn
         flecks.Rain(this, eye, fall, falling, rainDrops, dt);
     }
 
-    void Awash(ISeaHull hull, Rigidbody body, Bounds b, Sea sea, Vector3 wind, Vector3 eye)
+    Vector3[] hullPlaces = new Vector3[0], hullFlows = new Vector3[0];
+    float[] hullHeights = new float[0];
+    readonly SeaApart apart = new();
+    int[] deckOf = new int[0], bowOf = new int[0];
+
+    void AskForHulls(Sea sea, Vector3 eye)
     {
-        if ((hull.transform.position - eye).sqrMagnitude > 60f * 60f) return;
-        var deck = hull.transform.TransformPoint(new Vector3(b.center.x, b.max.y, b.center.z));
-        var (h, water) = sea.Sample(deck);
+        if (bowOf.Length < hulls.Count)
+        {
+            int room = Mathf.NextPowerOfTwo(hulls.Count);
+            bowOf = new int[room];
+            deckOf = new int[room];
+            hullPlaces = new Vector3[room * 2];
+            hullFlows = new Vector3[room * 2];
+            hullHeights = new float[room * 2];
+        }
+        int asked = 0;
+        for (int n = 0; n < hulls.Count; n++)
+        {
+            var hull = hulls[n];
+            deckOf[n] = bowOf[n] = -1;
+            if (SeaFaces.Gone(hull) || !hull.isActiveAndEnabled || hull.Shape == null) continue;
+            var b = hull.Shape.bounds;
+            var bow = hull.transform.TransformPoint(new Vector3(0f, b.min.y + b.size.y * 0.55f, b.max.z * 0.94f));
+            if ((hull.transform.position - eye).sqrMagnitude <= 60f * 60f)
+            {
+                hullPlaces[asked] = hull.transform.TransformPoint(new Vector3(b.center.x, b.max.y, b.center.z));
+                deckOf[n] = asked++;
+            }
+            if ((bow - eye).sqrMagnitude > 200f * 200f) continue;
+            hullPlaces[asked] = bow;
+            bowOf[n] = asked++;
+        }
+        if (asked > 0) apart.Ask(sea, hullPlaces, asked, hullHeights, hullFlows);
+    }
+
+    void Awash(ISeaHull hull, Bounds b, Vector3 deck, float h, Vector3 water, Vector3 wind)
+    {
         bool over = h > deck.y + 0.15f;
         awash.TryGetValue(hull, out bool was);
         awash[hull] = over;

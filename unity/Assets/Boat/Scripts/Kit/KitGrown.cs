@@ -187,7 +187,11 @@ public sealed class Grown
             for (int i = 0; i < columns; i++) n[i, j] = sum;
         }
         for (int i = 0; i < columns; i++)
-            for (int j = 0; j < rows; j++) n[i, j] = n[i, j].normalized;
+            for (int j = 0; j < rows; j++)
+            {
+                n[i, j] = n[i, j].normalized;
+                p[i, j] += n[i, j] * lift;
+            }
         var placed = new Dictionary<(GrownSkin, int, int), int>();
         int Placed(GrownSkin g, int i, int j)
         {
@@ -195,7 +199,7 @@ public sealed class Grown
             placed[(g, i, j)] = k = g.vertices.Count;
             g.vertices.Add(p[i, j]);
             g.normals.Add(n[i, j]);
-            if (painted != null && KitPaintings.Of(g.look) != null) GrownSkin.Lay(g.uvs, k, painted(i, j));
+            if (painted != null && (KitPaintings.Of(g.look) != null || HomeGrain.Runs(g.look))) GrownSkin.Lay(g.uvs, k, painted(i, j));
             return k;
         }
         void Face(GrownSkin g, (int i, int j) a, (int i, int j) b, (int i, int j) c)
@@ -237,10 +241,15 @@ public sealed class Grown
         }
     }
 
+    const float LeafThick = 0.002f;
+    float lift;
+
     public void Leaf(int across, int along, Func<int, int, Vector3> point, string look, string under = null)
     {
+        lift = LeafThick;
         Sheet(across, along, point, (_, _) => look);
         Sheet(across, along, point, (_, _) => under ?? look, false, true);
+        lift = 0f;
     }
 
     public void Tube(IReadOnlyList<Vector3> path, Func<float, float> round, int sides, Func<int, int, string> look, Func<float, float, float> swell = null, bool capped = true)
@@ -273,6 +282,15 @@ public sealed class Grown
             float t = k / (float)(n - 1), a = 2f * Mathf.PI * i / sides, s = round(t) * (swell?.Invoke(a, t) ?? 1f);
             return path[k] + (sides0[k] * Mathf.Cos(a) + Vector3.Cross(ways[k], sides0[k]) * Mathf.Sin(a)) * s;
         }
+        bool grained = painted == null && HomeGrain.Runs(look(0, ends));
+        if (grained)
+        {
+            var from = new float[n];
+            for (int j = 1; j < n; j++) from[j] = from[j - 1] + (path[j] - path[j - 1]).magnitude;
+            float turns = Mathf.Max(1f, Mathf.Round(HomeGrain.Along(look(0, ends), 2f * Mathf.PI * round(0.4f), 0f).x));
+            painted = (i, j) => new Vector2(turns * i / sides, 0.013f + HomeGrain.Along(look(0, ends), 0f, from[Mathf.Clamp(j - ends, 0, n - 1)] + (j == 0 && capped ? -0.05f : j == n + 1 && capped ? 0.05f : 0f)).y);
+        }
         Sheet(sides, n - 1 + 2 * ends, P, look, true, true);
+        if (grained) painted = null;
     }
 }

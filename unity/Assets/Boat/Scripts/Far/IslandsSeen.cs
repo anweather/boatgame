@@ -27,6 +27,13 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
         public Color leaf;
     }
 
+    public struct Roof
+    {
+        public Vector2 at;
+        public float turn, wide, deep, foot, eaves, top;
+        public Color colour;
+    }
+
     public readonly object plan;
 
     public IslandSeen(object plan) => this.plan = plan;
@@ -76,6 +83,12 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public IslandSeen Moved(Vector2 by) => Plan.Moved(this, by);
 
     public Color MadeFar(Vector2 local, float mottle) => Plan.MadeFar(this, local, mottle);
+
+    public bool OwnGround => Plan.OwnGround(this);
+
+    public Color[] GroundColours(int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step) => Plan.GroundColours(this, worldSeed, heights, rock, cover, n, step);
+
+    public List<Roof> Roofs() => Plan.Roofs(this);
 
     public List<Tree> Trees() => Plan.Trees(this);
 
@@ -170,6 +183,9 @@ public interface IIslandsSeen
     float Shape(IslandSeen island, Vector2 xz, out float coral, out float rock, out float ashore);
     IslandSeen Moved(IslandSeen island, Vector2 by);
     Color MadeFar(IslandSeen island, Vector2 local, float mottle);
+    bool OwnGround(IslandSeen island);
+    Color[] GroundColours(IslandSeen island, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step);
+    List<IslandSeen.Roof> Roofs(IslandSeen island);
     List<IslandSeen.Tree> Trees(IslandSeen island);
     List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed);
 }

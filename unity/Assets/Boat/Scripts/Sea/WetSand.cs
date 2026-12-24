@@ -18,16 +18,19 @@ public class WetSand : MonoBehaviour
     [Tooltip("Off: the land is drawn as if there were none (a picture to compare), while the square still keeps count.")]
     public bool drawn = true;
 
-    RenderTexture now, next;
-    int step;
+    RenderTexture now, next, cells, round;
+    int step, rounded;
     long atX, atZ;
     bool placed;
     Vector4 rect;
     Texture2D one;
 
     static readonly int PrevId = Shader.PropertyToID("_Prev"), NextId = Shader.PropertyToID("_Next"), WindowId = Shader.PropertyToID("_Window"), MovedId = Shader.PropertyToID("_Moved"),
-        TexId = Shader.PropertyToID("_WetSandTex"), RectId = Shader.PropertyToID("_WetSandRect"), LookId = Shader.PropertyToID("_WetSandLook");
+        TexId = Shader.PropertyToID("_WetSandTex"), CellsId = Shader.PropertyToID("_Cells"), RoundId = Shader.PropertyToID("_WetSandCells"), NextCellsId = Shader.PropertyToID("_NextCells"), DryById = Shader.PropertyToID("_DryBy"), RectId = Shader.PropertyToID("_WetSandRect"), LookId = Shader.PropertyToID("_WetSandLook");
     static readonly int[] SeaTextureIds = { Shader.PropertyToID("_SeaBed"), Shader.PropertyToID("_SeaShoreWay"), Shader.PropertyToID("_SeaStorms") };
+
+    public const int GroupSide = 8, CellTexels = 4;
+    public const float DriesLatest = 1.35f;
 
     public static WetSand Instance { get; private set; }
 
@@ -38,14 +41,17 @@ public class WetSand : MonoBehaviour
         if (compute == null || !SystemInfo.supportsComputeShaders) { enabled = false; return; }
         Instance = this;
         step = compute.FindKernel("Step");
-        now = Make("Wet sand A");
-        next = Make("Wet sand B");
+        rounded = compute.FindKernel("Round");
+        now = Make("Wet sand A", size);
+        next = Make("Wet sand B", size);
+        cells = Make("Wet sand cells", size / CellTexels);
+        round = Make("Wet sand cells and round them", size / CellTexels);
         placed = false;
     }
 
-    RenderTexture Make(string name)
+    RenderTexture Make(string name, int side)
     {
-        var t = new RenderTexture(size, size, 0, RenderTextureFormat.RFloat, RenderTextureReadWrite.Linear)
+        var t = new RenderTexture(side, side, 0, RenderTextureFormat.RFloat, RenderTextureReadWrite.Linear)
         {
             name = name, enableRandomWrite = true, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
         };
@@ -61,9 +67,9 @@ public class WetSand : MonoBehaviour
     {
         if (Instance == this) Instance = null;
         Shader.SetGlobalVector(RectId, Vector4.zero);
-        foreach (var t in new[] { now, next })
+        foreach (var t in new[] { now, next, cells, round })
             if (t != null) { t.Release(); DestroyImmediate(t); }
-        now = next = null;
+        now = next = cells = round = null;
         if (one != null) DestroyImmediate(one);
     }
 
@@ -82,11 +88,17 @@ public class WetSand : MonoBehaviour
         compute.SetVector(MovedId, new Vector4(movedX, movedZ, dt, longest));
         compute.SetTexture(step, PrevId, now);
         compute.SetTexture(step, NextId, next);
+        compute.SetTexture(step, NextCellsId, cells);
+        compute.SetFloat(DryById, dries * DriesLatest);
         BindSeaTextures(compute, step);
-        compute.Dispatch(step, size / 8, size / 8, 1);
+        compute.Dispatch(step, size / GroupSide, size / GroupSide, 1);
+        compute.SetTexture(rounded, CellsId, cells);
+        compute.SetTexture(rounded, NextCellsId, round);
+        compute.Dispatch(rounded, size / (GroupSide * CellTexels), size / (GroupSide * CellTexels), 1);
         (now, next) = (next, now);
         rect = new Vector4(corner.x, corner.y, 1f / (size * texel), 1f);
         Shader.SetGlobalTexture(TexId, now);
+        Shader.SetGlobalTexture(RoundId, round);
         Shader.SetGlobalVector(RectId, drawn ? rect : Vector4.zero);
         Shader.SetGlobalVector(LookId, new Vector4(dries, shineLasts, longest, 0f));
     }

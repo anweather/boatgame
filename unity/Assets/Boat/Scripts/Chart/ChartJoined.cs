@@ -37,6 +37,7 @@ public sealed partial class Chart
         round |= other.round;
         Straighten();
         Span();
+        Version++;
     }
 
     void Join(ChartedIsland found)

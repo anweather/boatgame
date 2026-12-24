@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The strokes an ordinary island's plants are made of (#202, IslandPlantShapes): stems as tapering tubes, leaves as kites and folded blades, heads and petals as small fans, crowns of leaves over a dark lump, stones as broken lumps; each stroke's corners coloured in linear light with how the wind moves them (how far along its leaf, its phase, how long it is).
+// The strokes an ordinary island's plants are made of (#202, IslandPlantShapes): stems as tapering tubes, leaves as kites (near the eye folded along the rib, with shoulders and a point) and folded blades, heads and petals as small fans, crowns of leaves over a dark lump, stones as broken lumps; each stroke's corners coloured in linear light with how the wind moves them (how far along its leaf, its phase, how long it is).
 public sealed partial class PlantBrush
 {
     public readonly ForestShapes.Shape shape = new();
@@ -12,6 +12,18 @@ public sealed partial class PlantBrush
     int turn;
 
     public float Gloss { get; set; }
+
+    [System.ThreadStatic] static bool near;
+
+    public bool Near { get; } = near;
+
+    public static ForestShapes.Shape Drawn(bool near, System.Func<ForestShapes.Shape> make)
+    {
+        bool was = PlantBrush.near;
+        PlantBrush.near = near;
+        try { return make(); }
+        finally { PlantBrush.near = was; }
+    }
 
     public PlantBrush(int seed) => this.seed = seed;
 
@@ -84,14 +96,37 @@ public sealed partial class PlantBrush
     public void Kite(Vector3 at, Vector3 way, Vector3 lit, float length, float wide, Color foot, Color tip, float loose = 0.25f, float droop = 0.12f)
     {
         way = way.normalized;
+        if (Near && wide > 0.2f && wide > 0.3f * length)
+        {
+            Leaf(at, way, lit, length, wide, foot, tip, loose, droop);
+            return;
+        }
         var side = Vector3.Cross(way, lit);
         side = (side.sqrMagnitude > 1e-4f ? side.normalized : Across(way)) * (wide * 0.5f);
         float beat = U() * 6.28f;
         var mid = at + way * (length * 0.45f);
-        int a = Corner(at, lit, foot, 0.2f, loose, beat), b = Corner(mid - side, lit, Color.Lerp(foot, tip, 0.5f), 0.6f, loose, beat);
-        int c = Corner(at + way * length + Vector3.down * (length * droop), lit, tip, 1f, loose, beat), d = Corner(mid + side, lit, Color.Lerp(foot, tip, 0.5f), 0.6f, loose, beat);
+        int a = Corner(at, lit, foot, 0.2f, loose, beat), b = Corner(mid - side, (lit - side.normalized * 0.4f).normalized, Color.Lerp(foot, tip, 0.5f) * 0.72f, 0.6f, loose, beat);
+        int c = Corner(at + way * length + Vector3.down * (length * droop), lit, tip, 1f, loose, beat), d = Corner(mid + side, (lit + side.normalized * 0.4f).normalized, Color.Lerp(foot, tip, 0.5f) * 1.12f, 0.6f, loose, beat);
         Tri(a, b, c);
         Tri(a, c, d);
+    }
+
+    void Leaf(Vector3 at, Vector3 way, Vector3 lit, float length, float wide, Color foot, Color tip, float loose, float droop)
+    {
+        var side = Vector3.Cross(way, lit);
+        side = side.sqrMagnitude > 1e-4f ? side.normalized : Across(way);
+        var up = Vector3.Cross(side, way).normalized;
+        float beat = U() * 6.28f, half = wide * 0.56f, dip = length * droop;
+        var end = at + way * (length * 1.08f) + Vector3.down * dip;
+        foreach (float s in new[] { -1f, 1f })
+        {
+            Vector3 n = (lit + side * (s * 0.38f)).normalized, low = at + way * (length * 0.24f) + side * (s * half * 0.82f) + up * (wide * 0.1f), high = at + way * (length * 0.62f) + side * (s * half * 0.72f) + up * (wide * 0.07f) + Vector3.down * (dip * 0.4f);
+            float shade = s < 0f ? 0.84f : 1.06f;
+            int a = Corner(at, n, foot * (0.7f * shade), 0.2f, loose, beat), b = Corner(low, n, Color.Lerp(foot, tip, 0.3f) * shade, 0.5f, loose, beat);
+            int c = Corner(high, n, Color.Lerp(foot, tip, 0.75f) * shade, 0.8f, loose, beat), d = Corner(end, n, tip * shade, 1f, loose, beat);
+            Tri(a, b, c);
+            Tri(a, c, d);
+        }
     }
 
     public Vector3 Blade(Vector3 foot, Vector3 way, float length, float wide, float droop, Color low, Color tip, int parts = 2)
@@ -124,17 +159,19 @@ public sealed partial class PlantBrush
         return at;
     }
 
-    public void Fan(Vector3 at, Vector3 n, float radius, int petals, Color middle, Color edge, float cup = 0f, float loose = 0.3f)
+    public void Fan(Vector3 at, Vector3 n, float radius, int petals, Color middle, Color edge, float cup = 0f, float loose = 0.3f, float notch = 1f)
     {
         n = n.normalized;
         var a = Across(n);
         var b = Vector3.Cross(a, n);
         float beat = U() * 6.28f, off = U() * 6.28f;
         int m = Corner(at, n, middle, 1f, loose, beat), first = shape.verts.Count;
+        if (notch < 1f) petals *= 2;
         for (int k = 0; k < petals; k++)
         {
+            float far = k % 2 == 0 ? radius : radius * notch;
             float t = off + k * 2f * Mathf.PI / petals;
-            Corner(at + (a * Mathf.Cos(t) + b * Mathf.Sin(t)) * radius + n * (cup * radius), n, edge, 1f, loose, beat);
+            Corner(at + (a * Mathf.Cos(t) + b * Mathf.Sin(t)) * far + n * (cup * far), n, notch < 1f && k % 2 == 1 ? Color.Lerp(middle, edge, 0.5f) : edge, 1f, loose, beat);
         }
         for (int k = 0; k < petals; k++) Tri(m, first + k, first + (k + 1) % petals);
     }
@@ -177,12 +214,19 @@ public sealed partial class PlantBrush
         Faceted(from, tris);
     }
 
+    static List<T> After<T>(List<T> all, int from)
+    {
+        var last = new List<T>();
+        for (int i = from; i < all.Count; i++) last.Add(all[i]);
+        return last;
+    }
+
     void Faceted(int from, int trisFrom)
     {
-        var tris = shape.tris.GetRange(trisFrom, shape.tris.Count - trisFrom);
-        var verts = shape.verts.GetRange(from, shape.verts.Count - from);
-        var normals = shape.normals.GetRange(from, shape.normals.Count - from);
-        var colors = shape.colors.GetRange(from, shape.colors.Count - from);
+        var tris = After(shape.tris, trisFrom);
+        var verts = After(shape.verts, from);
+        var normals = After(shape.normals, from);
+        var colors = After(shape.colors, from);
         Back(from, trisFrom);
         for (int k = 0; k < tris.Count; k += 3)
         {
@@ -217,14 +261,32 @@ public sealed partial class PlantBrush
             var at = middle + Vector3.Scale(out2, size) * into;
             var n = (new Vector3(out2.x / size.x, out2.y / size.y, out2.z / size.z).normalized + Vector3.up * 0.25f).normalized;
             var way = (out2 * 0.7f + new Vector3(U() - 0.5f, U() - 0.5f + upward, U() - 0.5f) * 1.5f).normalized;
-            float light = Mathf.Clamp01(0.5f + 0.42f * out2.y + 0.35f * (into - 1f + inside * 0.5f) / Mathf.Max(inside, 0.01f)) * U(0.8f, 1.1f);
+            float light = Mathf.Clamp01(0.5f + 0.42f * out2.y + 0.35f * (into - 1f + inside * 0.5f) / Mathf.Max(inside, 0.01f)) * U(0.62f, 1.16f);
             var c = Color.Lerp(deep, lit, light);
             Kite(at - way * (length * 0.4f), way, n, length * U(0.75f, 1.2f), wide * U(0.8f, 1.2f), c * 0.8f, c, 0.3f);
         }
     }
 
+    public readonly CutPieces cut = new();
+
+    public void Lay(LeafSpray of, Color tint, float loose, float along = 1f)
+    {
+        shape.cutSheet = CutLeaves.SheetOf(of);
+        while (shape.cut.Count < shape.verts.Count) shape.cut.Add(default);
+        int first = shape.verts.Count;
+        float beat = U() * 6.28f;
+        for (int i = 0; i < cut.at.Count; i++)
+        {
+            Corner(cut.at[i], cut.normals[i], tint, along, loose, beat);
+            shape.cut.Add(cut.cut[i]);
+        }
+        foreach (int t in cut.triangles) shape.tris.Add(first + t);
+        cut.Clear();
+    }
+
     public ForestShapes.Shape Done(float stiff)
     {
+        shape.CutLast();
         float top = 0.05f;
         foreach (var v in shape.verts) top = Mathf.Max(top, v.y);
         shape.sway.Clear();

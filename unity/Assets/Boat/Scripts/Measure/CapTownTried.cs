@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// A scripted player in the town in the caps (-cap-town-try <file>): once the town is laid it does what the file says, a line at a time, in the town's own metres (at, go, run, look, gaze, keys, turn, jump, wander, hour, wait, shot, fps, say), and writes beside it what came of each: reached or stuck and where (it is then set down where it was going), the frame's time, and the pictures; then it leaves the game. tools/measure/city/cap-town-try.mjs writes such files and reads the answers.
+// A scripted player in the town in the caps, or with -hollow in the city in the cave (-cap-town-try <file>): once the town is laid it does what the file says, a line at a time, in the town's own metres (at, go, run, look, gaze, keys, turn, jump, wander, hour, wait, shot, fps, say), and writes beside it what came of each: reached or stuck and where (it is then set down where it was going), the frame's time, and the pictures; then it leaves the game. tools/measure/city/cap-town-try.mjs writes such files and reads the answers.
 public sealed class CapTownTried : MonoBehaviour
 {
     public const string Flag = "-cap-town-try";
@@ -18,19 +18,23 @@ public sealed class CapTownTried : MonoBehaviour
     Vector3? gaze;
     int stuck, reached;
 
+    static Vector3 Corner => HollowInWorld.On ? HollowLaying.Middle : CapTownInWorld.Corner;
+
+    static bool Ready => HollowInWorld.On ? HollowInWorld.Instance is { Laid: true, Arriving: false } && (!WaysInWorld.On || WaysInWorld.Instance is { Laid: true, Arriving: false }) : CapTownInWorld.Instance is { Laid: true, Arriving: false };
+
     static float N(string s) => float.Parse(s, CultureInfo.InvariantCulture);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!(SwitchValue.After(Flag) is { } file) || !CapTownInWorld.On) return;
+        if (!(SwitchValue.After(Flag) is { } file) || !(CapTownInWorld.On || HollowInWorld.On)) return;
         new GameObject("The town in the caps tried").AddComponent<CapTownTried>().file = file;
     }
 
     void Say(string words)
     {
         var s = Sailor.Mine;
-        var at = s != null ? s.transform.position - CapTownInWorld.Corner : Vector3.zero;
+        var at = s != null ? s.transform.position - Corner : Vector3.zero;
         said.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0:0.0} s, {1:0.00} {2:0.00} {3:0.00}{4}{5}: {6}", GameClock.RealSeconds, at.x, at.y, at.z, s != null && s.InAir ? " in the air" : "", s != null && s.Swimming ? " swimming" : "", words));
         said.Flush();
     }
@@ -38,7 +42,7 @@ public sealed class CapTownTried : MonoBehaviour
     IEnumerator Start()
     {
         said = new StreamWriter(Path.ChangeExtension(file, ".said.txt"), false, new UTF8Encoding(false)) { NewLine = "\n" };
-        while (CapTownInWorld.Instance == null || !CapTownInWorld.Instance.Laid || CapTownInWorld.Instance.Arriving) yield return null;
+        while (!Ready) yield return null;
         yield return GameClock.WaitReal(2f);
         Say("begins");
         foreach (string raw in File.ReadAllLines(file))
@@ -59,17 +63,17 @@ public sealed class CapTownTried : MonoBehaviour
         switch (w[0])
         {
             case "at":
-                s.Strand(CapTownInWorld.Corner + new Vector3(N(w[1]), N(w[2]), N(w[3])), w.Length > 4 ? N(w[4]) : s.Yaw);
+                s.Strand(Corner + new Vector3(N(w[1]), N(w[2]), N(w[3])), w.Length > 4 ? N(w[4]) : s.Yaw);
                 break;
             case "go":
             case "run":
                 yield return Going(s, new Vector2(N(w[1]), N(w[2])), w.Length > 3 ? N(w[3]) : float.NaN, w[0] == "run", line);
                 break;
             case "gaze":
-                gaze = w.Length > 3 ? CapTownInWorld.Corner + new Vector3(N(w[1]), N(w[2]), N(w[3])) : null;
+                gaze = w.Length > 3 ? Corner + new Vector3(N(w[1]), N(w[2]), N(w[3])) : null;
                 break;
             case "look":
-                var at = CapTownInWorld.Corner + new Vector3(N(w[1]), N(w[2]), N(w[3]));
+                var at = Corner + new Vector3(N(w[1]), N(w[2]), N(w[3]));
                 s.TestLook(() => at);
                 yield return GameClock.WaitReal(0.25f);
                 s.TestLook(null);
@@ -123,7 +127,7 @@ public sealed class CapTownTried : MonoBehaviour
 
     IEnumerator Going(Sailor s, Vector2 to, float level, bool run, string line)
     {
-        var world = new Vector2(CapTownInWorld.Corner.x, CapTownInWorld.Corner.z) + to;
+        var world = new Vector2(Corner.x, Corner.z) + to;
         float began = GameClock.RealFrameTime, since = began;
         var anchor = s.transform.position;
         s.TestRun(run);
@@ -195,7 +199,7 @@ public sealed class CapTownTried : MonoBehaviour
         s.TestMove(Vector2.zero);
         s.TestRun(false);
         s.TestLook(null);
-        Say(string.Format(CultureInfo.InvariantCulture, "WANDERED {0:0} s: {1:0.0} m away at most, from {2:0.00} to {3:0.00} m up, held in one place {4:0.0} s at most, {5} pops", seconds, far, low - CapTownInWorld.Corner.y, high - CapTownInWorld.Corner.y, held, pops));
+        Say(string.Format(CultureInfo.InvariantCulture, "WANDERED {0:0} s: {1:0.0} m away at most, from {2:0.00} to {3:0.00} m up, held in one place {4:0.0} s at most, {5} pops", seconds, far, low - Corner.y, high - Corner.y, held, pops));
     }
 
     IEnumerator Paced(string name, float seconds)

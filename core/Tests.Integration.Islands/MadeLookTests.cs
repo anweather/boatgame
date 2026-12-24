@@ -144,7 +144,7 @@ public class MadeLookTests
             var plan = near.Find(p => (p.centre - island.centre).magnitude < 1f);
             Assert.That(plan?.made, Is.Not.Null, $"island {island.key}");
             var ground = (MadeGround)plan.made;
-            var stones = new HashSet<Color>(Natures.Of(ground.shape.recipe.biome.id).stones.Select(s => s.colour.linear));
+            var stones = new HashSet<Color>(Natures.Of(ground.shape.recipe.biome.id).stones.SelectMany(s => new[] { s.colour.linear, MadeGround.Weathered(s.colour).linear }));
             var heights = BeachPlants.Heights(plan, out int cells, out float cell);
             var rocks = IslandRocks.Build(plan, heights, cells, cell, null);
             int rocksHere = 0, cliffsHere = 0;
@@ -229,6 +229,7 @@ public class MadeLookTests
         readonly MadeGround ground;
         readonly float step;
         readonly int n;
+        readonly PathNear paths;
         readonly Dictionary<int, (MadeLook ground, Vector4 over)> points = new();
 
         public Drawing(IslandPlan plan)
@@ -236,6 +237,7 @@ public class MadeLookTests
             this.plan = plan;
             ground = (MadeGround)plan.made;
             n = plan.GridPoints(out step);
+            paths = PathNear.Of(ground.WornPaths(plan.seed), Vector2.zero);
         }
 
         (MadeLook ground, Vector4 over) At(int i, int j)
@@ -258,6 +260,7 @@ public class MadeLookTests
 
         public bool WayDrawn(Vector2 local)
         {
+            if (paths != null && paths.At(local) < paths.WideAt(local)) return true;
             var o = new Vector4(Mix(local, p => p.over.x), Mix(local, p => p.over.y), Mix(local, p => p.over.z), 0f);
             return o.z - MadeLooks.WayShown - new Vector2(o.x, o.y).magnitude > 0f;
         }

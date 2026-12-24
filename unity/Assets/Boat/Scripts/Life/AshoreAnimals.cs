@@ -83,7 +83,9 @@ public class AshoreAnimals : MonoBehaviour
         {
             if (!talls.TryGetValue(key, out float high))
             {
-                foreach (var v in IslandPlantShapes.Make(p.kind, p.shape, IslandPlantShapes.Level.Far).verts) high = Mathf.Max(high, v.y);
+                high = CutLeaves.On ? PlantedCrowns.Tall(p.kind, p.shape) : 0f;
+                if (high <= 0f)
+                    foreach (var v in IslandPlantShapes.Make(p.kind, p.shape, IslandPlantShapes.Level.Far).verts) high = Mathf.Max(high, v.y);
                 talls[key] = high;
             }
             return high * p.high;
@@ -287,6 +289,7 @@ public class AshoreAnimals : MonoBehaviour
         isle.told.Clear();
         var wind = theSky.Here && theSky.InScene != null ? theSky.InScene.WindHere : Vector2.zero;
         var now = new AshoreNow { clock = clock, hour = theSky.Here ? SlowSun.Now.ClockHour(theSky.HourAt(clock, centre)) : 12f, hourSeconds = Pace.HourSeconds, held = Colony.hourStandsStill, storm = isle.storm, coming = isle.coming, wind = wind, food = FoodOn(isle) };
+        life.LetGoOfTheGone(now, isle.crew);
         var from = eye - new Vector3(centre.x, 0f, centre.y);
         var looks = cam.transform.forward;
         float tall = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), wide = tall * cam.aspect, cos = 1f / Mathf.Sqrt(1f + tall * tall + wide * wide) - 0.05f, reach = Crews.Here?.ArmsReach ?? 1f;
@@ -305,10 +308,13 @@ public class AshoreAnimals : MonoBehaviour
         });
     }
 
+    static float SeenAs(int who) => LidLamps.HeldBy(who, out var lamp) && SkyInScene.Handed.Here ? LampSeen.SeenFromAsFar(1f, lamp.Shows, Torches.Daylight(SkyInScene.Handed.Hour)) : 1f;
+
     static void Crew(Isle isle, long tick, bool ticks, int who, Vector3 feet, Vector3 eyes, float yaw, Vector2 centre)
     {
-        if (who < 0 || who >= AshoreTrack.MostCrew) return;
-        if (ticks) isle.crew.Put(tick, who, new Vector2(feet.x, feet.z) - centre);
+        var seen = SeenAs(who);
+        who = AshoreTrack.Seat(who);
+        if (ticks) isle.crew.Put(tick, who, new Vector2(feet.x, feet.z) - centre, seen);
         float turn = yaw * Mathf.Deg2Rad;
         var ahead = new Vector3(Mathf.Sin(turn), 0f, Mathf.Cos(turn));
         isle.life.hands[who] = eyes - new Vector3(centre.x, 0f, centre.y) + ahead * 0.5f + Vector3.down * 0.42f + new Vector3(ahead.z, 0f, -ahead.x) * 0.18f;

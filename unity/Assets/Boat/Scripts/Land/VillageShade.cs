@@ -97,6 +97,7 @@ public sealed class VillageShade : MonoBehaviour
             one.tris = System.Array.ConvertAll(cell.shapes[ShadeCells.OwnShapes..], s => Joined(tris, cell, s, s.tris));
             one.sheets = System.Array.ConvertAll(cell.shapes[ShadeCells.OwnShapes..], s => Joined(sheets, cell, s, s.sheets));
             stood.Add(one);
+            System.Array.Clear(cell.shapes, 0, cell.shapes.Length);
             if ((GameClock.WorkerSeconds - from) * 1000.0 < SliceMs) continue;
             yield return null;
             from = GameClock.WorkerSeconds;
@@ -154,9 +155,10 @@ public sealed class VillageShade : MonoBehaviour
         var eye = transform.InverseTransformPoint(cam.transform.position);
         if ((eye - looked).sqrMagnitude < LooksPast * LooksPast) return;
         looked = eye;
+        bool low = Settings.LowDetail;
         foreach (var one in stood)
         {
-            int level = ShadeCells.LevelAt(one.cell.Away(eye), one.level);
+            int level = ShadeCells.LevelAt(StandIns.Seen(one.cell.Away(eye), low), one.level);
             if (level == one.level && one.looked) continue;
             one.filter.sharedMesh = level < one.meshes.Length ? one.meshes[level] : null;
             for (int k = 0; k < one.tris.Length; k++)

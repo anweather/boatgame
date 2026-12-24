@@ -32,7 +32,9 @@ public sealed class KitStair
 
     public static readonly KitStair Missing = Stone(CityLooks.Missing, CityLooks.Missing, CityLooks.Missing);
 
-    public static KitStair Of(string kit) => kit != null ? KitBuildings.Own(kit, c => c.stair, c => Missing) : null;
+    public static KitStair Of(string kit) => kit != null ? KitBuildings.Own(kit, c => c.stair, c => For(c.footing, Undrawn.Marked)) : null;
+
+    public static KitStair For(string footing, bool marked) => marked ? Missing : Stone(footing, footing, footing);
 
     public static bool Cuts(string kit) => Of(kit)?.cut == true;
 

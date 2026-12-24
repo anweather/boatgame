@@ -232,7 +232,7 @@ public sealed partial class PeakPieces
         {
             new[] { new Vector3(74.8f, 24f, 90.4f), new Vector3(80f, 24f, 90.2f), new Vector3(86f, 24f, 90.2f), new Vector3(94f, 24f, 90.4f) }, new[] { new Vector3(112.2f, 24f, 90.6f), new Vector3(114f, 24.04f, 91.8f), new Vector3(118f, 24.04f, 91.8f), new Vector3(122.6f, 24.04f, 91.8f) },
             new[] { new Vector3(56.8f, 7f, 90.95f), new Vector3(56.2f, 7f, 92.2f), new Vector3(56.8f, 7f, 93f) }, new[] { new Vector3(44f, 14f, 94.2f), new Vector3(43.7f, 14f, 95.2f), new Vector3(44f, 14f, 96.2f) },
-            new[] { new Vector3(141.4f, 4.04f, 90.9f), new Vector3(136.4f, 7.4f, 90.9f) }, new[] { new Vector3(130.6f, 7.4f, 90.9f), new Vector3(123.4f, 12f, 91.1f), new Vector3(118f, 12f, 91.2f), new Vector3(112.8f, 12f, 91.1f) },
+            new[] { new Vector3(141.4f, 4.04f, 90.9f), new Vector3(136.4f, 7.4f, 90.9f) }, new[] { new Vector3(130.6f, 7.4f, 90.9f), new Vector3(123.4f, 12f, 91.1f), new Vector3(119.75f, 12f, 91.2f) }, new[] { new Vector3(116.25f, 12f, 91.2f), new Vector3(112.8f, 12f, 91.1f) },
             new[] { new Vector3(88.4f, 12f, 87.4f), new Vector3(80.4f, 18f, 87.6f), new Vector3(72.4f, 24f, 87.6f) }, new[] { new Vector3(132.4f, 24f, 92.2f), new Vector3(143.4f, 17f, 93f) }, new[] { new Vector3(170.6f, 17f, 93f), new Vector3(180.4f, 10.6f, 92.7f) }, new[] { new Vector3(180.4f, 10.6f, 90f), new Vector3(170.4f, 4f, 90f) },
             new[] { new Vector3(83.3f, 12f, 89.3f), new Vector3(76.2f, 7f, 90.6f) }, new[] { new Vector3(90f, 12f, 78.6f), new Vector3(96.4f, 12f, 78.6f) },
         };

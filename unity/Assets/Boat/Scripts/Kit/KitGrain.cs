@@ -50,7 +50,7 @@ public static class KitGrain
         {
             foreach (string l in looks) all[l] = stuff;
         }
-        Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank);
+        Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.BlueBoard, CityLooks.GreenBoard, CityLooks.RustBoard, CityLooks.GoldBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank);
         Are(GrainPaint.Bark, CityLooks.OldLog, CityLooks.GreyLog, CityLooks.Log);
         Are(GrainPaint.Stone, CityLooks.CliffDeep, CityLooks.CliffBare, CityLooks.CliffStreak, CityLooks.AshStone, CityLooks.Dulled, CityLooks.Rubble);
         Are(GrainPaint.Lava, CityLooks.LavaSheen, CityLooks.LavaRust);
@@ -64,6 +64,7 @@ public static class KitGrain
         Are(GrainPaint.Glass, CityLooks.GlassBlue, CityLooks.GlassGreen, CityLooks.GlassAmber, CityLooks.GlassRuby, CityLooks.GlassClear);
         Are(GrainPaint.Fungus, CityLooks.CapSkin, CityLooks.CapCrown, CityLooks.CapRim, CityLooks.CapFoot, CityLooks.CapBrown);
         Are(GrainPaint.Flame, CityLooks.Ember, CityLooks.OilFlame, CityLooks.LampFlame, CityLooks.HomeFlameLow, CityLooks.HomeFlameHigh);
+        foreach (var l in HollowLook.All) if (HollowLookPaint.Grain(l) is { } grain) all[HollowLookPaint.Id(l)] = grain;
         return all;
     }
 
@@ -195,7 +196,7 @@ public static class KitGrain
             }
             own.Add(f);
         }
-        var made = new KitMesh.Skin(look, k.part, k.cell);
+        var made = new KitMesh.Skin(look, k.part, k.cell) { grain = Of(look) };
         made.triangles.AddRange(k.triangles);
         made.soft.AddRange(k.soft);
         var placed = new Dictionary<int, int>();

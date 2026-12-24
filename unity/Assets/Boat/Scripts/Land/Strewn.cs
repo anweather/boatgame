@@ -19,6 +19,8 @@ public static class Strewn
         public bool onSand;
     }
 
+    public static float LandAt(int seed, Vector2 xz) => On(seed, xz) is { } plan ? plan.Height(xz) : float.NegativeInfinity;
+
     public static IslandPlan On(int seed, Vector2 xz)
     {
         var near = new List<IslandPlan>();

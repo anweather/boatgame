@@ -191,7 +191,7 @@ public static class Biomes
             id = "dryreef", rock = BiomeRock.Beds, name = "Risen reef", warmth = 0.8f, wetness = 0.4f, strangeness = 0.6f, reefShare = 0.9f, cliffShare = 0.5f,
             peak = new Vector2(10f, 45f), forms = new[] { Landform.Mesa, Landform.Crescent, Landform.Caldera },
             dark = G("weathered coral", 0.20f, 0.21f, 0.19f), darkTo = 5f, darkShare = 0.35f,
-            beach = G("coral rubble", 0.90f, 0.86f, 0.80f), low = G("white coral heath", 0.84f, 0.82f, 0.76f), mid = G("fossil coral", 0.78f, 0.74f, 0.66f),
+            beach = G("coral rubble", 0.90f, 0.86f, 0.80f), low = G("white coral heath", 0.84f, 0.82f, 0.76f), mid = G("fossil coral", 0.80f, 0.765f, 0.69f),
             high = G("coral tower", 0.92f, 0.90f, 0.86f), cliff = G("undercut coral", 0.70f, 0.66f, 0.60f), lake = G("blue hole", 0.06f, 0.20f, 0.44f),
             growth = new[] { "pandanus", "succulent" }, roams = new[] { "coconut crab" }, fish = new[] { "giant clam", "trevally" },
             goods = new[] { "coral lime", "giant clam", "pearl" }, wrecks = new[] { "pearling lugger" }, signs = new[] { "blowholes spouting", "white cliffs" },

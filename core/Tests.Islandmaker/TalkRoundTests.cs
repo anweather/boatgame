@@ -225,6 +225,27 @@ public class TalkRoundTests
     }
 
     [Test, NonParallelizable]
+    public void WhoeverIsOwedAShoreIsToldItOnceByTheFirstGrownOneNearWithNobodyAsking()
+    {
+        KnownHere.From = _ => Told;
+        KnownHere.Numbered = n => n == 7 ? Told : null;
+        try
+        {
+            Stand(4, 0f, 40f);
+            round.Tells(-1, 0, TalkKind.Shore);
+            Assert.IsEmpty(Run(10.0, Me(up: false)).Where(s => s.kind == (int)TalkKind.Shore), "nobody near");
+            Stand(4, 0f, 4f);
+            var said = Run(20.0, Me(up: false)).Single(s => s.kind == (int)TalkKind.Shore);
+            Assert.AreEqual((4, 0, 7), (said.person, said.to, said.about));
+            Assert.IsEmpty(Run(30.0, Me(up: false)).Where(s => s.kind == (int)TalkKind.Shore), "once");
+        }
+        finally
+        {
+            KnownHere.Reset();
+        }
+    }
+
+    [Test, NonParallelizable]
     public void ByTheFireOneTellsAnotherOnceAnEveningAndOnlyWhenSomebodyIsThereToOverhear()
     {
         int overheard = -1;

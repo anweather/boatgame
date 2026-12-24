@@ -48,8 +48,9 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     scratch of the weather's systems, then mixed in the same order as one at a time, so the sea is the same to
     the bit (T110: 10 to 14 ms in one frame before, the most common long frame aboard).
   - `Sea.Sample` asks about one place. `Sea.SampleMany` asks about many places
-    at once on the worker threads (`SeaSampler`, a Burst job): use it for more
-    than a few.
+    at once on the worker threads (`SeaSampler`, a Burst job; up to 32 where they are asked, and one
+    place by the same job): use it for more than one, or `SeaApart` when they
+    lie far from each other.
   - `OpenSea.SampleMany` (the core's, a hull's corners in `HullWater`) is `SeaWaves.SampleMany` (T129): the waves laid
     out flat once a call with what each pass repeats multiplied out (`FlatWave`), the four passes that find the water
     over a place taking only the cosine, and the sine and cosine from `SureTrig`, a double-precision polynomial that
@@ -184,6 +185,10 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   `WakeWaves` (#1605), for the shader to take in #1606.
 - `WindLines`: pale lines in the air round the view that ride the wind, more
   and faster the harder it blows (`WindLine.shader`). Not drawn inside the ship's hull, as the sea is not (B413, `SeaKeptOut.hlsl`, shared with `Sea.shader`): one crossing her lower deck read as a thin line of sea on its floor.
+- **What the torn foam replaces is not worked out (#1647).** With `_FoamTorn` whole, the older foam and the slow detail under it (`oldFoam`, `detailed` in `Sea.shader`'s Frag) are skipped, and the lace's holes are asked for only where surf, a wash, a wake,
+  a whale or a whirlpool wants them (`foams`): a dot of fair sea reads 35 textures for 57. A texture read inside such a branch is given its slopes (`_GRAD`), taken outside it. Counted with `tools/sea-bench/bench.mjs draw ... --count`.
+  Timed in a build at low detail, 2560x1440, a look left out at a time (RTX 4080 SUPER, 2026-12-24): of 4.4 to 5.3 ms of the card's the torn foam takes 0.8 to 1.4, on a sea with hardly any foam too, and is the first place to look; the beach 0.1 to 0.5, clear water
+  0 to 0.3, and the truer blue saves up to 1.5 (its mirror is the cheaper one). How often a texture may be read at a slant (16, 4, 2 or 1 times) makes no difference.
 - **The farthest whitecaps (#1518, with `-foam-torn`):** where a pixel is some 60 m deep and more (from a hill), as many as the wind makes (`FarWhiteCover`), not times `TornWind.more` as nearer: with it the far sea was a band of white bars.
 - **Foam by a low sun (#1518, with `-foam-torn`):** `FoamByLowSun.hlsl`, read by `Sea.shader`'s foam and `Spray.shader`'s torn rags: under a sun 30 degrees up and wholly
   under 9, the sun's share is drawn toward a pale gold and laid by how the water faces the sun, the sky's share is a clear blue. Lit as the ground is, foam was orange on dark: rust. No texture reads.

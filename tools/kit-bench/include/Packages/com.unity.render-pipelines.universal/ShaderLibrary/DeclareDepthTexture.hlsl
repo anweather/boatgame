@@ -3,7 +3,9 @@
 #define KIT_BENCH_DEPTH
 
 TEXTURE2D(_BenchFacings);
+#ifndef KIT_BENCH_LIT_INPUT
 SamplerState sampler_PointClamp;
+#endif
 float4 _BenchForward;
 float4x4 _BenchFromClip;
 #undef UNITY_MATRIX_I_VP

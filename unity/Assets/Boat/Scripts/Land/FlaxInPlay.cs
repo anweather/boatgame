@@ -10,11 +10,26 @@ public static partial class Flax
     {
         int left = Haul.Lumps(stand, Bundles);
         foreach (var p in Pulls)
-            if (p.island == island && p.stand == stand && GameClock.World - p.at < Pace.DaySeconds) left--;
+            if (p.island == island && p.stand == stand && FoundThings.StillGone(stand, GameClock.World - p.at, Pace.DaySeconds)) left--;
         return Mathf.Max(left, 0);
     }
 
-    public static void Prune() => Pulls.RemoveAll(p => GameClock.World - p.at >= Pace.DaySeconds);
+    public static void Prune() => Pulls.RemoveAll(p => !FoundThings.StillGone(p.stand, GameClock.World - p.at, Pace.DaySeconds));
+
+    public static void Count(long island, int stand) => Pulls.Add(new FlaxPull { island = island, stand = stand, at = GameClock.World });
+
+    public static (int times, double last) Counted(long island, int stand)
+    {
+        int times = 0;
+        double last = double.NegativeInfinity;
+        foreach (var p in Pulls)
+        {
+            if (p.island != island || p.stand != stand) continue;
+            times++;
+            last = System.Math.Max(last, p.at);
+        }
+        return (times, last);
+    }
 
     static Mesh shape;
 

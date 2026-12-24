@@ -35,17 +35,7 @@ public sealed class TownKept
             else Part(w, i, looks);
             parts[i] = w.Packed();
         });
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)));
-        using (var to = new BinaryWriter(File.Create(file + ".part")))
-        {
-            to.Write(Says);
-            to.Write(Format);
-            to.Write(parts.Length);
-            foreach (var p in parts) to.Write(p.Length);
-            foreach (var p in parts) to.Write(p);
-        }
-        if (File.Exists(file)) File.Delete(file);
-        File.Move(file + ".part", file);
+        TownFile.Write(file, Says, Format, parts);
     }
 
     const float High = 0.002f, Low = 0.01f;
@@ -105,22 +95,6 @@ public sealed class TownKept
         }
     }
 
-    static (byte[] all, int[] from, int[] length) Parts(string file)
-    {
-        var all = File.ReadAllBytes(file);
-        int[] from, length;
-        using (var r = new BinaryReader(new MemoryStream(all)))
-        {
-            if (r.ReadString() != Says || r.ReadInt32() != Format) throw new InvalidDataException($"{file} is not a town of format {Format}");
-            length = new int[r.ReadInt32()];
-            from = new int[length.Length];
-            for (int i = 0; i < length.Length; i++) length[i] = r.ReadInt32();
-            int at = (int)r.BaseStream.Position;
-            for (int i = 0; i < length.Length; at += length[i++]) from[i] = at;
-        }
-        return (all, from, length);
-    }
-
     static float[] Lifted(int[] v, float apart)
     {
         var up = new float[v.Length];
@@ -149,7 +123,7 @@ public sealed class TownKept
         double began = clock();
         var said = new List<string>();
         void Took(string what) { lock (said) said.Add(FormattableString.Invariant($"{what} {clock() - began:0.00}")); }
-        var (all, from, long_) = Parts(file);
+        var (all, from, long_) = TownFile.Parts(file, Says, Format);
         TownPacked.Read Open(int part) => new(all, from[part], long_[part]);
         Took("file");
         var h = Open(Head);

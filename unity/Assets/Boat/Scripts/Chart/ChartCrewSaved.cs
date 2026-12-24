@@ -26,9 +26,11 @@ public static class ChartCrewSaved
 
     static string Unword(string word) => word == "-" ? ChartTrack.Unnamed : System.Uri.UnescapeDataString(word);
 
+    public static bool Says(ChartCrew crew) => crew.companies.Count > 1 || crew.companies.Count == 1 && !crew.companies[0].Plain;
+
     public static void Into(ChartCrew crew, StringBuilder sb)
     {
-        if (crew.companies.Count == 1 && crew.companies[0].Plain) return;
+        if (!Says(crew)) return;
         foreach (var c in crew.companies)
         {
             sb.Append(Line).Append(' ').Append(c.sure ? 1 : 0).Append(' ').Append(Mathf.RoundToInt(c.sure ? 0f : c.at.x)).Append(' ').Append(Mathf.RoundToInt(c.sure ? 0f : c.at.y)).Append(' ')

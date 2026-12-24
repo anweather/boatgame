@@ -6,11 +6,23 @@
 #include "../../World/Shaders/CanopyLight.hlsl"
 #include "../../World/Shaders/EffectClock.hlsl"
 #include "KitSunShadow.hlsl"
+#include "KitLit.hlsl"
 #include "../../Air/Shaders/AiredLit.hlsl"
 #include "../../World/Shaders/LeafLight.hlsl"
+#include "../../Air/Shaders/DarkPlaces.hlsl"
+
+#if defined(DARK_PLACES) && defined(KIT_DARK_CORNERS)
+struct KitDarkVaryings
+{
+    Varyings lit;
+    half4 darkLight : TEXCOORD14;
+    half4 darkFrom : TEXCOORD15;
+};
+#endif
 
 #define KitLeafLets (_DetailNormalMapScale - 1.0)
 
+static const half KitFlameReflects = 0.06;
 static const float KitLeafFarShade = 0.45, KitLeafOwnShade = 0.35;
 
 TEXTURE3D(_PatchTex);
@@ -113,7 +125,7 @@ void KitTornHole(float3 positionWS, float3 normalWS, float3 cell, inout SurfaceD
 
 void ApplyKitPatches(float3 positionWS, float3 normalWS, inout SurfaceData surface, inout KitHole opening)
 {
-    if (_PatchOn < 0.5) return;
+    [branch] if (_PatchOn < 0.5) return;
     float3 uvw = mul(_PatchWorldToBox, float4(positionWS, 1.0)).xyz;
     if (any(uvw < 0.0) || any(uvw > 1.0)) return;
     half there = SAMPLE_TEXTURE3D_LOD(_PatchTex, sampler_point_clamp, uvw, 0).a;
@@ -149,7 +161,9 @@ void ApplyKitPatches(float3 positionWS, float3 normalWS, inout SurfaceData surfa
     half cracks = saturate(crackLine * crackMask + glowPatch) * hot;
     surface.emission += KitFlame * embers * smoothstep(0.6, 0.95, burning) * (cracks * 2.4 + 0.012) * (0.4 + 0.6 * slow) * flicker;
     surface.emission += KitFlame * (1.0 - charLine) * (1.0 - hole) * embers * 1.5;
+    #ifdef KIT_CUT
     if (opens) clip(0.5 - hole);
+    #endif
     surface.albedo = lerp(surface.albedo, half3(0.012, 0.01, 0.009), hole);
     surface.smoothness *= 1.0 - hole;
 }
@@ -162,13 +176,17 @@ half KitEmberBreath(float3 positionWS)
 }
 
 void KitPassFragment(
+#if defined(DARK_PLACES) && defined(KIT_DARK_CORNERS)
+    KitDarkVaryings laid
+#else
     Varyings input
-    , out half4 outColor : SV_Target0
-#ifdef _WRITE_RENDERING_LAYERS
-    , out uint outRenderingLayers : SV_Target1
 #endif
+    , out half4 outColor : SV_Target0
 )
 {
+#if defined(DARK_PLACES) && defined(KIT_DARK_CORNERS)
+    Varyings input = laid.lit;
+#endif
     UNITY_SETUP_INSTANCE_ID(input);
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
@@ -202,25 +220,40 @@ void KitPassFragment(
     InitializeInputData(input, surfaceData.normalTS, inputData);
     SETUP_DEBUG_TEXTURE_DATA(inputData, UNDO_TRANSFORM_TEX(input.uv, _BaseMap));
 
-#if defined(_DBUFFER)
-    ApplyDecalToSurfaceData(input.positionCS, surfaceData, inputData);
-#endif
 
     InitializeBakedGIData(input, inputData);
 
     half indoorSky;
     half3 indoorLit;
     bool indoors = KitIndoors(inputData.positionWS, inputData.normalWS, indoorSky, indoorLit);
+    #if defined(DARK_PLACES)
+    #if defined(KIT_DARK_CORNERS)
+    DarkHere dark = DarkOf(laid.darkLight, laid.darkFrom, inputData.positionWS, normalize(input.normalWS), inputData.normalWS, _MainLightColor.rgb, indoors ? 1.0 : 0.0);
+    #else
+    DarkHere dark = DarkAt(inputData.positionWS, inputData.normalWS, _MainLightColor.rgb, indoors ? 1.0 : 0.0);
+    #endif
+    if (dark.here > 0.5)
+    {
+        indoorSky = dark.sky;
+        indoorLit = dark.lamps + (indoors ? kitRoomFires : half3(0.0, 0.0, 0.0));
+        darkSunKept = dark.sun;
+        indoors = true;
+    }
+    #endif
     if (indoors) surfaceData.occlusion *= indoorSky;
     [branch] if (CanopiesHere())
     {
         if (!indoors) surfaceData.occlusion *= CanopyOpen(inputData.positionWS, inputData.normalWS);
         indoorLit += CanopyLamps(inputData.positionWS, inputData.normalWS, indoors ? CanopyRoomOf(inputData.positionWS) : 0.0);
     }
-    if (_KitGlow.y > 0.0) indoorLit = 0.0;
     surfaceData.emission += surfaceData.albedo * (_KitGlow.x * _CanopyBurns.x + _KitGlow.y * KitEmberBreath(inputData.positionWS));
+    if (_KitGlow.y > 0.0)
+    {
+        indoorLit = 0.0;
+        surfaceData.albedo *= KitFlameReflects;
+    }
 
-    half4 color = UniversalFragmentPBR(inputData, surfaceData);
+    half4 color = KitLit(inputData, surfaceData, LeafLit() && KitLeafLets > 0.0);
     color.rgb += KitSunShadowMend(inputData, surfaceData);
     color.rgb += surfaceData.albedo * indoorLit;
     [branch] if (LeafLit() && KitLeafLets > 0.0 && LeafSeen(inputData.viewDirectionWS, _MainLightPosition.xyz))
@@ -234,14 +267,16 @@ void KitPassFragment(
     if (wetness.wet > 0.0) color.rgb += KitWetLamps(inputData.positionWS, inputData.normalWS, inputData.viewDirectionWS, surfaceData.smoothness, wetness.film * (1.0 - wetness.pool));
     #endif
     color.rgb = lerp(color.rgb, hole.color * max(dot(SampleSH(inputData.normalWS), half3(0.3, 0.59, 0.11)), 0.02), hole.inside);
+    #if defined(DARK_PLACES)
+    half3 aired = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
+    color.rgb = AirWritten() ? DarkAired(color.rgb, aired, inputData.positionWS, dark.sky) : aired;
+    #else
     color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
+    #endif
     color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
 
     outColor = color;
 
-#ifdef _WRITE_RENDERING_LAYERS
-    outRenderingLayers = EncodeMeshRenderingLayer();
-#endif
 }
 
 #endif

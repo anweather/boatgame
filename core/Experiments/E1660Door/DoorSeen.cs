@@ -128,7 +128,7 @@ public sealed class DoorSeen
 
     public void Draw(Eye e, string light, int wide, bool grey, int each, string path)
     {
-        var (high, from) = light switch { "low" => (14f, 262f), "sunset" => (7.5f, 270f), "dawn" => (6f, 90f), "west" => (38f, 246f), _ => (58f, 205f) };
-        new Picture { eye = e.at, look = e.look, lens = e.lens, wide = wide, high = wide * 9 / 16, each = each, skies = 3, sea = 0f, haze = 14000f, sunHigh = high, sunFrom = from, paint = grey ? (_, _, _, _) => new Glow(0.3f, 0.3f, 0.3f) : Paint }.Draw(rays, path);
+        var (high, from) = light switch { "low" => (14f, 262f), "sunset" => (7.5f, 270f), "dawn" => (6f, 90f), "west" => (38f, 246f), "side" => (40f, 190f), _ => (58f, 205f) };
+        new Picture { eye = e.at, look = e.look, lens = e.lens, wide = wide, high = wide * 9 / 16, each = each, skies = 3, sea = 0f, haze = 14000f, sunHigh = high, sunFrom = from, paint = grey ? (_, _, _, _) => new Glow(0.17f, 0.17f, 0.17f) : Paint }.Draw(rays, path);
     }
 }

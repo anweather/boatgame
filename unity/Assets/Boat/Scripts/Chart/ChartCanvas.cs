@@ -6,6 +6,7 @@ internal sealed class ChartCanvas
     public int w, h;
     public float[] c;
     public ChartLook look;
+    public ChartRoom room;
 
     public void Blend(int x, int y, float r, float g, float b, float a)
     {

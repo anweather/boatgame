@@ -19,7 +19,8 @@ public sealed class CityHitches
     public void Frame(string phase, bool arrived)
     {
         float ms = GameClock.FrameTookSeconds * 1000f;
-        string parts = Cost.InAFrame(ref costSince, 3, 1.0, true);
+        bool slowest = GameClock.Time >= CityScene.ReadyAfter && ms > (arrived ? slowestSinceMs : slowestArrivingMs);
+        string parts = Cost.InAFrame(ref costSince, 3, 1.0, slowest || ms > HitchOver);
         int gc = System.GC.CollectionCount(0);
         int collected = gc - lastCollections;
         lastCollections = gc;
@@ -30,13 +31,14 @@ public sealed class CityHitches
             Hitches.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0} ms at {1:0.0} s {2} ({3}){4}", ms, GameClock.Time, phase, parts, collected > 0 ? " gc " + collected : ""));
             Debug.Log("CITY HITCH " + Hitches[Hitches.Count - 1]);
         }
+        if (!slowest) return;
         string said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.0} ms {1} at {2:0.0} s ({3})", ms, phase, GameClock.Time, parts);
-        if (!arrived && ms > slowestArrivingMs)
+        if (!arrived)
         {
             slowestArrivingMs = ms;
             SlowestArriving = said;
         }
-        else if (arrived && ms > slowestSinceMs)
+        else
         {
             slowestSinceMs = ms;
             SlowestSince = said;

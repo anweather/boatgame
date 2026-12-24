@@ -48,13 +48,16 @@ public class CloudFeature : ScriptableRendererFeature
         over ??= new OverPass { renderPassEvent = RenderPassEvent.AfterRenderingTransparents };
     }
 
+    public static bool DepthAlone(Camera camera) => camera.targetTexture is { } into && into.graphicsFormat == GraphicsFormat.None;
+
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
-        if (material == null || !theSky.Here) return;
+        if (material == null || !theSky.Here || DepthAlone(renderingData.cameraData.camera)) return;
         if (renderingData.cameraData.cameraType == CameraType.Game)
         {
             pass.material = material;
             pass.scale = scale;
+            pass.theSky = theSky;
             pass.light = CloudsLight.On;
             float eye = renderingData.cameraData.camera.transform.position.y;
             bool round = theSky.InScene.RoundAMountain;
@@ -69,7 +72,7 @@ public class CloudFeature : ScriptableRendererFeature
             pass.quarter = quarter && !FullDetail;
             renderer.EnqueuePass(pass);
             if (round) BeforeLand(renderer, renderingData.cameraData.camera);
-            if (CloudSea.Strength > 0f)
+            if (CloudSea.Strength > 0f && FromAbove(renderingData.cameraData.camera, theSky))
             {
                 over.material = material;
                 over.clouds = pass;
@@ -97,6 +100,14 @@ public class CloudFeature : ScriptableRendererFeature
         land.scale = scale;
         land.light = CloudsLight.On;
         renderer.EnqueuePass(land);
+    }
+
+    static bool FromAbove(Camera camera, ISky sky) => camera.transform.position.y > sky.CloudBase;
+
+    static bool NoSkyIn(in View view, ISky sky)
+    {
+        if (CloudSea.Strength > 0f && view.at.y > sky.CloudBase) return false;
+        return !SkyInPicture.Any(view.right, view.up, view.forward, view.tan, SkyInPicture.Lowest(WorldShapes.Now.HorizonDip(view.at.y - SkyFaces.SeaLevel)));
     }
 
     protected override void Dispose(bool disposing)
@@ -184,6 +195,7 @@ public class CloudFeature : ScriptableRendererFeature
         public float scale, blend, raysBlend, untraced;
         public bool quarter, light, round, aloft;
         public int traces = 1;
+        public ISky theSky;
         static readonly Vector2[] Turns = { new(0f, 0f), new(1f, 1f), new(1f, 0f), new(0f, 1f) };
         static readonly int SparseId = Shader.PropertyToID("_CloudSparse");
         static readonly MaterialPropertyBlock ResolveInputs = new();
@@ -272,6 +284,12 @@ public class CloudFeature : ScriptableRendererFeature
                 return;
             }
             var view = View.Of(cameraData.camera);
+            if (Application.isPlaying && !everyMix && history[1 - write] != null && NoSkyIn(view, theSky))
+            {
+                Hold(renderGraph, skyboxRays);
+                valid = false;
+                return;
+            }
             if (traces > 1) valid = false;
             if (valid && (view.at - before.at).sqrMagnitude > MovedTooFar * MovedTooFar) valid = false;
             if (!valid) before = view;
@@ -302,7 +320,7 @@ public class CloudFeature : ScriptableRendererFeature
                 if (computed) Compute(renderGraph, traced, raysTraced, everyMix && t == 0, t, view, sparse, w, h);
                 else
                 {
-                    using var builder = renderGraph.AddRasterRenderPass<TraceData>("Clouds: trace", out var data);
+                    using var builder = renderGraph.AddRasterRenderPass<TraceData>("Clouds: trace", out var data, file: nameof(CloudFeature));
                     Asked(data, everyMix && t == 0, t, view, sparse, w, h);
                     builder.SetRenderAttachment(traced, 0, AccessFlags.Write);
                     builder.SetRenderAttachment(raysTraced, 1, AccessFlags.Write);
@@ -316,7 +334,7 @@ public class CloudFeature : ScriptableRendererFeature
                     });
                 }
 
-                using (var builder = renderGraph.AddRasterRenderPass<ResolveData>("Clouds: resolve", out var data))
+                using (var builder = renderGraph.AddRasterRenderPass<ResolveData>("Clouds: resolve", out var data, file: nameof(CloudFeature)))
                 {
                     data.material = material;
                     data.rays = SkyParts.RaysNow;
@@ -395,7 +413,7 @@ public class CloudFeature : ScriptableRendererFeature
                 size.format = GraphicsFormat.R16_SFloat;
                 size.name = "Rays marched";
                 marched = renderGraph.CreateTexture(size);
-                using var builder = renderGraph.AddComputePass<TraceData>("Clouds: a low sun's rays, computed", out var data);
+                using var builder = renderGraph.AddComputePass<TraceData>("Clouds: a low sun's rays, computed", out var data, file: nameof(CloudFeature));
                 Asked(data, everyMix, t, view, sparse, w, h);
                 data.job = jobs.rays;
                 data.groups = data.rays ? groups : (1, 1);
@@ -409,7 +427,7 @@ public class CloudFeature : ScriptableRendererFeature
                     ctx.cmd.DispatchCompute(d.job, 0, d.groups.across, d.groups.down, 1);
                 });
             }
-            using (var builder = renderGraph.AddComputePass<TraceData>("Clouds: trace, computed", out var data))
+            using (var builder = renderGraph.AddComputePass<TraceData>("Clouds: trace, computed", out var data, file: nameof(CloudFeature)))
             {
                 Asked(data, everyMix, t, view, sparse, w, h);
                 data.job = jobs.trace;
@@ -465,7 +483,7 @@ public class CloudFeature : ScriptableRendererFeature
         {
             RenderingUtils.ReAllocateHandleIfNeeded(ref line, new RenderTextureDescriptor(FarHaze.Ways, FarHaze.CloudLooks, GraphicsFormat.R32G32B32A32_SFloat, GraphicsFormat.None), FilterMode.Point, TextureWrapMode.Repeat, name: "Far haze");
             var drawn = renderGraph.ImportTexture(line);
-            using (var builder = renderGraph.AddRasterRenderPass<LineData>("Far haze: the sky over the line", out var data))
+            using (var builder = renderGraph.AddRasterRenderPass<LineData>("Far haze: the sky over the line", out var data, file: nameof(CloudFeature)))
             {
                 data.material = material;
                 data.flash = SkyParts.FlashNow;
@@ -482,7 +500,7 @@ public class CloudFeature : ScriptableRendererFeature
                     Parts.Draw(ctx.cmd, d.material, LinePass, null, false, d.flash, d.everyMix);
                 });
             }
-            using (var builder = renderGraph.AddUnsafePass<ReadData>("Far haze: read back", out var data))
+            using (var builder = renderGraph.AddUnsafePass<ReadData>("Far haze: read back", out var data, file: nameof(CloudFeature)))
             {
                 data.line = line;
                 builder.UseTexture(drawn, AccessFlags.Read);
@@ -509,7 +527,7 @@ public class CloudFeature : ScriptableRendererFeature
         {
             var clouds = renderGraph.ImportTexture(history[1 - write]);
             var rays = renderGraph.ImportTexture(raysHistory[1 - write]);
-            using var builder = renderGraph.AddUnsafePass<HeldData>("Clouds: held still", out var data);
+            using var builder = renderGraph.AddUnsafePass<HeldData>("Clouds: held still", out var data, file: nameof(CloudFeature));
             data.rays = raysSeen;
             builder.UseTexture(clouds, AccessFlags.Read);
             builder.UseTexture(rays, AccessFlags.Read);
@@ -547,7 +565,7 @@ public class CloudFeature : ScriptableRendererFeature
 
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
         {
-            using var builder = renderGraph.AddUnsafePass<Data>("Clouds: none", out _);
+            using var builder = renderGraph.AddUnsafePass<Data>("Clouds: none", out _, file: nameof(CloudFeature));
             builder.AllowGlobalStateModification(true);
             builder.AllowPassCulling(false);
             builder.SetRenderFunc((Data d, UnsafeGraphContext ctx) =>
@@ -582,7 +600,7 @@ public class CloudFeature : ScriptableRendererFeature
             var latest = clouds?.Latest;
             if (latest == null) return;
             var resources = frameData.Get<UniversalResourceData>();
-            using var builder = renderGraph.AddRasterRenderPass<Data>("Clouds: over the sea", out var data);
+            using var builder = renderGraph.AddRasterRenderPass<Data>("Clouds: over the sea", out var data, file: nameof(CloudFeature));
             data.material = material;
             data.clouds = renderGraph.ImportTexture(latest);
             data.land = land;

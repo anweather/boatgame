@@ -1,5 +1,6 @@
 # The near village: open questions
 
 - Is the voice right: drier and quicker than home's? The user has not heard it.
-- After the great storm over home, nobody here says a word of it yet. Four of the twelve have family there. What do they know, and from whom?
+- What they say of the great storm over home, one line each before and after it (`+swell`, `+ruin`), is proposed: they know only what is seen from their own beach, and ask the crew the rest. Is that right?
+- What the four with family at home, and their four at home, say of a parcel sent, come, wet or lost (`+parcel...`) is proposed too.
 - It has letters of no kind of its own: what its people say is written in home's.

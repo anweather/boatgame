@@ -82,6 +82,10 @@ public sealed class KnownShores
 
     public void Changed() => Changes++;
 
+    public const float TowedWithin = 60f;
+
+    public static bool TowedOutOfSight(ThingMet m, Vector2 boat) => m.stage < ThingMet.Done && m.boat.Length > 0 && World.Distance(m.at, boat) > TowedWithin;
+
     public HashSet<string> Given()
     {
         var all = new HashSet<string>();

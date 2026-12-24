@@ -184,7 +184,34 @@ public static class Rules
         all.AddRange(MadeWay());
         all.AddRange(Lived());
         OwnBodyRun.Go(all);
+        all.AddRange(RopeHeld());
         SittingRun.Go(all);
+        return all;
+    }
+
+    public static List<float> RopeHeld()
+    {
+        var all = new List<float>();
+        for (int n = 0; n < 3; n++)
+        {
+            var r = new RopeRound();
+            RopeHolder h = null;
+            for (int k = 0; k < 4200; k++)
+            {
+                if (r.stage == RopeStage.Offers && h == null) h = r.Takes(1);
+                if (h != null)
+                {
+                    bool falls = r.stage == RopeStage.Slips && r.drop > 0f;
+                    h.left = n != 2 || !falls;
+                    h.right = h.left && !(r.stage == RopeStage.Goes && r.Slack < 0.7f);
+                    h.leans = n == 0;
+                    h.back = Mathf.Max(0.35f, h.back - h.slides / 30f);
+                    h.aside = n == 1 ? 1.2f + 0.9f * Mathf.Sin(k * 0.01f) : 0f;
+                }
+                r.Step(1f / 30f);
+                if (k % 60 == 0) all.AddRange(r.Told());
+            }
+        }
         return all;
     }
 }

@@ -1,4 +1,4 @@
-// The island tool's `big-islands list [seed]`, a world's islands over 600 m by where they lie, and `big-islands cost <key|class> [seed] [held]`: one island planned and made as the game does, everything new on, a line a step: seconds, megabytes held after it and the most seen while it ran, then its plants and their triangles near by, and (with `held`) what the memory that stays is held by. It asks nothing .NET 8 alone can answer, so the same file runs under Mono, which is what counts. One island a run, nothing beside it.
+// The island tool's `big-islands list [seed]`, a world's islands over 600 m by where they lie, and `big-islands cost <key|class> [seed] [held]`: one island planned and made as the game does, everything new on, a line a step: seconds, megabytes held after it and the most seen while it ran, then what is held once Unity has taken its share (as the raising steps let it go; the meshes are not counted) and with the eye at its landing, its plants and their triangles near by, and (with `held`) what the memory that stays is held by. It asks nothing .NET 8 alone can answer, so the same file runs under Mono, which is what counts. One island a run, nothing beside it.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -118,7 +118,7 @@ public static class BigIslandsTool
             whole += took;
             long peak = Interlocked.Read(ref most), kept = GC.GetTotalMemory(true);
             Interlocked.Exchange(ref most, kept);
-            if (took >= 0.02 || peak - kept > 4000000) Console.WriteLine(string.Format(Inv, "  {0,-22} {1,7:0.00} s  held {2,6:0} MB  most {3,6:0} MB", step, took, (kept - before) / 1e6, (peak - before) / 1e6));
+            if (took >= 0.02 || peak - kept > 4000000 || step.Contains(' ')) Console.WriteLine(string.Format(Inv, "  {0,-22} {1,7:0.00} s  held {2,6:0} MB  most {3,6:0} MB", step, took, (kept - before) / 1e6, (peak - before) / 1e6));
         }
         Console.WriteLine(string.Format(Inv, "{0} {1} {2}, radius {3:0}, reach {4:0}, {5}", p.key, p.recipe.scale, p.recipe.biome.id, p.recipe.radius, p.recipe.Reach, Type.GetType("Mono.Runtime") != null ? "Mono" : ".NET"));
         var source = MadeIslands.Use(IslandWorld.Current);
@@ -138,7 +138,6 @@ public static class BigIslandsTool
                 Said(s.GetType().Name, clock);
             }
         }).Wait();
-        over.Cancel();
         var pieces = island.Of<IslandPlantsStep.Made>().planting?.pieces ?? new List<PlantedPiece>();
         long near = 0, far = 0;
         foreach (var g in pieces.GroupBy(x => IslandPlantStand.Slot(x.kind, x.shape)))
@@ -151,9 +150,43 @@ public static class BigIslandsTool
         Console.WriteLine("  print " + PrintOf(pieces));
         if (island.Of<IslandPlantsStep.Made>().planting?.squares is { } squares) Low(squares, plan);
         foreach (var g in pieces.GroupBy(x => x.kind).OrderByDescending(g => g.Count()).Take(held ? 12 : 0)) Console.WriteLine("    " + g.Key + " " + g.Count());
+        Interlocked.Exchange(ref most, GC.GetTotalMemory(true));
+        clock.Restart();
+        Raised(island);
+        pieces = null;
+        Said("once it is raised", clock);
+        var landing = plan.planted?.landing ?? (plan.planted?.rounds.Count > 0 ? plan.planted.rounds[0].at : Vector2.zero);
+        clock.Restart();
+        island.Of<IslandPlantsStep.Made>().lowNear?.Look(landing, true);
+        island.Of<PathStonesStep.Made>().near?.Look(landing, true);
+        while (island.Of<PathStonesStep.Made>().near is { } stones && stones.Arrived(out _, out var piece)) piece?.levels.Clear();
+        Said("standing at its landing", clock);
+        over.Cancel();
         if (held) Held(island, plan, source);
         GC.KeepAlive(island);
         return 0;
+    }
+
+    static void Raised(RaisedIsland island)
+    {
+        island.layers = null;
+        island.verts = island.normals = null;
+        island.colors = null;
+        island.looks = island.overs = null;
+        var ground = island.Of<GroundStep.Made>();
+        (ground.points, ground.squares, ground.tiles, ground.tris) = (null, null, null, null);
+        (ground.farVerts, ground.farNormals, ground.farColors, ground.farLooks, ground.farOvers, ground.farTris) = (null, null, null, null, null, null);
+        var rocks = island.Of<RocksStep.Made>();
+        rocks.cut = null;
+        var of = rocks.rocks;
+        (of.verts, of.normals, of.farVerts, of.farNormals, of.colors, of.farColors, of.looks, of.farLooks, of.lichens, of.farLichens, of.tris, of.farTris) = (null, null, null, null, null, null, null, null, null, null, null, null);
+        island.Of<GroundLookStep.Made>().pathNear = null;
+        island.Of<GroundLookStep.Made>().villageMap = null;
+        island.Of<PathStonesStep.Made>().pieces = null;
+        island.Of<IslandPlantsStep.Made>().planting = null;
+        island.Of<IslandPlantsStep.Made>().low?.Raised();
+        island.standing.Clear();
+        island.standing.TrimExcess();
     }
 
     static void Low(PlantSquares squares, IslandPlan plan)

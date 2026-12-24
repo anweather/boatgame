@@ -27,6 +27,28 @@ public class NetVersionTests
     }
 
     [Test]
+    public void AFriendWithTheOldVersionReadsAShortLineAndNotEveryPartByName()
+    {
+        string sent = SameWorld.Sent(AllNew.Started(new[] { "Boat.exe" }, true));
+        string old = System.Text.Encoding.UTF8.GetString(NetVersion.Data("0.0.14", sent));
+        string said = $"The host plays version 0.0.13; this game is version {old}. Both must be the same.";
+        Assert.Less(said.Length, 110, said);
+    }
+
+    [TestCase("-all-new")]
+    [TestCase("-all-new", "-not", "talk", "animals-ashore")]
+    [TestCase("-all-new", "-not", "made-islands")]
+    [TestCase("-all-new", "-song-in-pieces", "34", "-town", "bone")]
+    [TestCase("-people", "-trade")]
+    [TestCase()]
+    public void WhatIsSentTheShortWayIsTheSameWorld(params string[] typed)
+    {
+        var given = AllNew.Given(typed);
+        Assert.AreEqual(SameWorld.Of(given), SameWorld.Read(SameWorld.Sent(given)));
+        Assert.IsNull(NetVersion.Refusal("0.0.14", SameWorld.Started(given, false), NetVersion.Data("0.0.14", SameWorld.Sent(given))));
+    }
+
+    [Test]
     public void WithNothingSwitchedOnTheDataIsTheVersionAloneAsAnOlderGameSendsIt()
     {
         CollectionAssert.AreEqual(System.Text.Encoding.UTF8.GetBytes("0.0.14"), NetVersion.Data("0.0.14", ""));

@@ -11,6 +11,23 @@ public static class LampGlow
         return paint;
     }
 
+    static readonly int TintId = Shader.PropertyToID("_Tint");
+
+    public static void Tint(Renderer glow, float bright)
+    {
+        var block = new MaterialPropertyBlock();
+        block.SetColor(TintId, new Color(1f, 1f, 1f, bright));
+        glow.SetPropertyBlock(block);
+    }
+
+    public static void Afar(ParticleSystem point, Renderer glow, Vector3 eye, Vector3 flame, Sky sky)
+    {
+        float away = (flame - eye).magnitude, bright = away < LampLight.PointFrom ? 1f : LampLight.Point(away, sky.ShapeThrough(away)) * LightsOverSea.Seen(eye, flame);
+        glow.enabled = bright > 0f;
+        point.transform.localScale = Vector3.one * (LampLight.PointSize(away, RaftLamp.GlowWide) / RaftLamp.GlowWide);
+        Tint(glow, bright);
+    }
+
     public static ParticleSystem Made(Transform root, string name, Material paint, int most)
     {
         var go = new GameObject(name);

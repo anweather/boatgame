@@ -20,6 +20,7 @@ public class WetSandBindingTests
         var dropped = new Texture2D(4, 4, TextureFormat.RGBAFloat, false, true);
         var prev = Square();
         var next = Square();
+        var cells = Square();
         var heard = new System.Collections.Generic.List<string>();
         void Hear(string message, string stack, LogType type) { if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) heard.Add(message); }
         Application.logMessageReceived += Hear;
@@ -33,6 +34,7 @@ public class WetSandBindingTests
             compute.SetVector("_Moved", new Vector4(8f, 8f, 0.1f, 1000f));
             compute.SetTexture(step, "_Prev", prev);
             compute.SetTexture(step, "_Next", next);
+            compute.SetTexture(step, "_NextCells", cells);
             WetSand.BindSeaTextures(compute, step);
             compute.Dispatch(step, 1, 1, 1);
             Assert.IsEmpty(heard, "the kernel ran without a texture it reads");
@@ -51,9 +53,11 @@ public class WetSandBindingTests
             Shader.SetGlobalVector("_SeaBedRect", keptRect);
             prev.Release();
             next.Release();
+            cells.Release();
             Object.DestroyImmediate(compute);
             Object.DestroyImmediate(prev);
             Object.DestroyImmediate(next);
+            Object.DestroyImmediate(cells);
         }
     }
 

@@ -29,7 +29,7 @@ public class BoatStandIns : MonoBehaviour
     int wholeCount = -1;
     long made = long.MinValue;
     float lookedAt = float.NegativeInfinity, countedAt = float.NegativeInfinity, keptFov = -1f, keptBias = -1f;
-    bool shown;
+    bool shown, keptLow;
     Vector3 middle;
     float size = 1f;
 
@@ -305,11 +305,13 @@ public class BoatStandIns : MonoBehaviour
     {
         var cam = Camera.main;
         float fov = cam != null ? cam.fieldOfView : 60f, bias = QualitySettings.lodBias;
-        if (Mathf.Abs(fov - keptFov) < 0.5f && Mathf.Abs(bias - keptBias) < 0.01f) return;
+        bool low = Settings.LowDetail;
+        if (Mathf.Abs(fov - keptFov) < 0.5f && Mathf.Abs(bias - keptBias) < 0.01f && low == keptLow) return;
         keptFov = fov;
         keptBias = bias;
-        float wholeTo = BoatLevels.Share(size, boat.design.wheel && ShipMade.On ? MadeShipWholeTo : BoatLevels.WholeTo, fov, bias);
-        float plainTo = Mathf.Min(BoatLevels.Share(size, BoatLevels.PlainTo, fov, bias), wholeTo * Below);
+        keptLow = low;
+        float wholeTo = BoatLevels.Share(size, StandIns.To(boat.design.wheel && ShipMade.On ? MadeShipWholeTo : BoatLevels.WholeTo, low), fov, bias);
+        float plainTo = Mathf.Min(BoatLevels.Share(size, StandIns.To(BoatLevels.PlainTo, low), fov, bias), wholeTo * Below);
         float blockTo = Mathf.Min(BoatLevels.Share(size, BoatLevels.BlockTo, fov, bias), plainTo * Below);
         group.SetLODs(new[]
         {

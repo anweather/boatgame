@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crew's chart (H10): what the crew has found and how well, kept once for the whole crew (every eye aboard adds to the same chart, in any order, to the same result) and saved. An island is charted side by side, each of its sixteen sides glimpsed from the deck, seen from aloft (the crow's nest, a hilltop, or close by), landed on or walked; the sea is known where it was sailed over; each boat's way is a line of her own, and so is each person's who is aboard none (ChartTrack, #1665), together never more than trackPointsMost points; a place's name is written once learned: heard from a person or read on a sign (NameLearned, which the talk calls), or its settlement visited; an island seen from afar, even landed on, is drawn nameless. The redraws are an event (Redrawn), and the sheet's knotted cord is tied a day's sail apart by the crew's slowest boat (Fleet). Places are kept unwrapped, near what the crew already knows (so two players a world's half apart are drawn where each sailed), so the chart runs on east and west until the crew has sailed round the world.
+// The crew's chart (H10): what the crew has found and how well, kept once for the whole crew (every eye aboard adds to the same chart, in any order, to the same result) and saved. An island is charted side by side, each of its sixteen sides glimpsed from the deck, seen from aloft (the crow's nest, a hilltop, or close by), landed on or walked; the sea is known where it was sailed over; each boat's way is a line of her own, and so is each person's who is aboard none (ChartTrack, #1665), together never more than trackPointsMost points; a place's name is written once learned: heard from a person or read on a sign (NameLearned, which the talk calls), or its settlement visited; an island seen from afar, even landed on, is drawn nameless. The redraws are an event (Redrawn), and the sheet's knotted cord is tied a day's sail apart by the crew's slowest boat (Fleet). Places are kept unwrapped, near what the crew already knows (so two players a world's half apart are drawn where each sailed), so the chart runs on east and west until the crew has sailed round the world. Version goes up whenever what ChartSaved writes of it may have changed.
 public enum Charted : byte
 {
     Unseen,
@@ -72,10 +72,44 @@ public sealed partial class Chart
     public readonly List<ChartTrack> tracks = new();
     public readonly SortedDictionary<int, ChartPlace> visited = new();
     public readonly ChartSpan span = new();
-    public float crewX;
-    public bool round, whole;
+    public bool whole;
     public float westMost = float.MaxValue, eastMost = float.MinValue;
-    public AskBoat slowest = AskBoat.Raft;
+    public int Version { get; private set; }
+
+    float crewAt;
+    bool sailedRound;
+    AskBoat slowestBoat = AskBoat.Raft;
+
+    public float crewX
+    {
+        get => crewAt;
+        set
+        {
+            if (crewAt != value) Version++;
+            crewAt = value;
+        }
+    }
+
+    public bool round
+    {
+        get => sailedRound;
+        set
+        {
+            if (sailedRound != value) Version++;
+            sailedRound = value;
+        }
+    }
+
+    public AskBoat slowest
+    {
+        get => slowestBoat;
+        set
+        {
+            if (slowestBoat != value) Version++;
+            slowestBoat = value;
+        }
+    }
+
     public readonly SortedDictionary<long, string> learned = new();
 
     public readonly SortedDictionary<long, ChartSeen> seen = new();
@@ -121,6 +155,7 @@ public sealed partial class Chart
         long key = KeyOf(plan.centre);
         if (learned.TryGetValue(key, out var had) && string.CompareOrdinal(had, name) <= 0) return true;
         learned[key] = name;
+        Version++;
         if (islands.TryGetValue(key, out var island)) island.named = true;
         return true;
     }
@@ -202,6 +237,7 @@ public sealed partial class Chart
         var at = Unwrapped(where);
         Sea(at);
         var track = TrackOf(boat, false) ?? NewTrack(boat, false);
+        if (track.kind != kind) Version++;
         track.kind = kind;
         Went(track, at);
         Span();
@@ -225,12 +261,14 @@ public sealed partial class Chart
     {
         var track = new ChartTrack { of = of, afoot = afoot };
         tracks.Add(track);
+        Version++;
         return track;
     }
 
     void Went(ChartTrack track, Vector2 at)
     {
         if (!track.Mark(at, settings, out var point)) return;
+        Version++;
         Take(point.x, point.y, 0f);
         int points = 0;
         var longest = track;
@@ -254,6 +292,7 @@ public sealed partial class Chart
         }
         old.of = boat;
         old.kind = kind;
+        Version++;
         return true;
     }
 
@@ -301,6 +340,7 @@ public sealed partial class Chart
         var at = Unwrapped(new Vector2(place.x, place.y));
         var kept = new ChartPlace { key = place.key, x = Mathf.RoundToInt(at.x), y = Mathf.RoundToInt(at.y), city = place.city, name = place.name };
         visited[place.key] = kept;
+        Version++;
         var plan = Under(at, settings.landedWithin * 4f);
         if (plan != null)
         {
@@ -316,13 +356,14 @@ public sealed partial class Chart
     {
         if (whole) return false;
         var at = new Vector2(NearKnown(where.x), where.y);
-        if (what != SeenFar.Mast && Under(at, settings.nameWithin) is { } plan)
+        if (what is (SeenFar.Smoke or SeenFar.Isle) && Under(at, settings.nameWithin) is { } plan)
         {
             var island = Island(plan, at);
             if (island.Best == Charted.Unseen) Raise(island, World.Offset(plan.centre, new Vector2(crewX, at.y)), settings.deckFacing, Charted.Glimpsed);
         }
         var mark = new ChartSeen(Mathf.RoundToInt(at.x), Mathf.RoundToInt(at.y), what);
         bool added = seen.TryAdd(KeyOf(where), mark);
+        if (added) Version++;
         Take(mark.x, mark.y, 0f);
         Span();
         return added;
@@ -391,10 +432,11 @@ public sealed partial class Chart
             named = learned.ContainsKey(key),
         };
         islands[key] = island;
+        Version++;
         return island;
     }
 
-    static void Raise(ChartedIsland island, Vector2 toward, float facing, Charted level)
+    void Raise(ChartedIsland island, Vector2 toward, float facing, Charted level)
     {
         float least = Mathf.Cos(facing * Mathf.Deg2Rad);
         float length = toward.magnitude;
@@ -403,6 +445,7 @@ public sealed partial class Chart
             if (island.sides[s] >= level) continue;
             if (facing < 180f && length > 0f && (toward.x * sideX[s] + toward.y * sideY[s]) / length < least) continue;
             island.sides[s] = level;
+            Version++;
         }
     }
 
@@ -416,7 +459,9 @@ public sealed partial class Chart
             {
                 float dx = (i + 0.5f) * cell - at.x, dy = (j + 0.5f) * cell - at.y;
                 if (dx * dx + dy * dy > reach * reach) continue;
-                if (sea.Add(CellKey(i, j))) Take((i + 0.5f) * cell, (j + 0.5f) * cell, cell * 0.5f);
+                if (!sea.Add(CellKey(i, j))) continue;
+                Version++;
+                Take((i + 0.5f) * cell, (j + 0.5f) * cell, cell * 0.5f);
             }
     }
 
@@ -437,7 +482,12 @@ public sealed partial class Chart
         if (eastMost - westMost >= World.Around) round = true;
     }
 
-    public void Span() => span.Fit(this);
+    public void Span()
+    {
+        var was = (span.step, span.joined, span.redraws);
+        span.Fit(this);
+        if (was != (span.step, span.joined, span.redraws)) Version++;
+    }
 
     public void Recount()
     {

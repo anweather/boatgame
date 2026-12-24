@@ -5,6 +5,10 @@ numbers, no recordings but under `-sound-3`, below (`Noise`: `Maker`, `Loop`, `O
 The user has judged some of it by ear in play (B80, B190, S03, E1338); the other levels are sane by number only. It has been pictured and measured beside real
 recordings with no Unity (T179, `../../../../../docs/research/sound/first-look.md`).
 
+**When the speakers change** (a headset pulled out, `SoundAgain`): Unity loses every clip a script made and stops all that plays. With `-ears` each loop is given again from its kept samples
+(`LoopsHeld.GivenAgain`) and the short sounds get new clips (`OneShots.Again`), half a second after the last change; the voices' taps are made anew (`NetVoice.SpeakersChanged`). The town's sounds (`TownSound`)
+and the game without `-ears` stay silent until the next start. A new sound that keeps its own clip must take part.
+
 **The recipes are plain sums (T179):** every sound's recipe (its name, length, seed and sum, `SoundRecipe` in `Maker.cs`)
 and the levels and pitches the owners turn it by are in plain files Unity and the core both compile: `SeaRecipes`
 (`SeaSound`'s), `DeedRecipes` (`DeedSound`'s), `WorldRecipes` (`WorldSound`'s, the surf's crash in `SurfHeard`),
@@ -169,8 +173,15 @@ into one of 26 clips that go round (`TouchSounds`; 3.4 MB, and the bank 11 MB as
 `../../../../../docs/research/sound/223.md`; `core/Tests.Sound/HandsAndFeetTests`. Nobody has judged it by ear.
 
 **A place that knows its wind:** `WindByShape` (plain) says from the shape round one how hard it blows there; `TownNow.air`, `over` and `from` carry it, and a town's
-sound may come with it (`air`), with the drop (`over`), by the height one stands at (`high`), or fall round one (`scattered`). A town that says none of it is as before. Only the
-walking page hands a wind over so far: `../../../../../docs/design/cities/peak/sound.md`; `core/Tests.Sound/WindByShapeTests`.
+sound may come with it (`air`), with the drop (`over`), by the height one stands at (`high`), or fall round one (`scattered`). A town that says none of it is as before. The
+walking page hands a wind over (`../../../../../docs/design/cities/peak/sound.md`), and in play `City/Game/TownInEarshot`; `core/Tests.Sound/WindByShapeTests`.
+
+**The new cities in play (brief 414):** the same `TownSound`, a list a city (`Resources/TownSound/<place>.json`), laid by `node tools/sound/in-play/lay.mjs <place>` from its web page's
+clips and `tools/sound/in-play/<place>.json`, never by hand. `TownHeard` may say more than rooms: `reach`, `grey` (a cloud round one: nothing far is heard), `lit` and `light`, `gone` and
+`stirred` (the lift); a cave `comes` (each sound by its open ways and never through the rock: `LandPlan/Hollow/WaysHeard`, on a worker), `close` and `draught` (`City/Game/Hollow/HollowHeard`);
+the city under the sea `ears`, how much of the water lies on each (`LandPlan/Deep/DeepEars`, `City/Game/Deep/DeepHeard`), in place of the plain dulling under water. A clip is held only while heard (`TownBank`), cut on a worker, streamed when a second or longer: never unpack a bank on the main thread. `TownHeard.Outside` says how much
+of the sea, the open wind and the sky reaches such a place; `TownHeard.Under` what a step falls on. Hear it with no Unity: `node tools/sound/in-play/hear.mjs [place] [spot] [--out <folder>]`;
+levels, sides, clips and memory: `node --test tools/sound/in-play/in-play.test.mjs`. What to listen for: `../../../../../docs/design/studies/414-the-cities-heard/README.md`.
 
 ## As a module (R25)
 
@@ -414,3 +425,8 @@ of its own and `DeedSound` no flap or fill: `SeaByEarSound` (Unity, thin) reads 
 - Hear it with no Unity: `soundrender sea-by-ear <folder> <wavs> <-sound-3's banks as WAVs> [only=8-gale]` sails the game's own raft and ship through
   eight places, each now, before and new. `core/Tests.Sound/SeaByEarTests`. The rounds, the numbers and what is unsure:
   `../../../../../docs/research/sound/the-sea-by-ear.md`. Nobody has heard it.
+
+**The deep by ear (brief 336, nothing in the game plays it yet):** `DeepHearing` says what is left of each sound at a depth, an hour and a distance, `DeepRecipes` makes the sounds no free recording was found for, `ReefSpeaks`
+the reef people's sayings as notes for `ReefHum`. `docs/design/cities/deep/sound.md` says what plays where; `node tools/deep-by-ear/rules.mjs` after a change to `DeepHearing`.
+
+**The third note (`-the-third-note` beside `-the-deep`, briefs 351 and 390):** `ThirdVoices` runs its throats live on the listener (`ThirdPlayed`, put there after `UnderEar` by `ThirdListener`) from what the city tells `ThirdEar`; `ThirdTone` is one throat's wave. The rules are in `LandPlan/Deep` (`ThirdNote`, `ThirdNoteLeft`, `ThirdKeeping`, `ReefChord`, `DeepHearing`): the city may not use this module. `docs/design/studies/390-the-third-note-in-the-game/`; `node tools/third-note/rules.mjs` after a change to the sums.

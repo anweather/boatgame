@@ -78,14 +78,26 @@ public sealed class AshoreLife
 
     public const float NestWithin = 1.3f;
 
+    public void LetGoOfTheGone(in AshoreNow now, AshoreTrack crew)
+    {
+        foreach (var by in held)
+        {
+            if (hands[by.who].HasValue) by.missed = now.clock;
+            if (!by.Holds || by.deed == AshoreDeed.Nipped || !AshoreTrack.HasLeft(now.clock, by.missed, by.since)) continue;
+            var at = Pose(by.herd, by.k, now, crew).at;
+            by.LetGo(now.clock, new Vector2(at.x, at.z));
+        }
+    }
+
     public bool Told(in AshoreTold told)
     {
         if (told.herd < 0 || told.herd >= herds.Count || told.which < 0 || told.which >= herds[told.herd].count) return false;
         var by = HeldOf(told.herd, told.which);
+        int who = AshoreTrack.Seat(told.who);
         var geese = herds[told.herd] as WalkingHerd;
         if (!told.take)
         {
-            if (by == null || !by.Holds || by.who != told.who) return false;
+            if (by == null || !by.Holds || by.who != who) return false;
             by.LetGo(told.clock, told.at);
             if (by.deed == AshoreDeed.Egg && geese != null && (told.at - geese.nest).magnitude < NestWithin)
             {
@@ -94,7 +106,7 @@ public sealed class AshoreLife
             }
             return true;
         }
-        if (by != null && by.Holds && by.deed != AshoreDeed.Nipped && (by.since < told.clock || by.since == told.clock && by.who <= told.who)) return false;
+        if (by != null && by.Holds && by.deed != AshoreDeed.Nipped && (by.since < told.clock || by.since == told.clock && by.who <= who)) return false;
         bool another = by != null && by.deed == AshoreDeed.Egg;
         if (told.deed == AshoreDeed.Egg)
         {
@@ -102,7 +114,7 @@ public sealed class AshoreLife
             if (!(another && by.Holds)) geese.eggs--;
         }
         if (by != null) held.Remove(by);
-        held.Add(new AshoreHeld { herd = told.herd, k = told.which, who = told.who, deed = told.deed, since = told.clock });
+        held.Add(new AshoreHeld { herd = told.herd, k = told.which, who = who, deed = told.deed, since = told.clock });
         return true;
     }
 
