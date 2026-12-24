@@ -35,6 +35,7 @@ public sealed class TownInWorld : MonoBehaviour
         public TownIsle isle;
         public MadePlace place;
         public TownLift.Shapes lift;
+        public KitMesh[] wings;
     }
 
     static Task<Opened> opening;
@@ -52,6 +53,7 @@ public sealed class TownInWorld : MonoBehaviour
     IEnumerator<int> laying;
     OverTheEdge edge;
     TownLift lift;
+    WingsInPlay wings;
     Bollard post;
     float nextLit, laidFrom, dark;
     static GUIStyle named;
@@ -103,7 +105,7 @@ public sealed class TownInWorld : MonoBehaviour
     {
         var town = TownKept.Read(file, () => GameClock.WorkerSeconds, TownHandsInWorld.On);
         var place = PlaceList.All.First(p => p.key == town.key);
-        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place) };
+        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place), wings = place.wings != null ? WingsDrawn.Shapes() : null };
     }
 
     public static readonly WeatherCells.Local FairEvening = new() { humidity = 0.46f, tops = 0.2f, high = 0.3f, mid = 0.12f, cirrus = 0.55f };
@@ -167,8 +169,7 @@ public sealed class TownInWorld : MonoBehaviour
         var o = opening.Result;
         transform.position = o.corner;
         (start, land, isle) = (o.town.start, o.town.land, o.isle);
-        Arriving = StartsHere;
-        dark = Arriving ? 1f : 0f;
+        dark = (Arriving = StartsHere) ? 1f : 0f;
         edge = new OverTheEdge(o.place.lostUnder);
         if (o.lift != null)
         {
@@ -177,6 +178,7 @@ public sealed class TownInWorld : MonoBehaviour
             lift.Begin(o.lift);
         }
         TownUpon.Begin(transform);
+        if (o.wings != null) (wings = gameObject.AddComponent<WingsInPlay>()).Begin(o.place.wings, PlaceRocks.Mountain(TownSpots.Of(o.place.key).Value), middle, land.size * 0.5f, o.wings);
         TownWalk.Here = InTown;
         TownWalk.Ground = at => land.Height(at.x - Corner.x, at.z - Corner.z) + Corner.y;
     }
@@ -185,8 +187,7 @@ public sealed class TownInWorld : MonoBehaviour
     {
         if (Instance != this) return;
         Instance = null;
-        TownWalk.Here = null;
-        TownWalk.Ground = null;
+        (TownWalk.Here, TownWalk.Ground) = (null, null);
         if (Sounds.LandBetween == LandBetween) Sounds.LandBetween = null;
     }
 
@@ -200,7 +201,7 @@ public sealed class TownInWorld : MonoBehaviour
     {
         nextFooting = GameClock.Next(LooksEvery);
         var s = LandCrew.Mine;
-        if (s == null || !InTown(s.transform.position)) return;
+        if (s == null || WingHeld.Aloft || !InTown(s.transform.position)) return;
         Sounds.LandBetween ??= LandBetween;
         if (s.Aboard) return;
         var at = s.transform.position - Corner;
@@ -214,6 +215,7 @@ public sealed class TownInWorld : MonoBehaviour
 
     void Edge()
     {
+        if (WingHeld.Aloft || wings != null && wings.Falls) return;
         var s = LandCrew.Mine;
         if (s != null && !Arriving) TownUpon.Edge(s);
         if (s == null || Arriving || lift != null && lift.Rides || !edge.Falls && (s.Aboard || !Laid || !InTown(s.transform.position))) return;
@@ -240,8 +242,8 @@ public sealed class TownInWorld : MonoBehaviour
     void OnGUI()
     {
         using var cost = Cost.Of("TownInWorld.OnGUI");
-        float shut = Mathf.Max(dark, Mathf.Max(edge.Dark, TownUpon.Dark));
-        bool falls = edge.Falls || TownUpon.Falls;
+        float shut = Mathf.Max(dark, Mathf.Max(edge.Dark, Mathf.Max(TownUpon.Dark, wings != null ? wings.Dark : 0f)));
+        bool falls = edge.Falls || TownUpon.Falls || wings != null && wings.Falls;
         if (shut <= 0f || Event.current.type != EventType.Repaint) return;
         GUI.color = falls ? new Color(Grey, Grey, Grey * 1.04f, shut) : new Color(0f, 0f, 0f, dark);
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);

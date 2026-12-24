@@ -77,6 +77,7 @@ public partial class PauseMenu
             newHome = NewHomeKept.Saved,
             carried = AboardKept.Saved,
             ruin = RuinKept.Saved,
+            wings = WingHeld.Saved,
             shores = ShoresKept.Saved,
             chafedLines = ChafedSheets.Lines.Saved(),
         };
@@ -138,7 +139,7 @@ public partial class PauseMenu
             save.aboardShip = s.boat != null && OwnRafts.Instance != null && s.boat == OwnRafts.Instance.ship;
             save.aboardBoat = s.Aboard ? BoatKey(s.boat) : "";
             save.feet = s.Feet;
-            save.standing = s.transform.position;
+            save.standing = WingHeld.Kept(Shared.Me, s.transform.position);
             save.yaw = s.Yaw;
         }
         if (Peers.Net.Hosting)
@@ -149,7 +150,7 @@ public partial class PauseMenu
                 bool onShip = !o.InWater && o.OnBoat != null && OwnRafts.Instance != null && o.OnBoat == OwnRafts.Instance.ship;
                 string other = !o.InWater && o.OnBoat != null ? BoatKey(o.OnBoat) : "";
                 bool aboard = (raft != null && o.OnBoat == raft || own >= 0 || onShip || other.Length > 0) && !o.InWater;
-                save.crew.Add(new SaveGame.CrewPlace { id = CrewId(o), aboard = aboard, feet = aboard ? o.Place : Vector3.zero, standing = aboard ? Vector3.zero : o.Feet, yaw = o.LookYaw, ownRaft = own, onShip = onShip, boat = other });
+                save.crew.Add(new SaveGame.CrewPlace { id = CrewId(o), aboard = aboard, feet = aboard ? o.Place : Vector3.zero, standing = aboard ? Vector3.zero : WingHeld.Kept(o.Who, o.Feet), yaw = o.LookYaw, ownRaft = own, onShip = onShip, boat = other });
             }
         SaveBoats(save);
         crewToCome.Into(save);

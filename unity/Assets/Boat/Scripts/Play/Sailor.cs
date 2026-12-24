@@ -71,7 +71,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public bool Hanging => HangingOn != null;
 
-    public bool HandsEmpty => Carrying == 0 && !Laden[0] && !Laden[1] && Holding[0] == null && Holding[1] == null;
+    public bool HandsEmpty => !WingHeld.Carries && Carrying == 0 && !Laden[0] && !Laden[1] && Holding[0] == null && Holding[1] == null;
 
     public Handle LookingAt { get; private set; }
 
@@ -397,7 +397,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public Vector2 Moving { get; private set; }
     public int Carrying { get; set; }
-    public bool CarriesLoose => Carrying != 0 || Laden[0] || Laden[1];
+    public bool CarriesLoose => WingHeld.Carries || Carrying != 0 || Laden[0] || Laden[1];
     public float Hauls { get; set; } = 1f;
     public float Going { get; private set; } = 1f;
     public float RunsBy => OwnWalk.RunsBy(Numbers, Running, CarriesLoose);

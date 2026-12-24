@@ -51,6 +51,11 @@ public class CloudFeature : ScriptableRendererFeature
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
         if (material == null || !theSky.Here) return;
+        if (theSky.InScene.eyeInTheWhite && renderingData.cameraData.cameraType == CameraType.Game)
+        {
+            renderer.EnqueuePass(none);
+            return;
+        }
         if (renderingData.cameraData.cameraType == CameraType.Game)
         {
             pass.material = material;

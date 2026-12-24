@@ -1,10 +1,10 @@
 using System;
 using UnityEngine;
 
-// The air a wing of sailcloth flies in (brief 334): the wind the game hands in, stronger with height as it is over a true sea; what a sunlit wall draws up to itself of an evening (breath, near wall); pushed up before a slope or a cliff and falling behind one; rising under a thick cloud and within it, sinking beside it; and shaking a wing's one side more than the other only near and in the cloud. All of it lies fixed in the world by its seed: hidden, never rolled. The ground, the cloud's thickness (0 to 1) and its top are asked of whoever draws them.
+// The air a wing of sailcloth flies in (brief 334): the wind the game hands in, stronger with height as it is over a true sea, and quieter over the cloud by as much as one says (quiet); what a sunlit wall draws up to itself of an evening (breath, near wall); pushed up before a slope or a cliff and falling behind one; rising under a thick cloud and within it, sinking beside it; and shaking a wing's one side more than the other only near and in the cloud. All of it lies fixed in the world by its seed: hidden, never rolled. The ground, the cloud's thickness (0 to 1) and its top are asked of whoever draws them.
 public sealed class WingAir
 {
-    public const float ByHeightPower = 0.143f, Told = 10f, Lowest = 2f, Gradient = 600f;
+    public const float ByHeightPower = 0.143f, Told = 10f, Lowest = 2f, Gradient = 600f, QuietBy = 400f;
     public const float SlopeShare = 0.62f, SlopeReach = 190f, LeeShare = 0.45f, BlockDeep = 50f;
     public const float UnderCloud = 1.9f, BesideCloud = 0.9f, FeltUnder = 420f, InCloud = 1.5f, SinksWithin = 2.1f, OverCloud = 0.25f;
     public const float BreathFrom = 90f, BreathTo = 420f;
@@ -13,14 +13,14 @@ public sealed class WingAir
 
     public Func<float, float, float> ground, thick, top;
     public Vector2 wind, breath, wall;
-    public float sea, floor;
+    public float sea, floor, rough = 1f, quiet = 1f;
     public int seed;
 
     public static float ByHeight(float over) => Mathf.Pow(Mathf.Clamp(over, Lowest, Gradient) / Told, ByHeightPower);
 
     public Vector2 Blows(Vector3 p)
     {
-        float more = ByHeight(p.y - sea), dx = p.x - wall.x, dz = p.z - wall.y, near = 1f - ClothWing.Smooth(BreathFrom, BreathTo, Mathf.Sqrt(dx * dx + dz * dz));
+        float more = ByHeight(p.y - sea) * Mathf.Lerp(1f, quiet, ClothWing.Smooth(floor - 100f, floor + QuietBy, p.y)), dx = p.x - wall.x, dz = p.z - wall.y, near = 1f - ClothWing.Smooth(BreathFrom, BreathTo, Mathf.Sqrt(dx * dx + dz * dz));
         return new Vector2(wind.x * more + breath.x * near, wind.y * more + breath.y * near);
     }
 
@@ -61,6 +61,6 @@ public sealed class WingAir
     {
         float within = Within(p), under = ClothWing.Smooth(floor - FeltUnder, floor, p.y) * (1f - within) * (p.y < floor ? 1f : 0f), a = seed * 0.37f;
         float shakes = 0.5f * Mathf.Sin(p.x / 61f + p.z / 83f + a) + 0.3f * Mathf.Sin(p.z / 29f - p.y / 23f + a * 2.1f) + 0.2f * Mathf.Sin(p.x / 13f + p.y / 17f + a * 3.7f);
-        return shakes * (ShakesWithin * within + ShakesUnder * under);
+        return rough * shakes * (ShakesWithin * within + ShakesUnder * under);
     }
 }

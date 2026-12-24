@@ -121,6 +121,7 @@ public sealed class MadePlace
     public Func<MadePlace, MadePlace> inPlay;
     public PlaceLift lift;
     public PlaceChair chair;
+    public PlaceWings wings;
     public Vector3[] eyes;
     public bool aloft;
     public Func<IEnumerable<PlaceStir>> stirs;

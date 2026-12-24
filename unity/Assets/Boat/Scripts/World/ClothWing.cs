@@ -128,7 +128,7 @@ public sealed class ClothWing
             at += on * dt;
             at.y = surface + Head - 0.12f;
             steps += on.magnitude * dt / 0.9f;
-            if (new Vector2(on.x, on.z).magnitude < SkimEnds) Ends(WingEnd.RanTheWaves);
+            if (fast <= 1f || new Vector2(on.x, on.z).magnitude < SkimEnds) Ends(WingEnd.RanTheWaves);
             return;
         }
         if (stage != WingStage.Aloft || at.y - Head > surface) return;

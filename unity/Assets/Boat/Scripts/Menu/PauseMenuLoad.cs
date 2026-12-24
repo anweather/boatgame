@@ -138,6 +138,7 @@ public partial class PauseMenu
         NewHomeKept.Loaded = save.newHome;
         AboardKept.Loaded = save.carried;
         RuinKept.Loaded = save.ruin;
+        WingHeld.Loaded = save.wings;
         ShoresKept.Loaded = save.shores;
         ChafedSheets.Load(save.chafedLines);
         if (!IceBreaks.Read(save.IceKept ? save.ice : "")) Debug.Log("SAVE the broken ice would not read: none kept");

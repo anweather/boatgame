@@ -193,6 +193,7 @@ IslandMaker/City/Grounds/PlaceLift.cs
 IslandMaker/City/Grounds/PlaceMoment.cs
 IslandMaker/City/Grounds/PlacePeople.cs
 IslandMaker/City/Grounds/PlaceStir.cs
+IslandMaker/City/Grounds/PlaceWings.cs
 IslandMaker/City/Grounds/QuarterWear.cs
 IslandMaker/City/Grounds/RookeryCliff.cs
 IslandMaker/City/Grounds/SettlementGround.cs
@@ -756,5 +757,11 @@ World/VoiceRoom.cs
 World/WaterFaces.cs
 World/WhaleHeard.cs
 World/WingAir.cs
+World/WingCarry.cs
+World/WingDay.cs
+World/WingFlight.cs
+World/WingHeld.cs
+World/WingRound.cs
+World/WingSeen.cs
 World/WordsKept.cs
 World/World.cs

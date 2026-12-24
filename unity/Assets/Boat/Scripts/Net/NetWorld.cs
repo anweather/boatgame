@@ -118,6 +118,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void NewHomeText(string text) => NewHomeTextRpc(text);
     public void AboardText(string text) => AboardTextRpc(text);
     public void RuinText(string text) => RuinTextRpc(text);
+    public void WingsText(string text) => WingsTextRpc(text);
+    public void WingAsked(int deed, int wing, Vector3 at, float yaw) => WingAskedRpc(deed, wing, at, yaw);
     public void Patches(byte[] message) => PatchesRpc(message);
     public void PatchesAsk() => PatchesAskRpc();
     public void PatchDeed(int deed, Vector3 local, float reach) => PatchDeedRpc(deed, local, reach);
@@ -271,6 +273,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.NotServer)]
     public void RuinTextRpc(string text) => RuinKept.Told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void WingsTextRpc(string text) => WingHeld.Told?.Invoke(text);
+
+    [Rpc(SendTo.Server)]
+    public void WingAskedRpc(int deed, int wing, Vector3 at, float yaw, RpcParams rpc = default) => WingHeld.Asked?.Invoke((int)rpc.Receive.SenderClientId, (WingHeld.Deed)deed, wing, at, yaw);
 
     [Rpc(SendTo.NotServer)]
     public void ChartTextRpc(string text)
