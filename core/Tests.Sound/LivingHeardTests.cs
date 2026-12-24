@@ -16,6 +16,7 @@ public class LivingHeardTests
         public float Reach => 30f;
         public float Hour { get; set; } = 9f;
         public float RainWithin { get; set; } = float.PositiveInfinity;
+        public bool OwnBeasts { get; set; }
         public readonly List<LivingThing> things = new();
         public readonly List<LivingSoul> souls = new();
         public IReadOnlyList<LivingThing> Things => things;
@@ -105,6 +106,9 @@ public class LivingHeardTests
         var far = crows.Where(s => s.who == LivingHeard.FirstBeast + 6).ToArray();
         Assert.Greater(far.Length, 2);
         foreach (var answer in far) Assert.IsTrue(crows.Any(c => c.who == LivingHeard.FirstBeast && answer.when - c.when is > 2.0 and < 4.0), "an answer comes after a call");
+        yard.OwnBeasts = true;
+        CollectionAssert.IsEmpty(Heard(yard, 1000.0, 1200.0, 0.1).Where(s => s.clip is "cock" or "hens" or "dog"), "where the animals themselves are heard, no other cock");
+        yard.OwnBeasts = false;
         yard.Hour = 13f;
         Assert.IsEmpty(Heard(yard, 1000.0, 1200.0, 0.1).Where(s => s.clip == "cock"));
     }

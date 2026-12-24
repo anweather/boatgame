@@ -420,7 +420,7 @@ public class AshoreLifeTests
             {
                 float U(int k) => Seeded.Unit(n, k);
                 var body = new AshoreBody();
-                AshoreShapes.Put(body, new AshorePose { kind = kind, up = new Vector3(U(1) - 0.5f, 1f, U(2) - 0.5f), facing = U(3) * 6f, size = 1f, tint = U(4), stride = U(5) * 9f, go = U(6) * 2f, climb = U(7) - 0.5f, bow = U(8) * 2f - 1f, look = U(9) - 0.5f, rest = U(10), wings = U(11), beat = U(12) * 9f, roll = U(13) - 0.5f, own = U(14) }, new Vector3(0f, 1f, n % 2 == 0 ? 3f : 60f));
+                AshoreShapes.Put(body, new AshorePose { kind = kind, up = new Vector3(U(1) - 0.5f, 1f, U(2) - 0.5f), facing = U(3) * 6f, size = 1f, tint = U(4), stride = U(5) * 9f, go = U(6) * 2f, climb = U(7) - 0.5f, bow = U(8) * 2f - 1f, look = U(9) - 0.5f, rest = U(10), wings = U(11), beat = U(12) * 9f, roll = U(13) - 0.5f, own = U(14), fore = U(15), hind = U(16), paw = U(17), heard = U(18), lies = (int)(U(19) * 8.99f) - 4 }, new Vector3(0f, 1f, n % 2 == 0 ? 3f : 60f));
                 Assert.Greater(body.Tris, 0);
                 Assert.Less(body.Tris, 700, kind.ToString());
                 for (int i = 0; i < body.corners; i++)

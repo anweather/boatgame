@@ -620,6 +620,7 @@ Sky/SunsDisc.cs
 Sky/Swells.cs
 Sky/WorldRadius.cs
 Sound/BeastRecipes.cs
+Sound/BeastTakes.cs
 Sound/BoatFelt.cs
 Sound/BodyHeard.cs
 Sound/CliffRecipes.cs

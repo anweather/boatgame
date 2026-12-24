@@ -16,6 +16,8 @@ You wake on your back on a small island, with a crab looking at you and a thread
 
 *The village*
 - Twenty-four people live there. They have work by day, walk home at dusk and sit by the fire in the evening. They step aside for you.
+- They keep animals. An old yellow dog lies across the dock and does not get up for you: hold an empty hand on him, then the other one too. There are hens, two goats on ropes, a pig, and a cat who belongs to nobody. Farms on other islands have theirs.
+- A crew that is slow to its ship may find that the village has put something by. Look low on the board.
 - Raise an empty hand to somebody a few steps away. They hum, and what they say is written beside them. They do not say the same thing twice in an evening.
 - They know the weather. In a shower the mats and the fish come in and everybody goes under a roof, in fog the lamps are lit by day, and before a great storm the gong sounds and every door is barred.
 - By the way up from the dock hangs a board with jobs on it. Take a slip, bring what it asks for, lay it on the mat, and there are coins in the dish. The stall sells you a sail, and later a rack and a shelter for the raft.

@@ -5,7 +5,7 @@ asks 10.8
 boatplan 23.6
 boats 23.3
 chart 26.3
-city 10.0
+city 9.8
 citykind 0.0
 citykindfaces 83.7
 crossing 40.6

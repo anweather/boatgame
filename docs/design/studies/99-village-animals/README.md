@@ -3,6 +3,24 @@
 The home village's animals and what the nine peoples' farms keep. Worked out from the seed, the day, the clock and the people's own day; drawn by the
 kit bench from where a person stands. **None of it has been run by Unity**: it compiles as Unity would. The bench's sea, sky, light and ground are stand-ins.
 
+## The second look
+
+![the dog's ways of lying, before and after](dog-lies.jpg)
+
+- **How he lies:** curled until 7:36, on a hip with the chin on a paw until 11:24, flat on his side until 14:48, on the other hip until 16:12, then like a sphinx.
+  Between two he gets up, scratches and lies down again. At his own door and out of the rain he is curled. The dock is in the sun until about 16:30.
+- **How one body does it:** a spine that bends and rolls under one coat (`AshoreShapes.Lays`), for the dog, the cat, the pig and the sheep. The goats fold their
+  forelegs under them and lie along a slope, not up it.
+- **Where the others are:** each hen has her own place on a pole beside the house and her own hollow in the dust; one goat stands on her hind legs at the weaver's flowers;
+  the other goes up on the old man's bench when nobody sits on it (12:38 on a fair day), and both stand in what shade their ropes reach at noon.
+- **A hand on the dog:** one, and he looks round and his tail beats the boards; two (one friend's, or two friends' one each), and after a second and a half he rolls on his
+  back and a hind leg runs. Let go, and he waits five seconds for more.
+- **What is heard** is from free recordings (`unity/Assets/Resources/BeastSound/CREDITS.md`). What is made of wood and noise, and why: `docs/research/sound/beasts/README.md`.
+- **Real ones looked at:** only photographs of dogs curled and lying like a sphinx; the photograph sites turned the rest away. Village dogs, fowl and goats are from what is known of them.
+
+`second.jpg` is the set the last strangers' words were mended by; `pet-two.gif`, `scratch.gif`, `goat-rears.gif` and `getting-up.gif` are the new films. The other films show the first
+round's bodies.
+
 ## Whose each is, and why
 
 | Animal | Whose | From the people's pages |

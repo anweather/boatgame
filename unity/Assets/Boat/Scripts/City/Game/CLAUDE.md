@@ -80,12 +80,21 @@ whoever stands by, `StormTakes` what the sea takes off the low sand and where it
   a branch that puts one elsewhere at once: send it (`Beasts.Send`, an errand that begins where it stands and ends where its day has it).
 - **What is learnt, four times a second of the world's clock:** the step out of a body's way, how far the dog has got up (`dogOut`, seconds into getting up, walking and
   sitting, run backward to lie down again). Both go toward a target and forget how they began, so two machines agree and a late joiner starts at the target.
+- **How each lies:** `BeastStay.lies` and `AshoreShapes.Lays` (like a sphinx, on a hip with the chin on a paw, flat on a side, curled, on the back; below nought the other
+  side round). The dog's is by the hour (`LiesBy`), with a scratch between two; `BeastDay.sleeps` is a kind's own. Look at a change from above, the side and the nose in a second:
+  `tools/kit-bench/Bodies` (its first line says how).
+- **Perched:** a stay off the ground (`BeastStay.perched`: a hen's own place on the pole, the goat on the old man's bench, the cat's roof) is not pushed aside by a body.
+- **A hand on the dog:** `Petted`, one grip a person with how many of their hands; `belly` and `fond` go toward a target like `dogOut`. The holder says it again every 1.2 s,
+  so one who joins late sees it. Two hands, one friend's or two friends' one each, and he rolls over.
+- **Called from their day:** the loose goat is fetched by Neth when his day has room (`Fetched` lays his stays again), else she walks home at dusk; a fish is taken away by the
+  keeper of the loose things when it is eaten (`Eaten`).
 - **The signs:** hens under a house (`RainSoon`), goats down by day (`WindSoon`), the dog at the dock's end (`SailsWatched`). They must stay true: nothing else
   may put a hen under a house or a goat down by day (`VillageBeastsTests`).
 - **Sent:** a hand's taking and letting go, and how often somebody has visited the dog (`ISharedWorld.AnimalHand` with `BeastsDrawn.Place`, heard by `Shared.AnimalSaid`).
   Visits are kept a player and a world (`GameFolder`, `dog.visits.<seed>`).
 - **Drawn:** `BeastsDrawn`, one mesh a place on `LowWork`, `Look/AshoreShapesYard` and the wild animals' shader; the scene part must be laid again once for `VillagePeople.beastLook`.
 - **Seen without Unity:** the kit bench's `--beasts`; `docs/design/studies/99-village-animals/`.
+- **Heard:** `Crossed` says who is heard and when, `BeastSounds.Heard` how loud and how far, `Sound/BeastTakes` in which recording. Nothing is read before somebody is near, nor asked for beyond its reach. The cat mews once, at a fish.
 - **Prove a change:** `core/Tests.Integration.Islands/VillageBeastsTests`, `FarmBeastsTests`, `core/Tests.Sound/BeastVoicesTests`.
 
 ## The village talks (#1567, `-talk` with `-people`; on since D66, not compiled by Unity yet)

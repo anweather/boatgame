@@ -19,10 +19,10 @@ public static class BeastMoves
         {
             case AshoreKind.Dog:
             {
-                p.fore = 1f - S(1f, 1.9f, t);
+                p.fore = 1f - S(1.2f, 1.9f, t);
                 float slip = 0.22f * S(2.9f, 3.05f, t) * (1f - S(3.05f, 3.3f, t));
                 p.hind = Mathf.Clamp01(1f - 0.5f * S(2.5f, 2.95f, t) + slip - 0.5f * S(3.2f, 3.85f, t));
-                p.roll = p.fore * p.hind;
+                p.roll = 1f - S(0.35f, 1.25f, t);
                 p.bow = Mathf.Lerp(slept ? 1f : 0f, 0f, S(0f, 0.7f, t)) - 0.45f * S(0.5f, 0.9f, t) * (1f - S(1.8f, 2.4f, t));
                 float stretch = S(3.95f, 4.35f, t) * (1f - S(4.5f, 4.85f, t));
                 p.fore += 0.52f * stretch;
@@ -36,15 +36,15 @@ public static class BeastMoves
                 p.bow = slept ? 1f - S(0f, 0.5f, t) : 0f;
                 p.fore = 1f - S(0.4f, 1.9f, t) + 0.25f * S(0.4f, 0.8f, t) * (1f - S(1.6f, 1.9f, t));
                 p.fore = Mathf.Clamp01(p.fore);
-                p.hind = 1f - S(0.3f, 0.9f, t);
-                p.roll = p.fore * p.hind;
+                p.hind = 1f - S(0.5f, 1.1f, t);
+                p.roll = 1f - S(0.1f, 0.8f, t);
                 return;
             }
             case AshoreKind.Pig:
                 p.bow = slept ? 1f - S(0f, 0.4f, t) : 0f;
-                p.fore = 1f - S(0.35f, 1f, t);
-                p.hind = 1f - S(1.2f, 2.1f, t);
-                p.roll = p.fore * p.hind;
+                p.fore = 1f - S(0.8f, 1.35f, t);
+                p.hind = 1f - S(1.35f, 2.1f, t);
+                p.roll = 1f - S(0.1f, 0.9f, t);
                 return;
             case AshoreKind.Sheep:
                 p.hind = 1f - S(0f, 0.7f, t);
@@ -106,7 +106,7 @@ public static class BeastMoves
 
     public static AshorePose Dressed(AshoreKind kind, in BeastAt n, float t, float salt, float tint, float size)
     {
-        var p = new AshorePose { kind = kind, at = n.at, up = Vector3.up, facing = n.facing, size = size, tint = tint, beat = (t * (0.9f + 0.2f * salt) + salt * 40f) % 6283.18f };
+        var p = new AshorePose { kind = kind, at = n.at, up = Vector3.up, facing = n.facing, size = size, tint = tint, beat = (t * (0.9f + 0.2f * salt) + salt * 40f) % 6283.18f, lies = n.stay.lies };
         float slow = AshoreShapes.StrideOf(kind, false), quick = AshoreShapes.StrideOf(kind, true);
         if (n.stay.Goes)
         {
@@ -127,7 +127,7 @@ public static class BeastMoves
                 p.beat = t * 34f % 6283.18f;
                 p.go = 1f;
                 p.own = 1f;
-                p.at.y += Fowl(kind) ? 0.06f + 0.1f * Mathf.Abs(Mathf.Sin(t * 5f)) + 0.1f * S(0f, 0.4f, n.into) : 0f;
+                p.at.y += Fowl(kind) && !n.stay.leaps ? 0.06f + 0.1f * Mathf.Abs(Mathf.Sin(t * 5f)) + 0.1f * S(0f, 0.4f, n.into) : 0f;
             }
             return p;
         }
@@ -142,6 +142,9 @@ public static class BeastMoves
                 p.look *= sleeps ? 0f : 0.7f;
                 if (!ends && n.left < rises) Rising(ref p, rises - n.left, sleeps);
                 else p.facing += Lying(ref p, begun ? 60f : n.into, sleeps);
+                if (!sleeps || p.bow < 0.9f) break;
+                p.heard = 0.6f * Now(t, 7f, 0.2f, salt + 0.31f);
+                if (kind == AshoreKind.Dog && p.lies == AshoreShapes.FlatOut) p.paw = 0.3f * Now(t, 11f, 0.16f, salt + 0.57f);
                 break;
             }
             case BeastDoes.Sit:
@@ -174,9 +177,21 @@ public static class BeastMoves
                 p.own = S(0.3f, 0.45f, n.into) * S(0.15f, 0.5f, n.left);
                 p.look = 0f;
                 break;
+            case BeastDoes.Rear:
+                p.climb = S(0.1f, 1f, n.into) * S(0f, 0.8f, n.left);
+                p.bow = -0.3f * p.climb;
+                p.look = 0.35f * Mathf.Sin(t * 1.3f);
+                break;
+            case BeastDoes.Scratch:
+                p.hind = S(0f, 0.8f, n.into) * S(0f, 0.8f, n.left);
+                p.bow = -0.2f * p.hind;
+                p.look = 0f;
+                p.paw = S(0.8f, 1.2f, n.into) * S(0.8f, 1.2f, n.left) * Now(t, 1.9f, 0.8f, salt);
+                break;
             case BeastDoes.Settle:
                 p.rest = S(0f, 1.2f, n.into) * S(0f, 0.6f, n.left);
                 p.look *= 0.5f;
+                if (n.stay.perched) (p.look, p.bow) = (p.look + 1.1f * Mathf.Sin(salt * 37f), 0.22f * p.rest * Mathf.Abs(Mathf.Cos(salt * 23f)));
                 break;
         }
         return p;

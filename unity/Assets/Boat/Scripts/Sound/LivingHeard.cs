@@ -201,12 +201,15 @@ public sealed class LivingHeard
             return place.Middle + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * metres;
         }
         void One(LivingRow r, int k, Vector3 at) => Strokes(place, r, FirstBeast + k, at, ear, hour, false, default, from, to, into);
-        One(cocks, 0, Off(0, place.Reach * 0.7f));
         One(geckos, 2, Off(2, place.Reach * 0.4f));
-        One(hens, 3, Off(3, place.Reach * 0.55f));
-        One(dogs, 4, Off(4, place.Reach * 0.9f));
-        Answers(cocks, 0, 6, Off(6, place.Reach * 1.9f), 2.3);
-        Answers(dogs, 4, 7, Off(4, place.Reach * 0.9f + 230f), 2.9);
+        if (!place.OwnBeasts)
+        {
+            One(cocks, 0, Off(0, place.Reach * 0.7f));
+            One(hens, 3, Off(3, place.Reach * 0.55f));
+            One(dogs, 4, Off(4, place.Reach * 0.9f));
+            Answers(cocks, 0, 6, Off(6, place.Reach * 1.9f), 2.3);
+            Answers(dogs, 4, 7, Off(4, place.Reach * 0.9f + 230f), 2.9);
+        }
         for (int i = first; i < into.Count; i++)
         {
             var one = into[i];

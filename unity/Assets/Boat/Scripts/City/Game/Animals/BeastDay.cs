@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // One animal's day (#99): what it does where from midnight to midnight, in the village's own seconds, and the ways between, laid once for the day from the seed and the people's own day; where it is at any second is read off it (At), the same on every machine and for whoever joins late.
-public enum BeastDoes { Stand, Feed, Lie, Sleep, Sit, Beg, Crow, Eat, Lean, Settle }
+public enum BeastDoes { Stand, Feed, Lie, Sleep, Sit, Beg, Crow, Eat, Lean, Settle, Rear, Scratch }
 
 public sealed class BeastStay
 {
@@ -10,7 +10,8 @@ public sealed class BeastStay
     public BeastDoes does;
     public Vector3[] path;
     public float[] along;
-    public bool flaps, leaps;
+    public bool flaps, leaps, perched;
+    public int lies;
     public string why;
 
     public bool Goes => path.Length > 1;
@@ -33,6 +34,7 @@ public sealed class BeastDay
 
     public readonly List<BeastStay> stays = new();
     public readonly YardGround ground;
+    public int sleeps;
     float clock, facing, walked;
     Vector3 place;
 
@@ -49,16 +51,16 @@ public sealed class BeastDay
     public Vector2 Flat => new(place.x, place.z);
     public float Facing => facing;
 
-    public BeastDay Until(float to, BeastDoes does, float? faces = null, string why = null)
+    public BeastDay Until(float to, BeastDoes does, float? faces = null, string why = null, int? lies = null)
     {
         if (to <= clock) return this;
         if (faces is { } f) facing = f;
-        stays.Add(new BeastStay { from = clock, to = to, faces = facing, before = walked, does = does, path = new[] { place }, along = new[] { 0f }, why = why });
+        stays.Add(new BeastStay { from = clock, to = to, faces = facing, before = walked, does = does, path = new[] { place }, along = new[] { 0f }, why = why, lies = lies ?? (does == BeastDoes.Sleep ? sleeps : 0), perched = Mathf.Abs(place.y - ground.On(Flat).y) > 0.15f });
         clock = to;
         return this;
     }
 
-    public BeastDay For(float seconds, BeastDoes does, float? faces = null, string why = null) => Until(clock + seconds, does, faces, why);
+    public BeastDay For(float seconds, BeastDoes does, float? faces = null, string why = null, int? lies = null) => Until(clock + seconds, does, faces, why, lies);
 
     public bool Go(Vector2 to, float pace, bool flaps = false, string why = null)
     {
@@ -76,12 +78,35 @@ public sealed class BeastDay
         {
             if (k > 0)
             {
-                int parts = Mathf.CeilToInt((way[k] - way[k - 1]).magnitude / 0.4f);
-                for (int p = 1; p < parts; p++) path.Add(ground.On(Vector2.Lerp(way[k - 1], way[k], p / (float)parts)));
+                int parts = Mathf.CeilToInt((way[k] - way[k - 1]).magnitude / 0.25f);
+                for (int p = 1; p < parts; p++) Stepped(ground, path, Vector2.Lerp(way[k - 1], way[k], p / (float)parts));
+                Stepped(ground, path, way[k]);
             }
-            path.Add(ground.On(way[k]));
+            else path.Add(ground.On(way[k]));
         }
         return path;
+    }
+
+    const float Ledge = 0.22f;
+
+    static void Stepped(YardGround ground, List<Vector3> path, Vector2 to)
+    {
+        var next = ground.On(to);
+        var last = path[path.Count - 1];
+        if (Mathf.Abs(next.y - last.y) > Ledge)
+        {
+            bool up = next.y > last.y;
+            Vector2 low = up ? new Vector2(last.x, last.z) : to, high = up ? to : new Vector2(last.x, last.z);
+            float half = (next.y + last.y) * 0.5f, top = Mathf.Max(next.y, last.y);
+            for (int k = 0; k < 8; k++)
+            {
+                var mid = (low + high) * 0.5f;
+                if (ground.height(mid) > half) high = mid;
+                else low = mid;
+            }
+            path.Add(new Vector3(low.x, top, low.y));
+        }
+        path.Add(next);
     }
 
     public void Along(IReadOnlyList<Vector3> path, float pace, bool flaps = false, bool leaps = false, string why = null)
@@ -92,7 +117,7 @@ public sealed class BeastDay
         if (kept.Count < 2) return;
         var along = new float[kept.Count];
         for (int k = 1; k < along.Length; k++) along[k] = along[k - 1] + (kept[k] - kept[k - 1]).magnitude;
-        float metres = along[along.Length - 1], takes = leaps ? 0.35f + metres * 0.14f : metres / pace + Ramp;
+        float metres = along[along.Length - 1], takes = leaps ? Mathf.Max(0.35f + metres * 0.14f, metres / pace) : metres / pace + Ramp;
         stays.Add(new BeastStay { from = clock, to = clock + takes, pace = pace, before = walked, path = kept.ToArray(), along = along, flaps = flaps, leaps = leaps, does = BeastDoes.Stand, faces = facing, why = why });
         clock += takes;
         walked += metres;
@@ -157,7 +182,7 @@ public sealed class BeastDay
         {
             float gone = Gone(s, t);
             n.at = Point(s, gone, out _);
-            if (s.leaps) n.at.y += Mathf.Sin(Mathf.PI * Mathf.Clamp01(gone / s.Metres)) * 0.28f;
+            if (s.leaps) n.at.y += Mathf.Sin(Mathf.PI * Mathf.Clamp01(gone / s.Metres)) * (s.flaps ? 0.16f : 0.28f);
             n.speed = (Gone(s, t + 0.05f) - Gone(s, t - 0.05f)) / 0.1f;
             n.walked = s.before + gone;
             n.facing = Heading(s, gone);

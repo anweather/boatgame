@@ -58,9 +58,10 @@ public class Beasts
         {
             b.asideWas = b.aside;
             var want = Vector2.zero;
-            if (b.shy > 0f && !Held(b))
+            var n = At(b, t);
+            if (b.shy > 0f && !Held(b) && !n.stay.perched && !n.stay.leaps)
             {
-                var at = At(b, t).at;
+                var at = n.at;
                 var here = new Vector2(at.x, at.z) + b.aside;
                 foreach (var c in crew) want += Off(here, at.y, c.feet, b.shy * (b.shy > 1.2f ? Loud(c.who) : 1f));
                 if (others != null)
@@ -113,7 +114,7 @@ public class Beasts
         {
             float over = p.at.y - ground.height(new Vector2(p.at.x, p.at.z));
             p.at += new Vector3(aside.x, 0f, aside.y);
-            p.at.y = ground.height(new Vector2(p.at.x, p.at.z)) + over;
+            if (!n.stay.perched) p.at.y = ground.height(new Vector2(p.at.x, p.at.z)) + over;
             var step = (b.aside - b.asideWas) * PerSecond;
             float pace = step.magnitude;
             if (pace > 0.15f)
