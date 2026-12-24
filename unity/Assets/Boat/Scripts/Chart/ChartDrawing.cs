@@ -11,7 +11,7 @@ public sealed class ChartPicture
     public float cordMetres, knotMetres, cordPixels, leastIslandPixels;
 }
 
-public static class ChartDrawing
+public static partial class ChartDrawing
 {
     struct Box
     {
@@ -126,7 +126,7 @@ public static class ChartDrawing
         }
     }
 
-    public static ChartPicture Draw(Chart chart, string arrowOf = null, bool afoot = false)
+    public static ChartPicture Draw(Chart chart, string arrowOf = null, bool afoot = false, ChartMark mark = null)
     {
         var s = chart.settings;
         var look = s.look;
@@ -148,7 +148,8 @@ public static class ChartDrawing
         var grown = Growth(chart, mpp, w);
         Islands(chart, cv, mpp, PX, PY, drawnBoxes, grown);
         Edges(chart, cv, PY);
-        Tracks(chart, cv, mpp, PX, PY, drawnBoxes, arrowOf != null ? chart.TrackOf(arrowOf, afoot) : null);
+        Tracks(chart, cv, mpp, PX, PY, drawnBoxes, arrowOf != null ? chart.TrackOf(arrowOf, afoot) : null, mark);
+        if (mark != null && mark.found != 0L) KnownAgain(chart, cv, mpp, PX, PY, grown, mark.found);
         Places(chart, cv, PX, PY, drawnBoxes);
         Names(chart, cv, mpp, PX, PY, grown);
         Border(cv);
@@ -555,9 +556,10 @@ public static class ChartDrawing
         }
     }
 
-    static void Tracks(Chart chart, Canvas cv, float mpp, System.Func<float, float> PX, System.Func<float, float> PY, List<Box> islands, ChartTrack arrow)
+    static void Tracks(Chart chart, Canvas cv, float mpp, System.Func<float, float> PX, System.Func<float, float> PY, List<Box> islands, ChartTrack arrow, ChartMark mark)
     {
         var taken = new List<Box>(islands);
+        if (mark != null && !mark.sure) LastSure(cv, PX(mark.at.x), PY(mark.at.y), mark, taken);
         foreach (var track in chart.tracks)
         {
             if (track.legs.Count == 0) continue;
@@ -565,8 +567,10 @@ public static class ChartDrawing
             foreach (var leg in track.legs) Leg(cv, leg, track, number, mpp, PX, PY);
             float x = PX(track.End.x), y = PY(track.End.y);
             var way = track.Way(out var from, out var to) ? new Vector2((World.Near(to.x, from.x) - from.x) / mpp, PY(to.y) - PY(from.y)).normalized : Vector2.zero;
-            if (!track.afoot) HerPicture(cv, Beside(cv, x, y, way, taken), track.kind, number);
-            if (track == arrow && way != Vector2.zero) WayGoing(cv, x, y, way);
+            bool hers = mark != null && !mark.sure && track.of == mark.line && track.afoot == mark.afoot, elsewhere = mark != null && mark.elsewhere.Contains(track.of);
+            if (hers) continue;
+            if (!track.afoot) HerPicture(cv, Beside(cv, x, y, way, taken), track.kind, number, 1f, elsewhere ? PaleInk : FullInk);
+            if (track == arrow && !elsewhere && way != Vector2.zero) WayGoing(cv, x, y, way);
         }
     }
 
@@ -635,10 +639,10 @@ public static class ChartDrawing
         return strokes / number * group + strokes % number * every + (dabs > 1 ? count % dabs * stroke / (dabs - 1) : 0f);
     }
 
-    static void HerPicture(Canvas cv, Vector2 at, AskBoat kind, int number)
+    static void HerPicture(Canvas cv, Vector2 at, AskBoat kind, int number, float size = 1f, float ink = FullInk)
     {
-        float x = at.x, y = at.y, s = cv.look.boatMark;
-        void Line(float ax, float ay, float bx, float by) => cv.Line(x + ax * s, y + ay * s, x + bx * s, y + by * s, 1.5f, 0.95f, true);
+        float x = at.x, y = at.y, s = cv.look.boatMark * size;
+        void Line(float ax, float ay, float bx, float by) => cv.Line(x + ax * s, y + ay * s, x + bx * s, y + by * s, 1.5f, ink, true);
         if (kind == AskBoat.Raft)
         {
             Line(-0.8f, 0.4f, 0.8f, 0.4f);

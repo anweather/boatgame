@@ -996,6 +996,12 @@ and the sailing word follows once in brackets.
   stroke and her small picture at its end; one who is aboard no boat leaves footprints of their own. A **leg** is a
   stretch of it drawn without lifting the pen. The arrow at an end is the way of whoever holds the chart. Not a storm track.
 
+**Last sure place**, and a **company** (on the chart)
+: With `-no-arrow-at-sea` (#1670, `ChartCrew`): the players near each other are a company, and it is **sure** of its place
+  while one of them sees land the chart knows, or stands ashore. Else the chart keeps its last sure place, small and
+  pale, with the hour and the heading, and what they sail and see is **held back** until they are sure again. The loop
+  drawn round the island that told them is the **known-again loop**. Not a goods-carrying company.
+
 **Chart's span** and its **redrawing**
 : How much of the world the chart's cloth shows (H10, H12, `ChartSpan`): a whole number of **steps** across, each twice
   the last, the first a few of the home island's lengths. When what is known outgrows the cloth it is **redrawn**: each

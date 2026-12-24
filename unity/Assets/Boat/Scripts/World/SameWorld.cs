@@ -62,6 +62,7 @@ public static class SameWorld
         new("song-in-pieces", "the old song kept by people", true),
         new("whales", "the whales"),
         new("legends", "the giant bird and the glowing tracks"),
+        new("no-arrow-at-sea", "no arrow on the chart out of sight of known land", true),
         new("dinosaurs", "the island of dinosaurs"),
         new("village-weather", "what the villages do in rain and storm"),
         new("people-make-way", "people who step aside"),

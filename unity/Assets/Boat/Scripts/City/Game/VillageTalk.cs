@@ -156,6 +156,7 @@ public sealed class VillageTalk
             hasABoat = true,
             hasASail = anyHome ? whole || !raftHome : whole && !raftHome,
             shipAfloat = CityBoats.Ship is { Stowed: false },
+            sailsWithNoArrow = CityBoats.Ship is { Stowed: false } && CommandLine.Has("-no-arrow-at-sea"),
         };
         return Also != null ? Also(seen) : seen;
     }

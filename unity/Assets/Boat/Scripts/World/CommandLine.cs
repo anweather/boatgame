@@ -222,6 +222,7 @@ public static class CommandLine
         new("-net-voice-inject", "net", "unset: the microphone"),
         new("-new-game", "menu", "off"),
         new("-no-ambient", "measure", "off"),
+        new("-no-arrow-at-sea", "chart", "off: the chart always shows where the boat is (a number after it: 1 any charted land in sight keeps her on it, 2 only land known from near)"),
         new("-no-boat-standins", "boats", "off"),
         new("-no-cities", "city", "off"),
         new("-no-cliffs", "land", "off"),

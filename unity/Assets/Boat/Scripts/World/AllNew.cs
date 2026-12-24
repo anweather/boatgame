@@ -39,6 +39,7 @@ public static class AllNew
         new("deck-voice", "a call heard along the deck of one's own boat"),
         new("legends", "the giant bird's shadow and the tracks that glow"),
         new("dinosaurs", "the island of dinosaurs"),
+        new("no-arrow-at-sea", "no arrow on the chart out of sight of the land it knows"),
         new("song-in-pieces", "the old song, kept by people in five cities, and the fire that falls silent"),
     };
 

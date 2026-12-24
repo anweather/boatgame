@@ -50,7 +50,7 @@ public sealed class ChartPlace
     public string name;
 }
 
-public sealed class Chart
+public sealed partial class Chart
 {
     public readonly int worldSeed;
     public readonly ChartSettings settings;
