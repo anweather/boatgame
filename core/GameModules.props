@@ -334,6 +334,10 @@
     <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/StoneRest.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ThinGround.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ThreeCities/ThreeNumbers.cs"                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ThreeCities/ThreeSeen.cs"                    Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ThreeCities/ThreeSites.cs"                   Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ThreeCities/ThreeWorld.cs"                   Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/TownSpots.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/VillageGroundMap.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WallMaking.cs"                               Module="landplan" />
@@ -1584,6 +1588,7 @@
     <GameModuleFile Include="$(Game)Sky/SunsetBlue.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Swells.cs"                                        Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ThunderSound.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/TomorrowsKite.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherAhead.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherCells.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherGathered.cs"                               Module="sky" />
@@ -2117,6 +2122,7 @@
     <GameModuleFile Include="$(Game)City/Game/TalkTownsNear.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkTownsNewHome.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkWeather.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/ThreeCities.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownDoorsHeld.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownGoodsTaken.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownStruck.cs"                              Module="city" />

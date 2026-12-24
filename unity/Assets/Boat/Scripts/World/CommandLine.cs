@@ -338,6 +338,7 @@ public static class CommandLine
         new("-storm-village", "player", "unset: no storm brought (a lead of 600 s when given)"),
         new("-sunset-blue", "sky", "on (D65); -not sunset-blue: the low sun's sky and darks as before (a number after it: the strength)"),
         new("-talk", "city", "on (D66); -not talk: the home village's people say nothing (it needs -people too; #1567)"),
+        new("-three-cities", "city", "off: no world has the peak, the hollow or the deep (the word after it, near or far: how far from home the peak stands; near when none)"),
         new("-somebody-knows", "crossing", "on (D66); -not somebody-knows: nobody tells of a shore not walked and nothing lies half way (it needs -made-islands; the words need -talk, the homes of the islands -island-homes)"),
         new("-torch-rain-out", "land", "60 s (Torches.RainOutDefault)"),
         new("-tour", "measure", "off"),

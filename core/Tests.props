@@ -88,6 +88,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Valleychem/ValleyRestTests.cs" Project="valleychem" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Valleychem/ValleyWarmthTests.cs" Project="valleychem" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/BeachPlantTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ThreeSitesTests.cs" Project="landplan" />
     <BoatTest Include="$(CoreTests)SlowSunAgreesTests.cs" Project="integration.islands" Why="the slow sun asked alike by the pace, the sky and its weather (world, sky) and the people's hours (talk)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/WhatGivesItAwayTests.cs" Project="integration.islands" Why="the cay and home raised (land) with their stones (landplan), the flora stand, the made islands' stone (islandmaker) and the kit's painted wood (kit)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/DrawsTests.cs" Project="integration.islands" Why="the draws of home's ground, rocks and broken cliffs as raised (land, landplan) with the village as made (city, islandmaker, kit) under the sun (sky)" />
@@ -203,6 +204,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FogAloftTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/StormsAfarTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/StormOnTheSeaTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/TomorrowsKiteTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FogDriftsTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CirrusCombedTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CirrusGridTests.cs" Project="sky" />
@@ -269,6 +271,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CarryPlanTests.cs" Project="integration.islands" Why="where the home village's people (islandmaker, people) sit in the ship (boatplan, boats), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShipWithEverybodyTests.cs" Project="integration.islands" Why="the ship (boatplan, boats) sailed in the core with the home village's people aboard (city), and the Evening Door's ground they land on (islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/TheWholeVoyageTests.cs" Project="integration.islands" Why="the whole story on the game's own rules: the asks (asks, goals), the shores (crossing), the ship (boats), the song and the storm (sky), the crossing and the new home (city, islandmaker, madeislands), saved (save)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ThreeCitiesTests.cs" Project="integration.islands" Why="the three new cities' places among the made islands of the game's own worlds (islandmaker, city, sky)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ThreePlacesTests.cs" Project="integration.islands" Why="where three new cities would stand among the made islands (islandmaker, crossing), and the whole voyage with them in it" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/WholeWayTests.cs" Project="integration.islands" Why="the home village's people (islandmaker, talk) carried in the ship (boatplan, boats) and landed at their new home on the Evening Door (landplan), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/AboardHeardTests.cs" Project="integration.islands" Why="the home village's people (islandmaker, talk) carried in the ship (boatplan, boats) as bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CarryingTests.cs" Project="integration.islands" Why="the home village's people (islandmaker, talk) carried in the ship (boatplan, boats) as bodies (people), as the city's game side joins them (city)" />
@@ -480,6 +484,7 @@
     <BoatTest Include="$(Game)Sky/Tests/ForestCapTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/ForestFarTests.cs" Project="far" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/HorizonDipTests.cs" Project="far" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/ThreeSeenTests.cs" Project="far" Why="what is seen of the three cities (landplan) asked on the real ball of a world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/GrownHomeReachTests.cs" Project="far" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/FarKeysTests.cs" Project="far" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/FarSightsTests.cs" Project="far" />

@@ -1054,6 +1054,10 @@ LandPlan/SkinBed.cs
 LandPlan/SortedLevels.cs
 LandPlan/StoneRest.cs
 LandPlan/ThinGround.cs
+LandPlan/ThreeCities/ThreeNumbers.cs
+LandPlan/ThreeCities/ThreeSeen.cs
+LandPlan/ThreeCities/ThreeSites.cs
+LandPlan/ThreeCities/ThreeWorld.cs
 LandPlan/VillageGroundMap.cs
 LandPlan/WallMaking.cs
 LandPlan/WeatherSteering.cs
@@ -1423,6 +1427,7 @@ Sky/SunsetBlue.cs
 Sky/Swells.cs
 Sky/ThunderSound.cs
 Sky/WindShadow.cs
+Sky/TomorrowsKite.cs
 Sky/WorldRadius.cs
 Sound/AskedRecipes.cs
 Sound/BeastRecipes.cs

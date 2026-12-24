@@ -50,6 +50,9 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/dark-places/` | A cave, a home and the ship's hold as dark as they are, a torch's shadow, and the hollow with its lamps and beam: `-dark-places` |
 | `design/studies/373-the-chair-in-the-game/` | The chair in the Light in the game (`-the-chair`): one command for a builder with Unity, what to look at, its moments beside the page's |
 | `design/studies/389-hold-the-rope-in-the-game/` | Hold the rope in the game (`-hold-the-rope`): one command for a builder with Unity, what to look at, its moments beside the page's |
+| `design/studies/three-cities-have-a-place/` | The rule that finds the three cities a place in every world (`-three-cities near` or `far`, off): how often it holds on worlds 1 to 200, from where each is seen, a chart a world, and what they cost a crew in hours by both players of the voyage |
+| `design/studies/tomorrows-kite/` | What the city above the clouds is for: a kite that flies in tomorrow's wind, tried on a page of its own (`pages/tomorrows-kite`); how often it differs from today's, whether it is true at sea, four strangers, a film |
+| `design/studies/three-cities-in-the-voyage.md` | Where the peak, the hollow and the deep would stand in a world and in the story (D67, proposed): a chart of six worlds, how one hears of each, what each is for, the voyage played with them two ways, what the user decides |
 | `design/studies/village-weather/` | The home village dry, at the first drops, in rain, after it, in fog and with the storm sail up, its people living each: `-village-weather` |
 | `design/studies/trails-to-views/` | What is at the end of a trail, counted on 200 islands before and after; the near isle's climb to a seat that gives away the next goal: `-trails-to-views` |
 | `design/studies/what-one-finds/` | What lies on Maru's raft and where any view pointed, who it is for, and the lamps of homes seen to 14 km after dark |

@@ -212,7 +212,7 @@ public sealed partial class PlayedVoyage
             ship.CallAt(CityKinds.Find(sea.cities.Find(c => c.place == next).kind).keepsake);
             if (!HearsAt(next)) return;
             AtSea();
-            if (!Sails(Enumerable.Reverse(way), AskBoat.Ship, "home with a guest")) return;
+            if (!HomeByThePeak(Enumerable.Reverse(way).ToList(), next)) return;
             AtHome();
             if (!song.Story.LivesAtHome(next)) Fault($"the singer of {sea.Name(next)} came home and does not live there");
             if (!HeardAtTheFire()) return;
