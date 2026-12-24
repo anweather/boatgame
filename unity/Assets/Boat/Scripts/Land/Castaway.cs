@@ -173,6 +173,7 @@ public class Castaway : MonoBehaviour
         Storm(false);
         if (Begun) return;
         Begun = Waiting = true;
+        begunFrom = GameClock.RealSeconds;
         raftBuilt.Set(AtStart, false);
         plan = IslandPlan.Wreck(seed);
         var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y);
@@ -329,6 +330,14 @@ public class Castaway : MonoBehaviour
 
     public const float OutOfSightWaits = 60f;
 
+    float begunFrom = float.NaN, solidFrom = float.NaN;
+
+    static double BeforeTheEngine()
+    {
+        try { return System.Math.Max(0.0, (GameClock.WallNow - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalSeconds - GameClock.RealSeconds); }
+        catch (System.Exception) { return 0.0; }
+    }
+
     bool Held(bool opensElsewhere)
     {
         var islands = Islands.Instance;
@@ -341,7 +350,9 @@ public class Castaway : MonoBehaviour
         bool ground = islands != null && islands.SolidAt(under) && Physics.Raycast(Camp + Vector3.up * 5f, Vector3.down, 12f);
         bool standsIn = false, seen = ground && islands.SeenFrom(under, out standsIn);
         bool holds = Hold.Step(GameClock.FramesFixed ? GameClock.Step : GameClock.FrameTookSeconds, ground || opensElsewhere, opensElsewhere ? ground && islands.Standing : seen, standsIn && !opensElsewhere, islands != null && islands.CannotBeMadeAt(under));
-        if (!holds) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START held for {0:0.0} s while the islands were made, {1:0.0} s from the game's start{2}", Hold.Seconds, GameClock.WorkerSeconds, seen ? "" : opensElsewhere ? ", the game opening elsewhere" : ", what is seen from there not all standing yet"));
+        if (ground && float.IsNaN(solidFrom)) solidFrom = GameClock.RealSeconds;
+        if (!holds && ground) Debug.Log(StartHold.FromTheClick(BeforeTheEngine(), begunFrom, solidFrom, GameClock.RealSeconds));
+        if (!holds) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START held for {0:0.0} s while the islands were made{1}", Hold.Seconds, seen ? "" : opensElsewhere ? ", the game opening elsewhere" : ", home coming up behind its far shape"));
         return holds;
     }
 

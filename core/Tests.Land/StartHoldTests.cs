@@ -65,4 +65,10 @@ public class StartHoldTests
         hold.Worked(0, 0);
         Assert.AreEqual(1f, hold.Share);
     }
+
+    [Test]
+    public void TheLogSaysWhereTheTimeFromTheClickWent()
+    {
+        Assert.AreEqual("START one can move 9.5 s after the click: the engine 1.5, the scene 4.0, the cay solid 3.0 later, let go 1.0 after that", StartHold.FromTheClick(1.5, 4.0, 7.0, 8.0));
+    }
 }
