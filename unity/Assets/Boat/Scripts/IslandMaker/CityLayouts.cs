@@ -62,7 +62,7 @@ public static class CityLayouts
         plan.housesWanted = order.houses > 0 ? order.houses : CityPlans.HousesOf(seed);
         plan.poorWanted = Mathf.RoundToInt(plan.housesWanted * CityPlans.PoorShare);
         var w = new CityWork(shape, plan, seed) { wet = theme.layout == CityLayout.StiltRings, afloat = theme.afloat };
-        plan.landShare = w.LandShare(site.at, plan.radius);
+        plan.landShare = LandShare(shape, site.at, plan.radius);
         plan.spread = plan.landShare < CityPlans.HoldsAt;
         Anchorage anchor = null;
         foreach (var a in ShipAccess.All(shape))
@@ -247,5 +247,18 @@ public static class CityLayouts
         plan.people = CityPlans.Households(plan, seed);
         if (lost.Count > 0) plan.gave.Add($"the city laid again {lost.Count} times, its {plan.theme.Of(BuildingRole.Great).name} on other ground: no street reached it before, or a street's bed cut its ground");
         return plan;
+    }
+
+    static float LandShare(IslandShape shape, Vector2 at, float radius)
+    {
+        int land = 0, all = 0;
+        for (float y = -radius; y <= radius; y += 10f)
+            for (float x = -radius; x <= radius; x += 10f)
+            {
+                if (x * x + y * y > radius * radius) continue;
+                all++;
+                if (shape.Height(at + new Vector2(x, y)) > CityPlans.PlotLowest) land++;
+            }
+        return all == 0 ? 0f : land / (float)all;
     }
 }

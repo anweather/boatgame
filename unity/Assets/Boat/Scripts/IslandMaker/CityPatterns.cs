@@ -4,6 +4,8 @@ using UnityEngine;
 // The simple shape each theme's roads are held in the head by (C30): the chalk town's street and its cross, terraces and galleries along the contours, the grid of dikes and its pans, the spine or the walk with its ribs or girths, the stilts' spokes and rings, the caps with their ring and bridges, the hulks' rows.
 public static class CityPatterns
 {
+    public const float ContourEvery = 4f, ContourStep = 12f, ContourJump = 16f;
+    public const int MostRays = 720;
     public const int GridWorkCells = 24;
     public const float CrossOffGreat = 60f;
     public const float HulkRingClear = 12f, HullRow = 74f;
@@ -106,10 +108,10 @@ public static class CityPatterns
         for (int k = every; made2 < MostContours && baseH + step * k < top; k += every, made2++)
         {
             float h = baseH + step * (k + 0.39f);
-            foreach (var line in w.Contour(h, pivot))
+            foreach (var line in Contour(w, h, pivot))
                 w.Street(line, along == CityStreetKind.Street ? CityStreetKind.Terrace : along, RoadRank.Minor);
         }
-        foreach (var line in w.Contour(baseH + step * 0.39f, pivot, 1f))
+        foreach (var line in Contour(w, baseH + step * 0.39f, pivot, 1f))
             w.Street(line, along == CityStreetKind.Street ? CityStreetKind.Terrace : along, along == CityStreetKind.Street ? RoadRank.Major : RoadRank.Minor);
     }
 
@@ -290,5 +292,54 @@ public static class CityPatterns
             var d = IslandShape.Compass(k * 90f + 45f);
             w.Street(CityWork.Line(plan.market + d * (ring + w.Rules.majorHalf), plan.market + d * plan.radius), CityStreetKind.Walkway, RoadRank.Minor);
         }
+    }
+
+    static List<List<Vector2>> Contour(CityWork w, float height, Vector2 pivot, float share = 1f)
+    {
+        var (shape, plan) = (w.shape, w.plan);
+        var lines = new List<List<Vector2>>();
+        var line = new List<Vector2>();
+        var toCentre = plan.centre - pivot;
+        float dist = toCentre.magnitude, reach = plan.radius * share;
+        float mid = Mathf.Atan2(toCentre.y, toCentre.x), span = dist > reach ? Mathf.Asin(reach / dist) : Mathf.PI;
+        float near = Mathf.Max(0f, dist - reach), far = dist + reach;
+        int rays = Mathf.Clamp(Mathf.CeilToInt(2f * span * Mathf.Max(dist, reach) / ContourEvery), 8, MostRays);
+        Vector2? last = null;
+        for (int r = 0; r <= rays; r++)
+        {
+            float a = mid - span + 2f * span * r / rays;
+            var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            var hit = Falls(shape, pivot, way, near, far, height);
+            bool inside = hit.HasValue && w.Inside(hit.Value, share);
+            bool ok = inside && (!last.HasValue || (hit.Value - last.Value).magnitude < ContourJump);
+            if (!ok && line.Count > 0)
+            {
+                lines.Add(line);
+                line = new List<Vector2>();
+            }
+            if (inside) line.Add(hit.Value);
+            last = inside ? hit : null;
+        }
+        if (line.Count > 0) lines.Add(line);
+        return lines;
+    }
+
+    static Vector2? Falls(IslandShape shape, Vector2 pivot, Vector2 way, float near, float far, float height)
+    {
+        if (shape.Natural(pivot + way * near) < height) return null;
+        float lo = near, hi = near + ContourStep;
+        while (hi <= far + ContourStep && shape.Natural(pivot + way * hi) >= height)
+        {
+            lo = hi;
+            hi += ContourStep;
+        }
+        if (hi > far + ContourStep) return null;
+        for (int k = 0; k < 5; k++)
+        {
+            float mid = (lo + hi) * 0.5f;
+            if (shape.Natural(pivot + way * mid) < height) hi = mid;
+            else lo = mid;
+        }
+        return pivot + way * ((lo + hi) * 0.5f);
     }
 }
