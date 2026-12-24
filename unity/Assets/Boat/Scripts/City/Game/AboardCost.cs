@@ -29,6 +29,7 @@ public static class AboardCost
     public static List<PersonAct> Acts()
     {
         var all = new List<PersonAct>(PersonActs.Aboard);
+        if (!EmberPot.On) all.RemoveAll(a => a.hands is HandJob.PotClose or HandJob.BlowsLow);
         void Add(PersonAct a)
         {
             if (a != null && !all.Contains(a)) all.Add(a);

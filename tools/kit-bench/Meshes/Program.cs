@@ -89,7 +89,7 @@ public static class Program
         Write(folder, ship.Built.Select((m, i) => new Thing { what = $"part {i}", mesh = m, door = "" }).ToList(), ship, new
         {
             eye = A(eye), at = A(at), water = ShipPlan.Waterline, lo = A(ship.Lo), hi = A(ship.Hi), canopies = Array.Empty<float[]>(), smokes = Array.Empty<float[]>(), rooms = Array.Empty<object>(),
-            lamps = LampsOf(ship.Lamps.Select(l => (l.at, l.size, l.look, 1f))), row = false, cut = false,
+            lamps = LampsOf(ship.Lamps.Select(l => (l.at, l.size, l.look, 1f))).Concat(ship.Embers.Select(e => (object)new { at = A(e.at), size = 0.3f, look = CityLooks.Glow, much = e.much, colour = new[] { 1f, 0.42f, 0.13f }, e.frame })).ToArray(), row = false, cut = false,
             hull = new { wide = ShipMesh.HullAlong, high = ShipMesh.HullUp, most, size = new[] { ShipPlan.Lines.length, ShipMesh.HullBottom(ShipPlan.Lines), ShipMesh.HullTop(ShipPlan.Lines), 1f } },
         }, ShipScene.Glows);
         Console.WriteLine(ship.Said);

@@ -128,6 +128,7 @@ public sealed class NewHomeAlive : LiveVillage
         var n = life.Now(life.people[who], t);
         if (Lands(who) && world < came.handed[who] + StillArriving) CrossingFaces.Lay(ref n, who, CrossingPart.FirstEvening);
         n.wet = Lands(who) && landfall.Wet(who, world);
+        if (Lands(who)) landfall.Watches(ref n, world);
         return n;
     }
 

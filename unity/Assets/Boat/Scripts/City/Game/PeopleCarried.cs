@@ -28,6 +28,7 @@ public struct CarrySeen
     public LandedBy land;
     public List<int> raisedTo;
     public Vector2? sighted;
+    public PotSeen pot;
     public System.Func<int, float> toTheGangway, toTheirPlace, toTheSide, toTheShore, toTheBeach;
 }
 
@@ -43,6 +44,7 @@ public sealed class PeopleCarried
     public double gathered = -1e6, fireAt = -1e6, sightAt = -1e6;
     public Vector2 sight;
     public LandedBy land;
+    public PotAboard pot = EmberPot.On ? new PotAboard() : null;
 
     public int Handed { get; private set; }
 
@@ -52,7 +54,13 @@ public sealed class PeopleCarried
 
     static string N(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
 
-    public string Text()
+    public string Text() => TextAlone() + (begun && pot != null ? PotPart + pot.Text : "");
+
+    const string PotPart = ";pot:";
+
+    public bool Bears(int who) => fire == who && pot is not { embers: { Out: true } };
+
+    public string TextAlone()
     {
         if (!begun) return "";
         var each = new string[people.Length];
@@ -64,6 +72,13 @@ public sealed class PeopleCarried
     {
         read = new PeopleCarried();
         if (string.IsNullOrEmpty(text)) return true;
+        int potAt = text.IndexOf(PotPart, System.StringComparison.Ordinal);
+        PotAboard carried = null;
+        if (potAt >= 0)
+        {
+            if (!PotAboard.TryRead(text.Substring(potAt + PotPart.Length), out carried)) return false;
+            text = text.Substring(0, potAt);
+        }
         var parts = text.Split(';');
         var fresh = new PeopleCarried { begun = true };
         bool good = parts.Length is 6 or 7 && parts[0] == First;
@@ -89,11 +104,13 @@ public sealed class PeopleCarried
             else good &= o.Length == 1;
         }
         (fresh.now, fresh.was, fresh.gathered, fresh.lively, fresh.sailedOn) = ((DeckHours)I(days[0], 0, 2), (DeckHours)I(days[1], 0, 2), D(days[2]), I(days[3], 0, 1) == 1, I(days[4], -1, int.MaxValue));
-        (fresh.fire, fresh.fireFrom, fresh.fireAt) = (I(pot[0], 0, CarryPlan.People - 1), I(pot[1], -1, CarryPlan.People - 1), D(pot[2]));
+        (fresh.fire, fresh.fireFrom, fresh.fireAt) = (I(pot[0], carried != null ? -1 : 0, CarryPlan.People - 1), I(pot[1], -1, CarryPlan.People - 1), D(pot[2]));
         (fresh.sight, fresh.sightAt) = (new Vector2((float)D(seen[0]), (float)D(seen[1])), D(seen[2]));
         if (parts[5].Length > 0) fresh.land = new LandedBy { there = true, side = I(way[0], -1, 1), shore = new Vector2((float)D(way[1]), (float)D(way[2])), inland = new Vector2((float)D(way[3]), (float)D(way[4])), foot = way.Length == 9 ? new Vector2((float)D(way[5]), (float)D(way[6])) : default, bow = way.Length == 9 ? new Vector2((float)D(way[7]), (float)D(way[8])) : default };
         if (parts.Length == 7) fresh.singers = I(parts[6], 1, CarryPlan.Singers);
         if (!good) return false;
+        if (carried != null || EmberPot.On) fresh.pot = carried ?? new PotAboard();
+        else fresh.fire = Mathf.Max(0, fresh.fire);
         read = fresh;
         return true;
     }
@@ -120,7 +137,7 @@ public sealed class PeopleCarried
 
     const float GuestsSettle = 14f;
 
-    public bool InTheShip(int i) => people[i].where == CarriedAt.Aboard;
+    public bool InTheShip(int i) => i >= 0 && people[i].where == CarriedAt.Aboard;
 
     public bool Settled(double world) => world > gathered + MovesTake;
 
@@ -230,6 +247,8 @@ public sealed class PeopleCarried
 
     static int Landing(int who) => who == CarryPlan.BringsTheFire ? 0 : who == CarryPlan.GivesTheArm ? 1 : who == CarryPlan.OldOne ? 2 : 3;
 
+    public void PotTo(int to, double world) => Pass(to, world);
+
     void Pass(int to, double world) => (fireFrom, fire, fireAt) = (fire, to, world);
 
     public bool Step(CarrySeen s)
@@ -257,6 +276,7 @@ public sealed class PeopleCarried
                 if (who >= 0 && InTheShip(who) && Settled(s.world)) Lands(CarryPlan.HouseholdOf(who), s);
         Weather(s);
         Fire(s);
+        if (pot != null && s.pot != null) pot.Step(this, s.pot);
         if (s.sighted is { } at && s.world > sightAt + SightEvery && now == DeckHours.Day && Settled(s.world) && Count(CarriedAt.Aboard) > 0) (sight, sightAt) = (at, s.world);
         HandsOver(s);
         Rounded();
@@ -318,6 +338,7 @@ public sealed class PeopleCarried
         if (s.world < fireAt + Passing + 4.0 || !Settled(s.world)) return;
         int next = CarryPlan.FireKeepers[(int)(s.hour / WatchHours) % CarryPlan.FireKeepers.Length];
         if (next == fire || !InTheShip(next) || !InTheShip(fire) || Count(CarriedAt.Landing) > 0) return;
+        if (pot != null && s.pot != null && pot.Offers(this, s.world, s.pot.crew)) return;
         if (Beside(fire, next)) Pass(next, s.world);
         else if (InTheShip(CarryPlan.BringsTheFire)) Pass(CarryPlan.BringsTheFire, s.world);
     }
@@ -329,6 +350,7 @@ public sealed class PeopleCarried
     public void GoDown(double world, int guests)
     {
         AllOf(CarriedAt.Ashore, world);
+        if (pot != null) pot = new PotAboard();
         singers = guests;
         double at = System.Math.Floor(world * 100.0) / 100.0;
         for (int i = 0; i < people.Length; i++) people[i].at = at;

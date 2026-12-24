@@ -496,7 +496,8 @@ function drawn(o, folder) {
     const view = name === 'given' ? { eye: o.eye, at: o.at, fov, width, height, near: o.asked?.in ? 0.05 : 0.1 } : stand(name, ...framed(first), { fov, width, height });
     for (let f = 0; f < (o.film?.[0] ?? 1); f++) {
       const title = o.film ? `${name}-${String(f).padStart(4, '0')}` : name;
-      scene(view, firstAt, `view-${title}`, f);
+      const own = o.film && kit.scene?.lamps?.some((l) => l.frame >= 0) ? shineOf({ ...kit.scene, lamps: kit.scene.lamps.filter((l) => !(l.frame >= 0) || l.frame === f) }, kit.glows, o, light, sun, null) : null;
+      scene(view, firstAt, `view-${title}`, f, own);
       views.push({ name: title, view });
     }
   }

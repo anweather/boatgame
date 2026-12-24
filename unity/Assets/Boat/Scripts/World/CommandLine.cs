@@ -32,6 +32,7 @@ public static class CommandLine
         new("-animals-ashore", "life", "on (D66); -not animals-ashore: nothing on an ordinary island moves but its leaves, the sea birds and the people"),
         new("-all-new", "world", "on (D66) in a player's build: each new part as if its switch had been typed (AllNew); -not and a name leaves one out; off in the Editor and in the core's tests"),
         new("-beach", "sea", "on (D66); -not beach: the sand, the shallows and the wash as before (a number after it: the strength from 0 to 1, 1 when none)"),
+        new("-fire-in-a-pot", "land", "off: the villagers alone carry the village's fire over the sea, and the first fire on the new shore is whole at once; with -everybody-aboard and -new-home: the crew may hold it, breathe on it and hand it on, and the first fire takes its time", "#1744"),
         new("-beach-fire", "land", "off: no fire can be made on a beach", "#1662"),
         new("-bench", "measure", "off"),
         new("-bench-arrive", "measure", "unset: no arrival views"),

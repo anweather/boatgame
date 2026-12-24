@@ -23,6 +23,7 @@ public class HeldByAMateTests
         public float LookYaw => 0f;
         public bool HandRaised => false;
         public bool HandHeldOut => false;
+        public bool BothHeldOut => false;
         public int PurseHand => -1;
         public Vector3 Palm(int hand, out Vector3 facing)
         {

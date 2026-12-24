@@ -132,6 +132,7 @@ public sealed class AboardInPlay : MonoBehaviour
         VillagePeople.Elsewhere = Shows;
         Weigh();
         Rope();
+        PotInPlay.ShowsWhatIsTold(Told);
     }
 
     public static float HourAboard(double world)
@@ -262,10 +263,12 @@ public sealed class AboardInPlay : MonoBehaviour
             toTheBeach = i => AboardAlive.DownMetres(i, Ground),
             toTheGangway = i => Alive.GangwayMetres(i, Ground), toTheirPlace = i => Alive.DeckMetres(i, Ground.gangwaySide, Told.now), toTheSide = i => Alive.DeckMetres(i, Told.land.side, Told.now), toTheShore = i => Alive.ShoreSeconds(i, Told, Lies(), Ground),
         };
+        if (Told.pot != null) s.pot = PotInPlay.Seen(world, s.hour, Lies(), felt);
+        string before = Told.TextAlone();
         if (Told.Step(s))
         {
             changed = true;
-            Debug.Log("ABOARD " + Told.Text());
+            if (Told.TextAlone() != before) Debug.Log("ABOARD " + Told.Text());
             if (Told.Handed != 0) NewHomeKept.Land(world, Told.Handed);
             if (Told.Count(CarriedAt.Aboard) > 0 && OwnRafts.Instance != null && OwnRafts.Instance.Story is { LastNight: false } story)
             {
@@ -273,6 +276,7 @@ public sealed class AboardInPlay : MonoBehaviour
                 KeepSoon.Ask("the village aboard for the last voyage");
             }
         }
+        if (Told.pot != null && Told.pot.Kindles(NewHomeInPlay.FirstLanding, NewHomeInPlay.By, NewHomeInPlay.LitAt, Told, s.pot) is { } kindled) NewHomeInPlay.Instance.Lit(kindled.at, kindled.by);
         if (!Shared.Together || !changed && !GameClock.Reached(nextTell)) return;
         changed = false;
         nextTell = GameClock.Next(TellsEvery);
