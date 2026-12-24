@@ -68,6 +68,7 @@ public class BlackRiverTests
             was = at;
             dark |= !c.lamp.lit;
             hardest = Math.Max(hardest, c.raft.knocked);
+            if (c.raft.at.x > 334f) Assert.Greater(c.high, 1.6f, $"nobody stoops under the open hall: {Place(c)}");
             if (Vector3.Distance(last, c.raft.at) > 0.5f) (last, still) = (c.raft.at, 0f);
             still += 1f / 30f;
             Assert.Less(still, 25f, $"stuck at {t:0} s: {Place(c)}");

@@ -9,7 +9,7 @@ Film: [the whole way](the-whole-way.mp4), small, four times as fast as it is, wi
 
 ## The score
 
-Minutes are of somebody who knows the way and never stops (10 min from the cove to the town's quay, `BlackRiverTests`). Nobody has gone down it for the first time: how long that takes is not measured.
+Minutes are of somebody who knows the way and never stops (9 min 51 s from the cove to the town's quay, `BlackRiverTests`). Nobody has gone down it for the first time: how long that takes is not measured.
 
 | Min | Where | What it does |
 |---|---|---|

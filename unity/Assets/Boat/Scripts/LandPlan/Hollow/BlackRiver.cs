@@ -132,7 +132,7 @@ public static class BlackRiver
         for (int i = 0; i < over.Length; i++)
         {
             var at = OutOfTheHall(over[i].Item1, over[i].Item2);
-            across[i] = W(at.x, at.z, Lake, over[i].Item3, 4.4f, 1f);
+            across[i] = W(at.x, at.z, Lake, over[i].Item3, 4.4f, 9f);
         }
         River(net, "the lake's water", PassageKind.Tube, 1.4f, across);
         net.Hall("the lake", 354.8f, -5f, 41.5f, 67f, 60f, 34f, 0.3f);
