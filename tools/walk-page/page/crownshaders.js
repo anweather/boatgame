@@ -318,7 +318,8 @@ vec3 rocked(vec3 p, inout vec3 n, float far) {
   return c * mix(1.0, roughFar, 0.9) * roughNear;
 }
 `;
-const rockIn = (frag) => frag.replace('void main() {', `${rock}void main() {`).replace('if (nightly.a > 0.5) skin.rgb *= grained(at, n, distance(at, eye), 46.0);', 'if (nightly.a > 1.5) skin.rgb = rocked(at, n, distance(at, eye));\n  else if (nightly.a > 0.5) skin.rgb *= grained(at, n, distance(at, eye), 42.0);');
+const rockIn = (frag) => frag.replace('void main() {', `${rock}void main() {`).replace('if (nightly.a > 0.5) skin.rgb *= grained(at, n, distance(at, eye), 46.0);', 'if (nightly.a > 1.5) skin.rgb = rocked(at, n, distance(at, eye));\n  else if (nightly.a > 0.5) skin.rgb *= grained(at, n, distance(at, eye), 42.0);')
+  .replaceAll('sunned(at, n)', 'sunned(at + sunWay * (nightly.a > 1.5 ? 2.0 * smoothstep(18.0, 45.0, distance(at, eye)) : 0.0), n)');
 export const stone = { vert: town.vert, frag: rockIn(town.frag) };
 const [head, rest] = ground.frag.split('  float bare = ');
 export const topped = { vert: ground.vert, frag: `${head.replace('void main() {', `${rock}void main() {`)}  own.rgb = rocked(at, n, far);${rest.slice(rest.indexOf('own.rgb = pow(') + 47)}` };

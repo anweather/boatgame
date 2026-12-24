@@ -92,7 +92,7 @@ public static partial class Program
         HashSet<int> glows, leaves;
         lock (lookOf) (glows, leaves) = (new HashSet<int>(glowing), lookOf.Where(l => Leafy.IsMatch(l.Key)).Select(l => l.Value).ToHashSet());
         var plain = slanted ? Outside(near, plainDrops) : Thinner.Thinned(Panels.Of(near, plainDrops, leaves.Contains, glows.Contains), PlainShare, PlainLeast, PlainMost);
-        var far = slantedFar ? plain : Thinner.Thinned(Panels.Of(near, FarDrops, leaves.Contains, glows.Contains, true), FarShare, FarLeast, FarMost);
+        var far = slantedFar ? plain : slanted ? Outside(near, plainDrops * 2.6f) : Thinner.Thinned(Panels.Of(near, FarDrops, leaves.Contains, glows.Contains, true), FarShare, FarLeast, FarMost);
         return new[] { near.Split(t => Shaded(near, t)), plain, far };
     }
 
@@ -101,12 +101,6 @@ public static partial class Program
         var near = Near(whole, thin * RockThin);
         var plain = Thinner.Thinned(near, 1f, RockPlain, RockPlain);
         var far = Thinner.Thinned(plain, 1f, RockFar, RockFar);
-        foreach (var s in new[] { near, plain, far })
-            for (int t = 0; t < s.Triangles; t++)
-            {
-                Vector3 a = s.corners[s.triangles[t * 3]], n = Vector3.Cross(s.corners[s.triangles[t * 3 + 1]] - a, s.corners[s.triangles[t * 3 + 2]] - a).normalized;
-                s.kinds[t] = Mathf.Abs(n.y) < 0.72f ? (byte)(s.kinds[t] & ~Soup.Curved) : s.kinds[t];
-            }
         return new[] { near, plain, far };
     }
 

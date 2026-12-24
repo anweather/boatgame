@@ -42,6 +42,7 @@ async function main() {
   const place = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')).places.find((p) => p.key === key), views = JSON.parse(readFileSync(join(root, place.views), 'utf8')), kept = join(root, dirname(place.views));
   mkdirSync(folder, { recursive: true });
   const { page, said, close } = await opened(out, key, { size, phone: size[0] < 600 });
+  if (!start) await page.addStyleTag({ content: '#birds{display:none!important}' });
   if (said.length) console.log(`look: ${said.join('\n').slice(0, 3000)}`);
   console.log(`look: ${await page.textContent('#debug')}`);
   if (start) await page.screenshot({ path: join(folder, 'start.png'), timeout: 60000 });

@@ -40,6 +40,11 @@ node tools/walk-page/arm.mjs                                     # 2,000 ways of
 node tools/walk-page/said.mjs fjord-town folder near:29:1.5:0:0  # somebody saying their first line, from 1.5 m, at noon; and the light measured in the picture
 ```
 
+## A place over the clouds
+
+`"aloft"` in a place's C# (`MadePlace.aloft`; the crown of the peak) has `page/crown.js` draw the sea of cloud, the evening's pour, water that mirrors and whatever stirs (`MadePlace.stirs`), and a fall end where
+one last stood. `node --test tools/walk-page/crown.test.mjs` walks all of it. `node tools/walk-page/alone.mjs <key> <out> <new folder> --push pages/<name> "..."` makes a page of one place.
+
 ## Friends
 
 The page asks `window.claude.use('room')` for the live room an artifact is offered (the capability `room`, `{}`, declared on the server) and is
