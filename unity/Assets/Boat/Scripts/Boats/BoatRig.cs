@@ -126,7 +126,7 @@ public sealed class BoatRig
 
     public void Fit(SailCloth cloth)
     {
-        if (cloth == Cloth || Design.sailArea <= 0f) return;
+        if (cloth == Cloth && boat.Sail is not { Burnt: > 0f } || Design.sailArea <= 0f) return;
         Cloth = cloth;
         var step = boat.Step;
         step.MastStrength = Design.MastStrengthUnder(cloth);
@@ -581,6 +581,7 @@ public sealed class BoatRig
             if (partner != null) Gone(partner.gameObject);
             PartsDrawn.Draw(look, "Mast's partner", ShipMesh.Build(RaftParts.MastPartner(new RaftParts.Raft(Design.length, Design.beam, Design.depth), Design.mastForward, MastWidth)), trim);
         }
+        ClothIsNew = true;
         sailFill = 0f;
         ShapeSail(0f);
         if (MastBroken) rig.localRotation = Quaternion.Euler(0f, 0f, -brokenLee * 70f);
@@ -591,6 +592,30 @@ public sealed class BoatRig
         float flag = Mathf.Clamp(Design.sailHeight * 0.18f, 0.2f, 0.8f);
         BoatLook.Part(p, "Cloth", boat.sailMaterial, new Vector3(0f, 0f, flag * 0.5f), new Vector3(0.015f, flag * 0.2f, flag));
         OtherRigs(look);
+    }
+
+    public bool ClothIsNew { get; private set; }
+
+    public const float BurntEdge = 0.05f;
+
+    public void CutCloth(System.Func<float, float, bool> gone, bool all)
+    {
+        ClothIsNew = false;
+        if (sailMesh == null || sailVisual == null) return;
+        const int across = SailShape.Across, up = SailShape.Up;
+        var tris = new List<int>(across * up * 6);
+        for (int j = 0; j < up; j++)
+            for (int i = 0; i < across; i++)
+            {
+                float ragged = BurntEdge * (Seeded.Unit(1592, i, j) - 0.5f);
+                if (gone((i + 0.5f) / across + ragged, (j + 0.5f) / up + ragged)) continue;
+                int a = j * (across + 1) + i, b = a + 1, c = a + across + 1, d = c + 1;
+                tris.AddRange(new[] { a, c, b, b, c, d });
+            }
+        sailMesh.triangles = tris.ToArray();
+        sailVisual.gameObject.SetActive(!all);
+        if (sheetLine != null) sheetLine.enabled = !all;
+        if (otherSheet != null) otherSheet.enabled = !all;
     }
 
     public const string BoltRope = "Bolt rope";

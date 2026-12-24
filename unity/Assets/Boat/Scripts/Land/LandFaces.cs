@@ -50,6 +50,7 @@ public interface ILandBoat
     bool MastBroken { get; }
     SailCloth Cloth { get; }
     bool HasSail { get; }
+    bool SailBurnt { get; }
     float SailSet { get; set; }
     float SailArea { get; }
     Bollard TiedTo { get; }

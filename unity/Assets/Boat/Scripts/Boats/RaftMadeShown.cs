@@ -31,6 +31,8 @@ public static class RaftMadeShown
 
     public static bool Dresses(BoatDesign design) => RaftSteps.On && design.awash && !design.carved && design.rowers > 0;
 
+    public static bool HasMat(Boat boat) => Dresses(boat.design) && (stepsShown & 1 << (int)RaftStep.MatAndBox) != 0;
+
     public static bool IsDressed(Boat boat) => Dresses(boat.design);
 
     public static void Draw(Transform look, Boat boat)

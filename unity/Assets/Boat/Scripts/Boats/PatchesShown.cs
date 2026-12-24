@@ -685,8 +685,8 @@ public class PatchesShown : MonoBehaviour
 
     void Out()
     {
-        FireLights.Drop(FireLights.Ship);
         if (farHeld.w <= 0f) return;
+        FireLights.Drop(FireLights.Ship);
         if (FireLooks.Far == farHeld) FireLooks.Far = Vector4.zero;
         farHeld = Vector4.zero;
     }

@@ -366,6 +366,14 @@ public sealed class BoatGear
             else BoatLook.Round(bucket.transform, "Pail", trim, Vector3.zero, 0.2f, 0.22f, Quaternion.identity);
         }
 
+        if (raft)
+        {
+            const float bailerX = 0.75f, bailerZ = 1.35f;
+            var bailer = AddHandle(look, Grip.Bucket, 0, new Vector3(bailerX, Floor(bailerX, bailerZ, 0.1f) + 0.11f, bailerZ));
+            bailer.carried = true;
+            PartsDrawn.Draw(bailer.transform, "Bailing jar", ShipMesh.Build(SmallBoatParts.Jar(0.22f, 0.24f)), trim);
+        }
+
         var anchor = boat.Anchor;
         anchor.cleat = new Vector3(0f, floor + 0.3f, Design.AnchorPostForward);
         onTheForeDeck = Design.wheel && ShipMade.On;
