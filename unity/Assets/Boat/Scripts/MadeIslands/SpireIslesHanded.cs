@@ -29,7 +29,7 @@ public sealed class SpireIslesHanded : ISpiresStood
             var planted = new PlantedIsland { biome = SpireLand.Biome.id, seed = unchecked(place.seed * 31 + worldSeed * 7919), weatherFrom = GroundLayers.WeatherFrom(worldSeed), peak = Ground.Peak, bySquares = true, landing = Shape.landing };
             planted.rounds.Add(new PlantedIsland.Round { at = Shape.landing, reach = LandingKept });
             foreach (var s in Shape.spires)
-                foreach (var b in s.blades) planted.rounds.Add(new PlantedIsland.Round { at = b.at, reach = b.round * SpireBlade.FinAcross });
+                foreach (var b in s.blades) planted.rounds.Add(new PlantedIsland.Round { at = b.heart, reach = 0.8f * b.footRound });
             Ground.covers = (look, at, colour) => IslandGroundCovers.Cover(planted.biome, planted.seed, MadeGround.GroundOf(look), colour, at);
             Ground.trodden = IslandGroundCovers.Trodden(planted.biome);
             return planted;

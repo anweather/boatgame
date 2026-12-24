@@ -191,14 +191,14 @@ public class ReachTests
         foreach (float size in new[] { 6f, 40f, 400f })
             foreach (float d in new[] { Reach.PalmNear, Reach.GroundNear, Reach.PalmsSimpleTo, Reach.NearDrawnTo })
             {
-                Assert.AreEqual(Mathf.Clamp(size / (d * 1.1547f), 0.0005f, 0.99f), Reach.Share(size, d, 60f), 1e-4f * Reach.Share(size, d, 60f));
+                Assert.AreEqual(Mathf.Clamp(size / (d * 1.1547f), 0.0005f, 0.99f), ViewSums.Share(size, d, 60f), 1e-4f * ViewSums.Share(size, d, 60f));
                 foreach (float fov in new[] { 60f, 75f, 90f, 100f })
                 {
-                    float share = Reach.Share(size, d, fov), onScreen = size / (2f * d * Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad));
+                    float share = ViewSums.Share(size, d, fov), onScreen = size / (2f * d * Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad));
                     if (share > 0.0005f && share < 0.99f) Assert.AreEqual(onScreen, share, 1e-5f, $"{size} m at {d} m, {fov} degrees");
                 }
             }
-        float wide = Reach.Share(40f, Reach.GroundNear, 100f), narrow = Reach.Share(40f, Reach.GroundNear, 60f);
+        float wide = ViewSums.Share(40f, Reach.GroundNear, 100f), narrow = ViewSums.Share(40f, Reach.GroundNear, 60f);
         TestContext.Out?.WriteLine($"a 40 m island hands its full ground over at {Reach.GroundNear} m: at {narrow:0.0000} of the screen in a 60 degree view, {wide:0.0000} in 100");
         Assert.That(wide, Is.LessThan(narrow));
     }

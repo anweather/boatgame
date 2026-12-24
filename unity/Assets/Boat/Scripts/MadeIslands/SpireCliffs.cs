@@ -149,12 +149,12 @@ public sealed class SpireChunks : RockChunks
 
     static IEnumerable<CliffKey> Round(SpireCliffs of, SpireBlade b)
     {
-        float size = CliffKey.CellOf(CliffKey.Coarsest) * GorgeSkin.Cells, off = b.Reaches + 6f;
-        int x0 = Mathf.FloorToInt((b.at.x - off) / size), z0 = Mathf.FloorToInt((b.at.y - off) / size), wide = Mathf.FloorToInt((b.at.x + off) / size) - x0 + 1, deep = Mathf.FloorToInt((b.at.y + off) / size) - z0 + 1;
+        float size = CliffKey.CellOf(CliffKey.Coarsest) * GorgeSkin.Cells, off = b.reaches + 6f;
+        int x0 = Mathf.FloorToInt((b.heart.x - off) / size), z0 = Mathf.FloorToInt((b.heart.y - off) / size), wide = Mathf.FloorToInt((b.heart.x + off) / size) - x0 + 1, deep = Mathf.FloorToInt((b.heart.y + off) / size) - z0 + 1;
         for (int k = 0; k < wide * deep; k++)
         {
             int x = x0 + k % wide, z = z0 + k / wide;
-            for (int y = Mathf.FloorToInt((Lowest(of, x * size, z * size, size) - 8f) / size); y <= Mathf.FloorToInt((b.top + 12f) / size); y++) yield return new CliffKey(CliffKey.Coarsest, x, y, z);
+            for (int y = Mathf.FloorToInt((Lowest(of, x * size, z * size, size) - 8f) / size); y <= Mathf.FloorToInt((b.summit + 12f) / size); y++) yield return new CliffKey(CliffKey.Coarsest, x, y, z);
         }
     }
 

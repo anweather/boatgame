@@ -7,7 +7,7 @@ using UnityEngine;
 public sealed class SpireIsle
 {
     public const float Deep = 34f, SeaFalls = 0.17f, Foot = 0.42f, Steepens = 1.6f, BackLong = 0.17f, BackWide = 0.02f, Bed = 0.155f, Beds = 0.85f, TownHalf = 110f, TownHigh = 2225f, GreatHalf = 2990f, BayEast = 640f, StandsIn = 14f, LeastSpire = 41f, Cell = 128f;
-    public const float LeastRatio = 5.2f, MostRatio = 9.6f, EdgeOver = 90f, Edge = 12f;
+    public const float LeastRatio = 5.6f, MostRatio = 9.6f, EdgeOver = 90f, Edge = 12f;
     const int Rows = 9;
 
     public sealed class Spire
@@ -18,7 +18,7 @@ public sealed class SpireIsle
         public SpireBlade[] blades;
 
         public float High => top - foot;
-        public float Ratio => blades[0].High / blades[0].Thick;
+        public float Ratio => blades[0].Ratio;
     }
 
     public readonly int seed;
@@ -138,8 +138,8 @@ public sealed class SpireIsle
     float AtTheBay(Vector2 p, float high)
     {
         float deep = numbers.landing, aside = Mathf.Abs(p.x - landing.x), inland = p.y - landing.y + 22f;
-        if (aside > deep * 2.6f || inland < -deep * 3f || inland > deep * 3.4f) return high;
-        float flat = inland > 0f ? 0.35f + 0.085f * inland : Mathf.Max(-Deep, inland * SeaFalls), over = Mathf.InverseLerp(deep * 1.4f, deep * 3.4f, inland) + Mathf.InverseLerp(-deep * 1.6f, -deep * 3f, inland);
+        if (aside > deep * 2.6f || inland < -deep * 3f || inland > deep * 3.9f) return high;
+        float flat = inland > 0f ? 0.35f + 0.085f * inland : Mathf.Max(-Deep, inland * SeaFalls), over = Mathf.InverseLerp(deep * 1.6f, deep * 3.9f, inland) + Mathf.InverseLerp(-deep * 1.6f, -deep * 3f, inland);
         float held = (1f - Mathf.SmoothStep(0f, 1f, over)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(deep, deep * 2.6f, aside)));
         return Mathf.Lerp(high, Mathf.Min(high, flat), held);
     }
@@ -156,7 +156,7 @@ public sealed class SpireIsle
     bool KeptOpen(Vector2 p, float round)
     {
         var way = IslandShape.Compass(landingBearing);
-        float down = Vector2.Dot(p, way), aside = Mathf.Abs(p.x * way.y - p.y * way.x) - round * SpireBlade.FinAlong;
+        float down = Vector2.Dot(p, way), aside = Mathf.Abs(p.x * way.y - p.y * way.x) - round;
         if (down > landing.magnitude - numbers.landing * 4f && aside < numbers.landing * (down > landing.magnitude ? 1.5f : 0.9f)) return true;
         return false;
     }
@@ -167,8 +167,9 @@ public sealed class SpireIsle
         {
             var o = PeakMountain.Spires[k];
             var at = o.at - Vector2.one * TownHalf;
-            float land = Land(at), high = o.top - Mathf.Max(land, -StandsIn), round = 1.3f * o.round * Mathf.Pow(high / PeakMountain.SpireDown, 0.66f);
-            Raise(land < 0f ? SpireStand.Sea : land > 0.42f * massif ? SpireStand.Crest : SpireStand.Wood, at, o.top, high, Mathf.Clamp(high / (2f * round * SpireBlade.ThickAtHalf), LeastRatio, MostRatio), 3000 + k, true, o.fin);
+            float land = Land(at), foot = Mathf.Max(land, -StandsIn);
+            var blades = System.Array.ConvertAll(PeakMountain.Cuts[k], c => new SpireBlade(at + along * (c.off.x * o.fin) + across * c.off.y, foot, c.top, 1f, c.wide, joint, o.fin, c.form));
+            spires.Add(new Spire { stand = land < 0f ? SpireStand.Sea : land > 0.42f * massif ? SpireStand.Crest : SpireStand.Wood, at = at, foot = foot, top = o.top, round = blades[0].footRound, blades = Standing(blades) });
         }
     }
 
@@ -209,38 +210,50 @@ public sealed class SpireIsle
         }
     }
 
-    bool Raise(SpireStand stand, Vector2 at, float top, float high, float ratio, int k, bool must = false, float fin = 0f)
+    bool Raise(SpireStand stand, Vector2 at, float top, float high, float ratio, int k, bool must = false)
     {
-        float foot = Land(at), round = high / ratio / (2f * SpireBlade.ThickAtHalf);
+        float foot = Land(at), round = 0.9f * high / ratio;
         if (top <= 0f) top = foot + high;
         if (!must && KeptOpen(at, round)) return false;
         foreach (var o in spires)
-            if (!must && (o.at - at).magnitude < 0.95f * (o.round + round)) return false;
+            if (!must && (o.at - at).magnitude < 0.8f * (o.round + round)) return false;
         float lowest = foot;
         for (int c = 0; c < 8; c++) lowest = Mathf.Min(lowest, Land(at + IslandShape.Compass(c * 45f) * round));
         lowest = Mathf.Max(lowest, foot - 0.3f * high);
-        round = Mathf.Max((top - lowest) / ratio / (2f * SpireBlade.ThickAtHalf), SpireBlade.Slimmest * (1f + 0.12f * U(k + 2)));
-        int salt = 300 + Mathf.FloorToInt(U(k) * 5000f), many = 1 + (int)(float)(Seeded.Plan(seed, salt + 1) * 2.99f);
+        int salt = 300 + Mathf.FloorToInt(U(k) * 5000f);
         float V(int c) => Seeded.Plan(seed, salt + c);
-        var blades = new List<SpireBlade>();
-        SpireBlade Of(Vector2 where, float to, float wide, int c) => new(where, lowest, to, wide, joint + 0.3f * (V(c) - 0.5f), (along * (V(c + 1) - 0.5f) + across * (V(c + 2) - 0.5f)) * (1.5f * wide), (V(c + 3) - 0.5f) * 2.6f, salt + 40 + c, fin > 0f ? fin : SpireBlade.FinAlong * (1f + 0.7f * V(c + 5)), fin > 0f ? 1f : SpireBlade.FinAcross);
-        blades.Add(Of(at, top, round, 2));
-        for (int b = 1; b <= many; b++)
-        {
-            float side = (b % 2 == 0 ? -1f : 1f) * (V(6) < 0.5f ? -1f : 1f), wide = round * Mathf.Lerp(0.4f, 0.68f, V(b * 8));
-            if (wide >= SpireBlade.Slimmest) blades.Add(Of(at + along * (side * round * Mathf.Lerp(0.62f, 0.95f, V(b * 8 + 1))) + across * (round * (V(b * 8 + 2) - 0.5f) * 0.6f), lowest + (top - lowest) * Mathf.Lerp(0.34f, 0.82f, V(b * 8 + 3)), wide, b * 8 + 4));
-        }
-        spires.Add(new Spire { stand = stand, at = at, foot = foot, top = top, round = round, blades = blades.ToArray() });
+        float scale = (top - lowest) / SpireBlade.Drawn, fin = Mathf.Lerp(0.95f, 1.6f, V(5)), side = V(6) < 0.5f ? 1f : -1f, lower = Mathf.Lerp(80f, 230f, V(7)) * scale, turn = joint + 0.3f * (V(8) - 0.5f);
+        var first = Fitted(at, lowest, top, scale, turn, fin, new PeakMountain.Form(salt), ratio);
+        float wide = first.wide * scale;
+        SpireBlade Beside(float a, float b, float share, float down, int c) => new(at + along * (a * wide * fin) + across * (b * wide), lowest, top - down, scale, first.wide * share, turn + 0.2f * (V(c) - 0.5f), fin, new PeakMountain.Form(salt + c));
+        var blades = new[] { first, Beside(side * 1.5f, -0.3f, Mathf.Lerp(0.5f, 1.1f, V(9)), lower, 50), Beside(-side * 1.45f, 0.5f, Mathf.Lerp(0.45f, 1f, V(10)), 2.1f * lower, 90) };
+        spires.Add(new Spire { stand = stand, at = at, foot = foot, top = top, round = first.footRound, blades = Standing(blades) });
         return true;
+    }
+
+    static SpireBlade[] Standing(SpireBlade[] blades) => System.Array.FindAll(blades, b => b.High > LeastBlade);
+
+    const float Narrowest = 4f, Widest = 90f, LeastBlade = 24f;
+    const int WidthsTried = 24;
+
+    static SpireBlade Fitted(Vector2 at, float foot, float top, float scale, float turn, float fin, PeakMountain.Form form, float ratio)
+    {
+        SpireBlade best = default;
+        for (int k = 0; k < WidthsTried; k++)
+        {
+            var blade = new SpireBlade(at, foot, top, scale, Mathf.Lerp(Narrowest, Widest, k * k / (float)(WidthsTried * WidthsTried)), turn, fin, form);
+            if (k == 0 || Mathf.Abs(blade.Ratio - ratio) < Mathf.Abs(best.Ratio - ratio)) best = blade;
+        }
+        return best;
     }
 
     static int Square(float v) => Mathf.FloorToInt(v / Cell);
 
     void Keep(SpireBlade b)
     {
-        float off = b.Reaches + 30f;
-        for (int j = Square(b.at.y - off); j <= Square(b.at.y + off); j++)
-            for (int i = Square(b.at.x - off); i <= Square(b.at.x + off); i++)
+        float off = b.reaches + 30f;
+        for (int j = Square(b.heart.y - off); j <= Square(b.heart.y + off); j++)
+            for (int i = Square(b.heart.x - off); i <= Square(b.heart.x + off); i++)
             {
                 if (!near.TryGetValue((i, j), out var some)) near[(i, j)] = some = new List<SpireBlade>();
                 some.Add(b);
@@ -283,7 +296,7 @@ public sealed class SpireIsle
         if (!near.TryGetValue((Square(p.x), Square(p.y)), out var some)) return land;
         foreach (var b in some)
         {
-            if (b.top <= land || (p - b.at).magnitude > b.Reaches) continue;
+            if (b.top <= land || (p - b.heart).magnitude > b.reaches) continue;
             float low = land, high = b.top;
             if (Deepness(some, p, low + 1f) < inside) continue;
             for (int k = 0; k < 11; k++)

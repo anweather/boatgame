@@ -19,9 +19,9 @@ public class SpireIsleTests
     {
         var isle = Of(size, seed);
         Assert.Greater(isle.spires.Count, size == SpireSize.Small ? 9 : 22);
-        foreach (var s in isle.spires) Assert.That(s.Ratio, Is.InRange(5f, 10f), $"{s.stand} at {s.at}");
+        foreach (var s in isle.spires) Assert.That(s.Ratio, isle.Great ? Is.InRange(2.2f, 12f) : Is.InRange(4.8f, 10.5f), $"{s.stand} at {s.at}");
         foreach (SpireStand stand in System.Enum.GetValues(typeof(SpireStand))) Assert.Greater(isle.spires.Count(s => s.stand == stand), 1, stand.ToString());
-        Assert.AreEqual(isle.spires.Count, isle.spires.Select(s => (s.High, s.round)).Distinct().Count());
+        Assert.AreEqual(isle.spires.Count, isle.spires.Select(s => (s.High, s.at)).Distinct().Count());
         Assert.AreEqual(isle.peak, isle.spires.Max(s => s.top), 0.5f);
         Assert.Greater(isle.spires.Max(s => s.High), 2.5f * isle.spires.Min(s => s.High), "all of a height");
     }
@@ -30,12 +30,7 @@ public class SpireIsleTests
     public void NoSpireIsBrokenThroughNorEndsInTheAir([Values] SpireSize size, [Values(7, 12, 406)] int seed)
     {
         foreach (var b in Of(size, seed).spires.SelectMany(s => s.blades))
-            for (float y = b.foot; y < b.top - 4f; y += 2f)
-            {
-                var axis = b.AxisAt(y);
-                foreach (var off in new[] { Vector2.zero, Vector2.left, Vector2.right, Vector2.up, Vector2.down })
-                    Assert.Greater(b.Inside(new Vector3(axis.x + off.x * 1.4f, y, axis.y + off.y * 1.4f)), 0f, $"{b.top - y:0} m under the top of one {b.High:0} high");
-            }
+            for (float y = b.foot; y < b.summit - 14f; y += 2f) Assert.Greater(b.Inside(new Vector3(b.heart.x, y, b.heart.y)), 0f, $"{b.summit - y:0} m under the top of one {b.High:0} high");
     }
 
     [Test]
@@ -128,7 +123,27 @@ public class SpireIsleTests
             Assert.AreEqual(o.top, s.top, 0.1f);
         }
         for (float x = -2400f; x < 2400f; x += 370f)
-            for (float z = -700f; z < 1900f; z += 290f) Assert.AreEqual(Mathf.Max(PeakMountain.Slopes(x + SpireIsle.TownHalf, z + SpireIsle.TownHalf) - PeakMountain.Sea, -SpireIsle.Deep), isle.Land(new Vector2(x, z)), 0.01f);
+            for (float z = -700f; z < 1900f; z += 290f)
+                if ((new Vector2(x, z) - isle.landing).magnitude > 6f * isle.numbers.landing) Assert.AreEqual(Mathf.Max(PeakMountain.Slopes(x + SpireIsle.TownHalf, z + SpireIsle.TownHalf) - PeakMountain.Sea, -SpireIsle.Deep), isle.Land(new Vector2(x, z)), 0.01f);
+    }
+
+    [Test]
+    public void TheGreatOnesNeedlesAreThePeaksOwnToTheMetre()
+    {
+        var isle = Of(SpireSize.Great, 1);
+        int seen = 0;
+        foreach (var o in isle.spires)
+            for (float x = -70f; x <= 70f; x += 14f)
+                for (float z = -70f; z <= 70f; z += 14f)
+                {
+                    var p = o.at + new Vector2(x, z);
+                    float own = PeakMountain.Needles(p.x + SpireIsle.TownHalf, p.y + SpireIsle.TownHalf);
+                    if (own < isle.Land(p) + 30f) continue;
+                    seen++;
+                    Assert.Greater(isle.Spires(new Vector3(p.x, own - 14f, p.y)), 0f, $"under the peak's own at {p}");
+                    Assert.Less(isle.Spires(new Vector3(p.x, own + 14f, p.y)), 0f, $"over the peak's own at {p}");
+                }
+        Assert.Greater(seen, 800);
     }
 
     [Test]

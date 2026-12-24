@@ -1,69 +1,75 @@
 using UnityEngine;
 
-// One blade of a spire (brief 406): a needle of rock as a solid, for a height map cannot hold one that overhangs. It stands on upright joints, longer along them than across, narrows as Narrows says but never under Tip, or the coarsest skin would lose its end and leave stones in the air, leans a little as it rises and ends in a slanting edge; its faces are broken by its own beds and cracks. Metres from the island's middle, x east, y up from the sea, z north. Inside is above nought, about as many metres as to the nearest face. Plain sums, any thread.
+// One blade of a spire (brief 406) as a solid: the city mountain's own broken blade (PeakMountain.Blade: flat sides that meet in edges, a top broken aslant, split or with a piece fallen) in the size asked for, its face roughened, so that the great island and the small are cut by one hand. Its sides fall away steeply and nowhere hang, so nothing of it can end in the air; Heart is where it stands highest, and at every height under that it is stone. Metres from the island's middle, x east, y up from the sea, z north. Inside is above nought, about as many metres as to the nearest face. Plain sums, any thread.
 public readonly struct SpireBlade
 {
-    public const float Buried = 0.12f, ThickAtHalf = 0.53f, FinAlong = 1.28f, FinAcross = 0.8f, Corners = 3f, Widest = 1.65f, Breaks = 0.3f, Tip = 3.1f, Slimmest = 6.3f;
+    public const float Drawn = 600f, Falls = 13f, Rugged = 12f, RuggedOver = 34f, Rough = 0.8f, Ends = 2400f, Under = 0.35f;
+    const int Looks = 13, Ways = 12, Halvings = 12;
 
-    static readonly float[] Ups = { -1f, 0f, 0.07f, 0.3f, 0.6f, 0.82f, 0.94f, 1f }, Rounds = { 1.65f, 1.14f, 0.9f, 0.69f, 0.44f, 0.23f, 0.08f, 0f };
+    public readonly Vector2 at, heart;
+    public readonly float foot, top, scale, wide, fin, cos, sin, summit, thick, footRound, reaches;
+    public readonly PeakMountain.Form form;
 
-    public readonly Vector2 at, lean;
-    public readonly float foot, top, round, cos, sin, slant, along, across;
-    public readonly int salt;
-
-    public SpireBlade(Vector2 at, float foot, float top, float round, float turn, Vector2 lean, float slant, int salt, float along = FinAlong, float across = FinAcross)
+    public SpireBlade(Vector2 at, float foot, float top, float scale, float wide, float turn, float fin, PeakMountain.Form form) : this()
     {
-        this.along = along;
-        this.across = across;
-        this.at = at;
-        this.foot = foot;
-        this.top = top;
-        this.round = round;
-        this.lean = lean;
-        this.slant = slant;
-        this.salt = salt;
-        cos = Mathf.Cos(turn);
-        sin = Mathf.Sin(turn);
+        (this.at, this.foot, this.top, this.scale, this.wide, this.fin, this.form) = (at, foot, top, scale, wide, fin, form);
+        (cos, sin) = (Mathf.Cos(turn), Mathf.Sin(turn));
+        summit = float.MinValue;
+        for (int k = 0; k < Looks * Looks; k++)
+        {
+            float a = (k % Looks * 2f / (Looks - 1) - 1f) * wide * fin * scale, b = (k / Looks * 2f / (Looks - 1) - 1f) * wide * scale;
+            var p = at + new Vector2(a * cos - b * sin, a * sin + b * cos);
+            float high = HighAt(p);
+            if (high > summit) (summit, heart) = (high, p);
+        }
+        thick = 2f * MeanRound(Mathf.Lerp(foot, summit, 0.5f), out _);
+        footRound = MeanRound(foot, out _);
+        MeanRound(foot - Under * High, out float most);
+        reaches = most + (heart - at).magnitude;
     }
 
-    public float High => top - foot;
+    public float High => summit - foot;
 
-    public float Thick => 2f * round * ThickAtHalf;
+    public float Ratio => High / thick;
 
-    public float Reaches => round * Widest * Mathf.Max(along, across) + lean.magnitude;
-
-    public static float Narrows(float up)
+    public float HighAt(Vector2 p)
     {
-        if (up <= Ups[0]) return Rounds[0];
-        for (int k = 1; k < Ups.Length; k++)
-            if (up <= Ups[k]) return Mathf.Lerp(Rounds[k - 1], Rounds[k], (up - Ups[k - 1]) / (Ups[k] - Ups[k - 1]));
-        return 0f;
+        float x = p.x - at.x, z = p.y - at.y;
+        float a = (x * cos + z * sin) / (fin * scale), b = (-x * sin + z * cos) / scale;
+        return top + scale * (PeakMountain.Blade(a, b, wide, form, 0f) - Rugged * Mathf.Abs(PeakRock.Noise((p.x + PeakMountain.TownHalf) / (RuggedOver * scale), 0f, (p.y + PeakMountain.TownHalf) / (RuggedOver * scale), 156)));
     }
 
-    public Vector2 AxisAt(float y)
+    public float RoundAt(float y, Vector2 way)
     {
-        float up = Mathf.Clamp01((y - foot) / High);
-        return at + lean * (up * up);
+        float near = 0f, far = Ends * scale / 7f + 2f * wide * scale * Mathf.Max(fin, 1f);
+        for (int k = 0; k < Halvings; k++)
+        {
+            float middle = 0.5f * (near + far);
+            if (HighAt(heart + way * middle) > y) near = middle;
+            else far = middle;
+        }
+        return near;
+    }
+
+    float MeanRound(float y, out float most)
+    {
+        float sum = 0f;
+        most = 0f;
+        for (int k = 0; k < Ways; k++)
+        {
+            float a = 2f * Mathf.PI * k / Ways, round = RoundAt(y, new Vector2(Mathf.Cos(a), Mathf.Sin(a)));
+            sum += round;
+            most = Mathf.Max(most, round);
+        }
+        return sum / Ways;
     }
 
     public float Inside(Vector3 p, bool plain = false)
     {
-        var axis = AxisAt(p.y);
-        float x = p.x - axis.x, z = p.z - axis.y, a = (x * cos + z * sin) / along, b = (-x * sin + z * cos) / across;
-        float off = Mathf.Pow(Mathf.Pow(Mathf.Abs(a), Corners) + Mathf.Pow(Mathf.Abs(b), Corners), 1f / Corners), up = (p.y - foot) / High;
-        float over = p.y - top - slant * a;
-        if (off > round * 2f + 30f || over > 40f) return -Mathf.Max(off - round * Widest, over) * across;
-        float wide = Mathf.Max(round * Narrows(up + slant * a / High), Tip), inside = Mathf.Min((wide - off) * across, -over);
-        return plain || Mathf.Abs(inside) > Breaks * round + 3f ? inside : inside + Broken(p, a, b, off) * Mathf.Clamp01((wide - Tip) / (0.3f * round) + 0.15f);
-    }
-
-    float Broken(Vector3 p, float a, float b, float off)
-    {
-        float big = round, soft = Mathf.Clamp01(off / (0.25f * big + 1f)), turned = off > 0.01f ? Mathf.Atan2(b, a) : 0f;
-        float flutes = PeakRock.Noise(Mathf.Cos(turned) * 2.6f + salt * 0.37f, p.y / (big * 9f), Mathf.Sin(turned) * 2.6f, salt) * 0.22f * big;
-        float bed = (p.y + 0.12f * a) / (big * 0.55f + 5f), step = bed - Mathf.Floor(bed), ledge = PeakRock.Noise(turned * 1.4f + 7f, Mathf.Floor(bed) * 1.7f, salt * 0.61f, salt + 1) * 0.045f * big;
-        float seam = -0.03f * big * Mathf.Clamp01(1f - Mathf.Abs(step - 0.5f) * 14f) * Mathf.Clamp01(2f * PeakRock.Noise(turned * 1.1f, Mathf.Floor(bed) * 2.3f, 3f, salt + 4));
-        float blocks = 1.6f * PeakRock.Noise(p.x / 13f, p.y / 34f, p.z / 13f, salt + 2) + 0.7f * PeakRock.Noise(p.x / 4.6f, p.y / 5.2f, p.z / 4.6f, salt + 3);
-        return (flutes + ledge + seam + blocks * Mathf.Min(1f, big / 14f)) * soft;
+        var flat = new Vector2(p.x, p.z);
+        float off = (flat - heart).magnitude - reaches;
+        if (off > 20f) return -off;
+        float inside = (HighAt(flat) - p.y) / Falls;
+        return plain || Mathf.Abs(inside) > 3f ? inside : inside + Rough * Mathf.Min(1f, scale * 2f) * PeakRock.Noise(p.x / 7f, p.y / 60f, p.z / 7f, 158);
     }
 }
