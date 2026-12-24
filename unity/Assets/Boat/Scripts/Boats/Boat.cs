@@ -370,8 +370,13 @@ public class Boat : MonoBehaviour, ILandBoat
         else Rig.BreakMast();
     }
     void ILandBoat.StepMast() => Rig.StepMast();
-    void ILandBoat.Fit(SailCloth cloth) => Rig.Fit(cloth);
     void ILandBoat.LieToHerStone(float line) => Gear.LieToHerStone(line);
+    bool ILandBoat.SailBurnt => Sail != null && Sail.Burnt > 0f;
+    void ILandBoat.Fit(SailCloth cloth)
+    {
+        Rig.Fit(cloth);
+        RaftFires.NewSail(this);
+    }
     void ILandBoat.TakeInAnchors() => Gear.TakeInAnchors();
     void ILandBoat.ShowTie(Bollard post, float length) => Afloat.ShowTie(post, length);
     Vector3 ILandBoat.Floating(ISeaLevel sea, Vector3 at) => Afloat.Floating(sea, at);

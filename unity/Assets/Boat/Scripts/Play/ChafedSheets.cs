@@ -93,6 +93,12 @@ public class ChafedSheets : MonoBehaviour
         {
             if (b == null || b.Stowed || b.Step == null || b.Crew.Count == 0 || b.design.sailArea <= 0f) continue;
             float strength = ChafedLines.StrengthOf(b.design, b.MastCount);
+            if (RaftFires.TakeBurntSheet(b))
+            {
+                var burnt = Lines.Of(NameOf(b), 0, strength);
+                burnt.Restore(1f, true, burnt.Knots);
+                Told(NameOf(b), 0);
+            }
             for (int m = 0; m < b.MastCount; m++)
                 hauled.Add(new ChafedLines.Hauled { boat = NameOf(b), mast = m, strength = strength, pull = b.SailOf(m).Haul(b.remote) });
         }

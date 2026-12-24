@@ -1671,6 +1671,8 @@
     <GameModuleFile Include="$(Game)Boats/ChafedLines.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewStub.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewSums.cs"                                    Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/DryCargo.cs"                                    Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/FireAcross.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/FireHarm.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/HaulsTold.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/HullSplinters.cs"                               Module="boats" />
@@ -1692,6 +1694,8 @@
     <GameModuleFile Include="$(Game)Boats/PulledUp.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftAshore.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftCrossBeams.cs"                              Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftFire.cs"                                    Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftFireMarks.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftKeeps.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftMade.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftMadeGifts.cs"                               Module="boats" />

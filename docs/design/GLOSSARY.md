@@ -2249,6 +2249,10 @@ and the sailing word follows once in brackets.
   alone it gives the near map, the **verge** (the grass brought to the earth's ragged edge), the earth by its ground,
   the stones, and the path's far look as one worn line. The hill path is the first made by it.
 
+**Dry things** (a raft's)
+: What burns on a raft (#1592, `RaftFire`, `DryCargo`): her sail, her halyard and sheets, a mat, and dry cargo. Her logs and mast are wet: they
+  blacken and never burn, and the black on the logs wears off. The **bailer** is the jar she carries to throw water with.
+
 **Patch** and **skin** (a boat's, a building's)
 : A small square of one material on a thing's surface (D38): about 25 cm on wood, 50 cm on a sail. Each is dry,
   damp or soaked, and may be warm, smoking, scorched, burning or burnt through; fire passes from patch to patch by

@@ -39,6 +39,7 @@ public sealed class BoatHandlesLaid
         boat.Rowing.Build(look, beamHalf);
         if (Design.sailArea > 0f) boat.Rig.BuildLines(look, half, beamHalf, floor);
         if (!Design.awash) Bucket();
+        if (raft) Bailer();
         AnchorPost();
         AnchorStone();
         if (Design.sailArea > 0f) Peg();
@@ -96,6 +97,14 @@ public sealed class BoatHandlesLaid
         bucket.carried = true;
         if (carved) PartsDrawn.Draw(bucket.transform, "Bailing jar", ShipMesh.Build(SmallBoatParts.Jar(0.22f, 0.24f)), trim);
         else BoatLook.Round(bucket.transform, "Pail", trim, Vector3.zero, 0.2f, 0.22f, Quaternion.identity);
+    }
+
+    void Bailer()
+    {
+        const float x = 0.75f, z = 1.35f;
+        var bailer = gear.AddHandle(look, Grip.Bucket, 0, new Vector3(x, Floor(x, z, 0.1f) + 0.11f, z));
+        bailer.carried = true;
+        PartsDrawn.Draw(bailer.transform, "Bailing jar", ShipMesh.Build(SmallBoatParts.Jar(0.22f, 0.24f)), trim);
     }
 
     void AnchorPost()

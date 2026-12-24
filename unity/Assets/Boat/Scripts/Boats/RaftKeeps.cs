@@ -47,6 +47,7 @@ public static class RaftKeeps
             ("the anchor's line", new Vector3(0f, 0.35f, Design.AnchorPostForward)),
             ("the painter", new Vector3(-0.4f, 0.03f, Design.AnchorPostForward - 0.17f)),
             ("the horn", new Vector3(-beam * 0.35f, 0.04f, 0.5f)),
+            ("the bailer", new Vector3(0.75f, 0.1f, 1.35f)),
             ("the spare spar", new Vector3(beam * 0.35f, 0.045f, -0.2f)),
             ("the rowing place", new Vector3(0f, 0.15f, 0f)),
         };

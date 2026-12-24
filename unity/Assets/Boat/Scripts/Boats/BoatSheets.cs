@@ -24,6 +24,12 @@ public sealed class BoatSheets
 
     public LineRenderer Drawn(int mast) => mast <= 0 ? line : mast - 1 < others.Count ? others[mast - 1] : null;
 
+    public void Lead(bool shown)
+    {
+        if (line != null) line.enabled = shown;
+        if (second != null) second.enabled = shown;
+    }
+
     public Vector3? MadeFast(int mast)
     {
         if (mast == 0) return held != null ? held.transform.position : (Vector3?)null;

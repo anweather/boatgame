@@ -1336,9 +1336,27 @@ is 0.6 m across: a hole of about three patches each way), nor water thrown or co
 the deck below (a bucket's `Bucket` soaks only what lies within its reach). `BoatFireTests` (the tables long), `ShipFireTests`
 (X20, long).
 
-**Only the ship burns in play (#1592):** she alone carries patches there (`PatchesShown`, laid by `OwnRafts.LayShip`; the
-shader takes one thing's patches). The raft is cut into patches in the core (`BoatPatches.Raft`) and burns in its tests,
-but in play a torch held to her does nothing, by what is built so far and not by a rule about wet logs.
+**A raft burns too, what is dry on her (#1592; the user, 2026-12-23):** until then only the ship was given patches in play
+(`OwnRafts` adds `PatchesShown` to her alone), so a torch held to a raft had nothing to light. Now `RaftFires` (one
+component, laid after the scene loads) keeps for every raft a `RaftFire`: her sail, halyard, sheets and laid mat (drawn with `-raft-made`) as
+patches of the ship's own materials, and her logs and mast as patches the sea keeps **soaked**, which by the patches' own rule
+never catch and only blacken. `BoatPatches.Raft` is another thing, a bare boat of dry timber the patches' tests burn.
+
+- **Loose things** lying on a raft (`DryCargo`: flax, a rolled sail, the mat, poles, the roof's roll) carry patches of their own, so one
+  burns in the hand that throws it overboard; a torch, fish, a nut, resin, a mould and a guest's bundle do not burn.
+- **Between parts that move** (`FireAcross`): heat passes by where things stand now, not by the cut's links, the sail's patches following
+  its hoist and boom. Between two boats it reaches 1.6 m and no patch is warmed faster than by a torch, so there is always smoke first.
+  A raft can be lit by the ship or by a burning building; neither is lit by a raft (#1442's question is still the user's).
+- **What puts it out:** the bailer she now carries (`Grip.Bucket`, worked with W or S, a throw each 3 s at the nearest fire in reach),
+  an empty hand closed while looking at the fire, rain, the sail let down (`Trim`: under 0.15 of its hoist it is in the sea), a thing
+  dropped in the water. Wet cloth is wet through: 2 min of full rain, or spray from a 6 m/s wind up, and it does not catch until dry.
+- **What is left:** cloth burnt through is cut from the sail's mesh (`BoatRig.CutCloth`) and from its pull at once, with no `harmAfter`; a
+  halyard burnt through lets the sail down until she is tied up at the village; a burnt sheet parts as a chafed one does and is knotted the
+  same way; the logs' black (`RaftFireMarks`) wears off in 20 to 60 minutes. A new sail of either cloth makes her whole.
+- **Asleep** unless a flame is near: a look every 0.5 s, no step. The host steps, every machine shows the shared patches (`PatchThings`: "the fire
+  on <boat>", "loose thing <id>"); a guest's wet hands go by `Shared.Send.ThingDeed`. The save keeps them with the ship's.
+- **Tests:** `core/Tests.Boats/RaftFireTests.cs` (two hundred careless evenings, two copies the same). The Debug page lights her sail, puts it
+  out and makes her whole.
 
 
 ## The boat workbench (C179)
