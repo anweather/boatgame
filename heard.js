@@ -1,4 +1,4 @@
-// What is heard on the way in, all of it made here by sums and none of it recorded: one's own breath and steps, cloth on rock, the sea behind, drops each at its own place, the rill, the flame, air in a crack, and at the end a murmur that is not water; with the length of the echo taken from the size of the place. Nothing sudden, nothing that rings.
+// What is heard on the way in, made here by sums but for the rills and the people of the town at the end (the dark by ear's stream and the hollow's own market, recordings in the public domain): one's own breath and steps, cloth on rock, the sea behind, drops each at its own place, the rill, the flame, air in a crack, and at the end people; with the length of the echo taken from the size of the place. Nothing sudden, nothing that rings.
 import { answers } from './sounds.js';
 
 const Places = [
@@ -7,6 +7,8 @@ const Places = [
   { at: [330, 8, 50], kind: 'town', loud: 0.55, near: 14, far: 62 },
 ];
 const Drops = [[54, 1, 0.6, 3.1], [46, 0, 2, 4.7], [98, 9, 52, 6.3], [146, 2, 62, 5.1], [171, 1, 79, 7.7], [186, 1, 62, 9.1], [196, 1, 90, 11.3], [214, 1, 85, 5.9], [244, 0.1, 150, 3.7], [249, 0.1, 154, 5.3], [181, 10, 158, 8.3], [205, 5, 113, 7.1], [252, 1, 56, 4.3]];
+
+const Recorded = { rill: { file: 'clip-stream.json', loop: [0.15, 20], pace: 1 }, town: { file: 'clip-market.json', loop: [0.15, 26], pace: 0.94 } }, facing = ([x, y, z]) => [x, y, -z];
 
 export class Heard {
   constructor(context, rooms) {
@@ -18,21 +20,21 @@ export class Heard {
     this.dull.frequency.value = 18000;
     this.dry = c.createGain();
     this.dry.connect(this.dull).connect(this.all).connect(c.destination);
+    this.clips = Object.fromEntries(Object.entries(Recorded).map(([kind, { file }]) => [kind, this.fetched(file)]));
+    this.ready = Promise.all(Object.values(this.clips));
     this.wets = rooms.map((room) => {
       const v = c.createConvolver(), g = c.createGain();
       v.normalize = false;
       v.buffer = answers(c, room);
       g.gain.value = 0;
-      this.dry.connect(g).connect(v).connect(this.dull);
-      return Object.assign(g, { ear: room.ear });
+      g.connect(v);
+      return Object.assign(g, { ear: room.ear, turns: v, rings: v.buffer.duration + 3, plugged: false, wanted: 0 });
     });
     this.noise = this.brown(23);
     this.places = Places.map((p) => {
       const pan = c.createPanner(), g = this.runs(p.kind);
       Object.assign(pan, { panningModel: 'equalpower', distanceModel: 'linear', refDistance: p.near, maxDistance: p.far, rolloffFactor: 1 });
-      pan.positionX.value = p.at[0];
-      pan.positionY.value = p.at[1];
-      pan.positionZ.value = p.at[2];
+      [pan.positionX.value, pan.positionY.value, pan.positionZ.value] = facing(p.at);
       g.gain.value = p.loud;
       g.connect(pan).connect(this.dry);
       return { ...p, g };
@@ -45,6 +47,37 @@ export class Heard {
     this.wind.connect(this.dry);
   }
 
+  async fetched(file) {
+    const text = await (await fetch(file)).json();
+    return this.c.decodeAudioData(Uint8Array.from(atob(text), (s) => s.charCodeAt(0)).buffer);
+  }
+
+  plays(kind) {
+    const out = this.c.createGain(), { loop: [from, long], pace } = Recorded[kind];
+    this.clips[kind].then((buffer) => {
+      const s = this.c.createBufferSource();
+      Object.assign(s, { buffer, loop: true, loopStart: from, loopEnd: from + long });
+      s.playbackRate.value = pace;
+      s.connect(out);
+      s.start(0, from + Math.random() * long);
+    });
+    return out;
+  }
+
+  plugs(g, share, now) {
+    if (share > 0) g.wanted = now;
+    const wants = share > 0 || (g.plugged && now - g.wanted < g.rings);
+    if (wants === g.plugged) return;
+    g.plugged = wants;
+    if (wants) {
+      this.dry.connect(g);
+      g.turns.connect(this.dull);
+    } else {
+      this.dry.disconnect(g);
+      g.turns.disconnect();
+    }
+  }
+
   brown(long) {
     const c = this.c, n = c.sampleRate * long, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
@@ -52,11 +85,12 @@ export class Heard {
   }
 
   runs(kind) {
+    if (Recorded[kind]) return this.plays(kind);
     const c = this.c, s = c.createBufferSource(), f = c.createBiquadFilter(), sway = c.createGain(), out = c.createGain();
     s.buffer = this.noise;
     s.loop = true;
-    [f.type, f.frequency.value, f.Q.value] = { sea: ['lowpass', 420, 0.3], rill: ['bandpass', 760, 0.7], town: ['bandpass', 310, 1.1], fire: ['bandpass', 520, 0.5], wind: ['bandpass', 240, 2.2] }[kind];
-    for (const [rate, much] of { sea: [[0.11, 0.55]], rill: [[2.3, 0.15], [3.7, 0.12]], town: [[2.1, 0.3], [3.4, 0.24], [0.23, 0.2]], fire: [[7.3, 0.3], [11.9, 0.3]], wind: [[0.17, 0.4], [0.31, 0.2]] }[kind]) {
+    [f.type, f.frequency.value, f.Q.value] = { sea: ['lowpass', 420, 0.3], fire: ['bandpass', 520, 0.5], wind: ['bandpass', 240, 2.2] }[kind];
+    for (const [rate, much] of { sea: [[0.11, 0.55]], fire: [[7.3, 0.3], [11.9, 0.3]], wind: [[0.17, 0.4], [0.31, 0.2]] }[kind]) {
       const o = c.createOscillator(), g = c.createGain();
       o.frequency.value = rate;
       g.gain.value = much;
@@ -83,9 +117,7 @@ export class Heard {
     if (at) {
       to = c.createPanner();
       Object.assign(to, { panningModel: 'equalpower', distanceModel: 'inverse', refDistance: 1.6, rolloffFactor: 1.1 });
-      to.positionX.value = at[0];
-      to.positionY.value = at[1];
-      to.positionZ.value = at[2];
+      [to.positionX.value, to.positionY.value, to.positionZ.value] = facing(at);
       g.connect(to);
     }
     to.connect(this.dry);
@@ -109,11 +141,15 @@ export class Heard {
   step(dt, { eye, way, body, room, water, torch, air, doing }) {
     const c = this.c, l = c.listener, now = c.currentTime;
     if (l.positionX) {
-      [l.positionX, l.positionY, l.positionZ].forEach((p, i) => (p.value = eye[i]));
-      [l.forwardX, l.forwardY, l.forwardZ].forEach((p, i) => (p.value = way[i]));
-    } else l.setPosition(...eye);
+      [l.positionX.value, l.positionY.value, l.positionZ.value] = facing(eye);
+      [l.forwardX.value, l.forwardY.value, l.forwardZ.value] = facing(way);
+    } else l.setPosition(...facing(eye));
     const near = this.wets.map((g) => 1 / (2 + Math.hypot(...g.ear.map((v, i) => (v - eye[i]) * (i === 1 ? 2 : 1)))) ** 4), all = near.reduce((a, b) => a + b, 1e-9);
-    this.wets.forEach((g, i) => g.gain.setTargetAtTime(near[i] / all > 0.08 ? near[i] / all : 0, now, 0.35));
+    this.wets.forEach((g, i) => {
+      const share = near[i] / all > 0.08 ? near[i] / all : 0;
+      this.plugs(g, share, now);
+      g.gain.setTargetAtTime(share, now, 0.35);
+    });
     this.dull.frequency.setTargetAtTime(body.under ? 320 : 18000, now, 0.08);
     this.fire.gain.setTargetAtTime(torch > 0 ? 0.035 : 0, now, 0.3);
     this.wind.gain.setTargetAtTime(Math.min(0.14, air * 0.07), now, 0.8);
