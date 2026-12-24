@@ -4,17 +4,33 @@
 #ifndef BOAT_HIGH_SUN
 #define BOAT_HIGH_SUN
 
-static const float BesideFrom = 0.8660254, BesideWhole = 0.9659258, HighSunFrom = 0.36, HighSunWhole = 0.6;
-static const float ForwardMost = 2.8, SkinLit = 0.35, HeartLit = 0.32, HeartFalls = 0.28, HeartLeast = 0.07, GlareOver = 0.8, GlareFalls = 0.35, GlareMost = 0.6;
+static const float BesideFrom = 0.8660254, BesideWhole = 0.9659258, NearWhole = 0.9945219, HighSunFrom = 0.36, HighSunWhole = 0.6, HeldPhase = 1.95;
+static const float ForwardMost = 2.8, SkinLit = 0.3, HeartLit = 0.25, HeartFalls = 0.28, HeartLeast = 0.15, GlareOver = 0.8, GlareFalls = 0.35, GlareMost = 0.6;
+
+float HighSunNear(float3 sun)
+{
+    return SeaOfCloudSeen() ? 0.0 : _SunDisc * smoothstep(HighSunFrom, HighSunWhole, sun.y);
+}
 
 float HighSunBeside(float mu, float3 sun)
 {
-    return SeaOfCloudSeen() ? 0.0 : _SunDisc * smoothstep(BesideFrom, BesideWhole, mu) * smoothstep(HighSunFrom, HighSunWhole, sun.y);
+    return HighSunNear(sun) * smoothstep(BesideFrom, BesideWhole, mu);
 }
 
-float HighSunLit(float od)
+float HighSunHeld(float phase, float3 sun)
 {
-    return SkinLit * exp(-od) + HeartLit * exp(-HeartFalls * od) + HeartLeast;
+    return lerp(1.0, min(1.0, HeldPhase / max(phase, 1e-4)), HighSunNear(sun));
+}
+
+float HighSunIntoHeart(float mu, float3 sun)
+{
+    return HighSunNear(sun) * smoothstep(BesideFrom, NearWhole, mu);
+}
+
+float HighSunLit(float sunlit, float held, float od, float into, float glare)
+{
+    float heart = SkinLit * exp(-od) + HeartLit * exp(-HeartFalls * od) + HeartLeast;
+    return lerp(sunlit * held, heart, into) + glare * exp(-GlareFalls * od);
 }
 
 float HighSunThrough(float left, float phase)
@@ -23,9 +39,9 @@ float HighSunThrough(float left, float phase)
     return min(phase, ForwardMost) * through * -log(through);
 }
 
-float3 HighSunGlare(float3 behind, float od)
+float HighSunGlare(float3 behind)
 {
-    return min(behind, GlareMost) * (GlareOver * exp(-GlareFalls * od));
+    return min(dot(behind, Luminance709), GlareMost) * GlareOver;
 }
 
 #endif

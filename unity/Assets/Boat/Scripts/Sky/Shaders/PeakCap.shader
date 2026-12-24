@@ -133,11 +133,11 @@ Shader "Boat/Peak Cap"
                 float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45), body = lerp(1.0, LowSunBody, RaysShown(sun));
                 float high = smoothstep(0.3, 0.7, sun.y), rim = _CloudRim.x * GlowLeaves() * smoothstep(0.2, 0.9, mu);
                 float rimLobe = rim > 0.0 ? RimComesIn() * GlowLeaves() * _CloudRim.z * Phase(mu, _CloudRim.y) * smoothstep(0.2, 0.5, mu) : 0.0;
-                float beside = HighSunBeside(mu, sun), whole = od;
+                float whole = od;
                 od = lerp(od, min(od, FluffNoonDeepest), high) * (1.0 + CapDeepens * rim);
                 float kept = 1.0 - (1.0 - RimBodyKept) * rim, gold = _CloudGold.x, front = FacesTheSun(mu) * gold, skyKept = lerp(1.0, lerp(CapSkyKept, FrontSkyKept, front), gold);
                 float sunlit = lerp(max(exp(-od), FluffFloor * exp(-0.22 * od) * body * kept), GoldInFront(od), front) * phase + rimLobe * exp(-_CloudRim.w * od);
-                sunlit = lerp(sunlit, HighSunLit(whole), beside);
+                sunlit = HighSunLit(sunlit, HighSunHeld(phase, sun), whole, HighSunIntoHeart(mu, sun), 0.0);
                 float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * CapSeeps;
                 float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(0.3 + local)) * lerp(CapFootShade, 1.0, saturate(local * 1.4))
                     * (0.6 + 0.4 * exp(-0.3 * od)) * lerp(0.5, 1.0, _SunDim) * skyKept;

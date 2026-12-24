@@ -1074,7 +1074,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
 
     float stands = LightStands(sun), mu = dot(d, sun), front = FacesTheSun(mu);
     float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45);
-    float body = lerp(1.0, LowSunBody, RaysShown(sun)), beside = HighSunBeside(mu, sun);
+    float body = lerp(1.0, LowSunBody, RaysShown(sun)), beside = HighSunBeside(mu, sun), held = HighSunHeld(phase, sun), into = HighSunIntoHeart(mu, sun), glare = HighSunGlare(behind) * beside;
     float rim = _CloudRim.x * GlowLeaves() * smoothstep(0.2, 0.9, mu);
     float rimLobe = rim > 0.0 ? RimComesIn() * GlowLeaves() * _CloudRim.z * Phase(mu, _CloudRim.y) * smoothstep(0.2, 0.5, mu) : 0.0;
     float3 underGlow = breaks > 0.0 ? SunAt(0.0, sun) * BreakUnderGlow * breaks * lerp(1.0, phase, 0.5) : 0.0;
@@ -1274,7 +1274,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 sunHere = lerp(sunHere, dot(sunHere, Luminance709), neutral);
                 ambient = lerp(ambient, dot(ambient, Luminance709) * FluffShadeTint, neutral);
             }
-            sunlit = lerp(sunlit, HighSunLit(castOd), beside);
+            sunlit = HighSunLit(sunlit, held, castOd, into, glare);
             float rimHere = 0.0;
             [branch] if (rim > 0.0) { rimHere = rimLobe * exp(-_CloudRim.w * od) * (1.0 - storm) * (1.0 - floorHere); sunlit += rimHere; }
             float3 flash = flashes > 0 ? FlashInCloud(flashDepth, flashAway) : 0.0;
@@ -1305,10 +1305,9 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             {
                 float edgeLit = CastEdgeLit(castSpot, CastWholeNow - CastGathers * (1.0 - CastShareNow), sun);
                 float3 shade = dot(_AmbientTop, Luminance709) * CastShade(p.xz + _CloudWind.xz + _CloudBy.xz, castOd, edgeLit);
-                l = lerp(l, edgeLit * dot(sunHere, Luminance709) * _CloudLight * exp(-castOd * CastThrough) * max(lerp(phase, min(phase, ForwardMost), beside), 0.8) * CastBurn
+                l = lerp(l, edgeLit * dot(sunHere, Luminance709) * _CloudLight * exp(-castOd * CastThrough) * max(phase * held, 0.8) * CastBurn
                     * lerp(CastBurnLeast, 1.0, castWay) / max(_SunDim, 0.5) * lerp(1.0, CastBurnFar, smoothstep(CastBurnFrom, CastBurnTo, t)) + shade, cast);
             }
-            l += HighSunGlare(behind, castOd) * beside;
             float shaded = castOd, highIn = SeaOfCloudSeen() ? GlowHighIn(p.y) : local, silverIn = local;
             [branch] if (floorHere > 0.0)
             {
