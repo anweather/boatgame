@@ -57,7 +57,7 @@ public sealed partial class TheVoyage
             (city, cityIsle) = (new ShipCity(c.place, isle.placed.recipe.biome.goods, isle.placed.recipe.biome.fish, offer, isle.centre), isle);
             break;
         }
-        if (aside != CitiesAside.None) places = ThreeCities.Of(seed, far);
+        if (aside != CitiesAside.None) places = ThreeCitiesPlaced.Of(seed, far);
         Begin(null);
     }
 

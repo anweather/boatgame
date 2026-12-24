@@ -46,6 +46,8 @@ public sealed class HollowInWorld : MonoBehaviour
     ChairInPlay chair;
     Vector3 lastStood = Begins;
 
+    public IReadOnlyList<TownPerson> Folk(float hour) => city.folk[(int)HollowLaying.FolkAt(hour)];
+
     public bool Laid => laid != null && laid.Done;
 
     public bool Arriving { get; private set; }
@@ -78,7 +80,7 @@ public sealed class HollowInWorld : MonoBehaviour
         if (WaysInWorld.On) CityOpened.Open(WaysInWorld.Ways, city.rock);
         IReadOnlyList<TownPerson> There(IReadOnlyList<TownPerson> all) => ChairInPlay.On ? all.Where(p => !HollowLaying.InTheCrowd(p.who.number)).ToArray() : all;
         var told = TownTalkInPlay.On ? HollowTold.Of(city.folk) : null;
-        return new Opened { city = city, folk = TownTold.Hours(told, city.folk).Select(f => HollowLaying.Parted(There(f)).Select(p => new TownFolkMade(city.wardrobe.place, p, told != null, told?.handOut)).ToArray()).ToArray(), told = told, talk = TownTalking.PeopleOf(told, Middle, city.folk) };
+        return new Opened { city = city, folk = TownTold.Hours(told, city.folk).Select(f => HollowLaying.Parted(There(f)).Select(p => new TownFolkMade(city.wardrobe.place, p, told != null, HandsOpened.In(FarTown.Hollow, told))).ToArray()).ToArray(), told = told, talk = TownTalking.PeopleOf(told, Middle, city.folk) };
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

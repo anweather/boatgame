@@ -11,7 +11,22 @@ public abstract class FarStand
     public abstract Vector3 Foot { get; }
     public virtual Quaternion Turn => Quaternion.identity;
     public virtual bool Moves => false;
+    public virtual bool UnderAHill => false;
     public abstract bool Holds(Vector3 feet);
+    protected virtual System.Collections.Generic.IReadOnlyList<TownPerson> Folk(float hour) => System.Array.Empty<TownPerson>();
+
+    public Vector3? Somebody(Vector3 near, float within, float hour)
+    {
+        Vector3? best = null;
+        var own = Own(near);
+        foreach (var p in Folk(hour))
+        {
+            float off = (p.who.at - own).magnitude;
+            if (p.Walks || p.who.Young || off >= within) continue;
+            (best, within) = (World(p.who.at), off);
+        }
+        return best;
+    }
 
     public Vector3 World(Vector3 own) => Foot + Turn * own;
 
@@ -36,6 +51,7 @@ public sealed class PeakStand : FarStand
 
     public override bool Laid => TownInWorld.Instance != null && TownInWorld.Instance.Laid;
     public override Vector3 Foot => TownInWorld.Instance.Corner;
+    protected override System.Collections.Generic.IReadOnlyList<TownPerson> Folk(float hour) => TownInWorld.Folk(hour);
 
     public override bool Holds(Vector3 feet)
     {
@@ -50,6 +66,7 @@ public sealed class HollowStand : FarStand
 
     public override bool Laid => HollowInWorld.Instance != null && HollowInWorld.Instance.Laid;
     public override Vector3 Foot => HollowLaying.Middle;
+    protected override System.Collections.Generic.IReadOnlyList<TownPerson> Folk(float hour) => HollowInWorld.Instance.Folk(hour);
     public override bool Holds(Vector3 feet) => Own(feet).sqrMagnitude < HollowLaying.Reach * HollowLaying.Reach;
 }
 

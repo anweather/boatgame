@@ -12,12 +12,17 @@ public sealed class RimPoints
 
     public RimPoints(Transform root)
     {
-        var recipe = TradeThings.New("a lamp that points");
-        recipe.Add(SolidShape.Smooth, CityLooks.GrownLamp, Vector3.zero, Vector3.one * 0.16f, Quaternion.identity);
+        lamp = Lamp(root, "A lamp that points", 0.16f);
+        lamp.gameObject.SetActive(false);
+    }
+
+    public static Transform Lamp(Transform root, string name, float wide)
+    {
+        var recipe = TradeThings.New(name);
+        recipe.Add(SolidShape.Smooth, CityLooks.GrownLamp, Vector3.zero, Vector3.one * wide, Quaternion.identity);
         var mesh = KitMesh.Made();
         mesh.Add(recipe, Vector3.zero, Quaternion.identity);
-        lamp = KitDrawn.Draw(root, "A lamp that points", mesh, false);
-        lamp.gameObject.SetActive(false);
+        return KitDrawn.Draw(root, name, mesh, false);
     }
 
     public void Goes(DeepStand deep, CityBook book)

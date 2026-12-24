@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public static class ThreeCities
+public static class ThreeCitiesPlaced
 {
     public const string Flag = "-three-cities";
     const float LaneStep = 500f;

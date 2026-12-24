@@ -40,7 +40,7 @@ public class BroughtStandsTests
             var at = BroughtPlaces.GivesAt(FarTown.Hollow, gift).at;
             Assert.That(at.y - solid.Ground(at.x, at.z, at.y + 1.6f), Is.InRange(-0.05f, 0.7f), $"{gift}");
         }
-        var post = BroughtPlaces.GatePost;
+        var post = BroughtPlaces.GatePost(false);
         TestContext.Out?.WriteLine($"the gate's post: ground {solid.Ground(post.x, post.z, post.y + 1.6f):0.00}, {HollowPlan.Nearest(new Vector2(post.x, post.z), System.Array.ConvertAll(HollowPlan.Kerb.at, p => new Vector2(p.x, p.z)), out _):0.0} m from the kerb's middle");
         Assert.Less(BroughtPlaces.Stage.y, HollowPlan.Kerb.at[^1].y);
         Assert.Greater(BroughtPlaces.Stage.y, HollowPlan.Lake);

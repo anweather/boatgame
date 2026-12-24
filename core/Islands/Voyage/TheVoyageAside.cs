@@ -7,6 +7,8 @@ public enum CitiesAside
 {
     None,
     OnTheWay,
+    AndBack,
+    OnPurpose,
     OneAfterTheOther,
 }
 
@@ -37,16 +39,16 @@ public sealed partial class TheVoyage
 
     void LadesForTheHollow()
     {
-        if (aside != CitiesAside.OnTheWay || boat == AskBoat.Ship) return;
+        if (!ByTheWay || boat == AskBoat.Ship) return;
         Hands(GreenCoconuts * ACoconut, "gathering green coconuts for the hollow");
         laden = true;
     }
 
-    bool PeakLiesOnTheWay => aside == CitiesAside.OnTheWay && boat == AskBoat.Ship && peakCalls == 0 && ThreeSites.Turn(NearestTo(at)?.centre ?? at, places.peak.at, homeIsle.centre) < Mathf.Max(ThreeNumbers.PeakByTheWay, places.peak.way + 0.05f);
+    bool PeakLiesOnTheWay => ByTheWay && boat == AskBoat.Ship && (peakCalls == 0 || GoesBack) && ThreeSites.Turn(NearestTo(at)?.centre ?? at, places.peak.at, homeIsle.centre) < Mathf.Max(ThreeNumbers.PeakByTheWay, places.peak.way + 0.05f);
 
     void TheHollowByTheWay()
     {
-        if (aside == CitiesAside.OnTheWay && boat != AskBoat.Ship && NearestTo(at) == cityIsle) Hollow();
+        if (ByTheWay && boat != AskBoat.Ship && NearestTo(at) == cityIsle) Hollow();
     }
 
     void Hollow()
@@ -57,11 +59,13 @@ public sealed partial class TheVoyage
         {
             book.Met(played, "smoke out of a hill and no house under it");
             Visits(ThreeVisits.Hollow);
+            Comes(FarTown.Hollow, TheHollow, (Brought.Timber, 1, CarriesALog, "carrying a log in from the raft"));
             if (laden) Paid();
             return;
         }
         book.Met(played, "in by the water gate, known now");
         Hands(ThreeVisits.HollowAgain, "a stop in the hollow");
+        Comes(FarTown.Hollow, TheHollow, (Brought.Nut, 1, 0.0, "setting a nut in the box"), (Brought.Cloth, hollowCalls > 3 ? 1 : 0, 0.0, "hanging a red cloth"));
         if (laden) Paid();
     }
 
@@ -75,11 +79,18 @@ public sealed partial class TheVoyage
 
     void Peak()
     {
-        peakCalls++;
+        if (GoesBack) Hands(FishesTwo, "fishing for the peak's hooks");
         Sails(places.peak.at, places.peak.reach, ThePeak);
         Pass(Lands, "landing");
+        if (peakCalls++ > 0)
+        {
+            PeakOnceMore();
+            Comes(FarTown.Peak, ThePeak, (Brought.Fish, 2, 0.0, "hanging fish on the hooks"), (Brought.Salt, 1, 0.0, "laying a cake of salt in the dish"));
+            return;
+        }
         book.Met(played, "a harbour in rain, and a rope that goes up into the cloud");
         Visits(ThreeVisits.PeakUp);
+        Comes(FarTown.Peak, ThePeak, (Brought.Fish, 2, 0.0, "hanging fish on the hooks"));
         if (Hour is < 17f or > 20f) UntilHour(17f, "waiting for the evening on the Lip");
         Visits(ThreeVisits.PeakDown);
     }
@@ -90,11 +101,14 @@ public sealed partial class TheVoyage
         if (deepCalls++ > 0)
         {
             book.Met(played, "two pulls on the cord, and somebody pulls back");
-            Hands(480.0, "heaving up what they have tied on");
+            Hands(DeepAgain, "heaving up what they have tied on");
+            Comes(FarTown.Deep, TheDeep);
+            if (GoesBack) book.Met(played, $"{CityVisits.Lamps(brought)} lamps swim round the bell");
             return;
         }
         book.Met(played, "two dark round holes in the water, and a light under them");
         Visits(ThreeVisits.Deep);
+        Comes(FarTown.Deep, TheDeep, (Brought.Flame, 1, 60.0, "setting a burning lamp on the shell"));
     }
 
     void ACityEach()
@@ -118,7 +132,7 @@ public sealed partial class TheVoyage
 
     bool TimberFromTheDeep(int trip)
     {
-        if (places == null || trip > 1) return false;
+        if (places == null || trip > 1 && !GoesBack) return false;
         Deep();
         Sails(EveningDoorPlace.Centre, EveningDoorPlace.Half, "the new home");
         Pass(Lands, "landing");

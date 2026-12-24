@@ -9,7 +9,10 @@ public sealed class TownTalking
 
     public readonly TownTold told;
     public readonly Folk folk;
+    public const int BothHands = 90;
+
     public readonly TalkRound round;
+    public readonly List<(Vector3 at, int player)> wanting = new();
     readonly SpokenBook book;
     readonly TalkStand[] stands;
     readonly Dictionary<int, TalkSent> open = new();
@@ -78,6 +81,14 @@ public sealed class TownTalking
             StillHeld(h, now, people, hearers, sent);
             return;
         }
+        foreach (var w in wanting)
+        {
+            int who = NearestTo(w.at + corner, people);
+            if (who < 0) continue;
+            held = (who, w.player, -BothHands, now);
+            sent.Add(new TalkSent(who, w.player, TalkSent.HandOut, BothHands, false, now));
+            return;
+        }
         foreach (var one in hearers)
             for (int e = 0; e < told.edges.Length; e++)
             {
@@ -113,6 +124,13 @@ public sealed class TownTalking
 
     void StillHeld((int who, int to, int edge, double since) h, double now, IReadOnlyList<TownStoodOne> people, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
     {
+        if (h.edge == -BothHands)
+        {
+            if (wanting.Exists(w => w.player == h.to) && people[h.who].here && round.talkers[h.who].talkingTo < 0) return;
+            sent.Add(new TalkSent(h.who, h.to, TalkSent.HandBack, -1, false, now));
+            held = null;
+            return;
+        }
         Hearer to = null;
         foreach (var one in hearers)
             if (one.id == h.to) to = one;

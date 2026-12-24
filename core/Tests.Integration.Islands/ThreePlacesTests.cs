@@ -54,7 +54,7 @@ public class ThreePlacesTests
     }
 
     [Test, Category("Long")]
-    public void TheStoryStillComesToItsEndWithTheThreeInIt([Values(CitiesAside.OnTheWay, CitiesAside.OneAfterTheOther)] CitiesAside aside)
+    public void TheStoryStillComesToItsEndWithTheThreeInIt([Values(CitiesAside.OnTheWay, CitiesAside.OnPurpose, CitiesAside.OneAfterTheOther)] CitiesAside aside)
     {
         var v = new TheVoyage(1, 2, false, files, aside);
         v.Play();

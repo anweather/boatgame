@@ -69,7 +69,7 @@ public interface ISharedWorld
     void SailTaken(int mast);
     void ChairText(string text);
     void FarTownsText(string text);
-    void RimAsk();
+    void FarTownDid(string word);
     void ChairHand(bool closes, Vector3 at, float yaw);
     void RopeSaid(float[] told);
     void RopeHand(int hands);
@@ -159,7 +159,7 @@ public sealed class Alone : ISharedWorld
     public void BasketHand(int basket, int hands) { }
     public void ChairText(string text) { }
     public void FarTownsText(string text) { }
-    public void RimAsk() { }
+    public void FarTownDid(string word) { }
     public void ChairHand(bool closes, Vector3 at, float yaw) { }
     public void RopeSaid(float[] told) { }
     public void RopeHand(int hands) { }
@@ -232,7 +232,7 @@ public static class Shared
     public static System.Action<int> SailAsked;
     public static System.Action<string> ChairTold;
     public static System.Action<string> FarTownsTold;
-    public static System.Action<int> RimAsked;
+    public static System.Action<string> FarTownHeard;
     public static System.Action<int, bool, Vector3, float> ChairAsked;
     public static System.Action<float[]> RopeTold;
     public static System.Action<int, int> RopeAsked;

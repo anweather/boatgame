@@ -138,6 +138,58 @@ public class CityBookTests
     }
 
     [Test]
+    public void AShipFullOfWaterLosesHerStrongboxOnceAndASlopLosesNothing()
+    {
+        var full = new ShipFull();
+        int lost = 0;
+        void For(float seconds, float fill)
+        {
+            for (float t = 0f; t < seconds; t += 0.1f)
+                if (full.Loses(fill >= 0.95f, fill, 0.1f)) lost++;
+        }
+        for (int k = 0; k < 5; k++)
+        {
+            For(ShipFull.GoneAfter - 2f, 1f);
+            For(1f, 0.8f);
+        }
+        Assert.AreEqual(0, lost, "bailed in time, five times");
+        For(300f, 1f);
+        For(5f, 0.7f);
+        For(300f, 1f);
+        Assert.AreEqual(1, lost, "once, while she is not bailed out");
+        For(5f, 0.3f);
+        For(60f, 1f);
+        Assert.AreEqual(2, lost);
+    }
+
+    [Test]
+    public void TheStrongboxComesBackTheMorningAfterAWholeDay()
+    {
+        var b = Lit();
+        SeaTook.WentDown(b, 7, 40.3);
+        SeaTook.WentDown(b, 70, 55.0);
+        Assert.AreEqual(41.0, SeaTook.DayOf(b, 7));
+        Assert.AreEqual(55.0, SeaTook.DayOf(b, 70));
+        var box = new LostThere { key = -7, own = true, day = SeaTook.DayOf(b, 7) };
+        Assert.IsFalse(SeaTook.Brings(b, box, 41.25, 6f));
+        Assert.IsTrue(SeaTook.Brings(b, box, 42.25, 6f));
+        Assert.IsFalse(SeaTook.Brings(b, box, 42.5, 12f), "by morning only");
+        Assert.IsFalse(SeaTook.Brings(new CityBook(), box, 42.25, 6f), "not for a crew they do not know");
+    }
+
+    [Test]
+    public void EachGaleTearsTheClothOnceADayAndThreeAreCounted()
+    {
+        var b = new CityBook();
+        Assert.IsFalse(CityMarks.Torn(b, 3.0), "no cloth hangs yet");
+        while (!b.Enough(FarTown.Peak, Brought.Salt)) Assert.IsTrue(b.Lay(FarTown.Peak, Brought.Salt, 3.0, "ann"));
+        for (int k = 0; k < 9; k++) CityMarks.Torn(b, 4.0 + k * 0.1);
+        Assert.AreEqual(1, CityMarks.Of(b, FarTown.Peak, 5.0).tears);
+        for (int day = 5; day < 12; day++) CityMarks.Torn(b, day);
+        Assert.AreEqual(CityMarks.GalesCounted, CityMarks.Of(b, FarTown.Peak, 12.0).tears);
+    }
+
+    [Test]
     public void OneLampStandsOverItByNightAndGoesWhenSomebodyCame()
     {
         var b = Lit();

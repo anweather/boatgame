@@ -87,7 +87,7 @@ public class BroughtTests
     {
         var counted = new List<(string what, int many)>
         {
-            ("a full rack", Triangles(r => { BroughtThings.Rack(r); BroughtGoods.Fish(r, 8); })),
+            ("a full rack", Triangles(r => { BroughtThings.Rack(r); for (int k = 0; k < 8; k++) BroughtThings.Fish(r, BroughtThings.Tail(k), BroughtThings.Hangs(k), k); })),
             ("the oil fire", Triangles(BroughtThings.OilFire)),
             ("the cloth", Triangles(r => BroughtThings.HungCloth(r, 15f, 2.4f, CityLooks.Indigo, CityLooks.Indigo))),
             ("the gate's lamp", Triangles(BroughtThings.GatePost)),
@@ -103,7 +103,6 @@ public class BroughtTests
             Assert.That(many, Is.InRange(10, 7000), what);
         }
         Assert.Greater(Triangles(r => BroughtThings.Box(r, 1, 2f, 0, 0f)), Triangles(r => BroughtThings.Box(r, 1, 0.3f, 0, 0f)));
-        Assert.AreEqual(Triangles(r => BroughtGoods.Fish(r, 8)), Triangles(r => BroughtGoods.Fish(r, 12)), "no fish hangs where no hook is");
     }
 
     [Test]

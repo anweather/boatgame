@@ -104,7 +104,7 @@ public class PlayedVoyageTests
     [Category("Long")]
     public void WithTheThreeCitiesOnTheWayItStillComesToTheLastPicture([Values(1, 2, 3, 4)] int world, [Values(1, 2)] int players, [Values("without", "near", "far")] string peak)
     {
-        var v = Played(world, players, PlayedPace.Ordinary, three: peak == "without" ? null : ThreeCities.Of(world, peak == ThreeSites.Far));
+        var v = Played(world, players, PlayedPace.Ordinary, three: peak == "without" ? null : ThreeCitiesPlaced.Of(world, peak == ThreeSites.Far));
         TestContext.Out.WriteLine(v.Counted());
         Assert.IsEmpty(v.faults, string.Join("\n", v.faults));
         Assert.IsFalse(double.IsNaN(v.picture), "the last picture");

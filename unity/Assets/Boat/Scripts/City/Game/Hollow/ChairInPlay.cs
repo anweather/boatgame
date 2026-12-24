@@ -157,6 +157,7 @@ public sealed class ChairInPlay : MonoBehaviour
 
     void Hand(bool closes, ChairOne me)
     {
+        if (!closes && keeping.Has(Shared.Me) && BroughtInPlay.Instance != null) BroughtInPlay.Instance.Did(FarTown.Hollow, "chair");
         if (Shared.Keeper) Asked(me.who, closes, me.at, me.yaw);
         else Shared.Send.ChairHand(closes, me.at, me.yaw);
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "CHAIR a hand {0} at {1:0.0} {2:0.0}: {3}", closes ? "closes" : "opens", me.at.x, me.at.z, keeping.Text()));

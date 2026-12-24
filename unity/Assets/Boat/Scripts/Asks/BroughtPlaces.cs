@@ -22,10 +22,12 @@ public readonly struct BroughtPlace
 
 public static class BroughtPlaces
 {
-    public const float UpTo = 2f, StillFor = 0.5f;
+    public const float UpTo = 2f, StillFor = 0.5f, SeenFrom = 7f;
 
     public static readonly Vector3 Lip = new(23.4f, 20.05f, 112.4f), LipCloth = new(22.7f, 19.9f, 111.2f), LipBench = new(27.4f, 20.05f, 110.3f);
-    public static readonly Vector3 GatePost = new(150.6f, 1.6f, -157.4f), Stage = new(149.6f, 0.75f, -160.2f), Skiff = new(143.4f, 0f, -163.4f), Colour = new(8f, 9.4f, 24f);
+    public static readonly Vector3 Stage = new(149.6f, 0.75f, -160.2f), Skiff = new(143.4f, 0f, -163.4f), Colour = new(8f, 9.4f, 24f);
+
+    public static Vector3 GatePost(bool underAHill) => underAHill ? new Vector3(184f, 0.6f, -176.8f) : new Vector3(150.6f, 1.6f, -157.4f);
 
     public static Vector3 GlassAt(int k) => k == 0 ? DeepRock.OnWall(31.5f, -9.8f, 7.4f) : DeepRock.OnWall(34f, DeepRock.Street + 3f, 6f);
 
@@ -47,6 +49,8 @@ public static class BroughtPlaces
             if (p.town == town && p.thing == thing) return p;
         return default;
     }
+
+    public static bool Welcomes(BroughtPlace place, Vector3 carried) => place.reach > 0f && Mathf.Abs(carried.y - place.at.y) < UpTo && (carried - place.at).sqrMagnitude < SeenFrom * SeenFrom;
 
     public static BroughtPlace? For(FarTown town, Brought thing, Vector3 at)
     {

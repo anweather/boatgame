@@ -12,6 +12,7 @@
     <BoatModule Include="sky" Why="landplan's IslandPlan.cs uses WeatherCells.cs" />
     <BoatModule Include="look" Why="land's ThatchShape.cs uses ForestShapes.cs" />
     <BoatModule Include="land" Why="the test file SandcastleContestTests.cs uses SandcastleBook.cs" />
+    <BoatModule Include="sea" Why="land's FarFlame.cs asks how far one sees over the sea (OverTheSeas)" />
     <Compile Include="../Tests/VillageRounds.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="air" Why="far's Reach.cs uses Air.cs" />
     <BoatModule Include="materials" Why="land's DockDeck.cs uses PlankStrips.cs" />

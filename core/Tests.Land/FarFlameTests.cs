@@ -33,5 +33,7 @@ public class FarFlameTests
     {
         Assert.IsTrue(LampSeen.Clear(1.7f, 2270f, 15000f, 2000000f, 0f));
         Assert.IsTrue(LampSeen.Clear(1.7f, 3.9f, 4300f, 2000000f, 0f));
+        Assert.IsTrue(OverTheSeas.Seen(1.9f, FarFlame.LitWater(1f), 2000f, 2000000f, 1f) > 0.4f, "over the crests of a metre's sea from a raft");
+        Assert.IsFalse(OverTheSeas.Seen(1.9f, 0.1f, 1500f, 2000000f, 1f) > 0.01f, "a point at the level itself would be hidden");
     }
 }

@@ -16,14 +16,14 @@ public static class ThreeSitesChart
         System.Threading.Tasks.Parallel.For(1, worlds + 1, seed =>
         {
             var s = new StringBuilder(string.Format(CultureInfo.InvariantCulture, "<svg xmlns='http://www.w3.org/2000/svg' width='{0}' height='{1}' viewBox='0 0 {0} {1}' font-family='Georgia, serif' font-size='21'><rect width='100%' height='100%' fill='#f3ecdc'/>", Wide, 2f * High));
-            Panel(s, ThreeCities.Of(seed, false), 0f);
-            Panel(s, ThreeCities.Of(seed, true), High);
+            Panel(s, ThreeCitiesPlaced.Of(seed, false), 0f);
+            Panel(s, ThreeCitiesPlaced.Of(seed, true), High);
             File.WriteAllText(Path.Combine(folder, $"world-{seed}.svg"), s.Append("</svg>").ToString());
         });
         return 0;
     }
 
-    public static float SeenAcross(float noticed, float eye) => Mathf.Min(ThreeCities.Curve.SeenTo(ThreeNumbers.PeakTop, eye), -Mathf.Log(noticed) * ClearAir);
+    public static float SeenAcross(float noticed, float eye) => Mathf.Min(ThreeCitiesPlaced.Curve.SeenTo(ThreeNumbers.PeakTop, eye), -Mathf.Log(noticed) * ClearAir);
 
     static void Panel(StringBuilder s, ThreeSites t, float top)
     {
@@ -68,7 +68,7 @@ public static class ThreeSitesChart
         Mark(t.deep.at, 8f, Deep, "the deep", 0f, 38f, "middle");
         Mark(t.peak.at, 11f, Peak, "the peak", 0f, -18f, "middle");
         float away = World.Distance(home, t.peak.at);
-        s.Append($"<text x='28' y='{N(top + 40f)}' font-size='28' fill='{Ink}'>World {t.world.seed}, the peak {(t.far ? "far" : "near")}: {N(away / 1000f)} km from home{(t.far ? ", never seen from there" : $", {N(ThreeCities.Curve.Degrees(ThreeNumbers.PeakTop, away, 1.7f))} degrees over the sea's edge")}</text>");
+        s.Append($"<text x='28' y='{N(top + 40f)}' font-size='28' fill='{Ink}'>World {t.world.seed}, the peak {(t.far ? "far" : "near")}: {N(away / 1000f)} km from home{(t.far ? ", never seen from there" : $", {N(ThreeCitiesPlaced.Curve.Degrees(ThreeNumbers.PeakTop, away, 1.7f))} degrees over the sea's edge")}</text>");
         float bar = 20000f * scale, foot = top + High - 26f;
         s.Append($"<line x1='28' y1='{N(foot)}' x2='{N(28f + bar)}' y2='{N(foot)}' stroke='{Ink}' stroke-width='2.5'/><text x='{N(36f + bar)}' y='{N(foot + 6f)}'>20 km</text><text x='{N(150f + bar)}' y='{N(foot + 6f)}' font-size='18'>Filled rings: how far off each is seen in clear air; dashed: the peak at dawn, were it drawn beyond 60 km. Lines: ways sailed anyway; dotted: by the city.</text></svg>");
     }

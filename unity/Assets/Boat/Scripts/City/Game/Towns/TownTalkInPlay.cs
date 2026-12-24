@@ -132,6 +132,7 @@ public sealed class TownTalkInPlay : MonoBehaviour
         if (Crews.Here is { } me) Add(Shared.Me, me.transform.position, looks, me.HandRaised, me.HandHeldOut);
         foreach (var c in Crews.Shared)
             if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) Add(c.Who, c.Feet, Quaternion.Euler(0f, c.LookYaw, 0f) * Vector3.forward, c.HandRaised, c.HandHeldOut);
+        if (BroughtInPlay.Instance != null) BroughtInPlay.Instance.Wanting(told.key == PeakHanging.Key ? FarTown.Peak : FarTown.Hollow, talking.wanting);
         if (hearers.Count == 0 && talking.Open.Count == 0 && talking.Held == null) return;
         Weather(world);
         foreach (var s in talking.Decide(world, Reached(), hearers, sign, transform.position))

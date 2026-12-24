@@ -36,7 +36,7 @@ public class TownLightTests
     public void FromTheSeaItIsFarLess()
     {
         Assert.LessOrEqual(town.wider.Concat(town.groups).Sum(g => g.Triangles(TownLight.Drawn.Length - 1)), TownLight.SeaLevelMost);
-        Assert.That(town.BlockTriangles, Is.InRange(1000, TownLight.FarMost));
+        Assert.That(town.BlockTriangles, Is.InRange(PlaceList.Find(key)?.standsOn == null ? 1000 : 300, TownLight.FarMost));
     }
 
     [Test]

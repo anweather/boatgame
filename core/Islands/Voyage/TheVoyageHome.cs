@@ -150,6 +150,7 @@ public sealed partial class TheVoyage
         while (!Story.Heard.SaysWhereToSail && guard++ < 8)
         {
             Leaves();
+            SetsOutAgain();
             int from = NearestTo(at) == homeIsle ? SongKeeping.AtHome : PlaceOf(NearestTo(at) ?? homeIsle), next = Keeping.NextFrom(from);
             if (next < 0)
             {
@@ -174,10 +175,14 @@ public sealed partial class TheVoyage
         Hands(480.0, "walking the city");
         if (!QuaySong.At(Hour)) UntilHour(QuaySong.From + 0.02f, "waiting for the dusk on the quay");
         int line = SongPieces.LineOf(Story.keepers, c.place), had = Known;
-        for (double until = now + 500.0; now < until && Story.Waits != c.place && Known == had;)
+        for (int evening = 0; evening < 2 && Story.Waits != c.place && Known == had; evening++)
         {
-            Listens(Seen(c.place, BundleIs.OnTheQuay, true));
-            Pass(Looks, "listening on the quay");
+            if (evening > 0) UntilHour(QuaySong.From + 0.02f, "come too late in the dusk: waiting for the next");
+            for (double until = now + 500.0; now < until && Story.Waits != c.place && Known == had;)
+            {
+                Listens(Seen(c.place, BundleIs.OnTheQuay, true));
+                Pass(Looks, "listening on the quay");
+            }
         }
         if (Story.Waits != c.place && Known == had)
         {

@@ -72,5 +72,16 @@ public static class SeaTook
 
     public static float Bearing(ShownWreck s, float x, float z) => (float)((Math.Atan2(s.x - x, s.z - z) * 180.0 / Math.PI + 360.0) % 360.0);
 
+    static string Down(int box) => "lost" + box.ToString(System.Globalization.CultureInfo.InvariantCulture) + "on";
+
+    public static void WentDown(CityBook book, int box, double day) => book.Did(FarTown.Deep, Down(box) + ((int)Math.Ceiling(day)).ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+    public static double DayOf(CityBook book, int box)
+    {
+        foreach (string deed in book.Of(FarTown.Deep).deeds)
+            if (deed.StartsWith(Down(box), StringComparison.Ordinal) && int.TryParse(deed.Substring(Down(box).Length), out int day)) return day;
+        return 0.0;
+    }
+
     public static bool Brings(CityBook book, LostThere chest, double day, float hour) => Knows(book) && chest.own && day - chest.day >= BringsAfterDays && hour >= 5f && hour < 9f;
 }

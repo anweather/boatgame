@@ -128,6 +128,7 @@ puts the world back from it.
 - **The new home (`-new-home`, version 41):** `newHome`, `RisingDeeds.Text` (who came ashore when, the timber brought), through `World/NewHomeKept`; left out while empty, as the song is.
 - **The old song (`-song-in-pieces`, version 40):** `song`, `SongStory.Text`, through `World/SongKept`. Empty without the switch, and then no line of
   the save's text at all (`SaveGame.WithNoSong`), so a crew with none of it has the save it had before.
+- **What was brought to the three far towns (no version of its own):** `farTowns`, `CityBookText`, through `World/FarTownsKept`; no line at all while nothing was.
 - **What the great storm left of home (`-storm-over-home`, no version of its own):** `ruin`, `HomeVillageRuin.Text`, through `World/RuinKept`; no line at all
   while no storm has come (`SaveGame.WithNoRuin`).
 - **What the villagers have said (#1567, version 39):** `spoken`, the text of the village's `SpokenBook` (its own version, 1; `../Talk/`): which lines
