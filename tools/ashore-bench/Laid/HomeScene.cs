@@ -63,6 +63,26 @@ public static class HomeScene
         Lights(folder, plan);
     }
 
+    static KitMesh shade;
+
+    static void Shade(string folder, Vector3 c, Vector3 fire, float reach)
+    {
+        var cells = new ShadeCells(shade.skins.Where(k => k.triangles.Count > 0).Select(k => new ShadeCells.Skin(k.vertices.Select(v => v - c).ToArray(), k.triangles.ToArray(), k.look.EndsWith(KitMesh.Indoors))).ToList()).cells.Where(q => q.Away(fire) < reach).ToList();
+        for (int l = 0; l <= ShadeCells.From.Length; l++)
+        {
+            var at = new List<float>();
+            var tris = new List<int>();
+            foreach (var shape in cells.Select(q => q.shapes[l]))
+            {
+                int first = at.Count / 3;
+                foreach (var v in shape.at) at.AddRange(new[] { v.x, v.y, v.z });
+                foreach (int t in shape.tris.Concat(shape.sheets)) tris.Add(first + t);
+            }
+            Bytes.Write(System.IO.Path.Combine(folder, $"fireshade{l}.bin"), at);
+            Bytes.Write(System.IO.Path.Combine(folder, $"fireshade{l}-tris.bin"), tris);
+        }
+    }
+
     static void Lights(string folder, IslandPlan plan)
     {
         var laid = HomeVillageLaid.PlanOf(plan);
@@ -75,6 +95,7 @@ public static class HomeScene
         var fire = BonfireLight.WholeGathering;
         var middle = new Vector3(plan.village.x, laid.Ground(plan.village), plan.village.y) - c;
         lights.Add(Light("fire", middle + Vector3.up * (0.35f + fire.up), fire.reach, fire.colour, fire.bright));
+        Shade(folder, c, middle + Vector3.up * (0.35f + fire.up), fire.reach);
         var rooms = new List<string>();
         foreach (var h in laid.huts)
         {
@@ -126,6 +147,7 @@ public static class HomeScene
         }
         foreach (var (recipe, corner, turn) in made.pieces) mesh.Add(recipe, corner, Quaternion.Euler(0f, turn, 0f));
         var c = new Vector3(plan.centre.x, 0f, plan.centre.y);
+        shade = mesh;
         var shape = Plain(mesh.skins.Where(k => k.triangles.Count > 0).Select(k => ((IList<Vector3>)k.vertices.Select(v => v - c).ToList(), (IList<Vector3>)k.normals, (IList<int>)k.triangles, KitMesh.ColourOf(KitMesh.Outdoors(k.look)))));
         var stand = new Stand("Village", (shape, 1e9f)) { shadow = true, foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f) };
         stand.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
