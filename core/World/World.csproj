@@ -459,6 +459,12 @@
     <Compile Include="$(Game)Boats/ShipWright.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipOars.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipParts.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/KitShipRig.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/KitShipRooms.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/KitShipRails.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/KitShipDecks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/KitShipHull.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/KitShipLaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/PartRoles.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/StoresAboard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftParts.cs" Link="Game/%(Filename)%(Extension)" />

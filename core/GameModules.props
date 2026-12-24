@@ -1172,6 +1172,12 @@
     <GameModuleFile Include="$(Game)Boats/HaulsTold.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ICrew.cs"                                       Module="boats" />
     <GameModuleFile Include="$(Game)Boats/IceAboard.cs"                                   Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/KitShipDecks.cs"                                Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/KitShipHull.cs"                                 Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/KitShipLaid.cs"                                 Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/KitShipRails.cs"                                Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/KitShipRig.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/KitShipRooms.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/LineChafe.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/MastLightning.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/MastLightnings.cs"                              Module="boats" />
