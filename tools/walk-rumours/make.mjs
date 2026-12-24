@@ -76,10 +76,10 @@ function sea(place, home) {
 }
 
 function talks(place) {
-  const home = read(join(walk, 'page/talk-home-village.json')), own = (lines, who) => ({ ...home, lines, noon: who, dusk: who, tried: undefined });
+  const home = read(join(walk, 'page/talk-home-village.json')), own = (lines, who) => ({ ...home, lines, noon: who, dusk: who, tried: undefined, loud: 0.8 });
   if (place.rumour.kind === 'night') return own(['It had lamps.', 'Go and lie down. I have the oar.', 'Listen.'], [[1, -0.6, -1, -1, [0, 1, 2]]]);
   const lines = [...home.lines, 'Twice. Both times early.', 'He has. Ask him about the hat.'], at = home.lines.length, who = home.noon.map((p) => (p[0] === 2 ? [...p.slice(0, 4), [at, ...p[4]]] : p[0] === 3 ? [...p.slice(0, 4), [at + 1, ...p[4]]] : p));
-  return { ...home, lines, noon: who, dusk: who };
+  return { ...home, lines, noon: who, dusk: who, loud: 0.8 };
 }
 
 function sounds(place) {
@@ -88,14 +88,14 @@ function sounds(place) {
   if (!afloat) Object.assign(surf, { at: undefined, line: [[1260, 0.3, 834], [1290, 0.3, 832], [1325, 0.3, 838], [1338, 0.3, 868]], near: 9, far: 95, level: 0.36 });
   else Object.assign(surf, { at: undefined, line: [[afloat[0], 0, 0], [afloat[0], 0, 512]], near: 2, far: 40, level: place.rumour.kind === 'noon' ? 0.13 : 0.17 });
   if (!surf.at) delete surf.at;
-  const list = [surf, palms, ...feet];
+  const list = place.rumour.kind === 'noon' ? [surf, ...feet] : [surf, palms, ...feet];
   if (afloat) list.push(Object.assign(ropes, { at: [[afloat[0], 1.5, afloat[1] + 1.4]], level: 0.3 }));
   return { ...cay, town: place.key, sounds: list };
 }
 
 function files() {
   mkdirSync(out, { recursive: true });
-  for (const f of readdirSync(join(walk, 'page'))) if (/\.(js|css|html)$/.test(f) || f === 'letters-home.json') copyFileSync(join(walk, 'page', f), join(out, f));
+  for (const f of readdirSync(join(walk, 'page'))) if (/\.(js|css|html)$/.test(f) || f === 'letters-home.json' || f === 'clip-bubbles.json') copyFileSync(join(walk, 'page', f), join(out, f));
   for (const f of ['raft.js', 'water.js']) copyFileSync(join(sail, 'page', f), join(out, f));
   copyFileSync(join(sail, 'kept/raft.json'), join(out, 'raft.json'));
   copyFileSync(join(here, 'kept/peak.json'), join(out, 'peak.json'));

@@ -520,10 +520,11 @@ export class Under {
 
   breathes(dt, eye, way, holds) {
     this.breathIn -= dt;
-    if (this.depth < 0.12 || this.breathIn > 0 || holds) return;
+    if (this.depth < 0.12 || this.breathIn > 0 || holds) return false;
     this.breathIn = 2.2 + 1.6 * this.next();
     const flat = Math.hypot(way[0], way[2]) || 1, r = () => this.next() - 0.5, from = [eye[0] + (way[0] / flat) * 0.34, eye[1] - 0.2, eye[2] + (way[2] / flat) * 0.34];
     for (let i = 0; i < 3 + this.next() * 6; i++) this.puts(from.map((v) => v + r() * 0.12), [way[0] * 0.3 + r() * 0.2, 0.25, way[2] * 0.3 + r() * 0.2], 0.005 + 0.013 * this.next(), Math.min(9, Math.max(0.4, this.depth / 0.3)));
+    return true;
   }
 
   stirs(dt, eye, moved) {

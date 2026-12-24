@@ -358,7 +358,7 @@ function dives(dt, now, eye, way) {
   under.reef?.step(eye);
   under.shoals?.step(dt, clock, eye, under.depth > -0.4);
   under.slow?.step(dt, clock, eye);
-  if (!held) under.breathes(dt, eye, way, diver.breath <= 0);
+  if (!held && under.breathes(dt, eye, way, diver.breath <= 0)) diver.heard?.breath();
   if (!held) under.stirs(dt, eye, diver.moved ?? 0);
   under.moves(dt);
   diver.heard?.step(under.depth > 0, now / 1000, document.hidden);
