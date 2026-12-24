@@ -36,7 +36,7 @@ export class Voice {
     await this.coming;
     const key = `${name}-${feeling}`;
     if (!this.made.has(key)) this.made.set(key, await this.ctx.decodeAudioData(Uint8Array.from(atob(this.all[key]), (c) => c.charCodeAt(0)).buffer));
-    this.now?.g.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.12);
+    this.now?.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
     const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), p = this.ctx.createStereoPanner();
     s.buffer = this.made.get(key);
     g.gain.value = 1.5 * near;
