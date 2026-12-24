@@ -206,7 +206,7 @@ export class WayUp extends Peak {
     } else this.discs = true;
     this.inCloud = 1 - out;
     if (this.heaven) {
-      Object.assign(this.heaven, { rests: y < top - 16, bare: true, rim: 0.92, paler: 1.25 * (1 - soft(0, 0.9, t)) + 0.35 * soft(0.3, 1, t) * (1 - this.night) + 1.6 * this.night, lift: (this.trueTop ?? TrueTop) - top, morning: t > 0.2 && t < 1.4, moonlit: t >= 1.4 });
+      Object.assign(this.heaven, { rests: y < top - 16, bare: true, rim: 0.92, paler: 0, lift: (this.trueTop ?? TrueTop) - top, morning: t > 0.2 && t < 1.4, moonlit: t >= 1.4 });
       if (this.heaven.clouds.mountain) this.heaven.clouds.mountain.top = 900 + this.heaven.lift;
     }
     return h;

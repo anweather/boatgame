@@ -105,6 +105,8 @@ float4 EndedOnRay(float2 uv, float3 d, float3 sun, float4 air)
     return CloudsEnded(g, LightOnRayOf(d, sun, air.rgb, SAMPLE_TEXTURE2D_LOD(_CloudBreaks, sampler_CloudBreaks, uv, 0).r), start, air.a);
 }
 
+static const float CloudsLeftLeast = 0.004;
+
 Ended Ends(Varyings i)
 {
     Ended o;
@@ -118,10 +120,10 @@ Ended Ends(Varyings i)
     if (below && !SeaOfCloudSeen()) return o;
     float3 sun = normalize(_SunDirection);
     float4 air = SAMPLE_TEXTURE2D_LOD(_CloudAirs, sampler_CloudAirs, i.uv, 0), clouds = EndedOnRay(i.uv, d, sun, air);
-    if (!below)
+    if (!below && (clouds.a > CloudsLeftLeast || !SeaOfCloudSeen()))
     {
         float4 rain = Rain(d, jitter, air.rgb);
-        clouds = float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
+        clouds = SeaOfCloudSeen() ? float4(clouds.rgb + clouds.a * rain.rgb, rain.a * clouds.a) : float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
         clouds = BeforeStormsAfar(clouds, d, sun, air.rgb, air.a);
     }
     o.clouds = clouds;

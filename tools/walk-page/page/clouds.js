@@ -15,7 +15,7 @@ const unzipped = async (base, files) => {
   const parts = await Promise.all(files.map(async (f) => {
     const got = await fetch(base + f);
     if (!got.ok) throw new Error(`${f}: ${got.status}`);
-    return got.arrayBuffer();
+    return f.endsWith('.json') ? Uint8Array.from(atob(await got.json()), (c) => c.charCodeAt(0)) : got.arrayBuffer();
   }));
   return new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 };

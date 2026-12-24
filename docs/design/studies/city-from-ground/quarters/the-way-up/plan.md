@@ -17,16 +17,19 @@
 5. Everything above the cloud stood in shade: the sun was moved, the upper stone is dry. Far rock had spotted shadows.
 6. After a stranger: patches on trunks, holes in the houses' walls, the town's ladders, the hard line at the horizon, a shadow with a body. The basket's own test
    found steps with nothing under them and a shaft that went through rock.
+7. The clouds that open at once and the light from above, merged: the floor of cloud is blinding white by day. The hanging side itself was tried as the town above,
+   houses, works and rock: silver boards on grey stone behind its own pinnacles, it could not be seen from the steps, and the cut round it showed. The drawn town came back.
 
 ## The stranger (an agent told nothing, shown nine pictures of round five)
 Told it back as a climb out of rain through wood and cloud into sun, from a poor village to a cliff village. Heard rain, then drips, then near silence, then wind. Felt cold but
 welcome, then lonely, then real fear of falling, then relief, awe, and calm. Would tell a friend about the shadow with the ring. What was mended after that has been shown to nobody.
 
 ## What is weak
-- The town above still reads as small boxes; at the shoulder it is nearer but plain.
+- The town above reads as small boxes, and it is not the hanging side as built: that needs a place of its own in the light, off its grey rock.
+- The way ends at the shoulder, under the town, not at the hanging side's own lift's head.
 - Steps are clean-edged blocks beside worn rock.
 - The wall's lines in the grey hour look like cloth.
 - Branches and ferns are flat sheets close by.
 - Nobody has listened to it: the sounds are borrowed from the peak, the gorge and the caps, set by numbers.
 - No real graphics card, phone or person has run it. A computer draws up to 1.4 million triangles at the quay; a phone is held under 250,000 and 92 draws there.
-- On Windows the game's clouds may take many minutes to compile (the curator's note on brief 311). Until they are ready the page shows a sea of cloud of its own, so it is never black; nobody has seen it on Windows.
+- The game's clouds begin to be made ready at the quay; until they are, a light sea of cloud of the page's own stands in. The curator timed them at some 11 s and less on the user's PC; this page itself has not been opened there.

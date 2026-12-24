@@ -15,12 +15,28 @@ function recut(folder, kind) {
   return n;
 }
 
+function skies() {
+  const at = join(out, 'clouds'), told = join(at, 'light.json'), Whole = 690000;
+  let light = readFileSync(told, 'utf8');
+  for (const f of readdirSync(at).filter((n) => n.endsWith('.gz'))) {
+    const bytes = readFileSync(join(at, f)), names = [];
+    for (let from = 0; from < bytes.length; from += Whole) {
+      names.push(`${f.slice(0, -3)}${from ? `-more-${names.length}` : ''}.json`);
+      writeFileSync(join(at, names.at(-1)), JSON.stringify(bytes.subarray(from, from + Whole).toString('base64')));
+    }
+    light = light.replaceAll(`"${f}"`, names.map((n) => `"${n}"`).join(','));
+    rmSync(join(at, f));
+  }
+  writeFileSync(told, light);
+}
+
 export function make() {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, Key), { recursive: true });
   const mine = (f) => !/^(sound|talk)-/.test(f) || new RegExp(`^(sound|talk)-${Key}(-\\d+)?\\.json$`).test(f);
   for (const f of readdirSync(join(here, 'page'))) if (mine(f)) cpSync(join(here, 'page', f), join(out, f), { recursive: true });
   for (const f of ['who.jpg', `${Key}.jpg`]) if (existsSync(join(made, f))) cpSync(join(made, f), join(out, f));
+  skies();
   const people = recut('people', ''), folks = recut(join('people', Folk), '');
   cpSync(join(made, Key, 'paint.webp'), join(out, Key, 'paint.webp'));
   const list = JSON.parse(readFileSync(join(made, 'places.json'), 'utf8')), place = { ...list.places.find((p) => p.key === Key), parts: recut(Key, ''), later: recut(Key, 'later-'), folks };
