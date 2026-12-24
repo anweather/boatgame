@@ -436,7 +436,7 @@ Shader "Boat/Land"
                 return o;
             }
 
-            static const float MeadowLets = 0.5;
+            static const float MeadowLets = 0.5, BedTo = 0.15, BedUpright = 0.65;
 
             half4 Frag(Varyings input) : SV_Target
             {
@@ -456,18 +456,24 @@ Shader "Boat/Land"
                 #endif
                 float2 qm = input.local;
                 float2 q = qm - _GrownLook.zw;
-                float rough = GroundRough(q);
-                float patchy = Noise(q * 0.06);
                 half4 village = SAMPLE_TEXTURE2D_LOD(_VillageGround, sampler_LinearClamp, (qm - _VillageGroundRect.xy) * _VillageGroundRect.zw, 0) * (1.0 - stone);
                 PathHere pathHere = PathAt(qm, _PathNearRect);
-                float upright = min(n.y, abs(faceN.y));
+                float upright = min(n.y, abs(faceN.y)), leastUpright = upright, rough = 0.5, patchy = 0.5;
+                #if defined(GROUND_UNDERFOOT)
+                leastUpright = min(upright, saturate(input.normalWS.y / max(length(input.normalWS), 1e-3) - 0.1));
+                #endif
+                bool bedOnly = _BeachLook.x >= 1.0 && p.y < BedTo && leastUpright > BedUpright;
+                [branch] if (!bedOnly)
+                {
+                    rough = GroundRough(q);
+                    patchy = Noise(q * 0.06);
+                }
                 #if defined(GROUND_UNDERFOOT)
                 float floorPixel = max(length(ddx(p)), length(ddy(p))) * 0.7;
                 FloorSums floorSums = (FloorSums)0;
                 float floorAway = length(input.fromEye);
                 float2 floorAt = qm;
                 float3 floorSide = float3(1.0, 0.0, 0.0), floorUp = float3(0.0, 0.0, 1.0);
-                float leastUpright = min(upright, saturate(input.normalWS.y / max(length(input.normalWS), 1e-3) - 0.1));
                 bool bareSandHere = _MadeLook <= 0.0 && _FloorOpen.y <= 0.0 && _FloorOpen.z <= 0.0 && _TroddenWet.x <= 0.0 && input.color.b <= 0.0 && pathHere.mapped <= 0.0 && !any(village > 0.004)
                     && GroundGreen(p.y, 1.0, rough, patchy) <= 0.0 && GroundBare(input.color.g, leastUpright, rough, p.y) <= 0.0;
                 [branch] if (floorAway < FloorTo && stone < 0.5 && _PathStonesHere < 0.5 && !bareSandHere)
@@ -537,6 +543,12 @@ Shader "Boat/Land"
                 bool floorOnSand = lerp(1.0 - green, madeSand, saturate(input.made.a)) < 1.0 || _FloorOpen.y > 0.0 || _FloorOpen.z > 0.0;
                 allBeach = allBeach && !(floorSums.fade > 0.0 && floorOnSand);
                 #endif
+
+                [branch] if (bedOnly && !allBeach)
+                {
+                    rough = GroundRough(q);
+                    patchy = Noise(q * 0.06);
+                }
 
                 float kept = 0.0;
                 float since = -1.0;

@@ -22,6 +22,11 @@ public static class Program
             Costs.HomeSaid(int.Parse(args[1]), args.Contains("--plants"));
             return 0;
         }
+        if (args[0] == "forest-trees")
+        {
+            BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
+            return ForestCounted.Said(args);
+        }
         if (args[0] == "where")
         {
             Where.Said(int.Parse(args[1]), args);

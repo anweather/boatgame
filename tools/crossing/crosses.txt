@@ -1014,6 +1014,7 @@ LandPlan/RockSettling.cs
 LandPlan/RockTree.cs
 LandPlan/RockWeathering.cs
 LandPlan/ScarFalls.cs
+LandPlan/ShadeSquares.cs
 LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
 LandPlan/SortedLevels.cs

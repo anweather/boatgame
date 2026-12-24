@@ -46,7 +46,13 @@ public static class HomeScene
             step.Make(island);
         }
         var stands = Stands.Today(island);
-        foreach (var kind in (trees ?? new List<ForestTrees.Tree>()).GroupBy(t => t.kind))
+        Trees(stands, trees ?? new List<ForestTrees.Tree>());
+        return stands;
+    }
+
+    static void Trees(List<Stand> stands, List<ForestTrees.Tree> trees)
+    {
+        foreach (var kind in trees.GroupBy(t => t.kind))
         {
             bool low = ForestTrees.Low(kind.Key);
             var stand = new Stand("Forest " + kind.Key, (ForestShapes.Of(kind.Key, true), low ? TreeLevels.ShrubWholeTo : TreeLevels.ForestWholeTo), (ForestShapes.Of(kind.Key, false), low ? TreeLevels.LowGrowthTo : 1e9f)) { shadow = !low, foot = 0.75f, by = StandBy.Forest };
@@ -57,7 +63,6 @@ public static class HomeScene
             }
             stands.Add(stand);
         }
-        return stands;
     }
 
     public static void Write(string folder, int seed, string place, string[] asked, View view, bool plants)
