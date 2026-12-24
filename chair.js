@@ -432,7 +432,7 @@ export class Chair {
 
   hushes(minutes) {
     const { ears } = this.state, still = Math.max(soft((minutes + 21) / 0.8) * (1 - soft((minutes + 18.6) / 1.2)), soft((minutes - 17.6) / 1.2) * (1 - soft((minutes - 20.6) / 1.5)));
-    ears?.all.gain.setTargetAtTime(0.9 * (1 - 0.78 * still), ears.context.currentTime, 0.25);
+    ears?.all.gain.setTargetAtTime(0.7 * (1 - 0.78 * still), ears.context.currentTime, 0.25);
   }
 
   says(minutes, dt) {
