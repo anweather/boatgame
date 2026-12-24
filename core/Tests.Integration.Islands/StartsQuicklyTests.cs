@@ -142,6 +142,19 @@ public class StartsQuicklyTests
     }
 
     [Test]
+    public void AFullDiskIsNotFilledFurtherByHalfFiles()
+    {
+        RockKept.Folder = folder;
+        for (int start = 0; start < 3; start++)
+            RockKept.Write("a rock", w =>
+            {
+                w.Write(new byte[300000]);
+                throw new IOException("There is not enough space on the disk.");
+            });
+        Assert.IsEmpty(Directory.GetFiles(folder), "nothing of what could not be written whole");
+    }
+
+    [Test]
     public void TheSwitchesOfOneMachineAloneMakeNoFilesOfTheirOwn()
     {
         var plain = WorkKept.Shaping(new[] { "C:/Boat/Boat.exe", "-all-new" });
