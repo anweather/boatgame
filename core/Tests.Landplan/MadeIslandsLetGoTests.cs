@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -45,5 +46,36 @@ public class MadeIslandsLetGoTests
         IslandPlan.Focus = islet;
         Until(() => !At(islet, near).outline, "the islet made again");
         Assert.That(source.Failed, Is.Null);
+    }
+
+    static bool EveryLowThreadIsFree()
+    {
+        using var all = new System.Threading.CountdownEvent(LowWork.Threads.Count);
+        using var meet = new System.Threading.ManualResetEventSlim();
+        var tasks = Enumerable.Range(0, LowWork.Threads.Count).Select(_ => LowWork.Run(() =>
+        {
+            all.Signal();
+            meet.Wait();
+        })).ToArray();
+        bool free = all.Wait(20000);
+        meet.Set();
+        if (free) System.Threading.Tasks.Task.WaitAll(tasks);
+        return free;
+    }
+
+    [Test]
+    public void AMakerThatIsStoppedOrReplacedLeavesItsThread([Values(false, true)] bool replaced)
+    {
+        for (int k = 0; k < LowWork.Threads.Count; k++)
+        {
+            var source = MadeIslands.Use(true);
+            IslandPlan.Focus = World.HomeCentre;
+            IslandPlan.NearInWorld(1, World.HomeCentre, 40000f, new List<IslandPlan>());
+            Assert.Greater(source.Waiting, 0);
+            Assert.IsTrue(System.Threading.SpinWait.SpinUntil(() => source.SeenOwn > 0, 20000), "the makers before it keep every thread");
+            if (!replaced) MadeIslands.Stop();
+        }
+        MadeIslands.Use();
+        Assert.IsTrue(EveryLowThreadIsFree(), "a maker nobody asks any more keeps a thread and every island it made");
     }
 }

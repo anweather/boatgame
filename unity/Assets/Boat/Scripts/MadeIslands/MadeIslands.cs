@@ -373,6 +373,7 @@ public sealed class MadeIslands : IIslandSource
     readonly List<(Laid w, PlacedIsland p, Step step)> waiting = new();
     int working, madeCount, coarseCount, farCount, letGo, wholeLetGo;
     bool background;
+    volatile bool stopped;
 
     public static System.Action<int> Making;
 
@@ -573,6 +574,7 @@ public sealed class MadeIslands : IIslandSource
     public static MadeIslands Use(IslandWorld into, bool background = false)
     {
         var source = new MadeIslands(into) { background = background };
+        if (into.Source is MadeIslands was) was.Leave();
         into.Source = source;
         return source;
     }
@@ -581,9 +583,14 @@ public sealed class MadeIslands : IIslandSource
 
     public static void Stop(IslandWorld from)
     {
-        if (from.Source is MadeIslands made)
-            lock (made.waiting) made.waiting.Clear();
+        if (from.Source is MadeIslands made) made.Leave();
         from.Source = null;
+    }
+
+    void Leave()
+    {
+        stopped = true;
+        lock (waiting) waiting.Clear();
     }
 
     Laid Of(int worldSeed)
@@ -873,6 +880,7 @@ public sealed class MadeIslands : IIslandSource
             (Laid w, PlacedIsland p, Step step) next;
             lock (waiting)
             {
+                if (stopped) waiting.Clear();
                 if (waiting.Count == 0)
                 {
                     working--;
