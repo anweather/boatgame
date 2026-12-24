@@ -38,7 +38,7 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer, SungHere.IAnswer
     {
         foreach (var p in all)
             if (p.who == line.mouth.seed && !p.sung) p.ends = true;
-        all.Add(new Playing { who = line.mouth.seed, mouth = mouth, since = since, asked = GameClock.Time, making = Task.Run(() => HumMade.Of(line)) });
+        all.Add(new Playing { who = line.mouth.seed, mouth = mouth, since = since, asked = GameClock.Time, near = Near * line.carries, far = Far * line.carries, making = Task.Run(() => HumMade.Of(line)) });
     }
 
     public void Sings(SungLine line, System.Func<Vector3> from, float since) =>

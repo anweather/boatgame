@@ -1,0 +1,12 @@
+1000 places; in a hundred falls: aboard within 5 min / lost / struck by her hull at over 1.2 m/s, middle seconds till aboard; the friend acting after 2, 5, 10, 20 s, then the four together
+  fresh  today, rowed straight back                       0/100/0   -     0/100/0   -     0/100/0   -     0/100/0   -   all   0/100/0   -
+  fresh  today, sail down and wheel over, then the oars 100/  0/0  84   100/  0/0  89    69/ 31/0 124    18/ 82/0 129   all  72/ 28/0  92
+  fresh  one friend                                     100/  0/0  83   100/  0/0  88    69/ 31/0 119    18/ 82/0 126   all  72/ 28/0  91
+  fresh  two friends                                    100/  0/0  72   100/  0/0  86    85/ 16/0  97    51/ 49/0 121   all  84/ 16/0  87
+  strong today, rowed straight back                       0/100/0   -     0/100/0   -     0/100/0   -     0/100/0   -   all   0/100/0   -
+  strong today, sail down and wheel over, then the oars 100/  0/0  97    66/ 34/0 111    18/ 82/0 129     0/100/0   -   all  46/ 54/0 110
+  strong one friend                                     100/  0/0  96    84/ 16/0 121    18/ 82/0 124     0/100/0   -   all  50/ 50/0 102
+  strong two friends                                    100/  0/0  94    68/ 32/0 100    51/ 49/0 112    35/ 65/0 114   all  63/ 37/0 106
+  gale   today, rowed straight back                       0/100/0   - (5 s only)
+  gale   one friend                                      18/ 82/0 142 (5 s only)
+  gale   two friends                                     18/ 82/0 126 (5 s only)

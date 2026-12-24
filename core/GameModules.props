@@ -293,8 +293,8 @@
     <GameModuleFile Include="$(Game)Goals/PlayedCrew.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Provisions.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/QuaySong.cs"                                    Module="goals" />
-    <GameModuleFile Include="$(Game)Goals/RuinBegins.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/RaftThings.cs"                                  Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/RuinBegins.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/ShipPieces.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Shipyard.cs"                                    Module="goals" />
@@ -1244,6 +1244,7 @@
     <GameModuleFile Include="$(Game)Land/VillagePatchesPlan.cs"                           Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageStandInsPlan.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/WashUpPlan.cs"                                   Module="land" />
+    <GameModuleFile Include="$(Game)Land/WaterCalls.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreFliers.cs"                          Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreGround.cs"                          Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreHeld.cs"                            Module="life" />
@@ -1291,6 +1292,7 @@
     <GameModuleFile Include="$(Game)Life/Whales/WhalesSwitch.cs"                          Module="life" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBoat.cs"                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Anchor.cs"                                      Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/AnchorSign.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Berth.cs"                                       Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Bilge.cs"                                       Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatFire.cs"                                    Module="boats" />
@@ -1316,6 +1318,7 @@
     <GameModuleFile Include="$(Game)Boats/Oars.cs"                                        Module="boats" />
     <GameModuleFile Include="$(Game)Boats/PartRoles.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/PegPlan.cs"                                     Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftAshore.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftCrossBeams.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftKeeps.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftMade.cs"                                    Module="boats" />
@@ -1461,6 +1464,7 @@
     <GameModuleFile Include="$(Game)City/Scene/TownMade.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownNear.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownPacked.cs"                             Module="city" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/MateRescue.cs"              Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/PassageStudy.cs"            Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRun.cs"                Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunCrests.cs"          Module="player" />

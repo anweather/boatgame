@@ -502,6 +502,7 @@ public class NetSailor : NetworkBehaviour, IMate
                 touchHeardKey = touchKey.Value.x;
                 touchSeen = true;
             }
+            bool callsNow = swims && !hangs && under < 0.05f && WaterCalls.ArmUp(WaterCalls.Calling.Contains((int)OwnerClientId), theSea.Here ? theSea.HeightAt(eyes) - theSea.Level : 0f);
             Vector3? Held(int i)
             {
                 if (digging) return sandAt[i];
@@ -530,6 +531,7 @@ public class NetSailor : NetworkBehaviour, IMate
                     robot.OpensPalm(i, OpenPalm.Up(pitch, turnedBody * Vector3.forward), turnedBody);
                     return OpenPalm.Wrist(i, eyes, turnedBody, pitch);
                 }
+                if (i == 1 && callsNow) return FreeHands.Hand(FreePose.Above, i, robot.Shoulder(i, eyes, turnedBody), turnedBody, turnedBody, robot.ArmLength(i) * 0.95f);
                 return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, Quaternion.Euler(pitch, yaw, 0f), robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;

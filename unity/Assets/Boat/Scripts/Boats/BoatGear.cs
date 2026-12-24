@@ -20,11 +20,23 @@ public sealed class BoatGear
 
     public Vector3 PainterCleat => painterCleat;
 
+    public readonly AnchorSign StoneSays = new();
+
     public bool ConeOnLine => boat.Step != null && boat.Step.ConeOnLine;
 
     public void TakeInAnchors()
     {
         if (boat.Step != null) boat.Step.TakeInAnchors();
+    }
+
+    public void LieToHerStone(float line)
+    {
+        if (boat.Step == null) return;
+        TakeInAnchors();
+        boat.SetSails(0f);
+        var at = Here.TransformPoint(boat.Anchor.cleat);
+        float bed = boat.bedAt(new Vector2(at.x, at.z));
+        if (at.y - bed < line) boat.Anchor.Restore(new Vector3(at.x, bed + 0.15f, at.z), line, true);
     }
 
     public void StreamCone(Vector3 at, float lineOut)
@@ -168,6 +180,7 @@ public sealed class BoatGear
 
     internal void ShowAnchor()
     {
+        if (boat.Anchor is { } lain) StoneSays.Step(lain.Stone, lain.OnBed && lain.Out > 0f, GameClock.Step);
         if (anchorStone == null) return;
         if (ShowCone()) return;
         var anchor = boat.Anchor;
@@ -189,7 +202,7 @@ public sealed class BoatGear
         for (int i = 0; i < 8; i++)
         {
             float f = i / 7f;
-            anchorLine.SetPosition(i, Vector3.Lerp(from, anchor.Stone, f) + Vector3.down * (Mathf.Sin(f * Mathf.PI) * Mathf.Min(slack * 0.45f, 6f)));
+            anchorLine.SetPosition(i, Vector3.Lerp(from, anchor.Stone, f) + Vector3.down * (Mathf.Sin(f * Mathf.PI) * Mathf.Min(slack * 0.45f, 6f)) + Here.right * StoneSays.Shiver(f, GameClock.Time));
         }
     }
 
@@ -202,7 +215,7 @@ public sealed class BoatGear
         for (int i = 1; i < 8; i++)
         {
             float f = (i - 1) / 6f;
-            anchorLine.SetPosition(i, Vector3.Lerp(from, stone, f) + Vector3.down * (Mathf.Sin(f * Mathf.PI) * Mathf.Min(slack * 0.45f, 6f)));
+            anchorLine.SetPosition(i, Vector3.Lerp(from, stone, f) + Vector3.down * (Mathf.Sin(f * Mathf.PI) * Mathf.Min(slack * 0.45f, 6f)) + Here.right * StoneSays.Shiver(f, GameClock.Time));
         }
     }
 

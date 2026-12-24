@@ -77,3 +77,13 @@ export function launch(unity, logFile, { editor = editorPath(versionOf(unity)), 
   child.unref();
   return child.pid;
 }
+
+export async function leftPlay({ playing, stop, rest, tries = 40 }) {
+  for (let k = 0; k < tries; k++) {
+    const now = await playing();
+    if (now === false) return true;
+    if (now === true) await stop();
+    await rest();
+  }
+  return false;
+}

@@ -384,6 +384,15 @@ then the wind comes back as it would. `GLASS` lines in the log.
   apart the two have the wind while the starting wind blows and after it is
   let go (each report line has the wind and the starting wind).
 
+### A mate in the water calls (#1693)
+
+`WaterCalls` (plain, `core/Tests.Land/WaterCallsTests`): in open water, from 20 m off a boat that is neither tied nor at
+anchor and has somebody aboard, a swimmer calls every 4 s, slower as they tire: "Here! Come round!" while she runs off,
+"Row! Row!" while she lies with nobody at the oars, "Here! On your left!" (her crew's left) while she is rowed, "Easy!
+Easy!" to a ship coming on too fast; an arm goes up on the crests (`NetSailor`). Each machine works it out itself,
+nothing is sent (`City/Game/WaterCallsShown`: the murmur, carrying 150 m by `HumLine.carries`, the words over it within
+60 m). No switch.
+
 ### Washing up (B11)
 
 `WashUp` (on the Castaway object) watches this machine's player:
@@ -686,7 +695,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   the later of the two (the hull dark), then launched: gone from the trestles and the **village canoe** (a
   `BoatDesign.Canoe` in the scene, `CanoeYard.CanoeName`, stowed until then, with its outrigger's float lashed to
   port, B200; the wrecked start leaves both alone)
-  laid afloat 4 m out past the yard's water, facing the sea, the crew's to sail. The village works while you
+  laid afloat 4 m out past the yard's water, facing the sea, her sail down and lying to her stone on 5 m of line (#1698: she had stayed there only because the wind did not find an empty boat with her sail up), the crew's to sail. The village works while you
   sail (D6): nothing needs anyone there.
 - Shared (`NetWorld`: what is in and when; the canoe's stowing and place as any boat's), saved (version 12:
   `canoeLogs`, `canoeLumps`, `canoeLogsAt`, `canoeLumpsAt`, -1 for not yet).

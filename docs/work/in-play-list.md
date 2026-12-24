@@ -183,9 +183,8 @@ game waits for home at the start, that is the first number to bring down, or to 
 The rock, the ship, her slip, the near isle's village, the islands' homes, the islands raised and the far islands share ONE budget of 2 ms a frame (`FrameShare`), and nobody waits more than a few
 frames. One piece of work can still be longer than that by itself. If islands come in too slowly, `FrameShare.BudgetMs` is the number.
 
-What is off costs nothing: the light through leaves, the whale, the trodden ground and the wet walls are compiled in only when they are on (`World/LooksCompiled.cs`). With nothing
-switched on, counted in instructions beside develop of 2026-12-23, 16:36: the sea 19,889 and the broken rock 7,752 are the same, the land 22,730 for 25,473, the grass 13,585 for 13,788, the trees
-2,323 for 2,528. The three are less because develop still compiles the trodden ground in for everybody. If develop's frame and this one's differ with nothing on, look elsewhere first.
+What is off costs nothing: the whale, the wet towns and the trodden ground are compiled in only when they are on (`World/LooksCompiled.cs`). With nothing switched on the
+sea's, trees' and grass's shaders are develop's to the instruction and the land's has 83 of 22,800 more. If develop's frame and this one's differ with nothing on, look elsewhere first.
 
 ## Two players
 
@@ -200,6 +199,8 @@ switched on, counted in instructions beside develop of 2026-12-23, 16:36: the se
 7. One takes a slip, the other lays the nuts, either is paid; both close a hand on the stall at once, ten times: ten sales. A purse is one player's.
 8. In an online session (voices need it), with `-deck-voice` on (it is in `-all-new`): one at the ship's wheel, one in her bow. A call is heard on a
    still and a fair day and lost in a great storm; from the cabin it is as it was.
+9. A mate over the ship's side (`-a-ship-that-stops`, not in `-all-new`): sail down and the wheel hard over at once, then the oars,
+   backing if they are astern. Is the call heard at 100 m, are its words read at 50, is the arm seen on the crest? (#1693)
 
 ## Coins (`-trade`, in `-all-new`; with it the raft begins bare and earns its steps)
 

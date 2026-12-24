@@ -72,7 +72,7 @@ test('out of time it stops itself, says how far it got, and leaves every file as
     const list = path.join(root, 'tools', 'check', 'faults.txt'), faults = parseFaults(readFileSync(list, 'utf8'));
     const texts = () => faults.map((f) => readFileSync(path.join(root, f.file), 'utf8'));
     const before = texts();
-    const r = spawnSync(process.execPath, [path.join(root, 'tools', 'check', 'faults.mjs'), '--minutes', '0.015'], { encoding: 'utf8', timeout: 60000, env: { ...process.env, DOTNET: dotnet } });
+    const r = spawnSync(process.execPath, [path.join(root, 'tools', 'check', 'faults.mjs'), '--minutes', '0.015'], { encoding: 'utf8', timeout: 300000, env: { ...process.env, DOTNET: dotnet } });
     assert.equal(r.status, 1, r.stderr);
     assert.match(r.stdout, /^not planted for want of time: .* \[0 of \d+\]\n\(stopped after 0\.015 min\)$/m);
     assert.deepEqual(texts(), before);

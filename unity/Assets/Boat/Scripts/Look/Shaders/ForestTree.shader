@@ -115,7 +115,7 @@ Shader "Boat/Forest Tree"
             #pragma fragment Frag
             #pragma multi_compile_fragment _ AIR_LOOKS
                         #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile _ GROUND_NEW GROUND_LEGEND
+            #pragma multi_compile_fragment _ GROUND_NEW
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "../../World/Shaders/FireLight.hlsl"
 
@@ -208,7 +208,6 @@ Shader "Boat/Forest Tree"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
-            #pragma multi_compile _ GROUND_NEW GROUND_LEGEND
             #pragma fragment Frag
                         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 

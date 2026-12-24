@@ -29,6 +29,8 @@ public class Sail
     public float set = 1f;
     public bool Spilled;
     public bool SheetParted;
+    public bool Flaps;
+    public const float FlapDrag = 0.1f;
 
     public float Boom { get; private set; }
     public float AngleOfAttack { get; private set; }
@@ -136,6 +138,9 @@ public class Sail
         {
             AngleOfAttack = 0f;
             Force = Carried = Vector3.zero;
+            if (!Flaps) return;
+            Force = Carried = body.TransformDirection(local) * (0.5f * AirDensity * local.magnitude * area * set * FlapDrag);
+            body.AddForceAtPosition(Force, at);
             return;
         }
 

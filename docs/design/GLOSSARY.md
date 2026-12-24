@@ -19,7 +19,8 @@ and the sailing word follows once in brackets.
 **Anchor**
 : A stone on a rope tied to the boat's bow; a hand on the rope drops it and
   hauls it in. It holds best with three times the water's depth of rope out,
-  and drags when the pull is more than it can hold.
+  and drags when the pull is more than it can hold. A dragging stone is told by its grumble up the rope, the post's
+  groan, the rope's shiver and the marks ashore coming out of line (#1697); one that holds is silent.
 
 **Anchorage**, **deep landing** and **quay**
 : Where the ship can lie off an island (D34): an anchorage is water 4.5 m deep with room to swing; a deep landing

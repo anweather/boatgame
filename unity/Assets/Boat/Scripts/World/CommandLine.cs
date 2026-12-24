@@ -17,6 +17,7 @@ public static class CommandLine
 
     public static readonly CommandSwitch[] Switches =
     {
+        new("-a-ship-that-stops", "boats", "off: her crew hold the course the wheel was left on, against hands turning her from the oars", "#1693"),
         new("-aboard", "land", "off"),
         new("-afterglow", "sky", "on (D65); -not afterglow: the sky and clouds after sunset as before (a number after it: its share)"),
         new("-all-looks", "world", "on (D65): every look of the sky and the sea at the strength it was judged at; -not all-looks: the sky and the sea of before"),
@@ -90,6 +91,7 @@ public static class CommandLine
         new("-evening-door-rock", "landplan", "off: the Evening Door is not raised (its waters lie empty in every world)"),
         new("-evening-light", "world", "on (D65); -not evening-light: the land's light late in the day as before (a number after it: the strength)"),
         new("-fish-flick", "life", "off", "#1156"),
+        new("-left-safe", "boats", "off: a raft lost off an island is lost", "#1694"),
         new("-raft-made", "boats", "off: the raft as she leaves the wreck"),
         new("-fog-drifts", "sky", "on (D65); -not fog-drifts: the inside of a fog one flat grey, as before (a number after it: the strength from 0 to 1)"),
         new("-foam-torn", "sea", "on (D65); -not foam-torn: the foam as before (a number after it: the strength)"),
