@@ -140,6 +140,12 @@ public static class Scene
                 Global("_TroddenRect", trodden.Rect.x, trodden.Rect.y, trodden.Rect.z, trodden.Rect.w);
             }
         }
+        if ((plan.built ?? village?.bare) is { } kept)
+        {
+            Map("_GrassOff", kept.wide, kept.deep, kept.cells, 1);
+            Global("_GrassOffRect", kept.from.x - kept.cell * 0.5f, kept.from.y - kept.cell * 0.5f, 1f / (kept.cell * kept.wide), 1f / (kept.cell * kept.deep));
+            Global("_GrassOffRagged", plan.built == null ? 1f : 0f);
+        }
         var p = plan.made != null ? GroundPalette.Of(plan.made) : plan.cay != null ? GroundPalette.Cay : HomeScene.Palette(plan);
         foreach (var (name, c) in new[] { ("_Sand", p.sand), ("_Grass", p.grass), ("_Lush", p.lush), ("_Dry", p.dry), ("_Earth", p.earth), ("_Rock", p.rock), ("_Worn", p.worn), ("_Litter", p.litter) }) Paint(name, c);
         var floor = UnderfootFloor.Of(plan);

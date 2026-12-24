@@ -149,7 +149,7 @@ public sealed class HomeVillageWorks : VillageLayer
                 var head = G(s * (WalkHalf - 0.25f), v + 0.35f * (U(k * 2 + (s > 0f ? 1 : 0), 8111) - 0.5f), high);
                 HomeParts.Bar(r, CityLooks.Drift, foot, head + Vector3.up * 0.35f, 0.16f);
                 HomeParts.Bar(r, CityLooks.Rope, head, StaysAside(k, s) ? G(s * (WalkHalf + 0.1f), v - 1.1f, 0.05f) : G(s * (WalkHalf + 0.95f), v + 0.4f, 0.05f), 0.03f, SolidShape.Box);
-                HomeParts.Boulders(r, d => G(s * WalkHalf, v) + HomeParts.Way(d / 0.28f * Mathf.Rad2Deg) * 0.28f, 1.7f, 0.24f, 60 + k * 2 + (int)s);
+                HomeParts.Boulders(r, d => G(s * WalkHalf, v) + HomeParts.Way(d / RingRound * Mathf.Rad2Deg) * RingRound, RingLong, RingSize, RingSeed(k, (int)s));
                 return head;
             }
             tops.Add((One(-1f, 4.1f + 0.7f * U(k, 8113)), One(1f, 4.3f + 0.6f * U(k, 8115))));
@@ -567,6 +567,17 @@ public sealed class HomeVillageWorks : VillageLayer
     void Edges()
     {
         var r = New("coral along the way");
+        foreach (var (p, _, own) in AlongTheWay())
+        {
+            float size = StoneSize(own);
+            HomeParts.Stone(r, G(p.x, p.y, 0.02f), new Vector3(size, size * 0.75f, size * 0.85f), 360f * U(own, 8199), own & 255, U(own, 8201) < 0.7f ? CityLooks.Coral : CityLooks.OldCoral);
+        }
+    }
+
+    static float StoneSize(int own) => 0.13f + 0.1f * U(own, 8197);
+
+    IEnumerable<(Vector2 at, Vector2 away, int own)> AlongTheWay()
+    {
         foreach (var w in plan.ways)
         {
             if (w.kind != HomeWayKind.Landing) continue;
@@ -580,14 +591,33 @@ public sealed class HomeVillageWorks : VillageLayer
                     {
                         int own = Mathf.RoundToInt((run + s) * 100f) * 2 + e;
                         var p = a + way * (s + 0.12f * U(own, 8191)) + side * (e * (w.wide * 0.5f + 0.28f + 0.08f * U(own, 8193)));
-                        if (Crossed(p, w) || U(own, 8195) < 0.08f) continue;
-                        float size = 0.13f + 0.1f * U(own, 8197);
-                        HomeParts.Stone(r, G(p.x, p.y, 0.02f), new Vector3(size, size * 0.75f, size * 0.85f), 360f * U(own, 8199), own & 255, U(own, 8201) < 0.7f ? CityLooks.Coral : CityLooks.OldCoral);
+                        if (!Crossed(p, w) && U(own, 8195) >= 0.08f) yield return (p, side * e, own);
                     }
                 run += l;
             }
         }
     }
+
+    public static List<GrassByStones.Stone> StonesInGrass(HomeVillagePlan plan)
+    {
+        var works = new HomeVillageWorks(plan, null);
+        var stones = new List<GrassByStones.Stone>();
+        Vector2 World(Vector2 at) => plan.site.At(at.x, at.y);
+        foreach (var (at, away, own) in works.AlongTheWay()) stones.Add(new GrassByStones.Stone(World(at), StoneSize(own), World(at + away) - World(at)));
+        for (int k = 0; k < WalkPoles.Length; k++)
+            for (int s = -1; s <= 1; s += 2)
+                foreach (var (along, wide, _) in HomeParts.BouldersAlong(RingLong, RingSize, RingSeed(k, s)))
+                {
+                    var off = HomeParts.Way(along / RingRound * Mathf.Rad2Deg);
+                    var away = new Vector2(off.x, off.z);
+                    stones.Add(new GrassByStones.Stone(World(new Vector2(s * WalkHalf, WalkPoles[k]) + away * RingRound), wide * HomeParts.BoulderWide, World(away) - World(Vector2.zero)));
+                }
+        return stones;
+    }
+
+    const float RingRound = 0.28f, RingLong = 1.7f, RingSize = 0.24f;
+
+    static int RingSeed(int pole, int side) => 60 + pole * 2 + side;
 
     bool Crossed(Vector2 p, HomeWay own)
     {

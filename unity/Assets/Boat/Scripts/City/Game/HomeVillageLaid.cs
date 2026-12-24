@@ -130,7 +130,7 @@ public static class HomeVillageLaid
         var plan = PlanOf(island);
         var map = HomeVillageGround.Of(plan);
         var g = new VillageGroundMap { corner = map.corner - island.centre, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba };
-        g.bare = VillageGroundMap.Trodden(g.corner, g.texel, g.width, g.height, g.rgba);
+        g.bare = GrassByStones.Laid(VillageGroundMap.Trodden(g.corner, g.texel, g.width, g.height, g.rgba), HomeVillageWorks.StonesInGrass(plan).ConvertAll(k => k.From(island.centre)));
         foreach (WornPath path in map.paths) g.paths.Add(path);
         TroddenGiven.To(g, plan, island.centre);
         foreach (var t in HomeVillageGround.Tucked(plan)) g.plants.Add((t.at - island.centre, t.size, t.turn, (int)t.kind));
