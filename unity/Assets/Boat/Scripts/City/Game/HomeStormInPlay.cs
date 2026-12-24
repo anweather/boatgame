@@ -146,7 +146,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
             day = pace[RuiningStorm.RuinDay];
             int world = seed;
             string said = text;
-            making = Task.Run(() => StormOverHome.Of(world, pace, said));
+            making = LowWork.OutOfSight(() => StormOverHome.Of(world, pace, said));
         }
         if (making is { IsCompleted: true })
         {

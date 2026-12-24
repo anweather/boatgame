@@ -57,7 +57,7 @@ public sealed class SongInPlay : MonoBehaviour
             int seed = Seed;
             Cities = null;
             Keeping = null;
-            finding = Task.Run(() => SongCities.Of(seed));
+            finding = LowWork.OutOfSight(() => SongCities.Of(seed));
         }
         if (finding is { IsCompleted: true })
         {

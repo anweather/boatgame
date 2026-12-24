@@ -319,6 +319,7 @@ public sealed class GrownHome
             if (landShare < 0f) landShare = Mathf.Max(1f, LandArea(this.Height, centre, half) / Mathf.Max(1f, LandArea(old.Height, old.centre, old.half)));
             return landShare;
         }
+        set => landShare = value;
     }
 
     public static float LandArea(System.Func<Vector2, float> height, Vector2 middle, float reach)

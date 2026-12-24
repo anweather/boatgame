@@ -62,4 +62,45 @@ public class CloudsLightTests
             Assert.That(System.Math.Abs(x - bx) + System.Math.Abs(y - by), Is.GreaterThan(1), $"frame {f} is beside the one before");
         }
     }
+
+    [Test]
+    public void TheReflectedSkyStopsWhereTheLightCloudsStop()
+    {
+        var was = (CloudsLight.Asked, CloudsLight.Chosen);
+        try
+        {
+            (CloudsLight.Asked, CloudsLight.Chosen) = (false, false);
+            Assert.That(CloudsLight.ReflectedStepsMost(0.35f), Is.Zero, "the full clouds are marched to their end in the reflection too");
+            CloudsLight.Chosen = true;
+            Assert.That(CloudsLight.ReflectedStepsMost(0.35f), Is.EqualTo(CloudsLight.StepsMost / 2f).Within(1e-3f), "steps twice as long, half as many");
+            Assert.That(CloudsLight.ReflectedStepsMost(CloudsLight.StepScale), Is.EqualTo(CloudsLight.StepsMost).Within(1e-3f));
+        }
+        finally
+        {
+            (CloudsLight.Asked, CloudsLight.Chosen) = was;
+        }
+    }
+
+    [Test]
+    public void SeveralPlacesAreAskedForAtOnceOnlyUnderTheCloudsWithEveryLookDrawn()
+    {
+        const float unsaid = CloudsLight.ForTheLight;
+        Assert.That(CloudsLight.TogetherFor, Is.EqualTo(unsaid));
+        Assert.That(CloudsLight.Together(unsaid, true, SkyLooks.All, 2f, 900f), Is.True);
+        Assert.That(CloudsLight.Together(unsaid, false, SkyLooks.All, 2f, 900f), Is.False, "the full clouds keep their march until asked");
+        Assert.That(CloudsLight.Together(unsaid, true, SkyLooks.Mixed, 2f, 900f), Is.False);
+        Assert.That(CloudsLight.Together(unsaid, true, SkyLooks.All, 900f, 900f), Is.False);
+        Assert.That(CloudsLight.Together(CloudsLight.ForNone, true, SkyLooks.All, 2f, 900f), Is.False);
+        Assert.That(CloudsLight.Together(CloudsLight.ForBoth, false, SkyLooks.All, 2f, 900f), Is.True);
+    }
+
+    [Test]
+    public void TheLongerStepsAreTheNewMarchsAloneAndTheSwitchPutsTheShorterOnesBack()
+    {
+        Assert.That(CloudsLight.StepsAsked, Is.EqualTo(CloudsLight.Few.most));
+        Assert.That(CloudsLight.Taken(CloudsLight.Few.most, true, true), Is.EqualTo(CloudsLight.Few));
+        Assert.That(CloudsLight.Taken(CloudsLight.Few.most, true, false), Is.EqualTo(CloudsLight.Many), "a step at a time is as it was");
+        Assert.That(CloudsLight.Taken(CloudsLight.Few.most, false, true), Is.EqualTo(CloudsLight.Full));
+        Assert.That(CloudsLight.Taken(CloudsLight.Many.most, true, true), Is.EqualTo(CloudsLight.Many));
+    }
 }

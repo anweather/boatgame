@@ -1,0 +1,9 @@
+// The clouds' trace as a compute job, a step of a ray at a time (CloudsComputed.cs says where, #1647). An Apple card draws in tiles of 32 by 32 dots and gives each tile to one core; the traced
+// picture has some forty, so the few cores with cloud to march through kept the others waiting (M2 Pro at sunset: 27 ms drawn, 10 computed). Here a core gets 32 dots at a time, wherever they
+// lie.
+#pragma only_renderers metal
+#pragma kernel Trace
+#pragma multi_compile SKY_ALL SKY_MIXED
+#pragma multi_compile _ SKY_FLASH
+
+#include "Assets/Boat/Scripts/Sky/Shaders/TracedJob.hlsl"

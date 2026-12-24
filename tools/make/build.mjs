@@ -38,7 +38,7 @@ try {
   await editor.evaluate(`UnityEditor.SessionState.SetBool(WindowsBuild.SingleLooksAsked, ${single}); return 1;`);
   let returned = false;
   const menu = editor.menu(here.menu, 900).then(() => { returned = true; });
-  await builtOrQuiet({ ready: async () => returned && await editor.ready({ seconds: 20 }).then(() => true, () => false), log: () => logSince(log, from), alive: () => alive(pid) });
+  await builtOrQuiet({ ready: async () => returned && await editor.tryEvaluate('return 1;', { timeoutSeconds: 20 }) === 1, log: () => logSince(log, from), alive: () => alive(pid) });
   await menu;
   await editor.answers();
   const all = await editor.allLogs(), done = buildSaid(all, mark, here.name);
