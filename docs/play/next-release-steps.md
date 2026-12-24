@@ -33,7 +33,7 @@ Times marked * are from the project's own notes; the rest are guesses.
 - **The robot (the user):** Unity's Starter Assets figure is still in the build for `-nothing-new`, as earlier releases had it. The Asset Store's terms
   (2.2.1, read on 24 December) let it go out built into a game, and not as files of its own. `licences.txt` names it when its folder is on the machine that builds.
 - **Nothing to type:** a friend starts Boat and has everything new. Two friends who did start differently are told what differs and can start again alike from the menu.
-- **An icon (the user):** Boat has none. The game shows Unity's cube, the launcher and the setup what their makers give them. A picture of 1024 by 1024 is all that is missing.
+- **The icon (the PC, on the real build):** the raft under her patched sail, one of three (`docs/design/studies/an-icon/README.md`; the user can choose another). Look at the taskbar while the game runs: Unity takes no picture of 24 dots and makes its own.
 - **On the PC, once, on the real build:** what Windows shows (below), and the sizes (below) as they truly are.
 
 ## What a stranger's Windows shows
@@ -45,7 +45,7 @@ Read off 0.0.13's published build and the settings; the new one is built by the 
 | The window's title, the Start menu, the installed programs | Boat; there the maker is anweather, the version the release's | yes |
 | `Boat.exe`, its properties | no name and no maker; the version is Unity's own (6000.3.27), not ours; Unity's copyright | Unity writes it so; leave it. Ours stands in the menu |
 | `BoatLauncher.exe`, which the Start menu starts | Boat, by anweather, since 24 December (before: "BoatLauncher" by itself) | yes; its file version stays 1.0.0.0 |
-| The icon | Unity's cube | no: see above |
+| The icon | the raft, since 24 December (before: Unity's cube) | the setup's and the launcher's seen to be in them; the game's own to be looked at |
 | Notes and pictures (F10) | `%USERPROFILE%\AppData\LocalLow\anweather\Boat\notes` | yes |
 | The game's log | `Player.log` in the folder above, the start before it `Player-prev.log`. It holds the player's Windows name in its paths | said in the notes now |
 | A crash | `%TEMP%\anweather\Boat\Crashes`, by Unity's own habit; not yet seen on a friend's machine | said in the notes now |

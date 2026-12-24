@@ -12,6 +12,7 @@ export const launcherExe = 'BoatLauncher.exe';
 export const channels = ['stable', 'nightly'];
 export const feedRepo = process.env.BOAT_FEED_REPO ?? 'anweather/boat-releases';
 const updateDir = path.join(root, 'tools', 'update');
+export const iconFile = path.join(updateDir, 'Launcher', 'boat.ico');
 const cache = path.join(root, '.cache');
 const vsInstaller = 'C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer';
 
@@ -119,13 +120,17 @@ export function folderBytes(folder) {
   return n;
 }
 
+export function packArgs({ dir, version, channel, out, id = appId, notes }) {
+  const args = ['pack', '-u', id, '-v', version, '-p', dir, '-e', launcherExe, '-c', channel, '-o', out,
+    '--packTitle', title, '--packAuthors', 'anweather', '--icon', iconFile, '--shortcuts', 'StartMenuRoot,Desktop', '--yes'];
+  if (notes) args.push('--releaseNotes', notes);
+  return args;
+}
+
 export function pack({ dir, version, channel, out, id = appId, notes, quiet = true, installers }) {
   if (!channels.includes(channel)) throw new Error(`no channel ${channel}: ${channels.join(' or ')}`);
   mkdirSync(out, { recursive: true });
-  const args = ['pack', '-u', id, '-v', version, '-p', dir, '-e', launcherExe, '-c', channel, '-o', out,
-    '--packTitle', title, '--packAuthors', 'anweather', '--shortcuts', 'StartMenuRoot,Desktop', '--yes'];
-  if (notes) args.push('--releaseNotes', notes);
-  execFileSync(vpk(), args, { stdio: quiet ? ['ignore', 'pipe', 'pipe'] : 'inherit', env: { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1' } });
+  execFileSync(vpk(), packArgs({ dir, version, channel, out, id, notes }), { stdio: quiet ? ['ignore', 'pipe', 'pipe'] : 'inherit', env: { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1' } });
   if (installers) {
     mkdirSync(installers, { recursive: true });
     for (const f of readdirSync(out).filter((f) => f.startsWith(`${id}-${channel}-`) && /-(Portable\.zip|Setup\.exe)$/.test(f))) {

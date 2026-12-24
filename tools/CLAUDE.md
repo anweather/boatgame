@@ -224,6 +224,8 @@ The rest, each in its area's file:
   writes after each Windows build: every package of `packages-lock.json` that reaches a player, Unity's player, the launcher's
   packages, the letters, the sounds (from the `CREDITS*.md`), the people's figure, and the licences in full. A package that is new or has
   moved to another version fails `lib/licences.test.mjs`: read its licence, give it a row in `tools/licences/made-with.json`, run `read`.
+- `python3 tools/make/icon.py [use raft|door|tern]` (#1726): Boat's icon drawn in three ideas into `docs/design/studies/an-icon/`; `use` lays one
+  where the game, the launcher and the setup take it from (`make/icon.test.mjs`).
 - `make/updates.mjs prove [--scale 1]`: the updates measured on a stand-in game (below, T87); `make/updates.test.mjs`
   holds, lets go, goes back and changes channel (about 70 s on the PC; skipped off Windows); with no network it judges the
   launcher by its own clock, the `+N ms` of `updates.log` from `asking the feed` to `starting the game` within its 2 s and
