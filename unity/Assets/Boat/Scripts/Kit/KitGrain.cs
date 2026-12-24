@@ -50,7 +50,7 @@ public static class KitGrain
         {
             foreach (string l in looks) all[l] = stuff;
         }
-        Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank);
+        Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.BlueBoard, CityLooks.GreenBoard, CityLooks.RustBoard, CityLooks.GoldBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank);
         Are(GrainPaint.Bark, CityLooks.OldLog, CityLooks.GreyLog, CityLooks.Log);
         Are(GrainPaint.Stone, CityLooks.CliffDeep, CityLooks.CliffBare, CityLooks.CliffStreak, CityLooks.AshStone, CityLooks.Dulled, CityLooks.Rubble);
         Are(GrainPaint.Lava, CityLooks.LavaSheen, CityLooks.LavaRust);
