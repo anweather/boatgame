@@ -7,19 +7,20 @@ public class SpellCharm : MonoBehaviour, ICharm
     public const float RingSteps = CharmHeld.RingSteps, RestSeconds = CharmHeld.RestSeconds, InPalm = CharmHeld.InPalm;
 
     public static int Made { get; private set; }
-    public static int IconsDrawn { get; private set; }
+    public static int IconsDrawn => CharmIcon.Drawn;
     public static SpellCharm Last { get; private set; }
 
     public string Kind { get; private set; } = "meteor";
     public bool Wave => Kind == "wave";
     public bool Bolt => Kind == "lightning";
     public bool Berg => Kind == "iceberg";
-    public string Refused { get; private set; }
+    public string Refused => aim.Refused;
+    public bool Aiming => aim.Aiming;
+    public Vector3 AimAt => aim.AimAt;
+    public bool OnLand => aim.OnLand;
     public int Hand { get; private set; } = -1;
     public bool Lies { get; private set; }
     public bool Sinking { get; private set; }
-    public bool Aiming { get; private set; }
-    public Vector3 AimAt { get; private set; }
     public Vector3 CastAt { get; private set; }
     public int Casts { get; private set; }
     public int Cancels { get; private set; }
@@ -32,38 +33,15 @@ public class SpellCharm : MonoBehaviour, ICharm
     public float Gathered => gatherFrom >= 0f ? GameClock.Time - gatherFrom : -1f;
     public CharmCasting.Stage Stage => CharmCasting.StageOf(Gathered);
 
-    LineRenderer ring;
+    CharmAim aim;
+    CharmIcon icon;
     Transform stone;
     Vector3 stoneSize;
-    float readyAt, laidAt, sankAt, gatherFrom = -1f, pressedAt = -1f, ringWidth = 0.25f;
+    float readyAt, laidAt, sankAt, gatherFrom = -1f, pressedAt = -1f;
     bool armed;
     CharmCasting.Stage felt;
     Vector3 sinkFrom, going;
     Transform thrower;
-    Texture2D icon;
-    readonly Vector3[] ringAt = new Vector3[(int)RingSteps];
-
-    public const int IconSize = CharmHeld.IconSize;
-    static readonly System.Collections.Generic.Dictionary<string, System.Threading.Tasks.Task<Color[]>> iconsAhead = new();
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void IconsAhead()
-    {
-        foreach (var kind in CharmShelfPlan.Kinds)
-            if (!iconsAhead.ContainsKey(kind)) iconsAhead[kind] = System.Threading.Tasks.Task.Run(() => CharmCasting.Icon(kind, IconSize));
-    }
-
-    static Color[] IconOf(string kind) =>
-        iconsAhead.TryGetValue(kind, out var early) && early.IsCompleted && !early.IsFaulted ? early.Result : CharmCasting.Icon(kind, IconSize);
-
-    void MakeIcon()
-    {
-        if (icon != null) return;
-        icon = new Texture2D(IconSize, IconSize, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
-        icon.SetPixels(IconOf(Kind));
-        icon.Apply(false, true);
-    }
-
     public static SpellCharm InHand(int hand, string kind = "meteor")
     {
         var charm = new GameObject(CharmHeld.Name(kind)).AddComponent<SpellCharm>();
@@ -73,40 +51,27 @@ public class SpellCharm : MonoBehaviour, ICharm
         charm.stone = CharmHands.Stone(kind, "Stone").transform;
         charm.stone.SetParent(charm.transform, false);
         charm.stoneSize = charm.stone.localScale;
-        charm.ring.sharedMaterial = kind == "wave" ? MeteorLooks.WaveCharmMaterial : kind == "lightning" ? MeteorLooks.BoltCharmMaterial : kind == "iceberg" ? MeteorLooks.BergCharmMaterial : MeteorLooks.CharmMaterial;
-        charm.ring.startColor = charm.ring.endColor = charm.Shown;
+        charm.aim.Of(charm.KindSent, kind, kind == "wave" ? MeteorLooks.WaveCharmMaterial : kind == "lightning" ? MeteorLooks.BoltCharmMaterial : kind == "iceberg" ? MeteorLooks.BergCharmMaterial : MeteorLooks.CharmMaterial);
         charm.Glow = CharmGlow.On(charm.transform, kind);
-        charm.MakeIcon();
+        charm.icon = new CharmIcon(kind);
         charm.TakeInto(hand);
         return charm;
     }
-
-    Color Shown => MeteorLooks.CharmColour(Kind);
 
     public CharmKind KindSent => Wave ? CharmKind.Wave : Bolt ? CharmKind.Lightning : Berg ? CharmKind.Iceberg : CharmKind.Meteor;
 
     string Says => CharmHeld.Says(Kind);
 
-    public bool OnLand { get; private set; }
-
     void Awake()
     {
         Made++;
         Last = this;
-        var drawn = new GameObject("Aim ring");
-        drawn.transform.SetParent(transform, false);
-        ring = drawn.AddComponent<LineRenderer>();
-        ring.loop = true;
-        ring.useWorldSpace = true;
-        ring.positionCount = (int)RingSteps;
-        ring.widthMultiplier = 0.25f;
-        ring.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        ring.enabled = false;
+        aim = new CharmAim(transform);
     }
 
     void OnDestroy()
     {
-        if (icon != null) Destroy(icon);
+        icon?.Release();
         CharmHands.Lying.Remove(this);
         CharmHands.Release(Hand, this);
         if (Last == this) Last = null;
@@ -158,7 +123,7 @@ public class SpellCharm : MonoBehaviour, ICharm
         }
         var palm = s.Palm(Hand, out var facing);
         transform.SetPositionAndRotation(palm + facing * InPalm, eyes.rotation);
-        Aim(eyes);
+        aim.Aim(eyes);
         Gather(s, eyes);
         HoldingHand(s, eyes);
     }
@@ -192,7 +157,7 @@ public class SpellCharm : MonoBehaviour, ICharm
         int other = 1 - Hand;
         if (gatherFrom < 0f)
         {
-            if (Aiming && s.Closed(other) && CharmHands.HandFree(s, other) && !CharmHands.LookingAtOne && Ready && Castable) BeginGather(s);
+            if (Aiming && s.Closed(other) && CharmHands.HandFree(s, other) && !CharmHands.LookingAtOne && Ready && aim.Castable) BeginGather(s);
             return;
         }
         var palm = s.Palm(other, out var facing);
@@ -205,14 +170,12 @@ public class SpellCharm : MonoBehaviour, ICharm
         }
         float share = CharmCasting.Share(Gathered);
         float beat = CharmHeld.Beat(stage, GameClock.Time, 0.3f);
-        ring.widthMultiplier = ringWidth * Mathf.Lerp(1.5f, 3f, share) * beat;
+        aim.Swell(Mathf.Lerp(1.5f, 3f, share) * beat);
         stone.localScale = stoneSize * (1f + 0.5f * share);
         if (s.Down(other) && CharmHands.HandFree(s, other)) return;
-        if (CharmCasting.Casts(Gathered) && Aiming && Castable) Cast(eyes.position);
+        if (CharmCasting.Casts(Gathered) && Aiming && aim.Castable) Cast(eyes.position);
         else EndGather(false);
     }
-
-    bool Castable => !(Wave && OnLand) && !(Berg && Refused != null);
 
     void BeginGather(ILandCrew s)
     {
@@ -250,51 +213,6 @@ public class SpellCharm : MonoBehaviour, ICharm
     }
 
     public bool Ready => GameClock.Time >= readyAt;
-
-    void Aim(Transform eyes)
-    {
-        var from = eyes.position;
-        var look = eyes.forward;
-        double groundAlong = Meteors.GroundAlong(from, look);
-        Aiming = MeteorAim.Point((from.x, from.y, from.z), (look.x, look.y, look.z), Meteors.SeaHeight, Meteors.SeasAlong, groundAlong, out var p, out _);
-        ring.enabled = Aiming;
-        if (!Aiming) return;
-        var meteors = Meteors.Here;
-        if (Berg)
-        {
-            AimBerg(from, new Vector3((float)p.x, 0f, (float)p.z));
-            return;
-        }
-        var cast = new MeteorCast(from.x, from.z, p.x, p.z, 0);
-        var (x, z, _) = Wave ? RogueWave.Focus(cast, meteors.Play.Rules) : Bolt ? LightningStrike.Aim(cast, meteors.Play.Rules) : MeteorStrike.Landing(cast, meteors.Play.Rules);
-        AimAt = new Vector3((float)x, (float)Meteors.GroundYAt(x, z), (float)z);
-        OnLand = Wave && !Meteors.RogueAllowedAt(x, z);
-        ring.startColor = ring.endColor = OnLand ? CharmHeld.Refused : Shown;
-        ringWidth = CharmHeld.RingWidth(from, AimAt, 0.25f);
-        ring.widthMultiplier = ringWidth;
-        CharmHeld.Ring(ringAt, AimAt, CharmHeld.AimRadius(Kind, meteors.Play.Spell, meteors.Play.Rules));
-        LayRing();
-    }
-
-    void AimBerg(Vector3 from, Vector3 aim)
-    {
-        var plan = Icebergs.Planned(from, aim);
-        AimAt = new Vector3((float)plan.X, (float)Meteors.GroundYAt(plan.X, plan.Z), (float)plan.Z);
-        Refused = Icebergs.Refusal(plan);
-        ring.startColor = ring.endColor = Refused != null ? CharmHeld.Refused : Shown;
-        ringWidth = CharmHeld.RingWidth(from, AimAt, 0.3f);
-        ring.widthMultiplier = ringWidth;
-        int i = 0;
-        foreach (var (x, z) in plan.Outline(plan.X, plan.Z, 0.0, (int)RingSteps)) ringAt[i++] = new Vector3((float)x, 0f, (float)z);
-        LayRing();
-    }
-
-    void LayRing()
-    {
-        Meteors.GroundYsAt(ringAt, ringAt.Length);
-        for (int i = 0; i < ringAt.Length; i++) ringAt[i].y += 0.15f;
-        ring.SetPositions(ringAt);
-    }
 
     void Cast(Vector3 from)
     {
@@ -334,8 +252,7 @@ public class SpellCharm : MonoBehaviour, ICharm
         EndGather(false);
         CharmHands.Release(Hand, this);
         Hand = -1;
-        Aiming = false;
-        ring.enabled = false;
+        aim.Stop();
         pressedAt = -1f;
     }
 
@@ -361,7 +278,7 @@ public class SpellCharm : MonoBehaviour, ICharm
 
     void SinkAt(Vector3 at)
     {
-        sinkFrom = new Vector3(at.x, Meteors.SeaAt(at.x, at.z), at.z);
+        sinkFrom = new Vector3(at.x, MeteorGround.SeaAt(at.x, at.z), at.z);
         transform.position = sinkFrom;
         Wake.Splash(sinkFrom, CharmShelfPlan.StoneSize * 2f, 0.08f);
         sankAt = GameClock.Time;
@@ -396,8 +313,8 @@ public class SpellCharm : MonoBehaviour, ICharm
                 best = hit;
                 found = true;
             }
-        float sea = Meteors.SeaAt(to.x, to.z);
-        if (found && best.point.y >= Meteors.SeaAt(best.point.x, best.point.z) - 0.05f)
+        float sea = MeteorGround.SeaAt(to.x, to.z);
+        if (found && best.point.y >= MeteorGround.SeaAt(best.point.x, best.point.z) - 0.05f)
         {
             Flying = false;
             var holder = best.rigidbody != null ? best.rigidbody.transform : best.transform;
@@ -425,19 +342,8 @@ public class SpellCharm : MonoBehaviour, ICharm
     {
         using var cost = Cost.Of("SpellCharm.OnGUI");
         if (Hand < 0 || Event.current.type != EventType.Repaint) return;
-        MakeIcon();
-        float size = Mathf.Round(Screen.height * 0.06f);
-        float share = gatherFrom >= 0f ? CharmCasting.Share(Gathered) : 0f;
-        bool full = Stage == CharmCasting.Stage.Full;
-        var at = new Vector2(Screen.width * (Hand == 0 ? 0.4f : 0.6f), Screen.height * 0.88f);
-        var c = Shown;
-        float back = CharmHeld.IconBack(size, share, full, GameClock.Time);
-        GUI.color = new Color(c.r, c.g, c.b, 0.25f + 0.55f * share);
-        GUI.DrawTexture(new Rect(at.x - back * 0.5f, at.y - back * 0.5f, back, back), CharmHands.Disc);
-        GUI.color = new Color(1f, 1f, 1f, gatherFrom >= 0f ? 1f : 0.8f);
-        GUI.DrawTexture(new Rect(at.x - size * 0.5f, at.y - size * 0.5f, size, size), icon);
-        GUI.color = Color.white;
-        IconsDrawn++;
+        bool gathering = gatherFrom >= 0f;
+        icon.Draw(Hand, MeteorLooks.CharmColour(Kind), gathering, gathering ? CharmCasting.Share(Gathered) : 0f, Stage == CharmCasting.Stage.Full);
     }
 
     bool LayUnder(ILandCrew s, Vector3 at)
@@ -450,7 +356,7 @@ public class SpellCharm : MonoBehaviour, ICharm
             best = hit;
             found = true;
         }
-        if (!found || best.point.y < Meteors.SeaAt(best.point.x, best.point.z) - 0.05f) return false;
+        if (!found || best.point.y < MeteorGround.SeaAt(best.point.x, best.point.z) - 0.05f) return false;
         var holder = best.rigidbody != null ? best.rigidbody.transform : best.transform;
         transform.SetParent(holder, true);
         transform.SetPositionAndRotation(best.point + Vector3.up * CharmShelfPlan.StoneSize * 0.4f, Quaternion.identity);

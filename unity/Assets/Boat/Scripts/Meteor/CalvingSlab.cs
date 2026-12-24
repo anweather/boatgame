@@ -45,6 +45,12 @@ public static class CalvingSlab
 
     public static float Freshness(float since) => since >= 0f ? Mathf.Clamp01(since / 1.5f) * (1f - Mathf.Clamp01(since / Fresh)) : 0f;
 
+    public static float BurstHigh(float big, float fell) => Mathf.Min(70f, 0.6f * big + 0.45f * fell + 8f);
+
+    public static float DomeHigh(float fell) => Mathf.Min(45f, 0.4f * fell + 10f);
+
+    public static float CloudHigh(float fell) => Mathf.Min(90f, 0.6f * fell + 15f);
+
     public static void Begin(CalvingShown s, int seed, double now)
     {
         var c = s.plan;

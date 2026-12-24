@@ -179,7 +179,7 @@ public class IceCalvings : MonoBehaviour
         var at = s.pivot + pose.at;
         var spot = new Vector3(at.x, 0f, at.z);
         float big = Mathf.Max(b.x1 - b.x0, b.y1 - b.y0);
-        MeteorLooks.IceBurst(spot, big * 0.7f, Mathf.Min(70f, 0.6f * big + 0.45f * h + 8f), 5f);
+        MeteorLooks.IceBurst(spot, big * 0.7f, CalvingSlab.BurstHigh(big, h), 5f);
         if (!s.landed) Land(s, h);
     }
 
@@ -187,8 +187,8 @@ public class IceCalvings : MonoBehaviour
     {
         var c = s.plan;
         s.landed = true;
-        MeteorLooks.Dome(new Vector3(c.x, 0f, s.face - Mathf.Max(10f, c.thick)), c.width * 0.6f, Mathf.Min(45f, 0.4f * h + 10f), 7f);
-        MeteorLooks.IceCloud(new Vector3(c.x, 2f, s.face - Mathf.Max(8f, c.thick)), c.width * 1.2f, Mathf.Min(90f, 0.6f * h + 15f), 5f);
+        MeteorLooks.Dome(new Vector3(c.x, 0f, s.face - Mathf.Max(10f, c.thick)), c.width * 0.6f, CalvingSlab.DomeHigh(h), 7f);
+        MeteorLooks.IceCloud(new Vector3(c.x, 2f, s.face - Mathf.Max(8f, c.thick)), c.width * 1.2f, CalvingSlab.CloudHigh(h), 5f);
     }
 
     static void Drop(Shown s)
