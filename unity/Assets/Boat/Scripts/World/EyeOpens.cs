@@ -1,4 +1,4 @@
-// How far the eye has opened to the dark: it opens slowly where little light reaches it and closes fast in the light again, so a hall is black at first and one is dazzled for a moment as one steps out. Out of doors it is always 1, by day and by night, for the sky's own exposure has the hours (Sky).
+// How far the eye has opened to the dark: it opens slowly where little light reaches it and closes fast in the light again, so a hall is black at first and one is dazzled for a moment as one steps out. Out of doors it is always 1, by day and by night, for the sky's own exposure has the hours (Sky). A place may hold it from opening as far as it could (a thousand lamps in sight do), and have its darks sink toward black (Sunk, DarkPlace.blackness).
 using UnityEngine;
 
 public sealed class EyeOpens
@@ -8,6 +8,12 @@ public sealed class EyeOpens
     public float Gain { get; private set; } = 1f;
 
     public bool Open => Gain > Settled;
+
+    public static float Wanted(float outside, float sky, float lamps, float most) => Mathf.Min(Wanted(outside, sky, lamps), most);
+
+    public static float Sunk(float bright, float blackness) => bright <= 0f ? 0f : bright * bright / (bright + blackness);
+
+    public float Blackness(float whole, float most) => most > 1f ? whole * Mathf.Clamp01((Gain - 1f) / (most - 1f)) : 0f;
 
     public static float Wanted(float outside, float sky, float lamps)
     {

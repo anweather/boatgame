@@ -9,7 +9,7 @@ using UnityEngine;
 public class HollowCityTests
 {
     const float PlacesReached = 0.92f;
-    const int CornersMost = 90000;
+    const int CornersMost = 90000, PartMost = 90000;
 
     static readonly Lazy<HollowKept> city = new(() =>
     {
@@ -157,6 +157,50 @@ public class HollowCityTests
         Assert.Less(Round(PlaceHour.Dusk), 20);
         Assert.AreEqual(PlaceHour.Noon, HollowLaying.FolkAt(12.1f));
         Assert.AreEqual(PlaceHour.Dusk, HollowLaying.FolkAt(2f));
+    }
+
+    [Test]
+    public void EverybodyWearsTheHollowsOwnClothesAndNobodyHoldsTheArmsUp()
+    {
+        var kept = city.Value;
+        foreach (var hour in kept.folk)
+        {
+            var parts = HollowLaying.Parted(hour);
+            Assert.AreEqual(hour.Count, parts.Sum(p => p.Count));
+            Assert.IsTrue(parts[0].All(p => p.Walks) && parts.Skip(1).All(p => p.All(q => !q.Walks)));
+            var made = parts.Select(p => new TownFolkMade(kept.wardrobe.place, p)).ToArray();
+            var before = new TownFolkMade(new MadePlace("before", () => null, () => null) { dress = PersonDress.Tunic, body = (p, into, step) => PersonBody.Drawn(p, into, step, PersonDress.Tunic) }, hour);
+            TestContext.Out?.WriteLine($"{hour.Count} people: {made.Sum(m => m.still.vertices.Count)} corners and {made.Sum(m => m.still.triangles.Count) / 3} triangles in {parts.Length - 1} parts, the largest {made.Max(m => m.still.vertices.Count)}, steps {made[0].walkers.SelectMany(w => w.steps).Distinct().Sum(s => s.vertices.Count)}; as they were {before.still.vertices.Count} and {before.still.triangles.Count / 3}, steps {before.walkers.SelectMany(w => w.steps).Distinct().Sum(s => s.vertices.Count)}");
+            Assert.Less(made.Max(m => m.still.vertices.Count), PartMost);
+            Assert.Less(made.Max(m => m.palette.Count), 4000);
+        }
+        foreach (string act in HollowWardrobe.Acts) Assert.IsTrue(PersonActs.Has(act), act);
+        string[] raised = { "hopping", "cheering, standing", "hailing, standing" };
+        Assert.IsFalse(HollowWardrobe.Acts.Any(raised.Contains));
+        var sitter = kept.folk[0].First(p => !p.Walks && p.who.pose == PlacePose.Sit).who;
+        var skins = new PersonSkins();
+        kept.wardrobe.place.body(sitter, skins, float.NaN);
+        var all = skins.all.Values.SelectMany(s => s.vertices).ToList();
+        Assert.That(all.Max(v => v.y) - sitter.at.y, Is.InRange(0.5f, 1.1f), "a head over the seat");
+        Assert.That(all.Min(v => v.y) - sitter.at.y, Is.InRange(-0.6f, -0.3f), "and feet under it");
+        Assert.AreEqual(skins.all.Values.Sum(s => s.normals.Count), all.Count);
+    }
+
+    [Test]
+    public void ABuildHasTheRockTheLakeAndTheBeamForAFileAsksForThem()
+    {
+        var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        while (!Directory.Exists(Path.Combine(d.FullName, "unity", "Assets", "Resources"))) d = d.Parent;
+        string assets = Path.Combine(d.FullName, "unity", "Assets"), scripts = Path.Combine(assets, "Boat", "Scripts");
+        foreach (var (kept, shader, word) in new[] { ("Hollow rock", "Land/Shaders/BrokenCliff.shader", "_ROCK_PAVED"), ("Still water", "Air/Shaders/StillWater.shader", ""), ("Dark beam", "Air/Shaders/DarkBeam.shader", "") })
+        {
+            string file = File.ReadAllText(Path.Combine(assets, "Resources", kept + ".mat")), guid = File.ReadLines(Path.Combine(scripts, shader + ".meta")).First(l => l.StartsWith("guid: ")).Substring(6);
+            Assert.IsTrue(file.Contains(guid), $"{kept} wears {shader}");
+            int asked = file.IndexOf("m_ValidKeywords"), unknown = file.IndexOf("m_InvalidKeywords");
+            Assert.IsTrue(file.Substring(asked, unknown - asked).Contains(word), $"{kept} asks for {word}");
+        }
+        foreach (string code in Directory.GetFiles(Path.Combine(scripts, "City", "Game", "Hollow"), "*.cs"))
+            Assert.IsFalse(File.ReadAllText(code).Contains("Shader.Find("), $"{code} finds a shader by its name alone: a build may not have it");
     }
 
     [Test]

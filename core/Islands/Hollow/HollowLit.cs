@@ -7,6 +7,7 @@ using UnityEngine;
 public static class HollowLit
 {
     public const int Rays = 40, BoxMost = 210000, Softened = 7;
+    public const float ClearStep = 0.2f, NearClear = 1f, FarClear = 3f, ClearBy = 0.15f;
     public const float BoxCell = 3f, Reach = 260f;
 
     public static readonly Vector3 BoxLow = new(-152f, -1f, -124f), BoxHigh = new(178f, 59f, 152f);
@@ -17,14 +18,14 @@ public static class HollowLit
         public IReadOnlyList<int> tris;
         public Func<int, Vector3> white;
         public Action<LaidCorner[]> give;
-        public bool stops;
+        public bool stops, rock;
     }
 
     static IEnumerable<Lot> Lots(HollowKept kept)
     {
         foreach (var p in kept.rock)
             foreach (var (part, stops) in new[] { (p.near, true), (p.far, false) })
-                if (!part.Empty) yield return new Lot { foot = p.foot, at = part.at, way = part.way, tris = part.tris, white = i => HollowRock.Colour(part.made[i].x), give = l => part.light = l, stops = stops };
+                if (!part.Empty) yield return new Lot { foot = p.foot, at = part.at, way = part.way, tris = part.tris, white = i => HollowRock.Colour(part.made[i].x), give = l => part.light = l, stops = stops, rock = true };
         foreach (var c in kept.cells)
         {
             c.near = new LaidCorner[c.town.near.Length][];
@@ -52,7 +53,7 @@ public static class HollowLit
 
     static Vector3 White(string look)
     {
-        var l = HollowLook.Said(look);
+        var l = HollowLookPaint.Said(look);
         return new Vector3(l.r, l.g, l.b);
     }
 
@@ -63,6 +64,7 @@ public static class HollowLit
         var lots = Lots(kept).ToList();
         var solid = HollowTown.solid;
         List<Vector3> at = new(), way = new(), white = new();
+        var clear = new List<float>();
         var tris = new List<int>();
         foreach (var l in lots.Where(l => l.stops))
         {
@@ -70,24 +72,32 @@ public static class HollowLit
             for (int i = 0; i < l.at.Count; i++)
             {
                 at.Add(l.at[i] + l.foot);
+                clear.Add(l.rock ? Clear(solid, l.at[i] + l.foot, l.way[i], NearClear) : 0f);
                 way.Add(l.way[i]);
                 white.Add(l.white(i));
             }
             foreach (int t in l.tris) tris.Add(first + t);
         }
         told($"{at.Count} corners and {tris.Count / 3} triangles the light is stopped by, {lamps.Count} lamps");
-        var place = new LaidPlace { at = at.ToArray(), way = way.ToArray(), white = white.ToArray(), tris = tris.ToArray(), rays = rays, evened = 2, softened = Softened, reach = Reach, lamps = lamps.Select(Lamp).ToArray(), beam = HollowLaying.Beam };
+        var place = new LaidPlace { at = at.ToArray(), way = way.ToArray(), clear = clear.ToArray(), white = white.ToArray(), tris = tris.ToArray(), rays = rays, evened = 2, softened = Softened, reach = Reach, lamps = lamps.Select(Lamp).ToArray(), beam = HollowLaying.Beam };
         place.Open(HollowSun.Mouth + Vector3.down * 2f, Vector3.up, HollowSun.MouthRadius * 1.77f, HollowSun.MouthRadius * 1.77f);
         var laid = new LaidLight(place);
         told("the lamps, the hole and the beam, with one bounce");
         Give(lots.Where(l => l.stops).ToList(), LaidCorner.Of(laid.OfSolid()));
         told("the second bounce");
         var rest = lots.Where(l => !l.stops).ToList();
-        Give(rest, LaidCorner.Of(laid.Of(rest.SelectMany(l => l.at.Select(p => p + l.foot)).ToArray(), rest.SelectMany(l => l.way).ToArray(), Joined(rest))));
+        Give(rest, LaidCorner.Of(laid.Of(rest.SelectMany(l => l.at.Select((p, i) => p + l.foot + (l.rock ? l.way[i] * Clear(solid, p + l.foot, l.way[i], FarClear) : Vector3.zero))).ToArray(), rest.SelectMany(l => l.way).ToArray(), Joined(rest))));
         told("what is drawn small and from far");
         kept.box = new DarkBox(BoxLow, BoxHigh, BoxCell, BoxMost, laid, p => solid.Rock(p) > 0f);
         kept.lake = LakeSeen.Of(kept.box, laid.tree, p => HollowSolid.Floor(p.x, p.z, out _) < -0.6f && solid.Rock(p + Vector3.up * 0.1f) < 0f, p => solid.Rock(p) > 0f);
         told($"the box of {kept.box.across} x {kept.box.up} x {kept.box.deep} cells, and from where the lake is seen");
+    }
+
+    static float Clear(HollowSolid solid, Vector3 at, Vector3 way, float most)
+    {
+        float far = ClearStep;
+        while (far < most && solid.Rock(at + way * far) > -ClearBy) far += ClearStep;
+        return far;
     }
 
     static int[] Joined(List<Lot> lots)

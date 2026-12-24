@@ -45,6 +45,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
 
     public Vector3 SteadyFlow(Vector3 at)
     {
+        if (CavesHere.Water(at, out _, out var carries)) return carries;
         currents.Around(seed, new Vector2(at.x, at.z));
         return currents.Flow(at);
     }
@@ -138,6 +139,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
 
     public float BreakingAt(Vector3 at)
     {
+        if (CavesHere.At(at) != null) return 0f;
         float added = SeaHeightSources.BreakingAt(at, GameClock.World);
         if (flat) return added;
         var sea = Waves;
@@ -149,6 +151,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         if (flat)
             for (int i = 0; i < n; i++) into[i] = 0f;
         else BreakersForJobs.Many(Waves, originX, originZ, weather.windStrength, at, n, into);
+        CavesHere.Unbroken(at, n, into);
         if (!SeaHeightSources.CanBreak) return;
         using var cost = Cost.Of("SeaHeightSources.Breaking");
         double world = GameClock.World;
@@ -282,7 +285,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         return Shadowed ? windShadow.Gust(open, new Vector2(at.x, at.z)) : open;
     }
 
-    public Vector3 WindAt(Vector3 at) => Shadowed ? ShadowedWind(at) : weather.Wind * Gust(at);
+    public Vector3 WindAt(Vector3 at) => CavesHere.At(at) is { } cave ? cave.Air(at) : Shadowed ? ShadowedWind(at) : weather.Wind * Gust(at);
 
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity) => SeaSampler.Sample(this, places, n, height, velocity);
 

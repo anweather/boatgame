@@ -76,3 +76,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid #e9b66a; outline-
 #list .past { width: auto; margin: 2px 0 0; padding: 12px 4px; font-size: 16px; color: #e9b66a; text-decoration: underline; text-underline-offset: 4px; }
 
 #dark{position:fixed;inset:0;background:#15181d;opacity:0;pointer-events:none}
+#panel #breath-row { display: none; justify-content: flex-start; gap: 8px; font-size: 15px; padding: 8px 0 2px; align-items: center; }
+.dives #panel #breath-row { display: flex; }
+#breath { width: 18px; height: 18px; accent-color: #e9b66a; }

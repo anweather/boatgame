@@ -5,6 +5,8 @@
 TEXTURE2D(_BenchDeep);
 float4 _ZBufferParams;
 
+#define _CameraDepthTexture _BenchDeep
+#define SAMPLE_TEXTURE2D_X_LOD SAMPLE_TEXTURE2D_LOD
 float SampleSceneDepth(float2 uv) { return SAMPLE_TEXTURE2D_LOD(_BenchDeep, sampler_PointClamp, uv, 0).r; }
 float LinearEyeDepth(float raw, float4 params) { return 0.1 / max(raw, 1e-6); }
 

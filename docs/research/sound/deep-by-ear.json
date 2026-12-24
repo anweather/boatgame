@@ -1,0 +1,322 @@
+[
+ {
+  "leg": "on the boat",
+  "begins": 0,
+  "all": -22.2,
+  "heard": -22.67,
+  "quietest": -28.98,
+  "loudest": -19.66,
+  "bands": [
+   -30.2,
+   -28.5,
+   -24.7,
+   -33.1
+  ],
+  "alike": 1.0,
+  "peak": -1.8
+ },
+ {
+  "leg": "it shuts over you",
+  "begins": 9,
+  "all": -25.4,
+  "heard": -29.56,
+  "quietest": -32.14,
+  "loudest": -25.64,
+  "bands": [
+   -28.1,
+   -32.2,
+   -34.0,
+   -36.0
+  ],
+  "alike": 1.0,
+  "peak": -4.29
+ },
+ {
+  "leg": "over the reef",
+  "begins": 16,
+  "all": -26.74,
+  "heard": -30.12,
+  "quietest": -32.77,
+  "loudest": -27.85,
+  "bands": [
+   -29.5,
+   -36.5,
+   -34.2,
+   -34.5
+  ],
+  "alike": 0.99,
+  "peak": -3.12
+ },
+ {
+  "leg": "over the edge",
+  "begins": 40,
+  "all": -30.42,
+  "heard": -35.06,
+  "quietest": -44.76,
+  "loudest": -29.1,
+  "bands": [
+   -32.2,
+   -43.0,
+   -39.1,
+   -39.4
+  ],
+  "alike": 0.99,
+  "peak": -2.82
+ },
+ {
+  "leg": "the wall",
+  "begins": 60,
+  "all": -28.62,
+  "heard": -45.62,
+  "quietest": -52.3,
+  "loudest": -41.04,
+  "bands": [
+   -28.7,
+   -44.6,
+   -51.9,
+   -60.2
+  ],
+  "alike": 1.0,
+  "peak": -10.75
+ },
+ {
+  "leg": "somebody",
+  "begins": 86,
+  "all": -30.6,
+  "heard": -48.4,
+  "quietest": -56.74,
+  "loudest": -42.47,
+  "bands": [
+   -30.7,
+   -45.0,
+   -61.8,
+   -71.9
+  ],
+  "alike": 0.98,
+  "peak": -12.08
+ },
+ {
+  "leg": "the current takes you",
+  "begins": 101,
+  "all": -27.15,
+  "heard": -39.66,
+  "quietest": -51.96,
+  "loudest": -35.91,
+  "bands": [
+   -27.7,
+   -36.6,
+   -53.0,
+   -71.2
+  ],
+  "alike": 1.0,
+  "peak": -8.76
+ },
+ {
+  "leg": "carried",
+  "begins": 107,
+  "all": -24.12,
+  "heard": -33.83,
+  "quietest": -40.79,
+  "loudest": -31.08,
+  "bands": [
+   -25.2,
+   -30.6,
+   -45.4,
+   -77.4
+  ],
+  "alike": 1.0,
+  "peak": -7.02
+ },
+ {
+  "leg": "it sets you down",
+  "begins": 118,
+  "all": -25.96,
+  "heard": -37.63,
+  "quietest": -49.82,
+  "loudest": -34.02,
+  "bands": [
+   -26.6,
+   -34.7,
+   -49.4,
+   -75.8
+  ],
+  "alike": 1.0,
+  "peak": -7.12
+ },
+ {
+  "leg": "the deep street",
+  "begins": 126,
+  "all": -26.09,
+  "heard": -41.2,
+  "quietest": -55.28,
+  "loudest": -36.16,
+  "bands": [
+   -26.4,
+   -37.9,
+   -61.1,
+   -78.2
+  ],
+  "alike": 0.95,
+  "peak": -7.26
+ },
+ {
+  "leg": "the bell of air",
+  "begins": 158,
+  "all": -30.0,
+  "heard": -31.73,
+  "quietest": -49.21,
+  "loudest": -24.63,
+  "bands": [
+   -40.7,
+   -31.7,
+   -36.8,
+   -44.8
+  ],
+  "alike": 0.44,
+  "peak": -4.71
+ },
+ {
+  "leg": "down again",
+  "begins": 190,
+  "all": -25.95,
+  "heard": -36.66,
+  "quietest": -54.75,
+  "loudest": -29.38,
+  "bands": [
+   -26.5,
+   -35.8,
+   -41.6,
+   -73.7
+  ],
+  "alike": 1.0,
+  "peak": -8.0
+ },
+ {
+  "leg": "a lamp that went out",
+  "begins": 198,
+  "all": -26.06,
+  "heard": -41.86,
+  "quietest": -55.06,
+  "loudest": -36.4,
+  "bands": [
+   -26.3,
+   -38.4,
+   -65.4,
+   -76.6
+  ],
+  "alike": 0.94,
+  "peak": -8.11
+ },
+ {
+  "leg": "in by the dark way",
+  "begins": 229,
+  "all": -27.11,
+  "heard": -46.9,
+  "quietest": -54.72,
+  "loudest": -41.49,
+  "bands": [
+   -27.0,
+   -49.9,
+   -51.1,
+   -76.3
+  ],
+  "alike": 1.0,
+  "peak": -8.55
+ },
+ {
+  "leg": "the great grotto",
+  "begins": 234,
+  "all": -25.54,
+  "heard": -40.71,
+  "quietest": -52.03,
+  "loudest": -32.2,
+  "bands": [
+   -25.8,
+   -37.9,
+   -61.4,
+   -71.9
+  ],
+  "alike": 0.82,
+  "peak": -7.05
+ },
+ {
+  "leg": "the lamps are fed",
+  "begins": 252,
+  "all": -24.22,
+  "heard": -35.34,
+  "quietest": -54.48,
+  "loudest": -29.23,
+  "bands": [
+   -25.1,
+   -31.7,
+   -63.2,
+   -74.4
+  ],
+  "alike": 0.78,
+  "peak": -4.47
+ },
+ {
+  "leg": "up the wall",
+  "begins": 336,
+  "all": -27.96,
+  "heard": -47.61,
+  "quietest": -55.26,
+  "loudest": -41.57,
+  "bands": [
+   -28.0,
+   -50.8,
+   -51.9,
+   -61.2
+  ],
+  "alike": 1.0,
+  "peak": -9.17
+ },
+ {
+  "leg": "the one who hums for babies",
+  "begins": 350,
+  "all": -28.11,
+  "heard": -37.16,
+  "quietest": -45.24,
+  "loudest": -33.6,
+  "bands": [
+   -29.1,
+   -35.4,
+   -46.1,
+   -49.0
+  ],
+  "alike": 0.84,
+  "peak": -10.12
+ },
+ {
+  "leg": "up to the rain",
+  "begins": 386,
+  "all": -28.23,
+  "heard": -30.94,
+  "quietest": -41.94,
+  "loudest": -26.15,
+  "bands": [
+   -31.6,
+   -39.6,
+   -35.7,
+   -33.9
+  ],
+  "alike": 0.99,
+  "peak": -6.36
+ },
+ {
+  "leg": "the air",
+  "begins": 401,
+  "all": -22.0,
+  "heard": -22.77,
+  "quietest": -26.83,
+  "loudest": -19.32,
+  "bands": [
+   -29.4,
+   -28.2,
+   -25.5,
+   -30.7
+  ],
+  "alike": 0.88,
+  "peak": -0.94
+ }
+]

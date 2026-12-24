@@ -17,6 +17,7 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `sealook/` | the storm sea's look without Unity, and its bench in a browser |
 | `sky-bench/` | the sky's pictures without Unity: the game's own sky shaders compiled to SPIR-V and drawn on a software Vulkan driver, set beside the golden views (#1547) |
 | `ashore-bench/` | an ordinary island's pictures from where a player stands, without Unity: raised by the game's own raising steps, drawn by its own shaders on a software Vulkan driver; and what its plants cost to draw beside home's |
+| `cave-page/` | the test ground of a body in a cave, a page of its own on the branch `pages/body`: its rock, what a hand can hold there, and the game's rules of it (`docs/design/studies/a-body-in-a-cave/README.md`) |
 | `kit-bench/` | a building's pictures without Unity: its recipe drawn by the kit's own shader on a software Vulkan driver, four sides, a corner and its variations |
 | `atlas/` | the world's chart in a browser |
 | `loop/` | the loop prototype, played by the computer and by hand |
@@ -24,5 +25,7 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `city/` | a great city's paper map: its island exported (`city/plan-export.mjs`, C131), the planner (`city/planner.html`, C132) and its pictures |
 | `sound/` | the game's sounds with no Unity: rendered to WAVs from the game's own recipes, pictured (pitch against time) and measured, and set beside real recordings (T179) |
 | `dark-by-ear/` | the listening page of the way into the cave city: the rock asked what it gives back (.NET), the score, the page, and its measuring with no ears (brief 320) |
+| `deep-by-ear/` | the city under the sea by ear: its page, its sounds, what is measured of them (`docs/design/cities/deep/sound.md`) |
+| `reef-people/` | the people of the city under the sea: made from our own figure by sums, their skin, moves and page (`docs/design/studies/reef-people/`) |
 | `telemetry/` | what agent work cost, as commit trailers |
 | `analyzers/` | the game's own Roslyn analyzers, the lint's rules held by Unity's compiler (R17) |

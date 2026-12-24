@@ -55,6 +55,7 @@ public static class SameWorld
         new("hollow", "the city in the cave"),
         new("the-chair", "the chair in the Light"),
         new("hold-the-rope", "the rope in the city above the clouds"),
+        new("hollow-ways", "the two ways to the city in the cave"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
         new("aboard", "a start aboard the raft"),

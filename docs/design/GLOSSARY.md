@@ -861,6 +861,11 @@ and the sailing word follows once in brackets.
   Door), is pale and sharp, dust on its ledges, its **bare heap** grey below it and blocks flung out over the beach. It is the sign of a danger (D2): more
   comes down from it, so do not stand or anchor under it. A **facet** is the flat face one block left in it.
 
+**The deep**, its **currents** (the **Fall**, the **Lamps**, the **Breath**), **bell of air**, **ember lamp** and **deep street** (brief 316, proposed)
+: The city under the sea on a reef's edge. A **current** is a street one is carried along; the Fall goes over the edge and down, the Lamps along the **deep street** at 45 m, the
+  Breath up through the grotto's roof. A **bell of air** is a hollow under an overhang filled with air, with a bench for guests. An **ember lamp** is a slow animal that glows orange, the
+  only warm light there.
+
 **Broken cliffs**, **wall**, **fan** and **kept round** (#1660)
 : Steep ground drawn as rock that has fallen for centuries (`BrokenCliffs`, off by default). A **wall** is a piece of such a
   face, 64 m square, made beforehand by the falling itself, twelve a rock. A **fan** is the talus as laid by rule at a
@@ -1000,6 +1005,14 @@ and the sailing word follows once in brackets.
 : A hollow in a hill, planned as **chambers** joined by ways (#211, `CavePlan`): its **door** is where it opens on the
   hillside, the **way in** the passage behind the door, bent so that past the bend only a flame shows the walls. Two metres
   of rock or more lie over all of it but the door. The home island's is by the pool under the falls (`HomeCave`).
+
+**Passage net**: **passage**, **hall**, **hold**, **draught**
+: A cave as many ways joined (`PassageNet`, brief 314): each **passage** of a kind water makes (tube, canyon, keyhole, crawl, squeeze, rift, shaft),
+  **halls** where they meet, a **hold** a line the hands can climb by, the **draught** the air that leans a flame on the way that goes through.
+
+**Black river**: **arm**, **landing**, **horn**, **ember**
+: The way into the mountain on the raft (`BlackRiver`, brief 333): an **arm** a stretch of it with one water in it, a **landing** a shore one can step on to, a **horn** the rock there that takes a rope, the **ember** the pot on
+  deck the lamp is lit from again.
 
 **Cave mouth**: **cut**, **collar**, **throat**
 : Where a cave meets the ground with no gap (D29): the **cut** is the whole cells of the ground's grid taken out,
@@ -2913,6 +2926,10 @@ and the sailing word follows once in brackets.
 : A lamp left hanging on a stick at the camp on the island one wakes on (`-first-lamp`, `LandPlan/FirstLamp`), a loose thing for one hand: cold while it hangs there, burning by night once somebody has taken it. Let go at the bare
   pole at the raft's stern, it is the raft's lamp. A crew that comes home without it is lent one, as before.
 
+**Handhold**, **palm** and **lowering over** (a body in a cave)
+: A handhold is a line a place lists as something a hand can close on: a ledge's lip, a rung, a root; a friend's held-out
+  hand is a palm. Lowering over is taking an edge at one's feet and letting oneself down to hang from it (`Play/Cave/CaveGrip`, `CaveHands`).
+
 **Torch**
 : A stick with a burning head, a loose thing for one hand (B83). Two stand
   on the village's dock head, lit from dusk to dawn while they stand there,
@@ -3417,3 +3434,9 @@ and the sailing word follows once in brackets.
   `studies/tomorrows-kite/`). Its maker calls it **the blue one**, or says that she is **early**; the pale one beside it stands in the wind there is.
 - **Water gate:** the hollow's easy way in, a channel with a bend that shows only from inside.
 - **Given back:** what the sea has taken from this crew, tied to the anchor's line in the morning with a bow. Nobody is seen doing it.
+
+**People of the reef**, their **pattern**, **reef hum** (of the city under the sea, `deep`; brief 317)
+: The **people of the reef** live in the city under the sea: our height, two legs, long hands and feet with skin between, a crest. Their
+  **pattern** is their family's, on the skin, made from its seed; what they feel runs over it. The **reef hum** (`ReefHum`) is the other half of how they speak:
+  low beats on steps, near and wide. A **bell of air** is what they fill for us to breathe in; the diving bell is ours.
+  The **free note** (brief 336, proposed) is the third of a family's chord, which one leaves out and whoever answers puts in (`ReefSpeaks`).

@@ -9,7 +9,7 @@ using UnityEngine;
 [PlaceTool("hollow-pictured")]
 public static class HollowPictured
 {
-    sealed class Pile
+    public sealed class Pile
     {
         readonly BinaryWriter to;
         public int corners;
@@ -91,7 +91,7 @@ public static class HollowPictured
         to.corners += corners.Length;
     }
 
-    static void Tris(List<int> into, IReadOnlyList<int> tris, int first, bool under)
+    public static void Tris(List<int> into, IReadOnlyList<int> tris, int first, bool under)
     {
         for (int t = 0; t + 2 < tris.Count; t += 3)
         {
@@ -116,7 +116,7 @@ public static class HollowPictured
         to.corners += s.vertices.Count;
     }
 
-    static void Lot(Pile to, HollowCell c, TownLot l, LaidCorner[] light, bool under)
+    public static void Lot(Pile to, HollowCell c, TownLot l, LaidCorner[] light, bool under)
     {
         if (l == null) return;
         if (l.colours.Count > 0) Shape(to, c.town.foot, l.shape, i => new Vector2((l.colours[i] + 0.5f) / TownLot.MostLooks, 0.5f), light, "palette|" + TownLot.PaintOf(l.shape.look), 0f, under);
@@ -125,12 +125,12 @@ public static class HollowPictured
 
     static void Glow(Pile to, HollowKept k, HollowCell c, TownPart part, bool under)
     {
-        foreach (var s in c.town.Of(part)) Shape(to, c.town.foot, s, _ => new Vector2((k.looks.IndexOf(s.look) + 0.5f) / TownLot.MostLooks, 0.5f), null, "palette|Cloth", HollowLook.Said(s.look).glows, under);
+        foreach (var s in c.town.Of(part)) Shape(to, c.town.foot, s, _ => new Vector2((k.looks.IndexOf(s.look) + 0.5f) / TownLot.MostLooks, 0.5f), null, "palette|Cloth", HollowLookPaint.Said(s.look).glows, under);
     }
 
-    static void Folk(Pile to, IReadOnlyList<TownPerson> folk, float seconds, string folder, string name)
+    static void Folk(Pile to, MadePlace place, IReadOnlyList<TownPerson> folk, float seconds, string folder, string name)
     {
-        var made = new TownFolkMade(HollowDress.Place, folk);
+        var made = new TownFolkMade(place, folk);
         void One(TownFolkMade.Shape s, Vector3 at, float turn)
         {
             var by = Quaternion.Euler(0f, turn, 0f);
@@ -181,7 +181,7 @@ public static class HollowPictured
         Palette(Path.Combine(folder, name + "-chair.f32"), colours.Count, i => colours[i]);
     }
 
-    static void Palette(string file, int many, Func<int, Color> colour)
+    public static void Palette(string file, int many, Func<int, Color> colour)
     {
         using var f = new BinaryWriter(File.Create(file));
         for (int i = 0; i < many; i++)
@@ -191,7 +191,7 @@ public static class HollowPictured
         }
     }
 
-    static string V(Vector3 v) => FormattableString.Invariant($"[{v.x},{v.y},{v.z}]");
+    public static string V(Vector3 v) => FormattableString.Invariant($"[{v.x},{v.y},{v.z}]");
 
     public static int Run(string[] args)
     {
@@ -200,6 +200,8 @@ public static class HollowPictured
         Directory.CreateDirectory(folder);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var kept = HollowKept.Read(args[1], () => clock.Elapsed.TotalSeconds);
+        bool opened = args.Contains("--opened");
+        if (opened) CityOpened.Open(new HollowWays(), kept.rock);
         Palette(Path.Combine(folder, "palette.f32"), TownLot.MostLooks, i => i < kept.looks.Count ? KitGrain.ColourOf(kept.looks[i]) : Color.black);
         var painted = new HashSet<string>();
         var views = new List<string>();
@@ -207,23 +209,23 @@ public static class HollowPictured
         {
             var w = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             float N(int i) => float.Parse(w[i], CultureInfo.InvariantCulture);
-            views.Add(View(kept, folder, w[0], new Vector3(N(1), N(2), N(3)), new Vector3(N(4), N(5), N(6)), N(7), w[8] == "chair" ? 12f : N(8), painted, w[8] == "chair" ? ChairPictured.At(w[0]) : null));
+            views.Add(View(kept, opened, folder, w[0], new Vector3(N(1), N(2), N(3)), new Vector3(N(4), N(5), N(6)), N(7), w[8] == "chair" ? 12f : N(8), painted, w[8] == "chair" ? ChairPictured.At(w[0]) : null));
         }
         foreach (string look in painted) Painting(folder, look);
         Box(folder, kept.box);
         var ways = string.Join(",", HollowLaying.Beam.ways.Select(V));
-        File.WriteAllText(Path.Combine(folder, "hollow.json"), $"{{\"views\":[{string.Join(",", views)}],\"box\":{{\"low\":{V(kept.box.low)},\"size\":{V(kept.box.size)},\"cells\":[{kept.box.across},{kept.box.up},{kept.box.deep}]}},\"mouth\":{V(HollowSun.Mouth)},\"radius\":{HollowSun.MouthRadius},\"rock\":{{\"old\":{V4(HollowRock.Old)},\"dark\":{V4(HollowRock.Dark)},\"fresh\":{V4(HollowRock.White)},\"soft\":{V4(HollowRock.Soft)},\"turf\":{V4(HollowRock.Turf)}}},\"ways\":[{ways}]}}");
+        File.WriteAllText(Path.Combine(folder, "hollow.json"), $"{{\"views\":[{string.Join(",", views)}],\"box\":{{\"low\":{V(kept.box.low)},\"size\":{V(kept.box.size)},\"cells\":[{kept.box.across},{kept.box.up},{kept.box.deep}]}},\"mouth\":{V(HollowSun.Mouth)},\"radius\":{HollowSun.MouthRadius},\"rock\":{{\"old\":{V4(HollowRock.Old)},\"dark\":{V4(HollowRock.Dark)},\"fresh\":{V4(HollowRock.White)},\"soft\":{V4(HollowRock.Soft)},\"turf\":{V4(HollowRock.Turf)}}},\"blackness\":{HollowLaying.Blackness},\"ways\":[{ways}]}}");
         Console.WriteLine($"{views.Count} views in {clock.Elapsed.TotalSeconds:0.0} s");
         return 0;
     }
 
     static string V4(Vector4 v) => FormattableString.Invariant($"[{v.x},{v.y},{v.z},{v.w}]");
 
-    static string View(HollowKept k, string folder, string name, Vector3 eye, Vector3 at, float fov, float hour, HashSet<string> painted, ChairPictured.Drawn chair)
+    static string View(HollowKept k, bool opened, string folder, string name, Vector3 eye, Vector3 at, float fov, float hour, HashSet<string> painted, ChairPictured.Drawn chair)
     {
         if (chair != null) (eye, at, hour) = (chair.eye, chair.look, chair.hour);
         var turn = Quaternion.LookRotation(at - eye);
-        bool lake = k.lake.From(eye);
+        bool lake = opened || k.lake.From(eye);
         Pile rock = new(Path.Combine(folder, name + "-rock.bin")), town = new(Path.Combine(folder, name + "-town.bin"));
         foreach (var p in k.rock)
         {
@@ -244,25 +246,25 @@ public static class HollowPictured
             Lot(town, c, c.town.plain, c.plain, true);
             Glow(town, k, c, TownPart.FarGlows, true);
         }
-        var folk = k.folk[(int)HollowLaying.FolkAt(hour)];
-        Folk(town, chair != null ? folk.Where(p => !HollowLaying.InTheCrowd(p.who.number)).ToArray() : folk, 40f, folder, name);
+        var folk = k.folk[(int)HollowLaying.FolkAt(hour)].Where(p => p.Walks || (p.who.at - eye).magnitude < HollowLaying.FolkTo);
+        Folk(town, k.wardrobe.place, (chair != null ? folk.Where(p => !HollowLaying.InTheCrowd(p.who.number)) : folk).ToArray(), 40f, folder, name);
         if (chair != null) Chair(town, k.looks, chair, folder, name);
         rock.Done(Path.Combine(folder, name + "-rock-tris.bin"));
         town.Done(Path.Combine(folder, name + "-town-tris.bin"));
         foreach (var d in town.draws)
             if (!d.paint.Contains('|') && d.paint is not ("folk" or "chair")) painted.Add(d.paint);
         var here = k.box.At(eye);
-        float opens = EyeOpens.Wanted(1f, chair != null ? Mathf.Max(here.sky, chair.sun.Fills(eye, eye.y - SunThrown.EyeOver)) : here.sky, LaidLight.Bright(here.Lamps) / 3f);
+        float opens = EyeOpens.Wanted(1f, chair != null ? Mathf.Max(here.sky, chair.sun.Fills(eye, eye.y - SunThrown.EyeOver)) : here.sky, LaidLight.Bright(here.Lamps) / 3f * HollowLaying.LampsWeigh, HollowLaying.EyeOpensTo);
         var toSun = HollowSun.Toward((hour - 12f) * 60f);
         var beam = HollowLaying.Beam;
         var weights = beam.Weights(toSun);
         var falls = chair?.sun ?? beam.Now(toSun);
-        var seen = HollowCounted.From(k, eye, at - eye, fov);
+        var seen = HollowCounted.From(k, eye, at - eye, fov, opened: opened);
         Console.WriteLine(FormattableString.Invariant($"{name}: {seen.Triangles / 1000} thousand triangles in {seen.Draws} draws ({seen.mirrored / 1000} and {seen.mirroredDraws} of them under the lake), the eye opens {opens:0.0}"));
         return FormattableString.Invariant($"{{\"name\":\"{name}\",\"eye\":{V(eye)},\"at\":{V(at)},\"fov\":{fov},\"hour\":{hour},\"burn\":{HollowLaying.Burn(hour)},\"sky\":{here.sky},\"opens\":{opens},\"lake\":{(lake ? 1 : 0)},\"toSun\":{V(toSun)},\"open\":{falls.open},\"mouth\":{V(falls.mouth)},\"radius\":{falls.radius},\"weights\":{V4(weights)},\"rock\":{rock.Said()},\"town\":{town.Said()}}}");
     }
 
-    static void Painting(string folder, string look)
+    public static void Painting(string folder, string look)
     {
         var p = KitGrain.Of(look);
         var px = p.Pixels();
@@ -273,7 +275,7 @@ public static class HollowPictured
             foreach (float v in new[] { c.r, c.g, c.b }) f.Write((byte)Mathf.RoundToInt(255f * Mathf.Clamp01(v)));
     }
 
-    static void Box(string folder, DarkBox box)
+    public static void Box(string folder, DarkBox box)
     {
         foreach (var (name, all) in new[] { ("light", box.light), ("way", box.way), ("thrown", box.thrown) })
         {

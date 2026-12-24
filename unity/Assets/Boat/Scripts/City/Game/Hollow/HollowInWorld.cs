@@ -16,12 +16,12 @@ public sealed class HollowInWorld : MonoBehaviour
 
     public static HollowInWorld Instance { get; private set; }
 
-    public static bool On => CommandLine.Has(Flag);
+    public static bool On => CommandLine.Has(Flag) || WaysInWorld.On;
 
     sealed class Opened
     {
         public HollowKept city;
-        public TownFolkMade[] folk;
+        public TownFolkMade[][] folk;
     }
 
     static Task<Opened> opening;
@@ -68,7 +68,9 @@ public sealed class HollowInWorld : MonoBehaviour
     static Opened Open(string file)
     {
         var city = HollowKept.Read(file, () => GameClock.WorkerSeconds);
-        return new Opened { city = city, folk = city.folk.Select(f => new TownFolkMade(HollowDress.Place, ChairInPlay.On ? f.Where(p => !HollowLaying.InTheCrowd(p.who.number)).ToArray() : f)).ToArray() };
+        if (WaysInWorld.On) CityOpened.Open(WaysInWorld.Ways, city.rock);
+        IReadOnlyList<TownPerson> There(IReadOnlyList<TownPerson> all) => ChairInPlay.On ? all.Where(p => !HollowLaying.InTheCrowd(p.who.number)).ToArray() : all;
+        return new Opened { city = city, folk = city.folk.Select(f => HollowLaying.Parted(There(f)).Select(p => new TownFolkMade(city.wardrobe.place, p)).ToArray()).ToArray() };
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -117,7 +119,7 @@ public sealed class HollowInWorld : MonoBehaviour
     IEnumerator Start()
     {
         while (LandCrew.Mine == null) yield return null;
-        yield return Standing();
+        if (!WaysInWorld.On) yield return Standing();
         StartPlace.Eye = null;
     }
 
@@ -142,7 +144,7 @@ public sealed class HollowInWorld : MonoBehaviour
     void Footing()
     {
         var s = LandCrew.Mine;
-        if (s == null || !Laid || Arriving || !Within(s.transform.position)) return;
+        if (s == null || !Laid || Arriving || !Within(s.transform.position) || DarkWalk.At(s.transform.position) || s.Deck != null) return;
         var at = s.transform.position - Middle;
         bool sunk = at.y < HollowPlan.Lake - HollowLaying.WadesTo;
         if (!sunk && Physics.Raycast(s.transform.position + Vector3.up * 0.3f, Vector3.down, OnIt) && at.y > HollowPlan.Lake) lastStood = at;
@@ -160,6 +162,8 @@ public sealed class HollowInWorld : MonoBehaviour
         if (laid == null) Raise(at);
         if (laying != null) Lay();
         laid.Cooked();
+        if (laying == null) laid.Comes();
+        if (WaysInWorld.On && laying == null) laid.Shown(WaysInWorld.CitySeen);
         if (GameClock.Reached(nextLit)) Light(at - Middle);
         KitLevels.FollowTheView();
     }
@@ -171,6 +175,8 @@ public sealed class HollowInWorld : MonoBehaviour
         laidFrom = GameClock.RealFrameTime;
         ladders = city.ladders.ConvertAll(l => new ClimbLine(l.foot + Middle, l.head + Middle, l.faces, l.wide, l.before + Middle, l.past + Middle));
         dark = DarkPlaces.Give(this, () => city.box, p => p - Middle, HollowLaying.Beam);
+        if (dark != null) (dark.opensTo, dark.lampsWeigh, dark.blackness) = (HollowLaying.EyeOpensTo, HollowLaying.LampsWeigh, HollowLaying.Blackness);
+        if (dark != null && WaysInWorld.On) dark.owns = p => !DarkWalk.At(p);
         laid = new GameObject("Laid").AddComponent<HollowLaid>();
         laid.transform.SetParent(transform, false);
         laying = laid.Laying(city, opening.Result.folk, eye).GetEnumerator();
@@ -206,13 +212,14 @@ public sealed class HollowInWorld : MonoBehaviour
         Footing();
         float hour = ChairInPlay.Instance is { } chair ? chair.Hour : theSky.Here ? theSky.Hour : 12f, now = HollowLaying.Burn(hour);
         laid.At((int)HollowLaying.FolkAt(hour));
-        laid.LakeInSight(city.lake == null || city.lake.From(eye));
+        laid.LakeInSight(city.lake == null || city.lake.From(eye) || WaysInWorld.LakeSeen);
         var sun = RenderSettings.sun;
         var toSun = dark?.thrown?.Invoke() is { } falls ? falls.toSun : sun != null ? -sun.transform.forward : Vector3.up;
         laid.Shades(dark != null && dark.beam.Open(toSun) > 0f ? dark.beam.Spot(toSun, HollowPlan.MarketHigh) : null);
         if (Mathf.Abs(now - burns) < 0.01f) return;
         burns = now;
         CanopyLight.Burn(burns, 0f, Color.black, 0f);
+        WaysInWorld.Burn(burns);
         for (int g = 1; dark != null && g < dark.groups.Length; g++) dark.Burns(g, burns);
     }
 }
