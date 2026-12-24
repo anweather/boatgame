@@ -333,7 +333,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `HomesAliveTests`, `HomesStallTests`; counts `islands homes-counted`; pictures `tools/views/near/island-homes-views.txt`.
 - **A village in all weathers (`-village-weather`, off; compiled, not yet seen).** Home, the near isle and the ordinary islands' homes by the same lines:
   nobody walks through anybody, a shower is lived hour by hour, somebody watches in fog. Home alone has the hour before a storm, its sounds and its
-  taken-in mats drawn; the near isle has the lid on its fire; both and the ordinary homes have wet ground. `City/Game/CLAUDE.md` says what is where.
+  taken-in mats drawn; the near isle has the lid on its fire, its hung flax in and its white pans under covers (`NearVillageShown.InTheRain`; the covers are on every night too); both and the ordinary homes have wet ground. `City/Game/CLAUDE.md` says what is where.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind

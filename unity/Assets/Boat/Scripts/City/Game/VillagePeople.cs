@@ -130,6 +130,8 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual void Before(LiveVillage village, float t) { }
 
+    protected VillageTalk Talk => made?.talk;
+
     protected float ArmOff(int person) => made == null ? 0f : ShowsTheWay.ArmOff(made.acting, made.alive.life.people[person].frame);
     protected virtual Beasts Keeps(LiveVillage village, int day) => village is HomeVillageAlive home ? new VillageBeasts(home) : null;
 
@@ -214,7 +216,7 @@ public class VillagePeople : MonoBehaviour
         bool ways = makesWay && Weathers;
         Dawns(GameClock.World, Hour(GameClock.World));
         var sky = Weather?.Invoke(day);
-        bool talks = Talks, keeps = VillageAnimals.On;
+        bool talks = Talks, home = IsHome, keeps = VillageAnimals.On;
         var acts = Acts;
         var pace = Pace.Settings;
         var storm = due;
@@ -228,7 +230,7 @@ public class VillagePeople : MonoBehaviour
         Made Through(Made o)
         {
             o.greatStorm = great;
-            if (great != null && hours != null && o.alive is HomeVillageAlive home) HomeStormLife.Lay(home, great.morning, hours);
+            if (great != null && hours != null && o.alive is HomeVillageAlive ruinedHome) HomeStormLife.Lay(ruinedHome, great.morning, hours);
             return o;
         }
         Made Make()
@@ -239,7 +241,7 @@ public class VillagePeople : MonoBehaviour
         }
         Made Folk()
         {
-            if (talks || keeps && !Shares) sky ??= TalkTowns.SkyOf(world, World.Of(HomeVillageLaid.PlanOf(IslandPlan.Home(world)).site.middle), day, TalkSettings.Default, pace);
+            if (talks || keeps && !Shares) sky ??= TalkTowns.SkyOf(world, home ? World.Of(HomeVillageLaid.PlanOf(IslandPlan.Home(world)).site.middle) : place, day, TalkSettings.Default, pace);
             if (was != null)
             {
                 var again = Living(world, was.rows, own ? was.alive.life.Frames : PersonFrame.Read(frames), day, sky, names, storm);

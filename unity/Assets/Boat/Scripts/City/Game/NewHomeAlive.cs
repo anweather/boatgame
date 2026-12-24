@@ -27,11 +27,12 @@ public sealed class NewHomeAlive : LiveVillage
     readonly List<CampSleeper>[] mats;
 
     readonly Lazy<Folk> folk;
-    readonly int today;
 
     public override Folk Folk => folk.Value;
 
-    public override int Day => today;
+    public override int Number => NewHomeNumber;
+
+    public override bool SaysWhy => false;
 
     public override void Tells(float seconds, ref CrewSeen seen)
     {
@@ -68,7 +69,7 @@ public sealed class NewHomeAlive : LiveVillage
         }
         this.came = came;
         folk = new Lazy<Folk>(() => new Folk(TalkTowns.NewHome(laid, centre, world)));
-        this.today = today;
+        day = today;
         if (came is { Placed: true } && !double.IsInfinity(deeds.FirstLanding)) landfall = new Landfall(plan, laid.camp, came, VillageRising.At(deeds.FirstLanding, deeds, null, laid.places), centre, Way, who => CarryPlan.Guest(who) ? GuestAt(who, false) : FlatOf(Fire(who, false, "hands in the lap").Approach), who => CarryPlan.Guest(who) ? singers?[who - CarryPlan.People] ?? people[HomeCast.Kas].frame : people[who].frame);
         for (int i = 0; i < HomeCast.Count; i++) new Living(this, i, people[i].stays).Live();
         foreach (var (at, mast) in deeds.back) CarryItBack(people, at, mast);

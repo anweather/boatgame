@@ -70,6 +70,8 @@ public sealed class NearCounter : IStall
 
     public StallMat Mat { get; } = new();
 
+    public bool TookCoconuts => stall.trades.ContainsKey(AskPlaces.CoconutGood);
+
     public List<StallOffer> ForSale() => stall.ForSale().FindAll(o => Array.IndexOf(InAHand, o.good) >= 0);
 
     public bool Buy(StallOffer seen, string player)

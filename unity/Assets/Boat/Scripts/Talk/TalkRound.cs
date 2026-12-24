@@ -162,7 +162,7 @@ public sealed class TalkRound
     {
         var sent = new List<TalkSent>();
         when = WhenAt(now);
-        if (sign == TalkSign.Storm) book?.Done(SpokenBook.StormHere, when.evening);
+        if (sign == TalkSign.Storm) book?.Done(CrewWatched.At(folk.town.cast, SpokenBook.StormHere), when.evening);
         foreach (var h in hearers)
         {
             bool raised = h.waving && up.Add(h.id);
@@ -299,7 +299,7 @@ public sealed class TalkRound
     public SpokenWhen WhenAt(double now)
     {
         var place = World.Of(folk.town.centre);
-        return SpokenWhen.At(settings.Day(now, place), settings.HourAt(now, place), sign, book);
+        return SpokenWhen.At(settings.Day(now, place), settings.HourAt(now, place), sign, book, folk.town.cast);
     }
 
     static float Nearest(Vector2 at, IReadOnlyList<Hearer> hearers)

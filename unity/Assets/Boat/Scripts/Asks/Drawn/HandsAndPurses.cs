@@ -275,7 +275,7 @@ public sealed class HandsAndPurses : MonoBehaviour
     public bool MatOf(int person, out TradeFrame mat)
     {
         mat = default;
-        var folk = VillageHands.Folk;
+        var folk = VillageHands.Home.Folk;
         if (plan == null || folk == null || person < 0 || person >= folk.people.Count) return false;
         matAt ??= LowWork.Run(() => HoardPlaces.Mats(plan, folk.town));
         int home = folk.town.homes.IndexOf(folk.people[person].home);
@@ -287,7 +287,7 @@ public sealed class HandsAndPurses : MonoBehaviour
     void Villagers(Vector3 eye)
     {
         put.Clear();
-        foreach (var (person, palm) in VillageHands.Out)
+        foreach (var (person, palm) in VillageHands.Home.Out)
         {
             var job = Asks.hands.Of(person);
             if (job == null || palm.pays != (job.state == AskState.Done) || job.state == AskState.Taken) continue;
@@ -320,9 +320,9 @@ public sealed class HandsAndPurses : MonoBehaviour
         }
         foreach (var d in mats)
             if (!put.Contains(d.Key)) d.Value.Gone();
-        if (open.Hand < 0 || VillageHands.Stands == null || VillageHands.Folk == null) return;
-        for (int person = 0; person < VillageHands.Folk.people.Count; person++)
-            if (VillageHands.Stands(person) is { } at && (at - eye).magnitude < PersonWithin) over.Add(new TradeHands.On(at, PersonRound, new TradeDeed(TradeAct.Gift, 0, "", person, 0, 0, 0)));
+        if (open.Hand < 0 || VillageHands.Home.Stands == null || VillageHands.Home.Folk == null) return;
+        for (int person = 0; person < VillageHands.Home.Folk.people.Count; person++)
+            if (VillageHands.Home.Stands(person) is { } at && (at - eye).magnitude < PersonWithin) over.Add(new TradeHands.On(at, PersonRound, new TradeDeed(TradeAct.Gift, 0, "", person, 0, 0, 0)));
     }
 
     public void Forget()

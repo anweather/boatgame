@@ -123,7 +123,7 @@ public sealed class LivingTalk
 
     public static Person[] PeopleOf(LiveVillage village, string town)
     {
-        if (village is HomeVillageAlive home) return home.Folk.people.ToArray();
+        if (village.Folk != null) return village.Folk.people.ToArray();
         var where = new TalkTown { seed = village.life.seed, place = 0, name = town, voice = town };
         return village.life.people.ConvertAll(p => new Person { town = where, index = p.index, name = p.name, age = p.row.Age == PersonAge.Child ? AgeBand.Child : p.row.Age == PersonAge.Old ? AgeBand.Old : AgeBand.Grown }).ToArray();
     }

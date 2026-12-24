@@ -16,6 +16,10 @@ public sealed class NearVillageWorks : VillageLayer
         new(CityLooks.PanSky, new Color(0.24f, 0.62f, 0.86f), 0.13f), new(CityLooks.PanPale, new Color(0.52f, 0.8f, 0.92f), 0.13f), new(CityLooks.PanMilk, new Color(0.84f, 0.93f, 0.95f), 0.13f),
     };
 
+    public const string WhitePans = "white pans", HungFlax = "the hung flax";
+
+    KitRecipe hung;
+
     NearVillageWorks(HomeVillagePlan plan) : base(plan) { }
 
     public static List<(KitRecipe recipe, Vector3 corner, float turn)> Of(HomeVillagePlan plan)
@@ -45,6 +49,7 @@ public sealed class NearVillageWorks : VillageLayer
         Things(false);
         Feet();
         Lights();
+        all.Add((hung, new Vector3(site.middle.x, 0f, site.middle.y), site.Facing));
     }
 
     void Landing()
@@ -249,7 +254,7 @@ public sealed class NearVillageWorks : VillageLayer
             {
                 n++;
                 if (row == PanRows.Length - 1 && u > -30f) continue;
-                int state = Mathf.Clamp(row + (row > 1 ? 1 : 0) + (R(n, 9061) < 0.25f ? 1 : R(n, 9061) > 0.85f ? -1 : 0), 0, 6);
+                int state = StateOf(row, n);
                 Pan(r, new Vector2(u, PanRows[row]), PanWide, PanDeep, state, n);
             }
         }
@@ -275,6 +280,40 @@ public sealed class NearVillageWorks : VillageLayer
             HomeParts.Bar(r, CityLooks.DarkWood, b - HomeParts.Way(t + 90f) * 0.4f, b + HomeParts.Way(t + 90f) * 0.4f, 0.12f, SolidShape.Box);
         }
         for (int k = 0; k < 4; k++) HomeParts.Basket(r, G(-35.4f + 0.06f * k, 3.95f - 4.5f * k), 0.46f, 0.3f, CityLooks.SaltWhite, 96 + k);
+    }
+
+    static int StateOf(int row, int n) => Mathf.Clamp(row + (row > 1 ? 1 : 0) + (R(n, 9061) < 0.25f ? 1 : R(n, 9061) > 0.85f ? -1 : 0), 0, 6);
+
+    public static List<Vector2> White()
+    {
+        var white = new List<Vector2>();
+        int n = 0;
+        for (int row = 0; row < PanRows.Length; row++)
+            foreach (float u in PanColumns)
+            {
+                n++;
+                if (!(row == PanRows.Length - 1 && u > -30f) && StateOf(row, n) >= 5) white.Add(new Vector2(u, PanRows[row]));
+            }
+        return white;
+    }
+
+    public static (KitRecipe recipe, Vector3 corner, float turn) Covers(HomeVillagePlan plan)
+    {
+        var w = new NearVillageWorks(plan);
+        var r = w.New("the white pans' covers");
+        const float over = 0.25f, eaves = 0.24f, ridge = 1.12f;
+        int seed = 0;
+        foreach (var mid in White())
+        {
+            float high = float.MinValue;
+            foreach (float s in new[] { -0.5f, 0.5f })
+                foreach (float d in new[] { -0.5f, 0.5f }) high = Mathf.Max(high, w.H(mid.x + s * PanWide, mid.y + d * PanDeep));
+            float half = PanWide * 0.5f + over, deep = PanDeep * 0.5f + over;
+            int own = seed++;
+            new Grown(r).Sheet(4, 6, (i, j) => new Vector3(mid.x + half * (i * 0.5f - 1f), high + Mathf.Lerp(ridge, eaves, Mathf.Abs(i * 0.5f - 1f)) + 0.03f * Mathf.Sin(i * 2f + j * 3f + own), mid.y + deep * (j / 3f - 1f)), (i, j) => (i + j + own) % 5 == 0 ? CityLooks.Pandanus : CityLooks.OldPlait, false, true);
+            HomeParts.Bar(r, CityLooks.Drift, new Vector3(mid.x, high + ridge + 0.02f, mid.y - deep - 0.12f), new Vector3(mid.x, high + ridge + 0.02f, mid.y + deep + 0.12f), 0.08f);
+        }
+        return w.all[0];
     }
 
     void SaltHeaps()
@@ -376,12 +415,13 @@ public sealed class NearVillageWorks : VillageLayer
         var rack = plan.Piece(HomePieceKind.FlaxRack);
         var foot = G(L(rack.at).x, L(rack.at).y);
         r = New("the flax racks");
+        hung = new KitRecipe("plain", HungFlax, BuildingRole.Street, true, 1f, 1f, 4);
         foreach (float off in new[] { 0f, 1.5f })
         {
             var on = foot + new Vector3(off, 0f, 0f);
             foreach (float s in new[] { -1.9f, 0f, 1.9f }) KitParts.Post(r, CityLooks.Drift, on + new Vector3(0f, -0.3f, s), 2.1f, 0.11f);
             HomeParts.Bar(r, CityLooks.Drift, on + new Vector3(0f, 1.72f, -2.1f), on + new Vector3(0f, 1.72f, 2.1f), 0.08f);
-            for (int k = 0; k < 11; k++) NearInsides.Hank(r, on + new Vector3(0f, 1.7f, -1.85f + 0.37f * k), 0.95f + 0.25f * R(k, 9105), 0.24f, k % 4 == 1 ? CityLooks.LeafLight : k % 2 == 0 ? CityLooks.HomeStraw : CityLooks.Linen, 115 + k);
+            for (int k = 0; k < 11; k++) NearInsides.Hank(hung, on + new Vector3(0f, 1.7f, -1.85f + 0.37f * k), 0.95f + 0.25f * R(k, 9105), 0.24f, k % 4 == 1 ? CityLooks.LeafLight : k % 2 == 0 ? CityLooks.HomeStraw : CityLooks.Linen, 115 + k);
         }
         r.Begin(KitPart.Plank, CityLooks.TreeBark);
         StiltParts.Slat(r, CityLooks.TreeBark, G(19.7f, -4.9f, 0.62f), G(21.6f, -4.5f, 0.62f), 0.3f, 0.09f, Vector3.up);

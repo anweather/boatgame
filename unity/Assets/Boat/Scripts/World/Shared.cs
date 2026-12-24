@@ -55,7 +55,7 @@ public interface ISharedWorld
     void Door(Vector2 city, int doorway, bool open, int under);
     void DoorSwung(Vector2 city, int doorway, bool open, int under);
     void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat);
-    void Talk(int person, int to, int kind, int about, bool read, double at);
+    void Talk(int village, int person, int to, int kind, int about, bool read, double at);
     void AsksText(string text);
     void TradeDeed(string deed);
     void WhaleTurned(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going);
@@ -130,7 +130,7 @@ public sealed class Alone : ISharedWorld
     public void Door(Vector2 city, int doorway, bool open, int under) { }
     public void DoorSwung(Vector2 city, int doorway, bool open, int under) { }
     public void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) { }
-    public void Talk(int person, int to, int kind, int about, bool read, double at) { }
+    public void Talk(int village, int person, int to, int kind, int about, bool read, double at) { }
     public void AsksText(string text) { }
     public void TradeDeed(string deed) { }
     public void WhaleTurned(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going) { }
@@ -188,8 +188,8 @@ public static class Shared
         else DoorsKept.Keep(city, doorway, open, under);
     }
 
-    public static System.Action<(int person, int to, int kind, int about, bool read), double> TalkSaid;
     public static System.Func<long, int, int, int, bool, int, Vector2, double, bool> AnimalSaid;
+    public static System.Action<(int village, int person, int to, int kind, int about, bool read), double> TalkSaid;
     public static System.Action<string> AsksTold;
     public static System.Action<int, string> TradeAsked;
     public static System.Action<long, double, Vector3, float, (double world, Vector2 at, Vector2 going)> WhaleTurnedTold;

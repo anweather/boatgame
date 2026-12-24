@@ -299,7 +299,7 @@ public class TalkRoundTests
     [Test]
     public void TheGiftsWordsAreEachPeoplesOwnAndNeverSayHowLongItWas()
     {
-        var voices = CityVoices.All.Concat(CityVoices.Villages).Select(v => v.id).Append(TaleWords.NearVillage).ToArray();
+        var voices = CityVoices.All.Concat(CityVoices.Villages).Select(v => v.id).ToArray();
         var said = voices.Select(ClothWords.Lies).ToArray();
         Assert.AreEqual(voices.Length, said.Distinct().Count());
         foreach (var words in said)

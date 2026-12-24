@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The words a shore is told in (Tales), each people's own way (CityVoice's shore, shoreWaits and shoreEcho, from its voice.json; the near village's twelve here): the bearing as so many hands, a fist at the end of a straight arm, left or right of where the sun comes up, stands at noon or goes down, or of where a shadow points at noon; then the sign, as what the crew will see; and, when the sign shows only by day and the crew would come in the dark, the same with a word to wait for the light. Echo is what the second of two at the fire says back when one tells the other.
+// The words a shore is told in (Tales), each people's own way (CityVoice's shore, shoreWaits and shoreEcho, from its voice.json): the bearing as so many hands, a fist at the end of a straight arm, left or right of where the sun comes up, stands at noon or goes down, or of where a shadow points at noon; then the sign, as what the crew will see; and, when the sign shows only by day and the crew would come in the dark, the same with a word to wait for the light. Echo is what the second of two at the fire says back when one tells the other.
 public static class TaleWords
 {
     public const float HandDegrees = 10f;
@@ -10,11 +10,8 @@ public static class TaleWords
 
     static readonly (float bearing, string where)[] marks = { (0f, "where your shadow points at noon"), (90f, "where the sun comes up"), (180f, "where the sun stands at noon"), (270f, "where the sun goes down") };
 
-    static readonly string[] near = { "{W}. Look for {S}.", "Sleep first, then {w}. Look for {S}.", "Is it far? It is only far once." };
-
     static (string says, string waits, string echo) Of(string voice)
     {
-        if (voice == NearVillage) return (near[0], near[1], near[2]);
         var v = CityVoice.Of(voice) ?? CityVoice.Of(Home);
         return (v.shore, v.shoreWaits, v.shoreEcho);
     }
