@@ -706,6 +706,7 @@
     <Compile Include="$(Game)Sea/SprayFlecks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaHeightSources.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WindGusts.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/WindRound.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WindShadow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/StartingWind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherGathered.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1041,6 +1042,7 @@
     <Compile Include="$(Game)Sound/WhaleRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/LegendRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/CliffRecipes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/GapRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/WorldRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/BeastRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/AskedRecipes.cs" Link="Game/%(Filename)%(Extension)" />

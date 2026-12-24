@@ -9,6 +9,7 @@ public sealed class SpireStood
     public Vector2 centre;
     public float half, reach, step, peak, seenTo;
     public PlantedIsland planted;
+    public Vector3? lamp;
 }
 
 public interface ISpiresStood

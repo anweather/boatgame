@@ -132,8 +132,13 @@ public sealed class SpiresDrawn
         return B(c.r) * 65536 + B(c.g) * 256 + B(c.b);
     }
 
+    bool KeptOpen(Vector2 p, List<(Vector2 at, float reach)> felled) => isle.way != null && (isle.way.Nearest(p, out float off, out _) && off < 2.4f || felled.Exists(f => (f.at - p).magnitude < f.reach));
+
+    float Trodden(Vector2 p) => isle.way != null && isle.way.Nearest(p, out float off, out _) ? Mathf.Clamp01(1.9f - off) : 0f;
+
     void Trees(Vector3 eye)
     {
+        var felled = isle.way != null ? SpireFinds.Felled(isle, FindsToward).ToList() : new List<(Vector2 at, float reach)>();
         const float apart = 7f, reach = 900f;
         int m = Mathf.CeilToInt(reach / apart), ei = Mathf.RoundToInt(eye.x / apart), ej = Mathf.RoundToInt(eye.z / apart);
         for (int j = ej - m; j <= ej + m; j++)
@@ -142,7 +147,7 @@ public sealed class SpiresDrawn
                 float U(int k) => Shaping.Unit(i, j, 1000 + k);
                 var p = new Vector2(i + 0.8f * U(0), j + 0.8f * U(1)) * apart;
                 float off = (p - new Vector2(eye.x, eye.z)).magnitude, h = High(p.x, p.y);
-                if (off > reach || off < 9f || Mathf.Abs(p.x) > isle.half - 20f || Mathf.Abs(p.y) > isle.half - 20f || h < 2.5f || U(2) > Wood(p, h) || rock.Changed(p.x, p.y)) continue;
+                if (off > reach || off < 9f || Mathf.Abs(p.x) > isle.half - 20f || Mathf.Abs(p.y) > isle.half - 20f || h < 2.5f || U(2) > Wood(p, h) || rock.Changed(p.x, p.y) || KeptOpen(p, felled)) continue;
                 var plant = U(3) < 0.5f ? Plant.Broadleaf : U(3) < 0.72f ? Plant.Dome : U(3) < 0.88f ? Plant.Tiers : Plant.Spreading;
                 float high = plant == Plant.Broadleaf ? Mathf.Lerp(12f, 23f, U(4)) : Mathf.Lerp(7f, 13f, U(4));
                 Put(Shapes.Of(plant, plant is Plant.Tiers or Plant.Spreading ? (U(6) < 0.6f ? 0 : 1) : 0, off < 45f ? 0 : off < 170f ? 1 : 2), new Vector3(p.x, h - 0.5f, p.y), high, U(7) * 6.283f, (plant == Plant.Broadleaf ? new Color(3.4f, 3.5f, 2.6f) : new Color(1.7f, 1.8f, 1.4f)) * (0.75f + 0.5f * U(5)));
@@ -162,10 +167,121 @@ public sealed class SpiresDrawn
         foreach (int t in s.tris) triangles.Add(first + (uint)t);
     }
 
-    public static int Write(string folder, SpireSize size, int seed, float x, float z, Vector3 eye)
+    static readonly Vector2 RaftOff = new(4f, 30f);
+
+    Vector3 RaftAt()
+    {
+        var way = IslandShape.Compass(isle.landingBearing);
+        var at = isle.landing + way * RaftOff.y + new Vector2(way.y, -way.x) * RaftOff.x;
+        return new Vector3(at.x, 0.25f, at.y);
+    }
+
+    static KitRecipe Crew(Vector3 deck)
+    {
+        var r = new KitRecipe("plain", "two people", BuildingRole.Street, true, 1f, 1f, 5);
+        r.Begin(KitPart.Post, CityLooks.Linen);
+        foreach (var (at, look) in new[] { (new Vector3(-0.6f, 0f, 2.4f), CityLooks.Linen), (new Vector3(0.9f, 0f, -1.2f), CityLooks.FlameDeep) })
+        {
+            HomeParts.Bar(r, CityLooks.DarkWood, deck + at, deck + at + Vector3.up * 0.85f, 0.26f);
+            HomeParts.Bar(r, look, deck + at + Vector3.up * 0.8f, deck + at + Vector3.up * 1.45f, 0.4f);
+            HomeParts.Ball(r, CityLooks.TreeBark, deck + at + Vector3.up * 1.62f, new Vector3(0.21f, 0.26f, 0.23f));
+        }
+        return r;
+    }
+
+    void Finds()
+    {
+        float Height(Vector2 p) => High(p.x, p.y);
+        var plan = isle.way != null ? SpireFinds.Of(isle, FindsToward, Height) : new SettlementPlan("the great one's raft");
+        var raft = RaftAt();
+        var hull = new KitRecipe("plain", TrailPieces.Wreck, BuildingRole.Street, true, 1f, 1f, 6);
+        TrailPieces.Raft(hull, new Vector3(0f, raft.y, 0f), isle.landingBearing + 160f, 0f, isle.landingBearing + 60f, 5, CityLooks.FlameDeep, false);
+        plan.pieces.Add((hull, new Vector3(raft.x, 0f, raft.z), 0f));
+        plan.pieces.Add((Crew(Vector3.up * (raft.y + TrailPieces.RaftDeck)), new Vector3(raft.x, 0f, raft.z), 0f));
+        var place = new SmallPlace("finds", plan, (px, pz) => High(px, pz), 24000);
+        foreach (var g in place.town.groups)
+            foreach (var skin in g.Laid(0))
+            {
+                float colour = Packed(KitMesh.ColourOf(KitMesh.Outdoors(skin.look)).linear);
+                uint first = (uint)(vertices.Count / 8);
+                for (int k = 0; k < skin.vertices.Count; k++) Vertex(skin.vertices[k], skin.normals[k], colour, 2f);
+                foreach (int t in skin.triangles) triangles.Add(first + (uint)t);
+            }
+    }
+
+    const float FindsToward = 40f;
+
+    const float Span = 1.15f;
+    const int Flock = 260;
+
+    void Birds()
+    {
+        float dark = Packed(new Color(0.05f, 0.05f, 0.055f));
+        var perch = isle.Tallest.blades[^1];
+        for (int k = 0; k < Flock; k++)
+        {
+            float U(int c) => Shaping.Unit(k, c, 4061);
+            float a = 6.283f * U(0), off = perch.thick * 0.5f + (12f + 0.25f * perch.High * U(1) * U(1)), up = perch.summit - perch.High * 0.4f * U(2), turn = a + 1.57f + 0.5f * (U(3) - 0.5f);
+            var at = new Vector3(perch.heart.x + Mathf.Cos(a) * off, up, perch.heart.y + Mathf.Sin(a) * off);
+            Vector3 ahead = new(Mathf.Cos(turn), 0f, Mathf.Sin(turn)), aside = new(-ahead.z, 0f, ahead.x), lift = Vector3.up * (0.22f * Span * (U(4) * 1.6f - 0.5f));
+            foreach (float s in new[] { -1f, 1f })
+            {
+                uint first = (uint)(vertices.Count / 8);
+                foreach (var p in new[] { ahead * 0.14f, ahead * -0.12f, aside * (s * Span * 0.5f) + lift }) Vertex(at + p, Vector3.up, dark, 2f);
+                foreach (uint t in new uint[] { 0, 1, 2, 0, 2, 1 }) triangles.Add(first + t);
+            }
+        }
+    }
+
+    void Lamp()
+    {
+        if (SpireFinds.LampAt(isle) is not { } at) return;
+        uint first = (uint)(vertices.Count / 8);
+        var way = IslandShape.Compass(isle.landingBearing);
+        Vector3 aside = new Vector3(way.y, 0f, -way.x) * 6f, up = Vector3.up * 6f;
+        foreach (var corner in new[] { -aside - up, aside - up, aside + up, -aside + up }) Vertex(at + corner, Vector3.up, 0f, RealPeak.Lamps);
+        foreach (uint t in new uint[] { 0, 1, 2, 0, 2, 3 }) triangles.Add(first + t);
+    }
+
+    (Vector3 eye, Vector3 at)? Stood(float where)
+    {
+        if (isle.way == null || where > -2f) return null;
+        Vector3 Up(Vector2 p) => new(p.x, High(p.x, p.y) + 1.65f, p.y);
+        var stone = SpireFinds.StoneAt(isle);
+        var toward = IslandShape.Compass(FindsToward);
+        if (where > -2.5f)
+        {
+            var raft = RaftAt();
+            var saddle = new Vector2(isle.way.Saddle.x, isle.way.Saddle.z);
+            var best = (open: -1, eye: Up(saddle));
+            for (int k = 0; k < 400; k++)
+            {
+                var p = saddle + IslandShape.Compass(29f * k) * (0.2f * k);
+                var eye = Up(p);
+                int open = 0;
+                for (int s = 1; s < 60; s++)
+                {
+                    var on = Vector3.Lerp(eye, raft + Vector3.up * 3f, s / 60f);
+                    if (High(on.x, on.z) + Wood(new Vector2(on.x, on.z), High(on.x, on.z)) * (s > 3 ? 14f : 0f) < on.y && isle.Rock(on) < 0f) open++;
+                }
+                if (open > best.open && isle.Rock(eye) < -1f) best = (open, eye);
+            }
+            Console.WriteLine($"looking down on the raft from {best.eye}, {best.open} of 59 open");
+            return (best.eye, raft);
+        }
+        if (where > -3.5f) return (Up(stone - toward * 4.2f), Up(stone + toward * 30f) + Vector3.down * 4f);
+        var end = new Vector2(isle.way.Top.x, isle.way.Top.z);
+        if (isle.rope == null) return (Up(end), new Vector3(isle.Tallest.blades[0].heart.x, isle.Tallest.top * 0.5f, isle.Tallest.blades[0].heart.y));
+        var beside = new Vector2(isle.rope.Flat.y, -isle.rope.Flat.x).normalized;
+        return (Up(end - isle.rope.Flat.normalized * 2f + beside * 9f), isle.rope.At(0.62f));
+    }
+
+    public static int Write(string folder, SpireSize size, int seed, float x, float z, Vector3 eye, bool night = false)
     {
         var made = new SpiresDrawn(size, seed, new Vector2(x, z));
-        if (eye.y < 0f)
+        var stands = made.Stood(eye.y);
+        if (stands is { } from) eye = from.eye;
+        else if (eye.y < 0f)
         {
             var way = IslandShape.Compass(made.isle.landingBearing);
             var stood = eye.x > 0f ? way * (eye.x * 1000f) : made.isle.landing;
@@ -174,6 +290,9 @@ public sealed class SpiresDrawn
         made.Ground(eye);
         made.Rock(eye);
         if (new Vector2(eye.x, eye.z).magnitude < made.isle.half + 900f) made.Trees(eye);
+        made.Finds();
+        made.Birds();
+        if (night) made.Lamp();
         Directory.CreateDirectory(folder);
         PeakDrawn.Raw(Path.Combine(folder, "land-vertices.bin"), made.vertices.ToArray());
         File.WriteAllBytes(Path.Combine(folder, "land-triangles.bin"), MemoryMarshal.AsBytes<uint>(made.triangles.ToArray()).ToArray());
@@ -188,9 +307,10 @@ public sealed class SpiresDrawn
         PeakDrawn.Raw(Path.Combine(folder, "bed.f32"), PeakDrawn.Laid(cells));
         PeakDrawn.Raw(Path.Combine(folder, "ways.f32"), PeakDrawn.Laid(ways));
         var look = CliffLook.Peak;
+        var looks = stands is { } to ? to.at - eye : -eye;
         string N(float v) => v.ToString("R", CultureInfo.InvariantCulture);
         string V(Vector4 v) => $"[{N(v.x)}, {N(v.y)}, {N(v.z)}, {N(v.w)}]";
-        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {made.triangles.Count}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": {N(made.isle.peak + 50f)}, \"corner\": [{N(x - made.isle.half)}, {N(z - made.isle.half)}], \"side\": {N(made.side)}, \"x\": {N(x + eye.x)}, \"z\": {N(z + eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(Mathf.Repeat(Mathf.Atan2(-eye.x, -eye.z) * Mathf.Rad2Deg, 360f))}, \"stone\": [0.31, 0.25, 0.17, 0.1], \"stoneDark\": [0.12, 0.105, 0.085, 1], \"fire\": [0, 0, 0, 0], \"rock\": {{ \"_LandRockOld\": {V(look.old)}, \"_LandRockDark\": {V(look.dark)}, \"_LandRockFresh\": {V(look.fresh)}, \"_LandRockSoft\": {V(look.soft)}, \"_LandRockTurf\": {V(look.turf)} }} }}\n");
+        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {made.triangles.Count}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": {N(made.isle.peak + 50f)}, \"corner\": [{N(x - made.isle.half)}, {N(z - made.isle.half)}], \"side\": {N(made.side)}, \"x\": {N(x + eye.x)}, \"z\": {N(z + eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(Mathf.Repeat(Mathf.Atan2(looks.x, looks.z) * Mathf.Rad2Deg, 360f))},{(stands != null ? $" \"pitch\": {N(Mathf.Atan2(looks.y, new Vector2(looks.x, looks.z).magnitude) * Mathf.Rad2Deg)}," : "")} \"stone\": [0.31, 0.25, 0.17, 0.1], \"stoneDark\": [0.12, 0.105, 0.085, 1], \"fire\": [0, 0, 0, 0], \"rock\": {{ \"_LandRockOld\": {V(look.old)}, \"_LandRockDark\": {V(look.dark)}, \"_LandRockFresh\": {V(look.fresh)}, \"_LandRockSoft\": {V(look.soft)}, \"_LandRockTurf\": {V(look.turf)} }} }}\n");
         return 0;
     }
 
@@ -260,6 +380,7 @@ public sealed class SpiresDrawn
                 var p = new Vector2((i + 0.5f) * cell - isle.half, (j + 0.5f) * cell - isle.half);
                 float h = High(p.x, p.y), wood = Wood(p, h), slope = Slope(p);
                 var c = Color.Lerp(new Color(0.15f, 0.145f, 0.06f), new Color(0.06f, 0.1f, 0.03f), wood) * (1f + 0.3f * PeakRock.Noise(p.x / 60f, 0f, p.y / 60f, 33));
+                c = Color.Lerp(c, new Color(0.23f, 0.17f, 0.1f), 0.85f * Trodden(p));
                 if (h < 2.2f) c = new Color(0.3f, 0.25f, 0.17f);
                 int k = (j * Cells + i) * 4;
                 (soft[k], soft[k + 1], soft[k + 2], soft[k + 3]) = (c.r, c.g, c.b, Mathf.Lerp(0.95f, 0.55f, wood));

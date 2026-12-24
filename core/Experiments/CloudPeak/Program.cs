@@ -17,7 +17,7 @@ public static class CloudPeakProgram
             case "weather": PeakWeather.Days(seed); PeakWeather.Ahead(seed); return 0;
             case "land": PeakViews.Of(args[2], PeakSights.Of(WorldSites.GameSeed).at).Write(args[1]); return 0;
             case "spires": return SpiresDrawn.Numbers(Enum.Parse<SpireSize>(args[1], true), int.Parse(args[2]));
-            case "spires-land": return SpiresDrawn.Write(args[1], Enum.Parse<SpireSize>(args[2], true), int.Parse(args[3]), float.Parse(args[4]), float.Parse(args[5]), new Vector3(float.Parse(args[6]), float.Parse(args[7]), float.Parse(args[8])));
+            case "spires-land": return SpiresDrawn.Write(args[1], Enum.Parse<SpireSize>(args[2], true), int.Parse(args[3]), float.Parse(args[4]), float.Parse(args[5]), new Vector3(float.Parse(args[6]), float.Parse(args[7]), float.Parse(args[8])), args.Length > 9);
             case "spires-outline": return SpiresDrawn.Outline(args[1], Enum.Parse<SpireSize>(args[2], true), int.Parse(args[3]), float.Parse(args[4]));
             case "spires-clouds": return PeakClouds.WriteOf(SpiresDrawn.InClouds(Enum.Parse<SpireSize>(args[2], true), int.Parse(args[3]), new Vector2(float.Parse(args[4]), float.Parse(args[5]))), args[1], Array.ConvertAll(args[6..], float.Parse));
             case "real": RealPeak.Write(args[1], args[2], float.Parse(args[3], CultureInfo.InvariantCulture), float.Parse(args[4], CultureInfo.InvariantCulture), args.Length > 5 ? float.Parse(args[5], CultureInfo.InvariantCulture) : 0f); return 0;

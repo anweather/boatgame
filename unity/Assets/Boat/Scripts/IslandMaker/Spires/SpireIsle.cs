@@ -28,6 +28,9 @@ public sealed class SpireIsle
     public readonly Vector2 middle, landing;
     public readonly List<Spire> spires = new();
 
+    public readonly SpireRope rope;
+    public readonly SpireWay way;
+
     readonly Vector2 along, across, noiseAt;
     readonly Dictionary<(int, int), List<SpireBlade>> near = new();
 
@@ -58,7 +61,12 @@ public sealed class SpireIsle
         else Stand();
         foreach (var s in spires)
             foreach (var b in s.blades) Keep(b);
+        if (Great) return;
+        rope = size == SpireSize.Middle ? SpireRope.Of(this, middle + IslandShape.Compass(longBearing) * (0.43f * reach)) : null;
+        way = SpireWay.Of(this, rope);
     }
+
+    public Spire Tallest => spires.OrderByDescending(s => s.top).First();
 
     float Noise(float x, float y, float z, int salt) => PeakRock.Noise(x + noiseAt.x, y, z + noiseAt.y, salt);
 
@@ -108,7 +116,9 @@ public sealed class SpireIsle
         return Mathf.Max(a, b) + t * t * over * 0.25f;
     }
 
-    public float Land(Vector2 p)
+    public float Land(Vector2 p) => way != null ? way.Cut(p, Uncut(p)) : Uncut(p);
+
+    float Uncut(Vector2 p)
     {
         if (Great) return AtTheBay(p, Mathf.Max(Mountain(p), -Deep));
         float bearing = IslandShape.Bearing(p), inland = ShoreAt(bearing) - p.magnitude;

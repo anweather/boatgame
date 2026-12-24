@@ -4,6 +4,7 @@ using UnityEngine;
 public partial class Sea
 {
     [System.NonSerialized] public bool windShadowOn = WindShadow.Switched;
+    [System.NonSerialized] public WindRound windRound;
     readonly WindShadow windShadow = new();
     float shadowedShare = 1f;
 
@@ -18,6 +19,7 @@ public partial class Sea
         {
             using var cost = Cost.Of("Sea.WindShadow");
             windShadow.Gather(worldSeed, view);
+            windShadow.round = windRound;
             BlowWindShadow(GameClock.Now);
         }
         waves.windShadow = Shadowed ? windShadow : null;

@@ -1325,11 +1325,15 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityYard.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYardHomes.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireBlade.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireFinds.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireIsle.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireLand.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpirePlaces.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireRope.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireSearch.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireSizes.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireSwitch.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireWay.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakGround.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakLift.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CloudPeak/CloudPeakNets.cs"               Module="islandmaker" />
@@ -1680,6 +1684,7 @@
     <GameModuleFile Include="$(Game)Sky/WeatherMapBlend.cs"                               Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WindBelts.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WindGusts.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/WindRound.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WindShadow.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WorldRadius.cs"                                   Module="sky" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/Measure.cs"               Module="sea" />
@@ -2373,6 +2378,7 @@
     <GameModuleFile Include="$(Game)Sound/CaveRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/CaveWays.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/CliffRecipes.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/GapRecipes.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeedRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeepRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/EarLevels.cs"                                   Module="sound" />

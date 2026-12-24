@@ -15,9 +15,9 @@ export function drawn(v, { out, size, frames }) {
   mkdirSync(out, { recursive: true });
   const folder = join(here, `build/spires-${process.pid}`), ground = `${folder}.f32`, clouded = v.land === 'great';
   try {
-    execFileSync(dotnet(), [tool, 'spires-land', folder, v.land, String(v.seed), ...at.map(String), ...(v.landing ? ['0', '-1', '0'] : [String(v.km + v.reach), '-1', '0'])]);
+    execFileSync(dotnet(), [tool, 'spires-land', folder, v.land, String(v.seed), ...at.map(String), ...(v.stands ? ['0', String(v.stands), '0'] : v.landing ? ['0', '-1', '0'] : [String(v.km + v.reach), '-1', '0']), ...(v.hour > 19 ? ['night'] : [])]);
     const said = JSON.parse(readFileSync(join(folder, 'land.json'), 'utf8'));
-    writeFileSync(join(folder, 'land.json'), JSON.stringify({ ...said, pitch: v.pitch }));
+    writeFileSync(join(folder, 'land.json'), JSON.stringify({ ...said, pitch: said.pitch ?? v.pitch }));
     const view = options(['--land', folder, '--out', join(out, `${v.name}.png`), '--hour', String(v.hour), '--weather', v.weather, '--fov', String(v.fov), '--fine', '1', '--size', size, '--frames', String(frames), '--foam', 'held', '--world', '2400']);
     if (clouded) {
       const humidity = /humidity=([\d.]+)/.exec(v.weather)[1];

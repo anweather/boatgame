@@ -3,6 +3,9 @@
   "wind": [-0.92, 0.39],
   "lights": {
     "morning": { "hour": 7.4, "weather": "humidity=0.4,wind=1.5" },
+    "first": { "hour": 6.45, "weather": "humidity=0.66,wind=1.5" },
+    "red": { "hour": 17.55, "weather": "humidity=0.5,wind=2" },
+    "night": { "hour": 20.5, "weather": "humidity=0.35,wind=1.5" },
     "noon": { "hour": 12, "weather": "humidity=0.5,wind=2.5" },
     "grey": { "hour": 11, "weather": "humidity=0.9,overcast=0.9,mid=0.3,wind=2.5" }
   },
@@ -11,7 +14,10 @@
     "8": { "km": 8, "pitch": 4, "fov": 26 },
     "2": { "km": 2, "pitch": 8, "fov": 50 },
     "0.3": { "km": 0.3, "pitch": 14, "fov": 70 },
-    "landing": { "landing": true, "pitch": 24, "fov": 74 }
+    "landing": { "landing": true, "pitch": 24, "fov": 74 },
+    "raft": { "stands": -2, "pitch": -10, "fov": 62 },
+    "stone": { "stands": -3, "pitch": -10, "fov": 66 },
+    "rope": { "stands": -4, "pitch": 10, "fov": 70 }
   },
   "sizes": {
     "great": { "seed": 406, "reach": 2.0, "25": { "pitch": 3, "fov": 22 }, "8": { "pitch": 9, "fov": 40 }, "2": { "pitch": 22, "fov": 72 }, "0.3": { "pitch": 30, "fov": 84 }, "landing": { "pitch": 34, "fov": 84 } },

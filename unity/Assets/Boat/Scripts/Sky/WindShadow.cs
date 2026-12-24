@@ -31,6 +31,8 @@ public sealed class WindShadow
     public int count;
     public Vector2 toward = Vector2.right;
     public float share = 1f, phaseLong, phaseFine;
+    public WindRound round;
+    double clock;
 
     readonly List<IslandSeen> found = new();
     readonly List<(float off, Hill hill)> near = new();
@@ -77,6 +79,7 @@ public sealed class WindShadow
     {
         toward = windToward.sqrMagnitude > 1e-6f ? windToward.normalized : Vector2.right;
         share = Mathf.Clamp01(ownShare);
+        clock = now;
         phaseLong = Phase(now, PatchLong);
         phaseFine = Phase(now, PatchFine);
         float strong = S(FallsFrom, FallsWhole, level);
@@ -156,7 +159,10 @@ public sealed class WindShadow
         float shade = share * (1f - open);
         float blown = (1f - shade) * (1f + share * Mathf.Min(beside, SqueezeMost)) * (1f + share * EdgeGusts * Mathf.Clamp(gust, -1f, 1f));
         blown = Mathf.Lerp(blown, Mathf.Max(blown, FallsStrength), share * falls);
-        return (blown, share * Mathf.Clamp(turn, -45f, 45f), shade);
+        turn = share * Mathf.Clamp(turn, -45f, 45f);
+        if (round == null) return (blown, turn, shade);
+        var (close, aside, still) = round.At(xz, toward, clock);
+        return (blown * Mathf.Lerp(1f, close, share), turn + share * aside, 1f - (1f - shade) * (1f - share * still));
     }
 
     public float Waves(Vector2 xz) => Mathf.Lerp(1f, WavesLeft, At(xz).shade / Depth);

@@ -454,6 +454,7 @@ public sealed class IslandPlan
         p.GridStep = stood.step;
         p.Landmark = stood.seenTo;
         p.planted = stood.planted;
+        if (stood.lamp is { } lamp) p.smoke = new IslandSmoke(Vector2.zero, 0f, 0f, 0f, 0f, false, new[] { lamp });
         return p;
     }
 
