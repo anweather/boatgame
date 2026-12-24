@@ -9,13 +9,14 @@ export class Solid {
     this.town = town;
     this.across = town.facts.cell;
     this.by = new Map();
-    this.wide = town.cells.filter((c) => !c.hour);
+    this.wide = [...town.cells.filter((c) => !c.hour), ...(town.flora?.cells ?? [])];
     this.seen = new Uint32Array(0);
     this.stamp = 0;
   }
 
   put(cell, laid) {
     if (cell.solid) return;
+    if (cell.flora) return this.binned(cell, this.town.flora.triangles(cell));
     const at = [];
     for (const l of laid) {
       const n = l.corners, u = new Uint16Array(l.bytes.buffer, l.bytes.byteOffset, n * 6), t = l.tri, [x, y, z] = l.from, v = new Float32Array(t.length * 3);
@@ -27,12 +28,17 @@ export class Solid {
       }
       at.push(v);
     }
-    const count = at.reduce((n, v) => n + v.length, 0), all = new Float32Array(count), bins = new Map();
+    const all = new Float32Array(at.reduce((n, v) => n + v.length, 0));
     let o = 0;
     for (const v of at) {
       all.set(v, o);
       o += v.length;
     }
+    this.binned(cell, all);
+  }
+
+  binned(cell, all) {
+    const count = all.length, bins = new Map();
     for (let t = 0; t < count; t += 9) {
       if (thin(all, t)) continue;
       const x0 = Math.floor(Math.min(all[t], all[t + 3], all[t + 6]) / Bin), x1 = Math.floor(Math.max(all[t], all[t + 3], all[t + 6]) / Bin), z0 = Math.floor(Math.min(all[t + 2], all[t + 5], all[t + 8]) / Bin), z1 = Math.floor(Math.max(all[t + 2], all[t + 5], all[t + 8]) / Bin);
@@ -83,6 +89,16 @@ export class Solid {
     return best;
   }
 
+  between(a, b) {
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], long = Math.hypot(d[0], d[2]), n = Math.max(1, Math.ceil(long / 0.5)), lo = Math.min(a[1], b[1]), hi = Math.max(a[1], b[1]);
+    let met = false;
+    for (let i = 0; i <= n && !met; i++) {
+      const u = i / n;
+      this.each(a[0] + d[0] * u, a[2] + d[2] * u, 0.26, lo, hi, (all, t) => (met ||= pierced(all, t, a, d)));
+    }
+    return met;
+  }
+
   under(x, z, from, to) {
     let best = Infinity;
     this.each(x, z, 0.01, from, to, (a, t) => {
@@ -91,6 +107,16 @@ export class Solid {
     });
     return best;
   }
+}
+
+function pierced(m, t, a, d) {
+  const e1x = m[t + 3] - m[t], e1y = m[t + 4] - m[t + 1], e1z = m[t + 5] - m[t + 2], e2x = m[t + 6] - m[t], e2y = m[t + 7] - m[t + 1], e2z = m[t + 8] - m[t + 2];
+  const px = d[1] * e2z - d[2] * e2y, py = d[2] * e2x - d[0] * e2z, pz = d[0] * e2y - d[1] * e2x, det = e1x * px + e1y * py + e1z * pz;
+  if (Math.abs(det) < 1e-9) return false;
+  const sx = a[0] - m[t], sy = a[1] - m[t + 1], sz = a[2] - m[t + 2], u = (sx * px + sy * py + sz * pz) / det;
+  if (u < 0 || u > 1) return false;
+  const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (d[0] * qx + d[1] * qy + d[2] * qz) / det, k = (e2x * qx + e2y * qy + e2z * qz) / det;
+  return v >= 0 && u + v <= 1 && k > 0.02 && k < 0.98;
 }
 
 function thin(a, t) {
@@ -146,8 +172,9 @@ export class Body {
   }
 
   set(x, y, z) {
+    y ??= Math.max(this.ground(x, z), this.water) + 2.5;
     const floor = this.floor(x, z, y + 1.2);
-    this.at = [x, Math.abs(floor - y) < 2.5 ? floor : y, z];
+    this.at = [x, Math.abs(floor - y) < 2.51 ? floor : y, z];
     this.up = 0;
     this.kept = [...this.at];
     this.home ??= [...this.at];
@@ -308,5 +335,36 @@ export class Body {
     this.up = 0;
     this.stands = true;
     this.swims = false;
+  }
+}
+
+export class Ladder {
+  constructor(ladder, down) {
+    Object.assign(this, { ladder, u: down ? 1 : 0, way: down ? -1 : 1, long: Math.hypot(...ladder.head.map((v, i) => v - ladder.foot[i])) });
+  }
+
+  static met(ladders, body, dx, dz) {
+    const far = Math.hypot(dx, dz), [x, y, z] = body.at;
+    if (far < 1e-6) return null;
+    const toward = (a, b, r) => Math.hypot(a[0] - x, a[2] - z) < r && ((b[0] - x) * dx + (b[2] - z) * dz) / far > 0.35 * Math.hypot(b[0] - x, b[2] - z);
+    for (const l of ladders ?? []) {
+      if (body.stands && Math.abs(y - l.stand[1]) < 0.7 && toward(l.stand, l.foot, 0.75)) return new Ladder(l, false);
+      if (body.swims && Math.abs(l.foot[1] - body.water) < 1 && Math.hypot(l.foot[0] - x, l.foot[2] - z) < 0.9) return new Ladder(l, false);
+      if (body.stands && Math.abs(y - l.top[1]) < 0.5 && toward(l.top, l.head, 0.6)) return new Ladder(l, true);
+    }
+    return null;
+  }
+
+  step(dt, ahead, body) {
+    const { ladder: l } = this;
+    this.u += (this.way * ahead * dt * 1.15) / this.long;
+    const end = this.u > 1 ? l.top : this.u < 0 ? l.stand : null;
+    if (end) {
+      body.set(end[0], end[1] + 0.2, end[2]);
+      return true;
+    }
+    body.at = l.foot.map((v, i) => v + (l.head[i] - v) * this.u);
+    Object.assign(body, { up: 0, stands: true, swims: false });
+    return false;
   }
 }

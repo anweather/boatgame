@@ -664,7 +664,7 @@ public sealed class SlipInPlay : MonoBehaviour
         wright ??= new Person { town = new TalkTown { seed = 1655, place = 7, voice = "chalk", name = at.Plan.name }, index = 3, age = AgeBand.Old };
         var spokenLine = new TalkLine { who = wright, words = line, kind = TalkKind.Greeting, moment = (long)GameClock.World };
         var beats = Murmur.Said(spokenLine);
-        said = new TalkShown.Spoken { person = 0, to = 0, line = spokenLine, beats = beats, mouth = TalkHum.Mouthed(beats), from = GameClock.Time, seconds = Murmur.Seconds(beats) + 3f, read = true };
+        said = new TalkShown.Spoken { person = 0, to = 0, line = spokenLine, beats = beats, mouth = TalkHum.Mouthed(beats), from = GameClock.Time, seconds = Murmur.Seconds(beats) + 3f, read = true, moment = moment == SlipMoment.Paid && CrewBook.Here.Yard is { Next: null } ? SpecialMoment.ShipPaidFor : SpecialMoment.None };
         Hums.Said(TalkHum.Of(spokenLine, TalkHum.MouthOf(wright, null)), Mouth, 0f);
         Debug.Log("SLIP the wright: " + line);
     }

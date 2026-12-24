@@ -16,7 +16,11 @@ public sealed class HomeVillageWorks : VillageLayer
     int lamps;
     public const int LampsOut = 16;
 
-    HomeVillageWorks(HomeVillagePlan plan, HomeStorm storm, IReadOnlyList<HomeShore> shore = null) : base(plan) => (this.storm, this.shore) = (storm ?? HomeStorm.Calm, shore ?? plan.shore);
+    HomeVillageWorks(HomeVillagePlan plan, HomeStorm storm, IReadOnlyList<HomeShore> shore = null) : base(plan)
+    {
+        this.storm = storm ?? HomeStorm.Calm;
+        this.shore = shore ?? plan.shore;
+    }
 
     public static List<(KitRecipe recipe, Vector3 corner, float turn)> Of(HomeVillagePlan plan, HomeStorm storm = null, IReadOnlyList<HomeShore> shore = null)
     {
@@ -183,11 +187,14 @@ public sealed class HomeVillageWorks : VillageLayer
             foreach (float z in new[] { -1.35f, 1.35f }) HomeParts.Bar(r, CityLooks.Drift, at + new Vector3(x, H(StallAt.x + x, StallAt.y + z) - at.y - 0.3f, z), at + new Vector3(x, 2.25f, z), 0.14f);
         for (int k = 0; k < 4; k++) StiltParts.Slat(r, CityLooks.Drift, at + new Vector3(-0.95f + 0.2f * k, 0.8f, -1.5f), at + new Vector3(-0.95f + 0.2f * k, 0.8f, 1.5f), 0.19f, 0.06f, Vector3.up);
         LittleRoof(r, at + Vector3.up * 2.3f, 90f, 1.95f, 1.5f, 1.25f, 6);
-        if (!Traded && Out(HomeStorm.StallGoods, 0, 12)) HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, -1.05f), 0.46f, 0.24f, CityLooks.Saffron, 7);
-        if (!Traded && Out(HomeStorm.StallGoods, 1, 12)) HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, -0.42f), 0.46f, 0.24f, CityLooks.LeafLight, 8);
-        if (!Traded && Out(HomeStorm.StallGoods, 2, 12)) HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, 0.2f), 0.46f, 0.24f, CityLooks.Coral, 9);
-        for (int k = 0; k < 3; k++) if (!Traded && Out(HomeStorm.StallGoods, 3, 12)) HomeParts.Bar(r, k == 1 ? CityLooks.Saffron : CityLooks.Pandanus, at + new Vector3(-0.85f + 0.2f * k, 0.93f, 0.65f), at + new Vector3(-0.85f + 0.2f * k, 0.93f, 1.35f), 0.19f);
-        if (!Traded && Out(HomeStorm.StallGoods, 4, 12)) HomeParts.Coconuts(r, at + new Vector3(-1.45f, 0f, -1.1f), 11, 5);
+        if (!Traded)
+        {
+            if (Out(HomeStorm.StallGoods, 0, 12)) HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, -1.05f), 0.46f, 0.24f, CityLooks.Saffron, 7);
+            if (Out(HomeStorm.StallGoods, 1, 12)) HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, -0.42f), 0.46f, 0.24f, CityLooks.LeafLight, 8);
+            if (Out(HomeStorm.StallGoods, 2, 12)) HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, 0.2f), 0.46f, 0.24f, CityLooks.Coral, 9);
+            for (int k = 0; k < 3; k++) if (Out(HomeStorm.StallGoods, 3, 12)) HomeParts.Bar(r, k == 1 ? CityLooks.Saffron : CityLooks.Pandanus, at + new Vector3(-0.85f + 0.2f * k, 0.93f, 0.65f), at + new Vector3(-0.85f + 0.2f * k, 0.93f, 1.35f), 0.19f);
+            if (Out(HomeStorm.StallGoods, 4, 12)) HomeParts.Coconuts(r, at + new Vector3(-1.45f, 0f, -1.1f), 11, 5);
+        }
         if (Out(HomeStorm.StallGoods, 5, 12)) HomeParts.Jar(r, at + new Vector3(0.5f, 0f, -0.9f), 0.5f, 0.7f, CityLooks.OldPlait, 6);
         for (int k = 0; k < 4; k += Traded ? 3 : 1) if (Out(HomeStorm.StallGoods, 2 * k + 1, 12)) StiltParts.Hung(r, at + new Vector3(-0.98f, 2.15f, -1.2f + 0.62f * k), at + new Vector3(-0.98f, 2.15f, -0.75f + 0.62f * k), 0.42f, k % 2 == 0 ? CityLooks.Indigo : CityLooks.Saffron, k, 0.02f, 3);
         if (Out(HomeStorm.Lamps, lamps++, LampsOut)) HomeParts.Lamp(r, at + new Vector3(-0.8f, 2.3f, 0f), 0.35f, 8, 1.1f);

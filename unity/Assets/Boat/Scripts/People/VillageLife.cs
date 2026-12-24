@@ -390,15 +390,7 @@ public sealed class VillageLife
 
     static Vector3 Along(LiveStay s, float metres, out Vector2 way)
     {
-        int lo = 0, hi = s.along.Length - 1;
-        metres = Mathf.Clamp(metres, 0f, s.Metres);
-        while (hi - lo > 1)
-        {
-            int mid = (lo + hi) / 2;
-            if (s.along[mid] <= metres) lo = mid;
-            else hi = mid;
-        }
-        float len = s.along[hi] - s.along[lo], u = len > 1e-5f ? (metres - s.along[lo]) / len : 0f;
+        var (lo, u) = WalkedLine.At(s.along, Mathf.Clamp(metres, 0f, s.Metres));
         Vector2 Heads(int i)
         {
             i = Mathf.Clamp(i, 0, s.path.Length - 2);
@@ -407,7 +399,7 @@ public sealed class VillageLife
         }
         way = u < 0.5f ? Vector2.Lerp(Heads(lo - 1), Heads(lo), 0.5f + u) : Vector2.Lerp(Heads(lo), Heads(lo + 1), u - 0.5f);
         if (way.sqrMagnitude < 1e-6f) way = Heads(lo);
-        return Vector3.Lerp(s.path[lo], s.path[hi], u);
+        return Vector3.Lerp(s.path[lo], s.path[Mathf.Min(lo + 1, s.path.Length - 1)], u);
     }
 
     Vector3? Looks(LivePerson p, LiveNow n, float t)

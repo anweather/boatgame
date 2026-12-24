@@ -13,6 +13,9 @@ holding its code, its shaders (`Shaders/`), its scene parts (`Editor/`) and a
 `Scripts/Sea/`, `Sky/`, `Far/` and `Air/` keep their longer detail in `docs/`
 beside this file.
 
+**Some rules run on the walking page too** (`Murmur`, `TownHearing`, `WordsLaid`, `WordsRoom`, `SolidFolk`, `FolkManners`, `WalkedLine`): after changing
+one, `node tools/walk-code/make.mjs`; how to write a rule for both, and turn its numbers by hand: `../docs/work/one-set-of-rules.md`.
+
 ## Where things are
 
 | Folder | What lives there | Detail |

@@ -102,6 +102,12 @@ public static class TradePlaces
         return at;
     }
 
+    public static Vector3 BoughtAt(TradeMat trading)
+    {
+        var at = trading.middle + new Vector3(-trading.wide * 0.5f - 0.38f, 0f, 0.05f);
+        return at + Vector3.up * (trading.Up(at.x, at.z) + 0.14f);
+    }
+
     public static Vector3 HandedAt(TradeMat giving)
     {
         var at = giving.middle + new Vector3(0.62f, 0f, 0.3f);

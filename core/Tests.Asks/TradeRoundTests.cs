@@ -203,7 +203,7 @@ public class TradeRoundTests
         var deed = new TradeDeed(TradeAct.Sell, 1, "woven sail", 2, 48, 3, 1);
         Assert.IsTrue(TradeDeed.Open(deed.Pack(), out var back));
         Assert.AreEqual(deed, back);
-        foreach (string broken in new[] { null, "", "9 1 1 1 1 0 x", "2 1 1 1 1 5 x", "2 1 one 1 1 0 x", "2 1" }) Assert.IsFalse(TradeDeed.Open(broken, out _), broken);
+        foreach (string broken in new[] { null, "", "99 1 1 1 1 0 x", "2 1 1 1 1 5 x", "2 1 one 1 1 0 x", "2 1" }) Assert.IsFalse(TradeDeed.Open(broken, out _), broken);
     }
 
     [Test]

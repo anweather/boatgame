@@ -460,7 +460,7 @@ public sealed class HomeVillageAfter : VillageLayer
     {
         var t = HomeVillageWorks.Tree;
         var foot = G(t.x, t.y);
-        var (recipe, _) = HomeFlameTree.Make(p => H(t.x + p.x, t.y + p.y) - foot.y, null, blows);
+        var (recipe, _) = HomeFlameTree.Make(p => H(t.x + p.x, t.y + p.y) - foot.y, stripped: blows);
         var world = site.At(t.x, t.y);
         all.Add((recipe, new Vector3(world.x, foot.y, world.y), site.Facing));
         clear.Take(t, 1.9f);

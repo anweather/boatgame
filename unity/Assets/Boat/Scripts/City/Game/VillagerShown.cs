@@ -15,6 +15,9 @@ public sealed class VillagerShown
     readonly Texture2D colours, wetColours;
     bool wet;
     readonly int seated;
+    bool headless;
+
+    public const float EyeIn = 0.35f, EyeOut = 0.39f;
 
     public LiveNow Now => live.Now;
     public PersonPose Pose => live.pose;
@@ -109,6 +112,16 @@ public sealed class VillagerShown
 
     public Vector3 Mouth => body.transform.position + body.transform.rotation * live.pose.EyesAt;
 
+    public (Vector3 at, Vector3 up, Vector3 ahead) Palm
+    {
+        get
+        {
+            var hand = live.pose.whole[PersonBones.Hand(1)];
+            var turn = body.transform.rotation;
+            return (body.transform.position + turn * live.pose.PalmAt(1), turn * (hand * live.pose.frame.faces[1]), turn * (hand * live.pose.frame.points[1]));
+        }
+    }
+
     public void Step(LiveNow now, float t, float dt, Vector3 player, bool hat, float? voice = null, WayAside aside = default, Vector3? child = null)
     {
         if (!live.Step(now, t, dt, player, voice, aside, child)) return;
@@ -128,7 +141,9 @@ public sealed class VillagerShown
         if (seated >= 0) pieces[1].SetBlendShapeWeight(seated, PersonShape.SeatedShare(live.pose) * 100f);
         int under = pieces[0].sharedMesh.GetBlendShapeIndex(PersonShape.UnderHat);
         if (under >= 0) pieces[0].SetBlendShapeWeight(under, hat ? 100f : 0f);
-        pieces[2].enabled = hat;
+        bool inside = (Mouth - player).sqrMagnitude < (headless ? EyeOut * EyeOut : EyeIn * EyeIn);
+        if (inside != headless) pieces[0].enabled = !(headless = inside);
+        pieces[2].enabled = hat && !inside;
     }
 
     public void Dispose()

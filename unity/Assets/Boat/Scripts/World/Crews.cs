@@ -17,6 +17,9 @@ public interface IHere
     float ArmsReach { get; }
     Vector3? LooseAt { get; set; }
     void Touch(Transform on, Vector3 local, float seconds);
+    int PurseHand { get; set; }
+    bool PurseReach { get; set; }
+    bool Hips(out Vector3 at, out Quaternion facing);
 }
 
 public interface IShared
@@ -38,6 +41,9 @@ public interface IShared
     bool IsOwnedByServer { get; }
     bool HandRaised { get; }
     bool HandHeldOut { get; }
+    int PurseHand { get; }
+    Vector3 Palm(int hand, out Vector3 facing);
+    bool Hips(out Vector3 at, out Quaternion facing);
 }
 
 public static class Crews

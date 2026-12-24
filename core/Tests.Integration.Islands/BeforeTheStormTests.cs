@@ -26,13 +26,20 @@ public class BeforeTheStormTests
     static HomeVillageAlive Alive(HomeVillagePlan p, HomeStormDue d) => HomeVillageAlive.Of(p, HomeVillageAlive.Crowd(TalkTowns.Home(p, null), p), rows, frames, 3, null, d);
 
     [OneTimeTearDown]
-    public void Left() => HomeVillageLaid.Made = wasMade;
+    public void Left()
+    {
+        HomeVillageLaid.Made = wasMade;
+        IslandWorld.Use(wasWorld);
+    }
+
+    static IslandWorld wasWorld;
 
     [OneTimeSetUp]
     public void Made()
     {
         wasMade = HomeVillageLaid.Made;
         HomeVillageLaid.Made = true;
+        wasWorld = IslandWorld.Use(new IslandWorld(IslandWorld.Current.Options));
         rows = new PeopleRows(People("people.txt"), People("parts.txt"));
         frames = PersonFrame.Read(People("bodies.txt"));
         plan = HomeVillageLaid.PlanOf(IslandPlan.Home(1));

@@ -76,7 +76,7 @@ public sealed class HomeStormShown : MonoBehaviour
         }
         var up = StormOverHome.HauledUp(plan);
         between[0] = new Set();
-        foreach (var (recipe, corner, turn) in HomeVillageWorks.Of(plan, null, up))
+        foreach (var (recipe, corner, turn) in HomeVillageWorks.Of(plan, HomeStorm.Calm, up))
         {
             if (HomeVillageMadeShown.KeptByTheVillage.Contains(recipe.type)) continue;
             var way = Quaternion.Euler(0f, turn, 0f);
@@ -111,7 +111,11 @@ public sealed class HomeStormShown : MonoBehaviour
 
     IEnumerator Drawn()
     {
-        var making = Task.Run(Make);
+        var making = Task.Run(() => HomeVillageMade.In(HomeStorm.Calm, () =>
+        {
+            Make();
+            return true;
+        }));
         while (!making.IsCompleted) yield return null;
         if (making.IsFaulted)
         {
@@ -191,6 +195,7 @@ public sealed class HomeStormShown : MonoBehaviour
         {
             instead = true;
             fromAfar.gameObject.SetActive(true);
+            WeathersAside(true);
             village.Without(gone, transform);
         }
         float share = 1f - Mathf.Clamp01((since - hauls) / HomeStormLife.HaulsFor);
@@ -218,6 +223,11 @@ public sealed class HomeStormShown : MonoBehaviour
         if (now == 0 || !GameClock.Reached(nextFell)) return;
         nextFell = GameClock.Next(FellsEvery);
         Fell(since);
+    }
+
+    void WeathersAside(bool on)
+    {
+        if (village.GetComponentInChildren<HomeVillageWeatherShown>(true) is { } usual) usual.StandsAside(on);
     }
 
     static void Active(Transform t, bool on)
@@ -248,6 +258,7 @@ public sealed class HomeStormShown : MonoBehaviour
             if (solid != null) solid.enabled = true;
         if (deck != null && deckWas != null) deck.sharedMesh = deckWas;
         foreach (var t in gone) Active(t, true);
+        if (village != null) WeathersAside(false);
         if (lamps != null) Active(lamps, true);
         if (instead && village != null) village.MergedAgain(transform);
         if (deckOpen != null) Destroy(deckOpen);

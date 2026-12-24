@@ -43,6 +43,7 @@ public class ShipAtCities : MonoBehaviour
     {
         using var cost = Cost.Of("ShipAtCities.Update");
         Lay();
+        Says();
         if (!GameClock.Reached(next)) return;
         next = GameClock.Next(LooksEvery);
         var city = Here;
@@ -53,7 +54,45 @@ public class ShipAtCities : MonoBehaviour
             return;
         }
         Call(city);
-        if (!SlipLaid.On) Build(city, story);
+        if (SlipLaid.On) return;
+        Build(city, story);
+        Special(city, story);
+    }
+
+    int paid = -1;
+    string named;
+    TalkShown.Spoken said;
+    WordsShown words;
+    Vector3 speaks;
+
+    void Special(CityScene city, ShipStory story)
+    {
+        int now = CrewBook.Here.PiecesPaid;
+        bool whole = paid >= 0 && paid < now && CrewBook.Here.Yard is { Next: null }, renamed = named != null && named != story.Name;
+        (paid, named) = (now, story.Name);
+        if (!whole && !renamed || slip == null || WordsShown.Letters == null) return;
+        var wright = new Person { town = new TalkTown { seed = 0, place = 0, voice = city.theme }, index = 0, name = "The wright" };
+        var thanks = wright.CityVoice.thanks;
+        string word = renamed || thanks == null || thanks.Length == 0 ? story.Name : thanks[0];
+        var line = new TalkLine { kind = TalkKind.Own, who = wright, moment = paid, words = word };
+        var beats = Murmur.Said(line);
+        said = new TalkShown.Spoken { line = line, beats = beats, mouth = new List<VoiceBeat>(), from = GameClock.Time, seconds = Murmur.Seconds(beats), read = true, moment = renamed ? SpecialMoment.ShipNamed : SpecialMoment.ShipPaidFor };
+        speaks = slip.position + Vector3.up * 1.6f;
+    }
+
+    void Says()
+    {
+        if (said == null || Camera.main == null) return;
+        float t = GameClock.Time, shown = TalkShown.StillRead(said, t, false);
+        var eye = Camera.main.transform;
+        if (shown <= 0f)
+        {
+            words?.Dispose();
+            (said, words) = (null, null);
+            return;
+        }
+        words ??= new WordsShown(WordsShown.Letters);
+        words.Draw(new[] { (said, shown) }, t, _ => speaks, eye.position, eye.forward);
     }
 
     static void Call(CityScene city)

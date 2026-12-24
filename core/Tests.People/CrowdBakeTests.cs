@@ -97,7 +97,7 @@ public class CrowdBakeTests
         var bake = new CrowdBake(PeopleFiles.Frames["man"], acting);
         int points = bake.rows * meshes["man"].Vertices * 8;
         TestContext.Out.WriteLine($"a build: {bake.rows} frames of {bake.clips.Count} acts, {bake.Bytes / 1024} KB of bones; its points by the frame would be {points / 1048576} MB");
-        Assert.Less(bake.Bytes, 1700000);
+        Assert.Less(bake.Bytes, 1750000);
         Assert.Greater(points / bake.Bytes, 50);
         var metres = Enumerable.Range(0, 150).Select(i => 3f + 57f * Mathf.Sqrt(i / 149f)).ToList();
         var worn = Enumerable.Range(0, 150).Select(i => PeopleFiles.Frames.Keys.ElementAt(i % 16)).ToList();

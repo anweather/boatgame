@@ -3,15 +3,17 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Body, Solid } from './page/body.js';
-import { opened } from './page/town.js';
+import { opened, unzipped } from './page/town.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), Stride = 0.25;
 
 export async function townOf(key, out = join(here, 'out')) {
   const folder = join(out, key);
   if (!existsSync(folder)) return null;
-  const files = readdirSync(folder).filter((f) => f.endsWith('.json')).sort((a, b) => parseInt(a) - parseInt(b));
-  return opened(files.map((f) => JSON.parse(readFileSync(join(folder, f), 'utf8'))));
+  const all = readdirSync(folder), texts = (start) => Array.from({ length: all.filter((f) => new RegExp(`^${start}\\d+\\.json$`).test(f)).length }, (_, i) => JSON.parse(readFileSync(join(folder, `${start}${i}.json`), 'utf8')));
+  const town = await opened(texts('')), later = texts('later-');
+  if (later.length) town.more(await unzipped(later));
+  return town;
 }
 
 export function bodyIn(town) {
@@ -19,7 +21,7 @@ export function bodyIn(town) {
   body.ready = () => {
     for (const c of solid.near(body.at[0], body.at[2], 2)) if (!c.solid) solid.put(c, [town.lay(c, 0), town.lay(c, 0, true)]);
   };
-  body.at = [x, up, z];
+  body.at = [x, up ?? 3, z];
   body.ready();
   body.set(x, up, z);
   return body;
@@ -128,7 +130,7 @@ async function main() {
   if (!town) throw new Error('make the page first: node tools/walk-page/make.mjs');
   const body = bodyIn(town), from = [...body.at], began = Date.now();
   const homes = places[0] === 'homes', angle = (p) => Math.atan2(p[0] - from[0], p[2] - from[2]), nameOf = (at) => town.facts.names.map((n) => [Math.hypot(n.at[0] - at[0], n.at[2] - at[2]) + Math.abs(n.at[1] - at[1]) * 0.3, n.name]).sort((a, b) => a[0] - b[0])[0][1];
-  let goals = homes ? town.facts.rooms.map((r) => ({ name: nameOf(r.at), at: r.at })).sort((a, b) => angle(a.at) - angle(b.at)) : places.map((p) => ({ name: p, at: p.split(',').map(Number) }));
+  let goals = homes ? (town.facts.rooms.length ? town.facts.rooms.map((r) => ({ name: nameOf(r.at), at: r.at })) : town.facts.names).sort((a, b) => angle(a.at) - angle(b.at)) : places.map((p) => ({ name: p, at: p.split(',').map(Number) }));
   if (homes && places[1]) goals = goals.slice(Math.floor((goals.length * places[1]) / places[2]), Math.floor((goals.length * (Number(places[1]) + 1)) / places[2]));
   goals.sort((a, b) => Math.hypot(a.at[0] - from[0], a.at[2] - from[2]) - Math.hypot(b.at[0] - from[0], b.at[2] - from[2]));
   const been = [from], off = (p, g) => Math.hypot(p[0] - g[0], p[2] - g[2]) + 3 * Math.abs(p[1] - g[1]);

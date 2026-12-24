@@ -340,7 +340,7 @@ public partial class Village : MonoBehaviour
         for (int i = 0; i < hearths.Count; i++)
         {
             var (light, flames, size) = hearths[i];
-            bool burning = VillageLights.Lit(hour) && (HearthBurns == null || HearthBurns(flames.transform.position));
+            bool burning = (VillageLights.Lit(hour) || InFog) && (HearthBurns == null || HearthBurns(flames.transform.position));
             if (burning != flames.isEmitting)
             {
                 if (burning) flames.Play();

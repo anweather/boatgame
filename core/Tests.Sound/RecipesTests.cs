@@ -15,6 +15,24 @@ public class RecipesTests
     }
 
     [Test]
+    public void OneCoinFiveCoinsAndAPourAreToldApartByHowLongTheyRing()
+    {
+        float Rings(string name)
+        {
+            var clip = System.Array.Find(AskedRecipes.All, r => r.recipe.name == name).recipe.Once();
+            float most = 0f, last = 0f;
+            foreach (float v in clip) most = UnityEngine.Mathf.Max(most, UnityEngine.Mathf.Abs(v));
+            for (int k = 0; k < clip.Length; k++)
+                if (UnityEngine.Mathf.Abs(clip[k]) > most * 0.12f) last = k / (float)Noise.Rate;
+            return last;
+        }
+        float one = Rings("Coins: one"), five = Rings("Coins: five"), poured = Rings("Coins: poured");
+        TestContext.Out?.WriteLine($"one {one:0.00} s, five {five:0.00} s, poured {poured:0.00} s");
+        Assert.Greater(five, one * 1.4f);
+        Assert.Greater(poured, five * 1.7f);
+    }
+
+    [Test]
     public void EveryRecipeIsTheSameEachTimeAndAsLongAsItSays()
     {
         int n = 0;
@@ -32,7 +50,7 @@ public class RecipesTests
             Assert.AreEqual(Noise.Top, peak, 1e-4f, r.name);
             n++;
         }
-        Assert.AreEqual(8 + 14 + 21 + 7 + 38 + 8 + 22, n);
+        Assert.AreEqual(8 + 14 + 21 + 7 + 45 + 8 + 22, n);
     }
 
     [Test]

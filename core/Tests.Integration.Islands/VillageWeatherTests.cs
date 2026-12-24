@@ -27,12 +27,19 @@ public class VillageWeatherTests
     {
         wasMade = HomeVillageLaid.Made;
         HomeVillageLaid.Made = true;
+        wasWorld = IslandWorld.Use(new IslandWorld(IslandWorld.Current.Options));
         rows = new PeopleRows(People("people.txt"), People("parts.txt"));
         frames = PersonFrame.Read(People("bodies.txt"));
     }
 
     [OneTimeTearDown]
-    public void Left() => HomeVillageLaid.Made = wasMade;
+    public void Left()
+    {
+        HomeVillageLaid.Made = wasMade;
+        IslandWorld.Use(wasWorld);
+    }
+
+    static IslandWorld wasWorld;
 
     static LiveVillage Village(string which, HomeStormDue due = null)
     {

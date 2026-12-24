@@ -165,6 +165,7 @@ public static class Program
             ask.lived = FolkLaid.Lived(ask.hour, ask.storm, weather);
         ask.hovers = set["hovers"].Any();
         ask.thin = set["thin"].Any();
+        ask.afar = set["afar"].Any();
         ask.trodden = set["trodden"].Any();
         ask.trade = set["trade"].FirstOrDefault();
         ask.beasts = set["beasts"].FirstOrDefault();

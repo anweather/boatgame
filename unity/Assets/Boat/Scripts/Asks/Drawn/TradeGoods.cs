@@ -12,6 +12,8 @@ public static class TradeGoods
         _ => null,
     };
 
+    public static string HandedOf(LooseKind kind) => kind == LooseKind.Torch ? Errands.TorchGood : GoodOf(kind);
+
     public static string StepOf(LooseKind kind) => kind switch
     {
         LooseKind.RaftMat => RaftEarned.MatGood,

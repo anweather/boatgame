@@ -8,7 +8,7 @@
 - **Faces:** none filled by the game; the land hands in where flax grows (`AskPlaces.Of`'s function). **May reference:**
   `Boat.World`, `Boat.LandPlan` (where the islands are), `Boat.Goals`, `Boat.Chart` (what is sighted), `Boat.Kit` (the
   token's parts), `Boat.Materials` (`KitLook`, the parts' looks).
-- **Shaders:** none. **Tests:** `core/Tests.Asks/` (10 files). **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Asks/` (13 files). **Scene part:** none.
 - **Prove a change:** `dotnet test core/Tests.Asks core/Tests.Goals`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`;
   `dotnet run --project core/Islands -c Release -- home-board <folder> [seed] [days]` for the boards as a table and the tokens
   on a sheet, close up and as seen at 3 m; `... first-hour <folder>` for the first hour played by a crew of two, a line a deed.
@@ -36,7 +36,7 @@
   last piece; the evening; half of what home's chest has beside its promises at most); `TakeTheCloth(player)`. `GiftCloth` is its shape. A crew given to is
   vouched for: `BeginOnTheirWord(player, now)` (-1 for one that can pay), `yard.owed`, `SettleWithTheWright(player)`. The slip's bench calls these two
   (`SlipPay.OnTheirWord`, and coins laid there while something is owed settle it).
-- **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 4 (3 and the yard: jobs, trades, what lies given, the raft's steps, the gull's day, the near stall). About 1.4 KB. `Into`'s third word adds
+- **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 5 (4 the yard and the gift, 5 the hands' jobs and their givers' purses; a friend also hears which lids are up; before them jobs, trades, what lies given, the raft's steps, the gull's day, the near stall). About 1.4 KB. `Into`'s third word adds
   what lies on the mats, for a friend only.
 - **`AskToken`**: the numbers, `parts` (kit parts) and `discs` (each a part and its `CoinMetal`; draw it in `ColourOf`, the kit
   having no look for metal). It hangs from the origin, its face to +z, about 14 by 22 cm.
@@ -63,7 +63,16 @@
   chart's own `Landed` is called, `Look(now)` after each feed gives the deeds for `CrewAsks.Tell`, `ChartShown(place, now, out
   gave)` and `ChartPutAway()` for the chart held up at a board. `ShoreDrawn(island)` is what of a shore is drawn already.
 
+- **`HandAsks`** (`CrewAsks.hands`, #1567): the jobs people give from their own hands, never on the board. `Lay(day, asks)` once a day keeps those whose pay
+  is, or can be put, in their giver's own purse (`Purse(person)`); `Of(person)`, `Take`, `GiveUp`, `Wants`, `Give(person, good, gotAt, now)`, `Pay(ask, player)`,
+  `Gift(person, player)`. Which asks, and in whose words, is `../Talk/Errands`. An id is `hand/<day>/<person>` (`HandAsks.PersonOf`).
+- **By hand** (#1563): `OpenHand` (the hand that has the purse out), `CrewHoards.FromPalm`, `IntoBox`, `FromBox`, `Lid` (boxes 1 the chest, 2 the strongbox; both
+  shut give and take nothing), `open` (whose purse lies open, play's to fill on the host). `TradeAct.Lid` to `Hand` are their deeds. `PurseThings` draws a purse,
+  a palm's coins (`InPalm`: rows of five, so nine are counted) and a chest.
+
 ## Gotchas
+
+- **`CrewAsks.Coins` counts the villagers' purses too**; `CrewHoards.Kept()` does not, for no hand of the crew's reaches into them.
 
 - **The chart cannot tell a second landing** (a side landed on stays so), and a find or a race ends with a landing at home: so
   `ChartDeeds.Landed` is told, not read off the chart.
@@ -90,6 +99,5 @@
   every fetch off the board. The stall's task (#1564) hands in what the stall has for sale.
 - **Home runs out of spare coins** in 14 to 16 game days if a crew does all it can without a voyage, 7 to 10 if it does every
   ask, spending nothing (seeds 1 to 5): the stall (#1564) brings them back. `ReserveMilli` (250) is for until then.
-- **A purse is one player's**: until a handful can be passed over (#1563), a crew that splits its tokens between two hands saves up twice as long.
 - **`KitRecipe.Add` lifts what lies just under 0** (`Settles`); a mat's ground falls below its frame's foot, so `TradeThings` lays by `Solid`.
 - **The near village's coins join the crew's when its stall first stands** (`OpenNear`), so `CrewAsks.Coins` jumps once, then never.
