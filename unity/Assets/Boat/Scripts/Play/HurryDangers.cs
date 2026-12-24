@@ -13,7 +13,6 @@ public sealed class HurryDangers
     readonly List<IceDrift.Piece> found = new();
     int seed;
 
-    public Vector2 LookedFrom { get; private set; }
     public Vector2 LookedAlong { get; private set; }
 
     public void Look(int seed, Vector2 at, float far, double world) => Look(seed, at, Vector2.zero, far, world);
@@ -23,7 +22,6 @@ public sealed class HurryDangers
     public void Look(int seed, Vector2 at, Vector2 along, float far, double world)
     {
         this.seed = seed;
-        LookedFrom = at;
         LookedAlong = along.sqrMagnitude > 1e-6f ? along.normalized : Vector2.zero;
         Ice.Clear();
         float reach = far + LooksBeyond;

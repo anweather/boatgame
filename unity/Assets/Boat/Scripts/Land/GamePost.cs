@@ -6,7 +6,7 @@ using UnityEngine;
 public class GamePost : MonoBehaviour
 {
     public const float Reach = 1.6f, Round = 0.4f, StrikeWithin = GamePostHand.StrikeWithin, SendsEvery = 2f, StrikeHeard = 150f, KnockLevel = 0.8f, LaterFor = 60f;
-    public const float RibbonLong = GamePostState.RibbonLong, RibbonWide = GamePostState.RibbonWide, RibbonsApart = GamePostState.RibbonsApart, NotchApart = GamePostState.NotchApart;
+    public const float RibbonLong = GamePostState.RibbonLong, RibbonWide = GamePostState.RibbonWide;
 
     public static readonly List<GamePost> All = new();
 

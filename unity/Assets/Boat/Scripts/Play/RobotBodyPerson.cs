@@ -31,8 +31,6 @@ public partial class RobotBody
 
     float SeatLowest => AsPerson ? PlayerFigures.Seat(Figure.model) : SeatedHipsLowest;
 
-    public void Grasps(int hand, Grasp what) => asked[hand] = what;
-
     public void GraspsHandle(int hand, Handle h, Vector3 across)
     {
         if (!AsPerson) return;

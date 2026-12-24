@@ -202,7 +202,6 @@ public sealed partial class CliffRockStep : RaisingStep
             c.solid.enabled = false;
             island.colliders.Add(c.solid);
             c.ready = true;
-            g.fineMade++;
         }
     }
 
@@ -246,14 +245,6 @@ public sealed partial class CliffRockStep : RaisingStep
         if (c.solid != null) island.colliders.Remove(c.solid);
         if (c.part != null) RaisedIsland.Destroy(c.part.gameObject);
         RaisedIsland.Destroy(c.mesh);
-    }
-
-    public static int FineShown(RaisedIsland island)
-    {
-        int n = 0;
-        foreach (var c in island.Of<Made>().fine.Values)
-            if (c.part != null && c.part.enabled) n++;
-        return n;
     }
 
     public override void Drop(RaisedIsland island)

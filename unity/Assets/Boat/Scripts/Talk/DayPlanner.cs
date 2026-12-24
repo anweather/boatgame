@@ -107,7 +107,7 @@ public static class DayPlanner
         float sh = ps.slotHours;
         var w = new Want[n];
         var result = new PersonDay { who = p, day = day, thrift = thrift };
-        var needs = Needs.Of(f, p, day, sky, stock);
+        var needs = Needs.Of(f, p, sky, stock);
         result.needs.AddRange(needs);
         int house = System.Math.Max(0, p.household);
         float U(int k) => Seeded.Unit(f.town.seed, f.town.place, p.index, Salt + day * 131 + k);

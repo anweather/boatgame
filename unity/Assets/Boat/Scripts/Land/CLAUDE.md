@@ -867,7 +867,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   height (the feet's ground: a bed lifted to the mat's top left the sleeper in the air and stood them up). `RestingPlaces.Of`
   adds them after the round huts' (`hut` numbered on from the round huts), and `Sailor.VillagePlaces` is made again once
   the homes are laid. `Village.HomeFires` lights a hearth in every round hut and each long house's hearth or lamp after
-  dark (`Village.HomeHearths`), seen through the doorways; `Village.Indoors` counts the rooms. Seen (PC Editor,
+  dark, seen through the doorways; `Village.Indoors` counts the rooms. Seen (PC Editor,
   2026-12-10, `resting.mjs --only places`): 21 beds, the long houses' 6 lain on with the eyes 0.42 to 0.43 m up.
 - **The homes' insides lit as rooms (C149, the user: insides "flat and one dimensional"):** once the village is merged
   (`VillageStandIns`), `Village.Roomed` gives every renderer under the village `IndoorLight.Roomed` and hands the kit's

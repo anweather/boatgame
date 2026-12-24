@@ -95,8 +95,6 @@ public class DockBell : MonoBehaviour
         StruckHere(Shared.Me, stamp);
     }
 
-    public void StruckHere() => StruckHere(Shared.Me, GameClock.Now);
-
     public void StruckHere(int player, double stamp)
     {
         var post = GamePost.RaceOn;
