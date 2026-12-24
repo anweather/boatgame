@@ -737,6 +737,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Trodden/HomeVillageTrodden.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Trodden/TroddenPlaces.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapCompany.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapCrowd.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapFolk.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapLanding.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapNet.cs"                  Module="islandmaker" />
