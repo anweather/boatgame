@@ -9,7 +9,7 @@ high, and the sea before their mouths is stained. How much, and for how long, fo
 | `one-side.jpg` | from 1.5 km: rained on all over; rained on at one side only, 2 minutes after |
 | `ford.jpg` | a broad island's stream before, and 10 minutes after the rain has gone |
 | `brown-fan.jpg` | the stain from a mast, and from 140 m up |
-| `evening-door.jpg` | the Evening Door in the great storm: only the lower halves show (below) |
+| `evening-door.jpg` | the Evening Door in the great storm, drawn before the last round: only the lower halves show (below) |
 
 The pictures take 18 minutes of full rain (the Door 38), a middling storm of ours. In the fan's picture the mouth was set by hand on the
 bench's rough outline of the island.
@@ -18,24 +18,29 @@ bench's rough outline of the island.
 
 Three strangers told nothing saw the island rained on at one side: **all three said rain, by the falls alone**, two would change course and
 the third might steer closer. All three told the island before from after. None could say how long ago better than "lately" or "some hours".
-Their complaints were taken up once: the falls were ruler-straight and alike, with no foot; the stream could be a dirt road. A fourth
-stranger then saw the second round: still rain, still "flat stripes with no spray", the stream now "a muddy river in flood, or possibly a
-track". **The stain is not told from a reef**: two steered round it as a shoal, one more thought mud or shoal.
+Their complaints were that the falls were ruler-straight and alike, the stream could be a dirt road, and the stain a reef; the curator's, that
+falls began in the middle of a wall, the stain was a carpet and the ford a cloth.
+
+After that every fall comes from the rim, wanders and spreads at its foot; the stain is a tongue pulled aside by the drift, sharp and foamed on
+one side and frayed on the other; the stream has wet banks and shines. A fifth stranger saw this last round (a fourth the one between): the
+ford is "a brown, muddy stream, rain or a flood upstream", and they would wait or wade with care; the falls are "heavy rain"; the stain from a hill is "muddy
+run-off after heavy rain". **From the mast it is still first a sandbank and only then mud.** Still said to be fake: no spray where the
+falls land, no river seen feeding the stain, no deep bed under the stream.
 
 ## The rule (`LandPlan/RunOff.cs`)
 
 - 75 mm of rain an hour at full strength, half of it running off, each patch as late as its way down is long and flat. A quarter seeps out
   of the soil over some ten minutes. That is mine and not the note's: it is what leaves some falls ten minutes after.
-- `Gullies` finds, on the island's ground, where 500 m2 or more drains together down a slope over 12 m high: 96 falls at most.
+- `Gullies` finds, on the island's ground, where 500 m2 or more drains together down a slope over 12 m high, and follows it up to the rim: 96 falls at most.
 - The rain is asked at five places of an island, so a storm's edge crosses it.
 
 | falls that run after 10 minutes of rain, seed 1 | as it ends | 5 min | 10 | 30 | 90 |
 |---|---|---|---|---|---|
-| home | 96 | 40 | 32 | 9 | 0 |
-| the forest island | 54 | 7 | 5 | 0 | 0 |
-| the Evening Door | 96 | 40 | 25 | 0 | 0 |
+| home | 96 | 37 | 31 | 8 | 0 |
+| the forest island | 66 | 7 | 5 | 0 | 0 |
+| the Evening Door | 96 | 39 | 25 | 0 | 0 |
 | jungle table mountain, 313 m | 96 | 73 | 59 | 26 | 10 |
-| cone with valleys, 252 m | 96 | 21 | 9 | 6 | 1 |
+| cone with valleys, 252 m | 96 | 28 | 9 | 5 | 1 |
 
 - A broad island's stream (1.5 km2, a bed of 5 m) by this rule and by the note's sums. Mine comes later after a short rain, because the test's
   ground lies mostly far up the valley:
@@ -53,7 +58,7 @@ track". **The stain is not told from a reef**: two steered round it as a shoal, 
 
 ## What it costs
 
-Counted here, on no graphics card: 350 to 2,450 triangles an island for the falls, one mesh and one draw, none while it is dry. The sums run on a
+Counted here, on no graphics card: 1,000 to 4,000 triangles an island for the falls, one mesh and one draw, none while it is dry. The sums run on a
 worker: up to 2.8 s to find the gullies of the largest island once, under 2 s for the first look at its past rain, about 0.5 ms a second after. The sea's part
 is compiled in by `SEA_RUN_OFF`, on only while a stain is within 5 km; it doubles the sea's variants in a build.
 **Frame time is not measured: that needs a build.**

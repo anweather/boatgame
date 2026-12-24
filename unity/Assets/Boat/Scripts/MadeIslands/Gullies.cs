@@ -4,7 +4,7 @@ using UnityEngine;
 // The gullies of an island's own ground (#1748): water is led down by the priority flood (Flood); where LeastDrains or more has drained together and the way down is steeper than Steep over LeastDrop metres a thin fall hangs after rain, one joining another where their gullies meet, the MostFalls that show the most kept; and where MouthDrains or more comes to the sea a stream ends. How late each patch's water is comes from the length and steepness of its way down.
 public static class Gullies
 {
-    public const float LeastDrains = 500f, MouthDrains = 40000f, Steep = 0.8f, LeastDrop = 12f, Channel = 0.9f, Fastest = 3f, PointEvery = 7f, DropEvery = 14f;
+    public const float LeastDrains = 500f, MouthDrains = 40000f, Steep = 0.8f, RimUnder = 0.45f, LeastDrop = 12f, Channel = 0.9f, Fastest = 3f, PointEvery = 7f, DropEvery = 14f;
     public const int Gap = 2, MostParts = 6, MostLate = 60;
 
     public static RunOffGround Of(float reach, System.Func<Vector2, float> height, IReadOnlyList<GorgePlan> rivers = null)
@@ -72,7 +72,7 @@ public static class Gullies
         for (int c = 0; c < f.ground.Length; c++)
             if (f.ground[c] > LeastDrop && f.flow[c] >= 0 && f.drains[c] >= LeastDrains && Slope(f, c) >= Steep) heads.Add(c);
         heads.Sort((a, b) => f.ground[a] != f.ground[b] ? f.ground[b].CompareTo(f.ground[a]) : a.CompareTo(b));
-        var found = Ways(f, heads);
+        var found = Ways(f, heads, feeds, next);
         var best = new List<int>();
         for (int k = 0; k < found.Count; k++) best.Add(k);
         float Shows(int k) => (f.ground[found[k].way[0]] - Mathf.Max(f.ground[found[k].way[^1]], 0f)) * Mathf.Sqrt(f.drains[found[k].way[Mathf.Max(0, found[k].way.Count - 2)]]);
@@ -89,7 +89,7 @@ public static class Gullies
         }
     }
 
-    static List<(List<int> way, int joins)> Ways(Flood f, List<int> heads)
+    static List<(List<int> way, int joins)> Ways(Flood f, List<int> heads, int[] feeds, int[] next)
     {
         var held = new Dictionary<int, int>();
         var found = new List<(List<int> way, int joins)>();
@@ -97,11 +97,21 @@ public static class Gullies
         {
             if (held.ContainsKey(head)) continue;
             var way = Down(f, head, held, out int joins);
+            FromTheRim(f, way, held, feeds, next);
             if (way.Count < 2 || f.ground[way[0]] - f.ground[way[^1]] < (joins >= 0 ? LeastDrop * 0.6f : LeastDrop)) continue;
             foreach (int c in way) held.TryAdd(c, found.Count);
             found.Add((way, joins));
         }
         return found;
+    }
+
+    static void FromTheRim(Flood f, List<int> way, Dictionary<int, int> held, int[] feeds, int[] next)
+    {
+        for (int up = Fullest(f, feeds[way[0]], next); up >= 0 && !held.ContainsKey(up); up = Fullest(f, feeds[up], next))
+        {
+            way.Insert(0, up);
+            if (Slope(f, up) < RimUnder) return;
+        }
     }
 
     static List<int> Down(Flood f, int head, Dictionary<int, int> held, out int joins)

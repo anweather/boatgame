@@ -1,6 +1,7 @@
-// The brown water a stream carries out after rain (#1748, SeaRunOff.cs; LandPlan/RunOff.FanOf): before each of the nearest mouths a fan as long as
-// the water that has come down, thick near the mouth, bent and carried off by the drift, with a hard, wandering edge and a thin pale line of foam
-// along it. Compiled in by SEA_RUN_OFF alone, which is on only while such a fan is near.
+// The brown water a stream carries out after rain (#1748, SeaRunOff.cs; LandPlan/RunOff.FanOf): before each of the nearest mouths a stain,
+// thickest at the mouth and thinner outward, pulled to one side by the drift into a long tongue. Its edge is sharp on the side the drift
+// presses against, with a broken line of foam, and frayed on the other; the sea shows through it and its waves run on. Compiled in by
+// SEA_RUN_OFF alone, which is on only while such a stain is near.
 #ifndef BOAT_SEA_RUN_OFF_INCLUDED
 #define BOAT_SEA_RUN_OFF_INCLUDED
 
@@ -8,37 +9,42 @@
 
 float4 _SeaFans[SEA_FANS], _SeaFanWays[SEA_FANS];
 
-static const half3 FanBrown = half3(0.33, 0.17, 0.05), FanThin = half3(0.17, 0.135, 0.065), FanAbsorbs = half3(1.1, 1.7, 2.6);
+static const half3 FanOchre = half3(0.46, 0.245, 0.055), FanThin = half3(0.17, 0.2, 0.13), FanAbsorbs = half3(0.7, 1.1, 1.7);
+static const float FanMost = 0.72, FanWide = 0.13, FanBends = 0.95;
 
 float2 FanAt(float2 still)
 {
-    float thick = 0.0, line_ = 0.0, footprint = length(fwidth(still));
+    float thick = 0.0, foam = 0.0, footprint = length(fwidth(still));
     [unroll] for (int k = 0; k < SEA_FANS; k++)
     {
         float reach = _SeaFans[k].z;
         float2 off = still - _SeaFans[k].xy;
-        [branch] if (reach > 0.0 && dot(off, off) < 3.0 * reach * reach)
+        [branch] if (reach > 0.0 && dot(off, off) < 4.0 * reach * reach)
         {
-            float2 way = _SeaFanWays[k].xy;
-            float out_ = dot(off, way), carried = saturate(out_ / reach);
-            off -= _SeaFanWays[k].zw * carried;
-            out_ = dot(off, way);
-            float aside = off.y * way.x - off.x * way.y, wide = 0.16 * reach + 0.62 * reach * sqrt(saturate(out_ / reach + 0.02));
-            float wander = 0.34 * (GustNoise(still / (0.24 * reach) + 3.1 * k) - 0.5) + 0.13 * (GustNoise(still / (0.07 * reach) + 17.0) - 0.5) + 0.05 * (GustNoise(still / 5.0) - 0.5);
-            float r = length(float2(aside / wide, max(out_, 0.0) / reach)) + wander, soft = 0.012 + 1.2 * footprint / reach;
-            float inside = 1.0 - smoothstep(1.0 - soft, 1.0 + soft, r);
-            thick = max(thick, inside * _SeaFans[k].w * lerp(1.0, 0.62, saturate(r)));
-            line_ = max(line_, _SeaFans[k].w * saturate(1.0 - abs(r - 1.0) / (0.02 + soft)) * smoothstep(0.35, 0.75, GustNoise(still / 7.0 + 41.0)));
+            float2 way = _SeaFanWays[k].xy, side = float2(-way.y, way.x), drift = _SeaFanWays[k].zw;
+            side *= dot(drift, side) < 0.0 ? -1.0 : 1.0;
+            float out_ = dot(off, way) / reach, down = dot(off, side) / reach;
+            float bends = FanBends * (0.35 + 0.65 * saturate(4.0 * length(drift) / reach)), lies = max(out_, 0.0);
+            float wander = 0.13 * (GustNoise(still / (0.21 * reach) + 3.1 * k) - 0.5) + 0.05 * (GustNoise(still / (0.06 * reach) + 17.0) - 0.5) + 0.02 * (GustNoise(still / 4.0) - 0.5);
+            float within = down + FanWide + 0.1 * sqrt(lies) - bends * lies * lies + wander, soft = 0.006 + 1.2 * footprint / reach;
+            float far = length(float2(out_, 0.6 * max(down, 0.0)));
+            float2 streak = float2(down - 0.5 * out_, 5.0 * (out_ - 0.35 * down));
+            float shreds = 0.6 * GustNoise(3.1 * streak + 7.0 * k + 40.0) + 0.4 * GustNoise(8.3 * streak + 61.0);
+            float frayed = 1.0 - smoothstep(0.55, 1.4, far + 0.9 * (shreds - 0.45) * saturate(2.5 * far));
+            float inside = smoothstep(-soft, soft, within) * frayed * smoothstep(-0.2, 0.0, out_);
+            thick = max(thick, _SeaFans[k].w * inside * exp(-1.05 * far) * (0.8 + 0.4 * shreds));
+            float line_ = saturate(1.0 - abs(within - soft) / (0.007 + soft)) * smoothstep(0.4, 0.7, GustNoise(still / 9.0 + 41.0));
+            foam = max(foam, _SeaFans[k].w * line_ * frayed * saturate(1.3 - far));
         }
     }
-    return float2(thick, line_);
+    return float2(thick, foam);
 }
 
 half3 FanOver(half3 color, float2 fan, half3 light, inout half3 absorbed)
 {
     absorbed += fan.x * FanAbsorbs;
-    color = lerp(color, lerp(FanThin, FanBrown, fan.x) * light, 0.94 * saturate(1.5 * fan.x));
-    return lerp(color, 0.75 * light, 0.65 * fan.y);
+    color = lerp(color, lerp(FanThin, FanOchre, saturate(1.6 * fan.x)) * light, FanMost * saturate(2.0 * fan.x));
+    return lerp(color, 0.8 * light, 0.6 * fan.y);
 }
 
 #endif
