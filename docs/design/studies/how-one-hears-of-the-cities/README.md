@@ -125,6 +125,11 @@ that whoever finds a mark understands it, and the strangers did not. The program
 - **Built:** the star, the things at home, the marks and things half way, the ribs, the words. **Not built:** the smoke, the birds and the lamps by night, for they belong to a city that stands there. The ribs stand alone until then.
 - Whoever raises a city hands its place to `CitiesHeard.Of`; `HeardPlaced` asks `FarPlaces` today. The branch `feature/the-three-cities-have-a-place` has another rule for the places, and either will do.
 
+## Checks
+
+All 68 assemblies compile, and the shader. The tests of Goals, Crossing and World pass whole; of Islandmaker only those of the talk were run. The lint ends with 13 errors, the same 13 the base branch (`8469b8d16`) has without this work.
+The sea bench's crossings and the kit bench did not run on the base branch; both are mended here.
+
 ## Again
 
 ```sh
