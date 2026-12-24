@@ -64,4 +64,12 @@ public static class CityLines
         float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
         return (a + ab * t - p).magnitude;
     }
+
+    public static bool Within(List<Vector2> ring, Vector2 p)
+    {
+        bool odd = false;
+        for (int i = 0, j = ring.Count - 1; i < ring.Count; j = i++)
+            if ((ring[i].y > p.y) != (ring[j].y > p.y) && p.x < (ring[j].x - ring[i].x) * (p.y - ring[i].y) / (ring[j].y - ring[i].y) + ring[i].x) odd = !odd;
+        return odd;
+    }
 }

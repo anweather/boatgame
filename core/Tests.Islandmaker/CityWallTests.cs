@@ -255,17 +255,17 @@ public class CityWallTests
                 Assert.Less(t.run.Landward().Min(s => CityLines.Segment(t.at, s.a, s.b)), 0.01f, $"{what}: the watchtower at {t.at} not on the landward side");
                 Assert.IsFalse(CityClear.OnAWay(plan, t.at, half), $"{what}: the watchtower at {t.at} on a street");
                 foreach (var g in w.gates)
-                    Assert.GreaterOrEqual((t.at - g.at).magnitude - g.width * 0.5f - w.style.pierWide - half, CityWallTowers.WatchClear - 1f, $"{what}: the watchtower at {t.at} within 40 m of a gate");
+                    Assert.GreaterOrEqual((t.at - g.at).magnitude - g.width * 0.5f - w.style.pierWide - half, CityWatchtowers.WatchClear - 1f, $"{what}: the watchtower at {t.at} within 40 m of a gate");
                 foreach (var u in w.towers.Concat(w.turrets))
-                    Assert.GreaterOrEqual((t.at - u.at).magnitude - u.wide * 0.5f - half, CityWallTowers.WatchClear - 1f, $"{what}: the watchtower at {t.at} within 40 m of a tower or turret");
-                if (!t.run.closed) Assert.GreaterOrEqual(t.fromEnd - half, CityWallTowers.WatchClear - 1f, $"{what}: the watchtower at {t.at} within 40 m of its run's end");
-                Assert.IsFalse(w.watchtowers.Any(x => x != t && (x.at - t.at).magnitude < CityWallTowers.WatchEvery * 0.5f), $"{what}: two watchtowers within 75 m at {t.at}");
+                    Assert.GreaterOrEqual((t.at - u.at).magnitude - u.wide * 0.5f - half, CityWatchtowers.WatchClear - 1f, $"{what}: the watchtower at {t.at} within 40 m of a tower or turret");
+                if (!t.run.closed) Assert.GreaterOrEqual(t.fromEnd - half, CityWatchtowers.WatchClear - 1f, $"{what}: the watchtower at {t.at} within 40 m of its run's end");
+                Assert.IsFalse(w.watchtowers.Any(x => x != t && (x.at - t.at).magnitude < CityWatchtowers.WatchEvery * 0.5f), $"{what}: two watchtowers within 75 m at {t.at}");
                 Assert.LessOrEqual(t.foot, shape.Height(t.at) + 0.01f, $"{what}: the watchtower's foot over its ground");
                 Assert.IsFalse(w.Inside(t.at + t.facing * 3f), $"{what}: the watchtower at {t.at} faces into the city (its ladder outside)");
                 Assert.IsTrue(w.Inside(t.at - t.facing * 3f), $"{what}: the watchtower at {t.at}: its ladder's side not inside");
             }
-            if (landward > CityWallTowers.WatchEvery * 3f) Assert.GreaterOrEqual(w.watchtowers.Count + w.gates.Count + w.towers.Count + w.turrets.Count, Mathf.FloorToInt(landward / (CityWallTowers.WatchEvery * 2.5f)), $"{what}: too few watchtowers, gates and towers along {landward:0} m");
-            Assert.LessOrEqual(w.watchtowers.Count, Mathf.CeilToInt(landward / (CityWallTowers.WatchEvery * 0.6f)), $"{what}: too many watchtowers along {landward:0} m");
+            if (landward > CityWatchtowers.WatchEvery * 3f) Assert.GreaterOrEqual(w.watchtowers.Count + w.gates.Count + w.towers.Count + w.turrets.Count, Mathf.FloorToInt(landward / (CityWatchtowers.WatchEvery * 2.5f)), $"{what}: too few watchtowers, gates and towers along {landward:0} m");
+            Assert.LessOrEqual(w.watchtowers.Count, Mathf.CeilToInt(landward / (CityWatchtowers.WatchEvery * 0.6f)), $"{what}: too many watchtowers along {landward:0} m");
             laid += w.watchtowers.Count;
             TestContext.Out?.WriteLine($"{what}: {w.watchtowers.Count} watchtowers along {landward:0} m of landward wall ({w.Length:0} m in all), {w.gates.Count} gates, {w.towers.Count} towers, {w.turrets.Count} turrets");
         }
@@ -293,12 +293,12 @@ public class CityWallTests
                 Assert.AreEqual(w.style.towerWide, top.wide, what);
                 Assert.Greater(top.overSea, CityWallShore.RockMost, $"{what}: the cliff-top tower {top.overSea:0.0} m over the sea");
                 Assert.AreEqual(shape.Height(top.at) - sea, top.overSea, 0.01f, $"{what}: its height over the sea");
-                Assert.GreaterOrEqual(top.fromEdge, CityWallTowers.CliffBack - 0.01f, $"{what}: the tower {top.fromEdge:0.0} m back from the edge");
-                Assert.LessOrEqual(top.fromEdge, CityWallTowers.CliffBackMost, $"{what}: the tower {top.fromEdge:0.0} m back from the edge");
+                Assert.GreaterOrEqual(top.fromEdge, CityWallCliffTops.CliffBack - 0.01f, $"{what}: the tower {top.fromEdge:0.0} m back from the edge");
+                Assert.LessOrEqual(top.fromEdge, CityWallCliffTops.CliffBackMost, $"{what}: the tower {top.fromEdge:0.0} m back from the edge");
                 Assert.Less(top.ground - top.foot, 1f, $"{what}: the ground under the drum falls {top.ground - top.foot:0.0} m");
-                Assert.IsTrue(CityWallTowers.SafeFoot(shape, plan, top.at, top.wide * 0.5f, null, sea), $"{what}: the tower at {top.at} on a cliff, a road, a street, a plot or the water");
+                Assert.IsTrue(CityWallCliffTops.SafeFoot(shape, plan, top.at, top.wide * 0.5f, sea), $"{what}: the tower at {top.at} on a cliff, a road, a street, a plot or the water");
                 float half = top.wide * 0.5f, edge = -1f, water = -1f;
-                for (float t = 0f; t <= half + CityWallTowers.CliffBackMost + CityWallShore.CliffAcross + 2f; t += 0.5f)
+                for (float t = 0f; t <= half + CityWallCliffTops.CliffBackMost + CityWallShore.CliffAcross + 2f; t += 0.5f)
                 {
                     var p = top.at + top.facing * t;
                     if (edge < 0f && shape.GroundAt(p) == IslandGround.Cliff) edge = t;
@@ -743,7 +743,7 @@ public class CityWallTests
             float sea = CityShore.Line(shape, plan);
             var kept = w.landGate;
             CityStreet laid = null;
-            Assert.IsTrue(CityWallRoads.LandGate(shape, plan, w, sea, line =>
+            Assert.IsTrue(CityLandGate.Lay(new CityWallSite(shape, plan, w, null), line =>
             {
                 var way = WayFinder.Along(shape.Height, line, WayKind.Path);
                 way.halfWidth = plan.Rules.laneHalf;
@@ -775,7 +775,7 @@ public class CityWallTests
             var end = pts[pts.Count - 1];
             bool joins = plan.streets.Any(s => s.island && s.way.Nearest(end, out _) < 1f);
             w.landGate = kept;
-            TestContext.Out?.WriteLine($"{what}: a lane of {laid.Length:0} m from {pts[0]} through the wall out to {end}, {(joins ? "on an island path" : $"{CityWallRoads.GateOut:0} m out")}");
+            TestContext.Out?.WriteLine($"{what}: a lane of {laid.Length:0} m from {pts[0]} through the wall out to {end}, {(joins ? "on an island path" : $"{CityLandGate.GateOut:0} m out")}");
         }
     }
 

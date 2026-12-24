@@ -1,93 +1,19 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The making of a city's wall, in order (C52): whether the city has one, its line, what is left outside it, the roads that loop out and back taken in, its ends carried to the sea, its gates and its towers.
+// The making of a city's wall, in order (C52): whether the city has one, its line laid round the town, the outlying homes left outside it, the roads that loop out and back taken in, its ends carried to the sea, its gates and its towers.
 public static class CityWalls
 {
-    public const int HousesLeast = 60, RootPasses = 3;
-    public const float Step = 2f, StreetPad = 1.5f;
-    public const float LengthLeast = 200f, TownShare = 0.75f;
-    public const int LoopPasses = 3;
+    public const int HousesLeast = 60, RootPasses = 3, LoopPasses = 3;
+    public const float Step = 2f, StreetPad = 1.5f, LengthLeast = 200f, TownShare = 0.75f;
 
     public static CityWall Lay(IslandShape shape, CityPlan plan, System.Func<List<Vector2>, CityStreet> lane = null)
     {
-        var style = CityWallStyles.Of(plan.theme);
-        var wall = new CityWall { style = style };
-        if (style.kind == WallKind.Open) wall.none = "its kind is open";
-        else if (plan.theme.afloat) wall.none = "it floats";
-        else if (plan.radius < CityPlans.Radius * TownShare) wall.none = "a town";
-        else if (plan.Houses < HousesLeast) wall.none = $"too small: {plan.Houses} homes, under {HousesLeast}";
+        var wall = new CityWall { style = CityWallStyles.Of(plan.theme) };
+        wall.none = WhyNone(plan, wall.style);
         if (wall.none != null) return wall;
-        float sea = CityShore.Line(shape, plan);
-        var hash = CityWallLine.Line(shape, plan, wall, null, sea, out var grid);
-        var beyond = CityWallOutside.Beyond(plan, wall, grid);
-        var first = grid;
-        bool roadsOut = wall.runs.Count > 0 && plan.streets.Exists(s => !s.island && s.kind != CityStreetKind.Bridge && Out(s));
-        bool Out(CityStreet s)
-        {
-            foreach (var p in Along(s.way, Step))
-                if (first.FromMain(p) > CityWallOutside.BeyondReach) return true;
-            return false;
-        }
-        System.Func<Vector2, bool> outer = null;
-        for (int pass = 0; pass < RootPasses && (beyond.Count > 0 || roadsOut); pass++)
-        {
-            outer = p => first.FromMain(p) > CityWallOutside.BeyondReach;
-            wall.runs.Clear();
-            wall.bounds.Clear();
-            wall.stubs = wall.ridges = wall.cliffs = wall.cut = 0;
-            hash = CityWallLine.Line(shape, plan, wall, beyond, sea, out _, outer);
-            if (beyond.RemoveWhere(t => CityWallOutside.Crossed(wall, t)) == 0) break;
-        }
-        var taken = new List<WallPoint>();
-        for (int pass = 0; pass < LoopPasses && wall.runs.Count > 0; pass++)
-        {
-            bool took = false;
-            foreach (var loop in CityWallLoops.OutAndBackIn(plan, wall, false))
-            {
-                if (loop.length <= CityJoins.OutsideMost) continue;
-                int crossed = CityWallLoops.Crossings(plan, wall);
-                var runs = new List<CityWallRun>(wall.runs);
-                var bounds = new List<List<Vector2>>(wall.bounds);
-                var counts = (wall.stubs, wall.ridges, wall.cliffs, wall.cut);
-                var was = new HashSet<object>(beyond);
-                var wasHash = hash;
-                var trial = new List<WallPoint>(taken);
-                trial.AddRange(loop.points);
-                CityWallOutside.TakeIn(plan, beyond, trial);
-                for (int root = 0; root < RootPasses; root++)
-                {
-                    wall.runs.Clear();
-                    wall.bounds.Clear();
-                    wall.stubs = wall.ridges = wall.cliffs = wall.cut = 0;
-                    hash = CityWallLine.Line(shape, plan, wall, beyond, sea, out _, outer, trial);
-                    if (beyond.RemoveWhere(t => CityWallOutside.Crossed(wall, t)) == 0) break;
-                }
-                if (wall.runs.Count > 0 && CityWallLoops.Crossings(plan, wall) < crossed)
-                {
-                    taken = trial;
-                    wall.loopsIn++;
-                    took = true;
-                    continue;
-                }
-                wall.runs.Clear();
-                wall.runs.AddRange(runs);
-                wall.bounds.Clear();
-                wall.bounds.AddRange(bounds);
-                (wall.stubs, wall.ridges, wall.cliffs, wall.cut) = counts;
-                beyond.Clear();
-                beyond.UnionWith(was);
-                hash = wasHash;
-            }
-            if (!took) break;
-        }
-        if (wall.loopsIn > 0) plan.gave.Add($"{wall.loopsIn} roads that went out of one gate and back in by another taken inside the wall");
-        foreach (var q in plan.plots)
-            if (beyond.Contains(q)) wall.outside.Add(q);
-        foreach (var q in plan.open)
-            if (beyond.Contains(q)) wall.outside.Add(q);
-        foreach (var a in plan.areas)
-            if (beyond.Contains(a)) wall.outsideAreas.Add(a);
+        var site = new CityWallSite(shape, plan, wall, null);
+        LineLaid(site);
         if (wall.Length < LengthLeast)
         {
             wall.none = wall.runs.Count == 0 ? "no landward side: its built ground meets the water all round" : $"too little landward side: {wall.Length:0} m";
@@ -100,30 +26,129 @@ public static class CityWalls
         foreach (var run in wall.runs)
             if (!run.closed)
             {
-                CityWallShore.ToTheShore(shape, plan, wall, run, true, hash, sea);
-                CityWallShore.ToTheShore(shape, plan, wall, run, false, hash, sea);
+                CityWallEnd.ToTheShore(site, run, true);
+                CityWallEnd.ToTheShore(site, run, false);
             }
-        CityWallTowers.Flanks(shape, plan, wall, sea);
+        CityWallTowers.Flanks(site);
+        Gated(site, lane);
+        Piers(wall);
+        CityWatchtowers.Lay(site);
+        return wall;
+    }
+
+    static string WhyNone(CityPlan plan, WallStyle style)
+    {
+        if (style.kind == WallKind.Open) return "its kind is open";
+        if (plan.theme.afloat) return "it floats";
+        if (plan.radius < CityPlans.Radius * TownShare) return "a town";
+        return plan.Houses < HousesLeast ? $"too small: {plan.Houses} homes, under {HousesLeast}" : null;
+    }
+
+    static void LineLaid(CityWallSite site)
+    {
+        var (plan, wall) = (site.plan, site.wall);
+        var first = CityWallLine.Line(site, null);
+        var beyond = CityWallBeyond.Of(plan, wall, first);
+        bool Far(Vector2 p) => first.FromMain(p) > CityWallBeyond.BeyondReach;
+        bool Leaves(CityStreet s)
+        {
+            foreach (var p in Along(s.way, Step))
+                if (Far(p)) return true;
+            return false;
+        }
+        System.Func<Vector2, bool> outer = null;
+        bool roadsOut = wall.runs.Count > 0 && plan.streets.Exists(s => !s.island && s.kind != CityStreetKind.Bridge && Leaves(s));
+        if (roadsOut || beyond.Count > 0) outer = Far;
+        LaidAgain(site, beyond, outer, null, roadsOut);
+        TakeInLoops(site, beyond, outer);
+        wall.outside.AddRange(plan.plots.FindAll(beyond.Contains));
+        wall.outside.AddRange(plan.open.FindAll(beyond.Contains));
+        wall.outsideAreas.AddRange(plan.areas.FindAll(beyond.Contains));
+    }
+
+    static void LaidAgain(CityWallSite site, HashSet<object> beyond, System.Func<Vector2, bool> outer, List<WallPoint> taken, bool evenIfNone)
+    {
+        var wall = site.wall;
+        for (int pass = 0; pass < RootPasses && (evenIfNone || beyond.Count > 0); pass++)
+        {
+            wall.runs.Clear();
+            wall.bounds.Clear();
+            wall.stubs = wall.ridges = wall.cliffs = wall.cut = 0;
+            CityWallLine.Line(site, beyond, outer, taken);
+            if (beyond.RemoveWhere(t => CityWallOutside.Crossed(wall, t)) == 0) break;
+        }
+    }
+
+    static void TakeInLoops(CityWallSite site, HashSet<object> beyond, System.Func<Vector2, bool> outer)
+    {
+        var (plan, wall) = (site.plan, site.wall);
+        var taken = new List<WallPoint>();
+        for (int pass = 0; pass < LoopPasses && wall.runs.Count > 0; pass++)
+        {
+            bool took = false;
+            foreach (var loop in CityWallLoops.OutAndBackIn(plan, wall, false))
+            {
+                if (loop.length <= CityJoins.OutsideMost) continue;
+                var trial = new List<WallPoint>(taken);
+                trial.AddRange(loop.points);
+                if (!TookIn(site, beyond, outer, trial)) continue;
+                taken = trial;
+                wall.loopsIn++;
+                took = true;
+            }
+            if (!took) break;
+        }
+        if (wall.loopsIn > 0) plan.gave.Add($"{wall.loopsIn} roads that went out of one gate and back in by another taken inside the wall");
+    }
+
+    static bool TookIn(CityWallSite site, HashSet<object> beyond, System.Func<Vector2, bool> outer, List<WallPoint> trial)
+    {
+        var (plan, wall, built) = (site.plan, site.wall, site.built);
+        int crossed = CityWallLoops.Crossings(plan, wall);
+        var runs = new List<CityWallRun>(wall.runs);
+        var bounds = new List<List<Vector2>>(wall.bounds);
+        var counts = (wall.stubs, wall.ridges, wall.cliffs, wall.cut);
+        var was = new HashSet<object>(beyond);
+        CityWallOutside.TakeIn(plan, beyond, trial);
+        LaidAgain(site, beyond, outer, trial, true);
+        if (wall.runs.Count > 0 && CityWallLoops.Crossings(plan, wall) < crossed) return true;
+        wall.runs.Clear();
+        wall.runs.AddRange(runs);
+        wall.bounds.Clear();
+        wall.bounds.AddRange(bounds);
+        (wall.stubs, wall.ridges, wall.cliffs, wall.cut) = counts;
+        beyond.Clear();
+        beyond.UnionWith(was);
+        site.built = built;
+        return false;
+    }
+
+    static void Gated(CityWallSite site, System.Func<List<Vector2>, CityStreet> lane)
+    {
+        var (shape, plan, wall) = (site.shape, site.plan, site.wall);
         CityWallGates.Gates(shape, plan, wall);
         if (CityWallRoads.ToTheMainRoads(plan, wall, lane) > 0)
         {
             wall.gates.Clear();
             CityWallGates.Gates(shape, plan, wall);
         }
-        if (!wall.gates.Exists(g => CityWallGates.OnTheLandSide(wall, g.at) && CityWallGates.LeadsOut(wall, g)) && CityWallRoads.LandGate(shape, plan, wall, sea, lane))
+        if (!wall.gates.Exists(g => CityWallGates.OnTheLandSide(wall, g.at) && CityWallGates.LeadsOut(wall, g)) && CityLandGate.Lay(site, lane))
         {
             wall.gates.Clear();
             CityWallGates.Gates(shape, plan, wall);
         }
+    }
+
+    static void Piers(CityWall wall)
+    {
         foreach (var g in wall.gates) wall.piers.AddRange(CityWallGates.GatePiers(wall, g));
         foreach (var run in wall.runs)
             if (!run.closed)
-            {
-                if (!wall.towers.Exists(t => t.run == run && t.atStart && !t.cliffTop) && !CityWallTowers.AtATurret(wall, run.line[0])) wall.piers.Add(run.line[0]);
-                if (!wall.towers.Exists(t => t.run == run && !t.atStart && !t.cliffTop) && !CityWallTowers.AtATurret(wall, run.line[run.line.Count - 1])) wall.piers.Add(run.line[run.line.Count - 1]);
-            }
-        CityWallTowers.Watchtowers(shape, plan, wall);
-        return wall;
+                foreach (bool atStart in new[] { true, false })
+                {
+                    var end = atStart ? run.line[0] : run.line[run.line.Count - 1];
+                    if (!wall.towers.Exists(t => t.run == run && t.atStart == atStart && !t.cliffTop) && !CityWallTowers.AtATurret(wall, end)) wall.piers.Add(end);
+                }
     }
 
     public static void OnTheGroundAsLaid(IslandShape shape, CityWall wall)

@@ -132,12 +132,7 @@ public sealed class CityWall
     public bool Inside(Vector2 p)
     {
         foreach (var l in bounds)
-        {
-            bool odd = false;
-            for (int i = 0, j = l.Count - 1; i < l.Count; j = i++)
-                if ((l[i].y > p.y) != (l[j].y > p.y) && p.x < (l[j].x - l[i].x) * (p.y - l[i].y) / (l[j].y - l[i].y) + l[i].x) odd = !odd;
-            if (odd) return true;
-        }
+            if (CityLines.Within(l, p)) return true;
         return false;
     }
 

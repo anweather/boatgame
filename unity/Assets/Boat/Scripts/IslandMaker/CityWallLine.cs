@@ -1,93 +1,83 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The line a city's wall stands on (C52): round the built ground as its cells show it, smoothed, moved out to a ridge's crest or a cliff within reach (Follow), pushed off what it would crowd, and cut into runs where it would stand by the water; with the short streets that would end outside (Stubs) taken in.
+// The line a city's wall stands on (C52): round the built ground as its cells show it, smoothed, moved out to a ridge's crest or a cliff within reach (Follow), pushed off what it would crowd, and cut into runs where it would stand by the water.
 public static class CityWallLine
 {
     public const int SmoothPasses = 10, FollowHalf = 5;
-    public const float AmongHouses = 14f, LeaveReach = 30f, FollowMost = 20f, RidgeRise = 1f, AreaShare = 0.15f;
+    public const float FollowMost = 20f, RidgeRise = 1f, AreaShare = 0.15f;
     public const float RunLeast = 60f, PushStep = 0.5f, PushMost = 4f, LandwardStep = 5f, LandwardReach = 60f;
     public const float FitMost = 6f;
     static readonly float[] LandwardTurns = { 0f, 30f, -30f };
 
-    internal static CityWallPoints Line(IslandShape shape, CityPlan plan, CityWall wall, HashSet<object> beyond, float sea, out CityWallGrid grid, System.Func<Vector2, bool> outer = null, List<WallPoint> taken = null)
+    internal static CityWallGrid Line(CityWallSite site, HashSet<object> beyond, System.Func<Vector2, bool> outer = null, List<WallPoint> taken = null)
     {
-        var style = wall.style;
-        var built = BuiltGround(plan, style, beyond, outer, out var loose, out var outlying, out var away);
-        if (taken != null) built.AddRange(taken);
-        grid = new CityWallGrid(built, loose, CityWallGrid.Close + 40f);
-        float room = style.Inner + style.clear;
-        grid.Fill(built, away, room, CityWallOutside.OutsideRoom(style) + CityWalls.Step);
-        built.AddRange(Stubs(grid, plan, loose, outlying, out wall.stubs));
-        grid.Fill(built, away, room, CityWallOutside.OutsideRoom(style) + CityWalls.Step);
-        var hash = new CityWallPoints(built);
-        var against = new CityWallPoints(away);
-        var outsidePlots = new List<CityPlot>();
-        if (beyond != null)
-        {
-            foreach (var q in plan.plots)
-                if (beyond.Contains(q)) outsidePlots.Add(q);
-            foreach (var q in plan.open)
-                if (beyond.Contains(q)) outsidePlots.Add(q);
-        }
-        float outsideRoom = CityWallOutside.OutsideRoom(style);
-        bool Fits(Vector2 p)
-        {
-            if (hash.TooNear(p) || against.TooNear(p)) return false;
-            foreach (var q in outsidePlots)
-                if ((q.at - p).sqrMagnitude < 2500f && CityWallOutside.FromPlot(q, p) < outsideRoom) return false;
-            return true;
-        }
+        var (plan, wall) = (site.plan, site.wall);
+        var town = new CityWallTown(plan, wall.style, beyond, outer);
+        if (taken != null) town.built.AddRange(taken);
+        var grid = town.Grid(out wall.stubs);
+        site.built = new CityWallPoints(town.built);
+        var against = new CityWallPoints(town.away);
+        var outside = beyond == null ? new List<CityPlot>() : plan.plots.FindAll(beyond.Contains);
+        if (beyond != null) outside.AddRange(plan.open.FindAll(beyond.Contains));
         var loops = grid.Outlines();
         float largest = 0f;
         foreach (var l in loops) largest = Mathf.Max(largest, Area(l));
         foreach (var loop in loops)
+            if (Area(loop) >= largest * AreaShare) Round(site, loop, against, outside);
+        foreach (var x in town.away) site.built.Add(x);
+        return grid;
+    }
+
+    static void Round(CityWallSite site, List<Vector2> loop, CityWallPoints against, List<CityPlot> outside)
+    {
+        var wall = site.wall;
+        var line = Resample(Smooth(loop), CityWalls.Step);
+        var normals = Normals(line);
+        var off = Follow(site.shape, line, normals, out var follows);
+        var samples = new List<(Vector2 p, bool ok, WallFollows follow)>();
+        var bound = new List<Vector2>();
+        for (int i = 0; i < line.Count; i++)
         {
-            if (Area(loop) < largest * AreaShare) continue;
-            var line = Resample(Smooth(loop), CityWalls.Step);
-            var normals = Normals(line);
-            var off = Follow(shape, line, normals, out var follows);
-            var samples = new List<(Vector2 p, bool ok, WallFollows follow)>();
-            for (int i = 0; i < line.Count; i++)
-            {
-                var n = normals[i];
-                float o = off[i];
-                while (o > 0f && against.TooNear(line[i] + n * o)) o = Mathf.Max(0f, o - PushStep);
-                var p = line[i] + n * o;
-                float pushed = 0f;
-                while (hash.TooNear(p) && pushed < PushMost)
-                {
-                    pushed += PushStep;
-                    p += n * PushStep;
-                }
-                if (!Fits(p))
-                    for (float r = PushStep; r <= FitMost; r += PushStep)
-                    {
-                        bool found = false;
-                        for (int k = 0; k < 32 && !found; k++)
-                        {
-                            var q = p + IslandShape.Compass(k * 11.25f) * r;
-                            if (Fits(q) && (samples.Count == 0 || (q - samples[samples.Count - 1].p).magnitude <= CityWalls.Step * 1.5f))
-                            {
-                                p = q;
-                                found = true;
-                            }
-                        }
-                        if (found) break;
-                    }
-                bool near = hash.TooNear(p);
-                if (near) wall.cut++;
-                if (follows[i] == WallFollows.Ridge) wall.ridges++;
-                else if (follows[i] == WallFollows.Cliff) wall.cliffs++;
-                samples.Add((p, !near && Dry(shape, p, sea) && Landward(shape, p, n, sea) && !CityWallWater.NearTheWaterfront(plan, p), follows[i]));
-            }
-            var bound = new List<Vector2>();
-            foreach (var x in samples) bound.Add(x.p);
-            wall.bounds.Add(bound);
-            Runs(shape, wall, samples, wall.bounds.Count - 1);
+            var p = Fitted(site, Pushed(site, line[i], normals[i], off[i], against), bound, against, outside);
+            bool near = site.built.TooNear(p);
+            if (near) wall.cut++;
+            if (follows[i] == WallFollows.Ridge) wall.ridges++;
+            else if (follows[i] == WallFollows.Cliff) wall.cliffs++;
+            samples.Add((p, !near && Dry(site.shape, p, site.sea) && Landward(site.shape, p, normals[i], site.sea) && !site.NearTheWaterfront(p), follows[i]));
+            bound.Add(p);
         }
-        foreach (var x in away) hash.Add(x);
-        return hash;
+        wall.bounds.Add(bound);
+        Runs(site.shape, wall, samples, wall.bounds.Count - 1);
+    }
+
+    static Vector2 Pushed(CityWallSite site, Vector2 on, Vector2 normal, float off, CityWallPoints against)
+    {
+        while (off > 0f && against.TooNear(on + normal * off)) off = Mathf.Max(0f, off - PushStep);
+        var p = on + normal * off;
+        for (float pushed = 0f; site.built.TooNear(p) && pushed < PushMost; pushed += PushStep) p += normal * PushStep;
+        return p;
+    }
+
+    static Vector2 Fitted(CityWallSite site, Vector2 p, List<Vector2> bound, CityWallPoints against, List<CityPlot> outside)
+    {
+        if (Fits(site, p, against, outside)) return p;
+        for (float r = PushStep; r <= FitMost; r += PushStep)
+            for (int k = 0; k < 32; k++)
+            {
+                var q = p + IslandShape.Compass(k * 11.25f) * r;
+                if (Fits(site, q, against, outside) && (bound.Count == 0 || (q - bound[bound.Count - 1]).magnitude <= CityWalls.Step * 1.5f)) return q;
+            }
+        return p;
+    }
+
+    static bool Fits(CityWallSite site, Vector2 p, CityWallPoints against, List<CityPlot> outside)
+    {
+        if (site.built.TooNear(p) || against.TooNear(p)) return false;
+        float room = CityWallOutside.OutsideRoom(site.wall.style);
+        foreach (var q in outside)
+            if ((q.at - p).sqrMagnitude < 2500f && CityWallOutside.FromPlot(q, p) < room) return false;
+        return true;
     }
 
     static void Runs(IslandShape shape, CityWall wall, List<(Vector2 p, bool ok, WallFollows follow)> samples, int loop)
@@ -237,58 +227,6 @@ public static class CityWallLine
         return smooth;
     }
 
-    static List<WallPoint> BuiltGround(CityPlan plan, WallStyle style, HashSet<object> beyond, System.Func<Vector2, bool> outer, out List<(CityStreet street, Vector2 at, bool end)> loose, out System.Func<Vector2, bool> outlying, out List<WallPoint> away)
-    {
-        float pad = style.Inner + style.clear;
-        var built = new List<WallPoint>();
-        away = new List<WallPoint>();
-        var houses = new Dictionary<long, List<Vector2>>();
-        var far = new Dictionary<long, List<Vector2>>();
-        void Mark(Dictionary<long, List<Vector2>> into, Vector2 p)
-        {
-            long key = CityWallPoints.Key(p, CityWallPoints.Cell);
-            if (!into.TryGetValue(key, out var l)) into[key] = l = new List<Vector2>();
-            l.Add(p);
-        }
-        foreach (var (thing, points) in CityWallOutside.Things(plan))
-            foreach (var p in points)
-            {
-                if (beyond != null && beyond.Contains(thing))
-                {
-                    Mark(far, p);
-                    away.Add(new WallPoint(p, CityWallOutside.OutsideRoom(style)));
-                    continue;
-                }
-                built.Add(new WallPoint(p, pad));
-                Mark(houses, p);
-            }
-        outlying = p => Among(far, p);
-        bool AmongThem(Vector2 p) => Among(houses, p);
-        loose = new List<(CityStreet, Vector2, bool)>();
-        foreach (var s in plan.streets)
-        {
-            var along = new List<Vector2>(CityWalls.Along(s.way, CityWalls.Step));
-            for (int k = 0; k < along.Count; k++)
-            {
-                var p = along[k];
-                if (!outlying(p) && (AmongThem(p) || !s.island && (outer == null || !outer(p)) && (s.rank != RoadRank.Major || (p - plan.market).magnitude <= plan.radius))) built.Add(new WallPoint(p, s.way.halfWidth + style.Inner + CityWalls.StreetPad));
-                else loose.Add((s, p, k == 0 || k == along.Count - 1));
-            }
-        }
-        return built;
-    }
-
-    static bool Among(Dictionary<long, List<Vector2>> houses, Vector2 p)
-    {
-        int cx = Mathf.FloorToInt(p.x / CityWallPoints.Cell), cy = Mathf.FloorToInt(p.y / CityWallPoints.Cell), reach = Mathf.CeilToInt(AmongHouses / CityWallPoints.Cell);
-        for (int dy = -reach; dy <= reach; dy++)
-            for (int dx = -reach; dx <= reach; dx++)
-                if (houses.TryGetValue(((long)(cx + dx) << 32) ^ (uint)(cy + dy), out var l))
-                    foreach (var q in l)
-                        if ((q - p).sqrMagnitude < AmongHouses * AmongHouses) return true;
-        return false;
-    }
-
     public static bool Dry(IslandShape shape, Vector2 p, float sea)
     {
         if (CityWallWater.Wet(shape, p, sea) || shape.GroundAt(p) == IslandGround.River) return false;
@@ -308,52 +246,5 @@ public static class CityWallLine
                 if (CityWallWater.Wet(shape, p + d * t, sea)) return false;
         }
         return true;
-    }
-
-    static List<WallPoint> Stubs(CityWallGrid grid, CityPlan plan, List<(CityStreet street, Vector2 at, bool end)> loose, System.Func<Vector2, bool> outlying, out int enclosed)
-    {
-        var outside = new List<(CityStreet street, Vector2 at, bool end)>();
-        var kept = new List<WallPoint>();
-        foreach (var l in loose)
-            if (grid.Inside(l.at)) kept.Add(new WallPoint(l.at, l.street.way.halfWidth + CityWalls.StreetPad));
-            else outside.Add(l);
-        var parent = new int[outside.Count];
-        for (int i = 0; i < parent.Length; i++) parent[i] = i;
-        int Find(int i)
-        {
-            while (parent[i] != i) i = parent[i] = parent[parent[i]];
-            return i;
-        }
-        var cells = new Dictionary<long, List<int>>();
-        for (int i = 0; i < outside.Count; i++)
-        {
-            long key = CityWallPoints.Key(outside[i].at, CityWalls.Step * 2f);
-            if (!cells.TryGetValue(key, out var l)) cells[key] = l = new List<int>();
-            l.Add(i);
-        }
-        for (int i = 0; i < outside.Count; i++)
-        {
-            var p = outside[i].at;
-            int cx = Mathf.FloorToInt(p.x / (CityWalls.Step * 2f)), cy = Mathf.FloorToInt(p.y / (CityWalls.Step * 2f));
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dx = -1; dx <= 1; dx++)
-                    if (cells.TryGetValue(((long)(cx + dx) << 32) ^ (uint)(cy + dy), out var l))
-                        foreach (int j in l)
-                            if ((outside[j].at - p).sqrMagnitude <= CityWalls.Step * CityWalls.Step * 1.6f) parent[Find(i)] = Find(j);
-        }
-        var leaves = new Dictionary<int, bool>();
-        for (int i = 0; i < outside.Count; i++)
-        {
-            var p = outside[i].at;
-            bool far = outside[i].end && grid.FromBuilt(p) > LeaveReach || outlying(p);
-            int root = Find(i);
-            leaves[root] = (leaves.TryGetValue(root, out bool l) && l) || far;
-        }
-        enclosed = 0;
-        foreach (var kv in leaves)
-            if (!kv.Value) enclosed++;
-        for (int i = 0; i < outside.Count; i++)
-            if (!leaves[Find(i)]) kept.Add(new WallPoint(outside[i].at, outside[i].street.way.halfWidth + CityWalls.StreetPad));
-        return kept;
     }
 }

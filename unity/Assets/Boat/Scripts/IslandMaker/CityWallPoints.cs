@@ -20,6 +20,8 @@ internal sealed class CityWallPoints
 
     readonly Dictionary<long, List<WallPoint>> cells = new();
 
+    public CityWallPoints() { }
+
     public CityWallPoints(List<WallPoint> points)
     {
         foreach (var x in points) Add(x);
@@ -37,11 +39,21 @@ internal sealed class CityWallPoints
         int cx = Mathf.FloorToInt(p.x / Cell), cy = Mathf.FloorToInt(p.y / Cell);
         for (int dy = -2; dy <= 2; dy++)
             for (int dx = -2; dx <= 2; dx++)
-                if (cells.TryGetValue(((long)(cx + dx) << 32) ^ (uint)(cy + dy), out var l))
+                if (cells.TryGetValue(Key(cx + dx, cy + dy), out var l))
                     foreach (var x in l)
                         if ((x.at - p).sqrMagnitude < x.pad * x.pad) return true;
         return false;
     }
 
-    public static long Key(Vector2 p, float cell) => ((long)Mathf.FloorToInt(p.x / cell) << 32) ^ (uint)Mathf.FloorToInt(p.y / cell);
+    public static IEnumerable<List<T>> Round<T>(Dictionary<long, List<T>> cells, Vector2 p, float cell, int reach)
+    {
+        int cx = Mathf.FloorToInt(p.x / cell), cy = Mathf.FloorToInt(p.y / cell);
+        for (int dy = -reach; dy <= reach; dy++)
+            for (int dx = -reach; dx <= reach; dx++)
+                if (cells.TryGetValue(Key(cx + dx, cy + dy), out var l)) yield return l;
+    }
+
+    public static long Key(Vector2 p, float cell) => Key(Mathf.FloorToInt(p.x / cell), Mathf.FloorToInt(p.y / cell));
+
+    static long Key(int x, int y) => ((long)x << 32) ^ (uint)y;
 }

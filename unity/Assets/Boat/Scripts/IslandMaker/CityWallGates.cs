@@ -93,31 +93,31 @@ public static class CityWallGates
             }
         }
         crossings.Sort((x, y) => y.street.way.halfWidth.CompareTo(x.street.way.halfWidth));
-        foreach (var x in crossings)
-        {
-            CityGate into = null;
-            foreach (var g in wall.gates)
-                if (Mathf.Abs(Vector2.Dot(x.at - g.at, g.along)) <= g.width * 0.5f + x.half + wall.style.pierWide * 2f + GateApart && Mathf.Abs(Vector2.Dot(x.at - g.at, g.outward)) < 6f) into = g;
-            if (into == null)
-            {
-                var outward = new Vector2(x.along.y, -x.along.x);
-                if (Vector2.Dot(outward, x.at - plan.market) < 0f) outward = -outward;
-                var g = new CityGate { at = x.at, along = x.along, outward = outward, width = x.half * 2f, street = x.street };
-                g.streets.Add(x.street);
-                wall.gates.Add(g);
-                continue;
-            }
-            float lo = Mathf.Min(-into.width * 0.5f, Vector2.Dot(x.at - into.at, into.along) - x.half);
-            float hi = Mathf.Max(into.width * 0.5f, Vector2.Dot(x.at - into.at, into.along) + x.half);
-            into.at += into.along * ((lo + hi) * 0.5f);
-            into.width = hi - lo;
-            if (!into.streets.Contains(x.street)) into.streets.Add(x.street);
-        }
+        foreach (var x in crossings) Open(plan, wall, x.at, x.along, x.street, x.half);
         foreach (var g in wall.gates)
         {
             g.at = OnTheLine(wall, g.at);
             g.foot = shape.Height(g.at);
         }
+    }
+
+    static void Open(CityPlan plan, CityWall wall, Vector2 at, Vector2 along, CityStreet street, float half)
+    {
+        var into = wall.gates.FindLast(g => Mathf.Abs(Vector2.Dot(at - g.at, g.along)) <= g.width * 0.5f + half + wall.style.pierWide * 2f + GateApart && Mathf.Abs(Vector2.Dot(at - g.at, g.outward)) < 6f);
+        if (into == null)
+        {
+            var outward = new Vector2(along.y, -along.x);
+            if (Vector2.Dot(outward, at - plan.market) < 0f) outward = -outward;
+            into = new CityGate { at = at, along = along, outward = outward, width = half * 2f, street = street };
+            into.streets.Add(street);
+            wall.gates.Add(into);
+            return;
+        }
+        float lo = Mathf.Min(-into.width * 0.5f, Vector2.Dot(at - into.at, into.along) - half);
+        float hi = Mathf.Max(into.width * 0.5f, Vector2.Dot(at - into.at, into.along) + half);
+        into.at += into.along * ((lo + hi) * 0.5f);
+        into.width = hi - lo;
+        if (!into.streets.Contains(street)) into.streets.Add(street);
     }
 
     static Vector2 OnTheLine(CityWall wall, Vector2 p)
