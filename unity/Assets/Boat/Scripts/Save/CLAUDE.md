@@ -49,7 +49,8 @@ puts the world back from it.
   1 ms in the core (3.6 while the patches were packed there), its text and file 12 ms more on the worker; the menu's
   Save does all of it, about 20 ms, on the frame. In Unity the log says it (`KEPT gathered in ...`).
 - **`ISaveStore`** (the port): texts by name. `FileSaveStore` (a folder; the game's is
-  `GameFolder.Path`, `PauseMenu.Store`) and `MemorySaveStore` (tests).
+  `GameFolder.Path`, `PauseMenu.Store`; a file a virus scanner holds is asked for again, `HeldFile`) and `MemorySaveStore` (tests).
+- **A save's `when` never goes back** (`KeptSaves.After`, `PauseMenu.Dated`): it is the clock's, or a second after the newest save there is where the clock was set back.
 - **`SaveCompare`** (B472): two saves set side by side field by field, into every list's items, by the fields the
   text is written from; each difference a line with both values (`ownRafts[0].tiedTo: 3 saved, -1 after`), a field
   ignored by its path (indices written `[]`) and a number given a tolerance by its path or its holder's

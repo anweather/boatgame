@@ -231,6 +231,15 @@ public static class MeteorLooks
         return data;
     }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void HumAgain()
+    {
+        AudioSettings.OnAudioConfigurationChanged -= HumLost;
+        AudioSettings.OnAudioConfigurationChanged += HumLost;
+    }
+
+    static void HumLost(bool byTheSpeakers) => hum = null;
+
     static AudioClip Hum
     {
         get

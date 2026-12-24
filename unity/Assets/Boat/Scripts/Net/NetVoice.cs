@@ -44,10 +44,22 @@ public class NetVoice : MonoBehaviour
     bool initialized, busy;
     float nextMatch;
 
-    void Awake() => Instance = this;
+    void Awake()
+    {
+        Instance = this;
+        AudioSettings.OnAudioConfigurationChanged += SpeakersChanged;
+    }
+
+    void SpeakersChanged(bool byThePlayer)
+    {
+        foreach (var p in People()) p.DestroyVivoxParticipantTap();
+        taps.Clear();
+        nextMatch = GameClock.RealFrameTime + 1f;
+    }
 
     void OnDestroy()
     {
+        AudioSettings.OnAudioConfigurationChanged -= SpeakersChanged;
         if (Instance == this) Instance = null;
     }
 
