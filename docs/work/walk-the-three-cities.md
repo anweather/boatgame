@@ -3,11 +3,10 @@
 For the builder with Unity. Branch `stack/three-cities-in-the-game`. **Nobody has seen any of this in Unity.** What was proved without it: the whole compiles as Unity compiles it, for Windows and the Mac, every shader too, and on what the game collides with
 a scripted body comes from each city's first place to every eye named here and has a way back.
 
-## First: the clouds on Windows
+## First: the clouds and Unity's older compiler
 
-**A Windows build of this branch stops at the clouds, as the friends' last commit does (61630f79c):** Unity's older compiler refuses `CloudPass.shader`'s pass Line in five of the forms tried, "X8000: source component 3 in temp r98 not initialized". It is the lighter march of this morning and not
-the mountain: the form that fails here has no mountain in it. Take the mend from `stack/the-friends-last` when it says final, then build. Tried here on that very compiler (`d3dcompiler_47.dll` under Wine) and **of no use**: a first value for `StormHeld`, for `warp` and `wander`, for `under`, and for every
-plain number and structure that has none. The forms with the mountain (`SKY_MOUNTAIN`, `SKY_STORM_ALOFT`) have not been through that compiler yet.
+What a Windows build draws by itself, every look on, is taken by that compiler (proved under Wine at 8bbf241b2). The three mixes it refuses, "X8000 ... not initialized", a Windows build leaves out: so **never `--single-looks` with this branch**, and in an Editor on Windows expect those three to say so.
+A Mac needs the newer compiler for the sky: that line comes with `stack/the-friends-last` when it says final. MOUNTAIN_SAID
 
 ## Before you sit down (one build, then it works by itself)
 
