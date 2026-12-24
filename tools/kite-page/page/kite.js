@@ -16,6 +16,7 @@ const Basket = [100.1, Up, 65.2], Beam = [[95.6, 22.62, 65], [98, 22.82, 58.4]];
 const White = [0.68, 0.66, 0.6], Tawny = [0.42, 0.3, 0.17], Wood = [0.2, 0.165, 0.12], Withy = [0.3, 0.21, 0.1];
 const Reach = 2.5, Lids = [19.1, 6.3], StormClear = 1.9, Hurries = 2, Sleeps = 16, Tears = 7, Gone = 9;
 const Mirrit = 8, Pip = 9;
+const First = fetch('airs.json').then((r) => r.json());
 const Says = {
   greets: "Never mind the blue one. She's always early.", dries: 'Takes a day to dry, up here. Sit.', knew: 'How did you know?', hangs: 'Blows out, it dries. Blows in, it goes.', dry: 'Dry. And still here.', took: 'My best one!', again: 'It blew the other way yesterday!', lost: "That's gone to see the islands.", offers: 'Here. You have her.', gives: 'Take her along. Somebody down there has washing.',
   waves: { [Mirrit]: ["Never mind the blue one. She's always early.", 'Both off the same bolt, both on the same beam.', 'My mother could not watch her. It made her seasick.'], [Pip]: ['I hang mine where the wind is.', 'There is always another sheet.'] },
@@ -79,8 +80,7 @@ export class Kites {
   }
 
   static async begun(page, drawn, town) {
-    const first = await (await fetch('airs.json')).json();
-    return new Kites(page, drawn, town, new Airs(first, new Worker(new URL('./airs-worker.js', import.meta.url), { type: 'module' })));
+    return new Kites(page, drawn, town, new Airs(await First, () => new Worker(new URL('./airs-worker.js', import.meta.url), { type: 'module' })));
   }
 
   constructor(page, drawn, town, airs) {

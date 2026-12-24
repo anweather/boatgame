@@ -27,8 +27,8 @@ export function swapped(file, text, swaps) {
 export async function rows(folder, days) {
   const rules = await import(pathToFileURL(join(folder, 'weather.js'))), { rowsOf } = await import(pathToFileURL(join(folder, 'row.js')));
   const worlds = JSON.parse(readFileSync(join(folder, 'worlds.json'), 'utf8')), { row, pace } = rowsOf(rules, worlds), from = rules.WeatherAhead$.DayBegins(First, pace) + (6 / 24) * pace.DaySeconds, many = Math.round((days * pace.DaySeconds) / Each);
-  const nine = (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? Number(v.toPrecision(17)) : v);
-  return JSON.stringify({ seed: Seed, day: pace.DaySeconds, from, each: Each, begins: from + ((Hour - 6) / 24) * pace.DaySeconds, rows: Array.from({ length: many }, (_, k) => row(Seed, from + k * Each)) }, nine);
+  const five = (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? Number(v.toPrecision(5)) : v);
+  return JSON.stringify({ seed: Seed, day: pace.DaySeconds, from, each: Each, begins: from + ((Hour - 6) / 24) * pace.DaySeconds, rows: Array.from({ length: many }, (_, k) => row(Seed, from + k * Each)) }, five);
 }
 
 async function weathered(out, days) {

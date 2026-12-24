@@ -532,8 +532,13 @@ public static class Learnt
         for (int i = 0; i < into.Length; i++) into[i] = i * by;
     }
 
+    static readonly Dictionary<int, float> kept = new();
+
+    static float Kept(int key, float value) => kept[key] = value;
+
     static void Weathered(List<float> all)
     {
+        all.Add(Kept(3, 4.5f) + Kept(3, 5.5f) * 10f);
         var dials = new Dials { a = 2f };
         dials[1] = 7f;
         var other = dials;

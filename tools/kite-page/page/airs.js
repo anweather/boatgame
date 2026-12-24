@@ -1,5 +1,5 @@
 // The wind and the storms by the world's clock, as the page has them: a moment every so many seconds, the first days told beforehand by the same turned C# (airs.json, made by make.mjs), the later ones asked of it as one comes near (airs-worker.js); between two moments the wind goes from the one to the other. It decides nothing: tomorrow is the same row a day later.
-const mix = (a, b, u) => a + (b - a) * u, Same = 3500;
+const mix = (a, b, u) => a + (b - a) * u, Same = 3500, Waits = 25000;
 
 export function between(a, b, u) {
   const x = mix(a.toward[0], b.toward[0], u), z = mix(a.toward[1], b.toward[1], u), l = Math.hypot(x, z), storms = [];
@@ -16,9 +16,11 @@ export class Airs {
   constructor(told, worker = null) {
     Object.assign(this, { ...told, worker, asked: told.rows.length });
     if (!worker) return;
-    worker.onmessage = ({ data }) => (this.rows[data.k] = data.row);
-    worker.postMessage({ seed: told.seed, from: told.from, each: told.each, k: this.asked });
-    this.day = told.day;
+    setTimeout(() => {
+      const own = worker();
+      own.onmessage = ({ data }) => (this.rows[data.k] = data.row);
+      own.postMessage({ seed: told.seed, from: told.from, each: told.each, k: this.asked });
+    }, Waits);
   }
 
   reaches(world) {

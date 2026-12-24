@@ -301,10 +301,11 @@ class $Table {
   read(k, box, none) { const i = this.where.get(k ?? $throw('ArgumentNullException')); box.v = i === undefined ? none : this.kept[i].Value; return i !== undefined; }
   set(k, Value) {
     const was = this.where.get(k ?? $throw('ArgumentNullException'));
-    if (was !== undefined) return void (this.kept[was] = { Key: k, Value });
+    if (was !== undefined) return (this.kept[was] = { Key: k, Value }).Value;
     const i = this.free.length ? this.free.pop() : this.kept.length;
     this.where.set(k, i);
     this.kept[i] = { Key: k, Value };
+    return Value;
   }
   add(k, v) { if (this.has(k)) $throw('ArgumentException'); this.set(k, v); }
   joins(k) { if (this.has(k)) return false; this.set(k, true); return true; }
