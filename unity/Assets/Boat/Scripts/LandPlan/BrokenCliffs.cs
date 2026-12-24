@@ -29,7 +29,7 @@ public readonly struct KeptRound
 public struct KeptHere
 {
     public const float SameHeight = 1.4f;
-    public const float Plate = 1.3f, PropTo = 26f;
+    public const float Plate = 1.3f;
     public const int Most = 4;
 
     public struct One
@@ -70,9 +70,9 @@ public struct KeptHere
 
     public bool Propped(float ground, float y)
     {
-        if (y > ground || ground - y > PropTo) return false;
+        if (y > ground) return false;
         for (int k = 0; k < count; k++)
-            if (!this[k].tree && (this[k].propped || ground - y <= Plate) && this[k].smooth < 0.2f && Mathf.Abs(this[k].y - ground) < 1.6f) return true;
+            if (!this[k].tree && this[k].smooth < 0.2f && Mathf.Abs(this[k].y - ground) < 1.6f) return true;
         return false;
     }
 
@@ -80,7 +80,6 @@ public struct KeptHere
 
     public bool Firm(float ground, float y)
     {
-        if (ground - y > PropTo) return false;
         for (int k = 0; k < count; k++)
             if ((this[k].propped || ground - y <= Plate) && this[k].smooth < 0.2f && Mathf.Abs(this[k].y - ground) < 1.6f) return true;
         return false;
@@ -273,7 +272,7 @@ public sealed class BrokenCliffs
         fills = Array.ConvertAll(filled, k => heap[k]);
     }
 
-    const float TreePlate = 9f, WayPlate = 24f, PlateOver = 0.5f;
+    const float TreePlate = 9f, WayPlate = 80f, PlateOver = 0.5f;
 
     void SeeToKept(List<KeptRound> keeps)
     {
