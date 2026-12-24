@@ -87,7 +87,7 @@ def person(p):
         details[k] = details.get(k, 0) + w
     V = mh.person(p['sex'], race=p.get('race', (.35, .4, .25)), age=ages, muscle=p.get('muscle', .55), weight=p.get('weight', .4), details=details)
     shapes = {'': V}
-    for name, targets in {'open': {U + 'mouth-open': .9, U + 'mouth-part-later': .3}, 'brow': {U + 'eyebrows-#-inner-up': 1.6, U + 'eyebrows-#-up': 1.2, U + 'eye-#-opened-up': .5, U + 'mouth-corner-puller': .5},
+    for name, targets in {'open': {U + 'mouth-open': .9, U + 'mouth-part-later': .3}, 'brow': {U + 'eyebrows-#-inner-up': 1.8, U + 'eyebrows-#-up': 1.5, U + 'eye-#-opened-up': .5, U + 'mouth-corner-puller': 1.1, U + 'mouth-elevation': .5, 'mouth/mouth-angles-up': .8, 'cheek/*-cheek-trans-up': .8},
                           'smile': {U + 'mouth-corner-puller': .8, U + 'mouth-elevation': .3, 'cheek/*-cheek-trans-up': .5}}.items():
         X = V.copy()
         mh.apply(X, targets)
@@ -131,7 +131,7 @@ def person(p):
     at = {b: J[b][0].copy() for b in mh.BN}
     stretch, tips = {b: np.eye(3) for b in mh.BN}, {}
     long, wide = p.get('hand', 1.5), p.get('palm', 1.18)
-    foot, toes = p.get('foot', 1.35), p.get('toes', 2.0)
+    foot, toes = p.get('foot', 1.35), p.get('toes', 2.5)
     limbs = p.get('limb', 1.)
     for s, x in (('l', -1), ('r', 1)):
         out = np.array([x, 0, 0.])
@@ -206,7 +206,7 @@ def person(p):
         on = W[:, [mh.BN.index(f'foot_{s}'), mh.BN.index(f'ball_{s}')]].sum(1)
         for P in V.values():
             t = np.clip((P[:, 2] - ankle[2]) / max(P[on > .5][:, 2].max() - ankle[2], .01), 0, 1)
-            P[:, 0] = np.where(on > 0, P[:, 0] + (P[:, 0] - ankle[0]) * smooth(.25, 1, t) * (p.get('spread', 1.55) - 1) * on, P[:, 0])
+            P[:, 0] = np.where(on > 0, P[:, 0] + (P[:, 0] - ankle[0]) * smooth(.25, 1, t) * (p.get('spread', 1.85) - 1) * on, P[:, 0])
             P[:, 1] = np.where(on > 0, P[:, 1] - (P[:, 1] - ball[1] + .01) * smooth(.55, 1, t) * .35 * on, P[:, 1])
     neck, nape = at['neck_01'].copy(), at['head'].copy()
     grows = p.get('neck', 1.16) - 1

@@ -56,9 +56,9 @@ void main() {
     colour = vec4(film(c), 1.0) * (0.42 + 0.4 * rim);
     return;
   }
-  vec3 inside = vec3(1.0, 0.50, 0.17) * warmth * (0.10 + 0.5 / (0.5 + dot(fireAt - at, fireAt - at)));
+  vec3 inside = vec3(1.0, 0.46, 0.14) * warmth * (0.22 + 0.8 / (0.5 + dot(fireAt - at, fireAt - at)));
   vec3 c = own * (0.5 + 0.5 * n.y) * 0.5 + rim * vec3(0.55, 0.85, 0.88) + inside;
-  colour = vec4(film(c), 1.0) * clamp(0.10 + 0.62 * rim + 0.16 * warmth, 0.0, 0.9);
+  colour = vec4(film(c), 1.0) * clamp(0.05 + 0.50 * rim + 0.05 * warmth, 0.0, 0.9);
 }`,
 };
 const Fire = {
@@ -131,7 +131,7 @@ const lump = (a, y, s) => 1 + 0.16 * Math.sin(a * 3 + s) + 0.10 * Math.sin(a * 5
 export const Bell = { wide: 1.28, foot: 1.12, high: 1.42 };
 
 function ledge() {
-  const b = new Built(), stone = (u, v, p) => lin(...(p[1] > -0.04 ? [142, 128, 104] : [96, 92, 88]).map((c, k) => c + 18 * Math.sin(p[0] * 9 + p[2] * 7 + k)));
+  const b = new Built(), stone = (u, v, p) => lin(...(p[1] > -0.04 ? [142, 128, 104] : [96, 92, 88]).map((c, k) => c * (1 + 0.13 * Math.sin(p[0] * 9 + p[2] * 7 + p[1] * 11)) + k * 0));
   b.lathe([[0.001, 0.0], [0.30, 0.0], [0.52, -0.02], [0.60, -0.09], [0.55, -0.24], [0.66, -0.45], [0.86, -0.72], [1.05, -1.0]], 22, stone, 0, () => 0, (u, a) => (u < 0.2 ? 1 : lump(a, u, 1)));
   for (let i = 0; i < 9; i++) {
     const a = i * 2.4 + 0.6, r = 0.62 + 0.14 * Math.sin(i * 5), y = -0.42 - 0.25 * Math.abs(Math.sin(i * 3)), t = [lin(196, 120, 96), lin(176, 104, 132), lin(204, 164, 92)][i % 3], s = 0.07 + 0.05 * Math.abs(Math.sin(i * 7));
@@ -141,12 +141,12 @@ function ledge() {
 }
 
 function kelp() {
-  const b = new Built(), high = 5.2, olive = lin(98, 104, 44), gold = lin(156, 142, 58);
+  const b = new Built(), high = 5.2, olive = lin(98, 104, 44), gold = lin(134, 122, 52);
   b.tube(Array.from({ length: 22 }, (_, i) => [0.05 * Math.sin(i * 0.7), (i / 21) * high, 0.05 * Math.cos(i * 0.5)]), 0.016, olive, 1, (u) => u * u * 2.6);
-  for (let i = 1; i < 26; i++) {
-    const y = (i / 26) * high, a = i * 2.4, long = 0.42 + 0.14 * Math.sin(i * 3), s = Math.sin(a), c = Math.cos(a);
+  for (let i = 1; i < 44; i++) {
+    const y = (i / 44) * high, a = i * 2.4, long = 0.42 + 0.14 * Math.sin(i * 3), s = Math.sin(a), c = Math.cos(a);
     b.grid(7, 3, (u, v) => {
-      const w = (v - 0.5) * 0.12 * Math.sin(Math.PI * Math.min(1, u * 0.92 + 0.08)), droop = 0.10 * u + 0.18 * u * u;
+      const w = (v - 0.5) * 0.17 * Math.sin(Math.PI * Math.min(1, u * 0.92 + 0.08)), droop = 0.10 * u + 0.18 * u * u;
       return [s * long * u + c * w, y + droop + 0.012 * Math.sin(u * 14 + v * 5), c * long * u - s * w];
     }, (u, v) => (Math.round(v * 3) === 1 ? gold : olive), 1, (u) => (y / high) ** 2 * 2.6 + u * 0.18, false);
   }
@@ -164,12 +164,12 @@ function load() {
 }
 
 function fish() {
-  const b = new Built(), side = (u, v) => (Math.abs(v - 0.5) < 0.2 ? lin(226, 150, 120) : u < 0.16 ? lin(240, 186, 92) : lin(48, 150, 150));
+  const b = new Built(), side = (u, v) => (Math.abs(v - 0.5) < 0.2 ? lin(196, 124, 104) : u < 0.16 ? lin(214, 160, 84) : lin(38, 112, 118));
   b.grid(9, 8, (u, v) => {
     const a = v * 6.283, r = 0.085 * Math.sin(Math.PI * Math.min(1, u * 0.93 + 0.05)) ** 0.75;
     return [Math.sin(a) * r * 0.42, Math.cos(a) * r, 0.18 - 0.36 * u];
   }, side, 2, (u) => u * u);
-  b.grid(4, 3, (u, v) => [0, (v - 0.5) * (0.05 + 0.15 * u), -0.17 - 0.10 * u + 0.05 * Math.abs(v - 0.5) * u], lin(238, 178, 88), 2, (u) => 1 + u * 0.5, false);
+  b.grid(4, 3, (u, v) => [0, (v - 0.5) * (0.05 + 0.15 * u), -0.17 - 0.10 * u + 0.05 * Math.abs(v - 0.5) * u], lin(206, 150, 80), 2, (u) => 1 + u * 0.5, false);
   b.grid(3, 6, (u, v) => [0, 0.075 + 0.035 * u - 0.02 * v, 0.10 - 0.22 * v - 0.02 * u], lin(222, 132, 120), 2, (u, v) => v * v, false);
   return b;
 }
@@ -180,7 +180,7 @@ const dome = (wide, high, foot, rows = 12) => Array.from({ length: rows }, (_, i
 });
 
 function bellFrame() {
-  const b = new Built(), bone = lin(226, 214, 188), cord = lin(112, 92, 58), { wide, foot, high } = Bell, line = dome(wide, high, foot, 14);
+  const b = new Built(), bone = lin(176, 162, 134), cord = lin(112, 92, 58), { wide, foot, high } = Bell, line = dome(wide, high, foot, 14);
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * 6.283 + 0.2;
     b.tube(line.map(([r, y]) => [Math.sin(a) * r * 1.01, y + 0.01, Math.cos(a) * r * 1.01]), 0.022, bone, 1);

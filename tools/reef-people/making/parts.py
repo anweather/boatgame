@@ -106,7 +106,7 @@ class Worn:
         s.armed = b.W[:, 15:21].sum(1) + b.W[:, 23:27].sum(1)
         s.legged = b.W[:, 2:10].sum(1)
 
-    def draped(s, rounds=150):
+    def draped(s, rounds=420):
         V = s.b.V.copy()
         E = np.unique(np.sort(np.concatenate([B.TRIANGLES[:, [0, 1]], B.TRIANGLES[:, [1, 2]], B.TRIANGLES[:, [2, 0]]]), 1), axis=0)
         many = np.maximum(np.bincount(E.ravel(), minlength=len(V)), 1)[:, None]
@@ -117,7 +117,7 @@ class Worn:
             np.add.at(t, E[:, 1], V[E[:, 0]])
             V += calm * .7 * (t / many - V)
             V += np.clip(((s.b.V - V) * s.N).sum(1), 0, None)[:, None] * s.N
-        return np.clip(((V - s.b.V) * s.N).sum(1), 0, .07)
+        return np.clip(((V - s.b.V) * s.N).sum(1), 0, .08) + .006 * calm[:, 0]
 
     def surface(s, point, way):
         q, n, i, d = s.tree.ray_cast(tuple(point), tuple(way))
@@ -156,7 +156,7 @@ class Worn:
         on = s.b.W[:, bone] + s.b.W[:, bone + 1] > .5
         return s.shell(np.where(on, np.minimum(t - low, high - t), -1.), off * s.k, **k)
 
-    def cape(s, reach=.20, off=.012, flare=.05, back=1.25, tint=1, part=SILK, scallops=0, T=None, neck=.06):
+    def cape(s, reach=.20, off=.020, flare=.05, back=1.25, tint=1, part=SILK, scallops=0, T=None, neck=.06):
         x, y, z = s.b.V.T
         o = s.b.joints[21] + [0, -.0 * s.k, 0]
         d = np.sqrt((x * .78) ** 2 + ((y - o[1]) * 1.05) ** 2 + (z - o[2]) ** 2) / s.k
@@ -170,7 +170,7 @@ class Worn:
 
     def round(s, y, fan, ease=0.):
         on = (np.abs(s.b.V[:, 1] - y) < .028 * s.k) & (s.armed < .3)
-        P = s.b.V[on][:, [0, 2]]
+        P = (s.b.V + s.N * (s.drape + .006)[:, None])[on][:, [0, 2]]
         middle = np.array([0, np.mean([P[:, 1].min(), P[:, 1].max()])])
         a = np.linspace(-np.pi, np.pi, 72, endpoint=False)
         D = np.c_[np.sin(a), np.cos(a)]
@@ -373,7 +373,7 @@ def closing(p, b):
     return p
 
 
-def feet(b, reach=.97, cols=13):
+def feet(b, reach=1.02, cols=13):
     out = []
     for first in (0, 1):
         at = b.joints[4 + 4 * first]
@@ -413,9 +413,11 @@ def eyes(b, n=7, m=16):
     return joined(out)
 
 
-def crest(worn, rays=9, high=.085, first=-.35, last=2.25, lean=.55, rows=4, between=2, tint=0, peak=.42, down=False):
+def crest(worn, rays=9, high=.085, first=-.35, last=2.25, lean=.55, rows=4, between=2, tint=0, peak=.42, aside=0., apart=0.):
     b = worn.b
     o = b.joints[22] + np.array([0, .075, .01]) * worn.k
+    if apart:
+        return joined([crest(worn, rays, high, first, last, lean, rows, between, tint, peak, side) for side in (-apart, apart)])
     roots, tips, folds, W = [], [], [], []
     for i, a in enumerate(np.linspace(first, last, rays)):
         way = np.array([0, np.cos(a), -np.sin(a)])
@@ -423,9 +425,10 @@ def crest(worn, rays=9, high=.085, first=-.35, last=2.25, lean=.55, rows=4, betw
         t = i / (rays - 1)
         h = high * worn.k * (np.sin(np.pi * np.clip((t / peak) * .5 if t < peak else .5 + (t - peak) / (1 - peak) * .5, .04, .97)) * .85 + .15)
         back = np.array([0, -np.sin(a), -np.cos(a)])
-        roots.append(q - way * .006 * worn.k)
-        up = B.unit(way + back * lean)
-        flat = B.unit(way * .18 + back)
+        roots.append(q - way * .006 * worn.k + [np.sign(aside) * .004 * worn.k, 0, 0])
+        out = np.array([aside * (.55 + .45 * np.sin(np.pi * t)), 0, 0])
+        up = B.unit(way + back * lean + out)
+        flat = B.unit(way * .18 + back + out * .3)
         tips.append(q + up * h)
         folds.append(q + flat * h * .95 + way * .004)
         W.append(worn.hung([q])[0])

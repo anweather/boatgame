@@ -61,14 +61,14 @@ void main() { vec2 p = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 4
 uniform float floorAt;
 in vec3 way;
 out vec4 colour;
-float ridge(float a, float s) { return noise3(vec3(a * s, 3.0, s)) * 0.6 + noise3(vec3(a * s * 2.7, 9.0, s)) * 0.28 + noise3(vec3(a * s * 7.0, 1.0, s)) * 0.12; }
+float ridge(float a, float s) { vec3 q = vec3(sin(a), cos(a), 0.0) * s; return noise3(q + 20.0 + s) * 0.6 + noise3(q * 2.7 + 40.0) * 0.28 + noise3(q * 7.0 + 60.0) * 0.12; }
 void main() {
   vec3 w = normalize(way), c = waterAt(w);
   float a = atan(w.x, w.z);
   for (int i = 2; i >= 0; i--) {
     float f = float(i), h = (ridge(a + f * 3.0, 3.0 + f * 1.4) - 0.34) * (0.50 - 0.10 * f) - 0.05;
     float on = smoothstep(h + 0.006 + 0.01 * f, h - 0.006 - 0.01 * f, w.y);
-    vec3 own = mix(vec3(0.020, 0.085, 0.110), waterAt(vec3(w.x, 0.05, w.z)), 0.45 + 0.18 * f) * (0.8 + 0.4 * noise3(vec3(a * 30.0, w.y * 40.0, f)));
+    vec3 own = mix(vec3(0.020, 0.085, 0.110), waterAt(vec3(w.x, 0.05, w.z)), 0.45 + 0.18 * f) * (0.8 + 0.4 * noise3(vec3(sin(a) * 30.0, w.y * 40.0, cos(a) * 30.0 + f + 40.0)));
     c = mix(c, own, on * 0.85);
   }
   if (w.y < -0.01) {

@@ -52,7 +52,7 @@ if (sheet === 'ideas') for (const who of Ideas) rows.push([{ who, act: 'standing
 if (sheet === 'ten') for (const list of [Ten.slice(0, 5), Ten.slice(5)]) rows.push(list.map((who) => ({ who, yaw: 0.3, act: 'hanging still' })));
 if (sheet === 'faces') for (const list of [Ten.slice(0, 5), Ten.slice(5)]) rows.push(list.map((who) => ({ who, face: true, yaw: 0.35, high: 420 })));
 if (sheet === 'moves') for (let i = 0; i < Ways.length; i += 4) rows.push(Ways.slice(i, i + 4).map((act, k) => ({ who: only ?? Ten[(i + k) % 8], act, swim: ['swimming', 'turning', 'darting'].includes(act), yaw: ['swimming', 'turning', 'darting'].includes(act) ? 1.2 : 0.4, wide: 560, t: 1.2 })));
-if (sheet === 'feelings') for (const who of only ? only.split(',') : ['herder', 'gossip-round', 'keeper']) rows.push(Feel.map(([feeling, act]) => ({ who, feeling, act, yaw: 0.2 })));
+if (sheet === 'feelings') for (const who of only ? only.split(',') : ['herder', 'gossip-round', 'keeper']) rows.push(Feel.map(([feeling, act]) => ({ who, feeling, act, yaw: 0.2, face: process.argv.includes("--faces"), high: process.argv.includes("--faces") ? 420 : 560 })));
 if (sheet === 'told') for (const f of [2, 0, 4, 1, 3]) rows.push([0, 1, 2, 3, 4, 5].map((k) => ({ who: only.split(',')[0], feeling: Feel[f][0], act: only.includes('still') ? 'hanging still' : Feel[f][1], yaw: 0.15, t: 1.2 + k * 0.17, wide: 330, high: 500 })));
 if (sheet === 'one') rows.push(JSON.parse(only));
 

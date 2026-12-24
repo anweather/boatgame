@@ -1,5 +1,5 @@
 // The people of the reef for any page: reads them (people/), lays a person's bones from what they do, feel and look at, and draws them. A page brings its own light: `lit` in the shader's words (a function `vec4 seenAs(vec3 colour, vec3 at, vec3 normal, float shine, float sheen)`), and the matrix of its eye. Nothing here is drawn, laid or asked for a person who is not handed over. Use: `const folk = await Folk.fetched('people/')`, `const p = new Person(folk, 'herder')`, `p.does('swimming')`, `p.mood.feels('glad')`, `p.goes(seconds)`, `new Drawn(gl, folk, light).draw([p], {seen, eye, ...})`.
-import { linked, program, told } from './gl.js';
+import { linked, program, told, within } from './gl.js';
 import { Body, Rows, Water, grips } from './moves.js';
 import { Mood, familyOf, noise, skinned } from './skin.js';
 import { about, add, back, between, by, cross, less, long, mix, soft, times, turned, unit } from './turns.js';
@@ -293,9 +293,10 @@ export class Drawn {
     gl.useProgram(this.s.p);
     told(gl, this.s, { ...all, eyeAt: all.eye, grain: this.folk.grain });
     for (const p of people) {
+      if (!within(all.seen, p.at.map((v, i) => v - (i === 1 ? 0.4 : 1.4)), p.at.map((v, i) => v + (i === 1 ? 2.4 : 1.4)))) continue;
       const k = p.level ?? this.levelOf(p, all.eye), m = this.mesh(p.build, k), f = p.family, e = p.b.eyes[0] ?? [0, 1.62, 0.1, 0.02], up = 1.76 / p.b.height;
       told(gl, this.s, {
-        bones: p.bones, tall: p.b.height, swayClock: p.clock, skinClock: p.clock, crest: Math.max(-0.2, Math.min(1, p.mood.crest)), folds: p.mood.hands, opens: p.mouth + p.mood.much[4] * 0.45 + p.mood.much[2] * 0.25, brows: p.mood.much[1] * 0.8 + p.mood.much[4] * 0.9 - p.mood.much[3] * 0.7 + p.mood.much[2] * 0.4, loosens: 1, flow: p.flow, feel: p.mood.much,
+        bones: p.bones, tall: p.b.height, swayClock: p.clock, skinClock: p.clock, crest: Math.max(-0.2, Math.min(1, p.mood.crest)), folds: p.mood.hands, opens: p.mouth + p.mood.much[4] * 0.45 + p.mood.much[2] * 0.35 + p.mood.much[1] * 0.18 + p.mood.much[3] * 0.10, brows: p.mood.much[1] * 1.7 + p.mood.much[4] * 1.9 - p.mood.much[3] * 1.3 + p.mood.much[2] * 0.5, loosens: 1, flow: p.flow, feel: p.mood.much,
         famBase: f.base, famMark: f.mark, famEdge: f.edge, famLight: f.light, famHow: [f.kind, f.size, f.wander, f.masked], famGloved: f.gloved, famSeed: f.seed * 3.17 % 50,
         hues: p.hues ??= p.b.palette.flat().map((v) => (v / 255) ** 2.2 * 0.82), eyeRest: [e[0] * up, e[1] * up, e[2] * up], irisHue: p.b.glows ? [0.42, 0.75, 0.72] : [Math.min(1, f.light[0] * 0.9 + 0.12), f.light[1] * 0.75 + 0.10, f.light[2] * 0.45 + 0.02], gaze: p.gaze, lid: p.lid, dusk: all.dusk ?? 0.6,
       });

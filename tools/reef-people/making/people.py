@@ -9,7 +9,7 @@ PALETTES = {
     'rose': [(178, 92, 84), (224, 196, 158), (84, 96, 48), (240, 220, 204), (226, 150, 120), (168, 128, 70), (112, 84, 62), (246, 238, 230)],
     'sea': [(72, 124, 118), (214, 206, 170), (104, 112, 50), (232, 232, 220), (120, 168, 170), (160, 128, 76), (106, 88, 70), (240, 244, 240)],
     'plum': [(118, 78, 104), (206, 178, 150), (86, 92, 54), (236, 220, 214), (180, 120, 150), (170, 134, 80), (98, 80, 66), (244, 236, 238)],
-    'pale': [(142, 132, 104), (104, 86, 66), (98, 104, 62), (232, 226, 210), (196, 170, 140), (150, 120, 78), (126, 104, 82), (242, 238, 226)],
+    'pale': [(148, 140, 116), (98, 84, 112), (98, 104, 62), (232, 226, 210), (196, 170, 140), (150, 120, 78), (126, 104, 82), (242, 238, 226)],
     'night': [(48, 62, 92), (150, 160, 170), (60, 78, 62), (214, 222, 226), (110, 130, 170), (130, 124, 110), (80, 78, 82), (232, 240, 246)],
 }
 
@@ -118,7 +118,7 @@ def paddle(w, side):
 
 
 def elder(w, fine):
-    return [w.tunic(top=.01, low=-.05, sleeve=1.35, tint=0), w.trunks(.5, tint=2), w.skirt(high=.06, low=1.65, flare=.06, folds=9, tint=0, slit=0, rows=fine[0] + 1, cols=fine[1]), w.cape(.40, tint=1, flare=.07, back=1.5, scallops=0), w.belt(at=.06, high=.03, tint=6, cols=fine[1]),
+    return [w.tunic(top=.01, low=-.05, sleeve=1.35, tint=0), w.trunks(.5, tint=2), w.skirt(high=.06, low=1.4, flare=.02, folds=9, tint=0, slit=0, rows=fine[0] + 1, cols=fine[1]), w.cape(.40, tint=1, flare=.07, back=1.5, scallops=0), w.belt(at=.06, high=.03, tint=6, cols=fine[1]),
             w.ribbons(7, high=.07, low=(.5, 1.1), wide=.05, tint=2, over=(-.7, .7), rows=fine[0], ruffle=.004), w.necklace(size=.012, many=18, drop=.10, tint=3), w.necklace(size=.010, many=18, drop=.06, tint=5)], paddle(w, 1)
 
 
@@ -260,7 +260,7 @@ def pieces(p, level):
             body += [limbfin(w, k, p.get('fins', .06 if not b.child else .035), way=way) for k, way in ((16, (0, 0, -1)), (19, (0, 0, -1)), (3, (0, 0, -1)), (7, (0, 0, -1)))]
         if p.get('threads'):
             body += threads(w)
-    crested = {'last': 2.45, 'rays': 10, **p['crest']}
+    crested = {'last': 2.45, 'rays': 10, 'apart': .42 if level < 2 and p['name'] != 'idea-a' else 0., **p['crest']}
     crested['high'] *= 1.22 if not p['name'].startswith('idea') else 1
     if level == 2:
         crested['rays'] = 5

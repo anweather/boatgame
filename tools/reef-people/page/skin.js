@@ -139,16 +139,23 @@ vec3 skinned(vec3 o, vec3 n, float lips, float fin, vec3 eye, out float shine) {
   shine = 0.0;
   float breath = sin(t * 1.05 - from * 3.4);
   c *= 1.0 + calm * 0.13 * breath;
+  if (glad > 0.01) {
   float ring = pow(0.5 + 0.5 * sin(t * 4.2 - from * 13.0), 5.0);
   c = mix(c, mix(mix(c, famLight * 0.6, 0.45), famLight * vec3(1.35, 1.12, 0.9) + 0.03, 0.05 + 0.95 * ring), glad * 0.94);
   shine += glad * ring * 0.30;
+  }
+  if (afraid > 0.01) {
   float grey = dot(c, vec3(0.35, 0.5, 0.15)), blot = smoothstep(0.42, 0.60, noise3(o * 13.0 + 4.0) * 0.65 + noise3(o * 31.0) * 0.35);
   vec3 wan = mix(vec3(0.66, 0.68, 0.64), vec3(0.30, 0.33, 0.34), blot * 0.55) * (0.90 + 0.35 * grey) * (0.96 + 0.04 * sin(t * 31.0 + o.y * 60.0));
   c = mix(c, wan, afraid * 0.95);
+  }
+  if (angry > 0.01) {
   float beat = step(0.42, fract(t * 2.4 - from * 1.9)), hot = max(m.x, max(band, ends * 0.8));
   vec3 ink = vec3(0.022, 0.010, 0.016) + c * 0.05;
   c = mix(c, mix(ink, vec3(0.95, 0.10, 0.025) * (0.45 + 0.85 * beat), max(hot, fin * 0.85)), angry * 0.96);
   shine += angry * hot * beat * 0.35;
+  }
+  if (joke > 0.01) {
   float hops = t * 2.4 - o.y * 1.6, hop = fract(hops), high = abs(sin(3.1416 * hop));
   vec3 q = vec3(o.x, o.y - 0.035 * high, o.z) * 8.5;
   vec2 dots = cells(q + 3.0);
@@ -156,5 +163,6 @@ vec3 skinned(vec3 o, vec3 n, float lips, float fin, vec3 eye, out float shine) {
   c = mix(c, c * 0.8 + 0.03, joke * 0.5);
   c = mix(c, mix(famLight * vec3(1.1, 0.95, 0.9), vec3(0.62, 0.56, 0.36), high * 0.55), joke * dot_ * 0.96);
   shine += joke * dot_ * 0.10 * high;
+  }
   return c;
 }`;
