@@ -31,7 +31,7 @@ public static class SpireFinds
 
     public static bool Open(SpireIsle isle, Vector3 eye, Vector2 way, float rises)
     {
-        for (float d = 12f; d < 2.2f * isle.half; d += Mathf.Max(3f, d * 0.02f))
+        for (float d = 1.5f; d < 2.2f * isle.half; d += Mathf.Clamp(0.5f * d, 1f, Mathf.Max(3f, d * 0.02f)))
         {
             var p = new Vector2(eye.x, eye.z) + way * d;
             if (Mathf.Abs(p.x) > isle.half || Mathf.Abs(p.y) > isle.half) return true;
