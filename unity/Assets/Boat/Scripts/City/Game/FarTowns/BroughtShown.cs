@@ -18,7 +18,7 @@ public sealed class BroughtShown
     public void Show(Transform parent, CityBook book, double day, int crew)
     {
         var m = CityMarks.Of(book, stand.town, day);
-        string key = Key(m) + (stand.town == FarTown.Peak ? " " + crew + " " + book.Count(FarTown.Peak, Brought.Salt) + " " + (book.Of(FarTown.Peak).visits > 1) : "");
+        string key = Key(m) + " " + crew + " " + book.Count(FarTown.Peak, Brought.Salt) + " " + System.Math.Min(book.Of(stand.town).visits, 4);
         if (key == shown) return;
         shown = key;
         Fall();
@@ -44,15 +44,16 @@ public sealed class BroughtShown
             BroughtThings.Rack(r);
             BroughtGoods.Fish(r, m.fish);
         });
-        if (book.Of(FarTown.Peak).visits > 1 || m.blueCloth) put("the salt dish", BroughtPlaces.Of(FarTown.Peak, Brought.Salt).at, 0f, r => BroughtThings.Dish(r, book.Count(FarTown.Peak, Brought.Salt)));
+        if (book.Shows(FarTown.Peak, Brought.Salt)) put("the salt dish", BroughtPlaces.Of(FarTown.Peak, Brought.Salt).at, 0f, r => BroughtThings.Dish(r, book.Count(FarTown.Peak, Brought.Salt)));
         if (m.oilFire) put("the oil fire", BroughtPlaces.Lip, 0f, BroughtThings.OilFire);
         if (m.blueCloth) put("the blue cloth", BroughtPlaces.LipCloth, 270f, r => BroughtThings.HungCloth(r, BroughtThings.ClothLong, BroughtThings.ClothWide, CityLooks.Indigo, CityLooks.Indigo));
+        if (!m.bench && book.Shows(FarTown.Peak, Brought.Timber)) put("two stones with nothing on them", BroughtPlaces.LipBench, 90f, r => BroughtThings.BenchStones(r, crew));
         if (m.bench) put("the crew's bench", BroughtPlaces.LipBench, 90f, r => BroughtThings.Bench(r, crew));
     }
 
     static void Hollow(CityMarks m, CityBook book, System.Action<string, Vector3, float, System.Action<KitRecipe>> put)
     {
-        if (book.Of(FarTown.Hollow).visits > 1 || m.palms + m.flax > 0) put("the box by the lamps", BroughtPlaces.Of(FarTown.Hollow, Brought.Nut).at, 0f, r =>
+        if (book.Shows(FarTown.Hollow, Brought.Nut) || m.flax > 0) put("the box by the lamps", BroughtPlaces.Of(FarTown.Hollow, Brought.Nut).at, 0f, r =>
             {
                 BroughtThings.Box(r, m.palms, m.palmHigh, m.flax, m.flaxHigh);
                 BroughtGoods.Nuts(r, m.palms);
@@ -60,6 +61,7 @@ public sealed class BroughtShown
         if (m.gateLamp) put("the lamp at the gate", BroughtPlaces.GatePost, 0f, BroughtThings.GatePost);
         if (m.stagePlanks > 0) put("the landing stage", BroughtPlaces.Stage, 190f, r => BroughtThings.Stage(r, m.stagePlanks));
         if (m.boat) put("the boat", BroughtPlaces.Skiff, 70f, BroughtThings.Skiff);
+        if (!m.colour && book.Shows(FarTown.Hollow, Brought.Cloth)) put("a line with nothing on it", BroughtPlaces.Colour, 0f, r => BroughtThings.Cord(r, 3.7f));
         if (m.colour) put("the crew's cloth", BroughtPlaces.Colour, 0f, r => BroughtThings.HungCloth(r, 2.2f, 3.4f, CityLooks.Madder, CityLooks.Madder));
     }
 

@@ -57,6 +57,8 @@ public sealed class TownInWorld : MonoBehaviour
     float nextLit, laidFrom, dark;
     static GUIStyle named;
 
+    public static IReadOnlyList<TownPerson> Folk(float hour) => opening.Result.town.folk[(int)TownHours.FolkAt(hour)];
+
     public bool Laid => laid != null && laid.Done;
     public bool Arriving { get; private set; }
     public Vector3 Corner => transform.position;

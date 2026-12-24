@@ -459,6 +459,7 @@
     <GameModuleFile Include="$(Game)Goals/CityBook.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/CityBookText.cs"                                Module="goals" />
     <GameModuleFile Include="$(Game)Goals/CityMarks.cs"                                   Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/CityVisits.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/CityWants.cs"                                   Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Coins.cs"                                       Module="goals" />
     <GameModuleFile Include="$(Game)Goals/CrewSea.cs"                                     Module="goals" />

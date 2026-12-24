@@ -218,7 +218,11 @@ public sealed partial class RopeInPlay : MonoBehaviour
     {
         var r = keeping.round;
         bool shows = keeping.Has(Shared.Me) && (r.stage == RopeStage.Thread && r.since > HoldsUpFrom || r.stage == RopeStage.Done && r.since < HoldsUpTo);
-        if (shows && s.PurseHand < 0) (s.PurseHand, palm) = (0, true);
+        if (shows && s.PurseHand < 0)
+        {
+            (s.PurseHand, palm) = (0, true);
+            if (BroughtInPlay.Instance != null) BroughtInPlay.Instance.Did(FarTown.Peak, "rope");
+        }
         if (!shows && palm) (s.PurseHand, palm) = (-1, false);
         if (r.stage == RopeStage.Thread && keeping.Has(Shared.Me)) thread = Mathf.Clamp01((r.since - 3.6f) / 3.6f);
     }

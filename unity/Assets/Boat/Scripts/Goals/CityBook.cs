@@ -16,8 +16,8 @@ public sealed class CityBook
 
     public sealed class Town
     {
-        public int visits;
-        public double first = -1.0, last = -1.0;
+        public int visits, spoken;
+        public double first = -1.0, last = -1.0, awayDays;
         public readonly SortedDictionary<Brought, Laid> laid = new();
         public readonly SortedDictionary<TownGift, int> given = new();
         public readonly SortedSet<string> deeds = new(StringComparer.Ordinal), said = new(StringComparer.Ordinal);
@@ -44,6 +44,8 @@ public sealed class CityBook
         if (comes)
         {
             t.visits++;
+            t.spoken = 0;
+            t.awayDays = t.last < 0.0 ? 0.0 : day - t.last;
             if (t.first < 0.0) t.first = day;
             Changes++;
         }
@@ -90,7 +92,24 @@ public sealed class CityBook
 
     public bool Did(FarTown town, string deed) => Adds(Of(town).deeds, deed);
 
-    public bool Says(FarTown town, string line) => Adds(Of(town).said, line);
+    public bool Says(FarTown town, string line)
+    {
+        if (!Adds(Of(town).said, line)) return false;
+        Of(town).spoken++;
+        return true;
+    }
+
+    public bool Shows(FarTown town, Brought thing) => CityWants.Of(town, thing) is { } w && (Count(town, thing) > 0 || Of(town).visits >= w.shownFrom);
+
+    public static string Word(string what, FarTown town, string word) => $"{what} {(int)town} {Plain(word)}";
+
+    public bool Heard(string word)
+    {
+        var w = word?.Split(' ');
+        if (w is not { Length: 3 } || w[1].Length != 1 || w[1][0] < '0' || w[1][0] >= '0' + Towns) return false;
+        var town = (FarTown)(w[1][0] - '0');
+        return w[0] == "said" ? Says(town, w[2]) : w[0] == "did" && Did(town, w[2]);
+    }
 
     bool Adds(SortedSet<string> to, string word)
     {

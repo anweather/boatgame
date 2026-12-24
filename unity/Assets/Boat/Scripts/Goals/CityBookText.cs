@@ -22,7 +22,7 @@ public static class CityBookText
         {
             var t = book.Of((FarTown)k);
             if (t.visits == 0) continue;
-            Line("came", k, t.visits, N(t.first), N(t.last));
+            Line("came", k, t.visits, N(t.first), N(t.last), N(t.awayDays), t.spoken);
             foreach (var l in t.laid) Line("laid", k, (int)l.Key, l.Value.count, l.Value.onRack, N(l.Value.first), N(l.Value.last), l.Value.by);
             foreach (var g in t.given) Line("gave", k, (int)g.Key, g.Value);
             foreach (string d in t.deeds) Line("did", k, d);
@@ -81,6 +81,8 @@ public static class CityBookText
                 t.visits = I(w[2]);
                 t.first = D(w[3]);
                 t.last = D(w[4]);
+                t.awayDays = D(w[5]);
+                t.spoken = I(w[6]);
                 break;
             case "laid": t.laid[Known<Brought>(w[2])] = new CityBook.Laid { count = I(w[3]), onRack = I(w[4]), first = D(w[5]), last = D(w[6]), by = w[7] }; break;
             case "gave": t.given[Known<TownGift>(w[2])] = I(w[3]); break;

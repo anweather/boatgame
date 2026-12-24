@@ -81,12 +81,21 @@ public static class BroughtThings
         }, look, under);
     }
 
+    static float BenchLong(int places) => 0.62f * Mathf.Max(2, places);
+
+    public static void BenchStones(KitRecipe r, int places)
+    {
+        foreach (float x in new[] { -BenchLong(places) * 0.36f, BenchLong(places) * 0.36f }) r.Add(SolidShape.Box, CityLooks.DryStone, new Vector3(x, 0.1f, 0f), new Vector3(0.24f, 0.22f, 0.4f), Quaternion.identity);
+    }
+
+    public static void Cord(KitRecipe r, float long_) => Rod(r, new Vector3(-long_ * 0.5f, 0f, 0f), new Vector3(long_ * 0.5f, 0f, 0f), 0.03f, CityLooks.Rope);
+
     public static void Bench(KitRecipe r, int places)
     {
-        float long_ = 0.62f * Mathf.Max(2, places);
+        BenchStones(r, places);
+        float long_ = BenchLong(places);
         r.Add(SolidShape.Round, CityLooks.Log, new Vector3(0f, 0.34f, 0f), new Vector3(0.34f, long_, 0.34f), Quaternion.Euler(0f, 0f, 90f));
         r.Add(SolidShape.Box, CityLooks.FreshPlank, new Vector3(0f, 0.49f, 0f), new Vector3(long_, 0.04f, 0.32f), Quaternion.identity);
-        foreach (float x in new[] { -long_ * 0.36f, long_ * 0.36f }) r.Add(SolidShape.Box, CityLooks.DryStone, new Vector3(x, 0.1f, 0f), new Vector3(0.24f, 0.22f, 0.4f), Quaternion.identity);
         for (int k = 1; k < places; k++) r.Add(SolidShape.Box, CityLooks.Soot, new Vector3(-long_ * 0.5f + 0.62f * k, 0.512f, 0f), new Vector3(0.012f, 0.006f, 0.3f), Quaternion.identity);
     }
 

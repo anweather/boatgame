@@ -39,6 +39,8 @@ public sealed class HollowInWorld : MonoBehaviour
 
     Vector3 lastStood = Begins;
 
+    public IReadOnlyList<TownPerson> Folk(float hour) => city.folk[(int)HollowLaying.FolkAt(hour)];
+
     public bool Laid => laid != null && laid.Done;
 
     public bool Arriving { get; private set; }
