@@ -125,6 +125,7 @@
     "shore": "{W}, so. You will see {S}.",
     "shoreWaits": "Not in the dark. When it is light, {w}, and you will see {S}.",
     "shoreEcho": "So. It is still there.",
+    "cloth": "On the board at home, a cloth. It is for you, so.",
     "unknown": [
       "That is not in the count. Ask at the rib hall."
     ],

@@ -52,6 +52,7 @@ public static class AllNew
         new("animals-ashore", "twelve kinds of animal on the planted islands"),
         new("whales", "a whale met half way across"),
         new(WeatherPart, "the villages in all weathers: rain, fog, before a storm, by ear, and nobody through anybody"),
+        new("village-animals", "the animals of the home village and of the nine peoples' farms"),
         new("town-nights", "each great city's own night from the sea"),
         new("everybody-aboard", "the village's people carried over the sea in the ship"),
         new("storm-over-home", "the great storm over home and the village after it"),

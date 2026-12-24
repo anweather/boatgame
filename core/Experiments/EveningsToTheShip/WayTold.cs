@@ -30,6 +30,8 @@ public sealed class WayTold
     public List<(double played, double world, string text)> log = new();
     public List<(double played, double minutes)> idle = new();
     public List<(double began, double ended, int to)> trips = new();
+    public List<(double played, double world, int coins)> gifts = new();
+    public int stillOwed, trusted, tallied;
     public double shipAt = double.NaN;
     public List<(double played, string kind, int pay)> paid = new();
     public SortedDictionary<string, double> missing = new(StringComparer.Ordinal), until = new(StringComparer.Ordinal);

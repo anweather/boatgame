@@ -34,8 +34,15 @@
 - **`CrewBook.Here`**: the crew's one `CrewAsks` in play, whoever keeps it: `Drawn/TradeInPlay` with `-trade`, `City/Game/CrewBookInPlay` when only the ship is made
   (`-ship-made`). **What draws or sells a thing the crew has paid for asks here** and keeps no count of its own; nobody makes a second `CrewAsks`. `Yard` is the
   nearest great city's whose yard builds ships (`City`, found on a worker); `PayAPieceByHand` is the Debug page's: no coin moves.
-- **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 4 (3 and the yard, the hands' jobs and their givers' purses; a friend also hears which lids are up; before it jobs, trades, what lies given, the raft's steps, the gull's day, the near stall). About 1.4 KB. `Into`'s third word adds
+- **The village gives** (`gift`, `VillageGift`): `VillageGives(now, hour)` asked once a second by the keeper lays the cloth (45 days without a keel, 12 since the
+  last piece; the evening; half of what home's chest has beside its promises at most); `TakeTheCloth(player)`. `GiftCloth` is its shape. A crew given to is
+  vouched for: `BeginOnTheirWord(player, now)` (-1 for one that can pay), `yard.owed`, `SettleWithTheWright(player)`. The slip's bench calls these two
+  (`SlipPay.OnTheirWord`, and coins laid there while something is owed settle it).
+- **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 5 (4 the yard and the gift, 5 the hands' jobs and their givers' purses; a friend also hears which lids are up; before them jobs, trades, what lies given, the raft's steps, the gull's day, the near stall). About 1.4 KB. `Into`'s third word adds
   what lies on the mats, for a friend only.
+- **`CrewAsks.still`**: true while the village has no board to ask from (the great storm, everybody aboard): what hung there and in people's hands is cleared, nothing new is laid, and
+  the cloth is not given. `BoardStands` (`City/Game/`) says when. **The ship can be paid for by what home gives:** `Shipyard.wordFrom` counts home's good word at the yard, and a trade ship
+  (`economy.Lane` from home to the city) brings coins home; without either no crew ever paid for her sails (`TheWholeVoyageTests`).
 - **`AskToken`**: the numbers, `parts` (kit parts) and `discs` (each a part and its `CoinMetal`; draw it in `ColourOf`, the kit
   having no look for metal). It hangs from the origin, its face to +z, about 14 by 22 cm.
 

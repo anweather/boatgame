@@ -9,8 +9,8 @@ public sealed class HomeVillageWorks : VillageLayer
     public static readonly Vector2 Tree = new(-8.6f, -13f), Board = new(-3.75f, 27.2f), StallAt = new(5.4f, 22f), OldBench = new(15.1f, -20f), SpringAt = new(0.5f, -15.2f), GreenAt = new(-10.2f, -2.6f), Cook = new(11.1f, 8.8f);
     public static readonly float[] WalkPoles = { 26.4f, 21.6f, 16.6f, 11.4f };
 
-    public static bool Traded;
     readonly IReadOnlyList<HomeShore> shore;
+    public static bool Traded;
 
     readonly HomeStorm storm;
     int lamps;

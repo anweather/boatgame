@@ -55,7 +55,7 @@ public class StormRoguesComing : MonoBehaviour
             {
                 if (!raised.Add((r.I, r.J, r.N))) continue;
                 var place = World.InScene(new Vector3((float)r.X, 0f, (float)r.Z));
-                var way = StormsInPlay.Way(sea.WindAt(place));
+                var way = StormsInPlay.Way(sea.weather.Wind);
                 due.Add(r);
                 meteors.StormRogue(place, way.normalized, hs, StormRogues.RisesAt(r, meteors.TicksPerSecond));
             }

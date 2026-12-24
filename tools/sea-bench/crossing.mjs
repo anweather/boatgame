@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Steps, behindOf, compiled, inputsBuilt, material_, options, seaDll, smallWaves, spvOf, vec4Picture } from './bench.mjs';
+import { Steps, behindOf, compiled, seaPlainBuilt, material_, options, seaDll, smallWaves, spvOf, vec4Picture } from './bench.mjs';
 import { ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, shrunk } from './lib.mjs';
 import { bearing, inputs as skyInputs, lookOf, tools } from '../sky-bench/bench.mjs';
 import { camera, linearToRgb, png, toneNumbers } from '../sky-bench/lib.mjs';
@@ -20,7 +20,7 @@ function seen(view, fine) {
 export function drawMoments(view, times, folder, fine, tag) {
   const t = tools(), v = seen(view, fine), run = join(folder, `run-${tag}`);
   mkdirSync(run, { recursive: true });
-  inputsBuilt(t);
+  seaPlainBuilt(t);
   const skyFolder = skyInputs(t, { ...v, weather: v.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',') });
   const sky = JSON.parse(readFileSync(join(skyFolder, 'inputs.json'), 'utf8')), spv = spvOf(sky.keyword), reflects = compiled(t, sky.keyword);
   v.yaw = bearing(v.yaw, sky.globals);

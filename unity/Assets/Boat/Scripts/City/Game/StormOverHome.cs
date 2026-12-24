@@ -14,18 +14,21 @@ public sealed class StormOverHome
     public readonly HomeVillageRuin ruin;
     public readonly HomeVillageAfter eye, morning;
     readonly float mended, leaves;
+    public readonly IReadOnlyList<(int hut, HomeAge age)> guests;
 
-    StormOverHome(int seed, HomeVillagePlan plan, HomeVillageRuin ruin, IReadOnlyList<(Vector2 foot, float height)> standing)
+    StormOverHome(int seed, HomeVillagePlan plan, HomeVillageRuin ruin, IReadOnlyList<(Vector2 foot, float height)> standing, IReadOnlyList<(int hut, HomeAge age)> guests)
     {
         this.seed = seed;
         this.plan = plan;
         this.ruin = ruin;
+        this.guests = guests;
         eye = HomeVillageAfter.Of(plan, ruin, true, standing);
         morning = HomeVillageAfter.Of(plan, ruin, false, standing);
         leaves = float.PositiveInfinity;
         foreach (var p in ruin.people) leaves = Mathf.Min(leaves, p.leaves);
         var cook = HomeStormLife.Of(ruin, HomeCast.Ratasen);
         var way = morning.Way(cook.door, plan.site.At(HomeMorning.Of(HomeCast.Ratasen)[0].u, HomeMorning.Of(HomeCast.Ratasen)[0].v));
+        foreach (var p in ruin.people) Down = Mathf.Max(Down, p.legs[^2].to + HomeStormLife.LooksAtTheHouse);
         mended = cook.legs[^1].from + HomeVillage.Length(way.ToArray()) / HomeStormLife.Walks + MendsFor;
     }
 
@@ -35,7 +38,7 @@ public sealed class StormOverHome
         var standing = PalmGroves.Place(island, seed).ConvertAll(p => (island.centre + p.Foot, p.height));
         var plan = HomeVillageLaid.PlanOf(island);
         var storm = new HomeRuinStorm { way = RuiningStorm.Way(seed), wind = RuiningStorm.WindSpeed, shape = RuiningStorm.ShapeOf(pace) };
-        return new StormOverHome(seed, plan, HomeVillageRuin.Of(plan, storm, standing, text, guests), standing);
+        return new StormOverHome(seed, plan, HomeVillageRuin.Of(plan, storm, standing, text, guests), standing, guests);
     }
 
     public static PaceSettings Timed(PaceSettings pace, Vector2 home)
@@ -55,6 +58,12 @@ public sealed class StormOverHome
     public float LeavesFrom => leaves;
 
     public float ShutFrom => leaves - HomeStormComes.SetsOutAfter;
+
+    public float Down { get; }
+
+    public const float GoesDownFrom = 11f, GoesDownTo = 17f;
+
+    public bool GoesDown(float since, float hour, bool alongside) => alongside && since >= Down && hour >= GoesDownFrom && hour < GoesDownTo;
 
     public bool Shows(float since) => since > leaves - 1f;
 

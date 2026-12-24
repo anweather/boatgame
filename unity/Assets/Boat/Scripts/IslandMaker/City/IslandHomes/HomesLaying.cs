@@ -50,6 +50,10 @@ public sealed class HomesLaying
         return r;
     }
 
+    public static readonly string[] Beasts = { "a goose", "a sheep", "a goat", "a snail", "a flamingo", "a duck" };
+
+    public static bool BeastsGoAbout;
+
     public bool Loose(string type, Vector2 at, float turn, float reach, Action<KitRecipe, int> make, bool near = true, bool besideWays = false, int tries = 24, float least = 0.35f)
     {
         for (int k = 0; k < tries; k++)
@@ -58,7 +62,7 @@ public sealed class HomesLaying
             var p = at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * off;
             if (!Free(p, reach, besideWays, least)) continue;
             taken.Add((p, reach * 0.85f, type, turn));
-            Put(type, p, turn, make, near: near);
+            if (!BeastsGoAbout || Array.IndexOf(Beasts, type) < 0) Put(type, p, turn, make, near: near);
             return true;
         }
         return false;

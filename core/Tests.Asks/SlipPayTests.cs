@@ -81,6 +81,28 @@ public class SlipPayTests
     }
 
     [Test]
+    public void AVillageThatGaveIsWordEnoughAndTheDebtIsPaidOnTheSameBench()
+    {
+        var asks = Begun(20, 0);
+        var pay = new SlipPay(asks);
+        int price = pay.Price;
+        Assert.AreEqual(SlipPay.Answer.NotYet, pay.Lay(Ann, 20, 1.0), "nobody has given yet");
+        Assert.AreEqual(20, pay.TakeBack(Ann, 2.0));
+        Assert.IsFalse(pay.OnTheirWord(Ann, 2.0));
+        asks.gift.given = 1;
+        asks.Vouched();
+        long all = All(asks, pay);
+        Assert.AreEqual(SlipPay.Answer.OnYourWord, pay.Lay(Ann, 20, 3.0), "all they have, and she begins");
+        Assert.AreEqual((1, price, 20, 0), (asks.yard.paidAt.Count, asks.yard.owed, asks.Purse(Ann).coins, pay.Laid), "and they keep their coins");
+        Assert.AreEqual((price, false), (pay.Price, pay.Trusted), "one piece at a time");
+        asks.Purse(Bo).coins = price;
+        all += price;
+        Assert.AreEqual(SlipPay.Answer.Taken, pay.Lay(Bo, price, 10.0));
+        Assert.AreEqual(SlipPay.Answer.Settled, pay.Step(10.1 + SlipPay.Takes + SlipPay.Cuts));
+        Assert.AreEqual((1, 0, all), (asks.yard.paidAt.Count, asks.yard.owed, All(asks, pay)), "no coin made or lost, and no second piece for it");
+    }
+
+    [Test]
     public void TheGameKeepingItselfWritesTheCoinsGivenBackAndLeavesThemLying()
     {
         var asks = Begun(3000, 500);
