@@ -46,7 +46,7 @@ public sealed class FjordHousehold
         [FjordLiving.BoatBuilder] = new[] { "a bed that is a boat", "half hulls of every boat built", "a child's boat on the stocks" },
         [FjordLiving.Shopkeeper] = new[] { "a clock taller than a man", "a globe with the sea worn off", "a wall of little drawers", "a glass jar of foreign shells" },
         [FjordLiving.Priest] = new[] { "a wall of books", "a spyglass on three legs" },
-        [FjordLiving.SheepFarmer] = new[] { "a lamb asleep by the stove", "a ram's horns with a hat on each", "a quilt of forty fleeces" },
+        [FjordLiving.SheepFarmer] = new[] { "a lamb asleep by the stove", "a ram's horns with a hat on each", "a quilt of forty fleeces", "seven sheep bells, big to small" },
         [FjordLiving.Alone] = new[] { "a second place laid for years", "a hundred carved birds" },
     };
 
@@ -72,10 +72,11 @@ public sealed class FjordHousehold
     static Dictionary<string, FjordHousehold> Lay(FjordTownPlan plan)
     {
         var laid = new List<(FjordTownBuilding b, FjordHousehold h, int own, int paint, int dye)>();
-        foreach (var b in plan.buildings.Where(b => b.Home))
+        var homes = plan.buildings.Where(b => b.Home).ToList();
+        var near = homes.ToDictionary(b => b.name, b => homes.Where(o => o.name != b.name).OrderBy(o => Vector2.Distance(o.pad.centre, b.pad.centre)).Take(Beside).Select(o => o.name).ToHashSet());
+        foreach (var b in homes)
         {
             var living = Lives(b);
-            var beside = laid.OrderBy(o => Vector2.Distance(o.b.pad.centre, b.pad.centre)).Take(Beside).ToList();
             int seed = Mathf.RoundToInt(b.pad.centre.x * 7f) * 31 + Mathf.RoundToInt(b.pad.centre.y * 7f);
             int Least(int count, Func<(FjordTownBuilding b, FjordHousehold h, int own, int paint, int dye), int> which, bool sameKind)
             {
@@ -86,13 +87,13 @@ public sealed class FjordHousehold
                     int k = (from + i) % count;
                     float used = 0f;
                     foreach (var o in laid)
-                        if (which(o) == k && (!sameKind || o.h.living == living)) used += 1f / (4f + Vector2.Distance(o.b.pad.centre, b.pad.centre));
-                    if (used < least - 1e-6f) (best, least) = (k, used);
+                        if (which(o) == k && (!sameKind || o.h.living == living)) used += 1f / (100f + (o.b.pad.centre - b.pad.centre).sqrMagnitude) + (near[b.name].Contains(o.b.name) || near[o.b.name].Contains(b.name) ? 1f : 0f);
+                    if (used < least - 1e-9f) (best, least) = (k, used);
                 }
                 return best;
             }
             int own = Least(Owns[living].Length, o => o.own, true), paint = Least(Paints.Length, o => o.paint, false), dye = Least(Dyes.Length, o => o.dye, false);
-            bool left = beside.Count(o => o.h.living == living) > 0 ? !beside.First(o => o.h.living == living).h.left : Mathf.Abs(seed) % 2 == 0;
+            bool left = Least(2, o => o.h.left ? 1 : 0, true) == 1;
             laid.Add((b, new FjordHousehold(b.name, living, Owns[living][own], b.people, seed, left, paint, dye), own, paint, dye));
         }
         return laid.ToDictionary(o => o.b.name, o => o.h);

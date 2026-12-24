@@ -95,9 +95,21 @@ public static class FjordThings
         c.lit.small.Add((c.Out(at + Vector3.up * 0.33f), shine, CityLooks.LampFlame));
     }
 
-    static void Stockfish(HulkCraft c, Vector3 at, float size)
+    static void Stockfish(HulkCraft c, Vector3 at, float size, int number)
     {
-        foreach (float s in new[] { -0.5f, 0.5f }) c.g.Tube(new[] { at, at + V(s * 0.12f, -0.2f, 0.02f) * size, at + V(s * 0.2f, -0.55f, 0.03f) * size, at + V(s * 0.12f, -0.95f, 0.02f) * size }, t => size * (0.02f + 0.075f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, 0.12f + 0.8f * t))), 6, (_, _) => DriedFish, (a, _) => 0.55f + 0.45f * Mathf.Abs(Mathf.Cos(a)));
+        float lean = 8f * (c.U(number, 9711) - 0.5f);
+        var by = Quaternion.Euler(0f, 70f * (c.U(number, 9712) - 0.5f), lean);
+        Vector3 P(float x, float y, float z) => at + by * (V(x, y, z) * size);
+        foreach (float s in new[] { -1f, 1f })
+        {
+            c.g.Leaf(2, 5, (i, j) =>
+            {
+                float t = j / 5f, wide = 0.05f + 0.17f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, 0.1f + 0.78f * t));
+                return P(s * (0.012f + wide * i / 2f), -0.12f - 0.9f * t, 0.05f * Mathf.Sin(Mathf.PI * i / 2f) + 0.03f * i * Mathf.Sin(3f * t + number));
+            }, number % 3 == 0 ? CityLooks.PaleHide : DriedFish, CityLooks.Smoked);
+            c.g.Leaf(1, 1, (i, j) => P(s * (0.02f + 0.1f * i * (1f - 0.5f * j)), 0.04f - 0.16f * j + 0.05f * i, 0f), CityLooks.Smoked, CityLooks.Smoked);
+        }
+        c.Rope(P(-0.02f, -0.1f, 0f), P(0f, 0.06f, 0f), 0f, 0.01f);
     }
 
     static void Fleece(HulkCraft c, Vector3 at, float wide, float deep, string look, float thick = 0.035f) => c.g.Sheet(10, 6, (i, j) =>
@@ -150,8 +162,9 @@ public static class FjordThings
         foreach (float x in new[] { -0.66f, 0.66f }) c.Rope(V(x, 1.72f, 0.62f), V(x, c.Overhead(x, 0.62f), 0.62f), 0f, 0.014f);
         c.Board(Worn, V(0.56f, 0.15f, 0.2f), V(0.34f, 0.3f, 0.36f));
         for (int k = 0; k < 7; k++) c.Spar(k % 2 == 0 ? CityLooks.Log : Fresh, V(0.46f + 0.07f * (k % 4), 0.33f + 0.07f * (k / 4), 0.04f), V(0.45f + 0.07f * (k % 4), 0.33f + 0.07f * (k / 4), 0.4f), 0.066f, 6);
-        c.Fire(V(0f, 0.55f, 1f));
-        c.lit.small.Add((c.Out(V(0f, 0.36f, 0.95f)), 0.9f, CityLooks.Ember));
+        c.Fire(V(0f, 0.6f, 1f));
+        c.lit.fireMost = 0.7f;
+        c.lit.small.Add((c.Out(V(0f, 0.45f, 1f)), 0.4f, CityLooks.Ember));
     });
 
     public static HulkThing Hearth(FjordHousehold who) => new("the hearth", 1.5f, 1.05f, 1.98f, c =>
@@ -195,8 +208,9 @@ public static class FjordThings
         Laundry(c, who, 1.78f, 0.88f, -0.6f, 0.6f, 5);
         foreach (float x in new[] { -0.64f, 0.64f }) c.Rope(V(x, 1.78f, 0.88f), V(x, c.Overhead(x, 0.88f), 0.88f), 0f, 0.014f);
         for (int k = 0; k < 6; k++) c.Spar(k % 2 == 0 ? CityLooks.Log : Fresh, V(0.36f, 0.41f + 0.075f * (k / 3), 0.16f + 0.09f * (k % 3)), V(0.68f, 0.41f + 0.075f * (k / 3), 0.16f + 0.09f * (k % 3)), 0.075f, 6);
-        c.Fire(V(0f, 0.7f, 0.9f));
-        c.lit.small.Add((c.Out(V(0f, 0.75f, 0.75f)), 1.2f, CityLooks.HomeFlameHigh));
+        c.Fire(V(0f, 0.7f, 0.95f));
+        c.lit.fireMost = 0.95f;
+        c.lit.small.Add((c.Out(V(0f, 0.75f, 0.85f)), 0.6f, CityLooks.HomeFlameHigh));
     });
 
     public static HulkThing StoveBench(FjordHousehold who) => new("the bench by the stove", 1.3f, 0.44f, 0.95f, c =>
@@ -305,6 +319,65 @@ public static class FjordThings
         c.Board(CityLooks.HomeStraw, V(0f, 0.06f, 0.48f), V(1.8f, 0.12f, 0.92f));
         Mattress(c, who, who.cover, -0.86f, 0.86f, 0.06f, 0.9f, 0.16f, 2);
         c.Seat(V(0f, 0.27f, 0.48f), 90f, true, 2);
+    });
+
+    public static HulkThing WallShelf(FjordHousehold who, int number) => new("a small shelf on the wall", 0.9f, 0.24f, 1.72f, c =>
+    {
+        c.Board(who.wood, V(0f, 1.3f, 0.11f), V(0.86f, 0.03f, 0.2f));
+        foreach (float x in new[] { -0.36f, 0.36f }) c.Board(who.wood, V(x, 1.22f, 0.06f), V(0.03f, 0.14f, 0.12f));
+        c.Board(who.wood, V(0f, 1.12f, 0.02f), V(0.86f, 0.05f, 0.025f));
+        for (int k = 0; k < 4; k++)
+        {
+            float x = -0.32f + 0.2f * k;
+            if ((k + number) % 3 == 0) c.Pot(V(x, 1.316f, 0.11f), 0.2f, Clay);
+            else if ((k + number) % 3 == 1) Mug(c, V(x, 1.316f, 0.11f), Old);
+            else c.Turned(V(x, 1.316f, 0.11f), Copper, 10, (0f, 0.06f), (0.09f, 0.055f), (0.13f, 0.03f), (0.19f, 0.032f));
+            c.Spar(Iron, V(x, 1.12f, 0.03f), V(x, 1.13f, 0.075f), 0.012f, 4);
+            if (k % 2 == 0) c.g.Leaf(3, 2, (i, j) => V(x - 0.08f + 0.053f * i, 1.12f - 0.17f * j, 0.07f + 0.02f * Mathf.Sin(2f * i + j)), k == 0 ? Linen : who.cloth);
+        }
+    });
+
+    public static HulkThing Hanging(FjordHousehold who, int number) => new("a weaving on the wall", 1.06f, 0.16f, 1.86f, c =>
+    {
+        c.Spar(Dark, V(-0.52f, 1.76f, 0.06f), V(0.52f, 1.76f, 0.06f), 0.028f, 6);
+        string[] bands = { who.cloth, Linen, who.cover, Linen, who.second, who.cloth, Wool };
+        for (int k = 0; k < 7; k++) c.Board(bands[(k + number) % 7], V(0f, 1.68f - 0.13f * k, 0.06f + 0.004f * (k % 2)), V(0.92f, 0.131f, 0.012f));
+        for (int row = 0; row < 2; row++)
+            for (int k = 0; k < 6; k++) c.Board(row == 0 ? CityLooks.Indigo : CityLooks.Saffron, V(-0.375f + 0.15f * k, 1.55f - 0.52f * row, 0.072f), V(0.075f, 0.075f, 0.008f), Roll(45f));
+        for (int k = 0; k < 18; k++) c.Rope(V(-0.44f + 0.052f * k, 0.84f, 0.06f), V(-0.44f + 0.052f * k, 0.75f, 0.06f), 0f, 0.008f, Linen);
+    });
+
+    public static HulkThing Cradle(FjordHousehold who) => new("a painted cradle", 0.92f, 0.6f, 0.75f, c =>
+    {
+        foreach (float x in new[] { -0.36f, 0.36f })
+        {
+            c.Board(who.wood, V(x, x < 0f ? 0.42f : 0.34f, 0.3f), V(0.03f, x < 0f ? 0.6f : 0.42f, 0.42f));
+            c.g.Tube(Enumerable.Range(0, 7).Select(k => V(x, 0.035f + 0.07f * Mathf.Pow((k - 3) / 3f, 2f), 0.3f + 0.095f * (k - 3))).ToArray(), _ => 0.022f, 5, (_, _) => Dark);
+        }
+        foreach (float d in new[] { -1f, 1f }) c.Board(who.wood, V(0f, 0.32f, 0.3f + 0.19f * d), V(0.72f, 0.3f, 0.025f), Quaternion.Euler(12f * d, 0f, 0f));
+        Rose(c, V(0.05f, 0.33f, 0.525f), 0.08f, Linen);
+        c.Board(Old, V(0f, 0.16f, 0.3f), V(0.72f, 0.03f, 0.34f));
+        c.g.Tube(new[] { V(-0.3f, 0.36f, 0.3f), V(-0.12f, 0.4f, 0.3f), V(0.15f, 0.39f, 0.3f), V(0.32f, 0.34f, 0.3f) }, t => 0.1f + 0.05f * Mathf.Sin(Mathf.PI * t), 9, (_, j) => j < 2 ? Linen : who.cover);
+    });
+
+    public static HulkThing Stool(FjordHousehold who) => new("a stool with a fleece on it", 0.46f, 0.46f, 0.5f, c =>
+    {
+        c.Disc(V(0f, 0.42f, 0.23f), Vector3.up, 0.18f, 0.04f, Worn, 12);
+        for (int k = 0; k < 3; k++) c.Spar(Dark, V(0.1f * Mathf.Cos(2.1f * k), 0.41f, 0.23f + 0.1f * Mathf.Sin(2.1f * k)), V(0.19f * Mathf.Cos(2.1f * k), 0f, 0.23f + 0.19f * Mathf.Sin(2.1f * k)), 0.034f, 6);
+        Fleece(c, V(0f, 0.44f, 0.23f), 0.4f, 0.4f, Linen, 0.05f);
+        c.Seat(V(0f, 0.47f, 0.23f));
+    });
+
+    public static HulkThing Firewood(int number) => new("split logs stacked to dry", 1.1f, 0.46f, 1.0f, c =>
+    {
+        foreach (float x in new[] { -0.5f, 0.5f }) c.Board(Dark, V(x, 0.45f, 0.22f), V(0.05f, 0.9f, 0.05f));
+        for (int row = 0; row < 6; row++)
+            for (int k = 0; k < 7; k++)
+            {
+                if (row == 5 && c.U(k, 9721) < 0.5f) continue;
+                float x = -0.41f + 0.137f * k + 0.02f * (row % 2), y = 0.075f + 0.128f * row, turn = 6.28f * c.U(row * 9 + k, 9722);
+                c.g.Tube(new[] { V(x, y, 0.04f), V(x, y, 0.4f + 0.05f * c.U(row * 9 + k, 9723)) }, _ => 0.074f, 5, (_, j) => j == 1 ? CityLooks.Log : Fresh, (a, _) => 0.78f + 0.22f * Mathf.Abs(Mathf.Sin(a + turn)));
+            }
     });
 
     public static void Row(HulkCraft c, FjordHousehold who, float length, float reach, int sleepers)
@@ -706,7 +779,7 @@ public static class FjordThings
         "a child's boat on the stocks" => (1.7f, 0.72f, 0.9f),
         "a spyglass on three legs" => (0.9f, 0.8f, 1.5f),
         "a lamb asleep by the stove" => (0.9f, 0.62f, 0.45f),
-        "a quilt of forty fleeces" or "a board of the lodgers' marks" or "half hulls of every boat built" => (1.4f, 0.2f, 1.9f),
+        "a quilt of forty fleeces" or "seven sheep bells, big to small" or "a board of the lodgers' marks" or "half hulls of every boat built" => (1.4f, 0.2f, 1.9f),
         "a second place laid for years" => (1.1f, 1.7f, 1.1f),
         "a hundred carved birds" => (1.5f, 0.42f, 1.9f),
         _ => (1f, 0.5f, 1.8f),
@@ -960,6 +1033,17 @@ public static class FjordThings
                     g.Tube(new[] { at - Vector3.forward * 0.02f, at + Vector3.forward * 0.015f, at + Vector3.forward * 0.03f }, t => 0.115f - 0.05f * t, 4, (_, _) => wools[(k * 3 + k / 8) % 5], (a, _) => 1f);
                 }
                 break;
+            case "seven sheep bells, big to small":
+                c.Board(who.wood, V(0f, 1.62f, 0.02f), V(1.16f, 0.16f, 0.035f));
+                for (int k = 0; k < 7; k++)
+                {
+                    float big = 0.105f - 0.009f * k, x = -0.48f + 0.158f * k + 0.004f * k * (k - 6f), hang = 1.42f;
+                    c.Spar(Dark, V(x, 1.61f, 0.03f), V(x, 1.61f, 0.12f), 0.02f, 6);
+                    c.Ring(V(x, hang + 0.13f, 0.1f), Vector3.right, Vector3.up, 0.055f, 0.012f, Rope, 10);
+                    c.Turned(V(x, hang - 2.1f * big + 0.1f, 0.1f), k % 3 == 1 ? Copper : Brass, 12, (0f, big * 0.55f), (0f, big * 0.92f), (big * 0.12f, big * 0.95f), (big * 0.6f, big * 0.72f), (big * 1.5f, big * 0.58f), (big * 1.85f, big * 0.4f), (big * 2f, 0.01f));
+                    c.Spar(Iron, V(x, hang + 0.05f, 0.1f), V(x, hang - 2.1f * big + 0.075f, 0.1f), 0.024f, 6);
+                }
+                break;
             case "a hundred carved birds":
                 for (int row = 0; row < 4; row++) c.Board(Worn, V(0f, 0.62f + 0.36f * row, 0.13f), V(1.44f, 0.03f, 0.24f));
                 foreach (float x in new[] { -0.7f, 0.7f }) c.Board(Dark, V(x, 0.92f, 0.13f), V(0.035f, 1.84f, 0.25f));
@@ -995,7 +1079,7 @@ public static class FjordThings
         {
             case FjordLiving.Fisher:
                 c.Spar(Dark, hook + V(-0.5f, -0.04f, 0f), hook + V(0.5f, -0.04f, 0f), 0.03f, 6);
-                for (int k = 0; k < 5; k++) Stockfish(c, hook + V(-0.4f + 0.2f * k, -0.05f, 0f), 0.5f);
+                for (int k = 0; k < 6; k++) Stockfish(c, hook + V(-0.42f + 0.168f * k, -0.07f, 0f), 0.46f + 0.08f * c.U(k, 9713), k);
                 break;
             case FjordLiving.SheepFarmer or FjordLiving.Lodgers:
                 c.Spar(Dark, hook + V(-0.5f, -0.05f, 0f), hook + V(0.5f, -0.05f, 0f), 0.03f, 6);

@@ -499,6 +499,10 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeTempleKit.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeWorkKit.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ConeKit.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/FjordFolk.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/FjordHomes.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/FjordHousehold.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/FjordThings.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownKit.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownLife.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownSteads.cs"                  Module="islandmaker" />

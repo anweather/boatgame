@@ -1,4 +1,4 @@
-// The fjord town's homes as they are furnished (FjordHomes): who lives in each, what is only theirs, the places to sleep, what it wants and does not hold, and its triangles inside; fjord-homes [name].
+// The fjord town's homes as they are furnished (FjordHomes): who lives in each, what is only theirs, the places to sleep, what it wants and does not hold, its triangles inside, and for one home by name where its things and its people are; fjord-homes [name].
 using System;
 using System.Linq;
 
@@ -29,6 +29,16 @@ public static class FjordHomesTool
             wanting += wants.Count;
             Console.WriteLine($"{b.household.name}, {b.kit} {b.wide:0.0} x {b.deep:0.0}, eaves {b.eaves:0.0}, rise {b.rise:0.0}: {who.living}, {who.people} people, {r.rests.Where(q => q.lying).Sum(q => q.takes)} beds, {r.storeys.Count} rooms, {r.ladders.Count} ladders, {inside} triangles; {who.own}{string.Concat(wants.Select(w => $"\n    WANTS {w}"))}");
             if (args.Length > 1) foreach (var s in r.storeys) Console.WriteLine($"  {s.lo} to {s.hi}: {string.Join(", ", s.stands.Select(q => $"{q.what} {q.at.x:0.0},{q.at.z:0.0}"))}");
+            if (args.Length > 1)
+            {
+                var (corner, turn) = MadePlace.Upright(b);
+                foreach (var hour in new[] { PlaceHour.Dawn, PlaceHour.Noon, PlaceHour.Dusk })
+                    foreach (var p in FjordFolk.Of(hour).Where(p => p.home == b.household.name))
+                    {
+                        var q = UnityEngine.Quaternion.Inverse(turn) * (p.person.at - corner);
+                        Console.WriteLine($"  {hour} {p.does}: {q.x:0.0},{q.y:0.0},{q.z:0.0} facing {p.person.turn - b.Turn:0}");
+                    }
+            }
         }
         Console.WriteLine($"{all} triangles in all, {most} at most, {wanting} things wanted");
         return 0;

@@ -117,6 +117,8 @@ public sealed class FjordHomes
         Lamps();
         var seen = low.Select(p => (p, p == low[0])).Concat(up.Select(p => (p, false))).ToList();
         foreach (var (p, _) in seen) HulkInside.Fill(r, g, p.room, p.lit, Plumb, who.seed + number++ * 101, true);
+        foreach (var p in low.Concat(up))
+            foreach (var q in p.room.placed) r.placedAt.Add((q.thing.name, new Vector3(q.On(0f, q.thing.deep + 0.3f).x, p.room.floor, q.On(0f, q.thing.deep + 0.3f).y), new Vector3(-q.In.x, 0f, -q.In.y)));
         foreach (var b in between) Passage(b, top);
         foreach (var b in over) Passage(b, floor);
         r.rooms.RemoveAll(q => !KitShell.Reached(r, q));
@@ -331,7 +333,7 @@ public sealed class FjordHomes
         float s = who.left ? -1f : 1f, wx = warm.Middle.x, wz = warm.Middle.y, half = (warm.x1 - warm.x0) * 0.5f, deep = (warm.z1 - warm.z0) * 0.5f;
         Vector2 At(Part p, float x, float z) => p.Middle + new Vector2(x * s * (p.x1 - p.x0) * 0.5f, z * (p.z1 - p.z0) * 0.5f);
         var first = who.living switch { FjordLiving.Alone or FjordLiving.SheepFarmer when poor && warm.x1 - warm.x0 > 3.4f => FjordThings.Hearth(who), _ => FjordThings.Stove(who) };
-        if (Tried(warm.room, () => warm.room.Put(first, small && gable ? At(warm, 0.95f, 0.1f) : At(warm, 0f, 1f), true, false)))
+        if (Tried(warm.room, () => warm.room.Put(first, small && gable ? At(warm, 0.95f, 0.1f) : At(warm, small ? 0.9f * U(8, 9695) - 0.35f : 0f, 1f), true, false)))
         {
             var spot = warm.room.placed[^1];
             pipe = spot.On(first.name == "the stove" ? -0.02f : 0f, first.name == "the stove" ? 0.3f : 0.26f);
@@ -373,6 +375,7 @@ public sealed class FjordHomes
             }
         }
         var own = FjordThings.Own(who);
+        float other = tight && U(9, 9695) < 0.5f ? 1f : -1f;
         bool boatBed = who.own == "a bed that is a boat", byFire = who.own is "a lamb asleep by the stove" or "a second place laid for years";
         if (boatBed) beds += 2;
         if (warm.Area < 16f)
@@ -387,16 +390,17 @@ public sealed class FjordHomes
             if (!small) Bedded(warm, 1);
         }
         if (byFire) Place(warm, own, At(warm, small ? 0.3f : 0.6f, 0.9f));
-        if (!byFire || tight) Place(work, own, At(work, small ? -0.4f : 0f, small ? 1f : -0.2f));
+        if (!byFire || tight) Place(work, own, At(work, small ? other * 0.4f : 0f, small ? 1f : -0.2f));
         if (tight && !Lofted) Beds(warm, shelved ? 1 : 9);
         if (who.living != FjordLiving.Alone || !byFire) Place(warm, tight ? FjordThings.SmallTable(who, who.people) : FjordThings.Table(who, who.people, warm.Area > 20f ? 1.9f : 1.6f), At(warm, small ? -0.2f : -0.25f, small ? -0.1f : -0.2f), !tight, true);
         bool one = work != warm;
-        foreach (var t in Works(tight)) (_, one) = (Place(work, t, At(work, small ? -0.95f : 0.95f, small ? 0.2f : -0.1f + 0.9f * (number++ % 3 - 1)), one), false);
+        foreach (var t in Works(tight)) (_, one) = (Place(work, t, At(work, small ? other * 0.95f : 0.95f, small ? 0.2f : -0.1f + 0.9f * (number++ % 3 - 1)), one), false);
         if (small && !Lofted && !tight) Beds(warm, 9);
         if (!small && beds < who.people && !boatBed) Bedded(warm, 1);
-        Place(warm, FjordThings.StoveBench(who), At(warm, small ? 0.5f : -0.6f, 1f), false);
-        Place(warm, FjordThings.Cupboard(who), At(warm, small ? 0.95f : 1f, small ? 0f : -0.2f), false);
-        Place(warm, FjordThings.Water(who), At(warm, 1f, -0.7f), false);
+        float about = U(5, 9695) < 0.5f ? 1f : -1f;
+        Place(warm, FjordThings.StoveBench(who), At(warm, (small ? 0.5f : -0.6f) * about, 1f), false);
+        Place(warm, FjordThings.Cupboard(who), At(warm, about, small ? 0.5f * U(6, 9695) : -0.2f), false);
+        Place(warm, FjordThings.Water(who), At(warm, U(7, 9695) < 0.5f ? 1f : -1f, -0.7f), false);
         var entry = hall ?? warm;
         Place(entry, FjordThings.Coats(who), new Vector2(door + 1.3f * s, z0 + 1.2f), hall != null);
         if (who.living is FjordLiving.Fisher or FjordLiving.BoatBuilder or FjordLiving.Lodgers || hall != null) Place(entry, FjordThings.Oars(who), new Vector2(door - 1.3f * s, z0 + 1.6f), false);
@@ -406,6 +410,16 @@ public sealed class FjordHomes
         for (int k = 0; k < 6 && beds < who.people; k++) foreach (var p in up) Beds(p, 1);
         if (work != warm) Beds(work, 6);
         Beds(warm, 4);
+        if (who.people > 5 && !tight) Place(warm, FjordThings.Cradle(who), At(warm, 0.4f, -0.9f), false);
+        foreach (var p in low.Concat(up))
+        {
+            int more = Mathf.Clamp((int)(p.Area / 9f) - (up.Contains(p) ? 1 : 0), 0, 5);
+            for (int k = 0; k < more; k++)
+            {
+                var wanted = At(p, k % 2 == 0 ? 1f : -1f, 0.8f - 0.5f * k);
+                Place(p, (((number++ + who.seed) % 4 + 4) % 4) switch { 0 => FjordThings.WallShelf(who, k), 1 => FjordThings.Hanging(who, k), 2 => FjordThings.Stool(who), _ => low.Contains(p) ? FjordThings.Firewood(k) : FjordThings.Stool(who) }, wanted, false);
+            }
+        }
         foreach (var p in up)
         {
             Place(p, FjordThings.Chest(who, number++), At(p, 0f, -1f), false);
@@ -776,7 +790,8 @@ public sealed class FjordHomes
     {
         var room = p.room;
         float roofed = room.roof == null ? room.high : eaves + rise - room.floor;
-        var l = new KitStorey { lo = new Vector3(p.x0 - Lined - 0.01f, room.floor - 0.02f, p.z0 - Lined - 0.01f), hi = new Vector3(p.x1 + Lined + 0.01f, room.floor + roofed + (room.roof == null ? 0.05f : 0f), p.z1 + Lined + 0.01f), faces = true };
+        float Out(float at, float outer, float way) => Mathf.Abs(at - outer) < In + 0.05f ? outer - way * 0.02f : at + way * Wall * 0.5f;
+        var l = new KitStorey { lo = new Vector3(Out(p.x0, x0, -1f), room.floor - 0.02f, Out(p.z0, z0, -1f)), hi = new Vector3(Out(p.x1, x1, 1f), room.floor + roofed + (room.roof == null ? 0.05f : 0f), Out(p.z1, z1, 1f)) };
         if (room.roof != null && up.Contains(p))
         {
             l.lo = new Vector3(room.edge.Min(q => q.x) - 0.02f, l.lo.y, room.edge.Min(q => q.y) - 0.02f);
@@ -796,7 +811,7 @@ public sealed class FjordHomes
                 if (k == 0 && o.y < top + 1.9f && Mathf.Abs(o.Middle - (door - x0) - Swing * wide) < wide * 0.5f + 0.17f) continue;
                 var at = faces[k].At(o.Middle, (o.y + o.Top) * 0.5f, TimberParts.Thick + Lined);
                 if (at.x < p.x0 - 0.1f || at.x > p.x1 + 0.1f || at.z < p.z0 - 0.1f || at.z > p.z1 + 0.1f) continue;
-                l.Open((at, Mathf.Clamp(0.62f * Mathf.Sqrt(o.wide * o.high), 0.3f, 0.8f)));
+                l.Open((at, Mathf.Clamp(0.95f * Mathf.Sqrt(o.wide * o.high), 0.4f, 1.1f)));
             }
         p.lit = l;
         r.storeys.Add(l);
@@ -837,9 +852,21 @@ public sealed class FjordHomes
 
     void Beacon()
     {
-        var o = holes[0].Where((_, i) => !shuttered.Contains((0, i))).Where(q => q.y < top + 1.6f && q.y > top + 0.3f).OrderByDescending(q => Mathf.Abs(q.Middle - (door - x0)) + U((int)(q.x * 10f), 9691)).Cast<TimberHole?>().FirstOrDefault();
-        if (o is not { } w) return;
-        var at = faces[0].At(w.Middle + w.wide * 0.2f, w.y + 0.006f, TimberParts.Thick + 0.05f);
+        TimberHole? o = null;
+        int face = 0;
+        foreach (int k in new[] { 0, 3, 1, 2 })
+        {
+            if (o != null) break;
+            face = k;
+            o = holes[k].Where((_, i) => !shuttered.Contains((k, i))).Where(q => q.y < top + 1.6f && q.y > top + 0.3f).OrderByDescending(q => (k == 0 ? Mathf.Abs(q.Middle - (door - x0)) : 0f) + U((int)(q.x * 10f), 9691)).Cast<TimberHole?>().FirstOrDefault();
+        }
+        var at = new Vector3(door - Swing * 0.78f, top + 1.45f, z0 - 0.24f);
+        if (o is { } w) at = faces[face].At(w.Middle + w.wide * 0.2f, w.y + 0.006f, TimberParts.Thick + 0.05f);
+        else
+        {
+            r.Begin(KitPart.Screen, who.wood);
+            r.Box(who.wood, at - new Vector3(0.1f, 0.03f, 0.09f), at + new Vector3(0.1f, 0f, 0.26f));
+        }
         FjordThings.SillLamp(r, new Grown(r) { shown = GrownShown.Whole }, at);
         r.Glow(SolidShape.Round, CityLooks.OiledLamp, at + Vector3.up * 0.2f, new Vector3(0.24f, 0.3f, 0.24f), Quaternion.identity);
         (low.Count > 1 && at.x > low[1].x0 && at.x < low[1].x1 ? low[1] : low.OrderBy(p => (p.Middle - new Vector2(at.x, at.z)).magnitude).First()).lit.small.Add((at + new Vector3(0f, 0.25f, 0.25f), 0.8f, CityLooks.OiledLamp));
