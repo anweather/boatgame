@@ -6,7 +6,7 @@ public enum RopeStage { Ties, Offers, Looks, Goes, Leans, Slips, Hangs, Climbs, 
 
 public sealed class RopeRound
 {
-    public const float Her = 60f, BeamEnd = 4.25f, Boards = -0.9f, Second = 4.7f, Tick = 1f / 120f, LeanLoad = 190f, LeanMost = 0.75f, LiftTakes = 5.5f, CreaksFor = 1.5f, WaterRuns = 2.1f, Little = 0.25f, Much = 2.1f, Offered = 2.6f, StepsOn = 0.4f, WaitsForFriend = 13f, TugEvery = 0.38f, Shaken = 2.6f, TiedOn = 4f, AtTheEnd = 0.35f, Home = 0.15f;
+    public const float Her = 60f, BeamEnd = 4.25f, Boards = -0.9f, Second = 4.7f, Tick = 1f / 120f, LeanLoad = 190f, LeanMost = 0.75f, LiftTakes = 5.5f, CreaksFor = 1.5f, WaterRuns = 2.1f, Little = 0.25f, Much = 2.1f, Offered = 2.6f, StepsOn = 0.4f, WaitsForFriend = 13f, TugEvery = 0.38f, Shaken = 2.6f, TiedOn = 4f, AtTheEnd = 0.35f, Home = 0.15f, GivesUp = 45f;
     public const int Forgiven = 2;
 
     public readonly List<RopeHolder> holders = new List<RopeHolder>();
@@ -18,7 +18,7 @@ public sealed class RopeRound
     public float go;
     public bool crouches, handsOn;
     int pulling, tested, tries;
-    float nextPull, asks, pathWas = -1f, backWas, asideWas;
+    float nextPull, asks, alone, pathWas = -1f, backWas, asideWas;
 
     float Reached => BeamEnd - StepsOn * Mathf.Max(0, 2 - lifts);
 
@@ -60,6 +60,18 @@ public sealed class RopeRound
         outer = -1;
         go = 0f;
         crouches = handsOn = false;
+        if (stage >= RopeStage.Goes && stage <= RopeStage.Alone && stage != RopeStage.Thread && stage != RopeStage.Done) HersAgain();
+    }
+
+    void HersAgain()
+    {
+        bool lost = Lost, water = stage is RopeStage.Hooked or RopeStage.Returns;
+        outBy = Boards;
+        drop = falling = lean = lift = low = blown = hauling = 0f;
+        paid = Offered;
+        pathWas = -1f;
+        lies = false;
+        Turns(lost ? RopeStage.Coils : water ? RopeStage.Thread : holders.Count > 0 ? RopeStage.Looks : RopeStage.Offers);
     }
 
     public bool GoesOut(int id)
@@ -176,6 +188,7 @@ public sealed class RopeRound
         runs = 0f;
         load = inHands = 0f;
         foreach (var h in holders) h.pull = 0f;
+        if (holders.Count == 0 && stage >= RopeStage.Goes && stage <= RopeStage.Rests) lies = true;
         if (holders.Count == 0 || !Out && stage != RopeStage.Looks && stage != RopeStage.Caught) return;
         int closed = Closed();
         if (closed == 0 && !lies)
@@ -317,10 +330,12 @@ public sealed class RopeRound
             shaken = Shaken;
             lean = Mathf.MoveTowards(lean, 0f, dt);
             Asked(dt);
+            alone += dt;
         }
+        else alone = 0f;
         if (shaken <= 0f) return false;
         shaken -= dt;
-        if (dropped <= Forgiven) return true;
+        if (dropped <= Forgiven && alone < GivesUp) return true;
         slips = Mathf.Max(1, slips);
         Turns(RopeStage.Alone);
         return true;

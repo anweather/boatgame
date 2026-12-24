@@ -467,6 +467,7 @@
     <GameModuleFile Include="$(Game)Games/Morris.cs"                                      Module="games" />
     <GameModuleFile Include="$(Game)Games/MuTorere.cs"                                    Module="games" />
     <GameModuleFile Include="$(Game)Games/RidgeGust.cs"                                   Module="games" />
+    <GameModuleFile Include="$(Game)Games/RopeKeeping.cs"                                 Module="games" />
     <GameModuleFile Include="$(Game)Games/RopeRound.cs"                                   Module="games" />
     <GameModuleFile Include="$(Game)Games/SandcastleContest.cs"                           Module="games" />
     <GameModuleFile Include="$(Game)Games/TugOfWar.cs"                                    Module="games" />
