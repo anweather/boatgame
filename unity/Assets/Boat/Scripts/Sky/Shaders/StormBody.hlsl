@@ -4,14 +4,14 @@
 #ifndef BOAT_STORM_BODY
 #define BOAT_STORM_BODY
 
-static const float BodyFinest = 420.0, BodyFinestHigh = 90.0, BodyFinestTill = 14000.0, BodySoft = 70.0, BodySoftAway = 0.012, BodyThick = 2.4, BodyLightThick = 0.34, BodyRises = 1.0;
+static const float BodyFinest = 420.0, BodyFinestHigh = 170.0, BodyFinestTill = 14000.0, BodySoft = 70.0, BodySoftAway = 0.012, BodyThick = 2.4, BodyLightThick = 0.2, BodyComesByFar = 9.0, BodyComesByAge = 7.0;
 static const float BaseHangs = 520.0, BaseRags = 420.0, BaseRagsWide = 5200.0, BaseSoftHigh = 130.0;
 static const float ShelfOut = 1.17, ShelfWide = 0.3, ShelfLow = 420.0, ShelfThick = 330.0, ShelfLayers = 210.0, ShelfRolls = 260.0, ShelfHeads = 420.0, ShelfFromWide = 2000.0, ShelfWholeWide = 3000.0;
 static const float ScrapsHigh = 420.0, ScrapsWide = 2600.0, ScrapsThick = 0.3, ScrapsFrom = 0.5, UnderBaseThick = 0.12;
-static const float StormyMost = 0.88, StormyLeast = 0.42, StormyLow = 250.0, StormyTill = 2300.0, StormFlashThick = 5.0;
+static const float StormyMost = 0.88, StormyLeast = 0.36, StormyLow = 250.0, StormyTill = 1900.0, StormFlashThick = 5.0;
 
 static float StormFolds = 1.0;
-static const float FoldsDark = 0.5;
+static const float FoldsDark = 0.72, ScrapsLit = 0.45;
 static const float3 FoldsTint = float3(0.84, 0.96, 1.2);
 static const float VeilThick = 0.05, VeilHigh = 0.86, VeilDeep = 650.0;
 
@@ -49,8 +49,8 @@ StormHere StormBodyAt(float3 p, float dist)
         float out_ = length(off) / _StormAfar[k].z;
         if (out_ >= AfarClearsTo) continue;
         here.kept = min(here.kept, StormKeptBy(k, out_));
-        float shown = StormMarchedShare(k);
-        if (shown <= 0.0) continue;
+        float marched = StormMarchedShare(k), grown = _StormAfar[k].w, shown = dist < 0.0 ? grown : exp(-BodyComesByFar * (1.0 - marched) - BodyComesByAge * (1.0 - grown));
+        if (marched <= 0.0 || grown <= 0.0) continue;
         AfarStorm s = AfarStormOf(k);
         s.pixel = dist < 0.0 ? 90.0 : max(dist * 0.004, 15.0);
         float3 q = float3(off.x, p.y, off.y);
@@ -88,7 +88,7 @@ StormHere StormBodyAt(float3 p, float dist)
         [branch] if (thick > here.thick)
         {
             here.thick = thick;
-            [flatten] if (dist >= 0.0) StormFolds = lerp(FoldsDark, 1.0, smoothstep(-650.0, 500.0, (body - loose) / max(lumpy, 0.4)));
+            [flatten] if (dist >= 0.0) StormFolds = scraps > BodyThick * whole ? ScrapsLit : lerp(FoldsDark, 1.0, smoothstep(-650.0, 500.0, (body - loose) / max(lumpy, 0.4)));
             here.storm = lerp(StormyMost, StormyLeast, smoothstep(StormyLow, min(StormyTill, 0.32 * (s.top - _CloudBase)), p.y - _CloudBase)) * lerp(0.62, 1.0, smoothstep(ShelfFromWide, ShelfWholeWide, s.radius));
             here.local = saturate(0.12 + 0.6 * smoothstep(0.0, 0.8, (p.y - _CloudBase) / (s.top - _CloudBase)) + (body - loose) / (900.0 * max(lumpy, 0.3)) * 0.5);
         }

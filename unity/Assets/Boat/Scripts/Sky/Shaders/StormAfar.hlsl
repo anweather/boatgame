@@ -1,10 +1,10 @@
-// A storm seen from some 15 to 76 km off (-cloud-fluff, StormsAfar.cs): a solid shape and not marched, for out there the weather map's texel is a tenth of a tower and a step
+// A storm as one solid body, near and far (-cloud-fluff, StormsAfar.cs), and how it is drawn from some 15 to 76 km off: walked to its skin and not marched, for out there the weather map's texel is a tenth of a tower and a step
 // of the march a third of one. The shape is four columns run together and leaning downwind under a lens of ice, lumped by two sizes of head (the clouds' fine noise); each look
 // is walked to its skin in a few strides, bare of the noise till it is near, and the light asked by how the skin stands toward the sun a little way and a long way on. So folds
 // hide and shade one another as a real tower's do, from every side. It has no floor and no foot: low down it goes soft into the air and into one grey veil of rain, which is
 // gone at the sea's line. The air before it is the sky's own colour there, thickest low. It is drawn in the clouds' own pass (BeforeStormsAfar in SkyCommon.hlsl), behind every
-// marched cloud: a part of the pixels a frame, kept with theirs, so it is as soft as they are and costs a part of what it would in the skybox. From 34 to 21 km it fills out to
-// the marched storm's outline; that grows in before it from 22 to 17 km (StormMarched), and it goes from 17 to 15.
+// marched cloud: a part of the pixels a frame, kept with theirs, so it is as soft as they are and costs a part of what it would in the skybox. The march draws the same body
+// near by (StormBody.hlsl) and comes in before this from 22 to 17 km; this goes from 17 to 15.
 #ifndef BOAT_STORM_AFAR
 #define BOAT_STORM_AFAR
 
@@ -14,7 +14,7 @@ float4 _StormAfarLife[4];
 float4 _StormAfarWay;
 
 static const float AfarFrom = 15000.0, AfarWhole = 17000.0, AfarMarchGoes = 17000.0, AfarMarchGone = 22000.0, AfarFullFrom = 34000.0, AfarFullWhole = 21000.0, AfarFullLeast = 0.1, AfarFullMost = 0.35, AfarGoes = 62000.0, AfarGone = 76000.0;
-static const float AfarTexels = 32.0, AfarHeads = 9000.0, AfarHeadsFine = 3300.0, AfarHeadsFinest = 1150.0, AfarHeadsHigh = 1700.0, AfarHeadsFineHigh = 520.0, AfarHeadsFinestHigh = 170.0, AfarHeadsMiddle = 0.55;
+static const float AfarTexels = 32.0, AfarHeads = 9000.0, AfarHeadsFine = 3300.0, AfarHeadsFinest = 1150.0, AfarHeadsHigh = 1700.0, AfarHeadsFineHigh = 420.0, AfarHeadsFinestHigh = 170.0, AfarHeadsMiddle = 0.55;
 static const float AfarAnvilOut = 0.55, AfarAnvilLong = 1.25, AfarAnvilWide = 1.05, AfarAnvilThick = 0.12, AfarLumpsIced = 0.36, AfarLumpsFull = 0.75, AfarBareUpTo = 1100.0;
 static const int AfarSteps = 9, AfarBareSteps = 7;
 static const float AfarStride = 0.7, AfarLeastStride = 260.0, AfarLeans = 2500.0, AfarJoins = 0.22, AfarReaches = 2.0;
@@ -46,7 +46,7 @@ float StormAfarShare(float away)
 
 float StormMarchedShare(int k)
 {
-    return _StormAfar[k].w * (1.0 - smoothstep(AfarMarchGoes, AfarMarchGone, length(_StormAfar[k].xy - _WorldSpaceCameraPos.xz)));
+    return 1.0 - smoothstep(AfarMarchGoes, AfarMarchGone, length(_StormAfar[k].xy - _WorldSpaceCameraPos.xz));
 }
 
 float StormKeptBy(int k, float out_)

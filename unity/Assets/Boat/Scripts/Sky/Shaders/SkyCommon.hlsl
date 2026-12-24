@@ -1311,7 +1311,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     [branch] if (_Afterglow.x > 0.0) haze = GlowHaze(haze, far);
     haze = lerp(haze, smoothstep(CastMeltsFrom, CastMeltsTo, far), castSeen);
     haze = max(haze, floorKept * FloorMelts * smoothstep(FloorMeltsFrom, FloorMeltsTo, far));
-    [branch] if (_CloudFluff > 0.0 && _StormAfarWay.w > 0.0) haze = max(haze, stormSeen * (1.0 - exp(-far / StormAirAway * exp(-max(height, 0.0) / StormAirHigh))));
+    [branch] if (_CloudFluff > 0.0 && _StormAfarWay.w > 0.0)
+    {
+        haze = max(haze, stormSeen * (1.0 - smoothstep(0.8, 0.99, mu)) * (1.0 - exp(-far / StormAirAway * exp(-max(height, 0.0) / StormAirHigh))));
+        behind *= lerp(1.0, min(1.0, FarHeapMeltHeld / max(max(behind.r, max(behind.g, behind.b)), 1e-4)), saturate(stormSeen * 2.0));
+    }
     float farShare = FarHeapShare(far);
     haze = lerp(haze, lerp(haze * FarHeapHazeKept, 1.0, smoothstep(FarHeapMeltsFrom, FarHeapMelted, far)), farShare);
     float melted = MeltedOnTheLine(far, height, stormSeen);
@@ -1471,12 +1475,15 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     return sky;
 }
 
+static const float FlashSeeps = 0.35;
+
 float4 BeforeStormsAfar(float4 clouds, float3 d, float3 sun, float3 air, float deck)
 {
-    [branch] if (_StormAfarWay.w <= 0.0 || clouds.a < 0.004 || deck >= 1.0) return clouds;
+    float seeps = FlashSeeps * saturate(_FlashColor.r) * _Night.x;
+    [branch] if (_StormAfarWay.w <= 0.0 || max(clouds.a, seeps) < 0.004 || deck >= 1.0) return clouds;
     float4 storms = StormsAfar(d, sun, HazeToward(d), air);
     if (clouds.a > 0.5) CloudSeenAt = min(CloudSeenAt, AfarSeenAt);
-    return float4(clouds.rgb + clouds.a * (1.0 - deck) * storms.rgb, clouds.a * lerp(storms.a, 1.0, deck));
+    return float4(clouds.rgb + max(clouds.a, seeps) * (1.0 - deck) * storms.rgb, clouds.a * lerp(storms.a, 1.0, deck));
 }
 
 float4 CloudsAndRain(float3 d, float3 sun, float2 pixel, float jitter, float3 air, float deckSeen, float breaks)
