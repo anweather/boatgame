@@ -25,7 +25,7 @@ static const float GlowShadowSoft = 1.8, GlowShadowLow = 1.0, GlowShadowKm = 0.5
 static const float GlowWestRise = 0.12, GlowEastRise = 0.2, GlowLineRise = 0.05, GlowHollowOpen = 0.55, GlowCrestFrom = 0.35, GlowCrestTo = 0.85;
 static const float GlowTopShare = 2.2, GlowWestShare = 1.6, GlowEyeOpens = 1.7, GlowEastShare = 0.35, GlowWhite = 0.75;
 static const float3 GlowLast = float3(1.0, 0.36, 0.27), GlowDeepBlue = float3(0.5, 0.95, 3.3), GlowShadowAloft = float3(0.072, 0.078, 0.150), GlowNightBlue = float3(0.014, 0.022, 0.050);
-static const float GlowAloftFrom = 1500.0, GlowAloftWhole = 2200.0;
+static const float GlowAloftFrom = 1500.0, GlowAloftWhole = 2200.0, GlowAloftSoft = 4.0;
 
 float GlowLeaves()
 {
@@ -117,7 +117,8 @@ float3 GlowSky(float3 air, float3 sun)
     sunward = lerp(lerp(GlowSide, sunward, near), GlowRose, smoothstep(7.0, 16.0, low));
     sunward = lerp(sunward, top, smoothstep(11.0, 28.0, low));
     float shadow = 2.0 + 1.6 * under;
-    float3 away = lerp(lerp(GlowSlate, GlowShadowAloft, smoothstep(GlowAloftFrom, GlowAloftWhole, _WorldSpaceCameraPos.y)), GlowBand, smoothstep(shadow - 2.0, shadow + 4.0, up));
+    float aloft = smoothstep(GlowAloftFrom, GlowAloftWhole, _WorldSpaceCameraPos.y);
+    float3 away = lerp(lerp(GlowSlate, GlowShadowAloft, aloft), GlowBand, smoothstep(shadow - 2.0 - GlowAloftSoft * aloft, shadow + 4.0 + GlowAloftSoft * aloft, up));
     away = lerp(away, top, smoothstep(shadow + 4.0, shadow + 24.0, up));
     float3 sky = lerp(away, sunward, smoothstep(0.12, 0.62, toward)) * exp2(-0.04 * under - 0.6 * max(under - 3.0, 0.0));
     return lerp(sky, GlowStrip * exp2(-0.15 * under), GlowStripShare * pow(toward, 4.0) * exp(-pow(up / GlowStripRise, 2.0))) * _Afterglow.z;

@@ -100,7 +100,7 @@ float3 FloorSteps(float3 a, float3 b, float3 c, float at)
     return at < 0.5 ? lerp(a, b, at * 2.0) : lerp(b, c, at * 2.0 - 1.0);
 }
 
-static const float FloorMetSteps = 3.0, FloorMetFarthest = 60000.0;
+static const float FloorMetSteps = 3.0, FloorMetSteep = 2.5, FloorMetFarthest = 60000.0;
 
 float FloorAway(float3 d, float height)
 {
@@ -113,11 +113,12 @@ float FloorAway(float3 d, float height)
 float FloorMet(float3 d)
 {
     float height = _CloudBase + FloorLowest + FloorTall * 0.6, away = FloorAway(d, height);
+    float steep = saturate(-d.y * FloorMetSteep), mean = height;
     [loop] for (int k = 0; k < (int)FloorMetSteps; k++)
     {
         float up = height - _CloudBase;
         float2 at = _WorldSpaceCameraPos.xz + d.xz * away + _CloudWind.xz + _CloudBy.xz - _CloudWindDir * (up / (_CloudTop - _CloudBase) * 2500.0);
-        height = lerp(height, _CloudBase + FloorNear(FloorBent(float3(at.x, height - _CloudWind.y * 0.3, at.y)), away), 0.7);
+        height = lerp(mean, _CloudBase + FloorNear(FloorBent(float3(at.x, height - _CloudWind.y * 0.3, at.y)), away), steep);
         away = FloorAway(d, height);
     }
     return away;

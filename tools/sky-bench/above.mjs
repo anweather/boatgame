@@ -16,7 +16,7 @@ const hours = {
 };
 const turned = (name, hour, weather) => Object.fromEntries(['sun', 'sun+90', 'sun+180'].map((yaw, i) => [`${name}-${['toward', 'aside', 'away'][i]}`, at(hour, yaw, weather)]));
 const floors = {
-  'broken-noon': at(12, 90, 'broken'), 'broken-four': at(16, 'sun+180', 'broken'), 'broken-20': at(18.35, 'sun', 'broken'), 'storm-noon': at(12, 90, 'storm'), 'storm-four': at(16, 90, 'storm'), 'storm-sunset': at(17.9, 90, 'storm'),
+  'broken-noon': at(12, 90, 'broken'), 'broken-four': at(16, 'sun+180', 'broken'), 'broken-20': at(18.35, 'sun', 'broken'), 'storm-noon': at(12, 90, 'storm'), 'storm-four': at(16, 90, 'storm'), 'storm-sunset': at(17.9, 90, 'storm'), 'storm-10': at(18.15, 90, 'storm'), 'broken-toward': at(16, 'sun', 'broken'),
   ...turned('ten', 18.17), ...turned('twenty', 18.35), ...turned('four', 16), ...turned('sinking', 17.75),
 };
 const sea = Object.fromEntries(['all-noon', 'all-sunset', 'all-overcast', 'dusk', 'storm-all', 'all-night'].map((n) => [n, light[n] ?? '--hour 23 --x 2469.2 --z 691.1 --yaw 90 --pitch 15 --month 0.03 --weather humidity=0.6,overcast=0.3 --looks all']));
