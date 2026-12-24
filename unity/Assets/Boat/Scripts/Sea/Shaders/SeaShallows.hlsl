@@ -8,7 +8,7 @@
 #include "FoamNet.hlsl"
 
 static const half3 ShallowClearer = half3(1.05, 0.62, 0.5), ShallowGlow = half3(0.012, 0.088, 0.088);
-static const float StirFrom = 2.0, StirWhole = 4.4, LaceReach = 60.0;
+static const float StirFrom = 2.0, StirWhole = 4.4, LaceReach = 60.0, LaceWhole = 0.6;
 static const float BendSmoothed = 0.12, BendSoft = 1.6, BendWhole = 4.0, BendBy = 0.125, BendMost = 0.045;
 
 float SeaStirred(float presence, float broken, float depth, float level)
@@ -39,6 +39,8 @@ half3 ShallowSeen(half3 open, half3 bed, float along, float under, float water, 
     return lerp(color, milky, 1.0 - exp(-along * 0.9 * stirred));
 }
 
+static const float LaceStrays = 0.36, LaceWidest = 1.25;
+
 float LaceHoles(float2 at, float open, float soft, float salt)
 {
     float2 cell = floor(at), f = at - cell;
@@ -46,9 +48,10 @@ float LaceHoles(float2 at, float open, float soft, float salt)
     [unroll] for (int j = -1; j <= 1; j++)
         [unroll] for (int i = -1; i <= 1; i++)
         {
-            float2 there = float2(i, j);
+            float2 there = float2(i, j), nearest = max(abs(there + 0.5 - f) - LaceStrays, 0.0);
+            [branch] if (length(nearest) > LaceWidest * open + 0.5 * soft) continue;
             float roll = WashHash(cell + there, salt), wide = open * (0.45 + 0.8 * WashHash(cell + there, salt + 2.0));
-            float2 way = there + 0.5 + 0.36 * float2(sin(6.2831853 * roll), cos(6.2831853 * roll)) - f;
+            float2 way = there + 0.5 + LaceStrays * float2(sin(6.2831853 * roll), cos(6.2831853 * roll)) - f;
             most = max(most, saturate((wide - length(way)) / soft + 0.5));
         }
     return most;
@@ -63,8 +66,10 @@ float WashLace(float2 at, float2 dx, float2 dy, float2 leans, float cover, out f
     {
         float2 pulled = at + 0.1 * float2(WashNoise(at * 3.1, 1.0), WashNoise(at * 3.1 + 9.0, 2.0)) + 0.25 * stretch;
         float big = LaceHoles(pulled * 2.6, 0.95 * smoothstep(0.0, 0.8, gone), 0.1 + pixel * 2.6, 11.0);
-        float middle = LaceHoles(pulled * 7.3 + 3.0, 0.8 * smoothstep(0.05, 0.75, gone), 0.14 + pixel * 7.3, 17.0);
-        fine = LaceHoles(pulled * 21.0 + 7.0, 0.35 + 0.35 * gone, 0.2 + pixel * 21.0, 23.0) * saturate(1.0 - pixel * 14.0);
+        float middle = 0.0;
+        [branch] if (big < 1.0) middle = LaceHoles(pulled * 7.3 + 3.0, 0.8 * smoothstep(0.05, 0.75, gone), 0.14 + pixel * 7.3, 17.0);
+        float seen = saturate(1.0 - pixel * 14.0);
+        [branch] if (big < 1.0 && seen > 0.0) fine = LaceHoles(pulled * 21.0 + 7.0, 0.35 + 0.35 * gone, 0.2 + pixel * 21.0, 23.0) * seen;
         afar = (1.0 - big) * (1.0 - 0.94 * middle) * (1.0 - 0.6 * fine * gone * gone) * smoothstep(0.03, 0.22, dense);
     }
     thick = (1.0 - 0.13 * fine * (1.0 - net.close)) * (0.84 + 0.1 * WashNoise(at * 9.0, 12.0) + 0.07 * WashNoise(at * 31.0, 14.0));

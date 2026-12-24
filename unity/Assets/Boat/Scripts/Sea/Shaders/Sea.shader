@@ -711,17 +711,16 @@ Shader "Boat/Sea"
                 float washFoam = shoreNear * max(frontLine, saturate((0.12 - sheetDeep) / 0.12) * 0.4 * rising);
                 float washEdge = shoreNear * exp(-max(sheetDeep - edgeAt, 0.0) / 0.012) * lerp(0.35, 0.95, rising);
                 float farOff = saturate((input.surf.z - 20.0) / 60.0);
-                bool foams = oldFoam || whalesHere || _SeaPoolCount > 0.5 || max(max(breaking * crest, breaker), max(washFoam, wakeFoam)) > 0.0;
+                float surfLeast = max(max(breaking * crest * 0.4, breaker * 0.75), washFoam) * _SeaBedShown;
+                bool netted = _FoamTorn.x > 0.0 && farOff <= 0.0 && FoamNetClose(stillDx, stillDy) >= 1.0, lacedOver = _BeachLook.x > 0.0 && surfLeast > 0.01 && input.surf.z <= LaceWhole * LaceReach;
+                bool foams = oldFoam || whalesHere || _SeaPoolCount > 0.5 || !netted && (wakeFoam > 0.0 || surfLeast > 0.0 && !lacedOver);
+                [branch] if (!detailed && breaker > 0.0) a1 = DetailFrom(p.xz, calmDx, calmDy, 9.0, float2(0.809, 0.588), _SeaDriftA.zw, level);
                 float3 pull = Detail(still, stillDx, stillDy, 23.0, float2(0.94, 0.342), 0.0), tug = Detail(still, stillDx, stillDy, 6.1, float2(0.5, 0.866), 0.0);
                 float2 laced = still + pull.xy * 1.6 + tug.xy * 0.35, lacedDx = ddx(laced), lacedDy = ddy(laced);
                 float nearer = 1.0, holes = 0.5, gain = 1.4, broken = 0.65, foam = 0.0;
                 [branch] if (foams)
                 {
-                    [branch] if (!detailed)
-                    {
-                        a0 = DetailFrom(p.xz, calmDx, calmDy, 9.0, float2(1.0, 0.0), _SeaDriftA.xy, level);
-                        a1 = DetailFrom(p.xz, calmDx, calmDy, 9.0, float2(0.809, 0.588), _SeaDriftA.zw, level);
-                    }
+                    [branch] if (!detailed && farOff > 0.0) a0 = DetailFrom(p.xz, calmDx, calmDy, 9.0, float2(1.0, 0.0), _SeaDriftA.xy, level);
                     float reach = clamp(log(max(input.surf.z, 1.0) / 22.0) / log(3.3), 0.0, 2.99);
                     nearer = pow(3.3, floor(reach));
                     holes = lerp(Bubbles(laced, lacedDx, lacedDy, nearer), Bubbles(laced, lacedDx, lacedDy, nearer * 3.3), smoothstep(0.0, 1.0, frac(reach)));
@@ -818,7 +817,7 @@ Shader "Boat/Sea"
                     float trailing = max(breaker * lerp(0.45, 1.0, breaker), washFoam);
                     trailing = max(trailing, shoreNear * lerp(0.28, 0.62, rising) * smoothstep(0.4, 0.02, sheetDeep));
                     float lacy = WashLace(carried, stillDx, stillDy, n.xz, saturate(trailing), laceThick);
-                    shoreLace = lerp(max(lacy, washEdge), shoreLace, smoothstep(0.6, 1.0, input.surf.z / LaceReach));
+                    shoreLace = lerp(max(lacy, washEdge), shoreLace, smoothstep(LaceWhole, 1.0, input.surf.z / LaceReach));
                 }
                 foam = max(foam, shoreLace);
                 foam *= 1.0 - far * 0.5;
