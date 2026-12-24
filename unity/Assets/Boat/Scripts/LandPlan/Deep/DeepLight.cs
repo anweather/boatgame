@@ -54,7 +54,7 @@ public sealed class DeepLight
             var way = to / Mathf.Max(m, 1e-3f);
             float faces = round ? 0.6f : Mathf.Max(0f, 0.22f + 0.78f * Vector3.Dot(way, n));
             if (faces <= 0f) continue;
-            float edge = 1f - m / Carries, k = faces * edge * edge * 1.5f / (m * m + 0.8f);
+            float edge = 1f - m / Carries, k = faces * edge * edge * 1.9f / (m * m + 1.7f);
             if (k < 0.002f) continue;
             if (field.Clear(p + n * 0.1f, way, m - 0.35f, 0.04f) <= 0f) k *= 0.06f;
             var through = DeepWater.Through(m);

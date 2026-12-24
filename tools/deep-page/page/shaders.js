@@ -44,9 +44,9 @@ vec3 lit(vec3 albedo, vec3 n, vec3 p, float sky, vec3 lamps, float gives, float 
   float depth = -p.y;
   vec3 L = left(depth);
   float ndl = dot(n, uSun), face = max(ndl, 0.0) + gives * max(-ndl, 0.0);
-  float sun = face > 0.001 ? shaded(p + n * 0.22) * mix(1.0, 1.5 * shafts(p), smoothstep(12.0, 26.0, depth)) : 0.0;
+  float sun = face > 0.001 ? shaded(p + n * 0.22) * mix(1.0, 2.3 * shafts(p), smoothstep(12.0, 26.0, depth)) : 0.0;
   vec3 direct = uSunLight * L * exp(-depth / 34.0) * sun * face * nets(p);
-  vec3 around = uSkyLight * L * (0.04 + 1.4 * pow(sky, 0.72)) * (0.76 + 0.24 * n.y);
+  vec3 around = 1.7 * uSkyLight * L * (0.08 + 1.4 * pow(sky, 0.72)) * (0.76 + 0.24 * mix(n.y, 1.0, gives));
   vec3 lamp = lamps * lamps * 4.0 * uLamps;
   vec3 c = albedo * (direct + around + lamp);
   vec3 v = normalize(eye - p), h = normalize(v + uSun);
@@ -89,14 +89,16 @@ vec3 dressed(int stuff, vec3 p, inout vec3 n, vec3 albedo, out float shine, out 
     albedo *= (0.7 + 0.6 * a) * mix(1.0, smoothstep(1.0, 0.92, seam) * 0.75 + 0.25, near);
   } else if (stuff == 5) {
     float a = at4(uGrain, p * 2.4, w, 0);
-    albedo *= 0.85 + 0.3 * a; shine = 0.16; gives = 0.55;
+    if (vColour.a < 0.75 * at4(uGrain, p * 1.3, w, 0) - 0.12) discard;
+    albedo *= (0.85 + 0.3 * a) * (vColour.a < 0.62 && vColour.a > 0.4 ? 1.35 : 1.0) * (0.9 + 0.1 * sin(p.y * 90.0)); shine = 0.16; gives = 0.55;
   } else if (stuff == 6) {
     float a = at4(uGrain, p * vec3(3.0, 0.5, 3.0), w, 0);
-    albedo *= 0.7 + 0.6 * a; gives = 0.7; shine = 0.1;
+    if (vColour.a < 0.5 * at4(uGrain, p * 1.9, w, 0) - 0.14) discard;
+    albedo *= 0.55 + 0.9 * a; gives = 0.7; shine = 0.1;
   } else if (stuff == 7) {
     vec2 q = w.y > 0.6 ? p.xz : vec2(w.x > w.z ? p.z : p.x, p.y);
     vec2 k = abs(fract(vec2(q.x + q.y, q.x - q.y) * 3.2) - 0.5);
-    float line = min(k.x, k.y), wide = mix(0.075, 0.16, smoothstep(6.0, 26.0, far));
+    float line = min(k.x, k.y), wide = mix(0.05, 0.14, smoothstep(6.0, 26.0, far));
     if (line > wide && far < 44.0) discard;
     gives = 0.5;
   } else if (stuff == 8) { shine = 0.1; }
@@ -117,8 +119,9 @@ void main() {
   vAt = p; vOut = aOut; vColour = aColour; vLight = aLight; vStuff = int(aStuff.x + 0.5);
   gl_Position = uSees * vec4(p, 1.0);
 }`,
-  frag: `${water}${Lit}${stuffs}
+  frag: `${water}${Lit}
 in vec3 vAt, vOut, vStill; in vec4 vColour, vLight; flat in int vStuff;
+${stuffs}
 uniform vec3 uEye;
 out vec4 o;
 void main() {
@@ -203,7 +206,7 @@ void main() {
   float g = at4(uGrain, vStill * (vStuff == 8 ? 5.0 : 3.0), w, vStuff == 8 ? 1 : 0), near = 1.0 - smoothstep(2.0, 7.0, distance(uEye, vAt));
   if (vStuff != 10) { a *= mix(1.0, 0.82 + 0.3 * g, near); n = bumped(n, vStill, g * (vStuff == 5 ? 0.008 : 0.0016) * near, 1.0); }
   vec3 to = normalize(uLampAt - vAt);
-  float face = 0.16 + 0.84 * max(dot(n, to), 0.0), deep = vStuff == 8 ? 0.25 : 0.0;
+  float face = 0.36 + 0.64 * max(dot(n, to), 0.0), deep = vStuff == 8 ? 0.25 : 0.0;
   face = mix(face, 0.5 + 0.5 * dot(n, to), deep);
   o = vec4(lit(a, n, vAt, uSkyHere, sqrt(uLamp * face / 4.0), 0.05, vStuff == 10 ? 1.4 : vStuff == 8 ? 0.1 : 0.05, uEye), 1.0);
   if (vStuff == 10) o.rgb += pow(max(dot(reflect(normalize(vAt - uEye), n), to), 0.0), 60.0) * uLamp * 6.0;
@@ -298,7 +301,7 @@ void main() {
     if (p.z > uAirLo.z + uAirSize.z || p.x < uAirLo.x || p.x > uAirLo.x + uAirSize.x) a = vec4(0.0, 0.0, 0.0, 1.0);
     float depth = -p.y, open = a.a;
     vec3 L = left(depth);
-    vec3 e = uSkyLight * L * (0.03 + 0.97 * open * open) * 0.9 + uSunLight * L * exp(-depth / 34.0) * shaded(p) * mix(1.0, shafts(p), 0.85) * phase * 1.15 + a.rgb * a.rgb * 4.0 * uLamps * 1.5;
+    vec3 e = uSkyLight * L * (0.05 + 0.95 * open * open) * 0.9 + uSunLight * L * exp(-depth / 34.0) * shaded(p) * mix(1.0, shafts(p), 0.85) * phase * 1.15 + a.rgb * a.rgb * 4.0 * uLamps * 1.5;
     sum += e * b * through(mid) * step_;
   }
   o = vec4(sum, far);
@@ -339,6 +342,6 @@ void main() {
 };
 
 export const halo = {
-  vert: `layout(location=0) in vec2 aAt; layout(location=1) in vec3 iAt; layout(location=2) in vec3 iLight; uniform mat4 uSees; uniform vec3 uRight, uUp, uEye; out vec2 vOn; out vec3 vLight, vAt; void main() { vOn = aAt; vLight = iLight; vec3 to = normalize(uEye - iAt); vAt = iAt; gl_Position = uSees * vec4(iAt + to * 0.25 + (uRight * aAt.x + uUp * aAt.y) * 1.5, 1.0); }`,
+  vert: `layout(location=0) in vec2 aAt; layout(location=1) in vec3 iAt; layout(location=2) in vec3 iLight; uniform mat4 uSees; uniform vec3 uRight, uUp, uEye; out vec2 vOn; out vec3 vLight, vAt; void main() { vOn = aAt; vLight = iLight; vec3 to = normalize(uEye - iAt); vAt = iAt; gl_Position = uSees * vec4(iAt + to * 0.25 + (uRight * aAt.x + uUp * aAt.y) * (1.2 + distance(uEye, iAt) * 0.05), 1.0); }`,
   frag: `${water} in vec2 vOn; in vec3 vLight, vAt; uniform vec3 uEye; uniform float uLamps; out vec4 o; void main() { float r = length(vOn); if (r > 1.0) discard; float g = (1.0 - r) * (1.0 - r) * 0.1 / (0.03 + r * r * 2.0); o = vec4(vLight * g * 0.55 * uLamps, 0.0); }`,
 };

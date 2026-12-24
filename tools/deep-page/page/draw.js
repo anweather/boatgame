@@ -2,7 +2,7 @@
 import { eyeMatrix, linked, program, sunMatrix, told, within } from './gl.js';
 import * as S from './shaders.js';
 
-const Far = 72, Reach = { near: 26, home: 24, thing: 11 };
+const Far = 72, Reach = { near: 15, home: 13, thing: 8 };
 
 function rolled(seed) {
   let s = seed;
@@ -316,6 +316,7 @@ export class Drawing {
     gl.drawElements(gl.TRIANGLES, m.faces, m.type, 0);
     this.counted.draws++;
     this.counted.triangles += m.faces / 3;
+    this.counted[m.kind] = (this.counted[m.kind] ?? 0) + m.faces / 3;
   }
 
   frame({ eye, way, fov = 74, time, dt = 0.016, breath = 1, souls = [], fish = {}, drift = null, held = false }) {
@@ -345,14 +346,14 @@ export class Drawing {
     }).sort((x, y) => x[1] - y[1]);
     for (const [m] of picks) if (m.kind !== 'cloth') this.piece(s, m);
     for (const [m] of picks) if (m.kind === 'cloth') this.piece(s, m);
-    const g = this.use('grown'), thing = Reach.thing * (this.phone ? 0.6 : 1);
+    const g = this.use('grown'), thing = Reach.thing * (this.phone ? 0.6 : 1), sees = this.phone ? 0.6 : 1;
     for (const k of this.kinds) {
       if (!k.all.length || k.name === 'parrotfish' || k.name === 'smallfish') continue;
       const big = k.kind === 1 ? 4 : k.kind === 2 ? 3 : 1, [near, far] = k.levels;
       near.many = far.many = 0;
       for (let i = 0; i < k.all.length; i += 14) {
         const x = k.all[i] - eye[0], y = k.all[i + 1] - eye[1], z = k.all[i + 2] - eye[2], size = k.all[i + 3], r = k.kind === 1 ? size : size * 1.1 + 0.2, d = Math.hypot(x, k.kind === 1 ? Math.max(0, Math.abs(y + size / 2) - size / 2) : y, z);
-        if (d > Math.min(Far * 0.8, 13 + size * 34 * big) || x * e.f[0] + (k.kind === 1 ? y + size / 2 : y) * e.f[1] + z * e.f[2] < -r) continue;
+        if (d > Math.min(Far * 0.8, 12 + size * 28 * big) * sees || (big === 1 && (i / 14) % 2 && d > 20 * sees) || x * e.f[0] + (k.kind === 1 ? y + size / 2 : y) * e.f[1] + z * e.f[2] < -r) continue;
         const to = d < thing * (0.6 + 0.4 * size) * (k.kind === 1 ? 0.6 : 1) ? near : far;
         to.picked.set(k.all.subarray(i, i + 14), to.many++ * 14);
       }
@@ -374,7 +375,7 @@ export class Drawing {
     for (const who of souls) {
       const d = Math.hypot(...who.at.map((v, i) => v - eye[i]));
       if (d > 46 || !within(e.seen, who.at.map((v) => v - 1.6), who.at.map((v) => v + 1.6))) continue;
-      const kind = this.people[who.pose], level = kind.levels[d < 7 ? 0 : 1], fam = kind.ours ? who.family % 2 : who.family % 5;
+      const kind = this.people[who.pose], level = kind.levels[d < 4.5 ? 0 : 1], fam = kind.ours ? who.family % 2 : who.family % 5;
       gl.uniform4f(p.at.uPlace.where, ...who.at, who.size);
       gl.uniform4f(p.at.uTurn.where, (who.turn * Math.PI) / 180, who.pitch ?? 0, 0, 0);
       gl.uniform1f(p.at.uBeat.where, who.beat ?? 0);
@@ -437,7 +438,7 @@ export class Drawing {
     gl.disable(gl.BLEND);
     gl.depthMask(true);
     gl.disable(gl.DEPTH_TEST);
-    const left = f.water.falls.map((k) => Math.exp(Math.min(0, eye[1]) / k)), here = left.map((v, i) => v * (l.uSkyLight[i] * (0.12 + a.sky) + l.uSunLight[i] * 0.16) + a.lamp[i] * (bell ? 0.16 : 0.4)), bright = here[0] * 0.2 + here[1] * 0.6 + here[2] * 0.35, want = 0.62 / (bright + 0.006) ** 0.72;
+    const left = f.water.falls.map((k) => Math.exp(Math.min(0, eye[1]) / k)), here = left.map((v, i) => v * (l.uSkyLight[i] * (0.12 + a.sky) + l.uSunLight[i] * 0.16) + a.lamp[i] * (bell ? 0.1 : 0.7)), bright = here[0] * 0.2 + here[1] * 0.6 + here[2] * 0.35, want = 0.62 / (bright + 0.006) ** 0.72 * (bell ? 1.25 : 1);
     this.exposed = held || !this.exposed ? want : this.exposed + (want - this.exposed) * (1 - Math.exp(-dt * 0.9));
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.wide, this.high);
@@ -458,6 +459,7 @@ export class Drawing {
       gl.drawElementsInstanced(gl.TRIANGLES, l.faces, gl.UNSIGNED_SHORT, 0, l.many);
       this.counted.draws++;
       this.counted.triangles += (l.faces / 3) * l.many;
+      this.counted[k.name] = (this.counted[k.name] ?? 0) + (l.faces / 3) * l.many;
     }
   }
 }

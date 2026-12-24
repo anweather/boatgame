@@ -43,14 +43,14 @@ public static class DeepRock
         float bend = 5f * GorgeNoise.At(x / 40f, 3f, z / 26f, 31603);
         float g = GorgeNoise.At((x + bend) / 9.5f, 1f, z / 55f, 31604) + 0.35f * GorgeNoise.At(x / 5f, 2f, z / 9f, 31605);
         float s = Eased(0.12f, -0.16f, g);
-        s = Mathf.Max(s, Cleared(x, z, 41f, -40f, 17f, 13f));
+        s = Mathf.Max(s, Cleared(x, z, 55f, -38f, 17f, 13f));
         s = Mathf.Max(s, Cleared(x, z, -30f, -22f, 13f, 9f));
         s = Mathf.Max(s, Cleared(x, z, 30f, -17f, 26f, 4.5f));
         s = Mathf.Max(s, Cleared(x, z, 57f, -8f, 5f, 12f));
         s = Mathf.Max(s, Cleared(x, z, 20f, -25f, 13f, 5f));
-        s = Mathf.Max(s, Cleared(x, z, 60f, -31f, 6f, 6f));
+        s = Mathf.Max(s, Cleared(x, z, 70f, -31f, 6f, 6f));
         s = Mathf.Max(s, Cleared(x, z, -40f, -27f, 6f, 6f));
-        s = Mathf.Max(s, Cleared(x, z, 24f, -44f, 6f, 6f));
+        s = Mathf.Max(s, Cleared(x, z, 22f, -46f, 6f, 6f));
         return s;
     }
 
@@ -90,7 +90,7 @@ public static class DeepRock
             float post = Mathf.Sqrt(x * x + z * z) - c.z - 1.5f * waist * waist - 0.6f * GorgeNoise.At(p.x / 3f, p.y / 2.2f, p.z / 3f, 31640 + (int)c.w);
             room = Without(room, post * 0.8f, 2f);
         }
-        float hole = Mathf.Min(Rod(p, HoleA + Vector3.up * 8f, HoleA + new Vector3(-1f, -8f, -2f), 6.6f, 6f), Rod(p, HoleB + Vector3.up * 8f, HoleB + new Vector3(-1f, -8f, 1f), 5f, 4.6f));
+        float hole = Mathf.Min(Rod(p, HoleA + Vector3.up * 8f, HoleA + new Vector3(-2f, -8f, -3f), 8.4f, 7.6f), Rod(p, HoleB + Vector3.up * 8f, HoleB + new Vector3(-2f, -8f, -3f), 6.4f, 5.8f));
         room = Join(room, hole + 0.6f * GorgeNoise.At(p.x / 3f, p.y / 3f, p.z / 3f, 31645), 2f);
         return Both(room, floor - p.y, 0.7f);
     }

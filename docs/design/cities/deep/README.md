@@ -54,7 +54,7 @@ down in the other. At night the wall glows faintly from below, in dots that are 
 
 ## Only here
 
-**One can be carried through a town.** Lean into the first current on the reef's top, and in some four minutes, without a stroke, one goes over the edge, down past
+**One can be carried through a town.** Lean into the first current on the reef's top, and in three and a half minutes, without a stroke, one goes over the edge, down past
 everybody's windows, along the lamps, into the dark side of the great grotto and up through the sun.
 
 ## Coming in: the first walk
@@ -91,4 +91,4 @@ No palace, throne or trident; no treasure; no doors with hinges, no windows with
 
 ## The files
 
-[Open questions](open-questions.md). The study: `docs/design/studies/city-from-ground/quarters/deep/`. The rest of the guide follows when the place stands.
+[Open questions](open-questions.md). The study: `docs/design/studies/city-from-ground/quarters/deep/`. Its street of -45 m runs inside a whale's ribs. The rest of the guide follows when the place stands.

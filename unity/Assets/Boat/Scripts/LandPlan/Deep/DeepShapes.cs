@@ -91,7 +91,7 @@ public static class DeepShapes
         {
             int me = count++;
             var bend = new Vector3(U(seed, me * 5) - 0.5f, 0.35f, U(seed, me * 5 + 1) - 0.5f) * 0.5f;
-            var line = Curve(at, way, long_, bend, fine ? 4 : 3);
+            var line = Curve(at, way, long_, bend, fine ? 4 : 2);
             s.Tube(line, t => thick * (1f - 0.35f * t), fine ? 5 : 3, 0.85f, deep == 0 ? 0.55f : 0.05f, Still);
             if (deep == 0) return;
             int n = 2 + (U(seed, me * 5 + 2) > 0.45f ? 1 : 0);
@@ -102,7 +102,7 @@ public static class DeepShapes
                 Branch(line[^1], next, long_ * 0.74f, thick * 0.68f, deep - 1);
             }
         }
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < (fine ? 6 : 5); i++)
         {
             float a = i * 1.047f + U(seed, 900 + i);
             Branch(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 0.12f, new Vector3(Mathf.Cos(a), 0.9f, Mathf.Sin(a)).normalized, 0.3f, 0.055f, fine ? 2 : 1);
@@ -159,7 +159,7 @@ public static class DeepShapes
             if (deep == 0) return;
             for (int i = 0; i < 2 + (deep > 1 ? 1 : 0); i++) Vein(line[i == 2 ? 1 : 2], a + (i == 0 ? -1f : i == 1 ? 1f : (me & 1) == 0 ? -1.4f : 1.4f) * (0.3f + 0.22f * U(seed, me + i + 700)), long_ * 0.78f, thick * 0.66f, deep - 1);
         }
-        Vein(Vector3.zero, 0f, 0.3f, 0.035f, fine ? 5 : 3);
+        Vein(Vector3.zero, 0f, 0.3f, 0.035f, fine ? 4 : 2);
         return s;
     }
 
@@ -242,7 +242,7 @@ public static class DeepShapes
         s.Tube(Curve(Vector3.zero, Vector3.up, 1f, Vector3.zero, fine ? 9 : 5), t => 0.002f, 3, 0.6f, 0f, t => t);
         for (int i = 0; i < leaves; i++)
         {
-            float t = (i + 0.7f) / leaves, a = i * 2.4f + U(seed, i), long_ = 0.125f * (0.7f + 0.6f * U(seed, 40 + i)), w = fine ? 0.0135f : 0.022f;
+            float t = (i + 0.7f) / leaves, a = i * 2.4f + U(seed, i), long_ = 0.125f * (0.7f + 0.6f * U(seed, 40 + i)), w = fine ? 0.018f : 0.028f;
             var foot = Vector3.up * t;
             var way = new Vector3(Mathf.Cos(a), 0.9f, Mathf.Sin(a)).normalized;
             var side = Vector3.Cross(way, Vector3.up).normalized * w;

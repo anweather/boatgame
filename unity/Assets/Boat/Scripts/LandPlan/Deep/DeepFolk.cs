@@ -108,17 +108,22 @@ public sealed class DeepFigure
 
     float Cloth(Vector3 p)
     {
-        float worn = 1f, spine = (chest - hips).magnitude, t = Vector3.Dot(p - hips, Spine), ragged = 0.012f * Mottle(p, 0.05f, 32303);
+        float worn = 1f, spine = (chest - hips).magnitude, t = Vector3.Dot(p - hips, Spine), ragged = 0.006f * Mottle(p, 0.05f, 32303);
+        float least = Mathf.Min(Rod(p, hips, chest, 0.13f * stout, 0.135f), Rod(p, Shoulder(0), Shoulder(1), 0.055f, 0.055f));
         for (int s = 0; s < 2; s++)
         {
-            var sh = Shoulder(s);
-            float arm = (elbow[s] - sh).magnitude, k = Vector3.Dot(p - sh, (elbow[s] - sh) / arm), out_ = Vector3.Dot(p - chest, Side) * (s == 0 ? -1f : 1f);
-            bool onArm = Rod(p, sh, elbow[s], 0.075f, 0.06f) < 0f && out_ > 0.14f || Rod(p, elbow[s], hand[s], 0.07f, 0.09f) < 0f || (p - hand[s]).magnitude < 0.3f && Rod(p, hips, chest, 0.17f * stout, 0.17f * stout) > 0f;
-            if (onArm) worn = Mathf.Min(worn, (arm * (ours ? 0.62f : 0.16f) - k + ragged) / 0.012f);
-            var hip = Hip(s);
-            float thigh = (knee[s] - hip).magnitude, q = Vector3.Dot(p - hip, (knee[s] - hip) / thigh);
-            bool onLeg = Rod(p, hip, knee[s], 0.12f * stout, 0.09f) < 0f && Rod(p, hips, chest, 0.13f * stout, 0.13f) > 0f || Rod(p, knee[s], foot[s], 0.09f, 0.08f) < 0f || (p - foot[s]).magnitude < 0.45f && q > thigh * 0.5f;
-            if (onLeg) worn = Mathf.Min(worn, (thigh * (ours ? 0.9f : 0.66f) - q + ragged) / 0.012f);
+            Vector3 sh = Shoulder(s), hip = Hip(s);
+            float arm = (elbow[s] - sh).magnitude, thigh = (knee[s] - hip).magnitude;
+            void Part(float off, float on)
+            {
+                if (off >= least) return;
+                least = off;
+                worn = on;
+            }
+            Part(Rod(p, sh, elbow[s], 0.05f, 0.04f), (arm * (ours ? 0.72f : 0.2f) - Vector3.Dot(p - sh, (elbow[s] - sh) / arm) + ragged) / 0.012f);
+            Part(Mathf.Min(Rod(p, elbow[s], hand[s], 0.04f, 0.03f), (p - hand[s]).magnitude - 0.14f), 0f);
+            Part(Rod(p, hip, knee[s], 0.085f * (0.7f + 0.3f * stout), 0.052f), (thigh * (ours ? 0.92f : 0.66f) - Vector3.Dot(p - hip, (knee[s] - hip) / thigh) + ragged) / 0.012f);
+            Part(Mathf.Min(Rod(p, knee[s], foot[s], 0.054f, 0.035f), Rod(p, foot[s], toe[s], 0.05f, 0.1f)), 0f);
         }
         worn = Mathf.Min(worn, (spine + 0.085f - 0.09f * Mathf.Clamp01(Vector3.Dot(p - chest, look) / 0.1f) - t + ragged) / 0.012f);
         return Mathf.Clamp01(worn) * ((p - head).magnitude > 0.16f ? 1f : 0f);
@@ -144,7 +149,7 @@ public sealed class DeepFigure
         if (Cloth(p) > 0.5f)
         {
             Color[] silks = { new(0.82f, 0.76f, 0.6f), new(0.28f, 0.5f, 0.5f), new(0.62f, 0.3f, 0.36f), new(0.46f, 0.42f, 0.2f), new(0.36f, 0.32f, 0.56f) };
-            c = ours ? family == 0 ? new Color(0.62f, 0.52f, 0.36f) : new Color(0.42f, 0.3f, 0.24f) : silks[family % 5];
+            c = ours ? family == 0 ? new Color(0.78f, 0.7f, 0.52f) : new Color(0.44f, 0.54f, 0.56f) : silks[family % 5];
             float hem = Mathf.Abs(Vector3.Dot(p - hips, Spine) - 0.06f);
             if (hem < 0.02f || Cloth(p + Spine * 0.018f) < 0.5f) c = Color.Lerp(c, new Color(0.9f, 0.84f, 0.68f), 0.8f);
             return DeepStuff.Silk;
@@ -196,8 +201,8 @@ public static class DeepFolk
     public static List<DeepFigure> Poses()
     {
         var hangs = Of("hangs", new(0f, 0.36f, 0.03f), new(0f, 0.68f, 0.07f), new(0.1f, 0f, 1f),
-            new(-0.4f, 0.27f, 0.1f), new(-0.52f, 0.13f, 0.31f), new(-0.13f, -0.38f, 0.16f), new(-0.17f, -0.76f, -0.05f), new(-0.2f, -1f, 0.02f),
-            new(0.38f, 0.24f, 0.05f), new(0.55f, 0.3f, 0.27f), new(0.12f, -0.42f, 0.05f), new(0.16f, -0.8f, -0.17f), new(0.18f, -1.05f, -0.2f));
+            new(-0.31f, 0.16f, 0.06f), new(-0.3f, -0.02f, 0.27f), new(-0.13f, -0.38f, 0.16f), new(-0.17f, -0.76f, -0.05f), new(-0.2f, -1f, 0.02f),
+            new(0.32f, 0.16f, 0.08f), new(0.4f, 0.12f, 0.34f), new(0.12f, -0.42f, 0.05f), new(0.16f, -0.8f, -0.17f), new(0.18f, -1.05f, -0.2f));
         var swims = Of("swims", new(0f, 0.05f, 0.37f), new(0f, 0.14f, 0.68f), new(0f, 0.05f, 1f),
             new(-0.36f, 0.02f, 0.62f), new(-0.4f, 0.03f, 0.9f), new(-0.12f, -0.03f, -0.43f), new(-0.16f, 0.09f, -0.83f), new(-0.18f, 0.1f, -1.2f),
             new(0.36f, -0.03f, 0.27f), new(0.44f, -0.1f, 0.01f), new(0.12f, -0.12f, -0.41f), new(0.16f, -0.18f, -0.82f), new(0.18f, -0.24f, -1.15f));

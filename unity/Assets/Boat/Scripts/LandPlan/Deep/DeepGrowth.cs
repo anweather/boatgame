@@ -56,6 +56,7 @@ public sealed class DeepGrowth
         if (sand)
         {
             if (u < 0.012f && !grotto) Lay(p, n, U(p, 1) < 0.5f ? "weed0" : "weed1", 0.5f + 0.5f * U(p, 2), DeepTown.Olive, 0.1f);
+            else if (u > 0.965f && u < 0.99f) Lay(p, Vector3.up, U(p, 1) < 0.35f ? "brain0" : U(p, 1) < 0.6f ? "staghorn1" : U(p, 1) < 0.8f ? "sponge0" : "lettuce1", 0.16f + 0.4f * U(p, 2) * U(p, 5), Bright[(int)(U(p, 3) * 7.9f)] * 0.85f, 0.2f);
             else if (u > 0.996f) Lay(p, Vector3.up, U(p, 1) < 0.5f ? "star" : "shell", 0.12f + 0.1f * U(p, 2), Bright[(int)(U(p, 3) * 7.9f)], 0f);
             return;
         }

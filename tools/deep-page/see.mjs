@@ -41,7 +41,7 @@ async function works() {
     }, [v, hour, time]);
     const { writeFileSync } = await import('node:fs');
     writeFileSync(join(folder, `${v.name}.png`), Buffer.from(facts.picture.split(',')[1], 'base64'));
-    console.log(`see: ${v.name}: ${Math.round(facts.triangles).toLocaleString('en')} triangles, ${facts.draws} draws, ${((Date.now() - begun) / 1000).toFixed(1)} s, light x${facts.exposed.toFixed(1)}, ${facts.off.toFixed(2)} m clear`);
+    console.log(`see: ${v.name}: ${Math.round(facts.triangles).toLocaleString('en')} triangles, ${facts.draws} draws, ${((Date.now() - begun) / 1000).toFixed(1)} s, ${args.includes('--count') ? JSON.stringify(Object.fromEntries(Object.entries(facts).filter(([, v]) => v > 15000).map(([k, v]) => [k, Math.round(v / 1000)]))) : ''} light x${facts.exposed.toFixed(1)}, ${facts.off.toFixed(2)} m clear`);
   }
 }
 await Promise.all(Array.from({ length: Math.min(many, views.length) }, works));

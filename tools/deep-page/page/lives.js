@@ -9,7 +9,7 @@ export class Lives {
     this.souls = f.souls.map((s, i) => ({ ...s, beat: i * 1.7, ...this.lampFor(s.at) }));
     this.swims = f.folk.findIndex((p) => p.name === 'swims');
     const fams = f.folk[this.swims]?.families ?? [];
-    this.carried = fams.length ? Array.from({ length: 15 }, (_, i) => ({ line: i % 3, at: (i * 0.37 + 0.11) % 1, side: wave(i * 2.3) * 0.9, up: wave(i * 3.1) * 0.6, family: fams[i % fams.length], pose: this.swims, size: i % 5 === 3 ? 0.68 : 1 })) : [];
+    this.carried = fams.length ? Array.from({ length: 34 }, (_, i) => ({ line: i % 5 < 3 ? 0 : i % 5 - 2, at: (i * 0.3819 + 0.11) % 1, side: wave(i * 2.3) * 0.9, up: wave(i * 3.1) * 0.6, family: fams[i % fams.length], pose: this.swims, size: i % 5 === 3 ? 0.68 : 1 })) : [];
     const n = f.pens.reduce((s, p) => s + Math.round(p.wide * 3.4), 0);
     this.parrots = new Float32Array(n * 14);
     this.small = new Float32Array(330 * 14);

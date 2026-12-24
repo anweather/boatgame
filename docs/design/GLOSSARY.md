@@ -799,6 +799,11 @@ and the sailing word follows once in brackets.
   top lit. Basalt stands in columns, each flow of them ending at a **flow top**, a set-back band of broken rock. A
   **fallen block** lies at the cliff's foot, as large as the joints it came away from.
 
+**The deep**, its **currents** (the **Fall**, the **Lamps**, the **Breath**), **bell of air**, **ember lamp** and **deep street** (brief 316, proposed)
+: The city under the sea on a reef's edge. A **current** is a street one is carried along; the Fall goes over the edge and down, the Lamps along the **deep street** at 45 m, the
+  Breath up through the grotto's roof. A **bell of air** is a hollow under an overhang filled with air, with a bench for guests. An **ember lamp** is a slow animal that glows orange, the
+  only warm light there.
+
 **Broken cliffs**, **wall**, **fan** and **kept round** (#1660)
 : Steep ground drawn as rock that has fallen for centuries (`BrokenCliffs`, off by default). A **wall** is a piece of such a
   face, 64 m square, made beforehand by the falling itself, twelve a rock. A **fan** is the talus as laid by rule at a

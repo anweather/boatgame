@@ -33,7 +33,7 @@ public static class DeepLives
             {
                 int k = h.eggs[1].c.x < 0f ? 1 : -1;
                 if (i % 3 != 1) Is(i % 3 == 0 ? "hangs" : "trades", h.World(r + new Vector3(-0.35f * k, 0.1f, -0.75f)), h.yaw + 25f * k, i);
-                if (i % 2 == 0) Is("sleeps", h.World(new Vector3(-2.28f * k, 1.24f, -0.42f)), h.yaw + (k > 0 ? 45f : 135f), i, 0.8f);
+                if (i % 2 == 0) Is("sleeps", h.World(new Vector3(-2.3f * k * h.eggs[0].r.y / 2.4f, 1.32f * h.eggs[0].r.y / 2.4f - 0.24f, -0.45f)), h.yaw + (k > 0 ? 56f : 124f), i, 0.86f);
                 if (i % 4 == 3) Is("hangs", h.World(new Vector3(1.2f * k, 0.2f, 0.3f)), h.yaw - 120f * k, i, 0.6f);
             }
             else if (h.kind == DeepKind.RibHall)
@@ -48,8 +48,8 @@ public static class DeepLives
         foreach (var (at, wide, _) in town.pens) Is(wide > 5f ? "carries" : "hangs", at + new Vector3(-wide - 1.1f, 1.6f, 0.8f), 80f, 0);
         Is("hangs", DeepRock.OnWall(-10f, -13.6f, 5f), 40f, 2);
         Is("greets", DeepRock.OnWall(47.5f, -14f, 5.5f), -20f, 1);
-        Is("floats old", DeepRock.OnWall(18f, -43.3f, 4.6f), 10f, 3);
-        Is("sits", DeepRock.OnWall(20.2f, -43.5f, 4.7f), -15f, 4);
+        Is("sits", DeepRock.OnWall(18.4f, -43.66f, 4.45f), 12f, 3);
+        Is("sits", DeepRock.OnWall(20.2f, -43.66f, 4.5f), -15f, 4);
         Is("hangs", DeepRock.OnWall(0.5f, -43.4f, 4.4f), 30f, 1);
         Is("carries", DeepRock.OnWall(31f, -43.4f, 5.4f), 270f, 2);
         for (int i = 0; i < 15; i++)
@@ -60,20 +60,26 @@ public static class DeepLives
             Is(i % 5 == 0 ? "carries" : i % 3 == 0 ? "trades" : i % 4 == 1 ? "greets" : "hangs", DeepRock.OnWall(x, high, out_), i * 77f, i, i % 6 == 2 ? 0.6f : 1f);
             if (i % 3 == 0) Is("hangs", DeepRock.OnWall(x + 0.9f, high + 0.1f, out_ + 0.8f), i * 77f + 200f, i + 1);
         }
+        for (int i = 0; i < 18; i++)
+        {
+            float a = i * 2.4f, r = 14f + 5f * (i % 3 - 1);
+            Is(i % 4 == 0 ? "carries" : i % 4 == 2 ? "greets" : "hangs", new Vector3(8f + r * 1.1f * Mathf.Cos(a), -31.3f + 0.7f * (i % 4), -37f + r * 0.8f * Mathf.Sin(a)), i * 133f, i + 2, i % 5 == 1 ? 0.6f : 0.98f);
+            if (i % 2 == 0) Is(i % 4 == 0 ? "trades" : "hangs", new Vector3(8f + r * 1.1f * Mathf.Cos(a) + 0.9f, -31.2f + 0.7f * (i % 4), -37f + r * 0.8f * Mathf.Sin(a) + 0.4f), i * 133f + 190f, i + 3);
+        }
         for (int i = 0; i < 7; i++) Is(i % 2 == 0 ? "hangs" : "trades", new Vector3(4f + 4.1f * Mathf.Cos(i * 0.9f), -31.4f + 0.5f * (i % 3), -37f + 4f * Mathf.Sin(i * 0.9f)), i * 100f, i, i % 3 == 2 ? 0.6f : 1f);
         foreach (bool upper in new[] { true, false })
         {
             var c = DeepRock.BellAt(upper);
-            float r = DeepRock.BellWide(upper) - 0.62f;
+            float r = DeepRock.BellWide(upper) - 0.56f;
             void Seat(string pose, float a, int family, float high)
             {
                 float b = a * Mathf.Deg2Rad;
                 Is(pose, c + new Vector3(Mathf.Sin(b) * r, high, Mathf.Cos(b) * r), a + 180f, family);
             }
-            Seat("guest sits", 170f, 0, 0.42f);
-            Seat("sits", 212f, upper ? 1 : 3, 0.42f);
-            Seat("guest tells", 128f, 1, 0.42f);
-            Seat("sits", 262f, upper ? 0 : 2, 0.42f);
+            Seat("guest sits", 170f, 0, 0.385f);
+            Seat("sits", 212f, upper ? 1 : 3, 0.385f);
+            Seat("guest tells", 128f, 1, 0.385f);
+            Seat("sits", 262f, upper ? 0 : 2, 0.385f);
         }
         return all;
     }

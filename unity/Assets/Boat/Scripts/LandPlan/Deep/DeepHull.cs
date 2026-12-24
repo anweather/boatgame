@@ -53,7 +53,8 @@ public sealed class DeepHull
         float body = (Mathf.Abs(p.z) - Across(p.x, p.y)) * 0.86f, grown = Mottle(p, 1.6f, 31803);
         if (body > 0.02f && p.y > 0.4f && grown > 0.14f && p.y < high)
         {
-            c = Mottle(p, 2.7f, 31805) > 0f ? new Color(0.72f, 0.42f, 0.46f) : new Color(0.8f, 0.66f, 0.42f);
+            c = Color.Lerp(new Color(0.8f, 0.66f, 0.42f), new Color(0.72f, 0.46f, 0.48f), Eased(-0.15f, 0.2f, Mottle(p, 2.7f, 31805)));
+            c = Color.Lerp(new Color(0.42f, 0.36f, 0.27f), c, Eased(0.14f, 0.34f, grown + 0.2f * Mottle(p, 0.45f, 31807)));
             return DeepStuff.Coral;
         }
         float plank = GorgeNoise.Hash(Mathf.FloorToInt(p.y / 0.27f), Mathf.FloorToInt(p.x / 3.1f + 0.5f * (Mathf.FloorToInt(p.y / 0.27f) & 1)), p.z > 0f ? 1 : 2, 31806);
