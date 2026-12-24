@@ -21,7 +21,7 @@ public sealed partial class IslandPlantStand
         public readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Lists];
         public readonly bool[] fades = new bool[Lists];
         public readonly List<(Block block, List<Held> held)> stands = new();
-        public bool stale = true, uploads, near;
+        public bool stale = true, uploads, nears;
     }
 
     sealed class Held
@@ -106,7 +106,7 @@ public sealed partial class IslandPlantStand
     SlotDrawn SlotOf(int k)
     {
         if (bySlot.TryGetValue(k, out var slot)) return slot;
-        slot = new SlotDrawn { slot = k, to = IslandPlantShapes.LevelsOf(KindOf(k)), leafed = sheet is { } on && leafedMeshes.TryGetValue((k, on), out var made) ? made : null };
+        slot = new SlotDrawn { slot = k, to = IslandPlantShapes.LevelsOf(KindOf(k)), leafed = sheet is { } on && leafedMeshes.TryGetValue((k, on), out var cut) ? cut : null };
         for (int l = 0; l < Lists; l++) slot.drawn[l] = new List<Matrix4x4>();
         bySlot[k] = slot;
         slots.Add(slot);
@@ -133,8 +133,7 @@ public sealed partial class IslandPlantStand
             foreach (var pair in patch.kinds)
             {
                 Count += pair.Value.Count;
-                var slot = SlotOf(pair.Key);
-                HeldIn(slot, block).Add(new Held { square = square, places = pair.Value, leafed = sheet is { } from && slot.leafed != null ? Leafed(pair.Key, from, pair.Value) : pair.Value });
+                HeldIn(SlotOf(pair.Key), block).Add(new Held { square = square, places = pair.Value, leafed = patch.leafed.TryGetValue(pair.Key, out var fewer) ? fewer : pair.Value });
             }
         }
     }
@@ -201,12 +200,15 @@ public sealed partial class IslandPlantStand
             foreach (var (block, held) in slot.stands)
                 if (block.near || block.wasNear) Level(slot, held, far, step);
             slot.uploads = slot.stale;
-            slot.near = Shades(slot);
+            slot.nears = Shades(slot);
             if (slot.stale) Gather(slot, cut);
         }
         for (int which = 0; which < Lists; which++)
-            foreach (var slot in slots) Drawn(slot, which, (leaves != null && slot.leafed != null ? slot.leafed : meshes[slot.slot])[LevelOf[which]], which == Whole ? slot.near : which == LowShading, slot.uploads);
+            foreach (var slot in slots) Drawn(slot, which, (leaves != null && slot.leafed != null ? slot.leafed : meshes[slot.slot])[LevelOf[which]], which == Whole ? slot.nears : which == LowShading, slot.uploads);
     }
+
+    static readonly System.Comparison<Held> NearestFirst = (a, b) => a.square.away.CompareTo(b.square.away);
+    static readonly List<Held> before = new();
 
     static bool Shades(SlotDrawn slot)
     {
@@ -232,18 +234,15 @@ public sealed partial class IslandPlantStand
         }
     }
 
-    static readonly System.Comparison<Held> NearestFirst = (a, b) => a.square.away.CompareTo(b.square.away);
-    static readonly List<Held> gathered = new();
-
     static void Gather(SlotDrawn slot, bool cut)
     {
         slot.stale = false;
         foreach (var list in slot.drawn) list.Clear();
-        gathered.Clear();
+        before.Clear();
         foreach (var (block, held) in slot.stands)
-            if (block.near) gathered.AddRange(held);
-        gathered.Sort(NearestFirst);
-        foreach (var h in gathered)
+            if (block.near) before.AddRange(held);
+        before.Sort(NearestFirst);
+        foreach (var h in before)
         {
             if (!h.square.seen || h.shown <= 0f) continue;
             var places = cut ? h.leafed : h.places;
@@ -282,14 +281,13 @@ public sealed partial class IslandPlantStand
         LeafGrowthShown.Put(block, ShapesOf(slot.slot)[0], LeafGrowth.Of(KindOf(slot.slot)));
         var shadows = shades ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
         var rp = new RenderParams(StandInFades.Of(material, slot.fades[which])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
-        DrawsTold.Tell("island plants", rp, mesh, 0, list.Count);
         if (leaves != null && slot.leafed != null)
         {
             rp.material = leaves;
-            Graphics.RenderMeshPrimitives(rp, mesh, 1, list.Count);
+            CutLeavesStood.Part("island plants", rp, mesh, 1, list.Count);
             return;
         }
-        CutLeavesStood.Draw(rp, mesh, ShapesOf(slot.slot)[LevelOf[which]], list.Count);
+        CutLeavesStood.Draw("island plants", rp, mesh, ShapesOf(slot.slot)[LevelOf[which]], list.Count);
     }
 
     public void Release()

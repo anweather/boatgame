@@ -58,7 +58,7 @@ public class TheWholeVoyageTests
         Holds(v);
     }
 
-    [TestCase(1), TestCase(2), TestCase(3), Category("Long")]
+    [TestCase(1), TestCase(2), TestCase(3), TestCase(4), Category("Long")]
     public void SoDoACrewAloneAndASlowOne(int world)
     {
         foreach (var v in VoyageTool.Four(world, files)) Holds(v);

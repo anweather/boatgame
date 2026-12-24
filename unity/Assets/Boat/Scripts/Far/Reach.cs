@@ -13,6 +13,8 @@ public static class Reach
 
     public static float Away(Vector2 centre, Vector2 eye, float eyeHeight) => new Vector3(centre.x - eye.x, eyeHeight, centre.y - eye.y).magnitude;
 
+    public static bool WoodsAsked(IslandSeen plan, Vector3 eye) => plan.WoodsKnown || Away(World.Near(plan.centre, new Vector2(eye.x, eye.z)), new Vector2(eye.x, eye.z), eye.y) > BuildWithin;
+
     public static float ShownFrom(IslandSeen plan) => NearWithin(plan) * (1f + HandOverBand);
 
     public static bool ShownNear(IslandSeen plan, float away) => away < ShownFrom(plan);
@@ -47,7 +49,7 @@ public static class Reach
 
     public static float SeenTo(IslandSeen plan, Air air, float eye, float top) => Mathf.Min(Mathf.Min(MostSeen(plan), OverHorizon(eye, top)), AirSeenTo(air));
 
-    public static float Tallest(IslandSeen plan) => plan.Tall ? plan.TallHighest + 40f : Mathf.Max(plan.Extent.peak, 4f) + PalmsTallest + (FarSights.On ? FarSights.MostOver(plan) : 0f);
+    public static float Tallest(IslandSeen plan) => plan.Tall ? plan.TallHighest + 40f : Mathf.Max(plan.Extent.peak, 4f) + PalmsTallest + (FarSights.SmokeShown ? FarSights.MostOver(plan) : 0f);
 
     public static float LooksTo(IslandSeen plan, float eye) => Mathf.Min(MostSeen(plan), OverHorizon(eye + LooksFrom, Tallest(plan)));
 

@@ -108,6 +108,11 @@ public static class HomeFlameTree
                 HomeSprays.Clump(r, clump, c, storm);
                 continue;
             }
+            if (CutLeaves.On)
+            {
+                HomeSprays.Stripped(r, clump, c, stripped.Value);
+                continue;
+            }
             int leaves = 285;
             if (stripped is { } blew)
             {

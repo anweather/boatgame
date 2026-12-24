@@ -16,6 +16,7 @@ public static class HomeVillageMadeShown
         foreach (Transform child in village)
             if (child.name == "Hut") Bare(child);
         HomeVillageLamps.Hang(root, shapes.lamps);
+        WindowLamps.Hang(root, shapes.lamps, Village.Instance != null ? Village.Instance.DockHead : Vector3.zero, false);
         SeatsLaid.Lay(typeof(HomeVillageMadeShown), shapes.rests, root.localToWorldMatrix);
         KitDrawn.Draw(root, "Homes made again", shapes.homes, false);
         KitDrawn.Draw(root, "Between the homes", shapes.between, false);

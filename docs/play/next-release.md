@@ -26,6 +26,8 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - Sit down, and when everybody sits, time passes. It stops when something needs you.
 - On the first evening they sing one line of an old song by the fire, and then nobody knows the next. Five far cities each keep a line.
 - The home island is many times bigger, with a ridge behind the village and cliffs of broken rock. You can walk into every home, and the ground is worn where people work.
+- Home is green from far out now: single trees on the hill, the village's roofs, the red tree and its smoke. Close by, each leaf has its own edge and moves in the wind.
+- The waterfall behind the village comes down over two ledges into a pool you can swim in, and its stream runs over stepping stones to the sea.
 - A cloud sits on the peak. The path up the hill behind the village is worth the climb: a great breadfruit tree at the first bend, a flat stone to sit on at the top, and a small way back down to the stream.
 
 *Your boats*
@@ -41,12 +43,16 @@ You wake on your back on a small island, with a crab looking at you and a thread
 *Beyond home*
 - Islands come in all sizes now, a few of them vast. Each has its own plants and footpaths, and on some there are farms and small villages. Children run down to meet a boat, and somebody will tell you one true thing.
 - Seven kilometres to the north-north-west is a second village on a small palm island, behind a calm lagoon. Twelve people live there. Keep the wooden fish under the wooden tern as you sail in.
+- Once you have been paid for a first job at home, somebody tells you of a shore you have not seen, and the jobs after it send you to another shore each time. A job from somebody's own hand is paid now, as they said it would be.
+- They have a board of their own. Four families there have kin in your village, so a parcel may want carrying, either way; if you lose it, say so, nobody minds.
 - They answer a raised hand too, and hum it their own way. They have salt, flax and rope, no coconuts, and family where you come from.
 - Some islands are strange: a garden of ash, a wood of mushrooms taller than you, a beach where whales came to rest.
+- The other islands' woods have leaves with an edge of their own too: a pine is a pine, and mangroves stand on their roots. Look down as you walk: needles, moss, gravel, or mud with crab holes in it.
 - Animals live ashore: goats, crabs, bats at dusk, fireflies. Walk at them and they run; creep and they may not.
 - A chart lies in the village and by the ship's wheel. It shows where you are only while you can see land it knows. Far out there is no arrow; there are the sun, the stars and the swell. See known land again and the way you came is drawn in.
 - People tell you of shores you have not seen, and point. Something lies half way there more often than not.
 - Some footpaths end at a seat. Sit a moment: it shows you something the shore does not.
+- Sail to where such a seat looks, and there is something to find: something to use, something to give to the one it was meant for, or something to know. After dark some seats see the lamps of far villages.
 - On a pine island some twenty-five kilometres away a stream has cut a gorge: a waterfall with a cave behind it, and a rope bridge with two planks gone.
 - Cliffs are old, dark and grown over. Where one is pale and bare, stones still come down; you hear a crack first.
 - The bird cliffs are one grey rock now, bedded and cracked, white only where birds sit.
@@ -64,6 +70,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - The sea knows of a storm. The water goes slate grey in its shade, and the wind comes as a dark line with white caps behind it, before the rain does.
 - Climb a hill or the ship's mast in the evening: the swells are light on one side and dark on the other, far out, and the wind's lanes lie on the water. On a night with no moon the sea is properly dark.
 - The sea is a truer blue, foam is torn and not dotted, and broken water glows a little at night.
+- When it blows, dry sand runs along the beach at your ankles: it shows which way the wind goes and where a gust is coming, and it smooths your footprints over.
 - On a beach the bottom comes up turquoise, the light makes nets on the sand, and your footprints stay behind you. Under the water it is clear, and the coral has its real colours.
 - Behind a high island the wind dies. You can see it on the water before your sail goes slack.
 

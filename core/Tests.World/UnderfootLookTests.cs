@@ -4,10 +4,10 @@ using NUnit.Framework;
 public class UnderfootLookTests
 {
     [Test]
-    public void OffUnlessAskedForAndNotYetInEverythingNew()
+    public void OnWithEverythingNewAndOffInTheGameOfBefore()
     {
         Assert.IsFalse(UnderfootLook.On);
-        CollectionAssert.DoesNotContain(AllNew.Given(new[] { AllNew.Flag }), UnderfootLook.Flag);
+        CollectionAssert.Contains(AllNew.Given(new[] { AllNew.Flag }), UnderfootLook.Flag);
     }
 
     [Test]

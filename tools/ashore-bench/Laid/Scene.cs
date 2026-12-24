@@ -12,6 +12,8 @@ public static class Scene
     public static bool Shown;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+    public static string Fall;
+
     public sealed class Subject
     {
         public IslandPlan plan;
@@ -49,7 +51,6 @@ public static class Scene
         var growth = IslandGrowth.For(ground.shape, sites, seed, GroundLayers.WeatherFrom(seed), ground);
         var stands = Stands.Today(island);
         var eyes = new Eyes(plan, growth, island, stands, view.sunWay);
-        if (asked.Any(FarEyes.Is)) HomeScene.Far(stands, plan, seed);
         film?.Begin(seed, placed, ground.shape, sites, island, view);
         Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = eyes.Of, own = eyes, kind = ground.shape.recipe.biome.id }, asked, view, clock, made, film);
     }
@@ -204,19 +205,22 @@ public static class Scene
                 }
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}.bin"), v);
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}-tris.bin"), shape.tris);
-                shapes.Add($"{{\"cut\":{(shape.Cut ? "true" : "false")},\"cutFrom\":{shape.CutFrom},\"sheet\":{(stand.leafed ? Stand.OwnSheet : shape.cutSheet)},\"aloneFrom\":{(stand.leafed ? IslandLeaves.AloneFrom : CutLeaves.AloneOn(shape.cutSheet))},\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"crown\":{N(crown.at.x, crown.at.y, crown.at.z, crown.at.w)},\"lets\":{N(crown.lets.x, crown.lets.y, crown.lets.z, crown.lets.w)},\"alike\":{(stand.alike ? 1 : 0)},\"barked\":{(stand.barked && l < 2 ? 1 : 0)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
+                shapes.Add($"{{\"palm\":{(stand.palm is { } head ? N(head.x, head.y, head.z, 0f) : "null")},\"cut\":{(shape.Cut ? "true" : "false")},\"cutFrom\":{shape.CutFrom},\"sheet\":{(stand.leafed ? Stand.OwnSheet : shape.cutSheet)},\"aloneFrom\":{(stand.leafed ? IslandLeaves.AloneFrom : CutLeaves.AloneOn(shape.cutSheet))},\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"crown\":{N(crown.at.x, crown.at.y, crown.at.z, crown.at.w)},\"lets\":{N(crown.lets.x, crown.lets.y, crown.lets.z, crown.lets.w)},\"alike\":{(stand.alike ? 1 : 0)},\"barked\":{(stand.barked && l < 2 ? 1 : 0)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
             }
 
         var seen = new List<string>();
+        bool farAsked = false;
         var gorge = GorgeLaid.Of(folder, island);
         var animals = view.animals != null ? new Animals(plan, island, seed, view, of.own) : null;
         var beasts = view.beasts != null ? new Beasts(view, of.own, folder, island) : null;
         foreach (var name in asked)
         for (int frame = 0; frame < view.film; frame++)
         {
-            var (eye, at) = film != null ? film.Eye(seen.Count) : animals != null ? animals.Eye(name, frame) : gorge != null && name[0] == 'g' ? gorge.Eye(name) : Looked(of.eyes, name, p => BeachPlants.GroundAt(island.heights, n, island.step, plan.half, p));
+            var (eye, at) = film != null ? film.Eye(seen.Count) : animals != null ? animals.Eye(name, frame) : gorge != null && name[0] == 'g' ? gorge.Eye(name) : Looked(word => FarScene.Eye(word, plan, of.eyes), name, p => BeachPlants.GroundAt(island.heights, n, island.step, plan.half, p));
             string id = "eye" + seen.Count;
-            bool fromFar = plan.Grown != null ? HomeScene.FromFar(plan, eye) : FarEyes.Is(name);
+            bool bare = name.EndsWith(FarScene.None, StringComparison.Ordinal), far = bare || FarScene.Afar(plan, name, eye);
+            float left = far ? 0f : FarScene.Left(plan, name, eye);
+            farAsked |= far && !bare || left > 0f;
             beasts?.Pose(Nth(view.beasts, seen.Count / view.film), eye, at, frame);
             string look = Nth(view.look, seen.Count / view.film);
             if (beasts != null) (eye, at) = view.beasts.StartsWith("life") ? beasts.Lives(view.beasts, look, frame, (eye, at)) : beasts.Eye(eye, at, look);
@@ -230,7 +234,8 @@ public static class Scene
             for (int s = 0; s < stands.Count; s++)
             {
                 var stand = stands[s];
-                if (stand.farOnly != fromFar || stand.near is { } by && (new Vector2(by.x - eye.x, by.z - eye.z)).sqrMagnitude > 1f) continue;
+                if (far || name.EndsWith(FarScene.Ground, StringComparison.Ordinal)) continue;
+                if (stand.near is { } by && (new Vector2(by.x - eye.x, by.z - eye.z)).sqrMagnitude > 1f) continue;
                 var lists = stand.levels.Select(_ => new List<Matrix4x4>()).ToArray();
                 float size = 0f;
                 foreach (var v in stand.levels[0].shape.verts) size = Mathf.Max(size, v.magnitude);
@@ -276,8 +281,9 @@ public static class Scene
             Bytes.Write(Path.Combine(folder, id + "-grass-tris.bin"), patch.tris);
             int sea = Sea(folder, id, plan, eye);
             int ashore = animals?.Write(folder, id, eye, at) ?? 0;
-            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(fromFar ? "true" : "false")},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"gorge\":{gorge?.Before(eye) ?? "[]"},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"drawn\":[{string.Join(",", drawn)}]}}");
+            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(far ? "true" : "false")},\"bare\":{(bare ? "true" : "false")},\"left\":{left.ToString("0.000", Inv)},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"gorge\":{gorge?.Before(eye) ?? "[]"},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"drawn\":[{string.Join(",", drawn)}]}}");
         }
+        if (farAsked) FarScene.Write(folder, plan, seed);
         if (film != null)
         {
             Field("said", $"\"{film.Said}\"");
@@ -297,6 +303,7 @@ public static class Scene
         Field("globals", "{" + string.Join(",", globals) + "}");
         Field("shapes", "[" + string.Join(",", shapes) + "]");
         Field("beasts", beasts?.Shapes ?? "[]");
+        if (Fall != null) Field("fall", Fall);
         Field("eyes", "[" + string.Join(",", seen) + "]");
         File.WriteAllText(Path.Combine(folder, "scene.json"), json.Append('}').ToString());
     }
@@ -382,9 +389,4 @@ public static class Scene
         Bytes.Write(Path.Combine(folder, id + "-sea-tris.bin"), t);
         return t.Count;
     }
-}
-
-public static class FarEyes
-{
-    public static bool Is(string name) => name.StartsWith("farsea", StringComparison.Ordinal);
 }

@@ -1,9 +1,9 @@
-// The grain of the kit's plain looks (PlainGrain, #1709): every corner of a grained skin gets a place on its drawing, nothing moves and no triangle is added but a round end's two, wood runs along what it is a post or beam of, a painted look and what glows have none, a drawing tiles and is no one flat colour, and a round post is lit round.
+// The grain of the kit's plain looks (HomeGrain, #1709): every corner of a grained skin gets a place on its drawing, nothing moves and no triangle is added but a round end's two, wood runs along what it is a post or beam of, a painted look and what glows have none, a drawing tiles and is no one flat colour, and a round post is lit round.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-public class PlainGrainTests
+public class HomeGrainTests
 {
     static KitMesh.Skin Skin(SolidShape shape, string look, Vector3 size, Quaternion turn)
     {
@@ -20,7 +20,7 @@ public class PlainGrainTests
     public void ABoxGetsAPlaceForEveryCornerAndKeepsItsShape(string look)
     {
         var plain = Skin(SolidShape.Box, look, new Vector3(0.2f, 2f, 0.3f), Quaternion.Euler(10f, 30f, 0f));
-        var laid = PlainGrain.Laid(plain);
+        var laid = HomeGrain.Laid(plain);
         Assert.AreEqual(plain.Triangles, laid.Triangles);
         Assert.AreEqual(laid.vertices.Count, laid.uvs.Count);
         CollectionAssert.AreEqual(plain.triangles.Select(t => plain.vertices[t]), laid.triangles.Select(t => laid.vertices[t]));
@@ -30,7 +30,7 @@ public class PlainGrainTests
     [Test]
     public void AWoodenPostsGrainRunsUpIt()
     {
-        var k = PlainGrain.Laid(Skin(SolidShape.Box, CityLooks.Drift, new Vector3(0.2f, 3f, 0.2f), Quaternion.identity));
+        var k = HomeGrain.Laid(Skin(SolidShape.Box, CityLooks.Drift, new Vector3(0.2f, 3f, 0.2f), Quaternion.identity));
         int seen = 0;
         for (int t = 0; t < k.triangles.Count; t += 3)
             for (int c = 0; c < 3; c++)
@@ -48,7 +48,7 @@ public class PlainGrainTests
     public void ARoundEndHasItsRingsForTwoTrianglesMore()
     {
         var plain = Skin(SolidShape.Round, CityLooks.TreeBark, new Vector3(0.5f, 2f, 0.5f), Quaternion.Euler(90f, 0f, 0f));
-        var laid = PlainGrain.Laid(plain);
+        var laid = HomeGrain.Laid(plain);
         Assert.AreEqual(plain.Triangles + 4, laid.Triangles);
         for (int t = 0; t < laid.triangles.Count; t += 3)
         {
@@ -60,14 +60,14 @@ public class PlainGrainTests
     [Test]
     public void APaintedLookAndAFlameHaveNone()
     {
-        foreach (var look in new[] { CityLooks.HomeFire, CityLooks.HomeFlameHigh, CityLooks.DriftBoards, CityLooks.Plait, CityLooks.Limewash, CityLooks.Glow }) Assert.IsNull(PlainGrain.Of(look), look);
-        Assert.IsNotNull(PlainGrain.Of(CityLooks.Drift + KitMesh.Indoors), "wood is wood indoors");
+        foreach (var look in new[] { CityLooks.HomeFire, CityLooks.HomeFlameHigh, CityLooks.DriftBoards, CityLooks.Plait, CityLooks.Limewash, CityLooks.Glow }) Assert.IsNull(HomeGrain.Of(look), look);
+        Assert.IsNotNull(HomeGrain.Of(CityLooks.Drift + KitMesh.Indoors), "wood is wood indoors");
     }
 
     [Test]
     public void EachDrawingIsAPictureAndTiles()
     {
-        foreach (var p in CityLooks.Shared.Select(PlainGrain.Of).Where(p => p != null).Distinct())
+        foreach (var p in CityLooks.Shared.Select(HomeGrain.Of).Where(p => p != null).Distinct())
         {
             var light = Enumerable.Range(0, 400).Select(i => p.At(0.37f * i, 0.61f * i).g).ToList();
             Assert.Greater(light.Max() - light.Min(), 0.12f, p.name);

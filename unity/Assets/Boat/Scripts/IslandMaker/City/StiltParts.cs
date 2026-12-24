@@ -575,7 +575,7 @@ public static class StiltParts
         bool strip = across == 1 || l < 0.4f;
         int wide = strip ? 2 : across + 2, down = strip ? 3 : 2;
         float waves = wide / 3.4f, deep = strip ? 0.025f : Mathf.Min(0.07f, 0.3f * l / waves), twist = strip ? 1.1f * (U(seed, 1, 5213) - 0.5f) : 0f;
-        if (strip) g.painted = (i, j) => PlainGrain.Along(look, l * i / wide, 0.01f + drop * j / down);
+        if (strip) g.painted = (i, j) => HomeGrain.Along(look, l * i / wide, 0.01f + drop * j / down);
         g.Leaf(wide, down, (i, j) =>
         {
             float t = (float)i / wide, v = (float)j / down, narrow = strip ? 1f - 0.62f * v * v : 1f - 0.05f * v;

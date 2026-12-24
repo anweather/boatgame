@@ -12,7 +12,7 @@ public sealed partial class IslandPlantStand
     public sealed class Patch
     {
         public Vector3 low = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), high = new Vector3(float.MinValue, float.MinValue, float.MinValue);
-        public readonly Dictionary<int, List<Matrix4x4>> kinds = new();
+        public readonly Dictionary<int, List<Matrix4x4>> kinds = new(), leafed = new();
     }
 
     public sealed class Laid
@@ -116,6 +116,9 @@ public sealed partial class IslandPlantStand
         foreach (var patch in laid.patches)
         {
             foreach (var places in patch.kinds.Values) places.TrimExcess();
+            if (sheet is { } on)
+                foreach (var pair in patch.kinds)
+                    if (IslandPlantShapes.Leafs(KindOf(pair.Key), on)) patch.leafed[pair.Key] = Leafed(pair.Key, on, pair.Value);
             patch.low += centre;
             patch.high += centre;
         }

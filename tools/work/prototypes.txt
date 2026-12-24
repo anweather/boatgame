@@ -7,6 +7,3 @@
 -beach-fire     #1662  #1550  2026-12-23
 -hurry-ashore   #1662  #1550  2026-12-23
 -a-ship-that-stops #1693 #1550  2026-12-23
--cut-leaves     #1709  #1550  2026-12-24
--soft-flames    #1709  #1550  2026-12-24
--ground-underfoot #1709 #1550  2026-12-24

@@ -13,6 +13,7 @@ public class KitMesh
         public readonly List<Vector2> uvs = new();
         public readonly List<int> triangles = new();
         public readonly List<(int from, int to)> soft = new();
+        public KitPainting grain;
 
         public Skin(string look, string part = null, Vector2Int cell = default)
         {

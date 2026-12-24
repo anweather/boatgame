@@ -387,6 +387,7 @@ public sealed class MadeIslands : IIslandSource
         public readonly Dictionary<int, IslandPlan> outlines = new();
         public readonly Dictionary<int, IslandPlan> coarse = new();
         public readonly Dictionary<int, PlacedIsland> placed = new();
+        public readonly Dictionary<int, LitHomes> lit = new();
     }
 
     public const int Workers = 1;
@@ -856,12 +857,12 @@ public sealed class MadeIslands : IIslandSource
 
     public const float Midday = 12f;
 
-    public static IslandSmoke SmokeOf(PlacedIsland p, LandPeople people)
+    public static IslandSmoke SmokeOf(PlacedIsland p, LandPeople people, Vector3[] lamps = null)
     {
         var signs = new List<LandSign>();
         LandSigns.Of(p, people, p.recipe.biome.smokes, Midday, 0f, 0f, signs);
         foreach (var s in signs)
-            if (s.kind == LandSignKind.Smoke) return new IslandSmoke(s.at - p.centre, s.foot, s.top, s.wide, LandSigns.StormHides, p.recipe.biome.smokes);
+            if (s.kind == LandSignKind.Smoke) return new IslandSmoke(s.at - p.centre, s.foot, s.top, s.wide, LandSigns.StormHides, p.recipe.biome.smokes, lamps);
         return default;
     }
 
@@ -875,7 +876,26 @@ public sealed class MadeIslands : IIslandSource
     {
         if (!IslandPlan.AsksWhoSmokes) return SmokeOf(p, LandPeople.None);
         bool city = w.sites.GrantOf(p) == SiteGrant.City;
-        return SmokeOf(p, PeopleOf(w, p, city || p.recipe.biome.smokes ? null : Settle(w, p, out _).sites));
+        if (city) return SmokeOf(p, LandPeople.City);
+        var (shape, sites) = Settle(w, p, out _);
+        return SmokeOf(p, PeopleOf(w, p, sites), Lit(w, p, shape, sites)?.lamps);
+    }
+
+    static LitHomes Lit(Laid w, PlacedIsland p, IslandShape shape, IslandSites sites)
+    {
+        lock (w.lit)
+            if (w.lit.TryGetValue(p.key, out var known)) return known;
+        var made = HomesLand.On ? LitHomes.Of(w.seed, p, w.sites, shape, sites) : null;
+        lock (w.lit) return w.lit[p.key] = made;
+    }
+
+    LitHomes HomesOf(Laid w, PlacedIsland o)
+    {
+        if (!HomesLand.On || w.sites.GrantOf(o) == SiteGrant.City) return null;
+        lock (w.lit)
+            if (w.lit.TryGetValue(o.key, out var known)) return known;
+        var (shape, sites) = Settle(w, o, out _);
+        return Lit(w, o, shape, sites);
     }
 
     static float PalmsOf(IslandRecipe r) => r.biome.id == "palms" ? 1f : 0f;
@@ -1050,14 +1070,6 @@ public sealed class MadeIslands : IIslandSource
         return IslandsKept.SettledIn(IslandsKept.Folder, IslandsKept.Fingerprint, w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), out wasKept, KeptLandOf(w.seed, p));
     }
 
-    bool HasHomes(Laid w, PlacedIsland o)
-    {
-        if (!HomesLand.On || w.sites.GrantOf(o) == SiteGrant.City) return w.sites.cityKeys.Contains(o.key);
-        foreach (var s in Settle(w, o, out _).sites.sites)
-            if (IslandHomes.KindOf(s) != null) return true;
-        return false;
-    }
-
     IslandPlan Make(Laid w, PlacedIsland p)
     {
         Making?.Invoke(p.key);
@@ -1082,7 +1094,7 @@ public sealed class MadeIslands : IIslandSource
             lagoon = r.lagoon,
             palms = PalmsOf(r),
             rocks = 0,
-            smoke = SmokeOf(p, PeopleOf(w, p, sites)),
+            smoke = SmokeOf(p, PeopleOf(w, p, sites), IslandPlan.AsksWhoSmokes ? Lit(w, p, shape, sites)?.lamps : null),
             birdsWheel = r.biome.birdsWheel,
         };
         plan.GridPoints(out float step);
@@ -1098,7 +1110,11 @@ public sealed class MadeIslands : IIslandSource
         plan.made = ground;
         var growth = IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground);
         if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
-        if (TrailsToViews.On && growth != null) ViewTrails.Give(w.seed, p, w.sites, PlacedIn(w.seed), shape, growth, plan, o => HasHomes(w, o));
+        if (TrailsToViews.On && growth != null)
+        {
+            ViewTrails.Give(w.seed, p, w.sites, PlacedIn(w.seed), shape, growth, plan, o => HomesOf(w, o));
+            TrailFinds.Give(w.seed, p, w.sites, PlacedIn(w.seed), growth, plan);
+        }
         if (plan.planted != null) Planted?.Invoke(this, w.seed, p, plan, shape);
         lock (took) parts[(w.seed, p.key)] = (t1 - t0, t2 - t1, t3 - t2, Clock() - t3);
         lock (w)

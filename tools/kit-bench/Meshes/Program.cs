@@ -74,6 +74,7 @@ public static class Program
         if (PlaceList.Find(key) == null) IslandHomesHanded.Fill();
         if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
         if (PlaceList.Find(key) == null) NearIsleGround.Fill();
+        if (TrailsToViews.On && key == NearVillageMade.Key && PlaceList.Find(key) is { } near) TrailScene.LayTheSail(near.Plan);
         return PlaceList.Find(key);
     }
 
@@ -333,7 +334,7 @@ public static class Program
         return look == CityLooks.Lining || KitMesh.IsSheltered(look) ? OnDefault | Sheltered : OnDefault;
     }
 
-    static KitPainting PaintedAs(KitMesh.Skin k) => KitPaintings.Of(k.look) ?? (k.Painted ? KitGrain.Of(k.look) ?? PlainGrain.Of(k.look) : null);
+    static KitPainting PaintedAs(KitMesh.Skin k) => KitPaintings.Of(k.look) ?? k.grain;
 
     static Vector2 Metred(Vector3 p, Vector3 n)
     {
@@ -378,8 +379,7 @@ public static class Program
             }
             foreach (var whole in t.mesh.skins)
             {
-                var k = sheeted ? whole : KitGrain.Laid(whole);
-                if (!sheeted && !k.Painted) k = PlainGrain.Laid(k);
+                var k = sheeted ? whole : KitGrain.StuffOf(whole.look) != null ? KitGrain.Laid(whole) : HomeGrain.Laid(whole);
                 var painted = PaintedAs(k);
                 if (painted != null) laidOn[painted.name] = painted;
                 if (sheet != null && painted != null)
@@ -394,7 +394,7 @@ public static class Program
                     continue;
                 }
                 bool plait = KitMesh.Outdoors(k.look) is CityLooks.Plait or CityLooks.OldPlait, missing = k.look == CityLooks.Missing;
-                Skin(k.look, plait ? "plait" : missing ? "checker" : painted?.name ?? "", KitMesh.PaintOf(k.look), painted?.Mean ?? KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
+                Skin(k.look, plait ? "plait" : missing ? "checker" : painted?.name ?? "", KitMesh.PaintOf(k.look), k.grain != null && KitPaintings.Of(k.look) == null ? KitPaintings.Seen(k.look) : painted?.Mean ?? KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
                     i => plait ? Metred(k.vertices[i], k.normals[i]) : missing ? Checked(k.vertices[i], k.normals[i]) : k.UvOf(i));
             }
             var straw = t.mesh.thatch;

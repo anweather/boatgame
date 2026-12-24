@@ -184,6 +184,10 @@ and the sailing word follows once in brackets.
 : The mat before a stall (#1564): a thing let go on it is answered within a second by coins laid beside it, for all of that kind lying there.
   A hand closed on the coins sells it; the thing taken back takes the coins away.
 
+**Parcel**
+: What one village sends the other (#1728, `Parcels`): a token on the board that puts a wrapped thing in the hand that takes it, given by laying it on the other
+  village's giving mat, where it is paid (pay on delivery). It goes between two of one family. Wet, it is paid all the same; lost, it is owned up to by closing on its token, and nobody scolds.
+
 **The gull's tax**
 : The one fish a day a gull takes at home's stall (#1564), circling in plain sight first; a fish somebody stands by is left alone.
 
@@ -1899,6 +1903,10 @@ and the sailing word follows once in brackets.
 : A purse brought out and lying open in its owner's hand (#1563): an empty hand held on the purse at the hip. While it is held a friend's hand closed on it takes a
   handful; let go over a chest, a price or a villager's hand the coins go there; let go anywhere else it is away.
 
+**The day's shore**
+: The one shore over the water that all of home's jobs lie on that day, on the board and from people's hands (`NextShore`, `docs/design/studies/first-evenings-jobs/`), so that two
+  jobs are one way there and back. It is never the shore the crew was on last.
+
 **Ask from the hand**, **their mat**
 : What somebody of home asks from their own hand (#1567), not on the ask board: they say what they lack when a hand is raised to them, hold out its token, and
   pay from their own purse when it is laid in their hand or on **their mat**, the small one that lies by their door while they wait.
@@ -2292,6 +2300,9 @@ and the sailing word follows once in brackets.
 **Trail to a view** (`-trails-to-views`), its **seat**, its **stop** and its **goal**
 : A footpath that ends at a bench facing one thing, the goal, that the island hides from the landing and the way in: a raft on a reef, a canoe on a shore no path goes to, an island behind, homes on
   another shore (D35, D36). The stop is what is worth a look half way. A **giveaway** is what shows a far place from there: its smoke, its lamps, its skyline.
+
+**Find**
+: A thing somebody left where a view pointed, taken once by any hand: to use, to give to the one it was for, or to know (it marks the crew's chart). Fixed by the world's seed (`Finds`, `TrailFinds`).
 
 **Trodden ground**, a **work**, a **bit**
 : A place's ground as what is done there leaves it (`-trodden-ground`): each well, fire, door, rack or landing is a **work** that marks the
@@ -2875,6 +2886,10 @@ and the sailing word follows once in brackets.
   ground and water round it at night and its flame leans with the wind; it
   goes out at once in water and dies down in rain, and is lit again held to
   the village's fire or to another burning torch (`Land/Torches`).
+
+**Lidded lamp** (`-a-lamp-with-a-lid`)
+: A clay lamp with a pane of horn and a lid, held in one hand while the other is on the lid (`Land/LidLamp`). It burns by itself, in rain too; water
+  puts it out. A **wink** is its lid turned over and back. Nobody gives a code for it: crews make their own.
 
 **The shy** (the coconut shy)
 : Five coconuts sitting in cups on posts 1.2 m high on the village's beach, 8 m from a throw log (G11,

@@ -100,6 +100,7 @@ public static partial class IslandPlantShapes
         const float high = 23.4f;
         var fork = Trunk(b, level, high * 0.46f, 0.56f, 0.5f, 0.4f, BreadBark, BreadBarkTop);
         var leaves = new Leafage { deep = BreadDeep, lit = BreadLit, length = 1.1f, wide = 0.66f, flat = 0.6f, whole = 100, low = 38, spray = LeafSpray.Breadfruit, sprays = 10, fork = fork, reach = 6.6f };
+        if (level == Level.Far && CutLeaves.On) return FarTree(new PlantBrush(39900), high, 6.6f, leaves, BreadBark);
         var peak = fork + V(0.3f, high * 0.4f, 0.1f);
         Limb(b, level, fork, peak, 0.3f, BreadBark);
         if (level == Level.Far) b.Stem(fork, peak, 0.3f, BreadBark);

@@ -1,9 +1,8 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 // The grain of the building kit's plain looks: a look with no painting of its own (KitPaintings) was one flat colour, for its skin said nowhere of its paint it lay; here each gets its substance's own small tiling drawing (timber, bark, straw, stone, coral, weave, plait, rope), its places worked out by the metre from the skin itself: wood along each face's longest edge and in rings on a round end, stone and cloth over the axis a face looks along most, a tube along its path where Grown laid it. The drawing changes no look's mean colour, no draw, and no triangle but two for a round end; what glows, a spring shows its stones.
-public static class PlainGrain
+public static class HomeGrain
 {
     enum Way { Along, Over }
 
@@ -133,7 +132,7 @@ public static class PlainGrain
     {
         CityLooks.HomeFlameLow, CityLooks.HomeFlameHigh, CityLooks.LampFlame, CityLooks.OilFlame, CityLooks.OilPane, CityLooks.Ember, CityLooks.Yolk, CityLooks.Moss, CityLooks.Herb, CityLooks.WhiteFeather,
         CityLooks.Limewash, CityLooks.OldLimewash, CityLooks.Cob, CityLooks.Lining, CityLooks.Soot, CityLooks.Gilding, CityLooks.Bronze, CityLooks.Copper, CityLooks.Stockfish, CityLooks.Window, CityLooks.Glow, CityLooks.SmokeHole, CityLooks.Opening, CityLooks.Missing,
-        CityLooks.CutSpray, CityLooks.CutGreen, CityLooks.CutShore, CityLooks.Plait, CityLooks.OldPlait, CityLooks.Grass, CityLooks.Leafage, CityLooks.PalmLeaf, CityLooks.DryLeaf, CityLooks.Turf, CityLooks.FarTurf, CityLooks.CliffTurf, CityLooks.EarthFloor,
+        CityLooks.CutSpray, CityLooks.CutGreen, CityLooks.CutShore, CityLooks.CutPalms, CityLooks.Plait, CityLooks.OldPlait, CityLooks.Grass, CityLooks.Leafage, CityLooks.PalmLeaf, CityLooks.DryLeaf, CityLooks.Turf, CityLooks.FarTurf, CityLooks.CliffTurf, CityLooks.EarthFloor,
     };
 
     static readonly Dictionary<string, Drawing> own = new()
@@ -158,8 +157,6 @@ public static class PlainGrain
             _ => null,
         };
     }
-
-    public static IEnumerable<KitPainting> All => new[] { leaf, pool, timber, bark, straw, stone, coral, cloth, plait, twist }.Select(d => d.painting);
 
     public static KitPainting Of(string look) => DrawingOf(look)?.painting;
 
@@ -210,8 +207,8 @@ public static class PlainGrain
 
     public static KitMesh.Skin Laid(KitMesh.Skin k)
     {
-        if (k.vertices.Count == 0 || DrawingOf(k.look) is not { } d) return k;
-        var made = new KitMesh.Skin(k.look, k.part, k.cell);
+        if (k.vertices.Count == 0 || k.grain != null || DrawingOf(k.look) is not { } d) return k;
+        var made = new KitMesh.Skin(k.look, k.part, k.cell) { grain = d.painting };
         made.soft.AddRange(k.soft);
         var origin = new Vector3(Mathf.Floor(k.vertices[0].x), Mathf.Floor(k.vertices[0].y), Mathf.Floor(k.vertices[0].z));
         var uses = new int[k.vertices.Count];

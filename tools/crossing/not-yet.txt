@@ -876,6 +876,7 @@ Land/Raising/RaisingStepMade.cs
 Land/Raising/RocksStepMade.cs
 Land/Raising/SkyOpenStepMade.cs
 Land/Raising/TroddenBitsStepMade.cs
+Land/Raising/UnderfootStepMade.cs
 Land/Raising/WaterfallStepMade.cs
 Land/ShrineShape.cs
 Land/StartHold.cs
@@ -960,6 +961,7 @@ LandPlan/PlantRulesStone.cs
 LandPlan/PlantRulesThorn.cs
 LandPlan/PlantRulesWarm.cs
 LandPlan/PlantRulesWhite.cs
+LandPlan/PlantedCrowns.cs
 LandPlan/PlantedIsland.cs
 LandPlan/RockChunks.cs
 LandPlan/RockClearance.cs
@@ -1045,6 +1047,10 @@ Look/IslandPlantShapesGlass.cs
 Look/IslandPlantShapesGorge.cs
 Look/IslandPlantShapesHome.cs
 Look/IslandPlantShapesHomeLow.cs
+Look/IslandPlantShapesLeafed.cs
+Look/IslandPlantShapesLeafedFells.cs
+Look/IslandPlantShapesLeafedOpen.cs
+Look/IslandPlantShapesLeafedWarm.cs
 Look/IslandPlantShapesPines.cs
 Look/IslandPlantShapesSalt.cs
 Look/IslandPlantShapesStone.cs
@@ -1052,7 +1058,6 @@ Look/IslandPlantShapesStrand.cs
 Look/IslandPlantShapesThorn.cs
 Look/IslandPlantShapesWarm.cs
 Look/LeafGrowth.cs
-Look/PlantBrush.cs
 Look/PlantBrushTurned.cs
 Look/PlantKit.cs
 Look/PlantRecipe.cs

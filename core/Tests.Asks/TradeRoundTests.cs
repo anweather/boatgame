@@ -52,18 +52,18 @@ public class TradeRoundTests
         int need = asks.Find(id).steps[0].need, pay = asks.Find(id).reward.coins;
         for (int k = 0; k < need; k++)
         {
-            Assert.IsTrue(asks.Wants("coconut", now));
+            Assert.IsTrue(asks.HomesAsks.Wants("coconut", now));
             Assert.IsTrue(asks.Give("coconut", now, now, new Vector3(k, 1f, 2f), 30f));
             if (savedBetween) asks = Reread(asks, true);
         }
-        Assert.IsFalse(asks.Wants("coconut", now), "one more just lies there");
-        Assert.AreEqual(need, asks.given.Count);
+        Assert.IsFalse(asks.HomesAsks.Wants("coconut", now), "one more just lies there");
+        Assert.AreEqual(need, asks.HomesAsks.given.Count);
         var paid = Closes(Bo);
         Assert.AreEqual((pay, RaftEarned.MatGood), (paid.coins, paid.handed));
         Assert.AreEqual((pay, 0, 1), (asks.Purse(Bo).coins, asks.Purse(Ann).coins, asks.jobs));
         Assert.IsFalse(Closes(Bo).done);
         asks.Advance(At(1));
-        Assert.IsEmpty(asks.given, "taken in as the day turns");
+        Assert.IsEmpty(asks.HomesAsks.given, "taken in as the day turns");
     }
 
     [Test]

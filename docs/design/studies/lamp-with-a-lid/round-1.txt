@@ -1,0 +1,170 @@
+0 player 0: shut; wait 3; wink 0.4 0.4 0.4; wait 8
+0 player 1: shut; wait 3; wink 0.4 0.4 0.4; wait 8
+--- to player 0 (message of 129 bytes)
+It is 14.1 s into the night (12.7 s went by).
+You saw the other lamp: went dark at 1.6 for 3.5 s, came at 5.1 for 0.4 s, went dark at 5.5 for 0.4 s, came at 5.9 for 0.4 s, went dark at 6.3.
+You do not see their lamp now.
+Against the stars you make out: a tall rock at bearing 55, 540 m off; two hills side by side at bearing 125, 600 m off; a low cay with one leaning tree at bearing 162, 400 m off.
+Your raft faces 90. Your lid stays shut when you let go of it.
+--- to player 1 (message of 133 bytes)
+It is 14.1 s into the night (12.7 s went by).
+You saw the other lamp: went dark at 1.6 for 3.5 s, came at 5.1 for 0.4 s, went dark at 5.5 for 0.4 s, came at 5.9 for 0.4 s, went dark at 6.3.
+You do not see their lamp now.
+Against the stars you make out: a tall rock at bearing 302, 580 m off; two hills side by side at bearing 228, 500 m off; a wreck's ribs and its leaning mast at bearing 343, 360 m off.
+Your raft faces 270. Your lid stays shut when you let go of it.
+1 player 0: wink 2.5; wait 5; wink 2.5; wait 8
+1 player 1: wink 1.2 0.6 1.2; wait 4; wink 1.2 0.6 1.2; wait 9
+--- to player 0 (message of 165 bytes)
+It is 33.1 s into the night (19.0 s went by).
+You saw the other lamp: came at 14.4 for 1.2 s, went dark at 15.6 for 0.6 s, came at 16.2 for 1.2 s, went dark at 17.4 for 4.0 s, came at 21.4 for 1.2 s, went dark at 22.6 for 0.6 s, came at 23.2 for 1.2 s, went dark at 24.4.
+You do not see their lamp now.
+Against the stars you make out: a tall rock at bearing 55, 540 m off; two hills side by side at bearing 125, 600 m off; a low cay with one leaning tree at bearing 162, 400 m off.
+Your raft faces 90. Your lid stays shut when you let go of it.
+--- to player 1 (message of 195 bytes)
+It is 33.1 s into the night (19.0 s went by).
+You saw the other lamp: came at 14.4 for 2.5 s, went dark at 16.9 for 5.0 s, came at 21.9 for 2.5 s, went dark at 24.4.
+You do not see their lamp now.
+Against the stars you make out: a tall rock at bearing 302, 580 m off; two hills side by side at bearing 228, 500 m off; a wreck's ribs and its leaning mast at bearing 343, 360 m off.
+Your raft faces 270. Your lid stays shut when you let go of it.
+2 player 0: wait 2; wink 1.2 0.6 1.2; wait 4; wink 1.2 0.6 1.2; wait 8
+2 player 1: wait 9; wink 1.2 0.6 1.2; wait 7
+--- to player 0 (message of 203 bytes)
+It is 53.1 s into the night (20.0 s went by).
+You saw the other lamp: came at 42.4 for 1.2 s, went dark at 43.6 for 0.6 s, came at 44.2 for 1.2 s, went dark at 45.4.
+You do not see their lamp now.
+Against the stars you make out: a tall rock at bearing 55, 540 m off; two hills side by side at bearing 125, 600 m off; a low cay with one leaning tree at bearing 162, 400 m off.
+Your raft faces 90. Your lid stays shut when you let go of it.
+--- to player 1 (message of 199 bytes)
+It is 53.1 s into the night (20.0 s went by).
+You saw the other lamp: came at 35.4 for 1.2 s, went dark at 36.6 for 0.6 s, came at 37.2 for 1.2 s, went dark at 38.4 for 4.0 s, came at 42.4 for 1.2 s, went dark at 43.6 for 0.6 s, came at 44.2 for 1.2 s, went dark at 45.4.
+You do not see their lamp now.
+Against the stars you make out: a tall rock at bearing 302, 580 m off; two hills side by side at bearing 228, 500 m off; a wreck's ribs and its leaning mast at bearing 343, 360 m off.
+Your raft faces 270. Your lid stays shut when you let go of it.
+3 player 0: wink 1.2 0.6 1.2; wait 2; face 125; open; row 15; wait 4
+3 player 1: wink 1.2 0.6 1.2; face 228; open; row 20; shut; wait 1; wink 1.2 0.6 1.2; wait 4
+--- to player 0 (message of 222 bytes)
+It is 85.3 s into the night (32.1 s went by).
+You saw the other lamp: came at 53.4 for 1.2 s, went dark at 54.6 for 0.6 s, came at 55.2 for 1.2 s, went dark at 56.4 for 0.1 s, came at 56.5 for 20.8 s, went dark at 77.3 for 1.2 s, came at 78.5 for 1.2 s, went dark at 79.7 for 0.6 s, came at 80.3 for 1.2 s, went dark at 81.5.
+You do not see their lamp now.
+Against the stars you make out: a tall rock at bearing 48, 520 m off; two hills side by side at bearing 125, 520 m off; a low cay with one leaning tree at bearing 169, 340 m off.
+Your raft faces 125. Your lid stays open when you let go of it.
+--- to player 1 (message of 223 bytes)
+It is 85.3 s into the night (32.1 s went by).
+You saw the other lamp: came at 53.4 for 1.2 s, went dark at 54.6 for 0.6 s, came at 55.2 for 1.2 s, went dark at 56.4 for 2.1 s, came at 58.5.
+You see their lamp now, at bearing 272, a point.
+Against the stars you make out: a tall rock at bearing 312, 560 m off; two hills side by side at bearing 229, 400 m off; a wreck's ribs and its leaning mast at bearing 355, 420 m off.
+Your raft faces 228. Your lid stays shut when you let go of it.
+4 player 0: shut; wait 1; wink 1.2 0.6 1.2; wait 1; open; row 20; wait 3
+4 player 1: wait 3; wink 1.2 0.6 1.2; open; row 20; shut; wait 4
+--- to player 0 (message of 211 bytes)
+It is 116.3 s into the night (31.0 s went by).
+You saw the other lamp: came at 88.6 for 1.2 s, went dark at 89.8 for 0.6 s, came at 90.4 for 1.7 s, went dark at 92.1.
+You do not see their lamp now.
+Against the stars you make out: a tall rock at bearing 38, 520 m off; two hills side by side at bearing 125, 420 m off; a low cay with one leaning tree at bearing 183, 280 m off.
+Your raft faces 125. Your lid stays open when you let go of it.
+--- to player 1 (message of 217 bytes)
+It is 116.3 s into the night (31.0 s went by).
+You saw the other lamp: went dark at 85.6 for 1.5 s, came at 87.1 for 1.2 s, went dark at 88.3 for 0.6 s, came at 88.9 for 1.2 s, went dark at 90.1 for 1.0 s, came at 91.1.
+You see their lamp now, at bearing 273, a point.
+Against the stars you make out: a tall rock at bearing 321, 560 m off; two hills side by side at bearing 229, 300 m off; a wreck's ribs and its leaning mast at bearing 4, 480 m off.
+Your raft faces 228. Your lid stays shut when you let go of it.
+5 player 0: shut; wait 1; wink 1.2 0.6 1.2; wait 6; open; row 15; wait 3
+5 player 1: wait 2; wink 1.2 0.6 1.2; open; row 20; shut; wait 4
+--- to player 0 (message of 217 bytes)
+It is 146.3 s into the night (30.0 s went by).
+You saw the other lamp: came at 118.6 for 1.2 s, went dark at 119.8 for 0.6 s, came at 120.4 for 1.7 s, went dark at 122.1.
+You do not see their lamp now.
+Against the stars you make out: a tall rock at bearing 30, 520 m off; two hills side by side at bearing 125, 340 m off; a low cay with one leaning tree at bearing 196, 240 m off.
+Your raft faces 125. Your lid stays open when you let go of it.
+--- to player 1 (message of 221 bytes)
+It is 146.3 s into the night (30.0 s went by).
+You saw the other lamp: went dark at 116.6 for 1.5 s, came at 118.1 for 1.2 s, went dark at 119.3 for 0.6 s, came at 119.9 for 1.2 s, went dark at 121.1 for 6.0 s, came at 127.1.
+You see their lamp now, at bearing 276, a point.
+Against the stars you make out: a tall rock at bearing 331, 580 m off; two hills side by side at bearing 229, 200 m off; a wreck's ribs and its leaning mast at bearing 11, 560 m off.
+Your raft faces 228. Your lid stays shut when you let go of it.
+6 player 0: shut; wait 1; wink 1.2 0.6 1.2; wait 4; open; row 18; wait 3
+6 player 1: wait 2; wink 1.2 0.6 1.2; open; row 20; shut; wait 4
+--- to player 0 (message of 237 bytes)
+It is 176.4 s into the night (30.0 s went by).
+You saw the other lamp: came at 148.6 for 1.2 s, went dark at 149.8 for 0.6 s, came at 150.4 for 1.7 s, went dark at 152.1.
+You do not see their lamp now.
+Against the stars you make out: a tall rock at bearing 21, 520 m off; two hills side by side at bearing 125, 260 m off; a low cay with one leaning tree at bearing 216, 220 m off.
+Your raft faces 125. Your lid stays open when you let go of it.
+--- to player 1 (message of 225 bytes)
+It is 176.4 s into the night (30.0 s went by).
+You saw the other lamp: went dark at 146.6 for 1.5 s, came at 148.1 for 1.2 s, went dark at 149.3 for 0.6 s, came at 149.9 for 1.2 s, went dark at 151.1 for 4.0 s, came at 155.1.
+You see their lamp now, at bearing 280, a point.
+Against the stars you make out: a tall rock at bearing 340, 600 m off; two hills side by side at bearing 229, 100 m off.
+Your raft faces 228. Your lid stays shut when you let go of it.
+7 player 0: shut; wait 1; wink 1.2 0.6 1.2; wait 4; open; row 18; wait 3
+7 player 1: wink 1.2 0.6 1.2; row 5; face 280; open; wait 20
+--- to player 0 (message of 223 bytes)
+It is 206.4 s into the night (30.0 s went by).
+You saw the other lamp: came at 176.7 for 1.2 s, went dark at 177.9 for 0.6 s, came at 178.5 for 1.2 s, went dark at 179.7 for 5.3 s, came at 184.9.
+You see their lamp now, at bearing 96, a point.
+Against the stars you make out: a tall rock at bearing 12, 560 m off; two hills side by side at bearing 125, 160 m off; a low cay with one leaning tree at bearing 235, 240 m off.
+Your raft faces 125. Your lid stays open when you let go of it.
+--- to player 1 (message of 227 bytes)
+It is 206.4 s into the night (30.0 s went by).
+You saw the other lamp: went dark at 176.7 for 1.5 s, came at 178.2 for 1.2 s, went dark at 179.4 for 0.6 s, came at 180.0 for 1.2 s, went dark at 181.2 for 4.0 s, came at 185.2.
+You see their lamp now, at bearing 276, a point.
+Against the stars you make out: a tall rock at bearing 342, 620 m off; two hills side by side at bearing 230, 80 m off.
+Your raft faces 280. Your lid stays open when you let go of it.
+8 player 0: shut; wait 1; wink 1.2 0.6 1.2; wait 4; open; row 15; wait 5
+8 player 1: wait 8; wink 1.2 0.6 1.2; wait 18
+--- to player 0 (message of 223 bytes)
+It is 235.4 s into the night (29.0 s went by).
+You saw the other lamp: went dark at 214.7 for 1.2 s, came at 215.9 for 0.6 s, went dark at 216.5 for 1.2 s, came at 217.7.
+You see their lamp now, at bearing 89, a point.
+Against the stars you make out: a tall rock at bearing 6, 580 m off; two hills side by side at bearing 124, 80 m off; a low cay with one leaning tree at bearing 249, 280 m off.
+Your raft faces 125. Your lid stays open when you let go of it.
+--- to player 1 (message of 227 bytes)
+It is 235.4 s into the night (29.0 s went by).
+You saw the other lamp: went dark at 206.7 for 1.5 s, came at 208.2 for 1.2 s, went dark at 209.4 for 0.6 s, came at 210.0 for 1.2 s, went dark at 211.2 for 4.0 s, came at 215.2.
+You see their lamp now, at bearing 269, a point.
+Against the stars you make out: a tall rock at bearing 342, 620 m off; two hills side by side at bearing 230, 80 m off.
+Your raft faces 280. Your lid stays open when you let go of it.
+9 player 0: open; wait 1; wink 1.2 0.6 1.2; wait 14
+9 player 1: wait 8; wink 1.2 0.6 1.2; wait 18
+--- to player 0 (message of 233 bytes)
+It is 264.5 s into the night (29.0 s went by).
+You saw the other lamp: went dark at 243.7 for 1.2 s, came at 244.9 for 0.6 s, went dark at 245.5 for 1.2 s, came at 246.7.
+You see their lamp now, at bearing 89, a point.
+Against the stars you make out: a tall rock at bearing 6, 580 m off; two hills side by side at bearing 124, 80 m off; a low cay with one leaning tree at bearing 249, 280 m off.
+Your raft faces 125. Your lid stays open when you let go of it.
+--- to player 1 (message of 231 bytes)
+It is 264.5 s into the night (29.0 s went by).
+You saw the other lamp: went dark at 237.2 for 1.2 s, came at 238.4 for 0.6 s, went dark at 239.0 for 1.2 s, came at 240.2.
+You see their lamp now, at bearing 269, a point.
+Against the stars you make out: a tall rock at bearing 342, 620 m off; two hills side by side at bearing 230, 80 m off.
+Your raft faces 280. Your lid stays open when you let go of it.
+10 player 0: wink 1.2 0.6 1.2; wait 2; face 89; row 12; wait 6
+10 player 1: wink 1.2 0.6 1.2; face 269; row 10; wait 8
+--- to player 0 (message of 227 bytes)
+It is 287.6 s into the night (23.1 s went by).
+You saw the other lamp: went dark at 264.8 for 1.2 s, came at 266.0 for 0.6 s, went dark at 266.6 for 1.2 s, came at 267.8.
+You see their lamp now, at bearing 89, near: some 160 m.
+Against the stars you make out: a tall rock at bearing 1, 580 m off; two hills side by side at bearing 140, 40 m off; a low cay with one leaning tree at bearing 252, 340 m off.
+Your raft faces 89. Your lid stays open when you let go of it.
+--- to player 1 (message of 227 bytes)
+It is 287.6 s into the night (23.1 s went by).
+You saw the other lamp: went dark at 264.8 for 1.2 s, came at 266.0 for 0.6 s, went dark at 266.6 for 1.2 s, came at 267.8.
+You see their lamp now, at bearing 269, near: some 160 m.
+Against the stars you make out: a tall rock at bearing 346, 600 m off; two hills side by side at bearing 215, 40 m off; a low cay with one leaning tree at bearing 257, 500 m off.
+Your raft faces 269. Your lid stays open when you let go of it.
+11 player 0: wink 1.2 0.6 1.2; wait 1; row 14; wait 4
+11 player 1: wink 1.2 0.6 1.2; row 15; wait 5
+--- to player 0 (message of 227 bytes)
+It is 310.6 s into the night (23.0 s went by).
+You saw the other lamp: went dark at 287.9 for 1.2 s, came at 289.1 for 0.6 s, went dark at 289.7 for 1.2 s, came at 290.9.
+You see their lamp now, at bearing 87, near: some 20 m.
+Against the stars you make out: a tall rock at bearing 354, 580 m off; two hills side by side at bearing 171, 20 m off; a low cay with one leaning tree at bearing 255, 400 m off.
+Your raft faces 89. Your lid stays open when you let go of it.
+YOU HAVE MET, under the two hills. The night is over.
+--- to player 1 (message of 227 bytes)
+It is 310.6 s into the night (23.0 s went by).
+You saw the other lamp: went dark at 287.9 for 1.2 s, came at 289.1 for 0.6 s, went dark at 289.7 for 1.2 s, came at 290.9.
+You see their lamp now, at bearing 267, near: some 20 m.
+Against the stars you make out: a tall rock at bearing 353, 580 m off; two hills side by side at bearing 180, 20 m off; a low cay with one leaning tree at bearing 255, 420 m off.
+Your raft faces 269. Your lid stays open when you let go of it.
+YOU HAVE MET, under the two hills. The night is over.

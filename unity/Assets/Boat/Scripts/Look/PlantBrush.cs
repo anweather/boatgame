@@ -214,12 +214,19 @@ public sealed partial class PlantBrush
         Faceted(from, tris);
     }
 
+    static List<T> After<T>(List<T> all, int from)
+    {
+        var last = new List<T>();
+        for (int i = from; i < all.Count; i++) last.Add(all[i]);
+        return last;
+    }
+
     void Faceted(int from, int trisFrom)
     {
-        var tris = shape.tris.GetRange(trisFrom, shape.tris.Count - trisFrom);
-        var verts = shape.verts.GetRange(from, shape.verts.Count - from);
-        var normals = shape.normals.GetRange(from, shape.normals.Count - from);
-        var colors = shape.colors.GetRange(from, shape.colors.Count - from);
+        var tris = After(shape.tris, trisFrom);
+        var verts = After(shape.verts, from);
+        var normals = After(shape.normals, from);
+        var colors = After(shape.colors, from);
         Back(from, trisFrom);
         for (int k = 0; k < tris.Count; k += 3)
         {

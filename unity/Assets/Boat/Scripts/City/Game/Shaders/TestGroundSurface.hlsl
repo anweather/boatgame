@@ -279,7 +279,8 @@ void TestGroundPassFragment(
     surfaceData.albedo *= 1.0 - 0.25 * _TestGroundWet * (1.0 - smoothstep(0.1, 0.7, at.y));
     #if defined(GROUND_UNDERFOOT)
     [branch] if (_Leafy <= 0.0 && _Bark <= 0.0 && _TestGroundFold.x > 0.0)
-        surfaceData.smoothness = max(surfaceData.smoothness, FloorTown(at.xz, grass, normalWS.y, distance(input.positionWS, _WorldSpaceCameraPos), max(length(ddx(at)), length(ddy(at))) * 0.7, surfaceData.albedo, normalWS) * (1.0 - TGShore(at.xz).x * (1.0 - grass)));
+        surfaceData.smoothness = max(surfaceData.smoothness, FloorTown(at.xz, grass, normalWS.y, distance(input.positionWS, _WorldSpaceCameraPos), max(length(ddx(at)),
+            length(ddy(at))) * 0.7, surfaceData.albedo, normalWS) * (1.0 - TGShore(at.xz).x * (1.0 - grass)));
     #endif
     input.normalWS = normalWS;
 

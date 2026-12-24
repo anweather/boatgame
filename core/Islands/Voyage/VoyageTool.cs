@@ -83,6 +83,7 @@ public static class VoyageTool
         }
         int seed = args.Length > 1 ? int.Parse(args[1]) : 1, players = args.Length > 2 ? int.Parse(args[2]) : 2;
         var v = new TheVoyage(seed, players, args.Contains("slow"), files);
+        using var says = new System.Threading.Timer(_ => Console.Error.WriteLine($"  hour {VoyageBook.Hour(v.Played)}, {v.book.Now?.name}"), null, 30000, 30000);
         try
         {
             v.Play();

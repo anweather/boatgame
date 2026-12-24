@@ -58,6 +58,11 @@ public static class Program
             FloraFound(int.Parse(args[1]), int.Parse(args[2]));
             return 0;
         }
+        if (args[0] == "cities")
+        {
+            FarScene.Cities(int.Parse(args[1]));
+            return 0;
+        }
         if (args[0] == "legends")
         {
             Film.Found(args.Skip(1).Select(int.Parse));
@@ -73,12 +78,18 @@ public static class Program
         int seed = int.Parse(args[2]);
         var asked = args[4].Split(',');
         var view = new View { fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f), hour = Number(args, "hour", 10f), day = (long)Number(args, "day", 4f), rate = Number(args, "rate", 10f), film = (int)Number(args, "film", 1f), animals = Word(args, "animals"), beasts = Word(args, "beasts"), look = Word(args, "look"), crew = Word(args, "crew"), leaf = Number(args, "leaf", 0f), sunUp = Number(args, "sun-up", 1f), sunWay = new Vector3(Number(args, "sun-x", -1f), Number(args, "sun-up", 1f), Number(args, "sun-z", 0f)) };
+        if (args[0] == "far")
+        {
+            FarScene.Again(folder, seed, args[3], args.Contains("--plants"));
+            return 0;
+        }
         if (args[0] == "film")
         {
             var film = new Film { shot = args[4], from = Number(args, "from", 0f), rate = Number(args, "rate", 8f), frames = (int)Number(args, "frames", 1f), which = (int)Number(args, "passing", 0f) };
             Scene.Write(folder, seed, IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])), film.Asked, view, true, film);
             return 0;
         }
+        HomeFall.On = args.Contains("--home-fall");
         CutLeaves.On = args.Contains("--cut-leaves");
         TroddenLook.Shown = args.Contains("--trodden");
         UnderfootLook.On = args.Contains("--underfoot");

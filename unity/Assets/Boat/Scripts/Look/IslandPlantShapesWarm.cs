@@ -112,6 +112,7 @@ public static partial class IslandPlantShapes
 
     static ForestShapes.Shape SpiderLily(int shape, Level level)
     {
+        if (CutLeaves.On) return CutLily(shape, level);
         var b = new PlantBrush(21300 + shape * 47);
         for (int k = 0; k < By(level, 9, 6, 4); k++) b.Blade(V(0f, 0f, 0f) + PlantBrush.Way(k * 2.4f, 0f) * 0.08f, PlantBrush.Way(k * 2.39996f, b.U(0.6f, 1.2f)), 0.52f, By(level, 45, 60, 95) * 0.001f, 0.9f, LilyDeep, LilyLit, By(level, 3, 2, 1));
         int stalks = shape == 0 ? 2 : 3;
@@ -214,6 +215,11 @@ public static partial class IslandPlantShapes
             {
                 var from = at + V(b.U(-1.4f, 1.4f), -size.y * 0.5f, b.U(-1.4f, 1.4f));
                 float drop = b.U(4f, 9f);
+                if (CutLeaves.On)
+                {
+                    Creeper(b, from, drop);
+                    continue;
+                }
                 b.Stem(from, from + V(b.U(-0.4f, 0.4f), -drop, b.U(-0.4f, 0.4f)), 0.035f, GiantVine, 1f, 0.6f);
                 for (int v = 1; v < By(level, 6, 0, 0); v++) b.Kite(from + V(0f, -drop * v / 6f, 0f), V(b.U(-1f, 1f), -0.6f, b.U(-1f, 1f)), V(b.U(-1f, 1f), 1f, b.U(-1f, 1f)).normalized, 0.34f, 0.18f, GiantDeep, GiantVineLit, 0.7f, 0.1f);
             }
@@ -332,6 +338,7 @@ public static partial class IslandPlantShapes
 
     static ForestShapes.Shape Orchid(int shape, Level level)
     {
+        if (CutLeaves.On) return CutOrchid(shape, level);
         var b = new PlantBrush(23300 + shape * 71);
         Color bloom = shape == 0 ? OrchidViolet : OrchidGold;
         for (int k = 0; k < By(level, 5, 3, 2); k++) b.Blade(V(0f, 0f, 0f), PlantBrush.Way(k * 2.4f, 0.75f), 0.34f, By(level, 55, 75, 110) * 0.001f, 0.8f, TaroDeep, TaroLit, By(level, 2, 1, 1));

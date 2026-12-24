@@ -57,7 +57,7 @@ public sealed partial class PlayedVoyage
     {
         CrewAsks theirs = null;
         if (asks.Length > 0 && book.Read(asks, seed, near, out theirs) != AsksSaved.Read.Read) Fault("the asks will not read back");
-        if (theirs != null) theirs.givesTheRaft = true;
+        if (theirs != null) (theirs.givesTheRaft, theirs.eachToAnotherShore) = (true, !asBefore);
         PeopleCarried people = null;
         RisingDeeds risen = null;
         if (carried.Length > 0 && !PeopleCarried.TryRead(carried, out people)) Fault("the people will not read back");

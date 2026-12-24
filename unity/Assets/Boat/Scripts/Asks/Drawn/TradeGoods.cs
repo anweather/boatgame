@@ -9,6 +9,7 @@ public static class TradeGoods
         LooseKind.Fish => AskPlaces.FishGood,
         LooseKind.Flax => AskPlaces.FlaxGood,
         LooseKind.Resin => AskPlaces.ResinGood,
+        LooseKind.Parcel => Parcels.Good,
         _ => null,
     };
 
@@ -28,6 +29,7 @@ public static class TradeGoods
         AskPlaces.FishGood => LooseKind.Fish,
         AskPlaces.FlaxGood => LooseKind.Flax,
         AskPlaces.ResinGood => LooseKind.Resin,
+        Parcels.Good => LooseKind.Parcel,
         HomeStall.Sail => LooseKind.WovenSail,
         RaftEarned.MatGood => LooseKind.RaftMat,
         RaftEarned.RackGood => LooseKind.RackPoles,

@@ -109,7 +109,7 @@ public class OwnWordsTests
         foreach (var p in Home())
         {
             var lines = OwnWords.Of(p);
-            Assert.That(lines.Length, Is.InRange(FewestOfHome, MostOfHome), p.name);
+            Assert.That(lines.Count(l => !l.done.Any(CrewWatched.OfOne.Contains)), Is.InRange(FewestOfHome, MostOfHome), $"{p.name}, but for what is said of a parcel");
             Assert.AreEqual(3, lines.Count(l => l.often), $"{p.name}: three everybody knows");
             Assert.IsTrue(lines.Any(l => l.once), p.name);
             Assert.IsTrue(lines.Any(l => l.hello) && lines.Any(l => l.bye), p.name);
@@ -144,9 +144,26 @@ public class OwnWordsTests
         var gives = PeopleOf().SelectMany(p => OwnWords.Of(p)).SelectMany(l => l.gives).ToHashSet();
         CollectionAssert.AreEquivalent(Carried, gives, "every word carried is given by somebody");
         var asked = PeopleOf().SelectMany(p => OwnWords.Of(p)).SelectMany(l => l.done).ToHashSet();
-        foreach (var d in asked) Assert.IsTrue(CrewWatched.Deeds.Contains(d) || gives.Contains(d), d);
+        foreach (var d in asked) Assert.IsTrue(CrewWatched.Deeds.Contains(d) || CrewWatched.BehindASwitch.Contains(d) || gives.Contains(d), d);
         foreach (var g in gives) CollectionAssert.Contains(asked, g, "every word given is answered");
         foreach (var d in CrewWatched.Deeds) Assert.GreaterOrEqual(Home().Concat(NearVillage()).Count(p => OwnWords.Of(p).Any(l => l.done.Contains(d))), 2, d);
+    }
+
+    [Test]
+    public void AnOldOneOfTheNearVillageSpeaksOfTheLampsOnceByNightAndOnlyWhereThereAreSuchLamps()
+    {
+        var isako = NearVillage().Single(p => p.name == "Isako");
+        var line = OwnWords.Of(isako).Single(l => l.done.Contains(CrewWatched.Lids));
+        Assert.AreEqual("We had a lamp each, with lids. What we said with them is nobody's business.", line.words);
+        var book = new SpokenBook();
+        var dark = When(SpokenPart.Evening, TalkSign.Fair);
+        Assert.IsFalse(OwnWords.May(line, isako, dark, book), "with no such lamps");
+        book.DoneFirst(CrewWatched.Lids, dark.evening);
+        Assert.IsFalse(OwnWords.May(line, isako, When(SpokenPart.Noon, TalkSign.Fair), book), "by day");
+        Assert.AreSame(line, OwnWords.Pick(isako, dark, book));
+        OwnWords.Said(isako, line, dark, book);
+        Assert.IsFalse(OwnWords.May(line, isako, When(SpokenPart.Evening, TalkSign.Fair, 40), book), "never twice");
+        Assert.AreEqual(1, NearVillage().Concat(Home()).Count(p => OwnWords.Of(p).Any(l => l.done.Contains(CrewWatched.Lids))));
     }
 
     static IEnumerable<Person> PeopleOf() => Home().Concat(NearVillage());
@@ -160,7 +177,7 @@ public class OwnWordsTests
                 var now = When(l.parts.Count > 0 ? l.parts.First() : SpokenPart.Work, l.signs.Count > 0 ? l.signs.First() : TalkSign.Fair, 10, l.after);
                 var book = new SpokenBook();
                 Assert.IsFalse(OwnWords.May(l, p, now, book), $"{p.name}: {l.words}");
-                foreach (var d in l.done) book.Done(CrewWatched.At(p.town.cast, d), 9);
+                foreach (var d in l.done) book.Done(OwnWords.DeedAt(p, d), 9);
                 Assert.IsTrue(OwnWords.May(l, p, now, book), $"{p.name}: {l.words}");
                 now.evening = 9 + OwnWords.FreshEvenings + 1;
                 Assert.AreEqual(l.since, OwnWords.May(l, p, now, book), $"{p.name}, days on: {l.words}");

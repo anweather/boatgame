@@ -16,6 +16,7 @@
     <BoatModule Include="planfaces" />
     <BoatModule Include="chart" />
     <BoatModule Include="asks" />
+    <BoatModule Include="save" />
     <BoatModule Include="legend;legendshown" />
     <BoatModule Include="trade" />
     <BoatModule Include="crossing;save" Why="the whole voyage hears of shores and is saved and loaded" />

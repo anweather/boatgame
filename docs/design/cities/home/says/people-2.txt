@@ -163,6 +163,10 @@ once: What if he is like me, and cannot sing? Oh, he will be loved.
 ?coconut: one coconut, for the second verse
 ?resin: one lump of resin, she weeps at the bow
 paid: Yes, all of that is yours. It has a verse in it now.
++parcel-sent: For my brother, and it rattles. That is the tune in it.
++parcel: From him? He has put flax in it, and a line of my own song!
++parcel-wet: It drips in time, listen. That is better than dry.
++parcel-lost: Gone? Then there is a verse in it, and you are in the verse.
 
 == 14 Niloth
 @who: She dries nets by the shore and is expecting, which nobody has mentioned to anybody.
@@ -284,6 +288,7 @@ often: You would do.
 often: Hold, push. Stop.
 +nosail: A mast is only a tree with a job. We have trees, so take that end.
 +swam: Then she is on the bottom, and what did we learn? Good, soon.
++resin: That is resin enough. Boats wait for it, and then it waits for boats.
 +ship: Yes, soon. This time I do not know what I mean by it either.
 +afloat: Did you see her go? Everybody pushed, and I pushed first.
 +guest: The new one took the other end without being asked. Marry that one to somebody.
@@ -471,6 +476,10 @@ once: At low sun I race her still, and I say who won. It is always very close.
 ?resin: one lump of resin, the spear's head turns
 ?flax: one bundle of flax, for a net one can walk with
 paid: You walked, good. This is mine to give.
++parcel-sent: Give this to my sister. If she says hers are better, say nothing.
++parcel: Crabs, I can hear them. Stand back from it.
++parcel-wet: Wet is how we like it. It came out of the sea in the first place.
++parcel-lost: The sea gave it, and the sea has it back. You came home, that will do.
 
 == 21 Viri
 @who: He keeps the stall, more or less, and carries the small one at the fire. Zenogok's husband.
@@ -502,6 +511,8 @@ often: Business is very good.
 often: Look with your hands.
 often: That is the tax.
 +catch: Your first sale, and did they come back? Mine are bound to.
++resin: Resin, resin, I have it on my elbows! Bring me no more, somebody else wants something.
++flax: Flax to the roof! That will do us, and there is always somebody short of something else.
 +ship: A whole ship, for trade! I shall need a second shell.
 +guest: Your new one bought something! And looked at it afterward!
 +door since: A bay with nobody in it, and no customers. ...No other stall.

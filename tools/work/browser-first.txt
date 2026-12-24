@@ -13,8 +13,8 @@ far 69.7
 games 15.4
 goals 4.0
 ice 58.6
-islandmaker 14.6
-kit 8.4
+islandmaker 14.5
+kit 7.1
 land 35.2
 landplan 26.7
 legend 36.9

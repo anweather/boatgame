@@ -1,16 +1,20 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Home and the islands within a raft's reach of it, as the asks see them (#1554, IAskWorld): it is handed its places, each a number, where it is and what a hand can bring from there, and knows nothing else of the land. Only home has people. An island counts as sighted or charted by the crew's chart, if one is handed in.
+// Home and the islands within a raft's reach of it, as the asks see them (#1554, IAskWorld): it is handed its places, each a number, where it is and what a hand can bring from there, and knows nothing else of the land. Which of them has people is handed in with it. A place with people is known to the others with people, who have kin there; any other island counts as sighted or charted by the crew's chart, if one is handed in.
 public readonly struct AskPlace
 {
     public readonly int key;
     public readonly Vector2 at;
     public readonly string[] goods, fish;
     public readonly long island;
+    public readonly bool peopled;
+    public readonly float wide;
 
-    public AskPlace(int key, Vector2 at, string[] goods, string[] fish, long island = 0)
+    public AskPlace(int key, Vector2 at, string[] goods, string[] fish, long island = 0, bool peopled = false, float wide = 0f)
     {
+        this.wide = wide;
+        this.peopled = peopled || key == HomeSea.Home;
         this.key = key;
         this.at = at;
         this.goods = goods ?? System.Array.Empty<string>();
@@ -47,6 +51,15 @@ public sealed class HomeSea : IAskWorld
 
     public static HomeSea Of(IEnumerable<AskPlace> handed) => new(handed);
 
+    public const float Ashore = 60f;
+
+    public int PlaceAt(Vector2 world)
+    {
+        foreach (var p in places.Values)
+            if (p.key != Home && World.Distance(p.at, world) < p.wide + Ashore) return p.key;
+        return NextShore.None;
+    }
+
     public IEnumerable<AskPlace> Places => places.Values;
 
     public IReadOnlyList<int> Near(int place, int most)
@@ -64,7 +77,7 @@ public sealed class HomeSea : IAskWorld
         return near;
     }
 
-    public bool Sighted(int place) => place == Home || Found(place, global::Charted.Glimpsed, false);
+    public bool Sighted(int place) => Peopled(place) || Found(place, global::Charted.Glimpsed, false);
 
     public bool Charted(int place) => place == Home || Found(place, global::Charted.Aloft, true);
 
@@ -84,7 +97,7 @@ public sealed class HomeSea : IAskWorld
 
     public string[] WrecksOf(int place) => None;
 
-    public bool Peopled(int place) => place == Home;
+    public bool Peopled(int place) => places.TryGetValue(place, out var p) && p.peopled;
 
     public float KmBetween(int a, int b) => places.TryGetValue(a, out var p) && places.TryGetValue(b, out var q) ? World.Distance(p.at, q.at) / 1000f : float.PositiveInfinity;
 }

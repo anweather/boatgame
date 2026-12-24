@@ -8,7 +8,7 @@ using UnityEngine;
 [NonParallelizable]
 public class CutPlantsTests
 {
-    static readonly IslandPlant[] Cut = { IslandPlant.Breadfruit, IslandPlant.TallBreadfruit, IslandPlant.Candlenut, IslandPlant.HillTree, IslandPlant.UncutTree, IslandPlant.ButtressTree, IslandPlant.TreeFern, IslandPlant.WoodFern, IslandPlant.HillBush, IslandPlant.Hibiscus, IslandPlant.Ginger, IslandPlant.Bamboo, IslandPlant.Ironwood, IslandPlant.Pandanus, IslandPlant.Banana, IslandPlant.Taro };
+    static readonly IslandPlant[] Cut = { IslandPlant.Breadfruit, IslandPlant.TallBreadfruit, IslandPlant.Candlenut, IslandPlant.HillTree, IslandPlant.UncutTree, IslandPlant.ButtressTree, IslandPlant.TreeFern, IslandPlant.WoodFern, IslandPlant.HillBush, IslandPlant.Hibiscus, IslandPlant.Ginger, IslandPlant.Bamboo, IslandPlant.Ironwood, IslandPlant.Pandanus, IslandPlant.Banana, IslandPlant.Taro, IslandPlant.SpiderLily, IslandPlant.Orchid };
     static readonly FloraKind[] Flora = { FloraKind.Breadfruit, FloraKind.Banana, FloraKind.Ti, FloraKind.Croton, FloraKind.RedHibiscus, FloraKind.Frangipani, FloraKind.Naupaka, FloraKind.TreeHeliotrope, FloraKind.TropicalAlmond, FloraKind.BeachMahogany };
 
     [TearDown]
@@ -53,7 +53,7 @@ public class CutPlantsTests
             var (a, b) = (Size(was), Size(now));
             TestContext.Out?.WriteLine($"{said}: {was.Tris} triangles, now {now.Tris}; {a.wide:0.0} wide {a.high:0.0} high, now {b.wide:0.0} and {b.high:0.0}");
             Assert.LessOrEqual(now.Tris, kind == IslandPlant.Banana ? 260 : Mathf.Max(was.Tris, 60), said);
-            bool low = kind is IslandPlant.WoodFern or IslandPlant.HillBush or IslandPlant.Ginger or IslandPlant.Taro;
+            bool low = kind is IslandPlant.WoodFern or IslandPlant.HillBush or IslandPlant.Ginger or IslandPlant.Taro or IslandPlant.SpiderLily or IslandPlant.Orchid;
             Assert.That(b.high / a.high, low ? Is.InRange(0.6f, 1.6f) : Is.InRange(0.75f, 1.35f), said);
             Assert.That(b.wide / a.wide, low ? Is.InRange(0.6f, 2f) : Is.InRange(0.65f, 1.45f), said);
             float reach = IslandPlantShapes.ReachOf(kind);
@@ -79,6 +79,44 @@ public class CutPlantsTests
             TestContext.Out?.WriteLine($"{said}: {was.Tris} triangles, now {now.Tris}");
             if (whole) Assert.LessOrEqual(now.Tris, was.Tris, said);
             Assert.Less(now.sway.Max(w => w.x), 1f, said);
+        }
+    }
+
+    [Test]
+    public void TheBeachsOwnFillTheirUnitAndLieLow([Values(0, 1, 2, 3)] int which)
+    {
+        var s = With(true, () => which switch { 0 => IslandPlantShapes.CutGlory(true), 1 => IslandPlantShapes.CutGlory(false), 2 => IslandPlantShapes.CutSeaTuft(), _ => IslandPlantShapes.CutWeed() });
+        Whole(s, $"{which}");
+        Assert.LessOrEqual(s.Tris, 30);
+        Assert.IsTrue(s.verts.All(v => Mathf.Abs(v.x) <= 0.85f && v.y >= -1.6f && v.y <= 2f && v.z >= -0.85f && v.z <= 1.15f));
+    }
+
+    [Test]
+    public void APalmLeansOnItsOwnSpineUnderACrownOfFeathers([Values(0, 1, 2, 3, 4)] int shape)
+    {
+        int seed = PalmPlan.Seed(1, shape), was = 0;
+        float height = PalmPlan.Height(shape);
+        var top = PalmPlan.Spine(seed, height, 1f);
+        foreach (var level in new[] { IslandPlantShapes.Level.Whole, IslandPlantShapes.Level.Low, IslandPlantShapes.Level.Far })
+        {
+            var s = PalmCut.Make(seed, height, level);
+            Whole(s, $"{shape} {level}");
+            CollectionAssert.AreEqual(s.verts, PalmCut.Make(seed, height, level).verts);
+            Assert.AreEqual(s.verts.Count, s.grew.Count);
+            if (was > 0) Assert.Less(s.Tris, was);
+            was = s.Tris;
+            TestContext.Out?.WriteLine($"palm {shape} {level}: {s.Tris} triangles");
+            Assert.Less(s.Tris, level == IslandPlantShapes.Level.Whole ? 1600 : level == IslandPlantShapes.Level.Low ? 420 : 120);
+            var ways = new HashSet<float>();
+            for (int i = 0; i < s.verts.Count; i++)
+            {
+                if (s.cut[i] == Vector2.zero) continue;
+                ways.Add(s.sway[i].z);
+                Assert.Less((s.verts[i] - top).magnitude, height * 0.75f + 1f);
+                Assert.That(s.Second()[i].z, Is.EqualTo(s.grew[i]));
+            }
+            Assert.GreaterOrEqual(ways.Count, 9, "each frond moves in its own time");
+            Assert.Less(s.verts.Min(v => v.y), 0f, "its foot is in the ground");
         }
     }
 }

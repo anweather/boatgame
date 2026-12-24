@@ -2,7 +2,7 @@ using System;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The sheets of pictures the cut leaves are cut from (#1709, -cut-leaves), drawn from numbers, each when first asked for (the second sheet's pictures: SprayPaintGreens.cs, the third's: SprayPaintShore.cs). The first: scarlet flowers over ferny leaves, the same with more gold, the flame tree's fronds alone, a bush's twig bare and in two kinds of flower, a whole taro leaf and a torn one with a strip of stalk beside it; each leaf with its veins, its two halves lit apart, holes and bites here and there, and its shade on the leaf under it. Its fourth channel is the edge, a half on the outline; each smaller copy of the sheet keeps the same share of every picture inside the outline, so a far crown is as thick as a near one.
+// The sheets of pictures the cut leaves are cut from (#1709, -cut-leaves), drawn from numbers, each when first asked for (the second sheet's pictures: SprayPaintGreens.cs, the third's: SprayPaintShore.cs, the fourth's: SprayPaintPalms.cs). The first: scarlet flowers over ferny leaves, the same with more gold, the flame tree's fronds alone, a bush's twig bare and in two kinds of flower, a whole taro leaf and a torn one with a strip of stalk beside it; each leaf with its veins, its two halves lit apart, holes and bites here and there, and its shade on the leaf under it. Its fourth channel is the edge, a half on the outline; each smaller copy of the sheet keeps the same share of every picture inside the outline, so a far crown is as thick as a near one.
 public sealed partial class SprayPaint
 {
     public const int Wide = CutLeaves.Across * CutLeaves.Tile, High = CutLeaves.Down * CutLeaves.Tile, Mips = 8;
@@ -54,7 +54,8 @@ public sealed partial class SprayPaint
                 case LeafSpray.BroadCoral: p.Twig(leaf, light, dark, coral, gold); break;
                 case LeafSpray.Taro: case LeafSpray.TaroTorn: p.Taro(spray == LeafSpray.TaroTorn); break;
                 case < LeafSpray.CaneLeaf: p.Greens(spray); break;
-                default: p.Shore(spray); break;
+                case < LeafSpray.PalmFrond: p.Shore(spray); break;
+                default: p.Palms(spray); break;
             }
         });
         var all = new Color[Wide * High];

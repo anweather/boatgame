@@ -1,5 +1,6 @@
 // The shells of grass near the view (B98, B130, GrassPlan.cs, drawn by Islands): thin copies of a patch of the ground
-// stacked just above it, each cut into blade tips scattered on three unrelated lattices (and every noise) counted round today's home middle on the grown home island (_GrownLook.zw, as the land's shader, C174), in tufts and thin patches,
+// stacked just above it, each cut into blade tips scattered on three unrelated lattices (and every noise) counted round today's home middle on the grown home island (_GrownLook.zw, as the
+// land's shader, C174), in tufts and thin patches,
 // coloured from the ground's layers, leaning and swaying with the wind over the grass (GrassWind.hlsl), thinning out
 // with distance and none where the land has no grass, nor where the island keeps its ground clear (C66, _GrassOff: a
 // great city's buildings' floors, IslandPlan.built; C149: the home village's trodden ground, its edge ragged in tufts and the blades shorter toward it, _GrassOffRagged; its ways and rings edged blade by blade by the path kit, as the hill path is).
