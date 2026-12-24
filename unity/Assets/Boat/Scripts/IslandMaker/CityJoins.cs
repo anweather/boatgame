@@ -843,7 +843,7 @@ public static class CityJoins
         }
         if (changed)
         {
-            CityWalls.Regate(w.shape, plan, plan.wall);
+            CityWallGates.Regate(w.shape, plan, plan.wall);
             said.cornersLeft = CornersOutside(plan).Count;
         }
     }
@@ -929,7 +929,7 @@ public static class CityJoins
                     {
                         var p = e + (meet - e).normalized * t;
                         foreach (var q in plan.plots)
-                            if ((q.at - p).sqrMagnitude < 900f && CityWalls.FromPlot(q, p) < o.way.halfWidth) return null;
+                            if ((q.at - p).sqrMagnitude < 900f && CityWallOutside.FromPlot(q, p) < o.way.halfWidth) return null;
                     }
                     lo = Tidy(line);
                     changed = true;
@@ -1055,7 +1055,7 @@ public static class CityJoins
             var p = Vector2.Lerp(a, b, len < 1e-3f ? 0f : t / len);
             if (FromWall(wall, p) < half + wall.style.Inner + WallRoom) return false;
             foreach (var q in plan.plots)
-                if ((q.at - p).sqrMagnitude < 900f && CityWalls.FromPlot(q, p) < half) return false;
+                if ((q.at - p).sqrMagnitude < 900f && CityWallOutside.FromPlot(q, p) < half) return false;
         }
         foreach (var q in plan.plots)
         {
@@ -1072,7 +1072,7 @@ public static class CityJoins
         {
             var ab = l[k] - l[k - 1];
             float t = Mathf.Clamp01(Vector2.Dot(q.at - l[k - 1], ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
-            best = Mathf.Min(best, CityWalls.FromPlot(q, l[k - 1] + ab * t));
+            best = Mathf.Min(best, CityWallOutside.FromPlot(q, l[k - 1] + ab * t));
         }
         return best;
     }

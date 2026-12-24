@@ -53,9 +53,9 @@ public static class CityRehoused
     {
         var plan = w.plan;
         if (plan.wall == null || !plan.wall.Stands) return 0;
-        plan.suburbs = CityWalls.Suburbs(plan.wall, plan);
+        plan.suburbs = CityWallOutside.Suburbs(plan.wall, plan);
         foreach (var q in plan.open.ToArray())
-            if (CityWalls.Crowds(plan.wall, q))
+            if (CityWallOutside.Crowds(plan.wall, q))
             {
                 plan.open.Remove(q);
                 plan.gave.Add("an open plot taken off the wall's line");
@@ -66,8 +66,8 @@ public static class CityRehoused
                 plan.areas.Remove(a);
                 plan.gave.Add("a play green left outside the wall taken off");
             }
-        int housed = HousedElsewhere(w, p => CityWalls.Crowds(plan.wall, p), "the wall's line", q => plan.wall.Inside(q.at));
-        CityFronting.Moved(w, p => CityWalls.Crowds(plan.wall, p), "inside, off the wall's line", true);
+        int housed = HousedElsewhere(w, p => CityWallOutside.Crowds(plan.wall, p), "the wall's line", q => plan.wall.Inside(q.at));
+        CityFronting.Moved(w, p => CityWallOutside.Crowds(plan.wall, p), "inside, off the wall's line", true);
         return housed;
     }
 
@@ -92,7 +92,7 @@ public static class CityRehoused
         foreach (var q in plan.open.ToArray())
         {
             if (plan.Houses >= plan.housesWanted) break;
-            if (q.type != house || q.fallback || CityPlotRules.OnACliff(w.shape, q) || !fits(q) || plan.wall != null && CityWalls.Crowds(plan.wall, q) || plan.furniture.Exists(t => CityPlotRules.Within(q, t.at) || CityPlotRules.AtItsDoor(q, t.at)) || !CityPlotRules.FormsKept(plan, q) || !CityPlotRules.OnTheLine(plan, q)) continue;
+            if (q.type != house || q.fallback || CityPlotRules.OnACliff(w.shape, q) || !fits(q) || plan.wall != null && CityWallOutside.Crowds(plan.wall, q) || plan.furniture.Exists(t => CityPlotRules.Within(q, t.at) || CityPlotRules.AtItsDoor(q, t.at)) || !CityPlotRules.FormsKept(plan, q) || !CityPlotRules.OnTheLine(plan, q)) continue;
             plan.open.Remove(q);
             plan.plots.Add(q);
             q.use = null;
@@ -125,7 +125,7 @@ public static class CityRehoused
         foreach (var q in plan.open.ToArray())
         {
             if (plan.Houses >= plan.housesWanted) break;
-            if (q.type != house || q.fallback || CityPlotRules.OnACliff(w.shape, q) || !CityPlotRules.FormsKept(plan, q) || !CityPlotRules.OnTheLine(plan, q) || plan.wall != null && CityWalls.Crowds(plan.wall, q)) continue;
+            if (q.type != house || q.fallback || CityPlotRules.OnACliff(w.shape, q) || !CityPlotRules.FormsKept(plan, q) || !CityPlotRules.OnTheLine(plan, q) || plan.wall != null && CityWallOutside.Crowds(plan.wall, q)) continue;
             plan.open.Remove(q);
             plan.plots.Add(q);
             q.use = null;

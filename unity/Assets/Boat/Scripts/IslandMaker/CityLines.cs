@@ -20,13 +20,6 @@ public static class CityLines
         return line;
     }
 
-    internal static float Segment(Vector2 p, Vector2 a, Vector2 b)
-    {
-        var ab = b - a;
-        float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-4f));
-        return (a + ab * t - p).magnitude;
-    }
-
     public static Vector2 Along(Way way, float at, out Vector2 dir)
     {
         float walked = 0f;
@@ -49,5 +42,26 @@ public static class CityLines
     {
         var p = s.way.points[s.way.points.Count / 2];
         return new Vector2(p.x, p.z);
+    }
+
+    public static bool Cross(Vector2 a, Vector2 b, Vector2 p, Vector2 q, out Vector2 at)
+    {
+        at = default;
+        var r = b - a;
+        var s = q - p;
+        float den = r.x * s.y - r.y * s.x;
+        if (Mathf.Abs(den) < 1e-6f) return false;
+        float t = ((p.x - a.x) * s.y - (p.y - a.y) * s.x) / den;
+        float u = ((p.x - a.x) * r.y - (p.y - a.y) * r.x) / den;
+        if (t < 0f || t > 1f || u < 0f || u > 1f) return false;
+        at = a + r * t;
+        return true;
+    }
+
+    public static float Segment(Vector2 p, Vector2 a, Vector2 b)
+    {
+        var ab = b - a;
+        float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+        return (a + ab * t - p).magnitude;
     }
 }

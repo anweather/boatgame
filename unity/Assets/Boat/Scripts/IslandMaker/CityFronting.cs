@@ -60,8 +60,8 @@ public static class CityFronting
             int at = plan.plots.IndexOf(p);
             w.Unplace(p);
             bool walled = plan.wall != null && plan.wall.Stands;
-            bool inside = !walled || plan.wall.Inside(p.at) || CityWalls.Crowds(plan.wall, p);
-            bool Fit(CityPlot q, bool within) => Fronts(plan, q) && !off(q) && !CityYard.OverWater(w.shape, plan, q) && (!walled || !CityWalls.Crowds(plan.wall, q) && plan.wall.Inside(q.at) == within);
+            bool inside = !walled || plan.wall.Inside(p.at) || CityWallOutside.Crowds(plan.wall, p);
+            bool Fit(CityPlot q, bool within) => Fronts(plan, q) && !off(q) && !CityYard.OverWater(w.shape, plan, q) && (!walled || !CityWallOutside.Crowds(plan.wall, q) && plan.wall.Inside(q.at) == within);
             var put = NearAStreet(w, p, q => Fit(q, inside && !(walled && plan.wall.outside.Contains(p))));
             if (put == null && walled)
             {

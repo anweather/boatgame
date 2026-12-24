@@ -70,7 +70,7 @@ public static class CityPlotRules
     {
         var plan = w.plan;
         if (OnACliff(w.shape, q) || Across(plan, q) || !CityFronting.Fronts(plan, q) || (q.at - plan.market).magnitude > CityLayouts.MarketWalk) return false;
-        if (plan.wall != null && plan.wall.Stands && (CityWalls.Crowds(plan.wall, q) || !plan.wall.Inside(q.at))) return false;
+        if (plan.wall != null && plan.wall.Stands && (CityWallOutside.Crowds(plan.wall, q) || !plan.wall.Inside(q.at))) return false;
         if (!plan.streets.Exists(s => s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge && s.way.Nearest(q.at, out _) <= CityLayouts.MajorWalk)) return false;
         if (CityYard.OverWater(w.shape, plan, q)) return false;
         return !plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) && !plan.signs.Exists(t => Within(q, t.at)) && !plan.areas.Exists(a => !plan.caps.Contains(a.at) && OnTheArea(a, q));

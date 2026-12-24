@@ -94,7 +94,7 @@ public static class CityRowFill
         var house = plan.theme.Of(BuildingRole.House);
         var reach = w.reach;
         w.reach = null;
-        bool Clear(CityPlot q) => !CityPlotRules.OnACliff(w.shape, q) && !CityPlotRules.Across(plan, q) && CityPlotRules.OnTheLine(plan, q) && !(plan.wall != null && CityWalls.Crowds(plan.wall, q)) && !plan.furniture.Exists(t => CityPlotRules.Within(q, t.at) || CityPlotRules.AtItsDoor(q, t.at)) && !plan.signs.Exists(t => CityPlotRules.Within(q, t.at)) && !plan.areas.Exists(a => CityPlotRules.OnTheArea(a, q) || CitySquares.IsSquare(a) && CityPlaces.RectOff(q.at, q.front, q.width, q.depth, a.at) <= a.radius + CitySquares.FrontReach);
+        bool Clear(CityPlot q) => !CityPlotRules.OnACliff(w.shape, q) && !CityPlotRules.Across(plan, q) && CityPlotRules.OnTheLine(plan, q) && !(plan.wall != null && CityWallOutside.Crowds(plan.wall, q)) && !plan.furniture.Exists(t => CityPlotRules.Within(q, t.at) || CityPlotRules.AtItsDoor(q, t.at)) && !plan.signs.Exists(t => CityPlotRules.Within(q, t.at)) && !plan.areas.Exists(a => CityPlotRules.OnTheArea(a, q) || CitySquares.IsSquare(a) && CityPlaces.RectOff(q.at, q.front, q.width, q.depth, a.at) <= a.radius + CitySquares.FrontReach);
         var laid = new List<CityPlot>();
         foreach (var s in streets)
             foreach (float pitch in RowFillPitches(house))

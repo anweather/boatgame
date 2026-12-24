@@ -169,7 +169,7 @@ public static class CityQuarterLooks
         foreach (var a in plan.areas)
             if (a.radius > 0f && (p.at - a.at).magnitude < a.radius + (p.width + p.depth) * 0.5f) return false;
         if (CityPlotRules.Across(plan, p) || CityPlotRules.OffTheLine(plan, p)) return false;
-        if (plan.wall != null && plan.wall.Stands && CityWalls.Crowds(plan.wall, p)) return false;
+        if (plan.wall != null && plan.wall.Stands && CityWallOutside.Crowds(plan.wall, p)) return false;
         var front = p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up;
         foreach (var f in plan.furniture)
             if (CityClear.InADoorway(f.at, face, front) || InBuilding(p, f.at)) return false;
