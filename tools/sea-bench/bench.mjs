@@ -6,9 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { Sequence, bearing, cloudsLaidOver, compile as compileSky, hazeLine, inputs as skyInputs, lookOf, meanOfLooks, run, skyBegun, skyPasses, skyReady, tools, widths, drawnWide } from '../sky-bench/bench.mjs';
 import { camera, cameraPush, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, passProgram, png, seaKeyword, toneNumbers } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
-import { beachIn, beachMade, compileBeach, keptIn, standing } from './beach.mjs';
+import { beachIn, beachMade, benchStands, compileBeach, keptIn, standing } from './beach.mjs';
 import { puffsOver } from './puffs.mjs';
 import { countedShader, saidOf } from '../ashore-bench/counting.mjs';
+import { blocksOf, byLine, hitsIn, marked, roundsOf } from '../ashore-bench/lines.mjs';
 import { craftAsked, craftIn } from '../kit-bench/craft.mjs';
 import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadeKeptBy, shadowOver, shadowRect, shrunk, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
 
@@ -120,11 +121,25 @@ export function seaProgram(t, out, keyword, shore = false, high = false, met = f
   const pass = passProgram(readFileSync(join(seaShaders, 'Sea.shader'), 'utf8'), 0), src = join(out, 'sea-pass.hlsl');
   const given = [...(shore ? ['-D', 'char=charColour', '-D', 'BENCH_SHADOWS'] : []), ...(high ? ['-D', 'SEA_FROM_HIGH=1'] : []), ...(met ? ['-D', 'SEA_MET=1'] : []), ...(hull ? ['-D', 'SEA_KEPT_OUT=1'] : []), ...(keyword ? ['-D', `${keyword}=1`] : [])];
   writeFileSync(src, drawnWide(pass.text));
+  writeFileSync(join(out, `${name}-given.json`), JSON.stringify(given));
   seaDxc(t, out, src, 'vs', pass.vertex, `${name}.vert.spv`, given);
   seaDxc(t, out, src, 'ps', pass.fragment, `${name}.frag.spv`, given);
   const reflect = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
   writeFileSync(kept, JSON.stringify(reflect));
   return { name, vert: `${name}.vert.spv`, reflect };
+}
+
+const linedPasses = { ground: ['BENCH_SHADOWS', '_SAND_PATCH', 'GROUND_NEW', 'AIR_LOOKS'], soft: ['BENCH_SHADOWS', '_SAND_PATCH', '_SAND_OVERLAY', 'GROUND_NEW', 'AIR_LOOKS'] };
+
+function lined(t, out, name) {
+  const land = linedPasses[name], given = land ? ['-D', 'char=charColour', ...land.flatMap((d) => ['-D', d]), '-I', join(scripts, 'Land/Shaders')] : JSON.parse(readFileSync(join(out, `${name}-given.json`), 'utf8'));
+  seaDxc(t, out, join(out, land ? `${name}-pass.hlsl` : 'sea-pass.hlsl'), 'ps', 'Frag', `${name}-lined.frag.spv`, ['-fspv-debug=line', ...given]);
+  const { text, blocks } = blocksOf(run('spirv-dis', ['--raw-id', join(out, `${name}-lined.frag.spv`)], t.env)), rounds = roundsOf(blocks);
+  rounds.forEach((round, i) => {
+    writeFileSync(join(out, `${name}-lined${i}.txt`), marked(text, round));
+    run('spirv-as', ['--target-env', 'vulkan1.0', join(out, `${name}-lined${i}.txt`), '-o', join(out, `${name}-lined${i}.frag.spv`)], t.env);
+  });
+  return { blocks, rounds };
 }
 
 const samplers = {
@@ -154,7 +169,7 @@ export class Steps extends Sequence {
   }
 
   step(vert, frag, reflect, { globals, images = {}, outputs, depth, draw, mix }) {
-    this.pass(frag, { ...reflect, separate_images: [] }, { vert, globals, outputs, images: {} });
+    this.pass(this.counted === frag && outputs.includes('counts') ? `${frag}-counted` : this.counted === frag && /^round\d+$/.test(outputs[0]) ? `${frag}-lined${outputs[0].slice(5)}` : frag, { ...reflect, separate_images: [] }, { vert, globals, outputs, images: {} });
     this.binds(reflect, images);
     if (mix) this.lines.push('mix');
     if (depth) this.lines.push(`into ${depth}`);
@@ -340,6 +355,7 @@ export function draw(v) {
     const t = tools();
     let since = Date.now();
     const beach = v.beach && beachMade(run, t, seaPlainBuilt(t), build, v.beach, v.seed, { ...v.stood, stage: v.stage, reefInLife: v.reefInLife });
+    if (beach && v.at) v.stood = benchStands[v.at].stood(beach);
     if (beach) Object.assign(v, standing(beach, v.stood), { afloat: beach.globals._BenchAfloat.join(','), bedded: beach.folder });
     if (beach && v.facing !== undefined) v.yaw = v.facing;
     const skyFolder = skyInputs(t, { ...v, ...(v.skyStill && { world: v.skyStill, eye: 1.7 }), weather: v.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',') });
@@ -462,12 +478,19 @@ export function draw(v) {
     seq.unset.clear();
     const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore), sea.globals._SeaFromHigh?.[0] > 0, false, v.craft?.boat === 'ship');
     if (v.count) {
-      countedShader(run, t, spv, drawnBy.name);
+      seq.counted = v.count === 'sea' ? drawnBy.name : v.count;
+      countedShader(run, t, spv, seq.counted);
       seq.target('counts', wide, high);
       seq.lines.push(`depth countsDeep ${wide} ${high}`);
+      if (v.lines) v.lined = lined(t, spv, seq.counted);
+      for (const [i] of v.lined?.rounds.entries() ?? []) {
+        seq.target(`round${i}`, wide, high);
+        seq.lines.push(`depth round${i}Deep ${wide} ${high}`);
+        shore?.draw(reflects, g, `round${i}`, `round${i}Deep`, { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name });
+      }
       if (shore) shore.draw(reflects, g, 'counts', 'countsDeep', { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name });
     }
-    if (!v.dry) for (const [frag, into, deep] of [[drawnBy.name, 'lit', 'deep'], ...(v.count ? [[`${drawnBy.name}-counted`, 'counts', 'countsDeep']] : [])]) seq.step(drawnBy.vert, frag, drawnBy.reflect, {
+    if (!v.dry) for (const [frag, into, deep] of [[drawnBy.name, 'lit', 'deep'], ...(v.count === 'sea' ? [[drawnBy.name, 'counts', 'countsDeep'], ...(v.lined?.rounds.map((_, i) => [drawnBy.name, `round${i}`, `round${i}Deep`]) ?? [])] : [])]) seq.step(drawnBy.vert, frag, drawnBy.reflect, {
       globals: g, outputs: [into], depth: deep, draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
       images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under || craft ? 'solid' : 'behind', ...wakes, ...craft?.images, ...(shore && shore.shadows), ...((land || shore || v.under || craft) && { _CameraDepthTexture: 'solidDeep' }) },
     });
@@ -487,12 +510,24 @@ export function draw(v) {
     seq.step('tone.vert.spv', 'tone', reflects.tone, { globals: g, outputs: ['toned'], images: { _BlitTexture: graded ? 'graded' : 'lit' } });
     seq.lines.push('save toned toned.f32');
     if (v.count) seq.lines.push('save counts counts.f32');
+    for (const [i] of v.lined?.rounds.entries() ?? []) seq.lines.push(`save round${i} round${i}.f32`);
     if (!foamKept) seq.lines.push(`save ${now} foam.f16`);
     lap('ready', since);
     since = Date.now();
     seq.run(t);
     lap('sea', since);
     const counts = v.count && saidOf(seq.read('counts.f32'), wide);
+    if (v.lined) {
+      const px = seq.read('counts.f32'), isDot = (i) => px[i * 4 + 3] === 1 && px[i * 4 + 2] === 0 && px[i * 4] >= 16, all = new Map();
+      let dots = 0;
+      v.lined.rounds.forEach((round, i) => {
+        const seen = hitsIn(seq.read(`round${i}.f32`), round, isDot);
+        dots = seen.dots;
+        for (const [id, n] of seen.hits) all.set(id, n);
+      });
+      counts.lines = byLine(v.lined.blocks, all, dots);
+      delete v.lined;
+    }
     if (wet?.kept) writeFileSync(wet.kept, readFileSync(join(folder, 'sea/wet.f32')));
     if (made) {
       madeWhole(made, 'burst.f32', (into) => ['wake', 'burst'].forEach((n) => writeFileSync(join(into, `${n}.f32`), readFileSync(join(folder, 'sea', `${n}.f32`)))));
@@ -535,7 +570,9 @@ export function options(args) {
   };
   const keep = rest.indexOf('--keep') >= 0 && rest.splice(rest.indexOf('--keep'), 1).length > 0;
   const dry = rest.indexOf('--dry') >= 0 && rest.splice(rest.indexOf('--dry'), 1).length > 0;
-  const count = rest.indexOf('--count') >= 0 && rest.splice(rest.indexOf('--count'), 1).length > 0;
+  const of = rest.indexOf('--count-of') >= 0 ? rest.splice(rest.indexOf('--count-of'), 2)[1] : null;
+  const count = of ?? (rest.indexOf('--count') >= 0 && rest.splice(rest.indexOf('--count'), 1).length > 0 && 'sea');
+  const lines = rest.indexOf('--lines') >= 0 && rest.splice(rest.indexOf('--lines'), 1).length > 0;
   const name = value('look'), look = name === undefined ? {} : looks[name];
   if (!look) throw new Error(`no look ${name}: one of ${Object.keys(looks).join(', ')}`);
   const sets = {};
@@ -555,6 +592,13 @@ export function options(args) {
   v.probeStars = Number(value('probe-stars') ?? 0) > 0;
   v.beach = value('beach');
   v.stage = value('stage');
+  v.lines = lines;
+  v.at = value('at');
+  if (v.at) {
+    if (!benchStands[v.at]) throw new Error(`no place ${v.at}: one of ${Object.keys(benchStands).join(', ')}`);
+    Object.assign(v, { beach: 'cay', pitch: benchStands[v.at].pitch, hour: args.includes('--hour') ? v.hour : '10', world: '60', weather: args.includes('--weather') ? v.weather : 'humidity=0.62,overcast=0.27,high=0.5,cirrus=1,storm=18@335:0.75,wind=2' });
+    sets._BeachLook ??= [1, 0, 0, 0];
+  }
   if (v.beach) {
     if (rest.includes('--yaw') || v.yaw === 'sun') v.facing = v.yaw;
     v.stood = Object.fromEntries(Object.entries({ along: 0, inland: 6, up: 1.6, face: 180 }).map(([n, otherwise]) => [n, Number(value(n) ?? otherwise)]));

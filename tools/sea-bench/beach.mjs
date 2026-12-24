@@ -23,6 +23,11 @@ export function beachMade(run, t, dll, build, place, seed, stood = {}) {
   return { folder, ...JSON.parse(readFileSync(join(folder, 'beach.json'), 'utf8')) };
 }
 
+export const benchStands = {
+  'wreck-beach': { stood: () => ({ along: 0, inland: 22, up: 1.6, face: 0 }), pitch: 2 },
+  surf: { stood: (beach) => ({ along: beach.dock[0] - 6, inland: beach.dock[1], up: 1.2, face: 90 }), pitch: -4 },
+};
+
 export function standing(beach, { along, inland, up, face }) {
   if (beach.place === 'cay') {
     const heights = new Float32Array(new Uint8Array(readFileSync(join(beach.folder, 'own-heights.bin'))).buffer), side = 340, [ax, az] = beach.inland;
@@ -124,7 +129,7 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under }) 
       return { name: now, kept };
     },
     draw(reflects, g, into, deep, images) {
-      const all = { ...shadows, ...images, ...Object.fromEntries(['_PathNear', '_PathKinds', '_TroddenMap', '_VillageGround'].map((n) => [n, beach.textures[n] ? n : 'white'])) };
+      const all = { ...shadows, ...images, ...Object.fromEntries(['_PathNear', '_PathKinds', '_TroddenMap', '_VillageGround'].map((n) => [n, beach.textures[n] ? n : n === '_VillageGround' ? 'black' : 'white'])) };
       seq.step('ground.vert.spv', 'ground', reflects.ground, { globals: { ...g, unity_ObjectToWorld: moved }, outputs: [into], depth: deep, draw: { mesh: 'ground', count: count('ground') }, images: all });
       seq.step('soft.vert.spv', 'soft', reflects.soft, { globals: { ...g, unity_ObjectToWorld: still }, outputs: [into], depth: deep, draw: { mesh: 'soft', count: count('soft') }, images: all });
       for (const mesh of ['grown', 'weed']) if (count(mesh)) seq.step('grown.vert.spv', 'grown', reflects.grown, { globals: g, outputs: [into], depth: deep, draw: { mesh, count: count(mesh) }, images: all });

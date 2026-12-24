@@ -21,6 +21,9 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   waves' memory of it drive the sea. Nothing written is the seed's own sky.
 - `--count` (#1647) says beside the picture what the sea does at a dot, its sums and texture reads as the branches are truly taken (`../ashore-bench/counting.mjs`); with `SEA_BENCH_SHADERS` and `SEA_BENCH_BUILD`, of another version. This driver reads a texture
   given its slopes (`_GRAD`) a little softer than one that finds them itself, so foam moved from the one to the other differs here at its lace where a card draws both alike.
+- `--at wreck-beach|surf` stands where the Mac's bench does (`BenchPlaces`, `BenchViews`): the made cay at 10:00 under the first morning's veil, everything new on; `--hour` and `--weather` win over it. `--count-of ground|soft` counts the land's pass there instead of the sea's.
+  `--lines`, with either count, also writes into the `.json` which line of which file the sums and reads lie on (`counts.lines`, `../ashore-bench/lines.mjs`), the sum of them the count itself. **The bench's shadow is softer than the game's:** the sea in the game reads its shadow once, the bench 32 times (some 870 sums): take
+  the lines of `Lighting.hlsl` out. Two runs that both compile the sea afresh spoil each other: one alone first.
 - `--set _Name=a,b,c` sets any number the sea's or the sky's shaders read, after everything else: how a look is tried.
   A change to a shader or to the plain code under it is picked up by itself.
 - `--foam played` (the default) lays the foam through the `--foam-seconds` (20) before the moment, a step each
