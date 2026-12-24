@@ -326,7 +326,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         var hills = island.Of<LandShownStep.Made>().hills;
         if (g.root == null || hills == null) return;
         var light = LandShownStep.MainLight;
-        if (g.boxes.Known(hills, 0) == 0)
+        if (g.boxes.Known(hills, HiddenBoxes.AsMany) == 0)
             foreach (var shown in g.shown.Values) shown.box = -1;
         if (!g.boxes.Changed() && g.handed == 0 && !g.shade.Turned(light) && (eye - g.shadedFrom).sqrMagnitude < LandShownStep.LooksPast * LandShownStep.LooksPast) return;
         g.handed = 0;

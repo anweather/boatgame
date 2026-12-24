@@ -11,6 +11,8 @@ public interface IHides
 
 public sealed class HiddenBoxes
 {
+    public const int AsMany = int.MaxValue;
+
     IHides of;
     Vector3[] lo = Array.Empty<Vector3>(), hi = Array.Empty<Vector3>();
     bool[] hidden = Array.Empty<bool>();

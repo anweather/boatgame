@@ -108,7 +108,7 @@ public class BehindHillsTests
         var still = new HiddenBoxes();
         var changing = new HiddenBoxes();
         var held = new System.Collections.Generic.Dictionary<int, int>();
-        int hidden = 0, next = 0, changes = 0;
+        int hidden = 0, next = 0, changes = 0, most = 0;
         for (int step = 0; step < 400; step++)
         {
             float x = -300f - step * 1.1f, z = 40f * Mathf.Sin(step * 0.03f);
@@ -118,9 +118,9 @@ public class BehindHillsTests
                 var (lo, hi) = Box(h, centre, k);
                 still.Add(lo, hi);
             }
-            if (step == 7) changing.Known(seen, 0);
             if (step >= 7)
             {
+                Assert.AreEqual(most, changing.Known(seen, HiddenBoxes.AsMany), "however many it holds, they stay while the hills are the same");
                 if (held.Count > 60)
                     foreach (int k in new System.Collections.Generic.List<int>(held.Keys))
                     {
@@ -131,7 +131,9 @@ public class BehindHillsTests
                 for (int n = 0; n < 3; n++)
                 {
                     var (lo, hi) = Box(h, centre, next);
-                    held.Add(changing.Add(lo, hi), next++);
+                    int at = changing.Add(lo, hi);
+                    most = Mathf.Max(most, at + 1);
+                    held.Add(at, next++);
                 }
             }
             if (still.Changed()) changes++;
