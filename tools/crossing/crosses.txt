@@ -335,6 +335,7 @@ Land/LooseGrips.cs
 Land/Moulds.cs
 Land/PalmStandLevels.cs
 Land/PartInHands.cs
+Land/PlantSquares.cs
 Land/Pointing.cs
 Land/PrintQuads.cs
 Land/RaftBuilding.cs

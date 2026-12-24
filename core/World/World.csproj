@@ -690,6 +690,7 @@
     <Compile Include="$(Game)Land/Raising/PalmsStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/GroundLookStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Flax.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/PlantSquares.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/PlantStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/FloraStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/IslandPlantStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
