@@ -198,10 +198,27 @@ public class AllLooksTests
     }
 
     [Test]
+    public void OnWindowsOnlyAGameWithTheFluffyHeapsLeftOutHasAnotherSky()
+    {
+        foreach (var light in new[] { new string[0], new[] { CloudsLight.Flag } })
+            foreach (string look in WithShaders.Prepend(null))
+            {
+                var not = look == null ? light : light.Append(AllNew.Without).Append(look.Substring(1)).ToArray();
+                foreach (var args in new[] { AllOfIt(not), Plain.Concat(not).ToArray() })
+                {
+                    float Of(string l) => AllLooks.Strength(args, l);
+                    string asked = SkyLooks.Drawn(Of(CloudFluff.Flag), Of(CloudGold.Flag), Of(CloudRim.Flag), Of(CloudSea.Flag), CirrusCombed.Strength(args) > 0f, Of(Afterglow.Flag), Of(MoonSilver.Flag), Of(FogDrifts.Flag));
+                    Assert.That(SkyLooks.For(asked, true, false, false), Is.EqualTo(look == CloudFluff.Flag ? SkyLooks.None : SkyLooks.All), string.Join(" ", args));
+                }
+            }
+    }
+
+    [Test]
     public void ALookDrawnByTheMixForWantOfItsOwnShaderIsSaid()
     {
         Assert.That(AllLooks.DrawnByTheMix(SkyLooks.None, SkyLooks.None), Is.Null);
         Assert.That(AllLooks.DrawnByTheMix(SkyLooks.All, SkyLooks.All), Is.Null);
+        Assert.That(AllLooks.DrawnByTheMix(SkyLooks.Mixed, SkyLooks.None), Does.StartWith("LOOKS the sky of before, for SKY_MIXED"));
         Assert.That(AllLooks.DrawnByTheMix(SkyLooks.LowSun, SkyLooks.For(SkyLooks.LowSun, true, true)), Is.Null);
         Assert.That(AllLooks.DrawnByTheMix(SkyLooks.LowSun, SkyLooks.For(SkyLooks.LowSun, true, false)), Does.StartWith("LOOKS drawn by SKY_MIXED").And.Contain("SKY_LOW_SUN").And.Contain("--single-looks"));
         Assert.That(AllLooks.DrawnByTheMix(SkyLooks.None, SkyLooks.For(SkyLooks.None, true, false)), Does.Contain("steady dusk"));

@@ -42,6 +42,18 @@ public class SkyLooksTests
     }
 
     [Test]
+    public void ABuildForWindowsHasNoMixButTheGamesOwnAndDrawsTheSkyOfBeforeForAnyOther()
+    {
+        foreach (bool steady in new[] { false, true })
+        {
+            Assert.That(SkyLooks.For(SkyLooks.All, steady, false, false), Is.EqualTo(SkyLooks.All), "what everybody has who types nothing");
+            Assert.That(SkyLooks.For(SkyLooks.None, steady, false, false), Is.EqualTo(SkyLooks.None));
+            Assert.That(SkyLooks.For(SkyLooks.Mixed, steady, false, false), Is.EqualTo(SkyLooks.None));
+            foreach (string look in SkyLooks.NeedSingleLooks) Assert.That(SkyLooks.For(look, steady, false, false), Is.EqualTo(SkyLooks.None), look);
+        }
+    }
+
+    [Test]
     public void NoLookNoKeyword() => Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 0f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.None));
 
     [Test]
