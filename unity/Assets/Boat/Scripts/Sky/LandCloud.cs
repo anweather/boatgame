@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The cloud an island makes of its own by day, a sign of land from far off: air is lifted over ground high enough (HighFrom to HighWhole, and not so narrow that the air goes round it) or warmed over ground wide enough (WideFrom to WideWhole), and an island that is neither has none. It is as wide as its island and a margin, higher the more the land lifts, a little down the island's own side of it, and no two are alike, by the island's seed. The sky's shaders draw it from these numbers (Sky.LandClouds, _CloudLand4) and are not asked otherwise.
+// The cloud an island makes of its own by day, a sign of land from far off: air is lifted over ground high enough (HighFrom to HighWhole, and not so narrow that the air goes round it) or warmed over ground wide enough (WideFrom to WideWhole), and an island that is neither has none. It is never wider than its island (what is seen of it is SeenWide of its reach at most; a margin of 290 m to every one of them made a hill 300 m across a cloud of 600, 459), so a small one is a torn puff, higher the more the land lifts, a little down the island's own side of it, and no two are alike, by the island's seed. The sky's shaders draw it from these numbers (Sky.LandClouds, _CloudLand4) and are not asked otherwise.
 public readonly struct LandCloud
 {
-    public const float HighFrom = 25f, HighWhole = 160f, WideFrom = 220f, WideWhole = 700f, WarmTops = 0.75f, Least = 0.7f, Margin = 290f, PerRadius = 1.7f, LeastReach = 300f, NarrowFrom = 60f, NarrowTo = 150f, Aside = 0.45f, LandOfHalf = 0.6f;
+    public const float HighFrom = 25f, HighWhole = 160f, WideFrom = 220f, WideWhole = 700f, WarmTops = 0.75f, Least = 0.7f, PerRadius = 2.1f, LeastReach = 120f, SeenWide = 0.85f, NarrowFrom = 60f, NarrowTo = 150f, Aside = 0.45f, LandOfHalf = 0.6f;
     const int Salt = 9371;
 
     public readonly Vector2 aside;
@@ -26,7 +26,7 @@ public readonly struct LandCloud
         float lifts = Mathf.Max(Grown(highest * Mathf.InverseLerp(NarrowFrom, NarrowTo, radius), HighFrom, HighWhole), Grown(radius, WideFrom, WideWhole) * WarmTops);
         if (lifts <= 0f) return default;
         float U(int k) => Seeded.Unit(seed, k, Salt);
-        float reach = Mathf.Clamp((Margin + PerRadius * radius) * Mathf.Lerp(0.8f, 1.25f, U(1)), LeastReach, mostReach), way = U(2) * Mathf.PI * 2f;
+        float reach = Mathf.Clamp(PerRadius * radius * Mathf.Lerp(0.85f, 1.1f, U(1)), LeastReach, mostReach), way = U(2) * Mathf.PI * 2f;
         return new LandCloud(new Vector2(Mathf.Cos(way), Mathf.Sin(way)) * (Mathf.Min(radius, reach) * Aside * U(3)), reach, mostTops * lifts * Mathf.Lerp(0.72f, 1f, U(4)));
     }
 

@@ -101,6 +101,7 @@ Shader "Boat/Crowd Person"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "CrowdPerson.hlsl"
             #include "../../../Air/Shaders/AiredLit.hlsl"
+            #include "../../../Materials/Shaders/KitLit.hlsl"
 
             Varyings CrowdForwardVertex(CrowdAttributes p)
             {
@@ -133,7 +134,7 @@ Shader "Boat/Crowd Person"
 
                 InitializeBakedGIData(input, inputData);
 
-                half4 color = UniversalFragmentPBR(inputData, surfaceData);
+                half4 color = KitLit(inputData, surfaceData, false);
                 color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
                 color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
 

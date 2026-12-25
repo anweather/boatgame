@@ -59,6 +59,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
   `--film frames,a second,from` draws the real ones moving, so many pictures from so many seconds after the hour
   (`docs/design/studies/149-villages-alive/film.mjs` joins them).
 - `--beasts 1` with `--hour`: the home village's animals too (#99), with `sail`, `known`, `rain<hour>`, `wind<hour>`, `fish:u:v`, `hold`, `pet<hands>` or `alone` joined by `+`.
+- `BENCH_COLD=1` lays a blanket over every sleeper of the home village (after 19:00 and before 6:00 its people go in to bed, as `HomeNights` has it).
 - `--figure x,z[,up[,turn[,pose]]]`, as often as wanted, one more; the
   poses are `poses` in `bench.mjs` (a sitter's `up` is the deck's).
 - `--time seconds` the place at that moment of its own clock, where it moves by itself; the eye rides what moves, unless `--hovers`.
@@ -79,6 +80,8 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 **Lamps, fires and shade**
 
 - `--lit 1` the lamps' light on what stands round them (the 160 nearest), and what glows. `--lamps 1` the flames themselves, with a bloom.
+- `--set _BenchPlayAt=x,y,z,range,...`, `--set _BenchPlayOf=r,g,b,0,...` (linear, times the brightness) and `--set _BenchPlayHow=<how many, to 8>,1,0,0`: fires as the
+  game's own point lights light the kit (no shadows of theirs; y is from the sea); 0 for the 1: without `LampHeld`, as they burnt before (459). Then `--lit 0 --lamps 0`.
 - `--skies 48[,gain[,metres[,share]]]` the sky cut into that many lights, each with its own shadows (`skylight.hlsl`): a court, a narrow lane or a
   doorway is as dark as it is; the share is what of it reaches into rooms, none without. `--bounce r,g,b,share` what the ground throws back, and
   its share where no sky is seen. For a white city. The game has nothing like it: judge shapes and shade by it, and how play will look without it.

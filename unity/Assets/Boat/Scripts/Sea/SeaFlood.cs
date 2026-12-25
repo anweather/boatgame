@@ -1,20 +1,25 @@
 using System;
 using UnityEngine;
 
-// The water a great wave sends up a beach (the user, 24 December: "the canoes on the beach are not really affected by the waves"): a wave group dies out to nothing where the water is shallow (RingInSea), so past the line nothing of it was left. Where it first meets land its height there and its moment make one flood: it rises quickly at the line, runs in over the sand a little later the farther in, loses height as it goes, and drains slowly back. Before a wave that somebody called the sea first draws back from the line, the sign that it is coming. Plain sums of the world's clock, the same on every machine; the sea's shader has the same (SeaFlood.hlsl).
+// The water a great wave sends up a beach (the user, 24 December: "the canoes on the beach are not really affected by the waves"): a wave group dies out to nothing where the water is shallow (RingInSea), so past the line nothing of it was left. Where the shallows begin to take the wave down (breaks), its highest crest becomes one flood that rolls on in at its speed as a breaking wall, never lower than what is left of the wave itself (459: the wave was gone for ten seconds before its water ran up), and is the wave's own water up the sand: it rises quickly at the line, runs in over the sand a little later the farther in, loses height as it goes, and drains slowly back. Before a wave that somebody called the sea first draws back from the line, the sign that it is coming. Plain sums of the world's clock, the same on every machine; the sea's shader has the same (SeaFlood.hlsl).
 public readonly struct SeaFlood
 {
     public const float RunUp = 1.5f, Highest = 3.5f, Least = 0.35f, Rise = 2.2f, Falls = 11f, Runs = 4.5f, Along = 14f, Loses = 0.035f, Offshore = 26f, Inner = 0.55f, Beyond = 45f;
+    public const float Rolls = 7f, RollsShare = 0.8f, SlowestRoll = 3f, WallRises = 0.8f, WallWhole = 15f, WallFalls = 2.5f, TakesFrom = 0.92f, TakesOver = 1.1f, NearestBreak = 10f, FillsBy = 0.5f;
     public const float DrawsShare = 0.28f, DrawsMost = 0.9f, DrawsOver = 5f, Returns = 1.5f;
     public const float SweepsIn = 4f, SweepsOut = 1.7f, TurnsFrom = 0.5f, TurnsTo = 3.5f, Shallowest = 0.05f, FullFlow = 0.6f;
 
     public readonly Vector2 at;
-    public readonly float radius, high;
+    public readonly Vector2 seaward;
+    public readonly float radius, high, breaks, rolls;
     public readonly double peaks, drawsFrom;
     readonly bool draws;
 
-    public SeaFlood(Vector2 at, float radius, float high, double peaks, double? drawsFrom = null)
+    public SeaFlood(Vector2 at, float radius, float high, double peaks, double? drawsFrom = null, float breaks = Offshore, float rolls = Rolls, Vector2 seaward = default)
     {
+        this.breaks = breaks;
+        this.rolls = rolls;
+        this.seaward = seaward;
         this.at = at;
         this.radius = radius;
         this.high = high;
@@ -25,7 +30,11 @@ public readonly struct SeaFlood
 
     public bool Any => high > 0f;
 
-    public double Begins => draws ? Math.Min(drawsFrom, Rises) : Rises;
+    public double Begins => draws ? Math.Min(drawsFrom, Breaks) : Breaks;
+
+    public double Breaks => Rises - breaks / rolls;
+
+    public float Reach => Mathf.Sqrt(radius * radius + breaks * breaks * TakesOver * TakesOver);
 
     public double Rises => peaks - Rise;
 
@@ -40,31 +49,36 @@ public readonly struct SeaFlood
 
     public bool Over(double world) => world > Ends;
 
-    public static float Pulse(float since)
+    public float Pulse(float since, float offshore)
     {
-        if (since <= -Rise || since >= Falls) return 0f;
-        if (since < 0f)
-        {
-            float u = 1f + since / Rise;
-            return u * u * (3f - 2f * u);
-        }
-        float left = 1f - since / Falls;
-        return left * left * (3f - 2f * left);
+        float off = Mathf.Max(offshore, 0f), rise = Mathf.Lerp(Rise, WallRises, off / WallWhole), falls = Mathf.Lerp(Falls, WallFalls, off / breaks);
+        float u = Mathf.Clamp01(since < 0f ? 1f + since / rise : 1f - since / falls);
+        return u * u * (3f - 2f * u);
     }
 
-    float Since(Vector2 p, float offshore, double world) => (float)(world - peaks) - Mathf.Max(-offshore, 0f) / Runs - (p - at).magnitude / Along;
-
-    float Share(Vector2 p, float offshore)
+    float Aside(Vector2 p, float offshore)
     {
-        float along = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(radius * Inner, radius, (p - at).magnitude));
-        return along * (offshore > 0f ? 1f - Mathf.SmoothStep(0f, 1f, offshore / Offshore) : 1f);
+        float far = (p - at).sqrMagnitude;
+        return Mathf.Sqrt(offshore > 0f ? Mathf.Max(far - offshore * offshore, 0f) : far);
     }
 
-    public float HeightAt(Vector2 p, float offshore, double world)
+    float Since(Vector2 p, float offshore, double world)
+    {
+        float rolled = Mathf.Clamp(offshore, 0f, breaks);
+        return (float)(world - peaks) + rolled / rolls - Mathf.Max(-offshore, 0f) / Runs - Aside(p, offshore) / Along * (1f - rolled / breaks);
+    }
+
+    static float Goes(float from, float to, float x) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, x));
+
+    float Wide(Vector2 p, float offshore) => Goes(radius * Inner, radius, Aside(p, offshore));
+
+    public float HeightAt(Vector2 p, float offshore, double world, float wave = 0f)
     {
         if (world < Begins || world > Ends) return 0f;
-        float share = Share(p, offshore);
-        return share <= 0f ? 0f : Mathf.Max(0f, high * share * Pulse(Since(p, offshore, world)) - Loses * Mathf.Max(-offshore, 0f)) - share * DrawnBack(world);
+        float wide = Wide(p, offshore);
+        if (wide <= 0f) return 0f;
+        float stands = Mathf.Max(0f, high * wide * Goes(breaks * TakesFrom, breaks * TakesOver, offshore) * Pulse(Since(p, offshore, world), offshore) - Loses * Mathf.Max(-offshore, 0f));
+        return Mathf.Max(stands - Mathf.Max(wave, 0f), 0f) - Mathf.Min(wave, 0f) * Mathf.Clamp01(stands / FillsBy) - wide * Goes(0f, Offshore, offshore) * DrawnBack(world);
     }
 
     public Vector2 FlowAt(Vector2 p, float offshore, Vector2 shoreward, double world)
@@ -121,7 +135,7 @@ public static class SeaLandfall
         return null;
     }
 
-    public static SeaFlood Of(Func<Vector2, float> ground, Vector2 shore, Vector2 from, float deep, float radius, Func<Vector2, double, float> height, double begins, double ends, bool draws = false)
+    public static SeaFlood Of(Func<Vector2, float> ground, Vector2 shore, Vector2 from, float deep, float radius, Func<Vector2, double, float> height, double begins, double ends, bool draws = false, float speed = SeaFlood.Rolls / SeaFlood.RollsShare)
     {
         var back = (from - shore).normalized;
         float far = (from - shore).magnitude, off = 0f;
@@ -135,6 +149,7 @@ public static class SeaLandfall
             if (h <= most) continue;
             (most, when) = (h, t);
         }
-        return new SeaFlood(shore, radius, SeaFlood.HighOf(most), when + off / SeaFlood.Runs, draws ? begins : null);
+        float rolls = Mathf.Max(speed * SeaFlood.RollsShare, SeaFlood.SlowestRoll);
+        return new SeaFlood(shore, radius, SeaFlood.HighOf(most), when + off / rolls, draws ? begins : null, Mathf.Max(off, SeaFlood.NearestBreak), rolls, back);
     }
 }

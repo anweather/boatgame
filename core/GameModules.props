@@ -77,6 +77,7 @@
     <GameModuleFile Include="$(Game)World/LadderPace.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LadderWalk.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LaddersLaid.cs"                                 Module="world" />
+    <GameModuleFile Include="$(Game)World/LampHeld.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/LaneFaces.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/LeafLight.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/LeafSheetsHeld.cs"                              Module="world" />
@@ -1556,6 +1557,7 @@
     <GameModuleFile Include="$(Game)Sky/SunsetBlue.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Swells.cs"                                        Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ThunderSound.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/ToneCurve.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherAhead.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherCells.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherGathered.cs"                               Module="sky" />
@@ -2070,6 +2072,7 @@
     <GameModuleFile Include="$(Game)City/Game/NearIsleMade.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearTold.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearVillageAlive.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/NetFloatsRide.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NewHomeAlive.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NewHomeApart.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NewHomePosts.cs"                            Module="city" />

@@ -379,9 +379,10 @@ Shader "Boat/Sea"
                 float3 p = SeaSurface(input.positionOS.xz, rest.xz, spacing, offset, n, jacobian, bed);
                 float bedUnder = _SeaLevel - bed.x;
                 float ringWhite;
-                p.y += SeaRingWaves(p.xz, bedUnder, n, ringWhite);
+                float ringHigh = SeaRingWaves(p.xz, bedUnder, n, ringWhite);
+                p.y += ringHigh;
+                [branch] if (_SeaFlood.w > 0.0) p.y += SeaFloodOver(p.xz, bed.w, ringHigh, n, ringWhite);
                 jacobian -= 1.4 * ringWhite;
-                [branch] if (_SeaFlood.w > 0.0) p.y += SeaFloodAt(p.xz, bed.w);
                 p.y += WhirlpoolDip(p.xz, n);
                 if (SeaHasWhales()) p.y += SeaWhaleWaves(p.xz, n);
                 n = WorldBentNormal(n, p);

@@ -8,6 +8,7 @@
 #include "../../../Paths/Shaders/TroddenGround.hlsl"
 #include "../../../Look/Shaders/Underfoot.hlsl"
 #endif
+#include "../../../Materials/Shaders/KitLit.hlsl"
 
 float _Grain;
 float _Glow;
@@ -293,7 +294,7 @@ void TestGroundPassFragment(
     InitializeBakedGIData(input, inputData);
 
     surfaceData.occlusion *= CanopyOpen(inputData.positionWS, inputData.normalWS);
-    half4 color = UniversalFragmentPBR(inputData, surfaceData);
+    half4 color = KitLit(inputData, surfaceData, false);
     color.rgb += surfaceData.albedo * CanopyLamps(inputData.positionWS, inputData.normalWS, 0.0);
     color.rgb += TGGlow(inputData, surfaceData.albedo, grass);
     color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);

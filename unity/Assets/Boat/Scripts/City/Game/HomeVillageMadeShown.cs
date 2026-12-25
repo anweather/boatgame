@@ -23,9 +23,11 @@ public static class HomeVillageMadeShown
         KitDrawn.Draw(root, "Homes made again", shapes.homes, false);
         KitDrawn.Draw(root, "Between the homes", shapes.between, false);
         Stands(root, "The tree, the gate, the sail walk and the sail house", shapes.stops);
+        var floats = NetFloatsShown.Begin(root, plan);
         if (shapes.parts != null)
         {
             var weather = HomeVillageWeatherShown.Begin(root, plan, shapes, KitDrawn.Draw(root, "What only a storm changes", shapes.waits, false), Stands(root, "What only a storm changes, and stops one", shapes.waitsAndStops));
+            floats.takenIn = () => weather.Stormy;
             HomeStormHands.Begin(root, plan);
             BoatsAshoreShown.Begin(root, plan, Vector2.zero, HomeVillageParts.Canoes(plan), name => weather.Drawn(HomeVillageParts.CanoeKey(name)), village, () => VillagePeople.Home, b => HomeCast.GrownOf(b.house), () => weather.Stormy);
             VillageWetShown.Begin(root, plan.site.seed, plan.site.middle, (x, z) => plan.Ground(new Vector2(x, z)), shapes.lamps);

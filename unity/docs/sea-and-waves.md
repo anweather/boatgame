@@ -978,6 +978,10 @@ to the sea for whatever floats or wades; `SeaFloodDrawn` hands the one nearest t
 the corners alone, nothing while none runs; the numbers are held together by a test); `SeaFloods` tells whoever has boats
 lying there. Before a called wave the sea draws back from the line, up to 0.9 m within 26 m of it, until the wave comes.
 A storm's own rogues make none. `core/Tests.Integration.Islands/BoatsLeftAshoreTests`. Nobody has seen it in Unity.
+  The wave and its running up are one thing (459): where the shallows begin to take the wave down (`SeaFlood.breaks` metres off the line)
+  the flood takes its highest crest over and rolls it in at `rolls` as a white wall, never lower than what is left of the wave there
+  (`HeightAt`'s `wave`; `SeaFloodOver`); `BoatsLeftAshoreTests.TheWaveComesBreaksAndRunsUpAsOneThing` holds it, `islands great-wave` gives
+  the sea bench a moment of it.
 
 ## A great storm's rogue waves (B163)
 

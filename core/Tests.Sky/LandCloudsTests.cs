@@ -72,9 +72,13 @@ public class LandCloudsTests
             Assert.IsFalse(Over(seed, 30f, 32f).Any, "a rock the air goes round");
             LandCloud hill = Over(seed, 150f, 60f), great = Over(seed, 900f, 220f), warm = Over(seed, 600f, 12f);
             Assert.IsTrue(hill.Any && great.Any && warm.Any, "land high enough, or wide enough, has its sign");
-            Assert.Less(hill.reach, 700f, "a small hill's cloud is a small one");
+            Assert.Less(hill.reach, 360f, "a small hill's cloud is a small one");
             Assert.Greater(great.reach, hill.reach * 1.9f);
             Assert.Greater(great.tops, hill.tops * 1.2f);
+            foreach (var (cloud, radius) in new[] { (hill, 150f), (great, 900f), (warm, 600f), (Over(seed, 90f, 90f), 90f) })
+            {
+                if (cloud.Any) Assert.Less(cloud.reach * LandCloud.SeenWide, 2f * radius, "no wider than its island");
+            }
             Assert.Less(hill.aside.magnitude, 150f, "it stands over its island");
         }
     }

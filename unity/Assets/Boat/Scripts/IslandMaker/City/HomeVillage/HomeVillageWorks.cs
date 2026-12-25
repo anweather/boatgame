@@ -638,7 +638,30 @@ public sealed class HomeVillageWorks : VillageLayer
         StiltParts.Line(r, new Vector3(-1.3f, 1.3f, 47.2f), new Vector3(-4.4f, 0.75f, 47.4f), 0.2f, 0.04f);
         StiltParts.Line(r, new Vector3(1.3f, 1.3f, 44.8f), new Vector3(3.2f, 0.6f, 45f), 0.15f, 0.04f);
         HomeParts.Basket(r, new Vector3(-4.7f, 0.05f, 45.2f), 0.45f, 0.34f, CityLooks.Stockfish, 33);
-        for (int k = 0; k < 7; k++) r.Add(SolidShape.Dome, k % 2 == 0 ? CityLooks.Drift : CityLooks.Saffron, new Vector3(-9f - 1.3f * k, 0.02f, 41f + 0.5f * Mathf.Sin(k * 1.3f)), new Vector3(0.24f, 0.2f, 0.24f), Quaternion.identity);
+        var net = New(NetFloats);
+        for (int k = 0; k < NetFloatsSet; k++) NetFloat(net, k, NetFloatAt(k));
+    }
+
+    public const string NetFloats = "net floats";
+    public const int NetFloatsSet = 7;
+
+    static Vector3 NetFloatAt(int k) => new(-9f - 1.3f * k, 0.02f, 41f + 0.5f * Mathf.Sin(k * 1.3f));
+
+    static void NetFloat(KitRecipe r, int k, Vector3 at) => r.Add(SolidShape.Dome, k % 2 == 0 ? CityLooks.Drift : CityLooks.Saffron, at, new Vector3(0.24f, 0.2f, 0.24f), Quaternion.identity);
+
+    public static List<(KitRecipe recipe, Vector3 rest)> NetFloatsApart(HomeVillagePlan plan)
+    {
+        var w = new HomeVillageWorks(plan, null);
+        w.New(NetFloats);
+        var (_, corner, turn) = w.all[^1];
+        var apart = new List<(KitRecipe, Vector3)>();
+        for (int k = 0; k < NetFloatsSet; k++)
+        {
+            var one = w.New(NetFloats);
+            NetFloat(one, k, Vector3.zero);
+            apart.Add((one, corner + Quaternion.Euler(0f, turn, 0f) * NetFloatAt(k)));
+        }
+        return apart;
     }
 
     void Rests()

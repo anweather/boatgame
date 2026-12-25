@@ -309,6 +309,28 @@ public static class HomeHouseholds
 
     static bool Spins(HomeThing t, Want w) => t.inside && t.kind == ThingKind.SleepingMat && t.variation != 3 && !w.held;
 
+    static readonly Vector2 MealWide = new(0.6f, 0.5f);
+    const float MealApart = 0.12f, MealStep = 0.15f;
+
+    public static Vector2? Eats(HomeVillagePlan plan, HomeHut h)
+    {
+        var usual = new Vector2(h.wide * 0.24f, h.deep * 0.06f);
+        var inside = plan.Inside(h.index);
+        Vector2? best = null;
+        float least = float.MaxValue;
+        for (float x = -h.wide * 0.5f + MealWide.x; x <= h.wide * 0.5f - MealWide.x; x += MealStep)
+            for (float z = -h.deep * 0.5f + MealWide.y; z <= h.deep * 0.5f - MealWide.y; z += MealStep)
+            {
+                var at = new Vector2(x, z);
+                float off = (at - usual).sqrMagnitude;
+                if (off >= least) continue;
+                var meal = new HomeThing { hut = h.index, inside = true, at = h.World(at), half = MealWide, turn = h.doorTo };
+                if (System.Array.Exists(meal.Corners(), c => h.Outside(c) > -WallIn) || inside.Exists(o => o.Overlaps(meal, MealApart) || meal.Overlaps(o, MealApart))) continue;
+                (best, least) = (at, off);
+            }
+        return best;
+    }
+
     public static bool Fits(HomeVillagePlan plan, HomeHut own, HomeThing t)
     {
         var corners = t.Corners();

@@ -50,7 +50,7 @@ public static class HomeInsides
             {
                 float u = i / 6f, v = j / 4f - 0.5f;
                 var p = mid - head * (0.92f - (thrown ? 0.75f : 1.15f) * u) + side * (0.84f * v);
-                return p + Vector3.up * (Mathf.Abs(v) > 0.49f ? 0.02f : 0.075f + 0.02f * KitNoise.Noise(u * 3f + own, v * 6f, 8403) + (thrown ? 0.1f * Mathf.Sin(u * 7f + v * 5f) + 0.08f : 0f));
+                return p + Vector3.up * (Mathf.Abs(v) > 0.49f ? 0.02f : 0.075f + 0.02f * KitNoise.Noise(u * 3f + own, v * 6f, 8403) + (thrown ? 0.03f * Mathf.Sin(u * 7f + v * 5f) + 0.02f : 0f));
             }, cloth, CityLooks.Linen);
             g.Leaf(1, 4, (i, j) => mid - head * (0.92f - (thrown ? 0.75f : 1.15f) + 0.12f * i) + side * (0.84f * (j / 4f - 0.5f)) + Vector3.up * 0.095f, CityLooks.Linen);
             r.Within = true;

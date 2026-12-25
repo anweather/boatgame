@@ -165,6 +165,7 @@ City/Game/LiveVillage.cs
 City/Game/NearCast.cs
 City/Game/NearDays.cs
 City/Game/NearTold.cs
+City/Game/NetFloatsRide.cs
 City/Game/NewHomeApart.cs
 City/Game/NewHomePosts.cs
 City/Game/Nights.cs
@@ -1417,6 +1418,7 @@ Sky/SunsDisc.cs
 Sky/SunsetBlue.cs
 Sky/Swells.cs
 Sky/ThunderSound.cs
+Sky/ToneCurve.cs
 Sky/WindShadow.cs
 Sky/WorldRadius.cs
 Sound/AskedRecipes.cs
@@ -1562,6 +1564,7 @@ World/KeptGround.cs
 World/LadderPace.cs
 World/LadderWalk.cs
 World/LaddersLaid.cs
+World/LampHeld.cs
 World/LaneFaces.cs
 World/LeafLight.cs
 World/LeafSheetsHeld.cs

@@ -8,7 +8,13 @@ public sealed class FloodInSea : ISeaHeightSource
 
     public readonly SeaFlood flood;
 
-    FloodInSea(SeaFlood flood) => this.flood = flood;
+    readonly RingInSea ring;
+
+    FloodInSea(SeaFlood flood, RingInSea ring)
+    {
+        this.flood = flood;
+        this.ring = ring;
+    }
 
     public static void Of(RingInSea ring)
     {
@@ -26,9 +32,9 @@ public sealed class FloodInSea : ISeaHeightSource
         else shore = SeaLandfall.Nearest(Ground, from, RingReach);
         if (shore is not { } at) return;
         double begins = wave.StartTick / (double)wave.TicksPerSecond, ends = Mathf.Min((float)(wave.EndSeconds - begins), Looks) + begins;
-        var flood = SeaLandfall.Of(Ground, at, from, Mathf.Max(1f, ring.ShallowDepth), wave.RunsIn ? RogueWide : RingWide, (p, t) => (float)ring.Rise.HeightAt(p.x, p.y, t), begins, ends, wave.RunsIn);
+        var flood = SeaLandfall.Of(Ground, at, from, Mathf.Max(1f, ring.ShallowDepth), wave.RunsIn ? RogueWide : RingWide, (p, t) => (float)ring.Rise.HeightAt(p.x, p.y, t), begins, ends, wave.RunsIn, (float)wave.PhaseSpeed);
         if (!flood.Any) return;
-        SeaHeightSources.Add(new FloodInSea(flood));
+        SeaHeightSources.Add(new FloodInSea(flood, ring));
         SeaFloods.Told(flood);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "FLOOD comes ashore at ({0:0}, {1:0}), {2:0.0} m high at {3:0.0} s", at.x, at.y, flood.high, flood.peaks));
     }
@@ -42,16 +48,19 @@ public sealed class FloodInSea : ISeaHeightSource
 
     public bool Over(double world) => flood.Over(world);
 
-    public float HeightAt(Vector3 at, double world)
+    bool Reaches(Vector3 at, double world) => world >= flood.Begins && (new Vector2(at.x, at.z) - flood.at).sqrMagnitude <= flood.Reach * flood.Reach;
+
+    public float HeightAt(Vector3 at, double world) => Reaches(at, world) ? Over(at, world, ring.HeightAt(at, world)) : 0f;
+
+    float Over(Vector3 at, double world, float wave)
     {
-        if (world < flood.Begins || (new Vector2(at.x, at.z) - flood.at).sqrMagnitude > flood.radius * flood.radius) return 0f;
         var p = new Vector2(at.x, at.z);
-        return flood.HeightAt(p, Shore(p).offshore, world);
+        return flood.HeightAt(p, Shore(p).offshore, world, wave);
     }
 
     public Vector3 FlowAt(Vector3 at, double world)
     {
-        if (world < flood.Begins || (new Vector2(at.x, at.z) - flood.at).sqrMagnitude > flood.radius * flood.radius) return Vector3.zero;
+        if (!Reaches(at, world)) return Vector3.zero;
         var p = new Vector2(at.x, at.z);
         var (offshore, shoreward) = Shore(p);
         var flow = flood.FlowAt(p, offshore, shoreward, world);
@@ -60,12 +69,13 @@ public sealed class FloodInSea : ISeaHeightSource
 
     public void AddAt(Vector3 at, double world, ref SeaSourceSample sample)
     {
-        sample.height += HeightAt(at, world);
+        if (!Reaches(at, world)) return;
+        sample.height += Over(at, world, sample.height);
         sample.flow += FlowAt(at, world);
     }
 
     public bool Misses(Vector3 least, Vector3 most, double world) =>
-        world < flood.Begins || flood.Over(world) || most.x < flood.at.x - flood.radius || least.x > flood.at.x + flood.radius || most.z < flood.at.y - flood.radius || least.z > flood.at.y + flood.radius;
+        world < flood.Begins || flood.Over(world) || most.x < flood.at.x - flood.Reach || least.x > flood.at.x + flood.Reach || most.z < flood.at.y - flood.Reach || least.z > flood.at.y + flood.Reach;
 
     public bool DrawnRing(double world, out Vector4 place, out Vector4 crest, out Vector4 way, out Vector4 more, out float white)
     {
