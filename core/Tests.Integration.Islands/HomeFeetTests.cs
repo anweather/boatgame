@@ -21,7 +21,7 @@ public class HomeFeetTests
     {
         madeWas = HomeVillageLaid.Made;
         HomeVillageLaid.Made = true;
-        plan = HomeVillageLaid.PlanOf(IslandPlan.Home(1));
+        plan = HomeVillageLaid.PlanOf(IslandPlan.MakeHome(1));
         Assert.IsTrue(plan.layout.made, "the village as the game lays it");
         shapes = HomeVillageShapes.Of(plan, null, false, false);
         feet = new HomeFeet(plan, shapes);

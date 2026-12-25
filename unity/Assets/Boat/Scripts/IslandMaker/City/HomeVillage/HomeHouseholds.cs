@@ -347,7 +347,7 @@ public static class HomeHouseholds
             foreach (var w in plan.ways)
                 if (w.Distance(t.at) < w.wide * 0.5f + WayRoom + Mathf.Max(t.half.x, t.half.y)) return false;
             foreach (var p in plan.pieces)
-                if (p.keep > 0f && p.Outside(t.at) < p.keep + Mathf.Max(t.half.x, t.half.y)) return false;
+                if (p.keep > 0f && !(own.kept && p.kind == HomePieceKind.WalkInHut && t.lean > 0f && t.onWall) && p.Outside(t.at) < p.keep + Mathf.Max(t.half.x, t.half.y)) return false;
             if ((t.at - plan.site.middle).magnitude < HomeVillage.FireRing + 0.5f) return false;
             foreach (var s in plan.shore)
                 if (s.Outside(t.at) < 0.3f + Mathf.Max(t.half.x, t.half.y)) return false;
