@@ -623,6 +623,8 @@ Sea/SeaApart.cs
 Sea/SeaCliffs.cs
 Sea/SeaDangers.cs
 Sea/SeaDrift.cs
+Sea/SeaFlood.cs
+Sea/SeaFloods.cs
 Sea/SeaFromHigh.cs
 Sea/SeaLooks.cs
 Sea/SeaTextures.cs

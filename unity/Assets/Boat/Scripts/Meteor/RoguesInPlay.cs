@@ -40,7 +40,9 @@ public sealed class RoguesInPlay
         }
         var wave = RogueWave.Of(cast, play.Rules, play.Spell.TicksPerSecond);
         var r = play.Rules;
-        SeaHeightSources.Add(new RingInSea(new RingRise(wave), r.RogueShallowShare, Deck(r)));
+        var ring = new RingInSea(new RingRise(wave), r.RogueShallowShare, Deck(r));
+        SeaHeightSources.Add(ring);
+        FloodInSea.Of(ring);
         Raised.Add(wave);
         raisedBy[wave] = (new Vector3((float)cast.FromX, 0f, (float)cast.FromZ), new Vector3((float)cast.AimX, 0f, (float)cast.AimZ), cast.Tick, Meteors.CastSent, 0UL);
         SeaDangers.Put(wave, new SeaDangers.Danger(SeaDangers.Kind.Wave, new Vector2((float)wave.X, (float)wave.Z), (float)wave.DangerReach, wave.EndSeconds));

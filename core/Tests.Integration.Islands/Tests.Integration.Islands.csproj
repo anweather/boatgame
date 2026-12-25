@@ -22,5 +22,6 @@
     <BoatModule Include="people" />
     <BoatModule Include="life" />
     <BoatModule Include="sound" />
+    <BoatModule Include="strike;meteor" Why="a great wave cast at the home village lifts its canoes (BoatsLeftAshoreTests.cs)" />
   </ItemGroup>
 </Project>

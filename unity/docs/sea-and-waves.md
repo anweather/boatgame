@@ -961,6 +961,17 @@ own breaking crests (`Sea.BreakingAt`, `BreakingMany`, `SeaAhead`), with a gale'
 about, so the water a rogue pours aboard is the boats' as a storm crest's is (B286). A resting boat's guard
 (`BoatAfloat.SeaRisesAtMost`) leaves the sources' rise out.
 
+## A great wave's run up the beach (`SeaFlood`)
+
+A wave group dies out to nothing over water shallower than a share of its length, so none of it reached a beach. Where a
+rogue wave called by a charm or a meteor's ring first meets land (`SeaLandfall`) its crest there makes one **flood**
+(`SeaFlood`, plain): up quickly at the line, in over the sand 4.5 m/s later the farther in, lower as it goes, slowly back.
+Under 0.23 m of crest there is none; 3.5 m at the line at most, so the home village's houses stay dry. `FloodInSea` adds it
+to the sea for whatever floats or wades; `SeaFloodDrawn` hands the one nearest the eye to `Sea.shader` (`SeaFlood.hlsl`, at
+the corners alone, nothing while none runs; the numbers are held together by a test); `SeaFloods` tells whoever has boats
+lying there. Before a called wave the sea draws back from the line, up to 0.9 m within 26 m of it, until the wave comes.
+A storm's own rogues make none. `core/Tests.Integration.Islands/BoatsLeftAshoreTests`. Nobody has seen it in Unity.
+
 ## A great storm's rogue waves (B163)
 
 `StormRogues` (`Scripts/Strike/`, the core's) cuts the sea into squares `Cell` (2 km) across and times `Slot` (10 min)

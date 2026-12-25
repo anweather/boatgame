@@ -1499,6 +1499,8 @@
     <GameModuleFile Include="$(Game)Sea/SeaCurrents.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaDangers.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaDrift.cs"                                      Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaFlood.cs"                                      Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaFloods.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaFromHigh.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaGlow.cs"                                       Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaGridsAhead.cs"                                 Module="sea" />
@@ -1879,6 +1881,8 @@
     <GameModuleFile Include="$(Game)City/Game/AboardCost.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/AboardHeard.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/AshoreWay.cs"                               Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/BoatsLeftAshore.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/CanoeHands.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CapCast.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CapFolkWay.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CapTownAlive.cs"                            Module="city" />

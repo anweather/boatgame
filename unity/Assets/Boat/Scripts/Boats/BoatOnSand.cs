@@ -89,6 +89,7 @@ public sealed class BoatOnSand
         var body = boat.Body;
         if (rules.Kinematic && (body.position - rules.At).sqrMagnitude > MovedElsewhere * MovedElsewhere) Forget();
         var sand = Sand(sea);
+        if (held && Floated(sand)) Forget();
         var (people, way) = Hands();
         if (boat.Anchor is { } anchor)
         {
@@ -118,6 +119,14 @@ public sealed class BoatOnSand
         knocks += (ushort)(rules.Knocks - knocksWere);
         thuds += (ushort)(rules.Thuds - thudsWere);
         return rules.Kinematic;
+    }
+
+    public const float AWave = 0.3f, OverHer = 0.1f;
+
+    bool Floated(in PulledUp.Sand sand)
+    {
+        var at = boat.Body.position;
+        return SeaHeightSources.HeightAt(at, GameClock.World) > AWave && sand.sea(Flat(at)) + sand.floats > at.y + OverHer;
     }
 
     static bool SwimmerNear(Vector3 at)

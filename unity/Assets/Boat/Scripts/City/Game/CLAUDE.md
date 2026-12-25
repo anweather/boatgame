@@ -15,6 +15,10 @@ the ordinary islands' homes in play behind `-island-homes`: `HomesInWorld`, `Sma
 `HomesPeople` living `HomesAlive` with `HomesCast`, `HomesTalk` what they say: `unity/docs/islands-and-land.md`, "The ordinary islands' homes in play"). Not its look (`../Look/`),
 its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Measure/`: `CityWalk`, `CityVisit`, `CityChecks`, `PassageHelm`, in `Boat.Measure`).
 
+A great wave and the canoes on the beach: `BoatsLeftAshore` (plain: lifted, turned, carried and left where the water ends, by `Sea/SeaFlood`; then
+somebody grown of the canoe's own house, awake, pulls it home step by step, `CanoeHands`), drawn by `BoatsAshoreShown` for the home village and the near one. The boats at the
+dock and the ordinary islands' boats are not in it. `BoatsLeftAshoreTests`.
+
 The great storm over home (S10, behind `-storm-over-home`): `HomeStorm` its plain state by the clock (what stands, the fire, the wind on a body, the sea), `HomeStormLife` its
 people from the hour of gong and shutters, which is any storm's (`HomeStormFolk`, `HomeStormDue.ruins`) and goes over into the way up the hill, to the evening after, `HomeStormInPlay` the one that joins them to the game (the hooks in `RuinKept`, the Debug rows, the text sent), `HomeStormShown` the
 houses in three states. `HomeStormTests`, `HomeStormLifeTests` (`core/Tests.Integration.Islands/`); `docs/design/studies/after-the-storm/README.md`.

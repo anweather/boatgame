@@ -31,6 +31,7 @@ public sealed class NearVillageShown : MonoBehaviour
     bool pending;
     int laid;
     Transform drawn, solids, raft;
+    readonly Dictionary<string, Transform> canoes = new();
     Light fireLight;
     ParticleSystem flames, licks;
     NearPeople people;
@@ -82,6 +83,13 @@ public sealed class NearVillageShown : MonoBehaviour
         var mesh = new KitMesh();
         mesh.Add(made.raft, new Vector3(-NearIsleFinds.ReefRaft.x, 0f, -NearIsleFinds.ReefRaft.y), Quaternion.identity);
         raft = KitDrawn.Draw(transform, "The gleaners' raft", mesh, false);
+        foreach (var (recipe, corner, turn) in made.canoes)
+        {
+            var own = new KitMesh();
+            own.Add(recipe, corner, Quaternion.Euler(0f, turn, 0f));
+            canoes[recipe.type] = KitDrawn.Draw(transform, recipe.type, own, false);
+        }
+        BoatsAshoreShown.Begin(transform, made.plan, new Vector2(at.x, at.z), NearIsleMade.Canoes(made.plan), name => canoes.TryGetValue(name, out var c) ? c : null, solids, () => people != null && people.Now != null ? (people.Now, people.Time) : default, b => NearCast.GrownOf(b.house), () => false);
         if (bodies == null) return;
         var go = new GameObject("Near village's people");
         go.SetActive(false);
@@ -115,6 +123,8 @@ public sealed class NearVillageShown : MonoBehaviour
     {
         if (drawn != null && drawn.gameObject.activeSelf != show) drawn.gameObject.SetActive(show);
         if (raft != null && raft.gameObject.activeSelf != show) raft.gameObject.SetActive(show);
+        foreach (var c in canoes.Values)
+            if (c.gameObject.activeSelf != show) c.gameObject.SetActive(show);
     }
 
     void Update()

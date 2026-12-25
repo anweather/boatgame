@@ -81,6 +81,7 @@ public class Meteors : MonoBehaviour
         if (Instance == this) Instance = null;
         waves.Clear();
         SeaHeightSources.Clear();
+        SeaFloods.Clear();
         SeaHeightSources.Draw(GameClock.World);
     }
 
@@ -249,6 +250,8 @@ public class Meteors : MonoBehaviour
         waves.Step(world);
         SeaHeightSources.DropOver(world);
         SeaHeightSources.Draw(world);
+        var eye = Camera.main;
+        SeaFloodDrawn.Draw(world, eye != null ? new Vector2(eye.transform.position.x, eye.transform.position.z) : Vector2.zero);
     }
 
     void DropRocks()
@@ -323,7 +326,12 @@ public class Meteors : MonoBehaviour
             if (struck != null) at = new Vector3(at.x, struck.transform.TransformPoint(new Vector3(0f, MastLightning.DeckOf(struck.design), 0f)).y, at.z);
         }
         unseen.Add((strike, at));
-        if (strike.Wave != null) SeaHeightSources.Add(new RingInSea(new RingRise(strike.Wave), Play.Rules.WaveShallowShare));
+        if (strike.Wave != null)
+        {
+            var ring = new RingInSea(new RingRise(strike.Wave), Play.Rules.WaveShallowShare);
+            SeaHeightSources.Add(ring);
+            FloodInSea.Of(ring);
+        }
         if (strike.On == StrikeOn.Sea) IceStrikes.Landed((float)strike.X, (float)strike.Z, (float)strike.BurstRadius, strike.LandsAt / Play.Spell.TicksPerSecond);
         foreach (var hit in strike.Boats)
         {
