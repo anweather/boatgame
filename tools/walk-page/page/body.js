@@ -231,7 +231,7 @@ export class Body {
     OwnWalk$.Gives(n, own, dt);
     OwnSwim$.Eases(n, own, this.swam !== this.swims, dt);
     this.swam = this.swims;
-    OwnRest$.Lowers(n, own, n.eyesHigh, false, 0, dt);
+    OwnRest$.Lowers(n, own, n.eyesHigh, false, 0, dt, 1);
     return n.eyesHigh - own.lowered + (this.swims ? SailorSums$.Afloat(own.under > OwnSwim$.Dived, own.stroke) : OwnWalk$.Eyes(n, own)) + own.eyesOff;
   }
 

@@ -2,7 +2,7 @@
 // A scripted player at home and over the islands in the built game (-home-try, HomeTried and ScriptedPlayer say what a line can ask): a try file's lines are done one at a time, what came of each is printed, the pictures, films and traces lie beside it. Everything new is on, as everybody plays it. It takes the graphics lock.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { here, normalGame, startGame, stopGames, toolSaves } from '../../lib/machine.mjs';
+import { here, normalGame, playing, startGame, stopGames, toolSaves } from '../../lib/machine.mjs';
 import { take } from '../../lib/lock.mjs';
 
 const usage = 'node tools/measure/land/home-try.mjs <try file> <folder> [--size 2560x1440] [--minutes 12] [--hour 12] [--build <Boat.exe>] [--all] [-- <the game\'s own flags>]';
@@ -24,7 +24,7 @@ rmSync(saves, { recursive: true, force: true });
 mkdirSync(saves, { recursive: true });
 
 await take('home-try.mjs');
-const child = startGame([normalGame, '-aboard', '-home-try', file, '-start-hour', hour, '-save-folder', saves, '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0', ...own], { game });
+const child = startGame(playing(normalGame, ['-aboard', '-home-try', file, '-start-hour', hour, '-save-folder', saves, '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0', ...own]), { game });
 const began = Date.now();
 while (Date.now() - began < minutes * 60000 && child.exitCode === null) await new Promise((r) => setTimeout(r, 500));
 if (child.exitCode === null) console.log(`stopped after ${minutes} minutes`);
