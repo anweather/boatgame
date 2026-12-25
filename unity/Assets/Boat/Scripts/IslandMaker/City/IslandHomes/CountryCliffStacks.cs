@@ -13,7 +13,7 @@ public sealed partial class CountryCliff
 
     static void Stacked(Grown g, int seed, float mid, float half, float z0, float z1, float front, float back, int courses, float lean, int birds, bool capped = true, float shoulder = float.NaN)
     {
-        float High(int i) => Mathf.Lerp(front, back, Mathf.Pow(Mathf.Sin(Mathf.PI * i / Around), 0.8f)) * (0.95f + 0.1f * U(seed, i / 2, 11311));
+        float High(int i) => Mathf.Lerp(front, back, Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * i / Around)), 0.8f)) * (0.95f + 0.1f * U(seed, i / 2, 11311));
         float Grow(int j) => -lean * j + 0.12f * (U(seed, j, 11313) - 0.5f);
         Vector3 P(int i, int j, bool top)
         {
