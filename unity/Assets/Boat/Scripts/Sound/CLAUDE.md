@@ -84,6 +84,10 @@ levels, places, the sea, hands and feet, the living of towns, what was silent) p
   heard it for two minutes). A bank is read by `BankReader`, a piece a frame. Never `Noise.Clip`, `Resources.Load` or a mix on the main thread.
 - **How loud:** its group's line in `Truly`; a volume set by hand is multiplied by `NewSounds.Unlifted`.
 - **What gives way** when all forty voices are busy: `WhichPlays.Matters`: what one is doing last, then what warns, the crowd, its work, birds, an echo first.
+- **Nothing stops or drops in one step** (the user, 2026-12-24: "the sound cutting out"): what stands between the ears and a sound shades it by the way round it
+  (`WayRound`, eased; a crate or a log took 12 dB off the surf at once before, 134 times in ten minutes on the first island), a wood gone out of reach dies away before
+  the next is heard (`Groves.Leaves`), and a short sound is never laid into a clip still playing while another is free (`ClipsRound`).
+  `core/Tests.Integration.Islands/NothingCutsOutTests` walks the first island for ten minutes and lists every fall of 12 dB in a tenth of a second.
 - **What is dulled:** all that is placed, by `EarsHeard`; what goes all round says so (`Voice.bed`); the boat one stands on is not walled off from itself.
 - **Two of a kind:** a town's own recordings keep what no person makes and its crowd, the living has the rest (`TownOrLiving`). On land the open sea is a quarter
   as loud, for the surf is there. Crickets are many and none for long (`NightSingers`). A small surf has no rumble and falls off sooner (`SurfHeard.LowCut`, `SteepBy`).

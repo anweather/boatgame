@@ -10,7 +10,7 @@ public static class OneShots
     static readonly (float seconds, int many)[] sizes = OneShotSizes.All;
     static AudioClip[][] rings;
     static float[][] silent;
-    static int[] next;
+    static ClipsRound round;
 
     static readonly Dictionary<string, HeldSamples> kept = new();
     static readonly Queue<string> order = new();
@@ -22,7 +22,7 @@ public static class OneShots
         if (rings != null && rings[0][0] != null) return;
         rings = new AudioClip[sizes.Length][];
         silent = new float[sizes.Length][];
-        next = new int[sizes.Length];
+        round = new ClipsRound(sizes);
         for (int s = 0; s < sizes.Length; s++)
         {
             silent[s] = new float[(int)(sizes[s].seconds * Noise.Rate)];
@@ -51,15 +51,30 @@ public static class OneShots
         MakeRings();
     }
 
-    static AudioClip Laid(int samples, Action<float[]> lay)
+    public static void Keeps(AudioClip clip, float late, float pitch)
+    {
+        if (rings == null) return;
+        for (int s = 0; s < rings.Length; s++)
+        {
+            int i = Array.IndexOf(rings[s], clip);
+            if (i >= 0) round.Plays((s, i), GameClock.RealSeconds + late + Lasts(clip.length, pitch));
+        }
+    }
+
+    static double Lasts(float seconds, float pitch) => seconds / Mathf.Clamp(pitch * SlowestJig, 0.3f, 2.5f) + 0.1;
+
+    const float SlowestJig = 0.9f;
+
+    static AudioClip Laid(int samples, Action<float[]> lay, float pitch, float late)
     {
         MakeRings();
-        int s = 0;
-        while (s < sizes.Length - 1 && silent[s].Length < samples) s++;
+        var at = round.Next(samples / (double)Noise.Rate, GameClock.RealSeconds);
+        round.Begins(at, GameClock.RealSeconds + late + Lasts(samples / (float)Noise.Rate, pitch));
+        var (s, i) = at;
         var into = silent[s];
         Array.Clear(into, 0, into.Length);
         lay(into);
-        var clip = rings[s][next[s]++ % rings[s].Length];
+        var clip = rings[s][i];
         clip.SetData(into, 0);
         Voices.Changed(clip);
         return clip;
@@ -71,7 +86,7 @@ public static class OneShots
     public static void Play(string group, int samples, Action<float[]> lay, Vector3? at, float volume, float pitch, float near, float far, int matter = HeardHere.Usual, float late = 0f, float degreesWide = 0f)
     {
         if (Unheard(group, at, volume, near, far)) return;
-        Voices.Play(group, Laid(samples, lay), at, volume, pitch, near, far, matter, late, degreesWide);
+        Voices.Play(group, Laid(samples, lay, pitch, late), at, volume, pitch, near, far, matter, late, degreesWide);
     }
 
     public static void Play(string group, HeldSamples bank, int from, int length, Vector3? at, float volume, float pitch, float near, float far, int matter = HeardHere.Usual, float late = 0f, float degreesWide = 0f)

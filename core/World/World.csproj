@@ -888,6 +888,8 @@
     <Compile Include="$(Game)Sound/EarWants.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/EchoBack.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/Farness.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/WayRound.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/ClipsRound.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/Groves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/PlacePieces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/PlaceParts.cs" Link="Game/%(Filename)%(Extension)" />

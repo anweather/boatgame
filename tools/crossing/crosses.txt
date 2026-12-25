@@ -665,6 +665,7 @@ Sound/BeastRecipes.cs
 Sound/BoatFelt.cs
 Sound/BodyHeard.cs
 Sound/CliffRecipes.cs
+Sound/ClipsRound.cs
 Sound/DeedRecipes.cs
 Sound/EarLevels.cs
 Sound/EarPath.cs
@@ -708,6 +709,7 @@ Sound/TouchPieces.cs
 Sound/Touches.cs
 Sound/TownOrLiving.cs
 Sound/WalkersHeard.cs
+Sound/WayRound.cs
 Sound/WhaleRecipes.cs
 Sound/WhichPlays.cs
 Sound/WoodRecipes.cs

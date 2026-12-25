@@ -7,8 +7,8 @@ public class EarPathPlayed : MonoBehaviour
     public float near, far, steep = 1f;
     public Voice voice;
     public AudioSource source;
-    public float longer, longerWanted;
-    public bool walled, shot, echoed, ofTheBoat;
+    public float longer, longerWanted, round, roundWanted;
+    public bool shot, echoed, ofTheBoat;
     public EarWant echo;
     public AllRound bed;
 
