@@ -64,3 +64,20 @@
 | **ask, "needs to be fixed"** | Flying is fast over the sea and slow over land | the islands have grown: as fast over land, well above the ground |
 | look | The Valley Island's beach is too steep | wants a gentler slope |
 | backlog, the user's word | The Valley Island's river: "no work at all"; improve rivers a lot | its own task |
+
+## Ninth note, with two recordings (flying about, 22:13 to 22:17)
+
+> Okay, I managed to record the storm cloud with like this snow effect that's happening on it. I'm not quite sure why, but I got a recording of it. I'm also going to catch a couple other cloud recording issues that I'm observing. Like here's one that a cloud looks like it has horizontal stripes on it that I'm looking at right now. Some other clouds in the distance that have them as well. Yeah, a lot of the cumulus clouds seem to have like this horizontal striping that's going on. Let me go down lower and see if it's still happening. Yeah, even at ocean level, I'm still seeing the similar striping on those clouds. And then the flickery snow pattern on the big storm clouds. There's some like weird clouds that are low to some islands too. [...] It's like these islands just have their own little personal clouds over them. I'm not sure why we have that going on, but we should try to figure that out. [...] 1:13. Very small little island, giant cloud above the island. Don't know why there's a cloud above this island. Some really cool mist effects happening. [...] 140 or so. When the water comes up on the beach, it actually comes up in patches that are disconnected, which is a little bit strange. There's some squareness and some like texture line problems as well on this little island that I'm looking at. It looks like a hole in the map. I'm not sure what that's all about, but I can go into it and go into the island, which is a little strange. I just did that about 2:10 in the recording. [...] there's like some broken textures in the clouds if I look up again, like a snow pattern it looks like, so it might just be one shader that's causing this. This isn't a storm cloud this time, it's about 2:35 on the recording.
+
+The recordings (2560x1440, 60 a second) lie on the PC in the user's Videos\Captures, "Boat 2026-12-24 22-13-14.mp4" (27 s) and "22-14-11.mp4" (180 s). Frames at full size: `play-notes/clouds.jpg` (the storm twice 0.2 s apart; stripes at 0:03 and 0:20; snow overhead at 2:36), `play-notes/hole.jpg` (1:49 and 2:07).
+
+| | What | What the frames show |
+|---|---|---|
+| **fault, first** | Snow in clouds, storm or not | grains and a regular screen of dots wherever a cloud is thin or at its edge, different from frame to frame |
+| **fault, first** | Fair heaps striped across | even, level bands, most in the upper half of a heap, at sea level too |
+| | both | guess, not proved: one cause, the march through the cloud takes steps too long for the fluff; the bands are the steps, the snow is the shift of each ray's start. The heaps' march was made cheaper on 24 December (b48cf54a7, "the same picture to the bit" by the bench): look there first |
+| **fault, first** | A hole in a small island, a square of ground gone; one can go in and see the sea and sky through it | beside the broken cliff's dark stones: the ground was taken out for a cliff that is not there, most likely. Second hole beside it on the beach |
+| fault | Thin dark dotted lines over the ground of the same island | seams between squares of ground |
+| fault | The wash comes up the beach in patches that do not hang together | |
+| look | Every small island has a small flat cloud of its own, all alike; a tiny one has a giant | meant as a sign of land, but all of one shape: only for islands high enough, and no two alike |
+| **good** | "Really cool mist effects" | keep |
