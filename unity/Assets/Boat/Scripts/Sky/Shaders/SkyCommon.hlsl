@@ -96,7 +96,7 @@ static const float MarchEnds = 0.01;
 static const int EmptyBeforeStriding = 4;
 static const float EmptyStride = 3.0;
 static const float EmptyStrideMost = 250.0;
-static const float TiredSteps = 12.0, LooksFromAbove = 2.5;
+static const float TiredSteps = 6.0, LooksFromAbove = 2.5;
 
 float Rescale(float v, float lo, float hi, float a, float b) { return a + (v - lo) / max(hi - lo, 1e-4) * (b - a); }
 

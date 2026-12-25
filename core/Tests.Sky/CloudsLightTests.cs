@@ -72,8 +72,8 @@ public class CloudsLightTests
             (CloudsLight.Asked, CloudsLight.Chosen) = (false, false);
             Assert.That(CloudsLight.ReflectedStepsMost(0.35f), Is.Zero, "the full clouds are marched to their end in the reflection too");
             CloudsLight.Chosen = true;
-            Assert.That(CloudsLight.ReflectedStepsMost(0.35f), Is.EqualTo(CloudsLight.StepsMost / 2f).Within(1e-3f), "steps twice as long, half as many");
-            Assert.That(CloudsLight.ReflectedStepsMost(CloudsLight.StepScale), Is.EqualTo(CloudsLight.StepsMost).Within(1e-3f));
+            Assert.That(CloudsLight.ReflectedStepsMost(0.35f), Is.EqualTo(CloudsLight.ReflectedMost / 2f).Within(1e-3f), "steps twice as long, half as many");
+            Assert.That(CloudsLight.ReflectedStepsMost(CloudsLight.StepScale), Is.EqualTo(CloudsLight.ReflectedMost).Within(1e-3f));
         }
         finally
         {
