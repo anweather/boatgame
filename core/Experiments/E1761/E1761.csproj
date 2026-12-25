@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1761</AssemblyName>
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Tests/**" />
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../E1760/*.cs" Exclude="../E1760/Program.cs" LinkBase="Shared" />
+    <Compile Include="../E1661/Rays.cs;../E1661/Picture.cs;../E1661/Glow.cs;../E1625/Shaping.cs;../E1759/OneRock.cs;../E1759/OneRockLaid.cs;../E1759/RockOff.cs;../E1759/FewerFaces.cs" LinkBase="Shared" />
+  </ItemGroup>
+</Project>
