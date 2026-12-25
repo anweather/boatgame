@@ -878,8 +878,7 @@ public class Castaway : MonoBehaviour
         b.Body.rotation = turned;
         b.transform.SetPositionAndRotation(at, turned);
         b.Jump(at, turned);
-        b.Body.linearVelocity = Vector3.zero;
-        b.Body.angularVelocity = Vector3.zero;
+        if (!b.Body.isKinematic) b.Body.linearVelocity = b.Body.angularVelocity = Vector3.zero;
         b.Jumped();
         b.SetSails(0f);
         Jumps++;

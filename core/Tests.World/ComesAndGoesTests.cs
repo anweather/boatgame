@@ -42,6 +42,57 @@ public class ComesAndGoesTests
         Assert.IsTrue(city.Step(ComesAndGoes.Comes - 100f, Frame));
     }
 
+    sealed class Read
+    {
+        public bool whole = true;
+    }
+
+    static void Until(System.Func<bool> so, System.Action step)
+    {
+        for (int i = 0; i < 2000 && !so(); i++)
+        {
+            step();
+            System.Threading.Thread.Sleep(1);
+        }
+        Assert.IsTrue(so());
+    }
+
+    [Test]
+    public void ATownIsWholeWhileSomebodyIsNearAndLightOnceEverybodyHasGone([Values(true, false)] bool beginsThere)
+    {
+        int opened = 0;
+        var town = new ReadWhileNear<Read>(() => { System.Threading.Interlocked.Increment(ref opened); return new Read(); }, r => { r.whole = false; return r; }, beginsThere);
+        Assert.AreEqual(beginsThere, town.First.whole);
+        Until(() => town.Now != null, () => town.Step(false));
+        for (int i = 0; i < 20; i++) town.Step(false);
+        Assert.AreEqual((1, beginsThere), (opened, town.Whole));
+        for (int times = 0; times < 3; times++)
+        {
+            Until(() => town.Whole, () => town.Step(true));
+            Assert.IsTrue(town.Now.whole);
+            for (int i = 0; i < 20; i++) town.Step(true);
+            Assert.AreEqual(times + (beginsThere ? 1 : 2), opened, "read once a coming");
+            var was = town.Now;
+            town.LetGo();
+            town.LetGo();
+            Assert.IsFalse(was.whole || town.Whole);
+            Assert.AreSame(was, town.Now, "what one asks of it from afar is still there");
+        }
+    }
+
+    [Test]
+    public void ATownLetGoWhileItIsReadIsLightWhenItComes()
+    {
+        var gate = new System.Threading.ManualResetEventSlim();
+        var town = new ReadWhileNear<Read>(() => { gate.Wait(); return new Read(); }, r => { r.whole = false; return r; }, true);
+        town.LetGo();
+        gate.Set();
+        Until(() => town.Now != null, () => town.Step(false));
+        Assert.IsFalse(town.Now.whole || town.Whole);
+        Until(() => town.Whole, () => town.Step(true));
+        Assert.IsTrue(town.Now.whole);
+    }
+
     [Test]
     public void ItIsMeasuredRoundTheWorld() => Assert.Less(ComesAndGoes.Off(new Vector3(World.West + 200f, 0f, 0f), new Vector3(World.East - 200f, 50f, 0f)), 401f);
 

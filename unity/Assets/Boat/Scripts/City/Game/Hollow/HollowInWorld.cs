@@ -288,7 +288,8 @@ public sealed class HollowInWorld : MonoBehaviour
         var toSun = dark?.thrown?.Invoke() is { } falls ? falls.toSun : sun != null ? -sun.transform.forward : Vector3.up;
         sunIn = dark != null ? dark.beam.Open(toSun) : 0f;
         sunAt = sunIn > 0f ? dark.beam.Spot(toSun, HollowPlan.MarketHigh) : null;
-        laid.Shades(sunAt);
+        var torch = DarkPlaces.Now.shadowed >= 0 ? DarkPlaces.Now.torch : Vector4.zero;
+        laid.Shades(sunAt, torch - new Vector4(Middle.x, Middle.y, Middle.z) * (torch.w > 0f ? 1f : 0f));
         if (Mathf.Abs(now - burns) < 0.01f) return;
         burns = now;
         CanopyLight.Burn(burns, 0f, Color.black, 0f);

@@ -118,13 +118,17 @@ public sealed class WaysInWorld : MonoBehaviour
     {
         Instance = this;
         transform.position = Middle;
+        Awaits();
     }
+
+    static void Awaits() => CavesHere.Await(new WaysHere(Ways, Middle, () => GameClock.World));
 
     void OnDestroy()
     {
         if (Instance != this) return;
         Instance = null;
         GivesBack();
+        CavesHere.Await(null);
     }
 
     void GivesBack()
@@ -138,6 +142,7 @@ public sealed class WaysInWorld : MonoBehaviour
 
     void LetGo()
     {
+        Awaits();
         GivesBack();
         Debug.Log("HOLLOW WAYS let go: everybody is far from them");
     }
@@ -239,6 +244,7 @@ public sealed class WaysInWorld : MonoBehaviour
             if (more && laying.Current == 6) return;
             if (more) continue;
             laying = null;
+            CavesHere.Await(null);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "HOLLOW WAYS laid in {0:0.0} s, {1} solids, the longest step {2:0.0} ms", GameClock.RealFrameTime - laidFrom, laid.Solids, longest * 1000.0));
             return;
         }

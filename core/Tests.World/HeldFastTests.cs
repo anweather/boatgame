@@ -5,7 +5,7 @@ using UnityEngine;
 // Whoever is held fast gets free again (HeldFast, FirmPlaces, SetFree), a test for each sentence of the rule: ten seconds of one's own trying, four clearly different directions, two jumps, not half a metre away; who is not held fast; and where one is set back.
 public class HeldFastTests
 {
-    const float Dt = 1f / 30f, Pace = 2.4f;
+    const float Dt = 1f / 30f, WalkPace = 2.4f;
 
     static readonly Vector3 Pit = new(9f, -1f, 0f);
     static readonly Func<Vector3, bool> Anywhere = _ => true;
@@ -19,7 +19,7 @@ public class HeldFastTests
         for (int k = 0; k * Dt < seconds; k++)
         {
             float t = k * Dt;
-            var tries = new Tries { at = at?.Invoke(t) ?? Pit, wished = pushes == null || pushes(t) ? Way(turned(t)) * (Pace * Dt) : Vector3.zero, jumps = jumps(t), rests = true, apart = apart != null && apart(t) };
+            var tries = new Tries { at = at?.Invoke(t) ?? Pit, wished = pushes == null || pushes(t) ? Way(turned(t)) * (WalkPace * Dt) : Vector3.zero, jumps = jumps(t), rests = true, apart = apart != null && apart(t) };
             if (held.Step(tries, Dt)) return t + Dt;
         }
         return null;
@@ -66,7 +66,7 @@ public class HeldFastTests
     public void WhoStepsAboutOnTheSpotIsNotHeldFast()
     {
         var at = Pit;
-        Assert.IsNull(HeldAfter(120f, t => Mathf.Floor(t * 8f) * 90f, Twice, t => at += Way(Mathf.Floor(t * 8f) * 90f) * (Pace * Dt)));
+        Assert.IsNull(HeldAfter(120f, t => Mathf.Floor(t * 8f) * 90f, Twice, t => at += Way(Mathf.Floor(t * 8f) * 90f) * (WalkPace * Dt)));
     }
 
     [Test]
@@ -90,7 +90,7 @@ public class HeldFastTests
             while (at != line[k])
             {
                 var was = at;
-                at = Vector3.MoveTowards(at, line[k], Pace * Dt);
+                at = Vector3.MoveTowards(at, line[k], WalkPace * Dt);
                 firm.Step(new Tries { at = at, wished = at - was, rests = true });
             }
     }
@@ -123,7 +123,7 @@ public class HeldFastTests
         for (int k = 0; k * Dt < seconds; k++)
         {
             float t = k * Dt;
-            bool back = free.Step(new Tries { at = at, wished = Way(FourWays(t)) * (Pace * Dt), jumps = Twice(t % 7f), rests = true }, stands, Dt, out var to);
+            bool back = free.Step(new Tries { at = at, wished = Way(FourWays(t)) * (WalkPace * Dt), jumps = Twice(t % 7f), rests = true }, stands, Dt, out var to);
             darkest = Mathf.Max(darkest, free.Dark);
             if (back) return (to, t, darkest);
             Assert.AreEqual(at, to);
@@ -134,7 +134,7 @@ public class HeldFastTests
     static SetFree WalkedTo(Vector3 pit)
     {
         var free = new SetFree();
-        for (var at = Vector3.zero; at.x < pit.x - 0.2f; at += Vector3.right * (Pace * Dt)) free.Step(new Tries { at = at, wished = Vector3.right * (Pace * Dt), rests = true }, Anywhere, Dt, out _);
+        for (var at = Vector3.zero; at.x < pit.x - 0.2f; at += Vector3.right * (WalkPace * Dt)) free.Step(new Tries { at = at, wished = Vector3.right * (WalkPace * Dt), rests = true }, Anywhere, Dt, out _);
         return free;
     }
 
@@ -185,9 +185,9 @@ public class HeldFastTests
     public void WhoGotAwayUnderTheGreyIsLeftWhereTheyAre()
     {
         var free = WalkedTo(Pit);
-        for (int k = 0; !free.Falls; k++) free.Step(new Tries { at = Pit, wished = Way(FourWays(k * Dt)) * (Pace * Dt), jumps = Twice(k * Dt), rests = true }, Anywhere, Dt, out _);
+        for (int k = 0; !free.Falls; k++) free.Step(new Tries { at = Pit, wished = Way(FourWays(k * Dt)) * (WalkPace * Dt), jumps = Twice(k * Dt), rests = true }, Anywhere, Dt, out _);
         while (free.Falls) Assert.IsFalse(free.Step(new Tries { at = Pit, apart = true }, Anywhere, Dt, out _), "they climbed a ladder");
-        for (int k = 0; !free.Falls; k++) free.Step(new Tries { at = Pit, wished = Way(FourWays(k * Dt)) * (Pace * Dt), jumps = Twice(k * Dt), rests = true }, Anywhere, Dt, out _);
+        for (int k = 0; !free.Falls; k++) free.Step(new Tries { at = Pit, wished = Way(FourWays(k * Dt)) * (WalkPace * Dt), jumps = Twice(k * Dt), rests = true }, Anywhere, Dt, out _);
         while (free.Falls) Assert.IsFalse(free.Step(new Tries { at = Pit + Vector3.right, rests = true }, Anywhere, Dt, out _), "they found the way out");
     }
 }

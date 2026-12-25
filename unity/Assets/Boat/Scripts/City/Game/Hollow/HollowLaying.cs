@@ -9,6 +9,10 @@ public static class HollowLaying
     public const int FolkInAPart = 16;
     public const float WadesTo = 0.9f, ShadesTo = 45f;
 
+    public static bool SunShades(Vector3 at, Vector3? spot) => spot is { } s && new Vector2(at.x - s.x, at.z - s.z).magnitude < ShadesTo;
+
+    public static bool FolkShade(Vector3 low, Vector3 high, Vector3? spot, Vector4 torch) => SunShades((low + high) * 0.5f, spot) || torch.w > 0f && DeepPicked.Off(torch, low, high) < torch.w;
+
     static readonly Vector3 Alone = new(3300f, 60f, 31300f);
     public static readonly Vector3 Begins = new(-120.6f, 30f, -87f);
     public static readonly Vector3 OnTheLedge = new(-105.4f, 30f, -57.4f);
@@ -34,13 +38,7 @@ public static class HollowLaying
         return Mathf.Min(Mathf.Lerp(1f, LidsDown, night), Mathf.Lerp(1f, InTheLight, noon));
     }
 
-    public static IReadOnlyList<TownPerson>[] Parted(IReadOnlyList<TownPerson> folk)
-    {
-        var parts = new List<IReadOnlyList<TownPerson>> { folk.Where(p => p.Walks).ToArray() };
-        foreach (var cell in folk.Where(p => !p.Walks).GroupBy(p => (Mathf.FloorToInt(p.who.at.x / FolkCell), Mathf.FloorToInt(p.who.at.z / FolkCell))).OrderBy(g => g.Key.Item1).ThenBy(g => g.Key.Item2))
-            foreach (var part in cell.Select((p, i) => (p, i)).GroupBy(c => c.i / FolkInAPart)) parts.Add(part.Select(c => c.p).ToArray());
-        return parts.ToArray();
-    }
+    public static IReadOnlyList<TownPerson>[] Parted(IReadOnlyList<TownPerson> folk) => TownFolkMade.ByPlace(folk, FolkCell, float.PositiveInfinity, FolkInAPart);
 
     public static PlaceHour FolkAt(float hour)
     {

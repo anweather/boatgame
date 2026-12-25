@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The people of a kept town at one hour drawn (TownFolkMade): those who stand, sit and work as one mesh, and each who walks (TownStroll) as twelve steps of one stride, the step shown by how far they have gone; everybody of one dress shares its twelve meshes. All in one material, coloured from the hour's own small palette. Whoever stands is met by a body, and a walker waits for the one player in their way. Where people talk (Talks), whoever is spoken with is lifted out of the one mesh and drawn alone, turned to who they speak with and, if asked, with a hand held out, and laid back into it afterwards; one who walks stands still meanwhile.
+// The people of a kept town at one hour drawn (TownFolkMade): those who stand, sit and work as one mesh, and each who walks (TownStroll) as twelve steps of one stride, the step shown by how far they have gone; everybody of one dress shares its twelve meshes. All in one material, coloured from the hour's own small palette. Whoever stands is met by a body, and a walker waits for the one player in their way. Where people talk (Talks), whoever is spoken with is lifted out of the one mesh and drawn alone, turned to who they speak with and, if asked, with a hand held out, and laid back into it afterwards; one who walks stands still meanwhile. Where a place says who may throw a shade (shades), nobody does until Shade has asked it.
 public sealed class TownFolkShown : MonoBehaviour
 {
     static readonly int LookId = Shader.PropertyToID("_BaseMap");
@@ -37,11 +37,14 @@ public sealed class TownFolkShown : MonoBehaviour
     readonly List<Object> made = new();
     readonly Dictionary<int, Lifted> lifted = new();
     readonly List<int> laidBack = new();
+    readonly List<MeshRenderer> bodies = new();
     TownFolkMade folk;
     System.Func<PlacePerson, bool, int> ids;
     Mesh all;
     FolkSolid solid;
     Material cloth;
+
+    public System.Func<Bounds, bool> shades;
 
     public void Feet(List<Vector3> into, List<Vector3> heading)
     {
@@ -110,6 +113,7 @@ public sealed class TownFolkShown : MonoBehaviour
             lifted.Remove(number);
             foreach (var m in new[] { one.own, one.handOut })
                 if (m != null && made.Remove(m)) Destroy(m);
+            bodies.Remove(one.at.GetComponent<MeshRenderer>());
             Destroy(one.at.gameObject);
         }
         all.SetTriangles(Left(), 0, false);
@@ -158,9 +162,21 @@ public sealed class TownFolkShown : MonoBehaviour
     {
         var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
         go.transform.SetParent(transform, false);
-        go.GetComponent<MeshRenderer>().sharedMaterial = cloth;
+        var body = go.GetComponent<MeshRenderer>();
+        body.sharedMaterial = cloth;
+        if (shades != null) body.shadowCastingMode = ShadowCastingMode.Off;
+        bodies.Add(body);
         filter = go.GetComponent<MeshFilter>();
         return go.transform;
+    }
+
+    public void Shade()
+    {
+        foreach (var body in bodies)
+        {
+            var mode = shades(body.bounds) ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            if (body.shadowCastingMode != mode) body.shadowCastingMode = mode;
+        }
     }
 
     Mesh Meshed(TownFolkMade.Shape shape, bool changes = false)

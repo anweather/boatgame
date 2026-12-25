@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Any kept town (TownKept) laid in the played world a little each frame, the nearest first: its ground in pieces in the test ground's own look, what a body meets of each cell a collider cooked off the main thread, each cell of its shapes by distance, looks of one sheen in one draw (TownLot; whole with its straw fringed, then bare; its rooms' insides only near; its plain shapes in one draw; its skyline), what glows told how brightly by the place's own numbers, its people by the hour, the grass round the eye, its stones and trees; its lamps, lids and nearest rooms handed to the shaders. It stands with the place's own corner at this transform, the place's sea at the world's.
+// Any kept town (TownKept) laid in the played world a little each frame, the nearest first: its ground in pieces in the test ground's own look, what a body meets of each cell a collider cooked off the main thread, each cell of its shapes by distance, looks of one sheen in one draw (TownLot; whole with its straw fringed, then bare; its rooms' insides only near; its plain shapes in one draw; its skyline), what glows told how brightly by the place's own numbers, its people by the hour, in parts by where they stand so that the sun's shade is asked only for those near, the grass round the eye, its stones and trees; its lamps, lids and nearest rooms handed to the shaders. It stands with the place's own corner at this transform, the place's sea at the world's.
 public sealed class TownLaid : MonoBehaviour
 {
     public const float NearTo = 110f, FringeTo = 70f, RoomsTo = 62f, GroundNearTo = 90f, GroundFarTo = 2600f;
@@ -14,7 +14,7 @@ public sealed class TownLaid : MonoBehaviour
     [System.NonSerialized] public IReadOnlyDictionary<string, Color> colours;
 
     readonly TownDrawn shapes = new();
-    TownFolkShown[] folk = new TownFolkShown[TownKept.Hours];
+    readonly List<(GameObject at, List<TownFolkShown> parts)> folk = new();
     readonly List<(Mesh mesh, Transform on, Task cooked)> cooking = new();
     TownLamps lamps;
     TownGrass grass;
@@ -29,7 +29,7 @@ public sealed class TownLaid : MonoBehaviour
 
     static Vector3 Flat(Vector3 p) => new(p.x, 0f, p.z);
 
-    public IEnumerable<int> Laying(TownKept town, TownFolkMade[] people, Vector3 eye, System.Func<PlacePerson, bool, int> ids = null, bool shines = true)
+    public IEnumerable<int> Laying(TownKept town, TownFolkMade[][] people, Vector3 eye, System.Func<PlacePerson, bool, int> ids = null, bool shines = true)
     {
         eye = transform.InverseTransformPoint(eye);
         lamps = town.lamps;
@@ -55,13 +55,19 @@ public sealed class TownLaid : MonoBehaviour
         }
         foreach (var c in near)
             foreach (int _ in Cell(c)) yield return 3;
-        folk = new TownFolkShown[people.Length];
-        for (int h = 0; h < folk.Length; h++)
+        for (int h = 0; h < people.Length; h++)
         {
-            folk[h] = new GameObject("Folk at " + h).AddComponent<TownFolkShown>();
-            folk[h].transform.SetParent(transform, false);
-            folk[h].gameObject.SetActive(h == Hour);
-            foreach (int _ in folk[h].Laying(people[h], ids)) yield return 4;
+            var hour = At("Folk at " + h, Vector3.zero).gameObject;
+            var parts = new List<TownFolkShown>();
+            folk.Add((hour, parts));
+            hour.SetActive(h == Hour);
+            foreach (var part in people[h])
+            {
+                var shown = new GameObject("Folk").AddComponent<TownFolkShown>();
+                shown.transform.SetParent(hour.transform, false);
+                parts.Add(shown);
+                foreach (int _ in shown.Laying(part, ids)) yield return 4;
+            }
         }
         if (grounded) Grown(town.land);
         yield return 5;
@@ -69,17 +75,7 @@ public sealed class TownLaid : MonoBehaviour
         Done = true;
     }
 
-    readonly List<TownFolkShown> about = new();
-
-    public IReadOnlyList<TownFolkShown> Folk
-    {
-        get
-        {
-            about.Clear();
-            if (Done) about.Add(folk[Hour]);
-            return about;
-        }
-    }
+    public IReadOnlyList<TownFolkShown> Folk => Done ? folk[Hour].parts : System.Array.Empty<TownFolkShown>();
 
     public bool Shows()
     {
@@ -101,7 +97,7 @@ public sealed class TownLaid : MonoBehaviour
 
     public void Walkers(List<Vector3> into, List<Vector3> heading)
     {
-        if (Done) folk[Hour].Feet(into, heading);
+        foreach (var part in Folk) part.Feet(into, heading);
     }
 
     public void Round(Vector3 eye)
@@ -133,8 +129,7 @@ public sealed class TownLaid : MonoBehaviour
     {
         if (hour == Hour) return;
         Hour = hour;
-        for (int h = 0; h < folk.Length; h++)
-            if (folk[h] != null) folk[h].gameObject.SetActive(h == hour);
+        for (int h = 0; h < folk.Count; h++) folk[h].at.SetActive(h == hour);
     }
 
     void Looks(TownLand land)

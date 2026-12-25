@@ -109,6 +109,7 @@
     <GameModuleFile Include="$(Game)World/PlantFields.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/PlayerHarm.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/RayTree.cs"                                     Module="world" />
+    <GameModuleFile Include="$(Game)World/ReadWhileNear.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/RuinKept.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/RuinSaved.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/SameWorld.cs"                                   Module="world" />

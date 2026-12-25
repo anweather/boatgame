@@ -132,3 +132,4 @@ Land/Raising/PoolWaterStepMade.cs is a step of raising an island, found with the
 MadeIslands/PoolCliffs.cs lays its water on every worker at once (LowWork), and a page has one thread; the page lays the same stone by PoolStone
 MadeIslands/PoolFar.cs reads its heights on every worker at once (LowWork), and a page has one thread
 MadeIslands/PoolIslesHanded.cs hands them on to the workers that raise the islands, and a page has one thread
+World/ReadWhileNear.cs reads a place's file on a worker in the background (LowWork, Task) and looks every frame whether it is done, and a page has one thread and no such file

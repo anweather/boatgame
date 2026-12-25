@@ -50,6 +50,17 @@ public static class DeepPicked
         return d < by ? Near : d < by * (size > 1.2f ? 4.5f : 2.6f) || big > 1f ? Farther : Speck;
     }
 
+    public const float FolkRound = 1.4f;
+
+    public static float Reaches(float round, float size, bool kelp) => size * (round + (kelp ? 1.1f : 0.2f)) + 0.8f;
+
+    public static float Round(System.Collections.Generic.IReadOnlyList<Vector3> at)
+    {
+        float most = 0f;
+        for (int i = 0; i < at.Count; i++) most = Mathf.Max(most, at[i].magnitude);
+        return most;
+    }
+
     public static float Form(string shape) => (shape.EndsWith("0") || shape.EndsWith("1") ? shape.Substring(0, shape.Length - 1) : shape) switch
     {
         "brain" => 1f, "staghorn" or "anemone" or "star" => 2f, "table" => 3f, "lettuce" or "wrap" => 4f, "sponge" => 5f, "fan" => 6f, "jar" or "shell" or "basket" or "bladder" or "float" => 7f, _ => 0f,
@@ -64,4 +75,21 @@ public static class DeepPicked
         Vector3 x = (side * c + fore * s) * size, y = up * size, z = (fore * c - side * s) * size;
         return new Matrix4x4 { m00 = x.x, m10 = x.y, m20 = x.z, m01 = y.x, m11 = y.y, m21 = y.z, m02 = z.x, m12 = z.y, m22 = z.z, m03 = o.at.x, m13 = o.at.y, m23 = o.at.z, m33 = 1f };
     }
+}
+
+public struct DeepWithin
+{
+    Vector3 low, high;
+    bool any;
+
+    public Vector3 Middle => (low + high) * 0.5f;
+    public Vector3 Size => high - low;
+
+    public void Take(Vector3 at, float round)
+    {
+        Vector3 lo = at - Vector3.one * round, hi = at + Vector3.one * round;
+        (low, high, any) = any ? (Vector3.Min(low, lo), Vector3.Max(high, hi), true) : (lo, hi, true);
+    }
+
+    public void Clear() => any = false;
 }

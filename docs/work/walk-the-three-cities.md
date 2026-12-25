@@ -176,3 +176,10 @@ At home the memory should be back where it was before the visit, and the frame a
 - **Many in one draw:** eleven shaders of ours can; each has a kept material that asks for it, or is excused by name (`tools/lib/many-in-one-draw.mjs`, its test, and `build.mjs` after the build). Of the cities' own: the people and the growth under the sea.
 - **Asked for by a word:** the cave's paving (`_ROCK_PAVED`) by `Resources/Hollow rock.mat`; the clouds before the mountain (`SKY_MOUNTAIN`) only with `--mountain`; `DARK_PLACES` and `_ROCK_PEAK` are always built.
 - **Found by its name while the game runs:** the clouds before land are held by both renderer files; everything else of the cities is loaded from `Resources`.
+
+## The people's shade and the raft left behind (brief 444)
+
+- **The raft on the black river:** leave her there, go home by the menu, wait half a minute (the log: `HOLLOW WAYS let go`, `BOAT ... lies still`), save, load, go back. She lies where she lay; the log says `floats again`. Then with a friend aboard while the host is far.
+- **The cave:** a person in a lane has no sun's shade; in the market at noon everybody in the Light has one; with a torch in the hand whoever is near throws one.
+- **Above the clouds:** nobody's shade comes or goes at a line as one walks among them.
+- **The way up:** go home from the harbour and come back: `WAY UP let go`, and all its places stand again. The rows of the Debug page hold one still until the place is laid.

@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The kept city in the hollow (HollowKept) laid in the played world a little each frame, the nearest first (-hollow, HollowInWorld): what a body meets, cooked off the main thread; its rock in the broken cliffs' own look with its floors in flags, near and far, by a material kept as a file (Resources/Hollow rock), so that a build has the shader and that form of it, and its town by distance (TownDrawn), each corner with the light laid on it; its people by the hour, the hour that is shown alone (the next is laid a step a frame as it begins, Comes), those who keep their place in parts by where they stand, drawn no farther than one can tell them; its lake, a black still sheet over the whole hall hung upside down under it from the same meshes, which is drawn only where the lake can be seen (LakeSeen). Nothing in it throws a shadow but the houses near the sun's spot while it falls. The hall's own place is this transform's.
+// The kept city in the hollow (HollowKept) laid in the played world a little each frame, the nearest first (-hollow, HollowInWorld): what a body meets, cooked off the main thread; its rock in the broken cliffs' own look with its floors in flags, near and far, by a material kept as a file (Resources/Hollow rock), so that a build has the shader and that form of it, and its town by distance (TownDrawn), each corner with the light laid on it; its people by the hour, the hour that is shown alone (the next is laid a step a frame as it begins, Comes), those who keep their place in parts by where they stand, drawn no farther than one can tell them; its lake, a black still sheet over the whole hall hung upside down under it from the same meshes, which is drawn only where the lake can be seen (LakeSeen). Nothing in it throws a shadow but the houses and the people near the sun's spot while it falls, and whoever stands in reach of the one torch that has a shadow. The hall's own place is this transform's.
 public sealed class HollowLaid : MonoBehaviour
 {
     const string LakeLook = "Still water", RockLook = "Hollow rock";
@@ -28,7 +28,9 @@ public sealed class HollowLaid : MonoBehaviour
     int hung;
     Transform under;
     Material rock;
-    Vector3? shadedAt;
+    Vector3? shadedAt, spot;
+    Vector4 torch;
+    bool folkShade;
 
     public bool Done { get; private set; }
     public int Solids { get; private set; }
@@ -87,6 +89,7 @@ public sealed class HollowLaid : MonoBehaviour
         foreach (var part in people[hour])
         {
             var shown = At(next.transform, "Folk", Vector3.zero).gameObject.AddComponent<TownFolkShown>();
+            shown.shades = FolkShade;
             foreach (int _ in shown.Laying(part, ids)) yield return 0;
             if (part.walkers.Count == 0) Levels(shown.transform, AtLow.GoneSooner, (shown.GetComponentsInChildren<Renderer>(true), HollowLaying.FolkTo));
         }
@@ -94,6 +97,7 @@ public sealed class HollowLaid : MonoBehaviour
         (folk, next) = (next, null);
         folk.SetActive(true);
         folk.GetComponentsInChildren(about);
+        ShadeFolk();
     }
 
     public IReadOnlyList<TownFolkShown> About => about;
@@ -274,13 +278,24 @@ public sealed class HollowLaid : MonoBehaviour
         if (under != null && under.gameObject.activeSelf != seen) under.gameObject.SetActive(seen);
     }
 
-    public void Shades(Vector3? spot)
+    bool FolkShade(Bounds body) => HollowLaying.FolkShade(body.min - transform.position, body.max - transform.position, spot, torch);
+
+    void ShadeFolk()
     {
+        foreach (var shown in about) shown.Shade();
+    }
+
+    public void Shades(Vector3? spot, Vector4 torch)
+    {
+        (this.spot, this.torch) = (spot, torch);
+        bool any = spot != null || torch.w > 0f;
+        if (any || folkShade) ShadeFolk();
+        folkShade = any;
         if (spot == null && shadedAt == null || spot is { } p && shadedAt is { } was && (p - was).sqrMagnitude < 9f) return;
         shadedAt = spot;
         foreach (var (foot, houses) in shading)
         {
-            var mode = spot is { } at && new Vector2(foot.x - at.x, foot.z - at.z).magnitude < HollowLaying.ShadesTo ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            var mode = HollowLaying.SunShades(foot, spot) ? ShadowCastingMode.On : ShadowCastingMode.Off;
             foreach (var r in houses) if (r != null) r.shadowCastingMode = mode;
         }
     }

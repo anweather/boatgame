@@ -30,7 +30,7 @@ public sealed class TownInWorld : MonoBehaviour
     sealed class Opened
     {
         public TownKept town;
-        public TownFolkMade[] folk;
+        public TownFolkMade[][] folk;
         public Vector3 corner;
         public IMadeGround isle;
         public MadePlace place;
@@ -44,7 +44,7 @@ public sealed class TownInWorld : MonoBehaviour
         public Opened Light()
         {
             town.WithoutItsShapes();
-            folk = System.Array.Empty<TownFolkMade>();
+            folk = System.Array.Empty<TownFolkMade[]>();
             return this;
         }
     }
@@ -133,7 +133,7 @@ public sealed class TownInWorld : MonoBehaviour
         var corner = spot.CornerAt(town.land.sea);
         return new Opened
         {
-            town = town, folk = TownTold.Hours(told, town.folk).Select(f => new TownFolkMade(place, RopeInPlay.On ? PeakTold.ClearOfTheRope(f) : f, told != null, HandsOpened.In(FarTown.Peak, told))).ToArray(), corner = corner, isle = seat != null ? seat.Ground : new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place),
+            town = town, folk = TownTold.Hours(told, town.folk).Select(f => TownFolkMade.Parted(place, RopeInPlay.On ? PeakTold.ClearOfTheRope(f) : f, told != null, HandsOpened.In(FarTown.Peak, told))).ToArray(), corner = corner, isle = seat != null ? seat.Ground : new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place),
             told = told, talk = TownTalking.PeopleOf(told, corner, town.folk), wayUp = up,
             wings = place.wings != null ? WingsDrawn.Shapes() : null, again = () => LowWork.Run(() => Open(file, spot, up, seat)),
         };
@@ -423,6 +423,7 @@ public sealed class TownInWorld : MonoBehaviour
         if (talk != null) Destroy(talk.gameObject);
         if (hands != null) Destroy(hands);
         TownUpon.LetGo();
+        if (wayUp != null) wayUp.LetGo();
         (laid, laying, talk, hands, stale) = (null, null, null, null, true);
         Debug.Log("TOWN let go: everybody is far from it");
     }

@@ -127,9 +127,10 @@ public class DarkSumsTests
             Assert.AreEqual(Mathf.Min(friends, HandLamps.Most), hands.Count);
             Assert.AreEqual(1, hands.of.Count(o => o.w > 0f));
             Assert.AreEqual(1, hands.Shadowed);
+            Assert.AreEqual(new Vector4(1f, 1.4f, 0f, 12f), hands.ShadowedAt);
         }
         hands.Take(new List<HandLamps.Lamp>(), Vector3.zero);
-        Assert.AreEqual((0, -1), (hands.Count, hands.Shadowed));
+        Assert.AreEqual((0, -1, Vector4.zero), (hands.Count, hands.Shadowed, hands.ShadowedAt));
     }
 
     [Test]

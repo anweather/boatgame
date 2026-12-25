@@ -20,7 +20,11 @@ public class HollowWaysTests
     static readonly Lazy<PassageShape> Shape = new(() => WaysWalked.Shape(Ways, Kept.Value.rock, City.Value));
 
     [TearDown]
-    public void NoCaveIsLeft() => CavesHere.Give(null);
+    public void NoCaveIsLeft()
+    {
+        CavesHere.Give(null);
+        CavesHere.Await(null);
+    }
 
     [Test]
     public void EveryLegIsGoneToItsEndAndBackOnTheShapesTheGameCollidesWith()
@@ -135,6 +139,42 @@ public class HollowWaysTests
         Assert.Less(Vector3.Distance(flow[0], sea.SteadyFlow(on)), 1e-4f);
         CavesHere.Take(here);
         Assert.AreEqual(before, sea.HeightAt(on));
+    }
+
+    [Test]
+    public void ARaftLeftAnywhereOnTheRiverWaitsWhileItIsNotThere([Values(true, false)] bool steered)
+    {
+        var raft = new WaysFloated(Ways, Shape.Value, BlackRiver.Begin, 1.5f);
+        var pilot = new RiverPilot(raft.crew, BlackRiver.RightWay);
+        var been = new List<Vector3>();
+        while (raft.time < (steered ? 600f : 900f) && raft.At.x < 330f && raft.At.y > -3f)
+        {
+            raft.Step((c, dt) => steered ? pilot.Asks(dt) : new BodyAsks { yaw = c.yaw }, 1f / 40f);
+            been.Add(raft.boat.body.position);
+        }
+        TestContext.Out?.WriteLine($"{been.Count} places, the last {raft.At}");
+        Assert.Greater(been.Count, 2000);
+        CavesHere.Await(new WaysHere(Ways, Vector3.zero, () => 0.0));
+        const float drops = 0.6f / 40f;
+        var lost = been.Where((p, i) => i > 0 && been[i - 1].y - p.y < drops && !CavesHere.Awaited(p)).ToList();
+        Assert.IsEmpty(lost.Take(5), $"{lost.Count} of {been.Count}, those in the air over the fall left out");
+        CavesHere.Await(null);
+        Assert.IsFalse(been.Any(CavesHere.Awaited), "with the river there again she floats");
+    }
+
+    [Test]
+    public void NothingOnTheOpenSeaWaitsForTheRiver()
+    {
+        var middle = new Vector3(3300f, 60f, 31300f);
+        var here = new WaysHere(Ways, middle, () => 0.0);
+        CavesHere.Await(here);
+        var on = here.Out(new Vector3(-30f, 3.9f, -97.5f));
+        Assert.IsTrue(CavesHere.Awaited(on));
+        Assert.IsFalse(CavesHere.Awaited(new Vector3(on.x, 0f, on.z)), "under it, on the sea's own level");
+        Assert.IsFalse(CavesHere.Awaited(on + Vector3.up * 12f));
+        Assert.IsFalse(CavesHere.Awaited(Vector3.zero));
+        Assert.IsFalse(CavesHere.Awaited(middle + new Vector3(900f, -60f, 0f)));
+        Assert.IsNull(CavesHere.At(on), "a river that is only awaited carries nothing");
     }
 
     [Test]

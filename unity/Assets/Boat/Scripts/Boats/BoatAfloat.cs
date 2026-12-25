@@ -33,7 +33,8 @@ public sealed class BoatAfloat
     }
 
     public bool Settled { get; private set; }
-    public bool Resting => Settled || boat.OnSand.Still;
+    public bool Resting => Settled || Waits || boat.OnSand.Still;
+    public bool Waits { get; private set; }
     public const float RestAfter = 15f, RestStill = 0.3f;
     Vector3 restAt;
     float restYaw, restAfloat, stillSince = -1f;
@@ -46,6 +47,28 @@ public sealed class BoatAfloat
     {
         Settled = false;
         stillSince = -1f;
+    }
+
+    internal bool WaitsForItsWater()
+    {
+        bool waits = CavesHere.Awaited(boat.Root.transform.position);
+        if (!waits && !Waits) return false;
+        bool changed = waits != Waits, still = waits || Settled || boat.OnSand.Still;
+        Waits = waits;
+        if (boat.Hull != null) boat.Hull.enabled = !still;
+        if (boat.LashedTo != null) return waits;
+        var body = boat.Body;
+        if (still && !body.isKinematic) body.linearVelocity = body.angularVelocity = Vector3.zero;
+        if (body.isKinematic != still) body.isKinematic = still;
+        if (changed) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "BOAT the {0} at ({1:0.0}, {2:0.0}, {3:0.0}) {4}", boat.design.name, body.position.x, body.position.y, body.position.z, waits ? "lies still: the river under her is not here" : "floats again: the river is here"));
+        return waits;
+    }
+
+    internal void WaitsNoMore()
+    {
+        if (!Waits) return;
+        Waits = false;
+        if (boat.Hull != null) boat.Hull.enabled = true;
     }
 
     public System.Func<(Vector3 at, Quaternion turn)?> Carried;
