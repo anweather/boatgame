@@ -55,13 +55,14 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
             stands.Remove(p.key);
             return;
         }
-        stands[p.key] = (KitDrawn.Draw(transform, p.key, mesh, p.stops), p.sum);
+        stands[p.key] = (p.stops ? HomeVillageMadeShown.Stands(transform, p.key, mesh) : KitDrawn.Draw(transform, p.key, mesh, false), p.sum);
     }
 
     static void Gone(Transform t)
     {
         if (t == null) return;
         foreach (var f in t.GetComponentsInChildren<MeshFilter>(true)) Destroy(f.sharedMesh);
+        foreach (var c in t.GetComponentsInChildren<MeshCollider>(true)) Destroy(c.sharedMesh);
         Destroy(t.gameObject);
     }
 

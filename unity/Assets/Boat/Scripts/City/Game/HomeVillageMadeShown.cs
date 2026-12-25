@@ -31,7 +31,7 @@ public static class HomeVillageMadeShown
         foreach (var skin in shapes.farTree.skins) Farther(farther, skin);
     }
 
-    static Transform Stands(Transform root, string name, KitMesh mesh)
+    public static Transform Stands(Transform root, string name, KitMesh mesh)
     {
         var drawn = KitDrawn.Draw(root, name, mesh, false);
         foreach (var k in HomeVillageSolids.Stopping(mesh))
