@@ -62,7 +62,7 @@ On top as shipped, in the middle mended, under it the full clouds. A faint trace
 
 ## 4. Clouds that pop in and out
 
-- **Cause:** the sky draws the four storms that look largest. Flying fast, the fourth and the fifth change places all the
+- **Cause:** the sky drew the four storms that look largest (six now, so that no large one is missed). Flying fast, the fourth and the fifth change places all the
   time, and each went from whole to nothing in one frame: 334 times in 12 minutes of flight.
 - **Not the cause:** the kept picture, or the weather's map. The shipped game flown at 360 and 1,080 m/s with the clock held
   has no cloud stepping by more than 8 of 255.
@@ -74,29 +74,37 @@ On top as shipped, in the middle mended, under it the full clouds. A faint trace
 ## What it costs
 
 `tools/measure/bench.mjs` on the RTX 4080 SUPER, 2560x1440, whole picture, 4 samples, everything new on, the shipped build and
-this one in turn; the graphics card's own milliseconds a picture:
+the last one here in turn, three rounds each; the graphics card's own milliseconds a picture:
 
 | | fair sea | sunset | storm near | storm far |
 |---|---|---|---|---|
-| light clouds, shipped | 4.23 | 4.97 | 4.36 | 3.84 |
-| light clouds, mended | 4.57 | 5.22 | 4.57 | 3.85 |
-| more | 0.34 | 0.25 | 0.21 | 0.0 |
-| full clouds, shipped | 7.08 | 8.06 | 9.69 | 5.94 |
-| full clouds, mended | 7.85 | 8.00 | 9.68 | 5.74 |
+| light clouds, shipped | 4.88 | 4.94 | 4.35 | 3.85 |
+| light clouds, mended | 4.92 | 4.98 | 4.62 | 4.09 |
+| more | 0.04 | 0.04 | 0.27 | 0.24 |
+| full clouds, shipped | 9.50 | 7.86 | 9.62 | 5.76 |
+| full clouds, mended | 8.83 | 7.93 | 9.77 | 6.04 |
+| more | -0.67 | 0.07 | 0.15 | 0.28 |
 
-Light: the mean of six rounds (storm near three). Full: two rounds, taken with the first of the two tries at the stripes,
-which the full clouds do not read. One build's own rounds differ by up to 1.2 ms on the fair sea and 0.5 elsewhere, so the
-0.34 is at the edge of the 0.3 allowed and no closer than that, and the full clouds' 0.8 on the fair sea (rounds 7.3 and 8.4)
-is not told apart from none. All of it is the stripes' mend; the other three cost nothing that shows.
+One build's own rounds differ by up to 1.4 ms on the fair sea and 0.8 elsewhere: read the fair sea as no change.
+
+At 3840x2160, the user's screen, with the **full** clouds, two rounds:
+
+| | fair sea | sunset | storm near |
+|---|---|---|---|
+| whole, 4 samples | 13.8 | 13.4 | 16.4 |
+| two thirds of each side, the edge filter (the ladder's last rung) | 8.3 | 7.9 | 9.3 |
+
+So a storm near by takes this card just over the 16 ms at which the game used to give up the full clouds, and the smaller picture
+alone brings it well under.
 
 ## In the real game
 
 ![](4-real-game.jpg)
 
 The shipped build of 0.0.14 on the left, a build of this branch by Windows' older compiler on the right, 2560x1440, light
-clouds, the same place and moment. Top: the storm a new world begins with (the first half hour stretched to an hour, to
-fall on the tool's clock). Middle: 3,000 m up with a storm behind, the flare and the sea lit by it. Below: flying toward a
-low sun, the user's black box growing at the left edge. 
+clouds, the same place and moment. From the top: the storm a new world begins with (the first half hour stretched to an hour, to
+fall on the tool's clock); the same from the sea, a far storm to the right of the island; 3,000 m up with a storm behind, the
+flare and the sea lit by it; flying toward a low sun, the user's black box growing at the left edge. 
 
 ### The sea from above
 
@@ -114,7 +122,9 @@ With no flare the two builds draw the same sea to the last step, and it is that 
 before the water. The blue was the flare in the mirror and nothing else, so nothing true was taken out, and it is left as it is.
 
 Not seen in the real game: the popping storms, for the tool's flights have not met a change of places; that one stands on
-the test and on the user's own recording. Nobody has flown it by hand yet, nor heard from the Mac.
+the test and on the user's own recording. A copy of the user's settings with the old mark in it does start with the full
+clouds. The step down to a smaller picture was not seen happen: the tool's heaviest views at 3840x2160 (16.3 and 16.4 ms) never held
+over 16 for 15 s on end, so its order stands on the tests, and what the last rung looks like and costs on a start that begins there. Nobody has flown it by hand yet, nor heard from the Mac.
 
 ## How to see it again
 
