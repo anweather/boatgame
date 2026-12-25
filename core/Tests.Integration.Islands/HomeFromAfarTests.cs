@@ -123,8 +123,10 @@ public class HomeFromAfarTests
         {
             RockKept.Folder = folder;
             WorkKept.CodeFrom(() => "the tests");
+            LowWork.InTheDark = true;
             var first = IslandFar.For(new IslandSeen(plan), Seed);
             Assert.AreEqual(1, asked);
+            WorkKept.Written();
             var second = IslandFar.For(new IslandSeen(plan), Seed);
             Assert.AreEqual(1, asked, "worked out again at the next start, which holds its player until it is done");
             Assert.AreEqual((first.n, first.step, first.highest, first.standing), (second.n, second.step, second.highest, second.standing));
@@ -136,9 +138,14 @@ public class HomeFromAfarTests
             CollectionAssert.AreEqual(first.things, second.things);
             IslandFar.For(new IslandSeen(plan), Seed + 1);
             Assert.AreEqual(2, asked, "another world's home");
+            LowWork.InTheDark = false;
+            int had = Directory.GetFiles(folder).Length;
+            IslandFar.For(new IslandSeen(plan), Seed + 2);
+            Assert.IsTrue(System.Threading.SpinWait.SpinUntil(() => Directory.GetFiles(folder, "*" + RockKept.Extension).Length > had, 20000), "known once the player is let go, and kept for the next start without another island to wait for");
         }
         finally
         {
+            LowWork.InTheDark = false;
             WorkKept.CodeFrom(null);
             RockKept.Folder = before;
             if (Directory.Exists(folder)) Directory.Delete(folder, true);
