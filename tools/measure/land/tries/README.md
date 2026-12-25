@@ -16,3 +16,9 @@ Try files for `../home-try.mjs`, one a place: `node tools/measure/land/home-try.
 | `near`, `homes` | 23, 19.6 | the near village and a village 50 km off, at night there |
 | `storm0` | 10 | the storm a new world begins with |
 | `swim` | 12 | a current |
+| `band` | 9 | the tan band in the sea off the first island |
+| `afar2` | 12 | home from 2.7 to 1.2 km, from two sides |
+| `high` | 12 | the bed of the shallows from 40 to 1 m, the sea from 1,000 and 3,000 m |
+| `valley` | 12 | the wash on the Valley Island's west beach |
+| `smallclouds` | 12 | small islands' clouds from 3 and 5 km |
+| `near23`, `ras23` | 23 | the near village and the hulks' village, asleep |

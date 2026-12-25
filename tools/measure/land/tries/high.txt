@@ -1,0 +1,41 @@
+fly on
+at d:0,10,40
+head 81 65
+wait 2
+shot bed-40
+at d:0,10,25
+head 81 65
+wait 2
+shot bed-25
+at d:0,10,18
+head 81 65
+wait 2
+shot bed-18
+at d:0,10,12
+head 81 65
+wait 2
+shot bed-12
+at d:0,10,6
+head 81 65
+wait 2
+shot bed-6
+at d:0,10,1
+head 81 65
+wait 2
+shot bed-1
+at w:9000,1000,9000
+wait 10
+head 60 25
+wait 1
+shot sea-1000-25
+head 60 60
+wait 1
+shot sea-1000-60
+at w:9000,3000,9000
+wait 10
+head 60 25
+wait 1
+shot sea-3000-25
+head 60 60
+wait 1
+shot sea-3000-60
