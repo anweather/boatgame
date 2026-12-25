@@ -33,9 +33,8 @@ horizon are over their limits on the Mac and not on the known list, which waits 
 
 - **The dock by night (48 to 60 ms), the deck and the village by night are slower at full size** since the sky's jobs go by the newer compiler; at two thirds they are not. The machine was not
   quite quiet when it was measured. Time it again first; if it holds, try CloudTrace alone by the newer compiler, the two others by the older.
-- **The clouds that do not wait** (look/1647-clouds-that-do-not-wait, 1a44a3ede; taken in and out again, fba7276ea): the older compiler gave up on them, the newer one may not. The commit before
-  fba7276ea with `quick-shaders.mjs on` is one build of ten minutes that holds both ways (`-clouds-together 0` is the old march): fair sea, sunset, storm near.
-- **Fewer forms of each shader:** a build holds fog of none and of two kinds, and the game uses one (only the city's test ground has the other): up to a third of the forms, and of the waiting.
+- **The clouds that do not wait: closed** (24 December, by the newer compiler): fair sea 10, storm near 7 and sunset 6 in the hundred quicker, a storm seen whole 7 to 13 slower; `docs/research/sky-cost/clouds-that-do-not-wait.md`.
+- **Fewer forms of each shader: done** (perf/fewer-shader-forms, merged into the evening's round): 3254 forms asked for became 2192 on develop, before the round's own cuts; `unity/docs/shader-compilers.md`.
 - **A first draw stands still:** both games stood 4 seconds when home came near for the first time on a new build (#1326). The evening's `unity/docs/first-met.md` is about this: see whether it cures it.
 - **A test the curator wants:** the sea asked at five places on a steep beach, together and one by one, and how many centimetres they may be apart (8d45e8603 moved the scripted run by it).
 - **Rare, seen by a helper, on nobody's list:** in the home village as the island's own plan has it, one way in 579 ends with the child Kemu 4 cm from a wall when a player backs into Kas.
