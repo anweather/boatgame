@@ -5,8 +5,8 @@ a scripted body comes from each city's first place to every eye named here and h
 
 ## First: the clouds and Unity's older compiler
 
-Unity's older compiler (d3dcompiler_47, asked under Wine) refused the clouds with every look and the flash on, "X8000 ... not initialized". That is cured here (`Sky/Shaders/SkyCommon.hlsl`, `RoundIs`). It now takes all twenty forms with every look on, asked one by one: the far line (`Line`) in 4 and the march (`Trace`) in 16, with the mountain, the storm, the storm aloft and the flash in every mix; the eight with the mountain were asked again after the PC's grey inside the cloud went in.
-One form of the march took it 3 to 17 minutes, four at once on a small machine, so **the first build of the sky is long: start it and go away.** A form with a single look, `--single-looks`, was not asked again: leave that switch out. On a Mac the sky goes by the newer compiler, by a line in the shader.
+Unity's older compiler (d3dcompiler_47, asked under Wine) refused the clouds with every look and the flash on, "X8000 ... not initialized". That is cured here (`Sky/Shaders/SkyCommon.hlsl`, `RoundIs`). It now takes all twenty forms with every look on, asked one by one: the far line (`Line`) in 4 and the march (`Trace`) in 16, with the mountain, the storm, the storm aloft and the flash in every mix; all with the mountain, and the sky itself, were asked again on 25 December with the PC's third round in.
+One form of the march took it 3 to 17 minutes, four at once on a small machine, so **the first build of the sky is long: start it and go away.** Four forms of the sky with a single look are still refused: leave `--single-looks` out. On a Mac the sky goes by the newer compiler, by a line in the shader.
 
 ## Before you sit down (one build, then it works by itself)
 
