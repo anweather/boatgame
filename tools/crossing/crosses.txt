@@ -327,6 +327,7 @@ Kit/WetGround.cs
 Kit/WreckPaint.cs
 Kit/WreckParts.cs
 Land/BeachFire.cs
+Land/CarriedInSight.cs
 Land/CaySeats.cs
 Land/DockDeck.cs
 Land/FootprintBook.cs
@@ -584,6 +585,7 @@ Play/OwnDeck.cs
 Play/OwnDive.cs
 Play/OwnDuck.cs
 Play/OwnFall.cs
+Play/OwnHands.cs
 Play/OwnHang.cs
 Play/OwnRest.cs
 Play/OwnRungs.cs

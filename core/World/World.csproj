@@ -406,6 +406,7 @@
     <Compile Include="$(Game)Play/SailorIntent.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SailorStates.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/FreeHands.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/OwnHands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/Flight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ThirdPerson.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ScriptedIntent.cs" Link="Game/%(Filename)%(Extension)" />
@@ -768,6 +769,7 @@
     <Compile Include="$(Game)Land/StartHold.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RaftBuilding.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/PartInHands.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/CarriedInSight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/HandTaught.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/VillagePatchesPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/GamePostPlan.cs" Link="Game/%(Filename)%(Extension)" />

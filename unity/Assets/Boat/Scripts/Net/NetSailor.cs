@@ -553,6 +553,7 @@ public class NetSailor : NetworkBehaviour, IMate
                     return OpenPalm.Wrist(i, eyes, turnedBody, pitch);
                 }
                 if (i == 1 && callsNow) return FreeHands.Hand(FreePose.Above, i, robot.Shoulder(i, eyes, turnedBody), turnedBody, turnedBody, robot.ArmLength(i) * 0.95f);
+                robot.Gestures(i, FreeHands.FromBits(hands.Value).Of(i), turnedBody, Quaternion.Euler(pitch, yaw, 0f), false);
                 return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, Quaternion.Euler(pitch, yaw, 0f), robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;

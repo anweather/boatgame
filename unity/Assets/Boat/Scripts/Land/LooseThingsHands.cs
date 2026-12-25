@@ -4,16 +4,16 @@ using UnityEngine;
 // The loose things in the hands: carried in front of the holder, looked at, taken, and let go where they go (a deck, a mast, the rack, a shelf, a torch's place) (LooseThings).
 public partial class LooseThings
 {
-    public static readonly Vector3 PartCarried = PartInHands.Carried, TorchCarried = new(0.28f, -0.62f, -0.05f), OneCarried = new(0.26f, -0.64f, -0.1f);
+    public static readonly Vector3 PartCarried = PartInHands.Carried;
 
     static void Carry(Loose x, Vector3 eyes, Quaternion look, bool own = false)
     {
-        var upright = Quaternion.Euler(0f, look.eulerAngles.y, 0f);
         if (x.Part)
         {
             var at = own && Castaway.HandShown ? PartInHands.InSightAt(eyes, look) : PartInHands.At(eyes, look.eulerAngles.y);
             var across = PartInHands.Across(look.eulerAngles.y);
-            x.transform.SetPositionAndRotation(at, x.Kind == LooseKind.Log ? across * Quaternion.Euler(90f, 0f, 0f) : across);
+            if (own && x.Kind == LooseKind.Mast) at = eyes + Quaternion.Euler(0f, look.eulerAngles.y, 0f) * CarriedInSight.MastAcross;
+            Lay(x, at, x.Kind == LooseKind.Log ? across * Quaternion.Euler(90f, 0f, 0f) : across, own);
             return;
         }
         float side = x.Hand == 0 ? -1f : 1f;
@@ -25,12 +25,21 @@ public partial class LooseThings
             x.transform.SetPositionAndRotation(Poles.Middle(grip, along, x.Pole.length, x.BackDrawn), Quaternion.LookRotation(along, Vector3.up));
             return;
         }
-        if (x.IsTorch)
-        {
-            x.transform.SetPositionAndRotation(eyes + upright * Vector3.Scale(TorchCarried, new Vector3(side, 1f, 1f)), upright * Quaternion.Euler(-35f, side * 8f, 0f));
-            return;
-        }
-        x.transform.SetPositionAndRotation(eyes + upright * Vector3.Scale(OneCarried, new Vector3(side, 1f, 1f)), upright * Quaternion.Euler(x.IsMould ? 0f : -20f, side * 6f, 0f));
+        var (to, turn) = (own ? CarriedInSight.ForOneself(x.Kind) : CarriedInSight.ForOthers(x.Kind)).From(eyes, look.eulerAngles.y, x.Hand);
+        Lay(x, to, turn, own);
+    }
+
+    static void Lay(Loose x, Vector3 at, Quaternion turn, bool own)
+    {
+        if (own && x.LayAt is { } lay) (at, turn) = CarriedInSight.Comes(lay.at, lay.turn, at, turn, GameClock.Time - x.Taken);
+        x.transform.SetPositionAndRotation(at, turn);
+    }
+
+    public Vector3? OwnHandFrom(int hand, Vector3 eyes, Quaternion body)
+    {
+        var x = mine[hand];
+        if (x == null && VillageMast.Instance is { } mast && mast.HeldBy(Me)) return CarriedInSight.ReachesFrom(LooseKind.Mast, eyes, body, hand);
+        return x == null || x.IsTimber || x.IsPole || x.Kind == LooseKind.Log ? null : CarriedInSight.ReachesFrom(x.Kind, eyes, body, hand);
     }
 
     public static System.Func<Transform, float, float> Others;
@@ -44,7 +53,7 @@ public partial class LooseThings
         {
             var x = mine[h];
             if (x == null || x.IsTimber || x.State != LooseState.Held || (h == 1 && mine[0] == x)) continue;
-            Carry(x, eyes, look, true);
+            Carry(x, eyes, look, !Settings.ThirdPerson);
         }
     }
 

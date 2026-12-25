@@ -130,9 +130,9 @@ public partial class Sailor
             if (h != null && h.carried)
             {
                 float dip = boat.Rowing.BailDip(Bailing);
-                var carry = AboardSums.Carried(ShoulderOf(eyes, body, i), body, i, dip);
+                var carry = SeesOwnHands ? OwnHands.Carried(eyes, body, i, dip) : AboardSums.Carried(ShoulderOf(eyes, body, i), body, i, dip);
                 h.transform.position = carry;
-                at[i] = carry + Vector3.up * Grips.CarryOver;
+                at[i] = OwnReach(i, eyes, body, carry + Vector3.up * Grips.CarryOver);
             }
             else if (h != null) h.Aim = at[i] = h.HandAt(ShoulderOf(eyes, body, i), ArmReach(i), false, true);
             else if (HeldOn(i, eyes, body) is Vector3 on)
@@ -156,7 +156,7 @@ public partial class Sailor
             robot.DeckFloor = FloorHere(boat.design);
             for (int i = 0; i < 2; i++)
                 if (Holding[i] != null) robot.GraspsHandle(i, Holding[i], body * Vector3.right);
-                else if (looseAboard[i]) robot.GraspsLoose(i, LooseThings.Me, LooseGrips.From(ShoulderOf(eyes, body, i), body), at[i]);
+                else if (looseAboard[i]) robot.GraspsLoose(i, LooseThings.Me, TakesFrom(i, eyes, body), at[i]);
             robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - EyesAboard + lowered, false, pitch, HandAboard(0, eyes, heading), HandAboard(1, eyes, heading), null, Pose, OnEdge);
         }
     }

@@ -1620,6 +1620,7 @@
     <GameModuleFile Include="$(Game)Land/BeachFire.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/BuildingPatches.cs"                              Module="land" />
     <GameModuleFile Include="$(Game)Land/CanoeBuild.cs"                                   Module="land" />
+    <GameModuleFile Include="$(Game)Land/CarriedInSight.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/CastawayPlaces.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/CayCamp.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/CayLaid.cs"                                      Module="land" />
@@ -2023,6 +2024,7 @@
     <GameModuleFile Include="$(Game)Play/OwnDive.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnDuck.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnFall.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OwnHands.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnHang.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnRest.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnRungs.cs"                                     Module="player" />

@@ -451,6 +451,11 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   reads both wrists. Holding, rowing, climbing and steering were already a hand to each trigger; the bumpers do nothing there. The bumpers
   still trim the sail at the helm (`Helm`), where the hands are full.
 
+- **One's own hands in one's own picture (453, `OwnHands`, plain; `RobotBodyGestures`; `OwnHandsTests`):** the body stands 0.26 m behind the eyes, so an
+  arm held out from it ended under the picture. In first person alone the shoulder is brought forward (at most about 0.6 m, out of the picture): the pointing arm lies along the
+  look beside and under the middle, a raised hand at the side, one held out aside at the edge; `FreeHands.Hand` is still what others see. For all eyes the pointing
+  hand has its finger out and the raised one is open (`OwnHands.Turned`, `Out`). One's own hand goes to a thing and back in 0.18 s. Pictures and shares: `islands hands <folder>`,
+  `docs/research/looks/hands-one-can-see/`.
 - **A hand to what it pushes (C66, `Sailor.Touch`, on `IHere`):** a thing pushed by a hand (the city's door leaves) asks
   for the hand that closed to go to the point it touched, on its transform, for a time: the hand eases out from the
   body over `TouchIn`, follows that point (at most the arm's reach from the shoulder) and eases back over `TouchOut`;

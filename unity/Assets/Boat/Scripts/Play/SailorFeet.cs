@@ -288,7 +288,7 @@ public partial class Sailor
     Vector3? HeldAfoot(int i, Vector3 head, Quaternion turned)
     {
         var on = HeldOn(i, head, turned);
-        if (on.HasValue && robot != null) robot.GraspsLoose(i, LooseThings.Me, LooseGrips.From(ShoulderOf(head, turned, i), turned), on.Value);
+        if (on.HasValue && robot != null) robot.GraspsLoose(i, LooseThings.Me, TakesFrom(i, head, turned), on.Value);
         return on;
     }
 

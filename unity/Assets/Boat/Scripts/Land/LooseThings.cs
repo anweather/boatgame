@@ -433,6 +433,7 @@ public partial class LooseThings : MonoBehaviour
         x.Who = Me;
         x.Hand = hand;
         x.Taken = GameClock.Time;
+        x.LayAt = (x.transform.position, x.transform.rotation);
         if (hand < 0) mine[0] = mine[1] = x;
         else mine[hand] = x;
     }
