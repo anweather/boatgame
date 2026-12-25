@@ -1,6 +1,13 @@
-# Where the work stands, and what the slow week does first
+# Where the work stands, and what comes first
 
-Written by the curator on Thursday 24 December 2026, for the next session. The user's word that day at 13:48: full speed until 16:00, then **slow down a lot, for the next allowance has to last seven days** (to about 31 December). So: no fleet, no hourly jobs; one piece at a time, each begun in a fresh, short session; ask before anything that takes a noticeable share of the week.
+Written by the curator on Thursday 24 December 2026, for the next session; brought up to date the same day at 17:45. **The pace, in the user's words at 17:35: "We don't need to full stop. We just need to go back to business as usual without extreme parallelism."** So the PC's builder and the Mac's builder work on, each down its own list, without asking before each piece; a cloud worker or two when a piece that needs no Unity is ready; no fleets. The allowance that began on 24 December has to last to about the 31st.
+
+## Running now (24 December, 17:45)
+
+- **PC, one builder without Unity:** section 2 on `batch/evening-2026-12-25`: the cliffs merged in, the rock baked anew, both red tests, the tools' seven, all plain tests. Its last commit's subject begins with READY.
+- **Mac:** first fewer forms of each shader (`perf/fewer-shader-forms`), then the clouds that do not wait and the night views timed; when READY is there, the kept build, two players, times, golden pictures, and the round into `develop`.
+- **PC, Unity:** the Editor's own tests on the code of `release/0.0.14`, the one gap in section 1. After them, and when the builder's heavy steps are over (31 GB of memory carry one heavy thing at a time), section 4: the cave's black first view.
+- Next to be joined, by one worker without Unity: section 3 from its second line on, in its order.
 
 ## 0. Read first
 
@@ -76,7 +83,7 @@ Finished, with a page: an island cut in two, a land on a stem, pools. Finished: 
 
 ## 8. How to work this week
 
-One builder at a time, Opus, a short brief that points at an issue or at this page. Seeing without Unity stays the cheap way (benches, pages). The one narrow door is Unity: spend the week's capacity on getting sections 2 to 4 through it, not on new things, unless the user asks for one.
+One builder on the PC and one on the Mac, Opus, each with a short brief that points at an issue or at this page and with the next piece already named; a cloud worker or two beside them, no more. Seeing without Unity stays the cheap way (benches, pages). The one narrow door is Unity: spend the week's capacity on getting sections 2 to 4 through it, not on new things, unless the user asks for one.
 
 ## 9. The user's words of these days that the code does not say
 
@@ -99,7 +106,7 @@ One builder at a time, Opus, a short brief that points at an issue or at this pa
 
 - Tasks filed today: #1751 (the world moves with the crew), #1752 (the count limits), #1753 (a friend goes ahead into a city), #1754 (three holes in the Door), #1755 (three faults of light).
 - The curator's tools and the pages' sources lie in the research clone, `.cache/curator/` (not in git): note.py writes one file onto any branch; unpack.sh, webtest.mjs and wt/line2.sh test a page on the PC's card; burn/, board/, cities/, flowpage/ build four of the pages.
-- Asked and not answered: whether to refresh the board "Where we are going" once a day; the speed of 0.0.14 (asked three times on 24 December; the numbers are good now); the other islands of the eight.
+- Asked and not answered: whether to refresh the board "Where we are going" once a day (until the user says no: once a day, it is cheap); the speed of 0.0.14 (asked three times on 24 December; the numbers are good now); the other islands of the eight.
 - **On the PC, may go once the user says yes** (some tens of gigabytes; look first): unity\Builds\three-cities, three-cities-last-build and dawn; the clones boatgame-w-dev and boatgame-w-seen; %LOCALAPPDATA%\Temp\pcnext; the branches pick/next-release, pick/first-minutes, pick/far-runs, old/trial-story, chore/1647-numbers-on-the-pc. Two removals a safety check refused: unity\Builds\saves\prof1\*, and in "The game this morning" one .bat and two logs. Never the user's saves, play-0.0.14, play-the-cities or release-0.0.14-build.
 - On the PC's screen stood a Windows Security question about files Microsoft Defender would send to Microsoft: the user's alone.
 - A daily cloud task counts the backlog at 07:45 ("Backlog growth"). All jobs of the curator's own session end with it.
