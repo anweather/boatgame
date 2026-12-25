@@ -2,17 +2,17 @@
 
 Written by the curator on Thursday 24 December 2026, for the next session; brought up to date the same day at 17:45. **The pace, in the user's words at 17:35: "We don't need to full stop. We just need to go back to business as usual without extreme parallelism."** So the PC's builder and the Mac's builder work on, each down its own list, without asking before each piece; a cloud worker or two when a piece that needs no Unity is ready; no fleets. The allowance that began on 24 December has to last to about the 31st.
 
-## Running now (24 December, 19:45)
+## The direction since 24 December, 22:20
 
-- **PC, one builder without Unity:** section 2 on `batch/evening-2026-12-25`: the cliffs are in, the rock is baked anew, the Door's three holes and the geode's pink lines are gone, both red tests green. **The pictures of the geode and the Door are judged: yes.** What is left is the whole plain gate; its last commit's subject begins with READY.
-- **Mac:** first fewer forms of each shader (`perf/fewer-shader-forms`), then the clouds that do not wait and the night views timed; when READY is there, the kept build, two players, times, golden pictures, and the round into `develop`.
-- **`stack/after-the-evening` is READY (be3053098):** section 3 from its second line on, joined on the evening's round; pictures judged yes. It goes to the Mac after the evening's round is in `develop`. Its true-to-size trees are behind `-true-size`, off.
-- **The user played 0.0.14 on the evening of 24 December: `play-notes-2026-12-24.md` on this branch is their log and comes before new things.**
+The user, after the evening of play: **"start focusing on some more performance issues and defects, and slow down on the content in the game a little bit."** So: `play-notes-2026-12-24.md` (ten notes, frames in `play-notes/`) comes first, then speed; the evening's round and what is finished still go through; no new places, islands or systems are begun. The three cities wait: only what is joined stays joined.
+
+## Running now (24 December, 22:30)
+
+- **PC, one builder:** the clouds: black boxes that grow, snow, stripes, hopping (`bugfix/broken-clouds`, from develop), on the user's own card. After it: the hole in a small island and its seams, then a build for the user with what is mended.
+- **Mac:** the evening's round from `batch/evening-2026-12-25`: the PC's builder of that branch is done with it (three small red tools' tests mended, the last pushed 22:25); the rest of the plain gate, the kept build, times, golden pictures, `develop`. Then `stack/after-the-evening` (be3053098, READY, pictures judged yes).
 - **Cloud, two workers (22:20):** brief 449, the faults plain code can mend (`bugfix/the-first-evening`, from develop); brief 450, plants at a middle distance (`look/plants-from-afar`).
-- **PC, after the user has played:** the builder of section 2 is paused, its worktree has three small edits not committed; wake it to finish. Then, before the cave: the clouds' snow and stripes, and the hole in a small island (the ninth note, with frames in `play-notes/`). Both are Unity-free first (the sky bench, the island maker's tests): brief 451 for the first cloud worker that is free, unless the PC's builder is sooner.
-- **The cities are joined: `stack/three-cities-in-the-game` 0c8fc5464, READY.** Its last message lists six things to look at first. Nothing of it was seen in Unity yet.
-- **PC, Unity, next, as soon as the PC's builder is through** (31 GB of memory carry one heavy thing at a time): section 4 from 0c8fc5464: the cave's black first view, then its other four faults, then the deep.
-- `look/1745-true-to-size` grew on the cities' branch: into the evening's line only by its own eleven commits, never by a merge.
+- **`stack/three-cities-in-the-game` 0c8fc5464 is READY and waits** (section 4) until the user asks for cities again or the faults are through.
+- `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
 ## 0. Read first
 
