@@ -515,6 +515,7 @@ Menu/HandsLearnt.cs
 Menu/HelmShown.cs
 Menu/ShadeChoice.cs
 Meteor/CharmCasting.cs
+Meteor/CharmRest.cs
 Meteor/CharmShelfPlan.cs
 Meteor/IcebergFacets.cs
 Meteor/IcebergsPlan.cs
@@ -744,6 +745,7 @@ World/FirstDayWaits.cs
 World/FolkManners.cs
 World/FrameShare.cs
 World/FrameTurn.cs
+World/Frights.cs
 World/GameDay.cs
 World/GreatBacks.cs
 World/HandedOver.cs

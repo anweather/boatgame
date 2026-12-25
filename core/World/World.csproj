@@ -69,6 +69,7 @@
     <Compile Include="$(Game)World/HeardFrom.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/NewSounds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Hums.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/Frights.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/PlacesTold.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/WordsKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SongKept.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1143,6 +1144,7 @@
     <Compile Include="$(Game)Meteor/MeteorRules.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/IcebergsPlan.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/CharmHeld.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Meteor/CharmRest.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/StormsInPlay.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/ScarWatch.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/IceStruck.cs" Link="Game/Meteor/%(Filename)%(Extension)" />

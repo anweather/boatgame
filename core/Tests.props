@@ -62,6 +62,7 @@
     <BoatTest Include="$(CoreTests)MeteorPlayTests.cs" Project="chemistry" Why="a meteor cast in play is proved on the piece's own meteor: its numbers read from the rules without the piece held to the piece's reading" />
     <BoatTest Include="$(CoreTests)CharmShelfTests.cs" Project="chemistry" Why="the charm shelf is the meteor module's, whose plain code the chemistry project compiles" />
     <BoatTest Include="$(CoreTests)CharmCastingTests.cs" Project="chemistry" Why="how a held charm is used is the meteor module's, whose plain code the chemistry project compiles" />
+    <BoatTest Include="$(CoreTests)CharmRestTests.cs" Project="chemistry" Why="what a spent charm shows is the meteor module's, whose plain code the chemistry project compiles" />
     <BoatTest Include="$(CoreTests)CharmShelfPlaceTests.cs" Project="chemistry" Why="where the game lays the charm shelves is the meteor module's, whose plain code the chemistry project compiles" />
     <BoatTest Include="$(CoreTests)RogueWaveTests.cs" Project="chemistry" Why="the rogue wave is the strike module's wave group, read from the strike rules beside the meteor's" />
     <BoatTest Include="$(CoreTests)StormRogueTests.cs" Project="chemistry" Why="a great storm's rogue wave is the strike module's wave group, as the charm's rogue is" />
@@ -614,6 +615,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/BirdFlightTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonySharedSumsTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonyHushTests.cs" Project="life" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/FrightsTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/AshoreLifeTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonyCrowdTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/LegendSlowSunTests.cs" Project="legend" />

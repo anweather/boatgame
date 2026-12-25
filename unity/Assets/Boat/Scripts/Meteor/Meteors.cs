@@ -82,6 +82,7 @@ public class Meteors : MonoBehaviour
         waves.Clear();
         SeaHeightSources.Clear();
         SeaFloods.Clear();
+        Frights.Clear();
         SeaHeightSources.Draw(GameClock.World);
     }
 
