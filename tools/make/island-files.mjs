@@ -21,8 +21,8 @@ export const shippedIn = (folder, platform = process.platform) => (platform === 
   ? path.join(folder, 'Boat.app', 'Contents', 'Resources', 'Data', 'StreamingAssets', 'IslandCache')
   : path.join(folder, 'Boat_Data', 'StreamingAssets', 'IslandCache'));
 
-export const cacheOf = (folder, platform = process.platform, temporary = tmpdir(), game = here.settings.domain) => (platform === 'darwin'
-  ? path.join(temporary, game, 'IslandCache', 'rock')
+export const cacheOf = (folder, platform = process.platform, temporary = tmpdir(), game) => (platform === 'darwin'
+  ? path.join(temporary, game ?? here.settings.domain, 'IslandCache', 'rock')
   : path.join(folder, 'IslandCache', 'rock'));
 
 export function filesIn(folder) {

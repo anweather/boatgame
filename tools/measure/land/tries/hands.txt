@@ -1,0 +1,35 @@
+at s:-3,38
+head 81 0
+wait 1
+arm none ahead
+wait 1
+shot point-level
+head 81 78
+wait 1
+shot point-straight-down
+head 81 35
+wait 1
+shot point-shadow
+arm none none
+head 81 78
+wait 1
+shot point-fell-down
+arm none above
+head 81 0
+wait 1
+shot raised
+arm none aside
+wait 1
+shot aside
+arm none none
+takes Torch 1
+wait 0.2
+shot torch-a
+wait 0.3
+shot torch-b
+head 81 0
+wait 1
+shot torch-level
+head 81 30
+wait 1
+shot torch-down

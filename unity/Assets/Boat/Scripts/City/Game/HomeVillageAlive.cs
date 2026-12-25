@@ -12,11 +12,15 @@ public sealed class HomeVillageAlive : LiveVillage
 
     public override Folk Folk => crowd.folk;
 
-    DaySky sky;
+    public DaySky sky { get; private set; }
 
     HomeStormDue due;
 
     public override HomeStormDue Due => due;
+
+    public System.Func<int, bool> roofed;
+
+    public override void NightLaid() => HomeNights.Lay(this, roofed);
 
     public override IReadOnlyList<Vector2> Line(Vector2 a, Vector2 b) => crowd.folk.routes.Walk(a, b, true);
 
@@ -67,11 +71,7 @@ public sealed class HomeVillageAlive : LiveVillage
         }
     }
 
-    public override WayGround WaysGround()
-    {
-        HomeVillageMade.Handed(plan);
-        return TownWayGround.OfHome(plan, 0f);
-    }
+    public override WayGround WaysGround() => TownWayGround.OfHome(plan, 0f);
 
     public TalkSign SignAt(float hour) => sky != null ? sky.At(hour) : TalkSign.Fair;
 
@@ -135,7 +135,6 @@ public sealed class HomeVillageAlive : LiveVillage
         {
             var one = new LivePerson { index = p.index, name = p.name, row = cast[p.index], frame = frames[cast[p.index].model] };
             CrowdStay? last = null;
-            var door = p.home.door;
             foreach (var s in crowd.Stays(p, day, sky))
             {
                 if (s.path != null)
@@ -154,9 +153,14 @@ public sealed class HomeVillageAlive : LiveVillage
                 if (one.stays.Count > 0 && one.stays[one.stays.Count - 1].post == post) one.stays[one.stays.Count - 1].to = s.to * hour;
                 else one.stays.Add(new LiveStay { from = s.from * hour, to = s.to * hour, post = post });
             }
+            people.Add(one);
+        }
+        HomeEvenings.Late(plan, crowd.folk, people, day, sky, hour);
+        foreach (var one in people)
+        {
+            var door = crowd.folk.people[one.index].home.door;
             if (sky != null) Rained(plan, crowd, one, door, sky, hour);
             folk?.Ready(one, door);
-            people.Add(one);
         }
         return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day) { sky = sky, due = due, late = folk?.late ?? new List<string>() };
     }
@@ -256,7 +260,7 @@ public sealed class HomeVillageAlive : LiveVillage
         return new LiveStay { from = from, to = from + Mathf.Max(0.5f, along[along.Length - 1] / pace), path = path, along = along };
     }
 
-    static (Vector3[] path, float[] along) Laid(HomeVillagePlan plan, IReadOnlyList<Vector2> way)
+    public static (Vector3[] path, float[] along) Laid(HomeVillagePlan plan, IReadOnlyList<Vector2> way)
     {
         var path = new List<Vector3>();
         for (int i = 0; i < way.Count; i++)

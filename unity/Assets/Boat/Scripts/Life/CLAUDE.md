@@ -48,6 +48,7 @@ from its needs and is fixed by the seed, the hour and the clock.
   hunts lies more than 100 m from there (the grown home, 427 m), over that roost, half as wide, and by the highest
   ground under its circle, not the island's peak (`Colony.PatrolBy`). `core/Tests.Life/HawkOverTheRoostTests.cs` flies its
   body as `Birds` does: on 20 seeds it comes within 10 m of the grown home's roost at every stoop (407 m off before).
+- **A colony frightened:** `World/Frights` (a place and a moment on the world's clock, told by a great wave's cast) sends the birds up as a hunter does, the same `alarm`; `FrightsTests`.
 - **A colony hushed (K43):** `Colony.Now(..., hush)` with a `ColonyHush` (three moments on the world's clock: silent, flat,
   rises) has every bird that was within reach of its place come down (`BirdDoing.Silent`), lie there (`Flat`) and rise again;
   one far out over the fish goes on. It beats the hunter's alarm, a storm's shelter beats it. Nothing in play hands one in

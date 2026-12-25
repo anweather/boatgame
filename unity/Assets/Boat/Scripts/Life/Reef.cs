@@ -197,7 +197,6 @@ public class Reef : MonoBehaviour
                 if (guessing.IsFaulted) yield break;
                 if (guessing.Result) break;
                 using (Cost.Of("Reef.Beds")) Cast(points);
-                yield return NextFrame;
             }
         if (shape.verts.Count == 0) yield break;
         if (GameClock.Scripted)

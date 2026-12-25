@@ -121,6 +121,12 @@ public static class MadeLooks
         return c;
     }
 
+    public static bool Turf(IMadeGround ground, Vector2 local)
+    {
+        var look = ground.GroundAt(local);
+        return look != MadeLook.Cliff && look != MadeLook.Road && Grained(look, ground.Look(look, local));
+    }
+
     public static Color Far(IMadeGround ground, Vector2 local, float mottle = 1f)
     {
         var look = ground.GroundAt(local);

@@ -55,6 +55,13 @@ public partial class Sailor
         return true;
     }
 
+    Vector3 DigsAt(int i, Vector3 eyes)
+    {
+        if (robot == null) return sandAt[i];
+        var body = Quaternion.Euler(0f, BodyYaw, 0f);
+        return OwnReach(i, eyes, body, robot.DigsAt(i, sandAt[i], body, sandShut[i]));
+    }
+
     static bool SandAhead(Vector3 feet, Quaternion body)
     {
         var isles = Islands.Instance;

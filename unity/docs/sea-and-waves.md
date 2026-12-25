@@ -416,6 +416,9 @@ sea's: at winds 1, 2.5 and 4 the swell within 4.1 degrees and 6%, the wind sea w
 second train of three waves across the wind's (drawn from the height alone, ridden by nothing), a chop out of the detail's four reads by patches so its tile does not show, and the
 gusts as long dark patches; all of it is gone by 4.5 km. Under 9 m the keyword is off: the raft's sea is the same to the byte. How striped a picture is:
 `python3 tools/sea-bench/corduroy.py <picture.png>` lays its water flat and says how much of the pattern one wave and one way make.
+**The air under a high eye is blue** (`HighAired`, 455): the haze's colour is the line's, a hundred kilometres of air and so pale; laid before water
+straight below it made the sea a flat grey from 1 km up. From `HighAirFrom` (100 m) to `HighAirWhole` (900 m) up it is turned blue (`HighAirBlue`) the more
+steeply one looks down; at the line, in fog and under a shut sky it stays as it was, and under a low sun a third is left. Nothing of it is compiled in at sea level.
 
 The far sea at midnight is not black: from 250 and 500 m it reads as the near sea does (27 to 30 of 255 at the guard's
 size). What the `black` rule caught there is a far island (13 to 14 km off) against it: clear air (`ClearReach` 60 km)
@@ -895,17 +898,21 @@ The user, playtesting: the water met the sand in a clean cut line. Now, for look
 the still water):
 
 - **Tongues.** There (`ashore`, from 0.15 m under the still water) the drawn wash (`SeaWaves.hlsl`'s
-  `SurfSheet`) runs up `WashReach` times as far: 1 plus `WashLobes` (1.1) times a noise of lobes
-  `WashLobeSpan` (3.5 m) across and two finer octaves (1.5 and 0.7 m), at least 0.1, so it tongues further up in
-  some places and is held back in others. Each wash draws its own lobes: the noise is seeded by the wash's number
-  (`_SeaSurfWash`, `Surf.WashCount`: whole surf periods on the shared clock, kept under 4,096 so a float holds
-  it; `SurfWashTests`), which changes as one wash ends and the next begins, when the sheet is down. The noises
-  are measured from the island's bed corner (`_SeaBedRect`), so they stay fine far from the world's middle. The
-  wet sand (`WetSand.compute` reads the same `SeaSurface`) follows the tongues.
+  `SurfSheet`) runs up `WashReach` times as far: 1 plus `WashLobes` (2.2) times a noise of lobes
+  `WashLobeSpan` (6 m) across and a finer octave (2.6 m), at least 0.15. **How far is asked at the wash's foot**
+  (`WashFoot`: the place on the shore below, by the bed's way to the shore and its distance), not where the water
+  stands: one answer for a whole line up the beach, so the front hangs together with the sea (455; before, a low spot far up
+  was wet with dry sand before it). `WashTonguesTests` says the same sums in plain code and asks of every wet place a wet
+  way to the sea, on flat and steep sand, in a bay, round an islet and stones; change the two together. Each
+  wash draws its own lobes: the noise is seeded by the wash's number (`_SeaSurfWash`, `Surf.WashCount`: whole surf
+  periods on the shared clock, kept under 4,096 so a float holds it; `SurfWashTests`), each of the two periods with its own
+  rush, so a new number comes only when its own sheet is down. The noises are measured from the island's bed corner
+  (`_SeaBedRect`), so they stay fine far from the world's middle. The wet sand (`WetSand.compute` reads the same
+  `SeaSurface`) follows the tongues, and dries from the top.
 - **Thinning, fingers and notches.** `Sea.shader` measures the water's depth at each pixel from the depth behind
   it (`sheetDeep`) and, near a shore, shows the sand alone (the scene behind) where the water is under a ragged
-  threshold (0.3 to 6.8 cm, `edgeAt`) from `WashFringe`: three octaves from `WashFringeSpan` (0.7 m) down to
-  9 cm, drifting with the shared clock (`WashFringeDrift`), so the edge's fingers and notches change through
+  threshold (0.3 to 6.8 cm, `edgeAt`) from `WashFringe` (asked 0.85 of the way to the foot; the finest octave is faint, or
+  a flat beach's front is a comb of spikes): three octaves from `WashFringeSpan` (0.7 m) down to 9 cm, drifting with the shared clock (`WashFringeDrift`), so the edge's fingers and notches change through
   each wash. The water thins to a film and is gone, never a clipped edge.
 - **The front's foam.** A line of foam rides the wash's front (`frontLine`, thicker as it runs up, thinner and
   fainter as it draws back, broken by the fringe noise and the foam's holes); the old even white strip where the
@@ -961,6 +968,21 @@ sources meet their heights add. A source says how steep it stands and what steep
 own breaking crests (`Sea.BreakingAt`, `BreakingMany`, `SeaAhead`), with a gale's inflow while one that can break is
 about, so the water a rogue pours aboard is the boats' as a storm crest's is (B286). A resting boat's guard
 (`BoatAfloat.SeaRisesAtMost`) leaves the sources' rise out.
+
+## A great wave's run up the beach (`SeaFlood`)
+
+A wave group dies out to nothing over water shallower than a share of its length, so none of it reached a beach. Where a
+rogue wave called by a charm or a meteor's ring first meets land (`SeaLandfall`) its crest there makes one **flood**
+(`SeaFlood`, plain): up quickly at the line, in over the sand 4.5 m/s later the farther in, lower as it goes, slowly back.
+Under 0.23 m of crest there is none; 3.5 m at the line at most, so the home village's houses stay dry. `FloodInSea` adds it
+to the sea for whatever floats or wades; `SeaFloodDrawn` hands the one nearest the eye to `Sea.shader` (`SeaFlood.hlsl`, at
+the corners alone, nothing while none runs; the numbers are held together by a test); `SeaFloods` tells whoever has boats
+lying there. Before a called wave the sea draws back from the line, up to 0.9 m within 26 m of it, until the wave comes.
+A storm's own rogues make none. `core/Tests.Integration.Islands/BoatsLeftAshoreTests`. Nobody has seen it in Unity.
+  The wave and its running up are one thing (459): where the shallows begin to take the wave down (`SeaFlood.breaks` metres off the line)
+  the flood takes its highest crest over and rolls it in at `rolls` as a white wall, never lower than what is left of the wave there
+  (`HeightAt`'s `wave`; `SeaFloodOver`); `BoatsLeftAshoreTests.TheWaveComesBreaksAndRunsUpAsOneThing` holds it, `islands great-wave` gives
+  the sea bench a moment of it.
 
 ## A great storm's rogue waves (B163)
 

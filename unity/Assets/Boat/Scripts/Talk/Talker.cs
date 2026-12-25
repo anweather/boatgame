@@ -87,6 +87,8 @@ public sealed class Talker
         return Vector2.Angle(h.facing, to) <= s.lookDegrees;
     }
 
+    bool WavedAt(Hearer h, TalkSettings s) => (at - h.at).sqrMagnitude < 1e-6f || Vector2.Angle(h.facing, at - h.at) <= s.waveDegrees;
+
     float Far(Hearer h) => (h.at - at).magnitude;
 
     Ask Given(Hearer h)
@@ -154,7 +156,7 @@ public sealed class Talker
             bool waves = h.waving && !wavesHeld.Contains(h.id);
             if (h.waving) wavesHeld.Add(h.id);
             else wavesHeld.Remove(h.id);
-            if (waves && far <= s.waveMetres && Looks(h, s))
+            if (waves && far <= s.waveMetres && WavedAt(h, s))
             {
                 if (h.id == talkingTo) talkerWaved = !s.handHolds;
                 else if (Nearer(h, waver, far, waver != null ? Far(waver) : 0f)) waver = h;

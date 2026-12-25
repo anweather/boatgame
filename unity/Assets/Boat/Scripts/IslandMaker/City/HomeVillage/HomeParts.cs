@@ -158,13 +158,14 @@ public static class HomeParts
         bool cut = CutLeaves.On;
         if (cut && HomeSprays.Bush(r, foot, size, flower, seed)) return;
         if (!cut) Puff(r, foot + Vector3.up * (size.y * 0.42f), size * 1.1f, CityLooks.Leaf, seed);
+        if (!cut) VillageLayer.Stems(r, foot, size, seed);
         int n = Mathf.RoundToInt(112f * Mathf.Max(0.6f, size.x * size.y));
         for (int k = 0; k < n; k++)
         {
-            float a = 6.283f * U(seed, k, 7751), up = Mathf.Lerp(-0.25f, 1f, U(seed, k, 7753)), c = Mathf.Sqrt(Mathf.Max(0f, 1f - up * up)), deep = 0.7f + 0.35f * U(seed, k, 7755);
+            float a = 6.283f * U(seed, k, 7751), up = Mathf.Lerp(-0.75f, 1f, U(seed, k, 7753)), c = Mathf.Sqrt(Mathf.Max(0f, 1f - up * up)), deep = 0.7f + 0.35f * U(seed, k, 7755);
             var way = new Vector3(Mathf.Cos(a) * c, up, Mathf.Sin(a) * c);
             var at = foot + Vector3.up * (size.y * 0.42f) + Vector3.Scale(way, new Vector3(size.x * 0.5f, size.y * 0.55f, size.z * 0.5f)) * deep;
-            if (at.y < foot.y) at.y = foot.y + 0.03f;
+            at.y = Mathf.Max(at.y, foot.y + 0.05f);
             float leaf = 0.17f + 0.09f * U(seed, k, 7757);
             bool blooms = flower != null && deep > 0.92f && U(seed, k, 7759) < 0.55f;
             if (cut && !blooms) continue;
@@ -186,7 +187,7 @@ public static class HomeParts
     {
         var at = hook + Vector3.down * drop;
         r.Begin(KitPart.Lashing, CityLooks.Rope);
-        if (drop > 0.35f * size) Bar(r, CityLooks.Rope, hook, at + Vector3.up * (0.3f * size), 0.022f, SolidShape.Box);
+        if (drop > 0.3f * size) Bar(r, CityLooks.Rope, hook, at + Vector3.up * (0.3f * size), 0.022f, SolidShape.Box);
         var g = new Grown(r);
         Lathe(g, at, new[] { new Vector2(0.01f, 0.34f), new Vector2(0.035f, 0.3f), new Vector2(0.05f, 0.24f), new Vector2(0.115f, 0.17f), new Vector2(0.15f, 0.1f) }, size, 12, CityLooks.GourdSkin);
         Lathe(g, at, new[] { new Vector2(0.182f, -0.02f), new Vector2(0.17f, -0.1f), new Vector2(0.11f, -0.17f), new Vector2(0.01f, -0.19f) }, size, 12, CityLooks.GourdSkin);
@@ -327,7 +328,7 @@ public static class HomeParts
             }
         if (float_ && Mathf.Abs(roll) < 20f)
         {
-            foreach (float z in new[] { -0.2f, 0.2f }) Bar(r, CityLooks.Drift, P(-0.55f, 0.62f, z * length), P(1.75f, 0.42f, z * length), 0.08f);
+            foreach (float z in new[] { -0.2f, 0.2f }) Bar(r, CityLooks.Drift, P(-0.55f, 0.48f, z * length), P(1.75f, 0.42f, z * length), 0.08f);
             Bar(r, CityLooks.Drift, P(1.62f, 0.12f, -0.36f * length), P(1.62f, 0.12f, 0.34f * length), 0.2f, SolidShape.Smooth);
             Bar(r, CityLooks.Drift, P(1.62f, 0.12f, 0.34f * length), P(1.62f, 0.34f, 0.42f * length), 0.13f);
             foreach (float z in new[] { -0.2f, 0.2f }) foreach (float s in new[] { -0.09f, 0.09f }) Bar(r, CityLooks.Rope, P(1.62f + s, 0.15f, z * length), P(1.62f, 0.46f, z * length), 0.03f, SolidShape.Box);

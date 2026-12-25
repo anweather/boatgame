@@ -32,7 +32,7 @@ public class Dinosaurs : MonoBehaviour
     PackHunt hunt;
     readonly PackWatch watch = new();
 
-    public bool HuntsMe => watch.Last.doing == PackDoing.Hunting && watch.Last.prey == Shared.Me;
+    public bool HuntsMe => watch.After(Shared.Me, GameClock.World);
 
     Task<DinosaurShow.Seen> drawing;
     DinosaurShow.Seen seen;

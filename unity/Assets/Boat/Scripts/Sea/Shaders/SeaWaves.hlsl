@@ -218,8 +218,8 @@ float SurfRoller(float4 bed, float2 world, float h0)
     return high * lerp(a, b, _SeaSurf.z);
 }
 
-#define WashLobeSpan 3.5
-#define WashLobes 1.1
+#define WashLobeSpan 6.0
+#define WashLobes 2.2
 #define WashFringeSpan 0.7
 #define WashFringeDrift 0.9
 
@@ -261,27 +261,25 @@ void SeaSeamTurn(int i, float other, inout float c, inout float s)
     s = sinNow;
 }
 
-float WashTongues(float2 world, float wash)
+float2 WashFoot(float2 world, float2 shoreward, float inland)
 {
-    float2 at = (world - _SeaBedRect.xy) / WashLobeSpan;
-    return 0.6 * WashNoise(at, wash) + 0.25 * WashNoise(at * 2.3 + 17.0, wash + 101.0) + 0.15 * WashNoise(at * 5.1 + 3.0, wash + 211.0);
+    return world + shoreward * inland;
 }
 
-float WashReach(float2 world, float wobble)
+float WashReach(float2 foot, float wash)
 {
-    float a = WashTongues(world, WashNumber(_SeaSurfWash.x, _SeaSurfPhase.x, wobble));
-    float b = WashTongues(world, WashNumber(_SeaSurfWash.y, _SeaSurfPhase.y, wobble) + 2048.0);
-    float n = lerp(a, b, _SeaSurf.z);
-    return max(1.0 + WashLobes * sign(n) * sqrt(abs(n)), 0.1);
+    float2 at = (foot - _SeaBedRect.xy) / WashLobeSpan;
+    float n = 0.7 * WashNoise(at, wash) + 0.3 * WashNoise(at * 2.3 + 17.0, wash + 101.0);
+    return max(1.0 + WashLobes * n, 0.15);
 }
 
-float WashFringe(float2 world)
+float WashFringe(float2 foot)
 {
     float washes = lerp(_SeaSurfWash.x + _SeaSurfPhase.x, _SeaSurfWash.y + _SeaSurfPhase.y, step(0.5, _SeaSurf.z));
-    float2 at = (world - _SeaBedRect.xy) / WashFringeSpan;
+    float2 at = (foot - _SeaBedRect.xy) / WashFringeSpan;
     float2 drift = float2(0.83, 0.56) * washes * WashFringeDrift;
-    return 0.35 * WashNoise(at + drift, 7.0) + 0.3 * WashNoise(at * 2.7 + 5.0 - drift.yx * 2.1, 13.0)
-        + 0.35 * WashNoise(at * 7.9 + 11.0 + drift * 5.3, 19.0);
+    return saturate(0.42 * WashNoise(at + drift, 7.0) + 0.15 * WashNoise(at * 2.7 + 5.0 - drift.yx * 2.1, 13.0)
+        + 0.04 * WashNoise(at * 7.9 + 11.0 + drift * 5.3, 19.0) + 0.5);
 }
 
 float WashRising(float wobble)
@@ -293,15 +291,16 @@ float WashRising(float wobble)
 
 static const float SheetFalls = 0.25;
 
-float SurfSheet(float4 bed, float2 world, float h0)
+float SurfSheet(float4 bed, float2 world, float2 shoreward, float h0)
 {
     float incoming = clamp(bed.z / 1.69, 0.0, h0);
     float runUp = min(0.4 * incoming, 1.2);
     float wobble = SurfWobble(world);
-    float rush = lerp(SurfRush(_SeaSurfPhase.x, wobble), SurfRush(_SeaSurfPhase.y, wobble), _SeaSurf.z);
     float ashore = saturate((bed.x - _SeaLevel + 0.15) / 0.3);
-    float reach = lerp(1.0, WashReach(world, wobble), ashore);
-    return runUp * rush * reach - SheetFalls * max(bed.w, 0.0) - 0.2 * max(-bed.w - 15.0, 0.0);
+    float2 foot = WashFoot(world, shoreward, bed.w);
+    float a = SurfRush(_SeaSurfPhase.x, wobble) * lerp(1.0, WashReach(foot, WashNumber(_SeaSurfWash.x, _SeaSurfPhase.x, wobble)), ashore);
+    float b = SurfRush(_SeaSurfPhase.y, wobble) * lerp(1.0, WashReach(foot, WashNumber(_SeaSurfWash.y, _SeaSurfPhase.y, wobble) + 2048.0), ashore);
+    return runUp * lerp(a, b, _SeaSurf.z) - SheetFalls * max(bed.w, 0.0) - 0.2 * max(-bed.w - 15.0, 0.0);
 }
 
 void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal, out float jacobian)
@@ -374,10 +373,11 @@ float3 SeaSurface(float2 local, float2 restWorld, float spacing, out float3 offs
     float3 p = float3(restWorld.x + offset.x, _SeaLevel + offset.y, restWorld.y + offset.z);
     bed = SeaBedAt(p.xz);
     if (_SeaSurf.w < 0.5) return p;
-    float h0 = SurfHeight0(SeaRough(p.xz)) * SurfLee(SeaShoreWayAt(p.xz)) * SeaShelterAt(p.xz);
+    float2 shoreward = SeaShoreWayAt(p.xz);
+    float h0 = SurfHeight0(SeaRough(p.xz)) * SurfLee(shoreward) * SeaShelterAt(p.xz);
     float wavelength = lerp(_SeaSurf.x, _SeaSurf.y, _SeaSurf.z) * sqrt(9.81 * clamp(_SeaLevel - bed.x, 0.4, 14.0));
     float fade = saturate((wavelength / spacing - 3.0) * 0.5);
-    p.y = _SeaLevel + lerp(offset.y, max(offset.y + SurfRoller(bed, p.xz, h0) * fade, SurfSheet(bed, p.xz, h0) - 10.0 * (1.0 - fade)), _SeaBedShown);
+    p.y = _SeaLevel + lerp(offset.y, max(offset.y + SurfRoller(bed, p.xz, h0) * fade, SurfSheet(bed, p.xz, shoreward, h0) - 10.0 * (1.0 - fade)), _SeaBedShown);
     return p;
 }
 

@@ -63,7 +63,7 @@ public static class Scene
         var island = of.island;
         var stands = of.stands;
         if (island.Of<UnderfootStep.Made>().bits is { } bits)
-            foreach (var where in asked.Select(a => of.eyes(a.Split('~')[0]).eye).Select(e => new Vector2(e.x, e.z)).Distinct())
+            foreach (var where in asked.Select(a => FarScene.Eye(a, of.plan, of.eyes).Item1).Select(e => new Vector2(e.x, e.z)).Distinct())
             {
                 var lying = new Stand("Underfoot", (bits.Round(where), UnderfootBits.Reach * 2f)) { foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f), alike = true, leafed = true, near = new Vector3(where.x, 0f, where.y) };
                 lying.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
@@ -218,7 +218,7 @@ public static class Scene
         foreach (var name in asked)
         for (int frame = 0; frame < view.film; frame++)
         {
-            var (eye, at) = film != null ? film.Eye(seen.Count) : animals != null ? animals.Eye(name, frame) : gorge != null && name[0] == 'g' ? gorge.Eye(name) : Looked(word => FarScene.Eye(word, plan, of.eyes), name, p => BeachPlants.GroundAt(island.heights, n, island.step, plan.half, p));
+            var (eye, at) = film != null ? film.Eye(seen.Count) : animals != null ? animals.Eye(name, frame) : gorge is { Any: true } && name[0] == 'g' ? gorge.Eye(name) : Looked(word => FarScene.Eye(word, plan, of.eyes), name, p => BeachPlants.GroundAt(island.heights, n, island.step, plan.half, p));
             string id = "eye" + seen.Count;
             bool bare = name.EndsWith(FarScene.None, StringComparison.Ordinal), far = bare || FarScene.Afar(plan, name, eye);
             float left = far ? 0f : FarScene.Left(plan, name, eye);
@@ -297,7 +297,7 @@ public static class Scene
         }
         if (gorge != null)
         {
-            Field("gorge", gorge.Counts());
+            if (gorge.Any) Field("gorge", gorge.Counts());
             Field("gorgeLook", gorge.Globals());
         }
         if (of.falls is { } falls)

@@ -11,9 +11,11 @@ public sealed class HomeVillageShapes
     public readonly KitMesh far = new(), farTree = new() { plain = true };
     public readonly List<(Vector3 at, float wide)> lamps = new();
     public readonly List<LaidSeat> rests = new();
+    public readonly List<ClimbLine> ladders = new();
     public readonly (float[] heights, int wide, int high, Vector2 from) stain;
     public readonly TownHeard heard;
     public readonly HomeVillageParts parts;
+    public readonly HomeHeadRoom room;
     public readonly List<(HomeVillageParts.Part part, KitMesh mesh)> apart = new();
 
     readonly HomeVillagePlan plan;
@@ -23,14 +25,12 @@ public sealed class HomeVillageShapes
         var island = IslandPlan.Home(worldSeed);
         if (island.villageRound <= 0f) return null;
         var plan = HomeVillageLaid.PlanOf(island);
-        HomeVillageMade.Hand(() => plan, null);
         return new HomeVillageShapes(plan, weather, sounds, island);
     });
 
     public static HomeVillageShapes Of(HomeVillagePlan plan, Task<HomeVillageShapes> ahead, bool weather, bool sounds)
     {
         var shapes = ahead?.Result;
-        HomeVillageMade.Hand(() => plan, null);
         return shapes != null && ReferenceEquals(shapes.plan, plan) ? shapes : new HomeVillageShapes(plan, weather, sounds);
     }
 
@@ -50,6 +50,13 @@ public sealed class HomeVillageShapes
         if (parts != null)
             foreach (var p in parts.Made(HomeStorm.Calm, parts.showers)) apart.Add((p, Meshed(p)));
         Task.WaitAll(stones, laid);
+        room = new HomeHeadRoom(plan, homes, between, stops, waits, waitsAndStops);
+    }
+
+    float OnTheGround(Vector3 corner, Quaternion way, Vector2 p)
+    {
+        var at = corner + way * new Vector3(p.x, 0f, p.y);
+        return plan.Ground(new Vector2(at.x, at.z)) - corner.y;
     }
 
     public static KitMesh Meshed(HomeVillageParts.Part p)
@@ -76,7 +83,7 @@ public sealed class HomeVillageShapes
         var made = HomeVillageMade.Settlement(plan);
         foreach (var b in made.buildings)
         {
-            var recipe = SettlementKinds.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))));
+            var recipe = made.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))));
             var at = CottageDress.Corner(b);
             var corner = new Vector3(at.x, b.floor, at.y);
             var way = Quaternion.Euler(0f, b.Turn, 0f);
@@ -93,7 +100,11 @@ public sealed class HomeVillageShapes
             if (HomeVillageParts.KeptByTheVillage.Contains(recipe.type)) continue;
             var way = Quaternion.Euler(0f, turn, 0f);
             Into(recipe.type + " " + nth, HomeVillageParts.Stopping.Contains(recipe.type), between)?.Add(recipe, corner, way);
-            if (recipe.type == TheTree) farTree.Add(recipe, corner, way);
+            if (recipe.type == TheTree)
+            {
+                ladders.Add(HomeFlameTree.Ladder(p => OnTheGround(corner, way, p)).Moved(way, corner));
+                farTree.Add(recipe, corner, way);
+            }
             else if (recipe.block.Count > 0) far.AddBlock(recipe, corner, way);
             Lit(recipe, corner, way);
             VillageSeats.Add(rests, recipe, corner, way, false);

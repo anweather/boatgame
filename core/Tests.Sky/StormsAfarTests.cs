@@ -88,6 +88,113 @@ public class StormsAfarTests
     }
 
     [Test]
+    public void TheStormANewWorldBeginsWithIsOneOfThem()
+    {
+        var pace = PaceSettings.Default;
+        Vector4[] into = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
+        var systems = new WeatherCells.Systems();
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            double now = 0.5 * FairStart.Seconds(pace);
+            Assert.That(FairStart.Storm(seed, now, pace, WeatherCells.Steering(seed).normalized, World.HomeCentre, out var at, out _), Is.True);
+            WeatherCells.Now(seed, now, pace, World.HomeCentre, systems);
+            int found = StormsAfar.Find(systems, World.HomeCentre, Vector2.zero, into, life);
+            int k = System.Array.FindIndex(into, 0, found, s => (new Vector2(s.x, s.y) - at).magnitude < 50f);
+            Assert.That(k, Is.Not.EqualTo(-1), $"seed {seed}: left to the weather map's own ragged tower");
+            Assert.That(into[k].w, Is.EqualTo(1f), "whole");
+            Assert.That(life[k].y, Is.GreaterThan(0.5f), "raining");
+            Assert.That(into[k].z, Is.InRange(0.4f * FairStart.StormRadius, 0.6f * FairStart.StormRadius), "about as wide as the map's tower of it");
+        }
+    }
+
+    [Test]
+    public void AShowerWithNoStormInItStandsAsNone()
+    {
+        Assert.That(StormsAfar.Stands(StormsAfar.OfCell(new WeatherCells.Cell { radius = 9000f, intensity = 0.65f, storm = 0f, fate = false })), Is.EqualTo(0f));
+        Assert.That(StormsAfar.Stands(StormsAfar.OfCell(new WeatherCells.Cell { radius = 9000f, intensity = 0.65f, storm = 0f, fate = true })), Is.EqualTo(0.65f), "its tower is its sign");
+    }
+
+    [Test]
+    public void AnEveningsStormOverHomeIsOneOfThem()
+    {
+        Vector4[] into = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
+        var systems = Held(new Vector2(30000f, 5000f), 0.8f);
+        systems.home = new StormsAtHome.Now { on = true, disc = new Storms.Disc { at = new Vector2(4000f, 0f), size = 0.5f, storm = 1f, towers = 1f } };
+        Assert.That(StormsAfar.Find(systems, Vector2.zero, Vector2.zero, into, life), Is.EqualTo(2));
+        Assert.That(into[0].x, Is.EqualTo(4000f).Within(1f));
+    }
+
+    [Test]
+    public void TheStormThatRuinsTheVillageIsSeenFromTheVillageAsSoonAsItsTowersAreASign()
+    {
+        Vector4[] into = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
+        var systems = new WeatherCells.Systems();
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            var pace = PaceSettings.Default;
+            pace[RuiningStorm.RuinDay] = 6f;
+            var village = RuiningStorm.Village(seed);
+            double comes = RuiningStorm.ComesAt(RuinSign.Towers, pace), whole = RuiningStorm.ComesAt(RuinSign.Flashes, pace), wall = RuiningStorm.OverheadAt(pace);
+            float was = 0f;
+            for (double now = comes - 60.0; now < wall + 60.0; now += 5.0)
+            {
+                WeatherCells.Now(seed, pace.Weather(now), pace, village, systems);
+                var at = systems.ruin.disc.at;
+                int found = StormsAfar.Find(systems, village, Vector2.zero, into, life);
+                int k = System.Array.FindIndex(into, 0, found, s => (new Vector2(s.x, s.y) - at).magnitude < 1f);
+                float seen = k < 0 ? 0f : into[k].w;
+                if (now == comes - 60.0) TestContext.Out?.WriteLine($"RUIN seed {seed}: its towers begin {(at - village).magnitude / 1000f:0.0} km off, {(wall - comes) / 60.0:0} min before its wall");
+                Assert.That(Mathf.Abs(seen - was), Is.LessThan(0.15f), $"seed {seed}, {wall - now:0} s before: there at once");
+                if (now >= whole && now < wall - RuiningStorm.RainFrom) Assert.That(seen, Is.GreaterThan(0.95f), $"seed {seed}, {wall - now:0} s before its wall, {(at - village).magnitude / 1000f:0} km off, {found} found");
+                was = seen;
+            }
+            Assert.That(was, Is.EqualTo(0f), "under it the map's own rings are the storm, its still eye open");
+        }
+    }
+
+    [Test]
+    public void NoStormIsThereInOnePictureAndGoneInTheNextHoweverFastOneFlies()
+    {
+        const float speed = 1080f, step = 1f / 60f;
+        var pace = PaceSettings.Default;
+        Vector4[] into = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
+        var systems = new WeatherCells.Systems();
+        float most = 0f;
+        int swaps = 0;
+        string where = "";
+        for (int seed = 1; seed <= 3; seed++)
+            for (int flight = 0; flight < 6; flight++)
+            {
+                double began = 1700 + flight * 5000;
+                float turn = flight * 1.1f;
+                Vector2 way = new(Mathf.Cos(turn), Mathf.Sin(turn)), from = World.HomeCentre - way * 20000f;
+                WeatherCells.Now(seed, began, pace, from + way * 20000f, systems);
+                var before = new System.Collections.Generic.Dictionary<Vector3, float>();
+                for (int f = 0; f < 60 * 40; f++)
+                {
+                    var eye = from + way * (speed * step * f);
+                    int found = StormsAfar.Find(systems, eye, Vector2.zero, into, life);
+                    var now = new System.Collections.Generic.Dictionary<Vector3, float>();
+                    for (int k = 0; k < found; k++) now[new Vector3(into[k].x, into[k].z, into[k].y)] = into[k].w;
+                    if (f > 0)
+                        foreach (var at in System.Linq.Enumerable.Union(before.Keys, now.Keys))
+                        {
+                            before.TryGetValue(at, out float was);
+                            now.TryGetValue(at, out float isNow);
+                            if (before.ContainsKey(at) != now.ContainsKey(at)) swaps++;
+                            if (Mathf.Abs(isNow - was) <= most) continue;
+                            most = Mathf.Abs(isNow - was);
+                            where = $"seed {seed} flight {flight} at {f * step:0.0} s, {(new Vector2(at.x, at.z) - eye).magnitude / 1000f:0} km off, {at.y:0} m wide: {was:0.00} to {isNow:0.00}";
+                        }
+                    before = now;
+                }
+            }
+        TestContext.Out?.WriteLine($"STORMS {swaps} come and gone in 18 flights of 40 s, the greatest step a picture {most:0.000} ({where})");
+        Assert.That(swaps, Is.GreaterThan(3), "the flights are where storms come and go");
+        Assert.That(most, Is.LessThan(0.05f), where);
+    }
+
+    [Test]
     public void TheAnvilsGoTheWayTheStormsGo()
     {
         var way = StormsAfar.Way(new Vector2(-6f, 2f), 1500f, 11000f, 2);
@@ -122,14 +229,19 @@ public class StormsAfarTests
         Vector4[] into = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
         var systems = new WeatherCells.Systems();
         WeatherCells.Hold(1, Vector2.zero, new WeatherCells.Local { humidity = 0.3f }, systems);
-        systems.ruin = new RuiningStorm.Now { on = true, disc = new Storms.Disc { at = new Vector2(30000f, 0f), size = RuiningStorm.Size, storm = 1f, towers = 1f } };
-        Assert.That(StormsAfar.Find(systems, Vector2.zero, Vector2.zero, into, life), Is.EqualTo(0), "with the switch off as it was");
-        Assert.That(StormsAfar.Find(systems, Vector2.zero, Vector2.zero, into, life, ruinToo: true), Is.EqualTo(1));
-        Assert.That(into[0].z, Is.GreaterThan(1.3f * StormsAfar.CloudWider * Storms.MostRadius));
+        systems.ruin = new RuiningStorm.Now { on = true, shape = StormShape.Default, disc = new Storms.Disc { at = new Vector2(30000f, 0f), size = RuiningStorm.Size, storm = 1f, towers = 1f } };
+        float its = StormsAfar.CloudWider * Storms.MostRadius;
+        Assert.That(StormsAfar.Find(systems, Vector2.zero, Vector2.zero, into, life), Is.EqualTo(1), "never left out, whatever the sea's switch says");
+        Assert.That(into[0].z, Is.EqualTo(its).Within(1f), "with the switch off in its own size");
+        Assert.That(StormsAfar.Find(systems, Vector2.zero, Vector2.zero, into, life, ruinLarger: true), Is.EqualTo(1));
+        Assert.That(into[0].z, Is.GreaterThan(1.3f * its));
         Assert.That(into[0].w, Is.EqualTo(1f));
-        Assert.That(StormsAfar.RuinWhole(16000f), Is.InRange(0.3f, 0.7f));
+        Assert.That(StormsAfar.RuinWide(16000f), Is.InRange(1.1f, 1.25f));
         systems.ruin.disc.at = new Vector2(12000f, 0f);
-        Assert.That(StormsAfar.Find(systems, Vector2.zero, Vector2.zero, into, life, ruinToo: true), Is.EqualTo(0), "its own wall and eye near by");
+        Assert.That(StormsAfar.Find(systems, Vector2.zero, Vector2.zero, into, life, ruinLarger: true), Is.EqualTo(1), "its wall is still ten minutes off");
+        Assert.That(into[0].z, Is.EqualTo(its).Within(1f), "no body reaches out over whoever waits before its wall");
+        systems.ruin.disc.at = new Vector2(8000f, 0f);
+        Assert.That(StormsAfar.Find(systems, Vector2.zero, Vector2.zero, into, life, ruinLarger: true), Is.EqualTo(0), "its own wall and eye near by");
     }
 
     [Test]

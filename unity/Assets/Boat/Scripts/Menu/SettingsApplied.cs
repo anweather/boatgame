@@ -20,7 +20,7 @@ public static class SettingsApplied
 
     public static bool WeakCard => CloudsChoice.LightOn(SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
 
-    public static int Rung => PictureRungs.Standing(Settings.Smoothing, Settings.PictureSize, Settings.Detail, Settings.DetailGiven, WeakCard, Settings.PictureRung, Settings.PictureKeptFor, SystemInfo.graphicsDeviceName);
+    public static int Rung => PictureRungs.Standing(Settings.Smoothing, Settings.PictureSize, Settings.Detail, Settings.DetailGiven, WeakCard, Settings.RungNow, Settings.RungNowFor(SystemInfo.graphicsDeviceName), SystemInfo.graphicsDeviceName);
 
     public static PictureRungs.Drawn PictureNow => PictureRungs.On(Rung, Settings.Smoothing, Settings.PictureSize);
 
@@ -79,7 +79,7 @@ public static class SettingsApplied
 #endif
         Picture();
         CloudFeature.FullDetail = Settings.Detail >= 2;
-        CloudsLight.Choose(Settings.Detail, Settings.DetailGiven, Settings.CloudsLightOn(SystemInfo.graphicsDeviceName), SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
+        CloudsLight.Choose(Settings.Detail, Settings.DetailGiven, Settings.CloudsSlowThisSession, SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
         string clouds = $"CLOUDS {(CloudsLight.On ? "light" : "full")}: detail {Settings.Detail}{(Settings.DetailGiven ? " as given" : "")}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsMemorySize} MB";
         if (clouds != cloudsSaid) Debug.Log(cloudsSaid = clouds);
         if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset drawnBy) ShadeByDetail.Apply(drawnBy, ShadeByDetail.Asked);

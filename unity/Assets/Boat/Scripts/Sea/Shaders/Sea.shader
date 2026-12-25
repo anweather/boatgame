@@ -53,6 +53,7 @@ Shader "Boat/Sea"
             #endif
             #include "SeaWaves.hlsl"
             #include "SeaRingWaves.hlsl"
+            #include "SeaFlood.hlsl"
             #include "SeaWhale.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"
             #include "../../Air/Shaders/GreatShadow.hlsl"
@@ -382,7 +383,9 @@ Shader "Boat/Sea"
                 float3 p = SeaSurface(input.positionOS.xz, rest.xz, spacing, offset, n, jacobian, bed);
                 float bedUnder = _SeaLevel - bed.x;
                 float ringWhite;
-                p.y += SeaRingWaves(p.xz, bedUnder, n, ringWhite);
+                float ringHigh = SeaRingWaves(p.xz, bedUnder, n, ringWhite);
+                p.y += ringHigh;
+                [branch] if (_SeaFlood.w > 0.0) p.y += SeaFloodOver(p.xz, bed.w, ringHigh, n, ringWhite);
                 jacobian -= 1.4 * ringWhite;
                 p.y += WhirlpoolDip(p.xz, n);
                 if (SeaHasWhales()) p.y += SeaWhaleWaves(p.xz, n);
@@ -544,11 +547,11 @@ Shader "Boat/Sea"
                 float4 bedHere = SeaBedAt(p.xz);
                 float roughHere = SeaRough(p.xz);
                 float surfFrom = 0.0, surfHigh = 0.0, surfPresence = 0.0, surfBroken = 0.0, behindA = 1.0, behindB = 1.0;
-                float2 surfSlope = 0.0;
+                float2 surfSlope = 0.0, shoreward = 0.0;
                 if (_SeaSurf.w > 0.5)
                 {
                     float shelter;
-                    float2 shoreward = SeaShoreWayAt(p.xz, shelter);
+                    shoreward = SeaShoreWayAt(p.xz, shelter);
                     surfFrom = SurfHeight0(roughHere) * SurfLee(shoreward) * shelter * _SeaBedShown;
                     SurfEnvelope(bedHere, surfFrom, surfHigh, surfPresence, surfBroken);
                     float wobble = SurfWobble(p.xz);
@@ -753,7 +756,7 @@ Shader "Boat/Sea"
                 float shoreNear = saturate((bedHere.x - _SeaLevel + 1.2) / 0.6) * _SeaBedShown;
                 float sheetDeep = along * saturate(v.y);
                 float fringe = 0.5;
-                [branch] if (shoreNear > 0.0 && sheetDeep < WashFringeSeen) fringe = saturate(WashFringe(p.xz) * 0.75 + 0.5);
+                [branch] if (shoreNear > 0.0 && sheetDeep < WashFringeSeen) fringe = WashFringe(WashFoot(p.xz, shoreward, 0.85 * bedHere.w));
                 float edgeAt = shoreNear * (0.003 + 0.065 * fringe * fringe);
                 float wetShown = lerp(1.0, smoothstep(edgeAt, edgeAt + 0.012, sheetDeep), shoreNear);
                 float rising = WashRising(washWobble);
@@ -928,7 +931,11 @@ Shader "Boat/Sea"
                 float iceCold = _IceWall.y > 0.0 ? smoothstep(_IceWall.x - _IceWall.y, _IceWall.x - _IceWall.z, p.z) : 0.0;
                 color = lerp(color, dot(color, half3(0.3, 0.5, 0.2)) * half3(0.8, 0.96, 1.02), iceCold * 0.6);
                 color = StormFoot(color, p, storm, SampleSH(half3(0, 1, 0)), 1.0 - nv);
+                #if defined(SEA_FROM_HIGH)
+                half3 drawn = HighAired(color, p, v.y, BlueShut, light.direction.y);
+                #else
                 half3 drawn = AiredToward(color, p);
+                #endif
                 return half4(WetEdge(screen, drawn, wetShown, nearWater), 1.0);
             }
             ENDHLSL

@@ -15,6 +15,7 @@ public sealed class NearIsleMade
     public readonly List<(Vector3 at, float wide)> lamps = new();
     public readonly NearIsleFar far;
     public readonly KitRecipe raft;
+    public readonly List<(KitRecipe recipe, Vector3 corner, float turn)> canoes = new();
     public readonly (KitRecipe recipe, Vector3 corner, float turn)? hung, covers;
     public readonly Vector3 fire;
     public List<NearSolids.Box> solids;
@@ -22,12 +23,16 @@ public sealed class NearIsleMade
     public NearIsleMade(NearIsleLaid laid)
     {
         plan = laid.Plan;
-        NearVillageMade.Hand(() => plan, null, null, null);
         settlement = NearVillageMade.Settlement(plan);
         for (int i = settlement.pieces.Count - 1; i >= 0; i--)
             if (settlement.pieces[i].recipe.type == Raft)
             {
                 raft = settlement.pieces[i].recipe;
+                settlement.pieces.RemoveAt(i);
+            }
+            else if (Canoes(plan).Exists(s => s.name == settlement.pieces[i].recipe.type))
+            {
+                canoes.Add(settlement.pieces[i]);
                 settlement.pieces.RemoveAt(i);
             }
         if (VillageDay.On)
@@ -44,6 +49,8 @@ public sealed class NearIsleMade
         far = NearIsleFar.Of(town.block, lamps);
     }
 
+    public static List<HomeShore> Canoes(HomeVillagePlan plan) => plan.shore.FindAll(s => s.kind == HomeShoreKind.Canoe);
+
     public List<NearSolids.Box> Solids() => solids ??= NearSolids.Of(plan, settlement);
 
     void Lamps()
@@ -56,7 +63,7 @@ public sealed class NearIsleMade
         foreach (var b in settlement.buildings)
         {
             var at = CottageDress.Corner(b);
-            Of(SettlementKinds.Make(b, CottageDress.Below(b, plan.Ground)), new Vector3(at.x, b.floor, at.y), Quaternion.Euler(0f, b.Turn, 0f));
+            Of(settlement.Make(b, CottageDress.Below(b, plan.Ground)), new Vector3(at.x, b.floor, at.y), Quaternion.Euler(0f, b.Turn, 0f));
         }
         foreach (var (recipe, corner, turn) in settlement.pieces) Of(recipe, corner, Quaternion.Euler(0f, turn, 0f));
     }

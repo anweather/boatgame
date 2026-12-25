@@ -193,4 +193,21 @@ public class PackToldTests
         Assert.That(fine, Is.InRange(24, 62));
         Assert.AreEqual(fine, One(0.25), 2, "whatever the frames");
     }
+
+    [Test]
+    public void NobodyIsHuntedWhereNoPackIsNorOnceItHasGone()
+    {
+        const int me = 0;
+        var watch = new PackWatch();
+        Assert.IsFalse(watch.After(me, 100.0), "no pack anywhere");
+        PackTold Told(double clock, PackDoing doing) => new() { clock = clock, doing = doing, prey = me, clicker = -1, knocks = -1 };
+        for (int k = 0; k < 3; k++) watch.Told(Told(100.0 + k, PackDoing.Hunting));
+        Assert.IsFalse(watch.After(me, 102.5), "it goes its rounds");
+        for (int k = 3; k < 6; k++) watch.Told(Told(100.0 + k, PackDoing.Clicking));
+        Assert.IsTrue(watch.After(me, 105.5));
+        Assert.IsFalse(watch.After(me + 1, 105.5), "it is after somebody else");
+        for (int k = 6; k < 9; k++) watch.Told(Told(100.0 + k, PackDoing.Leaving));
+        Assert.IsFalse(watch.After(me, 108.5), "it gives up");
+        Assert.IsFalse(watch.After(me, 200.0), "nothing was heard of it for long");
+    }
 }

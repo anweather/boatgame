@@ -166,7 +166,7 @@ public partial class Village : MonoBehaviour
         {
             float a = VillageLayout.LogAngle(facing, i);
             var at = middle + Quaternion.Euler(0f, a, 0f) * Vector3.forward * VillageLayout.LogOut + Vector3.up * VillageLayout.LogUp;
-            var across = Quaternion.Euler(0f, a, 0f) * Vector3.forward * VillageLayout.LogHalf;
+            var across = Quaternion.Euler(0f, VillageLayout.LogLies(facing, i), 0f) * Vector3.forward * VillageLayout.LogHalf;
             var seat = BuildingKit.Beam(transform, at - across, at + across, VillageLayout.LogThick, name: "Seat");
             seat.gameObject.AddComponent<CapsuleCollider>();
         }

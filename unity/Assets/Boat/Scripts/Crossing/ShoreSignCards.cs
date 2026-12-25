@@ -22,7 +22,7 @@ public static class ShoreSignCards
         }
     }
 
-    public static bool Drawn(ShoreLook look) => look is not (ShoreLook.Land or ShoreLook.Birds);
+    public static bool Drawn(ShoreLook look) => look is not (ShoreLook.Land or ShoreLook.Birds or ShoreLook.Cloud);
 
     public static Look Of(ShoreSign sign) => sign.look switch
     {
@@ -30,7 +30,6 @@ public static class ShoreSignCards
         ShoreLook.Plume => new(280, 1150f, 0f, 540f, new Color(0.16f, 0.145f, 0.14f)),
         ShoreLook.Steam => new(240, 520f, 0f, 240f, new Color(0.84f, 0.94f, 1.08f)),
         ShoreLook.Dust => new(210, 430f, 0f, 420f, new Color(0.5f, 0.36f, 0.25f)),
-        ShoreLook.Cloud => new(230, 330f, 950f, 60f, new Color(0.86f, 0.95f, 1.1f)),
         ShoreLook.Spouts => new(150, 95f, 0f, 60f, new Color(0.88f, 0.95f, 1.06f)),
         ShoreLook.Glints => new(26, 60f, 0f, 60f, sign.sign.StartsWith("violet") ? new Color(0.72f, 0.4f, 1f) : new Color(1f, 0.95f, 0.8f)),
         ShoreLook.Glow => new(9, 420f, 900f, 60f, sign.sign.StartsWith("a green") ? new Color(0.1f, 0.75f, 0.32f, 0.5f) : sign.sign.StartsWith("pink") ? new Color(1f, 0.42f, 0.5f, 0.6f) : sign.sign.StartsWith("ice") ? new Color(0.85f, 0.95f, 1f, 0.55f) : new Color(0.35f, 0.75f, 0.85f, 0.4f)),
@@ -57,13 +56,14 @@ public static class ShoreSignCards
     public static Vector4 Kind(ShoreSign sign, float peak, float half, float pixelShare)
     {
         var look = Of(sign);
-        float high = sign.look == ShoreLook.Glints ? Mathf.Max(20f, peak * 0.7f) : look.high, wide = sign.look == ShoreLook.Cloud ? Mathf.Clamp(half * 0.8f, 520f, look.wide) : sign.look == ShoreLook.Glow ? Mathf.Clamp(half, 500f, look.wide) : look.wide;
+        float high = sign.look == ShoreLook.Glints ? Mathf.Max(20f, peak * 0.7f) : look.high;
+        float wide = sign.look == ShoreLook.Glow ? Mathf.Clamp(half, 500f, look.wide) : look.wide;
         return new Vector4((float)sign.look, high, pixelShare * PixelsLeast, wide);
     }
 
     public static float FootUp(ShoreSign sign, float peak) => sign.look switch
     {
-        ShoreLook.Plume or ShoreLook.Cloud => peak * 0.97f,
+        ShoreLook.Plume => peak * 0.97f,
         ShoreLook.Smoke => Mathf.Min(peak * 0.3f, 14f),
         ShoreLook.Dust or ShoreLook.Steam => Mathf.Min(peak * 0.35f, 25f),
         _ => 0f,

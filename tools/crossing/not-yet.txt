@@ -73,10 +73,8 @@ City/Game/HomeStormComes.cs
 City/Game/HomeStormFolk.cs
 City/Game/HomeStormLife.cs
 City/Game/HomeVillageAlive.cs
-City/Game/HomeVillageHeard.cs
 City/Game/HomeVillageLaid.cs
 City/Game/HomeVillageParts.cs
-City/Game/HomeVillageRoofs.cs
 City/Game/HomesAlive.cs
 City/Game/HomesCast.cs
 City/Game/IslandHomesHanded.cs
@@ -369,7 +367,6 @@ Kit/KitTogether.cs
 Kit/PartsMesh.cs
 Land/CastawayPlaces.cs
 Land/Coconuts.cs
-Land/DoorFar.cs
 Land/Flax.cs
 Land/Raising/BrokenCliffsStepMade.cs
 Land/Raising/CayStepMade.cs
@@ -411,7 +408,6 @@ LandPlan/CliffTrees.cs
 LandPlan/DoorChunks.cs
 LandPlan/DoorCliffs.cs
 LandPlan/DoorRock.cs
-LandPlan/DoorRockHanded.cs
 LandPlan/FallingWater.cs
 LandPlan/ForestRock.cs
 LandPlan/Gorge/GorgeRock.cs
@@ -617,7 +613,6 @@ Talk/CityDoors.cs
 Talk/DayPlanner.cs
 Talk/Errands.cs
 Talk/Folk.cs
-Talk/KnownHere.cs
 Talk/OwnWords.cs
 Talk/Reasons.cs
 Talk/Singers.cs

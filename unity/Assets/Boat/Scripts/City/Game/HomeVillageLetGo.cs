@@ -12,6 +12,8 @@ public sealed class HomeVillageLetGo : MonoBehaviour
     {
         foreach (var f in drawn.GetComponentsInChildren<MeshFilter>(true))
             if (f.sharedMesh != null && !meshes.Contains(f.sharedMesh)) meshes.Add(f.sharedMesh);
+        foreach (var c in drawn.GetComponentsInChildren<MeshCollider>(true))
+            if (c.sharedMesh != null && !meshes.Contains(c.sharedMesh)) meshes.Add(c.sharedMesh);
     }
 
     public int Kept => meshes.Count;

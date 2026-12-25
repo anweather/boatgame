@@ -96,7 +96,7 @@ static const float MarchEnds = 0.01;
 static const int EmptyBeforeStriding = 4;
 static const float EmptyStride = 3.0;
 static const float EmptyStrideMost = 250.0;
-static const float TiredSteps = 12.0, LooksFromAbove = 2.5;
+static const float TiredSteps = 6.0, LooksFromAbove = 2.5;
 
 float Rescale(float v, float lo, float hi, float a, float b) { return a + (v - lo) / max(hi - lo, 1e-4) * (b - a); }
 
@@ -1412,7 +1412,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
 #include "StormRain.hlsl"
 
 static const int RainAskedEach = 4;
-static const float RainAskedMip = 4.0, RainAskedEdge = 0.06;
+static const float RainAskedMip = 4.0, RainAskedEdge = 0.06, RainLevel = 0.001, RainFarthest = 50000.0;
 
 bool NoRainRound(float2 xz)
 {
@@ -1430,15 +1430,15 @@ bool RainMayLand(float3 p)
         || SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, uv, RainStepMip).b + SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, RainStepMip).b > 0.0;
 }
 
-float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
+float4 RainWithin(float3 d, float jitter, float from, float upto, int steps, float3 air)
 {
     float3 sun = normalize(_SunDirection);
     float mu = dot(d, sun);
     float3 camera = _WorldSpaceCameraPos;
     float3 fall = _RainFall.y < -0.1 ? _RainFall.xyz : float3(0.0, -8.0, 0.0);
     float2 slant = fall.xz / -fall.y;
-    float ds = upto / steps;
-    float t = ds * jitter;
+    float ds = (upto - from) / steps;
+    float t = from + ds * jitter;
     float2 landAlong = LandAlongRay(d, camera);
     float transmit = 1.0;
     float meltsByDay = AfarDay(sun) * saturate(_CloudFluff);
@@ -1454,8 +1454,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
         }
         float3 p = camera + d * t;
         LandAlongAt(t, landAlong);
-        float rain = 0.0, shaft = 0.0, sheetAbove = 0.0, marched = 0.0;
-        float4 rainAbove = 0.0;
+        float rain = 0.0, shaft = 0.0, deckAbove = 0.0, marched = 0.0;
         CeilingsAt(p.xz);
         bool may = !FairHere && !PlainHere;
         [branch] if (may && !inRain) may = RainMayLand(p);
@@ -1463,10 +1462,12 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
         {
             float2 lands = _CloudFluff > 0.0 ? RainLandsAt(p) : p.xz;
             lands += StrayOver(lands + _CloudWind.xz + _CloudBy.xz, RainRaggedWide) * RainRagged;
-            rainAbove = Region(lands);
-            sheetAbove = Region2(lands).b;
+            float4 rainAbove = Region(lands);
+            float sheetAbove = Region2(lands).b;
+            deckAbove = DeckOf(rainAbove, float4(0.0, 0.0, sheetAbove, 0.0));
             shaft = saturate(max(rainAbove.g, rainAbove.b) * 2.5);
-            [branch] if (_CloudFluff > 0.0 && rainAbove.b > RainMapFrom) marched = StormMarched(p.xz) * (1.0 - meltsByDay * smoothstep(LineMeltsFrom, LineMelted, t));
+            [branch] if (_CloudFluff > 0.0 && rainAbove.b > RainMapFrom)
+                marched = StormMarched(p.xz) * (1.0 - smoothstep(MapStormThinsFrom, MapStormThinsTo, t)) * (1.0 - meltsByDay * smoothstep(LineMeltsFrom, LineMelted, t));
             rain = max(_CloudFluff > 0.0 ? 0.0 : saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
             [branch] if (marched > 0.0)
             {
@@ -1485,7 +1486,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
             float hazed = smoothstep(RainHazeFrom, RainHazeTo, t);
             float sigma = rain * (0.4 + 0.6 * streak) * 0.0003 * (1.0 - hazed);
             float tr = exp(-sigma * ds);
-            float3 haze = lerp(_HorizonColor, DeckGrey(_HorizonColor), DeckOf(rainAbove, float4(0.0, 0.0, sheetAbove, 0.0)));
+            float3 haze = lerp(_HorizonColor, DeckGrey(_HorizonColor), deckAbove);
             float3 col = lerp(_AmbientBottom * lerp(0.55, RainShaftGrey, shaft), haze * 0.8,smoothstep(5000.0, 45000.0, t) * lerp(0.6, 0.4, shaft)) + FlashGlow(p) * RainFlash;
             light += transmit * lerp(col, air, hazed) * (1.0 - tr);
             transmit *= tr;
@@ -1498,7 +1499,11 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
 
 float4 Rain(float3 d, float jitter, float3 air)
 {
-    return RainWithin(d, jitter, d.y > 0.001 ? min((_CloudBase - _WorldSpaceCameraPos.y) / d.y, 50000.0) : 50000.0, 24, air);
+    float under = _CloudBase - _WorldSpaceCameraPos.y, toBase = min(abs(under) / max(abs(d.y), RainLevel), RainFarthest);
+    float from = under >= 0.0 ? 0.0 : d.y < 0.0 ? toBase : RainFarthest, upto = under >= 0.0 && d.y > RainLevel ? toBase : RainFarthest;
+    float4 rain = float4(0.0, 0.0, 0.0, 1.0);
+    [branch] if (upto > from) rain = RainWithin(d, jitter, from, upto, 24, air);
+    return rain;
 }
 
 static const float CirrusHeight = 11500.0;
@@ -1546,6 +1551,7 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     float2 dm = xz2 + _CloudWind.xz + _CloudBy.xz;
     float4 w = SheetsBent(xz + StormVeilRags(xz), xz + _CloudWind.xz * 2.0 + _CloudBy.xz, HighMip);
     float mid = SheetsBent(xz2, dm, MiddleMip).g;
+    [branch] if (mid > 0.0) mid *= MidThins(camera.xz, length(xz2 - camera.xz));
     [branch] if (w.r <= 0.0 && mid <= 0.0) return sky;
     float fair = FairVeils(d, camera);
     w.r *= lerp(1.0, FairHighKept, fair) * StormVeilThick(xz);

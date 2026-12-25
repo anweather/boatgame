@@ -70,7 +70,14 @@ public class HomeVillageTests
             float a = VillageLayout.LogAngle(Facing, i);
             var want = mid + new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad)) * VillageLayout.LogOut;
             Assert.AreEqual(0f, (seats[i].at - want).magnitude, 1e-3f, $"seat {i}");
+            Assert.AreEqual(0f, Vector2.Dot(seats[i].Along, (mid - want).normalized), 1e-3f, $"seat {i} lies across the way to the fire");
         }
+        for (int k = 0; k < 4; k++)
+            for (float r = 6f; r > 1.5f; r -= 0.1f)
+            {
+                var on = mid + HomeVillageSite.Compass(Facing + k * 90f) * r;
+                Assert.Greater(seats.Min(s => s.Outside(on)), 0.6f, $"the way to the fire {k}, {r:0.0} m out");
+            }
         Near(HomePieceKind.GamePost, Flat(VillageLayout.PostAt(Middle3, Facing, false)), "the game post");
         Near(HomePieceKind.RaceStake, Flat(VillageLayout.PostAt(Middle3, Facing, true)), "the race stake");
         Near(HomePieceKind.Bench, mid + side * VillageLayout.BenchOut, "the bench");

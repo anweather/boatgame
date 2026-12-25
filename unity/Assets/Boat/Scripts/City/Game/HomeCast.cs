@@ -55,6 +55,13 @@ public static class HomeCast
         new(HomeVillageData.ReefFamily, "Child 2", Red, Linen, Sky, false, Zenogok, Viri),
     };
 
+    public static List<int> GrownOf(int hut)
+    {
+        var got = new List<int>();
+        for (int i = 0; i < All.Length; i++) if (All[i].hut == hut && All[i].mother < 0) got.Add(i);
+        return got;
+    }
+
     public static List<PersonRow> Rows(PeopleRows rows)
     {
         var got = new List<PersonRow>();

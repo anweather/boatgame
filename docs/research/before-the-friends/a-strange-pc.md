@@ -19,7 +19,7 @@ What differs on a friend's computer from the two the game has been seen on, read
 | **A graphics card that does not tell its time stays slow:** the picture is made smaller only where the card says how long it took (`PictureStepped`; its test holds this) | not known which cards | left. Say: "Settings: Detail low, Picture size 67%" |
 | **Two mouse buttons held at once** (both hands) is hard or impossible on many trackpads | most laptops with no mouse | left. Say: "bring a mouse or a gamepad" |
 | **"WASD" in the menu is wrong on a French keyboard:** the places are right, their letters are Z Q S D | every French keyboard | left. Say: "the same four keys, Z Q S D on yours" |
-| **The light clouds stay after one slow evening,** also on a faster card later: that choice is kept without the card's name (`CloudsKeptLight`) | a laptop that changes cards | left. Say: "move Detail to high, or away and back" |
+| Mended on 25 December 2026: **the light clouds stay after one slow evening,** also on a faster card later (they are for the one session now, and come after a smaller picture) | a laptop that changes cards | left. Say: "move Detail to high, or away and back" |
 | **A town's own sounds stay silent after the headset** | only with `-town`, which no friend types | left |
 
 (Since then the pictures a second, the card without a time, the French letters and the light clouds are mended: `whoever-is-there.md`.)

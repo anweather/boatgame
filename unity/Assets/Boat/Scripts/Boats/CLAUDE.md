@@ -233,8 +233,9 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   stepped 1.4 m forward of her middle on her fore cross beam (`BoatDesign.Raft`'s `mastForward`, 0.3 before), her
   anchor's post at her bow's end (`BoatDesign.AnchorPostForward`: 0.45 of an awash boat's length, 0.38 of every other
   boat's as before), and her oars, their rowing place and its seat in her middle (the oars at 0 on every boat; before, a
-  raft's sat `RowedAftOfMast`, 0.8 m, aft of the mast, 0.5 m aft of her middle). Rowing seated, the eyes swing 0.8 m
-  through a stroke, to 1.03 m forward of her middle: with the mast at 1.1 m they met it. The sail's push now acts
+  raft's sat `RowedAftOfMast`, 0.8 m, aft of the mast, 0.5 m aft of her middle). Rowing seated, the eyes swung 0.8 m
+  through a stroke then, to 1.03 m forward of her middle: with the mast at 1.1 m they met it (0.4 m since 24 December:
+  `Grips.Sway`, half the loom's way, the arms doing the rest). The sail's push now acts
   further forward, turning her bow off the wind more (held amidships before a light wind with no swell she ends 28
   degrees off it, 21 before), so her steering oar is 0.4 m2 (0.25 before); the core's first crossing takes 6 min 00 s
   (5 min 54 s before). The frame's mast socket, the spare rafts and the wreck's raft follow the design

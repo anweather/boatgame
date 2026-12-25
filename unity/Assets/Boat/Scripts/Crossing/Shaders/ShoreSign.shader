@@ -1,5 +1,5 @@
 // The signs a shore gives a crew at sea, drawn far off (ShoreSignCards, ShoreSignsShown): a farm's smoke, straight and bent over at the top; a cone's dark plume; steam going up white
-// and gone; dust drawn out down the wind; a cloud that stands over one summit; a light under the clouds; the sun winking off glass; a shore breathing spray. One mesh of cards that
+// and gone; dust drawn out down the wind; a light under the clouds; the sun winking off glass; a shore breathing spray. One mesh of cards that
 // never changes: each card knows four numbers of its own and its order, and works out where it is from the island's foot, the wind and the world's clock, so every machine draws the
 // same. Lit by the sun and the sky, bent over the world's edge as the far islands are and thinned by the same air, so a sign is lost in haze when its island is.
 Shader "Boat/Shore Sign"
@@ -29,7 +29,7 @@ Shader "Boat/Shore Sign"
             float4 _SignColour;
             float4 _SignClock;
 
-            static const float Smoke = 1.0, Cloud = 2.0, Dust = 3.0, Plume = 5.0, Steam = 6.0, Glow = 7.0, Glints = 8.0, Spouts = 9.0;
+            static const float Smoke = 1.0, Dust = 3.0, Plume = 5.0, Steam = 6.0, Glow = 7.0, Glints = 8.0, Spouts = 9.0;
             static const float Turn = 6.2831853;
 
             struct Attributes
@@ -90,14 +90,6 @@ Shader "Boat/Shore Sign"
                     at += blows * (high * 11.0 * age - half_ * 0.5) + float3(0, high * (0.06 + 1.05 * own.y * own.y * sqrt(age)), 0);
                     alpha = saturate(age * 9.0) * pow(1.0 - age, 1.6) * 0.3;
                 }
-                else if (Is(Cloud))
-                {
-                    float reach = _SignKind.w, dome = 1.0 - own.y, drift = sin(seconds * 0.011 + own.z * 40.0) * 0.05;
-                    wide = reach * lerp(0.34, 0.8, own.z * own.z) * (1.15 - 0.35 * own.y);
-                    tall = wide * 0.8;
-                    at = foot + float3(round_.x * reach * 0.95, high + reach * (0.05 + 0.55 * dome * own.w + 0.08 * sin(own.x * 31.0) + drift), round_.y * reach * 0.95);
-                    alpha = 0.8 * saturate(1.35 - own.y);
-                }
                 else if (Is(Glow))
                 {
                     wide = _SignKind.w * lerp(1.2, 7.0, order * order);
@@ -135,7 +127,7 @@ Shader "Boat/Shore Sign"
                 o.positionCS = alpha > 0.002 ? TransformWorldToHClip(EarthBent(world)) : float4(0, 0, -1, 1);
                 o.uv = input.uv;
                 o.world = world;
-                o.look = float4(alpha * _SignWind.w, own.z, own.w, saturate((world.y - foot.y - (Is(Cloud) ? high : 0.0)) / max(Is(Cloud) ? _SignKind.w * 0.5 : high, 1.0)));
+                o.look = float4(alpha * _SignWind.w, own.z, own.w, saturate((world.y - foot.y) / max(high, 1.0)));
                 o.kind = float2(soft, age);
                 return o;
             }
@@ -173,9 +165,9 @@ Shader "Boat/Shore Sign"
                 float3 looks = normalize(input.world - _WorldSpaceCameraPos);
                 float through = pow(saturate(dot(looks, sun.direction)), 5.0);
                 float3 side = normalize(cross(float3(0, 1, 0), looks)), up = cross(looks, side);
-                float2 bump = d + (float2(Lump(at * 1.7 + 3.0), Lump(at * 1.7 + 13.0)) - 0.5) * (Is(Cloud) ? 0.7 : 1.1);
-                float3 n = normalize(side * bump.x + up * bump.y - looks * (Is(Cloud) ? 1.1 : 0.35 + sqrt(body) * 0.6));
-                float under = Is(Cloud) ? lerp(0.6, 1.0, smoothstep(0.0, 0.4, input.look.w + (rags - 0.5) * 0.35)) : lerp(0.8, 1.0, rags);
+                float2 bump = d + (float2(Lump(at * 1.7 + 3.0), Lump(at * 1.7 + 13.0)) - 0.5) * 1.1;
+                float3 n = normalize(side * bump.x + up * bump.y - looks * (0.35 + sqrt(body) * 0.6));
+                float under = lerp(0.8, 1.0, rags);
                 half3 lit = _SignColour.rgb * under * (SampleSH((half3)n) + sun.color * (0.12 + 0.75 * saturate(dot(n, sun.direction) * 0.7 + 0.3) + 0.8 * through * (1.0 - alpha)));
                 return half4(lerp(haze, lit, seen), alpha);
             }

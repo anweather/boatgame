@@ -18,6 +18,7 @@ public class Loose : MonoBehaviour
     public float Back { get; set; }
     public float BackDrawn { get; set; }
     public float Taken { get; set; }
+    public (Vector3 at, Quaternion turn)? LayAt { get; set; }
     public float LetGoAt { get; set; } = -100f;
     public float Mass { get; set; }
 

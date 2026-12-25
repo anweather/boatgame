@@ -13,6 +13,11 @@
   `LooseThingsMade.cs` (making each kind), `LooseThingsTimber.cs` (hauling and towing timber), `LooseThingsHands.cs` (carrying, looking,
   taking and letting go) and `LooseThingsShared.cs` (`LooseShared`, following the host, the save). A change goes in the file of its job;
   a new job gets a file of its own, each under 600 lines.
+- **What a body stands on and what is over its head** (`Play/GroundUnder`, `SolidsFelt`; 24 December, a jump under the sail house put the user on its roof): the look down
+  begins 3 m over the feet, and whatever is as high as the lowest underside over them is overhead and no ground: one walks under it where `Head` (1.6 m) fits, and a jump ends at it.
+  A kerb or a stone up to `stepUp` (0.36 m) is stepped onto (`OwnWalk.LowThing`). A roof or a sail that is one sheet needs a face on both sides to be felt from below
+  (`HomeVillageSolids.Stopping`). The home village's walls, floors, decks and steps are plain boxes (`City/Game/HomeVillageSolids`), its ladder a `ClimbLine` (`World/LaddersLaid`), and
+  `core/Islands/HomeFeet` walks them all with the game's own feet and no game (`HomeFeetTests`): run it after moving anything one walks on at home.
 - **A floor over a head (`HighFloors`):** the player's look for its ground begins 3 m over its feet, so an upper floor's collider is listed
   here and counts only from its stair. A new room upstairs lists its floor (`SmallPlaceShown` does); a stair is a slope, for a body climbs no step.
 - **The village behind the eye is not handed over (#1647):** `VillageInPicture` leaves out each merged mesh none of whose 12 m squares (`LandPlan/SquaresBoxed`, plain, `core/Tests.Landplan/SquaresBoxedTests.cs`) is in the picture, once `VillageShade` throws its shadow.
@@ -74,7 +79,7 @@ by day reads orange, not washed out (premultiplied: `Blend One OneMinusSrcAlpha`
 flames draw after the smoke (`FlamesQueue` 3010). The ship's flames shrink and fade sooner late in life, so no detached
 petals float over her; her smoke is soft sheets (`_Sheet`, smaller and fewer (they cost the frame), faded from `SmokeFadesTo` 8 m to 3 m of the eye, `_SheetFrom`/`_SheetTo`),
 not round balls. By day a flame keeps almost none of its halo, its edge crisper, deeper orange. The valley's flames, lights and smoke stand where the ground draws its fire, not at the cell
-itself (`ValleyCellLook.GroundWarp`/`DrawnAt`, the C# copy of `ValleyCells.hlsl`'s warp, inverted), so the flames sit on the
+itself (`CellWarp.GroundWarp`/`DrawnAt`, the C# copy of `ValleyCells.hlsl`'s warp, inverted), so the flames sit on the
 glowing strip; a fire light has a width (`FireLights.Hold(..., wide)`, `_FireLightSoft`), the valley front's 6 m, so a
 front lights the ground round it evenly; smoke takes the fire's light mostly at night (`Smoke.shader` `Night()`), a column
 most at its foot; the valley's sheet smoke starts above the flames, rises slowly, leans far downwind and swells less, so
@@ -544,6 +549,7 @@ A thing is one of:
 - stood (a torch: in a holder on the dock's head or the rack by the fire,
   a slot, or in the ground or upright on a deck).
 
+**To its own carrier a thing is higher and farther forward (453, `CarriedInSight`, `OwnHandsTests`):** its near end and the hand on it are in a level picture; everybody else sees it where it was. A log stays low for both (the user likes it). A thing taken comes from where it lay in 0.35 s. In third person the others' place is used.
 The hands on what they carry (B217): every loose thing is carried within the arms' reach (`LooseThings.Carry`:
 `PartCarried`, a log or the mast across in front at the chest; `OneCarried`, a one-handed thing at the side,
 `TorchCarried` a torch's head up ahead; the village's new mast as a part), and each holding hand goes on it at the
@@ -876,7 +882,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 ### Resting places (L16, `VillageLayout`, `Play/RestingPlaces`; GLOSSARY: resting place, passing time)
 
 - **The plan, built in the core** (`RestingPlacesTests`): `RestingPlaces.Of(seed)` lists, from the village's own recipe,
-  the four logs round the fire (two sitters each, facing the same way round: the logs lie like spokes, `LogAngle`,
+  the four logs round the fire (two sitters each, facing the fire: the logs lie across the way to it, `LogAngle`, `LogLies`,
   `LogOut` 2.6 m), the bench by the shelter (three, facing the fire), three beds in every hut (the sleeping mats,
   `BedAngle`, `BedMiddle`: lying, the head toward the wall, one each), the dock's edges every metre where the
   water or the beach is 0.4 m or more below (one each, clear of the tie posts) and the head's three edges (clear of

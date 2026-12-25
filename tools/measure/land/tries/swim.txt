@@ -1,0 +1,7 @@
+at w:420,-1,560
+wait 5
+film swim 3 3
+shot swim
+at w:300,-1,480
+wait 3
+shot swim2

@@ -272,7 +272,6 @@ public class VillageWeatherTests
     public void FewOfTheVillagesPartsChangeAndAShowerChangesOnlyWhatIsTakenIn()
     {
         var plan = ((HomeVillageAlive)Village("home 1")).plan;
-        HomeVillageMade.Handed(plan);
         HashSet<string> shower = new HomeVillageParts(plan, false).changes, storm = new HomeVillageParts(plan, true).changes;
         TestContext.Out.WriteLine($"a shower changes {string.Join(", ", shower)}; a storm {string.Join(", ", storm.Except(shower))}");
         Assert.IsTrue(shower.IsSubsetOf(storm));
@@ -320,7 +319,6 @@ public class VillageWeatherTests
         {
             (RockKept.Folder, RockKept.Shipped) = (at, null);
             WorkKept.CodeFrom(() => "the tests");
-            HomeVillageMade.Hand(() => plan, null);
             var made = HomeVillageParts.Kept(plan, island);
             Assert.AreEqual(1, Directory.GetFiles(at).Length);
             var read = HomeVillageParts.Kept(plan, island);
@@ -343,6 +341,25 @@ public class VillageWeatherTests
         var plan = HomeVillageLaid.PlanOf(IslandPlan.Home(1));
         var begun = HomeVillageShapes.Ahead(2, true, true);
         Assert.AreNotSame(begun.Result, HomeVillageShapes.Of(plan, begun, true, true));
-        Assert.AreSame(plan, HomeVillageMade.Plan);
+    }
+
+    static byte[] Walked(HomeVillagePlan plan)
+    {
+        using var to = new MemoryStream();
+        TownWayGround.OfHome(plan, 0f).Write(to);
+        return to.ToArray();
+    }
+
+    [Test]
+    public void AWorldsVillageIsBuiltAndWalkedByItsOwnPlanWhicheverWorldIsBegunLast()
+    {
+        HomeVillagePlan first = HomeVillageLaid.PlanOf(IslandPlan.Home(1)), second = HomeVillageLaid.PlanOf(IslandPlan.Home(2));
+        string[] Sums(HomeVillagePlan p) => new HomeVillageParts(p, false).Made(HomeStorm.Calm).Select(x => x.key + " " + x.sum).ToArray();
+        HomeVillageShapes.Of(first, null, true, true);
+        var (made, walked) = (Sums(first), Walked(first));
+        HomeVillageShapes.Of(second, null, true, true);
+        CollectionAssert.AreNotEqual(made, Sums(second), "the two worlds' villages differ");
+        CollectionAssert.AreEqual(made, Sums(first), "the first world's village, once a second is begun");
+        CollectionAssert.AreEqual(walked, Walked(first), "where its people can walk");
     }
 }

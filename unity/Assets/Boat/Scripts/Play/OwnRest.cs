@@ -62,9 +62,9 @@ public static class OwnRest
         if (pose == Rest.Pose.Lying) LiesBack(n, s);
     }
 
-    public static void Lowers(BodyNumbers n, BodyState s, float up, bool aboard, float lean, float dt)
+    public static void Lowers(BodyNumbers n, BodyState s, float up, bool aboard, float lean, float dt, float swift = 1f)
     {
-        float share = 1f - Mathf.Exp(-dt / n.posesIn);
+        float share = 1f - Mathf.Exp(-dt * swift / n.posesIn);
         s.restLowered = up - Rest.Eyes(s.pose, aboard, up);
         s.lowered = Mathf.Lerp(s.lowered, s.restLowered + lean, share);
         s.backBy = Mathf.Lerp(s.backBy, Rest.Back(s.pose), share);

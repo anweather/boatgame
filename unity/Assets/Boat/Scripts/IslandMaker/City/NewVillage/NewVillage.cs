@@ -229,7 +229,7 @@ public static class NewVillage
             for (int i = 0; i < 4; i++)
             {
                 float a = f + HomeVillageSite.LogsTurn + i * 90f;
-                Put(HomePieceKind.Seat, "a log seat", site.middle + HomeVillageSite.Compass(a) * HomeVillageSite.LogOut, new Vector2(0.2f, HomeVillageSite.LogHalf), a, 0.6f);
+                Put(HomePieceKind.Seat, "a log seat", site.middle + HomeVillageSite.Compass(a) * HomeVillageSite.LogOut, new Vector2(0.2f, HomeVillageSite.LogHalf), HomeVillageSite.LogLies(a), 0.6f);
             }
             Put(HomePieceKind.Bench, "the bench", site.middle + site.Side * HomeVillageSite.BenchOut, new Vector2(1.1f, 1.1f), f, 0.8f);
             Put(HomePieceKind.Gong, "the gong", site.middle - site.Side * HomeVillageSite.GongOut + site.toSea * HomeVillageSite.GongToSea, new Vector2(0.15f, 0.85f), f, 0.6f);

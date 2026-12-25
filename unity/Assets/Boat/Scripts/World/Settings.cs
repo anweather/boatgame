@@ -16,17 +16,20 @@ public static class Settings
     public static bool FullScreen = true;
     public static int Width, Height;
     public static int Detail = DetailDefault;
-    public static bool DetailGiven, CloudsKeptLight;
-    public static string CloudsKeptFor = "";
+    public static bool DetailGiven, CloudsSlowThisSession;
     public static int Pictures = PicturePace.ByItself;
-
-    public static bool CloudsLightOn(string card) => CloudsKeptLight && (CloudsKeptFor.Length == 0 || CloudsKeptFor == card);
 
     public static bool LowDetail => Detail <= 0;
 
     public const int NoRungKept = -1;
     public static int PictureSize, PictureRung = NoRungKept;
     public static string PictureKeptFor = "";
+    public static int RungThisSession = NoRungKept;
+
+    public static int RungNow => RungThisSession != NoRungKept ? RungThisSession : PictureRung;
+
+    public static string RungNowFor(string card) => RungThisSession != NoRungKept ? card : PictureKeptFor;
+
     public static float Fov = FovDefault;
     public static bool ThirdPerson;
     public static bool PlayersHurtPlayers;
@@ -67,8 +70,6 @@ public static class Settings
         Height = Mathf.Clamp(GameFolder.GetInt(Key + "height", 0), 0, 16384);
         if (Width < 320 || Height < 200) Width = Height = 0;
         (Detail, DetailGiven) = DetailAsked(CommandLine.Given);
-        CloudsKeptLight = GameFolder.GetInt(Key + "cloudsLight", 0) != 0;
-        CloudsKeptFor = GameFolder.GetString(Key + "cloudsCard", "");
         Pictures = GameFolder.GetInt(Key + "pictures", PicturePace.ByItself);
         PictureSize = GameFolder.GetInt(Key + "picture", 0);
         PictureRung = GameFolder.GetInt(Key + "pictureRung", NoRungKept);
@@ -110,8 +111,6 @@ public static class Settings
         GameFolder.SetInt(Key + "width", Width);
         GameFolder.SetInt(Key + "height", Height);
         GameFolder.SetInt(Key + "detail", Detail);
-        GameFolder.SetInt(Key + "cloudsLight", CloudsKeptLight ? 1 : 0);
-        GameFolder.SetString(Key + "cloudsCard", CloudsKeptFor);
         GameFolder.SetInt(Key + "pictures", Pictures);
         GameFolder.SetInt(Key + "picture", PictureSize);
         GameFolder.SetInt(Key + "pictureRung", PictureRung);
@@ -129,7 +128,7 @@ public static class Settings
     public static void Reset()
     {
         Sound = SoundDefault; Voices = VoicesDefault; Mouse = MouseDefault; Pad = PadDefault; InvertY = false;
-        FullScreen = true; Width = Height = 0; Detail = DetailDefault; CloudsKeptLight = false; CloudsKeptFor = ""; Pictures = PicturePace.ByItself; PictureSize = 0; PictureRung = NoRungKept; PictureKeptFor = ""; Fov = FovDefault; ThirdPerson = false; Smoothing = EdgeSmoothing.ByItself;
+        FullScreen = true; Width = Height = 0; Detail = DetailDefault; PictureSize = 0; PictureRung = RungThisSession = NoRungKept; CloudsSlowThisSession = false; Pictures = PicturePace.ByItself; PictureKeptFor = ""; Fov = FovDefault; ThirdPerson = false; Smoothing = EdgeSmoothing.ByItself;
         WordsSize = WordsGlow = 0; WordsUnder = false;
     }
 
@@ -147,6 +146,6 @@ public static class Settings
         }
     }
 
-    public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "cloudsLight", "cloudsCard", "pictures", "picture", "pictureRung", "pictureCard", "fov", "third", "smooth", "wordsSize", "wordsGlow", "wordsUnder", "player" };
+    public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "pictures", "picture", "pictureRung", "pictureCard", "fov", "third", "smooth", "wordsSize", "wordsGlow", "wordsUnder", "player" };
     public static string KeyOf(string name) => Key + name;
 }

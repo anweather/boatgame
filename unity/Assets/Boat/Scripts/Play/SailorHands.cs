@@ -154,8 +154,10 @@ public partial class Sailor
     {
         var things = LooseThings.Instance;
         if (things == null) return null;
-        return things.HandOn(LooseThings.Me, i, LooseGrips.From(ShoulderOf(eyes, body, i), body), out var on) ? on : null;
+        return things.HandOn(LooseThings.Me, i, TakesFrom(i, eyes, body), out var on) ? OwnReach(i, eyes, body, on) : null;
     }
+
+    Vector3 TakesFrom(int i, Vector3 eyes, Quaternion body) => (SeesOwnHands ? LooseThings.Instance.OwnHandFrom(i, eyes, body) : null) ?? LooseGrips.From(ShoulderOf(eyes, body, i), body);
 
     void CarryNow(Vector3 eyes, Quaternion look)
     {
@@ -202,7 +204,7 @@ public partial class Sailor
             var shoulder = ShoulderOf(eyes, body, i);
             var hand = h.HandAt(shoulder, ArmReach(i), true);
             leans = Mathf.Max(leans, RobotBody.Leans(robot, AboardSums.ShoulderOver(shoulder.y, lowered, restLowered), hand.y, ArmReach(i)));
-            step += Grips.Step(shoulder, hand, ArmReach(i));
+            step += Grips.Step(shoulder, hand, Grips.AtRest(h.grip, ArmReach(i)));
             gripsAt += boat.transform.InverseTransformPoint(hand).z;
             grips++;
         }

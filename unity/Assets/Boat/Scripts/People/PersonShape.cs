@@ -8,7 +8,7 @@ public enum PersonPiece { Rest, Skin, Hair, Upper, Lower, Iris, Dye, Hat, Band }
 public sealed class PersonShape
 {
     public const string Stamp = "BPS1", Seated = "Seated", UnderHat = "UnderHat";
-    public const float Grain = 8192f, MoveGrain = 32768f;
+    public const float LiesUnder = 0.35f, Grain = 8192f, MoveGrain = 32768f;
 
     public readonly string name;
     public readonly Vector3[] points;
@@ -102,7 +102,9 @@ public sealed class PersonShape
     public static float SeatedShare(PersonPose p)
     {
         float up = -1f;
-        for (int s = 0; s < 2; s++) up = Mathf.Max(up, (p.at[PersonBones.Shin(s)] - p.at[PersonBones.Thigh(s)]).normalized.y);
+        var trunk = p.whole[PersonBones.Hips] * Vector3.up;
+        var upright = trunk.y < LiesUnder ? trunk : Vector3.up;
+        for (int s = 0; s < 2; s++) up = Mathf.Max(up, Vector3.Dot((p.at[PersonBones.Shin(s)] - p.at[PersonBones.Thigh(s)]).normalized, upright));
         return Mathf.Clamp01((up + 0.85f) / 0.6f);
     }
 

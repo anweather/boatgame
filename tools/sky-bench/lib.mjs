@@ -26,7 +26,7 @@ export function countedMarch(skyCommon) {
 export function countedTrace(cloudTraced) {
   const none = swapped(cloudTraced, /return float4\(0\.0, 0\.0, 0\.0, 1\.0\);/, 'return -1.0;', 'the untraced ray');
   const clouds = swapped(none, /float4 clouds = Clouds\([^;]+;/, 'float benchBefore = BenchReads; $& float benchClouds = BenchReads - benchBefore;', 'the call of the march');
-  return swapped(clouds, /return clouds;/, 'return float4(BenchSteps, BenchLooks, benchClouds, BenchReads);', "the trace's end");
+  return swapped(clouds, /return (?:clouds|Sound\(clouds\));/, 'return float4(BenchSteps, BenchLooks, benchClouds, BenchReads);', "the trace's end");
 }
 
 export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow', 'under-clear'], byNameAlone = ['slow-sun'];

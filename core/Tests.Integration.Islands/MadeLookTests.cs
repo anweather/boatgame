@@ -108,6 +108,20 @@ public class MadeLookTests
 
     static float Spread(Color c) => Mathf.Max(c.r, Mathf.Max(c.g, c.b)) - Mathf.Min(c.r, Mathf.Min(c.g, c.b));
 
+    static HashSet<Color> StonesAsDrawn(Nature nature) => new(nature.stones.Where(s => !Nature.Loose(s)).Select(s => (s.kind is StoneKind.Boulders or StoneKind.Slabs or StoneKind.Scree ? MadeGround.Weathered(s.colour) : s.colour).linear));
+
+    [Test]
+    public void EveryRockOfEveryBiomeIsAStoneOfItsOwn()
+    {
+        foreach (var nature in Biomes.All.Select(b => Natures.Of(b.id)))
+            foreach (IslandRocks.Kind kind in System.Enum.GetValues(typeof(IslandRocks.Kind)))
+            {
+                var stone = MadeGround.RockOf(nature, kind);
+                Assert.That(stone, Is.Not.Null, $"{nature.biome}: {kind}");
+                Assert.That(Nature.Loose(stone), Is.False, $"{nature.biome}: {kind} is {stone.name}");
+            }
+    }
+
     [Test, Category("Long")]
     public void NothingOnTheFirstCrossingsAndCitiesIsDrawnWithoutItsLook()
     {
@@ -144,7 +158,7 @@ public class MadeLookTests
             var plan = near.Find(p => (p.centre - island.centre).magnitude < 1f);
             Assert.That(plan?.made, Is.Not.Null, $"island {island.key}");
             var ground = (MadeGround)plan.made;
-            var stones = new HashSet<Color>(Natures.Of(ground.shape.recipe.biome.id).stones.SelectMany(s => new[] { s.colour.linear, MadeGround.Weathered(s.colour).linear }));
+            var stones = StonesAsDrawn(Natures.Of(ground.shape.recipe.biome.id));
             var heights = BeachPlants.Heights(plan, out int cells, out float cell);
             var rocks = IslandRocks.Build(plan, heights, cells, cell, null);
             int rocksHere = 0, cliffsHere = 0;

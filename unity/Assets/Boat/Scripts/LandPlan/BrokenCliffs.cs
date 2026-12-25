@@ -925,10 +925,29 @@ public sealed class BrokenCliffs
         int i = (int)u, j = (int)v, k = j * n + i;
         u -= i;
         v -= j;
-        return Mathf.Max(LaidBetween(heap[k], heap[k + 1], heap[k + n], heap[k + n + 1], u, v), LaidBetween(under[k], under[k + 1], under[k + n], under[k + n + 1], u, v));
+        float floor = LaidBetween(under[k], under[k + 1], under[k + n], under[k + n + 1], u, v);
+        if (floor <= NoHeap) floor = FloorAtTheEdge(i, j, u, v);
+        return Mathf.Max(LaidBetween(heap[k], heap[k + 1], heap[k + n], heap[k + n + 1], u, v), floor);
     }
 
     public static float LaidBetween(float a, float b, float c, float d, float u, float v) => Mathf.Min(u + v <= 1f ? a : d, Mathf.Min(b, c)) <= NoHeap ? NoHeap : IslandPlan.Between(a, b, c, d, u, v);
+
+    float FloorAtTheEdge(int i, int j, float u, float v)
+    {
+        if (u > 0f && v > 0f || hole == null || !BesideWholeGround(i, j, u, v)) return NoHeap;
+        int k = j * n + i;
+        float a = under[k], b = u > 0f ? under[k + 1] : v > 0f ? under[k + n] : a;
+        return Mathf.Min(a, b) <= NoHeap ? NoHeap : a + (b - a) * Mathf.Max(u, v);
+    }
+
+    bool BesideWholeGround(int i, int j, float u, float v)
+    {
+        int q = n - 1;
+        for (int b = v > 0f ? j : Mathf.Max(0, j - 1); b <= j; b++)
+            for (int a = u > 0f ? i : Mathf.Max(0, i - 1); a <= i; a++)
+                if (!hole[b * q + a]) return true;
+        return false;
+    }
 
     public float Drawn(float x, float z)
     {
@@ -980,6 +999,17 @@ public sealed class BrokenCliffs
     {
         int i = Mathf.FloorToInt((x + half) / step), j = Mathf.FloorToInt((z + half) / step), q = n - 1;
         return i >= 0 && j >= 0 && i < q && j < q && hole[j * q + i];
+    }
+
+    public float FanOver(int i, int j) => fallen.Highest(i * step - half, j * step - half, step) + HeapStone.Highest;
+
+    public bool HoleWithin(float x0, float z0, float x1, float z1)
+    {
+        int q = n - 1, i0 = Mathf.Max(0, Mathf.FloorToInt((x0 + half) / step)), i1 = Mathf.Min(q - 1, Mathf.FloorToInt((x1 + half) / step)), j1 = Mathf.Min(q - 1, Mathf.FloorToInt((z1 + half) / step));
+        for (int j = Mathf.Max(0, Mathf.FloorToInt((z0 + half) / step)); j <= j1; j++)
+            for (int i = i0; i <= i1; i++)
+                if (hole[j * q + i]) return true;
+        return false;
     }
 
     public bool Wall(float x, float z)

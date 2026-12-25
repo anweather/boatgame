@@ -5,10 +5,10 @@ public sealed class LidLamps : MonoBehaviour
 {
     public const string Flag = "-a-lamp-with-a-lid";
     public const int FirstId = 70, Places = 2;
-    public const float HeldUp = -0.34f, FlameWithin = 0.8f;
+    public const float FlameWithin = 0.8f;
 
     public static readonly bool On = CommandLine.Has(Flag);
-    public static readonly Vector3 Carried = new(0.28f, HeldUp, 0.42f);
+    public static readonly Vector3 Carried = CarriedInSight.LidLamp;
 
     static readonly Vector3?[] places = new Vector3?[Places];
 

@@ -1,4 +1,4 @@
-// An island from the sea near and far at once, for the ashore bench (#1709): the eyes off<metres>[:<bearing>], so far from the island's middle (its landing's side when no bearing is said), 2.2 m over the water; and, after any eye, ~near (the island itself, however far), ~far (its far shape, FarShapes' own mesh drawn by FarIsland.shader, however near) ~ground and ~farground (each without what stands on it) ~play what the game shows there, the far shape fading over the island across the hand-over, and ~none (neither: what is sea and sky, so that a measure knows what is island).
+// An island from the sea near and far at once, for the ashore bench (#1709): the eyes off<metres>[:<bearing>], so far from the island's middle (its landing's side when no bearing is said), 2.2 m over the water; mid<metres>[@<degrees>[@<up>]], measured from the middle as the game's hand-over is and turned from the village's way, for far-near.mjs; and, after any eye, ~near (the island itself, however far), ~far (its far shape, FarShapes' own mesh drawn by FarIsland.shader, however near) ~ground and ~farground (each without what stands on it) ~play what the game shows there, the far shape fading over the island across the hand-over, and ~none (neither: what is sea and sky, so that a measure knows what is island).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -32,6 +32,7 @@ public static class FarScene
     public static (Vector3, Vector3) Eye(string name, IslandPlan plan, Func<string, (Vector3, Vector3)> others)
     {
         name = Bare(name);
+        if (name.StartsWith("mid", StringComparison.Ordinal) && name.Length > 3 && char.IsDigit(name[3])) return MidEye(name, plan);
         if (!name.StartsWith("off", StringComparison.Ordinal)) return others(name);
         var said = name.Substring(3).Split(':');
         float away = float.Parse(said[0], CultureInfo.InvariantCulture);
@@ -43,6 +44,15 @@ public static class FarScene
         }
         float peak = plan.tall != null ? plan.tall.highest : plan.Grown != null ? plan.Grown.Highest : plan.peak;
         return (new Vector3(way.x * away, EyeUp, way.y * away), new Vector3(0f, peak * LooksUp, 0f));
+    }
+
+    static (Vector3, Vector3) MidEye(string name, IslandPlan plan)
+    {
+        var said = Array.ConvertAll(name.Substring(3).Split('@'), x => float.Parse(x, CultureInfo.InvariantCulture));
+        var from = plan.Grown == null ? Vector2.right : plan.villageWay;
+        float turn = (said.Length > 1 ? said[1] : 0f) * Mathf.Deg2Rad;
+        var way = new Vector2(from.x * Mathf.Cos(turn) + from.y * Mathf.Sin(turn), from.y * Mathf.Cos(turn) - from.x * Mathf.Sin(turn));
+        return (new Vector3(way.x * said[0], said.Length > 2 ? said[2] : EyeUp, way.y * said[0]), new Vector3(0f, 90f, 0f));
     }
 
     static IslandPlan PlanOf(int seed, string key, bool plants)
@@ -74,6 +84,7 @@ public static class FarScene
 
     public static void Write(string folder, IslandPlan plan, int seed)
     {
+        IslandFar.Own = Environment.GetEnvironmentVariable("BENCH_FAR_PLAIN") == "1" ? null : HomeFar.OrTheDoors;
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var seen = new IslandSeen(plan);
         seen.Palms(seed);
@@ -83,12 +94,13 @@ public static class FarScene
         bool bare = Environment.GetEnvironmentVariable("BENCH_FAR_BARE") == "1";
         var far = (bare ? IslandFar.Make(seen, new List<IslandSeen.Palm>(), seed) : IslandFar.For(seen, seed)).Packed();
         double took = clock.Elapsed.TotalSeconds;
-        var v = new List<float>(far.verts.Length * 17);
+        var v = new List<float>(far.verts.Length * 19);
         for (int k = 0; k < far.verts.Length; k++)
         {
             Vector3 a = far.verts[k], n = far.normals[k];
             var c = far.colors[k];
-            v.AddRange(new[] { a.x, a.y, a.z, n.x, n.y, n.z, c.r, c.g, c.b, c.a, 0f, 0f, 0f, 0f, 0f, 0f, 0f });
+            var lets = far.lets?[k] ?? Vector2.zero;
+            v.AddRange(new[] { a.x, a.y, a.z, n.x, n.y, n.z, c.r, c.g, c.b, c.a, 0f, 0f, 0f, 0f, 0f, 0f, 0f, lets.x, lets.y });
         }
         Bytes.Write(Path.Combine(folder, "far.bin"), v);
         Bytes.Write(Path.Combine(folder, "far-tris.bin"), new List<int>(far.tris));

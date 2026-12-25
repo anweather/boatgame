@@ -1,4 +1,4 @@
-// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit; all 60 on stack/1224-next as they stood at abf210f8d, where the plans had new fields and the cliffs fresh scars: taken as they were, not proved island by island): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit. All were taken once more on the play stack at 25a75dd0 when the drawing's own cuts were left out of them (#1647, OnlyHowItIsCut: how the ground, the rocks and the path's stones are parted into squares for drawing; the ground, the rocks and every face of the stones are still in). All 60 were taken again on stack/1224-evening: two merges of 24 December had moved them on purpose and kept no new ones, the ten more mends of the first three hours (50636c3e9: bushes with stems, split logs, landings, grass that thins out) and the last things on the ground (6437af6f3: the dry reef, landings, hillsides), found by making home and the near isle of seed 1 at each merge; the evening's own joins, the hanging stones' among them, moved neither of those two. The cities and the other seeds were taken as they stood, not traced one by one.
+// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit; all 60 on stack/1224-next as they stood at abf210f8d, where the plans had new fields and the cliffs fresh scars: taken as they were, not proved island by island): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit. All were taken once more on the play stack at 25a75dd0 when the drawing's own cuts were left out of them (#1647, OnlyHowItIsCut: how the ground, the rocks and the path's stones are parted into squares for drawing; the ground, the rocks and every face of the stones are still in). All 60 were taken again on stack/1224-evening: two merges of 24 December had moved them on purpose and kept no new ones, the ten more mends of the first three hours (50636c3e9: bushes with stems, split logs, landings, grass that thins out) and the last things on the ground (6437af6f3: the dry reef, landings, hillsides), found by making home and the near isle of seed 1 at each merge; the evening's own joins, the hanging stones' among them, moved neither of those two. The cities and the other seeds were taken as they stood, not traced one by one. The home island's twenty were taken again when the logs round its fire were laid across and its brooms and paddles leaned with their heads at the wall's face; with those two put back all but the seeds whose walk-in hut's broom moved were as before. The home island's twenty were taken once more where those two branches met (batch/faults-on-develop): both had moved home.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -14,26 +14,26 @@ public class RaisedTheSameTests
 {
     static readonly string[] Homes =
     {
-        "7e12d3b450382c8b",
-        "5fa12ce683242ca8",
-        "646c9922a3209d9f",
-        "bf2f24215924206d",
-        "bfc93719fed17ddf",
-        "316146512315e194",
-        "b02af24e9aed30ea",
-        "5fa5e0db088c2ca3",
-        "05a56d0cc70edde4",
-        "5fc6c84564f1bbfb",
-        "c4e3aa5e864115c0",
-        "05cecdc2bf9a3eff",
-        "0bb97ea021c88694",
-        "4545c1a2d7500109",
-        "8ec0463b4f0d5faa",
-        "1c0fbf74a8681525",
-        "cc1fbe2cfcc9ecc9",
-        "e355c9c72b09580d",
-        "c059d7f3ab760906",
-        "72b13e8f65659257"
+        "9f0b158c646452b8",
+        "388369079100b25c",
+        "316375a7f5aec69f",
+        "8f52f70109b05328",
+        "b2872db49221a5e5",
+        "689aa7133a0e51f6",
+        "3f07b246595b56ac",
+        "61df2e8db915636c",
+        "d762c1c51afe3af0",
+        "45b09a67678ebb70",
+        "5eb3945d19715115",
+        "70e3cedeaaa2c1c2",
+        "e6ae56bd14de834d",
+        "156789fe432a3854",
+        "ea5a4fec02da7104",
+        "3dc4a6e6bea73d3a",
+        "2e1d21a0ef444980",
+        "9f441a8dd5d99f24",
+        "0eb8b830462aea41",
+        "d80798ecfa9545b0"
     };
 
     static readonly string[] Isles =

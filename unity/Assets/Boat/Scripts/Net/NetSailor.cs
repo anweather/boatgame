@@ -157,7 +157,7 @@ public class NetSailor : NetworkBehaviour, IMate
     public Boat OnBoat => On;
 
     public int Who => (int)OwnerClientId;
-    public bool HandRaised => FreeHands.FromBits(hands.Value).Has(FreePose.Above);
+    public bool HandRaised => FreeHands.FromBits(hands.Value).Raised;
     public bool HandHeldOut => FreeHands.FromBits(hands.Value).Has(FreePose.Ahead);
     public bool BothHeldOut => FreeHands.FromBits(hands.Value).BothAre(FreePose.Ahead);
 
@@ -565,7 +565,7 @@ public class NetSailor : NetworkBehaviour, IMate
             bool callsNow = swims && !hangs && under < 0.05f && WaterCalls.ArmUp(WaterCalls.Calling.Contains((int)OwnerClientId), theSea.Here ? theSea.HeightAt(eyes) - theSea.Level : 0f);
             Vector3? Held(int i)
             {
-                if (digging) return sandAt[i];
+                if (digging) return robot.DigsAt(i, sandAt[i], Quaternion.Euler(0f, bodyYaw, 0f), sandClosed[i]);
                 float since = GameClock.Time - touchHeard;
                 if (i == (int)touch.Value.w && since >= 0f && since <= touchKey.Value.y)
                 {
@@ -592,6 +592,7 @@ public class NetSailor : NetworkBehaviour, IMate
                     return OpenPalm.Wrist(i, eyes, turnedBody, pitch);
                 }
                 if (i == 1 && callsNow) return FreeHands.Hand(FreePose.Above, i, robot.Shoulder(i, eyes, turnedBody), turnedBody, turnedBody, robot.ArmLength(i) * 0.95f);
+                robot.Gestures(i, FreeHands.FromBits(hands.Value).Of(i), turnedBody, Quaternion.Euler(pitch, yaw, 0f), false);
                 return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, Quaternion.Euler(pitch, yaw, 0f), robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;

@@ -66,6 +66,7 @@ public static class HomeStormLife
         float first = float.PositiveInfinity;
         foreach (var p in after.ruin.people) first = Mathf.Min(first, p.leaves);
         alive.life.graveFrom = day.ClockAt(first);
+        alive.roofed = hut => SleepsIn(after, hut) == hut;
         for (int i = 0; i < alive.life.people.Count; i++)
         {
             var p = alive.life.people[i];

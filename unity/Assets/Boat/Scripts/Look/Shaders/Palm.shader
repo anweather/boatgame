@@ -100,6 +100,7 @@ Shader "Boat/Palm"
             #include "PalmSway.hlsl"
             #include "PalmLeaf.hlsl"
             #include "../../Air/Shaders/AiredLit.hlsl"
+            #include "../../Materials/Shaders/KitLit.hlsl"
 
             struct PalmAttributes
             {
@@ -144,7 +145,7 @@ Shader "Boat/Palm"
 
                 InitializeBakedGIData(input, inputData);
 
-                half4 color = UniversalFragmentPBR(inputData, surfaceData);
+                half4 color = KitLit(inputData, surfaceData, true);
                 color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
                 color.rgb += PalmLeafAdded(inputData.positionWS, inputData.normalWS, input.uv, leaf);
                 color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));

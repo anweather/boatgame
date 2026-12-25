@@ -239,9 +239,9 @@ public class ValleyCellLookTests
     {
         foreach (var cell in new[] { new Vector2(-8456f, 8756f), new Vector2(-8300.5f, 8900.25f), new Vector2(12f, -40f) })
         {
-            var drawn = ValleyCellLook.DrawnAt(cell);
-            Assert.That((drawn + ValleyCellLook.GroundWarp(drawn) - cell).magnitude, Is.LessThan(0.5f), cell.ToString());
-            Assert.That(ValleyCellLook.GroundWarp(cell).magnitude, Is.LessThan(7f));
+            var drawn = CellWarp.DrawnAt(cell);
+            Assert.That((drawn + CellWarp.GroundWarp(drawn) - cell).magnitude, Is.LessThan(0.5f), cell.ToString());
+            Assert.That(CellWarp.GroundWarp(cell).magnitude, Is.LessThan(7f));
         }
     }
 }

@@ -13,6 +13,8 @@ public sealed class FolkSolid
 
     public FolkSolid(object whose) => this.whose = whose;
 
+    public void NobodyStands() => still.Clear();
+
     public void Stands(Vector3 at, float tall, bool child) => still.Add((at, tall, child ? 0.86f : 1f));
 
     public void Begin(Transform town, Vector3? near)

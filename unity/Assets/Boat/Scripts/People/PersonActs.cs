@@ -5,7 +5,7 @@ public enum Posture { Stand, Seat, Floor, KneesUp, Squat, Kneel, Own, Go, Lying,
 
 public enum HandJob { None, Lap, Knees, Hips, Drink, Eat, Plait, Whittle, Cord, HugKnees, LeanBack, Chin, Cradle, Jar, Ropes, Push, Hang, Dig, Fill, Grate, Cup, Toy, Rub, Mat, Weft, Offer, Pot, PotHigh, PassLeft, PassRight, BowlUp, Steady, Rail, RailHard, Point, Curl, Asleep, Nods, Hug, HangLeft, HangRight, GivesArm, TakesArm, Bears, Neck, Wade, Line, Rungs, Load, Strike, Tow, Climb, Pay, Lantern, Lamp, PotClose, BlowsLow }
 
-public enum PersonThing { None, Cup, Plate, Basket, Stick, Knife, Cord, Jar, Gourd, Net, Needle, Spoon, Mallet, Broom, Bowl, SmallSpoon, Fish, FullBasket, Log, Toy, Scraper, Leaf, Nut, FirePot, CookPot, NetRoll, Comb, BirdBasket, Bundle, SailSpread, Lamp, MatRoll, Frond, Lantern, SailRoll, Chest }
+public enum PersonThing { None, Cup, Plate, Basket, Stick, Knife, Cord, Jar, Gourd, Net, Needle, Spoon, Mallet, Broom, Bowl, SmallSpoon, Fish, FullBasket, Log, Toy, Scraper, Leaf, Nut, FirePot, CookPot, NetRoll, Comb, BirdBasket, Bundle, SailSpread, Lamp, MatRoll, Frond, Lantern, SailRoll, Chest, Blanket, BlanketOnTheSide }
 
 public sealed class PersonAct
 {

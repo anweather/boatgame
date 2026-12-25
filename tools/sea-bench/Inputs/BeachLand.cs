@@ -76,8 +76,18 @@ public static class BeachLand
         "coral" => IslandPlan.Wreck(seed),
         "cay" => new IslandWorld(new IslandOptions(cayMade: true)).Wreck(seed),
         "black" => IslandPlan.Forest(seed),
-        _ => throw new ArgumentException($"no beach {place}: home, village, coral, black or cay"),
+        "valley" => Valley(seed),
+        _ => throw new ArgumentException($"no beach {place}: home, village, coral, black, valley or cay"),
     };
+
+    static IslandPlan Valley(int seed)
+    {
+        var world = new IslandWorld();
+        string under = AppContext.BaseDirectory;
+        while (!Directory.Exists(Path.Combine(under, "unity/Assets/StreamingAssets/ValleyIsle"))) under = Path.GetDirectoryName(under);
+        ValleyIsleDress.HandIn(world, Path.Combine(under, "unity/Assets/StreamingAssets/ValleyIsle"));
+        return world.Valley(seed);
+    }
 
     public static int Make(string into, string place, int seed, string stage = "woken", float side = 0f, float ahead = 0f)
     {
@@ -138,6 +148,13 @@ public static class BeachLand
     static (Vector2 shore, Vector2 inland) Frame(string place, IslandPlan plan, RaisedIsland island, Func<Vector2, float> high)
     {
         if (place == "village") return (plan.village - plan.centre, -plan.villageWay.normalized);
+        if (place == "valley")
+        {
+            var toSea = IslandPlan.Compass(273f);
+            float out_ = plan.half - 1f;
+            while (high(toSea * out_) < 0f) out_ -= 0.25f;
+            return (toSea * out_, -toSea);
+        }
         var rocks = island.Of<RocksStep.Made>().rocks;
         var best = (score: float.MaxValue, shore: Vector2.zero, inland: Vector2.up);
         float middle = Mathf.Atan2(plan.villageWay.x, plan.villageWay.y);

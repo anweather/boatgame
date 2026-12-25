@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The arms held up with nothing in the hands and nothing aimed at (B252, the user): each arm by its own side's buttons (B319, the user: the left trigger and bumper the left arm, the right ones the right arm), out in front from the trigger, above the head from the bumper, out to the side from both. A hand that holds its purse open (#1563) is no arm held up. Plain C#, built in the core.
+// The arms held up by an empty hand (B252, the user), whatever the other hand holds; while something is aimed at, the trigger is the hand that takes it, and only an arm above the head stays (24 December: beside every villager lies something that can be taken, and a wave there was dropped); above the head or out to the side is a raised hand, a wave (Raised). The arms: each arm by its own side's buttons (B319, the user: the left trigger and bumper the left arm, the right ones the right arm), out in front from the trigger, above the head from the bumper, out to the side from both. A hand that holds its purse open (#1563) is no arm held up. Plain C#, built in the core.
 public enum FreePose
 {
     None,
@@ -27,6 +27,10 @@ public readonly struct ArmPoses
 
     public bool BothAre(FreePose pose) => left == pose && right == pose;
 
+    public static bool IsRaised(FreePose pose) => pose is FreePose.Above or FreePose.Aside;
+
+    public bool Raised => IsRaised(left) || IsRaised(right);
+
     public bool Any => left != FreePose.None || right != FreePose.None;
 }
 
@@ -39,7 +43,9 @@ public static class FreeHands
 
     public static ArmPoses From(bool leftFront, bool leftUp, bool rightFront, bool rightUp) => new(From(leftFront, leftUp), From(rightFront, rightUp));
 
-    public static ArmPoses Open(ArmPoses poses, bool handsEmpty, bool aimedAtSomething) => handsEmpty && !aimedAtSomething ? poses : default;
+    static FreePose Open(FreePose pose, bool empty, bool aimedAtSomething) => empty && (!aimedAtSomething || pose == FreePose.Above) ? pose : FreePose.None;
+
+    public static ArmPoses Open(ArmPoses poses, bool leftEmpty, bool rightEmpty, bool aimedAtSomething) => new(Open(poses.left, leftEmpty, aimedAtSomething), Open(poses.right, rightEmpty, aimedAtSomething));
 
     public static ArmPoses Without(ArmPoses poses, int hand) => hand == 0 ? new(FreePose.None, poses.right) : hand == 1 ? new(poses.left, FreePose.None) : poses;
 

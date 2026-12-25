@@ -179,8 +179,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   changes a sailor's speed by `KnocksAt` (4 m/s) or more puts them down (`Blow`, true when the hands must let go):
   lying (`Pose`, Rest's lying pose), the hands holding and taking nothing, no walking and no jump, the eyes still
   free (`Gate` on the frame's `SailorIntent`); the rest's pose goes through it (`KnockedDown.Next`, from `Settle`: #1357,
-  wading the rest stood a knocked body up and it stood frozen 30 s, which a friend could not help up). A crewmate's hand held on them `HelpTakes` (2 s) helps them up, the
-  help starting again if the hand lets go; alone they come to after `ComesToAfter` (30 s); down in the water they
+  wading the rest stood a knocked body up and it stood frozen (30 s, then), which a friend could not help up). A crewmate's hand held on them `HelpTakes` (2 s) helps them up, the
+  help starting again if the hand lets go; alone they come to after `ComesToAfter` (8 s; it was 30, which the user took for a broken game), seen: `EyesShut` darkens the
+  view (`WashUp.Draw`), open, shut once more and clear, and `Arms` lifts a hand before the eyes for the last 3 s; down in the water they
   wash up (`KnockEnd.WashedUp`, for the washed-up start) when alone; with a boat near (`Step`'s `boatNear`, `WashUp`'s
   `BoatWithin`) they float limp, a hand in the water pulling aboard (`PullAboard`) rather than helping up, and come to
   swimming. `Knock(seconds)` is a longer knock (the lightning's `Shocked.DownFor`, the iceberg's throw); a knock while
@@ -196,8 +197,10 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   every 0.1 s while a free hand is closed; the network's sailor (`NetSailor.HelpedUpRpc`) tells its owner
   (`HeardHelp`). Up, it stands (`LastUp`: helped, came to) or washes up (`WashUp.Lose`). The fall and the getting up are
   the lying pose taken and left, not yet a tumble of their own. Two players: `make/net.mjs <folder> 110 local knock`
-  (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 30 s, the hands empty while down, a film); ashore:
+  (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 8 s, the hands empty while down, a film); ashore:
   `make/net.mjs <folder> 110 local knockashore` (#1356).
+- **Ducking** (`OwnDuck`, pure; `HomeHeadRoomTests`): the eyes (1.6 m up, the head's top 1.72) go down by themselves under what `World/Overhead` says hangs low where one goes (at home the eaves, awnings and lamps, `City/Game/HomeHeadRoom`), no faster than the way there needs, and up again slowly a moment behind it, so a row of low things is one stoop.
+- **Asleep in a bed** (`SleepingEyes`, pure; `SleepingEyesTests`): the lids close in about 3 s, the sound goes soft and dull (`HelmHud.Hush`) and the light through the lids follows the hour (`WashUp.Draw`); getting up opens them, or the passing time stopping. A bed one of a place's people is in is not taken (`World/Sleepers`).
 - **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; in play by
   `Hurrying` on the host, when no passage is hurried: it counts the players resting, those lying on a bed
   (`Sailor.InBed`, by where each lies against the village's beds, so nothing new is sent) and those aboard a boat not
@@ -224,6 +227,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   up as any rest does. A `REST took the <kind>` line in the log.
 - **Shoving a boat (B187):** on foot, wading or ashore with nothing carried, walking into a boat's hull leans on it and
   shoves it the way you walk (`Sailor.ShoveBoat`, `Shoving`; `../Boats/CLAUDE.md`, "Aground and off again").
+- **Feeling a current (453, `Sea/CurrentFelt`, plain; `CurrentFeltTests`):** `Sailor.CarriedBy` is how fast the water takes a swimmer, a wave's to and fro eased
+  away. By it the specks under water and foam on it run past the way the current goes (`Underwater`), the view tips up to 6 degrees that way (`PlaceAfoot`) and water is
+  heard at the ear it comes from (`SeaSound`). From 0.12 m/s, whole at 0.7. Nobody is moved by it. Seen: `islands current <out.png>`.
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),
   hanging on to a boat's side and hauling aboard, pulled aboard by a crew mate
   (`NetSailor.PullAboard`), stepping or diving off.
@@ -448,6 +454,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   reads both wrists. Holding, rowing, climbing and steering were already a hand to each trigger; the bumpers do nothing there. The bumpers
   still trim the sail at the helm (`Helm`), where the hands are full.
 
+- **One's own hands in one's own picture (453, `OwnHands`, plain; `RobotBodyGestures`; `OwnHandsTests`):** the body stands 0.26 m behind the eyes, so an
+  arm held out from it ended under the picture. In first person alone the shoulder is brought forward (at most about 0.6 m, out of the picture): the pointing arm lies along the
+  look beside and under the middle, a raised hand at the side, one held out aside at the edge; `FreeHands.Hand` is still what others see. For all eyes the pointing
+  hand has its finger out and the raised one is open (`OwnHands.Turned`, `Out`). One's own hand goes to a thing and back in 0.18 s. Pictures and shares: `islands hands <folder>`,
+  `docs/research/looks/hands-one-can-see/`.
+- **Hands at the sand (453, `SandHandLaid`, plain):** open, the palm lies flat over the place worked; shut, it curls and comes up 7.5 cm. The digging (`SandHands`) is as it was.
 - **A hand to what it pushes (C66, `Sailor.Touch`, on `IHere`):** a thing pushed by a hand (the city's door leaves) asks
   for the hand that closed to go to the point it touched, on its transform, for a time: the hand eases out from the
   body over `TouchIn`, follows that point (at most the arm's reach from the shoulder) and eases back over `TouchOut`;
@@ -488,9 +500,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   forest island's beach, aboard the canoe and aboard the ship, and found no way it put you at the village: the user's case
   is not reproduced). Off the boat, the move goes where you look (pitch too), jump held rises, rest held sinks
   (`SailorIntent.jumpHeld`, `restHeld`), the run (Shift, or the stick pressed) goes `Flight.Fast` (60 m/s) instead of
-  `Flight.Speed` (12). Over open sea the longer the move is held the faster (`Flight.Wanted`: up to `Flight.Top`, 360 m/s,
-  over `Builds`, 6 s), never so fast that land ahead (`Flight.LandAhead` along the way, from `IslandPlan.Near`, looked at
-  every 0.25 s) is nearer than `ClearAhead` (2.5 s), and only the plain pace within `LowOver` (3 m) of the sea, rising to
+  `Flight.Speed` (12). From 25 m above the sea or the ground, whichever is under one, the longer the move is held the faster (`Flight.Wanted`: up to `Flight.Top`, 360 m/s,
+  over `Builds`, 6 s), never so fast that ground in the flight's own way (`Flight.LandAhead`: within `ClearOf`, 12 m, under it, from `IslandPlan.Near`, looked at
+  every 0.25 s) is nearer than `ClearAhead` (2.5 s), and only the plain pace within `LowOver` (3 m) of it, rising to
   the top by `HighOver` (25 m); slowing eases over `Eases` (0.5 s). The hands' triggers (#1530, for fun, in flight only): the right
   boosts by how far it is pulled (`SailorIntent.boost`: the right trigger, E, or the right mouse button with the cursor
   held), up to `BoostBy` (3) times the pace you would have had, eased in and out over `Eases`, low over the sea and near
@@ -748,10 +760,10 @@ the views (`ViewTaker`).
 stands for good, each by itself. By themselves both follow one ladder (`PictureRungs`, plain, `core/Tests.Sky/PictureRungsTests.cs`): four samples a pixel; one
 sample and URP's edge filter (FXAA); then that at 85, 75 and 67%. A weak card (`CloudsChoice.LightOn`, every Apple one) begins on the second
 rung, low detail at 75%, high detail and a detail given on the command line on the first. `PictureWatched` (Menu) asks
-`PictureStepped` each frame: a rung down after 15 s on end over 22 ms of the card's own time, a rung up after two minutes under
-12 ms (under 6.5 for the samples, which nearly double an Apple card's frame), never in a session in which it came down. The rung is kept with the card's name
-(`Settings.PictureRung`, `PictureKeptFor`); another card begins anew, and so does a change of the detail. It watches only
-in a player's own game (`GameFolder.PlayersOwn`) with the light clouds: a tool's run has a folder of its own, so no measurement changes midway.
+`PictureStepped` each frame: a rung down after 15 s on end over 22 ms of the card's own time (16 while the clouds are the full ones, which give way only after the last rung), a rung up after two minutes under
+12 ms (under 6.5 for the samples, which nearly double an Apple card's frame), never in a session in which it came down. The rung a machine first grew to is kept with the card's name
+(`Settings.PictureRung`, `PictureKeptFor`), one gone to since is for the session (`RungThisSession`), so the next start tries anew; another card begins anew, and so does a change of the detail. It watches only
+in a player's own game (`GameFolder.PlayersOwn`): a tool's run has a folder of its own, so no measurement changes midway.
 The log says each rung (`PICTURE drawn at`) and what is drawn (`EDGES smoothed`); the menu says "by itself: lighter" and why. Under 100 URP spreads the picture with its FSR filter and sharpens it; at 100 the
 filter is back on Auto, since FSR chosen there still runs both its passes. OnGUI (the menu, the ring, the marks) is drawn after, at the screen's size.
 On a machine that has never chosen, `PictureGrows` comes first: it begins at 67% and grows within seconds to what the card carries, each step drawn

@@ -269,8 +269,10 @@ public sealed class HomePlanted
     public struct FarCrown
     {
         public Vector2 at;
-        public float foot, high, crown;
+        public float foot, high, crown, size;
         public Color leaf;
+        public IslandPlant kind;
+        public int shape;
     }
 
     static Color Leaf(IslandPlant kind) => kind switch
@@ -290,7 +292,7 @@ public sealed class HomePlanted
         var made = new List<FarCrown>();
         foreach (var rule in PlantRules.Of(Biome))
             foreach (var p in pieces)
-                if (p.kind == rule.kind && rule.crown > 2f && p.shape >= rule.firstShape && p.shape < rule.firstShape + rule.shapes) made.Add(new FarCrown { at = WindPruned.TopOver(p, rule.tall * p.high), foot = p.at.y, high = rule.tall * p.high, crown = rule.crown * p.size, leaf = Leaf(p.kind) });
+                if (p.kind == rule.kind && rule.crown > 2f && p.shape >= rule.firstShape && p.shape < rule.firstShape + rule.shapes) made.Add(new FarCrown { at = WindPruned.TopOver(p, rule.tall * p.high), foot = p.at.y, high = rule.tall * p.high, crown = rule.crown * p.size, leaf = Leaf(p.kind), kind = p.kind, shape = p.shape, size = p.size });
         crowns = made;
     }
 

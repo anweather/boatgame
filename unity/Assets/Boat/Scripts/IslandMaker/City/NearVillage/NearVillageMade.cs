@@ -33,11 +33,6 @@ public static class NearVillageMade
 
     public static HomeVillagePlan Plan => plan ??= from?.Invoke() ?? throw new InvalidOperationException("the near village has been handed no plan: NearIsleGround.Fill first");
 
-    public static void Handed(HomeVillagePlan p)
-    {
-        if (plan == null && from == null) plan = p;
-    }
-
     public static void Hand(Func<HomeVillagePlan> laid, ITestGround drawn, Func<IEnumerable<(Vector2[] line, float wide)>> breaks, Func<IEnumerable<(Vector3 a, Vector3 b, Vector3 c, Color colour)>> beyond)
     {
         from = laid;
@@ -95,7 +90,7 @@ public static class NearVillageMade
 
     public static SettlementPlan Settlement(HomeVillagePlan p)
     {
-        var s = new SettlementPlan(Key);
+        var s = new SettlementPlan(Key) { makes = (b, below) => NearVillageKit.Make(b, p, below) };
         foreach (var h in p.huts)
             s.buildings.Add(new SettlementBuilding(h.at, h.Front, h.wide, h.deep, h.floor, h.wall, h.peak - h.eaves, CityLooks.Pandanus, CityLooks.HomeGrey, false, false, h.index,
                 new SettlementHousehold("home", h.name, true, CottageTrade.Fisher, Standing.Middle, h.household.People), VillageWalling.Plank, NearVillageKit.KindOf(h)));

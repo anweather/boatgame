@@ -44,7 +44,7 @@ public sealed class KnownIsles
         ByHand(IslandPlan.Wreck(seed), "palms", false);
         ByHand(IslandPlan.Forest(seed), "pines", false, "cloud on the tops");
         ByHand(IslandPlan.NearIsle(seed), "palms", true, "noddies at dusk");
-        foreach (var p in placed) Add(new Isle { centre = p.centre, half = p.recipe.LandReach, biome = p.recipe.biome.id, signs = p.recipe.biome.signs, placed = p });
+        foreach (var p in placed) Add(new Isle { centre = p.centre, half = p.recipe.LandReach, biome = p.recipe.biome.id, signs = ShoreSigns.Seen(p.recipe.biome.signs, () => LandCloud.Stands(p.recipe.radius, MadeIslands.OutlinePeak(p.recipe))), placed = p });
     }
 
     public Isle Of(long key) => byKey.TryGetValue(key, out var i) ? i : null;

@@ -3,7 +3,7 @@ using UnityEngine;
 
 public struct HeapStone
 {
-    public const float Fine = 0.95f, Coarse = 2.3f;
+    public const float Fine = 0.95f, Coarse = 2.3f, Highest = 1.5f;
     const int Salt = 16670;
 
     public float up, tipX, tipZ;

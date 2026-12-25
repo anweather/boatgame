@@ -5,6 +5,8 @@ using UnityEngine;
 // scripted clock the bed is asked of the physics row by row; in play the patch is grown on a worker, guessing each bed
 // not yet known from the island's plan, then the guessed points are cast as one batch on the main thread and the patch
 // is grown again until no bed is guessed, so its coral, kinds, sizes and colours come out as if each bed had been cast.
+// One wrong guess (a rock on the bed, no ground past the island's edge) moves every point after it, so a bed is guessed
+// as far over or under the plan as the nearest one cast beside it, and as none where that found none.
 public sealed class ReefGrowing
 {
     public delegate bool BedAt(Vector2 xz, float guess, out float height);
@@ -38,7 +40,37 @@ public sealed class ReefGrowing
         scatter = plan.seed * 7919 + x * 613 + z * 104729;
     }
 
-    public void Found(Vector2 xz, float height) => beds[xz] = height;
+    const float Beside = 1.2f;
+    readonly Dictionary<(int, int), List<Vector2>> cast = new();
+    readonly Dictionary<Vector2, float> plans = new();
+
+    static (int, int) Square(Vector2 xz) => (Mathf.FloorToInt(xz.x / Beside), Mathf.FloorToInt(xz.y / Beside));
+
+    public void Found(Vector2 xz, float height)
+    {
+        beds[xz] = height;
+        var square = Square(xz);
+        if (!cast.TryGetValue(square, out var here)) cast[square] = here = new List<Vector2>();
+        here.Add(xz);
+    }
+
+    float AsBeside(Vector2 xz, float plain)
+    {
+        var (i, j) = Square(xz);
+        float least = Beside * Beside, bed = plain;
+        for (int k = 0; k < 9; k++)
+        {
+            if (!cast.TryGetValue((i + k % 3 - 1, j + k / 3 - 1), out var here)) continue;
+            foreach (var at in here)
+            {
+                float away = (at - xz).sqrMagnitude;
+                if (away >= least) continue;
+                least = away;
+                bed = beds[at] <= NoBed + 1f ? NoBed : plain + beds[at] - plans[at];
+            }
+        }
+        return bed;
+    }
 
     public bool Guess(ReefShape shape)
     {
@@ -52,8 +84,9 @@ public sealed class ReefGrowing
     {
         if (beds.TryGetValue(xz, out height)) return height > NoBed + 1f;
         guessed.Add(xz);
-        height = guess;
-        return true;
+        plans[xz] = guess;
+        height = AsBeside(xz, guess);
+        return height > NoBed + 1f;
     }
 
     public IEnumerator<int> Rows(ReefShape shape, BedAt bedAt)

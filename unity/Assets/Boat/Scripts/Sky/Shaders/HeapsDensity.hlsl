@@ -6,7 +6,7 @@
 TEXTURE2D(_CloudWander);
 TEXTURE2D(_CloudFields);
 static const float WanderSpan = 24000.0, FieldsSpan = 120000.0;
-static const float SheetFrom = 5000.0, SheetTo = 5350.0;
+static const float SheetFrom = 5000.0, SheetTo = 5350.0, MapStormThinsFrom = 38000.0, MapStormThinsTo = 50000.0;
 static bool FairHere = false, FairFound = false;
 static float2 PlainAir = 0.0;
 static bool WildThickens = true, FieldRead = false;
@@ -29,6 +29,7 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     local = 0.0;
     storm = 0.0;
     float gather = saturate(_CloudFluff);
+    marched *= 1.0 - gather * smoothstep(MapStormThinsFrom, MapStormThinsTo, dist);
     float seaForm = SeaShapesClouds ? saturate(_CloudSea) * (1.0 - gather) : 0.0;
     float layer = (p.y - _CloudBase) / (_CloudTop - _CloudBase);
     if (layer < 0.0 || layer > 1.0) return 0.0;

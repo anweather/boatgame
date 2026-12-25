@@ -33,6 +33,8 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/lamp-with-a-lid/` | A lamp with a lid to talk by at night: how far it is seen, what it costs, what two who could only wink came up with: `-a-lamp-with-a-lid` |
 | `design/studies/streets-furnished/` | What seven great cities' streets had no pieces for, counted over ten seeds, and the pieces they have now, beside the bone city's |
 | `design/studies/no-arrow-at-sea/` | The boat off the chart out of sight of known land (#1670): what tells a crew the way, sign by sign, and how often crews miss, are lost and find land: `-no-arrow-at-sea` |
+| `design/studies/village-by-night/` | The home village asleep, and the screwpines before and after, the sleepers' blankets before and after: pictures from the core, no Unity |
+| `research/looks/hands-one-can-see/` | What one sees of one's own hands: every gesture and carried thing before and after with its share of the picture, the hands at the sand, a swimmer in a current (453) |
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |
 | `design/studies/what-gives-it-away/` | Eight things on the first two islands that gave the game away (#1700): why each looked so, the mend at its root, before and after |
 | `design/studies/the-first-rafts-lamp/` | The lamp at the camp on the first island, carried to the raft: `-first-lamp`, on since the user said yes; four strangers, one would go on |

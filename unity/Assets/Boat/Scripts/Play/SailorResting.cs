@@ -44,6 +44,31 @@ public partial class Sailor
         return pose == Rest.Pose.Lying && SailorSums.InBed(VillagePlaces, feet, pose);
     }
 
+    public SleepingEyes Eyes { get; } = new();
+
+    double worldWas;
+
+    void Sleeps(float dt)
+    {
+        double world = GameClock.World;
+        bool runsOn = SleepingEyes.RunsOn(world - worldWas, dt);
+        worldWas = world;
+        Eyes.Step(boat == null && !Knocked.Down && InBed(at, Pose), runsOn, dt);
+    }
+
+    Vector3 ducksWas;
+    readonly OwnDuck duck = new();
+
+    float Ducks()
+    {
+        float dt = GameClock.Step;
+        var going = dt > 1e-4f ? (at - ducksWas) / dt : Vector3.zero;
+        ducksWas = at;
+        if (Pose == Rest.Pose.Up && !Swimming && !Flying && Climbing < 0) return duck.Step(standHeight, at, Vector3.ClampMagnitude(going, 6f), Overhead.Over, dt);
+        duck.Up();
+        return 0f;
+    }
+
     void StandUp() => OwnRest.StandsUp(Numbers, own);
 
     public const float WakesLooking = -30f;
@@ -66,6 +91,7 @@ public partial class Sailor
         othersFeet.Clear();
         foreach (var c in Crews.Shared)
             if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) othersFeet.Add(c.Feet);
+        Sleepers.Into(othersFeet);
         var eye = view.transform;
         var places = VillagePlaces;
         if (!RestingPlaces.Meets(places, eye.position, eye.forward, othersFeet, out var seat))

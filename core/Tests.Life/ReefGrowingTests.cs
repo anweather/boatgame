@@ -1,5 +1,9 @@
 // A reef's patch grown on a worker, guessing the beds it has not been told and grown again once they are cast
 // (ReefGrowing, B487), comes out the same as one grown asking each bed as it goes: the same points, colours and sway.
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -12,40 +16,74 @@ public class ReefGrowingTests
         return height > ReefGrowing.NoBed + 1f;
     }
 
+    static string Differs<T>(List<T> asked, List<T> guessed, string what)
+    {
+        if (asked.Count != guessed.Count) return $"{asked.Count} {what} asked, {guessed.Count} guessed";
+        for (int i = 0; i < asked.Count; i++)
+            if (!EqualityComparer<T>.Default.Equals(asked[i], guessed[i])) return $"{what} {i}: {asked[i]} asked, {guessed[i]} guessed";
+        return null;
+    }
+
     [TestCase(false)]
     [TestCase(true)]
     public void GuessedAndCastIsTheSameAsAskedAsItGoes(bool inLife)
     {
         var plan = IslandPlan.Home(1);
         Laying.Patches(plan, 28f, 20f, out int x0, out int x1, out int z0, out int z1);
-        int patches = 0, rounds = 0, points = 0;
-        var asked = new ReefShape(0);
-        var guessed = new ReefShape(0);
-        for (int z = z0; z <= z1; z += 2)
-            for (int x = x0; x <= x1; x += 2)
-            {
-                var corner = Laying.PatchCorner(plan, 28f, x, z);
-                var direct = new ReefGrowing(plan, corner, 28f, 0.85f, x, z, inLife);
-                var rows = direct.Rows(asked, Bed);
-                while (rows.MoveNext()) { }
-                var growing = new ReefGrowing(plan, corner, 28f, 0.85f, x, z, inLife);
-                int round = 0;
-                while (!growing.Guess(guessed))
-                {
-                    foreach (var xz in growing.guessed)
-                        growing.Found(xz, Bed(xz, 0f, out float h) ? h : ReefGrowing.NoBed);
-                    Assert.Less(++round, 400, "the guesses settle");
-                }
-                rounds += round;
-                Assert.AreEqual(asked.verts, guessed.verts, $"patch {x} {z}: the same points");
-                Assert.AreEqual(asked.colors, guessed.colors, $"patch {x} {z}: the same colours");
-                Assert.AreEqual(asked.sway, guessed.sway, $"patch {x} {z}: the same sway");
-                Assert.AreEqual(asked.tris, guessed.tris, $"patch {x} {z}: the same faces");
-                if (asked.verts.Count > 0) patches++;
-                points += asked.verts.Count;
-            }
+        int across = (x1 - x0) / 2 + 1, down = (z1 - z0) / 2 + 1, patches = 0, rounds = 0;
+        long points = 0;
+        var faults = new ConcurrentBag<string>();
+        Parallel.For(0, across * down, () => (asked: new ReefShape(0), guessed: new ReefShape(0)), (k, _, shapes) =>
+        {
+            int x = x0 + k % across * 2, z = z0 + k / across * 2, round = 0;
+            var (asked, guessed) = shapes;
+            var corner = Laying.PatchCorner(plan, 28f, x, z);
+            var rows = new ReefGrowing(plan, corner, 28f, 0.85f, x, z, inLife).Rows(asked, Bed);
+            while (rows.MoveNext()) { }
+            var growing = new ReefGrowing(plan, corner, 28f, 0.85f, x, z, inLife);
+            while (!growing.Guess(guessed) && ++round < 400)
+                foreach (var xz in growing.guessed)
+                    growing.Found(xz, Bed(xz, 0f, out float h) ? h : ReefGrowing.NoBed);
+            string fault = round >= 400 ? "the guesses do not settle" : Differs(asked.verts, guessed.verts, "points") ?? Differs(asked.colors, guessed.colors, "colours") ?? Differs(asked.sway, guessed.sway, "sway") ?? Differs(asked.tris, guessed.tris, "faces");
+            if (fault != null) faults.Add($"patch {x} {z}: {fault}");
+            Interlocked.Add(ref rounds, round);
+            Interlocked.Add(ref points, asked.verts.Count);
+            if (asked.verts.Count > 0) Interlocked.Increment(ref patches);
+            return shapes;
+        }, _ => { });
+        Assert.IsEmpty(faults);
         TestContext.Out?.WriteLine($"REEF {patches} patches grown, {points} points, {rounds} rounds of casting");
         Assert.Greater(patches, 3, "the home island has a reef");
+    }
+
+    [Test]
+    public void WhatOneBedTaughtIsGuessedForTheNextSoAPatchSettlesInAFewRounds()
+    {
+        var plan = IslandPlan.Home(1);
+        Laying.Patches(plan, 28f, 20f, out int x0, out int x1, out int z0, out int z1);
+        int across = (x1 - x0) / 2 + 1, down = (z1 - z0) / 2 + 1;
+        var rounds = new ConcurrentBag<int>();
+        bool EdgeAndRocks(Vector2 xz, out float height)
+        {
+            height = plan.Shape(xz, out _, out _, out _, false);
+            var rock = new Vector2(Mathf.Repeat(xz.x, 9f) - 4.5f, Mathf.Repeat(xz.y, 9f) - 4.5f);
+            if (rock.magnitude < 1.5f) height = -0.3f;
+            if (Mathf.Repeat(xz.x, 40f) < 14f) height = ReefGrowing.NoBed;
+            return height > ReefGrowing.NoBed + 1f;
+        }
+        Parallel.For(0, across * down, () => new ReefShape(0), (k, _, shape) =>
+        {
+            int x = x0 + k % across * 2, z = z0 + k / across * 2, round = 1;
+            var growing = new ReefGrowing(plan, Laying.PatchCorner(plan, 28f, x, z), 28f, 0.85f, x, z, true);
+            for (; !growing.Guess(shape) && round < 400; round++)
+                foreach (var xz in growing.guessed) growing.Found(xz, EdgeAndRocks(xz, out float h) ? h : ReefGrowing.NoBed);
+            if (shape.verts.Count > 0) rounds.Add(round);
+            return shape;
+        }, _ => { });
+        var all = new List<int>(rounds);
+        all.Sort();
+        TestContext.Out?.WriteLine($"REEF {all.Count} patches with rocks and an edge: {all[all.Count / 2]} rounds in the middle, {all[all.Count * 9 / 10]} at nine in ten, {all[^1]} at most");
+        Assert.Less(all[all.Count * 9 / 10], 30);
     }
 
     static ReefShape Grown(bool inLife)
@@ -77,8 +115,8 @@ public class ReefGrowingTests
         foreach (var c in after.colors)
         {
             bright += 0.3f * c.r + 0.59f * c.g + 0.11f * c.b;
-            Assert.That(c.b, Is.LessThanOrEqualTo(Mathf.Max(c.r, c.g) * 1.1f + 1e-4f), $"{c.r:0.00} {c.g:0.00} {c.b:0.00} is blue");
-            Assert.That(Mathf.Max(c.r, Mathf.Max(c.g, c.b)), Is.LessThan(0.6f));
+            if (!(c.b <= Mathf.Max(c.r, c.g) * 1.1f + 1e-4f)) Assert.Fail($"{c.r:0.00} {c.g:0.00} {c.b:0.00} is blue");
+            if (!(Mathf.Max(c.r, Mathf.Max(c.g, c.b)) < 0.6f)) Assert.Fail($"{c.r:0.00} {c.g:0.00} {c.b:0.00} is bright");
         }
         Assert.That(bright / after.colors.Count, Is.InRange(0.04f, 0.6f * was / before.colors.Count));
         Assert.That(after.verts.Count, Is.LessThan(2.5f * before.verts.Count));

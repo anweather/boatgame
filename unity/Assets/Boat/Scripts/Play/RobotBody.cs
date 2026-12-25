@@ -250,6 +250,14 @@ public partial class RobotBody : MonoBehaviour
         return r;
     }
 
+    MeshRenderer NeckOfTheShadow()
+    {
+        var (top, way, high) = ShadowNeck.Between(neck.position, head.position);
+        var made = Wear("Neck of the shadow", Tube(ShadowNeck.Round, ShadowNeck.Round, high), looks[0], Color.white, neck.parent, top, Quaternion.FromToRotation(Vector3.up, way));
+        made.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+        return made;
+    }
+
     static Mesh Tube(float top, float foot, float high, bool inside = true)
     {
         BodyPose.Tube(top, foot, high, inside, out var verts, out var normals, out var uvs, out var tris);
@@ -310,6 +318,7 @@ public partial class RobotBody : MonoBehaviour
         hands[1] = right;
         for (int i = 0; i < 2; i++) (palmUp[i], palmAsked[i]) = (hands[i].HasValue ? palmAsked[i] : null, null);
         for (int i = 0; i < 2; i++) (grasped[i], asked[i]) = (hands[i].HasValue ? asked[i] : default, default);
+        GesturesSettled();
         if (AsPerson) Settled();
         posedEyes = eyes;
         posedPitch = pitch;
@@ -381,21 +390,10 @@ public partial class RobotBody : MonoBehaviour
         if (laid || hips == null) return;
         laid = true;
         HeadLeanedBy = Vector3.zero;
+        ShouldersBack();
         if (swims && chest != null)
         {
-            phase = BodyPose.SwimPhase(phase, GameClock.Step, moving);
-            hips.SetPositionAndRotation(hips.position + Vector3.up * BodyPose.HipsLift(moving), Quaternion.AngleAxis(BodyPose.HipsLean(moving, tilt), transform.right) * hips.rotation);
-            for (int i = 0; i < 2; i++)
-            {
-                float sign = i == 0 ? -1f : 1f;
-                var bend = -transform.up + transform.right * (sign * 0.6f);
-                if (!hands[i].HasValue) SwimArm(i, sign);
-                else if (!HoldsBar(i, hands[i].Value, bend, sign)) Reach(upperArm[i], lowerArm[i], hand[i], hands[i].Value, bend);
-                SwimLeg(i, sign);
-            }
-            if (AsPerson) CloseFingers();
-            KeepShoulders();
-            LayPerson();
+            Swim();
             return;
         }
         if (resting == Rest.Pose.Sitting)
@@ -419,17 +417,35 @@ public partial class RobotBody : MonoBehaviour
             LeanOver(stride - down);
             if (AsPerson) GetDown();
         }
+        KeepShoulders();
         for (int i = 0; i < 2; i++)
         {
-            var to = hands[i] ?? OnTheKnee(i) ?? (resting == Rest.Pose.Sitting && lowerLeg[i] != null ? lowerLeg[i].position + Vector3.up * 0.1f + transform.right * (i == 0 ? -0.04f : 0.04f) : (Vector3?)null);
+            var to = Eased(i) ?? OnTheKnee(i) ?? (resting == Rest.Pose.Sitting && lowerLeg[i] != null ? lowerLeg[i].position + Vector3.up * 0.1f + transform.right * (i == 0 ? -0.04f : 0.04f) : (Vector3?)null);
             if (!to.HasValue) continue;
             float side = i == 0 ? -1f : 1f;
             var bend = -transform.up + transform.right * (0.6f * side) - transform.forward * 0.3f;
             if (HoldsBar(i, to.Value, bend, side)) continue;
             Reach(upperArm[i], lowerArm[i], hand[i], to.Value, bend);
+            LaysGesture(i);
             if (LaysPalm(i)) continue;
             if (Deck != null && lowerArm[i] != null && Deck.Look.CrossBeamTopOver(lowerArm[i].position) + ElbowRound > lowerArm[i].position.y)
                 Reach(upperArm[i], lowerArm[i], hand[i], to.Value, transform.right * side + transform.up * 0.3f - transform.forward * 0.3f);
+        }
+        if (AsPerson) CloseFingers();
+        LayPerson();
+    }
+
+    void Swim()
+    {
+        phase = BodyPose.SwimPhase(phase, GameClock.Step, moving);
+        hips.SetPositionAndRotation(hips.position + Vector3.up * BodyPose.HipsLift(moving), Quaternion.AngleAxis(BodyPose.HipsLean(moving, tilt), transform.right) * hips.rotation);
+        for (int i = 0; i < 2; i++)
+        {
+            float sign = i == 0 ? -1f : 1f;
+            var bend = -transform.up + transform.right * (sign * 0.6f);
+            if (!hands[i].HasValue) SwimArm(i, sign);
+            else if (!HoldsBar(i, hands[i].Value, bend, sign)) Reach(upperArm[i], lowerArm[i], hand[i], hands[i].Value, bend);
+            SwimLeg(i, sign);
         }
         if (AsPerson) CloseFingers();
         KeepShoulders();

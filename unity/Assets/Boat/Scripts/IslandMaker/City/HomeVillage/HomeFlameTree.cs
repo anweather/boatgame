@@ -161,7 +161,7 @@ public static class HomeFlameTree
             HomeParts.Face(skin, at - u * 1.2f, at + u * 0.95f, broad - v + curl, (Vector3.up + v * (0.4f / s)).normalized);
         }
         Floor(r);
-        var lamps = new List<(Vector3, float)>();
+        var lamps = new List<(Vector3 at, float drop)>();
         var branches = Branches(crown);
         for (int k = 0; k < Limbs * 4; k++)
         {
@@ -178,7 +178,7 @@ public static class HomeFlameTree
         r.canopies.Add(new KitCanopy(new Vector3(0f, Under + 1.5f, 0f), Spread * 0.66f));
         r.Block(SolidShape.Dome, CityLooks.Flame, new Vector3(-Spread, 11f, -Spread), new Vector3(Spread, High, Spread));
         r.Block(SolidShape.Box, CityLooks.TreeBark, new Vector3(-0.9f, 0f, -0.9f), new Vector3(0.9f, 12f, 0.9f));
-        return (r, lamps);
+        return (recipe: r, lamps);
     }
 
     static void Lump(Grown g, Clump c, float share, int sides, int seed)
@@ -193,6 +193,15 @@ public static class HomeFlameTree
         g.painted = null;
     }
 
+    public static ClimbLine Ladder(System.Func<Vector2, float> ground)
+    {
+        var before = new Vector2(LadderX, LadderFoot - 0.6f);
+        return new ClimbLine(new Vector3(LadderX, ground(new Vector2(LadderX, LadderFoot)), LadderFoot), new Vector3(LadderX, LookOut + FloorTop, LadderHead), Vector3.forward, 0.5f,
+            new Vector3(before.x, ground(before), before.y), new Vector3(LadderX - 0.3f, LookOut + FloorTop, LadderHead + 0.75f));
+    }
+
+    const float LadderX = 3.2f, LadderFoot = -2.05f, LadderHead = -1.27f, FloorTop = 0.33f;
+
     static void Floor(KitRecipe r)
     {
         r.Begin(KitPart.Decking, CityLooks.Drift);
@@ -205,11 +214,11 @@ public static class HomeFlameTree
         foreach (float z in new[] { -1f, 1.2f }) HomeParts.Bar(r, CityLooks.Drift, new Vector3(3.7f, LookOut + 0.2f, z), new Vector3(1f, 4.4f, z * 0.3f), 0.12f);
         for (int k = 0; k < 4; k++) KitParts.Post(r, CityLooks.Drift, new Vector3(3.85f, LookOut + 0.3f, -1.1f + 0.75f * k), 0.85f, 0.07f);
         HomeParts.Bar(r, CityLooks.Rope, new Vector3(3.85f, LookOut + 1.1f, -1.2f), new Vector3(3.85f, LookOut + 1.1f, 1.25f), 0.05f);
-        for (int s = 0; s < 2; s++) StiltParts.Line(r, new Vector3(3.2f, LookOut + 0.3f, -1.27f), new Vector3(3.2f + 0.5f * (s == 0 ? -0.55f : 0.55f), 0f, -2.05f), 0f, 0.04f, 3);
+        for (int s = 0; s < 2; s++) StiltParts.Line(r, new Vector3(LadderX, LookOut + 0.3f, LadderHead), new Vector3(LadderX + 0.5f * (s == 0 ? -0.55f : 0.55f), 0f, LadderFoot), 0f, 0.04f, 3);
         for (int k = 1; k < 22; k++)
         {
             float t = k / 22f, half = Mathf.Lerp(0.02f, 0.27f, t) + 0.05f;
-            var at = Vector3.Lerp(new Vector3(3.2f, LookOut + 0.3f, -1.27f), new Vector3(3.2f, 0f, -2.05f), t);
+            var at = Vector3.Lerp(new Vector3(LadderX, LookOut + 0.3f, LadderHead), new Vector3(LadderX, 0f, LadderFoot), t);
             HomeParts.Bar(r, CityLooks.Drift, at - Vector3.right * half, at + Vector3.right * half, 0.05f);
         }
     }

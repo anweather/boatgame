@@ -10,7 +10,7 @@ public class FarShapes : MonoBehaviour
     public const string IslandShader = "Boat/Far Island";
     public const int Workers = 2;
     public const float LookAgainPast = 250f, LookAgainHigher = Reach.LooksFrom, DropPast = 1.2f, HandOverPull = 0.02f;
-    public const int BeforeFallsAndSmoke = 5;
+    public const int BeforeCloudsFallsAndSmoke = 30;
     static readonly int SrcBlendId = Shader.PropertyToID("_SrcBlend"), DstBlendId = Shader.PropertyToID("_DstBlend"), ZWriteId = Shader.PropertyToID("_ZWrite"), PullId = Shader.PropertyToID("_Pull"), FarLeftId = Shader.PropertyToID("_FarLeft"), CullId = Shader.PropertyToID("_Cull"), LitId = Shader.PropertyToID("_Lit"), StillWasId = Shader.PropertyToID("_StillWas");
 
     public static FarShapes Instance { get; private set; }
@@ -332,7 +332,7 @@ public class FarShapes : MonoBehaviour
 
     static Material HandingOver(Shader shader)
     {
-        var m = new Material(shader) { name = IslandShader + ", handing over", hideFlags = HideFlags.DontSave, renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - BeforeFallsAndSmoke };
+        var m = new Material(shader) { name = IslandShader + ", handing over", hideFlags = HideFlags.DontSave, renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - BeforeCloudsFallsAndSmoke };
         m.SetFloat(SrcBlendId, (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
         m.SetFloat(DstBlendId, (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
         m.SetFloat(ZWriteId, 0f);
@@ -487,6 +487,7 @@ public class FarShapes : MonoBehaviour
         f.mesh.SetVertices(s.verts);
         f.mesh.SetNormals(s.normals);
         f.mesh.SetColors(s.colors);
+        if (s.lets != null) f.mesh.SetUVs(2, s.lets);
         if (s.was != null)
         {
             f.mesh.SetUVs(0, s.was);

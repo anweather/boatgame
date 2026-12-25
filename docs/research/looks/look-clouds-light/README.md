@@ -98,7 +98,7 @@ On at the menu's low detail, or with `-clouds-light` at any (`CloudsLight.cs`). 
 
 - A frame traces one pixel in sixteen of the clouds' half-size picture, not one in four: a quarter of the rays. The picture kept stays half size, and is
   gathered over sixteen frames, not four.
-- The steps are 1.4 times as long, and a ray looks at the clouds at most 56 times (140 with the eye above them); its steps lengthen past the 28th look, and one that
+- The steps are 1.4 times as long, and a ray looks at the clouds at most 56 times (140 with the eye above them; since 25 December 72 and 180, for the stripes, [broken-clouds](../broken-clouds/README.md)); its steps lengthen past the 28th look, and one that
   runs out inside a cloud takes the rest of it for whole.
 
 Work a ray, step 4 to light; the rays are a quarter as many besides:

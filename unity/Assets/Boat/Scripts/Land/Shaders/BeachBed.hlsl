@@ -1,12 +1,13 @@
 // The bed under the beach (-beach), a part of BeachSand.hlsl: ripples of sand, sea grass, coral heads, rock on the reef and the sun's moving nets, each worked out only where it lies.
+// The nets are one tile laid over and over, which shows as rows from high up: with the eye from NetsLowEye to NetsHighEye
+// metres over the sea they give way to soft uneven light of the same mean (457).
 #ifndef BOAT_BEACH_BED
 #define BOAT_BEACH_BED
 
-static const float NetsKnee = 6.6, NetsDeep = 4.4, NetsFrom = 0.7, NetsWhole = 1.5, GrassFrom = 0.575, NetsGone = 24.0;
+static const float NetsKnee = 6.6, NetsDeep = 4.4, NetsFrom = 0.7, NetsWhole = 1.5, GrassFrom = 0.575, NetsGone = 24.0, NetsLowEye = 6.0, NetsHighEye = 18.0, NetsMean = 0.91, NetsUneven = 0.5;
 
-float BeachNets(float2 q, float deep, float2 toSun, float time, float close)
+float BeachNets(float2 warped, float time, float close)
 {
-    float2 warped = q + 0.35 * float2(Noise(q * 0.9 + 3.0), Noise(q * 0.9 + 19.0)) + toSun * deep * 0.75;
     float2 at = fmod(warped * close + 62831.853, 6.2831853) - 250.0, i = at;
     float sum = 1.0;
     [unroll] for (int k = 0; k < 4; k++)
@@ -21,9 +22,11 @@ float BeachNets(float2 q, float deep, float2 toSun, float time, float close)
 
 float BeachGathered(float2 q, float deep, float2 toSun, float time)
 {
-    float far = smoothstep(NetsFrom, NetsWhole, deep), nets = 0.0;
-    [branch] if (far < 1.0) nets += (1.0 - far) * BeachNets(q, deep, toSun, time, NetsKnee);
-    [branch] if (far > 0.0) nets += far * BeachNets(q, deep, toSun, time, NetsDeep);
+    float2 uneven = float2(Noise(q * 0.9 + 3.0), Noise(q * 0.9 + 19.0)), warped = q + 0.35 * uneven + toSun * deep * 0.75;
+    float high = smoothstep(NetsLowEye, NetsHighEye, _WorldSpaceCameraPos.y - _SeaLevel), low = 1.0 - high;
+    float far = smoothstep(NetsFrom, NetsWhole, deep), nets = high * (NetsMean + NetsUneven * (uneven.x - uneven.y));
+    [branch] if (low * (1.0 - far) > 0.0) nets += low * (1.0 - far) * BeachNets(warped, time, NetsKnee);
+    [branch] if (low * far > 0.0) nets += low * far * BeachNets(warped, time, NetsDeep);
     return lerp(1.0, nets, 0.62 * saturate(deep * 5.0) * exp(-deep / 7.0));
 }
 

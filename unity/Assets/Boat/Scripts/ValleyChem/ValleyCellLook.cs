@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Chem;
 using UnityEngine;
 
-// The valley isle's cells as they are drawn (I26b): each cell packed into four bytes (burning, wet, scorched, smoke; an ash cell's scorch rising from FreshAsh to Ash over AshAfter ticks in AshSteps, its chunk looked at again each step, so burnt ground goes from black char to grey ash, X44), a chunk at a time, as many as a frame's budget allows (LookSome, I32): only the awake chunks live this tick or the last (the core's LastLive: burning, smoking, flowing, cooling, growing), those a deed touched and those still drying (every DryingEvery ticks), and of those only the ones whose bytes moved are handed on to be sent; the burning and smoking cells listed by chunk, so a few at a time near the eye can be picked for flames and smoke, and the fire's middle found; where the ground draws a cell (GroundWarp, the ground shader's warp, X33), so a flame stands where its burning shows. Wet is standing water on dry ground (more the deeper) or the damp it leaves (fading as it dries); scorched is the ash a burnt cell keeps, or burnt ground without it (grass or brush gone to dirt, less once green shoots come); the sea's, the lakes' and the rivers' own water is not wet ground.
+// The valley isle's cells as they are drawn (I26b): each cell packed into four bytes (burning, wet, scorched, smoke; an ash cell's scorch rising from FreshAsh to Ash over AshAfter ticks in AshSteps, its chunk looked at again each step, so burnt ground goes from black char to grey ash, X44), a chunk at a time, as many as a frame's budget allows (LookSome, I32): only the awake chunks live this tick or the last (the core's LastLive: burning, smoking, flowing, cooling, growing), those a deed touched and those still drying (every DryingEvery ticks), and of those only the ones whose bytes moved are handed on to be sent; the burning and smoking cells listed by chunk, so a few at a time near the eye can be picked for flames and smoke, and the fire's middle found; where the ground draws a cell (CellWarp.GroundWarp, the ground shader's warp, X33), so a flame stands where its burning shows. Wet is standing water on dry ground (more the deeper) or the damp it leaves (fading as it dries); scorched is the ash a burnt cell keeps, or burnt ground without it (grass or brush gone to dirt, less once green shoots come); the sea's, the lakes' and the rivers' own water is not wet ground.
 public sealed class ValleyCellLook
 {
     public const int Channels = 4, ChunkSide = Chunks.Size, ChunkBytes = Chunks.Area * Channels, DryingEvery = 6, LiveTicks = 1;
@@ -227,37 +227,6 @@ public sealed class ValleyCellLook
         return chem.MetresOf((int)Math.Round(sx / n), (int)Math.Round(sy / n));
     }
 
-    static float Fract(float x) => x - Mathf.Floor(x);
-
-    static float WarpHash(float x, float y)
-    {
-        x = Fract(x * 0.1031f);
-        y = Fract(y * 0.1030f);
-        float d = x * (y + 33.33f) + y * (x + 33.33f);
-        x += d;
-        y += d;
-        return Fract((x + y) * y);
-    }
-
-    static float WarpNoise(float x, float y)
-    {
-        float ix = Mathf.Floor(x), iy = Mathf.Floor(y), fx = x - ix, fy = y - iy;
-        float ux = fx * fx * (3f - 2f * fx), uy = fy * fy * (3f - 2f * fy);
-        return Mathf.Lerp(Mathf.Lerp(WarpHash(ix, iy), WarpHash(ix + 1f, iy), ux), Mathf.Lerp(WarpHash(ix, iy + 1f), WarpHash(ix + 1f, iy + 1f), ux), uy);
-    }
-
-    public static Vector2 GroundWarp(Vector2 p) =>
-        new Vector2(WarpNoise(p.x * 0.085f + 5.3f, p.y * 0.085f + 5.3f) - 0.5f, WarpNoise(p.x * 0.085f + 31.7f, p.y * 0.085f + 31.7f) - 0.5f) * 7f
-        + new Vector2(WarpNoise(p.x * 0.31f, p.y * 0.31f) - 0.5f, WarpNoise(p.x * 0.31f + 17.3f, p.y * 0.31f + 17.3f) - 0.5f) * 2.2f
-        + new Vector2(WarpNoise(p.x * 1.7f + 4.1f, p.y * 1.7f + 4.1f) - 0.5f, WarpNoise(p.x * 1.7f - 9.2f, p.y * 1.7f - 9.2f) - 0.5f) * 0.7f;
-
-    public static Vector2 DrawnAt(Vector2 cell)
-    {
-        var at = cell;
-        for (int k = 0; k < 5; k++) at += (cell - GroundWarp(at) - at) * 0.7f;
-        return at;
-    }
-
     public int PickBurning(Vector2 eye, float within, int most, int turn, List<(int x, int y)> into) => Pick(burning, BurningCount, eye, within, most, turn, into);
 
     public int PickSmoking(Vector2 eye, float within, int most, int turn, List<(int x, int y)> into) => Pick(smoking, SmokingCount, eye, within, most, turn, into);
@@ -329,7 +298,7 @@ public sealed class ValleyCellLook
 
     public Vector3 Drawn(int x, int y)
     {
-        var at = DrawnAt(chem.MetresOf(x, y));
+        var at = CellWarp.DrawnAt(chem.MetresOf(x, y));
         var (cx, cy) = chem.CellOf(at);
         cx = Mathf.Clamp(cx, 0, chem.cells.W - 1);
         cy = Mathf.Clamp(cy, 0, chem.cells.H - 1);

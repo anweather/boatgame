@@ -21,8 +21,22 @@ City/Game/NearIsleFar.cs reads itself from a file beside the game (WorkKept), an
 People/PeopleRead.cs reads the people's packed files, whose bytes PersonShape turns into numbers with BitConverter, and is asked by several workers at once
 Sky/WeatherThen.cs asks the weather of WeatherAhead.cs (not-yet.txt), whose calms and fogs several workers work out at once through ConcurrentDictionary, and a page has one thread
 ValleyChem/ValleyRest.cs asks the chemistry core (Chem.World), a package of its own that no page is given
+City/Game/HomeNights.cs asks the home village for its ways (HomeVillageWalks), which are found with SortedSet and Enumerable, and its people for their day (HomeVillageAlive)
+City/Game/HomeEvenings.cs lays into those people's day (HomeVillageAlive) by the same ways
+City/Game/HomeIndoors.cs asks the village's plan for a home's things (HomeVillagePlan), which it finds with predicates over its lists
+City/Game/HomeHeadRoom.cs reads the meshes a village is drawn by (KitMesh), kept by thread, on which the turner falls over
+LandPlan/BrokenSkinRim.cs half of BrokenSkin, which asks BrokenCliffs: it hands back a ref (BrokenCliffs.cs, CellAt)
+City/Game/HomesNights.cs lays the ordinary islands' people to bed by their houses' recipes (KitRecipe, KitMesh), kept by thread, on which the turner falls over
+City/Game/CanoeHands.cs asks a village for its ways (LiveVillage.Line), which are found with SortedSet, and its people for their day
+City/Game/BoatsLeftAshore.cs sends those people for a canoe by the same ways (CanoeHands)
+City/Scene/CapNights.cs reads the houses of the town in the caps from their recipes (KitRecipe), on which the turner falls over
+IslandMaker/City/IslandHomes/RoomFloor.cs reads the meshes a house is drawn by (KitMesh), kept by thread, on which the turner falls over
+IslandMaker/City/IslandHomes/HouseMats.cs keeps those floors for every worker at once (ConcurrentDictionary), and a page has one thread
+LandPlan/IsleFileBeaches.cs half of IsleFileGround, which reads its header with a Regex (IsleFileGround.cs)
+Land/HomeFar.cs asks home's own plan for its walk and its palms (HomeWalk, HomesPalms), whose lists are searched with predicates and whose workers wait for one another (Lazy)
 City/Game/PlaceWords.cs lays the ship on her slip and the village on its shore by the ship's launch and the crossing's own plans (SlipLaunch, CarryPlan, AshoreWay), which do not run on a page yet, and a page has no second machine to tell
 BoatPlan/CrewLooks.cs is kept as text with the host's own settings and asked by a second machine's joining, and a page has neither
 Save/StepsGuarded.cs catches the mistake of a work done a frame at a time as Unity's coroutines are, and a page has no coroutine and turns no try
 LandPlan/RimTurf.cs works on the skin of the broken cliffs (BrokenCliffs, CliffPiece), which have not crossed; it was part of CliffPiece
 City/Game/PotAboard.cs asks where everybody sits and which deck is free to stand on (CarryPlan, DeckWays, ShipWalk), and the turner stops at the ship's own lists (KitShipDecks' sort)
+Talk/TalkSent.cs was the first part of TalkRound, which has not crossed: it makes a line again by the whole town's speech (Speech, Folk, SpokenLine reads a trade's name with Enum.TryParse), on which the turner stops

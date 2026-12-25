@@ -42,7 +42,8 @@ public static class FarWoods
     {
         public readonly List<Vector3> verts = new(), normals = new();
         public readonly List<Color> colors = new();
-        public readonly List<int> tris = new();
+        public readonly List<int> tris = new(), crownOf = new();
+        public int tree = -1;
 
         public int Put(Vector3 at, Vector3 normal, Color colour)
         {
@@ -50,6 +51,7 @@ public static class FarWoods
             normals.Add(normal);
             colour.a = 1f;
             colors.Add(colour);
+            crownOf.Add(tree);
             return verts.Count - 1;
         }
 
@@ -109,9 +111,12 @@ public static class FarWoods
     public static void Stand(ForestFar.Shape on, List<ForestFar.Top> tops, List<IslandSeen.Roof> roofs)
     {
         var made = new Made();
-        foreach (var t in tops)
+        for (int k = 0; k < tops.Count; k++)
         {
+            var t = tops[k];
+            made.tree = k;
             Crown(made, t);
+            made.tree = -1;
             if (t.stem > StemsFrom) Stem(made, t.tip, t.dip, t.stem, StemHalf);
         }
         foreach (var r in roofs)
@@ -120,6 +125,7 @@ public static class FarWoods
             else Stem(made, new Vector3(r.at.x, r.top, r.at.y), 0f, r.top - r.foot, r.wide);
         int grid = on.verts.Length, tris = on.tris.Length;
         on.standing = made.verts.Count;
+        on.crownOf = made.crownOf.ToArray();
         var (verts, normals, colors) = (new Vector3[grid + on.standing], new Vector3[grid + on.standing], new Color[grid + on.standing]);
         for (int k = 0; k < verts.Length; k++)
         {

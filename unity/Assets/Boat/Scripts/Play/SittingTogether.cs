@@ -7,7 +7,7 @@ public sealed class SittingTogether : MonoBehaviour
 {
     public static readonly bool On = CommandLine.Has(SitWords.Flag);
 
-    const float High = 0.026f, FromBelow = 0.012f, SailNear = 200f, HailNear = 40f, LooksEvery = 0.5f;
+    const float High = 0.026f, FromBelow = 0.012f, HailNear = 40f, LooksEvery = 0.5f;
 
     static SittingTogether instance;
 
@@ -16,7 +16,7 @@ public sealed class SittingTogether : MonoBehaviour
     readonly List<SitAsked.Mate> mates = new();
     readonly List<(string words, Color colour)> parts = new();
     GUIStyle style;
-    float nextLook, sailWas = float.PositiveInfinity;
+    float nextLook;
 
     VoyageWatch watch;
 
@@ -57,8 +57,11 @@ public sealed class SittingTogether : MonoBehaviour
         var me = Sailor.Mine;
         if (me == null) return;
         float real = GameClock.FrameTookSeconds;
-        if (Rouses(me)) own.Rouses();
+        bool asks = own.Asks;
+        string roused = Rouses(me);
+        if (roused != null) own.Rouses();
         own.Step(Rest.Seated(me.Pose), me.Lies, me.Yaw, me.Pitch, real);
+        if (asks != own.Asks) Debug.Log(own.Asks ? "SITTING asks for time to pass" : $"SITTING no longer asks: {(roused ?? (Rest.Seated(me.Pose) ? "looks about" : "got up"))}");
         mates.Clear();
         foreach (var c in Crews.Shared)
             if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) mates.Add(new SitAsked.Mate { id = c.Who, asks = SitWords.Asks(c.RestCode), told = SitWords.Told(c.RestCode) });
@@ -79,25 +82,22 @@ public sealed class SittingTogether : MonoBehaviour
         watch.Step(everybody, ashore);
     }
 
-    bool Rouses(Sailor me)
+    string Rouses(Sailor me)
     {
-        if (!own.Asks || !GameClock.Reached(nextLook)) return false;
+        if (!own.Asks || !GameClock.Reached(nextLook)) return null;
         nextLook = GameClock.Next(LooksEvery);
         var at = me.transform.position;
-        if (Dinosaurs.Instance != null && Dinosaurs.Instance.HuntsMe) return true;
+        if (Dinosaurs.Instance != null && Dinosaurs.Instance.HuntsMe) return "a hunter";
         foreach (var c in Crews.Shared)
-            if (Crews.Alive(c) && !c.IsOwner && c.HandRaised && (c.Feet - at).sqrMagnitude < HailNear * HailNear) return true;
-        float sail = me.boat == null ? NearestSail(at) : float.PositiveInfinity;
-        bool came = sail < SailNear && sailWas >= SailNear;
-        sailWas = sail;
-        return came;
+            if (Crews.Alive(c) && !c.IsOwner && c.HandRaised && (c.Feet - at).sqrMagnitude < HailNear * HailNear) return "a friend hails";
+        return own.SailComes(me.boat == null ? NearestSail(at) : float.PositiveInfinity) ? "a sail comes near" : null;
     }
 
     static float NearestSail(Vector3 at)
     {
         float nearest = float.PositiveInfinity;
         foreach (var b in Every<Boat>.All)
-            if (b != null && !b.Stowed && b.Afloat.TiedTo == null && b.Body != null && b.isActiveAndEnabled && HurryBoat.Speed(b) >= HurryWatch.UnderWay)
+            if (b != null && !b.Stowed && b.Crew.Count > 0 && b.Afloat.TiedTo == null && b.Body != null && b.isActiveAndEnabled && HurryBoat.Speed(b) >= HurryWatch.UnderWay)
                 nearest = Mathf.Min(nearest, new Vector2(b.transform.position.x - at.x, b.transform.position.z - at.z).magnitude);
         return nearest;
     }

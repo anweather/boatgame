@@ -1,0 +1,6 @@
+at s:-6,38
+head 81 10
+knock
+film down 9 4
+keys 0 1 1
+shot down-walks

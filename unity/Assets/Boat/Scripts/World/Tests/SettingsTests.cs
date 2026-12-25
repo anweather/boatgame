@@ -106,21 +106,21 @@ public class SettingsTests
     }
 
     [Test]
-    public void AMachineThatWentToTheLightCloudsKeepsThem()
+    public void APictureMadeSmallerForThisSessionIsNotKept()
     {
         var kept = Keep();
         try
         {
             Settings.Reset();
-            Settings.CloudsKeptLight = true;
-            Settings.CloudsKeptFor = "A card";
+            Settings.PictureRung = 0;
+            Settings.PictureKeptFor = "Some Card 5";
+            Settings.RungThisSession = 3;
+            Assert.AreEqual((3, "Another"), (Settings.RungNow, Settings.RungNowFor("Another")));
             Settings.Pictures = 90;
             Settings.Save();
             Settings.Reset();
-            Assert.IsFalse(Settings.CloudsKeptLight);
             Settings.Load();
-            Assert.IsTrue(Settings.CloudsLightOn("A card"));
-            Assert.IsFalse(Settings.CloudsLightOn("A faster card"));
+            Assert.AreEqual((0, "Some Card 5"), (Settings.RungNow, Settings.RungNowFor("Another")));
             Assert.AreEqual(90, Settings.Pictures);
             Assert.IsFalse(Settings.DetailGiven, "nobody gave this run a detail");
         }

@@ -155,6 +155,7 @@ public class EarsHeard : MonoBehaviour
             }
             if (!p.source.isPlaying) continue;
             p.longer = Mathf.Lerp(p.longer, p.longerWanted, EarPlace.Share(GameClock.Step));
+            p.round = WayRound.Eased(p.round, p.roundWanted, GameClock.Step);
             p.Ask(p.source.volume > 1e-4f ? Want(p, ear) : EarWant.Off);
         }
         if (many == 0 || LooksAtTheLand) return;
@@ -176,6 +177,7 @@ public class EarsHeard : MonoBehaviour
         var ear = cam.transform.position;
         if (p.far > 0f) Between(p, ear);
         p.longer = p.longerWanted;
+        p.round = p.roundWanted;
         p.Ask(Want(p, ear));
     }
 
@@ -184,7 +186,14 @@ public class EarsHeard : MonoBehaviour
         var at = p.source.transform.position;
         var isles = Islands.Instance;
         p.longerWanted = isles != null ? Farness.Longer(ear, at, isles.HeightAt) : 0f;
-        p.walled = !p.ofTheBoat && Physics.Linecast(ear, at, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && (hit.point - ear).magnitude > 0.4f && (hit.point - at).magnitude > 0.6f && !(isles != null && isles.IsGround(hit.collider));
+        p.roundWanted = !p.ofTheBoat && Stands(ear, at, isles, out var struck) ? WayRound.Metres(ear, at, struck, (from, to) => Stands(from, to, isles, out _)) : 0f;
+    }
+
+    static bool Stands(Vector3 from, Vector3 to, Islands isles, out Vector3 struck)
+    {
+        bool hits = Physics.Linecast(from, to, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        struck = hit.point;
+        return hits && (struck - from).magnitude > 0.4f && (struck - to).magnitude > 0.6f && !(isles != null && isles.IsGround(hit.collider));
     }
 
     EarWant Want(EarPathPlayed p, Vector3 ear)
@@ -198,7 +207,7 @@ public class EarsHeard : MonoBehaviour
         if (p.voice is { workedOut: true }) return EarWant.From(EarWants.Turned(at - ear, Ahead), 1f, Farness.OpenHz, 0f, 1f);
         float distance = (at - ear).magnitude;
         float fall = p.voice?.fall != null ? p.voice.fall(distance) : Farness.Fall(p.near, p.far, distance, p.steep);
-        return EarWants.Placed(Now, ear, Ahead, at, fall, p.longer, p.walled);
+        return EarWants.Placed(Now, ear, Ahead, at, fall, p.longer, p.round);
     }
 
     public static void Called(string group, AudioClip clip, Vector3 from, float volume, float pitch, float late)
@@ -207,7 +216,11 @@ public class EarsHeard : MonoBehaviour
         var isles = Islands.Instance;
         if (cam == null || isles == null || !EchoBack.Answers(group)) return;
         foreach (var echo in EchoBack.Of(from, cam.transform.position, (p, way) => Face(p, way, isles)))
-            if (coming.Count < 32) coming.Add((GameClock.Time + late + echo.late, clip, EchoBack.Loud(echo, volume), pitch, echo));
+        {
+            if (coming.Count >= 32) return;
+            OneShots.Keeps(clip, late + echo.late, pitch);
+            coming.Add((GameClock.Time + late + echo.late, clip, EchoBack.Loud(echo, volume), pitch, echo));
+        }
     }
 
     static EchoBack.Face Face(Vector3 from, Vector2 way, Islands isles)

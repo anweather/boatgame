@@ -82,7 +82,7 @@ public sealed class ValleyCells : IChunkSource
     public static ValleyCells Read(string folder, uint seed = ValleyChemistry.Seed)
     {
         string header = File.ReadAllText(Path.Combine(folder, IsleFileGround.HeaderName));
-        return new ValleyCells(IsleFileGround.Of(header, File.ReadAllBytes(Path.Combine(folder, IsleFileGround.RowsName))), InputsOf(header), seed);
+        return new ValleyCells(IsleFileGround.Of(header, File.ReadAllBytes(Path.Combine(folder, IsleFileGround.RowsName))).Eased(), InputsOf(header), seed);
     }
 
     public int Wetness(int x, int y) => (2 * Noise(PatchSalt, PatchCells, x, y) + Noise(TuftSalt, TuftCells, x, y) + (int)Corner(CellSalt, x, y)) / 4;

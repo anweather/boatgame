@@ -42,6 +42,9 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   saw 12-13 ms in a build); a fire past the keep for 8 minutes held at most 19. The 5e game's own weather (rain,
   storms, meteor showers) never acts (`CalmPeriods` for ever). With nobody given, everything sleeps and the world steps
   with nothing awake.
+- **Read on a worker, made where it is stepped** (24 December): the core lets only the thread that made a world pack or unpack its chunks, and the core is
+  read only here. So `Ahead.Read` (the files, the slow part: a tenth of a second or more) runs on a worker and `MakeWhereItIsStepped` (under a millisecond) on the
+  main thread. A world made whole on a worker is refused at every step (`ValleyMadeAheadTests`).
 - **At rest** (`ValleyRest`, brief 363): while nothing in the awake chunks burns, smokes, flows, pools, dries or ages (`ValleyCellLook.Quiet`,
   `ValleyChemistry.Settled`) and for longer than sim.json's `settleTicks` nobody has stirred it or come into another chunk, play does not tick the world:
   only the grass's hour goes on, a chunk at a time (`OnlyTheGrassesHour`), and `world.Tick` waits. A new deed must go through `Touch`, which stirs it.

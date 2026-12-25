@@ -84,6 +84,10 @@ levels, places, the sea, hands and feet, the living of towns, what was silent) p
   heard it for two minutes). A bank is read by `BankReader`, a piece a frame. Never `Noise.Clip`, `Resources.Load` or a mix on the main thread.
 - **How loud:** its group's line in `Truly`; a volume set by hand is multiplied by `NewSounds.Unlifted`.
 - **What gives way** when all forty voices are busy: `WhichPlays.Matters`: what one is doing last, then what warns, the crowd, its work, birds, an echo first.
+- **Nothing stops or drops in one step** (the user, 2026-12-24: "the sound cutting out"): what stands between the ears and a sound shades it by the way round it
+  (`WayRound`, eased; a crate or a log took 12 dB off the surf at once before, 134 times in ten minutes on the first island), a wood gone out of reach dies away before
+  the next is heard (`Groves.Leaves`), and a short sound is never laid into a clip still playing while another is free (`ClipsRound`).
+  `core/Tests.Integration.Islands/NothingCutsOutTests` walks the first island for ten minutes and lists every fall of 12 dB in a tenth of a second.
 - **What is dulled:** all that is placed, by `EarsHeard`; what goes all round says so (`Voice.bed`); the boat one stands on is not walled off from itself.
 - **Two of a kind:** a town's own recordings keep what no person makes and its crowd, the living has the rest (`TownOrLiving`). On land the open sea is a quarter
   as loud, for the surf is there. Crickets are many and none for long (`NightSingers`). A small surf has no rumble and falls off sooner (`SurfHeard.LowCut`, `SteepBy`).
@@ -210,7 +214,7 @@ into one of 26 clips that go round (`TouchSounds`; 3.4 MB, and the bank 11 MB as
   lift compounds each frame; `core/Tests.Sound/LoopPitchTests`). The sound module answers (`AskedSounds`, registered at load
   in a build and in the Editor): each name's recipe and the voice group it plays
   in (the bell's `Bell: rung` and `Bell: flat`, the switches' `Gong`, `Offering`
-  and `Calm stone`, the peg's `Peg: knock`, the hurry's told `Hurry: sign`, `Hurry: light` and `Hurry: wind`, C72; a charm's gather `Charm: swell`, `Charm: chime` and `Charm: fizz`, X28; a door's `Door: baleen`, `mat`, `planks`, `rattle` and `bar`, C64; the boat hook's `Pole: strike` and `Pole: fend`, B294; the ice's `Ice: crack`, `trickle` and `roar`, W05; the chart's `Chart: inked`; a board game's `Game: knock` and `Game: falling knock`), the clip made once on the first ask, its samples before that on a low worker: all the names one after another from the start (`AskedSounds.EveryoneAhead`, `SamplesAhead`, plain, `core/Tests.Sound/SamplesAheadTests`; #1647, a whale's song made on the first ask held a frame up by a tenth of a second or more).
+  and `Calm stone`, the peg's `Peg: knock`, the hurry's told `Hurry: sign`, `Hurry: light` and `Hurry: wind`, C72; a charm's gather `Charm: swell`, `Charm: chime` and `Charm: fizz`, X28, its `Charm: dead` while spent and the great wave's `Charm: calls the sea`; a door's `Door: baleen`, `mat`, `planks`, `rattle` and `bar`, C64; the boat hook's `Pole: strike` and `Pole: fend`, B294; the ice's `Ice: crack`, `trickle` and `roar`, W05; the chart's `Chart: inked`; a board game's `Game: knock` and `Game: falling knock`), the clip made once on the first ask, its samples before that on a low worker: all the names one after another from the start (`AskedSounds.EveryoneAhead`, `SamplesAhead`, plain, `core/Tests.Sound/SamplesAheadTests`; #1647, a whale's song made on the first ask held a frame up by a tenth of a second or more).
   A name it does not know is a warning, not a sound. A new one-shot is a recipe
   in `AskedSounds` and a call where it happens. `AskedSoundsTests`.
 - Thunder (`Lightning`, the sky's) is asked for by name too (R04): `Thunder: rumble` and `Thunder: crack`, their

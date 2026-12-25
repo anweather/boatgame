@@ -43,11 +43,6 @@ public static class HomeVillageMade
         }
     }
 
-    public static void Handed(HomeVillagePlan p)
-    {
-        if (plan == null && from == null) plan = p;
-    }
-
     public static void Hand(Func<HomeVillagePlan> laid, ITestGround drawn)
     {
         from = laid;
@@ -72,7 +67,7 @@ public static class HomeVillageMade
 
     public static SettlementPlan Settlement(HomeVillagePlan p)
     {
-        var s = new SettlementPlan(Key);
+        var s = new SettlementPlan(Key) { makes = (b, below) => HomeVillageKit.Make(b, p, below, null) };
         s.buildings.AddRange(Buildings(p));
         foreach (var pad in p.pads) s.pads.Add(pad.pad);
         foreach (var w in p.ways) s.ways.Add((w.line, w.wide * 0.5f));

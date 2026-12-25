@@ -18,7 +18,7 @@ static float3 BodyAskedAt = 0.0;
 static float BodyClearFor = 0.0;
 static const float FoldsDark = 0.72, ScrapsLit = 0.45;
 static const float3 FoldsTint = float3(0.84, 0.96, 1.2);
-static const float VeilThick = 0.05, VeilHigh = 0.86, VeilDeep = 650.0;
+static const float VeilThick = 0.05, VeilHigh = 0.86, VeilDeep = 650.0, VeilFrays = 1.6;
 
 struct StormHere
 {
@@ -91,7 +91,7 @@ StormHere StormBodyAt(float3 p, float dist)
         {
             float under;
             float veil = AfarIceAt(q.xz - s.way * AfarLeans, s.way, s.radius, s.slice, s.pixel * 2.0, under);
-            scraps = VeilThick * s.iced * veil * (1.0 - abs(p.y - s.top * VeilHigh) / VeilDeep);
+            scraps = VeilThick * s.iced * veil * (1.0 - abs(p.y - s.top * VeilHigh) / VeilDeep) * (1.0 - smoothstep(VeilFrays, AfarClearsTo, out_));
         }
         [branch] if (shelf || (foot && out_ > 0.2 && dist >= 0.0 && dist < 16000.0))
         {

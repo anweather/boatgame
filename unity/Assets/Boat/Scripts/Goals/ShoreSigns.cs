@@ -36,9 +36,9 @@ public static class ShoreSigns
     public static readonly ShoreSign[] All =
     {
         new(Lived, ShoreLook.Smoke, 5.5f, 19f, 8f, "smoke, thin and straight, and bent at the top", "Smoke"),
-        new("a still cloud", ShoreLook.Cloud, 9f, 17f, 12f, "a cloud that does not move", "A cloud, standing still"),
-        new("cloud clinging to the peaks all day", ShoreLook.Cloud, 9f, 17f, 12f, "a cloud that has caught on something", "Cloud, caught"),
-        new("cloud on the tops", ShoreLook.Cloud, 9f, 17f, 12f, "one cloud sitting lower than the rest", "Low cloud"),
+        new("a still cloud", ShoreLook.Cloud, 11f, 17f, 12f, "a cloud that does not move", "A cloud, standing still"),
+        new("cloud clinging to the peaks all day", ShoreLook.Cloud, 11f, 17f, 12f, "a cloud that has caught on something", "Cloud, caught"),
+        new("cloud on the tops", ShoreLook.Cloud, 11f, 17f, 12f, "one cloud that will not leave the hill", "Cloud, over a hill"),
         new("dust on the wind", ShoreLook.Dust, 8f, 18f, 8f, "a brown smear on the sky, all to one side", "Dust"),
         new("a plume over the horizon", ShoreLook.Plume, 5.5f, 19f, 12f, "a dark feather, standing on the sea", "Black smoke, tall"),
         new("steam on the horizon", ShoreLook.Steam, 5.5f, 19f, 8f, "white steam that goes up and is gone", "Steam"),
@@ -96,10 +96,16 @@ public static class ShoreSigns
 
     public static ShoreSign Of(string sign) => sign != null && bySign.TryGetValue(sign, out var s) ? s : null;
 
+    public static string[] Seen(string[] signs, Func<bool> cloudStands)
+    {
+        bool Cloud(string sign) => Of(sign)?.look == ShoreLook.Cloud;
+        return !Array.Exists(signs, Cloud) || cloudStands() ? signs : Array.FindAll(signs, s => !Cloud(s));
+    }
+
     public static ShoreSign LandOf(string biome)
     {
         foreach (var (kinds, seen) in lands)
-            if (kinds.Length == (biome?.Length ?? 0) + Isle.Length && kinds.StartsWith(biome)) return seen;
+            if (biome != null && kinds == biome + Isle) return seen;
         return plain;
     }
 

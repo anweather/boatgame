@@ -22,6 +22,7 @@ Shader "Boat/Far Island"
         #include "../../Air/Shaders/CloudShadow.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
         #include "../../World/Shaders/LowSun.hlsl"
+        #include "../../World/Shaders/LeafLight.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
 
         float _SeaLevel;
@@ -70,6 +71,7 @@ Shader "Boat/Far Island"
                 half4 color : COLOR;
                 float4 was : TEXCOORD0;
                 float3 wasNormal : TEXCOORD1;
+                float2 lets : TEXCOORD2;
             };
 
             struct Varyings
@@ -78,7 +80,19 @@ Shader "Boat/Far Island"
                 float3 normalWS : TEXCOORD0;
                 half4 color : COLOR;
                 float3 trueWS : TEXCOORD1;
+                half3 through : TEXCOORD2;
             };
+
+            static const float GrassLets = 0.5;
+
+            half3 LetThrough(float3 trueWS, half3 color, float lets)
+            {
+                Light light = GetMainLight();
+                float3 view = normalize(_WorldSpaceCameraPos - trueWS);
+                half3 through = half3(0.0, 0.0, 0.0);
+                if (LeafLit() && LeafSeen(view, light.direction)) through = LeafThrough(color, light.color, half3(0.0, 0.0, 0.0), view, view, light.direction, GrassLets * lets, 1.0);
+                return through;
+            }
 
             Varyings Vert(Attributes input)
             {
@@ -88,6 +102,8 @@ Shader "Boat/Far Island"
                 o.positionCS = PulledClip(w);
                 o.normalWS = TransformObjectToWorldNormal(lerp(input.normalOS, input.wasNormal, _StillWas));
                 o.color = half4(lerp(input.color.rgb, input.was.yzw, _StillWas), input.color.a);
+                o.through = half3(0.0, 0.0, 0.0);
+                if (input.lets.x > 0.0) o.through = LetThrough(w, o.color.rgb, input.lets.x);
                 return o;
             }
 
@@ -102,7 +118,7 @@ Shader "Boat/Far Island"
                 Light light = GetMainLight();
                 float sunHere = CloudShadow(input.trueWS.xz);
                 half3 lit = light.color * ((saturate(dot(n, light.direction)) + LowSunGrazing(n, light.direction)) * sunHere) + SampleSH(n);
-                return half4(AiredToward(DulledFar(input.color.rgb * lit, input.trueWS, 1.0 - input.color.a), input.trueWS), _FarLeft);
+                return half4(AiredToward(DulledFar(input.color.rgb * lit + input.through * sunHere, input.trueWS, 1.0 - input.color.a), input.trueWS), _FarLeft);
             }
             ENDHLSL
         }
