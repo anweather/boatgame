@@ -77,6 +77,7 @@
     <GameModuleFile Include="$(Game)World/NewSounds.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/OldSong.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/OpenPalm.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/Overhead.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/PaceRecord.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/PlacesTold.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/PlantFields.cs"                                 Module="world" />
@@ -1887,6 +1888,7 @@
     <GameModuleFile Include="$(Game)City/Game/HomeCast.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeEvenings.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeGuests.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HomeHeadRoom.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeIndoors.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeIslandGround.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeNights.cs"                              Module="city" />
@@ -2016,6 +2018,7 @@
     <GameModuleFile Include="$(Game)Play/OpenSheet.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnDeck.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnDive.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OwnDuck.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnFall.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnHang.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnRest.cs"                                      Module="player" />

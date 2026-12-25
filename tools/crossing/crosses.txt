@@ -580,6 +580,7 @@ Play/OneBody.cs
 Play/OpenSheet.cs
 Play/OwnDeck.cs
 Play/OwnDive.cs
+Play/OwnDuck.cs
 Play/OwnFall.cs
 Play/OwnHang.cs
 Play/OwnRest.cs
@@ -754,6 +755,7 @@ World/LaneFaces.cs
 World/NewHomeKept.cs
 World/OldSong.cs
 World/OpenPalm.cs
+World/Overhead.cs
 World/PlacesTold.cs
 World/PlantFields.cs
 World/PlayerHarm.cs

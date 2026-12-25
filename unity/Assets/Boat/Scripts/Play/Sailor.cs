@@ -645,7 +645,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     void PlaceEyesAndBody()
     {
         bool aboard = boat != null;
-        OwnRest.Lowers(Numbers, own, aboard ? EyesAboard : standHeight, aboard, aboard || Heaving ? lean : 0f, GameClock.StepAtMost(0.05f));
+        float ducks = aboard ? 0f : Ducks();
+        OwnRest.Lowers(Numbers, own, aboard ? EyesAboard : standHeight, aboard, aboard || Heaving ? lean : ducks, GameClock.StepAtMost(0.05f), ducks > 0f ? OwnDuck.Swift : 1f);
         var headBack = SailorDeeds.HeadBack(BodyYaw, own.backBy);
         foreach (var way in Ways)
             if (way.Places(this, headBack)) return;

@@ -28,12 +28,14 @@ public static class HomeVillageSolids
 
     static readonly HashSet<string> givesWay = new() { CityLooks.Flame, CityLooks.FlameDeep, CityLooks.FlameGold, CityLooks.Leaf, CityLooks.LeafLight, CityLooks.LeafDeep, CityLooks.CrownTop, CityLooks.CrownUnder, CityLooks.Rope };
 
+    public static bool GivesWay(string look) => givesWay.Contains(KitMesh.Outdoors(look));
+
     public static List<KitMesh.Skin> Stopping(KitMesh mesh)
     {
         var some = new List<KitMesh.Skin>();
         foreach (var k in mesh.skins)
         {
-            if (k.Triangles == 0 || givesWay.Contains(KitMesh.Outdoors(k.look))) continue;
+            if (k.Triangles == 0 || GivesWay(k.look)) continue;
             var s = new KitMesh.Skin(k.look, k.part, k.cell);
             s.vertices.AddRange(k.vertices);
             for (int i = 0; i < k.triangles.Count; i += 3)

@@ -17,3 +17,4 @@ ValleyChem/ValleyRest.cs asks the chemistry core (Chem.World), a package of its 
 City/Game/HomeNights.cs asks the home village for its ways (HomeVillageWalks), which are found with SortedSet and Enumerable, and its people for their day (HomeVillageAlive)
 City/Game/HomeEvenings.cs lays into those people's day (HomeVillageAlive) by the same ways
 City/Game/HomeIndoors.cs asks the village's plan for a home's things (HomeVillagePlan), which it finds with predicates over its lists
+City/Game/HomeHeadRoom.cs reads the meshes a village is drawn by (KitMesh), kept by thread, on which the turner falls over

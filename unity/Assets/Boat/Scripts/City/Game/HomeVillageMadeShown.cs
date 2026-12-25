@@ -18,6 +18,7 @@ public static class HomeVillageMadeShown
         HomeVillageLamps.Hang(root, shapes.lamps);
         SeatsLaid.Lay(typeof(HomeVillageMadeShown), shapes.rests, root.localToWorldMatrix);
         LaddersLaid.Lay(typeof(HomeVillageMadeShown), shapes.ladders.ConvertAll(l => l.Moved(root.rotation, root.position)));
+        Overhead.Hangs(typeof(HomeVillageMadeShown), feet => shapes.room.Over(root == null ? feet : root.InverseTransformPoint(feet)) + (root == null ? 0f : root.position.y));
         KitDrawn.Draw(root, "Homes made again", shapes.homes, false);
         KitDrawn.Draw(root, "Between the homes", shapes.between, false);
         Stands(root, "The tree, the gate, the sail walk and the sail house", shapes.stops);

@@ -15,6 +15,7 @@ public sealed class HomeVillageShapes
     public readonly (float[] heights, int wide, int high, Vector2 from) stain;
     public readonly TownHeard heard;
     public readonly HomeVillageParts parts;
+    public readonly HomeHeadRoom room;
     public readonly List<(HomeVillageParts.Part part, KitMesh mesh)> apart = new();
 
     readonly HomeVillagePlan plan;
@@ -44,6 +45,7 @@ public sealed class HomeVillageShapes
         heard = weather && sounds ? HomeVillageHeard.Of(plan) : null;
         parts = !weather ? null : island != null ? HomeVillageParts.Kept(plan, island) : new HomeVillageParts(plan, true);
         HomeVillageMade.In(HomeStorm.Calm, Laid);
+        room = new HomeHeadRoom(plan, homes, between, stops, waits, waitsAndStops);
         if (parts == null) return;
         foreach (var p in parts.Made(HomeStorm.Calm, parts.showers)) apart.Add((p, Meshed(p)));
     }
