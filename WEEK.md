@@ -6,7 +6,10 @@ Written by the curator on Thursday 24 December 2026, for the next session; broug
 
 - **PC, one builder without Unity:** section 2 on `batch/evening-2026-12-25`: the cliffs are in, the rock is baked anew, the Door's three holes and the geode's pink lines are gone, both red tests green. **The pictures of the geode and the Door are judged: yes.** What is left is the whole plain gate; its last commit's subject begins with READY.
 - **Mac:** first fewer forms of each shader (`perf/fewer-shader-forms`), then the clouds that do not wait and the night views timed; when READY is there, the kept build, two players, times, golden pictures, and the round into `develop`.
-- **Cloud, one worker (brief 448, started 19:43):** section 3 from its second line on, joined into `stack/after-the-evening`; READY in the last subject.
+- **`stack/after-the-evening` is READY (be3053098):** section 3 from its second line on, joined on the evening's round; pictures judged yes. It goes to the Mac after the evening's round is in `develop`. Its true-to-size trees are behind `-true-size`, off.
+- **The user played 0.0.14 on the evening of 24 December: `play-notes-2026-12-24.md` on this branch is their log and comes before new things.**
+- **Cloud, two workers (22:20):** brief 449, the faults plain code can mend (`bugfix/the-first-evening`, from develop); brief 450, plants at a middle distance (`look/plants-from-afar`).
+- **PC, after the user has played:** the builder of section 2 is paused, its worktree has three small edits not committed; wake it to finish. Then, before the cave: the clouds' black and white flicker, seen on the user's own card.
 - **The cities are joined: `stack/three-cities-in-the-game` 0c8fc5464, READY.** Its last message lists six things to look at first. Nothing of it was seen in Unity yet.
 - **PC, Unity, next, as soon as the PC's builder is through** (31 GB of memory carry one heavy thing at a time): section 4 from 0c8fc5464: the cave's black first view, then its other four faults, then the deep.
 - `look/1745-true-to-size` grew on the cities' branch: into the evening's line only by its own eleven commits, never by a merge.
