@@ -13,6 +13,8 @@ public static class ForestFar
         public float step;
         public Vector3[] verts, normals;
         public Color[] colors;
+        public Vector3[] leaves, shares;
+        public float[] ground, rock;
         public int[] tris;
         public float highest;
         public Vector4[] was;
@@ -42,6 +44,16 @@ public static class ForestFar
                 s.verts[k] = verts[kept[k]];
                 s.normals[k] = normals[kept[k]];
                 s.colors[k] = colors[kept[k]];
+            }
+            if (leaves != null)
+            {
+                s.leaves = new Vector3[kept.Count];
+                s.shares = new Vector3[kept.Count];
+                for (int k = 0; k < kept.Count; k++)
+                {
+                    s.leaves[k] = leaves[kept[k]];
+                    s.shares[k] = shares[kept[k]];
+                }
             }
             if (was == null) return s;
             s.changesFor = changesFor;
@@ -117,7 +129,7 @@ public static class ForestFar
                 }
         }
 
-        var s = new Shape { n = n, step = step, verts = new Vector3[n * n], normals = new Vector3[n * n], colors = new Color[n * n] };
+        var s = new Shape { n = n, step = step, ground = ground, rock = rock, verts = new Vector3[n * n], normals = new Vector3[n * n], colors = new Color[n * n] };
         var heights = new float[n * n];
         for (int k = 0; k < n * n; k++) heights[k] = Mathf.Max(Mathf.Max(ground[k], top[k]), Under);
         for (int j = 0; j < n; j++)

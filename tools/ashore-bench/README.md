@@ -22,8 +22,9 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   there, then the plants' triangles near (30 m), middle (300 m), far and all, in the dearest of twelve ways looked, the most of
   the first five eyes. `... home <seed>`: the same at six places on the home island as raised today.
 - `draw <seed> home <folder>`: the home island with its village (`Laid/HomeScene.cs`); `--plants` is `-home-planted`. Its eyes: `sea<metres>` (over 2.4 km
-  the far shape is drawn), `path<metres>`, `bend1` to `bend5`, `last`, `top`, `topgap`, `rest` (behind the seat), `grove`, `gardens`, `gardens2`, `wood`,
-  `woodway`, `onward`, `stream`, `lee`, `weather`, `shore`, `farside`, `farsea`, `dock`, `behind`. At most about nine eyes at a time. `home <seed> [--plants]`: its
+  the far shape is drawn; `near<metres>` and `far<metres>` draw the island itself or its far shape from the same place), `path<metres>`, `bend1` to `bend5`, `last`, `top`, `topgap`, `rest` (behind the seat), `grove`, `gardens`, `gardens2`, `wood`,
+  `midnear<metres>[@<degrees>[@<up>]]`, `midfar...` and `midnone...` (any island too: itself, its far shape, neither) measure from the island's middle, as the game's hand-over does, turned from the
+  village's way: judge the hand-over by these with `--plants`, for `near2200` from the dock is 3.1 km off, where the game draws no hill tree (they end at 2.6 km). `woodway`, `onward`, `stream`, `lee`, `weather`, `shore`, `farside`, `farsea`, `dock`, `behind`. At most about nine eyes at a time. `home <seed> [--plants]`: its
   counts at six places; `home-map <seed> <file.ppm>`: where everything is.
 - `ashorelaid.dll where <seed> [--at sea,off,beach,down] [-all-new, or any of the game's switches]` (#1647): every triangle the game hands over at four places of the home
   village, part by part: out of view, behind a hill, under two pixels, seen, and what goes into each of the sun's four shadow squares. Half a minute.
@@ -57,6 +58,11 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - Beside the pictures a `.json` says what stands on the island, each picture's triangles of plants near (30 m), middle (300 m) and far,
   and every number the shaders read that nothing set.
 - The sky of an hour and a weather is drawn once (about a minute) and kept in `build/skies/`.
+
+## The far shape against the island
+
+`node tools/ashore-bench/far-near.mjs <folder> [--island <key>] [--sides 0,180] [--judge]` draws both from 2.2 km in three lights and fails when 21 patches' colours or the outline part (`far_near.py`; its limits are home's;
+`--judge` measures what is drawn already). The largest made islands cannot be drawn: the game lets their grid go.
 
 ## The legends filmed (#1633, #1635)
 

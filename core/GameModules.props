@@ -235,6 +235,7 @@
     <GameModuleFile Include="$(Game)LandPlan/IslandRocks.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandSource.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandWorld.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/IsleFileBeaches.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IsleFileGround.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/JoinedPieces.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/KnownTiles.cs"                               Module="landplan" />
@@ -1636,6 +1637,7 @@
     <GameModuleFile Include="$(Game)Land/CayTerns.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/CayWreck.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Coconuts.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/CrownSide.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/DockDeck.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/DockPlan.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/DoorFar.cs"                                      Module="land" />
@@ -1648,6 +1650,8 @@
     <GameModuleFile Include="$(Game)Land/GamePostPlan.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Haul.cs"                                         Module="land" />
     <GameModuleFile Include="$(Game)Land/HeapShared.cs"                                   Module="land" />
+    <GameModuleFile Include="$(Game)Land/HomeFar.cs"                                      Module="land" />
+    <GameModuleFile Include="$(Game)Land/HomeGroundFar.cs"                                Module="land" />
     <GameModuleFile Include="$(Game)Land/HomePlaceRecipes.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/HutInside.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/HutPlan.cs"                                      Module="land" />

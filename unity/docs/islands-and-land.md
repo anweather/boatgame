@@ -193,6 +193,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   its landings at chem-core 0.1.1 are 81 degrees (over 51), 165 (over 102, from 114 to 216: the valley's south-east beach
   lands at 135, 385 m east and south of the middle), 237, 273 and 0.
   `core/Tests.Landplan/IsleFileGroundTests`.
+  **Its beaches (455):** the file's land begins a metre over the sea, a bank it marks as a line of `Cliff` one cell wide with the
+  sand behind. `Eased` (`IsleFileBeaches.cs`), taken as the isle is handed in and as its chemistry reads it, makes that line
+  sand and lets the sand out at about one in fifteen above the water and below, in an eighth of the file's height unit; the file
+  itself is never changed. `IsleFileBeachesTests`.
   **Its place (I22, D55):** fixed from home, the same in every world: `IslandPlan.ValleyCentre`, 12,250 m at 315 degrees
   from the home island's middle (`World.HomeCentre`, not the dock head, so no seed moves it), (-8,662, 8,962). The plan
   is `IslandPlan.MakeValley(seed, ground)`: a `High` plan whose `made` is the file's ground and `half` the file's square
@@ -502,6 +506,15 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `IslandFarTests` (core). Pictures: `node tools/views/sky.mjs <folder> tools/views/far/far-islands-views.txt` (from the raft's eye, 2
   m up: the crossing's middle and further out, looking home and at the forest island, dry, damp and rain; narrow crops
   at the waterline; either side of the hand-over; a small cay from 1.5 to 6 km; either side of the forest island's).
+- **Home from afar is home from near (457, `Land/HomeFar`, handed to the far view by `FarStep` as `IslandFar.Own`).** The far shape of the grown
+  home keeps its points and triangles, but each point has the ground's own colour, by `Land.shader`'s own sums said again in `HomeGroundFar`
+  (`HomeFarTests` holds the lines they were taken from), and beside it (`Shape.leaves`, `Shape.shares`, the mesh's third and fourth coordinates) the
+  colour of the trees that still stand at 2 km (`IslandPlantShapes.LevelsOf(kind).far`), their area from the side (`CrownSide`) and so the share of
+  the ground they hide on that slope, how grassy it is and how much of the sky the crowns keep off it. `FarIsland.shader` lights the two apart, at
+  the points: the crowns as round things, the ground by its slope, and a low sun through both (`LeafLight.hlsl`, `LowSun.hlsl`). The fall is white points.
+  A made island's turf is marked too (`HomeFar.Made`), so it no longer stands black before a low sun; its trees are still not on its far shape.
+  After a change to the ground's colours, the trees or the light: `node tools/ashore-bench/far-near.mjs <folder>` (a minute and a half) sets the two
+  against each other from 2.2 km off home's middle, in three lights from two sides, and fails when they part.
 - **How far things are drawn (B168; GLOSSARY: far shape, hand-over).** One place for the world's distances, `Reach`
   (plain C#, in the core): the earth's radius, the sea's least reach (`SeaReach`, 6 km; its mesh goes on past the horizon, `SeaRings.ReachFor`), where far shapes are
   drawn nearer (`DrawnAt`, 7 km; their bounds from `BoundsShrunkFrom`, 6.5 km), each island's hand-over from itself to
@@ -714,7 +727,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   left (`BeachMarks`, in place of the wash lines); a broken scatter of weed, sticks, shells and husks (each piece its own, no mat, #1700) at `LandLook`'s high water and an older one 0.42 m
   above (`BeachWrack`; the plants' own weed pieces are then left out, `PlantsStep`); crab holes with their balls (`BeachCrabs`); still
   pools on a gentle beach (`pool` in `BeachAt`); the wet film mirroring the horizon's haze by bearing (`BeachMirror`). Under the water:
-  ripples, sea grass, coral heads with their shadow, the reef's colour broken into heads and sand (`BeachUnder`), and the sun's nets of light
+  ripples, sea grass, coral heads with their shadow, the reef's colour broken into heads and sand (`BeachUnder`), and the sun's nets of light (one tile over and over, so with the eye over 6 to 18 m they give way to soft uneven light of the same mean, 457)
   (`BeachNets`, on the effects' clock). Prints: hollows in the soft sand darker, `Footprint.shader`'s lit on their far wall. The sand's colour is
   the island's rock's (`Look/BeachSands`: coral, one low island in five pink, gold, lava; a generated island's leans to its cliffs), set
   by `GroundLookStep` only with the look on. The sea's half: `sea-and-waves.md`, "The shallows and the wash's lace". Pictures without Unity:

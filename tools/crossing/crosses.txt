@@ -330,10 +330,12 @@ Kit/WreckParts.cs
 Land/BeachFire.cs
 Land/CarriedInSight.cs
 Land/CaySeats.cs
+Land/CrownSide.cs
 Land/DockDeck.cs
 Land/FootprintBook.cs
 Land/ForcedStorm.cs
 Land/HeapShared.cs
+Land/HomeGroundFar.cs
 Land/HutInside.cs
 Land/HutPlan.cs
 Land/KitRoofs.cs

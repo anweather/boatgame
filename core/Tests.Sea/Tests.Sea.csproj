@@ -5,6 +5,9 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <Compile Include="SeaShadings.cs" />
+    <Compile Include="../Experiments/E1280/Mathematics.cs" Link="Mathematics.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/Sea/Surf.cs" Link="Game/Surf.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/Sea/ShoreField.cs" Link="Game/ShoreField.cs" />
     <BoatModule Include="boatplan" Why="the test file WhirlpoolTests.cs uses BoatWeight.cs" />
     <BoatModule Include="sea;world;far;sky;air" />
     <BoatModule Include="landplan" Why="the islands' plan, which the tests read and which fills the faces as the game loads (PlanFacesFilled, R40)" />

@@ -25,3 +25,5 @@ City/Game/BoatsLeftAshore.cs sends those people for a canoe by the same ways (Ca
 City/Scene/CapNights.cs reads the houses of the town in the caps from their recipes (KitRecipe), on which the turner falls over
 IslandMaker/City/IslandHomes/RoomFloor.cs reads the meshes a house is drawn by (KitMesh), kept by thread, on which the turner falls over
 IslandMaker/City/IslandHomes/HouseMats.cs keeps those floors for every worker at once (ConcurrentDictionary), and a page has one thread
+LandPlan/IsleFileBeaches.cs half of IsleFileGround, which reads its header with a Regex (IsleFileGround.cs)
+Land/HomeFar.cs asks home's own plan for its walk and its palms (HomeWalk, HomesPalms), whose lists are searched with predicates and whose workers wait for one another (Lazy)

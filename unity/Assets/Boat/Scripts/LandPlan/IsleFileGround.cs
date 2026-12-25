@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using UnityEngine;
 
 // The ground of an island read from its island file (I21; the glossary's isle's file): the 5e game's island.json (the grid, its cell and height units, the looks' names) and island.bin (an int16 height a cell in height units over the sea, then a MadeLook byte a cell, each plane row by row from the north-west corner), answering the islands' plan's questions as a made island's ground does (IMadeGround): heights between the cells' middles, the look of the cell a point is in, how far inland (from the sea joined to the file's edge), cliff as rock. Local is metres east (x) and north (y) of the island's middle; past the file's edge its edge cells stand. No ways, no reef; its looks a plain palette until the island maker dresses it (I23, Dressed: another palette outside a kept middle square, the valley keeping the plain one, blended into it over a band outside, I30).
-public sealed class IsleFileGround : IMadeGround
+public sealed partial class IsleFileGround : IMadeGround
 {
     public const string HeaderName = "island.json", RowsName = "island.bin";
 
