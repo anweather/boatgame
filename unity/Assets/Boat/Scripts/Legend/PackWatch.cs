@@ -116,6 +116,8 @@ public sealed class PackWatch
 
     public bool Has(double clock) => told.Count > 1 && Last.doing != PackDoing.Hunting && clock - Last.clock < 4.0;
 
+    public bool After(int sailor, double clock) => Has(clock) && Last.prey == sailor && Last.doing is (PackDoing.Clicking or PackDoing.Silent or PackDoing.Rushing);
+
     public PackDoing Doing => Last.doing;
 
     public RaptorActs.Now Of(int k, double clock)

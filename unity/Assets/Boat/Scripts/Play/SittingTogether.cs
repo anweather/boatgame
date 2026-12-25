@@ -57,8 +57,11 @@ public sealed class SittingTogether : MonoBehaviour
         var me = Sailor.Mine;
         if (me == null) return;
         float real = GameClock.FrameTookSeconds;
-        if (Rouses(me)) own.Rouses();
+        bool asks = own.Asks;
+        string roused = Rouses(me);
+        if (roused != null) own.Rouses();
         own.Step(Rest.Seated(me.Pose), me.Lies, me.Yaw, me.Pitch, real);
+        if (asks != own.Asks) Debug.Log(own.Asks ? "SITTING asks for time to pass" : $"SITTING no longer asks: {(roused ?? (Rest.Seated(me.Pose) ? "looks about" : "got up"))}");
         mates.Clear();
         foreach (var c in Crews.Shared)
             if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) mates.Add(new SitAsked.Mate { id = c.Who, asks = SitWords.Asks(c.RestCode), told = SitWords.Told(c.RestCode) });
@@ -79,15 +82,15 @@ public sealed class SittingTogether : MonoBehaviour
         watch.Step(everybody, ashore);
     }
 
-    bool Rouses(Sailor me)
+    string Rouses(Sailor me)
     {
-        if (!own.Asks || !GameClock.Reached(nextLook)) return false;
+        if (!own.Asks || !GameClock.Reached(nextLook)) return null;
         nextLook = GameClock.Next(LooksEvery);
         var at = me.transform.position;
-        if (Dinosaurs.Instance != null && Dinosaurs.Instance.HuntsMe) return true;
+        if (Dinosaurs.Instance != null && Dinosaurs.Instance.HuntsMe) return "a hunter";
         foreach (var c in Crews.Shared)
-            if (Crews.Alive(c) && !c.IsOwner && c.HandRaised && (c.Feet - at).sqrMagnitude < HailNear * HailNear) return true;
-        return own.SailComes(me.boat == null ? NearestSail(at) : float.PositiveInfinity);
+            if (Crews.Alive(c) && !c.IsOwner && c.HandRaised && (c.Feet - at).sqrMagnitude < HailNear * HailNear) return "a friend hails";
+        return own.SailComes(me.boat == null ? NearestSail(at) : float.PositiveInfinity) ? "a sail comes near" : null;
     }
 
     static float NearestSail(Vector3 at)

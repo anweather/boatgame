@@ -46,7 +46,15 @@ public partial class Sailor
 
     public SleepingEyes Eyes { get; } = new();
 
-    void Sleeps(float dt) => Eyes.Step(boat == null && !Knocked.Down && InBed(at, Pose), GameClock.Speed > 1f, dt);
+    double worldWas;
+
+    void Sleeps(float dt)
+    {
+        double world = GameClock.World;
+        bool runsOn = SleepingEyes.RunsOn(world - worldWas, dt);
+        worldWas = world;
+        Eyes.Step(boat == null && !Knocked.Down && InBed(at, Pose), runsOn, dt);
+    }
 
     Vector3 ducksWas;
     readonly OwnDuck duck = new();

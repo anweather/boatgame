@@ -60,4 +60,13 @@ public class SleepingEyesTests
         for (float h = 4.8f; h < 7f; h += 0.2f) Assert.GreaterOrEqual(Bright(h + 0.2f), Bright(h), "it grows as the morning comes");
         Assert.Greater(Bright(6f), Bright(5f) + 0.1f);
     }
+
+    [Test]
+    public void TimeRunsOnWhenTheWorldGoesFasterThanTheFrames()
+    {
+        Assert.IsFalse(SleepingEyes.RunsOn(0.016, 0.016f));
+        Assert.IsTrue(SleepingEyes.RunsOn(0.4, 0.016f));
+        Assert.IsFalse(SleepingEyes.RunsOn(4000.0, 0.016f), "a clock set anew is no night slept");
+        Assert.IsFalse(SleepingEyes.RunsOn(0.0, 0f));
+    }
 }

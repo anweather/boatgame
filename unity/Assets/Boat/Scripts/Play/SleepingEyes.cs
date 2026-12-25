@@ -15,6 +15,8 @@ public sealed class SleepingEyes
 
     public float Hz => OpenHz * Mathf.Pow(DullestHz / OpenHz, Shut);
 
+    public static bool RunsOn(double worldBy, float dt) => worldBy > dt * 1.5 && worldBy < 60.0;
+
     public static float Daylight(float hour) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(5f, 7f, hour)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(17f, 19f, hour)));
 
     public static Color Lids(float hour) => Color.Lerp(night, day, Daylight(hour));
