@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Three ways to hear people talk</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="page.css">
+<link rel="modulepreload" href="walk/rules.js">
+</head>
+<body>
+<canvas id="picture"></canvas>
+<canvas id="sheet"></canvas>
+<section id="wait"><p id="wait-said">The village at evening is on its way.</p><div><i id="share"></i></div></section>
+<nav id="ways">
+<div role="radiogroup" aria-label="How words are shown">
+<button role="radio" data-way="0"><b>1</b>As it is today</button>
+<button role="radio" data-way="1"><b>2</b>By the mouth</button>
+<button role="radio" data-way="2"><b>3</b>At the foot</button>
+<button role="radio" data-way="3"><b>4</b>Overheard</button>
+</div>
+<button id="night" aria-pressed="false">Night</button>
+<p>Click to look around, W A S D to walk. Look at somebody and hold F or the mouse button: your hand goes up.</p>
+</nav>
+<script type="module" src="main.js"></script>
+</body>
+</html>
