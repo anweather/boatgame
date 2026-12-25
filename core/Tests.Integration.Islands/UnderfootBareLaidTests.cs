@@ -57,7 +57,7 @@ public class UnderfootBareLaidTests
         PlanFacesFilled.Fill();
         var cay = new IslandWorld(new IslandOptions(cayMade: true)).Wreck(1);
         var from = cay.dockFrom - new Vector2(cay.villageWay.y, -cay.villageWay.x) * 6f;
-        Assert.Less(NearShare(cay, new Vector3(from.x, 1.2f, from.y)), 0.35f);
+        Assert.Less(NearShare(cay, new Vector3(from.x, 1.2f, from.y)), 0.2f);
     }
 
     [Test]
@@ -65,7 +65,7 @@ public class UnderfootBareLaidTests
     {
         PlanFacesFilled.Fill();
         var home = new IslandWorld(new IslandOptions(homePlanted: true)).Home(1);
-        Assert.Less(NearShare(home, new Vector3(156.6f, 2.6f, 300.2f)), 0.35f, "looking down on the beach");
-        Assert.Less(NearShare(home, new Vector3(155.8f, 3f, 290.3f)), 0.45f, "walking along it");
+        Assert.Less(NearShare(home, new Vector3(156.6f, 2.6f, 300.2f)), 0.2f, "looking down on the beach");
+        Assert.Less(NearShare(home, new Vector3(155.8f, 3f, 290.3f)), 0.2f, "walking along it");
     }
 }

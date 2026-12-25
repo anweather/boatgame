@@ -1,4 +1,4 @@
-// Where nothing can lie near the eye (UnderfootBare, #1709): a triangle called bare has no dot at which the land's shader would ask for what lies on it, by the shader's own numbers; low flat sand and the bed are found, and grass, steep ground, rock, shells and worn ways are not; and the cells keep such triangles last and never near.
+// Where nothing can lie near the eye (UnderfootBare, #1709): a triangle called bare has no dot at which the land's shader would ask for what lies on it, by the shader's own numbers; low flat sand and the bed are found, and grass, steep ground, rock, shells and worn ways are not; and the cells keep such triangles last and never near, but for those rain shows on, near while it is wet.
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -64,15 +64,17 @@ public class UnderfootBareTests
         var roll = new System.Random(5);
         for (int k = 0; k < 6000; k++)
         {
-            float x = (float)roll.NextDouble() * 900f - 450f, z = (float)roll.NextDouble() * 900f - 450f, y = (float)roll.NextDouble() * 1.4f - 0.2f;
+            float x = (float)roll.NextDouble() * 900f - 450f, z = (float)roll.NextDouble() * 900f - 450f, y = (float)roll.NextDouble() * 2.2f - 0.2f;
             Vector3 a = new(x, y, z), b = new(x, y + 0.1f, z + 2f), c = new(x + 2f, y - 0.1f, z);
             bool any = false;
             for (int i = 0; i <= 12; i++)
                 for (int j = 0; i + j <= 12; j++) any |= Green(a + (b - a) * (i / 12f) + (c - a) * (j / 12f)) > 0f;
-            bool said = bare.Holds(a, b, c, 1f, 0f);
+            var lies = bare.Lies(a, b, c, 1f, 0f);
+            bool said = lies != UnderfootLies.Something;
+            if (lies == UnderfootLies.Nothing) Assert.LessOrEqual(y + 0.1f, UnderfootBare.DryTo, "rain shows there");
             Assert.IsFalse(said && any, $"grass on a triangle at {a}");
             if (said) held++;
-            if (!any && y + 0.1f <= UnderfootBare.DryTo) could++;
+            if (!any) could++;
         }
         TestContext.Out.WriteLine($"{held} of {could} that hold nothing are called bare");
         Assert.Greater(held, could * 0.85f);
@@ -83,15 +85,15 @@ public class UnderfootBareTests
     {
         Vector3 a = new(0f, 0f, 0f), b = new(0f, 0f, 2f), c = new(2f, 0f, 0f), up = Vector3.up;
         var home = new UnderfootBare(UnderfootFloor.Home, Vector2.zero, NoWays);
-        Assert.IsTrue(home.Holds(a, b, c, 1f, 0f));
-        Assert.IsTrue(home.Holds(a - up * 9f, b - up * 9f, c - up * 9f, 1f, 0f));
-        Assert.IsFalse(home.Holds(a + up * 3f, b + up * 3f, c + up * 3f, 1f, 0f));
-        Assert.IsFalse(home.Holds(a, b, c, 0.7f, 0f));
-        Assert.IsFalse(home.Holds(a, b, c, 1f, 0.01f));
-        Assert.IsFalse(home.Holds(a - up * 3f, b, c, 1f, 0f));
-        Assert.IsFalse(new UnderfootBare(UnderfootFloor.Home, Vector2.zero, (_, hi) => hi.x > 1f).Holds(a, b, c, 1f, 0f));
-        Assert.IsFalse(new UnderfootBare(UnderfootFloor.Cay, Vector2.zero, NoWays).Holds(a + up * 0.55f, b + up * 0.55f, c + up * 0.55f, 1f, 0f));
-        Assert.IsFalse(new UnderfootBare(UnderfootFloor.Of("mangrove"), Vector2.zero, NoWays).Holds(a, b, c, 1f, 0f));
+        Assert.AreEqual(UnderfootLies.Nothing, home.Lies(a, b, c, 1f, 0f));
+        Assert.AreEqual(UnderfootLies.Nothing, home.Lies(a - up * 9f, b - up * 9f, c - up * 9f, 1f, 0f));
+        Assert.AreEqual(UnderfootLies.Something, home.Lies(a + up * 3f, b + up * 3f, c + up * 3f, 1f, 0f));
+        Assert.AreEqual(UnderfootLies.Something, home.Lies(a, b, c, 0.7f, 0f));
+        Assert.AreEqual(UnderfootLies.Something, home.Lies(a, b, c, 1f, 0.01f));
+        Assert.AreEqual(UnderfootLies.Something, home.Lies(a - up * 3f, b, c, 1f, 0f));
+        Assert.AreEqual(UnderfootLies.Something, new UnderfootBare(UnderfootFloor.Home, Vector2.zero, (_, hi) => hi.x > 1f).Lies(a, b, c, 1f, 0f));
+        Assert.AreEqual(UnderfootLies.Something, new UnderfootBare(UnderfootFloor.Cay, Vector2.zero, NoWays).Lies(a + up * 0.55f, b + up * 0.55f, c + up * 0.55f, 1f, 0f));
+        Assert.AreEqual(UnderfootLies.Something, new UnderfootBare(UnderfootFloor.Of("mangrove"), Vector2.zero, NoWays).Lies(a, b, c, 1f, 0f));
     }
 
     [Test]
@@ -104,7 +106,7 @@ public class UnderfootBareTests
             for (int i = 0; i < 80; i++) tris.AddRange(new[] { j * 81 + i, (j + 1) * 81 + i, j * 81 + i + 1, j * 81 + i + 1, (j + 1) * 81 + i, (j + 1) * 81 + i + 1 });
         var sorted = tris.ToArray();
         bool Low(int a, int b, int c) => at[a].y < 0f && at[b].y < 0f && at[c].y < 0f;
-        var cells = UnderfootCells.Sort(at, sorted, Low);
+        var cells = UnderfootCells.Sort(at, sorted, (a, b, c) => Low(a, b, c) ? UnderfootLies.Nothing : UnderfootLies.Something);
         Assert.IsTrue(Threes(tris.ToArray()).ToHashSet().SetEquals(Threes(sorted)));
         for (float x = 0f; x <= 160f; x += 10f)
         {
@@ -123,10 +125,37 @@ public class UnderfootBareTests
             }
             Assert.AreEqual(sorted.Length, next);
         }
-        var all = UnderfootCells.Sort(at, sorted, (_, _, _) => true);
+        var all = UnderfootCells.Sort(at, sorted, (_, _, _) => UnderfootLies.Nothing);
         Assert.IsFalse(all.Look(at[0], true));
         Assert.AreEqual(1, all.Runs.Count);
         Assert.IsFalse(all.AnyNear);
+    }
+
+    [Test]
+    public void WhereOnlyRainShowsItIsNearOnlyInTheRain()
+    {
+        var at = new Vector3[41 * 41];
+        for (int k = 0; k < at.Length; k++) at[k] = new Vector3(k % 41 * 4f, 0f, k / 41 * 4f);
+        var tris = new List<int>();
+        for (int j = 0; j < 40; j++)
+            for (int i = 0; i < 40; i++) tris.AddRange(new[] { j * 41 + i, (j + 1) * 41 + i, j * 41 + i + 1 });
+        var sorted = tris.ToArray();
+        UnderfootLies Lies(int a) => (UnderfootLies)((int)(at[a].x / 8f) % 3);
+        var cells = UnderfootCells.Sort(at, sorted, (a, _, _) => Lies(a));
+        Assert.IsTrue(Threes(tris.ToArray()).ToHashSet().SetEquals(Threes(sorted)));
+        var eye = new Vector3(80f, 1f, 80f);
+        foreach (bool wet in new[] { false, true, false })
+        {
+            Assert.IsTrue(cells.Look(eye, true, wet));
+            Assert.AreEqual(sorted.Length, cells.Runs.Sum(r => r.count));
+            foreach (var run in cells.Runs)
+                for (int t = run.first; t < run.first + run.count; t += 3)
+                {
+                    var lies = Lies(sorted[t]);
+                    if (run.near) Assert.IsTrue(lies == UnderfootLies.Something || wet && lies == UnderfootLies.OnlyRain);
+                    else if (lies == UnderfootLies.Something || wet && lies == UnderfootLies.OnlyRain) Assert.Greater((at[sorted[t]] - eye).magnitude, UnderfootNear.FloorTo);
+                }
+        }
     }
 
     static IEnumerable<(int, int, int)> Threes(int[] tris) => Enumerable.Range(0, tris.Length / 3).Select(t => (tris[3 * t], tris[3 * t + 1], tris[3 * t + 2]));

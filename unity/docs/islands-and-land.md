@@ -731,6 +731,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - **The ground works out only what lies there (#1647).** `Land.shader`'s Frag first asks what covers the place (`onlySand`: no green, rock, reef, path, trodden or village ground); where the beach's look covers it whole (`allBeach`)
   nothing of the plain sand is worked out, and a turf, a path's edge, a face's joints or a wet are only where there is one. In `BeachSand.hlsl` and `BeachBed.hlsl` a stick, a lump or a wave's line answers at once when its cell holds none.
   What lies near the eye (`Underfoot.hlsl`) is asked the same way: not worked out on sand where nothing of it could show (`bareSandHere`; mud and shells are asked by height, `floorStrewn`: none lie on the bed or the wet sand), and where mud, shells or grass do lie on the sand the plain sand is kept under them.
+  The bed and the low sand do not wear the near material at all, for its form costs a dot even where it draws nothing: `UnderfootBare` calls a triangle bare where `bareSandHere` holds over the whole of it (flat, no grass by the
+  ground's own noise, under the shells and the mud, off the ways and the village's ground), and `UnderfootCells.Sort` lays those last, outside the cells; above 1.2 m rain darkens such sand, so there it has cells of its own that wear the near material only while the ground is wet (`TroddenLook.Wet`). Change `bareSandHere`, `GroundGreen` or `GroundBare` and change it too: `UnderfootBareTests` reads the shader's numbers.
+  A made island (`IslandPlan.made`) has none yet: its sand is laid by its own map, not by height.
   A new layer goes behind such a question, with its `fwidth` taken outside it. What a dot costs: `node tools/ashore-bench/bench.mjs ... --count land` (`tools/ashore-bench/README.md`).
 - `Look/PalmShape` (the palms, built with the island) and `Land/Flax.Shape`
   (a flax stand): made from numbers, drawn with back faces culled
