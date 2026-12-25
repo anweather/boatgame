@@ -15,6 +15,7 @@ public sealed class HomeTried : ScriptedPlayer
     string traced;
     float traceFrom;
     bool left, right;
+    PlayedPad pad;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void BeginAtHome()
@@ -129,6 +130,8 @@ public sealed class HomeTried : ScriptedPlayer
             case "fly":
                 s.Fly(w[1] == "on");
                 return Waits(0.1f);
+            case "pad":
+                return (pad ??= PlayedPad.Made(file, Say)).Done(s, w, Raft());
             case "move":
                 s.TestRun(w.Length > 3);
                 s.TestMove(new Vector2(N(w[1]), N(w[2])));

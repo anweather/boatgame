@@ -513,6 +513,8 @@ Materials/TintRatio.cs
 Materials/WetStuff.cs
 Materials/WetWeather.cs
 Materials/WreckPalette.cs
+Measure/PadPilot.cs
+Measure/PadWay.cs
 Measure/PassageHelm.cs
 Menu/HandsLearnt.cs
 Menu/HelmShown.cs
