@@ -2172,7 +2172,6 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"               Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LaneMeetings.cs"            Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                 Module="measure" />
-    <GameModuleFile Include="$(Game)Measure/FilmWay.cs"                                   Module="measure" />
     <GameModuleFile Include="$(Game)Measure/IslandSurvey.cs"                              Module="measure" />
     <GameModuleFile Include="$(Game)Measure/PassageHelm.cs"                               Module="measure" />
     <GameModuleFile Include="$(Game)Measure/ViewList.cs"                                  Module="measure" />

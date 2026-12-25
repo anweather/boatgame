@@ -25,8 +25,6 @@ public sealed class ViewSpec
     public Vector2 cellsAt;
     public float cellsSeconds;
     public float front;
-    public string way;
-    public int every = 1;
 
     public static readonly string[] CellDeeds = { "none", "fire", "wet" };
 
@@ -56,7 +54,7 @@ public sealed class ViewSpec
 
     public const float FilmRate = 60f;
 
-    public bool Films => film is > 0f || way != null;
+    public bool Films => film is > 0f;
 
     public int FilmFrames => Films ? (int)System.Math.Round(film.Value * FilmRate) : 0;
 
@@ -150,7 +148,8 @@ public static class ViewList
                 case "line": Line(v, value); break;
                 case "linegap": v.lineGap = value != "0"; break;
                 case "linebare": v.lineBare = value != "0"; break;
-                case "flash" or "bolt": Flash(v, key, value); break;
+                case "flash":
+                case "bolt": Flash(v, key, value); break;
                 case "fog": v.fog = Number(value, v.name); break;
                 case "wind": v.wind = WindLevel(value, v.name); break;
                 case "windto": v.windTo = Number(value, v.name); break;
@@ -187,57 +186,12 @@ public static class ViewList
                 case "high": v.high = value != "0"; break;
                 case "front": v.front = Number(value, v.name); break;
                 case "cells": Cells(v, value); break;
-                case "way" or "every": Way(v, key, value); break;
                 default:
                     if (typeof(WeatherCells.Local).GetField(key) == null) throw new System.FormatException($"{v.name}: no such weather: {key}");
                     v.sky[key] = Number(value, v.name);
                     break;
             }
         }
-    }
-
-    static void Way(ViewSpec v, string key, string value)
-    {
-        if (key == "way") v.way = value;
-        else v.every = Mathf.Max(1, (int)Number(value, v.name));
-    }
-
-    public static FilmWay Way(string text)
-    {
-        var points = new List<FilmWay.Point>();
-        foreach (var raw in text.Split('\n'))
-        {
-            var line = raw.Split('#')[0].Replace('\t', ' ').Trim();
-            if (line.Length > 0) points.Add(PointOf(line));
-        }
-        return new FilmWay(points);
-    }
-
-    static FilmWay.Point PointOf(string line)
-    {
-        var f = new List<string>(line.Split(' '));
-        f.RemoveAll(word => word.Length == 0);
-        if (f.Count < 5) throw new System.FormatException("a point is x y z speed hour: " + line);
-        var p = new FilmWay.Point { at = new Vector3(Number(f[0], line), Number(f[1], line), Number(f[2], line)), speed = Number(f[3], line), hour = Number(f[4], line) };
-        if (p.speed <= 0f) throw new System.FormatException("a point with no speed: " + line);
-        for (int i = 5; i < f.Count; i++)
-        {
-            var kv = f[i].Split('=');
-            string value = kv.Length == 2 ? kv[1] : "";
-            switch (kv[0])
-            {
-                case "fov": p.fov = Number(value, line); break;
-                case "lead": p.lead = Number(value, line); break;
-                case "bank": p.bank = Number(value, line); break;
-                case "look":
-                    var n = value.Split(':');
-                    if (n.Length != 3) throw new System.FormatException("look=x:y:z: " + line);
-                    p.look = new Vector3(Number(n[0], line), Number(n[1], line), Number(n[2], line));
-                    break;
-                default: throw new System.FormatException($"no such word: {f[i]} in {line}");
-            }
-        }
-        return p;
     }
 
     static void Storm(ViewSpec v, string value)

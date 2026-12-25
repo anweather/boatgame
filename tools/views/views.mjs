@@ -20,8 +20,7 @@ node tools/views/views.mjs compare <folder a> <folder b> [out]
     each picture of b beside a by region (the golden views' sums, tools/check/golden.py, the horizon from pictures.json; the
     limits times the view's loose=): a line a picture, compare.json and the pictures side by side in out; exits 1 when any moved
 node tools/views/views.mjs sheet <folder> <out.jpg> [title]
-    a contact sheet of a take's pictures (not their -without and -outline)
-A view at the place way with way=<file> (beside the views file; FilmWay) is a flight filmed 60 a second, every=4 one frame in four`;
+    a contact sheet of a take's pictures (not their -without and -outline)`;
 
 export const width = 1280, height = 720;
 
@@ -33,8 +32,6 @@ export function onlyText(text, only) {
   if (!only) return text;
   return text.split(/\r?\n/).filter((l) => /^\s*(#|$)/.test(l) || only.includes(l.trim().split(/\s+/)[0])).join('\n') + '\n';
 }
-
-export const waysFrom = (text, folder) => text.replace(/\bway=([^,\s]+)/g, (_, way) => `way=${path.resolve(folder, way).replaceAll('\\', '/')}`);
 
 export const viewNames = (text) => parseViews(text, ['name', 'rest']).map((v) => v.name);
 
@@ -65,7 +62,7 @@ export async function takeViews(file, folder, { editor: inEditor = false, only =
   if (!keep) rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const list = path.join(out, 'views-asked.txt');
-  writeFileSync(list, onlyText(waysFrom(readFileSync(file, 'utf8'), path.dirname(path.resolve(file))), only));
+  writeFileSync(list, onlyText(readFileSync(file, 'utf8'), only));
   await lock('views.mjs');
   try {
     return await takeLocked(list, out, { inEditor, timeoutMinutes, before, game: gameArgs(game, storyWeather), size });
@@ -135,13 +132,11 @@ export async function comparePictures(a, b, out) {
   return results;
 }
 
-const every = (folder, dir) => Number(new RegExp(`^${dir.replace(/-film$/, '')}\\s.*\\bevery=(\\d+)`, 'm').exec(readFileSync(path.join(folder, 'views-asked.txt'), 'utf8'))?.[1] ?? 1);
-
 export function filmsOf(folder) {
   const made = [];
   for (const dir of readdirSync(folder).filter((f) => f.endsWith('-film'))) {
     const mp4 = path.join(folder, `${dir}.mp4`);
-    const f = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(60 / every(folder, dir)), '-i', path.join(folder, dir, existsSync(path.join(folder, dir, 'f0000.png')) ? 'f%04d.png' : 'f%04d.jpg'), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', mp4], { encoding: 'utf8' });
+    const f = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '60', '-i', path.join(folder, dir, existsSync(path.join(folder, dir, 'f0000.png')) ? 'f%04d.png' : 'f%04d.jpg'), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', mp4], { encoding: 'utf8' });
     made.push(f.status === 0 ? `${mp4}: the film at 60 frames a second` : `${dir}: no film made (${(f.stderr || f.error?.message || '').trim()})`);
   }
   return made;
