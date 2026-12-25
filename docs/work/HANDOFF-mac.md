@@ -19,15 +19,20 @@ merged on the PC in the night to the 25th: every high island's cliffs in six kin
 **What is seen for the first time in Unity on this branch:** the cliffs in layers (no Unity, no card has drawn them), the geode, the high Door; and the milky sea before a fresh fall of chalk, which doubles
 the sea's forms (40 to 80 fragment forms, `node tools/measure/shader-forms.mjs Sea --words`), so the build waits longer for the older compiler.
 
-**Still to be judged:** 15 of 24 golden views moved, by the thin high cloud torn into streaks and a moon in the night (`docs/research/looks/the-evening/`); the cliffs may move more. Two views of the
-horizon are over their limits on the Mac and not on the known list, which waits for the curator's word: hz-2000-storm black, under-3m block.
+**Where it stands (25 December, before dawn), on the kept build of 49c87a8f6. What holds it: a second start takes 23 s and not 10** (the player waits for home itself, its far shape no longer stands in at once), and the surf at
+full size 64 ms and not 54. Both are being looked at on perf/evening-start-and-surf.
 
-**In this order:**
+- **Green:** every plain test (three mended: ways through walls, the kept islands of seeds 1 to 20 for the tufts' new sizes), 57 Editor classes, body and hands, places, foam, rain, viewsea, two players with hands (the second run; the
+  first of a new build stalls), the coconut. The build takes 28 minutes and not 55: 1927 forms asked for.
+- **Golden views:** the same 15 moved as in the afternoon, judged yes by the curator; not taken anew yet.
+- **Horizon, three views red.** under-10m flat, 909: as it always was; the afternoon's run had only its block rule mended, and the line for flat went from the known list with it. under-3m block, 0.47: no block to be seen even with
+  the contrast stretched, the same water as develop's to within a shade. hz-2000-storm haze, 5.6: being proved with the night lit as before. The list waits for the curator's word.
+- **The scripted run** passes; its number moved (ea95bebed826 to 0407e9b5a144) from the village's dock on. The suspect is the small gust before the first squall, not proved yet.
+- **Not run on the Mac:** the lamp page's test (no playwright here).
+- **Milliseconds, everything new, 2560x1440, two thirds | whole:** storm near 36.9 | 59.0, aboard 23.0 | 37.2, fair sea 27.1 | 43.3, deck 20.3 | 31.2, sunset 33.6 | 51.2, island 35.5 | 59.7, looking down 31.9 | 57.1, wreck's beach
+  39.4 | 65.0, village by night 20.5 | 31.5, dock by night 31.9 | 51.5, surf 36.8 | 64.5, forest 33.7 | 57.1.
 
-1. The scene laid by the builder (`make/compile.mjs build`): the merge changed nothing in it by hand.
-2. The kept build, and `node tools/make/island-files.mjs` after it: the files kept of the islands before the cliffs are of another code.
-3. On that build: the frame rates (cliffs near and far, the Door, the sea by a chalk scar), two players with hands and with the coconut, a friend's first start and the next, the scripted run.
-4. The Editor's tests, the guards; then the golden pictures judged and taken again; then `develop`.
+**After it, in this order (the curator, 25 December):** the PC's join of bugfix/broken-clouds, bugfix/the-village-by-night and bugfix/hole-in-a-small-island, when it is named; then stack/after-the-evening with look/plants-from-afar on it.
 
 ## Open, and not begun
 
