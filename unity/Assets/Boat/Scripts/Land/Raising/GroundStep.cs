@@ -88,16 +88,23 @@ public sealed partial class GroundStep : RaisingStep
                 var tile = drawn[k][l] = new DrawnTile { tris = piece.tris, bounds = bounds };
                 if (island.looks != null) tile.packedLooks = System.Array.ConvertAll(piece.corners, c => LookedAt(island, c));
                 else tile.packed = System.Array.ConvertAll(piece.corners, c => PackedAt(island, c));
-                if (l == 0) Celled(tile);
+                if (l == 0) Celled(tile, g.bare);
             }
             square.levels.Clear();
         });
         return drawn;
     }
 
-    static void Celled(DrawnTile tile)
+    static void Celled(DrawnTile tile, UnderfootBare bare = null)
     {
-        if (UnderfootLook.On && tile.tris.Length > 0) tile.cells = UnderfootCells.Sort(tile.packedLooks != null ? System.Array.ConvertAll(tile.packedLooks, p => p.position) : System.Array.ConvertAll(tile.packed, p => p.position), tile.tris);
+        if (!UnderfootLook.On || tile.tris.Length == 0) return;
+        if (bare != null && tile.packed is { } corners)
+        {
+            var at = System.Array.ConvertAll(corners, p => p.position);
+            tile.cells = UnderfootCells.Sort(at, tile.tris, bare.Among(at, System.Array.ConvertAll(corners, p => p.normal), System.Array.ConvertAll(corners, p => p.color)));
+            return;
+        }
+        tile.cells = UnderfootCells.Sort(tile.packedLooks != null ? System.Array.ConvertAll(tile.packedLooks, p => p.position) : System.Array.ConvertAll(tile.packed, p => p.position), tile.tris);
     }
 
     static Packed PackedAt(RaisedIsland island, int k) => new() { position = island.verts[k], normal = island.normals[k], color = island.colors[k] };

@@ -895,6 +895,7 @@ Land/VillageStandInsPlan.cs
 Land/WaterCalls.cs
 Land/WinkAnswer.cs
 Land/WinkLine.cs
+Land/WornGround.cs
 LandPlan/BeachPlants.cs
 LandPlan/BehindHills.cs
 LandPlan/BlownFalls.cs
@@ -1153,6 +1154,7 @@ Look/ReefShape.cs
 Look/ShoreShapes.cs
 Look/SwayPlan.cs
 Look/TreeLevels.cs
+Look/UnderfootBare.cs
 Look/UnderfootBits.cs
 Look/UnderfootCells.cs
 Look/UnderfootFloor.cs

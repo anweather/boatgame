@@ -249,6 +249,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomePlacesBuiltTests.cs" Project="integration.islands" Why="the home island's places (landplan) built by the kit and the land's recipes (kit, land, look), the pole star (sky) in the stone's slot and the horizon (far, air) from the cairn" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeIsFarTests.cs" Project="integration.islands" Why="the way from the made starting cay to the grown home (landplan) with the village's ground on it (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CayMadeTests.cs" Project="integration.islands" Why="the made starting cay (landplan) with its things by the land's recipes in the kit (land, kit), its palms and plants, and home over the water" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/UnderfootBareLaidTests.cs" Project="integration.islands" Why="the first island and home (landplan) made by the land's raising steps, and what lies near the eye (look) kept off their low sand" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SplitAcrossTheCoresTests.cs" Project="integration.islands" Why="what stands on the grown home (landplan), its shore and garden plants and groves' floor (look) and its strewn places (land), held to today's on the kept ground" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/MadeIslandsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/MadeLookTests.cs" Project="integration.islands" Why="the made islands' ground (islandmaker, landplan) drawn with its grass and plants (look)" />
@@ -603,6 +604,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/GrassPlanTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/UnderfootCellsTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/UnderfootNearTests.cs" Project="look" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/UnderfootBareTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/GroundLayersTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/GroundPaletteTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/UnderfootBitsTests.cs" Project="look" />
@@ -639,6 +641,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/SandHandsTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/SandPatchPlanTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/RunningSandTests.cs" Project="land" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/WornGroundTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/SwitchTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/ShockedTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/VillageRoomTests.cs" Project="land" />

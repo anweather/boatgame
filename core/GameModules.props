@@ -1677,6 +1677,7 @@
     <GameModuleFile Include="$(Game)Look/ShoreShapes.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                     Module="look" />
     <GameModuleFile Include="$(Game)Look/TreeLevels.cs"                                   Module="look" />
+    <GameModuleFile Include="$(Game)Look/UnderfootBare.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/UnderfootBits.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/UnderfootCells.cs"                               Module="look" />
     <GameModuleFile Include="$(Game)Look/UnderfootFloor.cs"                               Module="look" />
@@ -1805,6 +1806,7 @@
     <GameModuleFile Include="$(Game)Land/WaterCalls.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/WinkAnswer.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/WinkLine.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/WornGround.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreFliers.cs"                          Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreGround.cs"                          Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreHeard.cs"                           Module="life" />
