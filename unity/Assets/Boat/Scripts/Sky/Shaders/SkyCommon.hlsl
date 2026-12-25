@@ -153,6 +153,16 @@ float2 Smooth(float2 uv, float n)
 static const float RegionBeyondFade = 0.25, RegionReach = 0.5, RegionReachRoundEye = 0.5352;
 static const float RegionWhole = 7.0, SheetsNearMip = 2.0;
 
+float4 RegionMean(float2 uv)
+{
+    return SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole) * float4(1.0, 0.0, 0.0, 1.0);
+}
+
+float4 Region2Mean(float2 uv)
+{
+    return SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole) * float4(1.0, 1.0, 0.0, 1.0);
+}
+
 float RegionBeyond(float2 uv)
 {
     bool round = _CloudRegionEye.z > 0.5;
@@ -165,7 +175,7 @@ float4 Region2(float2 xz)
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
     float beyond = RegionBeyond(uv);
     float4 here = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, 0);
-    [branch] if (beyond > 0.0) here = lerp(here, SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole), beyond);
+    [branch] if (beyond > 0.0) here = lerp(here, Region2Mean(uv), beyond);
     return here;
 }
 
@@ -175,7 +185,7 @@ float4 Region2Soft(float2 xz)
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
     float beyond = RegionBeyond(uv);
     float4 mean = 0.0;
-    [branch] if (beyond > 0.0) mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole);
+    [branch] if (beyond > 0.0) mean = Region2Mean(uv);
     if (beyond >= 1.0) return mean;
     float2 t = uv * n - 0.5;
     float2 i = floor(t), f = t - i, f2 = f * f, f3 = f2 * f;
@@ -204,7 +214,7 @@ float4 Region(float2 xz)
     float beyond = RegionBeyond(uv);
     float4 here = 0.0;
     [branch] if (beyond < 1.0) here = RegionNear(xz);
-    [branch] if (beyond > 0.0) here = lerp(here, SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole), beyond);
+    [branch] if (beyond > 0.0) here = lerp(here, RegionMean(uv), beyond);
     return here;
 }
 
@@ -612,7 +622,7 @@ float4 RegionAt(float2 xz, float mip)
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
     float beyond = RegionBeyond(uv);
     float4 here = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, Smooth(uv, 128.0 / exp2(mip)), mip);
-    [branch] if (beyond > 0.0) here = lerp(here, SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole), beyond);
+    [branch] if (beyond > 0.0) here = lerp(here, RegionMean(uv), beyond);
     return here;
 }
 
