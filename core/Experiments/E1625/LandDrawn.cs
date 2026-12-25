@@ -54,7 +54,7 @@ public sealed class LandDrawn
         if (rock != null && !with.Contains("still")) Moving(with);
         Waters();
         Grows();
-        if (with.Contains("birds")) CliffBirds();
+        if (with.Contains("asgame birds")) ColonyBirds();
         if (ship) Ship(with);
         if (lived != null) Lived();
         if (peopled)
@@ -348,7 +348,7 @@ public sealed class LandDrawn
         File.WriteAllBytes(Path.Combine(folder, $"falls-{name}-triangles.bin"), bytes);
     }
 
-    void CliffBirds()
+    void ColonyBirds()
     {
         int count = TrueSize.On ? 420 : 84;
         for (int k = 0; k < count; k++)
@@ -455,7 +455,7 @@ public sealed class LandDrawn
             var p = new Vector2(g.foot.x, g.foot.z);
             if (!Shown(p, 20f) || Rocky(p) || rock != null && !DoorFall.Grows(p)) continue;
             float off = (g.foot - eye).magnitude, far = off / Mathf.Max(g.high, 3f);
-            if (off < 2.2f + 0.12f * g.high) continue;
+            if (off < 2.2f + 0.12f * g.high || off > g.shownTo) continue;
             Put(Shapes.Of(g.plant, g.shape, far < (g.plant == Plant.Palm ? 7f : 10f) ? 0 : far < 45f ? 1 : 2), g.foot, g.high, g.turn, g.tone, g.plant == Plant.Stone ? land.Stone : Leafed(g.plant), g.placed);
         }
         if (rock != null)

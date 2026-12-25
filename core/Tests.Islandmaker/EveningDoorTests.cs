@@ -166,7 +166,8 @@ public class EveningDoorTests
             var from = PrevailingWind.From(1, EveningDoorPlace.Centre).normalized;
             var blown = now.Where(t => Rim(t) && t.blown > 0.5f).ToList();
             Say($"the rim's middle tree {Middle(was.Where(Rim)):0.0} m, now {Middle(now.Where(Rim)):0.0}; low down {Middle(was.Where(Foot)):0.0}, now {Middle(now.Where(Foot)):0.0}; {now.Count(t => t.height >= 18f)} trees of 18 m still, {was.Count(t => t.height >= 18f)} before");
-            Assert.That(Middle(now.Where(Rim)), Is.InRange(3f, 9f));
+            Assert.That(Middle(now.Where(Rim)), Is.InRange(4.5f, 9f), "low by the wind alone, not by the height too");
+            Assert.That(now.Where(t => Rim(t) && t.kept > 0f).Select(t => t.kept).Min(), Is.GreaterThan(0.1f), "a tree, not a slab");
             Assert.That(Middle(now.Where(Foot)), Is.GreaterThan(0.93f * Middle(was.Where(Foot))));
             Assert.That(now.Count(t => t.height >= 18f), Is.GreaterThan(200), "masts in the lee");
             Assert.That(blown.Count(t => (t.tip.x - t.foot.x) * from.x + (t.tip.z - t.foot.z) * from.y < 0f), Is.EqualTo(blown.Count), "every one leans away from the wind");

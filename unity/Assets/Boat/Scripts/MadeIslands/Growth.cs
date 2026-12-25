@@ -507,8 +507,20 @@ public sealed class IslandGrowth
     void Blown(GrowthTile t)
     {
         if (blown == null) return;
+        if (shape.clipped != null)
+            for (int k = 0; k < t.trees.Count; k++) t.trees[k] = BeforeItWasClipped(t.trees[k]);
         blown.Shape(t.trees);
         for (int k = 0; k < t.palms.Count; k++) t.palms[k] = Blown(t.palms[k]);
+    }
+
+    ForestTrees.Tree BeforeItWasClipped(ForestTrees.Tree t)
+    {
+        if (ForestTrees.Low(t.kind)) return t;
+        float share = 1f / shape.clipped.At(Height(t.Local));
+        t.height *= share;
+        t.girth *= share;
+        t.tip = t.foot + (t.tip - t.foot) * share;
+        return t;
     }
 
     GrownPalm Blown(GrownPalm p)

@@ -96,12 +96,14 @@ public sealed class DoorHome
                 float u = Shaping.Unit(Mathf.RoundToInt(t.foot.x * 3f), Mathf.RoundToInt(t.foot.z * 3f), 1202), v = Shaping.Unit(Mathf.RoundToInt(t.foot.x * 3f), Mathf.RoundToInt(t.foot.z * 3f), 1203);
                 var plant = t.kind switch
                 {
-                    ForestTrees.Kind.Timber => Shapes.AsGame || u < 0.45f ? Plant.Broadleaf : u < 0.8f ? Plant.Dome : Plant.Tiers,
+                    _ when Shapes.AsGame => Plant.Broadleaf,
+                    ForestTrees.Kind.Timber => u < 0.45f ? Plant.Broadleaf : u < 0.8f ? Plant.Dome : Plant.Tiers,
                     ForestTrees.Kind.Sapling => Plant.Dome,
                     ForestTrees.Kind.Bush => Plant.Bush,
                     _ => Plant.Fern,
                 };
-                all.Add(new Grown { plant = plant, shape = Shapes.AsGame && plant == Plant.Broadleaf ? TrueSize.On && TrueSize.Dead(t.tip.x, t.tip.z) ? 1 : 0 : plant is Plant.Tiers or Plant.Spreading or Plant.Bush && v > 0.6f ? 1 : 0, foot = t.foot, high = t.height, turn = v * 6.283f, tone = 0.8f + 0.45f * u, placed = Blown(t) });
+                int shape = Shapes.AsGame ? Shapes.Wild(t) : plant is Plant.Tiers or Plant.Spreading or Plant.Bush && v > 0.6f ? 1 : 0;
+                all.Add(new Grown { plant = plant, shape = shape, foot = t.foot, high = t.height, turn = v * 6.283f, tone = 0.8f + 0.45f * u, placed = Blown(t), shownTo = Shapes.AsGame && ForestTrees.Low(t.kind) ? TreeLevels.LowGrowthTo : float.MaxValue });
             }
         }
         return all;

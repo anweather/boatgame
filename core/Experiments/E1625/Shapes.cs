@@ -20,11 +20,14 @@ public static class Shapes
         lock (made)
         {
             if (made.TryGetValue((plant, shape, far), out var kept)) return kept;
-            return made[(plant, shape, far)] = plant == Plant.Palm ? Palm(shape, far) : AsGame && plant == Plant.Broadleaf ? Unit(shape == 1 ? ForestShapes.Snag(far == 0) : ForestShapes.Of(ForestTrees.Kind.Timber, far == 0)) : far == 2 && !AsGame ? Blob(Of(plant, shape, 1)) : Make(plant, shape, far == 0);
+            return made[(plant, shape, far)] = plant == Plant.Palm ? Palm(shape, far) : AsGame && plant == Plant.Broadleaf ? Unit(shape == DeadTree ? ForestShapes.Snag(far == 0) : ForestShapes.Of((ForestTrees.Kind)shape, far == 0)) : far == 2 && !AsGame ? Blob(Of(plant, shape, 1)) : Make(plant, shape, far == 0);
         }
     }
 
     public static bool AsGame;
+    const int DeadTree = 100;
+
+    public static int Wild(ForestTrees.Tree t) => TrueSize.On && t.kind == ForestTrees.Kind.Timber && TrueSize.Dead(t.tip.x, t.tip.z) ? DeadTree : (int)t.kind;
 
     static Solid Palm(int shape, int far)
     {
