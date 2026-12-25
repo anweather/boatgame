@@ -47,6 +47,7 @@ public static class AllNew
         new("trade", "the ask board, the stall and the coins"),
         new("made-islands", "the made islands"),
         new("broken-cliffs", "the islands' cliffs in broken rock"),
+        new("cliffs-in-layers", "each island's cliffs in the layers of its own rock"),
         new("evening-door-rock", "the Evening Door in broken rock"),
         new("worn-gorges", "the gorges worn, with their pools, cave, way and rope bridge"),
         new("new-home", "the new home rising inside the Evening Door"),

@@ -51,10 +51,11 @@ public sealed class DoorBig
         var sheer = Sheer();
         Parallel.For(0, Side, j =>
         {
-            for (int i = 0; i < Side; i++) now[j * Side + i] = DoorFallCarved.Shaped(At(i, j), Shaped(At(i, j), was[j * Side + i], rim[j * Side + i], shaped[j * Side + i], sheer[j * Side + i]));
+            for (int i = 0; i < Side; i++) now[j * Side + i] = Shaped(At(i, j), was[j * Side + i], rim[j * Side + i], shaped[j * Side + i], sheer[j * Side + i]);
         });
         Blunt();
         InFlows(sheer);
+        for (int k = 0; k < now.Length; k++) now[k] = DoorFallCarved.Shaped(At(k % Side, k / Side), now[k]);
         Blunt();
         Rocks();
     }
@@ -132,7 +133,7 @@ public sealed class DoorBig
         for (int k = 0; k < now.Length; k++)
         {
             var p = At(k % Side, k / Side);
-            float free = Mathf.Clamp01((kept[k] - 2f) / LeastStep) * (ByAStack(p) ? 1f : sheer[k]) * Mathf.Clamp01((now[k] - 3f) / 5f);
+            float free = Mathf.Clamp01((shaped[k] - 2f) / LeastStep) * (ByAStack(p) ? 1f : sheer[k]) * Mathf.Clamp01((now[k] - 3f) / 5f);
             if (FanAt(p) is var fan && fan > now[k] - 1f) free = 0f;
             now[k] = Mathf.Lerp(now[k], made[k], free);
         }

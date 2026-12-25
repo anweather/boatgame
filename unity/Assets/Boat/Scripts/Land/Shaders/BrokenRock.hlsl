@@ -204,6 +204,10 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     return r;
 }
 
+#ifdef _ROCK_LAYERS
+#include "RockLayers.hlsl"
+#endif
+
 #ifdef _ROCK_COLUMNS
 #include "RockColumns.hlsl"
 #endif

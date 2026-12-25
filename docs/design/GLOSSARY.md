@@ -850,6 +850,11 @@ and the sailing word follows once in brackets.
   shallows at its foot with the sea breaking round them (`RockShoals`). The **spray haze** is the pale air that lies on the lowest thirty metres of the rock seen
   from far. **Wind-clipped** trees (`WindClipped`) are the small ones of a high crest, a quarter of their height by 130 m.
 
+**Cliff in layers**, its **layer**, **soft foot**, **joint**, and a rock's **page** (every other high island, #1660)
+: A cliff built as its rock was laid (`StoneLayers`): **layers** one on the other, all dipping gently one way, each standing on a **soft foot** that has weathered
+  back under it, the stone over it parted by **joints** into columns, blocks, plates or **buttresses** (joints that run down through every layer; a joint the sea has opened is a **cleft**, a wide one a **geo**). A rock's **page** (`LayerPage`) is its few numbers: how thick, how they dip,
+  how each breaks, how far it stands back, what grows on a step, where water runs. There are three: *basalt flows*, *chalk with flint lines*, *sandstone ledges*.
+
 **Old scar**, **fresh scar**, **bare heap**, **stretch** and **facet** (of the broken cliffs, #1661)
 : Where rock once broke from a cliff is a scar. An **old scar** is centuries old: dark as the face round it, lichen on it, grass and small bushes on its
   steps, green over the heap below. A **fresh scar** (`FreshScar`), one in thirty **stretches** of cliff some 40 m long (one in fourteen at the Evening

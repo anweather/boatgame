@@ -5,12 +5,11 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
 
-// No stone in the air (#1660), asked of what is drawn: the Evening Door's file, home on twenty seeds and four made islands on each, a stretch 128 m wide round each one's tallest face. No stone of the wall of a cubic metre or more without a hold (RockHold asked of the skin read back as cubes), every fallen one on three places with its middle between them and none a hand deep in another, the ground under every way, camp and tree where it was, and next to nothing in the far shapes that has fallen near by (under one place in 200). One seed plain, all twenty long; and two small made-up headlands on which stones hung in the air before their reasons were mended, in seconds, for a gate.
+// No stone in the air (#1660), asked of what is drawn: the Evening Door's file, home on twenty seeds and four made islands on each, in the old blocks and in the layers of their own rock, a stretch 128 m wide round each one's tallest face. No stone of the wall of a cubic metre or more without a hold (RockHold asked of the skin read back as cubes), every fallen one on three places with its middle between them and none a hand deep in another, the ground under every way, camp and tree where it was, and next to nothing in the far shapes that has fallen near by (under one place in 200). One seed plain, all twenty long; and two small made-up headlands on which stones hung in the air before their reasons were mended, in seconds, for a gate.
 [Parallelizable(ParallelScope.All)]
 public sealed class NoStoneInTheAirTests
 {
     const int Crumb = 8;
-    const float CrumbDoor = 4f;
 
     static string Assets(string folder)
     {
@@ -29,7 +28,7 @@ public sealed class NoStoneInTheAirTests
         var fell = DoorStanding.Fallen(rock, 0);
         var said = DoorStanding.Lying(rock, EveningDoorHanded.Read(Assets(EveningDoorHanded.FolderName), rock));
         TestContext.Out.WriteLine($"{fell.Count} pieces of {fell.Sum(f => f.cubes)} m3 without a hold, the largest {fell.Select(f => f.cubes).DefaultIfEmpty(0).Max()} m3; {said}");
-        Assert.That(fell.Where(f => f.cubes >= CrumbDoor), Is.Empty);
+        Assert.That(fell.Where(f => f.cubes >= DoorStanding.Crumb), Is.Empty);
         Assert.That(said.stones, Is.GreaterThan(16000), "broken, not combed");
         Assert.That(said.faults, Is.Empty);
     }
@@ -99,15 +98,23 @@ public sealed class NoStoneInTheAirTests
     }
 
     [TestCaseSource(nameof(First))]
-    public void AnIslandStandsAndItsStonesLie(string which) => Asked(which);
+    public void AnIslandStandsAndItsStonesLie(string which) => Asked(which, false);
+
+    [TestCaseSource(nameof(First))]
+    public void AnIslandInItsLayersStandsAndItsStonesLie(string which) => Asked(which, true);
 
     [Category("Long"), TestCaseSource(nameof(TheOthers))]
-    public void EverySeedsIslandStandsAndItsStonesLie(string which) => Asked(which);
+    public void EverySeedsIslandStandsAndItsStonesLie(string which) => Asked(which, false);
 
-    static void Asked(string which)
+    [Category("Long"), TestCaseSource(nameof(TheOthers))]
+    public void EverySeedsIslandInItsLayersStandsAndItsStonesLie(string which) => Asked(which, true);
+
+    static void Asked(string which, bool inLayers)
     {
         var isle = Isle(which);
-        var of = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(Assets(WallSets.FolderName), isle.Rock), isle.kept);
+        var page = !inLayers ? null : isle.shape == null ? null : CliffsKept.PageOf(isle.biome.id);
+        if (inLayers && page == null) Assert.Ignore($"{isle.name} has no layers of its own");
+        var of = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(Assets(WallSets.FolderName), isle.Rock), isle.kept, default, page, inLayers && isle.biome.wetness > CliffsKept.WetFrom);
         if (!of.Any) Assert.Ignore($"{isle.name} has no cliff");
         var foot = CliffFaces.Tallest(isle, of).foot;
         var s = new IsleStanding(of, foot, 64f);

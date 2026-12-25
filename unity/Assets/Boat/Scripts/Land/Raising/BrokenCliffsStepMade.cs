@@ -10,7 +10,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         public IBrokenRock rock;
         public CliffStream stream;
-        public CliffLook look;
+        public CliffLook look, gorgeLook;
         public Handed[] kept;
         public CliffPacked[] cores;
         public CliffsLater later;
@@ -86,7 +86,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             g.rock = new GorgeRock(gorge, island.heights, island.n, island.step, island.plan.half);
             var worn = (GorgeRock)g.rock;
             if (On && Folder != null && Cliffs(island, g, worn.solid.Filled(island.heights, island.n, island.step, island.plan.half)) is { } beside) g.rock = new JoinedRock(worn, beside);
-            g.look = new CliffLook(gorge.cliff, gorge.turf);
+            g.gorgeLook = new CliffLook(gorge.cliff, gorge.turf);
+            if (JoinedRock.LayersIn(g.rock) == null) g.look = g.gorgeLook;
         }
         if (g.rock == null && On && Folder != null) g.rock = Cliffs(island, g, island.heights);
         if (g.rock is not { } rock) return null;
@@ -150,15 +151,16 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     static IBrokenRock Broken(RaisedIsland island, Made g, float[] heights, CliffsAsked asked, RockWorked worked)
     {
-        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, worked);
+        var page = CliffLayersSwitch.On ? asked.page : null;
+        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked);
         if (!cliffs.Any) return null;
-        g.look = new CliffLook(asked.cliff, asked.turf);
+        g.look = CliffLook.Of(page, asked.cliff, asked.turf);
         return new IslandCliffs(cliffs);
     }
 
     static CliffsAsked AskedOf(BinaryReader r)
     {
-        var asked = new CliffsAsked { rock = r.ReadString(), seed = r.ReadInt32() };
+        var asked = new CliffsAsked { rock = r.ReadString(), page = LayerPage.Of(r.ReadString()), wet = r.ReadBoolean(), seed = r.ReadInt32() };
         var colours = r.Take<Color>();
         (asked.cliff, asked.turf) = (colours[0], colours[1]);
         if (r.Take<KeptRound>() is { } kept) asked.kept = new List<KeptRound>(kept);
@@ -187,6 +189,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     static void Keep(string print, CliffsAsked asked, BrokenCliffs cliffs, bool[] noGrass, Handed[] kept) => WorkKept.Write(print, w =>
     {
         w.Write(asked.rock);
+        w.Write(asked.page?.name ?? "");
+        w.Write(asked.wet);
         w.Write(asked.seed);
         w.Put(new[] { asked.cliff, asked.turf });
         w.Put(asked.kept?.ToArray());

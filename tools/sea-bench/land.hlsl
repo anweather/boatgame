@@ -5,6 +5,7 @@
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/CloudShadow.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/Air.hlsl"
 #define _ROCK_COLUMNS 1
+#define _ROCK_LAYERS 1
 #include "../../unity/Assets/Boat/Scripts/Land/Shaders/BrokenRock.hlsl"
 
 TEXTURE2D(_LandSoft);
@@ -14,7 +15,7 @@ TEXTURE2D(_LandShadowFar);
 [[vk::binding(__COUNTER__ + 100)]] SamplerComparisonState sampler_LinearClampCompare;
 float4 _LandCorner;
 float4 _LandStone, _LandStoneDark;
-float4 _LandRockOld, _LandRockDark, _LandRockFresh, _LandRockSoft, _LandRockTurf;
+float4 _LandRockOld, _LandRockDark, _LandRockFresh, _LandRockSoft, _LandRockTurf, _LandRockLaid, _LandRockBedded, _LandRockParted, _LandRockLined, _LandRockWatered;
 float4x4 _LandShadowNearMap, _LandShadowFarMap;
 float4 _LandShadowTexels;
 float4 _LandCasting;
@@ -179,7 +180,14 @@ float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
             stone.turfDeep = _LandRockTurf.rgb * 0.75;
             stone.turfPale = _LandRockTurf.rgb * 1.3;
             look = float4(fmod(mark, 16.0) / 15.0, fmod(floor(mark / 16.0), 8.0) / 7.0, bed == 2.0 ? 1.0 : 0.0, bed == 3.0 ? 1.0 : bed == 1.0 ? 0.5 : 0.0);
-            rock = BrokenRockOf(stone, local, n, look, lies, footprint);
+            RockPage page;
+            page.laid = _LandRockLaid;
+            page.bedded = _LandRockBedded;
+            page.parted = _LandRockParted;
+            page.lined = _LandRockLined;
+            page.watered = _LandRockWatered;
+            [branch] if (_LandRockLaid.x > 0.0) rock = LayeredRockOf(stone, page, local, n, look, lies, footprint);
+            else rock = BrokenRockOf(stone, local, n, look, lies, footprint);
         }
         else rock = BrokenRockAt(local, n, look, lies, footprint);
         float3 bent = normalize(n - (rock.bump - n * dot(rock.bump, n)));

@@ -915,6 +915,7 @@ LandPlan/CliffFoot.cs
 LandPlan/CliffFrame.cs
 LandPlan/CliffJoints.cs
 LandPlan/CliffKey.cs
+LandPlan/CliffLayersSwitch.cs
 LandPlan/CliffLook.cs
 LandPlan/CliffPacked.cs
 LandPlan/CliffPlatform.cs
@@ -974,11 +975,13 @@ LandPlan/JoinedPieces.cs
 LandPlan/LaidLand.cs
 LandPlan/LandLook.cs
 LandPlan/LavaFlows.cs
+LandPlan/LayerPage.cs
 LandPlan/Laying.cs
 LandPlan/LightSkin.cs
 LandPlan/LineRuns.cs
 LandPlan/LooseStones.cs
 LandPlan/MadeAhead.cs
+LandPlan/MilkyFall.cs
 LandPlan/OldShrine.cs
 LandPlan/PalmPlan.cs
 LandPlan/PathMarks.cs
@@ -1022,6 +1025,7 @@ LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
 LandPlan/SortedLevels.cs
 LandPlan/SquaresBoxed.cs
+LandPlan/StoneLayers.cs
 LandPlan/StoneRest.cs
 LandPlan/ThinGround.cs
 LandPlan/VillageGroundMap.cs

@@ -140,13 +140,20 @@ public static class E1660Program
             Say($"skinned, {all.Sum(p => (long)p.look.Length)} triangles, {all.Sum(p => p.stones.Count)} stones");
             bool Grounded(Vector3 p) => field.big.Rocky(p.x, p.z) < 3f && Mathf.Abs(p.y - field.big.Height(p.x, p.z)) < 4f;
             var light = new DoorLight(all, plain, broad, Say, Grounded);
+            var before = new List<(int i, int j)>();
+            int stuck = 0;
             for (int again = 0; again < MostAgain; again++)
             {
                 var hurt = bake.Holding.Seen(light.levels[0].at, light.levels[0].tris);
                 Say($"the skin as drawn asked: {hurt.Count} squares to skin again");
                 if (hurt.Count <= FewHurt)
                 {
-                    hurt = hurt.Union(bake.Holding.Loosed(DoorStanding.Fallen(DoorRock.Of(light.Packed(field.big, new List<RockPiece>(), bake.scars.found.all)), 0))).OrderBy(t => t).ToList();
+                    var hanging = DoorStanding.Fallen(DoorRock.Of(light.Packed(field.big, new List<RockPiece>(), bake.scars.found.all)), 0);
+                    foreach (var (cubes, at) in hanging.Where(h => h.cubes > 2)) Say($"{cubes} m3 hangs at {at}");
+                    if (hanging.All(h => h.cubes < DoorStanding.Crumb)) break;
+                    hurt = hurt.Union(bake.Holding.Loosed(hanging, 1f + stuck)).OrderBy(t => t).ToList();
+                    stuck = hurt.SequenceEqual(before) ? stuck + 1 : 0;
+                    before = hurt;
                     Say($"as kept in the file: {hurt.Count} squares to skin again");
                 }
                 if (hurt.Count == 0) break;
@@ -155,7 +162,7 @@ public static class E1660Program
                 {
                     int k = tiles.IndexOf(t);
                     var stones = all[k].stones;
-                    all[k] = bake.Skin(t.i, t.j, step, false);
+                    all[k] = bake.Kept(args[1], t.i, t.j, step, false, false, false, again + 1);
                     all[k].stones = stones;
                 });
                 light = new DoorLight(all, plain, broad, Say, Grounded);

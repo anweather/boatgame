@@ -8,37 +8,48 @@ public static class RockShoals
 
     public static float[] Laid(float[] heights, int n, float step, float half, DoorRock rock)
     {
-        var bed = (float[])heights.Clone();
+        var bed = new float[heights.Length];
+        for (int k = 0; k < bed.Length; k++) bed[k] = heights[k];
         int reach = Mathf.CeilToInt(ShelfWide / step);
         for (int j = reach; j < n - reach; j++)
             for (int i = reach; i < n - reach; i++)
             {
                 int k = j * n + i;
                 if (heights[k] > -0.3f || heights[k] < -14f || InTheSeaway(i * step - half, j * step - half)) continue;
-                float near = float.MaxValue;
-                for (int b = -reach; b <= reach; b++)
-                    for (int a = -reach; a <= reach; a++)
-                        if (heights[k + b * n + a] > WallFrom) near = Mathf.Min(near, Mathf.Sqrt(a * a + b * b) * step);
+                float near = ToTheWall(heights, n, k, reach) * step;
                 if (near <= ShelfWide) bed[k] = Mathf.Max(bed[k], Mathf.Lerp(Shelf, heights[k], Mathf.Clamp01((near - AtTheWall) / (ShelfWide - AtTheWall))));
             }
-        foreach (var s in Blocks(rock))
-        {
-            float round = 0.8f * rock.Round(s), far = round + Skirt;
-            for (int j = Mathf.Max(0, Mathf.CeilToInt((s.at.z - far + half) / step)); j <= Mathf.Min(n - 1, Mathf.FloorToInt((s.at.z + far + half) / step)); j++)
-                for (int i = Mathf.Max(0, Mathf.CeilToInt((s.at.x - far + half) / step)); i <= Mathf.Min(n - 1, Mathf.FloorToInt((s.at.x + far + half) / step)); i++)
-                {
-                    float off = new Vector2(i * step - half - s.at.x, j * step - half - s.at.z).magnitude - round;
-                    if (off < Skirt) bed[j * n + i] = Mathf.Max(bed[j * n + i], Mathf.Lerp(Awash, heights[j * n + i], Mathf.Clamp01(off / Skirt)));
-                }
-        }
+        foreach (var s in Blocks(rock)) Rise(bed, heights, n, step, half, s, 0.8f * rock.Round(s));
         return bed;
+    }
+
+    static float ToTheWall(float[] heights, int n, int k, int reach)
+    {
+        float near = float.MaxValue;
+        for (int b = -reach; b <= reach; b++)
+            for (int a = -reach; a <= reach; a++)
+                if (heights[k + b * n + a] > WallFrom) near = Mathf.Min(near, Mathf.Sqrt(a * a + b * b));
+        return near;
+    }
+
+    static void Rise(float[] bed, float[] heights, int n, float step, float half, DoorRockStone s, float round)
+    {
+        float far = round + Skirt;
+        for (int j = Mathf.Max(0, Mathf.CeilToInt((s.at.z - far + half) / step)); j <= Mathf.Min(n - 1, Mathf.FloorToInt((s.at.z + far + half) / step)); j++)
+            for (int i = Mathf.Max(0, Mathf.CeilToInt((s.at.x - far + half) / step)); i <= Mathf.Min(n - 1, Mathf.FloorToInt((s.at.x + far + half) / step)); i++)
+            {
+                float off = new Vector2(i * step - half - s.at.x, j * step - half - s.at.z).magnitude - round;
+                if (off < Skirt) bed[j * n + i] = Mathf.Max(bed[j * n + i], Mathf.Lerp(Awash, heights[j * n + i], Mathf.Clamp01(off / Skirt)));
+            }
     }
 
     static bool InTheSeaway(float x, float z) => x < SeawayTo && Mathf.Abs(z - RockColumns.North) < SeawayHalf;
 
-    public static IEnumerable<DoorRockStone> Blocks(DoorRock rock)
+    public static List<DoorRockStone> Blocks(DoorRock rock)
     {
+        var all = new List<DoorRockStone>();
         foreach (var s in rock.stones)
-            if (rock.Round(s) is var round && round > LeastRound && s.at.y - round < 0f && s.at.y + 0.6f * round > 0f) yield return s;
+            if (rock.Round(s) is var round && round > LeastRound && s.at.y - round < 0f && s.at.y + 0.6f * round > 0f) all.Add(s);
+        return all;
     }
 }

@@ -65,6 +65,11 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. `NoHeap` is a mark, not a height: never blend it (`LaidBetween`).
   Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (two headlands
   and seed 1 plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
+- **Cliffs in layers** (#1660, `-cliffs-in-layers` beside `-broken-cliffs`, both on for everybody, D66; `CliffLayersSwitch.On`): `StoneLayers` (which layer a place lies in, which column, block or plate, how far its
+  front stands back) by a `LayerPage`, one a kind of rock; `BrokenCliffs` asks it in place of the walls made beforehand when handed a page (`Laid`, `Front`, `LayerSlope`; only ever cuts
+  back, never past the old ground). Which island has which page: `../MadeIslands/CliffsKept.PageOf`; no page keeps the blocks. **Gotchas:** `../Land/Shaders/RockLayers.hlsl`
+  counts by the same sums: change both. `LayerBreak.Buttresses` (sandstone) has its joints through every layer (`ButtressAt`, clefts and geos only across the face, `BrokenCliffs.IntoTheFace`; soft beds and narrow clefts left out of the broad rock and painted there): what is thinner than `ThinnestFin` beside a cleft goes with it, or it hangs. What decides whether a whole block stands must not change within the block, or its overhang breaks into a comb. Proof `core/Tests.Landplan/StoneLayersTests`;
+  tool `core/Experiments/E1660Flows`; pages and pictures `docs/research/experiments/1660-every-cliff-in-flows/`.
 - **The worn gorge** (#203, behind `-worn-gorges`, off): `Gorge/`, a rock worked out as it is asked for and streamed as the cliffs are (`GorgeRock`, `IBrokenRock`); the bridge's rule
   `RopeBridge`. `GorgeWornTests` walks it from the sea to the bridge. **Gotchas:** only + - x / and roots in `GorgeSolid`; the deep pool lies under the bridge (`LowerHalf`), or who falls lands on
   stones; `Drawn` is the old cut's ground. `../../../../../docs/design/studies/worn-gorge/README.md`.

@@ -5,6 +5,24 @@ public readonly struct CliffLook
 {
     public readonly Vector4 old, dark, fresh, soft, turf;
 
+    public static CliffLook Of(LayerPage page, Color cliff, Color turf)
+    {
+        var plain = new CliffLook(cliff, turf);
+        if (page == null) return plain;
+        Vector3 At(Vector4 v) => new(v.x, v.y, v.z);
+        var old = Vector3.Lerp(At(plain.old), page.colour, page.own);
+        float bright = (old.x + old.y + old.z) / 3f;
+        return new CliffLook(old, old * 0.4f, Vector3.Lerp(old * 1.6f, new Vector3(1f, 0.96f, 0.88f) * (bright * 1.7f), 0.35f), page.softColour, page.turfToTheRim ? Growing(At(plain.turf)) : At(plain.turf));
+    }
+
+    static readonly Vector3 SaltGrass = new(0.15f, 0.135f, 0.06f);
+
+    static Vector3 Growing(Vector3 turf)
+    {
+        float most = Mathf.Max(turf.x, Mathf.Max(turf.y, turf.z)), least = Mathf.Min(turf.x, Mathf.Min(turf.y, turf.z));
+        return Vector3.Lerp(turf, SaltGrass, Mathf.Clamp01((least / Mathf.Max(most, 0.01f) - 0.6f) / 0.2f));
+    }
+
     public CliffLook(Color cliff, Color turf)
     {
         Vector3 c = Light(cliff), g = Light(turf);

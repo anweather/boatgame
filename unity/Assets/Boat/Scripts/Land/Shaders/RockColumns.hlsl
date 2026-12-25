@@ -293,21 +293,10 @@ ColumnHere ColumnAt(float3 world, float2 bent, float footprint)
     return c;
 }
 
-static const int Threads = 3;
-static const float4 ThreadAt[Threads] = { float4(-335.0, 131.0, -1.0, 0.0), float4(-330.0, -141.0, -1.0, 0.0), float4(-112.0, 226.0, 0.3, -0.954) };
-static const float2 ThreadFrom[Threads] = { float2(20.0, 152.0), float2(1.0, 140.0), float2(1.0, 145.0) };
-
+#ifndef BOAT_FALLS_CLOCK
+#define BOAT_FALLS_CLOCK
 float _FallsClock;
-
-float FlowWetted(float3 p, float footprint)
-{
-    int own = p.x > -200.0 ? 2 : p.z > 0.0 ? 0 : 1;
-    float2 off = p.xz - ThreadAt[own].xy, outward = ThreadAt[own].zw, to = ThreadFrom[own];
-    float aside = dot(off, float2(-outward.y, outward.x));
-    [branch] if (abs(aside) > 9.0 || abs(dot(off, outward)) > 60.0 || p.y < to.x || p.y > to.y + 3.0) return 0.0;
-    float ragged = RockNoise(float3(aside / 0.7, p.y / 11.0, own));
-    return smoothstep(to.y + 3.0, to.y - 4.0, p.y) * smoothstep(6.5, 0.8, abs(aside + 1.6 * sin(p.y / 47.0 + own)) + 1.4 * ragged);
-}
+#endif
 
 float ColumnPits(float3 p, float footprint)
 {

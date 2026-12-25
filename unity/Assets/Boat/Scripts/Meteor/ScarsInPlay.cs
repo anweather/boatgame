@@ -47,6 +47,7 @@ public class ScarsInPlay : MonoBehaviour
     void Look(Vector3 eye)
     {
         nextLook = GameClock.Time + LooksEvery;
+        var milk = default(Vector4);
         watch.Clear();
         on.Clear();
         ScarStones.Now(raised);
@@ -54,9 +55,16 @@ public class ScarsInPlay : MonoBehaviour
         foreach (var r in raised)
         {
             on[r.middle] = r;
-            foreach (var scar in r.rock.Scars) watch.Take(r.middle, scar, r.rock.TopAt, eye);
+            foreach (var scar in r.rock.Scars)
+            {
+                watch.Take(r.middle, scar, r.rock.TopAt, eye);
+                milk = MilkyFall.Nearer(milk, MilkyFall.Of(scar, r.middle, eye), eye);
+            }
         }
+        SeaMilk.Show(milk);
     }
+
+    void OnDisable() => SeaMilk.Show(default);
 
     float Stirred(Vector3 at)
     {

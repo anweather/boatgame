@@ -190,6 +190,7 @@ public sealed partial class Writer
 
     string PutElsewhere(IPropertyReferenceOperation p, string value)
     {
+        if (p.Instance != null && p.Property.Name == "Capacity" && Whose(p.Instance.Type) == "List") return Simple(p.Instance) ? value : $"({Expression(p.Instance)}, {value})";
         if (p.Arguments.Length != 1) return Say(p, p.Property.ToDisplayString());
         string at = Expression(p.Instance), by = Expression(p.Arguments[0].Value);
         return Whose(p.Instance.Type) switch

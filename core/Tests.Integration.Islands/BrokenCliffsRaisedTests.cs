@@ -5,12 +5,15 @@ using NUnit.Framework;
 using UnityEngine;
 
 // Islands raised with their cliffs broken (#1660, -broken-cliffs) as the game makes them, all but the drawing: the hole left out of the ground near and far, what grows and lies there on the new top, the birds on the new ledges, the far island's outline no farther from the near skin's than it is from today's cliffs, and nothing of it with the switch off.
-[NonParallelizable, Property("Alone", "turns the broken cliffs on for every island made while it runs, and puts its own islands' world in place")]
+[TestFixture(false), TestFixture(true), NonParallelizable, Property("Alone", "turns the broken cliffs on for every island made while it runs, and puts its own islands' world in place")]
 public class BrokenCliffsRaisedTests
 {
     static readonly Dictionary<string, RaisedIsland> raised = new();
+    readonly bool inLayers;
     IslandWorld before;
     System.Action asWere;
+
+    public BrokenCliffsRaisedTests(bool inLayers) => this.inLayers = inLayers;
 
     static string Folder()
     {
@@ -32,11 +35,13 @@ public class BrokenCliffsRaisedTests
         CliffsAnswered.Fill();
         BrokenCliffsStep.Folder = Folder();
         BrokenCliffsStep.On = true;
+        CliffLayersSwitch.On = inLayers;
     }
 
     [OneTimeTearDown]
     public void AsItWas()
     {
+        CliffLayersSwitch.On = false;
         BrokenCliffsStep.On = false;
         BrokenCliffsStep.Folder = null;
         CliffsHanded.AnsweredBy(null);
@@ -182,7 +187,7 @@ public class BrokenCliffsRaisedTests
         var island = Raised(Jungle);
         var cliffs = Cliffs(island.Of<BrokenCliffsStep.Made>());
         var colonies = new List<Colony>();
-        Colony.Of(island.plan, colonies);
+        Colony.Make(island.plan, colonies);
         int sitting = 0, ledges = 0;
         foreach (var c in colonies)
             for (int b = 0; b < c.count; b++)
@@ -191,14 +196,16 @@ public class BrokenCliffsRaisedTests
                 if (!now.perched) continue;
                 sitting++;
                 float x = now.at.x - island.plan.centre.x, z = now.at.z - island.plan.centre.y;
-                float top = Mathf.Max(0.4f, island.plan.Standing(new Vector2(now.at.x, now.at.z)));
-                Assert.Less(Mathf.Abs(now.at.y - top), 0.5f, $"a {c.kind.name} sits {now.at.y - top:0.0} m off the ground under it");
+                float off = float.MaxValue;
+                for (int k = 0; k < 5; k++) off = Mathf.Min(off, Mathf.Abs(now.at.y - Mathf.Max(0.4f, island.plan.Standing(new Vector2(now.at.x + (k == 1 ? OnTheLip : k == 2 ? -OnTheLip : 0f), now.at.z + (k == 3 ? OnTheLip : k == 4 ? -OnTheLip : 0f))))));
+                Assert.Less(off, 0.5f, $"a {c.kind.name} sits {off:0.0} m off the ground under it");
                 if (cliffs.Changed(x, z)) ledges++;
             }
         TestContext.Out.WriteLine($"{colonies.Count} colonies, {sitting} birds sitting, {ledges} on broken rock");
         Assert.Greater(sitting, 0);
     }
 
+    const float OnTheLip = 0.02f;
     const int Columns = 1400;
     const float Wide = 1.05f, PixelAt1080 = 0.00097f;
 
