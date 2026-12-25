@@ -727,7 +727,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   left (`BeachMarks`, in place of the wash lines); a broken scatter of weed, sticks, shells and husks (each piece its own, no mat, #1700) at `LandLook`'s high water and an older one 0.42 m
   above (`BeachWrack`; the plants' own weed pieces are then left out, `PlantsStep`); crab holes with their balls (`BeachCrabs`); still
   pools on a gentle beach (`pool` in `BeachAt`); the wet film mirroring the horizon's haze by bearing (`BeachMirror`). Under the water:
-  ripples, sea grass, coral heads with their shadow, the reef's colour broken into heads and sand (`BeachUnder`), and the sun's nets of light
+  ripples, sea grass, coral heads with their shadow, the reef's colour broken into heads and sand (`BeachUnder`), and the sun's nets of light (one tile over and over, so with the eye over 6 to 18 m they give way to soft uneven light of the same mean, 457)
   (`BeachNets`, on the effects' clock). Prints: hollows in the soft sand darker, `Footprint.shader`'s lit on their far wall. The sand's colour is
   the island's rock's (`Look/BeachSands`: coral, one low island in five pink, gold, lava; a generated island's leans to its cliffs), set
   by `GroundLookStep` only with the look on. The sea's half: `sea-and-waves.md`, "The shallows and the wash's lace". Pictures without Unity:
