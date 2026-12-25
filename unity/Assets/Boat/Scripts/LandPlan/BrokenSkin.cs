@@ -154,13 +154,10 @@ public sealed partial class BrokenSkin
                             (hits[count], slopes[count], _) = crossings[known];
                             count++;
                         }
-                    index[me] = at.Count;
-                    sides.Add(x == 0 || y == 0 || z == 0 || x == S - 2 || y == S - 2 || z == S - 2);
+                    bool side = x == 0 || y == 0 || z == 0 || x == S - 2 || y == S - 2 || z == S - 2;
                     var corner = new Vector3(ox + x, oy + y, oz + z) * cell;
                     var met = OnTheRim(hits, count, corner, Meet(hits, slopes, count, corner, cell), out bool rim);
-                    rims.Add(rim);
-                    farther.Add(!about);
-                    at.Add(new Vector3(Snap(met.x), Snap(met.y), Snap(met.z)));
+                    index[me] = Point(new Vector3(Snap(met.x), Snap(met.y), Snap(met.z)), side, rim, !about);
                 }
         for (int z = 1; z + 1 < S; z++)
             for (int x = 1; x + 1 < S; x++)
@@ -196,44 +193,15 @@ public sealed partial class BrokenSkin
         return any;
     }
 
-    void LetGo()
-    {
-        int n = at.Count;
-        var up = new int[n];
-        for (int k = 0; k < n; k++) up[k] = k;
-        int Root(int k)
-        {
-            while (up[k] != k) k = up[k] = up[up[k]];
-            return k;
-        }
-        for (int k = 0; k < tris.Count; k += 3)
-        {
-            int a = Root(tris[k]);
-            up[Root(tris[k + 1])] = a;
-            up[Root(tris[k + 2])] = a;
-        }
-        var held = new bool[n];
-        bool all = true;
-        for (int k = 0; k < n; k++) held[Root(k)] |= sides[k];
-        for (int k = 0; k < tris.Count && all; k += 3) all = held[Root(tris[k])];
-        if (all) return;
-        foreach (int k in OpenEdges(k => !held[Root(k)])) held[Root(k)] = true;
-        int kept = 0;
-        for (int f = 0; f < faces.Count; f++)
-        {
-            if (!held[Root(tris[3 * f])]) continue;
-            for (int c = 0; c < 3; c++) tris[3 * kept + c] = tris[3 * f + c];
-            faces[kept++] = faces[f];
-        }
-        tris.RemoveRange(3 * kept, tris.Count - 3 * kept);
-        faces.RemoveRange(kept, faces.Count - kept);
-    }
-
     static float Snap(float v) => Mathf.Floor(v * 256f + 0.5f) / 256f;
 
     void Quad(bool here, int a, int b, int c, int d, int edge)
     {
-        if (a < 0 || b < 0 || c < 0 || d < 0 || BesideTheHole(a, b, c, d)) return;
+        if (a < 0 || b < 0 || c < 0 || d < 0 || BesideTheHole(a, b, c, d))
+        {
+            LeaveOff(a, b, c, d);
+            return;
+        }
         var face = crossings[crossed[edge]].face;
         if (!here) (b, d) = (d, b);
         if ((at[a] - at[c]).sqrMagnitude <= (at[b] - at[d]).sqrMagnitude) (a, b, c, d) = (b, c, d, a);
@@ -243,7 +211,7 @@ public sealed partial class BrokenSkin
 
     void Three(int a, int b, int c, StoneFace face)
     {
-        if (Vector3.Cross(at[b] - at[a], at[c] - at[a]).sqrMagnitude < 1e-8f) return;
+        if (a == b || b == c || c == a || !(rims[a] && rims[b] && rims[c]) && Vector3.Cross(at[b] - at[a], at[c] - at[a]).sqrMagnitude < 1e-8f) return;
         tris.Add(a);
         tris.Add(b);
         tris.Add(c);

@@ -14,3 +14,4 @@ City/Game/NearIsleFar.cs reads itself from a file beside the game (WorkKept), an
 Net/TextPacked.cs packs a text with .NET's own deflate for the network, and a page has neither
 People/PeopleRead.cs reads the people's packed files, whose bytes PersonShape turns into numbers with BitConverter, and is asked by several workers at once
 ValleyChem/ValleyRest.cs asks the chemistry core (Chem.World), a package of its own that no page is given
+LandPlan/BrokenSkinRim.cs half of BrokenSkin, which asks BrokenCliffs: it hands back a ref (BrokenCliffs.cs, CellAt)

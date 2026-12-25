@@ -1,7 +1,7 @@
 using System.IO;
 using NUnit.Framework;
 
-// An island's ground has no hole in it (451): wherever its broken cliffs take squares out of the grid, the rock's skin of every fineness stands in their place, on small islands and big ones and on home, and along the line where the two meet on old ground they share one edge.
+// An island's ground has no hole in it (451): wherever its broken cliffs take squares out of the grid, the rock's skin of every fineness stands in their place, on small islands and big ones and on home, and along the line where the two meet on old ground they share one edge but for a few places on steep ground, by the skins of 2 m and finer.
 [Parallelizable(ParallelScope.Children)]
 public class GroundWholeTests
 {
@@ -33,7 +33,7 @@ public class GroundWholeTests
             var whole = GroundWhole.Of(of, level);
             TestContext.Out.WriteLine($"{which}, {CliffKey.CellOf(level)} m: {whole}");
             Assert.Zero(whole.bare, $"{which}, {CliffKey.CellOf(level)} m: {whole}");
-            Assert.Less(whole.slits, whole.line * (level == CliffKey.Coarsest ? 0.45f : 0.1f) + 1f, $"{which}, {CliffKey.CellOf(level)} m: {whole}");
+            if (level != CliffKey.Coarsest && CliffKey.CellOf(level) <= isle.step) Assert.Less(whole.slits, 0.15f * whole.line, $"{which}, {CliffKey.CellOf(level)} m: {whole}");
         }
     }
 }

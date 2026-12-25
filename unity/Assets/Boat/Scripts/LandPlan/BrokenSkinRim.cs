@@ -1,4 +1,4 @@
-// How the skin of an island's broken cliffs fills the squares left out of the ground's grid, to their very edge (451). A cell is made wherever one of its faces can lie over such a square, and a face that lies over none is left away; where the skin is the old ground still, the points along the hole's edge are put on that edge, at the grid's own corners where there is one, so the skin and the grid's ground share one line and nothing dark shows between them. A piece of skin that lies wholly inside its chunk is a stone in the air, and let go, only if it is closed all round: one with an open edge is ground, all of a small island's cliff at times.
+// How the skin of an island's broken cliffs fills the squares left out of the ground's grid, to their very edge (451). A cell is made wherever one of its faces can lie over such a square, and a face that lies over none is left away; where the skin is the old ground still, the points along the hole's edge are put on that edge, at the grid's own corners where there is one (by cells no wider than the grid's squares, and only so far as leaves the skin's chunks meeting), two cells put on one place sharing one point and a face with three points in a row kept though it has no width, for an edge left open there would be hung with a curtain, so the skin and the grid's ground share one line and nothing dark shows between them. A piece of skin that lies wholly inside its chunk is a stone in the air, and let go, only if no face beside it was left away for lying past the hole: one that ends there is ground, all of a small island's cliff at times.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -6,6 +6,25 @@ using UnityEngine;
 public sealed partial class BrokenSkin
 {
     readonly List<bool> rims = new(), farther = new();
+    readonly List<int> leftOff = new();
+
+    readonly Dictionary<Vector3, int> rimAt = new();
+
+    int Point(Vector3 p, bool side, bool rim, bool far)
+    {
+        if (rim && rimAt.TryGetValue(p, out int had))
+        {
+            sides[had] |= side;
+            farther[had] &= far;
+            return had;
+        }
+        if (rim) rimAt[p] = at.Count;
+        sides.Add(side);
+        rims.Add(rim);
+        farther.Add(far);
+        at.Add(p);
+        return at.Count - 1;
+    }
 
     bool BesideTheHole(int a, int b, int c, int d)
     {
@@ -20,20 +39,46 @@ public sealed partial class BrokenSkin
         return rims;
     }
 
-    List<int> OpenEdges(Func<int, bool> asked)
+    void LeaveOff(int a, int b, int c, int d)
     {
-        var open = new HashSet<(int, int)>();
-        for (int k = 0; k < tris.Count; k++)
-        {
-            int a = tris[k], b = tris[k - k % 3 + (k + 1) % 3];
-            if (asked(a) && !open.Remove((b, a))) open.Add((a, b));
-        }
-        var ends = new List<int>();
-        foreach (var (a, _) in open) ends.Add(a);
-        return ends;
+        foreach (int k in stackalloc[] { a, b, c, d })
+            if (k >= 0) leftOff.Add(k);
     }
 
-    const float AsDrawn = 0.12f;
+    void LetGo()
+    {
+        int n = at.Count;
+        var up = new int[n];
+        for (int k = 0; k < n; k++) up[k] = k;
+        int Root(int k)
+        {
+            while (up[k] != k) k = up[k] = up[up[k]];
+            return k;
+        }
+        for (int k = 0; k < tris.Count; k += 3)
+        {
+            int a = Root(tris[k]);
+            up[Root(tris[k + 1])] = a;
+            up[Root(tris[k + 2])] = a;
+        }
+        var held = new bool[n];
+        bool all = true;
+        for (int k = 0; k < n; k++) held[Root(k)] |= sides[k];
+        for (int k = 0; k < tris.Count && all; k += 3) all = held[Root(tris[k])];
+        if (all) return;
+        foreach (int k in leftOff) held[Root(k)] = true;
+        int kept = 0;
+        for (int f = 0; f < faces.Count; f++)
+        {
+            if (!held[Root(tris[3 * f])]) continue;
+            for (int c = 0; c < 3; c++) tris[3 * kept + c] = tris[3 * f + c];
+            faces[kept++] = faces[f];
+        }
+        tris.RemoveRange(3 * kept, tris.Count - 3 * kept);
+        faces.RemoveRange(kept, faces.Count - kept);
+    }
+
+    const float AsDrawn = 0.12f, MostMoved = 0.6f, WholeCell = 1.1f;
 
     bool OldGround(Span<Vector3> hits, int count)
     {
@@ -46,13 +91,17 @@ public sealed partial class BrokenSkin
     Vector3 OnTheRim(Span<Vector3> hits, int count, Vector3 corner, Vector3 met, out bool rim)
     {
         rim = false;
-        if (!Edge(corner, ref met) || !OldGround(hits, count)) return met;
-        float up = of.Drawn(met.x, met.z);
-        if (up < corner.y - 0.5f * cell || up > corner.y + 1.5f * cell) return met;
+        if (cell > of.step * WholeCell || !OldGround(hits, count)) return met;
+        var to = met;
+        bool edge = Edge(corner, ref to);
+        if (!edge && !BesideTheEdge(met)) return met;
+        to.y = of.Drawn(to.x, to.z);
+        if (Mathf.Abs(to.y - met.y) > MostMoved * cell) return met;
         rim = true;
-        met.y = up;
-        return met;
+        return to;
     }
+
+    bool BesideTheEdge(Vector3 p) => of.InHole(p.x, p.z) && !(of.InHole(p.x - cell, p.z) && of.InHole(p.x + cell, p.z) && of.InHole(p.x, p.z - cell) && of.InHole(p.x, p.z + cell));
 
     bool Edge(Vector3 corner, ref Vector3 met)
     {

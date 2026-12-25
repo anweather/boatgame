@@ -1,4 +1,4 @@
-// The worn gorge of a made island written for bench.mjs (#203, --gorge): its rock at the finenesses the eye would be shown, its turf, its water, its spray and its bridge.
+// The broken cliffs of a made island written for bench.mjs (--cliffs): their rock at the finenesses the eye would be shown, or no finer than BENCH_CLIFFS_AT, and their turf; and with --gorge the worn gorge's (#203), with its water, its spray and its bridge.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -22,6 +22,7 @@ public sealed class GorgeLaid
         this.folder = folder;
         this.island = island;
         var clock = System.Diagnostics.Stopwatch.StartNew();
+        if (rock == null) return;
         water = new GorgeWater(rock);
         System.Console.WriteLine($"gorge water {clock.Elapsed.TotalSeconds:0.0} s");
         things = new GorgeThings(rock);
@@ -31,13 +32,17 @@ public sealed class GorgeLaid
         Piece("mist", water.mist);
     }
 
-    public static GorgeLaid Of(string folder, RaisedIsland island) => island.Of<BrokenCliffsStep.Made>().rock is { } rock && JoinedRock.GorgeIn(rock) != null ? new GorgeLaid(folder, island, rock) : null;
+    static readonly int Coarsest = int.Parse(System.Environment.GetEnvironmentVariable("BENCH_CLIFFS_AT") ?? "-1");
+
+    public bool Any => rock != null;
+
+    public static GorgeLaid Of(string folder, RaisedIsland island) => island.Of<BrokenCliffsStep.Made>().rock is { } rock ? new GorgeLaid(folder, island, rock) : null;
 
     public string Globals()
     {
         var look = island.Of<BrokenCliffsStep.Made>().look;
         string V(Vector4 v) => $"[{v.x},{v.y},{v.z},{v.w}]";
-        return $"{{\"_RockOld\":{V(look.old)},\"_RockDark\":{V(look.dark)},\"_RockFresh\":{V(look.fresh)},\"_RockSoft\":{V(look.soft)},\"_RockTurf\":{V(look.turf)},{Hung()},\"_RockBand\":[0,1,0,0],\"_RockPlace\":[0,0,0,0],\"_FallsFoot\":[{water.foot.x},{water.foot.z},2.2,{water.foot.y}]}}";
+        return $"{{\"_RockOld\":{V(look.old)},\"_RockDark\":{V(look.dark)},\"_RockFresh\":{V(look.fresh)},\"_RockSoft\":{V(look.soft)},\"_RockTurf\":{V(look.turf)},{(rock == null ? "" : Hung() + ",")}\"_RockBand\":[0,1,0,0],\"_RockPlace\":[0,0,0,0],\"_FallsFoot\":[{(rock == null ? "0,0,0,0" : $"{water.foot.x},{water.foot.z},2.2,{water.foot.y}")}]}}";
     }
 
     string Hung()
@@ -78,7 +83,7 @@ public sealed class GorgeLaid
         void Down(CliffKey key)
         {
             var under = whole.Chunks.Under(key);
-            if (under.Length > 0 && whole.Chunks.Away(key, eye) < whole.Chunks.Within(under[0]))
+            if (under.Length > 0 && key.level != Coarsest && whole.Chunks.Away(key, eye) < whole.Chunks.Within(under[0]))
                 foreach (var u in under) Down(u);
             else shown.Add(key);
         }

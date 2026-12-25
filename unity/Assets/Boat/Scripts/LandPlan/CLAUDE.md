@@ -26,7 +26,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   (beds and cracks as a tree of cuts, each leaf a convex block), `WornRock`, `RockFalls`, `RockBreaking`, `RockSettling`, `RockSkin`
   (the drawn skin, scars flat, over any `IRockBody`), `RockColumns` (#1660: standing, fanned or rayed basalt columns in drums), `ConvexRock`, `RockClearance`, `RockNoise`; `docs/research/experiments/1661-cliffs-that-break/`.
 - **Broken cliffs** (#1660, behind `-broken-cliffs`, off; raised and drawn by `../Land/Raising/BrokenCliffsStep`): `BrokenCliffs` (from an island's drawn
-  grid, a set of walls and the kept rounds: the grid's `hole`, rock or air at any place, `Top`), `BrokenSkin` (the skin a chunk at a
+  grid, a set of walls and the kept rounds: the grid's `hole`, rock or air at any place, `Top`), `BrokenSkin` (with `BrokenSkinRim`, how it fills the squares left out to their very edge: `GroundWholeTests`, and `islands ground-whole` over any seeds, 451; the skin a chunk at a
   time at any grid, `FlatFaces` merging it), `CliffStones`, `WallPiece` and `WallSets` (`StreamingAssets/Cliffs/<rock>.walls`),
   `WallMaking` (makes a wall by the falling), `BrokenCliffsSwitch`. The height map never moves. **Gotchas:** the sums that decide rock or
   air use only + - x / and square roots, so every machine agrees; keep sines out of them. A change to them changes `KeptDigest` in
