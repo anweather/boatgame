@@ -1,0 +1,20 @@
+among NearPeople
+fly on
+at w:-3127,60,7007
+wait 45
+folk
+hour 23
+wait 8
+folk
+shot near23-over
+fly off
+by 0 1.6 20
+shot near23-0
+by 2 1.6 20
+shot near23-2
+by 4 1.6 20
+shot near23-4
+by 7 1.6 20
+shot near23-7
+by 10 1.6 20
+shot near23-10

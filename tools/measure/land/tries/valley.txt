@@ -1,0 +1,56 @@
+fly on
+at v:-1050,0,30
+wait 25
+at v:-1110,0
+say v -1110
+at v:-1105,0
+say v -1105
+at v:-1100,0
+say v -1100
+at v:-1095,0
+say v -1095
+at v:-1090,0
+say v -1090
+at v:-1085,0
+say v -1085
+at v:-1080,0
+say v -1080
+at v:-1075,0
+say v -1075
+at v:-1070,0
+say v -1070
+at v:-1065,0
+say v -1065
+at v:-1060,0
+say v -1060
+at v:-1055,0
+say v -1055
+at v:-1050,0
+say v -1050
+at v:-1045,0
+say v -1045
+at v:-1040,0
+say v -1040
+at v:-1035,0
+say v -1035
+at v:-1030,0
+say v -1030
+at v:-1025,0
+say v -1025
+at v:-1020,0
+say v -1020
+at v:-1015,0
+say v -1015
+at v:-1010,0
+say v -1010
+at v:-1005,0
+say v -1005
+at v:-1000,0
+say v -1000
+at v:-1060,0,14
+head 0 35
+film wash-high 30 1
+fly off
+at v:-1035,0
+head 300 12
+film wash-eye 24 1
