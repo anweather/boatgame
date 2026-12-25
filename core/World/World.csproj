@@ -1237,6 +1237,7 @@
     <Compile Include="$(Game)ValleyChem/ValleyCellLook.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
     <Compile Include="$(Game)ValleyChem/ValleyRest.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
     <Compile Include="$(Game)ValleyChem/CellWarmth.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)ValleyChem/CellWarp.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
     <Compile Include="$(Game)ValleyChem/GrassWater.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
     <Compile Include="$(Game)ValleyChem/GrassByHour.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
     <Compile Include="$(Game)ValleyChem/UphillFire.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />

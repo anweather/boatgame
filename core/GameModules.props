@@ -339,6 +339,7 @@
     <GameModuleFile Include="$(Game)LandPlan/WorkedLand.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WornRock.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)ValleyChem/CellWarmth.cs"                             Module="valleychem" />
+    <GameModuleFile Include="$(Game)ValleyChem/CellWarp.cs"                               Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/GrassByHour.cs"                            Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/GrassWater.cs"                             Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/UphillFire.cs"                             Module="valleychem" />
