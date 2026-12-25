@@ -309,7 +309,7 @@ Shader "Boat/Land"
             return lerp(earth, sand, sandy);
         }
 
-        static const float ReefWhole = 0.95;
+        static const float ReefWhole = 0.95, MudFrom = -0.35, RubbleFrom = 0.5;
         static float floorRavel = 0.0, floorSand = -1.0;
         static const float ScrubGentle = 0.93, ScrubSteep = 0.8, ScrubFrom = 45.0, ScrubWhole = 120.0, ScrubDark = 0.64, ScrubBright = 1.22;
 
@@ -497,7 +497,8 @@ Shader "Boat/Land"
                 float floorAway = length(input.fromEye);
                 float2 floorAt = qm;
                 float3 floorSide = float3(1.0, 0.0, 0.0), floorUp = float3(0.0, 0.0, 1.0);
-                bool bareSandHere = _MadeLook <= 0.0 && _FloorOpen.y <= 0.0 && _FloorOpen.z <= 0.0 && _TroddenWet.x <= 0.0 && input.color.b <= 0.0 && pathHere.mapped <= 0.0 && !any(village > 0.004)
+                bool floorStrewn = (_FloorOpen.y > 0.0 && p.y - _SeaLevel > MudFrom) || (_FloorOpen.z > 0.0 && p.y - _SeaLevel > RubbleFrom);
+                bool bareSandHere = _MadeLook <= 0.0 && !floorStrewn && _TroddenWet.x <= 0.0 && input.color.b <= 0.0 && pathHere.mapped <= 0.0 && !any(village > 0.004)
                     && GroundGreen(p.y, 1.0, rough, patchy) <= 0.0 && GroundBare(input.color.g, leastUpright, rough, p.y) <= 0.0;
                 [branch] if (floorAway < FloorTo && stone < 0.5 && _PathStonesHere < 0.5 && !bareSandHere)
                 {
@@ -563,7 +564,7 @@ Shader "Boat/Land"
                 bool beachHere = (_BeachLook.x > 0.0 || clearWater) && overSea < 6.0 && (clearWater || !under);
                 bool allBeach = beachHere && onlySand && (clearWater || _BeachLook.x >= 1.0);
                 #if defined(GROUND_UNDERFOOT)
-                bool floorOnSand = lerp(1.0 - green, madeSand, saturate(input.made.a)) < 1.0 || _FloorOpen.y > 0.0 || _FloorOpen.z > 0.0;
+                bool floorOnSand = lerp(1.0 - green, madeSand, saturate(input.made.a)) < 1.0 || floorStrewn;
                 allBeach = allBeach && !(floorSums.fade > 0.0 && floorOnSand);
                 #endif
 
@@ -756,8 +757,8 @@ Shader "Boat/Land"
                     float made = saturate(input.made.a), sandHere = lerp(1.0 - green, madeSand, made);
                     float path = saturate(worn - walkedOver), grown = (1.0 - worn) * (1.0 - bare * (1.0 - made)) * (1.0 - sandHere);
                     float mostSide = max(color.r, color.b), leafy = smoothstep(0.02, 0.16, (color.g - mostSide) / max(color.g, 0.01));
-                    float mud = (1.0 - worn) * sandHere * _FloorOpen.y * smoothstep(-0.35, 0.05, p.y - _SeaLevel),
-                        rubble = (1.0 - worn) * sandHere * _FloorOpen.z * smoothstep(0.5, 1.4, p.y - _SeaLevel);
+                    float mud = (1.0 - worn) * sandHere * _FloorOpen.y * smoothstep(MudFrom, 0.05, p.y - _SeaLevel),
+                        rubble = (1.0 - worn) * sandHere * _FloorOpen.z * smoothstep(RubbleFrom, 1.4, p.y - _SeaLevel);
                     half3 before = color;
                     [branch] if (grown > 0.01)
                     {
