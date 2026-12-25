@@ -36,6 +36,8 @@ public class LiveVillage
 
     public virtual void WeatherLaid() { }
 
+    public virtual void NightLaid() { }
+
     public virtual HomeStormDue Due => null;
 
     public const string Tells = "talking", Shows = "pointing the way";

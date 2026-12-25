@@ -14,3 +14,6 @@ City/Game/NearIsleFar.cs reads itself from a file beside the game (WorkKept), an
 Net/TextPacked.cs packs a text with .NET's own deflate for the network, and a page has neither
 People/PeopleRead.cs reads the people's packed files, whose bytes PersonShape turns into numbers with BitConverter, and is asked by several workers at once
 ValleyChem/ValleyRest.cs asks the chemistry core (Chem.World), a package of its own that no page is given
+City/Game/HomeNights.cs asks the home village for its ways (HomeVillageWalks), which are found with SortedSet and Enumerable, and its people for their day (HomeVillageAlive)
+City/Game/HomeEvenings.cs lays into those people's day (HomeVillageAlive) by the same ways
+City/Game/HomeIndoors.cs asks the village's plan for a home's things (HomeVillagePlan), which it finds with predicates over its lists

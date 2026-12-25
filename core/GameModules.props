@@ -92,6 +92,7 @@
     <GameModuleFile Include="$(Game)World/SeenFrame.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/ShadeThrown.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                 Module="world" />
+    <GameModuleFile Include="$(Game)World/Sleepers.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/SlowSun.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SolidFolk.cs"                                   Module="world" />
@@ -1884,8 +1885,11 @@
     <GameModuleFile Include="$(Game)City/Game/FireSung.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/GuestThings.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeCast.cs"                                Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HomeEvenings.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeGuests.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HomeIndoors.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeIslandGround.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HomeNights.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomePosts.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeStormComes.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeStormFolk.cs"                           Module="city" />

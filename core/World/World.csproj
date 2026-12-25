@@ -24,6 +24,7 @@
     <Compile Include="$(Game)Sea/Breakers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Seeded.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SolidFolk.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/Sleepers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FolkManners.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FacesNear.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SlowSun.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1068,6 +1069,9 @@
     <Compile Include="$(Game)City/Game/SlipWords.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/CapCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomePosts.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/HomeNights.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/HomeIndoors.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/HomeEvenings.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/ShowsTheWay.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/LiveVillage.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/NearCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

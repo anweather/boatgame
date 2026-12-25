@@ -13,6 +13,7 @@ public sealed class VillagerShown
     bool wet;
     readonly int seated;
     bool headless;
+    float stepped = float.NegativeInfinity;
 
     public const float EyeIn = 0.35f, EyeOut = 0.39f;
 
@@ -86,6 +87,8 @@ public sealed class VillagerShown
 
     public void Step(LiveNow now, float t, float dt, Vector3 player, bool hat, float? voice = null, WayAside aside = default, Vector3? child = null)
     {
+        if (now.Abed && now.share >= 1f && live.Now.Abed && t - stepped is >= 0f and < CrowdCost.AbedSteps) return;
+        stepped = t;
         if (!live.Step(now, t, dt, player, voice, aside, child)) return;
         if (wetColours != null && wet != now.wet)
         {

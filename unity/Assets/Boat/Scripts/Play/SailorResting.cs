@@ -66,6 +66,7 @@ public partial class Sailor
         othersFeet.Clear();
         foreach (var c in Crews.Shared)
             if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) othersFeet.Add(c.Feet);
+        Sleepers.Into(othersFeet);
         var eye = view.transform;
         var places = VillagePlaces;
         if (!RestingPlaces.Meets(places, eye.position, eye.forward, othersFeet, out var seat))

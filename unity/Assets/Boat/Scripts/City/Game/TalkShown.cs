@@ -188,7 +188,7 @@ public sealed class TalkShown
     {
         if (!n.seen) return TalkMood.Away;
         if (wet && n.walks) return TalkMood.Hurrying;
-        if (VillageLife.Does(n.act) == "dozing") return TalkMood.Asleep;
+        if (n.Abed || VillageLife.Does(n.act) == "dozing") return TalkMood.Asleep;
         if (child) return TalkMood.Child;
         if (Laden(n.act)) return TalkMood.Laden;
         return KeepsAt(n.act) ? TalkMood.Working : TalkMood.Free;

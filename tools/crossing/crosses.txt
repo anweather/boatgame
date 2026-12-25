@@ -764,6 +764,7 @@ World/Seeded.cs
 World/SeenFrame.cs
 World/ShadeThrown.cs
 World/SharedRoles.cs
+World/Sleepers.cs
 World/SmallLevels.cs
 World/SolidFolk.cs
 World/SongKept.cs

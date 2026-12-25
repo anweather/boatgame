@@ -101,6 +101,8 @@ public static class PersonThings
                 s.Tube(up * -0.02f, up * -0.13f, 0.004f, 0.004f, 5, dark);
                 s.Bowl(up * -0.3f, 0.05f, 0.062f, 0.13f, 8, glow, glow, glow, 0.95f);
                 return s.Tube(up * -0.17f, up * -0.13f, 0.068f, 0.02f, 8, dark);
+            case PersonThing.Blanket: return Blanket(s, 0f, 0.39f, 0.42f, 0.4f);
+            case PersonThing.BlanketOnTheSide: return Blanket(s, -0.1f, 0.56f, 0.64f, 0.52f);
             case PersonThing.Cup: return s.Bowl(up * -0.06f, 0.038f, 0.048f, 0.135f, 8, straw, dark, water, 0.8f);
             case PersonThing.Plate: return s.Tube(up * 0.008f, up * 0.014f, 0.115f, 0.125f, 8, leaf).Ball(new Vector3(0.02f, 0.025f, 0f), new Vector3(0.05f, 0.022f, 0.035f), food).Ball(new Vector3(-0.045f, 0.022f, 0.025f), new Vector3(0.03f, 0.018f, 0.03f), shell);
             case PersonThing.Basket:
@@ -280,6 +282,35 @@ public static class PersonThings
                 return (Palm(p, side, 0.013f), InFist(p, side));
             }
         }
+    }
+
+    public static PersonThing BlanketOver(PersonAct a) => a.hands == HandJob.None ? PersonThing.Blanket : PersonThing.BlanketOnTheSide;
+
+    public const float BlanketFrom = -0.36f, BlanketTo = 1f;
+
+    static HeldShape Blanket(HeldShape s, float middle, float low, float high, float half)
+    {
+        const int along = 9, across = 8;
+        Vector3 On(int i, int j)
+        {
+            float u = i / (float)along, v = j / (float)across * 2f - 1f;
+            float up = Mathf.Lerp(high, low, u), fold = 0.012f * Mathf.Sin(i * 2.1f + j * 1.7f), over = Mathf.Pow(Mathf.Max(0f, 1f - v * v), 0.4f);
+            return new Vector3(middle + v * half * (1f + 0.04f * Mathf.Sin(i * 1.9f)), 0.015f + up * over + (Mathf.Abs(v) < 1f ? fold : 0f), Mathf.Lerp(BlanketFrom, BlanketTo, u));
+        }
+        for (int i = 0; i < along; i++)
+            for (int j = 0; j < across; j++)
+            {
+                var colour = i == 0 ? sail : i % 3 == 0 ? clay : hemp;
+                s.Face(On(i, j), On(i + 1, j), On(i + 1, j + 1), colour);
+                s.Face(On(i, j), On(i + 1, j + 1), On(i, j + 1), colour);
+            }
+        for (int j = 0; j < across; j++)
+        {
+            Vector3 a = On(along, j), b = On(along, j + 1);
+            s.Face(a, new Vector3(a.x, 0.01f, a.z), new Vector3(b.x, 0.01f, b.z), hemp);
+            s.Face(a, new Vector3(b.x, 0.01f, b.z), b, hemp);
+        }
+        return s;
     }
 
     public static HeldShape NetOver(PersonPose p)
