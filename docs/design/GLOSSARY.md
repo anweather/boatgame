@@ -367,6 +367,12 @@ and the sailing word follows once in brackets.
   together, two of them rubbed, a piece in each hand, until they catch. Its glow is seen about 1.6 km by night, its smoke
   1.4 km by day, 2.2 km with weed thrown on, white where a village's is grey, so smoke still means a village (D16).
 
+**The pot** (the fire's), a **breath**, **grey**, **waking** a fire, **two sticks** (proposed)
+: The village's fire carried over the sea as embers in a clay pot (#1744, `-fire-in-a-pot`, off; `EmberPot`, `PotAboard`). A **breath** is the pot
+  held up close in both hands by somebody standing or sitting still, three seconds of it. Embers go **grey** when they want one, and somebody near says
+  so. **Waking** a fire is the minute and a half from a glow to the logs (`FirstFire`). **Two sticks** make a fire where there is none (`TwoSticks`):
+  rubbed fast enough they leave a coal in the dust, and a heap that smokes on by itself has one in it. Not the **ember pot** of the cap landing's rooms.
+
 **Beam**
 : A pole lashed across two hulls to hold them together (D9). Two canoes and
   two beams make a catamaran.

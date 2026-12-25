@@ -208,8 +208,11 @@ public sealed class NewHomeShown : MonoBehaviour
             (fireLight, flames, licks) = home.GatheringFire(transform, at, FireSize);
             fireAt = at;
         }
+        var wakes = play.Rising.Fire;
         bool lit = home.Lit || play.Rising.SmokeOverTheCamp;
         fireLight.enabled = lit;
+        if (wakes.step != FireStep.Whole || grew < 1f) Grows(wakes);
+        lit &= wakes.flame > 0f;
         foreach (var ps in new[] { flames, licks })
         {
             if (ps == null || lit == ps.isEmitting) continue;
@@ -217,15 +220,29 @@ public sealed class NewHomeShown : MonoBehaviour
             else ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
         Village.FireHeldElsewhere = all.gameObject.activeSelf;
-        if (!lit || !Village.FireHeldElsewhere)
+        if (!fireLight.enabled || !Village.FireHeldElsewhere)
         {
             if (Village.FireHeldElsewhere) FireLights.Drop(FireLights.VillageFire);
             return;
         }
         var how = BonfireLight.WholeGathering;
-        fireLight.intensity = FireSize * how.bright * VillageLights.Flicker((float)(GameClock.Now % 1000.0), 7);
-        FireLights.Hold(FireLights.VillageFire, fireLight.transform.position, how.reach * Mathf.Sqrt(FireSize), fireLight.color, FireSize * how.bright, how.wide);
+        fireLight.intensity = FireSize * how.bright * wakes.Light * VillageLights.Flicker((float)(GameClock.Now % 1000.0), 7);
+        FireLights.Hold(FireLights.VillageFire, fireLight.transform.position, how.reach * Mathf.Sqrt(FireSize * Mathf.Max(0.05f, wakes.burns)), fireLight.color, FireSize * how.bright * wakes.Light, how.wide);
         FireLights.ShadowFrom(FireLights.VillageFire, fireLight);
+    }
+
+    float grew = 1f;
+
+    void Grows(FireTold fire)
+    {
+        grew = fire.step == FireStep.Whole ? 1f : Mathf.Max(0.05f, fire.flame / FirstFire.High);
+        foreach (var ps in new[] { flames, licks })
+        {
+            if (ps == null) continue;
+            var main = ps.main;
+            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            ps.transform.localScale = Vector3.one * grew;
+        }
     }
 
     void Out()

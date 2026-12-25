@@ -28,6 +28,8 @@ public sealed class ShipScene : IScene
 
     readonly AboardScene folk;
 
+    public IEnumerable<(Vector3 at, float much, int frame)> Embers => folk == null ? Enumerable.Empty<(Vector3, float, int)>() : folk.embers;
+
     public Vector3 Rides(Vector3 p) => folk != null ? folk.Rides(p) : p;
 
     public ShipScene(string key, Vector3 eye, float hour = 12f, float[] seconds = null)
@@ -92,6 +94,7 @@ public sealed class ShipScene : IScene
         if (AboardScene.Moment(words) == null) foreach (string s in words) People(s);
         Peopled();
         if (AboardScene.Moment(words) is not { } moment) return;
+        if (moment == "pot") Lamps.RemoveAll(l => l.look is CityLooks.Ember or CityLooks.FireGlass);
         folk = new AboardScene(moment, hour, seconds ?? new[] { 0f }, eye);
         folk.Ground((look, colour) => Skin(look, "", colour, 0.05f));
         foreach (var m in Built) folk.Heel(m);

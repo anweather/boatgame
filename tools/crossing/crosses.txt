@@ -164,6 +164,7 @@ City/Game/NearDays.cs
 City/Game/NearTold.cs
 City/Game/NewHomeApart.cs
 City/Game/NewHomePosts.cs
+City/Game/PotTold.cs
 City/Game/ShoreLine.cs
 City/Game/ShowsTheWay.cs
 City/Game/SlipWords.cs
@@ -844,6 +845,7 @@ Land/CayTerns.cs
 Land/CayWreck.cs
 Land/DockDeck.cs
 Land/DockPlan.cs
+Land/EmberPot.cs
 Land/FloraStandShapes.cs
 Land/FlotsamFloat.cs
 Land/FootprintBook.cs
@@ -886,6 +888,7 @@ Land/ThatchShape.cs
 Land/Torches.cs
 Land/TowLine.cs
 Land/TubShape.cs
+Land/TwoSticks.cs
 Land/VillageHomes.cs
 Land/VillageLayout.cs
 Land/VillageLevels.cs
@@ -1522,6 +1525,7 @@ World/Finds.cs
 World/FireHeat.cs
 World/FireSong.cs
 World/FirstDayWaits.cs
+World/FirstFire.cs
 World/FolkManners.cs
 World/FrameShare.cs
 World/FrameTurn.cs

@@ -383,12 +383,12 @@ public static class HomeParts
 
     const int Tongues = 20;
 
-    public static void Fire(KitRecipe r, Vector3 at, float wide, int seed, bool burning = true, float flames = 1f)
+    public static void Fire(KitRecipe r, Vector3 at, float wide, int seed, bool burning = true, float flames = 1f, bool logs = true)
     {
         Boulders(r, s => at + Way(s / (wide * 0.5f) * Mathf.Rad2Deg) * (wide * 0.5f), Mathf.PI * wide * 0.98f, wide * 0.24f, seed, CityLooks.OldCoral);
         r.Begin(KitPart.Floor, CityLooks.Soot);
         r.Add(SolidShape.Dome, CityLooks.Soot, at + Vector3.up * 0.02f, new Vector3(wide * 0.86f, wide * 0.16f, wide * 0.86f), Quaternion.identity);
-        for (int k = 0; k < 6; k++)
+        for (int k = 0; k < 6 && logs; k++)
         {
             var way = Way(60f * k + 30f * U(seed, k, 7871));
             Bar(r, k % 2 == 0 ? CityLooks.Soot : CityLooks.TreeBark, at + way * (wide * 0.44f) + Vector3.up * 0.1f, at + way * 0.04f + Vector3.up * (wide * 0.34f), wide * 0.09f);
@@ -416,6 +416,36 @@ public static class HomeParts
             g.painted = null;
         }
         r.Glow(SolidShape.Round, CityLooks.HomeFlameHigh, at + Vector3.up * (wide * 0.6f + 0.55f), Vector3.one * (wide * 1.5f), Quaternion.identity);
+    }
+
+    public static void Wakes(KitRecipe r, Vector3 at, float wide, int seed, FireTold fire)
+    {
+        bool logs = fire.step >= FireStep.Logs;
+        Fire(r, at, wide, seed, false, logs: logs);
+        at += Vector3.up * (logs ? wide * 0.1f : wide * 0.16f - 0.06f);
+        r.Begin(KitPart.Beam, CityLooks.Drift);
+        for (int k = 0; k < 11; k++)
+        {
+            var way = Way(33f * k + 20f * U(seed, k, 7879));
+            float out_ = 0.13f + 0.05f * U(seed, k, 7880), high = 0.16f + 0.09f * U(seed, k, 7882);
+            Bar(r, k % 3 == 0 ? CityLooks.TreeBark : CityLooks.Drift, at + way * out_ + Vector3.up * 0.07f, at - way * 0.03f + Vector3.up * (0.09f + high), 0.013f);
+        }
+        if (fire.step < FireStep.Finger) r.Add(SolidShape.Dome, CityLooks.HomeStraw, at + Vector3.up * 0.08f, new Vector3(0.2f, 0.07f, 0.2f), Quaternion.identity);
+        if (fire.glow > 0f) r.Add(SolidShape.Dome, CityLooks.Ember, at + Vector3.up * 0.1f, new Vector3(0.09f + 0.3f * fire.burns, 0.05f + 0.05f * fire.glow, 0.09f + 0.3f * fire.burns), Quaternion.identity);
+        var g = new Grown(r);
+        int tongues = fire.flame <= 0f ? 0 : Mathf.Clamp(Mathf.RoundToInt(Tongues * fire.burns) + 3, 3, Tongues);
+        for (int k = 0; k < tongues; k++)
+        {
+            float a = 137f * k, out_ = Mathf.Min(wide * 0.058f, 0.03f + 0.1f * fire.burns) * Mathf.Sqrt(k), high = fire.flame * (0.55f + 0.45f * U(seed, k, 7873)) * (1.05f - 0.03f * k), fat = Mathf.Clamp(high * 0.13f, 0.008f, 0.08f);
+            var foot = at + Way(a) * out_ + Vector3.up * 0.09f;
+            var bend = Way(a + 70f + 60f * U(seed, k, 7877)) * (high * 0.12f);
+            var path = new Vector3[6];
+            for (int j = 0; j < 6; j++) path[j] = foot + Vector3.up * (high * j / 5f) - Way(a) * (out_ * 0.7f * j / 5f) + bend * (j / 5f * Mathf.Sin(0.88f * j + 2f * k));
+            g.painted = (i, j) => new Vector2(i / 5f + 0.21f * k, Mathf.Clamp(j - 1, 0, 5) / 5f * 0.97f + 0.015f);
+            g.Tube(path, t => fat * Mathf.Pow(1f - t, 0.75f) * (0.55f + 2.4f * t * (1f - t)) + 0.002f, 5, (_, _) => CityLooks.HomeFire);
+            g.painted = null;
+        }
+        if (fire.Light > 0f) r.Glow(SolidShape.Round, CityLooks.HomeFlameHigh, at + Vector3.up * (0.12f + 0.75f * fire.burns), Vector3.one * (wide * 1.5f * fire.Light), Quaternion.identity);
     }
 
     public static void Seat(KitRecipe r, Vector3 at, float turn, float half, float thick, int seed)

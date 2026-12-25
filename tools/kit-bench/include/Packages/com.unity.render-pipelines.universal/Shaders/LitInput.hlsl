@@ -253,6 +253,17 @@ Light GetMainLight(InputData i, half4 shadowMask, AmbientOcclusionFactor ao)
     return light;
 }
 
+Light GetMainLight()
+{
+    Light light;
+    light.direction = _BenchSunWay.xyz;
+    light.color = _BenchSunLight.rgb;
+    light.distanceAttenuation = 1.0;
+    light.shadowAttenuation = 1.0;
+    light.layerMask = (uint)_BenchSunLight.w;
+    return light;
+}
+
 half3 BenchAir(float3 way);
 
 half3 GlobalIllumination(BRDFData b, half3 bakedGI, half occlusion, half3 n, half3 toEye)

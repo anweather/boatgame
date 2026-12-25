@@ -100,10 +100,22 @@ public sealed class AboardShown : VillagePeople
             var n = alive.Local(i, told, ship, Now.Ground, world, hour, line, evening, out bool onDeck);
             local[i] = !n.seen ? Vector3.down * 1000f : onDeck ? n.at : ship.there ? ship.Local(n.at) : n.at;
         }
-        if (ship.there) alive.MakeRoom(told, ship, crew, local, dt);
+        if (ship.there) alive.MakeRoom(told, ship, crew, local, dt, Carries(told));
         hidden.Clear();
         Sound(told);
         Hear(told);
+    }
+
+    static int Carries(PeopleCarried told)
+    {
+        if (told.pot is not { WithTheCrew: true }) return -1;
+        int k = 0;
+        foreach (var c in SongInPlay.Crew())
+        {
+            if (c.id == told.pot.crew) return k;
+            k++;
+        }
+        return -1;
     }
 
     protected override LiveNow Stands(int person, LiveNow n)

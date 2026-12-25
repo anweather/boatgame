@@ -27,6 +27,8 @@ public sealed class WholeWay
     public int landings, singers;
     public float atSea = AtSea;
     public Func<int, bool> comes = _ => true;
+    public Action<WholeWay, PotSeen> crewDoes;
+    public double times = 1.0;
 
     readonly Vector3 pierAt;
     readonly Quaternion pierTurn;
@@ -136,6 +138,11 @@ public sealed class WholeWay
             s.raisedTo.Add(hands.Dequeue());
             nextHand = world + HandEvery;
         }
+        if (told.pot != null)
+        {
+            s.pot = new PotSeen { world = world, seconds = (float)(dt / times), hour = HourNow };
+            crewDoes?.Invoke(this, s.pot);
+        }
         var had = told.land;
         told.Step(s);
         if (told.land.there && (ground.landed == null || had.shore != told.land.shore))
@@ -148,6 +155,7 @@ public sealed class WholeWay
             deeds.Land(world, told.Handed);
             landings++;
         }
+        if (told.pot?.Kindles(deeds.FirstLanding, deeds.fireBy, deeds.fireAt, told, s.pot) is { } kindled) deeds.Lights(kindled.at, kindled.by);
         if (double.IsInfinity(sails) && hands.Count == 0 && told.Count(CarriedAt.Boarding) == 0 && told.Count(CarriedAt.Aboard) > 0 && world > nextHand) sails = world + 5.0;
         if (keeps) kept.Add((world, told.Text(), deeds.Text, alive.sway.Kept()));
         Lives();

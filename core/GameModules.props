@@ -45,6 +45,7 @@
     <GameModuleFile Include="$(Game)World/FireHeat.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/FireSong.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/FirstDayWaits.cs"                               Module="world" />
+    <GameModuleFile Include="$(Game)World/FirstFire.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/FolkManners.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/FrameShare.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/FrameTurn.cs"                                   Module="world" />
@@ -1745,6 +1746,7 @@
     <GameModuleFile Include="$(Game)Land/DockDeck.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/DockPlan.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/DoorFar.cs"                                      Module="land" />
+    <GameModuleFile Include="$(Game)Land/EmberPot.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Flax.cs"                                         Module="land" />
     <GameModuleFile Include="$(Game)Land/FloraStandShapes.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/FlotsamFloat.cs"                                 Module="land" />
@@ -1815,6 +1817,7 @@
     <GameModuleFile Include="$(Game)Land/Torches.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/TowLine.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/TubShape.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/TwoSticks.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageHomes.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageLayout.cs"                                Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageLevels.cs"                                Module="land" />
@@ -2069,6 +2072,8 @@
     <GameModuleFile Include="$(Game)City/Game/NewHomePosts.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PeopleCarried.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PlaceWords.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/PotAboard.cs"                               Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/PotTold.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShoreLine.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShowsTheWay.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/SingersAlive.cs"                            Module="city" />
