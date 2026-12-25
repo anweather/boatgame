@@ -56,36 +56,6 @@ public class IslandFarTests
     }
 
     [Test]
-    public void TheWoodedSlopesOfHomeHoldTogether()
-    {
-        bool was = IslandWorld.Current.Options.homePlanted;
-        ForestFar.Shape s;
-        try
-        {
-            IslandWorld.Current.PlantHome(true);
-            s = IslandFar.Make(Plan(true), Plan(true).Palms(Seed));
-        }
-        finally
-        {
-            IslandWorld.Current.PlantHome(was);
-        }
-        double shine = 0.0, turn = 0.0;
-        int pairs = 0;
-        for (int k = 0; k + 1 < s.verts.Length; k++)
-        {
-            if (k % s.n == s.n - 1 || s.verts[k].y < 30f || s.verts[k + 1].y < 30f) continue;
-            float here = s.colors[k].g, next = s.colors[k + 1].g;
-            shine += Mathf.Abs(here - next) / Mathf.Max(here, next);
-            turn += Mathf.Acos(Mathf.Clamp(Vector3.Dot(s.normals[k], s.normals[k + 1]), -1f, 1f)) * Mathf.Rad2Deg;
-            pairs++;
-        }
-        TestContext.Out?.WriteLine($"from a point to the next: {shine / pairs:0.000} of its colour, {turn / pairs:0.0} degrees");
-        Assert.That(pairs, Is.GreaterThan(10000));
-        Assert.That(shine / pairs, Is.LessThan(0.1), "the colour's step, a share of it");
-        Assert.That(turn / pairs, Is.LessThan(8.0), "degrees the light's way turns");
-    }
-
-    [Test]
     public void TheSameEveryRun()
     {
         var a = Shape(true).shape;

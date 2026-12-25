@@ -20,3 +20,4 @@ City/Game/HomeIndoors.cs asks the village's plan for a home's things (HomeVillag
 City/Game/HomeHeadRoom.cs reads the meshes a village is drawn by (KitMesh), kept by thread, on which the turner falls over
 LandPlan/BrokenSkinRim.cs half of BrokenSkin, which asks BrokenCliffs: it hands back a ref (BrokenCliffs.cs, CellAt)
 LandPlan/IsleFileBeaches.cs half of IsleFileGround, which reads its header with a Regex (IsleFileGround.cs)
+Land/HomeFar.cs asks home's own plan for its walk and its palms (HomeWalk, HomesPalms), whose lists are searched with predicates and whose workers wait for one another (Lazy)

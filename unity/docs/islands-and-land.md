@@ -501,13 +501,20 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `IslandFar.Make(plan, palms)` (plain C#, in the core) makes each far shape on `ForestFar.Lay`'s grid (shared with
   the forest island; 4 m here): the ground with each palm's crown (`PalmGroves`) laid over it as high as its top,
   coloured pale sand at the shore, green to dry gold-green inland, grey rock, the palms dark green; only dry land is
-  drawn (`DryFrom`, 0.1 m), so a shallow flat does not show as a sand streak. The grown home's wooded slopes (455): their light and
-  colour are mingled over `ForestFar.MingledOver` (12 m) from `MingledFrom` up, and the ground between the trees is green
-  (`Slopes`), or each crown on the 4 m grid is a dark block with a streak under it; the heights, and so the outline, are as they were. Seed 1: home 5,990 triangles (240 palms),
+  drawn (`DryFrom`, 0.1 m), so a shallow flat does not show as a sand streak. Seed 1: home 5,990 triangles (240 palms),
   the wreck island 726 (10 palms). The palms, the huts and the dock take the same air (F08, `AiredLit.hlsl`).
   `IslandFarTests` (core). Pictures: `node tools/views/sky.mjs <folder> tools/views/far/far-islands-views.txt` (from the raft's eye, 2
   m up: the crossing's middle and further out, looking home and at the forest island, dry, damp and rain; narrow crops
   at the waterline; either side of the hand-over; a small cay from 1.5 to 6 km; either side of the forest island's).
+- **Home from afar is home from near (457, `Land/HomeFar`, handed to the far view by `FarStep` as `IslandFar.Own`).** The far shape of the grown
+  home keeps its points and triangles, but each point has the ground's own colour, by `Land.shader`'s own sums said again in `HomeGroundFar`
+  (`HomeFarTests` holds the lines they were taken from), and beside it (`Shape.leaves`, `Shape.shares`, the mesh's third and fourth coordinates) the
+  colour of the trees that still stand at 2 km (`IslandPlantShapes.LevelsOf(kind).far`), their area from the side (`CrownSide`) and so the share of
+  the ground they hide on that slope, how grassy it is and how much of the sky the crowns keep off it. `FarIsland.shader` lights the two apart, at
+  the points: the crowns as round things, the ground by its slope, and a low sun through both (`LeafLight.hlsl`, `LowSun.hlsl`). The fall is white points.
+  A made island's turf is marked too (`HomeFar.Made`), so it no longer stands black before a low sun; its trees are still not on its far shape.
+  After a change to the ground's colours, the trees or the light: `node tools/ashore-bench/far-near.mjs <folder>` (a minute and a half) sets the two
+  against each other from 2.2 km off home's middle, in three lights from two sides, and fails when they part.
 - **How far things are drawn (B168; GLOSSARY: far shape, hand-over).** One place for the world's distances, `Reach`
   (plain C#, in the core): the earth's radius, the sea's least reach (`SeaReach`, 6 km; its mesh goes on past the horizon, `SeaRings.ReachFor`), where far shapes are
   drawn nearer (`DrawnAt`, 7 km; their bounds from `BoundsShrunkFrom`, 6.5 km), each island's hand-over from itself to

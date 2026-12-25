@@ -5,8 +5,7 @@ using UnityEngine;
 public static class IslandFar
 {
     public const float Step = 4f, CrownDip = 2.5f, Canopied = 2f, LowestCrown = 2.5f, DryFrom = 0.1f;
-    public static readonly Color Sand = new(0.62f, 0.56f, 0.42f), Grass = new(0.16f, 0.26f, 0.09f), Dry = new(0.36f, 0.35f, 0.18f), Rock = new(0.3f, 0.29f, 0.26f), Palms = new(0.06f, 0.12f, 0.035f), PalmsLit = new(0.1f, 0.18f, 0.05f), Slopes = new(0.11f, 0.15f, 0.03f), SlopesLit = new(0.2f, 0.24f, 0.06f), SlopesRock = new(0.17f, 0.15f, 0.08f);
-    public const float SteepFrom = 0.62f, SteepWhole = 0.42f;
+    public static readonly Color Sand = new(0.62f, 0.56f, 0.42f), Grass = new(0.16f, 0.26f, 0.09f), Dry = new(0.36f, 0.35f, 0.18f), Rock = new(0.3f, 0.29f, 0.26f), Palms = new(0.06f, 0.12f, 0.035f), PalmsLit = new(0.1f, 0.18f, 0.05f);
 
     public delegate ForestFar.Shape Remade(IslandSeen plan, ForestFar.Shape shape);
 
@@ -51,7 +50,6 @@ public static class IslandFar
         float mottle = ForestFar.Mottle(plan.seed, local.x, local.z);
         if (top > ground + Canopied) return Color.Lerp(Palms, PalmsLit, mottle);
         if (plan.Made) return plan.MadeFar(new Vector2(local.x, local.z), 0.92f + 0.16f * mottle);
-        if (plan.Grown && ground >= ForestFar.MingledFrom && ashore >= 6f) return Color.Lerp(Color.Lerp(Slopes, SlopesLit, mottle), SlopesRock, Mathf.InverseLerp(SteepFrom, SteepWhole, up));
         if (rock > 0.3f) return Rock;
         if (ground < 1.6f || ashore < 6f) return Sand;
         float dry = Mathf.Clamp01((ground - 6f) / 18f + (1f - up) * 1.5f);

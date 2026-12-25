@@ -220,7 +220,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   if (!maps._PathNear) maps._PathNear = 'white';
   if (!maps._VillageGround) maps._VillageGround = 'black';
   seq.lines.push('mesh ground ground.bin ground-tris.bin 3,3,4,4,4,4');
-  if (scene.farCount) seq.lines.push('mesh far far.bin far-tris.bin 3,3,4,4,3');
+  if (scene.farCount) seq.lines.push('mesh far far.bin far-tris.bin 3,3,4,4,3,3,3');
   for (const s of scene.shapes) seq.lines.push(`mesh shape${s.id} shape-${s.id}.bin shape-${s.id}-tris.bin 3,3,4,4,4`);
   for (const b of scene.beasts) seq.lines.push(`mesh beast${b} beast-${b}.bin beast-${b}-tris.bin 3,3,4,4,4,4`);
   if (scene.marksCount) seq.lines.push('mesh marks marks.bin marks-tris.bin 3,3,4,2,2,3');
@@ -286,7 +286,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     seq.step('sky', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', wipe: [['lit', [0, 0, 0, 1]], ['deep', [0, 0, 0, 0]]] });
     seq.step('sea', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}sea`, count: e.sea } });
     if (!e.far) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', count: scene.groundCount } });
-    if (e.far && scene.farCount) seq.step('far', reflects, { globals: { ...eye, _FarLeft: 1, _Pull: 0, _StillWas: 0, ...o.sets }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'far', count: scene.farCount } });
+    if (e.far && scene.farCount && !e.name.startsWith('midnone')) seq.step('far', reflects, { globals: { ...eye, _FarLeft: 1, _Pull: 0, _StillWas: 0, ...o.sets }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'far', count: scene.farCount } });
     if (scene.gorge && !e.far) seq.step('things', reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
     for (const g of rocks) {
       if (g.rock) seq.step(scene.gorge ? 'gorge' : 'cliff', reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });

@@ -8,7 +8,17 @@ using UnityEngine;
 
 public static class HomeScene
 {
-    public static bool FromFar(IslandPlan plan, Vector3 eye, string name) => !Asked(name, "near") && (Asked(name, "far") || new Vector2(eye.x, eye.z).magnitude > plan.half * 2f);
+    public static bool FromFar(IslandPlan plan, Vector3 eye, string name) => plan.Grown == null ? Mid(name) && !Asked(name, "midnear") : !Asked(name, "near") && !Asked(name, "midnear") && (Asked(name, "far") || Asked(name, "midfar") || Asked(name, "midnone") || new Vector2(eye.x, eye.z).magnitude > plan.half * 2f);
+
+    public static bool Mid(string name) => Asked(name, "midnear") || Asked(name, "midfar") || Asked(name, "midnone");
+
+    public static (Vector3, Vector3) MidEye(string name, Vector2 from)
+    {
+        var v = name.TrimStart("midnearfo".ToCharArray()).Split('@').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+        float turn = (v.Length > 1 ? v[1] : 0f) * Mathf.Deg2Rad;
+        var way = new Vector2(from.x * Mathf.Cos(turn) + from.y * Mathf.Sin(turn), from.y * Mathf.Cos(turn) - from.x * Mathf.Sin(turn));
+        return (new Vector3(way.x * v[0], v.Length > 2 ? v[2] : 2.2f, way.y * v[0]), new Vector3(0f, 90f, 0f));
+    }
 
     static bool Asked(string name, string word) => name.StartsWith(word, StringComparison.Ordinal) && name.Length > word.Length && char.IsDigit(name[word.Length]);
 
@@ -170,15 +180,19 @@ public static class HomeScene
         stands.Add(stand);
     }
 
-    static int Far(string folder, IslandPlan plan, int seed)
+    public static int Far(string folder, IslandPlan plan, int seed)
     {
+        IslandFar.Own = HomeFar.Of;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         var far = IslandFar.For(new IslandSeen(plan), seed);
+        Console.WriteLine($"far shape {far.Packed().verts.Length} points, {far.tris.Length / 3} triangles, {clock.ElapsedMilliseconds} ms");
         var corners = new List<float>();
         for (int k = 0; k < far.verts.Length; k++)
         {
             Vector3 p = far.verts[k], n = far.normals[k];
             var c = far.colors[k];
-            corners.AddRange(new[] { p.x, p.y, p.z, n.x, n.y, n.z, c.r, c.g, c.b, c.a, 0f, 0f, 0f, 0f, 0f, 1f, 0f });
+            Vector3 leaf = far.leaves?[k] ?? Vector3.zero, shares = far.shares?[k] ?? Vector3.zero;
+            corners.AddRange(new[] { p.x, p.y, p.z, n.x, n.y, n.z, c.r, c.g, c.b, c.a, 0f, 0f, 0f, 0f, 0f, 1f, 0f, leaf.x, leaf.y, leaf.z, shares.x, shares.y, shares.z });
         }
         Bytes.Write(Path.Combine(folder, "far.bin"), corners);
         Bytes.Write(Path.Combine(folder, "far-tris.bin"), new List<int>(far.tris));
@@ -220,6 +234,7 @@ public static class HomeScene
             var p = dock + out2 * away;
             return (new Vector3(p.x, 2.2f, p.y), new Vector3(village.x - (away > 300f ? 250f : 40f), away > 2000f ? 120f : away > 300f ? 60f : 11f, village.y));
         }
+        if (Mid(name)) return MidEye(name, out2);
         var walk = new HomeWalk(plan, p => plan.Height(plan.centre + p));
         var home = plan.planted?.home;
         if (home == null)

@@ -20,6 +20,8 @@ Shader "Boat/Far Island"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
+        #include "../../World/Shaders/LowSun.hlsl"
+        #include "../../World/Shaders/LeafLight.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
 
         float _SeaLevel;
@@ -69,6 +71,8 @@ Shader "Boat/Far Island"
                 half4 color : COLOR;
                 float4 was : TEXCOORD0;
                 float3 wasNormal : TEXCOORD1;
+                float3 leaf : TEXCOORD2;
+                float3 shares : TEXCOORD3;
             };
 
             struct Varyings
@@ -77,7 +81,28 @@ Shader "Boat/Far Island"
                 float3 normalWS : TEXCOORD0;
                 half4 color : COLOR;
                 float3 trueWS : TEXCOORD1;
+                half3 sunToo : TEXCOORD2;
+                half3 skyToo : TEXCOORD3;
             };
+
+            static const float CrownSunEven = 0.254, CrownSunUp = 0.152, CrownSunToward = 0.325, CrownNormalUp = 0.86, CrownSky = 0.92, CrownLets = 0.7, CrownOpen = 0.55, GrassLets = 0.5;
+
+            void LitAsNear(float3 trueWS, float3 n, half3 ground, half3 leaf, float3 shares, out half3 sunToo, out half3 skyToo)
+            {
+                Light light = GetMainLight();
+                float3 view = normalize(_WorldSpaceCameraPos - trueWS);
+                float crownSun = saturate(CrownSunEven + CrownSunUp * light.direction.y + CrownSunToward * dot(view, light.direction));
+                float3 crownNormal = normalize(view + float3(0.0, CrownNormalUp, 0.0));
+                half3 bare = ground * (1.0 - shares.x);
+                sunToo = light.color * (leaf * (crownSun * shares.x) + bare * LowSunGrazing(n, light.direction));
+                skyToo = SampleSH(crownNormal) * leaf * (CrownSky * shares.x) - SampleSH(n) * bare * shares.z;
+                if (LeafLit() && LeafSeen(view, light.direction))
+                {
+                    half3 dark = half3(0.0, 0.0, 0.0);
+                    sunToo += LeafThrough(leaf, light.color, dark, view, view, light.direction, CrownLets * CrownOpen, 1.0) * shares.x
+                        + LeafThrough(ground, light.color, dark, view, view, light.direction, GrassLets * shares.y, 1.0) * (1.0 - shares.x);
+                }
+            }
 
             Varyings Vert(Attributes input)
             {
@@ -87,6 +112,13 @@ Shader "Boat/Far Island"
                 o.positionCS = PulledClip(w);
                 o.normalWS = TransformObjectToWorldNormal(lerp(input.normalOS, input.wasNormal, _StillWas));
                 o.color = half4(lerp(input.color.rgb, input.was.yzw, _StillWas), input.color.a);
+                o.sunToo = half3(0.0, 0.0, 0.0);
+                o.skyToo = half3(0.0, 0.0, 0.0);
+                if (input.shares.x + input.shares.y + input.shares.z > 0.0)
+                {
+                    LitAsNear(w, normalize(o.normalWS), o.color.rgb, input.leaf, input.shares, o.sunToo, o.skyToo);
+                    o.color.rgb *= 1.0 - input.shares.x;
+                }
                 return o;
             }
 
@@ -101,7 +133,7 @@ Shader "Boat/Far Island"
                 Light light = GetMainLight();
                 float sunHere = CloudShadow(input.trueWS.xz);
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * sunHere) + SampleSH(n);
-                return half4(AiredToward(DulledFar(input.color.rgb * lit, input.trueWS, 1.0 - input.color.a), input.trueWS), _FarLeft);
+                return half4(AiredToward(DulledFar(input.color.rgb * lit + input.sunToo * sunHere + input.skyToo, input.trueWS, 1.0 - input.color.a), input.trueWS), _FarLeft);
             }
             ENDHLSL
         }

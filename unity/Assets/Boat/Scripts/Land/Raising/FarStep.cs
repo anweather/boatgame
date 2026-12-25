@@ -6,7 +6,7 @@ public sealed class FarStep : RaisingStep
 
     public override void Begin(Islands islands)
     {
-        IslandFar.Own = DoorFar.Of;
+        IslandFar.Own = (plan, shape) => HomeFar.Of(plan, DoorFar.Of(plan, shape));
         var go = islands.gameObject;
         if (go.GetComponent<ForestBeacon>() == null) go.AddComponent<ForestBeacon>().hideFlags = HideFlags.DontSave;
         if (go.GetComponent<FarShapes>() == null) go.AddComponent<FarShapes>().hideFlags = HideFlags.DontSave;
