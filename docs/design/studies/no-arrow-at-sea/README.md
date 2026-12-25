@@ -51,7 +51,7 @@ This is imagined, from the rules and the sums. Nobody has played it.
 | **The pole star** | yes: within 0.4 degrees of north, as high as the latitude, all night | yes, in a clear night | the heading exactly; how far north or south, half a degree being 0.6 km north of home and 2.1 km south |
 | **The belts' wind** | mostly: from 70 or 250 degrees, two thirds of the wind outside a storm; weak at a belt's edge | yes, on the sail | the heading to some 20 degrees; that it turns right round says you have crossed into the next belt (belts of 16 to 22 km) |
 | **The swell** | with the wind that raised it; a storm's comes from the storm | yes, felt by night too | the heading to about 6 degrees, once checked by sun or star |
-| **An island's cloud** | yes: it stands still while others drift; 9:30 to 19:30 | yes, 1.7 to 2.8 km wide, from 24 km, whole at 18 | the best sign of land not in sight. Only the four nearest islands' are drawn, none in a storm |
+| **An island's cloud** | yes: it stands still while others drift; 9:30 to 19:30 | yes, over an island truly high or wide, from 24 km, whole at 18 | the best sign of land not in sight. Only the four nearest islands' are drawn, none in a storm |
 | **Birds at evening** | yes, they fly home | hardly: drawn within 1.5 km, and they fish about 1 km out | almost nothing: the island is in sight long before |
 | **Smoke** | yes, over homes that are there | from 3 km | that people live there, not the way |
 | **Lights** | yes | a village's fire 2.7 km; a city from 12 km | the one sign of the night, and few islands have it |
@@ -89,6 +89,9 @@ of it and running down it):
 through. The exception is the raft over 120 km, 2% of passages, up to 22 minutes, in the open ocean by day. **The sign to
 make stronger is the island's cloud:** drawn from 30 km instead of about 21, the longest falls to 2 minutes. The number is
 `SkyFigures.LandCloudsGather`. I have not changed it: it is the sky's own, for everybody, and needs to be seen.
+**Since 2026-12-25 only islands over 150 m high or 600 m round have a cloud** (the user: one over a small island looks weird), a fifth of them.
+The longest spell with nothing to try grows from 10 to 31 minutes of play for the raft over 80 km, from 39 to 63 over 120 km, and from 11 to 23 for the
+ship over 120 km; over ten minutes now 18 in 100 of the raft's 120 km passages, 4 before ([numbers.md](numbers.md), last table). Nothing was made stronger for it.
 **At the helm, unhurried,** a night with nothing to try lasts up to 14 minutes. That is over the ten; sitting down is the answer to it.
 
 ## For two
