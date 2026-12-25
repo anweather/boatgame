@@ -19,6 +19,13 @@ float Scattered(float2 at)
     return ((w >> 22u) ^ w) * (1.0 / 4294967296.0);
 }
 
+static const float4 BrightestKept = float4(1000.0, 1000.0, 1000.0, 1.0);
+
+float4 Sound(float4 c)
+{
+    return any((asuint(c) & 0x7f800000u) == 0x7f800000u) ? float4(0.0, 0.0, 0.0, 1.0) : clamp(c, 0.0, BrightestKept);
+}
+
 float3 TracedRay(float2 block, out float2 whole, out float jitter)
 {
     whole = block * _CloudSparse.z + _CloudSparse.xy;
@@ -47,7 +54,7 @@ float4 CloudsTraced(float2 block, out float seen)
         clouds = BeforeStormsAfar(clouds, d, sun, air, over.deck);
     }
     seen = CloudSeenAt * 0.001;
-    return clouds;
+    return Sound(clouds);
 }
 
 float LowSunRaysTraced(float2 block)

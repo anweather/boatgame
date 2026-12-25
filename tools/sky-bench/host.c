@@ -6,7 +6,7 @@
 
 #define MOST_IMAGES 2000
 #define MOST_PASSES 65536
-#define MOST_STEPS_A_SUBMIT 512
+#define MOST_STEPS_A_SUBMIT 64
 #define MOST_BINDS 48
 #define MOST_OUTPUTS 4
 #define MOST_PIPELINES 64
@@ -490,7 +490,7 @@ static void ReadManifest(void)
             if (imageCount == MOST_IMAGES) Refuse("too many images", line);
             Image *t = &images[imageCount++];
             memset(t, 0, sizeof *t);
-            char wrap[16] = "clamp", filter[16] = "linear";
+            char wrap[16] = "clamp", filter[16] = "linear", kept[16] = "whole";
             if (!strcmp(kind, "tex"))
             {
                 if (sscanf(line, "%*s %63s %u %u %u %u %u %u %15s %15s %255s", t->name, &t->dims, &t->width, &t->height, &t->depth, &t->mips, &t->channels, wrap, filter, t->file) != 10)
@@ -504,7 +504,9 @@ static void ReadManifest(void)
             }
             else
             {
-                if (sscanf(line, "%*s %63s %u %u %u %15s %15s", t->name, &t->width, &t->height, &t->channels, wrap, filter) < 4) Refuse("bad line", line);
+                if (sscanf(line, "%*s %63s %u %u %u %15s %15s %15s", t->name, &t->width, &t->height, &t->channels, wrap, filter, kept) < 4) Refuse("bad line", line);
+                t->half = !strcmp(kept, "half");
+                if (t->half && t->channels != 2 && t->channels != 4) Refuse("only two or four channels are kept in half floats", line);
                 t->dims = 2;
                 t->depth = 1;
                 t->mips = 1;

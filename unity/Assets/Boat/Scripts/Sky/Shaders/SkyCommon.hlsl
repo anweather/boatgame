@@ -1405,7 +1405,7 @@ bool RainMayLand(float3 p)
 }
 
 static const int RainAskedEach = 4;
-static const float RainAskedMip = 4.0, RainAskedEdge = 0.06;
+static const float RainAskedMip = 4.0, RainAskedEdge = 0.06, RainLevel = 0.001, RainFarthest = 50000.0;
 
 bool NoRainRound(float2 xz)
 {
@@ -1414,15 +1414,15 @@ bool NoRainRound(float2 xz)
         && SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, RainAskedMip).b <= 0.0;
 }
 
-float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
+float4 RainWithin(float3 d, float jitter, float from, float upto, int steps, float3 air)
 {
     float3 sun = normalize(_SunDirection);
     float mu = dot(d, sun);
     float3 camera = _WorldSpaceCameraPos;
     float3 fall = _RainFall.y < -0.1 ? _RainFall.xyz : float3(0.0, -8.0, 0.0);
     float2 slant = fall.xz / -fall.y;
-    float ds = upto / steps;
-    float t = ds * jitter;
+    float ds = (upto - from) / steps;
+    float t = from + ds * jitter;
     float transmit = 1.0;
     float3 light = 0.0;
     bool inRain = false, dry = false;
@@ -1478,7 +1478,11 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
 
 float4 Rain(float3 d, float jitter, float3 air)
 {
-    return RainWithin(d, jitter, d.y > 0.001 ? min((_CloudBase - _WorldSpaceCameraPos.y) / d.y, 50000.0) : 50000.0, 24, air);
+    float under = _CloudBase - _WorldSpaceCameraPos.y, toBase = min(abs(under) / max(abs(d.y), RainLevel), RainFarthest);
+    float from = under >= 0.0 ? 0.0 : d.y < 0.0 ? toBase : RainFarthest, upto = under >= 0.0 && d.y > RainLevel ? toBase : RainFarthest;
+    float4 rain = float4(0.0, 0.0, 0.0, 1.0);
+    [branch] if (upto > from) rain = RainWithin(d, jitter, from, upto, 24, air);
+    return rain;
 }
 
 static const float CirrusHeight = 11500.0;
