@@ -1487,6 +1487,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/SeaWavesSideBySide.cs"      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/BeachLook.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Breakers.cs"                                      Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/CurrentFelt.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/FarWaves.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/FoamTorn.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/OpenSea.cs"                                       Module="sea" />
@@ -1621,6 +1622,7 @@
     <GameModuleFile Include="$(Game)Land/BeachFire.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/BuildingPatches.cs"                              Module="land" />
     <GameModuleFile Include="$(Game)Land/CanoeBuild.cs"                                   Module="land" />
+    <GameModuleFile Include="$(Game)Land/CarriedInSight.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/CastawayPlaces.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/CayCamp.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/CayLaid.cs"                                      Module="land" />
@@ -2024,6 +2026,7 @@
     <GameModuleFile Include="$(Game)Play/OwnDive.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnDuck.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnFall.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OwnHands.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnHang.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnRest.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnRungs.cs"                                     Module="player" />
@@ -2038,6 +2041,7 @@
     <GameModuleFile Include="$(Game)Play/SailorIntent.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/SailorStates.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/SailorSums.cs"                                   Module="player" />
+    <GameModuleFile Include="$(Game)Play/SandHandLaid.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/ScriptedIntent.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/SitAsked.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/SitTogether.cs"                                  Module="player" />

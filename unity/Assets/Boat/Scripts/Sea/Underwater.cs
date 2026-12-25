@@ -25,7 +25,8 @@ public class Underwater : MonoBehaviour, IEyeInWater
 
     Material material, speckMaterial;
     GameObject ball;
-    ParticleSystem bubbles, drift;
+    ParticleSystem bubbles, drift, bits;
+    ParticleSystem.Particle[] afloat = new ParticleSystem.Particle[CurrentFelt.BitsMost];
     float breathIn, was;
     uint scatter = 3141592653u;
 
@@ -67,6 +68,7 @@ public class Underwater : MonoBehaviour, IEyeInWater
             speckMaterial = new Material(specks) { hideFlags = HideFlags.DontSave };
             bubbles = Make("Bubbles", 400, -0.35f);
             drift = Make("Specks adrift", 300, 0f);
+            bits = Make("Foam a current carries", CurrentFelt.BitsMost, 0f);
         }
     }
 
@@ -76,7 +78,7 @@ public class Underwater : MonoBehaviour, IEyeInWater
         if (Instance == this) Instance = null;
         if (ReferenceEquals(FarFaces.Water, this)) FarFaces.Water = null;
         if (ball != null) Destroy(ball);
-        foreach (var ps in new[] { bubbles, drift })
+        foreach (var ps in new[] { bubbles, drift, bits })
             if (ps != null) Destroy(ps.gameObject);
         if (material != null) Destroy(material);
         if (speckMaterial != null) Destroy(speckMaterial);
@@ -124,6 +126,8 @@ public class Underwater : MonoBehaviour, IEyeInWater
         using var cost = Cost.Of("Underwater.LateUpdate");
         var sailor = SeaFaces.Mine;
         var cam = Camera.main;
+        carried = SeaFaces.Gone(sailor) || cam == null || !OwnEyes(cam.transform.position, sailor) ? Vector3.zero : sailor.CarriedBy;
+        CarriedFoam(cam);
         if (UnderwaterClear.Shown > 0f)
         {
             Clear(cam);
@@ -160,6 +164,25 @@ public class Underwater : MonoBehaviour, IEyeInWater
         Adrift(eye, under, dim, dt);
     }
 
+    Vector3 carried;
+
+    void CarriedFoam(Camera cam)
+    {
+        if (bits == null) return;
+        var sea = SeaInScene.Handed;
+        int wanted = cam != null && sea.Here ? CurrentFelt.Bits(carried) : 0, now = bits.particleCount;
+        if (wanted == 0 && now == 0) return;
+        for (int i = 0; i < Mathf.Min(wanted - now, 2); i++)
+            Speck(bits, CurrentFelt.BitAt(cam.transform.position, cam.transform.forward, carried, Next(), Next()), CurrentFelt.Speck(carried), CurrentFelt.BitsLast * (0.6f + 0.4f * Next()), 0.03f + 0.05f * Next(), 0.75f);
+        now = bits.GetParticles(afloat);
+        for (int i = 0; i < now; i++)
+        {
+            var at = afloat[i].position;
+            afloat[i].position = new Vector3(at.x, sea.HeightAt(at) + 0.01f, at.z);
+        }
+        bits.SetParticles(afloat, now);
+    }
+
     void Adrift(Transform eye, float under, float dim, float dt)
     {
         if (bubbles == null) return;
@@ -185,8 +208,8 @@ public class Underwater : MonoBehaviour, IEyeInWater
                 new Vector3(Next() - 0.5f, 0.4f, Next() - 0.5f) * 0.3f, 5f + 4f * Next(), UnderTeal.BubbleLeast + UnderTeal.BubbleSpread * Next(), 0.6f);
         int short_ = Mathf.RoundToInt(Mathf.Lerp(160, UnderTeal.Specks, teal)) - drift.particleCount;
         for (int i = 0; i < Mathf.Min(short_, 12); i++)
-            Speck(drift, eye.position + new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 16f + eye.forward * 3f,
-                new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 0.06f, 4f + 5f * Next(), 0.012f + 0.02f * Next(), Mathf.Lerp(0.22f, UnderTeal.SpeckAlpha, teal) * dim + 0.05f);
+            Speck(drift, eye.position + new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 16f + eye.forward * 3f - CurrentFelt.Speck(carried) * 2f,
+                CurrentFelt.Speck(carried) + new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 0.06f, 4f + 5f * Next(), 0.012f + 0.02f * Next(), Mathf.Lerp(0.22f, UnderTeal.SpeckAlpha, teal) * dim + 0.05f);
     }
 
     public static (UnderwaterClear.Water water, UnderwaterClear.Line line) LineFor(Camera cam)
@@ -272,11 +295,11 @@ public class Underwater : MonoBehaviour, IEyeInWater
     void Streaked(float teal)
     {
         var draw = drift.GetComponent<ParticleSystemRenderer>();
-        var mode = teal > 0f ? ParticleSystemRenderMode.Stretch : ParticleSystemRenderMode.Billboard;
-        if (draw.renderMode == mode) return;
-        draw.renderMode = mode;
+        var mode = teal > 0f || CurrentFelt.Share(carried) > 0f ? ParticleSystemRenderMode.Stretch : ParticleSystemRenderMode.Billboard;
+        if (draw.renderMode != mode) draw.renderMode = mode;
+        if (mode == ParticleSystemRenderMode.Billboard) return;
         draw.velocityScale = 0f;
-        draw.lengthScale = UnderTeal.StreakLength;
+        draw.lengthScale = teal > 0f ? UnderTeal.StreakLength : Mathf.Lerp(1f, CurrentFelt.StreakLength, CurrentFelt.Share(carried));
     }
 
     public const float OwnEyesWithin = 2.5f;

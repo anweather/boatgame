@@ -35,6 +35,8 @@ public static class FingerSums
 
     public static Quaternion Turned(Hand h, Vector3 fingers, Vector3 palm) => Quaternion.LookRotation(fingers, palm) * Quaternion.Inverse(Quaternion.LookRotation(h.fingers, h.palm));
 
+    public static Quaternion Straight(Hand h, int finger, int joint) => finger == 0 ? Quaternion.identity : Quaternion.FromToRotation(h.at[finger, joint + 1] - h.at[finger, joint], h.fingers + (h.at[finger, 0] - h.at[2, 0]).normalized * 0.12f);
+
     public static Quaternion OnBar(Hand h, Vector3 forearm, Vector3 bar, Vector3 palmToward)
     {
         var out_ = forearm - bar * Vector3.Dot(forearm, bar);

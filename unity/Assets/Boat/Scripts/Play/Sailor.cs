@@ -340,7 +340,24 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public bool AimsAtSomething => TieAt.HasValue || LookingAt != null || CouldHelp != null || LooseAt.HasValue || CouldBoard != null;
 
-    Vector3? FreeHand(int i, Vector3 eyes, Quaternion body, Quaternion look) => robot != null ? FreeHands.Hand(FreeArms.Of(i), i, robot.Shoulder(i, eyes, body), body, look, robot.ArmLength(i) * 0.95f) : null;
+    Vector3? FreeHand(int i, Vector3 eyes, Quaternion body, Quaternion look)
+    {
+        if (robot == null) return null;
+        var pose = FreeArms.Of(i);
+        float reach = robot.ArmLength(i) * 0.95f;
+        robot.Gestures(i, pose, body, look, SeesOwnHands);
+        if (!SeesOwnHands || OwnHands.Seen(pose, i, eyes, look, reach) is not { } arm) return FreeHands.Hand(pose, i, robot.Shoulder(i, eyes, body), body, look, reach);
+        robot.ReachesFrom(i, arm.shoulder);
+        return arm.hand;
+    }
+
+    bool SeesOwnHands => !Settings.ThirdPerson;
+
+    Vector3 OwnReach(int i, Vector3 eyes, Quaternion body, Vector3 on)
+    {
+        if (SeesOwnHands && robot != null && Carrying != (int)LooseKind.Log) robot.ReachesFrom(i, OwnHands.Shoulder(ShoulderOf(eyes, body, i), on, robot.ArmLength(i) * 0.95f));
+        return on;
+    }
 
     public const float TouchIn = SailorSums.TouchIn, TouchOut = SailorSums.TouchOut;
     Transform touchOn;

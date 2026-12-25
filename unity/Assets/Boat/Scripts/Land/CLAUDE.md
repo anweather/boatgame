@@ -540,6 +540,7 @@ A thing is one of:
 - stood (a torch: in a holder on the dock's head or the rack by the fire,
   a slot, or in the ground or upright on a deck).
 
+**To its own carrier a thing is higher and farther forward (453, `CarriedInSight`, `OwnHandsTests`):** its near end and the hand on it are in a level picture; everybody else sees it where it was. A log stays low for both (the user likes it). A thing taken comes from where it lay in 0.35 s. In third person the others' place is used.
 The hands on what they carry (B217): every loose thing is carried within the arms' reach (`LooseThings.Carry`:
 `PartCarried`, a log or the mast across in front at the chest; `OneCarried`, a one-handed thing at the side,
 `TorchCarried` a torch's head up ahead; the village's new mast as a part), and each holding hand goes on it at the

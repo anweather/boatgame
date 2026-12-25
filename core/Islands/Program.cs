@@ -86,6 +86,9 @@ public static class Program
         if (what == "flora") return FloraTool.Run(args);
         if (what == "sizes") return SizesTool.Run(args);
         if (what == "home-island") return HomeIslandTool.Run(args);
+        if (what == "sleepers") return SleepersTool.Run(args);
+        if (what == "current") return CurrentTool.Run(args);
+        if (what == "hands") return HandsTool.Run(args);
         if (what == "home-places") return HomePlacesTool.Run(args);
         if (what == "legend") return LegendTool.Run(args);
         if (what == "citytable")

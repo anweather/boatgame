@@ -163,11 +163,12 @@ public partial class RobotBody
 
     Transform Bone(string name) => animator.GetBoneTransform((HumanBodyBones)System.Enum.Parse(typeof(HumanBodyBones), name));
 
-    FingerSums.Shut ShutOn(int i)
+    FingerSums.Shut ShutOn(int i) => ShutOn(i, grasped[i].round, grasped[i].kind == Grasp.Kind.Round);
+
+    FingerSums.Shut ShutOn(int i, float round, bool ball)
     {
-        var g = grasped[i];
-        int key = Mathf.RoundToInt(g.round * 1000f) * 2 + (g.kind == Grasp.Kind.Round ? 1 : 0);
-        if (!shut[i].TryGetValue(key, out var s)) shut[i][key] = s = FingerSums.Close(handShape[i], g.round, g.kind == Grasp.Kind.Round);
+        int key = Mathf.RoundToInt(round * 1000f) * 2 + (ball ? 1 : 0);
+        if (!shut[i].TryGetValue(key, out var s)) shut[i][key] = s = FingerSums.Close(handShape[i], round, ball);
         return s;
     }
 
@@ -220,7 +221,13 @@ public partial class RobotBody
         for (int i = 0; i < 2; i++)
         {
             if (handShape[i] == null) continue;
-            closed[i] = PlayerFigures.Closing(closed[i], grasped[i].Holds, GameClock.Step);
+            bool gesturing = gestures[i].on;
+            closed[i] = PlayerFigures.Closing(closed[i], grasped[i].Holds || gesturing, GameClock.Step);
+            if (gesturing)
+            {
+                FingersOfGesture(i, closed[i]);
+                continue;
+            }
             if (grasped[i].Holds) shutNow[i] = ShutOn(i);
             if (closed[i] <= 0f || shutNow[i] == null) continue;
             for (int f = 0; f < FingerSums.Fingers; f++)

@@ -111,6 +111,7 @@ public partial class Sailor
         float depth = water - ground;
         var now = OwnSwim.Judges(Numbers, own, water, ground, InAir && at.y > ground + 0.25f || GameClock.Time - settledAt > 0.25f, dt);
         settledAt = GameClock.Time;
+        if (!Swimming) CarriedBy = Vector3.zero;
         SettledDepth = own.settledWater - ground;
         if (now != OwnSwim.Now.AsBefore)
         {
@@ -265,7 +266,7 @@ public partial class Sailor
         bool dived = Under > 0.05f;
         float sway = Swimming ? SailorSums.Afloat(dived, stroke) + own.eyesOff : OwnWalk.Eyes(Numbers, own) + own.eyesOff;
         var head = ClearOfHulls(transform.position + Vector3.up * (standHeight - lowered + sway) + headBack);
-        var facing = Quaternion.Euler(pitch, yaw, SailorSums.Roll(Flying, flyBank, Swimming, stroke));
+        var facing = Quaternion.Euler(pitch, yaw, SailorSums.Roll(Flying, flyBank, Swimming, stroke) + (Swimming ? CurrentFelt.Tips(CarriedBy, yaw) : 0f));
         view.transform.SetPositionAndRotation(head, facing);
         if (restFov > 0f) view.fieldOfView = SailorDeeds.Widened(view.fieldOfView, restFov, Flying ? Flight.Widen(flyBoost) : 0f, GameClock.Step);
         var turned = Quaternion.Euler(0f, yaw, 0f);
@@ -288,11 +289,11 @@ public partial class Sailor
     Vector3? HeldAfoot(int i, Vector3 head, Quaternion turned)
     {
         var on = HeldOn(i, head, turned);
-        if (on.HasValue && robot != null) robot.GraspsLoose(i, LooseThings.Me, LooseGrips.From(ShoulderOf(head, turned, i), turned), on.Value);
+        if (on.HasValue && robot != null) robot.GraspsLoose(i, LooseThings.Me, TakesFrom(i, head, turned), on.Value);
         return on;
     }
 
-    Vector3? GripAfoot(int i, Vector3 head, Quaternion turned) => HeaveHand(i) ?? (Digging ? sandAt[i] : HangingOn != null && held[i]
+    Vector3? GripAfoot(int i, Vector3 head, Quaternion turned) => HeaveHand(i) ?? (Digging ? DigsAt(i, head) : HangingOn != null && held[i]
         ? SailorDeeds.HangHand(HangingOn.transform.TransformPoint(HangAt), turned, i)
         : Swimming ? null : PurseHeld(i, head, Quaternion.Euler(0f, Body, 0f)) ?? HeldAfoot(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f)));
 

@@ -133,8 +133,10 @@ public partial class Sailor
     {
         var things = LooseThings.Instance;
         if (things == null) return null;
-        return things.HandOn(LooseThings.Me, i, LooseGrips.From(ShoulderOf(eyes, body, i), body), out var on) ? on : null;
+        return things.HandOn(LooseThings.Me, i, TakesFrom(i, eyes, body), out var on) ? OwnReach(i, eyes, body, on) : null;
     }
+
+    Vector3 TakesFrom(int i, Vector3 eyes, Quaternion body) => (SeesOwnHands ? LooseThings.Instance.OwnHandFrom(i, eyes, body) : null) ?? LooseGrips.From(ShoulderOf(eyes, body, i), body);
 
     void CarryNow(Vector3 eyes, Quaternion look)
     {

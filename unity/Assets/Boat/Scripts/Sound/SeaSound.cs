@@ -12,7 +12,7 @@ public class SeaSound : MonoBehaviour
     public const float WindFloor = SeaRecipes.WindFloor, WindTop = SeaRecipes.WindTop, WashFloor = SeaRecipes.WashFloor, AshoreShare = SeaRecipes.AshoreShare;
     public const float FlyingFloor = SeaRecipes.FlyingFloor, FlyingTop = SeaRecipes.FlyingTop, RoarTop = SeaRecipes.RoarTop;
 
-    Voice wind, wash, hull, rain, rainHeavy, motor, creak, roar;
+    Voice wind, wash, hull, rain, rainHeavy, motor, creak, roar, past;
     AudioClip landing;
     Vector3 eyeBefore;
     bool had, byEar;
@@ -43,6 +43,7 @@ public class SeaSound : MonoBehaviour
         motor = Voices.Loop("Motor", Noise.Loop(SeaRecipes.Motor), transform, false);
         creak = Voices.Loop("Creak", Noise.Loop(SeaRecipes.CreakPlayed), transform, false);
         roar = Voices.Loop("Whirlpool", Noise.Loop(SeaRecipes.Whirlpool), transform, true, HeardFrom.FullWithin, HeardFrom.Gone);
+        past = Voices.Loop("Hull", Noise.Loop(SeaRecipes.HullPlayed), transform, true, HeardFrom.FullWithin, HeardFrom.Gone);
         landing = Noise.Once(SeaRecipes.Landing);
     }
 
@@ -54,15 +55,17 @@ public class SeaSound : MonoBehaviour
         rain.bed = rainHeavy.bed = AllRound.Rain;
         motor = Voices.Loop("Motor", null, transform, false);
         roar = Voices.Loop("Whirlpool", null, transform, true);
+        past = Voices.Loop("Hull", null, transform, true);
         LoopsHeld.Into(rain, RecordedParts.RainLight, RecordedParts.Folder, 21);
         LoopsHeld.Into(rainHeavy, RecordedParts.RainHeavy, RecordedParts.Folder, 22);
         LoopsHeld.Into(motor, SeaRecipes.Motor, 23);
         LoopsHeld.Into(roar, SeaRecipes.Whirlpool, 24);
+        LoopsHeld.Into(past, SeaRecipes.HullPlayed, 25);
     }
 
     void OnDisable()
     {
-        foreach (var v in new[] { wind, wash, hull, rain, rainHeavy, motor, creak, roar })
+        foreach (var v in new[] { wind, wash, hull, rain, rainHeavy, motor, creak, roar, past })
             if (v != null)
             {
                 if (v.source != null && v.source.clip != null) Destroy(v.source.clip);
@@ -131,6 +134,9 @@ public class SeaSound : MonoBehaviour
         float heard = sea.whirlpools.Heard(new Vector2(eye.x, eye.z), GameClock.World, out var roaring);
         if (heard > 0f) (roar.source.transform.position, roar.source.spatialBlend) = HeardFrom.Round(eye, new Vector3(roaring.x, sea.level, roaring.y), Whirlpool.Core);
         Set(roar, heard * RoarTop, 0.75f + 0.3f * heard, dt);
+        var carried = me != null ? me.CarriedBy : Vector3.zero;
+        (past.source.transform.position, past.source.spatialBlend) = (CurrentFelt.From(eye, carried), 1f);
+        Set(past, CurrentFelt.Loud(carried), 0.7f + 0.3f * CurrentFelt.Share(carried), dt);
         float falling = sky != null ? Mathf.Max(sky.Here.Rain, sky.Here.rainSheet) : 0f;
         Set(rain, SeaRecipes.RainLightLoud(falling) * SeaRecipes.GustShare(gust) * shelter, 1f, dt);
         if (rainHeavy != null) Set(rainHeavy, SeaRecipes.RainHeavyLoud(falling) * SeaRecipes.GustShare(gust) * shelter, 1f, dt);

@@ -227,6 +227,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   up as any rest does. A `REST took the <kind>` line in the log.
 - **Shoving a boat (B187):** on foot, wading or ashore with nothing carried, walking into a boat's hull leans on it and
   shoves it the way you walk (`Sailor.ShoveBoat`, `Shoving`; `../Boats/CLAUDE.md`, "Aground and off again").
+- **Feeling a current (453, `Sea/CurrentFelt`, plain; `CurrentFeltTests`):** `Sailor.CarriedBy` is how fast the water takes a swimmer, a wave's to and fro eased
+  away. By it the specks under water and foam on it run past the way the current goes (`Underwater`), the view tips up to 6 degrees that way (`PlaceAfoot`) and water is
+  heard at the ear it comes from (`SeaSound`). From 0.12 m/s, whole at 0.7. Nobody is moved by it. Seen: `islands current <out.png>`.
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),
   hanging on to a boat's side and hauling aboard, pulled aboard by a crew mate
   (`NetSailor.PullAboard`), stepping or diving off.
@@ -451,6 +454,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   reads both wrists. Holding, rowing, climbing and steering were already a hand to each trigger; the bumpers do nothing there. The bumpers
   still trim the sail at the helm (`Helm`), where the hands are full.
 
+- **One's own hands in one's own picture (453, `OwnHands`, plain; `RobotBodyGestures`; `OwnHandsTests`):** the body stands 0.26 m behind the eyes, so an
+  arm held out from it ended under the picture. In first person alone the shoulder is brought forward (at most about 0.6 m, out of the picture): the pointing arm lies along the
+  look beside and under the middle, a raised hand at the side, one held out aside at the edge; `FreeHands.Hand` is still what others see. For all eyes the pointing
+  hand has its finger out and the raised one is open (`OwnHands.Turned`, `Out`). One's own hand goes to a thing and back in 0.18 s. Pictures and shares: `islands hands <folder>`,
+  `docs/research/looks/hands-one-can-see/`.
+- **Hands at the sand (453, `SandHandLaid`, plain):** open, the palm lies flat over the place worked; shut, it curls and comes up 7.5 cm. The digging (`SandHands`) is as it was.
 - **A hand to what it pushes (C66, `Sailor.Touch`, on `IHere`):** a thing pushed by a hand (the city's door leaves) asks
   for the hand that closed to go to the point it touched, on its transform, for a time: the hand eases out from the
   body over `TouchIn`, follows that point (at most the arm's reach from the shoulder) and eases back over `TouchOut`;

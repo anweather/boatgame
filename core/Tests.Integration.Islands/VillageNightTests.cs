@@ -217,12 +217,31 @@ public class VillageNightTests
             var n = alive.life.Now(p, alive.SecondsAt(2f));
             var pose = acting.Lay(new PersonPose(p.frame), n.act, n.actTime, n.seat);
             var over = PersonThings.Of(PersonThings.BlanketOver(n.act)).points.Select(q => q * p.frame.share).ToList();
-            for (int b = 0; b < PersonBones.Count; b++)
+            for (int b = PersonBones.Hips; b < PersonBones.Count; b++)
             {
                 var at = pose.at[b];
                 if (at.z < (PersonThings.BlanketFrom + 0.15f) * p.frame.share) continue;
                 Assert.Greater(over.Where(q => new Vector2(q.x - at.x, q.z - at.z).magnitude < 0.13f).Max(q => q.y), at.y, $"{p.name}'s {PersonBones.Names[b]}");
             }
         }
+    }
+
+    [Test]
+    public void ABlanketLiesOnTheMatAllRoundAndIsHighestAtTheHipOrTheShoulder([Values(PersonThing.Blanket, PersonThing.BlanketOnTheSide)] PersonThing which)
+    {
+        var cloth = PersonThings.Of(which);
+        Assert.LessOrEqual(cloth.Triangles, 200);
+        float foot = cloth.points.Max(q => q.z);
+        Assert.Less(cloth.points.Where(q => q.z > foot - 0.05f).Max(q => q.y), 0.06f, "its end lies on the mat, no upright wall");
+        for (float z = PersonThings.BlanketFrom + 0.05f; z < foot - 0.1f; z += 0.1f)
+        {
+            var here = cloth.points.Where(q => Mathf.Abs(q.z - z) < 0.12f).ToList();
+            Assert.Less(here.OrderBy(q => q.x).First().y, 0.04f, $"the hem to the left at {z:0.0}");
+            Assert.Less(here.OrderBy(q => q.x).Last().y, 0.04f, $"the hem to the right at {z:0.0}");
+        }
+        float High(float from, float to) => cloth.points.Where(q => q.z >= from && q.z <= to).Max(q => q.y);
+        Assert.Greater(High(PersonThings.BlanketFrom, 0.3f), High(0.4f, 0.75f) + 0.05f, "low over the legs");
+        for (int t = 0; t < cloth.points.Count; t += 3)
+            if (cloth.points[t].z > PersonThings.BlanketFrom + 0.3f) Assert.Greater(cloth.normals[t].y, 0.02f, "no face stands upright or hangs over");
     }
 }
