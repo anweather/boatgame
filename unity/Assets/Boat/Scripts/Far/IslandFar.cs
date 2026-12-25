@@ -14,7 +14,7 @@ public static class IslandFar
     public static ForestFar.Shape For(IslandSeen plan, int worldSeed)
     {
         plan = plan.AsSeenFromAfar;
-        return plan.OwnGround && (plan.WoodsKnown || !LowWork.InTheDark) ? plan.Kept(worldSeed, () => Worked(plan, worldSeed)) : Worked(plan, worldSeed);
+        return plan.OwnGround ? plan.Kept(worldSeed, () => Worked(plan, worldSeed)) : Worked(plan, worldSeed);
     }
 
     static ForestFar.Shape Worked(IslandSeen plan, int worldSeed)

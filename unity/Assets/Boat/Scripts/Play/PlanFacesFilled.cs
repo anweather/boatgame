@@ -125,7 +125,7 @@ public static class PlanFacesFilled
 
         public ForestFar.Shape Kept(IslandSeen island, int worldSeed, System.Func<ForestFar.Shape> worked)
         {
-            if (!WorkKept.On) return worked();
+            if (!WorkKept.On || LowWork.InTheDark && !WoodsKnown(island)) return worked();
             var print = WorkKept.Print("home from afar", Of(island));
             print.Add(worldSeed);
             string said = print.Said();
