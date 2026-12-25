@@ -89,12 +89,12 @@ public class Birds : MonoBehaviour
             flocks.Look(seed, new Vector2(eye.x, eye.z), drawWithin, hour, clock);
         }
         using (Cost.Of(Flying)) flocks.Fly(eye, drawWithin, theSea.Level, hour, clock, dt);
-        using (Cost.Of(Drawing)) Draw();
+        using (Cost.Of(Drawing)) Draw(clock);
     }
 
     static float Storm(Vector2 xz) => SkyInScene.Handed.Here ? Mathf.Max(SkyInScene.Handed.WeatherAt(xz).storm, StormsAtHome.BirdsIn(SkyInScene.Handed.Seed, World.Of(xz), GameClock.World, Pace.Settings)) : 0f;
 
-    void Draw()
+    void Draw(double clock)
     {
         foreach (var kind in BirdKind.All)
         {
@@ -109,7 +109,7 @@ public class Birds : MonoBehaviour
                     matrices[n] = Matrix4x4.TRS(f.at[i] + (sits ? Vector3.up * (kind.span * 0.08f) : Vector3.zero), sits ? Quaternion.Euler(-12f, i * 137.5f, 0f) : f.facing[i], Vector3.one * (kind.span * larger));
                     if (sits && f.plan[i].doing == BirdDoing.Flat) matrices[n] = matrices[n] * Matrix4x4.Scale(new Vector3(Hushes.FlatWide, Hushes.FlatHigh, Hushes.FlatWide));
                     bool stoops = kind.hunter && f.plan[i].doing == BirdDoing.Stooping;
-                    float depth = sits ? 0f : kind.pirate ? (f.after[i] >= 0 ? 0.5f : 0.1f) : kind.hunter ? (stoops ? 0.1f : 0.3f) : f.plan[i].diving ? 0.2f : 1f;
+                    float depth = sits ? 0f : BirdWings.Depth(kind, f.plan[i].doing, f.plan[i].diving, f.after[i] >= 0, i, clock);
                     wings[n] = new Vector4(f.beat[i], depth, sits ? 1f : f.plan[i].diving || stoops ? 0.55f : 0f, 0f);
                     if (++n == matrices.Length)
                     {

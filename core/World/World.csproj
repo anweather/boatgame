@@ -783,6 +783,7 @@
     <Compile Include="$(Game)Land/TowLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/BirdKind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/BirdDoing.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/BirdWings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Colony.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Ashore/AshoreNow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Ashore/AshoreTrack.cs" Link="Game/%(Filename)%(Extension)" />

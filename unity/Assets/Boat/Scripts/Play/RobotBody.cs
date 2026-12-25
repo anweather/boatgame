@@ -250,6 +250,14 @@ public partial class RobotBody : MonoBehaviour
         return r;
     }
 
+    MeshRenderer NeckOfTheShadow()
+    {
+        var (top, way, high) = ShadowNeck.Between(neck.position, head.position);
+        var made = Wear("Neck of the shadow", Tube(ShadowNeck.Round, ShadowNeck.Round, high), looks[0], Color.white, neck.parent, top, Quaternion.FromToRotation(Vector3.up, way));
+        made.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+        return made;
+    }
+
     static Mesh Tube(float top, float foot, float high, bool inside = true)
     {
         BodyPose.Tube(top, foot, high, inside, out var verts, out var normals, out var uvs, out var tris);

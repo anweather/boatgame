@@ -16,6 +16,7 @@ public partial class RobotBody
     SkinnedMeshRenderer face, clothes, hatWorn, hairWorn;
     Renderer shade;
     Transform ownNeck;
+    MeshRenderer shadeNeck;
     int blink = -1, smile = -1, seated = -1, underHat = -1;
     const float AtEase = 20f;
 
@@ -102,6 +103,7 @@ public partial class RobotBody
         {
             ownNeck = neck;
             ownNeck.localScale = Vector3.one * 0.001f;
+            if (head != null) shadeNeck = NeckOfTheShadow();
         }
         HatOn(true);
         Enliven(kit, which);
@@ -131,6 +133,7 @@ public partial class RobotBody
         if (hatWorn != null) hatWorn.enabled = on && seen;
         if (hairWorn != null) hairWorn.enabled = seen;
         if (shade != null) shade.enabled = !seen;
+        if (shadeNeck != null) shadeNeck.enabled = !seen;
         Shape(hairWorn, underHat, on ? 100f : 0f);
     }
 

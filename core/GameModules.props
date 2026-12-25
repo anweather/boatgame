@@ -426,6 +426,7 @@
     <GameModuleFile Include="$(Game)People/PersonThings.cs"                               Module="people" />
     <GameModuleFile Include="$(Game)People/PersonTurns.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/PersonWhole.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/ShadowNeck.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/TownAlive.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/VillageLife.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/WalkedLine.cs"                                 Module="people" />
@@ -1710,6 +1711,7 @@
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreTrail.cs"                           Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreWalkers.cs"                         Module="life" />
     <GameModuleFile Include="$(Game)Life/BirdDoing.cs"                                    Module="life" />
+    <GameModuleFile Include="$(Game)Life/BirdWings.cs"                                    Module="life" />
     <GameModuleFile Include="$(Game)Life/BirdsMurmur.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/CaughtFish.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/Colony.cs"                                       Module="life" />
