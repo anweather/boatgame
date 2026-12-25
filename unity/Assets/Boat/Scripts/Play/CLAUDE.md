@@ -179,8 +179,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   changes a sailor's speed by `KnocksAt` (4 m/s) or more puts them down (`Blow`, true when the hands must let go):
   lying (`Pose`, Rest's lying pose), the hands holding and taking nothing, no walking and no jump, the eyes still
   free (`Gate` on the frame's `SailorIntent`); the rest's pose goes through it (`KnockedDown.Next`, from `Settle`: #1357,
-  wading the rest stood a knocked body up and it stood frozen 30 s, which a friend could not help up). A crewmate's hand held on them `HelpTakes` (2 s) helps them up, the
-  help starting again if the hand lets go; alone they come to after `ComesToAfter` (30 s); down in the water they
+  wading the rest stood a knocked body up and it stood frozen (30 s, then), which a friend could not help up). A crewmate's hand held on them `HelpTakes` (2 s) helps them up, the
+  help starting again if the hand lets go; alone they come to after `ComesToAfter` (8 s; it was 30, which the user took for a broken game), seen: `EyesShut` darkens the
+  view (`WashUp.Draw`), open, shut once more and clear, and `Arms` lifts a hand before the eyes for the last 3 s; down in the water they
   wash up (`KnockEnd.WashedUp`, for the washed-up start) when alone; with a boat near (`Step`'s `boatNear`, `WashUp`'s
   `BoatWithin`) they float limp, a hand in the water pulling aboard (`PullAboard`) rather than helping up, and come to
   swimming. `Knock(seconds)` is a longer knock (the lightning's `Shocked.DownFor`, the iceberg's throw); a knock while
@@ -196,7 +197,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   every 0.1 s while a free hand is closed; the network's sailor (`NetSailor.HelpedUpRpc`) tells its owner
   (`HeardHelp`). Up, it stands (`LastUp`: helped, came to) or washes up (`WashUp.Lose`). The fall and the getting up are
   the lying pose taken and left, not yet a tumble of their own. Two players: `make/net.mjs <folder> 110 local knock`
-  (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 30 s, the hands empty while down, a film); ashore:
+  (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 8 s, the hands empty while down, a film); ashore:
   `make/net.mjs <folder> 110 local knockashore` (#1356).
 - **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; in play by
   `Hurrying` on the host, when no passage is hurried: it counts the players resting, those lying on a bed

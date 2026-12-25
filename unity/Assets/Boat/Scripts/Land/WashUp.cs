@@ -17,6 +17,8 @@ public class WashUp : MonoBehaviour
     public float Dark { get; private set; }
     public int Times { get; private set; }
     public Vector3 LostAt { get; private set; }
+    const float EdgesFirst = 1.6f;
+
     public Vector3 CameTo { get; private set; }
     public float LostAtTime { get; private set; } = -1f;
     public float CameToTime { get; private set; } = -1f;
@@ -189,19 +191,19 @@ public class WashUp : MonoBehaviour
         return true;
     }
 
-    public void Draw()
+    public void Draw(float eyesShut)
     {
-        float sign = Washing ? (CameToTime >= LostAtTime ? Dark : 1f) : Sign;
-        if (sign <= 0f && Dark <= 0f) return;
+        float sign = Mathf.Max(Washing ? (CameToTime >= LostAtTime ? Dark : 1f) : Sign, Mathf.Clamp01(eyesShut * EdgesFirst)), dark = Mathf.Max(Dark, eyesShut);
+        if (sign <= 0f && dark <= 0f) return;
         edges ??= Edges(64);
         if (sign > 0f)
         {
             GUI.color = new Color(0f, 0f, 0f, sign);
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), edges);
         }
-        if (Dark > 0f)
+        if (dark > 0f)
         {
-            GUI.color = new Color(0f, 0f, 0f, Dark);
+            GUI.color = new Color(0f, 0f, 0f, dark);
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
         }
         GUI.color = Color.white;

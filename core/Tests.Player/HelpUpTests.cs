@@ -121,9 +121,9 @@ public class HelpUpTests
     {
         var k = new KnockedDown();
         k.Knock();
-        Assert.AreEqual(KnockEnd.Down, k.Step(10f, true, true, true), "beside a boat: limp in the water, no washing up");
+        Assert.AreEqual(KnockEnd.Down, k.Step(3f, true, true, true), "beside a boat: limp in the water, no washing up");
         Assert.AreEqual(0f, k.Helped, "a hand in the water pulls aboard; it does not help up");
-        Assert.AreEqual(KnockEnd.Down, k.Step(5f, false, false, true), "pulled aboard, still down");
+        Assert.AreEqual(KnockEnd.Down, k.Step(2f, false, false, true), "pulled aboard, still down");
         Assert.AreEqual(KnockEnd.HelpedUp, k.Step(KnockedDown.HelpTakes, true, false, true), "on deck, a hand helps up");
 
         var adrift = new KnockedDown();
