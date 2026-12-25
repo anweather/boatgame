@@ -111,4 +111,17 @@ public class PlayerMovesTests
         Assert.That(SailorDeeds.CastsShadowOnly(true, false, out off), Is.False);
         Assert.That(off, Is.False);
     }
+
+    [Test]
+    public void AViewRolledByTheStrokeComesLevelWithNoHopWhenOneTakesOff()
+    {
+        float seen = SailorSums.Roll(false, 0f, true, Mathf.PI * 0.5f / 1.1f), was = seen;
+        Assert.That(seen, Is.EqualTo(1.2f).Within(1e-3f));
+        for (int frame = 0; frame < 60; frame++, was = seen)
+        {
+            seen = SailorSums.RollSeen(seen, SailorSums.Roll(true, 0f, false, 0f), 1f / 60f);
+            Assert.That(was - seen, Is.InRange(0f, 0.17f), $"frame {frame}");
+        }
+        Assert.That(seen, Is.LessThan(0.01f));
+    }
 }
