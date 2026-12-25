@@ -4,8 +4,8 @@
 # A line whose next word is noisy (after its mark, if any) may pass or fail without red, named noisy either way: a view whose own takes straddle the limit (the curator, 2026-12-20).
 hz-2000-storm haze @pc noisy passes on the Mac since the black bar under the night storm went with the stripes on the sea (#1712, #1518; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
 under-3m flat one flat colour, no water to be seen (T60)
-under-3m block @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
-under-10m flat @pc noisy passes on the Mac since the evening's round (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
+under-3m block noisy smooth blue water and no block to be seen, even with the contrast stretched, the same as develop's to within a shade: 0.47 on the Mac against 0.2 (the curator, 2026-12-25); noisy until the PC has looked
+under-10m flat one flat colour, no water to be seen (T60)
 under-10m block @pc noisy passes on the Mac since the evening's round (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
 under-30m flat one flat colour, no water to be seen (T60)
 under-0.5m flat a swimmer under the surface: water with no seabed or fish to give it texture; the underwater look is F19, not the horizon
