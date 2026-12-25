@@ -12,6 +12,7 @@ The user, after the evening of play: **"start focusing on some more performance 
 - **Mac:** the evening's round from `batch/evening-2026-12-25`: the PC's builder of that branch is done with it (three small red tools' tests mended, the last pushed 22:25); the rest of the plain gate, the kept build, times, golden pictures, `develop`. Then `stack/after-the-evening` (be3053098, READY, pictures judged yes).
 - **Cloud, two workers (22:20):** brief 449, the faults plain code can mend (`bugfix/the-first-evening`, from develop); brief 450, plants at a middle distance (`look/plants-from-afar`).
 - **`stack/three-cities-in-the-game` 0c8fc5464 is READY and waits** (section 4) until the user asks for cities again or the faults are through.
+- **25 December, 00:50:** 450 is READY (b41e4902e): shore, home and bushes from above judged yes, thickets at 70 m no. Brief 451 mends them on the same branch and then takes the hole in a small island (`bugfix/hole-in-a-small-island`), so the PC does not. The PC's cloud mends are pushed (8f060e176) and being looked at in the real game.
 - `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
 ## 0. Read first
