@@ -173,4 +173,39 @@ public class HomeFeetTests
         Assert.Greater(was.put, 0, "what the user met is still in the measure");
         Assert.AreEqual(0, now.put, now.first);
     }
+
+    static HomeFeet ByTheFire()
+    {
+        var by = new HomeFeet(plan, shapes);
+        float facing = plan.site.Facing;
+        for (int i = 0; i < VillageLayout.Logs; i++)
+        {
+            float a = VillageLayout.LogAngle(facing, i);
+            var at = plan.site.middle + HomeVillageSite.Compass(a) * VillageLayout.LogOut;
+            by.Box(new PlaceSolids.Box("log", new Vector3(at.x, plan.Ground(plan.site.middle) + VillageLayout.LogUp, at.y), new Vector3(VillageLayout.LogHalf * 2f, VillageLayout.LogThick, VillageLayout.LogThick), Quaternion.Euler(0f, a, 0f)));
+        }
+        return by;
+    }
+
+    [Test]
+    public void TheLogsRoundTheFireAreSteppedOverFromEverySide([Values] bool runs, [Values(-35f, 0f, 35f)] float aslant, [Values] bool outward)
+    {
+        var by = ByTheFire();
+        var bad = new List<string>();
+        for (int i = 0; i < VillageLayout.Logs; i++)
+        {
+            var out_ = HomeVillageSite.Compass(VillageLayout.LogAngle(plan.site.Facing, i));
+            var mid = plan.site.middle + out_ * VillageLayout.LogOut;
+            var way = HomeVillageSite.Compass(VillageLayout.LogAngle(plan.site.Facing, i) + aslant) * (outward ? 1f : -1f);
+            Vector2 from = mid - way * 1.1f, to = mid + way * 1.1f;
+            by.Stand(from, plan.Ground(from) + 0.1f);
+            by.stoppedBy = "";
+            float took = by.Goes(to, 4f, runs), most = 2.2f / (runs ? 3f : 1.5f) + 0.8f;
+            if (took > most) bad.Add($"log {i}: {(float.IsInfinity(took) ? "stuck" : $"{took:0.0} s")} by {by.stoppedBy}");
+        }
+        Assert.IsEmpty(bad);
+    }
+
+    [Test]
+    public void ABenchIsNotSteppedOnto() => Assert.Less(Mathf.Max(feet.numbers.stepUp, feet.numbers.stepsOver), VillageLayout.BenchTop - 0.02f);
 }

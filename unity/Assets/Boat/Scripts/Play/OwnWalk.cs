@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// One's own body walking, running and jumping, in the open and in a town: the pace over the ground (Strides), the step taken there or not (Goes: over a kerb or a stone no higher than the feet lift, stepUp, LowThing, but not up a slope as steep, Level a foot's length further), leaving the ground, falling and landing (Falls), and the head's rise and fall (Bobs). What only the world knows is handed in: the ground's height, a wall ahead, how the going is, a push. By the game's numbers one is at full pace at once and stands at once, and a jump counts only in the frame one stands on the ground.
+// One's own body walking, running and jumping, in the open and in a town: the pace over the ground (Strides), the step taken there or not (Goes: over a kerb or a stone no higher than the feet lift, stepsOver, LowThing, but not up a slope as steep, Level a foot's length further), leaving the ground, falling and landing (Falls), and the head's rise and fall (Bobs). What only the world knows is handed in: the ground's height, a wall ahead, how the going is, a push. By the game's numbers one is at full pace at once and stands at once, and a jump counts only in the frame one stands on the ground.
 public static class OwnWalk
 {
     public const float OnIt = 0.03f, TooDeep = 0.5f, Still = 0.01f, LandsAtMost = 9f;
@@ -42,9 +42,11 @@ public static class OwnWalk
     public const float FootLong = 0.25f;
 
     public static bool LowThing(BodyNumbers n, BodyState s, Vector3 step, float ground, float nextGround) =>
-        !s.swimming && !s.inAir && nextGround > ground && nextGround - ground <= n.stepUp && !SailorDeeds.Stepped(false, false, ground, nextGround, step, s.at.y, n.scrambleUp);
+        !s.swimming && !s.inAir && nextGround > ground && nextGround - ground <= LiftsTo(n) && !SailorDeeds.Stepped(false, false, ground, nextGround, step, s.at.y, n.scrambleUp);
 
-    public static bool Level(BodyNumbers n, float ground, float further) => further - ground <= n.stepUp;
+    public static bool Level(BodyNumbers n, float ground, float further) => further - ground <= LiftsTo(n);
+
+    static float LiftsTo(BodyNumbers n) => Mathf.Max(n.stepUp, n.stepsOver);
 
     public static float Goes(BodyNumbers n, BodyState s, Vector3 step, Vector3 next, float ground, float nextGround, bool walled, Vector2 move, float dt, bool ontoIt = false)
     {
