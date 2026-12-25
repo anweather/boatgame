@@ -115,7 +115,7 @@ layout(location=1) in vec3 facing;
 layout(location=2) in vec4 look;
 out vec3 at, normal;
 out float open_;
-flat out vec3 kind_;
+out vec3 kind_;
 void main() {
   at = place;
   normal = facing;
@@ -128,7 +128,7 @@ ${broken}
 ${skin}
 in vec3 at, normal;
 in float open_;
-flat in vec3 kind_;
+in vec3 kind_;
 uniform float level;
 out vec4 colour;
 void main() {
@@ -138,6 +138,11 @@ void main() {
   if (at.y > 10.0) {
     float home_ = smoothstep(0.52, 0.78, 0.7 * RockNoise(at / vec3(11.0, 8.0, 11.0) + 71.0) * 0.5 + 0.5 + 0.15 * RockNoise(at / 2.9)) * smoothstep(10.0, 16.0, at.y), sits = smoothstep(0.45, 0.8, faces), runs = smoothstep(0.1, 0.55, RockNoise(vec3(at.x / 0.7, at.y / 9.0, at.z / 0.7) + 13.0)) * (1.0 - abs(faces));
     c.rgb = mix(c.rgb, hazed(vec3(0.60, 0.585, 0.53) * (sunLight * (sun * sunned(at, shadedBy)) + skyLight(shadedBy) * open_), at), 0.72 * home_ * max(sits, runs));
+  }
+  float hangs = at.y - 0.6 - 0.9 * noise(vec2(at.x + at.z, at.x - at.z) * 0.6) + 0.35 * noise(vec2(at.x + at.z, at.x - at.z) * 5.0);
+  if (hangs < 0.25) {
+    float frond = noise(vec2((at.x + at.z) * 9.0, at.y * 1.6)) * 0.6 + noise(vec2((at.x - at.z) * 17.0, at.y * 3.0)) * 0.4;
+    c.rgb = mix(c.rgb, hazed(mix(vec3(0.010, 0.013, 0.004), vec3(0.075, 0.070, 0.018), frond * frond) * (sunLight * (sun * sunned(at, shadedBy)) + skyLight(shadedBy) * open_), at), 0.9 * smoothstep(0.25, 0.0, hangs));
   }
   if (over > -0.2 && over < 1.6) {
     float surge = 0.5 + 0.5 * sin(clock * 1.15 + 5.0 * noise(at.xz * 0.05)), high_ = 0.08 + 0.6 * surge * noise(at.xz * 0.35 + 3.0) + 0.3 * noise(at.xz * 1.3 + clock * 0.2), torn = noise(vec2(at.x + at.z, at.y * 2.0) * 3.1) * 0.35 + noise(vec2(at.x - at.z, at.y) * 8.0) * 0.35 + noise(vec2(at.x + at.z, at.y) * 27.0) * 0.3;
