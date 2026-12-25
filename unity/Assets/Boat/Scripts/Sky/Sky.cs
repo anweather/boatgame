@@ -184,6 +184,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     static Texture3D shape, detail;
     static Texture2D footprints;
     ReflectionProbe probe;
+    SkyMirrored mirrored;
     public static bool noProbe, noAmbient;
     float nextProbe, nextRegion;
     int probeRender = -1;
@@ -336,6 +337,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
         probe = null;
         probeRender = -1;
+        mirrored?.Dispose();
+        mirrored = null;
         ambient?.Dispose();
         ambient = null;
     }
@@ -380,19 +383,22 @@ public partial class Sky : MonoBehaviour, IAirMaker
         using (Cost.Of("Sky.Table")) FillTable();
         Gust();
         FogWall();
-        if (Application.isPlaying && probe != null && GameClock.Reached(nextProbe) && !noProbe)
+        if (Application.isPlaying && probe != null && GameClock.Reached(nextProbe) && !noProbe && mirrored is not { Settled: false })
         {
             var cam = Camera.main;
             if (cam != null) probe.transform.position = cam.transform.position;
-            using (Cost.Of("Sky.Probe")) probeRender = probe.RenderProbe();
+            using (Cost.Of("Sky.Probe")) probeRender = mirrored != null ? probe.RenderProbe(mirrored.Taken) : probe.RenderProbe();
             nextProbe = GameClock.Next(2f);
         }
-        if (Application.isPlaying && probeRender >= 0 && probe != null && probe.IsFinishedRendering(probeRender) && !noAmbient)
+        if (Application.isPlaying && probeRender >= 0 && probe != null && probe.IsFinishedRendering(probeRender))
         {
-            ambient ??= ambientCompute != null && SystemInfo.supportsComputeShaders ? new SkyAmbient(ambientCompute) : null;
-            ambient?.From(probe.realtimeTexture);
+            mirrored?.Took(probe);
+            if (!noAmbient) ambient ??= ambientCompute != null && SystemInfo.supportsComputeShaders ? new SkyAmbient(ambientCompute) : null;
+            ambient?.From(mirrored != null ? mirrored.Taken : probe.realtimeTexture);
             probeRender = -1;
         }
+        mirrored?.Onward(GameClock.Step);
+        ambient?.Onward(GameClock.Step);
         if (!Application.isPlaying && GameClock.Reached(nextEnvironment)) EnvironmentAsPlayed();
     }
 
@@ -1319,6 +1325,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         probe.resolution = 128;
         probe.hdr = true;
         probe.importance = 10;
+        if (ambientCompute != null && SystemInfo.supportsComputeShaders) mirrored ??= new SkyMirrored(ambientCompute);
         nextProbe = 0f;
     }
 

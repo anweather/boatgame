@@ -887,6 +887,10 @@ clears it again before a build, so a build does not rewrite
 no frames. `tools/views/editview.mjs` fails now and then on its first run after a
 recompile (blocky clouds, the sea without its sky): run it again.
 
+In play the probe takes a new picture of the sky every 2 s, and what the water mirrors and the ambient light go over to it in 1.4 s
+(`SkyMirrored`, the kernel `GoOver` of `SkyAmbient.compute`; `SkyAmbient.Onward`): taken over at once, the sea grew a sixth darker in one frame
+under an eye flying fast through clouds. `ReflectionProbe.BlendCubemap` is no way to do it: it brings a built game down.
+
 ## The sun's shadows near (C150)
 
 - **The PC's pipeline** (`Assets/Settings/PC_RPAsset.asset`): the sun's shadow map 4096 (2048 before), four cascades
