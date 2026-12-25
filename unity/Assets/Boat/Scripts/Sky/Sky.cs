@@ -1217,7 +1217,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             WeatherCells.Now(seed, now, Pace.Settings, at, systems, hourShift: Shift);
             return true;
         }
-        gathered.Begin(seed, now, Pace.Settings, at, Shift);
+        gathered.Begin(seed, now, Pace.Settings, at, Shift, CapsNear(at));
         return false;
     }
 
