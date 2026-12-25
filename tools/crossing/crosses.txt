@@ -616,6 +616,7 @@ Save/KeepingTime.cs
 Save/LooseSaved.cs
 Save/MemorySaveStore.cs
 Save/WorldToSave.cs
+Sea/CurrentFelt.cs
 Sea/SeaApart.cs
 Sea/SeaCliffs.cs
 Sea/SeaDangers.cs

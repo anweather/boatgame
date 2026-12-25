@@ -227,6 +227,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   up as any rest does. A `REST took the <kind>` line in the log.
 - **Shoving a boat (B187):** on foot, wading or ashore with nothing carried, walking into a boat's hull leans on it and
   shoves it the way you walk (`Sailor.ShoveBoat`, `Shoving`; `../Boats/CLAUDE.md`, "Aground and off again").
+- **Feeling a current (453, `Sea/CurrentFelt`, plain; `CurrentFeltTests`):** `Sailor.CarriedBy` is how fast the water takes a swimmer, a wave's to and fro eased
+  away. By it the specks under water and foam on it run past the way the current goes (`Underwater`), the view tips up to 6 degrees that way (`PlaceAfoot`) and water is
+  heard at the ear it comes from (`SeaSound`). From 0.12 m/s, whole at 0.7. Nobody is moved by it. Seen: `islands current <out.png>`.
 - **In the water:** wading, swimming and diving (a breath lasts 30 s),
   hanging on to a boat's side and hauling aboard, pulled aboard by a crew mate
   (`NetSailor.PullAboard`), stepping or diving off.
