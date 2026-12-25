@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// One budget a frame on the main thread for everything that is brought in as the crew sails (islands raised, the broken rock's chunks, the crew's ship, the near isle's village, the homes of the ordinary islands, the far islands): each asks for its turn before a piece of work and hands it back after, and once the frame's milliseconds are spent the rest wait. Nobody is starved: one that has waited MostWaits frames is owed the next frame, first and alone until it has had its turn. Only shared once a new part joins it (Join: the broken cliffs, the ship made as a home, the near isle, the ordinary islands' homes); before that every turn is given at once, as the game always did.
+// One budget a frame on the main thread for everything that is brought in as the crew sails (islands raised, the broken rock's chunks, the crew's ship, the near isle's village, the homes of the ordinary islands, the far islands): each asks for its turn before a piece of work and hands it back after, and once the frame's milliseconds are spent the rest wait. Nobody is starved: one that has waited MostWaits frames is owed the next frame, first and alone until it has had its turn. Only shared once a new part joins it (Join: the broken cliffs, the ship made as a home, the near isle, the ordinary islands' homes); before that every turn is given at once, as the game always did. While a new game holds its player in the dark there is no such debt, but what they wait for (awaited) is never refused.
 public sealed class FrameShare
 {
     public const double BudgetMs = 2.0;
@@ -47,12 +47,12 @@ public sealed class FrameShare
             if (s.waited >= MostWaits && (owed == null || s.waited > owed.waited)) owed = s;
     }
 
-    public bool Begin(string who, int now, double seconds)
+    public bool Begin(string who, int now, double seconds, bool awaited = false)
     {
         Turned(now);
         if (!streams.TryGetValue(who, out var s)) streams[who] = s = new Stream { who = who };
         s.asked = now;
-        bool mine = !Held || (InTheDark || owed == null || owed == s) && (turns == 0 || SpentMs < Budget);
+        bool mine = !Held || InTheDark && awaited || (InTheDark || owed == null || owed == s) && (turns == 0 || SpentMs < Budget);
         if (!mine)
         {
             s.waited++;

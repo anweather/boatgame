@@ -2,7 +2,7 @@ using System;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The cut leaves' materials and their sheets of pictures in Unity (#1709, -cut-leaves): for each sheet one material for the pieces laid in the kit's meshes and one for the plants drawn many at a time from a buffer of their places (CUT_STOOD) and one for the palms (CUT_PALM), made when first asked for; the sheets painted and packed on workers as the game starts (BlockPacked), and what was painted let go once it is on the card. Without the switch nobody asks, and there is none of it. A stand's leaves wait for their sheet, not the frame.
+// The cut leaves' materials and their sheets of pictures in Unity (#1709, -cut-leaves): for each sheet one material for the pieces laid in the kit's meshes and one for the plants drawn many at a time from a buffer of their places (CUT_STOOD) and one for the palms (CUT_PALM), made when first asked for; the sheets read on a worker as the game starts from the files that came with the build, or painted and packed there once and kept (PaintingKept.LeafSheet), and let go once they are on the card. Without the switch nobody asks, and there is none of it. A stand's leaves wait for their sheet, not the frame.
 public static class CutLeavesDrawn
 {
     public const string Look = "CutLeaves/Cut leaves", StoodWord = "CUT_STOOD", PalmWord = "CUT_PALM";
@@ -23,12 +23,7 @@ public static class CutLeavesDrawn
         for (int k = 0; k < CutLeaves.Sheets; k++) Painted(k);
     }
 
-    static Task<byte[]> Painted(int which) => painted[which] ??= LowWork.Run(() =>
-    {
-        var into = BlockPacked.Packed(SprayPaint.Sheet(which), SprayPaint.Wide, SprayPaint.High);
-        SprayPaint.LetGo(which);
-        return into;
-    });
+    static Task<byte[]> Painted(int which) => painted[which] ??= PaintingKept.LeafSheet(which);
 
     static Texture2D Sheet(int which)
     {

@@ -89,6 +89,8 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
 
     public List<Roof> Roofs() => Plan.Roofs(this);
 
+    public ForestFar.Shape Kept(int worldSeed, System.Func<ForestFar.Shape> worked) => Plan.Kept(this, worldSeed, worked);
+
     public List<Tree> Trees() => Plan.Trees(this);
 
     public List<Palm> Palms(int worldSeed) => Plan.Palms(this, worldSeed);
@@ -183,6 +185,7 @@ public interface IIslandsSeen
     bool OwnGround(IslandSeen island);
     Color[] GroundColours(IslandSeen island, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step);
     List<IslandSeen.Roof> Roofs(IslandSeen island);
+    ForestFar.Shape Kept(IslandSeen island, int worldSeed, System.Func<ForestFar.Shape> worked);
     List<IslandSeen.Tree> Trees(IslandSeen island);
     List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed);
 }

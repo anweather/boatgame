@@ -7,7 +7,7 @@ using UnityEngine;
 
 // The kit's paintings as textures (#1708). Painting one from its numbers and pressing it small holds a frame for a tenth of a second to a whole one, and painting all of them as the game woke took 34 s of every start: so the
 // build carries them finished (StreamingAssets/Paintings) and one is read when the first wall that wears it is drawn. The wall has the painting's mean at once; the picture is read off the main thread and handed to the graphics
-// card one a frame. A painting there is no file of is painted there and then, as ever, and kept beside the game under the print of the code that painted it. -paint-files paints every one of them into that folder, for the tool.
+// card one a frame. A painting there is no file of is painted there and then, as ever, and kept beside the game under the print of the code that painted it. -paint-files paints every one of them into that folder, for the tool. The four sheets the cut leaves of home are cut from (LeafSheet) are kept the same way: painting them on every core took every start three seconds.
 public static class PaintingKept
 {
     public const string Flag = "-paint-files", CacheOff = "-no-island-cache";
@@ -44,7 +44,8 @@ public static class PaintingKept
             bytes += picture.Length;
             UnityEngine.Object.Destroy(made);
         }
-        string said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "PAINTINGS {0} made, {1:0.0} MB, in {2:0} s, in {3}", all.Count, bytes / 1048576f, GameClock.RealSeconds - from, own);
+        for (int k = 0; k < CutLeaves.Sheets; k++) bytes += SheetPainted(Path.Combine(own, SheetName(k)), k).Length;
+        string said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "PAINTINGS {0} made, {1:0.0} MB, in {2:0} s, in {3}", all.Count + CutLeaves.Sheets, bytes / 1048576f, GameClock.RealSeconds - from, own);
         File.WriteAllText(Path.Combine(own, PaintingFile.ListName), said);
         Debug.Log(said);
         Application.Quit();
@@ -52,10 +53,31 @@ public static class PaintingKept
 
     static IEnumerable<KitPainting> Everyone() => KitPaintings.All.Concat(KitGrain.Stuffs.Select(KitGrain.TonesOf));
 
-    static string FileOf(KitPainting p)
+    static string SheetName(int which) => PaintingFile.NameOf("cut-leaves-" + which, SprayPaint.Wide, SprayPaint.High);
+
+    public static Task<byte[]> LeafSheet(int which)
+    {
+        string name = SheetName(which), own = places.Value.own;
+        if (FileOf(name) is { } path && Opened(path, SprayPaint.Wide, SprayPaint.High, out var file) && file.bytes == BlockPacked.Bytes(SprayPaint.Wide, SprayPaint.High, SprayPaint.Mips))
+            return LowWork.First(() => Body(path, file) ?? SheetPainted(null, which));
+        Debug.Log($"PAINTINGS there is no file of {name}: painted now, on every core");
+        return LowWork.Run(() => SheetPainted(own == null ? null : Path.Combine(own, name), which));
+    }
+
+    static byte[] SheetPainted(string into, int which)
+    {
+        var picture = BlockPacked.Packed(SprayPaint.Sheet(which), SprayPaint.Wide, SprayPaint.High);
+        SprayPaint.LetGo(which);
+        if (into != null) Write(into, new PaintingFile(SprayPaint.Wide, SprayPaint.High, (int)TextureFormat.DXT5, picture.Length, Color.black), picture);
+        return picture;
+    }
+
+    static string FileOf(KitPainting p) => FileOf(PaintingFile.NameOf(p));
+
+    static string FileOf(string name)
     {
         var at = places.Value;
-        string name = PaintingFile.NameOf(p), shipped = Path.Combine(at.shipped, name);
+        string shipped = Path.Combine(at.shipped, name);
         if (File.Exists(shipped)) return shipped;
         if (at.own == null) return null;
         string own = Path.Combine(at.own, name);
@@ -66,18 +88,18 @@ public static class PaintingKept
 
     public static Texture2D Of(KitPainting p, int side)
     {
-        if (FileOf(p) is { } path && Opened(path, p, out var file)) return Read(p, path, file, side);
+        if (FileOf(p) is { } path && Opened(path, p.width, p.height, out var file)) return Read(p, path, file, side);
         var made = Painted(p, side, out byte[] picture, out var kept);
         if (places.Value.own is { } own) Task.Run(() => Write(Path.Combine(own, PaintingFile.NameOf(p)), kept, picture));
         return made;
     }
 
-    static bool Opened(string path, KitPainting p, out PaintingFile file)
+    static bool Opened(string path, int width, int height, out PaintingFile file)
     {
         try
         {
             using var from = File.OpenRead(path);
-            return PaintingFile.Head(from, p, out file);
+            return PaintingFile.Head(from, width, height, out file);
         }
         catch (IOException)
         {

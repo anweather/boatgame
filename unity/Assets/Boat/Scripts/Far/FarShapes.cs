@@ -397,7 +397,7 @@ public class FarShapes : MonoBehaviour
 
     public const int RaisedAFrame = 1;
 
-    static bool MayRaise() => !Application.isPlaying || FrameShare.Now.Begin("FarShapes.Raise", GameClock.Frame, GameClock.WorkerSeconds);
+    static bool MayRaise() => !Application.isPlaying || FrameShare.Now.Begin("FarShapes.Raise", GameClock.Frame, GameClock.WorkerSeconds, true);
 
     void Make(int seed, Camera cam)
     {
