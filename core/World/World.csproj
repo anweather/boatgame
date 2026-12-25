@@ -475,6 +475,7 @@
     <Compile Include="$(Game)Play/SailorDeeds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/AboardSums.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SkyFigures.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/LandCloud.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/GlowLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SkyDeep.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CloudFluff.cs" Link="Game/%(Filename)%(Extension)" />

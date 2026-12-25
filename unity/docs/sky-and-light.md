@@ -143,6 +143,8 @@ shaders in each one's `Shaders/`. The day and the night: D15,
     against 0 at 1,000 m, 2 against 0 under the storm 70 km off and 2 against 0 under the one 30 km off (each before's
     worst an island's tower, 64 to 83); the sky's raggedness 3.16 against 2.68 at 400 m and 3.32 against 2.81 at 100 m
     at the film's tenth second, where the same sky still is 1.46 and 1.56 (flying still softens and roughens it some).
+  - **Which islands have a cloud, and how big** (`LandCloud`, `LandCloudsTests`): only one high enough or wide enough, sized by its island, no two alike, by its seed; a small flat one has none and takes no
+    place among the four nearest. Before, every island had one, the least 840 m out and 0.6 of the greatest's height.
   - **No dashes over the horizon, no combed edges (B389, the user, watching T154's zoomed pans: "little wavy guys").**
     Three faults, each seen still and panning 6 degrees a second in a 15-degree view from 10 and 20 m: (1) the trace's
     start offset was Jimenez's interleaved gradient noise moved 5.6 pixels a frame, read on the kept picture's pixels

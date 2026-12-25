@@ -1433,6 +1433,7 @@
     <GameModuleFile Include="$(Game)Sky/GlowLook.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/GustFront.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LandAndSeaBreeze.cs"                              Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/LandCloud.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LastVoyage.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ManyStars.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/MoonSilver.cs"                                    Module="sky" />

@@ -324,6 +324,8 @@ public static class Program
         var lands = new List<IslandSeen>();
         int islands = IslandsSeen.FocusSeed;
         if (!none && islands != IslandsSeen.AnySeed && day > 0f) IslandsSeen.Near(islands, at, Sky.LandCloudsGather + LandCloudsMargin, lands);
+        var over = new List<LandCloud>();
+        LandCloud.Over(lands, over, LandCloudTops, LandCloudReach);
         var apart = new float[Math.Max(lands.Count, 1)];
         for (int i = 0; i < lands.Count; i++) apart[i] = (lands[i].centre - at).magnitude;
         var nearest = new int[Sky.LandCloudsDrawn + 1];
@@ -332,13 +334,8 @@ public static class Program
         var v = new float[Sky.LandCloudsDrawn * 4];
         for (int k = 0; k < drawn; k++)
         {
-            var land = lands[nearest[k]];
-            float size = Mathf.Clamp(land.half / 450f, 0.6f, 1f);
-            float reach = LandCloudReach * size;
-            v[k * 4] = land.centre.x;
-            v[k * 4 + 1] = land.centre.y;
-            v[k * 4 + 2] = 1f / (reach * reach);
-            v[k * 4 + 3] = LandCloudTops * size * day * share[k];
+            var laid = over[nearest[k]].Laid(lands[nearest[k]].centre, day * share[k]);
+            (v[k * 4], v[k * 4 + 1], v[k * 4 + 2], v[k * 4 + 3]) = (laid.x, laid.y, laid.z, laid.w);
         }
         Global("_CloudLand4", v);
     }

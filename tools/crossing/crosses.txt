@@ -638,6 +638,7 @@ Sky/FogWallLook.cs
 Sky/FrontSqualls.cs
 Sky/FrontWind.cs
 Sky/GlowLook.cs
+Sky/LandCloud.cs
 Sky/PaceKept.cs
 Sky/PictureGrows.cs
 Sky/PictureSizes.cs

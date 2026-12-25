@@ -849,11 +849,12 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public float SeeHere { get; private set; } = Fog.Clear;
 
     [Header("A cloud over land")]
-    [Tooltip("How tall the cloud over an island builds (as the weather's building cells: 0 none).")]
+    [Tooltip("How tall the cloud over the highest island builds (as the weather's building cells: 0 none); a lower one's less, a small flat one's none (LandCloud).")]
     public float landCloudTops = 0.75f;
-    [Tooltip("How far out from an island's middle its cloud reaches (m).")]
+    [Tooltip("How far out from the middle of a great island its cloud reaches (m); over a small one less (LandCloud).")]
     public float landCloudReach = 1400f;
     readonly System.Collections.Generic.List<IslandSeen> lands = new();
+    readonly System.Collections.Generic.List<LandCloud> overLands = new();
     readonly Vector4[] landClouds = new Vector4[4];
     static readonly int StormAfarId = Shader.PropertyToID("_StormAfar"), StormAfarWayId = Shader.PropertyToID("_StormAfarWay"), StormAfarLifeId = Shader.PropertyToID("_StormAfarLife");
     readonly Vector4[] stormsAfar = new Vector4[StormsAfar.Most], stormsLife = new Vector4[StormsAfar.Most];
@@ -876,6 +877,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         landDay = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, HourHere)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, HourHere))) * LandAndSeaBreeze.Stilled(Here.storm);
         if (islands != IslandsSeen.AnySeed && force == null && landCloudTops > 0f && landDay > 0f) IslandsSeen.Near(islands, at, LandCloudsGather + LandCloudsMargin, lands);
         else lands.Clear();
+        LandCloud.Over(lands, overLands, landCloudTops, landCloudReach);
         LandCloudsNow(at);
     }
 
@@ -898,10 +900,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
                 landClouds[k] = Vector4.zero;
                 continue;
             }
-            var land = lands[landNearest[k]];
-            float size = Mathf.Clamp(land.half / 450f, 0.6f, 1f);
-            float reach = landCloudReach * size;
-            landClouds[k] = new Vector4(land.centre.x, land.centre.y, 1f / (reach * reach), landCloudTops * size * landDay * landShare[k]);
+            landClouds[k] = overLands[landNearest[k]].Laid(lands[landNearest[k]].centre, landDay * landShare[k]);
         }
         Shader.SetGlobalVectorArray(LandId, landClouds);
     }
