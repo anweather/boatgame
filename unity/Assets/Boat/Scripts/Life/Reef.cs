@@ -30,6 +30,7 @@ public class Reef : MonoBehaviour
     {
         public Mesh growth, roofMesh;
         public GameObject roof;
+        public float shown;
     }
 
     readonly Dictionary<(int island, int x, int z), Patch> patches = new();
@@ -38,6 +39,7 @@ public class Reef : MonoBehaviour
     readonly List<(int island, int x, int z)> far = new();
     static readonly RaycastHit[] hits = new RaycastHit[16];
     Material material;
+    MaterialPropertyBlock comesIn;
     float nextLook;
 
     public const int RowsAFrame = 6, GrownRowsAFrame = 1;
@@ -48,7 +50,7 @@ public class Reef : MonoBehaviour
     Patch growingPatch;
     bool growingGrown;
 
-    static readonly int AsInLifeId = Shader.PropertyToID("_ReefAsInLife");
+    static readonly int AsInLifeId = Shader.PropertyToID("_ReefAsInLife"), ShownId = Shader.PropertyToID("_ReefShown");
     static readonly Color ReefRock = ReefGrowing.AsInLife ? ReefShape.FootInLife(false) : new(0.46f, 0.33f, 0.22f);
 
     void OnEnable()
@@ -140,7 +142,11 @@ public class Reef : MonoBehaviour
                     if (away > within + patch) continue;
                     if (patches.TryGetValue((plan.seed, x, z), out var p))
                     {
-                        if (p.growth != null) Graphics.DrawMesh(p.growth, Matrix4x4.identity, material, 0, null, 0, null, false, false);
+                        if (p.growth == null) continue;
+                        p.shown = ReefGrowing.ComesIn(p.shown, away, within, patch, GameClock.Scripted ? float.MaxValue : GameClock.Step);
+                        comesIn ??= new MaterialPropertyBlock();
+                        comesIn.SetFloat(ShownId, p.shown);
+                        Graphics.DrawMesh(p.growth, Matrix4x4.identity, material, 0, null, 0, comesIn, false, false);
                     }
                     else if (ground && away < nearest && (growing == null || growingKey != (plan.seed, x, z)))
                     {

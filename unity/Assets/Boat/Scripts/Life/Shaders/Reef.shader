@@ -31,7 +31,7 @@ Shader "Boat/Reef"
             TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
             TEXTURE2D(_SeaSmall1);
             #include "../../Sea/Shaders/UnderClear.hlsl"
-            float _ReefAsInLife;
+            float _ReefAsInLife, _ReefShown;
             float4 _UnderSurge[3];
             static const float SurgeLeans = 1.0, SurgeMost = 0.42, FlutterKept = 0.3;
 
@@ -123,6 +123,7 @@ Shader "Boat/Reef"
 
             half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
+                clip(_ReefShown - InterleavedGradientNoise(floor(input.positionCS.xy), 0) - 0.0001);
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS) * (front ? 1.0 : -1.0);
                 bool under = _SeaUnder > 0.5;

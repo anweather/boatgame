@@ -12,6 +12,22 @@ public class ReefGrowingTests
         return height > ReefGrowing.NoBed + 1f;
     }
 
+    [Test]
+    public void APatchMadeCloseBeforeAFastEyeComesInAndNeverStandsThereAtOnce()
+    {
+        const float within = 70f, patch = 28f, frame = 1f / 60f;
+        float shown = 0f, most = 0f;
+        for (float away = 40f; away > 0f; away -= 200f * frame)
+        {
+            float next = ReefGrowing.ComesIn(shown, away, within, patch, frame);
+            most = Mathf.Max(most, next - shown);
+            shown = next;
+        }
+        Assert.Less(most, 0.03f);
+        Assert.AreEqual(0f, ReefGrowing.ComesIn(0f, within + patch, within, patch, frame));
+        Assert.AreEqual(1f, ReefGrowing.ComesIn(1f, within * 0.5f, within, patch, frame));
+    }
+
     [TestCase(false)]
     [TestCase(true)]
     public void GuessedAndCastIsTheSameAsAskedAsItGoes(bool inLife)

@@ -11,6 +11,10 @@ public sealed class ReefGrowing
 
     public const float Step = 0.8f;
     public const float NoBed = -1000f;
+    public const float ComesInSeconds = 1f;
+
+    public static float ComesIn(float shown, float away, float within, float patch, float seconds) =>
+        Mathf.MoveTowards(shown, Mathf.Clamp01((within + patch * 0.5f - away) / patch), seconds / ComesInSeconds);
 
     static readonly Color[] Corals =
     {
