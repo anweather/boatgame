@@ -894,17 +894,21 @@ The user, playtesting: the water met the sand in a clean cut line. Now, for look
 the still water):
 
 - **Tongues.** There (`ashore`, from 0.15 m under the still water) the drawn wash (`SeaWaves.hlsl`'s
-  `SurfSheet`) runs up `WashReach` times as far: 1 plus `WashLobes` (1.1) times a noise of lobes
-  `WashLobeSpan` (3.5 m) across and two finer octaves (1.5 and 0.7 m), at least 0.1, so it tongues further up in
-  some places and is held back in others. Each wash draws its own lobes: the noise is seeded by the wash's number
-  (`_SeaSurfWash`, `Surf.WashCount`: whole surf periods on the shared clock, kept under 4,096 so a float holds
-  it; `SurfWashTests`), which changes as one wash ends and the next begins, when the sheet is down. The noises
-  are measured from the island's bed corner (`_SeaBedRect`), so they stay fine far from the world's middle. The
-  wet sand (`WetSand.compute` reads the same `SeaSurface`) follows the tongues.
+  `SurfSheet`) runs up `WashReach` times as far: 1 plus `WashLobes` (2.2) times a noise of lobes
+  `WashLobeSpan` (6 m) across and a finer octave (2.6 m), at least 0.15. **How far is asked at the wash's foot**
+  (`WashFoot`: the place on the shore below, by the bed's way to the shore and its distance), not where the water
+  stands: one answer for a whole line up the beach, so the front hangs together with the sea (455; before, a low spot far up
+  was wet with dry sand before it). `WashTonguesTests` says the same sums in plain code and asks of every wet place a wet
+  way to the sea, on flat and steep sand, in a bay, round an islet and stones; change the two together. Each
+  wash draws its own lobes: the noise is seeded by the wash's number (`_SeaSurfWash`, `Surf.WashCount`: whole surf
+  periods on the shared clock, kept under 4,096 so a float holds it; `SurfWashTests`), each of the two periods with its own
+  rush, so a new number comes only when its own sheet is down. The noises are measured from the island's bed corner
+  (`_SeaBedRect`), so they stay fine far from the world's middle. The wet sand (`WetSand.compute` reads the same
+  `SeaSurface`) follows the tongues, and dries from the top.
 - **Thinning, fingers and notches.** `Sea.shader` measures the water's depth at each pixel from the depth behind
   it (`sheetDeep`) and, near a shore, shows the sand alone (the scene behind) where the water is under a ragged
-  threshold (0.3 to 6.8 cm, `edgeAt`) from `WashFringe`: three octaves from `WashFringeSpan` (0.7 m) down to
-  9 cm, drifting with the shared clock (`WashFringeDrift`), so the edge's fingers and notches change through
+  threshold (0.3 to 6.8 cm, `edgeAt`) from `WashFringe` (asked 0.85 of the way to the foot; the finest octave is faint, or
+  a flat beach's front is a comb of spikes): three octaves from `WashFringeSpan` (0.7 m) down to 9 cm, drifting with the shared clock (`WashFringeDrift`), so the edge's fingers and notches change through
   each wash. The water thins to a film and is gone, never a clipped edge.
 - **The front's foam.** A line of foam rides the wash's front (`frontLine`, thicker as it runs up, thinner and
   fainter as it draws back, broken by the fringe noise and the foam's holes); the old even white strip where the

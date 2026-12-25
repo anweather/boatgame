@@ -531,11 +531,11 @@ Shader "Boat/Sea"
                 float4 bedHere = SeaBedAt(p.xz);
                 float roughHere = SeaRough(p.xz);
                 float surfHigh = 0.0, surfPresence = 0.0, surfBroken = 0.0, behindA = 1.0, behindB = 1.0;
-                float2 surfSlope = 0.0;
+                float2 surfSlope = 0.0, shoreward = 0.0;
                 if (_SeaSurf.w > 0.5)
                 {
                     float shelter;
-                    float2 shoreward = SeaShoreWayAt(p.xz, shelter);
+                    shoreward = SeaShoreWayAt(p.xz, shelter);
                     SurfEnvelope(bedHere, SurfHeight0(roughHere) * SurfLee(shoreward) * shelter * _SeaBedShown, surfHigh, surfPresence, surfBroken);
                     float wobble = SurfWobble(p.xz);
                     behindA = SurfBehind(bedHere.y, _SeaSurf.x, _SeaSurfPhase.x, wobble);
@@ -723,7 +723,7 @@ Shader "Boat/Sea"
                 float shoreNear = saturate((bedHere.x - _SeaLevel + 1.2) / 0.6) * _SeaBedShown;
                 float sheetDeep = along * saturate(v.y);
                 float fringe = 0.5;
-                [branch] if (shoreNear > 0.0 && sheetDeep < WashFringeSeen) fringe = saturate(WashFringe(p.xz) * 0.75 + 0.5);
+                [branch] if (shoreNear > 0.0 && sheetDeep < WashFringeSeen) fringe = WashFringe(WashFoot(p.xz, shoreward, 0.85 * bedHere.w));
                 float edgeAt = shoreNear * (0.003 + 0.065 * fringe * fringe);
                 float wetShown = lerp(1.0, smoothstep(edgeAt, edgeAt + 0.012, sheetDeep), shoreNear);
                 float rising = WashRising(washWobble);
