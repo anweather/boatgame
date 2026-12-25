@@ -463,7 +463,7 @@ public sealed class KitRecipe
         placedAt.Add((piece.type, to + by * new Vector3(piece.frontage * 0.5f, 0f, 0f), by * Vector3.back));
     }
 
-    void Grow(GrownSkin piece, Quaternion by, Vector3 to)
+    public void Grow(GrownSkin piece, Quaternion by, Vector3 to)
     {
         var g = grown.Find(k => k.look == piece.look && k.shown == piece.shown && k.within == (into == within || piece.within));
         if (g == null) grown.Add(g = new GrownSkin(piece.look, piece.shown, into == within || piece.within));

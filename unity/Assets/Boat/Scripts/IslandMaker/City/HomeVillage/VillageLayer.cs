@@ -53,6 +53,7 @@ public abstract class VillageLayer
     {
         into.Begin(KitPart.Tub, CityLooks.TreeBark);
         foreach (var s in piece.near) into.Add(s.shape, s.look, at + turn * s.at, s.size, turn * s.turn);
+        foreach (var g in piece.grown) into.Grow(g, turn, at);
     }
 
     protected virtual bool Skips(HomeThing t) => false;
@@ -69,7 +70,7 @@ public abstract class VillageLayer
             var at = L(t.at);
             var recipe = ThingKit.Make(t.kind, t.variation, t.onWall);
             float turn = Turn(t.turn);
-            if (t.inside) ThingPieces.Put(r, recipe, new Vector3(at.x, t.y + ThingPieces.FloorHigh, at.y), ThingPieces.Facing(turn, t.tipped));
+            if (t.inside) ThingPieces.Put(r, recipe, new Vector3(at.x, t.y + ThingPieces.FloorHigh, at.y), t.lean > 0f ? Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(0f, 0f, t.lean) : ThingPieces.Facing(turn, t.tipped));
             else ThingPieces.Put(r, recipe, new Vector3(at.x, t.y, at.y), Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(0f, 0f, t.use is YardUse.Dropped or YardUse.Tipped && t.tipped > 0f ? 90f : t.lean));
         }
     }
