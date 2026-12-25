@@ -1,6 +1,7 @@
 // Home from far off (#1709, FarWoods, GroundFar): planted, every tree stands by itself on its far shape at its own height for fewer triangles than one blanket had, over a ground of the near ground's own colours and not one khaki; its village has roofs and a smoke; before its woods are known it is green already and the same hill, and it grows from the one into the other; home as it was before it was planted keeps its far shape.
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -106,6 +107,42 @@ public class HomeFromAfarTests
         Assert.IsTrue(with.verts.Skip(with.n * with.n).Any(v => Mathf.Abs(v.y - 9f) < 1e-3f && new Vector2(v.x - village.x, v.z - village.y).magnitude < 5f));
         Assert.Less(new Vector2(with.smoke.at.x - village.x, with.smoke.at.z - village.y).magnitude, IslandFar.PlantedStep);
         Assert.Less(with.smoke.at.y, 8f, "it rises from the ground, not from a tree");
+    }
+
+    [Test]
+    public void ItIsWorkedOutOnceAndReadToTheBitAtTheNextStart()
+    {
+        string folder = Path.Combine(TestContext.CurrentContext.WorkDirectory, "far-kept-" + Guid.NewGuid().ToString("N")), before = RockKept.Folder;
+        int asked = 0;
+        IslandPlan.VillageRoofsOf = _ =>
+        {
+            asked++;
+            return new List<VillageRoof> { new() { at = plan.village, wide = 6f, deep = 9f, foot = 3f, eaves = 5f, top = 9f, colour = new Color(1f, 0f, 0f) } };
+        };
+        try
+        {
+            RockKept.Folder = folder;
+            WorkKept.CodeFrom(() => "the tests");
+            var first = IslandFar.For(new IslandSeen(plan), Seed);
+            Assert.AreEqual(1, asked);
+            var second = IslandFar.For(new IslandSeen(plan), Seed);
+            Assert.AreEqual(1, asked, "worked out again at the next start, which holds its player until it is done");
+            Assert.AreEqual((first.n, first.step, first.highest, first.standing), (second.n, second.step, second.highest, second.standing));
+            Assert.AreEqual((first.smoke, first.birds), (second.smoke, second.birds));
+            CollectionAssert.AreEqual(first.verts, second.verts);
+            CollectionAssert.AreEqual(first.normals, second.normals);
+            CollectionAssert.AreEqual(first.colors, second.colors);
+            CollectionAssert.AreEqual(first.tris, second.tris);
+            CollectionAssert.AreEqual(first.things, second.things);
+            IslandFar.For(new IslandSeen(plan), Seed + 1);
+            Assert.AreEqual(2, asked, "another world's home");
+        }
+        finally
+        {
+            WorkKept.CodeFrom(null);
+            RockKept.Folder = before;
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
     }
 
     [Test]

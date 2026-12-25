@@ -14,6 +14,11 @@ public static class IslandFar
     public static ForestFar.Shape For(IslandSeen plan, int worldSeed)
     {
         plan = plan.AsSeenFromAfar;
+        return plan.OwnGround && (plan.WoodsKnown || !LowWork.InTheDark) ? plan.Kept(worldSeed, () => Worked(plan, worldSeed)) : Worked(plan, worldSeed);
+    }
+
+    static ForestFar.Shape Worked(IslandSeen plan, int worldSeed)
+    {
         var shape = plan.Tall ? ForestFar.Make(plan, plan.Trees()) : Make(plan, plan.Palms(worldSeed), worldSeed);
         if (Dulls(plan))
             for (int i = 0; i < shape.colors.Length; i++) shape.colors[i].a = DullsFar;
