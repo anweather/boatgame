@@ -19,9 +19,12 @@ a reef gatherer in the near village says that a tree on a cape leans away from t
 
 ## What was left out, and what was mended
 
-- **`look/1745-true-to-size` was taken by its own eleven commits' sum**, not merged. Of its code only the picture bench's `--dark` and `--opens` belong to the cities; they stay out, and the cities' branch has them already. The sum touches no cliff shader.
-- **The forest's shade:** the evening draws it in small squares, the piece had two more kinds of tree. Both hold: each square has the closed crowns and the dead trunks as kinds of their own.
+- **`look/1745-true-to-size` was taken as the sum of its own eleven commits**, not merged. **Nothing of its own had to stay out for the cities' branch:** the only lines beside it that the cities have and this branch has not are two switches of the picture bench, `--dark` and `--opens`, which are theirs and not the piece's. It touches no cliff shader.
+- **Trees shortened twice.** The evening keeps the Evening Door's crest trees small by height, the piece by the wind. Joined, both did, and with `-true-size` a tree at 400 m was a flat dark plate. The choice taken: with the switch on the wind's rule stands in place of the height's; without it nothing changes.
+- **The forest's shade:** the evening draws it in small squares, the piece has more kinds of tree (closed crowns, dead trunks). Each square now knows them.
 - **The stain before a stream's mouth** asked its patterns with a place in the world, which breaks from 40 km out, as the first piece found. It asks from a corner near by now.
-- **A choice for the curator:** with `-true-size` the Evening Door's own white birds (`CliffBirds`, the evening's) still grow with distance, up to three times from 1.2 km on. They were judged so; every other bird is true to size.
+- **Crowns without a trunk on the crest at 400 m:** the pictures' stand-in, not the game. The second piece mended half of it (`--as-game`), the rest is mended here: [`docs/research/looks/after-the-evening/`](../research/looks/after-the-evening/README.md).
+- **For the curator to choose:** with `-true-size` the Door's own white birds (`CliffBirds`, the evening's) still grow with distance, from 420 m on and up to three times. Every other bird is true to size. Left as it was judged.
 - **`rock.bin`** is untouched, and no piece changes what is baked.
-- **The PC's kept number** is the release's. None of the seven changes how a boat moves with its switch off; whether the evening's own pieces do, the PC must say by taking it anew.
+- **The PC's kept number** is the release's. No piece here means to change how a boat moves with its switch off, and the raft's own tests are green; but the evening's pieces came after that release, so the PC takes the number anew.
+
