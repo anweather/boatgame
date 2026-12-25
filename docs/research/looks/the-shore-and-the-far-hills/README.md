@@ -40,3 +40,6 @@ steeply one looks down; nothing of it is compiled in at sea level. From 600, 1,2
 
 **What is left.** The sun's broad glitter is still not to be seen from high up. Islands and boats seen from high up still take the pale air, so they may stand out paler than the sea.
 The pale trees (candlenut) lie as light patches on home's far slopes. Nobody has seen any of it in Unity.
+
+**Where to look first in Unity.** Stand on the Valley Island's west beach at noon with a fair wind and watch two or three washes; walk down into the water. Then sail from 4 km toward home and watch the hand-over
+between 2.5 and 2 km (the far shape is a little lighter than the island itself at noon, darker toward a low sun). Then fly to 1 km and to 3 km over open sea.
