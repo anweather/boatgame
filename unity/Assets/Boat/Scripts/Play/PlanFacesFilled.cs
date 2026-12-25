@@ -132,7 +132,8 @@ public static class PlanFacesFilled
             ForestFar.Shape shape = null;
             if (WorkKept.Read(said, r => shape = Taken(r))) return shape;
             shape = worked();
-            WorkKept.Write(said, w => Put(w, shape));
+            if (LowWork.InTheDark) WorkKept.Write(said, w => Put(w, shape));
+            else LowWork.Run(() => RockKept.Write(said, w => Put(w, shape)));
             return shape;
         }
 
