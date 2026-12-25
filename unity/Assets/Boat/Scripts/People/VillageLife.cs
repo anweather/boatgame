@@ -16,6 +16,9 @@ public sealed class LivePost
     public Vector3 ringAt;
     public bool chaser;
     public Vector3? gaze;
+    public (Vector2 middle, float reach)? keepsWithin;
+
+    public bool Holds(Vector2 place) => keepsWithin is not { } k || (place - k.middle).magnitude <= k.reach;
 
     public bool Rings => ringRadius > 0f;
 
