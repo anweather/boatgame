@@ -19,7 +19,7 @@ merged on the PC in the night to the 25th: every high island's cliffs in six kin
 **What is seen for the first time in Unity on this branch:** the cliffs in layers (no Unity, no card has drawn them), the geode, the high Door; and the milky sea before a fresh fall of chalk, which doubles
 the sea's forms (40 to 80 fragment forms, `node tools/measure/shader-forms.mjs Sea --words`), so the build waits longer for the older compiler.
 
-**Where it stands (25 December, 10:15), on the kept build of 769647363. One thing holds it: horizon-haze is red on near-palm-sunset, 0.83 against 0.5, and waits for the curator's word.** It is no haze but the
+**Where it stands (25 December, 10:15), on the kept build of 769647363. It goes into develop. Its one new red, horizon-haze on near-palm-sunset (0.83 against 0.5), is on the known list by the curator's word.** It is no haze but the
 spare raft's sail, seen beyond the shelter: `near-sail-noon` and `near-mast-noon` lay her off the dock, nothing holds her there after, and she drifts and swings in real time. With only the sail's patch swapped between two takes the pass becomes a fail and
 the fail a pass. Seven takes and the gates': 769647363 fails 4 of 4 (0.67, 0.83, 0.83, 0.83), 49c87a8f6 fails 1 of 4 (0.83; else 0.33 or under the limit). No boat, sea or view code moved between them; the quicker start may have moved the timing (not proved).
 
