@@ -193,6 +193,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   its landings at chem-core 0.1.1 are 81 degrees (over 51), 165 (over 102, from 114 to 216: the valley's south-east beach
   lands at 135, 385 m east and south of the middle), 237, 273 and 0.
   `core/Tests.Landplan/IsleFileGroundTests`.
+  **Its beaches (455):** the file's land begins a metre over the sea, a bank it marks as a line of `Cliff` one cell wide with the
+  sand behind. `Eased` (`IsleFileBeaches.cs`), taken as the isle is handed in and as its chemistry reads it, makes that line
+  sand and lets the sand out at about one in fifteen above the water and below, in an eighth of the file's height unit; the file
+  itself is never changed. `IsleFileBeachesTests`.
   **Its place (I22, D55):** fixed from home, the same in every world: `IslandPlan.ValleyCentre`, 12,250 m at 315 degrees
   from the home island's middle (`World.HomeCentre`, not the dock head, so no seed moves it), (-8,662, 8,962). The plan
   is `IslandPlan.MakeValley(seed, ground)`: a `High` plan whose `made` is the file's ground and `half` the file's square
