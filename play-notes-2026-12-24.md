@@ -27,3 +27,16 @@ The user's own running log (spoken, so some words are guesses), on the PC, build
 | fault | A carried mat cannot be seen | held too low; "mask" is most likely "mat" too |
 | **keep** | How low the logs are carried | so not one height for all: by the thing |
 | **good** | Built the raft; the controls "so much better" | "the Lacey way behind" is not understood; perhaps the lag |
+
+## Third note, under way to the village
+
+> Sorry, I meant the lacy wake behind the boat. Looks really cool. The way you're approaching the island and the mountain peaks kind of in the cloud is really neat. The mountains from a distance still look a little bit blocky, so I'm not quite sure what that's all about, but overall it's still good. The birds I see flying away in the distance, I see them flapping, so that's pretty cool. Okay, I saw the tree pop into the village now. See the thunderstorm off in the distance. I see flocks of birds way off in the distance, which is really cool.
+
+("The Lacey way behind" of the second note is the lacy wake. "Boat" there is the raft.)
+
+| | What | Reading |
+|---|---|---|
+| fault | Mountains look blocky from afar | "still": seen before; the far shape of home, most likely |
+| fault | A tree popped into the village as the raft came near | where the far form gives way to the near one |
+| clue | Birds far off do flap | so the first note's fault is the near birds' alone: another kind, or their near form |
+| **good** | The lacy wake; the peak in its cloud as one comes near; the thunderstorm and the flocks far off | keep |
