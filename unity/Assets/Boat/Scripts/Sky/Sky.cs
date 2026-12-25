@@ -207,6 +207,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
     readonly WeatherCells.Systems systems = new();
     Vector2 windHere, placeHere, driftNow;
 
+    public bool Held => force != null;
+
     public WeatherCells.Local WeatherAt(Vector2 xz) => force ?? WeatherCells.At(seed, World.Of(xz), driftNow, systems);
 
     [System.ThreadStatic] static WeatherCells.Systems pastSystems;

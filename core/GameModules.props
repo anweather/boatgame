@@ -18,6 +18,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector4.cs"             Module="world" />
     <GameModuleFile Include="$(Game)World/AboardKept.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/AfloatHeard.cs"                                 Module="world" />
+    <GameModuleFile Include="$(Game)World/AfterTheRain.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/AirLooks.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/AllLooks.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/AllNew.cs"                                      Module="world" />
@@ -193,6 +194,7 @@
     <GameModuleFile Include="$(Game)LandPlan/FineGround.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FirstLamp.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FlatFaces.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/FlowPast.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestCliffs.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestLaying.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestRock.cs"                               Module="landplan" />
@@ -314,6 +316,11 @@
     <GameModuleFile Include="$(Game)LandPlan/RockSkin.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockTree.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockWeathering.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RunOff.cs"                                   Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RunOffGround.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RunOffHeard.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RunOffNow.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RunOffShape.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ScarFalls.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ShadeCells.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ShadeSquares.cs"                             Module="landplan" />
@@ -1331,6 +1338,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/EveningDoorHanded.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/GorgesAnswered.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/Growth.cs"                                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/Gullies.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/HomeLaneFilled.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/HomesLand.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/IslandPlantsHanded.cs"                    Module="islandmaker" />
@@ -1343,6 +1351,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/NewHomeLaid.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/Outlook.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/PlannedSettlementGround.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/RunOffAnswered.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/SongCities.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/TownIsle.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/TrailFinds.cs"                            Module="islandmaker" />
@@ -1561,6 +1570,7 @@
     <GameModuleFile Include="$(Game)Sky/WeatherKind.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherMapBake.cs"                                Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherMapBlend.cs"                               Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/WeatherThen.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WindBelts.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WindGusts.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WindShadow.cs"                                    Module="sky" />

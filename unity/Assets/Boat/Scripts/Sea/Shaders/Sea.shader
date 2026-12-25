@@ -41,6 +41,7 @@ Shader "Boat/Sea"
             #pragma multi_compile_fragment _ SEA_CHALK_MILK
             #pragma multi_compile_fragment _ SEA_FROM_HIGH
             #pragma multi_compile_fragment _ SEA_BLUE SEA_TORN SEA_GLOW SEA_SILVER SEA_ALL SEA_ALL_STARS SEA_ALL_STARS_LAMP SEA_ALL_LOW
+            #pragma multi_compile_fragment _ SEA_RUN_OFF
             #pragma multi_compile _ SEA_MET
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
@@ -363,6 +364,9 @@ Shader "Boat/Sea"
             #include "FoamTorn.hlsl"
             #include "FoamByLowSun.hlsl"
             #include "SeaGlow.hlsl"
+            #if defined(SEA_RUN_OFF)
+            #include "SeaRunOff.hlsl"
+            #endif
             #if defined(SEA_LAMP)
             #include "SeaLamp.hlsl"
             #endif
@@ -598,6 +602,9 @@ Shader "Boat/Sea"
                     color = lerp(color, lerp(BlueOverSand, 1.0, blueOpen / blue) * water, max(blueOpen, blue * BlueShoalKept));
                 }
 
+                #if defined(SEA_RUN_OFF)
+                color = FanOver(color, FanAt(p.xz), SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5, absorbed);
+                #endif
                 float2 screen = GetNormalizedScreenSpaceUV(input.positionCS);
                 float nearWater = NearWaterShare(input.surf.z);
                 float along = FarWaterAlong;

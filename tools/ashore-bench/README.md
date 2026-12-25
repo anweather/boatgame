@@ -93,3 +93,4 @@ node tools/ashore-bench/bench.mjs film 1 538116080 beach out/ --name beach --fro
 - The sky's light is the game's nine numbers a colour, worked out from the bench's own sky; no shade in corners (SSAO).
 - One 4096 shadow map round the eye in place of four cascades, ended at 50 m as the game's; no cloud shadows; each pixel drawn 2 x 2 in place of 4x MSAA.
 - The levels change at a thing's own distance, not a square's, and do not cross-fade. The far shape past the raised island is not drawn.
+- `--rained <minutes>` (#1748) lays the island's run-off after so long a rain; `--rained-side <bearing>` lets it fall on that half only; `--since <minutes>` after its end: -1000 (before), -2, 0, 2, 5, 10, 20, 30, 60 or 90.
