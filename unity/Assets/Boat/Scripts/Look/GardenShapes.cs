@@ -129,7 +129,7 @@ public static class GardenShapes
         }
     }
 
-    static void Lump(ForestShapes.Shape s, Vector3 at, Vector3 r, Color top, Color low)
+    internal static void Lump(ForestShapes.Shape s, Vector3 at, Vector3 r, Color top, Color low)
     {
         var x = new Vector3(r.x, 0f, 0f);
         var y = new Vector3(0f, r.y, 0f);
