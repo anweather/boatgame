@@ -437,6 +437,7 @@ public static class HomeVillageKit
         for (int k = 0; k < 22; k++) HomeParts.Bar(r, CityLooks.Linen, new Vector3(-0.73f + 0.0695f * k, 1.3f, 0.01f), new Vector3(-0.73f + 0.0695f * k, 1.84f, 0.01f), 0.012f, SolidShape.Box);
         HomeParts.Sail(r, new Vector3(-3.5f, top - 0.15f, -d * 0.55f), new Vector3(-1.4f, top - 0.15f, -d * 0.75f), new Vector3(-2.5f, 0.5f, -d * 0.62f), 0.05f, CityLooks.Pandanus, CityLooks.Saffron, 3);
         for (int k = 0; k < 4; k++) HomeParts.Bar(r, k == 2 ? CityLooks.Saffron : CityLooks.Pandanus, new Vector3(2f, 0.13f + 0.2f * (k / 2), -d * 0.62f + 0.24f * (k % 2)), new Vector3(3.4f, 0.13f + 0.2f * (k / 2), -d * 0.5f + 0.24f * (k % 2)), 0.21f);
+        HomeParts.Bar(r, CityLooks.DarkWood, new Vector3(-0.1f, top - 0.08f, -d * 0.2f), new Vector3(3.3f, top - 0.08f, -d * 0.2f), 0.06f);
         for (int k = 0; k < 5; k++) StiltParts.Hung(r, new Vector3(1.2f + 0.42f * k, top - 0.08f, -d * 0.2f), new Vector3(1.2f + 0.42f * k + 0.3f, top - 0.08f, -d * 0.2f), 0.55f + 0.2f * U(seed, k, 8041), k % 2 == 0 ? CityLooks.LeafLight : CityLooks.HomeStraw, seed + k, 0.02f, 4);
         HomeParts.Basket(r, new Vector3(-1.7f, 0f, 0.4f), 0.5f, 0.36f, CityLooks.LeafLight, 5);
         HomeParts.Basket(r, new Vector3(1.75f, 0f, 0.7f), 0.42f, 0.32f, CityLooks.Saffron, 6);
