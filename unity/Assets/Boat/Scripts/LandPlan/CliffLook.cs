@@ -12,7 +12,7 @@ public readonly struct CliffLook
         Vector3 At(Vector4 v) => new(v.x, v.y, v.z);
         var old = Vector3.Lerp(At(plain.old), page.colour, page.own);
         float bright = (old.x + old.y + old.z) / 3f;
-        return new CliffLook(old, old * 0.4f, Vector3.Lerp(old * 1.6f, new Vector3(1f, 0.96f, 0.88f) * (bright * 1.7f), 0.35f), page.softColour, page.turfToTheRim ? Growing(At(plain.turf)) : At(plain.turf));
+        return new CliffLook(old, old * 0.4f, Vector3.Lerp(old * 1.6f, new Vector3(1f, 0.96f, 0.88f) * (bright * 1.7f), 0.35f), page.softColour, page.GrowsItsOwn ? page.growth : page.turfToTheRim ? Growing(At(plain.turf)) : At(plain.turf));
     }
 
     static readonly Vector3 SaltGrass = new(0.15f, 0.135f, 0.06f);

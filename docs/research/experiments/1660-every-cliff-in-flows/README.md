@@ -263,5 +263,5 @@ As a search gave it; the pages were not read through. **Not found:** how thick t
 **What was made of it:** dark crust in great uneven blocks with clefts and geos; hollows 3 to 10 m across, lopsided, in two of five cells of 14 m, open where the face cuts them; crystals to 2.3 m grown inward, 1.5 m wide; round each mouth a green rind and a pale banded
 rim; violet inside, brighter where light falls in. Farther than 130 m the hollows stay and the crystals are paint.
 
-**Not right yet:** the crystals are blunt pyramids, for the finest rock is half a metre coarse; a hollow that only just meets the face is a small ringed eye; light does not pass through a crystal; the violet on the ledges is the island's own ground in the bench's flat paint.
+**Not right yet:** the crystals are blunt pyramids, for the finest rock is half a metre coarse; a hollow that only just meets the face is a small ringed eye; light does not pass through a crystal. The violet line on every ledge and along the brow was the island's own ground; it is gone (`docs/research/looks/the-evening/`).
 No strangers were asked, no moving eye was drawn, and the sums a dot were not counted for these three.

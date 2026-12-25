@@ -13,12 +13,14 @@ Both look meant and better; somebody whose word it is must say so before the pic
 **The horizon:** two views are over their limits, hz-2000-storm (the sea 5.6 times brighter than the sky over it by a storm at 20:00, limit 4) and under-3m (a flat
 block on the line under water, 0.48 degrees, limit 0.2). under-10m is mended and can leave `tools/check/guards/horizon-known.txt`.
 
-## Two tests left red, each with a way to mend it that somebody has to choose
+## The two tests left red are green (`batch/evening-2026-12-25`)
 
-- **`TheEveningDoorStandsAndItsStonesLie`**: a shelf 113 m long at the foot of the arch's south side hangs over an 11 m hollow under the sea.
-  [door-shelf.patch](door-shelf.patch) takes the foot down under the sea; the rock must be baked again after it (17 minutes), and then 11,869 of 16,088 loose
-  stones lie elsewhere and a great block stands by the arch: [door-shelf-before-after.jpg](door-shelf-before-after.jpg), above as it is, below with the patch, seen
-  from a raft. Or it goes into `look/1660-every-cliff-in-flows`, which bakes the rock anew anyway; or the bake drops hanging pieces over 500 m3 as it drops smaller ones.
-- **`WithinAMinuteOfRealRainEverybodyIsUnderARoof...("home 2", 18.4)`**: Ramuth takes shelter, and the pass that keeps people from walking through one another then
-  moves him 0.86 m, to 6 cm outside the roof. [rain-under-the-roof.patch](rain-under-the-roof.patch): a nudge may not take a sheltering person out from under
-  the roof; all 71 weather tests pass with it. Or the places for shelter lie nearer the roof's middle; or whoever shelters is never moved.
+- **`TheEveningDoorStandsAndItsStonesLie`**: a shelf 113 m long at the foot of the arch's south side hung over an 11 m hollow under the sea. The cliffs' branch
+  (`look/1660-every-cliff-in-flows`), which takes the arch's stubs down to the sea's floor, is merged, and the rock is baked from the joined code.
+- **`WithinAMinuteOfRealRainEverybodyIsUnderARoof...("home 2", 18.4)`**: Ramuth took shelter, and the pass that keeps people from walking through one another then
+  moved him 0.86 m, to 6 cm outside the roof. A nudge may not take a sheltering person out from under the roof any more (`NoneThrough.KeepsDry`).
+
+## The geode's ledges
+
+[As it was](geode-before.jpg), [now](geode-after.jpg), from a raft 60 m off, by the sea bench. The pink line was the island's own ground, "crystal rim", which the cliffs' paint lays on every level bit of rock.
+The geode's crust has a growth of its own now, dull as the crust, on one block's ledge in five and broken; its brow is bare crust some 10 m back. Violet is in the hollows alone.

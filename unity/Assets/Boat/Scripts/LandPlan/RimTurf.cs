@@ -1,4 +1,4 @@
-// The turf at the rim of an island's broken cliffs where the rock is in layers (#1660, LayerPage.turfToTheRim): only what lies on the old ground is turf, so it ends at the rim; none at the foot by the sea, and none left in specks.
+// The turf at the rim of an island's broken cliffs where the rock is in layers (#1660, LayerPage.turfToTheRim): only what lies on the old ground is turf, so it ends at the rim; none at the foot by the sea, none on the brow of a rock with a growth of its own (the geode's crust), and none left in specks.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,18 +17,20 @@ public static class RimTurf
             face.side = RockSide.Wall;
             faces[f] = face;
         }
-        BareTheFoot(of, at, tris, faces);
+        BareFootAndBrow(of, at, tris, faces);
         DropTheSpecks(at, tris, faces);
     }
 
-    static void BareTheFoot(BrokenCliffs of, IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces)
+    static void BareFootAndBrow(BrokenCliffs of, IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces)
     {
         for (int f = 0; f < faces.Count; f++)
         {
             var face = faces[f];
             var p = (at[tris[3 * f]] + at[tris[3 * f + 1]] + at[tris[3 * f + 2]]) / 3f;
-            if (face.side != RockSide.Ground || p.y > FootMost || of.Spare(p.x, p.z).Holds(p.y) > 0.3f) continue;
-            face.side = RockSide.Heap;
+            if (face.side != RockSide.Ground) continue;
+            bool foot = p.y <= FootMost && of.Spare(p.x, p.z).Holds(p.y) <= 0.3f;
+            if (!foot && !of.OnTheBrow(p.x, p.z)) continue;
+            face.side = foot ? RockSide.Heap : RockSide.Wall;
             faces[f] = face;
         }
     }

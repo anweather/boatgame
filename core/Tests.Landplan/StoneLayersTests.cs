@@ -149,6 +149,41 @@ public sealed class StoneLayersTests
         Assert.That(hangs, Is.Zero);
     }
 
+    [TestCase(CliffKey.Near)]
+    [TestCase(CliffKey.Coarsest)]
+    public void TheGeodesBrowIsItsBareCrust(int level)
+    {
+        var (isle, of) = Isle(Geode);
+        var foot = CliffFaces.Tallest(isle, of).foot;
+        float cell = CliffKey.CellOf(level), size = BrokenSkin.Size(cell);
+        int bare = 0, violet = 0;
+        foreach (var c in BrokenSkin.Chunks(of, cell).Where(c => Mathf.Abs((c.x + 0.5f) * size - foot.x) < 90f && Mathf.Abs((c.z + 0.5f) * size - foot.z) < 90f))
+        {
+            var piece = CliffPiece.Made(of, new CliffOpen(of), new CliffKey(level, c.x, c.y, c.z));
+            foreach (var part in new[] { piece.rock, piece.ground })
+                for (int k = 0; k < part.curtain; k += 3)
+                {
+                    var p = (part.corners[part.tris[k]].at + part.corners[part.tris[k + 1]].at + part.corners[part.tris[k + 2]].at) / 3f;
+                    if (!of.OnTheBrow(p.x, p.z) || p.y < of.Drawn(p.x, p.z) - 0.3f) continue;
+                    if (part == piece.rock) bare++;
+                    else violet++;
+                }
+        }
+        TestContext.Out.WriteLine($"{isle.name} at {cell} m: {bare} faces of bare crust on the brow, {violet} of the island's own ground");
+        Assert.That(bare, Is.GreaterThan(20));
+        Assert.That(violet, Is.Zero);
+    }
+
+    [Test]
+    public void WhatGrowsOnAGeodeIsAsDullAsItsCrustAndOtherRocksKeepTheIslandsTurf()
+    {
+        Color violet = new(0.7f, 0.52f, 0.86f), wall = new(0.56f, 0.36f, 0.74f);
+        var geode = CliffLook.Of(LayerPage.GeodeCrust, wall, violet);
+        Assert.That(geode.turf.z, Is.LessThan(geode.turf.x));
+        Assert.That(geode.turf.x + geode.turf.y + geode.turf.z, Is.LessThan(1.3f * (geode.old.x + geode.old.y + geode.old.z)));
+        foreach (var page in LayerPage.All.Where(p => !p.GrowsItsOwn)) Assert.That(CliffLook.Of(page, wall, new Color(0.4f, 0.5f, 0.2f)).turf, Is.EqualTo(new CliffLook(wall, new Color(0.4f, 0.5f, 0.2f)).turf), page.name);
+    }
+
     static string Read(string file)
     {
         for (var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); d != null; d = d.Parent)

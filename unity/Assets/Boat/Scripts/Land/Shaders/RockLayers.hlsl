@@ -10,7 +10,7 @@
 static const float LayerRowApart = 0.866, LayerStrays = 0.5, LayerLineStrays = 0.85, LayerSwellWide = 90.0, LayerEast = 0.8, LayerNorth = 0.6;
 static const float LayerBlockLong = 1.35, LayerSoftMost = 0.3, LayerTopShare = 0.16, LayerGullyApart = 41.0;
 static const int LayerEdgeSalt = 501, LayerSwellSalt = 502, LayerColumnSalt = 503, LayerBlockSalt = 504, LayerReliefSalt = 505;
-static const int LayerGullySalt = 507, LayerCleftSalt = 512, LayerSoftSalt = 510, LayerStepSalt = 513;
+static const int LayerGullySalt = 507, LayerCleftSalt = 512, LayerSoftSalt = 510, LayerStepSalt = 513, LayerLedgeSalt = 516;
 static const float LayerGeoShare = 0.17, LayerCleftShare = 0.38, LayerTwiceWide = 0.62, LayerTwiceHigh = 0.3, LayerFlintStrays = 0.58;
 
 struct RockPage
@@ -20,7 +20,8 @@ struct RockPage
 
 struct LayerHere
 {
-    int layer;
+    int layer, edge;
+    uint block;
     float up, thick, soft, stone, top;
 };
 
@@ -109,9 +110,11 @@ LayerHere LayerAt(RockPage page, float3 p)
         from = to;
         to = LayerEdge(page, k + 1);
     }
+    int next = k + 1;
     [branch] if (steps && LayerHigh(LayerHash((int)(block >> 24), k >> 1, LayerStepSalt)) < LayerTwiceHigh)
     {
         k = (k >> 1) * 2;
+        next = k + 2;
         from = LayerEdge(page, k);
         to = LayerEdge(page, k + 2);
     }
@@ -119,6 +122,8 @@ LayerHere LayerAt(RockPage page, float3 p)
     h.layer = k;
     h.up = level - from;
     h.thick = to - from;
+    h.edge = h.up < 0.5 * h.thick ? k : next;
+    h.block = block;
     h.soft = min(LayerSoftMost * h.thick, lerp(page.bedded.z, page.bedded.w, LayerHigh(LayerHash(k, seed, LayerEdgeSalt))));
     if (page.parted.x > 2.5 && LayerLow(LayerHash(k, seed, LayerSoftSalt)) * page.parted.w >= 1.0) h.soft = 0.0;
     float share = page.parted.z >= 1.0 ? 1.0 : clamp(page.parted.z + 1.3 * (LayerLow(LayerHash(k, seed, LayerEdgeSalt + 20)) - 0.5), 0.0, 0.95);
@@ -273,6 +278,14 @@ float3 LayerHollow(float3 p)
     return float3(there > 0.5 ? away - size : 99.0, size, off.y / size);
 }
 
+static const float LayerGrownShare = 0.2;
+
+float LayerGrown(LayerHere here, float3 p, float patch, float grain)
+{
+    float has = step(LayerLow(LayerHash(here.edge, (int)(here.block >> 8), LayerLedgeSalt)), LayerGrownShare);
+    return has * smoothstep(0.0, 0.35, RockNoise(p / 1.7 + 71.0) + 0.5 * patch + 0.3 * grain);
+}
+
 BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, float4 look, float lies, float footprint)
 {
     BrokenRock r;
@@ -395,6 +408,9 @@ BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, f
     float rim = look.y * (1.0 - fresh) * smoothstep(-0.5, 0.2, wander + 0.4 * runs);
     c = lerp(c, stone.rust * half3(0.62, 0.6, 0.55), 0.75 * rim * upright);
     float grass = smoothstep(lerp(0.74, 0.42, banked), lerp(0.92, 0.66, banked), n.y + 0.14 * patch + 0.1 * grain + 0.1 * seeps) * smoothstep(4.5, 9.0, above + 2.0 * patch) * (1.0 - 0.95 * fresh);
+    #ifndef _ROCK_GORGE_LAYERS
+    [branch] if (hollowed) grass *= LayerGrown(here, p, patch, grain);
+    #endif
     half3 turf = lerp(stone.turfPale, stone.turfDeep, saturate(0.25 + 0.6 * seeps + 0.4 * patch)) * (1.0 + 0.5 * grain);
     float limed = saturate(RockNoise(p / float3(31.0, 19.0, 31.0) + 60.0) * 2.6 + page.watered.w - 1.0) * smoothstep(9.0, 16.0, above) * smoothstep(190.0, 120.0, above) * (1.0 - fresh);
     float dripped = smoothstep(-0.1, 0.45, -runs + 0.2 * patch) * upright * exp(-max((bedded ? bed.y : beneath) - 0.3, 0.0) / (0.28 * page.laid.x));

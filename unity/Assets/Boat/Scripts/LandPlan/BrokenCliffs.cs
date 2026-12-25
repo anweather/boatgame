@@ -117,7 +117,7 @@ public sealed class BrokenCliffs
     public readonly bool[] hole;
     public readonly int holes;
     public readonly float[] heap;
-    readonly RareGrid crest;
+    readonly RareGrid crest, brow;
     RareGrid reach;
     readonly Dictionary<long, List<KeptRound>> kept = new();
     readonly Dictionary<long, List<Sparing>> sparing = new();
@@ -191,6 +191,7 @@ public sealed class BrokenCliffs
         foreach (var s in scars.all) s.Smooth = page != null && page.smoothScars;
         var near = Feet();
         crest = new RareGrid(Crests(near), 0f);
+        if (page != null && page.GrowsItsOwn) brow = new RareGrid(near, 99f);
         foreach (var s in scars.all) s.Rests = RestsAt(s);
         hole = new bool[q * q];
         for (int j = 0; j < q; j++)
@@ -784,6 +785,10 @@ public sealed class BrokenCliffs
             }
         return tops;
     }
+
+    public bool OnTheBrow(float x, float z) => brow != null && Read(brow, x, z) < BrowBare + BrowWanders * Noise(x / 11f, z / 11f, 15);
+
+    const float BrowBare = 0.7f, BrowWanders = 0.25f;
 
     float Crest(float x, float z)
     {

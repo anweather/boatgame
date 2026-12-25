@@ -12,7 +12,7 @@ public sealed class LayerPage
     public float softOneIn = 1f, steps, proud, cleft, cleftDeep, geo, geoDeep, runsOn, brow, round, roundFrom;
     public bool turfToTheRim, smoothScars, hollows;
     public float lineEvery, lineWide, lineDark, stripes, runs, threads, birds, plants;
-    public Vector3 colour, softColour;
+    public Vector3 colour, softColour, growth;
     public float own;
 
     public static readonly LayerPage BasaltFlows = new()
@@ -81,10 +81,12 @@ public sealed class LayerPage
         cleft = 1.2f, cleftDeep = 4f, geo = 3.4f, geoDeep = 9f, brow = 5f, round = 0.8f, roundFrom = 1.1f,
         upright = 0.4f, ledge = 1f, climbs = 0.15f, nose = 5f, noseWide = 33f, gully = 0f, gullyWide = 0.13f, worn = 0f, notch = 0.8f,
         lineEvery = 0f, lineWide = 0f, lineDark = 1f, stripes = 0.08f, runs = 0.7f, threads = 0f, birds = 0f, plants = 0.4f,
-        colour = new Vector3(0.115f, 0.107f, 0.104f), softColour = new Vector3(0.15f, 0.09f, 0.06f), own = 0.9f,
+        colour = new Vector3(0.115f, 0.107f, 0.104f), softColour = new Vector3(0.15f, 0.09f, 0.06f), growth = new Vector3(0.148f, 0.138f, 0.106f), own = 0.9f,
     };
 
     public static readonly LayerPage[] All = { BasaltFlows, ChalkWithFlints, SandstoneLedges, JointedGranite, OrganPipes, GeodeCrust };
+
+    public bool GrowsItsOwn => growth != Vector3.zero;
 
     public static LayerPage Of(string name)
     {
