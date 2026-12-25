@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// Experiment #1670: crews with no arrow on the chart out of sight of the land they know, raft and ship, 15 to 120 km, by heading and time alone or with the pole star's height too: how many raise the island they meant, how far off the rest are and what they see then, how long they are lost, and the longest they are lost with nothing on the horizon to try. Also how often any land is in sight at all, by the chart's rule and standing out, by day and by night. Run: dotnet run -c Release --project core/Experiments/E1670 -- <folder> [passages a seed]
+// Experiment #1670: crews with no arrow on the chart out of sight of the land they know, raft and ship, 15 to 120 km, by heading and time alone or with the pole star's height too: how many raise the island they meant, how far off the rest are and what they see then, how long they are lost, and the longest they are lost with nothing on the horizon to try. Also how often any land is in sight at all, by the chart's rule and standing out, by day and by night. Run: dotnet run -c Release --project core/Experiments/E1670 -- <folder> [passages a seed | clouds: the same with a cloud over fewer islands]
 public static class Program
 {
     enum Knows { StandsOut, ShowsAtAll, SeenNear }
@@ -45,7 +45,7 @@ public static class Program
 
     static float See(float reach, bool dark, float night) => reach * Seas.Seen * (dark ? night : 1f);
 
-    static Told Sail(Seas sea, int n, int from, int to, AskBoat boat, Crew crew, float reach, float night, bool aloft, Knows by, float cloudSeen = 21000f, bool cloudByNight = false)
+    static Told Sail(Seas sea, int n, int from, int to, AskBoat boat, Crew crew, float reach, float night, bool aloft, Knows by, float cloudSeen = 21000f, bool cloudByNight = false, bool[] clouds = null)
     {
         int seed = sea.seed;
         float pace = BoatPace.MetresASecond(boat), eye = EyeOf(boat, aloft), step = boat == AskBoat.Raft ? 60f : 30f;
@@ -98,7 +98,7 @@ public static class Program
                         if (d < nearest) { nearest = d; if (missed) heading = k; }
                     }
                 }
-                if (d < cloudSeen && d <= reach * Seas.Seen && (cloudByNight || !dark && Seas.CloudShare(local) > 0.3f) && d < cloudNear) { cloud = true; cloudNear = d; cloudAt = sea.spots[k].at; }
+                if ((clouds == null || clouds[k]) && d < cloudSeen && d <= reach * Seas.Seen && (cloudByNight || !dark && Seas.CloudShare(local) > 0.3f) && d < cloudNear) { cloud = true; cloudNear = d; cloudAt = sea.spots[k].at; }
             }
             told.minutes += step / Hurry.TopFor(landNear, float.PositiveInfinity, pace);
             sure = knows || landNear < 300f;
@@ -163,6 +163,49 @@ public static class Program
         return s.Length == 0 ? 0f : s[Mathf.Clamp(Mathf.RoundToInt(share * (s.Length - 1)), 0, s.Length - 1)];
     }
 
+    static void Clouds(string folder)
+    {
+        using var file = new StreamWriter(Path.Combine(folder, "clouds.md")) { NewLine = "\n" };
+        void Say(string s) { Console.WriteLine(s); file.WriteLine(s); }
+        var seas = new[] { 1, 2, 3 }.AsParallel().AsOrdered().Select(s => new Seas(s)).ToArray();
+        var ways = new (string name, Func<Seas, bool[]> of)[] { ("every island, as the study counted", s => s.everyCloud), ("over 25 m high or 220 m round, until now", s => s.cloudsBefore), ("over 150 m high or 600 m round", s => s.clouds) };
+        Say($"| clouds stand over | {string.Join(" | ", ways.Select(w => w.name))} |");
+        Say("|---|---|---|---|");
+        Say($"| islands with one, seeds 1 to 3 | {string.Join(" | ", ways.Select(w => string.Join(", ", seas.Select(s => $"{w.of(s).Count(c => c)} of {s.spots.Count}"))))} |");
+        foreach (var (name, eye) in new[] { ("raft, 2 m", 2f), ("ship's wheel, 6.7 m", 6.7f) })
+            Say($"| {name}, 14:00, common air: no island standing out and no cloud | {string.Join(" | ", ways.Select(w => $"{NothingNear(seas, eye, w.of):0}%"))} |");
+        foreach (float km in new[] { 80f, 120f })
+            foreach (var boat in new[] { AskBoat.Raft, AskBoat.Ship })
+            {
+                var pairs = Pairs(seas, km, 150);
+                string Blank(Func<Seas, bool[]> of)
+                {
+                    var all = new Told[pairs.Length];
+                    Parallel.For(0, pairs.Length, k => all[k] = Sail(pairs[k].sea, pairs[k].n, pairs[k].a, pairs[k].b, boat, Crew.Sun, Seas.Common, 0.35f, boat == AskBoat.Ship, Knows.StandsOut, clouds: of(pairs[k].sea)));
+                    return $"{Of(all.Select(r => r.blankPlay / 60f), 0.9f):0.0} / {all.Max(r => r.blankPlay / 60f):0} / {100f * all.Count(r => r.blankPlay > 600f) / all.Length:0.0}%";
+                }
+                Say($"| {boat}, {km:0} km: longest with nothing to try, play min (nine in ten / most / over 10) | {string.Join(" | ", ways.Select(w => Blank(w.of)))} |");
+            }
+    }
+
+    static float NothingNear(Seas[] seas, float eye, Func<Seas, bool[]> of)
+    {
+        var rows = Enumerable.Range(0, 3000).AsParallel().Select(n =>
+        {
+            var sea = seas[n % 3];
+            var p = new Vector2(World.West + U(sea.seed, n, 71) * World.Around, World.South + U(sea.seed, n, 72) * World.NorthSouth);
+            bool any = false;
+            for (int k = 0; k < sea.spots.Count; k++)
+            {
+                float d = sea.Edge(k, p);
+                if (d < 200f) return (false, false);
+                any |= sea.StandsOut(k, d, eye, Seas.Common * Seas.Seen) || of(sea)[k] && d < 21000f;
+            }
+            return (true, !any);
+        }).Where(r => r.Item1).ToArray();
+        return 100f * rows.Count(r => r.Item2) / rows.Length;
+    }
+
     public static void Main(string[] args)
     {
         string folder = args.Length > 0 ? args[0] : "e1670";
@@ -171,6 +214,11 @@ public static class Program
         if (args.Length > 1 && args[1] == "sheets")
         {
             Sheets.Draw(folder);
+            return;
+        }
+        if (args.Length > 1 && args[1] == "clouds")
+        {
+            Clouds(folder);
             return;
         }
         using var file = new StreamWriter(Path.Combine(folder, "numbers.md")) { NewLine = "\n" };

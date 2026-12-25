@@ -23,7 +23,8 @@
    (`HomesPeople`), the near isle (`NearPeople`), a great city's people (`CityTells`, words only). Where nobody lives, the log at the view
    (`SeatsAtViews`, with `-island-plants`) faces that shore.
 4. **The signs** (`ShoreSignsShown`, `ShoreSignCards`): drawn over the seven nearest shores that give one now, by the world's clock alone. A sign nobody
-   can see (a smell) has no row in `ShoreSigns` and is never promised. A new sign: a row there, a look here, a picture.
+   can see (a smell) has no row in `ShoreSigns` and is never promised. A shore's cloud is the sky's own (`LandCloud`), never cards: it is promised only over an
+   island that has one (`ShoreSigns.Seen`). A new sign: a row there, a look here, a picture.
 5. **The six** (`HalfWayShown`, `HalfWayShapes`, `SealsAt`, `SeaBirds`): seals, a mast, a cask, a canoe, gulls; the sixth, a whale, is
    the whales' own and only with `-whales`. What a hand does goes to the keeper (`SomebodyKnows.Hand`, `ShoreDeed`).
 
