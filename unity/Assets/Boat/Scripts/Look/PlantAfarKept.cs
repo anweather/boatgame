@@ -164,7 +164,6 @@ public static class PlantAfarKept
         ["own WoodFern 0 2"] = new(2, 0, 1, 0.5f, new(0.98f, 0.99f, 0.99f)), ["own WoodFern 1 1 cut"] = new(28, 0, 1, 0.85f, new(0.98f, 0.99f, 0.99f)), ["own WoodFern 1 1"] = new(9, 0, 4, 0.5f, new(0.99f, 0.99f, 0.99f)), ["own WoodFern 1 2 cut"] = new(8, 0, 4, 0.75f, new(1.05f, 1.05f, 1.05f)),
         ["own WoodFern 1 2"] = new(2, 0, 5, 0.5f, new(1f, 1f, 1f)), ["own WoodFern 2 1 cut"] = new(28, 0, 2, 0.85f, new(0.99f, 1f, 1f)), ["own WoodFern 2 1"] = new(9, 0, 6, 0.5f, new(1.18f, 1.15f, 1.14f)), ["own WoodFern 2 2 cut"] = new(8, 0, 1, 0.67f, new(1.02f, 1.04f, 1.03f)),
         ["own WoodFern 2 2"] = new(2, 0, 4, 0.55f, new(1.27f, 1.23f, 1.21f)), ["plant Bush 0 1"] = new(20, 0, 2, 0.55f, new(0.66f, 0.7f, 0.7f)), ["plant FloweringBush 0 1"] = new(20, 0, 6, 0.55f, new(0.71f, 0.79f, 0.97f)), ["plant Screwpine 0 1"] = new(10, 7, 6, 0.75f, new(0.84f, 0.88f, 0.88f)),
-        ["plant Thicket 0 1"] = new(33, 0, 3, 1.15f, new(0.98f, 0.98f, 0.96f)),
     };
 
     public static int Count => kept.Count;

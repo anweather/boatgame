@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The home island's plants in the scene (B212): BeachPlants', InlandPlants' and FallenPalms' pieces in squares of the island, each square's places worked out once, drawn many at a time with Boat/Forest Tree from a buffer of their places as the forest's trees are (ForestStand): the low ones only within Low of the eye, the bushes, screwpines and fallen palms within High, none in a square out of the view; a square crossing Low or High thins its plants away (or in) over TreeLevels.FadeSeconds (F49) rather than stopping, a bush, a thicket or a screwpine is whole within WholeTo and its plain form (PlantAfar) from there to AfarTo (450), each place carrying its dither band (TreeLevels.Banded), and one out of the view takes its levels at once. Each kind of plant takes its own range of hue and brightness and its leaves' undersides from the flora palette (F60), and shrubs cast no shadow; the morning glory's trumpets open from 5:30 and close at 13:00 (ShoreShapes.GloryOpen). Islands makes it with the island and draws it while the island itself is shown.
+// The home island's plants in the scene (B212): BeachPlants', InlandPlants' and FallenPalms' pieces in squares of the island, each square's places worked out once, drawn many at a time with Boat/Forest Tree from a buffer of their places as the forest's trees are (ForestStand): the low ones only within Low of the eye, the bushes, screwpines and fallen palms within High, none in a square out of the view; a square crossing Low or High thins its plants away (or in) over TreeLevels.FadeSeconds (F49) rather than stopping, a bush, a thicket or a screwpine is whole within WholeTo and its plain form (PlantAfar) from there to AfarTo (450), a thicket with one more between them to MiddleTo, each place carrying its dither band (TreeLevels.Banded), and one out of the view takes its levels at once. Each kind of plant takes its own range of hue and brightness and its leaves' undersides from the flora palette (F60), and shrubs cast no shadow; the morning glory's trumpets open from 5:30 and close at 13:00 (ShoreShapes.GloryOpen). Islands makes it with the island and draws it while the island itself is shown.
 public sealed partial class PlantStand
 {
     static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), LeafFlashId = Shader.PropertyToID("_LeafFlash"), FootLightId = Shader.PropertyToID("_FootLight"), LitAlikeId = Shader.PropertyToID("_LitAlike");
@@ -17,12 +17,12 @@ public sealed partial class PlantStand
     static Mesh gloryClosed;
     readonly List<Patch> patches = new();
     readonly Material material;
-    readonly List<Matrix4x4>[] near = new List<Matrix4x4>[Kinds * 2];
+    readonly List<Matrix4x4>[] near = new List<Matrix4x4>[Kinds * Forms];
     readonly Plane[] planes = new Plane[6];
     readonly BoxesSeen looked = new();
-    readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Kinds * 2];
-    readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Kinds * 2];
-    readonly bool[] fades = new bool[Kinds * 2];
+    readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Kinds * Forms];
+    readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Kinds * Forms];
+    readonly bool[] fades = new bool[Kinds * Forms];
     readonly HiddenBoxes hidden = new();
     public HillsSeen hills;
     Bounds extent;
@@ -78,6 +78,7 @@ public sealed partial class PlantStand
         {
             if (meshes[k] != null) continue;
             if (shapes[Kinds + k] != null) meshes[Kinds + k] = Make(shapes[Kinds + k], Names[k] + ", plain");
+            if (shapes[2 * Kinds + k] != null) meshes[2 * Kinds + k] = Make(shapes[2 * Kinds + k], Names[k] + ", far");
             meshes[k] = Make(shapes[k], Names[k]);
             if (GameClock.Ticks - from >= most)
             {
@@ -116,6 +117,7 @@ public sealed partial class PlantStand
             high = new float[patches.Count];
             whole = new float[patches.Count];
             beyond = new float[patches.Count];
+            distant = new float[patches.Count];
             stale = true;
         }
         float step = GameClock.Step;
@@ -132,13 +134,14 @@ public sealed partial class PlantStand
                 for (int k = 0; k < Kinds; k++) shades[k] |= p.kinds[k].Count > 0;
             float at = inView && seen[i] ? step : -1f;
             float l = TreeLevels.Within(low[i], away, StandIns.To(Low, less), at), h = TreeLevels.Within(high[i], away, StandIns.To(High, less), at);
-            float w = TreeLevels.Within(whole[i], away, StandIns.To(WholeTo, less), at), b = TreeLevels.Within(beyond[i], away, StandIns.To(AfarTo, less), at);
-            if (inView != seen[i] || l != low[i] || h != high[i] || w != whole[i] || b != beyond[i]) stale = true;
+            float w = TreeLevels.Within(whole[i], away, StandIns.To(WholeTo, less), at), b = TreeLevels.Within(beyond[i], away, StandIns.To(AfarTo, less), at), d = TreeLevels.Beyond(distant[i], away, StandIns.To(MiddleTo, less), at);
+            if (inView != seen[i] || l != low[i] || h != high[i] || w != whole[i] || b != beyond[i] || d != distant[i]) stale = true;
             seen[i] = inView;
             low[i] = l;
             high[i] = h;
             whole[i] = w;
             beyond[i] = b;
+            distant[i] = d;
         }
         bool upload = stale;
         if (stale)
@@ -156,7 +159,9 @@ public sealed partial class PlantStand
                         continue;
                     }
                     TreeLevels.Add(near[k], patches[i].kinds[k], TreeLevels.Form.Whole, beyond[i], whole[i]);
-                    TreeLevels.Add(near[Kinds + k], patches[i].kinds[k], TreeLevels.Form.Plain, beyond[i], whole[i]);
+                    float last = shapes[2 * Kinds + k] == null ? 0f : distant[i];
+                    TreeLevels.Add(near[Kinds + k], patches[i].kinds[k], TreeLevels.Form.Plain, beyond[i], whole[i], last);
+                    if (last > 0f) TreeLevels.Add(near[2 * Kinds + k], patches[i].kinds[k], TreeLevels.Form.Distant, beyond[i], whole[i], last);
                 }
             }
         }
@@ -165,7 +170,7 @@ public sealed partial class PlantStand
 
     readonly bool[] shades = new bool[Kinds];
     bool[] seen = new bool[0];
-    float[] low = new float[0], high = new float[0], whole = new float[0], beyond = new float[0];
+    float[] low = new float[0], high = new float[0], whole = new float[0], beyond = new float[0], distant = new float[0];
     bool stale = true;
 
     void Drawn(int slot, List<Matrix4x4> list, bool upload)

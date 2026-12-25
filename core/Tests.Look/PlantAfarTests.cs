@@ -79,4 +79,20 @@ public class PlantAfarTests
             Assert.That(has || cut && form.StartsWith("flora Naupaka"), Is.True, $"{form}, cut leaves {cut}");
         }
     }
+
+    [TestCase(280)]
+    [TestCase(150)]
+    public void AThicketFartherOffIsItsOwnOutermostFaces(int most)
+    {
+        var whole = PlantShapes.Thicket();
+        var far = PlantAfar.Seen(whole, most);
+        Assert.That(far.Tris, Is.EqualTo(most));
+        var own = new HashSet<Vector3>(whole.verts);
+        Assert.That(far.verts.All(own.Contains), Is.True);
+        foreach (int count in new[] { far.normals.Count, far.colors.Count, far.sway.Count }) Assert.That(count, Is.EqualTo(far.verts.Count));
+        var (low, high) = Box(whole);
+        var (lo, hi) = Box(far);
+        Assert.That((lo - low).magnitude + (hi - high).magnitude, Is.LessThan(0.12f * (high - low).magnitude), $"{lo} to {hi} in {low} to {high}");
+        Assert.That(PlantAfar.Seen(whole, most).tris, Is.EqualTo(far.tris));
+    }
 }

@@ -1162,6 +1162,7 @@ Look/PalmCut.cs
 Look/PlantAfar.cs
 Look/PlantAfarKept.cs
 Look/PlantAfarPieces.cs
+Look/PlantAfarSeen.cs
 Look/PlantAfarWood.cs
 Look/PlantBrush.cs
 Look/PlantBrushTurned.cs

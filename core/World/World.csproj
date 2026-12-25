@@ -395,6 +395,7 @@
     <Compile Include="$(Game)Look/PlantAfar.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantAfarWood.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantAfarPieces.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/PlantAfarSeen.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantAfarKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantBrushTurned.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesCut.cs" Link="Game/%(Filename)%(Extension)" />
