@@ -2142,6 +2142,7 @@
     <GameModuleFile Include="$(Game)Crossing/SeaBirds.cs"                                 Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/SealsAt.cs"                                  Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/ShoreSignCards.cs"                           Module="crossing" />
+    <GameModuleFile Include="$(Game)../Editor/FormsNeverMet.cs"                           Module="editor" />
     <GameModuleFile Include="$(Game)../Editor/SceneIds.cs"                                Module="editor" />
     <GameModuleFile Include="$(Game)../Editor/TestKit/StormPasses.cs"                     Module="editor" />
     <GameModuleFile Include="$(Game)../Editor/TestKit/WeatherTables.cs"                   Module="editor" />
