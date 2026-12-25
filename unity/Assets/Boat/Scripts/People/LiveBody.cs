@@ -78,6 +78,7 @@ public sealed class LiveBody
         Now = n;
         if (!n.seen) return false;
         if (makesWay || n.Abed) player = null;
+        if (n.Abed) (n.looks, aside, child) = (null, default, null);
         Meets(n.at, t, player);
         acting.Lay(pose, n.act, n.actTime, n.seat);
         if (n.share < 1f && n.was != null)

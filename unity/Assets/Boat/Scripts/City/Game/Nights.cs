@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The night of any village's people (home's by HomeNights, the near village's and the ordinary islands' by theirs): whoever goes in at dusk goes on through the door to a bed of their own, lies there till they get up, and comes out by the same way; and who of those by the fire stays up late on a fair evening, not the same every day, where nobody walks close past them.
+// The night of any village's people (home's by HomeNights, the near village's and the ordinary islands' by theirs): whoever goes in at dusk goes on through the door to a bed of their own, lies there till they get up, and comes out by the same way; and who of those by the fire stays up late on a fair evening, not the same every day, where nobody walks close past them. Who is away the whole day (out on the reef, with no place of theirs in the village) is in bed only from after dusk till before light.
 public sealed class HomeBed
 {
     public int who, hut;
@@ -16,7 +16,7 @@ public sealed class HomeBed
 
 public static class Nights
 {
-    public const float From = 18f, Indoors = 0.8f, BeforeDay = 60f, CoolShare = 0.55f, LateFrom = 19f, FireTo = 21.6f, LateSpread = 1.1f, HomeBy = 23.4f, PastASeat = 0.55f;
+    public const float From = 18f, Indoors = 0.8f, BeforeDay = 60f, CoolShare = 0.55f, LateFrom = 19f, AwayFrom = 5.2f, AwayTo = 19.6f, FireTo = 21.6f, LateSpread = 1.1f, HomeBy = 23.4f, PastASeat = 0.55f;
     public const int Salt = 14939;
 
     public static Vector2 Flat(Vector3 v) => new(v.x, v.z);
@@ -50,7 +50,8 @@ public static class Nights
         var stays = new List<LiveStay>(day);
         if (stays.Count == 0)
         {
-            stays.Add(new LiveStay { from = -BeforeDay, to = end, post = post });
+            stays.Add(new LiveStay { from = -BeforeDay, to = WalkedTime.Clock(AwayFrom) * hour, post = slept });
+            stays.Add(new LiveStay { from = WalkedTime.Clock(AwayTo) * hour, to = end, post = post });
             return stays;
         }
         var goes = Line(bed.toTheDoor, Starts(stays[0]), outside);

@@ -333,7 +333,7 @@ public class VillagePeople : MonoBehaviour
         for (int i = 0; i < people.Count; i++)
         {
             ref readonly var aside = ref made.way.Of(i);
-            if (!aside.on || !now[i].seen) continue;
+            if (!aside.on || !now[i].seen || now[i].Abed) continue;
             now[i] = WayBody.Laid(NowOf(people[i], t - aside.behind, eye), aside, people[i].frame);
         }
     }

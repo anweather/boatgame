@@ -75,6 +75,31 @@ public class VillageNightTests
     }
 
     [Test]
+    public void WhoIsAwayAllDayIsInBedOnlyByNight()
+    {
+        var bed = new HomeBed { who = 3, toTheDoor = new List<Vector3> { Vector3.zero, Vector3.forward } };
+        var stays = Nights.With(new List<LiveStay>(), bed, false, false, (a, b) => new List<Vector3>(), alive.secondsAnHour);
+        var one = new LivePerson();
+        one.stays.AddRange(stays);
+        foreach (float hour in new[] { 0f, 3f, 5f, 20f, 23.9f }) Assert.IsTrue(one.StayAt(alive.SecondsAt(hour))?.post.abed, $"{hour}");
+        foreach (float hour in new[] { 6f, 12f, 18f }) Assert.IsNull(one.StayAt(alive.SecondsAt(hour)), $"{hour}");
+    }
+
+    [Test]
+    public void ByDayNobodyLiesInBed([Values(0, 1, 2, 3, 4, 5)] int day)
+    {
+        var v = day == Day ? alive : Village(day);
+        var abed = new SortedSet<string>();
+        for (float hour = 8f; hour < 18f; hour += 0.25f)
+        {
+            var now = At(v, hour);
+            for (int i = 0; i < now.Count; i++)
+                if (now[i].Abed) abed.Add($"{v.life.people[i].name} ({v.life.people[i].stays.Count} stays) {hour:0.00}");
+        }
+        Assert.IsEmpty(abed);
+    }
+
+    [Test]
     public void OnAWetEveningNobodyStaysOut()
     {
         var sky = new DaySky();
@@ -162,7 +187,8 @@ public class VillageNightTests
             Assert.That(low, Is.InRange(-0.03f, 0.2f), p.name);
             Assert.Less(high, 0.6f, p.name);
             var body = new LiveBody(p, acting, 1);
-            for (int k = 0; k < 40; k++) body.Step(alive.life, t + k * 0.05f, 0.05f, n.at + Vector3.up);
+            var stoodOver = new WayAside { sign = WaySign.Greet, signSince = 0.6f, signFor = 2f, looks = n.at + Vector3.up };
+            for (int k = 0; k < 40; k++) body.Step(alive.life, t + k * 0.05f, 0.05f, n.at + Vector3.up, stoodOver);
             Assert.Greater(body.face[(int)FaceShape.Blink], 0.8f, p.name + "'s eyes are shut though one stands over them");
             Assert.IsFalse(body.Watches, p.name);
             Assert.AreNotEqual(pose.whole[PersonBones.Chest], new PersonPose(p.frame) is var then ? Laid(acting, then, n, 2f) : default, "breathes");
