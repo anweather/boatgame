@@ -15,3 +15,15 @@ The user's own running log (spoken, so some words are guesses), on the PC, build
 | fault | Sound cuts out a little now and then | which sound is not known |
 | unclear | Swimming, one cannot tell that a current pushes | the weed shows it, the body does not |
 | **good** | The sound; smoke over far islands; under water "excellent"; the weed swaying in the current | keep |
+
+## Second note, the raft built and under way
+
+> OK, it's not super clear when I'm pointing if pointing is working or not so it's a little strange. It's like the hands are too far down in the frame when I use the point gesture it's a bit more like feedback of what my hands are doing would be useful I can kind of see in the shadows, but like I can't really see it in the game itself, which is a little a little funny same for carrying things like it's a little low. I like how low it is for the logs, but like I can't see that I'm carrying a mask. Carrying a Matt but wow I built the boat and like the controls are so much better the Lacey way behind. It's pretty good now this is really neat.
+
+| | What | Reading |
+|---|---|---|
+| fault, matters | Pointing: one cannot tell that it works | the hand is too low in the picture; only the shadow shows it |
+| fault, matters | Too little to see of what one's hands do | every gesture, not the point alone |
+| fault | A carried mat cannot be seen | held too low; "mask" is most likely "mat" too |
+| **keep** | How low the logs are carried | so not one height for all: by the thing |
+| **good** | Built the raft; the controls "so much better" | "the Lacey way behind" is not understood; perhaps the lag |
