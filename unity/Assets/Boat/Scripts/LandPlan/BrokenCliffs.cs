@@ -931,6 +931,17 @@ public sealed class BrokenCliffs
         return i >= 0 && j >= 0 && i < q && j < q && hole[j * q + i];
     }
 
+    public float FanOver(int i, int j) => fallen.Highest(i * step - half, j * step - half, step) + HeapStone.Highest;
+
+    public bool HoleWithin(float x0, float z0, float x1, float z1)
+    {
+        int q = n - 1, i0 = Mathf.Max(0, Mathf.FloorToInt((x0 + half) / step)), i1 = Mathf.Min(q - 1, Mathf.FloorToInt((x1 + half) / step)), j1 = Mathf.Min(q - 1, Mathf.FloorToInt((z1 + half) / step));
+        for (int j = Mathf.Max(0, Mathf.FloorToInt((z0 + half) / step)); j <= j1; j++)
+            for (int i = i0; i <= i1; i++)
+                if (hole[j * q + i]) return true;
+        return false;
+    }
+
     public bool Wall(float x, float z)
     {
         int q = n - 1, i = Mathf.Clamp(Mathf.FloorToInt((x + half) / step), 0, q - 1), j = Mathf.Clamp(Mathf.FloorToInt((z + half) / step), 0, q - 1), k = j * q + i;

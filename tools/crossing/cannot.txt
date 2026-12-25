@@ -18,3 +18,4 @@ City/Game/HomeNights.cs asks the home village for its ways (HomeVillageWalks), w
 City/Game/HomeEvenings.cs lays into those people's day (HomeVillageAlive) by the same ways
 City/Game/HomeIndoors.cs asks the village's plan for a home's things (HomeVillagePlan), which it finds with predicates over its lists
 City/Game/HomeHeadRoom.cs reads the meshes a village is drawn by (KitMesh), kept by thread, on which the turner falls over
+LandPlan/BrokenSkinRim.cs half of BrokenSkin, which asks BrokenCliffs: it hands back a ref (BrokenCliffs.cs, CellAt)

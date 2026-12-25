@@ -183,7 +183,7 @@ public static class Scene
         foreach (var name in asked)
         for (int frame = 0; frame < view.film; frame++)
         {
-            var (eye, at) = film != null ? film.Eye(seen.Count) : animals != null ? animals.Eye(name, frame) : gorge != null && name[0] == 'g' ? gorge.Eye(name) : of.eyes(name);
+            var (eye, at) = film != null ? film.Eye(seen.Count) : animals != null ? animals.Eye(name, frame) : gorge is { Any: true } && name[0] == 'g' ? gorge.Eye(name) : of.eyes(name);
             string id = "eye" + seen.Count;
             beasts?.Pose(Nth(view.beasts, seen.Count / view.film), eye, at, frame);
             string look = Nth(view.look, seen.Count / view.film);
@@ -254,7 +254,7 @@ public static class Scene
         }
         if (gorge != null)
         {
-            Field("gorge", gorge.Counts());
+            if (gorge.Any) Field("gorge", gorge.Counts());
             Field("gorgeLook", gorge.Globals());
         }
         Field("biome", $"\"{of.kind}\"");

@@ -119,6 +119,14 @@ public sealed class CliffFoot
         return low + (high - low) * v;
     }
 
+    public float Highest(float x, float z, float step)
+    {
+        int parts = Mathf.CeilToInt(step);
+        float most = BrokenCliffs.NoHeap;
+        for (int k = 0; k < (parts + 1) * (parts + 1); k++) most = Mathf.Max(most, At(x + step * (k % (parts + 1)) / parts, z + step * (k / (parts + 1)) / parts));
+        return most;
+    }
+
     public bool Over(float x, float z, float step)
     {
         int i = Tile(x), j = Tile(z);
