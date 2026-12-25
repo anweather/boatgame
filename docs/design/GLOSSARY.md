@@ -2275,6 +2275,11 @@ and the sailing word follows once in brackets.
   one in each hand, A/D turn). No new button (D7): the hand that holds it paddles. Paddled, the canoe makes the
   crossing to the forest island against the wind; since 2026-12-23 the raft may make it too (D34).
 
+**Paper table**
+: A paper prototype laid out on one browser page (`tools/paper-table/`): its sheets, pieces and hidden strips as printed,
+  moved by one mouse in a screen that friends share in a call. It keeps no rule but that two pieces can't lie on one
+  square; the players keep the rest, as round a real table.
+
 **Passing** (the giant bird's), and the **hush**
 : The giant bird's shadow coming in from the sea, over an island's top and out again (K43). The hush is its sign: the
   island's birds fall silent, then lie flat where they are until it has gone.
