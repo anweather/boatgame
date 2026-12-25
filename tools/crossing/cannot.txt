@@ -18,3 +18,7 @@ City/Game/HomeNights.cs asks the home village for its ways (HomeVillageWalks), w
 City/Game/HomeEvenings.cs lays into those people's day (HomeVillageAlive) by the same ways
 City/Game/HomeIndoors.cs asks the village's plan for a home's things (HomeVillagePlan), which it finds with predicates over its lists
 City/Game/HomeHeadRoom.cs reads the meshes a village is drawn by (KitMesh), kept by thread, on which the turner falls over
+City/Game/HomesNights.cs lays the ordinary islands' people to bed by their houses' recipes (KitRecipe, KitMesh), kept by thread, on which the turner falls over
+City/Scene/CapNights.cs reads the houses of the town in the caps from their recipes (KitRecipe), on which the turner falls over
+IslandMaker/City/IslandHomes/RoomFloor.cs reads the meshes a house is drawn by (KitMesh), kept by thread, on which the turner falls over
+IslandMaker/City/IslandHomes/HouseMats.cs keeps those floors for every worker at once (ConcurrentDictionary), and a page has one thread

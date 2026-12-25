@@ -4,7 +4,7 @@ using UnityEngine;
 // Who stays out late at the home village on a fair evening: three by the fire and two at the dock's head, not the same every day, who walk home before midnight. Laid once everybody's day is known and before the weather is; nobody stays up where somebody else walks close past them.
 public static class HomeEvenings
 {
-    public const float LateFrom = 19f, ToTheDock = 19.2f, FireTo = 22.2f, DockTo = 22f, HomeBy = 23.5f, LateSpread = 1.1f, PastASeat = 0.55f;
+    public const float LateFrom = 19f, ToTheDock = 19.2f, FireTo = 22.2f, DockTo = 22f, HomeBy = 23.5f, LateSpread = 1.1f;
 
     static Vector2 Flat(Vector3 v) => new(v.x, v.z);
 
@@ -62,14 +62,7 @@ public static class HomeEvenings
         if (sits.Walks) return false;
         var seat = Flat(sits.post.at);
         foreach (var o in people)
-            if (o != one && o.stays.Exists(s => s.Walks && s.to >= Mathf.Max(sits.from, after) && s.from <= sits.to && Passes(s, seat))) return true;
-        return false;
-    }
-
-    static bool Passes(LiveStay walk, Vector2 seat)
-    {
-        for (int i = 1; i < walk.path.Length; i++)
-            if (HomeWay.Segment(seat, Flat(walk.path[i - 1]), Flat(walk.path[i])) < PastASeat) return true;
+            if (o != one && o.stays.Exists(s => s.Walks && s.to >= Mathf.Max(sits.from, after) && s.from <= sits.to && Nights.Passes(s, seat))) return true;
         return false;
     }
 

@@ -2,24 +2,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The home village after dark: whoever does not stay up (HomeEvenings) goes in through their own door, round the hearth to the mat that is theirs (Beds: a couple shares one, two children share one, the old have their own) and lies there until they get up and come out by the same way. One mat of the walk-in hut is always left for the crew, so the growers' girl sleeps at the weaver's beside the lore keeper. on a cool or wet night under a blanket (Cool); Lay the nights after it, in what the day leaves empty at its two ends; who has no mat lies on the sail house's floor; where the great storm has taken a house's roof nobody lies in it.
-public sealed class HomeBed
-{
-    public int who, hut;
-    public Vector3 at;
-    public Vector2 heading;
-    public bool side, covered;
-
-    public LivePost Post => new() { at = at, heading = heading, posture = Posture.Lying, steady = 1f, acts = new[] { side ? "asleep on the side" : "asleep on the back" }, place = "abed " + who, speaks = false, roofed = true, abed = true, covered = covered };
-}
-
 public static class HomeNights
 {
-    public const float NightFrom = 18f, Indoors = 0.8f, Shares = 0.23f, MatThick = 0.05f, HalfDoor = 0.4f, PastTheDeck = 0.4f, PastTheSteps = 0.5f, StepDown = 0.9f, PathStep = 0.25f, PastTheWall = 0.45f, BeforeDay = 60f;
+    public const float Shares = 0.23f, MatThick = 0.05f, HalfDoor = 0.4f, PastTheDeck = 0.4f, PastTheSteps = 0.5f, StepDown = 0.9f, PathStep = 0.25f, PastTheWall = 0.45f;
     public const int UnderTheSailsHut = -1;
     public const float Cell = 0.15f, HearthRound = 0.55f, BodyRound = 0.3f, OffTheWall = 0.25f, OverABody = 30f, BodyUp = 0.75f, BodyDown = 0.85f;
-    public const int Salt = 14939;
-
-    static Vector2 Flat(Vector3 v) => new(v.x, v.z);
+    public const int Salt = Nights.Salt;
 
     public static bool Wet(DaySky sky)
     {
@@ -28,9 +16,7 @@ public static class HomeNights
         return false;
     }
 
-    public const float CoolShare = 0.55f;
-
-    public static bool Cool(HomeVillagePlan plan, int day, DaySky sky) => Wet(sky) || Seeded.Unit(plan.site.seed, day, Salt + 1) < CoolShare;
+    public static bool Cool(HomeVillagePlan plan, int day, DaySky sky) => Wet(sky) || Nights.Cool(plan.site.seed, day);
 
     public static IReadOnlyList<Vector2> Outside(HomeVillagePlan plan, TownRoutes routes, Vector2 from, Vector2 to)
     {
@@ -79,6 +65,17 @@ public static class HomeNights
             foreach (var two in Together(h.index, people)) Settle(plan, h.index, two, mats, all);
         }
         return all;
+    }
+
+    public static void Lay(HomeVillagePlan plan, int hut, IEnumerable<List<int>> groups, List<HomeBed> into)
+    {
+        var mats = plan.Beds(hut);
+        foreach (var group in groups)
+        {
+            if (mats.Count == 0) return;
+            OnOne(plan, hut, group, mats[0], into);
+            mats.RemoveAt(0);
+        }
     }
 
     static void Settle(HomeVillagePlan plan, int hut, List<int> two, List<(Vector2 at, float y, float facing)> mats, List<HomeBed> all)
@@ -136,73 +133,19 @@ public static class HomeNights
         var plan = alive.plan;
         var beds = Beds(plan);
         var ways = new Dictionary<int, HomeIndoors>();
-        float hour = alive.secondsAnHour, end = 24f * hour + BeforeDay, dusk = WalkedTime.Clock(NightFrom) * hour;
+        IReadOnlyList<Vector3> OnTheGround(Vector2 a, Vector2 b) => HomeVillageAlive.Laid(plan, Outside(plan, alive.crowd.folk.routes, a, b)).path;
         foreach (var bed in beds)
         {
             bool housed = bed.hut >= 0;
             if (roofed != null && (!housed || !roofed(bed.hut))) continue;
             HomeIndoors in_ = null;
-            if (housed && !ways.TryGetValue(bed.hut, out in_)) ways[bed.hut] = in_ = new HomeIndoors(plan, plan.huts[bed.hut], beds.FindAll(b => b.hut == bed.hut));
-            var out_ = housed ? in_.ToTheDoor(bed) : new List<Vector3> { bed.at };
-            var door = Flat(out_[^1]);
+            if (housed && !ways.TryGetValue(bed.hut, out in_)) ways[bed.hut] = in_ = new HomeIndoors(plan, plan.huts[bed.hut], beds.FindAll(b => b.hut == bed.hut), p => HomeVillageAlive.Ground(plan, p));
+            bed.toTheDoor = housed ? in_.ToTheDoor(bed) : new List<Vector3> { bed.at };
             var one = alive.life.people[bed.who];
-            var stays = one.stays;
-            bed.covered = Cool(plan, alive.day - 1, null);
-            var slept = bed.Post;
-            bed.covered = Cool(plan, alive.day, alive.sky);
-            var post = bed.Post;
-            if (stays.Count == 0)
-            {
-                stays.Add(new LiveStay { from = -BeforeDay, to = end, post = post });
-                continue;
-            }
-            var goes = Line(alive, out_, Starts(stays[0]));
-            float leaves = stays[0].from - Seconds(goes);
-            if (leaves > VillageLife.Settles)
-            {
-                stays.Insert(0, Walk(goes, leaves, stays[0].from));
-                stays.Insert(0, new LiveStay { from = -BeforeDay, to = leaves, post = slept });
-            }
-            var last = stays[^1];
-            if (last.to >= end - BeforeDay) continue;
-            float from = Mathf.Max(last.to, dusk);
-            var comes = Line(alive, out_, from > last.to + 1f ? door : Ends(last));
-            comes.Reverse();
-            stays.Add(Walk(comes, from, from + Seconds(comes)));
-            stays.Add(new LiveStay { from = stays[^1].to, to = Mathf.Max(end, stays[^1].to + BeforeDay), post = post });
+            var stays = Nights.With(one.stays, bed, Cool(plan, alive.day - 1, null), Cool(plan, alive.day, alive.sky), OnTheGround, alive.secondsAnHour);
+            one.stays.Clear();
+            one.stays.AddRange(stays);
         }
         alive.life.Again();
-    }
-
-    static Vector2 Starts(LiveStay s) => s.Walks ? Flat(s.path[0]) : HomeVillageAlive.Foot(s.post);
-
-    static Vector2 Ends(LiveStay s) => s.Walks ? Flat(s.path[^1]) : HomeVillageAlive.Foot(s.post);
-
-    static List<Vector3> Line(HomeVillageAlive alive, List<Vector3> inside, Vector2 to)
-    {
-        var line = new List<Vector3>(inside);
-        var door = Flat(line[^1]);
-        if ((to - door).magnitude > 0.05f)
-        {
-            var (path, _) = HomeVillageAlive.Laid(alive.plan, Outside(alive.plan, alive.crowd.folk.routes, door, to));
-            for (int i = 1; i < path.Length; i++) line.Add(path[i]);
-        }
-        return line;
-    }
-
-    static float Metres(IReadOnlyList<Vector3> line)
-    {
-        float m = 0f;
-        for (int i = 1; i < line.Count; i++) m += (Flat(line[i]) - Flat(line[i - 1])).magnitude;
-        return m;
-    }
-
-    static float Seconds(IReadOnlyList<Vector3> line) => Mathf.Max(0.5f, Metres(line) / Indoors);
-
-    static LiveStay Walk(List<Vector3> line, float from, float to)
-    {
-        var along = new float[line.Count];
-        for (int i = 1; i < along.Length; i++) along[i] = along[i - 1] + (Flat(line[i]) - Flat(line[i - 1])).magnitude;
-        return new LiveStay { from = from, to = to, path = line.ToArray(), along = along };
     }
 }

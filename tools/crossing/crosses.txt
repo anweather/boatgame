@@ -82,6 +82,7 @@ City/Game/HomeVillageSolids.cs
 City/Game/InTurns.cs
 City/Game/NearCast.cs
 City/Game/NearDays.cs
+City/Game/Nights.cs
 City/Game/ShoreLine.cs
 City/Game/ShowsTheWay.cs
 City/Game/SlipWords.cs

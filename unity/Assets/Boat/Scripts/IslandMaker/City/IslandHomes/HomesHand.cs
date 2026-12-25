@@ -59,6 +59,7 @@ public abstract class HomesHand
     {
         var r = make(h, below);
         lock (r.glows) Dark(r);
+        if (h.household.lived) HouseMats.Lay(r, h.household.people, () => make(h, below));
         return r;
     }, b => $"{b.household.name}: {b.household.use}", b => new[] { b.household.use, b.wall });
 
