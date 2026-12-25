@@ -46,6 +46,9 @@ before it is merged (`node tools/check/unity-compile.mjs --shaders <name>`), and
 give the same numbers were tried: called always, called with no steps, called behind a `[branch]`; only the last one builds. `unity-compile --shaders` says X8000 of `SKY_MIXED` where Unity does not, and passed one of the two Unity refuses, so **only a build in Unity is the word**:
 `make/build.mjs` names each refused form and calls the build not built; once a clone has its shaders compiled, a change to the sky builds in three and a half minutes.
 
+**On Linux, how long (25 December 2026, two cores for it, under Wine):** a form of the clouds' `Trace` or `Line` with every look on takes 5 to 7 minutes, `Sky.shader`'s two fullest 10 and 11, a lit
+land, sea or house form 1 to 8. With tests on the same cores a form came to 590 seconds, and at 600 `unity-compile` gives up and calls it an error, as it would those two of `Sky.shader`: give it cores of its own (`taskset -c 0,1`) and, for them, a longer `givenUp` (`unity-compile/shaders.mjs`).
+
 ## What the newer one will not take
 
 - **Its kept words.** A variable called `char` is refused ("'char' is a reserved keyword in HLSL"); so are the other names of C.
