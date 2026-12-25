@@ -2,10 +2,16 @@
 
 For the user: everything new is the game for everybody now (your word of 23 December), so there is one list. `node tools/make/release.mjs alpha` publishes it
 with what is under "both". Lines like this one never go out. Held line by line against what goes out on 24 December: `next-release-checked.md`. That was by the code and its tests: after the PC's round, take out
-whatever was left out.
+whatever was left out. The six pictures come out of the build that goes out (`pictures-0.0.14/`); their links go by the tag `v0.0.14-alpha`, so they show from the release on and stay when the release branch is gone.
 
 <!-- B -->
 You wake on your back on a small island, with a crab looking at you and a thread of smoke on the horizon. Somebody camped here before you, and never says so. Build a raft from the wreck, sail to the smoke, and this time there are people under it: they mend nets, carry water, sit round the fire at dusk, and if you raise an open hand to one of them they stop, turn, and tell you something. The islands beyond have plants of their own and somewhere to land, most have animals, and some have a farm with a light in the window. Far to the east stands a stone arch in the sea that the evening sun goes down through, and an old song says to sail there. Bring a friend and a voice; it is better with two.
+
+| | |
+|---|---|
+| ![The village from the water](https://raw.githubusercontent.com/anweather/boatgame/v0.0.14-alpha/docs/play/pictures-0.0.14/1-the-village-from-the-water.jpg) | ![The evening at the fire](https://raw.githubusercontent.com/anweather/boatgame/v0.0.14-alpha/docs/play/pictures-0.0.14/2-the-evening-at-the-fire.jpg) |
+| ![The raft by moonlight](https://raw.githubusercontent.com/anweather/boatgame/v0.0.14-alpha/docs/play/pictures-0.0.14/3-the-raft-by-moonlight.jpg) | ![A storm in a low sun](https://raw.githubusercontent.com/anweather/boatgame/v0.0.14-alpha/docs/play/pictures-0.0.14/4-a-storm-in-a-low-sun.jpg) |
+| ![The island you wake on](https://raw.githubusercontent.com/anweather/boatgame/v0.0.14-alpha/docs/play/pictures-0.0.14/5-the-island-you-wake-on.jpg) | ![The second village](https://raw.githubusercontent.com/anweather/boatgame/v0.0.14-alpha/docs/play/pictures-0.0.14/6-the-second-villages-lagoon.jpg) |
 
 **New in 0.0.14** (all of it is on by itself; there is nothing to switch on)
 

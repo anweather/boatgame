@@ -1,5 +1,6 @@
 // A low sun's rays at each dot of the clouds' traced picture as a compute job (CloudsComputed.cs, #1647): marched before the clouds' own (CloudTrace.compute), which lays them into the picture.
 #pragma only_renderers metal
+#pragma use_dxc metal
 #pragma kernel Rays
 #pragma multi_compile SKY_ALL SKY_MIXED
 

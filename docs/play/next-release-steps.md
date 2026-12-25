@@ -4,6 +4,7 @@ As of 24 December, early morning: everything of the next version is on **`stack/
 The cloud's gate closed at 23:30 (UTC-7); after it the stack is the Mac's. Nobody has seen it whole in Unity.
 Today `release.mjs alpha --dry-run` refuses, rightly: not on `main`, 0.0.13 is already made, no build of this commit. Steps 1 to 7 put that right. Only the user does 0, 6 and 8.
 Times marked * are from the project's own notes; the rest are guesses.
+**On 24 December 2026 steps 1 to 5 are done** on `release/0.0.14`, on the build of 195c33c6c (`next-release-checked.md`); the rehearsal names one thing only, that it is not on `main` yet. Step 6 waits for the user.
 
 | | Who | What | How long | If it fails |
 |---|---|---|---|---|

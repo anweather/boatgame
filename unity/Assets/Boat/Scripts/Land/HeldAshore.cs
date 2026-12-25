@@ -9,7 +9,7 @@ public static class HeldAshore
     {
         var islands = Islands.Instance;
         var xz = new Vector2(at.x, at.z);
-        return islands != null && CrewToCome.WaitsForTheLand(islands.SolidAt(xz), Strewn.LandAt(islands.seed, xz), waited, most);
+        return islands != null && !islands.CannotBeMadeAt(xz) && CrewToCome.WaitsForTheLand(islands.SolidAt(xz), Strewn.LandAt(islands.seed, xz), waited, most);
     }
 
     public static IEnumerator Until(Vector3 at, float yaw, string why, float most, System.Func<bool> still)

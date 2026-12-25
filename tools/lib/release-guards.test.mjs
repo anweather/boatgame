@@ -86,6 +86,7 @@ test('notes and pictures that came after the build leave it fit to go out, a lin
   try {
     s.stampHere();
     s.commit('docs/play/next-release.md', 'a picture out of this build\n', 'pictures');
+    s.commit('unity/Assets/Boat/Scripts/Sea/CLAUDE.md', 'what the sea costs\n', 'a folder\'s notes');
     git(s.clone, 'push', '--quiet', 'origin', 'main');
     const r = s.check();
     assert.deepEqual(r.refusals, []);

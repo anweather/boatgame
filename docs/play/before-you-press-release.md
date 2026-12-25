@@ -18,13 +18,13 @@ For 0.0.14, 24 December. The long version: `the-papers.md`, `next-release-steps.
 
 ## Your steps, in order
 
-The PC does the rest between them (steps 1 to 5, 7 and 10 of `next-release-steps.md`). Times are guesses.
+The PC does the rest between them (steps 1 to 5, 7 and 10 of `next-release-steps.md`; 1 to 5 are done since 24 December, on the build of 195c33c6c: `next-release-checked.md` says what was seen). Times are guesses.
 
 | | What | Command | How long |
 |---|---|---|---|
 | 1 | Say the day, and that the number is 0.0.14 | none | 5 min |
-| 2 | See that https://github.com/anweather/boat-releases opens signed out and holds at least one file; empty, the release stops half way | none; add a README there if it is empty | 2 min |
-| 3 | Look at the sheet of pictures the PC made, and play the first ten minutes with one friend | `node tools/check/golden.mjs sheet <the PC's take> <out.jpg>` | 45 min |
+| 2 | Done: https://github.com/anweather/boat-releases is open to everybody and holds its README | none | 0 |
+| 3 | Look at the sheet of pictures, and play the first ten minutes, with one friend if you can | `unity\Builds\dawn\for-you\golden-0.0.14.jpg`, and the three start files in `unity\Builds\play-0.0.14\`, on the PC | 2 and 10 min |
 | 4 | Say "merge it". The PC puts it on `main` and rehearses until the checks pass | the PC: `node tools/make/release.mjs alpha --dry-run` | 15 min |
 | 5 | **Release**, on the PC, on `main` | **`node tools/make/release.mjs alpha`** | 10 min |
 | 6 | Open the page signed out, download `Boat-stable-Setup.exe`, install, start | https://github.com/anweather/boat-releases/releases/tag/v0.0.14-alpha | 10 min |
