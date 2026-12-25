@@ -255,10 +255,10 @@ Shader "Boat/Broken Cliff"
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
-            float4 Vert(Attributes input, out float3 positionWS : TEXCOORD0) : SV_POSITION
+            float4 Vert(Attributes input) : SV_POSITION
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 float3 normalWS = TransformObjectToWorldNormal(WayOf(input.way));
                 #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
                 float3 toLight = normalize(_LightPosition - positionWS);
@@ -269,10 +269,9 @@ Shader "Boat/Broken Cliff"
                 return positionCS;
             }
 
-            half4 Frag(float4 positionCS : SV_POSITION, float3 positionWS : TEXCOORD0) : SV_Target
+            half4 Frag(float4 positionCS : SV_POSITION) : SV_Target
             {
                 StandInClip(positionCS.xy, _RockBand.xy);
-                LowSunThin(positionWS, _LightDirection, LowSunThinned(positionWS));
                 return 0;
             }
             ENDHLSL

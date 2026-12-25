@@ -21,6 +21,12 @@ public static class HandsAboard
             case HandJob.Pot:
                 Round(stands ? belly + V(0f, 0.08f, 0.2f) : a.posture == Posture.KneesUp ? chest + V(0f, -0.04f, 0.2f) : lap + V(0f, 0.12f, 0.06f), 0.105f);
                 break;
+            case HandJob.PotClose:
+                Round(mouth + V(0f, -0.17f, 0.17f), 0.105f);
+                break;
+            case HandJob.BlowsLow:
+                for (int s = 0; s < 2; s++) PersonHands.Put(p, s, new Vector3(Side(s) * 0.17f * k, 0.13f * k, mouth.z + 0.16f * k), new Vector3(-Side(s) * 0.4f, -0.2f, 0.9f), new Vector3(-Side(s), 0.15f, 0f), 0.3f);
+                break;
             case HandJob.PotHigh:
                 Round(crown + V(0f, 0.16f, 0.1f), 0.105f);
                 break;

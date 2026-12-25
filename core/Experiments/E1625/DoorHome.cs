@@ -64,6 +64,17 @@ public sealed class DoorHome
         return bare < 0.01f ? l : new Look(Color.Lerp(l.soft, new Color(0.3f, 0.21f, 0.12f), bare), l.stone, l.sand, l.grass * (1f - bare));
     }
 
+    static Matrix4x4? Blown(ForestTrees.Tree t)
+    {
+        if (t.blown <= 0f) return null;
+        var m = ForestShapes.Placed(t, Vector2.zero);
+        float unit = ForestShapes.HeightOf(t.kind);
+        (m.m00, m.m10, m.m20) = (m.m00 * unit, m.m10 * unit, m.m20 * unit);
+        (m.m01, m.m11, m.m21) = (m.m01 * unit, m.m11 * unit, m.m21 * unit);
+        (m.m02, m.m12, m.m22) = (m.m02 * unit, m.m12 * unit, m.m22 * unit);
+        return m;
+    }
+
     public static List<Grown> Grows(SongIsland land, DoorHome lived)
     {
         var all = new List<Grown>();
@@ -85,12 +96,14 @@ public sealed class DoorHome
                 float u = Shaping.Unit(Mathf.RoundToInt(t.foot.x * 3f), Mathf.RoundToInt(t.foot.z * 3f), 1202), v = Shaping.Unit(Mathf.RoundToInt(t.foot.x * 3f), Mathf.RoundToInt(t.foot.z * 3f), 1203);
                 var plant = t.kind switch
                 {
+                    _ when Shapes.AsGame => Plant.Broadleaf,
                     ForestTrees.Kind.Timber => u < 0.45f ? Plant.Broadleaf : u < 0.8f ? Plant.Dome : Plant.Tiers,
                     ForestTrees.Kind.Sapling => Plant.Dome,
                     ForestTrees.Kind.Bush => Plant.Bush,
                     _ => Plant.Fern,
                 };
-                all.Add(new Grown { plant = plant, shape = plant is Plant.Tiers or Plant.Spreading or Plant.Bush && v > 0.6f ? 1 : 0, foot = t.foot, high = t.height, turn = v * 6.283f, tone = 0.8f + 0.45f * u });
+                int shape = Shapes.AsGame ? Shapes.Wild(t) : plant is Plant.Tiers or Plant.Spreading or Plant.Bush && v > 0.6f ? 1 : 0;
+                all.Add(new Grown { plant = plant, shape = shape, foot = t.foot, high = t.height, turn = v * 6.283f, tone = 0.8f + 0.45f * u, placed = Blown(t), shownTo = Shapes.AsGame && ForestTrees.Low(t.kind) ? TreeLevels.LowGrowthTo : float.MaxValue });
             }
         }
         return all;

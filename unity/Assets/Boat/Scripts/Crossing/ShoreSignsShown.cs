@@ -23,9 +23,12 @@ public sealed class ShoreSignsShown : MonoBehaviour
     MaterialPropertyBlock block, winged;
     Material material, dark;
     Mesh bird;
+    readonly BirdDots dots = new();
+    readonly Dictionary<KnownIsles.Isle, ShoreSign> given_ = new();
     Task asking;
     float nextLook;
 
+    static readonly Color Dusk = new(0.16f, 0.15f, 0.15f);
     static readonly int AtId = Shader.PropertyToID("_SignAt"), KindId = Shader.PropertyToID("_SignKind"), WindId = Shader.PropertyToID("_SignWind"), ColourId = Shader.PropertyToID("_SignColour"), ClockId = Shader.PropertyToID("_SignClock");
     static readonly int WingsId = Shader.PropertyToID("_BirdWings"), TopId = Shader.PropertyToID("_Top"), UnderId = Shader.PropertyToID("_Under");
 
@@ -47,6 +50,7 @@ public sealed class ShoreSignsShown : MonoBehaviour
             if (thing != null) Destroy(thing);
         foreach (var m in cards.Values) Destroy(m);
         cards.Clear();
+        dots.Clear();
     }
 
     Mesh Cards(ShoreSign sign)
@@ -78,6 +82,7 @@ public sealed class ShoreSignsShown : MonoBehaviour
         float pixel = 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(1, cam.pixelHeight);
         int drawn = 0;
         birds.Clear();
+        given_.Clear();
         foreach (var isle in near)
         {
             if (drawn >= Most) break;
@@ -86,7 +91,11 @@ public sealed class ShoreSignsShown : MonoBehaviour
             given.AddRange(ShoreSigns.Given(isle.biome, isle.signs, isle.lived == true));
             foreach (var sign in given)
             {
-                if (sign.look == ShoreLook.Birds && sign.Shows(hour) && birds.Count < BirdShores && !birds.Contains(isle)) birds.Add(isle);
+                if (sign.look == ShoreLook.Birds && sign.Shows(hour) && birds.Count < BirdShores && !birds.Contains(isle))
+                {
+                    birds.Add(isle);
+                    given_[isle] = sign;
+                }
                 if (!ShoreSignCards.Drawn(sign.look)) continue;
                 float share = ShoreSignCards.Share(sign, hour, away);
                 if (share <= 0.01f) continue;
@@ -94,7 +103,7 @@ public sealed class ShoreSignsShown : MonoBehaviour
                 drawn++;
             }
         }
-        if (birds.Count > 0) Fly(eye, here, now);
+        if (birds.Count > 0) Fly(cam, eye, here, now);
     }
 
     float HourAt(KnownIsles.Isle isle) => theSky.Here ? theSky.HourAt(GameClock.World, World.InScene(isle.centre)) : 12f;
@@ -131,7 +140,7 @@ public sealed class ShoreSignsShown : MonoBehaviour
         Graphics.RenderMesh(new RenderParams(material) { matProps = block, worldBounds = new Bounds(eye, Vector3.one * 60000f), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off }, Cards(sign), 0, Matrix4x4.identity);
     }
 
-    void Fly(Vector3 eye, Vector2 here, double now)
+    void Fly(Camera cam, Vector3 eye, Vector2 here, double now)
     {
         if (Birds.Instance == null || Birds.Instance.material == null) return;
         if (dark == null)
@@ -142,19 +151,23 @@ public sealed class ShoreSignsShown : MonoBehaviour
             dark.SetColor(UnderId, new Color(0.2f, 0.19f, 0.19f));
         }
         int n = 0;
+        dots.Begin(cam);
         foreach (var isle in birds)
         {
+            float span = SeaBirds.SpanOf(given_[isle]);
             var centre = World.Near(isle.centre, here);
             var scene = World.InScene(centre);
             flying.Clear();
-            SeaBirds.Home(isle.key, here - centre, isle.half, now, flying);
-            for (int i = 0; i < flying.Count && n < MostBirds; i++, n++)
+            SeaBirds.Home(isle.key, here - centre, isle.half, now, flying, TrueSize.On ? span : 0f);
+            for (int i = 0; i < flying.Count && n < MostBirds; i++)
             {
                 var one = flying[i];
-                matrices[n] = Matrix4x4.TRS(new Vector3(scene.x + one.at.x, one.at.y, scene.y + one.at.z), Quaternion.LookRotation(one.going), Vector3.one * (SeaBirds.Span * Birds.Instance.larger * SeaBirds.Larger((new Vector2(one.at.x, one.at.z) - (here - centre)).magnitude)));
-                beats[n] = new Vector4((float)(now * 2.8 % 1.0) * Mathf.PI * 2f + i * 1.7f, 0.55f + 0.45f * one.beats, 0f, 0f);
+                if (dots.Takes(new Vector3(scene.x + one.at.x, one.at.y, scene.y + one.at.z), span, Dusk)) continue;
+                matrices[n] = Matrix4x4.TRS(new Vector3(scene.x + one.at.x, one.at.y, scene.y + one.at.z), Quaternion.LookRotation(one.going), Vector3.one * (span * Birds.Instance.Scale * SeaBirds.Larger((new Vector2(one.at.x, one.at.z) - (here - centre)).magnitude)));
+                beats[n++] = new Vector4((float)(now * 2.8 % 1.0) * Mathf.PI * 2f + i * 1.7f, 0.55f + 0.45f * one.beats, 0f, 0f);
             }
         }
+        dots.Draw();
         if (n == 0) return;
         winged.SetVectorArray(WingsId, beats);
         Graphics.DrawMeshInstanced(bird, 0, dark, matrices, n, winged, UnityEngine.Rendering.ShadowCastingMode.Off, false);

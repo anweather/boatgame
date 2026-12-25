@@ -2,10 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // An ordinary island planted (#202), from its raised grid, its made ground and its kind's rules (PlantRules), as plain sums of its seed for the island's worker: first what each place is like on an 8 m grid (how sheltered from the weather, how far in a hollow, how near water), then rule by rule, the trees first: each try kept in its own slot across the cores and then taken in order where it has room, so the same island on every machine; the trees' shade is worked out before what grows under them. A bank too steep to call land but drawn green (GreenBank) takes only the kinds whose rule climbs that far, and a steeper one only what holds on banks (PlantBanks). Where a crew may sit and sleep is laid before the plants (IslandRests). Many a beach is a wide flat a hand's breadth over the sea (LowBeach), and it is planted from FlatShore in. Nothing stands on a way, a landing, a site, a bare cliff, a rock or in water. The home island's (HomePlanted) reads its place's shares, has its hand-laid things put first, and refuses what must stay clear there.
-public sealed class IslandPlanting
+public sealed partial class IslandPlanting
 {
-    public const float Coarse = 8f, ShadeCell = 4f, Lowest = 0.7f, Deepest = -1.2f, RoomCell = 6f, BeforeWay = 0.15f, CarpetWithin = 0.6f, GreenBank = 1.3f, HeartWithin = 0.75f, LowBeach = 0.22f, FlatShore = 4f;
-    public const int ShelterLooks = 6;
+    public const float Coarse = 8f, ShadeCell = 4f, Lowest = 0.7f, Deepest = -1.2f, RoomCell = 6f, BeforeWay = 0.15f, PlainTree = 6f, CarpetWithin = 0.6f, GreenBank = 1.3f, HeartWithin = 0.75f, LowBeach = 0.22f, FlatShore = 4f;
 
     public readonly List<PlantedPiece> pieces = new();
     public readonly List<PalmPlan.Standing> shade = new();
@@ -17,6 +16,8 @@ public sealed class IslandPlanting
     readonly float step, half;
     readonly float[] sheltered, hollow, wet, shades, weather;
     readonly List<Vector3> kept = new();
+    readonly WindGrown blown;
+    WindRoof roof;
     readonly Dictionary<long, List<Vector3>> taken = new();
     public PlantSquares squares { get; private set; }
     internal float Roomiest { get; private set; }
@@ -29,6 +30,7 @@ public sealed class IslandPlanting
         this.n = n;
         this.step = step;
         this.half = half;
+        blown = WindGrown.Over(Height, planted.wind);
         m = Mathf.CeilToInt(half * 2f / Coarse) + 1;
         sm = Mathf.CeilToInt(half * 2f / ShadeCell) + 1;
         sheltered = new float[m * m];
@@ -96,6 +98,7 @@ public sealed class IslandPlanting
             g.squares.Standing(g.pieces, g.shade);
             return g;
         }
+        if (g.blown != null) g.roof = new WindRoof(half);
         bool shaded = false;
         for (int r = 0; r < rules.Length; r++)
         {
@@ -107,6 +110,7 @@ public sealed class IslandPlanting
             }
             g.Rule(rules[r], r);
         }
+        if (WindPruned.On && planted.home != null) g.Signed(rules);
         planted.home?.Crowned(g.pieces);
         g.taken.Clear();
         g.taken.TrimExcess();
@@ -140,6 +144,10 @@ public sealed class IslandPlanting
 
     internal float R(int rule, int salt, int i, int j) => Seeded.Grain(unchecked(planted.seed * 7 + rule * 104729 + salt * 1299709), i, j);
 
+    Vector2 Combing => blown?.wind ?? planted.weatherFrom;
+
+    static float TallOf(PlantRule rule, PlantedPiece piece) => PlantedCrowns.Tall(piece.kind, piece.shape) is > 0f and var tall ? tall : rule.tall > 1f ? rule.tall : PlainTree;
+
     void Look()
     {
         var from = planted.weatherFrom;
@@ -153,13 +161,7 @@ public sealed class IslandPlanting
                 else made.Shape(p, out _, out _, out inland[j * m + i]);
                 float h = Height(p);
                 if (h < Deepest - 1f) continue;
-                float most = -1f;
-                for (int k = 1; k <= ShelterLooks; k++)
-                {
-                    float d = 9f * k * (1f + 0.25f * k);
-                    most = Mathf.Max(most, (Height(p + from * d) - h) / d);
-                }
-                sheltered[j * m + i] = most;
+                sheltered[j * m + i] = WindPruned.Shelter(Height, p, h, from);
                 float round = 0f;
                 for (int k = 0; k < 8; k++) round += Mathf.Max(Height(p + new Vector2(Mathf.Cos(k * 0.7854f), Mathf.Sin(k * 0.7854f)) * 18f), 0f);
                 hollow[j * m + i] = Mathf.Clamp((round / 8f - h) / 3f, -1f, 1f);
@@ -216,7 +218,7 @@ public sealed class IslandPlanting
             if (at.look == MadeLook.Cliff && at.slope < GreenBank) at.look = made.UnderAt(p, out _);
         }
         float shelter = Read(sheltered, m, Coarse, half, p);
-        at.sheltered = PlantFields.Step(0.02f, 0.2f, shelter);
+        at.sheltered = WindPruned.Sheltered(shelter);
         at.exposed = Mathf.Clamp01(PlantFields.Step(0.02f, -0.12f, shelter) * 0.7f + 0.5f * PlantFields.Step(0.55f, 1f, at.high));
         at.hollow = Read(hollow, m, Coarse, half, p);
         at.wet = Read(wet, m, Coarse, half, p);
@@ -282,7 +284,9 @@ public sealed class IslandPlanting
             if (rows[j] == null) continue;
             foreach (var t in rows[j])
             {
-                if (!Room(t.piece.Local, t.room)) continue;
+                if (roof != null && rule.crown < WindCushion.LowCrown && roof.Over(t.piece.Local)) continue;
+                if (!Room(t.piece.Local, t.room) || roof != null && t.piece.sunk > 0f && roof.Hides(t.piece.Local, t.crown * WindCushion.Broader)) continue;
+                if (t.crown > 0f && t.piece.sunk > 0f) roof?.Lay(t.piece.Local, t.crown * WindCushion.Broader);
                 Take(t.piece.Local, t.room);
                 pieces.Add(t.piece);
                 if (t.crown > 0f) shade.Add(ShadeOf(t.piece, t.crown));
@@ -330,7 +334,7 @@ public sealed class IslandPlanting
     Tried Laid(PlantRule rule, int index, PlantPlace at, int i, int j, int k, float smaller)
     {
         float size = Mathf.Lerp(rule.size.x, rule.size.y, R(index, 6 + k * 5, i, j)) * smaller, turn = R(index, 7 + k * 5, i, j) * 360f;
-        if (rule.combed) turn = Mathf.Atan2(-planted.weatherFrom.x, -planted.weatherFrom.y) * Mathf.Rad2Deg + (R(index, 7 + k * 5, i, j) - 0.5f) * 24f;
+        if (rule.combed) turn = Mathf.Atan2(-Combing.x, -Combing.y) * Mathf.Rad2Deg + (R(index, 7 + k * 5, i, j) - 0.5f) * 24f;
         if (rule.grained) turn = planted.Grain + (R(index, 7 + k * 5, i, j) - 0.5f) * 20f;
         if (rule.topward && planted.view.HasValue)
         {
@@ -359,7 +363,9 @@ public sealed class IslandPlanting
             stem = rule.stem * size,
             up = up,
         };
-        return new Tried { piece = piece, room = rule.room * size, crown = rule.crown * size, stands = !Refused(rule, piece) };
+        bool stands = !Refused(rule, piece);
+        if (blown != null && stands) piece = Closed(rule, at, blown.Of(piece, TallOf(rule, piece)), piece.high);
+        return new Tried { piece = piece, room = rule.room * size, crown = rule.crown * size, stands = stands };
     }
 
     internal void Shaded()

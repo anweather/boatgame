@@ -25,6 +25,8 @@
   <ItemGroup>
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/EveningLightTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/GrassByStonesTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/LowSunThinTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/FarNoiseTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/LeafLightTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/CutLeavesTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/UnderfootLookTests.cs" Project="world" />
@@ -124,6 +126,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/CaveTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/CliffCurveTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/WeatherSteeringTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/WindPrunedTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/VillageGroundMapTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Paths/PathKitTests.cs" Project="paths" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Paths/PathStepsTests.cs" Project="paths" />
@@ -131,6 +134,9 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Paths/TroddenGroundTests.cs" Project="paths" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ForestTreeTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/FallingWaterTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RunOffTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/FlowPastTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GulliesTests.cs" Project="landplan" Why="the island maker's Flood leads the water" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/FallsOfTheWorldTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/DoorFallTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/FallsShapeTests.cs" Project="landplan" />
@@ -164,6 +170,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GrownGroundLookTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GrownWaterTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/HomeCapTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/WeatherThenTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FlashSeenTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/SeeThroughByNightTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FogLeapTests.cs" Project="sky" />
@@ -269,6 +276,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/FireSungTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) singing (goals) with its people's bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeGuestsTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) with the old song's singers (goals, talk) in it as bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CarryPlanTests.cs" Project="integration.islands" Why="where the home village's people (islandmaker, people) sit in the ship (boatplan, boats), as the city's game side joins them (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/PotAboardTests.cs" Project="integration.islands" Why="the village's fire in the crew's hands (islandmaker, people) on the ship's decks (boats) and at the new home" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShipWithEverybodyTests.cs" Project="integration.islands" Why="the ship (boatplan, boats) sailed in the core with the home village's people aboard (city), and the Evening Door's ground they land on (islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/TheWholeVoyageTests.cs" Project="integration.islands" Why="the whole story on the game's own rules: the asks (asks, goals), the shores (crossing), the ship (boats), the song and the storm (sky), the crossing and the new home (city, islandmaker, madeislands), saved (save)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/WholeWayTests.cs" Project="integration.islands" Why="the home village's people (islandmaker, talk) carried in the ship (boatplan, boats) and landed at their new home on the Evening Door (landplan), as the city's game side joins them (city)" />
@@ -594,8 +602,10 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaHeightSourcesTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/BeachSandsTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/ForestShapeTests.cs" Project="look" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/TrueCrownsTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/IslandPlantShapesTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/IslandPlantShapesLeafedTests.cs" Project="look" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/WindCushionTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/CutPlantsTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/FrondPlanTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/GrassBuilderTests.cs" Project="look" />
@@ -612,6 +622,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PalmGroveTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PalmPlanTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/TreeLevelsTests.cs" Project="look" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantAfarTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantKitTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantColourTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantShapeFacesTests.cs" Project="look" />
@@ -651,6 +662,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/KitRoofsTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/VillagePlainPartsTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/BeachFireTests.cs" Project="land" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/EmberPotTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/RoostCircleTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/HawkOverTheRoostTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/RoostAtNightTests.cs" Project="life" />
@@ -659,6 +671,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonyHushTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/AshoreLifeTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonyCrowdTests.cs" Project="life" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/BirdStartleTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/LegendSlowSunTests.cs" Project="legend" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/RocTests.cs" Project="legend" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legendshown/RocShownTests.cs" Project="legendshown" />
@@ -999,6 +1012,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/BirdsMurmurTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/WhalesTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/SeaBirdsTests.cs" Project="crossing" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/TrueSizeTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/KnownIslesTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Crossing/ShoreSignCardsTests.cs" Project="crossing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/FishGatheringTests.cs" Project="life" />

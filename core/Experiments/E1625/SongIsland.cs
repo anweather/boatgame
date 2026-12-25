@@ -33,9 +33,10 @@ public sealed class Trail
 public sealed class Grown
 {
     public Vector3 foot;
-    public float high, turn, tone;
+    public float high, turn, tone, shownTo = float.MaxValue;
     public Plant plant;
     public int shape;
+    public Matrix4x4? placed;
 }
 
 public enum Plant { Palm, Dome, Tiers, Spreading, Bush, Fern, Tuft, Broadleaf, Flowering, Stone }

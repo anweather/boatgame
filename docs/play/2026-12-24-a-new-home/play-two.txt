@@ -1,0 +1,145 @@
+A NEW HOME, the paper prototype on a table in the browser
+Laid out: 2026-12-24 20:10 UTC
+Players: Ines, Jon
+Play: two, the storm first; storm 2; 4 minutes
+Ines spoke for: The fisher's family, The reef fishers, The weaver and her mother, The net-mender
+Jon spoke for: The grower's family, The boatwright's family, The young fishers, The old couple
+
+The new home's name: Eight Marks
+Landed at: Stream Bay
+Crossings with people aboard: 2
+Dear things brought: 5 of 8
+The last roof's day: 15 + 30 + 14 (7 worn) + 0 (the landing) - 13 (the things) = 46
+Not brought: The young fishers' canoe, The carved door post, The net-mender's old canoe, The food, Roof poles and mats, The village's chest, The old fire
+Stayed: nobody
+
+1. Who argued, over which loading, and about what?
+   Both, days 1 and 2: Jon's door post against Ines's toy boats and the weaver's dry place. Also which canoe to tow. Then the Ledge (Ines, sooner) or Stream Bay (Jon, water).
+2. What were you sorriest to leave?
+   Jon: the door post. Ines: the net-mender's old canoe, which we never really gave a chance.
+3. Was it sad and hopeful, or a chore? When did you feel it, if you did?
+   Sad and hopeful. Jon: at the still on day 2 and at the eight marks. Ines: at the first fire, the toy boat race. A chore: the way home and back, eight days with nothing to choose.
+4. Were the choices of what to take real ones? Name one you'd still argue about.
+   Yes, real on day 1. Jon would still argue about the post against the toys. Ines about the old canoe.
+5. A rule you argued about, or would change?
+   Jon: say what moving a thing between decks costs, and keep A, B, C off the chart, they give the island away. Ines: the example says the Ledge adds nothing, which tells too much.
+6. Do you want to play it again, now? What would you do differently?
+   Jon: yes, not this minute; the post below first, and see what Ines does. Ines: yes, with another storm; I would tow the old canoe.
+
+THE MOVES (minutes:seconds, the day)
+  0:00  day  1  Day 1: Towers
+  0:41  day  1  The great net: from home to the lower deck, job 1 of the day (Ines)
+  0:58  day  1  The tools: from home to the lower deck, job 2 of the day (Jon)
+  0:59  day  1  The loom and its cloth: from home to the lower deck, job 3 of the day (Ines)
+  1:31  day  1  The seed nuts: from home to the lower deck, job 4 of the day (Jon)
+  1:31  day  1  The toy boats: from home to the lower deck, job 5 of the day (Ines)
+  1:32  day  1  The carved door post: from home to the open deck, job 6 of the day (Jon)
+  1:32  day  2  Day 2: The still
+  2:17  day  2  The weaver and her mother: from home to the lower deck, job 1 of the day (Ines)
+  2:17  day  2  The grower's family: from home to the open deck, job 2 of the day (Jon)
+  2:18  day  2  The reef fishers: from home to the open deck, job 3 of the day (Ines)
+  2:22  day  3  Day 3: The storm
+  2:28  day  3  The storm at home: lost The young fishers' canoe, The net-mender's old canoe, The food, Roof poles and mats, The village's chest, The old fire; worn The fisher's family, The boatwright's family, The young fishers, The old couple, The net-mender
+  2:28  day  3  The storm on the open deck and the tow: lost The carved door post; worn The grower's family, The reef fishers
+  2:34  day  3  The ship: from Home to place 1
+  2:51  day  4  Day 4: The storm
+  3:01  day  4  The ship: from place 1 to place 4
+  3:09  day  5  Day 5: Fair
+  3:09  day  5  The ship: from place 4 to south island
+  3:15  day  6  Day 6: Fair
+  3:16  day  6  The ship: from south island to round the point
+  3:20  day  6  Turned over: Stream Bay
+  3:26  day  6  Everything ashore at the new home: The grower's family, The reef fishers, The weaver and her mother, The seed nuts, The great net, The toy boats, The tools, The loom and its cloth
+  3:27  day  7  Day 7: Fair
+  3:27  day  7  The ship: from round the point to south island
+  3:35  day  8  Day 8: Fair
+  3:35  day  8  The ship: from south island to place 4
+  3:36  day  9  Day 9: Fair
+  3:36  day  9  The ship: from place 4 to place 1
+  3:36  day 10  Day 10: Fair
+  3:37  day 10  The ship: from place 1 to Home
+  3:37  day 11  Day 11: Fair
+  3:45  day 11  The fisher's family: from home to the lower deck, job 1 of the day (Jon)
+  3:46  day 11  The net-mender: from home to the open deck, job 2 of the day (Ines)
+  3:46  day 11  The boatwright's family: from home to the lower deck, job 3 of the day (Jon)
+  3:46  day 11  The young fishers: from home to the lower deck, job 4 of the day (Ines)
+  3:47  day 11  The old couple: from home to the lower deck, job 5 of the day (Jon)
+  3:47  day 12  Day 12: Fair
+  3:47  day 12  The ship: from Home to place 1
+  3:53  day 13  Day 13: Fair
+  3:53  day 13  The ship: from place 1 to place 4
+  3:53  day 14  Day 14: Fair
+  3:54  day 14  The ship: from place 4 to south island
+  3:54  day 15  Day 15: Fair
+  3:54  day 15  The ship: from south island to round the point
+  4:00  day 15  Everything ashore at the new home: The fisher's family, The boatwright's family, The young fishers, The old couple, The net-mender
+  4:06  day 15  The first fire is read
+
+WHAT WAS SAID (UTC)
+20:09:55 Ines: Hi Jon, Ines here! I've got the mouse. Putting our names in now.
+20:09:58 Jon: Hi Ines, I can see your screen. Go ahead, I'll read along.
+20:10:13 Ines: Rules in short: ship has open deck and dry lower deck, 12 squares each. Six jobs a day at home, by turns: a household or a thing each. Storm lasts two days, ruins what's not aboard. Things on the open deck are lost in it. Want to see any part again, or shall I lay it out?
+20:10:18 Ines: I take the net-mender: "She's upturned for mending. She has been for nine years. I won't go below, and I'd rather go with her." That's an old canoe, four squares. Your pick, Jon, which one and read it out.
+20:10:24 Jon: I'll speak for the old couple: "Every child here was measured against that door post. We'd like to go last." The carved door post, three squares. Your pick.
+20:10:32 Ines: I'll have the weaver and her mother: "The cloth on the loom is half done. You don't cut a cloth half done." Loom, three squares. You next.
+20:10:35 Jon: The grower's family for me, five of them: "My mother planted every palm you can see. The sprouts are from hers." The seed nuts, two squares. You next.
+20:10:38 Ines: Reef fishers for me: "The children ask for one thing: the basket of toy boats. We said we'd ask." One square, hard to refuse! You next.
+20:10:40 Jon: The boatwright's family: "With the tools we can make the rest again. Without them we're three people on a beach." Tools, two squares. Fisher's family or the young fishers left for you.
+20:10:44 Ines: Fisher's family then: "We all knotted that net, the little ones too. It took a hundred evenings." That leaves you the young fishers: "We built her ourselves. We've only had her one moon." Uh oh, we each have a canoe now. Let me look at the table.
+20:11:10 Ines: Day 1, towers of cloud: the storm strikes on day 3, 4 or 5, and it's three days to the south island. So only the lower deck, 12 squares, is sure to stay dry. My four want the loom (3), the net (2), the toy boats (1) and the old canoe (4), that's 10 already! What do yours need most, and would you sail before the storm or sit it out?
+20:11:23 Jon: Mine want 11: tools 2, seed nuts 2, door post 3, new canoe 4. The tools must go below, they save 4 days. If we leave both canoes out of it, the other six need 13 squares and we have 12. One square too many!
+20:11:24 Jon: I'd load today and sail tomorrow: if the storm holds off to day 5 we'd be ashore on the 4th with even the open deck's things. Whatever stays home is lost anyway, so the open deck and the tow are a free chance. And honestly, your old canoe's been upside down for nine years; it's not getting four dry squares over the tools.
+20:11:28 Ines: Nobody says four dry squares, but the net-mender would rather go with her: the tow should be hers. Your young ones built theirs in a moon and can build another; nobody can give back nine years of meaning to mend her. Sailing tomorrow is fine by me. First job is mine: the great net, below. Yours next, and who gives up the thirteenth square: your door post or somebody of mine?
+20:11:36 Jon: My first job: the tools, below. And count the jobs too: only six today, for eight dear things, so two get left even with room. I say the door post goes below; every child in the village is on it, yours too. The toy boats can ride the open deck and take their chance.
+20:11:47 Ines: Tools in, and my second is the loom, below: 7 squares used, 5 left. But the toy boats on an open deck in a storm? It's one square and the only thing four of my people asked for. Seed nuts (2) and toys (1) both fit below, and with the 2 left over the post doesn't. Isn't a post with no use 3 squares of pride, when the grower's sprouts are at stake?
+20:11:56 Jon: No use? They measured your fisher's children on it, and they've offered to go last so yours can go first! A toy boat gets carved in an evening; that post can't be made again. That's your own argument for the old canoe.
+20:11:56 Jon: Here's a deal: I put the seed nuts below now. You use your third job to tow the old canoe, not my new one, and I put the post in the last three squares. The toys I'm sorry about. Or you spend your job on the toys, and there's no tow for the net-mender. Your choice.
+20:12:05 Ines: You've got me on the measuring, that's fair. But the tow is most likely lost, and I promised those children one square. So my last job is the toys, below, and the net-mender will have to forgive me. That leaves 4 squares: so for you it's seed nuts or the door post, one below and one on the open deck. Which goes where? The post below leaves one square, and the old fire fits in there tomorrow.
+20:12:14 Jon: But tomorrow we either load or sail, so no old fire if we go. Well, it's your job and your promise. Then it hurts, but: seed nuts below, because everybody eats from those palms, and the door post on the open deck.
+20:12:14 Jon: The old couple would say the same, I think. But then you owe them: if the storm waits till day 5 it lands with us. So we sail first thing tomorrow, agreed?
+20:12:33 Ines: Oh no. Day 2, the still: the storm strikes tomorrow. So sailing now saves nothing on the open deck; I'd load today instead and go through it. There are two dry squares left. I'd like the weaver and her mother there, she's old and shouldn't sit in the spray, and an unworn household saves two days. Do you agree, or do you want them for something?
+20:12:47 Jon: Ouch. Then the post is lost where it stands. I could use my job to lift the toys up and slide the post below: three squares exactly. That saves the post but costs your children the boats and your weaver's mother a dry place. Say one last word for the toys before I decide.
+20:12:47 Jon: Otherwise I agree: load today. And people are worn on the hill or on the open deck just the same, so fill the open deck with families now, then one more trip with one day's loading fetches the rest.
+20:12:52 Ines: My last word: you'd break a promise already kept, in front of the children, and also turn an old woman out into the storm, for one post. The people who were measured are all still here; you can mark a new post at the new door, and the two dry squares get the last roof up two days sooner. Besides, by the rules that's two things moved, so I count two jobs, and my job comes in between. I ask you to leave the toys.
+20:12:58 Jon: All right, you win: the old woman gets the dry squares, and the toys stay. We'll cut new notches. So weaver and mother below, then my job: the grower's family on the open deck, beside the post, which stays up there till the sea takes it.
+20:12:58 Jon: You could send the reef fishers, four, then the deck's full. That leaves 13 people in five households for the second trip, the old couple last, as they asked.
+20:13:04 Ines: Thank you, Jon. The weaver's mother will teach your old couple's grandchildren to weave. My next: the reef fishers, on the last four of the open deck, they'll be wet but near their boats. That's a full ship. The net-mender stays on the hill beside her canoe tonight, and your old couple go last as they asked. Through the storm tomorrow then?
+20:13:07 Jon: Yes, sail tomorrow, straight through it. Everything below is dry and nobody can load anyway, so waiting only costs days.
+20:13:22 Ines: The storm. Lost: both canoes, food, roof poles, chest, old fire and your door post. I'm sorry about all of it, and the net-mender stood and watched. We sail to place 1, and I'm turning its card.
+20:13:27 Ines: It says: dusk, small white birds go on between the east and the south; in the north a smudge that isn't a cloud. That smudge is the mountain that breathes, so pass by it. I say go to 4, southeast. To be honest, the chart already has A, B and C written on the south island, so it gives itself away. Agree with 4? And think about where to land: beach, ledge or stream bay.
+20:13:32 Jon: Yes, 4. And I want Stream Bay: the growers need fresh water for the sprouts, the song's white thread is its stream, and my old couple and your weaver's mother can't climb a rope up the Ledge. The beach I won't have: drift logs up among the palms means the sea gets that far.
+20:13:32 Jon: The price is a day more each way, so three days in all. Would your people pay that?
+20:13:38 Ines: Not gladly. My fisher's three little ones and the net-mender are on that hill with no food and no roofs, and your way they wait two days longer for us and land three days later. The Ledge is three days off, and the rules' example even says the Ledge adds nothing to the sum. Couldn't the strong haul the old up by rope once, instead of children sitting on a bare hill? No to the beach, there we agree. I'm sailing to 4.
+20:13:43 Jon: Fair about the children, but it's three days once, and then we live there for good. On the Ledge it's a rope for every pot of water, and nothing says there is water at all. My growers would be planting on rock.
+20:13:56 Ines: At 4 it reads: the water has gone green, far ahead is a cliff, and down it a white thread. So the song does mean the stream. A rope for every pot of water, that's what turns me, and I had forgotten water entirely. Stream Bay then, but my fisher's family and the net-mender board first when we come back, and your old couple last as they wished. I'm sailing past the Ledge, day 5 and day 6.
+20:13:58 Jon: Done, and gladly. Your fishers and the net-mender board first.
+20:14:13 Ines: Stream Bay: "Fresh water, flat ground, a quiet place for the ship. All you landed is safe. Add no days." You were right, Jon. All ashore. Now four days home with an empty ship, days 7 to 10, and we load on 11.
+20:14:17 Jon: Lovely. And back home we have five households for six jobs, 13 people, so it's one day's loading. Nothing to argue over there, just fetch them.
+20:14:25 Ines: Day 11, last loading, all is lost at home but there's room for everyone. The net-mender thought of staying by the empty place where her canoe lay, but there's nothing to mend here, so she comes, on the open deck as she said. The first job is yours by the count: may the fishers go first as you promised, and does anyone of yours say "We're staying"?
+20:14:28 Jon: I'll use my job on your fisher's family, as promised. Nobody of mine stays: the old couple did look at the place where the door was, but the children they measured are over there. Then the net-mender, boatwrights, young fishers, and the old couple last.
+20:14:47 Ines: Day 15: everybody is ashore in Stream Bay. Now the first fire, I'll go one page at a time, so take your own shots.
+20:14:59 Ines: I read: "It is the first evening. The ship lies still, and everybody has come up from the water. Before the fire is lit, each of us says what is here, and what isn't." Whoever speaks for a household reads its line. Next page.
+20:15:04 Jon: For the growers: "Six sprouts go in above the beach, in a row. Grandmother counts them twice." Oh, that's good. Next.
+20:15:07 Ines: The seed nuts: yours to read, Jon.
+20:16:51 Ines: For the fisher's family: "The net goes out at dawn with everyone pulling, and comes in silver."
+20:16:56 Ines: The reef fishers: "There is a race in the shallows before the food is cooked." Ha, there they are! Worth the square, no?
+20:16:56 Ines: The next card is up, take your shot and read if it's yours.
+20:17:03 Jon: Worth it, I admit. The boatwrights: "There is the sound of an adze before breakfast." Next.
+20:17:10 Ines: For the weaver and her mother: "The loom is up before any wall. The cloth goes on from where it stopped." Lovely. Next card is up, Jon, read it if it's yours.
+20:17:14 Jon: "The young fishers look at every tree as if there were a canoe in it." They'll be all right. Next.
+20:17:21 Ines: The door post, Jon, this one is yours.
+20:17:27 Jon: "The old couple stand each child against a new post. Eight marks, the first evening." You said exactly that, Ines! That gets me. Next.
+20:17:31 Ines: Mine, for the net-mender: "The net-mender tells the young fishers how she sailed. They ask to hear it again." Ours together now, Jon.
+20:17:36 Ines: The food: "Shellfish and coconut. The children say it's better than at home. It isn't." The next one is up, you take it, Jon.
+20:17:40 Jon: "We sleep under the ship's sail, and see stars at its edge." I like that better than a roof. You take the next.
+20:17:46 Ines: The chest: "'Nobody here is rich now,' someone says, and people laugh." Ha. The fire is up now, you read it, Jon.
+20:17:52 Jon: "It takes a long time to light. Then it takes." Go on.
+20:17:56 Ines: Each worn household says where it was when the storm went over. Fishers: on the hill, all five under one mat, counting between the flashes. Reef fishers: on the open deck with their arms round the children, asking if the boats were dry. Net-mender: standing where she could see the canoe go. And yours?
+20:18:02 Jon: The growers: on the open deck, watching the door post slide past them and over the side. The boatwrights on the hill, holding a mat down with their bare hands. The young fishers beside the net-mender, seeing both canoes go. The old couple sat with their backs to it, saying the children's names.
+20:18:05 Ines: That's beautiful, Jon. Now a name for this place, together: I'd say Eight Marks, after your new post. Good, or do you have a better one?
+20:18:10 Jon: Eight Marks. Perfect, I couldn't better it. By my count: 5 dear things of 8, and 15 + 30 + 14 for seven worn, less 13 for the things: last roof on day 46.
+20:18:17 Ines: The table agrees with you: 5 dear things, last roof on day 46. Now the score sheet, six questions.
+20:18:23 Ines: Give me short answers to write down: 1 who argued, over which loading, about what? 2 what were you sorriest to leave? 3 sad and hopeful, or a chore, and when? 4 were the choices real, and one you'd still argue about? 5 a rule you'd change? 6 play again, and what differently?
+20:18:28 Jon: One: we both did, on days 1 and 2, my door post against your toy boats and the weaver's dry place; then Ledge or Stream Bay. Two: the door post. Three: sad and hopeful, most at the still on day 2 and at the eight marks; the way home and back was a chore.
+20:18:28 Jon: Four: yes, real; I'd still argue about the post against the toys. Five: say what moving a thing between decks costs, and keep the landings' names off the chart, it gave the island away. Six: yes, but not this minute; I'd put the post below first and see what you do.
+20:18:52 Ines: All written down and copied. Thank you, Jon, Eight Marks was a good place to end. That's the game, bye!

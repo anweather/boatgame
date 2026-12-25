@@ -25,6 +25,8 @@ public readonly struct ArmPoses
 
     public bool Has(FreePose pose) => left == pose || right == pose;
 
+    public bool BothAre(FreePose pose) => left == pose && right == pose;
+
     public bool Any => left != FreePose.None || right != FreePose.None;
 }
 

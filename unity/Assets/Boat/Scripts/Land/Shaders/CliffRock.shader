@@ -22,6 +22,7 @@ Shader "Boat/Cliff Rock"
         #include "../../Air/Shaders/CloudShadow.hlsl"
         #include "../../Air/Shaders/GreatShadow.hlsl"
         #include "../../World/Shaders/LowSun.hlsl"
+        #include "../../World/Shaders/NearCorner.hlsl"
         #include "../../Sea/Shaders/Underwater.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
 
@@ -145,7 +146,7 @@ Shader "Boat/Cliff Rock"
             Rocked r;
             float3 w = abs(n);
             w /= w.x + w.y + w.z;
-            float2 local = p.xz - _CliffCentre.xy;
+            float2 local = p.xz - (_CliffCentre.xy - NearCorner(_CliffCentre.xy));
             float level = p.y - dot(_CliffDip.xy, local - _CliffDip.zw);
             int b = BedAt(level);
             float4 bed = _CliffBeds[b];
@@ -348,6 +349,7 @@ Shader "Boat/Cliff Rock"
                 float3 normalWS : TEXCOORD1;
                 float4 paint : TEXCOORD2;
                 float2 along : TEXCOORD3;
+                float3 near : TEXCOORD4;
             };
 
             Varyings Vert(Attributes input)
@@ -358,6 +360,7 @@ Shader "Boat/Cliff Rock"
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.paint = input.color;
                 o.along = input.along;
+                o.near = NearPlace(UNITY_MATRIX_M, input.positionOS.xyz, _CliffCentre.xy);
                 return o;
             }
 
@@ -368,11 +371,11 @@ Shader "Boat/Cliff Rock"
                 #endif
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS);
-                float3 flat = normalize(cross(ddy(p), ddx(p)));
+                float3 flat = normalize(cross(ddy(input.near), ddx(input.near)));
                 flat *= sign(dot(flat, n) + 1e-4);
                 float faceted = (1.0 - saturate(abs(n.y) * 2.5)) * step(input.paint.a, 0.25) * FlatFaces;
                 n = normalize(lerp(n, flat, faceted));
-                Rocked r = RockAt(p, n, input.paint, input.along);
+                Rocked r = RockAt(input.near, n, input.paint, input.along);
                 float open = input.paint.r;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 float sunHere = CloudShadow(p.xz) * GreatShadow(p);
@@ -416,9 +419,9 @@ Shader "Boat/Cliff Rock"
             float3 _LightDirection;
             float3 _LightPosition;
 
-            float4 Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL, out float3 positionWS : TEXCOORD0) : SV_POSITION
+            float4 Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL) : SV_POSITION
             {
-                positionWS = TransformObjectToWorld(positionOS.xyz);
+                float3 positionWS = TransformObjectToWorld(positionOS.xyz);
                 float3 normalWS = TransformObjectToWorldNormal(normalOS);
                 #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
                 float3 toLight = normalize(_LightPosition - positionWS);
@@ -429,9 +432,8 @@ Shader "Boat/Cliff Rock"
                 return positionCS;
             }
 
-            half4 Frag(float4 positionCS : SV_POSITION, float3 positionWS : TEXCOORD0) : SV_Target
+            half4 Frag(float4 positionCS : SV_POSITION) : SV_Target
             {
-                LowSunThin(positionWS, _LightDirection, LowSunThinned(positionWS));
                 #ifdef LOD_FADE_CROSSFADE
                 LODFadeCrossFade(positionCS);
                 #endif

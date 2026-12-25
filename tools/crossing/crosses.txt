@@ -164,6 +164,7 @@ City/Game/NearDays.cs
 City/Game/NearTold.cs
 City/Game/NewHomeApart.cs
 City/Game/NewHomePosts.cs
+City/Game/PotTold.cs
 City/Game/ShoreLine.cs
 City/Game/ShowsTheWay.cs
 City/Game/SlipWords.cs
@@ -844,6 +845,7 @@ Land/CayTerns.cs
 Land/CayWreck.cs
 Land/DockDeck.cs
 Land/DockPlan.cs
+Land/EmberPot.cs
 Land/FloraStandShapes.cs
 Land/FlotsamFloat.cs
 Land/FootprintBook.cs
@@ -886,6 +888,7 @@ Land/ThatchShape.cs
 Land/Torches.cs
 Land/TowLine.cs
 Land/TubShape.cs
+Land/TwoSticks.cs
 Land/VillageHomes.cs
 Land/VillageLayout.cs
 Land/VillageLevels.cs
@@ -929,6 +932,7 @@ LandPlan/FallsShape.cs
 LandPlan/FarGround.cs
 LandPlan/FineGround.cs
 LandPlan/FlatFaces.cs
+LandPlan/FlowPast.cs
 LandPlan/ForestCliffs.cs
 LandPlan/ForestLaying.cs
 LandPlan/ForestTrees.cs
@@ -1020,6 +1024,11 @@ LandPlan/RockSettling.cs
 LandPlan/RockShoals.cs
 LandPlan/RockTree.cs
 LandPlan/RockWeathering.cs
+LandPlan/RunOff.cs
+LandPlan/RunOffGround.cs
+LandPlan/RunOffHeard.cs
+LandPlan/RunOffNow.cs
+LandPlan/RunOffShape.cs
 LandPlan/ScarFalls.cs
 LandPlan/ShadeSquares.cs
 LandPlan/ShrinePictures.cs
@@ -1032,6 +1041,11 @@ LandPlan/ThinGround.cs
 LandPlan/VillageGroundMap.cs
 LandPlan/WallMaking.cs
 LandPlan/WeatherSteering.cs
+LandPlan/WindCushion.cs
+LandPlan/WindGrown.cs
+LandPlan/WindPruned.cs
+LandPlan/WindRoof.cs
+LandPlan/WindSign.cs
 LandPlan/WithinReach.cs
 LandPlan/WoodVoices.cs
 LandPlan/WorkedLand.cs
@@ -1078,6 +1092,7 @@ Life/Ashore/AshoreTrack.cs
 Life/Ashore/AshoreTrail.cs
 Life/Ashore/AshoreWalkers.cs
 Life/BirdDoing.cs
+Life/BirdStartle.cs
 Life/BirdsMurmur.cs
 Life/CaughtFish.cs
 Life/FishFight.cs
@@ -1145,6 +1160,11 @@ Look/IslandPlantShapesWarm.cs
 Look/LeafBrush.cs
 Look/LeafGrowth.cs
 Look/PalmCut.cs
+Look/PlantAfar.cs
+Look/PlantAfarKept.cs
+Look/PlantAfarPieces.cs
+Look/PlantAfarSeen.cs
+Look/PlantAfarWood.cs
 Look/PlantBrush.cs
 Look/PlantBrushTurned.cs
 Look/PlantKit.cs
@@ -1154,6 +1174,7 @@ Look/ReefShape.cs
 Look/ShoreShapes.cs
 Look/SwayPlan.cs
 Look/TreeLevels.cs
+Look/TrueCrowns.cs
 Look/UnderfootBare.cs
 Look/UnderfootBits.cs
 Look/UnderfootCells.cs
@@ -1162,8 +1183,10 @@ Look/UnderfootNear.cs
 Look/ZoneFlora.cs
 Look/ZoneShapes.cs
 MadeIslands/DoorFallWater.cs
+MadeIslands/Gullies.cs
 MadeIslands/HomeLaneFilled.cs
 MadeIslands/PlannedSettlementGround.cs
+MadeIslands/RunOffAnswered.cs
 MadeIslands/TownIsle.cs
 MadeIslands/TrailFinds.cs
 MadeIslands/ValleyIslePlaces.cs
@@ -1485,6 +1508,7 @@ Talk/WayCalls.cs
 ValleyChem/GrassWater.cs
 World/AboardKept.cs
 World/AfloatHeard.cs
+World/AfterTheRain.cs
 World/AirLooks.cs
 World/AllLooks.cs
 World/AllNew.cs
@@ -1508,6 +1532,7 @@ World/Finds.cs
 World/FireHeat.cs
 World/FireSong.cs
 World/FirstDayWaits.cs
+World/FirstFire.cs
 World/FolkManners.cs
 World/FrameShare.cs
 World/FrameTurn.cs
@@ -1552,6 +1577,7 @@ World/PlacesSeen.cs
 World/PlacesTold.cs
 World/PlantFields.cs
 World/PlayerHarm.cs
+World/PrevailingWind.cs
 World/RuinKept.cs
 World/ScarHeard.cs
 World/SeatStone.cs
@@ -1570,11 +1596,13 @@ World/SungHere.cs
 World/ThinShade.cs
 World/Throwing.cs
 World/TownHeard.cs
+World/TrueSize.cs
 World/UnderfootLook.cs
 World/Uneven.cs
 World/VoiceRoom.cs
 World/Warmth.cs
 World/WaterFaces.cs
 World/WhaleHeard.cs
+World/WindBands.cs
 World/WordsKept.cs
 World/World.cs

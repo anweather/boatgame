@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1744</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="*.cs" />
+    <Compile Include="../../Islands/Voyage/VoyageSea.cs" Link="VoyageSea.cs" />
+  </ItemGroup>
+</Project>

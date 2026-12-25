@@ -101,6 +101,11 @@ function compiledAlone(t, keyword) {
     dxc(join(out, 'falls-pass.hlsl'), 'ps', falls.fragment, `${name}.frag.spv`, [...defines, '-I', landShaders]);
     reflects[name] = reflect(`${name}.frag.spv`);
   }
+  const running = passProgram(readFileSync(join(landShaders, 'RunOff.shader'), 'utf8'), 0);
+  writeFileSync(join(out, 'runoff-pass.hlsl'), `${running.text}\n${readFileSync(join(here, 'runoff.hlsl'), 'utf8')}`);
+  dxc(join(out, 'runoff-pass.hlsl'), 'vs', 'BenchVert', 'runoff.vert.spv', ['-I', landShaders]);
+  dxc(join(out, 'runoff-pass.hlsl'), 'ps', running.fragment, 'runoff.frag.spv', ['-I', landShaders]);
+  for (const stage of ['vert', 'frag']) reflects[`runoff-${stage}`] = reflect(`runoff.${stage}.spv`);
   const wake = passProgram(readFileSync(join(seaShaders, 'Wake.shader'), 'utf8'), 0);
   writeFileSync(join(out, 'wake-pass.hlsl'), wake.text);
   dxc(join(out, 'wake-pass.hlsl'), 'vs', wake.vertex, 'wake.vert.spv');
@@ -122,11 +127,26 @@ const manyStars = process.argv.includes('--many-stars');
 
 export const seaKeywordOf = (g) => process.env.SEA_BENCH_KEYWORD ?? (manyStars ? (g._SeaLamp?.[3] > 0 ? 'SEA_ALL_STARS_LAMP' : 'SEA_ALL_STARS') : null) ?? seaKeyword(g._SeaBlue?.[0] ?? 0, g._FoamTorn?.[0] ?? 0, g._SeaGlow?.[0] ?? 0, g._MoonSilver?.[0] ?? 0, Math.max(g._BeachLook?.[0] ?? 0, g._UnderClear?.[0] ?? 0, g._AirAloft?.[0] ?? 0), g._DuskSteady?.[0] ?? 0);
 
+const fansGiven = process.argv.includes('--fans') ? process.argv[process.argv.indexOf('--fans') + 1].split('/').map((f) => f.split(',').map(Number)) : null;
+const fansLaid = () => (fansGiven ? { _SeaFans: [0, 1, 2, 3].flatMap((k) => { const [x, z, , , reach, strength] = fansGiven[k] ?? [0, 0, 0, 0, 0, 0]; return [x, z, reach, strength]; }), _SeaFanWays: [0, 1, 2, 3].flatMap((k) => { const f = fansGiven[k] ?? [0, 0, 0, 1, 0, 0, 0, 0]; return [f[2], f[3], f[6], f[7]]; }) } : {});
+
+const argOf = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
+
+function runOffOver(seq, reflects, g, v, span) {
+  const folder = argOf('--run-off');
+  if (!folder) return;
+  const said = JSON.parse(readFileSync(join(folder, 'runoff.json'), 'utf8')), at = argOf('--run-off-at').split(',').map(Number), blown = g._SeaWind;
+  for (const file of ['runoff.bin', 'runoff-tris.bin']) linkSync(join(folder, file), join(seq.folder, file));
+  seq.lines.push('mesh runoff runoff.bin runoff-tris.bin 3,3,4,4');
+  const globals = { ...g, _RunOff: said.moments[(argOf('--since') ?? '0').trim()].rows, _RunOffWind: [blown[0] * blown[3], blown[1] * blown[3], 0, Number(v.world)], _RunOffSpan: span, unity_ObjectToWorld: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, at[0], 0, at[1], 1] };
+  seq.step('runoff.vert.spv', 'runoff', reflects['runoff-frag'].ubos?.length ? reflects['runoff-frag'] : reflects['runoff-vert'], { globals, outputs: ['lit'], depth: 'deep', draw: { mesh: 'runoff', count: said.count }, mix: true });
+}
+
 export function seaProgram(t, out, keyword, shore = false, high = false, met = stormSea, hull = false) {
-  const name = `${shore ? 'seashore' : 'sea'}${high ? '-high' : ''}${met ? '-met' : ''}${hull ? '-hull' : ''}${keyword ? `-${keyword}` : ''}`, kept = join(out, `${name}-reflect.json`);
+  const name = `${shore ? 'seashore' : 'sea'}${high ? '-high' : ''}${met ? '-met' : ''}${hull ? '-hull' : ''}${fansGiven ? '-fans' : ''}${keyword ? `-${keyword}` : ''}`, kept = join(out, `${name}-reflect.json`);
   if (existsSync(kept) && statSync(kept).mtimeMs >= statSync(join(out, 'reflects.json')).mtimeMs) return { name, vert: `${name}.vert.spv`, reflect: JSON.parse(readFileSync(kept, 'utf8')) };
   const pass = passProgram(readFileSync(join(seaShaders, 'Sea.shader'), 'utf8'), 0), src = join(out, 'sea-pass.hlsl');
-  const given = ['-D', 'SEA_CHALK_MILK=1', ...(shore ? ['-D', 'char=charColour', '-D', 'BENCH_SHADOWS'] : []), ...(high ? ['-D', 'SEA_FROM_HIGH=1'] : []), ...(met ? ['-D', 'SEA_MET=1'] : []), ...(hull ? ['-D', 'SEA_KEPT_OUT=1'] : []), ...(keyword ? ['-D', `${keyword}=1`] : [])];
+  const given = ['-D', 'SEA_CHALK_MILK=1', ...(shore ? ['-D', 'char=charColour', '-D', 'BENCH_SHADOWS'] : []), ...(high ? ['-D', 'SEA_FROM_HIGH=1'] : []), ...(met ? ['-D', 'SEA_MET=1'] : []), ...(hull ? ['-D', 'SEA_KEPT_OUT=1'] : []), ...(fansGiven ? ['-D', 'SEA_RUN_OFF=1'] : []), ...(keyword ? ['-D', `${keyword}=1`] : [])];
   writeFileSync(src, drawnWide(pass.text));
   seaDxc(t, out, src, 'vs', pass.vertex, `${name}.vert.spv`, given);
   seaDxc(t, out, src, 'ps', pass.fragment, `${name}.frag.spv`, given);
@@ -371,6 +391,18 @@ function underGlobals(sea, behind) {
   return { ...out, unity_FogColor: haze, _FarHaze: Array.from({ length: 256 }, () => haze).flat(), _Air: [sea._BenchHaze[1] ?? 0, sea._BenchHaze[0], 7000, 0] };
 }
 
+const placesOf = ['_SeaOrigin', '_SeaBedRect', '_CloudShadowRect', '_WakeRect', '_SeaStormsRect', '_CloudRegionRect'];
+
+export function carriedFar(g, far, looked) {
+  const out = { ...g };
+  for (const name of placesOf) if (g[name]) out[name] = [Math.fround(g[name][0] + far[0]), Math.fround(g[name][1] + far[1]), ...g[name].slice(2)];
+  const m = [...g.unity_ObjectToWorld];
+  m[12] = Math.fround(m[12] + far[0]);
+  m[14] = Math.fround(m[14] + far[1]);
+  const eye = g._WorldSpaceCameraPos;
+  return { ...out, unity_ObjectToWorld: m, ...looked([Math.fround(eye[0] + far[0]), eye[1], Math.fround(eye[2] + far[1])]) };
+}
+
 export function draw(v) {
   if (v.land) stoodByTheLand(v);
   const began = Date.now(), seconds = {};
@@ -533,7 +565,7 @@ export function draw(v) {
       shore.prints(reflects, g, 'lit', 'deep', 'solid');
       shore.smoke(reflects, g, 'lit', 'deep', 'solid');
     }
-    const before = new Set(seq.missing);
+    const before = new Set(seq.missing), there = v.far ? carriedFar(g, v.far, (eye) => ({ _WorldSpaceCameraPos: eye, ...lookOf(cam, eye, wide, high), ...eyeGlobals(cam, eye, wide, high) })) : g;
     seq.unset.clear();
     const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore), sea.globals._SeaFromHigh?.[0] > 0, stormSea, v.craft?.boat === 'ship');
     if (v.count) {
@@ -550,11 +582,12 @@ export function draw(v) {
       if (shore) shore.draw(reflects, g, 'counts', 'countsDeep', { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name, _WetSandCells: wet.cells });
     }
     if (!v.dry) for (const [frag, into, deep] of [[drawnBy.name, 'lit', 'deep'], ...(v.count === 'sea' ? [[drawnBy.name, 'counts', 'countsDeep'], ...(v.lined?.rounds.map((_, i) => [drawnBy.name, `round${i}`, `round${i}Deep`]) ?? [])] : [])]) seq.step(drawnBy.vert, frag, drawnBy.reflect, {
-      globals: g, outputs: [into], depth: deep, draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
+      globals: { ...there, ...fansLaid() }, outputs: [into], depth: deep, draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
       images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under || craft || met ? 'solid' : 'behind', ...wakes, ...craft?.images, ...(shore && shore.shadows), ...((land || shore || v.under || craft) && { _CameraDepthTexture: 'solidDeep' }) },
     });
     if (!craft) beside('lit', 'deep');
     land?.falls(reflects, g, 'lit', 'deep');
+    runOffOver(seq, reflects, g, v, (2 * Math.tan((v.fov * Math.PI) / 360)) / high);
     if (g._WaterlineLook?.[3]) seq.step('waterline.vert.spv', 'waterline', reflects.waterline, { globals: g, outputs: ['lit'], images: { _BenchProbe: 'probe', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _CameraOpaqueTexture: 'solid', _CameraDepthTexture: 'solidDeep' }, mix: true });
     const cs = readFileSync(join(seaShaders, '../Spray.cs'), 'utf8'), fade = sprayFades(cs, existsSync(join(seaShaders, '../SprayTorn.cs')) ? readFileSync(join(seaShaders, '../SprayTorn.cs'), 'utf8') : '');
     for (const { name, count } of sea.spray ?? []) {
@@ -643,6 +676,7 @@ export function options(args) {
   const sets = {};
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const more = {};
+  for (const name of ['fans', 'run-off', 'run-off-at', 'since']) value(name);
   for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'lee', 'wake-steps', 'spray', 'depth', 'since-up', 'clear', 'teal', 'wet-seconds', 'fog', 'puffs', 'craft-half', 'gust', 'crossing', 'crossing-bearing', 'crossing-metres', 'crossing-turn', 'isles']) {
     const x = value(n);
     if (x !== undefined) more[n] = x;
@@ -655,6 +689,7 @@ export function options(args) {
   if (sand) v.sand = { wind: Number(sand), gusts: Number(value('gusts') ?? 0.286), frames: Number(value('frames-filmed') ?? 1), rate: Number(value('rate') ?? 10), still: sandStill };
   v.under = more.depth !== undefined;
   v.skyStill = value('sky-still');
+  v.far = value('far')?.split(',').map(Number);
   v.probeStars = Number(value('probe-stars') ?? 0) > 0;
   const dark = value('dark-nights');
   if (dark !== undefined) v.darkNights = Number(dark) > 0;
@@ -707,7 +742,7 @@ const usage = `usage, from the repository's root:
   node tools/sea-bench/bench.mjs draw --out <file.png> [--look noon|low|overcast|gale] [--hour 12] [--weather wind=4 | humidity=0.8,overcast=0.8]
        [--looks all|none|cloud-fluff,sea-blue] [--yaw 81|sun|moon|moon+90] [--month 0.5] [--pitch 0] [--fov 60] [--eye 1.7] [--x 455.7] [--z 372.2] [--seed 1] [--world 2400] [--size 1280x720] [--wind-to 60]
        [--foam played|held] [--foam-seconds 20] [--foam-step 0.1] [--still 0] [--breeze 1] [--shade-kept 0] [--spray 1 (2: as without -foam-torn)] [--puffs smoke|cap|both] [--ambient 1] [--dark-nights 0|1] [--torch 0.35,-0.1,0.6] [--set _Name=a,b,c ...] [--keep]
-       [--fine 2] [--land <folder made by e1625 land>, which says the eye]
+       [--far 120000,0 (the same sea with the eye and all of it carried so far off, metres east and north)] [--fine 2] [--land <folder made by e1625 land>, which says the eye]
   node tools/sea-bench/bench.mjs compare <ours.png> <golden.jpg> <out.jpg> [--from <share from the top>] [--without left,top,right,bottom ...]`;
 
 export function compare(args) {

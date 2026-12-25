@@ -5,7 +5,7 @@ public sealed partial class Colony
 {
     const float SitLeast = 14f, SitMost = 50f, TurnLeast = 16f, TurnMost = 42f, OverLeast = 6f, OverMost = 24f;
 
-    public bool StaysHome(int bird) => crowd > 1 && bird >= count / crowd;
+    public bool StaysHome(int bird) => crowd * loose > 1 && bird >= count / (crowd * loose);
 
     BirdAt AtHome(int bird, double clock, Vector3 spot)
     {

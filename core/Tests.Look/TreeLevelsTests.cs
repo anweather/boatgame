@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -39,6 +41,63 @@ public class TreeLevelsTests
         {
             TreeLevels.Off = off;
         }
+    }
+
+    static List<Matrix4x4> Wood()
+    {
+        var places = new List<Matrix4x4>();
+        for (int k = 0; k < 200; k++) places.Add(Matrix4x4.TRS(new Vector3(k % 14 * 2.3f, 0f, k / 14 * 2.7f), Quaternion.identity, Vector3.one));
+        return places;
+    }
+
+    [Test]
+    public void ASquareGoesOverInLotsStrungOutOverSomeMetres()
+    {
+        Assert.That(TreeLevels.Goal(85f, 100f), Is.EqualTo(1f));
+        Assert.That(TreeLevels.Goal(100f, 100f), Is.EqualTo(0.5f));
+        Assert.That(TreeLevels.Goal(115f, 100f), Is.Zero);
+        float last = 1f;
+        int steps = 0;
+        for (float away = 80f; away < 120f; away += 0.25f)
+        {
+            float goal = TreeLevels.Goal(away, 100f);
+            Assert.That(goal, Is.LessThanOrEqualTo(last));
+            Assert.That(last - goal, Is.LessThanOrEqualTo(1f / TreeLevels.Lots + 1e-5f), "one lot at a time");
+            if (goal != last) steps++;
+            last = goal;
+        }
+        Assert.That(steps, Is.EqualTo(TreeLevels.Lots));
+        var lots = Wood().GroupBy(TreeLevels.LotOf).ToList();
+        Assert.That(lots.Count, Is.EqualTo(TreeLevels.Lots));
+        Assert.That(lots.Min(l => l.Count()), Is.GreaterThan(25), "the lots are about alike");
+    }
+
+    [Test]
+    public void EveryPlantIsDrawnOnceAtEveryShareAndNoneIsHalfDrawnBetweenLots()
+    {
+        var wood = Wood();
+        for (int w = 0; w <= 16; w++)
+            for (int d = 0; d <= 16; d += 4)
+            {
+                float whole = w / 16f, distant = whole > 0f ? 0f : d / 16f;
+                var kept = new Dictionary<(float, float), float>();
+                bool fades = false;
+                foreach (TreeLevels.Form form in System.Enum.GetValues(typeof(TreeLevels.Form)))
+                {
+                    var into = new List<Matrix4x4>();
+                    TreeLevels.Add(into, wood, form, 1f, whole, distant);
+                    fades |= TreeLevels.AnyFades(into);
+                    foreach (var m in into)
+                    {
+                        var band = TreeLevels.BandOf(m);
+                        kept.TryGetValue((m.m03, m.m23), out float before);
+                        kept[(m.m03, m.m23)] = before + band.y - band.x;
+                    }
+                }
+                Assert.That(kept.Count, Is.EqualTo(wood.Count));
+                foreach (float share in kept.Values) Assert.That(share, Is.EqualTo(1f).Within(1e-5f), $"whole {whole}, distant {distant}");
+                Assert.That(fades, Is.EqualTo(w % 4 != 0 || distant * 4f % 1f != 0f), "only between two lots does anything fade");
+            }
     }
 
     [Test]

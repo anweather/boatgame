@@ -21,6 +21,8 @@ public static class PersonHands
         HandJob.Rub => (0.16f, 0.1f),
         HandJob.Weft => (0.06f, 0.12f),
         HandJob.Pot => (0.06f, 0.22f),
+        HandJob.PotClose => (0.12f, 0.34f),
+        HandJob.BlowsLow => (0.62f, 0.12f),
         HandJob.BowlUp => (0.02f, 0.05f),
         HandJob.Steady => (0.1f, -0.04f),
         HandJob.Rail => (0.3f, -0.12f),
