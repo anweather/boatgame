@@ -19,19 +19,23 @@ merged on the PC in the night to the 25th: every high island's cliffs in six kin
 **What is seen for the first time in Unity on this branch:** the cliffs in layers (no Unity, no card has drawn them), the geode, the high Door; and the milky sea before a fresh fall of chalk, which doubles
 the sea's forms (40 to 80 fragment forms, `node tools/measure/shader-forms.mjs Sea --words`), so the build waits longer for the older compiler.
 
-**Where it stands (25 December, 06:20), on the kept build of 49c87a8f6. What holds it: the night view's haze waits for the curator's word** (below), and a last kept build. The slow start is mended and merged (perf/evening-start-and-surf: one
-can move 12 s after the click and not 22.7; 10.3 on 7987f1124), not yet in a kept build. The surf at full size, 64 ms and not 54, is having its hour (perf/evening-surf).
+**Where it stands (25 December, 10:15), on the kept build of 769647363. One thing holds it: horizon-haze is red on near-palm-sunset, 0.83 against 0.5, and waits for the curator's word.** It is no haze but the
+spare raft's sail, seen beyond the shelter: `near-sail-noon` and `near-mast-noon` lay her off the dock, nothing holds her there after, and she drifts and swings in real time. With only the sail's patch swapped between two takes the pass becomes a fail and
+the fail a pass. Seven takes and the gates': 769647363 fails 4 of 4 (0.67, 0.83, 0.83, 0.83), 49c87a8f6 fails 1 of 4 (0.83; else 0.33 or under the limit). No boat, sea or view code moved between them; the quicker start may have moved the timing (not proved).
 
-- **Green:** every plain test (three mended: ways through walls, the kept islands of seeds 1 to 20 for the tufts' new sizes), 57 Editor classes, body and hands, places, foam, rain, viewsea, two players with hands (the second run; the
-  first of a new build stalls), the coconut. The build takes 28 minutes and not 55: 1927 forms asked for.
-- **Golden views:** the same 15 moved as in the afternoon, judged yes by the curator; not taken anew yet.
-- **Horizon, three views red.** under-10m flat, 909: as it always was; the afternoon's run had only its block rule mended, and the line for flat went from the known list with it. under-3m block, 0.47: no block to be seen even with
-  the contrast stretched, the same water as develop's to within a shade. The first two are on the known list by the curator's word. hz-2000-storm haze, 5.64: not the
+- **The start, kept build:** one can move 11.7 to 12.2 s after the click (22.7 before the mend, 10.3 on 7987f1124); the cay is solid 3.0 to 3.5 s later.
+- **The surf at full size: 60 ms and not 64, develop 54.** 6 ms not found there, 8 ms at beach-down (44 to 45, develop 36 to 37). Next, a guess: `tools/ashore-bench --count landfoot` on beach-down; if the form itself is dearer, keep bed and bare sand off the near material in `UnderfootCells.Sort`.
+- **A raft just off a beach** (the floated-on water reaches 4.8 m out now): she floats right. Her logs' tops stand 0.32 m over the water 2.5 to 4.4 m off, 0.30 m at 7.7 to 10 m; drawn and floated-on water agree within 0.7 cm. In the Editor, a 1 m sea, one beach.
+- **1080p, everything new | nothing new:** fair sea 30.2 | 31.2, sunset 35.6 | 34.7, beach walk 29.6 | 23.2, beach down 27.7 | 19.7, gathering at dusk 34.4 | 33.4.
+- **Green:** every plain test (three mended: ways through walls, the kept islands of seeds 1 to 20 for the tufts' new sizes), 57 Editor classes, body and hands, places, foam, rain, viewsea, two players with hands (both runs), the coconut. The build takes 28 minutes and not 55: 1927 forms asked for.
+- **Golden views:** the same 15 moved as in the afternoon, judged yes by the curator, and taken anew (62a70e411).
+- **Horizon, the three red before, all on the known list now.** under-10m flat, 909: as it always was; the afternoon's run had only its block rule mended, and the line for flat went from the known list with it. under-3m block, 0.47: no block to be seen even with
+  the contrast stretched, the same water as develop's to within a shade. hz-2000-storm haze, 5.64: not the
   moon but the rain by night (d3377c28a, meant): 3.49 with it taken back. The black box under the storm darkened the sea's mirror too. Away from the storm the night sea is 6 to 7 over its sky with or without it: a task of its own.
 - **The scripted run** passes; its number moved (ea95bebed826 to 0407e9b5a144) by 18e042a6a, meant: the wash's sheet falls 0.25 m a metre toward the sea and not 4 (Surf.cs, SheetFalls); with 4 put back the old number comes again.
 - **Clouds high and fast: yes, the Mac shows them broken** (nothing new on, 360 m/s): toward the sun at 2500 m flat white slabs with straight edges, clouds in square blocks and dark boxes; at 300 and 1200 m away from the sun, none.
 - **Not run on the Mac:** the lamp page's test (no playwright here).
-- **Milliseconds, everything new, 2560x1440, two thirds | whole:** storm near 36.9 | 59.0, aboard 23.0 | 37.2, fair sea 27.1 | 43.3, deck 20.3 | 31.2, sunset 33.6 | 51.2, island 35.5 | 59.7, looking down 31.9 | 57.1, wreck's beach
+- **Milliseconds on 49c87a8f6, before the surf's mend, everything new, 2560x1440, two thirds | whole:** storm near 36.9 | 59.0, aboard 23.0 | 37.2, fair sea 27.1 | 43.3, deck 20.3 | 31.2, sunset 33.6 | 51.2, island 35.5 | 59.7, looking down 31.9 | 57.1, wreck's beach
   39.4 | 65.0, village by night 20.5 | 31.5, dock by night 31.9 | 51.5, surf 36.8 | 64.5, forest 33.7 | 57.1.
 
 **After it, in this order (the curator, 25 December):** the PC's join of bugfix/broken-clouds, bugfix/the-village-by-night and bugfix/hole-in-a-small-island, when it is named; then stack/after-the-evening with look/plants-from-afar on it.
