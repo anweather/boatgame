@@ -39,3 +39,17 @@
 | fault | Grassy, leafy things float by the beach | |
 | fault, small | A broom goes through the wall it leans on, and more of the kind | |
 | **good** | "Insane how much detail there is in the village now" | keep |
+
+## Seventh note, the charms
+
+> Okay, wow. I used the meteor spell in the ocean outside of the first village here, and that was really pretty cool. The waves it makes is awesome. Try it on land. It doesn't damage the land at all, which is a little funny. We should probably work on that. And then the rafts, the canoes that are moored up on the beach are also not really affected by the waves. So like that might be something worth doing as well. Oh my gosh, the rogue wave, holy cow. The tidal wave spell is really, I see it now. It took a minute for it to go, but that's really cool when it does. And then it's more of a cooldown, it seems like. Oh, I got shocked myself with lightning. I'm laying down, I can't get up. I guess I hurt myself. There's no buttons for me to get up after I shocked myself with lightning, so I'm not sure what happened there, or what's supposed to happen. None of the buttons do anything.
+
+| | What | Reading |
+|---|---|---|
+| **fault, first** | Struck by one's own lightning: down, no button does anything, nothing says for how long | as built: "KNOCK down for 30.0 s", then "KNOCK up: CameTo". Alone, 30 s of nothing is too long: shorter, seen coming to, or a struggle with the hands |
+| wish | A meteor on land leaves the land whole | a scar, burnt ground, thrown stones |
+| wish | Canoes on the beach do not feel the big waves | lift them, turn them, carry them off |
+| unclear | The great wave's charm takes long to come, and one cannot tell a wait from a cooldown | a sign that it is on its way |
+| **good** | The meteor in the sea and its waves; the great wave, "holy cow" | keep |
+
+**Found in the log at the same time, not noticed by the user yet:** from "VALLEY CHEM made ... on a worker" on (another island raised, 1248 s of the world's clock) `InvalidOperationException: Chunk (13, 12) would unpack on thread 1, not the world's own (10)` out of `ValleyChemShown.Update`, again and again, 215 times by 22:09. The world of what burns and gets wet is made on a worker and stepped on the main thread, and `World.Pack.cs` allows only the maker's thread. So on that island nothing burns or gets wet, most likely, and the log grows. In 0.0.14 as it stands on main: **mend before anything goes public.**
