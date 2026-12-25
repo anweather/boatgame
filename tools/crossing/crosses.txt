@@ -78,6 +78,7 @@ City/Game/CrossingFaces.cs
 City/Game/DeckFelt.cs
 City/Game/HomeCast.cs
 City/Game/HomePosts.cs
+City/Game/HomeVillageSolids.cs
 City/Game/InTurns.cs
 City/Game/NearCast.cs
 City/Game/NearDays.cs
@@ -565,6 +566,7 @@ Play/ChafedSheetsShown.cs
 Play/Flight.cs
 Play/FreeHands.cs
 Play/Grasp.cs
+Play/GroundUnder.cs
 Play/HandTaught.cs
 Play/HelmKeys.cs
 Play/HelmSums.cs
@@ -709,6 +711,7 @@ Talk/HandFirst.cs
 Talk/Murmur.cs
 Talk/PeopleLines.cs
 Talk/PeopleSettings.cs
+Talk/TalkSettings.cs
 Talk/WayCalls.cs
 World/AboardKept.cs
 World/AfloatHeard.cs
@@ -745,6 +748,7 @@ World/KeptDoors.cs
 World/KeptGround.cs
 World/LadderPace.cs
 World/LadderWalk.cs
+World/LaddersLaid.cs
 World/LaneFaces.cs
 World/NewHomeKept.cs
 World/OldSong.cs

@@ -489,9 +489,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   forest island's beach, aboard the canoe and aboard the ship, and found no way it put you at the village: the user's case
   is not reproduced). Off the boat, the move goes where you look (pitch too), jump held rises, rest held sinks
   (`SailorIntent.jumpHeld`, `restHeld`), the run (Shift, or the stick pressed) goes `Flight.Fast` (60 m/s) instead of
-  `Flight.Speed` (12). Over open sea the longer the move is held the faster (`Flight.Wanted`: up to `Flight.Top`, 360 m/s,
-  over `Builds`, 6 s), never so fast that land ahead (`Flight.LandAhead` along the way, from `IslandPlan.Near`, looked at
-  every 0.25 s) is nearer than `ClearAhead` (2.5 s), and only the plain pace within `LowOver` (3 m) of the sea, rising to
+  `Flight.Speed` (12). From 25 m above the sea or the ground, whichever is under one, the longer the move is held the faster (`Flight.Wanted`: up to `Flight.Top`, 360 m/s,
+  over `Builds`, 6 s), never so fast that ground in the flight's own way (`Flight.LandAhead`: within `ClearOf`, 12 m, under it, from `IslandPlan.Near`, looked at
+  every 0.25 s) is nearer than `ClearAhead` (2.5 s), and only the plain pace within `LowOver` (3 m) of it, rising to
   the top by `HighOver` (25 m); slowing eases over `Eases` (0.5 s). The hands' triggers (#1530, for fun, in flight only): the right
   boosts by how far it is pulled (`SailorIntent.boost`: the right trigger, E, or the right mouse button with the cursor
   held), up to `BoostBy` (3) times the pace you would have had, eased in and out over `Eases`, low over the sea and near

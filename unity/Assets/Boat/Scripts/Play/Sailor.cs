@@ -619,20 +619,15 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     static readonly Collider[] overlaps = new Collider[16];
 
-    static float Ground(Vector3 p, float from = 3f) => Ground(p, from, out _);
+    static readonly SolidsFelt Underfoot = new();
 
-    static float Ground(Vector3 p, float from, out Collider on)
+    static float Ground(Vector3 p, float from = 3f) => Ground(p, from, out _, out _);
+
+    static float Ground(Vector3 p, float from, out Collider on, out float ceiling)
     {
-        int n = Physics.RaycastNonAlloc(new Vector3(p.x, p.y + from, p.z), Vector3.down, hits, 80f, ~0, QueryTriggerInteraction.Ignore);
-        float best = -1000f;
-        on = null;
-        for (int i = 0; i < n; i++)
-            if (hits[i].rigidbody == null && hits[i].point.y > best && !HighFloors.Overhead(hits[i].collider, hits[i].point.y, p.y))
-            {
-                best = hits[i].point.y;
-                on = hits[i].collider;
-            }
-        return best;
+        float ground = GroundUnder.Of(Underfoot, p, from, out int met, out ceiling);
+        on = met < 0 ? null : Underfoot[met];
+        return ground;
     }
 
     void LateUpdate()
