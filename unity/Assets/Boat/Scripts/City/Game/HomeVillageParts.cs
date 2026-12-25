@@ -85,7 +85,7 @@ public sealed class HomeVillageParts
         {
             string key = "house " + b.seed;
             if (only != null && !only.Contains(key)) continue;
-            var recipe = SettlementKinds.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))));
+            var recipe = HomeVillageKit.Make(b, plan, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))), null);
             var at = CottageDress.Corner(b);
             all.Add(new Part { key = key, recipe = recipe, corner = new Vector3(at.x, b.floor, at.y), turn = Quaternion.Euler(0f, b.Turn, 0f), mirrored = b.mirrored, stops = b.kit == HomeVillageKit.Sails, sum = Sum(recipe) });
         }

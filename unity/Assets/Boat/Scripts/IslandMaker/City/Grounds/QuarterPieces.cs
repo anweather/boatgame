@@ -50,7 +50,7 @@ public static class QuarterPieces
         var furnished = new List<(int building, KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored)>();
         void Kit(SettlementBuilding h, int i)
         {
-            var r = SettlementKinds.Make(h, CottageDress.Below(h, height));
+            var r = v.Make(h, CottageDress.Below(h, height));
             var (corner, turn) = PlaceList.Find(v.key)?.stands(h, 0f) ?? MadePlace.Upright(h);
             mesh.Add(r, corner, turn, h.mirrored);
             if (r.inside.Count > 0) furnished.Add((i, r, corner, turn, h.mirrored));

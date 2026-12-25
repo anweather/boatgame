@@ -40,7 +40,6 @@ public sealed class NearVillageAlive : LiveVillage
 
     public override WayGround WaysGround()
     {
-        NearVillageMade.Handed(plan);
         var lines = new List<(Vector2[] line, float half)>();
         foreach (var w in plan.ways) lines.Add((System.Array.ConvertAll(w.line, p => p + at), 1f));
         return TownWayGround.Of(NearVillageMade.Settlement(plan), plan.Ground, lines, (x, z) => plan.Ground(new Vector2(x, z) - at), 0f, at);

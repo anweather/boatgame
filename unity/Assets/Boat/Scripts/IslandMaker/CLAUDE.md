@@ -54,7 +54,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **The starting village as made to be looked at** (2026-12-23, not yet drawn in the game): `City/HomeVillage/HomeVillageMade.Settlement(plan)`
   turns that plan into one `SettlementPlan` (ground key `home-village`): the houses `HomeVillageKit` over `HomeThatch` and `HomeInsides`,
   what stands between them `HomeVillageWorks` over `HomeParts`, the tree `HomeFlameTree`, the people by hour `HomeVillageFolk`, the walks
-  `HomeVillageWalks`. Its ground on the bench is the grown island's own, `../City/Game/HomeIslandGround`. `HomeVillageMadeTests`; tool `home-village-map <folder>`.
+  `HomeVillageWalks`. A building is made by its own plan's `SettlementPlan.Make`; `HomeVillageMade.Plan` is the bench's alone, handed by `HomeIslandGround`, and the game never hands it one. Its ground on the bench is the grown island's own, `../City/Game/HomeIslandGround`. `HomeVillageMadeTests`; tool `home-village-map <folder>`.
   The study, and what a builder with Unity does next: `docs/design/studies/home-village-made/README.md`.
 - **The near village as made to be looked at** (2026-12-23, behind `-near-village-made`, not yet drawn in the game): `City/NearVillage/NearVillageMade.Settlement(plan)` on `NearVillage`'s own plan
   (ground key `near-village`): the homes by `HomeVillageKit.House` in another `HomeStyle`, `NearVillageWorks` and `NearIsleFinds` on `VillageLayer` (home's works stand on it too), `NearTern`, `NearVillageFolk`.
@@ -387,7 +387,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **Its rocks and its worked banks (F39):** a made island's rocks are each drawn in a stone of its biome
   (`IMadeGround.Stone(kind)`, `MadeGround.RockOf` over `Nature.StoneLike`: an outcrop the stone of its high ground, a
   boulder its boulders, scree its scree, a beach stone its shingle, a column or block its cliff's stone; never sand, mud
-  or earth), carried in the rock mesh's second coordinates with `_MadeLook` on both rock renderers, as the ground's
+  or earth; dark boulders, slabs and scree greyed by the weather, `MadeGround.Weathered`), carried in the rock mesh's second coordinates with `_MadeLook` on both rock renderers, as the ground's
   looks are. Before F39 they took the palette's rock, the biome's cliff colour, so the downs' boulders stood chalk white.
   Ground made steep only by the island's works (a city's terrace bank, a cut for a way) is drawn as the land it is, not
   as cliff (`MadeGround`'s tiles, `IslandShape.UnworkedSlope`: the slope before the works but with the rivers, so a

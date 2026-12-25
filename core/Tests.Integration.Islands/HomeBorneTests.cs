@@ -120,7 +120,6 @@ public class HomeBorneTests
         (madeWas, tradedWas) = (HomeVillageLaid.Made, HomeVillageWorks.Traded);
         HomeVillageLaid.Made = HomeVillageWorks.Traded = true;
         plan = HomeVillageLaid.PlanOf(IslandPlan.MakeHome(1));
-        HomeVillageMade.Hand(() => plan, null);
     }
 
     [OneTimeTearDown]
@@ -132,7 +131,7 @@ public class HomeBorneTests
         var made = HomeVillageMade.Settlement(plan);
         foreach (var b in made.buildings)
         {
-            var r = SettlementKinds.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))));
+            var r = made.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))));
             var at = CottageDress.Corner(b);
             all.Lay(r, new Vector3(at.x, b.floor, at.y), Quaternion.Euler(0f, b.Turn, 0f), b.mirrored, b.seed < 0 ? "the sail house" : plan.huts[b.seed].name);
         }
