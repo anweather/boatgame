@@ -26,6 +26,8 @@ public class VillagePeople : MonoBehaviour
 
     public static (LiveVillage alive, float t) Home { get; private set; }
 
+    public (LiveVillage alive, float t) Here { get; private set; }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Forget() => (Home, Says, shared) = (default, null, default);
 
@@ -505,6 +507,7 @@ public class VillagePeople : MonoBehaviour
             Says = made.talk == null || gone ? null : (who, words) => made.talk.Aside(who, words, t, eye);
         }
         if (!gone) Storms(world, day);
+        Here = (made.alive, t);
         Everybody(eye, t);
         if (!gone && made.talk != null && made.alive.weather != null)
             foreach (var (at, who, words) in made.alive.weather.rain.said)

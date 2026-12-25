@@ -5,11 +5,11 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// A scripted player at home and over the islands (-home-try <file>), ScriptedPlayer's with places named as the village's plan has them: s:<across>,<to sea>[,<up>] from the village's middle, h<hut>:<across>,<to the door>[,<up>] over a hut's floor, d:<across>,<out>[,<up>] from the dock's head, v:<east>,<north>[,<up>] over the valley isle's ground, w:<x>,<y>,<z>. at, go, run and look take such a place; stare keeps the look on one, head looks a way (yaw, pitch); folk says where everybody is and what they do; by <who> <metres> <degrees> stands before one of them and looks at their face; takes <kind> <hand> puts the nearest such thing in a hand; arm, hands, bed, jumps, oars, bolt, fly and film are deeds; trace on <name> writes the feet, the eyes, the head's room and the flight's pace of every frame until trace off.
+// A scripted player at home and over the islands (-home-try <file>), ScriptedPlayer's with places named as the village's plan has them: s:<across>,<to sea>[,<up>] from the village's middle, h<hut>:<across>,<to the door>[,<up>] over a hut's floor, d:<across>,<out>[,<up>] from the dock's head, v:<east>,<north>[,<up>] over the valley isle's ground, w:<x>,<y>,<z>. at, go, run and look take such a place; stare keeps the look on one, head looks a way (yaw, pitch); folk says where everybody is and what they do; by <who> <metres> <degrees> stands before one of them and looks at their face; takes <kind> <hand> puts the nearest such thing in a hand; arm, hands, bed, jumps, oars, cast <charm> <place>, fly and film are deeds; homes <people> lists the island homes as far as a village of that people, down <x> <z> raises an island and stands on it, among <NearPeople|HomesPeople|home> says whose folk are meant; trace on <name> writes the feet, the eyes, the head's room and the flight's pace of every frame until trace off.
 public sealed class HomeTried : ScriptedPlayer
 {
     public const string AtHome = "-home-try";
-    public const float Deck = HomeVillageSite.DeckUp, HeadHigh = 0.1f, GathersFor = 6f;
+    public const float Deck = HomeVillageSite.DeckUp, GathersFor = 6f;
 
     StringBuilder trace;
     string traced;
@@ -25,7 +25,15 @@ public sealed class HomeTried : ScriptedPlayer
 
     protected override bool Ready => Sailor.Mine != null && VillagePeople.Home.alive != null && Sailor.VillagePlaces.Count > 0;
 
-    static HomeVillageAlive Alive => VillagePeople.Home.alive as HomeVillageAlive;
+    string amongst;
+
+    (LiveVillage alive, float t) Among()
+    {
+        if (amongst != null)
+            foreach (var v in FindObjectsByType<VillagePeople>(FindObjectsSortMode.None))
+                if (v.GetType().Name == amongst && v.Here.alive != null) return v.Here;
+        return amongst == null ? VillagePeople.Home : default;
+    }
 
     static HomeVillagePlan Plan => HomeVillageLaid.PlanOf(IslandPlan.Home(Islands.Instance.seed));
 
@@ -96,8 +104,26 @@ public sealed class HomeTried : ScriptedPlayer
             case "oars":
                 s.Board(Raft());
                 return Rows(s, N(w[1]));
-            case "bolt":
-                return Struck(s, Place(w[1]));
+            case "cast":
+                return Cast(s, w[1], Place(w[2]));
+            case "among":
+                amongst = w[1] == "home" ? null : w[1];
+                return Waits(0f);
+            case "homes":
+                HomesOf(w[1]);
+                return Waits(0f);
+            case "down":
+                return Down(s, new Vector2(N(w[1]), N(w[2])));
+            default:
+                return Told(line, w) ?? base.Done(line, w);
+        }
+    }
+
+    IEnumerator Told(string line, string[] w)
+    {
+        var s = Sailor.Mine;
+        switch (w[0])
+        {
             case "fly":
                 s.Fly(w[1] == "on");
                 return Waits(0.1f);
@@ -113,7 +139,7 @@ public sealed class HomeTried : ScriptedPlayer
                 Huts();
                 return Waits(0f);
             default:
-                return base.Done(line, w);
+                return null;
         }
     }
 
@@ -133,11 +159,16 @@ public sealed class HomeTried : ScriptedPlayer
 
     void Folk()
     {
-        var (_, t) = VillagePeople.Home;
-        int abed = 0, up = 0, gone = 0;
-        foreach (var p in Alive.life.people)
+        var (alive, t) = Among();
+        if (alive == null)
         {
-            var n = Alive.life.Now(p, t);
+            Say("no " + amongst + " here");
+            return;
+        }
+        int abed = 0, up = 0, gone = 0;
+        foreach (var p in alive.life.people)
+        {
+            var n = alive.life.Now(p, t);
             if (!n.seen) gone++;
             else if (n.Abed) abed++;
             else up++;
@@ -177,14 +208,52 @@ public sealed class HomeTried : ScriptedPlayer
     IEnumerator By(int who, float metres, float degrees)
     {
         var s = Sailor.Mine;
-        LivePerson p = Alive.life.people[who];
-        var n = Alive.life.Now(p, VillagePeople.Home.t);
-        var face = Alive.life.Middle(p, n);
+        var (alive, t) = Among();
+        if (alive == null)
+        {
+            Say("no " + amongst + " here");
+            yield break;
+        }
+        LivePerson p = alive.life.people[who];
+        var n = alive.life.Now(p, t);
+        var face = alive.life.Middle(p, n);
         var way = Quaternion.Euler(0f, n.turn + degrees, 0f) * Vector3.forward;
         s.Strand(new Vector3(face.x, n.at.y + 0.03f, face.z) + way * metres, n.turn + degrees + 180f);
-        s.TestLook(() => Alive.life.Middle(p, Alive.life.Now(p, VillagePeople.Home.t)));
+        s.TestLook(() => alive.life.Middle(p, alive.life.Now(p, Among().t)));
         Say(p.name + (n.Abed ? " abed" : "") + " is looked at");
         yield return GameClock.WaitReal(1.5f);
+    }
+
+    static IEnumerator Down(Sailor s, Vector2 at)
+    {
+        s.Fly(true);
+        s.Strand(new Vector3(at.x, 90f, at.y), 0f);
+        yield return GameClock.WaitReal(12f);
+        float ground = Physics.Raycast(new Vector3(at.x, 400f, at.y), Vector3.down, out var hit, 600f) ? hit.point.y : 1f;
+        s.Fly(false);
+        s.Strand(new Vector3(at.x, ground + 0.1f, at.y), 0f);
+        yield return GameClock.WaitReal(1f);
+    }
+
+    void HomesOf(string people)
+    {
+        int seed = Islands.Instance.seed;
+        var all = new List<PlacedIsland>(IslandHomes.World(seed).placed);
+        all.Sort((a, b) => a.centre.sqrMagnitude.CompareTo(b.centre.sqrMagnitude));
+        for (int k = 0; k < Mathf.Min(all.Count, 150); k++)
+            if (HomesOn(seed, all[k], people)) return;
+    }
+
+    bool HomesOn(int seed, PlacedIsland p, string people)
+    {
+        bool found = false;
+        foreach (var h in IslandHomes.On(seed, p))
+        {
+            var at = p.centre + h.site.at;
+            Say(string.Format(CultureInfo.InvariantCulture, "HOMES {0}, {1} {2}, at {3:0} {4:0}", h.Said, h.people, h.kind, at.x, at.y));
+            found |= h.people == people && h.kind == HomesKind.Village;
+        }
+        return found;
     }
 
     IEnumerator Lies(Sailor s, int hut)
@@ -230,16 +299,16 @@ public sealed class HomeTried : ScriptedPlayer
         s.TestMove(Vector2.zero);
     }
 
-    IEnumerator Struck(Sailor s, Vector3 at)
+    IEnumerator Cast(Sailor s, string kind, Vector3 at)
     {
-        var charm = SpellCharm.InHand(1, "lightning");
+        var charm = SpellCharm.InHand(1, kind);
         s.TestLook(() => at);
         yield return GameClock.WaitReal(2f);
         s.TestHands(true, false);
         float from = GameClock.RealSeconds;
         while (charm.Gathered < CharmCasting.GatherSeconds + 0.15f && GameClock.RealSeconds - from < GathersFor) yield return null;
         s.TestHands(false, false);
-        Say("the bolt is let go");
+        Say("the " + kind + " is let go");
     }
 
     IEnumerator Filmed(string name, float seconds, float rate)
