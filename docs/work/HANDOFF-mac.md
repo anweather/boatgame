@@ -22,9 +22,7 @@ It is stack/1224-evening 1b491c98d (with stack/1224-after in it) on 24a59c3b5, t
    looks first: `docs/research/looks/the-evening/` on the branch. The tool says "off the rails" only because more than half moved at once.
 2. **The horizon:** hz-2000-storm (black) and under-3m (block) are over their limits; under-10m is mended and can leave the list. The list is the curator's.
 3. **Two plain tests**, each with a patch and a choice in the same folder: the Evening Door's hanging shelf, and Ramuth 6 cm outside a roof in the rain.
-4. **Seven of the tools' tests:** a doc path in CURATOR-take.md and one in unity/docs/islands-and-land.md; three tool paths that are gone (cloudlayer.js, tools/licences/made-with.json,
-   tools/walk-sail/out); lamp-page has no door in tools/see.mjs; the walk page's copy of the broken rock's shader is old (`node tools/walk-page/hlsl.mjs`); experiment
-   #1731's tag blown-sand is not in the ontology; `crossing/still.test.mjs`, whose dotnet publish failed on the busy machine: run it again alone; and the winks' test wants playwright, which this Mac has not.
+4. **Seven of the tools' tests**, all mended since on `batch/evening-2026-12-25`; the winks' test (`tools/lamp-page/page.test.mjs`) wants playwright, which this Mac has not.
 
 **Not run yet:** islandmaker and the islands' project whole after the six mends; two players with hands and with the coconut; a friend's first start and the next; the frame rates, with nothing new on
 among them; the scripted run; and all of it that asks for the clock wants the build as it is kept: the ground, the sea and the houses changed, so the older compiler needs some 45 minutes for it.

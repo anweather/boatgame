@@ -232,10 +232,6 @@ The rest, each in its area's file:
   `--dry-run` makes the same checks against origin as last fetched and says what it would tag and upload; it packs,
   tags, fetches and uploads nothing. `--dry-run --feed <folder>` is the stand-in's rehearsal (`make/updates.mjs`): no
   checks, packed into a local feed. The stamp is left out of the zip and the packages.
-- `make/licences.mjs [check] [<build>] | write [<build>] | read [<name> ...]` (#1726): `licences.txt` beside `Boat.exe`, which `make/build.mjs`
-  writes after each Windows build: every package of `packages-lock.json` that reaches a player, Unity's player, the launcher's
-  packages, the letters, the sounds (from the `CREDITS*.md`), the people's figure, and the licences in full. A package that is new or has
-  moved to another version fails `lib/licences.test.mjs`: read its licence, give it a row in `tools/licences/made-with.json`, run `read`.
 - `python3 tools/make/icon.py [use raft|door|tern]` (#1726): Boat's icon drawn in three ideas into `docs/design/studies/an-icon/`; `use` lays one
   where the game, the launcher and the setup take it from (`make/icon.test.mjs`).
 - `make/updates.mjs prove [--scale 1]`: the updates measured on a stand-in game (below, T87); `make/updates.test.mjs`
