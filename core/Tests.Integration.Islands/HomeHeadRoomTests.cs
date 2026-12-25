@@ -1,4 +1,4 @@
-// The heads of those who walk at home (HomeHeadRoom, OwnDuck): a grown body's eyes are 1.6 m up and the top of the head 1.72; every door is higher than that, the eaves, awnings and lamps hang lower as such houses' did, and under each of them the body has ducked by the time the head is there, walking and running, and stands up straight again where nothing hangs.
+// The heads of those who walk at home (HomeHeadRoom, OwnDuck): a grown body's eyes are 1.6 m up and the top of the head 1.72; every door is higher than that, the eaves, awnings and lamps hang lower as such houses' did, and under each of them the body has ducked by the time the head is there, walking and running, and stands up straight again where nothing hangs; round a house the eyes go down once and gently, not under every eave anew.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -51,6 +51,7 @@ public class HomeHeadRoomTests
     {
         feet.Stand(from, Mathf.Max(plan.Ground(from), feet.body.at.y - 1f) + 0.4f);
         var s = feet.body;
+        var duck = new OwnDuck();
         float into = float.NegativeInfinity, ducked = 0f;
         int under = 0;
         for (float t = 0f; t < 8f; t += HomeFeet.Dt)
@@ -60,7 +61,7 @@ public class HomeHeadRoomTests
             var was = s.at;
             feet.Step(new Vector3(way.x, 0f, way.y).normalized, runs, false);
             s = feet.body;
-            float by = ducks ? OwnDuck.By(Eyes, s.at, (s.at - was) / HomeFeet.Dt, room.Over) : 0f;
+            float by = ducks ? duck.Step(Eyes, s.at, (s.at - was) / HomeFeet.Dt, room.Over, HomeFeet.Dt) : 0f;
             OwnRest.Lowers(feet.numbers, s, Eyes, false, by, HomeFeet.Dt, by > 0f ? OwnDuck.Swift : 1f);
             float over = s.at.y + Eyes - s.lowered - room.Over(s.at);
             if (t < 0.4f || s.inAir) continue;
@@ -93,15 +94,72 @@ public class HomeHeadRoomTests
         Assert.IsEmpty(bad, string.Join("\n", bad.Take(12)));
     }
 
+    static (int turns, float most, float metres) Bobs(HomeHut h, float outBy, bool runs)
+    {
+        Vector2 On(float turn)
+        {
+            var way = HomeVillageSite.Compass(turn);
+            var p = h.at;
+            while (h.Outside(p) < outBy) p += way * 0.05f;
+            return p;
+        }
+        var from = On(0f);
+        feet.Stand(from, plan.Ground(from) + 0.4f);
+        var s = feet.body;
+        var duck = new OwnDuck();
+        int turns = 0;
+        float most = 0f, metres = 0f, turned = 0f, was = 0f, edge = 0f;
+        bool down = true;
+        for (float t = 0f; t < 60f && turned < 360f; t += HomeFeet.Dt)
+        {
+            var at = new Vector2(s.at.x, s.at.z);
+            turned = Mathf.Max(turned, Mathf.Repeat(Mathf.Atan2(at.x - h.at.x, at.y - h.at.y) * Mathf.Rad2Deg + 30f, 360f) - 30f);
+            var way = On(turned + 12f) - at;
+            var before = s.at;
+            feet.Step(new Vector3(way.x, 0f, way.y).normalized, runs, false);
+            s = feet.body;
+            metres += (s.at - before).magnitude;
+            float by = duck.Step(Eyes, s.at, (s.at - before) / HomeFeet.Dt, room.Over, HomeFeet.Dt);
+            OwnRest.Lowers(feet.numbers, s, Eyes, false, by, HomeFeet.Dt, by > 0f ? OwnDuck.Swift : 1f);
+            if (t > 0.6f) most = Mathf.Max(most, Mathf.Abs(s.lowered - was) / HomeFeet.Dt);
+            was = s.lowered;
+            edge = down ? Mathf.Max(edge, s.lowered) : Mathf.Min(edge, s.lowered);
+            if (Mathf.Abs(s.lowered - edge) < 0.05f) continue;
+            turns++;
+            down = !down;
+            edge = s.lowered;
+            if (turned > 340f) break;
+        }
+        return (turns, most, metres);
+    }
+
+    [Test]
+    public void WalkingRoundAHouseTheEyesGoDownOnceAndGently([Values] bool runs)
+    {
+        const float stopped = 30f;
+        int under = 0;
+        foreach (var h in Houses)
+            foreach (float outBy in new[] { 0.35f, 0.7f, 1.05f })
+            {
+                var (turns, most, metres) = Bobs(h, outBy, runs);
+                TestContext.Out.WriteLine($"{h.name}, {outBy:0.00} m from its wall, {metres:0} m gone: up or down {turns} times, at most {most:0.00} m/s");
+                if (metres > stopped) continue;
+                under += turns;
+                Assert.LessOrEqual(turns, 1, h.name);
+                Assert.Less(most, runs ? 4f : 2.5f, h.name);
+            }
+        Assert.Greater(under, 2);
+    }
+
     [Test]
     public void WhereNothingHangsOneStandsUpStraight()
     {
         var fire = plan.site.middle + plan.site.toSea * 6f;
-        Assert.AreEqual(0f, OwnDuck.By(Eyes, new Vector3(fire.x, plan.Ground(fire), fire.y), Vector3.forward * 3f, room.Over));
+        Assert.AreEqual(0f, OwnDuck.By(Eyes, new Vector3(fire.x, plan.Ground(fire), fire.y), room.Over));
         foreach (var h in Houses.Where(h => h.HasHearth))
         {
             var p = h.at + h.Front * 1f;
-            Assert.AreEqual(0f, OwnDuck.By(Eyes, new Vector3(p.x, h.floor, p.y), Vector3.zero, room.Over), 0.2f, h.name);
+            Assert.AreEqual(0f, OwnDuck.By(Eyes, new Vector3(p.x, h.floor, p.y), room.Over), 0.2f, h.name);
         }
     }
 }

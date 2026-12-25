@@ -49,13 +49,16 @@ public partial class Sailor
     void Sleeps(float dt) => Eyes.Step(boat == null && !Knocked.Down && InBed(at, Pose), GameClock.Speed > 1f, dt);
 
     Vector3 ducksWas;
+    readonly OwnDuck duck = new();
 
     float Ducks()
     {
         float dt = GameClock.Step;
         var going = dt > 1e-4f ? (at - ducksWas) / dt : Vector3.zero;
         ducksWas = at;
-        return Pose != Rest.Pose.Up || Swimming || Flying || Climbing >= 0 ? 0f : OwnDuck.By(standHeight, at, Vector3.ClampMagnitude(going, 6f), Overhead.Over);
+        if (Pose == Rest.Pose.Up && !Swimming && !Flying && Climbing < 0) return duck.Step(standHeight, at, Vector3.ClampMagnitude(going, 6f), Overhead.Over, dt);
+        duck.Up();
+        return 0f;
     }
 
     void StandUp() => OwnRest.StandsUp(Numbers, own);
