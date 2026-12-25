@@ -889,7 +889,9 @@ recompile (blocky clouds, the sea without its sky): run it again.
 
 In play the probe takes a new picture of the sky every 2 s, and what the water mirrors and the ambient light go over to it in 1.4 s
 (`SkyMirrored`, the kernel `GoOver` of `SkyAmbient.compute`; `SkyAmbient.Onward`): taken over at once, the sea grew a sixth darker in one frame
-under an eye flying fast through clouds. `ReflectionProbe.BlendCubemap` is no way to do it: it brings a built game down.
+under an eye flying fast through clouds. A second probe does the showing: a texture of ours
+handed to the probe that takes the pictures is destroyed under us, and a cube map is written by way of a six-slice array, for a compute shader
+cannot write to a cube.
 
 ## The sun's shadows near (C150)
 
