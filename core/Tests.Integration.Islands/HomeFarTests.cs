@@ -21,7 +21,7 @@ public class HomeFarTests
         {
             IslandFar.Own = null;
             plain = IslandFar.For(seen, 1);
-            IslandFar.Own = HomeFar.Of;
+            IslandFar.Own = HomeFar.OrTheDoors;
             own = IslandFar.For(seen, 1);
         }
         finally
@@ -35,6 +35,14 @@ public class HomeFarTests
         var at = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
         while (at != null && !Directory.Exists(Path.Combine(at.FullName, "unity/Assets/Boat/Scripts"))) at = at.Parent;
         return File.ReadAllText(Path.Combine(at.FullName, "unity/Assets/Boat/Scripts", path));
+    }
+
+    [Test]
+    public void AnIslandWithoutADoorKeepsItsFarShape()
+    {
+        var seen = new IslandSeen(plan);
+        Assert.That(DoorFar.Of(seen, plain), Is.Null);
+        Assert.That(HomeFar.OrTheDoors(seen, plain), Is.Not.Null);
     }
 
     [Test]
