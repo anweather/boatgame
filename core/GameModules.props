@@ -1941,6 +1941,7 @@
     <GameModuleFile Include="$(Game)City/Game/NearIsleGround.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearIsleMade.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearVillageAlive.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/NetFloatsRide.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NewHomeAlive.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Nights.cs"                                  Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PeopleCarried.cs"                           Module="city" />

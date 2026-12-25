@@ -8,7 +8,7 @@ using UnityEngine;
 public class HomeBorneTests
 {
     const float Cell = 0.1f, Small = 3f, GroundWithin = 0.06f;
-    static readonly string[] OfItself = { "boats at the dock", "flame tree" };
+    static readonly string[] OfItself = { "boats at the dock", HomeVillageWorks.NetFloats, "flame tree" };
 
     static readonly (int x, int y, int z)[] Beside = (from x in new[] { 0, -1, 1 } from y in new[] { 0, -1, 1 } from z in new[] { 0, -1, 1 } where x * x + y * y + z * z < 3 select (x, y, z)).ToArray();
 

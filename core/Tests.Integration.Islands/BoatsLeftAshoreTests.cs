@@ -215,7 +215,8 @@ public class BoatsLeftAshoreTests
     {
         string drawn = File.ReadAllText(People("..", "Scripts", "Sea", "Shaders", "SeaFlood.hlsl"));
         string N(float v) => v.ToString("0.0##", System.Globalization.CultureInfo.InvariantCulture);
-        foreach (string says in new[] { $"1.0 + since / {N(SeaFlood.Rise)}", $"1.0 - since / {N(SeaFlood.Falls)}", $"inland / {N(SeaFlood.Runs)}", $"off / {N(SeaFlood.Along)}", $"{N(SeaFlood.Loses)} * inland, 0.0) - share * _SeaFloodSince.y", $"smoothstep(0.0, {N(SeaFlood.Offshore)}, offshore)", $"_SeaFlood.z * {N(SeaFlood.Inner)}" })
+        string rises = $"1.0 + since / lerp({N(SeaFlood.Rise)}, {N(SeaFlood.WallRises)}, saturate(rolled / {N(SeaFlood.WallWhole)}))", falls = $"1.0 - since / lerp({N(SeaFlood.Falls)}, {N(SeaFlood.WallFalls)}, rolled / breaks)";
+        foreach (string says in new[] { rises, falls, $"inland / {N(SeaFlood.Runs)}", $"aside / {N(SeaFlood.Along)} * (1.0 - rolled / breaks)", $"- {N(SeaFlood.Loses)} * inland, 0.0)", $"smoothstep(breaks * {N(SeaFlood.TakesFrom)}, breaks * {N(SeaFlood.TakesOver)}, offshore)", $"smoothstep(0.0, {N(SeaFlood.Offshore)}, offshore)) * _SeaFloodSince.y", $"_SeaFlood.z * {N(SeaFlood.Inner)}", $"saturate(stands / {N(SeaFlood.FillsBy)})" })
             Assert.That(drawn, Does.Contain(says));
     }
 
@@ -231,5 +232,74 @@ public class BoatsLeftAshoreTests
         Assert.That(flood.HeightAt(line, 0f, flood.peaks), Is.EqualTo(flood.high).Within(0.05f));
         for (double t = 0.0; At + t < flood.Ends; t += 0.05) Assert.That(Mathf.Abs(Sea(t + 0.05) - Sea(t)), Is.LessThan(0.2f), "no jump");
         Assert.That(flood.HeightAt(line, SeaFlood.Offshore, At + 10.0), Is.Zero, "the open sea stays");
+    }
+
+    [Test]
+    public void TheWaveComesBreaksAndRunsUpAsOneThing()
+    {
+        var r = Rules();
+        var (wave, flood) = Great(r);
+        var rise = new RingRise(wave);
+        float shallow = (float)(r.RogueShallowShare * wave.Length);
+        float Ring(Vector2 p, double t) => (float)rise.HeightAt(p.x, p.y, t) * Mathf.Clamp01(-beach.Ground(p) / shallow);
+        float Sea(float off, double t, bool whole)
+        {
+            var p = flood.at + flood.seaward * off;
+            float ring = Ring(p, t);
+            return ring + (whole ? flood.HeightAt(p, beach.Offshore(p), t, ring) : 0f);
+        }
+        (float high, float off) Crest(double t, bool whole)
+        {
+            (float high, float off) best = (-9f, 0f);
+            for (float off = -4f; off < 75f; off += 0.5f) if (Sea(off, t, whole) is var h && h > best.high) best = (h, off);
+            return best;
+        }
+        float last = 75f;
+        for (double t = flood.Breaks + 1.0; t < flood.peaks; t += 0.25)
+        {
+            var (high, off) = Crest(t, true);
+            TestContext.Out.WriteLine($"{t - At:0.00} s: the wave alone {Crest(t, false).high:0.0} m, as it is now {high:0.0} m, {off:0.0} m off the line");
+            Assert.That(high, Is.GreaterThan(2.4f), $"{t - At:0.00} s after the cast the wave is there");
+            Assert.That(off, Is.LessThanOrEqualTo(last + 1f), "and comes nearer");
+            last = off;
+        }
+        Assert.That(last, Is.LessThan(6f), "to the line");
+        for (float off = 0f; off < flood.breaks * 0.9f; off += 4f)
+        {
+            bool came = false;
+            for (double t = flood.Begins; t < flood.peaks + 2.0; t += 0.1)
+            {
+                float h = Sea(off, t, true);
+                came |= h > 1.5f;
+                if (came && off < 12f) Assert.That(h, Is.GreaterThan(1.4f), $"{off:0} m off the line the water that came stays until it has run up");
+            }
+            Assert.That(came, Is.True, $"it passes {off:0} m off the line");
+        }
+    }
+
+    [Test]
+    public void TheNetsFloatsRideTheGreatWaveAndLieOnTheSandWhereTheSeaDrawsBack()
+    {
+        var (_, flood) = Great(Rules());
+        var floats = HomeVillageWorks.NetFloatsApart(alive.plan);
+        Assert.That(floats.Count, Is.EqualTo(HomeVillageWorks.NetFloatsSet));
+        foreach (var (recipe, rest) in floats)
+        {
+            Assert.That(recipe.near.Count, Is.EqualTo(1));
+            var at = new Vector2(rest.x, rest.z);
+            float ground = alive.plan.Ground(at), most = 0f;
+            for (double t = flood.Begins; t < flood.Ends; t += 0.1)
+            {
+                float Sea(Vector2 p) => flood.HeightAt(p, beach.Offshore(p), t);
+                var (lies, turn) = NetFloatsRide.Lies(at, Sea, ground);
+                Assert.That(lies.y, Is.EqualTo(Mathf.Max(Sea(at) + NetFloatsRide.Sits, ground + NetFloatsRide.Aground)).Within(1e-4f));
+                Assert.That((turn * Vector3.up).y, Is.GreaterThan(0.7f), "never on its side");
+                most = Mathf.Max(most, lies.y);
+            }
+            Assert.That(most, Is.GreaterThan(2f), "up the wave");
+        }
+        var (dry, _) = NetFloatsRide.Lies(Vector2.zero, _ => -0.9f, -0.4f);
+        Assert.That(dry.y, Is.EqualTo(-0.4f + NetFloatsRide.Aground).Within(1e-5f));
+        Assert.That(HomeVillageWorks.Of(alive.plan).Exists(p => p.recipe.type == HomeVillageWorks.NetFloats) && HomeVillageParts.KeptByTheVillage.Contains(HomeVillageWorks.NetFloats), Is.True, "not drawn a second time in the still village");
     }
 }

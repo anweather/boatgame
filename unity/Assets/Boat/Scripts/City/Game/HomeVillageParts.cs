@@ -15,7 +15,7 @@ public sealed class HomeVillageParts
         public long sum;
     }
 
-    public static readonly HashSet<string> KeptByTheVillage = new() { "dock", "round the fire", "canoe yard" };
+    public static readonly HashSet<string> KeptByTheVillage = new() { "dock", "round the fire", "canoe yard", HomeVillageWorks.NetFloats };
     public static readonly HashSet<string> Stopping = new() { "flame tree", "canoe gate", "sail walk" };
 
     public static readonly HashSet<string> TakenIn = new() { HomeStorm.Fire, HomeStorm.Mats, HomeStorm.Washing, HomeStorm.FlaxHung, HomeStorm.FishRacks };
