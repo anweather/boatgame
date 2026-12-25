@@ -877,7 +877,11 @@ Shader "Boat/Sea"
 
                 float iceCold = _IceWall.y > 0.0 ? smoothstep(_IceWall.x - _IceWall.y, _IceWall.x - _IceWall.z, p.z) : 0.0;
                 color = lerp(color, dot(color, half3(0.3, 0.5, 0.2)) * half3(0.8, 0.96, 1.02), iceCold * 0.6);
+                #if defined(SEA_FROM_HIGH)
+                half3 drawn = HighAired(color, p, v.y, BlueShut, light.direction.y);
+                #else
                 half3 drawn = AiredToward(color, p);
+                #endif
                 return half4(WetEdge(screen, drawn, wetShown, nearWater), 1.0);
             }
             ENDHLSL

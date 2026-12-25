@@ -415,6 +415,9 @@ sea's: at winds 1, 2.5 and 4 the swell within 4.1 degrees and 6%, the wind sea w
 second train of three waves across the wind's (drawn from the height alone, ridden by nothing), a chop out of the detail's four reads by patches so its tile does not show, and the
 gusts as long dark patches; all of it is gone by 4.5 km. Under 9 m the keyword is off: the raft's sea is the same to the byte. How striped a picture is:
 `python3 tools/sea-bench/corduroy.py <picture.png>` lays its water flat and says how much of the pattern one wave and one way make.
+**The air under a high eye is blue** (`HighAired`, 455): the haze's colour is the line's, a hundred kilometres of air and so pale; laid before water
+straight below it made the sea a flat grey from 1 km up. From `HighAirFrom` (100 m) to `HighAirWhole` (900 m) up it is turned blue (`HighAirBlue`) the more
+steeply one looks down; at the line, in fog and under a shut sky it stays as it was, and under a low sun a third is left. Nothing of it is compiled in at sea level.
 
 The far sea at midnight is not black: from 250 and 500 m it reads as the near sea does (27 to 30 of 255 at the guard's
 size). What the `black` rule caught there is a far island (13 to 14 km off) against it: clear air (`ClearReach` 60 km)

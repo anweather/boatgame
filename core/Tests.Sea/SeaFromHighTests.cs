@@ -19,6 +19,17 @@ public class SeaFromHighTests
     }
 
     [Test]
+    public void TheBlueAirUnderAHighEyeIsAskedOnlyWhereItIsCompiledIn()
+    {
+        string here = Path.Combine(TestContext.CurrentContext.TestDirectory);
+        while (!Directory.Exists(Path.Combine(here, "unity", "Assets", "Boat"))) here = Path.GetDirectoryName(here);
+        string sea = File.ReadAllText(Path.Combine(here, "unity/Assets/Boat/Scripts/Sea/Shaders/Sea.shader"));
+        int at = sea.IndexOf("HighAired(", System.StringComparison.Ordinal), from = sea.LastIndexOf("#if", at, System.StringComparison.Ordinal);
+        Assert.That(sea.Substring(from, 27), Is.EqualTo("#if defined(SEA_FROM_HIGH)\n"));
+        Assert.That(sea.IndexOf("HighAired(", at + 1, System.StringComparison.Ordinal), Is.EqualTo(-1));
+    }
+
+    [Test]
     public void ItComesInEvenlyAsOneClimbs()
     {
         float last = 0f;
