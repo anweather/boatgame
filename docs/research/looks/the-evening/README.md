@@ -20,6 +20,15 @@ block on the line under water, 0.48 degrees, limit 0.2). under-10m is mended and
 - **`WithinAMinuteOfRealRainEverybodyIsUnderARoof...("home 2", 18.4)`**: Ramuth took shelter, and the pass that keeps people from walking through one another then
   moved him 0.86 m, to 6 cm outside the roof. A nudge may not take a sheltering person out from under the roof any more (`NoneThrough.KeepsDry`).
 
+## The Evening Door, baked from the joined code
+
+[From about 400 m](door-400-m.jpg), [from 3 km in the evening](door-3-km.jpg) (as it was, from the same place and hour:
+[16-the-door-joined-evening.jpg](../../experiments/1660-every-cliff-in-flows/16-the-door-joined-evening.jpg)), by the sea bench. 16,087 stones, nothing over 3 m3 without a hold.
+**The three holes right of the arch (#1754) are closed.** They were in the two coarsest skins alone, and not only there: seen from sixteen places at sea, 204 places of the far skin
+(17,346 m2) showed the rock's inside or the sky. The baker makes the rock in squares of 96 m and joined their border points only where both rounded to the same 1/512 m; one in twenty
+did not, each a crack, and the simplifying ate the cracks wide. Now the nearest point within 3 cm joins, and no such place is left on any fineness but the finest, which has one, where squares
+of unlike steps meet. `DoorWholeTests` holds it.
+
 ## The geode's ledges
 
 [As it was](geode-before.jpg), [now](geode-after.jpg), from a raft 60 m off, by the sea bench. The pink line was the island's own ground, "crystal rim", which the cliffs' paint lays on every level bit of rock.
