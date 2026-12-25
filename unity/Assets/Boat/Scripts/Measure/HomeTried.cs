@@ -14,6 +14,7 @@ public sealed class HomeTried : ScriptedPlayer
     StringBuilder trace;
     string traced;
     float traceFrom;
+    bool left, right;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void BeginAtHome()
@@ -80,11 +81,11 @@ public sealed class HomeTried : ScriptedPlayer
                 return Going(s, new Vector2(to.x, to.z), float.NaN, w[0] == "run", line);
             case "stare":
                 var at = Place(w[1]);
-                s.TestLook(() => at);
+                Looks(s, () => at);
                 return Waits(0.3f);
             case "head":
                 var way = Way(N(w[1]), N(w[2]));
-                s.TestLook(() => s.view.transform.position + way * 50f);
+                Looks(s, () => s.view.transform.position + way * 50f);
                 return Waits(0.3f);
             case "folk":
                 Folk();
@@ -97,7 +98,8 @@ public sealed class HomeTried : ScriptedPlayer
             case "takes":
                 return Takes(s, (LooseKind)System.Enum.Parse(typeof(LooseKind), w[1]), int.Parse(w[2]));
             case "hands":
-                s.TestHands(w[1] == "shut", w[2] == "shut");
+                (left, right) = (w[1] == "shut", w[2] == "shut");
+                s.TestHands(left, right);
                 return Waits(0.1f);
             case "bed":
                 return Lies(s, int.Parse(w[1]));
@@ -151,6 +153,12 @@ public sealed class HomeTried : ScriptedPlayer
     }
 
     static FreePose PoseOf(string word) => word switch { "above" => FreePose.Above, "ahead" => FreePose.Ahead, "aside" => FreePose.Aside, _ => FreePose.None };
+
+    void Looks(Sailor s, System.Func<Vector3?> where)
+    {
+        s.TestLook(where);
+        s.TestHands(left, right);
+    }
 
     static IEnumerator Waits(float seconds)
     {
@@ -292,8 +300,10 @@ public sealed class HomeTried : ScriptedPlayer
         }
         var at = near.transform.position;
         Say(kind + " lies at " + at.ToString("F1"));
-        s.TestLook(() => at);
+        Looks(s, () => at);
         yield return GameClock.WaitReal(0.5f);
+        (left, right) = (!near.OneHanded || hand == 0, !near.OneHanded || hand == 1);
+        s.TestHands(left, right);
         LooseThings.Instance.TakeInHand(near, near.OneHanded ? hand : -1);
     }
 

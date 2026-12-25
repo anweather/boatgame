@@ -7,7 +7,7 @@ public sealed class SittingTogether : MonoBehaviour
 {
     public static readonly bool On = CommandLine.Has(SitWords.Flag);
 
-    const float High = 0.026f, FromBelow = 0.012f, SailNear = 200f, HailNear = 40f, LooksEvery = 0.5f;
+    const float High = 0.026f, FromBelow = 0.012f, HailNear = 40f, LooksEvery = 0.5f;
 
     static SittingTogether instance;
 
@@ -16,7 +16,7 @@ public sealed class SittingTogether : MonoBehaviour
     readonly List<SitAsked.Mate> mates = new();
     readonly List<(string words, Color colour)> parts = new();
     GUIStyle style;
-    float nextLook, sailWas = float.PositiveInfinity;
+    float nextLook;
 
     VoyageWatch watch;
 
@@ -87,17 +87,14 @@ public sealed class SittingTogether : MonoBehaviour
         if (Dinosaurs.Instance != null && Dinosaurs.Instance.HuntsMe) return true;
         foreach (var c in Crews.Shared)
             if (Crews.Alive(c) && !c.IsOwner && c.HandRaised && (c.Feet - at).sqrMagnitude < HailNear * HailNear) return true;
-        float sail = me.boat == null ? NearestSail(at) : float.PositiveInfinity;
-        bool came = sail < SailNear && sailWas >= SailNear;
-        sailWas = sail;
-        return came;
+        return own.SailComes(me.boat == null ? NearestSail(at) : float.PositiveInfinity);
     }
 
     static float NearestSail(Vector3 at)
     {
         float nearest = float.PositiveInfinity;
         foreach (var b in Every<Boat>.All)
-            if (b != null && !b.Stowed && b.Afloat.TiedTo == null && b.Body != null && b.isActiveAndEnabled && HurryBoat.Speed(b) >= HurryWatch.UnderWay)
+            if (b != null && !b.Stowed && b.Crew.Count > 0 && b.Afloat.TiedTo == null && b.Body != null && b.isActiveAndEnabled && HurryBoat.Speed(b) >= HurryWatch.UnderWay)
                 nearest = Mathf.Min(nearest, new Vector2(b.transform.position.x - at.x, b.transform.position.z - at.z).magnitude);
         return nearest;
     }
