@@ -272,7 +272,7 @@ export function pickProjects(changed, ctx) {
     if (L.listed.has(f)) { take(f, [L.listed.get(f)], 'a test file'); continue; }
     if (L.restFiles.includes(f) && s.units.get(f)?.classes.length) { take(f, [restProject], 'a test file no row names'); continue; }
     const helpedBy = [...L.projects].filter(([, r]) => r.helpers.includes(f)).map(([p]) => p);
-    if (helpedBy.length) { take(f, [...helpedBy, ...rest()], 'a helper'); continue; }
+    if (helpedBy.length) { take(f, [...helpedBy, ...rest()], 'a helper'); if (!fresh.has(f)) continue; }
     if (fresh.has(f) && !committed.has(f)) { all_(f, `not in ${propsPath}, so every project compiles every module`); continue; }
     if (f.startsWith(boat)) {
       const m = moduleOf(f, map);
