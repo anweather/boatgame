@@ -319,7 +319,9 @@ shaders in each one's `Shaders/`. The day and the night: D15,
   picture's 1 / width, 1 / height, width, height; `_CloudSparse` which pixel of each block is traced this frame and
   the block's side (1: every pixel); `_CloudShadowRect` corner x, z and 1 over the side. The regional weather's
   textures: r damp, g tops, b storm, a overcast; and the sheets, r the high veil, g the middle veil, b the rain
-  sheet, a stratus.
+  sheet, a stratus. The maps follow the eye by whole steps of 8 texels (`WeatherMapBake.Corner`), so their averaged copies keep
+  the squares they had and the clouds do not change at once (#1762); `_CloudRegionEye` is the eye's place in the map (x, z of 0 to 1),
+  from which the far sky fades to the map's mean.
 
 ## A storm's tower (B122)
 

@@ -43,6 +43,7 @@ float _CloudStepScale, _CloudStepsMost;
 
 float4 _CloudLand4[4];
 float4 _CloudRegionRect;
+float4 _CloudRegionEye;
 float2 _CloudWindDir;
 float4 _CloudWind;
 float4 _CloudBy;
@@ -149,12 +150,13 @@ float2 Smooth(float2 uv, float n)
     return (i + f * f * (3.0 - 2.0 * f) + 0.5) / n;
 }
 
-static const float RegionBeyondFade = 0.25;
+static const float RegionBeyondFade = 0.25, RegionReach = 0.5, RegionReachRoundEye = 0.5352;
 static const float RegionWhole = 7.0, SheetsNearMip = 2.0;
 
 float RegionBeyond(float2 uv)
 {
-    float2 past = max(-uv, uv - 1.0);
+    bool round = _CloudRegionEye.z > 0.5;
+    float2 past = abs(uv - (round ? _CloudRegionEye.xy : 0.5)) - (round ? RegionReachRoundEye : RegionReach);
     return saturate(max(past.x, past.y) / RegionBeyondFade);
 }
 
