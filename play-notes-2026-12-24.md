@@ -81,3 +81,21 @@ The recordings (2560x1440, 60 a second) lie on the PC in the user's Videos\Captu
 | fault | The wash comes up the beach in patches that do not hang together | |
 | look | Every small island has a small flat cloud of its own, all alike; a tiny one has a giant | meant as a sign of land, but all of one shape: only for islands high enough, and no two alike |
 | **good** | "Really cool mist effects" | keep |
+
+## Tenth note, the third recording (flying fast and high, 22:18 to 22:21), and the direction
+
+> Okay, I'm going to do one more here, one more recording where I'm going to fly pretty fast. [...] I'm flying up high, seeing some clouds kind of popping in and popping out about in the first 10 seconds as I'm flying high. Not that this is a normal view for us, it's just interesting to see like what's happening here. Some weird like glitchiness happening. The sun looks like just like a ball, some big black like patterns, like shaders that are broken or something that are just kind of like growing on the screen. [...] about 30 seconds in. Getting some weirdness going in through a cloud. [...] weird like graphical, looks like defects around 1 minute in this video. Big black boxes that just kind of grow. [...] definitely there's something that's a bit more systemic, it seems like, going on. Especially as we go higher [...] it's like the clouds kind of hop around a little bit. [...] they're not moving smoothly, they're just kind of jumping. And then yeah, we get these weird black patches. I'm trying to go into one, let's see what happens. Nothing really. Oh cool, I think I've got to the ice wall. That's neat. But yeah, so this is like flying up, like timestamp 220, I'm seeing a bunch of like weird like flickery things, and they get better when I take off the speed mode. But like something seems a little odd here. So let's look into this. **This is probably good enough for us to start like focusing on some more performance issues and like defects, and kind of slow down on the content in the game a little bit.**
+
+The recording: "Boat 2026-12-24 22-18-37.mp4" (179 s), the user's Videos\Captures. Frames a second apart from 0:24: `play-notes/black.jpg`; one every five seconds: `play-notes/fast.jpg`.
+
+| | What | What the frames show |
+|---|---|---|
+| **fault, first** | Black boxes that grow | begins as a small square beside the sun or at the line where clouds meet the sky, grows in steps with square corners, outlasts turning, goes when it leaves the picture; round it a white-hot or deep blue glow. So: a number that is no number (or far too great) in the clouds' picture, kept from frame to frame and taken in by its neighbours. Nothing in the sky's shaders asks for such a number |
+| **fault** | Bright red, yellow and white dots at the line, 1:05; white and blue flares | the same numbers before they turn black, most likely |
+| fault | Clouds pop in and out and hop when one flies fast; better without the boost | the kept picture laid where the clouds no longer are, or the weather's map laid anew in jumps: to be told apart |
+| look | The sun is a plain white ball from high up | |
+| **good** | The ice wall found, "that's neat" | keep |
+
+Beside it in the log when the game was left: 4175 of the errors of the seventh note.
+
+**The direction, the user's word: performance and defects first, new content slower.**
