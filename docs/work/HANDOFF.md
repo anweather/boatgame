@@ -1,5 +1,7 @@
 # Handoff
 
+The Mac's lane, where it stands and what waits (24 December 2026): [HANDOFF-mac.md](HANDOFF-mac.md).
+
 ## Now (2026-12-16)
 
 - **Who builds:** the PC and the Mac each run an Opus builder in Unity (started by the curator); cloud builders do work
