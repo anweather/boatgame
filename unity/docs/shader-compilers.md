@@ -36,7 +36,8 @@ views, none moved), so what is asked of a build (does it run, does it look right
 
 Each number is the mean of four starts, the builds in turn, one view a start, on an M2 Pro with nothing else running; the four lie within 0.6 ms. The game got 40 seconds to settle
 (`bench.mjs 2560 1440 <out.csv> -bench-views <view> -bench-seconds 10 -bench-settle 40 -all-new`, `settings.picture=100`): it is still making the village before that. With the usual 6 the dock is slower
-too (52.5 for 48.7, one pair). So `LowSunRays` and `SkyAmbient` may go by either, and no split of the three keeps the storm's gain without the night's loss: all three stay with the newer one.
+too (52.5 for 48.7, one pair). So `LowSunRays` and `SkyAmbient` make no difference in these five views (none has a low sun: not timed), and no split
+of the three keeps the storm's gain without the night's loss: all three stay with the newer one.
 
 **Windows** keeps the older one in every release: Direct3D 11 takes nothing else. So a change to a long shader is still tried on the older compiler
 before it is merged (`node tools/check/unity-compile.mjs --shaders <name>`), and a form that takes it over a minute is still an error there.
