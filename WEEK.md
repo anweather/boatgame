@@ -6,7 +6,8 @@ Written by the curator on Thursday 24 December 2026, for the next session; broug
 
 - **PC, one builder without Unity:** section 2 on `batch/evening-2026-12-25`: the cliffs merged in, the rock baked anew, both red tests, the tools' seven, all plain tests. Its last commit's subject begins with READY.
 - **Mac:** first fewer forms of each shader (`perf/fewer-shader-forms`), then the clouds that do not wait and the night views timed; when READY is there, the kept build, two players, times, golden pictures, and the round into `develop`.
-- **PC, Unity:** the Editor's own tests on the code of `release/0.0.14`, the one gap in section 1. After them, and when the builder's heavy steps are over (31 GB of memory carry one heavy thing at a time), section 4: the cave's black first view.
+- **Cloud, one worker (brief 447):** the cities' finished branches joined into `stack/three-cities-in-the-game`; READY in the last subject.
+- **PC, Unity, next:** when both are there (31 GB of memory carry one heavy thing at a time), section 4: the cave's black first view.
 - Next to be joined, by one worker without Unity: section 3 from its second line on, in its order.
 
 ## 0. Read first
@@ -22,7 +23,7 @@ The game: a co-op sailing game in Unity for the user and their friends; the user
 - **"Merge it" from the user** means step 7 of `docs/play/next-release-steps.md`: the PC merges `release/0.0.14` into `main`, rehearses with `release.mjs alpha --dry-run`; then **only the user** runs `node tools/make/release.mjs alpha`. That word comes before every other work.
 
 **From the PC's final report (15:48), for whoever does step 7:**
-- **Not run on Windows for the last commits: the Editor's own tests** (last at 07:39 that day; the Mac ran all 57 classes green on the same commit). Run them once on `release/0.0.14` as part of "merge it".
+- **The Editor's own tests on Windows: done, 24 December, 18:02:** all 72 classes, long ones too, passed on 195c33c6c, whose code is `release/0.0.14`'s to the file. Not to be run again at "merge it".
 - Green: setup, start, uninstall, update, a save from 0.0.13, a friend's saves closed in every way, the first day, two friends by code with voices, five of seven two-player runs. The two red ones (joining, leave) are red only by the pennant's measure. Three planned kinds (chart, handback, skips) and the Debug page's jumps were not tried. The 24 golden views were looked at, not compared with the approved set.
 - Two tests were loosened that morning (the calf 11 m, the long neck's head 1.7 m).
 - What a friend may notice: rows of light dots on rock at a low sun far from home (mended since, not in 0.0.14), clouds beside a high sun plain white with cut edges, 23 s for the first start after setup, single long frames under heavy load.
