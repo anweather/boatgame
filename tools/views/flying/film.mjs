@@ -27,7 +27,7 @@ mkdirSync(saves, { recursive: true });
 const recordings = [];
 function record(name, seconds) {
   const to = path.join(folder, `${name}-seen.mp4`);
-  const grab = `gfxcapture=hwnd=${windowOf(child.pid)}:capture_cursor=0:max_framerate=${rate}:width=${width}:height=${height}:resize_mode=scale`;
+  const grab = `gfxcapture=hwnd=${windowOf(child.pid)}:capture_cursor=0:max_framerate=${rate * 4}:width=${width}:height=${height}:resize_mode=scale`;
   const f = spawn('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'verbose', '-filter_complex', grab, '-t', String(seconds), '-r', rate, '-c:v', 'h264_nvenc', '-preset', 'p5', '-rc', 'constqp', '-qp', '19', to], { stdio: ['ignore', 'ignore', 'pipe'] });
   const r = { name, to, asked: Date.now(), began: null, words: '' };
   f.stderr.on('data', (d) => { r.words += d; if (r.began === null && /Output #0/.test(r.words)) r.began = Date.now(); });
