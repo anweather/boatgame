@@ -45,8 +45,8 @@ export function apart(theirs, ours, library) {
 }
 
 export async function held(files, folder = join(here, 'out')) {
-  const ran = spawnSync(dotnet(), [built(), root, folder, ...files], { encoding: 'utf8', maxBuffer: 1 << 28 });
-  if (ran.status !== 0) throw new Error(ran.stderr);
+  const ran = spawnSync(dotnet(), [built(), root, folder, ...(files.length ? ['-'] : [])], { encoding: 'utf8', maxBuffer: 1 << 28, input: files.join('\n') });
+  if (ran.status !== 0) throw ran.error ?? new Error(ran.stderr);
   return answers(folder);
 }
 
