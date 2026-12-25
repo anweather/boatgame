@@ -1503,6 +1503,7 @@
     <GameModuleFile Include="$(Game)Sea/SeaCurrentWaters.cs"                              Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCurrents.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaDangers.cs"                                    Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/CalmShown.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaDrift.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaFlood.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaFloods.cs"                                     Module="sea" />
