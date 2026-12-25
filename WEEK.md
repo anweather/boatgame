@@ -13,6 +13,7 @@ The user, after the evening of play: **"start focusing on some more performance 
 - **Cloud, two workers (22:20):** brief 449, the faults plain code can mend (`bugfix/the-first-evening`, from develop); brief 450, plants at a middle distance (`look/plants-from-afar`).
 - **`stack/three-cities-in-the-game` 0c8fc5464 is READY and waits** (section 4) until the user asks for cities again or the faults are through.
 - **25 December, 00:50:** 450 is READY (b41e4902e): shore, home and bushes from above judged yes, thickets at 70 m no. Brief 451 mends them on the same branch and then takes the hole in a small island (`bugfix/hole-in-a-small-island`), so the PC does not. The PC's cloud mends are pushed (8f060e176) and being looked at in the real game.
+- **25 December, 00:55:** 449 is READY (0c9e535b6): nine faults, not seen in Unity; joins `bugfix/broken-clouds` without a clash. The PC joins both when the clouds are done, looks at the eight places its message names, and makes the user's next build. Brief 452 goes on from it (`bugfix/the-village-by-night`).
 - `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
 ## 0. Read first
