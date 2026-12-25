@@ -4,7 +4,7 @@ using UnityEngine;
 // The forest island's trees in the scene (B150, B213: every kind, the growth under them drawn only within LowDrawn of the eye): ForestTrees' trees in squares of the island, each square's turns, places and sizes worked out once (ForestShapes.Stand), drawn many at a time with Boat/Forest Tree from a buffer of their places (no instancing variants: a build strips those no material asks for); whole within Whole of the eye (the canopy's shadows within ShadowReach thrown apart from what is seen, by ShadeSquares, #1647), plain past it, none in a square out of the view; a square crossing Whole, LowDrawn or ShrubWhole cross-fades its trees between their levels, or thins its low growth away, over TreeLevels.FadeSeconds (F49), each place carrying its dither band (TreeLevels.Banded), and one out of the view takes its levels at once. Islands makes it with the forest island and draws it while the island itself is shown (past that, ForestBeacon's far shape carries the canopy).
 public sealed partial class ForestStand
 {
-    static readonly int TreesId = Shader.PropertyToID("_Trees");
+    static readonly int TreesId = Shader.PropertyToID("_Trees"), LitAlikeId = Shader.PropertyToID("_LitAlike");
 
     internal sealed class Patch
     {
@@ -269,6 +269,7 @@ public sealed partial class ForestStand
         }
         var block = blocks[slot] ??= new MaterialPropertyBlock();
         block.SetBuffer(TreesId, buffer);
+        block.SetFloat(LitAlikeId, slot < Slots ? 0f : 1f);
         LeafGrowthShown.Put(block, wholeShapes[slot % Slots], LeafGrowth.Of(KindOf(slot % Slots)));
         var rp = new RenderParams(StandInFades.Of(material, fades[slot])) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = true, worldBounds = extent, matProps = block };
         DrawsTold.Tell("forest", rp, mesh, 0, list.Count);

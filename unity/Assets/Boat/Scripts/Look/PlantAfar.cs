@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A plant's form for farther off, made from the plant itself (450): its leaves gathered in as many heaps as the form may have leaves, each heap answered by one of its own leaves, where the heap is, grown to the heap's size, in the plant's own colours and lit as the heap is, so the outline, the gaps the light comes through and the lean stay the plant's; its trunk a three-sided stick along the real one's bend and its thickest limbs a blade each, or the wood its plain form has already (PlainWood). How many leaves, how much they grow and how their colour is mended is a Recipe the ashore bench finds and PlantAfarKept keeps.
+// A plant's form for farther off, made from the plant itself (450): its leaves gathered in as many heaps as the form may have leaves, each heap answered by one of its own leaves, where the heap is, grown to the heap's size, in the plant's own colours and lit as the heap is, so the outline, the gaps the light comes through and the lean stay the plant's; a crown of solid clumps is answered by fewer clumps; its trunk a three-sided stick along the real one's bend and its thickest limbs a blade each, or the wood its plain form has already (PlainWood); from Straight on its trunk is two crossed boards without the bend and the limbs are counted from there. How many leaves, how much they grow and how their colour is mended is a Recipe the ashore bench finds and PlantAfarKept keeps.
 public static class PlantAfar
 {
     public readonly struct Recipe
@@ -23,14 +23,15 @@ public static class PlantAfar
     sealed class Piece
     {
         public readonly List<int> corners = new(), tris = new();
-        public bool leaf, cut;
+        public bool leaf, cut, solid;
         public float area;
         public Vector3 middle, normal;
     }
 
-    public const int PlainWood = -1;
+    public const int PlainWood = -1, Straight = 10;
+    const int ClumpSides = 6, ClumpTris = ClumpSides * 2;
     const int Straightened = 4;
-    const float LeastRing = 0.004f, TrunkWaist = 0.5f, Slim = 3.5f, TowardHeap = 0.6f, SmoothLit = 0.5f, MostGrown = 9f, TowardHeapColour = 0.5f, Solid = 0.5f, FlatEnough = 0.35f;
+    const float LeastRing = 0.004f, TrunkWaist = 0.5f, Slim = 3.5f, TowardHeap = 0.6f, SmoothLit = 0.5f, MostGrown = 9f, TowardHeapColour = 0.5f, Solid = 0.5f, FlatEnough = 0.35f, MostClumps = 0.6f, ClumpWaist = 0.32f, ClumpRagged = 0.3f, Skyward = 0.45f, IntoCrown = 0.7f, MostStretched = 1.5f;
 
     public static ForestShapes.Shape Of(ForestShapes.Shape whole, ForestShapes.Shape plain, Recipe r)
     {
@@ -40,21 +41,35 @@ public static class PlantAfar
         var leaves = pieces.FindAll(p => p.leaf && p.area > 0f);
         if (whole.Cut && leaves.Exists(p => p.cut)) leaves.RemoveAll(p => !p.cut);
         if (r.limbs == PlainWood) Kept(made, plain, under != null);
-        else Wood(made, whole, pieces.FindAll(p => !p.leaf), r.limbs, under != null, Middle(leaves));
+        else Wood(made, whole, pieces.FindAll(p => !p.leaf), r.limbs % Straight, r.limbs >= Straight, under != null, Middle(leaves));
         Vector3 low = Vector3.one * float.MaxValue, high = Vector3.one * float.MinValue;
         foreach (int v in whole.tris) (low, high) = (Vector3.Min(low, whole.verts[v]), Vector3.Max(high, whole.verts[v]));
-        foreach (var heap in Heaps(leaves, r.leaves, r.seed))
+        int leafFrom = made.verts.Count;
+        bool clumped = Clumped(leaves);
+        if (clumped) leaves.RemoveAll(p => !p.solid);
+        foreach (var heap in Heaps(leaves, clumped ? Mathf.Max(1, r.leaves * 2 / ClumpTris) : r.leaves, r.seed))
         {
             int first = made.verts.Count;
-            Leaf(made, whole, under, leaves, heap, r);
+            if (clumped) Clump(made, whole, under, leaves, heap, r);
+            else Leaf(made, whole, under, leaves, heap, r);
             Within(made.verts, first, low, high);
         }
+        AsHigh(made.verts, leafFrom, high.y);
         if (whole.Cut)
         {
             while (made.cut.Count < made.verts.Count) made.cut.Add(default);
             made.CutLast();
         }
         return made;
+    }
+
+    static void AsHigh(List<Vector3> verts, int first, float high)
+    {
+        float lo = float.MaxValue, hi = float.MinValue;
+        for (int i = first; i < verts.Count; i++) (lo, hi) = (Mathf.Min(lo, verts[i].y), Mathf.Max(hi, verts[i].y));
+        if (hi <= lo || hi >= high) return;
+        float up = Mathf.Min(MostStretched, (high - lo) / (hi - lo));
+        for (int i = first; i < verts.Count; i++) verts[i] = new Vector3(verts[i].x, lo + (verts[i].y - lo) * up, verts[i].z);
     }
 
     static void Within(List<Vector3> verts, int first, Vector3 low, Vector3 high)
@@ -144,7 +159,7 @@ public static class PlantAfar
         foreach (var p in all)
         {
             if (p.area > 0f) p.middle /= p.area;
-            if (p.leaf && !p.cut && p.normal.magnitude < FlatEnough * 3f * p.area) p.area *= Solid;
+            if (p.leaf && !p.cut && p.normal.magnitude < FlatEnough * 3f * p.area) (p.area, p.solid) = (p.area * Solid, true);
             foreach (int v in new SortedSet<int>(p.tris)) p.corners.Add(v);
         }
         return all;
@@ -198,7 +213,7 @@ public static class PlantAfar
         return (middle, Mathf.Max(round, LeastRing), colour, sway);
     }
 
-    static void Wood(ForestShapes.Shape into, ForestShapes.Shape s, List<Piece> wood, int limbs, bool unders, Vector3? crown)
+    static void Wood(ForestShapes.Shape into, ForestShapes.Shape s, List<Piece> wood, int limbs, bool straight, bool unders, Vector3? crown)
     {
         var sticks = new List<(float seen, Piece piece, Vector3 low, Vector3 way)>();
         foreach (var p in wood)
@@ -216,7 +231,8 @@ public static class PlantAfar
         {
             var (_, piece, low, way) = sticks[k];
             Vector3 across = Vector3.Cross(way, Mathf.Abs(way.normalized.y) > 0.9f ? Vector3.right : Vector3.up).normalized, other = Vector3.Cross(across, way.normalized);
-            if (k == 0) Trunk(into, s, piece, low, way, across, other, limbs == 0 ? crown : null);
+            if (k == 0 && straight) Crossed(into, s, piece, low, way, across, other, limbs == 0 ? crown : null);
+            else if (k == 0) Trunk(into, s, piece, low, way, across, other, limbs == 0 ? crown : null);
             else Limb(into, s, piece, low, way, k % 2 == 0 ? across : other);
         }
         if (unders) into.unders.AddRange(into.colors);
@@ -250,10 +266,27 @@ public static class PlantAfar
                 foreach (int v in new[] { a, a + 3, b, b, a + 3, b + 3 }) into.tris.Add(v);
             }
         if (crown is not { } on || Vector3.Dot(on - low - way, way) <= 0f) return;
-        var top = into.verts.Count - 1;
+        int top = into.verts.Count - 1, last = top - 2;
         Put(into, on, way, into.colors[top], into.sway[top]);
         for (int k = 0; k < 3; k++)
-            foreach (int v in new[] { first + 6 + k, top + 1, first + 6 + (k + 1) % 3 }) into.tris.Add(v);
+            foreach (int v in new[] { last + k, top + 1, last + (k + 1) % 3 }) into.tris.Add(v);
+    }
+
+    static void Crossed(ForestShapes.Shape into, ForestShapes.Shape s, Piece piece, Vector3 low, Vector3 way, Vector3 across, Vector3 other, Vector3? crown)
+    {
+        var foot = Ring(s, piece, low, way, 0.12f, 0.12f);
+        var top = Ring(s, piece, low, way, 1f, 0.08f);
+        if (crown is { } on && Vector3.Dot(on - low - way, way) > 0f) (top.at, top.round) = (Vector3.Lerp(top.at, on, IntoCrown), top.round * 0.7f);
+        var ground = foot.at + (top.at - foot.at) * -0.14f;
+        foreach (var (side, n) in new[] { (across, other), (other, across) })
+        {
+            int first = into.verts.Count;
+            Put(into, ground - side * foot.round, n - side, foot.colour, foot.sway);
+            Put(into, ground + side * foot.round, n + side, foot.colour, foot.sway);
+            Put(into, top.at - side * top.round, n - side, top.colour, top.sway);
+            Put(into, top.at + side * top.round, n + side, top.colour, top.sway);
+            foreach (int v in new[] { 0, 2, 1, 1, 2, 3 }) into.tris.Add(first + v);
+        }
     }
 
     static void Limb(ForestShapes.Shape into, ForestShapes.Shape s, Piece piece, Vector3 low, Vector3 way, Vector3 side)
@@ -374,6 +407,64 @@ public static class PlantAfar
         }
         if (under != null)
             for (int k = 0; k < 4; k++) into.unders.Add(chosen.cut ? into.colors[into.colors.Count - 4 + k] : Mended(back, 1f));
+    }
+
+    static bool Clumped(List<Piece> leaves)
+    {
+        float all = 0f, solid = 0f;
+        foreach (var p in leaves)
+        {
+            all += p.area;
+            if (p.solid) solid += p.area;
+        }
+        return solid > MostClumps * all;
+    }
+
+    static void Clump(ForestShapes.Shape into, ForestShapes.Shape s, List<Color> under, List<Piece> leaves, List<int> heap, Recipe r)
+    {
+        Vector3 low = Vector3.one * float.MaxValue, high = Vector3.one * float.MinValue;
+        foreach (int i in heap)
+            foreach (int v in leaves[i].corners) (low, high) = (Vector3.Min(low, s.verts[v]), Vector3.Max(high, s.verts[v]));
+        Vector3 middle = (low + high) * 0.5f, half = (high - low) * (0.5f * r.grow);
+        Vector4 lit = Vector4.zero, dark = Vector4.zero, back = Vector4.zero, sway = Vector4.zero;
+        int above = 0, below = 0;
+        foreach (int i in heap)
+            foreach (int v in leaves[i].corners)
+            {
+                bool upper = s.normals[v].y > 0.3f;
+                if (upper) (lit, above) = (lit + s.colors[v], above + 1);
+                else (dark, below) = (dark + s.colors[v], below + 1);
+                if (under != null) back += (Vector4)under[v];
+                if (v < s.sway.Count) sway += s.sway[v];
+            }
+        int all = above + below;
+        lit = above > 0 ? lit / above : dark / below;
+        dark = below > 0 ? dark / below : lit;
+        sway /= all;
+        back /= all;
+        Color Mended(Vector4 c) => new Color(c.x * r.mend.r, c.y * r.mend.g, c.z * r.mend.b, c.w);
+        void Corner(Vector3 on, float height)
+        {
+            var n = new Vector3(on.x / Mathf.Max(half.x, 1e-4f), on.y / Mathf.Max(half.y, 1e-4f), on.z / Mathf.Max(half.z, 1e-4f)).normalized + Vector3.up * Skyward;
+            Put(into, middle + Vector3.Scale(on, half), n, Mended(Vector4.zero + dark * (1f - height) + lit * height), sway);
+            if (under != null) into.unders.Add(Mended(back));
+        }
+        int first = into.verts.Count;
+        Corner(Vector3.up, 1f);
+        Corner(Vector3.down, 0f);
+        float turned = Seeded.Short(r.seed + 2, heap[0]) * 6.28f;
+        for (int k = 0; k < ClumpSides; k++)
+        {
+            float a = turned + k * 2f * Mathf.PI / ClumpSides;
+            bool lower = k % 2 == 1;
+            float out_ = 1f - ClumpRagged * Seeded.Short(r.seed + 3 + k, heap[0]);
+            Corner(new Vector3(Mathf.Cos(a) * out_, lower ? -ClumpWaist : ClumpWaist, Mathf.Sin(a) * out_), lower ? 0.35f : 0.75f);
+        }
+        for (int k = 0; k < ClumpSides; k++)
+        {
+            int a = first + 2 + k, b = first + 2 + (k + 1) % ClumpSides;
+            foreach (int v in new[] { first, b, a, first + 1, a, b }) into.tris.Add(v);
+        }
     }
 
     static float Part(float v) => v - Mathf.Floor(v);

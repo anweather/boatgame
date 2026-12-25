@@ -80,10 +80,15 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - **The trees' and plants' stand-ins** (F49, D53, `Look/TreeLevels`, plain C# in the core;
   `../../docs/design/lod-standins.md` S4): nothing about trees, palms or plants changes level in one frame. A forest
   square crossing 240 m (`TreeLevels.ForestWholeTo`) cross-fades its trees from whole to plain, its bushes at 24 m,
-  and its low growth thins away at 110 m; an island's small plants thin away at 90 m and its bushes, screwpines and
-  fallen palms at 220 m; each over half a second (`FadeSeconds`) by a dither band each place carries in its bottom row
+  and its low growth thins away at 110 m; an island's small plants thin away at 90 m and its
+  fallen palms at 220 m, its bushes, thickets and screwpines take a plain form at 45 m and thin away at 500 m; each by a dither band each place carries in its bottom row
   (`TreeLevels.Banded`, `Scripts/Look/Shaders/StandIn.hlsl`, read by `Boat/Forest Tree`), a square out of the view taking its
-  level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an island's palms many at a
+  level at once. **A square's plants do not change together (450):** they go over in four lots, each plant's lot by its place (`LotOf`), strung out over a tenth
+  of the line's distance either side of it (`Goal`, `Within`, `Beyond`), a lot in 0.4 s; between two lots every plant is wholly one form, so nothing is left half drawn (and
+  nothing asks for the shader that leaves dots out) while the eye rests. **The forms for farther off are made from the plants themselves (450):** `Look/PlantAfar` gathers a plant's own leaves
+  in heaps, one grown leaf (or, for a crown of solid clumps, one clump) for each, on its own trunk; how many, how grown and their colour is a line a form in `Look/PlantAfarKept`, found and written by
+  `node tools/ashore-bench/afar.mjs`, which draws each beside the whole plant at the size it is first seen at. A plant whose shape changes much wants its line found again (`--only "own Bamboo"`); a
+  form with no line is the one its kind's own code draws. Pictures: `docs/research/looks/plants-from-afar/`. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an island's palms many at a
   time with `Boat/Palm Stand` (Boat/Palm's Lit look; each shape of a level its own mesh, one draw for the trunks and one
   for the fronds a shape: B409, before it a level's five shapes shared one draw pulling every triangle's corners from
   buffers, each palm as many as the largest shape's), whole within 180 m of each palm's middle (280 m before the user's ruling of 2026-12-12, C174)

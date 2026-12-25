@@ -16,7 +16,7 @@ public static class Stands
         Stand Plant(PlantStand.Kind k, ForestShapes.Shape s)
         {
             var flora = PlantStand.Flora(k);
-            var stand = new Stand(k.ToString(), (s, PlantStand.Small(k) ? PlantStand.Low : PlantStand.High)) { tint = FloraPalette.ShaderTint(flora), undersides = flora != null ? 1f : 0f, leaves = flora is { } leafy ? LeafGrowth.Of(leafy) : default, foot = PlantStand.UnderOpenSky(k) ? 1f : 0.35f, shadow = !PlantStand.Shadowless(k), by = StandBy.Plants };
+            var stand = new Stand(k.ToString(), PlantStand.SeenAfar(k) ? new[] { (s, PlantStand.WholeTo), (PlantStand.Afar(k, s), PlantStand.AfarTo) } : new[] { (s, PlantStand.Small(k) ? PlantStand.Low : PlantStand.High) }) { tint = FloraPalette.ShaderTint(flora), undersides = flora != null ? 1f : 0f, leaves = flora is { } leafy ? LeafGrowth.Of(leafy) : default, foot = PlantStand.UnderOpenSky(k) ? 1f : 0.35f, shadow = !PlantStand.Shadowless(k), by = StandBy.Plants };
             all.Add(stand);
             return stand;
         }
@@ -72,7 +72,7 @@ public static class Stands
         }
     }
 
-    static ForestShapes.Shape ShapeOf(PlantStand.Kind k) => k switch
+    public static ForestShapes.Shape ShapeOf(PlantStand.Kind k) => k switch
     {
         PlantStand.Kind.Vine when CutLeaves.On => IslandPlantShapes.CutGlory(true),
         PlantStand.Kind.SeaGrass when CutLeaves.On => IslandPlantShapes.CutSeaTuft(),

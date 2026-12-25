@@ -55,6 +55,10 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `draw <seed> cay <folder>` and `draw <seed> near <folder>` (#1700, `Laid/PlaceScene.cs`): the made starting cay with what lies on it (add `--set _BeachLook=1,0,0,0`), and the near isle
   with its village. Their eyes: `side:ahead:up>side:ahead:up` in the cay's own metres or the village's; `rock<nth biggest>:<metres>:<bearing>`; `by<Plant>:<which>:<metres>:<bearing>`.
   The cay's painted looks (`KitPaintings`) are drawn by cutting their faces fine, so its `Strewn` triangles are the bench's, not the game's. The village is in plain colours.
+- `draw <seed> valley <folder>` (450): the valley isle as it is raised in play; its eyes `x:z:up>x:z:up` in metres from its middle, `by<Plant>:<which>:<metres>:<bearing>`.
+- `--whole`: every plant in its whole form however far (what a far form should look like); `--was`: with the far forms drawn as before `PlantAfar`.
+- `node tools/ashore-bench/afar.mjs [<folder>] [--only "own Bamboo,flora Naupaka"]` (450): finds how each plant's form for farther off is best made from the plant and writes `Look/PlantAfarKept.cs`; all of them about seven minutes.
+  `ashorelaid.dll levels <sheet.ppm> [--plain] [--was] [--only ...]`: every form set beside the whole one at the size it takes over at: its triangles, cover, outline and colour, the worst first, and a sheet of them.
 - `ashorelaid.dll flora <seed> <how many>`: the nearest islands with the flora, their tree heliotropes and stones.
 - `ashorelaid.dll grounded <from world> <to world> [--made 2]`: every palm, plant, log, hut, bench, fire and boat on home, the cay, the near isle and the nearest made islands
   against the ground under it: a table of what floats, hangs at an end or is sunk by over 15 cm, by kind, and the worst place. Half a minute a world.

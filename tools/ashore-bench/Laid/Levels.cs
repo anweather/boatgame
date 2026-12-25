@@ -19,6 +19,7 @@ public static class Levels
         public float from, to, cover, outline, colour, off;
         public Vector3 size;
         public int sheet;
+        public Form last, next;
     }
 
     static readonly Dictionary<int, Color[]> pictures = new();
@@ -36,7 +37,7 @@ public static class Levels
     [ThreadStatic] static float[] keptDepth;
     [ThreadStatic] static Vector4[] keptDots;
 
-    public static Drawn Draw(ForestShapes.Shape s, Vector3 size, int sheet, float turn, float down, float perMetre, Vector3 low, Vector3 high)
+    public static Drawn Draw(ForestShapes.Shape s, Vector3 size, int sheet, float turn, float down, float perMetre, Vector3 low, Vector3 high, bool alike = true)
     {
         int fine = Mathf.Clamp(Mathf.CeilToInt(110f / Mathf.Max(1f, (high.y - low.y) * perMetre)), 1, 10);
         float per = perMetre * fine, reach = Mathf.Max(Mathf.Max(-low.x, high.x), Mathf.Max(-low.z, high.z)) * 1.42f;
@@ -59,6 +60,22 @@ public static class Levels
             float area = (at[1].x - at[0].x) * (at[2].y - at[0].y) - (at[2].x - at[0].x) * (at[1].y - at[0].y);
             if (Mathf.Abs(area) < 1e-6f) continue;
             bool leaf = t >= s.CutFrom && s.Cut;
+            float gone = 0f, side = 1f;
+            if (!alike)
+            {
+                Vector3 p = Vector3.Scale(s.verts[s.tris[t]], size), q = Vector3.Scale(s.verts[s.tris[t + 1]], size), r = Vector3.Scale(s.verts[s.tris[t + 2]], size);
+                side = Vector3.Dot(Vector3.Cross(q - p, r - p), ahead) < 0f ? 1f : -1f;
+            }
+            if (leaf)
+            {
+                float across = 0f, along = 0f;
+                for (int k = 0; k < 3; k++) (across, along) = (across + Mathf.Repeat(s.cut[s.tris[t + k]].x, 1f) / 3f, along + Mathf.Repeat(s.cut[s.tris[t + k]].y, 1f) / 3f);
+                int cell = Mathf.FloorToInt(across * CutLeaves.Across) + CutLeaves.Across * Mathf.FloorToInt(along * CutLeaves.Down);
+                bool alone = cell >= (sheet >= 100 ? IslandLeaves.AloneFrom : CutLeaves.AloneOn(sheet));
+                Vector3 p = Vector3.Scale(s.verts[s.tris[t]], size), q = Vector3.Scale(s.verts[s.tris[t + 1]], size), r = Vector3.Scale(s.verts[s.tris[t + 2]], size);
+                float facing = Mathf.Abs(Vector3.Dot(Vector3.Cross(q - p, r - p).normalized, ahead)), soft = Mathf.Clamp01((facing - 0.2f) / 0.32f);
+                gone = alone ? 0f : 0.5f * (1f - soft * soft * (3f - 2f * soft));
+            }
             int x0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(at[0].x, Mathf.Min(at[1].x, at[2].x)))), x1 = Mathf.Min(W - 1, Mathf.CeilToInt(Mathf.Max(at[0].x, Mathf.Max(at[1].x, at[2].x))));
             int y0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(at[0].y, Mathf.Min(at[1].y, at[2].y)))), y1 = Mathf.Min(H - 1, Mathf.CeilToInt(Mathf.Max(at[0].y, Mathf.Max(at[1].y, at[2].y))));
             for (int y = y0; y <= y1; y++)
@@ -78,12 +95,12 @@ public static class Levels
                         float Part(float v) => v - Mathf.Floor(v);
                         float u = Part(s.cut[i].x) * a + Part(s.cut[j].x) * b + Part(s.cut[l].x) * c, v2 = Part(s.cut[i].y) * a + Part(s.cut[j].y) * b + Part(s.cut[l].y) * c;
                         var dot = picture[Mathf.Clamp((int)(v2 * SprayPaint.High), 0, SprayPaint.High - 1) * SprayPaint.Wide + Mathf.Clamp((int)(u * SprayPaint.Wide), 0, SprayPaint.Wide - 1)];
-                        if (dot.a < 0.5f) continue;
+                        if (dot.a - gone < 0.5f) continue;
                         col = new Color(col.r * dot.r, col.g * dot.g, col.b * dot.b, 0f);
                         open = 0.35f + 0.65f * (Mathf.Floor(s.cut[i].x) * a + Mathf.Floor(s.cut[j].x) * b + Mathf.Floor(s.cut[l].x) * c) / CutLeaves.Steps;
                     }
                     var n = s.normals[i] * a + s.normals[j] * b + s.normals[l] * c;
-                    n = new Vector3(n.x / size.x, n.y / size.y, n.z / size.z).normalized;
+                    n = new Vector3(n.x / size.x, n.y / size.y, n.z / size.z).normalized * side;
                     float lit = 0.75f * Mathf.Max(0f, Vector3.Dot(n, sun)) + 0.35f * open * (0.65f + 0.35f * n.y);
                     depth[o] = z;
                     dots[o] = new Vector4(col.r * lit, col.g * lit, col.b * lit, 1f);
@@ -120,7 +137,7 @@ public static class Levels
         for (int k = 0; k < Sides + 2; k++)
         {
             var (turn, down) = Way(k);
-            var x = Draw(f.whole, f.size, f.sheet, turn, down, per, lo, hi);
+            var x = Draw(f.whole, f.size, f.sheet, turn, down, per, lo, hi, Alike(f));
             var y = Draw(f.shape, f.size, f.sheet, turn, down, per, lo, hi);
             for (int i = 0; i < x.dots.Length; i++)
             {
@@ -161,7 +178,7 @@ public static class Levels
             var room = (hi - lo) * 0.12f;
             (lo, hi) = (lo - room, hi + room);
             per = PerMetre(f, hi.y - lo.y);
-            whole = Enumerable.Range(0, Sides + 2).Select(k => Draw(f.whole, f.size, f.sheet, Way(k).turn, Way(k).down, per, lo, hi)).ToArray();
+            whole = Enumerable.Range(0, Sides + 2).Select(k => Draw(f.whole, f.size, f.sheet, Way(k).turn, Way(k).down, per, lo, hi, Alike(f))).ToArray();
             foreach (var d in whole)
                 foreach (var p in d.dots)
                 {
@@ -193,18 +210,26 @@ public static class Levels
         }
     }
 
+    static bool Alike(Form f) => !f.name.StartsWith("plant") && !f.name.StartsWith("forest");
+
     static float PerMetre(Form f, float high) => Mathf.Min(Dots / f.from, 110f / Mathf.Max(high, 0.05f));
+
+    static int Budget(Form f)
+    {
+        int most = f.name.StartsWith("plant Thicket") ? 78 : f.name.StartsWith("plant") ? PlantTris : Mathf.Max(f.shape.Tris, f.to >= 1400f ? 26 : f.name.StartsWith("flora") ? Mathf.Min(32, f.whole.Tris / 5 - 1) : f.to >= 400f ? 20 : 0);
+        return f.level == 2 ? Mathf.Min(most, f.last.shape.Tris) : most;
+    }
 
     static (PlantAfar.Recipe recipe, float off, ForestShapes.Shape shape) Fitted(Form f, Views views)
     {
         (PlantAfar.Recipe, float off, ForestShapes.Shape) best = (default, float.MaxValue, null);
-        int most = Mathf.Max(f.shape.Tris, f.to >= 1400f ? 24 : f.name.StartsWith("flora") ? 32 : f.to >= 400f ? 20 : 0);
+        int most = Budget(f), least = f.next == null ? 0 : Budget(f.next);
         var tried = new List<(int leaves, int limbs)>();
-        foreach (int limbs in new[] { PlantAfar.PlainWood, 0, 3, 7 })
+        foreach (int limbs in f.to >= 1400f ? new[] { PlantAfar.PlainWood, 0, 3, 7, PlantAfar.Straight, PlantAfar.Straight + 3, PlantAfar.Straight + 4 } : new[] { PlantAfar.PlainWood, 0, 3, 7 })
         {
             var bare = PlantAfar.Of(f.whole, f.shape, new PlantAfar.Recipe(0, limbs, 0, 1f, Color.white));
             int leaves = (most - bare.Tris) / 2;
-            if (leaves >= 2 && !tried.Contains((leaves, bare.Tris))) tried.Add((leaves, limbs));
+            if (leaves >= 2 && !tried.Contains((leaves, limbs))) tried.Add((leaves, limbs));
         }
         void Try(int leaves, int limbs, int seed, float grow)
         {
@@ -213,8 +238,9 @@ public static class Levels
             {
                 var recipe = new PlantAfar.Recipe(leaves, limbs, seed, grow, mend);
                 var made = PlantAfar.Of(f.whole, f.shape, recipe);
-                if (made.Tris == 0) return;
+                if (made.Tris == 0 || made.Tris < least || made.Tris > most) return;
                 var got = views.Of(made);
+                if (limbs == PlantAfar.PlainWood) got.off += OldTrunk;
                 if (got.off < best.off) best = (recipe, got.off, made);
                 mend = new Color(R(mend.r * got.mend.x), R(mend.g * got.mend.y), R(mend.b * got.mend.z));
             }
@@ -223,34 +249,38 @@ public static class Levels
         foreach (var (leaves, limbs) in tried)
             foreach (float grow in new[] { 0.55f, 0.75f, 0.95f, 1.15f }) Try(leaves, limbs, 1, grow);
         if (best.Item3 == null) return best;
-        for (int seed = 2; seed < 7; seed++) Try(best.Item1.leaves, best.Item1.limbs, seed, best.Item1.grow);
+        for (int seed = 2; seed < (f.to >= 1400f ? 14 : 7); seed++) Try(best.Item1.leaves, best.Item1.limbs, seed, best.Item1.grow);
         foreach (float grow in new[] { 0.9f, 1.1f }) Try(best.Item1.leaves, best.Item1.limbs, best.Item1.seed, R(best.Item1.grow * grow));
         return best;
     }
 
     const float Better = 0.88f;
+    const float OldTrunk = 0.08f;
+    const int PlantTris = 40;
 
     static void Fit(string file, List<Form> all)
     {
         var kept = new (string line, string said)[all.Count];
+        var fitted = new ForestShapes.Shape[all.Count];
         Parallel.For(0, all.Count, i =>
         {
             var f = all[i];
             if (f.level == 0) return;
+            if (CutLeaves.On && !f.whole.Cut && !f.name.StartsWith("leafed")) return;
             var views = new Views(f);
-            float was = views.Of(f.shape).off;
+            float was = f.name.StartsWith("plant") ? 9f : views.Of(f.shape).off;
             if (was < 0.5f && !f.whole.Cut) return;
             var (r, off, shape) = Fitted(f, views);
             string key = $"{f.name} {f.level}{(f.whole.Cut && !f.name.StartsWith("leafed") ? PlantAfarKept.CutWord : "")}";
-            if (CutLeaves.On && !f.whole.Cut && !f.name.StartsWith("leafed")) return;
             if (shape == null || off > was * Better)
             {
                 if (key.EndsWith(PlantAfarKept.CutWord)) kept[i] = ($"        [\"{key}\"] = default,", null);
                 return;
             }
             kept[i] = (FormattableString.Invariant($"        [\"{key}\"] = new({r.leaves}, {r.limbs}, {r.seed}, {r.grow:0.##}f, new({r.mend.r:0.##}f, {r.mend.g:0.##}f, {r.mend.b:0.##}f)),"), $"{f.name}\t{f.level}\t{f.shape.Tris}\t{shape.Tris}\t{was:0.00}\t{off:0.00}");
-            f.shape = shape;
+            fitted[i] = shape;
         });
+        for (int i = 0; i < all.Count; i++) all[i].shape = fitted[i] ?? all[i].shape;
         File.WriteAllLines(file, kept.Where(k => k.line != null).Select(k => k.line));
         foreach (var k in kept.Where(k => k.said != null)) Console.WriteLine(k.said);
     }
@@ -265,8 +295,14 @@ public static class Levels
 
     static IEnumerable<Form> Forms(string name, Vector3 size, int sheet, params (ForestShapes.Shape shape, float to)[] levels)
     {
+        Form before = null;
         for (int l = 0; l < levels.Length; l++)
-            yield return new Form { name = name, level = l, size = size, sheet = sheet, whole = levels[0].shape, shape = levels[l].shape, from = l == 0 ? Mathf.Min(levels[0].to, 60f) : levels[l - 1].to, to = levels[l].to };
+        {
+            var form = new Form { name = name, level = l, size = size, sheet = sheet, whole = levels[0].shape, shape = levels[l].shape, from = l == 0 ? Mathf.Min(levels[0].to, 60f) : levels[l - 1].to, to = levels[l].to, last = before };
+            if (before != null) before.next = form;
+            before = form;
+            yield return form;
+        }
     }
 
     public static List<Form> All(string[] only)
@@ -280,6 +316,9 @@ public static class Levels
                     var whole = FloraStand.Make(k, s, true);
                     all.AddRange(Forms($"flora {k} {s}", sizes[k], whole.cutSheet, (whole, FloraStand.WholeTo(k)), (FloraStand.Make(k, s, false), FloraStand.FarTo(k))));
                 }
+        PlantStand.Prepare();
+        foreach (var (k, size) in new[] { (PlantStand.Kind.Bush, new Vector3(1.6f, 1.2f, 1.6f)), (PlantStand.Kind.FloweringBush, new Vector3(1.8f, 1.4f, 1.8f)), (PlantStand.Kind.Screwpine, new Vector3(3f, 3.4f, 3f)), (PlantStand.Kind.Thicket, new Vector3(2.6f, 1.6f, 2.6f)) })
+            if (Asked("plant " + k)) all.AddRange(Forms($"plant {k} 0", size, 0, (Stands.ShapeOf(k), PlantStand.WholeTo), (PlantStand.Afar(k, Stands.ShapeOf(k)), PlantStand.AfarTo)));
         foreach (ForestTrees.Kind k in Enum.GetValues(typeof(ForestTrees.Kind)))
             if (Asked("forest " + k)) all.AddRange(Forms("forest " + k, Vector3.one, 0, (ForestShapes.Of(k, true), ForestTrees.Low(k) ? TreeLevels.ShrubWholeTo : TreeLevels.ForestWholeTo), (ForestShapes.Of(k, false), ForestTrees.Low(k) ? TreeLevels.LowGrowthTo : 2500f)));
         foreach (IslandPlant k in Enum.GetValues(typeof(IslandPlant)))
@@ -337,7 +376,7 @@ public static class Levels
             {
                 var (lo, hi) = Box(f.whole, f.size);
                 float reach = Mathf.Max(Mathf.Max(-lo.x, hi.x), Mathf.Max(-lo.z, hi.z)) * 1.42f, per = (Cell - 14) / Mathf.Max(2f * reach, (hi.y - lo.y) + reach * 0.6f);
-                var d = Draw(f.shape, f.size, f.sheet, 0.6f, 0.2f, per, lo, hi);
+                var d = Draw(f.shape, f.size, f.sheet, 0.6f, 0.2f, per, lo, hi, f.level > 0 || Alike(f));
                 int x0 = (k % (Across / 3) * 3 + f.level) * Cell + (Cell - d.wide) / 2, y0 = k / (Across / 3) * Cell + Cell - 6;
                 for (int y = 0; y < d.high; y++)
                     for (int x = 0; x < d.wide; x++)

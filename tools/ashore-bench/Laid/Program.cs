@@ -16,6 +16,7 @@ public static class Program
     {
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = Inv;
         Scene.Shown = args.Contains("--shown");
+        Scene.Whole = args.Contains("--whole");
         PlantAfarKept.Off = args.Contains("--was");
         if (args[0] == "find") return Find(args.Skip(1).Select(int.Parse));
         if (args[0] == "home")

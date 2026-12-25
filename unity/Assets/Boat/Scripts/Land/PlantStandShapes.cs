@@ -5,7 +5,7 @@ public sealed partial class PlantStand
 {
     public enum Kind { Vine, SeaGrass, Driftwood, Weed, Shells, Bush, FloweringBush, Screwpine, Fern, Thicket, FallenPalm, RottenPalm }
 
-    public const float Square = 48f, Low = TreeLevels.PlantsLowTo, High = TreeLevels.PlantsHighTo;
+    public const float Square = 48f, Low = TreeLevels.PlantsLowTo, High = TreeLevels.PlantsHighTo, WholeTo = 45f, AfarTo = 500f;
     public const float OpenSkyFoot = 1f;
     public const float FlashCalm = 0.055f, FlashGale = 0.095f, Glossiest = 0f;
 
@@ -19,6 +19,12 @@ public sealed partial class PlantStand
     public static bool UnderOpenSky(Kind k) => k <= Kind.Shells;
 
     public static bool Shadowless(Kind k) => Small(k) || k == Kind.Bush || k == Kind.FloweringBush || k == Kind.Thicket;
+
+    public static bool SeenAfar(Kind k) => (k is Kind.Bush or Kind.FloweringBush or Kind.Screwpine or Kind.Thicket) && PlantAfarKept.Has(FormOf(k), out _);
+
+    public static string FormOf(Kind k) => $"plant {k} 0 1";
+
+    public static ForestShapes.Shape Afar(Kind k, ForestShapes.Shape whole) => PlantAfarKept.Of(FormOf(k), whole, () => whole);
 
     public static FloraKind? Flora(Kind k) => k switch
     {
@@ -44,7 +50,7 @@ public sealed partial class PlantStand
     };
 
     static ForestShapes.Shape gloryClosedShape;
-    static ForestShapes.Shape[] shapes;
+    static ForestShapes.Shape[] shapes, afar;
     static readonly object shaping = new();
     static readonly string[] Names = { "Vine", "Sea grass", "Driftwood", "Weed", "Shells", "Bush", "Flowering bush", "Screwpine", "Fern", "Thicket", "Fallen palm", "Rotten palm" };
 
@@ -58,6 +64,7 @@ public sealed partial class PlantStand
                 PlantShapes.Bush(false), PlantShapes.Bush(true), PlantShapes.Screwpine(), PlantShapes.Fern(), PlantShapes.Thicket(),
                 PlantShapes.FallenPalm(false), PlantShapes.FallenPalm(true),
             };
+            afar ??= System.Array.ConvertAll((Kind[])System.Enum.GetValues(typeof(Kind)), k => SeenAfar(k) ? Afar(k, shapes[(int)k]) : null);
             gloryClosedShape ??= CutLeaves.On ? IslandPlantShapes.CutGlory(false) : ShoreShapes.GloryClosed();
         }
     }
