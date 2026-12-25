@@ -266,7 +266,11 @@ public class VillageNightTests
             Assert.Less(here.OrderBy(q => q.x).Last().y, 0.04f, $"the hem to the right at {z:0.0}");
         }
         float High(float from, float to) => cloth.points.Where(q => q.z >= from && q.z <= to).Max(q => q.y);
-        Assert.Greater(High(PersonThings.BlanketFrom, 0.3f), High(0.4f, 0.75f) + 0.05f, "low over the legs");
+        Assert.Greater(High(PersonThings.BlanketFrom, 0.3f), High(0.4f, 0.62f), "lower over the legs");
+        Assert.Less(High(PersonThings.BlanketFrom, foot), which == PersonThing.Blanket ? 0.42f : 0.46f, "on the body, no tent over it");
+        Assert.Less(High(0.3f, 0.62f), 0.38f, "low over the legs");
+        var faces = Enumerable.Range(0, cloth.points.Count).GroupBy(i => cloth.points[i]);
+        Assert.IsTrue(faces.All(g => g.All(i => Vector3.Dot(cloth.normals[i], cloth.normals[g.First()]) > 0.999f)), "lit as one cloth, not facet by facet");
         for (int t = 0; t < cloth.points.Count; t += 3)
             if (cloth.points[t].z > PersonThings.BlanketFrom + 0.3f) Assert.Greater(cloth.normals[t].y, 0.02f, "no face stands upright or hangs over");
     }

@@ -112,7 +112,11 @@ public sealed class FolkLaid
         var crowd = HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan);
         float secondsAnHour = (float)(crowd.folk.settings.daySeconds / 24.0), t = hour * secondsAnHour;
         var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3, null, storm.Any ? new HomeStormDue(t - storm.since, storm.lasts, true, false, System.Environment.GetEnvironmentVariable("BENCH_COMPANY") != null) : null);
-        if (weather == null) return alive;
+        if (weather == null)
+        {
+            if (!storm.Any && (hour >= Nights.LateFrom || hour < 6f)) alive.NightLaid();
+            return alive;
+        }
         float since = ShowerFor(weather);
         var sky = weather == "fog" ? new VillageSky().WithFog(0f, 24f * secondsAnHour) : float.IsNaN(since) ? new VillageSky() : VillageSky.Shower((t - since - 25f, t - since, t - since + ShowerLasts));
         VillageDay.Lay(alive, sky, alive.WaysGround());
@@ -139,7 +143,7 @@ public sealed class FolkLaid
     {
         var laid = new FolkLaid();
         if (song != null) laid.Sung(alive, hour, seconds, eye);
-        else laid.Lay(alive.life, hour * alive.secondsAnHour, seconds, eye, i => HomeCast.All[i].hat && hour < 17f);
+        else laid.Lay(alive.life, hour * alive.secondsAnHour, seconds, eye, i => HomeCast.All[i].hat && hour is > 6f and < 17f);
         return laid;
     }
 
@@ -208,6 +212,8 @@ public sealed class FolkLaid
         }
     }
 
+    static readonly bool Cold = Environment.GetEnvironmentVariable("BENCH_COLD") != null;
+
     void Drawn(Scene.Plain to, LiveBody body, bool whole, bool hat)
     {
         var n = body.Now;
@@ -240,6 +246,7 @@ public sealed class FolkLaid
             if (t == PersonThing.Lantern) lanterns.Add((n.at + turn * at + Vector3.down * 0.28f, frames.IndexOf(to)));
             Put(to, s, n.at + turn * at, turn * by, t == PersonThing.Net ? 1f : pose.frame.share);
         }
+        if ((n.stay?.post is { covered: true } || Cold && n.act.posture == Posture.Lying) && n.share >= 1f) Put(to, PersonThings.Of(PersonThings.BlanketOver(n.act)), n.at, turn, pose.frame.share);
         if (n.stay?.post is { stool: true } post) Put(to, PersonThings.StoolOf(post.seat), post.at, turn, 1f);
     }
 
@@ -249,8 +256,8 @@ public sealed class FolkLaid
     {
         for (int i = 0; i < s.points.Count; i += 3)
         {
-            var n = turn * s.normals[i];
-            Face(to, at + turn * s.points[i] * size, at + turn * s.points[i + 1] * size, at + turn * s.points[i + 2] * size, n, n, n, Uv(s.colours[i]));
+            Vector3 P(int k) => at + turn * s.points[i + k] * size;
+            Face(to, P(0), P(1), P(2), turn * s.normals[i], turn * s.normals[i + 1], turn * s.normals[i + 2], Uv(s.colours[i]));
         }
     }
 
