@@ -26,6 +26,19 @@ views, none moved), so what is asked of a build (does it run, does it look right
 `Sky.shader`, `CloudPass.shader` and the sky's three jobs (`CloudTrace`, `LowSunRays`, `SkyAmbient`): the older one refuses the first two with everything on
 (X8000), and the clouds of a storm near by are drawn quicker. Another may join them when it is timed and is no slower: `Tests.Materials/NewerCompilerTests.cs` holds the list.
 
+**It costs by night what it gains in a storm, and `CloudTrace` alone does both** (24 December 2026). Three kept builds, ms a picture:
+
+| 2560x1440, whole, ms | the three jobs older | the three newer | `CloudTrace` alone newer |
+|---|---|---|---|
+| dock / village by night | 47.5 / 28.5 | 51.3 / 32.3 | 51.0 / 32.3 |
+| deck | 32.8 | 39.3 | 39.2 |
+| storm near / fair sea | 75.7 / 54.2 | 62.1 / 55.2 | 61.9 / 55.2 |
+
+Each number is the mean of four starts, the builds in turn, one view a start, on an M2 Pro with nothing else running; the four lie within 0.6 ms. The game got 40 seconds to settle
+(`bench.mjs 2560 1440 <out.csv> -bench-views <view> -bench-seconds 10 -bench-settle 40 -all-new`, `settings.picture=100`): it is still making the village before that. With the usual 6 the dock is slower
+too (52.5 for 48.7, one pair). So `LowSunRays` and `SkyAmbient` make no difference in these five views (none has a low sun: not timed), and no split
+of the three keeps the storm's gain without the night's loss: all three stay with the newer one.
+
 **Windows** keeps the older one in every release: Direct3D 11 takes nothing else. So a change to a long shader is still tried on the older compiler
 before it is merged (`node tools/check/unity-compile.mjs --shaders <name>`), and a form that takes it over a minute is still an error there.
 
