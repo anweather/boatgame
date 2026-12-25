@@ -8,7 +8,7 @@ public class EconomyTests
 {
     public const int CrewShareFloor = 9, OneSeedsShareFloor = 5, SeedsJudged = 9, CrewShareMost = 33, ShortPaidBeforeK27 = 18555, SecondShipDay = 89;
     const int Seed = 1, Home = 0, Rik = 1, Downs = 2, Cove = 3, Harbour = 4, Near = 5, MinutesADay = 20, HoldMost = 20, CanoeCoins = 30, ShipCoins = 500;
-    const int Yard = Downs, Players = 2, CanoeHands = 1, ShipHands = 4, StoresDays = 4, FloatCoins = 60, FloatAHand = 20, KitDearest = 4, CatchADay = 2, LineEvery = 4, HoleEvery = 9, SailEvery = 15, MastEvery = 30, PoorDivides = 10;
+    const int Yard = Downs, Players = 2, HandsACanoe = 1, HandsAShip = 4, StoresDays = 4, FloatCoins = 60, FloatAHand = 20, KitDearest = 4, CatchADay = 2, LineEvery = 4, HoleEvery = 9, SailEvery = 15, MastEvery = 30, PoorDivides = 10;
 
     static readonly (int place, SettlementKind kind, string[] goods, string[] fish, float x, float z)[] Five =
     {
@@ -115,7 +115,7 @@ public class EconomyTests
 
         public int Float => FloatCoins + FloatAHand * hands.hands.Count;
 
-        int HandsWanted => secondDay >= 0 ? ShipHands * 2 : shipDay >= 0 ? ShipHands : canoeDay >= 0 ? CanoeHands : 0;
+        int HandsWanted => secondDay >= 0 ? HandsAShip * 2 : shipDay >= 0 ? HandsAShip : canoeDay >= 0 ? HandsACanoe : 0;
 
         void Spent(string kind, int coins)
         {
@@ -223,7 +223,7 @@ public class EconomyTests
                 owed[ask.id] = offered;
                 journal.Take(ask, now);
             }
-            for (int n = 0; n < ShipHands * 2 && hands.hands.Count < HandsWanted; n++)
+            for (int n = 0; n < HandsAShip * 2 && hands.hands.Count < HandsWanted; n++)
             {
                 hands.Hire(Crewing.ForHire(e.worldSeed, at, e.day, slot++ % 16), now);
                 hired++;

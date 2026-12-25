@@ -4,9 +4,9 @@ using UnityEngine;
 // What stands between the ears and a sound (WayRound), the clips short sounds go round in (ClipsRound) and a wood left behind (Groves.Leaves), so that nothing heard is cut off in one step.
 public class WayRoundTests
 {
-    static readonly Vector3 Ear = new(0f, 1.6f, 0f), Surf = new(0f, 0.5f, 20f), Struck = new(0f, 1.325f, 5f);
+    static readonly Vector3 Ear = new(0f, 1.6f, 0f), Waves = new(0f, 0.5f, 20f), Hidden = new(0f, 1.325f, 5f);
 
-    static float Behind(float half, float top) => WayRound.Metres(Ear, Surf, Struck, (a, b) =>
+    static float Behind(float half, float top) => WayRound.Metres(Ear, Waves, Hidden, (a, b) =>
     {
         if (a.z > 5f - 1e-4f || b.z < 5f - 1e-4f) return false;
         var p = Vector3.Lerp(a, b, (5f - a.z) / (b.z - a.z));
