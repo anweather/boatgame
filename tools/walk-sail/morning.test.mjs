@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { hasNet } from '../walk-code/make.mjs';
 import { begins, build, here, rules } from './make.mjs';
 import { atHour, hourOf } from './page/day.js';
@@ -13,7 +14,7 @@ const skip = hasNet() ? false : 'no .NET 8 on this machine: the first ten minute
 const beach = async () => {
   const file = join(build, 'begins-tested.js');
   begins(file);
-  const { Beach$ } = await import(file), b = Beach$.make(told.laid, told.site[0], told.site[1], told.thick, told.length, told.mastForward, Float32Array.from(told.lie));
+  const { Beach$ } = await import(pathToFileURL(file)), b = Beach$.make(told.laid, told.site[0], told.site[1], told.thick, told.length, told.mastForward, Float32Array.from(told.lie));
   b.groundAt = () => 0.6;
   b.mended = true;
   const at = (p, to, closes, holds) => {
@@ -61,7 +62,7 @@ test('a log let go on the way lies on the ground there', { skip }, async () => {
 test('the squall takes the mast of whoever keeps the sail, spares whoever let it go, and the oars bring her on', { skip }, async () => {
   const file = join(build, 'squall-tested.js');
   rules(file);
-  const { Aboard$ } = await import(file), { told: t, home } = crossing, [hx, hz] = home.dockHead, sails = (keeps) => {
+  const { Aboard$ } = await import(pathToFileURL(file)), { told: t, home } = crossing, [hx, hz] = home.dockHead, sails = (keeps) => {
     const a = Aboard$.make(Float32Array.from(t)), she = a.she, far = () => Math.hypot(she.boat.body.position.x - hx, she.boat.body.position.z - hz);
     a.Squalls(hx, hz);
     a.Stands(0, true, 0.6, -1.4, true);
@@ -90,7 +91,7 @@ test('the squall takes the mast of whoever keeps the sail, spares whoever let it
 });
 
 test('a thumb that says where to brings her the last 120 m in a minute and a half, whichever way she lies', { skip }, async () => {
-  const { Aboard$ } = await import(join(build, 'squall-tested.js')), { told: t, home } = crossing, [hx, hz] = home.dockHead, l = Math.hypot(t[10] - hx, t[11] - hz), way = (Math.atan2(hx - t[10], hz - t[11]) * 180) / Math.PI;
+  const { Aboard$ } = await import(pathToFileURL(join(build, 'squall-tested.js'))), { told: t, home } = crossing, [hx, hz] = home.dockHead, l = Math.hypot(t[10] - hx, t[11] - hz), way = (Math.atan2(hx - t[10], hz - t[11]) * 180) / Math.PI;
   for (const off of [0, 100, 180]) {
     const a = Aboard$.make(Float32Array.from(t)), { she } = a;
     a.Stands(0, true, 0, -0.45, false);
@@ -107,14 +108,14 @@ test('a thumb that says where to brings her the last 120 m in a minute and a hal
 });
 
 test('one sees under the middle of the sail, and its clews stay low', { skip }, async () => {
-  const { Aboard$ } = await import(join(build, 'squall-tested.js')), a = Aboard$.make(Float32Array.from(crossing.told)), foot = (i) => a.said[32 + i * 3 + 1];
+  const { Aboard$ } = await import(pathToFileURL(join(build, 'squall-tested.js'))), a = Aboard$.make(Float32Array.from(crossing.told)), foot = (i) => a.said[32 + i * 3 + 1];
   a.Say(0.05);
   assert.ok(foot(12) > 1.9, `the foot's middle hangs ${foot(12)} m over the logs`);
   assert.ok(foot(0) < 0.6 && foot(24) < 0.6);
 });
 
 test('a small gust comes first, shoves her and breaks nothing; before the squall strikes the wind drops', { skip }, async () => {
-  const { Aboard$ } = await import(join(build, 'squall-tested.js')), { told: t, home } = crossing, [hx, hz] = home.dockHead;
+  const { Aboard$ } = await import(pathToFileURL(join(build, 'squall-tested.js'))), { told: t, home } = crossing, [hx, hz] = home.dockHead;
   for (const k of [250, 244]) {
     const a = Aboard$.make(Float32Array.from(t)), she = a.she, l = Math.hypot(t[10] - hx, t[11] - hz), breeze = she.weather.windStrength, blows = { patch: 0, lull: 9 };
     a.Squalls(hx, hz);
@@ -140,7 +141,7 @@ test('a small gust comes first, shoves her and breaks nothing; before the squall
 });
 
 test('a page that follows loses her mast by the word of the one that sails her', { skip }, async () => {
-  const { Aboard$ } = await import(join(build, 'squall-tested.js')), make = () => Aboard$.make(Float32Array.from(crossing.told)), sails = make(), follows = make();
+  const { Aboard$ } = await import(pathToFileURL(join(build, 'squall-tested.js'))), make = () => Aboard$.make(Float32Array.from(crossing.told)), sails = make(), follows = make();
   sails.she.boat.step.BreakMast();
   follows.Follows(true);
   assert.ok(follows.Hears(sails.Word(), 0));
