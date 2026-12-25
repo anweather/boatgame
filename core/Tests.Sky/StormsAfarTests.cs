@@ -101,6 +101,48 @@ public class StormsAfarTests
     }
 
     [Test]
+    public void NoStormIsThereInOnePictureAndGoneInTheNextHoweverFastOneFlies()
+    {
+        const float speed = 1080f, step = 1f / 60f;
+        var pace = PaceSettings.Default;
+        Vector4[] into = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
+        var systems = new WeatherCells.Systems();
+        float most = 0f;
+        int swaps = 0;
+        string where = "";
+        for (int seed = 1; seed <= 3; seed++)
+            for (int flight = 0; flight < 6; flight++)
+            {
+                double began = 1700 + flight * 5000;
+                float turn = flight * 1.1f;
+                Vector2 way = new(Mathf.Cos(turn), Mathf.Sin(turn)), from = World.HomeCentre - way * 20000f;
+                WeatherCells.Now(seed, began, pace, from + way * 20000f, systems);
+                var before = new System.Collections.Generic.Dictionary<Vector2, float>();
+                for (int f = 0; f < 60 * 40; f++)
+                {
+                    var eye = from + way * (speed * step * f);
+                    int found = StormsAfar.Find(systems, eye, Vector2.zero, into, life);
+                    var now = new System.Collections.Generic.Dictionary<Vector2, float>();
+                    for (int k = 0; k < found; k++) now[new Vector2(into[k].x, into[k].y)] = into[k].w;
+                    if (f > 0)
+                        foreach (var at in System.Linq.Enumerable.Union(before.Keys, now.Keys))
+                        {
+                            before.TryGetValue(at, out float was);
+                            now.TryGetValue(at, out float isNow);
+                            if (before.ContainsKey(at) != now.ContainsKey(at)) swaps++;
+                            if (Mathf.Abs(isNow - was) <= most) continue;
+                            most = Mathf.Abs(isNow - was);
+                            where = $"seed {seed} flight {flight} at {f * step:0.0} s, {(at - eye).magnitude / 1000f:0} km off: {was:0.00} to {isNow:0.00}";
+                        }
+                    before = now;
+                }
+            }
+        TestContext.Out?.WriteLine($"STORMS {swaps} come and gone in 18 flights of 40 s, the greatest step a picture {most:0.000} ({where})");
+        Assert.That(swaps, Is.GreaterThan(3), "the flights are where storms come and go");
+        Assert.That(most, Is.LessThan(0.05f), where);
+    }
+
+    [Test]
     public void TheAnvilsGoTheWayTheStormsGo()
     {
         var way = StormsAfar.Way(new Vector2(-6f, 2f), 1500f, 11000f, 2);
