@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// A scripted player at home and over the islands (-home-try <file>), ScriptedPlayer's with places named as the village's plan has them: s:<across>,<to sea>[,<up>] from the village's middle, h<hut>:<across>,<to the door>[,<up>] over a hut's floor, d:<across>,<out>[,<up>] from the dock's head, w:<x>,<y>,<z>. at, go, run and look take such a place; stare keeps the look on one, head looks a way (yaw, pitch); folk says where everybody is and what they do; by <who> <metres> <degrees> stands before one of them and looks at their face; arm, hands, bed, jumps, oars, bolt, fly and film are deeds; trace on <name> writes the feet, the eyes, the head's room and the flight's pace of every frame until trace off.
+// A scripted player at home and over the islands (-home-try <file>), ScriptedPlayer's with places named as the village's plan has them: s:<across>,<to sea>[,<up>] from the village's middle, h<hut>:<across>,<to the door>[,<up>] over a hut's floor, d:<across>,<out>[,<up>] from the dock's head, w:<x>,<y>,<z>. at, go, run and look take such a place; stare keeps the look on one, head looks a way (yaw, pitch); folk says where everybody is and what they do; by <who> <metres> <degrees> stands before one of them and looks at their face; takes <kind> <hand> puts the nearest such thing in a hand; arm, hands, bed, jumps, oars, bolt, fly and film are deeds; trace on <name> writes the feet, the eyes, the head's room and the flight's pace of every frame until trace off.
 public sealed class HomeTried : ScriptedPlayer
 {
     public const string AtHome = "-home-try";
@@ -82,6 +82,8 @@ public sealed class HomeTried : ScriptedPlayer
             case "arm":
                 s.TestFree(new ArmPoses(PoseOf(w[1]), PoseOf(w[2])));
                 return Waits(0.1f);
+            case "takes":
+                return Takes(s, (LooseKind)System.Enum.Parse(typeof(LooseKind), w[1]), int.Parse(w[2]));
             case "hands":
                 s.TestHands(w[1] == "shut", w[2] == "shut");
                 return Waits(0.1f);
@@ -185,6 +187,23 @@ public sealed class HomeTried : ScriptedPlayer
             Say(s.Lies ? "lies down" : "does NOT lie down");
             if (s.Lies) yield break;
         }
+    }
+
+    IEnumerator Takes(Sailor s, LooseKind kind, int hand)
+    {
+        Loose near = null;
+        foreach (var x in LooseThings.Instance.All)
+            if (x != null && x.Kind == kind && x.State != LooseState.Used && x.gameObject.activeInHierarchy && (near == null || (x.transform.position - s.transform.position).sqrMagnitude < (near.transform.position - s.transform.position).sqrMagnitude)) near = x;
+        if (near == null)
+        {
+            Say("no " + kind + " lies anywhere");
+            yield break;
+        }
+        var at = near.transform.position;
+        Say(kind + " lies at " + at.ToString("F1"));
+        s.TestLook(() => at);
+        yield return GameClock.WaitReal(0.5f);
+        LooseThings.Instance.TakeInHand(near, near.OneHanded ? hand : -1);
     }
 
     IEnumerator Rows(Sailor s, float seconds)
