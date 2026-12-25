@@ -1,0 +1,15 @@
+at s:0,30
+folk
+by 15 4 0
+wait 1
+arm above none
+film wave1 5 4
+arm none none
+wait 3
+folk
+by 18 4 0
+takes Torch 1
+by 18 4 0
+arm above none
+film wave2 5 4
+arm none none
