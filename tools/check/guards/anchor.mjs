@@ -5,10 +5,12 @@ export const MostPull = 0;
 
 export function movedPull(out) {
   const line = out.split(/\r?\n/).find((l) => l.startsWith("the largest pull on a moved boat's line in 10 s:")) ?? '';
-  const m = line.match(/in 10 s: ([\d.]+) kN; a cone past its line by at most ([\d.]+) m; (PASS|FAIL)/);
+  const m = line.match(/in 10 s: ([\d.]+) kN; a cone past its line by at most ([\d.]+) m; (PASS|FAIL)(?: \((.*)\))?/);
   if (!m) return { value: NaN, max: MostPull, pass: false, lines: [line.trim() || 'no line for the largest pull'] };
   const cases = out.split(/\r?\n/).filter((l) => / FAIL$/.test(l) && !l.startsWith('the largest'));
-  return { value: Number(m[1]), max: MostPull, pass: m[3] === 'PASS' && Number(m[1]) <= MostPull, ignoreExit: true, lines: [line.trim(), ...cases.map((l) => l.trim())] };
+  const pass = m[3] === 'PASS' && Number(m[1]) <= MostPull;
+  const failed = pass ? [] : [`what failed: ${m[4] ?? (Number(m[1]) > MostPull ? `a moved boat's line pulled ${m[1]} kN` : 'not said (a run from before T107)')}`];
+  return { value: Number(m[1]), max: MostPull, pass, ignoreExit: true, lines: [...failed, line.trim(), ...cases.map((l) => l.trim())] };
 }
 
 export default wrapped({ name: 'anchor', task: 'B328', what: 'a boat moved, laid again or loaded takes her sea anchor in first', unit: "kN on a moved boat's line", order: 64, tool: 'measure/boats/anchor-moved.mjs', args: [], measure: movedPull });

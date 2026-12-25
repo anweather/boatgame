@@ -12,10 +12,10 @@ What was built in this session (no Unity; all in the core, `dotnet test core`):
 
 - **The goals module** (`unity/Assets/Boat/Scripts/Goals/`, D25): deeds, asks of twelve kinds, the day's board
   at a place, rewards, cowries and the three places they are kept, a stall with prices, hired crew and wages.
-  11 tests in `core/Tests/GoalsTests.cs`.
+  11 tests in `core/Tests.Goals/GoalsTests.cs`.
 - **The island maker** (`unity/Assets/Boat/Scripts/IslandMaker/`, D26): 20 biomes from ordinary to bizarre, a
   recipe rolled from a square, a shape (eight landforms), a check that every island has a landing. 6 tests in
-  `core/Tests/IslandMakerTests.cs`.
+  `core/Tests.Islandmaker/IslandMakerTests.cs`.
 - **The island tool** (`core/Islands`, `dotnet run --project core/Islands -- <command>`): `census` (how many
   islands fit), `sheet` (islands drawn from above into a PNG), `world` (the whole map, a dot an island),
   `asks` (home's board for some days), `faults` (why recipes fail the check).

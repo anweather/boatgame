@@ -1,0 +1,16 @@
+# X47: the sky from its small table checked against the march at dawn, dusk, in a storm, at night and from altitude, with the clouds held off but in the storm. Taken with views.mjs, then again with --game -sky-march (that switch and the march came out in R44: the list now checks the table alone).
+# name  hour  place  yaw  pitch  fov  weather  with  near
+dawn-sun  6.1  sea:300,1.7  sun  3  70  humidity=0.1,overcast=0,mid=0,high=0  -  -
+dawn-away  6.1  sea:300,1.7  out  3  70  humidity=0.1,overcast=0,mid=0,high=0  -  -
+dusk-sun  18.4  sea:300,1.7  sun  4  70  humidity=0.1,overcast=0,mid=0,high=0  -  -
+dusk-up  18.4  sea:300,1.7  out  60  80  humidity=0.1,overcast=0,mid=0,high=0  -  -
+night-level  0  sea:300,1.7  0  2  70  humidity=0.1,overcast=0,mid=0,high=0  -  -
+storm-near  15  sea:300,1.7  0  3  70  humidity=0.3,storm=6@0:0.8  -  -
+storm-far  15  sea:300,1.7  0  3  70  humidity=0.3,storm=30@0:0.8  -  -
+alt500-noon  12  sea:300,500  out  0  70  as=flown,humidity=0.1,overcast=0,mid=0,high=0  -  -
+alt500-sunset-sun  17.9  sea:300,500  sun  0  70  as=flown,humidity=0.1,overcast=0,mid=0,high=0  -  -
+alt500-sunset-down  17.9  sea:300,500  sun  -20  70  as=flown,humidity=0.1,overcast=0,mid=0,high=0  -  -
+alt3000-noon  12  sea:300,3000  out  0  70  as=flown,humidity=0.1,overcast=0,mid=0,high=0  -  -
+alt3000-sunset-sun  17.9  sea:300,3000  sun  -2  70  as=flown,humidity=0.1,overcast=0,mid=0,high=0  -  -
+alt3000-dawn-away  6.1  sea:300,3000  out  -2  70  as=flown,humidity=0.1,overcast=0,mid=0,high=0  -  -
+alt3000-night  0  sea:300,3000  0  -2  70  as=flown,humidity=0.1,overcast=0,mid=0,high=0  -  -

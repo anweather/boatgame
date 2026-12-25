@@ -1,0 +1,291 @@
+{
+ "frame": {
+  "at": [1398, 2.9, 878],
+  "turn": 96
+ },
+ "noon": [
+  {
+   "n": 9,
+   "who": "Moralik",
+   "kind": "stand",
+   "at": [0, 2.2, -11.65],
+   "t": 0,
+   "acts": ["standing easy", "shading the eyes, standing", "hands on the hips, standing"]
+  },
+  {
+   "n": 20,
+   "who": "Zer",
+   "kind": "floor",
+   "at": [0.95, -0.6, 2.75],
+   "t": 215,
+   "acts": ["talking, on the ground", "hands in the lap, on the ground"],
+   "with": "coals",
+   "old": true
+  },
+  {"n": 6, "who": "Nek", "kind": "floor", "at": [-0.9, -0.6, 2.9], "t": 140, "acts": ["plaiting a basket, on the ground"], "with": "coals"},
+  {
+   "n": 11,
+   "who": "Tarith",
+   "kind": "run",
+   "at": [1.9, -0.6, -4],
+   "t": 60,
+   "round": true,
+   "path": [[1.9, -0.6, -4], [1.9, -0.6, -0.5], [2.2, -0.6, 0.6], [1.6, -0.6, -0.6], [1.5, -0.6, -3.6], [1.9, -0.6, -4]],
+   "child": true,
+   "tall": 1.05
+  },
+  {"n": 8, "who": "Famer", "kind": "sit", "at": [-2.88, -0.15999999999999998, -2.75], "t": 90, "acts": ["twisting cord, on a seat"], "old": true},
+  {"n": 14, "who": "Rar", "kind": "stand", "at": [0.6, -0.6, 1.6], "t": 200, "acts": ["hauling"], "rope": [0.32, 8.2, 1.0]},
+  {"n": 10, "who": "Sano", "kind": "carry", "at": [-2.1, -0.6, 5.4], "t": 200, "path": [[-2.1, -0.6, 5.4], [-2.0, -0.6, 1.4]], "pace": 0.7},
+  {"n": 21, "who": "Zenogok", "kind": "stand", "at": [-1.7, -0.6, 4.6], "t": 10, "acts": ["hauling"], "rope": [-1.2, 6.0, 6.9]},
+  {
+   "n": 1,
+   "who": "Nel",
+   "kind": "stand",
+   "at": [1.5, -0.6, 4.6],
+   "t": 230,
+   "acts": ["listening, standing", "standing easy", "warming the hands, standing"]
+  },
+  {
+   "n": 2,
+   "who": "Kas",
+   "kind": "stand",
+   "at": [-1.5, -0.6, -2.4],
+   "t": 90,
+   "acts": ["filling a gourd, on the heels", "standing easy", "digging, on the heels"]
+  },
+  {
+   "n": 22,
+   "who": "Viri",
+   "kind": "carry",
+   "at": [-1.9, -0.6, -4.6],
+   "t": 0,
+   "path": [[-1.95, -0.6, -4.6], [-1.95, -0.6, -1], [-2.0, -0.6, 1.4]],
+   "pace": 0.7
+  },
+  {"n": 17, "who": "Loth", "kind": "stand", "at": [0.9, 1.6, 8.9], "t": 180, "acts": ["shading the eyes, standing", "standing easy"]},
+  {
+   "n": 4,
+   "who": "Pogok",
+   "kind": "stand",
+   "at": [0.9, 1.6, 11.4],
+   "t": 20,
+   "acts": ["shading the eyes, standing", "pointing the way, standing", "standing easy"],
+   "child": true,
+   "tall": 1.38
+  },
+  {
+   "n": 12,
+   "who": "Kal",
+   "kind": "stand",
+   "at": [0.35, 10.4, 0.05],
+   "t": 190,
+   "acts": ["shading the eyes, standing", "standing easy", "hailing, standing"],
+   "child": true,
+   "tall": 1.24
+  },
+  {
+   "n": 3,
+   "who": "Ratasen",
+   "kind": "stand",
+   "at": [1.05, -2.8, -7.3],
+   "t": 110,
+   "acts": ["stirring a pot", "stirring a pot", "standing easy"],
+   "old": true
+  },
+  {
+   "n": 23,
+   "who": "Pono",
+   "kind": "floor",
+   "at": [1.2, -2.8, -4.4],
+   "t": 270,
+   "acts": ["arms round the knees, knees up", "hands in the lap, on the ground"],
+   "child": true,
+   "tall": 1.28
+  },
+  {
+   "n": 18,
+   "who": "Kemu",
+   "kind": "floor",
+   "at": [-1.25, -2.8, -2.9],
+   "t": 90,
+   "acts": ["hands in the lap, on the ground", "eating, on the ground"],
+   "child": true,
+   "tall": 1.1
+  },
+  {"n": 15, "who": "Niloth", "kind": "floor", "at": [-1.2, -2.8, 0.3], "t": 60, "acts": ["plaiting a basket, on the ground"]},
+  {"n": 24, "who": "Potath", "kind": "floor", "at": [1.25, -2.8, 0.4], "t": 300, "acts": ["twisting cord, on the ground"], "child": true, "tall": 1.22},
+  {
+   "n": 16,
+   "who": "Sukir",
+   "kind": "sit",
+   "at": [0.12, -0.13999999999999996, 11.35],
+   "t": 0,
+   "acts": ["whittling, on a seat", "whittling, on a seat", "chin in hand, on a seat"]
+  },
+  {"n": 5, "who": "Vikir", "kind": "sit", "at": [0.82, -0.15999999999999998, -11.9], "t": 270, "with": "table", "child": true, "tall": 1.3},
+  {"n": 19, "who": "Neth", "kind": "sit", "at": [-0.82, -0.15999999999999998, -11.2], "t": 90, "with": "table", "old": true},
+  {"n": 7, "who": "Riramu", "kind": "sit", "at": [-0.82, -0.15999999999999998, -12.0], "t": 90, "with": "table", "old": true},
+  {
+   "n": 13,
+   "who": "Sugon",
+   "kind": "stand",
+   "at": [-2.3, -0.6, -5.2],
+   "t": 0,
+   "acts": ["hopping", "standing easy", "clapping, standing"],
+   "child": true,
+   "tall": 1.0
+  }
+ ],
+ "dusk": [
+  {
+   "n": 9,
+   "who": "Moralik",
+   "kind": "stand",
+   "at": [0, 2.2, -11.65],
+   "t": 0,
+   "acts": ["standing easy", "shading the eyes, standing", "hands on the hips, standing"]
+  },
+  {
+   "n": 20,
+   "who": "Zer",
+   "kind": "floor",
+   "at": [0.95, -0.6, 2.75],
+   "t": 215,
+   "acts": ["talking, on the ground", "hands in the lap, on the ground"],
+   "with": "coals",
+   "old": true
+  },
+  {"n": 6, "who": "Nek", "kind": "floor", "at": [-0.9, -0.6, 2.9], "t": 140, "acts": ["plaiting a basket, on the ground"], "with": "coals"},
+  {
+   "n": 11,
+   "who": "Tarith",
+   "kind": "floor",
+   "at": [-1.0, -0.6, 1.6],
+   "t": 60,
+   "acts": ["arms round the knees, knees up", "hands in the lap, on the ground"],
+   "with": "coals",
+   "child": true,
+   "tall": 1.05
+  },
+  {
+   "n": 8,
+   "who": "Famer",
+   "kind": "floor",
+   "at": [0.35, -0.6, 3.35],
+   "t": 185,
+   "acts": ["twisting cord, on the ground", "drinking, on the ground"],
+   "with": "coals",
+   "old": true
+  },
+  {
+   "n": 14,
+   "who": "Rar",
+   "kind": "floor",
+   "at": [1.45, -0.6, 2.2],
+   "t": 265,
+   "acts": ["eating, on the ground", "hands in the lap, on the ground"],
+   "with": "coals"
+  },
+  {"n": 10, "who": "Sano", "kind": "stand", "at": [-1.4, -0.6, 5.2], "t": 200, "with": "mast"},
+  {"n": 21, "who": "Zenogok", "kind": "stand", "at": [-1.7, -0.6, 3.9], "t": 20, "with": "mast"},
+  {
+   "n": 1,
+   "who": "Nel",
+   "kind": "stand",
+   "at": [1.5, -0.6, 4.6],
+   "t": 230,
+   "acts": ["listening, standing", "standing easy", "warming the hands, standing"]
+  },
+  {
+   "n": 2,
+   "who": "Kas",
+   "kind": "stand",
+   "at": [-1.5, -0.6, -2.4],
+   "t": 90,
+   "acts": ["filling a gourd, on the heels", "standing easy", "digging, on the heels"]
+  },
+  {
+   "n": 22,
+   "who": "Viri",
+   "kind": "carry",
+   "at": [-1.9, -0.6, -4.6],
+   "t": 0,
+   "path": [[-1.95, -0.6, -4.6], [-1.95, -0.6, -1], [-2.0, -0.6, 1.4]],
+   "pace": 0.7
+  },
+  {"n": 17, "who": "Loth", "kind": "stand", "at": [0.9, 1.6, 8.9], "t": 180, "acts": ["shading the eyes, standing", "standing easy"]},
+  {
+   "n": 4,
+   "who": "Pogok",
+   "kind": "stand",
+   "at": [0.9, 1.6, 11.4],
+   "t": 20,
+   "acts": ["shading the eyes, standing", "pointing the way, standing", "standing easy"],
+   "child": true,
+   "tall": 1.38
+  },
+  {
+   "n": 12,
+   "who": "Kal",
+   "kind": "stand",
+   "at": [0.35, 10.4, 0.05],
+   "t": 190,
+   "acts": ["shading the eyes, standing", "standing easy", "hailing, standing"],
+   "child": true,
+   "tall": 1.24
+  },
+  {
+   "n": 3,
+   "who": "Ratasen",
+   "kind": "stand",
+   "at": [1.05, -2.8, -7.3],
+   "t": 110,
+   "acts": ["stirring a pot", "stirring a pot", "standing easy"],
+   "old": true
+  },
+  {
+   "n": 23,
+   "who": "Pono",
+   "kind": "floor",
+   "at": [1.2, -2.8, -4.4],
+   "t": 270,
+   "acts": ["arms round the knees, knees up", "hands in the lap, on the ground"],
+   "child": true,
+   "tall": 1.28
+  },
+  {
+   "n": 18,
+   "who": "Kemu",
+   "kind": "floor",
+   "at": [-1.25, -2.8, -2.9],
+   "t": 90,
+   "acts": ["hands in the lap, on the ground", "eating, on the ground"],
+   "child": true,
+   "tall": 1.1
+  },
+  {"n": 15, "who": "Niloth", "kind": "floor", "at": [-1.2, -2.8, 0.3], "t": 60, "with": "below"},
+  {"n": 24, "who": "Potath", "kind": "floor", "at": [1.25, -2.8, 0.4], "t": 300, "with": "below", "child": true, "tall": 1.22},
+  {
+   "n": 16,
+   "who": "Sukir",
+   "kind": "sit",
+   "at": [0.12, -0.13999999999999996, 11.35],
+   "t": 0,
+   "acts": ["whittling, on a seat", "whittling, on a seat", "chin in hand, on a seat"]
+  },
+  {"n": 5, "who": "Vikir", "kind": "sit", "at": [0.82, -0.15999999999999998, -11.9], "t": 270, "with": "table", "child": true, "tall": 1.3},
+  {"n": 19, "who": "Neth", "kind": "sit", "at": [-0.82, -0.15999999999999998, -11.2], "t": 90, "with": "table", "old": true},
+  {"n": 7, "who": "Riramu", "kind": "sit", "at": [-0.82, -0.15999999999999998, -12.0], "t": 90, "with": "table", "old": true},
+  {
+   "n": 13,
+   "who": "Sugon",
+   "kind": "stand",
+   "at": [-2.3, -0.6, -5.2],
+   "t": 0,
+   "acts": ["hopping", "standing easy", "clapping, standing"],
+   "child": true,
+   "tall": 1.0
+  }
+ ]
+}

@@ -23,10 +23,10 @@ float barX = b.transform.InverseTransformPoint(bar.transform.position).x;
 float yaw = UnityEngine.Mathf.DeltaAngle((float)System.AppDomain.CurrentDomain.GetData("b36h"), b.transform.eulerAngles.y);
 var v = b.Body.linearVelocity; v.y = 0f;
 return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0,-12} helm {1,-9}: rudder {2,6:0.0} | blade {3,6:0.0} deg ({4}) | bar to {5} ({6:0.00} m) | yaw gained over 10 s {7,7:0.0} deg ({8}) | {9:0.0} m/s | holding the tiller {10}",
-  b.design.name, ${side} < 0 ? "to port" : ${side} > 0 ? "starboard" : "amidships", b.Rudder.angle, b.RudderBladeAngle, b.RudderBladeAngle > 1f ? "starboard" : b.RudderBladeAngle < -1f ? "port" : "middle", barX > 0.05f ? "starboard" : barX < -0.05f ? "port" : "middle", barX, yaw, yaw > 0f ? "bow to starboard" : "bow to port", v.magnitude, h.sailor.HasTiller);`;
+  b.design.name, ${side} < 0 ? "to port" : ${side} > 0 ? "starboard" : "amidships", b.Rudder.angle, b.Look.RudderBladeAngle, b.Look.RudderBladeAngle > 1f ? "starboard" : b.Look.RudderBladeAngle < -1f ? "port" : "middle", barX > 0.05f ? "starboard" : barX < -0.05f ? "port" : "middle", barX, yaw, yaw > 0f ? "bow to starboard" : "bow to port", v.magnitude, h.sailor.HasTiller);`;
 
 const view = `var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); var b = h.boats[0]; var cam = h.sailor.view;
-var blade = b.RudderBlade; var mid = blade.position; var eyes = cam.transform.position;
+var blade = b.Look.RudderBlade; var mid = blade.position; var eyes = cam.transform.position;
 bool inside = UnityEngine.GeometryUtility.TestPlanesAABB(UnityEngine.GeometryUtility.CalculateFrustumPlanes(cam), blade.GetComponent<UnityEngine.Renderer>().bounds);
 var vp = cam.WorldToViewportPoint(mid);
 bool midIn = vp.z > 0f && vp.x > 0f && vp.x < 1f && vp.y > 0f && vp.y < 1f;
@@ -48,7 +48,7 @@ int seen = 0, dry = 0;
 for (int i = 0; i < 7; i++) for (int j = 0; j < 7; j++)
 {
     var p = blade.TransformPoint(new UnityEngine.Vector3(0f, i / 6f - 0.5f, j / 6f - 0.5f));
-    if (Sea.Instance.HeightAt(p) > p.y) continue;
+    if (SeaInScene.Handed.InScene.HeightAt(p) > p.y) continue;
     dry++;
     var q = cam.WorldToViewportPoint(p);
     if (q.z > 0f && q.x > 0f && q.x < 1f && q.y > 0f && q.y < 1f && drawn(p) == null) seen++;
@@ -56,19 +56,19 @@ for (int i = 0; i < 7; i++) for (int j = 0; j < 7; j++)
 UnityEngine.Physics.queriesHitBackfaces = backs;
 foreach (var c in copies) UnityEngine.Object.Destroy(c);
 return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0,-12}   view: eyes at ({1:0.00}, {2:0.00}, {3:0.00}) on the boat, looking aft {4:0} deg down | blade in the frustum {5}, its middle on screen at ({6:0.00}, {7:0.00}) {8} | {9:0.00} m from the eyes, {10:0.00} m above the sea | the ray to it hits {11} (colliders), {12} (the drawn hull) | of 49 points on the blade {13} above the sea, {14} of them seen",
-  b.design.name, e.x, e.y, e.z, ${down}, inside, vp.x, vp.y, midIn, (mid - eyes).magnitude, mid.y - Sea.Instance.HeightAt(mid), hit, hullHit, dry, seen);`;
+  b.design.name, e.x, e.y, e.z, ${down}, inside, vp.x, vp.y, midIn, (mid - eyes).magnitude, mid.y - SeaInScene.Handed.InScene.HeightAt(mid), hit, hullHit, dry, seen);`;
 
 try {
   await editor.ready();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && Sea.Instance != null && UnityEngine.Time.time > 4f' });
-  await ev(`Sky.Instance.driveSea = false; var w = Sea.Instance.weather; w.windStrength = ${wind}f; Sea.Instance.weather = w; return w.windStrength;`);
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && SeaInScene.Handed.InScene != null && UnityEngine.Time.time > 4f' });
+  await ev(`SkyInScene.Handed.InScene.driveSea = false; var w = SeaInScene.Handed.InScene.weather; w.windStrength = ${wind}f; SeaInScene.Handed.InScene.weather = w; return w.windStrength;`);
   let k = 0;
   for (const design of ['Raft', 'Canoe', 'Longship']) {
     for (const side of [-1, 0, 1]) {
       k++;
       await ev(`var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); var b = h.boats[0];
 if (b.design.name != BoatDesign.${design}.name) { b.design = BoatDesign.${design}; b.Build(); }
-var at = new UnityEngine.Vector3(-2500f + ${k} * 120f, 0f, -2000f); at.y = Sea.Instance.HeightAt(at);
+var at = new UnityEngine.Vector3(-2500f + ${k} * 120f, 0f, -2000f); at.y = SeaInScene.Handed.InScene.HeightAt(at);
 b.Body.linearVelocity = UnityEngine.Vector3.forward * 1.2f; b.Body.angularVelocity = UnityEngine.Vector3.zero;
 b.Body.position = at; b.Body.rotation = UnityEngine.Quaternion.identity; b.transform.SetPositionAndRotation(at, UnityEngine.Quaternion.identity);
 b.Bilge.Empty(); b.Sail.set = 0f; b.row = 1f; b.steer = 0f;

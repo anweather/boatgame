@@ -1,0 +1,82 @@
+Walk to the big works: 350 m by the streets; a day walks at most 3 game hours, 6 for a crew at the big works by the water.
+
+| city | big works: crew of its full crew (at their door on day 0; of working age within 150, 250, 350 m) | crews | full | at their door | late | every big works full |
+|---|---|---|---|---|---|---|
+| 1 giant Per | the quay 17 of 17 (3; 0, 11, 119); floating pontoon 15 of 15 (1; 0, 4, 84) | 32 | 32 | 4 | 28 | 2 of 2 |
+| 2 giant Lori | the quay 20 of 20 (0; 0, 22, 126); floating pontoon 17 of 17 (0; 0, 12, 93) | 37 | 37 | 0 | 37 | 2 of 2 |
+| 3 giant Marith | the quay 17 of 17 (2; 8, 57, 170); the landing 18 of 18 (0; 35, 127, 201); the landing 20 of 20 (0; 21, 94, 185); floating pontoon 18 of 18 (0; 3, 41, 116) | 73 | 73 | 2 | 65 | 4 of 4 |
+| 4 giant Sunosel | the quay 16 of 16 (1; 1, 87, 172); floating pontoon 18 of 18 (0; 0, 55, 153) | 34 | 34 | 1 | 33 | 2 of 2 |
+| 1 cone Niras | the quay 11 of 17 (3; 3, 13, 51); black-sand slip 17 of 17 (1; 2, 12, 37); the fish landing 1 of 15 (0; 4, 14, 51) | 29 | 49 | 4 | 10 | 1 of 3 |
+| 2 cone Kekil | the quay 19 of 19 (3; 7, 56, 132); the landing 18 of 19 (0; 3, 9, 26); black-sand slip 19 of 19 (0; 6, 43, 121); the fish landing 20 of 20 (0; 4, 66, 138) | 76 | 77 | 3 | 10 | 3 of 4 |
+| 3 cone Petath | the quay 17 of 17 (0; 5, 35, 71); black-sand slip 18 of 18 (0; 5, 30, 78); the fish landing 15 of 15 (4; 6, 38, 80) | 50 | 50 | 4 | 17 | 3 of 3 |
+| 4 cone Magoth | the quay 16 of 16 (0; 12, 36, 68); the landing 12 of 19 (0; 16, 24, 88); the landing 1 of 19 (0; 29, 47, 86); the landing 7 of 16 (0; 17, 38, 95); the landing 7 of 18 (0; 8, 24, 24); the landing 12 of 19 (0; 12, 12, 20); the landing 20 of 20 (0; 20, 26, 53); the landing 16 of 16 (0; 28, 33, 53); the landing 20 of 20 (0; 36, 42, 58); black-sand slip 1 of 20 (0; 11, 27, 94); the fish landing 15 of 20 (0; 18, 41, 80) | 127 | 203 | 0 | 10 | 4 of 11 |
+| 6 chalk Tonos | the quay 4 of 18 (0; 3, 15, 33); the landing 1 of 17 (0; 4, 11, 24); the landing 7 of 20 (0; 8, 14, 36); the landing 12 of 20 (0; 1, 10, 22); the landing 14 of 19 (0; 6, 9, 25); the landing 13 of 18 (1; 3, 9, 31); shipyard slip 1 of 20 (0; 3, 12, 38); the fish landing 1 of 17 (0; 3, 16, 33) | 53 | 149 | 1 | 37 | 0 of 8 |
+| 2 chalk Wolo | the quay 19 of 19 (0; 0, 9, 47); shipyard slip 15 of 15 (0; 5, 29, 54); the fish landing 7 of 17 (0; 0, 9, 47) | 41 | 51 | 0 | 39 | 2 of 3 |
+| 4 chalk Ran | the quay 6 of 16 (0; 3, 17, 41); the landing 1 of 20 (0; 2, 18, 51); the landing 13 of 18 (0; 4, 19, 35); the landing 14 of 18 (0; 8, 25, 45); the landing 5 of 20 (0; 6, 26, 45); the landing 15 of 17 (0; 14, 29, 55); the landing 18 of 18 (0; 14, 38, 63); the landing 16 of 16 (0; 6, 46, 72); the landing 20 of 20 (0; 13, 24, 64); shipyard slip 11 of 19 (0; 6, 23, 44); the fish landing 1 of 20 (0; 4, 21, 54) | 120 | 202 | 0 | 70 | 3 of 11 |
+| 5 chalk Sagorith | the quay 3 of 18 (0; 3, 21, 34); the landing 3 of 19 (0; 5, 14, 38); the landing 6 of 16 (0; 8, 25, 35); the landing 13 of 17 (0; 7, 16, 45); the landing 17 of 20 (0; 5, 21, 32); the landing 7 of 20 (0; 3, 13, 34); the landing 12 of 17 (0; 5, 16, 36); the landing 6 of 16 (0; 5, 19, 38); shipyard slip 15 of 15 (0; 4, 12, 29); the fish landing 1 of 17 (0; 5, 22, 33) | 83 | 175 | 0 | 43 | 1 of 10 |
+| 1 hulks Magoth | the quay 8 of 17 (0; 0, 13, 48); the landing 19 of 19 (0; 15, 45, 89); the landing 16 of 17 (0; 7, 38, 72); the landing 18 of 18 (0; 17, 72, 120); the landing 16 of 16 (0; 23, 55, 96); the landing 15 of 15 (0; 10, 56, 120); the landing 15 of 15 (0; 19, 51, 100); the landing 15 of 15 (0; 3, 19, 58); the landing 16 of 16 (0; 4, 21, 40); breaking yard 18 of 18 (0; 4, 40, 92); the fish landing 2 of 19 (0; 2, 23, 66) | 158 | 185 | 0 | 86 | 8 of 11 |
+| 2 hulks Motar | the quay 5 of 19 (0; 2, 22, 79); the landing 12 of 20 (0; 5, 30, 63); the landing 15 of 15 (0; 10, 35, 65); the landing 15 of 15 (0; 22, 66, 112); the landing 20 of 20 (0; 18, 56, 90); the landing 18 of 18 (0; 24, 51, 68); the landing 17 of 17 (0; 24, 68, 110); the landing 19 of 20 (0; 11, 50, 124); the landing 16 of 16 (0; 21, 61, 121); breaking yard 19 of 19 (0; 6, 36, 86); the fish landing 15 of 15 (0; 7, 30, 81) | 171 | 194 | 0 | 65 | 8 of 11 |
+| 5 hulks Topath | the quay 13 of 20 (1; 0, 21, 64); the landing 7 of 16 (0; 0, 0, 8); the landing 17 of 17 (0; 24, 47, 65); the landing 17 of 17 (0; 17, 53, 90); the landing 18 of 18 (0; 23, 63, 102); the landing 5 of 17 (0; 7, 37, 94); the landing 15 of 15 (0; 26, 55, 72); the landing 17 of 17 (0; 11, 58, 128); the landing 15 of 15 (0; 10, 34, 118); breaking yard 15 of 15 (0; 3, 24, 58); the fish landing 15 of 15 (0; 9, 35, 91) | 154 | 182 | 1 | 73 | 8 of 11 |
+| 6 hulks Mahogo | the quay 1 of 20 (0; 0, 0, 0); the landing 20 of 20 (0; 22, 33, 69); the landing 15 of 15 (0; 0, 33, 109); the landing 1 of 20 (1; 0, 0, 0); the landing 16 of 16 (0; 33, 122, 160); the landing 19 of 19 (0; 48, 89, 123); the landing 1 of 17 (0; 0, 0, 33); the landing 1 of 16 (1; 0, 0, 0); the landing 1 of 18 (0; 0, 0, 12); breaking yard 19 of 19 (0; 22, 33, 122); the fish landing 17 of 17 (0; 22, 33, 109) | 111 | 197 | 2 | 68 | 6 of 11 |
+| 1 cliff Fan | the quay 17 of 17 (0; 2, 19, 92); the landing 18 of 18 (6; 18, 81, 159); the landing 15 of 15 (0; 1, 16, 79); cave slip 17 of 17 (0; 0, 10, 39); the fish landing 15 of 15 (0; 7, 42, 109) | 82 | 82 | 6 | 74 | 5 of 5 |
+| 2 cliff Nelor | the quay 19 of 19 (0; 0, 35, 99); the landing 17 of 20 (0; 2, 16, 33); the landing 2 of 16 (0; 2, 23, 45); the landing 4 of 19 (0; 6, 25, 44); the landing 17 of 17 (0; 4, 11, 39); the landing 9 of 20 (0; 2, 17, 41); the landing 15 of 16 (0; 0, 15, 44); the landing 8 of 15 (0; 3, 14, 44); cave slip 15 of 18 (0; 11, 49, 110); the fish landing 15 of 15 (0; 0, 26, 74) | 121 | 175 | 0 | 112 | 3 of 10 |
+| 4 cliff Nir | the quay 1 of 20 (0; 14, 46, 78); the landing 8 of 20 (0; 10, 36, 67); the landing 3 of 18 (0; 14, 41, 59); the landing 18 of 18 (0; 17, 24, 53); the landing 15 of 18 (0; 18, 36, 61); the landing 15 of 15 (0; 20, 32, 40); the landing 16 of 16 (0; 3, 26, 69); the landing 15 of 17 (0; 14, 32, 55); the landing 17 of 17 (0; 0, 10, 40); the fish landing 2 of 17 (0; 11, 43, 75) | 110 | 176 | 0 | 71 | 4 of 10 |
+| 8 cliff Sun | the quay 16 of 16 (5; 6, 50, 111); the landing 11 of 17 (2; 22, 29, 46); the landing 14 of 19 (0; 11, 13, 24); cave slip 17 of 17 (2; 4, 17, 78); the fish landing 20 of 20 (6; 5, 37, 100) | 78 | 89 | 15 | 56 | 3 of 5 |
+| 3 grid Niri | the quay 8 of 18 (2; 0, 21, 71); the landing 2 of 17 (0; 12, 29, 71); the landing 7 of 15 (0; 8, 14, 43); the landing 13 of 20 (0; 12, 40, 53); the landing 1 of 15 (0; 7, 16, 31); the landing 17 of 17 (0; 13, 32, 48); the landing 1 of 16 (0; 0, 7, 28); the landing 17 of 18 (0; 0, 12, 56); the landing 15 of 15 (0; 3, 35, 72); mending slip 10 of 20 (0; 0, 9, 26); the salting house 10 of 19 (0; 9, 15, 34); the fish landing 4 of 18 (1; 4, 18, 61) | 105 | 208 | 3 | 86 | 2 of 12 |
+| 8 grid Magoth | the quay 15 of 18 (0; 0, 17, 40); the landing 9 of 17 (0; 13, 36, 51); the landing 6 of 20 (0; 0, 8, 14); the landing 4 of 15 (0; 17, 40, 55); the landing 18 of 19 (0; 0, 20, 42); the landing 1 of 18 (0; 0, 44, 55); the landing 11 of 17 (0; 6, 35, 64); the landing 15 of 18 (0; 11, 33, 53); mending slip 6 of 16 (1; 0, 28, 47); the fish landing 3 of 20 (0; 0, 0, 8); the salting house 1 of 20 (0; 0, 8, 14) | 89 | 198 | 1 | 69 | 0 of 11 |
+| 9 grid Nineduk | the quay 17 of 19 (1; 0, 11, 50); the landing 15 of 16 (0; 3, 15, 51); mending slip 19 of 19 (0; 4, 17, 44); the fish landing 17 of 17 (3; 2, 9, 35); the salting house 1 of 19 (0; 4, 16, 53) | 69 | 90 | 4 | 57 | 2 of 5 |
+| 10 grid Topath | the quay 4 of 16 (0; 0, 9, 9); the landing 11 of 19 (0; 0, 5, 29); mending slip 15 of 19 (0; 9, 11, 28); the fish landing 20 of 20 (6; 9, 31, 58) | 50 | 74 | 6 | 40 | 1 of 4 |
+| 3 bone Perinen | the quay 15 of 15 (1; 0, 18, 62); the landing 16 of 16 (0; 15, 40, 112); the landing 17 of 17 (0; 10, 42, 96); the landing 15 of 15 (0; 17, 66, 81); the landing 20 of 20 (0; 16, 40, 103); the landing 15 of 15 (0; 18, 43, 73); spine slip 17 of 17 (0; 7, 36, 89); the try-works 15 of 15 (1; 20, 59, 122); the kelp drying racks 12 of 20 (2; 12, 42, 99); the fish landing 18 of 18 (2; 8, 41, 91) | 160 | 168 | 6 | 96 | 9 of 10 |
+| 9 bone Woval | the quay 16 of 16 (0; 6, 44, 126); the landing 17 of 17 (0; 10, 29, 81); the landing 16 of 16 (0; 15, 55, 117); the landing 16 of 16 (1; 9, 40, 89); the landing 17 of 17 (0; 20, 72, 109); the landing 13 of 20 (1; 16, 51, 99); the landing 19 of 19 (0; 12, 50, 92); spine slip 15 of 15 (0; 10, 32, 80); the try-works 17 of 17 (0; 14, 48, 95); the kelp drying racks 6 of 15 (0; 6, 60, 141); the fish landing 8 of 18 (0; 6, 46, 129) | 160 | 186 | 2 | 98 | 8 of 11 |
+| 13 bone Mawas | the quay 10 of 16 (1; 17, 26, 55); the landing 20 of 20 (2; 26, 75, 145); the landing 16 of 16 (0; 23, 74, 156); the landing 19 of 19 (0; 19, 81, 184); spine slip 3 of 18 (0; 2, 8, 19); the fish landing 13 of 18 (2; 12, 24, 47); the try-works 16 of 18 (0; 6, 22, 48); the kelp drying racks 6 of 18 (0; 0, 6, 13) | 103 | 143 | 5 | 70 | 3 of 8 |
+| 15 bone Nelo | the quay 7 of 15 (5; 7, 48, 107); the landing 15 of 15 (0; 11, 31, 83); the landing 20 of 20 (0; 6, 39, 86); the landing 19 of 19 (0; 6, 23, 40); the landing 19 of 19 (0; 7, 42, 95); the landing 13 of 20 (0; 3, 12, 48); spine slip 15 of 15 (1; 12, 36, 88); the try-works 1 of 18 (0; 3, 12, 48); the kelp drying racks 8 of 17 (3; 8, 40, 91); the fish landing 1 of 16 (0; 8, 40, 91) | 118 | 174 | 9 | 71 | 5 of 10 |
+| 1 bone Rik | the quay 3 of 19 (0; 9, 34, 104); the landing 20 of 20 (0; 17, 39, 84); the landing 11 of 19 (1; 5, 24, 86); the landing 19 of 19 (0; 7, 33, 52); the landing 18 of 18 (0; 1, 15, 58); the landing 20 of 20 (2; 3, 12, 62); spine slip 1 of 18 (0; 9, 34, 104); the fish landing 3 of 15 (1; 5, 30, 98); the try-works 14 of 19 (2; 3, 22, 79); the kelp drying racks 20 of 20 (1; 3, 14, 72) | 129 | 187 | 7 | 96 | 5 of 10 |
+| 3 caps Kath | the quay 4 of 16 (1; 1, 9, 25); the landing 15 of 15 (1; 4, 11, 48); the landing 17 of 17 (0; 12, 27, 65); the landing 14 of 17 (0; 1, 11, 52); root slip 11 of 20 (3; 1, 7, 22); the fish landing 8 of 20 (2; 4, 11, 54) | 69 | 105 | 7 | 45 | 2 of 6 |
+| 4 caps Vidukin | the quay 4 of 15 (0; 13, 36, 89); the landing 20 of 20 (0; 17, 41, 68); the landing 20 of 20 (0; 27, 43, 62); the landing 20 of 20 (0; 23, 49, 81); the landing 18 of 18 (0; 28, 56, 92); the landing 15 of 15 (0; 21, 49, 84); root slip 5 of 17 (0; 12, 32, 80); the fish landing 4 of 18 (0; 12, 33, 89) | 106 | 143 | 0 | 34 | 5 of 8 |
+| 6 caps Lolo | the quay 15 of 15 (2; 11, 38, 106); the landing 17 of 17 (0; 23, 44, 76); root slip 20 of 20 (7; 8, 35, 78); the fish landing 15 of 15 (0; 24, 42, 96) | 67 | 67 | 9 | 29 | 4 of 4 |
+| 7 caps Kath | the quay 15 of 15 (0; 10, 28, 85); the landing 20 of 20 (0; 15, 43, 62); root slip 19 of 19 (0; 12, 28, 85); the fish landing 20 of 20 (0; 2, 21, 60) | 74 | 74 | 0 | 54 | 4 of 4 |
+| 5 stilt Kes | the quay 15 of 15 (0; 20, 124, 215); the landing 19 of 19 (0; 15, 50, 101); the landing 18 of 18 (0; 6, 37, 99); canoe yards 19 of 19 (0; 0, 26, 132); the fish landing 19 of 19 (0; 13, 73, 191) | 90 | 90 | 0 | 5 | 5 of 5 |
+| 7 stilt Sagok | the quay 18 of 18 (0; 4, 45, 109); the landing 16 of 16 (0; 37, 60, 81); the landing 17 of 17 (0; 45, 69, 102); the landing 17 of 17 (0; 22, 58, 133); the landing 19 of 19 (0; 26, 67, 106); canoe yards 17 of 17 (1; 10, 34, 88); the fish landing 17 of 17 (0; 2, 44, 109) | 121 | 121 | 1 | 8 | 7 of 7 |
+| 26 stilt Taho | the quay 9 of 15 (1; 26, 90, 159); the landing 20 of 20 (1; 13, 60, 141); the landing 16 of 16 (0; 21, 58, 97); the landing 16 of 16 (0; 9, 14, 37); the landing 18 of 18 (0; 21, 54, 94); the landing 2 of 18 (0; 0, 3, 10); the landing 17 of 17 (0; 3, 8, 39); canoe yards 17 of 17 (0; 8, 51, 120); the fish landing 16 of 16 (0; 6, 37, 110) | 131 | 153 | 2 | 21 | 7 of 9 |
+| 46 stilt Niras | the quay 16 of 16 (0; 25, 89, 190); canoe yards 17 of 17 (0; 14, 61, 162); the fish landing 15 of 15 (0; 28, 82, 168) | 48 | 48 | 0 | 1 | 3 of 3 |
+| all 37 | | 3429 | 4641 | 105 | 1884 | 144 of 264 |
+
+| city | late, of all at work away from home | late, of the crews | share of its full crew: lowest | middle | big works full | crews' walk from home, longest m (game hours) | middle m (game hours) | the yard: crew of full | of it living by the yard | homes by the yard |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 giant Per | 125 of 318 | 28 of 28 | 100% | 100% | 2 of 2 | 327 (3.07) | 288 (2.70) | 15 of 15 | 0 | 0 |
+| 2 giant Lori | 160 of 353 | 37 of 37 | 100% | 100% | 2 of 2 | 349 (3.27) | 303 (2.84) | 17 of 17 | 0 | 0 |
+| 3 giant Marith | 164 of 365 | 65 of 71 | 100% | 100% | 4 of 4 | 339 (3.18) | 249 (2.33) | 18 of 18 | 0 | 0 |
+| 4 giant Sunosel | 100 of 246 | 33 of 33 | 100% | 100% | 2 of 2 | 317 (2.97) | 218 (2.04) | 18 of 18 | 0 | 0 |
+| 1 cone Niras | 18 of 217 | 10 of 25 | 7% | 65% | 1 of 3 | 349 (3.27) | 301 (2.82) | 17 of 17 | 0 | 0 |
+| 2 cone Kekil | 20 of 243 | 10 of 73 | 95% | 100% | 3 of 4 | 308 (2.89) | 246 (2.31) | 19 of 19 | 0 | 0 |
+| 3 cone Petath | 23 of 202 | 17 of 46 | 100% | 100% | 3 of 3 | 319 (2.99) | 234 (2.19) | 18 of 18 | 0 | 0 |
+| 4 cone Magoth | 11 of 155 | 10 of 127 | 5% | 63% | 4 of 11 | 324 (3.03) | 121 (1.14) | 1 of 20 | 0 | 0 |
+| 6 chalk Tonos | 52 of 193 | 37 of 52 | 5% | 22% | 0 of 8 | 350 (3.28) | 316 (2.96) | 1 of 20 | 0 | 0 |
+| 2 chalk Wolo | 43 of 163 | 39 of 41 | 41% | 100% | 2 of 3 | 350 (3.28) | 294 (2.75) | 15 of 15 | 0 | 0 |
+| 4 chalk Ran | 74 of 175 | 70 of 120 | 5% | 72% | 3 of 11 | 348 (3.26) | 222 (2.08) | 11 of 19 | 0 | 0 |
+| 5 chalk Sagorith | 46 of 183 | 43 of 83 | 6% | 38% | 1 of 10 | 349 (3.27) | 233 (2.19) | 15 of 15 | 0 | 0 |
+| 1 hulks Magoth | 90 of 231 | 86 of 154 | 11% | 100% | 8 of 11 | 342 (3.20) | 186 (1.74) | 18 of 18 | 0 | 0 |
+| 2 hulks Motar | 69 of 256 | 65 of 162 | 26% | 100% | 8 of 11 | 349 (3.27) | 139 (1.30) | 19 of 19 | 0 | 0 |
+| 5 hulks Topath | 78 of 221 | 73 of 143 | 29% | 100% | 8 of 11 | 343 (3.22) | 157 (1.47) | 15 of 15 | 0 | 0 |
+| 6 hulks Mahogo | 70 of 150 | 68 of 104 | 5% | 100% | 6 of 11 | 428 (4.01) | 331 (3.11) | 19 of 19 | 0 | 0 |
+| 1 cliff Fan | 99 of 274 | 74 of 76 | 100% | 100% | 5 of 5 | 345 (3.23) | 281 (2.63) | 17 of 17 | 0 | 0 |
+| 2 cliff Nelor | 126 of 199 | 112 of 121 | 13% | 83% | 3 of 10 | 350 (3.28) | 307 (2.88) | 15 of 18 | 0 | 0 |
+| 4 cliff Nir | 90 of 176 | 71 of 110 | 5% | 83% | 4 of 10 | 347 (3.25) | 206 (1.93) | - | - | 0 |
+| 8 cliff Sun | 91 of 174 | 56 of 63 | 65% | 100% | 3 of 5 | 337 (3.16) | 290 (2.72) | 17 of 17 | 0 | 0 |
+| 3 grid Niri | 117 of 151 | 86 of 95 | 6% | 47% | 2 of 12 | 348 (3.26) | 275 (2.58) | 10 of 20 | 0 | 0 |
+| 8 grid Magoth | 83 of 146 | 69 of 82 | 5% | 38% | 0 of 11 | 343 (3.21) | 278 (2.61) | 6 of 16 | 0 | 0 |
+| 9 grid Nineduk | 122 of 190 | 57 of 57 | 5% | 94% | 2 of 5 | 343 (3.22) | 296 (2.77) | 19 of 19 | 0 | 0 |
+| 10 grid Topath | 100 of 149 | 40 of 40 | 25% | 58% | 1 of 4 | 341 (3.20) | 232 (2.18) | 15 of 19 | 0 | 0 |
+| 3 bone Perinen | 103 of 300 | 96 of 149 | 60% | 100% | 9 of 10 | 350 (3.28) | 253 (2.37) | 17 of 17 | 0 | 0 |
+| 9 bone Woval | 100 of 239 | 98 of 150 | 40% | 100% | 8 of 11 | 349 (3.27) | 229 (2.14) | 15 of 15 | 0 | 0 |
+| 13 bone Mawas | 82 of 319 | 70 of 94 | 17% | 72% | 3 of 8 | 347 (3.25) | 253 (2.37) | 3 of 18 | 0 | 0 |
+| 15 bone Nelo | 75 of 164 | 71 of 105 | 6% | 65% | 5 of 10 | 348 (3.27) | 235 (2.20) | 15 of 15 | 0 | 0 |
+| 1 bone Rik | 97 of 266 | 96 of 115 | 6% | 74% | 5 of 10 | 350 (3.28) | 306 (2.87) | 1 of 18 | 0 | 0 |
+| 3 caps Kath | 48 of 184 | 45 of 62 | 25% | 55% | 2 of 6 | 349 (3.27) | 299 (2.81) | 11 of 20 | 0 | 0 |
+| 4 caps Vidukin | 37 of 208 | 34 of 106 | 22% | 100% | 5 of 8 | 348 (3.26) | 102 (0.96) | 5 of 17 | 0 | 0 |
+| 6 caps Lolo | 35 of 290 | 29 of 58 | 100% | 100% | 4 of 4 | 347 (3.25) | 167 (1.56) | 20 of 20 | 0 | 0 |
+| 7 caps Kath | 60 of 305 | 54 of 74 | 100% | 100% | 4 of 4 | 348 (3.26) | 233 (2.19) | 19 of 19 | 0 | 0 |
+| 5 stilt Kes | 34 of 274 | 5 of 90 | 100% | 100% | 5 of 5 | 305 (2.85) | 247 (2.31) | 19 of 19 | 0 | 0 |
+| 7 stilt Sagok | 14 of 253 | 8 of 120 | 100% | 100% | 7 of 7 | 347 (3.25) | 136 (1.28) | 17 of 17 | 0 | 0 |
+| 26 stilt Taho | 27 of 180 | 21 of 124 | 11% | 100% | 7 of 9 | 347 (3.25) | 207 (1.94) | 17 of 17 | 0 | 0 |
+| 46 stilt Niras | 57 of 242 | 1 of 47 | 100% | 100% | 3 of 3 | 314 (2.94) | 207 (1.94) | 17 of 17 | 0 | 0 |

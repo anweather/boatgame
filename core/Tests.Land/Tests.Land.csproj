@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>land</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="boatplan" />
+    <BoatModule Include="land;world;landplan;far;sky;look;air" />
+    <BoatModule Include="patches" />
+    <BoatModule Include="materials" />
+    <BoatModule Include="paths" />
+    <BoatModule Include="sea" Why="the test file FlotsamFloatTests.cs floats a log on OpenSea.cs" />
+    <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
+    <BoatModule Include="kit" Why="the land's HomePlaceRecipes.cs lays the home island's places in the building kit's shapes (#1555)" />
+    <BoatModule Include="citykindfaces" Why="the kit's KitRecipe.cs names BuildingRole" />
+  </ItemGroup>
+</Project>

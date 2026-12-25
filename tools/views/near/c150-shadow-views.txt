@@ -1,0 +1,10 @@
+# The village's huts close to, for their parts' shadows (C150): the near shadow maps before and after. Pictures from the build:
+# node tools/views/views.mjs tools/views/near/c150-shadow-views.txt <folder>
+# name             hour  place      yaw      pitch fov weather with near
+village-noon       12    hill:6     village  -12   60  -       -    -
+village-low        17.5  hill:6     village  -12   60  -       -    -
+huts-near-noon     12    hill:30    village  -8    60  -       -    -
+huts-near-low      17.5  hill:30    village  -8    60  -       -    -
+huts-close-low     17.5  hill:45    village  -6    60  -       -    -
+hut2-in-noon       12    hut:2      door     0     70  -       -    -
+hut2-in-low        17.5  hut:2      door     0     70  -       -    -

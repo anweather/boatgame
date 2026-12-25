@@ -1,7 +1,8 @@
 # D33. The sea has seascapes: open ocean, scattered seas and archipelagos (2026-11-23)
 
-**Status:** Accepted by the user, 2026-11-23. The world radius stays open (K01). First proposed (the user, 2026-11-23: "I'm wondering if we have too many islands ... what's the visual
-distance that we see? I don't want to have just like 1 million islands on the horizon at all places, maybe it's
+**Status:** Accepted by the user, 2026-11-23; its shares and sizes amended by D63 (accepted, 2026-12-23). The world radius is 2,000 km (the user, 2026-11-24, K01;
+`WorldShapes.NewGameKm`) and the world 240 by 120 km (W02). First proposed (the user, 2026-11-23: "I'm wondering if we
+have too many islands ... what's the visual distance that we see? I don't want to have just like 1 million islands on the horizon at all places, maybe it's
 an archipelago area that has more density of islands")
 
 - **The finding:** with D13's squares (an island in 62% of 6 km squares) a crew on deck sees a median of 17
@@ -17,7 +18,8 @@ an archipelago area that has more density of islands")
 - **On seed 1:** 547 islands (16 in the open ocean, 130 scattered, 401 in 80 archipelagos). From the deck in clear
   air on the 600 km world: none in sight over a quarter of the sea and 43% of the open ocean, a median of 5 in
   scattered seas and 18 in an archipelago; on the 2,000 km world 11%, 19 and 51.
-- **Open (the user's):** the world radius (600 or 2,000 km), the world's size, and the shares.
+- **Settled since:** the world radius and the world's size (the status, above); the shares stand as decided here, and a
+  wider mix of island sizes, archipelagos fewer, is for later (I28, #935).
 - **Reopen if:** the open ocean is too long a crossing for a raft (an islet or a cay as a stop is the remedy);
   archipelagos crowd the frame rate (their far shapes are many and small).
 - **Built by:** `Scripts/IslandMaker/IslandLayout.cs`; `core/Islands/Horizon.cs`; `IslandLayoutTests`; the chart

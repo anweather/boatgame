@@ -1,16 +1,20 @@
 using UnityEngine;
 
-// A timber log towed astern of a boat on a line (B152): on the keeper of the loose things the line pulls the log's tied end and the boat's stern toward each other when it is longer than Haul.TowLine (slowing her and tugging at her stern in a sea), and lays the log astern again when the boat has been jumped far; on every machine it draws the line.
+// A timber log towed astern of a boat on a line (B152): the line pulls the log's tied end on the keeper of the loose things and the boat's stern on the machine that runs her (#1378), toward each other, when it is longer than Haul.TowLine (slowing her and tugging at her stern in a sea), and lays the log astern again when the boat has been jumped far; on every machine it draws the line.
 public class Tow : MonoBehaviour
 {
-    public Boat Boat { get; private set; }
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
+    public ILandBoat Boat { get; private set; }
     public int End { get; private set; }
     public float Pull { get; private set; }
 
     Rigidbody body;
     LineRenderer line;
+    Vector3 lastTied;
+    bool hadTied;
 
-    public void Tie(Boat boat, int end)
+    public void Tie(ILandBoat boat, int end)
     {
         Boat = boat;
         End = end;
@@ -19,7 +23,7 @@ public class Tow : MonoBehaviour
         var go = new GameObject("Tow line");
         go.transform.SetParent(transform, false);
         line = go.AddComponent<LineRenderer>();
-        line.sharedMaterial = boat != null ? boat.RopeLook : null;
+        line.sharedMaterial = !LandFaces.Gone(boat) ? boat.RopeLook : null;
         line.widthMultiplier = 0.035f;
         line.positionCount = 6;
         line.useWorldSpace = true;
@@ -39,32 +43,37 @@ public class Tow : MonoBehaviour
     {
         using var cost = Cost.Of("Tow.FixedUpdate");
         Pull = 0f;
-        if (Boat == null || body == null || body.isKinematic || !LooseThings.Keeper || Boat.Body == null) return;
+        if (LandFaces.Gone(Boat) || body == null || Boat.Body == null) return;
+        var (pullsLog, pullsBoat) = Haul.TowPulls(LooseThings.Keeper && !body.isKinematic, !Boat.remote && !Boat.Body.isKinematic);
         var stern = Stern;
         var tied = Tied;
+        var logGoes = body.isKinematic ? (tied - lastTied) / GameClock.PhysicsStep : body.GetPointVelocity(tied);
+        bool seen = hadTied;
+        lastTied = tied;
+        hadTied = true;
+        if (!pullsLog && !pullsBoat) return;
         var to = stern - tied;
         float apart = to.magnitude;
         if (apart > Haul.LineFar)
         {
-            LayAstern();
+            if (pullsLog) LayAstern();
             return;
         }
-        if (apart < 1e-3f) return;
+        if (apart < 1e-3f || !pullsLog && !seen) return;
         var dir = to / apart;
-        float opening = Vector3.Dot(Boat.Body.GetPointVelocity(stern) - body.GetPointVelocity(tied), dir);
+        float opening = Vector3.Dot(Boat.Body.GetPointVelocity(stern) - logGoes, dir);
         Pull = Haul.LinePull(apart, opening);
         if (Pull <= 0f) return;
-        body.AddForceAtPosition(dir * Pull, tied);
-        if (!Boat.Body.isKinematic) Boat.Body.AddForceAtPosition(-dir * Pull, stern);
+        if (pullsLog) body.AddForceAtPosition(dir * Pull, tied);
+        if (pullsBoat) Boat.Body.AddForceAtPosition(-dir * Pull, stern);
     }
 
     public void LayAstern()
     {
-        var back = Vector3.ProjectOnPlane(-Boat.transform.forward, Vector3.up).normalized;
-        if (back.sqrMagnitude < 1e-4f) back = Vector3.back;
-        var at = Stern + back * (Haul.TowLine + Haul.TimberLength * 0.5f);
-        var sea = Sea.Instance;
-        at.y = sea != null ? sea.HeightAt(at) : at.y;
+        var back = TowLine.Back(Boat.transform.forward);
+        var at = TowLine.Astern(Stern, back);
+        var sea = theSea;
+        at.y = sea.Here ? sea.HeightAt(at) : at.y;
         var turn = Quaternion.LookRotation(End == 1 ? -back : back, Vector3.up);
         transform.SetPositionAndRotation(at, turn);
         body.position = at;
@@ -77,15 +86,11 @@ public class Tow : MonoBehaviour
     {
         using var cost = Cost.Of("Tow.LateUpdate");
         if (line == null) return;
-        line.enabled = Boat != null;
-        if (Boat == null) return;
+        line.enabled = !LandFaces.Gone(Boat);
+        if (LandFaces.Gone(Boat)) return;
         var from = Stern;
         var to = Tied;
-        float slack = Mathf.Max(0f, Haul.TowLine - (to - from).magnitude);
         for (int i = 0; i < line.positionCount; i++)
-        {
-            float f = i / (line.positionCount - 1f);
-            line.SetPosition(i, Vector3.Lerp(from, to, f) + Vector3.down * (Mathf.Sin(f * Mathf.PI) * Mathf.Min(slack * 0.45f, 1.5f)));
-        }
+            line.SetPosition(i, TowLine.Point(from, to, i, line.positionCount));
     }
 }

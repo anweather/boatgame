@@ -1,0 +1,578 @@
+[
+ {
+  "name": "The Unity engine, its player and its .NET (Mono)",
+  "by": "Unity Technologies, and those its notices name",
+  "licence": "Unity Editor Software Terms, section 2.2 (the runtime inside a game); each part inside it by its own licence, below",
+  "source": "https://unity.com/legal/editor-terms-of-service/software",
+  "version": "6000.3.27f1",
+  "versionIn": "unity/ProjectSettings/ProjectVersion.txt",
+  "texts": {
+   "win32": [
+    "unity-player-windows.txt"
+   ],
+   "darwin": [
+    "unity-player-mac.txt"
+   ]
+  },
+  "files": [
+   "^UnityPlayer\\.dll$",
+   "^UnityCrashHandler64\\.exe$",
+   "^Boat\\.exe$",
+   "^MonoBleedingEdge/",
+   "^Boat_Data/Managed/UnityEngine\\.dll$",
+   "^Boat_Data/Managed/UnityEngine\\.(?!UI\\.dll|TestRunner\\.dll)\\w+\\.dll$",
+   "^Boat_Data/Managed/(mscorlib|netstandard|Mono\\.\\w+|System(\\.\\w+)*)\\.dll$"
+  ]
+ },
+ {
+  "name": "DirectX 12 Agility SDK (D3D12Core.dll)",
+  "by": "Microsoft Corporation",
+  "licence": "Microsoft Software License Terms, Microsoft DirectX",
+  "source": "https://www.nuget.org/packages/Microsoft.Direct3D.D3D12/1.618.1/License",
+  "version": "1.618.1",
+  "texts": {
+   "win32": [
+    "directx.txt"
+   ],
+   "darwin": []
+  },
+  "only": "win32",
+  "files": [
+   "^D3D12/D3D12Core\\.dll$"
+  ]
+ },
+ {
+  "name": "Chemistry Core",
+  "by": "the game's own",
+  "package": "com.anweather.chemistry-core",
+  "version": "0.1.2",
+  "ours": true,
+  "files": [
+   "^Boat_Data/Managed/(Chemistry|Chem\\.Land)\\.dll$"
+  ]
+ },
+ {
+  "name": "AI Navigation",
+  "by": "Unity Technologies",
+  "licence": "Unity Companion License",
+  "source": "https://docs.unity3d.com/Packages/com.unity.ai.navigation@latest",
+  "package": "com.unity.ai.navigation",
+  "version": "2.0.16",
+  "texts": [
+   "com.unity.ai.navigation.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.AI\\.Navigation\\.dll$"
+  ]
+ },
+ {
+  "name": "Burst",
+  "by": "Unity Technologies",
+  "licence": "Unity Companion License for its source, Unity Package Distribution License for the rest",
+  "source": "https://docs.unity3d.com/Packages/com.unity.burst@latest",
+  "package": "com.unity.burst",
+  "version": "1.8.31",
+  "texts": [
+   "com.unity.burst.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.Burst(\\.Unsafe)?\\.dll$",
+   "^Boat_Data/Plugins/x86_64/lib_burst_generated\\.dll$"
+  ]
+ },
+ {
+  "name": "Collections",
+  "by": "Unity Technologies",
+  "licence": "Unity Companion License",
+  "source": "https://docs.unity3d.com/Packages/com.unity.collections@latest",
+  "package": "com.unity.collections",
+  "version": "2.7.1",
+  "texts": [
+   "com.unity.collections.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.Collections(\\.LowLevel\\.ILSupport)?\\.dll$"
+  ]
+ },
+ {
+  "name": "com.unity.ext.nunit",
+  "by": "Unity Technologies",
+  "package": "com.unity.ext.nunit",
+  "version": "2.0.5",
+  "notInTheBuild": "the tests' own, only in the Editor"
+ },
+ {
+  "name": "com.unity.ide.rider",
+  "by": "Unity Technologies",
+  "package": "com.unity.ide.rider",
+  "version": "3.1.0",
+  "notInTheBuild": "only in the Editor"
+ },
+ {
+  "name": "com.unity.ide.visualstudio",
+  "by": "Unity Technologies",
+  "package": "com.unity.ide.visualstudio",
+  "version": "2.0.26",
+  "notInTheBuild": "only in the Editor"
+ },
+ {
+  "name": "Input System",
+  "by": "Unity Technologies",
+  "licence": "Unity Companion License",
+  "source": "https://docs.unity3d.com/Packages/com.unity.inputsystem@latest",
+  "package": "com.unity.inputsystem",
+  "version": "1.20.1",
+  "texts": [
+   "com.unity.inputsystem.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.InputSystem(\\.ForUI)?\\.dll$"
+  ]
+ },
+ {
+  "name": "Mathematics",
+  "by": "Unity Technologies",
+  "licence": "Unity Companion License; its noise MIT",
+  "source": "https://docs.unity3d.com/Packages/com.unity.mathematics@latest",
+  "package": "com.unity.mathematics",
+  "version": "1.3.3",
+  "texts": [
+   "com.unity.mathematics.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.Mathematics\\.dll$"
+  ]
+ },
+ {
+  "name": "com.unity.multiplayer.playmode",
+  "by": "Unity Technologies",
+  "package": "com.unity.multiplayer.playmode",
+  "version": "2.0.2",
+  "notInTheBuild": "only in the Editor"
+ },
+ {
+  "name": "Netcode for GameObjects",
+  "by": "Unity Technologies",
+  "licence": "Unity Companion License",
+  "source": "https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@latest",
+  "package": "com.unity.netcode.gameobjects",
+  "version": "2.13.3",
+  "texts": [
+   "com.unity.netcode.gameobjects.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.Netcode\\.Runtime\\.dll$"
+  ]
+ },
+ {
+  "name": "com.unity.nuget.mono-cecil",
+  "by": "Unity Technologies",
+  "package": "com.unity.nuget.mono-cecil",
+  "version": "1.11.6",
+  "notInTheBuild": "only in the Editor, as it compiles"
+ },
+ {
+  "name": "Newtonsoft.Json",
+  "by": "James Newton-King, packed by Unity Technologies",
+  "licence": "MIT; Unity's packing of it Unity Companion License",
+  "source": "https://docs.unity3d.com/Packages/com.unity.nuget.newtonsoft-json@latest",
+  "package": "com.unity.nuget.newtonsoft-json",
+  "version": "3.2.2",
+  "texts": [
+   "com.unity.nuget.newtonsoft-json.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Newtonsoft\\.Json\\.dll$"
+  ]
+ },
+ {
+  "name": "Pipeline",
+  "by": "Unity Technologies",
+  "licence": "Unity Terms of Service",
+  "source": "https://docs.unity3d.com/Packages/com.unity.pipeline@latest",
+  "package": "com.unity.pipeline",
+  "version": "1.0.0",
+  "texts": [
+   "com.unity.pipeline.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.Pipeline\\.Attributes\\.dll$"
+  ]
+ },
+ {
+  "name": "Render Pipelines Core",
+  "by": "Unity Technologies",
+  "licence": "Unity Companion License",
+  "source": "https://docs.unity3d.com/Packages/com.unity.render-pipelines.core@latest",
+  "package": "com.unity.render-pipelines.core",
+  "version": "17.3.0",
+  "texts": [
+   "com.unity.render-pipelines.core.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.RenderPipelines\\.(Core|GPUDriven)\\.[\\w.]+\\.dll$",
+   "^Boat_Data/Managed/Unity\\.UnifiedRayTracing\\.Runtime\\.dll$"
+  ]
+ },
+ {
+  "name": "Universal Render Pipeline",
+  "by": "Unity Technologies",
+  "licence": "Unity Companion License",
+  "source": "https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@latest",
+  "package": "com.unity.render-pipelines.universal",
+  "version": "17.3.0",
+  "texts": [
+   "com.unity.render-pipelines.universal.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.RenderPipelines?\\.Universal\\.(?!Config)[\\w.]+\\.dll$"
+  ]
+ },
+ {
+  "name": "Universal Render Pipeline Config",
+  "by": "Unity Technologies",
+  "licence": "Unity Companion License",
+  "source": "https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal-config@latest",
+  "package": "com.unity.render-pipelines.universal-config",
+  "version": "17.0.3",
+  "texts": [
+   "com.unity.render-pipelines.universal-config.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.RenderPipelines\\.Universal\\.Config\\.Runtime\\.dll$"
+  ]
+ },
+ {
+  "name": "com.unity.searcher",
+  "by": "Unity Technologies",
+  "package": "com.unity.searcher",
+  "version": "4.9.5",
+  "notInTheBuild": "only in the Editor"
+ },
+ {
+  "name": "Authentication",
+  "by": "Unity Technologies",
+  "licence": "Unity Terms of Service",
+  "source": "https://docs.unity3d.com/Packages/com.unity.services.authentication@latest",
+  "package": "com.unity.services.authentication",
+  "version": "3.8.0",
+  "texts": [
+   "com.unity.services.authentication.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.Services\\.Authentication(\\.PlayerAccounts)?\\.dll$"
+  ]
+ },
+ {
+  "name": "Services Core",
+  "by": "Unity Technologies",
+  "licence": "Unity Terms of Service",
+  "source": "https://docs.unity3d.com/Packages/com.unity.services.core@latest",
+  "package": "com.unity.services.core",
+  "version": "1.18.0",
+  "texts": [
+   "com.unity.services.core.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.Services\\.Core(\\.\\w+)*\\.dll$"
+  ]
+ },
+ {
+  "name": "com.unity.services.deployment",
+  "by": "Unity Technologies",
+  "package": "com.unity.services.deployment",
+  "version": "1.7.2",
+  "notInTheBuild": "only in the Editor"
+ },
+ {
+  "name": "com.unity.services.deployment.api",
+  "by": "Unity Technologies",
+  "package": "com.unity.services.deployment.api",
+  "version": "1.1.3",
+  "notInTheBuild": "only in the Editor"
+ },
+ {
+  "name": "Multiplayer Services",
+  "by": "Unity Technologies",
+  "licence": "Unity Terms of Service",
+  "source": "https://docs.unity3d.com/Packages/com.unity.services.multiplayer@latest",
+  "package": "com.unity.services.multiplayer",
+  "version": "2.4.1",
+  "texts": [
+   "com.unity.services.multiplayer.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.Services\\.Multiplayer\\.dll$"
+  ]
+ },
+ {
+  "name": "Quality of Service",
+  "by": "Unity Technologies",
+  "licence": "Unity Terms of Service",
+  "source": "https://docs.unity3d.com/Packages/com.unity.services.qos@latest",
+  "package": "com.unity.services.qos",
+  "version": "1.5.1",
+  "texts": [
+   "com.unity.services.qos.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.Services\\.QoS\\.dll$"
+  ]
+ },
+ {
+  "name": "Vivox voice chat",
+  "by": "Unity Technologies",
+  "licence": "Unity Terms of Service",
+  "source": "https://docs.unity3d.com/Packages/com.unity.services.vivox@latest",
+  "package": "com.unity.services.vivox",
+  "version": "16.12.1",
+  "texts": [
+   "com.unity.services.vivox.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.Services\\.Vivox\\.dll$",
+   "^Boat_Data/Plugins/(x86_64|ARM64)/(VivoxNative|vivoxsdk)\\.dll$"
+  ]
+ },
+ {
+  "name": "Wire",
+  "by": "Unity Technologies",
+  "licence": "Unity Terms of Service",
+  "source": "https://docs.unity3d.com/Packages/com.unity.services.wire@latest",
+  "package": "com.unity.services.wire",
+  "version": "1.6.0",
+  "texts": [
+   "com.unity.services.wire.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.Services\\.Wire\\.Internal\\.dll$",
+   "^Boat_Data/Managed/(unity-)?websocket-sharp\\.dll$"
+  ]
+ },
+ {
+  "name": "com.unity.settings-manager",
+  "by": "Unity Technologies",
+  "package": "com.unity.settings-manager",
+  "version": "2.1.1",
+  "notInTheBuild": "only in the Editor"
+ },
+ {
+  "name": "Shader Graph",
+  "by": "Unity Technologies",
+  "licence": "Unity Companion License",
+  "source": "https://docs.unity3d.com/Packages/com.unity.shadergraph@latest",
+  "package": "com.unity.shadergraph",
+  "version": "17.3.0",
+  "texts": [
+   "com.unity.shadergraph.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.RenderPipelines\\.ShaderGraph\\.ShaderGraphLibrary\\.dll$"
+  ]
+ },
+ {
+  "name": "com.unity.test-framework",
+  "by": "Unity Technologies",
+  "package": "com.unity.test-framework",
+  "version": "1.6.0",
+  "notInTheBuild": "the tests' own, only in the Editor"
+ },
+ {
+  "name": "com.unity.test-framework.performance",
+  "by": "Unity Technologies",
+  "package": "com.unity.test-framework.performance",
+  "version": "3.5.0",
+  "notInTheBuild": "the tests' own, only in the Editor"
+ },
+ {
+  "name": "Timeline",
+  "by": "Unity Technologies",
+  "licence": "Unity Companion License",
+  "source": "https://docs.unity3d.com/Packages/com.unity.timeline@latest",
+  "package": "com.unity.timeline",
+  "version": "1.8.13",
+  "texts": [
+   "com.unity.timeline.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.Timeline\\.dll$"
+  ]
+ },
+ {
+  "name": "Unity Transport",
+  "by": "Unity Technologies",
+  "licence": "Unity Companion License",
+  "source": "https://docs.unity3d.com/Packages/com.unity.transport@latest",
+  "package": "com.unity.transport",
+  "version": "2.7.4",
+  "texts": [
+   "com.unity.transport.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/Unity\\.Networking\\.Transport\\.dll$"
+  ]
+ },
+ {
+  "name": "Unity UI and TextMesh Pro",
+  "by": "Unity Technologies",
+  "licence": "Unity Companion License",
+  "source": "https://docs.unity3d.com/Packages/com.unity.ugui@latest",
+  "package": "com.unity.ugui",
+  "version": "2.0.0",
+  "texts": [
+   "com.unity.ugui.txt"
+  ],
+  "files": [
+   "^Boat_Data/Managed/UnityEngine\\.UI\\.dll$",
+   "^Boat_Data/Managed/Unity\\.TextMeshPro\\.dll$",
+   "^Boat_Data/Managed/Unity\\.InternalAPIEngineBridge\\.004\\.dll$"
+  ]
+ },
+ {
+  "name": "Unity Companion License",
+  "by": "Unity Technologies",
+  "licence": "the text the packages above name",
+  "source": "https://unity.com/legal/licenses/unity-companion-license",
+  "texts": [
+   "unity-companion-licence.txt"
+  ],
+  "text": true
+ },
+ {
+  "name": "Unity Package Distribution License",
+  "by": "Unity Technologies",
+  "licence": "the text the packages above name",
+  "source": "https://unity.com/legal/licenses/unity-package-distribution-license",
+  "texts": [
+   "unity-package-distribution-licence.txt"
+  ],
+  "text": true
+ },
+ {
+  "name": "Velopack (the launcher, the setup and the updates)",
+  "by": "Velopack Ltd, Caelan Sayler, Kevin Bost",
+  "licence": "MIT",
+  "source": "https://github.com/velopack/velopack",
+  "nuget": "Velopack",
+  "version": "1.2.161",
+  "texts": [
+   "velopack.txt"
+  ],
+  "only": "win32",
+  "files": [
+   "^BoatLauncher\\.exe$"
+  ]
+ },
+ {
+  "name": ".NET (inside the launcher)",
+  "by": ".NET Foundation and Contributors, and those its notices name",
+  "licence": "MIT; each part inside it by its own licence, below",
+  "source": "https://github.com/dotnet/runtime",
+  "framework": "net10.0",
+  "texts": [
+   "dotnet.txt"
+  ],
+  "only": "win32",
+  "files": [
+   "^BoatLauncher\\.exe$"
+  ]
+ },
+ {
+  "name": "The sky's sums, after \"A Scalable and Production Ready Sky and Atmosphere Rendering Technique\" and its reference code",
+  "by": "Sebastien Hillaire, Epic Games, Inc.",
+  "licence": "MIT",
+  "source": "https://github.com/sebh/UnrealEngineSkyAtmosphere",
+  "texts": [
+   "epic-sky.txt"
+  ],
+  "code": [
+   "unity/Assets/Boat/Scripts/Air/Atmosphere.cs"
+  ]
+ },
+ {
+  "name": "Punchy: how its biomes lie, ported",
+  "by": "Skeleman",
+  "licence": "used with its author's permission",
+  "source": "https://github.com/Skeleman/Punchy",
+  "code": [
+   "packages/com.anweather.chemistry-core/Runtime/Land/BiomeField.cs"
+  ]
+ },
+ {
+  "name": "Starter Assets: the figure and its three motions (standing, walking, running)",
+  "by": "Unity Technologies",
+  "licence": "Unity Companion License, as its page in Unity's Asset Store says",
+  "source": "https://assetstore.unity.com/packages/essentials/starter-assets-character-controllers-urp-267961",
+  "code": [
+   "unity/Assets/Boat/Scripts/Play/Editor/RobotKitPart.cs"
+  ]
+ },
+ {
+  "name": "The people's bodies, shaped on MakeHuman's base body",
+  "by": "the MakeHuman community (the base); the shaping, the clothes and the moves are our own",
+  "licence": "CC0 1.0",
+  "source": "https://static.makehumancommunity.org/about/license.html",
+  "texts": [
+   "cc0.txt"
+  ],
+  "assets": [
+   "unity/Assets/Boat/People/"
+  ]
+ },
+ {
+  "name": "The letters",
+  "by": "each font's own makers, below",
+  "licence": "SIL Open Font License 1.1",
+  "source": "https://github.com/google/fonts",
+  "fonts": "unity/Assets/Resources/Lettering",
+  "credits": [
+   "unity/Assets/Resources/Lettering/CREDITS.md"
+  ],
+  "assets": [
+   "unity/Assets/Resources/Lettering/"
+  ]
+ },
+ {
+  "name": "The sounds, cut from recordings",
+  "by": "each recording's own maker, below",
+  "licence": "CC0 1.0 or public domain",
+  "source": "https://freesound.org, https://archive.org, https://commons.wikimedia.org",
+  "credits": [
+   "unity/Assets/Resources/SoundParts/CREDITS.md",
+   "unity/Assets/Resources/SoundParts/CREDITS-touch.md",
+   "unity/Assets/Resources/SoundParts/Sea/CREDITS.md",
+   "unity/Assets/Resources/SoundParts/Places/CREDITS.md",
+   "unity/Assets/Resources/LivingSound/CREDITS.md"
+  ],
+  "assets": [
+   "unity/Assets/Resources/SoundParts/",
+   "unity/Assets/Resources/LivingSound/",
+   "unity/Assets/Resources/TownSound/"
+  ],
+  "texts": [
+   "cc0.txt"
+  ]
+ },
+ {
+  "name": "The game's own code",
+  "by": "the game's own",
+  "ours": true,
+  "assets": [],
+  "files": [
+   "^Boat_Data/Managed/Boat\\.\\w+\\.dll$"
+  ]
+ },
+ {
+  "name": "The game's own pictures, baked fires, plans and islands",
+  "by": "the game's own",
+  "ours": true,
+  "assets": [
+   "unity/Assets/Boat/Textures/",
+   "unity/Assets/Resources/Fire/",
+   "unity/Assets/Resources/Ways/",
+   "unity/Assets/StreamingAssets/",
+   "unity/Assets/Boat/Analyzers/Boat.Checks.dll"
+  ],
+  "files": []
+ }
+]

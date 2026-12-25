@@ -32,12 +32,12 @@ public sealed class ForestStep : RaisingStep
     public override void Make(RaisedIsland island)
     {
         var plan = island.plan;
-        if (plan.tall == null) return;
+        if (plan.tall == null && plan.Grown == null || IslandPlantsStep.Home(plan)) return;
         var g = island.Of<Made>();
-        g.trees = ForestTrees.Place(plan);
+        g.trees = BrokenCliffsStep.TreesOf(island) ?? (plan.Grown != null ? GrownForest.Place(plan, island.heights, island.n, island.step) : ForestTrees.Place(plan));
         g.laid = ForestStand.Lay(plan, g.trees);
         ForestStand.Prepare();
-        island.shade = PalmPlan.Map(ForestStand.Shade(g.trees));
+        if (plan.Grown == null) island.shade = PalmPlan.Map(ForestStand.Shade(g.trees));
         foreach (var tree in g.trees) if (!ForestTrees.Low(tree.kind)) island.standing.Add(new Vector2(tree.foot.x, tree.foot.z));
     }
 
@@ -58,7 +58,9 @@ public sealed class ForestStep : RaisingStep
     public override void Draw(RaisedIsland island, Camera eye)
     {
         if (!island.shown) return;
-        island.Of<Made>().stand?.Draw(eye);
+        if (island.Of<Made>().stand is not { } stand) return;
+        stand.hills = island.Of<LandShownStep.Made>().hills;
+        stand.Draw(eye);
     }
 
     public override void Drop(RaisedIsland island)

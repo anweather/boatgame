@@ -8,7 +8,7 @@ public class BoatPhysicsPart : ScenePart
 
     public override void Lay(SceneBuild scene)
     {
-        Time.fixedDeltaTime = 1f / 80f;
+        GameClock.PhysicsStep = 1f / 80f;
         var timeManager = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TimeManager.asset")[0];
         EditorUtility.SetDirty(timeManager);
     }

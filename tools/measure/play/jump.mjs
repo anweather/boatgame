@@ -26,8 +26,8 @@ const ev = async (code) => {
 let ok = true;
 const check = (good, line) => { console.log(`${good ? 'ok  ' : 'NOT '} ${line}`); ok = ok && good; };
 
-const alongside = 'var at = face + way * (half + 0.35f); at.y = 0.2f; c.Place(at, UnityEngine.Quaternion.LookRotation(side, up)); raft.ShowTie(Post(), 3f);';
-const offshore = 'var at = face + way * 40f; at.y = 0.2f; c.Place(at, UnityEngine.Quaternion.LookRotation(side, up)); raft.ShowTie(null, 0f);';
+const alongside = 'var at = face + way * (half + 0.35f); at.y = 0.2f; c.Place(at, UnityEngine.Quaternion.LookRotation(side, up)); raft.Afloat.ShowTie(Post(), 3f);';
+const offshore = 'var at = face + way * 40f; at.y = 0.2f; c.Place(at, UnityEngine.Quaternion.LookRotation(side, up)); raft.Afloat.ShowTie(null, 0f);';
 
 async function geometry() {
   const g = (await ev('var p = face - way * 0.3f; var hits = UnityEngine.Physics.RaycastAll(p + up * 3f, UnityEngine.Vector3.down, 6f); float top = -100f; foreach (var h in hits) if (h.rigidbody == null && h.point.y > top) top = h.point.y; return string.Format(inv, "{0:0.000} {1:0.000} {2:0.000} {3:0.000} {4:0.000} {5:0.000} {6:0.000} {7:0.000}", face.x, face.z, way.x, way.z, side.x, side.z, top, half);')).split(' ').map(Number);
@@ -83,8 +83,8 @@ const onDockEnd = `s.Strand(face - way * 0.35f + up * 0.02f, Yaw(way)); var look
 const forward = 's.TestMove(new UnityEngine.Vector2(0f, 1f));';
 
 async function waves(on) {
-  if (on) await ev('Sky.Instance.driveSea = false; var w = Sea.Instance.weather; w.windStrength = 4f; w.swellHeight = 0.6f; w.swellLength = 30f; w.swellToward = new UnityEngine.Vector2(way.x, way.z); Sea.Instance.weather = w; return 1;');
-  else await ev('Sky.Instance.driveSea = true; return 1;');
+  if (on) await ev('SkyInScene.Handed.InScene.driveSea = false; var w = SeaInScene.Handed.InScene.weather; w.windStrength = 4f; w.swellHeight = 0.6f; w.swellLength = 30f; w.swellToward = new UnityEngine.Vector2(way.x, way.z); SeaInScene.Handed.InScene.weather = w; return 1;');
+  else await ev('SkyInScene.Handed.InScene.driveSea = true; return 1;');
 }
 
 async function heave() {
@@ -116,13 +116,13 @@ async function takeMast() {
 try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Village.Instance != null && Sailor.Mine != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Village.Instance != null && Sailor.Mine != null' });
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready' });
   await editor.evaluate('Castaway.Instance.SkipToVillage(); return 1;');
   await editor.until('return Islands.Instance.Ready && Sailor.Mine.Aboard;', { seconds: 120, what: 'aboard at the village' });
   await editor.command('console clear');
-  await editor.evaluate('Sky.Instance.SetHour(10f); return 1;');
+  await editor.evaluate('SkyInScene.Handed.InScene.SetHour(10f); return 1;');
   await ev(`${alongside} return 1;`);
   await wait(3000);
   const geo = await geometry();

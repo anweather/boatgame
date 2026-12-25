@@ -4,8 +4,10 @@ using Unity.Mathematics;
 using UnityEngine;
 
 // One hull's sea asked ahead (T85): its corners' heights and its gunwale's breaking scheduled on the worker threads with every other hull's, waited on once a physics step, and handed out when the hull asks for the same places on the same sea; any other ask goes to the sea as before.
-public sealed class SeaAhead : ISeaSurface, IBreakingSea, System.IDisposable
+public sealed class SeaAhead : IHullSea, System.IDisposable
 {
+    readonly ISea theSea = SeaInScene.Handed;
+
     Sea sea;
     NativeArray<float4> a, b, result, waves;
     NativeArray<float3> at;
@@ -94,7 +96,7 @@ public sealed class SeaAhead : ISeaSurface, IBreakingSea, System.IDisposable
         }
         sampled = false;
         Missed++;
-        Sea.Instance.SampleMany(asked, n, height, velocity);
+        theSea.SampleMany(asked, n, height, velocity);
     }
 
     public void BreakingMany(Vector3[] asked, int n, float[] into)
@@ -103,17 +105,25 @@ public sealed class SeaAhead : ISeaSurface, IBreakingSea, System.IDisposable
         {
             breaking = false;
             for (int i = 0; i < n; i++) into[i] = broke[i];
+            if (!SeaHeightSources.CanBreak) return;
+            using var cost = Cost.Of("SeaHeightSources.Breaking");
+            double world = GameClock.World;
+            for (int i = 0; i < n; i++) into[i] = Mathf.Max(into[i], SeaHeightSources.BreakingAt(asked[i], world));
             return;
         }
         breaking = false;
-        Sea.Instance.BreakingMany(asked, n, into);
+        theSea.BreakingMany(asked, n, into);
     }
 
-    public bool Breaks => Sea.Instance.Breaks;
-    public float Reach => ((IBreakingSea)Sea.Instance).Reach;
-    public float Inflow => ((IBreakingSea)Sea.Instance).Inflow;
-    public float BreakingAt(Vector3 place) => Sea.Instance.BreakingAt(place);
-    public Vector3 CrestVelocity => Sea.Instance.CrestVelocity;
+    public Vector3 SteadyFlow(Vector3 place) => theSea.SteadyFlow(place);
+
+    public bool Breaks => theSea.Breaks;
+    public float Reach => ((IBreakingWater)theSea).Reach;
+    public float Inflow => ((IBreakingWater)theSea).Inflow;
+    public float Surge => ((IBreakingWater)theSea).Surge;
+    public float Square => ((IBreakingWater)theSea).Square;
+    public float BreakingAt(Vector3 place) => theSea.BreakingAt(place);
+    public Vector3 CrestVelocity => theSea.CrestVelocity;
 
     public void Dispose()
     {

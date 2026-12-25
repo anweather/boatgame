@@ -59,3 +59,27 @@ test('a named task is taken only if that machine can start it', () => {
   assert.equal(takeFor(board(), 'pc', 'B'), null);
   assert.equal(takeFor(board(), 'pc', 'E'), null);
 });
+
+test('ready tasks go by priority label first, p1, p2, p3, then none, keeping their order within each', async () => {
+  const { byPriority } = await import('./backlog.mjs');
+  const tasks = [task('A'), task('B', { priority: 'p3' }), task('C', { priority: 'p1' }), task('D', { priority: 'p2' }), task('E', { priority: 'p1' }), task('F')];
+  assert.deepEqual(byPriority(tasks).map((t) => t.id), ['C', 'E', 'D', 'B', 'A', 'F']);
+});
+
+test('take takes the first task by priority, and the line shows the priority', async () => {
+  const { line } = await import('./backlog.mjs');
+  const data = board();
+  data.tasks.find((t) => t.id === 'F').priority = 'p1';
+  data.tasks.find((t) => t.id === 'D').priority = 'p2';
+  assert.deepEqual(startable(data, 'pc').map((t) => t.id), ['F', 'D', 'C']);
+  assert.equal(takeFor(data, 'pc').id, 'F');
+  assert.match(line(data, data.tasks.find((t) => t.id === 'D')), /  \[p2\]/);
+  assert.doesNotMatch(line(data, data.tasks.find((t) => t.id === 'C')), /\[p\d\]/);
+});
+
+test('a task read from its issue carries its priority label', async () => {
+  const { taskOfIssue } = await import('../lib/tasks.mjs');
+  const issue = (labels) => ({ number: 1, state: 'OPEN', title: 'X [A1]', body: '<!-- task {"id":"A1","order":1} -->\nX\n', labels });
+  assert.equal(taskOfIssue(issue(['type:task', 'priority:p2'])).priority, 'p2');
+  assert.equal(taskOfIssue(issue(['type:task'])).priority, undefined);
+});

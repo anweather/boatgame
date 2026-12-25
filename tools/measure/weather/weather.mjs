@@ -5,6 +5,7 @@ import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import * as core from '../../lib/core.mjs';
 import { machine, root } from '../../lib/machine.mjs';
+import { flagsRefused, paceFlagsFrom, paceOwnFlags } from '../../lib/weather-flags.mjs';
 import { compareWaves, differences, keptFile, readWaves, sayDifferences, waveColumns } from '../../lib/tables.mjs';
 
 const usage = `node tools/measure/weather/weather.mjs [place] [--hours 3] [--from <s>] [--day-minutes <m>] [--start-hour <h>]
@@ -37,6 +38,12 @@ node tools/measure/weather/weather.mjs breeze reach [the pace's flags] [--core |
        the breeze alone, in no weather of its own, along the way out from the home island past the village's dock
        (from the island's middle through the dock's head), at the shore and 0.5 to 6 km out, at the land breeze's
        strongest hour and the sea breeze's: its wind level and its share of the strength at the shore
+node tools/measure/weather/weather.mjs passes [--days 180] [--seeds 1,5,9,13] [--overhead] [the pace's flags] [--core | --both]
+       the storms that pass near the village and three other islands at its latitude (W20: the islands nearest
+       30, 60 and 90 km east and west of home, 20 km or more from it and out of the stormy seas) for each seed, with
+       the home waters and the stormy seas each as set and switched off (homeShare 1, seasShare 0): how many storms'
+       middles came within 1, 3 and 10 km of each while overhead (StormPasses), and with --overhead how many were
+       overhead at the place itself (as storms counts them; slower)
 node tools/measure/weather/weather.mjs kinds [--core | --both]
        every kind of weather (W01, WeatherKind): its name, its settings (each with its flag, default, range and what it
        does) and its warning signs in order (each with its lead, a share of the kind's own, and the level it shows at)
@@ -68,6 +75,10 @@ node tools/measure/weather/weather.mjs waves [--count 100] [the pace's flags] [-
 node tools/measure/weather/weather.mjs swell [crossing or a place] [--minutes 60] [--step 1] [--from <s>] [the pace's flags] [--core | --both]
        the swell (H02) a minute at a time on the way from the village's dock to the nearest island (crossing) or to a
        place: the way it comes from, its height, length and period, beside the wind sea's way, height and period
+node tools/measure/weather/weather.mjs lane [--hours 100] [--raft 1.7] [--canoe 2.6] [--every 10] [the pace's flags] [--core | --both]
+       the home lane (K17): from home to the nearest great city; the storms over the village, the lane's middle and
+       20 km off it, how often and their warning signs' lead; and the raft's and canoe's crossings along it, one
+       setting off every so many minutes, and how many met a storm
 node tools/measure/weather/weather.mjs script [--core | --both]
        tools/measure/weather/weather.cs (the weather at one place over time, the map's sky, the cost of a bake)
 node tools/measure/weather/weather.mjs kept
@@ -94,7 +105,7 @@ const number = (name) => {
   if (!Number.isFinite(Number(v))) { console.error(`${name} wants a number, not ${v}`); process.exit(1); }
   return Number(v);
 };
-const switches = new Set(['--list', '--waves', '--no-sea', '--core', '--both', '--light', '--strong']);
+const switches = new Set(['--list', '--waves', '--no-sea', '--core', '--both', '--light', '--strong', '--overhead']);
 const taken = new Set();
 for (let i = 0; i < args.length; i++) if (args[i].startsWith('--')) { taken.add(i); if (!switches.has(args[i])) taken.add(i + 1); }
 const positional = args.filter((a, i) => !taken.has(i));
@@ -106,7 +117,7 @@ const given = [];
 for (let i = 0; i + 1 < args.length; i++) if (args[i].startsWith('--') && !switches.has(args[i]) && Number.isFinite(Number(args[i + 1]))) given.push(args[i], args[i + 1]);
 
 const answerCode = (words) => `
-var sky = Sky.Instance;
+var sky = SkyInScene.Handed.InScene;
 int seed = sky != null ? sky.seed : Sky.DefaultSeed;
 bool playing = UnityEngine.Application.isPlaying;
 var pace = playing ? Pace.Settings : (Pace.InFile(out var kept) ? kept : PaceSettings.Default);
@@ -114,7 +125,7 @@ string said = playing ? "the pace the game is playing at" : Pace.InFile(out _) ?
 var cam = UnityEngine.Camera.main;
 UnityEngine.Vector2? here = playing && cam != null ? new UnityEngine.Vector2(cam.transform.position.x, cam.transform.position.z) : (UnityEngine.Vector2?)null;
 return WeatherTables.Answer(new string[] { ${words.map((w) => JSON.stringify(String(w))).join(', ')} }, seed, pace, said,
-    sky != null ? sky.latitude : Sky.DefaultLatitude, sky != null ? sky.cloudBase : Sky.DefaultCloudBase, sky != null ? sky.cloudTop : Sky.DefaultCloudTop,
+    Sky.DefaultLatitude, sky != null ? sky.cloudBase : Sky.DefaultCloudBase, sky != null ? sky.cloudTop : Sky.DefaultCloudTop,
     sky != null && playing ? sky.HourShift : 0f, playing ? GameClock.World : 0.0, here);`;
 
 let editorReady = false;
@@ -160,6 +171,31 @@ async function homeWaters() {
     console.log(`  ${v[0].padEnd(12)} (${v[1]}, ${v[2]}), ${v[3]} km from the home island's middle, ${v[4]} of the home waters`);
     console.log(`      a storm's towers in sight ${(100 * seen / n).toFixed(1)}% of the time, the longest stretch with none ${(Number(v[9]) / 60).toFixed(1)} min (ending at ${clock(Number(v[10]))}), the nearest in sight ${seen ? (Number(v[11]) / 1000).toFixed(1) + ' to ' + (Number(v[12]) / 1000).toFixed(1) + ' km off' : '-'}; within 30 km ${(100 * Number(v[17]) / n).toFixed(1)}% of the time, the longest stretch with none within 30 km ${(Number(v[18]) / 60).toFixed(1)} min, the longest with one ${(Number(v[19]) / 60).toFixed(1)} min`);
     console.log(`      the strongest wind wind level ${v[13]} (at ${clock(Number(v[14]))})${sea ? `, the highest sea ${v[15]} m (at ${clock(Number(v[16]))})` : ''}`);
+  }
+}
+
+const options = new Set(['--days', '--hours', '--from', '--step', '--minutes', '--count', '--day', '--reach', '--storm-in', '--seeds']);
+
+async function checkFlags() {
+  const asked = args.filter((a) => a.startsWith('--') && !switches.has(a) && !options.has(a));
+  if (asked.length === 0) return;
+  const paceFlags = asked.every((a) => paceOwnFlags.includes(a)) ? new Set(paceOwnFlags) : paceFlagsFrom(await ask(['kinds']));
+  const refused = flagsRefused(args, { switches: new Set([...switches, '--help']), options, paceFlags });
+  if (refused.length === 0) return;
+  for (const r of refused) console.error(r);
+  process.exit(1);
+}
+
+async function passes() {
+  const days = number('--days') ?? 180, seeds = flag('--seeds') ?? '1,5,9,13', overhead = args.includes('--overhead');
+  if (!/^-?\d+(,-?\d+)*$/.test(seeds)) { console.error(`--seeds wants seeds apart by commas, not ${seeds}`); process.exit(1); }
+  const [said, ...lines] = (await ask(['passes', seeds, days, overhead ? 1 : 0, ...given].map(String))).trimEnd().split('\n');
+  console.log(`Storms passing near the village and three other islands over ${days} days of the pace (${said}):`);
+  console.log(`  seed  switches          place        where (x, z)          within 1 km  3 km  10 km${overhead ? '  overhead' : ''}`);
+  for (const line of lines) {
+    const [seed, sw, place, x, z, within, over] = line.split('|');
+    const [a, b, c] = within.split(' ');
+    console.log(`  ${seed.padStart(4)}  ${sw.padEnd(16)}  ${place.padEnd(11)}  ${`(${x}, ${z})`.padEnd(20)}  ${a.padStart(11)}  ${b.padStart(4)}  ${c.padStart(5)}${overhead ? over.padStart(10) : ''}`);
   }
 }
 
@@ -245,7 +281,7 @@ async function calms() {
     if (list && v[23]) {
       for (const e of v[23].split(';').filter(Boolean)) {
         const [comes, goes, wind, level, storm, narrow, wide, ...before] = e.split(' ');
-        console.log(`      ${Number(comes).toFixed(1).padStart(10)} s (${clock(Number(comes))}) for ${goes === 'NaN' ? 'to the end' : mins(Number(goes) - Number(comes)) + ' min'}, the wind in its middle ${wind} m/s (level ${level})${storm === '1' ? ', MEETS A STORM' : storm === '2' ? ', a storm\'s sign showing' : ''}, ${narrow} to ${wide} km across${before.length ? '; signs before it (min): ' + before.map((b, i) => `${['the wind eases', 'the clouds stand still', 'the wind eases again'][i]} ${mins(b)}`).join(', ') : ''}`);
+        console.log(`      ${Number(comes).toFixed(1).padStart(10)} s (${clock(Number(comes))}) for ${goes === 'NaN' ? 'to the end' : mins(Number(goes) - Number(comes)) + ' min'}, the wind in its middle ${wind} m/s (level ${level})${storm === '1' ? ', MEETS A STORM' : storm === '2' ? ', a storm\'s sign showing' : ''}, ${narrow} to ${wide} km across${before.length ? '; signs before it (min): ' + before.map((b, i) => `${['the wind eases', 'the wind eases again'][i]} ${mins(b)}`).join(', ') : ''}`);
       }
     }
   }
@@ -372,8 +408,10 @@ async function writeKept() {
 }
 
 try {
+  await checkFlags();
   sayWhere();
   if (positional[0] === 'storms') await count();
+  else if (positional[0] === 'passes') await passes();
   else if (positional[0] === 'home') await homeWaters();
   else if (positional[0] === 'breeze') await breezes();
   else if (positional[0] === 'waves') await seaSamples();
@@ -383,6 +421,7 @@ try {
   else if (positional[0] === 'fog') await fogs();
   else if (positional[0] === 'swell') console.log((await ask(['swell', positional[1] ?? 'crossing', number('--minutes') ?? 60, number('--step') ?? 1, ...given].map(String))).trimEnd());
   else if (positional[0] === 'script') await script();
+  else if (positional[0] === 'lane') console.log((await ask(['lane', number('--hours') ?? 100, ...given].map(String))).trimEnd());
   else if (positional[0] === 'kept') await writeKept();
   else {
     if (place === 'here' && source !== 'editor') throw new core.CoreError('here is the camera: only the Editor in Play mode knows it');

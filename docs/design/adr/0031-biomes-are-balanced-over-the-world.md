@@ -14,4 +14,4 @@
 - **Reopen if:** a biome's islands end up in a climate that doesn't suit it (raise the power); the shares should
   follow the song or a region rather than the whole world.
 - **Built by:** `Scripts/IslandMaker/BiomeChoice.cs`, `IslandRecipe.ClimateOf`, `Biome.share`;
-  `core/Tests/BiomeBalanceTests.cs`.
+  `core/Tests.Islandmaker/BiomeBalanceTests.cs`.

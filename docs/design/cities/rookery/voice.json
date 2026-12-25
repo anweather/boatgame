@@ -1,0 +1,214 @@
+{
+  "theme": "rookery",
+  "name": "the cliff city of the birds",
+  "rhythm": "The terse: one to three words at a time, shouted over the birds and the wind, then silence; the hands say the rest. A long sentence means something is wrong.",
+  "murmur": { "syllable": 0.16, "spread": 0.1, "wordGap": 0.15, "sentenceGap": 1.5, "before": 0, "pitch": 3, "fall": -2, "question": 1, "loud": 0.9, "second": 1, "lead": 0, "leadGap": 0, "afterNumber": 0, "stress": "first" },
+  "greetings": ["Up.", "Down.", "Rope?", "Ship.", "Dusk."],
+  "leaveTakings": ["Rope.", "Dusk.", "Hold.", "Good rope."],
+  "yes": ["Sound.", "Holds.", "(a thumb pressed down on the other fist)"],
+  "no": ["Frayed.", "No rope.", "(a flat hand cutting sideways)"],
+  "thanks": ["Good rope.", "Sound rope.", "(two fingers to the brow, pointed up at the birds)"],
+  "oaths": ["On my rope.", "Dusk sees it.", "On the white."],
+  "sayings": [
+    "Test the rail.",
+    "Rope first.",
+    "Every bird comes home.",
+    "White on the rock, bread on the table.",
+    "One egg in five.",
+    "Low door, warm bed.",
+    "The skua eats first.",
+    "Nothing falls up.",
+    "Ask the windlass.",
+    "Flat to the rock.",
+    "A ship brings rats.",
+    "Shout once.",
+    "Short rope, short life."
+  ],
+  "ownWords": [
+    { "word": "the white", "meaning": "the drop below the face" },
+    { "word": "went to the birds", "meaning": "fell; died by falling" },
+    { "word": "the shadow", "meaning": "the roc, never named" },
+    { "word": "the count-back", "meaning": "the first dusk of the laying season, watched by all" },
+    { "word": "sound", "meaning": "yes; true; safe" },
+    { "word": "frayed", "meaning": "no; untrue; unsafe" },
+    { "word": "a basket", "meaning": "one ride of the lift; a load of anything" },
+    { "word": "flat people", "meaning": "people of the other cities, who live on level ground" },
+    { "word": "ledge-born", "meaning": "born in the city" },
+    { "word": "the stink", "meaning": "the guano store's end of the face; downwind" },
+    { "word": "the gallery above", "meaning": "anyone richer than you" },
+    { "word": "crust", "meaning": "guano as it is dug, before it is sacked" }
+  ],
+  "tics": [
+    "touches the nearest rope, rail or post before answering",
+    "points with the chin, never a hand",
+    "the knot sign (a thumb pressed on the other fist) for yes and for a deal",
+    "looks up mid-word when a bird's shadow crosses",
+    "answers only the question asked",
+    "shouts the first word even indoors, then mutters",
+    "children click like puffins to call each other"
+  ],
+  "landmarks": ["the stair and its turns", "the galleries, counted up from the quay", "the lifts, by their gallery", "the gannet hall at the top", "the egg market at the foot", "the stink (the guano store)", "the sky burial ledge", "the turf on top"],
+  "neverSaid": ["the word for falling", "the drop", "the roc's name", "careful", "a long goodbye"],
+  "talk": {
+    "token": "a tied egg-net",
+    "nod": "a thumb up, toward the gallery above",
+    "jobs": {
+      "Fisher": "netter",
+      "Grower": "turf-cutter",
+      "Weaver": "net-knotter",
+      "Boatwright": "boat-lowerer",
+      "Gatherer": "egger",
+      "Cook": "cook",
+      "Elder": "rope-reader",
+      "Child": "basket child"
+    },
+    "places": {
+      "market": "egg market",
+      "quay": "the foot",
+      "great": "gannet hall",
+      "yard": "slip",
+      "well": "cistern",
+      "gate": "the lift",
+      "inn": "the inn",
+      "sacred": "the ledge"
+    },
+    "toward": {
+      "up": "up",
+      "down": "down",
+      "along": "along"
+    },
+    "left": "left",
+    "right": "right",
+    "sides": "hand",
+    "whereILive": [
+      "{street}. {quarter}.",
+      "{quarter}."
+    ],
+    "leg": "{toward} {street}, {mark}",
+    "legEnd": "{toward} {street}",
+    "then": ", ",
+    "arrive": [
+      "{side}.",
+      "Your {side}."
+    ],
+    "askAgain": "Ask at {mark}.",
+    "here": [
+      "Here."
+    ],
+    "wayFar": [
+      "{place}. {bearing}.",
+      "{bearing}. {time}."
+    ],
+    "shore": "{W}. {T}.",
+    "shoreWaits": "Dark now. By day, {w}: {t}.",
+    "shoreEcho": "Far. Good.",
+    "unknown": [
+      "Not mine. Ask down."
+    ],
+    "weather": {
+      "fair": [
+        "Clear."
+      ],
+      "windRising": [
+        "Wind. Tie twice."
+      ],
+      "storm": [
+        "Storm. Stay in."
+      ],
+      "fog": [
+        "Fog. Stay near."
+      ],
+      "calm": [
+        "Flat calm."
+      ],
+      "rain": [
+        "Wet rock."
+      ]
+    },
+    "ask": [
+      "{want}, {by}. {pays}.",
+      "{want}, {by}. {pays}."
+    ],
+    "by": {
+      "noon": "by noon",
+      "dusk": "by dusk",
+      "market": "before market",
+      "days": "in {n} days",
+      "none": "when you can",
+      "soon": "now"
+    },
+    "taken": [
+      "Sound."
+    ],
+    "refused": [
+      "No rope."
+    ],
+    "done": [
+      "{thanks} {pays}."
+    ],
+    "heard": {
+      "short": [
+        "{place}. No {good}."
+      ],
+      "plenty": [
+        "{place}. {good}, plenty."
+      ]
+    },
+    "never": [
+      "falling",
+      "fall",
+      "drop",
+      "careful"
+    ]
+  },
+  "days": {
+    "cares": ["the birds coming back", "rope", "the rails tested", "every egg counted", "a good year by the flight", "the lift kept"],
+    "trades": {
+      "Fisher": ["netter@quay"],
+      "Grower": ["turf-cutter@fields", "egg-seller@market"],
+      "Weaver": ["net-knotter@net loft", "down-sorter@gannet hall|great"],
+      "Boatwright": ["boat-lowerer@cave slip|yard", "lift-keeper@rope lift house"],
+      "Gatherer": ["egger@egg cellar", "guano digger@guano store"],
+      "Cook": ["cook@inn|market"],
+      "Elder": ["rope-reader@rope lift house|great"],
+      "Child": ["basket child"]
+    },
+    "reasons": {
+      "fire": ["Lamp lit. Ledge talk."],
+      "asleep": ["Dark. Sleep."],
+      "home": ["Home. Eat."],
+      "work": ["Work. Caves."],
+      "market": ["Eggs. Market."],
+      "well": ["Cistern. Water."],
+      "great": ["Gannet hall."],
+      "gather": ["Inn. One cup."],
+      "rest": ["Rest."],
+      "watch": ["Watch. All night."],
+      "shelter": ["Rain. In."],
+      "storm": ["Storm. Boats in."],
+      "play": ["Ledge. Not the rail."],
+      "errand": ["Water. Cistern."],
+      "hold": ["Hold."],
+      "visit": ["{name}. Owes me."],
+      "hungry": ["No eggs. Hungry."],
+      "short": ["No {good}."],
+      "owed": ["{name} owes."],
+      "worried": ["Skuas. Kids in."],
+      "birds": ["Dusk. Every bird home."]
+    },
+    "work": {
+      "egg-seller": ["Fresh eggs. Sold."],
+      "netter": ["Nets. Low water."],
+      "turf-cutter": ["Turf. For the lips."],
+      "net-knotter": ["Knots. Tight."],
+      "down-sorter": ["Down. Softest first."],
+      "boat-lowerer": ["Boat down. Rope first."],
+      "lift-keeper": ["Lift. Rope checked."],
+      "egger": ["Eggs. One in five."],
+      "guano digger": ["Guano. Sacks."],
+      "cook": ["Pot. Eggs."],
+      "rope-reader": ["Rope. Every strand."],
+      "innkeeper": ["Cups. Lamps."]
+    }
+  }
+}

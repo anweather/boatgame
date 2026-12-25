@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>games</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="boatplan" Why="land's LooseGrips.cs uses Grips.cs" />
+    <BoatModule Include="games;world" />
+    <BoatModule Include="landplan" Why="land's CanoeBuild.cs uses IslandPlan.cs" />
+    <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />
+    <BoatModule Include="far" Why="landplan's BeachPlants.cs uses Reach.cs" />
+    <BoatModule Include="sky" Why="landplan's IslandPlan.cs uses WeatherCells.cs" />
+    <BoatModule Include="look" Why="land's ThatchShape.cs uses ForestShapes.cs" />
+    <BoatModule Include="land" Why="the test file SandcastleContestTests.cs uses SandcastleBook.cs" />
+    <Compile Include="../Tests/VillageRounds.cs" Link="Tests/%(Filename)%(Extension)" />
+    <BoatModule Include="air" Why="far's Reach.cs uses Air.cs" />
+    <BoatModule Include="materials" Why="land's DockDeck.cs uses PlankStrips.cs" />
+    <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+    <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
+    <BoatModule Include="kit" Why="the land's HomePlaceRecipes.cs lays the home island's places in the building kit's shapes (#1555)" />
+    <BoatModule Include="citykindfaces" Why="the kit's KitRecipe.cs names BuildingRole" />
+  </ItemGroup>
+</Project>

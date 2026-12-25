@@ -290,7 +290,7 @@ public static class Views
 
     public static bool AcrossTheSea(float eye, float top, float metres, float worldRadius) => metres <= Mathf.Sqrt(2f * worldRadius * Mathf.Max(eye, 0f)) + Mathf.Sqrt(2f * worldRadius * Mathf.Max(top, 0f));
 
-    static int WantOf(SiteSize size) => size == SiteSize.Tiny ? 1 : size == SiteSize.Small ? 2 : size == SiteSize.Medium ? 3 : 4;
+    static int WantOf(SiteSize size) => size == SiteSize.Tiny ? 1 : size == SiteSize.Small ? 2 : size == SiteSize.Medium ? 3 : size == SiteSize.Large ? 4 : size == SiteSize.Broad ? 6 : 8;
 
     static void Add(IslandViews views, Sight s, Vantage v = null)
     {
@@ -315,7 +315,7 @@ public static class Views
         {
             g.shore[c] = d.heights[c] <= 0f ? 0f : float.MaxValue;
             if (d.heights[c] <= 0f) queue.Enqueue(c);
-            if (d.heights[c] > g.highest)
+            if (d.heights[c] > g.highest && d.grounds[c] != IslandGround.Lake)
             {
                 g.highest = d.heights[c];
                 g.top = c;
@@ -391,12 +391,13 @@ public static class Views
         }
     }
 
-    static bool Walked(Ground g, Sight s)
+    static bool Walked(Ground g, Sight s) => s.type.place == SightPlace.Sky || Walked(g, s.type, s.at);
+
+    static bool Walked(Ground g, SightType t, Vector2 at)
     {
-        if (s.type.place == SightPlace.Sky) return true;
-        float within = Mathf.Max(OnWay, s.type.size * 0.5f + 4f);
+        float within = Mathf.Max(OnWay, t.size * 0.5f + 4f);
         foreach (var q in g.wayPoints)
-            if ((new Vector2(q.x, q.z) - s.at).sqrMagnitude < within * within) return true;
+            if ((new Vector2(q.x, q.z) - at).sqrMagnitude < within * within) return true;
         return false;
     }
 
@@ -414,6 +415,7 @@ public static class Views
         if (i < 2 || j < 2 || i >= n - 2 || j >= n - 2) return false;
         float h = d.heights[c], s = g.slope[c], shore = g.shore[c];
         float ring = (d.heights[c + 2] + d.heights[c - 2] + d.heights[c + 2 * n] + d.heights[c - 2 * n]) * 0.25f;
+        if (h > 0f && d.grounds[c] == IslandGround.Lake) return place == SightPlace.Lake;
         switch (place)
         {
             case SightPlace.Summit: return h >= g.highest * 0.95f;
@@ -442,8 +444,9 @@ public static class Views
         return false;
     }
 
-    static bool Clear(IslandSites sites, IslandViews views, Vector2 p)
+    static bool Clear(IslandShape shape, IslandSites sites, IslandViews views, Vector2 p)
     {
+        if (shape.kept != null && shape.kept.Holds(p)) return false;
         foreach (var s in views.sights)
             if ((s.at - p).magnitude < Apart) return false;
         foreach (var s in sites.sites)
@@ -466,16 +469,21 @@ public static class Views
         if (t.place == SightPlace.Sky) return Sky(shape, g, views, t, seed);
         var d = g.draft;
         int n = d.cells;
-        var spots = new List<(float, int)>();
-        for (int c = 0; c < n * n; c++)
-            if (Fits(g, shape, t.place, c) && Clear(sites, views, d.At(c % n, c / n))) spots.Add((Seeded.Plan(seed + c, 1500), c));
-        spots.Sort((a, b) => a.Item1.CompareTo(b.Item1));
+        var spots = new List<(float key, Vector2 at, float height)>();
+        if (t.id == SightTypes.Spring && sites.grant != SiteGrant.City)
+        {
+            foreach (var at in shape.Water.Springs(shape))
+                if (Clear(shape, sites, views, at)) spots.Add((spots.Count, at, shape.Height(at)));
+        }
+        else
+            for (int c = 0; c < n * n; c++)
+                if (Fits(g, shape, t.place, c) && Clear(shape, sites, views, d.At(c % n, c / n))) spots.Add((Seeded.Plan(seed + c, 1500), d.At(c % n, c / n), d.heights[c]));
+        spots.Sort((a, b) => a.key.CompareTo(b.key));
         int tried = 0;
-        foreach (var (_, c) in spots)
+        foreach (var (_, at, height) in spots)
         {
             if (tried++ >= Tries) break;
-            var at = d.At(c % n, c / n);
-            var top = Top(t, at, d.heights[c]);
+            var top = Top(t, at, height);
             var v = Best(shape, g, views, t, top);
             if (v != null) return new Sight { type = t, at = at, top = top, vantage = v };
         }
@@ -572,7 +580,7 @@ public static class Views
                     {
                         int c = j * n + i;
                         float h = d.heights[c];
-                        if (h <= 1f) continue;
+                        if (h <= 1f || d.grounds[c] == IslandGround.Lake) continue;
                         var at = d.At(i, j);
                         if (!any)
                         {
@@ -655,12 +663,14 @@ public static class Views
             if (t.teaser || t.place == SightPlace.Sky || t.place == SightPlace.GorgeFalls || t.place == SightPlace.GorgeWall || t.biomes.Length == 0 || !t.Suits(biome, shape.recipe.strangeness)) continue;
             if (views.sights.Exists(x => x.type == t)) continue;
             float size = Mathf.Max(t.size, 4f), least = Mathf.Max(40f, size * 0.6f), most = Mathf.Min(size / Mathf.Tan(SmallestDegrees * Mathf.Deg2Rad), 1500f);
-            for (int c = 0; c < n * n; c++)
+            bool spring = t.id == SightTypes.Spring && sites.grant != SiteGrant.City;
+            var rise = spring ? shape.Water.Springs(shape) : null;
+            for (int c = 0; c < (spring ? rise.Count : n * n); c++)
             {
-                var at = d.At(c % n, c / n);
+                var at = spring ? rise[c] : d.At(c % n, c / n);
                 float dist = (at - v.At).magnitude;
-                if (dist < least || dist > most || !Fits(g, shape, t.place, c) || !Clear(sites, views, at) || Near(g, at)) continue;
-                var top = Top(t, at, d.heights[c]);
+                if (dist < least || dist > most || (!spring && !Fits(g, shape, t.place, c)) || !Clear(shape, sites, views, at) || Walked(g, t, at)) continue;
+                var top = Top(t, at, spring ? shape.Height(at) : d.heights[c]);
                 if (!LooksDown(t, v.eye, top) || !g.Sees(v.eye, top) || !g.Exactly(shape, v.eye, top)) continue;
                 return new Sight { type = t, at = at, top = top, approach = ApproachKind.Wild };
             }

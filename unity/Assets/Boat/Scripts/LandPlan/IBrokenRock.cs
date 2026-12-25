@@ -1,0 +1,77 @@
+// What raising, streaming and drawing ask of a broken rock (#1660), whichever it is: an island's cliffs laid from walls (IslandCliffs) or the Evening Door's ring read from its file (DoorCliffs). Its chunks and each one as drawn and as met; what is solid whether or not anyone is near; which squares of the island's grid it takes the place of; where its top is, and where a plant that stood on ground it changed stands now.
+using System.Collections.Generic;
+using UnityEngine;
+
+public interface IBrokenRock
+{
+    RockChunks Chunks { get; }
+    CliffPiece Piece(CliffKey key, out CliffSolid solid);
+    IReadOnlyList<(CliffKey key, CliffSolid solid)> Standing();
+    LooseStones Stones { get; }
+    IReadOnlyList<FreshScar> Scars { get; }
+    bool Hole(int i, int j);
+    bool InHole(float x, float z);
+    bool Changed(float x, float z);
+    float Drawn(float x, float z);
+    float TopAt(float x, float z, float from = float.MaxValue);
+    float StandsAt(float x, float z);
+    bool Seated(ref Vector3 at);
+}
+
+public sealed class IslandCliffs : IBrokenRock
+{
+    public const float FlatEnough = 0.45f, Rough = 0.4f;
+
+    static readonly (CliffKey, CliffSolid)[] None = new (CliffKey, CliffSolid)[0];
+
+    public readonly BrokenCliffs cliffs;
+    public readonly CliffOpen open;
+
+    public IslandCliffs(BrokenCliffs cliffs)
+    {
+        this.cliffs = cliffs;
+        open = new CliffOpen(cliffs);
+        Chunks = new CliffChunks(cliffs);
+    }
+
+    public RockChunks Chunks { get; }
+
+    public CliffPiece Piece(CliffKey key, out CliffSolid solid)
+    {
+        var skin = CliffPiece.Skin(cliffs, key, out int raw);
+        solid = key.level is CliffKey.Feet or CliffKey.Near ? CliffSolid.Of(cliffs, key, skin.at, skin.tris) : null;
+        var piece = CliffPiece.Made(cliffs, open, key, skin, raw);
+        if (key.level == CliffKey.Coarsest) piece.core = CliffPiece.Core(cliffs, skin.at, skin.tris);
+        return piece;
+    }
+
+    public IReadOnlyList<(CliffKey key, CliffSolid solid)> Standing() => None;
+
+    public LooseStones Stones => null;
+
+    public IReadOnlyList<FreshScar> Scars => cliffs.scars.all;
+
+    public bool Hole(int i, int j) => cliffs.hole[j * (cliffs.n - 1) + i];
+
+    public bool InHole(float x, float z) => cliffs.InHole(x, z);
+
+    public bool Changed(float x, float z) => cliffs.Changed(x, z);
+
+    public float Drawn(float x, float z) => cliffs.Drawn(x, z);
+
+    public float TopAt(float x, float z, float from = float.MaxValue) => from == float.MaxValue ? cliffs.TopAt(x, z) : cliffs.TopAt(x, z, from);
+
+    public float StandsAt(float x, float z) => cliffs.TopAt(x, z);
+
+    public bool Seated(ref Vector3 at)
+    {
+        if (cliffs.scars.Heaped(at.x, at.z) || cliffs.scars.Cut(at)) return false;
+        if (!cliffs.InHole(at.x, at.z)) return true;
+        float up = cliffs.TopAt(at.x, at.z), by = up - cliffs.Drawn(at.x, at.z);
+        if (Mathf.Abs(by) < BrokenCliffs.ChangedBy) return true;
+        for (int k = 0; k < 4; k++)
+            if (Mathf.Abs(cliffs.TopAt(at.x + (k == 0 ? FlatEnough : k == 1 ? -FlatEnough : 0f), at.z + (k == 2 ? FlatEnough : k == 3 ? -FlatEnough : 0f)) - up) > Rough) return false;
+        at.y += by;
+        return true;
+    }
+}

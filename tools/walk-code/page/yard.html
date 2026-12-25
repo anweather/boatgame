@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The yard: one's own body</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#b9cbd6;font:15px/1.4 system-ui,sans-serif;color:#1d2a30}
+canvas{width:100%;height:100%;display:block}
+#told{position:fixed;left:14px;bottom:12px;background:#fffc;padding:8px 12px;border-radius:6px;max-width:34em}
+#told label{display:block;margin-top:4px}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="told">W A S D walks, Shift runs, Space jumps, C sits and lies down; click to look round. Look down and jump off the quay to go in head first; swim at the raft to climb it.
+<label><input type="checkbox" id="today"> by the game's numbers of today (BodyNumbers), not the felt ones (BodyFelt)</label>
+<label>the raft tips <input type="range" id="tips" min="0" max="50" value="5"></label></div>
+<script type="module" src="yard-page.js"></script>
+</body>
+</html>

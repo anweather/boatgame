@@ -1,62 +1,37 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public sealed class RaisedIsland
+public sealed partial class RaisedIsland
 {
-    public readonly IslandPlan plan;
-    public readonly int worldSeed;
     public Islands owner;
-
-    public int n;
-    public float step;
-    public float[] heights;
-    public Vector3[] verts, normals;
-    public Color[] colors;
-    public Color32[] colorBytes;
-    public Vector4[] looks;
-    public GroundLayers.Map layers;
-    public PalmPlan.ShadeMap shade;
-    public readonly List<Vector2> standing = new();
-
-    public Task making, baking;
     public GameObject root;
     public Renderer ground;
     public MeshCollider collider;
+    public readonly HashSet<MeshCollider> colliders = new();
     public bool solid;
     public int collided;
     public readonly List<Renderer> near = new(), far = new();
-    public readonly MaterialPropertyBlock shading = new();
+    MaterialPropertyBlock shading;
+    public MaterialPropertyBlock Shading => shading ??= new();
     public readonly List<IslandLods> lods = new();
     public Renderer[] parts;
-    public bool shown = true;
-    public IEnumerator later, raising;
+    public bool shown = true, comesUnseen;
+    public IEnumerator later, raising, colliding;
 
-    readonly Dictionary<System.Type, object> state = new();
+    public int WorkDone => madeSteps.Count + raisedSteps + collided;
+    public static int WorkInAll => RaisingStep.ByMake.Length + 2 * RaisingStep.ByRaise.Length;
 
-    public RaisedIsland(IslandPlan plan, int worldSeed)
-    {
-        this.plan = plan;
-        this.worldSeed = worldSeed;
-    }
-
-    public T Of<T>() where T : class, new()
-    {
-        if (!state.TryGetValue(typeof(T), out var o)) state[typeof(T)] = o = new T();
-        return (T)o;
-    }
-
-    public Vector3 Centre => new(plan.centre.x, 0f, plan.centre.y);
-
-    public static Mesh MakeMesh(string name, Vector3[] verts, Vector3[] normals, Color[] colors, int[] tris, Vector4[] looks = null)
+    public static Mesh MakeMesh(string name, Vector3[] verts, Vector3[] normals, Color[] colors, int[] tris, Vector4[] looks = null, Vector4[] overs = null, Vector4[] lichens = null)
     {
         var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
         mesh.SetVertices(verts);
         mesh.SetNormals(normals);
         mesh.SetColors(colors);
         if (looks != null) mesh.SetUVs(1, looks);
+        if (overs != null) mesh.SetUVs(2, overs);
+        if (lichens != null) mesh.SetUVs(3, lichens);
         const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers;
         mesh.SetIndexBufferParams(tris.Length, IndexFormat.UInt32);
         mesh.SetIndexBufferData(tris, 0, 0, tris.Length, quick | MeshUpdateFlags.DontRecalculateBounds);
@@ -91,6 +66,15 @@ public sealed class IslandLods
     public LODGroup group;
     public Renderer[] near, far;
     public float size, nearTo, farTo;
+    public bool sized, nearAsSeen;
 
-    public void Set(float fieldOfView) => group.SetLODs(new[] { new LOD(Reach.Share(size, nearTo, fieldOfView), near), new LOD(Reach.Share(size, farTo, fieldOfView), far) });
+    public void Set(float fieldOfView) => Set(fieldOfView, QualitySettings.lodBias);
+
+    public void Set(float fieldOfView, float bias)
+    {
+        float farShare = Reach.Share(size, farTo, fieldOfView);
+        float nearShare = nearAsSeen ? Mathf.Max(SmallLevels.Share(size, nearTo, fieldOfView, bias), farShare / SmallLevels.Below) : Reach.Share(size, nearTo, fieldOfView);
+        group.SetLODs(new[] { new LOD(nearShare, near), new LOD(farShare, far) });
+        if (sized) group.size = size;
+    }
 }

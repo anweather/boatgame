@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>boats</TestModule>
+    <BoatFixturesAtOnce>true</BoatFixturesAtOnce>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="boatplan" />
+    <BoatModule Include="boats;world;landplan;far;sky;sea;look;land;air" />
+    <BoatModule Include="player" Why="the test file HullWindTests.cs uses QuickRun.cs" />
+    <BoatModule Include="patches" />
+    <BoatModule Include="strike" Why="the test file MeteorHolesTests.cs strikes the ship's real patches with StrikeRules.cs" />
+    <BoatModule Include="meteor" Why="the test file MeteorHolesTests.cs lays the strike on them with StrikePatches.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Tests/PlainBody.cs" Link="Tests/%(Filename)%(Extension)" />
+    <Compile Include="SailAsBefore.cs" />
+    <Compile Include="../Tests/SideBySide.cs" Link="Tests/%(Filename)%(Extension)" />
+    <BoatModule Include="kit" />
+    <BoatModule Include="citykindfaces" Why="the kit names the city kind's BuildingRole (KitRecipe.cs), and the boats draw with the kit's parts (R41)" />
+    <BoatModule Include="materials" />
+    <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+    <BoatModule Include="ice" />
+    <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
+    <BoatModule Include="people" Why="the players' bodies are people: PlayerFigures.cs uses PeopleRows.cs (#149)" />
+  </ItemGroup>
+</Project>

@@ -26,7 +26,7 @@ public static partial class QuickRun
     public sealed class Trip
     {
         public bool arrived;
-        public float time, went, wayMeant, tilt, low, high, signFrom = -1f, struckFrom = -1f, brokeFrom = -1f;
+        public float time, went, wayMeant, tilt, low, high, signFrom = -1f, struckFrom = -1f, brokeFrom = -1f, mostStrain;
         public double brokeInto = double.NaN, rowedFor = double.NaN;
         public string line;
     }
@@ -64,7 +64,7 @@ public static partial class QuickRun
     static SeaWeather Swell(double world)
     {
         var pace = PaceSettings.Default;
-        return SeaWaves.WithFarSwell(default, Seed, pace.Weather(world), pace[SeaWaves.SwellStrength]);
+        return SeaWaves.WithFarSwell(default, Seed, pace.Weather(world), pace[Storms.SwellStrength]);
     }
 
     static OpenSea SeaOf(SeaWeather w)
@@ -82,7 +82,20 @@ public static partial class QuickRun
 
     static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
-    public static Trip FirstTrip()
+    public static SeaWeather FirstTripWind(double world, double strikes)
+    {
+        var weather = Swell(world);
+        weather.windToward = IslandPlan.Wreck(Seed).villageWay.normalized;
+        weather.gusts = 0.15f;
+        weather.still = 0f;
+        weather.seaBelow = 0f;
+        weather.windStrength = FirstTripStrength(world, strikes);
+        return weather;
+    }
+
+    static float FirstTripStrength(double world, double strikes) => StartingWind.Strength(world, strikes, IslandPlan.BreezeStrength, StartingWind.GustStrength, StartingWind.GustLeaves, true);
+
+    public static Trip FirstTrip(float sailSet = 1f, int gustsSeed = Seed)
     {
         var wreck = IslandPlan.Wreck(Seed);
         var home = IslandPlan.Home(Seed);
@@ -90,12 +103,7 @@ public static partial class QuickRun
         var dockHead = new Vector3(home.DockHead.x, 0f, home.DockHead.y);
         var site = new Vector3(wreck.dockFrom.x, 0.02f, wreck.dockFrom.y);
 
-        var weather = Swell(TourClock);
-        weather.windStrength = IslandPlan.BreezeStrength;
-        weather.windToward = wreck.villageWay.normalized;
-        weather.gusts = 0.15f;
-        weather.still = 0f;
-        weather.seaBelow = 0f;
+        var weather = FirstTripWind(TourClock, double.NaN);
         var sea = SeaOf(weather);
         sea.waves.Advance(TourClock);
         site.y = sea.waves.Sample(new Vector2(site.x, site.z)).height + 0.15f;
@@ -103,7 +111,7 @@ public static partial class QuickRun
         var boat = Raft(sea, site, Yaw(wreckWay), out _);
         boat.body.position = site;
         boat.time = TourClock;
-        boat.step.Sail.set = 1f;
+        boat.step.Sail.set = sailSet;
 
         var gusts = new WindGusts();
         double strikes = double.NaN;
@@ -111,7 +119,7 @@ public static partial class QuickRun
         var felt = weather;
         boat.windAt = p =>
         {
-            gusts.Set(Seed, boat.time);
+            gusts.Set(gustsSeed, boat.time);
             return felt.Wind * gusts.At(p, felt.gusts);
         };
 
@@ -143,7 +151,7 @@ public static partial class QuickRun
                 r.brokeFrom = dock;
                 r.brokeInto = world - TourClock;
             }
-            felt.windStrength = StartingWind.Strength(world, strikes, IslandPlan.BreezeStrength, StartingWind.GustStrength, StartingWind.GustLeaves, true);
+            felt.windStrength = FirstTripStrength(world, strikes);
             if (boat.step.MastBroken) boat.row = 1f;
 
             Helm(boat, dockHead, ref track);
@@ -152,6 +160,7 @@ public static partial class QuickRun
 
             p = boat.body.position;
             r.tilt = Mathf.Max(r.tilt, Tipped(boat.body));
+            r.mostStrain = Mathf.Max(r.mostStrain, boat.step.MastStrain);
             r.low = Mathf.Min(r.low, p.y);
             r.high = Mathf.Max(r.high, p.y);
             if (Flat(p, dockHead) <= 10f)
@@ -351,23 +360,45 @@ public static partial class QuickRun
     public static BoatDesign ShipOf247 => new()
     {
         name = "Ship (B247)",
-        length = 20f, beam = 5.5f, depth = 1.25f,
-        sectionSquareness = 2.6f, endSharpness = 1.5f, sheer = 0.2f, keelDepth = 1.3f, keelLength = 0.8f,
-        mass = 14000f, centreOfMassHeight = 0.05f,
+        length = 20f,
+        beam = 5.5f,
+        depth = 1.25f,
+        sectionSquareness = 2.6f,
+        endSharpness = 1.5f,
+        sheer = 0.2f,
+        keelDepth = 1.3f,
+        keelLength = 0.8f,
+        mass = 14000f,
+        centreOfMassHeight = 0.05f,
         slips = 0.1f,
-        rowers = 4, pushPerRower = 160f, strokeSpeed = 3.6f, strokePeriod = 2.2f,
+        rowers = 4,
+        pushPerRower = 160f,
+        strokeSpeed = 3.6f,
+        strokePeriod = 2.2f,
         rudderArea = 1.6f,
-        sailArea = 300f, sailHeight = 6f, mastForward = 0.5f, squareSail = true,
-        masts = 3, mastSpread = 6f, planingDrag = 0.008f, deckBelow = 0.45f,
+        sailArea = 300f,
+        sailHeight = 6f,
+        mastForward = 0.5f,
+        squareSail = true,
+        masts = 3,
+        mastSpread = 6f,
+        planingDrag = 0.008f,
+        deckBelow = 0.45f,
     };
 
     public const float ShipMeasured = 300f, PlanSettle = 600f, PlanMeasured = 900f;
     public static readonly double[] PlanStarts = { 0, 1000, 2000 };
 
-    public static (float knots, float least, float most, float wheel, string line) ShipAtThePlansSpeed(BoatDesign d, int course)
+    public static (float knots, float least, float most, float wheel, string line) ShipAtThePlansSpeed(BoatDesign d, int course, IEnumerable<(float mass, Vector3 at)> passengers = null)
     {
+        var starts = new System.Threading.Tasks.Task<ShipWay>[PlanStarts.Length];
+        for (int k = 0; k < starts.Length; k++)
+        {
+            double at = PlanStarts[k];
+            starts[k] = System.Threading.Tasks.Task.Factory.StartNew(() => ShipSailed(d, course, 2f, PlanSettle + PlanMeasured, true, PlanMeasured, at, passengers), System.Threading.Tasks.TaskCreationOptions.LongRunning);
+        }
         var ways = new List<ShipWay>();
-        foreach (var at in PlanStarts) ways.Add(ShipSailed(d, course, 2f, PlanSettle + PlanMeasured, true, PlanMeasured, at));
+        foreach (var start in starts) ways.Add(start.Result);
         float sum = 0f, least = float.MaxValue, most = 0f;
         foreach (var w in ways)
         {
@@ -399,7 +430,7 @@ public static partial class QuickRun
         return ship;
     }
 
-    public static ShipWay ShipSailed(BoatDesign d, int course, float wind = 2f, float seconds = 600f, bool held = false, float measured = ShipMeasured, double startAt = 0)
+    public static ShipWay ShipSailed(BoatDesign d, int course, float wind = 2f, float seconds = 600f, bool held = false, float measured = ShipMeasured, double startAt = 0, IEnumerable<(float mass, Vector3 at)> passengers = null, System.Action<CoreBoat> felt = null)
     {
         var (name, off) = ShipCourses[course];
         SwellSaid(out var w);
@@ -410,6 +441,7 @@ public static partial class QuickRun
         var from = new Vector3(0f, 0f, -1f);
         var want = Quaternion.Euler(0f, off, 0f) * from;
         var ship = ShipAfloat(d, sea, Yaw(want));
+        if (passengers != null) ship.passengers.AddRange(passengers);
         ship.time = TourClock + startAt;
         ship.wind = w.Wind;
         ship.step.SetAll(1f);
@@ -441,6 +473,7 @@ public static partial class QuickRun
             foreach (var sail in ship.step.Sails) sail.sheet = Mathf.MoveTowards(sail.sheet, sail.BestSheet(), 40f * Dt);
             ship.bailing = ship.step.Bilge.Fill > 0.01f ? 2 : 0;
             ship.Tick(Dt);
+            felt?.Invoke(ship);
             if (i == settled) start = ship.body.position;
             if (i < settled) continue;
             n++;
@@ -454,11 +487,14 @@ public static partial class QuickRun
         float time = (steps - settled) * Dt;
         var r = new ShipWay
         {
-            design = d.name, course = name, off = off,
+            design = d.name,
+            course = name,
+            off = off,
             knots = moved.magnitude / time * 1.94384f,
             heel = (float)(heel / n),
             leeway = Mathf.Abs(Vector3.SignedAngle(heading, moved, Vector3.up)),
-            water = water, strain = strain,
+            water = water,
+            strain = strain,
         };
         r.line = string.Format(Inv, "{10} {0} {1} ({2:0} degrees off a wind level {3:0.0}, {4:0} m/s){11}: {5:0.0} knots, heeled {6:0.0} deg, leeway {7:0} deg, at most {8:P0} water, the mast's strain {9:P0}",
             d.name, name, off, wind, w.WindSpeed, r.knots, r.heel, r.leeway, r.water, r.strain, held ? "B270" : "B260", held ? string.Format(Inv, ", the wheel held at {0:+0.0;-0.0;0.0} degrees for the last {1}", helm / helmed, measured == 300f ? "5 minutes" : string.Format(Inv, "{0:0} s", measured)) : "");
@@ -468,7 +504,7 @@ public static partial class QuickRun
     public static readonly float[] HoldOffs = { 40f, 90f, 135f, 180f };
     public static readonly string[] HoldSets = { "m", "f", "a", "mf", "ma", "fa", "mfa" };
     public static readonly float[] SwellOffs = { 0f, 45f, 90f, 135f, 180f };
-    public const float HoldSettle = 240f, HoldFree = 300f, HoldWindow = 60f, HoldSmooth = 20f, HoldSwell = 1f, TurnWind = 2f, TurnSet = 0.339f;
+    public const float HoldSettle = 240f, HoldFree = 300f, HoldWindow = 60f, HoldSmooth = 20f, HoldSwell = 1f, TurnWind = 2f, TurnSet = 0.342f;
 
     public sealed class Hold
     {
@@ -709,6 +745,10 @@ public static partial class QuickRun
 
     static OpenSea CalmSea() => new OpenSea(new SeaWaves());
 
+    public static readonly int ShipCrew = ShipPlan.RowingPlaces.Length;
+
+    static string AtTheOars(int players) => players == ShipCrew ? $"her crew of {ShipCrew} at her rowing places" : players == 1 ? "one player" : players + " players";
+
     static (CoreBoat ship, List<Rower> rowers) Manned(BoatDesign d, OpenSea sea, float yaw, int players)
     {
         var ship = ShipAfloat(d, sea, yaw);
@@ -739,15 +779,17 @@ public static partial class QuickRun
         return v.magnitude * 1.94384f;
     }
 
+    static System.Action SteeredByHelm(CoreBoat ship, Vector3 want, System.Action each) => () =>
+    {
+        each?.Invoke();
+        var fwd = Vector3.ProjectOnPlane(ship.body.Forward, Vector3.up).normalized;
+        float error = Vector3.SignedAngle(fwd, want, Vector3.up);
+        ship.steer = Mathf.Clamp(error / 25f - ship.body.angularVelocity.y * Mathf.Rad2Deg / 40f, -1f, 1f);
+    };
+
     static float RowAlong(CoreBoat ship, Vector3 want, float settle, float measured, System.Action each = null)
     {
-        void Helm()
-        {
-            each?.Invoke();
-            var fwd = Vector3.ProjectOnPlane(ship.body.Forward, Vector3.up).normalized;
-            float error = Vector3.SignedAngle(fwd, want, Vector3.up);
-            ship.steer = Mathf.Clamp(error / 25f - ship.body.angularVelocity.y * Mathf.Rad2Deg / 40f, -1f, 1f);
-        }
+        var Helm = SteeredByHelm(ship, want, each);
         Run(ship, settle, Helm);
         var from = ship.body.position;
         Run(ship, measured, Helm);
@@ -756,12 +798,26 @@ public static partial class QuickRun
         return Vector3.Dot(moved, want) / measured * 1.94384f;
     }
 
+    public static Rowed RowedInACalm(BoatDesign d)
+    {
+        var boat = new CoreBoat(d, CalmSea(), Vector3.zero, 0f);
+        boat.crew.Add(new Hand { Place = Vector3.zero, HasTiller = true, High = Rest.SitHigh });
+        boat.Weigh();
+        boat.LayOnSea();
+        boat.row = 1f;
+        var r = new Rowed { players = 1, knots = RowAlong(boat, Vector3.forward, RowedSettle, RowedMeasured) };
+        r.line = string.Format(Inv, "B349 the {0} rowed ahead in a calm by one: {1:0.000} knots", d.name, r.knots);
+        return r;
+    }
+
+    public const float RowedSettle = 60f, RowedMeasured = 60f;
+
     public static Rowed ShipRowedInACalm(BoatDesign d, int players)
     {
         var (ship, rowers) = Manned(d, CalmSea(), 0f, players);
         Pull(rowers, 1f, 1f);
         var r = new Rowed { players = players, knots = RowAlong(ship, Vector3.forward, RowSettle, RowMeasured) };
-        r.line = string.Format(Inv, "B273 {0} in a calm, {1} at the rowing places, every oar pulling: {2:0.0} knots", d.name, players == 1 ? "one player" : players + " players", r.knots);
+        r.line = string.Format(Inv, "B273 {0} in a calm, {1} at the rowing places, every oar pulling: {2:0.0} knots", d.name, AtTheOars(players), r.knots);
         return r;
     }
 
@@ -785,7 +841,7 @@ public static partial class QuickRun
         }
         var r = new Rowed { players = players, turnTime = Mathf.Abs(turned) >= 360f ? t : -1f, turnWidth = 2f * far + d.length };
         r.line = string.Format(Inv, "B273 {0} in a calm from a standstill, {1}: the port oars pulling and the starboard backing, round 360 degrees in {2:0} s, her middle wandering at most {3:0.0} m: she turns within {4:0} m",
-            d.name, players == 1 ? "one player" : players + " players", r.turnTime, far, r.turnWidth);
+            d.name, AtTheOars(players), r.turnTime, far, r.turnWidth);
         return r;
     }
 
@@ -808,7 +864,7 @@ public static partial class QuickRun
         ship.steer = 0f;
         var coast = ShipCoasts(d, from);
         r.line = string.Format(Inv, "B273 {0} in a calm at {1:0.0} knots, {2} backing every oar: stopped (under 0.1 knots) in {3:0} s and {4:0} m; let coast, she is under 0.1 knots after {5:0} s and {6:0} m",
-            d.name, from, players == 1 ? "one player" : players + " players", r.stopTime, r.stopRun, coast.time, coast.run);
+            d.name, from, AtTheOars(players), r.stopTime, r.stopRun, coast.time, coast.run);
         return r;
     }
 
@@ -844,7 +900,244 @@ public static partial class QuickRun
         var r = new Rowed { players = players, knots = RowAlong(ship, want, RowSettle, RowMeasured, () => ship.bailing = ship.step.Bilge.Fill > 0.01f ? 2 : 0) };
         r.dipShare = ship.step.Oars.Catches > 0 ? (float)ship.step.Oars.Dips / ship.step.Oars.Catches : 0f;
         r.line = string.Format(Inv, "B273 {0} rowed {1:0} degrees off a wind level {2:0.0}, the sails furled, {3}: {4:0.0} knots made good along her heading; {5:P0} of the blades in the water at mid-stroke",
-            d.name, off, wind, players == 1 ? "one player" : players + " players", r.knots, r.dipShare);
+            d.name, off, wind, AtTheOars(players), r.knots, r.dipShare);
+        return r;
+    }
+
+    public enum Oared { Raft, Canoe, Ship }
+
+    public static readonly Oared[] AllOared = { Oared.Raft, Oared.Canoe, Oared.Ship };
+
+    public static string Name(Oared o) => o switch
+    {
+        Oared.Raft => "the raft",
+        Oared.Canoe => "the village canoe",
+        _ => "the ship",
+    };
+
+    public sealed class Headway
+    {
+        public Oared boat;
+        public int players;
+        public float wind, knots, tilt;
+        public string line;
+    }
+
+    public const float HeadwaySettle = 120f, HeadwayMeasured = 120f, ShipHeadwaySettle = 240f, TurnsOnTheSpotPast = 30f;
+
+    static (CoreBoat boat, List<Rower> rowers) OaredAfloat(Oared o, OpenSea sea, float yaw, int players)
+    {
+        if (o == Oared.Ship)
+        {
+            var (ship, at) = Manned(BoatDesign.Ship, sea, yaw, players);
+            Pull(at, 1f, 1f);
+            return (ship, at);
+        }
+        var d = o == Oared.Raft ? BoatDesign.Raft : BoatDesign.Canoe;
+        var boat = new CoreBoat(d, sea, Vector3.zero, yaw);
+        if (o == Oared.Canoe) boat.Outrigger();
+        float aft = o == Oared.Raft ? -d.length * 0.5f + Mathf.Min(1.2f, d.length * 0.2f) : -d.length * 0.25f;
+        boat.crew.Add(new Hand { Place = new Vector3(0f, 0f, aft), HasTiller = true, High = Rest.SitHigh });
+        var rowers = new List<Rower>();
+        bool hands = ByHands(o);
+        for (int i = hands ? 0 : 1; i < players; i++)
+        {
+            var r = new Rower { Place = new Vector3(0f, 0f, aft + 0.8f * (i + 1)), OarPort = 1f, OarStarboard = 1f };
+            rowers.Add(r);
+            boat.crew.Add(r);
+        }
+        if (!hands) boat.row = 1f;
+        boat.step.Sail.set = 0f;
+        boat.Weigh();
+        boat.LayOnSea();
+        return (boat, rowers);
+    }
+
+    public static bool ByHands(Oared o) => o == Oared.Raft;
+
+    static System.Action SteeredByHands(CoreBoat boat, List<Rower> rowers, Vector3 want, System.Action each) => () =>
+    {
+        each?.Invoke();
+        var fwd = Vector3.ProjectOnPlane(boat.body.Forward, Vector3.up).normalized;
+        float error = Vector3.SignedAngle(fwd, want, Vector3.up);
+        float c = Mathf.Clamp(error / 25f - boat.body.angularVelocity.y * Mathf.Rad2Deg / 40f, -1f, 1f);
+        bool round = Mathf.Abs(error) > TurnsOnTheSpotPast;
+        Pull(rowers, round ? Mathf.Sign(c) : Mathf.Clamp(1f + c, -1f, 1f), round ? -Mathf.Sign(c) : Mathf.Clamp(1f - c, -1f, 1f));
+    };
+
+    static float RowedByHands(CoreBoat boat, List<Rower> rowers, Vector3 want, float settle, float measured, System.Action each)
+    {
+        var Hands = SteeredByHands(boat, rowers, want, each);
+        Run(boat, settle, Hands);
+        var from = boat.body.position;
+        Run(boat, measured, Hands);
+        var moved = boat.body.position - from;
+        moved.y = 0f;
+        return Vector3.Dot(moved, want) / measured * 1.94384f;
+    }
+
+    public static Headway RowedStraightIntoTheWind(Oared o, float wind, int players = 1)
+    {
+        SwellSaid(out var w);
+        w.windStrength = wind;
+        w.gusts = 0f;
+        w.windToward = new Vector2(0f, 1f);
+        var want = new Vector3(0f, 0f, -1f);
+        var (boat, rowers) = OaredAfloat(o, SeaOf(w), Yaw(want), players);
+        boat.time = TourClock;
+        boat.wind = w.Wind;
+        boat.step.SetAll(0f);
+        float tilt = 0f;
+        void Each()
+        {
+            boat.bailing = boat.step.Bilge.Fill > 0.01f ? 2 : 0;
+            tilt = Mathf.Max(tilt, Tipped(boat.body));
+        }
+        float knots = ByHands(o) ? RowedByHands(boat, rowers, want, HeadwaySettle, HeadwayMeasured, Each) : RowAlong(boat, want, o == Oared.Ship ? ShipHeadwaySettle : HeadwaySettle, HeadwayMeasured, Each);
+        var r = new Headway { boat = o, players = players, wind = wind, knots = knots, tilt = tilt };
+        r.line = string.Format(Inv, "B354 {0} rowed straight into a wind level {1:0}, the sail down, {2}, {3}: {4:0.00} knots made good along her heading; tilted {5:0} degrees at most",
+            Name(o), wind, players == 1 ? "one player at the oars" : players + " players at the oars", ByHands(o) ? "steered by the oars, turning on the spot past " + TurnsOnTheSpotPast.ToString("0", Inv) + " degrees off" : o == Oared.Ship ? "held by the helm on the wheel" : "held by the helm", knots, tilt);
+        return r;
+    }
+
+    public sealed class Answered
+    {
+        public Oared boat;
+        public float wind, off, turnTime, turnRate, knots, endedOff;
+        public string line;
+    }
+
+    public const float TurnedWithin = 20f, TurnMost = 300f;
+
+    public static Answered RowedOffTheWind(Oared o, float off, float wind = 4f)
+    {
+        SwellSaid(out var w);
+        w.windStrength = wind;
+        w.gusts = 0f;
+        w.windToward = new Vector2(0f, 1f);
+        var into = new Vector3(0f, 0f, -1f);
+        var want = Quaternion.Euler(0f, off, 0f) * into;
+        var (boat, rowers) = OaredAfloat(o, SeaOf(w), Yaw(into), 1);
+        boat.time = TourClock;
+        boat.wind = w.Wind;
+        boat.step.SetAll(0f);
+        void Bail() => boat.bailing = boat.step.Bilge.Fill > 0.01f ? 2 : 0;
+        var steer = ByHands(o) ? SteeredByHands(boat, rowers, want, Bail) : SteeredByHelm(boat, want, Bail);
+        float t = 0f;
+        float Off() => Mathf.Abs(Vector3.SignedAngle(Vector3.ProjectOnPlane(boat.body.Forward, Vector3.up).normalized, want, Vector3.up));
+        while (t < TurnMost && Off() > TurnedWithin)
+        {
+            steer();
+            boat.Tick(Dt);
+            t += Dt;
+        }
+        float knots = ByHands(o) ? RowedByHands(boat, rowers, want, HeadwaySettle, HeadwayMeasured, Bail) : RowAlong(boat, want, o == Oared.Ship ? ShipHeadwaySettle : HeadwaySettle, HeadwayMeasured, Bail);
+        var r = new Answered { boat = o, wind = wind, off = off, turnTime = t, turnRate = t > 0f ? (off - TurnedWithin) / t : 0f, knots = knots, endedOff = Off() };
+        r.line = string.Format(Inv, "B357 {0} at her oars in a wind level {1:0}, the sail down, turned from head to wind to {2:0} degrees off it in {3:0.0} s ({4:0.0} degrees a second){5}, then {6:0.00} knots made good along that heading, ending {7:0} degrees off it",
+            Name(o), wind, off, t, r.turnRate, t >= TurnMost ? ", never there" : "", knots, r.endedOff);
+        return r;
+    }
+
+    public sealed class AtTheWheel : ICrew
+    {
+        public Vector3 Place { get; set; } = ShipPlan.Helm;
+        public bool HasTiller => true;
+        public float Steer { get; set; }
+        public float Throttle => 0f;
+        public float OarPort => 0f;
+        public float OarStarboard => 0f;
+        public bool Bailing => false;
+        public float Anchoring => 0f;
+        public float High => BoatWeight.CrewHigh;
+    }
+
+    public enum Steered { Helm, Wheel, Hands, Left }
+
+    public const float WanderSettle = 60f, WanderMeasured = 300f;
+
+    public sealed class HeldIntoTheWind
+    {
+        public int players;
+        public Steered by;
+        public float knots, wander, wanderMost, wheel;
+        public string line;
+    }
+
+    static string SteeredSaid(Steered by) => by switch
+    {
+        Steered.Helm => "the helm's steer on the wheel",
+        Steered.Wheel => "a second player at the wheel",
+        Steered.Hands => "the rower steering by the oars alone, the wheel amidships",
+        _ => "the wheel left amidships, nobody steering",
+    };
+
+    public static HeldIntoTheWind ShipHeldIntoTheWind(BoatDesign d, int players, Steered by, float wind = 2f)
+    {
+        SwellSaid(out var w);
+        w.windStrength = wind;
+        w.gusts = 0f;
+        w.windToward = new Vector2(0f, 1f);
+        var want = new Vector3(0f, 0f, -1f);
+        var (ship, rowers) = Manned(d, SeaOf(w), Yaw(want), players);
+        var hand = new AtTheWheel();
+        if (by == Steered.Wheel) ship.crew.Add(hand);
+        ship.time = TourClock;
+        ship.wind = w.Wind;
+        ship.step.SetAll(0f);
+        Pull(rowers, 1f, 1f);
+        float sum = 0f, most = 0f, wheel = 0f;
+        int n = 0;
+        bool measuring = false;
+        void Helm()
+        {
+            ship.bailing = ship.step.Bilge.Fill > 0.01f ? 2 : 0;
+            var fwd = Vector3.ProjectOnPlane(ship.body.Forward, Vector3.up).normalized;
+            float error = Vector3.SignedAngle(fwd, want, Vector3.up);
+            float c = Mathf.Clamp(error / 25f - ship.body.angularVelocity.y * Mathf.Rad2Deg / 40f, -1f, 1f);
+            if (by == Steered.Helm) ship.steer = c;
+            if (by == Steered.Wheel) hand.Steer = Mathf.Clamp((c * Rudder.Most - ship.step.Rudder.set) / (Rudder.WheelRate * 0.25f), -1f, 1f);
+            if (by == Steered.Hands) Pull(rowers, Mathf.Clamp(1f + c, -1f, 1f), Mathf.Clamp(1f - c, -1f, 1f));
+            if (!measuring) return;
+            sum += error * error;
+            most = Mathf.Max(most, Mathf.Abs(error));
+            wheel += Mathf.Abs(ship.step.Rudder.angle);
+            n++;
+        }
+        Run(ship, WanderSettle, Helm);
+        measuring = true;
+        var from = ship.body.position;
+        Run(ship, WanderMeasured, Helm);
+        var moved = ship.body.position - from;
+        moved.y = 0f;
+        var r = new HeldIntoTheWind { players = players, by = by, knots = Vector3.Dot(moved, want) / WanderMeasured * 1.94384f, wander = Mathf.Sqrt(sum / Mathf.Max(1, n)), wanderMost = most, wheel = wheel / Mathf.Max(1, n) };
+        r.line = string.Format(Inv, "B343 {0} rowed straight into a wind level {1:0.0}, the sails furled, {2}, {3}: {4:0.0} knots made good over {5:0} minutes (after {6:0} s); her heading off the wind {7:0.0} degrees rms, {8:0} at most; the rudder {9:0} degrees off amidships on average",
+            d.name, wind, AtTheOars(players), SteeredSaid(by), r.knots, WanderMeasured / 60f, WanderSettle, r.wander, r.wanderMost, r.wheel);
+        return r;
+    }
+
+    public static Rowed ShipTurnedByOarsAndWheel(BoatDesign d, int players = 1)
+    {
+        var (ship, rowers) = Manned(d, CalmSea(), 0f, players);
+        Pull(rowers, 1f, 1f);
+        ship.steer = 1f;
+        var start = ship.body.position;
+        float last = FlatYaw(ship), turned = 0f, t = 0f, far = 0f, fastest = 0f;
+        int most = Mathf.RoundToInt(900f / Dt);
+        for (int i = 0; i < most && Mathf.Abs(turned) < 360f; i++)
+        {
+            ship.Tick(Dt);
+            t += Dt;
+            float now = FlatYaw(ship);
+            turned += Mathf.DeltaAngle(last, now);
+            last = now;
+            var at = ship.body.position - start;
+            at.y = 0f;
+            far = Mathf.Max(far, at.magnitude);
+            fastest = Mathf.Max(fastest, Knots(ship));
+        }
+        var r = new Rowed { players = players, knots = fastest, turnTime = Mathf.Abs(turned) >= 360f ? t : -1f, turnWidth = 2f * far + d.length };
+        r.line = string.Format(Inv, "B343 {0} in a calm from a standstill, {1} pulling every oar and the wheel hard over: round 360 degrees in {2:0} s, her middle wandering at most {3:0.0} m: she turns within {4:0} m, at most {5:0.0} knots",
+            d.name, AtTheOars(players), r.turnTime, far, r.turnWidth, r.knots);
         return r;
     }
 
@@ -861,13 +1154,17 @@ public static partial class QuickRun
         ship.step.SetAll(1f);
         Pull(rowers, 1f, 1f);
         var sails = ship.step.Sails;
-        var r = new Rowed { players = players, knots = RowAlong(ship, want, RowSettle * 1.25f, ShipMeasured, () =>
+        var r = new Rowed
+        {
+            players = players,
+            knots = RowAlong(ship, want, RowSettle * 1.25f, ShipMeasured, () =>
         {
             foreach (var sail in sails) sail.sheet = Mathf.MoveTowards(sail.sheet, sail.BestSheet(), 40f * Dt);
             ship.bailing = ship.step.Bilge.Fill > 0.01f ? 2 : 0;
-        }) };
+        })
+        };
         r.line = string.Format(Inv, "B273 {0} {1:0} degrees off a wind level {2:0.0}, every sail set and {3} rowing: {4:0.0} knots made good along her heading",
-            d.name, off, wind, players == 1 ? "one player" : players + " players", r.knots);
+            d.name, off, wind, AtTheOars(players), r.knots);
         return r;
     }
 
@@ -886,7 +1183,7 @@ public static partial class QuickRun
         var r = new Rowed { players = players, knots = RowAlong(ship, Vector3.forward, RowSettle * 0.5f, RowMeasured) };
         r.dipShare = ship.step.Oars.Catches > 0 ? (float)ship.step.Oars.Dips / ship.step.Oars.Catches : 0f;
         r.line = string.Format(Inv, "B273 {0} rowed by {1} in a {2:0.0} m swell ({3:0} m long) from {4:0} degrees off her bow, no wind: {5:P0} of the blades in the water at mid-stroke ({6} strokes of every oar), {7:0.0} knots",
-            d.name, players == 1 ? "one player" : players + " players", swell, w.swellLength, off, r.dipShare, ship.step.Oars.Catches, r.knots);
+            d.name, AtTheOars(players), swell, w.swellLength, off, r.dipShare, ship.step.Oars.Catches, r.knots);
         return r;
     }
 
@@ -1242,6 +1539,32 @@ public static partial class QuickRun
         float at = (float)(y / n);
         var edge = ship.body.position + ship.body.rotation * new Vector3(HullPlan.HalfWidthAt(d, 0f, ShipPlan.MainDeck), ShipPlan.MainDeck, 0f);
         return new Flooded { water = b.Water, lower = dry - at, trim = (float)(trim / n), roll = (float)(roll / n), overFloor = surface, deepestOverFloor = deepest, freeboard = edge.y };
+    }
+
+    public struct Sinking { public float water, hold, farthest, deepest, fastest, heel; public string line; }
+
+    public static Sinking ShipSinks(BoatDesign d, float m3, float seconds = 120f)
+    {
+        var ship = ShipAfloat(d, new OpenSea(new SeaWaves()), 0f);
+        ship.crew.Clear();
+        Run(ship, 20f);
+        var b = ship.step.Bilge;
+        var at = ship.body.position;
+        b.Pour(m3 < 0f ? b.Hold : m3);
+        var s = new Sinking { hold = b.Hold };
+        Run(ship, seconds, () =>
+        {
+            var p = ship.body.position;
+            var flat = new Vector2(p.x - at.x, p.z - at.z).magnitude;
+            s.farthest = float.IsFinite(flat) && float.IsFinite(s.farthest) ? Mathf.Max(s.farthest, flat) : float.NaN;
+            s.deepest = float.IsFinite(p.y) && float.IsFinite(s.deepest) ? Mathf.Min(s.deepest, p.y - at.y) : float.NaN;
+            s.fastest = float.IsFinite(ship.body.velocity.magnitude) ? Mathf.Max(s.fastest, ship.body.velocity.magnitude) : float.PositiveInfinity;
+            s.heel = Mathf.Max(s.heel, Vector3.Angle(ship.body.Up, Vector3.up));
+        });
+        s.water = b.Water;
+        s.line = string.Format(Inv, "B372 {0} with {1:0} m3 poured in (she holds {2:0}): after {3:0} s {4:0} m3 in her, {5:0.0} m at most from where she filled, {6:0.0} m down at most, {7:0.0} m/s at most, heeled {8:0} degrees at most",
+            d.name, m3 < 0f ? s.hold : m3, s.hold, seconds, s.water, s.farthest, -s.deepest, s.fastest, s.heel);
+        return s;
     }
 
     static float ShipRightingArm(BoatDesign d, float heel)

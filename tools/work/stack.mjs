@@ -13,7 +13,7 @@ node tools/work/stack.mjs bisect <base> [--unity] -- <check command...>
     (the base is taken to pass); prints each commit tried and its answer, and ends with the first that fails
     (or "all pass"). --unity: close this clone's Editor before each checkout, open it after, wait for it, compile.
     The work tree must be clean; HEAD's branch is checked out again at the end.
-  e.g. node tools/work/stack.mjs bisect origin/u1-sailing-test --unity -- node tools/check/tour.mjs quick`;
+  e.g. node tools/work/stack.mjs bisect origin/develop --unity -- node tools/check/tour.mjs quick`;
 
 const args = process.argv.slice(2);
 const mode = args[0];

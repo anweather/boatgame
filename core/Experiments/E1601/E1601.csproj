@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace></RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../E1142/BoatsTrial.cs;../E1142/GustFrontTrial.cs" />
+  </ItemGroup>
+</Project>

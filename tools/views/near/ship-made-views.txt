@@ -1,0 +1,23 @@
+# The ship made as a home in the game (-ship-made): node tools/views/views.mjs tools/views/near/ship-made-views.txt <folder> --game -ship-made --game lived-in
+# (or last-night, or neither for a new ship). She is laid and held resting, her sails furled, as tools/views/near/ship-views.txt places her (ship:<x>,<y>,<z> in her own frame).
+# name  hour  place  yaw  pitch  fov  weather  with  near
+made-side          10    ship:-30,3,0           island     0    55  -          -   -
+made-bow           17    ship:14,1,24           island     4    55  -          -   -
+made-stern-dusk    18.2  ship:-6,0,-34          island     3    45  -          -   -
+made-stern-night   22    ship:-6,0,-34          island     3    45  -          -   -
+made-at-39m        10    ship:-42,3,0           island     0    40  -          -   -
+made-at-45m        10    ship:-49,3,0           island     0    40  -          -   -
+made-at-140m       10    ship:-143,3,0          island     0    20  -          -   -
+made-at-160m       10    ship:-163,3,0          island     0    20  -          -   -
+made-main-deck     10    ship:1.6,1.0,5         bow+180    -6   70  -          -   -
+made-wheel         10    ship:0,3.82,-11.65     bow        -8   70  -          -   -
+made-fore-deck     10    ship:1.3,3.2,8.7       bow        -16  75  -          -   -
+made-cabin-door    12    ship:0,1.0,4           bow        0    55  -          -   -
+made-cabin         12    ship:0,1.0,8.9         bow        -8   75  -          -   -
+made-cabin-night   22    ship:0,1.0,8.9         bow        -8   75  -          -   -
+made-stern-room    22    ship:0,1.0,-8.9        bow+180    -8   75  -          -   -
+made-lower-day     12    ship:0.8,-1.2,-6.5     bow        -6   75  -          -   -
+made-lower-night   22    ship:0.8,-1.2,-6.5     bow        -6   75  -          -   -
+made-lower-water   12    ship:0.8,-1.2,-6.5     bow        -20  75  aboard=5   -   -
+made-hatch         12    ship:0,1.2,-5          bow        -45  70  -          -   -
+made-nest          12    ship:0,19.32,1.7       bow        -50  70  -          -   -

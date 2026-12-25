@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1154</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../E1247/VillageEye.cs" />
+    <Compile Include="../E1247/VillageSheet.cs" />
+    <Compile Include="../E1153/VillageDrawn.cs" />
+  </ItemGroup>
+</Project>

@@ -6,6 +6,7 @@ import * as editor from '../lib/editor.mjs';
 import { root } from '../lib/machine.mjs';
 import { readViews, forced, held, flash, fog, worldKm } from '../lib/views.mjs';
 import { take } from '../lib/lock.mjs';
+import { onExit } from '../lib/steps.mjs';
 
 const usage = `node tools/views/sky.mjs <folder> [views file] [--keep]
   views file (default tools/views/sky/sky-views.txt), one view a line:
@@ -16,7 +17,7 @@ const usage = `node tools/views/sky.mjs <folder> [views file] [--keep]
     with flash=<km>@<bearing> (or bolt=, a strike on the sea) a lightning flash held at full strength that far off that way,
     600 m over the cloud base (Lightning.Held); flash=off: none; the clock's own flashes are not drawn while either is given
     with fog=<0 to 1> a fog bank held over the camera at that amount (Sky.heldFog)
-    with world=<km> (or world=flat) the world's radius in the drawing (B175, WorldShapes.RadiusKm; a new game's 600 km when not given, T27)
+    with world=<km> (or world=flat) the world's radius in the drawing (B175, WorldRadius.Km; a new game's 2,000 km when not given, T27)
   --keep leaves Play mode running, for more shots (default: stopped when done, T09; --stop, as before, is the default).
   --air also writes air.txt in the folder: the air each view was drawn in, as the shaders get it (the scene's fog
     density and colour, _FarAir, _FogLook, _StormMurk), to the last bit, to compare two runs (B166).`;
@@ -25,6 +26,7 @@ const air = all.includes('--air');
 const keep = all.includes('--keep');
 const args = all.filter((a) => a !== '--air' && a !== '--keep' && a !== '--stop');
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
+onExit('sky.mjs', 'measure');
 const out = path.resolve(args[0]);
 let file = args[1];
 file = path.resolve(file ?? path.join(root, 'tools', 'views', 'sky', 'sky-views.txt'));
@@ -37,20 +39,20 @@ try {
   await take('sky.mjs');
   await editor.ready();
   console.log(await r(`UnityEditor.AssetDatabase.Refresh();
-foreach (var p in new[]{"Assets/Boat/Shaders/Sky.shader","Assets/Boat/Shaders/CloudPass.shader"}) UnityEditor.AssetDatabase.ImportAsset(p, UnityEditor.ImportAssetOptions.ForceUpdate);
+foreach (var p in new[]{"Assets/Boat/Scripts/Sky/Shaders/Sky.shader","Assets/Boat/Scripts/Sky/Shaders/CloudPass.shader"}) UnityEditor.AssetDatabase.ImportAsset(p, UnityEditor.ImportAssetOptions.ForceUpdate);
 var sb = new System.Text.StringBuilder();
 foreach (var n in new[]{"Boat/Sky","Hidden/Boat/Cloud Pass"}) foreach (var m in UnityEditor.ShaderUtil.GetShaderMessages(UnityEngine.Shader.Find(n))) if (m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error) sb.Append(n + ": " + m.message + " (" + m.line + "); ");
 return sb.Length == 0 ? "shaders ok" : sb.ToString();`));
   await editor.play({ when: 'UnityEngine.Application.isPlaying && UnityEngine.Time.time > 2' });
-  const worldBefore = await r('return Pace.Settings[WorldShapes.RadiusKm].ToString(System.Globalization.CultureInfo.InvariantCulture);');
+  const worldBefore = await r('return Pace.Settings[WorldRadius.Km].ToString(System.Globalization.CultureInfo.InvariantCulture);');
   await r(`var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(false); h.overview.enabled = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false;
-Sky.Instance.driveSea = false; return 1;`);
+SkyInScene.Handed.InScene.driveSea = false; return 1;`);
   for (const v of readViews(file, ['name', 'clock', 'hour', 'x', 'y', 'z', 'yaw', 'pitch', 'fov', 'weather'])) {
     const fov = v.fov || '60';
     const weather = v.weather;
-    await r(`GameClock.AskSource("sky.mjs", GameClock.Rank.Measurer, () => (double)${v.clock}); Sky.Instance.SetHour(${v.hour}f); Sky.Instance.force = ${forced(weather)}; Sky.Instance.held = ${held(weather, v)}; Lightning.Held = ${flash(weather, v)}; Sky.Instance.heldFog = ${fog(weather)};
-var wp = Pace.Settings; wp[WorldShapes.RadiusKm] = ${worldKm(weather)}; Pace.Change(wp);
+    await r(`GameClock.AskSource("sky.mjs", GameClock.Rank.Measurer, () => (double)${v.clock}); SkyInScene.Handed.InScene.SetHour(${v.hour}f); SkyInScene.Handed.InScene.force = ${forced(weather)}; SkyInScene.Handed.InScene.held = ${held(weather, v)}; Lightning.Held = ${flash(weather, v)}; SkyInScene.Handed.InScene.heldFog = ${fog(weather)};
+var wp = Pace.Settings; wp[WorldRadius.Km] = ${worldKm(weather)}; Pace.Change(wp);
 var c =UnityEngine.Camera.main; c.transform.position = new UnityEngine.Vector3(${v.x}f, ${v.y}f, ${v.z}f);
 c.transform.rotation = UnityEngine.Quaternion.Euler(-(${v.pitch}f), ${v.yaw}f, 0f); c.fieldOfView = ${fov}f; return 1;`);
     await editor.frames(30);
@@ -65,6 +67,6 @@ var c = UnityEngine.RenderSettings.fogColor; var sky = UnityEngine.RenderSetting
 return "density " + f(UnityEngine.RenderSettings.fogDensity) + " colour " + w(new UnityEngine.Vector4(c.r, c.g, c.b, c.a)) + " farAir " + w(UnityEngine.Shader.GetGlobalVector("_FarAir")) + " fogLook " + w(UnityEngine.Shader.GetGlobalVector("_FogLook")) + " murk " + f(UnityEngine.Shader.GetGlobalFloat("_StormMurk")) + " skyMurk " + f(sky != null ? sky.GetFloat("_StormMurk") : -1f);`)}
 `);
   }
-  await r(`var wp = Pace.Settings; wp[WorldShapes.RadiusKm] = ${worldBefore.replace(/"/g, '')}f; Pace.Change(wp); return 1;`);
-  if (!keep) { await r('GameClock.GiveUpSource("sky.mjs"); Sky.Instance.held = null; Sky.Instance.heldFog = null; Lightning.Held = null; return 1;'); await editor.stopPlay(); }
+  await r(`var wp = Pace.Settings; wp[WorldRadius.Km] = ${worldBefore.replace(/"/g, '')}f; Pace.Change(wp); return 1;`);
+  if (!keep) { await r('GameClock.GiveUpSource("sky.mjs"); SkyInScene.Handed.InScene.held = null; SkyInScene.Handed.InScene.heldFog = null; Lightning.Held = null; return 1;'); await editor.stopPlay(); }
 } catch (e) { editor.fail(e); }

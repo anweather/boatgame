@@ -7,7 +7,7 @@ const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const r = async (code) => editor.text(await editor.evaluate(code, { timeoutSeconds: 300 }));
 
-const read = `var sea = Sea.Instance; var st = sea.Storms; var w = sea.Waves; var inv = System.Globalization.CultureInfo.InvariantCulture;
+const read = `var sea = SeaInScene.Handed.InScene; var st = sea.Storms; var w = sea.Waves; var inv = System.Globalization.CultureInfo.InvariantCulture;
 var cam = Sailor.Mine.transform.position; var view = new UnityEngine.Vector2(cam.x, cam.z);
 float drawn = 0f; int n = 0; for (int i = 0; i < w.drawn; i++) if (StormSwell.IsStormWave(w.waves[i].tag)) { drawn += w.waves[i].a * w.waves[i].a; n++; }
 var sb = new System.Text.StringBuilder(); sb.Append(string.Format(inv, "{0} storm swells, {1} waves drawn, {2:0.00} m high in all (sea {3:0.00} m)", st.count, n, 4f * UnityEngine.Mathf.Sqrt(drawn * 0.5f), w.SignificantHeight));
@@ -18,7 +18,7 @@ return sb.ToString();`;
 try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && Sea.Instance != null && GameClock.Time > 4f' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && SeaInScene.Handed.InScene != null && GameClock.Time > 4f' });
   await editor.seconds(6);
   console.log(`off the village: ${await r(read)}`);
   await editor.begun();

@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const cacheFile = join(root, '.cache', 'backlog.json');
+export const cacheFile = process.env.BACKLOG_CACHE || join(root, '.cache', 'backlog.json');
 export const statuses = ['ready', 'doing', 'done', 'blocked', 'decide', 'later'];
 export const lanes = ['pc', 'mac'];
 export const people = ['builder', 'curator', 'user', 'mac'];
@@ -18,11 +18,14 @@ export const groups = [
   { id: 'M4', name: 'M4. A game around it' },
   { id: 'later', name: 'Later' },
 ];
+export const draftLabel = 'type:draft-task';
 export const managedLabel = /^(type|status|machine|size|who|by):|^(asked-by-the-user|waits-on-the-user)$/;
 const HEAD = /^<!-- task (\{.*?\}) -->/;
 const WRITEUP = '<!-- write-up -->';
 const WRITEUP_END = '<!-- /write-up -->';
 
+export const idOfBody = (body) => { const h = String(body ?? '').match(HEAD); try { return h ? JSON.parse(h[1]).id ?? null : null; } catch { return null; } };
+export const idOfIssue = (i) => idOfBody(i.body) ?? idOfTitle(i.title ?? '');
 export const idOfTitle = (title) => title.match(/\[([A-Z]+\d+[a-z]?)\]\s*$/)?.[1] ?? null;
 export const titleOf = (t) => `${t.name.length > 200 ? t.name.slice(0, 197) + '...' : t.name} [${t.id}]`;
 export const groupName = (id) => groups.find((g) => g.id === id)?.name ?? id;
@@ -32,6 +35,7 @@ export function labelsOf(t) {
   const l = ['type:task', `status:${t.status}`, `size:${t.size}`, `who:${t.who}`];
   if (t.lane) l.push(`machine:${t.lane}`);
   if (t.by) l.push(`by:${t.by}`);
+  if (t.kind) l.push(`kind:${t.kind}`);
   if (/the user/.test(t.name)) l.push('asked-by-the-user');
   if (t.status === 'decide' || t.who === 'user') l.push('waits-on-the-user');
   return l;
@@ -79,6 +83,8 @@ export function taskOfIssue(issue) {
   };
   if (label('machine')) t.lane = label('machine');
   if (label('by')) t.by = label('by');
+  if (label('kind')) t.kind = label('kind');
+  if (label('priority')) t.priority = label('priority');
   if (h.waits) t.waits = h.waits;
   if (h.spec) t.spec = h.spec;
   t.writeup = writeupOf(issue.body);
@@ -86,6 +92,8 @@ export function taskOfIssue(issue) {
 }
 
 export function gh(args, input) {
+  const stand = process.env.BACKLOG_GH;
+  if (stand) return execFileSync(process.execPath, [stand, ...args], { cwd: root, input, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'] });
   return execFileSync('gh', args, { cwd: root, input, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'] });
 }
 
@@ -93,16 +101,26 @@ export function pause(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-export function api(method, path, body) {
+export function api(method, path, body, { made = null, again = method !== 'POST' } = {}) {
   for (let tries = 0; ; tries++) {
     try {
       const out = gh(['api', '-X', method, path, ...(body ? ['--input', '-'] : [])], body ? JSON.stringify(body) : undefined);
       return out.trim() ? JSON.parse(out) : null;
     } catch (e) {
       const said = String(e.stderr || e.message);
-      if (tries < 12 && /secondary rate limit|rate limit|abuse|HTTP 5\d\d|HTTP 429|was submitted too quickly/i.test(said)) {
+      const busy = /secondary rate limit|rate limit|abuse|HTTP 429|was submitted too quickly/i.test(said);
+      const fault = /HTTP 5\d\d/i.test(said);
+      if (tries < 12 && fault && made) {
+        const found = made();
+        if (found) return found;
+      }
+      if (tries < 12 && (busy || (fault && (again || made)))) {
         console.error(`GitHub said wait (${said.trim().split('\n')[0].slice(0, 120)}); waiting ${60 * (tries + 1)} s`);
         pause(60000 * (tries + 1));
+        if (fault && made) {
+          const found = made();
+          if (found) return found;
+        }
         continue;
       }
       throw e;
@@ -123,12 +141,24 @@ export function graphql(query, variables = {}) {
   }
 }
 
+export const graphqlRefused = (e) => /graphql/i.test(String(e?.stderr || e?.message)) && /HTTP 403|not available|forbidden/i.test(String(e?.stderr || e?.message));
+
+export function repoOfRemote(url) {
+  const m = String(url).trim().replace(/\.git$/, '').replace(/\/+$/, '').match(/(?:github\.com[/:]|\/git\/)([^/:@\s]+)\/([^/:@\s]+)$/);
+  return m ? `${m[1]}/${m[2]}` : null;
+}
+
+function remoteUrl() {
+  try { return execFileSync('git', ['remote', 'get-url', 'origin'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; }
+}
+
 let repoName = '';
-export const repo = () => (repoName ||= gh(['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner']).trim());
+export const repo = () => (repoName ||= repoOfRemote(remoteUrl()) ?? gh(['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner']).trim());
 
 const ISSUE_FIELDS = 'number id databaseId title state body milestone { title } labels(first: 40) { nodes { name } } parent { number }';
+let graphqlWorks = true;
 
-function fetchLabelled(label, fields) {
+function fetchLabelledByGraphql(label, fields) {
   const [owner, name] = repo().split('/');
   const out = [];
   let after = null;
@@ -139,6 +169,46 @@ function fetchLabelled(label, fields) {
     if (!page.pageInfo.hasNextPage) return out;
     after = page.pageInfo.endCursor;
   }
+}
+
+export const issueOfRest = (i) => ({
+  number: i.number,
+  id: i.node_id,
+  databaseId: i.id,
+  title: i.title,
+  state: String(i.state).toUpperCase(),
+  body: i.body ?? '',
+  milestone: i.milestone ? { title: i.milestone.title } : null,
+  labels: i.labels.map((l) => (typeof l === 'string' ? l : l.name)),
+  parent: i.parent_issue_url ? { number: Number(i.parent_issue_url.split('/').pop()) } : null,
+});
+
+export function recentIssues(label, since, state = 'all') {
+  const out = [];
+  for (let page = 1; ; page++) {
+    const got = api('GET', `repos/${repo()}/issues?labels=${encodeURIComponent(label)}&state=${state}&since=${encodeURIComponent(since)}&per_page=100&page=${page}`);
+    out.push(...got.filter((i) => !i.pull_request));
+    if (got.length < 100) return out;
+  }
+}
+
+function fetchLabelledByRest(label) {
+  const out = [];
+  for (let page = 1; ; page++) {
+    const got = api('GET', `repos/${repo()}/issues?labels=${encodeURIComponent(label)}&state=all&per_page=100&page=${page}`);
+    out.push(...got.filter((i) => !i.pull_request).map(issueOfRest));
+    if (got.length < 100) return out;
+  }
+}
+
+function fetchLabelled(label, fields) {
+  if (graphqlWorks) {
+    try { return fetchLabelledByGraphql(label, fields); } catch (e) {
+      if (!graphqlRefused(e)) throw e;
+      graphqlWorks = false;
+    }
+  }
+  return fetchLabelledByRest(label);
 }
 
 export function fetchAll() {
@@ -197,7 +267,7 @@ export function milestones() {
 
 export function ensureLabels(names) {
   const have = new Set(JSON.parse(gh(['label', 'list', '--limit', '500', '--json', 'name'])).map((l) => l.name));
-  const colour = { type: '5319e7', theme: '0e8a16', status: 'fbca04', machine: 'c5def5', size: 'd4c5f9', who: 'bfdadc', by: 'ededed' };
+  const colour = { kind: 'c2e0c6', type: '5319e7', theme: '0e8a16', status: 'fbca04', machine: 'c5def5', size: 'd4c5f9', who: 'bfdadc', by: 'ededed' };
   for (const name of new Set(names)) {
     if (have.has(name)) continue;
     gh(['label', 'create', name, '--color', colour[name.split(':')[0]] ?? (name.startsWith('waits') ? 'd93f0b' : '1d76db'), '--force']);
@@ -220,5 +290,5 @@ export function moveCard(nodeId, status, projectNumber = 4) {
 export function setLabels(number, wanted) {
   const now = api('GET', `repos/${repo()}/issues/${number}`);
   const own = now.labels.map((l) => l.name).filter((l) => !managedLabel.test(l));
-  return api('PATCH', `repos/${repo()}/issues/${number}`, { labels: [...wanted, ...own] });
+  return api('PATCH', `repos/${repo()}/issues/${number}`, { labels: [...new Set([...wanted, ...own])] });
 }

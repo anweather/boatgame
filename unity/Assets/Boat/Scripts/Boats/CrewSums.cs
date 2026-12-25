@@ -5,6 +5,8 @@ public static class CrewSums
     public const float KneelHigh = 0.55f;
     public const float CatchesUp = 0.5f;
 
+    public static float Hop(float speed, float t) => t <= 0f ? 0f : Mathf.Max(0f, speed * t - 4.905f * t * t);
+
     public static float Floor(BoatDesign d) => d.awash ? 0.02f : d.deckBelow > 0f ? -d.deckBelow : -d.depth * 0.7f;
 
     public static float BodyPace(float times) => 1f / Mathf.Max(1f, times);

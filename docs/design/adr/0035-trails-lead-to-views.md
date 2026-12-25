@@ -1,6 +1,6 @@
 # D35. Rivers cut gorges, trails lead to views, and rope bridges cross them (2026-11-23)
 
-**Status:** Proposed (the user, 2026-11-23: "I want to be able to have meaningful roads and paths through the
+**Status:** Accepted (the user, 2026-12-23), proposed 2026-11-23 (the user: "I want to be able to have meaningful roads and paths through the
 islands with meaningful sites ... I want to be able to have a view. Just take an example here: first path winds
 through a jungle, ends up on the edge of a cliff, a walk along the cliff edge at the top, they come to a rope
 bridge that you cross over the canyon that you're walking along, and you see a waterfall from the rope bridge
@@ -34,6 +34,7 @@ that's coming down from above you, twice as high, down to the river below, twice
 - **Reopen if:** gorges look carved rather than worn (they are straight and their walls one steepness); the falls
   want a plunge pool and spray; more set pieces want the same treatment (a ridge walk to a summit shrine, a sea-cliff
   path to a sea arch, a causeway at low tide).
+- **Worn, not carved** (#233, 2026-12-24, behind `-worn-gorges`): bends, undercuts, pools, a cave and a way up, on one island first: `../studies/worn-gorge/README.md`.
 - **Built by:** `Scripts/IslandMaker/Gorge.cs` (`Gorge`, `GorgePlan`, `RiverWork`), the bridge and the line-following
-  trail in `Way.cs`, `IslandMaker.Rivers` and the gorge's trail; `core/Tests/GorgeTests.cs`; the island tool's
+  trail in `Way.cs`, `IslandMaker.Rivers` and the gorge's trail; `core/Tests.Islandmaker/GorgeTests.cs`; the island tool's
   `gorge` (from above and in section) and the chart.

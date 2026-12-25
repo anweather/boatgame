@@ -9,10 +9,12 @@ public sealed class CoreBoat
     public readonly HullWater water;
     public readonly BoatStep step;
     public readonly List<ICrew> crew = new List<ICrew>();
+    public readonly List<(float mass, Vector3 at)> passengers = new List<(float mass, Vector3 at)>();
     public readonly OpenSea sea;
     public readonly Vector3 dryCentre, dryInertia;
     public Vector3 wind;
     public System.Func<Vector3, Vector3> windAt;
+    public System.Func<Vector2, float> bedAt = _ => -1000f;
     public float row, throttle, steer;
     public int bailing, pumping;
     public double time;
@@ -58,7 +60,7 @@ public sealed class CoreBoat
         body.inertiaTensor = dryInertia;
         body.position = at + Vector3.up * d.depth * 0.4f;
         body.rotation = Quaternion.Euler(0f, yaw, 0f);
-        step = new BoatStep(d, d.sailArea, water, crew, body, HeightAt, xz => -1000f, p => windAt != null ? windAt(p) : wind);
+        step = new BoatStep(d, d.sailArea, water, crew, body, HeightAt, xz => bedAt(xz), p => windAt != null ? windAt(p) : wind);
     }
 
     static HullWater WaterOf(BoatDesign d)
@@ -115,6 +117,7 @@ public sealed class CoreBoat
         weight.Clear();
         weight.Hull(BoatWeight.HullMass(design), dryCentre, step.Bilge.Mass, step.Bilge.Centre, dryInertia, design.mass);
         foreach (var c in crew) weight.Load(BoatWeight.CrewMass, BoatWeight.CrewAt(BoatWeight.OnDeck(design, c.Place), c.High));
+        foreach (var (mass, at) in passengers) weight.Load(mass, at);
         foreach (var l in lashed) weight.Hull(BoatWeight.HullMass(l.design), l.at + l.dryCentre, 0f, l.at + l.dryCentre, l.dryInertia, l.design.mass);
         foreach (var l in lashed)
             foreach (var b in l.beams) weight.Beam(LashPlan.BeamMass, b);
@@ -150,6 +153,7 @@ public sealed class CoreBoat
         }
         step.Fly(clear, slam, dt);
         step.Bilge.pumpers = pumping;
+        if (WheelOrders.SailsFrom(design)) step.HearTheWheel(design, dt);
         if (step.Step(design, row, throttle, steer, bailing, crew.Count > 0, dt)) step.BreakMast();
         body.Integrate(dt);
         time += dt;

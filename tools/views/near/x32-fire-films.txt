@@ -1,0 +1,5 @@
+# X32: films of fire, round two: the meadow fire seen from about 30 m by day and at dusk (the valley isle's meadow lit and run on 15 s, as x32-fire-views.txt) and the village's fire from 4 m at night, flickering and lighting its ring. Taken with views.mjs --game -views-saved --game 1920x1080 (the films save 1280x720).
+# name  hour  place  yaw  pitch  fov  weather  with  near
+meadow-film-day  12  valley:185,-185,2.5  135  -6  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:15,film=10  -  -
+meadow-film-dusk  19.3  valley:185,-185,2.5  135  -6  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:15,film=10  -  -
+village-fire-film  22  xyz:110.6,5.3,316.8  270  -12  60  humidity=0.2,overcast=0,mid=0,film=6  -  -

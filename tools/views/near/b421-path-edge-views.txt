@@ -1,0 +1,11 @@
+# The grass at the hill path's edge near and far (B421): four cells searched within 8 m of the eye, one beyond; from F63's views, at noon and in low sun. Pictures from the build:
+# node tools/views/views.mjs tools/views/near/b421-path-edge-views.txt <folder> --game -views-saved --game 1920x1080
+# name             hour  place                    yaw    pitch fov weather with near
+g-path-3m          12    xyz:47.0,9.9,350.0       321    -20   65  -       -    -
+g-path-3m-low      17    xyz:47.0,9.9,350.0       321    -20   65  -       -    -
+g-path-along       12    xyz:45.3,9.9,356.3       293    -15   60  -       -    -
+g-path-across      12    xyz:46.3,10.0,358.6      202    -25   60  -       -    -
+g-path-along-low   8     xyz:45.3,9.9,356.3       293    -15   60  -       -    -
+g-path-10m         12    xyz:54.0,13.0,341.0      321    -18   60  -       -    -
+g-path-40m         12    xyz:75.0,35.0,320.0      321    -30   60  -       -    -
+g-path-sea         12    xyz:150.0,12.0,335.0     283    -5    45  -       -    -

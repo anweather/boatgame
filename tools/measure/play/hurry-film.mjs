@@ -24,7 +24,7 @@ try {
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the skip points ready' });
   await ev('Castaway.Instance.SkipToSea(); return 1;');
   await wait(3000);
-  await ev('Sky.Instance.SetHour(11f); Sky.Instance.driveSea = false; var w = Sea.Instance.weather; w.windStrength = 2.5f; Sea.Instance.weather = w; var r = Raft(); r.Sail.set = 1f; r.gameObject.AddComponent<Autopilot>().offWind = 150f; return 1;');
+  await ev('SkyInScene.Handed.InScene.SetHour(11f); SkyInScene.Handed.InScene.driveSea = false; var w = SeaInScene.Handed.InScene.weather; w.windStrength = 2.5f; SeaInScene.Handed.InScene.weather = w; var r = Raft(); r.Sail.set = 1f; r.gameObject.AddComponent<Autopilot>().offWind = 150f; return 1;');
   await wait(8000);
   await ev('var r = Raft(); s.TestLook(() => r.transform.position - r.transform.forward * 14f - UnityEngine.Vector3.up * 1.5f); return 1;');
   await wait(1500);

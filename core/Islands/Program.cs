@@ -1,4 +1,4 @@
-// The island tool (D26): `census` counts the islands the world holds today and could hold, `sheet` draws generated islands seen from above into a PNG, `world` draws the island maker's whole world map.
+// The island tool (D26): `census` counts the islands the world holds today and could hold, `sheet` draws generated islands seen from above into a PNG, `world` draws the island maker's whole world map, `winds` and `currents` the W14 and W15 studies' passages.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +9,103 @@ public static class Program
     public static int Main(string[] args)
     {
         string what = args.Length > 0 ? args[0] : "census";
+        IslandHomesHanded.Fill();
+        if (PlaceToolAttribute.Find(what) is { } tool) return tool(args);
+        if (what == "evening-door") return EveningDoorTool.Run(args);
+        if (what == "planexport") return PlanExport.Run(args);
+        if (what == "buildings") return BuildingSheet.Run(args);
+        if (what == "walked") return TownWalkTool.Run(args);
+        if (what == "route") return TownRoute.Run(args);
+        if (what == "kind") return KindPicture.Run(args);
+        if (what == "rooms") return RoomsTool.Run(args);
+        if (what == "furniture") return FurnitureAudit.Run(args);
+        if (what == "shore") return ShoreTool.Run(args);
+        if (what == "water") return WaterTool.Run(args);
+        if (what == "bays") return BaysTool.Run(args);
+        if (what == "yards") return YardTool.Run(args);
+        if (what == "furnishing") return FurnishingTool.Run(args);
+        if (what == "plots") return PlotsTool.Run(args);
+        if (what == "above") return AboveTool.Run(args);
+        if (what == "rows") return RowsTool.Run(args);
+        if (what == "mainstreet") return MainStreetTool.Run(args);
+        if (what == "sights") return SightsTool.Run(args);
+        if (what == "quarters") return QuartersTool.Run(args);
+        if (what == "meets") return MeetsTool.Run(args);
+        if (what == "level") return LevelTool.Run(args);
+        if (what == "edges") return EdgesTool.Run(args);
+        if (what == "open") return OpenSpaceTool.Run(args);
+        if (what == "walls") return WallTool.Run(args);
+        if (what == "crowd") return CrowdTool.Run(args);
+        if (what == "evening") return EveningTool.Run(args);
+        if (what == "doors") return DoorsTool.Run(args);
+        if (what == "households") return HouseholdsTool.Run(args);
+        if (what == "crews") return CrewsTool.Run(args);
+        if (what == "inns") return InnsTool.Run(args);
+        if (what == "villages") return VillagesTool.Run(args);
+        if (what == "passage") return PassageTool.Run(args);
+        if (what == "lanes") return LanesTool.Run(args);
+        if (what == "nearer") return NearerTool.Run(args);
+        if (what == "hinterland") return HinterlandTool.Run(args);
+        if (what == "neck") return HinterlandTool.Neck(args);
+        if (what == "valley") return ValleyTool.Run(args);
+        if (what == "valley-places") return ValleyPlacesTool.Run(args);
+        if (what == "testground") return TestGroundTool.Run(args);
+        if (what == "earthwork") return EarthworkTool.Run(args);
+        if (what == "parts") return PartsTool.Run(args);
+        if (what == "ground-tundra") return TundraGroundTool.Run(args);
+        if (what == "ground-mountain") return MountainGroundTool.Run(args);
+        if (what == "village-mountain") return MountainVillageTool.Run(args);
+        if (what == "ground-coastal") return CoastalGroundTool.Run(args);
+        if (what == "ground-fjord") return FjordGroundTool.Run(args);
+        if (what == "village-fjord") return FjordVillageTool.Run(args);
+        if (what == "near-isle") return NearIsleTool.Run(args);
+        if (what == "near-isle-place") return NearIslePlaceTool.Run(args);
+        if (what == "fjord-island") return FjordIslandTool.Run(args);
+        if (what == "forest-cliffs") return ForestCliffsTool.Run(args);
+        if (what == "forest-rock") return ForestRockTool.Run(args);
+        if (what == "cave") return CaveTool.Run(args);
+        if (what == "cap-town-keep") return CapTownTool.Keep(args);
+        if (what == "village-coastal") return CoastalVillageTool.Run(args);
+        if (what == "village-field") return FieldVillageTool.Run(args);
+        if (what == "village-forest") return ForestVillageTool.Run(args);
+        if (what == "village-tundra") return TundraVillageTool.Run(args);
+        if (what == "village-views") return VillageViewsTool.Run(args);
+        if (what == "things-kit") return ThingsKitTool.Run(args);
+        if (what == "things-interior") return ThingsInteriorTool.Run(args);
+        if (what == "things-yard") return ThingsYardTool.Run(args);
+        if (what == "home-village-map") return HomeVillageMapTool.Run(args);
+        if (what == "people" && args.Length > 1 && args[1] == "home") return HomePeopleTool.Run(args.Length > 2 ? int.Parse(args[2]) : 1, args.Length > 3 ? args[3] : "docs/design/studies/home-people");
+        if (what == "spoken-book") return SpokenBookTool.Run(args.Length > 1 ? args[1] : "docs/design/studies/their-own-words");
+        if (what == "home-board") return HomeBoardTool.Run(args);
+        if (what == "first-hour") return FirstHourTool.Run(args);
+        if (what == "village-ways") return VillageWaysTool.Run(args);
+        if (what == "village-laid") return VillageLaidTool.Run(args);
+        if (what == "new-home") return NewHomeTool.Run(args);
+        if (what == "new-village") return NewVillageTool.Run(args);
+        if (what == "home-ruin") return HomeRuinTool.Run(args);
+        if (what == "flora") return FloraTool.Run(args);
+        if (what == "sizes") return SizesTool.Run(args);
+        if (what == "home-island") return HomeIslandTool.Run(args);
+        if (what == "home-places") return HomePlacesTool.Run(args);
+        if (what == "legend") return LegendTool.Run(args);
+        if (what == "citytable")
+        {
+            var chosen = args.Length > 1 ? args.Skip(1).ToArray() : new[] { "1:1", "1:2", "1:3", "1:4", "1:5", "6:chalk", "9:grid", "13:bone", "5:stilt", "4:caps" };
+            CityTool.Table(chosen.Select(x => int.Parse(x.Split(':')[0])).ToArray(), chosen.Select(x => x.Split(':')[1]).ToArray());
+            return 0;
+        }
+        if (what == "streets")
+        {
+            var chosen = args.Length > 1 ? args.Skip(1).ToArray() : CityTool.Studied.Select(x => $"{x.seed}:{x.which}").ToArray();
+            CityTool.Streets(chosen.Select(x => int.Parse(x.Split(':')[0])).ToArray(), chosen.Select(x => x.Split(':')[1]).ToArray());
+            return 0;
+        }
+        if (what == "workplaces")
+        {
+            var chosen = args.Length > 1 ? args.Skip(1).ToArray() : CityTool.Studied.Select(x => $"{x.seed}:{x.which}").ToArray();
+            WorkTool.Run(chosen.Select(x => int.Parse(x.Split(':')[0])).ToArray(), chosen.Select(x => x.Split(':')[1]).ToArray());
+            return 0;
+        }
         int seed = args.Length > 1 ? int.Parse(args[1]) : 1;
         switch (what)
         {
@@ -20,6 +117,9 @@ public static class Program
                 return 0;
             case "asks":
                 Asks(seed, args.Length > 2 ? int.Parse(args[2]) : 3);
+                return 0;
+            case "pace":
+                AskPaceTable.Print(seed);
                 return 0;
             case "faults":
                 Faults(seed);
@@ -33,6 +133,8 @@ public static class Program
             case "horizon":
                 Horizon.Report(seed);
                 return 0;
+            case "chart":
+                return ChartTool.Main(seed, args.Length > 2 ? args[2] : "all", args.Length > 3 ? args[3] : "unity/Builds/pictures/chart", !(args.Length > 4 && args[4] == "squares"));
             case "atlas":
                 Atlas.Write(seed, args.Length > 2 ? args[2] : "tools/atlas/out", !(args.Length > 3 && args[3] == "squares"));
                 return 0;
@@ -42,8 +144,7 @@ public static class Program
             case "biome":
                 Tiles(args.Length > 3 ? args[3] : "biome.png", Enumerable.Range(0, 10).Select(k =>
                 {
-                    var shape = IslandMaker.Fitted(IslandRecipe.Of(Biomes.Find(args[2]), seed * 7 + k * 131, k < 2 ? IslandScale.Small : k < 6 ? IslandScale.Medium : k < 9 ? IslandScale.Large : IslandScale.Huge), out _);
-                    return (shape, IslandMaker.Settle(shape, SiteGrant.Own));
+                    return IslandsKeptInTheCore.Of(IslandRecipe.Of(Biomes.Find(args[2]), seed * 7 + k * 131, k < 2 ? IslandScale.Small : k < 6 ? IslandScale.Medium : k < 9 ? IslandScale.Large : IslandScale.Huge), SiteGrant.Own);
                 }).ToList());
                 return 0;
             case "gorge":
@@ -71,11 +172,32 @@ public static class Program
             case "mouth":
                 Mouth(seed, args.Length > 2 ? args[2] : "mouth.png");
                 return 0;
+            case "themes":
+                CityTool.Themes(seed, args.Length > 2 ? int.Parse(args[2]) : seed);
+                return 0;
+            case "regions":
+                CityTool.Regions(seed);
+                return 0;
+            case "city":
+                CityTool.City(seed, args.Length > 2 ? args[2] : "1");
+                return 0;
+            case "talk":
+                TalkTool.Run(seed, args.Length > 2 ? args[2] : "docs/design/studies/talk-D50");
+                return 0;
+            case "people":
+                PeopleTool.Run(seed, args.Length > 2 ? args[2] : "docs/design/studies/people-K31", args.Length > 3 ? args[3] : "chalk");
+                return 0;
+            case "towns":
+                CityTool.Towns(seed, args.Length > 2 ? args[2] : "chalk");
+                return 0;
+            case "winds":
+            case "currents":
+                return WindsTool.Run(args);
             case "world":
                 WorldMap(seed, args.Length > 2 ? args[2] : "world.png");
                 return 0;
         }
-        Console.WriteLine("islands census|sheet|world|cities|mouth|asks|faults [seed] [out.png] [count] [world]");
+        Console.WriteLine("islands census|sheet|world|cities|regions|city|citytable|streets|workplaces|towns|themes|talk|people|crowd|evening|doors|mouth|asks|faults [seed] [out.png] [count] [world]");
         return 1;
     }
 
@@ -190,15 +312,19 @@ public static class Program
         }
         foreach (var c in ws.cities)
         {
-            var shape = IslandMaker.For(seed, c.x, c.y);
-            IslandMaker.Settle(shape, SiteGrant.City);
+            var (shape, _) = IslandsKeptInTheCore.For(seed, c.x, c.y, SiteGrant.City);
             var a = ShipAccess.Best(shape);
             Console.WriteLine($"  city ({c.x},{c.y}): {(a == null ? "no anchorage" : a.quay ? $"a quay, {a.depth:0.0} m" : a.close ? $"a deep landing, no quay, {a.depth:0.0} m" : $"anchors {a.row:0} m off, {a.depth:0.0} m")}");
         }
-        foreach (var l in ws.lanes) Console.WriteLine($"lane ({l.from.x},{l.from.y}) to ({l.to.x},{l.to.y}): {l.km:0} km, {l.traders} trader{(l.traders == 1 ? "" : "s")}, a round trip {ws.Round(l) / 86400f:0.0} game days");
+        foreach (var l in ws.lanes) Console.WriteLine($"lane ({l.from.x},{l.from.y}) to ({l.to.x},{l.to.y}): {l.km:0} km, {l.traders} trader{(l.traders == 1 ? "" : "s")}, one leaves each end every {SeaLane.LeavesEvery / GameDay.Seconds:0} game days, a round trip {l.Round / GameDay.Seconds:0} game days");
     }
 
-    static WorldSites Sites(int seed) => WorldSites.Make(seed, (i, j) => IslandPlan.For(seed, i, j) != null);
+    static WorldSites Sites(int seed)
+    {
+        var ws = WorldSites.Make(seed, (i, j) => IslandPlan.For(seed, i, j) != null);
+        ws.LayWays(IslandWorld.Current.HandMade(seed));
+        return ws;
+    }
 
     static void Cities(int seed, string path)
     {
@@ -206,8 +332,7 @@ public static class Program
         var shapes = new List<(IslandShape, IslandSites)>();
         foreach (var c in ws.cities)
         {
-            var shape = IslandMaker.For(seed, c.x, c.y);
-            shapes.Add((shape, IslandMaker.Settle(shape, SiteGrant.City)));
+            shapes.Add(IslandsKeptInTheCore.For(seed, c.x, c.y, SiteGrant.City));
         }
         Tiles(path, shapes);
     }
@@ -392,8 +517,7 @@ public static class Program
         var picks = new List<(IslandShape shape, IslandSites plan, IslandSite site)>();
         foreach (var c in ws.cities.Take(2))
         {
-            var shape = IslandMaker.For(seed, c.x, c.y);
-            var plan = IslandMaker.Settle(shape, SiteGrant.City);
+            var (shape, plan) = IslandsKeptInTheCore.For(seed, c.x, c.y, SiteGrant.City);
             picks.Add((shape, plan, plan.draw));
         }
         foreach (var want in new[] { SiteWork.Crag, SiteWork.MarketTown, SiteWork.Farm, SiteWork.Knoll })
@@ -467,8 +591,7 @@ public static class Program
         foreach (var kv in ws.grants.OrderBy(k => k.Key.x * 1000 + k.Key.y))
         {
             if (kv.Value != SiteGrant.Great) continue;
-            var s = IslandMaker.For(seed, kv.Key.x, kv.Key.y);
-            var p = IslandMaker.Settle(s, kv.Value);
+            var (s, p) = IslandsKeptInTheCore.For(seed, kv.Key.x, kv.Key.y, kv.Value);
             if (p.sites.Exists(x => x.mouths.Count > 0 && x.type.tier == SiteTier.Great))
             {
                 shape = s;
@@ -520,7 +643,7 @@ public static class Program
         {
             Console.WriteLine($"Day {day} at home:");
             foreach (var a in AskBoard.For(seed, home, day, sea))
-                Console.WriteLine($"  [{a.archetype}] \"{a.words}\" {string.Join(", then ", a.steps.Select(s => $"{s.kind} {(s.what == AskStep.AnyThing ? "" : s.what + " ")}x{s.need}{(s.where >= 0 ? " at " + sea.Name(s.where) : "")}"))}{(double.IsInfinity(a.until) ? "" : $", within {(a.until - a.offered) / 3600:0.0} h")} -> {a.reward}");
+                Console.WriteLine($"  [{a.archetype}] \"{a.words}\" {string.Join(", then ", a.steps.Select(s => $"{s.kind} {(s.what == AskStep.AnyThing ? "" : s.what + " ")}x{s.need}{(s.where >= 0 ? " at " + sea.Name(s.where) : "")}"))}{(double.IsInfinity(a.DueBy(a.offered)) ? "" : $", within {(a.DueBy(a.offered) - a.offered) / 60:0} min of play")} -> {a.reward}");
         }
     }
 
@@ -558,14 +681,13 @@ public static class Program
             var made = new List<(IslandShape, IslandSites)>();
             foreach (var (i, j) in squares.OrderBy(s => s.i * s.i + s.j * s.j).Take(count))
             {
-                var shape = IslandMaker.For(seed, i, j);
-                made.Add((shape, IslandMaker.Settle(shape, ws.GrantOf(i, j))));
+                made.Add(IslandsKeptInTheCore.For(seed, i, j, ws.GrantOf(i, j)));
             }
             Tiles(path, made);
             return;
         }
 
-        Tiles(path, IslandMaker.Sheet(seed, count).Select(x => (x, IslandMaker.Settle(x, SiteGrant.Own))).ToList());
+        Tiles(path, IslandMaker.Sheet(seed, count).Select(x => IslandsKeptInTheCore.Of(x.recipe, SiteGrant.Own)).ToList());
     }
 
     static void Draw(Picture pic, IslandShape shape, IslandSites plan, int ox, int oy, int tile)
@@ -645,16 +767,14 @@ public static class Program
         (int x, int y) At(Vector2 p) => ((int)((p.x - World.West) / IslandRecipe.Square * PerSquare), (int)((World.North - p.y) / IslandRecipe.Square * PerSquare));
         foreach (var l in ws.lanes)
         {
-            var a = WorldSites.Middle(l.from);
-            var b = World.Near(WorldSites.Middle(l.to), a);
             for (int t = 0; t <= 400; t++)
             {
-                var (x, y) = At(World.Wrap(Vector2.Lerp(a, b, t / 400f)));
+                var (x, y) = At(World.Wrap(l.way.At(l.way.length * t / 400f, out _)));
                 pic.Set(x, y, 0.55f, 0.65f, 0.8f);
             }
             for (int n = 0; n < l.traders; n++)
             {
-                var (x, y) = At(ws.TraderAt(l, n, 0.0, out _));
+                var (x, y) = At(ws.TraderAt(l, n, 0.0).at);
                 pic.Dot(x, y, 1, 1f, 0.3f, 0.3f);
             }
         }

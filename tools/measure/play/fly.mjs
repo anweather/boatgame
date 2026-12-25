@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Flying (B243, B317), in Play mode in the open Editor: from the village's dock head to the forest island with a gamepad made by the Input System (both sticks clicked together to fly, B317; the left stick ahead, the stick pressed to go fast, south held to rise), "Stop flying" over the island to drop onto it; flying turned on from its beach with both sticks and how far that moved you (0), and off again; then back toward the village with a keyboard made by the Input System (W, Shift, Space held to rise, C held to sink under the sea), "Stop flying" over the sea to drop in and swim. A line for each leg: how far, how long (game seconds), the top speed, the highest and lowest the feet went, the wind in the ears' loudness (its mean, its most and its largest jump from one read to the next), where it came down. With --film <folder>: an MP4 from one's eyes (every third frame).
+// Flying (B243, B317), in Play mode in the open Editor: from the village's dock head to the forest island with a gamepad made by the Input System (both sticks clicked together to fly, B317; the left stick ahead, the stick pressed to go fast, south held to rise), "Stop flying" over the island to drop onto it (the flight ends within 25 m of a mark 40 m inland of the landing, Inland: aimed at the landing, on the shore's edge, it ended in the shallows, C174); flying turned on from its beach with both sticks and how far that moved you (0), and off again; then back toward the village with a keyboard made by the Input System (W, Shift, Space held to rise, C held to sink under the sea), "Stop flying" over the sea to drop in and swim; then flying again from the swim with the gamepad, the look level and sunk to within 1.5 m of the sea so it stays low, the right trigger's boost low over the sea against the plain pace (2.5 to 3.3 times), the left trigger's brake to a hover within 0.7 s with the stick still ahead, held still with south held, and rising again let go (#1530). A line for each leg: how far, how long (game seconds), the top speed, the highest and lowest the feet went, the wind in the ears' loudness (its mean, its most and its largest jump from one read to the next), where it came down. With --film <folder>: an MP4 from one's eyes (every third frame).
 import { mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -21,6 +21,8 @@ const pre = `var menu = UnityEngine.Object.FindFirstObjectByType<PauseMenu>(); v
 UnityEngine.InputSystem.Gamepad Pad() { foreach (var d in UnityEngine.InputSystem.InputSystem.devices) if (d.name.StartsWith("FlyPad")) return (UnityEngine.InputSystem.Gamepad)d; return null; }
 UnityEngine.InputSystem.Keyboard Keys() { foreach (var d in UnityEngine.InputSystem.InputSystem.devices) if (d.name.StartsWith("FlyKeys")) return (UnityEngine.InputSystem.Keyboard)d; return null; }`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
+
+export const Inland = 40;
 
 let ok = true;
 const check = (good, line) => { console.log(`${good ? 'ok  ' : 'NOT '} ${line}`); ok = ok && good; };
@@ -71,7 +73,7 @@ async function debugRow(label) {
   return state();
 }
 
-const where = async () => (await ev('var p = s.transform.position; var ss = UnityEngine.Object.FindFirstObjectByType<SeaSound>(); var w = ss != null ? (Voice)typeof(SeaSound).GetField("wind", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(ss) : null; return string.Format(inv, "{0:0.00} {1:0.00} {2:0.00} {3} {4} {5} {6:0.00} {7:0.000} {8:0.00}", p.x, p.y, p.z, s.Flying ? 1 : 0, s.Swimming ? 1 : 0, s.InAir ? 1 : 0, Sea.Instance.HeightAt(p), w != null ? w.source.volume : -1f, GameClock.Time);')).split(' ').map(Number);
+const where = async () => (await ev('var p = s.transform.position; var ss = UnityEngine.Object.FindFirstObjectByType<SeaSound>(); var w = ss != null ? (Voice)typeof(SeaSound).GetField("wind", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(ss) : null; return string.Format(inv, "{0:0.00} {1:0.00} {2:0.00} {3} {4} {5} {6:0.00} {7:0.000} {8:0.00}", p.x, p.y, p.z, s.Flying ? 1 : 0, s.Swimming ? 1 : 0, s.InAir ? 1 : 0, SeaInScene.Handed.InScene.HeightAt(p), w != null ? w.source.volume : -1f, GameClock.Time);')).split(' ').map(Number);
 
 async function leg(name, to, hold, near, most) {
   const start = await where();
@@ -114,14 +116,14 @@ try {
   await editor.ready();
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Sailor.Mine != null && Village.Instance != null && Islands.Instance != null && Islands.Instance.Ready' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Sailor.Mine != null && Village.Instance != null && Islands.Instance != null && Islands.Instance.Ready' });
   await editor.command('console clear');
-  const [vx, vz, fx, fz] = (await ev(`var v = Village.Instance; var f = IslandPlan.Forest(v.seed).tall.landing; var d = v.DockHead; var face = UnityEngine.Mathf.Atan2(f.x - d.x, f.y - d.z) * UnityEngine.Mathf.Rad2Deg;
-Sky.Instance.SetHour(10f); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
+  const [vx, vz, fx, fz] = (await ev(`var v = Village.Instance; var fp = IslandPlan.Forest(v.seed); var f = fp.tall.landing + (fp.centre - fp.tall.landing).normalized * ${Inland}f; var d = v.DockHead; var face = UnityEngine.Mathf.Atan2(f.x - d.x, f.y - d.z) * UnityEngine.Mathf.Rad2Deg;
+SkyInScene.Handed.InScene.SetHour(10f); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
 s.Strand(new UnityEngine.Vector3(d.x, d.y + 1.2f, d.z), face);
-var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("FlyPad"); p.MakeCurrent(); var k = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>("FlyKeys"); k.MakeCurrent();
+var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("FlyPad"); ${editor.padsAside('p')} var k = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>("FlyKeys"); k.MakeCurrent();
 return string.Format(inv, "{0:0.0} {1:0.0} {2:0.0} {3:0.0}", d.x, d.z, f.x, f.y);`)).split(' ').map(Number);
-  console.log(`     the village's dock head at (${vx}, ${vz}), the forest island's landing at (${fx}, ${fz}), ${Math.hypot(fx - vx, fz - vz).toFixed(0)} m apart`);
+  console.log(`     the village's dock head at (${vx}, ${vz}), a mark ${Inland} m inland of the forest island's landing at (${fx}, ${fz}), ${Math.hypot(fx - vx, fz - vz).toFixed(0)} m apart`);
   if (third) thirdWas = await ev('var was = Settings.ThirdPerson; Settings.ThirdPerson = true; return was ? "1" : "0";');
   await wait(1500);
   if (filmTo) {
@@ -153,7 +155,7 @@ UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); re
   st = await debugRow('Stop flying');
   p = await landed();
   const ground = Number(await ev('return Islands.Instance != null ? 1 : 0;'));
-  check(!st.open && p[3] === 0 && p[4] === 0 && p[1] > p[6], `south on "Stop flying" over the island: down on its feet at (${p[0].toFixed(0)}, ${p[1].toFixed(1)}, ${p[2].toFixed(0)}), ${Math.hypot(fx - p[0], fz - p[2]).toFixed(0)} m from the landing, the sea at ${p[6].toFixed(1)} (${ground ? 'the islands up' : 'no islands'})`);
+  check(!st.open && p[3] === 0 && p[4] === 0 && p[1] > p[6], `south on "Stop flying" over the island: down on its feet at (${p[0].toFixed(0)}, ${p[1].toFixed(1)}, ${p[2].toFixed(0)}), ${Math.hypot(fx - p[0], fz - p[2]).toFixed(0)} m from the mark, the sea at ${p[6].toFixed(1)} (${ground ? 'the islands up' : 'no islands'})`);
   if (filmTo) await editor.capture(path.join(path.resolve(filmTo), '1-down-on-the-forest-island.png'));
   await ev(`var t = IslandPlan.Forest(Village.Instance.seed).tall; var l = t.landing; s.Strand(new UnityEngine.Vector3(l.x, Islands.Instance.HeightAt(l) + 0.05f, l.y), 0f); return 1;`);
   await wait(2000);
@@ -202,6 +204,49 @@ UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); re
   p = await landed();
   check(p[3] === 0 && p[4] === 1, `south on "Stop flying" over the sea: dropped in and swimming ${p[4] === 1} at (${p[0].toFixed(0)}, ${p[1].toFixed(1)}, ${p[2].toFixed(0)}), the sea at ${p[6].toFixed(1)}`);
   if (filmTo) await editor.capture(path.join(path.resolve(filmTo), '2-swimming-off-the-village.png'));
+
+  st = await debugRow('Fly');
+  await pad();
+  await ev('typeof(Sailor).GetField("pitch", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(s, 0f); return 1;');
+  await wait(1000);
+  const padPulled = async (buttons, stick, brake, boost) => ev(`var st = ${padState(buttons)}; st.leftStick = new UnityEngine.Vector2(${stick[0]}f, ${stick[1]}f); st.leftTrigger = ${brake}f; st.rightTrigger = ${boost}f; UnityEngine.InputSystem.InputSystem.QueueStateEvent(Pad(), st); return 1;`);
+  const pace = async (ms) => {
+    const a = await where();
+    await wait(ms);
+    const b = await where();
+    const secs = Math.max(1e-3, b[8] - a[8]);
+    return { over: b[1] - b[6], flat: Math.hypot(b[0] - a[0], b[2] - a[2]) / secs, up: (b[1] - a[1]) / secs, speed: Number(await ev('return s.FlightSpeed.ToString(inv);')) };
+  };
+  const sunk = Date.now();
+  await padPulled(['East'], [0, 0], 0, 0);
+  while ((Date.now() - sunk) / 1000 < 10) {
+    const q = await where();
+    if (q[1] - q[6] < 1.5) break;
+    await wait(50);
+  }
+  await padPulled([], [0, 1], 0, 0);
+  await wait(1500);
+  const plain = await pace(1500);
+  await padPulled([], [0, 1], 0, 1);
+  await wait(1500);
+  const boosted = await pace(1500);
+  check(boosted.flat > 2.5 * plain.flat && boosted.flat < 3.3 * plain.flat, `the right trigger pulled, low over the sea: ${boosted.flat.toFixed(1)} m/s against ${plain.flat.toFixed(1)} without (${(boosted.flat / Math.max(1e-3, plain.flat)).toFixed(2)} times; the pace ${boosted.speed.toFixed(1)} against ${plain.speed.toFixed(1)}; the feet ${plain.over.toFixed(1)} and ${boosted.over.toFixed(1)} m over the sea)`);
+  await padPulled([], [0, 1], 1, 0);
+  await wait(700);
+  const braked = await pace(1000);
+  check(braked.speed < 0.5 && braked.flat < 0.5, `the left trigger pulled with the stick still ahead: ${braked.flat.toFixed(2)} m/s after 0.7 s, the pace ${braked.speed.toFixed(2)}: a hover`);
+  await padPulled(['South'], [0, 0], 1, 0);
+  await wait(300);
+  const held = await pace(1000);
+  check(Math.abs(held.up) < 0.3 && held.flat < 0.3, `the left trigger held fully with south held and no move: rising ${held.up.toFixed(2)} m/s, ${held.flat.toFixed(2)} m/s across: held still`);
+  await padPulled(['South'], [0, 0], 0, 0);
+  await wait(1000);
+  const freed = await pace(800);
+  check(freed.up > 5, `let go of the brake, south still held: rising again at ${freed.up.toFixed(1)} m/s`);
+  await pad();
+  st = await debugRow('Stop flying');
+  p = await landed();
+  check(p[3] === 0, `"Stop flying" after the boost and the brake: flying ${p[3] === 1}`);
   const { ours } = await editor.gameErrors();
   check(ours.length === 0, `errors in the console: ${ours.length}${ours.length ? ` (${String(ours[0]).slice(0, 160)})` : ''}`);
 } catch (e) {
@@ -209,7 +254,7 @@ UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); re
   ok = false;
 } finally {
   if (filming) await editor.evaluate('var f = UnityEngine.GameObject.Find("FlyFilm"); if (f != null) UnityEngine.Object.Destroy(f); return 1;').catch(() => { });
-  await editor.evaluate(`${pre} var p = Pad(); if (p != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(p); var k = Keys(); if (k != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(k); return 1;`).catch(() => { });
+  await editor.evaluate(`${pre} var p = Pad(); if (p != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(p); ${editor.padsBack} var k = Keys(); if (k != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(k); return 1;`).catch(() => { });
   if (third) await editor.evaluate(`Settings.ThirdPerson = ${thirdWas === '1'}; return 1;`).catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });

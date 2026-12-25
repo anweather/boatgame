@@ -1,0 +1,61 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public interface IHere
+{
+    Transform transform { get; }
+    bool Aboard { get; }
+    bool Hanging { get; }
+    bool Diving { get; }
+    bool Swimming { get; }
+    bool InAir { get; }
+    bool HandClosed { get; }
+    bool HandsEmpty { get; }
+    bool HandRaised { get; }
+    bool HandHeldOut { get; }
+    float ArmsReach { get; }
+    Vector3? LooseAt { get; set; }
+    void Touch(Transform on, Vector3 local, float seconds);
+    int PurseHand { get; set; }
+    bool PurseReach { get; set; }
+    bool Hips(out Vector3 at, out Quaternion facing);
+}
+
+public interface IShared
+{
+    bool IsSpawned { get; }
+    bool IsOwner { get; }
+    bool IsServer { get; }
+    Vector3 Feet { get; }
+    int RestCode { get; }
+    string Key { get; }
+    int Who { get; }
+    bool InWater { get; }
+    Vector3 Eyes { get; }
+    float LookYaw { get; }
+    Transform Deck { get; }
+    void AskOwnRaft(Vector3 feet, Vector2 facing);
+    void SharePrint(Vector3 at, Vector3 forward, bool left);
+    void Struck(Vector3 stagger, float blow);
+    bool IsOwnedByServer { get; }
+    bool HandRaised { get; }
+    bool HandHeldOut { get; }
+    int PurseHand { get; }
+    Vector3 Palm(int hand, out Vector3 facing);
+    bool Hips(out Vector3 at, out Quaternion facing);
+}
+
+public static class Crews
+{
+    static IHere here;
+
+    public static IHere Here
+    {
+        get => Alive(here) ? here : null;
+        set => here = value;
+    }
+
+    public static readonly List<IShared> Shared = new();
+
+    public static bool Alive(object member) => member != null && (member is not Object o || o != null);
+}

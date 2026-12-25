@@ -123,12 +123,7 @@ public static class Horizon
         WorldRadius = WorldShapes.NewGameKm * 1000f;
     }
 
-    public static List<Vector3> Avoid(int seed)
-    {
-        var list = new List<Vector3>();
-        foreach (var p in new[] { IslandPlan.Home(seed), IslandPlan.Wreck(seed), IslandPlan.Forest(seed) }) list.Add(new Vector3(p.centre.x, p.centre.y, p.half));
-        return list;
-    }
+    public static List<Vector3> Avoid(int seed) => IslandWorld.Current.HandMade(seed);
 
     public static List<Spot> Spots(List<PlacedIsland> placed)
     {

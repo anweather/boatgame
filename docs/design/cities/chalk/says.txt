@@ -1,0 +1,33 @@
+hello: Morning. Or it was, when I started.
+hello: You'll be off a boat, by the walk of you.
+hello: How do. Mind the kerb.
+day: Just stood. It's underrated.
+day: I'm giving my opinion of that roof.
+day: Flint in the path again. It grows, I swear.
+day: Up the street. It's always up the street.
+day: Down to look at the ship, then back to say what's wrong with it.
+day dry: Fair. You could shear in it.
+day: I'm walking off a pie.
+evening: Well. There's a chair at home with my name on it.
+evening: One pot, I said. This is it, more or less.
+night: You can see the horse in the dark, once you know. It's the bit you can't not see.
+wind: It'll have somebody's washing. It's generally mine.
+fog: You'll not see the horse today. He'll not see you, either.
+after: Lost two tiles and gained a bucket. I'd call that even.
+any: The herb woman's tea will cure you of asking for tea.
+any: The apprentices built a boat in the loft. It's still in the loft.
+any: The carter talks to his horse, and she's the one with the sense.
+any: The wool grader grades people too. I'm a second, he tells me.
+any: The shearer cut my hair once. I was warm till I wasn't.
+any: The steam-box man's the only one here with no creases.
+any: The old captain's house has a wheel in the parlour. He's kept it on course.
+any: The cooper's barrels don't leak. The cooper does, about everybody's business.
+often: It'll hold till supper.
+often: The horse is white because someone scrubs it.
+old: I scrubbed that horse as a lad. It was smaller.
+old: I framed the third ship from the left. She leaks sound.
+old: It was a longer street when I was courting.
+child: No, I shan't wash. I'm chalk all through.
+child: No. It was like that before.
+child: No. I'm a ship, and I'm not launched.
+child night: No... forty-one... forty-two sheep...

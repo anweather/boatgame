@@ -2,11 +2,13 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Washing up (GLOSSARY: lost, wash up; B11): this machine's player, swimming with no boat near and no shallows near, is lost after LostAfter seconds of it; the view darkens at its edges and the strokes slow from SignFrom; then the screen goes dark, the player goes under, and comes to on the nearest island's beach, some hours later, with half of what they held strewn along it (Strewn) and empty hands. The boat stays where it was.
+// Washing up (GLOSSARY: lost, wash up; B11): this machine's player, swimming with no boat near and no shallows near, is lost after LostAfter seconds of it; the view darkens at its edges and the strokes slow from SignFrom; then the screen goes dark, the player goes under, and comes to on the nearest island's beach, some hours later, with half of what they held strewn along it (Strewn) and empty hands. The boat stays where it was. Knocked down in the water with no boat near (a lightning charm's charge, X24, Lose), they wash up at once.
 public class WashUp : MonoBehaviour
 {
-    public const float LostAfter = 90f, SignFrom = 45f, BoatWithin = 60f, ShallowWithin = 150f, ShallowDepth = 1.5f;
-    public const float DarkFor = 2f, LightFor = 2f, HoursOn = 3f, AboveSea = IslandPlan.WashedUpAbove, Slowest = 0.5f, ShoreReach = 12000f;
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    public const float LostAfter = WashUpPlan.LostAfter, SignFrom = WashUpPlan.SignFrom, BoatWithin = WashUpPlan.BoatWithin, ShallowWithin = WashUpPlan.ShallowWithin, ShallowDepth = WashUpPlan.ShallowDepth;
+    public const float DarkFor = WashUpPlan.DarkFor, LightFor = WashUpPlan.LightFor, HoursOn = WashUpPlan.HoursOn, AboveSea = WashUpPlan.AboveSea, Slowest = WashUpPlan.Slowest, ShoreReach = WashUpPlan.ShoreReach;
 
     public static WashUp Instance { get; private set; }
 
@@ -26,7 +28,6 @@ public class WashUp : MonoBehaviour
     bool farFromAll;
     float nextLook;
     Texture2D edges;
-    static readonly List<IslandPlan> near = new();
 
     void Awake() => Instance = this;
 
@@ -35,22 +36,22 @@ public class WashUp : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    public static bool InOpenWater(bool swimming, bool hangingOn, bool aboard) => swimming && !hangingOn && !aboard;
+    public static bool InOpenWater(bool swimming, bool hangingOn, bool aboard) => WashUpPlan.InOpenWater(swimming, hangingOn, aboard);
 
-    public static float Tick(float adrift, bool inOpenWater, bool farFromAll, float step) => inOpenWater && farFromAll ? adrift + step : 0f;
+    public static float Tick(float adrift, bool inOpenWater, bool farFromAll, float step) => WashUpPlan.Tick(adrift, inOpenWater, farFromAll, step);
 
-    public static bool FarFromAll(float nearestBoat, bool shallowsNear) => nearestBoat > BoatWithin && !shallowsNear;
+    public static bool FarFromAll(float nearestBoat, bool shallowsNear) => WashUpPlan.FarFromAll(nearestBoat, shallowsNear);
 
-    public static bool IsLost(float adrift) => adrift >= LostAfter;
+    public static bool IsLost(float adrift) => WashUpPlan.IsLost(adrift);
 
-    public static float Weariness(float adrift) => Mathf.InverseLerp(SignFrom, LostAfter, adrift);
+    public static float Weariness(float adrift) => WashUpPlan.Weariness(adrift);
 
     public static int Seed => Islands.Instance != null ? Islands.Instance.seed : 1;
 
     public static float NearestBoat(Vector3 at)
     {
         float best = float.MaxValue;
-        foreach (var b in Every<Boat>.All)
+        foreach (var b in LandFaces.BoatsHere)
         {
             if (b.Stowed || !b.isActiveAndEnabled) continue;
             var d = b.transform.position - at;
@@ -60,65 +61,15 @@ public class WashUp : MonoBehaviour
         return best;
     }
 
-    public static bool ShallowsNear(int seed, Vector2 xz, float within = ShallowWithin, float depth = ShallowDepth)
-    {
-        IslandPlan.Near(seed, xz, within, near);
-        foreach (var plan in near)
-        {
-            if (plan.Height(xz) > -depth) return true;
-            for (float r = 25f; r <= within + 0.01f; r += 25f)
-            {
-                int round = Mathf.Max(8, Mathf.CeilToInt(2f * Mathf.PI * r / 25f));
-                for (int k = 0; k < round; k++)
-                {
-                    float a = k * 2f * Mathf.PI / round;
-                    if (plan.Height(xz + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * r) > -depth) return true;
-                }
-            }
-        }
-        return false;
-    }
+    public static bool ShallowsNear(int seed, Vector2 xz, float within = ShallowWithin, float depth = ShallowDepth) => WashUpPlan.ShallowsNear(seed, xz, within, depth);
 
-    public struct Shore
-    {
-        public Vector3 at;
-        public float facing, away;
-        public IslandPlan plan;
-    }
+    public static float Reach { get => WashUpPlan.Reach; set => WashUpPlan.Reach = value; }
 
-    public static float Reach = ShoreReach;
+    public static List<WashUpPlan.Shore> ShoresOrHome(int seed, Vector2 from, out bool home) => WashUpPlan.ShoresOrHome(seed, from, out home);
 
-    public static List<Shore> ShoresOrHome(int seed, Vector2 from, out bool home) => OrHome(seed, Shores(seed, from, 360, Reach), out home);
+    public static List<WashUpPlan.Shore> OrHome(int seed, List<WashUpPlan.Shore> found, out bool home) => WashUpPlan.OrHome(seed, found, out home);
 
-    public static List<Shore> OrHome(int seed, List<Shore> found, out bool home)
-    {
-        home = found.Count == 0;
-        return home ? Shores(seed, IslandPlan.Home(seed).DockHead) : found;
-    }
-
-    public static List<Shore> Shores(int seed, Vector2 from, int bearings = 360, float reach = ShoreReach)
-    {
-        var all = new List<IslandPlan>();
-        IslandPlan.Near(seed, from, reach, all);
-        all.Sort((a, b) => ((a.centre - from).magnitude - a.half).CompareTo((b.centre - from).magnitude - b.half));
-        var found = new List<Shore>();
-        float best = float.MaxValue;
-        foreach (var plan in all)
-        {
-            if ((plan.centre - from).magnitude - plan.half * 1.42f > best) continue;
-            for (int k = 0; k < bearings; k++)
-            {
-                float a = k * 2f * Mathf.PI / bearings;
-                var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
-                if (!Strewn.Edge(plan, way, AboveSea, out var at)) continue;
-                float away = (at - from).magnitude;
-                best = Mathf.Min(best, away);
-                found.Add(new Shore { at = new Vector3(at.x, plan.Height(at), at.y), facing = Mathf.Atan2(-way.x, -way.y) * Mathf.Rad2Deg, away = away, plan = plan });
-            }
-        }
-        found.Sort((a, b) => a.away.CompareTo(b.away));
-        return found;
-    }
+    public static List<WashUpPlan.Shore> Shores(int seed, Vector2 from, int bearings = 360, float reach = ShoreReach) => WashUpPlan.Shores(seed, from, bearings, reach);
 
     void Update()
     {
@@ -144,7 +95,15 @@ public class WashUp : MonoBehaviour
         if (IsLost(Adrift)) StartCoroutine(Wash(s));
     }
 
-    IEnumerator Wash(ILandCrew s)
+    public bool Lose((Vector3 at, float facing)? to = null)
+    {
+        var s = LandCrew.Mine;
+        if (s == null || Washing) return false;
+        StartCoroutine(Wash(s, to));
+        return true;
+    }
+
+    IEnumerator Wash(ILandCrew s, (Vector3 at, float facing)? to = null)
     {
         Washing = true;
         LostAt = s.transform.position;
@@ -164,10 +123,11 @@ public class WashUp : MonoBehaviour
         Dark = 1f;
         finding.Wait();
         var shores = finding.Result;
+        if (to is { } chosen) shores = new List<WashUpPlan.Shore> { new() { at = chosen.at, facing = chosen.facing, plan = shores.Count > 0 ? shores[0].plan : null, away = Vector3.Distance(chosen.at, LostAt) } };
         s.Sinking = false;
         s.Weary = 0f;
         s.Rested();
-        Shore came = default;
+        WashUpPlan.Shore came = default;
         bool any = false;
         foreach (var shore in shores)
         {
@@ -188,8 +148,8 @@ public class WashUp : MonoBehaviour
         CameFrom = came.away;
         CameToTime = GameClock.Time;
         Ashore(CameTo);
-        HourMoved = MovesTheHour();
-        if (HourMoved && Sky.Instance != null) Sky.Instance.ShiftHour(HoursOn);
+        HourMoved = to == null && MovesTheHour();
+        if (HourMoved && theSky.Here) theSky.ShiftHour(HoursOn);
         Times++;
         Debug.Log(string.Format(inv, "WASHUP came to at ({0:0.0}, {1:0.0}, {2:0.00}) facing {3:0} degrees, {4:0} m from where lost{5}; the hour {6}",
             CameTo.x, CameTo.z, CameTo.y, came.facing, came.away, (any ? "" : " (nowhere clear: the nearest)") + (home ? " (no shore within reach: the home island's beach)" : ""), HourMoved ? "moved on " + HoursOn + " h" : "not moved"));
@@ -250,14 +210,7 @@ public class WashUp : MonoBehaviour
     static Texture2D Edges(int size)
     {
         var t = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-        var px = new Color32[size * size];
-        for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float dx = (x + 0.5f) / size * 2f - 1f, dy = (y + 0.5f) / size * 2f - 1f;
-                float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1.25f, Mathf.Sqrt(dx * dx + dy * dy)));
-                px[y * size + x] = new Color32(0, 0, 0, (byte)(a * 255f));
-            }
+        var px = WashUpPlan.Edges(size);
         t.SetPixels32(px);
         t.Apply();
         return t;

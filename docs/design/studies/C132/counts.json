@@ -1,0 +1,74 @@
+{
+  "today": {
+    "from": "today's plan",
+    "ground": "today",
+    "counts": {
+      "streets": 248,
+      "stretches": 380,
+      "stairs": 10,
+      "flights": 17,
+      "steep": 2,
+      "tooSteep": 0,
+      "cut": 3,
+      "fill": 3,
+      "sea": 0,
+      "cliffEnds": 8,
+      "seaEnds": 5,
+      "streetsAtCliffs": 7,
+      "streetsAtSea": 4,
+      "deadEnds": 18,
+      "gatesOff": 1
+    },
+    "five": [
+      {
+        "key": "paths",
+        "ok": false,
+        "text": "main yes, streets yes, lanes yes; a main street from the quay to the great building: no"
+      },
+      {
+        "key": "edges",
+        "ok": true,
+        "text": "1 edge: wall"
+      },
+      {
+        "key": "districts",
+        "ok": true,
+        "text": "6 named districts: Tava Bay, Samuta Quay, Newa Tail, Perith Skull, Salok Try-works, Fane Wrack"
+      },
+      {
+        "key": "nodes",
+        "ok": true,
+        "text": "4 squares where three or more arms of street meet, of 4"
+      },
+      {
+        "key": "landmarks",
+        "ok": true,
+        "text": "2 landmarks, the great building among them"
+      }
+    ],
+    "flags": [
+      "Pel Street ends at the sea with no reason: carry it to the quay or a landing, or give its reason",
+      "Logo Lane, stretch 7: cut 3.2 m into the ground, over 3 m: add a point or go round",
+      "Logo Lane ends at the sea with no reason: carry it to the quay or a landing, or give its reason",
+      "Logo Lane ends at a cliff with no reason: join it to a street, a square or a stair, or give its reason",
+      "Tonolon Lane ends at a cliff with no reason: join it to a street, a square or a stair, or give its reason",
+      "Tonolon Lane ends at a cliff with no reason: join it to a street, a square or a stair, or give its reason",
+      "Hamer Lane ends at a cliff with no reason: join it to a street, a square or a stair, or give its reason",
+      "Mos Lane ends at a cliff with no reason: join it to a street, a square or a stair, or give its reason",
+      "Nel Lane ends at a cliff with no reason: join it to a street, a square or a stair, or give its reason",
+      "Keri Lane ends at a cliff with no reason: join it to a street, a square or a stair, or give its reason",
+      "Wodun Lane ends at the sea with no reason: carry it to the quay or a landing, or give its reason",
+      "Zen Lane ends at the sea with no reason: carry it to the quay or a landing, or give its reason",
+      "Zen Lane ends at the sea with no reason: carry it to the quay or a landing, or give its reason",
+      "Pera Lane ends at a cliff with no reason: join it to a street, a square or a stair, or give its reason",
+      "Saval Street, stretch 13: 9% is steeper than a main's 8%: mark it a stair or ease it",
+      "Moth Street, stretch 1: cut 3.9 m into the ground, over 3 m: add a point or go round",
+      "Takis Lane, stretch 1: raised 3.9 m over the ground, over 2.5 m: add a point or go round",
+      "Wol Lane, stretch 1: raised 4.0 m over the ground, over 2.5 m: add a point or go round",
+      "Lokimek Street, stretch 1: cut 3.5 m into the ground, over 3 m: add a point or go round",
+      "Kago Street, stretch 1: raised 2.8 m over the ground, over 2.5 m: add a point or go round",
+      "Keno Lane, stretch 2: 37% is steeper than a lane's 20%: mark it a stair or ease it",
+      "a gate stands on no main street"
+    ]
+  }
+}

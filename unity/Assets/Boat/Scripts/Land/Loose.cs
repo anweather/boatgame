@@ -10,37 +10,65 @@ public class Loose : MonoBehaviour
     public LooseState State { get; set; }
     public int Who { get; set; }
     public int Hand { get; set; } = -1;
-    public Boat On { get; set; }
+    public ILandBoat On { get; set; }
     public int Slot { get; set; } = -1;
     public Rigidbody Body { get; set; }
     public Collider Solid { get; set; }
     public bool Moved { get; set; }
+    public float Back { get; set; }
+    public float BackDrawn { get; set; }
     public float Taken { get; set; }
+    public float LetGoAt { get; set; } = -100f;
     public float Mass { get; set; }
 
-    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin;
+    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole || IsCoconut || IsRaftStep || IsGuests;
     public bool Part => Kind == LooseKind.Log || Kind == LooseKind.Mast;
     public bool IsSail => Kind == LooseKind.OldSail || Kind == LooseKind.WovenSail;
     public bool IsTorch => Kind == LooseKind.Torch;
     public bool IsMould => Kind == LooseKind.Mould;
     public bool IsTimber => Kind == LooseKind.Timber;
     public bool IsResin => Kind == LooseKind.Resin;
+    public bool IsFish => Kind == LooseKind.Fish;
+    public bool IsGuests => Kind == LooseKind.GuestsBundle;
+    public bool IsPole => Kind == LooseKind.Hook || Kind == LooseKind.Oar;
+    public bool IsCoconut => Kind == LooseKind.Coconut;
+    public bool IsRaftStep => Kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll;
+    public double GotAt { get; set; }
+    public HeldPole Pole => IsPole ? Poles.Of(Kind) : null;
     public SailCloth Cloth => Kind == LooseKind.WovenSail ? SailCloth.Woven : SailCloth.Own;
-    public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsMould ? Moulds.Width : IsResin ? Haul.ResinSize : IsTimber ? Haul.TimberLength : Flax.BundleLength;
+    public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsMould ? Moulds.Width : IsResin ? Haul.ResinSize : IsFish ? Haul.FishLength : IsPole ? Pole.length : IsGuests ? GuestsBundle.Wide : IsTimber ? Haul.TimberLength : IsCoconut ? CarriedParts.NutSize : Kind == LooseKind.RaftMat ? CarriedParts.MatLong : IsRaftStep ? CarriedParts.BundleLong : Flax.BundleLength;
+
+    (float length, float radius) Held => Kind switch
+    {
+        LooseKind.Log => (Castaway.Instance != null ? Castaway.Instance.LogLength : 4f, (Castaway.Instance != null ? Castaway.Instance.LogThick : 0.4f) * 0.5f),
+        LooseKind.Mast => (VillageMast.Length, VillageMast.Thick),
+        LooseKind.Mould => (Moulds.Height, Moulds.Width * 0.5f),
+        LooseKind.Resin => (0f, Haul.ResinSize * 0.4f),
+        LooseKind.Fish => (Haul.FishLength * 0.6f, Haul.FishThick * 0.4f),
+        LooseKind.Timber => (Haul.TimberLength, Haul.TimberRadius),
+        LooseKind.Torch => (Torches.Length, Torches.Thick * 0.5f),
+        LooseKind.Hook or LooseKind.Oar => (Poles.Of(Kind).length, Poles.Thick * 0.5f),
+        LooseKind.GuestsBundle => (GuestsBundle.Wide * 0.7f, GuestsBundle.High * 0.4f),
+        LooseKind.Flax => (Flax.BundleLength, Flax.BundleThick * 0.4f),
+        LooseKind.Coconut => (0f, CarriedParts.NutSize * 0.45f),
+        LooseKind.RaftMat => (CarriedParts.MatLong, CarriedParts.MatThick * 0.5f),
+        LooseKind.RackPoles or LooseKind.ShelterRoll => (CarriedParts.BundleLong, CarriedParts.BundleThick * 0.4f),
+        _ => (LooseThings.RolledSailLength, LooseThings.RolledSailThick * 0.5f),
+    };
+
+    public float HeldRound => Held.radius;
+
+    public Vector3 HeldAlong => transform.rotation * LooseGrips.Axis(Kind);
+
+    public Vector3 HeldMiddle(Vector3 from)
+    {
+        var half = HeldAlong * (Held.length * 0.5f);
+        return Grips.Nearest(transform.position - half, transform.position + half, from);
+    }
 
     public Vector3 HandOn(Vector3 from)
     {
-        var (length, radius) = Kind switch
-        {
-            LooseKind.Log => (Castaway.Instance != null ? Castaway.Instance.LogLength : 4f, (Castaway.Instance != null ? Castaway.Instance.LogThick : 0.4f) * 0.5f),
-            LooseKind.Mast => (VillageMast.Length, VillageMast.Thick),
-            LooseKind.Mould => (Moulds.Height, Moulds.Width * 0.5f),
-            LooseKind.Resin => (0f, Haul.ResinSize * 0.4f),
-            LooseKind.Timber => (Haul.TimberLength, Haul.TimberRadius),
-            LooseKind.Torch => (Torches.Length, Torches.Thick * 0.5f),
-            LooseKind.Flax => (Flax.BundleLength, Flax.BundleThick * 0.4f),
-            _ => (LooseThings.RolledSailLength, LooseThings.RolledSailThick * 0.5f),
-        };
+        var (length, radius) = Held;
         return LooseGrips.Hand(transform.position, transform.rotation * LooseGrips.Axis(Kind), length, radius, from);
     }
 
@@ -53,8 +81,8 @@ public class Loose : MonoBehaviour
     void Landed(Collision hit)
     {
         if (!OneHanded || State != LooseState.Free || LooseThings.Instance == null || !LooseThings.Keeper) return;
-        var boat = hit.collider.GetComponentInParent<Boat>();
-        if (boat == null || boat.Stowed) return;
+        var boat = hit.collider.GetComponentInParent<ILandBoat>();
+        if (LandFaces.Gone(boat) || boat.Stowed) return;
         for (int i = 0; i < hit.contactCount; i++)
             if (hit.GetContact(i).normal.y > 0.5f)
             {

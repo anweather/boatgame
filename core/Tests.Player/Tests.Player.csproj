@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>player</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="boatplan" />
+    <BoatModule Include="player;world;landplan;far;sky;sea;look;land;boats;air" />
+    <BoatModule Include="patches" />
+    <BoatModule Include="kit" Why="boats's BoatLevels.cs uses BuiltParts.cs (R41)" />
+    <BoatModule Include="citykindfaces" Why="the kit names the city kind's BuildingRole (KitRecipe.cs), and the boats draw with the kit's parts (R41)" />
+    <BoatModule Include="materials" />
+    <BoatModule Include="strike;meteor" Why="the hurry is proved on a cast iceberg and rogue wave as the meteor makes them from the strike rules (HurryCastDangersTests.cs)" />
+    <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+    <BoatModule Include="ice" />
+    <BoatModule Include="ship" Why="the ship's ladders are climbed by the rules of every ladder (LadderWalkTests.cs)" />
+    <BoatModule Include="planfaces" />
+    <BoatModule Include="people" />
+    <Compile Include="../PeoplePosed/GamePose.cs" Link="GamePose.cs" />
+  </ItemGroup>
+</Project>

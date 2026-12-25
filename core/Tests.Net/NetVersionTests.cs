@@ -1,0 +1,60 @@
+// A join on another version is refused, naming both (B336), and one that makes another world, saying what differs (SameWorld).
+using NUnit.Framework;
+
+public class NetVersionTests
+{
+    [Test, Category("Smoke")]
+    public void TheSameVersionJoinsAnotherIsRefusedNamingBoth()
+    {
+        Assert.IsNull(NetVersion.Refusal("0.0.13", NetVersion.Of(NetVersion.Data("0.0.13"))));
+        var why = NetVersion.Refusal("0.0.13", NetVersion.Of(NetVersion.Data("0.0.12")));
+        StringAssert.Contains("0.0.13", why);
+        StringAssert.Contains("0.0.12", why);
+        StringAssert.Contains("Start Boat again to update", why);
+        StringAssert.Contains("unknown", NetVersion.Refusal("0.0.13", NetVersion.Of(null)));
+    }
+
+    [Test, Category("Smoke")]
+    public void AnotherWorldIsRefusedSayingWhatDiffersAndHowToStartTheSame()
+    {
+        Assert.IsNull(NetVersion.Refusal("0.0.14", "-people -made-islands", NetVersion.Data("0.0.14", "-people")));
+        Assert.IsNull(NetVersion.Refusal("0.0.14", "", NetVersion.Data("0.0.14")));
+        var why = NetVersion.Refusal("0.0.14", "-people -talk", NetVersion.Data("0.0.14"));
+        StringAssert.Contains("your friend's game has the people", why);
+        StringAssert.Contains("-people -talk", why);
+        StringAssert.Contains("the other islands' own woods", NetVersion.Refusal("0.0.14", "", NetVersion.Data("0.0.14", "-island-plants")));
+        StringAssert.Contains("Start Boat again to update", NetVersion.Refusal("0.0.14", "-people", NetVersion.Data("0.0.13", "-people")), "another version is said first");
+    }
+
+    [Test]
+    public void AFriendWithTheOldVersionReadsAShortLineAndNotEveryPartByName()
+    {
+        string sent = SameWorld.Sent(AllNew.Started(new[] { "Boat.exe" }, true));
+        string old = System.Text.Encoding.UTF8.GetString(NetVersion.Data("0.0.14", sent));
+        string said = $"The host plays version 0.0.13; this game is version {old}. Both must be the same.";
+        Assert.Less(said.Length, 110, said);
+    }
+
+    [TestCase("-all-new")]
+    [TestCase("-all-new", "-not", "talk", "animals-ashore")]
+    [TestCase("-all-new", "-not", "made-islands")]
+    [TestCase("-all-new", "-song-in-pieces", "34", "-town", "bone")]
+    [TestCase("-people", "-trade")]
+    [TestCase()]
+    public void WhatIsSentTheShortWayIsTheSameWorld(params string[] typed)
+    {
+        var given = AllNew.Given(typed);
+        Assert.AreEqual(SameWorld.Of(given), SameWorld.Read(SameWorld.Sent(given)));
+        Assert.IsNull(NetVersion.Refusal("0.0.14", SameWorld.Started(given, false), NetVersion.Data("0.0.14", SameWorld.Sent(given))));
+    }
+
+    [Test]
+    public void WithNothingSwitchedOnTheDataIsTheVersionAloneAsAnOlderGameSendsIt()
+    {
+        CollectionAssert.AreEqual(System.Text.Encoding.UTF8.GetBytes("0.0.14"), NetVersion.Data("0.0.14", ""));
+        var both = NetVersion.Data("0.0.14", "-people -talk");
+        Assert.AreEqual("0.0.14", NetVersion.Of(both));
+        Assert.AreEqual("-people -talk", NetVersion.WorldOf(both));
+        Assert.AreEqual("", NetVersion.WorldOf(null));
+    }
+}

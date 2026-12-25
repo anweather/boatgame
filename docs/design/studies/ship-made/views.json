@@ -1,0 +1,459 @@
+{
+ "size": "1600x900",
+ "lights": {
+  "noon": {
+   "sun": "52,215",
+   "sun-strength": 1.75,
+   "sun-colour": "1,0.95,0.86",
+   "high": "0.3,0.5,0.76",
+   "low": "0.72,0.82,0.88",
+   "glow": "0.35,0.3,0.2",
+   "haze": "1500,150",
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  },
+  "low": {
+   "sun": "13,250",
+   "sun-colour": "1,0.7,0.43",
+   "sun-strength": 2,
+   "high": "0.31,0.42,0.63",
+   "low": "0.95,0.74,0.56",
+   "glow": "0.95,0.52,0.25",
+   "haze": "1100,120",
+   "lit": 0.6,
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  },
+  "dusk": {
+   "sun": "4,290",
+   "sun-colour": "1,0.58,0.4",
+   "sun-strength": 0.35,
+   "sky": "0.27,0.33,0.44",
+   "side": "0.25,0.27,0.33",
+   "ground": "0.12,0.12,0.15",
+   "high": "0.12,0.22,0.38",
+   "low": "0.6,0.48,0.44",
+   "glow": "0.7,0.34,0.16",
+   "haze": "1100,150",
+   "lit": 2.4,
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  },
+  "night": {
+   "sun": "34,140",
+   "sun-colour": "0.5,0.62,0.9",
+   "sun-strength": 0.22,
+   "sky": "0.12,0.15,0.25",
+   "side": "0.1,0.12,0.19",
+   "ground": "0.05,0.055,0.08",
+   "high": "0.03,0.045,0.1",
+   "low": "0.09,0.12,0.2",
+   "glow": "0.05,0.06,0.1",
+   "haze": "1100,150",
+   "lit": 2.4,
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  },
+  "inside": {
+   "sun": "40,205",
+   "sun-strength": 2.1,
+   "sun-colour": "1,0.93,0.82",
+   "sky": "0.92,0.96,1",
+   "side": "0.9,0.88,0.84",
+   "ground": "0.68,0.62,0.55",
+   "high": "0.42,0.6,0.82",
+   "low": "0.85,0.9,0.92",
+   "glow": "0.35,0.3,0.2",
+   "haze": "1500,150",
+   "lit": 1.1,
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  },
+  "lamps": {
+   "sun": "34,140",
+   "sun-colour": "0.5,0.62,0.9",
+   "sun-strength": 0.2,
+   "sky": "0.3,0.29,0.35",
+   "side": "0.27,0.25,0.29",
+   "ground": "0.19,0.17,0.17",
+   "high": "0.03,0.045,0.1",
+   "low": "0.09,0.12,0.2",
+   "glow": "0.05,0.06,0.1",
+   "lit": 2.6,
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  }
+ },
+ "views": [
+  {
+   "name": "raft-noon",
+   "key": "ship-raft-crew",
+   "light": "noon",
+   "eye": [16.5, -0.95, 20.5],
+   "at": [1.2, 3.6, 4.4],
+   "fov": 62,
+   "sun": "44,78"
+  },
+  {
+   "name": "raft-low",
+   "key": "ship-raft-crew",
+   "light": "low",
+   "eye": [16.5, -0.95, 20.5],
+   "at": [1.2, 3.6, 4.4],
+   "fov": 62,
+   "sun": "15,110"
+  },
+  {
+   "name": "raft-new-noon",
+   "key": "ship-new-raft-crew",
+   "light": "noon",
+   "eye": [16.5, -0.95, 20.5],
+   "at": [1.2, 3.6, 4.4],
+   "fov": 62,
+   "sun": "44,78"
+  },
+  {
+   "name": "planks-noon",
+   "key": "ship-raft-crew",
+   "light": "noon",
+   "eye": [7.6, -1.2, 5.4],
+   "at": [3.2, -0.9, 0.4],
+   "fov": 62,
+   "sun": "46,120"
+  },
+  {
+   "name": "greylag-low",
+   "key": "ship-crew",
+   "light": "low",
+   "eye": [6.2, -0.4, 20.5],
+   "at": [0.6, 1.2, 13.2],
+   "fov": 58,
+   "sun": "18,60"
+  },
+  {
+   "name": "mark-noon",
+   "key": "ship-port-way-crew",
+   "light": "noon",
+   "eye": [-9, -0.7, 40],
+   "at": [-0.5, 7, 3],
+   "fov": 40,
+   "sun": "40,340"
+  },
+  {
+   "name": "three-hundred-noon",
+   "key": "ship-port-way-crew",
+   "light": "noon",
+   "eye": [-222, -0.9, 202],
+   "at": [0, 5.6, 1.5],
+   "fov": 7.6,
+   "sun": "44,275",
+   "haze": "3000,250"
+  },
+  {
+   "name": "three-hundred-low",
+   "key": "ship-port-way-crew",
+   "light": "low",
+   "eye": [-205, -0.9, 219],
+   "at": [0, 5.6, 1.5],
+   "fov": 7.6,
+   "sun": "12,262",
+   "haze": "2600,250"
+  },
+  {
+   "name": "under-way-noon",
+   "key": "ship-port-way-crew",
+   "light": "noon",
+   "eye": [-27, -0.7, 29],
+   "at": [0, 6.6, 2.5],
+   "fov": 50,
+   "sun": "44,275"
+  },
+  {
+   "name": "gangway-noon",
+   "key": "ship-furled-pier",
+   "light": "noon",
+   "eye": [-6.0, 0.72, 8.0],
+   "at": [-2.75, 0.5, 0.4],
+   "fov": 70,
+   "sun": "50,285"
+  },
+  {
+   "name": "gangway-dusk",
+   "key": "ship-furled-pier",
+   "light": "dusk",
+   "eye": [-6.0, 0.72, 8.0],
+   "at": [-2.75, 0.5, 0.4],
+   "fov": 70
+  },
+  {
+   "name": "come-aboard-low",
+   "key": "ship-furled-pier-deckhands",
+   "light": "low",
+   "eye": [-2.75, 1.02, 3.1],
+   "at": [0.9, 0.6, -6.5],
+   "fov": 76,
+   "sun": "20,300"
+  },
+  {
+   "name": "wheel-noon",
+   "key": "ship-deckhands",
+   "light": "noon",
+   "eye": [-0.45, 3.85, -12.95],
+   "at": [0.3, 2.2, -4],
+   "fov": 72
+  },
+  {
+   "name": "wheel-dusk",
+   "key": "ship-furled",
+   "light": "dusk",
+   "eye": [-0.45, 3.85, -12.95],
+   "at": [0.3, 2.2, -4],
+   "fov": 72
+  },
+  {
+   "name": "main-deck-noon",
+   "key": "ship-furled-deckhands",
+   "light": "noon",
+   "eye": [1.55, 1.05, 5.0],
+   "at": [-0.6, 0.1, -6.5],
+   "fov": 76
+  },
+  {
+   "name": "cabin-door-noon",
+   "key": "ship-furled",
+   "light": "inside",
+   "eye": [0.1, 1.0, 8.22],
+   "at": [0.02, 0.42, 12.3],
+   "fov": 72
+  },
+  {
+   "name": "cabin-door-night",
+   "key": "ship-furled-home",
+   "light": "lamps",
+   "eye": [0.1, 1.0, 8.22],
+   "at": [0.02, 0.42, 12.3],
+   "fov": 72
+  },
+  {
+   "name": "cabin-berth-night",
+   "key": "ship-furled",
+   "light": "lamps",
+   "eye": [-1.12, 0.45, 11.0],
+   "at": [1.0, 0.3, 8.7],
+   "fov": 80
+  },
+  {
+   "name": "cabin-stove-night",
+   "key": "ship-furled",
+   "light": "lamps",
+   "eye": [-0.75, 0.95, 9.2],
+   "at": [2.2, 0.0, 8.75],
+   "fov": 80
+  },
+  {
+   "name": "stern-room-noon",
+   "key": "ship-furled-table",
+   "light": "inside",
+   "eye": [0.3, 1.0, -8.42],
+   "at": [-0.1, 0.45, -13.6],
+   "fov": 72
+  },
+  {
+   "name": "stern-room-night",
+   "key": "ship-furled-table",
+   "light": "lamps",
+   "eye": [0.3, 1.0, -8.42],
+   "at": [-0.1, 0.45, -13.6],
+   "fov": 72
+  },
+  {
+   "name": "lower-deck-work",
+   "key": "ship-oars-below",
+   "light": "inside",
+   "eye": [1.1, -1.2, 4.35],
+   "at": [-0.45, -1.8, -4],
+   "fov": 80
+  },
+  {
+   "name": "lower-deck-night",
+   "key": "ship-furled-slung",
+   "light": "lamps",
+   "eye": [1.1, -1.2, 4.35],
+   "at": [-0.45, -1.8, -4],
+   "fov": 80
+  },
+  {
+   "name": "hammocks-night",
+   "key": "ship-furled-slung",
+   "light": "lamps",
+   "eye": [0.75, -1.15, 0.1],
+   "at": [-2.3, -1.75, -3.2],
+   "fov": 72
+  },
+  {
+   "name": "stores-noon",
+   "key": "ship-oars-below",
+   "light": "inside",
+   "eye": [0.9, -1.2, 3.2],
+   "at": [-0.6, -1.95, 8],
+   "fov": 76
+  },
+  {
+   "name": "galley-night",
+   "key": "ship-furled-below",
+   "light": "lamps",
+   "eye": [-0.6, -1.2, -5.4],
+   "at": [2.0, -1.95, -8.1],
+   "fov": 76
+  },
+  {
+   "name": "hold-night",
+   "key": "ship-furled",
+   "light": "lamps",
+   "eye": [-0.15, -1.35, 3.0],
+   "at": [0.08, -3.6, 3.75],
+   "fov": 56
+  },
+  {
+   "name": "nest-noon",
+   "key": "ship-crew",
+   "light": "noon",
+   "eye": [0, 19.35, 1.7],
+   "at": [-0.6, 0, 7.6],
+   "fov": 82
+  },
+  {
+   "name": "stern-dusk",
+   "key": "ship-furled",
+   "light": "dusk",
+   "eye": [-7.5, -1.1, -36],
+   "at": [0.1, 0.9, -13],
+   "fov": 33
+  },
+  {
+   "name": "stern-night",
+   "key": "ship-furled",
+   "light": "night",
+   "eye": [6.5, -1.1, -35],
+   "at": [0, 0.9, -13],
+   "fov": 33
+  },
+  {
+   "name": "last-night-deck",
+   "key": "ship-last-furled-guests",
+   "light": "dusk",
+   "eye": [2.7, 1.15, -3.7],
+   "at": [-0.5, 0.35, 4.6],
+   "fov": 78
+  },
+  {
+   "name": "last-night-bell",
+   "key": "ship-last-furled-guests",
+   "light": "night",
+   "eye": [-0.75, 1.05, 7.2],
+   "at": [0.5, 0.2, 0.4],
+   "fov": 76
+  },
+  {
+   "name": "last-night-below",
+   "key": "ship-last-furled-slung-guestsbelow",
+   "light": "lamps",
+   "eye": [1.1, -1.2, 4.35],
+   "at": [-0.45, -1.8, -4],
+   "fov": 80
+  },
+  {
+   "name": "last-night-sea",
+   "key": "ship-last-furled-guests",
+   "light": "dusk",
+   "eye": [16, -1, 20],
+   "at": [0, 2.4, 0],
+   "fov": 58
+  },
+  {
+   "name": "slip-1-keel",
+   "key": "ship-slip-keel-wrights",
+   "light": "noon",
+   "eye": [-13.5, -4.05, 19.5],
+   "at": [0, -1.2, 0],
+   "fov": 66,
+   "sun": "40,300"
+  },
+  {
+   "name": "slip-2-ribs",
+   "key": "ship-slip-ribs-wrights",
+   "light": "noon",
+   "eye": [-13.5, -4.05, 19.5],
+   "at": [0, -1.2, 0],
+   "fov": 66,
+   "sun": "40,300"
+  },
+  {
+   "name": "slip-3-planks",
+   "key": "ship-slip-planks-wrights",
+   "light": "noon",
+   "eye": [-13.5, -4.05, 19.5],
+   "at": [0, -1.2, 0],
+   "fov": 66,
+   "sun": "40,300"
+  },
+  {
+   "name": "slip-4-masts",
+   "key": "ship-slip-masts-wrights",
+   "light": "noon",
+   "eye": [-17, -4.05, 24.5],
+   "at": [0, 2.6, 0],
+   "fov": 70,
+   "sun": "40,300"
+  },
+  {
+   "name": "slip-5-sails",
+   "key": "ship-slip-wrights",
+   "light": "low",
+   "eye": [-17, -4.05, 24.5],
+   "at": [0, 3.6, 0],
+   "fov": 74,
+   "sun": "18,310"
+  },
+  {
+   "name": "in-play-way",
+   "key": "ship-played-port-way-crew",
+   "light": "noon",
+   "eye": [-27, -0.7, 29],
+   "at": [0, 6.6, 2.5],
+   "fov": 50,
+   "sun": "44,275"
+  },
+  {
+   "name": "in-play-fifty",
+   "key": "ship-played-port-way-crew",
+   "light": "noon",
+   "eye": [-34, -0.7, 48],
+   "at": [-0.5, 7, 3],
+   "fov": 40,
+   "sun": "40,340"
+  },
+  {
+   "name": "in-play-fore-deck",
+   "key": "ship-played-furled",
+   "light": "noon",
+   "eye": [1.3, 3.2, 8.7],
+   "at": [-0.6, 1.7, 12.4],
+   "fov": 76
+  },
+  {
+   "name": "in-play-stern-night",
+   "key": "ship-played-furled",
+   "light": "night",
+   "eye": [6.5, -1.1, -35],
+   "at": [0, 0.9, -13],
+   "fov": 33
+  }
+ ]
+}

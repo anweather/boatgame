@@ -94,7 +94,7 @@ depth, food and water, tides and seasons, the song and the myth islands.
 
 ## Decisions
 
-**Answered by the user (2026-11-15):**
+**Answered by the user** (2026-11-15 where no other date is given):
 
 | # | Question | The answer |
 |---|---|---|
@@ -102,6 +102,8 @@ depth, food and water, tides and seasons, the song and the myth islands.
 | Q2 | Do other islands smoke before you have been there? | **Only where there is a village** ("islands shouldn't smoke except if there is a village. Except maybe a volcano with a large plume of smoke / eruption"). The crew lights no beacons. Smoke means people; an empty island is found by birds, the land cloud and the sky. A volcano is a maybe (B13, B31). |
 | Q4 | What do you bring home first, and what does the village make of it? | **Flax, to make the boat faster** ("flax first to make boat faster is a good plan"): a bigger sail. B09, B10. |
 | Q5 | Who lives in the village? | **Nobody for now. In time: villagers, adults and children, men and women, pets, life.** B10 shows the work by things; the people are B32. |
+| Q6 | The players' figure? | **A free figure in our clothes** (2026-12-22: "Free figure, our clothes"). A ready-made free person with a face and real hands, dressed as an islander in the player's own colour; villagers of every age come from the same one. The user picks from two or three dressed candidates before anything is built (D59, B18: #149). |
+| Q9 | A volcano? | **Yes, later** (2026-11-25). One great smoking cone on a far island, 60 to 100 km from home; the forest island stays an old volcanic island (B31: #98). |
 
 **Still yours.** My recommendation is first in each. None blocks the work
 that is ready.
@@ -109,10 +111,8 @@ that is ready.
 | # | Question | Options | Recommended |
 |---|---|---|---|
 | Q3 | **Leaving the village.** The wind that brings you pins you there; you must row out. | (a) leave it, and give a sign (the oars lie ready on the dock); (b) move the dock to a shore the wind lies along; (c) let the raft point 20 degrees into the wind | (a) for now, as you said; revisit after the two-player playtest. |
-| Q6 | **The players' figure.** Dressed robot now. | (a) a free low-poly pack (CC0); (b) commission; (c) leave it | (a), after M1. Yours to pick: it sets the look of every person, and now of the villagers too. |
 | Q7 | **Paper prototypes.** P1 to P3 and P5 are written and unplayed; the project's own rule says paper first. | (a) play P3 and P5 before M3 and the village's depth; (b) drop the rule | (a): they guard the two biggest unbuilt parts and cost an evening. |
 | Q8 | **Sliding on a tipped deck.** With a quicker raft, it tips past 20 degrees at moments in fair weather; empty hands slide from 20. | (a) raise it to 25; (b) leave it and play | (b), then (a) if it annoys. |
-| Q9 | **A volcano?** You said maybe. | (a) yes, one in a region, as a far landmark; (b) not yet | (b) until M3: it is a landmark for finding your way. |
 
 ## What can be built without you, and what can't
 

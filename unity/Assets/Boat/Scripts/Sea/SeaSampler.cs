@@ -6,7 +6,9 @@ using UnityEngine;
 
 // The sea's height and motion at many places at once (a hull's corners, every physics step): the same
 // sums as SeaWaves.Sample, compiled by Burst and spread over the worker threads, with the surf along a
-// shore (Surf) and the whirlpools' water (B162, Whirlpools); Sea.Sample asks it about one place on the main thread.
+// shore (Surf) and the whirlpools' water (B162, Whirlpools). So few places that waking a worker costs more
+// than the sums (HereTo), and one place alone (Sea.Sample), are worked out by the same compiled job where
+// it is asked.
 public static class SeaSampler
 {
     [BurstCompile]
@@ -59,6 +61,7 @@ public static class SeaSampler
         }
         height *= scale;
         v *= scale;
+        if (count > 0 && b[0].w > 0f) v.xz = Flow(a, b, count, xz, scale);
         if (!shore) return new float4(v, height);
         float2 world = xz + origin;
         float4 here = bed.At(world);
@@ -76,6 +79,18 @@ public static class SeaSampler
             v.xz += shoreward * u;
         }
         return new float4(v, height + roller);
+    }
+
+    static float2 Flow(NativeArray<float4> a, NativeArray<float4> b, int count, float2 xz, float scale)
+    {
+        float2 flow = 0f;
+        for (int i = 0; i < count; i++)
+        {
+            float4 wa = a[i], wb = b[i];
+            float height = wa.w * scale;
+            flow += wa.xy * (height * wb.z * (math.sin(wa.z * math.dot(wa.xy, xz) - wb.y) + SeaWaves.StokesShare * height * wa.z));
+        }
+        return flow;
     }
 
     static NativeArray<float4> a, b, result, none;
@@ -100,7 +115,6 @@ public static class SeaSampler
         }
     }
 
-    /// <summary>Lets go of the memory (when the sea is switched off).</summary>
     public static void Release()
     {
         if (a.IsCreated) { a.Dispose(); b.Dispose(); none.Dispose(); noWays.Dispose(); }
@@ -109,8 +123,8 @@ public static class SeaSampler
 
     static SurfBed BedAt(Vector3 place)
     {
-        var islands = Islands.Instance;
-        var bed = islands != null ? islands.BedAt(new Vector2(place.x, place.z)) : default;
+        var islands = SeaFaces.Islands;
+        var bed = islands.Here ? islands.BedAt(new Vector2(place.x, place.z)) : default;
         if (!bed.present) bed = new SurfBed { cells = none, ways = noWays };
         return bed;
     }
@@ -121,21 +135,30 @@ public static class SeaSampler
         var waves = sea.Waves;
         waves.Pack(a, b, new Vector2(place.x, place.z));
         var (ox, oz) = sea.Origin;
-        float4 r = Point(a, b, waves.count, 4, new float2((float)(place.x - ox), (float)(place.z - oz)), sea.Rough(place), new float2((float)ox, (float)oz), BedAt(place), waves.SurfNow(sea.level));
+        at[0] = new float3((float)(place.x - ox), (float)(place.z - oz), sea.Rough(place));
+        var asked = new Job { a = a, b = b, at = at, result = result, count = waves.count, iterations = 4, bed = BedAt(place), surf = waves.SurfNow(sea.level), origin = new float2((float)ox, (float)oz) };
+        if (Cost.OnTheMainThread) asked.Run(1);
+        else asked.Execute(0);
+        float4 r = result[0];
         double world = GameClock.World;
         sea.whirlpools.Around(sea.seed, new Vector2(place.x, place.z));
-        return (sea.level + r.w + sea.whirlpools.Dip(place, world), new Vector3(r.x, r.y, r.z) + sea.whirlpools.Flow(place, world));
+        sea.currents.Around(sea.seed, new Vector2(place.x, place.z));
+        return (sea.level + r.w + sea.whirlpools.Dip(place, world) + SeaHeightSources.HeightAt(place, world), new Vector3(r.x, r.y, r.z) + sea.whirlpools.Flow(place, world) + sea.currents.Flow(place) + SeaHeightSources.FlowAt(place, world));
     }
 
     public static void Sample(Sea sea, Vector3[] places, int n, float[] height, Vector3[] velocity)
     {
         if (n <= 0) return;
         Room(n);
-        Schedule(sea, places, n, a, b, at, result).Complete();
+        if (n <= HereTo) Asked(sea, places, n, a, b, at, result).Run(n);
+        else Schedule(sea, places, n, a, b, at, result).Complete();
         Finish(sea, places, n, result, height, velocity);
     }
 
-    public static JobHandle Schedule(Sea sea, Vector3[] places, int n, NativeArray<float4> a, NativeArray<float4> b, NativeArray<float3> at, NativeArray<float4> result)
+    public const int HereTo = 32;
+    public static JobHandle Schedule(Sea sea, Vector3[] places, int n, NativeArray<float4> a, NativeArray<float4> b, NativeArray<float3> at, NativeArray<float4> result) => Asked(sea, places, n, a, b, at, result).Schedule(n, 32);
+
+    static Job Asked(Sea sea, Vector3[] places, int n, NativeArray<float4> a, NativeArray<float4> b, NativeArray<float3> at, NativeArray<float4> result)
     {
         Room(1);
         var waves = sea.Waves;
@@ -147,7 +170,7 @@ public static class SeaSampler
         {
             a = a, b = b, at = at, result = result, count = waves.count, iterations = 4,
             bed = BedAt(places[0]), surf = waves.SurfNow(sea.level), origin = new float2((float)ox, (float)oz),
-        }.Schedule(n, 32);
+        };
     }
 
     public static void Finish(Sea sea, Vector3[] places, int n, NativeArray<float4> result, float[] height, Vector3[] velocity)
@@ -156,11 +179,17 @@ public static class SeaSampler
         double world = GameClock.World;
         var pools = sea.whirlpools;
         pools.Around(sea.seed, new Vector2(places[0].x, places[0].z));
+        var currents = sea.currents;
+        currents.Around(sea.seed, new Vector2(places[0].x, places[0].z));
         for (int i = 0; i < n; i++)
         {
             float4 r = result[i];
             height[i] = level + r.w + pools.Dip(places[i], world);
             velocity[i] = new Vector3(r.x, r.y, r.z) + pools.Flow(places[i], world);
         }
+        currents.AddFlow(places, n, velocity);
+        if (SeaHeightSources.Count == 0) return;
+        using var cost = Cost.Of("SeaHeightSources.Sampled");
+        SeaHeightSources.AddTo(places, n, world, height, velocity);
     }
 }

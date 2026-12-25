@@ -13,22 +13,54 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/DECISIONS.md` | The decisions' index, one line each |
 | `design/adr/` | One file a decision (ADR), numbered |
 | `design/MODULES.md` | The modular approach on one page (D22), and where it stands |
+| `design/cities/` | The city compendium: one folder a great city (its region, materials, architecture, furniture, plan, people, goods and voice), how a new city is added; written first, the code follows it |
+| `design/spells/` | The big spells cast from charms, a design each before it is built: the rogue wave, the lightning, the iceberg (X23 to X25), and what they share |
+| `design/canoe-shunt.md` | The canoe sails both ways like a proa: the shunt ordered from her helm, the design and its questions (B374) |
+| `design/lod-standins.md` | Stand-ins at distance (F46, D53): what is drawn at each distance today, the levels, the order of work, the questions |
 | `design/PROTOTYPES.md` | What to prototype, in what order, and what each answers |
-| `design/paper/` | The paper prototypes' rules and their boats |
-| `design/studies/` | Studies and reviews: the audit of 2026-11-22, the modules, the gameplay loop, the storm sea, the boat in water and weather |
+| `design/paper/` | The paper prototypes' rules and their boats (the crossing's with the sun board, H04); the kits for the experiments only players can answer, P8 to P15 (the song's verses, clues, the dark night, the re-dressed village, flax for a sail or rope, tell-tales, a slower dusk, the wind shadow), P16 (the village carried to a new home) and P17 (finding each other again; and the silence in the song, a second P17), their printables in `design/paper/print/` |
+| `design/studies/` | Studies and reviews: the audit of 2026-11-22, the modules, the gameplay loop, the storm sea, the boat in water and weather, the winds and the currents (W14, W15), the belts in play measured again (W16), people who speak (`talk-D50/`), people with days (`people-K31/`), the new towns walked by a body (`walked/`), their every door, stair and ladder tried (`192-towns-one-can-climb/`), their evening, greens and day's end (`K36/`), the cities' signs, workplaces and yards as the user answered (`cities-C37/`), the crew's chart drawn (`chart-H10/`), each boat's own line on it (`chart-tracks-1665/`), sailing to the city: the plan and the estimate (`C65/`), island sizes and shapes by biome (`island-sizes/`), the grown home island going into the game (`home-island-grown/`), the ship as a home at sea (`ship-made/`, #1655), the ship growing on the city's slip and her launch (`ship-on-the-slip/`, #1655), the home village made to be looked at, with its pictures (`home-village-made/`), its five places to find (`home-places/`, #1555), the ordinary islands planted, before and after (`ashore/`, #202), three ways of making a village becoming one (`settlements-in-the-world/`, D56), the near village 7.4 km from home (`settlements-in-the-world/near-isle/`, D61), the island the story ends on, in every world (`evening-door/`, D64) and its cliffs in broken rock and columns (`evening-door/rock/`, #1660), cliffs as they form, for the forest island (`cliffs.md`, C184), villages laid by rules and their worn ways (`village-maker/`, #1616, #1595), the people of the game and the figures they were chosen from (`149-figures/`, #149), the starting cay made as a place, its first ten minutes (`the-cay/`), the ground where people work and walk (`trodden-ground/`), a whale met half way across (`whale-met/`), home's hill and woods planted (`home-planted/`, #202), light through the leaves, before and after (`leaf-light/`, #1122), the villages full of them by the hour (`149-villages-alive/`), warmth, the sun by place, melting ice and the ice hauler (`temperature-and-ice.md`, W08), the second half of the game, from the ship to the Evening Door (`ship-to-the-door.md`), and its song kept by people as built (`song-kept-by-people.md`), people who make way for a player (`149-make-way/`), the great storm over home and the village after it, with its film (`after-the-storm/`, #1630), and where one is told by ear, eight walks to listen to (`places-by-ear/`, #1445) |
 | `design/reports/` | The first research reports (better water, the sky and weather) and their frame-rate tables |
 | `design/research_notes/` | The research behind those reports, and the first sea and boats model (`sea-core/`) |
+
+## `research/`: what was looked up and tried
+
+| Path | What it is |
+|---|---|
+| `design/studies/1706-storms-at-home/` | The ordinary storms over home: how often, what a crew ashore and one at sea can do, what it costs, what tells the great one apart; a film |
+| `design/studies/no-arrow-at-sea/` | The boat off the chart out of sight of known land (#1670): what tells a crew the way, sign by sign, and how often crews miss, are lost and find land: `-no-arrow-at-sea` |
+| `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |
+| `design/studies/what-gives-it-away/` | Eight things on the first two islands that gave the game away (#1700): why each looked so, the mend at its root, before and after |
+| `design/studies/worn-gorge/` | One gorge made whole on the pine island nearest home: the stream, the falls and the cave behind them, the way up, the rope bridge: `-worn-gorges` (#203) |
+| `design/studies/village-weather/` | The home village dry, at the first drops, in rain, after it, in fog and with the storm sail up, its people living each: `-village-weather` |
+| `design/studies/trails-to-views/` | What is at the end of a trail, counted on 200 islands before and after; the near isle's climb to a seat that gives away the next goal: `-trails-to-views` |
+| `design/studies/land-at-half/` | Where the land's, the plants' and the shadows' triangles were and what was cut (#1647), counted without Unity; what the Mac is to time |
+| `research/before-the-friends/` | What could go wrong for a friend on 24 December, looked for by reading and trying: saves (`saves.md`), two in one world (`two-friends-one-world.md`), the machine it runs on (`a-strange-pc.md`) |
+| `research/what-every-frame-pays-for/` | Everything of ours that runs each frame or physics step with everything new on, what it costs, what was mended on 24 December and what is next |
+| `research/weather/storm-shape/` | The great storm's shape with its still eye (#1648): minute by minute, from the side for a painter, the island at seven moments |
+| `research/sky-cost/` | What the sky costs a weak graphics card (#1647): each pass and each look by its sums, what was mended with the same picture, and what light detail could leave out |
+| `design/studies/all-by-ear/` | One sound out of seven (`-ears`): ten places now and new to listen to, what is heard first at each, the numbers |
+| `research/sound/ears.md` | The machine that says what it hears in a sound, where it may be trusted, and the bench to listen on; `before/` is every sound and place before the work of 23 December |
+| `research/sound/223.md` | What hands, feet, oars and hulls sound like from real recordings (`-ears`), the rounds and the numbers |
+| `research/sound/song-and-storm/` | The old song's tune, its score and how it is met, and the great storm from the beach and from a hut, to listen to (#1628) |
+| `research/second-evenings/` | Why half the evenings after the first were dull, what is made already and lies in reach of home, and two rules that mend it, played by 120 crews on twenty worlds; both are in the game now, `-somebody-knows` (pictures: `design/studies/half-way/`) |
+| `research/weather/people-in-the-wind/` | What a person on foot could do in the great storm: where on the home island one can stand, stronger storms, an eye |
 
 ## `work/`: how the work is done and where it stands
 
 | Path | What it is |
 |---|---|
 | `work/how-we-work.md` | How a task is taken, built, proved and merged; the checks in layers; the backlog as issues |
+| `work/one-set-of-rules.md` | How a rule is written so that the game and the walking page both run it, which do, and how to turn their numbers by hand |
+| `work/prototype-mode.md` | Prototype mode (#1542): fast rounds on a look branch with the structure rules relaxed, the full lint at merge, what each prototype owes (`tools/work/prototypes.txt`) and round times; written so another repository can take it up |
 | `work/HANDOFF.md` | Where the work stands today |
+| `work/in-play-list.md` | Everything new in one game (`-all-new`): one round for a builder with Unity, what to look for at each place, what it costs, then two players |
+| `work/test-projects.md` | The core's tests as a project a module (T104): how they are put together, the ring by project, side by side |
 | `work/test-costs.md` | What a landing's checks cost, before and after the core's tests were picked by module (T97) |
 | `work/ROADMAP.md` | The milestones and the questions still open |
 | `work/RULINGS.md` | The curator's rulings and the user's answers that belong to no task |
 | `work/kickoff.md` | The first unattended run's prompt (2026-11-15), kept as it was |
+| `work/reviews/` | Reviews of the whole: the architecture in December 2026 (are the modules still apart, `architecture-2026-12.md`); the rule against components that decide, tried on 2,400 commits (`components-that-decide-2026-12-23.md`); and the modules' inside, with the first review's list brought up to date (`inside-2026-12-23.md`) |
 
 ## `play/`: what playing found
 
@@ -36,6 +68,9 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 |---|---|
 | `play/README.md` | How a playtest is written up |
 | `play/2026-*.md` | Each playtest, by its date |
+| `play/before-you-press-release.md` | For the user, half a page: what to answer before the next release, and the steps only the user does |
+| `play/terms.txt` | The lines the players agree to; the build puts them beside the game |
+| `play/the-papers.md`, `the-papers-quoted.md` | What others' rights ask of a version handed out: settled, for the user to decide, and the sentences it stands on |
 
 ## Not in git
 

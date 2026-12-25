@@ -1,4 +1,4 @@
-// A stand-in for Unity's Quaternion (T13): Euler's angles in Unity's order (z, then x, then y), a turn about an axis, the turn from one way to another and the turn that looks along a way (B150), and turning a vector, by Unity's own formulas, in single precision.
+// A stand-in for Unity's Quaternion (T13): Euler's angles in Unity's order (z, then x, then y), a turn about an axis, the turn from one way to another and the turn that looks along a way (B150), the turn undone, a turn part of the way to another (#1673), and turning a vector, by Unity's own formulas, in single precision.
 namespace UnityEngine
 {
     public struct Quaternion
@@ -29,6 +29,8 @@ namespace UnityEngine
         }
 
         public static Quaternion Euler(Vector3 euler) => Euler(euler.x, euler.y, euler.z);
+
+        public static Quaternion Inverse(Quaternion q) => new Quaternion(-q.x, -q.y, -q.z, q.w);
 
         public static Quaternion AngleAxis(float angle, Vector3 axis)
         {
@@ -78,6 +80,21 @@ namespace UnityEngine
         }
 
         public static Quaternion LookRotation(Vector3 forward) => LookRotation(forward, Vector3.up);
+
+        public static Quaternion Slerp(Quaternion a, Quaternion b, float t)
+        {
+            t = Mathf.Clamp01(t);
+            float dot = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w, side = dot < 0f ? -1f : 1f, from = 1f - t, to = t;
+            dot *= side;
+            if (dot < 0.9995f)
+            {
+                float angle = Mathf.Acos(dot), sin = Mathf.Sin(angle);
+                from = Mathf.Sin(from * angle) / sin;
+                to = Mathf.Sin(to * angle) / sin;
+            }
+            to *= side;
+            return Normalize(new Quaternion(a.x * from + b.x * to, a.y * from + b.y * to, a.z * from + b.z * to, a.w * from + b.w * to));
+        }
 
         static Quaternion Normalize(Quaternion q)
         {

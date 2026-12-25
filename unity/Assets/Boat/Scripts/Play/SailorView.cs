@@ -49,17 +49,47 @@ public partial class Sailor
     Vector3 LeanedAhead()
     {
         if (robot == null) return Vector3.zero;
-        var by = robot.HeadLeanedBy;
-        by.y = 0f;
-        return by;
+        return SailorDeeds.LeanedFlat(robot.HeadLeanedBy);
     }
 
     public Vector3 DrawnFrom { get; private set; }
     public float DrawnBack => drawnBack;
     float drawnBack;
+    bool drawnThird;
     const float ViewRound = 0.12f;
 
     void PlaceDrawnView()
+    {
+        PlaceDrawnFrom();
+        if (robot != null) ShowOwnBody(ThirdPerson.BodyShown(Flying, ThirdPersonNow, DrawnFrom, view.transform.position, robot.transform.position));
+    }
+
+    Renderer[] ownBody;
+    UnityEngine.Rendering.ShadowCastingMode[] ownBodyShadows;
+    RobotBody ownBodyOf;
+    bool ownBodyShown = true;
+
+    void ShowOwnBody(bool on)
+    {
+        if (on == ownBodyShown && ownBodyOf == robot) return;
+        if (ownBodyOf != robot)
+        {
+            ownBodyOf = robot;
+            ownBody = robot.GetComponentsInChildren<Renderer>(true);
+            ownBodyShadows = System.Array.ConvertAll(ownBody, r => r.shadowCastingMode);
+        }
+        ownBodyShown = on;
+        for (int i = 0; i < ownBody.Length; i++)
+        {
+            var r = ownBody[i];
+            if (r == null) continue;
+            bool castsNone = ownBodyShadows[i] == UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.shadowCastingMode = SailorDeeds.CastsShadowOnly(on, castsNone, out bool off) ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : ownBodyShadows[i];
+            r.forceRenderingOff = off;
+        }
+    }
+
+    void PlaceDrawnFrom()
     {
         bool third = ThirdPersonNow;
         if (robot != null) robot.ShowsHead(third);
@@ -69,20 +99,24 @@ public partial class Sailor
         {
             DrawnFrom = eyes;
             drawnBack = 0f;
+            drawnThird = false;
             return;
         }
-        float over = ThirdPerson.Allowed(ThirdPerson.Over, OpenTo(eyes, Vector3.up, ThirdPerson.Over + ThirdPerson.Room));
+        bool atHelm = System.Array.Exists(Holding, h => h != null && h.grip == Grip.Tiller);
+        float wantOver = ThirdPerson.OverFor(atHelm), wantBack = ThirdPerson.BackFor(atHelm, boat != null && ShipWalk.Walks(boat.design));
+        float over = ThirdPerson.Allowed(wantOver, OpenTo(eyes, Vector3.up, wantOver + ThirdPerson.Room));
         var pivot = eyes + Vector3.up * over;
         var behind = ThirdPerson.Behind(eye.rotation);
-        float open = OpenTo(pivot, behind, ThirdPerson.Back + ThirdPerson.Room);
+        float open = OpenTo(pivot, behind, wantBack + ThirdPerson.Room);
         var village = Village.Instance;
         if (village != null)
             foreach (var h in village.Huts)
                 if (HutPlan.Inside(h, eyes)) open = Mathf.Min(open, ThirdPerson.InRoom(pivot, behind, open, h.middle, h.r - ThirdPerson.Room, h.middle.y + h.wall) + ThirdPerson.Room);
-        drawnBack = ThirdPerson.Eased(drawnBack, ThirdPerson.Allowed(ThirdPerson.Back, open), GameClock.FrameTookSeconds);
+        drawnBack = ThirdPerson.Begun(drawnBack, ThirdPerson.Allowed(wantBack, open), drawnThird, GameClock.FrameTookSeconds);
+        drawnThird = true;
         var at = pivot + behind * drawnBack;
-        var sea = Sea.Instance;
-        DrawnFrom = sea != null ? ThirdPerson.OverTheSea(at, sea.HeightAt(at)) : at;
+        var sea = theSea;
+        DrawnFrom = sea.Here ? ThirdPerson.OverTheSea(at, sea.HeightAt(at)) : at;
     }
 
     float OpenTo(Vector3 from, Vector3 way, float most)
@@ -90,15 +124,18 @@ public partial class Sailor
         float open = most;
         int n = Physics.SphereCastNonAlloc(from, ViewRound, way, hits, most, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < n; i++)
+        {
             if (hits[i].distance > 0f) open = Mathf.Min(open, hits[i].distance);
-        if (GameClock.Time - boatsFound > 2f || GameClock.Time < boatsFound)
+            else if (!hits[i].collider.transform.IsChildOf(transform) && hits[i].collider.Raycast(new Ray(from, way), out var touching, most)) open = Mathf.Min(open, touching.distance);
+        }
+        if (SailorDeeds.BoatsLookedAgain(GameClock.Time, boatsFound))
         {
             boatsFound = GameClock.Time;
             boatsNear = Every<Boat>.All;
         }
         foreach (var b in boatsNear)
-            if (b != null && (b.transform.position - from).sqrMagnitude < (most + 30f) * (most + 30f))
-                open = Mathf.Min(open, b.SailCut(from, from + way * most) * most);
+            if (b != null && SailorDeeds.BoatNear(b.transform.position, from, most))
+                open = Mathf.Min(open, b.Rig.SailCut(from, from + way * most) * most);
         return open;
     }
 

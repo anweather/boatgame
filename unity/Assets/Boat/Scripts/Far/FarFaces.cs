@@ -1,0 +1,40 @@
+using UnityEngine;
+
+// The far view's faces on what is above it (R19): the islands' seed the far shapes are made for and whether an island is shown near, where its far shape hands over, and the water over the eye, which the sea hands in itself (Underwater) so the air written is the water's when the eye is under it. The game fills the islands' once its assemblies load, before any scene (Play/SeaFacesFilled); each play session begins unfilled (R31). The islands read unfilled throw; no water over the eye (null) is the dry eye's real answer. The far view names nothing above itself.
+public static class FarFaces
+{
+    static IFarIslands islands;
+
+    public static bool Filled => islands != null;
+
+    public static void Fill(IFarIslands islands) => FarFaces.islands = islands ?? throw new System.ArgumentNullException(nameof(islands));
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    public static void Reset()
+    {
+        islands = null;
+        Water = null;
+        HourAt = null;
+        StormAt = null;
+    }
+
+    public static IFarIslands Islands => islands ?? throw new System.InvalidOperationException("FarFaces.Islands is read before the game filled it (Play/SeaFacesFilled.Fill); a test that reset the faces fills them again");
+    public static IEyeInWater Water { get; set; }
+    public static System.Func<UnityEngine.Vector2, float> HourAt { get; set; }
+    public static System.Func<UnityEngine.Vector2, float> StormAt { get; set; }
+}
+
+public interface IFarIslands
+{
+    bool Here { get; }
+    int Seed { get; }
+    bool ShowsNear(IslandSeen plan);
+}
+
+public interface IEyeInWater
+{
+    bool Showing { get; }
+    UnityEngine.Color Level { get; }
+    float Density { get; }
+    float Fades => 0f;
+}

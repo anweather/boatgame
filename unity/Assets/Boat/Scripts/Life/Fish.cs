@@ -12,7 +12,9 @@ using UnityEngine;
 // same for everyone.
 public class Fish : MonoBehaviour
 {
-    public Shader shader;
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
+    public Material material;
     public int seed = 1;
     [Tooltip("Schools whose home water is within this of the view have bodies (m): a little further than the water lets you see, and than you can make out a fish from a boat.")]
     public float within = 70f;
@@ -24,6 +26,7 @@ public class Fish : MonoBehaviour
         public Shoal shoal;
         public Vector3[] at, going;
         public float[] beat;
+        public FishFlick[] flick;
         public Vector3 middle, was, heading;
         public bool placed, striking;
     }
@@ -41,7 +44,7 @@ public class Fish : MonoBehaviour
             gone.Remove(shoal.seed);
             if (schools.ContainsKey(shoal.seed)) continue;
             int n = shoal.kind.count;
-            schools[shoal.seed] = new School { shoal = shoal, at = new Vector3[n], going = new Vector3[n], beat = new float[n] };
+            schools[shoal.seed] = new School { shoal = shoal, at = new Vector3[n], going = new Vector3[n], beat = new float[n], flick = new FishFlick[n] };
         }
         foreach (int key in gone) schools.Remove(key);
     }
@@ -57,18 +60,17 @@ public class Fish : MonoBehaviour
 
     static readonly int SwimId = Shader.PropertyToID("_FishSwim"), BackId = Shader.PropertyToID("_Back"), BellyId = Shader.PropertyToID("_Belly");
 
-    /// <summary>The fish in the scene, if there are any.</summary>
     public static Fish Instance { get; private set; }
 
     void OnEnable()
     {
         Instance = this;
         block = new MaterialPropertyBlock();
-        if (shader == null) return;
+        if (material == null) return;
         foreach (var kind in FishKind.All)
         {
             meshes[kind] = FishShape.Build(kind);
-            var m = new Material(shader) { hideFlags = HideFlags.DontSave, enableInstancing = true };
+            var m = new Material(material) { hideFlags = HideFlags.DontSave, enableInstancing = true };
             m.SetColor(BackId, kind.back);
             m.SetColor(BellyId, kind.belly);
             materials[kind] = m;
@@ -85,7 +87,6 @@ public class Fish : MonoBehaviour
         schools.Clear();
     }
 
-    /// <summary>What is in the water near the view, in words (for the debug panel).</summary>
     public string Seen()
     {
         int prey = 0, packs = 0;
@@ -102,8 +103,8 @@ public class Fish : MonoBehaviour
     {
         using var cost = Cost.Of("Fish.Update");
         var cam = Camera.main;
-        var sea = Sea.Instance;
-        if (cam == null || sea == null || materials.Count == 0) return;
+        var sea = theSea;
+        if (cam == null || !sea.Here || materials.Count == 0) return;
         var eye = cam.transform.position;
         float dt = GameClock.StepAtMost(0.05f);
         double clock = GameClock.World;
@@ -130,7 +131,6 @@ public class Fish : MonoBehaviour
             Gather();
         }
 
-        // Where every school and pack is now; and what the prey must keep clear of: the hunters, and a swimmer.
         threats.Clear();
         foreach (var s in schools.Values)
         {
@@ -138,10 +138,9 @@ public class Fish : MonoBehaviour
             s.striking = false;
             s.middle = s.shoal.kind.hunter ? s.shoal.PackMiddle(clock, near) : s.shoal.Middle(clock);
             if (s.shoal.kind.hunter) s.striking = s.shoal.Striking(clock, near, out _, out _);
-            s.middle.y += sea.level;
+            s.middle.y += sea.Level;
             if (!s.placed)
             {
-                // Laid out round the middle on a fixed scatter.
                 for (int i = 0; i < s.at.Length; i++)
                 {
                     float a = i * 2.39996f, r = s.shoal.kind.apart * Mathf.Sqrt(i + 0.5f) * 0.8f;
@@ -158,8 +157,8 @@ public class Fish : MonoBehaviour
         foreach (var s in schools.Values)
             if (s.shoal.kind.hunter)
                 foreach (var p in s.at) threats.Add(p);
-        var swimmer = Sailor.Mine;
-        bool inWater = swimmer != null && swimmer.isActiveAndEnabled && !swimmer.Aboard && swimmer.Swimming;
+        var swimmer = Crews.Here;
+        bool inWater = swimmer is Behaviour shown && shown.isActiveAndEnabled && !swimmer.Aboard && swimmer.Swimming;
         var diver = inWater ? swimmer.transform.position + Vector3.up * 1.2f : Vector3.zero;
 
         foreach (var s in schools.Values)
@@ -170,45 +169,40 @@ public class Fish : MonoBehaviour
         Draw(eye);
     }
 
-    // A school of prey: each keeps with the rest, and clear of what would eat it.
-    void Swim(School s, Sea sea, bool inWater, Vector3 diver, float dt)
+    void Swim(School s, ISea sea, bool inWater, Vector3 diver, float dt)
     {
         var kind = s.shoal.kind;
         int n = s.at.Length;
-        float top = sea.level - 0.45f, bottom = s.shoal.bed + 0.4f;
-        float hold = kind.apart * Mathf.Sqrt(n) * 0.75f; // about how far the school reaches from its middle
+        float top = sea.Level - 0.45f, bottom = s.shoal.bed + 0.4f;
+        float hold = kind.apart * Mathf.Sqrt(n) * 0.75f;
         for (int i = 0; i < n; i++)
         {
             var p = s.at[i];
             var v = s.going[i];
-            // Toward the middle, the harder the further out; and along the school's own way.
             var toMiddle = s.middle - p;
             var want = toMiddle * (0.35f * Mathf.Max(toMiddle.magnitude / Mathf.Max(hold, 0.1f) - 0.35f, 0f)) + s.heading * 0.6f;
-            // Round the middle, each in its own place in the wheel, so a school at rest still moves.
             want += Vector3.Cross(Vector3.up, toMiddle).normalized * (kind.cruise * 0.7f);
-            // Not too near its neighbours (the next few in the list are near enough to count).
             for (int k = 1; k <= 5; k++)
             {
                 var away = p - s.at[(i + k * 7) % n];
                 float d = away.magnitude;
                 if (d < kind.apart && d > 1e-4f) want += away / d * ((kind.apart - d) / kind.apart * 2.5f);
             }
-            // Away from a hunter, or a swimmer: the nearer, the harder, and at a fleeing speed.
             float fear = 0f;
             foreach (var t in threats) Flee(p, t, 5.5f, ref want, ref fear);
             if (inWater) Flee(p, diver, 3f, ref want, ref fear);
             float fastest = Mathf.Lerp(kind.cruise * 1.6f, kind.burst, fear);
             v += want * (dt * Mathf.Lerp(1.6f, 6f, fear));
-            // Between the surface and the bed.
             if (p.y > top) v.y -= (p.y - top) * 8f * dt + 0.5f * dt;
             if (p.y < bottom) v.y += (bottom - p.y) * 8f * dt + 0.5f * dt;
-            v.y *= 1f - 1.5f * dt; // fish swim level, mostly
+            v.y *= 1f - 1.5f * dt;
             float speed = v.magnitude;
             if (speed > fastest) v *= Mathf.Lerp(1f, fastest / speed, 1f - Mathf.Exp(-dt / 0.3f));
             if (speed < kind.cruise * 0.5f) v += (speed > 1e-3f ? v / speed : Vector3.forward) * (kind.cruise * dt);
+            var was = s.going[i];
             s.going[i] = v;
             s.at[i] = p + v * dt;
-            s.beat[i] += dt * (5f + 9f * v.magnitude / kind.cruise);
+            s.beat[i] += dt * (FishFlick.On ? s.flick[i].Step(was, v, kind.cruise, dt) : 5f + 9f * v.magnitude / kind.cruise);
         }
     }
 
@@ -222,7 +216,6 @@ public class Fish : MonoBehaviour
         fear = Mathf.Max(fear, near);
     }
 
-    // A pack: each hunter makes for its own place about the pack's middle, fast when the pack strikes.
     void Hunt(School s, float dt)
     {
         var kind = s.shoal.kind;
@@ -236,9 +229,10 @@ public class Fish : MonoBehaviour
             float speed = v.magnitude;
             if (speed > fastest) v *= fastest / speed;
             v *= 1f - 0.4f * dt;
+            var was = s.going[i];
             s.going[i] = v;
             s.at[i] += v * dt;
-            s.beat[i] += dt * (3f + 7f * v.magnitude / kind.cruise);
+            s.beat[i] += dt * (FishFlick.On ? s.flick[i].Step(was, v, kind.cruise, dt) : 3f + 7f * v.magnitude / kind.cruise);
         }
     }
 
@@ -256,7 +250,7 @@ public class Fish : MonoBehaviour
                     var v = s.going[i];
                     var facing = v.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(v.normalized, Vector3.up) : Quaternion.identity;
                     matrices[n] = Matrix4x4.TRS(s.at[i], facing, Vector3.one * (kind.length * larger * (0.85f + 0.3f * ((i * 37) % 10) / 10f)));
-                    swims[n] = new Vector4(s.beat[i], Mathf.Clamp(0.5f + v.magnitude / kind.cruise * 0.5f, 0.5f, 1.6f), 0f, 0f);
+                    swims[n] = FishFlick.On ? new Vector4(s.beat[i], s.flick[i].strength, s.flick[i].turn, 0f) : new Vector4(s.beat[i], Mathf.Clamp(0.5f + v.magnitude / kind.cruise * 0.5f, 0.5f, 1.6f), 0f, 0f);
                     if (++n == matrices.Length)
                     {
                         Flush(kind, n);

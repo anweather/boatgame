@@ -1,4 +1,4 @@
-// Drives the open Unity Editor on this project through the `unity` command line: always this project's Editor, waits with a deadline, and a clear error when it does not answer. Play mode is always begun with the Game view's gizmos off (T24), so no tool's film or picture shows the speakers' icons.
+// Drives the open Unity Editor on this project through the `unity` command line: always this project's Editor, waits with a deadline, and a clear error when it does not answer. Play mode is always begun with the Game view's gizmos off (T24), so no tool's film or picture shows the speakers' icons. A snippet given to evaluate may run twice (seen with B293's line: a toggle called once came back undone), so code that changes the game must be safe to run again (set a state, guard a toggle by the state it changes).
 import { execFile } from 'node:child_process';
 import { unityDir } from './machine.mjs';
 
@@ -97,6 +97,8 @@ export async function refresh() {
   await tryEvaluate('UnityEditor.AssetDatabase.Refresh(); return 1;', { timeoutSeconds: 120 });
   await settle();
 }
+export const padsAside = (pad) => `foreach (var g in UnityEngine.InputSystem.Gamepad.all.ToArray()) if (g != ${pad}) UnityEngine.InputSystem.InputSystem.DisableDevice(g); ${pad}.MakeCurrent();`;
+export const padsBack = 'foreach (var d in UnityEngine.InputSystem.InputSystem.devices) if (d is UnityEngine.InputSystem.Gamepad && !d.enabled) UnityEngine.InputSystem.InputSystem.EnableDevice(d);';
 export const autoTick = (on) => command('editor set_auto_tick', ['--enabled', String(on)]);
 export const stopPlay = () => command('editor.playmode stop');
 export const menu = (path, timeoutSeconds = 900) => command('editor invoke_menu', ['--path', path], { timeoutSeconds });
@@ -148,6 +150,17 @@ export async function errors(level = 'error') {
   try { return (JSON.parse(r.out).entries ?? []).map((e) => e.message ?? ''); } catch { return []; }
 }
 
+export const csErrors = (messages) => [...new Set(messages.map((m) => (m ?? '').split('\n')[0]).filter((m) => /error CS\d+/i.test(m)))].sort();
+
+export async function compileErrors() {
+  let cs = csErrors(await errors());
+  if (cs.length || !yes(await tryEvaluate('return UnityEditor.EditorUtility.scriptCompilationFailed;'))) return cs;
+  await tryEvaluate('UnityEditor.Compilation.CompilationPipeline.RequestScriptCompilation(); return 1;');
+  await settle();
+  cs = csErrors(await errors());
+  return cs.length ? cs : ['the Editor says its scripts failed to compile (EditorUtility.scriptCompilationFailed) and its console holds no error line'];
+}
+
 export const renderGraphs = (e) => /Render Graph Execution error|ZBinningJob/.test(e.message ?? '') || /ReflectionProbeManager/.test(e.stackTrace ?? '');
 const notOurs = (e) => /Starter Assets|RobotKit|UnityEditor\.Search|Failed to handle \/api\//.test(`${e.message ?? ''}\n${e.stackTrace ?? ''}`);
 
@@ -156,11 +169,18 @@ export const withWhere = (e) => {
   return `${e.message ?? ''}${where ? ` [${where.trim()}]` : ''}`;
 };
 
-export async function gameErrors() {
+export const toolBegan = new Date();
+
+export function ownErrors(entries, since = toolBegan) {
+  const mine = entries.filter((e) => !notOurs(e) && !(since && e.timestampUtc && new Date(e.timestampUtc) < since));
+  return { ours: mine.filter((e) => !renderGraphs(e)).map(withWhere), renderGraph: mine.filter(renderGraphs).length };
+}
+
+export async function gameErrors({ since = toolBegan } = {}) {
   const r = await command('console get', ['--level', 'error'], { timeoutSeconds: 60 });
   let entries = [];
-  try { entries = (JSON.parse(r.out).entries ?? []).filter((e) => !notOurs(e)); } catch { }
-  return { ours: entries.filter((e) => !renderGraphs(e)).map(withWhere), renderGraph: entries.filter(renderGraphs).length };
+  try { entries = JSON.parse(r.out).entries ?? []; } catch { }
+  return ownErrors(entries, since);
 }
 
 export async function allLogs() {

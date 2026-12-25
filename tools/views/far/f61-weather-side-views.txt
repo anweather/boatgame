@@ -1,0 +1,6 @@
+# The forest island from off its weather side and off its lee (F61): the weather slope wet and green, the lee drier and paler with green gullies. Seed 1. node tools/views/views.mjs tools/views/far/f61-weather-side-views.txt <folder>
+# name  hour  place  yaw  pitch  fov  weather  with  near
+weather-far      10    forest-weather:1400,4    island  4   50  -  -  -
+weather-near     10    forest-weather:700,3     island  8   60  -  -  -
+lee-far          10    forest-lee:1400,4        island  4   50  -  -  -
+lee-near         10    forest-lee:700,3         island  8   60  -  -  -

@@ -1,0 +1,215 @@
+# The islands' plan
+
+## As a module (R25)
+
+- **Is:** `Boat.LandPlan` (R18), below.
+- **Faces:** `IIslandSource` (`IslandSource`: the island maker's islands handed in), `HomeLane`. **May reference:** `Boat.World`, `Boat.Paths` (C172: the worn paths' lines; its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** none (the ground's layers are drawn by the look's `GroundLayers.hlsl`). **Tests:** `core/Tests.Landplan/` (`GroundLayersTests`, `MadeLooksTests`, `HomeLanePlaceTests` and `ForestLandingWayTests` hold plain rules on made-up ground; `MadeIslandsOutlineSeenTests`, `MadeLookTests`, `ForestIslandTests`, `InlandPlantTests` and `StrewnTests` in `core/Tests.Integration.Islands/`, T141), with `SeededIslands` (a seed's islands, `core/Tests/SeededIslands.cs`, T141); `BeachPlantTests`, `FallsShapeTests`, `ForestIslandTests`, `ForestTreeTests`, `InlandPlantTests`, `IslandTests`, `MadeIslandsBackgroundTests`, `OldShrineTests`, `PathEverySeedTests` and `StrewnTests` were the Editor's too until #1548; none in Unity. **Scene part:** none.
+- **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; the quick scripted run's hash when an island moves. The rest of this file is its detail and its gotchas.
+
+`Boat.LandPlan` (R18): where the islands, their paths, rocks, trees and plants are, as plain sums of the seed, with no
+Unity object and nothing of the game above it; what the sea, the sky, the far field, the shapes and the land may know of
+the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`); the core compiles it as the `landplan` module.
+
+- `IsleFileGround` (I21): the valley isle's ground read from its file (`unity/Assets/StreamingAssets/ValleyIsle/`), an
+  `IMadeGround` (`../../../../docs/islands-and-land.md`, "The valley isle's file"); placed by I22 (D55): `IslandPlan.MakeValley`,
+  `ValleyCentre` (12,250 m at 315 degrees from home's middle), `IslandWorld.ValleyGround`, `Valley(seed)`, `HandMade(seed)`
+  (the hand-made islands and the valley's place, the one avoid list for `IslandLayout.All`), `CrowdsValley`; `ValleyIsleTests`.
+- The Evening Door's place (#1625, D64): `EveningDoorPlace` (`../World/`), `MakeEveningDoor`, `CrowdsEveningDoor`,
+  `IslandWorld.EveningDoorGround` and `EveningDoor(seed)`, kept clear in `HandMade` with its fairway; `../../../../docs/islands-and-land.md`.
+- What is laid on an island and handed in with its ground (`ILaidLand`, `IslandPlan.laid`): trodden ground, bare places, and palms where
+  they were planted (`Palms` null: its wild ones grow as ever); with `IWorkedLand` the fine skin's areas over its pads (`GroundStep`).
+- The near isle's place (#1571, D61): `IslandPlan.NearIsleCentre` (7,400 m at 335 degrees from home's middle), `MakeNearIsle`,
+  `CrowdsNearIsle`, `IslandWorld.NearIsleGround`, `NearIsle(seed)`, its place in `HandMade` with the valley's; `NearIslePlaceTests`
+  (seeds 1 to 20, 1 to 60 long).
+- **Rock that breaks** (#1661, tried and not yet in play: nothing in the game calls it): `RockKind` (a rock by its numbers), `RockTree`
+  (beds and cracks as a tree of cuts, each leaf a convex block), `WornRock`, `RockFalls`, `RockBreaking`, `RockSettling`, `RockSkin`
+  (the drawn skin, scars flat, over any `IRockBody`), `RockColumns` (#1660: standing, fanned or rayed basalt columns in drums), `ConvexRock`, `RockClearance`, `RockNoise`; `docs/research/experiments/1661-cliffs-that-break/`.
+- **Broken cliffs** (#1660, behind `-broken-cliffs`, off; raised and drawn by `../Land/Raising/BrokenCliffsStep`): `BrokenCliffs` (from an island's drawn
+  grid, a set of walls and the kept rounds: the grid's `hole`, rock or air at any place, `Top`), `BrokenSkin` (the skin a chunk at a
+  time at any grid, `FlatFaces` merging it), `CliffStones`, `WallPiece` and `WallSets` (`StreamingAssets/Cliffs/<rock>.walls`),
+  `WallMaking` (makes a wall by the falling), `BrokenCliffsSwitch`. The height map never moves. **Gotchas:** the sums that decide rock or
+  air use only + - x / and square roots, so every machine agrees; keep sines out of them. A change to them changes `KeptDigest` in
+  `core/Tests.Landplan/BrokenCliffsTests`. What is spared: `../MadeIslands/CliffsKept`. Costs:
+  `dotnet run --project core/Islands -c Release -- broken-cliffs <walls> <seed:key>`; pictures and the rest:
+  `docs/research/experiments/1660-cliffs-of-the-islands/`, and `1660-cliffs-rock-two/` for the second round. `CliffFoot` pours the
+  heap and `HeapStone` makes it stones; `CliffTrees.Now` says where a tree on the rim is now (some have fallen: draw them from it);
+  `CliffTide` gives the wet band and the weed. `WallSets.Of(folder, "columns")` is the basalt set cut into columns, `granite` peels in
+  shells (`WallCut`). A `Seen` made with `broad` (grids of 2 m and more) leaves columns out.
+- **Broken cliffs in play** (#1660): `CliffKey` (a chunk: 32 cells of 4, 2, 1 or 0.5 m, eight in one of the next coarser), `CliffStream` (which is
+  drawn and solid from where the eye is, one piece of work a frame), `CliffPiece` (a chunk as drawn: skin made light by `LightSkin`, looks,
+  curtain, stones, and `Core`, the dark inside), `CliffOpen` (how open a place lies), `CliffSolid` and `CliffFeet` (what is met; whoever is left
+  in rock lifted out), `CliffPacked`, `FarGround` (the far grid round the hole), `CliffLook` (colours), `CliffsHanded` (asks the island's rock and
+  what to spare; `../MadeIslands/CliffsAnswered` answers). `IslandPlan.Standing(xz)` is the top as broken, `Height` the height map's.
+  Asked through `IBrokenRock` (`IslandCliffs`, `DoorCliffs`) and `RockChunks` (`CliffChunks`, `DoorChunks`), so both rocks stream alike; `RockFade`
+  is the half second of dots a change of fineness takes. `CliffHold` leaves out what has no hold.
+- **The rock quickly** (#1708): what `BrokenCliffs` does before the island stands is counted, so keep it so. How deep a place lies is worked out a
+  block of 32 m at a time (`MakeBlock`, `FathomBrick`: bricks of 3 by 3 by 3 points, each asking only the faces that can be nearest; a block is made
+  once whoever asks, `Kept`), all of them first and side by side (`FathomAll`); a `Seen` keeps the column last asked (`Column`), so ask down a column,
+  not across. Only the 4 m rock is made with the island; the 2 m rock and all solids come after it stands (`../Land/Raising/CliffsLater`).
+- **Long sums kept in files** (#1708): `WorkKept` (what a file is of: the game's code, the switches that shape a world, the world's options, what the
+  sum was given) over `RockKept` (reading and writing them, 200 MB at most): the broken rock, the grown home's ground, palms and shares
+  (`HomePlanted`), an island's planting (`IslandPlanting.Kept`). In play in `IslandCache/rock` beside the game (the Editor's in `Builds/island-cache/rock`),
+  written once the island stands; `-no-island-cache` leaves them out; none in the tests. **Gotcha:** a sum kept so must be given everything it reads
+  that is not code: add it to its print. **With a build:** the first start of a new version makes them all, so ship them: start the build itself once with
+  the switches its players get, wait half a minute after the islands stand, and put what is then in `IslandCache/rock` into the build's own
+  `StreamingAssets/IslandCache` (`RockKept.Shipped`); each platform's build its own, for the code's print differs. **Mono is what the game runs on:** time with it too
+  (`dotnet publish core/Islands -c Release -r linux-x64 --self-contained -p:UseMonoRuntime=true -o core/Islands/bin/mono`), it is two to four times slower. Numbers and proof: `dotnet run --project core/Islands -c Release -- start-cost home kept <folder>`,
+  `core/Tests.Integration.Islands/StartsQuicklyTests` (every stone where it was; memory, blocks and time within a tenth).
+- **No stone in the air** (#1660): `RockHold` (which cubes of a box are held: rock all the way down, or the heart of the mass; what juts out is
+  followed from its tip and breaks where the section can no longer carry it), `CliffHold` (that asked of an island a tile at a time, one a fineness,
+  2 m first, then 1 m, then 0.5 m; `BrokenCliffs.Hold(cell)`), `StoneRest` (a loose stone tipped to rest on three places, for the Door's file),
+  `CliffStones` (an island's stones sunk till their middle stands between the corners that touch), `SkinBed` (the first top under a place).
+  **Gotchas:** `BrokenCliffs.At` is the rock before anything fell: ask `Top`, `Hold(cell).Stands` or the skin. A way or site over a hollow is
+  propped (`KeptRound.propped`); a tree over one lets go, and `CliffTrees.Now` says it stands lower or is `Gone`. One fineness asks the next, so
+  nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (seed 1
+  plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
+- **The worn gorge** (#203, behind `-worn-gorges`, off): `Gorge/`, a rock worked out as it is asked for and streamed as the cliffs are (`GorgeRock`, `IBrokenRock`); the bridge's rule
+  `RopeBridge`. `GorgeWornTests` walks it from the sea to the bridge. **Gotchas:** only + - x / and roots in `GorgeSolid`; the deep pool lies under the bridge (`LowerHalf`), or who falls lands on
+  stones; `Drawn` is the old cut's ground. `../../../../../docs/design/studies/worn-gorge/README.md`.
+- **Old scars and fresh ones** (#1661): `FreshScars` (which stretches of an island's cliffs are fresh, one in `OneIn` at most, found from the plan before the heap is
+  poured; `BrokenCliffs.scars`, `DoorRock.scars`, `IBrokenRock.Scars`), `FreshScar` (one: its stepped hollow `Bite` in whole numbers, its bare heap `Heaped`, its
+  strewn blocks), `ScarFalls` (what comes down and when, by the world's clock alone; where a stone is at any moment), `LedgePlants` (bushes on the old steps).
+  Every other scar is old: `CliffPiece.LookOf` hands the painter 255 for fresh and nearly nothing for old. **Gotcha:** the clock is cut in slots
+  so that any step gives the same falls; a new kind of fall must keep that (`FreshScarTests.TheSameHoweverTheClockIsStepped`). Played by `../Meteor/ScarsInPlay`.
+  A change to `FreshScars` moves the Door's too: make `rock.bin` again.
+- **The Evening Door's rock** (#1660, behind `-evening-door-rock`, off): `DoorRock` (its file, `StreamingAssets/EveningDoor/rock.bin`, made by
+  `core/Experiments/E1660Door`), `DoorCliffs` (the hole, the ground tucked under, tops, ledges, feet), `LooseStones`, `DoorRockHanded`, `DoorRockSwitch`. All its rock is one basalt, `RockColumns` (the arch's sets, and the coast's bays round the ring),
+  painted by the same sums in `Land/Shaders/RockColumns.hlsl`: change both, and make `rock.bin` again.
+  **Gotcha:** `StandsAt` under the arch is the sea's bed; `TopAt` there without a height to ask from is the arch's top.
+  **Gotcha:** an undercut wall lies far below its own column's ground, so a chunk's list looks at the lowest ground within the cut's reach.
+- **Falling water** (#1707): `FallingWater`, `FallPlace`, `FallingHanded`; `../../../../docs/islands-and-land.md`, "Falling water in strands".
+- `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,
+  `ForestTrees`, `BeachPlants`, `InlandPlants`: the islands and what grows and lies on them
+  (`../../../../docs/islands-and-land.md`).
+- What each of those is made of: `HillPathFound` and `HillPathSearch` (the path found), `RockLump`, `RockWeathering`, `RockGround` (a rock, its wear, the ground that
+  holds it), `ForestLaying` (the forest's trees laid), `InlandRoom` and `PlantBuckets` (where a plant may stand), `ShrinePictures`; and beside `CliffFace`: `CliffJoints`,
+  `CliffCollapse`, `CliffPlatform`, `CliffDistance`.
+- `IslandWorld` (R30, the glossary's islands' world): the context that owns what `IslandPlan` kept in statics before
+  it: the source and `SourceAlone`, the focus and `FocusSeed`, the counts (`Changes`, `Making`), the generation options
+  (`IslandOptions`: rocks, beach plants and inland plants hidden; `-no-rocks` sets the current world's), the inland
+  plants' stands (`Keep`, `Drop`, `DenseAt`), and the kept home, wreck, forest and valley islands, a seed at a time, at most
+  `SeedsKept` (16) seeds, the oldest let go first, all by `Forget()`. `IslandPlan`'s statics (`Source`, `Focus`, `Home`,
+  `For`, `Near` ...), `InlandPlants.Keep`/`Drop`/`DenseAt` and the builds without options (`BeachPlants.Build`,
+  `InlandPlants.Build`, `IslandRocks.Build`) read `IslandWorld.Current`; `IslandWorld.Use(world)` puts another in its
+  place and hands back the one before. A world's kept islands are its own, shared by all who ask it: change none;
+  `IslandPlan.MakeKeptHome`, `MakeWreck(seed, home)`, `MakeForest(seed, home)` and `OfSquare` hand a caller a fresh one to
+  change. `MadeIslands.Use(world)` installs the made islands in a world (the current by default) and reads its focus and
+  counts; `MadeIslands.Stop(world)`. Two worlds side by side give the same islands apart (`core/Tests.Landplan/IslandWorldTests`),
+  and `IslandSeedsTests` holds seeds 1 to 20 to a kept fingerprint each (the plan's islands, home's and the wreck cay's
+  ground, rocks and plants, the island maker's layout, the made islands near home), seed 1 in the plain set, all 20 long and in every batch's regression test (T149; about 2 min on 4 cores).
+- **R30's numbers** (a 4-core cloud machine, 2026-12-03): the state the module held in statics went from 16 (`IslandPlan`'s
+  source, alone, focus, focus seed, two counters, three caches and their lock; `InlandPlants`' stands; three hidden
+  switches; `HomeLane`'s two) to 3 (`IslandWorld`'s current, `HomeLane`'s two). Seeds 1 to 20 gave the fingerprints taken
+  on the old code. Island making's cost, two runs each before and after: home's ground 190, 197 and 190, 193 ms; the
+  forest island's 34, 44 and 34, 35; the slowest beach plants 84, 87 and 84, 86; inland 37, 35 and 35, 36; seed 1's trees
+  113, 118 and 114, 119 (2.92 and 2.95, 2.83 times the reference loop); `IslandPlan.Near` 3 km round home 1.39 to 1.46 us
+  a call and 1.34.
+- **Asked only of what lies near** (chore/faster-raising): four plain helpers leave out work without changing an answer.
+  `LineRuns` (a stream's line in runs of 12 segments with their boxes: `GrownHome.Nearest`, `Valley`), `WithinReach`
+  (stems, wrack, crowns and washing-up places by the 8 m cells their reach touches), `HeightBlocks` and
+  `Laying.CellsBetween` (a plant's search passes by blocks of ground with no height it could stand at) and `LandLook`'s
+  bounds (`NeverGreenUnder`, `AlwaysGreenOver`, `NeverBareFrom`, `HighWaterLowest`, `HighWaterHighest`: change them with
+  the sums they bound). Each skips only what surely fails, with a slack over a float's error, and never changes the order
+  what is left is tried in. `GrownHome.HoldTheTops` keeps the peaks' places: call it again if the axes turn.
+  `core/Tests.Integration.Islands/RaisedTheSameTests` holds the home island, a made island and a great city of seeds 1 to
+  20, raised whole, to a digest each (seed 1's island plain, the rest long).
+  Seed 1 on a 4-core cloud machine in .NET, before and after (medians of three): the home island raised 7.8 and 5.1 s,
+  three made islands 4.6 and 2.7 s, the bone city 21.2 and 14.2 s, the giant's 12.1 and 5.1 s. Mono not measured.
+- **Still static:** `HomeLane`'s found lanes and finder (registered as the game loads), and the read-only tables
+  (`HillPathFound.Grades` and the like, `IslandPlan.LogAngles`).
+- `GrownHome` (C151): the home island grown, one island with the village on its east point and today's hills the
+  ridge's foothills, a ridge of about 300 m with two tops, a saddle and buttresses toward the dock, a hanging valley and its
+  falls, three winding valleys, their streams and deltas, the reef, the lagoon and the island flora study's zones by
+  height, wetness and slope (`GrownZone`, `Zone`, `Wetness`); today's ground kept bit for bit only on the kept pieces
+  (`kept`, `KeptPiece`, `KeptWeight`: the village's ground and beach, the dock, the reef's gap and its sides, the first
+  crossing, the wreck cay and the lanes and places the game's own runs use). It is the
+  only home there is (#1023): `IslandWorld.Home` hands `IslandPlan.MakeHome`, whose `Grown`
+  answers `Shape`, whose `centre` and `half` are the grown island's and whose `GridStep` (3 m) keeps the drawn grid on
+  the kept ground's points. `IslandPlan.MakeKeptHome` makes the small island it was grown from, only for that kept ground (`Grown.old`: its shape,
+  path and palms) and for lifting saves made before C174 (`HomeLift`). **One shape for every seed** (C154): the ridge's numbers, its heading (`Eastward`),
+  the face it turns to the dock (`FacedFrom`), its noise, its weather side and its streams are seed 1's (`Shaped`; the
+  streams laid once on seed 1 and handed to every other seed, each bed sunk under that seed's own ground), so a seed
+  moves only its kept ground and the reef's breaks; a kept lane that runs into today's island on a seed is not kept
+  there (`Sailable`), so no lane cuts a channel through the ridge. **Its extent** (C154, `IslandPlan.Extent`,
+  `IslandExtent`): what reads "this island" (the swell's lee, the breeze, the whirlpools, the colony, the far reach,
+  the chart, the plant zones, the sea cliffs, `UnderTheReef`) reads the extent, today's fields on every island but the
+  grown home, whose extent is its true middle, ellipse, reef reach and peak (`ExtentAt`, `Highest`, `HighestAt`); its
+  `radius`, `peak` and `reefAt` stay today's for the kept ground. Tests `GrownExtentTests` and a `GrownHome*Tests` in
+  each reader's project; `GrownHomeEverySeedTests` and `GrownExtentEverySeedTests` (long) take seeds 1 to 20. Tests `core/Tests.Landplan/GrownHomeTests.cs`; pictures `home-island <folder> [seed]`
+  (`core/Islands/HomeIslandTool.cs`, the panoramas `HomePanorama.cs`), `docs/design/studies/island-sizes/home/`, with what
+  the PC must do to swap it in (`swap.md`).
+- `HomePlaces` (#1555, the glossary's home's places): the grown home's five minor sites, each found once on the shape every
+  seed has (`GrownHome.OnTheShapedSeed`, about 1 s the first time) and kept in the island's own frame (`HomePlace.local`), so
+  a moved island carries them; `sights` (the islands the cairn points to) and `starEye` are the seed's own. **Off by
+  default:** `IslandOptions.homePlaces` (`WithHomePlaces`) with the grown home gives `IslandPlan.Places`, else null and
+  nothing changes. What grows and lies there is taken out **after** it is laid (`OffThePlaces`, in `GrownForest.Place`,
+  `IslandRocks.Build`, the palms' and plants' steps), never refused as it is laid: a refusal would let a neighbour in and
+  shift the tables elsewhere. The trees before the pole star go too (`InTheStarsWay`). The trodden ground (`TroddenAt`) is
+  **not** in `IslandPlan.WornPaths`: one near map over places 1.3 km apart would coarsen the hill path's cell from 0.33 m to
+  over 1 m, so each place wants a near map of its own. Built by `../Land/HomePlaceRecipes`; tests
+  `core/Tests.Landplan/HomePlacesTests`, `core/Tests.Integration.Islands/HomePlacesBuiltTests`,
+  `core/Tests.Measure/HomePlacesWalkTests`; pictures `home-places <folder>`, `docs/design/studies/home-places/`.
+- `HomeLift` (C160): a save made on the other home shape, lifted onto the ground it loads on. `HomeLift.For(seed,
+  madeGrown, world)` is null on the shape the save was made on (nothing moves); else `Onto(at)` lifts a place to
+  `Clear` (0.5 m) above the ground now where that ground rose more than `Rose` (5 cm) above the ground it was made on
+  and the place is under it, and never moves a place on the kept ground (`OnKeptGround`, `GrownHome.KeptBy`). Read by
+  the menu's load (`../Play/CLAUDE.md`, save version 25); tests `core/Tests.Integration.Save/OldSavesOnTheGrownHomeTests.cs`.
+- `Laying` (C155, the glossary's dressing's anchor): every grid and ray that lays what stands on an island (`PalmGroves`,
+  `IslandRocks` with its headland boulders and the stones by the path, `BeachPlants` and its wash-up spots,
+  `InlandPlants`, the look's `ShoreFlora`, `GardenFlora` and `FallenPalms`, the life's reef patches, the land's
+  `Strewn.Edge` and `Places`, and the noise of `GroundLayers`) is counted from `IslandPlan.Anchor` and `AnchorHalf`, and
+  reads the ground in that frame to the bit (`Laying.Ground`, `Normal`, `Layers`), its rays inward from `RaysFrom`
+  4 m a step (`Laying.Inward`, `RaysBeyond` more for the grown home). Every plan's anchor is its centre but the grown
+  home's, which is today's middle and half: its cells are today's (the kept ground's first, then the rest of today's
+  square, then the cells beyond it, numbered on), each cap is `Laying.Most` (the cap times `GrownHome.LandShare`, its
+  land over today's), and what a table hands back is in the plan's own frame as before. The kept ground's palms,
+  plants, rocks, patches and wash-up places are today's (`core/Tests.Integration.Islands/GrownDressingTests.cs`, long).
+- `FineGround` (C149, the review's point 3): a fine skin of the ground where worked ground is sharper than the grid
+  draws (a levelled pad, a building's platform). The grid's cells within `Margin` (3 m) of each `FineArea`
+  (`IslandPlan.FineAreasOf`, filled by the village, `HomeVillageLaid`) are left out of the ground's mesh and collider
+  (`GroundTiles.Grid`/`Cut`'s hole) and drawn again every `Step` (0.5 m): the grid's own surface to the bit at the
+  hole's outline, the true worked ground `Blend` (1.5 m) in (`IslandPlan.DrawnFine`, which asks the village's
+  `VillageWorksDrawnFine`: behind a retaining wall the slope's own ground, under the wall's stones). Steeper than
+  `EarthFrom` it is bare earth (the colour's worn channel) and grows no grass; an area's own floor grows none
+  (`grassless`), but a ragged lip of grass hangs over a cut face's top (`Lip`, `LipShare` of its top row). `Bank` sets a
+  cut face with the path kit's stones (`PathStones.Bedded`, sized and sunk as a path's) and hangs roots from under its
+  lip (`PathStones.Root`), laid with the paths' stones (`PathStonesStep`), which stand on the skin where it holds
+  (`HeightAt`), not the grid. The land draws it (`GroundStep`, "Ground, fine", its own collider) and the grass grows on it
+  (`GrassPlan.Builder`). Tests `core/Tests.Landplan/FineGroundTests`, `core/Tests.Integration.Islands/HomeFineGroundTests`.
+- `GroundLayers`, `PalmPlan`, `LandLook`: the ground's layers, a palm, and where the ground is sand, grass or bare, as
+  numbers the land's and the plants' drawing read.
+- `WeatherSteering`: the way the world's weather drifts (`WeatherCells.Steering` calls it), so an island's weather side
+  is the sky's.
+- `HomeLane`: the calmer lane from home to the nearest great city (K17). The city is found by an `INearestCity` (the
+  world's face, `World/LaneFaces.cs`, R35) handed to `HomeLane.FoundBy` as the game and the Editor load
+  (`MadeIslands/HomeLaneFilled.cs`, which hands `NearestCity`); with none handed there is no lane. Nothing here names the
+  island maker: a core test project that weighs storms hands it in (`core/Tests.Sky/HomeLaneTests.cs`' `HomeLaneHanded`). `MadeIslands/Tests/HomeLaneFoundTests.cs` holds that seed 1 has it.
+- `ForestCliffs` (C184): the forest island's sea cliffs and the rock behind its fall cut once by the sea, falling rock,
+  rain and frost, a signed distance beside the height map (`CliffBeds`, `IslandFlow`, `CliffFrame`, `CliffFace`), meshed by
+  surface nets a chunk at a time (`CliffMesh`, C185), drawn and touched in play through `ForestRock` (the grid's hole, the
+  chunks at three distances, the paint, `GroundBelow`; C185);
+  `../../../../docs/islands-and-land.md`, "The forest island's cliffs", and `docs/design/studies/cliffs.md`. Tests
+  `core/Tests.Landplan/ForestCliffsTests.cs`, `CliffMeshTests.cs`, `ForestRockTests.cs`.
+- `HomeCave` (#211): the home island's cave, in the island's own frame (from its middle) and not yet in the game (#210 opens
+  the ground). `HomeCave.Of(plan)` finds its **door** on the ground as drawn beside the pool (`FallsShape.GrownPoolAt`), dry,
+  the ground before it climbable, and lays `CavePlan` behind it; one cave for every world seed. A cave anywhere else is
+  `CavePlan.Lay(CaveNumbers, seed, CaveDoor, ground)`: each try with less than `RockOver` (2 m) over any hollow further than
+  `DoorFree` (3 m) from the door, or a way no body fits, is laid again bent the other way, then deeper (`Deeper` a time), then
+  refused (null). `CavePlan` holds the chambers, passages, blocks, the shelf and the things left in it (`things`: hands, hearth,
+  pots; a place, a way it faces, a size).
+  `CaveField.Distance` is the cliffs' sign (positive in the hollow) and never more than the true distance (`Bound` divides it: a
+  new bump in it needs its steepness covered, `CaveTests.TheFieldIsNeverMoreThanTheTrueDistance`); its way in runs `DoorOut`
+  (2.5 m) out past the door, so the hill less the hollow is `Mathf.Max(hill, Distance)`. `CaveMesh.Of(plan, cell)` is the rock
+  from inside, closed but for a loop across the door, painted as `ForestRock.Paint` is (red open and daylit, green wet, blue
+  green growth, alpha the part) with `inward` the metres in from the door; `CaveWalk` walks a body through any field. Tests
+  `core/Tests.Landplan/CaveTests.cs`; pictures `cave <folder> [seed]` (`core/Islands/CaveTool.cs`),
+  `docs/design/studies/home-cave/`.
+- **Home planted** (#202, `-home-planted`, `IslandOptions.homePlanted`): `HomeWalk` (the hill path's bends, the seat, the sights, the way
+  on to the stream), `HomeGardens` (the taro, the tall breadfruit), `HomePlanted` (how much of each of the six places a spot is, what
+  nothing is laid on, which palms stay, the far crowns), `PlantRulesHome`; worked out from the plan alone (`Ready`), so any thread or
+  order gives the same. Tests `core/Tests.Landplan/HomeWalkTests`, `core/Tests.Integration.Islands/HomePlantedTests`.
+- **An ordinary island planted** (#202): `PlantRules` (a list of `PlantRule` a kind, trees first), `IslandPlanting` (lays them),
+  `PlantBeaches` (what lies on every kind's beaches, thick to the weather) and `PlantBanks` (what holds past 1.3, to 2.3),
+  `IslandRests` (the great thing and the seat at the view, the hearth in the lee), `PathMarks` (cairns, step logs, laid branches), `WoodVoices` (how it sounds), told of the island by `PlantedIsland`;
+  `../../../../docs/islands-and-land.md`, "Ordinary islands planted". Tests `core/Tests.Landplan/PathMarksTests`.

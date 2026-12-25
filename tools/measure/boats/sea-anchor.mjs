@@ -28,7 +28,7 @@ const logTo = option('--log', null);
 const closely = Number(option('--closely', 10));
 
 const r = async (code) => editor.text(await editor.evaluate(code));
-const ship = `var inv = System.Globalization.CultureInfo.InvariantCulture; var ship = OwnRafts.Instance.ship; var sea = Sea.Instance; var s = Sailor.Mine; var up = UnityEngine.Vector3.up;`;
+const ship = `var inv = System.Globalization.CultureInfo.InvariantCulture; var ship = OwnRafts.Instance.ship; var sea = SeaInScene.Handed.InScene; var s = Sailor.Mine; var up = UnityEngine.Vector3.up;`;
 const log = [];
 const say = (l) => { console.log(l); log.push(l); };
 const gameSeconds = async (n) => { const t = Number(await r('return GameClock.Time;')); await editor.until(`return GameClock.Time >= ${t + n}f;`, { seconds: n * 20 + 120, every: 250, what: `${n} s of play` }); };
@@ -63,19 +63,19 @@ try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && Castaway.Instance != null && OwnRafts.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && Castaway.Instance != null && OwnRafts.Instance != null' });
   await r('if (!Castaway.Instance.CanSkip) Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 60, what: 'the skip points open' });
-  await r('Castaway.Instance.SkipToStorm(); Sky.Instance.SetHour(14f); return 1;');
-  if (wind) await r(`var sea = Sea.Instance; var w = sea.weather; w.windStrength = ${Number(wind)}f; sea.weather = w; return 1;`);
-  if (gusts) await r(`var sea = Sea.Instance; var w = sea.weather; w.gusts = ${Number(gusts)}f; sea.weather = w; return 1;`);
-  if (swell) { const [h, l] = swell.split(',').map(Number); await r(`var sea = Sea.Instance; var w = sea.weather; w.swellHeight = ${h}f; w.swellLength = ${l}f; w.swellToward = w.windToward; sea.weather = w; return 1;`); }
+  await r('Castaway.Instance.SkipToStorm(); SkyInScene.Handed.InScene.SetHour(14f); return 1;');
+  if (wind) await r(`var sea = SeaInScene.Handed.InScene; var w = sea.weather; w.windStrength = ${Number(wind)}f; sea.weather = w; return 1;`);
+  if (gusts) await r(`var sea = SeaInScene.Handed.InScene; var w = sea.weather; w.gusts = ${Number(gusts)}f; sea.weather = w; return 1;`);
+  if (swell) { const [h, l] = swell.split(',').map(Number); await r(`var sea = SeaInScene.Handed.InScene; var w = sea.weather; w.swellHeight = ${h}f; w.swellLength = ${l}f; w.swellToward = w.windToward; sea.weather = w; return 1;`); }
   await editor.seconds(3);
   await r(`${ship} ship.gameObject.SetActive(true); OwnRafts.Instance.ShipForMe(); return 1;`);
   await editor.seconds(2);
-  await r(`${ship} ship.HeldBy = null; ship.ShowTie(null, 0f); Boat theRaft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) theRaft = b;
+  await r(`${ship} ship.Afloat.HeldBy = null; ship.Afloat.ShowTie(null, 0f); Boat theRaft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) theRaft = b;
 var wt = sea.weather.windToward; var from0 = -new UnityEngine.Vector3(wt.x, 0f, wt.y).normalized; var across = (UnityEngine.Quaternion.Euler(0f, ${offSea}f, 0f) * from0).normalized; var at = theRaft.transform.position + across * 120f; at.y = sea.level;
-var turned = UnityEngine.Quaternion.LookRotation(across, up); ${floating ? 'at = ship.Floating(sea, at); turned = ship.Level(sea, at, turned);' : upright ? 'at = ship.Floating(sea, at);' : ''} Castaway.Instance.Place(ship, at, turned); ship.Stir(); ${holdHeading ? 'ship.Body.constraints = UnityEngine.RigidbodyConstraints.FreezeRotationY;' : ''} return 1;`);
+var turned = UnityEngine.Quaternion.LookRotation(across, up); ${floating ? 'at = ship.Afloat.Floating(SeaInScene.Handed, at); turned = ship.Afloat.Level(SeaInScene.Handed, at, turned);' : upright ? 'at = ship.Afloat.Floating(SeaInScene.Handed, at);' : ''} Castaway.Instance.Place(ship, at, turned); ship.Afloat.Stir(); ${holdHeading ? 'ship.Body.constraints = UnityEngine.RigidbodyConstraints.FreezeRotationY;' : ''} return 1;`);
   await editor.seconds(2);
   await r(`${ship} s.Board(ship, ship.transform.TransformPoint(ship.Anchor.cleat + new UnityEngine.Vector3(0f, 0f, -1.2f))); return 1;`);
   await editor.seconds(1.5);
@@ -93,7 +93,7 @@ System.AppDomain.CurrentDomain.SetData("b314.hook", hook); UnityEngine.Applicati
     say(`the hand on the anchor's line: ${await r(`${ship} return s.TestGrab(0, Grip.Anchor).ToString();`)}`);
     await r(`${ship} s.TestMove(new UnityEngine.Vector2(0f, 1f)); return 1;`);
   } else say('the cone left stowed');
-  if (lookOpen) await r(`${ship} s.TestLook(() => ship.ConeOnLine && ship.SeaAnchor.Out > 1f ? ship.SeaAnchor.Cone : ship.transform.position + ship.transform.forward * 30f); return 1;`);
+  if (lookOpen) await r(`${ship} s.TestLook(() => ship.Gear.ConeOnLine && ship.SeaAnchor.Out > 1f ? ship.SeaAnchor.Cone : ship.transform.position + ship.transform.forward * 30f); return 1;`);
   const off = `var wt = sea.weather.windToward; var from = -new UnityEngine.Vector3(wt.x, 0f, wt.y).normalized; var f = ship.transform.forward; f.y = 0f; float off = UnityEngine.Vector3.SignedAngle(from, f.normalized, up);`;
   await gameSeconds(Math.max(10.5, closely + 0.5));
   for (const l of (await r('return string.Join("\\n", (System.Collections.Generic.List<string>)System.AppDomain.CurrentDomain.GetData("b314.rec"));')).split('\n')) say(l);

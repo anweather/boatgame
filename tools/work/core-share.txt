@@ -1,0 +1,39 @@
+# The core's share of each module (R47, tools/work/core-share.mjs): the per cent of a module's C# lines (outside tests and Editor
+# folders) that core/World/World.csproj compiles, rounded down to a tenth. The lint fails a module whose share falls below its number
+# here; the numbers may only rise. Written by node tools/work/core-share.mjs --write.
+air 81.1
+asks 100.0
+boatplan 95.0
+boats 47.9
+chart 100.0
+city 18.4
+citykind 100.0
+citykindfaces 100.0
+far 52.0
+games 100.0
+goals 100.0
+ice 63.0
+islandmaker 99.8
+kit 90.8
+land 25.3
+landplan 100.0
+life 59.3
+look 92.1
+materials 55.8
+measure 1.9
+menu 4.4
+meteor 31.1
+net 9.7
+patches 100.0
+paths 100.0
+planfaces 100.0
+player 30.5
+save 94.8
+sea 47.9
+ship 100.0
+sky 65.4
+sound 57.0
+strike 100.0
+talk 100.0
+valleychem 56.8
+world 53.7

@@ -1,10 +1,10 @@
-# The golden views' pictures (T43, tools/check/golden.mjs): jpg makes the small JPEGs of a take; compare sets each taken view beside its approved one region by region (the sky, the horizon's band, the sea or ground below it, and the near thing's box) as a perceptual difference (CIE76 delta E in Lab, in plain Python with Pillow alone so it runs on the Mac's python3 too (T48), on a picture 320 wide softened a little), with a picture of the approved, the taken and where they differ; sheet lays a folder's views out on one contact sheet with their names.
+# The golden views' pictures (T43, tools/check/golden.mjs): jpg makes the small JPEGs of a take; compare sets each taken view beside its approved one region by region (the sky, the horizon's band, the sea or ground below it, and the near thing's box) as a perceptual difference (CIE76 delta E in Lab, and each region's lightness, its mean and spread, approved and taken, for the rails check (T159), in plain Python with Pillow alone so it runs on the Mac's python3 too (T48), on a picture 320 wide softened a little), with a picture of the approved, the taken and where they differ; sheet lays a folder's views out on one contact sheet with their names; pairs lays each view at a release tag beside it now (T159).
 import json
 import math
 import os
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
 WIDTH = 640
 SMALL = 320
@@ -75,12 +75,32 @@ def regions(h, w, horizon, near):
     return {k: out[k] for k in order if k in out}
 
 
+def fine(path, size=None):
+    im = Image.open(path).convert("L")
+    if im.size != (size or im.size):
+        im = im.resize(size, Image.LANCZOS)
+    return ImageChops.difference(im, im.filter(ImageFilter.GaussianBlur(2)))
+
+
+def fineness(detail, cells, w, h):
+    mask = bytearray(w * h)
+    for c in cells:
+        mask[c] = 255
+    whole = Image.frombytes("L", (w, h), bytes(mask)).resize(detail.size, Image.NEAREST)
+    return round(ImageStat.Stat(detail, whole).mean[0], 3)
+
+
 def percentile(values, q):
     v = sorted(values)
     at = (len(v) - 1) * q / 100.0
     lo = math.floor(at)
     hi = min(lo + 1, len(v) - 1)
     return v[lo] + (v[hi] - v[lo]) * (at - lo)
+
+
+def spread(values):
+    m = sum(values) / len(values)
+    return [round(m, 2), round(math.sqrt(sum((x - m) ** 2 for x in values) / len(values)), 2)]
 
 
 def compare(taken, golden, out, views_json):
@@ -97,12 +117,16 @@ def compare(taken, golden, out, views_json):
         a, b = small(a_path), small(b_path)
         if a.size != b.size:
             b = b.resize(a.size)
-        de = [math.sqrt((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2) for p, q in zip(lab(a), lab(b))]
+        la, lb = lab(a), lab(b)
+        de = [math.sqrt((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2) for p, q in zip(la, lb)]
         w, h = a.size
+        fa = fine(a_path)
+        fb = fine(b_path, fa.size)
         found = {}
         for k, cells in regions(h, w, v.get("horizon"), v.get("near")).items():
             d = [de[c] for c in cells]
-            found[k] = {"mean": round(sum(d) / len(d), 2), "p95": round(percentile(d, 95), 2)}
+            found[k] = {"mean": round(sum(d) / len(d), 2), "p95": round(percentile(d, 95), 2), "light": [spread([la[c][0] for c in cells]), spread([lb[c][0] for c in cells])],
+                        "fine": [fineness(fa, cells, w, h), fineness(fb, cells, w, h)]}
         heat = Image.new("L", (w, h))
         heat.putdata([int(min(max(x * 12, 0), 255)) for x in de])
         grey = b.convert("L").point(lambda x: x // 3)
@@ -135,11 +159,31 @@ def sheet(folder, out, title):
     page.save(out, quality=88)
 
 
+def pairs(listing, out, title):
+    rows = json.load(open(listing, encoding="utf8"))
+    tw, th = 320, 180
+    page = Image.new("RGB", (2 * (2 * tw + 12) + 18, ((len(rows) + 1) // 2) * (th + 22) + 30), (24, 24, 24))
+    d = ImageDraw.Draw(page)
+    d.text((8, 8), title + "   (each: at the tag | now)", fill=(240, 240, 240))
+    for i, r in enumerate(rows):
+        x, y = 6 + (i % 2) * (2 * tw + 18), 30 + (i // 2) * (th + 22)
+        d.text((x + 2, y + 2), r["name"], fill=(230, 230, 230))
+        for k, which in enumerate(["then", "now"]):
+            if r.get(which):
+                im = Image.open(r[which]).convert("RGB")
+                page.paste(im.resize((tw, th), Image.LANCZOS), (x + k * (tw + 4), y + 16))
+            else:
+                d.text((x + k * (tw + 4) + 8, y + 16 + th // 2), "not a golden view then", fill=(200, 160, 120))
+    page.save(out, quality=88)
+
+
 if __name__ == "__main__":
     what = sys.argv[1]
     if what == "jpg":
         jpg(sys.argv[2])
     elif what == "compare":
         compare(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])
+    elif what == "pairs":
+        pairs(sys.argv[2], sys.argv[3], sys.argv[4])
     elif what == "sheet":
         sheet(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "")

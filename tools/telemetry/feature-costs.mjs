@@ -2,7 +2,7 @@
 // feature-costs.mjs: what each feature on a branch cost, from the cost trailers commit-cost.mjs
 // writes (Worker-*, Coordinator-*, Host-*), beside the lines it changed, with some analysis:
 // the most and least costly, outliers, how cost follows lines changed, and clusters.
-//   node tools/telemetry/feature-costs.mjs [--ref origin/u1-sailing-test] [--since 2026-10-28] [--out report.md] [--csv costs.csv]
+//   node tools/telemetry/feature-costs.mjs [--ref origin/develop] [--since 2026-10-28] [--out report.md] [--csv costs.csv]
 //     [--price <$ per million input tokens>]   adds dollars (Opus ratios: output 5x, cache write 1.25x, cache read 0.1x)
 // A feature is a merge on the branch's first-parent line ("Merge <branch>: ..."): its cost is every
 // trailer on the commits it brought in plus the merge's own Coordinator-* lines. A commit made
@@ -13,12 +13,13 @@
 // + 5 x output, so the four kinds of token add up in one number that prices scale linearly.
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
+import { developTip } from "../lib/branches.mjs";
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith("--")) acc.push([a.slice(2), all[i + 1]?.startsWith("--") || all[i + 1] === undefined ? true : all[i + 1]]);
   return acc;
 }, []));
-const ref = args.ref ?? "origin/u1-sailing-test";
+const ref = args.ref ?? developTip;
 const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1 << 28 });
 
 // One commit's cost, from its message: every role's lines (Worker-, Coordinator-, Host-) added up.

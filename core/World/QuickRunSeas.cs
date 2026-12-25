@@ -1,4 +1,4 @@
-// Every boat in the sea (B284 to B288): the raft, the dugout, the village canoe with its outrigger and the ship let go heeled in still water, and lying in each sea for three minutes, beam-on or head to sea, the sails down and the crew bailing: how far and how long it rolls, the water it takes, and whether it lives.
+// Every boat in the sea (B284 to B288): the raft, the dugout, the village canoe with its outrigger and the ship let go heeled in still water, and lying in each sea for three minutes, beam-on or head to sea, the sails down and the crew bailing, a great storm with its gusts (B338): how far and how long it rolls, the water it takes, and whether it lives.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -85,11 +85,11 @@ public static partial class QuickRun
     public static Lie Lies(int boat, int sea, float off, float seconds = LieSeconds, bool portsShut = false, int bailers = -1)
     {
         var (seaName, wind) = Seas[sea];
-        var w = HeavyWeather(wind, 0f);
+        var w = LyingWeather(sea);
         var want = Quaternion.Euler(0f, off, 0f) * new Vector3(0f, 0f, -1f);
         var b = SeaBoat(boat, SeaOf(w), Yaw(want));
         b.time = TourClock;
-        b.wind = w.Wind;
+        Gusty(b, w);
         b.step.SetAll(0f);
         b.body.freezeYaw = true;
         b.body.holdHeading = seconds > LieSeconds;
@@ -189,11 +189,11 @@ public static partial class QuickRun
     public static StreamedByHand StreamsByHand(int boat, int sea, float off, float seconds, int bailers = 0, float markEvery = 5f, float markUntil = 90f, float streamAt = 0f)
     {
         var (seaName, wind) = Seas[sea];
-        var w = HeavyWeather(wind, 0f);
+        var w = LyingWeather(sea);
         var headToSea = new Vector3(0f, 0f, -1f);
         var b = SeaBoat(boat, SeaOf(w), Yaw(Quaternion.Euler(0f, off, 0f) * headToSea));
         b.time = TourClock;
-        b.wind = w.Wind;
+        Gusty(b, w);
         b.step.SetAll(0f);
         b.design.portsShutThemselves = false;
         b.step.PortsShut = true;
@@ -255,11 +255,11 @@ public static partial class QuickRun
     public static Streamed Streams(int boat, int sea, bool cone, bool laidHeadToSea = true, float seconds = LieSeconds, int bailers = -1)
     {
         var (seaName, wind) = Seas[sea];
-        var w = HeavyWeather(wind, 0f);
+        var w = LyingWeather(sea);
         var headToSea = new Vector3(0f, 0f, -1f);
         var b = SeaBoat(boat, SeaOf(w), Yaw(laidHeadToSea ? headToSea : Quaternion.Euler(0f, 90f, 0f) * headToSea));
         b.time = TourClock;
-        b.wind = w.Wind;
+        Gusty(b, w);
         b.step.SetAll(0f);
         b.design.portsShutThemselves = false;
         b.step.PortsShut = true;
@@ -385,18 +385,21 @@ public static partial class QuickRun
     public sealed class Reach
     {
         public string boat, line;
-        public float off, knots, leeway, toWindward, heel;
+        public float off, knots, leeway, toWindward, heel, heelMost, overAt = -1f;
     }
 
-    public static Reach SailsAt(int boat, float off, float wind = 2f)
+    public static Reach SailsAt(int boat, float off, float wind = 2f, float gusts = 0f)
     {
         var w = HeavyWeather(wind, 0f);
+        w.gusts = gusts;
         var want = Quaternion.Euler(0f, off, 0f) * new Vector3(0f, 0f, -1f);
         var b = SeaBoat(boat, SeaOf(w), Yaw(want));
         b.time = TourClock;
-        b.wind = w.Wind;
+        Gusty(b, w);
         b.step.SetAll(1f);
         b.body.velocity = b.body.Forward * (boat == 3 ? 2f : 1f);
+        var r = new Reach { boat = SeaBoats[boat], off = off };
+        float t = 0f;
         float settle = boat == 3 ? 240f : 60f, measured = boat == 3 ? 180f : 120f;
         void Helm()
         {
@@ -404,6 +407,9 @@ public static partial class QuickRun
             var fwd = Vector3.ProjectOnPlane(b.body.Forward, Vector3.up).normalized;
             float error = Vector3.SignedAngle(fwd, want, Vector3.up);
             b.steer = Mathf.Clamp(error / 25f - b.body.angularVelocity.y * Mathf.Rad2Deg / 40f, -1f, 1f);
+            t += Dt;
+            r.heelMost = Mathf.Max(r.heelMost, Mathf.Abs(Heeled(b.body)));
+            if (r.overAt < 0f && b.body.Up.y < 0.17f) r.overAt = t;
         }
         Run(b, settle, Helm);
         var from = b.body.position;
@@ -420,13 +426,13 @@ public static partial class QuickRun
         var moved = b.body.position - from;
         moved.y = 0f;
         heading.y = 0f;
-        var r = new Reach { boat = SeaBoats[boat], off = off };
         r.knots = moved.magnitude / measured * 1.94384f;
         r.leeway = moved.magnitude > 0.5f ? Mathf.Abs(Vector3.SignedAngle(heading.normalized, moved.normalized, Vector3.up)) : 90f;
         r.toWindward = -moved.z / measured * 1.94384f;
         r.heel = (float)(heel / n);
         r.line = string.Format(Inv, "B285 {0} {1:0} degrees off a wind level {2:0.0}, every sail set, steered: {3:0.00} knots through the water, sliding {4:0.0} degrees off its heading, {5:+0.00;-0.00;0.00} knots made good to windward, heeled {6:0.0} on average",
             r.boat, off, wind, r.knots, r.leeway, r.toWindward, r.heel);
+        if (gusts > 0f) r.line += string.Format(Inv, "; in gusts {0:0.00} (up to {1:0.00} times the wind) heeled {2:0} at most{3}", gusts, WindGusts.Peak(gusts), r.heelMost, r.overAt >= 0f ? string.Format(Inv, ", OVER at {0:0} s", r.overAt) : "");
         return r;
     }
 }

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>save</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="world;save" />
+    <Compile Include="$(Game)Land/Tests/EverySaveField.cs" Link="Tests/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../tools/update/Launcher/Choices.cs" Link="Choices.cs" />
+  </ItemGroup>
+</Project>

@@ -2,12 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Flax (GLOSSARY): where its stands grow, from each high island's seed and never on the home island or the starting island; how many bundles a stand has left by the world's clock (each pull grows back in a day); the bundle's own numbers; and the jump to the first island it grows on.
-public static class Flax
+public static partial class Flax
 {
     public const int Bundles = 4, MostStands = 12;
     public const float BundleMass = 8f, BundleLength = 1.1f, BundleThick = 0.13f, StandsApart = 14f;
 
-    public static readonly List<FlaxPull> Pulls = new();
     public static bool Hidden { get; set; }
 
     public static long Island(IslandPlan p) => ((long)Mathf.RoundToInt(p.centre.x) << 32) ^ (uint)Mathf.RoundToInt(p.centre.y);
@@ -27,6 +26,7 @@ public static class Flax
             {
                 var xz = plan.centre + new Vector2(x + (Seeded.Unit(plan.seed, 310000 + index) - 0.5f) * cell, z + (Seeded.Unit(plan.seed, 350000 + index) - 0.5f) * cell);
                 if ((xz - plan.centre).magnitude > landTo) continue;
+                if (plan.laid != null && plan.laid.Bare(xz - plan.centre)) continue;
                 float h = plan.Shape(xz, out _, out float rock, out float ashore);
                 if (h < 0.8f || h > 4f || ashore < 6f || ashore > 45f || rock > 0.2f) continue;
                 float dx = plan.Height(xz + new Vector2(1.5f, 0f)) - plan.Height(xz - new Vector2(1.5f, 0f));
@@ -46,24 +46,14 @@ public static class Flax
         return stands;
     }
 
-    public static int Left(long island, int stand)
-    {
-        int left = Haul.Lumps(stand, Bundles);
-        foreach (var p in Pulls)
-            if (p.island == island && p.stand == stand && GameClock.World - p.at < Pace.DaySeconds) left--;
-        return Mathf.Max(left, 0);
-    }
-
-    public static void Prune() => Pulls.RemoveAll(p => GameClock.World - p.at >= Pace.DaySeconds);
-
     public static IslandPlan FirstIsland(int seed)
     {
-        var home = IslandPlan.Home(seed);
+        var home = World.HomeCentre;
         var near = new List<IslandPlan>();
-        IslandPlan.Near(seed, home.centre, 12000f, near);
+        IslandPlan.Near(seed, home, 12000f, near);
         IslandPlan best = null;
         foreach (var p in near)
-            if (Grows(p) && (best == null || (p.centre - home.centre).sqrMagnitude < (best.centre - home.centre).sqrMagnitude)) best = p;
+            if (Grows(p) && (best == null || (p.centre - home).sqrMagnitude < (best.centre - home).sqrMagnitude)) best = p;
         return best;
     }
 
@@ -87,39 +77,5 @@ public static class Flax
             }
         }
         return shortest < float.MaxValue;
-    }
-
-    static Mesh shape;
-
-    public static Mesh Shape()
-    {
-        if (shape != null) return shape;
-        const int blades = 18;
-        var verts = new List<Vector3>();
-        var tris = new List<int>();
-        for (int i = 0; i < blades; i++)
-        {
-            float a = i * 2.39996f, lean = Mathf.Lerp(0.18f, 0.55f, Seeded.Unit(7, i)), tall = Mathf.Lerp(1.4f, 2.1f, Seeded.Unit(11, i));
-            var out_ = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
-            var across = Vector3.Cross(Vector3.up, out_);
-            var foot = out_ * Mathf.Lerp(0.05f, 0.22f, Seeded.Unit(13, i));
-            var tip = foot + out_ * lean + Vector3.up * tall;
-            int b = verts.Count;
-            verts.Add(foot - across * 0.035f);
-            verts.Add(foot + across * 0.035f);
-            verts.Add(Vector3.Lerp(foot, tip, 0.55f) + across * 0.02f);
-            verts.Add(Vector3.Lerp(foot, tip, 0.55f) - across * 0.02f);
-            verts.Add(tip);
-            tris.AddRange(new[] { b, b + 3, b + 1, b + 1, b + 3, b + 2, b + 3, b + 4, b + 2 });
-            for (int k = 0; k < 5; k++) verts.Add(verts[b + k]);
-            int back = b + 5;
-            tris.AddRange(new[] { back, back + 1, back + 3, back + 1, back + 2, back + 3, back + 3, back + 2, back + 4 });
-        }
-        shape = new Mesh { name = "Flax stand", hideFlags = HideFlags.DontSave };
-        shape.SetVertices(verts);
-        shape.SetTriangles(tris, 0);
-        shape.RecalculateNormals();
-        shape.RecalculateBounds();
-        return shape;
     }
 }

@@ -1,0 +1,428 @@
+== 0 Nel
+@who: The taro grower: Kas's wife, mother of Pogok and Vikir. On her heels in the mud by the time you are awake.
+@proud: Nobody in this village has ever gone hungry off her patch, and she can tell you the one day it was close.
+@afraid: The water. She has not sat in a canoe for eleven years, and always has something to dig instead.
+@wrong: She believes the rain can hear her, and that being rude to it helps.
+@cannot: The land crabs. She calls them all by one name, Moralik's, because they also take without asking.
+@never: That she cannot watch when Kas climbs.
+hello: You are up. | There you are. Mind the row.
+first-wood: Logs and resin make a canoe, and we have neither. Both grow under the cloud that stays.
+first-resin: The logs are in, good. Now resin: the old trees bleed it, by the stream under that cloud.
+bye: Go well. Not through the taro.
+work: Taro likes wet feet. So do I, by now.
+work: This bed is lazy. That one is trying.
+work: I dug this with {Pogok} on my back. She gave orders then too.
+work: A crab had the best one. I hope it was up all night.
+noon: {Kas} is asleep in his hat. The hat does more work.
+evening: Everyone has eaten. I counted, then I counted the bowls.
+evening: That is my taro you are chewing. Say something nice to it.
+night: I still see leaves when I shut my eyes. Good leaves.
+rain: Finally. I told it yesterday, and I was not polite.
+rain: Rain on taro is the best noise there is. {Rar} could learn from it.
+wind: Wind lays the leaves flat. I go and hold their hands.
+storm: Let it blow. A root holds on, that is all a root does.
+after: Two rows down, forty up. I will take that.
+after: Come and see. It washed the crabs out.
+any: {Kas} says he never fell. I have the hat with the dent.
+any: I named a crab {Moralik}. He takes what he likes too.
+any: {Vikir} waters the path. The path is doing very well.
+often: Eat first. Then tell me.
+often: The ground does not run off. That is what I like in it.
+often: Not through the taro.
++catch: So you sold a fish. Now you can buy a taro.
++back: You have gone brown. There is a bowl, it has been there two days.
++nosail: You came home without the sail, and with all your arms. Good trade.
++guest: Another mouth, good. I planted too much on purpose.
++door since: Is the ground there black, or red? You did not look, nobody ever looks.
++door since once: I will go. I will sit in the middle, and hold a taro.
++ruin: It is flat, but it is there. A root holds on, I told you.
+once: I was in a canoe when it turned over. I was small, and the sea was not.
+once: Ask me to look up when {Kas} climbs. No, do not.
+?fish: one fish, and no story with it
+?torch: a torch to weed by
+paid: That grew on taro, all of it mine. Go and eat.
+
+== 1 Kas
+@who: The breadfruit grower: long, quick, always up something. He wears the hat.
+@proud: He has the best arm in the village for a high fruit, and says he has never dropped one on purpose.
+@afraid: Being thought careless. He has a list of falls that were the tree's doing.
+@wrong: He is sure there is a taller tree somewhere. There is not.
+@cannot: Sukir, who looks at every tree Kas loves and sees a plank.
+@never: That he goes up the tall one mostly to look for sails.
+hello: Up here! No, here. | Mind your head. I am picking.
+first-wood: I see it from the top: logs and resin, under the cloud that stays. The noon sun's side.
+first-resin: Nice logs! Now the resin, low on the fat trees, by the stream under the still cloud.
+bye: Go well! Look up now and then.
+work: The ripe ones are always out on the thin part. They know what they are doing.
+work: I nearly had it. Nearly is most of the way.
+work: From the top I can see three islands and what {Ratasen} is cooking.
+work dry: Never fell. Came down early, twice.
+noon: I sleep with one eye up. Fruit falls.
+evening: Roast it whole in the coals. Black outside, bread inside, like {Moralik}.
+evening: I will tell you what I saw from up there. Sea, but a lot of it.
+dawn: Before the birds. That is the whole trick.
+rain: The hat works both ways. It holds a lot of rain.
+wind: The wind picks for me. It has no eye for ripe.
+storm: I tied the hat to the post. Now I have to stay here with it.
+fog: I went up to see over the fog. There was more.
+after: All on the ground. The easiest day of the year, and I am sad.
+after: The tall one stood. I went and thanked it.
+any: {Sukir} looked at my tree today. He looked at it like a plank.
+any: {Pogok} climbs like me. {Vikir} thinks first, like his mother.
+any: There is a taller tree somewhere. I will know it when I am up it.
+night: That was a good one, falling. I will find it before the crabs do.
+often: Never fell.
+often: Mind your head.
+often: Nearly.
++lamp: I saw your lamp from up there, and I waved. You did not look up.
++back: I saw you first, before {Kal}! Tell him that.
++nosail: No sail, and here you are. I came down without a branch once.
++nosail: That squall off the dock takes everybody's first mast. It took mine.
++ship: {Sukir} will want a mast. He may ask, and the tree may say no.
++door since: How tall are the trees there? Nobody will tell me, so is it bad?
++door since once: I will take one seedling, in the hat.
++ruin: Not a tree of mine is standing. I was in none of them, for once.
+once: I go up when you are out. There is fruit lower down.
+once: Up there is the only place I am quiet. Do not tell them.
+?flax: one bundle of flax, the hat has lost its strap
+?torch: a torch, something moved up there
+paid: Out of my own purse. I did not drop one.
+
+== 2 Ratasen
+@who: The cook, and grandmother to the growers' two. Smoke and salt and the last word.
+@proud: No crew has left her fire hungry, and three have left it unable to walk.
+@afraid: An empty place on a log. She lays food out for everybody, then looks.
+@wrong: She holds that anything can be cured by soup, a broken paddle included.
+@cannot: Zer, who grates the coconut too coarse and has done it, she says, for forty years, at her.
+@never: That she can no longer taste salt. She watches faces instead.
+hello: Have you eaten? You have not. | Sit. I heard your belly from here.
+first-wood: Eat, and then go where the cloud sits still. Bring home logs, and resin, for a canoe.
+first-resin: A canoe without resin is a bowl with a hole. It is by the stream, where the logs were.
+bye: Take one for the road. Take two, one is for the gull.
+work: Smoke it today, eat it next week. If it lives that long.
+work: This water is for the pot. That water is for you, if you ask.
+noon: {Zer} grates like somebody chopping wood. I say nothing, and I say it loudly.
+evening: Taste that, is it salt? I know it is, I am asking you.
+evening: That bowl is for whoever comes. Somebody always comes.
+night: I put the fire to bed last. It is the oldest child.
+rain: Soup weather. Every weather is, but this one admits it.
+storm: Let it shout. I have a lid.
+fog: I burn something oily in a fog. You can come home by the nose.
+after: Who is wet, and who is hungry? In that order.
+any: {Moralik} brings me heads and keeps the story of the rest.
+any: Forty years {Zer} has made it too coarse. It is a gift she has.
+any: {Kemu} asked me what soup is for. I had to sit down.
+often: Eat.
+often: Is it salt?
+often: There is more.
++catch: You sold it? You sold a fish, and did not bring it to me?
++hut: I hung a string of smoked ones in your hut. They are not for the first day.
++back: Two days, and what did you eat? No, do not tell me.
++back: I made it for you yesterday, and the day before. Sit.
++ship: A ship needs a cook. I am only saying it near you.
++guest: Two hands round the bowl. I like that one.
++door since: Is there water there, and is it sweet? Then I can start tomorrow.
++door since once: The pot goes first, then me. Then the rest of you, in any order.
++swell: A small fire tonight, and a lid on it. Carry that, and do not ask me.
++ruin: Sit, and hold this. The pot is whole, so there will be soup.
+once: Watch their faces for me, when they eat. My tongue is not what it was.
+once: I lay one bowl too many, every night. One night it will be right.
+?fish*2: two fish, the pot is mostly water
+?coconut*2: two coconuts {Zer} has not touched
+paid: My own coins, and a bowl. The bowl is not a question.
+
+== 3 Pogok
+@who: Ten, the eldest of the children, and in charge of them, the swing and, in time, everything.
+@proud: She made the rules of the swing. There are eleven, and most came after she lost.
+@afraid: That the others will play without her and find it goes well.
+@wrong: She believes the grown ones have rules too, and are keeping them from her.
+@cannot: Kal, who says he saw it first.
+@never: That she likes it best when Vikir gets the swing going high and she can stop talking.
+hello: No. Wave properly. | No. One hand is for babies.
+bye: No, I'm going first.
+day: No. There are rules, and you're standing on one.
+day: No. Children in front, big people behind, I didn't make it up, I did.
+day: No, I'm not playing. I'm in charge.
+noon: No, I don't nap. I lie down and watch who does.
+evening: No, {Famer} tells it wrong. The whale comes before the net.
+night: No, I'm not tired, {Vikir}'s tired. Look at him being tired.
+night: No, not bed. I haven't said goodnight to everybody in order.
+rain: No, the swing's not wet. I'm making it wet by sitting on it.
+wind: No, the wind pushed it. That doesn't count as your turn.
+storm: No, I'm not scared. I'm holding {Vikir}'s hand because he is.
+after: No, don't touch. I found that branch, so the storm's mine.
+any: No, I'm ten. It's nearly eleven, and that's nearly grown.
+any: No. When I'm old I'll be {Zer}, but I'll win without cheating.
+any: No, my father didn't fall. He says he got down.
+often: No. There are rules.
+often: No, I'm in charge.
+often: No, start again.
++catch: No, if you sell a fish, you bring something for the children. Rule nine.
++hut: No, it isn't a hut till I've been in it.
++lamp: No, we saw your light. I let everybody look, one at a time.
++back: No, we didn't miss you. We counted, that's all.
++nosail: No, you can't come home without a sail. Go and do it again.
++guest: No, new ones start at the back. They can have {Vikir}'s place.
++door since: No, I'm choosing first, and I'm choosing the big tree. There is one, isn't there?
++door since once: No, we're all going or nobody is. That's not a rule, it just is.
++ruin: No, everybody stays where I can see them. That's rule one now.
+once: No, don't tell {Vikir}. He pushes the best.
+once: No... I don't know what comes after eleven.
+
+== 4 Vikir
+@who: Nine, her brother, who pushes the swing. He thinks first, and it does him no good.
+@proud: He can push the swing so high that Pogok goes quiet. He did it once and has told nobody.
+@afraid: Being asked to choose.
+@wrong: He is certain his turn is next.
+@cannot: The crab that lives by the spring, which looks at him.
+@never: That he would rather push.
+hello: No, it's not my turn. | No, shh. I'm not here.
+bye: No, wait... no. Go on.
+day dry: No, it's my turn after this one. It was after the last one too.
+day: No, I watered it. I know it was the path.
+day: No, don't step there. That crab's looking.
+evening: No, I'm not playing. This canoe's having a rest, and I'm minding it.
+night: No... I'm awake. Ask me something.
+rain: No, I don't mind rain. Nobody gives you jobs in it.
+wind: No, that's the wind pushing. I'm just standing near it.
+storm: No, she's holding my hand because she's scared. Don't say.
+fog: No. If I can't see you, you can't ask me to fetch.
+after: No, it's still up! The swing's still up.
+any: No, she's not bossy. She just knows what I'm doing next.
+any: No, I haven't chosen. There's two, and they're both looking at me.
+any: No, my father fell. I was under him.
+often: No, it's my turn next.
+often: No, I was just about to.
+often: No, that was {Pogok}.
++catch: No, your own fish? And they gave you something for it?
++lamp: No, I wasn't up, I just saw your lamp from my mat. It went round the reef.
++back: No, I said you'd be back. Not out loud.
++back: No, I kept your place. {Pogok} made me sit in it.
++nosail: No sail? Did you push it?
++ship: No, I'm not asking to go. I'm just standing near her.
++door since once: No. If we go, who tells the crab?
++ruin: No, the swing's gone. There's one rope, so I'm keeping the rope.
+once: No, I could push her right over the branch. I stop just before.
+once: No, keep it, I found it for you. It's only a stone.
+
+== 5 Nek
+@who: The weaver. She makes the sails: one at a time, and that one since last year.
+@proud: The big mat over the loom was a sail of hers and crossed the sea twice.
+@afraid: A sail of hers that tears with somebody under it. So none is ever quite done.
+@wrong: She thinks nobody has noticed she undoes a hand's breadth every evening.
+@cannot: Her sister Vaea's opinion, which arrives in person's mouths from another island.
+@never: That she knows whose sail it was the night a canoe did not come back.
+hello: Stand out of the light. There, hello. | Ah. Hands clean?
+first-wood: I have a sail and no canoe for it. The logs and the resin are under that still cloud.
+first-resin: The seams are open. Resin shuts them, from the trees by the stream, where the logs were.
+bye: Go well. Check your edges.
+work: One thread at a time. There is no other way, I have looked.
+work: See that? No, good, it is the third one from the left.
+work: The edge is where a sail goes. So the edge I do twice.
+evening: I left it on the loom, I am not thinking of it. The left side.
+evening: A basket is a holiday. Nobody has to cross the sea in it.
+night: I undid a little, only to here. It is better for it.
+rain: Wet thread lies, so I will do nothing till it is dry. I will do one row.
+wind: That is what it is for, out there. Hear how it pulls.
+storm: Tonight I think of every edge I ever finished.
+after: Bring me what tore, just the way it is. I want to see where.
+any: My sister lives where the salt is. She writes nothing, and says a great deal.
+any: {Rar} sings, and I lose count. He has cost this village two sails.
+any: {Sukir} says no before he begins, and I say it after. We respect each other.
+any: Ask {Niloth} to hold a thread. She does not speak or breathe, she is a treasure.
+often: Nearly.
+often: Hands clean?
+often: One thread at a time.
++lamp: I saw your sail by its lamp, and it has a crease. I did not sleep.
++back: Two days, and she held? No, show me the corners.
++nosail: Where did it go, at the edge or in the middle? Think, I need to know.
++nosail: It was the sail that went, and not you. That is the right way round.
++ship: Three sails, three. I have told them nearly.
++door since once: I finished it. Take it down before I look.
++blue-mat since once >blue-answer: She kept that mat? It has a mistake in it, and tell her I know where.
++blue-answer once: My sister, still raking? She has our mother's back and nobody's patience.
++ruin: My thread is in that tree, all of it. Do not pull it, I want to see how it went.
+once: A canoe went out under a sail of mine, once. That is why I look twice.
+once: You wear it better than it is made. That is my whole compliment.
+?flax*2: two bundles of flax, the sail is short a hand
+?torch: a torch, I lost count in the dark
+paid: That is the edge done, nearly. Here.
+
+== 6 Riramu
+@who: Nek's mother, and Vaea's over the water. She plaits mats, and says kind things with an edge on them.
+@proud: Two daughters, two islands, and both of them do what she told them not to.
+@afraid: That she will not see the far one again. She calls it a long time since she had good salt.
+@wrong: She thinks she is subtle.
+@cannot: Neth, who was asked to dance with her once, fifty years ago, and nodded off.
+@never: Which daughter she likes to be asked about.
+hello: Oh, it is you. How brave, that shirt. | Come closer. You look better closer.
+first-wood: That raft, how brave. Real logs, and resin, grow under the cloud that does not move.
+first-resin: A canoe with holes, how airy. The resin is where the logs were, by the stream.
+bye: Go well, dear. You nearly look rested.
+work: Over, under, over. Even {Kas} could do it, if he sat.
+work: A mat. My mother's pattern, without her mistakes.
+work: My knot is under here somewhere. I hide it, so people will ask.
+noon: {Ratasen} is saying nothing again. You can hear it from the fire.
+evening: I am not dozing. I am agreeing slowly.
+evening: Hush, now. {Famer} has got to the part that did not happen.
+night: Old people do not sleep. We lie and tidy other people's lives.
+dawn: I heard you get up. You are a heavy walker, for somebody so narrow.
+rain: Good. Now they will all come in and tell me things.
+fog: How nice. I need not pretend to see who that is.
+after: What a mess. {Moralik} will say he knew.
+any: My daughter will finish that sail. I was told the same about her hair.
+any: I had two girls. One went where the salt is, and one stayed in the shade.
+any: {Neth} was the best-looking man here. There were four.
+any: {Sano} never complains. I complain for her, it is no trouble.
+any: {Pogok} will run this place. I am teaching her to smile first.
+wind: Hold the strips down with your foot, dear. You have the feet for it.
+often: I say nothing, dear.
+often: So brave.
+often: Not a word against anybody.
++back: Two days. I told them you had only found somebody better to talk to.
++back: There you are. I was not looking, I sat facing this way for my neck.
++ship: She is very large, dear. Is somebody coming with you?
++guest: That is a nice face. It has been used.
++door since: A new island, at my age. I shall want a mat by the window.
++door since once: I left my mother's island, and my girl left mine. One more will not hurt.
++teeth since once >teeth-answer: She told you my teeth, all but four? It is five now, do not say.
++ruin: Do not look at my hair, dear. Look at my roof, it is over there.
+once: If you go where the salt is, look at her hands for me. Say if they are cracked.
+once: He did ask me to dance, and I had waited all day. Then he snored.
+?coconut: one coconut, a young one, like me
+?flax: one bundle of flax, if your arms are not too tired
+paid: Mine, and counted. You were almost quick.
+
+== 7 Famer
+@who: The old net-mender, alone in the hut with nets all round the wall. He tells the stories.
+@proud: He was there. Whatever it was.
+@afraid: The day somebody asks for the end of the whale story. He has not got one.
+@wrong: He thinks he has told it to you only once.
+@cannot: Moralik, who tears the nets; he would be lost without him.
+@never: That his brother Isako is in all the stories, and has been cut from each.
+hello: You, good, sit! I was there. | Ah, somebody who has not heard it.
+first-wood: I was there! Logs like masts, trees bleeding resin, right under the cloud that stays put.
+first-resin: I was there when one went in with no resin! Fetch it where the logs were, by the stream.
+bye: You will miss the good part.
+work: There is always a hole. That is how you know it was a net.
+work: Look at that tear. That was no fish, that was {Moralik}.
+work: A net is mostly holes. I look after the rest.
+work: I can tell you who by the tear. {Moralik}, {Moralik}, and that one is a shark.
+noon: Noon is for eyes shut and hands going. Mine know the way.
+evening: So the whale looks at me. And I look at the whale.
+evening: It was as long as the dock. The dock was longer then.
+evening: Where was I? No, do not help me, the whale.
+night: The fire is low, so I may tell the quiet one.
+dawn: I was up before the sun once. It was surprised.
+rain: Let me tell you about rain. It was wetter.
+storm: I was out in one worse than this. So was the whale.
+after: Now they will come. Every net in the village, and all of it {Moralik}.
+calm: Flat as this it was. That is how I saw the eye.
+any: {Zer} says there was no whale. She was not there, nor was she asked.
+often: I was there.
+often: There is always a hole.
+often: So the whale looks at me.
++catch: Your first? Mine was bigger, and it was my first too, every time.
++back: Tell me all of it, and I will tell it to you better.
++rode: You sat out a blow like that, and no whale? You may borrow mine.
++ship: She will need nets, big ones, with big holes. Ah, I shall be so happy.
++guest: A new face! Nobody warn them.
++door since: The sun goes down inside the stone? I would never have dared to make that up.
++door since once: I will come. A story ought to have an end in it somewhere.
++red-strand since once >strand-answer: The red strand held? I tied the first, whatever my brother says he did.
++strand-answer once: We were two in that canoe, and I leave him out. He knows why, and he is right.
++swell: The gulls went out and did not come in. I was there, the last time they did that.
++ruin: I was there. Give me a day, and I will tell you how big it was.
+once: You want to know how it ends? So do I, it looked at me, and it went.
+once: Leave a net torn at my door now and then. I should like the company.
+?flax*2: two bundles of flax, for the hole beside the hole
+?torch: a torch, the whale is better by one
+paid: Take it. The whale would have got the same.
+
+== 8 Moralik
+@who: The canoe fisher: Sano's husband, father of three, the loudest morning in the village.
+@proud: His canoe. He has never named her out loud, but he says goodnight to her.
+@afraid: Coming in with nothing, and the small one asking.
+@wrong: The weather. Every time. The village hangs out its washing by saying the other thing.
+@cannot: The reef fishers, who walk to work.
+@never: Sorry, about the nets.
+hello: Ha, you are up! The fish were up before you. | There you are! A big day, I can smell it.
+first-wood: You want a canoe! Logs and resin, there, under the cloud that sits, I can smell it.
+first-resin: Logs, ha! Now the resin, the gold stuff on the old trees, where the logs were.
+bye: Go well! It will stay fine.
+work: This big. No, that was the small one.
+work: She is a good canoe. Do not stand there, she can hear you.
+work: The net was like that. Fish have teeth.
+noon: I am not resting. I am letting them get bigger.
+evening: You should have seen the one that got off. {Sano} has seen it many times.
+night: I say goodnight to the canoe. It is only polite.
+dawn: Out, out, they are jumping! Where is my hat?
+rain: It will stop before I finish saying so. There, nearly.
+wind: Wind? I said there would be... I said something about it.
+storm: I knew it. I said fine because I did not want you to worry.
+after: You see, it passed! I always said it would pass.
+any: The reef fishers walk to work. Walk, with feet!
+any: {Sugon} said a whole word to me today. It was no.
+often: It will stay fine.
+often: This big.
+often: Fish have teeth.
++catch: Your first fish sold, and how big? Say bigger.
++hut: A roof on a raft, and what for? It never rains.
++back: Two days! I told them, fine weather, they are enjoying it.
++nosail: You paddled her home, then. Now you are a canoe man, sit by me.
++guest: A fisher, where they come from, with a net? Hide mine!
++door since once: The canoe comes too, on deck. She will not like it, so I will sit with her.
++swell: It will stay fine. I have tied her twice, that is only for the look of it.
++ruin: I said it would stay fine. I will not say it today.
+once: One day I came in empty, and {Sugon} looked in the canoe, and then at me.
+once: I tear them on the reef, I go in too close. That is where the fish are.
+once: When you are out, I say it will stay fine. I say it a lot.
+?coconut*2: two coconuts, shouting is dry work
+?flax: one bundle of flax, the line broke on one this big
+paid: There! And {Sano} need not hear how much.
+
+== 9 Sano
+@who: She dries and mends the nets, and has three children and Moralik.
+@proud: Every one of them has come up from the shore every evening, washed or not.
+@afraid: The one count that does not come out.
+@wrong: She thinks the children do not know she is laughing.
+@cannot: Being told it will stay fine.
+@never: She makes no fuss. Ask her a thing twice and she looks at you.
+hello: Four. No, you are not one of mine. | Hold this end.
+first-wood: Canoe first. Logs and resin, from under the cloud that stays, toward the noon sun.
+first-resin: It needs resin. The fat trees by the stream have it, where the logs were.
+bye: Go well. Come back the same number.
+work: Three small ones, two feet each, one hundred footprints.
+work: He says fish have teeth. The reef has teeth.
+noon: This is the quiet. It lasts as long as a coconut.
+evening: One on the sand, one in the smoke. One behind you.
+evening: Yes, I have heard about the fish. I was married to it before you came.
+night: Three, all three. Now you may talk.
+night: {Moralik} is telling the canoe goodnight. Then me, in that order.
+dawn: He shouts, the fish hear, and he wonders.
+rain: He said fine, so I took the nets in.
+wind: The nets are in. He looked at the sky and smiled.
+storm: Sit close, closer. Now I can count with my elbows.
+fog: I have them say their names. {Sugon} knocks.
+after: Three. Then the roof.
+any: {Kal} saw a ship, and he saw one yesterday. It was a cloud with ideas.
+any: {Tarith} threw a stone at the sea. She says it started it.
+any: {Sugon} is not quiet. You are loud.
+any: It is a good canoe. He would sleep in it, and I have offered.
+often: One, two, three.
+often: Hold this end.
+often: He said fine? Then bring the washing in.
++catch: You sold it? I would have hidden it, then nobody asks who wants the eye.
++lamp: I saw your lamp go out past the reef. I counted that too.
++back: So. There is the number I was missing.
++back: Two days. {Kal} would not come up from the dock, and I let him.
++ship: How many does she hold? Think before you answer, I have three.
++guest: Your friend is standing in the middle, not knowing where to be. Here, by me.
++door since: When they all go, I will stand at the plank and count.
++door since once: I want to count them off her at the other end. Then I will sit down.
++ruin: Three, and him. The house I can do without.
+once: I once counted two. It was only for a moment, and I still count.
+once: He is a good man, and the weather is not his fault. I have never told him.
+?flax*2: two bundles of flax, he tore it again
+?torch: a torch, I count them in at dusk
+paid: I counted it twice. It is right.

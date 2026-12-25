@@ -1,0 +1,34 @@
+using UnityEngine;
+
+// The twelve animals that move ashore (#246, -animals-ashore), and one of them as it is drawn at a moment: where it stands, the way it faces and the ground's lean, how far through its stride it is and how hard it goes, its head, whether it lies, its wings, and what is its own (a claw up, a throat filled, a fish in the bill). The numbers come from the life's sums (Life/Ashore), the body from AshoreShapes.
+public enum AshoreKind
+{
+    Crab,
+    Gull,
+    Goat,
+    Goose,
+    Rabbit,
+    Puffin,
+    FruitBat,
+    Frog,
+    Firefly,
+    Lark,
+    Deer,
+    Seal,
+}
+
+public struct AshorePose
+{
+    public AshoreKind kind;
+    public Vector3 at, up;
+    public float facing, size, tint;
+    public float stride, go, climb;
+    public float bow, look, rest;
+    public float wings, beat, roll;
+    public float own;
+    public bool gone;
+
+    public const int Count = 12;
+
+    public Vector3 Ahead => new Vector3(Mathf.Sin(facing), 0f, Mathf.Cos(facing));
+}

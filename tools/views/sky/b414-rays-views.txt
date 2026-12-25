@@ -1,0 +1,15 @@
+# B414, the clouds' shadows in the air at a low sun (the user, 2026-12-14: they "cast themselves on the sky"): node tools/views/views.mjs tools/views/sky/b414-rays-views.txt <folder>
+# Home at dawn and dusk in the seed's own weather, into the sun and away from it; the ice wall at 16:30 as W21 saw it; a
+# storm 20 km toward the dusk sun and one overhead; a fog bank at dusk; the B68 morning from 10 km west in dry and damp air.
+home-dawn         6.3   sea:300,1.7        sun      3   70  -                                       -  -
+home-dawn-away    6.3   sea:300,1.7        sun+180  8   70  -                                       -  -
+home-dusk         17.9  sea:300,1.7        sun      3   70  -                                       -  -
+home-dusk-away    17.9  sea:300,1.7        sun+180  8   70  -                                       -  -
+home-1630         16.5  xyz:0,3,-2000      sun      3   70  overcast=0.1,humidity=0.35,wind=0.6  -  -
+wall-1630         16.5  xyz:0,3,52000      sun      3   70  overcast=0.1,humidity=0.35,wind=0.6  -  -
+wall-face-1630    16.5  xyz:0,3,52000      0        6   70  overcast=0.1,humidity=0.35,wind=0.6  -  -
+wall-away-1630    16.5  xyz:0,3,52000      sun+180  8   70  overcast=0.1,humidity=0.35,wind=0.6  -  -
+storm-far-dusk    17.7  sea:300,1.7        sun      4   70  humidity=0.3,storm=20@280:0.8       -  -
+storm-near-dusk   17.7  sea:300,1.7        sun      6   70  humidity=0.3,storm=4@280:0.9        -  -
+fog-dusk          17.7  sea:300,1.7        sun      3   70  fog=0.6                             -  -
+damp-dusk         17.7  sea:300,1.7        sun      3   70  humidity=0.8,overcast=0.3           -  -

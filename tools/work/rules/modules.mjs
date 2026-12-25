@@ -17,6 +17,7 @@ export function readMap(text) {
       order.push(name);
       continue;
     }
+    if (words[0] === 'assembly' || words[0] === 'place') continue;
     if (words.length !== 2) throw new Error(`tools/work/modules.txt: a row is a path and a module: ${l}`);
     rows.push({ at: words[0], module: words[1] });
   }
@@ -133,7 +134,7 @@ export function shaderReferences(files, map) {
     if (path.endsWith('.shader') && named) byName.set(named[1], path);
   }
   for (const [path, text] of files) {
-    if (!path.endsWith('.cs') || !path.startsWith(boat + 'Scripts/')) continue;
+    if (!path.endsWith('.cs') || !path.startsWith(boat + 'Scripts/') || /\/Tests\//.test(path.slice((boat + 'Scripts/').length))) continue;
     for (const w of writes(path, text)) {
       if (!w.name) continue;
       if (!globals.has(w.name)) globals.set(w.name, new Map());

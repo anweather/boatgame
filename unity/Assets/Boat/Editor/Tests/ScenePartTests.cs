@@ -24,7 +24,7 @@ public class ScenePartTests
     {
         var parts = SailingTestBuilder.Parts();
         var names = parts.Select(p => p.GetType().Name).ToArray();
-        Assert.That(names, Is.EqualTo(new[] { "BoatPhysicsPart", "SkyPart", "SeaPart", "SoundPart", "UnderSeaPart", "LifePart", "SandPart", "IslandsPart", "VillagePart", "BoatsPart", "NetPart", "OwnRaftsPart", "NetBoatsPart", "RobotKitPart", "HelmPart", "CameraPart", "SailorPart", "CastawayPart", "CloudsPart" }));
+        Assert.That(names, Is.EqualTo(new[] { "BoatPhysicsPart", "SkyPart", "SeaPart", "SeaSoundPart", "StormRoguesPart", "IceCalvingsPart", "SoundPart", "UnderSeaPart", "LifePart", "LegendPart", "DinosaurPart", "SandPart", "IslandsPart", "MaterialLibraryPart", "BuildingKitPart", "VillagePart", "BoatsPart", "NetPart", "OwnRaftsPart", "NetBoatsPart", "RobotKitPart", "HelmPart", "CameraPart", "SailorPart", "CastawayPart", "CitiesPart", "CloudsPart", "VillagePeoplePart", "CrossingPart" }));
         Assert.That(parts.Select(p => p.Order), Is.Ordered);
     }
 
@@ -32,9 +32,18 @@ public class ScenePartTests
     public void EachModuleSceneHoldsItsOwnParts()
     {
         string Names(string scene) => string.Join(" ", ModuleScenes.Named(scene).Parts().Select(p => p.GetType().Name));
-        Assert.That(Names("SeaSky"), Is.EqualTo("SkyPart SeaPart UnderSeaPart StandPart CloudsPart"));
+        Assert.That(Names("SeaSky"), Is.EqualTo("SkyPart SeaPart SeaSoundPart UnderSeaPart StandPart CloudsPart"));
         Assert.That(Names("Island"), Is.EqualTo("SkyPart IslandsPart StandPart CloudsPart"));
         Assert.That(SailingTestBuilder.Parts().Any(p => p is StandPart), Is.False, "the sailing test has its own camera");
+    }
+
+    [Test]
+    public void EveryModuleSceneTheBuildCanShipIsLaidByTheRebuild()
+    {
+        var laid = SailingTestBuilder.Laid().ToList();
+        var notLaid = ModuleScenes.All.Select(s => s.Path).Where(p => !laid.Contains(p)).ToList();
+        Assert.That(notLaid, Is.Empty, "a module scene the build ships when it is on disk, never laid again by Boat > Build Sailing Test, goes stale");
+        Assert.That(laid.First(), Is.EqualTo(SailingTestBuilder.ScenePath));
     }
 
     [Test, Category("Long")]
@@ -48,7 +57,7 @@ public class ScenePartTests
             var text = File.ReadAllText(Path.GetFullPath(path));
             Assert.That(text, Does.Contain("m_Name: " + MarkerPart.Name));
             Assert.That(text, Does.Contain("m_Name: Castaway"));
-            Assert.That(EditorBuildSettings.scenes.Select(s => s.path), Is.EqualTo(new[] { SailingTestBuilder.ScenePath }));
+            Assert.That(EditorBuildSettings.scenes.Select(s => s.path), Is.EqualTo(new[] { SailingTestBuilder.ScenePath, ModuleScenes.Named(CityScene.SceneName).Path }));
         }
         finally
         {

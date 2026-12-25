@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// An ask (D25): what someone wants done, made of steps that each count one kind of deed (what, where, how many), taken in order or in any order, by a time or not, and what it pays. "Bring me ten bundles of flax" is one step, Gave flax x10 at the asker's island; "take this parcel to the forest island" is Got parcel here, then Gave parcel there.
+// An ask (D25): what someone wants done, made of steps that each count one kind of deed (what, where, how many), taken in order or in any order, by a time or not (a race's runs for `lasts` seconds from when it is taken, #1641; a feast's to a moment fixed when it is hung), and what it pays, and who gives it (`by`, a person of the place: every ask comes from someone, K32). "Bring me ten bundles of flax" is one step, Gave flax x10 at the asker's island; "take this parcel to the forest island" is Got parcel here, then Gave parcel there.
 public enum AskState
 {
     Offered,
@@ -38,13 +38,19 @@ public sealed class Reward
 
 public sealed class Ask
 {
-    public string id, archetype, words;
-    public int giver;
-    public bool inOrder = true;
-    public double offered, until = double.PositiveInfinity;
+    public string id, archetype, words, by;
+    public int giver, standingGot, standingThere;
+    public bool inOrder = true, onDelivery;
+    public double offered, until = double.PositiveInfinity, lasts = double.PositiveInfinity;
     public List<AskStep> steps = new();
     public Reward reward = new();
     public AskState state = AskState.Offered;
+
+    public double DueBy(double taken) => state == AskState.Offered ? System.Math.Min(until, taken + lasts) : until;
+
+    public int PaysAt => onDelivery && steps.Count > 0 && steps[steps.Count - 1].where != Deed.Anywhere ? steps[steps.Count - 1].where : giver;
+
+    public int StandingWith(int place) => state != AskState.Paid ? 0 : (giver == place ? standingGot : 0) + (PaysAt == place && giver != place ? standingThere : 0);
 
     public int Current
     {

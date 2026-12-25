@@ -1,0 +1,182 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine;
+
+// The city's people for its scene (C57, from K33's crowd): the town made from the city's plan and island on a worker (TalkTowns.From and Land), its folk and crowd, each game day prepared on a worker as it begins (the crowd shows the last frame's people meanwhile), and each frame the nearest out of doors as CityFigures at the sky's hour of the game's world time, so every machine shows the same people at the same places with nothing sent; each figure's height, build, skin and cloth from its person by the seed; End lets the crowd go (C68: a city in the sailing world let go with its island), and a crowd still being made for a city let go is never shown.
+public sealed class CityPeopleFace : ICityPeople
+{
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    public const int Salt = 900;
+
+    CityCrowd crowd;
+    Task making, dayMaking;
+    int dayReady = int.MinValue, generation;
+    string said = "not made";
+    readonly List<CrowdFigure> seen = new();
+    readonly List<CityFigure> last = new();
+
+    public bool Ready => crowd != null && dayReady != int.MinValue;
+
+    public string Said => said;
+
+    public Folk Folk => crowd?.folk;
+
+    public TownGround Ground => crowd?.town.ground;
+
+    public int DayNow => DayAt(GameClock.World);
+
+    public double World => GameClock.World;
+    public float Hour => HourAt(GameClock.World);
+
+    public void Prepare(CityPlan plan, int seed, int key, IReadOnlyList<(Vector2 at, Vector2 facing)> stalls = null, IReadOnlyList<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)> floors = null, IslandShape island = null, Vector2 islandAt = default)
+    {
+        var drawn = stalls != null ? new List<(Vector2 at, Vector2 facing)>(stalls) : null;
+        var rooms = floors != null ? new List<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)>(floors) : null;
+        if (making != null || plan == null) return;
+        centre = plan.Laid(islandAt);
+        var shape = island ?? CityFaces.Islands?.Shape;
+        int day = DayAt(GameClock.World);
+        int mine = generation;
+        making = Task.Run(() =>
+        {
+            var town = TalkTowns.From(seed, key, plan, islandAt);
+            if (shape != null) TalkTowns.Land(town, shape);
+            if (drawn != null && drawn.Count > 0 && town.ground != null)
+            {
+                town.ground.stalls.Clear();
+                foreach (var (at, facing) in drawn) town.ground.stalls.Add(new TalkThing { at = at, facing = facing });
+            }
+            if (rooms != null && town.ground != null) Indoors(town.ground, rooms);
+            var folk = new Folk(town);
+            var made = new CityCrowd(folk);
+            made.Day(day);
+            if (mine != generation) return;
+            crowd = made;
+            dayReady = day;
+            if (NewSounds.Ears) living = new LivingCity(made, at => shape != null ? Mathf.Max(0f, shape.Height(at, out _, out _)) : 0f) { day = day };
+            said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} people in {1}, the day {2} prepared", folk.people.Count, plan.name, day);
+        });
+        making.ContinueWith(t => { if (t.Exception != null) said = "failed: " + t.Exception.InnerException?.Message; });
+    }
+
+    LivingCity living;
+    bool handed;
+
+    void Hand(int day, float hour)
+    {
+        if (living == null) return;
+        (living.day, living.Hour) = (day, hour);
+        if (!handed) Living.Laid(living);
+        handed = true;
+    }
+
+    public void End()
+    {
+        if (living != null) Living.Gone(living);
+        (living, handed) = (null, false);
+        generation++;
+        making = null;
+        dayMaking = null;
+        crowd = null;
+        dayReady = int.MinValue;
+        seen.Clear();
+        last.Clear();
+        said = "not made";
+    }
+
+    public static void Indoors(TownGround g, List<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)> rooms)
+    {
+        foreach (var (building, at, front, width, depth) in rooms)
+        {
+            var box = new TalkBox { at = at, front = front, width = width, depth = depth, what = "a room" };
+            g.indoors.Add(box);
+            foreach (var b in g.buildings)
+                if ((b.at - building).sqrMagnitude < 0.25f)
+                {
+                    b.inside.Add(box);
+                    break;
+                }
+        }
+    }
+
+    Vector2 centre;
+
+    int DayAt(double world) => crowd != null ? (int)crowd.folk.talk.Day(world, global::World.Of(centre)) : (int)new TalkSettings().Day(world, global::World.Of(centre));
+
+    public float HourAt(double world)
+    {
+        var sky = SkyInScene.Handed;
+        return sky.Here ? sky.HourAt(world, centre) : new TalkSettings().HourAt(world, global::World.Of(centre));
+    }
+
+    bool DayFor(double world, out int day)
+    {
+        day = DayAt(world);
+        if (day == dayReady) return true;
+        if (dayMaking == null || dayMaking.IsCompleted)
+        {
+            int want = day;
+            var c = crowd;
+            int mine = generation;
+            dayMaking = Task.Run(() =>
+            {
+                c.Day(want);
+                if (mine == generation) dayReady = want;
+            });
+        }
+        return false;
+    }
+
+    public int Seen(Vector2 eye, float reach, int most, List<CityFigure> into)
+    {
+        into.Clear();
+        if (!Ready) return 0;
+        double world = GameClock.World;
+        if (!DayFor(world, out int day))
+        {
+            into.AddRange(last);
+            return into.Count;
+        }
+        Hand(day, HourAt(world));
+        crowd.Seen(day, HourAt(world), eye, reach, seen, null, null, most);
+        foreach (var f in seen) into.Add(Figure(f));
+        last.Clear();
+        last.AddRange(into);
+        return into.Count;
+    }
+
+    public bool Of(int who, double world, out CityFigure figure)
+    {
+        figure = default;
+        if (!Ready || who < 0 || who >= crowd.folk.people.Count || !DayFor(world, out int day)) return false;
+        var f = crowd.Of(crowd.folk.people[who], day, HourAt(world));
+        if (!f.Shown) return false;
+        figure = Figure(f);
+        return true;
+    }
+
+    CityFigure Figure(CrowdFigure f)
+    {
+        var p = f.who;
+        var age = p.age == AgeBand.Child ? CityAge.Child : p.age == AgeBand.Old ? CityAge.Old : CityAge.Grown;
+        float u = p.U(Salt), tall = age == CityAge.Child ? Mathf.Lerp(0.95f, 1.35f, u) : age == CityAge.Old ? Mathf.Lerp(1.5f, 1.72f, u) : Mathf.Lerp(1.55f, 1.84f, u);
+        return new CityFigure
+        {
+            who = p.index, at = f.at, heading = f.heading, pace = f.pace, pose = (CityPose)(int)f.pose, thing = f.thing, age = age, tall = tall,
+            broad = Mathf.Lerp(0.85f, 1.2f, p.U(Salt + 1)), phase = p.U(Salt + 2), skin = p.U(Salt + 3) < 0.5f ? 0 : 1, cloth = p.U(Salt + 4) < 0.5f ? 0 : 1,
+            onBench = f.pose == CrowdPose.Sitting && OnABench(f.at),
+        };
+    }
+
+    bool OnABench(Vector2 at)
+    {
+        var g = crowd.town.ground;
+        if (g == null) return false;
+        foreach (var b in g.benches)
+            if ((b.at - at).sqrMagnitude < 1.2f * 1.2f) return true;
+        foreach (var b in g.tableBenches)
+            if ((b.at - at).sqrMagnitude < 1.2f * 1.2f) return true;
+        return false;
+    }
+}

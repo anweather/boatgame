@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>integration.save</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="world;landplan;goals;citykindfaces;islandmaker;chart;save;air;far;sky;boatplan;materials" />
+    <BoatModule Include="paths" />
+    <BoatModule Include="kit" />
+    <BoatModule Include="planfaces" />
+    <BoatModule Include="asks;patches" Why="what a save costs the frame is measured with the crew's asks and the boats' patches in it (KeptCostTests)" />
+  </ItemGroup>
+</Project>

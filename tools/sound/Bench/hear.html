@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stand and listen</title>
+<style>
+:root{color-scheme:dark;--ink:#e9e4d8;--soft:#a9a595;--line:#3b413f;--ground:#171b1b;--raised:#212726;--lit:#e2a95b}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 Georgia,serif;color:var(--ink);background:var(--ground)}
+main{max-width:1120px;margin:0 auto;padding:1.2rem 1rem 3rem;display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:1.6rem}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center}
+h1{font-size:1.35rem;font-weight:400;margin:0;flex:1 1 16rem;text-wrap:balance}
+select,button{font:inherit;color:inherit;background:var(--raised);border:1px solid var(--line);border-radius:5px;padding:.4rem .7rem}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--lit);color:#1b1408;border-color:var(--lit)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
+canvas{width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:5px;touch-action:none;display:block}
+.stands,.how{color:var(--soft);margin:.5rem 0 1rem;font-size:.95rem}
+.row{display:grid;grid-template-columns:6.5rem 1fr 3.4rem;gap:.7rem;align-items:center;margin:.3rem 0}
+.voice{display:grid;grid-template-columns:6.5rem 4.5rem 1fr 3rem auto auto;gap:.6rem;align-items:center;padding:.35rem 0;border-top:1px solid var(--line)}
+.voice button{padding:.2rem .55rem;font-size:.9rem}
+.voice.silent{opacity:.5}
+input[type=range]{width:100%;accent-color:var(--lit)}
+.n{font-variant-numeric:tabular-nums;text-align:right;color:var(--soft)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--lit)}
+#said{min-height:1.5em;color:var(--lit)}
+.versions{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+@media(max-width:800px){main{grid-template-columns:1fr}.voice{grid-template-columns:5rem 3rem 1fr 2.6rem auto auto}}
+</style></head><body><main>
+<header><h1 id="title"></h1><select id="place" aria-label="Where to stand"></select><button id="play" aria-pressed="false">Listen</button></header>
+<section>
+<canvas id="map" width="720" height="720" tabindex="0" aria-label="Where you stand: arrow keys walk, Q and E turn the head"></canvas>
+<p class="stands" id="stands"></p>
+<p class="how">Arrow keys or a drag walk; Q and E, or the slider, turn the head. Headphones show the two ears best.</p>
+<div id="weather"></div>
+</section>
+<section>
+<div class="versions"><span>One</span><select id="one" aria-label="The first version"></select><span>Two</span><select id="two" aria-label="The second version"></select><button id="swap" aria-pressed="false">Playing: one</button></div>
+<p class="how">Space switches between the two while they play. A slider is heard in the version named ears, the one its number belongs to; Keep writes it into EarLevels.cs.</p>
+<div id="voices"></div>
+<p id="said" role="status"></p>
+</section></main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const Ahead = 0.6, Every = 150, Master = 0.7;
+const names = { now: 'as the game plays today', second: 'second recipes (-sound-2)', recorded: 'recorded (-sound-3)', ears: 'ears (-ears)' };
+let all, place, me, playing = 'one', ctx, out, clockAt = 0, asked = 0, solo = null, busy = false, epoch = 0;
+const buffers = new Map(), loops = new Map(), struck = new Set(), sliders = {}, meters = {}, rows = {}, held = new Set();
+const weather = { hour: ['Hour', 0, 24, 0.1], wind: ['Wind, m/s', 0, 30, 0.5], waves: ['Waves, m', 0, 6, 0.1], rain: ['Rain', 0, 1, 0.05], turn: ['Head, degrees', -180, 180, 1] };
+const version = () => $(playing).value;
+const clock = () => (ctx ? ctx.currentTime - clockAt : 0);
+
+function gainOf(group) {
+  if (solo && solo !== group) return 0;
+  const l = all.levels[group];
+  return version() === 'ears' && l && l.built > 0 ? sliders[group] / l.built : 1;
+}
+
+function buffer(v, name) {
+  const key = v + '/' + name;
+  if (!buffers.has(key)) buffers.set(key, fetch(`/clip?version=${encodeURIComponent(v)}&name=${encodeURIComponent(name)}`).then((r) => { if (!r.ok) throw new Error(name); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)));
+  return buffers.get(key);
+}
+
+function chain(cutoff) {
+  const left = ctx.createGain(), right = ctx.createGain(), join = ctx.createChannelMerger(2), dull = ctx.createBiquadFilter();
+  dull.type = 'lowpass';
+  dull.Q.value = -6;
+  dull.frequency.value = cutoff > 0 ? cutoff : 11000;
+  dull.connect(left).connect(join, 0, 0);
+  dull.connect(right).connect(join, 0, 1);
+  join.connect(out);
+  return { left, right, dull, join };
+}
+
+async function loop(v, h, mine) {
+  const key = v + '|' + h.key;
+  if (loops.has(key)) return;
+  const kept = { v, group: h.group };
+  loops.set(key, kept);
+  const b = await buffer(v, h.clip);
+  if (mine !== epoch || !loops.has(key)) return;
+  Object.assign(kept, chain(h.cutoff));
+  kept.left.gain.value = kept.right.gain.value = 0;
+  kept.source = ctx.createBufferSource();
+  kept.source.buffer = b;
+  kept.source.loop = true;
+  kept.source.playbackRate.value = h.pitch;
+  kept.source.connect(kept.dull);
+  kept.source.start(0, (h.from * b.duration + clock()) % b.duration);
+  moved(kept, h);
+}
+
+function moved(kept, h) {
+  kept.last = h;
+  if (!kept.source) return;
+  const g = gainOf(h.group), t = ctx.currentTime;
+  kept.left.gain.setTargetAtTime(h.left * g, t, 0.08);
+  kept.right.gain.setTargetAtTime(h.right * g, t, 0.08);
+  kept.source.playbackRate.setTargetAtTime(h.pitch, t, 0.08);
+  kept.dull.frequency.setTargetAtTime(h.cutoff > 0 ? h.cutoff : 11000, t, 0.05);
+}
+
+function hush() {
+  epoch++;
+  for (const k of loops.values()) if (k.source) {
+    k.left.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
+    k.right.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
+    k.source.stop(ctx.currentTime + 0.4);
+    setTimeout(() => k.join.disconnect(), 700);
+  }
+  loops.clear();
+}
+
+async function once(v, h, mine) {
+  const id = v + '|' + h.key + '|' + h.start.toFixed(3);
+  if (struck.has(id)) return;
+  struck.add(id);
+  const b = await buffer(v, h.clip);
+  if (mine !== epoch) return;
+  const late = clock() - h.start;
+  if (late > 0.5) return;
+  const c = chain(h.cutoff), g = gainOf(h.group), s = ctx.createBufferSource();
+  c.left.gain.value = h.left * g;
+  c.right.gain.value = h.right * g;
+  s.buffer = b;
+  s.playbackRate.value = h.pitch;
+  s.connect(c.dull);
+  s.start(clockAt + Math.max(h.start, clock()));
+  s.onended = () => c.join.disconnect();
+}
+
+function query(v, more = '') {
+  return `/now?place=${place.id}&version=${v}&x=${me.x}&z=${me.z}&turn=${me.turn}&clock=${clock()}&ahead=${Ahead}&hour=${me.hour}&wind=${me.wind}&waves=${me.waves}&rain=${me.rain}${more}`;
+}
+
+async function look() {
+  if (busy || !ctx) return;
+  busy = true;
+  const v = version(), mine = epoch;
+  try {
+    const r = await fetch(query(v, me.steps && me.stepsOf === v + place.id ? '' : '&steps=1'));
+    if (!r.ok) throw new Error(await r.text());
+    const now = await r.json();
+    if (mine !== epoch) return;
+    if (now.steps) { me.steps = now.steps; me.stepsOf = v + place.id; }
+    const here = new Set(now.loops.map((h) => v + '|' + h.key)), loud = {};
+    for (const h of now.loops) {
+      const kept = loops.get(v + '|' + h.key);
+      loud[h.group] = Math.hypot(loud[h.group] ?? 0, h.left, h.right);
+      if (kept) moved(kept, h);
+      else loop(v, h, mine).catch((e) => said('could not be played: ' + e.message));
+    }
+    for (const [key, k] of loops) if (!here.has(key) && k.source) moved(k, { ...k.last, left: 0, right: 0 });
+    for (const h of now.shots) {
+      loud[h.group] = Math.max(loud[h.group] ?? 0, Math.hypot(h.left, h.right));
+      once(v, h, mine).catch(() => {});
+    }
+    shown(loud);
+  } catch (e) { said('the bench does not answer: ' + e.message); }
+  finally { busy = false; }
+}
+
+async function readied() {
+  if (!ctx) return;
+  for (const v of new Set([$('one').value, $('two').value])) {
+    const r = await fetch(query(v));
+    if (r.ok) for (const h of (await r.json()).loops) buffer(v, h.clip).catch(() => {});
+  }
+}
+
+const said = (words) => ($('said').textContent = words);
+
+function shown(loud) {
+  for (const g of Object.keys(loud)) if (!rows[g]) row(g);
+  for (const [g, r] of Object.entries(rows)) {
+    const l = loud[g] ?? 0;
+    meters[g] = Math.max(l, (meters[g] ?? 0) * 0.8);
+    const db = 20 * Math.log10(meters[g] * (solo && solo !== g ? 0 : 1) + 1e-5);
+    r.bar.style.width = Math.max(0, Math.min(100, (db + 50) * 2)) + '%';
+    r.all.classList.toggle('silent', meters[g] < 0.002);
+  }
+}
+
+function row(group) {
+  const all_ = document.createElement('div'), name = document.createElement('span'), bar = document.createElement('div'), i = document.createElement('i'), s = document.createElement('input'), n = document.createElement('span'), one = document.createElement('button'), keep = document.createElement('button');
+  all_.className = 'voice';
+  name.textContent = group;
+  bar.className = 'bar';
+  bar.append(i);
+  const l = all.levels[group] ?? null;
+  Object.assign(s, { type: 'range', min: 0, max: 3, step: 0.01, value: l?.kept ?? 1, disabled: !l });
+  s.setAttribute('aria-label', 'How loud: ' + group);
+  sliders[group] = +s.value;
+  n.className = 'n';
+  n.textContent = (+s.value).toFixed(2);
+  s.oninput = () => { sliders[group] = +s.value; n.textContent = (+s.value).toFixed(2); again(); if (version() !== 'ears') said('Heard once the version ears plays.'); };
+  one.textContent = 'Solo';
+  one.setAttribute('aria-pressed', 'false');
+  one.onclick = () => { solo = solo === group ? null : group; for (const [g, r] of Object.entries(rows)) r.one.setAttribute('aria-pressed', String(solo === g)); again(); };
+  keep.textContent = 'Keep';
+  keep.disabled = !l;
+  keep.onclick = async () => {
+    const r = await fetch(`/keep?group=${group}&value=${s.value}`, { method: 'POST', headers: { 'X-Bench': 'keep' } });
+    if (!r.ok) return said('not kept: ' + (await r.text()));
+    const k = await r.json();
+    for (const g of Object.keys(k.levels)) all.levels[g].kept = k.levels[g].kept;
+    said('Written: ' + k.said);
+  };
+  all_.append(name, bar, s, n, one, keep);
+  $('voices').append(all_);
+  rows[group] = { all: all_, bar: i, one };
+}
+
+const again = () => { for (const k of loops.values()) if (k.last) moved(k, k.last); };
+
+function step() {
+  if (!ctx || !me.steps) return;
+  const s = me.steps[me.count++ % me.steps.length], v = version(), g = gainOf('Steps'), mine = epoch;
+  if (!rows.Steps) row('Steps');
+  buffer(v, s.clip).then((b) => {
+    if (mine !== epoch) return;
+    const c = chain(0), src = ctx.createBufferSource();
+    c.left.gain.value = c.right.gain.value = s.loud * g;
+    src.buffer = b;
+    src.playbackRate.value = s.pitch;
+    src.connect(c.dull);
+    src.start();
+    src.onended = () => c.join.disconnect();
+  }).catch(() => {});
+}
+
+function walk(dx, dz) {
+  const x = me.x + dx, z = me.z + dz, far = Math.hypot(x, z), most = place.reach;
+  const nx = far > most ? (x / far) * most : x, nz = far > most ? (z / far) * most : z;
+  me.walked += Math.hypot(nx - me.x, nz - me.z);
+  [me.x, me.z] = [nx, nz];
+  if (me.walked > 0.75) { me.walked = 0; step(); }
+}
+
+function draw() {
+  const c = $('map').getContext('2d'), w = 720, far = Math.max(place.reach * 1.5, 8, ...place.fires.map((f) => Math.hypot(f.x, f.z) * 1.15), place.shoreAhead > 0 && place.shoreAhead < 60 ? place.shoreAhead * 1.2 : 0), k = w / 2 / far, X = (x) => w / 2 + x * k, Z = (z) => w / 2 - z * k;
+  c.fillStyle = '#1d2524'; c.fillRect(0, 0, w, w);
+  if (place.shoreAhead > 0 && place.shoreAhead < far) { c.fillStyle = '#24485a'; c.fillRect(0, 0, w, Z(place.shoreAhead)); c.fillStyle = '#d9d4c4'; c.fillRect(0, Z(place.shoreAhead) - 3, w, 3); }
+  c.strokeStyle = '#3b413f'; c.beginPath(); c.arc(X(0), Z(0), place.reach * k, 0, 7); c.stroke();
+  c.fillStyle = '#587a4c'; for (const p of place.plants) { c.beginPath(); c.arc(X(p.x), Z(p.z), 1.3 * k, 0, 7); c.fill(); }
+  c.fillStyle = '#e2a95b'; for (const f of place.fires) { c.beginPath(); c.arc(X(f.x), Z(f.z), 5 + 7 * f.size, 0, 7); c.fill(); }
+  c.save(); c.translate(X(me.x), Z(me.z)); c.rotate((me.turn * Math.PI) / 180);
+  c.fillStyle = '#e9e4d8'; c.beginPath(); c.moveTo(0, -19); c.lineTo(10, 5); c.lineTo(-10, 5); c.closePath(); c.fill(); c.beginPath(); c.arc(0, 4, 11, 0, 7); c.fill(); c.restore();
+}
+
+function stand(id) {
+  place = all.places.find((p) => p.id === id) ?? all.places[0];
+  me = { x: 0, z: 0, turn: place.turn, hour: place.hour, wind: place.wind, waves: place.waves, rain: place.rain, walked: 0, count: 0 };
+  $('place').value = place.id;
+  $('title').textContent = place.title;
+  $('stands').textContent = place.stands + '.';
+  $('weather').replaceChildren(...Object.entries(weather).map(([k, [name, low, high, by]]) => {
+    const r = document.createElement('label'), a = document.createElement('span'), s = document.createElement('input'), n = document.createElement('span');
+    r.className = 'row'; a.textContent = name; n.className = 'n';
+    Object.assign(s, { type: 'range', min: low, max: high, step: by, value: me[k], id: 'w-' + k });
+    n.textContent = (+s.value).toFixed(by < 1 ? 1 : 0);
+    s.oninput = () => { me[k] = +s.value; n.textContent = (+s.value).toFixed(by < 1 ? 1 : 0); draw(); look(); };
+    r.append(a, s, n);
+    return r;
+  }));
+  $('voices').replaceChildren();
+  for (const k of Object.keys(rows)) delete rows[k];
+  solo = null;
+  if (ctx) { hush(); struck.clear(); clockAt = ctx.currentTime; }
+  history.replaceState(null, '', '#' + place.id);
+  draw();
+  look();
+  readied();
+}
+
+function turned(by) {
+  me.turn = ((me.turn + by + 540) % 360) - 180;
+  const s = $('w-turn');
+  s.value = me.turn;
+  s.nextSibling.textContent = Math.round(me.turn);
+}
+
+function swap() {
+  playing = playing === 'one' ? 'two' : 'one';
+  $('swap').textContent = 'Playing: ' + playing;
+  $('swap').setAttribute('aria-pressed', String(playing === 'two'));
+  if (ctx) { hush(); look(); }
+}
+
+async function begin() {
+  if (!ctx) {
+    ctx = new AudioContext();
+    out = ctx.createGain();
+    out.gain.value = Master;
+    out.connect(ctx.destination);
+    clockAt = ctx.currentTime;
+    setInterval(look, Every);
+    readied();
+  } else if (ctx.state === 'running') await ctx.suspend();
+  else await ctx.resume();
+  await new Promise((r) => setTimeout(r, 50));
+  const on = ctx.state === 'running';
+  $('play').textContent = on ? 'Stop' : 'Listen';
+  $('play').setAttribute('aria-pressed', String(on));
+  look();
+}
+
+all = await (await fetch('/places')).json();
+for (const p of all.places) $('place').add(new Option(p.title, p.id));
+for (const id of ['one', 'two']) { for (const v of all.versions) $(id).add(new Option(names[v], v)); $(id).onchange = () => { if (ctx) { hush(); look(); readied(); } }; }
+$('one').value = 'now';
+$('two').value = 'ears';
+$('place').onchange = () => stand($('place').value);
+$('play').onclick = begin;
+$('swap').onclick = swap;
+$('map').onpointermove = (e) => {
+  if (!e.buttons) return;
+  const dx = e.movementX / 40, dz = -e.movementY / 40;
+  walk(dx, dz); draw();
+};
+onkeydown = (e) => {
+  if (e.target.matches('input,select')) return;
+  if (e.key === ' ' && !e.target.matches('button')) { e.preventDefault(); swap(); return; }
+  if (/^Arrow|^[qeQE]$/.test(e.key)) { e.preventDefault(); held.add(e.key); }
+};
+onkeyup = (e) => held.delete(e.key);
+onblur = () => held.clear();
+setInterval(() => {
+  if (!held.size) return;
+  const a = (me.turn * Math.PI) / 180, on = 1.5 * 0.05, f = (held.has('ArrowUp') ? on : 0) - (held.has('ArrowDown') ? on : 0), s = (held.has('ArrowRight') ? on : 0) - (held.has('ArrowLeft') ? on : 0);
+  if (f || s) walk(Math.sin(a) * f + Math.cos(a) * s, Math.cos(a) * f - Math.sin(a) * s);
+  if (held.has('q') || held.has('Q')) turned(-4);
+  if (held.has('e') || held.has('E')) turned(4);
+  draw();
+}, 50);
+stand(location.hash.slice(1) || 'oar');
+window.bench = { loops, struck, clock, get me() { return me; }, get context() { return ctx; }, get out() { return out; } };
+</script></body></html>

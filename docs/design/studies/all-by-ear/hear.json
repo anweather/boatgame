@@ -1,0 +1,113 @@
+[
+  {
+    "id": "voyage-crossing",
+    "title": "The crossing",
+    "stands": "You hold the steering oar, an hour out, in a breeze.",
+    "files": [
+      "voyage-crossing-now.mp3",
+      "voyage-crossing-new.mp3"
+    ],
+    "listen": "Which side do the waves strike? Is it a raft of logs?"
+  },
+  {
+    "id": "voyage-home",
+    "title": "Home",
+    "stands": "You sit by the fire in the village at dusk.",
+    "files": [
+      "voyage-home-now.mp3",
+      "voyage-home-new.mp3"
+    ],
+    "listen": "Who is near you, and what are they doing? Is it evening?"
+  },
+  {
+    "id": "voyage-hut",
+    "title": "Rain",
+    "stands": "You are inside a hut.",
+    "files": [
+      "voyage-hut-now.mp3",
+      "voyage-hut-new.mp3"
+    ],
+    "listen": "Is it rain on a roof over you?"
+  },
+  {
+    "id": "voyage-walk",
+    "title": "Up from the beach",
+    "stands": "You walk from the beach through home and up the hill.",
+    "files": [
+      "voyage-walk-now.mp3",
+      "voyage-walk-new.mp3"
+    ],
+    "listen": "Do you hear where you are walking, and when you pass the fire?"
+  },
+  {
+    "id": "voyage-anchored",
+    "title": "A still night",
+    "stands": "You are on the raft at anchor.",
+    "files": [
+      "voyage-anchored-now.mp3",
+      "voyage-anchored-new.mp3"
+    ],
+    "listen": "Quiet water, a far shore. Is it a night one could sleep in?"
+  },
+  {
+    "id": "voyage-wood",
+    "title": "The hill",
+    "stands": "You stand under trees on the hill at home. A gust is on its way.",
+    "files": [
+      "voyage-wood-now.mp3",
+      "voyage-wood-new.mp3"
+    ],
+    "listen": "Does the gust come through the leaves and pass?"
+  },
+  {
+    "id": "voyage-market",
+    "title": "A great town",
+    "stands": "You stand in the market, late in the morning.",
+    "files": [
+      "voyage-market-now.mp3",
+      "voyage-market-new.mp3"
+    ],
+    "listen": "Is it a crowd, or a recording of one?"
+  },
+  {
+    "id": "voyage-gale",
+    "title": "The storm",
+    "stands": "You are on the open deck.",
+    "files": [
+      "voyage-gale-now.mp3",
+      "voyage-gale-new.mp3"
+    ],
+    "listen": "Can you tell wind, sea and rain apart? Does anything break up?"
+  },
+  {
+    "id": "voyage-waking",
+    "title": "Waking",
+    "stands": "You lie on the sand of a small island at dawn, then get up and walk along the water.",
+    "files": [
+      "voyage-waking-now.mp3",
+      "voyage-waking-new.mp3"
+    ],
+    "listen": "Would you know, eyes shut, that this is a beach?"
+  },
+  {
+    "id": "voyage-lane",
+    "title": "The town at night",
+    "stands": "You walk a narrow lane, nearly midnight.",
+    "files": [
+      "voyage-lane-now.mp3",
+      "voyage-lane-new.mp3"
+    ],
+    "listen": "Is it a narrow lane, and is anybody awake?"
+  },
+  {
+    "id": "voyage-who-is-talking",
+    "title": "Who is talking",
+    "stands": "Somebody speaks to you. Three ways to do it.",
+    "files": [
+      "who-is-talking-hummed.mp3",
+      "who-is-talking-spoken.mp3",
+      "who-is-talking-joined.mp3"
+    ],
+    "listen": "Which of the three is a person?"
+  }
+]

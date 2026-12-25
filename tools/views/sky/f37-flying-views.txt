@@ -1,0 +1,12 @@
+# F37: films flown level out to sea at the flying top speed (360 m/s, Flight.Top), 20 s each, at 100, 400 and 1,000 m:
+# the seed's own cumulus, and a great storm held ahead (70 km off, across the weather map's edge at 64 km, and 30 km).
+# Seed 1, the shared clock held at 2400 s. node tools/views/views.mjs tools/views/sky/f37-flying-views.txt <folder>
+# name  hour  place  yaw  pitch  fov  weather  with  near
+f37-0100-cumulus   12  sea:2000,100   out  8  60  as=flown,film=20,fly=360                                - -
+f37-0400-cumulus   12  sea:2000,400   out  8  60  as=flown,film=20,fly=360                                - -
+f37-1000-cumulus   12  sea:2000,1000  out  8  60  as=flown,high=1,film=20,fly=360                         - -
+f37-0400-storm70   12  sea:2000,400   out  8  60  as=flown,humidity=0.4,storm=70@81:0.9,film=20,fly=360   - -
+f37-0100-storm30   12  sea:2000,100   out  8  60  as=flown,humidity=0.4,storm=30@81:0.9,film=20,fly=360   - -
+# still, where each film is at its frame 600 (10 s, 3.6 km on): the same sky without the flying, for cloud-steps.mjs's raggedness
+f37-0100-still     12  sea:5600,100   out  8  60  as=flown                                                - -
+f37-0400-still     12  sea:5600,400   out  8  60  as=flown                                                - -

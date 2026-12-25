@@ -2,7 +2,9 @@
 
 **Status:** Accepted (the user, 2026-11-23: "some level of chance, but not like a dice roll chance ... pretty
 visible and not super common so minimal chance and when there is a chance, it should be obvious that something is
-happening that's chance based"). Amends D2.
+happening that's chance based"). Amends D2. Amended by D40 (2026-11-25): a game the players choose to play among themselves may be shuffled and
+dealt by a player's hand in full view; it is not a chance moment, is not counted in the one in ten minutes, and changes
+nothing in the world.
 
 - **Decision:** a few things in the game are left to chance, and each is a **chance moment**: something the player
   can see is undecided while it is undecided, and then sees settle.
@@ -24,9 +26,9 @@ happening that's chance based"). Amends D2.
 
   | Chance moment | Its sign while undecided | The odds | What can happen |
   |---|---|---|---|
-  | Lightning on the mast | St Elmo's fire: a blue glow crawls up the mastheads and the rigging hums, in a storm cell with lightning | About 1 in 6 a minute of glow for the tallest mast; more the higher and the stormier | The mast splits and its sail comes down; burns; a crew member aloft is thrown down |
-  | A chafed line parts | A line that rubs shows fraying strands, then a strand springs loose | Only while it's loaded hard: about 1 in 4 a minute once frayed | The sheet or halyard parts and the sail flogs, to be caught and knotted |
-  | A big sea from nowhere | A deep trough opens ahead, the horizon disappears behind a wall of water | One in a great storm, now and then | A sea far above the rest breaks over the boat (as a breaking crest does, `docs/design/studies/boat-in-water-and-weather.md` 1, at three times the reach) |
+  | Lightning on the mast (in play since B511) | St Elmo's fire: a blue glow crawls up the mastheads and the rigging hums, in a storm cell with lightning | About 1 in 6 a minute of glow for the tallest mast; more the higher and the stormier | The mast splits and its sail comes down; burns; a crew member aloft is thrown down |
+  | A chafed line parts (in play since B512: the sheets) | A line that rubs shows fraying strands, then a strand springs loose | Only while it's loaded hard: about 1 in 4 a minute once frayed | The sheet or halyard parts and the sail flogs, to be caught and knotted |
+  | A big sea from nowhere | A deep trough opens ahead, the horizon disappears behind a wall of water, seen coming a minute ahead; its crest as white as the odds that it breaks (the user, B490: the wave comes every time, the chance is only its crest) | About once an hour of great storm | Settled in its last 15 s: its crest breaks over the boat (as a breaking crest does, `docs/design/studies/boat-in-water-and-weather.md` 1, at three times the reach), or it rolls under her and its white dies away |
   | Something on the line | A trailed fishing line twitches and its float bobs | About 1 in 3 a twitch | A fish (food), or the bait taken |
 
 - **Why:** the user wants a little surprise in a world that otherwise always answers the same, without the feel of

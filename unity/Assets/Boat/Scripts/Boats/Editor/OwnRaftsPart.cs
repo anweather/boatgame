@@ -9,7 +9,7 @@ public class OwnRaftsPart : ScenePart
 
     public override void Lay(SceneBuild scene)
     {
-        var kit = scene.Get<BuildingKit>("kit");
+        var kit = scene.Get<MaterialLibrary>("materials");
         var ownRafts = new Boat[OwnRaftsInScene];
         for (int i = 0; i < ownRafts.Length; i++)
         {

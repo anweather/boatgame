@@ -27,7 +27,7 @@ public static class ShipPlanJson
             stations.Add($"{{\"z\":{N(z)},\"top\":{N(HullPlan.TopAt(d, z))},\"bottom\":{N(HullPlan.BottomAt(d, z))},\"half\":{N(HullPlan.HalfWidth(d, z))},\"widths\":{L(widths)}}}");
         }
         j.Append($"\"stations\":{L(stations)},");
-        j.Append($"\"length\":{N(ShipPlan.Length)},\"beam\":{N(ShipPlan.Beam)},\"depth\":{N(ShipPlan.Depth)},\"keel\":{N(ShipPlan.KeelDepth)},\"keelLength\":{N(ShipPlan.KeelLength)},\"waterline\":{N(ShipPlan.Waterline)},\"draft\":{N(ShipPlan.Draft)},");
+        j.Append($"\"length\":{N(ShipPlan.Length)},\"beam\":{N(ShipPlan.Breadth)},\"depth\":{N(ShipPlan.Depth)},\"keel\":{N(ShipPlan.KeelDepth)},\"keelLength\":{N(ShipPlan.KeelLength)},\"waterline\":{N(ShipPlan.Waterline)},\"draft\":{N(ShipPlan.Draft)},");
         j.Append($"\"mainDeck\":{N(ShipPlan.MainDeck)},\"lowerDeck\":{N(ShipPlan.LowerDeck)},\"wheelDeck\":{N(ShipPlan.WheelDeck)},\"foreDeck\":{N(ShipPlan.ForeDeck)},\"deckThick\":{N(ShipPlan.DeckThick)},\"rail\":{N(ShipPlan.Rail)},\"wall\":{N(ShipPlan.Wall)},\"tall\":{N(ShipPlan.Tall)},\"eye\":{N(ShipPlan.Eye)},");
         j.Append($"\"breakZ\":{N(ShipPlan.Break)},\"forecastle\":{N(ShipPlan.Forecastle)},\"cabinEnd\":{N(ShipPlan.CabinEnd)},\"foreDeckEnd\":{N(ShipPlan.ForeDeckEnd)},\"stern\":{N(ShipPlan.Stern)},\"bow\":{N(ShipPlan.Bow)},");
         j.Append($"\"mass\":{N(ShipPlan.Mass)},\"centre\":{N(ShipPlan.CentreOfMass)},\"sailArea\":{N(ShipPlan.SailAreaAll)},\"sailHeight\":{N(ShipPlan.SailHeight)},");

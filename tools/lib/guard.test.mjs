@@ -52,6 +52,10 @@ test("the build's log: exceptions of ours counted, the Render Graph's and the ro
   assert.equal(exceptions(log).length, 1);
 });
 
+test("a job of the graphics card's that did not run for want of a picture is an error of ours", () => {
+  assert.equal(exceptions('CLOUDS light: detail 1\nCompute shader (CloudTrace): Property (_CloudNeeds) at kernel index (0) is not set\nPASSING stopped').length, 1);
+});
+
 test("the wrapped tools' numbers read from their lines", () => {
   const hands = Array.from({ length: 7 }, (_, i) => `raft h${i}: the hands at most 0.0${i} m from their grips; each hand moved`).join('\n');
   assert.equal(worstGap(hands).value, 0.06);
@@ -66,7 +70,12 @@ test("the wrapped tools' numbers read from their lines", () => {
   const before = '"A ship by the dock": moved Ship; the largest pull on a moved boat\'s line 1665.8 kN; a cone past its line by 153.51 m FAIL\nthe largest pull on a moved boat\'s line in 10 s: 1665.8 kN; a cone past its line by at most 153.51 m; FAIL';
   assert.equal(movedPull(before).value, 1665.8);
   assert.equal(movedPull(before).pass, false);
-  assert.equal(movedPull(before).lines.length, 2);
+  assert.equal(movedPull(before).lines.length, 3);
+  assert.equal(movedPull(before).lines[0], "what failed: a moved boat's line pulled 1665.8 kN");
+  const onlySane = 'every boat sane: 52000 boat frames watched, the fastest 284.0 m/s, 10 not sane (Ship too fast)\nthe largest pull on a moved boat\'s line in 10 s: 0.0 kN; a cone past its line by at most 0.13 m; FAIL (not sane: 10 boat frames (the sane guard\'s check))';
+  assert.equal(movedPull(onlySane).pass, false);
+  assert.equal(movedPull(onlySane).value, 0);
+  assert.equal(movedPull(onlySane).lines[0], "what failed: not sane: 10 boat frames (the sane guard's check)");
   assert.equal(movedPull('the largest pull on a moved boat\'s line in 10 s: 0.0 kN; a cone past its line by at most 0.13 m; PASS').pass, true);
   assert.equal(movedPull('nothing').pass, false);
   assert.equal(insane('every boat sane: 52000 boat frames watched, the fastest 7.1 m/s, 0 not sane').pass, true);
@@ -99,4 +108,14 @@ test("the arrive guard holds the game's own long frames to a sixtieth of a secon
   assert.equal(both.waits, 1);
   assert.match(both.lines[0], /the game's own slowest frame 28\.5 ms \(1 of its own over 16\.6 ms\)/);
   assert.ok(Number.isNaN(judged([]).value));
+});
+
+test('a guard last night had and tonight lacks is NOT RUN, not left out (#1391)', () => {
+  const r = compare([{ name: 'a', pass: true, value: 1 }], [{ name: 'a', pass: true, value: 1 }, { name: 'b', task: 'B1', what: 'w', unit: 'm', pass: true, value: 2 }]);
+  assert.deepEqual(r.map((x) => [x.name, x.change, x.pass]), [['a', 'same', true], ['b', 'not run', false]]);
+  assert.equal(r[1].notRun, true);
+  assert.equal(r[1].before, 2);
+  assert.equal(r[1].task, 'B1');
+  const asked = compare([{ name: 'a', pass: true }], [{ name: 'b', pass: true }], ['a', 'c']);
+  assert.deepEqual(asked.map((x) => [x.name, x.change]), [['a', 'new'], ['c', 'not run']]);
 });

@@ -1,0 +1,136 @@
+{
+ "heading": "The sounds from recordings beside their real sets (T181)",
+ "ours": "unity/Builds/sound/T181/after",
+ "before": "unity/Builds/sound/T181/before",
+ "sounds": [
+  {
+   "ours": "sea-breeze",
+   "title": "sea-breeze: before (-sound-2), after (-sound-3, from recordings), and the real set",
+   "real": [
+    "sea-fs667414",
+    "sea-fs371172",
+    "sea-fs460061",
+    "sea-fs176617",
+    "sea-fs838666"
+   ],
+   "seconds": 20,
+   "lines": [
+    "before: today's -sound-2; after: -sound-3, mixed from pieces of real recordings; below: the real set (T181)"
+   ]
+  },
+  {
+   "ours": "surf-swell",
+   "title": "surf-swell: before (-sound-2), after (-sound-3, from recordings), and the real set",
+   "real": [
+    "surf-fs426076",
+    "surf-nps-ocean",
+    "surf-fs827530",
+    "surf-fs623052",
+    "surf-fs553135",
+    "surf-fs813318",
+    "sea-fs475350"
+   ],
+   "seconds": 20,
+   "lines": [
+    "before: today's -sound-2; after: -sound-3, mixed from pieces of real recordings; below: the real set (T181)"
+   ]
+  },
+  {
+   "ours": "rain-light",
+   "title": "rain-light: before (-sound-2), after (-sound-3, from recordings), and the real set",
+   "real": [
+    "rain-commons",
+    "rain-nps",
+    "rain-water-fs572429",
+    "rain-water-fs827833",
+    "rain-deck-fs611421",
+    "rain-boat-fs849790",
+    "rain-light-fs200273",
+    "rain-heavy-fs200272"
+   ],
+   "seconds": 20,
+   "lines": [
+    "before: today's -sound-2; after: -sound-3, mixed from pieces of real recordings; below: the real set (T181)"
+   ]
+  },
+  {
+   "ours": "rain-heavy",
+   "title": "rain-heavy: before (-sound-2), after (-sound-3, from recordings), and the real set",
+   "real": [
+    "rain-commons",
+    "rain-nps",
+    "rain-water-fs572429",
+    "rain-water-fs827833",
+    "rain-deck-fs611421",
+    "rain-boat-fs849790",
+    "rain-light-fs200273",
+    "rain-heavy-fs200272"
+   ],
+   "seconds": 20,
+   "lines": [
+    "before: today's -sound-2; after: -sound-3, mixed from pieces of real recordings; below: the real set (T181)"
+   ]
+  },
+  {
+   "ours": "stream",
+   "title": "stream: before (-sound-2), after (-sound-3, from recordings), and the real set",
+   "real": [
+    "stream-nps",
+    "stream-fs757969",
+    "stream-fs715694",
+    "stream-fs853672",
+    "stream-fs615250"
+   ],
+   "seconds": 20,
+   "lines": [
+    "before: today's -sound-2; after: -sound-3, mixed from pieces of real recordings; below: the real set (T181)"
+   ]
+  },
+  {
+   "ours": "falls",
+   "title": "falls: before (-sound-2), after (-sound-3, from recordings), and the real set",
+   "real": [
+    "falls-fs215711",
+    "falls-fs650699",
+    "falls-fs632107",
+    "falls-fs565737",
+    "falls-fs882442",
+    "falls-fs398910"
+   ],
+   "seconds": 20,
+   "lines": [
+    "before: today's -sound-2; after: -sound-3, mixed from pieces of real recordings; below: the real set (T181)"
+   ]
+  },
+  {
+   "ours": "wind-gale",
+   "title": "wind-gale: before (-sound-2), after (-sound-3, from recordings), and the real set",
+   "real": [
+    "wind-commons-storm",
+    "wind-fs454371",
+    "wind-fs505473",
+    "wind-fs181935",
+    "wind-fs376534"
+   ],
+   "seconds": 20,
+   "lines": [
+    "before: today's -sound-2; after: -sound-3, mixed from pieces of real recordings; below: the real set (T181)"
+   ]
+  },
+  {
+   "ours": "fire",
+   "title": "fire: before (-sound-2), after (-sound-3, from recordings), and the real set",
+   "real": [
+    "fire-fs588401",
+    "fire-fs729395",
+    "fire-fs637523",
+    "fire-fs681366",
+    "fire-fs459703"
+   ],
+   "seconds": 20,
+   "lines": [
+    "before: today's -sound-2; after: -sound-3, mixed from pieces of real recordings; below: the real set (T181)"
+   ]
+  }
+ ]
+}

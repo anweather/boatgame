@@ -119,6 +119,53 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &230553275081000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 230553275081001}
+  - component: {fileID: 230553275081002}
+  m_Layer: 0
+  m_Name: Whales
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &230553275081001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230553275081000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &230553275081002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230553275081000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca345dfa15921ea24740615cfbb3cd2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Life::Whales
+  whale: {fileID: 4800000, guid: f72569e4bcc50f6547d01dea97d186b1, type: 3}
+  spout: {fileID: 4800000, guid: 303e61581ad85da4119786eb10f217e0, type: 3}
+  seed: 1
 --- !u!1 &890251098915000
 GameObject:
   m_ObjectHideFlags: 0
@@ -195,7 +242,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -226,7 +273,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Log raft
     length: 4
@@ -255,6 +302,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 1.5
+    crewedOars: 0
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -267,6 +316,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.4
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 1.5
     windageAhead: 0
     pumpStroke: 0
@@ -414,8 +464,105 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!1 &1195917551900000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1195917551900001}
+  - component: {fileID: 1195917551900002}
+  m_Layer: 0
+  m_Name: Cities in the world
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1195917551900001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1195917551900000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1195917551900002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1195917551900000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02e9e5a7a97eaaf439f1ebcbe2c08f4c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.City::CitiesInWorld
+  letters: {fileID: 2100000, guid: a9a2d1a7b2bbf44b39b4438abde2e85b, type: 2}
+  smoke: {fileID: 4800000, guid: b3fcaadc2490287428bc433a19daa517, type: 3}
+  fade: {fileID: 4800000, guid: 7d4f6692db8e2b4428e30a8727a73a8c, type: 3}
+  doorwayDark: {fileID: 4800000, guid: 40e4fd1a1d43de34c8a76e41895e257d, type: 3}
+  windows: {fileID: 4800000, guid: 3b3880ecaac67456b9a87718631b87d0, type: 3}
+  glow: {fileID: 2100000, guid: a8eba1f46890f45489262cfa68429738, type: 2}
+  farLights: {fileID: 4800000, guid: 6aaaad5cdd8c748d69144ac6e942bbc4, type: 3}
+--- !u!1 &1352173307021000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1352173307021001}
+  - component: {fileID: 1352173307021002}
+  m_Layer: 0
+  m_Name: Legends
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1352173307021001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1352173307021000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1352173307021002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1352173307021000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 117116b2e102b3f775d4bc4f7e8cb5e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.LegendShown::Legends
+  marks: {fileID: 4800000, guid: 9035810f671f64b5512c74e615fec4d3, type: 3}
+  hoofLight: 0.8
 --- !u!1 &1373699223124000
 GameObject:
   m_ObjectHideFlags: 0
@@ -492,7 +639,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -523,7 +670,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Log raft
     length: 4
@@ -552,6 +699,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 1.5
+    crewedOars: 0
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -564,6 +713,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.4
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 1.5
     windageAhead: 0
     pumpStroke: 0
@@ -711,7 +861,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &1483710353735000
 GameObject:
@@ -756,8 +906,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b59bcde5c94c68a4dbdb656f53e7415c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Birds
-  shader: {fileID: 4800000, guid: 8d86381bc477a4a4eb37adab5326c71b, type: 3}
+  m_EditorClassIdentifier: Boat.Life::Birds
+  material: {fileID: 2100000, guid: 14cd9a0d26fef7d4aad9c83a860a740c, type: 2}
   seed: 1
   drawWithin: 1500
   larger: 1.7
@@ -837,7 +987,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -868,7 +1018,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Log raft
     length: 4
@@ -897,6 +1047,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 1.5
+    crewedOars: 0
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -909,6 +1061,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.4
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 1.5
     windageAhead: 0
     pumpStroke: 0
@@ -1056,8 +1209,53 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!1 &2238562585759000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2238562585759001}
+  - component: {fileID: 2238562585759002}
+  m_Layer: 0
+  m_Name: Dinosaurs
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2238562585759001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2238562585759000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2238562585759002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2238562585759000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5b630253e9cf9f76be5bbe1620d5e74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.LegendDrawn::Dinosaurs
+  material: {fileID: 2100000, guid: c0c0459b8c73f4c9dbd6b282ec67129a, type: 2}
 --- !u!1 &2542162129201000
 GameObject:
   m_ObjectHideFlags: 0
@@ -1101,7 +1299,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a0d5ca4331f9de84da9c2b7854779a08, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SandPatch
+  m_EditorClassIdentifier: Boat.Land::SandPatch
   compute: {fileID: 7200000, guid: bd8b52b117b419b409adb46ab1e60f6e, type: 3}
   drawn: 24
   spacing: 0.0625
@@ -1151,45 +1349,19 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0bca40438dbda3a469eaf8a83d131dc3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Sailor
+  m_EditorClassIdentifier: Boat.Player::Sailor
   boat: {fileID: 1373699223124004}
   view: {fileID: 6647060028159002}
   handMaterial: {fileID: 2100000, guid: f28998dcc4821d0438fdc9ce33cee419, type: 2}
   sleeveMaterial: {fileID: 2100000, guid: becc6e3afcd40dd42a3b0e009622f1c1, type: 2}
-  eyeHeight: 1
-  walkSpeed: 1.5
   reach: 2
   mouseLook: 0.12
   padLook: 140
   rideShare: 0.3
   joltBy: 0.22
   widenBy: 0.9
-  standHeight: 1.6
-  landSpeed: 3.2
-  wadeSpeed: 1.2
-  swimSpeed: 1.2
-  runs: 1.75
-  swimsHard: 1.35
-  jumpSpeed: 4.4
-  carriedRuns: 0.8
-  swimDepth: 1.25
-  swimMargin: 0.2
-  waterSettles: 2.5
-  headAbove: 0.16
-  swimCalm: 0.5
-  carried: 0.6
-  breathFor: 30
-  deepest: 25
-  climbRaft: 2.5
-  climbHull: 5
   pullFor: 0.7
-  diveOut: 3.6
-  diveUp: 3.1
-  jumpOut: 2.6
   jumpReach: 3.5
-  scramble: 0.45
-  slipRaft: 0.34
-  slipHull: 0.5
   surefooted: 0
 --- !u!1 &3293181329649000
 GameObject:
@@ -1267,7 +1439,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -1298,7 +1470,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Log raft
     length: 4
@@ -1327,6 +1499,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 1.5
+    crewedOars: 0
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -1339,6 +1513,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.4
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 1.5
     windageAhead: 0
     pumpStroke: 0
@@ -1486,7 +1661,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &3569216935591000
 GameObject:
@@ -1531,7 +1706,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d7c145ff8e3de0948bfa86965da093a4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::OwnRafts
+  m_EditorClassIdentifier: Boat.Boats::OwnRafts
   rafts:
   - {fileID: 5492204586071004}
   - {fileID: 4392692957860004}
@@ -1587,7 +1762,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d2ce5b7c19421a448efde8b89eaf436, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Helm
+  m_EditorClassIdentifier: Boat.Player::Helm
   boats:
   - {fileID: 1373699223124004}
   - {fileID: 8414092666250004}
@@ -1608,7 +1783,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ed06d96405b553c428afb9e3bbc62290, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HelmHud
+  m_EditorClassIdentifier: Boat.Menu::HelmHud
   helm: {fileID: 3667035885939002}
   show: 0
   showKeys: 1
@@ -1623,7 +1798,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 48e7132039507af469d1fd0dd5c1521c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FrameMeter
+  m_EditorClassIdentifier: Boat.Measure::FrameMeter
   show: 0
 --- !u!114 &3667035885939005
 MonoBehaviour:
@@ -1636,7 +1811,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f264ec08a746f554d9cb59703364f9fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Probe
+  m_EditorClassIdentifier: Boat.Measure::Probe
 --- !u!114 &3667035885939006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1648,7 +1823,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7568cba7b40e7364e9489fc84066db7d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PauseMenu
+  m_EditorClassIdentifier: Boat.Menu::PauseMenu
 --- !u!114 &3667035885939007
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1660,7 +1835,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3227c564768d7464a9fc489ddb077cfe, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hurrying
+  m_EditorClassIdentifier: Boat.Player::Hurrying
 --- !u!1 &3847822938933000
 GameObject:
   m_ObjectHideFlags: 0
@@ -1738,7 +1913,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -1769,7 +1944,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Ship
     length: 28
@@ -1784,7 +1959,7 @@ MonoBehaviour:
     carved: 0
     deckBelow: 0.6
     mass: 143000
-    centreOfMassHeight: 2.8656406
+    centreOfMassHeight: 2.2656407
     awash: 0
     shedsWater: 0
     leak: 0
@@ -1821,7 +1996,9 @@ MonoBehaviour:
     - {x: 6.351733, y: -3.15, z: 6.6000004}
     bladeArea: 0.2
     bladeHigh: 0.5
-    placePower: 8000
+    placePower: 24000
+    oarsFloor: 2
+    crewedOars: 1
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0.00078321685
@@ -1857,7 +2034,8 @@ MonoBehaviour:
     portLeak: 1
     portsShutThemselves: 1
     rudderArea: 2.4
-    seaAnchorArea: 7
+    seaAnchorArea: 14
+    seaAnchorLine: 70
     windage: 120
     windageAhead: 30
     pumpStroke: 0.12
@@ -1934,14 +2112,14 @@ MonoBehaviour:
       slope: 0.3655602
       aspect: 0.23351328
       span: 0.9591327
-    sailArea: 423.815
+    sailArea: 406.8624
     sailHeight: 8.310263
     mastForward: 0.75
     squareSail: 1
     levels: 1
     wheel: 1
     summedInWater: 1
-    mastStrength: 1189400.5
+    mastStrength: 1141824.5
     masts: 3
     mastSpread: 6
   hullMaterial: {fileID: 2100000, guid: 90b9893b687f2e24982286257135df70, type: 2}
@@ -1969,7 +2147,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ca43bc88076e6cf4dac4aacf944fceac, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ShipLook
+  m_EditorClassIdentifier: Boat.Boats::ShipLook
+  byRole: 0
 --- !u!114 &3847822938933006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2071,7 +2250,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &3870506882104000
 GameObject:
@@ -2117,9 +2296,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 162d46be9374be54cbfda1cf2ae69720, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Sky
+  m_EditorClassIdentifier: Boat.Sky::Sky
   material: {fileID: 2100000, guid: 876594abbdce13048a2ba461d2439f9b, type: 2}
   ambientCompute: {fileID: 7200000, guid: 32bd5459a0a9c427c8f046df3eef0f9a, type: 3}
+  skyTable: {fileID: 4800000, guid: 2fc41e819cc6bb8408522d369983893f, type: 3}
   sun: {fileID: 5706853706521002}
   seed: 1
   cloudBase: 1500
@@ -2134,7 +2314,6 @@ MonoBehaviour:
   gustStrength: 0
   gustLeaves: 1
   hour: 15.5
-  latitude: 15
   exposure: 14
   dayByClock: 1
   monthDays: 8
@@ -2159,7 +2338,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: db335362f278b8041ac3d8142233a86c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Lightning
+  m_EditorClassIdentifier: Boat.Sky::Lightning
   boltShader: {fileID: 4800000, guid: a6b985e9c7be04d46b2a4d0140e8326b, type: 3}
   spell: 2.4
   reach: 4000
@@ -2239,7 +2418,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -2270,7 +2449,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Dugout canoe
     length: 5.5
@@ -2299,6 +2478,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 2.5
+    crewedOars: 1
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -2311,6 +2492,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.08
     seaAnchorArea: 0.5
+    seaAnchorLine: 36
     windage: 0.8
     windageAhead: 0
     pumpStroke: 0
@@ -2458,7 +2640,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &4392692957860000
 GameObject:
@@ -2536,7 +2718,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -2567,7 +2749,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Log raft
     length: 4
@@ -2596,6 +2778,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 1.5
+    crewedOars: 0
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -2608,6 +2792,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.4
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 1.5
     windageAhead: 0
     pumpStroke: 0
@@ -2755,7 +2940,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &4915436364342000
 GameObject:
@@ -2777,6 +2962,13 @@ GameObject:
   - component: {fileID: 4915436364342010}
   - component: {fileID: 4915436364342011}
   - component: {fileID: 4915436364342012}
+  - component: {fileID: 4915436364342013}
+  - component: {fileID: 4915436364342014}
+  - component: {fileID: 4915436364342015}
+  - component: {fileID: 4915436364342016}
+  - component: {fileID: 4915436364342017}
+  - component: {fileID: 4915436364342018}
+  - component: {fileID: 4915436364342019}
   m_Layer: 0
   m_Name: Sea
   m_TagString: Untagged
@@ -2810,7 +3002,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8446245ba51b40f44a59567f12448069, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Sea
+  m_EditorClassIdentifier: Boat.Sea::Sea
   material: {fileID: 2100000, guid: 78dfcb739a5ffaf4ebef31fb2770c508, type: 2}
   seed: 1
   weather:
@@ -2837,7 +3029,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b47712099548884eafd31d66c47f9dc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Wake
+  m_EditorClassIdentifier: Boat.Sea::Wake
   shader: {fileID: 4800000, guid: 1d3cb417bb9dec94c826b95fc25fd3ce, type: 3}
   size: 1024
   span: 128
@@ -2858,12 +3050,54 @@ MonoBehaviour:
   m_GameObject: {fileID: 4915436364342000}
   m_Enabled: 1
   m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc763f750bab532429038f3a2c93a957, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Ice::IceWallDrawn
+  shader: {fileID: 4800000, guid: b3d90381cbb33e84ebe74931d55088c4, type: 3}
+  mistShader: {fileID: 4800000, guid: a236246b277f43d4da73e25696cde3e8, type: 3}
+  reflectShader: {fileID: 4800000, guid: bcf7e129e9783bb45932917490ef5990, type: 3}
+  surgeShader: {fileID: 4800000, guid: 6b70a0e83b73400449e33a74990eb978, type: 3}
+--- !u!114 &4915436364342005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3599f22d99e6bb642bcf59d290e4918f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Ice::IceDriftDrawn
+  shader: {fileID: 4800000, guid: 93f9bd056f4ce5548b65ee594e78865a, type: 3}
+--- !u!114 &4915436364342006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 818e9f98ae91050438475d902a80bd00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Ice::IceBrashDrawn
+  shader: {fileID: 4800000, guid: 1b8f27c47c427624cb7bfb367e1a9be5, type: 3}
+--- !u!114 &4915436364342007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 173bb45ce151e99468dbf06050669e08, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SmallWaves
+  m_EditorClassIdentifier: Boat.Sea::SmallWaves
   compute: {fileID: 7200000, guid: 492b59c10fdf578469f1f08d63ea6301, type: 3}
   seed: 1
---- !u!114 &4915436364342005
+--- !u!114 &4915436364342008
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2874,12 +3108,13 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 79fdbf2081de6644ea3f96b8d5eb7912, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SeaFoam
+  m_EditorClassIdentifier: Boat.Sea::SeaFoam
   compute: {fileID: 7200000, guid: ded8300accd4ac347a80ac61db6f93cd, type: 3}
   size: 1024
   texel: 0.5
   life: 9
   rate: 5
+  freshFor: 1.2
   breaksUnder:
   - 0.15
   - 0.5
@@ -2895,7 +3130,7 @@ MonoBehaviour:
   streakLasts: 8
   offStreakFades: 3
   drift: 0.03
---- !u!114 &4915436364342006
+--- !u!114 &4915436364342009
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2906,7 +3141,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bdf0df4bb9a5e425c87aab1ccd1b54e7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WetSand
+  m_EditorClassIdentifier: Boat.Sea::WetSand
   compute: {fileID: 7200000, guid: 31aa8ef3a75b84884adabc7b325b8e0e, type: 3}
   size: 512
   texel: 0.3
@@ -2914,7 +3149,7 @@ MonoBehaviour:
   shineLasts: 5
   longest: 1000
   drawn: 1
---- !u!114 &4915436364342007
+--- !u!114 &4915436364342010
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2925,7 +3160,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ccc64378818f2ff4c87acb4d9e9b27c9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Spray
+  m_EditorClassIdentifier: Boat.Sea::Spray
   shader: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
   crestsFrom: 2.4
   crestsLooked: 90
@@ -2944,7 +3179,29 @@ MonoBehaviour:
   sprayFull: 3
   mistFrom: 12
   mistAll: 25
---- !u!114 &4915436364342008
+--- !u!114 &4915436364342011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8731eb05b93e84dff913e2a9ac29a88a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Sea::SprayClouds
+  shader: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
+  cloudsFrom: 3.5
+  cloudsAll: 5.5
+  crestsLooked: 80
+  reach: 150
+  breaksAtLeast: 0.15
+  cliffReach: 700
+  feetWatched: 320
+  plumeFrom: 0.35
+  plumeSea: 1.2
+--- !u!114 &4915436364342012
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2955,9 +3212,34 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b072dff43130677408c5d550b1aedfa2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SeaSound
+  m_EditorClassIdentifier: Boat.Sound::SeaSound
   volume: 0.7
---- !u!114 &4915436364342009
+--- !u!114 &4915436364342013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4231b590e4bf149ac941f58cc7e0d827, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Meteor::StormRoguesComing
+--- !u!114 &4915436364342014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 927727c6f3b844a4f8ab14c106eb91b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Meteor::IceCalvings
+  spray: {fileID: 4800000, guid: 7ef1b4e06c0bc2046b34928eac11169b, type: 3}
+--- !u!114 &4915436364342015
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2968,8 +3250,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 534818af3b6e9bc48894a2f8ff05e8b8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WorldSound
---- !u!114 &4915436364342010
+  m_EditorClassIdentifier: Boat.Sound::WorldSound
+--- !u!114 &4915436364342016
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2980,8 +3262,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1457cd3335404944abb29474ec03392d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DeedSound
---- !u!114 &4915436364342011
+  m_EditorClassIdentifier: Boat.Sound::DeedSound
+--- !u!114 &4915436364342017
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2992,13 +3274,27 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f799ff136388dd946872cfc4cd770cda, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Underwater
+  m_EditorClassIdentifier: Boat.Sea::Underwater
   shader: {fileID: 4800000, guid: e3801ddc63f696f459028de8ed473dfa, type: 3}
   specks: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
-  water: {r: 0.03, g: 0.2, b: 0.24, a: 1}
-  lightFalls: 8
+  water: {r: 0.012, g: 0.13, b: 0.32, a: 1}
+  lightFalls: 10
   seeFor: 22
---- !u!114 &4915436364342012
+--- !u!114 &4915436364342018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abeebd2c11a046345811907e4891cb15, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Sea::Waterline
+  shader: {fileID: 4800000, guid: 24dcb565f365a8a4485132f4dfe83c49, type: 3}
+  specks: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
+--- !u!114 &4915436364342019
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3009,7 +3305,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e36a9342eb2ed4f4eb2384d9db5a5848, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WindLines
+  m_EditorClassIdentifier: Boat.Sea::WindLines
   shader: {fileID: 4800000, guid: 2d8c7ab430bf4584bb0b0e59656ab086, type: 3}
   most: 30
   reach: 45
@@ -3019,6 +3315,115 @@ MonoBehaviour:
   tail: 0.45
   width: 0.035
   alpha: 0.32
+--- !u!1 &5156670740677000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5156670740677001}
+  - component: {fileID: 5156670740677002}
+  m_Layer: 0
+  m_Name: Material library
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5156670740677001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5156670740677000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5156670740677002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5156670740677000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5441d13b91f074a8da6e32089032e2f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Materials::MaterialLibrary
+  looks:
+  - {fileID: 2100000, guid: 961021ea1fee18e4b870867f3265ae3a, type: 2}
+  - {fileID: 2100000, guid: 90b9893b687f2e24982286257135df70, type: 2}
+  - {fileID: 2100000, guid: 73c20dc6c9c109047a8d2103cce39b36, type: 2}
+  - {fileID: 2100000, guid: af5c0c50cfacf3f408ad48e0733c24ee, type: 2}
+  - {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
+  - {fileID: 2100000, guid: be3c32d0571b7314588253fa42affd8f, type: 2}
+  - {fileID: 2100000, guid: ffce40b9786bdad4ca5da46b31429217, type: 2}
+  - {fileID: 2100000, guid: 6462e6eb588006d42af0f8f18b4366c5, type: 2}
+  - {fileID: 2100000, guid: b50e5307e85e1e543918e825b8ad361a, type: 2}
+  - {fileID: 2100000, guid: c288284b1621af44e867ae2eb576f6a5, type: 2}
+  - {fileID: 2100000, guid: 825465f89e1a19f4d96aac73601849e6, type: 2}
+  - {fileID: 2100000, guid: c18f9d4f6f083d24cb464dcdd3ab575c, type: 2}
+  - {fileID: 2100000, guid: eb8d82319adc53443b406a105b993fb1, type: 2}
+  - {fileID: 2100000, guid: 84547a2839dcf07459b12369922355af, type: 2}
+  - {fileID: 2100000, guid: 0335c09c4ddd9a640889ff7d6383757d, type: 2}
+  - {fileID: 2100000, guid: f266381a45edffa42b48ab3b94b612d7, type: 2}
+  - {fileID: 2100000, guid: 0bcab58fa24693848afecd56d6b41150, type: 2}
+  - {fileID: 2100000, guid: 46391fc9fd1310e46af9048b86b3fdfe, type: 2}
+  - {fileID: 2100000, guid: 4800ec859285e415e8eb9636870d1df4, type: 2}
+--- !u!1 &5161981781318000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5161981781318001}
+  - component: {fileID: 5161981781318002}
+  m_Layer: 0
+  m_Name: Animals ashore
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5161981781318001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5161981781318000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5161981781318002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5161981781318000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2c726282fd64ca19decc46a28e6364e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Life::AshoreAnimals
+  material: {fileID: 2100000, guid: 5a145db6f495249d7ba4960e9caf3420, type: 2}
 --- !u!1 &5492204586071000
 GameObject:
   m_ObjectHideFlags: 0
@@ -3095,7 +3500,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -3126,7 +3531,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Log raft
     length: 4
@@ -3155,6 +3560,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 1.5
+    crewedOars: 0
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -3167,6 +3574,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.4
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 1.5
     windageAhead: 0
     pumpStroke: 0
@@ -3314,7 +3722,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &5627212531821000
 GameObject:
@@ -3359,7 +3767,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 151e402ff2b8d18419814dc3536bcb8c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Reef
+  m_EditorClassIdentifier: Boat.Life::Reef
   shader: {fileID: 4800000, guid: 8217da0054cf85545a2e53efca29baa4, type: 3}
   seed: 1
   patch: 28
@@ -3534,8 +3942,163 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3c520299e7491e74bbfe2c1c901eefaa, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetWorld
+  m_EditorClassIdentifier: Boat.Net::NetWorld
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!1 &6497833589430000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6497833589430001}
+  - component: {fileID: 6497833589430002}
+  m_Layer: 0
+  m_Name: Village people
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6497833589430001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6497833589430000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6497833589430002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6497833589430000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81f839f08b588733b2e1236d051adb5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.City::VillagePeople
+  rows: {fileID: 4900000, guid: c6af92a6cb30bc7eb0c6b3130515e50d, type: 3}
+  parts: {fileID: 4900000, guid: 997db42367f37e1060bd8db7ebebf2e5, type: 3}
+  bodies: {fileID: 4900000, guid: a7ed22ab22579ebe451ed950296aada2, type: 3}
+  moves:
+  - {fileID: 4900000, guid: 888ea2fcf0922e11239d9807a56253e8, type: 3}
+  - {fileID: 4900000, guid: 77eca7ac998728ca3b931b7c144e956b, type: 3}
+  - {fileID: 4900000, guid: 1b24bfca5d91c48f3895fdd55162045e, type: 3}
+  - {fileID: 4900000, guid: b062cbcadb97578d60abb90604c16d25, type: 3}
+  - {fileID: 4900000, guid: e08e7daef131e17193b3c6ae80959c7c, type: 3}
+  - {fileID: 4900000, guid: 2f5afea8ad6d1083f5112e6dc5083482, type: 3}
+  - {fileID: 4900000, guid: ca90203e2d19d2d7d715352a43047031, type: 3}
+  - {fileID: 4900000, guid: 565bb77d30a5167e190040cc68944a98, type: 3}
+  - {fileID: 4900000, guid: 9366dda1a5d813a251d9eaef89dae252, type: 3}
+  - {fileID: 4900000, guid: 233a46e4bddfe0881f52e7b4c4b94413, type: 3}
+  - {fileID: 4900000, guid: ce686714f7c271160610bb1c40149fb3, type: 3}
+  - {fileID: 4900000, guid: 4364cc97c690813980b0403d2481ced9, type: 3}
+  - {fileID: 4900000, guid: 80433636391d781e3aaee8067814762d, type: 3}
+  - {fileID: 4900000, guid: 2c1eea37e848bea959872a03a773c403, type: 3}
+  - {fileID: 4900000, guid: d83f6535d636529564bbe65be59f0047, type: 3}
+  - {fileID: 4900000, guid: 4c04863ea35f2e68400a1d3fd35dcb9a, type: 3}
+  - {fileID: 4900000, guid: 7eccda2807a891356756d0ff1e0427ed, type: 3}
+  - {fileID: 4900000, guid: 559063ca0bec48efa20fab1850548f6f, type: 3}
+  - {fileID: 4900000, guid: 78875dd948d43c07c30ed88feea67e78, type: 3}
+  - {fileID: 4900000, guid: 5cbe1aea5bd139d49f26bcc12586e931, type: 3}
+  - {fileID: 4900000, guid: 9c1905974b9ad7844eb0f2b3195054f6, type: 3}
+  - {fileID: 4900000, guid: e1d2c6eb0fc9047376b72b80b75f5b96, type: 3}
+  - {fileID: 4900000, guid: 030ed71b718f01880f819b953e685c27, type: 3}
+  - {fileID: 4900000, guid: f999d4407f8cdafb6e3c85162f3af6d7, type: 3}
+  - {fileID: 4900000, guid: 71944e114109b245fb84d914ea7d890c, type: 3}
+  - {fileID: 4900000, guid: 841627fa22fb9431be24a5dad9266e63, type: 3}
+  - {fileID: 4900000, guid: 5bd38131eb74cf593e51079dffa63513, type: 3}
+  - {fileID: 4900000, guid: 6a3bce8f8b23c2971276c4b38bf0087b, type: 3}
+  - {fileID: 4900000, guid: 24d701965eaeda28c93cda2ce81c1678, type: 3}
+  - {fileID: 4900000, guid: ec1f70b7064781abff04b41ae41dbd4e, type: 3}
+  - {fileID: 4900000, guid: 04a5c8b5b181a6056e3309d3e00c4d25, type: 3}
+  - {fileID: 4900000, guid: b251692ad99ea43c200778438acfb3c5, type: 3}
+  - {fileID: 4900000, guid: 59710831917146a4d332611f8e73c396, type: 3}
+  - {fileID: 4900000, guid: 3db2c56540b4c4df57b56c05757c96bb, type: 3}
+  - {fileID: 4900000, guid: 2f7f1af0111e179aa2a02e8c52e9bb2b, type: 3}
+  - {fileID: 4900000, guid: 507c54c557d897b9c47e45179b70c743, type: 3}
+  - {fileID: 4900000, guid: 52272164e22068fffb99630f28d0e2f3, type: 3}
+  - {fileID: 4900000, guid: c1b4b13a3679686f7279f4380443bf39, type: 3}
+  - {fileID: 4900000, guid: c61548247abed4f7b11787244392e2e1, type: 3}
+  - {fileID: 4900000, guid: 4c5686bfdf2339fa07a4c7af50d8b8dc, type: 3}
+  - {fileID: 4900000, guid: 9ac75e3cded33380bc7c4331b8a661b7, type: 3}
+  - {fileID: 4900000, guid: eac2b940026c9d5f60749c0d80fb4777, type: 3}
+  - {fileID: 4900000, guid: 275fbd275611f3c30bea8a37926f2760, type: 3}
+  - {fileID: 4900000, guid: 6f694eb4347256c053fdef59a42db402, type: 3}
+  - {fileID: 4900000, guid: 4653dad851cc6eb43f81d245c0cffcd3, type: 3}
+  - {fileID: 4900000, guid: f4614134fca97e5b13c58c60e0702aaa, type: 3}
+  - {fileID: 4900000, guid: 2f3c4bbe0022f927ba9312a2dea30eea, type: 3}
+  - {fileID: 4900000, guid: 45d87adccf2fd63b389d0d610b6fefd3, type: 3}
+  - {fileID: 4900000, guid: fa13ed753934795c39b1fbeeb382adbf, type: 3}
+  - {fileID: 4900000, guid: dc599106ff0ec7c7bb70c057e2c22127, type: 3}
+  - {fileID: 4900000, guid: 314448bd50cbbcfcb6f455d15b4b8803, type: 3}
+  - {fileID: 4900000, guid: f731d2211a7e7c32d86de2ac9ca68713, type: 3}
+  - {fileID: 4900000, guid: 550c5dfa37a4540e5e7c3eb4772851cc, type: 3}
+  - {fileID: 4900000, guid: a1964d8b91ce089ae7cb08c1ea73614f, type: 3}
+  - {fileID: 4900000, guid: 62474f712f9486e07033028ccf97c397, type: 3}
+  - {fileID: 4900000, guid: e5b668532482260e7c2d37d764da9468, type: 3}
+  - {fileID: 4900000, guid: b9bf64b03f2584e1db2d756d3ab2cc66, type: 3}
+  - {fileID: 4900000, guid: 1d354e20766b17791aaac93b1494c0d9, type: 3}
+  - {fileID: 4900000, guid: bc4e55436edf001896ff8edd4194b908, type: 3}
+  - {fileID: 4900000, guid: 58d08bfa35b069f43b1b24d67961d9d1, type: 3}
+  - {fileID: 4900000, guid: 3e6c0b72d464fc01332f6fb828c5d953, type: 3}
+  - {fileID: 4900000, guid: 66762f7d7e02d317aad2efc36d628833, type: 3}
+  - {fileID: 4900000, guid: 26356198430bc2134d173de328f81395, type: 3}
+  - {fileID: 4900000, guid: 339fdafd768fea2b997a2fc0585e7180, type: 3}
+  - {fileID: 4900000, guid: e9ae07ae8fd696e77b5864a3184d8de9, type: 3}
+  - {fileID: 4900000, guid: c5744c57f8edf8200549807a72b0e8d2, type: 3}
+  - {fileID: 4900000, guid: c68c48a131e3218c564bba7798dd7290, type: 3}
+  - {fileID: 4900000, guid: 0271832bd5c465b175d552a6044911ba, type: 3}
+  crowd:
+  - {fileID: 4900000, guid: 3ec1e655220523cd408c0d4db79bbc41, type: 3}
+  - {fileID: 4900000, guid: 3a8bd0b7652d7450a0b7ec5805d814a2, type: 3}
+  - {fileID: 4900000, guid: 3d5541ed619cbe996138816f79fe3ef4, type: 3}
+  - {fileID: 4900000, guid: 1f0e69e57f5b36237c7d5bd5e81bc2ab, type: 3}
+  - {fileID: 4900000, guid: 686b4f3ccfd17dcc366f675b3bad5bd8, type: 3}
+  - {fileID: 4900000, guid: 7d60217846bc2e6fc62cf86e3a036cd0, type: 3}
+  - {fileID: 4900000, guid: a42e3572736685e17d7ea0bc507e84b7, type: 3}
+  - {fileID: 4900000, guid: ec98650611452e1c0a2682af8cd16330, type: 3}
+  - {fileID: 4900000, guid: b9b0ad380cbc4f10bd300a9b2a783197, type: 3}
+  - {fileID: 4900000, guid: 1c016693f240366417c974bee9ee7bc7, type: 3}
+  - {fileID: 4900000, guid: 7785633570b724ad6279d6f04307fd27, type: 3}
+  - {fileID: 4900000, guid: 8a853f34d543ad53293d0c0c547f0353, type: 3}
+  - {fileID: 4900000, guid: 922d9fec877213a55d4a37b80a863b00, type: 3}
+  - {fileID: 4900000, guid: a58235b0898124cb83e9af33e1f54f4a, type: 3}
+  - {fileID: 4900000, guid: 71545461189ff3535972e9f90d106731, type: 3}
+  - {fileID: 4900000, guid: 1085c25b2fb2942619f82b56a903fd11, type: 3}
+  whole:
+  - {fileID: 4900000, guid: fb275dcb402d6e3c8561eb433b82d5cc, type: 3}
+  - {fileID: 4900000, guid: 12ec797a4beb7d212c9d38bcf04d0eec, type: 3}
+  - {fileID: 4900000, guid: 80aea38dfb9c1d6e377508c50c3bf566, type: 3}
+  - {fileID: 4900000, guid: 8f08f5b1aab1fe7b388fcc042b894383, type: 3}
+  - {fileID: 4900000, guid: ba87a24ffee88ddadfb18eb37fbb25fc, type: 3}
+  - {fileID: 4900000, guid: c35bec55c5f73b73894aab91352662d5, type: 3}
+  - {fileID: 4900000, guid: c4a6420c336c9f769bd7722e651cbe26, type: 3}
+  - {fileID: 4900000, guid: f4fb589aa0930fcc52711d260461aa21, type: 3}
+  - {fileID: 4900000, guid: cd80343b5be06870808bfbc0a9a68cc8, type: 3}
+  - {fileID: 4900000, guid: 3e75f8cf0fb3c4240087e7223d6851e3, type: 3}
+  - {fileID: 4900000, guid: 8e1d8e977301a9d1de5944642276b6de, type: 3}
+  - {fileID: 4900000, guid: 317019874e17ad71422bdf3b9ab2a54d, type: 3}
+  - {fileID: 4900000, guid: 64c59f88c5688e668a01ece094df06d9, type: 3}
+  - {fileID: 4900000, guid: 53f6519f10423051744b39a5d5a473cc, type: 3}
+  - {fileID: 4900000, guid: b13fcc7cc03d378c2845429dad00c3e9, type: 3}
+  - {fileID: 4900000, guid: c514278c89da69a52889e83a3fe6c1ee, type: 3}
+  crowdLook: {fileID: 4800000, guid: 39f6eff04a765d4eda603067f0cd3269, type: 3}
+  talkLetters: {fileID: 2100000, guid: 380c281caa83d4e409affe9727f2d58d, type: 2}
+  shownWhole: 0
+  shownBaked: 0
+  shownPlain: 0
 --- !u!1 &6647060028159000
 GameObject:
   m_ObjectHideFlags: 0
@@ -3640,7 +4203,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7f9279a34e127be4c98ace7b19306794, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BoatCamera
+  m_EditorClassIdentifier: Boat.Player::BoatCamera
   helm: {fileID: 3667035885939002}
   distance: 14
   height: 3
@@ -3689,13 +4252,20 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1cabd10a45c200343b1a7316c8518fc6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Islands
+  m_EditorClassIdentifier: Boat.Land::Islands
   material: {fileID: 2100000, guid: ce721672bf3a81c40ae147a64d7e2bec, type: 2}
   grass: {fileID: 2100000, guid: abd0acd87f0f536478f28922f3db004f, type: 2}
   palmTrunk: {fileID: 2100000, guid: e0ce4ea1b3afbca45b56b8624980128d, type: 2}
   palmLeaf: {fileID: 2100000, guid: 8bb78f35f1c29ab4abe68cf638dfc3e9, type: 2}
   palmFrond: {fileID: 2100000, guid: 1b74c18a6117a3a4aabe87c363c66b5f, type: 2}
   seed: 1
+  brokenCliff: {fileID: 2100000, guid: b3101a9eabc4844498c0ec4ec649482b, type: 2}
+  cliffRock: {fileID: 2100000, guid: 05ef51c1fde709443925e2959c83ebe2, type: 2}
+  gorgeFalls: {fileID: 2100000, guid: 0593b2139636940bfb6cf92294d8101f, type: 2}
+  gorgeWater: {fileID: 2100000, guid: 5dd53a06ec25a4d79a9cfcdf85e5dfc1, type: 2}
+  gorgeThings: {fileID: 2100000, guid: afc0a44a0049147dab1686619ef1e554, type: 2}
+  fallsWater: {fileID: 2100000, guid: 7a7d69f30ebd04b468673fd97a03b451, type: 2}
+  fallsMist: {fileID: 2100000, guid: 6d72963b1bcc045268761860fe907ee6, type: 2}
 --- !u!1 &7554466757027000
 GameObject:
   m_ObjectHideFlags: 0
@@ -3739,7 +4309,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ef533496352c99f499044e5a645d527c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Village
+  m_EditorClassIdentifier: Boat.Land::Village
   thatch: {fileID: 0}
   wall: {fileID: 0}
   wood: {fileID: 0}
@@ -3748,6 +4318,7 @@ MonoBehaviour:
   earth: {fileID: 2100000, guid: f266381a45edffa42b48ab3b94b612d7, type: 2}
   flame: {fileID: 4800000, guid: 74917223aab61dc4395548bdeef426b7, type: 3}
   smoke: {fileID: 4800000, guid: b3fcaadc2490287428bc433a19daa517, type: 3}
+  coals: {fileID: 4800000, guid: 642a61d1f95d31c42bd63920042b1ae3, type: 3}
   seed: 1
   deck: 1
   dockWidth: 2.4
@@ -3795,7 +4366,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3de4e185bfc0943d6adc0c6b85b4ac01, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Footprints
+  m_EditorClassIdentifier: Boat.Land::Footprints
   shader: {fileID: 4800000, guid: 10fd5aa9ef14048068b5509b1f2cac25, type: 3}
   life: 300
   fades: 30
@@ -3878,7 +4449,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -3909,7 +4480,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Outrigger float
     length: 3.6
@@ -3938,6 +4509,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 0
+    crewedOars: 0
     motorPush: 0
     motorSpeed: 12
     planingDrag: 0
@@ -3950,6 +4523,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 0
     windageAhead: 0
     pumpStroke: 0
@@ -3989,7 +4563,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b3e34cb93a59d3d468aecc8a083f6f6b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LashedAtStart
+  m_EditorClassIdentifier: Boat.Boats::LashedAtStart
   to: {fileID: 4352341443141004}
   beams: 2
 --- !u!1 &8218100556285000
@@ -4109,7 +4683,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 60dd102b6b51b8f4ba8dd59b13b517e6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetSession
+  m_EditorClassIdentifier: Boat.Net::NetSession
 --- !u!1 &8414092666250000
 GameObject:
   m_ObjectHideFlags: 0
@@ -4186,7 +4760,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -4217,7 +4791,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Motor canoe
     length: 5.5
@@ -4246,6 +4820,8 @@ MonoBehaviour:
     bladeArea: 0.2
     bladeHigh: 0.5
     placePower: 0
+    oarsFloor: 0
+    crewedOars: 0
     motorPush: 2600
     motorSpeed: 16
     planingDrag: 0.12
@@ -4258,6 +4834,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.08
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 0
     windageAhead: 0
     pumpStroke: 0
@@ -4393,7 +4970,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &8440235852187000
 GameObject:
@@ -4438,13 +5015,102 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f9171f84c2495146a78854fb067e8f2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RobotKit
+  m_EditorClassIdentifier: Boat.Player::RobotKit
   figure: {fileID: 919132149155446097, guid: 36078ab0369161e49a29d349ae3e0739, type: 3}
   idle: {fileID: -3100369314251171874, guid: 12e52e465ed793a4d801955e9f964a82, type: 3}
   walk: {fileID: 1657602633327794031, guid: 8269a9f8cf495034c817722ac21f309f, type: 3}
   run: {fileID: 6564411413370888346, guid: 16114d403eabb53438de032c6f0d1deb, type: 3}
   cloth: {fileID: 2100000, guid: b50e5307e85e1e543918e825b8ad361a, type: 2}
   straw: {fileID: 2100000, guid: be3c32d0571b7314588253fa42affd8f, type: 2}
+  people:
+  - {fileID: 919132149155446097, guid: 00fbffd121ad34ddbaff10754ba505f6, type: 3}
+  - {fileID: 919132149155446097, guid: fc1cf779c82bd4b8f98d9a7e6ef38252, type: 3}
+  - {fileID: 919132149155446097, guid: ecd4bdcaf7f75e3353a4ba8c4c6256a9, type: 3}
+  - {fileID: 919132149155446097, guid: c53acd1e95b6d139cf92bab1e65940c6, type: 3}
+  - {fileID: 919132149155446097, guid: 3ed4d26c9d8676f3137a17edb9e77a51, type: 3}
+  - {fileID: 919132149155446097, guid: 1e88da137bf2d8ad63a8808431f31e4e, type: 3}
+  - {fileID: 919132149155446097, guid: 5010d96a50d7e28ac21a4ed93d87199c, type: 3}
+  - {fileID: 919132149155446097, guid: 8499d66acb01bb97398f1deecb89976c, type: 3}
+  - {fileID: 919132149155446097, guid: 099a2782a5237e428a0c4e4ce9ab297b, type: 3}
+  - {fileID: 919132149155446097, guid: b183ed9d07ccb2e17bbedbbce910587b, type: 3}
+  - {fileID: 919132149155446097, guid: bd309f4fdee9ffb507c2ef7b096e75ef, type: 3}
+  - {fileID: 919132149155446097, guid: b389bb977ac0733a90e669ee86eb90a2, type: 3}
+  - {fileID: 919132149155446097, guid: b065b245d9fd2168bccf31273211bb09, type: 3}
+  - {fileID: 919132149155446097, guid: 375fee46c64f7d77560c8c0899fe89db, type: 3}
+  - {fileID: 919132149155446097, guid: b6b131a18e327b4cb41371a5f6a322e8, type: 3}
+  - {fileID: 919132149155446097, guid: f4376d69d8a7494c0bc91ccc7e43e7a6, type: 3}
+  moves:
+  - {fileID: 4900000, guid: a1964d8b91ce089ae7cb08c1ea73614f, type: 3}
+  - {fileID: 4900000, guid: f999d4407f8cdafb6e3c85162f3af6d7, type: 3}
+  - {fileID: 4900000, guid: 71944e114109b245fb84d914ea7d890c, type: 3}
+  - {fileID: 4900000, guid: 4c5686bfdf2339fa07a4c7af50d8b8dc, type: 3}
+  - {fileID: 4900000, guid: 0271832bd5c465b175d552a6044911ba, type: 3}
+  - {fileID: 4900000, guid: c61548247abed4f7b11787244392e2e1, type: 3}
+  - {fileID: 4900000, guid: 58d08bfa35b069f43b1b24d67961d9d1, type: 3}
+  - {fileID: 4900000, guid: 4c04863ea35f2e68400a1d3fd35dcb9a, type: 3}
+  - {fileID: 4900000, guid: 77eca7ac998728ca3b931b7c144e956b, type: 3}
+  - {fileID: 4900000, guid: 52272164e22068fffb99630f28d0e2f3, type: 3}
+  - {fileID: 4900000, guid: 3e6c0b72d464fc01332f6fb828c5d953, type: 3}
+  - {fileID: 4900000, guid: 314448bd50cbbcfcb6f455d15b4b8803, type: 3}
+  - {fileID: 4900000, guid: 04a5c8b5b181a6056e3309d3e00c4d25, type: 3}
+  - {fileID: 4900000, guid: 80433636391d781e3aaee8067814762d, type: 3}
+  - {fileID: 4900000, guid: 4364cc97c690813980b0403d2481ced9, type: 3}
+  - {fileID: 4900000, guid: eac2b940026c9d5f60749c0d80fb4777, type: 3}
+  - {fileID: 4900000, guid: 2f7f1af0111e179aa2a02e8c52e9bb2b, type: 3}
+  - {fileID: 4900000, guid: 5bd38131eb74cf593e51079dffa63513, type: 3}
+  - {fileID: 4900000, guid: ec1f70b7064781abff04b41ae41dbd4e, type: 3}
+  - {fileID: 4900000, guid: 9c1905974b9ad7844eb0f2b3195054f6, type: 3}
+  - {fileID: 4900000, guid: e9ae07ae8fd696e77b5864a3184d8de9, type: 3}
+  - {fileID: 4900000, guid: dc599106ff0ec7c7bb70c057e2c22127, type: 3}
+  - {fileID: 4900000, guid: fa13ed753934795c39b1fbeeb382adbf, type: 3}
+  - {fileID: 4900000, guid: 507c54c557d897b9c47e45179b70c743, type: 3}
+  - {fileID: 4900000, guid: 1b24bfca5d91c48f3895fdd55162045e, type: 3}
+  - {fileID: 4900000, guid: e5b668532482260e7c2d37d764da9468, type: 3}
+  - {fileID: 4900000, guid: 62474f712f9486e07033028ccf97c397, type: 3}
+  - {fileID: 4900000, guid: 2f5afea8ad6d1083f5112e6dc5083482, type: 3}
+  - {fileID: 4900000, guid: e08e7daef131e17193b3c6ae80959c7c, type: 3}
+  - {fileID: 4900000, guid: 66762f7d7e02d317aad2efc36d628833, type: 3}
+  - {fileID: 4900000, guid: 26356198430bc2134d173de328f81395, type: 3}
+  - {fileID: 4900000, guid: 233a46e4bddfe0881f52e7b4c4b94413, type: 3}
+  - {fileID: 4900000, guid: 9366dda1a5d813a251d9eaef89dae252, type: 3}
+  - {fileID: 4900000, guid: 2f3c4bbe0022f927ba9312a2dea30eea, type: 3}
+  - {fileID: 4900000, guid: f4614134fca97e5b13c58c60e0702aaa, type: 3}
+  - {fileID: 4900000, guid: 59710831917146a4d332611f8e73c396, type: 3}
+  - {fileID: 4900000, guid: 3db2c56540b4c4df57b56c05757c96bb, type: 3}
+  - {fileID: 4900000, guid: 2c1eea37e848bea959872a03a773c403, type: 3}
+  - {fileID: 4900000, guid: e1d2c6eb0fc9047376b72b80b75f5b96, type: 3}
+  - {fileID: 4900000, guid: 030ed71b718f01880f819b953e685c27, type: 3}
+  - {fileID: 4900000, guid: 275fbd275611f3c30bea8a37926f2760, type: 3}
+  - {fileID: 4900000, guid: 6f694eb4347256c053fdef59a42db402, type: 3}
+  - {fileID: 4900000, guid: 4653dad851cc6eb43f81d245c0cffcd3, type: 3}
+  - {fileID: 4900000, guid: 339fdafd768fea2b997a2fc0585e7180, type: 3}
+  - {fileID: 4900000, guid: 565bb77d30a5167e190040cc68944a98, type: 3}
+  - {fileID: 4900000, guid: ca90203e2d19d2d7d715352a43047031, type: 3}
+  - {fileID: 4900000, guid: c1b4b13a3679686f7279f4380443bf39, type: 3}
+  - {fileID: 4900000, guid: b9bf64b03f2584e1db2d756d3ab2cc66, type: 3}
+  - {fileID: 4900000, guid: c5744c57f8edf8200549807a72b0e8d2, type: 3}
+  - {fileID: 4900000, guid: 841627fa22fb9431be24a5dad9266e63, type: 3}
+  - {fileID: 4900000, guid: 1d354e20766b17791aaac93b1494c0d9, type: 3}
+  - {fileID: 4900000, guid: 45d87adccf2fd63b389d0d610b6fefd3, type: 3}
+  - {fileID: 4900000, guid: f731d2211a7e7c32d86de2ac9ca68713, type: 3}
+  - {fileID: 4900000, guid: bc4e55436edf001896ff8edd4194b908, type: 3}
+  - {fileID: 4900000, guid: 6a3bce8f8b23c2971276c4b38bf0087b, type: 3}
+  - {fileID: 4900000, guid: d83f6535d636529564bbe65be59f0047, type: 3}
+  - {fileID: 4900000, guid: 559063ca0bec48efa20fab1850548f6f, type: 3}
+  - {fileID: 4900000, guid: 7eccda2807a891356756d0ff1e0427ed, type: 3}
+  - {fileID: 4900000, guid: ce686714f7c271160610bb1c40149fb3, type: 3}
+  - {fileID: 4900000, guid: 5cbe1aea5bd139d49f26bcc12586e931, type: 3}
+  - {fileID: 4900000, guid: 550c5dfa37a4540e5e7c3eb4772851cc, type: 3}
+  - {fileID: 4900000, guid: b251692ad99ea43c200778438acfb3c5, type: 3}
+  - {fileID: 4900000, guid: 9ac75e3cded33380bc7c4331b8a661b7, type: 3}
+  - {fileID: 4900000, guid: 888ea2fcf0922e11239d9807a56253e8, type: 3}
+  - {fileID: 4900000, guid: 24d701965eaeda28c93cda2ce81c1678, type: 3}
+  - {fileID: 4900000, guid: b062cbcadb97578d60abb90604c16d25, type: 3}
+  - {fileID: 4900000, guid: c68c48a131e3218c564bba7798dd7290, type: 3}
+  - {fileID: 4900000, guid: 78875dd948d43c07c30ed88feea67e78, type: 3}
+  peopleRows: {fileID: 4900000, guid: c6af92a6cb30bc7eb0c6b3130515e50d, type: 3}
+  peopleParts: {fileID: 4900000, guid: 997db42367f37e1060bd8db7ebebf2e5, type: 3}
+  bodies: {fileID: 4900000, guid: a7ed22ab22579ebe451ed950296aada2, type: 3}
 --- !u!1 &8464971134265000
 GameObject:
   m_ObjectHideFlags: 0
@@ -4488,11 +5154,56 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d4890ed7b04a1674d86d0aa4987c6562, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Fish
-  shader: {fileID: 4800000, guid: 56af421e9f922e849b19706491a2ef70, type: 3}
+  m_EditorClassIdentifier: Boat.Life::Fish
+  material: {fileID: 2100000, guid: d188bf977ad9b124b88f1691abc98396, type: 2}
   seed: 1
   within: 70
   larger: 1.7
+--- !u!1 &8567190685428000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8567190685428001}
+  - component: {fileID: 8567190685428002}
+  m_Layer: 0
+  m_Name: Shores' signs
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8567190685428001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8567190685428000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8567190685428002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8567190685428000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 783f99508116445e870d6f711e879a47, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Crossing::ShoreSignsShown
+  look: {fileID: 4800000, guid: fa3752762ce2480b9123ffd1628e5d53, type: 3}
 --- !u!1 &8668016970556000
 GameObject:
   m_ObjectHideFlags: 0
@@ -4537,7 +5248,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f03a2c71010f15846a160a55f6bb39ca, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Castaway
+  m_EditorClassIdentifier: Boat.Land::Castaway
   bark: {fileID: 2100000, guid: 73c20dc6c9c109047a8d2103cce39b36, type: 2}
   cloth: {fileID: 2100000, guid: b50e5307e85e1e543918e825b8ad361a, type: 2}
   wood: {fileID: 2100000, guid: 90b9893b687f2e24982286257135df70, type: 2}
@@ -4553,7 +5264,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f37c6ff1065a14fa7b0a27f3624bf836, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WashUp
+  m_EditorClassIdentifier: Boat.Land::WashUp
 --- !u!1 &8760720292531000
 GameObject:
   m_ObjectHideFlags: 0
@@ -4597,25 +5308,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5caefb676589935499289501304a1ef6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BuildingKit
-  looks:
-  - {fileID: 2100000, guid: 961021ea1fee18e4b870867f3265ae3a, type: 2}
-  - {fileID: 2100000, guid: 90b9893b687f2e24982286257135df70, type: 2}
-  - {fileID: 2100000, guid: 73c20dc6c9c109047a8d2103cce39b36, type: 2}
-  - {fileID: 2100000, guid: af5c0c50cfacf3f408ad48e0733c24ee, type: 2}
-  - {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
-  - {fileID: 2100000, guid: be3c32d0571b7314588253fa42affd8f, type: 2}
-  - {fileID: 2100000, guid: ffce40b9786bdad4ca5da46b31429217, type: 2}
-  - {fileID: 2100000, guid: 6462e6eb588006d42af0f8f18b4366c5, type: 2}
-  - {fileID: 2100000, guid: b50e5307e85e1e543918e825b8ad361a, type: 2}
-  - {fileID: 2100000, guid: c288284b1621af44e867ae2eb576f6a5, type: 2}
-  - {fileID: 2100000, guid: 825465f89e1a19f4d96aac73601849e6, type: 2}
-  - {fileID: 2100000, guid: c18f9d4f6f083d24cb464dcdd3ab575c, type: 2}
-  - {fileID: 2100000, guid: eb8d82319adc53443b406a105b993fb1, type: 2}
-  - {fileID: 2100000, guid: 84547a2839dcf07459b12369922355af, type: 2}
-  - {fileID: 2100000, guid: 0335c09c4ddd9a640889ff7d6383757d, type: 2}
-  - {fileID: 2100000, guid: f266381a45edffa42b48ab3b94b612d7, type: 2}
-  - {fileID: 2100000, guid: 0bcab58fa24693848afecd56d6b41150, type: 2}
+  m_EditorClassIdentifier: Boat.Land::BuildingKit
+  patchCells: {fileID: 7200000, guid: 5f24c3e48a2894b14aeeb67e6e10f522, type: 3}
+  chartSheet: {fileID: 4800000, guid: 47ae141ef92514bd382b5fc3e8cedce9, type: 3}
 --- !u!1 &8856561664262000
 GameObject:
   m_ObjectHideFlags: 0
@@ -4659,7 +5354,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0ff94c801fe644c5ab6157c2647e97b3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Sandcastles
+  m_EditorClassIdentifier: Boat.Land::Sandcastles
   material: {fileID: 2100000, guid: 28b57c4a9d5344d0da1c6ce1c1201d79, type: 2}
   scoopEvery: 0.45
   seaEvery: 0.2
@@ -4674,13 +5369,18 @@ SceneRoots:
   - {fileID: 4915436364342001}
   - {fileID: 1483710353735001}
   - {fileID: 5627212531821001}
+  - {fileID: 5161981781318001}
+  - {fileID: 230553275081001}
   - {fileID: 8464971134265001}
+  - {fileID: 1352173307021001}
+  - {fileID: 2238562585759001}
   - {fileID: 7757333536175001}
   - {fileID: 2542162129201001}
   - {fileID: 8856561664262001}
   - {fileID: 6790576313305001}
-  - {fileID: 7554466757027001}
+  - {fileID: 5156670740677001}
   - {fileID: 8760720292531001}
+  - {fileID: 7554466757027001}
   - {fileID: 1373699223124001}
   - {fileID: 8414092666250001}
   - {fileID: 4352341443141001}
@@ -4699,3 +5399,6 @@ SceneRoots:
   - {fileID: 6647060028159001}
   - {fileID: 2931826120511001}
   - {fileID: 8668016970556001}
+  - {fileID: 1195917551900001}
+  - {fileID: 6497833589430001}
+  - {fileID: 8567190685428001}

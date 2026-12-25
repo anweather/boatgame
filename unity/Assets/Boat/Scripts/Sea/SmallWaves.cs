@@ -14,17 +14,15 @@ using UnityEngine;
 [ExecuteAlways]
 public class SmallWaves : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public static SmallWaves InEditor { get; private set; }
 
     public ComputeShader compute;
     public int seed = 1;
 
-    /// <summary>Each square's side (m): none a whole multiple of another, so their repeats never line up.</summary>
     public static readonly float[] Sizes = { 37f, 7.3f, 1.45f };
-    /// <summary>The longest of the small waves (m): the wave bank has everything longer.</summary>
     public const float Longest = 3.5f;
-    /// <summary>The waves' speeds are whole multiples of one turn in this many seconds, so the clock can
-    /// loop without a jump.</summary>
     public const double Loop = 120.0;
 
     const int N = 256, Stages = 8;
@@ -35,15 +33,13 @@ public class SmallWaves : MonoBehaviour
 
     static readonly int OutId = Shader.PropertyToID("_Out"), InId = Shader.PropertyToID("_In"), FinalId = Shader.PropertyToID("_Final"),
         SizesId = Shader.PropertyToID("_Sizes"), KLowId = Shader.PropertyToID("_KLow"), KHighId = Shader.PropertyToID("_KHigh"),
-        WindId = Shader.PropertyToID("_Wind"), TimeId = Shader.PropertyToID("_Time"), Omega0Id = Shader.PropertyToID("_Omega0"),
+        WindId = Shader.PropertyToID("_Wind"), TimeId = Shader.PropertyToID("_SmallTime"), Omega0Id = Shader.PropertyToID("_Omega0"),
         SeedId = Shader.PropertyToID("_Seed"), StageId = Shader.PropertyToID("_Stage"), VerticalId = Shader.PropertyToID("_Vertical"),
         FirstId = Shader.PropertyToID("_First"), CascadeId = Shader.PropertyToID("_Cascade");
     static readonly int[] SquareIds = { Shader.PropertyToID("_SeaSmall0"), Shader.PropertyToID("_SeaSmall1"), Shader.PropertyToID("_SeaSmall2") };
     static readonly int SmallSizeId = Shader.PropertyToID("_SeaSmallSize"), ShiftAId = Shader.PropertyToID("_SeaSmallShiftA"),
         ShiftBId = Shader.PropertyToID("_SeaSmallShiftB"), OctavesId = Shader.PropertyToID("_SeaSmallOctaves");
 
-    /// <summary>Each square's waves: wavenumbers from and to (rad/m). A square holds waves from four of its
-    /// texels long up to where the next bigger square takes over.</summary>
     public static (float low, float high) Band(int square)
     {
         float high = Mathf.PI * N / (2f * Sizes[square]);
@@ -103,7 +99,7 @@ public class SmallWaves : MonoBehaviour
 
     public void Work()
     {
-        var sea = Sea.Instance;
+        var sea = theSea.InScene;
         if (sea == null || ping == null) return;
         var wind = sea.weather.Wind;
         var toward = new Vector2(wind.x, wind.z);
@@ -111,7 +107,6 @@ public class SmallWaves : MonoBehaviour
 
         Vector4 low = default, high = default;
         for (int i = 0; i < 3; i++) (low[i], high[i]) = Band(i);
-        // Equal slope in every octave: the whole comes to 1 over all the small waves.
         float norm = 1f / (2f * Mathf.PI * Mathf.Log(high[2] / low[0]));
         compute.SetVector(SizesId, new Vector4(Sizes[0], Sizes[1], Sizes[2], 0f));
         compute.SetVector(KLowId, low);
@@ -145,21 +140,16 @@ public class SmallWaves : MonoBehaviour
             Shader.SetGlobalTexture(SquareIds[i], squares[i]);
         }
 
-        // Where the sea's mesh is within each square's repeat, worked out in double precision: the
-        // shader lays the squares from the mesh's own middle, so they stay sharp far from the world's.
         var at = sea.Origin;
         Vector2 Shift(int i) => new((float)(Mod(at.x, Sizes[i]) / Sizes[i]), (float)(Mod(at.z, Sizes[i]) / Sizes[i]));
         Vector2 s0 = Shift(0), s1 = Shift(1), s2 = Shift(2);
         Shader.SetGlobalVector(ShiftAId, new Vector4(s0.x, s0.y, s1.x, s1.y));
         Shader.SetGlobalVector(ShiftBId, new Vector4(s2.x, s2.y, 0f, 0f));
         Shader.SetGlobalVector(SmallSizeId, new Vector4(Sizes[0], Sizes[1], Sizes[2], 1f));
-        // How many octaves of wavelength each square holds (its share of the slopes, and how many
-        // halvings of its texture it takes to lose them all).
         Shader.SetGlobalVector(OctavesId, new Vector4(Mathf.Log(high[0] / low[0], 2f), Mathf.Log(high[1] / low[1], 2f), Mathf.Log(high[2] / low[2], 2f), Mathf.Log(high[2] / low[0], 2f)));
     }
 
     static double Mod(double a, double b) => a - System.Math.Floor(a / b) * b;
 
-    /// <summary>A square's texture (rg the slope, b the height, a the squeeze), for checks.</summary>
     public RenderTexture Square(int i) => squares[i];
 }

@@ -48,7 +48,7 @@ public sealed class SiteType
     public string[] biomes = System.Array.Empty<string>();
     public SiteSize smallest = SiteSize.Tiny;
     public float weight = 1f;
-    public bool lure = true;
+    public bool lure = true, peopled;
     public SiteWork work;
     public Vector2Int mouths;
 
@@ -80,6 +80,8 @@ public enum SiteSize
     Small,
     Medium,
     Large,
+    Broad,
+    Vast,
 }
 
 public static class SiteTypes
@@ -93,13 +95,15 @@ public static class SiteTypes
     static SiteType Great(string id, string name, SiteKind kind, SiteNeed need, float radius, int roomsFrom, int roomsTo, int levelsFrom, int levelsTo, string gives, string[] parts, string[] maybeParts, SiteSize smallest, params string[] biomes) =>
         new SiteType { id = id, name = name, tier = SiteTier.Great, kind = kind, need = need, radius = radius, rooms = new Vector2Int(roomsFrom, roomsTo), levels = new Vector2Int(levelsFrom, levelsTo), gives = gives, parts = parts, maybeParts = maybeParts, smallest = smallest, biomes = biomes };
 
+    public const string Spring = "spring";
+
     public static readonly SiteType[] All =
     {
         Minor("shrine", "a shrine on a hill", SiteKind.Sacred, SiteNeed.Summit, "a view to chart from; an offering asked"),
         Minor("forestshrine", "a shrine in the trees", SiteKind.Sacred, SiteNeed.Inland, "a carved verse, sometimes"),
         Minor("cairn", "a lookout cairn", SiteKind.Lookout, SiteNeed.Summit, "bearings to the next islands"),
         Minor("stone", "a standing stone", SiteKind.Sacred, SiteNeed.Slope, "a line to the solstice sun"),
-        Minor("spring", "a fresh spring", SiteKind.Wonder, SiteNeed.Inland, "water for the crossing"),
+        Minor(Spring, "a fresh spring", SiteKind.Wonder, SiteNeed.Inland, "water for the crossing"),
         Minor("hermit", "a hermit's hut", SiteKind.Settlement, SiteNeed.Inland, "a story, an ask, a trade"),
         Minor("petroglyph", "a carved rock", SiteKind.Sacred, SiteNeed.Cliff, "a clue to a verse"),
         Minor("beachwreck", "a wreck on the beach", SiteKind.Wreck, SiteNeed.Shore, "salvage, a name to look up"),
@@ -151,7 +155,7 @@ public static class SiteTypes
         Major("spore", "a spore-hall", SiteKind.Wonder, SiteNeed.Inland, 24f, 2, 3, "lantern caps; the stalker's den", "fungus"),
         Major("icehall", "an ice-carved hall", SiteKind.Underground, SiteNeed.Cliff, 20f, 2, 3, "frozen stores; a frozen crew", "ice"),
 
-        Great("city", "a city with a port", SiteKind.Settlement, SiteNeed.Landing, 150f, 4, 12, 1, 2, "many asks, stalls, hirelings, a shipwright; the region's news",
+        Great("city", "a city with a port", SiteKind.Settlement, SiteNeed.Landing, CityPlans.Radius, 4, 12, 1, 2, "many asks, stalls, hirelings, a shipwright; the region's news",
             new[] { "port", "commercial quarter", "residential quarter", "industrial quarter" }, new[] { "old town", "temple quarter", "shipyards", "market square", "gardens", "citadel" }, SiteSize.Medium),
         Great("markettown", "a market town amid its fields", SiteKind.Settlement, SiteNeed.Flat, 110f, 6, 14, 1, 2, "the fair, stalls of every good, farmers to hire, the harvest festival",
             new[] { "market square", "inn", "mill", "fields" }, new[] { "fairground", "temple", "tannery", "brewery", "wool hall" }, SiteSize.Medium, "downs"),
@@ -216,6 +220,8 @@ public static class SiteTypes
         foreach (var id in new[] { "cavenetwork", "crystalcavern" }) Find(id).mouths = new Vector2Int(2, 4);
         foreach (var id in new[] { "cave", "mine", "icehall", "seacave" }) Find(id).mouths = new Vector2Int(1, 1);
         foreach (var id in new[] { "cairn", "stone", "tidepool", "camp", "beacon", "weir", "midden", "boatshed", "well", "saltcairn" }) Find(id).lure = false;
+        foreach (var t in All) t.peopled = t.kind == SiteKind.Settlement;
+        foreach (var id in new[] { "windmill", "lighthouse", "monastery", "observatory", "temple", "library", "sheepfold", "glasscathedral" }) Find(id).peopled = true;
     }
 
     public static SiteType Find(string id)

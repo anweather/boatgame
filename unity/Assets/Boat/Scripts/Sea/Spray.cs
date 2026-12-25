@@ -6,8 +6,12 @@ using UnityEngine;
 // two particle systems, for looks only (and a splash in the wake where a bow lands).
 //
 // Where each speck starts is a fixed scatter (no dice, D2), and nothing here moves a boat.
-public class Spray : MonoBehaviour
+public class Spray : MonoBehaviour, ISprayDrawn
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public Shader shader;
     [Tooltip("The wind strength at which crests start to throw spray, and how many crests are looked at a frame in a gale.")]
     public float crestsFrom = 2.4f;
@@ -33,17 +37,16 @@ public class Spray : MonoBehaviour
 
     ParticleSystem spray, rain, sheets, drift, torn, mist;
     Material material, driftMaterial, rainMaterial, sheetMaterial, tornMaterial, mistMaterial;
-    float tornShare;
-    List<Hull> hulls = new();
-    readonly Dictionary<Hull, Rigidbody> bodies = new();
-    readonly Dictionary<Hull, bool> under = new();
-    readonly Dictionary<Hull, Boat> boats = new();
-    Vector3[] lookAt, lookFlow;
-    float[] lookHeight;
-    readonly Dictionary<Hull, float> landed = new();
-    readonly Dictionary<Hull, bool> awash = new();
-    float nextLook, rainOwed, bowOwed, sheetOwed;
-    uint scatter = 2463534242u;
+    readonly SprayFlecks flecks = new();
+    IReadOnlyList<ISeaHull> hulls = new List<ISeaHull>();
+    readonly Dictionary<ISeaHull, Rigidbody> bodies = new();
+    readonly Dictionary<ISeaHull, bool> under = new();
+    readonly Dictionary<ISeaHull, float> landed = new();
+    readonly Dictionary<ISeaHull, bool> awash = new();
+    float nextLook, bowOwed;
+    bool laid;
+    double laidNow;
+    Vector3 laidEye;
 
     void OnEnable()
     {
@@ -56,7 +59,9 @@ public class Spray : MonoBehaviour
         tornMaterial.SetVector(NearFadeId, new Vector4(sprayClear, sprayFull, 0f, 0f));
         rainMaterial = Falling(rainClear, 1f);
         sheetMaterial = Falling(sheetClear, sheetFull);
+        flecks.tornNear = FoamTorn.Strength(CommandLine.Given) > 0f;
         spray = Make("Spray", 5000, false);
+        if (flecks.tornNear) Torn(spray);
         rain = Make("Rain", 8000, true, rainMaterial);
         Parallel(rain);
         drift = Make("Spindrift", 6000, true, driftMaterial);
@@ -70,19 +75,19 @@ public class Spray : MonoBehaviour
         tornMain.gravityModifier = 0.7f;
         Fades(torn);
         mistMaterial = new Material(shader) { hideFlags = HideFlags.DontSave };
-        mistMaterial.EnableKeyword("_MIST");
+        mistMaterial.EnableKeyword(flecks.tornNear ? "_TORN" : "_MIST");
         mistMaterial.SetVector(NearFadeId, new Vector4(mistFrom * 0.75f, mistFrom * 0.5f, 0f, 0f));
         mist = Make("Crest mist", 6000, true, mistMaterial);
         var mistDraw = mist.GetComponent<ParticleSystemRenderer>();
         mistDraw.velocityScale = 0.25f;
         mistDraw.lengthScale = 1.2f;
+        if (flecks.tornNear) mistDraw.SetActiveVertexStreams(TornStreams);
         var mistMain = mist.main;
         mistMain.gravityModifier = 0.03f;
         Fades(mist);
         var mistGrows = mist.sizeOverLifetime;
         mistGrows.enabled = true;
         mistGrows.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.5f, 1f, 1.6f));
-        // Sheets of rain: tall soft veils that sweep by on the gusts.
         sheets = Make("Rain sheets", 600, true, sheetMaterial);
         Parallel(sheets);
     }
@@ -93,6 +98,27 @@ public class Spray : MonoBehaviour
         ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Color, ParticleSystemVertexStream.UV,
         ParticleSystemVertexStream.Center, ParticleSystemVertexStream.SizeX,
     };
+
+    static readonly List<ParticleSystemVertexStream> TornStreams = new()
+    {
+        ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Color, ParticleSystemVertexStream.UV,
+        ParticleSystemVertexStream.StableRandomX, ParticleSystemVertexStream.AgePercent,
+    };
+
+    void Torn(ParticleSystem ps)
+    {
+        material.EnableKeyword("_TORN");
+        material.SetVector(NearFadeId, new Vector4(SprayTorn.PuffClear, SprayTorn.PuffFull, 0f, 0f));
+        var draw = ps.GetComponent<ParticleSystemRenderer>();
+        draw.renderMode = ParticleSystemRenderMode.Stretch;
+        draw.velocityScale = SprayTorn.PuffStretch;
+        draw.lengthScale = 1f;
+        draw.SetActiveVertexStreams(TornStreams);
+        var main = ps.main;
+        main.gravityModifier = SprayTorn.PuffFalls;
+        var grows = ps.sizeOverLifetime;
+        grows.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, SprayTorn.PuffFrom, 1f, SprayTorn.PuffTo));
+    }
 
     Material Falling(float clear, float full)
     {
@@ -157,14 +183,12 @@ public class Spray : MonoBehaviour
         draw.receiveShadows = false;
         if (streaks)
         {
-            // A drop is drawn as a streak along its fall.
             draw.renderMode = ParticleSystemRenderMode.Stretch;
             draw.velocityScale = 0.05f;
             draw.lengthScale = 1f;
         }
         else
         {
-            // Spray spreads and thins as it flies.
             Fades(ps);
             var grow = ps.sizeOverLifetime;
             grow.enabled = true;
@@ -174,110 +198,125 @@ public class Spray : MonoBehaviour
         return ps;
     }
 
-    // The next number of a fixed scatter, 0 to 1.
-    float Next()
-    {
-        scatter ^= scatter << 13;
-        scatter ^= scatter >> 17;
-        scatter ^= scatter << 5;
-        return (scatter >> 8) / 16777216f;
-    }
+    float Next() => flecks.Next();
 
-    void Speck(ParticleSystem ps, Vector3 at, Vector3 velocity, float life, float size, float alpha)
+    void ISprayDrawn.Emit(int system, Vector3 at, Vector3 velocity, float life, float size, float alpha, float rotation)
     {
-        ps.Emit(new ParticleSystem.EmitParams
+        var ps = system switch
+        {
+            SprayFlecks.Drops => rain,
+            SprayFlecks.Sheets => sheets,
+            SprayFlecks.Drift => drift,
+            SprayFlecks.Torn => torn,
+            SprayFlecks.Mist => mist,
+            _ => spray,
+        };
+        var speck = new ParticleSystem.EmitParams
         {
             position = at, velocity = velocity, startLifetime = life, startSize = size,
             startColor = new Color(1f, 1f, 1f, alpha),
-        }, 1);
+        };
+        if (laid) speck.randomSeed = SprayScatter.StillScatter(life, at);
+        ps.Emit(speck, 1);
     }
 
-    void Thrown(Vector3 at, Vector3 velocity, float life, float size, float alpha)
+    void Thrown(Vector3 at, Vector3 velocity, float life, float size, float alpha) => flecks.Thrown(this, at, velocity, life, size, alpha);
+
+    public static Vector3 RainFall(Vector3 wind, float strength) => SprayFlecks.RainFall(wind, strength);
+
+    void Tune()
     {
-        if (tornShare > 0f && Next() < tornShare) Speck(torn, at, velocity, life * 0.7f, Mathf.Clamp(size * 0.2f, 0.06f, 0.22f), alpha);
-        else Speck(spray, at, velocity, life, size, alpha);
+        flecks.crestsFrom = crestsFrom;
+        flecks.crestsLooked = crestsLooked;
+        flecks.reach = reach;
+        flecks.tearsFrom = tearsFrom;
+        flecks.tearsAll = tearsAll;
+        flecks.mistFrom = mistFrom;
+        flecks.mistAll = mistAll;
     }
-
-    public static Vector3 RainFall(Vector3 wind, float strength) => Vector3.down * 11f + wind * Mathf.Lerp(0.55f, 1f, Mathf.Clamp01((strength - 4f) / 1.4f));
 
     void Update()
     {
         using var cost = Cost.Of("Spray.Update");
-        var sea = Sea.Instance;
+        var sea = theSea.InScene;
         var cam = Camera.main;
         if (spray == null || sea == null || cam == null) return;
+        Tune();
         if (GameClock.Reached(nextLook))
         {
             nextLook = GameClock.Next(1f);
-            hulls = Every<Hull>.All;
+            hulls = SeaFaces.HullsHere;
+        }
+        var eye = cam.transform.position;
+        if (SprayClouds.Still)
+        {
+            if (!laid || System.Math.Abs(laidNow - GameClock.Now) > SprayClouds.StillMoves || (laidEye - eye).sqrMagnitude > SprayClouds.StillMoves * SprayClouds.StillMoves) LayStill(sea, eye);
+            return;
+        }
+        if (laid)
+        {
+            laid = false;
+            flecks.LaidFrom(0u);
+            foreach (var ps in Systems) ps.Play();
         }
         float dt = GameClock.StepAtMost(0.05f);
         if (dt <= 0f) return;
-        var wind = sea.WindAt(cam.transform.position);
+        Step(sea, eye, dt);
+    }
+
+    ParticleSystem[] Systems => new[] { spray, rain, sheets, drift, torn, mist };
+
+    public int Specks
+    {
+        get
+        {
+            int n = 0;
+            foreach (var ps in Systems) if (ps != null) n += ps.particleCount;
+            return n;
+        }
+    }
+
+    public void LayStill(Sea sea, Vector3 eye)
+    {
+        laid = true;
+        laidNow = GameClock.Now;
+        laidEye = eye;
+        uint scatter = SprayClouds.StillScatter(System.Math.Round(laidNow), Vector3Int.RoundToInt(eye));
+        foreach (var ps in Systems) SprayClouds.FromTheStart(ps, scatter);
+        bowOwed = 0f;
+        flecks.Forget();
+        under.Clear();
+        awash.Clear();
+        landed.Clear();
+        Tune();
+        flecks.scatter = new SprayScatter(scatter);
+        flecks.LaidFrom(scatter);
+        for (int i = 0; i < SprayClouds.StillSteps; i++)
+        {
+            Step(sea, eye, SprayClouds.StillStep);
+            foreach (var ps in Systems) ps.Simulate(SprayClouds.StillStep, true, false, false);
+        }
+        foreach (var ps in Systems) ps.Pause(true);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SPRAY specks laid still at {0:0.000} s from ({1:0.00}, {2:0.00}, {3:0.00}): {4}", laidNow, eye.x, eye.y, eye.z, Specks));
+    }
+
+    void Step(Sea sea, Vector3 eye, float dt)
+    {
+        var wind = sea.WindAt(eye);
         float strength = sea.weather.windStrength, hs = sea.Waves.SignificantHeight;
-        var eye = cam.transform.position;
 
-        // The crests: the higher and the harder it blows, the more of them tear. Spray leaves a crest
-        // with the water's own motion and is carried off down the wind.
-        float tearing = Mathf.Clamp01((strength * sea.Gust(cam.transform.position) - crestsFrom) / (4f - crestsFrom));
-        float spindrift = Mathf.Clamp01((strength - 4f) / 1.4f);
-        tornShare = Mathf.Clamp01((strength - tearsFrom) / tearsAll);
-        int looks = Mathf.RoundToInt(crestsLooked * tearing * (1f + 2f * spindrift) * dt * 60f);
-        // (The sea at every place looked at, all at once: SeaSampler.)
-        if (lookAt == null || lookAt.Length < looks)
-        {
-            lookAt = new Vector3[Mathf.Max(looks, 128)];
-            lookHeight = new float[lookAt.Length];
-            lookFlow = new Vector3[lookAt.Length];
-        }
-        for (int i = 0; i < looks; i++)
-        {
-            float a = Next() * Mathf.PI * 2f, r = Mathf.Sqrt(Next()) * reach;
-            lookAt[i] = new Vector3(eye.x + Mathf.Cos(a) * r, 0f, eye.z + Mathf.Sin(a) * r);
-        }
-        if (looks > 0) sea.SampleMany(lookAt, looks, lookHeight, lookFlow);
-        for (int i = 0; i < looks; i++)
-        {
-            var at = lookAt[i];
-            float h = lookHeight[i] - sea.UndrawnHeight(at);
-            var water = lookFlow[i];
-            if (h - sea.level < hs * (0.5f - 0.2f * tearing)) continue;
-            at.y = h + 0.1f;
-            float far = new Vector2(at.x - eye.x, at.z - eye.z).magnitude;
-            if (Next() < Mathf.InverseLerp(mistFrom, mistAll, far))
-            {
-                int wisps = 1 + Mathf.RoundToInt((tearing + spindrift) * 1.5f * Next());
-                for (int k = 0; k < wisps; k++)
-                    Speck(mist, at + new Vector3((Next() - 0.5f) * 3f, Next() * 0.3f, (Next() - 0.5f) * 3f),
-                        water * 0.4f + wind * (0.55f + 0.35f * Next()) + Vector3.up * (0.3f + 0.7f * Next()),
-                        1.4f + 1.4f * Next(), 0.7f + 1.1f * Next(), 0.07f + 0.07f * Next());
-                continue;
-            }
-            int specks = 1 + Mathf.RoundToInt(tearing * 2f * Next());
-            for (int k = 0; k < specks; k++)
-                Thrown(at + new Vector3(Next() - 0.5f, Next() * 0.3f, Next() - 0.5f) * 1.5f,
-                    water * 0.5f + wind * (0.3f + 0.35f * Next()) + Vector3.up * (0.8f + 2.2f * Next()),
-                    0.9f + 1.1f * Next(), (0.8f + 1.8f * Next()) * (1f - 0.6f * spindrift), 0.4f + 0.3f * Next());
-            int torn = Mathf.RoundToInt(spindrift * (2f + 5f * Next()));
-            for (int k = 0; k < torn; k++)
-                Speck(drift, at + new Vector3((Next() - 0.5f) * 2.5f, Next() * 0.25f, (Next() - 0.5f) * 2.5f),
-                    water * 0.3f + wind * (0.7f + 0.3f * Next()) + Vector3.up * (0.3f + 0.9f * Next()),
-                    0.5f + 0.8f * Next(), 0.1f + 0.18f * Next(), 0.3f + 0.3f * Next());
-        }
+        flecks.Crests(sea, this, sea.level, eye, wind, strength, hs, dt);
 
-        // The bows: a burst where one comes down into the water or meets a wave fast, and a steady
-        // feather off it at speed.
         bowOwed += dt;
-        foreach (var hull in hulls)
+        AskForHulls(sea, eye);
+        for (int n = 0; n < hulls.Count; n++)
         {
-            if (hull == null || !hull.isActiveAndEnabled || hull.hullMesh == null) continue;
-            if (!bodies.TryGetValue(hull, out var body)) bodies[hull] = body = hull.GetComponentInParent<Rigidbody>();
+            var hull = hulls[n];
+            if (SeaFaces.Gone(hull) || !hull.isActiveAndEnabled || hull.Shape == null) continue;
+            if (!bodies.TryGetValue(hull, out var body)) bodies[hull] = body = hull.transform.GetComponentInParent<Rigidbody>();
             if (body == null) continue;
-            var b = hull.hullMesh.bounds;
-            // A hull landing hard off a crest throws a sheet out from both its sides; a motor throws
-            // a tail up astern.
-            if (!boats.TryGetValue(hull, out var boat)) boats[hull] = boat = hull.GetComponent<Boat>();
-            if (boat != null && (hull.transform.position - eye).sqrMagnitude < 200f * 200f)
+            var b = hull.Shape.bounds;
+            if (hull.IsBoat && (hull.transform.position - eye).sqrMagnitude < 200f * 200f)
             {
                 landed.TryGetValue(hull, out float last);
                 float slam = hull.Slam / (body.mass * 9.81f);
@@ -299,12 +338,12 @@ public class Spray : MonoBehaviour
                     }
                     Wake.Splash(mid, 0.4f + b.size.x * 0.35f, Mathf.Min(0.12f + 0.05f * slam, 0.4f));
                 }
-                var motor = boat.Motor;
-                if (motor != null && motor.InWater && Mathf.Abs(motor.throttle) > 0.2f && bowOwed >= 0.03f)
+                float thrust = hull.Thrust;
+                if (Mathf.Abs(thrust) > 0.2f && bowOwed >= 0.03f)
                 {
                     var stern = hull.transform.TransformPoint(new Vector3(0f, 0f, b.min.z - 0.2f));
                     stern.y = sea.HeightAt(stern) + 0.05f;
-                    float pushing = Mathf.Abs(motor.throttle), astern = Mathf.Sign(motor.throttle);
+                    float pushing = Mathf.Abs(thrust), astern = Mathf.Sign(thrust);
                     int thrown = Mathf.Clamp(Mathf.RoundToInt(pushing * 4f), 1, 4);
                     for (int k = 0; k < thrown; k++)
                         Thrown(stern + hull.transform.right * ((Next() - 0.5f) * 0.3f),
@@ -312,10 +351,9 @@ public class Spray : MonoBehaviour
                             0.4f + 0.5f * Next(), 0.25f + 0.45f * Next(), 0.4f + 0.3f * Next());
                 }
             }
-            Awash(hull, body, b, sea, wind, eye);
-            var bow = hull.transform.TransformPoint(new Vector3(0f, b.min.y + b.size.y * 0.55f, b.max.z * 0.94f));
-            if ((bow - eye).sqrMagnitude > 200f * 200f) continue;
-            var (h, water) = sea.Sample(bow);
+            if (deckOf[n] >= 0) Awash(hull, b, hullPlaces[deckOf[n]], hullHeights[deckOf[n]], hullFlows[deckOf[n]], wind);
+            if (bowOf[n] < 0) continue;
+            var (bow, h, water) = (hullPlaces[bowOf[n]], hullHeights[bowOf[n]], hullFlows[bowOf[n]]);
             bool isUnder = h > bow.y;
             under.TryGetValue(hull, out bool was);
             under[hull] = isUnder;
@@ -352,38 +390,52 @@ public class Spray : MonoBehaviour
         }
         if (bowOwed >= 0.03f) bowOwed = 0f;
 
-        // Rain round the view: slanting down the wind.
-        var sky = Sky.Instance;
-        float falling = sky != null ? Mathf.Max(sky.Here.Rain, sky.Here.rainSheet) : 0f;
-        // Heavier in a gust, thinner in a lull: the rain comes in sheets.
-        float gusting = sea.Gust(eye);
-        falling *= Mathf.Clamp(1f + (gusting - 1f) * 1.6f, 0.3f, 2.2f);
-        rainOwed += falling * rainDrops * dt;
-        int drops = Mathf.Min((int)rainOwed, 400);
-        rainOwed -= drops;
+        var sky = theSky;
+        float falling = SprayFlecks.Falling(sky.Here ? Mathf.Max(sky.WeatherHere.Rain, sky.WeatherHere.rainSheet) : 0f, sea.Gust(eye));
         var fall = RainFall(wind, strength);
         rainMaterial.SetVector(FallId, new Vector4(fall.x, fall.y, fall.z, rainStreak));
         sheetMaterial.SetVector(FallId, new Vector4(fall.x, fall.y, fall.z, sheetStreak * 0.9f));
-        for (int i = 0; i < drops; i++)
-        {
-            var at = eye + new Vector3((Next() - 0.5f) * 44f, 4f + Next() * 12f, (Next() - 0.5f) * 44f) - fall * 0.4f;
-            Speck(rain, at, fall, 1.5f, 0.035f + 0.03f * Next(), 0.4f + 0.25f * Next());
-        }
-        sheetOwed += Mathf.Max(0f, falling - 0.4f) * 70f * dt;
-        while (sheetOwed >= 1f)
-        {
-            sheetOwed -= 1f;
-            float a = Next() * Mathf.PI * 2f, r = 12f + Next() * 70f;
-            var at = eye + new Vector3(Mathf.Cos(a) * r, 6f + Next() * 10f, Mathf.Sin(a) * r) - fall * 0.5f;
-            Speck(sheets, at, fall * 0.9f, 2.2f, 2.5f + 4f * Next(), 0.05f + 0.06f * Next());
-        }
+        flecks.Rain(this, eye, fall, falling, rainDrops, dt);
     }
 
-    void Awash(Hull hull, Rigidbody body, Bounds b, Sea sea, Vector3 wind, Vector3 eye)
+    Vector3[] hullPlaces = new Vector3[0], hullFlows = new Vector3[0];
+    float[] hullHeights = new float[0];
+    readonly SeaApart apart = new();
+    int[] deckOf = new int[0], bowOf = new int[0];
+
+    void AskForHulls(Sea sea, Vector3 eye)
     {
-        if ((hull.transform.position - eye).sqrMagnitude > 60f * 60f) return;
-        var deck = hull.transform.TransformPoint(new Vector3(b.center.x, b.max.y, b.center.z));
-        var (h, water) = sea.Sample(deck);
+        if (bowOf.Length < hulls.Count)
+        {
+            int room = Mathf.NextPowerOfTwo(hulls.Count);
+            bowOf = new int[room];
+            deckOf = new int[room];
+            hullPlaces = new Vector3[room * 2];
+            hullFlows = new Vector3[room * 2];
+            hullHeights = new float[room * 2];
+        }
+        int asked = 0;
+        for (int n = 0; n < hulls.Count; n++)
+        {
+            var hull = hulls[n];
+            deckOf[n] = bowOf[n] = -1;
+            if (SeaFaces.Gone(hull) || !hull.isActiveAndEnabled || hull.Shape == null) continue;
+            var b = hull.Shape.bounds;
+            var bow = hull.transform.TransformPoint(new Vector3(0f, b.min.y + b.size.y * 0.55f, b.max.z * 0.94f));
+            if ((hull.transform.position - eye).sqrMagnitude <= 60f * 60f)
+            {
+                hullPlaces[asked] = hull.transform.TransformPoint(new Vector3(b.center.x, b.max.y, b.center.z));
+                deckOf[n] = asked++;
+            }
+            if ((bow - eye).sqrMagnitude > 200f * 200f) continue;
+            hullPlaces[asked] = bow;
+            bowOf[n] = asked++;
+        }
+        if (asked > 0) apart.Ask(sea, hullPlaces, asked, hullHeights, hullFlows);
+    }
+
+    void Awash(ISeaHull hull, Bounds b, Vector3 deck, float h, Vector3 water, Vector3 wind)
+    {
         bool over = h > deck.y + 0.15f;
         awash.TryGetValue(hull, out bool was);
         awash[hull] = over;

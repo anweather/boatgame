@@ -4,6 +4,32 @@ using UnityEngine;
 
 public static class WorldDeeds
 {
+    public const int HourRows = 500, StormRows = 600;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void PlaceRows()
+    {
+        MenuRows.Place(HourRows, true, add =>
+        {
+            if (!SkyInScene.Handed.Here) return;
+            foreach (var (name, hour) in SwitchPlan.Hours)
+            {
+                float to = hour;
+                add("Time: " + name, () => Do(Deed.TimeTo, to, default));
+            }
+        });
+        MenuRows.Place(StormRows, true, add =>
+        {
+            var cam = Camera.main;
+            if (cam == null || !SkyInScene.Handed.Here) return;
+            var here = World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z));
+            add("A storm in 10 minutes", () => Do(Deed.Storm, 0f, here));
+            add("Send the storm on", () => Do(Deed.Calm, 0f, here));
+        });
+    }
+
+    static readonly ISky theSky = SkyInScene.Handed;
+
     public enum Deed { Gong, TimeTo, Storm, Calm }
 
     public static void Do(Deed deed, float hour, Vector2 place)
@@ -18,7 +44,7 @@ public static class WorldDeeds
 
     public static bool Here(Deed deed, float hour, Vector2 place)
     {
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         if (sky == null) return false;
         var inv = CultureInfo.InvariantCulture;
         switch (deed)

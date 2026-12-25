@@ -1,4 +1,4 @@
-# The glass sea's reflection measured (B74): on a picture taken level with the horizon (tools/measure/sea/glass.mjs --reflect), python tools/measure/sea/reflect.py bands <png> <vfov> | below <png> <vfov> | stars <png> <vfov> <from> <to> [threshold]; on a film (tools/measure/sea/calm.mjs --film), python tools/measure/sea/reflect.py flash <folder> <the horizon's height from the top, 0 to 1> [flipped]: the whole sea's brightness frame to frame
+# The glass sea's reflection measured (B74): on a picture taken level with the horizon (tools/measure/sea/glass.mjs --reflect), python tools/measure/sea/reflect.py bands <png> <vfov> | below <png> <vfov> | stars <png> <vfov> <from> <to> [threshold] | dashes <png> <vfov> | sides <png> <vfov> <from> <to> [threshold]; on a film (tools/measure/sea/calm.mjs --film), python tools/measure/sea/reflect.py flash <folder> <the horizon's height from the top, 0 to 1> [flipped]: the whole sea's brightness frame to frame
 import sys
 from PIL import Image, ImageChops, ImageFilter
 import math
@@ -70,6 +70,32 @@ def stars(path, vfov, lo, hi, threshold):
     return [f'stars {lo} to {hi} deg up: {sky}; in the water {lo} to {hi} deg down: {sea}; water / sky {sea / max(sky, 1):.2f}']
 
 
+def dashes(path, vfov):
+    im = Image.open(path).convert('L')
+    w, h = im.size
+    top, bottom = row_at(-0.15, h, vfov), row_at(-2.0, h, vfov)
+    px = im.load()
+    count = 0
+    for y in range(top, bottom):
+        row = [px[x, y] for x in range(w)]
+        for x in range(15, w - 15):
+            near = sorted(row[x - 15:x + 16])[15]
+            if near >= 8 and row[x] < 0.75 * near and px[x, y - 2] > row[x] + 4 and px[x, y + 2] > row[x] + 4:
+                count += 1
+    return [f'dark dashes 0.15 to 2 deg under the horizon: {count} pixels ({count / (w * (bottom - top)) * 1000:.2f} a thousand)']
+
+
+def sides(path, vfov, lo, hi, threshold):
+    im = Image.open(path).convert('L')
+    w, h = im.size
+    out = {'sides': [0, 0], 'middle': [0, 0]}
+    for name, box in (('sides', (0, w // 4)), ('sides', (w - w // 4, w)), ('middle', (w // 4, w - w // 4))):
+        part = im.crop((box[0], 0, box[1], h))
+        out[name][0] += peaks(part, row_at(hi, h, vfov), row_at(lo, h, vfov), threshold)
+        out[name][1] += peaks(part, row_at(-lo, h, vfov), row_at(-hi, h, vfov), threshold)
+    return [f'{k}: sky {s} water {wa}' for k, (s, wa) in out.items()]
+
+
 def flash(folder, horizon, flipped):
     import glob, os
     files = sorted(glob.glob(os.path.join(folder, 'f*.jpg')))
@@ -109,6 +135,10 @@ if __name__ == '__main__':
     kind, path, vfov = sys.argv[1], sys.argv[2], float(sys.argv[3])
     if kind == 'bands':
         lines = bands(path, vfov)
+    elif kind == 'sides':
+        lines = sides(path, vfov, float(sys.argv[4]), float(sys.argv[5]), int(sys.argv[6]) if len(sys.argv) > 6 else 12)
+    elif kind == 'dashes':
+        lines = dashes(path, vfov)
     elif kind == 'below':
         lines = below(path, vfov)
     else:

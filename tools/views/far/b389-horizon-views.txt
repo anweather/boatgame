@@ -1,0 +1,9 @@
+# B389: the wavy dashes over the horizon and the combed cloud edges (the user, 2026-12-07, T154's films), before and after:
+# T154's late-afternoon pans from 10 and 20 m (15 degrees wide, turned 6 degrees a second for 60 s) and the same view held still 5 s.
+# node tools/views/views.mjs tools/views/far/b389-horizon-views.txt <folder> --game -views-saved --game 1920x1080 --size 1920x1080
+# then python tools/views/horizon_dashes.py <folder>/*-film --every 30
+# name  hour  place  yaw  pitch  fov  weather  with  near
+horizon-10m-afternoon   17    sea:1500,10   out   0   8.5   as=flown,film=60,turn=6   -   -
+horizon-20m-afternoon   17    sea:1500,20   out   0   8.5   as=flown,film=60,turn=6   -   -
+still-10m-afternoon     17    sea:1500,10   out   0   8.5   as=flown,film=5   -   -
+still-10m-midday        12    sea:1500,10   out   0   8.5   as=flown,film=5   -   -

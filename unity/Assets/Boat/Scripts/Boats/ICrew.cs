@@ -11,9 +11,7 @@ public interface ICrew
     float OarPort { get; }
     float OarStarboard { get; }
     bool Bailing { get; }
-    /// <summary>1 letting the anchor's line out, -1 hauling it in.</summary>
     float Anchoring { get; }
-    /// <summary>Where it stands on the boat's deck, in the boat's own frame (B27: its weight is there).</summary>
     Vector3 Place { get; }
     float High { get; }
 }
@@ -21,4 +19,5 @@ public interface ICrew
 public interface ICrewMember : ICrew
 {
     bool Seated { get; }
+    bool AtTheOars { get; }
 }

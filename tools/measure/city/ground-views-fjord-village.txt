@@ -1,0 +1,25 @@
+# The fjord's fishing village (C145, FjordVillage, its settlement plan drawn by QuarterPieces): boat sheds and the fish store along the
+# river's east bank at x 428 to 432, z 545 to 605; cottages crowded behind the shore lane, x 450 to 500, z 555 to 590;
+# the better houses on terraces under the east wall about (508, 655). Each view as ground-views.txt says.
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+lane              462   552    1.7    472  590   1.5        465      557
+shore             442   578    1.7    432  560   1.5        440      573
+sheds             446   612    1.7    430  592   1.5        442      606
+house-foot        462   557    1.6    459  561   0.4        464      556
+cottages          500   592    1.7    472  572   1.5        496      589
+terraces          492   628    1.7    508  655   3.0        495      632
+across            462   548    1.7    472  580   3.0        464      552
+above             465   505   50.0    465  585   0.0        465      560
+walk 440,560 452,566 462,568 472,568 482,569 492,574 498,590 502,610 505,630
+# a lived-in cottage: inside it, at its door, a strayed toy in a yard, and from the gates of three homes (things-interior --views; the figure behind each eye)
+inside         511.2  695.2  1.6   514.6  693.4  0.6    509.0  696.3
+in-door        509.5  686.3  1.6   511.5  691.4  1.0    508.8  683.9
+yard           511.6  665.8  1.6   508.1  665.5  0.4    513.9  664.8
+gate-1         509.1  685.5  1.6   511.2  691.1  1.2    508.3  683.2
+gate-2         470.5  581.7  1.6   470.5  574.5  1.2    470.7  584.2
+gate-3         473.6  579.2  1.6   472.9  585.5  1.2    474.1  576.7
+# a way through a wall: its gateway or its flight of steps (C149, the user 2026-12-10)
+gate-drystone 449.0 676.0 1.7 446.0 665.5 0.9 447.0 670.0
+steps-wall 513.6 671.7 1.6 510.8 669.6 0.4 510.8 669.6
+steps-pad 500.7 688.3 1.6 505.2 688.9 0.2 505.2 688.9

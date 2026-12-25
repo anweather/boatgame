@@ -54,7 +54,7 @@ async function shot(out, name) {
   console.log(file);
 }
 
-const height = `${raft} return raft.transform.position.y - Sea.Instance.level;`;
+const height = `${raft} return raft.transform.position.y - SeaInScene.Handed.InScene.level;`;
 
 async function waitHeight(above, seconds = 60) {
   const end = Date.now() + seconds * 1000;
@@ -80,7 +80,7 @@ async function shots(folder) {
   await toStorm();
   for (const hour of String(flag('--hours', '15,18.5')).split(',')) {
     const tag = `h${hour.replace('.', '')}`;
-    await r(`Sky.Instance.SetHour(${hour}f); ${lookOut} helm.Aboard(true); s.TestLook(() => raft.transform.position + f * 300f + UnityEngine.Vector3.up * 2f); return 1;`);
+    await r(`SkyInScene.Handed.InScene.SetHour(${hour}f); ${lookOut} helm.Aboard(true); s.TestLook(() => raft.transform.position + f * 300f + UnityEngine.Vector3.up * 2f); return 1;`);
     await editor.seconds(5);
     console.log(`crest ${(await waitHeight(3.5)).toFixed(1)} m`);
     await shot(out, `${tag}-deck-crest`);
@@ -102,12 +102,12 @@ async function film(folder, seconds) {
   mkdirSync(out, { recursive: true });
   const many = args.includes('--many'), speed = Number(flag('--speed', 1)), hour = Number(flag('--hour', 15));
   if (many) { await toSea(); await r(`${manyStorms} return 1;`); } else await toStorm();
-  await r(`Sky.Instance.SetHour(${hour}f); ${lookOut} s.TestLook(() => raft.transform.position + f * 300f + UnityEngine.Vector3.up * ${many ? 40 : 2}f); return 1;`);
+  await r(`SkyInScene.Handed.InScene.SetHour(${hour}f); ${lookOut} s.TestLook(() => raft.transform.position + f * 300f + UnityEngine.Vector3.up * ${many ? 40 : 2}f); return 1;`);
   await editor.seconds(3);
   if (speed !== 1) await r(`GameClock.Speed = ${speed}f; return 1;`);
   await r(`UnityEngine.Object.FindFirstObjectByType<FrameMeter>().Record(@"${out}", ${seconds}f, 30f); return 1;`);
   await editor.until('return !UnityEngine.Object.FindFirstObjectByType<FrameMeter>().IsRecording;', { seconds: seconds * 20 + 120, what: 'the film finished' });
-  await r('GameClock.Speed = 1f; GameClock.Ahead = 0.0; Sky.Instance.held = null; return 1;');
+  await r('GameClock.Speed = 1f; GameClock.Ahead = 0.0; SkyInScene.Handed.InScene.held = null; return 1;');
   for (const l of filmSummary(readFileSync(path.join(out, 'frames.csv'), 'utf8'))) console.log(l);
   const each = path.join(out, 'each-second');
   mkdirSync(each, { recursive: true });
@@ -129,7 +129,7 @@ async function bolt(folder) {
   await toStorm();
   for (const hour of String(flag('--hours', '15,18.5')).split(',')) {
     const tag = `h${hour.replace('.', '')}`;
-    await r(`Sky.Instance.SetHour(${hour}f); return 1;`);
+    await r(`SkyInScene.Handed.InScene.SetHour(${hour}f); return 1;`);
     await editor.seconds(3);
     const at = Number(await r('var l = UnityEngine.Object.FindFirstObjectByType<Lightning>(); return l.NextStrike(GameClock.World + 2.0);'));
     if (!(at > 0)) { console.log('no strike coming'); continue; }
@@ -160,7 +160,7 @@ async function toSea() {
 }
 
 const deck = 'new WeatherCells.Local { humidity = 0.9f, overcast = 0.6f, stratus = 0.7f }';
-const manyStorms = `var sky = Sky.Instance; var deck = ${deck};
+const manyStorms = `var sky = SkyInScene.Handed.InScene; var deck = ${deck};
 sky.held = (at, into) => { WeatherCells.Hold(sky.seed, at, deck, into); Storms.Hold(sky.seed, at, 1f, into);
 for (int i = 0; i < Storms.Count(into); i++) { var site = into.sites[i]; site.storm = 1f; site.towers = 1f; site.size = 1f; site.flash = Storms.Flash(1f, 1f, 1f); site.key = 5000 + i; into.sites[i] = site; } };`;
 
@@ -172,7 +172,7 @@ async function flashes() {
   await r(`double t0 = UnityEngine.Time.timeAsDouble; GameClock.AskSource("storm.mjs", GameClock.Rank.Measurer, () => ${clock} + (UnityEngine.Time.timeAsDouble - t0)); GameClock.Ahead = 0.0; GameClock.Speed = ${speed}f; GameClock.SetMultiplier(${times}f); Lightning.Watch(${lit}f); return 1;`);
   await editor.until(`return GameClock.World >= ${clock + seconds * speed * times};`, { seconds: seconds * 3 + 120, every: 500, what: 'the clock run on' });
   console.log(`${many ? 'twenty-five storms round the view' : 'the forced storm'}, F5 ${speed} times, Shift F5 ${times} times: ` + await r('return Lightning.Watched();'));
-  await r('GameClock.SetMultiplier(1f); GameClock.GiveUpSource("storm.mjs"); GameClock.Speed = 1f; GameClock.Ahead = 0.0; Sky.Instance.held = null; return 1;');
+  await r('GameClock.SetMultiplier(1f); GameClock.GiveUpSource("storm.mjs"); GameClock.Speed = 1f; GameClock.Ahead = 0.0; SkyInScene.Handed.InScene.held = null; return 1;');
 }
 
 const luminance = (files) => JSON.parse(execFileSync(machine.python, ['-W', 'ignore', '-c', `import sys, json
@@ -186,7 +186,7 @@ print(json.dumps(out))`, ...files], { encoding: 'utf8' }));
 
 async function glowAt(out, tag, px, pz) {
   const pct = (a, b) => `${(((b - a) / Math.max(a, 1)) * 100).toFixed(1)}%`;
-  const set = (on, sea = on) => `var cam = UnityEngine.Camera.main.transform.position; var place = new UnityEngine.Vector3(${px}f, Sky.Instance.cloudBase + 600f, ${pz}f);
+  const set = (on, sea = on) => `var cam = UnityEngine.Camera.main.transform.position; var place = new UnityEngine.Vector3(${px}f, SkyInScene.Handed.InScene.cloudBase + 600f, ${pz}f);
 float d = UnityEngine.Vector3.Distance(place, cam); float w = 1f / (1f + d * d / (4000f * 4000f)); var tint = new UnityEngine.Color(0.72f, 0.82f, 1f);
 UnityEngine.Shader.SetGlobalVector("_FlashColor", ${on ? '(UnityEngine.Vector4)(tint * 2.2f)' : 'UnityEngine.Vector4.zero'});
 UnityEngine.Shader.SetGlobalVector("_FlashPlace", new UnityEngine.Vector4(place.x, place.y, place.z, w));
@@ -223,7 +223,7 @@ async function glow(folder) {
   await toStorm();
   await r(hold);
   for (const hour of hours) {
-    await r(`Sky.noProbe = false; Sky.Instance.SetHour(${hour}f); return 1;`);
+    await r(`Sky.noProbe = false; SkyInScene.Handed.InScene.SetHour(${hour}f); return 1;`);
     await editor.seconds(3);
     await r('Sky.noProbe = true; return 1;');
     const [px, pz] = (await r(`var c = UnityEngine.Camera.main.transform.position; return (c.x + 0.8f * 3000f).ToString(${inv}) + " " + (c.z + 0.6f * 3000f).ToString(${inv});`)).split(' ');
@@ -231,21 +231,21 @@ async function glow(folder) {
   }
   await r(`${letGo} return 1;`);
   await toSea();
-  await r(`var sky = Sky.Instance; var deck = ${deck}; var c = UnityEngine.Camera.main.transform.position; var far = new UnityEngine.Vector2(c.x + 0.8f * 20000f, c.z + 0.6f * 20000f);
+  await r(`var sky = SkyInScene.Handed.InScene; var deck = ${deck}; var c = UnityEngine.Camera.main.transform.position; var far = new UnityEngine.Vector2(c.x + 0.8f * 20000f, c.z + 0.6f * 20000f);
 sky.held = (at, into) => { WeatherCells.Hold(sky.seed, at, deck, into); Storms.Hold(sky.seed, far, 1f, into); }; return 1;`);
   await editor.seconds(3);
   await r(hold);
   for (const hour of hours) {
-    await r(`Sky.noProbe = false; Sky.Instance.SetHour(${hour}f); return 1;`);
+    await r(`Sky.noProbe = false; SkyInScene.Handed.InScene.SetHour(${hour}f); return 1;`);
     await editor.seconds(3);
     await r('Sky.noProbe = true; return 1;');
-    const found = (await r(`var sys = Sky.Instance.Systems; var c = UnityEngine.Camera.main.transform.position;
+    const found = (await r(`var sys = SkyInScene.Handed.InScene.Systems; var c = UnityEngine.Camera.main.transform.position;
 for (int i = 0; i < Storms.Count(sys); i++) if (sys.sites[i].storm >= 1f) { var a = sys.sites[i].at; return a.x.ToString(${inv}) + " " + a.y.ToString(${inv}) + " " + (UnityEngine.Vector2.Distance(a, new UnityEngine.Vector2(c.x, c.z)) / 1000f).ToString("0.0", ${inv}); }
 return "none";`)).split(' ');
     if (found[0] === 'none') { console.log('no storm held in sight'); break; }
     console.log(`a storm ${found[2]} km off, ${hour}:00, a flash at its middle: ${await glowAt(out, `far-h${hour.replace('.', '')}`, found[0], found[1])}`);
   }
-  await r(`${letGo} Sky.Instance.held = null; return 1;`);
+  await r(`${letGo} SkyInScene.Handed.InScene.held = null; return 1;`);
 }
 
 try {

@@ -10,7 +10,7 @@ using UnityEngine;
 // comes through a "participant tap", a 3D AudioSource kept at their sailor's head, so Unity gives the
 // direction and the fall-off with distance (crew-build found Vivox's own positional channel gave no
 // left and right). Their Vivox id is their Unity sign-in id, which NetSailor shares, so a voice finds
-// its body. Open microphone; M mutes.
+// its body. Open microphone; M mutes, the key that says M (on a French keyboard it is not where the English one is).
 //
 // A voice carries by distance alone (B64), against whatever the sea and the weather are doing: loud
 // at arm's length, 3 dB fainter each time the distance doubles, gone past a few boat's lengths. In a
@@ -25,19 +25,14 @@ public class NetVoice : MonoBehaviour
 
     public static NetVoice Instance { get; private set; }
 
-    /// <summary>The channel this machine is in, or null.</summary>
     public string Channel { get; private set; }
     public bool Muted { get; private set; }
-    /// <summary>What went wrong last, for the panel; null when fine.</summary>
     public string Problem { get; private set; }
-    /// <summary>Other voices in the channel, and how many are playing from a body.</summary>
     public int Others { get; private set; }
     public int Placed { get; private set; }
 
-    /// <summary>How loud the voices arriving through the taps are (root mean square), for a test.</summary>
     public float HeardLevel => taps.Values.Where(t => t != null).Select(t => t.Level).DefaultIfEmpty(0f).Max();
 
-    /// <summary>For a test with no microphone to speak into: plays a recording (a 48 kHz wav) into this machine's voice.</summary>
     public void Inject(string wav)
     {
         if (Channel == null) return;
@@ -49,30 +44,38 @@ public class NetVoice : MonoBehaviour
     bool initialized, busy;
     float nextMatch;
 
-    void Awake() => Instance = this;
+    void Awake()
+    {
+        Instance = this;
+        AudioSettings.OnAudioConfigurationChanged += SpeakersChanged;
+    }
+
+    void SpeakersChanged(bool byThePlayer)
+    {
+        foreach (var p in People()) p.DestroyVivoxParticipantTap();
+        taps.Clear();
+        nextMatch = GameClock.RealFrameTime + 1f;
+    }
 
     void OnDestroy()
     {
+        AudioSettings.OnAudioConfigurationChanged -= SpeakersChanged;
         if (Instance == this) Instance = null;
     }
 
-    /// <summary>The state of it in a line, for the panel.</summary>
     public string Status
     {
         get
         {
             if (Problem != null) return Problem;
-            if (Channel == null) return "none (voices need an online session)";
-            string line = Muted ? "<b>muted</b> (M)" : "on (M mutes)";
-            var talking = taps.Values.Where(m => m != null && m.Speaking).Select(m => m.Who).ToList();
-            if (talking.Count > 0) line += " · talking: " + string.Join(", ", talking);
-            return line + $" · {Placed} of {Others} voices placed";
+            if (Channel == null) return NetWords.VoicesOffline;
+            return NetWords.Voices(Muted, taps.Values.Where(m => m != null && m.Speaking).Select(m => m.Who).ToList());
         }
     }
 
-    public static void Configure(AudioSource source, bool horn)
+    public static void Configure(AudioSource source, bool horn, float reach = Far, float full = Near)
     {
-        float near = horn ? HornNear : Near, far = horn ? HornFar : Far;
+        float near = horn ? HornNear : full, far = horn ? HornFar : reach;
         source.spatialBlend = 1f;
         source.dopplerLevel = 0f;
         source.spread = 60f;
@@ -80,7 +83,7 @@ public class NetVoice : MonoBehaviour
         source.rolloffMode = AudioRolloffMode.Custom;
         source.minDistance = near;
         source.maxDistance = far;
-        source.volume = Settings.Voices;
+        source.volume = Settings.Voices * NewSounds.Unlifted;
         source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, horn ? HornCurve() : Voices.Curve(near, far, Steep));
     }
 
@@ -90,7 +93,6 @@ public class NetVoice : MonoBehaviour
     public static float Gain(AudioSource source, float distance) =>
         distance >= source.maxDistance ? 0f : source.GetCustomCurve(AudioSourceCurveType.CustomRolloff).Evaluate(distance / source.maxDistance);
 
-    /// <summary>Signs in to Vivox (the Unity sign-in is already done) and joins the session's channel.</summary>
     public async Task Join(string sessionId)
     {
         if (Channel != null || busy) return;
@@ -114,7 +116,7 @@ public class NetVoice : MonoBehaviour
         }
         catch (Exception e)
         {
-            Problem = "no voice: " + (e.Message.Length > 100 ? e.Message.Substring(0, 100) + "..." : e.Message);
+            Problem = NetWords.VoicesFailed;
             Debug.LogWarning("NET VOICE didn't start: " + e);
         }
         finally
@@ -162,10 +164,23 @@ public class NetVoice : MonoBehaviour
     {
         using var cost = Cost.Of("NetVoice.Update");
         var kb = UnityEngine.InputSystem.Keyboard.current;
-        if (kb != null && kb.mKey.wasPressedThisFrame) ToggleMute();
-        if (Channel == null || Time.unscaledTime < nextMatch) return;
-        nextMatch = Time.unscaledTime + 0.5f;
+        if (kb != null && !MenuRows.Open && KeySayingM(kb).wasPressedThisFrame) ToggleMute();
+        if (Channel == null || GameClock.RealFrameTime < nextMatch) return;
+        nextMatch = GameClock.RealFrameTime + 0.5f;
         Match();
+    }
+
+    UnityEngine.InputSystem.Controls.KeyControl saysM;
+    string saysMOn;
+
+    UnityEngine.InputSystem.Controls.KeyControl KeySayingM(UnityEngine.InputSystem.Keyboard kb)
+    {
+        if (saysM == null || saysM.device != kb || saysMOn != kb.keyboardLayout)
+        {
+            saysMOn = kb.keyboardLayout;
+            saysM = kb.FindKeyOnCurrentKeyboardLayout("M") ?? kb.mKey;
+        }
+        return saysM;
     }
 
     public void ToggleMute()
@@ -176,13 +191,24 @@ public class NetVoice : MonoBehaviour
         else VivoxService.Instance.UnmuteInputDevice();
     }
 
-    // Puts each other voice at its player's head, once that player's sailor is here; and gives it the
-    // reach of a plain voice, or of the horn while its speaker has the horn in hand.
+    static float Reach(NetSailor ear, NetSailor speaker, out float full)
+    {
+        full = Near;
+        var boat = ear != null ? ear.Aboard : null;
+        if (boat == null) return Far;
+        bool rooms = ShipWalk.Walks(boat.design);
+        float reach = DeckVoice.Between(DeckVoice.On, boat, ear.Place, speaker.Aboard, speaker.Place, rooms);
+        full = DeckVoice.NearOf(reach, ear.Place, speaker.Place, rooms);
+        return reach;
+    }
+
     void Match()
     {
         var bodies = new Dictionary<string, NetSailor>();
+        NetSailor ear = null;
         foreach (var p in FindObjectsByType<NetSailor>(FindObjectsSortMode.None))
-            if (!p.IsOwner && p.IsSpawned && !string.IsNullOrEmpty(p.SignInId)) bodies[p.SignInId] = p;
+            if (p.IsOwner) ear = p;
+            else if (p.IsSpawned && !string.IsNullOrEmpty(p.SignInId)) bodies[p.SignInId] = p;
 
         int others = 0, placed = 0;
         foreach (var person in People().ToList())
@@ -192,7 +218,6 @@ public class NetVoice : MonoBehaviour
             taps.TryGetValue(person.PlayerId, out var meter);
             if (!bodies.TryGetValue(person.PlayerId, out var body))
             {
-                // No sailor (yet, or any more): the voice plays plainly in the channel's mix meanwhile.
                 if (meter != null)
                 {
                     person.DestroyVivoxParticipantTap();
@@ -200,19 +225,24 @@ public class NetVoice : MonoBehaviour
                 }
                 continue;
             }
+            float reach = Reach(ear, body, out float full);
             if (meter == null)
             {
                 var tap = person.CreateVivoxParticipantTap("Voice");
                 if (tap == null) continue;
-                Configure(tap.GetComponent<AudioSource>(), body.Horn);
+                Configure(tap.GetComponent<AudioSource>(), body.Horn, reach, full);
                 meter = tap.AddComponent<VoiceMeter>();
                 meter.horn = body.Horn;
+                meter.reach = reach;
+                meter.full = full;
                 taps[person.PlayerId] = meter;
             }
-            if (meter.horn != body.Horn)
+            if (meter.horn != body.Horn || meter.reach != reach || meter.full != full)
             {
                 meter.horn = body.Horn;
-                Configure(meter.GetComponent<AudioSource>(), body.Horn);
+                meter.reach = reach;
+                meter.full = full;
+                Configure(meter.GetComponent<AudioSource>(), body.Horn, reach, full);
             }
             var anchor = body.VoiceAnchor;
             if (meter.transform.parent != anchor)
@@ -221,9 +251,10 @@ public class NetVoice : MonoBehaviour
                 meter.transform.localPosition = Vector3.zero;
             }
             var heard = meter.GetComponent<AudioSource>();
-            if (heard != null && heard.volume != Settings.Voices) heard.volume = Settings.Voices;
+            float loud = Settings.Voices * NewSounds.Unlifted;
+            if (heard != null && heard.volume != loud) heard.volume = loud;
             meter.Speaking = person.SpeechDetected;
-            meter.Who = "player " + body.OwnerClientId;
+            meter.Who = NetWords.Talker(body.OwnerClientId, Unity.Netcode.NetworkManager.ServerClientId);
             placed++;
         }
         Others = others;

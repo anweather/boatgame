@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// What T86 and T85 spare a frame, counted in the open Editor's Play mode: standing still under the forest island's trees, the bytes of tree and plant places drawn a frame against those sent to the graphics card (ForestStand.DrawnBytes, UploadedBytes; before T86 every drawn byte was sent every frame); walking a beach for 10 s, how often the footprints' mesh was built (Footprints.Rebuilt; before T86 every frame while a print faded); aboard the raft at sea, the sails reshaped and skipped (Boat.SailsShaped, SailsSkipped) a frame.
+// What T86 and T85 spare a frame, counted in the open Editor's Play mode: standing still under the forest island's trees, the bytes of tree and plant places drawn a frame against those sent to the graphics card (ForestStand.DrawnBytes, UploadedBytes; before T86 every drawn byte was sent every frame); walking a beach for 10 s, how often the footprints' mesh was built (Footprints.Rebuilt; before T86 every frame while a print faded); aboard the raft at sea, the sails reshaped and skipped (BoatRig.SailsShaped, SailsSkipped) a frame.
 import * as editor from '../../lib/editor.mjs';
 
 const usage = 'node tools/measure/play/frame-work.mjs\n    a line each: "under the forest: ...", "walking the beach: ...", "aboard at sea: ..."';
 if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log(usage); process.exit(0); }
 const r = async (code) => editor.text(await editor.evaluate(code));
 const inv = 'var inv = System.Globalization.CultureInfo.InvariantCulture;';
-const counts = 'return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}|{1}|{2}|{3}|{4}|{5}", ForestStand.DrawnBytes, ForestStand.UploadedBytes, Footprints.Instance != null ? Footprints.Instance.Rebuilt : 0, Boat.SailsShaped, Boat.SailsSkipped, UnityEngine.Time.frameCount);';
+const counts = 'return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}|{1}|{2}|{3}|{4}|{5}", ForestStand.DrawnBytes, ForestStand.UploadedBytes, Footprints.Instance != null ? Footprints.Instance.Rebuilt : 0, BoatRig.SailsShaped, BoatRig.SailsSkipped, UnityEngine.Time.frameCount);';
 const read = async () => (await r(counts)).split('|').map(Number);
 const over = async (seconds) => {
   const a = await read();

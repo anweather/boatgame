@@ -1,0 +1,6 @@
+# name hour place yaw pitch fov weather with near
+# the board, the stall and their mats in play (#1560, #1564), seed 1; take them with --game -trade --game -home-village-made --game -people. The bench's pictures of the same places: docs/design/studies/1560-first-coin/pictures
+board-3m-noon 10.5 ground:133.54,321.71,1.65 344 -16 58 - - -
+board-3m-night 20.5 ground:133.54,321.71,1.65 344 -16 58 - - -
+stall-5m-noon 10.5 ground:126.46,319.83,1.65 154 -7 50 - - -
+price-1m-noon 10.5 ground:127.95,316.67,1.5 171 -35 34 - - -

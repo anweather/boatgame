@@ -1,0 +1,105 @@
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+
+// Which of somebody's own lines they say now (#1567), by plain rules and never a roll: only a line that fits the hour, the weather and what the crew has done; none twice in an evening; first something about what the crew did lately (one such line an evening from each), then the weather if it is any but fair, then the line longest unsaid, the few everybody knows coming round sooner; something said only once, only by somebody talked to on three days, and one such in a whole place an evening. One of home's or of the first landfall's own people has lines of their own; everybody else has their city's. After the great storm over home nobody says anything but what they have to say of it (Hushed). A line that fits nothing is not said, and then nothing is.
+public static class OwnWords
+{
+    public const int FreshEvenings = 3, KnownAfterDays = 3, OftenSooner = 6;
+    public const float OnceShare = 0.4f;
+    const int Salt = 5210;
+
+    static readonly ConcurrentDictionary<string[], SpokenLine[]> read = new();
+    static readonly SpokenLine[] none = { };
+
+    public static SpokenLine[] Read(string[] texts) => texts == null ? none : read.GetOrAdd(texts, t => t.Select((x, i) => SpokenLine.Read(x, i)).ToArray());
+
+    public static bool HasTheirOwn(Person p) => p.town.cast != null && PeopleLines.Of(p.town.cast, p.index) != null;
+
+    public static SpokenLine[] Of(Person p) => Read(HasTheirOwn(p) ? PeopleLines.Of(p.town.cast, p.index) : p.CityVoice?.says);
+
+    public static string KeyOf(Person p) => (p.town.cast ?? p.town.voice + "@" + p.town.place) + "/" + p.index;
+
+    public static string KeyOf(Person p, SpokenLine line) => (HasTheirOwn(p) ? KeyOf(p) : p.town.voice) + "#" + StableOf(line.words);
+
+    static string StableOf(string words)
+    {
+        ulong h = 14695981039346656037UL;
+        foreach (char c in words) h = unchecked((h ^ c) * 1099511628211UL);
+        return h.ToString("x16");
+    }
+
+    static bool Speaks(SpokenLine l, Person p) => l.SaidBy(p.age, p.job, HasTheirOwn(p));
+
+    public static string[] Hellos(Person p) => Of(p).Where(l => l.hello && Speaks(l, p)).Select(l => l.words).ToArray();
+
+    public static string[] Byes(Person p) => Of(p).Where(l => l.bye && Speaks(l, p)).Select(l => l.words).ToArray();
+
+    public static SpokenLine First(Person p, CrewLacks lacks) => lacks == CrewLacks.Nothing || p.age == AgeBand.Child ? null : System.Array.Find(Of(p), l => l.first == lacks);
+
+    public static bool May(SpokenLine l, Person p, SpokenWhen now, SpokenBook book)
+    {
+        if (l.hello || l.bye || l.OfAJob || l.first != CrewLacks.Nothing || !Speaks(l, p) || !l.Fits(now)) return false;
+        int last = book.LastSaid(KeyOf(p, l));
+        if (last == now.evening || l.once && last != SpokenBook.Never) return false;
+        foreach (var d in l.done)
+            if (!book.Has(d) || !l.since && book.Since(d, now.evening) > FreshEvenings) return false;
+        if (l.done.Count > 0) return l.since || last < l.done.Max(book.DoneOn);
+        return true;
+    }
+
+    static string OnceOf(Person p) => "once/" + (p.town.cast ?? p.town.voice);
+
+    static string DeedOf(Person p) => "deed/" + KeyOf(p);
+
+    static bool Opens(Person p, SpokenWhen now, SpokenBook book) =>
+        book.DaysTalked(KeyOf(p)) >= KnownAfterDays && book.LastSaid(OnceOf(p)) != now.evening && Seeded.Unit(p.town.seed, p.town.place * 131 + p.index, Salt, now.evening) < OnceShare;
+
+    public static bool Hushed(SpokenBook book) => book != null && book.Has(CrewWatched.Ruin);
+
+    public static SpokenLine Pick(Person p, SpokenWhen now, SpokenBook book)
+    {
+        var may = Of(p).Where(l => May(l, p, now, book)).ToList();
+        if (Hushed(book)) may.RemoveAll(l => !l.done.Contains(CrewWatched.Ruin));
+        else if (book.Has(CrewWatched.Swell) && may.Exists(l => l.done.Contains(CrewWatched.Swell))) may.RemoveAll(l => !l.done.Contains(CrewWatched.Swell));
+        var done = may.Where(l => l.done.Count > 0).ToList();
+        if (done.Count > 0 && book.LastSaid(DeedOf(p)) != now.evening) return First(done, p, now, book);
+        var rest = may.Where(l => l.done.Count == 0).ToList();
+        if (Opens(p, now, book) && rest.Exists(l => l.once)) return First(rest.Where(l => l.once), p, now, book);
+        rest.RemoveAll(l => l.once);
+        if (now.sign != TalkSign.Fair || now.after)
+        {
+            var weather = rest.Where(l => l.after ? now.after : now.sign != TalkSign.Fair && l.signs.Count == 1).ToList();
+            if (weather.Count > 0) return First(weather, p, now, book);
+        }
+        return rest.Count > 0 ? First(rest, p, now, book) : null;
+    }
+
+    static SpokenLine First(IEnumerable<SpokenLine> of, Person p, SpokenWhen now, SpokenBook book) =>
+        of.OrderBy(l => l.done.Count > 0 ? -l.done.Max(book.DoneOn) : 0)
+            .ThenBy(l => Weight(l, p, book))
+            .ThenBy(l => Seeded.Unit(p.town.seed, p.town.place * 131 + p.index, Salt + 1 + l.index, now.evening)).First();
+
+    static int Weight(SpokenLine l, Person p, SpokenBook book)
+    {
+        int last = book.LastSaid(KeyOf(p, l));
+        return last == SpokenBook.Never ? SpokenBook.Never : l.often ? last - OftenSooner : last;
+    }
+
+    public static void Said(Person p, SpokenLine l, SpokenWhen now, SpokenBook book)
+    {
+        book.Say(KeyOf(p, l), now.evening);
+        if (l.once && l.done.Count == 0) book.Say(OnceOf(p), now.evening);
+        if (l.done.Count > 0) book.Say(DeedOf(p), now.evening);
+        foreach (var g in l.gives) book.DoneFirst(g, now.evening);
+    }
+
+    public static string Words(Person p, SpokenLine l)
+    {
+        var slots = new Dictionary<string, string>();
+        var names = p.town.calls;
+        if (names != null)
+            for (int k = 0; k < names.Length; k++) slots[k.ToString()] = names[k];
+        return TalkWords.Fill(l.words, slots, false);
+    }
+}

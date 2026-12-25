@@ -1,0 +1,7 @@
+# The path kit (C172): a footpath on two of the island maker's islands made by the kit alone (seed 1, the made islands on), at eye height along it, 10 m off it and from 40 m up; node tools/views/views.mjs tools/views/near/c172-path-kit-views.txt <folder> --game -made-islands.
+# name             hour  place                       yaw   pitch  fov  weather                                    with  near
+kit-high-along     11    xyz:-697.7,57.2,-5811.9     266   -14    60   humidity=0.3,overcast=0.2,fog=0,as=flown   -     -
+kit-high-across    11    xyz:-702.7,58.4,-5820.1     350   -18    60   humidity=0.3,overcast=0.2,fog=0,as=flown   -     -
+kit-high-above     11    xyz:-680.0,95.0,-5790.0     225   -40    60   humidity=0.3,overcast=0.2,fog=0,as=flown   -     -
+kit-cay-along      11    xyz:5967.5,6.2,6020.6       153   -14    60   humidity=0.3,overcast=0.2,fog=0,as=flown   -     -
+kit-cay-above      11    xyz:5950.0,45.0,6040.0      140   -40    60   humidity=0.3,overcast=0.2,fog=0,as=flown   -     -

@@ -1,0 +1,187 @@
+# Moving discs of rain: storms on a collision course, met 15 minutes after first sight if held
+crossing 12 km; drift ways every 15 deg, wind along the drift, 7 misses across the disc; a turn every 15 deg (none within 40 deg of the wind) or standing still, held 4 to 40 min, then straight (tacking if need be) for the crossing's end; dry = never under rain at 0.5 or more; delay against the straight crossing
+
+## At the boats' speeds in a fresh wind (sailing.mjs speeds, 2026-11-30)
+boat | across km | drift m/s | decided min before | cases | dodged % | cheaply (+3 min or less) % | stood still % of dodges | delay median min | delay 90% min
+raft | 2 | 4 | 15 | 126 | 100 | 78 | 3 | 1.3 | 4.7
+raft | 2 | 4 | 10 | 126 | 100 | 70 | 3 | 1.3 | 5.2
+raft | 2 | 4 | 5 | 126 | 100 | 63 | 5 | 2.0 | 6.0
+raft | 2 | 5 | 15 | 133 | 100 | 71 | 3 | 1.4 | 5.2
+raft | 2 | 5 | 10 | 133 | 100 | 65 | 3 | 1.7 | 5.9
+raft | 2 | 5 | 5 | 133 | 100 | 57 | 0 | 2.3 | 6.5
+raft | 2 | 6 | 15 | 133 | 100 | 73 | 3 | 1.2 | 5.0
+raft | 2 | 6 | 10 | 133 | 100 | 67 | 3 | 1.7 | 6.1
+raft | 2 | 6 | 5 | 133 | 100 | 59 | 2 | 2.1 | 6.5
+raft | 4 | 4 | 15 | 126 | 100 | 48 | 3 | 3.2 | 12.6
+raft | 4 | 4 | 10 | 126 | 100 | 44 | 0 | 4.8 | 12.6
+raft | 4 | 4 | 5 | 126 | 100 | 35 | 3 | 5.9 | 14.8
+raft | 4 | 5 | 15 | 133 | 100 | 41 | 3 | 5.0 | 12.6
+raft | 4 | 5 | 10 | 133 | 100 | 39 | 3 | 5.6 | 13.2
+raft | 4 | 5 | 5 | 133 | 98 | 35 | 3 | 6.1 | 13.3
+raft | 4 | 6 | 15 | 133 | 100 | 45 | 5 | 3.4 | 12.9
+raft | 4 | 6 | 10 | 133 | 100 | 41 | 2 | 4.1 | 13.2
+raft | 4 | 6 | 5 | 133 | 96 | 36 | 2 | 6.0 | 13.8
+raft | 6 | 4 | 15 | 126 | 100 | 32 | 3 | 7.0 | 21.4
+raft | 6 | 4 | 10 | 126 | 100 | 29 | 6 | 7.4 | 20.0
+raft | 6 | 4 | 5 | 126 | 100 | 24 | 5 | 8.6 | 24.0
+raft | 6 | 5 | 15 | 133 | 100 | 27 | 3 | 7.9 | 20.0
+raft | 6 | 5 | 10 | 133 | 98 | 26 | 3 | 8.6 | 19.9
+raft | 6 | 5 | 5 | 133 | 98 | 21 | 0 | 10.6 | 20.9
+raft | 6 | 6 | 15 | 133 | 100 | 30 | 6 | 7.1 | 19.9
+raft | 6 | 6 | 10 | 133 | 99 | 27 | 3 | 8.6 | 20.7
+raft | 6 | 6 | 5 | 133 | 95 | 24 | 0 | 9.1 | 21.3
+raft | 8 | 4 | 15 | 126 | 100 | 24 | 2 | 10.3 | 30.0
+raft | 8 | 4 | 10 | 126 | 100 | 24 | 0 | 12.5 | 30.0
+raft | 8 | 4 | 5 | 126 | 100 | 21 | 3 | 13.3 | 34.5
+raft | 8 | 5 | 15 | 133 | 99 | 21 | 2 | 12.7 | 27.9
+raft | 8 | 5 | 10 | 133 | 98 | 20 | 5 | 12.5 | 27.9
+raft | 8 | 5 | 5 | 133 | 96 | 18 | 2 | 13.3 | 29.6
+raft | 8 | 6 | 15 | 133 | 99 | 21 | 3 | 12.0 | 27.6
+raft | 8 | 6 | 10 | 133 | 96 | 21 | 3 | 12.1 | 27.6
+raft | 8 | 6 | 5 | 133 | 87 | 15 | 2 | 12.9 | 30.5
+canoe | 2 | 4 | 15 | 133 | 100 | 65 | 0 | 1.6 | 5.6
+canoe | 2 | 4 | 10 | 133 | 100 | 62 | 2 | 1.8 | 5.7
+canoe | 2 | 4 | 5 | 133 | 100 | 56 | 5 | 2.5 | 7.4
+canoe | 2 | 5 | 15 | 133 | 100 | 71 | 2 | 1.2 | 5.3
+canoe | 2 | 5 | 10 | 133 | 100 | 68 | 2 | 1.4 | 6.0
+canoe | 2 | 5 | 5 | 133 | 100 | 59 | 2 | 2.1 | 6.7
+canoe | 2 | 6 | 15 | 133 | 100 | 71 | 3 | 1.2 | 5.3
+canoe | 2 | 6 | 10 | 133 | 100 | 70 | 3 | 1.4 | 6.0
+canoe | 2 | 6 | 5 | 133 | 100 | 58 | 0 | 2.1 | 6.9
+canoe | 4 | 4 | 15 | 133 | 100 | 38 | 3 | 5.1 | 14.6
+canoe | 4 | 4 | 10 | 133 | 100 | 36 | 6 | 5.4 | 15.3
+canoe | 4 | 4 | 5 | 133 | 99 | 30 | 3 | 6.4 | 15.7
+canoe | 4 | 5 | 15 | 133 | 100 | 42 | 3 | 4.1 | 13.3
+canoe | 4 | 5 | 10 | 133 | 100 | 41 | 3 | 4.4 | 13.5
+canoe | 4 | 5 | 5 | 133 | 99 | 35 | 5 | 5.9 | 14.1
+canoe | 4 | 6 | 15 | 133 | 100 | 47 | 5 | 3.2 | 12.4
+canoe | 4 | 6 | 10 | 133 | 100 | 41 | 5 | 4.4 | 13.9
+canoe | 4 | 6 | 5 | 133 | 96 | 36 | 3 | 5.5 | 14.0
+canoe | 6 | 4 | 15 | 133 | 99 | 30 | 5 | 7.7 | 24.0
+canoe | 6 | 4 | 10 | 133 | 99 | 27 | 3 | 10.1 | 23.2
+canoe | 6 | 4 | 5 | 133 | 99 | 23 | 3 | 9.9 | 25.1
+canoe | 6 | 5 | 15 | 133 | 100 | 30 | 2 | 8.3 | 21.1
+canoe | 6 | 5 | 10 | 133 | 99 | 27 | 0 | 9.2 | 21.3
+canoe | 6 | 5 | 5 | 133 | 96 | 24 | 0 | 9.5 | 22.4
+canoe | 6 | 6 | 15 | 133 | 100 | 30 | 2 | 7.5 | 21.1
+canoe | 6 | 6 | 10 | 133 | 96 | 29 | 0 | 8.7 | 21.1
+canoe | 6 | 6 | 5 | 133 | 87 | 27 | 2 | 8.6 | 20.4
+canoe | 8 | 4 | 15 | 133 | 99 | 21 | 3 | 12.6 | 31.1
+canoe | 8 | 4 | 10 | 133 | 99 | 18 | 5 | 13.4 | 33.4
+canoe | 8 | 4 | 5 | 133 | 98 | 17 | 2 | 15.2 | 35.6
+canoe | 8 | 5 | 15 | 133 | 100 | 21 | 5 | 12.0 | 28.2
+canoe | 8 | 5 | 10 | 133 | 99 | 21 | 3 | 12.4 | 28.5
+canoe | 8 | 5 | 5 | 133 | 95 | 17 | 2 | 13.2 | 32.6
+canoe | 8 | 6 | 15 | 133 | 100 | 24 | 8 | 12.0 | 28.2
+canoe | 8 | 6 | 10 | 133 | 96 | 24 | 5 | 12.0 | 28.4
+canoe | 8 | 6 | 5 | 133 | 86 | 17 | 4 | 12.0 | 31.6
+
+## Slow: the boats at 0.55 of those speeds (a light wind before the storm, or rowed)
+boat | across km | drift m/s | decided min before | cases | dodged % | cheaply (+3 min or less) % | stood still % of dodges | delay median min | delay 90% min
+raft | 2 | 4 | 15 | 133 | 100 | 55 | 2 | 2.6 | 10.0
+raft | 2 | 4 | 10 | 133 | 100 | 52 | 3 | 2.9 | 12.0
+raft | 2 | 4 | 5 | 133 | 95 | 44 | 3 | 3.7 | 11.6
+raft | 2 | 5 | 15 | 133 | 100 | 55 | 0 | 2.5 | 10.3
+raft | 2 | 5 | 10 | 133 | 100 | 50 | 0 | 3.3 | 11.6
+raft | 2 | 5 | 5 | 133 | 93 | 44 | 0 | 3.3 | 11.6
+raft | 2 | 6 | 15 | 133 | 100 | 56 | 2 | 2.6 | 11.6
+raft | 2 | 6 | 10 | 133 | 100 | 51 | 2 | 2.9 | 12.0
+raft | 2 | 6 | 5 | 133 | 92 | 44 | 2 | 3.2 | 11.0
+raft | 4 | 4 | 15 | 133 | 100 | 30 | 5 | 7.1 | 24.0
+raft | 4 | 4 | 10 | 133 | 95 | 27 | 5 | 8.6 | 21.9
+raft | 4 | 4 | 5 | 133 | 81 | 24 | 0 | 8.1 | 28.6
+raft | 4 | 5 | 15 | 133 | 100 | 35 | 3 | 8.5 | 22.2
+raft | 4 | 5 | 10 | 133 | 93 | 29 | 0 | 6.8 | 22.2
+raft | 4 | 5 | 5 | 133 | 71 | 21 | 0 | 6.5 | 21.2
+raft | 4 | 6 | 15 | 133 | 100 | 33 | 2 | 8.5 | 25.4
+raft | 4 | 6 | 10 | 133 | 92 | 29 | 0 | 6.6 | 22.2
+raft | 4 | 6 | 5 | 133 | 65 | 18 | 0 | 6.5 | 19.8
+raft | 6 | 4 | 15 | 133 | 95 | 20 | 3 | 14.7 | 33.0
+raft | 6 | 4 | 10 | 133 | 86 | 20 | 4 | 15.1 | 37.8
+raft | 6 | 4 | 5 | 133 | 71 | 17 | 0 | 8.8 | 32.2
+raft | 6 | 5 | 15 | 133 | 93 | 21 | 2 | 12.5 | 33.9
+raft | 6 | 5 | 10 | 133 | 77 | 18 | 4 | 10.0 | 31.2
+raft | 6 | 5 | 5 | 133 | 59 | 14 | 0 | 8.7 | 23.6
+raft | 6 | 6 | 15 | 133 | 92 | 23 | 3 | 9.8 | 34.1
+raft | 6 | 6 | 10 | 133 | 72 | 18 | 4 | 8.8 | 29.5
+raft | 6 | 6 | 5 | 133 | 51 | 14 | 0 | 8.5 | 22.5
+raft | 8 | 4 | 15 | 133 | 89 | 15 | 3 | 20.6 | 49.7
+raft | 8 | 4 | 10 | 133 | 81 | 11 | 2 | 20.7 | 50.8
+raft | 8 | 4 | 5 | 133 | 66 | 9 | 2 | 13.2 | 46.1
+raft | 8 | 5 | 15 | 133 | 84 | 14 | 0 | 19.3 | 46.3
+raft | 8 | 5 | 10 | 133 | 71 | 11 | 0 | 12.7 | 39.3
+raft | 8 | 5 | 5 | 133 | 53 | 9 | 0 | 12.7 | 30.2
+raft | 8 | 6 | 15 | 133 | 78 | 11 | 0 | 12.6 | 41.4
+raft | 8 | 6 | 10 | 133 | 65 | 11 | 0 | 12.7 | 32.9
+raft | 8 | 6 | 5 | 133 | 44 | 9 | 3 | 9.9 | 20.9
+canoe | 2 | 4 | 15 | 133 | 100 | 55 | 0 | 2.5 | 11.4
+canoe | 2 | 4 | 10 | 133 | 100 | 52 | 5 | 2.8 | 12.0
+canoe | 2 | 4 | 5 | 133 | 93 | 45 | 3 | 3.5 | 13.1
+canoe | 2 | 5 | 15 | 133 | 100 | 56 | 2 | 2.5 | 11.7
+canoe | 2 | 5 | 10 | 133 | 100 | 52 | 0 | 2.8 | 12.1
+canoe | 2 | 5 | 5 | 133 | 93 | 42 | 0 | 4.3 | 12.1
+canoe | 2 | 6 | 15 | 133 | 100 | 58 | 0 | 2.3 | 11.9
+canoe | 2 | 6 | 10 | 133 | 100 | 53 | 0 | 2.8 | 12.1
+canoe | 2 | 6 | 5 | 133 | 89 | 42 | 2 | 3.2 | 11.3
+canoe | 4 | 4 | 15 | 133 | 100 | 33 | 5 | 6.7 | 23.7
+canoe | 4 | 4 | 10 | 133 | 93 | 29 | 5 | 6.8 | 26.3
+canoe | 4 | 4 | 5 | 133 | 77 | 23 | 2 | 6.7 | 22.4
+canoe | 4 | 5 | 15 | 133 | 100 | 38 | 0 | 7.6 | 24.6
+canoe | 4 | 5 | 10 | 133 | 93 | 32 | 2 | 7.7 | 21.7
+canoe | 4 | 5 | 5 | 133 | 69 | 21 | 0 | 6.5 | 20.5
+canoe | 4 | 6 | 15 | 133 | 100 | 36 | 2 | 6.7 | 26.3
+canoe | 4 | 6 | 10 | 133 | 89 | 32 | 0 | 6.7 | 21.1
+canoe | 4 | 6 | 5 | 133 | 62 | 21 | 0 | 6.5 | 20.3
+canoe | 6 | 4 | 15 | 133 | 93 | 21 | 3 | 11.9 | 37.3
+canoe | 6 | 4 | 10 | 133 | 84 | 20 | 0 | 13.5 | 35.6
+canoe | 6 | 4 | 5 | 133 | 71 | 14 | 0 | 9.7 | 34.9
+canoe | 6 | 5 | 15 | 133 | 93 | 23 | 2 | 13.5 | 35.0
+canoe | 6 | 5 | 10 | 133 | 75 | 18 | 0 | 9.3 | 30.3
+canoe | 6 | 5 | 5 | 133 | 56 | 14 | 0 | 8.4 | 23.6
+canoe | 6 | 6 | 15 | 133 | 89 | 24 | 2 | 9.2 | 30.1
+canoe | 6 | 6 | 10 | 133 | 74 | 18 | 2 | 9.3 | 30.2
+canoe | 6 | 6 | 5 | 133 | 51 | 14 | 0 | 8.4 | 22.6
+canoe | 8 | 4 | 15 | 133 | 87 | 15 | 2 | 19.9 | 50.3
+canoe | 8 | 4 | 10 | 133 | 77 | 11 | 0 | 12.9 | 45.1
+canoe | 8 | 4 | 5 | 133 | 63 | 9 | 0 | 13.5 | 39.1
+canoe | 8 | 5 | 15 | 133 | 83 | 15 | 0 | 12.8 | 48.6
+canoe | 8 | 5 | 10 | 133 | 69 | 9 | 0 | 12.7 | 34.7
+canoe | 8 | 5 | 5 | 133 | 51 | 9 | 0 | 11.9 | 30.2
+canoe | 8 | 6 | 15 | 133 | 75 | 11 | 0 | 12.7 | 40.7
+canoe | 8 | 6 | 10 | 133 | 62 | 9 | 0 | 12.0 | 33.9
+canoe | 8 | 6 | 5 | 133 | 42 | 9 | 0 | 9.2 | 22.4
+
+By where the storm comes from (raft, fresh wind, 5 m/s): dodged % at 15 / 10 / 5 min (cases)
+2 km, from astern, drifting her way: 100 (35) / 100 (35) / 100 (35)
+2 km, from the beam or quarter: 100 (84) / 100 (84) / 100 (84)
+2 km, from ahead: 100 (14) / 100 (14) / 100 (14)
+4 km, from astern, drifting her way: 100 (35) / 100 (35) / 91 (35)
+4 km, from the beam or quarter: 100 (84) / 100 (84) / 100 (84)
+4 km, from ahead: 100 (14) / 100 (14) / 100 (14)
+6 km, from astern, drifting her way: 100 (35) / 91 (35) / 91 (35)
+6 km, from the beam or quarter: 100 (84) / 100 (84) / 100 (84)
+6 km, from ahead: 100 (14) / 100 (14) / 100 (14)
+8 km, from astern, drifting her way: 97 (35) / 91 (35) / 86 (35)
+8 km, from the beam or quarter: 100 (84) / 100 (84) / 100 (84)
+8 km, from ahead: 100 (14) / 100 (14) / 100 (14)
+
+# Today's storms (Storms.Gather and StormAt, the default pace, seeds 1, 2, 3, the sites within 6 km of points 50 km from home on 8 bearings, their storms over one period): 39 storms, 1 in the stormy seas left out
+Courses at 0, 60, 90 and 120 deg either side of the storm's drift (sailable ones), passing the site's middle or 2 km either side; the same turns. 'Whole crossing' must stay dry to the crossing's end; 'this storm' only for 30 min after the rain would have met her, so a later storm on another site does not count against the dodge.
+boat | dry for | decided min before | cases | dodged % | cheaply (+3 min or less) % | stood still % of dodges | delay median min | delay 90% min
+raft | whole crossing | 15 | 819 | 43 | 5 | 4 | 17.6 | 40.4
+raft | whole crossing | 10 | 819 | 35 | 4 | 2 | 16.7 | 40.9
+raft | whole crossing | 5 | 819 | 18 | 3 | 1 | 15.1 | 47.0
+canoe | whole crossing | 15 | 819 | 42 | 4 | 4 | 19.2 | 46.9
+canoe | whole crossing | 10 | 819 | 33 | 3 | 3 | 18.1 | 39.7
+canoe | whole crossing | 5 | 819 | 16 | 2 | 3 | 16.3 | 47.2
+raft | this storm | 15 | 819 | 73 | 6 | 2 | 17.7 | 47.6
+raft | this storm | 10 | 819 | 56 | 7 | 1 | 15.6 | 34.9
+raft | this storm | 5 | 819 | 28 | 5 | 2 | 11.8 | 37.0
+canoe | this storm | 15 | 819 | 70 | 6 | 2 | 17.0 | 43.6
+canoe | this storm | 10 | 819 | 55 | 5 | 2 | 15.2 | 32.6
+canoe | this storm | 5 | 819 | 26 | 4 | 2 | 12.0 | 36.3
+
+Raft, this storm, by the storm's size: dodged % at 15 / 10 / 5 min (cases)
+light: 67 (483) / 54 (483) / 25 (483)
+middling: 81 (189) / 59 (189) / 31 (189)
+great: 79 (147) / 62 (147) / 31 (147)

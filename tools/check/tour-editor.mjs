@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The old scripted run, driven step by step through the open Editor (Play/Probe): the same test scenes every time and a line of numbers for each, compared with the last run; under ten minutes (B01). The scripted run the game plays itself is tools/check/tour.mjs.
+// The old scripted run, driven step by step through the open Editor (Measure/Probe): the same test scenes every time and a line of numbers for each, compared with the last run; under ten minutes (B01). The scripted run the game plays itself is tools/check/tour.mjs.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, renameSync, rmSync } from 'node:fs';
 import path from 'node:path';
@@ -26,7 +26,7 @@ async function finished(tries, every) {
 }
 const hleg = async () => { await finished(100, 2); await report(); };
 async function ready() {
-  await editor.until('return UnityEngine.Application.isPlaying && Sea.Instance != null && Sailor.Mine != null && Castaway.Instance != null;', { seconds: 90, every: 2000, what: 'Play mode begun with the castaway' });
+  await editor.until('return UnityEngine.Application.isPlaying && SeaInScene.Handed.InScene != null && Sailor.Mine != null && Castaway.Instance != null;', { seconds: 90, every: 2000, what: 'Play mode begun with the castaway' });
   await wait(1);
   await r('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.Begun && !Castaway.Instance.Waiting;', { seconds: 90, every: 2000, what: "the castaway on the wreck island's beach" });
@@ -63,7 +63,7 @@ try {
   await hleg();
   await r(`${RAFT} c.SkipToVillage(); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); ${fromVillage} Probe.Instance.Begin("4 away from the village under sail", new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y)); Probe.Instance.Hurry(4f, 60f); return 1;`);
   await hleg();
-  await r(`${RAFT} c.SkipToSea(); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); var w = Sea.Instance.weather.windToward; Probe.Instance.Begin("5 the open sea before the wind", new UnityEngine.Vector3(w.x, 0f, w.y)); Probe.Instance.Hurry(4f, 45f); return 1;`);
+  await r(`${RAFT} c.SkipToSea(); raft.Sail.set = 1f; s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); var w = SeaInScene.Handed.InScene.weather.windToward; Probe.Instance.Begin("5 the open sea before the wind", new UnityEngine.Vector3(w.x, 0f, w.y)); Probe.Instance.Hurry(4f, 45f); return 1;`);
   await hleg();
   await r('Probe.Instance.Moor(); return 1;');
   await hleg();

@@ -3,15 +3,13 @@ using UnityEngine;
 
 // A hull in the water (T14): the component holds its shape's mesh, its settings and its Rigidbody (its own, or, lashed to
 // other hulls, the one they share: Boat.Lash), and each physics step hands them with the sea to HullWater, which has the sums.
-public class Hull : MonoBehaviour
+public class Hull : MonoBehaviour, ISeaHull
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     [Tooltip("The hull's shape for the water: closed, outward-facing, a few hundred triangles at most.")]
     public Mesh hullMesh;
 
-    // Kerner's C_PD1, C_PD2, f_P and C_SD1, C_SD2, f_S, scaled so a face square-on to the flow feels about
-    // a flat plate's push (0.5 rho Cd v^2 with Cd near 1) and a face at a fine angle (the bow) very little
-    // (falloff 2, as in Newtonian flow). His suggested numbers left the sides far too weak against
-    // sliding sideways: every boat crabbed (the probe's first run, 2026-11-14).
     [Header("Pressure drag (Kerner's C_PD1, C_PD2, f_P) and suction (C_SD1, C_SD2, f_S)")]
     [Tooltip("How much of the pressure drag and suction this hull feels (1: all of it). Less for a hull that is to go faster than its shape would (the game's raft: a real one makes half a knot).")]
     public float slips = 1f;
@@ -46,6 +44,28 @@ public class Hull : MonoBehaviour
     public float planingDrag;
     public float speedWall;
 
+    public HullWaterParameters Tuning => new HullWaterParameters
+    {
+        slips = slips,
+        slipsAcross = slipsAcross,
+        pressureLinear = pressureLinear,
+        pressureQuadratic = pressureQuadratic,
+        pressureFalloff = pressureFalloff,
+        suctionLinear = suctionLinear,
+        suctionQuadratic = suctionQuadratic,
+        suctionFalloff = suctionFalloff,
+        eddy = eddy,
+        slamAt = slamAt,
+        slamPower = slamPower,
+        slamMost = slamMost,
+        waterlineLength = waterlineLength,
+        waveDragAtHullSpeed = waveDragAtHullSpeed,
+        referenceSpeed = referenceSpeed,
+        dragMass = dragMass,
+        planingDrag = planingDrag,
+        speedWall = speedWall,
+    };
+
     public float Submerged => water.Submerged;
     public float WettedArea => water.WettedArea;
     public float Volume => water.Volume;
@@ -55,6 +75,31 @@ public class Hull : MonoBehaviour
     public Vector3 Force => water.Force;
     public Vector3 Torque => water.Torque;
     public float Slam => water.Slam;
+
+    Boat boatOf;
+    bool boatLooked;
+
+    public Mesh Shape => hullMesh;
+
+    public bool IsBoat => BoatOf != null;
+
+    public float Thrust
+    {
+        get
+        {
+            var motor = BoatOf != null ? BoatOf.Motor : null;
+            return motor != null && motor.InWater ? motor.throttle : 0f;
+        }
+    }
+
+    Boat BoatOf
+    {
+        get
+        {
+            if (!boatLooked) { boatOf = GetComponent<Boat>(); boatLooked = true; }
+            return boatOf;
+        }
+    }
     public Vector3[] TorqueByKind => water.TorqueByKind;
     public int PieceCount => water.PieceCount;
 
@@ -70,47 +115,14 @@ public class Hull : MonoBehaviour
     void OnDestroy()
     {
         Every<Hull>.Leave(this);
-        early.Complete();
+        HullsAhead.Finish();
         ahead.Dispose();
     }
 
     readonly SeaAhead ahead = new();
     Vector3[] corners = new Vector3[0], gunwale = new Vector3[0];
-    static double askedAt = double.NaN;
 
-    static JobHandle early;
-    static double earlyAt = double.NaN;
-
-    static JobHandle ScheduleAll(Sea sea)
-    {
-        JobHandle all = default;
-        foreach (var hull in Every<Hull>.All)
-            if (hull != null && hull.isActiveAndEnabled && hull.water.Loaded) all = JobHandle.CombineDependencies(all, hull.Ask(sea));
-        return all;
-    }
-
-    public static void AskEarly(Sea sea)
-    {
-        double now = GameClock.TimeAsDouble;
-        if (sea == null || now == askedAt || now == earlyAt) return;
-        earlyAt = now;
-        early = ScheduleAll(sea);
-        JobHandle.ScheduleBatchedJobs();
-    }
-
-    static void AskAhead(Sea sea, double now)
-    {
-        using var wait = Cost.Of("Hull.SeaWait");
-        if (now == earlyAt)
-        {
-            early.Complete();
-            return;
-        }
-        early.Complete();
-        ScheduleAll(sea).Complete();
-    }
-
-    JobHandle Ask(Sea sea)
+    internal JobHandle Ask(Sea sea)
     {
         int n = water.CornerCount, edges = water.GunwaleCount;
         if (corners.Length != n) corners = new Vector3[n];
@@ -150,39 +162,19 @@ public class Hull : MonoBehaviour
     void FixedUpdate()
     {
         using var cost = Cost.Of("Hull.FixedUpdate");
-        var sea = Sea.Instance;
-        if (sea == null || !water.Loaded) return;
+        if (!theSea.Here || !water.Loaded) return;
+        var drawn = theSea.InScene;
         double now = GameClock.TimeAsDouble;
-        if (now != askedAt)
-        {
-            askedAt = now;
-            AskAhead(sea, now);
-        }
-        water.slips = slips;
-        water.slipsAcross = slipsAcross;
-        water.pressureLinear = pressureLinear;
-        water.pressureQuadratic = pressureQuadratic;
-        water.pressureFalloff = pressureFalloff;
-        water.suctionLinear = suctionLinear;
-        water.suctionQuadratic = suctionQuadratic;
-        water.suctionFalloff = suctionFalloff;
-        water.eddy = eddy;
-        water.slamAt = slamAt;
-        water.slamPower = slamPower;
-        water.slamMost = slamMost;
-        water.waterlineLength = waterlineLength;
-        water.waveDragAtHullSpeed = waveDragAtHullSpeed;
-        water.referenceSpeed = referenceSpeed;
-        water.dragMass = dragMass;
-        water.planingDrag = planingDrag;
-        water.speedWall = speedWall;
+        if (drawn != null) HullsAhead.Wait(drawn, now);
+        IHullSea sea = drawn != null ? ahead : theSea;
+        water.Parameters = Tuning;
         if (summed && ownBody)
         {
             summedBody.Begin();
-            water.Step(summedBody, ahead, ownBody, GameClock.PhysicsStep);
+            water.Step(summedBody, sea, ownBody, GameClock.PhysicsStep);
             summedBody.End();
         }
-        else water.Step(body, ahead, ownBody, GameClock.PhysicsStep);
+        else water.Step(body, sea, ownBody, GameClock.PhysicsStep);
     }
 
     void OnDrawGizmosSelected()

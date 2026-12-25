@@ -15,7 +15,23 @@ MonoBehaviour:
   m_Active: 1
   scale: 0.5
   blend: 0.15
+  raysBlend: 0.03
+  quarter: 1
   shader: {fileID: 4800000, guid: 7986cfbe1d185c4489b216c5d76c1066, type: 3}
+--- !u!114 &-2471006219035333077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b624fda481134a28a67ba3da298a8f15, type: 3}
+  m_Name: Tone curve
+  m_EditorClassIdentifier: Boat.Sky::ToneCurveFeature
+  m_Active: 1
+  shader: {fileID: 4800000, guid: bdadd4ab698f4b95b42ee58624ea6073, type: 3}
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43,6 +59,8 @@ MonoBehaviour:
   m_RendererFeatures:
   - {fileID: 7833122117494664109}
   - {fileID: -4068305751541911486}
+  - {fileID: 979215338180949702}
+  - {fileID: -2471006219035333077}
   m_RendererFeatureMap: ad6b866f10d7b46c
   m_UseNativeRenderPass: 1
   xrSystemData: {fileID: 0}
@@ -72,6 +90,20 @@ MonoBehaviour:
   m_DepthTextureFormat: 0
   m_AccurateGbufferNormals: 0
   m_IntermediateTextureMode: 0
+--- !u!114 &979215338180949702
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26ff3a3274e778849a8087eb3a985378, type: 3}
+  m_Name: Storm grade
+  m_EditorClassIdentifier: Boat.Sky::StormGradeFeature
+  m_Active: 1
+  shader: {fileID: 4800000, guid: 88e82400fc60e7f4c8c163552c121e03, type: 3}
 --- !u!114 &7833122117494664109
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -86,14 +118,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Active: 1
   m_Settings:
-    AOMethod: 0
+    AOMethod: 1
     Downsample: 0
     AfterOpaque: 0
     Source: 1
     NormalSamples: 1
     Intensity: 0.4
     DirectLightingStrength: 0.25
-    Radius: 0.3
+    Radius: 0.8
     Samples: 1
     BlurQuality: 0
     Falloff: 100

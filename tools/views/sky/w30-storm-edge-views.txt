@@ -1,0 +1,8 @@
+# W30: where a storm ends, seen coming from 1.7 m over the sea 300 m off the dock: a great storm (0.9) held 25, 15 and 8 km off to the north and a middling one (0.6) 10, 5 and 2 km off: node tools/views/views.mjs tools/views/sky/w30-storm-edge-views.txt <folder> --editor
+# name      hour  place       yaw  pitch  fov  weather                     with  near
+great-25km  14    sea:300,1.7 0    4      60   storm=25@0:0.9              -     -
+great-15km  14    sea:300,1.7 0    4      60   storm=15@0:0.9              -     -
+great-8km   14    sea:300,1.7 0    4      60   storm=8@0:0.9               -     -
+mid-10km    14    sea:300,1.7 0    4      60   storm=10@0:0.6              -     -
+mid-5km     14    sea:300,1.7 0    4      60   storm=5@0:0.6               -     -
+mid-2km     14    sea:300,1.7 0    4      60   storm=2@0:0.6               -     -

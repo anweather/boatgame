@@ -1,0 +1,237 @@
+{
+  "theme": "cap",
+  "name": "the town in the caps",
+  "rhythm": "The sideways: middle-length, soft sentences that go round a thing rather than at it, ending on a half-turn, because the wood changes overnight and the things that matter most are not named.",
+  "murmur": { "syllable": 0.19, "spread": 0.15, "wordGap": 0.06, "sentenceGap": 0.7, "before": 0.1, "pitch": 0, "fall": 2, "question": 2, "loud": 0.35, "second": 0.85, "lead": 0, "leadGap": 0, "afterNumber": 0, "stress": "even" },
+  "greetings": ["Wet under you.", "Your glow came on.", "And yours, nearly.", "The sea let you go, then."],
+  "leaveTakings": ["Mind the boards.", "Till the next ring.", "Go round, not through."],
+  "yes": ["The cap holds.", "That's a stem I'd lean on.", "It might be so, and I'd not say no."],
+  "no": ["That spore hasn't dropped.", "I'd not hang a lamp on that.", "Ask the snail."],
+  "thanks": ["You've kept my glow.", "Down in your bed."],
+  "oaths": ["By the queen's stem.", "On the drip.", "As the glow comes."],
+  "sayings": [
+    "A cap that was there yesterday is a guest today.",
+    "Under a wide cap, keep your voice small.",
+    "The drip finds the basin.",
+    "Never carry the bright under a roof that eats it.",
+    "Count the rings at dawn and you'll be wrong by dusk.",
+    "Soft walls, soft words.",
+    "The snail knows the stem better than the stem does.",
+    "When the roots go quiet, lift your feet.",
+    "A sweet smell is a sad smell.",
+    "Every bridge has two ends, and both are someone's.",
+    "Grown light stays home; struck light goes visiting.",
+    "What dyes your hands won't wash from your name.",
+    "Who walks the rings doesn't ask the way.",
+    "Go round, not through."
+  ],
+  "ownWords": [
+    { "word": "the queen", "meaning": "the queen cap, and its hall" },
+    { "word": "glow-come", "meaning": "dusk, when the moss lights" },
+    { "word": "the drip", "meaning": "the water caught from the caps; the hour before dawn when it runs most" },
+    { "word": "the bright", "meaning": "fire, any flame" },
+    { "word": "the many-feet", "meaning": "the giant centipede" },
+    { "word": "the herder", "meaning": "the walking cap, the wood's myth" },
+    { "word": "a ring", "meaning": "a group of caps grown in a circle; a household that lives under them" },
+    { "word": "up-cap", "meaning": "the high town on the bridges, and those who live there" },
+    { "word": "stem-side", "meaning": "the town on the ground, in the lanes round the stems" },
+    { "word": "the low roots", "meaning": "the poor quarter; being poor" },
+    { "word": "the boards", "meaning": "the rope bridges" },
+    { "word": "silver", "meaning": "a snail's track; a way someone has walked before you" },
+    { "word": "spent", "meaning": "a lantern cap that has faded; a tired person" },
+    { "word": "sweet", "meaning": "going to rot" },
+    { "word": "down", "meaning": "puffball down; softness, comfort" }
+  ],
+  "tics": [
+    "answers a question with a fact beside it",
+    "ends a firm statement with a soft turn: if it's still there, so they say, last I looked",
+    "touches a stem with an open hand when passing it",
+    "taps a bridge board twice with a foot before stepping on",
+    "cups the hands loosely while talking, as if round a small light",
+    "looks up at the caps, not at the listener, when saying something that matters",
+    "rubs tuff dust between finger and thumb when thinking",
+    "never points; turns the whole body to face the way"
+  ],
+  "landmarks": [
+    "the Ring, and the count of caps from it",
+    "the queen cap: which side, toward or away",
+    "the bridges, by what hangs from them",
+    "the drip and the basins",
+    "the dye works' smell, downwind",
+    "where the glow comes first at dusk",
+    "the snails' silver tracks on the stems",
+    "the quarters by name: the Spore Market, the Low Roots, the Caps, the Dye Works, the Gardens"
+  ],
+  "mind": ["Round me, not through me.", "Mind the jar, it's nearly full.", "The long way goes by me."],
+  "neverSaid": [
+    "fire, under a cap",
+    "the walking cap's name",
+    "the giant centipede's name",
+    "always or never, of the wood",
+    "it's there, with a pointing hand",
+    "cut it down"
+  ],
+  "talk": {
+    "token": "a glowing cap button",
+    "nod": "a half-turn of the head, toward the queen cap",
+    "jobs": {
+      "Fisher": "pool-netter",
+      "Grower": "spore farmer",
+      "Weaver": "dyer",
+      "Boatwright": "bridge-binder",
+      "Gatherer": "snail herder",
+      "Cook": "cook",
+      "Elder": "glow-keeper",
+      "Child": "stem-child"
+    },
+    "places": {
+      "market": "the Spore Market",
+      "quay": "the landing",
+      "great": "the queen cap",
+      "yard": "the boards",
+      "well": "the drip",
+      "gate": "the Ring",
+      "inn": "the inn",
+      "sacred": "the low roots"
+    },
+    "toward": {
+      "up": "toward the queen",
+      "down": "away from the queen",
+      "along": "round"
+    },
+    "left": "left",
+    "right": "right",
+    "sides": "hand",
+    "whereILive": [
+      "Somewhere off {street}, in {quarter}, if the wood hasn't moved it.",
+      "Near {near}, round from {street}. In {quarter}, mostly."
+    ],
+    "leg": "{toward} along {street} to {mark}",
+    "legEnd": "{toward} along {street}",
+    "then": ", and then ",
+    "arrive": [
+      "It tends to be on your {side}.",
+      "You'll find it's on your {side}, more or less."
+    ],
+    "askAgain": "Ask again at {mark}, they'd know.",
+    "here": [
+      "You're more or less at it already."
+    ],
+    "wayFar": [
+      "{place} is somewhere {bearing}{past}. {time}, or near it.",
+      "If you went {bearing}{past}, you'd come to {place}. {time}, roughly."
+    ],
+    "shore": "If you kept {w}, you'd come on {S}, by and by.",
+    "shoreWaits": "The dark's no help, that way. If you kept {w}, by day, you'd come on {S}.",
+    "shoreEcho": "Somebody ought to have gone by now, you'd think.",
+    "unknown": [
+      "That one comes and goes. Ask at the Ring."
+    ],
+    "weather": {
+      "fair": [
+        "The bright is up. The glow will be late tonight."
+      ],
+      "windRising": [
+        "The caps are creaking. I'd not be on the bridges at dusk."
+      ],
+      "storm": [
+        "The caps are closing up. Something big is coming over the sea."
+      ],
+      "fog": [
+        "The spores are low. You'll want a glow to walk by."
+      ],
+      "calm": [
+        "Nothing moving. The spores will fall straight."
+      ],
+      "rain": [
+        "The drip's running. Mind the boards."
+      ]
+    },
+    "ask": [
+      "I was wondering about {want}, {by}. There'd be {pays} in it.",
+      "If {want} came about, {by}, {pays} would find its way to you."
+    ],
+    "by": {
+      "noon": "before the bright",
+      "dusk": "before glow-come",
+      "market": "before the next Spore Market",
+      "days": "within {n} days",
+      "none": "whenever the wood allows",
+      "soon": "sooner rather than later"
+    },
+    "taken": [
+      "The cap holds."
+    ],
+    "refused": [
+      "That spore hasn't dropped, then."
+    ],
+    "done": [
+      "{thanks} {pays}, as was hoped."
+    ],
+    "heard": {
+      "short": [
+        "{place} seems short of {good}, from what drifts by."
+      ],
+      "plenty": [
+        "{good} is said to be easy at {place}."
+      ]
+    },
+    "never": [
+      "fire",
+      "always",
+      "never",
+      "cut it down"
+    ]
+  },
+  "days": {
+    "cares": ["the caps standing", "the glow coming at dusk", "the caps kept wet", "quiet under a wide cap", "what was there yesterday", "the bridges' ropes"],
+    "trades": {
+      "Fisher": ["pool-netter@quay"],
+      "Grower": ["spore farmer@fields|spore mill", "stall-keeper@market"],
+      "Weaver": ["dyer@dye house"],
+      "Boatwright": ["bridge-binder@root slip|yard"],
+      "Gatherer": ["snail herder@fields", "moss scraper@lantern works"],
+      "Cook": ["cook@inn|market", "spore miller@spore mill"],
+      "Elder": ["glow-keeper@queen cap hall|great", "ring keeper@fields"],
+      "Child": ["stem-child"]
+    },
+    "reasons": {
+      "fire": ["The glow posts, and a sit under them."],
+      "asleep": ["It's late, and the wood does its own changing in the dark."],
+      "home": ["Home for a while, under our own cap."],
+      "work": ["There's the work, more or less where we left it."],
+      "market": ["The wood's lighting up, so the stalls will be out."],
+      "well": ["The drip will have filled the basin by now."],
+      "great": ["Over to the queen cap, to see how she is."],
+      "gather": ["The inn, while the glow holds."],
+      "rest": ["The middle of the day, when it's best to be quiet."],
+      "watch": ["Someone ought to sit up, in case."],
+      "shelter": ["Rain, and the caps drinking it."],
+      "storm": ["The caps are closing up. The pools can wait."],
+      "play": ["Round the stem, not past the roots."],
+      "errand": ["To the drip, with the jug."],
+      "hold": ["Better to keep still a moment."],
+      "visit": ["{name} owes me a little. I'll go round."],
+      "hungry": ["The spore bin is thin, in a way."],
+      "short": ["There's no {good} to be had, which is awkward."],
+      "owed": ["{name} owes me, more or less."],
+      "worried": ["The low roots went quiet. The children stay up on the bridges."],
+      "bridges": ["Every board knocked, before the dark."],
+      "rings": ["Out to count the caps, before anyone else has."]
+    },
+    "work": {
+      "stall-keeper": ["The stall, once the glow comes up."],
+      "pool-netter": ["The pools, while they're still."],
+      "spore farmer": ["The beds want turning, gently."],
+      "dyer": ["The vats, and whatever colour comes."],
+      "bridge-binder": ["The ropes, one knot after another."],
+      "snail herder": ["Keeping the snails off the young caps."],
+      "moss scraper": ["Fresh moss for the jars, before dusk."],
+      "cook": ["Something warm for after."],
+      "spore miller": ["The mill, slowly, so the spores don't fly."],
+      "glow-keeper": ["The hall's walls, so they glow."],
+      "ring keeper": ["Counting caps, which is the town's memory."],
+      "innkeeper": ["Cups out for the dusk market."]
+    }
+  }
+}

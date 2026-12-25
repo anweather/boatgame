@@ -1,0 +1,11 @@
+# X33: fire, round three, for the reference | before | after sheet (unity/Builds/pictures/X33/): X32's cases (x32-fire-views.txt) the meadow at 30 m turned to look along where its front runs (by night toward 180 degrees, by day toward 110: the wind differs by hour, so the front runs differently). Taken with views.mjs --game -views-saved --game 1920x1080.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+torch-day  12  xyz:117.3,5.3,316.8  270  -28  60  humidity=0.2,overcast=0,mid=0  torch  -
+torch-night  22  xyz:117.3,5.3,316.8  270  -28  60  humidity=0.2,overcast=0,mid=0  torch  -
+village-fire-night  22  xyz:116.3,5.4,316.8  270  -9  60  humidity=0.2,overcast=0,mid=0  -  -
+village-fire-3m-night  22  xyz:109.6,5.3,316.8  270  -14  60  humidity=0.2,overcast=0,mid=0  -  -
+meadow-30-day  12  valley:185,-185,2.5  110  -6  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:15  -  -
+meadow-30-night  22  valley:185,-185,2.5  180  -6  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:15  -  -
+meadow-150-day  12  valley:100,-100,12  135  -6  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:90  -  -
+meadow-150-night  22  valley:100,-100,12  135  -6  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:90  -  -
+meadow-scorch-above  12  valley:216,-216,60  315  -60  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:300  -  -

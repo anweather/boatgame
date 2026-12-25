@@ -1,0 +1,39 @@
+the weather comes from bearing 113 (world seed 1)
+| island | its own age | age | dissection, weather / lee | channel length m (catchment over 3,000 m2), weather / lee | landings |
+|---|---|---|---|---|---|
+| pines Dome r 255 m peak 77 m (seed 2491647) | 0.59 | 0.10 | 0.036 / 0.027 | 629 / 605 | 5 |
+| pines Dome r 255 m peak 77 m (seed 2491647) | 0.59 | 0.50 | 0.037 / 0.027 | 645 / 605 | 5 |
+| pines Dome r 255 m peak 77 m (seed 2491647) | 0.59 | 0.90 | 0.047 / 0.027 | 937 / 605 | 5 |
+| pines Dome r 255 m peak 77 m (seed 2491647) | 0.59 | 0.59 | 0.040 / 0.027 | 769 / 605 | 5 |
+| cone Caldera r 66 m peak 75 m (seed 2515404) | 0.14 | 0.10 | 0.049 / 0.058 | 0 / 0 | 1 |
+| cone Caldera r 66 m peak 75 m (seed 2515404) | 0.14 | 0.50 | 0.048 / 0.058 | 0 / 0 | 1 |
+| cone Caldera r 66 m peak 75 m (seed 2515404) | 0.14 | 0.90 | 0.044 / 0.058 | 0 / 0 | 1 |
+| cone Caldera r 66 m peak 75 m (seed 2515404) | 0.14 | 0.14 | 0.049 / 0.058 | 0 / 0 | 1 |
+| jungle Ridge r 189 m peak 84 m (seed 2642108) | 0.80 | 0.10 | 0.009 / 0.008 | 141 / 28 | 4 |
+| jungle Ridge r 189 m peak 84 m (seed 2642108) | 0.80 | 0.50 | 0.010 / 0.008 | 141 / 28 | 4 |
+| jungle Ridge r 189 m peak 84 m (seed 2642108) | 0.80 | 0.90 | 0.031 / 0.008 | 482 / 20 | 4 |
+| jungle Ridge r 189 m peak 84 m (seed 2642108) | 0.80 | 0.80 | 0.026 / 0.008 | 458 / 24 | 4 |
+| pines Dome r 148 m peak 69 m (seed 2665865) | 0.41 | 0.10 | 0.019 / 0.020 | 20 / 16 | 6 |
+| pines Dome r 148 m peak 69 m (seed 2665865) | 0.41 | 0.50 | 0.019 / 0.020 | 16 / 16 | 6 |
+| pines Dome r 148 m peak 69 m (seed 2665865) | 0.41 | 0.90 | 0.031 / 0.020 | 28 / 12 | 5 |
+| pines Dome r 148 m peak 69 m (seed 2665865) | 0.41 | 0.41 | 0.019 / 0.020 | 16 / 16 | 6 |
+| cone Caldera r 563 m peak 264 m (seed 2689622) | 0.18 | 0.10 | 0.039 / 0.040 | 1868 / 1935 | 4 |
+| cone Caldera r 563 m peak 264 m (seed 2689622) | 0.18 | 0.50 | 0.042 / 0.040 | 2544 / 1935 | 4 |
+| cone Caldera r 563 m peak 264 m (seed 2689622) | 0.18 | 0.90 | 0.064 / 0.041 | 3287 / 1925 | 4 |
+| cone Caldera r 563 m peak 264 m (seed 2689622) | 0.18 | 0.18 | 0.039 / 0.040 | 1868 / 1935 | 4 |
+| jungle Mesa r 137 m peak 101 m (seed 2816326) | 0.53 | 0.10 | 0.034 / 0.033 | 186 / 65 | 8 |
+| jungle Mesa r 137 m peak 101 m (seed 2816326) | 0.53 | 0.50 | 0.035 / 0.033 | 157 / 65 | 8 |
+| jungle Mesa r 137 m peak 101 m (seed 2816326) | 0.53 | 0.90 | 0.040 / 0.033 | 157 / 32 | 8 |
+| jungle Mesa r 137 m peak 101 m (seed 2816326) | 0.53 | 0.53 | 0.035 / 0.033 | 145 / 65 | 8 |
+| cone Caldera r 472 m peak 180 m (seed 2863840) | 0.14 | 0.10 | 0.042 / 0.038 | 2132 / 3416 | 1 |
+| cone Caldera r 472 m peak 180 m (seed 2863840) | 0.14 | 0.50 | 0.044 / 0.038 | 2456 / 3416 | 1 |
+| cone Caldera r 472 m peak 180 m (seed 2863840) | 0.14 | 0.90 | 0.063 / 0.039 | 3122 / 3409 | 1 |
+| cone Caldera r 472 m peak 180 m (seed 2863840) | 0.14 | 0.14 | 0.042 / 0.038 | 2132 / 3416 | 1 |
+| jungle Ridge r 271 m peak 131 m (seed 2990544) | 0.80 | 0.10 | 0.015 / 0.020 | 788 / 628 | 4 |
+| jungle Ridge r 271 m peak 131 m (seed 2990544) | 0.80 | 0.50 | 0.016 / 0.020 | 1120 / 628 | 4 |
+| jungle Ridge r 271 m peak 131 m (seed 2990544) | 0.80 | 0.90 | 0.034 / 0.020 | 1428 / 624 | 4 |
+| jungle Ridge r 271 m peak 131 m (seed 2990544) | 0.80 | 0.80 | 0.030 / 0.020 | 1392 / 628 | 4 |
+kohala: dissection within 14 km of 20.09, -155.72, the trade wind's side (from 60 degrees) / the lee: 0.036 / 0.007
+oahu: dissection within 14 km of 21.45, -157.86, the trade wind's side (from 60 degrees) / the lee: 0.088 / 0.059
+kauai: dissection within 20 km of 22.07, -159.50, the trade wind's side (from 60 degrees) / the lee: 0.055 / 0.058
+maunaloa: dissection within 30 km of 19.48, -155.61, the trade wind's side (from 60 degrees) / the lee: 0.007 / 0.004

@@ -1,0 +1,9 @@
+# #1518: fluffier heaped clouds (-cloud-fluff). From the deck off the dock and 2,500 m off the home island: fair heaps at noon near and far, a grey noon, toward and across a low sun, a front coming. Seed 1.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+fluff-noon        12    sea:300,1.7   in    6   60  humidity=0.5,overcast=0.2          - -
+fluff-noon-up     12    sea:300,1.7   in    25  60  humidity=0.6,overcast=0.3          - -
+fluff-grey        12    home:2500,2   0     12  60  humidity=0.5,overcast=0.6          - -
+fluff-low-sun     17.3  sea:300,1.7   sun   4   60  humidity=0.5,overcast=0.3          - -
+fluff-low-across  17.3  sea:300,1.7   out   6   60  humidity=0.5,overcast=0.3          - -
+fluff-front       11    home:2500,2   90    10  60  humidity=0.7,overcast=0.5,mid=0.4  - -
+fluff-far         12    sea:300,1.7   out   2   40  humidity=0.5,overcast=0.2          - -

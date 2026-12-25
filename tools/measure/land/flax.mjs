@@ -66,7 +66,7 @@ try {
   await take('flax.mjs');
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && LooseThings.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && LooseThings.Instance != null' });
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
   await editor.evaluate(`GameClock.SetMultiplier(${times}f); return 1;`);
@@ -131,7 +131,7 @@ s.Board(raft, one.transform.position); s.TestLook(() => one.transform.position);
   const floated = [];
   for (let k = 0; k < 6; k++) {
     await wait(2500);
-    floated.push(await ev(`var one = things.Find(${over}); var p = one.transform.position; return string.Format(inv, "{0}|{1:0.00}|{2:0.0}", one.State, p.y - Sea.Instance.HeightAt(p), (new UnityEngine.Vector2(p.x - raft.transform.position.x, p.z - raft.transform.position.z)).magnitude);`));
+    floated.push(await ev(`var one = things.Find(${over}); var p = one.transform.position; return string.Format(inv, "{0}|{1:0.00}|{2:0.0}", one.State, p.y - SeaInScene.Handed.InScene.HeightAt(p), (new UnityEngine.Vector2(p.x - raft.transform.position.x, p.z - raft.transform.position.z)).magnitude);`));
   }
   const rows = floated.map((f) => f.split('|'));
   const floats = rows.every((r) => r[0] === 'Free' && Math.abs(Number(r[1])) < 0.3);
@@ -178,7 +178,7 @@ s.Board(raft, a.transform.position); s.TestLook(() => a.transform.position); s.T
   console.log(`saved, then ${6 - Number(taken)} taken off the rack again: ${taken} on it`);
   await ev('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
   await wait(5000);
-  const loaded = await ev('return string.Format(inv, "{0} on the rack, {1} lying about, {2} on the raft, {3} in all", things.Count(LooseKind.Flax, LooseState.Hung), things.Count(LooseKind.Flax, LooseState.Free), things.Count(LooseKind.Flax, LooseState.Aboard), things.All.FindAll(x => x != null && x.OneHanded).Count);');
+  const loaded = await ev('return string.Format(inv, "{0} on the rack, {1} lying about, {2} on the raft, {3} in all", things.Count(LooseKind.Flax, LooseState.Hung), things.Count(LooseKind.Flax, LooseState.Free), things.Count(LooseKind.Flax, LooseState.Aboard), things.All.FindAll(x => x != null && x.Kind == LooseKind.Flax).Count);');
   check(/^6 on the rack, 1 lying about, 0 on the raft, 7 in all/.test(loaded), `loaded: ${loaded} (the one lying about is the one let go at sea)`);
 } catch (e) {
   editor.fail(e);

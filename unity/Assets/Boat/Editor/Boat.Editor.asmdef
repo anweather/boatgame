@@ -1,0 +1,14 @@
+{
+    "name": "Boat.Editor",
+    "rootNamespace": "",
+    "references": ["Boat.World", "Boat.LandPlan", "Boat.Sky", "Boat.Far", "Boat.Sea", "Boat.Land", "Boat.Boats", "Boat.BoatPlan", "Boat.CityScene", "Boat.Player", "Boat.Sound", "Boat.Menu", "Boat.Net", "Boat.Measure", "Boat.Parts", "Unity.Netcode.Runtime", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime", "Boat.Analyzers"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

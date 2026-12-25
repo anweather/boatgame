@@ -1,5 +1,5 @@
 // The lagoon's calm (B53), in Play mode with the view by the home island (node tools/measure/sea/lagoon.mjs does it all): at a 1 m and a 3 m sea outside, the significant height of the water boats float on (Sea.SampleMany, four times the spread of the height over forty minutes of the shared clock) at five points across the home lagoon away from the gap, at the dock's head, in the gap and 200 m outside the reef; and at the same eight places the drawn surface (SeaWaves.hlsl's SeaSurface, through Editor/SurfCheck.compute) against the floated-on one. They must agree to 1 cm.
-var sea = Sea.Instance;
+var sea = SeaInScene.Handed.InScene;
 var islands = Islands.Instance;
 if (sea == null || islands == null || !UnityEngine.Application.isPlaying) return "start Play mode first";
 var cs = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.ComputeShader>("Assets/Boat/Editor/SurfCheck.compute");
@@ -50,7 +50,7 @@ places.Add(home.centre + Way(gapBearing) * (gapR + 200f));
 int count = places.Count;
 var r2 = new System.Text.StringBuilder();
 r2.Append($"the gap at {gapBearing:0.0} deg, its floor {-gapHigh:0.00} m down, {gapR:0} m from the middle\n");
-var sky = Sky.Instance;
+var sky = SkyInScene.Handed.InScene;
 bool drove = sky != null && sky.driveSea;
 if (sky != null) sky.driveSea = false;
 var past = sea.past;

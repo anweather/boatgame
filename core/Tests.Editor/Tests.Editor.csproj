@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>editor</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="boatplan" />
+    <BoatModule Include="editor;world;landplan;far;sky;sea;look;land;boats;measure;air" />
+    <BoatModule Include="patches" />
+    <BoatModule Include="islandmaker" />
+    <BoatModule Include="player" Why="measure's Passage.cs uses Hurry.cs and QuickRun.cs" />
+    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
+    <BoatModule Include="materials" />
+    <BoatModule Include="paths" />
+    <BoatModule Include="kit" />
+    <BoatModule Include="ice" />
+    <BoatModule Include="planfaces" />
+    <BoatModule Include="people" />
+  </ItemGroup>
+</Project>

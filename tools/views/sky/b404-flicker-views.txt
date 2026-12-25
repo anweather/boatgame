@@ -1,0 +1,13 @@
+# B404: the clouds filmed for their flicker frame to frame, at noon and golden hour, still and turning slowly, each
+# beside the same film with every cloud pixel traced every frame (detail=2) as the reference. Seed 1, the shared clock
+# held at 2400 s. node tools/views/views.mjs tools/views/sky/b404-flicker-views.txt <folder>, then
+# python tools/views/cloud_flicker.py <folder>
+# name  hour  place  yaw  pitch  fov  weather  with  near
+noon-still        12    sea:300,1.7   out  14  60  film=3,png=1                    - -
+noon-turn         12    sea:300,1.7   out  14  60  film=3,png=1,turn=4             - -
+golden-still      17.4  sea:300,1.7   sun  10  60  film=3,png=1                    - -
+golden-turn       17.4  sea:300,1.7   sun  10  60  film=3,png=1,turn=4             - -
+noon-still-ref    12    sea:300,1.7   out  14  60  film=3,png=1,detail=2           - -
+noon-turn-ref     12    sea:300,1.7   out  14  60  film=3,png=1,turn=4,detail=2    - -
+golden-still-ref  17.4  sea:300,1.7   sun  10  60  film=3,png=1,detail=2           - -
+golden-turn-ref   17.4  sea:300,1.7   sun  10  60  film=3,png=1,turn=4,detail=2    - -

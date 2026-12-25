@@ -1,6 +1,7 @@
 # The weather, the storms and the pace
 
-Code in `Assets/Boat/Scripts/Sea/`. How the weather works, with its numbers
+Code in `Assets/Boat/Scripts/Sky/` (the sea's side, `SeaWeatherFelt.cs` and `SeaOfWeatherAhead.cs`, in
+`Assets/Boat/Scripts/Sea/`). How the weather works, with its numbers
 for seed 1 (storm counts, gaps, sizes, the stormy seas, the home waters):
 D11's "As built" sections, `docs/design/adr/0011-weather-is-systems-fronts-and-cells.md`.
 This file says where things are and how to set and check them.
@@ -11,6 +12,17 @@ This file says where things are and how to set and check them.
   low drags, cells that build and shower on cold fronts and in warm sectors.
   The wind from the pressure is the wind where you are, and the sea follows
   it.
+- **Who owns the weather's state (R32):** an evaluation of the weather (`WeatherCells.Now`, then `At`, `Wind`,
+  `Storms.StormAt` on what it gathered) owns the buffer it is handed, a `WeatherCells.Systems`, until it is done reading
+  it: one buffer, one evaluation at a time. Each caller keeps its own (the sky's, the weather ahead's, calm's, fog's, a
+  test's), so evaluations on threads of their own each with its own buffer agree to the bit (`WeatherOwnersTests`, core).
+  Hand it the pace you hold (`Now(seed, time, pace, around, into)`); the overload without one is the global
+  `Pace.Settings` handed on, for the sky in play and old tests. The buffer's room is fixed (`Systems.MostLows` 48,
+  `MostHighs` 48, `MostCells` 160): at play's radii, up to 150 km, it holds at most 21 lows, 30 highs and 63 cells
+  (seed 1, three days, six places); what does not fit is left out and counted (`Systems.leftOut`), the start's low too
+  (before R32 a full buffer threw on it, past about 1,000 km). `Storms`' statics are all `const` or `static readonly`:
+  its settings (`WeatherSetting`, each slot set once under `WeatherKinds`' lock) and its signs; nothing in a storm's
+  sums is kept between calls but in the buffer handed in.
 - Since B50 the storms are `Storms`' (below): a cold front's towers shower and
   never storm (`Pace.StormShare` 0). The fronts' tracks still move each time
   a slot's low is born again (`Pace.TrackSpread`, B48).
@@ -26,6 +38,43 @@ This file says where things are and how to set and check them.
   the short way across the seam (`World.Distance`). The sea's bank waves and the gusts go a whole number of
   crests round (`SeaWaves.AroundTheWorld`); the far swell, whose length and way wander, cannot (see W02's
   Unity part). `WorldWrapTests` (core).
+- **The wind belts** (W16, `WindBelts`, from W14's study, `docs/design/studies/W14/README.md`): steady bands of wind
+  lying east to west across the whole world, home too, in turn a trade belt (from 70 degrees, `beltTrade`) and a
+  return belt (from 250, `beltReturn`), `beltKm` wide with a seeded wave in their edges (3 km each way, two to four
+  times round), a slack of 1.5 km each side of an edge where the belt's wind falls to level 0.6. `WeatherCells.Wind`
+  blends the belt's wind in (`Belted`: `beltShare` of the weather's own wind's place, falling to none as the storm
+  there, `WeatherCells.StormAt`, goes from 0.1 to 0.5), after the calm has judged the weather's own wind (so the
+  calms keep their places and times) and before the calm, the fog and the home waters scale it (so a calm still
+  stills the belt). Every reader of the wind takes it: the wind ahead, the sky's wind here, the sea's memory of the
+  wind, the breezes on top. A bench view's held weather has none. Seed 1's home lies in a return belt. `WindBeltsTests`
+  (core): two machines get the same wind to the bit. The passages with it: `docs/design/studies/W16/README.md`.
+- **The wind as a front goes by** (#1608, `FrontWind`): the belts give way to the weather's own wind from 9 km ahead of a
+  warm front, all through the stretch between the fronts and for 30 km behind the cold one (gone by 36), wherever the
+  low is about half as deep as a full one or more. The blow at the warm front (the wind times up to 1.7 for four
+  minutes) is out; the wind rises evenly by up to 0.3 of itself over the 30 km ahead. Behind the cold front it is gusty
+  (`Local.gusty`). None of it in the home waters, whose wind is as it was. The belts give way 29% of the open sea's
+  hours (4.7% before), so a passage planned on the belts alone is wrong that often.
+  The calms and the fogs, planned on a wind the blow was in, come about as often as before (344 calms and 981 fogs in 60 days
+  at 17 places, seeds 1 and 2, for 341 and 1,000), and none moved at home. The fogs lost are those a storm's gust front
+  would blow through (below).
+- **A cold front's squall and its warning** (#1612, `FrontSqualls`, the kind `front-squalls`): the wind gets up at 8.2
+  and 6.9 km ahead of the line, by `frontGetsUp` levels in all, never past `HarmsNoMast` (3.3: the core's raft under
+  full sail lost no mast in six runs there, one in six at 3.4, five at 3.8), nor past 2.9 in a fog. It
+  backs by 55 degrees too, from 6 km, since a hard wind has little room to rise. A calm stills it. Measured
+  with #1285's crew (`core/Experiments/E1612`), 550 cold fronts: 2 pass with no change of the wind to feel until the last
+  minute. By #1285's stricter rule, which gives a front nothing while a storm, a calm or a fog is at the crew, it is 15% in
+  the dark and 16% in a fog, the middle one's notice 5 to 6 minutes. The backing is 10% of the stretch between the fronts,
+  its last minutes; for the rest of it the wind keeps to the weather's own.
+- **The weather here and now** (R04, `WeatherHereNow`, `Sky.Now`): the sky makes it and reaches into no one. Each
+  half second, when it has worked out the weather here, it raises `Sky.Felt`; each frame, after the first trip's gust
+  (`_SeaSquall`, `_SeaSquallWay`, its own globals), `Sky.Framed`. The sea takes its wind and its sea from them
+  (`SeaWeatherFelt.cs`: `WeatherHere.Felt` and the first breeze on `Felt`, the gust and its memory of the wind,
+  `Sky.PastAt`, on `Framed`, and the first breeze's `BREEZE` lines in the log); the birds take whether the hour is
+  held (`Colony.hourStandsStill`). The rain's fall in the wind at the eye is asked of the sea through a face the sea
+  fills (`Sky.RainFallHere`), and the sky puts it in `_RainFall`; the thunder is asked for by name (`Sounds.Once`,
+  `Lightning.ThunderRumble`, `ThunderCrack`, made by the sound module's `AskedSounds`); the islands' seed for the
+  clouds over land and the sea breezes is `IslandsSeen.FocusSeed` (R40). A new reader of the weather reads `Sky.Now` or
+  takes one of the two events; nothing is added to `Sky` for it.
 - Taking the wind over by hand, in play: `[` `]` `,` `.`; `\` gives it back.
 - The starting wind and the first trip's gust replace the weather's wind for a
   while: `../Assets/Boat/Scripts/Land/CLAUDE.md`.
@@ -44,13 +93,17 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | start hour | 7 (B106) | the hour a new world begins at (a save keeps its own) | `-start-hour` |
 | weather's pace | | the weather against the game clock | `-weather-pace` |
 | weather's start | | how far into the seed's weather the world begins | `-weather-start` |
-| `stormDays` | 1.5 | days between storms over a place | `-storm-days` |
-| `stormMinutes` | 4 | how long one is overhead | `-storm-minutes` |
-| `signMinutes` | 6 | how long its warning signs come before it | `-sign-minutes` |
+| `stormDays` | 2.25 (K17; 1.5 before) | days between storms over a place: 45 minutes of play at a 20-minute day | `-storm-days` |
+| `stormMinutes` | 4 | the least a storm is overhead; its disc's crossing is longer (W30) | `-storm-minutes` |
+| `signMinutes` | 15 (K17; 6 before) | how long its warning signs come before it (a great storm's up to half as long again) | `-sign-minutes` |
 | `quietDays` | 1 | the quiet start | `-quiet-days` |
 | `greatShare` | 0.2 | the share of great storms | `-great-share` |
 | `stormDial` | 1 | scales every storm's size | `-storm-dial` |
 | `swellStrength` | 1 | the swell dial (B119): scales the swell's height, its length kept; 0 takes it away, the sea only as the wind makes it (`sea-and-waves.md`) | `-swell-strength` |
+| `worldRadiusKm` | 2,000 (F01) | the world's radius in the drawing, in km; 0 flat (B175, `islands-and-land.md`) | `-world-radius-km` |
+| `gustFront` | 600 | how far ahead of its rain a storm's wind runs out, in metres (#1601); 0: the wind comes with the rain | `-gust-front` |
+| `frontGetsUp` | 1.6 | how many wind levels the wind gets up by before a cold front's squall (#1612); 0 takes the warning away | `-front-gets-up` |
+| `afternoonShare` | 0.5 (W25) | the share of the hottest high islands' afternoons with a thunderstorm; 0 takes them away ("By heat") | `-afternoon-share` |
 | `seasKm` | 56 (B211; 40 from B101, 25 before) | the stormy seas' middle from the home island, beyond home's horizon and the 44 km where the storms round home come together, so from home only the watched storm stands in sight | `-seas-km` |
 | `seasWideKm` | 12 | the stormy seas across | `-seas-wide-km` |
 | `seasShare` | 0.8 | share of time a storm is overhead there; 0 takes them away | `-seas-share` |
@@ -58,17 +111,33 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `homeKm` | 6 | how far from the home island's middle no storm comes overhead (B55) | `-home-km` |
 | `homeFadeKm` | 4 | how far past that the calm fades out | `-home-fade-km` |
 | `homeShare` | 0 | how stormy the home waters are against anywhere else; 1 makes them like anywhere else (a story's storm could raise it later) | `-home-share` |
+| `laneKm` | 4 | how far either side of the home lane (K17: the line from the home island's middle to the nearest great city, from the home waters' edge out) no storm comes overhead | `-lane-km` |
+| `laneFadeKm` | 4 | how far past that the lane's calm fades out | `-lane-fade-km` |
+| `laneShare` | 0 | how stormy the home lane is against anywhere else; 1 makes it like anywhere else | `-lane-share` |
+| `ruinDay` | 0 | the day of the world's clock the storm that ruins the village begins its signs; 0 never (S06, `RuiningStorm`) | `-ruin-day` |
+| `ruinSignDays` | 3 | how many days its signs last | `-ruin-sign-days` |
+| `ruinRise`, `ruinHeight`, `ruinEye`, `ruinSecond`, `ruinTail` | 3, 5, 3, 4, 7 | its shape at a place, in minutes (#1648, `StormShape`): from its wall to its height, the height, the still eye, the second height from the other side, the tail | `-ruin-rise`, `-ruin-height`, `-ruin-eye`, `-ruin-second`, `-ruin-tail` |
+| `ruinPushes`, `ruinPushesAfter` | 3, 2 | how many great pushes its height and its second height have | `-ruin-pushes`, `-ruin-pushes-after` |
+| `ruinWall`, `ruinLull` | 0.8, 0.65 | its wind at the wall, as a share of the height's, and in the lull between two pushes | `-ruin-wall`, `-ruin-lull` |
 | `homeSightKm` | 44 | how far from the home island's middle the storms come at one time together (B101), so from home a storm is in sight about a third of the time, and only one of them a tower (B132; 32 before); 0 lets each come at its own | `-home-sight-km` |
 | `seaBreeze` | 2 | the sea breeze's strength at most, in wind levels; 0 takes it away (B61) | `-sea-breeze` |
 | `landBreeze` | 3 | the land breeze's strength at most; 0 takes it away | `-land-breeze` |
-| `breezeKm` | 3 | how far out from the shore the breezes reach: whole for the first quarter, gone at it | `-breeze-km` |
+| `breezeKm` | 6 | how far out from the shore the breezes reach: whole for the first quarter, gone at it (3 before W16) | `-breeze-km` |
+| `beltTrade`, `beltReturn` | 2.2, 1.8 | the trade and the return belts' wind, in wind levels (W16; both 0 takes the belts away) | `-belt-trade`, `-belt-return` |
+| `beltShare` | 0.65 | how much of the weather's own wind's place the belt takes outside storms; 0 takes the belts away | `-belt-share` |
+| `beltKm` | 19 | how wide a belt is, in km, each world's 3 km either way by its seed (seed 1: 17.4) | `-belt-km` |
 | `seaBreezeFrom`, `seaBreezeMost`, `seaBreezeTo` | 11, 15, 20 | the hours the sea breeze begins, is strongest and ends | `-sea-breeze-from`, `-most`, `-to` |
 | `landBreezeFrom`, `landBreezeMost`, `landBreezeTo` | 21, 5.5, 11 | the hours the land breeze begins, is strongest and ends | `-land-breeze-from`, `-most`, `-to` |
 | `calmDays` | 2 | days between calms over a place; 0 takes them away (B59) | `-calm-days` |
 | `calmLeast`, `calmMost` | 4, 8 | how long a calm's dead wind lasts, in minutes, at least and at most | `-calm-least`, `-calm-most` |
+| `slowSun` | 1 | how many times slower the sun goes near the horizon (`game-clock.md`, "The slow sun"); 1 the even sun | `-slow-sun` (3 with no number) |
 | `calmSignMinutes` | 4 | how long the wind eases, step by step, before a calm | `-calm-sign-minutes` |
 | `calmKm` | 9 | how far apart the calms' regions' middles are, in km | `-calm-km` |
-| `fogDays` | 1 | days between fogs over a place; 0 takes them away (B60) | `-fog-days` |
+| `fairMinutes` | 30 | how long a new world begins fair ("The fair start"); 0: the start's own low, its rain and its grey, as before | `-fair-minutes` |
+| `showers` | 0.8 | the share of the places that have a shower on a showery afternoon ("The showers"); 0: none, the weather as before them | `-showers` |
+| `showerKm` | 3.5 | how far apart those places are, in km | `-shower-km` |
+| `slowSun` | 1 | how many times slower the sun goes near the horizon (`game-clock.md`, "The slow sun"); 1 the even sun | `-slow-sun` (3 with no number) |
+| `fogDays` | 3 (1 before 2026-12-23) | days between fogs over a place; 0 takes them away (B60) | `-fog-days` |
 | `fogLeast`, `fogMost` | 3, 10 | how long a fog lasts at a place, in minutes, at least and at most | `-fog-least`, `-fog-most` |
 | `fogSee` | 40 | how far you can see at a fog's thickest, in metres | `-fog-see` |
 | `fogSignMinutes` | 4 | how long before a fog the wind falls light (a haze from two thirds of it) | `-fog-sign-minutes` |
@@ -93,7 +162,7 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 A kind of weather is one class (`WeatherKind.cs`): storms (`Storms.Overhead`,
 `storms`), the stormy seas (`Storms.StormySeas`, `stormy-seas`), the home
 waters (`Storms.HomeWaters`, `home-waters`) and the breezes
-(`LandAndSeaBreeze.Breezes`, `breezes`), calm (`Calm.Spells`, `calm`, B59) and fog (`Fog.Banks`, `fog`, B60). `WeatherKinds` finds every one in
+(`LandAndSeaBreeze.Breezes`, `breezes`), a cold front's squalls (`FrontSqualls.Passing`, `front-squalls`), calm (`Calm.Spells`, `calm`, B59) and fog (`Fog.Banks`, `fog`, B60). `WeatherKinds` finds every one in
 the game's code by itself and orders them by `Order` (a new kind takes a
 higher one, so no other setting moves).
 
@@ -103,8 +172,8 @@ higher one, so no other setting moves).
   (`PaceSettings.ToJson`, `FromJson`), the command line (`-` and the name,
   dashed: `-storm-days`), `measure/weather/weather.mjs`'s flags (`--storm-days`), the debug
   panel (a row a kind, the settings with a label), the host's share (the pace is
-  sent byte for byte, 48 settings at most: `WeatherDials.Count`) and the save
-  (by name, `Save.weather`; version 8; an older save's flat names are read). A
+  sent byte for byte, 72 settings at most: `WeatherDials.Count`) and the save
+  (by name, `SaveGame.weather`, since version 8; an older save's flat names are read). A
   kind a save or a host lacks stays the world's (`Given`, `FilledFrom`); a
   kind a save or `pace.json` names in part takes the defaults for the
   settings it lacks (B119, so one from before `swellStrength` reads 1).
@@ -121,6 +190,68 @@ higher one, so no other setting moves).
   add the file to `core/World/World.csproj` (it lists the game's files one by
   one). `WeatherKindTests` makes one in the tests alone and checks it reaches
   `pace.json`, the command line, the save and `measure/weather/weather.mjs`.
+
+## The fair start (`FairStart`, 2026-12-23)
+
+- For the first `fairMinutes` (30) of a new world's own weather, whole within 25 km of home and gone by 45 km, on every
+  seed: heaped clouds with blue between (the seed's own damp held between 0.4 and 0.48, no deck over 0.08), no calm and no
+  fog, and the world's own wind at 6.4 m/s (level 1.6, as the starting wind) from the starting island to the village
+  (`SkyFaces.Plan.ToTheVillage`). The land and sea breezes still blow on top of it. Over the next 15 minutes it hands over
+  to the seed's own weather.
+- A low that would come within its reach of home in those minutes is left out for its whole life (`Spoils`), so no front
+  fades in over the crew afterwards; the next one comes over the horizon with its signs. The start's own low
+  (`WeatherCells.StartLow`) comes only at `-fair-minutes 0`.
+- One storm (a cell, not a storm site's) goes by 22 km off, on the side of home nearer the first crossing's way: standing
+  in the first minute, storming from about minute 5 to 27, gone by 36. It never nears.
+- The first trip's gust is `Castaway`'s and is as it was: 8 s of dark band, 4 s of gale, now out of a fair sky.
+- Tests written for the weather before it (the front's signs, the first hour's wind, the crossing laid in play) ask with
+  `fairMinutes` 0 and `fogDays` 1 and find it to the bit. `core/Tests.Sky/FairStartTests.cs` holds twelve seeds.
+- `first-evenings opening <from> <to> <minutes>` (`core/Experiments/FirstEvenings`) says a world's first minutes one by one.
+  The numbers: `docs/research/a-better-mix-of-weather/README.md`.
+
+## The showers (`Showers`, 2026-12-23)
+
+- On four afternoons in five (the seed's), some of the heaped clouds over the sea grow and rain. Each place of a lattice
+  (`showerKm`) has at most one an afternoon, with the chance `showers`; the seed fixes where, when between 12.5 and 17.5 h of
+  that place's own sky, how wide (1.8 to 3 km) and how long (2 to 5 minutes). It drifts with the clouds, 8 m/s downwind.
+- **Its sign:** the heap stands tall a minute or more before the first drop and its grey veil hangs under it from the first; beside it the sea is dry.
+- It uses what the sky already draws: `Local.rainSheet` for the rain where one is, `tops` for the heap, `humidity` for
+  its cover; `Local.shower` says how much of the rain is a shower's. In the cloud map (`WeatherMapBake.Drawn`) it goes in the storm channel (`Darkness`), not the
+  front sheet's, which the shader reads kilometres off its place; the sea's waves read the map without it (`bake.weather`). A texel is 940 m, so narrower ones would not show.
+- **Where:** only where the sky has heaped clouds (`Heaped`: damp 0.3 to 0.9, no deck, no front's veil or rain), none born over an
+  island (they may drift over one), none begun in a world's first 30 minutes; the first can come about 45 minutes in.
+- They bring no storm: no lightning, no gale, no stop for the hurry. Fogs and calms are planned without them, so no fog or calm moved.
+- `core/Tests.Sky/ShowersTests.cs`; the numbers: `docs/research/a-sunset-one-can-watch/README.md`. No rainbow is drawn; what it takes is there too.
+
+## A storm's gust front (`GustFront`, #1601)
+
+- No fog lies in one that blows at wind level 3 or more (`Fog.NotInLevel`): the wind comes before the rain that would
+  clear it, so the fog's gate reads both.
+- The edge of a drifting storm's wind stands `gustFront` metres ahead of its rain on the side it drifts to and closes to
+  the rain behind; a standing storm's (the stormy seas', an afternoon storm's) stands so far out all round. It rises
+  over 100 m and blows out from the storm. Under the rain the wind is as strong as it was.
+- A storm still building sends it out from its middle to its edge in 60 s, reaching the edge as long before the rain
+  begins there as the storm takes to drift the lead: 100 s for a light storm, 150 for a great one.
+- `core/Experiments/E1601` times #1142's storms: the wind comes first by 100, 108 and 140 s (light, middling, great)
+  where they come across, by 104, 132 and 160 where they grow overhead, a minute or more before every one of 177. A
+  storm's wind blows 10.3% of the time over the open sea (7.4 before), never in the village's waters. In a
+  great storm with the sail left up the raft loses her mast in 9 runs of 9 and the ship hers in 5; with the sails down
+  within 10 s neither ever does. `core/Tests.Sky/GustFrontTests.cs`.
+## Ordinary storms over home (`StormsAtHome`, #1706, `-storms-at-home`)
+
+- Off by default (`stormsAtHome` 0; the switch with no number is 1; on the list `-all-new` turns on). It is a setting of the pace: the host's is
+  everybody's and a save keeps it. Off, the weather is bit for bit as before (`RuiningStormTests`' prints).
+- **Which fronts:** `Until` reads the lows alone (`WeatherCells.Pressures`) from the world's start in steps of four minutes and notes each front as it
+  crosses the village. In order, a front is taken that is deep enough (`LeastDepth`), at least `Apart` (5.5 h) after the last storm and `FirstAfter`
+  (75 min) into the world; of a low's two fronts the cold one. The list is kept by seed and pace and grows as it is asked further. No number is drawn for it.
+- **When:** in the evening nearest the front's own hour (`EveningFrom` to `EveningTo`), at most ten minutes of play off it, so the gong goes in the morning
+  and the boats go back at first light.
+- **What:** one ordinary disc (`WeatherCells.Systems.home`), size 0.4 to 0.6, at 13 m/s down the steering way, six to eight minutes over the village,
+  read by `Storms.Add`, `StormAt`, `Flashing` and `Raising` (its swell, `Raised.atHome`). Seconds before the gust: wisps 1,200, high veil 1,050, swell 900,
+  birds in 720 (`BirdsIn`), the gong 604, grey veil 600, towers 420.
+- **The great storm:** begin it with `RuiningStorm.BeginAfterAny`, which waits for an ordinary one on its way to pass and be mended; from its day on no ordinary one comes.
+- `-storm-in` moves the weather's start, and with it the evening an ordinary one breaks in: use the Debug page's rows "An ordinary storm: ...", which move the clock.
+- The counts: `dotnet run -c Release --project core/Experiments/E1706 count 1 20 20`, and `sea 1 8`. The study: `docs/design/studies/1706-storms-at-home/README.md`.
 
 ## The land and sea breezes (`LandAndSeaBreeze`, B61)
 
@@ -143,7 +274,87 @@ higher one, so no other setting moves).
   up, nobody rowing, and sailing in at 14 h, minute by minute. `pace.mjs
   save` checks the breezes' settings and the breeze at the dock through a save.
 
+## The wind shadow (`WindShadow`, #1183, on since D66: `-wind-shadow`)
+
+- What a hill does to the wind, as plain sums of the islands' plan, the wind's way and the clock: nothing is kept. Every
+  island with a hill over 8 m casts one (whole from 20 m); atolls and cays none. Distances are in heights from its top.
+- Down to 0.3 of the wind from 4.5 to 10 heights downwind, back by 26. Its half-width is half the shore's across the
+  wind, at most `WidestLee` (300 m: oars leave any lee in under four minutes). `Least`: never under a quarter.
+- The edges widen as they run, with patches 420 and 270 m long going by at 7 m/s: 0.45 either way, turned up to 34 degrees.
+- Beside the hill up to 1.3 of the wind; two hills' sides over a gap add, to 1.6 at most.
+- Falling gusts: hills of 60 m and more, steep to the lee, from wind level 2.4 (whole at 3.4); 1.2 of the open wind.
+- Only the weather's own wind is shadowed: the share of it that is a land or sea breeze (`LandAndSeaBreeze.ShareIn`) is not,
+  nor is the first breeze (`WeatherHere.PastTheFirstBreeze`), so the first trip is as it was.
+- What a front (`blow`) or a storm adds is never the land's breeze: `WeatherHere.Shadowed` (`WeatherHereNow.Shadowed`) gives the whole of a
+  squall its shadow though a sea breeze blew before it, and the great storm hushes the breezes first (`RuiningStorm.Hushes`), in its eye too.
+  A rogue wave's way is the open wind's (`StormRoguesComing`): a hill's lee does not turn a sea raised over tens of kilometres.
+- `Sea.WindAt` and `Sea.Gust` both carry it, so all that asks either has the same answer, and nothing multiplies the one by the other; the shaders by `SeaLee.hlsl`,
+  the same sums, whose numbers `core/Tests.Sky/WindShadowTests.cs` holds to the C#. The sea, its foam and the wet sand have it compiled in
+  only with the switch (`SEA_LEE`); the grass, the trees and the wake ask its number once a vertex.
+- The waves the wind raises lie down to 0.35 as high in it (`SeaWaves.windShadow`), the surface, the hulls, the foam
+  and the crests that come aboard alike; the far swell has its own lee (`SwellBend`).
+- `core/Experiments/E1183`, `docs/research/experiments/1183-lee-of-a-high-island/`.
+
+## By heat (W23, D57)
+
+The breezes, the calms and the fog read the world's warmth (`World/Warmth`), outside home's waters only: within
+`Fog.HomeWatersFrom` (6 km) of home's latitude all three are exactly as before, fading in by `HomeWatersTo` (12 km).
+
+- **Breezes:** `LandAndSeaBreeze.Heat(xz, cloud)` scales the sea and land breeze by how much an island's day warms it
+  (`Warmth.DaySwing` over home's, at most `HottestHeat` 1.5) and fades it to nothing where the day's mean air is under
+  `ColdFrom` (5 C, from `WarmFrom` 15 C): none within about 20 km of the ice wall. Under cloud it weakens as the day's
+  swing does (overcast about half). `At` takes the cloud (`Sky`, `WeatherHereNow`, `WeatherAhead` pass the overcast);
+  `Of`, the far reckoning, takes clear sky.
+- **Fog:** `Fog.Deep(site)`: warm air from the south (`FogUpwind` 15 km) over colder sea, against home's contrast,
+  1 to `FogDeepest` (3): each fog lasts that many times longer and its thickest sees that much less far
+  (`Amounts.deep`, `SeeFar`). Three times from about 4 to 45 km from the wall, 1.0 to 1.5 elsewhere.
+- **Calms:** `Calm.Keeps(site)`: a calm site calms only on half its periods by the wall, all by home (`NorthKeeps` 0.5,
+  `Seeded.Calm(...,13)`); `Calm.Slack`: in the belts' slack and the hot south a calm lasts up to `LongerBy` (half)
+  longer; where `Calm.Hot` is half or more it comes at the local noon (`NoonHour` 13) of the sky's hour if one fits its
+  period. That noon is on the world's clock moved by the sky's hour shift, so it moves with `weatherStart`, `startHour`
+  and the shift, and `Calm.Plan`'s cache keys on the whole pace and the shift (B436, B437; the fog's dawn, fixed on the
+  weather's own clock, lets `Fog.Key` blank `weatherStart`, and keys on the shift, #1359).
+- Checked by `core/Tests.Sky/WeatherByHeatTests.cs`; `HomeWindTests`, the kept wind and the Editor's answers at home
+  unchanged. The sheet: `unity/Builds/pictures/W23/for-user.jpg`.
+
+**Afternoon thunderstorms (W25, `AfternoonStorms`).** Each storm site owns the islands nearest its lattice point
+(`Storms.Owns`) and the hottest high one (`High` or `Tall`) builds an afternoon storm beside the site's schedule, raised in
+`Storms.Gather` (so its rain, lightning, wind and signs are a storm's): its tower from `TowersFrom` (10.5 h of its own
+hour), overhead from 14 to 17 h, gone by 18.5 h, standing over the island (it does not drift), middling (size 0.35 to
+0.7, times `stormDial`). How hot: `Heat`, the island's air at 14 h from `AirFrom` (34 C) to `AirFull` (39 C), so none at
+home (32) or north of it, from about 10 km south of home, whole from about 90 km from the wall. Which days: the seed's
+(`Seeded.Storm`, salt 21), on `afternoonShare` (0.5) of the hottest islands' afternoons, the heat's share elsewhere.
+None on home's together sites (within `homeSightKm`), in the home waters, the lane or the stormy seas, and none before
+`FirstDays` (3: the first hour of play). Not in `Raising` (they raise no swell). Measured before it was built
+(`core/Tests.Sky/AfternoonStormsMeasureTests.cs`, long): every island met a storm overhead about 11% of the time at every
+hour; with them the 95 islands that build stand under one 36 to 37% of the time from 14 to 17 h, 16% of the day, the
+rest of the day as before. Looking up each site's island cost about 5 ms once for the sites 90 km round home (timed once, 2026-12-15; then
+about 1 ms a gather, as before). Checked by `core/Tests.Sky/AfternoonStormsTests.cs`; `StormSightTests`, `HomeWindTests` and the Editor's answers
+at home unchanged. The sheet: `unity/Builds/pictures/W25/for-user.jpg`.
+
+**The great winds at the edges (W26, `WindBelts`).** By heat the belts give way at the world's edges and keep the middle:
+`WindBelts.Wind(at, localHour)` is the belts' own wind (`BeltWind`, as before) blended toward a steady **trade wind** from
+`TradeWindFrom` (45 degrees, the north-east) at `TradeWindLevel` (the pace's `beltTrade` times `TradeStronger`, 1.15) by
+`TradeShare` (from `TradeFromKm` 74 to `TradeFullKm` 94 km south of the ice wall's line), and toward a cold **ice wind**
+from `IceWindFrom` (0, the north) by `IceShare` (whole within `IceFullKm` 3 km of the wall, gone by `IceGoneKm` 18), at
+`IceLevel(localHour)`: `IceDawn` (3.2) at 5 h, the coldest hour, to `IceDay` (1.4) at 14 h, by `Warmth.DayCurve`. The belts'
+slack fades out where either takes over (`SlackShare`). `Blown` takes the place's own hour (`WeatherCells.Wind` from the
+weather's time and the sky's shift, the hour W23's calms and W25's storms take); `Wind(at)` and `Level(at)` without an hour read `MeanHour` (9.5,
+the ice wind's mean). Between 18 and 74 km from the wall, home's 56 with it, every wind is the belts' to the bit
+(`core/Tests.Sky/GreatWindsTests.cs`); in play by the wall the wind comes on average from the north, stronger before dawn
+than in the afternoon, and by the coast from the north-east. Storms born where hot meets cold wait (D57).
+
+**One hour of day for the weather (B437).** The hour by heat is the sky's: the world's hour plus the sky's shift, which
+the village's gong and washing up move and a save keeps. The shift reaches the weather as a value: `WeatherCells.Now`
+keeps it on the `Systems` it fills (`hourShift`) and hands it to `Storms.Gather` and so `AfternoonStorms.Raise`;
+`WeatherCells.Wind` hands it to the ice wind's hour and to `Calm.Factor`, `Calm.Regional` and `Calm.Plan` (the calms'
+plans are kept by it). So the afternoon storms, the ice wind's day and the noon calms keep the sky's day, as the land and
+sea breezes and the weather ahead do; the first hour of play stays the world's. Checked by `core/Tests.Sky/AfternoonStormsTests.cs`,
+`WindBeltsTests` and `NoonCalmShiftTests` (an 8 h shift).
+
 ## Calm (`Calm`, B59)
+
+The plans are kept once for all threads (#1647; before, each thread planned a calm again while the frame waited), and the sky's worker makes them and the fogs' ahead of the view, 600 m round it and two minutes on (`WeatherGathered`), so no frame plans one.
 
 - A lattice of calm sites `calmKm` (9 km; fitted to 27 around the world, 8.89 km) apart, each nudged by the seed; a
   place belongs to its nearest, so a calm covers that site's own ground
@@ -158,9 +369,11 @@ higher one, so no other setting moves).
   `calmSignMinutes` before (to 0.7, 0.45, 0.2, then nothing at the start),
   dead for its minutes, then back in 50 s to half as strong again, easing to
   the weather's own over 2 minutes. A calm is "here" at 0.95 (the wind at a
-  twentieth). Its signs: the wind eases (0.2), the clouds stand still
-  (0.45), the wind eases again (0.7); the clouds' standing still is a
-  number only: the sky does not draw it yet.
+  twentieth). Its signs: the wind eases (0.2), the wind eases again (0.7).
+  The clouds standing still (0.45) was a third, said by the weather ahead
+  but never drawn (the clouds drift as one field over the whole sky, so they
+  cannot stop over one calm's ground alone); it is out until the sky draws
+  it (B438).
 - It scales the weather's own wind in `WeatherCells.Wind` (so the sea's
   memory of the wind goes still too), the land and sea breezes
   (`LandAndSeaBreeze.Blow`) and the floor of the wind felt (`FeltStrength`,
@@ -210,13 +423,18 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   site has one fog a period (`fogDays`), placed at the first moment that
   fits (`Fog.Plan`, kept per site and period, `why`): soon after rain has
   stopped at the site, else in the hour round dawn (5 to 5.7 h, so that it
-  reaches its places round 6 h), else at a moment from the seed. It fits
+  reaches its places round 6 h; of the period's dawns the seed's choice, or the last before it that fits), else at a moment from the seed. It fits
   where the site's own wind stays under 7 m/s (`WindFrom`) from its signs to
   its end and no storm or rain is there while it lies, and not in the quiet
-  start (`quietDays`), so never on the first trip. The hour is the seed's
+  start (`quietDays`) or the fair start, so never on the first trip. The hour is the seed's
   weather's (the clock of the weather, `startHour` and the day): at the
   default pace the sky's dawn; it is fixed against the weather, so `-fog-in`
-  and `weatherStart` move a fog with the rest of the weather.
+  and `weatherStart` move a fog with the rest of the weather. The sky's hour
+  shift (the gong, a night's sleep, washing up) moves the dawn with the sky's
+  day (#1359, as B437 did for the calms): `Fog.At`, `Plan`, `Coming`, `Wall`,
+  `Eased` and `SeeFar` take `hourShift`, the plans are kept by it, and the sky,
+  the weather ahead and `WeatherCells.Wind` hand it on. Checked by
+  `core/Tests.Sky/FogDawnShiftTests.cs` (an 8 h shift).
 - At a place: inside a bank the fog forms round nuclei 600 m apart (each a
   few seconds apart) and spreads from each at 12 m/s, so it reaches the whole
   bank within about a minute (`Arrive`); it thickens in 20 s, stays its
@@ -251,7 +469,7 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   view's held weather or while the starting wind blows.
   `WeatherAhead.Moment.fog`, `.see`, `.still`; the weather ahead says "a fog:
   the grey wall closes in", its signs, and "the fog lifts".
-- Seed 1, 60 hours (`measure/weather/weather.mjs fog`): the village and the crossing 144
+- Seed 1, 60 hours at a fog a day, as it was until 2026-12-23 (`measure/weather/weather.mjs fog`): the village and the crossing 144
   fogs each, 0.80 of the set rate, 94% within an hour of dawn or after rain
   (it rained there at most an hour before the fog's first sign), 3.2 to 10.4
   minutes each, the wind in a fog at most level 1.9; in stormy waters fewer
@@ -271,12 +489,33 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   the save loaded: the fog back. `measure/weather/pace.mjs net <folder> 120 --fog-in 40`:
   two players' fog and distance at the same moment (the report's `fog=` and
   `see=`).
-- `FogTests` (core and Editor, over 20 days of the pace to stay short) hold the rate, the hours, the wind, the
+- `FogTests` (core and Editor, over 120 days of the pace) hold the rate, the hours, the wind, the
   signs, the thickness and the lengths at the five places, none in the quiet
   start or with `fogDays` 0 or in held weather.
 
 ## The storms (`Storms`, B50)
 
+- **Storm discs (W30, experiment #1143):** a storm's rain is a disc round where the storm is now (`Site.at`), its
+  radius from its size (`Storms.Radius`: `LeastRadius` 1,660 m to `MostRadius` 5,700 m on the size squared, so a
+  shower is about 3.6 km across, a middling storm 5.3, a great one 9.2 to 11.4), its edge sharp (`Storms.Rain`, 250 m
+  either side of the radius); the cloud base, the towers' tops and the dark keep to the same disc (`TopsWide` 1.5
+  times it for the towers). Each storm begins at its own spot in its site's cell (`Storms.Spot`, from the seed; none
+  in the stormy seas, where they stand) and drifts downwind at its kind's speed over its time, which is at least the
+  time its disc takes to cross a place (`Storms.Crossing`: about 10, 18 and 38 minutes), so a place on its track is
+  under rain that long and a place beside its track sees it pass. Its signs lie along its whole track
+  (`Storms.Signs`: within `SignsBeyond`, 1.5 km, of the disc's edge along its path), so their bearing is the warning. A site keeps two
+  storms at once (`Site.other`, the second by `Disc.Rank`), so when the next one takes over nothing jumps.
+  Each disc keeps its own flash and key, and the lightning and a mast's charge read both of a site's (`Storms.Flashing`, #1584).
+  `stormDays` stays 2.25 and the discs' sizes are set so that over the open sea a place is under rain about as much
+  of the time as before the discs (8.8% against 8.9%, 4 minutes in 45; `StormDiscTests` holds it within a tenth),
+  though it meets about two storms in three periods where it met one a period, each longer. The home waters stay free
+  of rain: a storm near home begins far enough out (`Storms.HomeClear`: `homeKm` plus its disc's radius and edge) that
+  its rain never comes within `homeKm` of home's middle, on any seed (`StormDiscTests.NoStormsRainReachesTheVillagesWaters`);
+  within `homeSightKm` the storms still come together, which keeps the water 12 km off about as stormy as the open sea
+  (9 storms in 20 periods against 12.5; each at its own time it was 2).
+  Great storms are fewer a site (`GreatSweeps`, 12: a great one's disc sweeps so much more sea that a place still
+  meets about one in six great). The ladder of sizes this follows, and how calms, fog and fronts could follow it:
+  `docs/design/studies/weather-as-discs.md`.
 - A storm site every 8 km, each storming on average once every `stormDays`
   at moments fixed by the seed; a place has its nearest site's storm overhead,
   the storm drifting downwind across it (B105, below).
@@ -321,7 +560,7 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
 - The biggest great storms raise 10 m seas, in the open too (B141): the sea's
   wind (`Sky.StormSeaWind`) rises with a great storm's size from 5.05 at 0.8
   (B107's sea there, 6.7 m in the open) to 5.83 at 1, and the sea grown from
-  the wind's memory (`Sea.Remember`, `WeatherAhead.Sea`) stands at most
+  the wind's memory (`Sea.Remember`, `SeaOfWeatherAhead.Sea`) stands at most
   `SeaWaves.MostGrown` (10 m significant height; `SeaWaves.Grown` scales a
   sea over it down, any under it untouched; a sea set by hand is not held).
   Light and middling storms blow and raise their seas as before, but in the
@@ -359,6 +598,22 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   30 km about a third of the time, in stretches of about 11 minutes. Not
   with `homeShare` 1 (B50's again). `measure/weather/weather.mjs home` prints the share
   within 30 km and its longest clear and stormy stretches.
+- The home lane (K17, the user's ruling of 2026-11-25: "a calmer lane from home to the nearest city"): a kind of its
+  own (`Storms.HomeLaneWaters`, `home-lane`, order 70; `laneKm`, `laneFadeKm`, `laneShare`). Its line is `HomeLane.Of(seed)`
+  (`Scripts/LandPlan/HomeLane.cs`, the land's plan): the home island's middle to the nearest great city's island, found once a
+  seed by an `INearestCity` the game's code holds (the island maker's `NearestCity`: `IslandLayout.All` and
+  `WorldSites.Make`, as play lays the islands; handed to it as the game loads, `HomeLaneFilled`, R35, so the weather does not reach
+  into the maker; about 0.2 s once a seed); with none, no lane. Seed 1's: 21.8 km to the green downs city at
+  (-11471, 18858). `Storms.LaneRule`: the line from the home waters' edge (`homeKm` + `homeFadeKm` out along it, so the
+  home waters stay as they were and `homeShare` 1 still storms the village) to the city; a site within `laneKm` of it
+  storms only `laneShare` as often (`Kept`, by the seed, as round home), fading back over `laneFadeKm`; a storm whose
+  track would bring it nearer the line than its own site slides along the lane at its site's distance and weakens over
+  `Turning` (3 km) as far as it would have come in (`Keep`, in `Track`, so `Gather` and the swell's `Raising` agree).
+  `weather.mjs lane [--hours 100]` (`WeatherTables.Lane`): the storms over the village, the lane's middle (`homelane`)
+  and 20 km off it (`homelane20`), with their first sign's lead, and the raft's and the canoe's crossings to the city.
+  Seed 1 over 100 hours: none on the lane's line (82 before K17), one every 45 minutes 20 km off (30 min before), its
+  first sign a median 17.7 minutes before (7.5); no crossing of the raft (195 min) or the canoe (127 min) meets a storm
+  (all of them did before). Storms come within 3 km of the line: the calm is the line's own few km. `HomeLaneTests`.
 - One storm worth watching (B132): `homeSightKm` is 44 km (32 before), so every storm whose tower could
   stand within 40 km of home comes in the window. In each window one site is the watched storm
   (`Storms.WatchedAt`: a bearing and a distance from the home island's middle, from the seed, between
@@ -379,11 +634,7 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   towers build and going on downwind as it dies (about 3 km with towers, 4 to
   6 km from its first cirrus to its last). `Site.at` is where the storm is now
   (its towers, its lightning, the sky's clouds), `Site.ground` its site. Its
-  rain moves with it but stays on its own ground (`Storms.Add` takes the
-  less of the site's share and its share moved with the storm), so a place
-  still meets one storm a period and the home waters' edge is where it was;
-  the veils and cirrus lie over the whole ground as before, so the signs come
-  in the same order. In the stormy seas the storms stand (the drift times one
+  rain is its disc (W30, above), no longer kept to its site's ground. In the stormy seas the storms stand (the drift times one
   less how much of the seas a site is). Near home (a site within
   `homeKm + homeFadeKm` plus 12 km of the home island's middle) a storm that
   would come nearer home than its own site turns aside round it at its site's
@@ -396,7 +647,9 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   sites share, and its period modulo 4096) and shuffled by a seeded
   one-to-one mix, so no two storms within 2000 km and thousands of periods
   share one, and the seed alone changes them all. Always 0x40000000 and up,
-  apart from the fronts' cells' small ids in `Lightning`. Before B109 the
+  apart from the fronts' cells' ids (`WeatherCells.Cell.key`, `CellKeysFrom` 0x10000000 up, from the cell's seed slot
+  and period: #1355, before it the cell's place in the list each eye gathers, so the first storm's tower flashed
+  differently for each friend) and the storm line's (0x20000000 up). Before B109 the
   id was `i*A ^ j*B ^ g*C`, the same for the sites (i, j) and (-i, -j) in
   one period (as round (0, 0), where the storms come together at one time
   and size). `Lightning` draws each storm's flashes from its id, so where and
@@ -420,7 +673,9 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   storm's rain the whole closed sky round the eye (B78, B126,
   `sky-and-light.md`); flashes fall nearer a storm's middle.
   `Lightning.Held` (a place, a strike, a strength) holds one flash in place
-  of the clock's, for pictures (`tools/views/sky.mjs`'s `flash=`). Thunder plays through `Voices`
+  of the clock's, for pictures (`tools/views/sky.mjs`'s `flash=`). A flash's thunder is queued once: past 2000 flashes
+  seen only those two spells old are forgotten (#1355: clearing them all queued the latest's thunder again). Thunder comes from
+  the middle of its bolt, a far one from a broad piece of sky (`HeardFrom`), and plays through `Voices`
   (`../Assets/Boat/Scripts/Sound/CLAUDE.md`).
 - How often a storm flashes is its own (B108), a sign of its strength:
   `Storms.Flash(size, storm, towers)` is a share of
@@ -453,6 +708,14 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   regional tops), its summit and width by its size, an anvil spreading
   downwind from its top, a low dark deck over its ground, its rain heaviest in
   a shaft under the tower.
+- **A gust tops out at 1.4 times the wind (B327, the user, 2026-11-25):** the weather's gustiness
+  (`SeaWeather.gusts`: 0.15 everyday, `0.15 + 0.55 storm + 0.25 rain sheet` under the weather, 1 at the storm
+  skip point) scales the gust waves (`WindGusts.At`), but never past `WindGusts.MostOfTheWind` (1.4) of the steady
+  wind: `WindGusts.Capped` holds the gustiness to 0.29 (the lulls shallower with it, 0.71 of the wind at the
+  least where they were 0.35), and `Sea` sends the shader the capped gustiness so the gusts drawn are the ones felt.
+  Before, a storm's gusts reached 1 + 1.4 times its gustiness: 2.33 under a raining storm, 2.4 at the skip point
+  (76 m/s in a great storm's 32). The everyday 0.15 is as before, bit for bit (1.21 at most); a rain sheet's 0.4
+  was 1.56. `GustCapTests`.
 - Under a great storm's rain the sky closes all round (B123, `Sky.Murk`; `sky-and-light.md`, "A great
   storm's heart"): grey shield for blue, dull grey clouds, rain to the horizon, the far sea darker.
 - The forced storm (the storm skip point, F8, a great storm): the sky is
@@ -467,8 +730,9 @@ For a place, from a moment, at a pace, with the same calls the sky makes: the
 wind passing each wind level, storms overhead arriving and leaving, the sun,
 the fires. `NextStorm`; `StormIn` (in `WeatherAheadInPlay.cs`) sets the
 weather's start so the next storm here comes in so many seconds.
-`WeatherAhead.HighestSea` works out the sea's memory of the wind as the game
-does.
+`SeaOfWeatherAhead.HighestSea` (the sea's side since R22, `Sea/SeaOfWeatherAhead.cs`) works out the sea's memory of the wind ahead as the
+game does. `SeaWeather` (`Sky/SeaWeather.cs`, the sky's module since R22) is the weather the sky gives the sea: the wind
+here and the far swell, with the wind strengths' table (`SeaWeather.Table`).
 
 ## Checks
 
@@ -495,6 +759,24 @@ Play mode):
   within 30 km), the longest time with none, the strongest wind and the
   highest sea. A place can be `12km@120` (so far from the home island's middle
   on that bearing).
+- `measure/weather/weather.mjs passes [--days 180] [--seeds 1,5,9,13] [--overhead]` (W20,
+  `Editor/TestKit/StormPasses.cs`): for each seed, the village and three other islands at its latitude (the nearest
+  to 30, 60 and 90 km east and west of home, 20 km or more from it and out of the stormy seas), with the home
+  waters and the stormy seas each as set and switched off: how many storms' middles came within 1, 3 and 10 km
+  while overhead (from its first minute to its last, not faded out turning round home), and with `--overhead`
+  how many were overhead at the place. A storm stands over its site, so within 1 km is all or none: whether a
+  site lies within about 1.5 km. On 2026-11-27 over 180 days: as set the village met none overhead and none
+  within 3 km on all four seeds (274 to 372 within 10 km, the storms beyond the home waters); with `homeShare`
+  1 it met 119 or 120 overhead, the islands 119 or 120; the stormy seas switched off moved nothing there.
+  `StormPassTests` hold it.
+- **A flag the tool would drop is refused (W20):** a name no setting has (`--home-waters 1`), `--name=value`,
+  or a setting with no number after it stops the tool with what was wrong (`tools/lib/weather-flags.mjs`);
+  before, the table was the default pace's, said as "the default pace", and a switch asked for was not taken.
+- **Storms every 0.25 days run together:** at the default `stormMinutes` a storm is over half for about 330 s,
+  longer than a period of 0.25 days (300 s), so a place under its own site's storms stays under one storm
+  from the first to the end, and `storms` counts one, `WeatherAhead.StormIn` finds no storm coming (it is
+  already there). Between sites, where the share dips, each still counts (3 km east of home's middle: 116 in
+  30 days).
 - `--core` prints a table from the .NET build, `--both` asks both and says
   where they differ; `measure/weather/weather.mjs kept` writes the Editor's kept answers
   (`../../tools/CLAUDE.md`, "Without Unity").

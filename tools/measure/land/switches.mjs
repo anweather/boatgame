@@ -11,7 +11,7 @@ if (args.includes('--help') || args.includes('-h')) { console.log(usage); proces
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
 const filmTo = flag('--film', null);
 
-const pre = `var s = Sailor.Mine; var v = Village.Instance; var sea = Sea.Instance; var sky = Sky.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;
+const pre = `var s = Sailor.Mine; var v = Village.Instance; var sea = SeaInScene.Handed.InScene; var sky = SkyInScene.Handed.InScene; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;
 var plan = IslandPlan.Home(v.seed); var way = new UnityEngine.Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
 WorldSwitch W(int k) => WorldSwitch.Of((WorldSwitch.Kind)k);`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
@@ -40,7 +40,7 @@ try {
   await editor.ready();
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Sailor.Mine != null && Village.Instance != null && WorldSwitch.Of(WorldSwitch.Kind.Gong) != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Sailor.Mine != null && Village.Instance != null && WorldSwitch.Of(WorldSwitch.Kind.Gong) != null' });
   await editor.command('console clear');
   await ev('sky.ShiftHour(SwitchPlan.Nearest(sky.hour, 3f)); return 1;');
   check(Number(await ev('return (W(0) != null ? 1 : 0) + (W(1) != null ? 1 : 0) + (W(2) != null ? 1 : 0);')) === 3, 'the gong, the storm shrine and the calm stone are built');

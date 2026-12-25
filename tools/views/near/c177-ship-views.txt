@@ -1,0 +1,11 @@
+# The ship close up (C177): node tools/views/views.mjs tools/views/near/c177-ship-views.txt <folder>. Her planking's runs and ends, the stem, the stern, the rails, the deck and a mast's foot from close by, as tools/views/near/ship-views.txt places her (ship:<x>,<y>,<z> in her own frame).
+# name            hour  place                  yaw       pitch  fov  weather  with  near
+ship-bow-close    10    ship:-4,0,17.5         ship      -4     50   -        -     -
+ship-stem-low     10    ship:2.5,-2.4,16.5     ship      6      50   -        -     -
+ship-stern-close  16    ship:3.5,1,-18         ship      -4     50   -        -     -
+ship-side-low     10    ship:-7,-2.2,0         ship      4      55   -        -     -
+ship-planks-aft   10    ship:-6.5,-1,-15       ship      0      55   -        -     -
+ship-planks-fore  10    ship:-6.5,-1,15        ship      0      55   -        -     -
+ship-rail-close   10    ship:2.6,1.0,-2        bow-40    -25    70   -        -     -
+ship-deck-down    10    ship:0,1.4,-4          bow       -40    70   -        -     -
+ship-mast-foot    10    ship:-1.5,1.2,-1       bow+20    25     70   -        -     -

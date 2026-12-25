@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>integration.patches</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="world;landplan;patches;save;air;far;sky;sea;look;boatplan;land;boats" />
+    <BoatModule Include="kit" />
+    <BoatModule Include="citykindfaces" Why="the kit names the city kind's BuildingRole (KitRecipe.cs), and the boats draw with the kit's parts (R41)" />
+    <BoatModule Include="materials" />
+    <BoatModule Include="paths" />
+    <BoatModule Include="planfaces" />
+  </ItemGroup>
+</Project>

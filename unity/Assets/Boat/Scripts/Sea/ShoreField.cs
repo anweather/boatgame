@@ -19,9 +19,11 @@ public static class ShoreField
             slow[k] = 1f / math.sqrt(Surf.Gravity * math.clamp(-heights[k], ShallowestSpeedDepth, DeepestSpeedDepth));
             ones[k] = 1f;
         }
-        var travel = Arrival(heights, land, slow, n, step, false);
-        var offshore = Arrival(heights, land, ones, n, step, false);
-        var inland = Arrival(heights, land, ones, n, step, true);
+        float[] travel = null, offshore = null, inland = null;
+        System.Threading.Tasks.Parallel.Invoke(
+            () => travel = Arrival(heights, land, slow, n, step, false),
+            () => offshore = Arrival(heights, land, ones, n, step, false),
+            () => inland = Arrival(heights, land, ones, n, step, true));
         var wayIn = WayIn(heights, land, offshore, inland, n, step);
         float landSlow = 1f / math.sqrt(Surf.Gravity * ShallowestSpeedDepth);
         var cells = new float4[count];

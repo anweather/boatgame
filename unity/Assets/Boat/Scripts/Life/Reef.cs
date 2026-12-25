@@ -40,23 +40,22 @@ public class Reef : MonoBehaviour
     Material material;
     float nextLook;
 
-    public const int RowsAFrame = 6;
-    public const int RowWork = 900, FrameWork = 5000, MostStepsAFrame = 64;
+    public const int RowsAFrame = 6, GrownRowsAFrame = 1;
+    public const int MostStepsAFrame = 64;
     static readonly object NextFrame = new();
     IEnumerator growing;
     (int island, int x, int z) growingKey;
     Patch growingPatch;
+    bool growingGrown;
 
-    static readonly Color[] Corals =
-    {
-        new(0.95f, 0.47f, 0.22f), new(0.92f, 0.42f, 0.55f), new(0.58f, 0.38f, 0.78f), new(0.92f, 0.76f, 0.28f), new(0.62f, 0.82f, 0.9f), new(0.85f, 0.3f, 0.25f),
-    };
-    static readonly Color Rock = new(0.4f, 0.35f, 0.29f), ReefRock = new(0.46f, 0.33f, 0.22f);
+    static readonly int AsInLifeId = Shader.PropertyToID("_ReefAsInLife");
+    static readonly Color ReefRock = ReefGrowing.AsInLife ? ReefShape.FootInLife(false) : new(0.46f, 0.33f, 0.22f);
 
     void OnEnable()
     {
         if (shader == null) { enabled = false; return; }
         material = new Material(shader) { hideFlags = HideFlags.DontSave };
+        Shader.SetGlobalFloat(AsInLifeId, ReefGrowing.AsInLife ? 1f : 0f);
     }
 
     void OnDisable()
@@ -89,7 +88,7 @@ public class Reef : MonoBehaviour
             nextLook = GameClock.Next(1f);
             if (GameClock.Scripted)
             {
-                IslandPlan.Near(seed, eye, within, islands);
+                using (Cost.Of("Reef.Near")) IslandPlan.Near(seed, eye, within, islands);
                 looked = true;
             }
             else
@@ -97,7 +96,7 @@ public class Reef : MonoBehaviour
                 int worldSeed = seed;
                 float reach = within;
                 var found = foundIslands;
-                looking = System.Threading.Tasks.Task.Run(() => IslandPlan.Near(worldSeed, eye, reach, found));
+                looking = LowWork.Run(() => IslandPlan.Near(worldSeed, eye, reach, found));
             }
         }
         if (looking != null && looking.IsCompleted)
@@ -108,7 +107,6 @@ public class Reef : MonoBehaviour
         }
         if (looked)
         {
-            // Patches of islands the view has left are let go.
             far.Clear();
             foreach (var key in patches.Keys)
                 if (!islands.Exists(p => p.seed == key.island)) far.Add(key);
@@ -125,20 +123,19 @@ public class Reef : MonoBehaviour
             }
         }
 
-        // The patches near the view: drawn; one not yet made is made (one a frame, the nearest first),
-        // once the islands' own ground is there to stand things on.
         bool ground = Islands.Instance != null && Islands.Instance.Ready;
         (IslandPlan plan, int x, int z) make = default;
         float nearest = float.MaxValue;
         foreach (var plan in islands)
         {
-            int x0 = Mathf.FloorToInt((eye.x - within - plan.centre.x) / patch), x1 = Mathf.FloorToInt((eye.x + within - plan.centre.x) / patch);
-            int z0 = Mathf.FloorToInt((eye.y - within - plan.centre.y) / patch), z1 = Mathf.FloorToInt((eye.y + within - plan.centre.y) / patch);
-            int reach = Mathf.CeilToInt((plan.half + 20f) / patch);
-            for (int z = Mathf.Max(z0, -reach); z <= Mathf.Min(z1, reach); z++)
-                for (int x = Mathf.Max(x0, -reach); x <= Mathf.Min(x1, reach); x++)
+            var anchor = plan.Anchor;
+            int x0 = Mathf.FloorToInt((eye.x - within - anchor.x) / patch), x1 = Mathf.FloorToInt((eye.x + within - anchor.x) / patch);
+            int z0 = Mathf.FloorToInt((eye.y - within - anchor.y) / patch), z1 = Mathf.FloorToInt((eye.y + within - anchor.y) / patch);
+            Laying.Patches(plan, patch, 20f, out int xLow, out int xHigh, out int zLow, out int zHigh);
+            for (int z = Mathf.Max(z0, zLow); z <= Mathf.Min(z1, zHigh); z++)
+                for (int x = Mathf.Max(x0, xLow); x <= Mathf.Min(x1, xHigh); x++)
                 {
-                    var middle = plan.centre + new Vector2((x + 0.5f) * patch, (z + 0.5f) * patch);
+                    var middle = anchor + new Vector2((x + 0.5f) * patch, (z + 0.5f) * patch);
                     float away = (middle - eye).magnitude;
                     if (away > within + patch) continue;
                     if (patches.TryGetValue((plan.seed, x, z), out var p))
@@ -152,14 +149,16 @@ public class Reef : MonoBehaviour
                     }
                 }
         }
-        if (growing == null && make.plan != null)
+        if (growing == null && make.plan != null && (guessing == null || guessing.IsCompleted))
         {
             growingKey = (make.plan.seed, make.x, make.z);
+            growingGrown = make.plan.Grown != null;
             growingPatch = new Patch();
             growing = Grow(make.plan, make.x, make.z, growingPatch);
         }
         if (growing == null) return;
-        int most = GameClock.Scripted ? RowsAFrame : MostStepsAFrame;
+        int most = GameClock.Scripted ? (growingGrown ? GrownRowsAFrame : RowsAFrame) : MostStepsAFrame;
+        using var rows = Cost.Of("Reef.Grow");
         for (int row = 0; row < most; row++)
         {
             if (growing.MoveNext())
@@ -174,106 +173,81 @@ public class Reef : MonoBehaviour
         }
     }
 
-    // One patch of an island's sea bed: the roof over any tunnel that crosses it, then what grows at each
-    // step of a grid over it, by what the bed is there.
     readonly ReefShape shaper = new ReefShape(0);
+    System.Threading.Tasks.Task<bool> guessing;
 
     IEnumerator Grow(IslandPlan plan, int x, int z, Patch made)
     {
-        var corner = plan.centre + new Vector2(x * patch, z * patch);
+        var corner = Laying.PatchCorner(plan, patch, x, z);
         var roofing = Roof(plan, corner, made, $"{plan.seed} {x} {z}");
         while (roofing.MoveNext()) yield return roofing.Current;
 
         var shape = shaper;
-        shape.Again(plan.seed * 7919 + x * 613 + z * 104729);
-        const float step = 0.8f;
-        int work = 0;
-        for (float dz = 0f; dz < patch; dz += step)
+        var points = new ReefGrowing(plan, corner, patch, thick, x, z);
+        if (GameClock.Scripted)
         {
-            if (!GameClock.Scripted && work >= FrameWork)
+            var rows = points.Rows(shape, Bed);
+            while (rows.MoveNext()) yield return null;
+        }
+        else
+            while (true)
             {
-                work = 0;
+                guessing = LowWork.Run(() => points.Guess(shape));
+                while (!guessing.IsCompleted) yield return NextFrame;
+                if (guessing.IsFaulted) yield break;
+                if (guessing.Result) break;
+                using (Cost.Of("Reef.Beds")) Cast(points);
                 yield return NextFrame;
             }
-            yield return null;
-            int before = shape.verts.Count;
-            for (float dx = 0f; dx < patch; dx += step)
-            {
-                // (Every step draws its numbers whether or not anything grows there, so a thing's look
-                // doesn't depend on its neighbours.)
-                float chance = shape.Next(), kind = shape.Next(), big = shape.Next(), tint = shape.Next();
-                var xz = corner + new Vector2(dx + (shape.Next() - 0.5f) * step, dz + (shape.Next() - 0.5f) * step);
-                // What the bed is here (the reef as it stands over its tunnels: their roofs are reef too).
-                float plain = plan.Shape(xz, out float coral, out float rock, out _, false);
-                if (plain > -0.45f || plain < -9f) continue;
-                float clump = IslandPlan.Noise(xz * 0.045f + new Vector2(plan.seed % 89, 11f)), fine = IslandPlan.Noise(xz * 0.21f + new Vector2(7f, plan.seed % 53));
-                bool head = coral <= 0.3f && rock <= 0.5f && clump + fine * 0.6f > 0.22f;
-                bool grows = coral > 0.3f || head, stone = !grows && rock > 0.5f;
-                bool grass = !grows && !stone && IslandPlan.Noise(xz * 0.06f + new Vector2(plan.seed % 97, 3f)) >= 0.06f;
-                float most = grows ? thick * (head ? 0.75f : 0.5f + 0.5f * coral) : stone ? thick * 0.7f : grass ? thick : 0f;
-                if (chance > most) continue;
-                // Where the bed really is, as it is drawn (and a tunnel's roof, where there is one).
-                if (!Bed(xz, out float bed) || bed > -0.4f) continue;
-                var at = new Vector3(xz.x, bed, xz.y);
-                float room = Mathf.Min(-bed - 0.25f, 1.7f); // nothing grows up through the surface
-
-                if (grows)
-                {
-                    var colour = Corals[(int)(tint * Corals.Length) % Corals.Length] * (0.8f + 0.3f * big);
-                    // Coral grows on rock: a boulder sunk in the bed (a big one on the lagoon's sand, where
-                    // a head of several corals stands on it; a small one on the reef, which is rock already).
-                    float under = head ? 0.45f + 0.55f * big : 0.22f + 0.2f * big;
-                    under = Mathf.Min(under, room * 0.6f);
-                    shape.Boulder(at - Vector3.up * (under * 0.3f), under, head ? Rock : ReefRock, 0.4f);
-                    float top = under * 0.4f;
-                    float size = Mathf.Min((head ? 0.6f : 0.45f) + 1.2f * big * big, room - top);
-                    if (size < 0.15f) continue;
-                    One(shape, at + Vector3.up * top, kind, size, colour, room - top);
-                    if (head)
-                        for (int more = 0; more < 2; more++)
-                        {
-                            float a = shape.Next() * 6.28f, off = under * (0.45f + 0.3f * shape.Next());
-                            var beside = at + new Vector3(Mathf.Cos(a) * off, top * 0.55f, Mathf.Sin(a) * off);
-                            One(shape, beside, shape.Next(), size * (0.45f + 0.35f * shape.Next()), Corals[(int)(shape.Next() * Corals.Length) % Corals.Length], room - top);
-                        }
-                }
-                else if (stone)
-                {
-                    if (kind < 0.45f) shape.Boulder(at - Vector3.up * 0.1f, Mathf.Min(0.3f + 0.7f * big, room), Rock, 0.45f);
-                    else shape.Grass(at, Mathf.Min(0.6f + 0.9f * big, room), new Color(0.3f, 0.42f, 0.16f)); // weed on the rocks
-                }
-                else shape.Grass(at, Mathf.Min(0.45f + 0.6f * big, room), new Color(0.2f, 0.55f, 0.28f)); // sea grass on the sand, in beds
-            }
-            work += RowWork + shape.verts.Count - before;
-        }
         if (shape.verts.Count == 0) yield break;
         if (GameClock.Scripted)
         {
-            made.growth = shape.Build($"Reef {plan.seed} {x} {z}");
+            using (Cost.Of("Reef.Build")) made.growth = shape.Build($"Reef {plan.seed} {x} {z}");
             yield break;
         }
-        yield return NextFrame;
         var building = shape.Building($"Reef {plan.seed} {x} {z}", m => made.growth = m);
         while (building.MoveNext()) yield return NextFrame;
     }
 
-    static void One(ReefShape shape, Vector3 at, float kind, float size, Color colour, float room)
+    static void Cast(ReefGrowing growing)
     {
-        if (kind < 0.36f) shape.Branching(at, Mathf.Min(size * 1.3f, room), colour);
-        else if (kind < 0.62f) shape.Boulder(at, size * 0.55f, Color.Lerp(colour, new Color(0.5f, 0.52f, 0.28f), 0.6f), 0.25f);
-        else if (kind < 0.8f) shape.Table(at, size * 1.2f, Color.Lerp(colour, new Color(0.75f, 0.68f, 0.5f), 0.4f));
-        else if (kind < 0.93f) shape.Fan(at, size, Color.Lerp(colour, new Color(0.7f, 0.15f, 0.3f), 0.5f));
-        else shape.Grass(at, Mathf.Min(0.5f + 0.5f * size, room), new Color(0.35f, 0.5f, 0.2f));
+        var points = growing.guessed;
+        var commands = new Unity.Collections.NativeArray<RaycastCommand>(points.Count, Unity.Collections.Allocator.TempJob);
+        var results = new Unity.Collections.NativeArray<RaycastHit>(points.Count * MostHits, Unity.Collections.Allocator.TempJob);
+        try
+        {
+            var asked = new QueryParameters(~0, false, QueryTriggerInteraction.Ignore, false);
+            for (int i = 0; i < points.Count; i++)
+                commands[i] = new RaycastCommand(new Vector3(points[i].x, 4f, points[i].y), Vector3.down, asked, 30f);
+            RaycastCommand.ScheduleBatch(commands, results, 16, MostHits).Complete();
+            for (int i = 0; i < points.Count; i++)
+            {
+                float height = ReefGrowing.NoBed;
+                for (int k = 0; k < MostHits; k++)
+                {
+                    var hit = results[i * MostHits + k];
+                    if (hit.colliderInstanceID == 0) break;
+                    if (hit.rigidbody == null && hit.point.y > height) height = hit.point.y;
+                }
+                growing.Found(points[i], height);
+            }
+        }
+        finally
+        {
+            commands.Dispose();
+            results.Dispose();
+        }
     }
 
-    // The bed under a place as it is drawn: the island's ground, or a tunnel's roof over it.
-    static bool Bed(Vector2 xz, out float height)
+    const int MostHits = 16;
+
+    static bool Bed(Vector2 xz, float guess, out float height)
     {
         int n = Physics.RaycastNonAlloc(new Vector3(xz.x, 4f, xz.y), Vector3.down, hits, 30f, ~0, QueryTriggerInteraction.Ignore);
-        height = -1000f;
+        height = ReefGrowing.NoBed;
         for (int i = 0; i < n; i++)
             if (hits[i].rigidbody == null && hits[i].point.y > height) height = hits[i].point.y;
-        return height > -999f;
+        return height > ReefGrowing.NoBed + 1f;
     }
 
     public sealed class RoofGrid
@@ -286,16 +260,28 @@ public class Reef : MonoBehaviour
     public static RoofGrid RoofHeights(IslandPlan plan, Vector2 corner, int n, float g, float roofThick)
     {
         var grid = new RoofGrid { top = new float[n + 3, n + 3], cut = new bool[n + 3, n + 3] };
-        for (int j = -1; j <= n + 1; j++)
+        if (!TunnelsMayReach(plan, corner, n, g)) return grid;
+        LowWork.For(0, n + 3, row =>
+        {
+            int j = row - 1;
             for (int i = -1; i <= n + 1; i++)
             {
                 var xz = corner + new Vector2(i * g, j * g);
                 float whole = plan.Shape(xz, out _, out _, out _, false);
                 grid.top[i + 1, j + 1] = whole;
                 grid.cut[i + 1, j + 1] = whole - plan.Shape(xz, out _, out _, out _) >= roofThick && whole < -0.3f;
-                grid.any |= grid.cut[i + 1, j + 1];
             }
+        });
+        foreach (bool c in grid.cut) grid.any |= c;
         return grid;
+    }
+
+    static bool TunnelsMayReach(IslandPlan plan, Vector2 corner, int n, float g)
+    {
+        for (int j = -1; j <= n + 1; j++)
+            for (int i = -1; i <= n + 1; i++)
+                if (plan.TunnelsMayReach(corner + new Vector2(i * g, j * g))) return true;
+        return false;
     }
 
     IEnumerator Roof(IslandPlan plan, Vector2 corner, Patch made, string name)
@@ -305,10 +291,10 @@ public class Reef : MonoBehaviour
         int n = Mathf.CeilToInt(patch / g);
         float thickness = roofThick;
         RoofGrid grid;
-        if (GameClock.Scripted) grid = RoofHeights(plan, corner, n, g, thickness);
+        if (GameClock.Scripted) using (Cost.Of("Reef.RoofHeights")) grid = RoofHeights(plan, corner, n, g, thickness);
         else
         {
-            var measuring = System.Threading.Tasks.Task.Run(() => RoofHeights(plan, corner, n, g, thickness));
+            var measuring = LowWork.Run(() => RoofHeights(plan, corner, n, g, thickness));
             while (!measuring.IsCompleted) yield return NextFrame;
             grid = measuring.Result;
         }
@@ -333,7 +319,6 @@ public class Reef : MonoBehaviour
             {
                 if (!Roofed(i, j)) continue;
                 var shade = ReefRock * (0.85f + 0.3f * IslandPlan.Noise(new Vector2(corner.x + i * g, corner.y + j * g) * 0.4f));
-                // The top (the reef's own surface), the underside, and a face wherever the roof ends.
                 Quad(At(i, j, 0f), At(i, j + 1, 0f), At(i + 1, j + 1, 0f), At(i + 1, j, 0f), shade);
                 Quad(At(i, j, roofThick), At(i + 1, j, roofThick), At(i + 1, j + 1, roofThick), At(i, j + 1, roofThick), shade * 0.6f);
                 if (!Roofed(i - 1, j)) Quad(At(i, j, 0f), At(i, j, roofThick), At(i, j + 1, roofThick), At(i, j + 1, 0f), shade * 0.8f);
@@ -345,7 +330,7 @@ public class Reef : MonoBehaviour
         var mesh = new Mesh { name = "Tunnel roof " + name, hideFlags = HideFlags.DontSave, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
         mesh.SetVertices(verts);
         mesh.SetColors(colors);
-        mesh.SetUVs(0, new Vector2[verts.Count]); // (it doesn't sway)
+        mesh.SetUVs(0, new Vector2[verts.Count]);
         mesh.SetTriangles(tris, 0);
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();

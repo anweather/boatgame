@@ -1,0 +1,17 @@
+# name hour place yaw pitch fov weather with near
+# the Evening Door in broken rock (#1660), its middle at 42000, 300, the same in every seed; take them with --game -evening-door-rock
+door-3km 15.6 xyz:39000,6,0 84 2 22 - - -
+door-1km 15.6 xyz:40650,6,360 92 5 34 - - -
+door-330 15.6 xyz:41310,6,240 79 13 58 - - -
+door-columns 16.6 xyz:41480,6,286 88 16 62 - - -
+door-steps 16.2 xyz:41560,3.2,256 109 13 62 - - -
+door-under 15.6 xyz:41655,6,290 90 38 70 - - -
+door-wall 11.5 xyz:41970,5,390 330 26 64 - - -
+door-evening 17.76 ground:42331,276,1.7 271 5 62 - - -
+door-top 15 ground:41713,159,1.7 345 17 70 - - -
+door-2km4 15.6 xyz:39610,6,366 88 3 22 - - -
+door-left 15.6 xyz:41240,6,740 124 6 50 - - -
+door-right 14.2 xyz:41240,6,-180 54 7 50 - - -
+door-foot 15.6 xyz:41562,3.2,172 136 11 66 - - -
+door-home 11.5 xyz:42203,1.7,296 309 13 66 - - -
+door-edge 15 ground:41684,278,1.7 346 -12 70 - - -

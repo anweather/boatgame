@@ -92,13 +92,13 @@ const check = (good, text) => { console.log(`${good ? 'ok  ' : 'NOT '} ${text}`)
 try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && Castaway.Instance != null && Sailor.Mine != null && Hurrying.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && Castaway.Instance != null && Sailor.Mine != null && Hurrying.Instance != null' });
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the skip points ready' });
-  await ev('Sky.Instance.SetHour(10f); return 1;');
+  await ev('SkyInScene.Handed.InScene.SetHour(10f); return 1;');
   await ev(`${still} Castaway.Instance.SkipToSea(); return 1;`);
   await wait(5000);
-  const sea = await ev('return string.Format(inv, "the sea {0:0.00} m (significant), wind level {1:0.0}", Sea.Instance.Waves.SignificantHeight, Sea.Instance.weather.windStrength);');
+  const sea = await ev('return string.Format(inv, "the sea {0:0.00} m (significant), wind level {1:0.0}", SeaInScene.Handed.InScene.Waves.SignificantHeight, SeaInScene.Handed.InScene.weather.windStrength);');
   console.log(`on the open sea at 10:00, aboard the raft: ${sea}; ${seconds} s of real time each`);
   const rows = [];
   rows.push(await record('kneeling, at once'));

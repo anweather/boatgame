@@ -1,13 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Sandcastles as numbers (B99), for Sandcastles and its tests: an empty hand scooping on the sand heaps a mound a scoop at a time, up to a low mound's height; a mould let go on a mound tall enough stamps a castle on it; a mould let go on sand heaped as high by hand stamps one there too, standing on the soft sand's own heap (poured); a walker's feet in a castle knock it down to its mound, or to the soft sand under a poured one; water standing on a heap knocks its castle down at once and wears the mound away until it is gone; a castle settles on the sand under it as the waves' run-up takes it away, and slumps past half its tower (L19). SandcastleShape makes the mesh of them all.
+// Sandcastles as numbers (B99), for Sandcastles and its tests: an empty hand scooping on the sand heaps a mound a scoop at a time, up to a low mound's height; a mould let go on a mound tall enough stamps a castle on it; a mould let go on sand heaped as high by hand stamps one there too, standing on the soft sand's own heap (poured); a walker's feet in a castle knock it down to its mound, or to the soft sand under a poured one; water standing on a heap knocks its castle down at once and wears the mound away until it is gone; a castle settles on the sand under it as the waves' run-up takes it away, and slumps past half its tower (L19). A castle knows who stamped it and when, for the contest the sea judges (G6, SandcastleContest); one stamped outside a contest is nobody's, and in a contest a walker's feet knock down only their own (Trample). SandcastleShape makes the mesh of them all.
 public struct Heap
 {
+    public const int Nobody = -1;
+
     public int id;
     public Vector3 at;
     public float height, yaw, sunk;
     public bool castle, poured;
+    public int maker;
+    public double stampedAt;
 }
 
 public class SandcastleBook
@@ -49,7 +53,7 @@ public class SandcastleBook
             return h.id;
         }
         if (heaps.Count >= most) heaps.RemoveAt(0);
-        heaps.Add(new Heap { id = NextId, at = at, height = ScoopAdds });
+        heaps.Add(new Heap { id = NextId, at = at, height = ScoopAdds, maker = Heap.Nobody });
         Version++;
         return NextId++;
     }
@@ -60,23 +64,29 @@ public class SandcastleBook
         return i >= 0 && !heaps[i].castle && heaps[i].height >= StampsFrom;
     }
 
-    public bool Stamp(int id, float yaw)
+    public bool Stamp(int id, float yaw) => Stamp(id, yaw, Heap.Nobody, 0.0);
+
+    public bool Stamp(int id, float yaw, int maker, double at)
     {
         if (!Stamps(id)) return false;
         int i = Find(id);
         var h = heaps[i];
         h.castle = true;
         h.yaw = yaw;
+        h.maker = maker;
+        h.stampedAt = at;
         heaps[i] = h;
         Version++;
         return true;
     }
 
-    public int Pour(Vector3 at, float height, float yaw)
+    public int Pour(Vector3 at, float height, float yaw) => Pour(at, height, yaw, Heap.Nobody, 0.0);
+
+    public int Pour(Vector3 at, float height, float yaw, int maker, double when)
     {
         if (height < PouredFrom) return -1;
         if (heaps.Count >= most) heaps.RemoveAt(0);
-        heaps.Add(new Heap { id = NextId, at = at, height = height, yaw = yaw, castle = true, poured = true });
+        heaps.Add(new Heap { id = NextId, at = at, height = height, yaw = yaw, castle = true, poured = true, maker = maker, stampedAt = when });
         Version++;
         return NextId++;
     }
@@ -118,6 +128,15 @@ public class SandcastleBook
         }
         heaps[i] = h;
         return false;
+    }
+
+    public int Trample(Vector3 feet, int walker, bool onlyOwn)
+    {
+        var knock = new List<int>();
+        foreach (var h in heaps)
+            if (Inside(h, feet) && (!onlyOwn || h.maker == walker)) knock.Add(h.id);
+        foreach (int id in knock) Knock(id);
+        return knock.Count;
     }
 
     public bool Settle(int i, float sandTop, out bool slumped) => Settle(i, sandTop, true, out slumped);

@@ -14,7 +14,7 @@ const pictures = flag('--pictures', null);
 const verbose = args.includes('--verbose');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const pre = `var s = Sailor.Mine; var things = LooseThings.Instance; var v = Village.Instance; var sea = Sea.Instance; var castles = Sandcastles.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var home = IslandPlan.Home(v.seed);
+const pre = `var s = Sailor.Mine; var things = LooseThings.Instance; var v = Village.Instance; var sea = SeaInScene.Handed.InScene; var castles = Sandcastles.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var home = IslandPlan.Home(v.seed);
 UnityEngine.Vector3 Ground(UnityEngine.Vector3 p) { p.y = UnityEngine.Mathf.Max(home.Height(new UnityEngine.Vector2(p.x, p.z)), 0f); return p; }
 UnityEngine.Vector3 Flat(UnityEngine.Vector3 p) { p.y = 0f; return p; }
 float Yaw(UnityEngine.Vector3 d) => UnityEngine.Mathf.Atan2(d.x, d.z) * UnityEngine.Mathf.Rad2Deg;
@@ -43,8 +43,8 @@ try {
   if (pictures) mkdirSync(path.resolve(pictures), { recursive: true });
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && Sailor.Mine != null && Village.Instance != null && LooseThings.Instance != null && Sandcastles.Instance != null && Moulds.Shelved' });
-  await ev('Sky.Instance.SetHour(10f); Sky.Instance.driveSea = false; var w = sea.weather; w.windStrength = 0f; w.gusts = 0f; w.swellHeight = 0f; sea.weather = w; return 1;');
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && Sailor.Mine != null && Village.Instance != null && LooseThings.Instance != null && Sandcastles.Instance != null && Moulds.Shelved' });
+  await ev('SkyInScene.Handed.InScene.SetHour(10f); SkyInScene.Handed.InScene.driveSea = false; var w = sea.weather; w.windStrength = 0f; w.gusts = 0f; w.swellHeight = 0f; sea.weather = w; return 1;');
   await gameSeconds(2);
   check(Number(await ev('return OnShelf();')) === 3, `three moulds on the shelf: ${await ev('return OnShelf();')}`);
   const high = await ev(`var m = Shelf(); float g = home.Height(new UnityEngine.Vector2(m.x, m.z)); var dock = new UnityEngine.Vector3(home.dockFrom.x, 0f, home.dockFrom.y); return string.Format(inv, "{0:0.00} {1:0.0}", g - sea.level, Flat(m - dock).magnitude);`);
@@ -107,7 +107,7 @@ try {
   editor.fail(e);
   ok = false;
 } finally {
-  await editor.evaluate('if (Sky.Instance != null) Sky.Instance.driveSea = true; return 1;').catch(() => { });
+  await editor.evaluate('if (SkyInScene.Handed.InScene != null) SkyInScene.Handed.InScene.driveSea = true; return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });
 }

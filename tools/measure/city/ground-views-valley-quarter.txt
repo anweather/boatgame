@@ -1,0 +1,34 @@
+# The valley's poor fishing quarter (C145, FishingQuarter): the road along the river's north bank from x 132 to 344,
+# about z 193 at the bend; the rows of cottages climbing the hill behind on terraces; the landing at (254, 190) out to
+# (256, 172); the green at (271, 208). Each view as ground-views.txt says.
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+road-west         182   203    1.7    214  196   1.5        190      201
+road-east         300   207    1.7    268  197   1.5        292      205
+bank-up           230   185    1.7    231  222   3.5        234      190
+landing           253   194    1.7    256  172  -0.5        255      190
+green             258   202    1.7    273  211   1.0        266      206
+lane-up           212   204    1.7    218  236   4.0        213      209
+terrace-down      220   247    1.7    211  200   0.0        219      243
+house-foot        203   199    1.6    200  207   0.4        205      200
+wall-foot         278   250    1.6    276  256   0.6        279      252
+yards             196   214    1.7    208  222   1.2        200      214
+across            240   158    1.7    240  214   4.0        236      162
+above             240   140   45.0    240  220   0.0        240      180
+walk 150,214 168,207 182,203 200,198 216,195 232,193 250,193 262,196 270,204 274,210 284,203 300,207 318,216
+# a lived-in cottage: inside it, at its door, a strayed toy in a yard, and from the gates of three homes (things-interior --views; the figure behind each eye)
+inside         217.7  211.4  1.6   222.2  210.6  0.6    215.2  211.8
+in-door        219.0  203.5  1.6   218.6  210.1  1.0    219.1  201.0
+yard           212.9  211.4  1.6   208.1  212.0  0.4    215.4  211.6
+gate-1         223.0  204.2  1.6   218.6  209.6  1.2    224.6  202.4
+gate-2         314.5  213.0  1.6   310.6  219.3  1.2    315.5  210.7
+gate-3         195.6  228.0  1.6   196.4  235.2  1.2    195.1  225.6
+eave           218.4  206.9  1.6   218.6  210.1  3.0    218.4  202.7
+# a cottage's front close to, for its sills, door hood and eaves in the sun's shadow (C150): 3, 5 and 15 m square on, and 4 m raked
+cot-3m         218.6  207.1  1.6   218.6  210.1  1.3    216.0  207.6
+cot-5m         218.6  205.1  1.6   218.6  210.1  1.3    216.0  205.6
+cot-15m        218.6  195.1  1.7   218.6  210.1  2.0    216.0  195.6
+cot-raked      215.6  207.3  1.6   219.8  210.1  1.2    215.0  206.0
+# a way through a wall: its gateway or its flight of steps (C149, the user 2026-12-10)
+steps-lane-b 281.8 252.5 1.6 287.0 242.7 0.4 287.0 242.7
+steps-lane-down 192.8 253.3 1.6 189.9 247.5 0.4 189.9 247.5

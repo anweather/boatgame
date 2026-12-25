@@ -1,0 +1,8 @@
+# X46: the ground's shade by default: the castaway's wreck on the beach (planks and a barrel, a hull's frame) and the home village's huts' feet, at noon and under an overcast sky, the renderer's occlusion radius 0.3 m against 0.8 m. Taken with views.mjs --game -views-saved --game 1920x1080 (and --game -no-ground-shade for none).
+# name  hour  place  yaw  pitch  fov  weather  with  near
+wreck-noon  12  castaway:2,14,-16,5,-4  island  -40  60  -  -  -
+wreck-overcast  12  castaway:2,14,-16,5,-4  island  -40  60  overcast=1,humidity=0.6  -  -
+wreck-frame-overcast  12  castaway:-3.5,1.8,-3,0,0  island  -22  55  overcast=1,humidity=0.6  -  -
+huts-noon  12  xyz:117.3,5.3,316.8  280  -6  40  humidity=0.2,overcast=0,mid=0  -  -
+huts-overcast  12  xyz:117.3,5.3,316.8  280  -6  40  overcast=1,humidity=0.6  -  -
+huts-left-overcast  12  xyz:117.3,5.3,316.8  255  -6  40  overcast=1,humidity=0.6  -  -

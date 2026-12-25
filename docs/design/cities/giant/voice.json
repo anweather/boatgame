@@ -1,0 +1,215 @@
+{
+  "theme": "giant",
+  "name": "the city on the giant's back",
+  "rhythm": "The askers: soft, hushed, short level sentences, nearly everything said as a question, because nothing they stand on is theirs and a loud word could wake it.",
+  "murmur": { "syllable": 0.18, "spread": 0.1, "wordGap": 0.05, "sentenceGap": 0.6, "before": 0.2, "pitch": 2, "fall": 3, "question": 3, "loud": 0.25, "second": 0.9, "lead": 0, "leadGap": 0, "afterNumber": 0, "stress": "even" },
+  "greetings": ["Are you lightly aboard?", "Is the back easy with you?", "You've come up from the pontoon, have you?", "Still here?"],
+  "leaveTakings": ["Go lightly?", "Will the sea have you kindly?", "Until the hour?", "Mind your knots?"],
+  "yes": ["Would it be otherwise?", "Could it be anything else?", "a slow nod with the eyes closed"],
+  "no": ["Would that sit well with the back?", "Is that ours to do?", "a hand laid flat and still on the nearest rope"],
+  "thanks": ["You walked softly for me?", "Light on you?", "a touch to the lashing knot worn at the throat"],
+  "oaths": ["By its long sleep?", "On my knot?"],
+  "sayings": [
+    "Would you cut the rope you ride on?",
+    "Who drives a stake in his own bed?",
+    "What is a city that cannot move?",
+    "Is a knot ever finished?",
+    "Does the chart know where we are? Do we?",
+    "Why stand when the girth will hold you?",
+    "Who shouts on the brow?",
+    "Will the spout wait for you?",
+    "Is a fire on the hide worth the hide?",
+    "Isn't a scale only yours once it falls?",
+    "Which way is downwind on a turning back?",
+    "Lash it light, lash it twice?",
+    "Does the sea ask the giant which way?"
+  ],
+  "ownWords": [
+    { "word": "the back", "meaning": "the city and the giant together; home" },
+    { "word": "the sleeper", "meaning": "the giant; also 'the old one'" },
+    { "word": "the hour", "meaning": "the giant's hour, when its eye opens and the city turns" },
+    { "word": "looking about", "meaning": "the giant's eye open" },
+    { "word": "a girth", "meaning": "one of the great ropes across the back, and the street along it" },
+    { "word": "a knot", "meaning": "one girth's width, used to count distance along the spine" },
+    { "word": "to sit to the post", "meaning": "to hold a girth post through the hour" },
+    { "word": "shed", "meaning": "a scale that has fallen of itself, the only kind one may take" },
+    { "word": "a rider", "meaning": "one of the people; a new rider is a stranger who asked leave" },
+    { "word": "lightly aboard", "meaning": "welcome, with leave given" },
+    { "word": "the spout", "meaning": "dawn; before the spout means very early" },
+    { "word": "a bite", "meaning": "a lashing pulled too tight, that could hurt the hide" },
+    { "word": "the down-flank", "meaning": "the low wet side, where the racks, the pens and the poor are" },
+    { "word": "tying up", "meaning": "coming to stay; also a rude stranger's boat tied to the hide" }
+  ],
+  "tics": [
+    "ends nearly every sentence as a question",
+    "hums softly before answering",
+    "keeps a hand on a rope or a girth post while talking",
+    "glances at the brow before saying anything that matters",
+    "ties and unties a cord between the fingers while listening",
+    "lays a flat hand on the air downward at a loud voice, asking for hush"
+  ],
+  "landmarks": ["the brow house", "the spine walk", "the tail", "the blowhole well", "the pontoon", "the curing racks", "the goat pens", "the sea-burial stair", "the count of girths (knots) from the brow or the tail", "the dry side and the down-flank"],
+  "neverSaid": ["hammer, nail or stake, about the back", "awake, about the giant", "this island", "a shouted name", "it will", "I own"],
+  "talk": {
+    "token": "a knotted cord",
+    "nod": "a slow nod with the eyes closed",
+    "jobs": {
+      "Fisher": "pearl-picker",
+      "Grower": "weed grower",
+      "Weaver": "rope maker",
+      "Boatwright": "girth-keeper",
+      "Gatherer": "scale-gatherer",
+      "Cook": "curer",
+      "Elder": "eye-watcher",
+      "Child": "rider's child"
+    },
+    "places": {
+      "market": "the well",
+      "quay": "the pontoon",
+      "great": "the brow house",
+      "yard": "the racks",
+      "well": "the blowhole well",
+      "gate": "the girth posts",
+      "inn": "the inn",
+      "sacred": "the sea-burial stair"
+    },
+    "toward": {
+      "up": "toward the brow",
+      "down": "toward the tail",
+      "along": "along"
+    },
+    "left": "left",
+    "right": "right",
+    "sides": "hand",
+    "whereILive": [
+      "On {street}, in {quarter}?",
+      "Do you know {quarter}? Off {street}, by {near}?"
+    ],
+    "leg": "{toward} on {street} to {mark}",
+    "legEnd": "{toward} on {street}",
+    "then": ", then ",
+    "arrive": [
+      "Is it on your {side}?",
+      "Would it be on your {side}, then?"
+    ],
+    "askAgain": "Would you ask again at {mark}?",
+    "here": [
+      "Aren't you stood at it?"
+    ],
+    "wayFar": [
+      "{place}? Isn't it {bearing}{past}, {time}?",
+      "Would {place} be {bearing}{past}? {time}, if the sleeper lies still?"
+    ],
+    "shore": "Would you go {w}? Wouldn't you see {S}?",
+    "shoreWaits": "In the light, would you go {w}? Wouldn't you see {S}?",
+    "shoreEcho": "Has anybody asked it if it minds?",
+    "unknown": [
+      "Does anyone on the back know? Ask at the brow house?"
+    ],
+    "weather": {
+      "fair": [
+        "An easy sky, isn't it?"
+      ],
+      "windRising": [
+        "Do you feel the girths pulling? Wind by dusk, wouldn't you say?"
+      ],
+      "storm": [
+        "Have you seen the sea out there? Wouldn't you rather be tied light and ashore?"
+      ],
+      "fog": [
+        "Can you see the tail from here? Stay near the pontoon?"
+      ],
+      "calm": [
+        "Is there a breath anywhere? Oars, then?"
+      ],
+      "rain": [
+        "Rain on the hide? It drinks it, doesn't it?"
+      ]
+    },
+    "ask": [
+      "Would you see {want}, {by}? Would {pays} sit well?",
+      "Could you see to {want}, {by}? {pays}, would that do?"
+    ],
+    "by": {
+      "noon": "by noon",
+      "dusk": "before dusk",
+      "market": "before the next market",
+      "days": "within {n} days",
+      "none": "whenever the sea has you",
+      "soon": "soon, would you"
+    },
+    "taken": [
+      "Would it be otherwise?"
+    ],
+    "refused": [
+      "Is that ours to ask, then?"
+    ],
+    "done": [
+      "{thanks} {pays}, as we said?"
+    ],
+    "heard": {
+      "short": [
+        "Did you hear {place} is short of {good}?"
+      ],
+      "plenty": [
+        "Isn't {good} cheap at {place}, they say?"
+      ]
+    },
+    "never": [
+      "hammer",
+      "nail",
+      "stake",
+      "awake",
+      "this island",
+      "it will",
+      "I own"
+    ]
+  },
+  "days": {
+    "cares": ["the giant's sleep", "a lashing that does not bite", "no fire on bare hide", "quiet on the brow", "the girths kept true", "the dead given to the sea"],
+    "trades": {
+      "Fisher": ["pearl-picker@quay"],
+      "Grower": ["weed grower@fields|goat pen", "goatherd@goat pen", "stall-folder@market"],
+      "Weaver": ["rope maker@works|market"],
+      "Boatwright": ["girth-keeper@pontoon store|quay"],
+      "Gatherer": ["scale-gatherer@scale-curing racks|works"],
+      "Cook": ["curer@inn|market"],
+      "Elder": ["eye-watcher@brow house|great"],
+      "Child": ["rider's child"]
+    },
+    "reasons": {
+      "fire": ["A fire basket on the girth, a small one?"],
+      "asleep": ["Isn't it time we were quiet?"],
+      "home": ["Home to the hammock, wouldn't you?"],
+      "work": ["Shouldn't the work be done softly?"],
+      "market": ["Wouldn't the stalls be open before the hour?"],
+      "well": ["Water from the blowhole well, before it's warm?"],
+      "great": ["Up to the brow house, to watch the eye?"],
+      "gather": ["The inn, for a while, if we're quiet?"],
+      "rest": ["Shouldn't we sit a while?"],
+      "watch": ["Someone watches the eye all night, don't they?"],
+      "shelter": ["Rain on the hide? In, then?"],
+      "storm": ["Have you seen the sea out there? Shouldn't the pickers be in?"],
+      "play": ["Out on the girth, but softly?"],
+      "errand": ["Water for the house, before the hour?"],
+      "hold": ["The hour, isn't it? Hold to the post."],
+      "visit": ["Doesn't {name} owe me? I'll ask at the door."],
+      "hungry": ["Isn't the basket empty? We wait."],
+      "short": ["No {good} left, is there? The work waits."],
+      "owed": ["Hasn't {name} owed me since the long sleep?"],
+      "worried": ["Did you feel it shift? The children stay in."]
+    },
+    "work": {
+      "stall-folder": ["The stall's out, but it folds, doesn't it?"],
+      "pearl-picker": ["The barnacle shore, while the tide's down?"],
+      "weed grower": ["The weed wants tending before the hour, doesn't it?"],
+      "goatherd": ["Shouldn't the goats be penned before the hour?"],
+      "rope maker": ["A rope that holds, and doesn't bite?"],
+      "girth-keeper": ["Every girth walked, every lashing eased?"],
+      "scale-gatherer": ["Only the loose scale, never one that holds?"],
+      "curer": ["The racks want turning, don't they?"],
+      "eye-watcher": ["Someone must watch the eye, mustn't they?"],
+      "innkeeper": ["Soft voices in here, wouldn't you say?"]
+    }
+  }
+}

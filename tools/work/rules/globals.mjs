@@ -1,8 +1,10 @@
 // One writer for each shader global (T56, D20): every Shader.SetGlobal* in our C# found with the global it writes (a name in quotes, or an id made by Shader.PropertyToID in the same file) and the class that writes it; a global with two writing classes is a fault, but for those already known (warnings until their own task).
 export const knownShared = {
-  _CloudsFromPass: 'CloudFeature and Sky, before T56',
   _CloudStepScale: 'CloudFeature and Sky, before T56',
   _FlashColor: 'Lightning and Sky, before T56',
+  _TestGroundPlace: 'CapTownLaid and TownLaid, never both in one run, until the town in the caps is laid as every other town is',
+  _TestGroundTrodden: 'as _TestGroundPlace',
+  _TestGroundWet: 'as _TestGroundPlace',
 };
 
 const blank = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

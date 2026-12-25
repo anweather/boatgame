@@ -1,4 +1,4 @@
-# The horizon's rules as sums over a picture (T54, T58; tools/check/guards/horizon-rules.mjs judges them), in plain Python with Pillow alone so the Mac's python3 runs it. Every sum is made on the picture at 640x360, the horizon where the camera puts it (pictures.json's rows), a near thing's outline masked out. Never black: by day, dusk and dawn the share of the pixels from the line to 3 degrees under it darker than a tenth of the haze above them on their own bearing; at night darker than a third of the night sea round them (or the sky above, the brighter). Never untextured: the largest patch of sea, from 0.3 to 10 degrees under the line (the whole picture with no horizon in it), with no variation in any direction (the largest second difference in its 3x3 under half a level), in square degrees, a patch too dark to hold texture (under 10 of 255) apart. No blank block: how high a block of one flat colour stands on the line (the mean across the width, in degrees), its colour level across and changing by under half a level a row and under 4 of 255 in all (F24: a band with a slight slope is still a block); a run is not a block where the sky over it runs on from it with no edge, no step of 4 of 255 from one row to the next for 1.5 degrees over its top in the median of nine columns (T71: a star or a small cloud over a night storm's glow is not an edge), and the sky is there to see and not clipped white (T66: the night's smooth glow down to the line), never from under the sea. The sea meets the haze: on each bearing where the haze and the sea differ, how far under the line the sea begins (the 80th percentile, degrees), how thick a band under the line is paler or darker than both (the median, degrees), and how much brighter the sea just under the line is than the haze just over it (the median, of 255). The same with a near thing: the worst 3x3 patch of the difference with and without the thing, from its outline out to 12 pixels and within 3 degrees of the line, and the median difference everywhere else. measure writes every picture's numbers; tamper paints the review's faults on a clean picture; heat draws where a rule found its fault.
+# The horizon's rules as sums over a picture (T54, T58; tools/check/guards/horizon-rules.mjs judges them), in plain Python with Pillow alone so the Mac's python3 runs it. Every sum is made on the picture at 640x360, the horizon where the camera puts it (pictures.json's rows), a near thing's outline masked out. Never black: by day, dusk and dawn the share of the pixels from the line to 3 degrees under it darker than a tenth of the haze above them on their own bearing; at night darker than a third of the night sea round them (or the sky above, the brighter). Never untextured: the largest patch of sea, from 0.3 to 10 degrees under the line (the whole picture with no horizon in it), with no variation in any direction (the largest second difference in its 3x3 under half a level), in square degrees, a patch too dark to hold texture (under 10 of 255) apart. No blank block: how high a block of one flat colour stands on the line (the mean across the width, in degrees), its colour level across and changing by under half a level a row and under 4 of 255 in all (F24: a band with a slight slope is still a block); a run is not a block where the sky over it runs on from it with no edge, no step of 4 of 255 from one row to the next for 1.5 degrees over its top in the median of nine columns (T71: a star or a small cloud over a night storm's glow is not an edge), and the sky is there to see and not clipped white (where the picture shows under 2 degrees of sky over the line, what is there is judged, B427) (T66: the night's smooth glow down to the line), never from under the sea. The sea meets the haze: on each bearing where the haze and the sea differ, how far under the line the sea begins (the 80th percentile, degrees), how thick a band under the line is paler or darker than both (the median, degrees), and how much brighter the sea just under the line is than the haze just over it (the median, of 255). The same with a near thing: the worst 3x3 patch of the difference with and without the thing, from its outline out to 12 pixels and within 3 degrees of the line, and the median difference everywhere else. measure writes every picture's numbers; tamper paints the review's faults on a clean picture; heat draws where a rule found its fault.
 import json
 import math
 import os
@@ -32,6 +32,7 @@ STEP_LEAST = 10.0
 OFF_BY = 10.0
 GAP_SHARE = 0.8
 RING_TO = 12
+SUN_NEAR_LINE = 15.0
 SMOOTH = 4
 
 
@@ -103,7 +104,7 @@ def smooth(vals, k=SMOOTH):
 
 
 class Picture:
-    def __init__(self, path, rows, fov, outline=None, sun_at=None):
+    def __init__(self, path, rows, fov, outline=None, sun_at=None, nosea=None, land_same=3.0):
         im = small(path)
         self.sun_at = sun_at
         self.p = luma(im)
@@ -113,6 +114,19 @@ class Picture:
         self.ys = [line_at(rows, x, W, H) for x in range(W)]
         self.seen = any(0.0 <= v <= 1.0 for v in rows)
         self.mask = grown(thing(outline), 1) if outline else bytearray(W * H)
+        self.land = bytearray(W * H)
+        self.seen_land = bytearray(W * H)
+        if nosea and os.path.exists(nosea):
+            bare = luma(small(nosea))
+            hazes = [v for v in self.haze() if v is not None]
+            haze = median(hazes) if hazes else None
+            for x in range(W):
+                for y in range(max(int(math.ceil(self.ys[x])), 0), H):
+                    i = y * W + x
+                    if abs(self.p[i] - bare[i]) <= land_same:
+                        self.land[i] = 1
+                        if haze is not None and abs(bare[i] - haze) > STEP_LEAST:
+                            self.seen_land[i] = 1
 
     def rows_of(self, x, lo, hi):
         a, b = int(math.floor(self.ys[x] + lo * self.d)), int(math.ceil(self.ys[x] + hi * self.d))
@@ -130,7 +144,7 @@ class Picture:
 
 def black(pic, sun, haze):
     night = regime(sun) == "night"
-    round_it = median([pic.p[y * W + x] for x in range(W) for y in range(max(int(pic.ys[x] + BAND_DEGREES * pic.d), 0), H) if not pic.mask[y * W + x]]) if night else None
+    round_it = median([pic.p[y * W + x] for x in range(W) for y in range(max(int(pic.ys[x] + BAND_DEGREES * pic.d), 0), H) if not pic.mask[y * W + x] and not pic.land[y * W + x]]) if night else None
     dark = n = 0
     pixels = []
     for x in range(W):
@@ -138,7 +152,7 @@ def black(pic, sun, haze):
         ref = (round_it or 0.0) * BLACK_OF_NIGHT_SEA if night else haze[x] * BLACK_OF_HAZE
         for y in pic.rows_of(x, BLACK_FROM, BAND_DEGREES):
             i = y * W + x
-            if pic.mask[i]: continue
+            if pic.mask[i] or pic.land[i]: continue
             n += 1
             if pic.p[i] < ref:
                 dark += 1
@@ -180,14 +194,38 @@ def patches(flag):
         yield part
 
 
-def untextured(pic):
+def into_the_sun(pic):
+    if not pic.sun_at or not 0.0 <= pic.sun_at[0] <= 1.0:
+        return False
+    x = min(int(pic.sun_at[0] * W), W - 1)
+    return abs(pic.ys[x] - pic.sun_at[1] * H) / pic.d <= SUN_NEAR_LINE
+
+
+def far_band_excused(pic, sun, far_band):
+    return far_band and pic.seen and (regime(sun) == "night" or into_the_sun(pic))
+
+
+def under_line_at(eye, world_km, metres):
+    radius = world_km * 1000.0
+    dip = math.acos(radius / (radius + eye)) if radius > 0 else 0.0
+    bend = metres / (2.0 * radius) if radius > 0 else 0.0
+    return math.degrees(math.atan(eye / metres + bend) - dip)
+
+
+def far_band_to(far_band, eye, world_km, sun=-1.0):
+    past = far_band[2] if len(far_band) > 2 and regime(sun) != "night" else far_band[1]
+    return max(far_band[0], under_line_at(eye, world_km, past)) if eye > 0 else far_band[0]
+
+
+def untextured(pic, sun=1.0, far_band=None, eye=0.0, world_km=0.0):
     tex = texture(pic.p)
     region = bytearray(W * H)
+    sea_from = max(SEA_FROM, far_band_to(far_band, eye, world_km, sun)) if far_band_excused(pic, sun, far_band) else SEA_FROM
     for x in range(W):
-        rng = pic.rows_of(x, SEA_FROM, SEA_TO) if pic.seen else range(H)
+        rng = pic.rows_of(x, sea_from, SEA_TO) if pic.seen else range(H)
         for y in rng:
             i = y * W + x
-            if not pic.mask[i] and tex[i] < TEXTURE_STEP and pic.p[i] < CLIPPED and (pic.seen or pic.bluish[i] >= SEA_BLUE):
+            if not pic.mask[i] and not pic.seen_land[i] and tex[i] < TEXTURE_STEP and pic.p[i] < CLIPPED and (pic.seen or pic.bluish[i] >= SEA_BLUE):
                 region[i] = 1
     best = {"lit": [], "dark": []}
     for part in patches(region):
@@ -211,7 +249,11 @@ def sun_glow(pic):
 def sky_runs_on(pic, x, top):
     n = int(round(BLOCK_SKY * pic.d))
     if top - n < 0:
-        return False
+        if pic.ys[x] / pic.d >= BLOCK_ALLOWED + BLOCK_SKY:
+            return False
+        n = top
+        if n < 1:
+            return True
     def across(y):
         v = sorted(pic.p[y * W + c] for c in range(max(0, x - BLOCK_ACROSS), min(W, x + BLOCK_ACROSS + 1)) if not pic.mask[y * W + c])
         return v[len(v) // 2] if v else pic.p[y * W + x]
@@ -329,9 +371,10 @@ def near(with_path, without_path, outline_path, rows, fov):
 
 
 def measure_one(it):
-    pic = Picture(it["file"], it["rows"], it["fov"], it.get("outline"), it.get("sunAt"))
+    pic = Picture(it["file"], it["rows"], it["fov"], it.get("outline"), it.get("sunAt"), it.get("nosea"), it.get("landSame", 3.0))
     r = {"name": it["name"], "view": it["view"], "seen": pic.seen, "regime": regime(it["sun"])}
-    u = untextured(pic)
+    u = untextured(pic, it["sun"], it.get("farBand"), it.get("eye") or 0.0, it.get("world") or 0.0)
+    r["farBandExcused"] = bool(far_band_excused(pic, it["sun"], it.get("farBand")))
     r["flat"] = {"lit": u["lit"], "dark": u["dark"]}
     if pic.seen:
         haze, sea = pic.haze(), pic.sea()
@@ -474,11 +517,11 @@ def tamper(folder, out):
 
 
 def heat(item, rule, out):
-    pic = Picture(item["file"], item["rows"], item["fov"], item.get("outline"), item.get("sunAt"))
+    pic = Picture(item["file"], item["rows"], item["fov"], item.get("outline"), item.get("sunAt"), item.get("nosea"), item.get("landSame", 3.0))
     over = Image.new("RGB", (W, H), (0, 0, 0))
     put = lambda i, c: over.putpixel((i % W, i // W), c)
     if rule == "flat":
-        for i in untextured(pic)["pixels"]: put(i, (255, 0, 0))
+        for i in untextured(pic, item["sun"], item.get("farBand"), item.get("eye") or 0.0, item.get("world") or 0.0)["pixels"]: put(i, (255, 0, 0))
     elif rule == "block" and pic.seen:
         for i in block(pic, item.get("under") or 0.0)["pixels"]: put(i, (255, 0, 255))
     elif rule == "black" and pic.seen:

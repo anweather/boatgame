@@ -1,0 +1,14 @@
+{
+    "name": "Boat.CityScene",
+    "rootNamespace": "",
+    "references": ["Boat.World", "Boat.Materials", "Boat.CityKindFaces", "Boat.IslandMaker", "Boat.CityLook", "Boat.CityFaces", "Boat.Kit", "Boat.KitDrawn", "Boat.Analyzers"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -160,7 +160,7 @@ when the thing under them crashed or took fewer pictures than asked.
 - F03, `FarIsland.shader:23`: the eye's floor went from 0.05 m to 0.5 m, so a swimmer's far islands are cut by the
   sea as from 0.5 m. Said in the log, not pictured. The other two callers had 0.5 already; `Earth` is `WorldShell()`
   (`SkyCommon.hlsl:58`), so the rain's reach is unchanged.
-- F03, `core/Tests/HorizonDipTests.cs`: a real test of the C# dip against the shape's own `Horizon` and `Drop`, but
+- F03, `core/Tests.Far/HorizonDipTests.cs`: a real test of the C# dip against the shape's own `Horizon` and `Drop`, but
   the only game caller of the C# dip is the view taker. The three callers are HLSL, held only by two regexes.
   `lib/dips.mjs` misses a copy written `sqrt(h * 2.0 * ...)`.
 - F01: a kept `pace.json` holds every setting (`Pace.cs:55`), so a machine with one keeps 600 km for new games. The

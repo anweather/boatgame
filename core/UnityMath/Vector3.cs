@@ -86,6 +86,17 @@ namespace UnityEngine
             return (float)System.Math.Sqrt(dx * dx + dy * dy + dz * dz);
         }
 
+        public static Vector3 Slerp(Vector3 a, Vector3 b, float t)
+        {
+            t = Mathf.Clamp01(t);
+            float far = a.magnitude, near = b.magnitude;
+            if (far < 1e-6f || near < 1e-6f) return Lerp(a, b, t);
+            float turn = Mathf.Acos(Mathf.Clamp(Dot(a, b) / (far * near), -1f, 1f));
+            if (turn < 1e-4f || turn > Mathf.PI - 1e-4f) return Lerp(a, b, t);
+            var way = a * (Mathf.Sin((1f - t) * turn) / far) + b * (Mathf.Sin(t * turn) / near);
+            return way * (Mathf.Lerp(far, near, t) / Mathf.Sin(turn));
+        }
+
         public static Vector3 Lerp(Vector3 a, Vector3 b, float t)
         {
             t = Mathf.Clamp01(t);
@@ -93,6 +104,15 @@ namespace UnityEngine
         }
 
         public static Vector3 LerpUnclamped(Vector3 a, Vector3 b, float t) => new Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
+
+        public static Vector3 MoveTowards(Vector3 current, Vector3 target, float maxDistanceDelta)
+        {
+            float x = target.x - current.x, y = target.y - current.y, z = target.z - current.z;
+            float far = x * x + y * y + z * z;
+            if (far == 0f || maxDistanceDelta >= 0f && far <= maxDistanceDelta * maxDistanceDelta) return target;
+            float root = (float)System.Math.Sqrt(far);
+            return new Vector3(current.x + x / root * maxDistanceDelta, current.y + y / root * maxDistanceDelta, current.z + z / root * maxDistanceDelta);
+        }
 
         public static float Angle(Vector3 from, Vector3 to)
         {

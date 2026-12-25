@@ -22,8 +22,22 @@ public static class ForestShapes
         public readonly List<Color> colors = new();
         public readonly List<int> tris = new();
         public readonly List<Vector4> sway = new();
+        public readonly List<Color> unders = new();
 
         public int Tris => tris.Count / 3;
+
+        public void UnderFrom(int from, Color under)
+        {
+            while (unders.Count < from && unders.Count < colors.Count) unders.Add(colors[unders.Count]);
+            while (unders.Count < verts.Count) unders.Add(under);
+        }
+
+        public List<Color> Unders()
+        {
+            var u = new List<Color>(unders.Count > colors.Count ? unders.GetRange(0, colors.Count) : unders);
+            while (u.Count < colors.Count) u.Add(colors[u.Count]);
+            return u;
+        }
 
         public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n, Color col)
         {
@@ -332,7 +346,7 @@ public static class ForestShapes
         size = new Vector3(wide, up, wide);
     }
 
-    static void Sways(Shape s, int leaves, float top)
+    internal static void Sways(Shape s, int leaves, float top)
     {
         s.sway.Clear();
         for (int i = 0; i < s.verts.Count; i++)
@@ -413,7 +427,7 @@ public static class ForestShapes
         }
     }
 
-    static void Lumpy(Shape s, Vector3 at, float r, int round, int up, int seed, Color dark, Color lit, float flat, float rough)
+    internal static void Lumpy(Shape s, Vector3 at, float r, int round, int up, int seed, Color dark, Color lit, float flat, float rough)
     {
         int first = s.verts.Count;
         for (int j = 0; j <= up; j++)
@@ -474,7 +488,7 @@ public static class ForestShapes
         }
     }
 
-    static void Heap(Shape s, Vector3 at, float r, int round, int up, int seed, Color dark, Color lit, float flat)
+    internal static void Heap(Shape s, Vector3 at, float r, int round, int up, int seed, Color dark, Color lit, float flat)
     {
         int first = s.verts.Count;
         for (int j = 0; j <= up; j++)

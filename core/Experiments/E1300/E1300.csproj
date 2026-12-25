@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1300</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../../Islands/Png.cs" Link="Png.cs" />
+    <Compile Include="../E1116/Relief.cs" Link="Relief.cs" />
+  </ItemGroup>
+</Project>

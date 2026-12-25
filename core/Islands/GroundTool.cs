@@ -11,8 +11,7 @@ public static class GroundTool
         var placed = IslandLayout.All(seed, new List<Vector3>());
         var ws = WorldSites.Make(seed, placed);
         var city = placed.First(p => ws.GrantOf(p) == SiteGrant.City);
-        var shape = IslandMaker.Fitted(city.recipe, out _);
-        IslandMaker.Settle(shape, SiteGrant.City);
+        var (shape, _) = IslandsKeptInTheCore.Settled(seed, city, SiteGrant.City, null);
         var plan = new IslandPlan { half = Mathf.Ceil(shape.recipe.Reach / 8f) * 8f };
         int n = plan.GridPoints(out float step);
         var ground = new MadeGround(shape, plan.half, step);

@@ -1,0 +1,17 @@
+spits-1.png row 1: world 1 square (11, 3), Pine fells (pines), Islet Dome, 50 m x1.3, peak 30 m, 3 beaches, cliffs 0.51, reef None; wind toward 250 degrees; spit 40 m
+spits-1.png row 2: world 2 square (10, -3), Green downs (downs), Medium Ridge, 261 m x1.5, peak 31 m, 4 beaches, cliffs 0.48, reef None; wind toward 250 degrees; spit 167 m
+spits-1.png row 3: world 3 square (19, -2), Risen reef (dryreef), Small Crescent, 93 m x1.1, peak 16 m, 1 beach, cliffs 0.31, reef Barrier; wind toward 70 degrees; spit 48 m
+spits-1.png row 4: world 4 square (13, -4), Risen reef (dryreef), Medium Caldera, 192 m x1.3, peak 20 m, 1 beach, cliffs 0.43, reef Fringing; wind toward 243 degrees; spit 22 m
+spits-1.png row 5: world 5 square (-11, 8), Ice-bound skerry (ice), Small Shelf, 69 m x1.1, peak 8 m, 1 beach, cliffs 0.57, reef None; wind toward 201 degrees; spit 19 m
+spits-2.png row 1: world 1 square (6, -4), Singing bamboo (bamboo), Medium Ridge, 226 m x1.6, peak 42 m, 1 beach, cliffs 0.41, reef None; wind toward 106 degrees; spit 186 m
+spits-2.png row 2: world 2 square (6, -4), Mangrove maze (mangrove), Islet Shelf, 41 m x1.3, peak 2 m, 1 beach, cliffs 0.18, reef Barrier; wind toward 90 degrees; spit 28 m
+spits-2.png row 3: world 3 square (-18, -9), Mushroom wood (fungus), Small Caldera, 61 m x1.3, peak 13 m, 2 beaches, cliffs 0.04, reef None; wind toward 225 degrees; spit 28 m
+spits-2.png row 4: world 4 square (-14, -4), Mushroom wood (fungus), Large Dome, 271 m x1.1, peak 23 m, 1 beach, cliffs 0.07, reef None; wind toward 243 degrees; spit 162 m
+spits-2.png row 5: world 5 square (-5, -8), Mangrove maze (mangrove), Islet Shelf, 41 m x1.7, peak 2 m, 3 beaches, cliffs 0.08, reef None; wind toward 225 degrees; spit 14 m
+close.png row 1: world 1 square (6, -4), Singing bamboo (bamboo), Medium Ridge, 226 m x1.6, peak 42 m, 1 beach, cliffs 0.41, reef None; wind toward 106 degrees; spit 186 m, 454 m across the picture
+close.png row 2: world 2 square (10, -3), Green downs (downs), Medium Ridge, 261 m x1.5, peak 31 m, 4 beaches, cliffs 0.48, reef None; wind toward 250 degrees; spit 167 m, 420 m across the picture
+close.png row 3: world 4 square (-14, -4), Mushroom wood (fungus), Large Dome, 271 m x1.1, peak 23 m, 1 beach, cliffs 0.07, reef None; wind toward 243 degrees; spit 162 m, 411 m across the picture
+bars.png row 1: world 1 square (-18, 7), Lantern moss (glowmoss), Medium Twins, 192 m x1.9, peak 24 m, 3 beaches, cliffs 0.35, reef None; wind toward 84 degrees; bar's middle -0.06 m
+bars.png row 2: world 1 square (5, -2), Singing bamboo (bamboo), Medium Twins, 211 m x1.7, peak 33 m, 3 beaches, cliffs 0.33, reef Fringing; wind toward 250 degrees; bar's middle -0.30 m
+bars.png row 3: world 1 square (9, 3), Pine fells (pines), Islet Twins, 55 m x1.8, peak 33 m, 1 beach, cliffs 0.30, reef None; wind toward 250 degrees; bar's middle 0.05 m
+bars.png row 4: world 1 square (11, 3), Pine fells (pines), Large Twins, 368 m x1.9, peak 71 m, 1 beach, cliffs 0.63, reef None; wind toward 250 degrees; bar's middle 0.02 m

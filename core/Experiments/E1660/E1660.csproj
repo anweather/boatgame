@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1660</AssemblyName>
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Islands/BrokenCliffsIsle.cs;../../Islands/CliffFaces.cs;../../Islands/BrokenCliffsTool.cs" LinkBase="Islands" />
+    <ProjectReference Include="../E1661/E1661.csproj" />
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+</Project>

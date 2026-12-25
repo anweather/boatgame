@@ -1,0 +1,11 @@
+# #1519: the clear sky deepened upward (-sky-deep). From the deck 2,500 m off the home island and from the hill: a fair noon across and up, a front coming, toward a low sun, a grey noon, a storm, the sea at noon. Seed 1.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+deep-fair-across   11    home:2500,2   0     20  75  humidity=0.3,overcast=0           - -
+deep-fair-up       11    home:2500,2   0     60  75  humidity=0.3,overcast=0           - -
+deep-fair-away     15    home:2500,2   60    30  75  humidity=0.3,overcast=0           - -
+deep-front         11    home:2500,2   90    30  75  humidity=0.3,overcast=0,cirrus=1  - -
+deep-low-sun       17.6  home:2500,2   sun   12  75  humidity=0.3,overcast=0           - -
+deep-grey          12    home:2500,2   0     20  60  humidity=0.5,overcast=0.6         - -
+deep-storm         14    sea:300,1.7   0     8   60  humidity=0.3,storm=6.4@35:0.8     - -
+deep-hill          11    hill:6        out   8   70  humidity=0.3,overcast=0           - -
+deep-sea-noon      12    sea:300,1.7   out   -4  60  -                                 - -

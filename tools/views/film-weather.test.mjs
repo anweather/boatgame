@@ -48,7 +48,7 @@ test('--flash holds a flash that far off the eye that way for the whole film, th
   const o = parse(['e.mp4', '--at', '0,4,0', '--flash', '1.5@90']);
   assert.deepEqual(o.flash, [1.5, 90]);
   const code = film(o, 'x');
-  assert.match(code, /Lightning\.Held = \(new UnityEngine\.Vector3\(eye\.x \+ 1500f, Sky\.Instance\.cloudBase \+ 600f, eye\.z \+ [0-9.e-]+f\), false, 1f\);/);
+  assert.match(code, /Lightning\.Held = \(new UnityEngine\.Vector3\(eye\.x \+ 1500f, SkyInScene.Handed.InScene.cloudBase \+ 600f, eye\.z \+ [0-9.e-]+f\), false, 1f\);/);
   assert.match(code, /Lightning\.Held = null;/);
   assert.doesNotMatch(film(parse(['f.mp4']), 'x'), /Lightning\.Held/);
   assert.throws(() => parse(['g.mp4', '--flash', 'near']), /km>@<bearing/);
@@ -89,7 +89,7 @@ test('--far stands the eye at the bow, held level and above the water, looking o
   const o = parse(['f.mp4', '--far', '--yaw', '30', '--pitch', '2', '--turn', '6']);
   const code = film(o, 'x');
   assert.match(code, /hullMesh\.bounds\.max\.z - 0\.4f/);
-  assert.match(code, /Sea\.Instance\.HeightAt\(eye\) \+ 1\.2f/);
+  assert.match(code, /SeaInScene.Handed.InScene.HeightAt\(eye\) \+ 1\.2f/);
   assert.match(code, /float farYaw = 30f;/);
   assert.match(code, /turn\(0\.2f\)/);
   assert.match(code, /follow\.enabled = false/);

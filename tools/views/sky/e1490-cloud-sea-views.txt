@@ -1,0 +1,10 @@
+# #1490: a golden sea of cloud from above. Flown over open sea 2.5 and 3 km up (above the base), looking toward the low sun, across it and away, at sun about 7 and 2 degrees up, and noon. Seed 1, a heaped fair sky.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+up-sun7-into    17.55  sea:3000,2500  sun      -10  70  as=flown,humidity=0.8,overcast=0.25  - -
+up-sun7-across  17.55  sea:3000,2500  sun+90   -12  70  as=flown,humidity=0.8,overcast=0.25  - -
+up-sun7-away    17.55  sea:3000,2500  sun+180  -12  70  as=flown,humidity=0.8,overcast=0.25  - -
+up-sun2-into    17.85  sea:3000,3000  sun      -8   70  as=flown,humidity=0.8,overcast=0.25  - -
+up-sun2-away    17.85  sea:3000,3000  sun+180  -10  70  as=flown,humidity=0.8,overcast=0.25  - -
+up-noon         12.5   sea:3000,2500  sun+180  -15  70  as=flown,humidity=0.8,overcast=0.25  - -
+up-storm        17.55  sea:3000,2500  270      -5   70  as=flown,humidity=0.4,storm=15@270:0.9  - -
+up-skyline      17.7   sea:3000,2500  sun+45   -1   70  as=flown,humidity=0.8,overcast=0.25  - -

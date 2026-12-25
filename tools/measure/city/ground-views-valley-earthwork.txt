@@ -1,0 +1,16 @@
+# The river valley's earthwork proof (C144, ValleyEarthwork): a pad cut into the hill at (150, 258), one filled out from it
+# at (176, 262), three terraces stacked from (206, 246) up the fall line; each view as ground-views.txt says.
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+cut-on            141   269    1.7    140  279   0.3        137      275
+cut-side          128   266    1.7    142  277   0.5        142      274
+wall-close        172   255    1.7    176  261   0.8        178      256
+fill-below        166   244    1.7    176  262   0.5        172      253
+fill-corner       189   250    1.7    174  262   0.5        180      259
+fill-on           174   263    1.7    170  200   0.0        178      262
+stack-below       200   228    1.7    210  262   1.0        206      240
+stack-side        190   262    1.7    212  256   1.0        207      252
+stack-along       228   253    1.7    196  257   0.0        210      258
+stack-top         211   268    1.7    205  230   0.0        209      258
+above             160   205   38.0    185  260   0.0        176      262
+walk 160,232 168,246 172,254 178,263 190,264 200,252 206,246 214,250 210,258 212,267

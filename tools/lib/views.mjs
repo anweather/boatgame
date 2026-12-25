@@ -40,7 +40,7 @@ export function flash(weather, eye) {
   if (m[5]) return '(UnityEngine.Vector3.zero, false, 0f)';
   const b = (Number(m[4]) * Math.PI) / 180, d = Number(m[3]) * 1000;
   const x = Number(eye.x) + Math.sin(b) * d, z = Number(eye.z) + Math.cos(b) * d;
-  return `(new UnityEngine.Vector3(${x.toFixed(1)}f, Sky.Instance.cloudBase + 600f, ${z.toFixed(1)}f), ${m[2] === 'bolt'}, 1f)`;
+  return `(new UnityEngine.Vector3(${x.toFixed(1)}f, SkyInScene.Handed.InScene.cloudBase + 600f, ${z.toFixed(1)}f), ${m[2] === 'bolt'}, 1f)`;
 }
 
 export const forced = (weather) => {
@@ -55,5 +55,5 @@ export function held(weather, eye) {
   const f = fields(weather);
   const sky = f ? `new WeatherCells.Local { ${f.replace(/,/g, 'f, ')}f }` : 'new WeatherCells.Local { humidity = 0.4f }';
   const w = `ViewWeather.Under(2f, ${sky}).WithStorm(${m[2]}f, ${m[3]}f, ${m[4]}f)`, e = `new UnityEngine.Vector2(${eye.x}f, ${eye.z}f)`;
-  return `(UnityEngine.Vector2 at, WeatherCells.Systems into) => { WeatherCells.Hold(Sky.Instance.seed, ${e}, ${w}.sky, into); Storms.Hold(Sky.Instance.seed, ${w}.StormFrom(${e}), ${m[4]}f, into, true); }`;
+  return `(UnityEngine.Vector2 at, WeatherCells.Systems into) => { WeatherCells.Hold(SkyInScene.Handed.InScene.seed, ${e}, ${w}.sky, into); Storms.Hold(SkyInScene.Handed.InScene.seed, ${w}.StormFrom(${e}), ${m[4]}f, into, true); }`;
 }

@@ -1,0 +1,21 @@
+{
+  "format": "boatgame-city-rules",
+  "version": 1,
+  "city": "bone",
+  "layout": "SpineAndRibs",
+  "kinds": {
+    "main": { "rank": "major", "width": 8, "grade": 0.08 },
+    "street": { "rank": "minor", "width": 6, "grade": 0.12 },
+    "lane": { "rank": "lane", "width": 3, "grade": 0.2 }
+  },
+  "walkable": 0.6,
+  "streetSteepest": 0.2,
+  "cliff": 0.9,
+  "cut": 3,
+  "fill": 2.5,
+  "stair": { "riser": 0.3, "tread": 0.55, "pitch": 0.5455, "wide": 3, "mostSteps": 18, "flightRise": 5.4, "footOffMost": 1 },
+  "squares": { "market": 30, "placeMost": 30, "jointMost": 12, "gateYard": 12 },
+  "terrace": 3,
+  "streetLowest": 0.4,
+  "plot": { "front": 9, "deep": 26 }
+}

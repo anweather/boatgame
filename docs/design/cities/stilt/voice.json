@@ -1,0 +1,235 @@
+{
+  "theme": "stilt",
+  "name": "the stilt city",
+  "rhythm": "The doublers: everything said in pairs, a thing and its mirror, the second half softer, two to five words each, as every lamp in the city burns twice; time told by the water and the light, not the hour.",
+  "murmur": { "syllable": 0.2, "spread": 0.1, "wordGap": 0.06, "sentenceGap": 0.7, "before": 0.1, "pitch": 0, "fall": -1, "question": 1, "loud": 0.45, "second": 0.55, "lead": 0, "leadGap": 0, "afterNumber": 0, "stress": "first" },
+  "greetings": ["Dry deck, dry feet.", "Dry feet, dry deck.", "Tied up, come up."],
+  "leaveTakings": ["Light here, light there.", "Ladder up, lamp lit."],
+  "yes": ["So, and so again.", "Twice so."],
+  "no": ["Not up, not down.", "No plank."],
+  "thanks": ["Your plank, my plank."],
+  "oaths": ["By the stilt and its shadow.", "By the heron's two legs."],
+  "sayings": [
+    "Mud gives, mud takes.",
+    "A stilt for the house, a canoe for the hands.",
+    "Every lamp has a twin; every log has eyes.",
+    "High water carries, low water shows.",
+    "Lift the pot slow, lift the pot twice.",
+    "Bark for the net, net for the bed.",
+    "Count the rings in, count the rings out.",
+    "Brown water out, green water home.",
+    "A plank laid, a plank owed.",
+    "Strike the shell once, wait once.",
+    "Still water, still log: stay on the boards.",
+    "Two roofs see what one roof hides.",
+    "Sweet from the hive, bitter from the bark: both keep.",
+    "The heron waits, the heron eats."
+  ],
+  "ownWords": [
+    { "word": "ring-in", "meaning": "toward the quay" },
+    { "word": "ring-out", "meaning": "away from the quay" },
+    { "word": "spoke", "meaning": "one of the main boardwalks fanning out from the quay" },
+    { "word": "wet street", "meaning": "a channel between two rings" },
+    { "word": "the double", "meaning": "a lamp's reflection; also a partner or a best friend" },
+    { "word": "the log", "meaning": "the saltwater crocodile, never named" },
+    { "word": "deck-kin", "meaning": "the households that share a walkway between their decks" },
+    { "word": "ladder-side", "meaning": "the water side of a house, its back" },
+    { "word": "red cloth", "meaning": "cloth and netting dyed with tannin bark" },
+    { "word": "shell-call", "meaning": "striking the shell bell on a mooring post to call the ferry" },
+    { "word": "below the marks", "meaning": "very old, older than the lowest flood mark on the temple's posts" },
+    { "word": "on the mud", "meaning": "poor; living on the outer ring" },
+    { "word": "first pots", "meaning": "dawn, when the crab pots are lifted" }
+  ],
+  "tics": [
+    "Says the second half of a pair softer, looking down at the water.",
+    "Holds two flat hands one over the other to mean the same, or as it should be.",
+    "Touches two fingers to a rail before stepping off a deck.",
+    "Agrees by tapping a heel twice on the plank.",
+    "Knots net, splits nipa rib or turns a pot's lid while talking.",
+    "Says the first half of a question back before answering it."
+  ],
+  "landmarks": [
+    "the quay and its heron",
+    "the water market",
+    "the tide temple",
+    "the canoe yards",
+    "the inn's cup",
+    "the rings counted out from the quay",
+    "the spokes counted round",
+    "a shell bell at a spoke's end",
+    "a red net or a carved crab over a door",
+    "the smokehouse smoke, downwind on the outer ring",
+    "the burial island",
+    "up the wind, toward the rich rings"
+  ],
+  "mind": ["Mind left, mind right.", "Full hands, slow feet.", "Load high, load low."],
+  "neverSaid": [
+    "solid ground, as praise",
+    "the crocodile's name",
+    "one way only",
+    "that a stilt will last for ever"
+  ],
+  "talk": {
+    "token": "a shell on a red cloth",
+    "nod": "a nod, and a second smaller nod",
+    "jobs": {
+      "Fisher": "netter",
+      "Grower": "pot-setter",
+      "Weaver": "bark-beater",
+      "Boatwright": "canoe-builder",
+      "Gatherer": "crab-picker",
+      "Cook": "cook",
+      "Elder": "log-keeper",
+      "Child": "ladder-child"
+    },
+    "places": {
+      "market": "the water market",
+      "quay": "the quay and its heron",
+      "great": "the tide temple",
+      "yard": "the canoe yards",
+      "well": "the rain jars",
+      "gate": "the shell bell",
+      "inn": "the inn",
+      "sacred": "the burial island"
+    },
+    "toward": {
+      "up": "ring-in",
+      "down": "ring-out",
+      "along": "round"
+    },
+    "left": "left",
+    "right": "right",
+    "sides": "hand",
+    "whereILive": [
+      "{quarter}, off {street}. Off {street}, {quarter}.",
+      "By {near}, near {near}. On {street}."
+    ],
+    "leg": "{toward} by {street} to {mark}",
+    "legEnd": "{toward} by {street}",
+    "then": ", then ",
+    "arrive": [
+      "Your {side}, your {side}.",
+      "On the {side}, the {side}, there."
+    ],
+    "askAgain": "Ask at {mark}, ask again.",
+    "here": [
+      "Here it is, here you are."
+    ],
+    "wayFar": [
+      "{place}, {bearing}{past}. {time}, {time}.",
+      "{bearing}{past}, to {place}. {time}."
+    ],
+    "shore": "{W}. Look once, look twice: {S}.",
+    "shoreWaits": "Light first, boat after: {w}. Look once, look twice: {S}.",
+    "shoreEcho": "Far to go, near to come home.",
+    "unknown": [
+      "Not my ring, not my spoke. Ask at the quay."
+    ],
+    "weather": {
+      "fair": [
+        "Bright water, bright sky."
+      ],
+      "windRising": [
+        "The heron sits low, the wind comes up. Tie twice, tie twice."
+      ],
+      "storm": [
+        "Black water, black sky. Stay in, stay up."
+      ],
+      "fog": [
+        "Fog on the mud, fog on the water. Lamps lit, lamps lit."
+      ],
+      "calm": [
+        "Still water, still air. Pole, then paddle."
+      ],
+      "rain": [
+        "Rain on the thatch, rain on the channel."
+      ]
+    },
+    "ask": [
+      "{want}, {by}. {pays}, paid gladly, paid well.",
+      "{want}, {by}. Paid {pays}, paid well."
+    ],
+    "by": {
+      "noon": "by noon",
+      "dusk": "by the lamps",
+      "market": "before the next water market",
+      "days": "within {n} tides",
+      "none": "tide to tide",
+      "soon": "soon, soon"
+    },
+    "taken": [
+      "So, and so again."
+    ],
+    "refused": [
+      "Not up, not down."
+    ],
+    "done": [
+      "{thanks} {pays}, as said, as said."
+    ],
+    "heard": {
+      "short": [
+        "{place} is short of {good}, short of it."
+      ],
+      "plenty": [
+        "{good} is plenty at {place}, plenty there."
+      ]
+    },
+    "never": [
+      "solid ground",
+      "for ever"
+    ]
+  },
+  "days": {
+    "cares": ["decks that stay dry", "stilts that stay sound", "a lamp on every post", "their boats", "the heron left to its fishing", "light on the water, twice"],
+    "trades": {
+      "Fisher": ["netter@quay", "pot hauler@quay"],
+      "Grower": ["pot-setter@quay|fields", "hive climber@honey store", "canoe-seller@market"],
+      "Weaver": ["bark-beater@bark tannery"],
+      "Boatwright": ["canoe-builder@canoe yards|yard", "stilt driver@canoe yards|yard"],
+      "Gatherer": ["crab-picker@smokehouse|quay"],
+      "Cook": ["cook@inn|market", "smoker@smokehouse"],
+      "Elder": ["mark keeper@tide temple|great", "log-keeper@tide temple|great"],
+      "Child": ["ladder-child"]
+    },
+    "reasons": {
+      "fire": ["A lamp on the deck, a lamp in the water."],
+      "asleep": ["Lamps lit, eyes shut."],
+      "home": ["Home to the deck, home to the net."],
+      "work": ["Work by the water, work by the light."],
+      "market": ["The water market, the morning's catch."],
+      "well": ["The rain jars, full jars."],
+      "great": ["The tide temple, the day's water."],
+      "gather": ["The inn, a lamp, a talk."],
+      "rest": ["The heat comes, the nets come down."],
+      "watch": ["Eyes open, lamps lit."],
+      "shelter": ["Rain on the nipa, rain in the channel."],
+      "storm": ["Black water, black sky. The pots wait."],
+      "play": ["On the deck, not the mud."],
+      "errand": ["To the rain jars, back up the ladder."],
+      "hold": ["Still now, still water."],
+      "visit": ["{name} owes, {name} pays."],
+      "hungry": ["Empty pot, empty belly."],
+      "short": ["No {good}, no work."],
+      "owed": ["{name} owes me, owes me still."],
+      "worried": ["A slide mark down the mud. Rings on still water."],
+      "pots": ["First light, first pots."],
+      "lamps": ["Dusk now, lamps now."]
+    },
+    "work": {
+      "canoe-seller": ["Canoe tied, goods out."],
+      "netter": ["Nets out, nets in."],
+      "pot hauler": ["Pots up, pots down."],
+      "pot-setter": ["Pots set, pots baited."],
+      "hive climber": ["Up the canopy, down with honey."],
+      "bark-beater": ["Bark beaten, cloth red."],
+      "canoe-builder": ["A canoe for the hands, a hull for the water."],
+      "stilt driver": ["A stilt for the house, mud for the stilt."],
+      "crab-picker": ["Crab picked, crab smoked."],
+      "cook": ["Pot on, lid on."],
+      "smoker": ["Slow fire, long smoke."],
+      "mark keeper": ["The marks cut, the water said."],
+      "log-keeper": ["Every log has eyes, every log is watched."],
+      "innkeeper": ["Lamp lit, cup full."]
+    }
+  }
+}

@@ -1,0 +1,94 @@
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine;
+
+// The home island begun ahead (C158): as soon as the game's parts know one another, before Unity loads the scene, its plan and its making start on a worker for the seed every game opens on (Islands.FirstSeed), and with them the village's shapes and the sea lane to the nearest city, which the first look at the weather asks for; Islands takes it at its first look if it is the same plan, the same seed and made with the same options, and otherwise it is dropped and the home made again (a save on another seed, -no-rocks). The island the player wakes on is begun before it (CayAhead), and what lies out of sight waits until the player is let go (LowWork.InTheDark).
+public static class HomeAhead
+{
+    static readonly object gate = new();
+    static Task making;
+    static RaisedIsland ahead;
+    static int seed;
+    static IslandOptions madeWith;
+    static readonly CayAhead cay = new();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
+    static void BeforeTheScene()
+    {
+        IslandsAsked.Begin();
+        if (StartPlace.Away)
+        {
+            LowWork.Run(() => IslandPlan.Home(Islands.FirstSeed));
+            return;
+        }
+        LowWork.InTheDark = Castaway.StartsWrecked;
+        cay.Begin(Islands.FirstSeed);
+        Begin(Islands.FirstSeed);
+        VillageHomes.Laid?.Ahead(Islands.FirstSeed);
+        if (!StartPlace.AnotherIsle) LowWork.First(() => HomeLane.Of(Islands.FirstSeed));
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void NobodyIsHeld()
+    {
+        if (Castaway.Instance == null || !Castaway.Wanted) LowWork.InTheDark = false;
+    }
+
+    public static Task Begin(int worldSeed)
+    {
+        lock (gate)
+        {
+            seed = worldSeed;
+            madeWith = IslandWorld.Current.Options;
+            ahead = null;
+            making = LowWork.Run(() =>
+            {
+                var b = new RaisedIsland(IslandPlan.Home(worldSeed), worldSeed);
+                Volatile.Write(ref ahead, b);
+                Islands.Make(b);
+            });
+            return making;
+        }
+    }
+
+    public static RaisedIsland Take(IslandPlan plan, int worldSeed)
+    {
+        lock (gate)
+        {
+            if (cay.Take(plan, worldSeed) is { } first) return first;
+            if (making == null) return null;
+            if (worldSeed != seed || !madeWith.Equals(IslandWorld.Current.Options))
+            {
+                Drop();
+                return null;
+            }
+            var task = making;
+            SpinWait.SpinUntil(() => Volatile.Read(ref ahead) != null || task.IsCompleted);
+            var b = Volatile.Read(ref ahead);
+            if (b == null)
+            {
+                Drop();
+                return null;
+            }
+            if (!ReferenceEquals(b.plan, plan))
+            {
+                if (plan.seed == b.plan.seed && plan.centre == b.plan.centre) Drop();
+                return null;
+            }
+            b.making = task;
+            making = null;
+            ahead = null;
+            return b;
+        }
+    }
+
+    public static void Drop()
+    {
+        lock (gate)
+        {
+            making = null;
+            ahead = null;
+            cay.Drop();
+        }
+    }
+}

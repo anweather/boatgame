@@ -3,6 +3,8 @@ using UnityEngine;
 // The sea in a calm (B65), for looks only: what the calm (Calm.cs, B59) does to the drawn water. Every Step seconds it works out the calm where the view is over the minutes before and after (Samples of them, on a grid fixed to the world's clock): the wind's speed there as the sea feels it, and how glassy the water is. The sea's shader lays that along the wind, the water upwind being where the view will be FrontSpeed m/s later, so a calm spreads across the water from upwind and the wind comes back as dark ruffled water from that side, reaching the view as the wind does. The small waves' slopes go with SlopeVariance (the shader's and SeaFoam's the same); in glass only Stillest of them is left, and the foam the wind makes goes. Nothing floats on any of it (the wave bank is unchanged, D3, D12).
 public static class CalmWater
 {
+    static readonly ISky theSky = SkyInScene.Handed;
+
     public const int Samples = 64;
     public const float Step = 10f, Earliest = -320f, FrontSpeed = 5f, Stillest = 0.01f;
 
@@ -26,8 +28,6 @@ public static class CalmWater
 
     public static float GlassHere => on ? At(Since).y : 0f;
 
-    public static float SpeedHere => on ? At(Since).x : float.NaN;
-
     public static float GlassAhead(float upwind) => on ? At(Since + upwind / FrontSpeed).y : 0f;
 
     static float Since => double.IsNaN(gridFrom) ? 0f : (float)(GameClock.World - gridFrom);
@@ -45,7 +45,7 @@ public static class CalmWater
     {
         double now = GameClock.World;
         long slot = (long)System.Math.Floor(now / Step);
-        if (slot != madeFor) Make(sea, slot);
+        if (slot != madeFor) using (Cost.Of("CalmWater.Make")) Make(sea, slot);
         Shader.SetGlobalVectorArray(ById, by);
         Shader.SetGlobalVector(CalmId, new Vector4(Since, 1f / Step, 1f / FrontSpeed, on ? 1f : 0f));
         Shader.SetGlobalVector(WayId, new Vector4(way.x, way.y, 0f, 0f));
@@ -56,21 +56,21 @@ public static class CalmWater
         madeFor = slot;
         gridFrom = slot * (double)Step + Earliest;
         on = false;
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         var cam = Camera.main;
         if (held >= 0f && sea != null)
         {
             if (sea.weather.windToward.sqrMagnitude > 1e-6f) way = sea.weather.windToward.normalized;
-            float still = SeaWaves.Table(SeaWeather.Speeds, 0f);
+            float still = SeaWeather.Table(SeaWeather.Speeds, 0f);
             for (int k = 0; k < Samples; k++) by[k] = new Vector4(still, held, 1f - held, 0f);
             on = held > 0f;
             return;
         }
         var s = sky != null ? sky.Systems : null;
         if (sky == null || cam == null || s == null || !sky.driveSea || sky.force != null || double.IsNaN(s.weatherTime)) return;
-        var eye = new Vector2(cam.transform.position.x, cam.transform.position.z);
+        var eye = World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z));
         var pace = s.pace;
-        float now = 1f - Calm.Regional(sky.seed, eye, s.weatherTime, pace);
+        float now = 1f - Calm.Regional(sky.seed, eye, s.weatherTime, pace, s.hourShift);
         if (now > 0.05f) keep = Mathf.Clamp01(sky.CalmHere / now);
         var never = pace;
         never[Calm.CalmDays] = 0f;
@@ -83,10 +83,10 @@ public static class CalmWater
         for (int k = 0; k < Samples; k++)
         {
             double t = gridFrom + k * (double)Step;
-            float f = 1f - (1f - Calm.Regional(sky.seed, eye, pace.Weather(t), pace)) * keep * Shown(sky, t);
+            float f = 1f - (1f - Calm.Regional(sky.seed, eye, pace.Weather(t), pace, s.hourShift)) * keep * Shown(sky, t);
             float level = Mathf.Clamp01(1f - f);
             var wind = LandAndSeaBreeze.Blow(own * f, sky.Here.storm, sky.BreezeHere, level);
-            float speed = SeaWaves.Table(SeaWeather.Speeds, Sky.FeltStrength(wind, sky.Here, level));
+            float speed = SeaWeather.Table(SeaWeather.Speeds, Sky.FeltStrength(wind, sky.Here, level));
             by[k] = new Vector4(speed, level, f, 0f);
             any |= f != 1f;
         }

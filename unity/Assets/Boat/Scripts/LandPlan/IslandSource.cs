@@ -1,0 +1,122 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Where the islands come from when the island maker makes them (K02, D26, D33): a source of islands for a square of the map, and the ground an island takes from it, so the islands' plan answers every question with the made island's own heights, reef, rock and shore. With no source installed the plan's own squares are used, as before. Its land's looks drawn toned to the hand-made islands' brightness (F42, MadeLooks.Toned: three quarters of their colour, half their light) on the ground, the blades and the far shape alike, but the beach, the water and a white look (Pale: chalk, snow, salt, bone) kept as they are.
+public interface IIslandSource
+{
+    void In(int worldSeed, int i, int j, List<IslandPlan> into);
+}
+
+public enum MadeLook
+{
+    Beach,
+    Low,
+    Mid,
+    High,
+    Cliff,
+    Road,
+    Lake,
+    River,
+    Field,
+    Sea,
+}
+
+public interface IMadeGround
+{
+    float Shape(Vector2 local, out float coral, out float rock, out float ashore);
+
+    MadeLook UnderAt(Vector2 local, out float sand);
+
+    Vector3 WayAt(Vector2 local);
+
+    Color Look(MadeLook look);
+
+    Color Look(MadeLook look, Vector2 local);
+
+    Color LookAt(Vector2 local);
+
+    MadeLook GroundAt(Vector2 local);
+
+    Color Stone(IslandRocks.Kind kind);
+
+    float Peak { get; }
+
+    IReadOnlyList<WornPath> WornPaths(int seed);
+}
+
+public readonly struct IslandSmoke
+{
+    public readonly Vector2 at;
+    public readonly float foot, top, wide, stormHides;
+    public readonly bool burns;
+
+    public IslandSmoke(Vector2 at, float foot, float top, float wide, float stormHides, bool burns)
+    {
+        this.at = at;
+        this.foot = foot;
+        this.top = top;
+        this.wide = wide;
+        this.stormHides = stormHides;
+        this.burns = burns;
+    }
+
+    public bool Any => top > 0f;
+}
+
+public interface IDarkFromAfar
+{
+    Color Darkened(Vector2 local, Color look);
+}
+
+public static class MadeLooks
+{
+    public const float FarShade = 0.9f;
+
+    public static bool Water(MadeLook look) => look == MadeLook.Lake || look == MadeLook.River;
+
+    public const float SandShown = 8f, SandHeld = 7.5f, WayShown = 8f;
+
+    public const float TonedBright = 0.5f, TonedColour = 0.75f, PaleFrom = 0.75f, PaleColour = 0.2f;
+
+    public static bool Pale(Color look)
+    {
+        float most = Mathf.Max(look.r, Mathf.Max(look.g, look.b)), least = Mathf.Min(look.r, Mathf.Min(look.g, look.b));
+        return Luma(look) >= PaleFrom && most > 0f && (most - least) / most <= PaleColour;
+    }
+
+    public static bool Grained(MadeLook look, Color colour) => look != MadeLook.Beach && look != MadeLook.Sea && !Water(look) && !Pale(colour);
+
+    public static Color Toned(Color look)
+    {
+        var c = look.linear;
+        if (Pale(look)) return c;
+        float luma = Luma(c);
+        return new Color((luma + (c.r - luma) * TonedColour) * TonedBright, (luma + (c.g - luma) * TonedColour) * TonedBright, (luma + (c.b - luma) * TonedColour) * TonedBright, c.a);
+    }
+
+    static float Luma(Color c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+
+    public static Color Drawn(IMadeGround ground, Vector2 local, out bool water, out Vector4 over)
+    {
+        var look = ground.UnderAt(local, out float sand);
+        water = Water(look);
+        var colour = ground.Look(look, local);
+        bool grained = Grained(look, colour);
+        var c = grained ? Toned(colour) : colour.linear;
+        c.a = look == MadeLook.Sea ? 0f : grained ? 2f : 1f;
+        var way = ground.WayAt(local);
+        over = new Vector4(way.x, way.y, way.z > 0f ? way.z + WayShown : 0f, SandShown + Mathf.Clamp(sand, -SandHeld, SandHeld));
+        return c;
+    }
+
+    public static Color Far(IMadeGround ground, Vector2 local, float mottle = 1f)
+    {
+        var look = ground.GroundAt(local);
+        var colour = ground.Look(look, local);
+        var c = Grained(look, colour) ? Toned(colour) : colour.linear;
+        if (ground is IDarkFromAfar dark && !Water(look) && look != MadeLook.Sea) c = dark.Darkened(local, c);
+        c *= FarShade * mottle;
+        c.a = 1f;
+        return c;
+    }
+}

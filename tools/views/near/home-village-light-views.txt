@@ -1,0 +1,25 @@
+# The starting village's homes seen in from outside, at 3, 5 and 10 m before their doors, noon and low sun (C149, the light inside):
+# node tools/views/views.mjs tools/views/near/home-village-light-views.txt <folder> [--editor]
+# name               hour  place                     yaw    pitch fov weather with near
+lt-young-3m-noon  12    ground:116.3,324.8,1.65  33     -6    60  -       -    -
+lt-young-3m-low   17.5  ground:116.3,324.8,1.65  33     -6    60  -       -    -
+lt-young-5m-noon  12    ground:115.2,323.1,1.65  33     -4    60  -       -    -
+lt-young-5m-low   17.5  ground:115.2,323.1,1.65  33     -4    60  -       -    -
+lt-young-10m-noon  12    ground:112.5,318.9,1.65  33     -2    60  -       -    -
+lt-young-10m-low   17.5  ground:112.5,318.9,1.65  33     -2    60  -       -    -
+lt-walkin-3m-noon  12    ground:100.8,312.9,1.65  235    -6    60  -       -    -
+lt-walkin-3m-low   17.5  ground:100.8,312.9,1.65  235    -6    60  -       -    -
+lt-walkin-5m-noon  12    ground:102.4,314.1,1.65  235    -4    60  -       -    -
+lt-walkin-5m-low   17.5  ground:102.4,314.1,1.65  235    -4    60  -       -    -
+lt-walkin-10m-noon  12    ground:106.5,317.0,1.65  235    -2    60  -       -    -
+lt-walkin-10m-low   17.5  ground:106.5,317.0,1.65  235    -2    60  -       -    -
+lt-stilts-3m-noon  12    ground:130.7,303.4,1.65  109    -4    60  -       -    -
+lt-stilts-3m-low   17.5  ground:130.7,303.4,1.65  109    -4    60  -       -    -
+lt-stilts-5m-noon  12    ground:128.8,304.0,1.65  109    -3    60  -       -    -
+lt-stilts-5m-low   17.5  ground:128.8,304.0,1.65  109    -3    60  -       -    -
+lt-stilts-10m-noon  12    ground:124.1,305.6,1.65  109    -2    60  -       -    -
+lt-stilts-10m-low   17.5  ground:124.1,305.6,1.65  109    -2    60  -       -    -
+lt-reef-3m-noon     12    ground:110.7,308.4,1.65  157    -6    60  -       -    -
+lt-reef-3m-low      17.5  ground:110.7,308.4,1.65  157    -6    60  -       -    -
+lt-reef-1m-low      17.5  ground:111.3,307.1,1.65  157    -12   60  -       -    -
+lt-young-inside-noon 12    xyz:118.35,5.3,328.0      33     -10   75  -       -    -

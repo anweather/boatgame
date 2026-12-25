@@ -1,0 +1,9 @@
+# The ship's faults (B361): node tools/views/views.mjs tools/views/near/ship-faults-views.txt <folder>. Her lines from their blocks against her deck, rails and sails, a sail against her hull and deck, and the hatch's stair against the deck over it; the places are ship:<x>,<y>,<z> in her own frame, as tools/views/near/ship-views.txt has them.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+faults-lines-quarter   10    ship:-12,7,-14         ship       -8   60  -   -   -
+faults-lines-deck      10    ship:-2.6,1.0,-6.5     bow        18   75  -   -   -
+faults-lines-aft       10    ship:2.4,1.0,3.5       bow+180    14   75  -   -   -
+faults-sail-side       10    ship:-30,2,0           ship       4    55  -   -   -
+faults-sail-low        10    ship:-12,-0.5,4        ship       10   60  -   -   -
+faults-hatch-above     10    ship:1.6,1.2,-6.2      bow        -42  75  -   -   -
+faults-hatch-below     10    ship:0.4,-1.2,-0.4     bow+180    20   75  -   -   -

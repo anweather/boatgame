@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1660door</AssemblyName>
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+    <ServerGarbageCollector>true</ServerGarbageCollector>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Tests/**" />
+    <Compile Include="../../Tests.Landplan/SkinCubes.cs;../../Tests.Landplan/StonesLie.cs;../../Tests.Landplan/DoorStanding.cs" LinkBase="Tests" />
+    <ProjectReference Include="../E1661/E1661.csproj" />
+    <ProjectReference Include="../E1625/E1625.csproj" />
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+</Project>

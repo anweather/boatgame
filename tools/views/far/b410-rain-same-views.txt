@@ -1,0 +1,5 @@
+# B410: the storm at dawn (horizon-views.txt's hz-0530-storm) taken three times running in one run; its rain round the view stepped by the frame's real time differed between takes, laid still from the views' own scatter the three are the same (tools/check/guards/rain.mjs)
+# name  hour  place  yaw  pitch  fov  weather  with  near
+storm-a         5.5   sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6         -       -
+storm-b         5.5   sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6         -       -
+storm-c         5.5   sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6         -       -

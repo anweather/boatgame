@@ -11,12 +11,12 @@ export const unityKept = {
     'on the quarter': [1.18, 2.3, 1.21, 2.8],
     astern: [0.90, 2.6, 1.93, 4.5],
   },
-  way: { source: 'swell.mjs on the Mac, T20 (2026-11-21)', 'no swell': 0.97, 'the swell astern': 0.90, 'the swell on the quarter': 0.89, 'the swell abeam': 0.91 },
+  way: { source: 'swell.mjs on the PC, B376 (2026-12-03, after B362)', 'no swell': 1.65, 'the swell astern': 1.82, 'the swell on the quarter': 1.69, 'the swell abeam': 1.70 },
 };
 
 export const named = {
   'B87 coasting in a calm': 'named (T20): Unity\'s calm is the glass skip point\'s sea, not the core\'s',
-  'B112 before the wind in the swell': 'named (T20): Unity\'s raft goes slower and yaws further off since B112',
+  'B112 before the wind in the swell': 'named (T20, B376): Unity\'s raft goes 5 to 22% slower, the cause in Unity not found',
 };
 
 const num = (s) => Number(s);

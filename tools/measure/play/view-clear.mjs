@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The view kept out of the raft and every hull, checked in play (B41, B34): Play mode in the open Editor. In fair weather and in the storm, the player swims at the raft's sides and ends pressing into it, treads water under its deck's edge looking up, hangs on to each side, and climbs aboard; then goes over the side in the storm 3 m off the beam and swims back (B34's case). For each, the share of frames with the view in something as the scripted run measures it (Play/Probe, a 0.12 m ball at the eyes a frame late), the share with the eyes within 0.12 m of a boat's hull as it is drawn, and the share with the camera's near plane inside a hull as drawn; all must be 0%. With --pictures <folder>: the view in each case.
+// The view kept out of the raft and every hull, checked in play (B41, B34): Play mode in the open Editor. In fair weather and in the storm, the player swims at the raft's sides and ends pressing into it, treads water under its deck's edge looking up, hangs on to each side, and climbs aboard; then goes over the side in the storm 3 m off the beam and swims back (B34's case). For each, the share of frames with the view in something as the scripted run measures it (Measure/Probe, a 0.12 m ball at the eyes a frame late), the share with the eyes within 0.12 m of a boat's hull as it is drawn, and the share with the camera's near plane inside a hull as drawn; all must be 0%. With --pictures <folder>: the view in each case.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
@@ -132,9 +132,9 @@ try {
   await editor.ready();
   if (pictures) mkdirSync(path.resolve(pictures), { recursive: true });
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Sailor.Mine != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Sailor.Mine != null' });
   await editor.command('console clear');
-  await editor.evaluate('Sky.Instance.SetHour(10f); return 1;');
+  await editor.evaluate('SkyInScene.Handed.InScene.SetHour(10f); return 1;');
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
   await wait(1500);

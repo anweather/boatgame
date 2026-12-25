@@ -1,0 +1,982 @@
+{
+ "size": "1600x900",
+ "lights": {
+  "noon": {
+   "sun": "56,150",
+   "sun-strength": 1.9,
+   "behind": "0.72,0.81,0.88",
+   "smoke": 2.4,
+   "haze": "4200,25",
+   "shade": 0.5,
+   "sea": "0.10,0.34,0.38,0.015,0.07,0.12,4.5",
+   "lit": 0.35,
+   "sky": "0.62,0.70,0.80",
+   "side": "0.55,0.55,0.55",
+   "ground": "0.32,0.29,0.27",
+   "high": "0.19,0.40,0.70",
+   "bias": 3.75,
+   "hour": "noon"
+  },
+  "low-sun": {
+   "sun": "14,232",
+   "sun-strength": 2.3,
+   "sun-colour": "1,0.74,0.46",
+   "behind": "0.97,0.74,0.50",
+   "smoke": 2.4,
+   "haze": "2600,25",
+   "sky": "0.60,0.62,0.74",
+   "side": "0.66,0.55,0.48",
+   "ground": "0.42,0.32,0.25",
+   "shade": 0.5,
+   "sea": "0.10,0.34,0.38,0.015,0.07,0.12,4.5",
+   "lit": 0.3,
+   "high": "0.36,0.46,0.68",
+   "bias": 3.75,
+   "hour": "noon"
+  },
+  "dusk": {
+   "sun": "4,262",
+   "sun-strength": 0.32,
+   "sun-colour": "1,0.5,0.32",
+   "behind": "0.62,0.36,0.33",
+   "smoke": 2.4,
+   "haze": "6000,25",
+   "sky": "0.40,0.44,0.62",
+   "side": "0.36,0.33,0.42",
+   "ground": "0.24,0.19,0.2",
+   "lamps": 3.5,
+   "lit": 3.0,
+   "shade": 0.5,
+   "hour": "dusk",
+   "sea": "0.10,0.22,0.28,0.02,0.07,0.13,4.5",
+   "high": "0.07,0.12,0.29",
+   "bias": 3.75
+  },
+  "in-noon": {
+   "sun": "56,150",
+   "sun-strength": 1.9,
+   "behind": "0.72,0.81,0.88",
+   "smoke": 2.4,
+   "haze": "4200,25",
+   "shade": 0.85,
+   "sea": "0.10,0.34,0.38,0.015,0.07,0.12,4.5",
+   "lit": 0.3,
+   "sky": "0.62,0.70,0.80",
+   "side": "0.55,0.55,0.55",
+   "ground": "0.32,0.29,0.27",
+   "high": "0.19,0.40,0.70",
+   "bias": 3.75,
+   "hour": "noon",
+   "indoors": "0.9,0,1,0.7"
+  },
+  "in-low-sun": {
+   "sun": "14,232",
+   "sun-strength": 2.3,
+   "sun-colour": "1,0.74,0.46",
+   "behind": "0.97,0.74,0.50",
+   "smoke": 2.4,
+   "haze": "2600,25",
+   "sky": "0.60,0.62,0.74",
+   "side": "0.66,0.55,0.48",
+   "ground": "0.42,0.32,0.25",
+   "shade": 0.5,
+   "sea": "0.10,0.34,0.38,0.015,0.07,0.12,4.5",
+   "lit": 0.3,
+   "high": "0.36,0.46,0.68",
+   "bias": 3.75,
+   "hour": "noon",
+   "indoors": "0.9,0,1,0.7"
+  },
+  "in-dusk": {
+   "sun": "4,262",
+   "sun-strength": 0.32,
+   "sun-colour": "1,0.5,0.32",
+   "behind": "0.62,0.36,0.33",
+   "smoke": 2.4,
+   "haze": "6000,25",
+   "sky": "0.40,0.44,0.62",
+   "side": "0.36,0.33,0.42",
+   "ground": "0.24,0.19,0.2",
+   "lamps": 3,
+   "lit": 3.0,
+   "shade": 0.5,
+   "hour": "dusk",
+   "sea": "0.10,0.22,0.28,0.02,0.07,0.13,4.5",
+   "high": "0.07,0.12,0.29",
+   "bias": 3.75,
+   "indoors": "1.6,1.2,0,0.5"
+  }
+ },
+ "views": [
+  {
+   "name": "1-from-the-sea-noon",
+   "key": "cone-landing",
+   "eye": [
+    410.03,
+    3.0,
+    -18.71
+   ],
+   "at": [
+    456,
+    44,
+    560
+   ],
+   "fov": 29,
+   "light": "noon",
+   "reach": 900
+  },
+  {
+   "name": "1-from-the-sea-low-sun",
+   "key": "cone-landing",
+   "eye": [
+    410.03,
+    3.0,
+    -18.71
+   ],
+   "at": [
+    456,
+    44,
+    560
+   ],
+   "fov": 29,
+   "light": "low-sun",
+   "reach": 900
+  },
+  {
+   "name": "1-from-the-sea-dusk",
+   "key": "cone-landing",
+   "eye": [
+    410.03,
+    3.0,
+    -18.71
+   ],
+   "at": [
+    456,
+    44,
+    560
+   ],
+   "fov": 29,
+   "light": "dusk",
+   "reach": 900
+  },
+  {
+   "name": "2-landing-noon",
+   "key": "cone-landing",
+   "eye": [
+    449.4,
+    1.65,
+    261.0
+   ],
+   "at": [
+    453.0,
+    17,
+    400.02
+   ],
+   "fov": 62,
+   "light": "noon",
+   "reach": 420
+  },
+  {
+   "name": "2-landing-low-sun",
+   "key": "cone-landing",
+   "eye": [
+    449.4,
+    1.65,
+    261.0
+   ],
+   "at": [
+    453.0,
+    17,
+    400.02
+   ],
+   "fov": 62,
+   "light": "low-sun",
+   "reach": 420
+  },
+  {
+   "name": "2-landing-dusk",
+   "key": "cone-landing",
+   "eye": [
+    449.4,
+    1.65,
+    261.0
+   ],
+   "at": [
+    453.0,
+    17,
+    400.02
+   ],
+   "fov": 62,
+   "light": "dusk",
+   "reach": 420
+  },
+  {
+   "name": "2b-the-gate-low-sun",
+   "key": "cone-landing",
+   "eye": [
+    448.8,
+    1.65,
+    305.4
+   ],
+   "at": [
+    450.5,
+    9,
+    338.0
+   ],
+   "fov": 64,
+   "light": "low-sun",
+   "reach": 400
+  },
+  {
+   "name": "2b-the-gate-dusk",
+   "key": "cone-landing",
+   "eye": [
+    448.8,
+    1.65,
+    305.4
+   ],
+   "at": [
+    450.5,
+    9,
+    338.0
+   ],
+   "fov": 64,
+   "light": "dusk",
+   "reach": 400
+  },
+  {
+   "name": "3-market-noon",
+   "key": "cone-landing",
+   "eye": [
+    417.11,
+    1.65,
+    370.85
+   ],
+   "at": [
+    456.0,
+    1.9,
+    364.08
+   ],
+   "fov": 66,
+   "light": "noon",
+   "reach": 400
+  },
+  {
+   "name": "3-market-low-sun",
+   "key": "cone-landing",
+   "eye": [
+    417.11,
+    1.65,
+    370.85
+   ],
+   "at": [
+    456.0,
+    1.9,
+    364.08
+   ],
+   "fov": 66,
+   "light": "low-sun",
+   "reach": 400
+  },
+  {
+   "name": "3-market-dusk",
+   "key": "cone-landing",
+   "eye": [
+    417.11,
+    1.65,
+    370.85
+   ],
+   "at": [
+    456.0,
+    1.9,
+    364.08
+   ],
+   "fov": 66,
+   "light": "dusk",
+   "reach": 400
+  },
+  {
+   "name": "4-needle-noon",
+   "key": "cone-landing",
+   "eye": [
+    430.53,
+    1.6,
+    405.57
+   ],
+   "at": [
+    430.24,
+    3.6,
+    421.09
+   ],
+   "fov": 66,
+   "light": "noon"
+  },
+  {
+   "name": "4-needle-low-sun",
+   "key": "cone-landing",
+   "eye": [
+    430.53,
+    1.6,
+    405.57
+   ],
+   "at": [
+    430.24,
+    3.6,
+    421.09
+   ],
+   "fov": 66,
+   "light": "low-sun"
+  },
+  {
+   "name": "4-needle-dusk",
+   "key": "cone-landing",
+   "eye": [
+    430.53,
+    1.6,
+    405.57
+   ],
+   "at": [
+    430.24,
+    3.6,
+    421.09
+   ],
+   "fov": 66,
+   "light": "dusk"
+  },
+  {
+   "name": "5-spring-street-noon",
+   "key": "cone-landing",
+   "eye": [
+    479.4,
+    1.65,
+    392.67
+   ],
+   "at": [
+    452.0,
+    2.1,
+    393.61
+   ],
+   "fov": 58,
+   "light": "noon"
+  },
+  {
+   "name": "5-spring-street-low-sun",
+   "key": "cone-landing",
+   "eye": [
+    479.4,
+    1.65,
+    392.67
+   ],
+   "at": [
+    452.0,
+    2.1,
+    393.61
+   ],
+   "fov": 58,
+   "light": "low-sun"
+  },
+  {
+   "name": "5-spring-street-dusk",
+   "key": "cone-landing",
+   "eye": [
+    479.4,
+    1.65,
+    392.67
+   ],
+   "at": [
+    452.0,
+    2.1,
+    393.61
+   ],
+   "fov": 58,
+   "light": "dusk"
+  },
+  {
+   "name": "6-temple-noon",
+   "key": "cone-landing",
+   "eye": [
+    451.9,
+    1.65,
+    476.01
+   ],
+   "at": [
+    450.0,
+    14,
+    520.0
+   ],
+   "fov": 62,
+   "light": "noon",
+   "reach": 400
+  },
+  {
+   "name": "6-temple-low-sun",
+   "key": "cone-landing",
+   "eye": [
+    451.9,
+    1.65,
+    476.01
+   ],
+   "at": [
+    450.0,
+    14,
+    520.0
+   ],
+   "fov": 62,
+   "light": "low-sun",
+   "reach": 400
+  },
+  {
+   "name": "6-temple-dusk",
+   "key": "cone-landing",
+   "eye": [
+    451.9,
+    1.65,
+    476.01
+   ],
+   "at": [
+    450.0,
+    14,
+    520.0
+   ],
+   "fov": 62,
+   "light": "dusk",
+   "reach": 400
+  },
+  {
+   "name": "7-from-the-court-noon",
+   "key": "cone-landing",
+   "eye": [
+    450.6,
+    9.3,
+    514.8
+   ],
+   "at": [
+    445.0,
+    -14,
+    388.06
+   ],
+   "fov": 46,
+   "light": "noon",
+   "reach": 500
+  },
+  {
+   "name": "7-from-the-court-low-sun",
+   "key": "cone-landing",
+   "eye": [
+    450.6,
+    9.3,
+    514.8
+   ],
+   "at": [
+    445.0,
+    -14,
+    388.06
+   ],
+   "fov": 46,
+   "light": "low-sun",
+   "reach": 500
+  },
+  {
+   "name": "7-from-the-court-dusk",
+   "key": "cone-landing",
+   "eye": [
+    450.6,
+    9.3,
+    514.8
+   ],
+   "at": [
+    445.0,
+    -14,
+    388.06
+   ],
+   "fov": 46,
+   "light": "dusk",
+   "reach": 500
+  },
+  {
+   "name": "8-the-look-up-noon",
+   "key": "cone-landing",
+   "eye": [
+    455.6,
+    1.6,
+    407.68
+   ],
+   "at": [
+    489.53,
+    30,
+    455.3
+   ],
+   "fov": 68,
+   "light": "noon",
+   "reach": 400
+  },
+  {
+   "name": "8-the-look-up-low-sun",
+   "key": "cone-landing",
+   "eye": [
+    455.6,
+    1.6,
+    407.68
+   ],
+   "at": [
+    489.53,
+    30,
+    455.3
+   ],
+   "fov": 68,
+   "light": "low-sun",
+   "reach": 400
+  },
+  {
+   "name": "9-furnaces-noon",
+   "key": "cone-landing",
+   "eye": [
+    448.6,
+    1.65,
+    335.4
+   ],
+   "at": [
+    466.99,
+    3.6,
+    347.57
+   ],
+   "fov": 66,
+   "light": "noon"
+  },
+  {
+   "name": "9-furnaces-dusk",
+   "key": "cone-landing",
+   "eye": [
+    448.6,
+    1.65,
+    335.4
+   ],
+   "at": [
+    466.99,
+    3.6,
+    347.57
+   ],
+   "fov": 66,
+   "light": "dusk"
+  },
+  {
+   "name": "10-hot-spring-noon",
+   "key": "cone-landing",
+   "eye": [
+    411.19,
+    1.65,
+    372.79
+   ],
+   "at": [
+    407.31,
+    7,
+    397.45
+   ],
+   "fov": 62,
+   "light": "noon"
+  },
+  {
+   "name": "10-hot-spring-dusk",
+   "key": "cone-landing",
+   "eye": [
+    411.19,
+    1.65,
+    372.79
+   ],
+   "at": [
+    407.31,
+    7,
+    397.45
+   ],
+   "fov": 62,
+   "light": "dusk"
+  },
+  {
+   "name": "11-the-green-noon",
+   "key": "cone-landing",
+   "eye": [
+    486.54,
+    1.6,
+    425.28
+   ],
+   "at": [
+    499.32,
+    0.9,
+    432.61
+   ],
+   "fov": 66,
+   "light": "noon"
+  },
+  {
+   "name": "11-the-green-low-sun",
+   "key": "cone-landing",
+   "eye": [
+    486.54,
+    1.6,
+    425.28
+   ],
+   "at": [
+    499.32,
+    0.9,
+    432.61
+   ],
+   "fov": 66,
+   "light": "low-sun"
+  },
+  {
+   "name": "12-cold-spring-noon",
+   "key": "cone-landing",
+   "eye": [
+    412.35,
+    1.65,
+    442.03
+   ],
+   "at": [
+    406.02,
+    1.5,
+    452.83
+   ],
+   "fov": 62,
+   "light": "noon"
+  },
+  {
+   "name": "13-the-lip-noon",
+   "key": "cone-landing",
+   "eye": [
+    450.4,
+    1.68,
+    550.6
+   ],
+   "at": [
+    450.0,
+    5,
+    584.0
+   ],
+   "fov": 72,
+   "light": "noon",
+   "reach": 400
+  },
+  {
+   "name": "13-the-lip-dusk",
+   "key": "cone-landing",
+   "eye": [
+    450.4,
+    1.68,
+    550.6
+   ],
+   "at": [
+    450.0,
+    5,
+    584.0
+   ],
+   "fov": 72,
+   "light": "dusk",
+   "reach": 400
+  },
+  {
+   "name": "14-the-gate-stones-low-sun",
+   "key": "cone-landing",
+   "eye": [
+    519.94,
+    1.65,
+    373.97
+   ],
+   "at": [
+    501.56,
+    2.2,
+    374.83
+   ],
+   "fov": 62,
+   "light": "low-sun"
+  },
+  {
+   "name": "20-weaver-in-the-door-in-noon",
+   "key": "cone-landing",
+   "eye": [
+    443.4,
+    1.6,
+    395.91
+   ],
+   "at": [
+    441.4,
+    1.5,
+    401.19
+   ],
+   "fov": 74,
+   "light": "in-noon",
+   "reach": 120
+  },
+  {
+   "name": "20-weaver-in-the-door-in-dusk",
+   "key": "cone-landing",
+   "eye": [
+    443.4,
+    1.6,
+    395.91
+   ],
+   "at": [
+    441.4,
+    1.5,
+    401.19
+   ],
+   "fov": 74,
+   "light": "in-dusk",
+   "reach": 120
+  },
+  {
+   "name": "21-weaver-from-the-stove-in-noon",
+   "key": "cone-landing",
+   "eye": [
+    441.6,
+    1.6,
+    401.28
+   ],
+   "at": [
+    443.7,
+    1.2,
+    395.1
+   ],
+   "fov": 74,
+   "light": "in-noon",
+   "reach": 120
+  },
+  {
+   "name": "22-weaver-up-in-noon",
+   "key": "cone-landing",
+   "eye": [
+    443.8,
+    4.35,
+    399.9
+   ],
+   "at": [
+    440.6,
+    3.5,
+    396.22
+   ],
+   "fov": 74,
+   "light": "in-noon",
+   "reach": 120
+  },
+  {
+   "name": "23-the-inn-in-noon",
+   "key": "cone-landing",
+   "eye": [
+    456.8,
+    1.6,
+    379.1
+   ],
+   "at": [
+    464.99,
+    1.4,
+    385.52
+   ],
+   "fov": 72,
+   "light": "in-noon",
+   "reach": 160
+  },
+  {
+   "name": "23-the-inn-in-dusk",
+   "key": "cone-landing",
+   "eye": [
+    456.8,
+    1.6,
+    379.1
+   ],
+   "at": [
+    464.99,
+    1.4,
+    385.52
+   ],
+   "fov": 72,
+   "light": "in-dusk",
+   "reach": 160
+  },
+  {
+   "name": "24-glasshouse-in-noon",
+   "key": "cone-landing",
+   "eye": [
+    462.6,
+    1.65,
+    341.71
+   ],
+   "at": [
+    466.19,
+    2.4,
+    348.52
+   ],
+   "fov": 72,
+   "light": "in-noon",
+   "reach": 160
+  },
+  {
+   "name": "24-glasshouse-in-dusk",
+   "key": "cone-landing",
+   "eye": [
+    462.6,
+    1.65,
+    341.71
+   ],
+   "at": [
+    466.19,
+    2.4,
+    348.52
+   ],
+   "fov": 72,
+   "light": "in-dusk",
+   "reach": 160
+  },
+  {
+   "name": "25-pottery-in-noon",
+   "key": "cone-landing",
+   "eye": [
+    495.75,
+    1.6,
+    348.53
+   ],
+   "at": [
+    498.29,
+    1.1,
+    355.73
+   ],
+   "fov": 74,
+   "light": "in-noon",
+   "reach": 140
+  },
+  {
+   "name": "26-bubble-hut-in-noon",
+   "key": "cone-landing",
+   "eye": [
+    405.8,
+    1.55,
+    332.02
+   ],
+   "at": [
+    405.41,
+    0.9,
+    335.13
+   ],
+   "fov": 76,
+   "light": "in-noon",
+   "reach": 140
+  },
+  {
+   "name": "26-bubble-hut-in-dusk",
+   "key": "cone-landing",
+   "eye": [
+    405.8,
+    1.55,
+    332.02
+   ],
+   "at": [
+    405.41,
+    0.9,
+    335.13
+   ],
+   "fov": 76,
+   "light": "in-dusk",
+   "reach": 140
+  },
+  {
+   "name": "27-bath-in-noon",
+   "key": "cone-landing",
+   "eye": [
+    404.88,
+    1.6,
+    400.85
+   ],
+   "at": [
+    416.16,
+    1.6,
+    402.48
+   ],
+   "fov": 76,
+   "light": "in-noon",
+   "reach": 120
+  },
+  {
+   "name": "27-bath-in-dusk",
+   "key": "cone-landing",
+   "eye": [
+    404.88,
+    1.6,
+    400.85
+   ],
+   "at": [
+    416.16,
+    1.6,
+    402.48
+   ],
+   "fov": 76,
+   "light": "in-dusk",
+   "reach": 120
+  },
+  {
+   "name": "28-temple-hall-in-noon",
+   "key": "cone-landing",
+   "eye": [
+    448.4,
+    1.7,
+    517.42
+   ],
+   "at": [
+    453.0,
+    3.0,
+    530.06
+   ],
+   "fov": 78,
+   "light": "in-noon",
+   "reach": 200
+  },
+  {
+   "name": "28-temple-hall-in-dusk",
+   "key": "cone-landing",
+   "eye": [
+    448.4,
+    1.7,
+    517.42
+   ],
+   "at": [
+    453.0,
+    3.0,
+    530.06
+   ],
+   "fov": 78,
+   "light": "in-dusk",
+   "reach": 200
+  },
+  {
+   "name": "29-fire-keepers-in-noon",
+   "key": "cone-landing",
+   "eye": [
+    462.39,
+    1.6,
+    441.48
+   ],
+   "at": [
+    459.99,
+    1.4,
+    447.33
+   ],
+   "fov": 74,
+   "light": "in-noon",
+   "reach": 120
+  },
+  {
+   "name": "30-glass-blowers-up-in-low-sun",
+   "key": "cone-landing",
+   "eye": [
+    456.0,
+    4.35,
+    400.89
+   ],
+   "at": [
+    458.0,
+    4.0,
+    394.36
+   ],
+   "fov": 74,
+   "light": "in-low-sun",
+   "reach": 120
+  }
+ ]
+}

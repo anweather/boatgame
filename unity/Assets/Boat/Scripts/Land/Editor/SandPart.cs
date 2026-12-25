@@ -10,7 +10,7 @@ public class SandPart : ScenePart
     public override void Lay(SceneBuild scene)
     {
         new GameObject("Footprints").AddComponent<Footprints>().shader = Shader.Find("Boat/Footprint");
-        new GameObject("Soft sand").AddComponent<SandPatch>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Shaders/SandPatch.compute");
-        new GameObject("Sandcastles").AddComponent<Sandcastles>().material = Mat("Heaped sand", Lit(), new Color(0.7f, 0.62f, 0.46f), smoothness: 0.08f);
+        new GameObject("Soft sand").AddComponent<SandPatch>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Scripts/Land/Shaders/SandPatch.compute");
+        new GameObject("Sandcastles").AddComponent<Sandcastles>().material = Mat("Heaped sand", Kit(), new Color(0.7f, 0.62f, 0.46f), smoothness: 0.08f);
     }
 }

@@ -1,6 +1,6 @@
 # D7. Two hands, few actions (2026-11-14)
 
-**Status:** Proposed (built: move, look, jump, rest (B120) and two hands; running (Shift, or the stick pressed) and the jump on the ground are new inputs, not new jobs; the aim ring's grab icon shows what a hand would take, B08. Test in U4)
+**Status:** Accepted (in force; built: move, look, jump, rest (B120) and two hands; running (Shift, or the stick pressed) and the jump on the ground are new inputs, not new jobs; the aim ring's grab icon shows what a hand would take, B08. Test in U4). Amended by D50: words that belong to the world are welcome; the screen still tells no one what to press
 
 - **Decision:** a player has **move, look, jump, a left hand and a right
   hand** (the triggers on a pad, the mouse buttons on PC), and perhaps one
@@ -51,3 +51,14 @@
   tiller makes the stick steer; the triggers (the mouse buttons) close each hand on a handful and open it to
   pour. Standing up gives the sticks back. The actions stay move, look, jump, rest and two hands
   (`docs/design/GLOSSARY.md`, "Down at the sand").
+- **Amended (2026-11-25, L16, proposed; the core built, the Unity half not): resting places and passing time.**
+  Not a key: the user, after a playtest, "I wanna be able to interact with more stuff in the village, like I'll
+  be able to sit on little stones, maybe sleep on a bed in a hut and pass time". An empty hand that meets a
+  resting place (a log by the fire, the bench, a hut's bed, the dock's edge, a boat's thwart) settles you on it,
+  sitting or lying, facing its way; moving the feet stands you up as any rest does. The alternative, the rest
+  key sitting you on the place in front, keeps working beside it. While every player rests the world's time runs
+  faster (4 times sitting, up to 30 in bed), back at once when one gets up or something needs them (a storm's
+  signs, a hail, dawn or dusk, a boat adrift) (`docs/design/GLOSSARY.md`, "Resting place", "Passing time").
+- **Amended (2026-12-24, #1667): sitting down lets time pass, together** (the user, 2026-12-23). Whoever sits down, on a boat or ashore,
+  lets the time go; a friend sees it and can sit down too, and it runs on when all do. It stops for what the crew must act on
+  (`-sit-together`; `docs/design/GLOSSARY.md`, "Sitting together").

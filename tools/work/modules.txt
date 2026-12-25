@@ -5,20 +5,67 @@
 # curator's), whose count may only fall. The map says where the game is going, not where it is: each "uses" is
 # a way the modules are meant to lean, so every cycle has a side that is a reach.
 #
-#   world    the clock, the world's size and seed, the cost lines, the player's settings, the sounds asked for by name, the crew's face (who is here, who is shared): what every module may use
+#   world    the clock, the world's size and seed, the world's syllables for names, the cost lines, the player's settings, the sounds asked for by name, the crew's face (who is here, who is shared): what every module may use
+#   materials the material library (M01, docs/design/studies/materials/): every substance (wood, stone, cloth, rope, straw ...) defined
+#            once as a swatch, its kinds, forms and variants as layers over it, the kit's looks and the paintings; a leaf: only a module that names a library type uses it (the trim, M01)
+#   patches  the patches' rules (D38): wet, heat and fire on a thing's surface in small squares of a material, knowing nothing of what they cover
+#   chemistry the spell chemistry's rules (D41): the 5e game's chemistry core, a piece vendored read only at
+#            packages/com.anweather.chemistry-core, using no game code; none of the game's files is in it yet. Its two
+#            assemblies are the package's own, Chem.Land and Chemistry (taken into the Unity project, I25), named first by Boat.ValleyChem (I26a)
+#   valleychem the valley isle as a chemistry world (I26a, D41): its cells as the core's ground by their looks, waking near
+#            the players (4 chunks, kept to 6), stepped once a tick; the first game module that names the chemistry's assemblies;
+#            in play (I26b) stepped six times a second, its burning, wet and scorched cells drawn on the ground through the world's faces
+#   strike   a meteor's strike past the chemistry cells (D41): where a cast lands, its splash, steam and ring wave in the
+#            sea, its heat and blow on a boat's patches, as plain sums using no other module
+#   meteor   a meteor cast in play (D41): its aim, its fall, the strike's ring in the sea, its splash, steam, burst and
+#            blow on a boat, over the strike's sums and the sea's added heights
+#   people   the people's own bodies as plain sums (#149): a mouth moved by a voice, what a body does by itself, the looks, the moves read from
+#            their files and played, a body laid on the player's own pose, what a body says of what happens to it, who gets which person
 #   goals    the gameplay loop's rules (D25): deeds, asks and their kinds, the board, rewards, cowries and where they are kept, stalls, hirelings
+#   games    the games played with friends: the game post's round and each game's rules
+#   talk     people speaking (D50): who speaks, how talk starts and ends with no button, what they say in their city's voice, asks said aloud, the way; their households, trades and days, and the asks their needs make (K31)
+#   chart    the crew's chart (H10): what the crew has found and how well, its span redrawn smaller as the known world grows, drawn on bark cloth
+#   asks     home's asks in play (#1554): the sea as its asks see it, the crew's journal, purses, chest and strongbox, the day's board, home's stall, what a token and a sum of coins show, the deeds the chart tells, their text
+#   trade    the asks, the coins and the stalls in play (#1560, #1564): the hands on a board, a mat and a heap of coins, what is drawn of them, the host's one book and the gull; above the city, whose home village and near isle it stands in
+#   city     a great city in play (C38): its ground, streets and quay drawn from its plan, and its own scene
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
+#   citykindfaces the city kind's words (the study docs/design/studies/city-kind/): the record naming a great city's seven parts by
+#            their ids, above the world and below every part, so the parts can share it without knowing each other
+#   citykind the catalog of city kinds (C102): the nine records, the one place a city's id is written beside its own kit, and
+#            the joins from each part's id to where that part lives
+#   kit      the building kit (C164, D56): a building's recipe of parts and looks (KitRecipe, KitParts, CityLooks), its
+#            mesh data (KitMesh, the thatch) and, in its own assembly, its drawing by distance (Kit/Drawn/: KitDrawn,
+#            KitLevels); below the island maker, the city and the settlements
+#   paths    the path kit (C172): every worn path made from its line, width, wear, ground and seed: the near map, the verge,
+#            the earth by ground, the stones, the far look and trodden areas, naming no island
 #   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
 #            (the land's face: what the sea, the sky, the far field and the shapes may know of the land)
+#   legend   the three creatures of legend that are met (K43 to K45, D37): the giant bird's shadow, the one island's dinosaurs and the
+#            unicorn's tracks, as plain sums of the seed, the clock and the weather over the island maker's ground: where each is, when,
+#            and the sign it gives
+#   dinosaurs the island of dinosaurs in play (K44, #1634): what the legends' sums say drawn on the raised island, their sounds
+#            asked for, and the pack's hunt run by the machine that masters the place
+#   legendshown the creatures of legend in play (#1633, #1635): the shadow, the hush, the marks and the trodden grass shown from the legend's sums on the islands as raised
 #   save     the saved game as plain values and its stores, the loose things' and the flax's records in it
-#   far      the far field: the air between, the far haze, the world's shape and bend, the far islands' shapes, fog walls
-#   sky      the sky and the weather: the world's pace, the weather's plans, the storms, the calms, the fog, the wind, the sky's drawing
+#   air      the air's sums (R15): the air between the eye and what it sees, the far haze's ring, the atmosphere's tables, the
+#            clouds' shadows as the shaders read them, and the one writer of each into the drawing; using only world
+#   far      the far field: the world's shape and bend, the far islands' shapes, the air written each frame from what the sky makes
+#   sky      the sky and the weather: the world's pace, the weather's plans, the storms, the calms, the fog and its wall, the wind,
+#            the sky's drawing, the forest island's cap and rain seen from afar
 #   sea      the water: the waves' sums, the sea's mesh and drawing, foam, wake, spray, surf, the wet sand, under water
+#   ice      the ice wall in the north, its mist, the drifting ice, the calvings, the brash at its foot and the ice broken
+#            (W03 to W07, R38): near things solid to a hull, above the sea, whose surface and ring waves they ride through their face
+#   planfaces the islands' plan handed to the far view's, the sky's and the sea's faces (R40, Play/PlanFacesFilled): the islands
+#            as IslandsSeen asks, the weather's drift and the home lane as SkyFaces asks, so those three name nothing of the plan
 #   look     the shapes and paints things are drawn with: palms, grass, plants, fish, birds
+#   boatplan the boats' plain plans (R20): what a boat is (its design, hull's shape and sums, the ship's plan, the
+#            lashings, the own rafts' places, the grips, the sail's cloth), below the land, which handles boats through its face
 #   land     the islands raised, their plants and rocks, the village, the things lying about and carried, the start
 #   life     the birds, the fish and the reef
 #   boats    the raft, the canoe and every boat's hull, sail, grips, oars and step
 #   ship     the ship (B247): today inside the boats' files (BoatDesign.Ship, Boat's masts); its own files from B260
+#   crossing what a crew meets on the way to a shore somebody told it of (-somebody-knows): the crew's book of shores told, each shore's sign drawn
+#            far off, the six things half way, the seat at a view; above the talk, the chart and the boats, reached by none
 #   player   the sailor: moving, hands, feet, the view, the helm, the hurry, the robot's body
 #   sound    every sound: the sea's, the deeds', the voices
 #   net      the network: the session, the networked world, sailor and boat, the voice chat
@@ -28,161 +75,244 @@
 #   tests    the Editor's tests
 
 module world    uses
-module landplan uses world
+module chemistry uses
+module strike   uses
+module paths    uses world
+module landplan uses world paths
+module valleychem uses world landplan chemistry
+module patches  uses world
+module materials uses world air
 module goals    uses world
-module islandmaker uses world landplan
+module people   uses world
+module games    uses world
+module talk     uses world goals
+module citykindfaces uses world
+module kit      uses world materials citykindfaces
+module islandmaker uses world landplan paths citykindfaces materials kit
+module legend   uses world landplan sky air islandmaker
+module dinosaurs uses world landplan sky air islandmaker legend land
+module legendshown uses world landplan sky air islandmaker legend land life look
+module citykind uses world citykindfaces islandmaker talk goals
+module chart    uses world landplan goals
+module asks     uses world landplan goals chart kit materials
 module save     uses world
-module far      uses world landplan
-module sky      uses world landplan far
-module sea      uses world landplan sky far
-module look     uses world landplan sky far sea
-module land     uses world landplan save sky far sea look
-module life     uses world landplan sky far sea look land
-module boats    uses world landplan save sky far sea look land
-module ship     uses world landplan save sky far sea look land boats
-module player   uses world landplan save sky far sea look land life boats ship
-module sound    uses world landplan sky far sea land life boats ship player
-module net      uses world landplan save sky far sea look land life boats ship player sound
-module menu     uses world landplan save sky far sea look land life boats ship player sound net
+module air      uses world
+module far      uses world air
+module sky      uses world air far
+module sea      uses world sky air far
+module planfaces uses world landplan air far sky
+module ice      uses world sky air far sea
+module look     uses world landplan paths sky air far sea materials
+module boatplan uses world landplan sky air far
+module land     uses world landplan paths save sky air far sea look patches games boatplan materials kit
+module life     uses world landplan sky air far sea look land patches boatplan
+module boats    uses world landplan save sky air far sea ice look land patches boatplan materials kit
+module ship     uses world landplan save sky air far sea look land boats patches boatplan kit
+module meteor   uses world landplan save sky air far sea ice look land boats patches strike boatplan materials
+module city     uses world landplan paths save sky air far sea look land islandmaker boats talk goals asks people boatplan citykindfaces citykind materials kit patches
+module player   uses world people landplan dinosaurs save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
+module trade    uses world landplan goals asks sky land islandmaker boats talk city materials kit
+module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
+module net      uses world landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu
+module menu     uses world landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan
 module measure  uses *
+module crossing uses world landplan sky air far sea look land islandmaker boats boatplan talk goals chart player life materials kit
 module editor   uses *
 module tests    uses *
+
+# The assemblies (T118's plan, R17 on): "assembly <name> <folder> <modules...> [+<assembly>...] [-<assembly>...]", bottom up,
+# the modules it holds, the folder its .asmdef is in (- for none) and references beyond the modules' "uses"; "place <path>
+# <assembly>" a folder or file held by another assembly than its module's. A row whose folder holds <name>.asmdef is cut:
+# tools/work/rules/assemblies.mjs holds its .asmdef to the row (no reference beyond it, no package, Boat.Analyzers listed) and
+# every file of it in its folder. node tools/work/modules.mjs --assemblies reports them.
+assembly Boat.World       Scripts/World/        world
+assembly Boat.CityKindFaces Scripts/CityKinds/Faces/ citykindfaces
+assembly Chem.Land        -
+assembly Chemistry        -                     chemistry +Chem.Land
+assembly Boat.Strike      Scripts/Strike/       strike
+assembly Boat.Games       Scripts/Games/        games
+assembly Boat.Goals       Scripts/Goals/        goals
+assembly Boat.People      Scripts/People/       people
+assembly Boat.Patches     Scripts/Patches/      patches
+assembly Boat.Materials   Scripts/Materials/    materials
+assembly Boat.Save        Scripts/Save/         save
+assembly Boat.Paths       Scripts/Paths/        paths
+assembly Boat.LandPlan    Scripts/LandPlan/     landplan
+assembly Boat.ValleyChem  Scripts/ValleyChem/   valleychem +Chemistry +Chem.Land
+assembly Boat.Talk        Scripts/Talk/         talk
+assembly Boat.Kit        Scripts/Kit/          kit
+assembly Boat.KitDrawn   Scripts/Kit/Drawn/    +Boat.World +Boat.Materials +Boat.Kit
+assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
+assembly Boat.CityKinds  Scripts/CityKinds/    citykind
+assembly Boat.Chart       Scripts/Chart/        chart
+assembly Boat.Asks        Scripts/Asks/         asks
+assembly Boat.Air        Scripts/Air/          air
+assembly Boat.Far        Scripts/Far/          far
+assembly Boat.Sky        Scripts/Sky/          sky +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
+assembly Boat.Sea        Scripts/Sea/          sea +Unity.Burst +Unity.Collections +Unity.Mathematics
+assembly Boat.Ice        Scripts/Ice/          ice
+assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.Paths +Boat.IslandMaker
+assembly Boat.Legend      Scripts/Legend/       legend
+assembly Boat.Look        Scripts/Look/         look
+assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan
+assembly Boat.Land        Scripts/Land/         land +Boat.KitDrawn +Unity.InputSystem +Unity.Collections +Unity.Mathematics
+assembly Boat.LegendDrawn Scripts/Legend/Drawn/ dinosaurs +Boat.MadeIslands
+assembly Boat.Life        Scripts/Life/         life
+assembly Boat.LegendShown Scripts/Legend/Shown/ legendshown +Boat.MadeIslands +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
+assembly Boat.Parts       Editor/Parts/         +Boat.World +Boat.Materials +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.Ice +Boat.Look +Boat.Patches +Boat.Save +Boat.Games +Boat.BoatPlan +Boat.Land +Boat.Life +Boat.LegendDrawn +Boat.LegendShown +Boat.Boats +Boat.IslandMaker +Boat.MadeIslands +Boat.CityFaces +Boat.CityScene +Boat.City +Boat.Player +Boat.Sound +Boat.Meteor +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime +Boat.Crossing
+assembly Boat.Boats       Scripts/Boats/        boats ship +Boat.KitDrawn
+assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker +Boat.CityKindFaces +Boat.Kit +Boat.KitDrawn
+assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
+assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.Materials +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces +Boat.CityKindFaces +Boat.Kit +Boat.KitDrawn
+assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.MadeIslands +Boat.KitDrawn
+assembly Boat.Trade      Scripts/Asks/Drawn/   trade +Boat.KitDrawn
+assembly Boat.Meteor      Scripts/Meteor/       meteor +Unity.InputSystem +Unity.RenderPipelines.Core.Runtime
+assembly Boat.Player      Scripts/Play/         player planfaces +Unity.InputSystem +Unity.RenderPipelines.Core.Runtime
+assembly Boat.Crossing    Scripts/Crossing/     crossing +Boat.KitDrawn +Boat.MadeIslands
+assembly Boat.Sound       Scripts/Sound/        sound +Boat.Look +Unity.Mathematics
+assembly Boat.Menu        Scripts/Menu/         menu +Boat.IslandMaker +Boat.CityScene +Unity.InputSystem +Unity.RenderPipelines.Universal.Runtime
+assembly Boat.Net         Scripts/Net/          net +Unity.Netcode.Runtime +Unity.Networking.Transport +Unity.Services.Core +Unity.Services.Authentication +Unity.Services.Multiplayer +Unity.Services.Vivox +Unity.Collections +Unity.InputSystem
+assembly Boat.Measure     Scripts/Measure/      measure +Unity.InputSystem +Unity.Collections +Unity.RenderPipelines.Core.Runtime
+assembly Boat.NetRuns     Scripts/Net/Runs/     +* +Unity.Netcode.Runtime +Unity.InputSystem +Unity.Collections +Unity.RenderPipelines.Core.Runtime
+assembly Assembly-CSharp  -                     +*
+assembly Boat.Editor      Editor/               editor +Unity.Netcode.Runtime +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
+assembly Boat.Tests       Editor/Tests/         tests +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.TestKit      Editor/TestKit/       +Boat.World +Boat.LandPlan +Boat.IslandMaker +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea
+assembly Boat.World.Tests       Scripts/World/Tests/ +Boat.World +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Save.Tests        Scripts/Save/Tests/ +Boat.World +Boat.Save +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Air.Tests         Scripts/Air/Tests/ +Boat.Air +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Sky.Tests         Scripts/Sky/Tests/ +Boat.World +Boat.Goals +Boat.Save +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.TestKit +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Sea.Tests         Scripts/Sea/Tests/ +Boat.World +Boat.Goals +Boat.LandPlan +Boat.IslandMaker +Boat.Far +Boat.Sky +Boat.Sea +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Land.Tests        Scripts/Land/Tests/ +Boat.World +Boat.Materials +Boat.Goals +Boat.Patches +Boat.Save +Boat.LandPlan +Boat.IslandMaker +Boat.Far +Boat.Sky +Boat.Sea +Boat.Look +Boat.Land +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Boats.Tests       Scripts/Boats/Tests/ +Boat.World +Boat.Goals +Boat.Save +Boat.Far +Boat.Sky +Boat.Sea +Boat.BoatPlan +Boat.Land +Boat.Boats +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.MadeIslands.Tests Scripts/MadeIslands/Tests/ +Boat.World +Boat.LandPlan +Boat.MadeIslands +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Player.Tests     Scripts/Play/Tests/ +Boat.World +Boat.LandPlan +Boat.Far +Boat.Sky +Boat.Sea +Boat.BoatPlan +Boat.Land +Boat.Boats +Boat.Player +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Sound.Tests      Scripts/Sound/Tests/ +Boat.World +Boat.Sound +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Menu.Tests       Scripts/Menu/Tests/ +Boat.World +Boat.BoatPlan +Boat.Player +Boat.Menu +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Net.Tests        Scripts/Net/Tests/ +Boat.World +Boat.Sound +Boat.Net +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Measure.Tests    Scripts/Measure/Tests/ +Boat.World +Boat.Sky +Boat.Measure +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Materials.Tests  Scripts/Materials/Tests/ +Boat.Materials +UnityEngine.TestRunner +UnityEditor.TestRunner
+place Scripts/MadeIslands/  Boat.MadeIslands
+place Scripts/Net/Runs/      Boat.NetRuns
+place Scripts/Kit/Drawn/    Boat.KitDrawn
+place Scripts/Kit/Editor/   Boat.Parts
+place Scripts/City/Look/    Boat.CityLook
+place Scripts/City/Faces/   Boat.CityFaces
+place Scripts/City/Scene/   Boat.CityScene
+place Editor/Parts/         Boat.Parts
+place Scripts/Sea/Editor/   Boat.Parts
+place Scripts/Sky/Editor/   Boat.Parts
+place Scripts/Land/Editor/  Boat.Parts
+place Scripts/Life/Editor/  Boat.Parts
+place Scripts/Legend/Drawn/Editor/ Boat.Parts
+place Scripts/Legend/Editor/ Boat.Parts
+place Scripts/Legend/Shown/ Boat.LegendShown
+place Scripts/Boats/Editor/ Boat.Parts
+place Scripts/City/Editor/  Boat.Parts
+place Scripts/Play/Editor/  Boat.Parts
+place Scripts/Sound/Editor/ Boat.Parts
+place Scripts/Crossing/Editor/ Boat.Parts
+place Scripts/Meteor/Editor/ Boat.Parts
+place Scripts/Materials/Editor/ Boat.Parts
+place Editor/TestKit/       Boat.TestKit
+place Scripts/World/Tests/ Boat.World.Tests
+place Scripts/Save/Tests/ Boat.Save.Tests
+place Scripts/Air/Tests/ Boat.Air.Tests
+place Scripts/Sky/Tests/ Boat.Sky.Tests
+place Scripts/Sea/Tests/ Boat.Sea.Tests
+place Scripts/Land/Tests/ Boat.Land.Tests
+place Scripts/Boats/Tests/ Boat.Boats.Tests
+place Scripts/MadeIslands/Tests/ Boat.MadeIslands.Tests
+place Scripts/Play/Tests/ Boat.Player.Tests
+place Scripts/Sound/Tests/ Boat.Sound.Tests
+place Scripts/Menu/Tests/ Boat.Menu.Tests
+place Scripts/Net/Tests/ Boat.Net.Tests
+place Scripts/Measure/Tests/ Boat.Measure.Tests
+place Scripts/CityKinds/Faces/ Boat.CityKindFaces
+place Scripts/Materials/Tests/ Boat.Materials.Tests
 
 Editor/                            editor
 Editor/Tests/                      tests
 Scripts/*/Editor/                  editor
+Scripts/World/Tests/               tests
+Scripts/Save/Tests/                tests
+Scripts/Air/Tests/                 tests
+Scripts/Sky/Tests/                 tests
+Scripts/Sea/Tests/                 tests
+Scripts/Land/Tests/                tests
+Scripts/Boats/Tests/               tests
+Scripts/MadeIslands/Tests/         tests
+Scripts/Play/Tests/                tests
+Scripts/Sound/Tests/               tests
+Scripts/Menu/Tests/                tests
+Scripts/Net/Tests/                 tests
+Scripts/Measure/Tests/             tests
+Scripts/Materials/Tests/           tests
+Scripts/Materials/Editor/          editor
 Shaders/                           sea
 
 Scripts/Boats/                     boats
 Scripts/Goals/                     goals
+Scripts/People/                    people
+Scripts/Chart/                     chart
+Scripts/Asks/                      asks
+Scripts/Asks/Drawn/                trade
+Scripts/Patches/                   patches
+Scripts/Materials/                 materials
+Scripts/Games/                     games
+Scripts/Talk/                      talk
+Scripts/Strike/                    strike
+Scripts/Meteor/                    meteor
 Scripts/IslandMaker/               islandmaker
+Scripts/CityKinds/                 citykind
+Scripts/CityKinds/Faces/           citykindfaces
+Scripts/Kit/                       kit
+Scripts/Legend/                    legend
+Scripts/Legend/Drawn/              dinosaurs
+Scripts/Legend/Drawn/Editor/       editor
+Scripts/Legend/Shown/              legendshown
+Scripts/Paths/                     paths
+Scripts/LandPlan/                  landplan
+Scripts/ValleyChem/                valleychem
+Scripts/BoatPlan/                  boatplan
+Scripts/MadeIslands/               islandmaker
+Scripts/World/                     world
 Scripts/Boats/Ship*                ship
 Scripts/Boats/ShipPlan.cs          boats
 Scripts/Boats/ShipParts.cs         boats
 Scripts/Boats/ShipWalk.cs          boats
+Scripts/Boats/ShipLineHands.cs     boats
 Scripts/Boats/ShipLook.cs          boats
 Scripts/Boats/ShipMesh.cs          boats
+Scripts/Boats/ShipOars.cs          boats
+Scripts/Boats/ShipMade*            boats
+Scripts/Boats/ShipWright.cs        boats
+Scripts/Boats/ShipStory.cs         boats
+Scripts/Boats/ShipRooms.cs         boats
+Scripts/Boats/ShipLight.cs         boats
+Scripts/Boats/ShipLaid.cs          boats
+Scripts/Boats/ShipSailPaint.cs     boats
+Scripts/Boats/ShipGround.cs        boats
+Scripts/Boats/ShipCalls.cs         boats
+Scripts/Boats/ShipLampsShown.cs    boats
+Scripts/Boats/ShipLampLights.cs    boats
 Scripts/Ship/                      ship
+Scripts/City/                      city
 Scripts/Land/                      land
-Scripts/Land/FlaxPull.cs           save
-Scripts/Land/LooseSaved.cs         save
 Scripts/Life/                      life
 Scripts/Look/                      look
-Scripts/Look/RobotBody.cs          player
-Scripts/Look/RobotKit.cs           player
 Scripts/Net/                       net
-Scripts/Net/Net*Test.cs            measure
-Scripts/Net/VoiceMeter.cs          measure
+Scripts/Net/Runs/                  measure
 Scripts/Play/                      player
-Scripts/Play/BenchViews.cs         measure
-Scripts/Play/Cost.cs               world
-Scripts/Play/Crews.cs              world
-Scripts/Play/DebugMenu.cs          menu
-Scripts/Play/FrameMeter.cs         measure
-Scripts/Play/GameFolder.cs         world
-Scripts/Play/HelmHud.cs            menu
-Scripts/Play/Marks.cs              menu
-Scripts/Play/OldSaves.cs           save
-Scripts/Play/PauseMenu.cs          menu
-Scripts/Play/PolarProbe.cs         measure
-Scripts/Play/QuitByMenuTest.cs     measure
-Scripts/Play/SaveFolder.cs         world
-Scripts/Play/Probe.cs              measure
-Scripts/Play/Settings.cs           world
-Scripts/Play/SettingsApplied.cs    menu
-Scripts/Play/Shared.cs             world
-Scripts/Play/ShipCheck.cs          measure
-Scripts/Play/StartScene.cs         measure
-Scripts/Play/Every.cs              world
-Scripts/Play/TourRunner.cs         measure
-Scripts/Play/ViewList.cs           measure
-Scripts/Play/ViewTaker.cs          measure
+Scripts/Play/PlanFacesFilled.cs    planfaces
+Scripts/Measure/                   measure
+Scripts/Menu/                      menu
 Scripts/Save/                      save
 Scripts/Sound/                     sound
-Scripts/Sound/SoundMeter.cs        measure
-Scripts/Sound/Sounds.cs            world
+Scripts/Crossing/                  crossing
+Scripts/Air/                       air
+Scripts/Far/                       far
+Scripts/Sky/                       sky
 Scripts/Sea/                       sea
-Scripts/Sea/Air.cs                 far
-Scripts/Sea/AirInPlay.cs           far
-Scripts/Sea/Atmosphere.cs          sky
-Scripts/Sea/AtmosphereTables.cs    sky
-Scripts/Sea/BeachPlants.cs         landplan
-Scripts/Sea/Calm.cs                sky
-Scripts/Sea/CloudFeature.cs        sky
-Scripts/Sea/CloudNoise.cs          sky
-Scripts/Sea/FarHaze.cs             far
-Scripts/Sea/FarShapes.cs           far
-Scripts/Sea/FlatWorld.cs           far
-Scripts/Sea/Fog.cs                 sky
-Scripts/Sea/ForestBeacon.cs        far
-Scripts/Sea/ForestCap.cs           far
-Scripts/Sea/ForestFar.cs           far
-Scripts/Sea/ForestStand.cs         land
-Scripts/Sea/ForestTrees.cs         landplan
-Scripts/Sea/GameClock.cs           world
-Scripts/Sea/PaceRecord.cs          world
-Scripts/Sea/HillPath.cs            landplan
-Scripts/Sea/IWorldShape.cs         far
-Scripts/Sea/InlandPlants.cs        landplan
-Scripts/Sea/IslandFar.cs           far
-Scripts/Sea/IslandPlan.cs          landplan
-Scripts/Sea/IslandRocks.cs         landplan
-Scripts/Sea/IslandSource.cs        landplan
-Scripts/Sea/Islands.cs             land
-Scripts/Sea/LandAndSeaBreeze.cs    sky
-Scripts/Sea/Lightning.cs           sky
-Scripts/Sea/NightStars.cs          sky
-Scripts/Sea/Pace.cs                sky
-Scripts/Sea/PaceSettings.cs        sky
-Scripts/Sea/PlantStand.cs          land
-Scripts/Sea/Reach.cs               far
-Scripts/Sea/SeaSound.cs            sound
-Scripts/Sea/Seeded.cs              world
-Scripts/Sea/Sky.cs                 sky
-Scripts/Sea/SkyAmbient.cs          sky
-Scripts/Sea/SkyFigures.cs          sky
-Scripts/Sea/SkyFog.cs              sky
-Scripts/Sea/SkyForestCap.cs        sky
-Scripts/Sea/SphereWorld.cs         far
-Scripts/Sea/StartingWind.cs        sky
-Scripts/Sea/Storms.cs              sky
-Scripts/Sea/WeatherAhead.cs        sky
-Scripts/Sea/WeatherAheadInPlay.cs  sky
-Scripts/Sea/WeatherCells.cs        sky
-Scripts/Sea/WeatherHere.cs         sky
-Scripts/Sea/WeatherKind.cs         sky
-Scripts/Sea/WeatherMapBlend.cs     sky
-Scripts/Sea/WindGusts.cs           sky
-Scripts/Sea/World.cs               world
-Scripts/Sea/WorldShapes.cs         far
-Shaders/Air.hlsl                   far
-Shaders/Bird.shader                look
-Shaders/Bolt.shader                sky
-Shaders/CloudPass.shader           sky
-Shaders/CloudShadow.hlsl           sky
-Shaders/FarCap.shader              far
-Shaders/FarIsland.shader           far
-Shaders/FarRain.shader             far
-Shaders/Fish.shader                look
-Shaders/Flame.shader               land
-Shaders/FogWall.shader             far
-Shaders/Footprint.shader           land
-Shaders/ForestTree.shader          look
-Shaders/Grass.shader               look
-Shaders/GrassWind.hlsl             look
-Shaders/GroundLayers.hlsl          look
-Shaders/HullMask.shader            boats
-Shaders/Land.shader                land
-Shaders/Palm.shader                look
-Shaders/PalmSway.hlsl              look
-Shaders/Reef.shader                life
-Shaders/Sail.shader                boats
-Shaders/SailSeeThrough.hlsl        boats
-Shaders/SandPatch.compute          land
-Shaders/SandPatch.hlsl             land
-Shaders/Sky.shader                 sky
-Shaders/SkyAmbient.compute         sky
-Shaders/SkyCommon.hlsl             sky
-Shaders/Smoke.shader               land
-Shaders/StarField.hlsl             sky
-Shaders/Sway.hlsl                  look
+Scripts/Ice/                       ice
+Scripts/Play/Shaders/ChartSheet.shader player

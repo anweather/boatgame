@@ -23,7 +23,6 @@ public static class BirdShape
         }
 
         bool frigate = kind == BirdKind.Frigatebird, booby = kind == BirdKind.Booby, hawk = kind == BirdKind.Hawk;
-        // The body: a spindle from bill to tail, thicker for a booby.
         float length = frigate ? 0.42f : booby ? 0.5f : 0.44f, girth = booby ? 0.06f : 0.045f;
         var bill = new Vector3(0f, 0f, length * 0.5f);
         var rump = new Vector3(0f, 0f, -length * 0.42f);
@@ -33,8 +32,6 @@ public static class BirdShape
             Tri(bill, ring[(i + 1) % 4], ring[i]);
             Tri(rump, ring[i], ring[(i + 1) % 4]);
         }
-        // The wings: an inner and an outer panel each side. A frigatebird's are bent sharply back at the wrist.
-        // (A hawk's are broad and blunt, for soaring over land.)
         float chord = hawk ? 0.21f : frigate ? 0.11f : booby ? 0.12f : 0.13f, sweep = hawk ? 0.03f : frigate ? 0.2f : booby ? 0.08f : 0.1f, wrist = frigate ? 0.08f : 0.02f;
         for (int s = -1; s <= 1; s += 2)
         {
@@ -47,7 +44,6 @@ public static class BirdShape
             Tri(rootBack, midFront, midBack, 0f, 0.52f, 0.52f);
             Tri(midFront, tip, midBack, 0.52f, 1f, 0.52f);
         }
-        // The tail: forked for a tern, a long scissor for a frigatebird, a wedge for a booby.
         float tail = frigate ? 0.3f : booby ? 0.14f : hawk ? 0.17f : 0.13f, fork = frigate ? 0.07f : booby || hawk ? 0f : 0.045f;
         var tailRoot = new Vector3(0f, 0f, -length * 0.3f);
         if (fork > 0f)
@@ -57,7 +53,6 @@ public static class BirdShape
         }
         else if (hawk)
         {
-            // A fan.
             Tri(tailRoot + Vector3.right * 0.03f, tailRoot + new Vector3(0.09f, 0f, -tail), tailRoot + new Vector3(-0.09f, 0f, -tail));
             Tri(tailRoot + Vector3.right * 0.03f, tailRoot + new Vector3(-0.09f, 0f, -tail), tailRoot - Vector3.right * 0.03f);
         }
@@ -68,7 +63,6 @@ public static class BirdShape
         mesh.SetColors(colors);
         mesh.SetTriangles(tris, 0);
         mesh.RecalculateNormals();
-        // The wings flap well outside the mesh as it rests: wide bounds, so a bird isn't culled mid-beat.
         mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 1.4f);
         return mesh;
     }

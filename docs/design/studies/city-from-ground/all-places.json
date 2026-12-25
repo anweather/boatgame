@@ -1,0 +1,30 @@
+{
+ "size": "1280x720",
+ "raft": {"list": "docs/design/studies/raft-made/views.json", "view": "whole-low", "title": "The crew's raft"},
+ "lights": {
+  "low": {"sun": "14,238", "sun-colour": "1,0.74,0.47", "sun-strength": 1.95, "high": "0.32,0.43,0.64", "low": "0.95,0.75,0.56", "glow": "0.9,0.5,0.25", "haze": "1500,80", "lit": 0.6, "hour": "noon"}
+ },
+ "views": [
+  {"name": "home-village", "title": "The home village", "light": "low", "key": "home-village", "eye": [1366.85, 1.7, 869.47], "at": [1307.85, 6, 871.26], "fov": 58, "hour": "noon", "sun": "13,128"},
+  {"name": "caps", "title": "The city in the caps", "light": "low", "key": "cap-landing", "eye": [299.4, 3.15, 111.6], "at": [300, 8, 165], "fov": 68, "reach": 420, "whole": 110},
+  {"name": "stilts", "title": "The stilt city, high water", "light": "low", "key": "stilt-quarter", "eye": [220.6, 1.7, 134.4], "at": [236, 4.6, 157], "fov": 70, "reach": 260, "figures": [[222.4, 146.6], [229.5, 151.2], [238.4, 150.6]]},
+  {"name": "stilts-low", "title": "The stilt city, low water", "light": "low", "key": "stilt-quarter-low", "eye": [220.6, 1.7, 134.4], "at": [236, 4.6, 157], "fov": 70, "reach": 260, "figures": [[222.4, 146.6], [229.5, 151.2], [238.4, 150.6]]},
+  {"name": "hulks", "title": "The city of lashed ships", "light": "low", "key": "hulk-landing", "eye": [290.4, 2.75, 184.6], "at": [290.6, 6.4, 214], "fov": 68, "figures": [[289.6, 192, 1.05], [291.4, 198, 1.05], [287, 209, 1.15], [295, 210, 1.15], [272.2, 208.9, 1.15], [274, 209, 1.15]], "reach": 300},
+  {"name": "giant", "title": "The town on the giant's back", "light": "low", "key": "giant-landing", "eye": [269.4, 1.7, 243.6], "at": [264.6, 2.7, 266], "fov": 72, "reach": 420, "whole": 100, "figures": []},
+  {"name": "rookery", "title": "The cliff city", "light": "low", "key": "rookery-landing", "eye": [284.8, 3.73, 282.0], "at": [294.0, 13.83, 345.0], "fov": 74, "reach": 400},
+  {"name": "cone", "title": "The city on the smoking cone", "light": "low", "key": "cone-landing", "eye": [449.4, 1.65, 261.0], "at": [453.0, 17, 400.02], "fov": 62, "reach": 420, "sun": "14,232", "sea": "0.10,0.34,0.38,0.015,0.07,0.12,4.5"},
+  {"name": "chalk", "title": "The chalk city's harbour", "light": "low", "key": "chalk-quarter", "eye": [299, 1.7, 202.5], "at": [298.6, 4.6, 240], "fov": 68, "reach": 260, "sun": "14,238", "sea": "0.42,0.74,0.68,0.05,0.24,0.34,3.6"},
+  {"name": "salt", "title": "The salt city", "light": "low", "key": "salt-quarter", "eye": [280.5, 1.7, 75.5], "at": [241, 6.6, 97], "fov": 72, "reach": 600, "sun": "11,262", "sea": "0.44,0.66,0.66,0.08,0.24,0.34,3.0"},
+  {"name": "bone", "title": "The bone city", "light": "low", "key": "bone-landing", "eye": [228, 1.7, 280], "at": [236, 8, 200], "fov": 62, "reach": 360, "sun": "11,248", "sea": "0.30,0.46,0.50,0.05,0.14,0.22,3"},
+  {"name": "fjord-town", "title": "The fjord town", "light": "low", "key": "fjord-town", "eye": [386, 1.7, 700], "at": [378, 4, 760], "fov": 64, "sun": "14,150", "figures": [[386.5, 709]]},
+  {"name": "valley-quarter", "title": "The fishing quarter", "light": "low", "key": "valley-quarter", "eye": [230, 1.7, 185], "at": [231, 5, 222], "fov": 64, "figures": [[227, 192]], "sun": "14,150"},
+  {"name": "fjord-village", "title": "The fjord village", "light": "low", "key": "fjord-village", "eye": [462, 1.7, 548], "at": [472, 3, 580], "fov": 64, "figures": [[464, 552]], "sun": "16,150"},
+  {"name": "coastal-village", "title": "The coastal village", "light": "low", "key": "coastal-village", "eye": [240, 1.7, 170], "at": [265, 2, 215], "fov": 64, "figures": [[243, 174]]},
+  {"name": "field-village", "title": "The field village", "light": "low", "key": "field-village", "eye": [235, 1.7, 201], "at": [255, 1.5, 188], "fov": 64, "figures": [[238, 197.5]]},
+  {"name": "forest-village", "title": "The forest village", "light": "low", "key": "forest-village", "eye": [206, 1.7, 164], "at": [205, 2, 138], "fov": 64, "figures": [[203, 162]], "sun": "22,320"},
+  {"name": "mountain-village", "title": "The mountain village", "light": "low", "key": "mountain-village", "eye": [300, 1.7, 555], "at": [360, 4, 560], "fov": 64, "figures": [[305, 556]]},
+  {"name": "tundra-village", "title": "The tundra village", "light": "low", "key": "tundra-village", "eye": [215, 1.7, 182], "at": [195, 2, 212], "fov": 64, "figures": [[212, 186]], "sun": "14,150"},
+  {"name": "near-village", "title": "The near isle's village", "light": "low", "key": "near-village", "eye": [346.8, 1.6, 533], "at": [351.5, 4.6, 492], "fov": 68, "reach": 420, "sun": "15,72"},
+  {"name": "ship", "title": "The crew's ship", "light": "low", "key": "ship-raft-crew", "eye": [16.5, -0.95, 20.5], "at": [1.2, 3.6, 4.4], "fov": 62, "sun": "15,110", "bias": 3, "ripple": 1, "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1", "hour": false}
+ ]
+}

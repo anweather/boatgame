@@ -1,6 +1,6 @@
 # D26. Islands are made from recipes and biomes, and every island has a beach (2026-11-23)
 
-**Status:** Accepted by the user, 2026-11-23. First proposed (the user, 2026-11-23: "start building an island generator, based on parameters for the
+**Status:** Accepted by the user, 2026-11-23; amended by D55 (the valley isle, fixed from home and read from its file, 2026-12-05). First proposed (the user, 2026-11-23: "start building an island generator, based on parameters for the
 island. Each island's biome can be unique, and even esoteric / bizarre, as long as it has at least one beach. We
 had some initial theme rules, but I'd like to throw those out.")
 
@@ -28,5 +28,5 @@ had some initial theme rules, but I'd like to throw those out.")
 - **Reopen if:** the strange biomes read as random rather than as places (then fewer, each richer); a biome can't
   be drawn well from a height map (caves, arches, floating things need ground that isn't one); the landing check
   makes islands look alike.
-- **Built by:** this session (`Scripts/IslandMaker/`, `core/Tests/IslandMakerTests.cs`, `core/Islands`). The
+- **Built by:** this session (`Scripts/IslandMaker/`, `core/Tests.Islandmaker/IslandMakerTests.cs`, `core/Islands`). The
   bridge to `IslandPlan` and the raising is not built.

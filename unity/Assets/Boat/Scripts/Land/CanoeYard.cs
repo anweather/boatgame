@@ -3,9 +3,12 @@ using UnityEngine;
 // The village builds the canoe (B153): a yard of two trestles on the dry sand beside the village's dock (CanoeBuild.Yard). On the keeper of the loose things it takes the timber logs landed at the village and the lumps of resin let go on its shore, two and five, and marks when the last of each came in; every machine shows the step the clock has reached from those (CanoeBuild.At): the logs waiting on the trestles, a log hollowing, a hull taking shape, sealed dark, and then gone from the trestles and the village canoe afloat off the yard, the crew's to sail. CANOE lines in the log.
 public class CanoeYard : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public static CanoeYard Instance { get; private set; }
 
     public const string CanoeName = "Village canoe";
+    public const float StoneLine = 5f;
     const float HullLength = 5.2f, LogThick = 0.6f, TrestleHigh = 0.7f;
 
     public int LogsIn { get; private set; }
@@ -22,7 +25,7 @@ public class CanoeYard : MonoBehaviour
     MeshRenderer hullDrawn;
     Material wood, sealedWood;
     CanoeBuild.Step shown = (CanoeBuild.Step)(-1);
-    Boat canoe;
+    ILandBoat canoe;
 
     public static CanoeYard Make(IslandPlan plan, Material bark)
     {
@@ -100,15 +103,15 @@ public class CanoeYard : MonoBehaviour
     {
         Follow(logsIn, lumpsIn, logsAt, lumpsAt);
         shown = (CanoeBuild.Step)(-1);
-        if (canoe != null && CanoeBuild.At(LogsAt, LumpsAt, GameClock.World, HourSeconds, out _) != CanoeBuild.Step.Launched) canoe.Stow(true);
+        if (!LandFaces.Gone(canoe) && CanoeBuild.At(LogsAt, LumpsAt, GameClock.World, HourSeconds, out _) != CanoeBuild.Step.Launched) canoe.Stow(true);
     }
 
     static double HourSeconds => Pace.Settings.DaySeconds / 24.0;
 
-    public Boat LaunchNow()
+    public ILandBoat LaunchNow()
     {
-        if (canoe == null) canoe = FindCanoe();
-        if (canoe == null) return null;
+        if (LandFaces.Gone(canoe)) canoe = FindCanoe();
+        if (LandFaces.Gone(canoe)) return null;
         Step = CanoeBuild.At(LogsAt, LumpsAt, GameClock.World, HourSeconds, out float now);
         Share = now;
         if (Step != CanoeBuild.Step.Launched)
@@ -125,7 +128,7 @@ public class CanoeYard : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("CanoeYard.Update");
-        if (canoe == null) canoe = FindCanoe();
+        if (LandFaces.Gone(canoe)) canoe = FindCanoe();
         bool keeper = LooseThings.Keeper;
         if (keeper) Take();
         Step = CanoeBuild.At(LogsAt, LumpsAt, GameClock.World, HourSeconds, out float share);
@@ -134,9 +137,9 @@ public class CanoeYard : MonoBehaviour
         if (keeper) Launch();
     }
 
-    static Boat FindCanoe()
+    static ILandBoat FindCanoe()
     {
-        foreach (var b in Every<Boat>.All)
+        foreach (var b in LandFaces.BoatsHere)
             if (b.name == CanoeName) return b;
         return null;
     }
@@ -144,12 +147,12 @@ public class CanoeYard : MonoBehaviour
     void Take()
     {
         var things = LooseThings.Instance;
-        var sea = Sea.Instance;
-        if (things == null || sea == null) return;
+        var sea = theSea;
+        if (things == null || !sea.Here) return;
         for (int i = things.All.Count - 1; i >= 0; i--)
         {
             var x = things.All[i];
-            if (x == null || x.State != LooseState.Free) continue;
+            if (x == null || x.State != LooseState.Free || LooseThings.SpokenFor != null && LooseThings.SpokenFor(x.transform.position)) continue;
             if (x.IsTimber && LogsIn < CanoeBuild.Logs && things.Landed(x.Id))
             {
                 things.Remove(x);
@@ -185,7 +188,7 @@ public class CanoeYard : MonoBehaviour
 
     void Launch()
     {
-        if (canoe == null) return;
+        if (LandFaces.Gone(canoe)) return;
         bool launched = Step == CanoeBuild.Step.Launched;
         if (!launched)
         {
@@ -194,16 +197,17 @@ public class CanoeYard : MonoBehaviour
         }
         if (!canoe.Stowed) return;
         canoe.Stow(false);
-        var sea = Sea.Instance;
-        var at = sea != null ? canoe.Floating(sea, Water) : Water;
+        var sea = theSea;
+        var at = sea.Here ? canoe.Floating(sea, Water) : Water;
         var turn = Quaternion.LookRotation(Way, Vector3.up);
-        if (sea != null) turn = canoe.Level(sea, at, turn);
+        if (sea.Here) turn = canoe.Level(sea, at, turn);
         canoe.Body.position = at;
         canoe.Body.rotation = turn;
         canoe.transform.SetPositionAndRotation(at, turn);
         canoe.Body.linearVelocity = canoe.Body.angularVelocity = Vector3.zero;
         canoe.LayOnSeaAgain();
         canoe.Jump(at, turn);
+        canoe.LieToHerStone(StoneLine);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CANOE launched at ({0:0.0}, {1:0.0}) at {2:0.0} s of the world's clock", at.x, at.z, GameClock.World));
     }
 }

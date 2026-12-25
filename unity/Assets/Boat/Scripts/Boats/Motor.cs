@@ -8,10 +8,8 @@ public class Motor
 {
     public float push, topSpeed, aft, low;
 
-    /// <summary>-1 full astern .. 1 full ahead.</summary>
     public float throttle;
 
-    /// <summary>Whether the propeller was in the water in the last step.</summary>
     public bool InWater { get; private set; }
 
     public Motor(BoatDesign d)
@@ -29,11 +27,9 @@ public class Motor
         Vector3 at = body.TransformPoint(new Vector3(0f, low, aft));
         InWater = seaHeightAt(at) > at.y;
         if (!InWater || Mathf.Abs(throttle) < 0.01f) return;
-        // (Turning the bow to starboard: the push swings to port of the stern.)
         Vector3 way = body.TransformDirection(Quaternion.Euler(0f, -rudderAngle * 0.7f, 0f) * Vector3.forward);
         float speed = Vector3.Dot(body.GetPointVelocity(at), way) * Mathf.Sign(throttle);
         float grip = Mathf.Clamp01(1f - speed / topSpeed);
-        // Astern a propeller pushes far less.
         body.AddForceAtPosition(way * (throttle * (throttle < 0f ? 0.35f : 1f) * push * grip), at);
     }
 }

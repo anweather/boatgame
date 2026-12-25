@@ -1,0 +1,104 @@
+// What the game's raising steps put on an island, as stands: the palms (PalmsStep), the beach's and inland plants and the fallen palms (PlantsStep, as PlantStand draws them) and the new flora (as FloraStand draws it), each at the level its distance shows.
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public static class Stands
+{
+    public static List<Stand> Today(RaisedIsland island)
+    {
+        var all = new List<Stand>();
+        Palms(all, island.Of<PalmsStep.Made>().palms);
+        var g = island.Of<PlantsStep.Made>();
+        PlantStand.Prepare();
+        Stand Plant(PlantStand.Kind k, ForestShapes.Shape s)
+        {
+            var flora = PlantStand.Flora(k);
+            var stand = new Stand(k.ToString(), (s, PlantStand.Small(k) ? PlantStand.Low : PlantStand.High)) { tint = FloraPalette.ShaderTint(flora), undersides = flora != null ? 1f : 0f, leaves = flora is { } leafy ? LeafGrowth.Of(leafy) : default, foot = PlantStand.UnderOpenSky(k) ? 1f : 0.35f, shadow = !PlantStand.Shadowless(k), by = StandBy.Plants };
+            all.Add(stand);
+            return stand;
+        }
+        var plants = new Dictionary<PlantStand.Kind, Stand>();
+        foreach (PlantStand.Kind k in System.Enum.GetValues(typeof(PlantStand.Kind))) plants[k] = Plant(k, ShapeOf(k));
+        foreach (var b in g.beach ?? new List<BeachPlants.Piece>())
+            plants[PlantStand.Of(b.kind)].places.Add(Matrix4x4.TRS(b.at + Vector3.down * (b.kind == BeachPlants.Kind.Driftwood ? b.size.y * 0.35f : 0.02f), Quaternion.Euler(0f, b.turn, 0f), b.size));
+        foreach (var p in g.inland ?? new List<InlandPlants.Piece>()) plants[PlantStand.Of(p.kind)].places.Add(Matrix4x4.TRS(p.at + Vector3.down * 0.05f, Quaternion.Euler(0f, p.turn, 0f), p.size));
+        foreach (var f in g.fallen ?? new List<FallenPalms.Log>())
+            plants[f.rotten ? PlantStand.Kind.RottenPalm : PlantStand.Kind.FallenPalm].places.Add(Matrix4x4.TRS(f.middle + Vector3.down * f.across * 0.6f, Quaternion.LookRotation(f.way, Vector3.up), new Vector3(f.across, f.across, f.length)));
+        foreach (var byKind in (g.flora ?? new List<FloraPiece>()).GroupBy(p => (p.kind, p.shape)))
+        {
+            var k = byKind.Key.kind;
+            var stand = new Stand(k + " " + byKind.Key.shape, (FloraStand.Make(k, byKind.Key.shape, true), FloraStand.WholeTo(k)), (FloraStand.Make(k, byKind.Key.shape, false), FloraStand.FarTo(k))) { tint = FloraPalette.ShaderTint(k), undersides = 1f, alike = true, foot = FloraStand.FootLight(k), leaves = LeafGrowth.Of(k), shadow = FloraStand.IsTree(k), by = StandBy.Flora };
+            foreach (var p in byKind) stand.places.Add(Matrix4x4.TRS(p.at + Vector3.down * 0.05f, Quaternion.Euler(0f, p.turn, 0f), p.size));
+            all.Add(stand);
+        }
+        Own(all, island);
+        all.RemoveAll(s => s.places.Count == 0);
+        return all;
+    }
+
+    static void Own(List<Stand> all, RaisedIsland island)
+    {
+        var laid = island.Of<IslandPlantsStep.Made>().laid;
+        if (laid == null) return;
+        foreach (int slot in laid.slots)
+        {
+            var kind = IslandPlantStand.KindOf(slot);
+            var to = IslandPlantShapes.LevelsOf(kind);
+            var shapes = IslandPlantStand.ShapesOf(slot);
+            var stand = new Stand(kind + " " + slot % 8, (shapes[0], to.whole), (shapes[1], to.low), (shapes[2], to.far)) { tint = IslandPlantStand.Tint, foot = IslandPlantStand.FootLight, shadow = to.shadow, alike = true, by = StandBy.Own, leaves = LeafGrowth.Of(kind) };
+            foreach (var patch in laid.patches)
+                if (patch.kinds.TryGetValue(slot, out var list)) stand.places.AddRange(list);
+            all.Add(stand);
+        }
+    }
+
+    static ForestShapes.Shape ShapeOf(PlantStand.Kind k) => k switch
+    {
+        PlantStand.Kind.Vine => ShoreShapes.Make(FloraKind.MorningGlory, 0, true),
+        PlantStand.Kind.SeaGrass => PlantShapes.SeaGrass(),
+        PlantStand.Kind.Driftwood => PlantShapes.Driftwood(),
+        PlantStand.Kind.Weed => PlantShapes.Weed(),
+        PlantStand.Kind.Shells => PlantShapes.Shells(),
+        PlantStand.Kind.Bush => PlantShapes.Bush(false),
+        PlantStand.Kind.FloweringBush => PlantShapes.Bush(true),
+        PlantStand.Kind.Screwpine => PlantShapes.Screwpine(),
+        PlantStand.Kind.Fern => PlantShapes.Fern(),
+        PlantStand.Kind.Thicket => PlantShapes.Thicket(),
+        PlantStand.Kind.FallenPalm => PlantShapes.FallenPalm(false),
+        _ => PlantShapes.FallenPalm(true),
+    };
+
+    public static void Palms(List<Stand> all, List<PalmGroves.Palm> palms)
+    {
+        foreach (var byShape in palms.GroupBy(p => p.shape))
+        {
+            float tall = PalmPlan.Height(byShape.Key);
+            var whole = Palm(byShape.Key, tall, PalmShape.Detail.Whole);
+            var stand = new Stand("Palm " + byShape.Key, (whole, TreeLevels.PalmWholeTo), (Palm(byShape.Key, tall, PalmShape.Detail.Plain), TreeLevels.PalmPlainTo), (Palm(byShape.Key, tall, PalmShape.Detail.Distant), 1e9f)) { tint = new Vector4(0f, 0f, 0.85f, 1.1f), foot = 1f, shadow = true, by = StandBy.Palms, trunk = PalmShape.Build(byShape.Key, tall, PalmShape.Detail.Whole).triangles[0].Count, leaves = LeafGrowth.Of(FloraKind.CoconutPalm) };
+            foreach (var p in byShape) stand.places.Add(Matrix4x4.TRS(p.at, Quaternion.Euler(0f, p.turn, 0f), Vector3.one * p.size));
+            all.Add(stand);
+        }
+    }
+
+    static ForestShapes.Shape Palm(int seed, float height, PalmShape.Detail detail)
+    {
+        var m = PalmShape.Build(seed, height, detail);
+        var s = new ForestShapes.Shape();
+        s.verts.AddRange(m.vertices);
+        s.normals.AddRange(m.normals);
+        s.sway.AddRange(m.uvs[3]);
+        int trunk = m.triangles[0].Max();
+        var bark = new Color(0.46f, 0.39f, 0.31f);
+        for (int i = 0; i < m.uv.Count; i++)
+        {
+            var c = i <= trunk ? bark * PalmPlan.TrunkShade(m.uv[i].y * PalmPlan.BarkLength) : FrondPlan.Painted(m.uv[i].x, m.uv[i].y);
+            c = c.linear;
+            c.a = 0f;
+            s.colors.Add(c);
+        }
+        s.tris.AddRange(m.triangles[0]);
+        s.tris.AddRange(m.triangles[1]);
+        return s;
+    }
+}

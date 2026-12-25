@@ -1,0 +1,10 @@
+# name hour place yaw pitch fov weather with near
+falls-pool 9 falls:9,2.5 island 14 70 - - -
+falls-pool-bow 16.8 fallsbow:12,2.5 island 18 80 - - -
+falls-pool-bow-2 8.2 fallsbow:12,2.5,-1 island 18 80 - - -
+falls-ledge 10 falls:4,1.7,28 island 0 70 - - -
+falls-cove 11 falls:120,1.7 island 6 60 - - -
+falls-stream 14 falls:60,1.7,6 island 4 65 - - -
+falls-sea 11 falls:420,4 island 2 50 - - -
+falls-sea-far 11 falls:900,4 island 1 40 - - -
+falls-film 16.8 fallsbow:14,2.5 island 15 80 film=8 - -

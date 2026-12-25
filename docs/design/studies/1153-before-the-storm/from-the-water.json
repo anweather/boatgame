@@ -1,0 +1,712 @@
+{
+ "size": "640x360",
+ "lights": {
+  "dusk": {
+   "sun": "3,262",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.5,0.32",
+   "behind": "0.70,0.44,0.37",
+   "zenith": "0.08,0.14,0.33",
+   "haze": 4200,
+   "sky": "0.40,0.45,0.64",
+   "side": "0.36,0.33,0.42",
+   "ground": "0.2,0.17,0.2",
+   "lamps": 16,
+   "lit": 2.0,
+   "shade": 0.5,
+   "sea": "0.16,0.34,0.38,0.03,0.10,0.18,3.4"
+  },
+  "low-sun": {
+   "sun": "13,128",
+   "sun-strength": 2.0,
+   "sun-colour": "1,0.74,0.44",
+   "behind": "0.96,0.78,0.56",
+   "zenith": "0.34,0.48,0.70",
+   "haze": 1800,
+   "sky": "0.52,0.58,0.72",
+   "side": "0.62,0.55,0.5",
+   "ground": "0.34,0.28,0.2",
+   "shade": 0.5,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 0.5
+  },
+  "noon": {
+   "sun": "60,150",
+   "sun-strength": 1.75,
+   "behind": "0.70,0.82,0.90",
+   "zenith": "0.20,0.44,0.75",
+   "haze": 3200,
+   "shade": 0.5,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 0.25
+  },
+  "storm": {
+   "sun": "38,140",
+   "sun-strength": 0.55,
+   "sun-colour": "0.92,0.95,1",
+   "behind": "0.60,0.64,0.66",
+   "zenith": "0.27,0.31,0.37",
+   "haze": 2600,
+   "sky": "0.60,0.65,0.70",
+   "side": "0.52,0.55,0.57",
+   "ground": "0.30,0.29,0.26",
+   "shade": 0.5,
+   "lit": 0.9,
+   "lamps": 2,
+   "sea": "0.30,0.46,0.46,0.08,0.19,0.24,3.4",
+   "wind": "-5.5,1.5"
+  },
+  "night": {
+   "sun": "35,250",
+   "sun-strength": 0.16,
+   "sun-colour": "0.5,0.62,1",
+   "behind": "0.05,0.07,0.14",
+   "zenith": "0.015,0.025,0.07",
+   "haze": 4200,
+   "sky": "0.13,0.155,0.25",
+   "side": "0.1,0.11,0.17",
+   "ground": "0.09,0.08,0.09",
+   "lamps": 16,
+   "lit": 2.3,
+   "shade": 0.5,
+   "sea": "0.05,0.12,0.16,0.01,0.03,0.07,3.4",
+   "wind": "-5.5,1.5"
+  },
+  "storm-near": {
+   "sun": "38,140",
+   "sun-strength": 0.32,
+   "sun-colour": "0.92,0.95,1",
+   "behind": "0.45,0.49,0.52",
+   "zenith": "0.16,0.19,0.24",
+   "haze": 1500,
+   "sky": "0.46,0.51,0.57",
+   "side": "0.40,0.43,0.46",
+   "ground": "0.23,0.22,0.21",
+   "shade": 0.5,
+   "lit": 1.4,
+   "lamps": 6,
+   "sea": "0.30,0.46,0.46,0.08,0.19,0.24,3.4",
+   "wind": "-5.5,1.5"
+  }
+ },
+ "views": [
+  {
+   "name": "everyday-storm-250",
+   "key": "home-village",
+   "eye": [
+    1520.97,
+    2.2,
+    900.05
+   ],
+   "at": [
+    1272.09,
+    12.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 370,
+   "whole": 60
+  },
+  {
+   "name": "smoke-storm-250",
+   "key": "home-village",
+   "eye": [
+    1520.97,
+    2.2,
+    900.05
+   ],
+   "at": [
+    1272.09,
+    12.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 370,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "smoke"
+  },
+  {
+   "name": "dark-storm-250",
+   "key": "home-village",
+   "eye": [
+    1520.97,
+    2.2,
+    900.05
+   ],
+   "at": [
+    1272.09,
+    12.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 370,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "dark"
+  },
+  {
+   "name": "sail-storm-250",
+   "key": "home-village",
+   "eye": [
+    1520.97,
+    2.2,
+    900.05
+   ],
+   "at": [
+    1272.09,
+    12.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 370,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "sail"
+  },
+  {
+   "name": "everyday-night-250",
+   "key": "home-village",
+   "eye": [
+    1520.97,
+    2.2,
+    900.05
+   ],
+   "at": [
+    1272.09,
+    12.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 370,
+   "whole": 60
+  },
+  {
+   "name": "smoke-night-250",
+   "key": "home-village",
+   "eye": [
+    1520.97,
+    2.2,
+    900.05
+   ],
+   "at": [
+    1272.09,
+    12.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 370,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "smoke"
+  },
+  {
+   "name": "red-night-250",
+   "key": "home-village",
+   "eye": [
+    1520.97,
+    2.2,
+    900.05
+   ],
+   "at": [
+    1272.09,
+    12.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 370,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "red"
+  },
+  {
+   "name": "sail-night-250",
+   "key": "home-village",
+   "eye": [
+    1520.97,
+    2.2,
+    900.05
+   ],
+   "at": [
+    1272.09,
+    12.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 370,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "sail"
+  },
+  {
+   "name": "everyday-storm-500",
+   "key": "home-village",
+   "eye": [
+    1769.85,
+    2.2,
+    926.82
+   ],
+   "at": [
+    1272.09,
+    15.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 620,
+   "whole": 60
+  },
+  {
+   "name": "smoke-storm-500",
+   "key": "home-village",
+   "eye": [
+    1769.85,
+    2.2,
+    926.82
+   ],
+   "at": [
+    1272.09,
+    15.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 620,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "smoke"
+  },
+  {
+   "name": "dark-storm-500",
+   "key": "home-village",
+   "eye": [
+    1769.85,
+    2.2,
+    926.82
+   ],
+   "at": [
+    1272.09,
+    15.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 620,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "dark"
+  },
+  {
+   "name": "sail-storm-500",
+   "key": "home-village",
+   "eye": [
+    1769.85,
+    2.2,
+    926.82
+   ],
+   "at": [
+    1272.09,
+    15.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 620,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "sail"
+  },
+  {
+   "name": "everyday-night-500",
+   "key": "home-village",
+   "eye": [
+    1769.85,
+    2.2,
+    926.82
+   ],
+   "at": [
+    1272.09,
+    15.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 620,
+   "whole": 60
+  },
+  {
+   "name": "smoke-night-500",
+   "key": "home-village",
+   "eye": [
+    1769.85,
+    2.2,
+    926.82
+   ],
+   "at": [
+    1272.09,
+    15.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 620,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "smoke"
+  },
+  {
+   "name": "red-night-500",
+   "key": "home-village",
+   "eye": [
+    1769.85,
+    2.2,
+    926.82
+   ],
+   "at": [
+    1272.09,
+    15.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 620,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "red"
+  },
+  {
+   "name": "sail-night-500",
+   "key": "home-village",
+   "eye": [
+    1769.85,
+    2.2,
+    926.82
+   ],
+   "at": [
+    1272.09,
+    15.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 620,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "sail"
+  },
+  {
+   "name": "everyday-storm-1000",
+   "key": "home-village",
+   "eye": [
+    2267.6,
+    2.2,
+    980.34
+   ],
+   "at": [
+    1272.09,
+    21.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 1120,
+   "whole": 60
+  },
+  {
+   "name": "smoke-storm-1000",
+   "key": "home-village",
+   "eye": [
+    2267.6,
+    2.2,
+    980.34
+   ],
+   "at": [
+    1272.09,
+    21.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 1120,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "smoke"
+  },
+  {
+   "name": "dark-storm-1000",
+   "key": "home-village",
+   "eye": [
+    2267.6,
+    2.2,
+    980.34
+   ],
+   "at": [
+    1272.09,
+    21.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 1120,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "dark"
+  },
+  {
+   "name": "sail-storm-1000",
+   "key": "home-village",
+   "eye": [
+    2267.6,
+    2.2,
+    980.34
+   ],
+   "at": [
+    1272.09,
+    21.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 1120,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "sail"
+  },
+  {
+   "name": "everyday-night-1000",
+   "key": "home-village",
+   "eye": [
+    2267.6,
+    2.2,
+    980.34
+   ],
+   "at": [
+    1272.09,
+    21.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 1120,
+   "whole": 60
+  },
+  {
+   "name": "smoke-night-1000",
+   "key": "home-village",
+   "eye": [
+    2267.6,
+    2.2,
+    980.34
+   ],
+   "at": [
+    1272.09,
+    21.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 1120,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "smoke"
+  },
+  {
+   "name": "red-night-1000",
+   "key": "home-village",
+   "eye": [
+    2267.6,
+    2.2,
+    980.34
+   ],
+   "at": [
+    1272.09,
+    21.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 1120,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "red"
+  },
+  {
+   "name": "sail-night-1000",
+   "key": "home-village",
+   "eye": [
+    2267.6,
+    2.2,
+    980.34
+   ],
+   "at": [
+    1272.09,
+    21.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 1120,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "sail"
+  },
+  {
+   "name": "none-storm-250",
+   "key": "home-village",
+   "eye": [
+    1520.97,
+    2.2,
+    900.05
+   ],
+   "at": [
+    1272.09,
+    12.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 370,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "none"
+  },
+  {
+   "name": "none-night-250",
+   "key": "home-village",
+   "eye": [
+    1520.97,
+    2.2,
+    900.05
+   ],
+   "at": [
+    1272.09,
+    12.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 370,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "none"
+  },
+  {
+   "name": "none-storm-500",
+   "key": "home-village",
+   "eye": [
+    1769.85,
+    2.2,
+    926.82
+   ],
+   "at": [
+    1272.09,
+    15.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 620,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "none"
+  },
+  {
+   "name": "none-night-500",
+   "key": "home-village",
+   "eye": [
+    1769.85,
+    2.2,
+    926.82
+   ],
+   "at": [
+    1272.09,
+    15.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 620,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "none"
+  },
+  {
+   "name": "none-storm-1000",
+   "key": "home-village",
+   "eye": [
+    2267.6,
+    2.2,
+    980.34
+   ],
+   "at": [
+    1272.09,
+    21.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "storm",
+   "hour": 16.6,
+   "reach": 1120,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "none"
+  },
+  {
+   "name": "none-night-1000",
+   "key": "home-village",
+   "eye": [
+    2267.6,
+    2.2,
+    980.34
+   ],
+   "at": [
+    1272.09,
+    21.0,
+    873.29
+   ],
+   "fov": 21.79,
+   "light": "night",
+   "hour": 19.6,
+   "reach": 1120,
+   "whole": 60,
+   "storm": "-300",
+   "sign": "none"
+  }
+ ]
+}

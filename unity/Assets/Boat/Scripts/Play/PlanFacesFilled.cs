@@ -1,0 +1,143 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The game handing its islands' plan to the far view's, the sky's and the sea's faces (R40, beside Play/SeaFacesFilled, which calls it): the islands as IslandsSeen asks (IslandPlan's own finding, sums and fields, each island an IslandSeen on its plan), the weather's drift (WeatherSteering) and the home lane's ends (HomeLane) as SkyFaces asks; once the game's assemblies load, after each face's reset and before any scene (R31), and so in the core as it loads. Only this file crosses from those three to the islands' plan.
+public static class PlanFacesFilled
+{
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+    public static void Fill()
+    {
+        IslandsSeen.Fill(new PlanSeen());
+        SkyFaces.FillPlan(new SkyPlan());
+        IslandPlan.SeenFromAfar = Reach.LooksTo;
+        IslandPlan.AsksWhoSmokes = FarSights.On;
+    }
+
+    static IslandPlan Of(IslandSeen island) => (IslandPlan)island.plan;
+
+    static IslandSeen Seen(IslandPlan plan) => new(plan);
+
+    sealed class PlanSeen : IIslandsSeen
+    {
+        [System.ThreadStatic] static List<IslandPlan> found;
+
+        static void Into(List<IslandPlan> plans, List<IslandSeen> into)
+        {
+            into.Clear();
+            foreach (var p in plans) into.Add(Seen(p));
+        }
+
+        public int FocusSeed => IslandPlan.FocusSeed;
+        public int AnySeed => IslandPlan.AnySeed;
+        public int Sources => IslandPlan.Sources;
+        public int Changes => IslandPlan.Changes;
+
+        public void Near(int worldSeed, Vector2 xz, float range, List<IslandSeen> into)
+        {
+            found ??= new List<IslandPlan>();
+            IslandPlan.Near(worldSeed, xz, range, found);
+            Into(found, into);
+        }
+
+        public void NearInWorld(int worldSeed, Vector2 xz, float range, List<IslandSeen> into)
+        {
+            found ??= new List<IslandPlan>();
+            IslandPlan.NearInWorld(worldSeed, xz, range, found);
+            Into(found, into);
+        }
+
+        public IslandSeen For(int worldSeed, int i, int j) => Seen(IslandPlan.For(worldSeed, i, j));
+        public IslandSeen Home(int worldSeed) => Seen(IslandPlan.Home(worldSeed));
+        public IslandSeen Forest(int worldSeed) => Seen(IslandPlan.Forest(worldSeed));
+        public Vector2 ForestCentre(int worldSeed) => IslandPlan.ForestCentre(worldSeed);
+        public Vector2 Compass(float bearing) => IslandPlan.Compass(bearing);
+        public Vector2 Centre(IslandSeen island) => Of(island).centre;
+        public float Half(IslandSeen island) => Of(island).half;
+        public int Seed(IslandSeen island) => Of(island).seed;
+
+        public IslandSeen.Kind KindOf(IslandSeen island) => Of(island).kind switch
+        {
+            IslandKind.High => IslandSeen.Kind.High,
+            IslandKind.Atoll => IslandSeen.Kind.Atoll,
+            IslandKind.Cay => IslandSeen.Kind.Cay,
+            IslandKind.Islet => IslandSeen.Kind.Islet,
+            IslandKind.Tall => IslandSeen.Kind.Tall,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(island), Of(island).kind, "an island's kind the far view, the sky and the sea do not know"),
+        };
+
+        public float Peak(IslandSeen island) => Of(island).peak;
+        public float Radius(IslandSeen island) => Of(island).radius;
+        public float Stretch(IslandSeen island) => Of(island).stretch;
+        public float ReefAt(IslandSeen island) => Of(island).reefAt;
+        public bool Outline(IslandSeen island) => Of(island).outline;
+        public int Detail(IslandSeen island) => Of(island).Detail;
+        public int FarPoints(IslandSeen island) => Of(island).farPoints;
+        public int FarDetail(IslandSeen island) => Of(island).FarDetail;
+        public FarSmoke Smoke(IslandSeen island)
+        {
+            var s = Of(island).smoke;
+            return new FarSmoke { at = s.at, foot = s.foot, top = s.top, wide = s.wide, stormHides = s.stormHides, burns = s.burns };
+        }
+
+        public bool BirdsWheel(IslandSeen island) => Of(island).birdsWheel;
+        public IslandSeen AsSeenFromAfar(IslandSeen island) => Seen(Of(island).AsSeenFromAfar);
+        public bool Made(IslandSeen island) => Of(island).made != null;
+        public bool Tall(IslandSeen island) => Of(island).tall != null;
+        public float TallHighest(IslandSeen island) => Of(island).tall.highest;
+        public Vector2 TallTop(IslandSeen island) => Of(island).tall.top;
+        public Vector2 TallWeather(IslandSeen island) => Of(island).tall.weather;
+        public bool Grown(IslandSeen island) => Of(island).Grown != null;
+        public Vector2 GrownHighestAt(IslandSeen island) => Of(island).Grown.HighestAt;
+        public float GrownHighest(IslandSeen island) => Of(island).Grown.Highest;
+        public bool WoodsKnown(IslandSeen island) => HomePlanted.WoodsKnown(Of(island));
+        public float CapBase(IslandSeen island) => GrownHome.CapBase;
+        public Vector2 DockHead(IslandSeen island) => Of(island).DockHead;
+        public Vector2 Anchor(IslandSeen island) => Of(island).Anchor;
+        public Vector2 Village(IslandSeen island) => Of(island).village;
+        public Vector2 VillageWay(IslandSeen island) => Of(island).villageWay;
+
+        public IslandBounds Extent(IslandSeen island)
+        {
+            var e = Of(island).Extent;
+            return new IslandBounds(e.centre, e.radius, e.stretch, e.turn, e.rough, e.reefAt, e.peak);
+        }
+
+        public IslandSeen Original(IslandSeen island) => Seen(Of(island).Original);
+        public float Height(IslandSeen island, Vector2 xz) => Of(island).Height(xz);
+        public float Shape(IslandSeen island, Vector2 xz, out float coral, out float rock, out float ashore) => Of(island).Shape(xz, out coral, out rock, out ashore);
+        public IslandSeen Moved(IslandSeen island, Vector2 by) => Seen(Of(island).Moved(by));
+        public Color MadeFar(IslandSeen island, Vector2 local, float mottle) => MadeLooks.Far(Of(island).made, local, mottle);
+
+        public List<IslandSeen.Tree> Trees(IslandSeen island)
+        {
+            var trees = ForestTrees.Place(Of(island));
+            var seen = new List<IslandSeen.Tree>(trees.Count);
+            foreach (var t in trees) seen.Add(new IslandSeen.Tree { tip = t.tip, standing = ForestTrees.Standing(t.kind), resin = t.kind == ForestTrees.Kind.Resin });
+            return seen;
+        }
+
+        public List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed)
+        {
+            if (LowWork.InTheDark && !WoodsKnown(island)) return new List<IslandSeen.Palm>();
+            var palms = PalmGroves.Place(Of(island), worldSeed);
+            HomePlanted.Thinned(Of(island), palms);
+            var seen = new List<IslandSeen.Palm>(palms.Count);
+            foreach (var p in palms) seen.Add(new IslandSeen.Palm { Crown = p.Crown, at = p.at, height = p.height, crown = p.crown });
+            foreach (var t in HomePlanted.FarCrowns(Of(island))) seen.Add(new IslandSeen.Palm { Crown = t.at, at = new Vector3(t.at.x, t.foot, t.at.y), height = t.high, crown = t.crown, dip = t.crown * 0.7f, leaf = t.leaf });
+            return seen;
+        }
+    }
+
+    sealed class SkyPlan : ISkyPlan
+    {
+        public Vector2 Steering(int seed) => WeatherSteering.Of(seed);
+
+        public Vector2 ToTheVillage(int seed) => -IslandPlan.Compass(IslandPlan.WreckBearing);
+
+        public LaneEnds Lane(int seed)
+        {
+            var ends = HomeLane.Of(seed);
+            return LaneEnds.AsFound(ends.home, ends.city, ends.any);
+        }
+    }
+}

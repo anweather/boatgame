@@ -39,7 +39,7 @@ const read = 'var f = (UnityEditor.EditorApplication.CallbackFunction)System.App
 
 async function lay() {
   await ev(`var home = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized; var at = Village.Instance.DockHead + way * 70f; at.y = 0.2f; var turn = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(way.z, 0f, -way.x), UnityEngine.Vector3.up);
-b.MakeFast(null, 0f); b.Anchor.Stow(); b.Body.position = at; b.Body.rotation = turn; b.transform.SetPositionAndRotation(at, turn); b.Body.linearVelocity = b.Body.angularVelocity = UnityEngine.Vector3.zero; s.Board(b, b.transform.TransformPoint(UnityEngine.Vector3.zero)); return 1;`);
+b.Afloat.MakeFast(null, 0f); b.Anchor.Stow(); b.Body.position = at; b.Body.rotation = turn; b.transform.SetPositionAndRotation(at, turn); b.Body.linearVelocity = b.Body.angularVelocity = UnityEngine.Vector3.zero; s.Board(b, b.transform.TransformPoint(UnityEngine.Vector3.zero)); return 1;`);
   await wait(1500);
 }
 
@@ -57,7 +57,7 @@ let least = 9;
 try {
   await fresh();
   await lay();
-  console.log(await ev('var m = b.transform.Find("Look").GetComponentsInChildren<UnityEngine.Transform>(true); UnityEngine.Transform mast = null; foreach (var t in m) if (t.name == "Mast") mast = t; var rp = b.RowingPlace; return string.Format(inv, "the raft: her mast {0:0.00} m forward of her middle, the rowing place {1:0.00} m", mast != null ? b.transform.InverseTransformPoint(mast.position).z : float.NaN, rp != null ? rp.Rest.z : float.NaN);'));
+  console.log(await ev('var m = b.transform.Find("Look").GetComponentsInChildren<UnityEngine.Transform>(true); UnityEngine.Transform mast = null; foreach (var t in m) if (t.name == "Mast") mast = t; var rp = b.Rowing.Place; return string.Format(inv, "the raft: her mast {0:0.00} m forward of her middle, the rowing place {1:0.00} m", mast != null ? b.transform.InverseTransformPoint(mast.position).z : float.NaN, rp != null ? rp.Rest.z : float.NaN);'));
   for (const seated of [false, true]) {
     await ev('s.TestLetGo(); s.TestMove(UnityEngine.Vector2.zero); return 1;');
     await wait(500);

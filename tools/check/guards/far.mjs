@@ -11,7 +11,7 @@ export const days = {
 const ev = evaluator();
 
 async function halfSeen(day) {
-  await ev(`Sky.Instance.force = ${days[day]}; return 1;`);
+  await ev(`SkyInScene.Handed.InScene.force = ${days[day]}; return 1;`);
   await editor.frames(90);
   return Number(await ev('var a = AirInPlay.Written; float lo = 0f, hi = 200000f; for (int i = 0; i < 60; i++) { float m = (lo + hi) * 0.5f; if (a.Seen(m) > 0.5f) lo = m; else hi = m; } return lo.ToString("0", inv);'));
 }
@@ -28,7 +28,7 @@ export default {
     await ev(`var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(false); h.overview.enabled = false; var home = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized; var c = UnityEngine.Camera.main; c.transform.position = Village.Instance.DockHead + way * 400f + up * 3f; c.transform.rotation = UnityEngine.Quaternion.LookRotation(-way, up); return 1;`);
     const clear = await halfSeen('clear');
     const grey = await halfSeen('grey');
-    await ev('Sky.Instance.force = null; return 1;');
+    await ev('SkyInScene.Handed.InScene.force = null; return 1;');
     const ratio = Math.min(clear / before.clear, grey / before.grey);
     return {
       value: ratio,
@@ -42,11 +42,11 @@ export default {
   async film(ctx) {
     await ev('var home = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized; var c = UnityEngine.Camera.main; c.transform.position = Village.Instance.DockHead + up * 2.5f; c.transform.rotation = UnityEngine.Quaternion.LookRotation(way, up); return 1;');
     for (const day of ['clear', 'grey']) {
-      await ev(`Sky.Instance.force = ${days[day]}; return 1;`);
+      await ev(`SkyInScene.Handed.InScene.force = ${days[day]}; return 1;`);
       await editor.frames(90);
       await editor.capture(path.join(ctx.folder, `far-${day}-from-the-dock.png`));
     }
-    await ev('Sky.Instance.force = null; return 1;');
+    await ev('SkyInScene.Handed.InScene.force = null; return 1;');
     return ctx.folder;
   },
 };

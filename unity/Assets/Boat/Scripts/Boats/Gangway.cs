@@ -33,10 +33,11 @@ public class Gangway : MonoBehaviour
         walk = plank.gameObject.AddComponent<BoxCollider>();
         walk.center = new Vector3(0f, Thick * 0.5f, 0f);
         walk.size = new Vector3(Nominal, Thick, Wide);
+        ClearOfHer();
         Lay();
     }
 
-    public bool Down => Ship != null && Ship.Alongside && !Ship.Stowed;
+    public bool Down => Ship != null && Ship.Afloat.Alongside && !Ship.Stowed;
 
     public Vector3 PortLocal => new Vector3(Side * (ShipParts.Half(ShipPlan.GangwayPort) - OnPortBy), ShipParts.SideTop(ShipPlan.GangwayPort) + ShipParts.CapThick, ShipPlan.GangwayPort);
 
@@ -60,7 +61,11 @@ public class Gangway : MonoBehaviour
     {
         if (plank == null) return;
         bool down = Down;
-        if (plank.gameObject.activeSelf != down) plank.gameObject.SetActive(down);
+        if (plank.gameObject.activeSelf != down)
+        {
+            plank.gameObject.SetActive(down);
+            if (down) ClearOfHer();
+        }
         if (!down) return;
         var head = Head;
         var span = head - Foot;
@@ -69,6 +74,13 @@ public class Gangway : MonoBehaviour
         float tilt = Mathf.Atan2(span.y, flat.magnitude) * Mathf.Rad2Deg;
         plank.SetPositionAndRotation((Foot + head) * 0.5f - Vector3.up * Thick, turn * Quaternion.Euler(0f, 0f, tilt));
         plank.localScale = new Vector3(span.magnitude / Nominal, 1f, 1f);
+    }
+
+    void ClearOfHer()
+    {
+        foreach (var hers in Ship.GetComponentsInChildren<Collider>(true))
+            foreach (var mine in plank.GetComponentsInChildren<Collider>(true))
+                Physics.IgnoreCollision(hers, mine);
     }
 
     public bool TakesAboard(Vector3 feet, Vector3 step, Collider underfoot)

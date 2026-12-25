@@ -1,6 +1,6 @@
 # D11. Weather is systems, fronts and cells, and every cloud has its place (2026-11-14)
 
-**Status:** Accepted (step 2 built, step 1 partly; storms reach every place, B48; a storm about every day and a half, B50; none over the home waters, B55; land and sea breezes, B61; one pattern for a kind of weather, W01; see "As built")
+**Status:** Accepted (step 2 built, step 1 partly; storms reach every place, B48; a storm about every day and a half, B50; none over the home waters, B55; land and sea breezes, B61; one pattern for a kind of weather, W01; a storm about every 45 minutes with 15 minutes of signs and a calm lane to the nearest great city, K17; see "As built")
 
 - **Decision:** the weather is three things at three sizes, each a pure
   function of the seed and the shared clock (D2, D3), and each cloud type
@@ -122,6 +122,17 @@
   7 to 14 at the ten other places measured, up to 60 km off; the first over the village at 2 d 4 h 50 min. Still a pure
   function of the seed, the clock and the place; `tools/measure/weather/weather.mjs storms` counts them. The storm skip point
   (F8) still forces its storm.
+- **Amended (2026-11-25, K17): rarer storms, longer signs, and a calm lane to the city.** The user, on the loop's pace:
+  a storm over any spot about every 45 minutes of play (30 before), 15 minutes of warning signs (6 before), and a
+  calmer lane of sea along the line from home to the nearest great city. So `stormDays` is 2.25 (45 minutes at a
+  20-minute day) and `signMinutes` 15 (a great storm's up to half as long again). The **home lane** is a kind of
+  weather of its own (`home-lane`, `Storms.HomeLaneWaters`): the line from the home island's middle to the nearest
+  great city's island (`HomeLane`, from the world's plan: the island maker's layout and cities, seed 1's green downs
+  city 21.8 km off), from the home waters' edge out; a storm site within `laneKm` (4) of it storms only `laneShare` (0)
+  as often as anywhere, fading back over `laneFadeKm` (4), and a storm drifting toward it turns along it rather than
+  come nearer than its own site, weakening as it would have come in (as round home). The same for every player, fixed
+  by the seed. Seed 1, 100 hours: none overhead on the lane's line (82 before), 20 km off it one every 45 minutes (30
+  before), the first sign a median 17.7 minutes before (7.5).
 - **As built (B50, a storm about every day and a half, 2026-11-17):** the user wants days of 20 minutes and a
   storm over a place about every 1.5 of them (30 minutes of play), some by day and some by night, each still with
   its signs. The fronts cannot give that: a place meets at most six or seven cold fronts a day of 86400 s, and
@@ -216,6 +227,24 @@
   4 minutes before: the wind falling light (it eases the wind to 0.4, through the same stillness as a calm), a haze, a
   grey wall. Numbers only; the look is B66. At home 0.80 of the set rate, 94% at dawn or after rain; in stormy waters
   0.34 to 0.58, as for calm.
+- **As built (#1612, #1608, #1601, a front's wind and a storm's, 2026-12-23):** every squall now gives a warning that needs
+  no eyes. A cold front's: the wind gets up in two steps and turns gusty five to eight minutes before it, then backs round,
+  held under what a raft's mast stands. A storm's: its gust front, the wind turning to blow
+  out from it a minute and a half or more before its rain, under a storm growing overhead too. Between a low's fronts
+  and behind the cold one the wind belts give way, so the wind goes round and stays round. The home waters keep the wind
+  they had, but for a cold front's warning. Numbers: `unity/docs/weather-and-storms.md`.
+- **As built (a better mix of weather, 2026-12-23):** a world no longer begins under a low of its own: its first half hour is
+  fair on every seed, with a steady wind to the village and one storm far off (`FairStart`, `fairMinutes`; 0 brings the old
+  start back), and a fog comes every third day (`fogDays` 3, 1 before), on a dawn the seed picks. Grey, fog and rain fall
+  from 36% of a first evening to 15%. `docs/research/a-better-mix-of-weather/README.md`.
+- **As built (showers, 2026-12-23):** the fair start left a first evening 1.5% rain, one evening in four with none. On most fair
+  afternoons some heaps over the sea now grow and rain two to five minutes on a patch one sees coming and can sail round
+  (`Showers`; `showers` 0 takes them away). Fixed by the seed, their sign the tall heap, no gale or lightning in them.
+  `docs/research/a-sunset-one-can-watch/README.md`.
+- **Amended (the user, 2026-12-23, #1706): ordinary storms come over home now and then.** This ends B55's word that none does. Every few
+  evenings one of the fronts the weather already sends brings one: signs from twenty minutes before, six to eight minutes over the village
+  between 17:30 and 21:30, never two evenings running, no house lost. It costs what was left lying low on the beach. The great storm that
+  ruins the village stays apart from its first sign (`StormsAtHome`, `unity/docs/weather-and-storms.md`).
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.

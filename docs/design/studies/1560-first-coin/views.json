@@ -1,0 +1,179 @@
+{
+ "size": "1280x720",
+ "key": "home-village",
+ "lights": {
+  "noon": {
+   "sun": "60,150",
+   "sun-strength": 1.75,
+   "low": "0.70,0.82,0.90",
+   "high": "0.20,0.44,0.75",
+   "haze": 3200,
+   "shade": 0.5,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 0.25
+  },
+  "low-sun": {
+   "sun": "13,128",
+   "sun-strength": 2.0,
+   "sun-colour": "1,0.74,0.44",
+   "low": "0.96,0.78,0.56",
+   "high": "0.34,0.48,0.70",
+   "haze": 1800,
+   "sky": "0.52,0.58,0.72",
+   "side": "0.62,0.55,0.5",
+   "ground": "0.34,0.28,0.2",
+   "shade": 0.5,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 0.5
+  },
+  "dusk": {
+   "sun": "3,262",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.5,0.32",
+   "low": "0.70,0.44,0.37",
+   "high": "0.08,0.14,0.33",
+   "haze": 4200,
+   "sky": "0.40,0.45,0.64",
+   "side": "0.36,0.33,0.42",
+   "ground": "0.2,0.17,0.2",
+   "lamps": 16,
+   "lit": 2.0,
+   "shade": 0.5,
+   "hour": "dusk",
+   "sea": "0.16,0.34,0.38,0.03,0.10,0.18,3.4"
+  }
+ },
+ "views": [
+  {
+   "name": "board-3m-noon",
+   "title": "The board from 3 m at noon: one ask taken, half its nuts on the mat",
+   "eye": [
+    1313.54,
+    1.65,
+    871.71
+   ],
+   "at": [
+    1312.76,
+    0.85,
+    874.42
+   ],
+   "fov": 58,
+   "light": "noon",
+   "trade": "asked",
+   "reach": 70
+  },
+  {
+   "name": "board-3m-night",
+   "title": "The same by night, by the lamps there are",
+   "eye": [
+    1313.54,
+    1.65,
+    871.71
+   ],
+   "at": [
+    1312.76,
+    0.85,
+    874.42
+   ],
+   "fov": 58,
+   "light": "dusk",
+   "trade": "asked",
+   "reach": 70,
+   "hour": "20.5"
+  },
+  {
+   "name": "stall-5m-noon",
+   "title": "The stall from 5 m: somebody lays a fish on the mat",
+   "eye": [
+    1306.46,
+    1.65,
+    869.83
+   ],
+   "at": [
+    1308.85,
+    1.0,
+    864.94
+   ],
+   "fov": 50,
+   "light": "noon",
+   "trade": "sold",
+   "reach": 70,
+   "figures": [
+    "1308.72,868.01,0,531,give"
+   ],
+   "hour": "10.5"
+  },
+  {
+   "name": "dish-1m-noon",
+   "title": "The dish at the board, its coins from 1 m",
+   "eye": [
+    1313.35,
+    1.4,
+    873.7
+   ],
+   "at": [
+    1313.2,
+    0.62,
+    874.63
+   ],
+   "fov": 34,
+   "light": "noon",
+   "trade": "paid",
+   "reach": 70
+  },
+  {
+   "name": "price-1m-noon",
+   "title": "The sail and its price from 1 m",
+   "eye": [
+    1307.95,
+    1.5,
+    866.67
+   ],
+   "at": [
+    1308.1,
+    0.83,
+    865.73
+   ],
+   "fov": 34,
+   "light": "noon",
+   "trade": "sold",
+   "reach": 70
+  },
+  {
+   "name": "answer-1m-noon",
+   "title": "What the stall answers a fish with, from 1 m",
+   "eye": [
+    1308.63,
+    1.4,
+    867.64
+   ],
+   "at": [
+    1308.6,
+    0.0,
+    866.52
+   ],
+   "fov": 44,
+   "light": "noon",
+   "trade": "sold",
+   "reach": 70
+  },
+  {
+   "name": "gull-3m-noon",
+   "title": "The tax",
+   "eye": [
+    1309.74,
+    1.5,
+    869.54
+   ],
+   "at": [
+    1308.7,
+    0.4,
+    866.54
+   ],
+   "fov": 42,
+   "light": "noon",
+   "trade": "gull",
+   "reach": 70
+  }
+ ]
+}

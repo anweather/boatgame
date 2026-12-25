@@ -1,0 +1,149 @@
+using System.Runtime.CompilerServices;
+using UnityEngine;
+
+// The starting village's plan as play lays it (C149), plain, so the core can test it: the island maker's plan (HomeVillage.Lay) on the home island's own ground, kept a plan per island and laid only once the island's plan is finished (its hill path found, IslandPlan.finished), never against a path still being tried; the old folk's pad worked into the island's height (IslandPlan.VillageWorks) and drawn round in the ground's fine skin (IslandPlan.FineAreasOf, FineGround), whose ground behind a retaining wall is the slope's own from the pad's edge, under the wall's solid stones, never a step drawn in front of them (VillageWorksDrawnFine) and the village's ground handed to it (IslandPlan.VillageGroundOf), both filled by Fill as the game's assemblies load.
+public static class HomeVillageLaid
+{
+    static readonly object gate = new();
+    static readonly ConditionalWeakTable<IslandPlan, HomeVillagePlan> laid = new();
+    [System.ThreadStatic] static bool laying;
+    [System.ThreadStatic] static IslandPlan lastIsland;
+    [System.ThreadStatic] static HomeVillagePlan lastPlan;
+
+    public const float Reach = 80f;
+
+    public static void Fill()
+    {
+        IslandPlan.VillageWorks = Worked;
+        IslandPlan.VillageGroundOf = GroundOf;
+        IslandPlan.FineAreasOf = FineAreas;
+        IslandPlan.VillageWorksDrawnFine = WorkedDrawnFine;
+        IslandPlan.VillageReachOf = ReachOf;
+        HomeVillageWorks.Traded = Trades;
+        Coconuts.Gathered = Trades;
+        IslandPlan.VillageStandsOn = Made ? StandsOn : null;
+    }
+
+    public const float ReachEaves = 1.5f, PlantsOff = 0.7f, TreeRoom = 8f;
+
+    static bool StandsOn(IslandPlan island, Vector2 xz)
+    {
+        if (!Ready(island)) return false;
+        var plan = PlanOf(island);
+        if ((xz - plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y)).magnitude < TreeRoom) return true;
+        foreach (var h in plan.huts)
+            if (h.Outside(xz) < PlantsOff) return true;
+        return Trades && OnATrade(plan, xz);
+    }
+
+    static bool OnATrade(HomeVillagePlan plan, Vector2 xz)
+    {
+        var p = plan.site.Local(xz);
+        return Mathf.Abs(p.x - (HomeVillageWorks.Board.x + 1f)) < 1.6f && Mathf.Abs(p.y - (HomeVillageWorks.Board.y + 0.5f)) < 1.6f || Mathf.Abs(p.x - (HomeVillageWorks.StallAt.x - 0.6f)) < 2f && Mathf.Abs(p.y - HomeVillageWorks.StallAt.y) < 2.1f;
+    }
+
+    static float ReachOf(IslandPlan island)
+    {
+        if (!Ready(island)) return 0f;
+        float most = 0f;
+        foreach (var h in PlanOf(island).huts)
+            if (h.form != HomeForm.Shed) most = Mathf.Max(most, (h.at - island.village).magnitude + 0.5f * Mathf.Max(h.wide, h.deep) + ReachEaves);
+        return most;
+    }
+
+    static float WorkedDrawnFine(IslandPlan island, Vector2 xz, float h)
+    {
+        float worked = Worked(island, xz, h);
+        if (worked == h) return h;
+        var at = PlanOf(island).works.At(xz.x, xz.y, h);
+        return at.wall && at.outside > 0f ? h : worked;
+    }
+
+    static System.Collections.Generic.List<FineArea> FineAreas(IslandPlan island)
+    {
+        if (!Ready(island)) return null;
+        var plan = PlanOf(island);
+        if (plan.works == null || plan.pads.Count == 0) return null;
+        var areas = new System.Collections.Generic.List<FineArea>();
+        foreach (var p in plan.pads) areas.Add(new FineArea(p.pad.centre, p.pad.wide, p.pad.deep, p.pad.turn));
+        return areas;
+    }
+
+    public static bool Ready(IslandPlan island) => island.Finished && island.path != null && island.villageRound > 0f;
+
+    public const string MadeFlag = "-home-village-made";
+
+    public static bool Made = CommandLine.Has(MadeFlag);
+
+    public const string TradeFlag = "-trade";
+
+    public static bool Trades = Made && CommandLine.Has(TradeFlag);
+
+    public static HomeVillagePlan PlanOf(IslandPlan island)
+    {
+        if (ReferenceEquals(island, lastIsland)) return lastPlan;
+        HomeVillagePlan plan;
+        lock (gate)
+        {
+            if (!laid.TryGetValue(island, out plan))
+            {
+                laying = true;
+                try { plan = HomeVillage.Lay(Site(island), Made ? HomeVillageLayout.Made : HomeVillageLayout.Home); }
+                finally { laying = false; }
+                laid.Add(island, plan);
+            }
+        }
+        if (island.Finished)
+        {
+            lastIsland = island;
+            lastPlan = plan;
+        }
+        return plan;
+    }
+
+    public static HomeVillageSite Site(IslandPlan p)
+    {
+        var site = HomeVillageSite.Of(p.seed, p.village, p.villageWay, p.villageLevel, p.villageRound, p.dockFrom, p.dockLength, (x, z) => p.Height(new Vector2(x, z)));
+        site.windBlows = new WindBelts(p.seed).Wind(p.village);
+        if (p.path != null)
+        {
+            var way = new Vector2[p.path.points.Count];
+            for (int i = 0; i < way.Length; i++) way[i] = new Vector2(p.path.points[i].x, p.path.points[i].z);
+            site.keptWays.Add(way);
+        }
+        for (int k = 0; k < 360; k++)
+        {
+            float a = k * 2f * Mathf.PI / 360f;
+            if (Strewn.Edge(p, new Vector2(Mathf.Sin(a), Mathf.Cos(a)), IslandPlan.WashedUpAbove, out var at) && (at - p.village).magnitude < 150f) site.washUp.Add(at);
+        }
+        return site;
+    }
+
+    static VillageGroundMap GroundOf(IslandPlan island)
+    {
+        if (!Ready(island)) return null;
+        var plan = PlanOf(island);
+        var map = HomeVillageGround.Of(plan);
+        var g = new VillageGroundMap { corner = map.corner - island.centre, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba };
+        g.bare = VillageGroundMap.Trodden(g.corner, g.texel, g.width, g.height, g.rgba);
+        foreach (WornPath path in map.paths) g.paths.Add(path);
+        TroddenGiven.To(g, plan, island.centre);
+        foreach (var t in HomeVillageGround.Tucked(plan)) g.plants.Add((t.at - island.centre, t.size, t.turn, (int)t.kind));
+        return g;
+    }
+
+    static float Worked(IslandPlan island, Vector2 xz, float h)
+    {
+        if (laying || !Ready(island) || (xz - island.village).sqrMagnitude > Reach * Reach) return h;
+        var plan = PlanOf(island);
+        if (plan.works == null || plan.pads.Count == 0) return h;
+        bool near = false;
+        foreach (var p in plan.pads)
+        {
+            float r = Mathf.Max(p.pad.wide, p.pad.deep) + GroundWorks.Influence;
+            if ((xz - p.pad.centre).sqrMagnitude < r * r) near = true;
+        }
+        if (!near) return h;
+        return plan.works.Height(xz.x, xz.y, h);
+    }
+}

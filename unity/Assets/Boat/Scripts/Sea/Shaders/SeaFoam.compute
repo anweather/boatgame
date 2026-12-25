@@ -1,0 +1,210 @@
+// Foam that stays (SeaFoam.cs, D12): a square of sea round the view that remembers where crests have
+// broken. Each frame, foam is laid wherever the surface folds over itself now (the wave bank's
+// Jacobian, as the sea's shader works it out from the waves its mesh draws there (SeaDisplace's sum, each wave's share in the
+// islands' lee worked out once a texel, and the waves the mesh does not draw there skipped, sharpened by the small waves' squeeze), and what was
+// there fades. So a whitecap leaves a patch that thins into lace behind the crest that made it. A second channel (g)
+// keeps how fresh the foam is: laid by the same folds, it fades in a second or two, so the sea's shader draws a far
+// whitecap bright only while it breaks and the old foam behind it as lace.
+//
+// The square is in the water's resting places, not where the waves have carried it: foam rides the
+// surface back and forth as the waves pass, as real foam does, and is carried only by its slow drift down the wind.
+// For the torn foam a wave's weight comes ready made (FoamTorn.Waves), and the long waves, which hardly change from one texel to the next,
+// are worked out by TornLongWaves on a square four times as coarse each way, with the lee the short ones lie in (_TornLong), and read between.
+// In a gale old foam is drawn out into streaks along the wind (FoamStreaks.hlsl).
+#pragma kernel Step
+#pragma kernel StepTorn
+#pragma kernel TornLongWaves
+#pragma multi_compile _ SEA_LEE
+
+#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
+SAMPLER(sampler_LinearClamp);
+SAMPLER(sampler_LinearRepeat);
+#define SEA_LEE_COMPILED
+#include "SeaWaves.hlsl"
+#include "FoamStreaks.hlsl"
+
+Texture2D<float2> _Prev;
+RWTexture2D<float2> _Next;
+Texture2D<float4> _Small;
+
+float4 _Window;
+float4 _Moved;
+float4 _Foaming;
+float4 _SmallAt;
+float4 _SeaStreakA;
+float4 _SeaStreakB;
+float4 _Streaking;
+float4 _Drift;
+float4 _Fresh;
+
+float4 _TornSpread;
+
+struct FoldPlace
+{
+    float2 world;
+    float shares[14];
+    float other, rough;
+};
+
+float RoughAt(float2 world)
+{
+    float rough = SeaRough(world);
+    [branch] if (_SeaSurf.w > 0.5)
+    {
+        float shelter;
+        float2 shoreward = SeaShoreWayAt(world, shelter);
+        rough *= lerp(1.0, SurfCalm(SeaBedAt(world), SurfHeight0(rough) * SurfLee(shoreward) * shelter) * shelter, _SeaBedShown);
+    }
+    return rough;
+}
+
+FoldPlace FoldPlaceAt(float2 world)
+{
+    FoldPlace o;
+    o.world = world;
+    o.shares[0] = SeaLeeWaves(world);
+    o.shares[1] = SeaBendLee(0, world) * SeaBendLee(1, world) * SeaBendLee(2, world);
+    [unroll] for (int b = 0; b < 6; b++) o.shares[2 + b] = SeaBendBent(b / 2, (b & 1) == 0 ? 1.0 : -1.0, world);
+    [unroll] for (int t = 0; t < 3; t++) { float lee = SeaStormLee(t, world); o.shares[8 + 2 * t] = lee; o.shares[9 + 2 * t] = lee; }
+    o.other = SeaSeamOther(world);
+    o.rough = RoughAt(world);
+    return o;
+}
+
+float FoldSine(int i, float2 x0, FoldPlace at)
+{
+    float4 A = _SeaWaveSetA[i];
+    float f = A.z * dot(A.xy, x0) - _SeaWaveSetB[i].y, s = sin(f);
+    if (at.other > 0.0) { float c = cos(f); SeaSeamTurn(i, at.other, c, s); }
+    return s * at.shares[min((int)(_SeaWaveSetB[i].w + 0.5), 13)];
+}
+
+float FoldedBy(float3 squeezed, float rough)
+{
+    float3 j = float3(1.0 - rough * squeezed.xy, -rough * squeezed.z);
+    return j.x * j.y - j.z * j.z;
+}
+
+float FoldOf(float2 x0, float spacing)
+{
+    FoldPlace at = FoldPlaceAt(x0 + _SeaOrigin.xy);
+    float3 squeezed = 0.0;
+    for (int i = 0; i < _SeaWaveCount; i++)
+    {
+        float4 A = _SeaWaveSetA[i];
+        float fade = saturate((6.2831853 / A.z / spacing - 2.0) * 0.5);
+        if (fade <= 0.0) continue;
+        squeezed += _SeaWaveSetB[i].x * A.w * fade * A.z * FoldSine(i, x0, at) * float3(A.x * A.x, A.y * A.y, A.x * A.y);
+    }
+    return FoldedBy(squeezed, at.rough);
+}
+
+float4 _TornWaves[SEA_MAX_WAVES];
+float4 _TornShortWay[SEA_MAX_WAVES];
+float4 _TornShortFold[SEA_MAX_WAVES];
+int _TornShortCount;
+float4 _TornLongAt;
+
+Texture2D<float4> _TornLong;
+Texture2D<float4> _TornLongEvery;
+RWTexture2D<float4> _TornLongNext;
+RWTexture2D<float4> _TornLongEveryNext;
+
+[numthreads(8, 8, 1)]
+void Step(uint3 id : SV_DispatchThreadID)
+{
+    float2 x0 = _Window.xy + (id.xy + 0.5) * _Window.z;
+    float spacing = max(_Window.z, SeaSpacing(x0));
+    float jacobian = FoldOf(x0, spacing);
+    jacobian -= _Small.SampleLevel(sampler_LinearRepeat, x0 * _SmallAt.x + _SmallAt.yz, 1.5).a * _SmallAt.w * saturate(3.5 / spacing - 1.0);
+    float fold = saturate((_Foaming.x - jacobian) / _Foaming.y);
+
+    float2 world = x0 + _SeaOrigin.xy;
+    float onLine = FoamStreaks(world, _SeaStreakA, _SeaStreakB);
+    float spread = 0.04 * lerp(1.0, 0.25, _Streaking.x * onLine);
+    int2 from = (int2)id.xy + (int2)_Moved.xy;
+    int n = (int)_Window.w;
+    float2 old = 0.0;
+    if (from.x >= 1 && from.y >= 1 && from.x < n - 1 && from.y < n - 1)
+        old = _Prev.SampleLevel(sampler_LinearClamp, (from + 0.5 - _Drift.xy) / n, 0) * (1.0 - 4.0 * spread)
+            + spread * (_Prev[from + int2(1, 0)] + _Prev[from - int2(1, 0)] + _Prev[from + int2(0, 1)] + _Prev[from - int2(0, 1)]);
+    float lasts = lerp(1.0, lerp(_Streaking.z, _Streaking.y, onLine), _Streaking.x);
+    float laid = fold * _Foaming.z;
+    _Next[id.xy] = float2(min(old.x * pow(abs(_Foaming.w), lasts) + laid, 1.5), min(old.y * _Fresh.x + laid, 1.0));
+}
+
+Texture2D<float4> _TornPrev;
+RWTexture2D<float4> _TornNext;
+static const float TornBoards = 0.95, TornBoardsFull = 50.0, TornBoardsGone = 110.0;
+float4 _TornLaid;
+float4 _TornNear;
+
+float4 TornBefore(float2 at, int2 from, int n)
+{
+    float2 along = _TornSpread.xy * 1.5;
+    float4 middle = _TornPrev.SampleLevel(sampler_LinearClamp, at / n, 0);
+    float4 drawnOut = _TornPrev.SampleLevel(sampler_LinearClamp, (at + along) / n, 0) + _TornPrev.SampleLevel(sampler_LinearClamp, (at - along) / n, 0);
+    float round = _TornPrev[from + int2(2, 0)].b + _TornPrev[from - int2(2, 0)].b + _TornPrev[from + int2(0, 2)].b + _TornPrev[from - int2(0, 2)].b;
+    float2 lying = middle.rg * (1.0 - 2.0 * _TornSpread.z) + drawnOut.rg * _TornSpread.z;
+    return float4(lying, middle.b * (1.0 - 4.0 * _TornSpread.w) + round * _TornSpread.w, middle.a);
+}
+
+[numthreads(8, 8, 1)]
+void TornLongWaves(uint3 id : SV_DispatchThreadID)
+{
+    float2 x0 = _Window.xy + (id.xy + 0.5) * _TornLongAt.x;
+    FoldPlace at = FoldPlaceAt(x0 + _SeaOrigin.xy);
+    float3 torn = 0.0, every = 0.0;
+    for (int i = 0; i < _SeaWaveCount; i++)
+    {
+        float4 wave = _TornWaves[i];
+        if (wave.w < 0.0) continue;
+        float3 squeezed = wave.xyz * FoldSine(i, x0, at);
+        every += squeezed;
+        torn += squeezed * wave.w;
+    }
+    _TornLongNext[id.xy] = float4(torn, at.shares[0]);
+    _TornLongEveryNext[id.xy] = float4(every, 0.0);
+}
+
+float TornShortSine(int i, float2 x0, float other)
+{
+    float4 wave = _TornShortWay[i];
+    float f = dot(wave.xy, x0) - wave.z, s = sin(f);
+    if (other > 0.0) { float c = cos(f); SeaSeamTurn((int)wave.w, other, c, s); }
+    return s;
+}
+
+[numthreads(8, 8, 1)]
+void StepTorn(uint3 id : SV_DispatchThreadID)
+{
+    float2 x0 = _Window.xy + (id.xy + 0.5) * _Window.z, at = (id.xy + 0.5) / _Window.w;
+    float away = length((id.xy + 0.5 - 0.5 * _Window.w) * _Window.z), other = SeaSeamOther(x0 + _SeaOrigin.xy), rough = RoughAt(x0 + _SeaOrigin.xy);
+    float4 longer = _TornLong.SampleLevel(sampler_LinearClamp, at, 0);
+    float3 shorter = 0.0;
+    float boarded = 0.0;
+    [branch] if (away < TornBoardsGone)
+    {
+        float3 every = 0.0;
+        for (int i = 0; i < _TornShortCount; i++)
+        {
+            float3 squeezed = _TornShortFold[i].xyz * TornShortSine(i, x0, other);
+            every += squeezed;
+            shorter += squeezed * _TornShortFold[i].w;
+        }
+        boarded = (_Foaming.x * TornBoards - FoldedBy(_TornLongEvery.SampleLevel(sampler_LinearClamp, at, 0).xyz + every * longer.w, rough)) * (1.0 - smoothstep(TornBoardsFull, TornBoardsGone, away));
+    }
+    else
+        for (int j = 0; j < _TornShortCount; j++) shorter += _TornShortFold[j].xyz * (_TornShortFold[j].w * TornShortSine(j, x0, other));
+    float jacobian = FoldedBy(longer.xyz + shorter * longer.w, rough) - _Small.SampleLevel(sampler_LinearRepeat, x0 * _SmallAt.x + _SmallAt.yz, 1.5).a * _SmallAt.w;
+    float breaks = _TornLaid.x + _TornNear.x * (1.0 - smoothstep(_TornNear.y, _TornNear.z, away));
+    float laid = saturate(max(breaks - jacobian, boarded) / _Foaming.y) * _Foaming.z;
+    float lasts = 1.0;
+    [branch] if (_Streaking.x > 0.0) lasts = lerp(1.0, lerp(_Streaking.z, _Streaking.y, FoamStreaks(x0 + _SeaOrigin.xy, _SeaStreakA, _SeaStreakB)), _Streaking.x);
+    int2 from = (int2)id.xy + (int2)_Moved.xy;
+    int n = (int)_Window.w;
+    float4 old = 0.0;
+    if (from.x >= 2 && from.y >= 2 && from.x < n - 2 && from.y < n - 2) old = TornBefore(from + 0.5 - _Drift.xy, from, n);
+    float4 left = old * float4(pow(abs(_TornLaid.y), lasts), _Fresh.x, _TornLaid.w, _TornLaid.z);
+    _TornNext[id.xy] = min(left + laid, float4(1.5, 1.0, 1.0, 1.0));
+}

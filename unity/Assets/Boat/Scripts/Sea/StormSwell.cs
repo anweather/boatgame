@@ -15,7 +15,7 @@ public sealed class StormSwell
 {
     public const int MostSwells = 3, Bands = 2, FirstTag = 8, NumbersPerSwell = SwellBend.MostIslands * SwellBend.NumbersPerIsland * 4;
     public const float Gravity = 9.81f, RaisedBefore = 7200f, RisesOver = 600f, DiesAfter = 300f, Builds = 300f;
-    public const float LightHeight = 0.7f, GreatHeight = 1.5f, NearAt = Storms.CloudRadius, FadesFrom = 55000f, GoneAt = 70000f, Behind = 0.15f, Under = 0.3f, Lag = 1800f;
+    public const float LightHeight = 0.7f, GreatHeight = 1.5f, NearAt = Storms.CloudRadius, FadesFrom = 55000f, GoneAt = 70000f, Behind = 0.15f, Under = 0.3f, Lag = 900f;
     public const float Felt = 0.15f, MostDrift = Storms.LightSpeed, Refresh = 300f, Moves = 5000f, TurnsAside = 10000f, Margin = 0.5f;
     public static readonly float[] BandPeriod = { 16f, 12f };
     public static readonly float[] BandShare = { 0.7f, 0.7f };
@@ -69,6 +69,20 @@ public sealed class StormSwell
     {
         toward = r.way;
         from = place - r.way * NearAt;
+        if (r.ruin)
+        {
+            from = r.ground - r.way * RuiningStorm.SwellSource;
+            toward = (place - from).normalized;
+            float off = (place - Storms.Along(r, clock, out _)).magnitude;
+            return Mathf.Lerp(LightHeight, GreatHeight, r.size) * BandShare[band] * RuiningStorm.SwellShare(r, place, clock) * S(GoneAt, FadesFrom, (place - r.ground).magnitude) * S(Under * NearAt, NearAt, off);
+        }
+        if (r.atHome)
+        {
+            from = r.ground - r.way * RuiningStorm.SwellSource;
+            toward = (place - from).normalized;
+            float off = (place - Storms.Along(r, clock, out _)).magnitude;
+            return Mathf.Lerp(LightHeight, GreatHeight, r.size) * BandShare[band] * StormsAtHome.SwellShare(r, clock) * S(GoneAt, FadesFrom, (place - r.ground).magnitude) * S(Under * NearAt, NearAt, off);
+        }
         double born = r.overheadAt - RaisedBefore, age = clock - born;
         if (age <= 0.0) return 0f;
         float cg = GroupSpeed(BandPeriod[band]);
@@ -104,7 +118,7 @@ public sealed class StormSwell
 
     public static float Most(float size) => Mathf.Lerp(LightHeight, GreatHeight, size) * Mathf.Sqrt(BandShare[0] * BandShare[0] + BandShare[1] * BandShare[1]);
 
-    public static float Strength(PaceSettings pace) => pace[SeaWaves.SwellStrength];
+    public static float Strength(PaceSettings pace) => pace[Storms.SwellStrength];
 
     public static float Height(in Storms.Raised r, Vector2 place, double clock) =>
         Mathf.Sqrt(Sq(Band(r, place, clock, 0, out _, out _)) + Sq(Band(r, place, clock, 1, out _, out _)));
@@ -150,7 +164,7 @@ public sealed class StormSwell
         Follow(weather, pace, place);
         for (int i = 0; i < count; i++)
         {
-            if (withLees) lees[i].Find(seed, place, swells[i].toward);
+            if (withLees) lees[i].Find(seed, World.InScene(place), swells[i].toward);
             else lees[i].count = 0;
         }
     }
@@ -199,6 +213,12 @@ public sealed class StormSwell
     }
 
     public void Offer(Gathered g) => ahead = g;
+
+    public void Forget()
+    {
+        cached = false;
+        ahead = null;
+    }
 
     public static Gathered GatherAhead(int seed, double weather, PaceSettings pace, Vector2 place)
     {

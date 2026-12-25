@@ -1,0 +1,157 @@
+{
+  "theme": "<the theme's id in the code>",
+  "name": "<the city in words>",
+  "rhythm": "<a line: how they speak and why>",
+  "murmur": { "syllable": 0.2, "spread": 0.1, "wordGap": 0.06, "sentenceGap": 0.8, "before": 0.1, "pitch": 0, "fall": -1, "question": 1, "loud": 0.5, "second": 1, "lead": 0, "leadGap": 0, "afterNumber": 0, "stress": "first" },
+  "greetings": ["<a greeting>"],
+  "leaveTakings": ["<a leave-taking>"],
+  "yes": ["<yes>"],
+  "no": ["<no>"],
+  "thanks": ["<thanks>"],
+  "oaths": ["<what they swear by>"],
+  "sayings": ["<ten or more sayings>"],
+  "ownWords": [{ "word": "<their word>", "meaning": "<its plain meaning>" }],
+  "tics": ["<a tic of speech or of body>"],
+  "landmarks": ["<what they give directions by>"],
+  "neverSaid": ["<what they never say>"],
+  "talk": {
+    "token": "<the small thing an asker holds out with an ask: taken, the ask is taken>",
+    "nod": "<the gesture for a second greeting the same day>",
+    "jobs": {
+      "Fisher": "<their word for a fisher>",
+      "Grower": "<their word for a grower>",
+      "Weaver": "<their word for a weaver>",
+      "Boatwright": "<their word for a boatwright>",
+      "Gatherer": "<their word for a gatherer>",
+      "Cook": "<their word for a cook>",
+      "Elder": "<their word for a elder>",
+      "Child": "<their word for a child>"
+    },
+    "places": {
+      "market": "<what they call the market>",
+      "quay": "<what they call the quay>",
+      "great": "<what they call the great>",
+      "yard": "<what they call the yard>",
+      "well": "<what they call the well>",
+      "gate": "<what they call the gate>",
+      "inn": "<what they call the inn>",
+      "sacred": "<what they call the sacred>"
+    },
+    "toward": {
+      "up": "<toward the great building>",
+      "down": "<away from it>",
+      "along": "<neither>"
+    },
+    "left": "<left>",
+    "right": "<right>",
+    "sides": "<hand, or sun to say east and west by the morning and the evening>",
+    "whereILive": [
+      "<where I live, with {quarter}, {street}, {near}; at most two sentences>"
+    ],
+    "leg": "<a leg of the way: {toward} {street} to {mark}>",
+    "legEnd": "<a leg with no landmark at its end: {toward} {street}>",
+    "then": "<what joins two legs, no full stop: , then >",
+    "arrive": [
+      "<one sentence: the place is on your {side}>"
+    ],
+    "askAgain": "<one sentence: ask again at {mark}>",
+    "here": [
+      "<you are at it>"
+    ],
+    "wayFar": [
+      "<{place} lies {bearing}{past}. {time}.>"
+    ],
+    "unknown": [
+      "<they do not know the way, never saying so plainly if their voice never does>"
+    ],
+    "weather": {
+      "fair": [
+        "<what they say of fair>"
+      ],
+      "windRising": [
+        "<what they say of windRising>"
+      ],
+      "storm": [
+        "<what they say of storm>"
+      ],
+      "fog": [
+        "<what they say of fog>"
+      ],
+      "calm": [
+        "<what they say of calm>"
+      ],
+      "rain": [
+        "<what they say of rain>"
+      ]
+    },
+    "ask": [
+      "<an ask aloud: {want}, {by}, {pays}; at most two sentences>"
+    ],
+    "by": {
+      "noon": "<by noon>",
+      "dusk": "<by dusk>",
+      "market": "<before the next market>",
+      "days": "<within {n} days>",
+      "none": "<no deadline>",
+      "soon": "<within the hour>"
+    },
+    "taken": [
+      "<the token taken>"
+    ],
+    "refused": [
+      "<the token not taken>"
+    ],
+    "done": [
+      "<{thanks} {pays}, as said>"
+    ],
+    "heard": {
+      "short": [
+        "<{place} is short of {good}>"
+      ],
+      "plenty": [
+        "<{place} has {good} to spare>"
+      ]
+    },
+    "never": [
+      "<words a line in this voice must never hold>"
+    ]
+  },
+  "days": {
+    "cares": ["what they care about, a few words each, three or more"],
+    "trades": {
+      "Fisher": ["trade@a building's name or a place|another"],
+      "Grower": ["trade@a building's name or a place|another"],
+      "Weaver": ["trade@a building's name or a place|another"],
+      "Boatwright": ["trade@a building's name or a place|another"],
+      "Gatherer": ["trade@a building's name or a place|another"],
+      "Cook": ["trade@a building's name or a place|another"],
+      "Elder": ["trade@a building's name or a place|another"],
+      "Child": ["trade@a building's name or a place|another"]
+    },
+    "reasons": {
+      "asleep": ["a short line in the voice: why they are doing it"],
+      "home": ["a short line in the voice: why they are doing it"],
+      "work": ["a short line in the voice: why they are doing it"],
+      "market": ["a short line in the voice: why they are doing it"],
+      "well": ["a short line in the voice: why they are doing it"],
+      "great": ["a short line in the voice: why they are doing it"],
+      "gather": ["a short line in the voice: why they are doing it"],
+      "fire": ["a short line in the voice: why they are doing it"],
+      "rest": ["a short line in the voice: why they are doing it"],
+      "watch": ["a short line in the voice: why they are doing it"],
+      "shelter": ["a short line in the voice: why they are doing it"],
+      "storm": ["a short line in the voice: why they are doing it"],
+      "play": ["a short line in the voice: why they are doing it"],
+      "errand": ["a short line in the voice: why they are doing it"],
+      "hold": ["a short line in the voice: why they are doing it"],
+      "visit": ["a short line in the voice: why they are doing it"],
+      "hungry": ["a short line in the voice: why they are doing it"],
+      "short": ["a short line in the voice: why they are doing it"],
+      "owed": ["a short line in the voice: why they are doing it"],
+      "worried": ["a short line in the voice: why they are doing it"]
+    },
+    "work": {
+      "trade": ["a short line: why that trade is at its work now"]
+    }
+  }
+}

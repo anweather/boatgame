@@ -105,6 +105,8 @@ public static class SightTypes
 
     static VantageKind[] V(params VantageKind[] k) => k;
 
+    public const string Spring = "spring";
+
     public static readonly SightType[] All =
     {
         S("falls", "the falls from the rope bridge", SightPlace.GorgeFalls, 40f, V(VantageKind.Bridge), TellKind.Sound, SightShows.Always),
@@ -126,7 +128,7 @@ public static class SightTypes
         S("cloudsea", "the forest under a sea of cloud, and other peaks standing out", SightPlace.Sky, 0f, V(Su), TellKind.None, SightShows.Dawn, "jungle", "pines", "glowmoss"),
         S("sinkhole", "a sinkhole with light falling into it", SightPlace.Hollow, 25f, V(Le, Tr), TellKind.Birds, SightShows.Noon, "jungle", "dryreef", "thorn"),
 
-        S("spring", "the one spring, a green dot in the red", SightPlace.Hollow, 8f, V(Su, Ri), TellKind.Birds, SightShows.Always, "thorn", "salt"),
+        S(Spring, "the one spring, a green dot in the red", SightPlace.Hollow, 8f, V(Su, Ri), TellKind.Birds, SightShows.Always, "thorn", "salt"),
         S("dryfalls", "a dry falls, its pool gone to sand", SightPlace.Slope, 20f, V(Le, Ri), TellKind.None, SightShows.Always, "thorn", "glass"),
         S("pillars", "wind-carved pillars and their long shadows", SightPlace.Slope, 12f, V(Su, Ri), TellKind.None, SightShows.Dusk, "thorn", "rust", "salt"),
         S("stonewindow", "a stone window that frames the sea", SightPlace.Ridge, 8f, V(Le, Ri), TellKind.None, SightShows.Always, "thorn", "dryreef", "organ"),

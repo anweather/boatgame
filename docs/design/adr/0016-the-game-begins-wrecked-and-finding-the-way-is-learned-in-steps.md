@@ -1,6 +1,7 @@
 # D16. The game begins wrecked, and finding the way is learned in steps (2026-11-15)
 
-**Status:** Proposed (a first pass of the beginning is built; see "As built")
+**Status:** Accepted (in force: the beginning is built, see "As built", and so are step 2's signs in the sky and the sea;
+steps 3 and 4, a mark you make and a compass you find, are not). Amended by D50 (words that belong to the world)
 
 - **Decision:** the game begins with the crew **wrecked on a small island**,
   with nothing but what the sea threw up after them. They build a raft from
@@ -98,3 +99,17 @@
   skip it. The scripted run's mast breaks about 103 m out and it is rowed to the dock in about a minute.
 - The raft carries no spare spar at the start; the village has a new mast by its dock, carried and stepped as a
   spar is.
+
+## Built beside it, off (2026-12-23)
+
+- The starting island made as a place, behind `-cay-made`: `docs/design/studies/the-cay/README.md`. The crossing, its bearing, the wind and
+  the launch are as they were.
+
+## No arrow out of sight of known land (the user, 2026-12-23, #1670)
+
+- The crew's chart shows where the boat is only while land it knows is in sight. Out of sight of it there is no arrow: the last sure place
+  stays, small and pale, with the hour and the heading, and the way sailed since is drawn when known land is seen again. The sun, the stars,
+  the swell, birds and clouds are how one steers between (`-no-arrow-at-sea`; `docs/design/studies/no-arrow-at-sea/README.md`).
+- **For the user still to say:** counted as worded, any charted land in sight, the arrow is almost never gone: islands lie so thick, and each
+  is charted at first sight, that on an 80 km passage it is missing 1% of the time. If only land known from near counted
+  (`-no-arrow-at-sea 2`) it would be 38% by raft and 6% by ship. The first is what is on.

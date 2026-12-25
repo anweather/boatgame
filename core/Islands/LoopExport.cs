@@ -35,8 +35,7 @@ public static class LoopExport
         var home = IslandPlan.Home(seed);
         var wreck = IslandPlan.Wreck(seed);
         var forest = IslandPlan.Forest(seed);
-        var avoid = new List<Vector3>();
-        foreach (var p in new[] { home, wreck, forest }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        var avoid = IslandWorld.Current.HandMade(seed);
         var placed = IslandLayout.All(seed, avoid);
         var ws = WorldSites.Make(seed, placed);
         var made = new Entry[placed.Count];
@@ -83,9 +82,8 @@ public static class LoopExport
 
     static Entry Made(int seed, PlacedIsland placed, WorldSites ws, int index)
     {
-        var shape = IslandMaker.Fitted(placed.recipe, out _);
         var grant = ws.GrantOf(placed);
-        var plan = IslandMaker.Settle(shape, grant);
+        var (shape, plan) = IslandsKeptInTheCore.Settled(seed, placed, grant, ws.OrderOf(placed));
         var r = shape.recipe;
         var b = r.biome;
         var anchor = ShipAccess.Best(shape);

@@ -1,0 +1,183 @@
+{
+ "heading": "Two streams to pick from, surf that runs up the sand, light and heavy rain, knocks and steps that vary, the birds' cries, the wind's lows: before, after and real (E1348)",
+ "intro": "Each sound three ways: Before (the game today), After (the new recipes behind -sound-2) and Real (free field recordings, kept outside the game and the repository; they play from the sound-refs folder beside the clone). The water sheets have a fourth, Round 1: the bubbly water the ear disliked, there so the new count of separate sounds (events a second) can be read against it. Knocks are asked for six times in a row so the difference between plays can be heard. Click a picture for its sheet.",
+ "ours": "unity/Builds/sound/E1348/after",
+ "before": "unity/Builds/sound/E1348/before",
+ "round1": "unity/Builds/sound/E1348/bubbly",
+ "seconds": 8,
+ "sounds": [
+  {
+   "ours": "stream",
+   "title": "The stream as a babble (stream)",
+   "real": [
+    "stream"
+   ],
+   "seconds": 20,
+   "lines": [
+    "Unchanged from last round: about 750 tiny events a second over a noise bed. Beside it, stream-plain: pick the one that sounds like water.",
+    "Separate sounds heard a second 5.5 (round 1's bubbles 34, real streams 38 to 74, plain noise about 1); middle 2003 Hz (real 1772 to 2004)."
+   ]
+  },
+  {
+   "ours": "stream-plain",
+   "before": "stream",
+   "title": "The stream as plain noise (stream-plain)",
+   "real": [
+    "stream"
+   ],
+   "seconds": 20,
+   "lines": [
+    "New: no events at all; a band of noise whose loudness and brightness flutter quickly and unevenly, with a darker gurgle under it.",
+    "Separate sounds heard a second 3.3 (the babble 5.5, real streams 38 to 74, plain noise about 1); middle 1927 Hz (real 1772 to 2004); 300 Hz-3 kHz 75% (real 66 to 82%)."
+   ]
+  },
+  {
+   "ours": "surf-swell",
+   "title": "Surf on a shore, a wave every 9 s",
+   "real": [
+    "surf"
+   ],
+   "seconds": 20,
+   "lines": [
+    "Changed: after each crash a hiss of foam runs up the sand for 3 to 4 s and fades, then a softer, darker draw back before the next wave; it follows the game's own wave period.",
+    "Hiss over 2 kHz: at its loudest just after the crash, 8 dB down 2 s later, 15 dB down 4 s later, then the draw back (was: one hiss, only louder on the crash). Separate sounds a second 1.0 (round 1: 23, real 0.8 to 1.3)."
+   ]
+  },
+  {
+   "ours": "rain-light",
+   "title": "Light rain",
+   "real": [
+    "rain-light",
+    "rain-water",
+    "rain-deck"
+   ],
+   "seconds": 12,
+   "lines": [
+    "Changed: a light rain of its own: a fine sparkle of drops on water over a thin hiss, a few bigger drops and soft dull pats as on a deck, coming and going; not the heavy rain played quieter.",
+    "Peaks over the loudness (crest) 9.4 -> 19.3 dB (last round 13.9; real 20 to 34); middle 4581 -> 3597 Hz (real on water 2143 to 3866); separate sounds a second 22 (heavy 8; real 4 to 23)."
+   ]
+  },
+  {
+   "ours": "rain-heavy",
+   "title": "Heavy rain",
+   "real": [
+    "rain-heavy",
+    "rain-water",
+    "rain-boat"
+   ],
+   "seconds": 12,
+   "lines": [
+    "Changed: dense drops that merge into a hiss, a low roar of water on water and a patter of dull pats; darker, fuller and steadier than the light rain.",
+    "Crest 9.4 -> 15.6 dB (real 19 to 22: held down so it stays near today's loudness); middle 4581 -> 2176 Hz (real on water 2143 to 3866); 300 Hz-1 kHz 6% -> 30%; separate sounds a second 8 (real on water 4 to 6)."
+   ]
+  },
+  {
+   "ours": "knocks-door-planks",
+   "title": "A plank door knocked six times",
+   "real": [
+    "knock"
+   ],
+   "seconds": 4.6,
+   "lines": [
+    "Changed: each knock one of four takes of the same door (struck a little harder or softer, in a slightly different place, ringing a little shorter or longer), each take once in every four knocks, with its own pitch and loudness by the knock's count.",
+    "Knocks alike (their spectra) 1.0 -> 0.96 for this door, 0.79 to 0.96 across the doors, pegs and poles (real knocking on wood 0.87 to 0.97); pitch from knock to knock within 8%, loudness within 30%."
+   ]
+  },
+  {
+   "ours": "knocks-peg-knock",
+   "title": "A peg knocked six times",
+   "real": [
+    "knock"
+   ],
+   "seconds": 4.6,
+   "lines": [
+    "Changed: as the door: four takes, pitch and loudness by the count.",
+    "Knocks alike 1.0 -> 0.87 (real 0.87 to 0.97)."
+   ]
+  },
+  {
+   "ours": "knocks-pole-strike",
+   "title": "A boat hook striking six times",
+   "real": [
+    "pole",
+    "knock"
+   ],
+   "seconds": 4.6,
+   "lines": [
+    "Changed: as the door: four takes, pitch and loudness by the count.",
+    "Knocks alike 1.0 -> 0.79 (real 0.87 to 0.97)."
+   ]
+  },
+  {
+   "ours": "steps-sand",
+   "title": "Walking on sand",
+   "real": [
+    "steps-sand"
+   ],
+   "seconds": 4,
+   "lines": [
+    "Changed: the three takes of a step differ more: how long from heel to toe, how gritty, how dull, how hard the push.",
+    "Steps alike 0.95 today, 0.90 last round -> 0.72 (real 0.78)."
+   ]
+  },
+  {
+   "ours": "cry-tern",
+   "title": "A tern crying four times",
+   "real": [
+    "tern"
+   ],
+   "seconds": 6,
+   "lines": [
+    "Changed: a harsh, rasping 'kee-arr' falling in pitch, as real terns call; it was a clean whistle.",
+    "Energy in pure tones 99.5% -> 5.4%; noisiness 0.04 -> 0.19; 1-3 kHz 63% (real tern calls carry most between 1 and 4 kHz); 0.45 -> 0.8 s long (real 0.8 to 1.1 s)."
+   ]
+  },
+  {
+   "ours": "cry-booby",
+   "title": "A booby crying four times",
+   "real": [
+    "gull"
+   ],
+   "seconds": 6,
+   "lines": [
+    "Changed: a low hoarse honk of three notes, as a female booby's; it was a buzzing tone. No free recording of a booby or a gannet was found: the real one here is a gull, the nearest free seabird call.",
+    "Middle 766 -> 919 Hz; three notes of 0.13 s, each falling a little."
+   ]
+  },
+  {
+   "ours": "cry-frigatebird",
+   "title": "A frigatebird drumming four times",
+   "real": [],
+   "seconds": 6,
+   "lines": [
+    "Changed: a hollow drumming rattle of about 16 beats a second swelling and fading, as a frigatebird's throat pouch; it was a buzz. No free recording of a frigatebird was found.",
+    "Middle 628 -> 372 Hz; beats uneven in time and strength; ends in silence (a first try ended with a click)."
+   ]
+  },
+  {
+   "ours": "wind-gale",
+   "title": "The wind in a gale",
+   "real": [
+    "wind"
+   ],
+   "seconds": 20,
+   "lines": [
+    "Changed: a low rush under 100 Hz that rises and falls with the gusts, as a listener's ears hear wind; not the microphone's thumping, which the real recordings carry.",
+    "Under 100 Hz: today 3%, last round 15% -> 25% (real 40 to 46%, of which the steady part a listener could hear is 28 to 43%, a third of it under 30 Hz and barely heard)."
+   ]
+  },
+  {
+   "ours": "sea-gale",
+   "title": "The open sea in a gale (unchanged: for the new measure)",
+   "real": [
+    "sea",
+    "surf"
+   ],
+   "seconds": 20,
+   "lines": [
+    "Unchanged this round. Its sheet shows the new count of separate sounds the ear would pick out, which tells round 1's bubbly sea from today's and from real water.",
+    "Separate sounds a second: round 1 5.8, now 1.1, real sea 1.1, real surf 0.9 to 1.4."
+   ]
+  }
+ ]
+}

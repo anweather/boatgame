@@ -5,6 +5,8 @@ using UnityEngine.Rendering;
 // Soft sand (B209, GLOSSARY: soft sand): a square of the beach's sand round this machine's player, 32 m at 3 cm, kept on the GPU (SandPatch.compute), that takes the shape of what touches it: everyone's footprints press into it, a scoop's mound heaps up out of the hollows it was dug from, a hull run up the beach ploughs its keel's line, and slopes steeper than sand stands slump. The sea smooths what it stands on. Moving on, the square leaves its sand set in lasting squares behind (10 cm) and finds it there again. Drawn as a fine mesh with the land's own shader where the sand differs from the ground (the ground leaves out where it is dug lower). For looks only, from what each machine already has; not saved. SandPatchPlan holds the numbers.
 public class SandPatch : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public ComputeShader compute;
     [Tooltip("How far round the player the soft sand is drawn (m, a side of the square).")]
     public float drawn = 24f;
@@ -42,7 +44,7 @@ public class SandPatch : MonoBehaviour
     List<SandPatchPlan.Stamp> stamps;
     Dictionary<int, float> heaps;
     List<int> heapsGone;
-    System.Collections.Generic.List<Boat> boats = new();
+    System.Collections.Generic.IReadOnlyList<ILandBoat> boats = new System.Collections.Generic.List<ILandBoat>();
     List<Collider> colliders;
     float boatsAt = -1f;
     int lastPrint = -1;
@@ -63,12 +65,11 @@ public class SandPatch : MonoBehaviour
         TexId = Shader.PropertyToID("_SandPatchTex"), RectId = Shader.PropertyToID("_SandPatchRect"), DrawRectId = Shader.PropertyToID("_SandDrawRect"), OriginId = Shader.PropertyToID("_SandIslandOrigin"),
         SeaBedId = Shader.PropertyToID("_SeaBed"), SeaBedRectId = Shader.PropertyToID("_SeaBedRect"), WetSandTexId = Shader.PropertyToID("_WetSandTex"), WetSandRectId = Shader.PropertyToID("_WetSandRect");
     static readonly int[] TileIds = { Shader.PropertyToID("_Tile00"), Shader.PropertyToID("_Tile10"), Shader.PropertyToID("_Tile01"), Shader.PropertyToID("_Tile11") };
-    const string Keyword = "_SAND_PATCH";
     static UnityEngine.Rendering.GlobalKeyword patchKeyword;
 
     void OnEnable()
     {
-        patchKeyword = UnityEngine.Rendering.GlobalKeyword.Create(Keyword);
+        patchKeyword = UnityEngine.Rendering.GlobalKeyword.Create(SandPatchPlan.PatchKeyword);
         if (compute == null || !SystemInfo.supportsComputeShaders) { enabled = false; return; }
         Instance = this;
         block = new MaterialPropertyBlock();
@@ -77,7 +78,7 @@ public class SandPatch : MonoBehaviour
         stamps = new List<SandPatchPlan.Stamp>();
         heaps = new Dictionary<int, float>();
         heapsGone = new List<int>();
-        boats = new();
+        boats = new List<ILandBoat>();
         colliders = new List<Collider>();
         lastPrint = -1;
         boatsAt = -1f;
@@ -247,7 +248,7 @@ public class SandPatch : MonoBehaviour
             if (Live) Leave();
             return;
         }
-        float seaLevel = Sea.Instance != null ? Sea.Instance.transform.position.y : 0f;
+        float seaLevel = theSea.Here ? theSea.InScene.transform.position.y : 0f;
         var bedNow = Shader.GetGlobalTexture(SeaBedId);
         var bedRectNow = Shader.GetGlobalVector(SeaBedRectId);
         if (!placed || SandPatchPlan.Moves(corner, focusXZ) || bedNow != bedOf || bedRectNow != bedRectOf) Move(placed && !SandPatchPlan.Moves(corner, focusXZ) ? corner : SandPatchPlan.Corner(focusXZ), seaLevel);
@@ -290,7 +291,7 @@ public class SandPatch : MonoBehaviour
         {
             if (overlay != null) DestroyImmediate(overlay);
             overlay = new Material(material) { name = "Soft sand", hideFlags = HideFlags.DontSave };
-            overlay.EnableKeyword("_SAND_OVERLAY");
+            overlay.EnableKeyword(SandPatchPlan.OverlayKeyword);
             overlayOf = material;
         }
         ground.GetPropertyBlock(block);
@@ -300,6 +301,7 @@ public class SandPatch : MonoBehaviour
             worldBounds = new Bounds(new Vector3(drawCorner.x + drawn * 0.5f, 0f, drawCorner.y + drawn * 0.5f), new Vector3(drawn, 400f, drawn)),
             shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, layer = ground.gameObject.layer, matProps = block,
         };
+        DrawsTold.Tell("sand", rp, mesh, 0, 1);
         Graphics.RenderMesh(rp, mesh, 0, matrix);
     }
 
@@ -456,13 +458,13 @@ public class SandPatch : MonoBehaviour
         if (clock >= boatsAt)
         {
             boatsAt = clock + 2f;
-            boats = Every<Boat>.All;
+            boats = LandFaces.BoatsHere;
         }
         var isles = Islands.Instance;
         if (isles == null) return;
         foreach (var b in boats)
         {
-            if (b == null || !b.isActiveAndEnabled || b.design == null || b.Stowed) continue;
+            if (LandFaces.Gone(b) || !b.isActiveAndEnabled || b.design == null || b.Stowed) continue;
             var t = b.transform;
             var middle = new Vector2(t.position.x, t.position.z);
             if (!Inside(middle, b.design.length)) continue;
@@ -482,7 +484,7 @@ public class SandPatch : MonoBehaviour
         }
     }
 
-    float KeelDepth(Boat b)
+    float KeelDepth(ILandBoat b)
     {
         float low = float.MaxValue;
         b.GetComponentsInChildren(colliders);

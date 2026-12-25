@@ -1,0 +1,10 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov]      The ice wall in the north (W03, tools/views/water.mjs): sailing north toward it at 30, 10 and 2 km, at its foot, from above, in its mist (thick at x 0 about clock 2700, thin about 4200); by day, at dawn and at night.
+north-30km     4200  15.5   0  3    26100    0   1
+north-10km     4200  15.5   0  3    46100    0   1
+north-2km      4200  15.5   0  3    54100    0   3
+foot           4200  15.5   0  3    55200    0  16
+above          4200  15.5   0  400  52500    0  -6
+mist-2km       2700  15.5   0  3    54100    0   3
+night-2km      4200  22.5   0  3    54100    0   3
+night-foot     4200  22.5   0  3    55200    0  16
+dawn-2km       4200   6.2   0  3    54100   20   3

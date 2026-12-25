@@ -40,7 +40,7 @@ public class SceneIdsTests
         Assert.That(SceneIds.Stable(a), Is.EqualTo(a));
     }
 
-    [Test]
+    [Test, Category("Smoke")]
     public void EveryReferenceFindsItsObject()
     {
         var made = SceneIds.Stable(Renumbered(Scene(), 3));

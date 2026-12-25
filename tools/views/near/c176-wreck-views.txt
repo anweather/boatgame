@@ -1,0 +1,9 @@
+# The castaway's wreck on the beach close up (C176): node tools/views/views.mjs tools/views/near/c176-wreck-views.txt <folder> --editor. The place
+# castaway:<x>,<y>,<z>,<lookx>,<lookz> starts the castaway's beginning and sets the eye in the raft frame's site turned to the sea (+z out to sea,
+# +x along the shore), looking at <lookx>,<lookz> there with yaw island.
+# name             hour  place                               yaw     pitch  fov  weather  with  near
+wreck-over         11    castaway:2,14,-16,5,-4              island  -40    60   -        -     -
+wreck-frame        11    castaway:-3.5,1.8,-3,0,0            island  -22    55   -        -     -
+wreck-planks       15    castaway:6.5,1.5,-5,10.5,-9         island  -22    55   -        -     -
+wreck-spar         15    castaway:5.5,1.6,-10,2.6,-6         island  2      55   -        -     -
+wreck-low          11    castaway:2.5,0.5,-1.2,0,0           island  -6     55   -        -     -

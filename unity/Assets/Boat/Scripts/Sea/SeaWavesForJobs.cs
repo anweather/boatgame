@@ -1,4 +1,4 @@
-// The sea's waves handed to the engine (D3, T08): the surf's sea now, and the waves boats float on packed for a job (SeaSampler): (dir.x, dir.z, k, height) and (q, phase, omega, 0). Apart from SeaWaves.cs because they are Unity's own types.
+// The sea's waves handed to the engine (D3, T08): the surf's sea now, and the waves boats float on packed for a job (SeaSampler): (dir.x, dir.z, k, height) and (q, phase, omega, 1 when the water drifts, else 0). Apart from SeaWaves.cs because they are Unity's own types.
 public sealed partial class SeaWaves
 {
     public SurfSea SurfNow(float level) => new SurfSea
@@ -9,11 +9,11 @@ public sealed partial class SeaWaves
 
     public void Pack(Unity.Collections.NativeArray<Unity.Mathematics.float4> a, Unity.Collections.NativeArray<Unity.Mathematics.float4> b, UnityEngine.Vector2 world)
     {
-        float other = SeamShare(world.x);
+        float other = SeamShare(world.x), low = Sheltered(world);
         for (int i = 0; i < count; i++)
         {
-            ref var w = ref waves[i];
-            float height = floatA[i] * Share(i, world), at = other >= 1f ? phaseOther[i] : phase[i];
+            ref var w = ref drawnWaves[i];
+            float height = floatA[i] * (i < drawn && w.tag < 0.5f ? low : Share(i, world)), at = other >= 1f ? phaseAcross[i] : phaseHere[i];
             if (other > 0f && other < 1f)
             {
                 var turn = SeamTurn(i);
@@ -22,7 +22,7 @@ public sealed partial class SeaWaves
                 at -= UnityEngine.Mathf.Atan2(s, c);
             }
             a[i] = new Unity.Mathematics.float4(w.dir.x, w.dir.y, w.k, height);
-            b[i] = new Unity.Mathematics.float4(w.q, at, w.omega, 0f);
+            b[i] = new Unity.Mathematics.float4(w.q, at, w.omega, drifts ? 1f : 0f);
         }
     }
 }

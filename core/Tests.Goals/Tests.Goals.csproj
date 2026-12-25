@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>goals</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="goals;world" />
+    <BoatModule Include="landplan" Why="the test file PlayedCrewTests.cs uses IslandPlan.cs" />
+    <BoatModule Include="islandmaker" Why="the test file PlayedCrewTests.cs uses IslandLayout.cs" />
+    <BoatModule Include="far" Why="sky's PaceSettings.cs uses WorldShapes.cs" />
+    <BoatModule Include="sky" Why="the test file PlayedCrewTests.cs uses WeatherCells.cs" />
+    <BoatModule Include="air" Why="sky's WeatherHereNow.cs uses Air.cs" />
+    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
+    <BoatModule Include="materials" Why="islandmaker's CityLooks.cs uses SubstanceKind.cs" />
+    <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+    <BoatModule Include="kit" Why="islandmaker builds with the building kit, a module of its own since C164" />
+    <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
+  </ItemGroup>
+</Project>

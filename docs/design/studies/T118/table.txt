@@ -1,0 +1,30 @@
+assembly | folder | files | lines | may reference (the map) | references it needs (types named) | upward crossings (file and type pairs, uses) | into | files to move in | files its folder swallows | packages | assemblies recompiled with it (over the references it needs)
+Boat.World | Scripts/World/ | 20 | 1449 | 0 | - | 0 (0) | - | 12 | 0 | Netcode 1, UnityEditor 1 | 26
+Boat.Games | Scripts/Games/ | 16 | 2274 | 1 | Boat.World | 0 (0) | - | 0 | 0 | - | 12
+Boat.Goals | Scripts/Goals/ | 21 | 3421 | 1 | Boat.World | 0 (0) | - | 0 | 0 | - | 11
+Boat.Patches | Scripts/Patches/ | 10 | 1857 | 1 | Boat.World | 0 (0) | - | 0 | 0 | - | 12
+Boat.Save | Scripts/Save/ | 11 | 919 | 1 | Boat.World | 0 (0) | - | 3 | 0 | Netcode 1 | 12
+Boat.LandPlan | Scripts/LandPlan/ | 8 | 3292 | 1 | Boat.World | 6 (16) | Boat.Land 2, Boat.SeaSky 2, Boat.Look 2 | 8 | 0 | - | 16
+Boat.Talk | Scripts/Talk/ | 23 | 5470 | 2 | Boat.Goals Boat.World | 0 (0) | - | 0 | 0 | - | 7
+Boat.IslandMaker | Scripts/IslandMaker/ | 66 | 26926 | 2 | Boat.World | 0 (0) | - | 0 | 1 | - | 11
+Boat.Chart | Scripts/Chart/ | 6 | 1428 | 3 | Boat.World Boat.LandPlan Boat.Goals | 0 (0) | - | 0 | 0 | - | 8
+Boat.SeaSky | Scripts/Sea/ | 66 | 12663 | 2 | Boat.World Boat.LandPlan | 16 (32) | Boat.Land 5, Boat.Look 1, Boat.Sound 1, Boat.Life 1, Boat.Boats 3, Boat.Player 5 | 0 | 21 | Mathematics 7, Collections 6, Burst 2, Jobs 4, URP 1, RenderCore 13, Netcode 1, UnityEditor 2 | 13
+Boat.MadeIslands | Scripts/MadeIslands/ | 4 | 1525 | 4 | Boat.LandPlan Boat.IslandMaker Boat.World | 0 (0) | - | 0 | 0 | - | 7
+Boat.Look | Scripts/Look/ | 16 | 2615 | 3 | Boat.LandPlan Boat.World Boat.SeaSky | 3 (9) | Boat.Life 2, Boat.Land 1 | 0 | 3 | RenderCore 3 | 12
+Boat.Land | Scripts/Land/ | 62 | 11108 | 7 | Boat.World Boat.Look Boat.Patches Boat.LandPlan Boat.SeaSky Boat.Save Boat.Games | 19 (82) | Boat.Boats 19 | 3 | 6 | RenderCore 16, InputSystem 1, Netcode 2, Mathematics 1, Collections 1, UnityEditor 1 | 11
+Boat.Life | Scripts/Life/ | 13 | 2663 | 6 | Boat.LandPlan Boat.Look Boat.SeaSky Boat.World Boat.Land | 1 (1) | Boat.Player 1 | 0 | 1 | RenderCore 3 | 7
+Boat.Boats | Scripts/Boats/ | 52 | 9535 | 7 | Boat.World Boat.Land Boat.SeaSky Boat.LandPlan Boat.Patches Boat.Save | 0 (0) | - | 0 | 4 | RenderCore 4, Jobs 1 | 9
+Boat.CityLook | Scripts/City/Look/ | 9 | 3036 | 2 | Boat.World Boat.IslandMaker | 1 (2) | Boat.Land 1 | 0 | 0 | RenderCore 1 | 8
+Boat.CityFaces | Scripts/City/Faces/ | 1 | 89 | 2 | Boat.IslandMaker | 0 (0) | - | 0 | 0 | - | 8
+Boat.CityScene | Scripts/City/Scene/ | 7 | 1522 | 4 | Boat.CityLook Boat.IslandMaker Boat.World Boat.CityFaces | 0 (0) | - | 0 | 0 | RenderCore 6 | 7
+Boat.City | Scripts/City/Game/ | 7 | 2070 | 14 | Boat.CityScene Boat.Land Boat.MadeIslands Boat.World Boat.LandPlan Boat.IslandMaker Boat.Boats Boat.SeaSky Boat.CityLook Boat.CityFaces Boat.Talk Boat.Goals | 0 (0) | - | 0 | 0 | RenderCore 1 | 6
+Boat.Player | Scripts/Play/ | 44 | 5459 | 10 | Boat.Land Boat.World Boat.Boats Boat.SeaSky Boat.Chart Boat.LandPlan | 5 (8) | Boat.Menu 2, Boat.Net 3 | 2 | 24 | RenderCore 6, InputSystem 3, Profiling 1, Netcode 1 | 7
+Boat.Sound | Scripts/Sound/ | 9 | 1462 | 8 | Boat.Boats Boat.World Boat.SeaSky Boat.Land Boat.Player Boat.Life Boat.LandPlan | 1 (2) | Boat.Measure 1 | 1 | 3 | UnityEditor 1, Mathematics 1 | 5
+Boat.Menu | Scripts/Menu/ | 5 | 1794 | 13 | Boat.Land Boat.City Boat.World Boat.Player Boat.SeaSky Boat.Boats Boat.LandPlan Boat.Life Boat.Save | 7 (16) | Boat.Measure 1, Boat.Net 6 | 5 | 0 | InputSystem 2, Netcode 1, URP 1, RenderCore 1, UnityEditor 1 | 5
+Boat.Net | Scripts/Net/ | 7 | 2209 | 13 | Boat.World Boat.Land Boat.LandPlan Boat.Boats Boat.Player Boat.SeaSky Boat.Menu Boat.Sound Boat.Save | 24 (26) | Boat.NetRuns 22, Boat.Measure 2 | 0 | 36 | Netcode 4, Services 2, Vivox 2, Collections 1, Transport 1, InputSystem 1 | 4
+Boat.Measure | Scripts/Measure/ | 15 | 5487 | 23 | Boat.CityScene Boat.IslandMaker Boat.CityLook Boat.Land Boat.LandPlan Boat.Look Boat.City Boat.SeaSky Boat.Player Boat.World Boat.Talk Boat.Net Boat.CityFaces Boat.Boats Boat.MadeIslands Boat.Menu Boat.Life Boat.Sound | 0 (0) | - | 15 | 0 | UnityEditor 1, InputSystem 1, Collections 1, Profiling 1, Netcode 1 | 2
+Boat.NetRuns | Scripts/Net/Runs/ | 34 | 5346 | 24 | Boat.World Boat.Land Boat.Player Boat.Net Boat.Boats Boat.SeaSky Boat.LandPlan Boat.Patches Boat.Games Boat.Sound Boat.Menu | 0 (0) | - | 34 | 0 | Netcode 33 | 2
+Assembly-CSharp | - | 0 | 0 | 25 | - | 0 (0) | - | 0 | 0 | - | 0
+Boat.Editor | Editor/ | 37 | 2602 | 26 | Boat.CityScene Boat.LandPlan Boat.SeaSky Boat.Boats Boat.Sound Boat.Net Boat.NetRuns Boat.World Boat.Player Boat.Land Boat.Measure Boat.City Boat.MadeIslands Boat.CityLook Boat.Look Boat.Life Boat.Menu | 0 (0) | - | 23 | 0 | UnityEditor 17, Vivox 1, RenderCore 3, Netcode 2, Transport 1, URP 1 | 1
+Boat.Tests | Editor/Tests/ | 92 | 12669 | 27 | Boat.SeaSky Boat.World Boat.Sound Boat.LandPlan Boat.Land Boat.Measure Boat.Life Boat.Boats Boat.Player Boat.Goals Boat.Chart Boat.Editor Boat.Save Boat.Menu Boat.Look Boat.IslandMaker Boat.MadeIslands Boat.Patches Boat.CityScene Boat.Net | 0 (0) | - | 0 | 0 | NUnit 91, UnityEditor 5 | 0
+loops in the plan's references: none

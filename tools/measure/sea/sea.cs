@@ -3,8 +3,8 @@
 // most its rise over a tenth of a second differs from the tenth before (waves alone give a few
 // centimetres; a sea that jumped would show as much more).
 //   unity command eval --result-only --timeout 300 -- "$(cat ../tools/measure/sea/sea.cs)"
-var sea = Sea.Instance;
-var sky = Sky.Instance;
+var sea = SeaInScene.Handed.InScene;
+var sky = SkyInScene.Handed.InScene;
 var r = new System.Text.StringBuilder();
 if (sea == null || !UnityEngine.Application.isPlaying) return "start Play mode first";
 var w = sea.Waves;

@@ -1,0 +1,13 @@
+# name hour place yaw pitch fov weather with near
+# the forest island's old shrine on the ledge beside the waterfall (B154): from before it, each panel close by day (read left to right, 0 to 4), the view from the ledge out over the crossing, and at night by a standing torch
+shrine-front 10 shrine:5.5,1.7 island -6 70 - - -
+shrine-side 15 shrine:4,1.7,-4 island -6 70 - - -
+shrine-panel-0 10 shrine:1.7,1.45,-2.04 island -14 50 - - -
+shrine-panel-1 10 shrine:1.7,1.45,-1.02 island -14 50 - - -
+shrine-panel-2 10 shrine:1.7,1.45,0 island -14 50 - - -
+shrine-panel-3 10 shrine:1.7,1.45,1.02 island -14 50 - - -
+shrine-panel-4 10 shrine:1.7,1.45,2.04 island -14 50 - - -
+shrine-out 10 shrineout:0,1.7 island -2 70 - - -
+shrine-torch 22 shrine:3.2,1.6 island -8 70 - torch -
+shrine-torch-1 22 shrine:1.7,1.45,-1.02 island -14 50 - torch -
+shrine-torch-3 22 shrine:1.7,1.45,1.02 island -14 50 - torch -

@@ -21,12 +21,12 @@ async function run() {
   await editor.until('var h = IslandPlan.Home(Islands.Instance.seed); var b = Islands.Instance.BedAt(h.centre); return b.present;', { seconds: 120, what: 'the home island built' });
   await wait(3000);
   const tied = editor.text(await editor.evaluate(`${raft} var inv = System.Globalization.CultureInfo.InvariantCulture;
-Bollard best = null; float d = float.MaxValue; var bow = raft.transform.TransformPoint(raft.PainterCleat);
+Bollard best = null; float d = float.MaxValue; var bow = raft.transform.TransformPoint(raft.Gear.PainterCleat);
 foreach (var post in Bollard.All) { float e = (post.Top - bow).magnitude; if (e < d) { d = e; best = post; } }
 var flat = new UnityEngine.Vector3(bow.x - best.Top.x, 0f, bow.z - best.Top.z);
 var shift = new UnityEngine.Vector3(best.Top.x, bow.y, best.Top.z) + flat.normalized * ${line}f - bow;
 var p = raft.Body.position + shift; raft.Body.position = p; raft.transform.position = p; raft.Body.linearVelocity = UnityEngine.Vector3.zero; raft.Body.angularVelocity = UnityEngine.Vector3.zero;
-raft.MakeFast(${untied ? 'null, 0f' : `best, ${line}f`});
+raft.Afloat.MakeFast(${untied ? 'null, 0f' : `best, ${line}f`});
 if (Sailor.Mine != null) Sailor.Mine.TestTake(null, UnityEngine.Vector2.zero);
 return best.Index + " " + (Sailor.Mine != null && Sailor.Mine.boat == raft ? "1" : "0");`)).split(' ');
   await wait(3000);
@@ -40,8 +40,8 @@ double last = -1.0;
 f = () => { if (!UnityEngine.Application.isPlaying || raft == null) { UnityEditor.EditorApplication.update -= f; return; } if (GameClock.Now == last) return; last = GameClock.Now;
   var up = raft.transform.up; var fwd = raft.transform.forward; var side = UnityEngine.Vector3.Cross(UnityEngine.Vector3.up, fwd).normalized;
   float roll = UnityEngine.Mathf.Abs(UnityEngine.Mathf.Asin(UnityEngine.Mathf.Clamp(UnityEngine.Vector3.Dot(up, side), -1f, 1f)) * UnityEngine.Mathf.Rad2Deg);
-  float off = raft.TiedTo != null ? (raft.TiedTo.Top - raft.transform.TransformPoint(raft.PainterCleat)).magnitude : ${untied ? '(new UnityEngine.Vector2(raft.Body.position.x - start.x, raft.Body.position.z - start.z)).magnitude' : '-1f'};
-  rows.Add(new float[] { (float)GameClock.Now, UnityEngine.Vector3.Angle(up, UnityEngine.Vector3.up), roll, off, Sailor.Mine != null && Sailor.Mine.boat == raft ? 1f : 0f, Sea.Instance.Waves.SignificantHeight, Sea.Instance.weather.windStrength }); };
+  float off = raft.Afloat.TiedTo != null ? (raft.Afloat.TiedTo.Top - raft.transform.TransformPoint(raft.Gear.PainterCleat)).magnitude : ${untied ? '(new UnityEngine.Vector2(raft.Body.position.x - start.x, raft.Body.position.z - start.z)).magnitude' : '-1f'};
+  rows.Add(new float[] { (float)GameClock.Now, UnityEngine.Vector3.Angle(up, UnityEngine.Vector3.up), roll, off, Sailor.Mine != null && Sailor.Mine.boat == raft ? 1f : 0f, SeaInScene.Handed.InScene.Waves.SignificantHeight, SeaInScene.Handed.InScene.weather.windStrength }); };
 System.AppDomain.CurrentDomain.SetData("dock.hook", f);
 UnityEditor.EditorApplication.update += f; return 1;`);
   console.log(`the raft ${untied ? `laid untied ${line} m off post ${tied[0]}` : `made fast to post ${tied[0]} on ${line} m of line`}, the sail down, the player ${tied[1] === '1' ? 'aboard, hands empty' : 'NOT aboard'}; the storm skip point's storm forced over the village; the whole game ${times} times as fast`);
@@ -67,7 +67,7 @@ return string.Join(" ", n, (rows[rows.Count - 1][0] - t0).ToString("0", inv), ti
 try {
   await take('dock.mjs');
   await editor.ready();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null' });
   await run();
   await editor.stopPlay();
 } catch (e) {

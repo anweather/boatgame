@@ -1,0 +1,68 @@
+# The people: what makes a body alive (#149)
+
+Code in `Assets/Boat/Scripts/People/`, plain C#; its files in `Assets/Boat/People/`: sixteen models (`.fbx`, `.png`), `Moves/*.bytes`,
+`bodies.txt`, `people.txt`, `parts.txt`, `Crowd/*.bytes` and `Whole/*.bytes` (the same bodies as plain numbers, far and near, by `crowd_shapes.py`). All are written by `docs/design/studies/149-figures/people/making/` (`unity.py`, `ingame.py`), never by
+hand. `Cities/` holds the nine cities' peoples and home's the same way (far shapes, `people.txt`, `bodies.txt`; `city_game.py`), read by nothing in the scene yet: `docs/design/studies/149-nine-peoples/README.md`. How to bring it up in Unity, step by step: `docs/design/studies/149-figures/people/in-the-game.md`.
+
+## As a module (R25)
+
+- **Is:** `Boat.People`: sums only. `PersonMouth` (a mouth from how loud a voice is; `VoiceEar`, `MurmurVoice`), `PersonLife` (breath, sway, blinks,
+  eyes and head), `PersonFace` (the parts of a moment made one face) and `PersonFeelings` (looks eased), `PersonMove` and `MovePlayer` (the 68
+  moves, read and mixed), `PersonPose` (the 53 bones, the two-bone reach), `PersonLaying` (all of it over the game's own pose), `BodySays` (what
+  a body says by itself: the table, and what gives way to what), `PeopleRows` and `PeoplePicked` (people from numbers, and who gets whom); `PersonKin` (a child from both parents); the
+  villages alive, below. Not
+  the body in Unity: that is `../Play/RobotBodyPerson.cs` and `RobotBodyLife.cs`. Not the kneeling: `../Play/LowGrip.cs`.
+- **A module of its own** and not the player's because villagers and hired hands will use it too, and they are not the player's.
+- **Faces:** none; what it needs comes in as arguments. **May reference:** `Boat.World` (for `Seeded`).
+- **Shaders:** none here: a near person is drawn by the game's own lit shader, the crowd by `../City/Game/Shaders/CrowdPerson.shader`. **Tests:** `core/Tests.People/`, held to the Python's numbers in
+  `core/Tests.People/python/` (`making/ingame.py held-moves held-life held-actor held-reach` writes them again). No Unity tests.
+- **Prove a change:** `dotnet test core/Tests.People`, `node tools/work/lint.mjs`; to see it, `making/beside.py` (a film, the Python's and
+  this side by side) and `making/on_the_game.py` (the game's own poses).
+- **Gotchas:** everything is in Unity's axes (left is -x, ahead is +z); the Python's are not (`spot` and `turn` in `ingame.py`). A bone's turn is
+  from the arms-out stance the model is imported in, never from another pose. Ways to look are in radians, x to the person's own left.
+
+## What a move may have
+
+`PersonMove.Owns` says which of six groups it is a move of (hips, legs, trunk, head, each arm). `PersonLaying` then takes away what is not its to
+have: an arm whose hand holds something; the hips and legs of a body that walks, sits, kneels or swims. There the back and head bend by as much
+as the move bends them from standing at ease.
+
+## The villages alive
+
+How it lives, what it costs, and what a builder with Unity does next: `docs/design/studies/149-villages-alive/README.md`.
+
+- **What somebody does** is an **act** (`PersonActs`, a row each: how they sit or stand, what each hand is at, what it holds), laid on a body by
+  `PersonActing` (acts that move the same bones the same way are baked once), its fingers closed by `PersonHands`, its things from `PersonThings`. A new act is a row; look at it with `making/acts_shown.py`.
+- **Who does which, when:** `VillageLife`, from each one's stays and walks. Six-second **beats** shared by a place; a matching gives no two the same act;
+  one of a **circle** speaks and the others look at them. A town with no posts of its own goes by `TownAlive`. `LiveBody` adds the face, the eyes and the greeting.
+- **What is drawn:** `CrowdCost` says whole, baked or plain by distance; `PersonWhole` (two pieces and a hat), `CrowdMesh` (one a build), `CrowdBake`
+  (each act's bones as numbers a shader reads) and `CrowdDrawn` (a row a person). The numbers are held by `CrowdBakeTests` and `HomeVillageAliveTests`.
+- **Gotcha:** seat height is the floor's, not the bone's; an idle arm on a low seat goes through it unless the act `KeepsLow`.
+
+- **On a rolling deck** (#1631): a `LiveNow` with `tipped` set stands by that turn and not by its `turn` alone, and `bends` is its back's lean (near bodies only).
+  `mood` and `feels` lay a feeling over the act's own look (near bodies only), `wet` draws them in dark clothes where the drawer has a wet row (`VillagePeople.GetsWet`).
+  An act's `stride`, `stoops` and `leans` are its gait: whoever walks it divides the metres by `stride` too, or the feet slide.
+  The crossing's acts are rows of their own (`ActsAboard`, hands `HandsAboard`), in `PersonActs.Of` but not in `All`.
+## Making way
+
+Behind `-people-make-way`; the study, its film and what a builder does next: `docs/design/studies/149-make-way/README.md`.
+
+- **`PeopleMakeWay`** is given everybody's place by the clock (`IWayPeople`, `LiveWay` for a `VillageLife`), the players and a frame's time; `Of(i)`
+  says where person i is drawn (`WayAside`). A person's own time runs `behind` the clock when they waited, so the walk, its feet and its turns
+  are the clock's at that second; what they stepped aside is a plain offset. With nobody within 8 m it is exactly the clock's.
+- **Order of a frame:** `Ask` (who is near), `Placed`, `Neighbours`, then each in turn `Notices` (seen, met, a sign), `Goes` (which side, wait, call),
+  `Chosen` (a few ways tried when the wished one runs into something), `Held` (never nearer, never into a wall), `Shown`.
+- **`WaySigns.All`** is the table of signs: a new one is a row, and a case in `WayBody.Lay` if the body does it.
+- **`WayGround`** of the caps and the stilts is a file (`Assets/Resources/Ways/`, made by `make-way grounds` of `core/Islands`: make it again when the
+  town changes); the home village's is made at the start on a worker (`City/Game/TownWayGround`).
+- **Prove a change:** `dotnet test core/Tests.People` (`PeopleMakeWayTests`, `WayBodyTests`), `MakeWayWalksTests` in `core/Tests.Integration.Islands` (500 walks, 30 s);
+  `make-way walks 100 caps` lists what went wrong and when, `make-way one caps <seed> <person>` follows one person through it.
+- **Gotcha:** the clock itself walks some people through each other and through a few things; near a player they part, farther off they do not,
+  but in a village with `-village-weather`: there `NoneThrough.Settle` parts them in the day itself (a bend, a wait, a step aside and back, a seat come to once it is left, 0.5 m between any two), all but a child in a lap.
+  Where the ground is too narrow for that it gives up under half a metre (`Left`, `left`), but where two would touch (`Touches`) it tries again with one of them well sooner or later.
+- **Gotcha:** sliding along a wall can turn a step back toward the player it was held off: `OffThePlayers` has the last word on a step, after `Held`.
+
+## Across machines
+
+Nothing is sent. Every pick (a blink, a wait, a mouth shape) comes from the person's own seed, and what `BodySays` is told each machine sees for
+itself. A new row in its table must be something every machine knows; if only one does, that one has to send it.

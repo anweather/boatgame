@@ -1,0 +1,15 @@
+# B118: the swell's long crests in a breeze, from the raft's height 5 km off the dock, out of the islands' lee, at noon and in the afternoon, wind levels 1 and 3, looking four ways so the swell runs ahead, abeam and astern.
+# node tools/views/views.mjs tools/views/near/b118-swell-views.txt <folder>; python tools/views/swell_seen.py <folder>
+# name  hour  place  yaw  pitch  fov  weather  with  near
+swell-w1-000     12    sea:5000,1.7   0   -4   60   wind=1,humidity=0.3,overcast=0.2   -   -
+swell-w1-090     12    sea:5000,1.7   90   -4   60   wind=1,humidity=0.3,overcast=0.2   -   -
+swell-w1-180     12    sea:5000,1.7   180   -4   60   wind=1,humidity=0.3,overcast=0.2   -   -
+swell-w1-270     12    sea:5000,1.7   270   -4   60   wind=1,humidity=0.3,overcast=0.2   -   -
+swell-w3-000     12    sea:5000,1.7   0   -4   60   wind=3,humidity=0.3,overcast=0.2   -   -
+swell-w3-090     12    sea:5000,1.7   90   -4   60   wind=3,humidity=0.3,overcast=0.2   -   -
+swell-w3-180     12    sea:5000,1.7   180   -4   60   wind=3,humidity=0.3,overcast=0.2   -   -
+swell-w3-270     12    sea:5000,1.7   270   -4   60   wind=3,humidity=0.3,overcast=0.2   -   -
+swell-w2-000-pm  15.5  sea:5000,1.7   0   -4   60   wind=2,humidity=0.3,overcast=0.2   -   -
+swell-w2-090-pm  15.5  sea:5000,1.7   90   -4   60   wind=2,humidity=0.3,overcast=0.2   -   -
+swell-w2-180-pm  15.5  sea:5000,1.7   180   -4   60   wind=2,humidity=0.3,overcast=0.2   -   -
+swell-w2-270-pm  15.5  sea:5000,1.7   270   -4   60   wind=2,humidity=0.3,overcast=0.2   -   -

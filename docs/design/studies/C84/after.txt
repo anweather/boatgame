@@ -1,0 +1,499 @@
+## Mawas (bone, seed 13; places from its market at -303, 148): 223 streets, 12099 m, the market's square and 59 small squares where streets meet; by rank (m): Major 1817 in 15, Minor 3777 in 46, Lane 4348 in 148
+where the streets meet: 40 streets taken off where they ran inside another (627 m), 22 crossings cut in two, 245 ends squared by a stub, 59 laid across square, 46 ends mitred, 59 squares laid, 377 square already, 17 left as they were, the ends in 4 passes (359, 16, 6, 3 laid again)
+  left: Kevak Spine (Major) at -66,-45 onto Hata Road (Major): no clear square way
+  left: Vira Street (Major) at -156,-36 onto Mos Street (Major): no clear square way
+  left: Mos Street (Major) at -162,1 onto Vira Street (Major): no clear square way
+  left: Mos Street (Major) at -161,-39 onto Vira Street (Major): no clear square way
+  left: Worinek Street (Major) at -61,-13 onto Hata Road (Major): no clear square way
+  left: Worinek Street (Major) at -60,-33 onto Hata Road (Major): no clear square way
+  left: Vith Lane (Lane) at 176,-150 onto Motar Lane (Lane): a plot or the water in the way
+  left: Motar Lane (Lane) at 230,-156 onto Kago Street (Minor): no room to mitre them
+  left: Motar Lane (Lane) at 182,-144 onto Vith Lane (Lane): a plot or the water in the way
+  left: Mas Lane (Lane) at -3,-287 onto Hak Lane (Lane): a plot or the water in the way
+  left: Lokimek Street (Minor) at 156,-173 onto Sal Street (Minor): no room to mitre them
+  left: Sal Street (Minor) at 161,-177 onto Lokimek Street (Minor): no room to mitre them
+  left: Toki Street (Minor) at 142,-317 onto Pelo Street (Minor): no room to mitre them
+  left: Pelo Street (Minor) at 143,-323 onto Toki Street (Minor): no room to mitre them
+  left: Peru Street (Minor) at 211,-382 onto Totan Street (Minor): no room to mitre them
+  left: Totan Street (Minor) at 216,-386 onto Peru Street (Minor): no room to mitre them
+  left: Lomu Lane (Lane) at 185,-333 onto Moth Street (Minor): a plot or the water in the way
+  square: at -66,-45, 7.8 m: Kevak Spine (Major) at -66,-45 onto Hata Road (Major): no clear square way
+  square: at -156,-36, 7.7 m: Vira Street (Major) at -156,-36 onto Mos Street (Major): no clear square way
+  square: at -162,1, 7.6 m: Mos Street (Major) at -162,1 onto Vira Street (Major): no clear square way
+  square: at -161,-38, 7.6 m: Mos Street (Major) at -161,-39 onto Vira Street (Major): no clear square way
+  square: at -59,-15, 10.5 m: Worinek Street (Major) at -61,-13 onto Hata Road (Major): no clear square way
+  square: at -60,-33, 7.5 m: Worinek Street (Major) at -60,-33 onto Hata Road (Major): no clear square way
+  square: at 179,-147, 6.9 m: Vith Lane (Lane) at 176,-150 onto Motar Lane (Lane): a plot or the water in the way
+  square: at 230,-158, 6.9 m: Motar Lane (Lane) at 230,-156 onto Kago Street (Minor): no room to mitre them
+  square: at -2,-283, 7.7 m: Mas Lane (Lane) at -3,-287 onto Hak Lane (Lane): a plot or the water in the way
+  square: at 160,-174, 9.5 m: Lokimek Street (Minor) at 156,-173 onto Sal Street (Minor): no room to mitre them
+  square: at 141,-320, 9.5 m: Toki Street (Minor) at 142,-317 onto Pelo Street (Minor): no room to mitre them
+  square: at 215,-382, 9.5 m: Peru Street (Minor) at 211,-382 onto Totan Street (Minor): no room to mitre them
+  square: at 187,-331, 8.3 m: Lomu Lane (Lane) at 185,-333 onto Moth Street (Minor): a plot or the water in the way
+  square: at -270,-232, 3.9 m: Sadul Lane (Lane) ends on Mora Lane (Lane) at 58 degrees
+  square: at 18,-268, 5.5 m: Samu Lane (Lane) ends on San Lane (Lane) at 37 degrees
+  square: at -34,-23, 13.5 m: Kevak Spine (Major) crosses Hata Road (Major) at 76 degrees
+  square: at -43,-76, 7.5 m: Zen Rib (Minor) crosses Mowal Lane (Lane) at 52 degrees
+  square: at 358,-203, 5.5 m: Kesen Lane (Lane) crosses Takir Lane (Lane) at 22 degrees
+  square: at 351,-346, 5.5 m: Saral Lane (Lane) crosses Perir Lane (Lane) at 72 degrees
+  square: at -90,8, 8.5 m: Loholon Street (Major) ends 1.0 m short
+  square: at -78,13, 9.5 m: Riwalith Street (Major) ends 2.0 m short
+  square: at 267,-420, 3.6 m: 4.3 m2 of two streets on one another
+  square: at 242,-389, 1.5 m: 0.3 m2 of two streets on one another
+  square: at 445,-331, 2.7 m: 2.0 m2 of two streets on one another
+  square: at 304,-319, 1.5 m: 0.3 m2 of two streets on one another
+  square: at 405,-240, 4.2 m: 11.0 m2 of two streets on one another
+  square: at 407,-236, 4.2 m: 11.0 m2 of two streets on one another
+  square: at 486,-234, 3.4 m: 4.3 m2 of two streets on one another
+  square: at -32,-220, 1.5 m: 0.3 m2 of two streets on one another
+  square: at 30,-150, 3.9 m: 9.5 m2 of two streets on one another
+  square: at 150,-149, 2.4 m: 1.3 m2 of two streets on one another
+  square: at 91,-149, 2.7 m: 2.0 m2 of two streets on one another
+  square: at 235,-126, 1.9 m: 0.5 m2 of two streets on one another
+  square: at -7,-123, 2.0 m: 0.8 m2 of two streets on one another
+  square: at -60,-57, 1.5 m: 0.3 m2 of two streets on one another
+  square: at -57,-43, 4.8 m: 13.0 m2 of two streets on one another
+  square: at -51,-36, 3.7 m: 5.0 m2 of two streets on one another
+  square: at -3,-33, 5.8 m: 17.3 m2 of two streets on one another
+  square: at -51,-31, 4.4 m: 8.3 m2 of two streets on one another
+  square: at -161,-29, 4.2 m: 6.0 m2 of two streets on one another
+  square: at -43,-22, 4.0 m: 3.8 m2 of two streets on one another
+  square: at -27,-21, 5.9 m: 13.3 m2 of two streets on one another
+  square: at -32,-16, 6.0 m: 20.3 m2 of two streets on one another
+  square: at -39,-15, 4.5 m: 10.3 m2 of two streets on one another
+  square: at -43,-13, 4.7 m: 7.3 m2 of two streets on one another
+  square: at -160,-24, 4.4 m: 16.0 m2 of two streets on one another
+  square: at -159,-20, 4.7 m: 14.3 m2 of two streets on one another
+  square: at -159,-11, 4.7 m: 15.8 m2 of two streets on one another
+  square: at -61,-25, 2.1 m: 1.0 m2 of two streets on one another
+  square: at -58,-25, 2.4 m: 1.5 m2 of two streets on one another
+  square: at 26,-19, 4.4 m: 9.8 m2 of two streets on one another
+  square: at -121,-18, 1.5 m: 0.3 m2 of two streets on one another
+  square: at -118,-17, 1.5 m: 0.3 m2 of two streets on one another
+  square: at -112,-13, 2.8 m: 1.3 m2 of two streets on one another
+  square: at -138,55, 2.5 m: 1.3 m2 of two streets on one another
+  square: at -135,52, 9.3 m: Kekir Street (Major) ends 1.8 m short
+  square: at -116,-16, 9.8 m: Kekir Street (Major) ends 2.3 m short
+  square: at 304,-323, 6.8 m: Loneth Street (Minor) ends 1.3 m short
+  square: at -31,-222, 4.8 m: Hata Road (Lane) ends 1.3 m short
+overlapping street area outside the market: 0 m2 (with the market 0 m2; the island's own paths on one another, kept as they are, 9 m2)
+meetings: 404 (399 an end on a street, 5 crossings); slivers under 60 degrees with no square: 0; gaps: 0
+| rank | laid (m) | seen across its middle, the middle (m) | the 95th in a hundred (m) | metres |
+|---|---|---|---|---|
+| Major | 12.0 | 11.8 | 41.8 | 1817 |
+| Minor | 8.0 | 7.8 | 38.0 | 3777 |
+| Lane | 4.0 | 3.8 | 17.5 | 4348 |
+## Perinen (bone, seed 3; places from its market at -181, -507): 454 streets, 17809 m, the market's square and 84 small squares where streets meet; by rank (m): Major 1666 in 15, Minor 7734 in 79, Lane 5697 in 351
+where the streets meet: 1225 streets taken off where they ran inside another (70511 m), 94 crossings cut in two, 452 ends squared by a stub, 96 laid across square, 83 ends mitred, 84 squares laid, 740 square already, 86 left as they were, the ends in 4 passes (616, 56, 7, 2 laid again)
+  left: Zerirus Lane (Major) at -32,-60 onto Ratal Street (Major): no clear square way
+  left: Zerirus Lane (Major) at -25,-46 onto Vili Street (Major): no clear square way
+  left: Zerirus Lane (Major) at -32,-62 onto Ratal Street (Major): no clear square way
+  left: Zerirus Lane (Major) at -23,-46 onto Zerirus Lane (Major): no clear square way
+  left: Ratal Street (Major) at -32,-61 onto Zerirus Lane (Major): no clear square way
+  left: Ratal Street (Major) at -25,-48 onto Zerirus Lane (Major): no clear square way
+  left: Sus Cross (Major) at -46,-41 onto Sus Cross (Major): no room to mitre them
+  left: Suk Street (Major) at -30,-43 onto Raris Street (Major): no clear square way
+  left: Raris Street (Major) at -30,-43 onto Suk Street (Major): no clear square way
+  left: Womul Rib (Lane) at 281,-6 onto Womul Rib (Minor): no clear square way
+  left: Sarith Rib (Lane) at 179,-137 onto Hamen Rib (Minor): a plot or the water in the way
+  left: Perul Rib (Lane) at 142,186 onto Loduth Street (Major): no clear square way
+  left: Perul Rib (Lane) at 139,180 onto Loduth Street (Major): no clear square way
+  left: Perul Rib (Lane) at 180,153 onto Satan Rib (Minor): no clear square way
+  left: Vimeth Lane (Lane) at -65,-18 onto Vimeth Lane (Lane): no clear square way
+  left: Vimeth Lane (Lane) at -69,-25 onto Vimeth Lane (Lane): no clear square way
+  left: Fago Lane (Lane) at 211,149 onto Perul Rib (Minor): no clear square way
+  left: Pel Lane (Lane) at 210,11 onto Pel Lane (Lane): no clear square way
+  left: Pel Lane (Lane) at 215,8 onto Pel Lane (Lane): no clear square way
+  left: Sus Cross (Lane) at 246,139 onto Sus Cross (Major): no clear square way
+  left: Sus Cross (Lane) at 251,136 onto Sus Cross (Lane): no clear square way
+  left: Lolok Lane (Lane) at 148,213 onto Lodulik Street (Minor): a plot or the water in the way
+  left: Sus Cross (Lane) at 259,143 onto Sus Cross (Major): no clear square way
+  left: Kevamer Rib (Lane) at -74,62 onto Kevamer Rib (Lane): no clear square way
+  left: Sunoth Rib (Lane) at -164,95 onto Sunoth Rib (Minor): no clear square way
+  left: Sunoth Rib (Lane) at -172,103 onto Sunoth Rib (Minor): no clear square way
+  left: Rita Rib (Lane) at -185,116 onto Rita Rib (Lane): no clear square way
+  left: Rita Rib (Lane) at -190,120 onto Rita Rib (Lane): no clear square way
+  left: Wolol Rib (Minor) at 191,51 onto Womul Rib (Minor): no clear square way
+  left: Vimeth Lane (Lane) at -65,-18 onto Vimeth Lane (Lane): no clear square way
+  left: Vimeth Lane (Lane) at -69,-25 onto Vimeth Lane (Lane): no clear square way
+  left: Pel Lane (Lane) at 210,11 onto Pel Lane (Lane): no clear square way
+  left: Pel Lane (Lane) at 215,8 onto Pel Lane (Lane): no clear square way
+  left: Sus Cross (Lane) at 246,139 onto Sus Cross (Major): no clear square way
+  left: Sus Cross (Lane) at 251,136 onto Sus Cross (Lane): no clear square way
+  left: Sus Cross (Lane) at 259,143 onto Sus Cross (Major): no clear square way
+  left: Rita Rib (Lane) at -185,116 onto Rita Rib (Lane): no clear square way
+  left: Rita Rib (Lane) at -190,120 onto Rita Rib (Lane): no clear square way
+  left: Wolol Rib (Lane) at 260,10 onto Womul Rib (Minor): no clear square way
+  left: Wolol Rib (Lane) at 262,14 onto Womul Rib (Minor): no clear square way
+  left: Vimeth Lane (Lane) at -65,-18 onto Vimeth Lane (Lane): no clear square way
+  left: Vimeth Lane (Lane) at -69,-25 onto Vimeth Lane (Lane): no clear square way
+  left: Pel Lane (Lane) at 210,11 onto Pel Lane (Lane): no clear square way
+  left: Pel Lane (Lane) at 215,8 onto Pel Lane (Lane): no clear square way
+  left: Sus Cross (Lane) at 246,139 onto Sus Cross (Major): no clear square way
+  left: Sus Cross (Lane) at 251,136 onto Sus Cross (Lane): no clear square way
+  left: Sus Cross (Lane) at 259,143 onto Sus Cross (Major): no clear square way
+  left: Rita Rib (Lane) at -185,116 onto Rita Rib (Lane): no clear square way
+  left: Rita Rib (Lane) at -190,120 onto Rita Rib (Lane): no clear square way
+  left: Sutath Lane (Lane) at 267,2 onto Womul Rib (Minor): no clear square way
+  left: Wolol Rib (Lane) at 246,20 onto Womul Rib (Minor): no clear square way
+  left: Wos Rib (Lane) at 240,46 onto Wos Rib (Minor): no clear square way
+  left: Pos Rib (Lane) at 222,77 onto Lon Rib (Minor): no clear square way
+  left: Vimeth Lane (Lane) at -65,-18 onto Vimeth Lane (Lane): no clear square way
+  left: Vimeth Lane (Lane) at -69,-25 onto Vimeth Lane (Lane): no clear square way
+  left: Pel Lane (Lane) at 210,11 onto Pel Lane (Lane): no clear square way
+  left: Pel Lane (Lane) at 215,8 onto Pel Lane (Lane): no clear square way
+  left: Sus Cross (Lane) at 246,139 onto Sus Cross (Major): no clear square way
+  left: Sus Cross (Lane) at 251,136 onto Sus Cross (Lane): no clear square way
+  left: Sus Cross (Lane) at 259,143 onto Sus Cross (Major): no clear square way
+  left: Rita Rib (Lane) at -185,116 onto Rita Rib (Lane): no clear square way
+  left: Rita Rib (Lane) at -190,120 onto Rita Rib (Lane): no clear square way
+  left: Wolol Rib (Lane) at 271,6 onto Womul Rib (Minor): no clear square way
+  left: Vimeth Lane (Lane) at -65,-18 onto Vimeth Lane (Lane): no clear square way
+  left: Vimeth Lane (Lane) at -69,-25 onto Vimeth Lane (Lane): no clear square way
+  left: Pel Lane (Lane) at 210,11 onto Pel Lane (Lane): no clear square way
+  left: Pel Lane (Lane) at 215,8 onto Pel Lane (Lane): no clear square way
+  left: Sus Cross (Lane) at 246,139 onto Sus Cross (Major): no clear square way
+  left: Sus Cross (Lane) at 251,136 onto Sus Cross (Lane): no clear square way
+  left: Sus Cross (Lane) at 259,143 onto Sus Cross (Major): no clear square way
+  left: Rita Rib (Lane) at -185,116 onto Rita Rib (Lane): no clear square way
+  left: Rita Rib (Lane) at -190,120 onto Rita Rib (Lane): no clear square way
+  left: Vimeth Lane (Lane) at -65,-18 onto Vimeth Lane (Lane): no clear square way
+  left: Vimeth Lane (Lane) at -69,-25 onto Vimeth Lane (Lane): no clear square way
+  left: Pel Lane (Lane) at 210,11 onto Pel Lane (Lane): no clear square way
+  left: Pel Lane (Lane) at 215,8 onto Pel Lane (Lane): no clear square way
+  left: Sus Cross (Lane) at 246,139 onto Sus Cross (Major): no clear square way
+  left: Sus Cross (Lane) at 251,136 onto Sus Cross (Lane): no clear square way
+  left: Sus Cross (Lane) at 259,143 onto Sus Cross (Major): no clear square way
+  left: Rita Rib (Lane) at -185,116 onto Rita Rib (Lane): no clear square way
+  left: Rita Rib (Lane) at -190,120 onto Rita Rib (Lane): no clear square way
+  left: Lon Rib (Lane) at 236,62 onto Lon Rib (Minor): no clear square way
+  left: Womul Rib (Lane) at 287,-16 onto Morak Rib (Minor): no clear square way
+  left: Womul Rib (Lane) at 289,-13 onto Womul Rib (Minor): no clear square way
+  left: Pos Rib (Lane) at 238,66 onto Lon Rib (Minor): no clear square way
+  left: Perul Rib (Lane) at 104,221 onto Fava Lane (Lane): no clear square way
+  square: at -32,-60, 7.5 m: Zerirus Lane (Major) at -32,-60 onto Ratal Street (Major): no clear square way
+  square: at -25,-46, 7.5 m: Zerirus Lane (Major) at -25,-46 onto Vili Street (Major): no clear square way
+  square: at -45,-40, 8.4 m: Sus Cross (Major) at -46,-41 onto Sus Cross (Major): no room to mitre them
+  square: at -30,-43, 7.5 m: Suk Street (Major) at -30,-43 onto Raris Street (Major): no clear square way
+  square: at 281,-6, 5.5 m: Womul Rib (Lane) at 281,-6 onto Womul Rib (Minor): no clear square way
+  square: at 179,-137, 5.5 m: Sarith Rib (Lane) at 179,-137 onto Hamen Rib (Minor): a plot or the water in the way
+  square: at 142,186, 7.5 m: Perul Rib (Lane) at 142,186 onto Loduth Street (Major): no clear square way
+  square: at 139,180, 7.5 m: Perul Rib (Lane) at 139,180 onto Loduth Street (Major): no clear square way
+  square: at 180,153, 5.5 m: Perul Rib (Lane) at 180,153 onto Satan Rib (Minor): no clear square way
+  square: at -65,-18, 3.5 m: Vimeth Lane (Lane) at -65,-18 onto Vimeth Lane (Lane): no clear square way
+  square: at -69,-25, 3.5 m: Vimeth Lane (Lane) at -69,-25 onto Vimeth Lane (Lane): no clear square way
+  square: at 211,149, 5.5 m: Fago Lane (Lane) at 211,149 onto Perul Rib (Minor): no clear square way
+  square: at 210,11, 3.5 m: Pel Lane (Lane) at 210,11 onto Pel Lane (Lane): no clear square way
+  square: at 215,8, 3.5 m: Pel Lane (Lane) at 215,8 onto Pel Lane (Lane): no clear square way
+  square: at 246,139, 7.5 m: Sus Cross (Lane) at 246,139 onto Sus Cross (Major): no clear square way
+  square: at 148,218, 10.1 m: Lolok Lane (Lane) at 148,213 onto Lodulik Street (Minor): a plot or the water in the way
+  square: at 257,143, 9.6 m: Sus Cross (Lane) at 259,143 onto Sus Cross (Major): no clear square way
+  square: at -75,61, 4.3 m: Kevamer Rib (Lane) at -74,62 onto Kevamer Rib (Lane): no clear square way
+  square: at -164,95, 5.7 m: Sunoth Rib (Lane) at -164,95 onto Sunoth Rib (Minor): no clear square way
+  square: at -171,102, 6.9 m: Sunoth Rib (Lane) at -172,103 onto Sunoth Rib (Minor): no clear square way
+  square: at -185,116, 3.5 m: Rita Rib (Lane) at -185,116 onto Rita Rib (Lane): no clear square way
+  square: at -190,120, 3.5 m: Rita Rib (Lane) at -190,120 onto Rita Rib (Lane): no clear square way
+  square: at 191,51, 5.6 m: Wolol Rib (Minor) at 191,51 onto Womul Rib (Minor): no clear square way
+  square: at 260,10, 5.5 m: Wolol Rib (Lane) at 260,10 onto Womul Rib (Minor): no clear square way
+  square: at 267,2, 5.5 m: Sutath Lane (Lane) at 267,2 onto Womul Rib (Minor): no clear square way
+  square: at 246,20, 5.5 m: Wolol Rib (Lane) at 246,20 onto Womul Rib (Minor): no clear square way
+  square: at 240,46, 5.5 m: Wos Rib (Lane) at 240,46 onto Wos Rib (Minor): no clear square way
+  square: at 222,77, 5.5 m: Pos Rib (Lane) at 222,77 onto Lon Rib (Minor): no clear square way
+  square: at 236,62, 5.5 m: Lon Rib (Lane) at 236,62 onto Lon Rib (Minor): no clear square way
+  square: at 287,-16, 5.5 m: Womul Rib (Lane) at 287,-16 onto Morak Rib (Minor): no clear square way
+  square: at 104,221, 3.5 m: Perul Rib (Lane) at 104,221 onto Fava Lane (Lane): no clear square way
+  square: at -204,216, 9.5 m: Tasedu Lane (Lane) ends on Ril Road (Major) at 57 degrees
+  square: at -542,290, 3.9 m: Nen Lane (Lane) crosses Fatalin Lane (Lane) at 11 degrees
+  square: at 93,-247, 6.7 m: Pen Lane (Lane) crosses Tanor Rib (Minor) at 82 degrees
+  square: at 72,-236, 6.7 m: Pen Lane (Lane) crosses Pemuk Rib (Minor) at 73 degrees
+  square: at 55,-216, 6.7 m: Pen Lane (Lane) crosses Togorus Rib (Minor) at 62 degrees
+  square: at 47,-196, 6.7 m: Pen Lane (Lane) crosses Rath Rib (Minor) at 57 degrees
+  square: at 35,-171, 6.7 m: Pen Lane (Lane) crosses Por Rib (Minor) at 77 degrees
+  square: at 142,52, 7.5 m: Morak Rib (Minor) crosses Rinok Lane (Lane) at 49 degrees
+  square: at -67,-21, 5.5 m: Vimeth Lane (Lane) crosses Vimeth Lane (Lane) at 68 degrees
+  square: at -79,62, 5.5 m: Kevamer Rib (Lane) crosses Kevamer Rib (Lane) at 46 degrees
+  square: at 231,95, 5.5 m: Pes Lane (Lane) crosses Rinok Lane (Lane) at 82 degrees
+  square: at 239,75, 5.5 m: Har Lane (Lane) crosses Pos Rib (Lane) at 38 degrees
+  square: at 106,-264, 8.0 m: Raripas Rib (Minor) ends 2.5 m short
+  square: at 274,83, 6.8 m: Satan Rib (Minor) ends 1.3 m short
+  square: at -87,25, 4.5 m: Ril Road (Lane) ends 1.0 m short
+  square: at 278,-11, 9.5 m: Womul Rib (Lane) ends 6.0 m short
+  square: at 230,160, 4.5 m: Penes Lane (Lane) ends 1.0 m short
+  square: at -225,4, 5.5 m: Fawa Rib (Lane) ends 2.0 m short
+  square: at 145,-270, 1.5 m: 0.3 m2 of two streets on one another
+  square: at 53,-98, 4.4 m: 11.5 m2 of two streets on one another
+  square: at -23,-56, 2.1 m: 1.3 m2 of two streets on one another
+  square: at 93,-43, 3.4 m: 2.0 m2 of two streets on one another
+  square: at 97,-44, 1.5 m: 0.3 m2 of two streets on one another
+  square: at 278,-39, 1.5 m: 0.3 m2 of two streets on one another
+  square: at -36,-39, 1.5 m: 0.3 m2 of two streets on one another
+  square: at -36,-36, 3.5 m: 5.0 m2 of two streets on one another
+  square: at -21,-34, 4.7 m: 18.5 m2 of two streets on one another
+  square: at -19,-30, 5.8 m: 18.0 m2 of two streets on one another
+  square: at -30,-34, 4.8 m: 11.5 m2 of two streets on one another
+  square: at -25,-26, 7.1 m: 26.3 m2 of two streets on one another
+  square: at -28,-20, 6.4 m: 30.3 m2 of two streets on one another
+  square: at 279,-28, 1.9 m: 0.8 m2 of two streets on one another
+  square: at -237,-15, 4.7 m: 21.0 m2 of two streets on one another
+  square: at 25,-17, 1.8 m: 0.5 m2 of two streets on one another
+  square: at -257,-15, 1.5 m: 0.3 m2 of two streets on one another
+  square: at 239,-6, 3.3 m: 4.0 m2 of two streets on one another
+  square: at -257,14, 4.0 m: 10.3 m2 of two streets on one another
+  square: at -19,26, 5.3 m: 19.0 m2 of two streets on one another
+  square: at 261,32, 2.3 m: 1.3 m2 of two streets on one another
+  square: at 192,44, 4.7 m: 14.3 m2 of two streets on one another
+  square: at -163,66, 1.9 m: 0.5 m2 of two streets on one another
+  square: at 272,73, 2.1 m: 1.3 m2 of two streets on one another
+  square: at 219,94, 1.5 m: 0.3 m2 of two streets on one another
+  square: at 237,124, 1.9 m: 0.8 m2 of two streets on one another
+  square: at 206,146, 2.1 m: 0.8 m2 of two streets on one another
+  square: at 154,170, 1.5 m: 0.3 m2 of two streets on one another
+  square: at 127,200, 1.5 m: 0.3 m2 of two streets on one another
+  square: at 187,220, 1.8 m: 0.5 m2 of two streets on one another
+  square: at 126,228, 2.0 m: 0.8 m2 of two streets on one another
+  square: at 147,233, 3.1 m: 2.8 m2 of two streets on one another
+  square: at -161,65, 7.5 m: Hasek Rib (Minor) ends 2.0 m short
+  square: at 146,-269, 4.8 m: Pen Lane (Lane) ends 1.3 m short
+  square: at 218,95, 5.0 m: Rinok Lane (Lane) ends 1.5 m short
+overlapping street area outside the market: 0 m2 (with the market 0 m2; the island's own paths on one another, kept as they are, 12 m2)
+meetings: 954 (842 an end on a street, 112 crossings); slivers under 60 degrees with no square: 0; gaps: 0
+| rank | laid (m) | seen across its middle, the middle (m) | the 95th in a hundred (m) | metres |
+|---|---|---|---|---|
+| Major | 12.0 | 12.0 | 56.0 | 1666 |
+| Minor | 8.0 | 7.8 | 30.3 | 7734 |
+| Lane | 4.0 | 3.8 | 21.8 | 5697 |
+## Woval (bone, seed 9; places from its market at 110, 71): 283 streets, 13099 m, the market's square and 62 small squares where streets meet; by rank (m): Major 1670 in 9, Minor 6731 in 76, Lane 2763 in 187
+where the streets meet: 19 streets taken off where they ran inside another (443 m), 36 crossings cut in two, 369 ends squared by a stub, 63 laid across square, 50 ends mitred, 62 squares laid, 505 square already, 12 left as they were, the ends in 3 passes (469, 39, 0 laid again)
+  left: Neth Rib (Minor) at 229,-191 onto Vilogor Rib (Lane): a plot or the water in the way
+  left: Kalos Rib (Minor) at -32,88 onto Kalos Rib (Lane): a plot or the water in the way
+  left: Won Rib (Lane) at 16,-281 onto Won Rib (Minor): no clear square way
+  left: Kagok Lane (Lane) at 34,-82 onto Fahoth Rib (Minor): a plot or the water in the way
+  left: Kalo Rib (Lane) at 140,-137 onto Rik Rib (Minor): a plot or the water in the way
+  left: Ranorar Rib (Lane) at -122,-197 onto Ranorar Rib (Minor): no clear square way
+  left: Vilogor Rib (Lane) at 211,-181 onto Vilogor Rib (Minor): a plot or the water in the way
+  left: Won Rib (Lane) at 5,-264 onto Won Rib (Minor): no clear square way
+  left: Sahoth Rib (Lane) at -59,-231 onto Sahoth Rib (Minor): no clear square way
+  left: Rath Rib (Lane) at -85,-220 onto Nedus Rib (Minor): no clear square way
+  left: Sahoth Rib (Lane) at -53,-239 onto Sahoth Rib (Minor): no clear square way
+  left: Woripak Rib (Lane) at -148,-200 onto Woripak Rib (Minor): no clear square way
+  square: at 228,-186, 10.8 m: Neth Rib (Minor) at 229,-191 onto Vilogor Rib (Lane): a plot or the water in the way
+  square: at -34,84, 10.0 m: Kalos Rib (Minor) at -32,88 onto Kalos Rib (Lane): a plot or the water in the way
+  square: at 16,-281, 5.5 m: Won Rib (Lane) at 16,-281 onto Won Rib (Minor): no clear square way
+  square: at 34,-82, 5.5 m: Kagok Lane (Lane) at 34,-82 onto Fahoth Rib (Minor): a plot or the water in the way
+  square: at 140,-137, 5.7 m: Kalo Rib (Lane) at 140,-137 onto Rik Rib (Minor): a plot or the water in the way
+  square: at -122,-197, 5.5 m: Ranorar Rib (Lane) at -122,-197 onto Ranorar Rib (Minor): no clear square way
+  square: at 211,-181, 5.5 m: Vilogor Rib (Lane) at 211,-181 onto Vilogor Rib (Minor): a plot or the water in the way
+  square: at 5,-264, 5.5 m: Won Rib (Lane) at 5,-264 onto Won Rib (Minor): no clear square way
+  square: at -59,-231, 5.5 m: Sahoth Rib (Lane) at -59,-231 onto Sahoth Rib (Minor): no clear square way
+  square: at -85,-220, 5.5 m: Rath Rib (Lane) at -85,-220 onto Nedus Rib (Minor): no clear square way
+  square: at -53,-239, 5.5 m: Sahoth Rib (Lane) at -53,-239 onto Sahoth Rib (Minor): no clear square way
+  square: at -148,-200, 5.5 m: Woripak Rib (Lane) at -148,-200 onto Woripak Rib (Minor): no clear square way
+  square: at -295,-158, 3.9 m: Niki Lane (Lane) ends on Risek Lane (Lane) at 4 degrees
+  square: at -94,-341, 8.7 m: Toral Lane (Lane) ends on Rasenor Street (Major) at 41 degrees
+  square: at -42,-155, 7.5 m: Won Rib (Lane) ends on Todulor Rib (Minor) at 40 degrees
+  square: at -87,-190, 7.5 m: Sahoth Rib (Lane) ends on Sahoth Rib (Minor) at 58 degrees
+  square: at -336,-160, 3.9 m: Risek Lane (Lane) crosses Taran Lane (Lane) at 35 degrees
+  square: at -340,-163, 3.9 m: Risek Lane (Lane) crosses Taran Lane (Lane) at 34 degrees
+  square: at -266,-210, 3.9 m: Risek Lane (Lane) crosses Niki Lane (Lane) at 24 degrees
+  square: at 242,-130, 8.7 m: Mone Lane (Lane) crosses Ral Spine (Major) at 78 degrees
+  square: at 253,-81, 6.7 m: Mone Lane (Lane) crosses Mono Rib (Minor) at 60 degrees
+  square: at 237,-61, 6.7 m: Mone Lane (Lane) crosses Vita Rib (Minor) at 80 degrees
+  square: at 217,-49, 6.7 m: Mone Lane (Lane) crosses Wokil Rib (Minor) at 85 degrees
+  square: at 198,-36, 6.7 m: Mone Lane (Lane) crosses Rawa Rib (Minor) at 59 degrees
+  square: at 176,-25, 6.7 m: Mone Lane (Lane) crosses Nelor Rib (Minor) at 57 degrees
+  square: at 155,-14, 6.7 m: Mone Lane (Lane) crosses Zene Rib (Minor) at 57 degrees
+  square: at 88,15, 6.7 m: Mone Lane (Lane) crosses Nel Rib (Minor) at 65 degrees
+  square: at 165,-140, 7.5 m: Popan Rib (Minor) crosses Tapan Lane (Lane) at 86 degrees
+  square: at 134,-218, 7.5 m: Molisek Rib (Minor) crosses Logor Lane (Lane) at 89 degrees
+  square: at 255,-101, 6.5 m: Zemunel Rib (Minor) ends 1.0 m short
+  square: at 139,-5, 6.5 m: Suli Rib (Minor) ends 1.0 m short
+  square: at -81,-229, 10.3 m: Rath Rib (Minor) ends 4.8 m short
+  square: at 103,-267, 3.1 m: 2.0 m2 of two streets on one another
+  square: at -47,-247, 4.2 m: 12.8 m2 of two streets on one another
+  square: at 157,-241, 3.4 m: 3.0 m2 of two streets on one another
+  square: at -133,-203, 4.2 m: 11.8 m2 of two streets on one another
+  square: at 191,-195, 3.6 m: 4.8 m2 of two streets on one another
+  square: at -117,-196, 1.5 m: 0.3 m2 of two streets on one another
+  square: at -32,-120, 2.0 m: 1.0 m2 of two streets on one another
+  square: at 278,-83, 4.2 m: 11.0 m2 of two streets on one another
+  square: at 280,-54, 1.5 m: 0.3 m2 of two streets on one another
+  square: at 283,-53, 3.4 m: 4.8 m2 of two streets on one another
+  square: at -17,-45, 4.5 m: 4.3 m2 of two streets on one another
+  square: at -16,-40, 4.1 m: 8.3 m2 of two streets on one another
+  square: at -14,-35, 4.6 m: 13.5 m2 of two streets on one another
+  square: at -12,-31, 4.7 m: 15.0 m2 of two streets on one another
+  square: at 274,-42, 1.5 m: 0.3 m2 of two streets on one another
+  square: at -19,-24, 2.3 m: 1.5 m2 of two streets on one another
+  square: at 231,-21, 3.5 m: 5.0 m2 of two streets on one another
+  square: at 30,-9, 2.1 m: 0.8 m2 of two streets on one another
+  square: at -30,11, 3.4 m: 6.3 m2 of two streets on one another
+  square: at -85,22, 2.3 m: 1.0 m2 of two streets on one another
+  square: at 146,26, 4.5 m: 16.3 m2 of two streets on one another
+  square: at 9,30, 1.9 m: 0.8 m2 of two streets on one another
+  square: at -1,30, 2.0 m: 0.8 m2 of two streets on one another
+  square: at 126,36, 4.4 m: 10.8 m2 of two streets on one another
+  square: at -147,37, 1.5 m: 0.3 m2 of two streets on one another
+  square: at 7,45, 2.6 m: 2.0 m2 of two streets on one another
+  square: at 25,45, 1.8 m: 0.5 m2 of two streets on one another
+  square: at -118,152, 3.7 m: 5.3 m2 of two streets on one another
+  square: at 20,45, 9.3 m: Lok Cross (Major) ends 1.8 m short
+  square: at -151,38, 6.8 m: Sahoth Rib (Minor) ends 1.3 m short
+overlapping street area outside the market: 0 m2 (with the market 0 m2; the island's own paths on one another, kept as they are, 131 m2)
+meetings: 545 (532 an end on a street, 13 crossings); slivers under 60 degrees with no square: 0; gaps: 0
+| rank | laid (m) | seen across its middle, the middle (m) | the 95th in a hundred (m) | metres |
+|---|---|---|---|---|
+| Major | 12.0 | 12.0 | 63.5 | 1670 |
+| Minor | 8.0 | 7.8 | 29.8 | 6731 |
+| Lane | 4.0 | 3.8 | 9.3 | 2763 |
+## Nelo (bone, seed 15; places from its market at 113, -715): 283 streets, 12478 m, the market's square and 102 small squares where streets meet; by rank (m): Major 1745 in 22, Minor 4438 in 69, Lane 3006 in 182
+where the streets meet: 138 streets taken off where they ran inside another (7172 m), 89 crossings cut in two, 237 ends squared by a stub, 106 laid across square, 77 ends mitred, 102 squares laid, 460 square already, 41 left as they were, the ends in 4 passes (383, 55, 19, 16 laid again)
+  left: Sak Spine (Major) at -19,-44 onto Mova Street (Major): no clear square way
+  left: Fath Street (Major) at -18,230 onto Nipak Street (Major): no clear square way
+  left: Sath Street (Major) at 43,-68 onto Pedur Street (Major): no clear square way
+  left: Nirun Street (Major) at 16,-52 onto Mova Street (Major): no clear square way
+  left: Lor Lane (Major) at 74,-40 onto Nino Cross (Major): no clear square way
+  left: Nino Cross (Major) at 65,-36 onto Nino Cross (Major): no clear square way
+  left: Nino Cross (Major) at 56,-39 onto Wori Street (Major): no clear square way
+  left: Nino Cross (Major) at 55,-30 onto Wori Street (Major): no clear square way
+  left: Woki Street (Major) at 33,-69 onto Sath Street (Major): no clear square way
+  left: Woki Street (Major) at 25,-57 onto Nirun Street (Major): no clear square way
+  left: Wori Street (Major) at 45,-45 onto Pedur Street (Major): no clear square way
+  left: Wori Street (Major) at 50,-28 onto Nino Cross (Major): no clear square way
+  left: Kepak Lane (Lane) at -22,62 onto Raval Rib (Minor): a plot or the water in the way
+  left: Sul Rib (Major) at -13,235 onto Sul Rib (Major): no clear square way
+  left: Sul Rib (Major) at -12,232 onto Sul Rib (Major): no clear square way
+  left: Sul Rib (Major) at -13,234 onto Vith Street (Major): no clear square way
+  left: Sul Rib (Major) at -11,219 onto Fath Street (Major): no clear square way
+  left: Vith Street (Major) at -14,234 onto Nipak Street (Major): no clear square way
+  left: Vith Street (Major) at -10,207 onto Fath Street (Major): no clear square way
+  left: Nipak Street (Major) at -14,234 onto Vith Street (Major): no clear square way
+  left: Nipak Street (Major) at -10,195 onto Fath Street (Major): no clear square way
+  left: Lor Lane (Major) at 77,-62 onto Lor Lane (Major): no clear square way
+  left: Marurin Lane (Lane) at 67,-41 onto Nino Cross (Major): no clear square way
+  left: Pedur Street (Lane) at 40,-44 onto Pedur Street (Major): no clear square way
+  left: Pedur Street (Lane) at 51,-49 onto Pedur Street (Major): no clear square way
+  left: Sak Spine (Lane) at 4,37 onto Fath Street (Major): no clear square way
+  left: Sak Spine (Lane) at -3,39 onto Fath Street (Major): no clear square way
+  left: Tavan Lane (Lane) at 132,247 onto Tavan Lane (Lane): no clear square way
+  left: Mowatak Lane (Lane) at -248,44 onto Karath Rib (Minor): no clear square way
+  left: Nino Cross (Lane) at -251,103 onto Nino Cross (Major): no clear square way
+  left: Nino Cross (Lane) at -254,101 onto Nino Cross (Major): no clear square way
+  left: Nes Street (Lane) at -2,261 onto Nes Street (Major): no room to mitre them
+  left: Nes Street (Lane) at -15,258 onto Nes Street (Major): no clear square way
+  left: Karuwath Lane (Lane) at 32,59 onto Sak Spine (Major): no clear square way
+  left: Karath Rib (Lane) at -229,50 onto Nelo Rib (Minor): no clear square way
+  left: Lodu Rib (Lane) at -207,106 onto Lodu Rib (Minor): no clear square way
+  left: Mos Lane (Lane) at 34,-28 onto Pedur Street (Major): a plot or the water in the way
+  left: Viseneth Lane (Lane) at -56,28 onto Nino Cross (Major): no room to mitre them
+  left: Karath Rib (Lane) at -238,44 onto Nelo Rib (Minor): no clear square way
+  left: Karath Rib (Lane) at -240,48 onto Karath Rib (Minor): no clear square way
+  left: Sul Rib (Lane) at -196,119 onto Lodu Rib (Minor): no clear square way
+  square: at -19,-44, 7.5 m: Sak Spine (Major) at -19,-44 onto Mova Street (Major): no clear square way
+  square: at -18,230, 7.5 m: Fath Street (Major) at -18,230 onto Nipak Street (Major): no clear square way
+  square: at 42,-66, 10.5 m: Sath Street (Major) at 43,-68 onto Pedur Street (Major): no clear square way
+  square: at 16,-52, 7.5 m: Nirun Street (Major) at 16,-52 onto Mova Street (Major): no clear square way
+  square: at 75,-39, 8.8 m: Lor Lane (Major) at 74,-40 onto Nino Cross (Major): no clear square way
+  square: at 65,-35, 8.3 m: Nino Cross (Major) at 65,-36 onto Nino Cross (Major): no clear square way
+  square: at 55,-40, 8.7 m: Nino Cross (Major) at 56,-39 onto Wori Street (Major): no clear square way
+  square: at 55,-30, 7.5 m: Nino Cross (Major) at 55,-30 onto Wori Street (Major): no clear square way
+  square: at 33,-69, 7.6 m: Woki Street (Major) at 33,-69 onto Sath Street (Major): no clear square way
+  square: at 25,-57, 7.5 m: Woki Street (Major) at 25,-57 onto Nirun Street (Major): no clear square way
+  square: at 45,-45, 7.5 m: Wori Street (Major) at 45,-45 onto Pedur Street (Major): no clear square way
+  square: at 50,-28, 7.5 m: Wori Street (Major) at 50,-28 onto Nino Cross (Major): no clear square way
+  square: at -22,62, 5.5 m: Kepak Lane (Lane) at -22,62 onto Raval Rib (Minor): a plot or the water in the way
+  square: at -12,234, 7.7 m: Sul Rib (Major) at -13,235 onto Sul Rib (Major): no clear square way
+  square: at -11,219, 7.5 m: Sul Rib (Major) at -11,219 onto Fath Street (Major): no clear square way
+  square: at -10,207, 7.5 m: Vith Street (Major) at -10,207 onto Fath Street (Major): no clear square way
+  square: at -10,195, 7.5 m: Nipak Street (Major) at -10,195 onto Fath Street (Major): no clear square way
+  square: at 81,-57, 13.9 m: Lor Lane (Major) at 77,-62 onto Lor Lane (Major): no clear square way
+  square: at 68,-41, 7.9 m: Marurin Lane (Lane) at 67,-41 onto Nino Cross (Major): no clear square way
+  square: at 40,-44, 7.5 m: Pedur Street (Lane) at 40,-44 onto Pedur Street (Major): no clear square way
+  square: at 50,-49, 7.9 m: Pedur Street (Lane) at 51,-49 onto Pedur Street (Major): no clear square way
+  square: at 4,37, 7.5 m: Sak Spine (Lane) at 4,37 onto Fath Street (Major): no clear square way
+  square: at -3,39, 7.5 m: Sak Spine (Lane) at -3,39 onto Fath Street (Major): no clear square way
+  square: at 132,245, 5.2 m: Tavan Lane (Lane) at 132,247 onto Tavan Lane (Lane): no clear square way
+  square: at -246,44, 7.3 m: Mowatak Lane (Lane) at -248,44 onto Karath Rib (Minor): no clear square way
+  square: at -251,103, 7.5 m: Nino Cross (Lane) at -251,103 onto Nino Cross (Major): no clear square way
+  square: at -2,260, 8.5 m: Nes Street (Lane) at -2,261 onto Nes Street (Major): no room to mitre them
+  square: at -14,258, 8.8 m: Nes Street (Lane) at -15,258 onto Nes Street (Major): no clear square way
+  square: at 32,60, 7.9 m: Karuwath Lane (Lane) at 32,59 onto Sak Spine (Major): no clear square way
+  square: at -229,50, 5.5 m: Karath Rib (Lane) at -229,50 onto Nelo Rib (Minor): no clear square way
+  square: at -207,106, 5.5 m: Lodu Rib (Lane) at -207,106 onto Lodu Rib (Minor): no clear square way
+  square: at 34,-28, 7.5 m: Mos Lane (Lane) at 34,-28 onto Pedur Street (Major): a plot or the water in the way
+  square: at -57,27, 8.7 m: Viseneth Lane (Lane) at -56,28 onto Nino Cross (Major): no room to mitre them
+  square: at -238,44, 5.5 m: Karath Rib (Lane) at -238,44 onto Nelo Rib (Minor): no clear square way
+  square: at -196,119, 5.5 m: Sul Rib (Lane) at -196,119 onto Lodu Rib (Minor): no clear square way
+  square: at -100,42, 9.5 m: Morath Lane (Lane) ends on Nino Cross (Major) at 43 degrees
+  square: at 20,267, 5.5 m: Sanos Lane (Lane) ends on Ris Lane (Lane) at 24 degrees
+  square: at -125,50, 6.7 m: Worath Lane (Lane) crosses Raval Rib (Minor) at 10 degrees
+  square: at -132,58, 6.7 m: Worath Lane (Lane) crosses Hawadun Rib (Minor) at 74 degrees
+  square: at -147,88, 6.7 m: Worath Lane (Lane) crosses Riva Rib (Minor) at 89 degrees
+  square: at -154,101, 6.7 m: Worath Lane (Lane) crosses Nelo Rib (Minor) at 81 degrees
+  square: at -160,113, 6.7 m: Worath Lane (Lane) crosses Karath Rib (Minor) at 79 degrees
+  square: at -166,125, 6.7 m: Worath Lane (Lane) crosses Ken Rib (Minor) at 87 degrees
+  square: at -171,133, 6.7 m: Worath Lane (Lane) crosses Lodu Rib (Minor) at 79 degrees
+  square: at -179,145, 6.7 m: Worath Lane (Lane) crosses Sul Rib (Minor) at 67 degrees
+  square: at 107,-35, 6.7 m: Lor Lane (Lane) crosses Lolith Rib (Minor) at 90 degrees
+  square: at 125,-24, 6.7 m: Lor Lane (Lane) crosses Rasel Rib (Minor) at 64 degrees
+  square: at 138,-11, 6.7 m: Lor Lane (Lane) crosses Lopahos Rib (Minor) at 79 degrees
+  square: at 180,62, 6.7 m: Lor Lane (Lane) crosses Raras Rib (Minor) at 46 degrees
+  square: at 16,-27, 5.5 m: Losen Lane (Lane) crosses Hahoras Lane (Lane) at 67 degrees
+  square: at -237,68, 5.5 m: Maruth Lane (Lane) crosses Radu Lane (Lane) at 38 degrees
+  square: at -112,24, 5.5 m: Viru Lane (Lane) crosses Morath Lane (Lane) at 23 degrees
+  square: at 154,194, 6.8 m: Hawatas Rib (Minor) ends 1.3 m short
+  square: at -241,95, 15.0 m: Sul Rib (Minor) ends 9.5 m short
+  square: at 42,-24, 14.3 m: Pedur Street (Major) ends 6.8 m short
+  square: at 11,41, 5.3 m: Sak Spine (Lane) ends 1.8 m short
+  square: at -68,22, 5.5 m: Worath Lane (Lane) ends 2.0 m short
+  square: at -106,40, 6.8 m: Morath Lane (Lane) ends 3.3 m short
+  square: at -260,39, 6.0 m: Radu Lane (Lane) ends 2.5 m short
+  square: at 21,268, 12.3 m: Sanos Lane (Lane) ends 8.8 m short
+  square: at -210,19, 4.5 m: Vik Rib (Lane) ends 1.0 m short
+  square: at 146,192, 6.3 m: Hawatas Rib (Lane) ends 2.8 m short
+  square: at 25,-65, 3.9 m: 6.0 m2 of two streets on one another
+  square: at 31,-61, 1.9 m: 0.8 m2 of two streets on one another
+  square: at 34,-57, 3.5 m: 8.3 m2 of two streets on one another
+  square: at 39,-54, 4.1 m: 8.5 m2 of two streets on one another
+  square: at 44,-35, 4.7 m: 19.3 m2 of two streets on one another
+  square: at -19,-35, 4.5 m: 13.3 m2 of two streets on one another
+  square: at -14,-28, 5.8 m: 19.5 m2 of two streets on one another
+  square: at -185,-19, 2.3 m: 1.3 m2 of two streets on one another
+  square: at 31,3, 1.9 m: 0.8 m2 of two streets on one another
+  square: at -31,12, 4.7 m: 6.3 m2 of two streets on one another
+  square: at 16,28, 4.7 m: 16.3 m2 of two streets on one another
+  square: at 21,36, 3.3 m: 3.5 m2 of two streets on one another
+  square: at -5,31, 4.7 m: 8.8 m2 of two streets on one another
+  square: at 43,43, 1.5 m: 0.3 m2 of two streets on one another
+  square: at 16,54, 1.5 m: 0.3 m2 of two streets on one another
+  square: at 20,57, 4.5 m: 13.0 m2 of two streets on one another
+  square: at 93,57, 1.5 m: 0.3 m2 of two streets on one another
+  square: at -137,68, 4.6 m: 8.5 m2 of two streets on one another
+  square: at -228,67, 1.5 m: 0.3 m2 of two streets on one another
+  square: at 109,71, 1.9 m: 0.5 m2 of two streets on one another
+  square: at -253,80, 2.6 m: 1.0 m2 of two streets on one another
+  square: at -274,86, 1.5 m: 0.3 m2 of two streets on one another
+  square: at -203,102, 1.8 m: 0.5 m2 of two streets on one another
+  square: at -207,114, 1.5 m: 0.3 m2 of two streets on one another
+  square: at -174,123, 1.5 m: 0.3 m2 of two streets on one another
+  square: at -251,135, 2.9 m: 3.8 m2 of two streets on one another
+  square: at -163,136, 1.5 m: 0.3 m2 of two streets on one another
+  square: at -15,201, 1.5 m: 0.3 m2 of two streets on one another
+  square: at -4,202, 2.1 m: 0.8 m2 of two streets on one another
+  square: at -16,213, 2.4 m: 1.8 m2 of two streets on one another
+  square: at -5,214, 2.0 m: 1.0 m2 of two streets on one another
+  square: at -18,222, 2.2 m: 1.3 m2 of two streets on one another
+  square: at -173,238, 1.5 m: 0.3 m2 of two streets on one another
+  square: at -71,276, 2.1 m: 1.3 m2 of two streets on one another
+  square: at -69,281, 3.7 m: 4.0 m2 of two streets on one another
+  square: at 96,59, 7.8 m: Lopahos Rib (Minor) ends 2.3 m short
+  square: at 111,74, 7.3 m: Fasepal Rib (Minor) ends 1.8 m short
+  square: at 44,44, 4.8 m: Pehol Lane (Lane) ends 1.3 m short
+  square: at -176,121, 5.0 m: Lodu Rib (Lane) ends 1.5 m short
+  square: at -162,137, 5.0 m: Lodu Rib (Lane) ends 1.5 m short
+overlapping street area outside the market: 0 m2 (with the market 0 m2; the island's own paths on one another, kept as they are, 8 m2)
+meetings: 547 (524 an end on a street, 23 crossings); slivers under 60 degrees with no square: 0; gaps: 0
+| rank | laid (m) | seen across its middle, the middle (m) | the 95th in a hundred (m) | metres |
+|---|---|---|---|---|
+| Major | 12.0 | 12.0 | 60.3 | 1745 |
+| Minor | 8.0 | 7.8 | 29.5 | 4438 |
+| Lane | 4.0 | 3.8 | 16.0 | 3006 |

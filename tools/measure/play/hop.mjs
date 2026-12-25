@@ -13,7 +13,7 @@ if (args.includes('--help') || args.includes('-h')) { console.log(usage); proces
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
 const filmTo = flag('--film', null);
 
-const pre = `var s = Sailor.Mine; var c = Castaway.Instance; var v = Village.Instance; var sea = Sea.Instance; var isles = Islands.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;
+const pre = `var s = Sailor.Mine; var c = Castaway.Instance; var v = Village.Instance; var sea = SeaInScene.Handed.InScene; var isles = Islands.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;
 var plan = IslandPlan.Home(v.seed); var way = new UnityEngine.Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized; var side = new UnityEngine.Vector3(way.z, 0f, -way.x);
 var raft = UnityEngine.GameObject.Find("Log raft").GetComponent<Boat>(); float half = HullShape.HalfWidth(raft.design, 0f);
 float Ground(UnityEngine.Vector3 p) => isles.HeightAt(new UnityEngine.Vector2(p.x, p.z));
@@ -28,8 +28,8 @@ let filming = false;
 const framesDir = filmTo ? path.resolve(filmTo, 'frames') : null;
 const picture = async (name) => { if (filmTo) await editor.capture(path.join(path.resolve(filmTo), `${name}.png`)); };
 
-const calm = 'Sky.Instance.driveSea = false; var w = sea.weather; w.windStrength = 1f; w.gusts = 0f; w.swellHeight = 0f; sea.weather = w;';
-const place = (at, facing) => `var at = ${at}; at.y = 0.2f; c.Place(at, UnityEngine.Quaternion.LookRotation(${facing}, up)); raft.ShowTie(null, 0f);`;
+const calm = 'SkyInScene.Handed.InScene.driveSea = false; var w = sea.weather; w.windStrength = 1f; w.gusts = 0f; w.swellHeight = 0f; sea.weather = w;';
+const place = (at, facing) => `var at = ${at}; at.y = 0.2f; c.Place(at, UnityEngine.Quaternion.LookRotation(${facing}, up)); raft.Afloat.ShowTie(null, 0f);`;
 
 async function jump(what, lay, toward, want) {
   await ev(`${lay} return 1;`);
@@ -58,13 +58,13 @@ try {
   await editor.ready();
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Village.Instance != null && Sailor.Mine != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Village.Instance != null && Sailor.Mine != null' });
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready' });
   await editor.evaluate('Castaway.Instance.SkipToVillage(); return 1;');
   await editor.until('return Islands.Instance.Ready && Sailor.Mine.Aboard;', { seconds: 120, what: 'aboard at the village' });
   await editor.command('console clear');
-  await ev(`Sky.Instance.SetHour(10f); ${calm} return 1;`);
+  await ev(`SkyInScene.Handed.InScene.SetHour(10f); ${calm} return 1;`);
   if (filmTo) {
     rmSync(framesDir, { recursive: true, force: true });
     mkdirSync(framesDir, { recursive: true });
@@ -105,7 +105,7 @@ fm.StartCoroutine(Run()); return 1;`);
   ok = false;
 } finally {
   if (filming) await editor.evaluate('UnityEngine.Time.captureFramerate = 0; return 1;').catch(() => { });
-  await editor.evaluate('if (Sky.Instance != null) Sky.Instance.driveSea = true; return 1;').catch(() => { });
+  await editor.evaluate('if (SkyInScene.Handed.InScene != null) SkyInScene.Handed.InScene.driveSea = true; return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });
 }

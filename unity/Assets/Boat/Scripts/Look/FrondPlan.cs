@@ -8,7 +8,7 @@ using UnityEngine;
 public static class FrondPlan
 {
     public const float Fresh = 0.12f, Yellowing = 0.7f, DeadAge = 0.94f;
-    public const int FullLeaflets = 26, FarLeaflets = 7;
+    public const int FullLeaflets = 26, FarLeaflets = 7, DistantLeaflets = 3;
 
     public struct Frond
     {

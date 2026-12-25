@@ -12,7 +12,7 @@ public static class Collector
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Set()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, "-gc-slice");
         Slice = i >= 0 && i + 1 < args.Length && float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out var ms) ? ms : SliceMs;
         if (GarbageCollector.isIncremental) GarbageCollector.incrementalTimeSliceNanoseconds = (ulong)(Slice * 1e6f);

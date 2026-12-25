@@ -5,7 +5,7 @@ using UnityEngine;
 public static class DockDeck
 {
     public const float Wide = 0.24f, Gap = 0.02f, Thick = 0.07f, Ragged = 0.05f, Strip = 0.8f;
-    public const int Strips = 16;
+    public const int Strips = PlankStrips.Count;
 
     public sealed class Shape
     {
@@ -15,17 +15,19 @@ public static class DockDeck
         public int Planks { get; set; }
     }
 
-    public static Shape Build(float walkWidth, float walkLength, float headWidth, float headDepth, int seed)
+    public static Shape Build(float walkWidth, float walkLength, float headWidth, float headDepth, int seed, System.Func<int, bool> open = null)
     {
         var s = new Shape();
         int index = 0;
         for (float z = Gap * 0.5f; z + Wide <= walkLength + 1e-3f; z += Wide + Gap, index++)
         {
+            if (open != null && open(index)) continue;
             float left = -walkWidth * 0.5f - Ragged * Seeded.Sine(seed * 977 + index * 2), right = walkWidth * 0.5f + Ragged * Seeded.Sine(seed * 977 + index * 2 + 1);
             Plank(s, new Vector3(left, 0f, z), new Vector3(right, 0f, z), new Vector3(0f, 0f, Wide), Thick, StripOf(seed, index));
         }
         for (float x = -headWidth * 0.5f + Gap * 0.5f; x + Wide <= headWidth * 0.5f + 1e-3f; x += Wide + Gap, index++)
         {
+            if (open != null && open(index)) continue;
             float near = walkLength - Ragged * 0.5f * Seeded.Sine(seed * 977 + index * 2), far = walkLength + headDepth + Ragged * Seeded.Sine(seed * 977 + index * 2 + 1);
             Plank(s, new Vector3(x, 0f, near), new Vector3(x, 0f, far), new Vector3(Wide, 0f, 0f), Thick, StripOf(seed, index));
         }

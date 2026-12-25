@@ -1,6 +1,6 @@
 # D1. Unity infrastructure comes from the 5e game (2026-11-14)
 
-**Status:** Accepted
+**Status:** Accepted, amended by D41 (2026-11-29): the cell chemistry core is taken after all, as a read-only piece synced from a tag
 
 - **Decision:** build in Unity 6.3 LTS (URP) and copy, then adapt, the
   infrastructure `anweather/5e-compatible-game` already has working:
@@ -22,7 +22,8 @@
   - **Updates:** Velopack (`SelfUpdate.cs`, `UpdateCheck.cs`, `UpdateBuild.cs`,
     the build stamp), the release steps (`docs/RELEASING.md`) and the
     `release` and `ship-update` skills. Alphas on this repo's GitHub
-    Releases as pre-releases.
+    Releases as pre-releases. As built (T87, D39): Velopack runs in a launcher
+    beside the game, not in the Unity game, with channels, a hold and going back.
   - **The sea:** `Ocean.cs`, `Ocean.Tiles.cs`, its shader, `ShoreMap` and
     `WaterCurrents` as the starting point (D3 changes its clock).
   - **Small floating things:** `PhysicsProp`'s buoyancy and drag.
@@ -31,6 +32,8 @@
     JSON), `.editorconfig`, the glossary and ADRs.
 - **Not copied:** the cell chemistry core, its lockstep simulation, the rules
   server and the web sandbox. They are machinery for spells, not boats.
+  (Amended by D41: the cell chemistry core is now the game's chemistry rules, taken read only as a piece (its
+  lockstep files come with it, used by nothing); the rules server and the sandbox are still not copied.)
 - **Copy, don't depend:** the code is copied into this repo and owned here, so
   the two games can change apart.
 - **A starting point, not a rule** (2026-11-14): copy a piece only where it's

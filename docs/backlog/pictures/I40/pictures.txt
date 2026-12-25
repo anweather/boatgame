@@ -1,0 +1,7 @@
+Columns: the shore read (red points, blue bays, grey straight; today's beaches' middles yellow), today, with beachesInBays.
+plan-1.png row 1: world 1 square (5, 4), Organ pipes (organ), Large Mesa, 488 m x1.7, peak 94 m, 1 beach, cliffs 1.00, reef None; 1 shore loop read, 1 beach in bays, 1 landings today and 1 in bays
+plan-1.png row 2: world 1 square (-20, 2), Mushroom wood (fungus), Medium Twins, 226 m x2.0, peak 35 m, 4 beaches, cliffs 0.13, reef None; 2 shore loops read, 4 beaches in bays, 3 landings today and 2 in bays
+plan-1.png row 3: world 1 square (12, -8), Salt pans (salt), Small Crescent, 113 m x1.5, peak 5 m, 1 beach, cliffs 0.00, reef None; 1 shore loop read, 1 beach in bays, 2 landings today and 2 in bays
+plan-2.png row 1: world 1 square (-17, -6), Singing bamboo (bamboo), Medium Ridge, 249 m x1.0, peak 45 m, 1 beach, cliffs 0.13, reef None; 1 shore loop read, 1 beach in bays, 2 landings today and 2 in bays
+plan-2.png row 2: world 1 square (16, 0), Bird mountain (birdmount), Small Spires, 110 m x1.3, peak 53 m, 3 beaches, cliffs 0.58, reef None; 1 shore loop read, 3 beaches in bays, 4 landings today and 5 in bays
+plan-2.png row 3: world 1 square (8, 0), Green downs (downs), Small Rolling, 90 m x1.6, peak 18 m, 1 beach, cliffs 0.19, reef None; 1 shore loop read, 1 beach in bays, 5 landings today and 5 in bays

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// An island's recipe (D26): the handful of numbers the island maker shapes one island from: its biome, landform, size, how long and ragged, how high, how many beaches (one at least) and how wide, how much of the rest of its shore is cliff, its reef. Rolled from the world's seed and the island's square: warmer to the south (the sand coast), colder to the north (the ice wall), stranger the farther from home.
+// An island's recipe (D26): the handful of numbers the island maker shapes one island from: its biome, landform, size, how long and ragged, how high, how many beaches (one at least) and how wide, how much of the rest of its shore is cliff, its reef (reefFlat the share of its width that is a level top, 0 a ridge). Rolled from the world's seed and the island's square: warmer to the south (the sand coast), colder to the north (the ice wall), stranger the farther from home.
 public enum ReefKind
 {
     None,
@@ -16,10 +16,15 @@ public enum IslandScale
     Medium,
     Large,
     Huge,
+    Broad,
+    Vast,
 }
 
 public sealed class IslandRecipe
 {
+    public const float GrownValleysFrom = 700f, GrownValleysPeak = 25f, GrownBays = 0.25f;
+    public const float MostLandReach = Square * 0.5f - 150f, LeastBigPeak = 60f, BigArcMetresFrom = 260f, BigArcMetresTo = 620f;
+    public const int FewestBigBeaches = 4, MostBigBeaches = 8;
     public const float HomeCalm = 0.08f, HomeWarmth = 0.8f, StrangeFarKm = 130f, MostBeaches = 4, Square = World.Around / World.SquaresAround;
 
     public int seed;
@@ -32,8 +37,12 @@ public sealed class IslandRecipe
     public float beachArc = 50f, beachBearing;
     public float cliffs = 0.2f;
     public ReefKind reef = ReefKind.None;
-    public float reefOut = 60f, reefWidth = 18f, reefTop = 0.4f, lagoon = 3f, deep = 30f;
+    public float reefOut = 60f, reefWidth = 18f, reefTop = 0.4f, reefFlat, lagoon = 3f, deep = 30f;
     public float warmth, wetness, strangeness;
+    public float grownX, grownY, grownRadius, grownPeak, grownTurn, grownStretch, grownRough, grownLand, awayX, awayY, keepFrom;
+    public int grownSeed;
+    public bool beachesInBays;
+    public float bays = 1f;
 
     public static IslandRecipe Of(Biome biome, int seed, IslandScale scale = IslandScale.Unset)
     {
@@ -57,7 +66,19 @@ public sealed class IslandRecipe
         return r;
     }
 
-    public float LandReach => radius * (form == Landform.Twins ? 1.4f : stretch) * (1f + rough * 1.6f);
+    public float OwnLandReach => radius * (form == Landform.Twins ? 1.4f : stretch) * (1f + rough * 1.6f);
+
+    public float LandReach => Grown ? Mathf.Max(OwnLandReach, GrownAt.magnitude + GrownLandReach) : OwnLandReach;
+
+    public bool Grown => grownRadius > 0f;
+
+    public Vector2 GrownAt => new Vector2(grownX, grownY);
+
+    public Vector2 Away => new Vector2(awayX, awayY);
+
+    public float GrownLandReach => GrownReachOf(grownRadius);
+
+    public float GrownReachOf(float r) => r * grownStretch * (1f + grownRough * 1.6f);
 
     public static Vector3 ClimateOf(int worldSeed, int i, int j)
     {
@@ -113,6 +134,29 @@ public sealed class IslandRecipe
         reefOut = reef == ReefKind.Barrier ? Mathf.Lerp(60f, 160f, P(12)) : Mathf.Lerp(18f, 36f, P(12));
         reefWidth = Mathf.Lerp(12f, 30f, P(13));
         lagoon = Mathf.Lerp(1.8f, 6f, P(14));
+        if (Big(scale)) FillBig(size, range);
+    }
+
+    public static bool Big(IslandScale scale) => scale >= IslandScale.Broad;
+
+    void FillBig(float size, Vector2 range)
+    {
+        form = Landform.Valleys;
+        stretch = Mathf.Lerp(1f, 1.25f, P(3));
+        rough = Mathf.Lerp(0.12f, 0.26f, P(5));
+        radius = Mathf.Min(Mathf.Lerp(range.x, range.y, size), MostLandReach / (stretch * (1f + rough * 1.6f)));
+        peak = Mathf.Clamp(Mathf.Lerp(biome.peak.x, biome.peak.y, Mathf.Lerp(0.4f, 1f, P(6))) * 1.7f, LeastBigPeak + 20f * size, IslandValleys.MostPeak);
+        beaches = FewestBigBeaches + (int)(float)(P(7) * (MostBigBeaches - FewestBigBeaches + 1));
+        beachArc = Mathf.Lerp(BigArcMetresFrom, BigArcMetresTo, P(8)) / radius * Mathf.Rad2Deg;
+    }
+
+    public IslandRecipe Resized(IslandScale to)
+    {
+        var r = Of(biome, seed, to);
+        r.warmth = warmth;
+        r.wetness = wetness;
+        r.strangeness = strangeness;
+        return r;
     }
 
     public static IslandScale ScaleOf(float roll) => roll < 0.14f ? IslandScale.Islet : roll < 0.44f ? IslandScale.Small : roll < 0.76f ? IslandScale.Medium : roll < 0.94f ? IslandScale.Large : IslandScale.Huge;
@@ -125,13 +169,53 @@ public sealed class IslandRecipe
             case IslandScale.Small: return new Vector2(60f, 150f);
             case IslandScale.Medium: return new Vector2(150f, 300f);
             case IslandScale.Large: return new Vector2(300f, 560f);
+            case IslandScale.Broad: return new Vector2(950f, 1350f);
+            case IslandScale.Vast: return new Vector2(1450f, 1850f);
             default: return new Vector2(560f, 900f);
         }
     }
 
-    public float EstimatedLand => Mathf.PI * radius * radius * stretch * (form == Landform.Twins ? 0.62f : form == Landform.Crescent ? 0.55f : 0.8f);
+    public static float PeakForRadius(float radius) => Mathf.Lerp(0.35f, 1.7f, Mathf.InverseLerp(25f, 950f, radius));
 
-    public float Reach => radius * stretch * (1f + rough * 1.6f) + (reef != ReefKind.None ? reefOut + reefWidth : 0f) + 140f;
+    public IslandRecipe Bare()
+    {
+        var r = (IslandRecipe)MemberwiseClone();
+        r.grownX = r.grownY = r.grownRadius = r.grownPeak = r.grownTurn = r.grownStretch = r.grownRough = r.grownLand = r.awayX = r.awayY = r.keepFrom = 0f;
+        r.grownSeed = 0;
+        return r;
+    }
+
+    public IslandRecipe WithBeachesInBays()
+    {
+        var r = (IslandRecipe)MemberwiseClone();
+        r.beachesInBays = true;
+        return r;
+    }
+
+    public IslandRecipe GrownLand()
+    {
+        var r = Bare();
+        r.seed = grownSeed;
+        r.radius = grownRadius;
+        r.peak = grownPeak;
+        r.turn = grownTurn;
+        r.stretch = grownStretch;
+        r.rough = grownRough;
+        r.form = form == Landform.Shelf || biome?.id == WorldSites.GiantBiome ? form : grownRadius >= GrownValleysFrom && grownPeak >= GrownValleysPeak ? Landform.Valleys : Landform.Rolling;
+        r.reef = ReefKind.None;
+        r.bays = GrownBays;
+        r.beachBearing = Seeded.Plan(grownSeed, 951) * 360f;
+        r.scale = grownRadius > Radii(IslandScale.Large).y ? IslandScale.Huge : grownRadius > Radii(IslandScale.Medium).y ? IslandScale.Large : IslandScale.Medium;
+        return r;
+    }
+
+    public float EstimatedLand => Grown ? grownLand : OwnEstimatedLand;
+
+    public float OwnEstimatedLand => Mathf.PI * radius * radius * stretch * (form == Landform.Twins ? 0.62f : form == Landform.Crescent ? 0.55f : 0.8f);
+
+    public float OwnReach => radius * stretch * (1f + rough * 1.6f) + (reef != ReefKind.None ? reefOut + reefWidth : 0f) + 140f;
+
+    public float Reach => Grown ? Mathf.Max(OwnReach, GrownAt.magnitude + GrownLandReach + 140f) : OwnReach;
 
     public string Line() => $"{biome.name} ({biome.id}), {scale} {form}, {radius:0} m x{stretch:0.0}, peak {peak:0} m, {beaches} beach{(beaches == 1 ? "" : "es")}, cliffs {cliffs:0.00}, reef {reef}";
 }

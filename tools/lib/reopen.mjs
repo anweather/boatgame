@@ -46,8 +46,8 @@ export function logFileOf(commandLine) {
   return m ? (m[2] ?? m[3]) : null;
 }
 
-export function launchArgs(unity, logFile) {
-  return ['-projectPath', unity, ...(logFile ? ['-logFile', logFile] : [])];
+export function launchArgs(unity, logFile, flags = []) {
+  return ['-projectPath', unity, ...(logFile ? ['-logFile', logFile] : []), ...flags];
 }
 
 export function editorPid(statusJson, unity) {
@@ -70,10 +70,20 @@ export function commandLineOf(pid) {
   try { return execFileSync('ps', ['-o', 'command=', '-p', String(pid)], { encoding: 'utf8' }).trim(); } catch { return ''; }
 }
 
-export function launch(unity, logFile, { editor = editorPath(versionOf(unity)) } = {}) {
+export function launch(unity, logFile, { editor = editorPath(versionOf(unity)), flags = [] } = {}) {
   if (!existsSync(editor)) throw new Error(`no Unity ${versionOf(unity)} at ${editor}`);
   if (logFile) mkdirSync(path.dirname(logFile), { recursive: true });
-  const child = spawn(editor, launchArgs(unity, logFile), { detached: true, stdio: 'ignore', windowsHide: false });
+  const child = spawn(editor, launchArgs(unity, logFile, flags), { detached: true, stdio: 'ignore', windowsHide: false });
   child.unref();
   return child.pid;
+}
+
+export async function leftPlay({ playing, stop, rest, tries = 40 }) {
+  for (let k = 0; k < tries; k++) {
+    const now = await playing();
+    if (now === false) return true;
+    if (now === true) await stop();
+    await rest();
+  }
+  return false;
 }

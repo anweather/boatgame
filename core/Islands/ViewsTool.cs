@@ -15,8 +15,7 @@ public static class ViewsTool
         foreach (var id in Shown)
             for (int k = 0; k < 12; k++)
             {
-                var shape = IslandMaker.Fitted(IslandRecipe.Of(Biomes.Find(id), seed * 400 + k * 37, IslandScale.Large), out _);
-                var plan = IslandMaker.Settle(shape, SiteGrant.Own);
+                var (shape, plan) = IslandsKeptInTheCore.Of(IslandRecipe.Of(Biomes.Find(id), seed * 400 + k * 37, IslandScale.Large), SiteGrant.Own);
                 if (plan.views.sights.Count < 3) continue;
                 picked.Add((shape, plan));
                 break;
@@ -98,8 +97,7 @@ public static class ViewsTool
         {
             var b = Biomes.All[k % Biomes.All.Length];
             var scale = (IslandScale)(k / Biomes.All.Length % 4 + 1);
-            var shape = IslandMaker.Fitted(IslandRecipe.Of(b, seed * 977 + k * 131, scale), out _);
-            var plan = IslandMaker.Settle(shape, SiteGrant.Own);
+            var (shape, plan) = IslandsKeptInTheCore.Of(IslandRecipe.Of(b, seed * 977 + k * 131, scale), SiteGrant.Own);
             islands++;
             var was = bySize.GetValueOrDefault(plan.size);
             bySize[plan.size] = (was.Item1 + 1, was.Item2 + plan.views.sights.Count(x => !x.type.teaser));
@@ -150,8 +148,7 @@ public static class ViewsTool
         foreach (var id in Shown)
             for (int k = 0; k < 12; k++)
             {
-                var shape = IslandMaker.Fitted(IslandRecipe.Of(Biomes.Find(id), seed * 400 + k * 37, IslandScale.Large), out _);
-                var plan = IslandMaker.Settle(shape, SiteGrant.Own);
+                var (shape, plan) = IslandsKeptInTheCore.Of(IslandRecipe.Of(Biomes.Find(id), seed * 400 + k * 37, IslandScale.Large), SiteGrant.Own);
                 if (plan.views.sights.Count < 3) continue;
                 foreach (var s in plan.views.sights.Take(2))
                 {

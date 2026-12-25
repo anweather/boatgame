@@ -1,0 +1,24 @@
+# The grass and what is under it (F63): a lawn, a dry slope and a path's edge on the home island from 1, 3, 10 and 40 m, along and across the hill path at eye height and from the sea, at noon and in low sun (8 in the morning, raking across the east-facing lawn). Pictures from the build:
+# node tools/views/views.mjs tools/views/near/f63-grass-views.txt <folder>
+# name             hour  place                    yaw    pitch fov weather with near
+g-lawn-1m          12    xyz:45.0,11.9,245.0      300    -50   60  -       -    -
+g-lawn-3m          12    xyz:45.0,11.9,245.0      300    -24   60  -       -    -
+g-lawn-10m         12    xyz:45.0,11.9,245.0      300    -8    60  -       -    -
+g-lawn-40m         12    xyz:20.0,28.0,265.0      300    -22   60  -       -    -
+g-slope-3m         12    xyz:60.0,10.6,250.0      200    -20   65  -       -    -
+g-path-3m          12    xyz:47.0,9.9,350.0       321    -20   65  -       -    -
+g-lawn-1m-low      8     xyz:45.0,11.9,245.0      0      -50   60  -       -    -
+g-lawn-3m-low      8     xyz:45.0,11.9,245.0      0      -24   60  -       -    -
+g-lawn-10m-low     8     xyz:45.0,11.9,245.0      0      -8    60  -       -    -
+g-lawn-40m-low     8     xyz:20.0,28.0,265.0      0      -22   60  -       -    -
+g-slope-3m-low     17.5  xyz:60.0,10.6,250.0      200    -20   65  -       -    -
+g-path-3m-low      17    xyz:47.0,9.9,350.0       321    -20   65  -       -    -
+g-lawn-down        12    xyz:45.0,10.9,245.0      300    -89   60  -       -    -
+g-path-along       12    xyz:45.3,9.9,356.3       293    -15   60  -       -    -
+g-path-across      12    xyz:46.3,10.0,358.6      202    -25   60  -       -    -
+g-path-along-low   8     xyz:45.3,9.9,356.3       293    -15   60  -       -    -
+g-path-across-low  8     xyz:46.3,10.0,358.6      202    -25   60  -       -    -
+g-path-10m         12    xyz:54.0,13.0,341.0      321    -18   60  -       -    -
+g-path-10m-b       12    xyz:54.3,13.0,341.2      321    -18   60  -       -    -
+g-path-40m         12    xyz:75.0,35.0,320.0      321    -30   60  -       -    -
+g-path-sea         12    xyz:150.0,12.0,335.0     283    -5    45  -       -    -

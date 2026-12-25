@@ -1,0 +1,8 @@
+# I24: the valley isle in play, at noon in a fair sky held: from the sea 1 km off its landing (the valley's beach at 135 degrees, the ridge and the bay in view), from the water off the beach, at eye height in the valley, at circle 3's site (temple ruins) and at the valley's west edge across and along the change of green; place valley:<east>,<north>,<up> is metres from the isle's middle and over the ground (ViewTaker). Taken with views.mjs --size 1920x1080 --game -views-saved --game 1920x1080.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+valley-from-sea  12  valley:1092,-1092,3  315  2  60  as=flown,humidity=0.2,overcast=0,mid=0  -  -
+valley-beach-from-water  12  valley:420,-420,2.5  315  1  60  as=flown,humidity=0.2,overcast=0,mid=0  -  -
+valley-inland  12  valley:60,-250,1.7  330  2  60  as=flown,humidity=0.2,overcast=0,mid=0  -  -
+valley-circle-site  12  valley:750,350,1.7  40  0  60  as=flown,humidity=0.2,overcast=0,mid=0  -  -
+valley-west-edge-across  12  valley:-500,-150,1.7  90  -2  60  as=flown,humidity=0.2,overcast=0,mid=0  -  -
+valley-west-edge-along  12  valley:-432,-320,1.7  0  -2  60  as=flown,humidity=0.2,overcast=0,mid=0  -  -

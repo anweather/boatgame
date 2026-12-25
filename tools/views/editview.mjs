@@ -21,7 +21,7 @@ const shot = async (name) => {
   if (!(await editor.capture(file(name)))) throw new Error(`capture failed: ${name}`);
 };
 
-const highest = `var sea = Sea.Instance;
+const highest = `var sea = SeaInScene.Handed.InScene;
 var cam = UnityEngine.Camera.main;
 var cs = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.ComputeShader>("Assets/Boat/Editor/SurfCheck.compute");
 if (sea == null || cam == null || cs == null) return "no sea, camera or SurfCheck";
@@ -101,7 +101,7 @@ try {
   await tick(6);
   const pose = await r(`var c = UnityEngine.Camera.main; var t = c.transform; var flat = UnityEngine.Vector3.ProjectOnPlane(t.forward, UnityEngine.Vector3.up).normalized;
 var hz = c.WorldToViewportPoint(t.position + flat * 20000f).y;
-return t.position.x + " " + t.position.y + " " + t.position.z + " " + t.eulerAngles.x + " " + t.eulerAngles.y + " " + t.eulerAngles.z + " " + c.fieldOfView + " " + Sky.Instance.hour + " " + hz;`);
+return t.position.x + " " + t.position.y + " " + t.position.z + " " + t.eulerAngles.x + " " + t.eulerAngles.y + " " + t.eulerAngles.z + " " + c.fieldOfView + " " + SkyInScene.Handed.InScene.hour + " " + hz;`);
   const [x, y, z, rx, ry, rz, fov, hour, horizon] = pose.split(' ');
   console.log(`edit mode: the scene's camera at (${x}, ${y}, ${z}) turned (${rx}, ${ry}, ${rz}), ${fov} deg, the hour ${hour}, the clock ${clock} s`);
   await shot('edit');
@@ -113,7 +113,7 @@ return t.position.x + " " + t.position.y + " " + t.position.z + " " + t.eulerAng
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false;
 foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) foreach (var x in b.GetComponentsInChildren<UnityEngine.Renderer>()) x.enabled = false;
 foreach (var x in UnityEngine.Object.FindObjectsByType<UnityEngine.Renderer>(UnityEngine.FindObjectsSortMode.None)) if (x.sharedMaterial != null && (x.sharedMaterial.shader.name.Contains("Smoke") || x.sharedMaterial.shader.name.Contains("Flame"))) x.enabled = false;
-GameClock.AskSource("editview.mjs", GameClock.Rank.Measurer, () => (double)${clock}); Sky.Instance.SetHour(${hour}f);
+GameClock.AskSource("editview.mjs", GameClock.Rank.Measurer, () => (double)${clock}); SkyInScene.Handed.InScene.SetHour(${hour}f);
 var c = UnityEngine.Camera.main; c.transform.SetPositionAndRotation(new UnityEngine.Vector3(${x}f, ${y}f, ${z}f), UnityEngine.Quaternion.Euler(${rx}f, ${ry}f, ${rz}f)); c.fieldOfView = ${fov}f; return 1;`);
   await editor.frames(90);
   await shot('play-1');

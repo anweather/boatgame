@@ -1,0 +1,91 @@
+world seed 1, weather from (0.92, -0.40); the edge's reach D = 32 m, a tree at the edge 0.45 of its height, undergrowth up to 0.25 more within D/2; the edge is flat open land at least 3 cells (12 m) across, so a path or a lane through the wood is no edge
+
+== jungle: biome jungle, canopy 25 m, reach 1128 m
+  the trial with the flag off lays the game's plan: True (6641 plants)
+  canopy and lone trees by distance to the inland edge (the trial's measure, 4 m cells):
+    from the edge   before: trees  mean h   after: trees  mean h   after/before
+      0 to  4 m          12    21.9             12    10.0    0.46
+      4 to  8 m          13    23.1             13    11.8    0.51
+      8 to 16 m          35    24.0             35    15.2    0.63
+     16 to 24 m          49    24.0             49    20.0    0.83
+     24 to 32 m          51    24.0             51    23.3    0.97
+     32+ m            2102    23.5           2102    23.5    1.00
+  the wall: mean height within 8 m of the edge over the mean at its heart (D or more): before 0.96, after 0.46
+  canopy and lone trees: before 2262, after 2262; mean height before 23.5 m, after 23.1 m
+  undergrowth inside the wood within D/2 of its edge: before 42, after 54; all undergrowth before 2120, after 2133
+  the trail and its view: the same line True, 37 points, 650 m, sea in sight on 28 and 28 bearings of 72
+  plants standing in the trail's clearing, the view's or the landing's: before 0, after 0
+  the ground read at a point (Read: height, slope, rock, ground) laying all 1296 tiles and the trail: flag off 71668, on 110563 (+54%)
+  the skyline from the sea (the highest top in each 4 m column), its mean change in m, by the bearing looked from: 0: 0.0, 45: 0.0, 90: 0.0, 135: 0.0, 180: 0.0, 225: 0.0, 270: 0.0, 315: 0.0
+
+== pines: biome pines, canopy 18 m, reach 1584 m
+  the trial with the flag off lays the game's plan: True (10321 plants)
+  canopy and lone trees by distance to the inland edge (the trial's measure, 4 m cells):
+    from the edge   before: trees  mean h   after: trees  mean h   after/before
+      0 to  4 m           1     9.4              1     4.3    0.46
+      4 to  8 m           9    10.5              9     5.4    0.51
+      8 to 16 m          16    11.6             16     7.2    0.62
+     16 to 24 m          15    10.8             15     9.0    0.83
+     24 to 32 m          16    11.4             16    11.1    0.97
+     32+ m            7511    14.9           7511    14.9    1.00
+  the wall: mean height within 8 m of the edge over the mean at its heart (D or more): before 0.70, after 0.35
+  canopy and lone trees: before 7568, after 7568; mean height before 14.9 m, after 14.9 m
+  undergrowth inside the wood within D/2 of its edge: before 0, after 0; all undergrowth before 0, after 0
+  the trail and its view: the same line True, 47 points, 525 m, sea in sight on 20 and 20 bearings of 72
+  plants standing in the trail's clearing, the view's or the landing's: before 0, after 0
+  the ground read at a point (Read: height, slope, rock, ground) laying all 2500 tiles and the trail: flag off 55936, on 94074 (+68%)
+  the skyline from the sea (the highest top in each 4 m column), its mean change in m, by the bearing looked from: 0: 0.0, 45: 0.0, 90: 0.0, 135: 0.0, 180: 0.0, 225: 0.0, 270: 0.0, 315: 0.0
+
+== fungus: biome fungus, canopy 14 m, reach 944 m
+  the trial with the flag off lays the game's plan: True (26388 plants)
+  canopy and lone trees by distance to the inland edge (the trial's measure, 4 m cells):
+    from the edge   before: trees  mean h   after: trees  mean h   after/before
+      0 to  4 m          99    12.1             99     5.5    0.46
+      4 to  8 m          71    12.5             71     6.4    0.51
+      8 to 16 m         170    12.1            170     7.8    0.64
+     16 to 24 m         172    12.2            172    10.1    0.83
+     24 to 32 m         203    12.5            203    12.1    0.97
+     32+ m           17757    13.2          17757    13.2    1.00
+  the wall: mean height within 8 m of the edge over the mean at its heart (D or more): before 0.93, after 0.45
+  canopy and lone trees: before 18472, after 18472; mean height before 13.2 m, after 13.1 m
+  undergrowth inside the wood within D/2 of its edge: before 53, after 88; all undergrowth before 4008, after 4044
+  the trail and its view: the same line True, 15 points, 506 m, sea in sight on 12 and 12 bearings of 72
+  plants standing in the trail's clearing, the view's or the landing's: before 0, after 0
+  the ground read at a point (Read: height, slope, rock, ground) laying all 900 tiles and the trail: flag off 93078, on 144018 (+55%)
+  the skyline from the sea (the highest top in each 4 m column), its mean change in m, by the bearing looked from: 0: 0.0, 45: 0.1, 90: 0.0, 135: 0.2, 180: 0.0, 225: 0.1, 270: 0.0, 315: 0.2
+
+== rik: biome downs, canopy 0 m, reach 1680 m
+  the trial with the flag off lays the game's plan: True (12316 plants)
+  canopy and lone trees by distance to the inland edge (the trial's measure, 4 m cells):
+    from the edge   before: trees  mean h   after: trees  mean h   after/before
+      0 to  4 m         946    18.0            950    10.6    0.59
+      4 to  8 m         481    18.8            486     9.7    0.51
+      8 to 16 m         839    19.2            841    12.3    0.64
+     16 to 24 m         609    19.2            609    15.9    0.83
+     24 to 32 m         493    19.2            493    18.6    0.97
+     32+ m             559    19.3            559    19.3    1.00
+  the wall: mean height within 8 m of the edge over the mean at its heart (D or more): before 0.94, after 0.53
+  canopy and lone trees: before 3927, after 3938; mean height before 18.9 m, after 13.9 m
+  undergrowth inside the wood within D/2 of its edge: before 0, after 0; all undergrowth before 0, after 0
+  the trail and its view: the same line True, 18 points, 643 m, sea in sight on 13 and 13 bearings of 72
+  plants standing in the trail's clearing, the view's or the landing's: before 0, after 0
+  the ground read at a point (Read: height, slope, rock, ground) laying all 2809 tiles and the trail: flag off 272351, on 376040 (+38%)
+  the skyline from the sea (the highest top in each 4 m column), its mean change in m, by the bearing looked from: 0: 3.0, 45: 2.1, 90: 2.9, 135: 3.5, 180: 3.0, 225: 2.1, 270: 2.9, 315: 3.5
+
+== niras: biome ashgarden, canopy 0 m, reach 1584 m
+  the trial with the flag off lays the game's plan: True (19839 plants)
+  canopy and lone trees by distance to the inland edge (the trial's measure, 4 m cells):
+    from the edge   before: trees  mean h   after: trees  mean h   after/before
+      0 to  4 m        1211    14.4           1211     8.3    0.57
+      4 to  8 m         769    15.4            769     8.0    0.52
+      8 to 16 m        1446    15.4           1446     9.8    0.64
+     16 to 24 m        1384    15.4           1384    12.7    0.83
+     24 to 32 m        1537    15.5           1537    15.0    0.97
+     32+ m            6037    15.3           6037    15.3    1.00
+  the wall: mean height within 8 m of the edge over the mean at its heart (D or more): before 0.97, after 0.53
+  canopy and lone trees: before 12384, after 12384; mean height before 15.3 m, after 13.2 m
+  undergrowth inside the wood within D/2 of its edge: before 0, after 0; all undergrowth before 0, after 0
+  the trail and its view: the same line True, 20 points, 473 m, sea in sight on 24 and 24 bearings of 72
+  plants standing in the trail's clearing, the view's or the landing's: before 0, after 0
+  the ground read at a point (Read: height, slope, rock, ground) laying all 2500 tiles and the trail: flag off 180879, on 276734 (+53%)
+  the skyline from the sea (the highest top in each 4 m column), its mean change in m, by the bearing looked from: 0: 1.2, 45: 0.8, 90: 0.8, 135: 0.7, 180: 1.2, 225: 0.8, 270: 0.8, 315: 0.7

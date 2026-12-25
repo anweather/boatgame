@@ -187,7 +187,7 @@ public static class Grisu
                 return len;
             }
         }
-        for (;;)
+        for (; ; )
         {
             p2 *= 10;
             delta *= 10;

@@ -16,7 +16,7 @@ const only = flag('--only', null)?.split(',');
 const verbose = args.includes('--verbose');
 const want = (name) => !only || only.includes(name);
 
-const pre = `var s = Sailor.Mine; var c = Castaway.Instance; var v = Village.Instance; var sea = Sea.Instance; var cam = UnityEngine.Camera.main.transform; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;
+const pre = `var s = Sailor.Mine; var c = Castaway.Instance; var v = Village.Instance; var sea = SeaInScene.Handed.InScene; var cam = UnityEngine.Camera.main.transform; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;
 Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) return b; return null; }
 UnityEngine.Vector3 Flat(UnityEngine.Vector3 d) { d.y = 0f; return d; }
 float Yaw(UnityEngine.Vector3 d) => UnityEngine.Mathf.Atan2(d.x, d.z) * UnityEngine.Mathf.Rad2Deg;
@@ -81,9 +81,9 @@ try {
   await editor.ready();
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Village.Instance != null && Sailor.Mine != null && Islands.Instance.Ready' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Village.Instance != null && Sailor.Mine != null && Islands.Instance.Ready' });
   await editor.command('console clear');
-  await ev('Sky.Instance.SetHour(10f); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; return 1;');
+  await ev('SkyInScene.Handed.InScene.SetHour(10f); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; return 1;');
   kept = await ev('return UnityEngine.PlayerPrefs.HasKey(Settings.KeyOf("third")) ? UnityEngine.PlayerPrefs.GetInt(Settings.KeyOf("third")).ToString() : "none";');
 
   const firstLook = await ev('var r = Raft(); var t = r.Handles.Find(h => h.grip == Grip.Tiller); s.TestLook(() => t.transform.position); return 1;');
@@ -117,7 +117,7 @@ try {
   }
 
   if (want('sailing')) {
-    await ev('Sky.Instance.driveSea = false; var w = sea.weather; w.windStrength = 2f; sea.weather = w; var r = Raft(); r.Sail.set = 1f; return 1;');
+    await ev('SkyInScene.Handed.InScene.driveSea = false; var w = sea.weather; w.windStrength = 2f; sea.weather = w; var r = Raft(); r.Sail.set = 1f; return 1;');
     await gameSeconds(3);
     await ev('var r = Raft(); s.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); return 1;');
     await gameSeconds(1.5);
@@ -127,7 +127,7 @@ try {
     await ev('s.TestLetGo(); s.TestTake(null, UnityEngine.Vector2.zero); var r = Raft(); s.Board(r, r.transform.position + r.transform.forward * 1.3f); s.TestLook(() => cam.position + r.transform.forward * 10f); return 1;');
     await gameSeconds(1);
     const before = await watch(6);
-    const cut = await ev('var r = Raft(); var e = cam.position; var piv = ThirdPerson.Pivot(e); var to = ThirdPerson.Wanted(e, cam.rotation); return string.Format(inv, "{0:0.000} {1:0.000}", r.SailCut(piv, to), (r.transform.position - s.transform.position).magnitude);');
+    const cut = await ev('var r = Raft(); var e = cam.position; var piv = ThirdPerson.Pivot(e); var to = ThirdPerson.Wanted(e, cam.rotation); return string.Format(inv, "{0:0.000} {1:0.000}", r.Rig.SailCut(piv, to), (r.transform.position - s.transform.position).magnitude);');
     await stopFilm('sailing');
     const speed = await ev('return Raft().Root.Body.linearVelocity.magnitude.ToString("0.00", inv);');
     const [sailAt] = cut.split(' ').map(Number);

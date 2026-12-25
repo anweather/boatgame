@@ -1,0 +1,14 @@
+| island | today's lake cells | hollows; lakes (area m2, deepest m, surface m) | over a site / a way / a landing | on #1117's ridged ground: lakes |
+|---|---|---|---|---|
+| pines Twins 291 m, peak 129 m (seed 34757) | 0 | 12; none | - | 16; none |
+| jungle Mesa 141 m, peak 100 m (seed 82271) | 0 | 17; 2761, 1.7, 100; 3274, 3.3, 101 | 1 / 1 / 0 | 21; 2889, 15.4, 32 |
+| pines Ridge 180 m, peak 52 m (seed 98109) | 0 | 6; none | - | 10; none |
+| jungle Dome 137 m, peak 108 m (seed 145623) | 0 | 9; none | - | 16; none |
+| glowmoss Ridge 445 m, peak 51 m (seed 193137) | 0 | 8; none | - | 52; 2311, 1.1, 15 |
+| palms Crescent 413 m, peak 51 m (seed 201056) | 0 | 11; 3799, 2.4, 51; 2254, 2.9, 50 | 2 / 1 / 0 | 11; 2318, 3.0, 25; 7083, 9.6, 30 |
+| jungle Mesa 219 m, peak 86 m (seed 208975) | 0 | 45; 2197, 3.4, 85; 6526, 3.0, 86; 3360, 2.1, 38 | 0 / 1 / 0 | 26; 13634, 15.0, 32; 8853, 12.2, 28; 4911, 6.0, 39; 3619, 5.2, 36; 2455, 6.8, 27 |
+| pines Twins 297 m, peak 106 m (seed 224813) | 0 | 4; none | - | 13; none |
+| jungle Mesa 124 m, peak 74 m (seed 272327) | 0 | 8; none | - | 10; none |
+| pines Dome 132 m, peak 90 m (seed 288165) | 0 | 5; none | - | 9; none |
+finding the lakes on the flood took at most 0.2 ms an island
+islands with a hill lake: 3 of 10 today's ground, 4 of 10 on #1117's ridged ground

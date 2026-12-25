@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readMap, moduleOf, references, reaches, readKnown, cycles, allowed, boat } from './rules/modules.mjs';
 import { readRows, sorted } from './rules/layers.mjs';
+import { readPlan, planReport, planText } from './rules/assembly-plan.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const usage = `node tools/work/modules.mjs                the report: each module's uses and users, the cycles, the worst reaches by count and by cost, the
@@ -14,9 +15,13 @@ const usage = `node tools/work/modules.mjs                the report: each modul
 node tools/work/modules.mjs <base>         the modules (and layers) the branch's changes touch since base
 node tools/work/modules.mjs --known        the reaches the map does not allow today, as tools/work/modules-known.txt holds them (the curator's)
 node tools/work/modules.mjs --reaches <from> [to]   every reach out of a module (into one), with file and lines
+node tools/work/modules.mjs --assemblies [<plan>] [--crossings <assembly>|moves] [--into <assembly>]   a plan of assemblies over the map (T118; tools/work/modules.txt's own assembly rows when none is named, R17): each one's files, references,
+                                      upward crossings, files to move, packages and what recompiles with it; with --crossings every crossing out of one (moves: the files
+                                      that change folder), with --into every type named in one from the others
   --since <date>   count the history (churn, cost) from this date (git's --since), default all of it`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
+const allSaid = () => new Promise((done) => process.stdout.write('', done));
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
 const map = readMap(readFileSync(path.join(root, 'tools', 'work', 'modules.txt'), 'utf8'));
@@ -32,12 +37,21 @@ const lpad = (s, n) => String(s).padStart(n);
 if (args[0] === '--known') {
   console.log('# The reaches across tools/work/modules.txt that were in the code when R01 measured them: a line a file and what it reaches,\n# with its uses and the two modules. The lint fails a reach not listed here, or one used more times than its line holds (R20); one taken out of the code lowers the count\n# the lint prints. Moved only by the curator\'s commit (R01, D22). Made by node tools/work/modules.mjs --known.');
   for (const r of [...now.values()].sort((a, b) => a.key.localeCompare(b.key))) console.log(`${r.key}  ${r.uses}  ${r.from}>${r.to}`);
+  await allSaid();
   process.exit(0);
 }
 
 if (args[0] === '--reaches') {
   const [, from, to] = args;
   for (const r of [...now.values()].filter((x) => x.from === from && (!to || x.to === to)).sort((a, b) => b.uses - a.uses)) console.log(`${pad(r.from + '>' + r.to, 16)} ${lpad(r.uses, 4)}  ${r.path.slice(boat.length)}:${r.lines.slice(0, 8).join(',')} ${r.kind} ${r.target}`);
+  await allSaid();
+  process.exit(0);
+}
+
+if (args[0] === '--assemblies') {
+  const plan = readPlan(readFileSync(args[1] && !args[1].startsWith('--') ? path.resolve(args[1]) : path.join(root, 'tools', 'work', 'modules.txt'), 'utf8'), map);
+  console.log(planText(planReport(files, map, plan), { crossingsOf: opt('--crossings'), into: opt('--into') }));
+  await allSaid();
   process.exit(0);
 }
 
@@ -58,6 +72,7 @@ if (args[0] && !args[0].startsWith('--')) {
   console.log(`modules touched: ${touched.join(', ') || 'none'}`);
   const layers = sorted(changed, readRows(readFileSync(path.join(root, 'tools', 'work', 'layers.txt'), 'utf8')));
   console.log(`layers touched: ${layers.touched.join(', ') || 'none'} (node tools/work/layers.mjs ${base} for their checks)`);
+  await allSaid();
   process.exit(0);
 }
 

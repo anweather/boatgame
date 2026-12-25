@@ -14,7 +14,7 @@ const pictures = flag('--pictures', null);
 const verbose = args.includes('--verbose');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const pre = `var s = Sailor.Mine; var sea = Sea.Instance; var isles = Islands.Instance; var wet = WetSand.Instance; var prints = Footprints.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;
+const pre = `var s = Sailor.Mine; var sea = SeaInScene.Handed.InScene; var isles = Islands.Instance; var wet = WetSand.Instance; var prints = Footprints.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;
 float Ground(UnityEngine.Vector3 p) => isles.HeightAt(new UnityEngine.Vector2(p.x, p.z));
 UnityEngine.Vector3 Uphill(UnityEngine.Vector3 p) { float e = 0.5f; return new UnityEngine.Vector3(Ground(p + UnityEngine.Vector3.right * e) - Ground(p - UnityEngine.Vector3.right * e), 0f, Ground(p + UnityEngine.Vector3.forward * e) - Ground(p - UnityEngine.Vector3.forward * e)).normalized; }`;
 const ev = async (code) => {
@@ -23,7 +23,7 @@ const ev = async (code) => {
   return said;
 };
 const still = 's.TestTake(null, UnityEngine.Vector2.zero); s.TestRun(false); s.TestLook(() => null); s.TestMove(UnityEngine.Vector2.zero);';
-const hold = (wind, gusts, swell) => `Sky.Instance.driveSea = false; var w = sea.weather; w.windStrength = ${wind}f; w.gusts = ${gusts}f; w.swellHeight = ${swell}f; sea.weather = w;`;
+const hold = (wind, gusts, swell) => `SkyInScene.Handed.InScene.driveSea = false; var w = sea.weather; w.windStrength = ${wind}f; w.gusts = ${gusts}f; w.swellHeight = ${swell}f; sea.weather = w;`;
 
 let ok = true;
 const check = (good, line) => { console.log(`${good ? 'ok  ' : 'NOT '} ${line}`); ok = ok && good; };
@@ -93,10 +93,10 @@ try {
   await editor.ready();
   if (pictures) mkdirSync(path.resolve(pictures), { recursive: true });
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Sailor.Mine != null && WetSand.Instance != null && Footprints.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Sailor.Mine != null && WetSand.Instance != null && Footprints.Instance != null' });
   await ev('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip && Islands.Instance != null && Islands.Instance.Ready;', { seconds: 120, what: 'the start ready on the beach' });
-  await ev(`${still} Sky.Instance.SetHour(10f); ${hold(2, 0.15, 1.2)} return 1;`);
+  await ev(`${still} SkyInScene.Handed.InScene.SetHour(10f); ${hold(2, 0.15, 1.2)} return 1;`);
   await editor.command('console clear');
   await gameSeconds(4);
 
@@ -122,9 +122,9 @@ try {
     await walk(0.6, 0.1);
     await ev(`${still} ${looking}`);
     const mark = [...points].reverse().find((p, i, a) => highest[points.indexOf(p)] > 0.08) ?? points[1];
-    await editor.until(`return Sea.Instance.HeightAt(${P(mark)}) > ${mark.y + 0.04}f;`, { seconds: 120, every: 100, what: 'a wave running up' });
+    await editor.until(`return SeaInScene.Handed.InScene.HeightAt(${P(mark)}) > ${mark.y + 0.04}f;`, { seconds: 120, every: 100, what: 'a wave running up' });
     await picture('waterline-wave-up', { before: false });
-    await editor.until(`return Sea.Instance.HeightAt(${P(mark)}) < ${mark.y - 0.03}f;`, { seconds: 120, every: 100, what: 'the wave drawing back' });
+    await editor.until(`return SeaInScene.Handed.InScene.HeightAt(${P(mark)}) < ${mark.y - 0.03}f;`, { seconds: 120, every: 100, what: 'the wave drawing back' });
     await gameSeconds(1.5);
     await picture('waterline-drawn-back');
   }
@@ -174,7 +174,7 @@ try {
   editor.fail(e);
   ok = false;
 } finally {
-  await editor.evaluate('if (WetSand.Instance != null) WetSand.Instance.drawn = true; if (Footprints.Instance != null) Footprints.Instance.drawn = true; if (Sky.Instance != null) Sky.Instance.driveSea = true; return 1;').catch(() => { });
+  await editor.evaluate('if (WetSand.Instance != null) WetSand.Instance.drawn = true; if (Footprints.Instance != null) Footprints.Instance.drawn = true; if (SkyInScene.Handed.InScene != null) SkyInScene.Handed.InScene.driveSea = true; return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });
 }

@@ -26,6 +26,14 @@ export const limits = {
 
 export const rules = ['black', 'flat', 'haze', 'near', 'block'];
 
+export const farBandExcused = { from: 0.3, to: 2.0, past: 7000, sunPast: 5000, lights: 'at night, and looking into the sun (the sun within 15 degrees of the line and in the picture)', why: 'from 0.3 degrees under the line to 2, or to where the sea is 7 km off where that is lower (2.9 degrees from 500 m on the 2,000 km world): past about 7 km the sea is smaller than a pixel along the view and, with no daylight on it or under the sun\'s glare, shows no wave a pixel could resolve: an honest smooth band, not a smear; into the sun from 5 km (sunPast), the glare washing the ripples smooth nearer than at night (T158)', ruling: 'RULINGS.md, F23: the far band is ignored at night and into the sun (the user, 2026-12-07); into the sun from about 5 km, not 7 (the user, 2026-12-11, T158)' };
+
+export const landNotCounted = { same: 3, why: 'a far island at night is a silhouette, darker than the sea round it, and right: black and flat count only the sea, the pixels under the line that change when the sea is not drawn (the view\'s -nosea picture, nosea=1), the land left out: a far island at night, a near bush in front of the line (T158)', ruling: 'RULINGS.md, F23: black counts sea and sky, not land (the user, 2026-12-07)' };
+
+export const fogBandAccepted = { views: ['hz-1000-fog', 'hz-1600-fog'], block: 0.35, ruling: "RULINGS.md, the fog's even band at the line is accepted (the user, 2026-12-02, F25)" };
+
+const blockLimit = (view) => (fogBandAccepted.views.includes(view) ? fogBandAccepted.block : limits.block);
+
 export const regime = (sun) => (sun > 0.2 ? 'day' : sun < -0.2 ? 'night' : 'low');
 
 const worst = (cands) => cands.filter((c) => c.value !== null && c.value !== undefined).sort((a, b) => b.value / b.max - a.value / a.max)[0];
@@ -38,7 +46,7 @@ export function judge(p, m) {
     { value: m.flat.lit, max: limits.flatLit, what: 'square degrees of sea with no texture' },
     { value: m.flat.dark, max: limits.flatDark, what: 'square degrees of sea with no texture, too dark to hold any' },
   ]);
-  if (m.block !== undefined && m.block !== null) r.block = { value: m.block, max: limits.block, what: 'degrees a block of one flat colour stands on the line, over half a degree, across the width' };
+  if (m.block !== undefined && m.block !== null) r.block = { value: m.block, max: blockLimit(p.view), what: `degrees a block of one flat colour stands on the line, over half a degree, across the width${fogBandAccepted.views.includes(p.view) ? `; its even fog band allowed to ${fogBandAccepted.block} by ${fogBandAccepted.ruling}` : ''}` };
   if (m.meets) {
     const h = worst([
       { value: m.meets.gap, max: limits.gap, what: 'degrees under the line before the sea begins' },
@@ -76,13 +84,21 @@ export function table(pictures, measures) {
   return [...views.values()];
 }
 
-export function readKnown(text) {
+export const machineMark = (platform = process.platform) => ({ win32: 'pc', darwin: 'mac' })[platform] ?? null;
+
+export function readKnown(text, mark = machineMark()) {
   const known = new Map();
+  known.noisy = new Set();
   for (const raw of (text ?? '').split(/\r?\n/)) {
     const l = raw.trim();
     if (!l || l.startsWith('#')) continue;
-    const [view, rule, ...what] = l.split(/\s+/);
-    known.set(`${view} ${rule}`, what.join(' '));
+    const [view, rule, ...rest] = l.split(/\s+/);
+    const only = /^@(pc|mac)$/.exec(rest[0] ?? '');
+    if (only && only[1] !== mark) continue;
+    const said = only ? rest.slice(1) : rest;
+    const noisy = said[0] === 'noisy';
+    if (noisy) known.noisy.add(`${view} ${rule}`);
+    known.set(`${view} ${rule}`, (noisy ? said.slice(1) : said).join(' '));
   }
   return known;
 }
@@ -96,16 +112,19 @@ export function guardResult(rows, rule, { known = new Map(), missing = [] } = {}
   const counted = judged.filter((v) => !v.high);
   const failed = counted.filter((v) => !v.rules[rule].pass);
   const isKnown = (v) => known.has(`${v.view} ${rule}`);
+  const isNoisy = (v) => known.noisy?.has(`${v.view} ${rule}`) ?? false;
   const unexpected = failed.filter((v) => !isKnown(v));
-  const stillKnown = failed.filter(isKnown);
-  const mended = [...known.keys()].filter((k) => k.endsWith(` ${rule}`)).map((k) => k.slice(0, -rule.length - 1)).filter((view) => counted.some((v) => v.view === view && v.rules[rule].pass));
+  const stillKnown = failed.filter((v) => isKnown(v) && !isNoisy(v));
+  const noisy = counted.filter(isNoisy);
+  const mended = [...known.keys()].filter((k) => k.endsWith(` ${rule}`) && !known.noisy?.has(k)).map((k) => k.slice(0, -rule.length - 1)).filter((view) => counted.some((v) => v.view === view && v.rules[rule].pass));
   const highFailed = judged.filter((v) => v.high && !v.rules[rule].pass);
   const say = (v) => `${v.view}: ${num(v.rules[rule].value)} (limit ${num(v.rules[rule].max)}, ${v.rules[rule].what}; ${v.rules[rule].picture})`;
-  const lines = [`${counted.length} views judged, ${failed.length} over the limit, ${stillKnown.length} of them known (horizon-known.txt)`];
+  const lines = [`${counted.length} views judged, ${failed.length} over the limit, ${stillKnown.length} of them known and ${failed.filter(isNoisy).length} noisy (horizon-known.txt)`];
   for (const v of unexpected) lines.push(`NEW ${say(v)}`);
   for (const view of mended) lines.push(`MENDED ${view}: passes now; take it out of horizon-known.txt`);
   for (const m of missing) lines.push(`NOT TAKEN ${m.view}: ${m.why}`);
   if (stillKnown.length) lines.push(`known, still failing: ${stillKnown.map((v) => `${v.view} ${num(v.rules[rule].value)}`).join(', ')}`);
+  if (noisy.length) lines.push(`noisy, either way: ${noisy.map((v) => `${v.view} ${num(v.rules[rule].value)} ${v.rules[rule].pass ? 'passes' : 'fails'}`).join(', ')}`);
   if (highFailed.length) lines.push(`and over 500 m (not counted, D20): ${highFailed.map((v) => v.view).join(', ')}`);
   const passing = counted.filter((v) => v.rules[rule].pass).sort((a, b) => b.rules[rule].value / b.rules[rule].max - a.rules[rule].value / a.rules[rule].max)[0];
   if (passing) lines.push(`the nearest to its limit of those that pass: ${passing.view} ${num(passing.rules[rule].value)}`);
@@ -131,7 +150,7 @@ export function measureFolder(folder, { asked = null } = {}) {
   const missing = missingViews(names, listed, said, (f) => existsSync(path.join(folder, f)));
   const gone = new Set(missing.map((m) => m.view));
   const pictures = withoutPictures(listed.filter((p) => !gone.has(p.view)));
-  const items = pictures.map((p) => ({ ...p, file: path.join(folder, p.file), without: p.without ? path.join(folder, p.without) : null, outline: p.outline ? path.join(folder, p.outline) : null }));
+  const items = pictures.map((p) => ({ ...p, file: path.join(folder, p.file), without: p.without ? path.join(folder, p.without) : null, outline: p.outline ? path.join(folder, p.outline) : null, nosea: p.nosea ? path.join(folder, p.nosea) : null, farBand: [farBandExcused.to, farBandExcused.past, farBandExcused.sunPast], landSame: landNotCounted.same }));
   const list = path.join(folder, 'measure-items.json'), out = path.join(folder, 'measures.json');
   writeFileSync(list, JSON.stringify(items, null, 1));
   const r = py(['measure', list, out]);

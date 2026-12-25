@@ -34,13 +34,18 @@ answer the question first.
   `node tools/work/lint.mjs` checks it: a comment already in the code is a
   warning (they are being taken out, task C02), one on a new or changed
   line is an error and fails the task and the commit
-  (`node tools/work/lint-install.mjs`, once a clone).
+  (`node tools/work/lint-install.mjs`, once a clone; it also puts each commit's cost on it, T103).
 - **The backlog is GitHub's issues** (T72): one issue a task, its write-up
   the body, its status a label; no backlog file is in the repository.
   `node tools/work/backlog.mjs next` says what can be started, `take pc`
   takes one, `show <id>` prints its write-up, `set <id> <status>` changes it,
   `report <id> <file>` puts the builder's report on its issue, `add` makes a
   new task (the curator).
+- **Git flow** (D54, the user, 2026-12-03): `develop` is the development line; `main` holds releases
+  only, tagged `vX.Y.Z-alpha`, and only the user releases. A task is built on `feature/<id>-<name>`,
+  `bugfix/<id>-<name>` for a fault someone found, or `chore/<id>-<name>` for a chore (label `kind:chore`), cut from `develop` and merged back after its checks
+  (`backlog.mjs take` prints the name); `hotfix/<name>` from `main`, back to both. The base is named once,
+  in `tools/lib/branches.mjs`; never push to `main` or force-push to `develop`.
 - **Say it plainly to the user:** a task by what it does, not its number
   alone; what the player would see, not the project's coined words.
 - Line endings are LF.

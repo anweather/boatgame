@@ -1,0 +1,5 @@
+# A great storm's rogue wave (B163): films in a great storm (the wind from the north here) looking upwind from 20 m over the sea 400 m out, first without one, then with one raised to peak 150 m in front of the eye 30 s in (rogue=30, rogueahead=150), and from the raft's deck with one peaking at the raft.
+# name              hour  place        yaw  pitch fov weather                                                       with  near
+calm-sea            15.5  sea:400,20   0    -4    70  wind=5.5,storm=0@0:1,waves=1,film=45                         -     -
+rogue-sea           15.5  sea:400,20   0    -4    70  wind=5.5,storm=0@0:1,waves=1,rogue=30,rogueahead=150,film=45 -     -
+rogue-deck          15.5  deck         0    2     70  wind=5.5,storm=0@0:1,waves=1,rogue=30,film=45                -     -

@@ -15,21 +15,46 @@ public sealed class AskedSounds : Sounds.IAnswer
         }
     }
 
-    static readonly Dictionary<string, Made> recipes = new()
+    static readonly Dictionary<string, Made> recipes = Recipes();
+
+    static Dictionary<string, Made> Recipes()
     {
-        ["Bell: rung"] = new Made("Bell", () => Noise.Once("Bell: rung", 2.6f, 431u, (ref Maker m) =>
-            Noise.Knock(m.t, 392f, 1.1f) + 0.6f * Noise.Knock(m.t, 784f * 1.01f, 0.7f) + 0.35f * Noise.Knock(m.t, 1176f * 1.03f, 0.35f) + 0.2f * Noise.Knock(m.t, 1650f, 0.15f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
-        ["Bell: flat"] = new Made("Bell", () => Noise.Once("Bell: flat", 0.35f, 433u, (ref Maker m) =>
-            Noise.Knock(m.t, 260f, 0.05f) + 0.5f * Noise.Knock(m.t, 410f, 0.03f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
-        ["Gong"] = new Made("Switch", () => Noise.Once("Gong", 4f, 437u, (ref Maker m) =>
-            Noise.Knock(m.t, 110f, 2.6f) + 0.7f * Noise.Knock(m.t, 167f, 1.9f) + 0.45f * Noise.Knock(m.t, 263f * 1.01f, 1.1f) + 0.25f * Noise.Knock(m.t, 410f, 0.5f) + 0.3f * m.White() * Noise.Decay(m.t, 0.006f))),
-        ["Offering"] = new Made("Switch", () => Noise.Once("Offering", 1.2f, 439u, (ref Maker m) =>
-            Noise.Knock(m.t, 196f, 0.4f) + 0.5f * Noise.Knock(m.t, 98f, 0.8f) + 0.4f * m.White() * Noise.Decay(m.t, 0.02f))),
-        ["Calm stone"] = new Made("Switch", () => Noise.Once("Calm stone", 0.8f, 441u, (ref Maker m) =>
-            Noise.Knock(m.t, 620f, 0.08f) + 0.6f * Noise.Knock(m.t, 930f, 0.05f) + 0.5f * m.White() * Noise.Decay(m.t, 0.003f))),
-        ["Peg: knock"] = new Made("Peg", () => Noise.Once("Peg: knock", 0.3f, 443u, (ref Maker m) =>
-            Noise.Knock(m.t, 520f, 0.04f) + 0.5f * Noise.Knock(m.t, 830f, 0.025f) + 0.4f * m.White() * Noise.Decay(m.t, 0.003f))),
-    };
+        var all = new Dictionary<string, Made>
+        {
+            [ThunderSound.Rumble] = new Made("Thunder", () => Noise.Once(ThunderSound.Rumble, ThunderSound.RumbleSamples)),
+            [ThunderSound.Crack] = new Made("Thunder", () => Noise.Once(ThunderSound.Crack, ThunderSound.CrackSamples)),
+        };
+        foreach (var roll in ThunderSound.Rolls) all[roll] = new Made("Thunder", () => Noise.Once(roll, () => ThunderSound.Samples(roll)));
+        foreach (var (group, recipe) in AskedRecipes.Played) all[recipe.name] = new Made(group, () => Noise.Once(recipe));
+        foreach (var recipe in WhaleRecipes.All) all[recipe.name] = new Made(WhalesGroup, () => Noise.Once(recipe));
+        foreach (var recipe in CliffRecipes.All) all[recipe.name] = new Made("Cliff", () => Noise.Once(recipe));
+        foreach (var (group, recipe) in AskedRecipes.Played)
+        {
+            var takes = AskedRecipes.TakesOf(recipe.name);
+            if (takes == null) continue;
+            for (int i = 1; i < takes.Length; i++)
+            {
+                var take = takes[i];
+                all[TakeName(recipe.name, i)] = new Made(group, () => Noise.Once(take));
+            }
+        }
+        return all;
+    }
+
+    const string WhalesGroup = "Whale";
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void EveryoneAhead()
+    {
+        foreach (var (name, made) in recipes)
+            if (made.group != WhalesGroup || WhalesSwitch.On) Noise.Ahead(name, made.make);
+    }
+
+    static string TakeName(string name, int take) => take == 0 ? name : name + " #" + take;
+
+    static readonly Dictionary<string, int> asked = new();
+
+    static readonly List<TouchLaid> laid = new();
 
     static readonly Dictionary<string, AudioClip> clips = new();
 
@@ -46,18 +71,76 @@ public sealed class AskedSounds : Sounds.IAnswer
 
     public static string GroupOf(string name) => recipes.TryGetValue(name, out var made) ? made.group : null;
 
-    public void Once(string name, Vector3? at, float volume, float pitch, float near, float far)
+    public void Once(string name, Vector3? at, float volume, float pitch, float near, float far, float late, float degreesWide)
     {
-        var clip = Clip(name);
+        int count = asked.TryGetValue(name, out int n) ? n : 0;
+        asked[name] = count + 1;
+        if (NewSounds.Ears && TouchSounds.Ready)
+        {
+            laid.Clear();
+            if (HandStuffs.Asked(name, laid, count))
+            {
+                TouchSounds.Play(GroupOf(name), laid, at, volume, pitch, near, far);
+                return;
+            }
+        }
+        if (NewSounds.Ears && Eared(name, count, at, volume, pitch, near, far, late, degreesWide)) return;
+        if (AskedRecipes.TakesOf(name) != null)
+        {
+            volume *= AskedRecipes.LoudOf(name, count);
+            pitch *= AskedRecipes.PitchOf(name, count);
+        }
+        var clip = Clip(AskedRecipes.TakesOf(name) != null ? TakeName(name, AskedRecipes.TakeOf(name, count)) : name);
         if (clip == null)
         {
             Debug.LogWarning("SOUND asked for, but none is made by that name: " + name);
             return;
         }
-        Voices.Play(GroupOf(name), clip, at, volume, pitch, near, far);
+        Voices.Play(GroupOf(name), clip, at, volume, pitch, near, far, HeardHere.Matters(name), late, degreesWide);
+    }
+
+    static readonly Dictionary<string, System.Func<float[]>> sums = Sums();
+
+    static Dictionary<string, System.Func<float[]>> Sums()
+    {
+        var all = new Dictionary<string, System.Func<float[]>> { [ThunderSound.Rumble] = ThunderSound.RumbleSamples, [ThunderSound.Crack] = ThunderSound.CrackSamples };
+        foreach (var roll in ThunderSound.Rolls) all[roll] = () => ThunderSound.Samples(roll);
+        foreach (var recipe in WhaleRecipes.All) all[recipe.name] = () => recipe.Once();
+        foreach (var (_, recipe) in AskedRecipes.Played)
+        {
+            all[recipe.name] = () => recipe.Once();
+            var takes = AskedRecipes.TakesOf(recipe.name);
+            if (takes == null) continue;
+            for (int i = 1; i < takes.Length; i++)
+            {
+                var take = takes[i];
+                all[TakeName(recipe.name, i)] = () => take.Once();
+            }
+        }
+        return all;
+    }
+
+    static bool Eared(string name, int count, Vector3? at, float volume, float pitch, float near, float far, float late, float degreesWide)
+    {
+        bool many = AskedRecipes.TakesOf(name) != null;
+        string take = many ? TakeName(name, AskedRecipes.TakeOf(name, count)) : name;
+        if (!sums.TryGetValue(take, out var make)) return false;
+        OneShots.Play(GroupOf(name), take, make, at, volume * (many ? AskedRecipes.LoudOf(name, count) : 1f), pitch * (many ? AskedRecipes.PitchOf(name, count) : 1f), near, far, HeardHere.Matters(name), late, degreesWide);
+        return true;
     }
 
     public void Lifted(float lift) => Voices.Lifted(lift);
+
+    public void Ready(string name)
+    {
+        if (NewSounds.Ears)
+        {
+            if (sums.TryGetValue(name, out var make)) OneShots.Ahead(name, make);
+            return;
+        }
+        if (clips.TryGetValue(name, out var clip) && clip != null) return;
+        if (recipes.TryGetValue(name, out var made)) Noise.Ahead(name, made.make);
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Answer() => Sounds.AnsweredBy(new AskedSounds());

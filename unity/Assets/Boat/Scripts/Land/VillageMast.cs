@@ -9,6 +9,8 @@ using UnityEngine;
 // (Net/NetWorld), and steps it.
 public class VillageMast : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public static VillageMast Instance { get; private set; }
 
     public int State { get; private set; }
@@ -144,7 +146,7 @@ public class VillageMast : MonoBehaviour
     {
         if (State == 1) return false;
         var boat = BrokenNear(near, 8f);
-        if (boat == null)
+        if (LandFaces.Gone(boat))
         {
             DropAt(transform.position, transform.rotation);
             return false;
@@ -177,8 +179,8 @@ public class VillageMast : MonoBehaviour
     void Rests()
     {
         var islands = Islands.Instance;
-        var sea = Sea.Instance;
-        if (islands == null || sea == null) return;
+        var sea = theSea;
+        if (islands == null || !sea.Here) return;
         var p = transform.position;
         var xz = new Vector2(p.x, p.z);
         if (!islands.SolidAt(xz))
@@ -211,11 +213,11 @@ public class VillageMast : MonoBehaviour
         return plan != null && plan.Height(xz) >= Strewn.AboveSea;
     }
 
-    static Boat BrokenNear(Vector3 at, float within)
+    static ILandBoat BrokenNear(Vector3 at, float within)
     {
-        Boat best = null;
+        ILandBoat best = null;
         float d = within;
-        foreach (var b in Every<Boat>.All)
+        foreach (var b in LandFaces.BoatsHere)
         {
             if (b.Stowed || !b.MastBroken) continue;
             float far = (b.MastFoot - at).magnitude;
@@ -234,16 +236,7 @@ public class VillageMast : MonoBehaviour
 
     bool LookedAt(Transform eye, float reach, out Vector3 point)
     {
-        var axis = transform.forward;
-        var end = transform.position - axis * (Length * 0.5f);
-        var w = eye.position - end;
-        float b = Vector3.Dot(axis, eye.forward), d = Vector3.Dot(axis, w), e = Vector3.Dot(eye.forward, w);
-        float under = 1f - b * b;
-        float s = under > 1e-4f ? Mathf.Clamp((d - b * e) / under, 0f, Length) : 0f;
-        point = end + axis * s;
-        float t = Vector3.Dot(point - eye.position, eye.forward);
-        if (t < 0f || t > reach) return false;
-        return (eye.position + eye.forward * t - point).magnitude < Thick + 0.3f;
+        return Pointing.AtRod(eye.position, eye.forward, reach, transform.position, transform.forward, Length, Thick, out point);
     }
 
     void Update()
@@ -264,6 +257,7 @@ public class VillageMast : MonoBehaviour
             Release();
             return;
         }
+        if (mine && keeper && State != 2 + Me) Release();
         var cam = Camera.main;
         if (State == 0)
         {
@@ -287,7 +281,7 @@ public class VillageMast : MonoBehaviour
             Carry(cam.transform.position, cam.transform.eulerAngles.y);
             s.Carrying = 2;
             var boat = BrokenNear(cam.transform.position, s.ArmsReach + 4f);
-            bool fits = boat != null && Vector3.Angle(cam.transform.forward, boat.MastFoot - cam.transform.position) < 30f;
+            bool fits = !LandFaces.Gone(boat) && Vector3.Angle(cam.transform.forward, boat.MastFoot - cam.transform.position) < 30f;
             if (fits)
             {
                 s.LooseAt = boat.MastFoot;

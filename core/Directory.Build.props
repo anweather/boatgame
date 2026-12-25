@@ -8,6 +8,7 @@
     <NoWarn>$(NoWarn);CS1591;CS0649;CS0414</NoWarn>
     <RollForward>Major</RollForward>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <Optimize>true</Optimize>
     <Game>$(MSBuildThisFileDirectory)../unity/Assets/Boat/Scripts/</Game>
   </PropertyGroup>
 </Project>

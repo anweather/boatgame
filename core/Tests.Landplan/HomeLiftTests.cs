@@ -1,0 +1,48 @@
+// A save made on the home island's other shape (C160), loaded on this one: whatever lay on ground that has since risen over it is lifted clear of it, and all else, above the ground, at sea or on the village's kept ground, stays where it was left; a save made on the same shape moves nothing.
+using NUnit.Framework;
+using UnityEngine;
+
+public class HomeLiftTests
+{
+    [Test]
+    public void WhatTheRisenGroundWouldBuryIsLiftedAndNothingElseIsMoved()
+    {
+        IslandPlan was = IslandPlan.MakeKeptHome(1), now = IslandPlan.MakeHome(1);
+        var lift = new HomeLift(was, now);
+        int buried = 0, kept = 0;
+        for (float x = -700f; x <= 300f; x += 25f)
+            for (float y = -500f; y <= 500f; y += 25f)
+            {
+                var at = now.village + new Vector2(x, y);
+                float before = HomeLift.GroundOf(was, at), after = HomeLift.GroundOf(now, at);
+                float lay = Mathf.Max(before, 0f);
+                var thing = new Vector3(at.x, lay, at.y);
+                var found = lift.Onto(thing);
+                Assert.AreEqual(thing.x, found.x);
+                Assert.AreEqual(thing.z, found.z);
+                if (lift.OnKeptGround(at))
+                {
+                    kept++;
+                    Assert.AreEqual(thing.y, found.y, $"moved on the village's kept ground at {at}");
+                }
+                else if (after > lay + 0.1f)
+                {
+                    buried++;
+                    Assert.AreEqual(after + HomeLift.Clear, found.y, 1e-3f, $"left under the ground at {at}");
+                }
+                else if (after < lay) Assert.AreEqual(thing.y, found.y, $"moved where nothing buries it at {at}");
+                var high = new Vector3(at.x, 400f, at.y);
+                Assert.AreEqual(high, lift.Onto(high), "a thing up in the air");
+            }
+        Assert.Greater(buried, 50);
+        Assert.Greater(kept, 5);
+        Assert.IsTrue(lift.OnKeptGround(now.village));
+    }
+
+    [Test]
+    public void ASaveMadeOnTheSameShapeMovesNothing()
+    {
+        Assert.IsNull(HomeLift.For(1, true, new IslandWorld()));
+        Assert.IsNotNull(HomeLift.For(1, false, new IslandWorld()));
+    }
+}

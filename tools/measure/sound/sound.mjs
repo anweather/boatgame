@@ -81,7 +81,7 @@ let ok = true;
 try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && SoundMeter.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && SoundMeter.Instance != null' });
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
   await editor.evaluate(`${still} return 1;`);
@@ -89,19 +89,19 @@ try {
   if (doing.includes('levels')) {
     await measure('the wreck beach, standing', still, { settle: 4 });
     await measure('the wreck beach, walking', `${still} ${walk}`, { keep: walk });
-    await measure('the raft at the village by day', `${still} c.SkipToVillage(); Sky.Instance.SetHour(11f);`, { settle: 4 });
-    await measure('the raft at the village by night', `${still} Sky.Instance.SetHour(21f);`);
-    await measure('the open sea', `${still} Sky.Instance.SetHour(11f); c.SkipToSea();`, { settle: 4 });
+    await measure('the raft at the village by day', `${still} c.SkipToVillage(); SkyInScene.Handed.InScene.SetHour(11f);`, { settle: 4 });
+    await measure('the raft at the village by night', `${still} SkyInScene.Handed.InScene.SetHour(21f);`);
+    await measure('the open sea', `${still} SkyInScene.Handed.InScene.SetHour(11f); c.SkipToSea();`, { settle: 4 });
     await measure('the storm', `${still} c.SkipToStorm();`, { settle: 6 });
     await measure('the storm, under water', `${still} Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b; s.Strand(raft.transform.position + raft.transform.right * 6f - UnityEngine.Vector3.up * 4f, s.Yaw);`,
       { keep: 's.TestLook(() => s.transform.position - UnityEngine.Vector3.up * 5f + s.transform.forward); s.TestMove(new UnityEngine.Vector2(0f, 1f));', settle: 1 });
   }
   if (doing.includes('voice')) {
-    const hold = (wind, gusts, swell) => `Sky.Instance.driveSea = false; var w = Sea.Instance.weather; w.windStrength = ${wind}f; w.gusts = ${gusts}f; w.swellHeight = ${swell}f; Sea.Instance.weather = w;`;
+    const hold = (wind, gusts, swell) => `SkyInScene.Handed.InScene.driveSea = false; var w = SeaInScene.Handed.InScene.weather; w.windStrength = ${wind}f; w.gusts = ${gusts}f; w.swellHeight = ${swell}f; SeaInScene.Handed.InScene.weather = w;`;
     const days = [
-      ['a still day (wind 0, swell 0.2 m)', `${still} Sky.Instance.SetHour(11f); c.SkipToSea(); ${hold(0, 0, 0.2)}`],
+      ['a still day (wind 0, swell 0.2 m)', `${still} SkyInScene.Handed.InScene.SetHour(11f); c.SkipToSea(); ${hold(0, 0, 0.2)}`],
       ['a fair day (wind 2, swell 0.6 m)', `${still} ${hold(2, 0.15, 0.6)}`],
-      ['a great storm', `${still} Sky.Instance.driveSea = true; c.SkipToStorm();`],
+      ['a great storm', `${still} SkyInScene.Handed.InScene.driveSea = true; c.SkipToStorm();`],
     ];
     const plain = [1, 3, 8, 20], horned = [1, 3, 8, 20, 100];
     const levels = async (seconds) => {
@@ -141,7 +141,7 @@ ${''.padEnd(36)}${plain.map((d) => (d + ' m').padEnd(11)).join('')}   horn: ${ho
       await editor.evaluate(`${still} c.Begin(); return 1;`);
       await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
     }
-    await editor.evaluate(`${still} Sky.Instance.SetHour(10f); return 1;`);
+    await editor.evaluate(`${still} SkyInScene.Handed.InScene.SetHour(10f); return 1;`);
     for (const [name, depth] of [['ankle', 0.25], ['knee', 0.55], ['waist', 1.0]]) {
       const said = editor.text(await editor.evaluate(`${still} return SoundCheck.Wade(${depth}f);`));
       await measure(`wading ${name} deep (${said})`, 'var x = 1;', { settle: 2 });
@@ -152,10 +152,10 @@ ${''.padEnd(36)}${plain.map((d) => (d + ' m').padEnd(11)).join('')}   horn: ${ho
   if (doing.includes('under')) {
     const into = (folder ?? path.resolve('unity/Builds/under')).replaceAll('\\', '/');
     if (doing.includes('levels') || doing.includes('voice') || doing.includes('wade')) {
-      await editor.evaluate(`${still} Sky.Instance.driveSea = true; c.Begin(); return 1;`);
+      await editor.evaluate(`${still} SkyInScene.Handed.InScene.driveSea = true; c.Begin(); return 1;`);
       await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
     }
-    await editor.evaluate(`${still} Sky.Instance.SetHour(10f); return 1;`);
+    await editor.evaluate(`${still} SkyInScene.Handed.InScene.SetHour(10f); return 1;`);
     const down = 's.TestLook(() => s.transform.position - UnityEngine.Vector3.up * 5f + s.transform.forward); s.TestMove(new UnityEngine.Vector2(0f, 0.6f));';
     const rows = [];
     for (const [place, setUp] of [
@@ -187,7 +187,7 @@ ${''.padEnd(36)}${plain.map((d) => (d + ' m').padEnd(11)).join('')}   horn: ${ho
         await editor.evaluate(`${still} return 1;`);
       }
     }
-    await editor.evaluate(`${still} Sky.Instance.SetHour(11f); c.SkipToSea(); return 1;`);
+    await editor.evaluate(`${still} SkyInScene.Handed.InScene.SetHour(11f); c.SkipToSea(); return 1;`);
     await gameSeconds(4);
     await editor.evaluate(`${still} SoundCheck.Watch(); SoundMeter.Instance.Record("${into}/dive.wav", 6f); s.TestLeap(true); return 1;`);
     await editor.until('return !SoundMeter.Instance.Recording;', { seconds: 90, every: 1000, what: 'dive.wav recorded' });
@@ -202,11 +202,11 @@ ${''.padEnd(36)}${plain.map((d) => (d + ' m').padEnd(11)).join('')}   horn: ${ho
     if (doing.length) {
       await editor.stopPlay();
       await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 });
-      await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && SoundMeter.Instance != null' });
+      await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && SoundMeter.Instance != null' });
     }
     await editor.evaluate(`${still} c.Begin(); return 1;`);
     await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
-    await editor.evaluate(`${still} Sky.Instance.SetHour(10f); return 1;`);
+    await editor.evaluate(`${still} SkyInScene.Handed.InScene.SetHour(10f); return 1;`);
     await gameSeconds(3);
     for (const [name, setUp] of [['beach', `${still} ${walk}`], ['wading', `${still} SoundCheck.Wade(0.55f);`], ['storm', `${still} c.SkipToStorm();`]]) {
       await editor.evaluate(`${setUp} return 1;`);

@@ -1,0 +1,15 @@
+# The forest's test ground's views (C143's overnight biomes, tools/measure/city/ground.mjs --biome forest): as
+# ground-views.txt: a view's name, the eye's x z and its height over the ground, the point looked at x z and its height
+# over the ground, and where the 1.8 m figure stands (x z). The glade (the quarter's site) is about (214, 152) on the
+# brook's south bank; the brook runs west to east about z 150 to 205; two dells come down to it from north and south.
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+glade             196   122    1.7    226  196   2.0        210      150
+in-wood           160   112    1.7    100   96   2.0        150      106
+brook-along       228   180    1.7    300  194   0.5        238      178
+glade-edge        214   160    1.7    214   80   4.0        214      138
+up-dell           124   200    1.7    112  320  12.0        122      212
+ridge             300   330    1.7    180  190   0.0        292      324
+above             430   -60  110.0    200  200   0.0        214      152
+above-low         -70   340   60.0    214  170   0.0        214      152
+walk 200,126 210,146 220,166 228,178

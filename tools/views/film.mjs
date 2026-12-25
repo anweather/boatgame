@@ -16,7 +16,7 @@ mkdirSync(out, { recursive: true });
 try {
   await take('film.mjs');
   await editor.ready();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && Sea.Instance != null && UnityEngine.Time.time > 4f' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && SeaInScene.Handed.InScene != null && UnityEngine.Time.time > 4f' });
   await editor.evaluate(`var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); fm.show = false; var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; fm.Record(@"${out}", ${seconds}f, 30f); return 1;`);
   await editor.until('return !UnityEngine.Object.FindFirstObjectByType<FrameMeter>().IsRecording;', { seconds: Number(seconds) * 20 + 120, what: 'the film finished' });
   for (const l of filmSummary(readFileSync(path.join(out, 'frames.csv'), 'utf8'))) console.log(l);
