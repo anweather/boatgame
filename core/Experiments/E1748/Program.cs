@@ -37,11 +37,18 @@ public static class Program
         return 0;
     }
 
+    static double Ms(string what, Action ask)
+    {
+        double Spent() => Cost.SpentSince(Array.Empty<long>(), name => name == what);
+        double before = Spent();
+        using (Cost.Of(what)) ask();
+        return Spent() - before;
+    }
+
     static void Said(string name, IslandPlan plan)
     {
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        var g = RunOffAnswered.For(plan);
-        double took = clock.Elapsed.TotalSeconds;
+        RunOffGround g = null;
+        double took = Ms("gullies", () => g = RunOffAnswered.For(plan)) / 1000.0;
         const double begins = 12000.0, ends = begins + 600.0;
         float Rain(double t) => t >= begins && t < ends ? 1f : 0f;
         int Left(double after)
@@ -78,17 +85,14 @@ public static class Program
         var plan = PlanOf(seed, key);
         var g = RunOffAnswered.For(plan);
         Console.WriteLine($"its middle: {plan.centre.x:0.0} {plan.centre.y:0.0}");
-        var clock = System.Diagnostics.Stopwatch.StartNew();
         var rain = new WeatherThen(seed, Pace.Settings, 0f).RainRound(plan.centre);
         var now = new RunOffNow(g, plan.half);
-        now.At(20000.0, rain);
-        Console.WriteLine($"the first look at three hours of rain at {RunOffNow.Places} places: {clock.Elapsed.TotalMilliseconds:0} ms");
-        clock.Restart();
-        for (int k = 1; k <= 60; k++) now.At(20000.0 + k * RainPast.Step, rain);
-        Console.WriteLine($"each {RainPast.Step:0} s after: {clock.Elapsed.TotalMilliseconds / 60.0:0.00} ms");
-        clock.Restart();
-        for (int k = 1; k <= 60; k++) now.At(21200.0 + k * 0.01, rain);
-        Console.WriteLine($"each look between: {clock.Elapsed.TotalMilliseconds / 60.0:0.00} ms");
+        double first = Ms("first", () => now.At(20000.0, rain));
+        Console.WriteLine($"the first look at three hours of rain at {RunOffNow.Places} places: {first:0} ms");
+        double steps = Ms("steps", () => { for (int k = 1; k <= 60; k++) now.At(20000.0 + k * RainPast.Step, rain); });
+        Console.WriteLine($"each {RainPast.Step:0} s after: {steps / 60.0:0.00} ms");
+        double between = Ms("between", () => { for (int k = 1; k <= 60; k++) now.At(21200.0 + k * 0.01, rain); });
+        Console.WriteLine($"each look between: {between / 60.0:0.00} ms");
         bool was = false;
         for (double t = 0.0; t < 6 * 3600.0; t += 60.0)
         {

@@ -72,6 +72,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `work/HANDOFF.md` | Where the work stands today |
 | `work/in-play-list.md` | Everything new in one game (`-all-new`): one round for a builder with Unity, what to look for at each place, what it costs, then two players |
 | `work/test-projects.md` | The core's tests as a project a module (T104): how they are put together, the ring by project, side by side |
+| `work/after-the-evening.md` | The seven finished pieces joined after the evening's round (25 December 2026): what is in, what is off and by which switch, what was mended, the tests; its pictures `research/looks/after-the-evening/` |
 | `work/test-costs.md` | What a landing's checks cost, before and after the core's tests were picked by module (T97) |
 | `work/ROADMAP.md` | The milestones and the questions still open |
 | `work/RULINGS.md` | The curator's rulings and the user's answers that belong to no task |
