@@ -8,9 +8,9 @@
 #ifndef BOAT_STORM_AFAR
 #define BOAT_STORM_AFAR
 
-static const int StormsAfarMost = 4;
-float4 _StormAfar[4];
-float4 _StormAfarLife[4];
+static const int StormsAfarMost = 6;
+float4 _StormAfar[6];
+float4 _StormAfarLife[6];
 float4 _StormAfarWay;
 
 static const float AfarFrom = 24000.0;

@@ -3,7 +3,7 @@ using UnityEngine;
 // The storms the sky draws as solid shapes, near and far (with -cloud-fluff; Shaders/StormAfar.hlsl, StormBody.hlsl): of the storms the weather has laid round the eye, the few that look largest within 76 km, the nearest first (it hides the others), each its place, how wide its cloud stands and how whole it is, its life (how grown, how hard it rains, how much ice it has), and the way they all go, which is the way the wind up there draws their anvils out. The same storms, from the same weather, as the map, the rain and the sea are made from. A thundercloud that grows of itself in the weather's air (WeatherCells.Cell, the one a new world begins with far off among them) is one of them. The last of the few fades as another comes to look as large (KeepsItsPlace), so none is there in one picture and gone in the next as one flies.
 public static class StormsAfar
 {
-    public const int Most = 4;
+    public const int Most = 6;
     public const float Gone = 76000f, CloudWider = 1.12f, LeastStorm = 0.15f, SummitFrom = 0.9f, CellCore = 0.44f, PlaceSure = 0.15f;
 
     public static float LooksLarge(float storm, float radius, float away) => away >= Gone || storm <= LeastStorm ? 0f : storm * radius / Mathf.Max(away, radius) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Gone, Gone * 0.8f, away));

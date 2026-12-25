@@ -1447,7 +1447,7 @@ float4 RainWithin(float3 d, float jitter, float from, float upto, int steps, flo
             float sheetAbove = Region2(lands).b;
             deckAbove = DeckOf(rainAbove, float4(0.0, 0.0, sheetAbove, 0.0));
             shaft = saturate(max(rainAbove.g, rainAbove.b) * 2.5);
-            [branch] if (_CloudFluff > 0.0 && rainAbove.b > RainMapFrom) marched = StormMarched(p.xz);
+            [branch] if (_CloudFluff > 0.0 && rainAbove.b > RainMapFrom) marched = StormMarched(p.xz) * (1.0 - smoothstep(MapStormThinsFrom, MapStormThinsTo, t));
             rain = max(_CloudFluff > 0.0 ? 0.0 : saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
             [branch] if (marched > 0.0)
             {

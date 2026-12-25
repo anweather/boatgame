@@ -117,13 +117,13 @@ public class StormsAfarTests
                 float turn = flight * 1.1f;
                 Vector2 way = new(Mathf.Cos(turn), Mathf.Sin(turn)), from = World.HomeCentre - way * 20000f;
                 WeatherCells.Now(seed, began, pace, from + way * 20000f, systems);
-                var before = new System.Collections.Generic.Dictionary<Vector2, float>();
+                var before = new System.Collections.Generic.Dictionary<Vector3, float>();
                 for (int f = 0; f < 60 * 40; f++)
                 {
                     var eye = from + way * (speed * step * f);
                     int found = StormsAfar.Find(systems, eye, Vector2.zero, into, life);
-                    var now = new System.Collections.Generic.Dictionary<Vector2, float>();
-                    for (int k = 0; k < found; k++) now[new Vector2(into[k].x, into[k].y)] = into[k].w;
+                    var now = new System.Collections.Generic.Dictionary<Vector3, float>();
+                    for (int k = 0; k < found; k++) now[new Vector3(into[k].x, into[k].z, into[k].y)] = into[k].w;
                     if (f > 0)
                         foreach (var at in System.Linq.Enumerable.Union(before.Keys, now.Keys))
                         {
@@ -132,7 +132,7 @@ public class StormsAfarTests
                             if (before.ContainsKey(at) != now.ContainsKey(at)) swaps++;
                             if (Mathf.Abs(isNow - was) <= most) continue;
                             most = Mathf.Abs(isNow - was);
-                            where = $"seed {seed} flight {flight} at {f * step:0.0} s, {(at - eye).magnitude / 1000f:0} km off: {was:0.00} to {isNow:0.00}";
+                            where = $"seed {seed} flight {flight} at {f * step:0.0} s, {(new Vector2(at.x, at.z) - eye).magnitude / 1000f:0} km off, {at.y:0} m wide: {was:0.00} to {isNow:0.00}";
                         }
                     before = now;
                 }
