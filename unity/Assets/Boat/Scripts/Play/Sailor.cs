@@ -329,12 +329,14 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     }
 
     public ArmPoses FreeArms { get; private set; }
-    public bool HandRaised => FreeArms.Has(FreePose.Above);
+    public bool HandRaised => FreeArms.Raised;
     public bool HandHeldOut => FreeArms.Has(FreePose.Ahead);
     ArmPoses? testFree;
 
     public void TestFree(FreePose? pose) => testFree = pose.HasValue ? ArmPoses.Both(pose.Value) : null;
     public void TestFree(ArmPoses poses) => testFree = poses;
+
+    bool ArmFree(int i) => Holding[i] == null && !Laden[i] && Carrying == 0 && !Digging && HangingOn == null && Pulling == null && !Swimming;
 
     public bool AimsAtSomething => TieAt.HasValue || LookingAt != null || CouldHelp != null || LooseAt.HasValue || CouldBoard != null;
 
@@ -493,7 +495,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         var hand = handNow;
         hand[0] = intent.left;
         hand[1] = intent.right;
-        FreeArms = FreeHands.Open(testFree ?? FreeHands.From(intent.left, intent.upLeft, intent.right, intent.upRight), Holding[0] == null && Holding[1] == null && Carrying == 0 && !Digging && HangingOn == null && Pulling == null && !Swimming, AimsAtSomething);
+        FreeArms = FreeHands.Open(testFree ?? FreeHands.From(intent.left, intent.upLeft, intent.right, intent.upRight), ArmFree(0), ArmFree(1), AimsAtSomething);
         FreeArms = Knocked.Down ? Knocked.Arms : FreeHands.Without(FreeArms, PurseHand);
         bool jump = intent.jump, rest = intent.rest;
         rest = SittingTogether.TakesTheKey(rest, Rest.Seated(Pose), ref move);
