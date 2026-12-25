@@ -45,7 +45,12 @@ public class CutPlantsTests
             string said = $"{kind} {shape} {level}";
             int own = shape;
             var was = With(false, () => IslandPlantShapes.Make(kind, own, level));
-            var now = With(true, () => IslandPlantShapes.Make(kind, own, level));
+            bool afar = false;
+            var now = With(true, () =>
+            {
+                afar = level == IslandPlantShapes.Level.Far && PlantAfarKept.Has($"own {kind} {own} 2", out _);
+                return IslandPlantShapes.Make(kind, own, level);
+            });
             Assert.IsFalse(was.Cut, said);
             if (now.Cut) Whole(now, said);
             else Assert.AreEqual(IslandPlantShapes.Level.Far, level, said);
@@ -54,7 +59,7 @@ public class CutPlantsTests
             TestContext.Out?.WriteLine($"{said}: {was.Tris} triangles, now {now.Tris}; {a.wide:0.0} wide {a.high:0.0} high, now {b.wide:0.0} and {b.high:0.0}");
             Assert.LessOrEqual(now.Tris, kind == IslandPlant.Banana ? 260 : Mathf.Max(was.Tris, 60), said);
             bool low = kind is IslandPlant.WoodFern or IslandPlant.HillBush or IslandPlant.Ginger or IslandPlant.Taro or IslandPlant.SpiderLily or IslandPlant.Orchid;
-            if (level == IslandPlantShapes.Level.Far && PlantAfarKept.Has($"own {kind} {own} 2", out _))
+            if (afar)
             {
                 var c = Size(With(true, () => IslandPlantShapes.Make(kind, own, IslandPlantShapes.Level.Whole)));
                 Assert.That(b.high / c.high, Is.InRange(0.8f, 1.05f), said + ", beside the plant itself");

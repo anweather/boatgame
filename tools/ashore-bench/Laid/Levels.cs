@@ -218,6 +218,8 @@ public static class Levels
 
     static float PerMetre(Form f, float high) => Mathf.Min(Dots / f.from, 110f / Mathf.Max(high, 0.05f));
 
+    static float Top(ForestShapes.Shape s) => s.verts.Max(v => v.y);
+
     static int Budget(Form f)
     {
         int most = f.name.StartsWith("plant Thicket") ? 78 : f.name.StartsWith("plant") ? PlantTris : Mathf.Max(f.shape.Tris, f.to >= 1400f ? 26 : f.name.StartsWith("flora") ? Mathf.Min(32, f.whole.Tris / 5 - 1) : f.to >= 400f ? 20 : 0);
@@ -243,7 +245,7 @@ public static class Levels
             {
                 var recipe = new PlantAfar.Recipe(leaves, limbs, seed, grow, mend);
                 var made = PlantAfar.Of(f.whole, f.shape, recipe);
-                if (made.Tris == 0 || made.Tris < least || made.Tris > most) return;
+                if (made.Tris == 0 || made.Tris < least || made.Tris > most || Top(made) < LeastHigh * Top(f.whole)) return;
                 var got = views.Of(made);
                 if (limbs == PlantAfar.PlainWood) got.off += OldTrunk;
                 got.off += Paid * Mathf.Max(0f, Scene.AreaOf(made) / before - 1f);
@@ -261,7 +263,7 @@ public static class Levels
     }
 
     const float Better = 0.88f;
-    const float OldTrunk = 0.08f, Paid = 0.35f;
+    const float OldTrunk = 0.08f, Paid = 0.35f, LeastHigh = 0.85f;
     const int PlantTris = 40;
 
     static void Fit(string file, List<Form> all)
