@@ -1,4 +1,4 @@
-// Every test-ground village's and the fishing quarter's drawn kit and scatter kept by a digest taken before their plans became one type (C163): the meshes built from a settlement plan are the meshes built from each village's own plan, vertex for vertex. The quarter's was retaken when its hill ways were worn (#1616). Where a picture lies on a skin (its uvs) is not part of the number: the shapes are held here, the paint in its own tests.
+// Every test-ground village's and the fishing quarter's drawn kit and scatter kept by a digest taken before their plans became one type (C163): the meshes built from a settlement plan are the meshes built from each village's own plan, vertex for vertex. The quarter's was retaken when its hill ways were worn (#1616). All seven were retaken when round pieces got the normals of what is round and leaves stood 2 mm off what they lie on (463: with those two off, every number was the one before). Where a picture lies on a skin (its uvs) is not part of the number: the shapes are held here, the paint in its own tests.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -12,13 +12,13 @@ public class SettlementMeshesKeptTests
 {
     static IEnumerable<TestCaseData> Kept()
     {
-        yield return new TestCaseData("fjord-village", "69CB32A61F81F406");
-        yield return new TestCaseData("coastal-village", "B3B139A346BA1113");
-        yield return new TestCaseData("field-village", "0B38397EF7DF2548");
-        yield return new TestCaseData("forest-village", "FDD4AC72C8D42B98");
-        yield return new TestCaseData("mountain-village", "CED60DDAF9382DA1");
-        yield return new TestCaseData("tundra-village", "B65E6648207AACC6");
-        yield return new TestCaseData(FishingQuarter.Key, "9EF9A590B0A97E89");
+        yield return new TestCaseData("fjord-village", "03E1AEF3EA2BDCAF");
+        yield return new TestCaseData("coastal-village", "387C7BEFD464B9F0");
+        yield return new TestCaseData("field-village", "DBDECD4C0093A3A6");
+        yield return new TestCaseData("forest-village", "A034EBD73CE79DC4");
+        yield return new TestCaseData("mountain-village", "6D9B3189A08E621B");
+        yield return new TestCaseData("tundra-village", "098E5167857DF53A");
+        yield return new TestCaseData(FishingQuarter.Key, "50550C7554F64056");
     }
 
     [TestCaseSource(nameof(Kept)), Category("Long")]
@@ -54,7 +54,7 @@ public static class MeshDigest
     }
 
     static bool AddedSinceOrPaint(FieldInfo f, object held) =>
-        held == null && (f.FieldType == typeof(List<KitStorey>) || f.Name is nameof(KitMesh.gathered) or "followed") ||
+        held == null && (f.FieldType == typeof(List<KitStorey>) || f.Name is nameof(KitMesh.gathered) or "followed" or "grain") ||
         held is false && (f.Name is nameof(KitMesh.grownWhole) or "underLids" or "soft") ||
         held is System.Collections.ICollection { Count: 0 } && f.Name is nameof(KitMesh.Skin.soft) or "rails" ||
         f.Name == "sown" && f.DeclaringType == typeof(KitMesh) ||
