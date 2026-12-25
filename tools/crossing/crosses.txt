@@ -1722,6 +1722,7 @@ World/FairPlace.cs
 World/Finds.cs
 World/FireHeat.cs
 World/FireSong.cs
+World/FirmPlaces.cs
 World/FirstDayWaits.cs
 World/FolkManners.cs
 World/FrameShare.cs
@@ -1735,6 +1736,7 @@ World/HandedOver.cs
 World/HeardFrom.cs
 World/HeardHere.cs
 World/HearthFlames.cs
+World/HeldFast.cs
 World/HeldGlow.cs
 World/HillSwitch.cs
 World/HomeFall.cs
@@ -1779,6 +1781,7 @@ World/SeatStone.cs
 World/SeatsLaid.cs
 World/Seeded.cs
 World/SeenFrame.cs
+World/SetFree.cs
 World/ShadeThrown.cs
 World/SharedRoles.cs
 World/ShutIn.cs

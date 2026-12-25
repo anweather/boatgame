@@ -297,6 +297,7 @@ public static class CommandLine
         new("-hand-shown", "land", "on (D66); -not hand-shown: a log or the mast is carried low, before one's feet, goes in from close by only, and the raft's empty places are marked until the first log is laid"),
         new("-helm-shown", "menu", "on (D66); -not helm-shown: the mark of the steering oar does not say how far over it lies, and nothing points to the oars when the mast is gone"),
         new("-home-fall", "world", "on (D66); -not home-fall: home's waterfall, its pool and its streams as before"),
+        new("-nobody-set-back", "player", "off: whoever is held fast on foot for ten seconds of their own trying is set back on the last firm place they walked on"),
         new("-notice-picture", "save", "unset: no picture"),
         new("-paint-files", "kit", "off: the kit's paintings are read from the build, or painted when a wall first wears them (on: all of them painted into files beside the game, for the tool, and the game ends)"),
         new("-passage", "measure", "off"),

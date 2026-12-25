@@ -41,7 +41,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   into; `SailorView.cs` the view apart from moving: kept out of the hulls, the head's lean, first and third person;
   `SailorHands.cs` keeping room, what the held things do, taking hold and letting go; `SailorClimbing.cs` the ship's
   rope ladders (B264), `SailorEase.cs` the view eased over a step that would snap it (B312), `SailorKnocked.cs` and
-  `SailorSand.cs` (below). One class (`partial`). What
+  `SailorSand.cs` (below); `SailorHeldFast.cs` whoever is held fast set free by `World/SetFree`, everywhere on foot and on decks (`-nobody-set-back` turns it off; a new way
+  of holding somebody on purpose goes in its `Busy` lists). One class (`partial`). What
   reaches another module (the network's crew mates, the settings, the menu) stays in `Sailor.cs`.
 - **One's own body is plain rules** (`docs/work/one-set-of-rules.md`): each way it goes is a file with no Unity in it, `OwnWalk`, `TownStride`,
   `OwnRungs` (and `World/LadderWalk`), `OwnSwim`, `OwnDive`, `OwnFall`, `OwnRest`, `OwnDeck`, `OwnHang`, over one `BodyState` (`Sailor`'s `own`; its

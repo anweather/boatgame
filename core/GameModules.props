@@ -53,6 +53,7 @@
     <GameModuleFile Include="$(Game)World/Finds.cs"                                       Module="world" />
     <GameModuleFile Include="$(Game)World/FireHeat.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/FireSong.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/FirmPlaces.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/FirstDayWaits.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/FolkManners.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/FrameShare.cs"                                  Module="world" />
@@ -66,6 +67,7 @@
     <GameModuleFile Include="$(Game)World/HeardFrom.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/HeardHere.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/HearthFlames.cs"                                Module="world" />
+    <GameModuleFile Include="$(Game)World/HeldFast.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/HeldGlow.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/HillSwitch.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/HomeFall.cs"                                    Module="world" />
@@ -116,6 +118,7 @@
     <GameModuleFile Include="$(Game)World/SeatsLaid.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/SeenFrame.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/SetFree.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/ShadeThrown.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/ShutIn.cs"                                      Module="world" />

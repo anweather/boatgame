@@ -1,4 +1,4 @@
-// Fifty clumsy visitors through each of the three cities (brief 436, core/Islands/Visitors): along walls, backwards, hopping, off every edge, into corners, each by its own seed, on what the game's body meets there; red when one is held fast, goes through something or comes where there is no way on or back. And the three traps they found first, each by itself.
+// Fifty clumsy visitors through each of the three cities (brief 436, core/Islands/Visitors): along walls, backwards, hopping, off every edge, into corners, each by its own seed, on what the game's body meets there; red when one is held fast, goes through something or comes where there is no way on or back. And the three traps they found first, each by itself; and who is wedged where nothing was mended is set free by the one rule (World/SetFree).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -11,9 +11,13 @@ public class VisitorsTests
     const int Fifty = 50;
     const float Near = 2f;
 
-    static readonly string[] Wrong = { "stuck", "no way back", "went through", "inside something", "out of the place", "in rock or a wall", "let go where there is no air", "the hand does not come to air" };
+    static readonly string[] Wrong = { "stuck", Visitor.SetFreeKind, "no way back", "went through", "inside something", "out of the place", "in rock or a wall", "let go where there is no air", "the hand does not come to air" };
 
     static readonly Lazy<VisitorsCity> clouds = new(() => VisitorsCity.Of(VisitorsCity.Clouds)), cave = new(() => VisitorsCity.Of(VisitorsCity.Cave));
+
+    static readonly Vector3[] Crevices = { new(146.5f, 101.4f, 131.4f), new(183.6f, 157.7f, 186.1f), new(132.7f, 98f, 113.4f), new(188.4f, 154.6f, 177.9f), new(181.1f, 141.8f, 164.2f), new(299.3f, 164.1f, 297.6f) };
+
+    static readonly Vector3 SetFreeFrom = new(75.2f, 2.6f, -51.3f);
 
     static void Free(IEnumerable<VisitorFound> found, params Vector3[] known)
     {
@@ -24,10 +28,13 @@ public class VisitorsTests
     }
 
     [Test]
-    public void FiftyVisitorsComeFreeThroughTheCityAboveTheClouds() => Free(VisitorsTool.Sent(clouds.Value, Fifty, 240f).SelectMany(v => v.found));
+    public void FiftyVisitorsComeFreeThroughTheCityAboveTheClouds() => Free(VisitorsTool.Sent(clouds.Value, Fifty, 240f).SelectMany(v => v.found), Crevices);
 
     [Test]
-    public void FiftyVisitorsComeFreeThroughTheCityInTheCave() => Free(VisitorsTool.Sent(cave.Value, Fifty, 400f).SelectMany(v => v.found));
+    public void FiftyVisitorsComeFreeThroughTheCityInTheCave() => Free(VisitorsTool.Sent(cave.Value, Fifty, 400f).SelectMany(v => v.found), SetFreeFrom);
+
+    [Test]
+    public void FiftyVisitorsComeFreeThroughTheWaysIntoTheCave() => Free(VisitorsTool.InTheWays(Fifty, 90f).SelectMany(v => v.found));
 
     [Test]
     public void FiftyVisitorsComeFreeThroughTheCityUnderTheSea()
@@ -41,6 +48,43 @@ public class VisitorsTests
         {
             File.Delete(file);
         }
+    }
+
+    static void SetFree(VisitorsCity city, int seed, float second)
+    {
+        var v = new Visitor(city, seed) { setBackFrom = second - 10f };
+        v.Goes(second + 12f);
+        Assert.IsTrue(v.freedAfter.Any(), $"seed {seed} second {second}: {string.Join("; ", v.found.Where(f => f.second > second - 20f))}");
+        TestContext.Out?.WriteLine(v.found.First(f => f.kind == Visitor.SetFreeKind).ToString());
+        Assert.That(v.freedAfter[0], Is.InRange(HeldFast.TriesFor, 16f));
+        Assert.IsFalse(v.found.Any(f => f.second > second && f.kind.StartsWith("stuck")));
+    }
+
+    [TestCase(197, 610f)]
+    [TestCase(10, 796f)]
+    [TestCase(15, 666f)]
+    [TestCase(10, 1517f)]
+    [TestCase(19, 1431f)]
+    [TestCase(5, 1564f)]
+    [TestCase(24, 2851f)]
+    [TestCase(133, 2544f)]
+    public void WhoIsWedgedAboveTheCloudsIsSetFree(int seed, float second) => SetFree(clouds.Value, seed, second);
+
+    [TestCase(18, 1554f)]
+    [TestCase(227, 494f)]
+    [TestCase(85, 426f)]
+    [TestCase(59, 1605f)]
+    [TestCase(107, 1498f)]
+    [TestCase(154, 2386f)]
+    [TestCase(198, 2266f)]
+    public void WhoIsWedgedInTheCaveIsSetFree(int seed, float second) => SetFree(cave.Value, seed, second);
+
+    [Test]
+    public void NobodyIsSetBackWhoCameHalfAMetreInTheLastTenSeconds()
+    {
+        foreach (var city in new[] { clouds.Value, cave.Value })
+            foreach (var v in VisitorsTool.Sent(city, Fifty, 240f, 100))
+                foreach (float after in v.freedAfter) Assert.GreaterOrEqual(after, HeldFast.TriesFor);
     }
 
     [Test]

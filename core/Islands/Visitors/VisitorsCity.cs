@@ -8,7 +8,7 @@ using UnityEngine;
 public sealed class VisitorsCity
 {
     public const string Clouds = "above-the-clouds", Cave = "in-the-cave";
-    public const float Apart = 0.5f, CrownFrom = 60f;
+    public const float Apart = 0.5f, CrownFrom = 60f, Wades = 1f, Wide = 10f;
 
     public string key;
     public Vector3 start;
@@ -21,7 +21,7 @@ public sealed class VisitorsCity
     public static VisitorsCity Of(string key, string kept = null)
     {
         string file = kept == null ? null : Path.Combine(kept, key + ".solid");
-        var city = file != null && File.Exists(file) ? Read(key, file) : key == Clouds ? AboveTheClouds() : InTheCave();
+        var city = file != null && File.Exists(file) ? Read(key, file) : key == Clouds ? AboveTheClouds() : key == Cave ? InTheCave() : Village(key);
         if (file != null && !File.Exists(file)) city.Write(file);
         city.Settled();
         return city;
@@ -73,7 +73,8 @@ public sealed class VisitorsCity
     public bool Lost(Vector3 at, out Vector3 back)
     {
         back = start;
-        if (key != Clouds) return HollowFooting.Sunk(at);
+        if (key == Cave) return HollowFooting.Sunk(at);
+        if (key != Clouds) return at.y < under;
         var up = at - PeakWays.CrownAt;
         if (up.y > -CrownFrom && crown != null && crown.Lost(up))
         {
@@ -115,6 +116,30 @@ public sealed class VisitorsCity
         }
         c.Rock();
         return c;
+    }
+
+    static VisitorsCity Village(string key)
+    {
+        HomeIslandGround.Fill();
+        var town = TownKeepTool.Make(PlaceList.Find(key).InPlay, () => 0.0, out var walked);
+        var c = new VisitorsCity { key = key, under = town.land.sea - Wades, start = town.start.stand };
+        Solid(c, town, Vector3.zero);
+        c.Spots(walked.feet, Vector3.zero, walked.Mine);
+        c.lures.AddRange(c.spots.Where((_, i) => i % 40 == 0));
+        c.Ground(town.land);
+        return c;
+    }
+
+    void Ground(TownLand land)
+    {
+        const float step = 0.5f;
+        var spot = spots.Append(start).ToArray();
+        float x0 = spot.Min(p => p.x) - Wide, z0 = spot.Min(p => p.z) - Wide;
+        int across = Mathf.CeilToInt((spot.Max(p => p.x) + Wide - x0) / step), along = Mathf.CeilToInt((spot.Max(p => p.z) + Wide - z0) / step);
+        Vector3 At(int i, int j) => new(x0 + i * step, land.Height(x0 + i * step, z0 + j * step), z0 + j * step);
+        for (int j = 0; j < along; j++)
+            for (int i = 0; i < across; i++)
+                corners.AddRange(new[] { At(i, j), At(i, j + 1), At(i + 1, j + 1), At(i, j), At(i + 1, j + 1), At(i + 1, j) });
     }
 
     void Rock()

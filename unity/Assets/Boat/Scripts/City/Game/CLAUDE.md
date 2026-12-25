@@ -276,3 +276,5 @@ workers and laid once somebody is within 3 km, and given back once everybody has
 - What the rules must remember while nobody is there is kept as the text the host tells (`chairTold`, `ropeKept`, `thirdTold`).
 - A thing at rest there stays where it lies; whatever asks for the city must bear that it is not laid (`Laid`).
 - The log says `HOLLOW let go`, `HOLLOW WAYS let go`, `DEEP let go`, `TOWN let go`.
+
+Who wades too deep in the city in the cave is set back by `Hollow/HollowFooting.cs`, on the last of `HollowPlan.Ways` they stood on. Crowds of clumsy visitors walk the three cities without Unity (`core/Islands/Visitors/`, `VisitorsTests`; `docs/design/studies/a-thousand-visitors/`): run the test after changing what a body meets there.
