@@ -14,6 +14,8 @@ public static class HomeFar
         public Vector3 colour;
     }
 
+    public static ForestFar.Shape OrTheDoors(IslandSeen seen, ForestFar.Shape s) => Of(seen, DoorFar.Of(seen, s) ?? s);
+
     public static ForestFar.Shape Of(IslandSeen seen, ForestFar.Shape s)
     {
         if (seen.plan is not IslandPlan plan || s.ground == null) return s;
