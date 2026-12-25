@@ -152,7 +152,7 @@ public static class Program
         TheSameEveryTime();
 
         var pace = PaceSettings.Default;
-        pace[FairStart.Minutes] = 0f;
+        pace[FairStart.Minutes] = Number(Environment.GetEnvironmentVariable("SKY_BENCH_FAIR") ?? "0");
         pace[Fog.FogDays] = 1f;
         double now = pace.Weather(world);
         var toward = WeatherCells.Steering(seed) * 8f;

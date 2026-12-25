@@ -161,7 +161,7 @@ export function hostBuilt(t) {
 const newest = (folder) => Math.max(...readdirSync(folder).filter((f) => /\.(cs|csproj)$/.test(f)).map((f) => statSync(join(folder, f)).mtimeMs));
 
 export function inputs(t, view) {
-  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${view.looks ? `-${view.looks}` : ''}${process.env.SKY_BENCH_STARS ? `-s${process.env.SKY_BENCH_STARS.replace(/[^a-z0-9]+/gi, '_')}` : ''}${view.month ? `-m${view.month}` : ''}`;
+  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${view.looks ? `-${view.looks}` : ''}${process.env.SKY_BENCH_STARS ? `-s${process.env.SKY_BENCH_STARS.replace(/[^a-z0-9]+/gi, '_')}` : ''}${view.month ? `-m${view.month}` : ''}${process.env.SKY_BENCH_FAIR ? `-f${process.env.SKY_BENCH_FAIR}` : ''}`;
   return madeWhole(join(made, key), 'inputs.json', (into) =>
     run(t.dotnet, [plainBuilt(t), into, view.seed, view.world, view.hour, view.x, view.z, view.eye, view.weather ?? '', view.looks ?? '', view.month ?? ''], t.env));
 }
@@ -363,9 +363,9 @@ const seenBefore = ({ cam, eye }, now) => ({
   _PrevViewRight: cam.right, _PrevViewUp: cam.up, _PrevViewForward: cam.forward, _PrevViewTan: [cam.tanRight, cam.tanUp], _CloudMoved: now.map((v, i) => v - eye[i]),
 });
 
-export function wayMoved({ yaw, pitch, fov, width, height }, eye, { turned = 0, tipped = 0, turns = 0, tips = 0, flies = [0, 0, 0] }, settle, rate = 60) {
+export function wayMoved({ yaw, pitch, fov, width, height }, eye, { turned = 0, tipped = 0, turns = 0, tips = 0, flies = [0, 0, 0], holds = 0 }, settle, rate = 60, frames = Infinity) {
   return (f) => {
-    const since = Math.max(f - settle + 1, 0), t = since / rate, on = since > 0 ? 1 : 0;
+    const since = Math.max(Math.min(f, frames - holds - 1) - settle + 1, 0), t = since / rate, on = since > 0 ? 1 : 0;
     return { cam: camera({ yaw: yaw - (1 - on) * turned + turns * t, pitch: pitch - (1 - on) * tipped + tips * t, fov, width, height }), eye: eye.map((v, i) => v + flies[i] * t) };
   };
 }
@@ -510,9 +510,9 @@ function drawn(args) {
   const light = args.includes('--light') ? lightClouds(readFileSync(join(shaders, '..', 'CloudsLight.cs'), 'utf8')) : null;
   seq.counted = asked?.programs ?? null;
   const film = Number(arg(args, 'film', '0')), every = Number(arg(args, 'every', '1')), of = (name) => Number(arg(args, name, '0'));
-  const moved = { turned: of('turned'), tipped: of('tipped'), turns: of('turns'), tips: of('tips'), flies: arg(args, 'flies', '0,0,0').split(',').map(Number) };
+  const moved = { turned: of('turned'), tipped: of('tipped'), turns: of('turns'), tips: of('tips'), flies: arg(args, 'flies', '0,0,0').split(',').map(Number), holds: of('holds') };
   report.moved = moved;
-  const moves = Object.values(moved).flat().some((v) => v !== 0) ? wayMoved({ yaw: view.yaw, pitch: view.pitch, fov: view.fov, width, height }, base._WorldSpaceCameraPos, moved, frames - Math.max(film, 1)) : undefined;
+  const moves = Object.values(moved).flat().some((v) => v !== 0) ? wayMoved({ yaw: view.yaw, pitch: view.pitch, fov: view.fov, width, height }, base._WorldSpaceCameraPos, moved, frames - moved.holds - Math.max(film, of('moving'), 1), 60, frames) : undefined;
   const toned = (made, camNow, into) => {
     const seen = capLaidOver(seq, reflects, made.g, camNow, width, height, cloudsLaidOver(seq, reflects, made, camNow, width, height));
     seq.target(into, width, height);

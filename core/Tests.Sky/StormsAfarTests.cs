@@ -64,6 +64,43 @@ public class StormsAfarTests
     }
 
     [Test]
+    public void TheStormANewWorldBeginsWithIsOneOfThem()
+    {
+        var pace = PaceSettings.Default;
+        Vector4[] into = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
+        var systems = new WeatherCells.Systems();
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            double now = 0.5 * FairStart.Seconds(pace);
+            Assert.That(FairStart.Storm(seed, now, pace, WeatherCells.Steering(seed).normalized, World.HomeCentre, out var at, out _), Is.True);
+            WeatherCells.Now(seed, now, pace, World.HomeCentre, systems);
+            int found = StormsAfar.Find(systems, World.HomeCentre, Vector2.zero, into, life);
+            int k = System.Array.FindIndex(into, 0, found, s => (new Vector2(s.x, s.y) - at).magnitude < 50f);
+            Assert.That(k, Is.Not.EqualTo(-1), $"seed {seed}: left to the weather map's own ragged tower");
+            Assert.That(into[k].w, Is.EqualTo(1f), "whole");
+            Assert.That(life[k].y, Is.GreaterThan(0.5f), "raining");
+            Assert.That(into[k].z, Is.InRange(0.4f * FairStart.StormRadius, 0.6f * FairStart.StormRadius), "about as wide as the map's tower of it");
+        }
+    }
+
+    [Test]
+    public void AShowerWithNoStormInItStandsAsNone()
+    {
+        Assert.That(StormsAfar.Stands(StormsAfar.OfCell(new WeatherCells.Cell { radius = 9000f, intensity = 0.65f, storm = 0f, fate = false })), Is.EqualTo(0f));
+        Assert.That(StormsAfar.Stands(StormsAfar.OfCell(new WeatherCells.Cell { radius = 9000f, intensity = 0.65f, storm = 0f, fate = true })), Is.EqualTo(0.65f), "its tower is its sign");
+    }
+
+    [Test]
+    public void AnEveningsStormOverHomeIsOneOfThem()
+    {
+        Vector4[] into = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
+        var systems = Held(new Vector2(30000f, 5000f), 0.8f);
+        systems.home = new StormsAtHome.Now { on = true, disc = new Storms.Disc { at = new Vector2(4000f, 0f), size = 0.5f, storm = 1f, towers = 1f } };
+        Assert.That(StormsAfar.Find(systems, Vector2.zero, Vector2.zero, into, life), Is.EqualTo(2));
+        Assert.That(into[0].x, Is.EqualTo(4000f).Within(1f));
+    }
+
+    [Test]
     public void TheAnvilsGoTheWayTheStormsGo()
     {
         var way = StormsAfar.Way(new Vector2(-6f, 2f), 1500f, 11000f, 2);

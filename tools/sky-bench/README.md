@@ -107,6 +107,18 @@ read them as more or less. `cost.mjs variants` counts how many variants each pas
 The bench compiles every mix of the sky's parts (`SkyParts.hlsl`) and draws with the one the game would (`partsIn`, by `SkyParts.cs`' own numbers); `SKY_BENCH_PARTS=all` draws with rays and lightning in whatever the sky,
 and `SEA_BENCH_KEYWORD=SEA_ALL` the sea with every look in, to hold the variants to one picture.
 
+## On Windows, and what one still picture hides (#1647)
+
+`SKY_BENCH_VULKAN=<a Vulkan SDK's folder>` (LunarG's, installed with `copy_only=1`: dxc, spirv-cross, the headers and the loader's library) and `SKY_BENCH_CC="<python>|-m|ziglang|cc"` (any C compiler, its
+arguments parted by `|`) are all it takes: it draws on the machine's own graphics card, 240 frames at 2560x1440 in half a minute. Run it from Git Bash.
+
+- `--as-kept` keeps the clouds in 16-bit pictures as the game does; `--watch` says of every frame how many dots, traced and kept, are no number, and the greatest. `flight.test.mjs` flies by them.
+- `--film 240 --every 30` keeps one frame in thirty: a film's frames all lie on the card until the end (59 MB each at 2560x1440).
+- `--moving <n>` moves the eye through the last n frames, film or no film, and `--holds <n>` lets it stand n frames more where the flight ends: that picture is what the flight's last frame ought to
+  have been, so the two set side by side are what a fast eye smears.
+- `SKY_BENCH_FAIR=30` begins the world fair, as a player's does (`FairStart`), with its one storm far off; without it the bench draws the golden views' weather, which has none.
+- A dot is a light cloud's only with `--light`: a player's game may have gone over to them by itself (`CLOUDS light from now on` in its log).
+
 ## A dump from a running game (`dumper/`)
 
 `node tools/sky-bench/dumper/dump.mjs <folder>`, with the Editor in Play mode and the main camera at the view wanted,

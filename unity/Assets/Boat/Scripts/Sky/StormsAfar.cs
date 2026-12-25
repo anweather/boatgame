@@ -1,10 +1,10 @@
 using UnityEngine;
 
-// The storms the sky draws as solid shapes, near and far (with -cloud-fluff; Shaders/StormAfar.hlsl, StormBody.hlsl): of the storms the weather has laid round the eye, the few that look largest within 76 km, the nearest first (it hides the others), each its place, how wide its cloud stands and how whole it is, its life (how grown, how hard it rains, how much ice it has), and the way they all go, which is the way the wind up there draws their anvils out. The same storms, from the same weather, as the map, the rain and the sea are made from.
+// The storms the sky draws as solid shapes, near and far (with -cloud-fluff; Shaders/StormAfar.hlsl, StormBody.hlsl): of the storms the weather has laid round the eye, the few that look largest within 76 km, the nearest first (it hides the others), each its place, how wide its cloud stands and how whole it is, its life (how grown, how hard it rains, how much ice it has), and the way they all go, which is the way the wind up there draws their anvils out. The same storms, from the same weather, as the map, the rain and the sea are made from. A thundercloud that grows of itself in the weather's air (WeatherCells.Cell, the one a new world begins with far off among them) is one of them.
 public static class StormsAfar
 {
     public const int Most = 4;
-    public const float Gone = 76000f, CloudWider = 1.12f, LeastStorm = 0.15f, SummitFrom = 0.9f;
+    public const float Gone = 76000f, CloudWider = 1.12f, LeastStorm = 0.15f, SummitFrom = 0.9f, CellCore = 0.44f;
 
     public static float LooksLarge(float storm, float radius, float away) => away >= Gone || storm <= LeastStorm ? 0f : storm * radius / Mathf.Max(away, radius) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Gone, Gone * 0.8f, away));
 
@@ -18,10 +18,16 @@ public static class StormsAfar
                 Consider(systems.sites[i].Own, eye, shift, into, life, large, ref found);
                 Consider(systems.sites[i].other, eye, shift, into, life, large, ref found);
             }
+        if (systems.home.on) Consider(systems.home.disc, eye, shift, into, life, large, ref found);
+        for (int i = 0; i < systems.cellCount; i++) Consider(OfCell(systems.cells[i]), eye, shift, into, life, large, ref found);
         for (int k = found; k < Most; k++) into[k] = life[k] = Vector4.zero;
         NearestFirst(eye - shift, into, life, found);
         return found;
     }
+
+    public static float SizeOf(float radius) => Mathf.Sqrt(Mathf.InverseLerp(Storms.LeastRadius, Storms.MostRadius, radius));
+
+    public static Storms.Disc OfCell(WeatherCells.Cell cell) => new() { at = cell.at, size = SizeOf(cell.radius * CellCore), towers = cell.fate ? cell.intensity : 0f, storm = cell.storm * cell.intensity };
 
     static void NearestFirst(Vector2 eye, Vector4[] storms, Vector4[] life, int count)
     {

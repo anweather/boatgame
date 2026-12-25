@@ -29,7 +29,7 @@ float4 Sound(float4 c)
 float3 TracedRay(float2 block, out float2 whole, out float jitter)
 {
     whole = block * _CloudSparse.z + _CloudSparse.xy;
-    jitter = frac(Scattered(block) + _CloudFrame * JitterStep);
+    jitter = frac(Scattered(whole) + floor(_CloudFrame / (_CloudSparse.z * _CloudSparse.z)) * JitterStep);
     SkyPixelSpread = 2.0 * _CloudViewTan.y * _CloudTexel.y;
     return ViewDirection((whole + 0.5) * _CloudTexel.xy);
 }
