@@ -146,6 +146,46 @@ public class PictureSteppedTests
     public void ACardThatDoesNotSayItsTimeIsLeftAlone() => Assert.That(new Player { Step = 1 }.Play(300f, 0.05f, 0f).Step, Is.EqualTo(1));
 
     [Test]
+    public void AStrongCardGivesUpItsPictureRungByRungAndItsCloudsLast()
+    {
+        var (gone, full) = Played(fixedPart: 0.012f, byPixel: 0.02f, seconds: 300f);
+        Assert.That(full, Is.False, "nothing was enough: the clouds went too");
+        Assert.That(gone, Is.EqualTo(new[] { "1", "2", "3", "4", "clouds" }));
+    }
+
+    [Test]
+    public void ACardThatOnlyASmallerPictureMendsKeepsItsClouds()
+    {
+        var (gone, full) = Played(fixedPart: 0.003f, byPixel: 0.016f, seconds: 1800f);
+        Assert.That(full, Is.True);
+        Assert.That(gone, Is.EqualTo(new[] { "1", "2" }));
+    }
+
+    static (string[] gone, bool full) Played(float fixedPart, float byPixel, float seconds)
+    {
+        var picture = new PictureStepped();
+        var clouds = new SlowPictures();
+        var gone = new List<string>();
+        int rung = 0;
+        bool full = true;
+        for (float clock = 0f; clock < seconds;)
+        {
+            float card = Card(rung, fixedPart, byPixel, 0.004f);
+            clock += card;
+            int now = picture.Took(card, card, 0.004f, rung, 0, PictureRungs.Last, full ? SlowPictures.CardSlow : PictureStepped.CardSlow);
+            if (now != rung) gone.Add(now.ToString());
+            rung = now;
+            if (!full || !PictureRungs.CloudsNext(rung, PictureRungs.Last)) clouds.Forget();
+            else if (clouds.Took(card, card))
+            {
+                full = false;
+                gone.Add("clouds");
+            }
+        }
+        return (gone.ToArray(), full);
+    }
+
+    [Test]
     public void OneLongHitchIsNotFifteenSeconds() => Assert.That(new Player().Play(1f, 20f, 19f).Step, Is.EqualTo(0));
 
     [Test]

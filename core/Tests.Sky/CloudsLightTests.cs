@@ -6,13 +6,13 @@ public class CloudsLightTests
 {
     const string Mac = "Apple M2 Pro", Strong = "NVIDIA GeForce RTX 3070";
 
-    static (bool on, bool watched) Chosen(int detail, bool given = false, bool kept = false, string card = Strong, bool asked = false)
+    static (bool on, bool watched) Chosen(int detail, bool given = false, bool slow = false, string card = Strong, bool asked = false)
     {
         var was = (CloudsLight.Asked, CloudsLight.Chosen, CloudsLight.FullByCard);
         try
         {
             CloudsLight.Asked = asked;
-            CloudsLight.Choose(detail, given, kept, card == Mac ? "Apple" : "NVIDIA", card, 8000);
+            CloudsLight.Choose(detail, given, slow, card == Mac ? "Apple" : "NVIDIA", card, 8000);
             return (CloudsLight.On, CloudsLight.FullByCard);
         }
         finally
@@ -26,7 +26,7 @@ public class CloudsLightTests
     {
         Assert.That(Chosen(1), Is.EqualTo((false, true)));
         Assert.That(Chosen(1, card: Mac), Is.EqualTo((true, false)));
-        Assert.That(Chosen(1, kept: true), Is.EqualTo((true, false)), "a machine that was too slow once keeps the light ones");
+        Assert.That(Chosen(1, slow: true), Is.EqualTo((true, false)), "a session in which the card was too slow");
     }
 
     [Test]
@@ -36,7 +36,7 @@ public class CloudsLightTests
         {
             Assert.That(Chosen(0, card: card), Is.EqualTo((true, false)), card);
             Assert.That(Chosen(2, card: card), Is.EqualTo((false, false)), card);
-            Assert.That(Chosen(2, kept: true, card: card), Is.EqualTo((false, false)), card);
+            Assert.That(Chosen(2, slow: true, card: card), Is.EqualTo((false, false)), card);
         }
     }
 
@@ -44,7 +44,7 @@ public class CloudsLightTests
     public void ADetailGivenIsDrawnTheSameOnEveryMachineAndTheSwitchTurnsThemOnAnywhere()
     {
         Assert.That(Chosen(1, given: true, card: Mac), Is.EqualTo((false, false)));
-        Assert.That(Chosen(1, given: true, kept: true), Is.EqualTo((false, false)));
+        Assert.That(Chosen(1, given: true, slow: true), Is.EqualTo((false, false)));
         Assert.That(Chosen(2, asked: true).on, Is.True);
     }
 

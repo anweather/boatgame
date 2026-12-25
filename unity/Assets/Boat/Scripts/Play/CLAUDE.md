@@ -746,10 +746,10 @@ the views (`ViewTaker`).
 stands for good, each by itself. By themselves both follow one ladder (`PictureRungs`, plain, `core/Tests.Sky/PictureRungsTests.cs`): four samples a pixel; one
 sample and URP's edge filter (FXAA); then that at 85, 75 and 67%. A weak card (`CloudsChoice.LightOn`, every Apple one) begins on the second
 rung, low detail at 75%, high detail and a detail given on the command line on the first. `PictureWatched` (Menu) asks
-`PictureStepped` each frame: a rung down after 15 s on end over 22 ms of the card's own time, a rung up after two minutes under
-12 ms (under 6.5 for the samples, which nearly double an Apple card's frame), never in a session in which it came down. The rung is kept with the card's name
-(`Settings.PictureRung`, `PictureKeptFor`); another card begins anew, and so does a change of the detail. It watches only
-in a player's own game (`GameFolder.PlayersOwn`) with the light clouds: a tool's run has a folder of its own, so no measurement changes midway.
+`PictureStepped` each frame: a rung down after 15 s on end over 22 ms of the card's own time (16 while the clouds are the full ones, which give way only after the last rung), a rung up after two minutes under
+12 ms (under 6.5 for the samples, which nearly double an Apple card's frame), never in a session in which it came down. The rung a machine first grew to is kept with the card's name
+(`Settings.PictureRung`, `PictureKeptFor`), one gone to since is for the session (`RungThisSession`), so the next start tries anew; another card begins anew, and so does a change of the detail. It watches only
+in a player's own game (`GameFolder.PlayersOwn`): a tool's run has a folder of its own, so no measurement changes midway.
 The log says each rung (`PICTURE drawn at`) and what is drawn (`EDGES smoothed`); the menu says "by itself: lighter" and why. Under 100 URP spreads the picture with its FSR filter and sharpens it; at 100 the
 filter is back on Auto, since FSR chosen there still runs both its passes. OnGUI (the menu, the ring, the marks) is drawn after, at the screen's size.
 On a machine that has never chosen, `PictureGrows` comes first: it begins at 67% and grows within seconds to what the card carries, each step drawn

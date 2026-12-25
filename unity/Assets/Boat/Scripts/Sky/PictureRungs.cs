@@ -1,6 +1,6 @@
 using System;
 
-// The ladder a graphics card too slow for the game goes down (#1647), one rung at a time: the whole picture with four samples a pixel; the same with one sample and URP's edge filter; then that at 85, 75 and 67 hundredths of each side. Where a card begins, how far it may go and what is drawn on a rung: what the player chose in the menu stands over the rung, for the edges and the size each by itself. A weak card (CloudsChoice) begins on the second rung, low detail at 75, high detail and a detail given on the command line, as the tools give it, on the first.
+// The ladder a graphics card too slow for the game goes down (#1647), one rung at a time: the whole picture with four samples a pixel; the same with one sample and URP's edge filter; then that at 85, 75 and 67 hundredths of each side; a card that draws the full clouds gives those up after the last (CloudsNext). Where a card begins, how far it may go and what is drawn on a rung: what the player chose in the menu stands over the rung, for the edges and the size each by itself. A weak card (CloudsChoice) begins on the second rung, low detail at 75, high detail and a detail given on the command line, as the tools give it, on the first.
 public static class PictureRungs
 {
     public const int WithSamples = 0, Filtered = 1, LowDetail = 3, Unknown = -1, Samples = 4;
@@ -42,6 +42,8 @@ public static class PictureRungs
         bool samples = edges == EdgeSmoothing.On || edges == EdgeSmoothing.ByItself && rung == WithSamples;
         return new Drawn(chosen != PictureSizes.ByItself ? chosen : SizeOf(rung), samples ? Samples : 1, edges == EdgeSmoothing.ByItself && !samples);
     }
+
+    public static bool CloudsNext(int rung, int last) => rung >= last;
 
     public static bool Sharpened(int size, int detail) => size < PictureSizes.Whole && detail > 0;
 

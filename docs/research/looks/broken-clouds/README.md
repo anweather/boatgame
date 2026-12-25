@@ -6,9 +6,10 @@ mended it and what it costs. The shipped picture is on the left or on top, the m
 **First, what nobody knew:** the game had gone over to the *light* clouds, made for weak graphics cards, by itself and for
 good, on an RTX 4080 SUPER. Its log says so while the user was flying, before the three recordings: `CLOUDS light from now on:
 with the full clouds the graphics card stayed over 16 ms a picture for 20 s`. The screen was 3840x2160, the picture whole,
-4 samples a pixel. Two of the four faults are the light clouds' own, and a third grows only in them. It stays so in that
-save's settings (`cloudsLight=1`) until the menu's Detail is moved. Whether a strong card should go down in the picture's
-size before it goes down in its clouds is not decided here.
+4 samples a pixel. Two of the four faults are the light clouds' own, and a third grows only in them. It stayed so
+in that save's settings (`cloudsLight=1`). Since the ruling of 25 December a slow card gives up the picture's size first and
+the clouds last, for that session alone, and the old `cloudsLight`, which only the game itself ever wrote as 1, is no longer read:
+such a save starts with the full clouds.
 
 ## 1. Black boxes that grow, white and blue flares
 
