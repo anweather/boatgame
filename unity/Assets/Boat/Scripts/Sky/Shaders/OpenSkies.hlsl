@@ -9,7 +9,7 @@ static float DampRound = 0.0, GreyRound = 0.0, OpensHere = 0.0, OpensLevel = 0.0
 static const float RoundMip = 3.0, OpensFrom = 0.3, OpensOwn = 0.4, OpensOwnMost = 0.03, OpensGreyFrom = 0.2, OpensGreyGone = 0.35, OpensAbove = 2500.0;
 static const float OpensFairTill = 0.57, OpensDampFrom = 0.61, OpensLess = 0.29;
 static const float OpensTill = 0.64, OpensCloses = 2.4, SplitFrom = 0.44, SplitWhole = 0.62, SplitShare = 0.5, SplitLower = 0.5, SplitScale = 0.6;
-static const float FairVeilsReach = 20000.0, FairHighKept = 0.3, FairMidKept = 0.45, FairMidFrom = 0.45, FairMidTo = 0.75;
+static const float FairVeilsReach = 20000.0, FairHighKept = 0.3, FairMidKept = 0.45, FairMidFrom = 0.45, FairMidTo = 0.75, MidThinsFrom = 40000.0, MidThinsTo = 60000.0;
 static const float SplitShift = 15000.0, OpenGlowFrom = 0.02, OpenGlowTo = 0.2, GreyFrom = 0.4, GreyFull = 0.52;
 static const float OpenLow = 1.0, OpenGlow = 2.6, HeapsLow = 1.2, LowFrom = 0.3, LowWhole = 0.08, LowLeaves = -0.07, LowGone = -0.13;
 static const float EdgeBurns = 1.1, EdgeThin = 1.1, EdgeRound = 2.0, EdgeNear = 15000.0, EdgeFar = 45000.0;

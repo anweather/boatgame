@@ -1531,7 +1531,7 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     float fair = FairVeils(d, camera), mid = 0.0;
     float4 w = 0.0;
     [branch] if (high) w = Region2Soft(xz);
-    [branch] if (middle) mid = Region2Soft(xz2).g;
+    [branch] if (middle) mid = Region2Soft(xz2).g * (1.0 - smoothstep(MidThinsFrom, MidThinsTo, length(xz2 - camera.xz)));
     w.r *= lerp(1.0, FairHighKept, fair);
     [branch] if (w.r > 0.01)
     {
