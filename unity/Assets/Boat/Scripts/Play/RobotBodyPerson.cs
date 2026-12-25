@@ -221,7 +221,7 @@ public partial class RobotBody
         for (int i = 0; i < 2; i++)
         {
             if (handShape[i] == null) continue;
-            bool gesturing = gestures[i].pose != FreePose.None;
+            bool gesturing = gestures[i].on;
             closed[i] = PlayerFigures.Closing(closed[i], grasped[i].Holds || gesturing, GameClock.Step);
             if (gesturing)
             {

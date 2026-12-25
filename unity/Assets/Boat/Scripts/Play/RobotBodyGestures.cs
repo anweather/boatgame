@@ -5,7 +5,9 @@ public partial class RobotBody
 {
     struct Gesture
     {
+        public bool on;
         public FreePose pose;
+        public float curl;
         public Vector3 fingers, palm;
     }
 
@@ -19,7 +21,18 @@ public partial class RobotBody
     {
         if (pose == FreePose.None) return;
         var (fingers, palm) = OwnHands.Turned(pose, i, body, look, own);
-        gesturesAsked[i] = new Gesture { pose = pose, fingers = fingers, palm = palm };
+        gesturesAsked[i] = new Gesture { on = true, pose = pose, fingers = fingers, palm = palm };
+    }
+
+    readonly float[] scooped = new float[2];
+
+    public Vector3 DigsAt(int i, Vector3 sand, Quaternion body, bool shut)
+    {
+        if (!AsPerson) return sand;
+        scooped[i] = SandHandLaid.Closing(scooped[i], shut, GameClock.Step);
+        var laid = SandHandLaid.On(i, sand, body, scooped[i]);
+        gesturesAsked[i] = new Gesture { on = true, fingers = laid.fingers, palm = laid.palm, curl = laid.curl };
+        return laid.wrist;
     }
 
     public void ReachesFrom(int i, Vector3 shoulder) => reachesAsked[i] = shoulder;
@@ -63,17 +76,19 @@ public partial class RobotBody
 
     void LaysGesture(int i)
     {
-        if (gestures[i].pose == FreePose.None || handShape[i] == null) return;
+        if (!gestures[i].on || handShape[i] == null) return;
         hand[i].rotation = FingerSums.Turned(handShape[i], gestures[i].fingers, gestures[i].palm);
     }
 
     void FingersOfGesture(int i, float share)
     {
-        shutNow[i] = ShutOn(i, FistRound, false);
+        bool scoops = gestures[i].pose == FreePose.None;
+        shutNow[i] = ShutOn(i, scoops ? SandHandLaid.Scoop : FistRound, false);
         for (int f = 0; f < FingerSums.Fingers; f++)
             for (int j = 0; j < FingerSums.Joints; j++)
             {
-                var turn = OwnHands.Out(gestures[i].pose, f) ? FingerSums.Straight(handShape[i], f, j) : shutNow[i].turns[f, j];
+                var out_ = FingerSums.Straight(handShape[i], f, j);
+                var turn = scoops ? Quaternion.Slerp(out_, shutNow[i].turns[f, j], gestures[i].curl) : OwnHands.Out(gestures[i].pose, f) ? out_ : shutNow[i].turns[f, j];
                 fingerBones[i][f, j].rotation = Quaternion.Slerp(fingerBones[i][f, j].rotation, hand[i].rotation * turn * fingersOpen[i][f, j], share);
             }
     }

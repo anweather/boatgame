@@ -595,6 +595,7 @@ Play/PlanFacesFilled.cs
 Play/Rest.cs
 Play/SailorIntent.cs
 Play/SailorStates.cs
+Play/SandHandLaid.cs
 Play/ScriptedIntent.cs
 Play/SitAsked.cs
 Play/SitTogether.cs

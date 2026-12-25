@@ -526,7 +526,7 @@ public class NetSailor : NetworkBehaviour, IMate
             bool callsNow = swims && !hangs && under < 0.05f && WaterCalls.ArmUp(WaterCalls.Calling.Contains((int)OwnerClientId), theSea.Here ? theSea.HeightAt(eyes) - theSea.Level : 0f);
             Vector3? Held(int i)
             {
-                if (digging) return sandAt[i];
+                if (digging) return robot.DigsAt(i, sandAt[i], Quaternion.Euler(0f, bodyYaw, 0f), sandClosed[i]);
                 float since = GameClock.Time - touchHeard;
                 if (i == (int)touch.Value.w && since >= 0f && since <= touchKey.Value.y)
                 {

@@ -102,6 +102,20 @@ public class OwnHandsTests
     }
 
     [Test]
+    public void AHandAtTheSandLiesFlatOnItOpenAndComesUpCurledWithItsHandful([Values(0, 1)] int i)
+    {
+        var sand = new Vector3(0.2f, 1f, 0.4f);
+        SandHandLaid.Laid open = SandHandLaid.On(i, sand, Quaternion.identity, 0f), shut = SandHandLaid.On(i, sand, Quaternion.identity, 1f);
+        Assert.Less(Vector3.Angle(open.palm, Vector3.down), 8f, "flat");
+        Assert.Greater((open.wrist + open.fingers * Long).y, sand.y, "no finger in the ground");
+        Assert.AreEqual(0f, ((open.wrist + open.fingers * SandHandLaid.PalmAhead) - sand).x, 1e-4f, "the palm is where the sand is worked, not the wrist");
+        Assert.Greater(shut.wrist.y, open.wrist.y + 0.05f);
+        Assert.Greater(shut.curl, 0.5f);
+        Assert.Greater(shut.palm.x * (i == 0 ? 1f : -1f), 0.5f, "turned toward the other hand");
+        Assert.AreEqual(1f, SandHandLaid.Closing(0.5f, true, SandHandLaid.ClosesIn));
+    }
+
+    [Test]
     public void TheShoulderComesForwardOnlyAsFarAsTheArmIsShort()
     {
         Assert.AreEqual(Shoulder(1), OwnHands.Shoulder(Shoulder(1), Shoulder(1) + Vector3.forward * 0.4f, Reach));

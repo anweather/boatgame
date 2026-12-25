@@ -9,7 +9,7 @@ using UnityEngine;
 public static class HandsTool
 {
     public const int Wide = 640, High = 360;
-    public const float Behind = 0.26f, EyesUp = 1.6f;
+    public const float SailorSand = 0.03f, Behind = 0.26f, EyesUp = 1.6f;
     const string Model = "man";
 
     sealed class Case
@@ -18,7 +18,8 @@ public static class HandsTool
         public FreePose pose;
         public LooseKind? kind;
         public bool aboard;
-        public float pitch;
+        public float pitch, eyes = EyesUp;
+        public bool? shut;
     }
 
     sealed class Laid
@@ -80,14 +81,14 @@ public static class HandsTool
         _ => (CarriedParts.BundleLong, 0.108f),
     };
 
-    static Laid Lay(PersonActing acting, PersonFrame frame, PersonShape shape, Case c, bool own)
+    static Laid Lay(PersonActing acting, PersonFrame frame, PersonShape shape, Case c, bool own, bool gestured = false)
     {
         const int side = 1;
         var laid = new Laid();
-        var eyes = new Vector3(0f, EyesUp, 0f);
+        var eyes = new Vector3(0f, c.eyes, 0f);
         var look = Quaternion.Euler(c.pitch, 0f, 0f);
         var body = Quaternion.identity;
-        var root = new Vector3(0f, EyesUp - PlayerFigures.Eyes(Model), -Behind);
+        var root = new Vector3(0f, c.eyes - PlayerFigures.Eyes(Model), -Behind);
         var pose = new PersonPose(frame).Solve();
         foreach (int s in new[] { 0, 1 })
         {
@@ -98,7 +99,7 @@ public static class HandsTool
         var shift = new Vector3[2];
         for (int s = 0; s < 2; s++)
         {
-            bool both = c.kind is LooseKind.Log or LooseKind.Mast;
+            bool both = c.shut != null || c.kind is LooseKind.Log or LooseKind.Mast;
             if (s != side && !both) continue;
             float sign = s == 0 ? -1f : 1f, reach = frame.ArmLength(s) * 0.95f;
             var shoulder = root + pose.at[PersonBones.UpperArm(s)];
@@ -122,6 +123,15 @@ public static class HandsTool
                 to = middle - turn * shut.centre;
                 if (laid.thing.Count == 0) Thing(laid, Parts(kind), place.at, place.turn);
             }
+            else if (c.shut is { } closed)
+            {
+                var sand = new Vector3(sign * 0.17f, SailorSand, 0.36f);
+                var laidHand = SandHandLaid.On(s, sand, body, closed ? 1f : 0f);
+                to = own ? laidHand.wrist : sand;
+                from = own ? OwnHands.Shoulder(shoulder, to, reach) : shoulder;
+                turn = own ? FingerSums.Turned(hands[s], laidHand.fingers, laidHand.palm) : FingerSums.Turned(hands[s], (to - from).normalized, Vector3.back);
+                if (own && closed) shut = FingerSums.Close(hands[s], SandHandLaid.Scoop, false);
+            }
             else if (c.aboard)
             {
                 var carried = own ? OwnHands.Carried(eyes, body, s, 0f) : AboardSums.Carried(shoulder, body, s, 0f);
@@ -137,9 +147,9 @@ public static class HandsTool
                 if (own && OwnHands.Seen(c.pose, s, eyes, look, reach) is { } arm) (to, from) = (arm.hand, arm.shoulder);
                 else to = FreeHands.Hand(c.pose, s, shoulder, body, look, reach).Value;
                 turn = FingerSums.Turned(hands[s], (to - from).normalized, Vector3.down);
-                if (own)
+                if (own || gestured)
                 {
-                    var (fingers, palm) = OwnHands.Turned(c.pose, s, body, look, true);
+                    var (fingers, palm) = OwnHands.Turned(c.pose, s, body, look, own);
                     turn = FingerSums.Turned(hands[s], fingers, palm);
                     if (c.pose == FreePose.Ahead) shut = FingerSums.Close(hands[s], 0.012f, false);
                 }
@@ -152,7 +162,7 @@ public static class HandsTool
                 for (int j = 0; j < FingerSums.Joints; j++)
                 {
                     int bone = Finger(s, f, j), up = PersonBones.Parents[bone];
-                    var whole = shut == null || c.kind == null && !c.aboard && OwnHands.Out(c.pose, f) ? turn * (own ? FingerSums.Straight(hands[s], f, j) : Quaternion.identity) : turn * shut.turns[f, j];
+                    var whole = shut == null || c.kind == null && !c.aboard && c.shut == null && OwnHands.Out(c.pose, f) ? turn * (own || gestured ? FingerSums.Straight(hands[s], f, j) : Quaternion.identity) : turn * shut.turns[f, j];
                     pose.turned[bone] = Quaternion.Inverse(pose.whole[up]) * whole;
                     pose.Solve();
                 }
@@ -203,14 +213,14 @@ public static class HandsTool
         }
     }
 
-    static float Inside(List<Vector3> points, float pitch, float fov, float aspect)
+    static float Inside(List<Vector3> points, float eyes, float pitch, float fov, float aspect)
     {
         if (points.Count == 0) return 0f;
         var back = Quaternion.Inverse(Quaternion.Euler(pitch, 0f, 0f));
         float tall = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
         return points.Count(p =>
         {
-            var v = back * (p - new Vector3(0f, EyesUp, 0f));
+            var v = back * (p - new Vector3(0f, eyes, 0f));
             return v.z > 0.1f && Mathf.Abs(v.y) < v.z * tall && Mathf.Abs(v.x) < v.z * tall * aspect;
         }) / (float)points.Count;
     }
@@ -218,7 +228,7 @@ public static class HandsTool
     static KitRaster Drawn(Laid laid, Case c, float fov, int wide, int high)
     {
         var k = new KitRaster(wide, high, 2);
-        var eye = new Vector3(0f, EyesUp, 0f);
+        var eye = new Vector3(0f, c.eyes, 0f);
         k.Look(eye, eye + Quaternion.Euler(c.pitch, 0f, 0f) * Vector3.forward, fov);
         Color sand = new(0.86f, 0.78f, 0.58f), sea = new(0.2f, 0.5f, 0.56f), green = new(0.3f, 0.45f, 0.24f), rock = new(0.5f, 0.47f, 0.42f);
         k.Quad(new Vector3(-60f, 0f, -5f), new Vector3(-60f, 0f, 14f), new Vector3(60f, 0f, 14f), new Vector3(60f, 0f, -5f), sand, 1);
@@ -250,6 +260,8 @@ public static class HandsTool
         new() { name = "resin", kind = LooseKind.Resin },
         new() { name = "fish", kind = LooseKind.Fish },
         new() { name = "guest's bundle", kind = LooseKind.GuestsBundle },
+        new() { name = "sand open", shut = false, eyes = 0.78f, pitch = 50f },
+        new() { name = "sand shut", shut = true, eyes = 0.78f, pitch = 50f },
         new() { name = "pail aboard", aboard = true },
     };
 
@@ -265,9 +277,19 @@ public static class HandsTool
             foreach (bool own in new[] { false, true })
             {
                 var laid = Lay(acting, frame, shape, c, own);
-                string Shares(List<Vector3> points) => string.Join(" | ", new[] { 60f, 75f, 90f }.SelectMany(f => new[] { 16f / 9f, 21f / 9f }.Select(a => points.Count == 0 ? "" : $"{Inside(points, c.pitch, f, a) * 100f:0}%")));
+                string Shares(List<Vector3> points) => string.Join(" | ", new[] { 60f, 75f, 90f }.SelectMany(f => new[] { 16f / 9f, 21f / 9f }.Select(a => points.Count == 0 ? "" : $"{Inside(points, c.eyes, c.pitch, f, a) * 100f:0}%")));
                 table.AppendLine($"| {c.name} | {(own ? "now" : "was")} | {Shares(laid.hand)} | {Shares(laid.thing)} | {laid.shifted:0.00} m |");
                 Drawn(laid, c, 60f, Wide, High).Picture(false).Save(Path.Combine(folder, $"{c.name.Replace(' ', '-').Replace("'", "")}-{(own ? "now" : "was")}.png"));
+            }
+        foreach (var c in cases.Take(3))
+            foreach (bool now in new[] { false, true })
+            {
+                var laid = Lay(acting, frame, shape, c, false, now);
+                var k = new KitRaster(Wide, High, 2);
+                k.Look(new Vector3(1.7f, 1.5f, 1.9f), new Vector3(0.2f, 1.35f, 0f), 45f);
+                k.Quad(new Vector3(-60f, 0f, -60f), new Vector3(-60f, 0f, 60f), new Vector3(60f, 0f, 60f), new Vector3(60f, 0f, -60f), new Color(0.86f, 0.78f, 0.58f), 1);
+                SleepersTool.Triangles(k, laid.body, laid.colours, p => p, 2);
+                k.Picture(false).Save(Path.Combine(folder, $"friend-sees-{c.name.Replace(' ', '-')}-{(now ? "now" : "was")}.png"));
             }
         File.WriteAllText(Path.Combine(folder, "shares.md"), table.ToString());
         Console.Write(table);
