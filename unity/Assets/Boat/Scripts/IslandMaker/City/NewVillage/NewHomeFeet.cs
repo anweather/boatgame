@@ -153,25 +153,23 @@ public sealed class NewHomeFeet
         var of = new int[cost.Length];
         Array.Fill(of, -1);
         var cells = new List<int>();
-        var open = new Stack<int>();
         for (int k = 0; k < cost.Length; k++)
-        {
-            if (of[k] >= 0 || float.IsInfinity(cost[k])) continue;
-            of[k] = cells.Count;
-            int many = 0;
-            for (open.Push(k); open.Count > 0; many++)
-            {
-                int at = open.Pop();
-                foreach (var step in next)
-                    if (Steps(at, step, out int o, out _) && of[o] < 0)
-                    {
-                        of[o] = cells.Count;
-                        open.Push(o);
-                    }
-            }
-            cells.Add(many);
-        }
+            if (of[k] < 0 && !float.IsInfinity(cost[k])) cells.Add(Spread(k, cells.Count, of));
         return (of, cells.ToArray(), cells.IndexOf(cells.Max()));
+    }
+
+    int Spread(int from, int ground, int[] of)
+    {
+        of[from] = ground;
+        var cells = new List<int> { from };
+        for (int i = 0; i < cells.Count; i++)
+            foreach (var step in next)
+            {
+                if (!Steps(cells[i], step, out int o, out _) || of[o] >= 0) continue;
+                of[o] = ground;
+                cells.Add(o);
+            }
+        return cells.Count;
     }
 
     bool Steps(int k, (int x, int y, float far) step, out int o, out float rise)
