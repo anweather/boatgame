@@ -53,3 +53,14 @@
 | **good** | The meteor in the sea and its waves; the great wave, "holy cow" | keep |
 
 **Found in the log at the same time, not noticed by the user yet:** from "VALLEY CHEM made ... on a worker" on (another island raised, 1248 s of the world's clock) `InvalidOperationException: Chunk (13, 12) would unpack on thread 1, not the world's own (10)` out of `ValleyChemShown.Update`, again and again, 215 times by 22:09. The world of what burns and gets wet is made on a worker and stepped on the main thread, and `World.Pack.cs` allows only the maker's thread. So on that island nothing burns or gets wet, most likely, and the log grows. In 0.0.14 as it stands on main: **mend before anything goes public.**
+
+## Eighth note, flying over the Valley Island
+
+> Okay, the plant imposters need a lot of work. Plants, when you're closed, look great, but when you're the middle distance plants are just like cones that turn into better plants as you get closer. So we should figure out to make the imposters there look a little bit better. I'm just looking at the Valley Island right now, flying around. The beach gets a little bit steep on the Valley Island too. So we try to figure out how to make that more gradual to make that look a bit better. It looks like we've done no work at all on the river and the Valley Island, which is fine, but just something we need to put in the backlog to improve the rivers a lot more here. We should adjust the flying mode because like these islands are getting a lot bigger now, and so it'd be nice to be able to fly faster over land, because that's really tedious. I can't really explore the islands. I can go fast over the ocean, which is great, but I can't go fast over the island itself, so it needs to be fixed.
+
+| | What | Reading |
+|---|---|---|
+| **fault, first** | Plants at a middle distance are cones that turn into real plants as one comes near | their plain form; close by they look great |
+| **ask, "needs to be fixed"** | Flying is fast over the sea and slow over land | the islands have grown: as fast over land, well above the ground |
+| look | The Valley Island's beach is too steep | wants a gentler slope |
+| backlog, the user's word | The Valley Island's river: "no work at all"; improve rivers a lot | its own task |
