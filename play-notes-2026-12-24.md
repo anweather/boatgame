@@ -24,3 +24,18 @@
 | fault | One's head seems too high in the houses, clips or bumps | the eyes' height, or the doors and eaves |
 | fault | In bed nothing seems to happen | the log: time ran on both times (21.81 h, 22.37 h), and the user stood up within a moment: nothing says that one is asleep |
 | **good** | The map, "really, really neat"; that one can lie in a bed at all | keep |
+
+## Sixth note, the village by night and round the dock
+
+> The ladder climbing doesn't work very well. At least the one ladder in the village that I found. I have to like spam jump to go up it, and it's super kind of weird. It's not clear where the people go at night. Like, I'm not seeing anybody around. Like, I see beds, but I don't see people sleeping in them. Also, I couldn't leave one of the houses that had stairs going up it for some reason. And there's some, like, minor clipping of things. Like, there's, like, a broom that's clipping through the wall where it's placed. It's minor stuff, but it's kind of obnoxious. But overall, like, this is insane how much detail there is in the village now. Here's kind of a weird bug. If I'm running toward the beach, going down a hill, and I jumped, I was able to, like, jump through something, through the roof, and, like, go up on top of the roof. Not sure what would have caused that, but that was kind of weird. There's some, like, grass leafy things that are floating by the beach, so it's, like, it was a little weird. There's some stuff that's just floating, I guess. I'm not sure why. There's the house to the left of the dock looking at the island, or the building. I don't remember what it is, but, like, everything in there is just floating. There's no, like, there should be a table and there's not. So that's kind of weird.
+
+| | What | Reading |
+|---|---|---|
+| **fault, first** | Could not get out of a house with stairs up to it | one is stuck: which house, see the log's places |
+| **fault, first** | A ladder in the village is climbed only by pressing jump again and again | the hands should climb it |
+| fault | The village is empty at night: nobody about, nobody in the beds | the notes promise that people walk home at dusk |
+| fault | Running down to the beach, a jump went up through a roof and ended on top of it | the roof stops one from above and not from below |
+| fault | In the building left of the dock (seen facing the island) everything floats: the table under it is missing | the thing that carries is not drawn, or not laid |
+| fault | Grassy, leafy things float by the beach | |
+| fault, small | A broom goes through the wall it leans on, and more of the kind | |
+| **good** | "Insane how much detail there is in the village now" | keep |
