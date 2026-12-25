@@ -57,7 +57,8 @@ public class WayRoundTests
         Assert.AreEqual(0, clips.LaidOver);
         Assert.AreEqual(a, clips.Next(0.5, 0.3), "none free: the one that ends first");
         Assert.AreEqual(1, clips.LaidOver);
-        Assert.AreEqual(b, clips.Next(0.5, 1.0));
+        Assert.AreEqual(0, clips.Next(0.5, 1.0).size, "both heard out: a short clip again");
+        Assert.AreEqual(1, clips.LaidOver);
     }
 
     [Test]
