@@ -77,6 +77,8 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 **Lamps, fires and shade**
 
 - `--lit 1` the lamps' light on what stands round them (the 160 nearest), and what glows. `--lamps 1` the flames themselves, with a bloom.
+- `--set _BenchPlayAt=x,y,z,range,...`, `--set _BenchPlayOf=r,g,b,0,...` (linear, times the brightness) and `--set _BenchPlayHow=<how many, to 8>,1,0,0`: fires as the
+  game's own point lights light the kit (no shadows of theirs; y is from the sea); 0 for the 1: without `LampHeld`, as they burnt before (459). Then `--lit 0 --lamps 0`.
 - `--skies 48[,gain[,metres[,share]]]` the sky cut into that many lights, each with its own shadows (`skylight.hlsl`): a court, a narrow lane or a
   doorway is as dark as it is; the share is what of it reaches into rooms, none without. `--bounce r,g,b,share` what the ground throws back, and
   its share where no sky is seen. For a white city. The game has nothing like it: judge shapes and shade by it, and how play will look without it.

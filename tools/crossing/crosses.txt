@@ -666,6 +666,7 @@ Sky/SunPace.cs
 Sky/SunsDisc.cs
 Sky/Swells.cs
 Sky/ThunderSound.cs
+Sky/ToneCurve.cs
 Sky/WorldRadius.cs
 Sound/BeastRecipes.cs
 Sound/BoatFelt.cs
@@ -767,6 +768,7 @@ World/KeptGround.cs
 World/LadderPace.cs
 World/LadderWalk.cs
 World/LaddersLaid.cs
+World/LampHeld.cs
 World/LaneFaces.cs
 World/NewHomeKept.cs
 World/OldSong.cs
