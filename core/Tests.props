@@ -620,6 +620,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PalmGroveTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PalmPlanTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/TreeLevelsTests.cs" Project="look" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantAfarTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantKitTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantColourTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantShapeFacesTests.cs" Project="look" />

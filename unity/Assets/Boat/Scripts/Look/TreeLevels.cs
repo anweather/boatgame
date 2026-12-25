@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The trees' and plants' stand-ins as numbers (F49, D53, docs/design/lod-standins.md S4): the lines in metres where the forest's trees go from whole to plain (ForestWholeTo), a palm from whole to plain (PalmWholeTo, 180 m: the user's, 2026-12-12, for the frame rate the bigger home island costs; 280 m before, the old palms' 140 m stretched by the PC quality's LoD bias of 2), a bush from whole to plain (ShrubWholeTo), and where the forest's low growth (LowGrowthTo) and an island's small plants and its bushes, screwpines and fallen palms (PlantsLowTo, PlantsHighTo) fade out; each change a cross-fade over FadeSeconds, as a boat's (BoatLevels). A thing's share of each level is a dither band, from and to, of the pixels it keeps (a share shown times a share whole: the whole keeps the band's start, the plain the rest), so the two levels of a thing between lines never draw the same pixel nor leave one empty. The band rides in a place's bottom row (Banded), which no point drawn reads. Off (and -no-tree-standins) changes every level at once, as before.
+// The trees' and plants' stand-ins as numbers (F49, D53, docs/design/lod-standins.md S4): the lines in metres where the forest's trees go from whole to plain (ForestWholeTo), a palm from whole to plain (PalmWholeTo, 180 m: the user's, 2026-12-12, for the frame rate the bigger home island costs; 280 m before, the old palms' 140 m stretched by the PC quality's LoD bias of 2), a bush from whole to plain (ShrubWholeTo), and where the forest's low growth (LowGrowthTo) and an island's small plants and its bushes, screwpines and fallen palms (PlantsLowTo, PlantsHighTo) fade out; each change a cross-fade over FadeSeconds, as a boat's (BoatLevels). A thing's share of each level is a dither band, from and to, of the pixels it keeps (a share shown times a share whole: the whole keeps the band's start, the plain the rest), so the two levels of a thing between lines never draw the same pixel nor leave one empty. The band rides in a place's bottom row (Banded), which no point drawn reads. A square's plants do not change together (450): they go over in Lots, each plant's lot by its place (LotOf), the lots strung out over Spread of the line's distance either side of it (Goal), each over LotSeconds; a square's share says how many lots have gone, and between two lots every plant is wholly one form, so nothing is left half drawn while the eye rests. Off (and -no-tree-standins) changes every level at once, as before.
 public static class TreeLevels
 {
     public const string OffFlag = "-no-tree-standins";
@@ -9,11 +9,49 @@ public static class TreeLevels
     public const float ForestWholeTo = 240f, PalmWholeTo = 180f, PalmPlainTo = 600f, ShrubWholeTo = 24f, LowGrowthTo = 110f, PlantsLowTo = 90f, PlantsHighTo = 220f;
     public const float FadeSeconds = 0.5f, Square = 64f;
 
-    public static float Toward(float share, bool wanted, float seconds)
+    public const int Lots = 4;
+    public const float Spread = 0.1f, LotSeconds = 0.4f;
+
+    public static float Toward(float share, bool wanted, float seconds) => Moved(share, wanted ? 1f : 0f, seconds, FadeSeconds);
+
+    public static float Within(float share, float away, float line, float seconds) => Moved(share, Goal(away, line), seconds, LotSeconds * Lots);
+
+    public static float Beyond(float share, float away, float line, float seconds) => Moved(share, 1f - Goal(away, line), seconds, LotSeconds * Lots);
+
+    static float Moved(float share, float goal, float seconds, float over) => Off || seconds < 0f ? goal : Mathf.MoveTowards(share, goal, seconds / over);
+
+    public static float Goal(float away, float line)
     {
-        float goal = wanted ? 1f : 0f;
-        if (Off || seconds < 0f) return goal;
-        return Mathf.MoveTowards(share, goal, seconds / FadeSeconds);
+        if (Off) return away < line ? 1f : 0f;
+        float gone = (away / line - 1f + Spread) / (2f * Spread);
+        return 1f - Mathf.Clamp(Mathf.Floor(gone * Lots + 0.5f), 0f, Lots) / Lots;
+    }
+
+    public static int LotOf(Matrix4x4 place) => (int)(Seeded.Short(Mathf.FloorToInt(place.m03 * 4f), Mathf.FloorToInt(place.m23 * 4f)) * Lots) % Lots;
+
+    public static float Of(float share, int lot) => Mathf.Clamp01(share * Lots - lot);
+
+    static bool Settled(float share) => share <= 0f || share >= 1f;
+
+    public enum Form { Whole, Plain, Distant }
+
+    static Vector2 Band(Form form, float shown, float whole, float distant) => form == Form.Whole ? Whole(shown, whole) : form == Form.Plain ? Plain(shown, whole, distant) : Distant(shown, whole, distant);
+
+    public static void Add(System.Collections.Generic.List<Matrix4x4> into, System.Collections.Generic.List<Matrix4x4> places, Form form, float shown, float whole, float distant = 0f)
+    {
+        if (places.Count == 0 || shown <= 0f) return;
+        if (Settled(shown) && Settled(whole) && Settled(distant))
+        {
+            if (Drawn(Band(form, shown, whole, distant))) into.AddRange(places);
+            return;
+        }
+        System.Span<Vector2> bands = stackalloc Vector2[Lots];
+        for (int lot = 0; lot < Lots; lot++) bands[lot] = Band(form, Of(shown, lot), Of(whole, lot), 1f - Of(1f - distant, lot));
+        foreach (var place in places)
+        {
+            var band = bands[LotOf(place)];
+            if (Drawn(band)) into.Add(Full(band) ? place : Banded(place, band));
+        }
     }
 
     public static Vector2 Whole(float shown, float whole) => new Vector2(0f, Mathf.Clamp01(shown) * Mathf.Clamp01(whole));

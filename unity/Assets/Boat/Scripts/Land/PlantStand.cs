@@ -128,7 +128,7 @@ public sealed partial class PlantStand
             if (away < StandIns.To(PalmStand.ShadowReach, less) && inView)
                 for (int k = 0; k < Kinds; k++) shades[k] |= p.kinds[k].Count > 0;
             float at = inView && seen[i] ? step : -1f;
-            float l = TreeLevels.Toward(low[i], away < StandIns.To(Low, less), at), h = TreeLevels.Toward(high[i], away < StandIns.To(High, less), at);
+            float l = TreeLevels.Within(low[i], away, StandIns.To(Low, less), at), h = TreeLevels.Within(high[i], away, StandIns.To(High, less), at);
             if (inView != seen[i] || l != low[i] || h != high[i]) stale = true;
             seen[i] = inView;
             low[i] = l;
@@ -142,7 +142,7 @@ public sealed partial class PlantStand
             for (int i = 0; i < patches.Count; i++)
             {
                 if (!seen[i]) continue;
-                for (int k = 0; k < Kinds; k++) ForestStand.Add(near[k], patches[i].kinds[k], TreeLevels.Whole(Small((Kind)k) ? low[i] : high[i], 1f));
+                for (int k = 0; k < Kinds; k++) TreeLevels.Add(near[k], patches[i].kinds[k], TreeLevels.Form.Whole, Small((Kind)k) ? low[i] : high[i], 1f);
             }
         }
         for (int k = 0; k < Kinds; k++) Drawn(k, near[k], upload);

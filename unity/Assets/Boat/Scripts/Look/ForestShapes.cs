@@ -366,7 +366,9 @@ public static partial class ForestShapes
         return s;
     }
 
-    public static Shape Of(ForestTrees.Kind kind, bool whole) => !whole && TrueSize.On && FineCrown(kind) is { } fine ? fine : kind switch
+    public static Shape Of(ForestTrees.Kind kind, bool whole) => !whole && TrueSize.On && FineCrown(kind) is { } fine ? fine : whole ? Made(kind, true) : PlantAfarKept.Of($"forest {kind} 1", Made(kind, false), () => Made(kind, true));
+
+    static Shape Made(ForestTrees.Kind kind, bool whole) => kind switch
     {
         ForestTrees.Kind.Resin => Resin(whole),
         ForestTrees.Kind.Windfall => Log(whole),

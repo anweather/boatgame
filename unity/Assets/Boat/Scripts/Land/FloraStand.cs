@@ -145,8 +145,8 @@ public sealed partial class FloraStand
             for (int t = 0; t < 2; t++)
             {
                 bool tree = t == 1;
-                float s = TreeLevels.Toward(shownBy[i][t], away < (tree ? TreeFarTo : StandIns.To(ShrubFarTo, low)), at);
-                float w = TreeLevels.Toward(wholeBy[i][t], away < StandIns.To(tree ? TreeWholeTo : ShrubWholeTo, low), at);
+                float s = TreeLevels.Within(shownBy[i][t], away, tree ? TreeFarTo : StandIns.To(ShrubFarTo, low), at);
+                float w = TreeLevels.Within(wholeBy[i][t], away, StandIns.To(tree ? TreeWholeTo : ShrubWholeTo, low), at);
                 if (s != shownBy[i][t] || w != wholeBy[i][t]) stale = true;
                 shownBy[i][t] = s;
                 wholeBy[i][t] = w;
@@ -171,8 +171,8 @@ public sealed partial class FloraStand
                     var list = patches[i].slots[k];
                     if (list.Count == 0) continue;
                     int t = IsTree(slots[k].kind) ? 1 : 0;
-                    ForestStand.Add(slots[k].whole.drawn, list, TreeLevels.Whole(shownBy[i][t], wholeBy[i][t]));
-                    ForestStand.Add(slots[k].plain.drawn, list, TreeLevels.Plain(shownBy[i][t], wholeBy[i][t]));
+                    TreeLevels.Add(slots[k].whole.drawn, list, TreeLevels.Form.Whole, shownBy[i][t], wholeBy[i][t]);
+                    TreeLevels.Add(slots[k].plain.drawn, list, TreeLevels.Form.Plain, shownBy[i][t], wholeBy[i][t]);
                 }
             }
         }

@@ -180,7 +180,7 @@ public sealed partial class ForestStand
             float away = looked.Away[i];
             bool inView = !hidden[i] && looked.InPicture[i];
             float at = inView && seen[i] ? step : -1f;
-            float w = TreeLevels.Toward(whole[i], away < StandIns.To(Whole, less), at), l = TreeLevels.Toward(low[i], away < StandIns.To(LowDrawn, less), at), b = TreeLevels.Toward(shrub[i], away < StandIns.To(ShrubWhole, less), at);
+            float w = TreeLevels.Within(whole[i], away, StandIns.To(Whole, less), at), l = TreeLevels.Within(low[i], away, StandIns.To(LowDrawn, less), at), b = TreeLevels.Within(shrub[i], away, StandIns.To(ShrubWhole, less), at);
             if (inView != seen[i] || w != whole[i] || l != low[i] || b != shrub[i]) stale = true;
             seen[i] = inView;
             whole[i] = w;
@@ -204,8 +204,8 @@ public sealed partial class ForestStand
                 {
                     var kind = KindOf(k);
                     float shown = ForestTrees.Low(kind) ? low[i] : 1f, w = kind == ForestTrees.Kind.Bush ? shrub[i] : whole[i];
-                    Add(near[k], p.kinds[k], TreeLevels.Whole(shown, w));
-                    Add(far[k], p.kinds[k], TreeLevels.Plain(shown, w));
+                    TreeLevels.Add(near[k], p.kinds[k], TreeLevels.Form.Whole, shown, w);
+                    TreeLevels.Add(far[k], p.kinds[k], TreeLevels.Form.Plain, shown, w);
                 }
             }
         }
@@ -242,17 +242,6 @@ public sealed partial class ForestStand
     {
         for (int k = 0; k < planes.Length; k++) into.Plane(k, planes[k].normal, planes[k].distance);
         boxes.Seen(into, eye);
-    }
-
-    internal static void Add(List<Matrix4x4> into, List<Matrix4x4> places, Vector2 band)
-    {
-        if (places.Count == 0 || !TreeLevels.Drawn(band)) return;
-        if (TreeLevels.Full(band))
-        {
-            into.AddRange(places);
-            return;
-        }
-        foreach (var m in places) into.Add(TreeLevels.Banded(m, band));
     }
 
     bool[] seen = new bool[0];

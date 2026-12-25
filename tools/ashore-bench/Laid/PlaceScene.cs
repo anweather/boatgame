@@ -17,6 +17,7 @@ public static class PlaceScene
         IslandPlan plan;
         SettlementPlan village = null;
         if (cay) plan = new IslandWorld(new IslandOptions(cayMade: true)).Wreck(seed);
+        else if (place == "valley") plan = Valley(seed);
         else
         {
             var laid = NearIsleHanded.HandInLaid(IslandWorld.Current);
@@ -28,14 +29,14 @@ public static class PlaceScene
         foreach (var step in RaisingStep.ByMake) step.Make(island);
         double made = clock.Elapsed.TotalSeconds;
         var stands = Stands.Today(island).Where(s => s.name != "Weed").ToList();
-        Func<string, (Vector3, Vector3)> eyes = name => Eye(name, plan, island, cay ? plan.cay.Local : p => ((NearIsleLaid)plan.made).Plan.site.At(p.x, p.y));
+        Func<string, (Vector3, Vector3)> eyes = name => Eye(name, plan, island, cay ? plan.cay.Local : place == "valley" ? p => p : p => ((NearIsleLaid)plan.made).Plan.site.At(p.x, p.y));
         var looked = asked.Select(a => FarScene.Eye(a.Split('~')[0], plan, eyes).Item1).ToList();
         if (cay)
         {
             var g = island.Of<CayStep.Made>();
             foreach (var (name, mesh) in new[] { ("Wreck", g.wreck), ("Rag", g.rag), ("Camp", g.camp), ("Shore", g.shore), ("Strewn", g.strewn) }) stands.Add(Kit(name, mesh, looked, cay));
         }
-        else
+        else if (village != null)
         {
             var mesh = KitMesh.Made();
             var on = ((NearIsleLaid)plan.made).Plan;
@@ -48,6 +49,12 @@ public static class PlaceScene
             stands.Add(Kit("Village", mesh, looked, cay));
         }
         Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = eyes, kind = place }, asked, view, clock, made);
+    }
+
+    public static IslandPlan Valley(int seed)
+    {
+        ValleyIsleDress.HandIn(IslandWorld.Current, "unity/Assets/StreamingAssets/ValleyIsle");
+        return IslandWorld.Current.Valley(seed);
     }
 
     static Stand Kit(string name, KitMesh mesh, List<Vector3> eyes, bool painted)

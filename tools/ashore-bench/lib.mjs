@@ -34,7 +34,7 @@ export function shadowBox(eye, forward, reach) {
 const landLooks = ['shade-kept', 'evening-light'];
 
 export const skyAndLand = (text) => (text === 'all' ? [...skyLooks, ...landLooks].join(',') : text === 'none' ? '' : text);
-const Places = ['home', 'cay', 'near', 'forest'];
+const Places = ['home', 'cay', 'near', 'valley', 'forest'];
 
 export function options(args) {
   const rest = [...args], sets = {};
@@ -51,7 +51,7 @@ export function options(args) {
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const o = {
     eyes: value('eyes', 'landing,in100,wood,top,far').split(','), size: value('size', '960x540').split('x').map(Number), fov: Number(value('fov', 60)), hour: value('hour', '10'), weather: value('weather', 'humidity=0.45'),
-    truly: flag('truly'), without: value('without', '').split('+'), wind: Number(value('wind', 5)), clock: Number(value('clock', 30)), name: value('name'), rained: Number(value('rained', 0)), rainedSide: Number(value('rained-side', -1)), since: value('since', '0').trim(), blows: value('blows')?.split(',').map(Number), torch: value('torch')?.split(',').map(Number), looks: skyAndLand(value('looks', 'all')), leaf: Number(value('leaf', 1)), plants: flag('plants'), gorge: flag('gorge'), cliffs: flag('cliffs'), shown: flag('shown'), animals: value('animals'), beasts: value('beasts'), day: Number(value('day', 4)), rate: Number(value('rate', 10)), look: value('look'), shade: Number(value('shade', 50)), film: value('film'), crew: value('crew'), beside: flag('beside'), refar: flag('refar'), cut: !flag('no-cut-leaves'), fall: !flag('no-home-fall'), flow: Number(value('flow', 0.6)), trodden: flag('trodden'), underfoot: flag('underfoot'), laid: value('laid'), month: value('month'), world: value('world', '2400'), spot: value('spot', '0,0'), keep: flag('keep'), count: value('count'), sets,
+    truly: flag('truly'), was: flag('was'), without: value('without', '').split('+'), wind: Number(value('wind', 5)), clock: Number(value('clock', 30)), name: value('name'), rained: Number(value('rained', 0)), rainedSide: Number(value('rained-side', -1)), since: value('since', '0').trim(), blows: value('blows')?.split(',').map(Number), torch: value('torch')?.split(',').map(Number), looks: skyAndLand(value('looks', 'all')), leaf: Number(value('leaf', 1)), plants: flag('plants'), gorge: flag('gorge'), cliffs: flag('cliffs'), shown: flag('shown'), animals: value('animals'), beasts: value('beasts'), day: Number(value('day', 4)), rate: Number(value('rate', 10)), look: value('look'), shade: Number(value('shade', 50)), film: value('film'), crew: value('crew'), beside: flag('beside'), refar: flag('refar'), cut: !flag('no-cut-leaves'), fall: !flag('no-home-fall'), flow: Number(value('flow', 0.6)), trodden: flag('trodden'), underfoot: flag('underfoot'), laid: value('laid'), month: value('month'), world: value('world', '2400'), spot: value('spot', '0,0'), keep: flag('keep'), count: value('count'), sets,
   };
   if (o.size.length !== 2 || o.size.some((v) => !(v > 0))) throw new Error('--size is <width>x<height>');
   if (!(o.fov > 0 && o.fov < 170)) throw new Error('--fov is in degrees');
