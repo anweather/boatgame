@@ -49,6 +49,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/what-one-finds/` | What lies on Maru's raft and where any view pointed, who it is for, and the lamps of homes seen to 14 km after dark |
 | `design/studies/land-at-half/` | Where the land's, the plants' and the shadows' triangles were and what was cut (#1647), counted without Unity; what the Mac is to time |
 | `research/before-the-friends/` | What could go wrong for a friend on 24 December, looked for by reading and trying: saves (`saves.md`), two in one world (`two-friends-one-world.md`), the machine it runs on (`a-strange-pc.md`), and what was mended of it after (`whoever-is-there.md`) |
+| `research/far-from-the-middle/` | What breaks 40 and 120 km from the world's middle, pictured at home and far off: the foam and the low sun's shade mended, what is left, the rule for the next shader |
 | `research/what-every-frame-pays-for/` | Everything of ours that runs each frame or physics step with everything new on, what it costs, what was mended on 24 December and what is next |
 | `research/weather/storm-shape/` | The great storm's shape with its still eye (#1648): minute by minute, from the side for a painter, the island at seven moments |
 | `research/sky-cost/` | What the sky costs a weak graphics card (#1647): each pass and each look by its sums, what was mended with the same picture, and what light detail could leave out |

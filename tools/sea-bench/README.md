@@ -30,6 +30,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
 - `--foam played` (the default) lays the foam through the `--foam-seconds` (20) before the moment, a step each
   `--foam-step` (0.1 s), the waves running. `--foam held` lays it as the golden views do: 90 steps on a sea standing still,
   then `--still` frames in which it only spreads (1000 fits the kept pictures). For a quick look at colour and shine: `--foam held`, or fewer seconds.
+- `--far <east>,<north>` draws the same scene with it and the eye carried so many metres off (`docs/research/far-from-the-middle/`); the bench's own raft and land stay at home.
 - `--fog <0 to 1>` holds the fog's look (`Sky.FogLook`) whatever the weather: up to 0.15 it hides nothing the clear air does not, 0.2 hides an island past 2 to 3 km, 0.4 past 550 m, 1 past 40 m.
 - `--isles home+forest+wreck+<key>` lays true islands, as their far shapes, where they stand. `--gust <seconds>` (with `--breeze 1`) is the first trip's squall, so long after it strikes (less than nought: before).
 - `BENCH_AS_PLAYED=1` gives the weather a new world has: its fair start, and its fogs as often as in the game. The sky and ashore benches take it too. So they do `BENCH_MOON_START=6.5` (a new game's moon; without it the moon of before, `MoonStart`), `BENCH_CLOUD_GLOW=0`

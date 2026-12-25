@@ -118,7 +118,7 @@ void Step(uint3 id : SV_DispatchThreadID)
     float fold = saturate((_Foaming.x - jacobian) / _Foaming.y);
 
     float2 world = x0 + _SeaOrigin.xy;
-    float onLine = FoamStreaks(world, _SeaStreakA, _SeaStreakB);
+    float onLine = FoamStreaks(SeaNear(x0), _SeaStreakA, _SeaStreakB);
     float spread = 0.04 * lerp(1.0, 0.25, _Streaking.x * onLine);
     int2 from = (int2)id.xy + (int2)_Moved.xy;
     int n = (int)_Window.w;
@@ -198,7 +198,7 @@ void StepTorn(uint3 id : SV_DispatchThreadID)
     float breaks = _TornLaid.x + _TornNear.x * (1.0 - smoothstep(_TornNear.y, _TornNear.z, away));
     float laid = saturate(max(breaks - jacobian, boarded) / _Foaming.y) * _Foaming.z;
     float lasts = 1.0;
-    [branch] if (_Streaking.x > 0.0) lasts = lerp(1.0, lerp(_Streaking.z, _Streaking.y, FoamStreaks(x0 + _SeaOrigin.xy, _SeaStreakA, _SeaStreakB)), _Streaking.x);
+    [branch] if (_Streaking.x > 0.0) lasts = lerp(1.0, lerp(_Streaking.z, _Streaking.y, FoamStreaks(SeaNear(x0), _SeaStreakA, _SeaStreakB)), _Streaking.x);
     int2 from = (int2)id.xy + (int2)_Moved.xy;
     int n = (int)_Window.w;
     float4 old = 0.0;

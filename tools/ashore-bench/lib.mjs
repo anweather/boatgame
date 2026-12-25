@@ -55,6 +55,7 @@ export function options(args) {
   };
   if (o.size.length !== 2 || o.size.some((v) => !(v > 0))) throw new Error('--size is <width>x<height>');
   if (!(o.fov > 0 && o.fov < 170)) throw new Error('--fov is in degrees');
+  o.far = value('far')?.split(',').map(Number);
   const strange = rest.find((r) => r.startsWith('--'));
   if (strange) throw new Error(`no option ${strange}`);
   if (rest.length !== 3 || !(Number(rest[0]) > 0) || !(Number(rest[1]) > 0 || Places.includes(rest[1]))) throw new Error('draw needs a seed, an island\'s key and a folder');

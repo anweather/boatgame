@@ -371,6 +371,18 @@ function underGlobals(sea, behind) {
   return { ...out, unity_FogColor: haze, _FarHaze: Array.from({ length: 256 }, () => haze).flat(), _Air: [sea._BenchHaze[1] ?? 0, sea._BenchHaze[0], 7000, 0] };
 }
 
+const placesOf = ['_SeaOrigin', '_SeaBedRect', '_CloudShadowRect', '_WakeRect', '_SeaStormsRect', '_CloudRegionRect'];
+
+export function carriedFar(g, far, looked) {
+  const out = { ...g };
+  for (const name of placesOf) if (g[name]) out[name] = [Math.fround(g[name][0] + far[0]), Math.fround(g[name][1] + far[1]), ...g[name].slice(2)];
+  const m = [...g.unity_ObjectToWorld];
+  m[12] = Math.fround(m[12] + far[0]);
+  m[14] = Math.fround(m[14] + far[1]);
+  const eye = g._WorldSpaceCameraPos;
+  return { ...out, unity_ObjectToWorld: m, ...looked([Math.fround(eye[0] + far[0]), eye[1], Math.fround(eye[2] + far[1])]) };
+}
+
 export function draw(v) {
   if (v.land) stoodByTheLand(v);
   const began = Date.now(), seconds = {};
@@ -533,7 +545,7 @@ export function draw(v) {
       shore.prints(reflects, g, 'lit', 'deep', 'solid');
       shore.smoke(reflects, g, 'lit', 'deep', 'solid');
     }
-    const before = new Set(seq.missing);
+    const before = new Set(seq.missing), there = v.far ? carriedFar(g, v.far, (eye) => ({ _WorldSpaceCameraPos: eye, ...lookOf(cam, eye, wide, high), ...eyeGlobals(cam, eye, wide, high) })) : g;
     seq.unset.clear();
     const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore), sea.globals._SeaFromHigh?.[0] > 0, stormSea, v.craft?.boat === 'ship');
     if (v.count) {
@@ -550,7 +562,7 @@ export function draw(v) {
       if (shore) shore.draw(reflects, g, 'counts', 'countsDeep', { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name, _WetSandCells: wet.cells });
     }
     if (!v.dry) for (const [frag, into, deep] of [[drawnBy.name, 'lit', 'deep'], ...(v.count === 'sea' ? [[drawnBy.name, 'counts', 'countsDeep'], ...(v.lined?.rounds.map((_, i) => [drawnBy.name, `round${i}`, `round${i}Deep`]) ?? [])] : [])]) seq.step(drawnBy.vert, frag, drawnBy.reflect, {
-      globals: g, outputs: [into], depth: deep, draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
+      globals: there, outputs: [into], depth: deep, draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
       images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under || craft || met ? 'solid' : 'behind', ...wakes, ...craft?.images, ...(shore && shore.shadows), ...((land || shore || v.under || craft) && { _CameraDepthTexture: 'solidDeep' }) },
     });
     if (!craft) beside('lit', 'deep');
@@ -655,6 +667,7 @@ export function options(args) {
   if (sand) v.sand = { wind: Number(sand), gusts: Number(value('gusts') ?? 0.286), frames: Number(value('frames-filmed') ?? 1), rate: Number(value('rate') ?? 10), still: sandStill };
   v.under = more.depth !== undefined;
   v.skyStill = value('sky-still');
+  v.far = value('far')?.split(',').map(Number);
   v.probeStars = Number(value('probe-stars') ?? 0) > 0;
   const dark = value('dark-nights');
   if (dark !== undefined) v.darkNights = Number(dark) > 0;
@@ -707,7 +720,7 @@ const usage = `usage, from the repository's root:
   node tools/sea-bench/bench.mjs draw --out <file.png> [--look noon|low|overcast|gale] [--hour 12] [--weather wind=4 | humidity=0.8,overcast=0.8]
        [--looks all|none|cloud-fluff,sea-blue] [--yaw 81|sun|moon|moon+90] [--month 0.5] [--pitch 0] [--fov 60] [--eye 1.7] [--x 455.7] [--z 372.2] [--seed 1] [--world 2400] [--size 1280x720] [--wind-to 60]
        [--foam played|held] [--foam-seconds 20] [--foam-step 0.1] [--still 0] [--breeze 1] [--shade-kept 0] [--spray 1 (2: as without -foam-torn)] [--puffs smoke|cap|both] [--ambient 1] [--dark-nights 0|1] [--torch 0.35,-0.1,0.6] [--set _Name=a,b,c ...] [--keep]
-       [--fine 2] [--land <folder made by e1625 land>, which says the eye]
+       [--far 120000,0 (the same sea with the eye and all of it carried so far off, metres east and north)] [--fine 2] [--land <folder made by e1625 land>, which says the eye]
   node tools/sea-bench/bench.mjs compare <ours.png> <golden.jpg> <out.jpg> [--from <share from the top>] [--without left,top,right,bottom ...]`;
 
 export function compare(args) {
