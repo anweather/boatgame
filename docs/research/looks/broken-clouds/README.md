@@ -42,18 +42,18 @@ size before it goes down in its clouds is not decided here.
 
 ![](3-stripes.jpg)
 
-On top as shipped, in the middle mended, under it the full clouds.
+On top as shipped, in the middle mended, under it the full clouds. A faint trace is left in the middle one.
 
 - **Cause:** a light cloud's ray might look at the cloud 56 times, and near that limit its steps grew to thirteen times
   their length. The last few looks stood in the thin upper half of a heap as level bands.
 - **Not the cause:** the cheaper marches of 24 December. The shaders from before them give the same picture in the same
   motion.
-- **Mend:** 96 looks, and the steps grow half as fast. Against the full clouds, the worst hundredth of the picture:
+- **Mend:** 72 looks, and the steps grow half as fast (96 are a little better still, and cost 0.4 ms). Against the full clouds, the worst hundredth of the picture:
 
 | of 255 | a storm | heaps, flying | heaps, a storm by | a low sun |
 |---|---|---|---|---|
 | shipped | 24 | 21 | 11 | 17 |
-| mended | 7 | 5 | 6 | 8 |
+| mended | 11 | 9 | 7 | 10 |
 
 ## 4. Clouds that pop in and out
 
@@ -68,7 +68,21 @@ On top as shipped, in the middle mended, under it the full clouds.
 
 ## What it costs
 
-RESULTS
+`tools/measure/bench.mjs` on the RTX 4080 SUPER, 2560x1440, whole picture, 4 samples, everything new on, the shipped build and
+this one in turn; the graphics card's own milliseconds a picture:
+
+| | fair sea | sunset | storm near | storm far |
+|---|---|---|---|---|
+| light clouds, shipped | 4.23 | 4.97 | 4.36 | 3.84 |
+| light clouds, mended | 4.57 | 5.22 | 4.57 | 3.85 |
+| more | 0.34 | 0.25 | 0.21 | 0.0 |
+| full clouds, shipped | 7.08 | 8.06 | 9.69 | 5.94 |
+| full clouds, mended | 7.85 | 8.00 | 9.68 | 5.74 |
+
+Light: the mean of six rounds (storm near three). Full: two rounds, taken with the first of the two tries at the stripes,
+which the full clouds do not read. One build's own rounds differ by up to 1.2 ms on the fair sea and 0.5 elsewhere, so the
+0.34 is at the edge of the 0.3 allowed and no closer than that, and the full clouds' 0.8 on the fair sea (rounds 7.3 and 8.4)
+is not told apart from none. All of it is the stripes' mend; the other three cost nothing that shows.
 
 ## In the real game
 

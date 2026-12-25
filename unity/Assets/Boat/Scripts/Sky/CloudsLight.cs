@@ -6,7 +6,7 @@ public static class CloudsLight
     public const string Flag = "-clouds-light";
 
     public const int Sparse = 4;
-    public const float StepScale = 0.7f, StepsMost = 96f, ReflectedMost = 56f, Blend = 0.2f, RaysBlend = 0.15f, UntracedShare = 0.1f;
+    public const float StepScale = 0.7f, StepsMost = 72f, ReflectedMost = 56f, Blend = 0.2f, RaysBlend = 0.15f, UntracedShare = 0.1f;
 
     static readonly int[] Order = { 0, 10, 2, 8, 5, 15, 7, 13, 1, 11, 3, 9, 4, 14, 6, 12 };
 
