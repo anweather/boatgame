@@ -9,7 +9,7 @@
 
 float4 _UnderLineLook;
 
-static const float ThreadBright = 0.0009, ThreadDark = 0.006, FilmFor = 0.45, SkinHigh = 0.02;
+static const float ThreadBright = 0.0009, ThreadDark = 0.006, FilmFor = 0.45, SkinHigh = 0.02, ShowsOverTheSea = 0.3;
 
 float2 UnderScreenAt(float3 far, float3 own, float2 screen)
 {
@@ -52,6 +52,13 @@ float3 UnderDrop(float2 uv, float size, float aspect, float since, float salt)
     return float3(off / max(big, 1e-3) * drop, max(drop, trail));
 }
 
+half3 UnderOverTheSea(half3 color, float2 at, float3 dir)
+{
+    float ahead = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, at, 0).r, _ZBufferParams);
+    float3 p = _WorldSpaceCameraPos + dir * (ahead / max(-mul((float3x3)UNITY_MATRIX_V, dir).z, 1e-3));
+    return p.y > _SeaLevel + ShowsOverTheSea ? UnderSeen(color, p) : color;
+}
+
 half3 UnderBeyond(float2 at, float3 dir)
 {
     float2 texel = _ScreenSize.zw * 0.5;
@@ -62,8 +69,8 @@ half3 UnderBeyond(float2 at, float3 dir)
     #define UNDER_SOLID(uv) (SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r < 1.0 - 1e-6)
 #endif
     bool all_ = UNDER_SOLID(at + texel) && UNDER_SOLID(at - texel) && UNDER_SOLID(at + float2(texel.x, -texel.y)) && UNDER_SOLID(at + float2(-texel.x, texel.y));
-    [branch] if (all_) return SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, at, 0).rgb;
-    [branch] if (UNDER_SOLID(snapped)) return SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_PointClamp, snapped, 0).rgb;
+    [branch] if (all_) return UnderOverTheSea(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, at, 0).rgb, at, dir);
+    [branch] if (UNDER_SOLID(snapped)) return UnderOverTheSea(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_PointClamp, snapped, 0).rgb, snapped, dir);
     return UnderOpen(dir);
 }
 
