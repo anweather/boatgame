@@ -1217,6 +1217,7 @@ public static class PeopleLines
                 "any: I grew up on the other reef, at home. This one has better crabs.",
                 "any: A sail comes up like a tooth, first one and then the rest. I like the first.",
                 "any: When the high cloud looks combed, there is weather the day after.",
+                "any: A tree on a cape leans away from the wind it knows best. On a still day, ask the tree.",
                 "any: Home is straight off this beach, through the gap and on. I look that way while I work.",
                 "any: {10} walks behind me on the reef. He says it is to carry the pots.",
                 "often: Slide the foot.",

@@ -17,7 +17,9 @@ public static class PlantedCrowns
         _ => default,
     };
 
-    public static float Tall(IslandPlant kind, int shape) => kind switch
+    public static float Tall(IslandPlant kind, int shape) => Whole(kind, WindCushion.Own(kind, shape));
+
+    static float Whole(IslandPlant kind, int shape) => kind switch
     {
         IslandPlant.RedPine => shape == 0 ? 14.3f : shape == 1 ? 12.2f : 15.8f,
         IslandPlant.Birch => shape == 0 ? 9.2f : shape == 1 ? 7.8f : 10.2f,
@@ -45,7 +47,7 @@ public static class PlantedCrowns
         foreach (var p in laid.pieces)
         {
             var leaf = Leaf(p.kind);
-            if (leaf.a > 0f && crown.TryGetValue(p.kind, out float wide)) crowns.Add(new HomePlanted.FarCrown { at = p.Local, foot = p.at.y, high = Tall(p.kind, p.shape) * p.high * High, crown = wide * p.size * Drawn, leaf = leaf });
+            if (leaf.a > 0f && crown.TryGetValue(p.kind, out float wide)) crowns.Add(new HomePlanted.FarCrown { at = WindPruned.TopOver(p, Tall(p.kind, p.shape) * p.high * High), foot = p.at.y - p.sunk, high = Tall(p.kind, p.shape) * p.high * High, crown = wide * p.size * Drawn, leaf = leaf });
         }
         return crowns;
     }

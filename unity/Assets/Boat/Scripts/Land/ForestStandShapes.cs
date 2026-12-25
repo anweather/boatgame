@@ -6,6 +6,12 @@ public sealed partial class ForestStand
 {
     public const float Whole = TreeLevels.ForestWholeTo, Square = TreeLevels.Square, ShadowReach = PalmStand.ShadowReach, FootShade = 1.5f, TimberShade = 6f, ResinShade = 8f, PineShade = 5f, SpruceShade = 3.5f, AspenShade = 3.5f, LowDrawn = TreeLevels.LowGrowthTo, ShrubWhole = TreeLevels.ShrubWholeTo;
     static readonly int Kinds = System.Enum.GetValues(typeof(ForestTrees.Kind)).Length;
+    static readonly ForestTrees.Kind[] roofs = { ForestTrees.Kind.Timber, ForestTrees.Kind.Pine, ForestTrees.Kind.Aspen };
+    static readonly int Slots = Kinds + (TrueSize.On ? 1 + roofs.Length : 0);
+
+    public static int SlotOf(ForestTrees.Tree t) => TrueSize.On && t.kind == ForestTrees.Kind.Timber && TrueSize.Dead(t.tip.x, t.tip.z) ? Kinds : t.roofed ? Kinds + 1 + System.Array.IndexOf(roofs, t.kind) : (int)t.kind;
+
+    static ForestTrees.Kind KindOf(int slot) => slot < Kinds ? (ForestTrees.Kind)slot : slot == Kinds ? ForestTrees.Kind.Windfall : roofs[slot - Kinds - 1];
 
     public static bool Shades(ForestTrees.Kind kind) => !ForestTrees.Low(kind) || kind == ForestTrees.Kind.Sapling;
 
@@ -36,13 +42,15 @@ public sealed partial class ForestStand
         lock (shaping)
         {
             if (wholeShapes != null) return;
-            var w = new ForestShapes.Shape[Kinds];
-            var p = new ForestShapes.Shape[Kinds];
+            var w = new ForestShapes.Shape[Slots];
+            var p = new ForestShapes.Shape[Slots];
             for (int k = 0; k < Kinds; k++)
             {
                 w[k] = ForestShapes.Of((ForestTrees.Kind)k, true);
                 p[k] = ForestShapes.Of((ForestTrees.Kind)k, false);
             }
+            if (Slots > Kinds) (w[Kinds], p[Kinds]) = (ForestShapes.Snag(true), ForestShapes.Snag(false));
+            for (int k = Kinds + 1; k < Slots; k++) (w[k], p[k]) = (ForestShapes.Roofed(KindOf(k), true), ForestShapes.Roofed(KindOf(k), false));
             plainShapes = p;
             wholeShapes = w;
         }

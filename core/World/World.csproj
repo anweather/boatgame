@@ -237,6 +237,7 @@
     <Compile Include="$(Game)World/PlantFields.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlantRule.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/IslandPlanting.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/IslandPlantingRoofed.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlantRules.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlantRulesDowns.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlantRulesThorn.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1064,6 +1065,16 @@
     <Compile Include="$(Game)Legend/Shown/Plain/*.cs" Link="Game/Legend/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/PrintQuads.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Hushes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/BirdStartle.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/TrueSize.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/WindBands.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/PrevailingWind.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/WindPruned.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/WindCushion.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/WindRoof.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/WindSign.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/WindGrown.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/TrueCrowns.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/City/NewVillage/*.cs" Link="Game/IslandMaker/City/NewVillage/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Goals/*.cs" Link="Game/Goals/%(Filename)%(Extension)" />
     <Compile Include="$(Game)People/*.cs" Link="Game/People/%(Filename)%(Extension)" />

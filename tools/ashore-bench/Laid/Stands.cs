@@ -31,7 +31,7 @@ public static class Stands
         {
             var k = byKind.Key.kind;
             var stand = new Stand(k + " " + byKind.Key.shape, (FloraStand.Make(k, byKind.Key.shape, true), FloraStand.WholeTo(k)), (FloraStand.Make(k, byKind.Key.shape, false), FloraStand.FarTo(k))) { tint = FloraPalette.ShaderTint(k), undersides = 1f, alike = true, foot = FloraStand.FootLight(k), leaves = LeafGrowth.Of(k), shadow = FloraStand.IsTree(k), by = StandBy.Flora };
-            foreach (var p in byKind) stand.places.Add(Matrix4x4.TRS(p.at + Vector3.down * 0.05f, Quaternion.Euler(0f, p.turn, 0f), p.size));
+            foreach (var p in byKind) stand.places.Add(p.Stood(p.at + Vector3.down * 0.05f));
             all.Add(stand);
         }
         Own(all, island);

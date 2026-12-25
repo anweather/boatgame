@@ -357,6 +357,7 @@ public static class CommandLine
         new("-town-hands", "city", "on (D66); -not town-hands: a town's doors stand open, its ladders are not climbed and nothing in it can be sat on, struck or taken"),
         new("-town-start", "city", "off: a new game begins wrecked on the small island"),
         new("-town-try", "measure", "unset: no scripted player"),
+        new("-true-size", "look", "off: birds are drawn 1.7 times life, the crossing's up to 5.5, and a tree from 240 m on has four great heaps for a crown; and no tree on a rim or a cape is kept low by the wind that blows most, or leans away from it", "#1745"),
         new("-under-clear", "sea", "on (D65); -not under-clear: the water under the surface and its line as before (a number after it: any over 0 turns it on)"),
         new("-village-weather", "city", "on (D66); -not village-weather: the people of the villages know no weather; on, it turns on -people-make-way, -towns-in-the-rain, -town-sound and -trodden-ground too"),
         new("-undrawn", "islandmaker", "off in a player's build: a piece a city's kit does not have is left out; on in the Editor and in the core's tests: the magenta-and-black mark stands for it"),

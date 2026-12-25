@@ -375,7 +375,7 @@ public class Whales : MonoBehaviour
             for (int i = 0; i < WhaleFollowers.Birds; i++)
             {
                 var (place, going) = WhaleFollowers.Bird(s.pose, i, world);
-                flying[i] = Matrix4x4.TRS(InScene(place, theSea.Level, eye), Quaternion.LookRotation(going), Vector3.one * (BirdKind.Tern.span * Birds.Instance.larger));
+                flying[i] = Matrix4x4.TRS(InScene(place, theSea.Level, eye), Quaternion.LookRotation(going), Vector3.one * (BirdKind.Tern.span * Birds.Instance.Scale));
                 wings[i] = new Vector4((float)(world * 2.6 % 1.0) * Mathf.PI * 2f + i * 1.7f, 0.7f, 0f, 0f);
             }
             more.SetVectorArray(WingsId, wings);

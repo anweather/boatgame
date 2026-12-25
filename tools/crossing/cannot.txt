@@ -6,6 +6,7 @@ Kit/PaintingFile.cs reads and writes files, and a page has none of its own
 Land/Raising/MadeWhole.cs fills an island by its raising steps, which a page does not have
 Land/Raising/RunningSandStepMade.cs a step of raising an island: it reads what the other steps made of it (RocksStep, PlantsStep, the village's huts), none of which the turner takes yet
 LandPlan/HomesPalms.cs lets several workers wait for one that stands the palms, and reads them from files; a page has one thread and no files
+LandPlan/IslandPlantingRoofed.cs is the other half of IslandPlanting.cs (not-yet.txt), which reads what it laid from files (WorkKept), and a page has none of its own
 LandPlan/KnownTiles.cs is read by every worker at once through ConcurrentDictionary, and a page has one thread and no such dictionary
 LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
 LandPlan/RockKept.cs keeps what was worked out in files beside the game, and a page has no files of its own

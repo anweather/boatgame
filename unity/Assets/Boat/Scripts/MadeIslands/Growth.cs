@@ -148,7 +148,7 @@ public sealed class IslandGrowth
     public const float WayClear = 2f, TrailClear = 2.5f, LandingClear = 18f, ViewClearing = Views.Clearing, SiteClear = 0.9f, MostRock = 0.3f, SteepestTree = Views.SteepestWood, SteepestUnder = 1f, SteepestGrass = 0.7f;
     public const float CanopyFill = 0.85f, LoneFill = 0.1f, ForestUnder = 0.18f, ForestGround = 0.18f, OpenUnder = 0.06f, ScrubUnder = 0.2f, OpenGround = 0.08f, ShoreFill = 0.25f, HedgeFill = 0.5f, UnderClear = ForestTrees.UnderClear;
     public const int GrassCells = (int)(TileSize / GrassCell), SeaBearings = 72, LeastSeaBearings = 6, ViewLooks = 60;
-    public const float PalmCoastFrom = 4f, PalmCoastTo = 34f, PalmSink = 0.15f;
+    public const float PalmCoastFrom = 4f, PalmCoastTo = 34f, PalmSink = 0.15f, PalmKeeps = 0.55f;
     public const float ViewApart = 40f, SeaLooksPast = 400f, LandingsApart = 60f, TrailClimbCost = 6f, TrailOnWays = 0.6f, StraightMost = 40f, WalkEvery = 0.5f, LaneLeast = 12f, LaneMost = 30f, LaneUnder = 0.5f;
 
     public readonly IslandShape shape;
@@ -161,13 +161,14 @@ public sealed class IslandGrowth
     public readonly float reach, canopyCell, canopyTall;
     public readonly bool grassy;
     public GrowthTrail trail;
+    readonly WindGrown blown;
     readonly int seed;
     bool lane;
     Vector2 laneFrom;
     float laneBearing, laneHalf, laneLength, laneEye;
     readonly Dictionary<long, GrowthTile> made = new();
 
-    IslandGrowth(IslandShape shape, IslandSites sites, int worldSeed, Vector2 weatherFrom, MadeGround ground)
+    IslandGrowth(IslandShape shape, IslandSites sites, int worldSeed, Vector2 weatherFrom, MadeGround ground, Vector2 wind)
     {
         this.shape = shape;
         this.sites = sites;
@@ -177,6 +178,7 @@ public sealed class IslandGrowth
         growths = Growths.For(biome);
         if (shape.fields.Count > 0 && !growths.Exists(x => x.role == GrowthRole.Hedge)) growths.Add(new Growth { name = "hedge", role = GrowthRole.Hedge, kind = ForestTrees.Kind.Bush, height = new Vector2(1.2f, 2.2f), placeholder = true });
         this.weatherFrom = weatherFrom.sqrMagnitude > 1e-6f ? weatherFrom.normalized : Vector2.up;
+        blown = WindGrown.Over(Height, wind);
         reach = this.ground.reach;
         tiles = Mathf.CeilToInt(reach * 2f / TileSize);
         seed = unchecked(shape.recipe.seed * 31 + worldSeed * 7919);
@@ -194,9 +196,9 @@ public sealed class IslandGrowth
         return new MadeGround(shape, plan.half, step);
     }
 
-    public static IslandGrowth For(IslandShape shape, IslandSites sites, int worldSeed, Vector2 weatherFrom, MadeGround ground = null)
+    public static IslandGrowth For(IslandShape shape, IslandSites sites, int worldSeed, Vector2 weatherFrom, MadeGround ground = null, Vector2 wind = default)
     {
-        var g = new IslandGrowth(shape, sites, worldSeed, weatherFrom, ground);
+        var g = new IslandGrowth(shape, sites, worldSeed, weatherFrom, ground, wind);
         g.trail = g.Trail();
         return g;
     }
@@ -452,6 +454,7 @@ public sealed class IslandGrowth
         });
         Hedges(t, clears);
         Grass(t, clears);
+        Blown(t);
         return t;
     }
 
@@ -499,6 +502,25 @@ public sealed class IslandGrowth
         var palm = new GrownPalm { foot = new Vector3(p.x, at.h - PalmSink, p.y), height = height, lean = height * share, leanTurn = leanTurn, coastal = coastal };
         t.palms.Add(palm);
         t.palmGrowth.Add((byte)growth);
+    }
+
+    void Blown(GrowthTile t)
+    {
+        if (blown == null) return;
+        blown.Shape(t.trees);
+        for (int k = 0; k < t.palms.Count; k++) t.palms[k] = Blown(t.palms[k]);
+    }
+
+    GrownPalm Blown(GrownPalm p)
+    {
+        float number = blown.At(p.Foot);
+        if (number <= WindPruned.Unfelt) return p;
+        float turn = p.leanTurn * Mathf.Deg2Rad, share = p.lean / Mathf.Max(p.height, 1f), left = Mathf.Lerp(1f, WindPruned.OwnLeanLeft, number);
+        p.height *= Mathf.Max(WindPruned.Kept(p.height, number, WindGrown.Own(p.Foot)), PalmKeeps);
+        var lean = new Vector2(Mathf.Sin(turn), Mathf.Cos(turn)) * (share * left) - blown.wind.normalized * (Mathf.Tan(WindPruned.MostLean * Mathf.Deg2Rad) * number);
+        p.lean = lean.magnitude * p.height;
+        p.leanTurn = Mathf.Repeat(Mathf.Atan2(lean.x, lean.y) * Mathf.Rad2Deg, 360f);
+        return p;
     }
 
     void Hedges(GrowthTile t, List<Clear> clears)

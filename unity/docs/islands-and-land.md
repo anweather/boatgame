@@ -20,6 +20,16 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - **A great city in the sailing world** (C68): with the island maker's islands on, a great city is laid round its island
   once the island is raised and let go when it is dropped (`City/Game/CitiesInWorld`, the sailing test's "Cities in the
   world"; `../Assets/Boat/Scripts/City/CLAUDE.md`, "In the sailing world"). Off, nothing is laid.
+- **The wind keeps what grows on a rim low** (#1745, `-true-size`): one number a place, how blown it is (`WindPruned.Blown`: the prevailing wind, the height
+  over the sea, the rim, what ground or wood stands to windward), gives a tree's height, lean and crown, and a bush's cushion. `WindGrown` lays it over one island
+  after everything has its place, so no place moves; called by the forest island's, the made islands' and the planted islands' laying, and carried in
+  the tree's own matrix (`WindPruned.Placed`), so near, far and the benches show the same tree. The wind is `PrevailingWind`, **not** `WeatherSteering`: that is how
+  the storms drift, and points anywhere against the wind that blows. The lying logs are never touched.
+- **A wood in the wind closes into one roof** (#1745, `-true-size`; `WindCushion`, `IslandPlantingRoofed`): where trees are kept low their crowns grow broad and thick and
+  what is under the crown is sunk in the ground (`PlantedPiece.sunk`, `ForestTrees.Tree.sunk`), not moved: `at` and `foot` stay the tree's own place. A sunk tree is drawn by a
+  shape of its own without the trunk (`IsRoof`: oak, hawthorn, birch, red pine, buttress tree), so nothing hangs out of a cliff or a cave's roof. `WindRoof` is a 2 m grid of
+  what the crowns cover: a tree more than half under others is not laid. Nothing closes within 5 m of a way or on a cliff's edge.
+- **Home keeps its wood** (#1745): its `IslandPlan.wind` is zero, so nothing there is shaped by the wind but the 32 trees `WindSign.Row` picks at the edge of its windward cape, by `HomePlanted.rimWind`, bent in place after all is laid.
 - `IslandPlan`: one island as numbers, its kind, place and shape from the
   seed, 6 km apart. It builds without Unity (`../../tools/CLAUDE.md`). Named
   places on it: `IslandPlan.Home` (the home island's village, below),

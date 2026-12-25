@@ -19,13 +19,13 @@ public sealed class HalfWayShown : MonoBehaviour
         public Quaternion turn;
         public bool laid;
         public double heardTo = double.PositiveInfinity;
-        public readonly double[] fell = new double[SeaBirds.Workers];
+        public readonly double[] fell = new double[SeaBirds.WorkersNow];
     }
 
     readonly Dictionary<int, Shown> shown = new();
     readonly List<int> gone = new();
-    readonly Matrix4x4[] matrices = new Matrix4x4[Fishes];
-    readonly Vector4[] beats = new Vector4[Fishes];
+    readonly Matrix4x4[] matrices = new Matrix4x4[SeaBirds.TrulyWorkers];
+    readonly Vector4[] beats = new Vector4[SeaBirds.TrulyWorkers];
     MaterialPropertyBlock block;
     Material gulls, fishes;
     Mesh gull, fish;
@@ -276,14 +276,14 @@ public sealed class HalfWayShown : MonoBehaviour
     {
         if (away > SeaBirds.KeepsTo || !Gull()) return;
         float over = What(s) == HalfWay.Mast ? 4f : 0f;
-        for (int b = 0; b < SeaBirds.Company; b++) Winged(b, SeaBirds.Keeps(seed, b, now, over), at, now, away);
+        for (int b = 0; b < SeaBirds.CompanyNow; b++) Winged(b, SeaBirds.Keeps(seed, b, now, over), at, now, away);
         block.SetVectorArray(WingsId, beats);
-        Graphics.DrawMeshInstanced(gull, 0, gulls, matrices, SeaBirds.Company, block, UnityEngine.Rendering.ShadowCastingMode.Off, false);
+        Graphics.DrawMeshInstanced(gull, 0, gulls, matrices, SeaBirds.CompanyNow, block, UnityEngine.Rendering.ShadowCastingMode.Off, false);
     }
 
     void Winged(int b, SeaBirds.One one, Vector3 at, double now, float away)
     {
-        matrices[b] = Matrix4x4.TRS(at + one.at, Quaternion.LookRotation(one.going), Vector3.one * (1.35f * Birds.Instance.larger * SeaBirds.Larger(away)));
+        matrices[b] = Matrix4x4.TRS(at + one.at, Quaternion.LookRotation(one.going), Vector3.one * (TrueSize.Gull * Birds.Instance.Scale * SeaBirds.Larger(away)));
         beats[b] = new Vector4((float)(now * 2.4 % 1.0) * Mathf.PI * 2f + b * 1.7f, one.beats, 0f, 0f);
     }
 
@@ -303,7 +303,7 @@ public sealed class HalfWayShown : MonoBehaviour
     {
         if (Gull())
         {
-            for (int b = 0; b < SeaBirds.Workers; b++)
+            for (int b = 0; b < SeaBirds.WorkersNow; b++)
             {
                 var one = SeaBirds.Working(seed, b, now);
                 Winged(b, one, at, now, away);
@@ -312,7 +312,7 @@ public sealed class HalfWayShown : MonoBehaviour
                 Wake.Splash(at + new Vector3(one.at.x, 0f, one.at.z), 0.5f, 0.08f);
             }
             block.SetVectorArray(WingsId, beats);
-            Graphics.DrawMeshInstanced(gull, 0, gulls, matrices, SeaBirds.Workers, block, UnityEngine.Rendering.ShadowCastingMode.Off, false);
+            Graphics.DrawMeshInstanced(gull, 0, gulls, matrices, SeaBirds.WorkersNow, block, UnityEngine.Rendering.ShadowCastingMode.Off, false);
         }
         if (away > FishTo || Fish.Instance == null || Fish.Instance.material == null) return;
         if (fishes == null)

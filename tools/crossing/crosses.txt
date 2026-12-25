@@ -1031,6 +1031,11 @@ LandPlan/ThinGround.cs
 LandPlan/VillageGroundMap.cs
 LandPlan/WallMaking.cs
 LandPlan/WeatherSteering.cs
+LandPlan/WindCushion.cs
+LandPlan/WindGrown.cs
+LandPlan/WindPruned.cs
+LandPlan/WindRoof.cs
+LandPlan/WindSign.cs
 LandPlan/WithinReach.cs
 LandPlan/WoodVoices.cs
 LandPlan/WorkedLand.cs
@@ -1077,6 +1082,7 @@ Life/Ashore/AshoreTrack.cs
 Life/Ashore/AshoreTrail.cs
 Life/Ashore/AshoreWalkers.cs
 Life/BirdDoing.cs
+Life/BirdStartle.cs
 Life/BirdsMurmur.cs
 Life/CaughtFish.cs
 Life/FishFight.cs
@@ -1153,6 +1159,7 @@ Look/ReefShape.cs
 Look/ShoreShapes.cs
 Look/SwayPlan.cs
 Look/TreeLevels.cs
+Look/TrueCrowns.cs
 Look/UnderfootBits.cs
 Look/UnderfootCells.cs
 Look/UnderfootFloor.cs
@@ -1550,6 +1557,7 @@ World/PlacesSeen.cs
 World/PlacesTold.cs
 World/PlantFields.cs
 World/PlayerHarm.cs
+World/PrevailingWind.cs
 World/RuinKept.cs
 World/ScarHeard.cs
 World/SeatStone.cs
@@ -1568,11 +1576,13 @@ World/SungHere.cs
 World/ThinShade.cs
 World/Throwing.cs
 World/TownHeard.cs
+World/TrueSize.cs
 World/UnderfootLook.cs
 World/Uneven.cs
 World/VoiceRoom.cs
 World/Warmth.cs
 World/WaterFaces.cs
 World/WhaleHeard.cs
+World/WindBands.cs
 World/WordsKept.cs
 World/World.cs
