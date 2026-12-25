@@ -77,7 +77,7 @@ public class WashTonguesTests
                 float ashore = Saturate((bed.x + 0.15f) / 0.3f);
                 float a = rushA * lerp(1f, Reach(foot, s.washA + MathF.Floor(s.phaseA + wobble - 0.25f)), ashore);
                 float b = rushB * lerp(1f, Reach(foot, s.washB + MathF.Floor(s.phaseB + wobble - 0.25f) + 2048f), ashore);
-                float sheet = runUp * lerp(a, b, s.blend) - 4f * max(bed.w, 0f) - 0.2f * max(-bed.w - 15f, 0f);
+                float sheet = runUp * lerp(a, b, s.blend) - Surf.SheetFalls * max(bed.w, 0f) - 0.2f * max(-bed.w - 15f, 0f);
                 float height = max(Surf.Roller(bed, p, h0, s, 0f), sheet);
                 float shoreNear = Saturate((bed.x + 1.2f) / 0.6f), fringe = Saturate(Fringe(tied ? p + beds.WayAt(p) * (0.85f * bed.w) : p, s.washA + s.phaseA) + 0.5f);
                 float edge = shoreNear * (0.003f + 0.065f * fringe * fringe) + 0.006f;
@@ -177,7 +177,7 @@ public class WashTonguesTests
             "#define WashLobeSpan 6.0", "#define WashLobes 2.2", "#define WashFringeSpan 0.7", "#define WashFringeDrift 0.9", "return world + shoreward * inland;",
             "float n = 0.7 * WashNoise(at, wash) + 0.3 * WashNoise(at * 2.3 + 17.0, wash + 101.0);", "return max(1.0 + WashLobes * n, 0.15);",
             "float2 foot = WashFoot(world, shoreward, bed.w);", "return saturate(0.42 * WashNoise(at + drift, 7.0) + 0.15 * WashNoise(at * 2.7 + 5.0 - drift.yx * 2.1, 13.0)",
-            "return runUp * lerp(a, b, _SeaSurf.z) - 4.0 * max(bed.w, 0.0) - 0.2 * max(-bed.w - 15.0, 0.0);"
+            "return runUp * lerp(a, b, _SeaSurf.z) - SheetFalls * max(bed.w, 0.0) - 0.2 * max(-bed.w - 15.0, 0.0);"
         })
             Assert.That(waves, Does.Contain(line));
         Assert.That(sea, Does.Contain("fringe = WashFringe(WashFoot(p.xz, shoreward, 0.85 * bedHere.w));"));

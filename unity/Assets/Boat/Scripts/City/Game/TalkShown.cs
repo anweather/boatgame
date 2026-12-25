@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The talks of the village as one machine shows them (#1567), from nothing but what the host sent (TalkSent): who has stopped (LivePause: a walker slows to a stand and goes on after), turned to the player, does what with body and face while a line is out and between lines, how loud their mouth is by the murmur's own beats, whose voice is to begin, and the words for the one player they are said to; somebody waved at from further off stops, turns and hails back, and goes on; somebody who nods to a look or calls a warning without being talked to does it where they are and in the middle of what they do. Somebody at a work that cannot stop (a pot, fish on the fire, the loom, anything done sitting) keeps their hands at it the whole talk and turns only the head, looking up with a nod (Nods), while fruit, a broom or a hammer waits; somebody laden stands with their load, their feet together; a sleeper hums and sleeps on. Somebody a raft leaves with (LiveVillage.KeepsTheClock) stops for nobody: on their way or afloat they go on and answer over the shoulder. Who asks something from their own hand, or pays for it, holds the hand out open while the talk lasts, whatever they were at.
+// The talks of the village as one machine shows them (#1567), from nothing but what the host sent (TalkSent): who has stopped (LivePause: a walker slows to a stand and goes on after), turned to the player, does what with body and face while a line is out and between lines, how loud their mouth is by the murmur's own beats, whose voice is to begin, and the words for the one player they are said to; somebody waved at from further off stops, turns and hails back, and goes on; somebody who nods to a look or calls a warning without being talked to does it where they are and in the middle of what they do. Somebody at a work that cannot stop (a pot, fish on the fire, the loom, anything done sitting) keeps their hands at it the whole talk and turns only the head, looking up with a nod (TalkNods), while fruit, a broom or a hammer waits; somebody laden stands with their load, their feet together; a sleeper hums and sleeps on. Somebody a raft leaves with (LiveVillage.KeepsTheClock) stops for nobody: on their way or afloat they go on and answer over the shoulder. Who asks something from their own hand, or pays for it, holds the hand out open while the talk lasts, whatever they were at.
 public sealed class TalkShown
 {
-    public const float TurnRate = 200f, Changes = 0.45f, GlanceLeast = 1.7f, WayShare = 0.45f, LooksThere = 0.8f, HailsFor = 2.2f, NodsAfter = 0.5f, NodsFor = 1.1f, NodsDeep = 0.45f;
+    public const float TurnRate = 200f, Changes = 0.45f, GlanceLeast = 1.7f, WayShare = 0.45f, LooksThere = 0.8f, HailsFor = 2.2f;
     public const string HoldingOut = "holding it out";
     const int Phases = 24;
 
@@ -213,7 +213,7 @@ public sealed class TalkShown
         bool clocks = alive.KeepsTheClock(person);
         var n = alive.life.Now(p, Held(person, clocks ? t : o.pause.Own(t)));
         float glance = o.glance.Open(t), open = Mathf.Max(o.pause.Open(t), n.walks ? 0f : glance), turned = o.pause.Turned(t);
-        if (glance > 0f && n.seen && n.walks && turned <= 0f && eyes is { } seen) n.looks = Nods(o, seen, n.at, t);
+        if (glance > 0f && n.seen && n.walks && turned <= 0f && eyes is { } seen) n.looks = o.said is { } hail ? TalkNods.Looks(hail.line.kind, t - hail.from, seen, n.at) : seen;
         if (!n.seen || open <= 0f && turned <= 0f)
         {
             o.turned = float.NaN;
@@ -238,7 +238,7 @@ public sealed class TalkShown
         float own = n.turn;
         if (eyes is { } e)
         {
-            n.looks = works || laden ? Nods(o, e, n.at, t) : e;
+            n.looks = (works || laden) && o.said is { } hail ? TalkNods.Looks(hail.line.kind, t - hail.from, e, n.at) : e;
             if (upright && !works)
             {
                 var way = new Vector2(e.x - n.at.x, e.z - n.at.z);
@@ -275,14 +275,6 @@ public sealed class TalkShown
         if (posture is not (Posture.Stand or Posture.Seat or Posture.Floor)) return n;
         Acts(o, ref n, posture, t, open, offers);
         return n;
-    }
-
-    static Vector3 Nods(One o, Vector3 eyes, Vector3 at, float t)
-    {
-        if (o.said is not { line: { kind: TalkKind.Nod or TalkKind.Greeting } } s) return eyes;
-        float u = (t - s.from - NodsAfter) / NodsFor;
-        if (u <= 0f || u >= 1f) return eyes;
-        return eyes + Vector3.down * ((0.5f - 0.5f * Mathf.Cos(u * 4f * Mathf.PI)) * NodsDeep * new Vector2(eyes.x - at.x, eyes.z - at.z).magnitude);
     }
 
     static void GoesOn(One o, ref LiveNow n, Vector3? eyes, float turned, float dt)

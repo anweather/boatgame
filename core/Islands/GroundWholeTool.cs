@@ -23,7 +23,7 @@ public static class GroundWholeTool
             foreach (var placed in IslandLayout.All(seed, world.HandMade(seed)).Where(p => p.recipe.LandReach <= widest && p.recipe.LandReach > (args.Length > 6 ? float.Parse(args[6]) : 0f)).Take(most))
             {
                 var isle = new BrokenCliffsIsle($"{seed}:{placed.key}");
-                var of = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(args[1], isle.Rock), isle.kept);
+                var of = isle.Broken(args[1], Environment.GetEnvironmentVariable("GROUND_WHOLE_PLAIN") != "1");
                 if (!of.Any) continue;
                 isles++;
                 for (int l = 0; l < levels.Length; l++)

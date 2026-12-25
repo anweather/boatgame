@@ -925,10 +925,29 @@ public sealed class BrokenCliffs
         int i = (int)u, j = (int)v, k = j * n + i;
         u -= i;
         v -= j;
-        return Mathf.Max(LaidBetween(heap[k], heap[k + 1], heap[k + n], heap[k + n + 1], u, v), LaidBetween(under[k], under[k + 1], under[k + n], under[k + n + 1], u, v));
+        float floor = LaidBetween(under[k], under[k + 1], under[k + n], under[k + n + 1], u, v);
+        if (floor <= NoHeap) floor = FloorAtTheEdge(i, j, u, v);
+        return Mathf.Max(LaidBetween(heap[k], heap[k + 1], heap[k + n], heap[k + n + 1], u, v), floor);
     }
 
     public static float LaidBetween(float a, float b, float c, float d, float u, float v) => Mathf.Min(u + v <= 1f ? a : d, Mathf.Min(b, c)) <= NoHeap ? NoHeap : IslandPlan.Between(a, b, c, d, u, v);
+
+    float FloorAtTheEdge(int i, int j, float u, float v)
+    {
+        if (u > 0f && v > 0f || hole == null || !BesideWholeGround(i, j, u, v)) return NoHeap;
+        int k = j * n + i;
+        float a = under[k], b = u > 0f ? under[k + 1] : v > 0f ? under[k + n] : a;
+        return Mathf.Min(a, b) <= NoHeap ? NoHeap : a + (b - a) * Mathf.Max(u, v);
+    }
+
+    bool BesideWholeGround(int i, int j, float u, float v)
+    {
+        int q = n - 1;
+        for (int b = v > 0f ? j : Mathf.Max(0, j - 1); b <= j; b++)
+            for (int a = u > 0f ? i : Mathf.Max(0, i - 1); a <= i; a++)
+                if (!hole[b * q + a]) return true;
+        return false;
+    }
 
     public float Drawn(float x, float z)
     {

@@ -23,7 +23,6 @@ public static class Scene
         public Eyes own;
         public FallsShape falls;
         public string kind;
-        public int far;
     }
 
     public static void Write(string folder, int seed, PlacedIsland placed, string[] asked, View view, bool plants, Film film = null)
@@ -54,8 +53,7 @@ public static class Scene
         var stands = Stands.Today(island);
         var eyes = new Eyes(plan, growth, island, stands, view.sunWay);
         film?.Begin(seed, placed, ground.shape, sites, island, view);
-        int far = asked.Any(HomeScene.Mid) ? HomeScene.Far(folder, plan, seed) : 0;
-        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = name => HomeScene.Mid(name) ? HomeScene.MidEye(name, Vector2.right) : eyes.Of(name), own = eyes, kind = ground.shape.recipe.biome.id, far = far }, asked, view, clock, made, film);
+        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = eyes.Of, own = eyes, kind = ground.shape.recipe.biome.id }, asked, view, clock, made, film);
     }
 
     public static void Written(string folder, int seed, Subject of, string[] asked, View view, System.Diagnostics.Stopwatch clock, double made, Film film = null)
@@ -64,7 +62,7 @@ public static class Scene
         var island = of.island;
         var stands = of.stands;
         if (island.Of<UnderfootStep.Made>().bits is { } bits)
-            foreach (var where in asked.Select(a => of.eyes(a.Split('~')[0]).eye).Select(e => new Vector2(e.x, e.z)).Distinct())
+            foreach (var where in asked.Select(a => FarScene.Eye(a, of.plan, of.eyes).Item1).Select(e => new Vector2(e.x, e.z)).Distinct())
             {
                 var lying = new Stand("Underfoot", (bits.Round(where), UnderfootBits.Reach * 2f)) { foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f), alike = true, leafed = true, near = new Vector3(where.x, 0f, where.y) };
                 lying.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
@@ -89,7 +87,7 @@ public static class Scene
             }
         else tris.AddRange(island.Of<GroundStep.Made>().tris);
         int groundTris = tris.Count / 3;
-        int nearCount = NearFirst(tris, island, asked.Select(a => of.eyes(a.Split('~')[0]).eye).ToList());
+        int nearCount = NearFirst(tris, island, asked.Select(a => FarScene.Eye(a, of.plan, of.eyes).Item1).ToList());
         Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
         int stonesFrom = tris.Count;
         Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
@@ -341,7 +339,7 @@ public static class Scene
     {
         var words = name.Split('~');
         var (eye, at) = eyes(words[0]);
-        if (words.Length < 2) return (eye, at);
+        if (words.Length < 2 || words[1] != "feet" && !float.TryParse(words[1], NumberStyles.Float, Inv, out _)) return (eye, at);
         var way = new Vector2(at.x - eye.x, at.z - eye.z).normalized * (words[1] == "feet" ? Feet : float.Parse(words[1], Inv));
         var on = new Vector2(eye.x, eye.z) + way;
         return (eye, new Vector3(on.x, Mathf.Max(ground(on), 0f), on.y));

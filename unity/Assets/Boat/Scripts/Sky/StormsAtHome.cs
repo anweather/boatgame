@@ -38,7 +38,7 @@ public static class StormsAtHome
         readonly float day, hour, pace, sun, nights, fair;
         readonly double start;
 
-        public Key(int seed, PaceSettings p) => (this.seed, day, hour, pace, sun, nights, fair, start) = (seed, p.dayMinutes, p.startHour, p.weatherPace, p[SunPace.Slow], p[SunPace.Nights], p[FairStart.Minutes], p.weatherStart);
+        public Key(int seed, PaceSettings p) => (this.seed, day, hour, pace, sun, nights, fair, start) = (seed, p.dayMinutes, p.startHour, p.weatherPace, p[SunPace.Slow], p[SunPace.NightPace], p[FairStart.Minutes], p.weatherStart);
 
         public bool Equals(Key o) => seed == o.seed && day == o.day && hour == o.hour && pace == o.pace && sun == o.sun && nights == o.nights && fair == o.fair && start == o.start;
 

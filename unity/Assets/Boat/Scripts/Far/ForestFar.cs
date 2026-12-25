@@ -13,7 +13,7 @@ public static class ForestFar
         public float step;
         public Vector3[] verts, normals;
         public Color[] colors;
-        public Vector3[] leaves, shares;
+        public Vector2[] lets;
         public float[] ground, rock;
         public int[] tris, things;
         public int standing;
@@ -47,15 +47,10 @@ public static class ForestFar
                 s.normals[k] = normals[kept[k]];
                 s.colors[k] = colors[kept[k]];
             }
-            if (leaves != null)
+            if (lets != null)
             {
-                s.leaves = new Vector3[kept.Count];
-                s.shares = new Vector3[kept.Count];
-                for (int k = 0; k < kept.Count; k++)
-                {
-                    s.leaves[k] = leaves[kept[k]];
-                    s.shares[k] = shares[kept[k]];
-                }
+                s.lets = new Vector2[kept.Count];
+                for (int k = 0; k < kept.Count; k++) s.lets[k] = lets[kept[k]];
             }
             if (was == null) return s;
             s.changesFor = changesFor;

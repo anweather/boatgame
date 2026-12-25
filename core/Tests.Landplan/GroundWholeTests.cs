@@ -23,17 +23,31 @@ public class GroundWholeTests
     [TestCase("6:534708176")]
     [TestCase("7:534970208")]
     [TestCase("1:home")]
-    public void WhereGroundIsTakenOutRockStandsInItsPlace(string which)
+    public void WhereGroundIsTakenOutRockStandsInItsPlace(string which) => Whole(which, new BrokenCliffsIsle(which).Broken(Folder(), false));
+
+    [TestCase("1:534970240")]
+    [TestCase("1:534970304")]
+    [TestCase("1:537460672")]
+    [TestCase("2:536805219")]
+    [TestCase("3:539164514")]
+    [TestCase("6:534708176")]
+    [TestCase("7:534970208")]
+    public void AndSoItDoesInTheIslandsOwnKindOfRock(string which)
     {
         var isle = new BrokenCliffsIsle(which);
-        var of = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(Folder(), isle.Rock), isle.kept);
+        if (isle.Page == null) Assert.Ignore($"{isle.name} has no layers of its own");
+        Whole(which, isle.Broken(Folder(), true));
+    }
+
+    static void Whole(string which, BrokenCliffs of)
+    {
         Assert.IsTrue(of.Any);
         for (int level = 0; level <= (which.EndsWith("home") ? CliffKey.Feet : CliffKey.Finest); level++)
         {
             var whole = GroundWhole.Of(of, level);
             TestContext.Out.WriteLine($"{which}, {CliffKey.CellOf(level)} m: {whole}");
             Assert.Zero(whole.bare, $"{which}, {CliffKey.CellOf(level)} m: {whole}");
-            if (level != CliffKey.Coarsest && CliffKey.CellOf(level) <= isle.step) Assert.Less(whole.slits, 0.15f * whole.line, $"{which}, {CliffKey.CellOf(level)} m: {whole}");
+            if (level != CliffKey.Coarsest && CliffKey.CellOf(level) <= of.step) Assert.Less(whole.slits, 0.15f * whole.line, $"{which}, {CliffKey.CellOf(level)} m: {whole}");
         }
     }
 }

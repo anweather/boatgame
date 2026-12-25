@@ -487,11 +487,7 @@ public class FarShapes : MonoBehaviour
         f.mesh.SetVertices(s.verts);
         f.mesh.SetNormals(s.normals);
         f.mesh.SetColors(s.colors);
-        if (s.leaves != null)
-        {
-            f.mesh.SetUVs(2, s.leaves);
-            f.mesh.SetUVs(3, s.shares);
-        }
+        if (s.lets != null) f.mesh.SetUVs(2, s.lets);
         if (s.was != null)
         {
             f.mesh.SetUVs(0, s.was);

@@ -369,8 +369,6 @@
     <Compile Include="$(Game)Far/IslandFar.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/IslandsSeen.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SkyFaces.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Land/CrownSide.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Land/HomeGroundFar.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/HomeFar.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/PlanFacesFilled.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Ice/IceWall.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1162,6 +1160,7 @@
     <Compile Include="$(Game)City/Game/WordsRoom.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/WordsCloth.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/SpecialMoments.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/TalkNods.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TalkShown.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/FireSung.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeGuests.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

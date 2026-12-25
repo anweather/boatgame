@@ -50,8 +50,20 @@ public static class CapNights
 
     public static bool MayChange(Vector3 at, Vector3 eye, Vector3 looks) => (at - eye).magnitude > Unseen || Vector3.Dot(at + Vector3.up - eye, looks) < 0f;
 
-    public static List<List<CapFolk>> PartiesOf(IReadOnlyList<CapFolk> standing) =>
-        standing.OrderBy(f => Watches(f) ? 99f : GoesIn(f.number, f.child)).Select((f, i) => (f, i)).GroupBy(x => Watches(x.f) ? Parties : x.i * Parties / Math.Max(1, standing.Count)).Select(g => g.Select(x => x.f).ToList()).ToList();
+    public static List<List<CapFolk>> PartiesOf(IReadOnlyList<CapFolk> standing)
+    {
+        var all = new List<List<CapFolk>>();
+        int last = -1, k = 0;
+        foreach (var f in standing.OrderBy(f => Watches(f) ? 99f : GoesIn(f.number, f.child)))
+        {
+            int party = Watches(f) ? Parties : k * Parties / Math.Max(1, standing.Count);
+            if (party != last) all.Add(new List<CapFolk>());
+            all[^1].Add(f);
+            last = party;
+            k++;
+        }
+        return all;
+    }
 
     public static bool PartyOut(IReadOnlyList<CapFolk> party, float hour) => party.Count(f => Out(f, hour)) * 2 >= party.Count;
 

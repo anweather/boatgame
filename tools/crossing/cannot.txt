@@ -36,3 +36,4 @@ City/Game/PlaceWords.cs lays the ship on her slip and the village on its shore b
 BoatPlan/CrewLooks.cs is kept as text with the host's own settings and asked by a second machine's joining, and a page has neither
 Save/StepsGuarded.cs catches the mistake of a work done a frame at a time as Unity's coroutines are, and a page has no coroutine and turns no try
 LandPlan/RimTurf.cs works on the skin of the broken cliffs (BrokenCliffs, CliffPiece), which have not crossed; it was part of CliffPiece
+Talk/TalkSent.cs was the first part of TalkRound, which has not crossed: it makes a line again by the whole town's speech (Speech, Folk, SpokenLine reads a trade's name with Enum.TryParse), on which the turner stops

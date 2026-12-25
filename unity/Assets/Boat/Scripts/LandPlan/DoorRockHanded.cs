@@ -11,5 +11,5 @@ public static class DoorRockHanded
 
     public static void HandIn(IMadeGround ground, DoorRock rock) => System.Threading.Volatile.Write(ref held, rock == null ? null : new Held { ground = ground, rock = rock });
 
-    public static DoorRock Of(IslandPlan plan) => System.Threading.Volatile.Read(ref held) is { } h && plan.made != null && ReferenceEquals(plan.made, h.ground) ? h.rock : null;
+    public static DoorRock Of(IslandPlan plan) => System.Threading.Volatile.Read(ref held) is { } h && plan.made != null && plan.made == h.ground ? h.rock : null;
 }

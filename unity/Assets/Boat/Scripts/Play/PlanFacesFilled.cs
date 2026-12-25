@@ -128,6 +128,7 @@ public static class PlanFacesFilled
             if (!WorkKept.On || LowWork.InTheDark && !WoodsKnown(island)) return worked();
             var print = WorkKept.Print("home from afar", Of(island));
             print.Add(worldSeed);
+            print.Add(HomeFall.On ? 1 : 0);
             string said = print.Said();
             ForestFar.Shape shape = null;
             if (WorkKept.Read(said, r => shape = Taken(r))) return shape;
@@ -141,7 +142,7 @@ public static class PlanFacesFilled
         {
             var sizes = r.Take<int>();
             var sights = r.Take<FarSight>();
-            return new ForestFar.Shape { n = sizes[0], standing = sizes[1], step = r.ReadSingle(), highest = r.ReadSingle(), smoke = sights[0], birds = sights[1], verts = r.Take<Vector3>(), normals = r.Take<Vector3>(), colors = r.Take<Color>(), tris = r.Take<int>(), things = r.Take<int>() };
+            return new ForestFar.Shape { n = sizes[0], standing = sizes[1], step = r.ReadSingle(), highest = r.ReadSingle(), smoke = sights[0], birds = sights[1], verts = r.Take<Vector3>(), normals = r.Take<Vector3>(), colors = r.Take<Color>(), tris = r.Take<int>(), things = r.Take<int>(), lets = r.Take<Vector2>() };
         }
 
         static void Put(System.IO.BinaryWriter w, ForestFar.Shape shape)
@@ -155,6 +156,7 @@ public static class PlanFacesFilled
             w.Put(shape.colors);
             w.Put(shape.tris);
             w.Put(shape.things);
+            w.Put(shape.lets);
         }
 
         public List<IslandSeen.Tree> Trees(IslandSeen island)

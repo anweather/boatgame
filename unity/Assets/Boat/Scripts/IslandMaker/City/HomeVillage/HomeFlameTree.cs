@@ -161,7 +161,7 @@ public static class HomeFlameTree
             HomeParts.Face(skin, at - u * 1.2f, at + u * 0.95f, broad - v + curl, (Vector3.up + v * (0.4f / s)).normalized);
         }
         Floor(r);
-        var lamps = new List<(Vector3, float)>();
+        var lamps = new List<(Vector3 at, float drop)>();
         var branches = Branches(crown);
         for (int k = 0; k < Limbs * 4; k++)
         {
@@ -178,7 +178,7 @@ public static class HomeFlameTree
         r.canopies.Add(new KitCanopy(new Vector3(0f, Under + 1.5f, 0f), Spread * 0.66f));
         r.Block(SolidShape.Dome, CityLooks.Flame, new Vector3(-Spread, 11f, -Spread), new Vector3(Spread, High, Spread));
         r.Block(SolidShape.Box, CityLooks.TreeBark, new Vector3(-0.9f, 0f, -0.9f), new Vector3(0.9f, 12f, 0.9f));
-        return (r, lamps);
+        return (recipe: r, lamps);
     }
 
     static void Lump(Grown g, Clump c, float share, int sides, int seed)

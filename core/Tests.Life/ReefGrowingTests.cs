@@ -56,6 +56,36 @@ public class ReefGrowingTests
         Assert.Greater(patches, 3, "the home island has a reef");
     }
 
+    [Test]
+    public void WhatOneBedTaughtIsGuessedForTheNextSoAPatchSettlesInAFewRounds()
+    {
+        var plan = IslandPlan.Home(1);
+        Laying.Patches(plan, 28f, 20f, out int x0, out int x1, out int z0, out int z1);
+        int across = (x1 - x0) / 2 + 1, down = (z1 - z0) / 2 + 1;
+        var rounds = new ConcurrentBag<int>();
+        bool EdgeAndRocks(Vector2 xz, out float height)
+        {
+            height = plan.Shape(xz, out _, out _, out _, false);
+            var rock = new Vector2(Mathf.Repeat(xz.x, 9f) - 4.5f, Mathf.Repeat(xz.y, 9f) - 4.5f);
+            if (rock.magnitude < 1.5f) height = -0.3f;
+            if (Mathf.Repeat(xz.x, 40f) < 14f) height = ReefGrowing.NoBed;
+            return height > ReefGrowing.NoBed + 1f;
+        }
+        Parallel.For(0, across * down, () => new ReefShape(0), (k, _, shape) =>
+        {
+            int x = x0 + k % across * 2, z = z0 + k / across * 2, round = 1;
+            var growing = new ReefGrowing(plan, Laying.PatchCorner(plan, 28f, x, z), 28f, 0.85f, x, z, true);
+            for (; !growing.Guess(shape) && round < 400; round++)
+                foreach (var xz in growing.guessed) growing.Found(xz, EdgeAndRocks(xz, out float h) ? h : ReefGrowing.NoBed);
+            if (shape.verts.Count > 0) rounds.Add(round);
+            return shape;
+        }, _ => { });
+        var all = new List<int>(rounds);
+        all.Sort();
+        TestContext.Out?.WriteLine($"REEF {all.Count} patches with rocks and an edge: {all[all.Count / 2]} rounds in the middle, {all[all.Count * 9 / 10]} at nine in ten, {all[^1]} at most");
+        Assert.Less(all[all.Count * 9 / 10], 30);
+    }
+
     static ReefShape Grown(bool inLife)
     {
         var plan = IslandPlan.Home(1);

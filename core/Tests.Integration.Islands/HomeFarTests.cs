@@ -4,7 +4,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-// Home from afar as from near (457): its far shape made by HomeFar on home planted. How the two look beside each other is tools/ashore-bench/far-near.mjs's to say; here what it stands on: the ground's sums are still Land.shader's, no point more, the woods hide a share of the ground and never all or none of it, and a made island's turf is told from its rock.
+// Home from afar as from near (457): its far shape made by HomeFar on home planted. How the two look beside each other is tools/ashore-bench/far-near.mjs's to say; here what it stands on: the ground's sums (GroundFar) are still Land.shader's, no point more, a low sun comes through its crowns and grass and through no trunk or roof, and a made island's turf is told from its rock.
 [NonParallelizable]
 public class HomeFarTests
 {
@@ -17,16 +17,18 @@ public class HomeFarTests
         plan = IslandPlan.MakeHome(1, false, true);
         var seen = new IslandSeen(plan);
         var was = IslandFar.Own;
+        bool fall = HomeFall.On;
         try
         {
             IslandFar.Own = null;
             plain = IslandFar.For(seen, 1);
             IslandFar.Own = HomeFar.OrTheDoors;
+            HomeFall.On = false;
             own = IslandFar.For(seen, 1);
         }
         finally
         {
-            IslandFar.Own = was;
+            (IslandFar.Own, HomeFall.On) = (was, fall);
         }
     }
 
@@ -58,7 +60,7 @@ public class HomeFarTests
             "0.9 * smoothstep(0.3, 0.9, m.g * 0.9 + (0.5 - m.b) * 0.5 + (mid - 0.5) * 0.7 + (near - 0.5) * 0.35 - l.lush * 0.6)",
             "smoothstep(0.86, 0.68, upright + (fine - 0.5) * 0.08 + (mid - 0.5) * 0.06)",
             "c *= (0.78 + 0.44 * l.tone) * (0.9 + 0.2 * rough)",
-        }) StringAssert.Contains(line, layers, "HomeGroundFar says this sum again: change it there too, then run tools/ashore-bench/far-near.mjs");
+        }) StringAssert.Contains(line, layers, "GroundFar says this sum again: change it there too, then run tools/ashore-bench/far-near.mjs");
         var land = Shader("Land/Shaders/Land.shader");
         foreach (var line in new[]
         {
@@ -67,7 +69,7 @@ public class HomeFarTests
             "smoothstep(0.58, 0.72, Noise(q * 0.16)) * 0.55 * (1.0 - layer.dry) * (1.0 - layer.earth)",
             "color = lerp(color, _Rock.rgb * (0.7 + 0.6 * rough), bare)",
             "static const float MeadowLets = 0.5",
-        }) StringAssert.Contains(line, land, "HomeGroundFar or FarIsland.shader says this again: change it there too, then run tools/ashore-bench/far-near.mjs");
+        }) StringAssert.Contains(line, land, "GroundFar or FarIsland.shader says this again: change it there too, then run tools/ashore-bench/far-near.mjs");
         StringAssert.Contains("GrassLets = 0.5", Shader("Far/Shaders/FarIsland.shader"));
     }
 
@@ -77,34 +79,60 @@ public class HomeFarTests
         Assert.AreEqual(plain.verts.Length, own.verts.Length);
         Assert.AreEqual(plain.tris.Length, own.tris.Length);
         var packed = own.Packed();
-        Assert.AreEqual(packed.verts.Length, packed.leaves.Length);
-        Assert.AreEqual(packed.verts.Length, packed.shares.Length);
+        Assert.AreEqual(packed.verts.Length, packed.lets.Length);
     }
 
     [Test]
-    public void TheWoodsHideAShareOfTheSlopes()
+    public void ALowSunComesThroughEveryCrownAndNoTrunkOrRoof()
     {
-        var hidden = new List<float>();
-        for (int k = 0; k < own.verts.Length; k++)
+        int grid = own.n * own.n, crowns = 0;
+        for (int k = 0; k < own.crownOf.Length; k++)
         {
-            var share = own.shares[k];
-            Assert.IsTrue(share.x >= 0f && share.x < 1.0001f && share.y >= 0f && share.y < 1.0001f && share.z >= 0f && share.z < 1f, $"{share}");
-            if (own.ground[k] > 30f) hidden.Add(share.x);
+            bool crown = own.crownOf[k] >= 0;
+            if (crown) crowns++;
+            Assert.AreEqual(crown ? HomeFar.CrownLets : 0f, own.lets[grid + k].x);
         }
-        TestContext.Out?.WriteLine($"over 30 m the trees hide {hidden.Average():0.00} of the ground, {hidden.Count(h => h > 0.95f) * 100f / hidden.Count:0} in a hundred points hidden whole");
-        Assert.Greater(hidden.Average(), 0.1f);
-        Assert.Less(hidden.Average(), 0.6f);
+        Assert.Greater(crowns, 50000);
+        Assert.Less(crowns, own.crownOf.Length);
     }
 
     [Test]
-    public void TheOutlineStandsOnTheGroundUnderTheTreesTops()
+    public void AndThroughTheGrassOfTheSlopesAndNoSand()
     {
-        for (int k = 0; k < own.verts.Length; k++)
+        float grassy = 0f;
+        int inland = 0;
+        for (int k = 0; k < own.n * own.n; k++)
         {
-            float over = own.verts[k].y - Mathf.Max(own.ground[k], ForestFar.Under);
-            Assert.IsTrue(over >= 0f && over < 25f, $"{over} m over the ground");
+            float lets = own.lets[k].x;
+            Assert.IsTrue(lets >= 0f && lets < 1.0001f, $"{lets}");
+            if (own.ground[k] < HomeFar.SandTo) Assert.AreEqual(0f, lets);
+            if (own.ground[k] <= 30f) continue;
+            inland++;
+            grassy += lets;
         }
+        TestContext.Out?.WriteLine($"over 30 m {grassy / inland:0.00} of the ground is grass");
+        Assert.Greater(grassy / inland, 0.1f);
+    }
+
+    [Test]
+    public void ItsColoursAreTheIslandsOwn()
+    {
+        for (int k = 0; k < own.colors.Length; k++) if (!own.colors[k].Equals(HomeFar.White)) Assert.AreEqual(plain.colors[k], own.colors[k]);
+    }
+
+    [Test]
+    public void TheTreesStandOnTheGroundAsTheyWere()
+    {
+        for (int k = 0; k < own.verts.Length; k++) Assert.AreEqual(plain.verts[k].y, own.verts[k].y, 1e-3f);
         Assert.AreEqual(own.verts.Max(v => v.y), own.highest, 1e-3f);
+    }
+
+    [Test]
+    public void BeforeItsWoodsAreKnownTheBareHillIsLeftAsItIs()
+    {
+        var bare = IslandFar.Make(new IslandSeen(plan), new List<IslandSeen.Palm>(), 1);
+        Assert.AreSame(bare, HomeFar.Of(new IslandSeen(plan), bare));
+        Assert.IsNull(bare.lets);
     }
 
     [Test]

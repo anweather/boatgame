@@ -54,7 +54,7 @@ public struct PaceSettings : System.IEquatable<PaceSettings>
 
     public double WorldAt(double weather) => (weather - weatherStart) / weatherPace;
 
-    public SlowSun Sun => new(this[SunPace.Slow], 0.0, this[SunPace.Nights]);
+    public SlowSun Sun => new(this[SunPace.Slow], 0.0, this[SunPace.NightPace]);
 
     public double ClockDays(double world, float hourShift) => world / DaySeconds + (startHour + hourShift) / 24.0;
 
@@ -73,7 +73,7 @@ public struct PaceSettings : System.IEquatable<PaceSettings>
     public PaceSettings Evenly()
     {
         var p = this;
-        p[SunPace.Slow] = p[SunPace.Nights] = SlowSun.Even;
+        p[SunPace.Slow] = p[SunPace.NightPace] = SlowSun.Even;
         return p;
     }
 

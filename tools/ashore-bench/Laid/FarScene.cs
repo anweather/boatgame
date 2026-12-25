@@ -84,7 +84,7 @@ public static class FarScene
 
     public static void Write(string folder, IslandPlan plan, int seed)
     {
-        IslandFar.Own = HomeFar.OrTheDoors;
+        IslandFar.Own = Environment.GetEnvironmentVariable("BENCH_FAR_PLAIN") == "1" ? null : HomeFar.OrTheDoors;
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var seen = new IslandSeen(plan);
         seen.Palms(seed);
@@ -94,13 +94,13 @@ public static class FarScene
         bool bare = Environment.GetEnvironmentVariable("BENCH_FAR_BARE") == "1";
         var far = (bare ? IslandFar.Make(seen, new List<IslandSeen.Palm>(), seed) : IslandFar.For(seen, seed)).Packed();
         double took = clock.Elapsed.TotalSeconds;
-        var v = new List<float>(far.verts.Length * 23);
+        var v = new List<float>(far.verts.Length * 19);
         for (int k = 0; k < far.verts.Length; k++)
         {
             Vector3 a = far.verts[k], n = far.normals[k];
             var c = far.colors[k];
-            Vector3 leaf = far.leaves?[k] ?? Vector3.zero, shares = far.shares?[k] ?? Vector3.zero;
-            v.AddRange(new[] { a.x, a.y, a.z, n.x, n.y, n.z, c.r, c.g, c.b, c.a, 0f, 0f, 0f, 0f, 0f, 0f, 0f, leaf.x, leaf.y, leaf.z, shares.x, shares.y, shares.z });
+            var lets = far.lets?[k] ?? Vector2.zero;
+            v.AddRange(new[] { a.x, a.y, a.z, n.x, n.y, n.z, c.r, c.g, c.b, c.a, 0f, 0f, 0f, 0f, 0f, 0f, 0f, lets.x, lets.y });
         }
         Bytes.Write(Path.Combine(folder, "far.bin"), v);
         Bytes.Write(Path.Combine(folder, "far-tris.bin"), new List<int>(far.tris));

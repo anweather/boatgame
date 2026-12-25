@@ -512,6 +512,7 @@
     <GameModuleFile Include="$(Game)Talk/TaleWords.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Tales.cs"                                        Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkRound.cs"                                    Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/TalkSent.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkSettings.cs"                                 Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkTown.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkWords.cs"                                    Module="talk" />
@@ -1736,7 +1737,6 @@
     <GameModuleFile Include="$(Game)Land/CayTerns.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/CayWreck.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Coconuts.cs"                                     Module="land" />
-    <GameModuleFile Include="$(Game)Land/CrownSide.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/DockDeck.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/DockPlan.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/DoorFar.cs"                                      Module="land" />
@@ -1751,7 +1751,6 @@
     <GameModuleFile Include="$(Game)Land/Haul.cs"                                         Module="land" />
     <GameModuleFile Include="$(Game)Land/HeapShared.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/HomeFar.cs"                                      Module="land" />
-    <GameModuleFile Include="$(Game)Land/HomeGroundFar.cs"                                Module="land" />
     <GameModuleFile Include="$(Game)Land/HomePlaceRecipes.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/HutInside.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/HutPlan.cs"                                      Module="land" />
@@ -2087,6 +2086,7 @@
     <GameModuleFile Include="$(Game)City/Game/StormSays.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/StormTakes.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkHum.cs"                                 Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/TalkNods.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkShown.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkTowns.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkTownsHome.cs"                           Module="city" />

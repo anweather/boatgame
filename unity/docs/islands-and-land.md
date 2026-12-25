@@ -515,13 +515,12 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `IslandFarTests` (core). Pictures: `node tools/views/sky.mjs <folder> tools/views/far/far-islands-views.txt` (from the raft's eye, 2
   m up: the crossing's middle and further out, looking home and at the forest island, dry, damp and rain; narrow crops
   at the waterline; either side of the hand-over; a small cay from 1.5 to 6 km; either side of the forest island's).
-- **Home from afar is home from near (457, `Land/HomeFar`, handed to the far view by `FarStep` as `IslandFar.Own`).** The far shape of the grown
-  home keeps its points and triangles, but each point has the ground's own colour, by `Land.shader`'s own sums said again in `HomeGroundFar`
-  (`HomeFarTests` holds the lines they were taken from), and beside it (`Shape.leaves`, `Shape.shares`, the mesh's third and fourth coordinates) the
-  colour of the trees that still stand at 2 km (`IslandPlantShapes.LevelsOf(kind).far`), their area from the side (`CrownSide`) and so the share of
-  the ground they hide on that slope, how grassy it is and how much of the sky the crowns keep off it. `FarIsland.shader` lights the two apart, at
-  the points: the crowns as round things, the ground by its slope, and a low sun through both (`LeafLight.hlsl`, `LowSun.hlsl`). The fall is white points.
-  A made island's turf is marked too (`HomeFar.Made`), so it no longer stands black before a low sun; its trees are still not on its far shape.
+- **Home from afar is home from near (457, 460, `Land/HomeFar`, handed to the far view by `FarStep` as `IslandFar.Own`).** On the far shape of the grown
+  home every tree stands by itself (`FarWoods`, #1709), on ground of the near ground's own colour, by `Land.shader`'s own sums said again in `GroundFar`
+  (`HomeFarTests` holds the lines they were taken from). `HomeFar` adds to each point how much of the light behind it comes through (`Shape.lets`, the mesh's third
+  coordinate): the grass by its slope, the crowns, no trunk, no roof; `FarIsland.shader` lays a low sun through them as near by (`LeafLight.hlsl`), at the points, or a
+  slope with the sun behind it stands nearly black. A made island's turf is marked too (`HomeFar.Made`). The fall is white points where `HomeFall` is off (low detail);
+  else its own sheet is seen from the sea. Before the woods are known the shape is the bare green hill, untouched. All of it is kept in the file with the shape (`PlanFacesFilled`).
   After a change to the ground's colours, the trees or the light: `node tools/ashore-bench/far-near.mjs <folder>` (a minute and a half) sets the two
   against each other from 2.2 km off home's middle, in three lights from two sides, and fails when they part.
 - **How far things are drawn (B168; GLOSSARY: far shape, hand-over).** One place for the world's distances, `Reach`

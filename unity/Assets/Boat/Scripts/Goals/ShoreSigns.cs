@@ -99,7 +99,7 @@ public static class ShoreSigns
     public static ShoreSign LandOf(string biome)
     {
         foreach (var (kinds, seen) in lands)
-            if (kinds.Length == (biome?.Length ?? 0) + Isle.Length && kinds.StartsWith(biome)) return seen;
+            if (biome != null && kinds == biome + Isle) return seen;
         return plain;
     }
 
