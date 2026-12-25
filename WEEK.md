@@ -17,7 +17,10 @@ Written by the curator on Thursday 24 December 2026, for the next session; broug
 
 The game: a co-op sailing game in Unity for the user and their friends; the user decides what it is, this curator keeps the backlog, judges looks at full size and briefs Opus builders on the PC, the Mac and in the cloud.
 
-## 1. The friends' version 0.0.14: waits for the user, nothing else
+## 1. The friends' version 0.0.14: no public release for now
+
+**The user, 24 December, evening: "as long as I have a build I can use tonight then we are good. Don't need to public release."** So nothing is tagged or uploaded, and nobody asks for it again; the user says when. Step 7 is done all the same: `release/0.0.14` is on `main` (b8ebdf612) and the rehearsal's checks pass on `unity/Builds/Windows` (195c33c6c), which must stay as it is until then. Punchy matters again only when it goes public. What follows is as it stood before.
+
 
 - Built from 195c33c6c on 24 December, checked on Windows and on the Mac; `develop` holds it whole since 13:46. The build lies in the PC's clone, `unity/Builds/release-0.0.14-build`; the user's play folder is `unity/Builds/play-0.0.14` (three start files).
 - What the user does: `docs/play/before-you-press-release.md`. Open: the yes after ten minutes of play, and "Punchy" (written permission for this game, and the name in the credits).
