@@ -103,6 +103,16 @@ public static class HomeFlameTree
         for (int c = 0; c < crown.Count; c++)
         {
             var clump = crown[c];
+            if (CutLeaves.On && stripped == null)
+            {
+                HomeSprays.Clump(r, clump, c, storm);
+                continue;
+            }
+            if (CutLeaves.On)
+            {
+                HomeSprays.Stripped(r, clump, c, stripped.Value);
+                continue;
+            }
             int leaves = 285;
             if (stripped is { } blew)
             {
@@ -115,7 +125,7 @@ public static class HomeFlameTree
                 float a = 6.283f * U(own, 7931), up = Mathf.Lerp(-0.75f, 1f, Mathf.Pow(U(own, 7933), 0.8f)), round = Mathf.Sqrt(Mathf.Max(0f, 1f - up * up)), deep = 0.72f + 0.36f * U(own, 7935);
                 var way = new Vector3(Mathf.Cos(a) * round, up, Mathf.Sin(a) * round);
                 var at = clump.at + (stripped == null ? Vector3.Scale(way, clump.size) * deep : way * (0.18f + 0.3f * U(own, 7947)) + Vector3.down * 0.25f);
-                bool flower = up > -0.12f && U(own, 7937) < (stripped != null ? 0.12f : storm.Fallen > 0f ? FlowersKept : 0.86f);
+                bool flower = up > -0.12f && U(own, 7937) < (stripped == null ? storm.Fallen > 0f ? FlowersKept : 0.86f : 0.12f);
                 if (storm.Fallen > 0f && U(own, 7943) < 0.3f) continue;
                 float pick = U(own, 7939);
                 string look = flower ? pick < 0.58f ? CityLooks.Flame : pick < 0.86f ? CityLooks.FlameDeep : CityLooks.FlameGold : pick < 0.5f ? CityLooks.LeafLight : pick < 0.88f ? CityLooks.Leaf : CityLooks.LeafDeep;
@@ -131,7 +141,13 @@ public static class HomeFlameTree
             return (r, new());
         }
         var petals = new Grown(r) { shown = GrownShown.Whole };
-        for (int k = 0; k < (storm.Fallen > 0f ? Petals * 5 : Petals); k++)
+        int fallen = storm.Fallen > 0f ? Petals * 5 : Petals;
+        if (CutLeaves.On)
+        {
+            HomeSprays.Petals(r, fallen / HomeSprays.PetalsAPatch, Spread + 1.5f, ground);
+            fallen = 0;
+        }
+        for (int k = 0; k < fallen; k++)
         {
             float a = 360f * U(k, 7951), d = 2.2f + (Spread + 1.5f) * Mathf.Sqrt(U(k, 7953));
             var at = HomeParts.Way(a) * d;
@@ -140,8 +156,9 @@ public static class HomeFlameTree
             var turn = Quaternion.Euler(14f * U(k, 7957), 360f * U(k, 7959), 14f * U(k, 7961));
             Vector3 u = turn * Vector3.right * s, v = turn * Vector3.forward * (s * 0.7f);
             var skin = petals.Of(U(k, 7963) < 0.6f ? CityLooks.Flame : U(k, 7963) < 0.85f ? CityLooks.FlameDeep : CityLooks.FlameGold);
-            HomeParts.Face(skin, at - u, at + v, at + u, Vector3.up);
-            HomeParts.Face(skin, at - u, at + u, at - v, Vector3.up);
+            Vector3 broad = at + u * 0.45f, curl = Vector3.up * (s * 0.5f);
+            HomeParts.Face(skin, at - u * 1.2f, broad + v + curl, at + u * 0.95f, (Vector3.up - v * (0.4f / s)).normalized);
+            HomeParts.Face(skin, at - u * 1.2f, at + u * 0.95f, broad - v + curl, (Vector3.up + v * (0.4f / s)).normalized);
         }
         Floor(r);
         var lamps = new List<(Vector3, float)>();

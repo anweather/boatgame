@@ -5,6 +5,7 @@ using UnityEngine;
 public partial class LooseThings
 {
     public static readonly Vector3 PartCarried = PartInHands.Carried;
+    public const float LampHungFrom = 1.5f, LampHungWithin = 25f;
 
     static void Carry(Loose x, Vector3 eyes, Quaternion look, bool own = false)
     {
@@ -91,6 +92,8 @@ public partial class LooseThings
 
     public bool HandOn(int who, int hand, Vector3 from, out Vector3 on)
     {
+        on = from;
+        if (LidLamps.HandOnLid(who, hand, out on)) return true;
         on = from;
         var held = HeldOf(who, hand);
         if (held != null)
@@ -213,11 +216,11 @@ public partial class LooseThings
             int place = ShelfPlaceLooked(s, eye);
             if (place >= 0) return new Put { goes = Goes.Shelves, slot = place, at = Moulds.ShelfAt(place) };
         }
-        if (x.IsTorch)
-        {
-            int place = TorchPlaceLooked(s, eye);
-            if (place >= 0) return new Put { goes = Goes.Stands, slot = place, at = Torches.PlaceAt(place), turn = Torches.PlaceTurn(place) };
-        }
+        if (x.IsLamp && PoleLooked(s, eye, out var pole, out var hook))
+            return new Put { goes = Goes.Aboard, boat = pole, local = hook, turn = Quaternion.identity, at = pole.transform.TransformPoint(hook) };
+        if (x.IsTorch && TorchPlaceLooked(s, eye) is >= 0 and var stand)
+            return new Put { goes = Goes.Stands, slot = stand, at = Torches.PlaceAt(stand), turn = Torches.PlaceTurn(stand) };
+        if (x.IsLidLamp && MastForALamp(s, eye) is { } lampMast) return HungOn(lampMast);
         var rack = FlaxRack.Instance;
         if (rack != null && x.Kind == LooseKind.Flax)
         {
@@ -249,13 +252,13 @@ public partial class LooseThings
         if (!LandFaces.Gone(deck))
         {
             var local = deck.transform.InverseTransformPoint(point);
-            local.y = deck.Floor + (x.IsTorch ? Torches.Length * 0.5f - Torches.SunkIn : Flax.BundleThick * 0.45f);
+            local.y = deck.Floor + StandsOver(x);
             var turn = Quaternion.Inverse(deck.transform.rotation) * flat;
             float yaw = turn.eulerAngles.y;
             return new Put { goes = Goes.Aboard, boat = deck, local = Inside(deck.design, local), turn = x.IsTorch ? Torches.Upright(yaw) : Quaternion.Euler(0f, yaw, 0f), at = deck.transform.TransformPoint(local) };
         }
-        if (x.IsTorch && nearest < float.MaxValue && normal.y > 0.6f && theSea.Here && point.y > theSea.HeightAt(point) + 0.05f)
-            return new Put { goes = Goes.Stands, slot = -1, at = point + Vector3.up * (Torches.Length * 0.5f - Torches.SunkIn), turn = Torches.Upright(eye.eulerAngles.y) };
+        if ((x.IsTorch || x.IsLidLamp) && nearest < float.MaxValue && normal.y > 0.6f && theSea.Here && point.y > theSea.HeightAt(point) + 0.05f)
+            return new Put { goes = Goes.Stands, slot = -1, at = point + Vector3.up * StandsOver(x), turn = x.IsTorch ? Torches.Upright(eye.eulerAngles.y) : flat };
         return new Put { goes = Goes.Falls, at = toss };
     }
 
@@ -321,6 +324,27 @@ public partial class LooseThings
         return best;
     }
 
+    static float StandsOver(Loose x) => x.IsTorch ? Torches.Length * 0.5f - Torches.SunkIn : x.IsLidLamp ? LidLampShape.High * 0.5f : x.IsLamp ? FirstLamp.High * 0.4f : Flax.BundleThick * 0.45f;
+
+    static Put HungOn(ILandBoat b)
+    {
+        var hook = b.MastFoot + b.transform.up * LampHooks + b.transform.forward * LampOffMast;
+        return new Put { goes = Goes.Aboard, boat = b, local = b.transform.InverseTransformPoint(hook), turn = Quaternion.identity, at = hook };
+    }
+
+    const float LampHooks = 1.75f, LampOffMast = 0.16f, HookWithin = 20f;
+
+    static ILandBoat MastForALamp(ILandCrew s, Transform eye)
+    {
+        foreach (var b in LandFaces.BoatsHere)
+        {
+            if (LandFaces.Gone(b) || b.Stowed || b.MastBroken) continue;
+            var to = b.MastFoot + b.transform.up * LampHooks - eye.position;
+            if (to.magnitude < s.ArmsReach + FitWithin && Vector3.Angle(eye.forward, to) < HookWithin) return b;
+        }
+        return null;
+    }
+
     static ILandBoat MastLooked(ILandCrew s, Transform eye, SailCloth cloth)
     {
         ILandBoat best = null;
@@ -337,6 +361,22 @@ public partial class LooseThings
             }
         }
         return best;
+    }
+
+    static bool PoleLooked(ILandCrew s, Transform eye, out ILandBoat boat, out Vector3 hook)
+    {
+        boat = null;
+        hook = Vector3.zero;
+        float angle = LampHungWithin;
+        foreach (var b in LandFaces.BoatsHere)
+        {
+            if (LandFaces.Gone(b) || b.Stowed || LandFaces.Boats.LampHangsAt(b) is not { } at) continue;
+            var to = b.transform.TransformPoint(at) - eye.position;
+            float a = Vector3.Angle(eye.forward, to);
+            if (to.magnitude >= s.ArmsReach + LampHungFrom || a >= angle) continue;
+            (angle, boat, hook) = (a, b, at);
+        }
+        return boat != null;
     }
 
     static bool OnDeck(ILandBoat b, Vector3 world)
@@ -492,6 +532,14 @@ public partial class LooseThings
         DropAt(x, beside, Quaternion.Euler(0f, yaw, 0f), Vector3.zero);
     }
 
+    bool LyingLooked(Transform eye, float reach, out IGathered lying, out Vector3 at)
+    {
+        lying = null;
+        if (CoconutsLying.Looked(eye, reach, out var nut, out at)) lying = nut;
+        else if (finds != null && finds.Looked(eye, reach, out var left, out at)) lying = left;
+        return lying != null;
+    }
+
     Loose Looked(ILandCrew s, Transform eye, out FlaxStand stand, out IGathered tree, out Vector3 at)
     {
         stand = null;
@@ -516,11 +564,7 @@ public partial class LooseThings
             return null;
         }
         if (best != null) return best;
-        if (CoconutsLying.Looked(eye, s.ArmsReach + 1f, out var nut, out at))
-        {
-            tree = nut;
-            return null;
-        }
+        if (LyingLooked(eye, s.ArmsReach + 1f, out tree, out at)) return null;
         float bestAngle = 25f;
         foreach (var r in ResinTree.All)
         {

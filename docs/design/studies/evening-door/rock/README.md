@@ -14,6 +14,10 @@ Start with `9-evening.jpg` (the village as the sun goes down in the arch), `5-un
 - `columns-or-blocks.jpg`: the arch by day and at sunset in blocks, in columns that spread like a sheaf (chosen), and in columns like rays.
 - `finenesses.jpg`: the same eye with the two finenesses that change there, side by side.
 
+**After that** (#1661, `../../../../research/experiments/1661-old-scars/`): seven of its 112 stretches are fresh scars (`DoorScars`), kept in `rock.bin` after the ground's heights;
+its crown has lost its horns (`DoorBig.Blunt`); from 300 m out it is made from a wall without the small hollows (`broad`), which had shown as dark shards; its columns are painted
+stronger from afar.
+
 ## One rock all round (2026-12-24, `ring-1` to `ring-12`)
 
 After the arch was basalt, the cliffs beside it were still boxes. Now the whole ring is one basalt, and what is written of blocks below is older than this.
@@ -27,7 +31,8 @@ After the arch was basalt, the cliffs beside it were still boxes. Now the whole 
   foot; the mass's lines short, bent and fading; pits, chipped edges and a wet dark skin a step away.
 - **Right angles** (`tools/measure/rock-edges.py`, now with `--faces` for the edges inside the rock): in the cliffs beside the arch 17 to 22 in a hundred (22 at the left of the 330 m view, over the fifth asked), photographs 19 to 21,
   before 15 to 26; in the outline from a kilometre 11, before 25. A tenth to a fifth is what chance gives, so this sum hardly tells boxes from basalt inside a face: the eye does.
-- `make` takes about 35 minutes on 4 cores, most of it asking the skin again for what has no hold; `draft` is a quick look.
+- `make` takes about 35 minutes on 4 cores (10 on the PC's 16), most of it asking the skin again for what has no hold; `draft` is a quick look.
+- **Squares are joined to the nearest border point within 3 cm** (`DoorLight.Met`, #1754): two neighbours work out the same point up to 2 cm apart, and a point left alone is a crack that the coarse finenesses open to metres. `DoorWholeTests` looks for such windows from sixteen places at sea.
 
 ## The arch in real basalt (2026-12-23, `arch-1` to `arch-8`)
 

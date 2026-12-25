@@ -1,0 +1,9 @@
+# The night's views (tools/sea-bench/night-views.mjs): name, what the bench is asked, what it shows. A raft's view is a craft in night-crafts.json.
+deck      --craft tools/sea-bench/night-crafts.json#deck                                                  the raft's deck, looking forward
+sail      --craft tools/sea-bench/night-crafts.json#sail                                                  the raft's sail
+beach     --beach village --along 0 --inland 5 --face 84 --pitch -6 --weather overcast=0,mid=0,wind=2     the beach by the village
+torch     --beach village --along 0 --inland 5 --face 84 --pitch -6 --weather overcast=0,mid=0,wind=2 --torch 0.35,-0.1,0.6     the same with a torch in the hand
+down      --beach village --along 0 --inland 5 --face 84 --pitch -38 --weather overcast=0,mid=0,wind=2 --torch 0.35,-0.1,0.6    what lies within three metres of the torch
+storm     --yaw 0 --weather humidity=0.3,storm=12@0:0.8,loose=1.6                                         a storm sea from a deck, the storm 12 km north
+high      --eye 250 --pitch -10 --yaw sun+180 --weather overcast=0,mid=0,wind=2                           the sea from 250 m up
+surf      --beach home --along 0 --inland -240 --face 0 --up 1.7 --fov 40 --weather overcast=0,mid=0,wind=3      the home beach and its reef's surf from the raft, 150 m off the reef

@@ -10,6 +10,12 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <NoWarn>$(NoWarn);CS1591;CS0649;CS0414;CS0436</NoWarn>
   </PropertyGroup>
+  <PropertyGroup Condition="Exists('$(Isles)/unity/Assets/Boat/Scripts/LandPlan/Gorge/GorgeRock.cs')">
+    <DefineConstants>$(DefineConstants);GORGE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="!Exists('$(Isles)/unity/Assets/Boat/Scripts/LandPlan/Gorge/GorgeRock.cs')">
+    <Compile Remove="GorgeTold.cs" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(Isles)/core/World/World.csproj" />
     <Compile Include="$(Isles)/unity/Assets/Boat/Scripts/Look/PalmShape.cs" Link="Game/PalmShape.cs" />

@@ -44,9 +44,9 @@ public sealed class DoorRock
     public const string FileName = "rock.bin";
     public const int Levels = 4, Magic = 0x44524F4B;
     public const float Cube = 48f, Under = 24f, Unit = 1f / 128f, Crease = 0.86f, SameWay = 0.005f, CurtainPast = 0.35f, StonesShown = 190f, ColumnsFiner = 1.9f, ColumnsFinest = 90f, ArchEast = -200f, ArchReach = 100f;
-    public static readonly float[] ShownTo = { 90f, 300f, 800f, 2000f };
+    public static readonly float[] ShownTo = { 68f, 300f, 800f, 2000f };
     public static readonly float[] CurtainDeep = { 0.7f, 1.2f, 2.4f };
-    public static readonly float[] Errors = { 0.05f, 0.3f, 1f, 2.4f, 4.6f };
+    public static readonly float[] Errors = { 0.05f, 0.34f, 1.1f, 2.4f, 4.6f };
 
     public readonly List<DoorRockCube> cubes = new();
     public DoorRockSkin far;
@@ -78,6 +78,19 @@ public sealed class DoorRock
         for (int k = 0; k < Levels; k++)
             if (off < ShownTo[k]) return k;
         return Levels;
+    }
+
+    float[] rounds;
+
+    public float Round(in DoorRockStone s)
+    {
+        rounds ??= Array.ConvertAll(shapes, corners =>
+        {
+            float most = 0f;
+            foreach (var c in corners) most = Mathf.Max(most, c.magnitude);
+            return most;
+        });
+        return rounds[s.shape] * s.size;
     }
 
     public static bool Shows(in DoorRockStone s, Vector3 eye) => (s.at - eye).sqrMagnitude < StonesShown * StonesShown * s.size * s.size;

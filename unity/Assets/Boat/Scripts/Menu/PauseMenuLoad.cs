@@ -33,11 +33,25 @@ public partial class PauseMenu
         keeping = true;
         friendsWorld = false;
         Debug.Log("SAVE loaded" + (said != null ? ": " + said : ""));
-        StartCoroutine(Loading(save));
+        halfBack = false;
+        StartCoroutine(StepsGuarded.Of(Loading(save), LoadFailed));
     }
 
     static Boat BoatUnder(SaveGame.CrewPlace at, Boat raft) =>
         at.onShip && OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : BoatOf(at.boat) ?? raft;
+
+    bool halfBack;
+
+    void LoadFailed(System.Exception e)
+    {
+        Debug.LogException(e);
+        halfBack = true;
+        if (ArrivingDark > 0f) StartCoroutine(Lifting());
+        LoadDone();
+        notice = SaveGame.CameBackInPart;
+        Say(notice);
+        Show(true);
+    }
 
     void LoadDone()
     {

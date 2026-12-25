@@ -264,11 +264,12 @@ public class Lightning : MonoBehaviour
         Count(bright, strike, strikeKey, strikeSpell, sky, eye);
 
         SkyParts.FlashNow = flicker > 0f || CanFlash(now, storms.Count);
-        Shader.SetGlobalVector(FlashColorId, (Vector4)(Tint * (flicker * 2.2f)));
+        float share = FlashSeen.Share(sky.Adapt);
+        Shader.SetGlobalVector(FlashColorId, FlashSeen.Colour(Tint, flicker, share));
         Shader.SetGlobalVector(FlashPlaceId, new Vector4(place.x, place.y, place.z, 0f));
         Shader.SetGlobalVector(SeaFlashId, (Vector4)(Tint * (bright * 1.5f)));
         Shader.SetGlobalVector(SeaFlashAtId, new Vector4(place.x, place.z, bright > 0f ? atFlash * 1.5f : 0f, SeaFlashReach));
-        float far = bright > 0f ? flicker * Mathf.Clamp01((new Vector2(place.x - eye.x, place.z - eye.z).magnitude - FarFrom) / FarFrom) : 0f;
+        float far = bright > 0f ? share * flicker * Mathf.Clamp01((new Vector2(place.x - eye.x, place.z - eye.z).magnitude - FarFrom) / FarFrom) : 0f;
         kept *= CloudKeeps;
         if (far > 0f && far >= kept) { kept = far; keptAt = place; }
         Shader.SetGlobalVector(SeaFarFlashId, new Vector4(keptAt.x, keptAt.y, keptAt.z, kept > 0.005f ? kept : 0f));

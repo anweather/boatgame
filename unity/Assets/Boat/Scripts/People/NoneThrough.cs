@@ -22,6 +22,7 @@ public sealed class NoneThrough
     readonly Vector3[][] at;
     readonly int ticks;
     Func<float, float, float, bool> may;
+    Func<Vector3, bool> sheltered;
     readonly HashSet<(int, int)> held = new();
     readonly HashSet<LiveStay> steps = new();
     static readonly Vector3 away = Vector3.down * 1e5f;
@@ -46,9 +47,9 @@ public sealed class NoneThrough
         }
     }
 
-    public static NoneThrough Settle(VillageLife life, WayGround ground, float seconds, Func<float, float, float, bool> may = null, bool timed = false)
+    public static NoneThrough Settle(VillageLife life, WayGround ground, float seconds, Func<float, float, float, bool> may = null, bool timed = false, Func<Vector3, bool> sheltered = null)
     {
-        var all = new NoneThrough(life, ground, seconds) { may = may };
+        var all = new NoneThrough(life, ground, seconds) { may = may, sheltered = sheltered };
         all.Laps();
         var met = all.Met();
         all.Found = met.Count;
@@ -260,7 +261,7 @@ public sealed class NoneThrough
             foreach (float by in nudges)
             {
                 var aside = was.at + new Vector3(Mathf.Sin(a * Mathf.PI / 6f), 0f, Mathf.Cos(a * Mathf.PI / 6f)) * by;
-                if (!Stands(was.at, aside)) continue;
+                if (!Stands(was.at, aside) || !KeepsDry(was, aside)) continue;
                 var parts = new List<LiveStay> { Step(was, was.at, aside, goes - StepSeconds), new() { from = goes, to = back, post = was.At(aside) }, Step(was, aside, was.at, back), new() { from = back + StepSeconds, to = to, post = was } };
                 s.to = goes - StepSeconds;
                 stays.InsertRange(k + 1, parts);
@@ -277,6 +278,8 @@ public sealed class NoneThrough
         Stood(who, lo, hi);
         return true;
     }
+
+    bool KeepsDry(LivePost post, Vector3 to) => sheltered == null || !post.place.StartsWith("under roof") || sheltered(to) || !sheltered(post.at);
 
     bool Stands(Vector3 was, Vector3 to)
     {
@@ -333,7 +336,7 @@ public sealed class NoneThrough
                 if (by > farthest) break;
                 var to = was.at + new Vector3(Mathf.Sin(a * Mathf.PI / 6f), 0f, Mathf.Cos(a * Mathf.PI / 6f)) * by;
                 var flat = new Vector2(to.x, to.z);
-                if (!was.Holds(flat)) continue;
+                if (!was.Holds(flat) || !KeepsDry(was, to)) continue;
                 if (ground != null && by > 0.4f && ground.Clear(flat) < Clear || ground != null && ground.Clear(flat) < Clear && ground.Clear(flat) < ground.Clear(new Vector2(was.at.x, was.at.z)) - 0.02f) continue;
                 var post = was.At(to);
                 Put(post);

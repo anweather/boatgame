@@ -16,6 +16,7 @@ public class LivingHeardTests
         public float Reach => 30f;
         public float Hour { get; set; } = 9f;
         public float RainWithin { get; set; } = float.PositiveInfinity;
+        public bool OwnBeasts { get; set; }
         public readonly List<LivingThing> things = new();
         public readonly List<LivingSoul> souls = new();
         public IReadOnlyList<LivingThing> Things => things;
@@ -45,7 +46,7 @@ public class LivingHeardTests
 
     static LivingSoul Soul(int id, string does, float metres, bool talks = false) => new() { id = id, does = does, at = new Vector3(metres, 0f, 0f), age = LivingAge.Grown, talks = talks, voice = talks ? 1f : 0f, crafts = !talks };
 
-    static string Said(IEnumerable<LivedStroke> all) => string.Join(" ", all.Where(s => s.group != LivingHeard.Beast).OrderBy(s => s.when).ThenBy(s => s.who).Select(s => $"{s.who}:{s.clip}:{s.take}:{s.when:0.000}"));
+    static string Said(IEnumerable<LivedStroke> all) => string.Join(" ", all.Where(s => s.group != LivingHeard.BeastGroup).OrderBy(s => s.when).ThenBy(s => s.who).Select(s => $"{s.who}:{s.clip}:{s.take}:{s.when:0.000}"));
 
     [Test]
     public void TheSameStrokesHoweverTheSecondsAreCut()
@@ -102,9 +103,12 @@ public class LivingHeardTests
         var yard = new Yard { Hour = 4.6f };
         var crows = Heard(yard, 1000.0, 1200.0, 0.1).Where(s => s.clip == "cock").OrderBy(s => s.when).ToArray();
         Assert.Greater(crows.Length, 6);
-        var far = crows.Where(s => s.who == LivingHeard.Beasts + 6).ToArray();
+        var far = crows.Where(s => s.who == LivingHeard.FirstBeast + 6).ToArray();
         Assert.Greater(far.Length, 2);
-        foreach (var answer in far) Assert.IsTrue(crows.Any(c => c.who == LivingHeard.Beasts && answer.when - c.when is > 2.0 and < 4.0), "an answer comes after a call");
+        foreach (var answer in far) Assert.IsTrue(crows.Any(c => c.who == LivingHeard.FirstBeast && answer.when - c.when is > 2.0 and < 4.0), "an answer comes after a call");
+        yard.OwnBeasts = true;
+        CollectionAssert.IsEmpty(Heard(yard, 1000.0, 1200.0, 0.1).Where(s => s.clip is "cock" or "hens" or "dog"), "where the animals themselves are heard, no other cock");
+        yard.OwnBeasts = false;
         yard.Hour = 13f;
         Assert.IsEmpty(Heard(yard, 1000.0, 1200.0, 0.1).Where(s => s.clip == "cock"));
     }

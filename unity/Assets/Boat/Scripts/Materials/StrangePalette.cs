@@ -81,6 +81,6 @@ public static class StrangePalette
         SporeFloor = new Color(0.46f, 0.3f, 0.24f), SporeMoss = new Color(0.5f, 0.52f, 0.28f), SporeCream = new Color(0.8f, 0.72f, 0.6f), GlowFloor = new Color(0.3f, 0.62f, 0.5f),
         TealMoss = new Color(0.2f, 0.46f, 0.38f), DarkMould = new Color(0.2f, 0.24f, 0.2f), PaleMoss = new Color(0.5f, 0.66f, 0.42f), BambooStraw = new Color(0.74f, 0.64f, 0.4f), BambooMoss = new Color(0.36f, 0.52f, 0.22f), BambooEarth = new Color(0.44f, 0.36f, 0.24f),
         IronDust = new Color(0.68f, 0.32f, 0.2f), IronBlack = new Color(0.26f, 0.2f, 0.2f), IronGold = new Color(0.78f, 0.54f, 0.3f), IronPurple = new Color(0.42f, 0.24f, 0.24f),
-        ReefSand = new Color(0.94f, 0.88f, 0.78f), ReefRosy = new Color(0.88f, 0.7f, 0.64f), ReefHeath = new Color(0.6f, 0.64f, 0.42f), ReefGrey = new Color(0.68f, 0.64f, 0.58f),
+        ReefSand = new Color(0.94f, 0.88f, 0.78f), ReefRosy = new Color(0.9f, 0.79f, 0.735f), ReefHeath = new Color(0.8f, 0.785f, 0.69f), ReefGrey = new Color(0.78f, 0.765f, 0.72f),
         LilacDust = new Color(0.72f, 0.62f, 0.8f), EggGrey = new Color(0.5f, 0.48f, 0.5f), VioletCrust = new Color(0.46f, 0.32f, 0.62f), FrostPale = new Color(0.84f, 0.8f, 0.88f);
 }

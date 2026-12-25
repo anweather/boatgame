@@ -58,7 +58,9 @@ public sealed class GorgeLaid
 
     public string Counts() => $"{{\"sheet\":{water.sheet.tris.Count},\"stream\":{water.stream.tris.Count},\"mist\":{water.mist.tris.Count},\"things\":{things.shape.tris.Count}}}";
 
-    void Piece(string name, FallsShape.Piece p)
+    void Piece(string name, FallsShape.Piece p) => Written(folder, "gorge", name, p);
+
+    public static void Written(string folder, string whose, string name, FallsShape.Piece p)
     {
         var normals = new Vector3[p.at.Count];
         for (int t = 0; t < p.tris.Count; t += 3)
@@ -73,8 +75,8 @@ public sealed class GorgeLaid
             Color c = p.tint[k];
             v.AddRange(name == "mist" ? new[] { a.x, a.y, a.z, c.r, c.g, c.b, c.a, p.uv[k].x, p.uv[k].y, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w } : new[] { a.x, a.y, a.z, n.x, n.y, n.z, c.r, c.g, c.b, c.a, p.uv[k].x, p.uv[k].y, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w });
         }
-        Bytes.Write(Path.Combine(folder, $"gorge-{name}.bin"), v);
-        Bytes.Write(Path.Combine(folder, $"gorge-{name}-tris.bin"), p.tris);
+        Bytes.Write(Path.Combine(folder, $"{whose}-{name}.bin"), v);
+        Bytes.Write(Path.Combine(folder, $"{whose}-{name}-tris.bin"), p.tris);
     }
 
     public string Before(Vector3 eye)

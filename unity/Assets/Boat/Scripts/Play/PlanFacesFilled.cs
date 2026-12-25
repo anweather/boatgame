@@ -10,7 +10,7 @@ public static class PlanFacesFilled
         IslandsSeen.Fill(new PlanSeen());
         SkyFaces.FillPlan(new SkyPlan());
         IslandPlan.SeenFromAfar = Reach.LooksTo;
-        IslandPlan.AsksWhoSmokes = FarSights.On;
+        IslandPlan.AsksWhoSmokes |= FarSights.On;
     }
 
     static IslandPlan Of(IslandSeen island) => (IslandPlan)island.plan;
@@ -73,9 +73,12 @@ public static class PlanFacesFilled
         public int Detail(IslandSeen island) => Of(island).Detail;
         public int FarPoints(IslandSeen island) => Of(island).farPoints;
         public int FarDetail(IslandSeen island) => Of(island).FarDetail;
+        public const float HomeSmokeTop = 260f, HomeSmokeWide = 90f, HomeSmokeStorm = 0.45f;
+
         public FarSmoke Smoke(IslandSeen island)
         {
             var s = Of(island).smoke;
+            if (!s.Any && OwnGround(island)) return new FarSmoke { at = Of(island).village - Of(island).centre, top = HomeSmokeTop, wide = HomeSmokeWide, stormHides = HomeSmokeStorm };
             return new FarSmoke { at = s.at, foot = s.foot, top = s.top, wide = s.wide, stormHides = s.stormHides, burns = s.burns };
         }
 
@@ -108,6 +111,52 @@ public static class PlanFacesFilled
         public IslandSeen Moved(IslandSeen island, Vector2 by) => Seen(Of(island).Moved(by));
         public Color MadeFar(IslandSeen island, Vector2 local, float mottle) => MadeLooks.Far(Of(island).made, local, mottle);
 
+        public bool OwnGround(IslandSeen island) => Of(island).planted?.home != null;
+
+        public Color[] GroundColours(IslandSeen island, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step) => GroundFar.Home(Of(island), worldSeed, heights, rock, cover, n, step);
+
+        public List<IslandSeen.Roof> Roofs(IslandSeen island)
+        {
+            var seen = new List<IslandSeen.Roof>();
+            if (IslandPlan.VillageRoofsOf?.Invoke(Of(island)) is not { } roofs) return seen;
+            foreach (var r in roofs) seen.Add(new IslandSeen.Roof { at = r.at - Of(island).centre, turn = r.turn, wide = r.wide, deep = r.deep, foot = r.foot, eaves = r.eaves, top = r.top, colour = r.colour });
+            return seen;
+        }
+
+        public ForestFar.Shape Kept(IslandSeen island, int worldSeed, System.Func<ForestFar.Shape> worked)
+        {
+            if (!WorkKept.On || LowWork.InTheDark && !WoodsKnown(island)) return worked();
+            var print = WorkKept.Print("home from afar", Of(island));
+            print.Add(worldSeed);
+            string said = print.Said();
+            ForestFar.Shape shape = null;
+            if (WorkKept.Read(said, r => shape = Taken(r))) return shape;
+            shape = worked();
+            if (LowWork.InTheDark) WorkKept.Write(said, w => Put(w, shape));
+            else LowWork.Run(() => RockKept.Write(said, w => Put(w, shape)));
+            return shape;
+        }
+
+        static ForestFar.Shape Taken(System.IO.BinaryReader r)
+        {
+            var sizes = r.Take<int>();
+            var sights = r.Take<FarSight>();
+            return new ForestFar.Shape { n = sizes[0], standing = sizes[1], step = r.ReadSingle(), highest = r.ReadSingle(), smoke = sights[0], birds = sights[1], verts = r.Take<Vector3>(), normals = r.Take<Vector3>(), colors = r.Take<Color>(), tris = r.Take<int>(), things = r.Take<int>() };
+        }
+
+        static void Put(System.IO.BinaryWriter w, ForestFar.Shape shape)
+        {
+            w.Put(new[] { shape.n, shape.standing });
+            w.Put(new[] { shape.smoke, shape.birds });
+            w.Write(shape.step);
+            w.Write(shape.highest);
+            w.Put(shape.verts);
+            w.Put(shape.normals);
+            w.Put(shape.colors);
+            w.Put(shape.tris);
+            w.Put(shape.things);
+        }
+
         public List<IslandSeen.Tree> Trees(IslandSeen island)
         {
             var trees = ForestTrees.Place(Of(island));
@@ -123,7 +172,9 @@ public static class PlanFacesFilled
             HomePlanted.Thinned(Of(island), palms);
             var seen = new List<IslandSeen.Palm>(palms.Count);
             foreach (var p in palms) seen.Add(new IslandSeen.Palm { Crown = p.Crown, at = p.at, height = p.height, crown = p.crown });
-            foreach (var t in HomePlanted.FarCrowns(Of(island))) seen.Add(new IslandSeen.Palm { Crown = t.at, at = new Vector3(t.at.x, t.foot, t.at.y), height = t.high, crown = t.crown, dip = t.crown * 0.7f, leaf = t.leaf });
+            var trees = HomePlanted.FarCrowns(Of(island));
+            trees = trees.Count > 0 ? trees : PlantedCrowns.Of(Of(island));
+            foreach (var t in trees) seen.Add(new IslandSeen.Palm { Crown = t.at, at = new Vector3(t.at.x, t.foot, t.at.y), height = t.high, crown = t.crown, dip = t.crown * 0.7f, leaf = t.leaf });
             return seen;
         }
     }

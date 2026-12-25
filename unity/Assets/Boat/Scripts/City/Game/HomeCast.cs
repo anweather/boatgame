@@ -68,6 +68,7 @@ public static class HomeCast
         foreach (var h in All)
         {
             var row = PersonKin.Dressed(PersonKin.Named(rows, h.is_), h.upper, h.lower, h.dye);
+            if (got.Count == Famer) row.skin = PersonKin.Named(rows, "Rope maker").skin;
             got.Add(h.mother < 0 ? row : PersonKin.ChildOf(row, got[h.mother], got[h.father], got.Count));
         }
         return got;

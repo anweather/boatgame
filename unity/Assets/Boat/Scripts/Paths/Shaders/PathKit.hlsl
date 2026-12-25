@@ -2,7 +2,10 @@
 // path's middle is, its wear, its half width, the ground it crosses), its verge (PathVerge, PathVerge.cs the same in
 // C#), how much of a place is its earth (PathEarth, past PathFar's distance a soft line of the mean width), and the
 // earth's own colour by the ground it crosses (PathEarthColour: the trodden line, rougher sides, a dark line under
-// the grass's edge, cracks, a rut and damp, PathEarthLook's table; the cracks' fineness, crackFine, is fwidth(q.x * 3.5) taken by the caller outside any branch). Included by the ground's and the grass's shaders; its noise is the ground's own (GroundLayers.hlsl), so the hill path is as it was.
+// the grass's edge, cracks, a rut and damp, PathEarthLook's table; the cracks' fineness, crackFine, is fwidth(q.x * 3.5) taken by the caller outside any branch). On a steep slope
+// (PathOnASlope), or where it is worn little (PathFaint: a path along a hillside), its earth thins out into the ground at its sides (PathThinsOut), and a path is in the ground's own
+// colour, cut into it: dark under the bank on its uphill side, paler on the lip below (PathCutIn), and from far off hardly seen (PathSlopeSeen). Included by the ground's and the grass's
+// shaders; its noise is the ground's own (GroundLayers.hlsl), so the hill path is as it was.
 #ifndef BOAT_PATH_KIT
 #define BOAT_PATH_KIT
 
@@ -76,6 +79,47 @@ float PathEarthFar(PathHere here, float3 verge, float far, float4 look)
 {
     float band = 1.0 - smoothstep(-look.w, look.w, here.from - here.halfWide - look.z);
     return lerp(PathEarth(verge), band, smoothstep(look.x, look.y, far));
+}
+
+static const float PathOwnGround = 0.45, PathFaintFrom = 0.54, PathFaintWhole = 0.22, PathSlopeFrom = 0.93, PathSlopeWhole = 0.76, PathSlopeOwn = 0.8,
+    PathSlopeDark = 0.86, PathCutDark = 0.5, PathLipPale = 0.16, PathSlopeFadesFrom = 18.0, PathSlopeFaded = 75.0, PathSlopeLeft = 0.3;
+
+float PathOnASlope(PathHere here, float upright)
+{
+    return here.mapped * smoothstep(PathSlopeFrom, PathSlopeWhole, upright);
+}
+
+float PathFaint(PathHere here)
+{
+    return here.mapped * smoothstep(PathFaintFrom, PathFaintWhole, here.wear);
+}
+
+float PathGrownOver(PathHere here, float2 q)
+{
+    float tufts = PathNoise(q * 0.95 + 19.0) * 0.5 + PathNoise(q * 3.1 + 43.0) * 0.35 + PathNoise(q * 8.7 + 5.0) * 0.15;
+    return PathFaint(here) * smoothstep(0.5, 0.6, tufts + 0.12 * saturate(here.from / here.halfWide));
+}
+
+float PathThinsOut(PathHere here, float2 q)
+{
+    float bare = PathNoise(q * 1.7 + 31.0) * 0.5 + PathNoise(q * 6.3 + 7.0) * 0.3 + PathNoise(q * 17.0 + 3.0) * 0.2;
+    float out_ = smoothstep(0.3, 1.0, here.from / here.halfWide);
+    return lerp(1.0, smoothstep(0.0, 0.35, bare + 0.25 - 0.75 * out_), PathFaint(here)) * (1.0 - PathGrownOver(here, q));
+}
+
+float PathSlopeSeen(float slope, float far)
+{
+    return lerp(1.0, PathSlopeLeft, slope * smoothstep(PathSlopeFadesFrom, PathSlopeFaded, far));
+}
+
+half3 PathCutIn(half3 trodden, half3 ground, float2 q, float4 rect, PathHere here, float2 downhill, float slope)
+{
+    float2 up = -downhill / max(length(downhill), 1e-3);
+    float above = (PathAt(q + up * 0.3, rect).from - here.from) / 0.3, rim = smoothstep(0.35, 0.95, here.from / here.halfWide) * saturate(3.0 * length(downhill));
+    half3 own = lerp(trodden, ground * PathSlopeDark, PathSlopeOwn);
+    own *= 1.0 - PathCutDark * rim * smoothstep(0.1, 0.7, above);
+    own *= 1.0 + PathLipPale * rim * smoothstep(0.1, 0.7, -above);
+    return lerp(trodden, own, slope);
 }
 
 half3 PathEarthColour(float2 q, PathHere here, float3 verge, half3 trodden, half3 worn, float crackFine)

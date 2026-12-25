@@ -10,6 +10,8 @@ public interface IHere
     bool Swimming { get; }
     bool InAir { get; }
     bool HandClosed { get; }
+    bool HandHeld { get; }
+    int HandsHeld { get; }
     bool HandsEmpty { get; }
     bool HandRaised { get; }
     bool HandHeldOut { get; }
@@ -30,6 +32,7 @@ public interface IShared
     int RestCode { get; }
     string Key { get; }
     int Who { get; }
+    int Look { get; }
     bool InWater { get; }
     Vector3 Eyes { get; }
     float LookYaw { get; }

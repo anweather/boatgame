@@ -4,7 +4,7 @@ import test from 'node:test';
 import { eyesOf, limits, tooFar } from './far-near.mjs';
 
 test('each side is drawn as itself, as its far shape and with neither', () => {
-  assert.deepEqual(eyesOf([0, 180]), ['midnear2200@0', 'midfar2200@0', 'midnone2200@0', 'midnear2200@180', 'midfar2200@180', 'midnone2200@180']);
+  assert.deepEqual(eyesOf([0, 180]), ['mid2200@0~near', 'mid2200@0~far', 'mid2200@0~none', 'mid2200@180~near', 'mid2200@180~far', 'mid2200@180~none']);
 });
 
 test('what is within its limits is not said to be apart, and each thing past its own is', () => {

@@ -12,6 +12,7 @@ shows", "Saves, settings and playtest notes"), where the player's and the menu's
 and Keys pages), `PauseMenuTogether.cs` (the Play together page), `PauseMenuSettings.cs` (the Settings rows), `PauseMenuSettingsPage.cs` (those drawn), `PauseMenuStart.cs` (the start, continuing on launch, a new game, quitting),
 `PauseMenuCode.cs` (the join code's wheel), `PauseMenuDebug.cs` (the Debug and Advanced pages), `PauseMenuSave.cs` (the save written),
 `PauseMenuKeeping.cs` (the game keeping itself every few minutes, the mark of a run, the crew put back as they join again; #1730, `../Save/CLAUDE.md`), `PauseMenuLoad.cs` (the save put back) and `PauseMenuArriving.cs` (a save at a great city: made ahead, the dark screen with its name).
+`MicShell` (plain) and `MicShown` are the shell in the corner while the microphone is in play; `PicturePaced` the most pictures a second (`../World/PicturePace`).
 `PauseMenu.cs` names only the save of the other modules; a change goes in the file of its job.
 
 **The mouse in the ring** (`HandsLearnt`, plain; `Marks.Button`): the ring on a thing a hand can take shows a mouse with the left button down (a gamepad's trigger, by the last device used,

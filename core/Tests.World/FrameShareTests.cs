@@ -108,6 +108,26 @@ public class FrameShareTests
         Assert.IsTrue(share.Begin("far", 2, 1.0));
     }
 
+    [Test]
+    public void WhatTheHeldPlayerWaitsForIsNeverKeptWaitingByWhatIsBeingRaised()
+    {
+        var share = new FrameShare { InTheDark = true };
+        for (int frame = 1; frame <= 20; frame++)
+        {
+            double clock = frame;
+            Assert.IsTrue(share.Begin("islands", frame, clock));
+            share.End(clock + FrameShare.DarkMs / 1000.0 + 0.001);
+            Assert.IsFalse(share.Begin("ship", frame, clock + 0.1));
+            Assert.IsTrue(share.Begin("far", frame, clock + 0.1, true), "home's far shape is what one is let go before");
+            share.End(clock + 0.11);
+        }
+        share = new FrameShare();
+        share.Join("islands");
+        Assert.IsTrue(share.Begin("islands", 21, 21.0));
+        share.End(21.01);
+        Assert.IsFalse(share.Begin("far", 21, 21.01, true), "seen frames keep their budget");
+    }
+
     sealed class FrameShareWith
     {
         public readonly FrameShare share = new();

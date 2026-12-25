@@ -345,7 +345,7 @@ public class CityKindsTests
     }
 
     [Test]
-    public void EveryKitButBonesAndChalksInnFireWellHeadsAndTroughsAreTheCheckerBonesPlainAndChalksItsOwnPieces()
+    public void InnFiresWellHeadsAndTroughsAreBonesPlainShapesChalksOwnPiecesAndAMissingOnesBlockIsTheirSize()
     {
         Assert.AreEqual(9, KitBuildings.All.Length, "the kits this test walks");
         NoneMissing(KitBuildings.Furniture("chalk", KitBuildings.Face("chalk").StreetPiece("well-head")), "well-head", "chalk's street and market wells are its own well-head");
@@ -357,13 +357,12 @@ public class CityKindsTests
             foreach (var kit in KitBuildings.All)
             {
                 if (kit.id == "bone") continue;
-                Assert.IsFalse(KitBuildings.DrawsPlain(kit, kind), $"{kit.id}'s {kind} is not a plain shape until {kit.id} designs its own");
+                Assert.IsFalse(KitBuildings.DrawsPlain(kit, kind), $"{kit.id}'s {kind} is never a plain shape");
                 if (kit.id == "chalk")
                 {
                     NoneMissing(KitBuildings.Furniture("chalk", KitBuildings.Face("chalk").StreetPiece(kind)), KitBuildings.Face("chalk").StreetPiece(kind), $"chalk's {kind} is its own piece");
                     continue;
                 }
-                Assert.IsNull(KitBuildings.Face(kit.id).StreetPiece(kind), $"{kit.id} has no {kind} of its own yet");
                 var r = KitBuildings.Missing(kit.id, kind);
                 AllMissing(r, $"{kit.id}'s {kind}");
                 var size = KitBuildings.MissingSize(kind);
@@ -422,6 +421,62 @@ public class CityKindsTests
         var people = KitBuildings.People("chalk");
         Assert.AreNotSame(KitBuildings.MissingPeople, people, "chalk's people");
         Assert.IsTrue(new[] { people.skin, people.dark, people.pale }.Concat(people.clothes.Select(c => c.look)).All(l => l.StartsWith("chalk.")), "chalk's people in chalk's own looks");
+    }
+
+    [TestCase("stilt", "raft stall", "inn fire")]
+    [TestCase("cone", "inn lamp")]
+    [TestCase("hulks", "ladder", "mooring pile", "inn lamp")]
+    [TestCase("rookery", "rope lift", "inn fire")]
+    [TestCase("salt", "inn lamp")]
+    [TestCase("cap", "lantern", "inn lamp")]
+    [TestCase("giant", "inn lamp")]
+    public void NothingACityLaysInItsStreetsIsTheChecker(string id, params string[] itsOwn)
+    {
+        var kit = KitBuildings.City(id);
+        foreach (var kind in new[] { "lamp post", "bench", "bollard", "stall", "trough", "well-head", "inn table", "inn bench" }.Concat(itsOwn))
+        {
+            var piece = kit.StreetPiece(kind);
+            Assert.IsNotNull(piece, $"{id}'s {kind} is a piece of its own");
+            var shapes = new HashSet<string>();
+            for (int seed = 0; seed < KitVariant.Ages; seed++)
+            {
+                var r = KitBuildings.Furniture(id, piece, seed);
+                Assert.IsNotNull(r, $"{id}'s {piece}");
+                Assert.IsNotEmpty(r.near, $"{id}'s {piece}");
+                foreach (var s in r.near)
+                {
+                    Assert.AreNotEqual(CityLooks.Missing, s.look, $"{id}'s {piece}");
+                    Assert.IsFalse(s.look.StartsWith("bone."), $"{id}'s {piece} borrows no look of the bone city's");
+                    s.Bounds(out var lo, out var hi);
+                    Assert.IsTrue(lo.x > -0.05f && lo.y > -0.05f && lo.z > -0.05f && hi.x < r.frontage + 0.05f && hi.z < r.depth + 0.05f, $"{id}'s {piece} {seed}: a {s.look} part outside its place, {lo} to {hi} in {r.frontage} by {r.depth}");
+                }
+                shapes.Add(string.Join(";", r.near.Select(s => $"{s.look}{s.at}{s.size}")));
+            }
+            Assert.AreEqual(kit.Piece(piece).varied ? KitVariant.Ages : 1, shapes.Count, $"{id}'s {piece}: its variations");
+        }
+    }
+
+    [Test]
+    public void ALampsFlameBurnsAtItsOwnLampAndATablesLampStandsOnItsTop()
+    {
+        foreach (var kit in KitBuildings.All.Where(c => c.id != "bone" && c.id != "chalk"))
+        {
+            foreach (var kind in new[] { "lamp post", "inn table", kit.StreetPiece("inn fire") != null ? "inn fire" : "inn lamp" })
+                Assert.IsNotNull(KitBuildings.FlameOf(kit, kit.StreetPiece(kind)), $"{kit.id}'s {kind} says where its flame burns");
+            foreach (var (piece, at) in kit.flames)
+                for (int seed = 0; seed < KitVariant.Ages; seed++)
+                {
+                    float near = float.MaxValue;
+                    foreach (var s in KitBuildings.Furniture(kit.id, piece, seed).near)
+                    {
+                        s.Bounds(out var lo, out var hi);
+                        near = Mathf.Min(near, (Vector3.Max(lo, Vector3.Min(hi, at)) - at).magnitude);
+                    }
+                    Assert.Less(near, 0.15f, $"{kit.id}'s {piece}: its flame hangs in the air");
+                }
+        }
+        Assert.IsNull(KitBuildings.FlameOf(KitBuildings.City("bone"), "oil lamp"), "bone's lamps burn where they did");
+        Assert.IsNull(KitBuildings.FlameOf(KitBuildings.City("chalk"), "cresset post"), "chalk's too");
     }
 
     static void NoneMissing(KitRecipe r, string type, string what)

@@ -11,8 +11,8 @@ export const Away = 2200, Fov = 15;
 export const limits = { mean: 4, worst: 10, outline: 1.5, outlineMost: 3.5 };
 export const lights = { noon: ['--hour', '12', '--weather', 'humidity=0.45'], low: ['--hour', '17.4', '--weather', 'humidity=0.45'], shut: ['--hour', '12', '--weather', 'humidity=0.9,overcast=1'] };
 
-export const eyesOf = (sides) => sides.flatMap((s) => ['near', 'far', 'none'].map((k) => `mid${k}${Away}@${s}`));
-export const pictureOf = (folder, light, kind, side) => join(folder, `${light}-mid${kind}${Away}_${side}.png`);
+export const eyesOf = (sides) => sides.flatMap((s) => ['near', 'far', 'none'].map((k) => `mid${Away}@${s}~${k}`));
+export const pictureOf = (folder, light, kind, side) => join(folder, `${light}-${`mid${Away}@${side}~${kind}`.replace(/[^a-z0-9.]+/gi, '_')}.png`);
 
 export function tooFar(said) {
   const over = [];

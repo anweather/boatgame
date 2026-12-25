@@ -37,7 +37,7 @@ async function looked([eye, at, hour, shared]) {
   };
   if (shared) Date.now = () => Number(shared) * 1000;
   const e = eye === '@' ? [w.body.at[0], w.body.at[1] + 1.6, w.body.at[2]] : point(eye), to = point(at).map((v, i) => v - e[i]), far = Math.hypot(...to), turn = () => new Promise((r) => requestAnimationFrame(r));
-  Object.assign(w.state, { held: { eye: e, way: to.map((v) => v / far), fov: innerHeight > innerWidth ? 76 : 64 }, t, want: t, share: 1 });
+  Object.assign(w.state, { held: { eye: e, way: to.map((v) => v / far), fov: innerHeight > innerWidth ? 76 : 64 }, t, want: t, share: 0.15 });
   for (let i = 0; i < 400 && town.shapes.some((s) => s.late); i++) await turn();
   if (w.life) {
     const now = t > 0.7 ? 'dusk' : 'noon';
@@ -47,6 +47,7 @@ async function looked([eye, at, hour, shared]) {
     await turn();
     if (i > 3 && !w.state.left && !w.drawn.opening) break;
   }
+  w.state.share = 1;
   for (let i = 0; i < 3; i++) await turn();
   return w.drawn.counted;
 }

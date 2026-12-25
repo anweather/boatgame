@@ -10,7 +10,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         public IBrokenRock rock;
         public CliffStream stream;
-        public CliffLook look;
+        public CliffLook look, gorgeLook;
         public Handed[] kept;
         public CliffPacked[] cores;
         public CliffsLater later;
@@ -76,6 +76,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
     }
 
+    public static float[] Shoals(RaisedIsland island) => island.Of<Made>().rock is DoorCliffs door ? RockShoals.Laid(island.heights, island.n, island.step, island.plan.half, door.rock) : island.heights;
+
     public static System.Func<int, int, bool> Hole(RaisedIsland island)
     {
         var g = island.Of<Made>();
@@ -84,7 +86,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             g.rock = new GorgeRock(gorge, island.heights, island.n, island.step, island.plan.half);
             var worn = (GorgeRock)g.rock;
             if (On && Folder != null && Cliffs(island, g, worn.solid.Filled(island.heights, island.n, island.step, island.plan.half)) is { } beside) g.rock = new JoinedRock(worn, beside);
-            g.look = new CliffLook(gorge.cliff, gorge.turf);
+            g.gorgeLook = new CliffLook(gorge.cliff, gorge.turf);
+            if (JoinedRock.LayersIn(g.rock) == null) g.look = g.gorgeLook;
         }
         if (g.rock == null && On && Folder != null) g.rock = Cliffs(island, g, island.heights);
         if (g.rock is not { } rock) return null;
@@ -148,15 +151,16 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     static IBrokenRock Broken(RaisedIsland island, Made g, float[] heights, CliffsAsked asked, RockWorked worked)
     {
-        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, worked);
+        var page = CliffLayersSwitch.On ? asked.page : null;
+        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked);
         if (!cliffs.Any) return null;
-        g.look = new CliffLook(asked.cliff, asked.turf);
+        g.look = CliffLook.Of(page, asked.cliff, asked.turf);
         return new IslandCliffs(cliffs);
     }
 
     static CliffsAsked AskedOf(BinaryReader r)
     {
-        var asked = new CliffsAsked { rock = r.ReadString(), seed = r.ReadInt32() };
+        var asked = new CliffsAsked { rock = r.ReadString(), page = LayerPage.Of(r.ReadString()), wet = r.ReadBoolean(), seed = r.ReadInt32() };
         var colours = r.Take<Color>();
         (asked.cliff, asked.turf) = (colours[0], colours[1]);
         if (r.Take<KeptRound>() is { } kept) asked.kept = new List<KeptRound>(kept);
@@ -185,6 +189,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     static void Keep(string print, CliffsAsked asked, BrokenCliffs cliffs, bool[] noGrass, Handed[] kept) => WorkKept.Write(print, w =>
     {
         w.Write(asked.rock);
+        w.Write(asked.page?.name ?? "");
+        w.Write(asked.wet);
         w.Write(asked.seed);
         w.Put(new[] { asked.cliff, asked.turf });
         w.Put(asked.kept?.ToArray());
@@ -266,6 +272,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         Seat(plants.inland, rock, p => p.at, (p, at) => { p.at = at; return p; });
         Seat(plants.flora, rock, p => p.at, (p, at) => { p.at = at; return p; });
         if (rock is IslandCliffs broken) (plants.inland ??= new List<InlandPlants.Piece>()).AddRange(LedgePlants.On(broken.cliffs));
+        if (rock is DoorCliffs door) (plants.inland ??= new List<InlandPlants.Piece>()).AddRange(LedgePlants.On(door.rock));
         island.Of<PalmsStep.Made>().palms?.RemoveAll(p => rock.Changed(p.at.x, p.at.z));
         plants.fallen?.RemoveAll(f =>
         {
@@ -283,8 +290,23 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (planting == null || island.Of<Made>().rock is not { } rock) return;
         planting.pieces.RemoveAll(p => p.stem > 0f && rock.Changed(p.at.x, p.at.z));
         planting.shade.RemoveAll(s => rock.Changed(s.foot.x, s.foot.y));
-        Seat(planting.pieces, rock, p => p.at, (p, at) => { p.at = at; return p; });
+        Seat(planting.pieces, rock);
     }
+
+    public static void Seat(RaisedIsland island, List<PlantedPiece> low)
+    {
+        if (island.Of<Made>().rock is { } rock) Seat(low, rock);
+    }
+
+    const float BankWide = 0.9f;
+
+    static void Seat(List<PlantedPiece> pieces, IBrokenRock rock)
+    {
+        pieces.RemoveAll(p => PlantBanks.Is(p.kind) && BankGone(rock, p.at));
+        Seat(pieces, rock, p => p.at, (p, at) => { p.at = at; return p; });
+    }
+
+    static bool BankGone(IBrokenRock rock, Vector3 at) => rock.Changed(at.x - BankWide, at.z) || rock.Changed(at.x + BankWide, at.z) || rock.Changed(at.x, at.z - BankWide) || rock.Changed(at.x, at.z + BankWide);
 
     static void Seat<T>(List<T> things, IBrokenRock rock, System.Func<T, Vector3> of, System.Func<T, Vector3, T> to)
     {

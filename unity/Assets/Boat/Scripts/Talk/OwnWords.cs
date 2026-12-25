@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 
-// Which of somebody's own lines they say now (#1567), by plain rules and never a roll: only a line that fits the hour, the weather and what the crew has done; none twice in an evening; first something about what the crew did lately (one such line an evening from each), then the weather if it is any but fair, then the line longest unsaid, the few everybody knows coming round sooner; something said only once, only by somebody talked to on three days, and one such in a whole place an evening. One of home's or of the first landfall's own people has lines of their own; everybody else has their city's. After the great storm over home nobody says anything but what they have to say of it (Hushed). A line that fits nothing is not said, and then nothing is.
+// Which of somebody's own lines they say now (#1567), by plain rules and never a roll: only a line that fits the hour, the weather and what the crew has done; none twice in an evening; first something about what the crew did lately (one such line an evening from each, but a parcel of theirs always and before the rest), then the weather if it is any but fair, then the line longest unsaid, the few everybody knows coming round sooner; something said only once, only by somebody talked to on three days, and one such in a whole place an evening. One of home's or of the first landfall's own people has lines of their own; everybody else has their city's. After the great storm over home nobody of home says anything but what they have to say of it (Hushed). A line that fits nothing is not said, and then nothing is.
 public static class OwnWords
 {
     public const int FreshEvenings = 3, KnownAfterDays = 3, OftenSooner = 6;
@@ -43,10 +43,18 @@ public static class OwnWords
         int last = book.LastSaid(KeyOf(p, l));
         if (last == now.evening || l.once && last != SpokenBook.Never) return false;
         foreach (var d in l.done)
-            if (!book.Has(d) || !l.since && book.Since(d, now.evening) > FreshEvenings) return false;
-        if (l.done.Count > 0) return l.since || last < l.done.Max(book.DoneOn);
+            if (!book.Has(DeedAt(p, d)) || !l.since && book.Since(DeedAt(p, d), now.evening) > FreshEvenings) return false;
+        foreach (var d in l.never)
+            if (book.Has(DeedAt(p, d))) return false;
+        if (l.done.Count > 0) return l.since || last < DoneOn(l, p, book);
         return true;
     }
+
+    public static string DeedAt(Person p, string deed) => IsOfOne(deed) ? deed + "/" + KeyOf(p) : CrewWatched.At(p.town.cast, deed);
+
+    static bool IsOfOne(string deed) => System.Array.IndexOf(CrewWatched.OfOne, deed) >= 0;
+
+    static int DoneOn(SpokenLine l, Person p, SpokenBook book) => l.done.Max(d => book.DoneOn(DeedAt(p, d)));
 
     static string OnceOf(Person p) => "once/" + (p.town.cast ?? p.town.voice);
 
@@ -55,14 +63,16 @@ public static class OwnWords
     static bool Opens(Person p, SpokenWhen now, SpokenBook book) =>
         book.DaysTalked(KeyOf(p)) >= KnownAfterDays && book.LastSaid(OnceOf(p)) != now.evening && Seeded.Unit(p.town.seed, p.town.place * 131 + p.index, Salt, now.evening) < OnceShare;
 
-    public static bool Hushed(SpokenBook book) => book != null && book.Has(CrewWatched.Ruin);
+    public static bool Hushed(Person p, SpokenBook book) => p.town.cast == PeopleLines.Home && book != null && book.Has(DeedAt(p, CrewWatched.Ruin));
 
     public static SpokenLine Pick(Person p, SpokenWhen now, SpokenBook book)
     {
         var may = Of(p).Where(l => May(l, p, now, book)).ToList();
-        if (Hushed(book)) may.RemoveAll(l => !l.done.Contains(CrewWatched.Ruin));
-        else if (book.Has(CrewWatched.Swell) && may.Exists(l => l.done.Contains(CrewWatched.Swell))) may.RemoveAll(l => !l.done.Contains(CrewWatched.Swell));
+        if (Hushed(p, book)) may.RemoveAll(l => !l.done.Contains(CrewWatched.Ruin));
+        else if (book.Has(DeedAt(p, CrewWatched.Swell)) && may.Exists(l => l.done.Contains(CrewWatched.Swell))) may.RemoveAll(l => !l.done.Contains(CrewWatched.Swell));
         var done = may.Where(l => l.done.Count > 0).ToList();
+        var parcel = done.Where(l => l.done.Exists(IsOfOne)).ToList();
+        if (parcel.Count > 0) return First(parcel, p, now, book);
         if (done.Count > 0 && book.LastSaid(DeedOf(p)) != now.evening) return First(done, p, now, book);
         var rest = may.Where(l => l.done.Count == 0).ToList();
         if (Opens(p, now, book) && rest.Exists(l => l.once)) return First(rest.Where(l => l.once), p, now, book);
@@ -76,7 +86,7 @@ public static class OwnWords
     }
 
     static SpokenLine First(IEnumerable<SpokenLine> of, Person p, SpokenWhen now, SpokenBook book) =>
-        of.OrderBy(l => l.done.Count > 0 ? -l.done.Max(book.DoneOn) : 0)
+        of.OrderBy(l => l.done.Count > 0 ? -DoneOn(l, p, book) : 0)
             .ThenBy(l => Weight(l, p, book))
             .ThenBy(l => Seeded.Unit(p.town.seed, p.town.place * 131 + p.index, Salt + 1 + l.index, now.evening)).First();
 

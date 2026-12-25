@@ -400,7 +400,9 @@ public class ViewTaker : MonoBehaviour
         var sky = theSky.InScene;
         if (v.dayRuns != null && sky != null)
         {
-            sky.HourShift = Mathf.Repeat(Pace.Settings.ShiftBy(v.hour - Warmth.LocalHour(Pace.Settings.HourAt(from, 0f), w.eye.x), from, 0f, w.eye.x), Warmth.HoursADay);
+            sky.DayWaits = 0f;
+            float shift = Mathf.Repeat(Pace.Settings.ShiftBy(v.hour - Warmth.LocalHour(Pace.Settings.HourAt(from, 0f), w.eye.x), from, 0f, w.eye.x), Warmth.HoursADay);
+            sky.HourShift = FirstDayWaits.Loaded(Sky.FirstDayWaiting, shift, false);
             sky.dayByClock = true;
         }
         GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => from + frame * runs / ViewSpec.FilmRate);

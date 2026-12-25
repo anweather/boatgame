@@ -9,6 +9,7 @@ public sealed class NewVillagePlan
     public NewCamp camp;
     public IReadOnlyList<HomeHutPlace> places;
     public int works, tries;
+    public Vector2? seenFrom;
     public readonly List<string> leftOut = new(), faults = new();
 
     public SettlementPlan Settlement => NearVillage.Settlement(village, NewVillage.Key);
@@ -22,6 +23,7 @@ public static class NewVillage
     public const int MostTries = 60, Shed = HomeVillageData.Shed, Works = 6;
     public const float CampBanned = 4f, CampBannedCosts = 1000f;
     public const float ClimbsEasy = 0.35f, ClimbCosts = 12f;
+    public const float Nearer = 0.8f;
     public const float QuayLong = 24f, QuayHalfWide = 2f, HeadlandFrom = 60f, HeadlandTo = 520f, HeadlandSea = 90f;
     public const float PathEvery = 4f;
     public const int HeadlandOpen = 3;
@@ -235,7 +237,7 @@ public static class NewVillage
             Put(HomePieceKind.Landing, "the landing", landing + (site.middle - landing).normalized * 2f, new Vector2(1.5f, 1.5f), f, 0f);
             Near(HomePieceKind.Shelter, "the loom's shelter", -site.toSea * 9f, new Vector2(HomeVillageSite.ShelterHalfAcross + 0.4f, HomeVillageSite.ShelterHalfAlong + 0.4f), 0.8f, 3.4f);
             if (Has(HomePieceKind.Shelter, out var shelter)) Put(HomePieceKind.Loom, "the loom", shelter.at, new Vector2(0.9f, 0.5f), shelter.turn, 0.4f);
-            Near(HomePieceKind.AskBoard, "the ask board", site.toSea * 12f - site.Side * 4.5f, new Vector2(0.8f, 0.15f), 0.8f, 2f);
+            Near(HomePieceKind.AskBoard, "the ask board", site.toSea * 12f - site.Side * 8.5f, new Vector2(0.8f, 0.15f), 0.8f, 2f);
             Near(HomePieceKind.Stall, "the stall", site.toSea * 12.5f + site.Side * 5.5f, new Vector2(1.5f, 0.9f), 0.8f, 2.7f);
         }
 
@@ -264,7 +266,7 @@ public static class NewVillage
                 var h = huts[i];
                 if (i == HomeVillageData.Kept) h = new HomeHutPlace("the growers' hut", h.form, h.walls, 15f, 11f, 7f, 7f, 0f, h.trade, h.grown, h.old, h.children, h.who);
                 float round = Mathf.Max(h.wide, h.deep) * 0.5f + HomeVillage.Apron, turn = 0f;
-                var wish = site.At(h.u, h.v);
+                var wish = site.At(h.u * Nearer, h.v * Nearer);
                 bool found = false;
                 var at = Vector2.zero;
                 for (int loose = 0; loose < 3 && !found; loose++)

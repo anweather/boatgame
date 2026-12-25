@@ -48,6 +48,8 @@ public sealed class FarSightsDrawn
     {
         if (material == null || sight.kind == FarSightKind.None) return;
         if (sight.kind == FarSightKind.Smoke) left = 1f;
+        float day = FarSights.DayAt(FarFaces.HourAt?.Invoke(centre) ?? 12f);
+        if (FarSights.Idle(sight, day)) return;
         if (left <= 0f) return;
         if (FarFaces.StormAt != null) left *= FarSights.LeftByStorm(sight, FarFaces.StormAt(centre));
         if (left <= 0f) return;
@@ -60,7 +62,7 @@ public sealed class FarSightsDrawn
         if (GameClock.Reached(s.next) || s.next > GameClock.Time + EverySeconds * 2f)
         {
             s.next = GameClock.Time + EverySeconds;
-            FarSights.At(sight, GameClock.World, wind, FarSights.DayAt(FarFaces.HourAt?.Invoke(centre) ?? 12f), specks);
+            FarSights.At(sight, GameClock.World, wind, day, specks);
             Hand(s);
         }
         s.block.SetFloat(LeftId, left);

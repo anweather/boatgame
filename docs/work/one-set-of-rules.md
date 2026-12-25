@@ -42,19 +42,23 @@ The turner says the file and the line and changes nothing. It knows most of C# 9
 
 | Refused | Write |
 |---|---|
-| a record; .NET's own methods in other words (`ToString`, `Equals`); a name used again by a class built on another | a plain class; another name |
+| a record; a name used again by a class built on another; a kept property in place of another's | a plain class; another name; a method |
 | a generic whose empty value is told (`default`, a field, a new row) and that is given both numbers and things; a generic's own static for two kinds | one generic a kind |
-| `object`, `is SomeType`, `as`, `typeof`, reflection | the type itself, or an enum that says which |
-| `decimal`, a `checked` sum, sums of numbers that may be missing (`int? + 1`) | `float`, `int`, `long`; `is { } v` first |
-| Linq, but for `Any`, `Max`, `OrderBy`, `ThenBy`, `Take`, `ToList` on lists | a `foreach` |
-| a number written to a format (`{v:0.0}`), `float` as words | words are the caller's |
-| `T[,]`, `stackalloc`, `Span`, `async`, `yield`, `catch` | a plain array; nothing |
+| `object` asked what it is, a generic type asked for (`is List<int>`), `typeof` but for an enum's names, reflection | the type itself, or an enum that says which; `is`, `as` and a cast to one of the game's own classes or interfaces are known |
+| `decimal`, a `checked` sum | `float`, `int`, `long` |
+| the rarer of Linq (`GroupBy`, `Join`, `DefaultIfEmpty`), a `SortedSet` or `SortedDictionary` of one's own type or of words without `StringComparer.Ordinal` | a `foreach`; most of the rest is known, and is worked out only as it is walked, as in C# |
+| a number written to a format the reader's own way (`{v:0.0}`: a comma in some lands; `$"{v}"` of a `float` is let through and written the invariant way, so say `Invariant` there too), `double` as words with no format | `FormattableString.Invariant($"{v:0.0}")` or `v.ToString("0.0", CultureInfo.InvariantCulture)`: the same words in every land |
+| a `Span` of things with parts, or a slice of one (a `ReadOnlySpan` of either is known, but for a `foreach`), `async`, `catch` | a plain array; nothing |
 | a list or table compared or keyed by floats or by one's own type | keys of whole numbers, strings, or a pair of them |
 | files, `Resources`, `Debug`, the clock | the caller reads, and hands over what was read |
 
-Threads are not refused: `LowWork.For`, `LowWork.Run` and `Task.Run` do the work at once, a `lock` is walked through.
+Threads are not refused: `LowWork.For`, `LowWork.Run`, `Parallel.For` and `Task.Run` do the work at once, a `lock` is walked through.
 
-To teach it a new thing: `tools/walk-code/Turner/`, and a corner of it in `Same/Learnt.cs`.
+To teach it a new thing: `tools/walk-code/Turner/`, and a corner of it in `Same/Taught.cs`.
+
+**A file that ran there and no longer does** is an error of a branch's own lint, with the line that stops it
+(`tools/crossing/still.mjs`): some 5 s when a plain file changed, three quarters of a minute when something is refused that was not
+before. It asks no numbers; `node --test tools/crossing/*.test.mjs` does. Not in the commit hook, nor where there is no .NET 8.
 
 ## Which rules run there now
 
@@ -66,6 +70,7 @@ To teach it a new thing: `tools/walk-code/Turner/`, and a corner of it in `Same/
 | where words find room and keep it, a cloth too | `City/Game/WordsRoom.cs` | `words.js`, `cloth.js` |
 | one's own step among people, an arm's length | `World/SolidFolk.cs` | `manners.js` |
 | how a walker slows before somebody, how one who stands gives half a step | `World/FolkManners.cs` | `manners.js`, `life.js` |
+| what tells of the first squall; the oars by where one wants to go; the sail tucked up | `Sky/SquallSigns.cs`, `Play/OarsInHand.cs`, `Boats/SailShape.cs` | `sails.js` (`tools/walk-sail/make.mjs --rules`) |
 | where on their way somebody is | `People/WalkedLine.cs` | `life.js` |
 | one's own body, each way it goes: walking, running, the jump, the head's nod | `Play/OwnWalk.cs` | `body.js` |
 | slopes, steps, stairs, ledges, hauling out | `Play/TownStride.cs` | `body.js` |

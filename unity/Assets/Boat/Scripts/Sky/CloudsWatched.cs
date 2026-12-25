@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Watches how long the graphics card takes a picture while a machine draws the full clouds because of that card (CloudsChoice, SlowPictures, #1647): when it has stayed slow with the picture already as small as it may be drawn (PictureRungs.CloudsNext: the picture gives way first, PictureWatched, but on a card that does not say its time, whose picture is left alone) it goes over to the light clouds for this session, writes that nowhere, so that the next start tries the full ones again, and says so in the log. The first minute, a game in the background and a run whose frames are fixed are not counted.
+// Watches how long the graphics card takes a picture while a machine draws the full clouds because of that card (CloudsChoice, SlowPictures, #1647): when it has stayed slow with the picture already as small as it may be drawn (PictureRungs.CloudsNext: the picture gives way first, PictureWatched, but where nothing says whether it is the card that is slow, whose picture is left alone) it goes over to the light clouds for this session, writes that nowhere, so that the next start tries the full ones again, and says so in the log. The first minute, a game in the background and a run whose frames are fixed are not counted.
 public sealed class CloudsWatched : MonoBehaviour
 {
     public const float From = 60f;
@@ -35,8 +35,9 @@ public sealed class CloudsWatched : MonoBehaviour
             return;
         }
         FrameTimingManager.CaptureFrameTimings();
-        float card = FrameTimingManager.GetLatestTimings(1, timing) > 0 ? (float)timing[0].gpuFrameTime * 0.001f : 0f;
-        if (card > 0f && !PictureSmallest)
+        bool told = FrameTimingManager.GetLatestTimings(1, timing) > 0;
+        float card = told ? (float)timing[0].gpuFrameTime * 0.001f : 0f, processor = told ? (float)(timing[0].cpuMainThreadFrameTime - timing[0].cpuMainThreadPresentWaitTime) * 0.001f : 0f;
+        if (PictureStepped.TheCards(GameClock.FrameTookSeconds, card, processor) > 0f && !PictureSmallest)
         {
             pictures.Forget();
             return;

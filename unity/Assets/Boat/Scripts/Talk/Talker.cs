@@ -49,6 +49,7 @@ public sealed class Talker
     public StreetGraph graph;
     public string reason, whose;
     public ShoreTold shore;
+    public int cloth;
     public TalkMemory memory = new();
     public TalkMood mood = TalkMood.Free;
     public bool mayCall = true, fromTheHand;
@@ -69,8 +70,8 @@ public sealed class Talker
     double lastCall = double.NegativeInfinity, lastWarning = double.NegativeInfinity, lastAsk = double.NegativeInfinity, lastReason = double.NegativeInfinity;
     double heldAt, busyUntil = double.NegativeInfinity;
     int linesSaid, ownSaid;
+    readonly HashSet<(int hearer, int number)> shoresTold = new(), clothsTold = new();
     bool saidAll, hailed, owesFirst;
-    readonly HashSet<(int hearer, int number)> shoresTold = new();
     readonly HashSet<int> told = new(), handsOut = new(), wavesHeld = new();
 
     public Talker(Person who, Vector2 at)
@@ -184,7 +185,7 @@ public sealed class Talker
                     tokenOut = false;
                     out_.Add(Say(Speech.Refused(who, now, s), talkingTo, now, hearers, s));
                 }
-                else if (h != null && (talkerWaved || Fresh(talkingTo, TalkKind.LeaveTaking, now, s))) out_.Add(Say(OwnWords.Hushed(book) ? Speech.Nod(who, now, s) : Speech.LeaveTaking(who, now, s), talkingTo, now, hearers, s));
+                else if (h != null && (talkerWaved || Fresh(talkingTo, TalkKind.LeaveTaking, now, s))) out_.Add(Say(OwnWords.Hushed(who, book) ? Speech.Nod(who, now, s) : Speech.LeaveTaking(who, now, s), talkingTo, now, hearers, s));
                 talkingTo = -1;
                 if (talkerWaved) return out_;
             }
@@ -197,7 +198,7 @@ public sealed class Talker
             double day = s.Day(now);
             bool greeted = greetedDay.TryGetValue(waver.id, out var d) && d == day;
             greetedDay[waver.id] = day;
-            out_.Add(Say(greeted || OwnWords.Hushed(book) ? Speech.Nod(who, now, s) : Speech.Greeting(who, now, s), waver.id, now, hearers, s));
+            out_.Add(Say(greeted || OwnWords.Hushed(who, book) ? Speech.Nod(who, now, s) : Speech.Greeting(who, now, s), waver.id, now, hearers, s));
             return out_;
         }
 
@@ -290,7 +291,7 @@ public sealed class Talker
             out_.Add(Say(Speech.Nod(who, now, s), looker.id, now, hearers, s));
             return out_;
         }
-        if (mayCall && !OwnWords.Hushed(book) && !string.IsNullOrEmpty(reason) && now - lastReason >= s.reasonEverySeconds)
+        if (mayCall && !OwnWords.Hushed(who, book) && !string.IsNullOrEmpty(reason) && now - lastReason >= s.reasonEverySeconds)
         {
             Hearer passing = null;
             foreach (var h in hearers)
@@ -333,9 +334,10 @@ public sealed class Talker
         if (Offering && !tokenOut && Fresh(h.id, TalkKind.Ask, now, s)) return Speech.Ask(who, ask, now, s);
         if (news != null && Fresh(h.id, TalkKind.Heard, now, s)) return Speech.Heard(who, news, now, s);
         if (!string.IsNullOrEmpty(whose) && memory.Fresh(h.id, whose, now, s)) return Speech.Whose(who, whose, now, s);
+        if (cloth != KnownHere.NoCloth && clothsTold.Add((h.id, cloth))) return Speech.Cloth(who, cloth, now, s);
         if (shore != null && shoresTold.Add((h.id, shore.number))) return Speech.Shore(who, shore, now, s);
         if (OwnLine(now, s) is { } own) return own;
-        if (OwnWords.Hushed(book)) return null;
+        if (OwnWords.Hushed(who, book)) return null;
         if (!told.Contains(h.id))
         {
             told.Add(h.id);

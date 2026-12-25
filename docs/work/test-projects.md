@@ -90,6 +90,7 @@ purpose, and now runs in an integration project.
 | **Integration.Islands** | | 14 | the islands' plan with the sky, the sea, the far view, the look, the land and the player: `ForestIslandTests`, `InlandPlantTests`, `StrewnTests`, `MadeIslandsOutlineSeenTests`, `MadeLookTests` |
 | **Integration.Sailing** | | 13 | the core's boats sailed on the sky's sea: `CrossingSeaTests`, `QuickRunTests`, `StormSeaRaftTests` |
 | **Integration.Save** | | 11 | the whole game saved and loaded: `SaveGameTests` |
+| **Integration.Voyage** | | 20 | the whole voyage played by the rules of every module the story stands on: `PlayedVoyageTests` (`docs/design/studies/the-voyage-played/README.md`) |
 | **Integration.Free** | | 5 | the far view, the sky and the sea on their faces alone, without the islands' plan (R40): `FreeOfThePlanTests` |
 
 **Where each extra of the three widest came from** (T138's table, read file by file):

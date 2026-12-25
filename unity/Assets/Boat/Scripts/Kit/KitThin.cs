@@ -316,6 +316,8 @@ public sealed class KitThin
 
     public bool Crowned { get; }
 
+    public bool Afar { get; set; }
+
     public KitThin(KitRecipe r, bool plain, Func<Vector3, float> ground = null, KitLeaf.Drawn leaves = KitLeaf.Drawn.Open, Func<string, string> as_ = null)
     {
         this.as_ = as_;

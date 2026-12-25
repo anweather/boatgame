@@ -4,11 +4,11 @@ using UnityEngine;
 // The terraced cone (C31, its own recipes C36; the design's A.2): dressed ropy-lava walls with clinker corners below, light pumice storeys above, ohia beams, flat roofs walked on behind lava parapets, tree-fern rafters and pioneer-fern awnings. Its building types each a recipe of its own: the terrace house with its red ohia in a lava trough and the fern hut of clinker under a fern lean-to; the fire temple's stepped platform and court; the black-sand slip, the yard that holds the ship on lava keel blocks and ohia shores with its fern shed, its stacks, its steam box and its sheer legs; the forge vaulted into the terrace face, the bath house, the plume watchtower, the obsidian works' walled yard and kiln, the pumice store's drying loft, the fish landing's staging; the shops (the knapper's open front and stall, the sulphur seller raised on its vault, the bakery behind its dome oven, the fishmonger's open hall, the inn with its stair to the roof walk); the ash field behind its stair-street gate; the obsidian market, the stair street and its gate; and its furniture, lava benches, pumice beds under fern, lava tables, ohia chests, pumice oil lamps, the lava oven, the knappers' stalls, an anvil, a quench tub, a goat's tether stone, and its signs: a thing hung from an ohia bracket over a board whose letters are burnt in with a hot iron.
 public static class ConeKit
 {
-    const string Id = "cone";
-    const string Lava = "cone.lava", Clinker = "cone.clinker", Pumice = "cone.pumice", Ohia = "cone.ohia", TreeFern = "cone.treefern", Fern = "cone.fern", Sulphur = "cone.sulphur", Obsidian = "cone.obsidian";
+    internal const string Id = "cone";
+    internal const string Lava = "cone.lava", Clinker = "cone.clinker", Pumice = "cone.pumice", Ohia = "cone.ohia", TreeFern = "cone.treefern", Fern = "cone.fern", Sulphur = "cone.sulphur", Obsidian = "cone.obsidian";
     const float Thick = 0.5f, Inset = 0.3f;
 
-    public static readonly KitCity City = new KitCity(Id, "cone", "calderatown", "the terraced cone", "letters burnt into an ohia board with a hot iron",
+    public static readonly KitCity City = ConeStreetKit.Filled(new KitCity(Id, "cone", "calderatown", "the terraced cone", "letters burnt into an ohia board with a hot iron",
         new[]
         {
             new KitType("terrace house", BuildingRole.House, false, 6f, 10f, House, "a lava floor and a pumice floor backed into the terrace, a flat roof walked on, a red ohia in a lava trough at the door") { floors = 2 },
@@ -52,7 +52,7 @@ public static class ConeKit
                 "in the fire temple's court and at the end of every terrace", "look up at it: the streamer points where the ash will fall, the warning before a fall; a hand on its rope turns the yard to read a gust"),
             KitType.Piece("", "steam cooker", 1.4f, 1f, SteamCooker, "a clinker ring round a steaming vent with a lava lid on an ohia lever: food is cooked in the cone's own steam",
                 "in the bath house's court and on the terraces where a vent breaks through", "push the lever down with one hand to lift the lid, lower a bundle of food in with the other, let the lid fall"),
-        });
+        }));
 
     static void House(KitRecipe r)
     {

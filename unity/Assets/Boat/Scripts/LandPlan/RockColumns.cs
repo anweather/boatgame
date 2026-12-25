@@ -1,8 +1,8 @@
-// The basalt of the Evening Door as lines through the stone (#1660), after Akun Island, Fingal's Cave and Staffa's south face: slender columns, five and six sided, side by side. Four sets of them, each with lines of its own: a leg's stand and spread towards the water like a fan, the vault's turn about the arch's shoulders and point at whoever sails under, the coast's go on from the legs all round the ring in bays, each with its own lean and its own top, parted by faults, and over all lies a mass of thin stone in clumps that lie every way. Says of any place which set, which column of it and how far from its middle; what is broken off is DoorBody's. Shaders/RockColumns.hlsl paints from the same sums, number for number (RockColumnsTests holds them together).
+// The basalt of the Evening Door as lines through the stone (#1660), after Akun Island, Fingal's Cave and Staffa's south face, flow by flow (LavaFlows): slender columns, five and six sided, side by side. Three sets of them: the arch's legs stand upright and spread a little towards the water; each flow's columns stand on its red soil, in bays, each with a lean of its own, parted by faults; and over them its mass of thin crooked stone lies in sheaves that turn every way. Says of any place which set, which column of it and how far from its middle; what is broken off is DoorBody's. Shaders/RockColumns.hlsl paints from the same sums, number for number (RockColumnsTests holds them together).
 using System;
 using UnityEngine;
 
-public enum ColumnSet { Leg, Vault, Tangle, Coast }
+public enum ColumnSet { Leg, Tangle, Coast }
 
 public readonly struct RockColumn
 {
@@ -42,7 +42,7 @@ public readonly struct ColumnFrame
 
 public static class RockColumns
 {
-    public const float North = -10f, Wide = 1.16f, ThinWide = 0.95f, Uneven = 0.8f, Row = 0.866f, Clump = 8f, BayWide = 54f;
+    public const float North = -10f, Wide = 1.16f, ThinWide = 0.95f, Uneven = 0.52f, Row = 0.866f, Clump = 8f, BayWide = 54f;
 
     public static uint Hash(int i, int j, int k)
     {
@@ -62,16 +62,6 @@ public static class RockColumns
     public static float High(uint h) => (h >> 12 & 4095u) / 4096f;
 
     static Vector3 Swayed(Vector3 p) => new(p.x + 0.35f * Mathf.Sin(p.y / 11f + p.z / 29f), p.y, p.z + 0.35f * Mathf.Sin(p.y / 13f + p.x / 17f));
-
-    public static float LegTop(float x, float z) => (z > 0f ? 57f : 46f) + 5f * Mathf.Sin(x / 21f + z / 17f + 0.7f) + 2.5f * Mathf.Sin(z / 7.3f - x / 9f + 2f);
-
-    static float Turned(Vector3 p)
-    {
-        float off = 1.9f * (p.z - Mathf.Clamp(p.z, -14f, 12f)), up = p.y - 40f;
-        return Mathf.Sqrt(off * off + up * up);
-    }
-
-    static float VaultTo(Vector3 p) => 65f + 5f * Mathf.Sin(p.x / 8.3f + p.z / 11f) + 4f * Mathf.Sin(p.z / 6.1f - p.x / 15f + 1f);
 
     public static float Tongue(Vector3 p)
     {
@@ -108,12 +98,11 @@ public static class RockColumns
         return own * 0x9E3779B1u ^ own >> 13;
     }
 
-    public static float BayTop(Vector3 p, uint own, Vector2 middle) => 28f + 44f * Low(own) + 0.3f * (High(own) - 0.5f) * (p.x - middle.x + p.z - middle.y) + 5f * Mathf.Sin(p.x / 23f + p.z / 19f) + 2.5f * Mathf.Sin(p.z / 7.3f - p.x / 9f + 2f);
-
-    static ColumnFrame Coasted(uint own, Vector2 middle)
+    static ColumnFrame Coasted(uint own, Vector2 middle, int flow)
     {
-        float turn = 6.2832f * Low(own * 0x85EBCA77u), lean = 0.4f * High(own * 0x85EBCA77u);
-        float fan = 0.5f * Mathf.Clamp01((230f - Mathf.Abs(middle.y)) / 90f) * Mathf.Clamp01((-170f - middle.x) / 40f);
+        own = own * 0x9E3779B1u + (uint)flow * 0x27D4EB2Fu;
+        float turn = 6.2832f * Low(own * 0x85EBCA77u), lean = (flow < 2 ? 0.17f : 0.09f) * High(own * 0x85EBCA77u);
+        float fan = (flow < 2 ? 0.08f : 0f) * Mathf.Clamp01((230f - Mathf.Abs(middle.y)) / 90f) * Mathf.Clamp01((-170f - middle.x) / 40f);
         var along = new Vector3(lean * Mathf.Cos(turn), 1f, lean * Mathf.Sin(turn) - (middle.y > 0f ? fan : -fan)).normalized;
         var across = new Vector3(along.y, -along.x, 0f).normalized;
         return new ColumnFrame(ColumnSet.Coast, (int)(own >> 8 & 0xffffu), 1f, Vector3.zero, across, along, Vector3.Cross(across, along));
@@ -143,22 +132,20 @@ public static class RockColumns
         return new ColumnFrame(ColumnSet.Tangle, (int)(own >> 8 & 0xffffu), 1f, Vector3.zero, new Vector3(d0, -c0 * b, -c0 * a), new Vector3(c0, d0 * b, d0 * a), new Vector3(0f, -a, b));
     }
 
+    public static FlowHere FlowAt(Vector3 p) => LavaFlows.At(p, Tongue(p));
+
     public static ColumnFrame FrameAt(Vector3 world)
     {
         var p = new Vector3(world.x, world.y, world.z - North);
-        float tongue = Tongue(p);
-        if (!AtArch(p))
-        {
-            uint own = Bay(p, out var middle, out _);
-            return p.y < BayTop(p, own, middle) + tongue ? Coasted(own, middle) : Tangled(p);
-        }
-        var set = p.y < LegTop(p.x, p.z) + tongue ? ColumnSet.Leg : Turned(p) < VaultTo(p) + 1.7f * tongue ? ColumnSet.Vault : ColumnSet.Tangle;
-        return set == ColumnSet.Tangle ? Tangled(p) : new ColumnFrame(set, 0, p.z < 0f ? -1f : 1f, Vector3.zero, Vector3.right, Vector3.up, Vector3.forward);
+        var flow = FlowAt(p);
+        if (flow.up > flow.columns) return Tangled(p);
+        if (flow.flow < 2 && AtArch(p)) return new ColumnFrame(ColumnSet.Leg, 0, p.z < 0f ? -1f : 1f, Vector3.zero, Vector3.right, Vector3.up, Vector3.forward);
+        return Coasted(Bay(p, out var middle, out _), middle, flow.flow);
     }
 
-    static float Fanned(float side) => side > 0f ? 0.0075f : 0.0055f;
+    static float Fanned(float side) => side > 0f ? 0.0014f : 0.0011f;
 
-    static float Leant(float side) => side > 0f ? 0.24f : 0.3f;
+    static float Leant(float side) => side > 0f ? 0.05f : 0.06f;
 
     public static Vector3 Laid(in ColumnFrame f, Vector3 world)
     {
@@ -166,13 +153,8 @@ public static class RockColumns
         if (f.set == ColumnSet.Tangle) return new Vector3(Vector3.Dot(p, f.across), Vector3.Dot(p, f.along), Vector3.Dot(p, f.aside));
         p = Swayed(p);
         if (f.set == ColumnSet.Coast) return new Vector3(Vector3.Dot(p, f.across), Vector3.Dot(p, f.along), Vector3.Dot(p, f.aside));
-        if (f.set == ColumnSet.Leg)
-        {
-            float down = 45f - p.y, spread = Fanned(f.side);
-            return new Vector3(p.x, p.y, f.side * (f.side * p.z - down * (Leant(f.side) - 41f * spread)) / (1f + spread * down));
-        }
-        float c = Mathf.Clamp(p.z, -14f, 12f), off = p.z - c, up = p.y - 40f;
-        return new Vector3(p.x, Mathf.Sqrt(off * off + up * up), c + 40f * Mathf.Atan2(off, up));
+        float down = 45f - p.y, spread = Fanned(f.side);
+        return new Vector3(p.x, p.y, f.side * (f.side * p.z - down * (Leant(f.side) - 41f * spread)) / (1f + spread * down));
     }
 
     public static Vector3 Back(in ColumnFrame f, Vector3 q)
@@ -180,15 +162,10 @@ public static class RockColumns
         if (f.set == ColumnSet.Tangle) return f.across * q.x + f.along * q.y + f.aside * q.z + Vector3.forward * North;
         Vector3 to;
         if (f.set == ColumnSet.Coast) to = f.across * q.x + f.along * q.y + f.aside * q.z;
-        else if (f.set == ColumnSet.Leg)
+        else
         {
             float down = 45f - q.y, spread = Fanned(f.side);
             to = new Vector3(q.x, q.y, f.side * (f.side * q.z * (1f + spread * down) + down * (Leant(f.side) - 41f * spread)));
-        }
-        else
-        {
-            float c = Mathf.Clamp(q.z, -14f, 12f), a = (q.z - c) / 40f;
-            to = new Vector3(q.x, 40f + q.y * Mathf.Cos(a), c + q.y * Mathf.Sin(a));
         }
         var p = to;
         for (int k = 0; k < 4; k++) p += to - Swayed(p);

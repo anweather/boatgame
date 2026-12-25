@@ -225,7 +225,7 @@ public static class RookeryParts
             float up = lump * ends * Mathf.Sin(Mathf.PI * Mathf.Pow(v, 0.62f) * 0.62f) * (0.8f + 0.45f * U(seed + i, j, 8831));
             return new Vector3(x + (j > 0 ? 0.1f * (U(seed + i, j, 8832) - 0.5f) : 0f), y + up, Mathf.Lerp(front.z, Mathf.Max(front.z + 0.5f, backTo), v) - 0.05f * U(seed + i, 7, 8833));
         }
-        string Of(int i, int j) => U(seed + i / 2, j, 8834) < 0.34f ? Straw : Turf;
+        string Of(int i, int j) => j == 0 ? Straw : Turf;
         for (int i = 0; i < across; i++)
             for (int j = 0; j < down; j++)
             {

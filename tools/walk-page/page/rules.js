@@ -3,6 +3,7 @@ const $f=Math.fround;
 const $throw=(what)=>{throw new Error(what);};
 const $i=(v)=>((v=Math.trunc(v))>=-2147483648&&v<=2147483647?v|0:-2147483648);
 const $rem=(a,b)=>(b===0?$throw('DivideByZeroException'):(a % b)|0);
+const $round=(v)=>{const r=Math.round(v);return Math.abs(v % 1)===0.5&&r % 2 !==0?r - 1:r;};
 const $at=(a,i)=>(i>=0&&i<a.length?a[i]:$throw('ArgumentOutOfRangeException'));
 const $put=(a,i,v)=>(i>=0&&i<a.length?(a[i]=v):$throw('ArgumentOutOfRangeException'));
 const $made=(n,one)=>{const a=new Array(n);for(let i=0;i<n;i++)a[i]=one();return a;};
@@ -17,21 +18,24 @@ const $lower=(s)=>(/^[\0-\x7f]*$/.test(s)?s.toLowerCase():$text($chars(s).map($l
 const $removeAt=(a,i)=>{if(!(i>=0&&i<a.length))$throw('ArgumentOutOfRangeException');a.splice(i,1);};
 const $l=(v)=>BigInt.asIntN(64,v);
 const $dl=(v)=>(v>=-9223372036854775808&&v<9223372036854775808?BigInt(Math.trunc(v)):-9223372036854775808n);
+const $lf=(v)=>$f(Number(v>-9007199254740992n&&v<9007199254740992n?v:((v>>11n)|(v&2047n?1n:0n))<<11n));
+const $ldiv=(a,b,rest)=>(b===0n?$throw('DivideByZeroException'):b===-1n&&a===-9223372036854775808n?$throw('OverflowException'):rest?a % b:a / b);
 const $back=(a,n,reads)=>reads(a,a.length - n);
 const $lends=(a,i,field)=>(field||(i>=0&&i<a.length)?{get v(){return a[i];},set v(q){a[i]=q;}}:$throw('IndexOutOfRangeException'));
-const $trim=(s,all)=>{
-const out=(c)=>(all?.length?all.includes(c):(c>=9&&c<=13)||c===32||c===133||c===160||c===5760||(c>=8192&&c<=8202)||c===8232||c===8233||c===8239||c===8287||c===12288);
+const $blank=(c)=>(c>=9&&c<=13)||c===32||c===133||c===160||c===5760||(c>=8192&&c<=8202)||c===8232||c===8233||c===8239||c===8287||c===12288;
+const $trim=(s,all,before=true,after=true)=>{
+const out=(c)=>(all?.length?all.includes(c):$blank(c));
 let from=0,to=s.length;
-while(from<to&&out(s.charCodeAt(from)))from++;
-while(to>from&&out(s.charCodeAt(to - 1)))to--;
+while(before&&from<to&&out(s.charCodeAt(from)))from++;
+while(after&&to>from&&out(s.charCodeAt(to - 1)))to--;
 return s.slice(from,to);
 };
 const $within=(a,from,n)=>(from<0||n<0||from + n>a.length?$throw('ArgumentException'):null);
 const $sized=(a,n,none,shares)=>$made(n,none).map((v,i)=>(a&&i<a.length?(shares?$copy(a[i]):a[i]):v));
 const $less=(a,b)=>(a<b?-1:a>b?1:a===b?0:a !==a?(b !==b?0:-1):1);
-const $list=(a)=>a.$sorted?.()??a;
-const $most=(a,by)=>{if(!a.length)$throw('InvalidOperationException');let most=by(a[0]);for(let i=1;i<a.length;i++){const v=by(a[i]);if($less(v,most)>0)most=v;}return most;};
-const $order=(from,by,way)=>({from,by:[[by,way]],$sorted(){return $list(this.from).map((v)=>[v,...this.by.map(([k])=>k(v))]).sort((a,b)=>{for(let i=0;i<this.by.length;i++){const l=$less(a[i + 1],b[i + 1]);if(l)return l*this.by[i][1];}return 0;}).map((v)=>v[0]);}});
+const $list=(a)=>(Array.isArray(a)?a:a.$sorted?a.$sorted():[...$each(a)]);
+const $most=(a,by,way=1)=>{if(!a.length)$throw('InvalidOperationException');let most=by(a[0]);for(let i=1;i<a.length;i++){const v=by(a[i]);if($less(v,most)*way>0)most=v;}return most;};
+const $order=(from,by,way)=>({*[Symbol.iterator](){yield*this.$sorted();},from,by:[[by,way]],$sorted(){return $list(this.from).map((v)=>[v,...this.by.map(([k])=>k(v))]).sort((a,b)=>{for(let i=0;i<this.by.length;i++){const l=$less(a[i + 1],b[i + 1]);if(l)return l*this.by[i][1];}return 0;}).map((v)=>v[0]);}});
 const $then=(o,by,way)=>({...o,by:[...o.by,[by,way]]});
 const $sorts=(a,less,items=null,from=0,n=a.length)=>{
 $within(a,from,n);
@@ -106,10 +110,10 @@ get(k){const i=this.where.get(k??$throw('ArgumentNullException'));return i===und
 read(k,box,none){const i=this.where.get(k??$throw('ArgumentNullException'));box.v=i===undefined?none:this.kept[i].Value;return i !==undefined;}
 set(k,Value){
 const was=this.where.get(k??$throw('ArgumentNullException'));
-if(was !==undefined)return void(this.kept[was]={Key:k,Value});
+if(was !==undefined)return(this.kept[was]={Key:k,Value}).Value;
 const i=this.free.length?this.free.pop():this.kept.length;
 this.where.set(k,i);
-this.kept[i]={Key:k,Value};
+return(this.kept[i]={Key:k,Value}).Value;
 }
 add(k,v){if(this.has(k))$throw('ArgumentException');this.set(k,v);}
 joins(k){if(this.has(k))return false;this.set(k,true);return true;}
@@ -122,10 +126,23 @@ this.free.push(i);
 return true;
 }
 clear(){this.where.clear();this.kept=[];this.free=[];}
-*[Symbol.iterator](){for(const e of this.kept)if(e)yield e;}
-*values(){for(const e of this.kept)if(e)yield e.Value;}
-*keys(){for(const e of this.kept)if(e)yield e.Key;}
+*$pairs(){for(const e of this.kept)if(e)yield e;}
+[Symbol.iterator](){return this.$pairs();}
+values(){return new $Side(this,'Value');}
+keys(){return new $Side(this,'Key');}
 }
+class $Side{
+constructor(of,side){this.of=of;this.side=side;}
+get size(){return this.of.size;}
+*[Symbol.iterator](){for(const e of this.of.$pairs())yield e[this.side];}
+}
+class $Set extends $Table{
+[Symbol.iterator](){return this.keys()[Symbol.iterator]();}
+}
+const $each=(a)=>(typeof a==='string'?$chars(a):a);
+const $seq=(walk)=>({[Symbol.iterator]:walk});
+const $part=(a,from,n=Infinity)=>$seq(function*(){let i=0;if(n>0)for(const v of $each(a)){if(i++>=from)yield v;if(i>=Math.max(from,0)+ n)return;}});
+const $any=(a,is)=>{for(const v of $each(a))if(is(v))return true;return false;};
 class _0{
 constructor(){this.diveKeepsLook=1;this.diveOut=3.5999999046325684;this.diveUp=3.0999999046325684;this.divesLookingDown=15;this.floatsUpBy=0.699999988079071;this.haulsOntoHullIn=5;this.haulsOntoRaftIn=2.5;this.haulsOutAfter=0.25;this.headAboveWater=0.1599999964237213;this.headBobs=0.02500000037252903;this.headBobsRound=1;this.hoistsUp=1.149999976158142;this.jumpEarlyBy=0.15000000596046448;this.jumpHangs=0.7799999713897705;this.jumpHigh=0.949999988079071;this.jumpLateBy=0.15000000596046448;this.keepsToGround=0.20000000298023224;this.ladderDownTimesAsFast=1.25;this.ladderPullsAtEachRung=0.3499999940395355;this.ladderUp=1.100000023841858;this.ladderUpLaden=0.6000000238418579;this.landingDips=0.4000000059604645;this.liesBackIn=0.20000000298023224;this.posesIn=0.30000001192092896;this.ropeLadderPace=0.800000011920929;this.runTimesAsFast=2.0999999046325684;this.slidesByStepsAt=0.9800000190734863;this.startsIn=0.30000001192092896;this.steersInAir=4;this.stepLong=0.550000011920929;this.stepLongerByPace=0.25;this.stepUp=0.46000000834465027;this.stepsEaseIn=0.11999999731779099;this.stopsIn=0.20000000298023224;this.swimHardTimesAsFast=1.350000023841858;this.swimPace=1.2000000476837158;this.turnsRoundIn=0.30000001192092896;this.walkPace=2.5999999046325684;this.waterEasesIn=0.18000000715255737;this.waterStops=2.5999999046325684;}
 }
@@ -133,256 +150,387 @@ class _1{
 constructor(){this.breathLasts=30;this.deckPace=1.5;this.diveKeepsLook=0;this.diveOut=3.5999999046325684;this.diveUp=3.0999999046325684;this.divesDeepest=25;this.divesLookingDown=0;this.eyesHigh=1.600000023841858;this.eyesHighAboard=1;this.fallsAtMost=14;this.fallsBy=9.8100004196167;this.floatsUpBy=0.30000001192092896;this.haulsOntoHullIn=5;this.haulsOntoRaftIn=2.5;this.haulsOutAfter=0.25;this.haulsOutHigh=1.899999976158142;this.headAboveWater=0.1599999964237213;this.headBobs=0.019999999552965164;this.headBobsRound=0;this.hoistsUp=0;this.jumpEarlyBy=0;this.jumpLateBy=0;this.jumpSpeed=4.400000095367432;this.jumpsOffPace=2.5999999046325684;this.keepsToGround=0;this.landingDips=0;this.liesBackIn=0;this.posesIn=0.30000001192092896;this.ropeLadderPace=0.699999988079071;this.runLadenShare=0.800000011920929;this.runTimesAsFast=1.75;this.scrambleUp=0.44999998807907104;this.slidesAtMost=3.5;this.slidesBy=9;this.slidesByStepsAt=0.8999999761581421;this.slipsInHull=0.5;this.slipsOnRaft=0.3400000035762787;this.startsIn=0;this.steersInAir=0;this.stepDown=0.3799999952316284;this.stepLong=0;this.stepLongerByPace=0;this.stepUp=0.36000001430511475;this.stepsEaseIn=0.09000000357627869;this.stepsOver=0.41999998688697815;this.stopsIn=0;this.swimCalm=0.5;this.swimHardTimesAsFast=1.350000023841858;this.swimMargin=0.20000000298023224;this.swimPace=1.2000000476837158;this.swimsDownAgainst=0.30000001192092896;this.swimsFromDeep=1.25;this.tippedOffFrom=0.800000011920929;this.turnsRoundIn=0;this.wadePace=1.2000000476837158;this.walkPace=3.200000047683716;this.waterCarries=0.6000000238418579;this.waterEasesIn=0;this.waterSettlesIn=2.5;this.waterStops=2.5999999046325684;}
 }
 class _2{
-constructor(){this.askedJump=1000;this.at=new _y();this.backBy=0;this.bodyYaw=0;this.breath=1;this.climbedTo=0;this.dip=0;this.dipSpeed=0;this.diveLook=0;this.diveSpeed=new _y();this.diveWet=false;this.diving=false;this.eyeWas=0;this.eyesOff=0;this.feet=new _y();this.floatAt=0;this.fly=new _y();this.footfall=0;this.haul=0;this.inAir=false;this.jumpTop=0;this.jumpedFrom=new _y();this.leapt=false;this.lowered=0;this.moving=0;this.offGround=0;this.onEdge=false;this.pace=new _y();this.pitch=0;this.pose=0;this.restLowered=0;this.restingAt=(-1);this.rise=0;this.settledWater=0;this.stagger=new _y();this.staggeredAt=(-Infinity);this.stroke=0;this.swimming=false;this.tilts=0;this.under=0;this.yaw=0;}
+constructor(){this.askedJump=1000;this.at=new _13();this.backBy=0;this.bodyYaw=0;this.breath=1;this.climbedTo=0;this.dip=0;this.dipSpeed=0;this.diveLook=0;this.diveSpeed=new _13();this.diveWet=false;this.diving=false;this.eyeWas=0;this.eyesOff=0;this.feet=new _13();this.floatAt=0;this.fly=new _13();this.footfall=0;this.haul=0;this.inAir=false;this.jumpTop=0;this.jumpedFrom=new _13();this.leapt=false;this.lowered=0;this.moving=0;this.offGround=0;this.onEdge=false;this.pace=new _13();this.pitch=0;this.pose=0;this.restLowered=0;this.restingAt=(-1);this.rise=0;this.settledWater=0;this.stagger=new _13();this.staggeredAt=(-Infinity);this.stroke=0;this.swimming=false;this.tilts=0;this.under=0;this.yaw=0;}
 }
 class _3{
-constructor(){this.afterNumber=0;this.before=0.10000000149011612;this.fall=(-1);this.lead=0;this.leadGap=0;this.loud=0.5;this.question=1;this.second=1;this.sentenceGap=0.800000011920929;this.spread=0.10000000149011612;this.stress="first";this.syllable=0.20000000298023224;this.wordGap=0.05999999865889549;}
+constructor(){this.before=new $Table();this.loads=[];this.now=new $Table();}
+Begin(){{(this.loads.length=0);
+this.now.clear();
+}
+}
+End(){let $1;{this.before.clear();
+for(let $it of this.now){let a,b;$1=$it;(a=$1.Key);(b=$1.Value);{this.before.set(a,b);
+}}
+}
+}
+Take(c,a,d,e){let $1,$2,$3,$4,$5,$6,$7,$8,$9;{let f,g,b;if(!($3=c.Over(d,($1={v:null}),($2={v:null})),(f=$1.v),(g=$2.v),$3)){return;
+}let h=$f(d.y - c.Place_Single_Single_Single(f,g,0).y);
+let i=($5=this.before.read(a,($4={v:null}),new _4()),(b=$4.v),$5);
+let j=(((i&&(b.high>0.44999998807907104))&&(h<=0.3499999940395355))?0.10000000149011612:(i?($6=$f(b.landed - e),((0>$6)?0:$6)):0));
+let k=((h>0.3499999940395355)?($7=(i?b.high:0),((h>$7)?h:$7)):h);
+this.now.set(a,($8=new _4(),($8.side=g),($8.high=k),($8.landed=j),$8));
+if(((h>0.3499999940395355)||(h<(-0.3499999940395355)))){return;
+}let l=((i&&(e>9.999999747378752E-05))?_53($f($f(g - b.side)/ e),(-2),2):0);
+this.loads.push(($9=new _5(),($9.along=f),($9.side=g),($9.sideways=l),($9.lands=(j>0)),$9));
+}
+}
 }
 class _4{
-constructor(){this.before=new _y();this.faces=new _y();this.foot=new _y();this.head=new _y();this.past=new _y();this.wide=0;}
-$copy(){const o=new _4();o.before=$copy(this.before);o.faces=$copy(this.faces);o.foot=$copy(this.foot);o.head=$copy(this.head);o.past=$copy(this.past);o.wide=this.wide;return o;}
-$set(o){this.before=$copy(o.before);this.faces=$copy(o.faces);this.foot=$copy(o.foot);this.head=$copy(o.head);this.past=$copy(o.past);this.wide=o.wide;}
-get Along(){{return _5y(this.head,this.foot).normalized;
-}
-}
-$new(a,b,c,d,e,f){{(this.foot=a);
-(this.head=b);
-(this.faces=new _y().$new_Single_Single_Single(c.x,0,c.z).normalized);
-(this.wide=d);
-(this.before=e);
-(this.past=f);
-}
-return this;}
-FeetAt(g){{return _5y(this.On(g),_5w(this.faces,0.20000000298023224));
-}
-}
-get Length(){{return _5y(this.head,this.foot).magnitude;
-}
-}
-On(g){{return _5x(this.foot,_5w(this.Along,_4w(g,0,this.Length)));
-}
-}
+constructor(){this.high=0;this.landed=0;this.side=0;}
+$copy(){const o=new _4();o.high=this.high;o.landed=this.landed;o.side=this.side;return o;}
+$set(o){this.high=o.high;this.landed=o.landed;this.side=o.side;}
 }
 class _5{
-constructor(){this.at=new _y();this.size=0;this.turn=0;this.who=0;}
-$copy(){const o=new _5();o.at=$copy(this.at);o.size=this.size;o.turn=this.turn;o.who=this.who;return o;}
-$set(o){this.at=$copy(o.at);this.size=o.size;this.turn=o.turn;this.who=o.who;}
+constructor(){this.along=0;this.lands=false;this.side=0;this.sideways=0;}
+$copy(){const o=new _5();o.along=this.along;o.lands=this.lands;o.side=this.side;o.sideways=this.sideways;return o;}
+$set(o){this.along=o.along;this.lands=o.lands;this.side=o.side;this.sideways=o.sideways;}
 }
 class _6{
+constructor(){this.give1=0;this.give2=0;this.give3=0;this.swing1=0;this.swing2=0;this.twist=0;}
+$copy(){const o=new _6();o.give1=this.give1;o.give2=this.give2;o.give3=this.give3;o.swing1=this.swing1;o.swing2=this.swing2;o.twist=this.twist;return o;}
+$set(o){this.give1=o.give1;this.give2=o.give2;this.give3=o.give3;this.swing1=o.swing1;this.swing2=o.swing2;this.twist=o.twist;}
+}
+class _7{
+constructor(){this.afterNumber=0;this.before=0.10000000149011612;this.fall=(-1);this.lead=0;this.leadGap=0;this.loud=0.5;this.question=1;this.second=1;this.sentenceGap=0.800000011920929;this.spread=0.10000000149011612;this.stress="first";this.syllable=0.20000000298023224;this.wordGap=0.05999999865889549;}
+}
+class _8{
+constructor(){this.before=new _13();this.faces=new _13();this.foot=new _13();this.head=new _13();this.past=new _13();this.wide=0;}
+$copy(){const o=new _8();o.before=$copy(this.before);o.faces=$copy(this.faces);o.foot=$copy(this.foot);o.head=$copy(this.head);o.past=$copy(this.past);o.wide=this.wide;return o;}
+$set(o){this.before=$copy(o.before);this.faces=$copy(o.faces);this.foot=$copy(o.foot);this.head=$copy(o.head);this.past=$copy(o.past);this.wide=o.wide;}
+get Along(){{return _67(this.head,this.foot).normalized;
+}
+}
+$new(m,n,o,p,q,r){{(this.foot=m);
+(this.head=n);
+(this.faces=new _13().$new_Single_Single_Single(o.x,0,o.z).normalized);
+(this.wide=p);
+(this.before=q);
+(this.past=r);
+}
+return this;}
+FeetAt(s){{return _67(this.On(s),_65(this.faces,0.20000000298023224));
+}
+}
+get Length(){let $1;{return($1=_67(this.head,this.foot),$f(Math.sqrt($f($f($f($1.x*$1.x)+ $f($1.y*$1.y))+ $f($1.z*$1.z)))));
+}
+}
+On(s){let $1;{return _66(this.foot,_65(this.Along,_53(s,0,($1=_67(this.head,this.foot),$f(Math.sqrt($f($f($f($1.x*$1.x)+ $f($1.y*$1.y))+ $f($1.z*$1.z))))))));
+}
+}
+}
+class _9{
+constructor(){this.at=new _13();this.size=0;this.turn=0;this.who=0;}
+$copy(){const o=new _9();o.at=$copy(this.at);o.size=this.size;o.turn=this.turn;o.who=this.who;return o;}
+$set(o){this.at=$copy(o.at);this.size=o.size;this.turn=o.turn;this.who=o.who;}
+}
+class _a{
 constructor(){this.Times=1;}
 get Hurrying(){{return(this.Times>1);
 }
 }
 }
-class _7{
+class _b{
 constructor(){this.asked=0;this.why="";}
 }
-class _8{
+class _c{
 constructor(){this.ComesTo=8;this.Down=false;this.DownFor=0;this.Helped=0;}
 Knock(){{return this.Knock_Single(8);
 }
 }
-Knock_Single(h){{if(this.Down){(this.ComesTo=Math.max(this.ComesTo,$f(this.DownFor + h)));
+Knock_Single(t){{if(this.Down){(this.ComesTo=Math.max(this.ComesTo,$f(this.DownFor + t)));
 return false;
 }
 (this.Down=true);
 (this.DownFor=(this.Helped=0));
-(this.ComesTo=h);
+(this.ComesTo=t);
 return true;
 }
 }
-Next(i,j,k,l,m,n,o){{return this.Pose(_31(i,j,k,l,m,n,o));
+Next(u,v,w,x,y,z,A){let $1;{return($1=_37(u,v,w,x,y,z,A),(this.Down?3:$1));
 }
 }
-Pose(p){{return(this.Down?3:p);
+Pose(B){{return(this.Down?3:B);
 }
 }
-Step_Single_Boolean_Boolean(q,r,s){{return this.Step_Single_Boolean_Boolean_Boolean(q,r,s,false);
+Step_Single_Boolean_Boolean(e,C,D){{return this.Step_Single_Boolean_Boolean_Boolean(e,C,D,false);
 }
 }
-Step_Single_Boolean_Boolean_Boolean(q,r,s,t){{if(!this.Down){return 0;
-}if((s&&!t)){return this.Up(4);
-}(this.DownFor=$f(this.DownFor + q));
-(this.Helped=((r&&!s)?$f(this.Helped + q):0));
+Step_Single_Boolean_Boolean_Boolean(e,C,D,E){{if(!this.Down){return 0;
+}if((D&&!E)){return this.Up(4);
+}(this.DownFor=$f(this.DownFor + e));
+(this.Helped=((C&&!D)?$f(this.Helped + e):0));
 if((this.Helped>=1.999899983406067)){return this.Up(2);
 }if((this.DownFor>=$f(this.ComesTo - 9.999999747378752E-05))){return this.Up(3);
 }return 1;
 }
 }
-Up(u){{(this.Down=false);
-return u;
+Up(F){{(this.Down=false);
+return F;
 }
 }
 }
-class _9{
+class _d{
 constructor(){this.downTimesAsFast=1;this.pullsAtEachRung=0;this.up=0.8999999761581421;this.upLaden=0.550000011920929;}
 }
-class _a{
-constructor(){this.At=0;this.Climbing=false;this.On=new _4();this.cameOffTheFloor=false;this.pace=new _9();this.since=0.3499999940395355;}
-Climbs(x,z,w,v,q){{if(!this.Climbing){return 0;
-}if((v||!_1d(w))){return this.Off(3);
-}(this.cameOffTheFloor=!!(this.cameOffTheFloor&(_4t(x)>=0.10000000149011612)));
-let y=(this.cameOffTheFloor?(-_4t(x)):_1e(x,z));
-(this.At=$f(this.At + $f($f(y*_1f(this.pace,y,(w>0),this.At))*q)));
-if(((y>0)&&(this.At>=this.On.Length))){return this.Off(1);
-}if(((y<0)&&((this.At<=0)||((this.Feet.y<=this.On.before.y)&&(this.At<$f(this.On.Length*0.5)))))){return this.Off(2);
-}(this.At=_4w(this.At,0,this.On.Length));
+class _e{
+constructor(){this.At=0;this.Climbing=false;this.On=new _8();this.cameOffTheFloor=false;this.pace=new _d();this.since=0.3499999940395355;}
+Climbs(G,H,I,J,e){let $1,$2,$3,$4,$5,$6;{if(!this.Climbing){return 0;
+}if((J||!(I<2))){return this.Off(3);
+}(this.cameOffTheFloor=!!(this.cameOffTheFloor&(Math.abs(G)>=0.10000000149011612)));
+let K=(this.cameOffTheFloor?(-Math.abs(G)):((Math.abs(G)<0.10000000149011612)?0:((H>32)?(-G):G)));
+(this.At=$f(this.At + $f($f(K*_1l(this.pace,K,(I>0),this.At))*e)));
+if(((K>0)&&(this.At>=($1=this.On,($2=_67($1.head,$1.foot),$f(Math.sqrt($f($f($f($2.x*$2.x)+ $f($2.y*$2.y))+ $f($2.z*$2.z))))))))){return this.Off(1);
+}if(((K<0)&&((this.At<=0)||((this.Feet.y<=this.On.before.y)&&(this.At<$f(($3=this.On,($4=_67($3.head,$3.foot),$f(Math.sqrt($f($f($f($4.x*$4.x)+ $f($4.y*$4.y))+ $f($4.z*$4.z))))))*0.5)))))){return this.Off(2);
+}(this.At=_53(this.At,0,($5=this.On,($6=_67($5.head,$5.foot),$f(Math.sqrt($f($f($f($6.x*$6.x)+ $f($6.y*$6.y))+ $f($6.z*$6.z))))))));
 return 0;
 }
 }
 get Feet(){{return this.On.FeetAt(this.At);
 }
 }
-Off(u){{(this.Climbing=false);
+Off(F){let $1,$2;{(this.Climbing=false);
 (this.since=0);
-(this.At=_4w(this.At,0,this.On.Length));
-return u;
+(this.At=_53(this.At,0,($1=this.On,($2=_67($1.head,$1.foot),$f(Math.sqrt($f($f($f($2.x*$2.x)+ $f($2.y*$2.y))+ $f($2.z*$2.z))))))));
+return F;
 }
 }
-Onto(u){let $1;{return($1=u,$1===1?this.On.past:$1===2?this.On.before:true?this.Feet:$throw('SwitchExpressionException'));
+Onto(F){let $1;{return($1=F,$1===1?this.On.past:$1===2?this.On.before:true?this.Feet:$throw('SwitchExpressionException'));
 }
 }
-TakesHold(A,B,C){{(this.On=A);
-(this.At=_4w(B,0,A.Length));
-(this.cameOffTheFloor=C);
+TakesHold(L,M,N){let $1;{(this.On=L);
+(this.At=_53(M,0,($1=_67(L.head,L.foot),$f(Math.sqrt($f($f($f($1.x*$1.x)+ $f($1.y*$1.y))+ $f($1.z*$1.z)))))));
+(this.cameOffTheFloor=N);
 (this.Climbing=true);
 }
 }
 }
-class _b{
+class _f{
 constructor(){}
 }
-class _c{
+class _g{
 constructor(){this.at=0;this.ends=false;this.loud=0;this.onset=32;this.pitch=0;this.seconds=0;this.sentence=(-1);this.small=false;this.stressed=false;this.vowel=101;this.word=(-1);}
 get End(){{return $f(this.at + this.seconds);
 }
 }
 }
-class _d{
-constructor(){this.crouches=0;this.depth=0;this.going=0;this.hauls=0;this.heading=new _y();this.laden=false;this.pushed=new _y();this.runs=false;this.strokesHard=false;this.weary=0;this.wearySlows=0;}
-$copy(){const o=new _d();o.crouches=this.crouches;o.depth=this.depth;o.going=this.going;o.hauls=this.hauls;o.heading=$copy(this.heading);o.laden=this.laden;o.pushed=$copy(this.pushed);o.runs=this.runs;o.strokesHard=this.strokesHard;o.weary=this.weary;o.wearySlows=this.wearySlows;return o;}
+class _h{
+constructor(){this.crouches=0;this.depth=0;this.going=0;this.hauls=0;this.heading=new _13();this.laden=false;this.pushed=new _13();this.runs=false;this.strokesHard=false;this.weary=0;this.wearySlows=0;}
+$copy(){const o=new _h();o.crouches=this.crouches;o.depth=this.depth;o.going=this.going;o.hauls=this.hauls;o.heading=$copy(this.heading);o.laden=this.laden;o.pushed=$copy(this.pushed);o.runs=this.runs;o.strokesHard=this.strokesHard;o.weary=this.weary;o.wearySlows=this.wearySlows;return o;}
 $set(o){this.crouches=o.crouches;this.depth=o.depth;this.going=o.going;this.hauls=o.hauls;this.heading=$copy(o.heading);this.laden=o.laden;this.pushed=$copy(o.pushed);this.runs=o.runs;this.strokesHard=o.strokesHard;this.weary=o.weary;this.wearySlows=o.wearySlows;}
 }
-class _e{
+class _i{
 constructor(){this.Held=false;this.Moved=0;this.Pace=1;this.Stopped=0;}
-Step(E,F,G,H,L,K,I,N,O,J){{let D=_2s(E,F,G,H,I,J);
-(K=_56(0,K));
-if((D<=1)){if((this.Pace>1)){(this.Stopped=(((H>0)&&(F>=E))?2:1));
+Step(O,P,Q,R,S,T,U,V,W,X){let $1;{let Y=_2y(O,P,Q,R,U,X);
+(T=((0>T)?0:T));
+if((Y<=1)){if((this.Pace>1)){(this.Stopped=(((R>0)&&(P>=O))?2:1));
 }(this.Held=false);
 (this.Pace=1);
 }
-else{if((this.Held||(L !==0))){if(!this.Held){(this.Stopped=L);
+else{if((this.Held||(S !==0))){if(!this.Held){(this.Stopped=S);
 }(this.Held=true);
 (this.Pace=1);
 }
-else{(this.Pace=_58(D,$f(this.Pace + $f($f($f(D - 1)*K)/ 3))));
-}}let M=(N +(this.Pace*K));
-if(((this.Pace>1)&&(M>=O))){(M=O);
-if((G>=E)){_1c("a night slept");
+else{(this.Pace=($1=$f(this.Pace + $f($f($f(Y - 1)*T)/ 3)),((Y<$1)?Y:$1)));
+}}let Z=(V +(this.Pace*T));
+if(((this.Pace>1)&&(Z>=W))){(Z=W);
+if((Q>=O)){_1i("a night slept");
 }(this.Stopped=5);
 (this.Held=true);
 (this.Pace=1);
 }
-(this.Moved=(M - N));
-return M;
+(this.Moved=(Z - V));
+return Z;
 }
 }
 }
-class _f{
+class _j{
+constructor(){this.a=new _13();this.across=new _12();this.at=$made(6,()=>0);this.b=new _13();this.going=$made(6,()=>0);this.gone=0;this.length=0;this.planks=0;this.push=$made(6,()=>0);this.tick=(-9223372036854775808n);this.way=new _12();}
+Holds(f,g){let $1,$2;{return((((Math.abs(g)<=0.6200000047683716)&&!(($2=$f($at(this.at,5)*($1=$f(3.1415927410125732*_55($f(f / this.length))),$f(Math.sin($1)))),Math.abs($2))>0.6200000047683716))&&($i(Math.floor($f(f / 0.3400000035762787)))!==this.gone))&&($i(Math.floor($f(f / 0.3400000035762787)))!==(this.gone + 1|0)));
+}
+}
+KeptBetweenTheRopes(g){{return _53(g,(-0.41999998688697815),0.41999998688697815);
+}
+}
+Over(aa,f,g){{let ab=$f(aa.x - this.a.x);
+let ac=$f(aa.z - this.a.z);
+(f.v=$f($f(ab*this.way.x)+ $f(ac*this.way.y)));
+(g.v=$f($f(ab*this.across.x)+ $f(ac*this.across.y)));
+if(((f.v<0)||(f.v>this.length))){return false;
+}let ad=this.Place_Single_Single_Single(f.v,0,0);
+(g.v=$f(g.v - $f($f($f(ad.x - this.a.x)*this.across.x)+ $f($f(ad.z - this.a.z)*this.across.y))));
+return((Math.abs(g.v)<0.8700000047683716)&&(Math.abs($f(aa.y - ad.y))<2.200000047683716));
+}
+}
+Place_Single_Single_Single(f,g,ae){{return this.Place_BridgePose_Single_Single_Single(this.Pose,f,g,ae);
+}
+}
+Place_BridgePose_Single_Single_Single(af,f,g,ae){let $1;{let ag=_55($f(f / this.length));
+let ah=$f(Math.sin($f(3.1415927410125732*ag)));
+let ai=$f(Math.sin($f(6.2831854820251465*ag)));
+let aj=$f(Math.sin($f(9.42477798461914*ag)));
+let ak=$f($f(af.swing1*ah)+ $f(af.swing2*ai));
+let al=$f($f(af.twist*ah)- $f(0.2199999988079071*ak));
+let am=$f(Math.cos(al));
+let an=$f(Math.sin(al));
+let l=$f($f($f(g*am)- $f(ae*an))+ ak);
+let h=$f($f($f($f($f($f($f(($1=this.a.y,$f($1 + $f($f(this.b.y - $1)*_55(ag))))- $f($f(6.800000190734863*ag)*$f(1 - ag)))+ $f(af.give1*ah))+ $f(af.give2*ai))+ $f(af.give3*aj))+ $f($f(0.18000000715255737*ak)*ak))+ $f(g*an))+ $f(ae*am));
+return new _13().$new_Single_Single_Single($f($f(this.a.x + $f(this.way.x*f))+ $f(this.across.x*l)),h,$f($f(this.a.z + $f(this.way.y*f))+ $f(this.across.y*l)));
+}
+}
+PlankAt(f){{return $i(Math.floor($f(f / 0.3400000035762787)));
+}
+}
+get Pose(){let $1;{return($1=new _6(),($1.give1=$at(this.at,0)),($1.give2=$at(this.at,1)),($1.give3=$at(this.at,2)),($1.swing1=$at(this.at,3)),($1.swing2=$at(this.at,4)),($1.twist=$at(this.at,5)),$1);
+}
+}
+$new(ao,ap,aq){let $1;{(this.a=ao);
+(this.b=ap);
+let ar=new _12().$new($f(ap.x - ao.x),$f(ap.z - ao.z));
+(this.length=ar.magnitude);
+(this.way=_5w(ar,this.length));
+(this.across=new _12().$new((-this.way.y),this.way.x));
+(this.planks=$i(Math.floor($f(this.length / 0.3400000035762787))));
+(this.gone=($1=$f($f(this.planks)*$f(0.5600000023841858 + $f(0.07999999821186066*_1h(1,2,3,(aq + 141|0))))),$i($round($1))));
+}
+return this;}
+Step(u,as_,at){{{let au=0;
+for(;(au<6);(au=(au + 1|0))){$put(this.push,au,0);
+}}
+let t=$f($lf($ldiv(u,216000n,true))*0.01666666753590107);
+let av=$f(0.6000000238418579 + $f($f(0.4000000059604645*$f(Math.sin($f(t*0.4099999964237213))))*$f(Math.sin($f($f(t*0.17299999296665192)+ 1)))));
+$put(this.push,3,$f($f($f(0.05000000074505806*at)*av)*$f(0.6000000238418579 + $f(0.4000000059604645*$f(Math.sin($f(t*1.899999976158142)))))));
+$put(this.push,4,$f($f(0.015000000596046448*at)*$f(Math.sin($f($f(t*1.1299999952316284)+ 2)))));
+{let au=0;
+for(;(au<as_.length);(au=(au + 1|0))){let aw=$at(as_,au);
+let ag=_55($f(aw.along / this.length));
+let ah=$f(Math.sin($f(3.1415927410125732*ag)));
+let ai=$f(Math.sin($f(6.2831854820251465*ag)));
+let aj=$f(Math.sin($f(9.42477798461914*ag)));
+let ax=$f(0.20000000298023224*(aw.lands?11.399999618530273:1));
+$put(this.push,0,$f($at(this.push,0)- $f($f($f($at(_6q,0)*$at(_6q,0))*ax)*ah)));
+$put(this.push,1,$f($at(this.push,1)- $f($f($f($f($at(_6q,1)*$at(_6q,1))*ax)*0.4000000059604645)*ai)));
+$put(this.push,2,$f($at(this.push,2)- $f($f($f($f($at(_6q,2)*$at(_6q,2))*ax)*0.20000000298023224)*aj)));
+let ay=$f(Math.sin($f($f(3.1415927410125732*aw.along)/ 0.7200000286102295)));
+let az=_53($f(aw.side / 0.41999998688697815),(-1),1);
+let aA=$f($f($f($f(1*az)*0.3499999940395355)+ $f(0.5*aw.sideways))+ $f(0.25*ay));
+$put(this.push,3,$f($at(this.push,3)+ $f(aA*ah)));
+$put(this.push,4,$f($at(this.push,4)+ $f($f(aA*0.699999988079071)*ai)));
+$put(this.push,5,$f($at(this.push,5)+ $f($f($f(0.8999999761581421*az)+ $f(0.25*ay))*ah)));
+}
+}
+if((as_.length>2)){$put(this.push,5,$f($at(this.push,5)+ $f($f($f($f($f(1.100000023841858*$at(_6q,5))*$at(_6q,5))*(($at(this.at,5)>=0)?1:(-1)))*$f((as_.length - 2|0)))*0.699999988079071)));
+}{let au=0;
+for(;(au<6);(au=(au + 1|0))){$put(this.going,au,$f($at(this.going,au)+ $f($f($f($at(this.push,au)- $f($f($at(_6q,au)*$at(_6q,au))*$at(this.at,au)))- $f($f($f(2*$at(_6r,au))*$at(_6q,au))*$at(this.going,au)))*0.01666666753590107)));
+$put(this.at,au,_53($f($at(this.at,au)+ $f($at(this.going,au)*0.01666666753590107)),(-1.600000023841858),1.600000023841858));
+}
+}
+}
+}
+Tipped(f){let $1,$2;{return(($2=$f($at(this.at,5)*($1=$f(3.1415927410125732*_55($f(f / this.length))),$f(Math.sin($1)))),Math.abs($2))>0.6200000047683716);
+}
+}
+Until(aB,as_,at){{let u=_3a(aB);
+if((((this.tick===(-9223372036854775808n))||($l(u - this.tick)>240n))||(u<$l(this.tick - 240n)))){(this.tick=$l(u - 240n));
+}{for(;(this.tick<u);(this.tick=$l(this.tick + 1n))){this.Step(this.tick,as_,at);
+}}
+}
+}
+}
+class _k{
 constructor(){this.About=(-1);this.Much=0;this.Now=0;this.Told=false;this.asked=[];this.holds=0;this.left=0;this.sat=[];this.sinceAsked=60;this.upWas=0;}
-Answered(j){{if(((!j||(this.Now !==1))||(this.left<=0))){return false;
+Answered(v){{if(((!v||(this.Now !==1))||(this.left<=0))){return false;
 }(this.left=0);
 (this.holds=1);
 return true;
 }
 }
-Forgets(Q){{{let P=(this.asked.length - 1|0);
-for(;(P>=0);(P=(P - 1|0))){if(($at(this.asked,P)===Q)){$removeAt(this.asked,P);
+Forgets(aC){{{let aD=(this.asked.length - 1|0);
+for(;(aD>=0);(aD=(aD - 1|0))){if(($at(this.asked,aD)===aC)){$removeAt(this.asked,aD);
 }}}
 }
 }
-KnowsAll(){{for(let Q of this.sat){{if(!this.asked.includes(Q)){this.asked.push(Q);
+KnowsAll(){{for(let aC of this.sat){{if(!this.asked.includes(aC)){this.asked.push(aC);
 }}}
 }
 }
-Shows(A,R,h){{(this.Now=A);
-(this.About=R);
-(this.left=h);
+Shows(L,aE,t){{(this.Now=L);
+(this.About=aE);
+(this.left=t);
 }
 }
-Sits(S,T){{this.KnowsAll();
+Sits(aF,ae){{this.KnowsAll();
 if((this.Now===1)){(this.left=0);
-}if((S>=0)){this.Shows(3,S,4);
-}else{if(((T===0)&&(this.Now===2))){(this.left=0);
-}else{if((((T>0)&&(T !==this.upWas))&&!((this.Now===3)&&(this.left>0)))){this.Shows(2,(-1),((this.upWas===0)?8:4));
+}if((aF>=0)){this.Shows(3,aF,4);
+}else{if(((ae===0)&&(this.Now===2))){(this.left=0);
+}else{if((((ae>0)&&(ae !==this.upWas))&&!((this.Now===3)&&(this.left>0)))){this.Shows(2,(-1),((this.upWas===0)?8:4));
 }}}}
 }
-Stands(U,W,V){{if(((((this.Now===1)&&(U||!_3z(V,this.About)))||(this.Now===2))||(this.Now===3))){(this.left=0);
-}if(((U||(W<0))||(this.sinceAsked<60))){return;
-}this.Shows(1,W,8);
+Stands(aG,aH,aI){{if(((((this.Now===1)&&(aG||!_46(aI,this.About)))||(this.Now===2))||(this.Now===3))){(this.left=0);
+}if(((aG||(aH<0))||(this.sinceAsked<60))){return;
+}this.Shows(1,aH,8);
 (this.sinceAsked=0);
 this.KnowsAll();
 }
 }
-Step(Y,U,V,K){{(K=_56(0,K));
-(this.sinceAsked=$f(this.sinceAsked + K));
-let S=(-1);
-let W=(-1);
-let T=0;
-{let P=(this.sat.length - 1|0);
-for(;(P>=0);(P=(P - 1|0))){if(!_3z(V,$at(this.sat,P))){if(_40(V,$at(this.sat,P))){(S=$at(this.sat,P));
-}this.Forgets($at(this.sat,P));
-$removeAt(this.sat,P);
+Step(aJ,aG,aI,T){let $1,$2,$3,$4;{(T=((0>T)?0:T));
+(this.sinceAsked=$f(this.sinceAsked + T));
+let aF=(-1);
+let aH=(-1);
+let ae=0;
+{let aD=(this.sat.length - 1|0);
+for(;(aD>=0);(aD=(aD - 1|0))){if(!_46(aI,$at(this.sat,aD))){if(_47(aI,$at(this.sat,aD))){(aF=$at(this.sat,aD));
+}this.Forgets($at(this.sat,aD));
+$removeAt(this.sat,aD);
 }
 }}
-for(let X of V){{if(!X.asks){(T=(T +(X.told?101:100)|0));
+for(let aK of aI){{if(!aK.asks){(ae=(ae +(aK.told?101:100)|0));
 continue;
 }
-if(!this.sat.includes(X.id)){this.sat.push(X.id);
-}if(((W<0)&&!this.asked.includes(X.id))){(W=X.id);
+if(!this.sat.includes(aK.id)){this.sat.push(aK.id);
+}if(((aH<0)&&!this.asked.includes(aK.id))){(aH=aK.id);
 }}
 }
-if(Y){this.Sits(S,T);
-}else{this.Stands(U,W,V);
-}(this.Told=((!Y&&(this.sat.length>0))&&(W<0)));
-(this.upWas=(Y?T:0));
-(this.left=_56(0,$f(this.left - K)));
-(this.Much=_59(this.Much,((this.left>0)?1:0),$f(K / 0.4000000059604645)));
+if(aJ){this.Sits(aF,ae);
+}else{this.Stands(aG,aH,aI);
+}(this.Told=((!aJ&&(this.sat.length>0))&&(aH<0)));
+(this.upWas=(aJ?ae:0));
+(this.left=($1=$f(this.left - T),((0>$1)?0:$1)));
+(this.Much=($2=this.Much,$3=((this.left>0)?1:0),$4=$f(T / 0.4000000059604645),((Math.abs($f($3 - $2))<=$4)?$3:$f($2 + $f((($f($3 - $2)>=0)?1:(-1))*$4)))));
 if(((this.Much<=0)&&(this.left<=0))){(this.Now=0);
 }}
 }
-WalkWaits(Z,K){{(this.holds=(Z?_56(0,$f(this.holds - K)):0));
+WalkWaits(aL,T){let $1;{(this.holds=(aL?($1=$f(this.holds - T),((0>$1)?0:$1)):0));
 return(this.holds>0);
 }
 }
 }
-class _g{
+class _l{
 constructor(){this.asks=false;this.id=0;this.told=false;}
-$copy(){const o=new _g();o.asks=this.asks;o.id=this.id;o.told=this.told;return o;}
+$copy(){const o=new _l();o.asks=this.asks;o.id=this.id;o.told=this.told;return o;}
 $set(o){this.asks=o.asks;this.id=o.id;this.told=o.told;}
 }
-class _h{
+class _m{
 constructor(){this.AtSea=false;this.Everybody=false;this.SatFor=0;this.hurry=null;this.passing=null;}
-Seats(E,ab,H,K){{let aa=((E>0)&&(ab>=E));
-if((aa&&!this.Everybody)){(this.AtSea=(H>0));
-}if(!aa){(this.AtSea=false);
-}(this.SatFor=(aa?$f(this.SatFor + _56(0,K)):0));
-(this.Everybody=aa);
+Seats(O,aM,R,T){{let aN=((O>0)&&(aM>=O));
+if((aN&&!this.Everybody)){(this.AtSea=(R>0));
+}if(!aN){(this.AtSea=false);
+}(this.SatFor=(aN?$f(this.SatFor +((0>T)?0:T)):0));
+(this.Everybody=aN);
 }
 }
-$new(){this.$new_Hurry_PassingTime(new _6(),new _e());
+$new(){this.$new_Hurry_PassingTime(new _a(),new _i());
 {}
 return this;}
-$new_Hurry_PassingTime(ac,ad){{(this.hurry=ac);
-(this.passing=ad);
+$new_Hurry_PassingTime(aO,aP){{(this.hurry=aO);
+(this.passing=aP);
 }
 return this;}
-StepAshore(E,ab,G,H,L,K,I,N,O){{return this.passing.Step(E,((this.AtSea||this.hurry.Hurrying)?0:ab),G,H,L,K,I,N,O,_41(this.SatFor));
+StepAshore(O,aM,Q,R,S,T,U,V,W){{return this.passing.Step(O,((this.AtSea||(this.hurry.Times>1))?0:aM),Q,R,S,T,U,V,W,$f(4 + $f($f(8 - 4)*_55($f($f(this.SatFor - 15)/ 15)))));
 }
 }
 }
-class _i{
-constructor(){this.Asks=false;this.Roused=false;this.Still=0;this.answered=0;this.answers=false;this.asked=0;this.pitch=0;this.sat=false;this.wants=5;this.yaw=0;}
+class _n{
+constructor(){this.Asks=false;this.Roused=false;this.Still=0;this.answered=0;this.answers=false;this.asked=0;this.pitch=0;this.sailWas=NaN;this.sat=false;this.wants=5;this.yaw=0;}
 Answers(){{(this.answered=2);
 }
 }
@@ -391,150 +539,151 @@ Rouses(){{if(!this.Asks){return;
 (this.Roused=true);
 }
 }
-Step(af,aj,ah,ai,K){{(K=_56(0,K));
-let ae=(this.answered>0);
-(this.answered=_56(0,$f(this.answered - K)));
-if(!af){(this.Asks=(this.sat=(this.answers=(this.Roused=false))));
+Step(aQ,aR,aS,aT,T){let $1,$2,$3;{(T=((0>T)?0:T));
+let aU=(this.answered>0);
+(this.answered=($1=$f(this.answered - T),((0>$1)?0:$1)));
+if(!aQ){(this.Asks=(this.sat=(this.answers=(this.Roused=false))));
 (this.Still=(this.asked=0));
 (this.wants=5);
+(this.sailWas=NaN);
 return false;
 }
-let ag=((!this.sat||(_4t(_50(this.yaw,ah))>8))||(_4t($f(this.pitch - ai))>8));
-if(ag){(this.yaw=ah);
-(this.pitch=ai);
+let aV=((!this.sat||(($2=_57(this.yaw,aS),Math.abs($2))>8))||(Math.abs($f(this.pitch - aT))>8));
+if(aV){(this.yaw=aS);
+(this.pitch=aT);
 }
 (this.sat=true);
 if(this.Roused){return false;
-}if(ae){(this.answered=0);
+}if(aU){(this.answered=0);
 (this.Asks=(this.answers=true));
 }
-if(this.Asks){(this.asked=$f(this.asked + K));
-if((((!ag||aj)||this.answers)||(this.asked>=3))){return true;
+if(this.Asks){(this.asked=$f(this.asked + T));
+if((((!aV||aR)||this.answers)||(this.asked>=3))){return true;
 }(this.Asks=false);
 (this.Still=(this.asked=0));
-(this.wants=_58(20,$f(this.wants*2)));
+(this.wants=($3=$f(this.wants*2),((20<$3)?20:$3)));
 return false;
 }
-(this.Still=((ag&&!aj)?0:$f(this.Still + K)));
-if((this.Still<(aj?1.5:this.wants))){return false;
+(this.Still=((aV&&!aR)?0:$f(this.Still + T)));
+if((this.Still<(aR?1.5:this.wants))){return false;
 }(this.asked=0);
 return(this.Asks=true);
 }
 }
 }
-class _j{
-constructor(){this.before=new _y();this.stand=new $Table();this.stepped=false;this.wished=new _y();}
-Given(am){let $1,$2;{let ak;let al=0;
-if(($2=this.stand.read(am,($1={v:null}),null),(ak=$1.v),$2)){{let P=0;
-for(;(P<ak.at.length);(P=(P + 1|0))){(al=_56(al,$at(ak.room,P).given));
+class _o{
+constructor(){this.before=new _13();this.stand=new $Table();this.stepped=false;this.wished=new _13();}
+Given(aW){let $1,$2,$3;{let aX;let aY=0;
+if(($2=this.stand.read(aW,($1={v:null}),null),(aX=$1.v),$2)){{let aD=0;
+for(;(aD<aX.at.length);(aD=(aD + 1|0))){(aY=($3=$at(aX.room,aD).given,((aY>$3)?aY:$3)));
 }}
-}return al;
+}return aY;
 }
 }
-Stand(am,B,c){let $1,$2;{let ak;if(((B==null)||(B.length===0))){this.stand.delete(am);
+Stand(aW,M,o){let $1,$2;{let aX;if(((M==null)||(M.length===0))){this.stand.delete(aW);
 return;
 }
-if(!($2=this.stand.read(am,($1={v:null}),null),(ak=$1.v),$2)){this.stand.set(am,(ak=new _l()));
-}(ak.at=B);
-(ak.faces=c);
-if((ak.room.length<B.length)){(ak.room=$sized(ak.room,B.length,()=>new _k(),true));
+if(!($2=this.stand.read(aW,($1={v:null}),null),(aX=$1.v),$2)){this.stand.set(aW,(aX=new _q()));
+}(aX.at=M);
+(aX.faces=o);
+if((aX.room.length<M.length)){(aX.room=$sized(aX.room,M.length,()=>new _p(),true));
 }}
 }
-Step(B,an,q,av,as_){let $1,$2,$3;{if((this.stand.size===0)){return an;
-}let ao=new _x().$new(an.x,an.z).magnitude;
-let ap=((this.stepped&&(ao>9.999999747378752E-06))&&(new _x().$new($f(B.x - this.before.x),$f(B.z - this.before.z)).magnitude<$f(0.30000001192092896*new _x().$new(this.wished.x,this.wished.z).magnitude)));
-let aq=null;
-for(let ak of this.stand.values()){{{let P=0;
-for(;(P<ak.at.length);(P=(P + 1|0))){let ar=$at(ak.room,P);
-if((ar.met&&ap)){(ar.stuck=$f(ar.stuck + q));
-if(((ar.stuck>0.10000000149011612)&&!ar.turned)){($1=[true,(-ar.side|0),0],(ar.turned=$1[0]),(ar.side=$1[1]),(ar.stuck=$1[2]));
-}else{if((ar.turned&&((aq??(aq=((as_==null)||as_(_5z(an,ao)))))===true))){(ar.given=_58(2,$f(ar.given + $f(q /((ar.given<1)?0.1599999964237213:0.09600000083446503)))));
+Step(M,ay,e,aZ,ba){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13;{if((this.stand.size===0)){return ay;
+}let bb=new _12().$new(ay.x,ay.z).magnitude;
+let bc=((this.stepped&&(bb>9.999999747378752E-06))&&(new _12().$new($f(M.x - this.before.x),$f(M.z - this.before.z)).magnitude<$f(0.30000001192092896*new _12().$new(this.wished.x,this.wished.z).magnitude)));
+let bd=null;
+for(let aX of this.stand.values()){{{let aD=0;
+for(;(aD<aX.at.length);(aD=(aD + 1|0))){let be=$at(aX.room,aD);
+if((be.met&&bc)){(be.stuck=$f(be.stuck + e));
+if(((be.stuck>0.10000000149011612)&&!be.turned)){($1=[true,(-be.side|0),0],(be.turned=$1[0]),(be.side=$1[1]),(be.stuck=$1[2]));
+}else{if((be.turned&&((bd??(bd=((ba==null)||ba(_68(ay,bb)))))===true))){(be.given=($2=$f(be.given + $f(e /((be.given<1)?0.1599999964237213:0.09600000083446503))),((2<$2)?2:$2)));
 }}}
-else{if(!ar.met){($2=[_56(0,$f(ar.given - $f(q / 1.2000000476837158))),0,(ar.turned&&(ar.given>0))],(ar.given=$2[0]),(ar.stuck=$2[1]),(ar.turned=$2[2]));
-}}(ar.met=false);
+else{if(!be.met){($3=[($4=$f(be.given - $f(e / 1.2000000476837158)),((0>$4)?0:$4)),0,(be.turned&&(be.given>0))],(be.given=$3[0]),(be.stuck=$3[1]),(be.turned=$3[2]));
+}}(be.met=false);
 }
 }
 }}
-($3=[B,an,true],(this.before=$3[0]),(this.wished=$3[1]),(this.stepped=$3[2]));
-{let at=0;
-for(;(at<2);(at=(at + 1|0))){for(let ak of this.stand.values()){{{let P=0;
-for(;(P<ak.at.length);(P=(P + 1|0))){let ar=$at(ak.room,P);
-if((_4t($f($at(ak.at,P).y - B.y))>1.399999976158142)){continue;
-}if((ak.faces !=null)){let au=$at(ak.faces,P);
-(an=_46(B,an,au.at,_48($f($f(au.at.y - B.y)- av),ar.given),$f(2*q),ar));
+($5=[M,ay,true],(this.before=$5[0]),(this.wished=$5[1]),(this.stepped=$5[2]));
+{let al=0;
+for(;(al<2);(al=(al + 1|0))){for(let aX of this.stand.values()){{{let aD=0;
+for(;(aD<aX.at.length);(aD=(aD + 1|0))){let be=$at(aX.room,aD);
+if((Math.abs($f($at(aX.at,aD).y - M.y))>1.399999976158142)){continue;
+}if((aX.faces !=null)){let bf=$at(aX.faces,aD);
+(ay=_4d(M,ay,bf.at,($6=$f($f(bf.at.y - M.y)- aZ),$7=be.given,$9=$f(Math.sqrt(($8=$f(0.5625 - $f($6*$6)),((0>$8)?0:$8)))),$11=$f(0.5600000023841858*($10=$f($9 / 0.75),((1<$10)?1:$10))),(($7<=1)?($12=$f($f($9 + 0.11999999731779099)+ 0.03999999910593033),$f($12 + $f($f($11 - $12)*_55($7)))):$f($11*($13=$f(2 - $7),((0>$13)?0:$13))))),$f(2*e),be));
 }
-(an=_46(B,an,$at(ak.at,P),_47(ar.given),$f(2*q),ar));
+(ay=_4d(M,ay,$at(aX.at,aD),$f(0.46000000834465027*_55($f(2 - be.given))),$f(2*e),be));
 }
 }
 }}
 }}
-return an;
+return ay;
 }
 }
 }
-class _k{
+class _p{
 constructor(){this.given=0;this.met=false;this.side=0;this.stuck=0;this.turned=false;}
-$copy(){const o=new _k();o.given=this.given;o.met=this.met;o.side=this.side;o.stuck=this.stuck;o.turned=this.turned;return o;}
+$copy(){const o=new _p();o.given=this.given;o.met=this.met;o.side=this.side;o.stuck=this.stuck;o.turned=this.turned;return o;}
 $set(o){this.given=o.given;this.met=o.met;this.side=o.side;this.stuck=o.stuck;this.turned=o.turned;}
 }
-class _l{
-constructor(){this.at=null;this.faces=null;this.room=$made(0,()=>new _k());}
+class _q{
+constructor(){this.at=null;this.faces=null;this.room=$made(0,()=>new _p());}
 }
-class _m{
+class _r{
 constructor(){this.clock=0;this.evening=null;this.hour=0;this.jumps=0;this.stirred=0;this.wet=0;}
-$copy(){const o=new _m();o.clock=this.clock;o.evening=this.evening;o.hour=this.hour;o.jumps=this.jumps;o.stirred=this.stirred;o.wet=this.wet;return o;}
+$copy(){const o=new _r();o.clock=this.clock;o.evening=this.evening;o.hour=this.hour;o.jumps=this.jumps;o.stirred=this.stirred;o.wet=this.wet;return o;}
 $set(o){this.clock=o.clock;this.evening=o.evening;this.hour=o.hour;this.jumps=o.jumps;this.stirred=o.stirred;this.wet=o.wet;}
 }
-class _n{
+class _s{
 constructor(){this.canopies=[];this.rooms=[];}
 }
-class _o{
+class _t{
 constructor(){this.at=null;this.cos=0;this.doors=null;this.sin=0;this.size=null;}
-$copy(){const o=new _o();o.at=this.at;o.cos=this.cos;o.doors=this.doors;o.sin=this.sin;o.size=this.size;return o;}
+$copy(){const o=new _t();o.at=this.at;o.cos=this.cos;o.doors=this.doors;o.sin=this.sin;o.size=this.size;return o;}
 $set(o){this.at=o.at;this.cos=o.cos;this.doors=o.doors;this.sin=o.sin;this.size=o.size;}
-Holds(ax){{let aw=this.Inside(ax);
-return((((Math.abs($at(aw,0))<=$at(this.size,0))&&(Math.abs($at(aw,2))<=$at(this.size,2)))&&($at(aw,1)>=(-0.3)))&&($at(aw,1)<=$at(this.size,1)));
+Holds(aa){{let bg=this.Inside(aa);
+return((((Math.abs($at(bg,0))<=$at(this.size,0))&&(Math.abs($at(bg,2))<=$at(this.size,2)))&&($at(bg,1)>=(-0.3)))&&($at(bg,1)<=$at(this.size,1)));
 }
 }
-Inside(ax){{let ay=($at(ax,0)- $at(this.at,0));
-let az=($at(ax,2)- $at(this.at,2));
-return [((ay*this.cos)-(az*this.sin)),($at(ax,1)- $at(this.at,1)),((ay*this.sin)+(az*this.cos))];
+Inside(aa){{let ab=($at(aa,0)- $at(this.at,0));
+let ac=($at(aa,2)- $at(this.at,2));
+return [((ab*this.cos)-(ac*this.sin)),($at(aa,1)- $at(this.at,1)),((ab*this.sin)+(ac*this.cos))];
 }
 }
-$new(B,aA,aB,aC,aD){{(this.at=B);
-(this.size=aA);
-(this.sin=aB);
-(this.cos=aC);
-(this.doors=aD);
+$new(M,bh,bi,bj,bk){{(this.at=M);
+(this.size=bh);
+(this.sin=bi);
+(this.cos=bj);
+(this.doors=bk);
 }
 return this;}
 }
-class _p{
+class _u{
 constructor(){this.clips=new $Table();this.seed=0;this.sounds=[];}
 }
-class _q{
+class _v{
 constructor(){this.takes=null;}
 get Loops(){{return(this.takes==null);
 }
 }
 }
-class _r{
+class _w{
 constructor(){this.at=null;this.bout=null;this.clip=null;this.every=0;this.far=0;this.hours=null;this.level=0;this.line=null;this.loose=0;this.near=0;this.pace=0;this.paths=null;this.pitch=null;this.place=null;this.rests=(-1);this.steep=1;this.stirred=false;this.walks=null;this.wet=null;this.when=NaN;this.wind=false;}
 get Spots(){let $1,$2;{return((($1=this.at)==null?null:$1.length)??((($2=this.paths)==null?null:$2.length)??1));
 }
 }
 }
-class _s{
-constructor(){this.At=new _y();this.InAir=false;this.Lift=0;this.Rise=0;this.hauled=0;this.lifts=[0.029999999329447746,0.23000000417232513,0.36000001430511475];this.moves=null;this.numbers=null;this.still=0;}
-Flies(aG,an,q){let $1,$2,$3;{let aE,aF;(this.Rise=_3p(this.Rise,q,this.numbers.fallsBy,this.numbers.fallsAtMost));
-(this.At=($3=this.moves(aG,_5x(an,_5w(_60(),$f(this.Rise*q))),((this.Rise>0)?0.029999999329447746:this.numbers.stepUp),($1={v:null}),($2={v:null})),(aE=$1.v),(aF=$2.v),$3));
-if(((this.Rise>0)&&aF)){(this.Rise=0);
-}(this.still=(((this.Rise<=0)&&(_5y(this.At,aG).sqrMagnitude<9.999999974752427E-07))?$f(this.still + q):0));
-(this.InAir=((this.Rise>0)||(!aE&&(this.still<0.30000001192092896))));
+class _x{
+constructor(){this.At=new _13();this.InAir=false;this.Lift=0;this.Rise=0;this.hauled=0;this.lifts=[0.029999999329447746,0.23000000417232513,0.36000001430511475];this.moves=null;this.numbers=null;this.still=0;}
+Flies(bl,ay,e){let $1,$2,$3,$4,$5,$6;{let bm,bn;(this.Rise=($1=$f(this.Rise - $f(this.numbers.fallsBy*e)),$2=(-this.numbers.fallsAtMost),(($1>$2)?$1:$2)));
+(this.At=($5=this.moves(bl,_66(ay,_65(_69(),$f(this.Rise*e))),((this.Rise>0)?0.029999999329447746:this.numbers.stepUp),($3={v:null}),($4={v:null})),(bm=$3.v),(bn=$4.v),$5));
+if(((this.Rise>0)&&bn)){(this.Rise=0);
+}(this.still=(((this.Rise<=0)&&(($6=_67(this.At,bl),$f($f($f($6.x*$6.x)+ $f($6.y*$6.y))+ $f($6.z*$6.z)))<9.999999974752427E-07))?$f(this.still + e):0));
+(this.InAir=((this.Rise>0)||(!bm&&(this.still<0.30000001192092896))));
 if(!this.InAir){(this.Rise=(this.still=0));
 }}
 }
-Hauls(aH,q){{(this.hauled=(aH?$f(this.hauled + q):0));
+Hauls(bo,e){{(this.hauled=(bo?$f(this.hauled + e):0));
 if((this.hauled<this.numbers.haulsOutAfter)){return false;
 }this.Settled();
 return true;
@@ -543,270 +692,270 @@ return true;
 Settled(){{(this.Lift=(this.still=(this.hauled=0)));
 }
 }
-Steps(aG,an,aI,aJ,aK,aL,q){{(this.Rise=aI);
-(this.InAir=aJ);
-(this.At=aG);
-if((aJ||aK)){if(aK){(this.Rise=aL);
-}this.Flies(aG,an,q);
+Steps(bl,ay,bp,bq,br,bs,e){let $1;{(this.Rise=bp);
+(this.InAir=bq);
+(this.At=bl);
+if((bq||br)){if(br){(this.Rise=bs);
+}this.Flies(bl,ay,e);
 }
-else{this.Walks(aG,an);
-}(this.Lift=$f((((aJ||aK)||this.InAir)?this.Lift:_4w($f($f(this.Lift + aG.y)- this.At.y),(-0.5),0.5))*_51($f((-q)/ _56(this.numbers.stepsEaseIn,0.0010000000474974513)))));
+else{this.Walks(bl,ay);
+}(this.Lift=$f((((bq||br)||this.InAir)?this.Lift:_53($f($f(this.Lift + bl.y)- this.At.y),(-0.5),0.5))*$f(Math.exp($f((-e)/($1=this.numbers.stepsEaseIn,(($1>0.0010000000474974513)?$1:0.0010000000474974513)))))));
 }
 }
-Strode(aG,an){let $1,$2,$3;{let aM=aG;
-let al=(-1);
-let aN=_37(an).magnitude;
+Strode(bl,ay){let $1,$2,$3,$4,$5;{let bt=bl;
+let aY=(-1);
+let bu=($1=_3e(ay),$f(Math.sqrt($f($f($f($1.x*$1.x)+ $f($1.y*$1.y))+ $f($1.z*$1.z)))));
 $put(this.lifts,2,this.numbers.stepUp);
-for(let T of this.lifts){{let M=this.moves(aG,an,T,($1={v:null}),($2={v:null}));
-let aO=_37(_5y(M,aG)).magnitude;
-if((aO>$f(al + 9.999999747378752E-05))){($3=[M,aO],(aM=$3[0]),(al=$3[1]));
-}if((aO>=$f(aN*this.numbers.slidesByStepsAt))){break;
+for(let ae of this.lifts){{let Z=this.moves(bl,ay,ae,($2={v:null}),($3={v:null}));
+let bv=($4=_3e(_67(Z,bl)),$f(Math.sqrt($f($f($f($4.x*$4.x)+ $f($4.y*$4.y))+ $f($4.z*$4.z)))));
+if((bv>$f(aY + 9.999999747378752E-05))){($5=[Z,bv],(bt=$5[0]),(aY=$5[1]));
+}if((bv>=$f(bu*this.numbers.slidesByStepsAt))){break;
 }}
 }
-return aM;
+return bt;
 }
 }
-$new(aP,aQ){{(this.moves=aP);
-(this.numbers=(aQ??new _1()));
+$new(bw,bx){{(this.moves=bw);
+(this.numbers=(bx??new _1()));
 }
 return this;}
-Walks(aG,an){let $1,$2,$3;{let aE;let aR=this.Strode(aG,an);
-let aS=($3=this.moves(aR,_5w(_5u(),this.numbers.stepDown),0.029999999329447746,($1={v:null}),($2={v:null})),(aE=$1.v),$3);
-(this.At=(aE?aS:aR));
-(this.InAir=!aE);
+Walks(bl,ay){let $1,$2,$3;{let bm;let by=this.Strode(bl,ay);
+let bz=($3=this.moves(by,_65(_63(),this.numbers.stepDown),0.029999999329447746,($1={v:null}),($2={v:null})),(bm=$1.v),$3);
+(this.At=(bm?bz:by));
+(this.InAir=!bm);
 (this.Rise=0);
 }
 }
 }
-class _t{
+class _y{
 constructor(){this.along=0;this.k=0n;this.loud=0;this.pitch=0;this.spot=0;this.start=0;this.take=0;}
-$copy(){const o=new _t();o.along=this.along;o.k=this.k;o.loud=this.loud;o.pitch=this.pitch;o.spot=this.spot;o.start=this.start;o.take=this.take;return o;}
+$copy(){const o=new _y();o.along=this.along;o.k=this.k;o.loud=this.loud;o.pitch=this.pitch;o.spot=this.spot;o.start=this.start;o.take=this.take;return o;}
 $set(o){this.along=o.along;this.k=o.k;this.loud=o.loud;this.pitch=o.pitch;this.spot=o.spot;this.start=o.start;this.take=o.take;}
 }
-class _u{
+class _z{
 constructor(){this.at=null;this.clip=null;this.dull=0;this.k=0n;this.loud=0;this.pitch=0;this.sound=0;this.spot=0;this.start=0;this.stroke=false;this.take=0;this.wet=0;}
-$copy(){const o=new _u();o.at=this.at;o.clip=this.clip;o.dull=this.dull;o.k=this.k;o.loud=this.loud;o.pitch=this.pitch;o.sound=this.sound;o.spot=this.spot;o.start=this.start;o.stroke=this.stroke;o.take=this.take;o.wet=this.wet;return o;}
+$copy(){const o=new _z();o.at=this.at;o.clip=this.clip;o.dull=this.dull;o.k=this.k;o.loud=this.loud;o.pitch=this.pitch;o.sound=this.sound;o.spot=this.spot;o.start=this.start;o.stroke=this.stroke;o.take=this.take;o.wet=this.wet;return o;}
 $set(o){this.at=o.at;this.clip=o.clip;this.dull=o.dull;this.k=o.k;this.loud=o.loud;this.pitch=o.pitch;this.sound=o.sound;this.spot=o.spot;this.start=o.start;this.stroke=o.stroke;this.take=o.take;this.wet=o.wet;}
 get Key(){{return(this.stroke?('' + String(this.sound)+ " " + String(this.spot)+ " " + String(this.k)):('' + String(this.sound)+ " " + String(this.spot)));
 }
 }
 }
-class _v{
+class _10{
 constructor(){this.a=0;this.b=0;this.g=0;this.r=0;}
-$copy(){const o=new _v();o.a=this.a;o.b=this.b;o.g=this.g;o.r=this.r;return o;}
+$copy(){const o=new _10();o.a=this.a;o.b=this.b;o.g=this.g;o.r=this.r;return o;}
 $set(o){this.a=o.a;this.b=o.b;this.g=o.g;this.r=o.r;}
-$new_Single_Single_Single_Single(ar,aT,aU,aV){{(this.r=ar);
-(this.g=aT);
-(this.b=aU);
-(this.a=aV);
+$new_Single_Single_Single_Single(be,bA,ap,ao){{(this.r=be);
+(this.g=bA);
+(this.b=ap);
+(this.a=ao);
 }
 return this;}
-get linear(){{return new _v().$new_Single_Single_Single_Single(_53(this.r),_53(this.g),_53(this.b),this.a);
+get linear(){let $1,$2,$3;{return new _10().$new_Single_Single_Single_Single(($1=this.r,(($1<=0.040449999272823334)?$f($1 / 12.920000076293945):$f(Math.pow($f($f($1 + 0.054999999701976776)/ 1.0549999475479126),2.4000000953674316)))),($2=this.g,(($2<=0.040449999272823334)?$f($2 / 12.920000076293945):$f(Math.pow($f($f($2 + 0.054999999701976776)/ 1.0549999475479126),2.4000000953674316)))),($3=this.b,(($3<=0.040449999272823334)?$f($3 / 12.920000076293945):$f(Math.pow($f($f($3 + 0.054999999701976776)/ 1.0549999475479126),2.4000000953674316)))),this.a);
 }
 }
 }
-class _w{
+class _11{
 constructor(){this.w=0;this.x=0;this.y=0;this.z=0;}
-$copy(){const o=new _w();o.w=this.w;o.x=this.x;o.y=this.y;o.z=this.z;return o;}
+$copy(){const o=new _11();o.w=this.w;o.x=this.x;o.y=this.y;o.z=this.z;return o;}
 $set(o){this.w=o.w;this.x=o.x;this.y=o.y;this.z=o.z;}
-$new(ay,aW,az,ak){{(this.x=ay);
-(this.y=aW);
-(this.z=az);
-(this.w=ak);
+$new(ab,bB,ac,aX){{(this.x=ab);
+(this.y=bB);
+(this.z=ac);
+(this.w=aX);
 }
 return this;}
 }
-class _x{
+class _12{
 constructor(){this.x=0;this.y=0;}
-$copy(){const o=new _x();o.x=this.x;o.y=this.y;return o;}
+$copy(){const o=new _12();o.x=this.x;o.y=this.y;return o;}
 $set(o){this.x=o.x;this.y=o.y;}
-Normalize(){{let aX=this.magnitude;
-if((aX>9.999999747378752E-06)){this.$set(_5n($copy(this),aX));
-}else{this.$set(_5o());
+Normalize(){{let bC=this.magnitude;
+if((bC>9.999999747378752E-06)){this.$set(_5w(this.$copy(),bC));
+}else{this.$set(_5x());
 }}
 }
-$new(ay,aW){{(this.x=ay);
-(this.y=aW);
+$new(ab,bB){{(this.x=ab);
+(this.y=bB);
 }
 return this;}
 get magnitude(){{return $f(Math.sqrt($f($f(this.x*this.x)+ $f(this.y*this.y))));
 }
 }
-get normalized(){{let aY=new _x().$new(this.x,this.y);
-aY.Normalize();
-return aY;
+get normalized(){{let bD=new _12().$new(this.x,this.y);
+bD.Normalize();
+return bD;
 }
 }
 get sqrMagnitude(){{return $f($f(this.x*this.x)+ $f(this.y*this.y));
 }
 }
 }
-class _y{
+class _13{
 constructor(){this.x=0;this.y=0;this.z=0;}
-$copy(){const o=new _y();o.x=this.x;o.y=this.y;o.z=this.z;return o;}
+$copy(){const o=new _13();o.x=this.x;o.y=this.y;o.z=this.z;return o;}
 $set(o){this.x=o.x;this.y=o.y;this.z=o.z;}
-$new_Single_Single_Single(ay,aW,az){{(this.x=ay);
-(this.y=aW);
-(this.z=az);
+$new_Single_Single_Single(ab,bB,ac){{(this.x=ab);
+(this.y=bB);
+(this.z=ac);
 }
 return this;}
 get magnitude(){{return $f(Math.sqrt($f($f($f(this.x*this.x)+ $f(this.y*this.y))+ $f(this.z*this.z))));
 }
 }
-get normalized(){{return _5t(this);
+get normalized(){{return _62(this);
 }
 }
 get sqrMagnitude(){{return $f($f($f(this.x*this.x)+ $f(this.y*this.y))+ $f(this.z*this.z));
 }
 }
 }
-class _z{
+class _14{
 constructor(){this.ahead=0;this.far=0;this.h=0;this.much=0;this.w=0;this.x=0;this.y=0;}
-$copy(){const o=new _z();o.ahead=this.ahead;o.far=this.far;o.h=this.h;o.much=this.much;o.w=this.w;o.x=this.x;o.y=this.y;return o;}
+$copy(){const o=new _14();o.ahead=this.ahead;o.far=this.far;o.h=this.h;o.much=this.much;o.w=this.w;o.x=this.x;o.y=this.y;return o;}
 $set(o){this.ahead=o.ahead;this.far=o.far;this.h=o.h;this.much=o.much;this.w=o.w;this.x=o.x;this.y=o.y;}
-Apart(aZ){{let aV=_56(0,$f($f(_4t($f(this.x - aZ.x))- this.w)- aZ.w));
-let aU=_56(0,$f($f(_4t($f(this.y - aZ.y))- this.h)- aZ.h));
-return _5e($f($f(aV*aV)+ $f(aU*aU)));
+Apart(bE){let $1,$2;{let ao=($1=$f($f(Math.abs($f(this.x - bE.x))- this.w)- bE.w),((0>$1)?0:$1));
+let ap=($2=$f($f(Math.abs($f(this.y - bE.y))- this.h)- bE.h),((0>$2)?0:$2));
+return $f(Math.sqrt($f($f(ao*ao)+ $f(ap*ap))));
 }
 }
-In(ba){{return(($f(_4t(this.x)- this.w)<$f(ba*0.5))&&($f(_4t(this.y)- this.h)<0.5));
+In(bF){{return(($f(Math.abs(this.x)- this.w)<$f(bF*0.5))&&($f(Math.abs(this.y)- this.h)<0.5));
 }
 }
-Over(aZ){{return $f(_56(0,$f(_58($f(this.x + this.w),$f(aZ.x + aZ.w))- _56($f(this.x - this.w),$f(aZ.x - aZ.w))))*_56(0,$f(_58($f(this.y + this.h),$f(aZ.y + aZ.h))- _56($f(this.y - this.h),$f(aZ.y - aZ.h)))));
+Over(bE){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10;{return $f(($5=$f(($1=$f(this.x + this.w),$2=$f(bE.x + bE.w),(($1<$2)?$1:$2))-($3=$f(this.x - this.w),$4=$f(bE.x - bE.w),(($3>$4)?$3:$4))),((0>$5)?0:$5))*($10=$f(($6=$f(this.y + this.h),$7=$f(bE.y + bE.h),(($6<$7)?$6:$7))-($8=$f(this.y - this.h),$9=$f(bE.y - bE.h),(($8>$9)?$8:$9))),((0>$10)?0:$10)));
 }
 }
 }
-class _10{
+class _15{
 constructor(){this.letters=[];this.lines=0;this.parts=[];this.rows=[];this.uneven=0;this.wide=0;}
 get High(){{return $f($f(this.lines)*1.2400000095367432);
 }
 }
 }
-class _11{
+class _16{
 constructor(){this.c=0;this.part=0;this.row=0;this.word=0;this.x=0;}
-$copy(){const o=new _11();o.c=this.c;o.part=this.part;o.row=this.row;o.word=this.word;o.x=this.x;return o;}
+$copy(){const o=new _16();o.c=this.c;o.part=this.part;o.row=this.row;o.word=this.word;o.x=this.x;return o;}
 $set(o){this.c=o.c;this.part=o.part;this.row=o.row;this.word=o.word;this.x=o.x;}
 }
-class _12{
+class _17{
 constructor(){this.advance=null;this.space=0;this.wide=null;this.words=null;}
 }
-class _13{
+class _18{
 constructor(){this.from=0;this.row=0;this.to=0;this.word=0;}
-$copy(){const o=new _13();o.from=this.from;o.row=this.row;o.to=this.to;o.word=this.word;return o;}
+$copy(){const o=new _18();o.from=this.from;o.row=this.row;o.to=this.to;o.word=this.word;return o;}
 $set(o){this.from=o.from;this.row=o.row;this.to=o.to;this.word=o.word;}
 }
-class _14{
-constructor(){this.aspect=0;this.block=null;this.em=0;this.head=new _y();this.hem=0;this.placed=false;this.pos=new _x();this.share=0;this.side=0;this.size=(-1);this.x=new _15();this.xs=[];this.y=new _15();this.ys=[];}
-Best(aa,bf,U){let $1,$2,$3,$4;{$sorts(aa,((aV,aU)=>{{return $less(aV[0],aU[0]);
+class _19{
+constructor(){this.aspect=0;this.block=null;this.em=0;this.head=new _13();this.hem=0;this.placed=false;this.pos=new _12();this.share=0;this.side=0;this.size=(-1);this.x=new _1a();this.xs=[];this.y=new _1a();this.ys=[];}
+Best(aN,bG,aG){let $1,$2,$3,$4;{$sorts(aN,((ao,ap)=>{{return $less(ao[0],ap[0]);
 }
 }));
-let bb=Infinity;
-{let P=0;
-for(;((P<aa.length)&&(P<10));(P=(P + 1|0))){let B,aU,bc,bd;let be=$f($at(aa,P)[0] +((($1=U)==null?null:$1($at(aa,P)[1]))??0));
-if((be>=bb)){continue;
-}(bb=be);
-($2=$at(aa,P),(B=$2[1]),(aU=$2[2]),(bc=$2[3]),(bd=$2[4]));
-($3=[aU,bc,bd],(this.block=$3[0]),(this.share=$3[1]),(this.side=$3[2]));
-($4=[_6e(B.x,B.w,bf.x,bf.w),_6e(B.y,B.h,bf.y,bf.h)],(this.x=$4[0]),(this.y=$4[1]));
+let bH=Infinity;
+{let aD=0;
+for(;((aD<aN.length)&&(aD<10));(aD=(aD + 1|0))){let M,ap,au,an;let bI=$f($at(aN,aD)[0] +((($1=aG)==null?null:$1($at(aN,aD)[1]))??0));
+if((bI>=bH)){continue;
+}(bH=bI);
+($2=$at(aN,aD),(M=$2[1]),(ap=$2[2]),(au=$2[3]),(an=$2[4]));
+($3=[ap,au,an],(this.block=$3[0]),(this.share=$3[1]),(this.side=$3[2]));
+($4=[_6n(M.x,M.w,bG.x,bG.w),_6n(M.y,M.h,bG.y,bG.h)],(this.x=$4[0]),(this.y=$4[1]));
 }
 }
 (this.placed=false);
 }
 }
-Choose(A,bh,bg,bf,bk,bj,U){let $1;{let aa=[];
-for(let aU of _6b(A,$f($f($f($f(bg.aspect - 0.07999999821186066)*bh)/ 0.026000000536441803)- $f(2*this.hem)))){{for(let bc of _6o){{let ak,bi;if(((bc<1)&&($f(bj*bc)<0.025974001735448837))){continue;
-}($1=this.Sized(aU,bj,bc,bh,bg.aspect),(ak=$1[0]),(bi=$1[1]));
-this.Weigh(aa,aU,ak,bi,bc,bf,bk,bg.aspect);
+Choose(L,h,bJ,bG,bK,bL,aG){let $1;{let aN=[];
+for(let ap of _6k(L,$f($f($f($f(bJ.aspect - 0.07999999821186066)*h)/ 0.026000000536441803)- $f(2*this.hem)))){{for(let au of _6z){{let aX,bM;if(((au<1)&&($f(bL*au)<0.025974001735448837))){continue;
+}($1=this.Sized(ap,bL,au,h,bJ.aspect),(aX=$1[0]),(bM=$1[1]));
+this.Weigh(aN,ap,aX,bM,au,bG,bK,bJ.aspect);
 }
 }
 }}
-this.Best(aa,bf,U);
+this.Best(aN,bG,aG);
 }
 }
-Hang(ak,bi,bg,bl,c,q){let $1;{let bf=bg.Box(bl.at,_6n,bl.size);
-if((!this.placed||(this.aspect !==bg.aspect))){let aa=[];
-this.Weigh(aa,null,ak,bi,1,bf,c,bg.aspect);
-if((aa.length===0)){return null;
-}this.Best(aa,bf,null);
-(this.aspect=bg.aspect);
+Hang(aX,bM,bJ,bN,o,e){let $1,$2,$3,$4,$5,$6,$7;{let bG=bJ.Box(bN.at,_6y,bN.size);
+if((!this.placed||(this.aspect !==bJ.aspect))){let aN=[];
+this.Weigh(aN,null,aX,bM,1,bG,o,bJ.aspect);
+if((aN.length===0)){return null;
+}this.Best(aN,bG,null);
+(this.aspect=bJ.aspect);
 }
-let bm=this.Keep(new _x().$new(this.x.At(ak,bf.x,bf.w),this.y.At(bi,bf.y,bf.h)),ak,bi,bf,c,bg.aspect);
-(this.pos=(this.placed?_5i(this.pos,bm,$f(1 - _51($f((-5)*q)))):bm));
+let bO=this.Keep(new _12().$new(($1=this.x,$2=bG.x,$3=bG.w,(($1.s !==0)?$f($2 + $f($f($1.s)*$f($f($3 + aX)+ $1.gap))):$f($2 + $f($1.gap*$3)))),($4=this.y,$5=bG.y,$6=bG.h,(($4.s !==0)?$f($5 + $f($f($4.s)*$f($f($6 + bM)+ $4.gap))):$f($5 + $f($4.gap*$6))))),aX,bM,bG,o,bJ.aspect);
+(this.pos=(this.placed?_5r(this.pos,bO,$f(1 - $f(Math.exp($f((-5)*e))))):bO));
 (this.placed=true);
-let B=this.Keep(this.pos,ak,bi,bf,c,bg.aspect);
-return($1=new _z(),($1.x=B.x),($1.y=B.y),($1.w=ak),($1.h=bi),($1.ahead=bf.ahead),($1.far=bf.far),($1.much=1),$1);
+let M=this.Keep(this.pos,aX,bM,bG,o,bJ.aspect);
+return($7=new _14(),($7.x=M.x),($7.y=M.y),($7.w=aX),($7.h=bM),($7.ahead=bG.ahead),($7.far=bG.far),($7.much=1),$7);
 }
 }
-Keep(bm,ak,bi,bf,bk,ba){let $1,$2,$3;{let bn=_56(0,$f($f($f(ba*0.5)- 0.03999999910593033)- ak));
-let bo=_56(0,$f(0.46000000834465027 - bi));
-let bp=($1=new _z(),($1.x=_4w(bm.x,(-bn),bn)),($1.y=_4w(bm.y,(-bo),bo)),($1.w=ak),($1.h=bi),$1);
-if((_6d(bp,bk)<=0)){return new _x().$new(bp.x,bp.y);
-}this.Rooms(ak,bi,bf,bk,ba,bp);
-let bb=Infinity;
-let aM=new _x().$new(bp.x,bp.y);
-for(let bq of this.xs){{for(let br of this.ys){{let bs=_6d(($2=new _z(),($2.x=bq),($2.y=br),($2.w=ak),($2.h=bi),$2),bk);
-let be=$f($f($f(bs*4000)+((bs>0)?60:0))+ new _x().$new($f(bq - bp.x),$f(br - bp.y)).magnitude);
-if((be<bb)){($3=[be,new _x().$new(bq,br)],(bb=$3[0]),(aM=$3[1]));
+Keep(bO,aX,bM,bG,bK,bF){let $1,$2,$3,$4,$5;{let bP=($1=$f($f($f(bF*0.5)- 0.03999999910593033)- aX),((0>$1)?0:$1));
+let bQ=($2=$f(0.46000000834465027 - bM),((0>$2)?0:$2));
+let bR=($3=new _14(),($3.x=_53(bO.x,(-bP),bP)),($3.y=_53(bO.y,(-bQ),bQ)),($3.w=aX),($3.h=bM),$3);
+if((_6m(bR,bK)<=0)){return new _12().$new(bR.x,bR.y);
+}this.Rooms(aX,bM,bG,bK,bF,bR);
+let bH=Infinity;
+let bt=new _12().$new(bR.x,bR.y);
+for(let bS of this.xs){{for(let bT of this.ys){{let bU=_6m(($4=new _14(),($4.x=bS),($4.y=bT),($4.w=aX),($4.h=bM),$4),bK);
+let bI=$f($f($f(bU*4000)+((bU>0)?60:0))+ new _12().$new($f(bS - bR.x),$f(bT - bR.y)).magnitude);
+if((bI<bH)){($5=[bI,new _12().$new(bS,bT)],(bH=$5[0]),(bt=$5[1]));
 }}
 }
 }}
-return aM;
+return bt;
 }
 }
-PlaceLine(A,bh,bg,bl,c,aA,q,U){let $1,$2,$3;{let ak,bi,bt;(this.head=((this.placed&&(_5y(bl.at,this.head).magnitude<1))?_5q(this.head,bl.at,$f(1 - _51($f((-9)*q)))):bl.at));
-let bf=bg.Box(this.head,_6n,bl.size);
-let bk=c;
-let bu=$copy(bg.Box(bl.at,_6m,$f(bl.size*1.1200000047683716)));
-(bu.much=3);
-if(bu.In(bg.aspect)){bk.push($copy(bu));
-}let bj=_65(bf.far,bg.tall,aA);
-if((((this.block==null)||(this.aspect !==bg.aspect))||(this.size !==aA))){this.Choose(A,bh,bg,bf,bk,bj,U);
-}($1=[aA,bg.aspect],(this.size=$1[0]),(this.aspect=$1[1]));
+PlaceLine(L,h,bJ,bN,o,bh,e,aG){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13;{let aX,bM,bV;(this.head=((this.placed&&(($1=_67(bN.at,this.head),$f(Math.sqrt($f($f($f($1.x*$1.x)+ $f($1.y*$1.y))+ $f($1.z*$1.z)))))<1))?_5z(this.head,bN.at,$f(1 - $f(Math.exp($f((-9)*e))))):bN.at));
+let bG=bJ.Box(this.head,_6y,bN.size);
+let bK=o;
+let bW=bJ.Box(bN.at,_6x,$f(bN.size*1.1200000047683716));
+(bW.much=3);
+if((($f(Math.abs(bW.x)- bW.w)<$f(bJ.aspect*0.5))&&($f(Math.abs(bW.y)- bW.h)<0.5))){bK.push(bW.$copy());
+}let bL=($2=$at(_6u,_54(bh,0,(_6u.length - 1|0))),_53($f($f(0.05999999865889549*$2)/ $f($f(2*($3=bG.far,(($3>0.10000000149011612)?$3:0.10000000149011612)))*bJ.tall)),($4=$f(0.026000000536441803*$2),(($4<0.05000000074505806)?$4:0.05000000074505806)),0.05000000074505806));
+if((((this.block==null)||(this.aspect !==bJ.aspect))||(this.size !==bh))){this.Choose(L,h,bJ,bG,bK,bL,aG);
+}($5=[bh,bJ.aspect],(this.size=$5[0]),(this.aspect=$5[1]));
 if((this.block==null)){return null;
-}($2=this.Sized(this.block,bj,this.share,bh,bg.aspect),(ak=$2[0]),(bi=$2[1]),(bt=$2[2]));
-(this.em=bt);
-let bm=this.Keep(new _x().$new(this.x.At(ak,bf.x,bf.w),this.y.At(bi,bf.y,bf.h)),ak,bi,bf,bk,bg.aspect);
-if(!this.placed){(this.pos=bm);
+}($6=this.Sized(this.block,bL,this.share,h,bJ.aspect),(aX=$6[0]),(bM=$6[1]),(bV=$6[2]));
+(this.em=bV);
+let bO=this.Keep(new _12().$new(($7=this.x,$8=bG.x,$9=bG.w,(($7.s !==0)?$f($8 + $f($f($7.s)*$f($f($9 + aX)+ $7.gap))):$f($8 + $f($7.gap*$9)))),($10=this.y,$11=bG.y,$12=bG.h,(($10.s !==0)?$f($11 + $f($f($10.s)*$f($f($12 + bM)+ $10.gap))):$f($11 + $f($10.gap*$12))))),aX,bM,bG,bK,bJ.aspect);
+if(!this.placed){(this.pos=bO);
 }(this.placed=true);
-let bv=((_5m(bm,this.pos).magnitude<0.029999999329447746)?bm:_5i(this.pos,bm,$f(1 - _51($f((-14)*q)))));
-(this.pos=this.Keep(bv,ak,bi,bf,bk,bg.aspect));
-return($3=new _z(),($3.x=this.pos.x),($3.y=this.pos.y),($3.w=ak),($3.h=bi),($3.ahead=bf.ahead),($3.far=bf.far),($3.much=1),$3);
+let bX=((_5v(bO,this.pos).magnitude<0.029999999329447746)?bO:_5r(this.pos,bO,$f(1 - $f(Math.exp($f((-14)*e))))));
+(this.pos=this.Keep(bX,aX,bM,bG,bK,bJ.aspect));
+return($13=new _14(),($13.x=this.pos.x),($13.y=this.pos.y),($13.w=aX),($13.h=bM),($13.ahead=bG.ahead),($13.far=bG.far),($13.much=1),$13);
 }
 }
-Rooms(ak,bi,bf,bk,ba,bz){let $1;{let X;const bw=(aY)=>{{this.xs.push(_4w(aY,(-bn),bn));
+Rooms(aX,bM,bG,bK,bF,bY){let $1;{let aK;const bZ=(bD)=>{{this.xs.push(_53(bD,(-bP),bP));
 return;
 }
 };
-const bx=(aY)=>{{this.ys.push(_4w(aY,(-bo),bo));
+const ca=(bD)=>{{this.ys.push(_53(bD,(-bQ),bQ));
 return;
 }
 };
-const by=(aU)=>{{{let bd=(-1);
-for(;(bd<2);(bd=(bd + 2|0))){bw($f(aU.x + $f($f(bd)*$f($f(aU.w + ak)+ 0.012000000104308128))));
-bx($f(aU.y + $f($f(bd)*$f($f(aU.h + bi)+ 0.012000000104308128))));
+const cb=(ap)=>{{{let an=(-1);
+for(;(an<2);(an=(an + 2|0))){bZ($f(ap.x + $f($f(an)*$f($f(ap.w + aX)+ 0.012000000104308128))));
+ca($f(ap.y + $f($f(an)*$f($f(ap.h + bM)+ 0.012000000104308128))));
 }
 }
 return;
 }
 };
-let bn=$f($f($f(ba*0.5)- 0.03999999910593033)- ak);
-let bo=$f(0.46000000834465027 - bi);
+let bP=$f($f($f(bF*0.5)- 0.03999999910593033)- aX);
+let bQ=$f(0.46000000834465027 - bM);
 (this.xs.length=0);
 (this.ys.length=0);
-if(((bn<0)||(bo<0))){return;
-}by(bf);
-bw(bf.x);
-bx($f(bf.y - $f(0.6000000238418579*bf.h)));
-bx(bf.y);
-bx($f(bf.y + $f(0.5*bf.h)));
-for(let aU of bk){{by(aU);
+if(((bP<0)||(bQ<0))){return;
+}cb(bG);
+bZ(bG.x);
+ca($f(bG.y - $f(0.6000000238418579*bG.h)));
+ca(bG.y);
+ca($f(bG.y + $f(0.5*bG.h)));
+for(let ap of bK){{cb(ap);
 }}
-if(($1=bz,($1 !=null&&((X=$1),true)))){bw(X.x);
-bx(X.y);
+if(($1=bY,($1 !=null&&((aK=$1),true)))){bZ(aK.x);
+ca(aK.y);
 }
-{let bc=(-2);
-for(;(bc<3);(bc=(bc + 1|0))){bw($f($f($f(bc)*0.5)*bn));
-bx($f($f($f(bc)*0.5)*bo));
+{let au=(-2);
+for(;(au<3);(au=(au + 1|0))){bZ($f($f($f(au)*0.5)*bP));
+ca($f($f($f(au)*0.5)*bQ));
 }
 }
 }
@@ -814,1311 +963,1333 @@ bx($f($f($f(bc)*0.5)*bo));
 get Sides(){{return(Math.imul(this.x.s,3)+ this.y.s|0);
 }
 }
-Sized(aU,bj,bc,bh,ba){{let bt=$f(_56(_58($f(bj*bc),$f($f($f(ba - 0.07999999821186066)/ $f(aU.wide + $f(2*this.hem)))*bh)),0.026000000536441803)/ bh);
-return [$f($f($f(aU.wide*0.5)+ this.hem)*bt),$f($f($f(aU.High*0.5)+ this.hem)*bt),bt];
+Sized(ap,bL,au,h,bF){let $1,$2,$3;{let bV=$f(($3=($1=$f(bL*au),$2=$f($f($f(bF - 0.07999999821186066)/ $f(ap.wide + $f(2*this.hem)))*h),(($1<$2)?$1:$2)),(($3>0.026000000536441803)?$3:0.026000000536441803))/ h);
+return [$f($f($f(ap.wide*0.5)+ this.hem)*bV),$f($f($f($f($f(ap.lines)*1.2400000095367432)*0.5)+ this.hem)*bV),bV];
 }
 }
-Weigh(aa,aU,ak,bi,bc,bf,bk,ba){let $1;{this.Rooms(ak,bi,bf,bk,ba,null);
-for(let bq of this.xs){{for(let br of this.ys){{let B=($1=new _z(),($1.x=bq),($1.y=br),($1.w=ak),($1.h=bi),($1.ahead=bf.ahead),($1.far=bf.far),$1);
-let bs=_6d(B,bk);
-let bd=(($f(bq - ak)>=$f(bf.x + bf.w))?1:(($f(bq + ak)<=$f(bf.x - bf.w))?(-1):0));
-let aE=($f(br + bi)<=$f(bf.y - $f(bf.h*0.5)));
-let bp=(bf.far<1.7000000476837158);
-let be=$f($f($f($f($f($f($f($f($f($f($f(bs*4000)+((bs>0)?60:0))+ $f(B.Apart(bf)*7))+ $f(_56(0,$f($f(2*ak)- $f(ba*0.6200000047683716)))*1.5))+((aU==null)?0:$f($f($f(_57(0,(aU.lines - 3|0)))*0.11999999731779099)+ $f(aU.uneven*0.30000001192092896))))+ $f($f(1 - bc)*3))+((bd !==0)?$f(_4t($f(br - bf.y))*0.800000011920929):(aE?0.1599999964237213:0.10000000149011612)))+(((bp&&(bd===0))&&!aE)?6:0))+(((bp&&(bd !==0))&&($f(br - bi)>bf.y))?2:0))-(((bd !==0)&&(((bf.x>0)?(-1):1)===bd))?0.05000000074505806:0))+ $f(_4t(bq)*0.05000000074505806));
-aa.push([be,B,aU,bc,bd]);
+Weigh(aN,ap,aX,bM,au,bG,bK,bF){let $1,$2,$3;{this.Rooms(aX,bM,bG,bK,bF,null);
+for(let bS of this.xs){{for(let bT of this.ys){{let M=($1=new _14(),($1.x=bS),($1.y=bT),($1.w=aX),($1.h=bM),($1.ahead=bG.ahead),($1.far=bG.far),$1);
+let bU=_6m(M,bK);
+let an=(($f(bS - aX)>=$f(bG.x + bG.w))?1:(($f(bS + aX)<=$f(bG.x - bG.w))?(-1):0));
+let bm=($f(bT + bM)<=$f(bG.y - $f(bG.h*0.5)));
+let bR=(bG.far<1.7000000476837158);
+let bI=$f($f($f($f($f($f($f($f($f($f($f(bU*4000)+((bU>0)?60:0))+ $f(M.Apart(bG)*7))+ $f(($2=$f($f(2*aX)- $f(bF*0.6200000047683716)),((0>$2)?0:$2))*1.5))+((ap==null)?0:$f($f($f(($3=(ap.lines - 3|0),((0>$3)?0:$3)))*0.11999999731779099)+ $f(ap.uneven*0.30000001192092896))))+ $f($f(1 - au)*3))+((an !==0)?$f(Math.abs($f(bT - bG.y))*0.800000011920929):(bm?0.1599999964237213:0.10000000149011612)))+(((bR&&(an===0))&&!bm)?6:0))+(((bR&&(an !==0))&&($f(bT - bM)>bG.y))?2:0))-(((an !==0)&&(((bG.x>0)?(-1):1)===an))?0.05000000074505806:0))+ $f(Math.abs(bS)*0.05000000074505806));
+aN.push([bI,M,ap,au,an]);
 }
 }
 }}
 }
 }
 }
-class _15{
+class _1a{
 constructor(){this.gap=0;this.s=0;}
-$copy(){const o=new _15();o.gap=this.gap;o.s=this.s;return o;}
+$copy(){const o=new _1a();o.gap=this.gap;o.s=this.s;return o;}
 $set(o){this.gap=o.gap;this.s=o.s;}
-At(bB,aU,bA){{return((this.s !==0)?$f(aU + $f($f(this.s)*$f($f(bA + bB)+ this.gap))):$f(aU + $f(this.gap*bA)));
+At(cc,ap,cd){{return((this.s !==0)?$f(ap + $f($f(this.s)*$f($f(cd + cc)+ this.gap))):$f(ap + $f(this.gap*cd)));
 }
 }
 }
-class _16{
-constructor(){this.ahead=new _y();this.aspect=0;this.eye=new _y();this.right=new _y();this.tall=0;this.up=new _y();}
-$copy(){const o=new _16();o.ahead=$copy(this.ahead);o.aspect=this.aspect;o.eye=$copy(this.eye);o.right=$copy(this.right);o.tall=this.tall;o.up=$copy(this.up);return o;}
+class _1b{
+constructor(){this.ahead=new _13();this.aspect=0;this.eye=new _13();this.right=new _13();this.tall=0;this.up=new _13();}
+$copy(){const o=new _1b();o.ahead=$copy(this.ahead);o.aspect=this.aspect;o.eye=$copy(this.eye);o.right=$copy(this.right);o.tall=this.tall;o.up=$copy(this.up);return o;}
 $set(o){this.ahead=$copy(o.ahead);this.aspect=o.aspect;this.eye=$copy(o.eye);this.right=$copy(o.right);this.tall=o.tall;this.up=$copy(o.up);}
-Box(B,bB,aA){let $1,$2,$3;{let bC=_5y(B,this.eye);
-let bD=_5p(bC,this.ahead);
-let ay=_5p(bC,this.right);
-let aW=_5p(bC,this.up);
-let bc=$f(aA / $f($f(2*this.tall)*_56($f(bD - 0.09000000357627869),0.10000000149011612)));
-let aU=($1=new _z(),($1.w=$f(bB.x*bc)),($1.h=$f(bB.y*bc)),($1.ahead=bD),($1.far=bC.magnitude),($1.much=1),$1);
-if((bD>0.11999999731779099)){($2=[$f(ay / $f($f(bD*2)*this.tall)),$f(aW / $f($f(bD*2)*this.tall))],(aU.x=$2[0]),(aU.y=$2[1]));
-}else{($3=[((ay<0)?(-9):9),_4w($f(aW / $f($f(_56(_4t(ay),0.30000001192092896)*2)*this.tall)),(-0.4000000059604645),0.4000000059604645)],(aU.x=$3[0]),(aU.y=$3[1]));
-}return aU;
+Box(M,cc,bh){let $1,$2,$3,$4,$5;{let ce=_67(M,this.eye);
+let as_=_5y(ce,this.ahead);
+let ab=_5y(ce,this.right);
+let bB=_5y(ce,this.up);
+let au=$f(bh / $f($f(2*this.tall)*($1=$f(as_ - 0.09000000357627869),(($1>0.10000000149011612)?$1:0.10000000149011612))));
+let ap=($2=new _14(),($2.w=$f(cc.x*au)),($2.h=$f(cc.y*au)),($2.ahead=as_),($2.far=$f(Math.sqrt($f($f($f(ce.x*ce.x)+ $f(ce.y*ce.y))+ $f(ce.z*ce.z))))),($2.much=1),$2);
+if((as_>0.11999999731779099)){($3=[$f(ab / $f($f(as_*2)*this.tall)),$f(bB / $f($f(as_*2)*this.tall))],(ap.x=$3[0]),(ap.y=$3[1]));
+}else{($4=[((ab<0)?(-9):9),_53($f(bB / $f($f(($5=Math.abs(ab),(($5>0.30000001192092896)?$5:0.30000001192092896))*2)*this.tall)),(-0.4000000059604645),0.4000000059604645)],(ap.x=$4[0]),(ap.y=$4[1]));
+}return ap;
 }
 }
-$new_Vector3_Vector3_Vector3_Vector3_Single_Single(bE,bF,bG,T,bH,ba){let $1;{($1=[bE,bF,bG,T,bH,ba],(this.eye=$1[0]),(this.ahead=$1[1]),(this.right=$1[2]),(this.up=$1[3]),(this.tall=$1[4]),(this.aspect=$1[5]));
+$new_Vector3_Vector3_Vector3_Vector3_Single_Single(cf,cg,ch,ae,ci,bF){let $1;{($1=[cf,cg,ch,ae,ci,bF],(this.eye=$1[0]),(this.ahead=$1[1]),(this.right=$1[2]),(this.up=$1[3]),(this.tall=$1[4]),(this.aspect=$1[5]));
 }
 return this;}
 }
-function _17(ay,bB){{return _4w(ay,(-bB),bB);
+function _1c(ab,cc){{return _53(ab,(-cc),cc);
 }
 }
-function _18(bI,bJ,bK){{return(bI?bJ:bK);
+function _1d(cj,ck,cl){{return(cj?ck:cl);
 }
 }
-function _19(bM,bL,q){{(bL.v=$f(bL.v + $f($f($f((-bM.v)*180)- $f(bL.v*16))*q)));
-(bM.v=$f(bM.v + $f(bL.v*q)));
+function _1e(cm,cn,e){{(cn.v=$f(cn.v + $f($f($f((-cm.v)*180)- $f(cn.v*16))*e)));
+(cm.v=$f(cm.v + $f(cn.v*e)));
 }
 }
-function _1a(B,bN,m){{let aG=new _x().$new($f(B.x - bN.x),$f(B.z - bN.z));
-let bO=_4u(aG.x,aG.y);
-let bb=$f(aG.magnitude + 0.03999999910593033);
-{let bc=0;
-for(;(bc<2);(bc=(bc + 1|0))){for(let aV of _6f){{let bf=_5j(new _x().$new(_5d($f(bO + aV)),_4z($f(bO + aV))),((bc===0)?0.44999998807907104:0.30000001192092896));
-if((((_5k(aG,bf).magnitude>bb)&&m($f(B.x + $f(bf.x*0.5)),$f(B.z + $f(bf.y*0.5))))&&m($f(B.x + bf.x),$f(B.z + bf.y)))){return bf;
+function _1f(M,co,y){{let bl=new _12().$new($f(M.x - co.x),$f(M.z - co.z));
+let cp=$f(Math.atan2(bl.x,bl.y));
+let bH=$f(bl.magnitude + 0.03999999910593033);
+{let au=0;
+for(;(au<2);(au=(au + 1|0))){for(let ao of _6o){{let bG=_5s(new _12().$new($f(Math.sin($f(cp + ao))),$f(Math.cos($f(cp + ao)))),((au===0)?0.44999998807907104:0.30000001192092896));
+if((((_5t(bl,bG).magnitude>bH)&&y($f(M.x + $f(bG.x*0.5)),$f(M.z + $f(bG.y*0.5))))&&y($f(M.x + bG.x),$f(M.z + bG.y)))){return bG;
 }}
 }
 }}
 return null;
 }
 }
-function _1b(B,bQ,bR,bN){{let M=new _x().$new($f(bN.x - B.x),$f(bN.z - B.z));
-let bP=M.magnitude;
-if(((((bP>2.3499999046325684)||(_4t($f(bN.y - B.y))>1.600000023841858))||(_5h(M,bQ)<=0))||(_4t($f($f(M.x*bQ.y)- $f(M.y*bQ.x)))>=0.8999999761581421))){return 1;
-}return _4y($f($f($f(bP - 1.2000000476837158)- $f(bR*0.029999999329447746))/ 0.5499999523162842));
+function _1g(M,cq,cr,co){{let Z=new _12().$new($f(co.x - M.x),$f(co.z - M.z));
+let cs=Z.magnitude;
+if(((((cs>2.3499999046325684)||(Math.abs($f(co.y - M.y))>1.600000023841858))||(_5q(Z,cq)<=0))||(Math.abs($f($f(Z.x*cq.y)- $f(Z.y*cq.x)))>=0.8999999761581421))){return 1;
+}return _55($f($f($f(cs - 1.2000000476837158)- $f(cr*0.029999999329447746))/ 0.5499999523162842));
 }
 }
-function _1c(bS){{(_6g.why=bS);
-(_6g.asked=(_6g.asked + 1|0));
+function _1h(ab,bB,ac,ct){{{let bM=((((Math.imul((ab>>>0),374761393)>>>0)+(Math.imul((bB>>>0),668265263)>>>0)>>>0)+(Math.imul((ac>>>0),2147483647)>>>0)>>>0)+(Math.imul((ct>>>0),2246822519)>>>0)>>>0);
+(bM=(Math.imul(((bM ^(bM>>>13))>>>0),1274126177)>>>0));
+(bM=((bM ^(bM>>>16))>>>0));
+(bM=(Math.imul(((bM ^(bM>>>15))>>>0),2246822519)>>>0));
+(bM=((bM ^(bM>>>13))>>>0));
+return $f($f(((bM&16777215)>>>0))/ 16777215);
 }
 }
-function _1d(w){{return(w<2);
+}
+function _1i(cu){{(_6p.why=cu);
+(_6p.asked=(_6p.asked + 1|0));
 }
 }
-function _1e(x,z){{return((_4t(x)<0.10000000149011612)?0:((z>32)?(-x):x));
+function _1j(I){{return(I<2);
 }
 }
-function _1f(ax,y,bT,B){{let bR=(bT?ax.upLaden:ax.up);
-if((y<0)){(bR=$f(bR*ax.downTimesAsFast));
-}return((ax.pullsAtEachRung<=0)?bR:$f(bR*$f(1 - $f(ax.pullsAtEachRung*_4z($f($f($f(B / 0.2800000011920929)*2)*3.1415927410125732))))));
+function _1k(G,H){{return((Math.abs(G)<0.10000000149011612)?0:((H>32)?(-G):G));
 }
 }
-function _1g(cb,X,bZ,bV){let $2,$3,$4;{const bU=()=>{let $1;{return $f(X.syllable*$f(1 + $f(X.spread*$f($f(2*bV(($1=bW,(bW=($1 + 1|0)),$1)))- 1))));
+function _1l(aa,K,cv,M){{let cr=(cv?aa.upLaden:aa.up);
+if((K<0)){(cr=$f(cr*aa.downTimesAsFast));
+}return((aa.pullsAtEachRung<=0)?cr:$f(cr*$f(1 - $f(aa.pullsAtEachRung*$f(Math.cos($f($f($f(M / 0.2800000011920929)*2)*3.1415927410125732)))))));
+}
+}
+function _1m(cw,aK,cx,cy){let $2,$3,$4;{const cz=()=>{let $1;{return $f(aK.syllable*$f(1 + $f(aK.spread*$f($f(2*cy(($1=cA,(cA=($1 + 1|0)),$1)))- 1))));
 }
 };
-let bX=[];
-let g=X.before;
-let bW=0;
-{let bc=0;
-for(;(bc<$i(X.lead));(bc=(bc + 1|0))){let bY=bU();
-bX.push(($2=new _c(),($2.at=g),($2.seconds=bY),($2.pitch=bZ),($2.loud=$f(X.loud*0.5)),$2));
-(g=$f(g + bY));
+let cB=[];
+let s=aK.before;
+let cA=0;
+{let au=0;
+for(;(au<$i(aK.lead));(au=(au + 1|0))){let cC=cz();
+cB.push(($2=new _g(),($2.at=s),($2.seconds=cC),($2.pitch=cx),($2.loud=$f(aK.loud*0.5)),$2));
+(s=$f(s + cC));
 }
 }
-if((X.lead>0)){(g=$f(g + X.leadGap));
-}let ca=_1j(cb);
-let cc=0;
-{let cd=0;
-for(;(cd<ca.length);(cd=(cd + 1|0))){let ce,cf;($3=$at(ca,cd),(ce=$3[0]),(cf=$3[1]));
-let cg=0;
-for(let ak of ce){{(cg=(cg + _1l(ak)|0));
+if((aK.lead>0)){(s=$f(s + aK.leadGap));
+}let cD=_1p(cw);
+let cE=0;
+{let cF=0;
+for(;(cF<cD.length);(cF=(cF + 1|0))){let cG,cH;($3=$at(cD,cF),(cG=$3[0]),(cH=$3[1]));
+let cI=0;
+for(let aX of cG){{(cI=(cI + _1r(aX)|0));
 }}
-let B=0;
-{let ch=0;
-for(;(ch<ce.length);(ch=(ch + 1|0))){let ci=_1l($at(ce,ch));
-let cj=_1k($at(ce,ch));
-let ck=((ci===1)&&_1h($at(ce,ch)));
-{let bc=0;
-for(;(bc<ci);(bc=(bc + 1|0)),(B=(B + 1|0))){let bY=bU();
-let cl=((X.stress==="first")?(bc===0):((X.stress==="last")?(bc===(ci - 1|0)):false));
-let cm=((cg - 1|0)- B|0);
-let z=bZ;
-if((cf&&(cm<2))){(z=$f(z + $f($f(X.question*$f((2 - cm|0)))/ 2)));
-}else{if((!cf&&(cm<3))){(z=$f(z + $f($f(X.fall*$f((3 - cm|0)))/ 3)));
-}}let cn=$f($f(X.loud*((cl||(X.stress==="even"))?1:0.75))*((Math.imul(B,2)>=cg)?X.second:1));
-bX.push(($4=new _c(),($4.at=g),($4.seconds=bY),($4.pitch=z),($4.loud=cn),($4.stressed=cl),($4.small=ck),($4.ends=(cm===0)),($4.word=cc),($4.sentence=cd),($4.onset=$at(cj,bc)[0]),($4.vowel=$at(cj,bc)[1]),$4));
-(g=$f(g + bY));
+let M=0;
+{let cJ=0;
+for(;(cJ<cG.length);(cJ=(cJ + 1|0))){let cK=_1r($at(cG,cJ));
+let cL=_1q($at(cG,cJ));
+let cM=((cK===1)&&_1n($at(cG,cJ)));
+{let au=0;
+for(;(au<cK);(au=(au + 1|0)),(M=(M + 1|0))){let cC=cz();
+let cN=((aK.stress==="first")?(au===0):((aK.stress==="last")?(au===(cK - 1|0)):false));
+let cO=((cI - 1|0)- M|0);
+let H=cx;
+if((cH&&(cO<2))){(H=$f(H + $f($f(aK.question*$f((2 - cO|0)))/ 2)));
+}else{if((!cH&&(cO<3))){(H=$f(H + $f($f(aK.fall*$f((3 - cO|0)))/ 3)));
+}}let cP=$f($f(aK.loud*((cN||(aK.stress==="even"))?1:0.75))*((Math.imul(M,2)>=cI)?aK.second:1));
+cB.push(($4=new _g(),($4.at=s),($4.seconds=cC),($4.pitch=H),($4.loud=cP),($4.stressed=cN),($4.small=cM),($4.ends=(cO===0)),($4.word=cE),($4.sentence=cF),($4.onset=$at(cL,au)[0]),($4.vowel=$at(cL,au)[1]),$4));
+(s=$f(s + cC));
 }
 }
-(cc=(cc + 1|0));
-if((ch<(ce.length - 1|0))){(g=$f(g + X.wordGap));
-if(_49($at(ce,ch))){(g=$f(g + X.afterNumber));
-}}
-}
-}
-if((cd<(ca.length - 1|0))){(g=$f(g + X.sentenceGap));
-}}
-}
-return bX;
-}
-}
-function _1h(co){{return Murmur_smallWords.has($trim($lower(co),[46,44,63,33,59,58,39]));
-}
-}
-function _1i(bX){{return((bX.length===0)?0:$at(bX,(bX.length - 1|0)).End);
-}
-}
-function _1j(cp){{let aa=[];
-let cb=[];
-for(let cq of cp.split($char(32))){{if((cq.length===0)){continue;
-}if((_1l(cq)>0)){cb.push(cq);
-}let cr=$code(cq,(cq.length - 1|0));
-if((((cr===46)||(cr===63))||(cr===33))){if((cb.length>0)){aa.push([cb,(cr===63)]);
-}(cb=[]);
-}
-}
-}
-if((cb.length>0)){aa.push([cb,false]);
-}return aa;
-}
-}
-function _1k(co){{let aa=[];
-for(let cs of $lower(co).split($char(45))){{let bm=_1l(cs);
-let aG=aa.length;
-let ct=32;
-let e=32;
-for(let cu of $chars(cs)){{if(!$letter(cu)){continue;
-}if(("aeiouy".indexOf($char(cu))<0)){(ct=cu);
-}else{if(("aeiouy".indexOf($char(e))<0)){if(((aa.length - aG|0)<bm)){aa.push([ct,cu]);
-}(ct=32);
-}
-}(e=cu);
-}
-}
-{while((((aa.length - aG|0)<bm))){aa.push([ct,101]);
+(cE=(cE + 1|0));
+if((cJ<(cG.length - 1|0))){(s=$f(s + aK.wordGap));
+if(_4g($at(cG,cJ))){(s=$f(s + aK.afterNumber));
 }}
 }
 }
+if((cF<(cD.length - 1|0))){(s=$f(s + aK.sentenceGap));
+}}
+}
+return cB;
+}
+}
+function _1n(cQ){{return Murmur_smallWords.has($trim($lower(cQ),[46,44,63,33,59,58,39]));
+}
+}
+function _1o(cB){let $1;{return((cB.length===0)?0:($1=$at(cB,(cB.length - 1|0)),$f($1.at + $1.seconds)));
+}
+}
+function _1p(cR){{let aN=[];
+let cw=[];
+for(let cS of cR.split($char(32))){{if((cS.length===0)){continue;
+}if((_1r(cS)>0)){cw.push(cS);
+}let cT=$code(cS,(cS.length - 1|0));
+if((((cT===46)||(cT===63))||(cT===33))){if((cw.length>0)){aN.push([cw,(cT===63)]);
+}(cw=[]);
+}
+}
+}
+if((cw.length>0)){aN.push([cw,false]);
+}return aN;
+}
+}
+function _1q(cQ){{let aN=[];
+for(let cU of $lower(cQ).split($char(45))){{let bO=_1r(cU);
+let bl=aN.length;
+let cV=32;
+let q=32;
+for(let am of $chars(cU)){{if(!$letter(am)){continue;
+}if(("aeiouy".indexOf($char(am))<0)){(cV=am);
+}else{if(("aeiouy".indexOf($char(q))<0)){if(((aN.length - bl|0)<bO)){aN.push([cV,am]);
+}(cV=32);
+}
+}(q=am);
+}
+}
+{while((((aN.length - bl|0)<bO))){aN.push([cV,101]);
+}}
+}
+}
+return aN;
+}
+}
+function _1r(cQ){{let cA=0;
+for(let cU of $lower(cQ).split($char(45))){{let cW=0;
+let cX=0;
+let cY=false;
+for(let am of $chars(cU)){{if(!$letter(am)){continue;
+}(cX=(cX + 1|0));
+let bD=("aeiouy".indexOf($char(am))>=0);
+if((bD&&!cY)){(cW=(cW + 1|0));
+}(cY=bD);
+}
+}
+if((cX===0)){continue;
+}let cZ=$text($chars(cU).filter((v)=>$letter(v)));
+if((((cW>1)&&cZ.endsWith("e"))&&!cZ.endsWith("le"))){(cW=(cW - 1|0));
+}(cA=(cA + Math.max(1,cW)|0));
+}
+}
+return cA;
+}
+}
+function _1s(da){{let aa=new _d();
+if(!da){return aa;
+}let bf=new _0();
+(aa.up=bf.ladderUp);
+(aa.upLaden=bf.ladderUpLaden);
+(aa.downTimesAsFast=bf.ladderDownTimesAsFast);
+(aa.pullsAtEachRung=bf.ladderPullsAtEachRung);
 return aa;
 }
 }
-function _1l(co){{let bW=0;
-for(let cs of $lower(co).split($char(45))){{let cv=0;
-let cw=0;
-let cx=false;
-for(let cu of $chars(cs)){{if(!$letter(cu)){continue;
-}(cw=(cw + 1|0));
-let aY=("aeiouy".indexOf($char(cu))>=0);
-if((aY&&!cx)){(cv=(cv + 1|0));
-}(cx=aY);
+function _1t(h,db){{return $f($f(4*h)/ db);
 }
 }
-if((cw===0)){continue;
-}let cy=$text($chars(cs).filter((v)=>$letter(v)));
-if((((cv>1)&&cy.endsWith("e"))&&!cy.endsWith("le"))){(cv=(cv - 1|0));
-}(bW=(bW + Math.max(1,cv)|0));
+function _1u(da){let $1;{let cA=new _1();
+if(!da){return cA;
+}let bf=new _0();
+(cA.walkPace=bf.walkPace);
+(cA.runTimesAsFast=bf.runTimesAsFast);
+(cA.startsIn=bf.startsIn);
+(cA.stopsIn=bf.stopsIn);
+(cA.turnsRoundIn=bf.turnsRoundIn);
+(cA.jumpSpeed=$f($f(4*bf.jumpHigh)/ bf.jumpHangs));
+(cA.fallsBy=($1=bf.jumpHangs,$f($f(8*bf.jumpHigh)/ $f($1*$1))));
+(cA.jumpLateBy=bf.jumpLateBy);
+(cA.jumpEarlyBy=bf.jumpEarlyBy);
+(cA.steersInAir=bf.steersInAir);
+(cA.keepsToGround=bf.keepsToGround);
+(cA.stepUp=bf.stepUp);
+(cA.slidesByStepsAt=bf.slidesByStepsAt);
+(cA.stepsEaseIn=bf.stepsEaseIn);
+(cA.hoistsUp=bf.hoistsUp);
+(cA.ropeLadderPace=bf.ropeLadderPace);
+(cA.swimPace=bf.swimPace);
+(cA.swimHardTimesAsFast=bf.swimHardTimesAsFast);
+(cA.floatsUpBy=bf.floatsUpBy);
+(cA.headAboveWater=bf.headAboveWater);
+(cA.haulsOutAfter=bf.haulsOutAfter);
+(cA.diveOut=bf.diveOut);
+(cA.diveUp=bf.diveUp);
+(cA.waterStops=bf.waterStops);
+(cA.divesLookingDown=bf.divesLookingDown);
+(cA.diveKeepsLook=bf.diveKeepsLook);
+(cA.haulsOntoRaftIn=bf.haulsOntoRaftIn);
+(cA.haulsOntoHullIn=bf.haulsOntoHullIn);
+(cA.posesIn=bf.posesIn);
+(cA.liesBackIn=bf.liesBackIn);
+(cA.headBobs=bf.headBobs);
+(cA.headBobsRound=bf.headBobsRound);
+(cA.stepLong=bf.stepLong);
+(cA.stepLongerByPace=bf.stepLongerByPace);
+(cA.landingDips=bf.landingDips);
+(cA.waterEasesIn=bf.waterEasesIn);
+return cA;
 }
 }
-return bW;
+function _1v(h,db){{return $f($f(8*h)/ $f(db*db));
 }
 }
-function _1m(cz){{let ax=new _9();
-if(!cz){return ax;
-}let au=new _0();
-(ax.up=au.ladderUp);
-(ax.upLaden=au.ladderUpLaden);
-(ax.downTimesAsFast=au.ladderDownTimesAsFast);
-(ax.pullsAtEachRung=au.ladderPullsAtEachRung);
-return ax;
+function _1w(an,cc,dc,dd){{(an.feet.z=_53(an.feet.z,$f((-dc)*0.41999998688697815),$f(dc*0.41999998688697815)));
+(an.feet.x=_53(an.feet.x,(-cc),cc));
+(an.feet.y=dd);
 }
 }
-function _1n(bh,cA){{return $f($f(4*bh)/ cA);
+function _1x(cA,an,de,cc,dc,cj,e){{let df=_3e(de);
+let dg=$f(Math.sqrt($f($f($f(df.x*df.x)+ $f(df.y*df.y))+ $f(df.z*df.z))));
+let dh=_1y(cA,cj);
+if((dg<=dh)){return 0;
+}(an.feet=_40(an.feet.$copy(),df,dg,dh,cA.slidesBy,cA.slidesAtMost,e));
+return(_41(an.feet.$copy(),cc,dc,dg,dh,cj,cA.tippedOffFrom)?2:1);
 }
 }
-function _1o(cz){{let bW=new _1();
-if(!cz){return bW;
-}let au=new _0();
-(bW.walkPace=au.walkPace);
-(bW.runTimesAsFast=au.runTimesAsFast);
-(bW.startsIn=au.startsIn);
-(bW.stopsIn=au.stopsIn);
-(bW.turnsRoundIn=au.turnsRoundIn);
-(bW.jumpSpeed=_1n(au.jumpHigh,au.jumpHangs));
-(bW.fallsBy=_1p(au.jumpHigh,au.jumpHangs));
-(bW.jumpLateBy=au.jumpLateBy);
-(bW.jumpEarlyBy=au.jumpEarlyBy);
-(bW.steersInAir=au.steersInAir);
-(bW.keepsToGround=au.keepsToGround);
-(bW.stepUp=au.stepUp);
-(bW.slidesByStepsAt=au.slidesByStepsAt);
-(bW.stepsEaseIn=au.stepsEaseIn);
-(bW.hoistsUp=au.hoistsUp);
-(bW.ropeLadderPace=au.ropeLadderPace);
-(bW.swimPace=au.swimPace);
-(bW.swimHardTimesAsFast=au.swimHardTimesAsFast);
-(bW.floatsUpBy=au.floatsUpBy);
-(bW.headAboveWater=au.headAboveWater);
-(bW.haulsOutAfter=au.haulsOutAfter);
-(bW.diveOut=au.diveOut);
-(bW.diveUp=au.diveUp);
-(bW.waterStops=au.waterStops);
-(bW.divesLookingDown=au.divesLookingDown);
-(bW.diveKeepsLook=au.diveKeepsLook);
-(bW.haulsOntoRaftIn=au.haulsOntoRaftIn);
-(bW.haulsOntoHullIn=au.haulsOntoHullIn);
-(bW.posesIn=au.posesIn);
-(bW.liesBackIn=au.liesBackIn);
-(bW.headBobs=au.headBobs);
-(bW.headBobsRound=au.headBobsRound);
-(bW.stepLong=au.stepLong);
-(bW.stepLongerByPace=au.stepLongerByPace);
-(bW.landingDips=au.landingDips);
-(bW.waterEasesIn=au.waterEasesIn);
-return bW;
+function _1y(cA,cj){{return(cj?cA.slipsOnRaft:cA.slipsInHull);
 }
 }
-function _1p(bh,cA){{return $f($f(8*bh)/ $f(cA*cA));
+function _1z(cA,an,di,dj,cv,dk,e){{let cr=$f($f(cA.deckPace*_2w(cA,dj,cv))*dk);
+if((((cA.startsIn<=0)&&(cA.stopsIn<=0))&&(cA.turnsRoundIn<=0))){return _45(an.yaw,di,$f(cr*e));
+}(an.pace=_2v(cA,an.pace,_45(an.yaw,di,cr),e));
+return _65(an.pace,e);
 }
 }
-function _1q(bd,bB,cB,cC){{(bd.feet.z=_3l(bd.feet.z,cB));
-(bd.feet.x=_17(bd.feet.x,bB));
-(bd.feet.y=cC);
+function _20(cA,an,dl,dm){{(an.diving=true);
+(an.diveWet=false);
+(an.rise=0);
+(an.diveLook=an.pitch);
+(an.diveSpeed=_3v(dl,dm,cA.diveOut,cA.diveUp));
 }
 }
-function _1r(bW,bd,cE,bB,cB,bI,q){{let cD=_37(cE);
-let cF=cD.magnitude;
-let cG=_1s(bW,bI);
-if((cF<=cG)){return 0;
-}(bd.feet=$copy(_3t($copy(bd.feet),cD,cF,cG,bW.slidesBy,bW.slidesAtMost,q)));
-return(_3u($copy(bd.feet),bB,cB,cF,cG,bI,bW.tippedOffFrom)?2:1);
-}
-}
-function _1s(bW,bI){{return _18(bI,bW.slipsOnRaft,bW.slipsInHull);
-}
-}
-function _1t(bW,bd,cJ,cH,bT,cI,q){{let bR=$f($f(bW.deckPace*_2q(bW,cH,bT))*cI);
-if((((bW.startsIn<=0)&&(bW.stopsIn<=0))&&(bW.turnsRoundIn<=0))){return _3y(bd.yaw,cJ,$f(bR*q));
-}(bd.pace=_2p(bW,bd.pace,_3y(bd.yaw,cJ,bR),q));
-return _5w(bd.pace,q);
-}
-}
-function _1u(bW,bd,cK,cL){{(bd.diving=true);
-(bd.diveWet=false);
-(bd.rise=0);
-(bd.diveLook=bd.pitch);
-(bd.diveSpeed=$copy(_3o(cK,cL,bW.diveOut,bW.diveUp)));
-}
-}
-function _1v(cM){{{let bC=1;
-for(;(bC<=3.009999990463257);(bC=$f(bC + 0.5))){if((cM(bC)<1.5)){return false;
+function _21(dn){{{let ce=1;
+for(;(ce<=3.009999990463257);(ce=$f(ce + 0.5))){if((dn(ce)<1.5)){return false;
 }}}
 return true;
 }
 }
-function _1w(bW,bd,cO,q){{let cN=false;
-if(!bd.diveWet){(bd.diveSpeed=_5x(bd.diveSpeed,_5w(_5u(),$f(bW.fallsBy*q))));
-(cN=(bd.diveWet=($f(bd.at.y + bW.eyesHigh)<=cO)));
+function _22(cA,an,do_,e){{let dp=false;
+if(!an.diveWet){(an.diveSpeed=_66(an.diveSpeed,_65(_63(),$f(cA.fallsBy*e))));
+(dp=(an.diveWet=($f(an.at.y + cA.eyesHigh)<=do_)));
 }
-else{(bd.diveSpeed=_5w(bd.diveSpeed,_51($f((-q)*bW.waterStops))));
-}(bd.at=_5x(bd.at,_5w($copy(bd.diveSpeed),q)));
-return cN;
+else{(an.diveSpeed=_65(an.diveSpeed,$f(Math.exp($f((-e)*cA.waterStops)))));
+}(an.at=_66(an.at,_65(an.diveSpeed.$copy(),e)));
+return dp;
 }
 }
-function _1x(bW,bd,cO,cP,q){{if(((!bd.diveWet&&(cP>cO))&&(bd.at.y<=cP))){(bd.diving=(bd.swimming=(bd.inAir=false)));
-(bd.at.y=cP);
-(bd.rise=0);
-(bd.fly=_61());
+function _23(cA,an,do_,dq,e){let $1,$2,$3,$4,$5,$6,$7,$8;{if(((!an.diveWet&&(dq>do_))&&(an.at.y<=dq))){(an.diving=(an.swimming=(an.inAir=false)));
+(an.at.y=dq);
+(an.rise=0);
+(an.fly=_6a());
 return 1;
 }
-if((bd.at.y<$f($f($f(cP + 0.20000000298023224)- bW.eyesHigh)+ 0.8999999761581421))){(bd.at.y=$f($f(cP + 1.100000023841858)- bW.eyesHigh));
-(bd.diveSpeed.y=_56(bd.diveSpeed.y,0));
+if((an.at.y<$f($f($f(dq + 0.20000000298023224)- cA.eyesHigh)+ 0.8999999761581421))){(an.at.y=$f($f(dq + 1.100000023841858)- cA.eyesHigh));
+(an.diveSpeed.y=($1=an.diveSpeed.y,(($1>0)?$1:0)));
 }
-let cQ=$f(_4u((-bd.diveSpeed.y),new _x().$new(bd.diveSpeed.x,bd.diveSpeed.z).magnitude)*57.295780181884766);
-(bd.pitch=_59(bd.pitch,_4w(cQ,_1y(bW,bd),80),$f(160*q)));
-(bd.swimming=true);
-(bd.floatAt=cO);
-(bd.under=_56(0,$f($f(cO + bW.headAboveWater)- $f(bd.at.y + bW.eyesHigh))));
-if((!bd.diveWet||(bd.diveSpeed.magnitude>=0.8999999761581421))){return 0;
-}(bd.diving=false);
+let dr=$f(($2=(-an.diveSpeed.y),$3=new _12().$new(an.diveSpeed.x,an.diveSpeed.z).magnitude,$f(Math.atan2($2,$3)))*57.295780181884766);
+(an.pitch=($4=an.pitch,$5=_53(dr,_24(cA,an),80),$6=$f(160*e),((Math.abs($f($5 - $4))<=$6)?$5:$f($4 + $f((($f($5 - $4)>=0)?1:(-1))*$6)))));
+(an.swimming=true);
+(an.floatAt=do_);
+(an.under=($7=$f($f(do_ + cA.headAboveWater)- $f(an.at.y + cA.eyesHigh)),((0>$7)?0:$7)));
+if((!an.diveWet||(($8=an.diveSpeed,$f(Math.sqrt($f($f($f($8.x*$8.x)+ $f($8.y*$8.y))+ $f($8.z*$8.z)))))>=0.8999999761581421))){return 0;
+}(an.diving=false);
 return 2;
 }
 }
-function _1y(bW,bd){{return(((bW.diveKeepsLook<=0)||bd.diveWet)?(-30):_55((-30),_4w(bd.diveLook,(-30),80),bW.diveKeepsLook));
+function _24(cA,an){let $1,$2;{return(((cA.diveKeepsLook<=0)||an.diveWet)?(-30):($1=_53(an.diveLook,(-30),80),$2=cA.diveKeepsLook,$f((-30)+ $f($f($1 -(-30))*_55($2)))));
 }
 }
-function _1z(bW,z,y){{return(((bW.divesLookingDown>0)&&y)&&(z>=bW.divesLookingDown));
+function _25(cA,H,K){{return(((cA.divesLookingDown>0)&&K)&&(H>=cA.divesLookingDown));
 }
 }
-function _20(bW,bd){{(bd.bodyYaw=bd.yaw);
-_24(bW,bd);
-(bd.pose=3);
-(bd.onEdge=false);
-(bd.restingAt=(-1));
+function _26(cA,an){{(an.bodyYaw=an.yaw);
+_2a(cA,an);
+(an.pose=3);
+(an.onEdge=false);
+(an.restingAt=(-1));
 }
 }
-function _21(bd,cK,i){cK=$copy(cK);{(cK.y=0);
-(bd.stagger=_5x(bd.stagger,cK));
-(bd.staggeredAt=i);
+function _27(an,dl,u){dl=$copy(dl);{(dl.y=0);
+(an.stagger=_66(an.stagger,dl));
+(an.staggeredAt=u);
 }
 }
-function _22(bd,i,q){{if(_3d(i,bd.staggeredAt)){(bd.stagger=_61());
-}let bf=bd.stagger;
-(bd.stagger=_2v(bd.stagger,q));
-return bf;
+function _28(an,u,e){{if(((u - an.staggeredAt)>1.5)){(an.stagger=_6a());
+}let bG=an.stagger;
+(an.stagger=_31(an.stagger,e));
+return bG;
 }
 }
-function _23(bW,bd,cU,cV,bI,cO,cT,cR,bG,x,q){{if((!cR&&!bG)){(bd.haul=0);
+function _29(cA,an,ds,dt,cj,do_,at,du,ch,G,e){let $1,$2,$3;{if((!du&&!ch)){(an.haul=0);
 return 1;
 }
-let cS=((cR&&bG)&&(x>0.30000001192092896));
-(bd.haul=_35(bd.haul,cS,q,_34(bI,bW.haulsOntoRaftIn,bW.haulsOntoHullIn,cT)));
-if((bd.haul>=1)){(bd.haul=0);
+let dv=((du&&ch)&&(G>0.30000001192092896));
+(an.haul=($1=an.haul,(dv?$f($1 + $f(e / $f((cj?cA.haulsOntoRaftIn:cA.haulsOntoHullIn)*$f(1 + $f(0.25*at))))):($2=$f($1 - $f(e*0.6000000238418579)),((0>$2)?0:$2)))));
+if((an.haul>=1)){(an.haul=0);
 return 2;
 }
-(bd.at=$copy(_38(cU,_3a(cU,cV),cO,bW.headAboveWater,bW.eyesHigh,bd.haul)));
-(bd.swimming=true);
-(bd.under=0);
-(bd.floatAt=cO);
-(bd.moving=_39(bd.moving,(cS?1:0),q));
+(an.at=_3f(ds,_3h(ds,dt),do_,cA.headAboveWater,cA.eyesHigh,an.haul));
+(an.swimming=true);
+(an.under=0);
+(an.floatAt=do_);
+(an.moving=($3=an.moving,$f($3 + $f($f((dv?1:0)- $3)*_55($f(1 - $f(Math.exp($f((-e)/ 0.25)))))))));
 return 0;
 }
 }
-function _24(bW,bd){{let M=_58(bd.pitch,(-40));
-if((bW.liesBackIn>0)){(bd.tilts=$f(M - bd.pitch));
-}else{(bd.pitch=M);
+function _2a(cA,an){let $1;{let Z=($1=an.pitch,(($1<(-40))?$1:(-40)));
+if((cA.liesBackIn>0)){(an.tilts=$f(Z - an.pitch));
+}else{(an.pitch=Z);
 }}
 }
-function _25(bd,cW){{(bd.yaw=$f(bd.yaw + cW.x));
-if(((bd.pose===3)||bd.onEdge)){(bd.yaw=_30(bd.yaw,bd.bodyYaw));
-}else{(bd.bodyYaw=bd.yaw);
-}(bd.pitch=_3b(bd.pitch,cW.y,(bd.pose===3)));
+function _2b(an,dw){let $1;{(an.yaw=$f(an.yaw + dw.x));
+if(((an.pose===3)||an.onEdge)){(an.yaw=($1=an.bodyYaw,$f($1 + _53(_57($1,an.yaw),(-120),120))));
+}else{(an.bodyYaw=an.yaw);
+}(an.pitch=_53($f(an.pitch - dw.y),(-80),((an.pose===3)?40:85)));
 }
 }
-function _26(bW,bd,T,cZ,da,q,cY){{let cX=$f(1 - _51($f($f((-q)*cY)/ bW.posesIn)));
-(bd.restLowered=$f(T - _2z(bd.pose,cZ,T)));
-(bd.lowered=_55(bd.lowered,$f(bd.restLowered + da),cX));
-(bd.backBy=_55(bd.backBy,_2w(bd.pose),cX));
-if(((bd.tilts===0)||(bW.liesBackIn<=0))){return;
-}let bf=((_4t(bd.tilts)<0.05000000074505806)?bd.tilts:$f(bd.tilts*$f(1 - _51($f((-q)/ bW.liesBackIn)))));
-(bd.pitch=$f(bd.pitch + bf));
-(bd.tilts=$f(bd.tilts - bf));
+function _2c(cA,an,ae,dx,az,e,dy){let $1,$2;{let dz=$f(1 - $f(Math.exp($f($f((-e)*dy)/ cA.posesIn))));
+(an.restLowered=$f(ae - _35(an.pose,dx,ae)));
+(an.lowered=($1=an.lowered,$f($1 + $f($f($f(an.restLowered + az)- $1)*_55(dz)))));
+(an.backBy=($2=an.backBy,$f($2 + $f($f(((an.pose===3)?0.36000001430511475:0)- $2)*_55(dz)))));
+if(((an.tilts===0)||(cA.liesBackIn<=0))){return;
+}let bG=((Math.abs(an.tilts)<0.05000000074505806)?an.tilts:$f(an.tilts*$f(1 - $f(Math.exp($f((-e)/ cA.liesBackIn))))));
+(an.pitch=$f(an.pitch + bG));
+(an.tilts=$f(an.tilts - bG));
 }
 }
-function _27(bW,bd,v){{if((!v||(bd.pose===0))){return v;
-}let af=_33(bd.pose);
-_29(bW,bd);
-return !af;
+function _2d(cA,an,J){{if((!J||(an.pose===0))){return J;
+}let aQ=(an.pose>=2);
+_2f(cA,an);
+return !aQ;
 }
 }
-function _28(bW,bd,dc,j,k,l,m,n,dd,db){{let o=((bd.pose===3)||((j&&(bd.pose===2))&&db()));
-let bv=dc.Next(bd.pose,j,k,l,m,n,o);
-if((bv===bd.pose)){return false;
-}if(((bv===2)&&!_33(bd.pose))){(bd.bodyYaw=bd.yaw);
-(bd.onEdge=dd());
+function _2e(cA,an,dA,v,w,x,y,z,dB,dC){let $1;{let A=((an.pose===3)||((v&&(an.pose===2))&&dC()));
+let bX=($1=_37(an.pose,v,w,x,y,z,A),(dA.Down?3:$1));
+if((bX===an.pose)){return false;
+}if(((bX===2)&&!(an.pose>=2))){(an.bodyYaw=an.yaw);
+(an.onEdge=dB());
 }
-if((bv===3)){_24(bW,bd);
-}if(_33(bv)){(bd.pose=bv);
-}else{_29(bW,bd);
-}(bd.pose=bv);
+if((bX===3)){_2a(cA,an);
+}if((bX>=2)){(an.pose=bX);
+}else{_2f(cA,an);
+}(an.pose=bX);
 return true;
 }
 }
-function _29(bW,bd){{if(((bW.liesBackIn>0)&&(bd.pose===3))){(bd.tilts=_56(0,$f((-5)- bd.pitch)));
-}(bd.pose=0);
-(bd.onEdge=false);
-(bd.restingAt=(-1));
+function _2f(cA,an){let $1;{if(((cA.liesBackIn>0)&&(an.pose===3))){(an.tilts=($1=$f((-5)- an.pitch),((0>$1)?0:$1)));
+}(an.pose=0);
+(an.onEdge=false);
+(an.restingAt=(-1));
 }
 }
-function _2a(bW,bd,de,df,dg,dh){{(bd.bodyYaw=(bd.yaw=de));
-(bd.pose=df);
-(bd.onEdge=dg);
-(bd.restingAt=dh);
-if((df===3)){_24(bW,bd);
+function _2g(cA,an,dD,af,dE,dF){{(an.bodyYaw=(an.yaw=dD));
+(an.pose=af);
+(an.onEdge=dE);
+(an.restingAt=dF);
+if((af===3)){_2a(cA,an);
 }}
 }
-function _2b(bd,cO,q){{(bd.floatAt=cO);
-(bd.under=0);
-(bd.breath=_4y($f(bd.breath + $f(q / 3))));
+function _2h(an,do_,e){{(an.floatAt=do_);
+(an.under=0);
+(an.breath=_55($f(an.breath + $f(e / 3))));
 }
 }
-function _2c(bW,bd,di,q){{if((bW.waterEasesIn>0)){if(di){(bd.eyesOff=$f(bd.eyesOff + $f(bd.eyeWas - bd.at.y)));
-}(bd.eyesOff=$f(bd.eyesOff*_51($f((-q)/ bW.waterEasesIn))));
+function _2i(cA,an,dG,e){{if((cA.waterEasesIn>0)){if(dG){(an.eyesOff=$f(an.eyesOff + $f(an.eyeWas - an.at.y)));
+}(an.eyesOff=$f(an.eyesOff*$f(Math.exp($f((-e)/ cA.waterEasesIn)))));
 }
-(bd.eyeWas=bd.at.y);
-}
-}
-function _2d(bW,bd,cO,cP,dl,q){{let dj=bd.swimming;
-let dk=_3k(bd.at.y,cP,cO,bW.headAboveWater,bW.eyesHigh);
-(bd.settledWater=_3s(dl,bd.settledWater,cO,q,bW.waterSettlesIn));
-(bd.swimming=(_3n($f(cO - cP),$f(bd.settledWater - cP),dj,bW.eyesHigh,bW.swimsFromDeep,bW.swimMargin)&&(dj||!dk)));
-let dm=((bd.swimming&&!dj)&&bd.inAir);
-if(dm){(bd.under=_3h(bd.rise));
-(bd.floatAt=cO);
-}
-if(bd.swimming){(bd.inAir=false);
-}return((bd.swimming===dj)?0:(dm?2:(dj?3:1)));
+(an.eyeWas=an.at.y);
 }
 }
-function _2e(bd,dn){{if((dn<0.4000000059604645)){(bd.under=$f(bd.under + _3c(dn)));
+function _2j(cA,an,do_,dq,dH,e){let $1,$2,$3;{let b=an.swimming;
+let dI=(an.at.y>($1=$f(dq + 0.029999999329447746),$2=$f($f(do_ + cA.headAboveWater)- cA.eyesHigh),(($1>$2)?$1:$2)));
+(an.settledWater=(dH?do_:($3=an.settledWater,$f($3 + $f($f(do_ - $3)*_55($f(1 - $f(Math.exp($f((-e)/ cA.waterSettlesIn))))))))));
+(an.swimming=(_3u($f(do_ - dq),$f(an.settledWater - dq),b,cA.eyesHigh,cA.swimsFromDeep,cA.swimMargin)&&(b||!dI)));
+let dJ=((an.swimming&&!b)&&an.inAir);
+if(dJ){(an.under=_53($f((-an.rise)*0.11999999731779099),0,1));
+(an.floatAt=do_);
+}
+if(an.swimming){(an.inAir=false);
+}return((an.swimming===b)?0:(dJ?2:(b?3:1)));
+}
+}
+function _2k(an,dK){{if((dK<0.4000000059604645)){(an.under=$f(an.under + $f(0.4000000059604645 - dK)));
 }}
 }
-function _2f(bW,bd,an,z,x,q){{(bd.breath=_3m(bd.breath,bd.under,q,bW.breathLasts));
-if((bd.under>0)){(bd.at=_5y(bd.at,_36(an,z,x)));
-}(bd.at.y=_3g(bd.floatAt,bW.headAboveWater,bd.under,bW.eyesHigh));
-(bd.stroke=$f(bd.stroke + _3v(bd.under,bd.moving,q)));
+function _2l(cA,an,ay,H,G,e){{(an.breath=_55($f(an.breath +((an.under>0.05000000074505806)?$f((-e)/ cA.breathLasts):$f(e / 3)))));
+if((an.under>0)){(an.at=_67(an.at,_3d(ay,H,G)));
+}(an.at.y=$f($f($f(an.floatAt + cA.headAboveWater)- an.under)- cA.eyesHigh));
+(an.stroke=$f(an.stroke + $f($f(((an.under>0)?0.5:0.3499999940395355)*$f(1 - an.moving))*e)));
 }
 }
-function _2g(bW,bd,z,x,cO,dp,do_,dq,q){{(bd.floatAt=_3q(bd.floatAt,cO,q,bW.swimCalm,bW.headAboveWater));
-let cE=_3w(z,x,bW.swimPace,bd.under,bd.breath,do_,bW.floatsUpBy,bW.swimsDownAgainst);
-let al=_3x(bW.divesDeepest,dp);
-(bd.under=_4w($f(bd.under + $f(cE*q)),0,al));
-if((dq>=0)){(bd.under=_4w(dq,0,al));
-(bd.breath=1);
+function _2m(cA,an,H,G,do_,dL,dM,dN,e){let $1,$2,$3,$4,$5,$6;{(an.floatAt=($1=an.floatAt,$2=$f($1 + $f($f(do_ - $1)*_55($f(1 - $f(Math.exp($f((-e)/ $f(0.10000000149011612 + $f($f(1.100000023841858 - 0.10000000149011612)*_55(cA.swimCalm)))))))))),($3=$f($f(do_ - cA.headAboveWater)+ 0.05000000074505806),(($2>$3)?$2:$3))));
+let de=_43(H,G,cA.swimPace,an.under,an.breath,dM,cA.floatsUpBy,cA.swimsDownAgainst);
+let aY=($4=cA.divesDeepest,$6=($5=$f(dL - 0.699999988079071),((0>$5)?0:$5)),(($4<$6)?$4:$6));
+(an.under=_53($f(an.under + $f(de*e)),0,aY));
+if((dN>=0)){(an.under=_53(dN,0,aY));
+(an.breath=1);
 }
-return $f($f(bd.floatAt + bW.headAboveWater)- bd.under);
-}
-}
-function _2h(bW,bd){{if((bW.stepLong>0)){return $f($f($f(bW.headBobs*bd.moving)*0.5)*$f(1 - _4z($f(6.2831854820251465*bd.footfall))));
-}let dr=$f(bd.stroke*2.5999999046325684);
-let ds=$f(bW.headBobs*_4t(_5d(dr)));
-return((bW.headBobsRound<=0)?ds:_55(ds,$f($f($f(bW.headBobs*bd.moving)*0.5)*$f(1 - _4z($f(2*dr)))),bW.headBobsRound));
+return $f($f(an.floatAt + cA.headAboveWater)- an.under);
 }
 }
-function _2i(bW,bd){{return((bW.landingDips>0)?$f(_2h(bW,bd)+ _4w(bd.dip,(-0.3499999940395355),0.10000000149011612)):_2h(bW,bd));
+function _2n(cA,an){{if((cA.stepLong>0)){return $f($f($f(cA.headBobs*an.moving)*0.5)*$f(1 - $f(Math.cos($f(6.2831854820251465*an.footfall)))));
+}let dO=$f(an.stroke*2.5999999046325684);
+let dP=$f(cA.headBobs*Math.abs($f(Math.sin(dO))));
+return((cA.headBobsRound<=0)?dP:$f(dP + $f($f($f($f($f(cA.headBobs*an.moving)*0.5)*$f(1 - $f(Math.cos($f(2*dO)))))- dP)*_55(cA.headBobsRound))));
 }
 }
-function _2j(bW,bd,cP,v,dp,q){{let dt=((bd.at.y<=$f(cP + 0.029999999329447746))||((!bd.inAir&&(bd.rise<=0))&&(bd.at.y<=$f(cP + bW.keepsToGround))));
-let aK=_2n(bW,bd,dt,v,dp,q);
-if(aK){(bd.rise=bW.jumpSpeed);
-}else{if(((dt&&(bW.keepsToGround>0))&&(bd.at.y>cP))){(bd.at.y=cP);
-}}if((!dt||(bd.rise>0))){(bd.rise=_3p(bd.rise,q,bW.fallsBy,bW.fallsAtMost));
-(bd.at.y=$f(bd.at.y + $f(bd.rise*q)));
-}
-if((bd.at.y<=cP)){if(bd.inAir){_2m(bW,bd,(-bd.rise));
-}(bd.at.y=cP);
-(bd.rise=0);
-}
-(bd.inAir=(bd.at.y>$f(cP + 0.029999999329447746)));
-(bd.jumpTop=_56(bd.jumpTop,bd.at.y));
-return aK;
+function _2o(cA,an){{return((cA.landingDips>0)?$f(_2n(cA,an)+ _53(an.dip,(-0.3499999940395355),0.10000000149011612)):_2n(cA,an));
 }
 }
-function _2k(bW,bd,q){{if((bW.landingDips>0)){_19($lends(bd,'dip',true),$lends(bd,'dipSpeed',true),q);
+function _2p(cA,an,dq,J,dL,e){let $1,$2,$3,$4;{let dQ=((an.at.y<=$f(dq + 0.029999999329447746))||((!an.inAir&&(an.rise<=0))&&(an.at.y<=$f(dq + cA.keepsToGround))));
+let br=_2t(cA,an,dQ,J,dL,e);
+if(br){(an.rise=cA.jumpSpeed);
+}else{if(((dQ&&(cA.keepsToGround>0))&&(an.at.y>dq))){(an.at.y=dq);
+}}if((!dQ||(an.rise>0))){(an.rise=($1=$f(an.rise - $f(cA.fallsBy*e)),$2=(-cA.fallsAtMost),(($1>$2)?$1:$2)));
+(an.at.y=$f(an.at.y + $f(an.rise*e)));
+}
+if((an.at.y<=dq)){if(an.inAir){_2s(cA,an,(-an.rise));
+}(an.at.y=dq);
+(an.rise=0);
+}
+(an.inAir=(an.at.y>$f(dq + 0.029999999329447746)));
+(an.jumpTop=($3=an.jumpTop,$4=an.at.y,(($3>$4)?$3:$4)));
+return br;
+}
+}
+function _2q(cA,an,e){{if((cA.landingDips>0)){_1e($lends(an,'dip',true),$lends(an,'dipSpeed',true),e);
 }}
 }
-function _2l(bW,bd,an,bv,cP,dw,du,cJ,q,dv){{if((!du&&(dv||_3e(bd.swimming,bd.inAir,cP,dw,an,bd.at.y,bW.scrambleUp)))){(bd.at=$copy(bv));
-}else{(dw=cP);
-}_2o(bW,bd,an,cJ,q);
-return dw;
+function _2r(cA,an,ay,bX,dq,dR,dS,di,e,dT){{if((!dS&&(dT||_3l(an.swimming,an.inAir,dq,dR,ay,an.at.y,cA.scrambleUp)))){(an.at=bX.$copy());
+}else{(dR=dq);
+}_2u(cA,an,ay,di,e);
+return dR;
 }
 }
-function _2m(bW,bd,dx){{(bd.dipSpeed=$f(bd.dipSpeed - $f(_4w(dx,0,9)*bW.landingDips)));
+function _2s(cA,an,dU){{(an.dipSpeed=$f(an.dipSpeed - $f(_53(dU,0,9)*cA.landingDips)));
 }
 }
-function _2n(bW,bd,dt,cf,dp,q){{(bd.askedJump=(cf?0:$f(bd.askedJump + q)));
-(bd.offGround=(dt?0:$f(bd.offGround + q)));
-if(dt){(bd.leapt=false);
-}let dy=(dt||(((bW.jumpLateBy>0)&&!bd.leapt)&&(bd.offGround<=bW.jumpLateBy)));
-let dz=(cf||((bW.jumpEarlyBy>0)&&(bd.askedJump<=bW.jumpEarlyBy)));
-if(((!dy||!dz)||(dp>=0.5))){return false;
-}(bd.leapt=true);
-(bd.askedJump=1000);
-(bd.jumpedFrom=$copy(bd.at));
-(bd.jumpTop=bd.at.y);
+function _2t(cA,an,dQ,cH,dL,e){{(an.askedJump=(cH?0:$f(an.askedJump + e)));
+(an.offGround=(dQ?0:$f(an.offGround + e)));
+if(dQ){(an.leapt=false);
+}let dV=(dQ||(((cA.jumpLateBy>0)&&!an.leapt)&&(an.offGround<=cA.jumpLateBy)));
+let dW=(cH||((cA.jumpEarlyBy>0)&&(an.askedJump<=cA.jumpEarlyBy)));
+if(((!dV||!dW)||(dL>=0.5))){return false;
+}(an.leapt=true);
+(an.askedJump=1000);
+(an.jumpedFrom=an.at.$copy());
+(an.jumpTop=an.at.y);
 return true;
 }
 }
-function _2o(bW,bd,an,cJ,q){{if((((bW.stepLong>0)&&(q>0))&&!bd.inAir)){(bd.footfall=_5b($f(bd.footfall + $f(an.magnitude / $f(bW.stepLong + $f($f(bW.stepLongerByPace*an.magnitude)/ q)))),1));
-}(bd.stroke=_3f(bd.stroke,an,bd.swimming));
-(bd.moving=_3r(bd.moving,cJ,q));
+function _2u(cA,an,ay,di,e){let $1;{if((((cA.stepLong>0)&&(e>0))&&!an.inAir)){(an.footfall=($1=$f(an.footfall + $f($f(Math.sqrt($f($f($f(ay.x*ay.x)+ $f(ay.y*ay.y))+ $f(ay.z*ay.z))))/ $f(cA.stepLong + $f($f(cA.stepLongerByPace*$f(Math.sqrt($f($f($f(ay.x*ay.x)+ $f(ay.y*ay.y))+ $f(ay.z*ay.z)))))/ e)))),_53($f($1 - $f($f(Math.floor($f($1 / 1)))*1)),0,1)));
+}(an.stroke=_3m(an.stroke,ay,an.swimming));
+(an.moving=_3y(an.moving,di,e));
 }
 }
-function _2p(bW,bR,aN,q){{let i=bR.magnitude;
-let dA=aN.magnitude;
-let dB=((dA<$f(i*0.5))?bW.stopsIn:((i<0.009999999776482582)?bW.startsIn:_55(bW.startsIn,bW.turnsRoundIn,$f($f(1 - $f(_5p(bR,aN)/ _56($f(i*dA),9.999999974752427E-07)))*0.5))));
-if((dB<=0)){return aN;
-}return _5s(bR,aN,$f($f($f(bW.walkPace*bW.runTimesAsFast)/ dB)*q));
+function _2v(cA,cr,bu,e){let $1,$2,$3,$4;{let u=$f(Math.sqrt($f($f($f(cr.x*cr.x)+ $f(cr.y*cr.y))+ $f(cr.z*cr.z))));
+let dX=$f(Math.sqrt($f($f($f(bu.x*bu.x)+ $f(bu.y*bu.y))+ $f(bu.z*bu.z))));
+let dY=((dX<$f(u*0.5))?cA.stopsIn:((u<0.009999999776482582)?cA.startsIn:($1=cA.startsIn,$2=cA.turnsRoundIn,$4=$f($f(1 - $f(_5y(cr,bu)/($3=$f(u*dX),(($3>9.999999974752427E-07)?$3:9.999999974752427E-07))))*0.5),$f($1 + $f($f($2 - $1)*_55($4))))));
+if((dY<=0)){return bu;
+}return _61(cr,bu,$f($f($f(cA.walkPace*cA.runTimesAsFast)/ dY)*e));
 }
 }
-function _2q(bW,cH,bT){{return(cH?$f(bW.runTimesAsFast*(bT?bW.runLadenShare:1)):1);
+function _2w(cA,dj,cv){{return(dj?$f(cA.runTimesAsFast*(cv?cA.runLadenShare:1)):1);
 }
 }
-function _2r(bW,bd,dD,q){{let dC=_3j(bd.swimming,dD.hauls,bW.swimPace,dD.strokesHard,bW.swimHardTimesAsFast,dD.wearySlows,dD.weary,bW.walkPace,_2q(bW,dD.runs,dD.laden),dD.going,dD.crouches,bW.wadePace,dD.depth);
-let aN=_5w(dD.heading,dC);
-if(!bd.inAir){(bd.pace=_2p(bW,bd.pace,aN,q));
-(bd.fly=_5x(bd.pace,dD.pushed));
+function _2x(cA,an,dZ,e){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15;{let ea=($1=an.swimming,$2=dZ.hauls,$3=cA.swimPace,$4=dZ.strokesHard,$5=cA.swimHardTimesAsFast,$6=dZ.wearySlows,$7=dZ.weary,$8=cA.walkPace,$9=_2w(cA,dZ.runs,dZ.laden),$10=dZ.going,$11=dZ.crouches,$12=cA.wadePace,$13=dZ.depth,$f($2*($1?$f($f($3*($4?$5:1))*$f(1 - $f($6*$7))):($14=$f($f($f($8*$9)*$10)*$11),$f($14 + $f($f($12 - $14)*_55(((0.15000000596046448 !==1.100000023841858)?_55($f($f($13 - 0.15000000596046448)/ $f(1.100000023841858 - 0.15000000596046448))):0))))))));
+let bu=_65(dZ.heading,ea);
+if(!an.inAir){(an.pace=_2v(cA,an.pace,bu,e));
+(an.fly=_66(an.pace,dZ.pushed));
 }
-else{if(((bW.steersInAir>0)&&(dD.heading.sqrMagnitude>0.009999999776482582))){(bd.fly=_5s(bd.fly,aN,$f(bW.steersInAir*q)));
-}(bd.pace=bd.fly);
+else{if(((cA.steersInAir>0)&&(($15=dZ.heading,$f($f($f($15.x*$15.x)+ $f($15.y*$15.y))+ $f($15.z*$15.z)))>0.009999999776482582))){(an.fly=_61(an.fly,bu,$f(cA.steersInAir*e)));
+}(an.pace=an.fly);
 }
-return _5w(bd.fly,q);
-}
-}
-function _2s(E,F,G,H,I,J){{if((((E<=0)||(F<E))||(H>0))){return 1;
-}return((G>=E)?_2t(I):J);
+return _65(an.fly,e);
 }
 }
-function _2t(cf){{return(Number.isNaN(cf)?30:_4w(cf,4,60));
+function _2y(O,P,Q,R,U,X){{if((((O<=0)||(P<O))||(R>0))){return 1;
+}return((Q>=O)?(Number.isNaN(U)?30:_53(U,4,60)):X);
 }
 }
-function _2u(ay){{(ay=_4y(ay));
-return $f($f(ay*ay)*$f(3 - $f(2*ay)));
+function _2z(cH){{return(Number.isNaN(cH)?30:_53(cH,4,60));
 }
 }
-function _2v(dE,q){{let cR=_5w(dE,_51($f((-q)/ 0.30000001192092896)));
-return((cR.sqrMagnitude<9.999999974752427E-07)?_61():cR);
+function _30(ab){{(ab=_55(ab));
+return $f($f(ab*ab)*$f(3 - $f(2*ab)));
 }
 }
-function _2w(ax){{return((ax===3)?0.36000001430511475:0);
+function _31(eb,e){{let du=_65(eb,$f(Math.exp($f((-e)/ 0.30000001192092896))));
+return(($f($f($f(du.x*du.x)+ $f(du.y*du.y))+ $f(du.z*du.z))<9.999999974752427E-07)?_6a():du);
 }
 }
-function _2x(dF,b){{return(_4t($f(b - dF))<0.3499999940395355);
+function _32(aa){{return((aa===3)?0.36000001430511475:0);
 }
 }
-function _2y(dH,dG,dF){{(dF.v=0);
-{let bC=0.05000000074505806;
-for(;(bC<=0.8001000285148621);(bC=$f(bC + 0.05000000074505806))){let bi=dG(bC);
-if(($f(dH - bi)>0.4000000059604645)){(dF.v=$f(bC - 0.11999999731779099));
+function _33(ec,n){{return(Math.abs($f(n - ec))<0.3499999940395355);
+}
+}
+function _34(ed,ee,ec){{(ec.v=0);
+{let ce=0.05000000074505806;
+for(;(ce<=0.8001000285148621);(ce=$f(ce + 0.05000000074505806))){let bM=ee(ce);
+if(($f(ed - bM)>0.4000000059604645)){(ec.v=$f(ce - 0.11999999731779099));
 return true;
 }
-if((_4t($f(bi - dH))>0.15000000596046448)){return false;
+if((Math.abs($f(bM - ed))>0.15000000596046448)){return false;
 }}
 }
 return false;
 }
 }
-function _2z(ax,cZ,T){let $1;{return($1=ax,$1===1?(cZ?0.8999999761581421:1.100000023841858):$1===2?0.7799999713897705:$1===3?0.4000000059604645:true?T:$throw('SwitchExpressionException'));
+function _35(aa,dx,ae){let $1;{return($1=aa,$1===1?(dx?0.8999999761581421:1.100000023841858):$1===2?0.7799999713897705:$1===3?0.4000000059604645:true?ae:$throw('SwitchExpressionException'));
 }
 }
-function _30(dJ,dI){{return $f(dI + _4w(_50(dI,dJ),(-120),120));
+function _36(ef,eg){{return $f(eg + _53(_57(eg,ef),(-120),120));
 }
 }
-function _31(i,j,k,l,m,n,o){{if(!m){return 0;
-}if(((i>=2)&&k)){return 0;
-}if(((i===1)&&l)){return 0;
-}if(((i===3)&&!o)){return 2;
-}if(!j){return i;
-}switch(i){
-case 0:{return(((k||l)||!n)?(l?0:1):2);
+function _37(u,v,w,x,y,z,A){{if(!y){return 0;
+}if(((u>=2)&&w)){return 0;
+}if(((u===1)&&x)){return 0;
+}if(((u===3)&&!A)){return 2;
+}if(!v){return u;
+}switch(u){
+case 0:{return(((w||x)||!z)?(x?0:1):2);
 }
-case 1:{return((k||!n)?0:2);
+case 1:{return((w||!z)?0:2);
 }
-case 2:{return(o?3:2);
+case 2:{return(A?3:2);
 }
 default:{return 2;
 }
 }
 }
 }
-function _32(ax){{return((ax===1)?0.5:1);
+function _38(aa){{return((aa===1)?0.5:1);
 }
 }
-function _33(ax){{return(ax>=2);
+function _39(aa){{return(aa>=2);
 }
 }
-function _34(bI,dK,dL,cT){{return $f((bI?dK:dL)*$f(1 + $f(0.25*cT)));
+function _3a(aB){{return $dl(Math.floor((aB*60)));
 }
 }
-function _35(dM,cS,q,dN){{return(cS?$f(dM + $f(q / dN)):_56(0,$f(dM - $f(q*0.6000000238418579))));
+function _3b(cj,eh,ei,at){{return $f((cj?eh:ei)*$f(1 + $f(0.25*at)));
 }
 }
-function _36(an,z,dO){{return _5w(_5w(an,$f(1 - _4z($f(z*0.01745329238474369)))),_4y(dO));
+function _3c(ej,dv,e,ek){let $1;{return(dv?$f(ej + $f(e / ek)):($1=$f(ej - $f(e*0.6000000238418579)),((0>$1)?0:$1)));
 }
 }
-function _37(aY){{return new _y().$new_Single_Single_Single(aY.x,0,aY.z);
+function _3d(ay,H,el){{return _65(_65(ay,$f(1 - $f(Math.cos($f(H*0.01745329238474369))))),_55(el));
 }
 }
-function _38(cU,cL,cO,dP,dQ,dM){{let bE=$f(_56($f(cO + dP),$f(cU.y - 0.25))+ $f(dM*0.75));
-return _5x(new _y().$new_Single_Single_Single(cU.x,$f(bE - dQ),cU.z),_5w(cL,_55(0.4000000059604645,0.10000000149011612,dM)));
+function _3e(bD){{return new _13().$new_Single_Single_Single(bD.x,0,bD.z);
 }
 }
-function _39(dR,dS,q){{return _55(dR,dS,$f(1 - _51($f((-q)/ 0.25))));
+function _3f(ds,dm,do_,em,en,ej){let $1,$2;{let cf=$f(($1=$f(do_ + em),$2=$f(ds.y - 0.25),(($1>$2)?$1:$2))+ $f(ej*0.75));
+return _66(new _13().$new_Single_Single_Single(ds.x,$f(cf - en),ds.z),_65(dm,$f(0.4000000059604645 + $f($f(0.10000000149011612 - 0.4000000059604645)*_55(ej)))));
 }
 }
-function _3a(cU,cV){{let cL=$copy(_5y(cU,cV));
-(cL.y=0);
-return((cL.sqrMagnitude>9.999999747378752E-05)?cL.normalized:_5v());
+function _3g(eo,ep,e){{return $f(eo + $f($f(ep - eo)*_55($f(1 - $f(Math.exp($f((-e)/ 0.25)))))));
 }
 }
-function _3b(z,dT,dU){{return _4w($f(z - dT),(-80),(dU?40:85));
+function _3h(ds,dt){{let dm=_67(ds,dt);
+(dm.y=0);
+return(($f($f($f(dm.x*dm.x)+ $f(dm.y*dm.y))+ $f(dm.z*dm.z))>9.999999747378752E-05)?dm.normalized:_64());
 }
 }
-function _3c(dV){{return $f(0.4000000059604645 - dV);
+function _3i(H,eq,er){{return _53($f(H - eq),(-80),(er?40:85));
 }
 }
-function _3d(i,dW){{return((i - dW)>1.5);
+function _3j(es){{return $f(0.4000000059604645 - es);
 }
 }
-function _3e(dX,aJ,cP,dw,an,aW,dY){{return((dX||($f(dw - cP)<_56($f(an.magnitude*1.5),0.019999999552965164)))||((aW>=$f(dw - dY))&&aJ));
+function _3k(u,et){{return((u - et)>1.5);
 }
 }
-function _3f(dZ,an,dX){{return $f(dZ + $f(an.magnitude*(dX?0.8999999761581421:0.75)));
+function _3l(eu,bq,dq,dR,ay,bB,ev){let $1;{return((eu||($f(dR - dq)<($1=$f($f(Math.sqrt($f($f($f(ay.x*ay.x)+ $f(ay.y*ay.y))+ $f(ay.z*ay.z))))*1.5),(($1>0.019999999552965164)?$1:0.019999999552965164))))||((bB>=$f(dR - ev))&&bq));
 }
 }
-function _3g(ea,dP,eb,dQ){{return $f($f($f(ea + dP)- eb)- dQ);
+function _3m(ew,ay,eu){{return $f(ew + $f($f(Math.sqrt($f($f($f(ay.x*ay.x)+ $f(ay.y*ay.y))+ $f(ay.z*ay.z))))*(eu?0.8999999761581421:0.75)));
 }
 }
-function _3h(aI){{return _4w($f((-aI)*0.11999999731779099),0,1);
+function _3n(ex,em,ey,en){{return $f($f($f(ex + em)- ey)- en);
 }
 }
-function _3i(ec,dZ){{return $f($f(0.03500000014901161*_5d($f(dZ*2.200000047683716)))*(ec?0.30000001192092896:1));
+function _3o(bp){{return _53($f((-bp)*0.11999999731779099),0,1);
 }
 }
-function _3j(dX,ed,ee,ef,eg,eh,ei,ej,ek,cQ,bR,el,dp){{return $f(ed*(dX?$f($f(ee*(ef?eg:1))*$f(1 - $f(eh*ei))):_55($f($f($f(ej*ek)*cQ)*bR),el,_54(0.15000000596046448,1.100000023841858,dp))));
+function _3p(ez,ew){{return $f($f(0.03500000014901161*$f(Math.sin($f(ew*2.200000047683716))))*(ez?0.30000001192092896:1));
 }
 }
-function _3k(aW,cP,cO,dP,dQ){{return(aW>_56($f(cP + 0.029999999329447746),$f($f(cO + dP)- dQ)));
+function _3q(eu,eA,eB,eC,eD,eE,eF,eG,eH,dr,cr,eI,dL){let $1;{return $f(eA*(eu?$f($f(eB*(eC?eD:1))*$f(1 - $f(eE*eF))):($1=$f($f($f(eG*eH)*dr)*cr),$f($1 + $f($f(eI - $1)*_55(((0.15000000596046448 !==1.100000023841858)?_55($f($f(dL - 0.15000000596046448)/ $f(1.100000023841858 - 0.15000000596046448))):0)))))));
 }
 }
-function _3l(az,cB){{return _4w(az,$f((-cB)*0.41999998688697815),$f(cB*0.41999998688697815));
+function _3r(bB,dq,do_,em,en){let $1,$2;{return(bB>($1=$f(dq + 0.029999999329447746),$2=$f($f(do_ + em)- en),(($1>$2)?$1:$2)));
 }
 }
-function _3m(em,eb,q,en){{return _4y($f(em +((eb>0.05000000074505806)?$f((-q)/ en):$f(q / 3))));
+function _3s(ac,dc){{return _53(ac,$f((-dc)*0.41999998688697815),$f(dc*0.41999998688697815));
 }
 }
-function _3n(dp,ep,dX,dQ,eq,eo){{if((dp>$f(dQ + eo))){return true;
-}return(ep>$f(eq +(dX?(-eo):eo)));
+function _3t(eJ,ey,e,eK){{return _55($f(eJ +((ey>0.05000000074505806)?$f((-e)/ eK):$f(e / 3))));
 }
 }
-function _3o(cK,cL,er,es){{return _5x(_5x(new _y().$new_Single_Single_Single(cK.x,0,cK.z),_5w(cL.normalized,er)),_5w(_60(),es));
+function _3u(dL,eL,eu,en,eM,eN){{if((dL>$f(en + eN))){return true;
+}return(eL>$f(eM +(eu?(-eN):eN)));
 }
 }
-function _3p(aI,q,bf,al){{return _56($f(aI - $f(bf*q)),(-al));
+function _3v(dl,dm,eO,eP){{return _66(_66(new _13().$new_Single_Single_Single(dl.x,0,dl.z),_65(dm.normalized,eO)),_65(_69(),eP));
 }
 }
-function _3q(ea,cO,q,et,dP){{(ea=_55(ea,cO,$f(1 - _51($f((-q)/ _55(0.10000000149011612,1.100000023841858,et))))));
-return _56(ea,$f($f(cO - dP)+ 0.05000000074505806));
+function _3w(bp,e,bG,aY){let $1,$2;{return($1=$f(bp - $f(bG*e)),$2=(-aY),(($1>$2)?$1:$2));
 }
 }
-function _3r(dR,cJ,q){{return _55(dR,_4y(cJ.magnitude),$f(1 - _51($f((-q)/ 0.25))));
+function _3x(ex,do_,e,eQ,em){let $1;{(ex=$f(ex + $f($f(do_ - ex)*_55($f(1 - $f(Math.exp($f((-e)/ $f(0.10000000149011612 + $f($f(1.100000023841858 - 0.10000000149011612)*_55(eQ)))))))))));
+return($1=$f($f(do_ - em)+ 0.05000000074505806),((ex>$1)?ex:$1));
 }
 }
-function _3s(dl,eu,cO,q,ev){{return(dl?cO:_55(eu,cO,$f(1 - _51($f((-q)/ ev)))));
+function _3y(eo,di,e){let $1,$2;{return($1=_55(di.magnitude),$2=$f(1 - $f(Math.exp($f((-e)/ 0.25)))),$f(eo + $f($f($1 - eo)*_55($2))));
 }
 }
-function _3t(ew,cD,cF,cG,bf,al,q){{return _5x(ew,_5w(_5z(cD,cF),$f(_58($f($f(cF - cG)*bf),al)*q)));
+function _3z(dH,eR,do_,e,eS){{return(dH?do_:$f(eR + $f($f(do_ - eR)*_55($f(1 - $f(Math.exp($f((-e)/ eS))))))));
 }
 }
-function _3u(ew,bB,cB,cF,cG,bI,ex){{let f=((_4t(ew.x)>bB)||(_4t(ew.z)>$f(cB*0.41999998688697815)));
-return(f&&(cF>_56($f(cG +(bI?0:0.14000000059604645)),ex)));
+function _40(d,df,dg,dh,bG,aY,e){let $1;{return _66(d,_65(_68(df,dg),$f(($1=$f($f(dg - dh)*bG),(($1<aY)?$1:aY))*e)));
 }
 }
-function _3v(eb,dR,q){{return $f($f(((eb>0)?0.5:0.3499999940395355)*$f(1 - dR))*q);
+function _41(d,cc,dc,dg,dh,cj,eT){let $1;{let r=((Math.abs(d.x)>cc)||(Math.abs(d.z)>$f(dc*0.41999998688697815)));
+return(r&&(dg>($1=$f(dh +(cj?0:0.14000000059604645)),(($1>eT)?$1:eT))));
 }
 }
-function _3w(z,x,ee,eb,em,do_,ez,ey){{let cE=$f($f(_5d($f(z*0.01745329238474369))*x)*ee);
-if(((eb<=0)&&(z<25))){(cE=0);
-}if((em<=0)){(cE=(-1.600000023841858));
-}else{if((eb>0)){(cE=$f(cE -((cE>0)?ey:ez)));
-}}if(do_){(cE=1.2000000476837158);
-}return cE;
+function _42(ey,eo,e){{return $f($f(((ey>0)?0.5:0.3499999940395355)*$f(1 - eo))*e);
 }
 }
-function _3x(eA,dp){{return _58(eA,_56(0,$f(dp - 0.699999988079071)));
+function _43(H,G,eB,ey,eJ,dM,eU,eV){{let de=$f($f($f(Math.sin($f(H*0.01745329238474369)))*G)*eB);
+if(((ey<=0)&&(H<25))){(de=0);
+}if((eJ<=0)){(de=(-1.600000023841858));
+}else{if((ey>0)){(de=$f(de -((de>0)?eV:eU)));
+}}if(dM){(de=1.2000000476837158);
+}return de;
 }
 }
-function _3y(dJ,cJ,dC){{return _5w(_5g(_5f(0,dJ,0),new _y().$new_Single_Single_Single(cJ.x,0,cJ.y)),dC);
+function _44(eW,dL){let $1,$2;{return($2=($1=$f(dL - 0.699999988079071),((0>$1)?0:$1)),((eW<$2)?eW:$2));
 }
 }
-function _3z(V,Q){{for(let X of V){{if((X.id===Q)){return X.asks;
+function _45(ef,di,ea){{return _65(_5p(_5o(0,ef,0),new _13().$new_Single_Single_Single(di.x,0,di.y)),ea);
+}
+}
+function _46(aI,aC){{for(let aK of aI){{if((aK.id===aC)){return aK.asks;
 }}}
 return false;
 }
 }
-function _40(V,Q){{for(let X of V){{if((X.id===Q)){return true;
+function _47(aI,aC){{for(let aK of aI){{if((aK.id===aC)){return true;
 }}}
 return false;
 }
 }
-function _41(eB){{return _55(4,8,$f($f(eB - 15)/ 15));
+function _48(eX){{return $f(4 + $f($f(8 - 4)*_55($f($f(eX - 15)/ 15))));
 }
 }
-function _42(eC){{return((eC&8)!==0);
+function _49(eY){{return((eY&8)!==0);
 }
 }
-function _43(eD,Y,eE,eF){{return(((eD|(Y?8:0))|(eE?16:0))|(eF?32:0));
+function _4a(eZ,aJ,fa,fb){{return(((eZ|(aJ?8:0))|(fa?16:0))|(fb?32:0));
 }
 }
-function _44(eC){{return((eC&32)!==0);
+function _4b(eY){{return((eY&32)!==0);
 }
 }
-function _45(eC){{return((eC&16)!==0);
+function _4c(eY){{return((eY&16)!==0);
 }
 }
-function _46(B,an,eG,eI,eL,ar){{let aG=new _x().$new($f(B.x - eG.x),$f(B.z - eG.z));
-let bf=new _x().$new(an.x,an.z);
-let dj=aG.magnitude;
-let eH=bf.sqrMagnitude;
-if((((eI<=0)||(eH<1.000000013351432E-10))||(_5h(aG,bf)>=0))){return an;
-}let eJ=_4y($f((-_5h(aG,bf))/ eH));
-let bb=_5k(aG,_5j(bf,eJ)).magnitude;
-let eK=_58(eI,$f(dj + eL));
-if((bb>=$f(eK - 9.999999747378752E-06))){return an;
-}(ar.met=true);
-let bO=((dj>9.999999747378752E-05)?_5n(aG,dj):_5l(bf.normalized));
-let eM=new _x().$new(bO.y,(-bO.x));
-let bR=bf.magnitude;
-let eN=_5h(bf,eM);
-if(((ar.side===0)||(!ar.turned&&(_4t(eN)>$f(0.30000001192092896*bR))))){(ar.side=((eN<0)?(-1):1));
-}if(($f(eN*$f(ar.side))<$f(0.800000011920929*bR))){(eN=$f($f(0.800000011920929*bR)*$f(ar.side)));
-}let M=_5k(aG,_5j(eM,eN));
-if((M.magnitude<eK)){(M=_5j(M.normalized,eK));
-}let eO=_5m(M,aG);
-let al=_56(bR,((dj<eI)?eL:0));
-if((eO.magnitude>al)){(eO=_5j(eO.normalized,al));
-}return new _y().$new_Single_Single_Single(eO.x,an.y,eO.y);
+function _4d(M,ay,fc,fd,fe,be){let $1,$2;{let bl=new _12().$new($f(M.x - fc.x),$f(M.z - fc.z));
+let bG=new _12().$new(ay.x,ay.z);
+let b=bl.magnitude;
+let f=bG.sqrMagnitude;
+if((((fd<=0)||(f<1.000000013351432E-10))||(_5q(bl,bG)>=0))){return ay;
+}let ag=_55($f((-_5q(bl,bG))/ f));
+let bH=_5t(bl,_5s(bG,ag)).magnitude;
+let ff=($1=$f(b + fe),((fd<$1)?fd:$1));
+if((bH>=$f(ff - 9.999999747378752E-06))){return ay;
+}(be.met=true);
+let cp=((b>9.999999747378752E-05)?_5w(bl,b):_5u(bG.normalized));
+let g=new _12().$new(cp.y,(-cp.x));
+let cr=bG.magnitude;
+let fg=_5q(bG,g);
+if(((be.side===0)||(!be.turned&&(Math.abs(fg)>$f(0.30000001192092896*cr))))){(be.side=((fg<0)?(-1):1));
+}if(($f(fg*$f(be.side))<$f(0.800000011920929*cr))){(fg=$f($f(0.800000011920929*cr)*$f(be.side)));
+}let Z=_5t(bl,_5s(g,fg));
+if((Z.magnitude<ff)){(Z=_5s(Z.normalized,ff));
+}let fh=_5v(Z,bl);
+let aY=($2=((b<fd)?fe:0),((cr>$2)?cr:$2));
+if((fh.magnitude>aY)){(fh=_5s(fh.normalized,aY));
+}return new _13().$new_Single_Single_Single(fh.x,ay.y,fh.y);
 }
 }
-function _47(eP){{return $f(0.46000000834465027*_4y($f(2 - eP)));
+function _4e(fi){{return $f(0.46000000834465027*_55($f(2 - fi)));
 }
 }
-function _48(T,eP){{let eQ=_5e(_56(0,$f(0.5625 - $f(T*T))));
-let eR=$f(0.5600000023841858*_58(1,$f(eQ / 0.75)));
-return((eP<=1)?_55($f($f(eQ + 0.11999999731779099)+ 0.03999999910593033),eR,eP):$f(eR*_56(0,$f(2 - eP))));
+function _4f(ae,fi){let $1,$2,$3,$4;{let ar=$f(Math.sqrt(($1=$f(0.5625 - $f(ae*ae)),((0>$1)?0:$1))));
+let fj=$f(0.5600000023841858*($2=$f(ar / 0.75),((1<$2)?1:$2)));
+return((fi<=1)?($3=$f($f(ar + 0.11999999731779099)+ 0.03999999910593033),$f($3 + $f($f(fj - $3)*_55(fi)))):$f(fj*($4=$f(2 - fi),((0>$4)?0:$4))));
 }
 }
-function _49(co){{let ak=$lower($trim(co,[46,44,63,33,59,58]));
-for(let cs of ak.split($char(45))){{if(((cs.length>0)&&((((_6h.indexOf(cs)>0)||(_6i.indexOf(cs)>1))||(cs==="hundred"))||(cs==="thousand")))){return true;
+function _4g(cQ){{let aX=$lower($trim(cQ,[46,44,63,33,59,58]));
+for(let cU of aX.split($char(45))){{if(((cU.length>0)&&((((_6s.indexOf(cU)>0)||(_6t.indexOf(cU)>1))||(cU==="hundred"))||(cU==="thousand")))){return true;
 }}}
 return false;
 }
 }
-function _4a(eS,eT){let $1;{let aM=(-1);
-let eb=0;
-{let P=0;
-for(;(P<eS.canopies.length);(P=(P + 1|0))){let cu=$at(eS.canopies,P);
-if(($at(cu,1)<($at(eT,1)+ 1))){continue;
-}let cX=_4b(((1.25 -(_4i(($at(cu,0)- $at(eT,0)),($at(cu,2)- $at(eT,2)))/ $at(cu,3)))/ 0.65));
-if((cX>eb)){($1=[P,cX],(aM=$1[0]),(eb=$1[1]));
+function _4h(fk,fl){let $1,$2,$3;{let bt=(-1);
+let ey=0;
+{let aD=0;
+for(;(aD<fk.canopies.length);(aD=(aD + 1|0))){let am=$at(fk.canopies,aD);
+if(($at(am,1)<($at(fl,1)+ 1))){continue;
+}let dz=Math.max(0,Math.min(1,((1.25 -(($1=($at(am,0)- $at(fl,0)),$2=($at(am,2)- $at(fl,2)),Math.sqrt((($1*$1)+($2*$2))))/ $at(am,3)))/ 0.65)));
+if((dz>ey)){($3=[aD,dz],(bt=$3[0]),(ey=$3[1]));
 }}
 }
-return [aM,eb];
+return [bt,ey];
 }
 }
-function _4b(aY){{return Math.max(0,Math.min(1,aY));
+function _4i(bD){{return Math.max(0,Math.min(1,bD));
 }
 }
-function _4c(ar,aV,aU,eU,eV){let $1;{let ax=ar.Inside(aV);
-let aw=ar.Inside(aU);
-($1=[0,1],(eU.v=$1[0]),(eV.v=$1[1]));
-{let P=0;
-for(;(P<3);(P=(P + 1|0))){let eW=((P===1)?(-0.3):(-$at(ar.size,P)));
-let eX=$at(ar.size,P);
-let bC=($at(aw,P)- $at(ax,P));
-if((Math.abs(bC)<1E-06)){if((($at(ax,P)<eW)||($at(ax,P)>eX))){return false;
+function _4j(be,ao,ap,fm,fn){let $1;{let aa=be.Inside(ao);
+let bg=be.Inside(ap);
+($1=[0,1],(fm.v=$1[0]),(fn.v=$1[1]));
+{let aD=0;
+for(;(aD<3);(aD=(aD + 1|0))){let fo=((aD===1)?(-0.3):(-$at(be.size,aD)));
+let fp=$at(be.size,aD);
+let ce=($at(bg,aD)- $at(aa,aD));
+if((Math.abs(ce)<1E-06)){if((($at(aa,aD)<fo)||($at(aa,aD)>fp))){return false;
 }continue;
 }
-let bd=((eW - $at(ax,P))/ bC);
-let g=((eX - $at(ax,P))/ bC);
-(eU.v=Math.max(eU.v,Math.min(bd,g)));
-(eV.v=Math.min(eV.v,Math.max(bd,g)));
+let an=((fo - $at(aa,aD))/ ce);
+let s=((fp - $at(aa,aD))/ ce);
+(fm.v=Math.max(fm.v,Math.min(an,s)));
+(fn.v=Math.min(fn.v,Math.max(an,s)));
 }
 }
-return(eU.v<eV.v);
+return(fm.v<fn.v);
 }
 }
-function _4d(eY){{return(16000*Math.pow(0.02812499925494194,eY));
+function _4k(fq){{return(16000*Math.pow(0.02812499925494194,fq));
 }
 }
-function _4e(ar,ax){{let aM=9;
-for(let bC of ar.doors){{(aM=Math.min(aM,_4h(bC,ax)));
+function _4l(be,aa){{let bt=9;
+for(let ce of be.doors){{(bt=Math.min(bt,_4o(ce,aa)));
 }}
-return aM;
+return bt;
 }
 }
-function _4f(eS,eT,B){let $1,$2,$3;{let eZ=0;
-for(let ar of eS.rooms){{let eU,eV;if(!($3=_4c(ar,eT,B,($1={v:null}),($2={v:null})),(eU=$1.v),(eV=$2.v),$3)){continue;
-}for(let g of [eU,eV]){{if(((g<=0)||(g>=1))){continue;
-}let fa=_4e(ar,[($at(eT,0)+(($at(B,0)- $at(eT,0))*g)),($at(eT,1)+(($at(B,1)- $at(eT,1))*g)),($at(eT,2)+(($at(B,2)- $at(eT,2))*g))]);
-if(ar.Holds(eT)){(fa=Math.min(fa,_4e(ar,eT)));
-}(eZ=(eZ +(0.35 +(0.65*_4b(((fa - 0.8)/ 2.6))))));
+function _4m(fk,fl,M){let $1,$2,$3;{let fr=0;
+for(let be of fk.rooms){{let fm,fn;if(!($3=_4j(be,fl,M,($1={v:null}),($2={v:null})),(fm=$1.v),(fn=$2.v),$3)){continue;
+}for(let s of [fm,fn]){{if(((s<=0)||(s>=1))){continue;
+}let fs=_4l(be,[($at(fl,0)+(($at(M,0)- $at(fl,0))*s)),($at(fl,1)+(($at(M,1)- $at(fl,1))*s)),($at(fl,2)+(($at(M,2)- $at(fl,2))*s))]);
+if(be.Holds(fl)){(fs=Math.min(fs,_4l(be,fl)));
+}(fr=(fr +(0.35 +(0.65*Math.max(0,Math.min(1,((fs - 0.8)/ 2.6)))))));
 }
 }
-if(((eZ*0.75)>=1)){return 1;
+if(((fr*0.75)>=1)){return 1;
 }}
 }
-return(eZ*0.75);
+return(fr*0.75);
 }
 }
-function _4g(bp,bP,bC,cF){{if((bC>=bP)){return 0;
-}let dg=_4b(((bC -(bP*0.6))/(bP*0.4)));
-return(((bC<=bp)?1:Math.pow((bp / bC),cF))*(1 -((dg*dg)*(3 -(2*dg)))));
+function _4n(bR,cs,ce,dg){{if((ce>=cs)){return 0;
+}let dE=Math.max(0,Math.min(1,((ce -(cs*0.6))/(cs*0.4))));
+return(((ce<=bR)?1:Math.pow((bR / ce),dg))*(1 -((dE*dE)*(3 -(2*dE)))));
 }
 }
-function _4h(aV,aU){{return Math.sqrt((((($at(aV,0)- $at(aU,0))*($at(aV,0)- $at(aU,0)))+(($at(aV,1)- $at(aU,1))*($at(aV,1)- $at(aU,1))))+(($at(aV,2)- $at(aU,2))*($at(aV,2)- $at(aU,2)))));
+function _4o(ao,ap){{return Math.sqrt((((($at(ao,0)- $at(ap,0))*($at(ao,0)- $at(ap,0)))+(($at(ao,1)- $at(ap,1))*($at(ao,1)- $at(ap,1))))+(($at(ao,2)- $at(ap,2))*($at(ao,2)- $at(ap,2)))));
 }
 }
-function _4i(ay,az){{return Math.sqrt(((ay*ay)+(az*az)));
+function _4p(ab,ac){{return Math.sqrt(((ab*ab)+(ac*ac)));
 }
 }
-function _4j(eY){{return Math.pow(10,(((-12)*eY)/ 20));
+function _4q(fq){{return Math.pow(10,(((-12)*fq)/ 20));
 }
 }
-function _4k(fd,eS,eT,i){let $7,$8,$9;{let fb,eb;const fc=(P,ff,fg,cX)=>{let $1,$2,$3,$4,$5,$6;{let bd=$at(fd.sounds,P);
-let eI=(bd.place==="round");
-let fe=(eI||(bd.place==="canopy"));
-let B=(eI?eT:_4o(fd,bd,ff,(fg??new _t()),eT,fb,eS));
-if((B==null)){return;
-}let cn=((((bd.level*cX)*((($1=fg)==null?null:$1.loud)??1))*(fe?(eI?1:eb):_4g(bd.near,bd.far,_4h(B,eT),bd.steep)))*(bd.wind?_4s(i.clock):1));
-if((cn<0.004)){return;
-}let eY=(fe?(fh?0.75:0):_4f(eS,eT,B));
-let fi=(((!fh&&(fb>=0))&&!fe)&&(_4i(($at(B,0)- $at($at(eS.canopies,fb),0)),($at(B,2)- $at($at(eS.canopies,fb),2)))<$at($at(eS.canopies,fb),3)));
-(cn=(cn*(_4j(eY)*(fi?(1 +(0.25*eb)):1))));
-if((cn<0.004)){return;
-}let fj=(fe?0:(fh?0.12:(0.06 +((fi?0.3:0.1)*eb))));
-aa.push(($2=new _u(),($2.sound=P),($2.spot=ff),($2.k=((($3=fg)==null?null:$3.k)??0n)),($2.stroke=(fg !=null)),($2.clip=bd.clip),($2.at=B),($2.loud=cn),($2.dull=eY),($2.wet=fj),($2.start=((($4=fg)==null?null:$4.start)??0)),($2.pitch=((($5=fg)==null?null:$5.pitch)??1)),($2.take=((($6=fg)==null?null:$6.take)??0)),$2));
+function _4r(ft,fk,fl,u){let $10,$11,$12,$13,$14;{let fu,ey;const fv=(aD,fx,fy,dz)=>{let $1,$2,$3,$4,$5,$6,$7,$8,$9;{let an=$at(ft.sounds,aD);
+let fd=(an.place==="round");
+let fw=(fd||(an.place==="canopy"));
+let M=(fd?fl:_4v(ft,an,fx,(fy??new _y()),fl,fu,fk));
+if((M==null)){return;
+}let cP=((((an.level*dz)*((($1=fy)==null?null:$1.loud)??1))*(fw?(fd?1:ey):_4n(an.near,an.far,_4o(M,fl),an.steep)))*(an.wind?($2=u.clock,((0.62 +(0.24*Math.sin((($2*0.19)+(1.7*Math.sin(($2*0.037)))))))+(0.14*Math.sin((($2*0.43)+ 2))))):1));
+if((cP<0.004)){return;
+}let fq=(fw?(fz?0.75:0):_4m(fk,fl,M));
+let fA=(((!fz&&(fu>=0))&&!fw)&&(($3=($at(M,0)- $at($at(fk.canopies,fu),0)),$4=($at(M,2)- $at($at(fk.canopies,fu),2)),Math.sqrt((($3*$3)+($4*$4))))<$at($at(fk.canopies,fu),3)));
+(cP=(cP*(Math.pow(10,(((-12)*fq)/ 20))*(fA?(1 +(0.25*ey)):1))));
+if((cP<0.004)){return;
+}let fB=(fw?0:(fz?0.12:(0.06 +((fA?0.3:0.1)*ey))));
+aN.push(($5=new _z(),($5.sound=aD),($5.spot=fx),($5.k=((($6=fy)==null?null:$6.k)??0n)),($5.stroke=(fy !=null)),($5.clip=an.clip),($5.at=M),($5.loud=cP),($5.dull=fq),($5.wet=fB),($5.start=((($7=fy)==null?null:$7.start)??0)),($5.pitch=((($8=fy)==null?null:$8.pitch)??1)),($5.take=((($9=fy)==null?null:$9.take)??0)),$5));
 return;
 }
 };
-($7=_4a(eS,eT),(fb=$7[0]),(eb=$7[1]));
-let fh=$list(eS.rooms).some((v)=>((ar)=>{{return ar.Holds(eT);
+($10=_4h(fk,fl),(fu=$10[0]),(ey=$10[1]));
+let fz=$any(fk.rooms,((be)=>{{return be.Holds(fl);
 }
-})(v));
-let aa=[];
-{let P=0;
-for(;(P<fd.sounds.length);(P=(P + 1|0))){let bd=$at(fd.sounds,P);
-if((bd.walks !=null)){continue;
-}let fk=fd.clips.get(bd.clip);
-if(!Number.isNaN(bd.when)){let aO;let fl=(($8=i.evening,($8 !=null&&((aO=$8),true)))?(aO - bd.when):(-Infinity));
-if(((fl>(-0.25))&&(fl<$at($at(fk.takes,0),1)))){fc(P,0,($9=new _t(),($9.k=BigInt(i.jumps)),($9.start=(i.clock - fl)),($9.pitch=1),($9.loud=1),$9),1);
+}));
+let aN=[];
+{let aD=0;
+for(;(aD<ft.sounds.length);(aD=(aD + 1|0))){let an=$at(ft.sounds,aD);
+if((an.walks !=null)){continue;
+}let fC=ft.clips.get(an.clip);
+if(!Number.isNaN(an.when)){let bv;let fD=(($11=u.evening,($11 !=null&&((bv=$11),true)))?(bv - an.when):(-Infinity));
+if(((fD>(-0.25))&&(fD<$at($at(fC.takes,0),1)))){fv(aD,0,($12=new _y(),($12.k=BigInt(u.jumps)),($12.start=(u.clock - fD)),($12.pitch=1),($12.loud=1),$12),1);
 }continue;
 }
-{let ff=0;
-for(;(ff<bd.Spots);(ff=(ff + 1|0))){if(fk.Loops){fc(P,ff,null,(_4p(bd.hours,i.hour)*((bd.wet !=null)?($at(bd.wet,0)+(($at(bd.wet,1)- $at(bd.wet,0))*i.wet)):1)));
+{let fx=0;
+for(;(fx<((($13=an.at)==null?null:$13.length)??((($14=an.paths)==null?null:$14.length)??1)));(fx=(fx + 1|0))){if((fC.takes==null)){fv(aD,fx,null,(_4w(an.hours,u.hour)*((an.wet !=null)?($at(an.wet,0)+(($at(an.wet,1)- $at(an.wet,0))*u.wet)):1)));
 continue;
 }
-let fm=($most($list(fk.takes),((g)=>{{return $at(g,1);
+let fE=($most($list(fC.takes),((s)=>{{return $at(s,1);
 }
 }))*1.3);
-for(let bc of _4q(fd,P,ff,(i.clock - fm),(i.clock + 0.25),i)){{if(((bc.start +($at($at(fk.takes,bc.take),1)/ bc.pitch))>i.clock)){fc(P,ff,bc,1);
+for(let au of _4x(ft,aD,fx,(u.clock - fE),(u.clock + 0.25),u)){{if(((au.start +($at($at(fC.takes,au.take),1)/ au.pitch))>u.clock)){fv(aD,fx,au,1);
 }}}
 }
 }
 }
 }
-return $list($list($then($order(aa,((aY)=>{{return aY.loud;
+return $list($part($then($order(aN,((bD)=>{{return bD.loud;
 }
-}),-1),((aY)=>{{return aY.Key;
+}),-1),((bD)=>{{return bD.Key;
 }
-}),1)).slice(0,Math.max(0,12))).slice().map($copy);
-}
-}
-function _4l(fn,aV,aU,fo){{{let bi=(((((((Math.imul((fn>>>0),374761393)>>>0)^(Math.imul((aV>>>0),668265263)>>>0))>>>0)^(Math.imul((aU>>>0),1274126177)>>>0))>>>0)^(Math.imul((fo>>>0),1103515245)>>>0))>>>0);
-(bi=(Math.imul(((bi ^(bi>>>15))>>>0),2246822519)>>>0));
-(bi=(Math.imul(((bi ^(bi>>>13))>>>0),3266489917)>>>0));
-return(((bi ^(bi>>>16))>>>0)/ 4294967296);
+}),1),0,12)).slice().map($copy);
 }
 }
+function _4s(aq,ao,ap,ct){{{let bM=(((((((Math.imul((aq>>>0),374761393)>>>0)^(Math.imul((ao>>>0),668265263)>>>0))>>>0)^(Math.imul((ap>>>0),1274126177)>>>0))>>>0)^(Math.imul((ct>>>0),1103515245)>>>0))>>>0);
+(bM=(Math.imul(((bM ^(bM>>>15))>>>0),2246822519)>>>0));
+(bM=(Math.imul(((bM ^(bM>>>13))>>>0),3266489917)>>>0));
+return(((bM ^(bM>>>16))>>>0)/ 4294967296);
 }
-function _4m(A,ax){let $1;{let aM=$at(A,0);
-let bb=Infinity;
-{let P=1;
-for(;(P<A.length);(P=(P + 1|0))){let aV=$at(A,(P - 1|0));
-let aU=$at(A,P);
-let ay=($at(aU,0)- $at(aV,0));
-let aW=($at(aU,1)- $at(aV,1));
-let az=($at(aU,2)- $at(aV,2));
-let fp=((ay*ay)+(az*az));
-let g=_4b((((($at(ax,0)- $at(aV,0))*ay)+(($at(ax,2)- $at(aV,2))*az))/((fp===0)?1:fp)));
-let aw=[($at(aV,0)+(ay*g)),($at(aV,1)+(aW*g)),($at(aV,2)+(az*g))];
-let fq=_4h(aw,ax);
-if((fq<bb)){($1=[aw,fq],(aM=$1[0]),(bb=$1[1]));
+}
+}
+function _4t(L,aa){let $1;{let bt=$at(L,0);
+let bH=Infinity;
+{let aD=1;
+for(;(aD<L.length);(aD=(aD + 1|0))){let ao=$at(L,(aD - 1|0));
+let ap=$at(L,aD);
+let ab=($at(ap,0)- $at(ao,0));
+let bB=($at(ap,1)- $at(ao,1));
+let ac=($at(ap,2)- $at(ao,2));
+let fF=((ab*ab)+(ac*ac));
+let s=Math.max(0,Math.min(1,(((($at(aa,0)- $at(ao,0))*ab)+(($at(aa,2)- $at(ao,2))*ac))/((fF===0)?1:fF))));
+let bg=[($at(ao,0)+(ab*s)),($at(ao,1)+(bB*s)),($at(ao,2)+(ac*s))];
+let fG=_4o(bg,aa);
+if((fG<bH)){($1=[bg,fG],(bt=$1[0]),(bH=$1[1]));
 }}
 }
-return aM;
+return bt;
 }
 }
-function _4n(A,ax){{return _4h(_4m(A,ax),ax);
+function _4u(L,aa){{return _4o(_4t(L,aa),aa);
 }
 }
-function _4o(fd,bd,ff,dZ,eT,fb,eS){{if((bd.at !=null)){return $at(bd.at,ff);
-}if((bd.line !=null)){return _4m(bd.line,eT);
-}if((bd.paths !=null)){let aV=$at($at(bd.paths,ff),0);
-let aU=$at($at(bd.paths,ff),1);
-return [($at(aV,0)+(($at(aU,0)- $at(aV,0))*dZ.along)),($at(aV,1)+(($at(aU,1)- $at(aV,1))*dZ.along)),($at(aV,2)+(($at(aU,2)- $at(aV,2))*dZ.along))];
+function _4v(ft,an,fx,ew,fl,fu,fk){{if((an.at !=null)){return $at(an.at,fx);
+}if((an.line !=null)){return _4t(an.line,fl);
+}if((an.paths !=null)){let ao=$at($at(an.paths,fx),0);
+let ap=$at($at(an.paths,fx),1);
+return [($at(ao,0)+(($at(ap,0)- $at(ao,0))*ew.along)),($at(ao,1)+(($at(ap,1)- $at(ao,1))*ew.along)),($at(ao,2)+(($at(ap,2)- $at(ao,2))*ew.along))];
 }
-if((fb<0)){return null;
-}let cu=$at(eS.canopies,fb);
-if((bd.place !=="rim")){return [($at(cu,0)+(($at(eT,0)- $at(cu,0))*0.6)),$at(cu,1),($at(cu,2)+(($at(eT,2)- $at(cu,2))*0.6))];
-}let bQ=(Math.atan2(($at(eT,2)- $at(cu,2)),($at(eT,0)- $at(cu,0)))+(2.4*(_4r(fd.seed,BigInt(fb),dZ.k,9)- 0.5)));
-return [($at(cu,0)+(Math.cos(bQ)*$at(cu,3))),($at(eT,1)- 1.4),($at(cu,2)+(Math.sin(bQ)*$at(cu,3)))];
+if((fu<0)){return null;
+}let am=$at(fk.canopies,fu);
+if((an.place !=="rim")){return [($at(am,0)+(($at(fl,0)- $at(am,0))*0.6)),$at(am,1),($at(am,2)+(($at(fl,2)- $at(am,2))*0.6))];
+}let cq=(Math.atan2(($at(fl,2)- $at(am,2)),($at(fl,0)- $at(am,0)))+(2.4*(_4y(ft.seed,BigInt(fu),ew.k,9)- 0.5)));
+return [($at(am,0)+(Math.cos(cq)*$at(am,3))),($at(fl,1)- 1.4),($at(am,2)+(Math.sin(cq)*$at(am,3)))];
 }
 }
-function _4p(fr,fs){{if((fr==null)){return 1;
-}let bi=(((fs % 24)+ 24)% 24);
-{let P=0;
-for(;(P<fr.length);(P=(P + 1|0))){let aV=$at(fr,P);
-let aU=$at(fr,$rem((P + 1|0),fr.length));
-let fm=((($at(aU,0)- $at(aV,0))+ 24)% 24);
-let aO=(((bi - $at(aV,0))+ 24)% 24);
-if((fm===0)){(fm=24);
-}if((aO<=fm)){return($at(aV,1)+((($at(aU,1)- $at(aV,1))*aO)/ fm));
+function _4w(fH,fI){{if((fH==null)){return 1;
+}let bM=(((fI % 24)+ 24)% 24);
+{let aD=0;
+for(;(aD<fH.length);(aD=(aD + 1|0))){let ao=$at(fH,aD);
+let ap=$at(fH,$rem((aD + 1|0),fH.length));
+let fE=((($at(ap,0)- $at(ao,0))+ 24)% 24);
+let bv=(((bM - $at(ao,0))+ 24)% 24);
+if((fE===0)){(fE=24);
+}if((bv<=fE)){return($at(ao,1)+((($at(ap,1)- $at(ao,1))*bv)/ fE));
 }}
 }
 return 0;
 }
 }
-function _4q(fd,P,ff,aG,M,i){let $1,$2;{let bd=$at(fd.sounds,P);
-let ft=[];
-let bu=BigInt((Math.imul(P,97)+ ff|0));
-let fu=(($1=bd.paths)==null?null:$at($1,ff));
-let bD=((fu !=null)?(_4h($at(fu,0),$at(fu,1))/ bd.pace):((bd.bout !=null)?$at(bd.bout,0):0));
-let eI=((bD>0)?(bD +((bd.rests>=0)?bd.rests:$at(bd.bout,1))):0);
-let cX=((_4p(bd.hours,i.hour)*((bd.wet !=null)?($at(bd.wet,0)+(($at(bd.wet,1)- $at(bd.wet,0))*i.wet)):1))*(bd.stirred?i.stirred:1));
-let bB=(fd.clips.get(bd.clip).takes.length>>1);
-let fv=((bd.pitch !=null)?$at(bd.pitch,0):0.95);
-let bh=((bd.pitch !=null)?$at(bd.pitch,1):1.06);
-{let bc=$l($dl(Math.floor((aG / bd.every)))- 1n);
-for(;((Number(bc)*bd.every)<=M);(bc=$l(bc + 1n))){let fw=((Number(bc)+(bd.loose*_4r(fd.seed,bu,bc,1)))*bd.every);
-if(((fw<aG)||(fw>M))){continue;
-}let eH=0;
-let fx=_4r(fd.seed,bu,bc,2);
-if((eI>0)){let fy=(fw +(eI*_4r(fd.seed,bu,0n,3)));
-let fz=$dl(Math.floor((fy / eI)));
-(eH=((fy -(Number(fz)*eI))/ bD));
-if((eH>1)){continue;
-}if((_4r(fd.seed,bu,fz,4)<0.5)){(eH=(1 - eH));
-}(fx=_4r(fd.seed,bu,fz,5));
+function _4x(ft,aD,fx,bl,Z,u){let $1,$2;{let an=$at(ft.sounds,aD);
+let fJ=[];
+let bW=BigInt((Math.imul(aD,97)+ fx|0));
+let fK=(($1=an.paths)==null?null:$at($1,fx));
+let as_=((fK !=null)?(_4o($at(fK,0),$at(fK,1))/ an.pace):((an.bout !=null)?$at(an.bout,0):0));
+let fd=((as_>0)?(as_ +((an.rests>=0)?an.rests:$at(an.bout,1))):0);
+let dz=((_4w(an.hours,u.hour)*((an.wet !=null)?($at(an.wet,0)+(($at(an.wet,1)- $at(an.wet,0))*u.wet)):1))*(an.stirred?u.stirred:1));
+let cc=(ft.clips.get(an.clip).takes.length>>1);
+let fL=((an.pitch !=null)?$at(an.pitch,0):0.95);
+let h=((an.pitch !=null)?$at(an.pitch,1):1.06);
+{let au=$l($dl(Math.floor((bl / an.every)))- 1n);
+for(;((Number(au)*an.every)<=Z);(au=$l(au + 1n))){let fM=((Number(au)+(an.loose*_4y(ft.seed,bW,au,1)))*an.every);
+if(((fM<bl)||(fM>Z))){continue;
+}let f=0;
+let fN=_4y(ft.seed,bW,au,2);
+if((fd>0)){let fO=(fM +(fd*_4y(ft.seed,bW,0n,3)));
+let fP=$dl(Math.floor((fO / fd)));
+(f=((fO -(Number(fP)*fd))/ as_));
+if((f>1)){continue;
+}if((_4y(ft.seed,bW,fP,4)<0.5)){(f=(1 - f));
+}(fN=_4y(ft.seed,bW,fP,5));
 }
-if((fx>=cX)){continue;
-}ft.push(($2=new _t(),($2.spot=ff),($2.k=bc),($2.start=fw),($2.along=eH),($2.take=((bB>0)?(Math.imul(Number(BigInt.asIntN(32,(bc&1n))),bB)+ $i(Math.floor((_4r(fd.seed,bu,bc,6)*bB)))|0):0)),($2.pitch=(fv +((bh - fv)*_4r(fd.seed,bu,bc,7)))),($2.loud=(0.72 +(0.28*_4r(fd.seed,bu,bc,8)))),$2));
+if((fN>=dz)){continue;
+}fJ.push(($2=new _y(),($2.spot=fx),($2.k=au),($2.start=fM),($2.along=f),($2.take=((cc>0)?(Math.imul(Number(BigInt.asIntN(32,(au&1n))),cc)+ $i(Math.floor((_4y(ft.seed,bW,au,6)*cc)))|0):0)),($2.pitch=(fL +((h - fL)*_4y(ft.seed,bW,au,7)))),($2.loud=(0.72 +(0.28*_4y(ft.seed,bW,au,8)))),$2));
 }
 }
-return ft;
+return fJ;
 }
 }
-function _4r(fn,aV,aU,fo){{return _4l(fn,Number(BigInt.asIntN(32,aV)),Number(BigInt.asIntN(32,aU)),fo);
+function _4y(aq,ao,ap,ct){{return _4s(aq,Number(BigInt.asIntN(32,ao)),Number(BigInt.asIntN(32,ap)),ct);
 }
 }
-function _4s(fA){{return((0.62 +(0.24*Math.sin(((fA*0.19)+(1.7*Math.sin((fA*0.037)))))))+(0.14*Math.sin(((fA*0.43)+ 2))));
+function _4z(aB){{return((0.62 +(0.24*Math.sin(((aB*0.19)+(1.7*Math.sin((aB*0.037)))))))+(0.14*Math.sin(((aB*0.43)+ 2))));
 }
 }
-function _4t(au){{return Math.abs(au);
+function _50(bf){{return Math.abs(bf);
 }
 }
-function _4u(aW,ay){{return $f(Math.atan2(aW,ay));
+function _51(bB,ab){{return $f(Math.atan2(bB,ab));
 }
 }
-function _4v(au){{return $f(Math.ceil(au));
+function _52(bf){{return $f(Math.ceil(bf));
 }
 }
-function _4w(fB,fC,fD){{if((fB<fC)){(fB=fC);
-}else{if((fB>fD)){(fB=fD);
-}}return fB;
+function _53(fQ,fR,fS){{if((fQ<fR)){(fQ=fR);
+}else{if((fQ>fS)){(fQ=fS);
+}}return fQ;
 }
 }
-function _4x(fB,fC,fD){{if((fB<fC)){(fB=fC);
-}else{if((fB>fD)){(fB=fD);
-}}return fB;
+function _54(fQ,fR,fS){{if((fQ<fR)){(fQ=fR);
+}else{if((fQ>fS)){(fQ=fS);
+}}return fQ;
 }
 }
-function _4y(fB){{if((fB<0)){return 0;
-}if((fB>1)){return 1;
-}return fB;
+function _55(fQ){{if((fQ<0)){return 0;
+}if((fQ>1)){return 1;
+}return fQ;
 }
 }
-function _4z(au){{return $f(Math.cos(au));
+function _56(bf){{return $f(Math.cos(bf));
 }
 }
-function _50(fG,fF){{let fE=_5b($f(fF - fG),360);
-if((fE>180)){(fE=$f(fE - 360));
-}return fE;
+function _57(fT,fU){let $1;{let fV=($1=$f(fU - fT),_53($f($1 - $f($f(Math.floor($f($1 / 360)))*360)),0,360));
+if((fV>180)){(fV=$f(fV - 360));
+}return fV;
 }
 }
-function _51(fH){{return $f(Math.exp(fH));
+function _58(fW){{return $f(Math.exp(fW));
 }
 }
-function _52(au){{return $f(Math.floor(au));
+function _59(bf){{return $f(Math.floor(bf));
 }
 }
-function _53(fB){{return((fB<=0.040449999272823334)?$f(fB / 12.920000076293945):_5a($f($f(fB + 0.054999999701976776)/ 1.0549999475479126),2.4000000953674316));
+function _5a(bf){{return $i(Math.floor(bf));
 }
 }
-function _54(aV,aU,fB){{return((aV !==aU)?_4y($f($f(fB - aV)/ $f(aU - aV))):0);
+function _5b(fQ){{return((fQ<=0.040449999272823334)?$f(fQ / 12.920000076293945):$f(Math.pow($f($f(fQ + 0.054999999701976776)/ 1.0549999475479126),2.4000000953674316)));
 }
 }
-function _55(aV,aU,g){{return $f(aV + $f($f(aU - aV)*_4y(g)));
+function _5c(ao,ap,fQ){{return((ao !==ap)?_55($f($f(fQ - ao)/ $f(ap - ao))):0);
 }
 }
-function _56(aV,aU){{return((aV>aU)?aV:aU);
+function _5d(ao,ap,s){{return $f(ao + $f($f(ap - ao)*_55(s)));
 }
 }
-function _57(aV,aU){{return((aV>aU)?aV:aU);
+function _5e(ao,ap){{return((ao>ap)?ao:ap);
 }
 }
-function _58(aV,aU){{return((aV<aU)?aV:aU);
+function _5f(ao,ap){{return((ao>ap)?ao:ap);
 }
 }
-function _59(fG,fF,fI){{return((_4t($f(fF - fG))<=fI)?fF:$f(fG + $f(_5c($f(fF - fG))*fI)));
+function _5g(ao,ap){{return((ao<ap)?ao:ap);
 }
 }
-function _5a(au,ax){{return $f(Math.pow(au,ax));
+function _5h(fT,fU,fX){{return((Math.abs($f(fU - fT))<=fX)?fU:$f(fT + $f((($f(fU - fT)>=0)?1:(-1))*fX)));
 }
 }
-function _5b(g,cB){{return _4w($f(g - $f(_52($f(g / cB))*cB)),0,cB);
+function _5i(bf,aa){{return $f(Math.pow(bf,aa));
 }
 }
-function _5c(au){{return((au>=0)?1:(-1));
+function _5j(s,dc){{return _53($f(s - $f($f(Math.floor($f(s / dc)))*dc)),0,dc);
 }
 }
-function _5d(au){{return $f(Math.sin(au));
+function _5k(bf){{return $i($round(bf));
 }
 }
-function _5e(au){{return $f(Math.sqrt(au));
+function _5l(bf){{return((bf>=0)?1:(-1));
 }
 }
-function _5f(ay,aW,az){{let fJ=$f($f(ay*0.01745329238474369)*0.5);
-let fK=$f($f(aW*0.01745329238474369)*0.5);
-let fL=$f($f(az*0.01745329238474369)*0.5);
-let fM=_5d(fJ);
-let fN=_4z(fJ);
-let fO=_5d(fK);
-let fP=_4z(fK);
-let fQ=_5d(fL);
-let fR=_4z(fL);
-return new _w().$new($f($f($f(fP*fM)*fR)+ $f($f(fO*fN)*fQ)),$f($f($f(fO*fN)*fR)- $f($f(fP*fM)*fQ)),$f($f($f(fP*fN)*fQ)- $f($f(fO*fM)*fR)),$f($f($f(fP*fN)*fR)+ $f($f(fO*fM)*fQ)));
+function _5m(bf){{return $f(Math.sin(bf));
 }
 }
-function _5g(fS,gc){{let ay=$f(fS.x*2);
-let aW=$f(fS.y*2);
-let az=$f(fS.z*2);
-let fT=$f(fS.x*ay);
-let fU=$f(fS.y*aW);
-let fV=$f(fS.z*az);
-let fW=$f(fS.x*aW);
-let fX=$f(fS.x*az);
-let fY=$f(fS.y*az);
-let fZ=$f(fS.w*ay);
-let ga=$f(fS.w*aW);
-let gb=$f(fS.w*az);
-return new _y().$new_Single_Single_Single($f($f($f($f(1 - $f(fU + fV))*gc.x)+ $f($f(fW - gb)*gc.y))+ $f($f(fX + ga)*gc.z)),$f($f($f($f(fW + gb)*gc.x)+ $f($f(1 - $f(fT + fV))*gc.y))+ $f($f(fY - fZ)*gc.z)),$f($f($f($f(fX - ga)*gc.x)+ $f($f(fY + fZ)*gc.y))+ $f($f(1 - $f(fT + fU))*gc.z)));
+function _5n(bf){{return $f(Math.sqrt(bf));
 }
 }
-function _5h(gd,ge){{return $f($f(gd.x*ge.x)+ $f(gd.y*ge.y));
+function _5o(ab,bB,ac){{let fY=$f($f(ab*0.01745329238474369)*0.5);
+let fZ=$f($f(bB*0.01745329238474369)*0.5);
+let ga=$f($f(ac*0.01745329238474369)*0.5);
+let gb=$f(Math.sin(fY));
+let gc=$f(Math.cos(fY));
+let gd=$f(Math.sin(fZ));
+let ge=$f(Math.cos(fZ));
+let gf=$f(Math.sin(ga));
+let gg=$f(Math.cos(ga));
+return new _11().$new($f($f($f(ge*gb)*gg)+ $f($f(gd*gc)*gf)),$f($f($f(gd*gc)*gg)- $f($f(ge*gb)*gf)),$f($f($f(ge*gc)*gf)- $f($f(gd*gb)*gg)),$f($f($f(ge*gc)*gg)+ $f($f(gd*gb)*gf)));
 }
 }
-function _5i(aV,aU,g){{(g=_4y(g));
-return new _x().$new($f(aV.x + $f($f(aU.x - aV.x)*g)),$f(aV.y + $f($f(aU.y - aV.y)*g)));
+function _5p(gh,gi){{let ab=$f(gh.x*2);
+let bB=$f(gh.y*2);
+let ac=$f(gh.z*2);
+let gj=$f(gh.x*ab);
+let gk=$f(gh.y*bB);
+let gl=$f(gh.z*ac);
+let gm=$f(gh.x*bB);
+let gn=$f(gh.x*ac);
+let go=$f(gh.y*ac);
+let gp=$f(gh.w*ab);
+let gq=$f(gh.w*bB);
+let gr=$f(gh.w*ac);
+return new _13().$new_Single_Single_Single($f($f($f($f(1 - $f(gk + gl))*gi.x)+ $f($f(gm - gr)*gi.y))+ $f($f(gn + gq)*gi.z)),$f($f($f($f(gm + gr)*gi.x)+ $f($f(1 - $f(gj + gl))*gi.y))+ $f($f(go - gp)*gi.z)),$f($f($f($f(gn - gq)*gi.x)+ $f($f(go + gp)*gi.y))+ $f($f(1 - $f(gj + gk))*gi.z)));
 }
 }
-function _5j(aV,bC){{return new _x().$new($f(aV.x*bC),$f(aV.y*bC));
+function _5q(gs,gt){{return $f($f(gs.x*gt.x)+ $f(gs.y*gt.y));
 }
 }
-function _5k(aV,aU){{return new _x().$new($f(aV.x + aU.x),$f(aV.y + aU.y));
+function _5r(ao,ap,s){{(s=_55(s));
+return new _12().$new($f(ao.x + $f($f(ap.x - ao.x)*s)),$f(ao.y + $f($f(ap.y - ao.y)*s)));
 }
 }
-function _5l(aV){{return new _x().$new((-aV.x),(-aV.y));
+function _5s(ao,ce){{return new _12().$new($f(ao.x*ce),$f(ao.y*ce));
 }
 }
-function _5m(aV,aU){{return new _x().$new($f(aV.x - aU.x),$f(aV.y - aU.y));
+function _5t(ao,ap){{return new _12().$new($f(ao.x + ap.x),$f(ao.y + ap.y));
 }
 }
-function _5n(aV,bC){{return new _x().$new($f(aV.x / bC),$f(aV.y / bC));
+function _5u(ao){{return new _12().$new((-ao.x),(-ao.y));
 }
 }
-function _5o(){{return new _x().$new(0,0);
+function _5v(ao,ap){{return new _12().$new($f(ao.x - ap.x),$f(ao.y - ap.y));
 }
 }
-function _5p(gd,ge){{return $f($f($f(gd.x*ge.x)+ $f(gd.y*ge.y))+ $f(gd.z*ge.z));
+function _5w(ao,ce){{return new _12().$new($f(ao.x / ce),$f(ao.y / ce));
 }
 }
-function _5q(aV,aU,g){{(g=_4y(g));
-return new _y().$new_Single_Single_Single($f(aV.x + $f($f(aU.x - aV.x)*g)),$f(aV.y + $f($f(aU.y - aV.y)*g)),$f(aV.z + $f($f(aU.z - aV.z)*g)));
+function _5x(){{return new _12().$new(0,0);
 }
 }
-function _5r(gf){{return $f(Math.sqrt($f($f($f(gf.x*gf.x)+ $f(gf.y*gf.y))+ $f(gf.z*gf.z))));
+function _5y(gs,gt){{return $f($f($f(gs.x*gt.x)+ $f(gs.y*gt.y))+ $f(gs.z*gt.z));
 }
 }
-function _5s(fG,fF,gg){{let ay=$f(fF.x - fG.x);
-let aW=$f(fF.y - fG.y);
-let az=$f(fF.z - fG.z);
-let bP=$f($f($f(ay*ay)+ $f(aW*aW))+ $f(az*az));
-if(((bP===0)||((gg>=0)&&(bP<=$f(gg*gg))))){return fF;
-}let gh=$f(Math.sqrt(bP));
-return new _y().$new_Single_Single_Single($f(fG.x + $f($f(ay / gh)*gg)),$f(fG.y + $f($f(aW / gh)*gg)),$f(fG.z + $f($f(az / gh)*gg)));
+function _5z(ao,ap,s){{(s=_55(s));
+return new _13().$new_Single_Single_Single($f(ao.x + $f($f(ap.x - ao.x)*s)),$f(ao.y + $f($f(ap.y - ao.y)*s)),$f(ao.z + $f($f(ap.z - ao.z)*s)));
 }
 }
-function _5t(fB){{let aX=_5r(fB);
-return((aX>9.999999747378752E-06)?_5z(fB,aX):_61());
+function _60(gu){{return $f(Math.sqrt($f($f($f(gu.x*gu.x)+ $f(gu.y*gu.y))+ $f(gu.z*gu.z))));
 }
 }
-function _5u(){{return new _y().$new_Single_Single_Single(0,(-1),0);
+function _61(fT,fU,gv){{let ab=$f(fU.x - fT.x);
+let bB=$f(fU.y - fT.y);
+let ac=$f(fU.z - fT.z);
+let cs=$f($f($f(ab*ab)+ $f(bB*bB))+ $f(ac*ac));
+if(((cs===0)||((gv>=0)&&(cs<=$f(gv*gv))))){return fU;
+}let gw=$f(Math.sqrt(cs));
+return new _13().$new_Single_Single_Single($f(fT.x + $f($f(ab / gw)*gv)),$f(fT.y + $f($f(bB / gw)*gv)),$f(fT.z + $f($f(ac / gw)*gv)));
 }
 }
-function _5v(){{return new _y().$new_Single_Single_Single(0,0,1);
+function _62(fQ){{let bC=_60(fQ);
+return((bC>9.999999747378752E-06)?_68(fQ,bC):_6a());
 }
 }
-function _5w(aV,bC){{return new _y().$new_Single_Single_Single($f(aV.x*bC),$f(aV.y*bC),$f(aV.z*bC));
+function _63(){{return new _13().$new_Single_Single_Single(0,(-1),0);
 }
 }
-function _5x(aV,aU){{return new _y().$new_Single_Single_Single($f(aV.x + aU.x),$f(aV.y + aU.y),$f(aV.z + aU.z));
+function _64(){{return new _13().$new_Single_Single_Single(0,0,1);
 }
 }
-function _5y(aV,aU){{return new _y().$new_Single_Single_Single($f(aV.x - aU.x),$f(aV.y - aU.y),$f(aV.z - aU.z));
+function _65(ao,ce){{return new _13().$new_Single_Single_Single($f(ao.x*ce),$f(ao.y*ce),$f(ao.z*ce));
 }
 }
-function _5z(aV,bC){{return new _y().$new_Single_Single_Single($f(aV.x / bC),$f(aV.y / bC),$f(aV.z / bC));
+function _66(ao,ap){{return new _13().$new_Single_Single_Single($f(ao.x + ap.x),$f(ao.y + ap.y),$f(ao.z + ap.z));
 }
 }
-function _60(){{return new _y().$new_Single_Single_Single(0,1,0);
+function _67(ao,ap){{return new _13().$new_Single_Single_Single($f(ao.x - ap.x),$f(ao.y - ap.y),$f(ao.z - ap.z));
 }
 }
-function _61(){{return new _y().$new_Single_Single_Single(0,0,0);
+function _68(ao,ce){{return new _13().$new_Single_Single_Single($f(ao.x / ce),$f(ao.y / ce),$f(ao.z / ce));
 }
 }
-function _62(eH,gj){{let eW=0;
-let eX=(eH.length - 1|0);
-{while((((eX - eW|0)>1))){let gi=((eW + eX|0)/ 2|0);
-if(($at(eH,gi)<=gj)){(eW=gi);
-}else{(eX=gi);
+function _69(){{return new _13().$new_Single_Single_Single(0,1,0);
+}
+}
+function _6a(){{return new _13().$new_Single_Single_Single(0,0,0);
+}
+}
+function _6b(f,gx){{let fo=0;
+let fp=(f.length - 1|0);
+{while((((fp - fo|0)>1))){let gy=((fo + fp|0)/ 2|0);
+if(($at(f,gy)<=gx)){(fo=gy);
+}else{(fp=gy);
 }}
 }
-let bY=$f($at(eH,eX)- $at(eH,eW));
-return [eW,((bY>9.999999747378752E-06)?$f($f(gj - $at(eH,eW))/ bY):0)];
+let cC=$f($at(f,fp)- $at(f,fo));
+return [fo,((cC>9.999999747378752E-06)?$f($f(gx - $at(f,fo))/ cC):0)];
 }
 }
-function _63(aV,aU){{return $f($f(_56(aV,aU)+ 0.05000000074505806)/ $f(_58(aV,aU)+ 0.05000000074505806));
+function _6c(ao,ap){{return $f($f(((ao>ap)?ao:ap)+ 0.05000000074505806)/ $f(((ao<ap)?ao:ap)+ 0.05000000074505806));
 }
 }
-function _64(A,d){let $1,$2;{let gk=new _10();
-let aa=A.words;
-let gl=A.wide;
-let gm=A.space;
-let cR=(-gm);
-for(let gn of gl){{(cR=$f(cR + $f(gn + gm)));
+function _6d(L,p){let $1,$2,$3,$4,$5;{let gz=new _15();
+let aN=L.words;
+let gA=L.wide;
+let gB=L.space;
+let du=(-gB);
+for(let gC of gA){{(du=$f(du + $f(gC + gB)));
 }}
-let ay=0;
-let go=(-1);
-let co=0;
-let gp=0;
-let gq=0;
-let gr=0;
-{let P=0;
-for(;(P<aa.length);(P=(P + 1|0))){let gs=((P>0)&&_67($at(aa,(P - 1|0))));
-if(gs){(gp=(gp + 1|0));
-}if((((go<0)||($f($f(ay + gm)+ $at(gl,P))>d))||((gs&&(ay>$f(d*0.44999998807907104)))&&(cR>$f(d*0.30000001192092896))))){if(((go>=0)&&gs)){(gq=(gq + 1|0));
-}(go=(go + 1|0));
-gk.rows.push(0);
-(ay=(-gm));
-(gr=0);
+let ab=0;
+let gD=(-1);
+let cQ=0;
+let gE=0;
+let gF=0;
+let gG=0;
+{let aD=0;
+for(;(aD<aN.length);(aD=(aD + 1|0))){let gH=((aD>0)&&_6g($at(aN,(aD - 1|0))));
+if(gH){(gE=(gE + 1|0));
+}if((((gD<0)||($f($f(ab + gB)+ $at(gA,aD))>p))||((gH&&(ab>$f(p*0.44999998807907104)))&&(du>$f(p*0.30000001192092896))))){if(((gD>=0)&&gH)){(gF=(gF + 1|0));
+}(gD=(gD + 1|0));
+gz.rows.push(0);
+(ab=(-gB));
+(gG=0);
 }
-(ay=$f(ay + gm));
-let gt=((_1l($at(aa,P))>0)?co:_57(0,(co - 1|0)));
-gk.parts.push(($1=new _13(),($1.row=go),($1.word=gt),($1.from=ay),($1.to=$f(ay + $at(gl,P))),$1));
-if((A.advance==null)){(ay=$f(ay + $at(gl,P)));
-}else{for(let cu of $chars($at(aa,P))){{gk.letters.push(($2=new _11(),($2.c=cu),($2.x=ay),($2.row=go),($2.word=gt),($2.part=P),$2));
-(ay=$f(ay + A.advance(cu)));
+(ab=$f(ab + gB));
+let gI=((_1r($at(aN,aD))>0)?cQ:($1=(cQ - 1|0),((0>$1)?0:$1)));
+gz.parts.push(($2=new _18(),($2.row=gD),($2.word=gI),($2.from=ab),($2.to=$f(ab + $at(gA,aD))),$2));
+if((L.advance==null)){(ab=$f(ab + $at(gA,aD)));
+}else{for(let am of $chars($at(aN,aD))){{gz.letters.push(($3=new _16(),($3.c=am),($3.x=ab),($3.row=gD),($3.word=gI),($3.part=aD),$3));
+(ab=$f(ab + L.advance(am)));
 }
 }
-}$put(gk.rows,go,ay);
-(cR=$f(cR - $f($at(gl,P)+ gm)));
-(gr=(gr + 1|0));
-if((_1l($at(aa,P))>0)){(co=(co + 1|0));
+}$put(gz.rows,gD,ab);
+(du=$f(du - $f($at(gA,aD)+ gB)));
+(gG=(gG + 1|0));
+if((_1r($at(aN,aD))>0)){(cQ=(cQ + 1|0));
 }}
 }
-(gk.lines=gk.rows.length);
-for(let ar of gk.rows){{(gk.wide=_56(gk.wide,ar));
+(gz.lines=gz.rows.length);
+for(let be of gz.rows){{(gz.wide=($4=gz.wide,(($4>be)?$4:be)));
 }}
-if((gk.lines>1)){(gk.uneven=$f($f(_56(0,$f(0.550000011920929 - $f($back(gk.rows,1,$at)/ gk.wide)))+((gr<2)?0.30000001192092896:0))+(((gp>0)&&(gq===0))?0.25:0)));
-}return gk;
+if((gz.lines>1)){(gz.uneven=$f($f(($5=$f(0.550000011920929 - $f($back(gz.rows,1,$at)/ gz.wide)),((0>$5)?0:$5))+((gG<2)?0.30000001192092896:0))+(((gE>0)&&(gF===0))?0.25:0)));
+}return gz;
 }
 }
-function _65(gj,bH,aA){{let bc=$at(_6j,_4x(aA,0,(_6j.length - 1|0)));
-return _4w($f($f(0.05999999865889549*bc)/ $f($f(2*_56(gj,0.10000000149011612))*bH)),_58($f(0.026000000536441803*bc),0.05000000074505806),0.05000000074505806);
+function _6e(gx,ci,bh){let $1;{let au=$at(_6u,_54(bh,0,(_6u.length - 1|0)));
+return _53($f($f(0.05999999865889549*au)/ $f($f(2*((gx>0.10000000149011612)?gx:0.10000000149011612))*ci)),($1=$f(0.026000000536441803*au),(($1<0.05000000074505806)?$1:0.05000000074505806)),0.05000000074505806);
 }
 }
-function _66(gu,gv){{return _56(0.004000000189989805,$f($f($f(gu + 0.05000000074505806)/ $at(_6k,_4x(gv,0,(_6k.length - 1|0))))- 0.05000000074505806));
+function _6f(gJ,gK){let $1;{return($1=$f($f($f(gJ + 0.05000000074505806)/ $at(_6v,_54(gK,0,(_6v.length - 1|0))))- 0.05000000074505806),((0.004000000189989805>$1)?0.004000000189989805:$1));
 }
 }
-function _67(co){let $1;{return($1=$back(co,1,$code),(($1===46||$1===63)||$1===33));
+function _6g(cQ){let $1;{return($1=$back(cQ,1,$code),(($1===46||$1===63)||$1===33));
 }
 }
-function _68(cb,h){{return $f($f(h + $f($f(cb.split($char(32)).filter((v)=>v).length)*0.3333333432674408))+ 1);
+function _6h(cw,t){{return $f($f(t + $f($f(cw.split($char(32)).filter((v)=>v).length)*0.3333333432674408))+ 1);
 }
 }
-function _69(cu){{return $f($f($f(0.2125999927520752*cu.linear.r)+ $f(0.7152000069618225*cu.linear.g))+ $f(0.0722000002861023*cu.linear.b));
+function _6i(am){{return $f($f($f(0.2125999927520752*am.linear.r)+ $f(0.7152000069618225*am.linear.g))+ $f(0.0722000002861023*am.linear.b));
 }
 }
-function _6a(ce,gw){let $1;{let gn=($1=new _12(),($1.words=ce.split($char(32)).filter((v)=>v)),($1.space=$f(gw(32)*1.100000023841858)),($1.advance=gw),$1);
-(gn.wide=$made(gn.words.length,()=>0));
-{let P=0;
-for(;(P<gn.words.length);(P=(P + 1|0))){for(let cu of $chars($at(gn.words,P))){{$put(gn.wide,P,$f($at(gn.wide,P)+ gw(cu)));
+function _6j(cG,gL){let $1;{let gC=($1=new _17(),($1.words=cG.split($char(32)).filter((v)=>v)),($1.space=$f(gL(32)*1.100000023841858)),($1.advance=gL),$1);
+(gC.wide=$made(gC.words.length,()=>0));
+{let aD=0;
+for(;(aD<gC.words.length);(aD=(aD + 1|0))){for(let am of $chars($at(gC.words,aD))){{$put(gC.wide,aD,$f($at(gC.wide,aD)+ gL(am)));
 }}
 }}
-return gn;
+return gC;
 }
 }
-function _6b(A,al){{const fc=(d)=>{{let aU=_64(A,d);
-if(((aU.wide<=$f(_56(al,gx)+ 9.999999747378752E-05))&&!aa.some((v)=>((aZ)=>{{return((aZ.lines===aU.lines)&&(_4t($f(aZ.wide - aU.wide))<0.0010000000474974513));
+function _6k(L,aY){let $1,$2,$3;{const fv=(p)=>{{let ap=_6d(L,p);
+if(((ap.wide<=$f(((aY>gM)?aY:gM)+ 9.999999747378752E-05))&&!aN.some((v)=>((bE)=>{{return((bE.lines===ap.lines)&&(Math.abs($f(bE.wide - ap.wide))<0.0010000000474974513));
 }
-})(v)))){aa.push(aU);
+})(v)))){aN.push(ap);
 }return;
 }
 };
-let aa=[];
-let gx=0;
-let fp=_64(A,1000000).wide;
-for(let gn of A.wide){{(gx=_56(gx,gn));
+let aN=[];
+let gM=0;
+let fF=_6d(L,1000000).wide;
+for(let gC of L.wide){{(gM=((gM>gC)?gM:gC));
 }}
-for(let D of _6l){{let dq=_56(gx,_58(D,al));
-fc($f(dq + 0.0010000000474974513));
-fc($f(_56(gx,_58(dq,$f($f(fp / _4v($f(fp / dq)))*1.1200000047683716)))+ 0.0010000000474974513));
+for(let Y of _6w){{let dN=($1=((Y<aY)?Y:aY),((gM>$1)?gM:$1));
+fv($f(dN + 0.0010000000474974513));
+fv($f(($3=($2=$f($f(fF / $f(Math.ceil($f(fF / dN))))*1.1200000047683716),((dN<$2)?dN:$2)),((gM>$3)?gM:$3))+ 0.0010000000474974513));
 }
 }
-return aa;
+return aN;
 }
 }
-function _6c(cb,al,gw){{return _6b(_6a(cb,gw),al);
+function _6l(cw,aY,gL){{return _6k(_6j(cw,gL),aY);
 }
 }
-function _6d(aV,bk){{let bd=0;
-for(let aU of bk){{if(((_4t($f(aV.x - aU.x))<$f($f(aV.w + aU.w)- 9.999999974752427E-07))&&(_4t($f(aV.y - aU.y))<$f($f(aV.h + aU.h)- 9.999999974752427E-07)))){(bd=$f(bd + $f($f(aV.Over(aU)*aU.much)+ 9.999999974752427E-07)));
+function _6m(ao,bK){{let an=0;
+for(let ap of bK){{if(((Math.abs($f(ao.x - ap.x))<$f($f(ao.w + ap.w)- 9.999999974752427E-07))&&(Math.abs($f(ao.y - ap.y))<$f($f(ao.h + ap.h)- 9.999999974752427E-07)))){(an=$f(an + $f($f(ao.Over(ap)*ap.much)+ 9.999999974752427E-07)));
 }}}
-return bd;
+return an;
 }
 }
-function _6e(aV,ak,aU,bA){let $1,$2,$3;{return(($f(aV - ak)>=$f($f(aU + bA)- 9.999999747378752E-06))?($1=new _15(),($1.s=1),($1.gap=_56(0,$f($f($f(aV - ak)- aU)- bA))),$1):(($f(aV + ak)<=$f($f(aU - bA)+ 9.999999747378752E-06))?($2=new _15(),($2.s=(-1)),($2.gap=_56(0,$f($f($f(aU - bA)- aV)- ak))),$2):($3=new _15(),($3.gap=$f($f(aV - aU)/ bA)),$3)));
+function _6n(ao,aX,ap,cd){let $1,$2,$3,$4,$5;{return(($f(ao - aX)>=$f($f(ap + cd)- 9.999999747378752E-06))?($1=new _1a(),($1.s=1),($1.gap=($2=$f($f($f(ao - aX)- ap)- cd),((0>$2)?0:$2))),$1):(($f(ao + aX)<=$f($f(ap - cd)+ 9.999999747378752E-06))?($3=new _1a(),($3.s=(-1)),($3.gap=($4=$f($f($f(ap - cd)- ao)- aX),((0>$4)?0:$4))),$3):($5=new _1a(),($5.gap=$f($f(ao - ap)/ cd)),$5)));
 }
 }
-let _6f=[0,0.6000000238418579,(-0.6000000238418579),1.149999976158142,(-1.149999976158142),1.600000023841858,(-1.600000023841858)];
-let _6g=new _7();
-let $1;let Murmur_smallWords=($1=new $Table(),$1.joins("a"),$1.joins("an"),$1.joins("the"),$1.joins("of"),$1.joins("by"),$1.joins("in"),$1.joins("on"),$1.joins("to"),$1.joins("is"),$1.joins("it"),$1.joins("at"),$1.joins("as"),$1.joins("and"),$1.joins("or"),$1.joins("if"),$1.joins("for"),$1.joins("you"),$1.joins("we"),$1.joins("he"),$1.joins("she"),$1.joins("they"),$1.joins("that"),$1.joins("than"),$1.joins("then"),$1.joins("be"),$1.joins("are"),$1.joins("was"),$1.joins("with"),$1.joins("from"),$1.joins("your"),$1.joins("our"),$1.joins("its"),$1.joins("do"),$1.joins("so"),$1);
-let _6h=["no","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
-let _6i=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
-let _6j=[1,1.2000000476837158,1.4500000476837158,1.75];
-let _6k=[10.5,13,17];
-let _6l=[5,6.5,8,9.5,11,13,15,17.5,20];
-let _6m=new _x().$new(0.10000000149011612,0.12999999523162842);
-let _6n=new _x().$new(0.12999999523162842,0.17000000178813934);
-let _6o=[1,0.8500000238418579,0.699999988079071];
-export const Murmur$={Salt:5303,Syllables:_1l,Beats:_1g,Seconds:_1i};
-export const TownHearing$={Most:12,Salted:97,Luck:_4l,ShareAt:_4p,Fall:_4g,Cutoff:_4d,CapOver:_4a,OffLine:_4n,Strokes:_4q,Heard:_4k};
-export const TownShape_Room$={make:(...a)=>new _o().$new(...a),fresh:()=>new _o()};
-export const SittingAsks$={fresh:()=>new _i()};
-export const SitTogether$={make:(...a)=>new _h().$new(...a),fresh:()=>new _h()};
-export const PassingTime$={FastestByDefault:30,fresh:()=>new _e()};
-export const SitAsked$={fresh:()=>new _f()};
-export const SitWords$={SitsDown:" is sitting down to let time pass. Sit too?",GotUp:" got up.",LookedUp:" looked up: somebody or something is there.",StillUp:"Still up: ",WasAsked:" (asked)",Nobody:"Your friend",Code:_43,Roused:_44,Asks:_42,Told:_45};
-export const WordsLaid$={CapitalLeast:0.026000000536441803,CapitalMost:0.05000000074505806,LineHigh:1.2400000095367432,get Sizes(){return _6j;},get Contrast(){return _6k;},Several_String_Single_FuncOfCharSingle:_6c,Several_Line_Single:_6b,Lasts:_68,CapitalAt:_65,LightOf:_69,Against:_63,Darkest:_66};
-export const WordsLaid_Line$={fresh:()=>new _12()};
-export const WordsRoom$={FaceMore:1.1200000047683716,get Face(){return _6m;},get Skull(){return _6n;},fresh:()=>new _14()};
-export const WordsView$={make_Vector3_Vector3_Vector3_Vector3_Single_Single:(...a)=>new _16().$new_Vector3_Vector3_Vector3_Vector3_Single_Single(...a),fresh:()=>new _16()};
-export const PersonTurns$={Soft:_2u};
-export const FaceNear$={fresh:()=>new _5()};
-export const SolidWalk$={FaceKept:_48,fresh:()=>new _j()};
-export const WalkedLine$={At:_62};
-export const FolkManners$={Clears:0.8999999761581421,Gives:0.8999999761581421,Back:1.75,GoesOn:_1b,GivesTo:_1a};
-export const Color$={fresh:()=>new _v()};
-export const Vector3$={fresh:()=>new _y()};
-export const OneBody$={Numbers:_1o,Ladders:_1m};
-export const LadderWalk$={fresh:()=>new _a()};
-export const ClimbLine$={FeetOut:0.20000000298023224,make:(...a)=>new _4().$new(...a),fresh:()=>new _4()};
+let _6o=[0,0.6000000238418579,(-0.6000000238418579),1.149999976158142,(-1.149999976158142),1.600000023841858,(-1.600000023841858)];
+let _6p=new _b();
+let $1;let Murmur_smallWords=($1=new $Set(),$1.joins("a"),$1.joins("an"),$1.joins("the"),$1.joins("of"),$1.joins("by"),$1.joins("in"),$1.joins("on"),$1.joins("to"),$1.joins("is"),$1.joins("it"),$1.joins("at"),$1.joins("as"),$1.joins("and"),$1.joins("or"),$1.joins("if"),$1.joins("for"),$1.joins("you"),$1.joins("we"),$1.joins("he"),$1.joins("she"),$1.joins("they"),$1.joins("that"),$1.joins("than"),$1.joins("then"),$1.joins("be"),$1.joins("are"),$1.joins("was"),$1.joins("with"),$1.joins("from"),$1.joins("your"),$1.joins("our"),$1.joins("its"),$1.joins("do"),$1.joins("so"),$1);
+let _6q=[5.199999809265137,8.399999618530273,11.800000190734863,2.3499999046325684,4.300000190734863,3.700000047683716];
+let _6r=[0.09000000357627869,0.10000000149011612,0.11999999731779099,0.054999999701976776,0.07999999821186066,0.10999999940395355];
+let _6s=["no","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+let _6t=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+let _6u=[1,1.2000000476837158,1.4500000476837158,1.75];
+let _6v=[10.5,13,17];
+let _6w=[5,6.5,8,9.5,11,13,15,17.5,20];
+let _6x=new _12().$new(0.10000000149011612,0.12999999523162842);
+let _6y=new _12().$new(0.12999999523162842,0.17000000178813934);
+let _6z=[1,0.8500000238418579,0.699999988079071];
+export const Murmur$={Salt:5303,Syllables:_1r,Beats:_1m,Seconds:_1o};
+export const TownHearing$={Most:12,Salted:97,Luck:_4s,ShareAt:_4w,Fall:_4n,Cutoff:_4k,CapOver:_4h,OffLine:_4u,Strokes:_4x,Heard:_4r};
+export const TownShape_Room$={make:(...a)=>new _t().$new(...a),fresh:()=>new _t()};
+export const SittingAsks$={fresh:()=>new _n()};
+export const SitTogether$={make:(...a)=>new _m().$new(...a),fresh:()=>new _m()};
+export const PassingTime$={FastestByDefault:30,fresh:()=>new _i()};
+export const SitAsked$={fresh:()=>new _k()};
+export const SitWords$={SitsDown:" is sitting down to let time pass. Sit too?",GotUp:" got up.",LookedUp:" looked up: somebody or something is there.",StillUp:"Still up: ",WasAsked:" (asked)",Nobody:"Your friend",Code:_4a,Roused:_4b,Asks:_49,Told:_4c};
+export const WordsLaid$={CapitalLeast:0.026000000536441803,CapitalMost:0.05000000074505806,LineHigh:1.2400000095367432,get Sizes(){return _6u;},get Contrast(){return _6v;},Several_String_Single_FuncOfCharSingle:_6l,Several_Line_Single:_6k,Lasts:_6h,CapitalAt:_6e,LightOf:_6i,Against:_6c,Darkest:_6f};
+export const WordsLaid_Line$={fresh:()=>new _17()};
+export const WordsRoom$={FaceMore:1.1200000047683716,get Face(){return _6x;},get Skull(){return _6y;},fresh:()=>new _19()};
+export const WordsView$={make_Vector3_Vector3_Vector3_Vector3_Single_Single:(...a)=>new _1b().$new_Vector3_Vector3_Vector3_Vector3_Single_Single(...a),fresh:()=>new _1b()};
+export const PersonTurns$={Soft:_30};
+export const FaceNear$={fresh:()=>new _9()};
+export const SolidWalk$={FaceKept:_4f,fresh:()=>new _o()};
+export const WalkedLine$={At:_6b};
+export const FolkManners$={Clears:0.8999999761581421,Gives:0.8999999761581421,Back:1.75,GoesOn:_1g,GivesTo:_1f};
+export const Color$={fresh:()=>new _10()};
+export const Vector3$={make_Single_Single_Single:(...a)=>new _13().$new_Single_Single_Single(...a),fresh:()=>new _13()};
+export const RopeBridge$={make:(...a)=>new _j().$new(...a),fresh:()=>new _j()};
+export const BridgeCrew$={fresh:()=>new _3()};
+export const OneBody$={Numbers:_1u,Ladders:_1s};
+export const LadderWalk$={fresh:()=>new _e()};
+export const ClimbLine$={FeetOut:0.20000000298023224,make:(...a)=>new _8().$new(...a),fresh:()=>new _8()};
 export const BodyState$={Long:1000,fresh:()=>new _2()};
-export const OwnWalk$={Strides:_2r,Goes:_2l,Moves:_2o,Leaps:_2n,Falls:_2j,Lands:_2m,Gives:_2k,Eyes:_2i};
-export const OwnWalk_Seen$={fresh:()=>new _d()};
-export const OwnSwim$={Dived:0.05000000074505806,Judges:_2d,Sinks:_2g,RoofAt:_2e,Settles:_2f,Eases:_2c,Dry:_2b};
-export const OwnFall$={Pushed:_21,Staggers:_22,Lies:_20};
-export const KnockedDown$={fresh:()=>new _8()};
-export const OwnRest$={StandsUp:_29,Rises:_27,Looks:_25,Settles:_28,Takes:_2a,Lowers:_26};
-export const Rest$={SitEyes:0.7799999713897705,HeadAt:0.699999988079071,Wet:0.30000001192092896,Seated:_33,Pace:_32,EdgeAt:_2y,CanLie:_2x};
-export const SailorSums$={Afloat:_3i};
-export const OwnHang$={Step:_23};
-export const OwnDeck$={Walks:_1t,Slides:_1r,Keeps:_1q};
-export const OwnDive$={DeepEnough:_1v,OffLand:_1z,Begins:_1u,Falls:_1w,Glides:_1x};
-export const TownStride$={Slope:55,make:(...a)=>new _s().$new(...a),fresh:()=>new _s()};
-export const Vector2$={fresh:()=>new _x()};
-export const CityMurmur$={fresh:()=>new _3()};
-export const TownNow$={fresh:()=>new _m()};
-export const TownShape$={fresh:()=>new _n()};
-export const TownSounds$={fresh:()=>new _p()};
-export const TownSounds_Clip$={fresh:()=>new _q()};
-export const TownSounds_Sound$={fresh:()=>new _r()};
+export const OwnWalk$={Strides:_2x,Goes:_2r,Moves:_2u,Leaps:_2t,Falls:_2p,Lands:_2s,Gives:_2q,Eyes:_2o};
+export const OwnWalk_Seen$={fresh:()=>new _h()};
+export const OwnSwim$={Dived:0.05000000074505806,Judges:_2j,Sinks:_2m,RoofAt:_2k,Settles:_2l,Eases:_2i,Dry:_2h};
+export const OwnFall$={Pushed:_27,Staggers:_28,Lies:_26};
+export const KnockedDown$={fresh:()=>new _c()};
+export const OwnRest$={StandsUp:_2f,Rises:_2d,Looks:_2b,Settles:_2e,Takes:_2g,Lowers:_2c};
+export const Rest$={SitEyes:0.7799999713897705,HeadAt:0.699999988079071,Wet:0.30000001192092896,Seated:_39,Pace:_38,EdgeAt:_34,CanLie:_33};
+export const SailorSums$={Afloat:_3p};
+export const OwnHang$={Step:_29};
+export const OwnDeck$={Walks:_1z,Slides:_1x,Keeps:_1w};
+export const OwnDive$={DeepEnough:_21,OffLand:_25,Begins:_20,Falls:_22,Glides:_23};
+export const TownStride$={Slope:55,make:(...a)=>new _x().$new(...a),fresh:()=>new _x()};
+export const Vector2$={fresh:()=>new _12()};
+export const CityMurmur$={fresh:()=>new _7()};
+export const TownNow$={fresh:()=>new _r()};
+export const TownShape$={fresh:()=>new _s()};
+export const TownSounds$={fresh:()=>new _u()};
+export const TownSounds_Clip$={fresh:()=>new _v()};
+export const TownSounds_Sound$={fresh:()=>new _w()};

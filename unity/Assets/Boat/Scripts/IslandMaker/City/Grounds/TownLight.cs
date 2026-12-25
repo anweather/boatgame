@@ -122,7 +122,7 @@ public sealed class TownLight
                     if (thin == null || Drawn[l].plain && !Drawn[l - 1].plain && KitThin.PlainIsAlike(r)) thin = new KitThin(r, Drawn[l].plain, Under);
                     made[order[i], l] = thin.At(Drawn[l], shapes[l][n]);
                 }
-                thinner[order[i]] = thin.Crowned ? new KitThin(r, true, Under) : thin;
+                thinner[order[i]] = r.afar != null ? new KitThin(r.afar, true) { Afar = true } : thin.Crowned ? new KitThin(r, true, Under) : thin;
             }
         });
         var sea = Fitted(thinner, Drawn[count - 1], SeaLevelMost * sightMost / SightMost, lots, order, shapes[count - 1]);
@@ -229,13 +229,14 @@ public sealed class TownLight
     static KitThinned[] Fitted(KitThin[] thinner, KitThinning by, int most, List<(int from, int to)> lots, List<int> order, List<KitShapes> shapes)
     {
         var made = new KitThinned[thinner.Length];
+        var asGiven = by.Looser(1f);
         for (int tries = 0; tries < 24; tries++, by = by.Looser(Loosened))
         {
             var now = by;
             LowWork.For(0, lots.Count, n =>
             {
                 shapes[n] = new KitShapes();
-                for (int i = lots[n].from; i < lots[n].to; i++) made[order[i]] = thinner[order[i]].At(now, shapes[n]);
+                for (int i = lots[n].from; i < lots[n].to; i++) made[order[i]] = thinner[order[i]].At(thinner[order[i]].Afar ? asGiven : now, shapes[n]);
             });
             int count = 0;
             foreach (var m in made) count += m.Outside;

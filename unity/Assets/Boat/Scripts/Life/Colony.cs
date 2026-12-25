@@ -81,7 +81,7 @@ public sealed partial class Colony
         lock (known) known.Clear();
     }
 
-    static void Make(IslandPlan island, List<Colony> into)
+    public static void Make(IslandPlan island, List<Colony> into)
     {
         foreach (var kind in BirdKind.All)
         {

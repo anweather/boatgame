@@ -123,6 +123,9 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 - **A build or an Editor opening leaves the tree clean** (T27): a changed file after
   either is a fault. A new `WindowsBuild.Version` goes in with `bundleVersion` in
   `ProjectSettings.asset` (`tools/make/build-version.test.mjs`).
+- **A shader is done only when Unity's older compiler has taken it**, with Windows' words and with the Mac's: it refuses
+  (X8000, X3524) what the newer one lets by. `node tools/check/unity-compile.mjs --shaders <name> --older-only`, on Linux
+  too; why, and what it stumbles over: `docs/sky-and-light.md`, "What the older compiler refuses".
 - **PowerShell drops an empty `""` argument:** run such commands from Bash.
 - **`unity command test run` never returns** here: use `tools/check/tests.mjs`.
 - **A build starts wrecked on the starting island; the Editor and the tools
@@ -139,6 +142,7 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 - `docs/weather-and-storms.md`: wind, storms, the pace's settings and flags.
 - `docs/sky-and-light.md`: clouds, the day, the Editor's view, shaders.
 - `docs/shader-compilers.md`: when a build waits for shaders, before writing a new one, or when one will not compile.
+- `docs/first-met.md`: a stop when a thing is first drawn: the shaders recorded and made ready ahead, the `STOP` lines.
 - `docs/islands-and-land.md`: the islands and the village.
 - `Assets/Boat/Scripts/Land/CLAUDE.md`: the start, the starting wind, the
   gust, washing up; carrying things, flax, the woven sail.

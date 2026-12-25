@@ -92,7 +92,7 @@ public static class CityLooks
     public const string WornPlank = "kit.wornplank", Tarred = "kit.tarred", FreshPlank = "kit.freshplank";
     public const string Stone = "kit.stone";
     public const string Thatch = "kit.thatch", Pole = "kit.pole", Log = "kit.log", Mat = "kit.mat", Plait = "kit.plait", OldPlait = "kit.oldplait", Rubble = "kit.rubble", Net = "kit.net", Damp = "kit.damp", Mossed = "kit.mossed", Dulled = "kit.dulled", Spattered = "kit.splash", Slate = "kit.slate", Turf = "kit.turf", Limewash = "kit.limewash", OldLimewash = "kit.oldlimewash", Cob = "kit.cob", OldThatch = "kit.oldthatch", OldLog = "kit.oldlog", Ember = "kit.ember", EarthFloor = "kit.earthfloor", Lining = "kit.lining", OldPlank = "kit.oldplank", Soot = "kit.soot", Linen = "kit.linen", Madder = "kit.madder", Woad = "kit.woad", Smoked = "kit.smoked", Stockfish = "kit.stockfish";
-    public const string RedBoard = "kit.redboard", OchreBoard = "kit.ochreboard", WhiteBoard = "kit.whiteboard", GreyLog = "kit.greylog", FarTurf = "kit.farturf";
+    public const string RedBoard = "kit.redboard", OchreBoard = "kit.ochreboard", WhiteBoard = "kit.whiteboard", GreyLog = "kit.greylog", BlueBoard = "kit.blueboard", GreenBoard = "kit.greenboard", RustBoard = "kit.rustboard", GoldBoard = "kit.goldboard", StoodBlue = "kit.stoodblue", StoodGreen = "kit.stoodgreen", FarTurf = "kit.farturf";
     public const string CapSkin = "kit.capskin", CapCrown = "kit.capcrown", CapRim = "kit.caprim", CapGill = "kit.capgill", CapFoot = "kit.capfoot", MilkPool = "kit.milkpool", CapBrown = "kit.capbrown", FreshWater = "kit.freshwater";
     public const string HomeStraw = "kit.homestraw", HomeThatch = "kit.homethatch", HomeGrey = "kit.homegrey", HomeDark = "kit.homedark", Drift = "kit.drift", DarkWood = "kit.darkwood", Coral = "kit.coral", OldCoral = "kit.oldcoral", Saffron = "kit.saffron", Pandanus = "kit.pandanus", Indigo = "kit.indigo", Flame = "kit.flame", FlameDeep = "kit.flamedeep", FlameGold = "kit.flamegold", Leaf = "kit.leaf", LeafLight = "kit.leaflight", LeafDeep = "kit.leafdeep", TreeBark = "kit.treebark", GourdSkin = "kit.gourdskin", HomeFlameLow = "kit.homeflamelow", HomeFlameHigh = "kit.homeflamehigh", Tidepool = "kit.tidepool";
     public const string HullSkinTar = "kit.hullskintar", HullSkinOldTar = "kit.hullskinoldtar", HullSkinBrown = "kit.hullskinbrown", HullSkinBleached = "kit.hullskinbleached", DeckSkin = "kit.deckskin", StreetSkin = "kit.streetskin", CaskSkin = "kit.caskskin", CaskSkinDark = "kit.caskskindark", RopeSkin = "kit.ropeskin", LampPanes = "kit.oiledlamp panes";
@@ -105,15 +105,16 @@ public static class CityLooks
     public const string BoneIvory = "kit.boneivory", BoneHoney = "kit.bonehoney", BoneGrey = "kit.bonegrey", BoneMoss = "kit.bonemoss", Ochre = "kit.ochre", OldOchre = "kit.oldochre", BoneHide = "kit.bonehide", DarkHide = "kit.darkhide", PaleHide = "kit.palehide", GutPane = "kit.gutpane", OilFlame = "kit.oilflame", BoneTurf = "kit.boneturf", KelpThatch = "kit.kelpthatch", DarkKelp = "kit.darkkelp", Fur = "kit.fur";
     public const string StiltBoards = "kit.stiltboards", StiltBoardsPale = "kit.stiltboardspale", StiltLeaf = "kit.stiltleaf", StiltPost = "kit.stiltpost", StiltLime = "kit.stiltlime", StiltLimeFresh = "kit.stiltlimefresh", StiltMudWall = "kit.stiltmudwall", StiltPlait = "kit.stiltplait";
     public const string LappedWhite = "kit.lappedwhite", LappedRed = "kit.lappedred", LappedOchre = "kit.lappedochre", LappedTar = "kit.lappedtar", LappedWorn = "kit.lappedworn", StoodRed = "kit.stoodred", StoodTar = "kit.stoodtar", StoodWorn = "kit.stoodworn", StoodOld = "kit.stoodold", StoodWhite = "kit.stoodwhite", StoodOchre = "kit.stoodochre", LogWallFresh = "kit.logwallfresh", LogWallOld = "kit.logwallold", LogWallGrey = "kit.logwallgrey", SlateRoof = "kit.slateroof", DryStone = "kit.drystone", QuayBoards = "kit.quayboards", LogEnds = "kit.logends";
-    public const string GillSkin = "kit.gillskin", TuffCourses = "kit.tuffcourses", ScaleSkin = "kit.scaleskin", WovenWeed = "kit.wovenweed", WovenGreen = "kit.wovengreen", LaidRope = "kit.laidrope", ShelfBoards = "kit.shelfboards", WhiteBlocks = "kit.whiteblocks", Flagstones = "kit.flagstones", BedsWhite = "kit.bedswhite", BedsStreak = "kit.bedsstreak", BedsBare = "kit.bedsbare", BedsDeep = "kit.bedsdeep";
-    public const string HomeStrands = "kit.homestrands", HomeBands = "kit.homebands", DriftBoards = "kit.driftboards", WreckPlank = "kit.wreckplank", DeadCoral = "kit.deadcoral";
+    public const string GillSkin = "kit.gillskin", TuffCourses = "kit.tuffcourses", ScaleSkin = "kit.scaleskin", WovenWeed = "kit.wovenweed", WovenGreen = "kit.wovengreen", LaidRope = "kit.laidrope", ShelfBoards = "kit.shelfboards", WhiteBlocks = "kit.whiteblocks", Flagstones = "kit.flagstones", BirdRock = "kit.birdrock", CliffRock = "kit.cliffrock";
+    public const string HomeStrands = "kit.homestrands", HomeBands = "kit.homebands", DriftBoards = "kit.driftboards", WreckPlank = "kit.wreckplank", DeadCoral = "kit.deadcoral", HomeFire = "kit.homefire", HomeSpring = "kit.homespring";
     public const string LaidLine = "kit.laidline", RaftLog = "kit.raftlog", RaftLogWet = "kit.raftlogwet", RaftPole = "kit.raftpole", RoofLeaf = "kit.roofleaf", RoofHem = "kit.roofhem", RoofThatch = "kit.roofthatch", RoofUnder = "kit.roofunder", SplitFish = "kit.splitfish", RaftMat = "kit.raftmat", RaftMatWorn = "kit.raftmatworn", ThrownClay = "kit.thrownclay", SackCloth = "kit.sackcloth", WrapRed = "kit.wrapred", WrapBlue = "kit.wrapblue", WaterCask = "kit.watercask", DeckWood = "kit.deckwood", DeckWoodTrod = "kit.deckwoodtrod";
     public const string QuayStone = "kit.quaystone", MarketBoards = "kit.marketboards";
-    public const string CrownTop = "kit.crowntop", CrownUnder = "kit.crownunder";
+    public const string CrownTop = "kit.crowntop", CrownUnder = "kit.crownunder", CutSpray = "kit.cutspray", CutGreen = "kit.cutgreen", CutShore = "kit.cutshore", CutPalms = "kit.cutpalms";
+    public static readonly string[] CutSheets = { CutSpray, CutGreen, CutShore, CutPalms };
     public const string Missing = "kit.missing";
     public const string FlaxBlue = "kit.flaxblue", PanClay = "kit.panclay", PanSky = "kit.pansky", PanPale = "kit.panpale", PanMilk = "kit.panmilk";
     public const string CoinGold = "kit.coingold", CoinSilver = "kit.coinsilver", CoinBronze = "kit.coinbronze", FlaxLeaf = "kit.flaxleaf", ResinLump = "kit.resinlump", FishSkin = "kit.fishskin";
-    public static readonly string[] Shared = { Opening, LaidLine, RaftLog, RaftLogWet, RaftPole, RoofLeaf, RoofHem, RoofThatch, RoofUnder, SplitFish, RaftMat, RaftMatWorn, ThrownClay, SackCloth, WrapRed, WrapBlue, WaterCask, DeckWood, DeckWoodTrod, CrownTop, CrownUnder, QuayStone, MarketBoards, HomeStrands, HomeBands, DriftBoards, WreckPlank, DeadCoral, GillSkin, TuffCourses, ScaleSkin, WovenWeed, WovenGreen, LaidRope, ShelfBoards, WhiteBlocks, Flagstones, BedsWhite, BedsStreak, BedsBare, BedsDeep, LappedWhite, LappedRed, LappedOchre, LappedTar, LappedWorn, StoodRed, StoodTar, StoodWorn, StoodOld, StoodWhite, StoodOchre, LogWallFresh, LogWallOld, LogWallGrey, SlateRoof, DryStone, QuayBoards, LogEnds, StiltBoards, StiltBoardsPale, StiltLeaf, StiltPost, StiltLime, StiltLimeFresh, StiltMudWall, StiltPlait, HullSkinTar, HullSkinOldTar, HullSkinBrown, HullSkinBleached, DeckSkin, StreetSkin, CaskSkin, CaskSkinDark, RopeSkin, LampPanes, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, FreshWater, GreyLog, FarTurf, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh, Tidepool, HullTar, HullOldTar, HullBleached, HullBrown, HullWeed, OldRed, Gilding, OiledLamp, OldSail, TanSail, OldRope, TroddenPlank, Grass, Leafage, Hide, HideDark, HidePale, Dulse, PearlLit, OldScale, ScaleEdge, ScaleInner, GreatRope, RopeLay, DriedWeed, OldWeed, Bleached, DulseWeave, CliffStreak, CliffBare, CliffDeep, CliffTurf, CliffWorn, Yolk, LampFlame, OilPane, WetLog, SeaWeed, Barnacle, MarkRed, MarkBlack, WornMat, DeckMat, PalmLeaf, DryLeaf, LampGlass, BlackGlass, OldBone, Bronze, SaltWhite, Clay, ShipTar, ShipOak, ShipOakDark, ShipOakPale, ShipGrey, ShipGreyDark, ShipCream, BillOrange, ShipBeam, ShipBoard, ShipTrodden, ShipCanvas, ShipCanvasOld, SunMark, Moss, Herb, SaltLamp, FireGlass, GrownLamp, WarmPane, Copper, FireLight, Russet, ScalePearl, ScaleGrey, BarkCord, HoneyWax, EggShell, WhiteFeather, LavaSheen, LavaRust, AshStone, PumiceWarm, Travertine, BreadCrust, GlassBlue, GlassGreen, GlassAmber, GlassRuby, GlassClear, SpringWater, BoneIvory, BoneHoney, BoneGrey, BoneMoss, Ochre, OldOchre, BoneHide, DarkHide, PaleHide, GutPane, OilFlame, BoneTurf, KelpThatch, DarkKelp, Fur, FlaxBlue, PanClay, PanSky, PanPale, PanMilk, CoinGold, CoinSilver, CoinBronze, FlaxLeaf, ResinLump, FishSkin };
+    public static readonly string[] Shared = { Opening, HomeFire, HomeSpring, LaidLine, RaftLog, RaftLogWet, RaftPole, RoofLeaf, RoofHem, RoofThatch, RoofUnder, SplitFish, RaftMat, RaftMatWorn, ThrownClay, SackCloth, WrapRed, WrapBlue, WaterCask, DeckWood, DeckWoodTrod, CrownTop, CrownUnder, CutSpray, CutGreen, CutShore, CutPalms, QuayStone, MarketBoards, HomeStrands, HomeBands, DriftBoards, WreckPlank, DeadCoral, GillSkin, TuffCourses, ScaleSkin, WovenWeed, WovenGreen, LaidRope, ShelfBoards, WhiteBlocks, Flagstones, BirdRock, CliffRock, LappedWhite, LappedRed, LappedOchre, LappedTar, LappedWorn, StoodRed, StoodTar, StoodWorn, StoodOld, StoodWhite, StoodOchre, LogWallFresh, LogWallOld, LogWallGrey, SlateRoof, DryStone, QuayBoards, LogEnds, StiltBoards, StiltBoardsPale, StiltLeaf, StiltPost, StiltLime, StiltLimeFresh, StiltMudWall, StiltPlait, HullSkinTar, HullSkinOldTar, HullSkinBrown, HullSkinBleached, DeckSkin, StreetSkin, CaskSkin, CaskSkinDark, RopeSkin, LampPanes, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, FreshWater, GreyLog, FarTurf, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh, Tidepool, HullTar, HullOldTar, HullBleached, HullBrown, HullWeed, OldRed, Gilding, OiledLamp, OldSail, TanSail, OldRope, TroddenPlank, Grass, Leafage, Hide, HideDark, HidePale, Dulse, PearlLit, OldScale, ScaleEdge, ScaleInner, GreatRope, RopeLay, DriedWeed, OldWeed, Bleached, DulseWeave, CliffStreak, CliffBare, CliffDeep, CliffTurf, CliffWorn, Yolk, LampFlame, OilPane, WetLog, SeaWeed, Barnacle, MarkRed, MarkBlack, WornMat, DeckMat, PalmLeaf, DryLeaf, LampGlass, BlackGlass, OldBone, Bronze, SaltWhite, Clay, ShipTar, ShipOak, ShipOakDark, ShipOakPale, ShipGrey, ShipGreyDark, ShipCream, BillOrange, ShipBeam, ShipBoard, ShipTrodden, ShipCanvas, ShipCanvasOld, SunMark, Moss, Herb, SaltLamp, FireGlass, GrownLamp, WarmPane, Copper, FireLight, Russet, ScalePearl, ScaleGrey, BarkCord, HoneyWax, EggShell, WhiteFeather, LavaSheen, LavaRust, AshStone, PumiceWarm, Travertine, BreadCrust, GlassBlue, GlassGreen, GlassAmber, GlassRuby, GlassClear, SpringWater, BoneIvory, BoneHoney, BoneGrey, BoneMoss, Ochre, OldOchre, BoneHide, DarkHide, PaleHide, GutPane, OilFlame, BoneTurf, KelpThatch, DarkKelp, Fur, FlaxBlue, PanClay, PanSky, PanPale, PanMilk, CoinGold, CoinSilver, CoinBronze, FlaxLeaf, ResinLump, FishSkin, StoodBlue, StoodGreen, BlueBoard, GreenBoard, RustBoard, GoldBoard };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
     {
@@ -158,6 +159,12 @@ public static class CityLooks
         { RedBoard, (KitLook.FreshPlank, T(1.22, 0.5, 0.46)) },
         { OchreBoard, (KitLook.FreshPlank, T(1.66, 1.44, 0.86)) },
         { WhiteBoard, (KitLook.FreshPlank, T(1.95, 2.3, 2.97)) },
+        { BlueBoard, (KitLook.FreshPlank, T(0.62, 1.06, 1.56)) },
+        { GreenBoard, (KitLook.FreshPlank, T(0.72, 1.06, 0.98)) },
+        { RustBoard, (KitLook.FreshPlank, T(1.04, 0.52, 0.46)) },
+        { GoldBoard, (KitLook.FreshPlank, T(1.4, 1.22, 0.7)) },
+        { StoodBlue, (KitLook.FreshPlank, T(0.365, 0.643, 0.955)) },
+        { StoodGreen, (KitLook.FreshPlank, T(0.43, 0.643, 0.577)) },
         { Stockfish, (KitLook.Stone, T(1.72, 1.45, 1.02)) },
         { CapSkin, (KitLook.Shell, T(0.61, 0.3, 0.235)) },
         { CapCrown, (KitLook.Shell, T(0.46, 0.205, 0.17)) },
@@ -182,6 +189,10 @@ public static class CityLooks
         { Leaf, (KitLook.Flax, T(1.1, 1.05, 1.0)) },
         { LeafLight, (KitLook.Flax, T(2.0, 1.474, 1.54)) },
         { LeafDeep, (KitLook.Flax, T(0.5, 0.58, 0.69)) },
+        { CutSpray, (KitLook.Flax, T(1.0, 1.0, 1.0)) },
+        { CutGreen, (KitLook.Flax, T(1.0, 1.0, 1.0)) },
+        { CutShore, (KitLook.Flax, T(1.0, 1.0, 1.0)) },
+        { CutPalms, (KitLook.Flax, T(1.0, 1.0, 1.0)) },
         { TreeBark, (KitLook.Log, T(1.095, 1.24, 1.5)) },
         { GourdSkin, (KitLook.Resin, T(1.0, 1.11, 2.5)) },
         { HomeFlameLow, (KitLook.Cloth, T(1.07, 0.9, 0.45)) },
@@ -222,12 +233,10 @@ public static class CityLooks
         { WovenGreen, (KitLook.Stone, T(0.83, 0.891, 0.716)) },
         { LaidRope, (KitLook.Stone, T(1.079, 0.958, 0.698)) },
         { ShelfBoards, (KitLook.Stone, T(0.783, 0.639, 0.496)) },
-        { WhiteBlocks, (KitLook.Stone, T(2.079, 2.08, 1.993)) },
+        { WhiteBlocks, (KitLook.Stone, T(1.678, 1.683, 1.642)) },
         { Flagstones, (KitLook.Stone, T(0.899, 0.871, 0.835)) },
-        { BedsWhite, (KitLook.Stone, T(2.368, 2.378, 2.286)) },
-        { BedsStreak, (KitLook.Stone, T(1.98, 1.96, 1.86)) },
-        { BedsBare, (KitLook.Stone, T(1.3, 1.24, 1.14)) },
-        { BedsDeep, (KitLook.Stone, T(0.98, 0.95, 0.92)) },
+        { BirdRock, (KitLook.Stone, T(1.3, 1.24, 1.14)) },
+        { CliffRock, (KitLook.Stone, T(1.325, 1.323, 1.326)) },
         { HomeStrands, (KitLook.Stone, T(1.782, 1.503, 0.86)) },
         { HomeBands, (KitLook.Stone, T(1.432, 1.216, 0.81)) },
         { DriftBoards, (KitLook.Stone, T(1.561, 1.449, 1.299)) },
@@ -250,6 +259,8 @@ public static class CityLooks
         { WaterCask, (KitLook.WornPlank, T(0.537, 0.549, 0.556)) },
         { DeckWood, (KitLook.WornPlank, T(0.640, 0.591, 0.523)) },
         { DeckWoodTrod, (KitLook.WornPlank, T(0.774, 0.756, 0.708)) },
+        { HomeSpring, (KitLook.Resin, T(0.2, 0.5, 2.3)) },
+        { HomeFire, (KitLook.Cloth, T(0.949, 0.528, 0.142)) },
         { DeadCoral, (KitLook.Stone, T(1.35, 1.284, 1.157)) },
         { QuayStone, (KitLook.Stone, T(0.825, 0.82, 0.858)) },
         { MarketBoards, (KitLook.Stone, T(0.876, 0.778, 0.63)) },

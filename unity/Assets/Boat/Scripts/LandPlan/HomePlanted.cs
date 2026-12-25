@@ -275,12 +275,12 @@ public sealed class HomePlanted
 
     static Color Leaf(IslandPlant kind) => kind switch
     {
-        IslandPlant.Breadfruit or IslandPlant.TallBreadfruit => new Color(0.07f, 0.17f, 0.04f, 1f),
-        IslandPlant.Candlenut => new Color(0.26f, 0.38f, 0.2f, 1f),
+        IslandPlant.Breadfruit or IslandPlant.TallBreadfruit => new Color(0.09f, 0.21f, 0.03f, 1f),
+        IslandPlant.Candlenut => new Color(0.245f, 0.335f, 0.155f, 1f),
         IslandPlant.Bamboo => new Color(0.25f, 0.33f, 0.06f, 1f),
         IslandPlant.Ironwood => new Color(0.12f, 0.17f, 0.11f, 1f),
-        IslandPlant.ButtressTree or IslandPlant.UncutTree => new Color(0.05f, 0.13f, 0.035f, 1f),
-        _ => new Color(0.075f, 0.15f, 0.04f, 1f),
+        IslandPlant.ButtressTree or IslandPlant.UncutTree => new Color(0.08f, 0.14f, 0.03f, 1f),
+        _ => new Color(0.1f, 0.17f, 0.034f, 1f),
     };
 
     volatile List<FarCrown> crowns;

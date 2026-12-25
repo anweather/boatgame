@@ -1,0 +1,26 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "dawnin": {"sun": "12,95", "sun-strength": 2.0, "behind": "0.74,0.84,0.90", "haze": "3000,25", "shade": 0.5, "sea": "0.42,0.80,0.74,0.05,0.28,0.38,3.6", "lit": 0.7, "hour": "dawn", "high": "0.36,0.47,0.66", "indoors": "0.8,0.3,0.8,0.1", "sun-colour": "1,0.82,0.62", "low": "0.95,0.74,0.52", "sky": "0.52,0.57,0.7", "side": "0.62,0.54,0.5", "ground": "0.33,0.26,0.2", "sun-in": true},
+  "dusk": {"sun": "3,290", "sun-strength": 0.7, "behind": "0.74,0.84,0.90", "haze": "3000,25", "shade": 0.5, "sea": "0.42,0.80,0.74,0.05,0.28,0.38,3.6", "lit": 1, "hour": "dusk", "high": "0.12,0.16,0.32", "indoors": "1.8,2.2,0.25,0.12", "sun-colour": "1,0.55,0.35", "low": "0.62,0.42,0.42", "sky": "0.26,0.3,0.44", "side": "0.26,0.24,0.3", "ground": "0.12,0.11,0.12", "sun-in": true, "lamps": 1},
+  "fjord-in": {"sun": "50,205", "sun-strength": 1.7, "behind": "0.74,0.84,0.90", "haze": "3000,25", "shade": 0.5, "sea": "0.42,0.80,0.74,0.05,0.28,0.38,3.6", "lit": 0.25, "hour": "noon", "high": "0.24,0.47,0.76", "indoors": "0.9,0.25,1,0.5"},
+  "low": {"sun": "11,238", "sun-strength": 2.0, "behind": "0.74,0.84,0.90", "haze": "3000,25", "shade": 0.5, "sea": "0.42,0.80,0.74,0.05,0.28,0.38,3.6", "lit": 0.7, "hour": "dusk", "high": "0.36,0.47,0.66", "indoors": "1.3,1.4,0.5,0.12", "sun-colour": "1,0.72,0.46", "low": "0.95,0.74,0.52", "sky": "0.52,0.57,0.7", "side": "0.62,0.54,0.5", "ground": "0.33,0.26,0.2", "sun-in": true},
+  "night": {"sun": "30,120", "sun-strength": 0.05, "behind": "0.74,0.84,0.90", "haze": "3000,25", "shade": 0.5, "sea": "0.42,0.80,0.74,0.05,0.28,0.38,3.6", "lit": 1, "hour": "dusk", "high": "0.02,0.03,0.08", "indoors": "2.0,2.6,0,0.12", "sun-colour": "0.6,0.72,1", "sky": "0.1,0.13,0.22", "side": "0.08,0.1,0.17", "ground": "0.05,0.06,0.08", "low": "0.1,0.12,0.22", "sun-in": true},
+  "noon": {"sun": "46,200", "sun-strength": 1.7, "behind": "0.74,0.84,0.90", "haze": "3000,25", "shade": 0.5, "sea": "0.42,0.80,0.74,0.05,0.28,0.38,3.6", "lit": 0.35, "hour": "noon", "high": "0.24,0.47,0.76", "indoors": "0.9,0.35,0.9,0.12", "sun-in": true}
+ },
+ "views": [
+  {"name": "fisher", "light": "noon", "eye": [5.7, 1.75, 1.9], "at": [2.4, 1.05, 3.4], "fov": 78.0, "key": "fjord-town", "reach": 60, "in": "shore cottage 6"},
+  {"name": "lodgers-noon", "light": "noon", "eye": [3.0, 1.75, 0.8], "at": [2.9, 1.05, 6.0], "fov": 78.0, "key": "fjord-town", "reach": 60, "in": "back street cottage 6"},
+  {"name": "lodgers-evening", "light": "night", "eye": [3.0, 1.75, 0.8], "at": [2.9, 1.05, 6.0], "fov": 78.0, "key": "fjord-town", "reach": 60, "in": "back street cottage 6"},
+  {"name": "lodgers-morning", "light": "dawnin", "eye": [3.0, 1.75, 0.8], "at": [2.9, 1.05, 6.0], "fov": 78.0, "key": "fjord-town", "reach": 60, "in": "back street cottage 6"},
+  {"name": "smith", "light": "low", "eye": [1.3, 1.8, 1.4], "at": [3.5, 1.0, 5.5], "fov": 80.0, "key": "fjord-town", "reach": 60, "in": "the smith's house"},
+  {"name": "street-dusk", "light": "dusk", "eye": [375.6, 1.7, 790.0], "at": [373.6, 2.6, 850.0], "fov": 62.0, "key": "fjord-town", "reach": 400, "figures": []},
+  {"name": "loft", "light": "dawnin", "eye": [3.0, 4.2, 2.0], "at": [3.0, 2.9, 6.8], "fov": 72.0, "key": "fjord-town", "reach": 60, "in": "back street cottage 6"},
+  {"name": "boatbuilder", "light": "noon", "eye": [2.6, 2.15, 11.2], "at": [3.0, 1.0, 8.0], "fov": 78.0, "key": "fjord-town", "reach": 60, "in": "street house 6"},
+  {"name": "shopkeeper", "light": "noon", "eye": [3.2, 1.75, 0.9], "at": [1.4, 1.1, 4.6], "fov": 78.0, "key": "fjord-town", "reach": 60, "in": "the fourth row's merchant's house"},
+  {"name": "priest", "light": "low", "eye": [0.6, 2.15, 4.0], "at": [3.4, 1.3, 2.6], "fov": 82.0, "key": "fjord-town", "reach": 60, "in": "the rectory"},
+  {"name": "sheepfarmer", "light": "night", "eye": [3.3, 1.75, 1.4], "at": [3.2, 1.0, 5.5], "fov": 80.0, "key": "fjord-town", "reach": 60, "in": "back street cottage 9"},
+  {"name": "alone", "light": "noon", "eye": [3.6, 2.1, 1.0], "at": [3.1, 1.2, 6.0], "fov": 78.0, "key": "fjord-town", "reach": 60, "in": "the customs house"},
+  {"name": "merchant", "light": "fjord-in", "eye": [2.2, 1.6, 1.4], "at": [4.0, 1.1, 5.0], "fov": 78.0, "key": "fjord-town", "reach": 60, "in": "the merchant's house"}
+ ]
+}

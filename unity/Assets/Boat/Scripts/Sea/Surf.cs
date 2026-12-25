@@ -67,7 +67,7 @@ public struct SurfSea
 public static partial class Surf
 {
     public const float Gravity = 9.81f, BreakRatio = 1.3f, BreakDepthPerHeight = 1.69f, HighestSea = 4f;
-    public const float LeeShare = 0.35f, CalmInSurf = 0.8f, BoreShare = 0.65f, RunUpPerHeight = 0.4f, HighestRunUp = 1.2f;
+    public const float LeeShare = 0.35f, CalmInSurf = 0.8f, BoreShare = 0.65f, RunUpPerHeight = 0.4f, HighestRunUp = 1.2f, SheetFalls = 0.25f;
     public static readonly float4 Open = new float4(-100f, 1000f, 100f, 1000f);
 
     public static float Height0(float hs, float rough) => math.min(hs * rough, HighestSea);
@@ -131,7 +131,7 @@ public static partial class Surf
         float runUp = math.min(RunUpPerHeight * incoming, HighestRunUp);
         float wobble = Wobble(world);
         float rush = math.lerp(Rush(s.phaseA + ahead / s.periodA, wobble), Rush(s.phaseB + ahead / s.periodB, wobble), s.blend);
-        return runUp * rush - 4f * math.max(bed.w, 0f) - 0.2f * math.max(-bed.w - 15f, 0f);
+        return runUp * rush - SheetFalls * math.max(bed.w, 0f) - 0.2f * math.max(-bed.w - 15f, 0f);
     }
 
     public static float Lift(float4 bed, float2 world, float h0, in SurfSea s, float open, float ahead) =>

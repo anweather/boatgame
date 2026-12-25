@@ -1,0 +1,37 @@
+// The recorded shaders' forms against what a scene can ask for, and a run's log read (tools/lib/firstmet.mjs).
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { askedBy, compared, metaFor, readForms, startIn, stopsIn, told } from './firstmet.mjs';
+
+const forms = readForms('# WindowsPlayer-Direct3D11, 01-home\nBoat/Land | FORWARDLIT | A B | kept\nBoat/Land | FORWARDLIT | - | kept\nBoat/Land | SHADOWCASTER | - | heard\nBoat/Land | FORWARDLIT | GONE | kept\n');
+const v = (pass, on) => ({ pass, on, declared: ['A', 'B', 'C'], whole: true });
+
+test('a form in no list, a keyword never on, a pass Unity did not keep and a form the shader has no more are each named', () => {
+  const c = compared('Boat/Land', [v('ForwardLit', []), v('ForwardLit', ['B', 'A']), v('ForwardLit', ['C']), v('ShadowCaster', [])], forms);
+  assert.deepEqual(c.lacking.map((l) => [l.pass, l.forms, l.words, l.heard]), [['FORWARDLIT', ['Boat/Land | FORWARDLIT | C'], ['C'], 0], ['SHADOWCASTER', ['Boat/Land | SHADOWCASTER | -'], [], 1]]);
+  assert.deepEqual(c.stale.map((s) => s.on), [['GONE']]);
+  const said = told(c, true).join('\n');
+  assert.match(said, /FORWARDLIT: 1 of 3 forms not recorded; never on: C/);
+  assert.match(said, /SHADOWCASTER: recorded in no form; 1 drawn in the recording but not kept by Unity/);
+  assert.match(said, /record again: Boat\/Land \| FORWARDLIT \| GONE/);
+  assert.match(told(compared('Boat/Sea', [v('Sea', [])], forms))[0], /Boat\/Sea: in no list \(1 forms/);
+});
+
+test('a scene asks for the shaders its materials wear, through prefabs, and those the code names', () => {
+  const g = (n) => String(n).repeat(32), files = { 'a.unity': `guid: ${g(1)}\nguid: ${g(9)}`, 'b.prefab': `guid: ${g(2)}`, 'c.mat': `m_Shader: {guid: ${g(3)}}` };
+  const byGuid = new Map([[g(1), 'b.prefab'], [g(2), 'c.mat'], [g(3), 'Land.shader'], [g(4), 'Unasked.shader']]);
+  assert.deepEqual(askedBy(['a.unity'], { text: (f) => files[f], byGuid, shaderNames: ['Named.shader'] }), ['Land.shader', 'Named.shader']);
+});
+
+test('the stops and the start are read from a log', () => {
+  const log = 'START one can move 68.6 s after the click: the engine 3\nSTOP 1360 ms, 412 s after the start, at (1, 2, 3) x\nWARM\nSTOP 830 ms, 414 s after the start, y\n';
+  const s = stopsIn(log);
+  assert.deepEqual([s.count, s.all, s.longest, startIn(log)], [2, 2190, 1360, 68.6]);
+  assert.deepEqual([stopsIn('').longest, startIn('')], [0, null]);
+});
+
+test('a kept file has a guid of its own that stays', () => {
+  assert.match(metaFor('a/b.graphicsstate'), /^fileFormatVersion: 2\nguid: [0-9a-f]{32}\nDefaultImporter:/);
+  assert.match(metaFor('a/b'), /folderAsset: yes/);
+  assert.notEqual(metaFor('a/b.forms.txt'), metaFor('a/c.forms.txt'));
+});

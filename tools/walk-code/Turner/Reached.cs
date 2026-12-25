@@ -17,15 +17,22 @@ public sealed class Reached
     public readonly HashSet<ISymbol> changed = new(Generics.ByDefinition.Same);
     readonly HashSet<ISymbol> seen = new(SymbolEqualityComparer.Default), changing = new(Generics.ByDefinition.Same);
     readonly Generics generics = new();
-    readonly Dictionary<SyntaxTree, SemanticModel> models = new();
+    readonly Dictionary<SyntaxTree, SemanticModel> models;
     readonly Queue<ISymbol> left = new();
+    public bool twins;
+    public Dictionary<ISymbol, HashSet<ISymbol>> follows;
+    public readonly Dictionary<ISymbol, HashSet<(ISymbol own, INamedTypeSymbol by)>> answers = new(SymbolEqualityComparer.Default);
+    public readonly Dictionary<INamedTypeSymbol, List<ISymbol>> roots = new(SymbolEqualityComparer.Default);
+    ISymbol asking;
+    public readonly HashSet<INamedTypeSymbol> questioned = new(SymbolEqualityComparer.Default);
+    public readonly Dictionary<INamedTypeSymbol, HashSet<IMethodSymbol>> lentBy = new(SymbolEqualityComparer.Default);
     readonly HashSet<IMethodSymbol> promised = new(SymbolEqualityComparer.Default), open = new(SymbolEqualityComparer.Default);
     public readonly HashSet<ISymbol> lent = new(Generics.ByDefinition.Same);
     public readonly Dictionary<INamedTypeSymbol, IMethodSymbol> begins = new(SymbolEqualityComparer.Default);
 
-    public Reached(CSharpCompilation all, Refused refused)
+    public Reached(CSharpCompilation all, Refused refused, Dictionary<SyntaxTree, SemanticModel> models = null)
     {
-        (this.all, this.refused) = (all, refused);
+        (this.all, this.refused, this.models) = (all, refused, models ?? new());
         Generics.Now = generics;
     }
 
@@ -33,15 +40,22 @@ public sealed class Reached
 
     public static bool Ours(ISymbol s) => s != null && s.OriginalDefinition.DeclaringSyntaxReferences.Length > 0;
 
-    public void Ask(INamedTypeSymbol type, string[] only)
+    public void Ask(INamedTypeSymbol type, string[] only, bool every = false)
     {
         if (Queue(type)) refused.Say(type, "the queue of threads; the page has none and does the work at once");
+        asking = null;
+        var first = new List<ISymbol> { type };
+        roots[type] = first;
         foreach (string name in only) if (!name.StartsWith("new") && type.GetMembers(name).Length == 0) throw new Exception($"{type.Name} has no {name}");
         foreach (var m in type.GetMembers())
         {
             if (only.Length > 0 && !only.Contains(m.Name) && !(m is IMethodSymbol { MethodKind: MethodKind.Constructor } c && only.Contains("new" + c.Parameters.Length))) continue;
-            if (m.DeclaredAccessibility != Accessibility.Public || m.IsImplicitlyDeclared) continue;
-            if (m is IMethodSymbol { MethodKind: MethodKind.Ordinary or MethodKind.Constructor } or IPropertySymbol or IFieldSymbol) Add(m);
+            if (m.DeclaredAccessibility != Accessibility.Public && !every || m.IsImplicitlyDeclared) continue;
+            if (m is IMethodSymbol { MethodKind: MethodKind.Ordinary or MethodKind.Constructor } or IPropertySymbol or IFieldSymbol)
+            {
+                first.Add(m);
+                Add(m);
+            }
         }
         Add(type);
     }
@@ -53,25 +67,53 @@ public sealed class Reached
         if (s is IMethodSymbol { ContainingType.TypeKind: TypeKind.Interface } asks && !SymbolEqualityComparer.Default.Equals(asks, asks.OriginalDefinition)) promised.Add(asks.OriginalDefinition);
         s = Generics.Defined(s);
         if (s is IMethodSymbol { MethodKind: MethodKind.LocalFunction or MethodKind.AnonymousFunction or MethodKind.DelegateInvoke }) return;
+        if (s is IMethodSymbol own && (Writer.NeverSaid(own) || Writer.ByHeart(own))) return;
+        if (follows != null && asking != null)
+        {
+            if (!follows.TryGetValue(asking, out var them)) follows[asking] = them = new(SymbolEqualityComparer.Default);
+            them.Add(s);
+        }
         if (seen.Add(s)) left.Enqueue(s);
     }
 
-    public void Run()
+    public void Run() => RunUnless(() => false);
+
+    public bool RunUnless(Func<bool> enough)
     {
         do
         {
-            while (left.Count > 0) One(left.Dequeue());
+            while (left.Count > 0)
+            {
+                if (enough()) return false;
+                One(left.Dequeue());
+            }
             foreach (var m in promised.ToArray())
                 foreach (var t in types.ToArray())
-                    foreach (var asks in t.TypeKind == TypeKind.Interface ? Enumerable.Empty<IMethodSymbol>() : t.AllInterfaces.Where(i => Same(i.OriginalDefinition, m.ContainingType.OriginalDefinition)).SelectMany(i => i.GetMembers(m.Name).OfType<IMethodSymbol>()).Where(o => Same(o.OriginalDefinition, m.OriginalDefinition)))
+                    foreach (var promise in t.TypeKind == TypeKind.Interface ? Enumerable.Empty<IMethodSymbol>() : t.AllInterfaces.Where(i => Same(i.OriginalDefinition, m.ContainingType.OriginalDefinition)).SelectMany(i => i.GetMembers(m.Name).OfType<IMethodSymbol>()).Where(o => Same(o.OriginalDefinition, m.OriginalDefinition)))
                     {
-                        if (t.FindImplementationForInterfaceMember(asks) is not IMethodSymbol own) continue;
+                        asking = null;
+                        if (t.FindImplementationForInterfaceMember(promise) is not IMethodSymbol own) continue;
+                        Answers(m, own, t);
+                        if (own.ContainingType.TypeKind == TypeKind.Interface)
+                        {
+                            for (var up = t; up != null && Ours(up); up = up.BaseType)
+                                if (up.GetMembers().OfType<IMethodSymbol>().FirstOrDefault(o => !o.IsStatic && Writer.MethodName(o) == Writer.MethodName(own)) is { } same) refused.Say(same, "the same name as a method its interface has of its own");
+                            if (!lentBy.TryGetValue(t, out var lends)) lentBy[t] = lends = new(SymbolEqualityComparer.Default);
+                            lends.Add(own.OriginalDefinition);
+                            Add(own);
+                            continue;
+                        }
                         if (Writer.MethodName(own) != Writer.MethodName(m)) refused.Say(own, "an interface's method under another name");
                         Add(own.AssociatedSymbol ?? own);
                     }
             foreach (var t in types.ToArray())
                 foreach (var own in t.GetMembers().OfType<IMethodSymbol>())
-                    if (own.IsOverride && open.Contains(First(own))) Add(own.AssociatedSymbol ?? own);
+                    if (own.IsOverride && InPlaceOf(own).Any(open.Contains))
+                    {
+                        asking = null;
+                        foreach (var first in InPlaceOf(own)) Answers(first, own, t);
+                        Add(own.AssociatedSymbol ?? own);
+                    }
         } while (left.Count > 0);
         foreach (var t in types) Hides(t);
         generics.Mixed(refused);
@@ -81,7 +123,17 @@ public sealed class Reached
             foreach (var (owner, body) in bodies)
                 foreach (var o in body.DescendantsAndSelf()) Changes(owner, o);
         }
+        return true;
     }
+
+    public static Dictionary<SyntaxTree, SemanticModel> ReadAhead(CSharpCompilation all, IEnumerable<SyntaxTree> trees) => trees.Distinct().AsParallel().Select(tree =>
+    {
+        var model = all.GetSemanticModel(tree);
+        foreach (var n in tree.GetRoot().DescendantNodes())
+            if (n is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or ArrowExpressionClauseSyntax { Parent: BasePropertyDeclarationSyntax } or EqualsValueClauseSyntax { Parent: PropertyDeclarationSyntax or VariableDeclaratorSyntax { Parent.Parent: FieldDeclarationSyntax } })
+                foreach (var o in model.GetOperation(n)?.DescendantsAndSelf() ?? Enumerable.Empty<IOperation>()) _ = o.Type;
+        return (tree, model);
+    }).ToDictionary(p => p.tree, p => p.model);
 
     public SemanticModel Model(SyntaxTree tree) => models.TryGetValue(tree, out var m) ? m : models[tree] = all.GetSemanticModel(tree);
 
@@ -91,6 +143,19 @@ public sealed class Reached
     {
         while (m.OverriddenMethod != null) m = m.OverriddenMethod;
         return m.OriginalDefinition;
+    }
+
+    void Answers(IMethodSymbol asked, IMethodSymbol own, INamedTypeSymbol by)
+    {
+        if (follows == null) return;
+        if (!answers.TryGetValue(asked, out var them)) answers[asked] = them = new();
+        them.Add((Generics.Defined(own.AssociatedSymbol ?? own), by));
+        them.Add((Generics.Defined(own), by));
+    }
+
+    static IEnumerable<IMethodSymbol> InPlaceOf(IMethodSymbol m)
+    {
+        for (m = m.OverriddenMethod; m != null; m = m.OverriddenMethod) yield return m.OriginalDefinition;
     }
 
     public static IMethodSymbol Begins(INamedTypeSymbol t)
@@ -122,6 +187,7 @@ public sealed class Reached
 
     void One(ISymbol s)
     {
+        asking = s;
         if (s.ContainingType is { } home) Holds(home);
         switch (s)
         {
@@ -169,15 +235,16 @@ public sealed class Reached
                 if (m.AssociatedSymbol is IPropertySymbol own && Auto(own)) { Add(own); return; }
                 if (m.ContainingType.TypeKind == TypeKind.Interface)
                 {
-                    if (m.IsStatic || !m.IsAbstract) refused.Say(m, "an interface's method with a body");
+                    if (m.IsStatic || m.ContainingType.IsGenericType && !m.IsAbstract) refused.Say(m, "an interface's method with a body");
                     promised.Add(m);
+                    if (!m.IsAbstract && !m.IsStatic) Read(m, m.DeclaringSyntaxReferences[0].GetSyntax());
                     return;
                 }
                 if (m.IsAbstract || m.IsVirtual || m.IsOverride && m.ContainingType.IsReferenceType)
                 {
                     var root = First(m);
-                    if (!Ours(root)) { refused.Say(m, "a method of .NET's own in other words"); return; }
-                    open.Add(root);
+                    if (!Ours(root) && !(root.ContainingType.SpecialType is SpecialType.System_Object or SpecialType.System_ValueType && root.Name is "ToString" or "Equals" or "GetHashCode")) { refused.Say(m, "a method of .NET's own in other words"); return; }
+                    open.Add(Ours(root) ? root : m);
                     if (m.IsAbstract) return;
                 }
                 if (m.MethodKind == MethodKind.Constructor && m.ContainingType is { TypeKind: TypeKind.Class, BaseType: { } above } && Ours(above) && Begins(above) is { } before) Add(before);
@@ -205,7 +272,10 @@ public sealed class Reached
         switch (o)
         {
             case IInvalidOperation: refused.Say(o.Syntax, "a name this compile does not know (Unity's own, or a file not given)"); break;
-            case IInvocationOperation i: Add(i.TargetMethod); break;
+            case IInvocationOperation i:
+                Add(i.TargetMethod);
+                twins |= i.TargetMethod.Name == "MemberwiseClone";
+                break;
             case IPropertyReferenceOperation p: Add(p.Property); break;
             case IFieldReferenceOperation f:
                 Add(f.Field);
@@ -216,12 +286,26 @@ public sealed class Reached
             case IBinaryOperation b: Add(b.OperatorMethod); break;
             case IUnaryOperation u: Add(u.OperatorMethod); break;
             case ICompoundAssignmentOperation a: Add(a.OperatorMethod); break;
-            case IConversionOperation v: Add(v.OperatorMethod); break;
+            case IConversionOperation v:
+                Add(v.OperatorMethod);
+                if ((v.IsTryCast || !v.IsImplicit) && v.OperatorMethod == null && v.Type is INamedTypeSymbol { IsValueType: false }) Questions(v.Type);
+                break;
             case IDefaultValueOperation d: Holds(d.Type); break;
+            case IIsTypeOperation t: Questions(t.TypeOperand); break;
+            case ITypePatternOperation t: Questions(t.MatchedType); break;
+            case IDeclarationPatternOperation d when d.MatchedType != null && !Same(d.InputType, d.MatchedType): Questions(d.MatchedType); break;
+            case IRecursivePatternOperation r when !Same(r.InputType, r.MatchedType): Questions(r.MatchedType); break;
             case ICoalesceAssignmentOperation: break;
             case IVariableDeclaratorOperation l when l.Symbol.Type.IsValueType: Holds(l.Symbol.Type); break;
             case IArrayCreationOperation y when y.Type is IArrayTypeSymbol { ElementType: { IsValueType: true } e }: Holds(e); break;
         }
+    }
+
+    void Questions(ITypeSymbol t)
+    {
+        if (t is not INamedTypeSymbol n || !Ours(n) || n.TypeKind is TypeKind.Enum or TypeKind.Delegate || n.IsTupleType) return;
+        questioned.Add(n);
+        Holds(n);
     }
 
     void Changes(ISymbol owner, IOperation o)
@@ -289,6 +373,8 @@ public sealed class Reached
 
     public bool ChangesItself(IMethodSymbol m) => changing.Contains(m);
 
+    public bool IsChangedPart(IParameterSymbol p) => changed.Contains(p) && p.Type.IsValueType && p.Type.SpecialType == SpecialType.None;
+
     public bool IsChanged(IOperation at) => at switch
     {
         ILocalReferenceOperation l => changed.Contains(l.Local),
@@ -297,6 +383,7 @@ public sealed class Reached
         IArrayElementReferenceOperation e => RowChanged(e.Type),
         IInstanceReferenceOperation i => changed.Contains(i.Type),
         IInvocationOperation { TargetMethod.ReturnsByRefReadonly: true } => true,
+        IPropertyReferenceOperation { Property.IsIndexer: true, Instance: { } span } when Writer.IsSpan(span.Type) => true,
         IConversionOperation c => IsChanged(c.Operand),
         _ => false,
     };
@@ -305,6 +392,7 @@ public sealed class Reached
 public sealed class Refused
 {
     public readonly List<(string at, string what)> all = new();
+    public readonly List<SyntaxNode> places = new();
     readonly HashSet<(string, string)> had = new();
 
     public void Say(ISymbol s, string what) => Say(s.DeclaringSyntaxReferences[0].GetSyntax(), $"{what} ({s.Name})");
@@ -313,6 +401,8 @@ public sealed class Refused
     {
         var place = at.GetLocation().GetLineSpan();
         string where = $"{Path.GetFileName(place.Path)}:{place.StartLinePosition.Line + 1}";
-        if (had.Add((where, what))) all.Add((where, what));
+        if (!had.Add((where, what))) return;
+        all.Add((where, what));
+        places.Add(at);
     }
 }

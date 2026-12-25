@@ -17,6 +17,19 @@ public static class CliffsKept
         _ => "basalt",
     };
 
+    public static LayerPage PageOf(string biome) => biome switch
+    {
+        "downs" => LayerPage.ChalkWithFlints,
+        "thorn" or "birdmount" or "rust" => LayerPage.SandstoneLedges,
+        "pines" => LayerPage.JointedGranite,
+        "organ" => LayerPage.OrganPipes,
+        "geode" => LayerPage.GeodeCrust,
+        "jungle" or "cone" or "moor" or "bamboo" or "ashgarden" or "glowmoss" or "palms" => LayerPage.BasaltFlows,
+        _ => null,
+    };
+
+    public const float WetFrom = 0.6f;
+
     public static List<KeptRound> Of(MadeGround ground, IslandSites sites, IEnumerable<ForestTrees.Tree> trees, IEnumerable<GrownPalm> palms, System.Func<Vector2, bool> built, int n, float step)
     {
         var standing = new List<Vector2>();
@@ -78,6 +91,13 @@ public static class CliffsKept
 
     public const float PuddleMost = 130f;
 
+    static float Widest(WornPath path)
+    {
+        float most = 0f;
+        foreach (float half in path.halfWide) most = Mathf.Max(most, half);
+        return most;
+    }
+
     static void LetPuddlesGo(bool[] wet, int n, int fewest)
     {
         var seen = new bool[wet.Length];
@@ -119,7 +139,7 @@ public static class CliffsKept
         {
             var line = new List<Vector3>();
             foreach (var p in path.line) line.Add(new Vector3(p.x, 0f, p.y));
-            Line(line, path.halfWide[0] + WayBeside, Round);
+            Line(line, Widest(path) + WayBeside, Round);
         }
         foreach (var at in trees) Round(at, TreeRound, TreeFades);
         foreach (var at in palms ?? None) Lay(at, TreeRound, TreeFades, true);

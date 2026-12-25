@@ -6,6 +6,8 @@ using UnityEngine.SceneManagement;
 // The player's settings put where they act: the sound's level, the screen, the picture's size and smoothing in URP (PictureRungs; the edge filter is FXAA, one pass on the finished picture and none of its own when the picture is spread, where SMAA takes three), the clouds, the grass. Only a picture drawn smaller goes through URP's sharpening upscaler (FSR): chosen at full size too, it would run its two passes over the whole screen for nothing. At low detail the picture is stretched plainly, as 0.0.13 did: those two passes take 2,650 million sums on a 2560x1440 screen, more than half the sea's own (docs/research/low-detail/README.md).
 public static class SettingsApplied
 {
+    const string RockWithoutMiddle = "_ROCK_PLAIN";
+
 #if UNITY_EDITOR
     static float editorScale = -1f;
     static int editorSamples = -1;
@@ -81,6 +83,8 @@ public static class SettingsApplied
         string clouds = $"CLOUDS {(CloudsLight.On ? "light" : "full")}: detail {Settings.Detail}{(Settings.DetailGiven ? " as given" : "")}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsMemorySize} MB";
         if (clouds != cloudsSaid) Debug.Log(cloudsSaid = clouds);
         if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset drawnBy) ShadeByDetail.Apply(drawnBy, ShadeByDetail.Asked);
+        if (Settings.Detail == 0) Shader.EnableKeyword(RockWithoutMiddle);
+        else Shader.DisableKeyword(RockWithoutMiddle);
         GrassShells.Few = GrassPlan.FewAt(Settings.Detail);
     }
 }

@@ -21,7 +21,7 @@ Seven lines to paste (change the number if the release has another). There is no
 - **After that it does:** at each start the launcher asks for 2 seconds. A small update is taken at once, a bigger one while one plays, and it starts next time.
   Holding Shift at the start asks whether to go back or stay. The menu says in one line what was done.
 - **What they download:** `Boat-stable-Setup.exe` (installs for one person, no administrator) or the zip, which never updates itself.
-- **How big:** 0.0.13 was 61 MB to download and 142 MB on the disk. The new one is bigger: some 47 MB of fire pictures, sounds and two islands' files have come in,
+- **How big:** 0.0.13 was 61 MB to download and 142 MB on the disk. The new one is bigger: the fire's pictures alone come to some 42 MB on the disk by their settings, sounds and two islands' files have come in,
   before compression, 48 MB of the towns' paintings and 11 MB of the islands near home, and the people besides. The size is known when it is built; `release.mjs` prints the zip's. The numbers in this line are the only ones measured.
 - **What Windows says:** the setup and the game are not signed (your ruling: "Code signing: not yet"), so SmartScreen stops the first run, and the browser may ask to keep
   the file. Windows may also ask about the network the first time somebody hosts.

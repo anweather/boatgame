@@ -102,7 +102,15 @@ public class HomesAliveTests
         Assert.GreaterOrEqual(a.Teller, 0, "no grown one goes down");
         a.Boat(t, 460f);
         Assert.IsFalse(a.Greets);
-        Assert.IsTrue(a.Boat(t + 1f, 299f));
+        bool comes = a.Boat(t + 1f, 299f);
+        Assert.AreEqual(comes, !a.TooFar);
+        if (a.TooFar)
+        {
+            Assert.IsFalse(a.laid.byTheShore);
+            Assert.IsFalse(a.Greets);
+            Assert.IsTrue(a.greeters.All(w => !a.IsDown(w, t + 600f)), "nobody sets out who would come too late");
+            return;
+        }
         float there = t + 1f;
         while (there < t + 420f && !a.greeters.All(w => a.IsDown(w, there))) there += 1f;
         TestContext.Out?.WriteLine($"{a.laid.key}: {a.greeters.Count} come down, all there in {there - t:0} s");
@@ -144,7 +152,7 @@ public class HomesAliveTests
         a.Boat(t, 460f);
         a.Boat(t + 1f, 299f);
         float there = t + 1f;
-        while (!a.IsDown(a.Teller, there)) there += 1f;
+        while (there < t + 600f && !(a.IsDown(a.Teller, there) || a.TooFar && a.TellerNow(there) is { seen: true, walks: false } n && n.stay.post?.posture == Posture.Stand && n.stay.to > there + 30f)) there += 1f;
         there += 2f;
         a.Boat(there, 20f);
         var by = a.TellerNow(there).at + new Vector3(2f, 0f, 0f);
@@ -163,13 +171,13 @@ public class HomesAliveTests
     [Test]
     public void AShoreIsShownWithTheArmAlongTheWayAndTheEyesOverIt([NUnit.Framework.Range(0, 330, 66)] int bearing)
     {
-        var a = Alive(1);
+        var a = Alive(2);
         var acting = Acting();
         float t = 10.5f * Hour;
         a.Boat(t, 460f);
         a.Boat(t + 1f, 299f);
         float there = t + 1f;
-        while (!a.IsDown(a.Teller, there)) there += 1f;
+        while (there < t + 600f && !a.IsDown(a.Teller, there)) there += 1f;
         there += 2f;
         a.Boat(there, 20f);
         var from = a.TellerNow(there).at;

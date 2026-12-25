@@ -134,6 +134,20 @@ public class GorgeWornTests
         Assert.Greater(still - rock.TopAt(pool.x, pool.z, still + 0.2f), 2f, "one can swim in the pool");
     }
 
+    [Test]
+    public void TheStreamKeepsToItsBed()
+    {
+        var stream = island.Of<GorgeRaisingStep.Made>().water.stream;
+        for (int k = 0; k < stream.at.Count; k++)
+        {
+            float n = stream.uv[k].x, s = stream.uv[k].y;
+            if (s < GorgeLine.PoolAt + GorgeLine.PoolRound + 2f) continue;
+            var step = rock.line.steps[Mathf.Clamp((int)s, 0, rock.line.Length - 1)];
+            Assert.LessOrEqual(Mathf.Abs(n - step.channel), step.half + GorgeWater.Widest + 0.01f, $"water {n:0.0} m aside at {s:0}");
+            Assert.GreaterOrEqual(stream.more[k].y, -GorgeWater.Bank);
+        }
+    }
+
     static bool Sees(Vector3 eye, Vector3 at)
     {
         float far = (at - eye).magnitude;

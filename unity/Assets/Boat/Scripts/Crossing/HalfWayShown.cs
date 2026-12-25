@@ -18,6 +18,7 @@ public sealed class HalfWayShown : MonoBehaviour
         public Vector3 at;
         public Quaternion turn;
         public bool laid;
+        public double heardTo = double.PositiveInfinity;
         public readonly double[] fell = new double[SeaBirds.Workers];
     }
 
@@ -28,6 +29,7 @@ public sealed class HalfWayShown : MonoBehaviour
     MaterialPropertyBlock block;
     Material gulls, fishes;
     Mesh gull, fish;
+    readonly List<HeardThing> heard = new();
     bool pointed, wasClosed;
 
     static readonly int WingsId = Shader.PropertyToID("_BirdWings"), TopId = Shader.PropertyToID("_Top"), UnderId = Shader.PropertyToID("_Under"), SwimId = Shader.PropertyToID("_FishSwim"), BackId = Shader.PropertyToID("_Back"), BellyId = Shader.PropertyToID("_Belly");
@@ -143,6 +145,45 @@ public sealed class HalfWayShown : MonoBehaviour
         }
         if (What(s) != HalfWay.Gulls) Company(s, knows.Isles.seed + s.of.thing, at, now, away);
         s.at = at;
+        Hear(s, knows.Isles.seed + s.of.thing, eye, now);
+    }
+
+    void Hear(Shown s, int seed, Vector3 eye, double now)
+    {
+        double from = s.heardTo;
+        s.heardTo = now;
+        if (now - from > 0.5) return;
+        float waves = theSea.InScene != null ? theSea.InScene.Waves.SignificantHeight : 0f;
+        var at = s.root.position;
+        switch (What(s))
+        {
+            case HalfWay.Canoe: AfloatHeard.Canoe(seed, at, !string.IsNullOrEmpty(s.of.boat), waves, from, now, heard); break;
+            case HalfWay.Cask: AfloatHeard.Cask(seed, at, FromASide(at), waves, from, now, heard); break;
+            case HalfWay.Mast: AfloatHeard.Mast(seed, at + Vector3.up * 3f, waves, from, now, heard); break;
+            case HalfWay.Seals: AfloatHeard.Seals(seed, SealsAt.Count, _ => at + Vector3.up, NearestBoat(at), from, now, heard); break;
+        }
+        HeardHere.Play(heard, Vector3.zero, eye);
+    }
+
+    static float NearestBoat(Vector3 at)
+    {
+        float least = float.PositiveInfinity;
+        foreach (var b in Every<Boat>.All)
+            if (b != null && !b.Stowed) least = Mathf.Min(least, Flat(b.transform.position - at).magnitude);
+        return least;
+    }
+
+    static float FromASide(Vector3 at)
+    {
+        float least = float.PositiveInfinity;
+        foreach (var b in Every<Boat>.All)
+        {
+            if (b == null || b.Stowed) continue;
+            var there = b.transform.InverseTransformPoint(at);
+            BoatDesign design = b.design;
+            least = Mathf.Min(least, new Vector2(Mathf.Max(0f, Mathf.Abs(there.x) - design.beam * 0.5f), Mathf.Max(0f, Mathf.Abs(there.z) - design.length * 0.5f)).magnitude);
+        }
+        return least;
     }
 
     void Seals(Shown s, int seed, double now)

@@ -9,8 +9,8 @@ using UnityEngine;
 
 public sealed class DoorLight
 {
-    const int FarFaces = 19500, CoarseFaces = 31500, MostFaces = 4800;
-    const float FeetError = 0.2f, ColumnsError = 0.23f, CoastError = 0.15f, CoastNear = 5f, CoastFar = 1.9f, TangleEased = 3f, MostError = 0.6f, UnderFoot = 18f, UnderFootEased = 0.35f, StubsUnder = 14f;
+    const int FarFaces = 19500, CoarseFaces = 31500, MostFaces = 4100;
+    const float FeetError = 0.2f, ColumnsError = 0.23f, CoastError = 0.15f, CoastNear = 6.4f, CoastFar = 1.9f, TangleEased = 3f, MostError = 0.6f, UnderFoot = 18f, UnderFootEased = 0.35f, StubsUnder = 14f;
 
     readonly (Vector3[] at, int[] tris) feet;
     readonly byte[] feetLook;
@@ -85,38 +85,65 @@ public sealed class DoorLight
 
     static float Eased(Vector3 p) => p.y < UnderFoot ? UnderFootEased : RockColumns.FrameAt(p).set == ColumnSet.Tangle ? TangleEased : 1f;
 
+    static HashSet<(int a, int b)> Open(IReadOnlyList<int> tris)
+    {
+        var once = new HashSet<(int a, int b)>();
+        for (int c = 0; c < tris.Count; c++)
+        {
+            int a = tris[c], b = tris[c - c % 3 + (c + 1) % 3];
+            if (!once.Remove((b, a))) once.Add((a, b));
+        }
+        return once;
+    }
+
+    static bool[] Border(int points, IReadOnlyList<int> tris)
+    {
+        var border = new bool[points];
+        foreach (var (a, b) in Open(tris)) border[a] = border[b] = true;
+        return border;
+    }
+
+    const float Meets = 1f / 32f;
+
+    static int Met(Dictionary<(int, int, int), List<int>> borders, List<Vector3> points, Vector3 p)
+    {
+        (int x, int y, int z) CellAt(float by) => (Mathf.FloorToInt(p.x / (2f * Meets) + by), Mathf.FloorToInt(p.y / (2f * Meets) + by), Mathf.FloorToInt(p.z / (2f * Meets) + by));
+        var from = CellAt(-0.5f);
+        int nearest = -1;
+        float least = Meets * Meets;
+        for (int k = 0; k < 8; k++)
+            if (borders.TryGetValue((from.x + (k & 1), from.y + (k >> 1 & 1), from.z + (k >> 2)), out var near))
+                foreach (int v in near)
+                    if ((points[v] - p).sqrMagnitude is var off && off < least) (nearest, least) = (v, off);
+        if (nearest >= 0) return nearest;
+        var cell = CellAt(0f);
+        if (!borders.TryGetValue(cell, out var mine)) borders[cell] = mine = new List<int>(1);
+        mine.Add(points.Count);
+        return points.Count;
+    }
+
     LightSkin Joined(IReadOnlyList<DoorPiece> pieces, float coast, Action<string> say)
     {
         var first = new (Vector3[] at, int[] tris)[pieces.Count];
         Parallel.For(0, pieces.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, k =>
         {
             var p = pieces[k];
-            var once = new Dictionary<(int, int), int>();
-            for (int c = 0; c < p.tris.Length; c++)
-            {
-                int a = p.tris[c], b = p.tris[c - c % 3 + (c + 1) % 3];
-                if (!once.Remove((b, a))) once[(a, b)] = c;
-            }
-            var edge = new bool[p.at.Length];
-            foreach (var (a, b) in once.Keys) edge[a] = edge[b] = true;
+            var edge = Border(p.at.Length, p.tris);
             var light = new LightSkin(p.at, p.tris, v => edge[v], eased: p.fine ? Eased : null);
             light.Down(p.fine ? ColumnsError : CoastError);
             first[k] = light.Now();
         });
-        var index = new Dictionary<(int, int, int), int>();
         var points = new List<Vector3>();
         var faces = new List<int>();
+        var borders = new Dictionary<(int, int, int), List<int>>();
         foreach (var (some, own) in first)
         {
             var to = new int[some.Length];
+            var border = Border(some.Length, own);
             for (int v = 0; v < some.Length; v++)
             {
-                var key = (Mathf.RoundToInt(some[v].x * 512f), Mathf.RoundToInt(some[v].y * 512f), Mathf.RoundToInt(some[v].z * 512f));
-                if (!index.TryGetValue(key, out to[v]))
-                {
-                    index[key] = to[v] = points.Count;
-                    points.Add(some[v]);
-                }
+                to[v] = border[v] ? Met(borders, points, some[v]) : points.Count;
+                if (to[v] == points.Count) points.Add(some[v]);
             }
             for (int t = 0; t < own.Length; t += 3)
             {
@@ -127,6 +154,7 @@ public sealed class DoorLight
                 faces.Add(c);
             }
         }
+        say($"{Open(faces).Count(e => points[e.a].y > 0f && points[e.b].y > 0f)} edges open over the sea where the squares meet");
         var held = Footed(points, faces, out int hanging, out int shut, grounded);
         say($"{hanging} bodies that hung in the air and {shut} hollows shut in the stone taken out, {(faces.Count - held.Length) / 3} faces");
         var (at, tris) = LightSkin.Split(points.ToArray(), held, DoorRock.Cube, DoorRock.Under);
@@ -366,6 +394,24 @@ public sealed class DoorLight
         return cubes;
     }
 
+    public static void Scars(BinaryWriter w, IReadOnlyList<FreshScar> scars)
+    {
+        w.Write((byte)scars.Count);
+        foreach (var f in scars)
+        {
+            w.Write(f.key);
+            foreach (var v in new[] { f.middle, f.foot, f.outward })
+            {
+                w.Write(v.x);
+                w.Write(v.y);
+                w.Write(v.z);
+            }
+            w.Write(f.wide);
+            w.Write(f.tall);
+            w.Write(f.deep);
+        }
+    }
+
     public byte[] Packed(DoorBig big, IEnumerable<RockPiece> stones, IReadOnlyList<FreshScar> scars)
     {
         using var all = new MemoryStream();
@@ -416,42 +462,58 @@ public sealed class DoorLight
             }
             var lying = stones.ToList();
             w.Write(lying.Count);
-            foreach (var p in lying)
-            {
-                w.Write((short)Mathf.RoundToInt(p.at.x * 32f));
-                w.Write((short)Mathf.RoundToInt(p.at.y * 32f));
-                w.Write((short)Mathf.RoundToInt(p.at.z * 32f));
-                w.Write((sbyte)Mathf.RoundToInt(p.turn.x * 127f));
-                w.Write((sbyte)Mathf.RoundToInt(p.turn.y * 127f));
-                w.Write((sbyte)Mathf.RoundToInt(p.turn.z * 127f));
-                w.Write((sbyte)Mathf.RoundToInt(p.turn.w * 127f));
-                w.Write((byte)(p.leaf | (p.winter > 36 ? 128 : 0)));
-                float own = 0f;
-                foreach (var c in DoorStones.All[p.leaf].Corners()) own = Mathf.Max(own, (c - DoorStones.Middle(p.leaf)).magnitude);
-                w.Write((ushort)Mathf.RoundToInt(p.round / own * 1024f));
-            }
+            foreach (var p in lying) Stone(w, p);
             for (int k = 0; k < big.now.Length; k++)
             {
                 bool rocky = big.rocky[k] > 2f;
                 w.Write(rocky || !DoorBig.ByAStack(DoorBig.At(k % DoorBig.Side, k / DoorBig.Side)) && Mathf.Abs(big.now[k] - big.was[k]) > 0.05f ? (ushort)(Mathf.Clamp(Mathf.RoundToInt((DoorFallCarved.Tucked(big, k) + 60f) * 64f), 1, 32767) << 1 | (rocky ? 1 : 0)) : (ushort)0);
             }
-            w.Write((byte)scars.Count);
-            foreach (var f in scars)
-            {
-                w.Write(f.key);
-                foreach (var v in new[] { f.middle, f.foot, f.outward })
-                {
-                    w.Write(v.x);
-                    w.Write(v.y);
-                    w.Write(v.z);
-                }
-                w.Write(f.wide);
-                w.Write(f.tall);
-                w.Write(f.deep);
-            }
+            Scars(w, scars);
         }
+        return Small(all.ToArray());
+    }
+
+    static byte[] Small(byte[] all)
+    {
         using var small = new MemoryStream();
-        using (var z = new DeflateStream(small, CompressionLevel.SmallestSize, true)) z.Write(all.GetBuffer(), 0, (int)all.Length);
+        using (var z = new DeflateStream(small, CompressionLevel.SmallestSize, true)) z.Write(all, 0, all.Length);
         return small.ToArray();
+    }
+
+    const int StoneBytes = 13, ScarBytes = 52;
+
+    public static byte[] WithStones(byte[] packed, DoorRock was, List<RockPiece> fresh)
+    {
+        using var open = new DeflateStream(new MemoryStream(packed), CompressionMode.Decompress);
+        using var all = new MemoryStream();
+        open.CopyTo(all);
+        var whole = all.ToArray();
+        int after = whole.Length - (2 * was.ground.Length + 1 + ScarBytes * was.scars.Count), from = after - StoneBytes * was.stones.Length;
+        if (BitConverter.ToInt32(whole, from - 4) != was.stones.Length) throw new FormatException("the stones are not where they are looked for");
+        using var to = new MemoryStream();
+        using (var w = new BinaryWriter(to))
+        {
+            w.Write(whole, 0, from - 4);
+            w.Write(was.stones.Length + fresh.Count);
+            w.Write(whole, from, after - from);
+            foreach (var p in fresh) Stone(w, p);
+            w.Write(whole, after, whole.Length - after);
+        }
+        return Small(to.ToArray());
+    }
+
+    static void Stone(BinaryWriter w, RockPiece p)
+    {
+        w.Write((short)Mathf.RoundToInt(p.at.x * 32f));
+        w.Write((short)Mathf.RoundToInt(p.at.y * 32f));
+        w.Write((short)Mathf.RoundToInt(p.at.z * 32f));
+        w.Write((sbyte)Mathf.RoundToInt(p.turn.x * 127f));
+        w.Write((sbyte)Mathf.RoundToInt(p.turn.y * 127f));
+        w.Write((sbyte)Mathf.RoundToInt(p.turn.z * 127f));
+        w.Write((sbyte)Mathf.RoundToInt(p.turn.w * 127f));
+        w.Write((byte)(p.leaf | (p.winter > 36 ? 128 : 0)));
+        float own = 0f;
+        foreach (var c in DoorStones.All[p.leaf].Corners()) own = Mathf.Max(own, (c - DoorStones.Middle(p.leaf)).magnitude);
+        w.Write((ushort)Mathf.RoundToInt(p.round / own * 1024f));
     }
 }

@@ -36,12 +36,7 @@ bool KitSunBlocks(float stored, float receiver)
 
 half KitSunRealtime(float3 positionWS, half3 normalWS, half3 toSun, float2 pixel)
 {
-#if defined(_MAIN_LIGHT_SHADOWS_CASCADE)
-    half cascade = ComputeCascadeIndex(positionWS);
-#else
-    half cascade = half(0.0);
-#endif
-    float4x4 toMap = _MainLightWorldToShadow[cascade];
+    float4x4 toMap = _MainLightWorldToShadow[ComputeCascadeIndex(positionWS)];
     float3 at = mul(toMap, float4(positionWS, 1.0)).xyz;
     if (at.z <= 0.0 || at.z >= 1.0) return half(1.0);
     float uvPerMetre = length(toMap[0].xyz);
@@ -79,7 +74,7 @@ half3 KitSunShadowMend(InputData inputData, SurfaceData surfaceData)
     [branch] if (!IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) return half3(0.0, 0.0, 0.0);
 #endif
     half gone = GetMainLightShadowFade(inputData.positionWS);
-    [branch] if (gone >= half(1.0) || !any(sun.color > 0.0) || dot(inputData.normalWS, sun.direction) <= 0.0) return half3(0.0, 0.0, 0.0);
+    [branch] if (GetMainLightShadowParams().x <= 0.0 || gone >= half(1.0) || !any(sun.color > 0.0) || dot(inputData.normalWS, sun.direction) <= 0.0) return half3(0.0, 0.0, 0.0);
     half ours = MixRealtimeAndBakedShadows(KitSunRealtime(inputData.positionWS, inputData.normalWS, sun.direction, inputData.normalizedScreenSpaceUV * _ScaledScreenParams.xy), half(1.0), gone);
     half change = ours - leafShadowKept;
     [branch] if (abs(change) < half(0.002)) return half3(0.0, 0.0, 0.0);

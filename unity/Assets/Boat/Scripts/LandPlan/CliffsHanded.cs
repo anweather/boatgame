@@ -5,6 +5,8 @@ using UnityEngine;
 public sealed class CliffsAsked
 {
     public string rock;
+    public LayerPage page;
+    public bool wet;
     public int seed;
     public List<KeptRound> kept;
     public Color cliff, turf;

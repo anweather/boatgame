@@ -1,4 +1,4 @@
-// Mending boats and the one yard where the ship is ordered (K27 and K17, made one when they met; D24, D34; the owner's ruling, 2026-11-25: the ship is ordered at the nearest great city): harm shows on the boat (a holed hull, a parted line, a burnt sail, a broken mast), and a port with boatwrights mends it for goods (the crew's own, or bought from the port's stock) and a shipwright's hours, paid into the port's chest; a bigger boat's harm takes more of both, and home's shipwright's shed halves the hours. The canoe is built by any settlement with boatwrights for coins and goods. The ship (and a second one after her) is ordered only at the city's shipyard, a Shipyard for that place: with standing there and D34's one price (ShipPrice), the coins into the city's chest; the yard sells what she needs of timber, resin and sailcloth at its worth from its own store, a line each in its quote (YardQuote, #1654), and a crew that brings its own pays that much less; she is paid for in five pieces, in order, each once the crew stands well enough there for it (ShipPieces, #1655; Order pays all that are left at once), what a crew brings for the later ones lying by the slip until they are paid; the yard builds one piece after another, each for its own minutes of play, so a crew that comes back sees what its coins bought (Standing, Rising); whole, she is launched at the city's quay; one ship building at a time. Each great city's yard offers what its theme's YardOffer says (C37): an order only in the seven shipbuilding cities, a refit (new sails and lines, the wear cleared) where it refits, and at the hulks the old boat bought to break and its parts sold (YardOffers). A boat in use wears (K28): each day a shipwright's hour a size of her, paid at any port with boatwrights into its chest; left unkept, every holeAfterDays days of wear opens a hole in her (harm the crew sees and must mend).
+// Mending boats and the one yard where the ship is ordered (K27 and K17, made one when they met; D24, D34; the owner's ruling, 2026-11-25: the ship is ordered at the nearest great city): harm shows on the boat (a holed hull, a parted line, a burnt sail, a broken mast), and a port with boatwrights mends it for goods (the crew's own, or bought from the port's stock) and a shipwright's hours, paid into the port's chest; a bigger boat's harm takes more of both, and home's shipwright's shed halves the hours. The canoe is built by any settlement with boatwrights for coins and goods. The ship (and a second one after her) is ordered only at the city's shipyard, a Shipyard for that place: with standing there and D34's one price (ShipPrice), the coins into the city's chest; the yard sells what she needs of timber, resin and sailcloth at its worth from its own store, a line each in its quote (YardQuote, #1654), and a crew that brings its own pays that much less; she is paid for in five pieces, in order, each once the crew stands well enough there for it (ShipPieces, #1655; Order pays all that are left at once), what a crew brings for the later ones lying by the slip until they are paid; the yard builds one piece after another, each for its own minutes of play, so a crew that comes back sees what its coins bought (Standing, Rising); a crew its village has given to (VillageGift) is vouched for, and when it cannot pay the wright begins the next on its word (Trusts, BeginOnTheirWord) and says what she wants for it (owed): one piece at a time, and no other is paid for until it is settled (Settle), but the ship is launched all the same; whole, she is launched at the city's quay; one ship building at a time. Each great city's yard offers what its theme's YardOffer says (C37): an order only in the seven shipbuilding cities, a refit (new sails and lines, the wear cleared) where it refits, and at the hulks the old boat bought to break and its parts sold (YardOffers). A boat in use wears (K28): each day a shipwright's hour a size of her, paid at any port with boatwrights into its chest; left unkept, every holeAfterDays days of wear opens a hole in her (harm the crew sees and must mend).
 public enum Harm
 {
     Holed,
@@ -40,6 +40,7 @@ public enum ShipOrderState
 public sealed class Shipyard
 {
     public const int AnHour = 3, LeastBoatwrights = 1, RaftSize = 1, CanoeSize = 1, ShipSize = 3;
+    public const int NoWord = -1;
     public const string NoShipsBuilt = "this yard builds no ships", NotOffered = "not done at this yard";
 
     static readonly (Harm harm, (string good, int count)[] goods, int hours)[] Mends =
@@ -60,7 +61,8 @@ public sealed class Shipyard
     public readonly ShipPiece[] pieces;
     public readonly System.Collections.Generic.List<double> paidAt = new();
     public readonly Hoard slip = new(HoardKind.Chest);
-    public int launched;
+    public int launched, owed, wordFrom = NoWord;
+    public bool vouched;
 
     public Shipyard(int city, ShipPrice price = null, Hoard chest = null, YardOffer offer = null)
     {
@@ -74,6 +76,8 @@ public sealed class Shipyard
     }
 
     public ShipOrderState state => paidAt.Count > 0 ? ShipOrderState.Building : launched > 0 ? ShipOrderState.Launched : ShipOrderState.None;
+
+    public int Stands(Journal journal) => wordFrom == NoWord ? journal.Standing(city) : System.Math.Max(journal.Standing(city), journal.Standing(wordFrom));
 
     public int Left => pieces.Length - paidAt.Count;
 
@@ -152,7 +156,7 @@ public sealed class Shipyard
         var refused = Refused(at) ?? (paidAt.Count > 0 ? "already begun" : null);
         if (refused != null) return refused;
         var lacks = new System.Collections.Generic.List<string>();
-        if (journal.Standing(city) < price.standing) lacks.Add($"standing {price.standing} here");
+        if (Stands(journal) < price.standing) lacks.Add($"standing {price.standing} here");
         if (coins.coins < price.coins) lacks.Add(Coins.Say(price.coins));
         if (goods.Has(ShipPrice.Timber) < price.timber) lacks.Add($"{price.timber} {ShipPrice.Timber}");
         if (goods.Has(ShipPrice.Resin) < price.resin) lacks.Add($"{price.resin} {ShipPrice.Resin}");
@@ -174,7 +178,7 @@ public sealed class Shipyard
     public YardQuote Quote(Economy e, int at, Journal journal, Hoard kit, int count = 1)
     {
         count = System.Math.Clamp(count, 0, Left);
-        var q = new YardQuote { stands = journal.Standing(city), refused = Refused(at) };
+        var q = new YardQuote { stands = Stands(journal), refused = Refused(at) };
         if (q.refused == null && !CanBuild(e.At(city), Build.Ship)) q.refused = NoShipsBuilt;
         int timber = 0, resin = 0, sails = 0;
         for (int k = paidAt.Count; k < paidAt.Count + count; k++)
@@ -194,7 +198,13 @@ public sealed class Shipyard
     public int Pay(Economy e, int at, Journal journal, Hoard payer, Hoard kit, double now, int count = 1)
     {
         var q = Quote(e, at, journal, kit, count);
-        if (!q.Open || !payer.MoveCoins(e.At(city).chest, q.Total, "the ship")) return -1;
+        if (owed > 0 || !q.Open || !payer.MoveCoins(e.At(city).chest, q.Total, "the ship")) return -1;
+        Begins(q, kit, now);
+        return q.Total;
+    }
+
+    void Begins(YardQuote q, Hoard kit, double now)
+    {
         foreach (var line in q.lines)
         {
             int lying = System.Math.Min(line.own, Own(slip, line.good));
@@ -203,7 +213,24 @@ public sealed class Shipyard
         }
         foreach (var _ in q.pieces) paidAt.Add(now);
         if (q.pieces.Count > 0) KeepSoon.Ask("a piece of the ship paid");
-        return q.Total;
+    }
+
+    public bool Trusts(int at) => at == city && vouched && owed == 0 && Left > 0;
+
+    public int BeginOnTheirWord(Economy e, int at, Journal journal, Hoard kit, double now)
+    {
+        var q = Quote(e, at, journal, kit);
+        if (!Trusts(at) || !q.Open) return -1;
+        Begins(q, kit, now);
+        return owed = q.Total;
+    }
+
+    public int Settle(Economy e, int at, Hoard payer)
+    {
+        int coins = owed;
+        if (at != city || coins == 0 || !payer.MoveCoins(e.At(city).chest, coins, "the ship")) return -1;
+        owed = 0;
+        return coins;
     }
 
     public int CostOf(Economy e, int at, Journal journal, Hoard kit)

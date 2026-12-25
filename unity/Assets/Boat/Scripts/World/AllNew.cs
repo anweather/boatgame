@@ -20,6 +20,8 @@ public static class AllNew
         new("beach", "the beach and the shallows"),
         new("cay-made", "the island one wakes on, with the camp somebody left"),
         new("raft-made", "the raft made a home"),
+        new("first-lamp", "the lamp at the old camp of the island one wakes on, for the raft's pole"),
+        new("dark-nights", "a night with no moon as dark as its sky, and eyes that get used to it"),
         new("pulled-up", "a raft heaved up the sand stays, and one left half in the water is found further round the shore"),
         new("left-safe", "a raft lost off an island washes up on it"),
         new("sit-together", "time runs by when everybody sits, wherever each one is"),
@@ -27,6 +29,10 @@ public static class AllNew
         new("ship-on-the-slip", "the crew's ship growing on the city's slip, and her launch"),
         new("home-village-made", "the home village as made"),
         new("trodden-ground", "the ground trodden at each well, fire, door and landing"),
+        new("cut-leaves", "leaves with a drawn edge at home and on every other island"),
+        new("home-fall", "home's waterfall over its ledges, its pool and its streams"),
+        new("ground-underfoot", "what lies on the ground near the eye: needles, leaves, moss, gravel, mud, and a few loose things"),
+        new("soft-flames", "soft flames on the huts' hearths"),
         new("home-planted", "home's hill and woods planted as six places"),
         new("people", "the people"),
         new("talk", "the village speaks when a hand is raised"),
@@ -34,10 +40,14 @@ public static class AllNew
         new("hand-first", "somebody at the dock raises a hand first and holds it until you raise yours"),
         new("hand-shown", "a log is carried where one sees it and goes in from two steps farther, and the raft's empty places stay marked"),
         new("helm-shown", "the steering oar's mark shows how far over it lies, and the oars are shown when the mast is gone"),
+        new("sail-tucked", "the raft's sail tucked up at the middle of its foot, so that one sees ahead under it"),
         new("first-day-waits", "the first day waits past noon until the raft is under way"),
+        new("first-squall-warns", "the first squall told by a small gust before it, the light, the hanging sail and a ribbon on the mast"),
+        new("oars-where-to", "a gamepad's left stick says where to row, and the hands do the rest"),
         new("trade", "the ask board, the stall and the coins"),
         new("made-islands", "the made islands"),
         new("broken-cliffs", "the islands' cliffs in broken rock"),
+        new("cliffs-in-layers", "each island's cliffs in the layers of its own rock"),
         new("evening-door-rock", "the Evening Door in broken rock"),
         new("worn-gorges", "the gorges worn, with their pools, cave, way and rope bridge"),
         new("new-home", "the new home rising inside the Evening Door"),
@@ -50,6 +60,7 @@ public static class AllNew
         new("animals-ashore", "twelve kinds of animal on the planted islands"),
         new("whales", "a whale met half way across"),
         new(WeatherPart, "the villages in all weathers: rain, fog, before a storm, by ear, and nobody through anybody"),
+        new("village-animals", "the animals of the home village and of the nine peoples' farms"),
         new("town-nights", "each great city's own night from the sea"),
         new("everybody-aboard", "the village's people carried over the sea in the ship"),
         new("storm-over-home", "the great storm over home and the village after it"),
@@ -60,6 +71,8 @@ public static class AllNew
         new("legends", "the giant bird's shadow and the tracks that glow"),
         new("dinosaurs", "the island of dinosaurs"),
         new("ears", "the new sound: the sea, wind, rain and fire from real recordings, each thing as loud as it truly is, and nothing round twice, dulled by walls and woods, with the boat, the towns and the hands heard"),
+        new("storm-on-the-sea", "the sea before and under a storm: slate water, the wind's dark line, the grey-green light under a great one"),
+        new("running-sand", "dry sand that runs at the ankles when it blows"),
         new("many-stars", "the night's stars as unlike as real ones, and the evening star"),
         new("no-arrow-at-sea", "no arrow on the chart out of sight of the land it knows"),
         new("keeps-itself", "the game kept every few minutes by itself, and a start after a crash that says so"),
@@ -85,9 +98,9 @@ public static class AllNew
     {
         bool nothing = Typed(typed, Nothing), all = Typed(typed, Flag);
         if (nothing ? !all : all || !normal) return Given(typed);
-        var words = new List<string>(typed);
-        if (nothing) words.RemoveAll(w => w == Flag);
-        else words.Add(Flag);
+        var words = new List<string>();
+        foreach (string w in typed) if (w != Flag) words.Add(w);
+        if (!nothing) words.Add(Flag);
         return Given(words.ToArray());
     }
 

@@ -5,7 +5,7 @@ public static class CarriedInSight
 {
     public const float ComesIn = 0.35f;
 
-    public static readonly Vector3 Torch = new(0.28f, -0.62f, -0.05f), One = new(0.26f, -0.64f, -0.1f);
+    public static readonly Vector3 Torch = new(0.28f, -0.62f, -0.05f), One = new(0.26f, -0.64f, -0.1f), Lamp = new(0.3f, -0.66f, 0.3f), LidLamp = new(0.28f, -0.34f, 0.42f);
 
     public readonly struct Place
     {
@@ -27,6 +27,8 @@ public static class CarriedInSight
     {
         LooseKind.Torch => new Place(Torch.x, Torch.y, Torch.z, -35f, 8f),
         LooseKind.Mould => new Place(One.x, One.y, One.z, 0f, 6f),
+        LooseKind.Lamp => new Place(Lamp.x, Lamp.y, Lamp.z, 0f, 0f),
+        LooseKind.LidLamp => new Place(LidLamp.x, LidLamp.y, LidLamp.z, 0f, 0f),
         _ => new Place(One.x, One.y, One.z, -20f, 6f),
     };
 
@@ -34,6 +36,8 @@ public static class CarriedInSight
     {
         LooseKind.Torch => new Place(0.34f, -0.36f, 0.52f, -62f, -6f),
         LooseKind.Mould => new Place(0.24f, -0.3f, 0.56f, 0f, -8f),
+        LooseKind.Lamp => new Place(0.32f, -0.4f, 0.56f, 0f, 0f),
+        LooseKind.LidLamp => new Place(LidLamp.x, LidLamp.y, LidLamp.z, 0f, 0f),
         LooseKind.Coconut or LooseKind.Resin => new Place(0.2f, -0.22f, 0.5f, -10f, -10f),
         LooseKind.Fish => new Place(0.24f, -0.24f, 0.52f, -14f, -50f),
         LooseKind.RaftMat => new Place(0.27f, -0.32f, 0.52f, -14f, -38f),

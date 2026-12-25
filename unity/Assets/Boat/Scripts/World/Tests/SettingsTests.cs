@@ -116,10 +116,12 @@ public class SettingsTests
             Settings.PictureKeptFor = "Some Card 5";
             Settings.RungThisSession = 3;
             Assert.AreEqual((3, "Another"), (Settings.RungNow, Settings.RungNowFor("Another")));
+            Settings.Pictures = 90;
             Settings.Save();
             Settings.Reset();
             Settings.Load();
             Assert.AreEqual((0, "Some Card 5"), (Settings.RungNow, Settings.RungNowFor("Another")));
+            Assert.AreEqual(90, Settings.Pictures);
             Assert.IsFalse(Settings.DetailGiven, "nobody gave this run a detail");
         }
         finally { PutBack(kept); }

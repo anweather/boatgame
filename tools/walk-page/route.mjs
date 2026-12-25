@@ -19,7 +19,7 @@ export async function townOf(key, out = join(here, 'out')) {
 export function bodyIn(town) {
   const solid = new Solid(town), body = new Body(solid, town.facts.water), [x, up, z] = town.facts.eye;
   body.ready = () => {
-    for (const c of solid.near(body.at[0], body.at[2], 2)) if (!c.solid) solid.put(c, [town.lay(c, 0), town.lay(c, 0, true)]);
+    for (const c of solid.near(body.at[0], body.at[2], 2)) if (!c.solid) solid.put(c, town.trodden(c));
   };
   body.at = [x, up ?? 3, z];
   body.ready();

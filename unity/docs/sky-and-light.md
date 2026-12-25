@@ -1274,3 +1274,23 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
   `node tools/measure/meteor/ice-bite.mjs [--film <folder>]` (the canoe 100 m before the face, a meteor
   cast at it: the bite, the face's solid moved back, its chunks drawn, saved and loaded, then the clock run on until
   it fills back; then a meteor on the nearest berg); `node tools/make/net.mjs <folder> 120 local ice`.
+
+## What the older compiler refuses (24 December 2026, #1647)
+
+Unity gives every shader to Microsoft's older compiler (`d3dcompiler_47.dll`), for Windows and, on the way to Metal, for the
+Mac. It refuses what the newer one, which `unity-compile --shaders` asks everywhere, lets by. Ask it by name, on any
+machine: `node tools/check/unity-compile.mjs --shaders CloudPass --older-only --entry Trace --words SKY_ALL`, then `Line`,
+then `Sky.shader`'s `Frag`; two to four minutes a form under Wine. After every merge into the sky's shaders, before going on:
+twice two branches that each compiled did not together.
+
+- **X8000, "source component 3 in temp r98 not initialized":** a number, or worse a struct, kept in a `static` from call to call
+  and written under a `[branch]` inside the march's loop. The compiler loses count of what was written. A first value does not
+  help, nor does a uniform in its place. Write it at every step (`RoundIs(CastKnown ? ... : 0.0)`), or work the thing out anew
+  each time (`StormBody.hlsl` once kept a storm's measures in a static). A `return` from the middle of a long function called in the
+  loop does it too: ask the question before the call (`NothingStands`, before `HeapsDensity`).
+- **It comes back with other text:** what passes alone may fail once more is joined to it, so a pass says nothing of the next
+  merge. Where it is refused, look first at the statics the loop writes: `FairFound` and `PlainAir`, `BodyAskedAt`, `WildHigh`.
+- **X3524:** a `[branch]` inside another with a texture read that finds its own slopes. Read with a level or with slopes given
+  (`_LOD`, `_GRAD`), or take the outer `[branch]` off.
+- **In a browser's shaders** the same compiler stands behind Windows' drawing: keep what a function gives in a variable before it
+  is used, above all one that may discard.

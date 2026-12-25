@@ -17,6 +17,7 @@ public interface ISharedWorld
     void Resin(long island, int tree, int hand, Vector3 at);
     void Haul(int id, bool take, Vector3 at);
     void Tow(int id, ulong boat);
+    void Wink(long told);
     void Scoop(Vector3 at);
     void Shelve(int mould, int place);
     void Stamp(int mould, int heap, Vector3 top, Vector3 beside, float yaw);
@@ -55,13 +56,16 @@ public interface ISharedWorld
     void Door(Vector2 city, int doorway, bool open, int under);
     void DoorSwung(Vector2 city, int doorway, bool open, int under);
     void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat);
-    void Talk(int person, int to, int kind, int about, bool read, double at);
+    void Talk(int village, int person, int to, int kind, int about, bool read, double at);
     void AsksText(string text);
     void TradeDeed(string deed);
     void WhaleTurned(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going);
     void WhaleStruck(long group, double at);
     void ShoresText(string text);
     void ShoreDeed(int thing, string boat, Vector3 at);
+    void ClothTaken(string player);
+    void SailTaken(int mast);
+    void PlaceText(string key, string text);
 }
 
 public interface ISharedDoors
@@ -90,6 +94,7 @@ public sealed class Alone : ISharedWorld
     public void Resin(long island, int tree, int hand, Vector3 at) { }
     public void Haul(int id, bool take, Vector3 at) { }
     public void Tow(int id, ulong boat) { }
+    public void Wink(long told) { }
     public void Scoop(Vector3 at) { }
     public void Shelve(int mould, int place) { }
     public void Stamp(int mould, int heap, Vector3 top, Vector3 beside, float yaw) { }
@@ -128,13 +133,16 @@ public sealed class Alone : ISharedWorld
     public void Door(Vector2 city, int doorway, bool open, int under) { }
     public void DoorSwung(Vector2 city, int doorway, bool open, int under) { }
     public void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) { }
-    public void Talk(int person, int to, int kind, int about, bool read, double at) { }
+    public void Talk(int village, int person, int to, int kind, int about, bool read, double at) { }
     public void AsksText(string text) { }
     public void TradeDeed(string deed) { }
     public void WhaleTurned(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going) { }
     public void WhaleStruck(long group, double at) { }
     public void ShoresText(string text) { }
     public void ShoreDeed(int thing, string boat, Vector3 at) { }
+    public void ClothTaken(string player) { }
+    public void SailTaken(int mast) { }
+    public void PlaceText(string key, string text) { }
 }
 
 public static class Shared
@@ -161,6 +169,14 @@ public static class Shared
 
     public static readonly KeptDoors DoorsKept = new();
 
+    public static readonly PlacesSeen Places = new();
+
+    public static void TellPlace(string key, string text)
+    {
+        Places.Hear(key, text);
+        if (Crew && Places.ToTell(key, text, GameClock.RealSeconds)) Send.PlaceText(key, text);
+    }
+
     public static void DoorAsked(Vector2 city, int doorway, bool open, int under)
     {
         if (Doors != null && Doors.Holds(city))
@@ -184,13 +200,16 @@ public static class Shared
         else DoorsKept.Keep(city, doorway, open, under);
     }
 
-    public static System.Action<(int person, int to, int kind, int about, bool read), double> TalkSaid;
+    public static System.Func<long, int, int, int, bool, int, Vector2, double, bool> AnimalSaid;
+    public static System.Action<(int village, int person, int to, int kind, int about, bool read), double> TalkSaid;
     public static System.Action<string> AsksTold;
     public static System.Action<int, string> TradeAsked;
     public static System.Action<long, double, Vector3, float, (double world, Vector2 at, Vector2 going)> WhaleTurnedTold;
     public static System.Action<long, double> WhaleStruckTold;
     public static System.Action<string> ShoresTold;
     public static System.Action<int, string, Vector3> ShoreDone;
+    public static System.Action<string> ClothAsked;
+    public static System.Action<int> SailAsked;
     public static System.Func<long> IslandsHere;
     public static System.Action<long> IslandsFollow;
     public static System.Action<double, Vector2[], System.Action> LeapTogether;

@@ -45,6 +45,7 @@ public static class SeaInputs
             Console.Error.WriteLine("usage: seainputs <folder> sky=<folder> [name=value ...]");
             return 2;
         }
+        if (args[0] == "sand") return SandLaid.Frames(args);
         if (args[0] == "beach") return BeachLand.Make(args[1], args[2], int.Parse(args[3], CultureInfo.InvariantCulture), args.Length > 4 ? args[4] : "woken", args.Length > 5 ? float.Parse(args[5], CultureInfo.InvariantCulture) : 0f, args.Length > 6 ? float.Parse(args[6], CultureInfo.InvariantCulture) : 0f);
         folder = args[0];
         for (int i = 1; i < args.Length; i++)
@@ -64,19 +65,19 @@ public static class SeaInputs
 
         var at2 = new Vector2(eye.x, eye.z);
         var pace = PaceSettings.Default;
-        pace[FairStart.Minutes] = 0f;
-        pace[Fog.FogDays] = 1f;
+        if (Environment.GetEnvironmentVariable("BENCH_AS_PLAYED") != "1") (pace[FairStart.Minutes], pace[Fog.FogDays]) = (0f, 1f);
         double weatherNow = pace.Weather(world);
         var steering = WeatherCells.Steering(seed) * 8f;
         var drifted = new Vector2((float)(steering.x * weatherNow), (float)(steering.y * weatherNow));
         var systems = new WeatherCells.Systems();
         held.Now(seed, weatherNow, pace, at2, systems);
         var here = held.Everywhere ?? WeatherCells.At(seed, at2, drifted, systems);
+        if (Number("storm-sea", 0f) > 0f) StormsOnTheSea(systems, at2);
         var breezeOver = LandAndSeaBreeze.At(seed, at2, hour, pace, here.overcast);
         var ownWind = WeatherCells.Wind(seed, at2, systems, out float still, out float calm);
         var wind = LandAndSeaBreeze.Blow(ownWind, here.storm, breezeOver, still);
         var first = new WeatherHere.FirstBreeze { gustStrikes = double.NaN, until = double.NegativeInfinity };
-        if (Number("breeze", 0f) > 0f) first = new WeatherHere.FirstBreeze { toward = IslandPlan.Home(seed).villageWay, strength = IslandPlan.BreezeStrength, until = double.PositiveInfinity, gustStrikes = double.NaN };
+        if (Number("breeze", 0f) > 0f) first = new WeatherHere.FirstBreeze { toward = given.ContainsKey("gust") ? IslandPlan.Wreck(seed).villageWay : IslandPlan.Home(seed).villageWay, strength = IslandPlan.BreezeStrength, until = double.PositiveInfinity, gustStrikes = given.ContainsKey("gust") ? world - Number("gust", 0f) : double.NaN, gustStrength = StartingWind.GustStrength, gustLeaves = StartingWind.GustLeaves };
 
         bool drivesSea = held.Wind == null;
         var weather = drivesSea ? WeatherHere.Breeze(WeatherHere.Felt(SeaWeather.Default, wind, here, still, seed, weatherNow, pace), world, first) : SeaWeather.OfWind(held.Wind.Value);
@@ -133,17 +134,18 @@ public static class SeaInputs
             under = UnderWater.At(waves, at2, ox, oz, Number("depth", 0f), Number("since-up", 99f), Number("clear", 0f), Number("teal", 0f), Bedded(), Surfs(waves));
             eye.y = under.eye;
         }
-        if (given.ContainsKey("crossing")) new CrossingLaid(seed, eye, weather.Wind, world, Number("hour", 12f), Number("crossing-pixels", 540f), Number("fov", 60f), Swell, (name, otherwise) => given.GetValueOrDefault(name, otherwise)).Write(folder);
+        if (given.ContainsKey("crossing") || given.ContainsKey("isles")) new CrossingLaid(seed, eye, weather.Wind, world, Number("hour", 12f), Number("crossing-pixels", 540f), Number("fov", 60f), Swell, (name, otherwise) => given.GetValueOrDefault(name, otherwise)).Write(folder);
         Global("_SeaGlow", SeaGlow.Shown(Number("glow", 0f), Number("thick", 1f)));
         Global("_WakeStep3", Mathf.Exp(-WakeStep / 1.2f), SeaGlow.WakeLeft(WakeStep), 1f, 0f);
         Mesh(eye);
         var detailKept = Textures(seed);
         Global("_SeaDetailKept", detailKept);
         float stormHere = StormsMap(seed, at2, drifted, systems, held.Everywhere);
-        var (glass, calmOn) = Calmed(seed, at2, world, weather, systems, here, breezeOver, drivesSea && held.Everywhere == null && !held.IsStorm, first);
+        var (glass, calmOn) = Calmed(seed, at2, world, weather, systems, here, breezeOver, drivesSea && held.Everywhere == null && !held.IsStorm, first, calm);
         Wind(seed, world, weather, stormHere);
         BreezeWater(at2, hour, ownWind, here.storm, pace, held.Everywhere != null);
         Whirls(seed, ox, oz, world);
+        if (given.ContainsKey("gust")) Squall(world, first, at2);
         SmallWavesGlobals(seed, world, weather, ox, oz);
         string foam = Foam(waves, eye, world, weather, glass, ox, oz);
         string washed = Washed(waves, world, ox, oz);
@@ -467,7 +469,7 @@ public static class SeaInputs
         return Mathf.Lerp(low, high, v - j0) / 255f;
     }
 
-    static (float glass, bool on) Calmed(int seed, Vector2 eye, double world, SeaWeather weather, WeatherCells.Systems s, WeatherCells.Local here, LandAndSeaBreeze.Here breeze, bool own, WeatherHere.FirstBreeze first)
+    static (float glass, bool on) Calmed(int seed, Vector2 eye, double world, SeaWeather weather, WeatherCells.Systems s, WeatherCells.Local here, LandAndSeaBreeze.Here breeze, bool own, WeatherHere.FirstBreeze first, float calmHere)
     {
         const int samples = 64;
         const float step = 10f, earliest = -320f, frontSpeed = 5f;
@@ -486,10 +488,11 @@ public static class SeaInputs
             var ownWind = WeatherCells.Wind(seed, eye, s);
             s.pace = pace;
             if (ownWind.sqrMagnitude > 0.01f) way = ownWind.normalized;
+            float regional = 1f - Calm.Regional(seed, eye, pace.Weather(world), pace), keep = regional > 0.05f ? Mathf.Clamp01(calmHere / regional) : 1f;
             for (int k = 0; k < samples; k++)
             {
                 double t = from + k * (double)step;
-                float f = first.strength > 0f ? 1f : Calm.Regional(seed, eye, pace.Weather(t), pace);
+                float f = first.strength > 0f ? 1f : 1f - (1f - Calm.Regional(seed, eye, pace.Weather(t), pace)) * keep;
                 float level = Mathf.Clamp01(1f - f);
                 float speed = SeaWeather.Table(SeaWeather.Speeds, WeatherHere.FeltStrength(LandAndSeaBreeze.Blow(ownWind * f, here.storm, breeze, level), here, level));
                 by[k] = new Vector4(speed, level, f, 0f);
@@ -553,6 +556,13 @@ public static class SeaInputs
         }
         Global("_SeaBreeze4", places);
         Global("_SeaBreezeWay4", ways);
+    }
+
+    static void Squall(double world, WeatherHere.FirstBreeze first, Vector2 at)
+    {
+        var squall = WeatherHereNow.SquallOf(world, first, at);
+        Global("_SeaSquall", squall.at.x, squall.at.y, squall.at.z, squall.at.w);
+        Global("_SeaSquallWay", squall.way.x, squall.way.y, squall.way.z, squall.way.w);
     }
 
     static void Whirls(int seed, double ox, double oz, double world)
@@ -723,6 +733,17 @@ public static class SeaInputs
             return new Unity.Collections.NativeArray<Unity.Mathematics.float4>(cells);
         }
         return new SurfBed { cells = Read("_SeaBed"), ways = Read("_SeaShoreWay"), n = n, corner = new Unity.Mathematics.float2(rect[0].GetSingle(), rect[1].GetSingle()), step = side / n, present = true };
+    }
+
+    static void StormsOnTheSea(WeatherCells.Systems systems, Vector2 eye)
+    {
+        Vector4[] at = new Vector4[StormOnTheSea.Most], way = new Vector4[StormOnTheSea.Most], force = new Vector4[StormOnTheSea.Most];
+        int blows = StormOnTheSea.Blows(systems, eye, Vector2.zero, at, way, force);
+        Global("_SeaBlow", at);
+        Global("_SeaBlowWay", way);
+        Global("_SeaBlowForce", force);
+        Global("_SeaBlowNumbers", StormOnTheSea.Numbers);
+        Global("_SeaStorm", 1f, blows, 0f, 0f);
     }
 
     static void LightAndAir(JsonElement sky, bool forced, WeatherCells.Local here, float hour, Vector2 at, int seed, double weatherNow, PaceSettings pace, HeldWeather held, WeatherHere.FirstBreeze first)

@@ -3,13 +3,13 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 // Builds the sailing test for Windows into unity/Builds/Windows, or for the Mac into unity/Builds/Mac (not in git):
-// the Editor's frame times mislead, so 60 frames a second is judged on a build (tools/measure/bench.mjs runs its benchmark). A build has the shaders for none of the new looks, all of them and any other mix; those of one look alone too when SingleLooksAsked is set for it (tools/make/build.mjs --single-looks), for the next build alone; the first build after a change of mind makes its shaders' part again, for Unity keeps what it left out by the shaders alone.
+// the Editor's frame times mislead, so 60 frames a second is judged on a build (tools/measure/bench.mjs runs its benchmark). A build has the shaders for none of the new looks, all of them and any other mix; those of one look alone too when SingleLooksAsked is set for it (tools/make/build.mjs --single-looks), for the next build alone, as DevelopmentAsked makes the next a development build (--development); the first build after a change of mind makes its shaders' part again, for Unity keeps what it left out by the shaders alone.
 public static class WindowsBuild
 {
     public const string Exe = "Builds/Windows/Boat.exe";
     public const string MacApp = "Builds/Mac/Boat.app";
     public const string Version = "0.0.14";
-    public const string SingleLooksDefine = "BOAT_SINGLE_LOOKS", SingleLooksAsked = "Boat.SingleLooks", SingleLooksBuilt = "Boat.SingleLooksBuilt";
+    public const string SingleLooksDefine = "BOAT_SINGLE_LOOKS", SingleLooksAsked = "Boat.SingleLooks", SingleLooksBuilt = "Boat.SingleLooksBuilt", DevelopmentAsked = "Boat.DevelopmentAsked";
 
     public static bool SingleLooks { get; private set; }
 
@@ -40,6 +40,8 @@ public static class WindowsBuild
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
         SingleLooks = SessionState.GetBool(SingleLooksAsked, false);
         SessionState.EraseBool(SingleLooksAsked);
+        if (SessionState.GetBool(DevelopmentAsked, false)) extra |= BuildOptions.Development;
+        SessionState.EraseBool(DevelopmentAsked);
         string looks = SingleLooks ? "single" : "whole";
         if (EditorUserSettings.GetConfigValue(SingleLooksBuilt) != looks) extra |= BuildOptions.CleanBuildCache;
         EditorUserSettings.SetConfigValue(SingleLooksBuilt, looks);

@@ -7,12 +7,12 @@ using System.Security.Cryptography;
 using NUnit.Framework;
 using UnityEngine;
 
-// The start kept short (#1708), on a jungle of world 1, 281 m in radius, with its cliffs broken and its woods planted: only the far rock is made with the island and the near rock after it stands; the rock and the woods are to the bit what they were before the making was made quicker (Rock, taken at 779fde2d6), whether worked out or read from the files kept of them, and a file that is cut short is as good as none; and what the making uses up (memory passed through, and in the long set its time beside a plain sum's) grows by less than a tenth. The time is a coarse guard: its median of seven has been seen from 14.6 to 15.6 and its slowest at 17, which the limit stands on; the memory and the counts are exact to a hundredth. What a whole start costs: `dotnet run --project core/Islands -c Release -- start-cost home`.
+// The start kept short (#1708), on a jungle of world 1, 281 m in radius, with its cliffs broken and its woods planted: only the far rock is made with the island and the near rock after it stands; the rock and the woods are to the bit what they were before the making was made quicker (Rock, taken with the cliffs' middle size in, #1661, which bites their edges on purpose), whether worked out or read from the files kept of them, and a file that is cut short is as good as none; and what the making uses up (memory passed through, and in the long set its time beside a plain sum's) grows by less than a tenth. The time is a coarse guard: its median of seven has been seen from 14.6 to 15.6 and its slowest at 17, which the limit stands on; the memory and the counts are exact to a hundredth. What a whole start costs: `dotnet run --project core/Islands -c Release -- start-cost home`.
 [NonParallelizable, Property("Alone", "turns the broken cliffs and the islands' own plants on for every island made while it runs, puts its own islands' world in place and counts all the memory the process asks for")]
 public class StartsQuicklyTests
 {
     const int Jungle = 537460720;
-    const string Rock = "cecb67531eba8275";
+    const string Rock = "cc1d32808d24f849";
     const double MegabytesThrough = 381, TimesThePlainSum = 16;
     const int BlocksFathomed = 3693, TilesHeld = 933;
 
@@ -37,7 +37,7 @@ public class StartsQuicklyTests
     {
         WorkKept.CodeFrom(null);
         RockKept.Folder = RockKept.Shipped = null;
-        BrokenCliffsStep.On = false;
+        BrokenCliffsStep.On = CliffLayersSwitch.On = false;
         BrokenCliffsStep.Folder = null;
         CliffsHanded.AnsweredBy(null);
         IslandPlantsSwitch.On = plants;
@@ -75,6 +75,7 @@ public class StartsQuicklyTests
 
     static string PrintOf(RaisedIsland island)
     {
+        MadeWhole.Fill(island);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         void Bits<T>(T[] all) where T : struct
         {
@@ -113,20 +114,25 @@ public class StartsQuicklyTests
     }
 
     [Test]
-    public void AnIslandReadFromItsFilesIsTheSameAndACutFileIsNone()
+    public void AnIslandReadFromItsFilesIsTheSameAndACutFileIsNone([Values(false, true)] bool inLayers)
     {
+        CliffLayersSwitch.On = inLayers;
         RockKept.Folder = folder;
         WorkKept.CodeFrom(() => "the tests");
         var plan = Plan();
         var first = Raised(plan);
         Assert.IsFalse(first.Of<BrokenCliffsStep.Made>().read);
-        Assert.AreEqual(Rock, PrintOf(first));
+        string made = PrintOf(first);
+        Assert.AreEqual(!inLayers, made == Rock);
+        Assert.AreEqual(inLayers, ((IslandCliffs)first.Of<BrokenCliffsStep.Made>().rock).cliffs.layers != null);
         var files = Directory.GetFiles(folder, "*" + RockKept.Extension);
-        Assert.AreEqual(2, files.Length, "the rock and the woods");
+        Assert.AreEqual(2, files.Length, "the rock and the woods; only an island of 400 m or more makes its woods anew");
         TestContext.Out.WriteLine($"{files.Sum(f => new FileInfo(f).Length) / 1e6:0.0} MB kept");
         var second = Raised(plan);
         Assert.IsTrue(second.Of<BrokenCliffsStep.Made>().read);
-        Assert.AreEqual(Rock, PrintOf(second), "read from its files");
+        Assert.AreEqual(inLayers, ((IslandCliffs)second.Of<BrokenCliffsStep.Made>().rock).cliffs.layers != null);
+        Assert.AreEqual(first.Of<BrokenCliffsStep.Made>().look.old, second.Of<BrokenCliffsStep.Made>().look.old);
+        Assert.AreEqual(made, PrintOf(second), "read from its files");
         RockKept.Folder = folder + "-new";
         RockKept.Shipped = folder;
         Assert.IsTrue(Raised(plan).Of<BrokenCliffsStep.Made>().read, "read from the files that came with the game");
@@ -135,7 +141,7 @@ public class StartsQuicklyTests
         foreach (string file in files) File.WriteAllBytes(file, File.ReadAllBytes(file).Take(5000).ToArray());
         var third = Raised(plan);
         Assert.IsFalse(third.Of<BrokenCliffsStep.Made>().read);
-        Assert.AreEqual(Rock, PrintOf(third), "with its files cut short");
+        Assert.AreEqual(made, PrintOf(third), "with its files cut short");
         Assert.IsTrue(Raised(plan).Of<BrokenCliffsStep.Made>().read, "a file cut short is not made again");
         WorkKept.CodeFrom(() => "the tests, a version on");
         Assert.IsFalse(Raised(plan).Of<BrokenCliffsStep.Made>().read, "another version's file");

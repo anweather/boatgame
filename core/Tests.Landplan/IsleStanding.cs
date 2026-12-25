@@ -1,4 +1,4 @@
-// A stretch of an island's broken cliffs asked as it is drawn from close by (#1660): its rock at the finest as cubes, and its skin read back as cubes (with some slack, for a skin rounds a neck of stone thinner; not at its rim, where the island's own ground goes on), and how many stones of each have no hold; and its fallen stones, and whether each lies on that skin.
+// A stretch of an island's broken cliffs asked as it is drawn from close by (#1660): its rock at the finest as cubes, and its skin read back as cubes (with some slack, for a skin rounds a neck of stone thinner; not at its rim, where the island's own ground goes on, nor of either outside the hole, where that ground is what is drawn), and how many stones of each have no hold; and its fallen stones, and whether each lies on that skin.
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -37,6 +37,7 @@ public sealed class IsleStanding
                 if (Mathf.Min(Mathf.Min(at.x, wide - at.x), Mathf.Min(Mathf.Min(at.z, wide - at.z), tall - at.y)) * Cell > Beside) into.Add((count, lo + at * Cell));
         }
         Ask(Rock(of, lo, wide, tall), 1f, fell);
+        fell.RemoveAll(f => !of.InHole(f.at.x, f.at.z));
         Ask(cubes.Grid(), Rounded, seen);
         seen.RemoveAll(f => Rim(of, f.at));
         for (int k = 0; k < keys.Count; k++)

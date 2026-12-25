@@ -3,10 +3,11 @@
 # A line whose third word is @pc or @mac holds on that machine alone (#1425); one with no mark on both.
 # A line whose next word is noisy (after its mark, if any) may pass or fail without red, named noisy either way: a view whose own takes straddle the limit (the curator, 2026-12-20).
 hz-2000-storm haze @pc noisy passes on the Mac since the black bar under the night storm went with the stripes on the sea (#1712, #1518; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
+hz-2000-storm haze @mac 5.64 since d3377c28a (rain by night a softer dark and no longer black posts, meant): 3.49 with it taken back; the black under the storm lay in the sea's mirror and darkened the far sea; away from the storm the night sea stands 6 to 7 over its sky with or without it, a task of its own (the curator, 2026-12-25)
 under-3m flat one flat colour, no water to be seen (T60)
-under-3m block @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
+under-3m block noisy smooth blue water and no block to be seen, even with the contrast stretched, the same as develop's to within a shade: 0.47 on the Mac against 0.2 (the curator, 2026-12-25); noisy until the PC has looked
 under-10m flat one flat colour, no water to be seen (T60)
-under-10m block seen from under the sea, a flat band standing on the line, not water (T60)
+under-10m block @pc noisy passes on the Mac since the evening's round (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
 under-30m flat one flat colour, no water to be seen (T60)
 under-0.5m flat a swimmer under the surface: water with no seabed or fish to give it texture; the underwater look is F19, not the horizon
 under-0.5m haze @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
@@ -46,6 +47,7 @@ flat-500m-noon block noisy the storm 43 km off stands on the line as a pale grey
 hz-1754-storm flat noisy a low sun and a storm 12 km off: the sea in its shade takes the grey violet of the sky and shows little between the line and the first swells (#1712): 14.5 on the Mac against 8, where it was near black before; the best storm of the set, the curator, 2026-12-24; noisy until the PC has looked
 hz-0530-storm flat noisy the same storm before dawn, the sea under it one dark slate: 8.2 on the Mac against 8 (the curator, 2026-12-24); noisy until the PC has looked
 near-palm-noon haze noisy the line seen between the new leaves of home (#1700), which let more of the bright edge through: 0.67 on the Mac against 0.5; no haze to the eye, the curator, 2026-12-24; noisy until the PC has looked
+near-palm-sunset haze noisy the spare raft's sail, left adrift off the dock by the near views before it, stands on the line: 0.83 on the Mac against 0.5; no haze to the eye, the curator, 2026-12-25
 d0-hz-0618-fair black noisy the sun just up: the troughs between the glitter a little darker: 0.0028 on the Mac against 0.002; the sun shows its disc now, which it did not; the curator, 2026-12-24; noisy until the PC has looked
 hz-0000-fair haze noisy a moonless midnight with the stripes on the sea gone (#1712, #1518): the sea at the line is as dark as the sky over it, so the rule finds the water some dots lower: 0.67 on the Mac against 0.5; no haze to the eye, the curator, 2026-12-24; noisy until the PC has looked
 hz-0000-wind4 haze noisy the same midnight in a fresh wind: 1.0 on the Mac against 0.5; no haze to the eye, the curator, 2026-12-24; noisy until the PC has looked

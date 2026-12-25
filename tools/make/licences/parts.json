@@ -542,11 +542,13 @@
    "unity/Assets/Resources/SoundParts/CREDITS-touch.md",
    "unity/Assets/Resources/SoundParts/Sea/CREDITS.md",
    "unity/Assets/Resources/SoundParts/Places/CREDITS.md",
-   "unity/Assets/Resources/LivingSound/CREDITS.md"
+   "unity/Assets/Resources/LivingSound/CREDITS.md",
+   "unity/Assets/Resources/BeastSound/CREDITS.md"
   ],
   "assets": [
    "unity/Assets/Resources/SoundParts/",
    "unity/Assets/Resources/LivingSound/",
+   "unity/Assets/Resources/BeastSound/",
    "unity/Assets/Resources/TownSound/"
   ],
   "texts": [

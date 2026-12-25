@@ -51,6 +51,9 @@ night is)
   the moon's pull (tides, D13's reefs dry at low water); glowing plankton in
   wakes; lamps; clouds lit by the moon from the side as well as they are by
   the sun; the weather's own ten minutes shortened to match.
+- **Where the moon begins** (2026-12-24, `MoonStart`): 6.5 days into its month, a moon near full over a new game's first evening, so the
+  first crossing by night is moonlit. The first night with no moon is the fifth, about 1 h 30 min of the world's clock on. A save keeps its own; one from before keeps the moon it had. `docs/design/studies/nights-one-can-play/README.md`.
+- **A second switch to look at (`-short-nights`, the user decides):** six minutes of a day's twenty dark in place of 7.6, by the same one function.
 - **A switch to look at (`-slow-sun`, 2026-12-23, the user decides):** the sun at a third of its pace within 7.5 degrees of the
   horizon, over and under, the rest of the day a little quicker; the day keeps its 20 minutes and noon, midnight, sunrise and
   sunset their moments. A sunset is 70 s in the hand where it was 24. One function (`SlowSun`) that the sun, moon, stars, lamps,

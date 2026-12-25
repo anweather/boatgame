@@ -137,7 +137,7 @@ export function basis(eye, at) {
   return { forward, right, up: cross(forward, right) };
 }
 
-const columns = (rows) => [0, 1, 2, 3].flatMap((c) => rows.map((r) => r[c]));
+export const columns = (rows) => [0, 1, 2, 3].flatMap((c) => rows.map((r) => r[c]));
 
 export function seenFrom({ eye, at, fov, width, height, near = 0.1 }) {
   const { forward, right, up } = basis(eye, at);

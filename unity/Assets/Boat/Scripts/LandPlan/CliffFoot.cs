@@ -115,6 +115,7 @@ public sealed class CliffFoot
         int a = Mathf.Min(Wide - 1, (int)u), b = Mathf.Min(Wide - 1, (int)v), o = b * (Wide + 1) + a;
         u -= a;
         v -= b;
+        if (Mathf.Min(Mathf.Min(t[o], t[o + 1]), Mathf.Min(t[o + Wide + 1], t[o + Wide + 2])) <= BrokenCliffs.NoHeap) return BrokenCliffs.NoHeap;
         float low = t[o] + (t[o + 1] - t[o]) * u, high = t[o + Wide + 1] + (t[o + Wide + 2] - t[o + Wide + 1]) * u;
         return low + (high - low) * v;
     }

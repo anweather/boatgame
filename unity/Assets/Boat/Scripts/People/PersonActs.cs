@@ -159,5 +159,6 @@ public static class PersonActs
             all[a.name] = a;
             aboard.Add(a);
         }
+        Add(new PersonAct { name = "asleep, lying", posture = Posture.Lying, seconds = 8f, look = FaceShape.Blink, much = 1f });
     }
 }

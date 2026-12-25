@@ -342,7 +342,7 @@ public static class Voyage
             (surf.near, surf.far, surf.steep, surf.bearing, surf.distance, surf.distanceAt) = (SurfHeard.Near, far, SurfHeard.Steep, p.surfBearing, p.surfAt, p.surfAtAt);
             if (p.id == "reef") surf.bearingAt = t => (float)(Math.Atan2(-60.0, 420.0 - 8.5 * t) * 180.0 / Math.PI);
             if (!NewSounds.On || NewSounds.Recorded) return;
-            var run = Loop("Surf", clips.Get("surf run", WorldRecipes.SurfRun.Looped), Eased(t => WorldRecipes.SurfLevel * SurfHeard.RunLoud(Behind(t)) * p.sheltered, 0.08), t => SurfHeard.Pitch(p.surfWaves) * SurfHeard.RunPitch(Behind(t)));
+            var run = Loop("Surf", clips.Get("surf run", WorldRecipes.SurfRun.Looped), Eased(t => WorldRecipes.SurfLevel * SurfHeard.RunLoud(Behind(t), NewSounds.On) * p.sheltered, 0.08), t => SurfHeard.Pitch(p.surfWaves) * SurfHeard.RunPitch(Behind(t)));
             (run.near, run.far, run.steep, run.bearing, run.distance, run.distanceAt) = (surf.near, surf.far, surf.steep, surf.bearing, surf.distance, surf.distanceAt);
         }
 

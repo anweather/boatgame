@@ -83,11 +83,17 @@ public sealed partial class EveningCrew
 
     partial void Restless(ref bool none)
     {
-        if (SinceNew >= Patience && Known() >= 0) none = true;
+        TakesTheCloth();
+        if (HomeOrYard() >= 0 || SinceNew >= Patience && Known() >= 0) none = true;
     }
 
     partial void Next(ref bool gone)
     {
+        if (HomeOrYard() is var there && there >= 0)
+        {
+            gone = Set(there);
+            return;
+        }
         if (SinceNew < Patience || Known() is var to && to < 0) return;
         gone = Set(to);
     }
@@ -115,6 +121,7 @@ public sealed partial class EveningCrew
         if (thingAt < 0 || e.km - boundKm < thingAt) return;
         thingAt = -1;
         metHalfWay.Add(thing);
+        Brings();
         New("half way", thing);
         Say($"Half way: {thing}.");
     }
@@ -136,6 +143,7 @@ public sealed partial class EveningCrew
     partial void WentAshore(Isle i)
     {
         if (walkedKinds.Add(KindOf(i))) New("kind", KindOf(i));
+        if (tales.Values.Any(t => t.to == i.key)) Brings();
         if (i.people != null && i.people != SettlementKind.City && metFolk.Add(i.folk)) New("people", i.folk);
     }
 

@@ -84,6 +84,7 @@ export function releaseGuards({ repo, build, channel, version, stampVersion = ve
   else if (!stamp) refusals.push(`the build at ${build} has no ${stampName}, so nothing says which commit it is of (made before the release's checks, by the menu, or a build that failed): node tools/make/build.mjs first`);
   else {
     if (stamp.dirty) refusals.push(`the build of ${short(stamp.commit)} was made with uncommitted changes: commit, push, then node tools/make/build.mjs`);
+    if (stamp.development) refusals.push('the build is a development build: node tools/make/build.mjs (without --development) first');
     if (stamp.commit !== head) {
       const same = tryGit(git, 'rev-parse', `${stamp.commit}^{tree}`) === git('rev-parse', 'HEAD^{tree}');
       if (same) notes.push(`the build is of ${short(stamp.commit)}, whose files are HEAD ${short(head)}'s to the byte (a merge that changed nothing)`);

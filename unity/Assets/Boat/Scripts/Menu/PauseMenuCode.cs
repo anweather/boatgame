@@ -102,5 +102,6 @@ public partial class PauseMenu
         string will = MenuWords.CodeMiddle(joinCode, CodeLength, aimed >= 0 ? CodeLetters[aimed] : (char?)null);
         GUI.Label(new Rect(middle.x - 120f, middle.y - 40f, 240f, 80f), will, aimed < 0 && whole ? letterOn : whole || aimed >= 0 ? slots : note);
         GUI.Label(new Rect(Screen.width * 0.5f - 320f, middle.y + ring + 40f, 640f, 48f), MenuWords.CodeHint(byPad), note);
+        GUI.Label(new Rect(Screen.width * 0.5f - 320f, middle.y + ring + 72f, 640f, 48f), MenuWords.BeforeTheMicrophone(Peers.Session is { Muted: true }), note);
     }
 }

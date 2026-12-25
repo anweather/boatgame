@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// All of the near village that touches no Unity object (#1571, D61), made on a worker once a boat is within sight of the isle, in the isle's own frame: Far, the village's one far block and its lamps, which stand beside the isle's far shape from 12 km in (the tern over the isle's top, its five lamps at night); and, once the isle itself is near, the village laid light level by level (TownLight), what stops a body (NearSolids), its lamps, its fire and its landing's posts. The gleaners' reef raft is left out of it: it goes to the reef and back with them (NearVillageAlive).
+// All of the near village that touches no Unity object (#1571, D61), made on a worker once a boat is within sight of the isle, in the isle's own frame: Far, the village's one far block and its lamps, which stand beside the isle's far shape from 12 km in (the tern over the isle's top, its five lamps at night); and, once the isle itself is near, the village laid light level by level (TownLight), what stops a body (NearSolids), its lamps, its fire and its landing's posts. The gleaners' reef raft is left out of it: it goes to the reef and back with them (NearVillageAlive). With -village-weather so are the hung flax, which comes in before rain, and the covers of the white pans.
 public sealed class NearIsleMade
 {
     public const string Raft = "the gleaners' reef raft";
@@ -16,6 +16,7 @@ public sealed class NearIsleMade
     public readonly NearIsleFar far;
     public readonly KitRecipe raft;
     public readonly List<(KitRecipe recipe, Vector3 corner, float turn)> canoes = new();
+    public readonly (KitRecipe recipe, Vector3 corner, float turn)? hung, covers;
     public readonly Vector3 fire;
     public List<NearSolids.Box> solids;
 
@@ -34,6 +35,13 @@ public sealed class NearIsleMade
                 canoes.Add(settlement.pieces[i]);
                 settlement.pieces.RemoveAt(i);
             }
+        if (VillageDay.On)
+        {
+            int at = settlement.pieces.FindIndex(p => p.recipe.type == NearVillageWorks.HungFlax);
+            hung = settlement.pieces[at];
+            settlement.pieces.RemoveAt(at);
+            covers = NearVillageWorks.Covers(plan);
+        }
         fire = new Vector3(plan.site.middle.x, plan.Ground(plan.site.middle), plan.site.middle.y);
         Lamps();
         rests = VillageSeats.Of(settlement, (x, z) => plan.Ground(new Vector2(x, z)));

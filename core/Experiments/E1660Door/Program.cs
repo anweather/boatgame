@@ -1,4 +1,4 @@
-// The Evening Door in broken rock (#1660), a look at a time: `e1660door look <kept folder> <step> <out folder> <eyes: name,name> [--wide 1200] [--light noon,low] [--grey]` bakes the squares those eyes see (falls and all kept in the folder) and draws them with the experiment's ray tracer; `make <kept folder> <step> <out folder> <the island's folder in StreamingAssets>` bakes the whole ring, lets fall what has no hold, lays the stones and writes rock.bin; `draft <kept folder> <step> <out folder> [--upto <the last square east>] [--near 1]` a quick look: nothing falls, no stones lie, and without --near nothing is as fine as from close by; `graft <kept folder> <step> <out folder> <folder of rock.bin> [--only 1,1/1,2]` the squares named made anew and set into a rock.bin already made (DoorGraft); `weigh <folder of rock.bin>` says how many faces each eye is shown; `from <folder of rock.bin> <out folder> <name:eye x,y,z,look x,y,z,lens[:light]/...>` draws a file already made. Through ../E1661/run.mjs's way (run.mjs here) each step says its seconds.
+// The Evening Door in broken rock (#1660), a look at a time: `e1660door look <kept folder> <step> <out folder> <eyes: name,name> [--wide 1200] [--light noon,low] [--grey]` bakes the squares those eyes see (falls and all kept in the folder) and draws them with the experiment's ray tracer; `make <kept folder> <step> <out folder> <the island's folder in StreamingAssets>` bakes the whole ring, lets fall what has no hold, lays the stones and writes rock.bin; `draft <kept folder> <step> <out folder> [--upto <the last square east>] [--near 1]` a quick look: nothing falls, no stones lie, and without --near nothing is as fine as from close by; `strew <kept folder> <step> <out folder> <the island's folder>` lays more of the fresh scars' stones on a rock.bin already made; `graft <kept folder> <step> <out folder> <folder of rock.bin> [--only 1,1/1,2]` the squares named made anew and set into a rock.bin already made (DoorGraft); `weigh <folder of rock.bin>` says how many faces each eye is shown; `holes <folder of rock.bin>` says from each eye how much of the rock's inside is seen through its skin and where; `fallen <folder of rock.bin>` the largest stones that would have no hold as drawn; `from <folder of rock.bin> <out folder> <name:eye x,y,z,look x,y,z,lens[:light]/...>` draws a file already made. Through ../E1661/run.mjs's way (run.mjs here) each step says its seconds.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -28,6 +28,16 @@ public static class E1660Program
             Drawn(DoorRock.Read(args[1]), args[2], args[3], int.Parse(Given("--wide", "960")), int.Parse(Given("--each", "2")), args.Contains("--grey"));
             return 0;
         }
+        if (args[0] == "fallen")
+        {
+            foreach (var (cubes, at) in DoorStanding.Fallen(DoorRock.Read(args[1]), 0).OrderByDescending(f => f.cubes).Take(12)) Say($"{cubes} m3 without a hold at {at}");
+            return 0;
+        }
+        if (args[0] == "holes")
+        {
+            Holed(DoorRock.Read(args[1]), Number(Given("--east", "9999")));
+            return 0;
+        }
         if (args[0] == "pops")
         {
             var rock = DoorRock.Read(args[1]);
@@ -46,12 +56,17 @@ public static class E1660Program
         if (args[0] == "shape")
         {
             var bare = new DoorSeen(field.big, Array.Empty<DoorPiece>());
-            foreach (string n in args[3].Split(',')) bare.Draw(DoorEyes.All.First(e => e.name == n), "west", 800, true, 2, Path.Combine(args[2], $"shape-{n}.png"));
+            foreach (string n in args[3].Split(',')) bare.Draw(DoorEyes.All.First(e => e.name == n), "side", 800, true, 2, Path.Combine(args[2], $"shape-{n}.png"));
             Say("drawn");
             return 0;
         }
         var bake = new DoorBake(field);
         if (Given("--say", "0") == "1") bake.says = Say;
+        if (args[0] == "strew")
+        {
+            Strewn(bake, args[4], Path.Combine(args[3], DoorRock.FileName));
+            return 0;
+        }
         var tiles = bake.Tiles().ToList();
         Say($"{tiles.Count} squares of rock");
         if (args[0] == "graft") tiles = Given("--only", "0,1/1,1/2,1/0,2/1,2/2,2").Split('/').Select(t => t.Split(',')).Select(t => (int.Parse(t[0]), int.Parse(t[1]))).Where(tiles.Contains).ToList();
@@ -72,9 +87,10 @@ public static class E1660Program
         {
             var own = new DoorPiece[tiles.Count];
             var bare = new DoorPiece[tiles.Count];
-            Parallel.For(0, 2 * tiles.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, k => (k % 2 == 0 ? own : bare)[k / 2] = bake.Kept(args[1], tiles[k / 2].i, tiles[k / 2].j, step, false, k % 2 == 1));
+            var broadly = new DoorPiece[tiles.Count];
+            Parallel.For(0, 3 * tiles.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, k => new[] { own, bare, broadly }[k % 3][k / 3] = bake.Kept(args[1], tiles[k / 3].i, tiles[k / 3].j, step, false, k % 3 > 0, k % 3 == 2));
             Say($"skinned, {own.Sum(p => (long)p.look.Length)} triangles");
-            var fresh = DoorRock.Of(new DoorLight(own, bare, Say).Packed(field.big, new List<RockPiece>()));
+            var fresh = DoorRock.Of(new DoorLight(own, bare, broadly, Say).Packed(field.big, new List<RockPiece>(), bake.scars.found.all));
             File.WriteAllBytes(Path.Combine(args[3], DoorRock.FileName), DoorGraft.Set(DoorRock.Read(args[4]), fresh, tiles));
             return 0;
         }
@@ -93,7 +109,11 @@ public static class E1660Program
                 close[k] = near ? bake.Kept(args[1], tiles[k].i, tiles[k].j, step, true) : rough[k];
             });
             Say($"skinned, {rough.Sum(p => (long)p.look.Length)} triangles, {bake.caves.Count} caves");
-            File.WriteAllBytes(Path.Combine(args[3], DoorRock.FileName), new DoorLight(close, rough, broadly, Say).Packed(field.big, new List<RockPiece>(), bake.scars.found.all));
+            var drafted = new DoorLight(close, rough, broadly, Say);
+            var bare = DoorRock.Of(drafted.Packed(field.big, new List<RockPiece>(), bake.scars.found.all));
+            var blocks = new DoorLaid(DoorStanding.Bed(bare, EveningDoorHanded.Read(Given("--isle", "unity/Assets/StreamingAssets/EveningDoor"), bare))).Lay(DoorBlocks.Of(field, bake.heaps).Where(p => p.at.x < (upTo + 1f) * DoorBake.Tile), Clear(bake));
+            Say($"{blocks.Count} great blocks at the foot of {DoorBlocks.Of(field, bake.heaps).Count(p => p.at.x < (upTo + 1f) * DoorBake.Tile)}: {string.Join(", ", blocks.Select(p => $"{2f * p.round:0} m at {p.at}"))}");
+            File.WriteAllBytes(Path.Combine(args[3], DoorRock.FileName), drafted.Packed(field.big, blocks, bake.scars.found.all));
             return 0;
         }
         if (Given("--hold", "1") == "1") bake.Hold(Path.Combine(args[1], "cubes.bin"), tiles, Say);
@@ -120,17 +140,29 @@ public static class E1660Program
             Say($"skinned, {all.Sum(p => (long)p.look.Length)} triangles, {all.Sum(p => p.stones.Count)} stones");
             bool Grounded(Vector3 p) => field.big.Rocky(p.x, p.z) < 3f && Mathf.Abs(p.y - field.big.Height(p.x, p.z)) < 4f;
             var light = new DoorLight(all, plain, broad, Say, Grounded);
-            for (int again = 0; again < 12; again++)
+            var before = new List<(int i, int j)>();
+            int stuck = 0;
+            for (int again = 0; again < MostAgain; again++)
             {
                 var hurt = bake.Holding.Seen(light.levels[0].at, light.levels[0].tris);
                 Say($"the skin as drawn asked: {hurt.Count} squares to skin again");
+                if (hurt.Count <= FewHurt)
+                {
+                    var hanging = DoorStanding.Fallen(DoorRock.Of(light.Packed(field.big, new List<RockPiece>(), bake.scars.found.all)), 0);
+                    foreach (var (cubes, at) in hanging.Where(h => h.cubes > 2)) Say($"{cubes} m3 hangs at {at}");
+                    if (hanging.All(h => h.cubes < DoorStanding.Crumb)) break;
+                    hurt = hurt.Union(bake.Holding.Loosed(hanging, 1f + stuck)).OrderBy(t => t).ToList();
+                    stuck = hurt.SequenceEqual(before) ? stuck + 1 : 0;
+                    before = hurt;
+                    Say($"as kept in the file: {hurt.Count} squares to skin again");
+                }
                 if (hurt.Count == 0) break;
                 bake.Holding.Settle(Say);
                 Parallel.ForEach(hurt, new ParallelOptions { MaxDegreeOfParallelism = 4 }, t =>
                 {
                     int k = tiles.IndexOf(t);
                     var stones = all[k].stones;
-                    all[k] = bake.Skin(t.i, t.j, step, false);
+                    all[k] = bake.Kept(args[1], t.i, t.j, step, false, false, false, again + 1);
                     all[k].stones = stones;
                 });
                 light = new DoorLight(all, plain, broad, Say, Grounded);
@@ -167,17 +199,43 @@ public static class E1660Program
         return 0;
     }
 
-    const int Stones = 16100, MostRounds = 24;
+    const int Stones = 16100, MostRounds = 24, MostAgain = 24, FewHurt = 4;
+
+    static Func<RockPiece, Vector3, bool> Clear(DoorBake bake) => (p, at) => bake.MayLie(p, at) && at.y + 0.6f * p.round > 1f;
 
     static List<RockPiece> Laid(DoorBake bake, List<(int i, int j)> tiles, DoorPiece[] all, DoorRock rock, string folder)
     {
         var bed = new DoorLaid(DoorStanding.Bed(rock, EveningDoorHanded.Read(folder, rock)));
-        var laid = bed.Lay(bake.scars.Strewn().Concat(all.SelectMany(p => p.stones)), bake.MayLie);
+        var laid = bed.Lay(DoorBlocks.Of(bake.field, bake.heaps), Clear(bake));
+        Say($"{laid.Count} great blocks at the foot, the largest {laid.Select(p => p.volume).DefaultIfEmpty().Max():0} m3");
+        laid.AddRange(bed.Lay(all.SelectMany(p => p.stones), bake.MayLie));
+        laid.AddRange(bed.Lay(bake.scars.Strewn(), bake.MayLie, true));
         int fallen = laid.Count;
         for (int round = 0; round < MostRounds && laid.Count < Stones; round++) laid.AddRange(bed.Lay(bake.Strewn(tiles, round), bake.MayLie).Take(Stones - laid.Count));
         Say($"{laid.Count} stones laid, {fallen} of them from where they fell; in all {string.Join(", ", bed.fates.Select(f => $"{f.Value} {f.Key}"))}");
         Say($"asked again: {bed.Asked(laid)}");
         return laid;
+    }
+
+    static void Strewn(DoorBake bake, string isle, string to)
+    {
+        var from = File.ReadAllBytes(Path.Combine(isle, DoorRock.FileName));
+        var rock = DoorRock.Of(from);
+        var bed = new DoorLaid(DoorStanding.Bed(rock, EveningDoorHanded.Read(isle, rock)));
+        bed.Already(rock.stones.Select(s => DoorStanding.Resting(rock, s)));
+        var laid = bed.Lay(bake.scars.Strewn(), bake.MayLie, true);
+        Say($"{laid.Count} stones laid on {rock.stones.Length}; {string.Join(", ", bed.fates.Select(f => $"{f.Value} {f.Key}"))}");
+        byte[] bytes;
+        StonesLie said;
+        do
+        {
+            bytes = DoorLight.WithStones(from, rock, laid);
+            said = DoorStanding.Lying(DoorRock.Of(bytes), EveningDoorHanded.Read(isle, DoorRock.Of(bytes)));
+        }
+        while (laid.RemoveAll(p => said.faults.Any(f => (f.at - p.at).magnitude < 0.06f)) > 0);
+        Say($"as read back from the file: {said}");
+        File.WriteAllBytes(to, bytes);
+        Say($"kept: {laid.Count} more stones, {bytes.Length / 1048576f:0.0} MB");
     }
 
     static void Drawn(DoorRock rock, string folder, string eyes, int wide, int each, bool grey)
@@ -202,6 +260,43 @@ public static class E1660Program
             var v = part[1].Split(',').Select(Number).ToArray();
             seen.Draw(new Eye(part[0], new Vector3(v[0], v[1], v[2]), new Vector3(v[3], v[4], v[5]), v[6]), part.Length > 2 ? part[2] : "noon", wide, grey, each, Path.Combine(folder, part[0] + ".png"));
             Say(part[0]);
+        }
+    }
+
+    static void Holed(DoorRock rock, float east)
+    {
+        const int Wide = 960, High = 540;
+        foreach (var e in DoorEyes.All)
+        {
+            var at = new List<Vector3>();
+            var tris = new List<int>();
+            void Put(DoorRockSkin s)
+            {
+                int first = at.Count;
+                at.AddRange(s.at);
+                foreach (int t in s.tris) tris.Add(first + t);
+            }
+            if (rock.FarOnly(e.at)) Put(rock.far);
+            else
+                foreach (var c in rock.cubes) Put(c.levels[DoorRock.LevelAt(c, e.at)]);
+            var rays = new Rays(at, tris, new List<int>(new int[tris.Count / 3]));
+            Vector3 ahead = (e.look - e.at).normalized, right = Vector3.Cross(Vector3.up, ahead).normalized, up = Vector3.Cross(ahead, right);
+            float tan = Mathf.Tan(0.5f * e.lens * Mathf.Deg2Rad);
+            var seen = new System.Collections.Concurrent.ConcurrentBag<Vector3>();
+            Parallel.For(0, High, new ParallelOptions { MaxDegreeOfParallelism = 4 }, y =>
+            {
+                for (int x = 0; x < Wide; x++)
+                {
+                    var way = (ahead + right * (tan * (2f * (x + 0.5f) / Wide - 1f)) + up * (tan * (High - 2f * y - 1f) / Wide)).normalized;
+                    float far = 9000f;
+                    int hit = rays.Hit(e.at, way, ref far);
+                    if (hit < 0) continue;
+                    var p = e.at + way * far;
+                    if (p.x < east && p.y > 0.5f && Vector3.Dot(Vector3.Cross(rays.e1[hit], rays.e2[hit]), way) > 0f) seen.Add(p);
+                }
+            });
+            var places = seen.GroupBy(p => (Mathf.RoundToInt(p.x / 12f), Mathf.RoundToInt(p.y / 12f), Mathf.RoundToInt(p.z / 12f))).OrderByDescending(g => g.Count()).Take(4);
+            Say($"{e.name,8}: {seen.Count} dots in {Wide * High} show the inside of the rock; {string.Join("; ", places.Select(g => $"{g.Count()} by {g.First()}"))}");
         }
     }
 

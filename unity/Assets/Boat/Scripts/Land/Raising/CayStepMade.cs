@@ -6,7 +6,7 @@ public sealed partial class CayStep : RaisingStep
 {
     public sealed partial class Made
     {
-        public KitMesh wreck, rag, camp, shore, strewn, crab, tern;
+        public KitMesh wreck, rag, camp, shore, strewn, crab, tern, lampsStick;
         public Vector3 crabAt, ragAt, ragAlong;
         public CayTerns.Bird[] terns;
         public readonly List<CaySolid> solids = new();
@@ -36,6 +36,7 @@ public sealed partial class CayStep : RaisingStep
         g.rag = Meshed(CayWreck.Rag(plan.cay, High, seed));
         var grownUp = island.Of<PalmsStep.Made>().palms[CayPlan.Trees.Length - 1];
         g.camp = Meshed(CayCamp.Lay(plan.cay, grownUp, High, seed));
+        if (FirstLamp.On) g.lampsStick = Meshed(CayCamp.TheLampsStick(plan.cay, FirstLamp.PlaceOn(plan) - new Vector3(plan.centre.x, 0f, plan.centre.y), High, seed));
         var bare = new CayLaid(plan.cay, High, seed) { world = seed };
         g.seats = CaySeats.Of(CayCamp.LyingTrunk(bare, grownUp), bare.On(CayPlan.FireRing.side, CayPlan.FireRing.ahead), CayCamp.TrunkFrom, CayCamp.TrunkTo);
         g.shore = Meshed(CayShore.Lay(plan.cay, High, seed));

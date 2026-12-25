@@ -48,6 +48,7 @@ public class FreeOfThePlanTests
         public int FarPoints(IslandSeen island) => 0;
         public int FarDetail(IslandSeen island) => 0;
         public FarSmoke Smoke(IslandSeen island) => default;
+        public ForestFar.Shape Kept(IslandSeen island, int worldSeed, System.Func<ForestFar.Shape> worked) => worked();
         public bool BirdsWheel(IslandSeen island) => false;
         public IslandSeen AsSeenFromAfar(IslandSeen island) => island;
         public bool Made(IslandSeen island) => false;
@@ -79,6 +80,9 @@ public class FreeOfThePlanTests
 
         public IslandSeen Moved(IslandSeen island, Vector2 by) => island;
         public Color MadeFar(IslandSeen island, Vector2 local, float mottle) => Color.white;
+        public bool OwnGround(IslandSeen island) => false;
+        public Color[] GroundColours(IslandSeen island, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step) => null;
+        public List<IslandSeen.Roof> Roofs(IslandSeen island) => new();
         public List<IslandSeen.Tree> Trees(IslandSeen island) => new();
         public List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed) => new();
     }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The files that make a player's first start as quick as the second (#1708): starts the fresh build in a new game as a player does, waits until it has written what it worked out of home (IslandCache/rock) and of the islands near it (IslandCache/<the code's print>), puts that in the build (StreamingAssets/IslandCache), and starts it again with an empty folder, as often as a start still works something out, so that a player's first works out nothing. Run after build.mjs and before release.mjs, on each platform for its own build: the files are named by the build's own code, so another build's are not found and are worked out as before.
-import { cpSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -37,14 +37,16 @@ export const islesIn = (kept) => (!existsSync(kept) ? [] : readdirSync(kept, { w
 const said = (files) => files.map((f) => `${f.name} ${f.size}`).join('\n');
 const whole = (files) => files.length > 0 && files.every((f) => f.name.endsWith(ending));
 
-async function written({ game, cache, kept, quietMs, mostMs }) {
+export const homeStands = (log) => existsSync(log) && /ISLAND RAISED High/.test(readFileSync(log, 'utf8'));
+
+async function written({ game, cache, kept, stands, quietMs, mostMs }) {
   const from = Date.now();
   let last = '', since = from;
   while (Date.now() - from < mostMs) {
     await rest(Math.min(500, quietMs / 4));
     if (game.exitCode !== null) throw new Error(`the game ended by itself (${game.exitCode}) before its files were written`);
     const files = filesIn(cache), now = said([...files, ...islesIn(kept)]);
-    if (now !== last) { last = now; since = Date.now(); }
+    if (now !== last || !stands()) { last = now; since = Date.now(); }
     if (whole(files) && Date.now() - since >= quietMs) return Date.now() - from;
   }
   throw new Error(`no whole files in ${cache} after ${Math.round(mostMs / 1000)} s`);
@@ -67,7 +69,7 @@ const ended = (game) => new Promise((done) => {
 
 export const Starts = 5;
 
-export async function shipIslandFiles({ start, cache, shipped, quietMs = 15000, mostMs = 300000, starts = Starts }) {
+export async function shipIslandFiles({ start, cache, shipped, stands = () => true, quietMs = 15000, mostMs = 300000, starts = Starts }) {
   const kept = path.dirname(cache), aside = `${kept}.aside`;
   if (existsSync(aside)) throw new Error(`${aside} is left from a run that was cut short: put it back as ${kept} or take it away`);
   if (existsSync(kept)) renameSync(kept, aside);
@@ -78,7 +80,7 @@ export async function shipIslandFiles({ start, cache, shipped, quietMs = 15000, 
     for (let turn = 1; !done; turn++) {
       const game = start();
       try {
-        if (turn === 1) tookMs = await written({ game, cache, kept, quietMs, mostMs });
+        if (turn === 1) tookMs = await written({ game, cache, kept, stands, quietMs, mostMs });
         else await anew({ game, cache, forMs: tookMs });
       } finally { await ended(game); }
       const fresh = filesIn(cache).filter((f) => f.name.endsWith(ending)), isles = islesIn(kept);
@@ -136,7 +138,10 @@ async function main(args) {
   const painted = args.includes('--islands') ? null : await shipPaintings({ start: () => startGame(playing(normalGame, ['-paint-files']), { game: exe }), kept: paintingsOf(cache), shipped: paintingsIn(shipped) });
   if (painted) console.log(`${painted.files.length} paintings, ${sizeOf(painted.files)} MB, in ${paintingsIn(shipped)}, in ${Math.round(painted.tookMs / 1000)} s`);
   if (args.includes('--paintings')) return;
-  const { files, tookMs } = await shipIslandFiles({ start: () => startGame(playing(normalGame, []), { game: exe }), cache, shipped });
+  const log = path.join(tmpdir(), `island-files-${process.pid}.log`);
+  const start = () => { rmSync(log, { force: true }); return startGame(playing(normalGame, ['-logFile', log]), { game: exe }); };
+  const { files, tookMs } = await shipIslandFiles({ start, cache, shipped, stands: () => homeStands(log) });
+  rmSync(log, { force: true });
   if (process.platform === 'darwin') execFileSync('codesign', ['--force', '--deep', '--sign', '-', path.join(build, 'Boat.app')], { stdio: 'inherit' });
   console.log(`${files.length} files, ${sizeOf(files)} MB, in ${shipped}; written ${Math.round(tookMs / 1000)} s after the click, and none again on the last start`);
 }

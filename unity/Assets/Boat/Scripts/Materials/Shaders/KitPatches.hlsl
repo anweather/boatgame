@@ -12,6 +12,7 @@
 
 #define KitLeafLets (_DetailNormalMapScale - 1.0)
 
+static const half KitFlameReflects = 0.06;
 static const float KitLeafFarShade = 0.45, KitLeafOwnShade = 0.35;
 
 TEXTURE3D(_PatchTex);
@@ -167,9 +168,6 @@ half KitEmberBreath(float3 positionWS)
 void KitPassFragment(
     Varyings input
     , out half4 outColor : SV_Target0
-#ifdef _WRITE_RENDERING_LAYERS
-    , out uint outRenderingLayers : SV_Target1
-#endif
 )
 {
     UNITY_SETUP_INSTANCE_ID(input);
@@ -205,9 +203,6 @@ void KitPassFragment(
     InitializeInputData(input, surfaceData.normalTS, inputData);
     SETUP_DEBUG_TEXTURE_DATA(inputData, UNDO_TRANSFORM_TEX(input.uv, _BaseMap));
 
-#if defined(_DBUFFER)
-    ApplyDecalToSurfaceData(input.positionCS, surfaceData, inputData);
-#endif
 
     InitializeBakedGIData(input, inputData);
 
@@ -220,8 +215,12 @@ void KitPassFragment(
         if (!indoors) surfaceData.occlusion *= CanopyOpen(inputData.positionWS, inputData.normalWS);
         indoorLit += CanopyLamps(inputData.positionWS, inputData.normalWS, indoors ? CanopyRoomOf(inputData.positionWS) : 0.0);
     }
-    if (_KitGlow.y > 0.0) indoorLit = 0.0;
     surfaceData.emission += surfaceData.albedo * (_KitGlow.x * _CanopyBurns.x + _KitGlow.y * KitEmberBreath(inputData.positionWS));
+    if (_KitGlow.y > 0.0)
+    {
+        indoorLit = 0.0;
+        surfaceData.albedo *= KitFlameReflects;
+    }
 
     half4 color = KitLit(inputData, surfaceData, LeafLit() && KitLeafLets > 0.0);
     color.rgb += KitSunShadowMend(inputData, surfaceData);
@@ -242,9 +241,6 @@ void KitPassFragment(
 
     outColor = color;
 
-#ifdef _WRITE_RENDERING_LAYERS
-    outRenderingLayers = EncodeMeshRenderingLayer();
-#endif
 }
 
 #endif

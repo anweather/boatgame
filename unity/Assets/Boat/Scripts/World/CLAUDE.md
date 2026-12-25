@@ -94,7 +94,8 @@ It is not the weather, the sea or anything drawn: only what everything may use.
 - **Nothing on the frame's thread past 2 ms (#1647):** what a mesh or a picture needs is worked out on `LowWork`; what only the frame may do is cut in steps:
   `TurnsAhead` (named things, a step a call, the wanted one first), `FrameTurn` (a share of a frame for an iterator), `HandedOver` (0.35 ms a megabyte handed to
   the card, by the ice wall's measured hand-over; slices). A new thing handed over gets its bytes a step in a `...HandedOverTests` (people, ice, islands have theirs), which
-  fails past 2 ms. The log's last line names the session's longest frame (`Play/LongestFrame`).
+  fails past 2 ms. The log's last line names the session's longest frame (`Play/LongestFrame`). Each stop over 100 ms has a `STOP` line as it happens
+  (`Play/StopsSaid`, `unity/docs/first-met.md`).
 - **Work that may wait (`LowWork`, T83):** the island maker's work (`MadeIslands`' maker and its preparing, `Islands.Make`
   and its steps made ahead, the colliders baked, a cliff's rocks, the ground's areas, the home made ahead, the far shapes, the
   reef's looks) runs on `LowWork.Run`, its own threads (the machine's cores less two, at least three), in play below the

@@ -69,8 +69,19 @@ public sealed partial class Writer
 
     string Converted(IConversionOperation c)
     {
+        if (c.OperatorMethod is { } span && IsSpan(c.Type) && (c.Operand.Type is IArrayTypeSymbol || Spans(c.Operand.Type) != null)) return $"$span({Expression(c.Operand)})";
         if (c.OperatorMethod is { } own) return Reached.Ours(own) ? $"{MethodName(own)}({Expression(c.Operand)})" : Say(c, own.ToDisplayString());
-        if (c.IsTryCast) return Say(c, "as");
+        if (c.IsTryCast)
+        {
+            string t = Temp();
+            return $"({t} = {Expression(c.Operand)}, {Question(t, c.Type, c)} ? {t} : null)";
+        }
+        if (Boxed(c.Operand) is { } inside && (Same(inside, c.Type) || Kind(inside) != SpecialType.None && Kind(inside) == Kind(c.Type))) return Expression(c.Operand);
+        if (c is { IsImplicit: false } && Reached.Ours(c.Type) && c.Operand.Type is { IsValueType: false } from && !c.Type.IsValueType && !reached.all.ClassifyCommonConversion(from, c.Type).IsImplicit)
+        {
+            string t = Temp();
+            return $"({t} = {Expression(c.Operand)}, {t} == null || {Question(t, c.Type, c)} ? {t} : $throw('InvalidCastException'))";
+        }
         return Cast(Expression(c.Operand), c.Operand.Type, c.Type, c);
     }
 
@@ -100,6 +111,8 @@ public sealed partial class Writer
             }
         }
         if (b == SpecialType.System_Int64 && real) return $"$dl({v})";
+        if (real && b is SpecialType.System_Byte or SpecialType.System_SByte or SpecialType.System_Int16 or SpecialType.System_UInt16 or SpecialType.System_Char) return Cast($"$i({v})", reached.all.GetSpecialType(SpecialType.System_Int32), to, at);
+        if (real && b == SpecialType.System_UInt32) return $"Number(BigInt.asUintN(32, $dl({v})))";
         if (Long(b) && (a == SpecialType.System_UInt32 || Small(a))) return b == SpecialType.System_UInt64 && a != SpecialType.System_UInt32 ? $"$lu(BigInt({v}))" : $"BigInt({v})";
         if (real || a == SpecialType.System_UInt32 || Small(a))
             switch (b)
@@ -113,6 +126,7 @@ public sealed partial class Writer
                 case SpecialType.System_Int16 when !real: return $"({v} << 16 >> 16)";
                 case SpecialType.System_SByte when !real: return $"({v} << 24 >> 24)";
             }
+        if (from.IsValueType && Reached.Ours(from) && from.TypeKind == TypeKind.Struct && to.TypeKind == TypeKind.Interface) return $"$copy({v})";
         if (!from.IsValueType && !to.IsValueType && at is not IConversionOperation { IsImplicit: false }) return v;
         if (from is INamedTypeSymbol { IsTupleType: true } x && to is INamedTypeSymbol { IsTupleType: true } y && x.TupleElements.Zip(y.TupleElements).All(p => Same(p.First.Type, p.Second.Type))) return v;
         if (!from.IsValueType && !to.IsValueType && reached.all.ClassifyCommonConversion(from, to).IsImplicit) return v;

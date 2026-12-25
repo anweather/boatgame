@@ -241,7 +241,7 @@ public class BoatStandIns : MonoBehaviour
 
     static bool Furled(Boat b, int mast) => b.SailOf(mast) is not { } s || s.set < ShipLook.FurledBelow;
 
-    static bool Bare(Boat b, int mast) => b.TryGetComponent<ShipLook>(out var look) && (look.bareYards >> mast & 1) != 0;
+    static bool Bare(Boat b, int mast) => b.YardBare(mast);
 
     void Sails(Boat b, HashSet<Renderer> skipped)
     {

@@ -5,6 +5,7 @@
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/CloudShadow.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/Air.hlsl"
 #define _ROCK_COLUMNS 1
+#define _ROCK_LAYERS 1
 #include "../../unity/Assets/Boat/Scripts/Land/Shaders/BrokenRock.hlsl"
 
 TEXTURE2D(_LandSoft);
@@ -14,7 +15,7 @@ TEXTURE2D(_LandShadowFar);
 [[vk::binding(__COUNTER__ + 100)]] SamplerComparisonState sampler_LinearClampCompare;
 float4 _LandCorner;
 float4 _LandStone, _LandStoneDark;
-float4 _LandRockOld, _LandRockDark, _LandRockFresh, _LandRockSoft, _LandRockTurf;
+float4 _LandRockOld, _LandRockDark, _LandRockFresh, _LandRockSoft, _LandRockTurf, _LandRockLaid, _LandRockBedded, _LandRockParted, _LandRockLined, _LandRockWatered;
 float4x4 _LandShadowNearMap, _LandShadowFarMap;
 float4 _LandShadowTexels;
 float4 _LandCasting;
@@ -179,7 +180,14 @@ float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
             stone.turfDeep = _LandRockTurf.rgb * 0.75;
             stone.turfPale = _LandRockTurf.rgb * 1.3;
             look = float4(fmod(mark, 16.0) / 15.0, fmod(floor(mark / 16.0), 8.0) / 7.0, bed == 2.0 ? 1.0 : 0.0, bed == 3.0 ? 1.0 : bed == 1.0 ? 0.5 : 0.0);
-            rock = BrokenRockOf(stone, local, n, look, lies, footprint);
+            RockPage page;
+            page.laid = _LandRockLaid;
+            page.bedded = _LandRockBedded;
+            page.parted = _LandRockParted;
+            page.lined = _LandRockLined;
+            page.watered = _LandRockWatered;
+            [branch] if (_LandRockLaid.x > 0.0) rock = LayeredRockOf(stone, page, local, n, look, lies, footprint);
+            else rock = BrokenRockOf(stone, local, n, look, lies, footprint);
         }
         else rock = BrokenRockAt(local, n, look, lies, footprint);
         float3 bent = normalize(n - (rock.bump - n * dot(rock.bump, n)));
@@ -188,7 +196,16 @@ float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
         color = rock.colour * (SampleSH(bent) * open + sun * saturate(dot(bent, toSun)) * saturate(dot(n, toSun) * 6.0) * seen + bounce * lerp(0.4, 1.0, lies) * half3(0.55, 0.47, 0.38) + FireLight(p, bent));
         float glance = pow(1.0 - saturate(dot(bent, v)), 5.0);
         color += rock.wet * ((0.02 + 0.16 * glance) * SampleSH(reflect(-v, n)) + sun * seen * 0.05 * pow(saturate(dot(n, normalize(toSun + v))), 24.0));
-        return float4(AiredToward(color, p), 1.0);
+        return float4(lerp(HazeToward(-toEye), color, AirSeen(away) * (kind < 9.5 ? ColumnUnsprayed(p.y, away) : 1.0)), 1.0);
+    }
+    if (kind > 3.25 && kind < 3.75)
+    {
+        float side = i.normalWS.x, age = i.normalWS.y * 10.0, left = i.normalWS.z, across = side * (0.6 + 0.42 * age), run = i.more - 7.0 * 1234.0;
+        float strands = 0.6 * (0.5 + 0.5 * Noise3(float3(3.1 * across, 0.09 * run, 1.0))) + 0.4 * (0.5 + 0.5 * Noise3(float3(7.3 * across + 5.0, 0.31 * run, 9.0)));
+        float parted = lerp(0.12, 0.62, 1.0 - left * exp2(-0.12 * age));
+        float thick = 0.72 * smoothstep(parted, parted + 0.3, strands) * (1.0 - side * side) * lerp(1.0, 0.75, saturate(0.3 * age)) * saturate(3.0 * left);
+        if (thick < InterleavedGradientNoise(i.positionCS.xy, 0)) discard;
+        return float4(AiredToward(half3(0.88, 0.92, 0.94) * (SampleSH(float3(0, 1, 0)) + sun * 0.45), p), 1.0);
     }
     if (kind > 7.5)
     {

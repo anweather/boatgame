@@ -31,6 +31,12 @@ public enum HomesPlace { Height, Shore, Heart }
 public abstract class HomesHand
 {
     public abstract string People { get; }
+
+    public virtual string Keeps => "Goose";
+
+    public virtual bool TiesThem => false;
+
+    public virtual bool KeepsDark => false;
     public abstract string Country { get; }
     public abstract PlaceKit Kit { get; }
     public abstract PlaceGlow[] Glows { get; }

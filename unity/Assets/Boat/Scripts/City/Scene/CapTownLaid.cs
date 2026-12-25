@@ -241,7 +241,7 @@ public sealed class CapTownLaid : MonoBehaviour
 
     Renderer Glowing(Transform at, KitMesh.Skin s)
     {
-        var r = KitDrawn.Skin(at, "Town", s, false);
+        var r = KitDrawn.Skin(at, "Town", s, false, homely: false);
         if (r == null) return null;
         var block = new MaterialPropertyBlock();
         block.SetVector(GlowId, CapTownLight.GlowOf(s.look));
@@ -273,7 +273,7 @@ public sealed class CapTownLaid : MonoBehaviour
     Renderer Lot(Transform at, CapTownLot lot, bool shades)
     {
         if (lot == null) return null;
-        if (lot.colours.Count == 0) return KitDrawn.Skin(at, "Town", lot.shape, false) is { } woven ? Kept(woven, shades) : null;
+        if (lot.colours.Count == 0) return KitDrawn.Skin(at, "Town", lot.shape, false, homely: false) is { } woven ? Kept(woven, shades) : null;
         var go = new GameObject("Town, " + CapTownLot.PaintOf(lot.shape.look), typeof(MeshFilter), typeof(MeshRenderer));
         go.transform.SetParent(at, false);
         var uvs = new List<Vector2>(lot.colours.Count);

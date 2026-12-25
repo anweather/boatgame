@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
 
 // The expressions: sums at C#'s own widths, calls, patterns, tuples as arrays, and a value copied where C# copies it and it could be seen.
@@ -53,8 +54,25 @@ public sealed partial class Writer
         return "null";
     }
 
-    static bool Fresh(IOperation o) => o switch
+    readonly Dictionary<IMethodSymbol, bool> hands = new(SymbolEqualityComparer.Default);
+
+    bool HandsNew(IMethodSymbol m)
     {
+        if (m == null) return false;
+        if (hands.TryGetValue(m, out bool known)) return known;
+        hands[m] = false;
+        if (m.ReturnsByRefReadonly || !reached.bodies.TryGetValue(m, out var body) || body.DescendantsAndSelf().Any(o => o is IAnonymousFunctionOperation or ILocalFunctionOperation)) return false;
+        var back = body.DescendantsAndSelf().OfType<IReturnOperation>().Where(r => r.ReturnedValue != null).ToArray();
+        return hands[m] = back.Length > 0 && back.All(r => r.ReturnedValue is ILocalReferenceOperation { Local.IsRef: false } || Fresh(r.ReturnedValue));
+    }
+
+    bool Fresh(IOperation o) => o switch
+    {
+        IInvocationOperation i when !i.Type.IsTupleType => HandsNew(i.TargetMethod),
+        IBinaryOperation b => HandsNew(b.OperatorMethod),
+        IUnaryOperation u => HandsNew(u.OperatorMethod),
+        IPropertyReferenceOperation p when Reached.Ours(p.Property) && !Reached.Auto(p.Property) && !p.Type.IsTupleType => HandsNew(p.Property.GetMethod),
+        IConditionalOperation c => c.WhenFalse != null && Fresh(c.WhenTrue) && Fresh(c.WhenFalse),
         IObjectCreationOperation or IDefaultValueOperation or ITupleOperation => true,
         IConversionOperation { OperatorMethod: null } c => Fresh(c.Operand),
         _ => o.ConstantValue.HasValue,
@@ -63,9 +81,11 @@ public sealed partial class Writer
     string Value(IOperation v, ISymbol to)
     {
         string said = Expression(v);
+        if (v.Type != null && Flat(v.Type) != null) return Apart(v) || Fresh(v) ? said : $"{said}.$copy()";
         if (v.Type == null || Plain(v.Type) || Fresh(v)) return said;
         bool kept = to != null && reached.changed.Contains(to is IFieldSymbol { CorrespondingTupleField: { } f } ? f : to);
-        return kept || reached.IsChanged(v) ? $"$copy({said})" : said;
+        if (!kept && !reached.IsChanged(v)) return said;
+        return v.Type.IsTupleType ? $"{said}.slice()" : v.Type is INamedTypeSymbol { IsGenericType: false } && Reached.Ours(v.Type) ? $"{said}.$copy()" : $"$copy({said})";
     }
 
     string Laid(IOperation v, ISymbol to, bool changes)
@@ -90,20 +110,31 @@ public sealed partial class Writer
     string Expression(IOperation o)
     {
         if (o.ConstantValue.HasValue) return Constant(o.ConstantValue.Value, o.Type, o.Syntax);
+        if (once.TryGetValue(o, out var had)) return had;
+        if ((Reassigned(o) ?? TakenApart(o)) is { } apart) return apart;
         switch (o)
         {
+            case ITupleBinaryOperation t: return Compared(t);
             case ILocalReferenceOperation l: return Local(l.Local.Name) + (l.Local.IsRef && !Lent(l.Type) ? ".v" : "");
             case IParameterReferenceOperation p: return Local(p.Parameter.Name) + (p.Parameter.RefKind == RefKind.Out || p.Parameter.RefKind == RefKind.Ref && !Lent(p.Type) ? ".v" : "");
             case IImplicitIndexerReferenceOperation { Argument: IUnaryOperation { OperatorKind: UnaryOperatorKind.Hat } back } x when Whose(x.Instance.Type) is "List" or "string": return $"$back({Expression(x.Instance)}, {Expression(back.Operand)}, {(Whose(x.Instance.Type) == "string" ? "$code" : "$at")})";
             case IArrayElementReferenceOperation { Indices.Length: 1 } e when e.Indices[0] is IUnaryOperation { OperatorKind: UnaryOperatorKind.Hat } back: return $"$back({Expression(e.ArrayReference)}, {Expression(back.Operand)}, $at)";
-            case ICoalesceAssignmentOperation c: return Twice(c.Target) ? $"({Expression(c.Target)} ?? {Assign(c.Target, Value(c.Value, Target(c.Target)))})" : "null";
-            case IInstanceReferenceOperation i: return i.ReferenceKind == InstanceReferenceKind.ImplicitReceiver ? made.Peek() : i.ReferenceKind == InstanceReferenceKind.ContainingTypeInstance ? "this" : Say(o, "a pattern of an odd kind");
+            case ICoalesceAssignmentOperation c: 
+                {
+                    var first = new List<string>();
+                    return Twice(c.Target, first) ? Led(first, $"({Expression(c.Target)} ?? {Assign(c.Target, Value(c.Value, Target(c.Target)))})") : "null";
+                }
+            case IInstanceReferenceOperation i: return i.ReferenceKind == InstanceReferenceKind.PatternInput && matched.Count > 0 ? matched.Peek() : i.ReferenceKind == InstanceReferenceKind.ImplicitReceiver ? made.Peek() : i.ReferenceKind == InstanceReferenceKind.ContainingTypeInstance ? "this" : Say(o, "a pattern of an odd kind");
             case IFieldReferenceOperation f: return Field(f);
             case IPropertyReferenceOperation p: return Property(p);
+            case IImplicitIndexerReferenceOperation { Argument: IRangeOperation part } x when x.Instance.Type.SpecialType == SpecialType.System_String: return Cut(x.Instance, part, null);
+            case IArrayElementReferenceOperation { Indices.Length: 1 } e when Plainly(e.Indices[0]) is IRangeOperation part: return Cut(e.ArrayReference, part, ((IArrayTypeSymbol)e.ArrayReference.Type).ElementType);
+            case IIsTypeOperation t: return $"({Question(Expression(t.ValueOperand), t.TypeOperand, o)}) === {(t.IsNegated ? "false" : "true")}";
+            case IArrayElementReferenceOperation e when InGrid(e): return $"$gridAt({Place(e)})";
             case IArrayElementReferenceOperation e: return e.Indices.Length == 1 ? $"$at({Expression(e.ArrayReference)}, {Expression(e.Indices[0])})" : Say(o, "an array of more than one way");
             case IBinaryOperation b:
+                if (b.IsLifted) return Lifted(b);
                 if (b.OperatorMethod is { } own && Reached.Ours(own)) return $"{MethodName(own)}({Value(b.LeftOperand, null)}, {Value(b.RightOperand, null)})";
-                if (b.IsLifted) return Say(o, "a sum of numbers that may be missing");
                 if (b.Type.SpecialType == SpecialType.System_String && b.OperatorKind == BinaryOperatorKind.Add) return $"({Text(b.LeftOperand)} + {Text(b.RightOperand)})";
                 return Sum(b.OperatorKind, b.Type, Expression(b.LeftOperand), Expression(b.RightOperand), b.LeftOperand, b.RightOperand, b.IsChecked, o);
             case IUnaryOperation u: return Unary(u);
@@ -152,8 +183,33 @@ public sealed partial class Writer
                 }
             case IDeclarationExpressionOperation d: return Expression(d.Expression);
             case IDiscardOperation: return "$0";
-            default: return Say(o, $"an expression of the kind {o.Kind}");
+            default: return o.Syntax is StackAllocArrayCreationExpressionSyntax { Initializer: null } && o.ChildOperations.Count == 1 && Spans(o.Type) is { } of && Plain(of) ? $"$made({Expression(o.ChildOperations.First())}, () => {Default(of, o.Syntax)})" : Say(o, $"an expression of the kind {o.Kind}");
         }
+    }
+
+    string Compared(ITupleBinaryOperation t)
+    {
+        bool same = t.OperatorKind == BinaryOperatorKind.Equals;
+        if (t.LeftOperand.Type is not INamedTypeSymbol { IsTupleType: true } a || t.RightOperand.Type is not INamedTypeSymbol { IsTupleType: true } b || a.TupleElements.Zip(b.TupleElements).Any(p => !Same(p.First.Type, p.Second.Type) || !Plain(p.First.Type) || !InPair(p.First.Type) || ByItself(p.First.Type) || p.First.Type is INamedTypeSymbol { IsTupleType: true })) return Say(t, "pairs compared that are not plain");
+        string one = Temp(), two = Temp();
+        return $"({one} = {Expression(t.LeftOperand)}, {two} = {Expression(t.RightOperand)}, {(same ? "" : "!")}$alike({one}, {two}))";
+    }
+
+    string Lifted(IBinaryOperation b)
+    {
+        if (b.LeftOperand.ConstantValue is { HasValue: true, Value: null } || b.RightOperand.ConstantValue is { HasValue: true, Value: null }) return Sum(b.OperatorKind, b.Type, Expression(b.LeftOperand), Expression(b.RightOperand), b.LeftOperand, b.RightOperand, false, b);
+        static ITypeSymbol Held(ITypeSymbol t) => t is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n ? n.TypeArguments[0] : t;
+        string one = Temp(), two = Temp(), begin = $"{one} = {Value(b.LeftOperand, null)}, {two} = {Value(b.RightOperand, null)}";
+        bool compares = b.Type.SpecialType == SpecialType.System_Boolean;
+        var of = Held(b.LeftOperand.Type);
+        if (compares && of.SpecialType == SpecialType.System_Boolean && b.OperatorKind is not (BinaryOperatorKind.Equals or BinaryOperatorKind.NotEquals)) return Say(b, "a yes and a no that may be missing");
+        if (!compares && Held(b.Type).SpecialType == SpecialType.System_Boolean) return Say(b, "a yes and a no that may be missing");
+        bool same = b.OperatorKind == BinaryOperatorKind.Equals, other = b.OperatorKind == BinaryOperatorKind.NotEquals;
+        string missing = same ? $"({one} ?? null) === ({two} ?? null)" : other ? $"({one} ?? null) !== ({two} ?? null)" : compares ? "false" : "null";
+        string now = b.OperatorMethod is { } own ? Reached.Ours(own) ? $"{MethodName(own)}({one}, {two})" : Say(b, own.ToDisplayString())
+            : same || other ? Plain(of) ? $"{one} {(same ? "===" : "!==")} {two}" : Say(b, $"{of} compared")
+            : Sum(b.OperatorKind, Held(b.Type), one, two, b.LeftOperand, null, b.IsChecked, b);
+        return $"({begin}, {one} == null || {two} == null ? {missing} : {now})";
     }
 
     string Handed(IMethodReferenceOperation r)
@@ -191,21 +247,51 @@ public sealed partial class Writer
             case IInstanceReferenceOperation: return $"this.$set({value})";
             case IDeclarationExpressionOperation d: return Assign(d.Expression, value);
             case IDiscardOperation: return value;
+            case IArrayElementReferenceOperation e when InGrid(e): return $"$gridPut({Place(e)}, {value})";
             case IArrayElementReferenceOperation { Type: ITypeParameterSymbol } g when Generics.Now.Of(g.Type).Any(t => reached.lent.Contains(reached.all.CreateArrayTypeSymbol(t))): return Say(to, "a generic's row of things lent elsewhere");
+            case IArrayElementReferenceOperation { Indices.Length: 1 } e when e.Indices[0] is IUnaryOperation { OperatorKind: UnaryOperatorKind.Hat } back && to.Parent is ISimpleAssignmentOperation: return $"$back({Expression(e.ArrayReference)}, {Expression(back.Operand)}, (a, i) => $put(a, i, {value}))";
             case IArrayElementReferenceOperation { Indices.Length: 1 } e when e.Indices[0].Type.SpecialType == SpecialType.System_Int32: return $"$put({Expression(e.ArrayReference)}, {Expression(e.Indices[0])}, {value})";
             case IPropertyReferenceOperation p:
                 if (!Reached.Ours(p.Property)) return PutElsewhere(p, value);
                 if (Reached.Auto(p.Property)) return p.Property.IsStatic ? $"({StaticField(p.Property)} = {value})" : $"({Expression(p.Instance)}.{p.Property.Name} = {value})";
-                if (p.Property.IsIndexer) return Say(to, "an indexer of its own written to");
+                if (p.Property.IsIndexer) return to.Parent is IAssignmentOperation or IIncrementOrDecrementOperation && to.Parent.Parent is IExpressionStatementOperation && p.Arguments.All(a => Simple(a.Value)) ? $"{Expression(p.Instance)}.{MethodName(p.Property.SetMethod)}({string.Join(", ", p.Arguments.Select(a => Value(a.Value, null)))}, {value})" : Say(to, "an indexer of its own written to");
                 return p.Property.IsStatic ? $"{MethodName(p.Property.SetMethod)}({value})" : $"({Expression(p.Instance)}.{p.Property.Name} = {value})";
             default: return Say(to, $"written to: {to.Kind}");
         }
     }
 
-    static bool Simple(IOperation o) => o == null || o.ConstantValue.HasValue || o is IDefaultValueOperation || o is IConversionOperation { OperatorMethod: null } v && Simple(v.Operand) || o is ILocalReferenceOperation or IParameterReferenceOperation or IInstanceReferenceOperation || o is IFieldReferenceOperation f && Simple(f.Instance) || o is IBinaryOperation { OperatorMethod: null } b && Simple(b.LeftOperand) && Simple(b.RightOperand);
+    static bool Simple(IOperation o) => o == null || o is IConditionalOperation { WhenFalse: not null } either && Simple(either.Condition) && Simple(either.WhenTrue) && Simple(either.WhenFalse) || o.ConstantValue.HasValue || o is IDefaultValueOperation || o is IConversionOperation { OperatorMethod: null } v && Simple(v.Operand) || o is ILocalReferenceOperation or IParameterReferenceOperation or IInstanceReferenceOperation || o is IFieldReferenceOperation f && Simple(f.Instance) || o is IBinaryOperation { OperatorMethod: null } b && Simple(b.LeftOperand) && Simple(b.RightOperand);
 
-    bool Twice(IOperation target)
+    readonly Dictionary<IOperation, string> once = new();
+
+    void Once(IOperation o, List<string> first)
     {
+        if (o == null || Simple(o) || once.ContainsKey(o)) return;
+        string t = Temp();
+        first.Add($"{t} = {Expression(o)}");
+        once[o] = t;
+    }
+
+    static string Led(List<string> first, string then) => first.Count == 0 ? then : $"({string.Join(", ", first)}, {then})";
+
+    bool Twice(IOperation target, List<string> first = null)
+    {
+        if (first != null)
+            switch (target)
+            {
+                case IArrayElementReferenceOperation e when e.Indices.All(x => x.Type.SpecialType == SpecialType.System_Int32):
+                    Once(e.ArrayReference, first);
+                    foreach (var i in e.Indices) Once(i, first);
+                    return true;
+                case IPropertyReferenceOperation { Property.IsIndexer: true, Instance: { Type.IsValueType: false } } p when p.Arguments.All(a => a.Parameter.RefKind == RefKind.None):
+                    Once(p.Instance, first);
+                    foreach (var a in p.Arguments) Once(a.Value, first);
+                    return true;
+                case IFieldReferenceOperation { Instance: { Type.IsValueType: true } } f when f.Instance is IArrayElementReferenceOperation or IFieldReferenceOperation: return Twice(f.Instance, first);
+                case IMemberReferenceOperation { Instance: { Type.IsValueType: false } } m and not IPropertyReferenceOperation { Property.IsIndexer: true }:
+                    Once(m.Instance, first);
+                    return true;
+            }
         bool fine = target switch
         {
             IMemberReferenceOperation m => Simple(m.Instance) && (m is not IPropertyReferenceOperation p || p.Arguments.All(a => Simple(a.Value))),
@@ -219,8 +305,14 @@ public sealed partial class Writer
 
     string Compound(ICompoundAssignmentOperation a)
     {
-        if (!Twice(a.Target)) return "null";
-        if (a.Type.SpecialType == SpecialType.System_String) return Assign(a.Target, $"({Text(a.Target)} + {Text(a.Value)})");
+        var first = new List<string>();
+        if (!Twice(a.Target, first)) return "null";
+        if (a.Type.SpecialType == SpecialType.System_String) return Led(first, Assign(a.Target, $"({Text(a.Target)} + {Text(a.Value)})"));
+        if (a.OperatorMethod is { } sum && Small(sum) && Flat(a.Type) != null)
+        {
+            var parts = Written(sum, null, new[] { a.Target, a.Value }, first).parts;
+            return Led(first, Assign(a.Target, Whole(a.Type, parts)));
+        }
         string was = Expression(a.Target), by = Expression(a.Value), now;
         if (a.OperatorMethod is { } own && Reached.Ours(own)) now = $"{MethodName(own)}({was}, {by})";
         else
@@ -230,19 +322,20 @@ public sealed partial class Writer
             now = Sum(a.OperatorKind, wide, a.InConversion.IsNumeric ? Cast(was, a.Target.Type, wide, a) : was, by, a.Target, a.Value, a.IsChecked, a);
             if (a.OutConversion.IsNumeric) now = Cast(now, wide, a.Target.Type, a);
         }
-        return Assign(a.Target, now);
+        return Led(first, Assign(a.Target, now));
     }
 
     ITypeSymbol Promoted(ITypeSymbol t) => Small(Kind(t)) ? reached.all.GetSpecialType(SpecialType.System_Int32) : t;
 
     string Step(IIncrementOrDecrementOperation i, bool alone)
     {
-        if (!Twice(i.Target) || i.OperatorMethod != null || i.IsLifted) return Say(i, "a step of an odd kind");
+        var first = new List<string>();
+        if (!Twice(i.Target, first) || i.OperatorMethod != null || i.IsLifted) return Say(i, "a step of an odd kind");
         var type = i.Target.Type;
         string was = alone || !i.IsPostfix ? null : Temp(), from = was ?? Expression(i.Target);
         var wide = Promoted(type);
         string now = Cast(Sum(i.Kind == OperationKind.Increment ? BinaryOperatorKind.Add : BinaryOperatorKind.Subtract, wide, from, Long(Kind(wide)) ? "1n" : "1", i.Target, null, i.IsChecked, i), wide, type, i);
-        return was == null ? Assign(i.Target, now) : $"({was} = {Expression(i.Target)}, {Assign(i.Target, now)}, {was})";
+        return Led(first, was == null ? Assign(i.Target, now) : $"({was} = {Expression(i.Target)}, {Assign(i.Target, now)}, {was})");
     }
 
     string Taken(IDeconstructionAssignmentOperation d)
@@ -274,6 +367,7 @@ public sealed partial class Writer
     {
         switch (p)
         {
+            case ITypePatternOperation t: return Surely(t.InputType, t.MatchedType) ? $"{v} != null" : Question(v, t.MatchedType, p);
             case IConstantPatternOperation c: return c.Value.ConstantValue is { HasValue: true, Value: null } ? $"{v} == null" : $"{v} === {Expression(c.Value)}";
             case IRelationalPatternOperation r: return $"{v} {(r.OperatorKind switch { BinaryOperatorKind.LessThan => "<", BinaryOperatorKind.LessThanOrEqual => "<=", BinaryOperatorKind.GreaterThan => ">", _ => ">=" })} {Expression(r.Value)}";
             case INegatedPatternOperation n: return $"!({Pattern(n.Pattern, v)})";
@@ -282,12 +376,13 @@ public sealed partial class Writer
             case IDeclarationPatternOperation d:
                 {
                     var from = d.InputType is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n ? n.TypeArguments[0] : d.InputType;
-                    if (!d.MatchesNull && !Same(from, d.MatchedType)) return Say(p, "a question of what type something is");
+                    bool asks = !d.MatchesNull && !Same(from, d.MatchedType);
                     string set = d.DeclaredSymbol == null ? "true" : $"(({Local(d.DeclaredSymbol.Name)} = {(Plain(d.DeclaredSymbol is ILocalSymbol l ? l.Type : from) || !reached.changed.Contains(d.DeclaredSymbol) ? v : $"$copy({v})")}), true)";
-                    return d.MatchesNull ? set : $"({v} != null && {set})";
+                    return d.MatchesNull ? set : $"({(asks ? Question(v, d.MatchedType, p) : $"{v} != null")} && {set})";
                 }
-            case IRecursivePatternOperation { DeconstructionSubpatterns.Length: 0, PropertySubpatterns.Length: 0 } e:
+            case IRecursivePatternOperation { DeconstructionSubpatterns.Length: 0, PropertySubpatterns.Length: 0 } e when Surely(e.InputType, e.MatchedType):
                 return e.DeclaredSymbol == null ? $"{v} != null" : $"({v} != null && (({Local(e.DeclaredSymbol.Name)} = {v}), true))";
+            case IRecursivePatternOperation e: return Parts(e, v);
             default: return Say(p, $"a pattern of the kind {p.Kind}");
         }
     }
@@ -295,17 +390,18 @@ public sealed partial class Writer
     string Array(IArrayCreationOperation a)
     {
         var of = ((IArrayTypeSymbol)a.Type).ElementType;
-        if (a.DimensionSizes.Length != 1) return Say(a, "an array of more than one way");
+        if (a.DimensionSizes.Length != 1) return Grid(a, of);
         if (a.Initializer != null) return $"[{string.Join(", ", a.Initializer.ElementValues.Select(e => Laid(e, null, reached.RowChanged(of))))}]";
         return $"$made({Expression(a.DimensionSizes[0])}, () => {Default(of, a.Syntax)})";
     }
 
-    string Interpolated(IInterpolatedStringOperation s)
+    string Interpolated(IInterpolatedStringOperation s, bool everywhere = false)
     {
         var parts = new List<string>();
         foreach (var p in s.Parts)
         {
             if (p is IInterpolatedStringTextOperation t) parts.Add(Expression(t.Text is IConversionOperation c ? c.Operand : t.Text));
+            else if (everywhere && p is IInterpolationOperation { Alignment: null } n && Plainly(n.Expression) is { Type: { IsValueType: true, TypeKind: not TypeKind.Enum } } v && v.Type.SpecialType is not (SpecialType.System_Char or SpecialType.System_Boolean)) parts.Add(Written(v, n.FormatString?.ConstantValue.Value as string, p));
             else if (p is IInterpolationOperation { Alignment: null, FormatString: null } i) parts.Add(Text(i.Expression));
             else parts.Add(Say(p, "a number written to a format"));
         }
@@ -318,6 +414,8 @@ public sealed partial class Writer
         var k = o.Type == null ? SpecialType.System_String : o.Type.SpecialType;
         if (k == SpecialType.System_String) return o.ConstantValue.HasValue ? Expression(o) : $"({Expression(o)} ?? '')";
         if (k == SpecialType.System_Char) return $"$char({Expression(o)})";
+        if (o.Type.TypeKind == TypeKind.Enum) return $"$called({Names(o.Type, o)}, {Expression(o)})";
+        if (k == SpecialType.System_Single) return $"$said({Expression(o)})";
         return Long(k) || k is SpecialType.System_Int32 or SpecialType.System_UInt32 or SpecialType.System_Byte ? $"String({Expression(o)})" : Say(o, $"a {o.Type.ToDisplayString()} written as words");
     }
 }

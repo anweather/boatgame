@@ -133,7 +133,7 @@ public sealed class ShipMadeShown
         }
         if (skin < p.skins.Count)
         {
-            var r = KitDrawn.Skin(into.root.transform, p.name, p.skins[skin], false);
+            var r = KitDrawn.Skin(into.root.transform, p.name, p.skins[skin], false, homely: false);
             if (r != null)
             {
                 r.forceRenderingOff = true;

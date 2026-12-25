@@ -1,4 +1,4 @@
-// What of the ring's broken stone is held and what must fall (#1660): the whole ring as metre cubes, the very places its skin is made from, asked by RockHold a square with its surroundings at a time until nothing more falls; what fell is air to the skin from then on, and lies below as stones.
+// What of the ring's broken stone is held and what must fall (#1660): the whole ring as metre cubes, the very places its skin is made from, asked by RockHold a square with its surroundings at a time until nothing more falls; what fell is air to the skin from then on, and lies below as stones. The skin as drawn is asked too, but only for its small pieces: the great ones have been weighed as cubes, and a hair's gap in the skin would let an arch go. Last the file itself is asked (Loosed): a lip that making the skin light has folded inside out reads as a pillar of rock under it, so the whole pillar's height is trimmed.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -75,7 +75,7 @@ public sealed class DoorHold
     readonly IReadOnlyList<(int i, int j)> tiles;
     public readonly HashSet<(int, int, int)> drums = new();
     const float WholeFrom = 0.4f;
-    const int Crumb = 3, Beyond = 10;
+    const int Crumb = 3, Beyond = 10, MostSeen = 500, LipOver = 26;
     const float Trusted = 0.7f;
     static readonly Vector3[] Offs = { new(0.004f, 0f, 0.004f), new(0.0137f, 0.5f, 0.0171f) };
 
@@ -95,7 +95,7 @@ public sealed class DoorHold
             foreach (var some in whole)
                 foreach (var block in some)
                     if (drums.Add(block)) blocks++;
-            say($"asked {pass} times: {fell.Count} stones without a hold, {fell.Sum(f => f.volume):0} m3; {blocks} blocks more went whole");
+            say($"asked {pass} times: {fell.Count} stones without a hold, {fell.Sum(f => f.volume):0} m3; {blocks} blocks more went whole; the largest {string.Join(", ", fell.OrderByDescending(f => f.volume).Take(4).Select(f => $"{f.volume:0} m3 at {f.at}"))}");
             if (fell.Count == before && blocks == 0) break;
         }
         fell.Sort((a, b) => (a.at.x, a.at.y, a.at.z).CompareTo((b.at.x, b.at.y, b.at.z)));
@@ -179,11 +179,13 @@ public sealed class DoorHold
                 int first = 0;
                 foreach (var (count, _) in hold.fell)
                 {
-                    for (int k = first; k < first + count && count >= Crumb; k++)
+                    for (int k = first; k < first + count && count is >= Crumb and <= MostSeen; k++)
                         for (int over = 0; over <= (off.y > 0f ? 1 : 0); over++)
                         {
                             int c = hold.went[k] / Tall, x = c % N, z = c / N, y = Mathf.Min(Tall - 1, hold.went[k] % Tall + over);
-                            if (!Mine(x) || !Mine(z) || !Within(x0 + x, Low + y, z0 + z) || Gone(x0 + x, Low + y, z0 + z)) continue;
+                            if (!Mine(x) || !Mine(z) || !Within(x0 + x, Low + y, z0 + z)) continue;
+                            bool still = Gone(x0 + x, Low + y, z0 + z);
+                            if (still && !Round(x0 + x, Low + y, z0 + z).Any(o => Rock(o.x, o.y, o.z))) continue;
                             int Edge(int v) => v < Beside + Beyond ? -1 : v >= Beside + Square - Beyond ? 1 : 0;
                             foreach (int a in new[] { 0, Edge(x) })
                                 foreach (int b in new[] { 0, Edge(z) }) hurt.TryAdd((t.i + a, t.j + b), true);
@@ -191,6 +193,12 @@ public sealed class DoorHold
                             {
                                 rock[Word(x0 + x, Low + y, z0 + z)] &= ~(1UL << (y & 63));
                                 gone[Word(x0 + x, Low + y, z0 + z)] |= 1UL << (y & 63);
+                                foreach (var o in Round(x0 + x, Low + y, z0 + z))
+                                    if (still)
+                                    {
+                                        rock[Word(o.x, o.y, o.z)] &= ~(1UL << (o.y - Low & 63));
+                                        gone[Word(o.x, o.y, o.z)] |= 1UL << (o.y - Low & 63);
+                                    }
                             }
                         }
                     first += count;
@@ -199,6 +207,30 @@ public sealed class DoorHold
         });
         return hurt.Keys.Where(tiles.Contains).OrderBy(t => t).ToList();
     }
+
+    public List<(int i, int j)> Loosed(IEnumerable<(int cubes, Vector3 at)> hanging, float wider = 1f)
+    {
+        var hurt = new HashSet<(int i, int j)>();
+        foreach (var (cubes, at) in hanging.Where(h => h.cubes is >= Crumb and <= MostSeen))
+        {
+            float round = wider * (1.5f + 0.7f * Mathf.Pow(cubes, 0.3333f));
+            int far = Mathf.CeilToInt(round), tall = Mathf.Max(far, Mathf.Min(LipOver, Mathf.CeilToInt(1.4f * cubes)));
+            for (int z = -far; z <= far; z++)
+                for (int y = -tall; y <= tall; y++)
+                    for (int x = -far; x <= far; x++)
+                    {
+                        var o = (x: Mathf.RoundToInt(at.x) + x, y: Mathf.RoundToInt(at.y) + y, z: Mathf.RoundToInt(at.z) + z);
+                        if (new Vector2(o.x - at.x, o.z - at.z).magnitude > round || !Within(o.x, o.y, o.z)) continue;
+                        rock[Word(o.x, o.y, o.z)] &= ~(1UL << (o.y - Low & 63));
+                        gone[Word(o.x, o.y, o.z)] |= 1UL << (o.y - Low & 63);
+                        foreach (int a in new[] { -Beyond, Beyond })
+                            foreach (int b in new[] { -Beyond, Beyond }) hurt.Add((Mathf.FloorToInt((o.x + a) / (float)Square), Mathf.FloorToInt((o.z + b) / (float)Square)));
+                    }
+        }
+        return hurt.Where(tiles.Contains).OrderBy(t => t).ToList();
+    }
+
+    static IEnumerable<(int x, int y, int z)> Round(int x, int y, int z) => new (int x, int y, int z)[] { (x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1) }.Where(o => Within(o.x, o.y, o.z));
 
     void Ask(int i, int j)
     {

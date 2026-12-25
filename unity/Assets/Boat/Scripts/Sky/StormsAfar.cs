@@ -1,14 +1,16 @@
 using UnityEngine;
 
-// The storms the sky draws as solid shapes, near and far (with -cloud-fluff; Shaders/StormAfar.hlsl, StormBody.hlsl): of the storms the weather has laid round the eye, the few that look largest within 76 km, the nearest first (it hides the others), each its place, how wide its cloud stands and how whole it is, its life (how grown, how hard it rains, how much ice it has), and the way they all go, which is the way the wind up there draws their anvils out. The same storms, from the same weather, as the map, the rain and the sea are made from. A thundercloud that grows of itself in the weather's air (WeatherCells.Cell, the one a new world begins with far off among them) is one of them. The last of the few fades as another comes to look as large (KeepsItsPlace), so none is there in one picture and gone in the next as one flies. The great storm that ruins the village (RuiningStorm) is one of them too and never left out for want of room, for its towers over the sea are a sign it gives; as its wall comes near it leaves the sky to the storm in rings the weather's map has of it.
+// The storms the sky draws as solid shapes, near and far (with -cloud-fluff; Shaders/StormAfar.hlsl, StormBody.hlsl): of the storms the weather has laid round the eye, the few that look largest within 76 km (90 by day, when a white top is seen farther), the nearest first (it hides the others), each its place, how wide its cloud stands and how whole it is, its life (how grown, how hard it rains, how much ice it has), and the way they all go, which is the way the wind up there draws their anvils out. The same storms, from the same weather, as the map, the rain and the sea are made from. A thundercloud that grows of itself in the weather's air (WeatherCells.Cell, the one a new world begins with far off among them) is one of them. The last of the few fades as another comes to look as large (KeepsItsPlace), so none is there in one picture and gone in the next as one flies. The great storm that ruins the village (RuiningStorm) is one of them too and never left out for want of room, for its towers over the sea are a sign it gives; from afar it stands larger with -storm-on-the-sea, and is down to its true width before it is near (RuinWide); as its wall comes near it leaves the sky to the storm in rings the weather's map has of it.
 public static class StormsAfar
 {
     public const int Most = 6;
-    public const float Gone = 76000f, CloudWider = 1.12f, LeastStorm = 0.15f, SummitFrom = 0.9f, CellCore = 0.44f, PlaceSure = 0.15f, RuinMatters = 10f;
+    public const float Gone = 76000f, GoneByDay = 90000f, DayFrom = 0.15f, DayWhole = 0.4f, CloudWider = 1.12f, LeastStorm = 0.15f, SummitFrom = 0.9f, CellCore = 0.44f, PlaceSure = 0.15f, RuinMatters = 10f, RuinWider = 1.35f, RuinTrueWithin = 13000f, RuinWiderFrom = 19000f;
 
-    public static float LooksLarge(float storm, float radius, float away) => away >= Gone || storm <= LeastStorm ? 0f : storm * radius / Mathf.Max(away, radius) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Gone, Gone * 0.8f, away));
+    public static float GoneAt(float sunUp) => Mathf.Lerp(Gone, GoneByDay, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(DayFrom, DayWhole, sunUp)));
 
-    public static int Find(WeatherCells.Systems systems, Vector2 eye, Vector2 shift, Vector4[] into, Vector4[] life)
+    public static float LooksLarge(float storm, float radius, float away, float gone = Gone) => away >= gone || storm <= LeastStorm ? 0f : storm * radius / Mathf.Max(away, radius) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(gone, gone * 0.8f, away));
+
+    public static int Find(WeatherCells.Systems systems, Vector2 eye, Vector2 shift, Vector4[] into, Vector4[] life, float gone = Gone, bool ruinLarger = false)
     {
         System.Span<float> large = stackalloc float[Most];
         int found = 0;
@@ -16,12 +18,12 @@ public static class StormsAfar
         if (systems.sites != null)
             for (int i = 0; i < Mathf.Min(systems.siteNi * systems.siteNj, systems.sites.Length); i++)
             {
-                Consider(systems.sites[i].Own, eye, shift, into, life, large, ref found, ref leftOut);
-                Consider(systems.sites[i].other, eye, shift, into, life, large, ref found, ref leftOut);
+                Consider(systems.sites[i].Own, eye, shift, into, life, large, gone, ref found, ref leftOut);
+                Consider(systems.sites[i].other, eye, shift, into, life, large, gone, ref found, ref leftOut);
             }
-        if (systems.home.on) Consider(systems.home.disc, eye, shift, into, life, large, ref found, ref leftOut);
-        if (systems.ruin.on) Consider(systems.ruin.disc, eye, shift, into, life, large, ref found, ref leftOut, StillFar(systems.ruin, eye), RuinMatters);
-        for (int i = 0; i < systems.cellCount; i++) Consider(OfCell(systems.cells[i]), eye, shift, into, life, large, ref found, ref leftOut);
+        if (systems.home.on) Consider(systems.home.disc, eye, shift, into, life, large, gone, ref found, ref leftOut);
+        if (systems.ruin.on) Consider(systems.ruin.disc, eye, shift, into, life, large, gone, ref found, ref leftOut, StillFar(systems.ruin, eye), RuinMatters, ruinLarger ? RuinWide((systems.ruin.disc.at - eye).magnitude) : 1f);
+        for (int i = 0; i < systems.cellCount; i++) Consider(OfCell(systems.cells[i]), eye, shift, into, life, large, gone, ref found, ref leftOut);
         for (int k = 0; k < found; k++) into[k].w *= KeepsItsPlace(large[k], leftOut);
         for (int k = found; k < Most; k++) into[k] = life[k] = Vector4.zero;
         NearestFirst(eye - shift, into, life, found);
@@ -51,12 +53,14 @@ public static class StormsAfar
 
     public static Vector4 Life(Storms.Disc disc) => new(Mathf.Max(disc.towers, disc.storm), disc.storm, Mathf.Clamp01(Mathf.Max(2f * disc.storm, 2f * disc.towers - 1f)), 0f);
 
+    public static float RuinWide(float away) => Mathf.Lerp(1f, RuinWider, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(RuinTrueWithin, RuinWiderFrom, away)));
+
     static float Away(Vector4 storm, Vector2 eye) => (new Vector2(storm.x, storm.y) - eye).sqrMagnitude;
 
-    static void Consider(Storms.Disc disc, Vector2 eye, Vector2 shift, Vector4[] into, Vector4[] life, System.Span<float> large, ref int found, ref float leftOut, float share = 1f, float matters = 1f)
+    static void Consider(Storms.Disc disc, Vector2 eye, Vector2 shift, Vector4[] into, Vector4[] life, System.Span<float> large, float gone, ref int found, ref float leftOut, float share = 1f, float matters = 1f, float wider = 1f)
     {
-        float radius = Storms.Radius(disc.size) * CloudWider, away = (disc.at - eye).magnitude, stands = Stands(disc), whole = share * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LeastStorm, 0.6f, stands));
-        float looks = LooksLarge(stands, radius, away) * Mathf.Lerp(1f, matters, whole);
+        float radius = Storms.Radius(disc.size) * CloudWider * wider, away = (disc.at - eye).magnitude, stands = Stands(disc), whole = share * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LeastStorm, 0.6f, stands));
+        float looks = LooksLarge(stands, radius, away, gone) * Mathf.Lerp(1f, matters, whole);
         if (looks <= 0f || share <= 0f) return;
         int at = found;
         while (at > 0 && large[at - 1] < looks) at--;

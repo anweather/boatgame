@@ -161,6 +161,11 @@ void SurfEnvelope(float4 bed, float h0, out float high, out float presence, out 
     high = min(shoaled, most) * lerp(1.0, 0.65, broken) * presence;
 }
 
+float SurfPastBreaking(float4 bed, float h0)
+{
+    return 1.0 - (_SeaLevel - bed.x) / max(1.99 * clamp(bed.z / 1.69, 0.0, h0), 0.05);
+}
+
 float SurfCalm(float4 bed, float h0)
 {
     float high, presence, broken;
@@ -281,6 +286,8 @@ float WashRising(float wobble)
     return lerp(risingA, risingB, _SeaSurf.z);
 }
 
+static const float SheetFalls = 0.25;
+
 float SurfSheet(float4 bed, float2 world, float2 shoreward, float h0)
 {
     float incoming = clamp(bed.z / 1.69, 0.0, h0);
@@ -290,7 +297,7 @@ float SurfSheet(float4 bed, float2 world, float2 shoreward, float h0)
     float2 foot = WashFoot(world, shoreward, bed.w);
     float a = SurfRush(_SeaSurfPhase.x, wobble) * lerp(1.0, WashReach(foot, WashNumber(_SeaSurfWash.x, _SeaSurfPhase.x, wobble)), ashore);
     float b = SurfRush(_SeaSurfPhase.y, wobble) * lerp(1.0, WashReach(foot, WashNumber(_SeaSurfWash.y, _SeaSurfPhase.y, wobble) + 2048.0), ashore);
-    return runUp * lerp(a, b, _SeaSurf.z) - 4.0 * max(bed.w, 0.0) - 0.2 * max(-bed.w - 15.0, 0.0);
+    return runUp * lerp(a, b, _SeaSurf.z) - SheetFalls * max(bed.w, 0.0) - 0.2 * max(-bed.w - 15.0, 0.0);
 }
 
 void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal, out float jacobian)

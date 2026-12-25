@@ -39,6 +39,15 @@ public class MadeLooksTests
         MadeLooks.Drawn(new OneLook { look = look, colour = colour, sand = sand, way = way }, Vector2.zero, out water, out over);
 
     [Test]
+    public void AFootpathIsThePathKitsToDrawAndAStreetTheGrounds()
+    {
+        Near(MadeLook.Low, Grass, out _, out var path, 0f, new Vector3(1f, 0f, 1.2f));
+        Assert.AreEqual(0f, path.z, "no second path is painted, halfway between two legs of a hairpin");
+        Near(MadeLook.Low, Grass, out _, out var street, 0f, new Vector3(1f, 0f, 3f));
+        Assert.AreEqual(3f + MadeLooks.WayShown, street.z, 1e-4f);
+    }
+
+    [Test]
     public void ALakeAndARiverAreWaterAndNothingElseIs()
     {
         foreach (MadeLook look in System.Enum.GetValues(typeof(MadeLook)))
@@ -82,10 +91,10 @@ public class MadeLooksTests
     [Test]
     public void ItsPathsAndTheEdgeOfItsSandAreHandedOn()
     {
-        Near(MadeLook.Low, Grass, out _, out var over, 2f, new Vector3(0.3f, 0.4f, 1.5f));
+        Near(MadeLook.Low, Grass, out _, out var over, 2f, new Vector3(0.3f, 0.4f, 2.5f));
         Assert.AreEqual(0.3f, over.x, 1e-6f);
         Assert.AreEqual(0.4f, over.y, 1e-6f);
-        Assert.AreEqual(1.5f + MadeLooks.WayShown, over.z, 1e-6f);
+        Assert.AreEqual(2.5f + MadeLooks.WayShown, over.z, 1e-6f);
         Assert.AreEqual(2f + MadeLooks.SandShown, over.w, 1e-6f);
         Near(MadeLook.Low, Grass, out _, out var none, 500f);
         Assert.AreEqual(0f, none.z, "no path here");
@@ -95,12 +104,13 @@ public class MadeLooksTests
     }
 
     [Test]
-    public void FromAfarItIsItsOwnColourAShadeDarker()
+    public void FromAfarItIsItsOwnColourAShadeDarkerAndItsGrassAsTheTurfIsLit()
     {
         foreach (var (look, colour) in new[] { (MadeLook.Low, Grass), (MadeLook.Cliff, Chalk), (MadeLook.Beach, Yellow) })
         {
             var near = Near(look, colour, out _, out _);
             var far = MadeLooks.Far(new OneLook { look = look, colour = colour }, Vector2.zero);
+            if (MadeLooks.Grained(look, colour)) near = MadeLooks.Turfed(near);
             Alike(new Color(near.r * MadeLooks.FarShade, near.g * MadeLooks.FarShade, near.b * MadeLooks.FarShade), far, look.ToString());
             Assert.AreEqual(1f, far.a);
         }

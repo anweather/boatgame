@@ -15,6 +15,7 @@ What it can and cannot judge, held against Unity: `docs/research/kit-bench/READM
 | `bench.mjs scene <place's key> <name> <folder> --eye x,up,z --at x,up,z [words]` | one picture from an eye in a place |
 | `bench.mjs draw <city \| village:<key>> "<type>" <folder>` | one kind of building: four sides, a corner from 1.7 m, a sheet of its variations, a `.json` of the facts |
 | `bench.mjs beside <ours.png> <kept picture> <out.png> [--part l,t,r,b] [--kept-part l,t,r,b]` | a kept picture, ours, and ours half laid over it |
+| `dotnet run --project tools/kit-bench/Bodies -- <out.png> <pixels> <columns> "<kind> field=number ...\|from,high,metres" ...` | the animals' bodies alone, any pose from any side, in a second, no driver |
 | `raft.mjs <views.json> <folder> [names] [--fine 1]` | the crew's raft on her sea |
 | `kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` | one kind's pictures on one sheet for the user |
 | `painted_sheet.py <views.json> <out folder> "<title>=<folder>" ... [--pair <view>-<light>]` | a view on one sheet, before beside after, a row a light; with `--pair` two folders' picture of one light at full size |
@@ -57,6 +58,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
   is the places `home-village-eye` and `home-village-after`, whose people come down at first light unless told otherwise.
   `--film frames,a second,from` draws the real ones moving, so many pictures from so many seconds after the hour
   (`docs/design/studies/149-villages-alive/film.mjs` joins them).
+- `--beasts 1` with `--hour`: the home village's animals too (#99), with `sail`, `known`, `rain<hour>`, `wind<hour>`, `fish:u:v`, `hold`, `pet<hands>` or `alone` joined by `+`.
 - `--figure x,z[,up[,turn[,pose]]]`, as often as wanted, one more; the
   poses are `poses` in `bench.mjs` (a sitter's `up` is the deck's).
 - `--time seconds` the place at that moment of its own clock, where it moves by itself; the eye rides what moves, unless `--hovers`.
@@ -88,6 +90,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 **The ground and the water**
 
 - `--snow 0.8` lies where the sun falls (set it overhead, `--sun 86,205`) and falls, but not with `--in`.
+- `--underfoot` what lies on the ground near the eye, as `-ground-underfoot` draws it in a town (`Look/Shaders/Underfoot.hlsl`'s `FloorTown`).
 - `--trodden` the ground as `-trodden-ground` draws it (the game's `TroddenGround.hlsl` over the painting, and the loose bits).
 - `--wet 0.8` after rain. `--ripple 1` small waves on water laid flat. `--sea r,g,b,r,g,b,metres` its colour shallow, deep, and how far
   down it clears. The swell, the shut water, and still water

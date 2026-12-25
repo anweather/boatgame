@@ -203,11 +203,11 @@ public sealed class DoorBake
 
     public bool MayLie(RockPiece p, Vector3 at) => !Seaway(at, p.round) && field.big.Kept(at.x, at.z) >= p.round + 1f;
 
-    public DoorBody Body(int i, int j, bool plain = false, bool broad = false) => new(field, heaps, caves, lip, new Vector2(i, j) * Tile, plain, hold, scars, broad);
+    public DoorBody Body(int i, int j, bool plain = false, bool broad = false) => new(field, heaps, caves, new Vector2(i, j) * Tile, plain, hold, scars, broad);
 
-    public DoorPiece Kept(string folder, int i, int j, float step, bool stones, bool plain = false, bool broad = false)
+    public DoorPiece Kept(string folder, int i, int j, float step, bool stones, bool plain = false, bool broad = false, int round = 0)
     {
-        string path = Path.Combine(folder, $"skin-{(broad ? "Broad" : plain ? "Plain" : "Near")}-{step.ToString(System.Globalization.CultureInfo.InvariantCulture)}-{(stones ? 1 : 0)}-{i}-{j}.bin");
+        string path = Path.Combine(folder, $"skin-{(round > 0 ? $"Round{round}" : broad ? "Broad" : plain ? "Plain" : "Near")}-{step.ToString(System.Globalization.CultureInfo.InvariantCulture)}-{(stones ? 1 : 0)}-{i}-{j}.bin");
         if (!File.Exists(path))
         {
             var made = Skin(i, j, step, stones && !plain, plain, broad);

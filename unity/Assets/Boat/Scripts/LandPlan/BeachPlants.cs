@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The plants of the beach (B95), as numbers: creeping vines reaching down onto the sand from where the land's shader begins its grass, tufts of sea grass on the dry upper beach, and the wrack line (driftwood, weed and shells) along the line of weed and shell it draws where the waves leave off (LandLook). Each piece's kind, place, turn and size come from the island's ground as drawn and its seed (D2); none in the water, in the village or its way to the dock, on the hill path, by a palm or a flax stand, nor across the line where a swimmer washes up. Plain arithmetic for the island's worker thread; Islands draws them.
+// The plants of the beach (B95), as numbers: creeping vines reaching down onto the sand from where the land's shader begins its grass, tufts of sea grass on the dry upper beach, in companies with bare sand between, tallest in their middles, and the wrack line (driftwood, weed and shells) along the line of weed and shell it draws where the waves leave off (LandLook). Each piece's kind, place, turn and size come from the island's ground as drawn and its seed (D2); none in the water, in the village or its way to the dock, on the hill path, by a palm or a flax stand, nor across the line where a swimmer washes up. Plain arithmetic for the island's worker thread; Islands draws them.
 public static class BeachPlants
 {
     public enum Kind { Vine, SeaGrass, Driftwood, Weed, Shells }
@@ -10,6 +10,7 @@ public static class BeachPlants
     public const float VineGreenLow = 0.3f, VineGreenHigh = 0.85f, OnSand = 0.5f, GrassGreenAtMost = 0.2f, ClearOfStem = 1.5f;
     public const float LowestGrown = 0.5f, HighestGrown = 6f;
     public const int Most = 6000;
+    public const float CompanyWide = 5.5f, CompanyFrom = -0.02f, CompanyWhole = 0.2f, CompanyFull = 2.6f, StraysOut = 0.05f, SmallestOut = 0.55f;
 
     public struct Piece
     {
@@ -105,7 +106,7 @@ public static class BeachPlants
             if (normal.y < UprightFrom) return;
             if (!Choose(laid, local, h, normal, U(plan, index, 3), out var kind)) return;
             var downhill = new Vector2(normal.x, normal.z);
-            var piece = Make(plan, index, kind, local, h, downhill);
+            var piece = Make(laid, index, kind, local, h, downhill);
             if (!Fits(piece, Ground, laid.Normal)) return;
             if (!Clear(plan, laid.anchor, piece, stems)) return;
             if (!ClearOfSpots(piece, spots)) return;
@@ -160,11 +161,18 @@ public static class BeachPlants
             return roll < Share(plan.kind, kind) * (0.6f + 0.6f * clump);
         }
         else return false;
-        return roll < Share(plan.kind, kind) * clump * clump;
+        return roll < Share(plan.kind, kind) * clump * clump * (kind == Kind.SeaGrass ? Mathf.Lerp(StraysOut, CompanyFull, Company(world)) : 1f);
     }
 
-    static Piece Make(IslandPlan plan, int index, Kind kind, Vector2 local, float h, Vector2 downhill)
+    public static float Company(Vector2 world)
     {
+        float t = Mathf.Clamp01((IslandPlan.Noise(world / CompanyWide + new Vector2(211f, 83f)) - CompanyFrom) / (CompanyWhole - CompanyFrom));
+        return t * t * (3f - 2f * t);
+    }
+
+    static Piece Make(Laying laid, int index, Kind kind, Vector2 local, float h, Vector2 downhill)
+    {
+        var plan = laid.plan;
         float a = U(plan, index, 4), b = U(plan, index, 5), c = U(plan, index, 6), d = U(plan, index, 7);
         float down = downhill.sqrMagnitude > 1e-8f ? Mathf.Atan2(downhill.x, downhill.y) * Mathf.Rad2Deg : d * 360f;
         Vector3 size;
@@ -177,8 +185,8 @@ public static class BeachPlants
                 break;
             case Kind.SeaGrass:
             {
-                float wide = Mathf.Lerp(0.35f, 0.9f, a);
-                size = new Vector3(wide, Mathf.Lerp(0.3f, 0.7f, b), wide * Mathf.Lerp(0.8f, 1.2f, c));
+                float within = Mathf.Lerp(SmallestOut, 1.1f, Company(laid.World(local))), wide = Mathf.Lerp(0.35f, 0.9f, a) * within;
+                size = new Vector3(wide, Mathf.Lerp(0.3f, 0.7f, b) * within, wide * Mathf.Lerp(0.8f, 1.2f, c));
                 turn = d * 360f;
                 break;
             }

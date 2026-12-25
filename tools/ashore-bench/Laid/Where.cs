@@ -80,8 +80,9 @@ public sealed partial class Where
                 return hides ? Cast(b) : b;
             }).ToArray(), own, square, hides));
         }
-        foreach (var of in g.squares) Levels(of, l => l == 0 ? "the ground, whole" : "the ground, thin " + l, of.levels.Select(l => (CornerPiece.Taken(island.verts, l.corners), l.tris)), true, 2, 768f);
-        Console.WriteLine($"the ground in {g.squares.Count} squares, at each level {string.Join(", ", Enumerable.Range(0, 4).Select(l => g.squares.Sum(q => q.Triangles(l))))}");
+        if (g.squares == null) ground.Add(Batch.Of("the ground", island.verts, g.tris, true, true));
+        else foreach (var of in g.squares) Levels(of, l => l == 0 ? "the ground, whole" : "the ground, thin " + l, of.levels.Select(l => (CornerPiece.Taken(island.verts, l.corners), l.tris)), true, 2, 768f);
+        if (g.squares != null) Console.WriteLine($"the ground in {g.squares.Count} squares, at each level {string.Join(", ", Enumerable.Range(0, 4).Select(l => g.squares.Sum(q => q.Triangles(l))))}");
         if (g.skin != null) ground.Add(Batch.Of("the ground, fine skin", g.skin.verts, g.skin.tris, true, true));
         farGround.Add(Batch.Of("the ground, far", g.farVerts, g.farTris, true, true));
         foreach (var c in island.Of<RocksStep.Made>().cut ?? new()) Levels(c.square, l => l == 0 ? "loose rocks" : "loose rocks, joined", c.levels.Select(l => (l.verts, l.tris)), false, 1, 1024f);
@@ -207,7 +208,6 @@ public sealed partial class Where
     }
 
     public static bool Before;
-    static int LeastShade;
     BehindHills behind;
 
     bool Hid(Vector3 lo, Vector3 hi) => !Before && behind.Hides(lo, hi);
@@ -249,7 +249,7 @@ public sealed partial class Where
         if (!Before && shade != null && fromFire < VillageLevels.WholeTo)
             foreach (var cell in shade.cells)
             {
-                int l = Mathf.Max(LeastShade, ShadeCells.LevelAt(cell.Away(eye), 0));
+                int l = ShadeCells.LevelAt(cell.Away(eye), 0);
                 foreach (var tris in new[] { cell.shapes[l].tris, cell.shapes[l].sheets })
                 {
                     if (tris.Length == 0) continue;
@@ -286,8 +286,17 @@ public sealed partial class Where
         var far = new Vector3(off.x, 2.2f, off.y);
         var sun = Sky.SunDirection(18f, Warmth.Latitude(plan.centre.y));
         var sea = dock + out2 * 1500f;
+        var cay = new IslandWorld(new IslandOptions(cayMade: true)).Wreck(IslandPlan.FocusSeed);
+        (string, Vector3, Vector3, float) FromTheCay(int which)
+        {
+            var (name, at, way) = OnTheCay(cay)[which];
+            var local = at - new Vector3(plan.centre.x, 0f, plan.centre.y);
+            return (name, local, local + way * 100f, 10f);
+        }
         return new[]
         {
+            FromTheCay(0),
+            FromTheCay(1),
             ("sea", new Vector3(sea.x, 2.2f, sea.y), new Vector3(sea.x + sun.x * 100f, 2.2f, sea.y + sun.z * 100f), 17.8f),
             ("off", far, new Vector3(village.x, 40f, village.y), 12f),
             ("beach", eye, inland, 12f),
@@ -295,7 +304,6 @@ public sealed partial class Where
             OfTheBench(plan, height, "sunset", new Vector3(0f, 4f, 0f), 265f, 6f, 18.1f),
             OfTheBench(plan, height, "home-noon", new Vector3(851f, 3f, 435f), 261f, 2f, 12f),
             OfTheBench(plan, height, "beach-walk", new Vector3(155.8f, 3f, 290.3f), 358f, -10f, 12f),
-            OfTheBench(plan, height, "inland-down", new Vector3(156.6f, 1.65f, 300.2f), 240f, -45f, 12f),
             OfTheBench(plan, height, "beach-down", new Vector3(156.6f, 2.6f, 300.2f), 60f, -45f, 12f),
             Night("village-night", village - out2 * 9f, height(village - out2 * 9f), 1.6f, out2, 4f),
             Night("dock-night", dock + out2 * 10f, 0f, 2.5f, -out2, 2f),
@@ -330,7 +338,6 @@ public sealed partial class Where
             return;
         }
         Before = args.Contains("--before");
-        LeastShade = Array.IndexOf(args, "--shade-least") is >= 0 and var least ? int.Parse(args[least + 1]) : 0;
         var where = new Where(seed);
         Console.WriteLine($"made in {clock.Elapsed.TotalSeconds:0} s; ground {where.island.n} points a side, {where.island.step:0.00} m apart; the village {plan2(where)}");
         int w = Array.IndexOf(args, "--at");
@@ -340,26 +347,11 @@ public sealed partial class Where
             if (asked != null && !asked.Contains(name)) continue;
             clock.Restart();
             var view = new Counted(eye, at, 60f, Sky.SunDirection(hour, Warmth.Latitude(where.plan.centre.y)));
-            var handed = where.At(eye, view);
-            var parts = view.Of(handed);
+            var parts = view.Of(where.At(eye, view));
             Console.WriteLine($"\n## {name}: eye {eye.x:0.0}, {eye.y:0.0}, {eye.z:0.0} toward {at.x:0.0}, {at.y:0.0}, {at.z:0.0}, hour {hour} ({clock.Elapsed.TotalSeconds:0.0} s; the hills looked along in {where.looked:0.0} ms)");
-            Rings(where, eye, at);
             Table(parts);
-            var fire = new Vector3(where.plan.village.x - where.plan.centre.x, where.plan.Height(where.plan.village) + 1.75f, where.plan.village.y - where.plan.centre.y);
-            var round = Counted.RoundAFire(handed, fire, BonfireLight.WholeGathering.reach);
-            Console.WriteLine($"the fire's own shadows by night, six faces: {round.triangles / 1000f:0} thousand triangles in {round.draws} draws ({string.Join(", ", round.faces.Select(f => (f / 1000f).ToString("0")))})");
+            where.Sunk(eye, at - eye);
         }
-    }
-
-    const float ThirdRingTo = 25f, FadesBefore = 0.87f;
-
-    static void Rings(Where where, Vector3 eye, Vector3 at)
-    {
-        var turn = Quaternion.LookRotation(at - eye);
-        float tall = Mathf.Tan(30f * Mathf.Deg2Rad);
-        var seen = new PictureEnds();
-        seen.Look(turn * Vector3.right, turn * Vector3.up, turn * Vector3.forward, new Vector2(tall * 16f / 9f, tall));
-        if (seen.All(where.island.Of<LandShownStep.Made>().hills.near, eye, ThirdRingTo * FadesBefore)) Console.WriteLine("all that is seen lies within the third ring of shadow: the fourth is not drawn");
     }
 
     static string plan2(Where w) => $"at {w.plan.village - w.plan.centre}, dock head {w.plan.DockHead - w.plan.centre}";
@@ -367,9 +359,9 @@ public sealed partial class Where
     static void Table(Dictionary<string, Tally> parts)
     {
         string K(long v) => v == 0 ? "" : v < 100000 ? (v / 1000f).ToString("0.0") : (v / 1000f).ToString("0");
-        Console.WriteLine("| part | camera k | things | all draws | out of view k | behind a hill k | under 2 px k | seen k | pixels paid k | in turn, near before far k | pixels shown k | shadow k | shadow draws | by cascade k |");
-        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
-        void Row(string name, Tally t) => Console.WriteLine($"| {name} | {K(t.camera)} | {t.draws} | {t.handed} | {K(t.outside)} | {K(t.behind)} | {K(t.small)} | {K(t.seen)} | {K(t.paid)} | {K(t.inTurn)} | {K(t.shown)} | {K(t.shadow)} | {t.shadowDraws} | {string.Join(" ", t.cascades.Select(K))} |");
+        Console.WriteLine("| part | camera k | things | all draws | out of view k | behind a hill k | under 2 px k | seen k | pixels paid k | pixels shown k | shadow k | shadow draws | by cascade k |");
+        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+        void Row(string name, Tally t) => Console.WriteLine($"| {name} | {K(t.camera)} | {t.draws} | {t.handed} | {K(t.outside)} | {K(t.behind)} | {K(t.small)} | {K(t.seen)} | {K(t.paid)} | {K(t.shown)} | {K(t.shadow)} | {t.shadowDraws} | {string.Join(" ", t.cascades.Select(K))} |");
         foreach (var (name, t) in parts.OrderByDescending(p => p.Value.camera + p.Value.shadow)) Row(name, t);
         foreach (var group in parts.GroupBy(p => IsLand(p.Key) ? "land" : p.Key.StartsWith("the made village") ? "village" : "plants"))
         {

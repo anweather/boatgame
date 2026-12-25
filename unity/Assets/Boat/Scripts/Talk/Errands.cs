@@ -5,7 +5,7 @@ public static class Errands
 {
     public const string TorchGood = "torch";
     public const int Salt = 1567, Least = 2, Most = 3;
-    public const float NearDays = 2f, FarDays = 3f;
+    public const float NearDays = 2f, FarDays = 9f;
 
     public static readonly string[] Near = { "coconut", "fish", TorchGood };
 

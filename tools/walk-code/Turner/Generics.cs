@@ -46,7 +46,7 @@ public sealed class Generics
 
     public void Mixed(Refused refused)
     {
-        foreach (var p in given.Keys)
+        foreach (var p in given.Keys.Where(Reached.Ours))
         {
             var all = Of(p);
             if (all.Any(t => t.IsTupleType) && all.Any(t => t is IArrayTypeSymbol || !t.IsTupleType && t.AllInterfaces.Any(i => i.Name == "IEnumerable") && t.SpecialType != SpecialType.System_String)) refused.Say(p, "a generic given both tuples and rows");

@@ -17,7 +17,7 @@ struct ClearAir
 {
     float room, from, to, damp;
     float2 at, cell;
-    bool asked;
+    bool asked, fine;
 };
 
 float2 CeilingCell(float2 xz)
@@ -50,8 +50,7 @@ float4 CeilingsAt(float2 xz)
 {
     float4 roof = SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, (xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
     bool known = _CloudRegionRect.w > 0.5, land = LandCloudNear(xz);
-    LandCloudHere = land;
-    LandNear = land;
+    LandClose = land;
     PlainHere = known && roof.g > 0.5 && !land;
     DampMost = known ? min(roof.a + DampMargin, 1.0) : 1.0;
     FairHere = _CloudFluff <= 0.0 && known && !land && roof.a < DampAnywhere;
@@ -77,10 +76,11 @@ ClearAir OverHead(float3 p)
     air.cell = CeilingCell(p.xz);
     air.at = 0.0;
     air.asked = false;
+    air.fine = false;
     air.from = p.y > roof.r ? roof.r : max(roof.g, p.y > SheetTo ? SheetTo : 0.0);
     air.to = p.y < SheetFrom && p.y <= roof.r ? SheetFrom : AnyHeight;
     bool over = OverTheRoof(p.y, roof);
-    [branch] if (over && LandNear) over = p.y > LandTops(p);
+    [branch] if (over && LandClose) over = p.y > LandTops(p);
     air.room = over ? AnyRoom : 0.0;
     return air;
 }
@@ -103,6 +103,66 @@ float HighestTop(float2 need, float damp)
 #endif
 }
 
+float Thickened(float top, float4 wild)
+{
+#ifdef LOOK_FLUFF
+    return max(WildThickens ? max(top, ThinHeapLifts) + wild.y : top, wild.x);
+#else
+    return top;
+#endif
+}
+
+ClearAir AskedOfTheHeaps(float3 p, ClearAir air, bool slab)
+{
+    float2 column = air.at;
+    float4 wild = 0.0;
+    bool stands = false;
+#ifdef LOOK_FLUFF
+    [branch] if (!PlainHere)
+    {
+        wild = SAMPLE_TEXTURE2D_LOD(_CloudWilds, sampler_CloudCeilings, (column - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
+        air.cell = WildCell(column);
+        air.fine = true;
+        air.damp = wild.x >= 1.0 ? wild.z : AnyHeight;
+        wild.x -= 1.0;
+    }
+    [branch] if (LandClose) stands = LandTops(p) > 0.0;
+    [branch] if (BodiesMarched && !stands) stands = BodyNear(p.xz);
+#endif
+    [branch] if (!stands && air.damp <= DampAnywhere)
+    {
+        float4 need = SAMPLE_TEXTURE2D_LOD(_CloudNeeds, sampler_CloudNeeds, (column + _CloudWind.xz + _CloudBy.xz) * _CloudNeedsLook.x, 0);
+        float damp = min(air.damp + DampMargin, 1.0), range = _CloudTop - _CloudBase;
+#ifdef LOOK_FLUFF
+        WildThickens = wild.y > 0.0 || wild.x > TowerThickens;
+#endif
+        float highest = Thickened(HighestTop(need.zw, damp), wild), over = _CloudBase + (highest + TopMargin) * range;
+        air.room = _CloudNeedsLook.w;
+        [branch] if (p.y <= over)
+        {
+            highest = Thickened(HighestTop(need.xy, damp), wild);
+            over = _CloudBase + (highest + TopMargin) * range;
+            air.room = p.y > over ? _CloudNeedsLook.z : 0.0;
+        }
+        air.from = max(over, p.y > SheetTo ? SheetTo : 0.0);
+#ifdef LOOK_FLUFF
+        float iceLow = _CloudBase + IceFrom * range, iceHigh = _CloudBase + IceTill * range;
+        bool iced = wild.w > 0.0, underIce = iced && p.y < iceLow, overIce = iced && p.y > iceHigh, inIce = iced && !underIce && !overIce;
+        air.to = underIce ? min(air.to, iceLow) : air.to;
+        air.from = overIce ? max(air.from, iceHigh) : air.from;
+        air.room = inIce ? 0.0 : air.room;
+        wild.x = inIce ? NothingKnown : wild.x;
+        HeapsClear = slab && air.room > 0.0 && CastShareNow <= 0.0;
+        if (slab) air.room = 0.0;
+        WildHigh = wild.x < 0.0 ? AnyHeight : wild.x + TopMargin;
+        WildLies = wild.y;
+        WildDamp = damp;
+        air.room = max(air.room, 0.0);
+#endif
+    }
+    return air;
+}
+
 ClearAir BetweenHeaps(float3 p, ClearAir air)
 {
     HeapsClear = false;
@@ -110,54 +170,13 @@ ClearAir BetweenHeaps(float3 p, ClearAir air)
 #ifndef LOOK_FLUFF
     if (slab) return air;
 #endif
-    float2 column = ColumnOf(p);
-    air.at = column;
+    air.at = ColumnOf(p);
     air.asked = true;
     air.to = p.y < SheetFrom ? SheetFrom : AnyHeight;
-    bool overCast = p.y > _CloudBase + CastDeep + CastSag;
-    [branch] if (CastShareNow >= 1.0 && overCast && !slab)
-    {
-        air.from = max(_CloudBase + CastDeep + CastSag, p.y > SheetTo ? SheetTo : 0.0);
-        air.room = CastShareEvery;
-        return air;
-    }
-    [branch] if (_CloudNeedsLook.x <= 0.0 || (CastShareNow > 0.0 && !overCast)) return air;
-    float4 wild = 0.0;
-#ifdef LOOK_FLUFF
-    wild = SAMPLE_TEXTURE2D_LOD(_CloudWilds, sampler_CloudCeilings, (column - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
-    air.cell = WildCell(column);
-    air.damp = wild.x >= 1.0 ? wild.z : AnyHeight;
-    wild.x -= 1.0;
-    bool stands = false;
-    [branch] if (LandNear) stands = LandTops(p) > 0.0;
-    [branch] if (BodiesMarched && !stands) stands = BodyNear(p.xz);
-    if (stands) return air;
-#endif
-    if (air.damp > DampAnywhere) return air;
-    float4 need = SAMPLE_TEXTURE2D_LOD(_CloudNeeds, sampler_CloudNeeds, (column + _CloudWind.xz + _CloudBy.xz) * _CloudNeedsLook.x, 0);
-    float damp = min(air.damp + DampMargin, 1.0), range = _CloudTop - _CloudBase;
-    float2 tops = float2(HighestTop(need.zw, damp), HighestTop(need.xy, damp));
-#ifdef LOOK_FLUFF
-    WildThickens = wild.y > 0.0 || wild.x > TowerThickens;
-    tops = max(WildThickens ? max(tops, ThinHeapLifts) + wild.y : tops, wild.x);
-#endif
-    float wide = _CloudBase + (tops.x + TopMargin) * range, near = _CloudBase + (tops.y + TopMargin) * range;
-    air.room = p.y > wide ? _CloudNeedsLook.w : p.y > near ? _CloudNeedsLook.z : 0.0;
-    air.from = max(p.y > wide ? wide : near, p.y > SheetTo ? SheetTo : 0.0);
-#ifdef LOOK_FLUFF
-    float iceLow = _CloudBase + IceFrom * range, iceHigh = _CloudBase + IceTill * range;
-    bool iced = wild.w > 0.0, underIce = iced && p.y < iceLow, overIce = iced && p.y > iceHigh, inIce = iced && !underIce && !overIce;
-    air.to = underIce ? min(air.to, iceLow) : air.to;
-    air.from = overIce ? max(air.from, iceHigh) : air.from;
-    air.room = inIce ? 0.0 : air.room;
-    wild.x = inIce ? NothingKnown : wild.x;
-    HeapsClear = slab && air.room > 0.0 && CastShareNow <= 0.0;
-    if (slab) air.room = 0.0;
-    WildHigh = wild.x < 0.0 ? AnyHeight : wild.x + TopMargin;
-    WildLies = wild.y;
-    WildDamp = damp;
-    air.room = max(air.room, 0.0);
-#endif
+    bool overCast = p.y > _CloudBase + CastDeep + CastSag, whole = CastShareNow >= 1.0 && overCast && !slab;
+    air.from = whole ? max(_CloudBase + CastDeep + CastSag, p.y > SheetTo ? SheetTo : 0.0) : air.from;
+    air.room = whole ? CastShareEvery : air.room;
+    [branch] if (!whole && _CloudNeedsLook.x > 0.0 && (CastShareNow <= 0.0 || overCast)) air = AskedOfTheHeaps(p, air, slab);
     return air;
 }
 
@@ -167,7 +186,7 @@ bool StillClear(float3 p, ClearAir air)
     bool clear = p.y > air.from && p.y < air.to && (air.room >= AnyRoom || max(off.x, off.y) < air.room);
     [branch] if (!clear) return false;
 #ifdef LOOK_FLUFF
-    clear = all((air.asked ? WildCell(column) : CeilingCell(p.xz)) == air.cell);
+    clear = all((air.fine ? WildCell(column) : CeilingCell(p.xz)) == air.cell);
     [branch] if (BodiesMarched && clear && air.asked) clear = !BodyNear(p.xz);
     [branch] if (clear && LandCloudNear(p.xz)) clear = air.asked && LandTops(p) <= 0.0;
     return clear;

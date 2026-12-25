@@ -7,7 +7,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..');
-const kinds = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg' };
+const kinds = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 
 export function served(folder) {
   return new Promise((done) => {
@@ -30,7 +30,8 @@ export async function opened(folder, key, { size = [1280, 720], phone = false, s
     page.on('console', (m) => m.type() === 'error' && said.push(m.text()));
     page.on('pageerror', (e) => said.push(e.message));
     await page.goto(`${site.at}${key ? `#${key}#debug` : ''}`);
-    if (key) await page.waitForFunction(() => (window.walk?.state.walking && window.walk.folk && !window.walk.drawn.town.shapes.some((s) => s.late)) || document.getElementById('trouble').classList.contains('on'), null, { timeout: 90000 }).catch((e) => said.push(e.message));
+    if (key) await page.waitForFunction(() => (window.walk?.state.walking && (window.walk.state.share = 0.2) && window.walk.folk && !window.walk.drawn.town.shapes.some((s) => s.late) && (!window.walk.drawn.town.facts.paint || window.walk.drawn.paint)) || document.getElementById('trouble').classList.contains('on'), null, { timeout: 90000 }).catch((e) => said.push(e.message));
+    if (key) await page.evaluate(() => window.walk && (window.walk.state.share = 1));
   }
   return { page: pages[0], pages, said, close: async () => (await browser.close(), site.close()) };
 }

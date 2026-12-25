@@ -8,6 +8,8 @@ public sealed class SongInPlay : MonoBehaviour
 {
     public const float LooksEvery = 0.2f, TellsEvery = 3f, NearTheFire = 90f, AshoreWithin = 260f, FarFrom = 1500f, EyesUp = 1.6f;
 
+    public const int SongRows = 158;
+
     public static SongInPlay Instance { get; private set; }
 
     public List<SongCity> Cities { get; private set; }
@@ -29,6 +31,19 @@ public sealed class SongInPlay : MonoBehaviour
         if (!SongPieces.InPlay || Instance != null || Islands.Instance == null) return;
         Instance = new GameObject("The old song").AddComponent<SongInPlay>();
         DontDestroyOnLoad(Instance.gameObject);
+        MenuRows.Place(SongRows, true, add =>
+        {
+            if (!Shared.Keeper || Instance == null || Instance.Told is not { } told) return;
+            int line = told.story.NextUnknown();
+            if (line < SongPieces.Lines) add($"The old song: line {line + 1} of {SongPieces.Lines} comes home", () => Instance.ComesHome(line));
+        });
+    }
+
+    void ComesHome(int line)
+    {
+        Told.story.LearnsAtHome(line);
+        changed = true;
+        Debug.Log("SONG " + Told.Text().Replace('\n', '|'));
     }
 
     void Awake()
@@ -140,7 +155,7 @@ public sealed class SongInPlay : MonoBehaviour
     {
         var s = new SongSeen { world = GameClock.World, quay = SongKeeping.Nowhere, raisedTo = SongKeeping.Nowhere, listener = Shared.Me };
         var centre = World.HomeCentre;
-        s.hour = SkyInScene.Handed.Here ? SkyInScene.Handed.Hour : 12f;
+        s.hour = SkyInScene.Handed.Here ? SkyInScene.Handed.HourAt(s.world, World.InScene(centre)) : 12f;
         s.day = s.evening = (int)TalkSettings.Default.Day(s.world, World.Of(centre));
         bool allFar = true, any = false;
         foreach (var c in Crew())

@@ -104,6 +104,5 @@ export function saidOf(px, width, group = 1) {
       }
     }
   const mean = (a) => a.reduce((x, y) => x + y, 0) / Math.max(a.length, 1), sorted = [...sums].sort((a, b) => a - b);
-  const all = [0, 1].map((c) => px.reduce((sum, v, i) => (i % 4 === c && isCount(i - c) ? sum + v : sum), 0) / (px.length / 4));
-  return { all: { sums: all[0], reads: all[1] }, share: (sums.length * group * group) / (width * height), sums: mean(sums), reads: mean(reads), worst: sorted[Math.floor(sorted.length * 0.99)] ?? 0 };
+  return { share: (sums.length * group * group) / (width * height), sums: mean(sums), reads: mean(reads), worst: sorted[Math.floor(sorted.length * 0.99)] ?? 0 };
 }

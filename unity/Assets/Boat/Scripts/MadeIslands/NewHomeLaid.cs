@@ -2,12 +2,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The new village as a game world holds it on the Evening Door (#1631, D8, behind -new-home): the plan (NewVillage), the same in every world and for every player, found on the island's own ground and then set down on the ground as it is drawn and walked, with no earth moved: a home on stones stands on as many as the slope asks for (OnTheGround). The island is told what is taken (Clear), so nothing grows where a home, a way or the camp will be, and which ground is trodden (Worn) by who is there as the island is raised. Laid the first time somebody asks, on the worker that asks.
+// The new village as a game world holds it on the Evening Door (#1631, D8, behind -new-home): the plan (NewVillage), the same in every world and for every player, found on the island's own ground and then set down on the ground as it is drawn and walked, with no earth moved: a home on stones stands on as many as the slope asks for (OnTheGround). The island is told what is taken (Clear), so nothing grows where a home, a way or the camp will be, and which ground is trodden (Worn) by who is there as the island is raised: each way from the day somebody first goes along it, darker for ten days; the ground at what is done there; and the camp's bare ring, which has greened over by the thirtieth day. Laid the first time somebody asks, on the worker that asks.
 public sealed class NewHomeLaid
 {
     public const string Flag = "-new-home";
     public const int Seed = 1;
-    public const float HutKeeps = 2.2f, WayKeeps = 1.1f, PieceKeeps = 1.2f, CampKeeps = 1.5f, FringeWide = 1.1f, WornMost = 0.85f;
+    public const float HutKeeps = 2.2f, WayKeeps = 1.1f, PieceKeeps = 1.2f, CampKeeps = 1.5f, FringeWide = 1.1f, WornMost = 0.85f, LifeKeeps = 1.3f, WearsIn = 10f, GreenedBy = 30f, WaterFrom = 3f;
+
+    public static readonly Vector2 SeenFrom = new(EveningDoorIsle.GateSea - 58f, EveningDoorIsle.SeawayNorth);
 
     public static bool On => CommandLine.Has(Flag);
 
@@ -25,10 +27,21 @@ public sealed class NewHomeLaid
     {
         this.isle = isle;
         this.drawn = drawn;
-        plan = new Lazy<NewVillagePlan>(() => OnTheGround(isle.LaidVillage(Seed), drawn));
+        plan = new Lazy<NewVillagePlan>(() =>
+        {
+            var laid = OnTheGround(isle.LaidVillage(Seed), drawn);
+            laid.seenFrom = SeenFrom;
+            return laid;
+        });
     }
 
     public NewVillagePlan Plan => plan.Value;
+
+    Vector2[] toTheWater;
+    VillageRising asked;
+    List<LifeNow> lived;
+
+    public Vector2[] ToTheWater => toTheWater ??= NewHomeFeet.On(Plan).Way(Plan.village.huts[HomeVillageData.Kept].DoorOut, EveningDoorIsle.WaterDrawn).ToArray();
 
     public float Ground(Vector2 p) => drawn(p);
 
@@ -86,7 +99,16 @@ public sealed class NewHomeLaid
             if (piece.keep > 0f && NewVillage.WorkOf(piece.kind) < 0 && piece.Outside(p) < PieceKeeps) return true;
         foreach (var s in v.shore)
             if (s.Outside(p) < PieceKeeps) return true;
+        foreach (var o in NewHomeLife.On(Plan).places)
+            if (o.Outside(p) < LifeKeeps) return true;
         return (p - Plan.camp.fire).magnitude < NewCamp.Round + CampKeeps || (p - v.site.middle).magnitude < 8f || NewHomeStands.HopsAt(v) is { } hops && (hops - p).magnitude < 3f;
+    }
+
+    static float Along(Vector2 p, Vector2[] line)
+    {
+        float least = float.MaxValue;
+        for (int i = 1; i < line.Length; i++) least = Mathf.Min(least, HomeWay.Segment(p, line[i - 1], line[i]));
+        return least;
     }
 
     public float Worn(Vector2 p, VillageRising rising)
@@ -95,17 +117,43 @@ public sealed class NewHomeLaid
         var v = Plan.village;
         float most = 0f;
         void At(float outside, float share) => most = Mathf.Max(most, Mathf.Clamp01(1f - outside / FringeWide) * share);
-        float days = Mathf.Clamp01((float)rising.DaysSinceLanding / 3f);
-        At((p - Plan.camp.fire).magnitude - NewCamp.SailsOut - 1.5f, 0.55f + 0.35f * days);
+        float day = (float)rising.DaysSinceLanding;
+        float Since(double done, float from, float to, float over = WearsIn) => double.IsInfinity(done) || done > rising.now ? 0f : Mathf.Lerp(from, to, Mathf.Clamp01((float)((rising.now - done) / rising.settings.daySeconds) / over));
+        float left = 0f;
+        foreach (var t in rising.things)
+            if (t.kind == RisingKind.Home && rising.Landed(t.which)) left = double.IsInfinity(t.done) ? float.PositiveInfinity : Mathf.Max(left, (float)((t.done - rising.deeds.FirstLanding) / rising.settings.daySeconds));
+        float greened = float.IsInfinity(left) || day <= left ? 0f : Mathf.Clamp01((day - left) / Mathf.Max(4f, GreenedBy - left));
+        At((p - Plan.camp.fire).magnitude - (NewCamp.SailsOut + 1.5f) * (1f - 0.75f * greened), (0.55f + 0.35f * Mathf.Clamp01(day / 3f)) * (1f - greened));
+        At((p - Plan.camp.fire).magnitude - 1f, 0.7f);
         foreach (var h in v.huts)
-            if (rising.Home(h.index) >= RisingStage.Ground) At(h.Outside(p) - 0.8f, 1f);
-        bool begun = rising.things[0].Begun;
+        {
+            if (rising.Home(h.index) < RisingStage.Ground) continue;
+            At(h.Outside(p) - 0.8f, 0.85f);
+            At((p - h.DoorOut).magnitude - 0.9f, 1f);
+        }
+        var commons = rising.things[0];
+        double lived_ = double.PositiveInfinity;
+        foreach (var t in rising.things)
+            if (t.kind == RisingKind.Home) lived_ = Math.Min(lived_, t.done);
         foreach (var w in v.ways)
         {
-            bool worn = w.hut >= 0 ? rising.Home(w.hut) >= RisingStage.Ground : w.kind is HomeWayKind.Landing ? begun : w.kind is HomeWayKind.Work or HomeWayKind.Shed && rising.PeopleHoused > 12;
-            if (worn) At(w.Distance(p) - w.wide * 0.5f, 0.55f + 0.4f * w.worn);
+            double from = w.hut >= 0 ? (rising.Thing(RisingKind.Home, w.hut) ?? rising.Thing(RisingKind.CanoeShed, w.hut))?.raisedFrom ?? double.PositiveInfinity : w.kind is HomeWayKind.Landing ? commons.begun : w.kind is HomeWayKind.Work or HomeWayKind.Shed && rising.PeopleHoused > 12 ? lived_ : double.PositiveInfinity;
+            float worn = Since(from, 0.4f, 0.6f + 0.4f * w.worn);
+            if (worn > 0f) At(w.Distance(p) - w.wide * 0.5f, worn);
         }
-        if (begun) At((p - v.site.middle).magnitude - 4.5f, 0.95f);
+        if (commons.Begun) At((p - v.site.middle).magnitude - 4.5f, 0.95f);
+        if (asked != rising) (lived, asked) = (NewHomeLife.On(Plan).Of(rising), rising);
+        var now = lived;
+        foreach (var n in now)
+        {
+            if (n.Thing.kind is LifeKind.WhiteStones or LifeKind.OldBoard) continue;
+            float share = Since(n.begun, 0.3f, n.Thing.kind is LifeKind.YoungPalms ? 0.45f : 0.85f);
+            if (n.Thing.kind != LifeKind.Garden || n.Whole) At(n.place.Outside(p) - (n.Thing.kind is LifeKind.Swing or LifeKind.NetFrame ? 0.9f : 0.35f), share);
+            foreach (var t in NewHomeLife.On(Plan).trails)
+                if (t.kind == n.Thing.kind) At(Along(p, t.line) - t.wide * 0.5f, Since(n.begun, 0.12f, t.kind == LifeKind.Lookout ? 0.8f : 0.7f));
+        }
+        float water = Since(lived_, 0.1f, 0.75f, 14f);
+        if (water > 0f) At(Along(p, ToTheWater) - 0.35f, water);
         return most;
     }
 }

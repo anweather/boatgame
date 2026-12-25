@@ -11,7 +11,7 @@ public static class Program
 {
     const string VillagePrefix = "village:", ScenePrefix = "scene:", ThinPrefix = "thin:";
     const float PlaitMetres = 0.6f;
-    const uint OnDefault = 1u, UnlitByLamps = 1u << 1, IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, Washed = 1u << 11, Sheltered = 1u << 12;
+    const uint OnDefault = 1u, UnlitByLamps = 1u << 1, IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, Washed = 1u << 11, Sheltered = 1u << 12, Roomed = 1u << 13;
 
     sealed class Thing
     {
@@ -74,7 +74,9 @@ public static class Program
         if (PlaceList.Find(key) == null) IslandHomesHanded.Fill();
         if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
         if (PlaceList.Find(key) == null) NearIsleGround.Fill();
-        return PlaceList.Find(key);
+        var found = PlaceList.Find(key);
+        if (TrailsToViews.On && found != null) TrailScene.LayTheSail(found);
+        return found;
     }
 
     static int Shipped(string folder, string key, Vector3 eye, Vector3 at, float hour, float[] seconds)
@@ -146,6 +148,9 @@ public static class Program
             Console.Error.WriteLine($"no settlement {key}: one of {string.Join(", ", PlaceList.Keys)}");
             return 1;
         }
+        CutLeaves.On = set["cut-leaves"].Any();
+        var flames = set["flames"].FirstOrDefault()?.Split(',');
+        HearthFlames.On = flames != null;
         var ask = new Scene.Ask { key = key, eye = Point(set["eye"].First()), at = Point(set["at"].First()) };
         if (set["reach"].FirstOrDefault() is { } reach) ask.reach = Number(reach);
         if (set["whole"].FirstOrDefault() is { } whole) ask.whole = Number(whole);
@@ -175,6 +180,7 @@ public static class Program
         ask.shade = set["shade"].Any();
         ask.trodden = set["trodden"].Any();
         ask.trade = set["trade"].FirstOrDefault();
+        ask.beasts = set["beasts"].FirstOrDefault();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask, newVillage);
         Directory.CreateDirectory(folder);
@@ -187,9 +193,48 @@ public static class Program
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
             lamps = LampsOf(scene.lamps), smokes = scene.smokes.Select(k => new[] { k.at.x, k.at.y, k.at.z, k.size }).ToArray(), row = scene.Row, cut = !float.IsNaN(ask.cut), column = scene.Column is { } m ? new[] { m.at.x, m.at.y, m.at.z, m.reach, m.rise, m.lean, m.pale, m.fire } : null, wetGround = scene.wet == null ? null : new { from = new[] { scene.wet.from.x, scene.wet.from.y }, across = scene.wet.Across, scene.wet.size },
             rooms = scene.storeys.GroupBy(r => r.building).Select(b => (storeys: b.ToList(), far: b.Min(r => Vector3.Distance(r.world((r.room.lo + r.room.hi) * 0.5f), eye)))).Where(b => scene.Row || b.far < LitTo).OrderBy(b => ask.rooms.Length > 0 && b.storeys[0].building == 1 ? -1f : b.far).SelectMany(b => b.storeys).Take(Rooms).Select(r => RoomSaid(r.room, r.world, r.turn)).ToArray(),
-            gleams = scene.Gleams, trodden = scene.trodden == null ? null : TroddenSaid(folder, scene),
+            flames = flames == null ? null : FlamesSaid(folder, scene, eye, flames[0] == "soft", Number(flames[1])), gleams = scene.Gleams, trodden = scene.trodden == null ? null : TroddenSaid(folder, scene),
         }, scene.Shines, ask.thin && Environment.GetEnvironmentVariable("BENCH_SHEET") == "1");
         return 0;
+    }
+
+    const float GatheringWide = 1.7f, BedUp = 0.35f;
+
+    static object FlamesSaid(string folder, Scene scene, Vector3 eye, bool soft, float t)
+    {
+        var fires = scene.lamps.Where(l => l.look == CityLooks.HomeFlameHigh).Select(l => (at: l.at - Vector3.up * (l.size / 1.5f * 0.6f + 0.55f), size: l.size / 1.5f / GatheringWide)).OrderByDescending(f => (f.at - eye).sqrMagnitude).ToList();
+        var said = new List<object>();
+        var cards = new List<HearthFlames.Card>();
+        foreach (HearthFlames.Kind kind in Enum.GetValues(typeof(HearthFlames.Kind)))
+        {
+            string name = "flames-" + kind.ToString().ToLowerInvariant();
+            int count = 0;
+            using var corners = new BinaryWriter(File.Create(Path.Combine(folder, name + ".bin")));
+            using var faces = new BinaryWriter(File.Create(Path.Combine(folder, name + "-tris.bin")));
+            foreach (var (at, size) in fires)
+            {
+                var bed = at + Vector3.up * (BedUp * size);
+                if (soft) HearthFlames.At(cards, bed, size, t, 7, new Vector2(0.25f, 0.1f));
+                else HearthFlames.OfTheGame(cards, bed, size, t, 7);
+                foreach (var c in cards.Where(c => c.kind == kind && c.bright > 0f).OrderByDescending(c => (c.foot - eye).sqrMagnitude))
+                {
+                    HearthFlames.Corners(c, eye, out var side, out var up);
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float u = k % 2, v = k / 2;
+                        var p = c.foot + side * ((u - 0.5f) * c.wide) + up * (v * c.high);
+                        var colour = kind == HearthFlames.Kind.Smoke ? new Color(0.55f, 0.53f, 0.5f, 0.42f * c.bright) : kind == HearthFlames.Kind.Spark ? new Color(1f, 0.62f, 0.24f, c.bright) : new Color(1f, 1f, 1f, c.bright);
+                        foreach (float f in new[] { p.x, p.y, p.z, colour.r, colour.g, colour.b, colour.a, u, v, c.seed, c.age }) corners.Write(f);
+                    }
+                    foreach (int i in new[] { 0, 2, 1, 1, 2, 3 }) faces.Write(count * 4 + i);
+                    count++;
+                }
+            }
+            said.Add(new { name, kind = kind.ToString(), count = count * 6 });
+        }
+        using var ramp = new BinaryWriter(File.Create(Path.Combine(folder, "fireramp.f32")));
+        foreach (var c in FireHeat.LightRamp()) foreach (float f in new[] { c.r, c.g, c.b, 1f }) ramp.Write(f);
+        return new { soft, t, layers = said };
     }
 
     static object TroddenSaid(string folder, Scene scene)
@@ -290,7 +335,7 @@ public static class Program
         return look == CityLooks.Lining || KitMesh.IsSheltered(look) ? OnDefault | Sheltered : OnDefault;
     }
 
-    static KitPainting PaintedAs(KitMesh.Skin k) => KitPaintings.Of(k.look) ?? (k.Painted ? KitGrain.Of(k.look) : null);
+    static KitPainting PaintedAs(KitMesh.Skin k) => KitPaintings.Of(k.look) ?? k.grain;
 
     static Vector2 Metred(Vector3 p, Vector3 n)
     {
@@ -335,7 +380,7 @@ public static class Program
             }
             foreach (var whole in t.mesh.skins)
             {
-                var k = sheeted ? whole : KitGrain.Laid(whole);
+                var k = sheeted ? whole : KitGrain.StuffOf(whole.look) != null ? KitGrain.Laid(whole) : HomeGrain.Laid(whole);
                 var painted = PaintedAs(k);
                 if (painted != null) laidOn[painted.name] = painted;
                 if (sheet != null && painted != null)
@@ -344,8 +389,13 @@ public static class Program
                     Skin(k.look, "sheet", KitMesh.PaintOf(k.look), Color.white, LayersOf(k.look), laid.vertices, laid.normals, laid.triangles, i => laid.uvs[i]);
                     continue;
                 }
+                if (Array.IndexOf(CityLooks.CutSheets, k.look) >= 0)
+                {
+                    Skin(k.look, "none", "", Color.white, OnDefault, k.vertices, k.normals, k.triangles, k.UvOf);
+                    continue;
+                }
                 bool plait = KitMesh.Outdoors(k.look) is CityLooks.Plait or CityLooks.OldPlait, missing = k.look == CityLooks.Missing;
-                Skin(k.look, plait ? "plait" : missing ? "checker" : painted?.name ?? "", KitMesh.PaintOf(k.look), painted?.Mean ?? KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
+                Skin(k.look, plait ? "plait" : missing ? "checker" : painted?.name ?? "", KitMesh.PaintOf(k.look), k.grain != null && KitPaintings.Of(k.look) == null ? KitPaintings.Seen(k.look) : painted?.Mean ?? KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
                     i => plait ? Metred(k.vertices[i], k.normals[i]) : missing ? Checked(k.vertices[i], k.normals[i]) : k.UvOf(i));
             }
             var straw = t.mesh.thatch;
@@ -383,7 +433,7 @@ public static class Program
                     foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.At(i).x, p.At(i).y }) vertices.Write(f);
                 foreach (int i in p.triangles) triangles.Write(i + vertexAt);
                 var stuff = Scene.StuffOf(p.look, scene is Scene { Sandy: true });
-                skins.Add(new { p.look, p.frame, stuff.porous, stuff.shine, painting = p.painted != null ? p.painted.name : p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
+                skins.Add(new { p.look, p.frame, stuff.porous, stuff.shine, painting = p.painted != null ? p.painted.name : p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = p.look.StartsWith("person") ? OnDefault | Roomed : OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
                 vertexAt += p.vertices.Count;
                 indexAt += p.triangles.Count;
             }
@@ -405,6 +455,12 @@ public static class Program
         Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
         if (scene != null)
             foreach (var p in scene.Plains.Where(p => p.painted != null).Select(p => p.painted).Distinct()) Pixels(p.name, p.size, p.size, p.pixels);
+        var sprays = Enumerable.Range(0, CutLeaves.Sheets).Where(s => things.Any(t => t.mesh.skins.Any(k => k.look == CityLooks.CutSheets[s] && k.vertices.Count > 0))).ToArray();
+        foreach (int s in sprays)
+        {
+            using var file = new BinaryWriter(File.Create(Path.Combine(folder, $"sprays{s}.f32")));
+            foreach (var mip in SprayPaint.Sheet(s)) file.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes<Color>(mip));
+        }
         var missingLook = Swatches.Missing;
         var facts = new
         {
@@ -415,6 +471,7 @@ public static class Program
             missingGloss = missingLook.gloss,
             paintings,
             things = said,
+            cutSheets = sprays.Select(s => new { sheet = s, look = CityLooks.CutSheets[s], aloneFrom = CutLeaves.AloneOn(s), width = SprayPaint.Wide, height = SprayPaint.High, mips = SprayPaint.Mips }),
             scene = seen,
             stills = PlaceList.All.SelectMany(p => p.still).GroupBy(w => w.look).ToDictionary(g => g.Key, g => new { colour = new[] { g.First().colour.r, g.First().colour.g, g.First().colour.b }, g.First().deep }),
             glows = (glows ?? Array.Empty<PlaceGlow>()).Concat(PlaceList.All.SelectMany(p => p.glows)).GroupBy(g => g.look).ToDictionary(g => g.Key, g => new { g.First().share, g.First().lights, g.First().body, g.First().burns }),

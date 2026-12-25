@@ -13,6 +13,9 @@ It was worked out before the four mends of `bugfix/a-strangers-first-minutes`; w
 
 The table below is as it was before.
 
+**Since then** these minutes can be played on a page, by a link, and six strangers that are agents have played them:
+`docs/research/experiments/1692-sail-on-the-page/the-morning/README.md` says where they stood still and what mended it. No person has yet.
+
 | Minute | What they see | What they are told | Stuck? |
 |---|---|---|---|
 | before | The installer, Windows' warning | the message's six lines | the warning, without the message |

@@ -26,12 +26,19 @@ Material:
     m_Ints: []
     m_Floats: []
     m_Colors:
+    - _GorgeDark: {r: 0, g: 0, b: 0, a: 0}
+    - _GorgeOld: {r: 0, g: 0, b: 0, a: 0}
     - _RockBand: {r: 0, g: 1, b: 0, a: 0}
+    - _RockBedded: {r: 0, g: 0, b: 0, a: 0}
     - _RockDark: {r: 0.07, g: 0.061, b: 0.052, a: 1}
     - _RockFresh: {r: 0.4, g: 0.352, b: 0.285, a: 1}
+    - _RockLaid: {r: 0, g: 0, b: 0, a: 0}
+    - _RockLined: {r: 0, g: 0, b: 0, a: 0}
     - _RockOld: {r: 0.215, g: 0.18, b: 0.14, a: 1}
+    - _RockParted: {r: 0, g: 0, b: 0, a: 0}
     - _RockPlace: {r: 0, g: 0, b: 0, a: 0}
     - _RockSoft: {r: 0.235, g: 0.125, b: 0.075, a: 1}
     - _RockTurf: {r: 0.09, g: 0.115, b: 0.035, a: 1}
+    - _RockWatered: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

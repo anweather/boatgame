@@ -26,7 +26,7 @@ for (const file of readdirSync(join(here, 'heard')).filter((f) => !asked || aske
     for (let at = 0, k = 0; at < text.length; at += PartMost, k++) {
       if (k) parts.push({});
       parts.at(-1)[k ? `${name}+${k}` : name] = text.slice(at, at + PartMost);
-      size = Math.min(PartMost, text.length - at);
+      size += Math.min(PartMost, text.length - at);
     }
   };
   for (const [name, { kbps = 56, takes, whole }] of Object.entries(list.clips)) {

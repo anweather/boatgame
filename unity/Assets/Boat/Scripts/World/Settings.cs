@@ -17,6 +17,7 @@ public static class Settings
     public static int Width, Height;
     public static int Detail = DetailDefault;
     public static bool DetailGiven, CloudsSlowThisSession;
+    public static int Pictures = PicturePace.ByItself;
 
     public static bool LowDetail => Detail <= 0;
 
@@ -68,7 +69,8 @@ public static class Settings
         Width = Mathf.Clamp(GameFolder.GetInt(Key + "width", 0), 0, 16384);
         Height = Mathf.Clamp(GameFolder.GetInt(Key + "height", 0), 0, 16384);
         if (Width < 320 || Height < 200) Width = Height = 0;
-        Detail = Mathf.Clamp(GameFolder.GetInt(Key + "detail", DetailDefault), 0, 2);
+        (Detail, DetailGiven) = DetailAsked(CommandLine.Given);
+        Pictures = GameFolder.GetInt(Key + "pictures", PicturePace.ByItself);
         PictureSize = GameFolder.GetInt(Key + "picture", 0);
         PictureRung = GameFolder.GetInt(Key + "pictureRung", NoRungKept);
         PictureKeptFor = GameFolder.GetString(Key + "pictureCard", "");
@@ -89,11 +91,13 @@ public static class Settings
             Save();
             Debug.Log($"SETTINGS kept: a window {sw}x{sh}");
         }
+    }
+
+    public static (int detail, bool given) DetailAsked(string[] args)
+    {
         int i = System.Array.IndexOf(args, "-detail");
-        DetailGiven = false;
-        if (i < 0 || i + 1 >= args.Length || !int.TryParse(args[i + 1], out int d)) return;
-        DetailGiven = true;
-        Detail = Mathf.Clamp(d, 0, 2);
+        bool given = i >= 0 && i + 1 < args.Length && int.TryParse(args[i + 1], out _);
+        return (Mathf.Clamp(given ? int.Parse(args[i + 1]) : GameFolder.GetInt(Key + "detail", DetailDefault), 0, 2), given);
     }
 
     public static void Save()
@@ -107,6 +111,7 @@ public static class Settings
         GameFolder.SetInt(Key + "width", Width);
         GameFolder.SetInt(Key + "height", Height);
         GameFolder.SetInt(Key + "detail", Detail);
+        GameFolder.SetInt(Key + "pictures", Pictures);
         GameFolder.SetInt(Key + "picture", PictureSize);
         GameFolder.SetInt(Key + "pictureRung", PictureRung);
         GameFolder.SetString(Key + "pictureCard", PictureKeptFor);
@@ -123,7 +128,7 @@ public static class Settings
     public static void Reset()
     {
         Sound = SoundDefault; Voices = VoicesDefault; Mouse = MouseDefault; Pad = PadDefault; InvertY = false;
-        FullScreen = true; Width = Height = 0; Detail = DetailDefault; PictureSize = 0; PictureRung = RungThisSession = NoRungKept; CloudsSlowThisSession = false; PictureKeptFor = ""; Fov = FovDefault; ThirdPerson = false; Smoothing = EdgeSmoothing.ByItself;
+        FullScreen = true; Width = Height = 0; Detail = DetailDefault; PictureSize = 0; PictureRung = RungThisSession = NoRungKept; CloudsSlowThisSession = false; Pictures = PicturePace.ByItself; PictureKeptFor = ""; Fov = FovDefault; ThirdPerson = false; Smoothing = EdgeSmoothing.ByItself;
         WordsSize = WordsGlow = 0; WordsUnder = false;
     }
 
@@ -141,6 +146,6 @@ public static class Settings
         }
     }
 
-    public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "picture", "pictureRung", "pictureCard", "fov", "third", "smooth", "wordsSize", "wordsGlow", "wordsUnder", "player" };
+    public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "pictures", "picture", "pictureRung", "pictureCard", "fov", "third", "smooth", "wordsSize", "wordsGlow", "wordsUnder", "player" };
     public static string KeyOf(string name) => Key + name;
 }

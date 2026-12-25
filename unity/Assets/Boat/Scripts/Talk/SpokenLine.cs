@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// One line of somebody's own words (#1567), read from the compendium's text (docs/design/cities/<id>/says.txt for a city, docs/design/cities/home/says/ for each of home's twenty-four and of the first landfall's twelve): the words, and by the plain tags before the colon what must be so for it to be said: the part of the day, the weather, who is speaking, what the crew has done ("+hut"; within a few days, or "since" for good), whether it is said once ever, whether it is one everybody knows they say, and a word it gives the crew to carry (">blue-mat"). A line tagged first-wood or first-resin is the first thing said to a crew that has never talked and still lacks that for a canoe (CrewLacks), and is said at no other time; a line tagged with a good ("?resin*2") is what they lack and how many, one tagged paid what they say as they pay for it, both said of a job from their own hand only. A line that names a part of the day and no weather is not said in rain or storm; {4} is the name of the town's fifth person.
+// One line of somebody's own words (#1567), read from the compendium's text (docs/design/cities/<id>/says.txt for a city, docs/design/cities/home/says/ for each of home's twenty-four and of the first landfall's twelve): the words, and by the plain tags before the colon what must be so for it to be said: the part of the day, the weather, who is speaking, what the crew has done ("+hut"; within a few days, or "since" for good) and what it has not ("-found-lamp"), whether it is said once ever, whether it is one everybody knows they say, and a word it gives the crew to carry (">blue-mat"). A line tagged first-wood or first-resin is the first thing said to a crew that has never talked and still lacks that for a canoe (CrewLacks), and is said at no other time; a line tagged with a good ("?resin*2") is what they lack and how many, one tagged paid what they say as they pay for it, both said of a job from their own hand only. A line that names a part of the day and no weather is not said in rain or storm; {4} is the name of the town's fifth person.
 public enum CrewLacks { Nothing, Wood, Resin }
 
 public enum SpokenPart { Dawn, Work, Noon, Evening, Night }
@@ -18,7 +18,7 @@ public sealed class SpokenLine
     public Job? job;
     public readonly HashSet<SpokenPart> parts = new();
     public readonly HashSet<TalkSign> signs = new();
-    public readonly List<string> done = new(), gives = new();
+    public readonly List<string> done = new(), never = new(), gives = new();
 
     public bool OfAJob => paid || lacks != null;
 
@@ -37,6 +37,7 @@ public sealed class SpokenLine
     bool Take(string tag)
     {
         if (tag[0] == '+') done.Add(tag.Substring(1));
+        else if (tag[0] == '-') never.Add(tag.Substring(1));
         else if (tag[0] == '>') gives.Add(tag.Substring(1));
         else if (tag[0] == '?')
         {
@@ -103,10 +104,10 @@ public struct SpokenWhen
         hour >= Evening ? SpokenPart.Evening :
         hour >= NoonFrom && hour < NoonTo ? SpokenPart.Noon : SpokenPart.Work;
 
-    public static SpokenWhen At(double day, float hour, TalkSign sign, SpokenBook book)
+    public static SpokenWhen At(double day, float hour, TalkSign sign, SpokenBook book, string cast = null)
     {
         int evening = (int)System.Math.Floor(day) - (hour < Dawn ? 1 : 0);
         bool calm = sign == TalkSign.Fair || sign == TalkSign.Calm || sign == TalkSign.Fog;
-        return new SpokenWhen { part = PartAt(hour), sign = sign, evening = evening, after = calm && book != null && book.Since(SpokenBook.StormHere, evening) <= 1 };
+        return new SpokenWhen { part = PartAt(hour), sign = sign, evening = evening, after = calm && book != null && book.Since(CrewWatched.At(cast, SpokenBook.StormHere), evening) <= 1 };
     }
 }

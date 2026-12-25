@@ -152,7 +152,8 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   handed (its marks: `fan stream`), given as one settlement plan with the village in it (key `fjord-town`); its own kinds of
   building `City/FjordTownKit` and `City/FjordTownSteads` over `City/TimberParts`, its boats, racks, stalls and yard things
   `City/FjordTownThings` laid by the rules of `City/FjordTownLife`, its quay, cranes, bridges and well `City/FjordTownWorks`; drawn on
-  `ClearedGround` (the fjord ground to 900 m, its trees off the ways and walls). `FjordTownTests`, `FjordTownKitTests`, `FjordTownLifeTests`; tool
+  `ClearedGround` (the fjord ground to 900 m, its trees off the ways and walls). Its homes: who `City/FjordHousehold`, the rooms
+  `FjordHomes`, the things `FjordThings`, who is in by the hour `FjordFolk` (`FjordHomesTests`, tool `fjord-homes [name]`). `FjordTownTests`, `FjordTownKitTests`, `FjordTownLifeTests`; tool
   `fjord-town <plan png> [section png]`; pictures without Unity by the kit bench's `scene`. The detail:
   `../../../../docs/building-kit.md`, "A northern timber town's kinds".
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its

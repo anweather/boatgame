@@ -52,6 +52,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma fragment Trace
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
             #pragma multi_compile_fragment _ SKY_FLASH
+            #pragma multi_compile_fragment _ SKY_STORM
 
             struct Traced
             {
@@ -187,6 +188,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Shadow
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_STORM
 
             #include "CloudShade.hlsl"
 
@@ -194,10 +196,11 @@ Shader "Hidden/Boat/Cloud Pass"
             {
                 float3 sun = normalize(_SunDirection);
                 if (sun.y < ShadowNone) return 1.0;
-                float through = ThroughToward(ShadedPlace(i.uv), sun, 0.0);
+                float3 place = ShadedPlace(i.uv);
+                float through = ThroughToward(place, sun, 0.0) * StormShadeAfar(place.xz, sun);
                 if (_DuskSteady < 0.5) return through;
                 float disc = all(abs(i.uv - 0.5) * _CloudShadowRect.w < 1.0) ? DiscFelt(sun) : 0.0;
-                [branch] if (disc > 0.0) through = lerp(through, ThroughDisc(i.uv), disc);
+                [branch] if (disc > 0.0) through = lerp(through, ThroughDisc(i.uv) * StormShadeAfar(place.xz, sun), disc);
                 return lerp(1.0, through, smoothstep(ShadowNone, ShadowWhole, sun.y));
             }
             ENDHLSL
@@ -211,6 +214,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma fragment Line
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
             #pragma multi_compile_fragment _ SKY_FLASH
+            #pragma multi_compile_fragment _ SKY_STORM
             #include "SkyOver.hlsl"
 
             float4 _HazeGrey;

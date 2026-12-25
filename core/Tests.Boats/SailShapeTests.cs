@@ -34,6 +34,26 @@ public class SailShapeTests
     }
 
     [Test]
+    public void TuckedUpItsFootStandsHighAtTheMiddleAndTheClewsAndTheHeadStay()
+    {
+        Vector3[] Hung(float tuck)
+        {
+            var points = new Vector3[SailShape.Points];
+            var hang = new SailShape.Hang().Even(Wide, Tall, Foot, 0.3f);
+            hang.tuck = tuck;
+            SailShape.Shape(points, true, 1f, 0f, 0f, 12.5f, hang, false);
+            return points;
+        }
+        var plain = Hung(0f);
+        var tucked = Hung(SailShape.TuckedUp);
+        int middle = SailShape.Across / 2;
+        Assert.That(At(tucked, middle, 0).y - At(plain, middle, 0).y, Is.EqualTo(SailShape.TuckedUp).Within(1e-4f));
+        foreach (int i in new[] { 0, SailShape.Across }) Assert.That(At(tucked, i, 0), Is.EqualTo(At(plain, i, 0)));
+        for (int i = 0; i <= SailShape.Across; i++) Assert.That(At(tucked, i, SailShape.Up), Is.EqualTo(At(plain, i, SailShape.Up)));
+        for (int j = 1; j <= SailShape.Up; j++) Assert.That(At(tucked, middle, j).y, Is.GreaterThan(At(tucked, middle, j - 1).y), "no part of the cloth folds back over another");
+    }
+
+    [Test]
     public void AbackASquareSailLiesOnItsMastDownItsMiddle()
     {
         const float clear = -0.1f;
