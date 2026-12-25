@@ -19,15 +19,18 @@ merged on the PC in the night to the 25th: every high island's cliffs in six kin
 **What is seen for the first time in Unity on this branch:** the cliffs in layers (no Unity, no card has drawn them), the geode, the high Door; and the milky sea before a fresh fall of chalk, which doubles
 the sea's forms (40 to 80 fragment forms, `node tools/measure/shader-forms.mjs Sea --words`), so the build waits longer for the older compiler.
 
-**Where it stands (25 December, before dawn), on the kept build of 49c87a8f6. What holds it: a second start takes 23 s and not 10** (the player waits for home itself, its far shape no longer stands in at once), and the surf at
-full size 64 ms and not 54. Both are being looked at on perf/evening-start-and-surf.
+**Where it stands (25 December, 05:10), on the kept build of 49c87a8f6. What holds it: two numbers nobody has explained** (the scripted run's and the night view's, below; fix/evening-two-numbers). The slow start is mended and merged
+(perf/evening-start-and-surf: one can move 12 s after the click and not 22.7; 10.3 in 0.0.13), not yet in a kept build. The surf at full size, 64 ms and not 54, gets an hour after them.
 
 - **Green:** every plain test (three mended: ways through walls, the kept islands of seeds 1 to 20 for the tufts' new sizes), 57 Editor classes, body and hands, places, foam, rain, viewsea, two players with hands (the second run; the
   first of a new build stalls), the coconut. The build takes 28 minutes and not 55: 1927 forms asked for.
 - **Golden views:** the same 15 moved as in the afternoon, judged yes by the curator; not taken anew yet.
 - **Horizon, three views red.** under-10m flat, 909: as it always was; the afternoon's run had only its block rule mended, and the line for flat went from the known list with it. under-3m block, 0.47: no block to be seen even with
-  the contrast stretched, the same water as develop's to within a shade. hz-2000-storm haze, 5.6: being proved with the night lit as before. The list waits for the curator's word.
-- **The scripted run** passes; its number moved (ea95bebed826 to 0407e9b5a144) from the village's dock on. The suspect is the small gust before the first squall, not proved yet.
+  the contrast stretched, the same water as develop's to within a shade. The first two are on the known list by the curator's word. hz-2000-storm haze, 5.6: **not the
+  moon**: the view is of the game with nothing new, where the new night light is off already.
+- **The scripted run** passes; its number moved (ea95bebed826 to 0407e9b5a144) from the village's dock on. **Not the small gust before the first squall**: that is off in this run
+  already, and the squall itself strikes 5 m sooner (98.6 m from the dock's head and not 93.7).
+- **Clouds high and fast: yes, the Mac shows them broken** (nothing new on, 360 m/s): toward the sun at 2500 m flat white slabs with straight edges, clouds in square blocks and dark boxes; at 300 and 1200 m away from the sun, none.
 - **Not run on the Mac:** the lamp page's test (no playwright here).
 - **Milliseconds, everything new, 2560x1440, two thirds | whole:** storm near 36.9 | 59.0, aboard 23.0 | 37.2, fair sea 27.1 | 43.3, deck 20.3 | 31.2, sunset 33.6 | 51.2, island 35.5 | 59.7, looking down 31.9 | 57.1, wreck's beach
   39.4 | 65.0, village by night 20.5 | 31.5, dock by night 31.9 | 51.5, surf 36.8 | 64.5, forest 33.7 | 57.1.
