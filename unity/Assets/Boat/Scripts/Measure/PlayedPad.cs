@@ -16,7 +16,7 @@ public sealed class PlayedPad : MonoBehaviour
     Vector2 left, leftTo;
     float? lookYaw, course;
     float lookPitch, turnsMost = PadPilot.TurnsMost;
-    bool lookByBoat;
+    bool lookByBoat, grips;
     PadWay way;
 
     string ways, folder;
@@ -39,9 +39,16 @@ public sealed class PlayedPad : MonoBehaviour
             case "press": Press(w[2], w.Length > 3 ? Number(w[3]) : 0.12f); break;
             case "third": Settings.ThirdPerson = w[2] == "on"; break;
             case "tiller":
+                LaidAt(raft, new Vector3(Number(w[2]), 0f, Number(w[3])), Number(w[4]));
                 s.Board(raft);
                 yield return GameClock.WaitReal(1f);
-                says(s.TestGrab(0, Grip.Tiller) ? "has the tiller" : "has NO tiller");
+                grips = true;
+                s.TestTake(Grip.Tiller, Vector2.zero);
+                yield return null;
+                yield return null;
+                s.TestTake(null, Vector2.zero);
+                yield return GameClock.WaitReal(0.3f);
+                says(s.Holding[0] != null ? "holds " + s.Holding[0].Label : "holds nothing");
                 break;
             case "record":
                 if (SoundMeter.Instance != null) SoundMeter.Instance.Record(Path.Combine(folder, w[2] + ".wav"), Number(w[3]));
@@ -65,6 +72,17 @@ public sealed class PlayedPad : MonoBehaviour
     void OnDestroy()
     {
         if (pad != null) InputSystem.RemoveDevice(pad);
+    }
+
+    static void LaidAt(Boat raft, Vector3 at, float heading)
+    {
+        var sea = SeaInScene.Handed;
+        var turned = Quaternion.Euler(0f, heading, 0f);
+        raft.Afloat.Stir();
+        raft.Afloat.HeldBy = null;
+        var floats = raft.Afloat.Floating(sea, at);
+        Castaway.Instance.Place(raft, floats, raft.Afloat.Level(sea, floats, turned));
+        raft.Afloat.LayOnSeaAgain();
     }
 
     void Glance(float yaw, float pitch, float most, bool byBoat)
@@ -111,6 +129,7 @@ public sealed class PlayedPad : MonoBehaviour
             if (lookByBoat && s.boat != null) to += s.boat.transform.eulerAngles.y;
             state.rightStick = pilot.Look(yaw, pitch, to, lookPitch, s.padLook * Settings.Pad, turnsMost, dt);
         }
+        if (grips && s.boat != null) state.leftTrigger = 1f;
         if (way != null)
         {
             float held = pilot.Trigger(s.FlightSpeed, wanted, dt);
