@@ -338,7 +338,7 @@ float3 AirSkyFromTable(float3 view, float3 sun, out float3 through)
 static const float SunLowFrom = 0.1, SunLowEdge = 0.99962, SunLowBright = 6.0;
 static const float3 LowSunWarmth = float3(1.0, 0.62, 0.36);
 static const float LowSunRadius = 0.0272, LowSunSquashedMost = 1.33, LowSunRoundFrom = 0.1045;
-static const float LowSunCore = 1.3, LowSunBloom = 0.45, LowSunBloomFalls = 3.0, LowSunUnderDims = 0.3;
+static const float LowSunCore = 1.3, LowSunBloom = 0.45, LowSunBloomFalls = 3.0, LowSunUnderDims = 0.3, LowSunOverTheGlow = 1.6;
 static const float3 LowSunHot = float3(1.0, 0.86, 0.56), LowSunRim = float3(1.0, 0.42, 0.12);
 
 float3 SinkingSun(float3 d, float3 sun, float3 glare, float3 glareUnheld)
@@ -352,7 +352,7 @@ float3 SinkingSun(float3 d, float3 sun, float3 glare, float3 glareUnheld)
     float bloom = exp(-max(r - 0.85, 0.0) * LowSunBloomFalls) * (1.0 - body);
     float under = saturate(-off.y);
     float3 tint = lerp(LowSunHot, LowSunRim, saturate(smoothstep(0.2, 1.05, r) + under * 0.35));
-    float bright = max(dot(glareUnheld, float3(0.2126, 0.7152, 0.0722)), 1e-5);
+    float bright = max(max(dot(glareUnheld, float3(0.2126, 0.7152, 0.0722)), dot(glare, float3(0.2126, 0.7152, 0.0722)) * LowSunOverTheGlow), 1e-5);
     float3 disc = tint * bright * LowSunCore * (1.0 - LowSunUnderDims * under);
     return lerp(glare, disc, body) + tint * bright * LowSunBloom * bloom;
 }
