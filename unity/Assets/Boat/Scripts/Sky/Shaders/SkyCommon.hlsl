@@ -1435,8 +1435,7 @@ float4 RainWithin(float3 d, float jitter, float from, float upto, int steps, flo
             continue;
         }
         float3 p = camera + d * t;
-        float rain = 0.0, shaft = 0.0, sheetAbove = 0.0, marched = 0.0;
-        float4 rainAbove = 0.0;
+        float rain = 0.0, shaft = 0.0, deckAbove = 0.0, marched = 0.0;
         CeilingsAt(p.xz);
         bool may = !FairHere && !PlainHere;
         [branch] if (may && !inRain) may = RainMayLand(p);
@@ -1444,8 +1443,9 @@ float4 RainWithin(float3 d, float jitter, float from, float upto, int steps, flo
         {
             float2 lands = _CloudFluff > 0.0 ? RainLandsAt(p) : p.xz;
             lands += StrayOver(lands + _CloudWind.xz + _CloudBy.xz, RainRaggedWide) * RainRagged;
-            rainAbove = Region(lands);
-            sheetAbove = Region2(lands).b;
+            float4 rainAbove = Region(lands);
+            float sheetAbove = Region2(lands).b;
+            deckAbove = DeckOf(rainAbove, float4(0.0, 0.0, sheetAbove, 0.0));
             shaft = saturate(max(rainAbove.g, rainAbove.b) * 2.5);
             [branch] if (_CloudFluff > 0.0 && rainAbove.b > RainMapFrom) marched = StormMarched(p.xz);
             rain = max(_CloudFluff > 0.0 ? 0.0 : saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
@@ -1466,7 +1466,7 @@ float4 RainWithin(float3 d, float jitter, float from, float upto, int steps, flo
             float hazed = smoothstep(RainHazeFrom, RainHazeTo, t);
             float sigma = rain * (0.4 + 0.6 * streak) * 0.0003 * (1.0 - hazed);
             float tr = exp(-sigma * ds);
-            float3 haze = lerp(_HorizonColor, DeckGrey(_HorizonColor), DeckOf(rainAbove, float4(0.0, 0.0, sheetAbove, 0.0)));
+            float3 haze = lerp(_HorizonColor, DeckGrey(_HorizonColor), deckAbove);
             float3 col = lerp(_AmbientBottom * lerp(0.55, RainShaftGrey, shaft), haze * 0.8,smoothstep(5000.0, 45000.0, t) * lerp(0.6, 0.4, shaft)) + FlashGlow(p) * RainFlash;
             light += transmit * lerp(col, air, hazed) * (1.0 - tr);
             transmit *= tr;
@@ -1531,7 +1531,7 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     float fair = FairVeils(d, camera), mid = 0.0;
     float4 w = 0.0;
     [branch] if (high) w = Region2Soft(xz);
-    [branch] if (middle) mid = Region2Soft(xz2).g * (1.0 - smoothstep(MidThinsFrom, MidThinsTo, length(xz2 - camera.xz)));
+    [branch] if (middle) mid = Region2Soft(xz2).g * MidThins(camera.xz, length(xz2 - camera.xz));
     w.r *= lerp(1.0, FairHighKept, fair);
     [branch] if (w.r > 0.01)
     {

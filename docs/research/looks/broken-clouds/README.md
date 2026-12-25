@@ -32,12 +32,16 @@ such a save starts with the full clouds.
 - **Cause:** the one storm that stands far off in a new world's first 36 minutes is another kind of cloud to the game than
   its other storms, and was never put on the list of those drawn as solid shapes. The weather map's old tower drew it, torn
   and see-through, by the full clouds as well as the light. An evening's storm over home was left out the same way.
+- **The small ruled clouds beside the hill** were no part of the grey sheet: two great storms 58 and 61 km off, the fifth and
+  sixth largest in sight, where only four are drawn as shapes. The old tower drew them, by the light clouds' longest steps. It
+  thins out from 38 to 50 km now.
 - And in the light clouds a regular screen of dots: each dot is traced once in 16 frames, and the start of its look crept
   by a ninth of a step a visit in place of scattering.
 - **Mend:** both kinds of storm are on the list; the start is scattered a visit at a time. **So that storm looks like all
-  the others now, and no longer as it did in 0.0.14.** The rain under it is not seen from this far, as with the others.
+  the others now, and no longer as it did in 0.0.14.** A storm is drawn on its dark base, with its rain under it, out to 26 km
+  now (17 before; past it the far shape has no foot), for this one stands 22 km off.
 - Behind the old torn storm stood dark level slabs, the far grey sheet read past the end of the weather's map. They came to
-  light with the mend, so the sheet now thins out before the map ends (40 to 60 km). Some thin streaks are left beside it.
+  light with the mend, so the sheet now thins out before the map ends (40 to 60 km). With a fair sky overhead it is gone by 30 km, streaks and all.
 
 ## 3. Level stripes
 
@@ -92,7 +96,22 @@ is not told apart from none. All of it is the stripes' mend; the other three cos
 The shipped build of 0.0.14 on the left, a build of this branch by Windows' older compiler on the right, 2560x1440, light
 clouds, the same place and moment. Top: the storm a new world begins with (the first half hour stretched to an hour, to
 fall on the tool's clock). Middle: 3,000 m up with a storm behind, the flare and the sea lit by it. Below: flying toward a
-low sun, the user's black box growing at the left edge. From high up the sea is grey, before as after, where no flare lights it.
+low sun, the user's black box growing at the left edge. 
+
+### The sea from above
+
+![](5-the-sea-from-above.jpg)
+
+Is the grey sea the mend's fault? No. By the full clouds, 0.0.14 on the left, this branch on the right: from 1,200 m; from
+3,000 m in dry air with no cloud about; and from 3,000 m with a storm behind. The sea's mean colour at the lower left, of 255:
+
+| | 600 m | 1,200 m | 1,700 m | 3,000 m | 1,200 m, dry | 3,000 m, dry | 3,000 m, a storm behind |
+|---|---|---|---|---|---|---|---|
+| shipped | 49 68 88 | 64 81 97 | 74 89 103 | 79 91 105 | 60 77 94 | 88 100 113 | **129 178 226** |
+| mended | 49 68 88 | 64 81 97 | 74 89 103 | 79 91 105 | 60 77 94 | 88 100 113 | 85 95 109 |
+
+With no flare the two builds draw the same sea to the last step, and it is that grey: the higher the eye, the more air lies
+before the water. The blue was the flare in the mirror and nothing else, so nothing true was taken out, and it is left as it is.
 
 Not seen in the real game: the popping storms, for the tool's flights have not met a change of places; that one stands on
 the test and on the user's own recording. Nobody has flown it by hand yet, nor heard from the Mac.
