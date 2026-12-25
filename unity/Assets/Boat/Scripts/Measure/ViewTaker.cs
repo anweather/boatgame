@@ -175,6 +175,7 @@ public class ViewTaker : MonoBehaviour
         public float shipHeading;
         public GameObject thing;
         public SurveyStop survey;
+        public FilmWay flight;
     }
 
     IEnumerator Take(ViewSpec v)
@@ -290,7 +291,8 @@ public class ViewTaker : MonoBehaviour
         }
         SprayClouds.Still = false;
         if (SeaFoam.Instance != null) SeaFoam.Instance.Free();
-        if (v.Films) yield return Film(v, w, yaw);
+        if (w.flight != null) yield return Fly(v, w);
+        else if (v.Films) yield return Film(v, w, yaw);
         var c = cam.transform.position;
         float up = Mathf.Asin(Mathf.Clamp(cam.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
         Say(string.Format(Inv, "{0}: eye {1:0.0},{2:0.0},{3:0.0} looking {4:0} degrees, {5:0} up; {6}{7}{8}", v.name, c.x, c.y, c.z, yaw, up,
@@ -440,6 +442,52 @@ public class ViewTaker : MonoBehaviour
         }
         Say(string.Format(Inv, "{0}: a film of {1} frames at {2:0} a second of the game's time in {3}", v.name, frame, ViewSpec.FilmRate, v.FilmFolder));
     }
+
+    public const int HeldMost = 3000;
+
+    IEnumerator Fly(ViewSpec v, Where w)
+    {
+        string dir = Path.Combine(folder, v.FilmFolder);
+        Directory.CreateDirectory(dir);
+        double from = GameClock.Now;
+        int frame = 0, saved = 0, held = 0, inside = 0;
+        var cam = Camera.main;
+        var sky = theSky.InScene;
+        var said = new StringBuilder("frame,seconds,x,y,z,speed,hour,held\n");
+        GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => from + frame / (double)FilmWay.Rate);
+        GameClock.StepEachFrame(v.every / FilmWay.Rate);
+        for (; frame < w.flight.Frames; frame += v.every, saved++)
+        {
+            var eye = w.flight.At(frame);
+            sky.SetHour(eye.hour);
+            cam.transform.SetPositionAndRotation(eye.at, eye.turn);
+            cam.fieldOfView = Settings.Fov = eye.fov;
+            DrawOffScreen();
+            yield return new WaitForEndOfFrame();
+            int waited = 0;
+            while (waited < HeldMost && !AllMade())
+            {
+                GameClock.Hold(true);
+                waited++;
+                yield return new WaitForEndOfFrame();
+            }
+            if (waited > 0)
+            {
+                GameClock.Hold(false);
+                held++;
+            }
+            Save(Path.Combine(dir, v.FilmFrame(saved)), !v.lossless);
+            if (Physics.CheckSphere(eye.at, 1f, ~0, QueryTriggerInteraction.Ignore)) inside++;
+            said.AppendLine(string.Format(Inv, "{0},{1:0.000},{2:0.0},{3:0.0},{4:0.0},{5:0},{6:0.000},{7}", saved, frame / FilmWay.Rate, eye.at.x, eye.at.y, eye.at.z, eye.speed, eye.hour, waited));
+            yield return null;
+        }
+        File.WriteAllText(Path.Combine(dir, "flown.csv"), said.ToString());
+        GameClock.StepEachFrame(0f);
+        GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => Clock);
+        Say(string.Format(Inv, "{0}: a flight of {1:0.0} s, {2} frames of it saved, one in {3}; {4} held until the land was made, {5} with the eye in something solid", v.name, w.flight.Seconds, saved, v.every, held, inside));
+    }
+
+    static bool AllMade() => (Islands.Instance == null || Islands.Instance.Ready) && (FarShapes.Instance == null || FarShapes.Instance.Ready);
 
     void WriteWaves(string path)
     {
@@ -798,6 +846,12 @@ public class ViewTaker : MonoBehaviour
                     w.island = new Vector3(isle.centre.x, 0f, isle.centre.y);
                     break;
                 }
+            case "way":
+                if (v.way == null || !File.Exists(v.way)) { why = "no such way: " + v.way; return false; }
+                w.flight = ViewList.Way(File.ReadAllText(v.way));
+                w.eye = w.flight.At(0).at;
+                w.island = w.eye + w.flight.At(0).turn * Vector3.forward;
+                break;
             case "xyz":
                 w.eye = new Vector3(N(n, 0), N(n, 1), N(n, 2));
                 break;
