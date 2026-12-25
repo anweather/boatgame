@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { compareFolders, horizonShare, judged, nearBox, limits, looseOf, tampered, untaken, sayResult, goldenFolder, together, rails } from './golden.mjs';
-import { here } from '../lib/machine.mjs';
+import { python as pythonHere } from '../lib/machine.mjs';
 
 test('the golden views: where the horizon falls, the regions judged, the places and ways read', () => {
   assert.equal(horizonShare(0, 60), 0.5);
@@ -74,7 +74,7 @@ test('a region as light as approved whose fine shade is gone has moved, and is n
 
 test('an approved picture with its shade softened passes by its light and is told by its fineness', (t) => {
   const approved = new URL('../../docs/golden/mac/palm-noon.jpg', import.meta.url), folder = mkdtempSync(path.join(tmpdir(), 'golden-fine-'));
-  const python = (code, ...args) => spawnSync(here.python, ['-c', code, ...args], { encoding: 'utf8' });
+  const python = (code, ...args) => spawnSync(pythonHere, ['-c', code, ...args], { encoding: 'utf8' });
   if (python('import PIL').status !== 0) return t.skip('no PIL here');
   try {
     const softened = python('import sys\nfrom PIL import Image, ImageFilter\na = Image.open(sys.argv[1]).convert("RGB")\ntop = a.height * 3 // 5\nlow = a.crop((0, top, a.width, a.height))\na.paste(Image.blend(low, low.filter(ImageFilter.GaussianBlur(3)), 0.12), (0, top))\na.save(sys.argv[2], quality=92)', fileURLToPath(approved), path.join(folder, 'palm-noon.jpg'));

@@ -72,11 +72,7 @@ public sealed class HomeVillageAlive : LiveVillage
         }
     }
 
-    public override WayGround WaysGround()
-    {
-        HomeVillageMade.Handed(plan);
-        return TownWayGround.OfHome(plan, 0f);
-    }
+    public override WayGround WaysGround() => TownWayGround.OfHome(plan, 0f);
 
     public bool WetAt(float hour) => weather != null && weather.sky.Wet(SecondsAt(hour)) || sky != null && sky.At(hour) is TalkSign.Rain or TalkSign.Storm;
 

@@ -83,6 +83,9 @@ public sealed class SettlementPlan
     public readonly List<(Vector2[] outline, float high)> heaps = new();
     public readonly List<(KitRecipe recipe, Vector3 corner, float turn)> pieces = new();
     public readonly List<(Vector2[] line, float half, float[] level)> decks = new();
+    public Func<SettlementBuilding, Func<Vector2, float>, KitRecipe> makes = SettlementKinds.Make;
+
+    public KitRecipe Make(SettlementBuilding b, Func<Vector2, float> below = null) => makes(b, below);
 
     public SettlementPlan(string key) => this.key = key;
 

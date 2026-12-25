@@ -19,11 +19,11 @@ It is stack/1224-evening 1b491c98d (with stack/1224-after in it) on 24a59c3b5, t
 **Not green:**
 
 1. **15 of 24 golden views moved**, by two things that look meant (the thin high cloud torn into streaks, a moon in the night). Not approved. The curator or the user
-   looks first: `docs/research/looks/the-evening/` on the branch. The tool says "off the rails" only because more than half moved at once.
+   looks first: [the evening's pictures](https://github.com/anweather/boatgame/tree/batch/evening-2026-12-25/docs/research/looks/the-evening) on its branch. The tool says "off the rails" only because more than half moved at once.
 2. **The horizon:** hz-2000-storm (black) and under-3m (block) are over their limits; under-10m is mended and can leave the list. The list is the curator's.
 3. **Two plain tests**, each with a patch and a choice in the same folder: the Evening Door's hanging shelf, and Ramuth 6 cm outside a roof in the rain.
-4. **Seven of the tools' tests:** a doc path in CURATOR-take.md and one in unity/docs/islands-and-land.md; three tool paths that are gone (cloudlayer.js, tools/licences/made-with.json,
-   tools/walk-sail/out); lamp-page has no door in tools/see.mjs; the walk page's copy of the broken rock's shader is old (`node tools/walk-page/hlsl.mjs`); experiment
+4. **Seven of the tools' tests:** a doc path in CURATOR-take.md and one in unity/docs/islands-and-land.md; three tool paths that are gone (cloudlayer.js, the licences' made-with.json,
+   the sailing page's out folder); lamp-page has no door in tools/see.mjs; the walk page's copy of the broken rock's shader is old (hlsl.mjs of the walk page, on that branch); experiment
    #1731's tag blown-sand is not in the ontology; `crossing/still.test.mjs`, whose dotnet publish failed on the busy machine: run it again alone; and the winks' test wants playwright, which this Mac has not.
 
 **Not run yet:** islandmaker and the islands' project whole after the six mends; two players with hands and with the coconut; a friend's first start and the next; the frame rates, with nothing new on
@@ -39,7 +39,7 @@ among them; the scripted run; and all of it that asks for the clock wants the bu
 - **The clouds that do not wait** (look/1647-clouds-that-do-not-wait, 1a44a3ede; taken in and out again, fba7276ea): the older compiler gave up on them, the newer one may not. The commit before
   fba7276ea with `quick-shaders.mjs on` is one build of ten minutes that holds both ways (`-clouds-together 0` is the old march): fair sea, sunset, storm near.
 - **Fewer forms of each shader:** a build holds fog of none and of two kinds, and the game uses one (only the city's test ground has the other): up to a third of the forms, and of the waiting.
-- **A first draw stands still:** both games stood 4 seconds when home came near for the first time on a new build (#1326). The evening's `unity/docs/first-met.md` is about this: see whether it cures it.
+- **A first draw stands still:** both games stood 4 seconds when home came near for the first time on a new build (#1326). The evening's [first-met.md](https://github.com/anweather/boatgame/tree/batch/evening-2026-12-25/unity/docs/first-met.md) is about this: see whether it cures it.
 - **A test the curator wants:** the sea asked at five places on a steep beach, together and one by one, and how many centimetres they may be apart (8d45e8603 moved the scripted run by it).
 - **Rare, seen by a helper, on nobody's list:** in the home village as the island's own plan has it, one way in 579 ends with the child Kemu 4 cm from a wall when a player backs into Kas.
 

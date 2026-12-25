@@ -25,14 +25,12 @@ public sealed class HomeVillageShapes
         var island = IslandPlan.Home(worldSeed);
         if (island.villageRound <= 0f) return null;
         var plan = HomeVillageLaid.PlanOf(island);
-        HomeVillageMade.Hand(() => plan, null);
         return new HomeVillageShapes(plan, weather, sounds, island);
     });
 
     public static HomeVillageShapes Of(HomeVillagePlan plan, Task<HomeVillageShapes> ahead, bool weather, bool sounds)
     {
         var shapes = ahead?.Result;
-        HomeVillageMade.Hand(() => plan, null);
         return shapes != null && ReferenceEquals(shapes.plan, plan) ? shapes : new HomeVillageShapes(plan, weather, sounds);
     }
 
@@ -80,7 +78,7 @@ public sealed class HomeVillageShapes
         var made = HomeVillageMade.Settlement(plan);
         foreach (var b in made.buildings)
         {
-            var recipe = SettlementKinds.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))));
+            var recipe = made.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))));
             var at = CottageDress.Corner(b);
             var corner = new Vector3(at.x, b.floor, at.y);
             var way = Quaternion.Euler(0f, b.Turn, 0f);

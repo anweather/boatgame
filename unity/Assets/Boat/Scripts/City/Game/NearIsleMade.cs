@@ -22,7 +22,6 @@ public sealed class NearIsleMade
     public NearIsleMade(NearIsleLaid laid)
     {
         plan = laid.Plan;
-        NearVillageMade.Hand(() => plan, null, null, null);
         settlement = NearVillageMade.Settlement(plan);
         for (int i = settlement.pieces.Count - 1; i >= 0; i--)
             if (settlement.pieces[i].recipe.type == Raft)
@@ -56,7 +55,7 @@ public sealed class NearIsleMade
         foreach (var b in settlement.buildings)
         {
             var at = CottageDress.Corner(b);
-            Of(SettlementKinds.Make(b, CottageDress.Below(b, plan.Ground)), new Vector3(at.x, b.floor, at.y), Quaternion.Euler(0f, b.Turn, 0f));
+            Of(settlement.Make(b, CottageDress.Below(b, plan.Ground)), new Vector3(at.x, b.floor, at.y), Quaternion.Euler(0f, b.Turn, 0f));
         }
         foreach (var (recipe, corner, turn) in settlement.pieces) Of(recipe, corner, Quaternion.Euler(0f, turn, 0f));
     }

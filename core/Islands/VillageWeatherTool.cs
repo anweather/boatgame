@@ -59,7 +59,6 @@ public static class VillageWeatherTool
     static int Cost(int seed)
     {
         var plan = HomeVillageLaid.PlanOf(IslandPlan.Home(seed));
-        HomeVillageMade.Handed(plan);
         var parts = new HomeVillageParts(plan, true);
         var calm = parts.Made(HomeStorm.Calm);
         List<HomeVillageParts.Part> stops = calm.Where(p => p.stops).ToList(), goes = calm.Where(p => !p.stops).ToList();

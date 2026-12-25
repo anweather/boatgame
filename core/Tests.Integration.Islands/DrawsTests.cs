@@ -35,7 +35,6 @@ public class DrawsTests
         BrokenCliffsStep.On = false;
         BrokenCliffsStep.Folder = null;
         IslandWorld.Use(before);
-        HomeVillageMade.Hand(() => HomeIslandGround.Made.Plan, HomeIslandGround.Made);
         asWere();
     }
 
@@ -116,13 +115,12 @@ public class DrawsTests
     public void TheVillageIsHandedInFewDraws()
     {
         var laid = HomeVillageLaid.PlanOf(plan);
-        HomeVillageMade.Hand(() => laid, null);
         var made = HomeVillageMade.Settlement(laid);
         var mesh = KitMesh.Made();
         foreach (var b in made.buildings)
         {
             var at = CottageDress.Corner(b);
-            mesh.Add(SettlementKinds.Make(b, CottageDress.Below(b, (u, v) => laid.Ground(new Vector2(u, v)))), new Vector3(at.x, b.floor, at.y), Quaternion.Euler(0f, b.Turn, 0f), b.mirrored);
+            mesh.Add(made.Make(b, CottageDress.Below(b, (u, v) => laid.Ground(new Vector2(u, v)))), new Vector3(at.x, b.floor, at.y), Quaternion.Euler(0f, b.Turn, 0f), b.mirrored);
         }
         foreach (var (recipe, corner, turn) in made.pieces) mesh.Add(recipe, corner, Quaternion.Euler(0f, turn, 0f));
         var looks = KitTogether.Of(mesh.skins, true).GroupBy(g => KitTogether.Plain(g.skins[0]) ? (object)g.key : KitTogether.DrawnIn(g.Look)).ToList();

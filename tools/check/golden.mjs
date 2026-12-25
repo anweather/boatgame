@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../lib/editor.mjs';
-import { root, here } from '../lib/machine.mjs';
+import { root, python } from '../lib/machine.mjs';
 import { readViews } from '../lib/views.mjs';
 import { takeViews, notTaken } from '../views/views.mjs';
 import { onExit } from '../lib/steps.mjs';
@@ -86,7 +86,7 @@ function viewsJson(views) {
   return views.map((v) => ({ name: v.name, horizon: horizonShare(Number(v.pitch), Number(v.fov)), near: nearBox(v.near), loose: looseOf(v.weather) }));
 }
 
-const py = (args) => spawnSync(here.python, [path.join(root, 'tools', 'check', 'golden.py'), ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
+const py = (args) => spawnSync(python, [path.join(root, 'tools', 'check', 'golden.py'), ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
 
 export function tampered(text, tamper) {
   if (tamper !== 'fog') return text;
