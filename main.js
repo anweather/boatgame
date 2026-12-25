@@ -1,17 +1,17 @@
-// The one good rock used a thousand times (#1759), to walk in: five places on home's island, key 1 for today's rocks and 2 for one rock turned, resized and sunk, L lifts every one of them out of the ground, N the next place, T the light. Nothing is on the screen but the keys.
+// The one good rock used a thousand times (#1759), to walk in: five places on home's island, and the family side by side on a meadow, key 1 for today's rocks and 2 for the four rocks turned, resized and sunk, L lifts every one of them out of the ground, N the next place, T the light. Nothing is on the screen but the keys.
 import { eyeMatrix, linked, program, sunMatrix, texture, told, within } from './walk/gl.js';
 import * as paint from './paint.js';
 import { Lights, Places } from './places.js';
 
 const canvas = document.getElementById('picture'), gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' }), wait = document.getElementById('wait');
-const Shade = 2048, Near = 24, Far = 130, Tufts = 150 * 150, Blades = 5, Levels = [300, 95, 26, 4];
+const Shade = 2048, Near = 24, Far = 130, Tufts = 150 * 150, Blades = 5, Latitude = 15, Levels = [300, 95, 26, 4];
 const state = { mode: 2, place: 0, light: 0, lift: 0, wants: 0, eye: [0, 0, 0], yaw: 0, pitch: 0, fov: 62, keys: new Set(), clock: 0, held: false };
 
 const got = async (name) => {
   const raw = await (await fetch(`${name}.gz`)).arrayBuffer(), first = new Uint8Array(raw, 0, 2);
   return first[0] === 31 && first[1] === 139 ? new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : raw;
 };
-const [saidRaw, groundRaw, standsRaw, holeRaw, cliffsRaw, cliffTris, todayRaw, formsRaw, formTris, laidRaw] = await Promise.all(['said.json', 'ground.bin', 'stands.bin', 'hole.bin', 'cliffs.bin', 'cliffs-tris.bin', 'today.bin', 'forms.bin', 'forms-tris.bin', 'laid.bin'].map(got));
+const [saidRaw, groundRaw, standsRaw, holeRaw, cliffsRaw, cliffTris, todayRaw, formsRaw, formTris, laidRaw, offRaw] = await Promise.all(['said.json', 'ground.bin', 'stands.bin', 'hole.bin', 'cliffs.bin', 'cliffs-tris.bin', 'today.bin', 'forms.bin', 'forms-tris.bin', 'laid.bin', 'off.bin'].map(got));
 const said = JSON.parse(new TextDecoder().decode(saidRaw)), g = said.ground, heights = new Float32Array(groundRaw), stands = new Float32Array(standsRaw), hole = new Uint8Array(holeRaw);
 
 const made = Object.fromEntries(Object.entries(paint).map(([k, v]) => [k, program(gl, v)]));
@@ -74,15 +74,29 @@ function landMade() {
 const land = landMade();
 const cliffs = layered(buffer(cliffsRaw), [[0, 3, gl.FLOAT, false, 0], [1, 3, gl.BYTE, true, 12], [2, 4, gl.UNSIGNED_BYTE, true, 16]], 20, buffer(cliffTris, gl.ELEMENT_ARRAY_BUFFER));
 const today = layered(buffer(todayRaw), [[0, 3, gl.FLOAT, false, 0], [1, 3, gl.BYTE, true, 12], [2, 4, gl.UNSIGNED_BYTE, true, 16]], 20);
-const formAt = buffer(formsRaw), formIdx = buffer(formTris, gl.ELEMENT_ARRAY_BUFFER), many = said.rocks.many, laid = new Float32Array(laidRaw);
+const formAt = buffer(formsRaw), formIdx = buffer(formTris, gl.ELEMENT_ARRAY_BUFFER), many = said.rocks.many, laid = new Float32Array(laidRaw), Row = laidRaw.byteLength / 4 / many, Told = 15;
 for (const f of said.rocks.forms) {
-  f.stand = buffer(many * 48, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
-  f.data = new Float32Array(many * 12);
+  f.stand = buffer(many * Told * 4, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
+  f.data = new Float32Array(many * Told);
   f.vao = layered(formAt, [[0, 3, gl.FLOAT, false, f.from * 20], [1, 3, gl.BYTE, true, f.from * 20 + 12], [2, 1, gl.FLOAT, false, f.from * 20 + 16]], 20, formIdx);
-  layered(f.stand, [[3, 4, gl.FLOAT, false, 0], [4, 4, gl.FLOAT, false, 16], [5, 4, gl.FLOAT, false, 32]], 48, null, 1, f.vao);
+  layered(f.stand, [[3, 4, gl.FLOAT, false, 0], [4, 4, gl.FLOAT, false, 16], [5, 4, gl.FLOAT, false, 32], [6, 3, gl.FLOAT, false, 48]], Told * 4, null, 1, f.vao);
 }
 const empty = gl.createVertexArray();
 const heightMap = texture(gl, { wide: g.wide, deep: g.deep, inside: gl.R32F, format: gl.RED, type: gl.FLOAT, data: stands, filter: gl.NEAREST });
+
+const stoodRows = Math.ceil((many * 2) / 1024), stoodRaw = new Float32Array(1024 * stoodRows * 4);
+for (let k = 0; k < many; k++) {
+  const o = k * Row;
+  stoodRaw.set([laid[o], laid[o + 1], laid[o + 2], Math.sign(laid[o + 3]) * (Math.abs(laid[o + 3]) + 16 * (laid[o + 8] % 16)), ...laid.subarray(o + 4, o + 8)], k * 8);
+}
+const stood = texture(gl, { wide: 1024, deep: stoodRows, inside: gl.RGBA32F, format: gl.RGBA, type: gl.FLOAT, data: stoodRaw, filter: gl.NEAREST });
+const [offWide, offHigh, offDeep] = said.rocks.off, off = texture(gl, { wide: offWide, deep: offHigh, high: offDeep * 4, inside: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE, data: new Uint8Array(offRaw), filter: gl.LINEAR });
+const feet = [[1024, 72], [1024, 288]].map(([dots, across]) => {
+  const picture = texture(gl, { wide: dots, deep: dots, inside: gl.RG8, format: gl.RG, type: gl.UNSIGNED_BYTE, filter: gl.LINEAR }), into = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, into);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, picture, 0);
+  return { dots, across, picture, into, at: [1e9, 1e9], mode: 0 };
+});
 
 const shades = [Near, Far].map((half) => {
   const picture = texture(gl, { wide: Shade, deep: Shade, inside: gl.DEPTH_COMPONENT24, format: gl.DEPTH_COMPONENT, type: gl.UNSIGNED_INT, filter: gl.LINEAR, compare: true }), into = gl.createFramebuffer();
@@ -104,7 +118,7 @@ const order = Uint32Array.from({ length: many }, (_, k) => k), far2 = new Float3
 function nearFirst(eye) {
   if (Math.hypot(eye[0] - orderedAt[0], eye[2] - orderedAt[2]) < 3) return order;
   [orderedAt[0], orderedAt[2]] = [eye[0], eye[2]];
-  for (let k = 0; k < many; k++) far2[k] = Math.hypot(laid[k * 10] - eye[0], laid[k * 10 + 2] - eye[2]) - Math.abs(laid[k * 10 + 3]);
+  for (let k = 0; k < many; k++) far2[k] = Math.hypot(laid[k * Row] - eye[0], laid[k * Row + 2] - eye[2]) - Math.abs(laid[k * Row + 3]);
   return order.sort((a, b) => far2[a] - far2[b]);
 }
 
@@ -112,7 +126,7 @@ function sorted(eye, sees, coarser, reach, least = 0) {
   const drawn = { triangles: 0, rocks: 0 }, forms = said.rocks.forms, px = canvas.height / Math.tan((state.fov * Math.PI) / 360);
   for (const f of forms) f.count_ = 0;
   for (const k of nearFirst(eye)) {
-    const o = k * 10, size = Math.abs(laid[o + 3]), x = laid[o] - eye[0], y = laid[o + 1] - eye[1], z = laid[o + 2] - eye[2], round = size * said.rocks.round, away = Math.max(0.5, Math.hypot(x, y, z) - round * 0.6);
+    const o = k * Row, size = Math.abs(laid[o + 3]), x = laid[o] - eye[0], y = laid[o + 1] - eye[1], z = laid[o + 2] - eye[2], round = size * said.rocks.round, away = Math.max(0.5, Math.hypot(x, y, z) - round * 0.6);
     if (away > reach) continue;
     const seenBig = (size * px) / away;
     let level = Levels.findIndex((l) => seenBig > l);
@@ -120,11 +134,13 @@ function sorted(eye, sees, coarser, reach, least = 0) {
     level = Math.min(3, level + coarser);
     const up = state.lift * rise(size);
     if (!within(sees, [laid[o] - round, laid[o + 1] - round + up, laid[o + 2] - round], [laid[o] + round, laid[o + 1] + round + up, laid[o + 2] + round])) continue;
-    const f = forms[(laid[o + 8] % 16) * 4 + level], at = f.count_++ * 12;
+    const f = forms[(laid[o + 8] % 16) * 4 + level], at = f.count_++ * Told;
     for (let c = 0; c < 8; c++) f.data[at + c] = laid[o + c];
     f.data[at + 8] = size;
     f.data[at + 9] = rise(size);
     f.data[at + 10] = ((k * 0.6180339) % 1) * 0.9;
+    f.data[at + 11] = laid[o + 8] % 16;
+    for (let c = 0; c < 3; c++) f.data[at + 12 + c] = laid[o + 10 + c];
     drawn.triangles += f.count / 3;
     drawn.rocks++;
   }
@@ -139,10 +155,44 @@ function rocks(with_, sees, eye, coarser, reach, values, least) {
     if (!f.count_) continue;
     gl.bindVertexArray(f.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, f.stand);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, f.data, 0, f.count_ * 12);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, f.data, 0, f.count_ * Told);
     gl.drawElementsInstanced(gl.TRIANGLES, f.count, gl.UNSIGNED_SHORT, f.first * 2, f.count_);
   }
   return drawn;
+}
+
+const footStand = buffer(many * 48, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW), footData = new Float32Array(many * 12), footVao = layered(footStand, [[3, 4, gl.FLOAT, false, 0], [4, 4, gl.FLOAT, false, 16], [5, 4, gl.FLOAT, false, 32]], 48, null, 1);
+function footed(eye) {
+  for (const f of feet) {
+    const every = f.across / 12, at = [eye[0], eye[2]].map((v) => Math.round(v / every) * every);
+    if (f.at[0] === at[0] && f.at[1] === at[1] && f.mode === state.mode) continue;
+    [f.at, f.mode] = [at, state.mode];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f.into);
+    gl.viewport(0, 0, f.dots, f.dots);
+    gl.clearColor(1, 1, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    if (state.mode === 1) continue;
+    let n = 0;
+    for (let k = 0; k < many; k++) {
+      const o = k * Row, size = Math.abs(laid[o + 3]), reach = f.across / 2 + size * said.rocks.round + 2.2;
+      if (Math.abs(laid[o] - at[0]) > reach || Math.abs(laid[o + 2] - at[1]) > reach || size < f.across / 700) continue;
+      for (let c = 0; c < 8; c++) footData[n * 12 + c] = laid[o + c];
+      footData[n * 12 + 8] = size;
+      footData[n++ * 12 + 11] = laid[o + 8] % 16;
+    }
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendEquation(gl.MIN);
+    gl.useProgram(made.footOf.p);
+    told(gl, made.footOf, { frame: [...at, f.across, said.rocks.round], stands: heightMap, standsAt: [g.x, g.z, g.step, 0], off, offReach: said.rocks.reach });
+    gl.bindVertexArray(footVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, footStand);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, footData, 0, n * 12);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+    gl.blendEquation(gl.FUNC_ADD);
+    gl.disable(gl.BLEND);
+    gl.enable(gl.DEPTH_TEST);
+  }
 }
 
 function stills(sees, solid, turf) {
@@ -219,7 +269,7 @@ function buried() {
     sorted(state.eye, state.sees, 0, 2500);
     const at = new Float32Array(formsRaw), idx = new Uint16Array(formTris);
     for (const f of said.rocks.forms) for (let r = 0; r < f.count_; r++) {
-      const o = r * 12, d = f.data, [qx, qy, qz, qw] = d.subarray(o + 4, o + 8), s = Math.abs(d[o + 3]), m = d[o + 3] < 0 ? -1 : 1;
+      const o = r * Told, d = f.data, [qx, qy, qz, qw] = d.subarray(o + 4, o + 8), s = Math.abs(d[o + 3]), m = d[o + 3] < 0 ? -1 : 1;
       all += f.count / 3;
       below += under((k) => {
         const v = (f.from + idx[f.first + k]) * 5, x = at[v] * m, y = at[v + 1], z = at[v + 2], tx = 2 * (qy * z - qz * y), ty = 2 * (qz * x - qx * z), tz = 2 * (qx * y - qy * x);
@@ -264,6 +314,7 @@ function draw() {
   gl.enable(gl.DEPTH_TEST);
   gl.disable(gl.BLEND);
   gl.disable(gl.CULL_FACE);
+  footed(eye);
   const cost = {};
   for (const s of shades) {
     const step = (s.half * 2) / Shade, ahead = s.half * 0.6, middle = [eye[0] + (way[0] / flat) * ahead, eye[1], eye[2] + (way[2] / flat) * ahead].map((v) => Math.round(v / 4) * 4);
@@ -292,6 +343,7 @@ function draw() {
     eye, clock: state.clock, sunWay: l.sunWay, sunLight: l.sun, skyMean: l.mean, skyRise: l.rise, skyBend: [0, 0, 0], high: l.high_, low: l.low, glow: l.glow, haze: [l.haze, 60, 0, 0], clouds: l.clouds, ember: [0, 0, 0, 0], firstStar: [0, 1, 0, 0], discTint: l.sun, skyTurn: [0, 0], disc: 0, stars: 0, dotted: 0, rained: l.rained,
     nearShade: shades[0].picture, farShade: shades[1].picture, folkShade: none, ringShade: none, nearSun: shades[0].seen, farSun: shades[1].seen, folks: 0, ringed: 0, shadeStep: [1 / Shade, 1 / Shade], plainly: 0, lampLight: air, lampWay: air,
     stands: heightMap, standsAt: [g.x, g.z, g.step, 0], standsWide: [g.wide, g.deep],
+    feetNear: feet[0].picture, feetFar: feet[1].picture, feetAt: [...feet[0].at, ...feet[1].at], off, offReach: said.rocks.reach, stood, pole: Latitude < 0 ? -1 : 1,
     ...Object.fromEntries(['Old', 'Dark', 'Fresh', 'Soft', 'Turf'].map((n, k) => [`_Rock${n}`, [...said.look[k], 1]])),
   };
   state.sees = sees.seen;
