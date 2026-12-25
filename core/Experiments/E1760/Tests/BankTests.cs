@@ -91,6 +91,28 @@ public class BankTests
     }
 
     [Test]
+    public void NoStoneOfTwoCubicMetresHangsByLessThanFortyCentimetres()
+    {
+        const float Cell = 0.65f;
+        System.Threading.Tasks.Parallel.ForEach(field.Value.spires, s =>
+        {
+            float most = s.Hanging(Cell, 0.2f).Select(piece => piece.Count * Cell * Cell * Cell).DefaultIfEmpty(0f).Max();
+            Assert.Less(most, 2f, $"{s.spec.shape} {s.spec.high:0} m");
+        });
+    }
+
+    [Test]
+    public void BreaksAreAFewGreatOnesBesideManySmallAndTheBedsLieOneWayThickAndThin()
+    {
+        var wides = field.Value.spires.SelectMany(s => s.falls).Select(f => f.wide).ToArray();
+        Assert.Greater(wides.Max() / wides.Min(), 6f);
+        var strata = field.Value.spires[0].spec.strata;
+        Assert.IsTrue(field.Value.spires.All(s => s.spec.strata == strata));
+        Assert.Greater(strata.Thickest / strata.Thinnest, 8f);
+        Assert.That(strata.Tilt, Is.InRange(4f, 14f));
+    }
+
+    [Test]
     public void ASpireIsDrawnTheSameWhateverElseIsDrawnBesideIt()
     {
         var s = field.Value.spires[4];

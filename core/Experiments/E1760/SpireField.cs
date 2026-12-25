@@ -31,6 +31,7 @@ public sealed class SpireField
     {
         this.bank = bank;
         middle = bank.SpiresAt;
+        var strata = new Strata(bank.seed, middle);
         specs = Planned.Select((s, k) => new SpireSpec
         {
             shape = s.shape,
@@ -40,6 +41,7 @@ public sealed class SpireField
             turn = s.shape == SpireShape.Arch ? -18f + 36f * U(5, k) : 360f * U(5, k),
             bed = s.shape == SpireShape.Arch ? -5f : -8.5f,
             seed = bank.seed * 1000 + 17 * k,
+            strata = strata,
         }).ToArray();
         spires.AddRange(specs.AsParallel().AsOrdered().Select(s => new Spire(s)));
         bank.under = Heaped;

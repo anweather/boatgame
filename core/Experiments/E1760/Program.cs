@@ -21,7 +21,7 @@ public static class E1760Program
     {
         var bank = new SandBank(seed);
         var field = new SpireField(bank);
-        Console.WriteLine("the spires are cut");
+        Console.WriteLine($"the spires are cut, from beds {field.spires[0].spec.strata.Thinnest:0.0} to {field.spires[0].spec.strata.Thickest:0.0} m thick, tilted {field.spires[0].spec.strata.Tilt:0.0} degrees");
         var of = OneRock.Family();
         Console.WriteLine("the family of rocks is made");
         field.Fallen(of);
@@ -76,7 +76,7 @@ public static class E1760Program
             var rays = new Rays(skin.at, skin.tris, new List<int>(new int[skin.Triangles]));
             float far = 40f + 1.9f * s.spec.high, a = 0.7f + k;
             new Picture { eye = new Vector3(far * Mathf.Sin(a), 10f, far * Mathf.Cos(a)), look = new Vector3(0f, s.spec.high * 0.46f, 0f), lens = 34f, wide = 420, high = 560, each = 1, skies = 3, sunHigh = 38f, sunFrom = a * Mathf.Rad2Deg + 65f, paint = (_, _, _, _) => new Glow(0.3f, 0.3f, 0.3f) }.Draw(rays, Path.Combine(folder, $"spire-{k}.png"));
-            Console.WriteLine($"{k} {s.spec.shape} {s.spec.high:0} m, {s.tree.leaves.Count} blocks, {skin.Triangles} triangles {skin.at.Count} corners");
+            Console.WriteLine($"{k} {s.spec.shape} {s.spec.high:0} m, {s.falls.Count} breaks, {skin.Triangles} triangles {skin.at.Count} corners");
         });
     }
 
