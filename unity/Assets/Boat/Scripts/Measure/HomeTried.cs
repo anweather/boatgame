@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// A scripted player at home and over the islands (-home-try <file>), ScriptedPlayer's with places named as the village's plan has them: s:<across>,<to sea>[,<up>] from the village's middle, h<hut>:<across>,<to the door>[,<up>] over a hut's floor, d:<across>,<out>[,<up>] from the dock's head, w:<x>,<y>,<z>. at, go, run and look take such a place; stare keeps the look on one, head looks a way (yaw, pitch); folk says where everybody is and what they do; by <who> <metres> <degrees> stands before one of them and looks at their face; takes <kind> <hand> puts the nearest such thing in a hand; arm, hands, bed, jumps, oars, bolt, fly and film are deeds; trace on <name> writes the feet, the eyes, the head's room and the flight's pace of every frame until trace off.
+// A scripted player at home and over the islands (-home-try <file>), ScriptedPlayer's with places named as the village's plan has them: s:<across>,<to sea>[,<up>] from the village's middle, h<hut>:<across>,<to the door>[,<up>] over a hut's floor, d:<across>,<out>[,<up>] from the dock's head, v:<east>,<north>[,<up>] over the valley isle's ground, w:<x>,<y>,<z>. at, go, run and look take such a place; stare keeps the look on one, head looks a way (yaw, pitch); folk says where everybody is and what they do; by <who> <metres> <degrees> stands before one of them and looks at their face; takes <kind> <hand> puts the nearest such thing in a hand; arm, hands, bed, jumps, oars, bolt, fly and film are deeds; trace on <name> writes the feet, the eyes, the head's room and the flight's pace of every frame until trace off.
 public sealed class HomeTried : ScriptedPlayer
 {
     public const string AtHome = "-home-try";
@@ -47,6 +47,10 @@ public sealed class HomeTried : ScriptedPlayer
                 return Over(hut.World(new Vector2(n[0], n[1])), hut.floor, up);
             case 'd':
                 return Over(plan.site.DockHead + plan.site.Side * n[0] + plan.site.toSea * n[1], Deck, up);
+            case 'v':
+                var isle = IslandPlan.Valley(Islands.Instance.seed);
+                var there = isle.centre + new Vector2(n[0], n[1]);
+                return Over(there, Mathf.Max(isle.Height(there), 0f), up);
             default:
                 return new Vector3(n[0], n[1], n[2]);
         }
@@ -102,6 +106,9 @@ public sealed class HomeTried : ScriptedPlayer
             case "trace":
                 Traces(w);
                 return Waits(0f);
+            case "isles":
+                Isles(s, N(w[1]));
+                return Waits(0f);
             case "huts":
                 Huts();
                 return Waits(0f);
@@ -144,6 +151,14 @@ public sealed class HomeTried : ScriptedPlayer
         string all = "";
         foreach (var v in FindObjectsByType<VillagePeople>(FindObjectsSortMode.None)) all += $"{v.GetType().Name} {v.shownWhole} whole, {v.shownBaked} baked, {v.shownPlain} plain; ";
         return all;
+    }
+
+    void Isles(Sailor s, float within)
+    {
+        var here = new Vector2(s.transform.position.x, s.transform.position.z);
+        var near = new List<IslandPlan>();
+        IslandPlan.Near(Islands.Instance.seed, here, within, near);
+        foreach (var i in near) Say(string.Format(CultureInfo.InvariantCulture, "ISLE {0} at {1:0} {2:0}, {3:0} m round, {4:0} m high, {5:0} m off{6}", i.kind, i.centre.x, i.centre.y, i.radius, i.peak, (i.centre - here).magnitude, i.Broken ? ", broken cliffs" : ""));
     }
 
     void Huts()
