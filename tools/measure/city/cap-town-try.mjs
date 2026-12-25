@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A scripted player walks the built game's town in the caps (-cap-town, the build's CapTownTried): a try file's lines are done one at a time from the quay (at, go, run, look, gaze, keys, turn, jump, hour, wait, shot, fps, say, in the town's own metres), a line "ways <shot> <shot>..." taken from a route the walk checker laid (core/Experiments/CapWalk, its path.csv, given with --path) as places to go through; what came of each is printed, the pictures beside it. The build must be made first (tools/make/build.mjs); it takes the graphics lock.
+// A scripted player walks the built game's town in the caps (-cap-town, the build's CapTownTried and ScriptedPlayer): a try file's lines are done one at a time from the quay (at, go, run, look, gaze, keys, turn, jump, hour, wait, shot, fps, say, in the town's own metres), a line "ways <shot> <shot>..." taken from a route the walk checker laid (core/Experiments/CapWalk, its path.csv, given with --path) as places to go through; what came of each is printed, the pictures beside it. The build must be made first (tools/make/build.mjs); it takes the graphics lock.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { startGame, stopGames, toolSaves, oldGame, playing } from '../../lib/machine.mjs';

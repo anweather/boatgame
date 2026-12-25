@@ -61,6 +61,7 @@ public static class CommandLine
         new("-cap-town-start", "city", "off: a new game begins wrecked on the small island"),
         new("-cap-town-try", "measure", "unset: no scripted player"),
         new("-cast-aboard", "measure", "off"),
+        new("-home-try", "measure", "unset: no scripted player at home"),
         new("-cay-made", "land", "on (D66); -not cay-made: the starting island a sandbank with a few palms, as before"),
         new("-chance-bag", "world", "off: each sign of a chance moment at its own odds, whatever came before", "#1341"),
         new("-cirrus-combed", "sky", "on (D66); -not cirrus-combed: the cirrus as a sheet"),

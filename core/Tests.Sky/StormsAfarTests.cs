@@ -101,6 +101,34 @@ public class StormsAfarTests
     }
 
     [Test]
+    public void TheStormThatRuinsTheVillageIsSeenFromTheVillageAsSoonAsItsTowersAreASign()
+    {
+        Vector4[] into = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
+        var systems = new WeatherCells.Systems();
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            var pace = PaceSettings.Default;
+            pace[RuiningStorm.RuinDay] = 6f;
+            var village = RuiningStorm.Village(seed);
+            double comes = RuiningStorm.ComesAt(RuinSign.Towers, pace), whole = RuiningStorm.ComesAt(RuinSign.Flashes, pace), wall = RuiningStorm.OverheadAt(pace);
+            float was = 0f;
+            for (double now = comes - 60.0; now < wall + 60.0; now += 5.0)
+            {
+                WeatherCells.Now(seed, pace.Weather(now), pace, village, systems);
+                var at = systems.ruin.disc.at;
+                int found = StormsAfar.Find(systems, village, Vector2.zero, into, life);
+                int k = System.Array.FindIndex(into, 0, found, s => (new Vector2(s.x, s.y) - at).magnitude < 1f);
+                float seen = k < 0 ? 0f : into[k].w;
+                if (now == comes - 60.0) TestContext.Out?.WriteLine($"RUIN seed {seed}: its towers begin {(at - village).magnitude / 1000f:0.0} km off, {(wall - comes) / 60.0:0} min before its wall");
+                Assert.That(Mathf.Abs(seen - was), Is.LessThan(0.15f), $"seed {seed}, {wall - now:0} s before: there at once");
+                if (now >= whole && now < wall - RuiningStorm.RainFrom) Assert.That(seen, Is.GreaterThan(0.95f), $"seed {seed}, {wall - now:0} s before its wall, {(at - village).magnitude / 1000f:0} km off, {found} found");
+                was = seen;
+            }
+            Assert.That(was, Is.EqualTo(0f), "under it the map's own rings are the storm, its still eye open");
+        }
+    }
+
+    [Test]
     public void NoStormIsThereInOnePictureAndGoneInTheNextHoweverFastOneFlies()
     {
         const float speed = 1080f, step = 1f / 60f;

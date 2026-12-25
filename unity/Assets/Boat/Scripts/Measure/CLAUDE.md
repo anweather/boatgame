@@ -26,6 +26,8 @@ tool's use is in `../../../../../tools/CLAUDE.md`.
   `LockedDoorTried` and `CityDoorHand`; `CityVisit` with `CityPictured`; `CitySailIn` with `QuayStep` and `SailInFilm`;
   `CityPassage` starts `PassageVoyage` (sailed by `PassageSailing`), `PassageRate` or `PassageFilm`; two players' doors
   are `CityDoorsTwo`, `CityDoorsAway` and `CityHomeDoors`.
+- **At home and over the islands:** `HomeTried` (`-home-try <file>`), the scripted player of the town in the caps (`ScriptedPlayer`) with places by the
+  village's plan and more deeds (who is abed, by somebody's face, arms, beds, oars, a bolt, flying, a film, every frame's eyes and head's room).
 - **What all of them use:** `SwitchValue` (what stands after a switch), `MeasurerWait`, `MeasuredEnd`, `MeasuredRaft`.
 
 **A step of a coroutine that is a method of its own** is gone through by its caller, `for (var step = Step(); step.MoveNext();)
