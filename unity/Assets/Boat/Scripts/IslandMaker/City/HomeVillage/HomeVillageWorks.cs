@@ -186,6 +186,7 @@ public sealed class HomeVillageWorks : VillageLayer
         foreach (float x in new[] { -1f, 1f })
             foreach (float z in new[] { -1.35f, 1.35f }) HomeParts.Bar(r, CityLooks.Drift, at + new Vector3(x, H(StallAt.x + x, StallAt.y + z) - at.y - 0.3f, z), at + new Vector3(x, 2.25f, z), 0.14f);
         for (int k = 0; k < 4; k++) StiltParts.Slat(r, CityLooks.Drift, at + new Vector3(-0.95f + 0.2f * k, 0.8f, -1.5f), at + new Vector3(-0.95f + 0.2f * k, 0.8f, 1.5f), 0.19f, 0.06f, Vector3.up);
+        HomeParts.Bar(r, CityLooks.Drift, at + new Vector3(-1f, 2.2f, -1.4f), at + new Vector3(-1f, 2.2f, 1.4f), 0.07f);
         LittleRoof(r, at + Vector3.up * 2.3f, 90f, 1.95f, 1.5f, 1.25f, 6);
         if (!Traded)
         {
@@ -197,7 +198,7 @@ public sealed class HomeVillageWorks : VillageLayer
         }
         if (Out(HomeStorm.StallGoods, 5, 12)) HomeParts.Jar(r, at + new Vector3(0.5f, 0f, -0.9f), 0.5f, 0.7f, CityLooks.OldPlait, 6);
         for (int k = 0; k < 4; k += Traded ? 3 : 1) if (Out(HomeStorm.StallGoods, 2 * k + 1, 12)) StiltParts.Hung(r, at + new Vector3(-0.98f, 2.15f, -1.2f + 0.62f * k), at + new Vector3(-0.98f, 2.15f, -0.75f + 0.62f * k), 0.42f, k % 2 == 0 ? CityLooks.Indigo : CityLooks.Saffron, k, 0.02f, 3);
-        if (Out(HomeStorm.Lamps, lamps++, LampsOut)) HomeParts.Lamp(r, at + new Vector3(-0.8f, 2.3f, 0f), 0.35f, 8, 1.1f);
+        if (Out(HomeStorm.Lamps, lamps++, LampsOut)) HomeParts.Lamp(r, at + new Vector3(-0.96f, 2.17f, 0f), 0.38f, 8, 1.1f);
     }
 
     void Pieces()

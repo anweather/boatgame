@@ -160,15 +160,16 @@ public static class HomeInsides
         float w = h.wide * 0.5f, d = h.deep * 0.5f;
         for (int k = 0; k < 4; k++)
         {
-            Vector3 a = new(-w * 0.7f, 2.4f, -0.5f + 0.3f * k), b = new(w * 0.62f, 2.4f, -0.45f + 0.3f * k);
+            float along = -w * 0.12f + 0.3f * k;
+            Vector3 a = new(along, 2.37f, -d * 0.8f), b = new(along + 0.05f, 2.37f, d * 0.72f);
             HomeParts.Bar(r, CityLooks.HomeStraw, a, b, 0.045f);
-            r.Add(SolidShape.Cone, CityLooks.Coral, b + Vector3.right * 0.13f, new Vector3(0.09f, 0.3f, 0.09f), Quaternion.Euler(0f, 0f, -90f));
+            r.Add(SolidShape.Cone, CityLooks.Coral, b + Vector3.forward * 0.13f, new Vector3(0.09f, 0.3f, 0.09f), Quaternion.Euler(90f, 0f, 0f));
         }
         HomeVillageWorks.Hammock(r, new Vector3(w * 0.5f, 1.85f, -d * 0.86f), new Vector3(w * 0.93f, 1.85f, d * 0.4f), CityLooks.FlameDeep);
         foreach (var (x, y) in new[] { (-w * 0.55f, 1.9f), (-w * 0.35f, 1.75f) })
         {
-            HomeParts.Bar(r, CityLooks.Rope, new Vector3(x, 2.3f, -d * 0.55f), new Vector3(x, y, -d * 0.55f), 0.02f, SolidShape.Box);
-            StiltParts.CrabPot(r, new Vector3(x, y - 0.3f, -d * 0.55f), 0.42f, 40f * x, 340);
+            HomeParts.Bar(r, CityLooks.Rope, new Vector3(x, 2.3f, -d * 0.4f), new Vector3(x, y, -d * 0.4f), 0.02f, SolidShape.Box);
+            StiltParts.CrabPot(r, new Vector3(x, y - 0.3f, -d * 0.4f), 0.42f, 40f * x, 340);
         }
         Shelf(r, rim, 0.77f, 1.2f, 1.2f, (k, at) => r.Add(k % 2 == 0 ? SolidShape.Dome : SolidShape.Round, k % 2 == 0 ? CityLooks.DarkWood : CityLooks.GourdSkin, at + Vector3.up * 0.07f, new Vector3(0.17f, 0.13f, 0.17f), Quaternion.identity), 5);
         Garland(r, rim.At(rim.length * 0.4f, 1.95f, -0.12f), rim.At(rim.length * 0.6f, 1.95f, -0.12f), 0.22f, 16, CityLooks.Coral, CityLooks.Stockfish, CityLooks.Coral, CityLooks.Indigo);
@@ -191,7 +192,7 @@ public static class HomeInsides
         }
         foreach (float z in new[] { -0.4f, 0.4f }) HomeParts.Bar(r, CityLooks.DarkWood, cradle + new Vector3(-0.36f, 0.05f, z), cradle + new Vector3(0.36f, 0.05f, z), 0.05f);
         for (int k = 0; k < 12; k++) r.Add(SolidShape.Box, CityLooks.HomeStraw, new Vector3(cradle.x + 0.9f * (U(k, 8411) - 0.5f), 0.03f, cradle.z + 0.9f * (U(k, 8413) - 0.5f)), new Vector3(0.1f, 0.015f, 0.04f), Quaternion.Euler(0f, 300f * U(k, 8415), 0f));
-        Garland(r, new Vector3(-w * 0.8f, 2.2f, -d * 0.2f), new Vector3(w * 0.8f, 2.2f, -d * 0.2f), 0.3f, 26, CityLooks.Flame, CityLooks.FlameGold, CityLooks.Coral);
+        Garland(r, new Vector3(-w * 0.8f, 2.22f, -d * 0.4f), new Vector3(w * 0.8f, 2.22f, -d * 0.4f), 0.3f, 26, CityLooks.Flame, CityLooks.FlameGold, CityLooks.Coral);
         Hanging(r, rim, 0.5f, 1.95f, 2f, 0.9f, CityLooks.Linen, CityLooks.FlameDeep);
         Shelf(r, rim, 0.27f, 1.1f, 0.8f, (k, at) => HomeParts.Bush(r, at, new Vector3(0.26f, 0.3f, 0.26f), CityLooks.Flame, 350 + k), 2);
     }
@@ -240,6 +241,7 @@ public static class HomeInsides
         for (int k = 0; k < 4; k++)
         {
             var (at, _) = On(rim, 0.69f + 0.02f * k, 2.1f, 0.3f);
+            HomeParts.Bar(r, CityLooks.DarkWood, On(rim, 0.69f + 0.02f * k, 2.12f, 0f).at, at + Vector3.up * 0.02f, 0.04f);
             HomeParts.Bar(r, CityLooks.Rope, at, at + Vector3.down * (0.5f + 0.14f * (k % 2)), 0.018f, SolidShape.Box);
             r.Add(SolidShape.Dome, CityLooks.Coral, at + Vector3.down * (0.56f + 0.14f * (k % 2)), new Vector3(0.16f, 0.18f, 0.16f), Quaternion.identity);
             for (int j = 0; j < 4; j++) HomeParts.Bar(r, CityLooks.FlameDeep, at + Vector3.down * (0.58f + 0.14f * (k % 2)), at + Vector3.down * (0.85f + 0.14f * (k % 2)) + HomeParts.Way(90f * j) * 0.08f, 0.02f, SolidShape.Box);

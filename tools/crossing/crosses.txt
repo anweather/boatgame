@@ -78,6 +78,7 @@ City/Game/CrossingFaces.cs
 City/Game/DeckFelt.cs
 City/Game/HomeCast.cs
 City/Game/HomePosts.cs
+City/Game/HomeVillageSolids.cs
 City/Game/InTurns.cs
 City/Game/NearCast.cs
 City/Game/NearDays.cs
@@ -465,6 +466,7 @@ Life/Ashore/AshoreSwitch.cs
 Life/Ashore/AshoreTrack.cs
 Life/Ashore/AshoreTrail.cs
 Life/BirdDoing.cs
+Life/BirdWings.cs
 Life/BirdsMurmur.cs
 Life/CaughtFish.cs
 Life/Hushes.cs
@@ -553,6 +555,7 @@ People/PersonMouth.cs
 People/PersonPose.cs
 People/PersonThings.cs
 People/PersonTurns.cs
+People/ShadowNeck.cs
 People/WalkedLine.cs
 People/WayBody.cs
 People/WaySigns.cs
@@ -565,6 +568,7 @@ Play/ChafedSheetsShown.cs
 Play/Flight.cs
 Play/FreeHands.cs
 Play/Grasp.cs
+Play/GroundUnder.cs
 Play/HandTaught.cs
 Play/HelmKeys.cs
 Play/HelmSums.cs
@@ -578,6 +582,7 @@ Play/OneBody.cs
 Play/OpenSheet.cs
 Play/OwnDeck.cs
 Play/OwnDive.cs
+Play/OwnDuck.cs
 Play/OwnFall.cs
 Play/OwnHang.cs
 Play/OwnRest.cs
@@ -593,6 +598,7 @@ Play/SitAsked.cs
 Play/SitTogether.cs
 Play/SitWords.cs
 Play/SittingAsks.cs
+Play/SleepingEyes.cs
 Play/StormOnFoot.cs
 Play/ThirdPerson.cs
 Play/TownStride.cs
@@ -632,6 +638,7 @@ Sky/FogWallLook.cs
 Sky/FrontSqualls.cs
 Sky/FrontWind.cs
 Sky/GlowLook.cs
+Sky/LandCloud.cs
 Sky/PaceKept.cs
 Sky/PictureGrows.cs
 Sky/PictureSizes.cs
@@ -709,6 +716,7 @@ Talk/HandFirst.cs
 Talk/Murmur.cs
 Talk/PeopleLines.cs
 Talk/PeopleSettings.cs
+Talk/TalkSettings.cs
 Talk/WayCalls.cs
 World/AboardKept.cs
 World/AfloatHeard.cs
@@ -745,10 +753,12 @@ World/KeptDoors.cs
 World/KeptGround.cs
 World/LadderPace.cs
 World/LadderWalk.cs
+World/LaddersLaid.cs
 World/LaneFaces.cs
 World/NewHomeKept.cs
 World/OldSong.cs
 World/OpenPalm.cs
+World/Overhead.cs
 World/PlacesTold.cs
 World/PlantFields.cs
 World/PlayerHarm.cs
@@ -760,6 +770,7 @@ World/Seeded.cs
 World/SeenFrame.cs
 World/ShadeThrown.cs
 World/SharedRoles.cs
+World/Sleepers.cs
 World/SmallLevels.cs
 World/SolidFolk.cs
 World/SongKept.cs

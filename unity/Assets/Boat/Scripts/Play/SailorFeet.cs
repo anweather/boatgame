@@ -94,6 +94,8 @@ public partial class Sailor
         JumpTop = at.y;
     }
 
+    float overHead;
+
     void Afoot(Vector2 move, bool took, bool[] hand)
     {
         OffBoat();
@@ -102,7 +104,7 @@ public partial class Sailor
         bool town = TownWalk.At(at);
         if (GorgeSwitch.On && !town) at = GorgeRaisingStep.Carried(at);
         float look = Under > 0.05f ? standHeight - 0.05f : town ? TownStride.Look : 3f;
-        float ground = Ground(at, look, out var underfoot), water = -1000f;
+        float ground = Ground(at, look, out var underfoot, out overHead), water = -1000f;
         Vector3 flow = Vector3.zero;
         if (sea.Here) (water, flow) = sea.Sample(at);
         if (GorgeSwitch.On && GorgeRaisingStep.Water(at, out float fresh, out var draws) && fresh > water) (water, flow) = (fresh, draws);
@@ -132,7 +134,7 @@ public partial class Sailor
         Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
         var step = OwnWalk.Strides(Numbers, own, new OwnWalk.Seen { heading = heading, pushed = InAir ? Vector3.zero : Staggered(dt) + Blown, runs = Running, laden = CarriesLoose, strokesHard = Running && Carrying == 0, hauls = Hauls, going = Going, crouches = Rest.Pace(Pose), depth = depth, weary = Weary, wearySlows = WashUp.Slowest }, dt);
         if (SolidFolk.Any && !Swimming) step = SolidFolk.Step(at, step, dt, standHeight, way => !Walled(at + Vector3.up * standHeight, way * SolidFolk.Arm, AfootRound));
-        if (town && UpALadder(move, step, dt)) return;
+        if (UpALadder(move, step, dt)) return;
         if (town && !Swimming)
         {
             OwnWalk.Moves(Numbers, own, step, move, dt);
@@ -148,10 +150,14 @@ public partial class Sailor
     bool OpenStep(Vector2 move, Vector3 step, float dt, float water, float ground, float depth, float look, Vector3 flow)
     {
         var next = SolidTrunks.Out(at + step);
-        float nextGround = Ground(next, look);
+        float nextGround = Ground(next, look, out _, out float nextCeiling);
         bool dived = Under > 0.05f;
         bool walled = (dived || !Swimming && !InAir) && step.sqrMagnitude > 1e-8f && Walled(at + Vector3.up * (dived ? standHeight : standHeight - lowered), step, dived ? DivedRound : AfootRound);
-        nextGround = OwnWalk.Goes(Numbers, own, step, next, ground, nextGround, walled, move, dt);
+        walled |= !Swimming && !dived && !GroundUnder.Fits(nextGround, at.y, nextCeiling, overHead);
+        bool ontoIt = !walled && OwnWalk.LowThing(Numbers, own, step, ground, nextGround) && OwnWalk.Level(Numbers, ground, Ground(next + step.normalized * OwnWalk.FootLong, look));
+        if (ontoIt) EaseTheView();
+        nextGround = OwnWalk.Goes(Numbers, own, step, next, ground, nextGround, walled, move, dt, ontoIt);
+        GroundUnder.Stopped(Underfoot, own, own.rise * dt);
         if (!Swimming) return WalkStep(dt, water, depth, nextGround, step);
         SwimStep(move, dt, water, depth, flow, theSea.SteadyFlow(at), step);
         return false;

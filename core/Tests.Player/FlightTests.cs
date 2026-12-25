@@ -60,9 +60,9 @@ public class FlightTests
         Assert.Greater(eased, 60f);
         Assert.AreEqual(300f, Flight.Eased(100f, 300f, 0.1f), 1e-3f);
         System.Func<Vector2, float> island = p => p.x > 500f ? 5f : -30f;
-        Assert.AreEqual(520f, Flight.LandAhead(island, Vector2.zero, Vector2.right, 900f), 1e-3f);
-        Assert.AreEqual(900f, Flight.LandAhead(island, Vector2.zero, Vector2.left, 900f), 1e-3f);
-        Assert.AreEqual(0f, Flight.LandAhead(island, new Vector2(600f, 0f), Vector2.left, 900f), 1e-3f);
+        Assert.AreEqual(520f, Flight.LandAhead(island, Vector2.zero, Vector2.right, 900f, 2f, 0f), 1e-3f);
+        Assert.AreEqual(900f, Flight.LandAhead(island, Vector2.zero, Vector2.left, 900f, 2f, 0f), 1e-3f);
+        Assert.AreEqual(0f, Flight.LandAhead(island, new Vector2(600f, 0f), Vector2.left, 900f, 2f, 0f), 1e-3f);
     }
 
     static float Run(float now, float seconds, float held, bool fast, float landAhead, float overSea, float boost, float brake)
@@ -112,5 +112,50 @@ public class FlightTests
         Assert.Greater(Flight.Bank(-60f), 0f);
         Assert.AreEqual(-Flight.BankMost, Flight.Bank(1000f));
         Assert.LessOrEqual(Flight.BankMost, 8f);
+    }
+
+    static float Along(float over, System.Func<Vector2, float> ground, float seconds, out float slowest)
+    {
+        const float dt = 1f / 60f;
+        float x = 0f, now = 0f, held = 0f, eased = 0f, y = ground(Vector2.zero) + over;
+        slowest = float.MaxValue;
+        for (float t = 0f; t < seconds; t += dt)
+        {
+            held += dt;
+            var at = new Vector2(x, 0f);
+            float far = Flight.Top * Flight.ClearAhead, ahead = Flight.LandAhead(ground, at, Vector2.right, far, y, 0f);
+            eased = Flight.OverEased(eased, Flight.Over(y, 0f, ground(at)), dt);
+            now = Flight.Pace(now, held, true, ahead, eased, 0f, 0f, dt);
+            if (t > seconds * 0.8f) slowest = Mathf.Min(slowest, now);
+            x += now * dt;
+        }
+        return now;
+    }
+
+    [TestCase(-40f)]
+    [TestCase(2f)]
+    [TestCase(180f)]
+    public void WellAboveTheGroundItIsAsFastAsOverTheSea(float ground)
+    {
+        float over = ground < 0f ? Flight.HighOver - ground : Flight.HighOver;
+        Along(over, _ => ground, 12f, out float slowest);
+        Assert.AreEqual(Flight.Top, slowest, 1f);
+    }
+
+    [Test]
+    public void LowOverTheGroundItIsThePlainPaceHoweverHighTheGround()
+    {
+        Assert.AreEqual(Flight.Fast, Along(8f, _ => 180f, 12f, out _), 1e-2f, "180 m over the sea and 8 over the hill");
+        Assert.AreEqual(Flight.Fast, Along(8f, _ => 2f, 12f, out _), 1e-2f);
+    }
+
+    [Test]
+    public void AHillInTheWayIsSlowedForAndOneBelowIsNot()
+    {
+        System.Func<Vector2, float> hill = p => p.x > 2000f ? 90f : 2f;
+        Assert.AreEqual(500f, Flight.LandAhead(hill, new Vector2(1501f, 0f), Vector2.right, 900f, 80f, 0f), 20f);
+        Assert.AreEqual(900f, Flight.LandAhead(hill, new Vector2(1501f, 0f), Vector2.right, 900f, 130f, 0f));
+        Assert.AreEqual(900f, Flight.LandAhead(hill, new Vector2(1501f, 0f), Vector2.right, 900f, 80f, 0.3f), "climbing over it");
+        Assert.Less(Flight.LandAhead(hill, new Vector2(0f, 0f), Vector2.right, 900f, 80f, -0.3f), 260f, "diving at the ground");
     }
 }

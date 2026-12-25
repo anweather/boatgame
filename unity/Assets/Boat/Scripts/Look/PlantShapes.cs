@@ -206,7 +206,7 @@ public static class PlantShapes
     }
 
     public const int ScrewRoots = 9, ScrewTufts = 3, ScrewLeaves = 14;
-    public const float ScrewRootsFrom = 0.16f, ScrewRootsSpread = 0.17f;
+    public const float ScrewRootsFrom = 0.2f, ScrewRootsSpread = 0.085f, TrunkInto = 0.06f;
 
     public static ForestShapes.Shape Screwpine()
     {
@@ -217,13 +217,13 @@ public static class PlantShapes
             float a = r * 2.39996f + 0.3f, reach = ScrewRootsSpread * Mathf.Lerp(0.75f, 1.1f, Seeded.Short(263, r));
             var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
             var from = way * 0.025f + Vector3.up * (ScrewRootsFrom * Mathf.Lerp(0.6f, 1f, Seeded.Short(264, r)));
-            var knee = way * reach * 0.55f + Vector3.up * (from.y * 0.55f);
+            var knee = way * reach * 0.72f + Vector3.up * (from.y * 0.5f);
             var foot = way * reach - Vector3.up * 0.03f;
-            Stick(s, from, knee, 0.014f, c.bark);
-            Stick(s, knee, foot, 0.012f, Color.Lerp(c.bark, Rotten, 0.4f));
+            Stick(s, from, knee, 0.017f, c.bark);
+            Stick(s, knee, foot, 0.015f, Color.Lerp(c.bark, Rotten, 0.4f));
         }
         var fork = new Vector3(0.03f, 0.5f, 0f);
-        Stick(s, new Vector3(0f, 0.08f, 0f), fork, 0.035f, c.bark);
+        Stick(s, new Vector3(0f, -TrunkInto, 0f), fork, 0.038f, c.bark);
         var tops = new Vector3[ScrewTufts];
         for (int t = 0; t < ScrewTufts; t++)
         {

@@ -11,9 +11,11 @@ public sealed class HomeVillageShapes
     public readonly KitMesh far = new(), farTree = new() { plain = true };
     public readonly List<(Vector3 at, float wide)> lamps = new();
     public readonly List<LaidSeat> rests = new();
+    public readonly List<ClimbLine> ladders = new();
     public readonly (float[] heights, int wide, int high, Vector2 from) stain;
     public readonly TownHeard heard;
     public readonly HomeVillageParts parts;
+    public readonly HomeHeadRoom room;
     public readonly List<(HomeVillageParts.Part part, KitMesh mesh)> apart = new();
 
     readonly HomeVillagePlan plan;
@@ -43,8 +45,15 @@ public sealed class HomeVillageShapes
         heard = weather && sounds ? HomeVillageHeard.Of(plan) : null;
         parts = !weather ? null : island != null ? HomeVillageParts.Kept(plan, island) : new HomeVillageParts(plan, true);
         HomeVillageMade.In(HomeStorm.Calm, Laid);
+        room = new HomeHeadRoom(plan, homes, between, stops, waits, waitsAndStops);
         if (parts == null) return;
         foreach (var p in parts.Made(HomeStorm.Calm, parts.showers)) apart.Add((p, Meshed(p)));
+    }
+
+    float OnTheGround(Vector3 corner, Quaternion way, Vector2 p)
+    {
+        var at = corner + way * new Vector3(p.x, 0f, p.y);
+        return plan.Ground(new Vector2(at.x, at.z)) - corner.y;
     }
 
     public static KitMesh Meshed(HomeVillageParts.Part p)
@@ -88,7 +97,11 @@ public sealed class HomeVillageShapes
             if (HomeVillageParts.KeptByTheVillage.Contains(recipe.type)) continue;
             var way = Quaternion.Euler(0f, turn, 0f);
             Into(recipe.type + " " + nth, HomeVillageParts.Stopping.Contains(recipe.type), between)?.Add(recipe, corner, way);
-            if (recipe.type == TheTree) farTree.Add(recipe, corner, way);
+            if (recipe.type == TheTree)
+            {
+                ladders.Add(HomeFlameTree.Ladder(p => OnTheGround(corner, way, p)).Moved(way, corner));
+                farTree.Add(recipe, corner, way);
+            }
             else if (recipe.block.Count > 0) far.AddBlock(recipe, corner, way);
             Lit(recipe, corner, way);
             VillageSeats.Add(rests, recipe, corner, way, false);

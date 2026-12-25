@@ -18,6 +18,7 @@ public sealed class BodyNumbers
     public float keepsToGround = 0f;
     public float scrambleUp = 0.45f;
     public float stepUp = 0.36f;
+    public float stepsOver = 0.42f;
     public float stepDown = 0.38f;
     public float slidesByStepsAt = 0.9f;
     public float stepsEaseIn = 0.09f;

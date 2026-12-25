@@ -151,7 +151,7 @@ public class NetSailor : NetworkBehaviour, IMate
     public Boat OnBoat => On;
 
     public int Who => (int)OwnerClientId;
-    public bool HandRaised => FreeHands.FromBits(hands.Value).Has(FreePose.Above);
+    public bool HandRaised => FreeHands.FromBits(hands.Value).Raised;
     public bool HandHeldOut => FreeHands.FromBits(hands.Value).Has(FreePose.Ahead);
 
     public int PurseHand => FreeHands.PurseIn(hands.Value);

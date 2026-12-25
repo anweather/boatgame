@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The talks of a whole place, on the machine that decides (#1567): given where each of its people stands and how they are (TalkStand), and the players with their hands (Hearer), which one a raised hand is meant for (the nearest, and the nearer to the middle of the look: one within reach and look, never one talking to somebody else; a sleeper only when nobody else is meant), what they say (a Talker each), who calls out unasked (one at a time in the whole place, never over a talk), and what all that comes to as a few numbers (TalkSent) every machine makes the same words, murmur and turning from. The first grown one with free hands within TalkSettings.firstMetres of a crew that has never talked raises their own hand to the nearest of them (MeetsFirst), once. At the fire of an evening one tells another, unasked, the shore they all know of (KnownHere), once an evening and only when a player is near enough to overhear it, and the other answers. Nobody running from the rain answers, and a talk is broken off when they start to. What somebody asks from their own hand (asked, #1567) they say themselves, unless their hands cannot leave what they do; what then comes of it, a token taken or given back, a thing laid in their hand, their pay taken, a gift, is told here (Tells), and they say their line to it, and hold out their pay when all is done.
+// The talks of a whole place, on the machine that decides (#1567): given where each of its people stands and how they are (TalkStand), and the players with their hands (Hearer), which one a raised hand is meant for (the nearest, and the nearer to the middle of the look: one within reach and look, never one talking to somebody else; a sleeper only when nobody else is meant), what they say (a Talker each), who calls out unasked (one at a time in the whole place, never over a talk), and what all that comes to as a few numbers (TalkSent) every machine makes the same words, murmur and turning from. The first grown one with free hands within TalkSettings.firstMetres of a crew that has never talked raises their own hand to the nearest of them (MeetsFirst), once. At the fire of an evening one tells another, unasked, the shore they all know of (KnownHere), once an evening and only when a player is near enough to overhear it, and the other answers. A raised hand is a greeting and somebody always sees it (24 December): nobody near enough to talk, the nearest within TalkSettings.greetMetres hails back and the hand, still up, opens the talk once one is near; those who cannot stop, running from the rain or in somebody else's talk, look up and nod. A talk is broken off when its villager starts to run from the rain. What somebody asks from their own hand (asked, #1567) they say themselves, unless their hands cannot leave what they do; what then comes of it, a token taken or given back, a thing laid in their hand, their pay taken, a gift, is told here (Tells), and they say their line to it, and hold out their pay when all is done.
 public struct TalkStand
 {
     public Vector2 at;
@@ -85,7 +85,7 @@ public sealed class TalkRound
     SpokenWhen when;
     readonly TalkMemory memory = new();
     readonly Dictionary<int, int> meant = new();
-    readonly HashSet<int> up = new();
+    readonly HashSet<int> up = new(), greeted = new();
     readonly Dictionary<(int to, TalkSign sign), double> warned = new();
     readonly Dictionary<int, double> stirred = new();
     readonly List<int> order = new();
@@ -136,6 +136,27 @@ public sealed class TalkRound
 
     public static bool Answers(TalkMood m) => m is TalkMood.Free or TalkMood.Child or TalkMood.Working or TalkMood.Laden;
 
+    static bool Sees(TalkMood m) => Answers(m) || m == TalkMood.Hurrying;
+
+    public int Greets(Hearer h, IReadOnlyList<TalkStand> stands)
+    {
+        int best = -1;
+        float least = float.PositiveInfinity;
+        for (int i = 0; i < stands.Count; i++)
+        {
+            var to = stands[i].at - h.at;
+            float far = to.magnitude, off = far > 0.01f ? Vector2.Angle(h.facing, to) : 0f;
+            if (!Sees(stands[i].mood) || far > settings.greetMetres || off > settings.waveDegrees) continue;
+            float score = far / settings.greetMetres + off / settings.waveDegrees + (Stops(i, stands) ? 0f : 4f);
+            if (score >= least - 1e-5f) continue;
+            least = score;
+            best = i;
+        }
+        return best;
+    }
+
+    bool Stops(int i, IReadOnlyList<TalkStand> stands) => Answers(stands[i].mood) && talkers[i].talkingTo < 0;
+
     public int Meant(Hearer h, IReadOnlyList<TalkStand> stands)
     {
         int best = -1;
@@ -146,7 +167,7 @@ public sealed class TalkRound
             if (!Answers(s.mood) && s.mood != TalkMood.Asleep || talkers[i].talkingTo >= 0 && talkers[i].talkingTo != h.id) continue;
             var to = s.at - h.at;
             float far = to.magnitude, off = far > 0.01f ? Vector2.Angle(h.facing, to) : 0f;
-            if (far > settings.waveMetres || off > settings.lookDegrees) continue;
+            if (far > settings.waveMetres || off > settings.waveDegrees) continue;
             float score = far / settings.waveMetres + off / settings.lookDegrees + (s.mood == TalkMood.Asleep ? 4f : 0f);
             if (score >= least - 1e-5f) continue;
             least = score;
@@ -162,13 +183,19 @@ public sealed class TalkRound
         if (sign == TalkSign.Storm) book?.Done(SpokenBook.StormHere, when.evening);
         foreach (var h in hearers)
         {
-            bool raised = h.waving && up.Add(h.id);
-            if (!h.waving) up.Remove(h.id);
+            if (!h.waving)
+            {
+                up.Remove(h.id);
+                greeted.Remove(h.id);
+            }
+            bool raised = h.waving && !up.Contains(h.id);
             bool talks = meant.TryGetValue(h.id, out int whom) && talkers[whom].talkingTo == h.id;
+            if (raised && talks) up.Add(h.id);
             if (raised && !talks)
             {
                 meant[h.id] = whom = h.called >= 0 && h.called < stands.Count && Answers(stands[h.called].mood) && talkers[h.called].talkingTo < 0 ? h.called : Meant(h, stands);
-                if (whom < 0) meant.Remove(h.id);
+                if (whom >= 0) up.Add(h.id);
+                if (whom < 0) WavesBack(h, now, stands, sent);
                 else if (stands[whom].mood == TalkMood.Asleep)
                 {
                     meant.Remove(h.id);
@@ -201,6 +228,16 @@ public sealed class TalkRound
         foreach (int i in order) One(i, now, stands[i], hearers, ref anyTalk, sent);
         if (!anyTalk) ByTheFire(now, stands, hearers, sent);
         return sent;
+    }
+
+    void WavesBack(Hearer h, double now, IReadOnlyList<TalkStand> stands, List<TalkSent> sent)
+    {
+        meant.Remove(h.id);
+        if (greeted.Contains(h.id)) return;
+        int who = Greets(h, stands);
+        if (who < 0) return;
+        greeted.Add(h.id);
+        sent.Add(new TalkSent(who, h.id, (int)(Stops(who, stands) ? TalkKind.Greeting : TalkKind.Nod), -1, false, now));
     }
 
     public bool NeverTalked => book != null && !folk.people.Exists(p => p.age != AgeBand.Child && book.DaysTalked(OwnWords.KeyOf(p)) > 0);

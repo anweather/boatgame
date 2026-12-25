@@ -88,7 +88,7 @@ public static class RestingPlaces
         {
             float a = VillageLayout.LogAngle(facing, i);
             var mid = middle + Ahead(a) * VillageLayout.LogOut + Vector3.up * top;
-            float way = a + 90f;
+            float way = VillageLayout.LogSitsToward(facing, i);
             places.Add(new Place(Kind.FireLog, mid + Ahead(way) * (VillageLayout.LogThick * 0.5f - Rest.EdgeIn), way, Rest.Pose.Sitting, 2));
         }
     }

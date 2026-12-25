@@ -20,7 +20,7 @@ public sealed class LiveWay : IWayPeople
 
     public static WayWho Who(in LiveNow n, bool child)
     {
-        if (!n.seen) return WayWho.Fixed;
+        if (!n.seen || n.Abed) return WayWho.Fixed;
         var a = n.act;
         var who = child ? WayWho.Child : 0;
         if (n.walks) return who | (a.thing is PersonThing.Jar or PersonThing.FullBasket or PersonThing.Log ? WayWho.Loaded : WayWho.Walker);

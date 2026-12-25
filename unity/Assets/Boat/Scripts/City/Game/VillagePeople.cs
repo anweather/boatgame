@@ -77,6 +77,7 @@ public class VillagePeople : MonoBehaviour
     readonly Dictionary<int, VillagerShown> bodiesNear = new();
     readonly List<LiveNow> now = new();
     readonly List<float> metres = new();
+    readonly List<Vector3> abed = new();
     readonly HashSet<int> wasWhole = new();
     readonly Dictionary<int, PersonPose> laid = new();
     float spoken;
@@ -103,6 +104,7 @@ public class VillagePeople : MonoBehaviour
     protected virtual void OnDestroy()
     {
         SolidFolk.Stand(this, null);
+        Sleepers.Lie(this, null);
         FacesNear.Stand(this, null);
         if (IsHome) Home = default;
         made?.talk?.Dispose();
@@ -275,8 +277,8 @@ public class VillagePeople : MonoBehaviour
 
     static Made Weathered(int world, int day, PaceSettings pace, bool on, Made o)
     {
-        if (!on) return o;
-        VillageDay.Lay(o.alive, VillageSky.Of(world, World.Of(o.alive.middle), day, TalkSettings.Default, pace), o.ground);
+        if (on) VillageDay.Lay(o.alive, VillageSky.Of(world, World.Of(o.alive.middle), day, TalkSettings.Default, pace), o.ground);
+        o.alive.NightLaid();
         return o;
     }
 
@@ -490,6 +492,7 @@ public class VillagePeople : MonoBehaviour
         {
             foreach (var b in bodiesNear.Values) b.Show(false);
             SolidFolk.Stand(this, null);
+            Sleepers.Lie(this, null);
             if (IsHome) Home = default;
             return;
         }
@@ -527,11 +530,27 @@ public class VillagePeople : MonoBehaviour
         if (ActsHeard.Strikes(n.act, was, n.actTime, out int nth)) HeardHere.Play(ActsHeard.Blow(seed, person, nth, n.at, n.Turned), eye);
     }
 
+    void Baked(int i, LivePerson who, bool hat, bool low, bool sleeps)
+    {
+        shownBaked++;
+        drawn.Person(i, now[i], hat, !sleeps && metres[i] < (low ? CrowdCost.LowShades : CrowdCost.Shades));
+        if (now[i].act.thing == PersonThing.None || metres[i] >= ThingsTo) return;
+        if (!laid.TryGetValue(i, out var pose)) laid[i] = pose = new PersonPose(who.frame);
+        drawn.Things(now[i], made.acting.Lay(pose, now[i].act, now[i].actTime, now[i].seat));
+    }
+
+    void Covered(int i, LivePerson who)
+    {
+        var n = now[i];
+        if (n.stay.post.covered && n.share >= 1f) drawn.Lies(PersonThings.BlanketOver(n.act), n.at, n.Turned, who.frame.share);
+    }
+
     void Everybody(Vector3 eye, float t)
     {
         var people = made.alive.life.people;
         now.Clear();
         metres.Clear();
+        abed.Clear();
         foreach (var p in people)
         {
             var n = NowOf(p, t, eye);
@@ -539,8 +558,11 @@ public class VillagePeople : MonoBehaviour
             if (n.seen && n.walks) Walkers.Is(p.index, n.at);
             float far = n.seen ? (n.at - eye).magnitude : float.PositiveInfinity;
             Strikes(p.index, n, eye);
-            metres.Add(wasWhole.Contains(p.index) ? far - Lets : far);
+            far = wasWhole.Contains(p.index) ? far - Lets : far;
+            metres.Add(n.Abed ? CrowdCost.Abed(far) : far);
+            if (n.Abed) abed.Add(n.at);
         }
+        Sleepers.Lie(this, abed);
         MakeWay(t, people, eye);
         Solid(t, people);
         living?.Stands(now, t);
@@ -561,7 +583,7 @@ public class VillagePeople : MonoBehaviour
             }
             if (bodiesNear.TryGetValue(i, out var body)) body.Show(near);
             if (!now[i].seen || levels[i] == CrowdLevel.None) continue;
-            bool hat = made.alive.hats[i] && t < made.alive.SecondsAt(17f);
+            bool sleeps = now[i].Abed, hat = !sleeps && made.alive.hats[i] && t < made.alive.SecondsAt(17f);
             if (near)
             {
                 shownWhole++;
@@ -571,24 +593,19 @@ public class VillagePeople : MonoBehaviour
                 made.talk?.MouthIs(i, body.Mouth);
                 MouthIs(i, body.Mouth);
                 made.talk?.HandIs(i, body);
-                drawn.Shadow(i, now[i], hat);
+                if (!sleeps) drawn.Shadow(i, now[i], hat);
                 drawn.Things(body.Now, body.Pose);
             }
             else if (levels[i] is CrowdLevel.Baked or CrowdLevel.Whole && drawn.Whole(i))
             {
-                shownBaked++;
-                drawn.Person(i, now[i], hat, metres[i] < (low ? CrowdCost.LowShades : CrowdCost.Shades));
-                if (now[i].act.thing != PersonThing.None && metres[i] < ThingsTo)
-                {
-                    if (!laid.TryGetValue(i, out var pose)) laid[i] = pose = new PersonPose(people[i].frame);
-                    drawn.Things(now[i], made.acting.Lay(pose, now[i].act, now[i].actTime, now[i].seat));
-                }
+                Baked(i, people[i], hat, low, sleeps);
             }
             else
             {
                 shownPlain++;
                 drawn.Plain(i, now[i]);
             }
+            if (sleeps) Covered(i, people[i]);
         }
         Faces(eye, people);
         foreach (var post in made.stools) drawn.Stool(post);

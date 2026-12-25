@@ -10,12 +10,17 @@ public sealed class LivePost
     public Posture posture = Posture.Stand;
     public string[] acts;
     public string place, circle;
-    public bool speaks = true, teller, roofed, stool, looksUp;
+    public bool speaks = true, teller, roofed, stool, looksUp, abed, covered;
     public int firstActWith = -1;
     public float ringRadius, ringFrom;
     public Vector3 ringAt;
     public bool chaser;
     public Vector3? gaze;
+    public (Vector2 middle, float reach)? keepsWithin;
+
+    public bool Holds(Vector2 place) => keepsWithin is not { } k || (place - k.middle).magnitude <= k.reach;
+
+    internal PersonAct sleeps;
 
     public bool Rings => ringRadius > 0f;
 
@@ -72,6 +77,8 @@ public struct LiveNow
     public LiveStay stay;
     public Quaternion tipped;
     public Vector2 bends;
+
+    public readonly bool Abed => seen && !walks && stay != null && !stay.Walks && stay.post.abed;
 
     public readonly bool Tipped => tipped.x != 0f || tipped.y != 0f || tipped.z != 0f || tipped.w != 0f;
 
@@ -258,7 +265,9 @@ public sealed class VillageLife
 
     static float Degrees(Vector2 v) => Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg;
 
-    public Vector3 Middle(LivePerson p, LiveNow n) => n.at + Vector3.up * (n.walks || n.act.posture is Posture.Stand or Posture.Own or Posture.Go && n.act.movesSeat < 0f ? p.frame.height * EyeHigh : p.frame.height * (n.act.Seated ? 0.44f : 0.4f) + (n.act.Seated ? n.seat : 0f));
+    public const float AbedHigh = 0.16f;
+
+    public Vector3 Middle(LivePerson p, LiveNow n) => n.Abed ? n.at + Vector3.up * AbedHigh : n.at + Vector3.up * (n.walks || n.act.posture is Posture.Stand or Posture.Own or Posture.Go && n.act.movesSeat < 0f ? p.frame.height * EyeHigh : p.frame.height * (n.act.Seated ? 0.44f : 0.4f) + (n.act.Seated ? n.seat : 0f));
 
     public LiveNow Where(LivePerson p, float t) => Body(p, t);
 
@@ -311,6 +320,7 @@ public sealed class VillageLife
         }
         var post = stay.post;
         if (post.Rings) return Ringing(p, n, post, t);
+        if (post.abed) return Settling(p, Sleeping(p, n, post, t), t);
         int beat = BeatOf(post.place, t);
         var act = At(post.place, beat).acts[p.index];
         float starts = Began(p, post.place, beat, act);
@@ -328,6 +338,23 @@ public sealed class VillageLife
             n.wasSeat = post.seat;
             n.share = since / Changes;
         }
+        return Settling(p, n, t);
+    }
+
+    static LiveNow Sleeping(LivePerson p, LiveNow n, LivePost post, float t)
+    {
+        n.act = post.sleeps ??= ActFor(post.acts[0], post.posture);
+        n.actTime = t + 7f * p.index;
+        n.seat = post.seat;
+        n.at = post.at;
+        n.turn = Degrees(post.heading);
+        return n;
+    }
+
+    LiveNow Settling(LivePerson p, LiveNow n, float t)
+    {
+        var stay = n.stay;
+        var post = stay.post;
         float into = (t - stay.from) / Settles, out_ = (stay.to - t) / Settles, u = Mathf.Min(into, out_);
         if (u >= 1f || !Beside(p, stay, into < out_)) return n;
         var upright = PersonActs.Of("listening, standing");

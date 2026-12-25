@@ -236,13 +236,13 @@ public static partial class IslandPlantShapes
         int props = By(level, 8, 5, 3);
         for (int k = 0; k < props; k++)
         {
-            float a = k * 2f * Mathf.PI / props + 0.3f, out2 = b.U(0.5f, 0.85f);
-            Vector3 from = V(0f, high * b.U(0.22f, 0.36f), 0f), to = V(Mathf.Sin(a) * out2, -0.15f, Mathf.Cos(a) * out2);
-            if (level == Level.Whole) b.Tube(new[] { from, to }, new[] { 0.05f, 0.045f }, 4, PropRoot, PropRoot * 0.85f);
+            float a = k * 2f * Mathf.PI / props + 0.3f, out2 = b.U(0.24f, 0.42f);
+            Vector3 from = V(Mathf.Sin(a) * 0.08f, high * b.U(0.1f, 0.24f), Mathf.Cos(a) * 0.08f), to = V(Mathf.Sin(a) * out2, -0.15f, Mathf.Cos(a) * out2);
+            if (level == Level.Whole) b.Tube(new[] { from, Vector3.Lerp(from, to, 0.5f) + V(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 0.05f, to }, new[] { 0.05f, 0.05f, 0.055f }, 4, PropRoot, PropRoot * 0.85f);
             else b.Stem(to, from, By(level, 0, 55, 80) * 0.001f, PropRoot);
         }
         if (level == Level.Far) b.Stem(V(0f, 0f, 0f), fork, 0.13f, PropBark);
-        else b.Tube(new[] { V(0f, 0.2f, 0f), V(0.05f, high * 0.4f, 0f), fork }, new[] { 0.13f, 0.12f, 0.11f }, By(level, 7, 4, 3), PropBark * 0.85f, PropBark, 0.15f);
+        else b.Tube(new[] { V(0f, -0.2f, 0f), V(0.05f, high * 0.4f, 0f), fork }, new[] { 0.15f, 0.12f, 0.11f }, By(level, 7, 4, 3), PropBark * 0.85f, PropBark, 0.15f);
         int heads = shape == 0 ? 4 : 3;
         for (int h = 0; h < heads; h++)
         {

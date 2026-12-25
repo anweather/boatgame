@@ -17,17 +17,34 @@ public static class HomeVillageMadeShown
             if (child.name == "Hut") Bare(child);
         HomeVillageLamps.Hang(root, shapes.lamps);
         SeatsLaid.Lay(typeof(HomeVillageMadeShown), shapes.rests, root.localToWorldMatrix);
+        LaddersLaid.Lay(typeof(HomeVillageMadeShown), shapes.ladders.ConvertAll(l => l.Moved(root.rotation, root.position)));
+        Overhead.Hangs(typeof(HomeVillageMadeShown), feet => shapes.room.Over(root == null ? feet : root.InverseTransformPoint(feet)) + (root == null ? 0f : root.position.y));
         KitDrawn.Draw(root, "Homes made again", shapes.homes, false);
         KitDrawn.Draw(root, "Between the homes", shapes.between, false);
-        KitDrawn.Draw(root, "The tree, the gate, the sail walk and the sail house", shapes.stops, true);
+        Stands(root, "The tree, the gate, the sail walk and the sail house", shapes.stops);
         if (shapes.parts != null)
         {
-            HomeVillageWeatherShown.Begin(root, plan, shapes, KitDrawn.Draw(root, "What only a storm changes", shapes.waits, false), KitDrawn.Draw(root, "What only a storm changes, and stops one", shapes.waitsAndStops, true));
+            HomeVillageWeatherShown.Begin(root, plan, shapes, KitDrawn.Draw(root, "What only a storm changes", shapes.waits, false), Stands(root, "What only a storm changes, and stops one", shapes.waitsAndStops));
             HomeStormHands.Begin(root, plan);
             VillageWetShown.Begin(root, plan.site.seed, plan.site.middle, (x, z) => plan.Ground(new Vector2(x, z)), shapes.lamps);
         }
         foreach (var skin in shapes.far.skins) Farther(farther, skin);
         foreach (var skin in shapes.farTree.skins) Farther(farther, skin);
+    }
+
+    public static Transform Stands(Transform root, string name, KitMesh mesh)
+    {
+        var drawn = KitDrawn.Draw(root, name, mesh, false);
+        foreach (var k in HomeVillageSolids.Stopping(mesh))
+        {
+            var solid = new GameObject(k.look + ", solid");
+            solid.transform.SetParent(drawn, false);
+            var m = new Mesh { name = name + ", " + solid.name, hideFlags = HideFlags.DontSave, indexFormat = k.vertices.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            m.SetVertices(k.vertices);
+            m.SetTriangles(k.triangles, 0);
+            solid.AddComponent<MeshCollider>().sharedMesh = m;
+        }
+        return drawn;
     }
 
     static void Farther(Func<Material, VillageLevels.Shape> farther, KitMesh.Skin skin)

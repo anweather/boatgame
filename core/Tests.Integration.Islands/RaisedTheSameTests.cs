@@ -1,4 +1,4 @@
-// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit; all 60 on stack/1224-next as they stood at abf210f8d, where the plans had new fields and the cliffs fresh scars: taken as they were, not proved island by island): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit. All were taken once more on the play stack at 25a75dd0 when the drawing's own cuts were left out of them (#1647, OnlyHowItIsCut: how the ground, the rocks and the path's stones are parted into squares for drawing; the ground, the rocks and every face of the stones are still in).
+// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit; all 60 on stack/1224-next as they stood at abf210f8d, where the plans had new fields and the cliffs fresh scars: taken as they were, not proved island by island): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit. All were taken once more on the play stack at 25a75dd0 when the drawing's own cuts were left out of them (#1647, OnlyHowItIsCut: how the ground, the rocks and the path's stones are parted into squares for drawing; the ground, the rocks and every face of the stones are still in). The home island's twenty were taken again when the logs round its fire were laid across and its brooms and paddles leaned with their heads at the wall's face; with those two put back all but the seeds whose walk-in hut's broom moved were as before.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -14,26 +14,26 @@ public class RaisedTheSameTests
 {
     static readonly string[] Homes =
     {
-        "9cde019d4468ad19",
-        "69d89eb6c52afedd",
-        "769da46cf5927369",
-        "0e09e808b228dcc7",
-        "076d980dab742830",
-        "6e3705b367ddc9f4",
-        "317282a533488461",
-        "2c866f320be542b8",
-        "4b737a8d88fbf23a",
-        "1255312e0e51728f",
-        "87be771406f41d83",
-        "5c074ccf5d7e8c87",
-        "4688949ac51895a7",
-        "9c8dfba7c77ead64",
-        "64e5ef82bf032440",
-        "b98454201c59bf00",
-        "a8d3e0fe4d5ae61b",
-        "f38aed8326b5d1bf",
-        "3d63a3c80a5f3dea",
-        "9d0052f2f64280d5"
+        "8c2de1b473c81dd4",
+        "3430eb29251df9cf",
+        "c9c532a9c3fc259b",
+        "9f299672d010b105",
+        "dbc9f64888a82c4a",
+        "8b0b5ad88ca9bdf8",
+        "1e493bb573eca18b",
+        "fee038b6bdb57221",
+        "7b0c5b5c480b89e1",
+        "85270f284a99e8d0",
+        "0402c5e5a490f3d2",
+        "b4c705cef3dd8c8a",
+        "31998de9d9445898",
+        "b4ecb1e23082f19d",
+        "b5733d352cbb662e",
+        "f0f7c245054345b8",
+        "00f795c50b13de56",
+        "6154a3af5a9d1466",
+        "eef9bbeaa923dfb6",
+        "66a4df21bbd492f5"
     };
 
     static readonly string[] Isles =

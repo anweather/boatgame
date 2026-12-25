@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The sailor on a town's ladder (-town-hands), by LadderWalk's rules over the ladders the town says are near (TownWalk.Ladders): walking into one takes it, out of the water by a pier too, the feet go up its rungs, a jump or a second full hand lets go. And the town's seats and beds as resting places an empty hand settles on.
+// The sailor on a town's ladder (-town-hands), or a village's (LaddersLaid: the home village's rope ladder up its great tree), by LadderWalk's rules over the ladders the town says are near (TownWalk.Ladders): walking into one takes it, out of the water by a pier too, the feet go up its rungs, a jump or a second full hand lets go. And the town's seats and beds as resting places an empty hand settles on.
 public partial class Sailor
 {
     LadderWalk ladder;
@@ -13,11 +13,10 @@ public partial class Sailor
 
     bool UpALadder(Vector2 move, Vector3 step, float dt)
     {
-        if (TownWalk.Ladders == null && !OnATownLadder) return false;
         ladder ??= new LadderWalk { pace = OneBody.Ladders(Felt) };
         if (!ladder.Climbing)
         {
-            if (InAir || !ladder.Takes(TownWalk.LaddersNear(at), at, step, HandsFull, dt)) return false;
+            if (InAir || !ladder.Takes(TownWalk.At(at) ? TownWalk.LaddersNear(at) : LaddersLaid.Near(at), at, step, HandsFull, dt)) return false;
             EaseTheView();
             StandUp();
             Stride.Settled();

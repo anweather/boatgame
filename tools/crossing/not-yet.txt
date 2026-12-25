@@ -1265,7 +1265,6 @@ Talk/SpokenLine.cs
 Talk/TaleWords.cs
 Talk/Tales.cs
 Talk/TalkRound.cs
-Talk/TalkSettings.cs
 Talk/TalkTown.cs
 Talk/TalkWords.cs
 Talk/Talker.cs

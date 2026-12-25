@@ -329,12 +329,14 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     }
 
     public ArmPoses FreeArms { get; private set; }
-    public bool HandRaised => FreeArms.Has(FreePose.Above);
+    public bool HandRaised => FreeArms.Raised;
     public bool HandHeldOut => FreeArms.Has(FreePose.Ahead);
     ArmPoses? testFree;
 
     public void TestFree(FreePose? pose) => testFree = pose.HasValue ? ArmPoses.Both(pose.Value) : null;
     public void TestFree(ArmPoses poses) => testFree = poses;
+
+    bool ArmFree(int i) => Holding[i] == null && !Laden[i] && Carrying == 0 && !Digging && HangingOn == null && Pulling == null && !Swimming;
 
     public bool AimsAtSomething => TieAt.HasValue || LookingAt != null || CouldHelp != null || LooseAt.HasValue || CouldBoard != null;
 
@@ -486,6 +488,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         Shock.Step(GameClock.Step);
         OutInTheStorm(GameClock.Step);
         intent = KnockedGate(intent);
+        Sleeps(GameClock.Step);
         BoostPulled = intent.boost;
         BrakePulled = intent.brake;
         var move = Vector2.ClampMagnitude(intent.move, 1f);
@@ -493,8 +496,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         var hand = handNow;
         hand[0] = intent.left;
         hand[1] = intent.right;
-        FreeArms = FreeHands.Open(testFree ?? FreeHands.From(intent.left, intent.upLeft, intent.right, intent.upRight), Holding[0] == null && Holding[1] == null && Carrying == 0 && !Digging && HangingOn == null && Pulling == null && !Swimming, AimsAtSomething);
-        FreeArms = FreeHands.Without(FreeArms, PurseHand);
+        FreeArms = FreeHands.Open(testFree ?? FreeHands.From(intent.left, intent.upLeft, intent.right, intent.upRight), ArmFree(0), ArmFree(1), AimsAtSomething);
+        FreeArms = Knocked.Down ? Knocked.Arms : FreeHands.Without(FreeArms, PurseHand);
         bool jump = intent.jump, rest = intent.rest;
         rest = SittingTogether.TakesTheKey(rest, Rest.Seated(Pose), ref move);
         Moving = move;
@@ -617,20 +620,15 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     static readonly Collider[] overlaps = new Collider[16];
 
-    static float Ground(Vector3 p, float from = 3f) => Ground(p, from, out _);
+    static readonly SolidsFelt Underfoot = new();
 
-    static float Ground(Vector3 p, float from, out Collider on)
+    static float Ground(Vector3 p, float from = 3f) => Ground(p, from, out _, out _);
+
+    static float Ground(Vector3 p, float from, out Collider on, out float ceiling)
     {
-        int n = Physics.RaycastNonAlloc(new Vector3(p.x, p.y + from, p.z), Vector3.down, hits, 80f, ~0, QueryTriggerInteraction.Ignore);
-        float best = -1000f;
-        on = null;
-        for (int i = 0; i < n; i++)
-            if (hits[i].rigidbody == null && hits[i].point.y > best && !HighFloors.Overhead(hits[i].collider, hits[i].point.y, p.y))
-            {
-                best = hits[i].point.y;
-                on = hits[i].collider;
-            }
-        return best;
+        float ground = GroundUnder.Of(Underfoot, p, from, out int met, out ceiling);
+        on = met < 0 ? null : Underfoot[met];
+        return ground;
     }
 
     void LateUpdate()
@@ -647,7 +645,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     void PlaceEyesAndBody()
     {
         bool aboard = boat != null;
-        OwnRest.Lowers(Numbers, own, aboard ? EyesAboard : standHeight, aboard, aboard || Heaving ? lean : 0f, GameClock.StepAtMost(0.05f));
+        float ducks = aboard ? 0f : Ducks();
+        OwnRest.Lowers(Numbers, own, aboard ? EyesAboard : standHeight, aboard, aboard || Heaving ? lean : ducks, GameClock.StepAtMost(0.05f), ducks > 0f ? OwnDuck.Swift : 1f);
         var headBack = SailorDeeds.HeadBack(BodyYaw, own.backBy);
         foreach (var way in Ways)
             if (way.Places(this, headBack)) return;

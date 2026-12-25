@@ -270,6 +270,8 @@ public static class HomeVillageKit
         _ = run;
     }
 
+    static float BeamsTo(HomeHut h) => h.Round ? 0.47f : 0.5f;
+
     public static void Within(KitRecipe r, HomeHut h, HomeRim rim, HomeRoof roof, int seed, HomeBroken broken = null)
     {
         r.Within = true;
@@ -285,7 +287,7 @@ public static class HomeVillageKit
             return;
         }
         r.Begin(KitPart.Beam, CityLooks.DarkWood);
-        foreach (float z in new[] { -h.deep * 0.2f, h.deep * 0.2f }) HomeParts.Bar(r, CityLooks.DarkWood, new Vector3(-h.wide * 0.47f, y, z), new Vector3(h.wide * 0.47f, y, z), 0.13f);
+        foreach (float z in new[] { -h.deep * 0.2f, h.deep * 0.2f }) HomeParts.Bar(r, CityLooks.DarkWood, new Vector3(-h.wide * BeamsTo(h), y, z), new Vector3(h.wide * BeamsTo(h), y, z), 0.13f);
         if (h.Round) foreach (float x in new[] { -beam, beam }) HomeParts.Bar(r, CityLooks.DarkWood, new Vector3(x, y + 0.12f, -h.deep * 0.4f), new Vector3(x, y + 0.12f, h.deep * 0.4f), 0.11f);
         if (h.HasHearth) HomeParts.Fire(r, new Vector3(0f, 0.01f, 0f), 0.72f, seed, broken == null, 0.5f);
         if (broken is { Framed: true }) return;

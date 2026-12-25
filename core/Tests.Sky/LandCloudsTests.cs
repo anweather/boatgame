@@ -59,4 +59,44 @@ public class LandCloudsTests
         }
         Assert.That(worst, Is.LessThan(0.01f), "the most an island's cloud changed in a 6 m step (a frame at 360 m/s)");
     }
+
+    static LandCloud Over(int seed, float radius, float highest) => LandCloud.Of(seed, radius, highest, 0.75f, 1400f);
+
+    [Test]
+    public void ASmallFlatIslandHasNoCloudAndAGreatOneTheGreatest()
+    {
+        for (int seed = 1; seed < 40; seed++)
+        {
+            Assert.IsFalse(Over(seed, 60f, 4f).Any, "a tiny flat one");
+            Assert.IsFalse(Over(seed, 200f, 12f).Any, "a cay");
+            Assert.IsFalse(Over(seed, 30f, 32f).Any, "a rock the air goes round");
+            LandCloud hill = Over(seed, 150f, 60f), great = Over(seed, 900f, 220f), warm = Over(seed, 600f, 12f);
+            Assert.IsTrue(hill.Any && great.Any && warm.Any, "land high enough, or wide enough, has its sign");
+            Assert.Less(hill.reach, 700f, "a small hill's cloud is a small one");
+            Assert.Greater(great.reach, hill.reach * 1.9f);
+            Assert.Greater(great.tops, hill.tops * 1.2f);
+            Assert.Less(hill.aside.magnitude, 150f, "it stands over its island");
+        }
+    }
+
+    [Test]
+    public void NoTwoOfTheIslandsCloudsAreAlike()
+    {
+        IslandPlan.Home(1);
+        var all = new System.Collections.Generic.List<IslandSeen>();
+        IslandsSeen.Near(1, Vector2.zero, 60000f, all);
+        int islands = all.Count;
+        var small = all.FindAll(i => i.radius < 200f && LandCloud.HighestOf(i) < 25f || i.radius < 60f);
+        var clouds = new System.Collections.Generic.List<LandCloud>();
+        var met = new System.Collections.Generic.HashSet<int>();
+        all.RemoveAll(i => !met.Add(i.seed));
+        LandCloud.Over(all, clouds, 0.75f, 1400f);
+        TestContext.Out.WriteLine($"{islands} islands within 60 km, {small.Count} small and flat, {clouds.Count} with a cloud of their own");
+        for (int i = 0; i < clouds.Count; i++) TestContext.Out.WriteLine($"{all[i].kind}, {LandCloud.RadiusOf(all[i]):0} m round, {LandCloud.HighestOf(all[i]):0} m high: a cloud {clouds[i].reach:0} m out, {clouds[i].tops:0.00} high");
+        Assert.Greater(clouds.Count, 3, "land still has its sign");
+        Assert.Less(clouds.Count, islands);
+        foreach (var s in small) Assert.IsFalse(all.Exists(i => i.seed == s.seed));
+        for (int i = 0; i < clouds.Count; i++)
+            for (int j = 0; j < i; j++) Assert.Greater(Mathf.Abs(clouds[i].reach - clouds[j].reach) / 1400f + Mathf.Abs(clouds[i].tops - clouds[j].tops) + (clouds[i].aside - clouds[j].aside).magnitude / 300f, 0.005f);
+    }
 }

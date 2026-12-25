@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Where a hand goes on what it holds (B208): each grip is a bar (the tiller, an oar's loom, a paddle's shaft), a line (the sheet, the halyard, the anchor's line) or a carried thing; a hand takes the bar or the line at its nearest point to the shoulder, slides along a line hand over hand as it is worked, and a body steps toward a grip past its arm's reach, leans down to one below it, and swings with an oar through its stroke.
+// Where a hand goes on what it holds (B208): each grip is a bar (the tiller, an oar's loom, a paddle's shaft), a line (the sheet, the halyard, the anchor's line) or a carried thing; a hand takes the bar or the line at its nearest point to the shoulder, slides along a line hand over hand as it is worked, and a body steps toward a grip past its arm's reach, leans down to one below it, and swings with an oar through its stroke, half as far as the oar's loom goes (Sway; the user, 24 December: "a little bit too much"), the arms bending and stretching for the rest, for which it stands a little closer to it (AtRest).
 public static class Grips
 {
     public enum Kind { Bar, Line, Carried }
@@ -11,7 +11,9 @@ public static class Grips
 
     public static float HandleSize(float length) => Mathf.Clamp(length / 6f, 0.7f, 1.6f);
 
-    public const float Reach = 0.6f, Stroke = 0.45f, MostLean = 0.45f, LeanReach = 0.6f, Sway = 1f;
+    public const float Reach = 0.6f, Stroke = 0.45f, MostLean = 0.45f, LeanReach = 0.6f, Sway = 0.5f, RowsCloser = 0.1f;
+
+    public static float AtRest(Grip g, float reach) => g == Grip.Oar ? reach - RowsCloser : reach;
 
     public static float Lean(float shoulderHigh, float handHigh, float reach) => Mathf.Clamp(shoulderHigh - handHigh - reach * LeanReach, 0f, MostLean);
 

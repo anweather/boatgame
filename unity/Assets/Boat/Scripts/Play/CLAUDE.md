@@ -179,8 +179,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   changes a sailor's speed by `KnocksAt` (4 m/s) or more puts them down (`Blow`, true when the hands must let go):
   lying (`Pose`, Rest's lying pose), the hands holding and taking nothing, no walking and no jump, the eyes still
   free (`Gate` on the frame's `SailorIntent`); the rest's pose goes through it (`KnockedDown.Next`, from `Settle`: #1357,
-  wading the rest stood a knocked body up and it stood frozen 30 s, which a friend could not help up). A crewmate's hand held on them `HelpTakes` (2 s) helps them up, the
-  help starting again if the hand lets go; alone they come to after `ComesToAfter` (30 s); down in the water they
+  wading the rest stood a knocked body up and it stood frozen (30 s, then), which a friend could not help up). A crewmate's hand held on them `HelpTakes` (2 s) helps them up, the
+  help starting again if the hand lets go; alone they come to after `ComesToAfter` (8 s; it was 30, which the user took for a broken game), seen: `EyesShut` darkens the
+  view (`WashUp.Draw`), open, shut once more and clear, and `Arms` lifts a hand before the eyes for the last 3 s; down in the water they
   wash up (`KnockEnd.WashedUp`, for the washed-up start) when alone; with a boat near (`Step`'s `boatNear`, `WashUp`'s
   `BoatWithin`) they float limp, a hand in the water pulling aboard (`PullAboard`) rather than helping up, and come to
   swimming. `Knock(seconds)` is a longer knock (the lightning's `Shocked.DownFor`, the iceberg's throw); a knock while
@@ -196,8 +197,10 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   every 0.1 s while a free hand is closed; the network's sailor (`NetSailor.HelpedUpRpc`) tells its owner
   (`HeardHelp`). Up, it stands (`LastUp`: helped, came to) or washes up (`WashUp.Lose`). The fall and the getting up are
   the lying pose taken and left, not yet a tumble of their own. Two players: `make/net.mjs <folder> 110 local knock`
-  (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 30 s, the hands empty while down, a film); ashore:
+  (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 8 s, the hands empty while down, a film); ashore:
   `make/net.mjs <folder> 110 local knockashore` (#1356).
+- **Ducking** (`OwnDuck`, pure; `HomeHeadRoomTests`): the eyes (1.6 m up, the head's top 1.72) go down by themselves under what `World/Overhead` says hangs low where one goes (at home the eaves, awnings and lamps, `City/Game/HomeHeadRoom`), and up again behind it.
+- **Asleep in a bed** (`SleepingEyes`, pure; `SleepingEyesTests`): the lids close in about 3 s, the sound goes soft and dull (`HelmHud.Hush`) and the light through the lids follows the hour (`WashUp.Draw`); getting up opens them, or the passing time stopping. A bed one of a place's people is in is not taken (`World/Sleepers`).
 - **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; in play by
   `Hurrying` on the host, when no passage is hurried: it counts the players resting, those lying on a bed
   (`Sailor.InBed`, by where each lies against the village's beds, so nothing new is sent) and those aboard a boat not
@@ -488,9 +491,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   forest island's beach, aboard the canoe and aboard the ship, and found no way it put you at the village: the user's case
   is not reproduced). Off the boat, the move goes where you look (pitch too), jump held rises, rest held sinks
   (`SailorIntent.jumpHeld`, `restHeld`), the run (Shift, or the stick pressed) goes `Flight.Fast` (60 m/s) instead of
-  `Flight.Speed` (12). Over open sea the longer the move is held the faster (`Flight.Wanted`: up to `Flight.Top`, 360 m/s,
-  over `Builds`, 6 s), never so fast that land ahead (`Flight.LandAhead` along the way, from `IslandPlan.Near`, looked at
-  every 0.25 s) is nearer than `ClearAhead` (2.5 s), and only the plain pace within `LowOver` (3 m) of the sea, rising to
+  `Flight.Speed` (12). From 25 m above the sea or the ground, whichever is under one, the longer the move is held the faster (`Flight.Wanted`: up to `Flight.Top`, 360 m/s,
+  over `Builds`, 6 s), never so fast that ground in the flight's own way (`Flight.LandAhead`: within `ClearOf`, 12 m, under it, from `IslandPlan.Near`, looked at
+  every 0.25 s) is nearer than `ClearAhead` (2.5 s), and only the plain pace within `LowOver` (3 m) of it, rising to
   the top by `HighOver` (25 m); slowing eases over `Eases` (0.5 s). The hands' triggers (#1530, for fun, in flight only): the right
   boosts by how far it is pulled (`SailorIntent.boost`: the right trigger, E, or the right mouse button with the cursor
   held), up to `BoostBy` (3) times the pace you would have had, eased in and out over `Eases`, low over the sea and near

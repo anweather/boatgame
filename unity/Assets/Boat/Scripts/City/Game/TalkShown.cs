@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The talks of the village as one machine shows them (#1567), from nothing but what the host sent (TalkSent): who has stopped (LivePause: a walker slows to a stand and goes on after), turned to the player, does what with body and face while a line is out and between lines, how loud their mouth is by the murmur's own beats, whose voice is to begin, and the words for the one player they are said to; somebody who nods to a look or calls a warning without being talked to does it where they are and in the middle of what they do. Somebody at a work that cannot stop (a pot, fish on the fire, the loom, anything done sitting) keeps their hands at it the whole talk and turns only the head, while fruit, a broom or a hammer waits; somebody laden stands with their load, their feet together; a sleeper hums and sleeps on. Who asks something from their own hand, or pays for it, holds the hand out open while the talk lasts, whatever they were at.
+// The talks of the village as one machine shows them (#1567), from nothing but what the host sent (TalkSent): who has stopped (LivePause: a walker slows to a stand and goes on after), turned to the player, does what with body and face while a line is out and between lines, how loud their mouth is by the murmur's own beats, whose voice is to begin, and the words for the one player they are said to; somebody waved at from further off stops, turns and hails back, and goes on; somebody who nods to a look or calls a warning without being talked to does it where they are and in the middle of what they do. Somebody at a work that cannot stop (a pot, fish on the fire, the loom, anything done sitting) keeps their hands at it the whole talk and turns only the head, looking up with a nod (Nods), while fruit, a broom or a hammer waits; somebody laden stands with their load, their feet together; a sleeper hums and sleeps on. Who asks something from their own hand, or pays for it, holds the hand out open while the talk lasts, whatever they were at.
 public sealed class TalkShown
 {
-    public const float TurnRate = 200f, Changes = 0.45f, GlanceLeast = 1.7f, WayShare = 0.45f, LooksThere = 0.8f;
+    public const float TurnRate = 200f, Changes = 0.45f, GlanceLeast = 1.7f, WayShare = 0.45f, LooksThere = 0.8f, HailsFor = 2.2f, NodsAfter = 0.5f, NodsFor = 1.1f, NodsDeep = 0.45f;
     public const string HoldingOut = "holding it out";
     const int Phases = 24;
 
@@ -114,7 +114,14 @@ public sealed class TalkShown
         o.said = new Spoken { person = s.person, to = s.to, line = line, beats = beats, mouth = TalkHum.Mouthed(beats), from = t, seconds = Murmur.Seconds(beats), read = s.read && line.words.Length > 0, toward = Toward(line, s), moment = SpecialMoments.Of(line.kind), shows = line.kind == TalkKind.Shore };
         bool astray = o.said is { shows: true, toward: { } far } && !Upright(here) && Mathf.Abs(Mathf.DeltaAngle(here.turn + ShowsTheWay.ArmOff(acting, alive.life.people[s.person].frame), Mathf.Atan2(far.x - here.at.x, far.y - here.at.z) * Mathf.Rad2Deg)) > ShowsTheWay.Astray;
         Does(o, astray ? "talking" : ActOf(line.kind), t);
-        if (o.to < 0 && line.kind != TalkKind.LeaveTaking && line.kind != TalkKind.Reason || s.to >= KnownHere.Neighbour)
+        if (o.to < 0 && line.kind == TalkKind.Greeting)
+        {
+            if (Upright(here)) Does(o, "hailing", t);
+            o.chosen = false;
+            o.pause.Begin(t);
+            o.pause.End(t + Mathf.Max(HailsFor, o.said.seconds + 0.2f));
+        }
+        else if (o.to < 0 && line.kind != TalkKind.LeaveTaking && line.kind != TalkKind.Reason || s.to >= KnownHere.Neighbour)
         {
             o.chosen = false;
             o.glance.Begin(t);
@@ -181,7 +188,7 @@ public sealed class TalkShown
     {
         if (!n.seen) return TalkMood.Away;
         if (wet && n.walks) return TalkMood.Hurrying;
-        if (VillageLife.Does(n.act) == "dozing") return TalkMood.Asleep;
+        if (n.Abed || VillageLife.Does(n.act) == "dozing") return TalkMood.Asleep;
         if (child) return TalkMood.Child;
         if (Laden(n.act)) return TalkMood.Laden;
         return KeepsAt(n.act) ? TalkMood.Working : TalkMood.Free;
@@ -205,12 +212,12 @@ public sealed class TalkShown
         var p = alive.life.people[person];
         var n = alive.life.Now(p, Held(person, o.pause.Own(t)));
         float glance = o.glance.Open(t), open = Mathf.Max(o.pause.Open(t), n.walks ? 0f : glance), turned = o.pause.Turned(t);
-        if (glance > 0f && n.seen && n.walks && turned <= 0f && eyes != null) n.looks = eyes;
+        if (glance > 0f && n.seen && n.walks && turned <= 0f && eyes is { } seen) n.looks = Nods(o, seen, n.at, t);
         if (!n.seen || open <= 0f && turned <= 0f)
         {
             o.turned = float.NaN;
             o.act = o.was = null;
-            o.wanted = null;
+            if (t > o.wantedFrom) o.wanted = null;
             return n;
         }
         if (!o.chosen)
@@ -224,7 +231,7 @@ public sealed class TalkShown
         float own = n.turn;
         if (eyes is { } e)
         {
-            n.looks = e;
+            n.looks = works || laden ? Nods(o, e, n.at, t) : e;
             if (upright && !works)
             {
                 var way = new Vector2(e.x - n.at.x, e.z - n.at.z);
@@ -261,6 +268,14 @@ public sealed class TalkShown
         if (posture is not (Posture.Stand or Posture.Seat or Posture.Floor)) return n;
         Acts(o, ref n, posture, t, open, offers);
         return n;
+    }
+
+    static Vector3 Nods(One o, Vector3 eyes, Vector3 at, float t)
+    {
+        if (o.said is not { line: { kind: TalkKind.Nod or TalkKind.Greeting } } s) return eyes;
+        float u = (t - s.from - NodsAfter) / NodsFor;
+        if (u <= 0f || u >= 1f) return eyes;
+        return eyes + Vector3.down * ((0.5f - 0.5f * Mathf.Cos(u * 4f * Mathf.PI)) * NodsDeep * new Vector2(eyes.x - at.x, eyes.z - at.z).magnitude);
     }
 
     float handUpAt = float.NaN;

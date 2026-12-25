@@ -1,10 +1,10 @@
 using UnityEngine;
 
-// Every number the talk's rules use (D50), as fields, so play, the tests and the tool can each set their own: how near a wave opens talk and how near and how long a look earns a nod, how near and how often a person passing says why they are about, how far a voice carries, how long before a person says the same thing again, the hours of a person's day, and how directions are found and said. InPlay is how the game plays it (#1567): a talk lasts as long as the hand is up (handHolds), a line is finished before the next, a child and somebody laden say only a little; how near a crew that has never talked is met first (firstMetres), and how long the hand raised to them is left for an answer (firstWaitsSeconds).
+// Every number the talk's rules use (D50), as fields, so play, the tests and the tool can each set their own: how near a wave opens talk (waveMetres) and is waved back at (greetMetres), how far off the look one may be waved at (waveDegrees), how near and how long a look earns a nod, how near and how often a person passing says why they are about, how far a voice carries, how long before a person says the same thing again, the hours of a person's day, and how directions are found and said. InPlay is how the game plays it (#1567): a talk lasts as long as the hand is up (handHolds), a line is finished before the next, a child and somebody laden say only a little; how near a crew that has never talked is met first (firstMetres), and how long the hand raised to them is left for an answer (firstWaitsSeconds).
 public sealed class TalkSettings
 {
     public float addressMetres = 3f, lookDegrees = 20f, lookSeconds = 0.6f;
-    public float waveMetres = 5f, leaveMetres = 6f;
+    public float waveMetres = 5f, leaveMetres = 6f, waveDegrees = 40f, greetMetres = 12f;
     public float passMetres = 8f, passWordsMetres = 3f;
     public double reasonEverySeconds = 90.0;
     public float callMetres = 12f, hearMetres = 14f;
