@@ -2,12 +2,15 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using UnityEngine;
 
 public static class HomeScene
 {
-    public static bool FromFar(IslandPlan plan, Vector3 eye) => new Vector2(eye.x, eye.z).magnitude > plan.half * 2f;
+    public static bool FromFar(IslandPlan plan, Vector3 eye, string name) => !Asked(name, "near") && (Asked(name, "far") || new Vector2(eye.x, eye.z).magnitude > plan.half * 2f);
+
+    static bool Asked(string name, string word) => name.StartsWith(word, StringComparison.Ordinal) && name.Length > word.Length && char.IsDigit(name[word.Length]);
 
     public static GroundPalette Palette(IslandPlan plan) => IslandPlantsStep.Home(plan) ? GroundPalette.HomePlanted : GroundPalette.For(plan.kind);
 
@@ -58,8 +61,8 @@ public static class HomeScene
         double made = clock.Elapsed.TotalSeconds;
         Village(stands, plan);
         Water(stands, plan, island);
-        if (asked.Any(a => a.StartsWith("sea6000", StringComparison.Ordinal))) Far(stands, plan, seed);
-        Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = name => Eye(name, plan, island), kind = "home" }, asked, view, clock, made);
+        int far = asked.Any(a => FromFar(plan, Eye(a, plan, island).Item1, a)) ? Far(folder, plan, seed) : 0;
+        Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = name => Eye(name, plan, island), kind = "home", far = far }, asked, view, clock, made);
         Lights(folder, plan);
     }
 
@@ -167,23 +170,19 @@ public static class HomeScene
         stands.Add(stand);
     }
 
-    static void Far(List<Stand> stands, IslandPlan plan, int seed)
+    static int Far(string folder, IslandPlan plan, int seed)
     {
         var far = IslandFar.For(new IslandSeen(plan), seed);
-        var s = new ForestShapes.Shape();
-        s.verts.AddRange(far.verts);
-        s.normals.AddRange(far.normals);
-        foreach (var colour in far.colors)
+        var corners = new List<float>();
+        for (int k = 0; k < far.verts.Length; k++)
         {
-            var c = colour;
-            c.a = 0f;
-            s.colors.Add(c);
-            s.sway.Add(Vector4.zero);
+            Vector3 p = far.verts[k], n = far.normals[k];
+            var c = far.colors[k];
+            corners.AddRange(new[] { p.x, p.y, p.z, n.x, n.y, n.z, c.r, c.g, c.b, c.a, 0f, 0f, 0f, 0f, 0f, 1f, 0f });
         }
-        s.tris.AddRange(far.tris);
-        var stand = new Stand("Far shape", (s, 1e9f)) { foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f), farOnly = true };
-        stand.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
-        stands.Add(stand);
+        Bytes.Write(Path.Combine(folder, "far.bin"), corners);
+        Bytes.Write(Path.Combine(folder, "far-tris.bin"), new List<int>(far.tris));
+        return far.tris.Length;
     }
 
     static (Vector3, Vector3) Eye(string name, IslandPlan plan, RaisedIsland island)
@@ -215,9 +214,9 @@ public static class HomeScene
             return (On(At(metres)), On(At(metres + ahead), 1.5f));
         }
         if (name.StartsWith("path", StringComparison.Ordinal)) return Walked(float.Parse(name.Substring(4), CultureInfo.InvariantCulture));
-        if (name.StartsWith("sea", StringComparison.Ordinal))
+        if (Asked(name, "sea") || Asked(name, "near") || Asked(name, "far"))
         {
-            float away = float.Parse(name.Substring(3), CultureInfo.InvariantCulture);
+            float away = float.Parse(name.TrimStart("seanrf".ToCharArray()), CultureInfo.InvariantCulture);
             var p = dock + out2 * away;
             return (new Vector3(p.x, 2.2f, p.y), new Vector3(village.x - (away > 300f ? 250f : 40f), away > 2000f ? 120f : away > 300f ? 60f : 11f, village.y));
         }

@@ -22,7 +22,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   there, then the plants' triangles near (30 m), middle (300 m), far and all, in the dearest of twelve ways looked, the most of
   the first five eyes. `... home <seed>`: the same at six places on the home island as raised today.
 - `draw <seed> home <folder>`: the home island with its village (`Laid/HomeScene.cs`); `--plants` is `-home-planted`. Its eyes: `sea<metres>` (over 2.4 km
-  the far shape is drawn), `path<metres>`, `bend1` to `bend5`, `last`, `top`, `topgap`, `rest` (behind the seat), `grove`, `gardens`, `gardens2`, `wood`,
+  the far shape is drawn; `near<metres>` and `far<metres>` draw the island itself or its far shape from the same place), `path<metres>`, `bend1` to `bend5`, `last`, `top`, `topgap`, `rest` (behind the seat), `grove`, `gardens`, `gardens2`, `wood`,
   `woodway`, `onward`, `stream`, `lee`, `weather`, `shore`, `farside`, `farsea`, `dock`, `behind`. At most about nine eyes at a time. `home <seed> [--plants]`: its
   counts at six places; `home-map <seed> <file.ppm>`: where everything is.
 - `ashorelaid.dll where <seed> [--at sea,off,beach,down] [-all-new, or any of the game's switches]` (#1647): every triangle the game hands over at four places of the home

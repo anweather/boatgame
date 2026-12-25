@@ -497,7 +497,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `IslandFar.Make(plan, palms)` (plain C#, in the core) makes each far shape on `ForestFar.Lay`'s grid (shared with
   the forest island; 4 m here): the ground with each palm's crown (`PalmGroves`) laid over it as high as its top,
   coloured pale sand at the shore, green to dry gold-green inland, grey rock, the palms dark green; only dry land is
-  drawn (`DryFrom`, 0.1 m), so a shallow flat does not show as a sand streak. Seed 1: home 5,990 triangles (240 palms),
+  drawn (`DryFrom`, 0.1 m), so a shallow flat does not show as a sand streak. The grown home's wooded slopes (455): their light and
+  colour are mingled over `ForestFar.MingledOver` (12 m) from `MingledFrom` up, and the ground between the trees is green
+  (`Slopes`), or each crown on the 4 m grid is a dark block with a streak under it; the heights, and so the outline, are as they were. Seed 1: home 5,990 triangles (240 palms),
   the wreck island 726 (10 palms). The palms, the huts and the dock take the same air (F08, `AiredLit.hlsl`).
   `IslandFarTests` (core). Pictures: `node tools/views/sky.mjs <folder> tools/views/far/far-islands-views.txt` (from the raft's eye, 2
   m up: the crossing's middle and further out, looking home and at the forest island, dry, damp and rain; narrow crops
