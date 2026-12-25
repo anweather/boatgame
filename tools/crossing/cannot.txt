@@ -19,6 +19,7 @@ Save/RunMark.cs the mark of a program's run and its log copied from a folder: a 
 LandPlan/FirstLamp.cs hangs the lamp over the made cay's ground (IslandPlan.Height), which reads the grown home's heights through Span<float>
 City/Game/NearIsleFar.cs reads itself from a file beside the game (WorkKept), and a page has none of its own
 People/PeopleRead.cs reads the people's packed files, whose bytes PersonShape turns into numbers with BitConverter, and is asked by several workers at once
+Sky/WeatherThen.cs asks the weather of WeatherAhead.cs (not-yet.txt), whose calms and fogs several workers work out at once through ConcurrentDictionary, and a page has one thread
 ValleyChem/ValleyRest.cs asks the chemistry core (Chem.World), a package of its own that no page is given
 City/Game/PlaceWords.cs lays the ship on her slip and the village on its shore by the ship's launch and the crossing's own plans (SlipLaunch, CarryPlan, AshoreWay), which do not run on a page yet, and a page has no second machine to tell
 BoatPlan/CrewLooks.cs is kept as text with the host's own settings and asked by a second machine's joining, and a page has neither

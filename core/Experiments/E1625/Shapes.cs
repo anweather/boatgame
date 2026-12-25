@@ -122,7 +122,47 @@ public static class Shapes
             s.colour[k] = mean * (0.75f + 0.4f * at[k].y);
             s.leaf[k] = true;
         }
-        return s;
+        return OnATrunk(s, of, Mathf.Lerp(low, 1f, 0.2f));
+    }
+
+    static Solid OnATrunk(Solid crown, Solid of, float to)
+    {
+        const int Sides = 3;
+        const float Foot = 0.12f;
+        var bark = new Color(0f, 0f, 0f);
+        int wood = 0;
+        float thick = 0f;
+        for (int k = 0; k < of.at.Length; k++)
+        {
+            if (of.leaf[k]) continue;
+            bark = new Color(bark.r + of.colour[k].r, bark.g + of.colour[k].g, bark.b + of.colour[k].b);
+            wood++;
+            if (of.at[k].y <= Foot) thick = Mathf.Max(thick, new Vector2(of.at[k].x, of.at[k].z).magnitude);
+        }
+        if (wood == 0 || thick <= 0f) return crown;
+        bark *= 1f / wood;
+        int first = crown.at.Length;
+        var at = new List<Vector3>(crown.at);
+        var normal = new List<Vector3>(crown.normal);
+        var colour = new List<Color>(crown.colour);
+        var leaf = new List<bool>(crown.leaf);
+        var tris = new List<int>(crown.tris);
+        foreach (var (y, share) in new[] { (0f, 1f), (to, 0.6f) })
+            for (int k = 0; k < Sides; k++)
+            {
+                float a = k * 2f * Mathf.PI / Sides;
+                var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                at.Add(way * (thick * share) + Vector3.up * y);
+                normal.Add(way);
+                colour.Add(bark);
+                leaf.Add(false);
+            }
+        for (int k = 0; k < Sides; k++)
+        {
+            int a = first + k, b = first + (k + 1) % Sides;
+            tris.AddRange(new[] { a, a + Sides, b, b, a + Sides, b + Sides });
+        }
+        return new Solid { at = at.ToArray(), normal = normal.ToArray(), colour = colour.ToArray(), leaf = leaf.ToArray(), tris = tris.ToArray() };
     }
 
     static Solid Boulder(int shape)

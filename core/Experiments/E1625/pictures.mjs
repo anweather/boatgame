@@ -51,6 +51,7 @@ export const views = {
     true8: { eye: [-8300, 6.1, -300], at: [0, 105, 0], fov: 14, hour: 15.6, with: 'afloat' },
     crest: { eye: [-262, 1.7, -200], at: [-318, 212, -262], fov: 62, hour: 15, with: '' },
     one: { eye: [-1350, 6.1, 60], at: [0, 118, 10], fov: 34, hour: 15.6, with: 'afloat' },
+    raft: { eye: [-750, 2.4, -60], at: [-330, 122, 10], fov: 56, hour: 15.6, with: 'afloat' },
     off: { eye: [-690, 6.1, -60], at: [-330, 88, 10], fov: 58, hour: 15.6, with: 'afloat' },
     gully: { eye: [-640, 6.1, 330], at: [-330, 82, 190], fov: 58, hour: 15.2, with: 'afloat' },
     arch: { eye: [-520, 6.1, -14], at: [-330, 62, -8], fov: 62, hour: 16.6, with: 'afloat' },

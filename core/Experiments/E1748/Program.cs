@@ -39,9 +39,9 @@ public static class Program
 
     static void Said(string name, IslandPlan plan)
     {
-        long from = Environment.TickCount64;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         var g = RunOffAnswered.For(plan);
-        double took = (Environment.TickCount64 - from) / 1000.0;
+        double took = clock.Elapsed.TotalSeconds;
         const double begins = 12000.0, ends = begins + 600.0;
         float Rain(double t) => t >= begins && t < ends ? 1f : 0f;
         int Left(double after)
@@ -78,17 +78,17 @@ public static class Program
         var plan = PlanOf(seed, key);
         var g = RunOffAnswered.For(plan);
         Console.WriteLine($"its middle: {plan.centre.x:0.0} {plan.centre.y:0.0}");
-        long from = Environment.TickCount64;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         var rain = new WeatherThen(seed, Pace.Settings, 0f).RainRound(plan.centre);
         var now = new RunOffNow(g, plan.half);
         now.At(20000.0, rain);
-        Console.WriteLine($"the first look at three hours of rain at {RunOffNow.Places} places: {(Environment.TickCount64 - from):0} ms");
-        from = Environment.TickCount64;
+        Console.WriteLine($"the first look at three hours of rain at {RunOffNow.Places} places: {clock.Elapsed.TotalMilliseconds:0} ms");
+        clock.Restart();
         for (int k = 1; k <= 60; k++) now.At(20000.0 + k * RainPast.Step, rain);
-        Console.WriteLine($"each {RainPast.Step:0} s after: {(Environment.TickCount64 - from) / 60.0:0.00} ms");
-        from = Environment.TickCount64;
+        Console.WriteLine($"each {RainPast.Step:0} s after: {clock.Elapsed.TotalMilliseconds / 60.0:0.00} ms");
+        clock.Restart();
         for (int k = 1; k <= 60; k++) now.At(21200.0 + k * 0.01, rain);
-        Console.WriteLine($"each look between: {(Environment.TickCount64 - from) / 60.0:0.00} ms");
+        Console.WriteLine($"each look between: {clock.Elapsed.TotalMilliseconds / 60.0:0.00} ms");
         bool was = false;
         for (double t = 0.0; t < 6 * 3600.0; t += 60.0)
         {

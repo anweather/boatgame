@@ -12,9 +12,9 @@ float4 _SeaFans[SEA_FANS], _SeaFanWays[SEA_FANS];
 static const half3 FanOchre = half3(0.46, 0.245, 0.055), FanThin = half3(0.17, 0.2, 0.13), FanAbsorbs = half3(0.7, 1.1, 1.7);
 static const float FanMost = 0.72, FanWide = 0.13, FanBends = 0.95;
 
-float2 FanAt(float2 still)
+float2 FanAt(float2 still, float2 near)
 {
-    float thick = 0.0, foam = 0.0, footprint = length(fwidth(still));
+    float thick = 0.0, foam = 0.0, footprint = length(fwidth(near));
     [unroll] for (int k = 0; k < SEA_FANS; k++)
     {
         float reach = _SeaFans[k].z;
@@ -25,7 +25,7 @@ float2 FanAt(float2 still)
             side *= dot(drift, side) < 0.0 ? -1.0 : 1.0;
             float out_ = dot(off, way) / reach, down = dot(off, side) / reach;
             float bends = FanBends * (0.35 + 0.65 * saturate(4.0 * length(drift) / reach)), lies = max(out_, 0.0);
-            float wander = 0.13 * (GustNoise(still / (0.21 * reach) + 3.1 * k) - 0.5) + 0.05 * (GustNoise(still / (0.06 * reach) + 17.0) - 0.5) + 0.02 * (GustNoise(still / 4.0) - 0.5);
+            float wander = 0.13 * (GustNoise(near / (0.21 * reach) + 3.1 * k) - 0.5) + 0.05 * (GustNoise(near / (0.06 * reach) + 17.0) - 0.5) + 0.02 * (GustNoise(near / 4.0) - 0.5);
             float within = down + FanWide + 0.1 * sqrt(lies) - bends * lies * lies + wander, soft = 0.006 + 1.2 * footprint / reach;
             float far = length(float2(out_, 0.6 * max(down, 0.0)));
             float2 streak = float2(down - 0.5 * out_, 5.0 * (out_ - 0.35 * down));
@@ -33,7 +33,7 @@ float2 FanAt(float2 still)
             float frayed = 1.0 - smoothstep(0.55, 1.4, far + 0.9 * (shreds - 0.45) * saturate(2.5 * far));
             float inside = smoothstep(-soft, soft, within) * frayed * smoothstep(-0.2, 0.0, out_);
             thick = max(thick, _SeaFans[k].w * inside * exp(-1.05 * far) * (0.8 + 0.4 * shreds));
-            float line_ = saturate(1.0 - abs(within - soft) / (0.007 + soft)) * smoothstep(0.4, 0.7, GustNoise(still / 9.0 + 41.0));
+            float line_ = saturate(1.0 - abs(within - soft) / (0.007 + soft)) * smoothstep(0.4, 0.7, GustNoise(near / 9.0 + 41.0));
             foam = max(foam, _SeaFans[k].w * line_ * frayed * saturate(1.3 - far));
         }
     }

@@ -603,7 +603,7 @@ Shader "Boat/Sea"
                 }
 
                 #if defined(SEA_RUN_OFF)
-                color = FanOver(color, FanAt(p.xz), SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5, absorbed);
+                color = FanOver(color, FanAt(p.xz, near), SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5, absorbed);
                 #endif
                 float2 screen = GetNormalizedScreenSpaceUV(input.positionCS);
                 float nearWater = NearWaterShare(input.surf.z);
