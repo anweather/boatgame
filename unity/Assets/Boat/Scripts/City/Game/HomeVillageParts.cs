@@ -40,6 +40,7 @@ public sealed class HomeVillageParts
                 if (!calm.ContainsKey(key)) changes.Add(key);
             if (!states[i].Any) showers.UnionWith(changes);
         }
+        Loose();
     }
 
     HomeVillageParts(HomeVillagePlan plan, string[] changes, string[] showers)
@@ -47,6 +48,20 @@ public sealed class HomeVillageParts
         this.plan = plan;
         this.changes.UnionWith(changes);
         this.showers.UnionWith(showers);
+        Loose();
+    }
+
+    public static IEnumerable<HomeShore> Canoes(HomeVillagePlan plan) => plan.shore.Where(s => s.kind == HomeShoreKind.Canoe && s.hut != HomeVillageData.Boatwright);
+
+    public static string CanoeKey(string name) => name + " 0";
+
+    void Loose()
+    {
+        foreach (var s in Canoes(plan))
+        {
+            changes.Add(CanoeKey(s.name));
+            showers.Add(CanoeKey(s.name));
+        }
     }
 
     public static HomeVillageParts Kept(HomeVillagePlan plan, IslandPlan island)

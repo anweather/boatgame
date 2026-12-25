@@ -245,7 +245,7 @@ public sealed partial class Colony
     }
 
     public ColonyNow Now(float hour, double clock, float storm, Vector2? prey = null, ColonyHush? hush = null) =>
-        new() { ground = Fishing(clock, prey), prey = prey, alarm = hunter != null ? hunter.Alarm(hour, clock, storm) : 0f, hush = hush };
+        new() { ground = Fishing(clock, prey), prey = prey, alarm = Mathf.Max(hunter != null ? hunter.Alarm(hour, clock, storm) : 0f, Frights.Over(new Vector2(roost.x, roost.z), clock)), hush = hush };
 
     public BirdAt At(int bird, float hour, double clock, float storm, Vector2? prey = null) => At(bird, hour, clock, storm, Now(hour, clock, storm, prey));
 
@@ -253,7 +253,7 @@ public sealed partial class Colony
     {
         var now = Round(bird, hour, clock, storm, shared.prey, shared.ground);
         if (shared.hush is { } hush && now.doing != BirdDoing.Sheltering && Hushed(bird, hour, clock, storm, shared.prey, now, hush, out var still)) return still;
-        if (hunter == null || now.doing == BirdDoing.Sheltering) return now;
+        if (shared.alarm <= 0f || now.doing == BirdDoing.Sheltering) return now;
         float alarm = shared.alarm;
         alarm *= Mathf.SmoothStep(0f, 1f, (260f - new Vector2(now.at.x - roost.x, now.at.z - roost.z).magnitude) / 220f);
         if (alarm <= 0.01f) return now;
@@ -275,7 +275,11 @@ public sealed partial class Colony
 
     static float Treetops(IslandPlan island) => island.made != null ? ForestTrees.Tallest : island.Grown != null ? GrownForest.TallTallest : PalmGroves.Tallest * 1.2f;
 
-    float RingFloor(float wide) => Mathf.Max(roost.y, highestWithin[(int)(wide / RingStep)] + Treetops(island) + OverTheTrees - RingLow);
+    float RingFloor(float wide)
+    {
+        if (highestWithin == null) RingsOverTheTrees();
+        return Mathf.Max(roost.y, highestWithin[(int)(wide / RingStep)] + Treetops(island) + OverTheTrees - RingLow);
+    }
 
     void RingsOverTheTrees()
     {
@@ -301,8 +305,7 @@ public sealed partial class Colony
         for (int i = 0; i < count; i++)
         {
             if (!Hunts(i, hour, clock, out float s)) continue;
-            float level = s < 9f ? Mathf.SmoothStep(0f, 1f, s / 4.5f) : 1f - Mathf.SmoothStep(0f, 1f, (s - 9f) / 14f);
-            most = Mathf.Max(most, level);
+            most = Mathf.Max(most, Frights.Level(s, 9f));
         }
         return most;
     }

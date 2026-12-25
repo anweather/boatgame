@@ -82,6 +82,7 @@ City/Game/HomeVillageSolids.cs
 City/Game/InTurns.cs
 City/Game/NearCast.cs
 City/Game/NearDays.cs
+City/Game/Nights.cs
 City/Game/ShoreLine.cs
 City/Game/ShowsTheWay.cs
 City/Game/SlipWords.cs
@@ -514,6 +515,7 @@ Menu/HandsLearnt.cs
 Menu/HelmShown.cs
 Menu/ShadeChoice.cs
 Meteor/CharmCasting.cs
+Meteor/CharmRest.cs
 Meteor/CharmShelfPlan.cs
 Meteor/IcebergFacets.cs
 Meteor/IcebergsPlan.cs
@@ -622,6 +624,8 @@ Sea/SeaApart.cs
 Sea/SeaCliffs.cs
 Sea/SeaDangers.cs
 Sea/SeaDrift.cs
+Sea/SeaFlood.cs
+Sea/SeaFloods.cs
 Sea/SeaFromHigh.cs
 Sea/SeaLooks.cs
 Sea/SeaTextures.cs
@@ -665,6 +669,7 @@ Sound/BeastRecipes.cs
 Sound/BoatFelt.cs
 Sound/BodyHeard.cs
 Sound/CliffRecipes.cs
+Sound/ClipsRound.cs
 Sound/DeedRecipes.cs
 Sound/EarLevels.cs
 Sound/EarPath.cs
@@ -708,6 +713,7 @@ Sound/TouchPieces.cs
 Sound/Touches.cs
 Sound/TownOrLiving.cs
 Sound/WalkersHeard.cs
+Sound/WayRound.cs
 Sound/WhaleRecipes.cs
 Sound/WhichPlays.cs
 Sound/WoodRecipes.cs
@@ -739,6 +745,7 @@ World/FirstDayWaits.cs
 World/FolkManners.cs
 World/FrameShare.cs
 World/FrameTurn.cs
+World/Frights.cs
 World/GameDay.cs
 World/GreatBacks.cs
 World/HandedOver.cs

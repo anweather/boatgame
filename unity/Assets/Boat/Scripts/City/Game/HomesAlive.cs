@@ -14,6 +14,10 @@ public sealed class HomesAlive : LiveVillage
     public readonly List<int> greeters = new();
     readonly HomesWalks walks;
     readonly List<LiveStay>[] days;
+    readonly int day;
+    readonly List<HomesCast.One> cast;
+    IReadOnlyDictionary<int, HomeBed> beds = new Dictionary<int, HomeBed>();
+    bool cool;
     readonly LivePost[] meets;
     readonly List<HomesHouse> homes = new();
     float from = float.NaN, until = float.NaN;
@@ -23,15 +27,16 @@ public sealed class HomesAlive : LiveVillage
 
     public bool Greets => !float.IsNaN(from);
 
-    public HomesAlive(HomesLaid laid, Vector2 at, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, float secondsAnHour, HomesWalks walks = null)
+    public HomesAlive(HomesLaid laid, Vector2 at, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, float secondsAnHour, HomesWalks walks = null, int day = 0)
     {
+        this.day = day;
         this.laid = laid;
         this.at = at;
         this.secondsAnHour = secondsAnHour;
         this.walks = walks ?? new HomesWalks(laid);
         reason = HomesReason.Of(laid);
         middle = laid.middle + at;
-        var cast = HomesCast.Of(laid, rows);
+        cast = HomesCast.Of(laid, rows);
         var wear = new List<bool>();
         foreach (var c in cast) wear.Add(c.hat);
         hats = wear;
@@ -94,6 +99,23 @@ public sealed class HomesAlive : LiveVillage
     {
         for (int i = 0; i < days.Length; i++) days[i] = new List<LiveStay>(life.people[i].stays);
     }
+
+    public IReadOnlyDictionary<int, HomeBed> Beds => beds;
+
+    public int UpLate => laid.home.kind switch { HomesKind.Farmstead => 0, HomesKind.Hamlet => 2, _ => 3 };
+
+    public override void NightLaid()
+    {
+        bool wet = WetEvening;
+        int seed = laid.home.Seed;
+        cool = wet || Nights.Cool(seed, day);
+        if (!wet) Nights.StayUp(life.people, life.people.FindAll(p => cast[p.index].age >= 0 && p.stays.Count > 1 && p.stays[^2].post is { circle: HomesFolk.Fire or HomesFolk.Bench }).ConvertAll(p => p.index), UpLate, seed, day, secondsAnHour);
+        WeatherLaid();
+        beds = HomesNights.Beds(laid, cast, at);
+        for (int i = 0; i < days.Length; i++) life.Instead(life.people[i], Slept(i, days[i]));
+    }
+
+    List<LiveStay> Slept(int who, IReadOnlyList<LiveStay> stays) => beds.TryGetValue(who, out var bed) ? Nights.With(stays, bed, Nights.Cool(laid.home.Seed, day - 1), cool, (a, b) => Way(a - at, b - at, 0f, Ambles, "walking").path, secondsAnHour) : new List<LiveStay>(stays);
 
     Vector3 Put(Vector2 p, float up) => new(p.x + at.x, up, p.y + at.y);
 
@@ -229,7 +251,7 @@ public sealed class HomesAlive : LiveVillage
 
     void Down()
     {
-        foreach (int who in greeters) life.Instead(life.people[who], Down(who));
+        foreach (int who in greeters) life.Instead(life.people[who], Slept(who, Down(who)));
     }
 
     List<LiveStay> Down(int who)

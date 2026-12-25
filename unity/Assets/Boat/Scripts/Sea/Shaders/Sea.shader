@@ -53,6 +53,7 @@ Shader "Boat/Sea"
             #endif
             #include "SeaWaves.hlsl"
             #include "SeaRingWaves.hlsl"
+            #include "SeaFlood.hlsl"
             #include "SeaWhale.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"
             #include "../../Air/Shaders/GreatShadow.hlsl"
@@ -375,6 +376,7 @@ Shader "Boat/Sea"
                 float ringWhite;
                 p.y += SeaRingWaves(p.xz, bedUnder, n, ringWhite);
                 jacobian -= 1.4 * ringWhite;
+                [branch] if (_SeaFlood.w > 0.0) p.y += SeaFloodAt(p.xz, bed.w);
                 p.y += WhirlpoolDip(p.xz, n);
                 if (SeaHasWhales()) p.y += SeaWhaleWaves(p.xz, n);
                 n = WorldBentNormal(n, p);

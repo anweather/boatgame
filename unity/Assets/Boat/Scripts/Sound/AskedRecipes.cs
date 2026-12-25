@@ -144,6 +144,17 @@ public static class AskedRecipes
         })),
         ("Charm", new SoundRecipe("Charm: chime", 0.9f, 473u, (ref Maker m) =>
             0.6f * Noise.Knock(m.t, 880f, 0.5f) + 0.4f * Noise.Knock(m.t, 1320f * 1.01f, 0.3f) + 0.25f * Noise.Knock(m.t, 1760f, 0.18f))),
+        ("Charm", new SoundRecipe("Charm: dead", 0.35f, 477u, (ref Maker m) =>
+            0.8f * Noise.Knock(m.t, 118f, 0.05f) + 0.4f * Noise.Knock(m.t, 173f, 0.03f) + 0.12f * m.White() * Noise.Decay(m.t, 0.006f))),
+        ("Charm", new SoundRecipe("Charm: calls the sea", 6f, 487u, (ref Maker m) =>
+        {
+            float swell = Mathf.SmoothStep(0f, 1f, m.t / 1.2f) * (1f - Mathf.SmoothStep(0f, 1f, (m.t - 2.5f) / 3.5f));
+            float air = m.White();
+            Noise.Low(ref m.a, air, Noise.Pass(140f));
+            Noise.Low(ref m.b, air, Noise.Pass(Mathf.Lerp(900f, 260f, m.t / 6f)));
+            float low = Mathf.Sin(m.t * Mathf.PI * 2f * (52f - 2.2f * m.t)) + 0.6f * Mathf.Sin(m.t * Mathf.PI * 2f * (78.4f - 3f * m.t));
+            return swell * (0.42f * low + 2.2f * m.a + 0.5f * m.b);
+        })),
         ("Charm", new SoundRecipe("Charm: fizz", 0.5f, 479u, (ref Maker m) =>
         {
             m.a += (m.White() - m.a) * 0.3f;

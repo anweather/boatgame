@@ -58,6 +58,10 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         stands[p.key] = (p.stops ? HomeVillageMadeShown.Stands(transform, p.key, mesh) : KitDrawn.Draw(transform, p.key, mesh, false), p.sum);
     }
 
+    public Transform Drawn(string key) => stands.TryGetValue(key, out var s) ? s.drawn : null;
+
+    public bool Stormy => state.Any || aside;
+
     static void Gone(Transform t)
     {
         if (t == null) return;

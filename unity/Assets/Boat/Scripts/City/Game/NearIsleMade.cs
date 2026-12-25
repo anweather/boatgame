@@ -15,6 +15,7 @@ public sealed class NearIsleMade
     public readonly List<(Vector3 at, float wide)> lamps = new();
     public readonly NearIsleFar far;
     public readonly KitRecipe raft;
+    public readonly List<(KitRecipe recipe, Vector3 corner, float turn)> canoes = new();
     public readonly Vector3 fire;
     public List<NearSolids.Box> solids;
 
@@ -29,12 +30,19 @@ public sealed class NearIsleMade
                 raft = settlement.pieces[i].recipe;
                 settlement.pieces.RemoveAt(i);
             }
+            else if (Canoes(plan).Exists(s => s.name == settlement.pieces[i].recipe.type))
+            {
+                canoes.Add(settlement.pieces[i]);
+                settlement.pieces.RemoveAt(i);
+            }
         fire = new Vector3(plan.site.middle.x, plan.Ground(plan.site.middle), plan.site.middle.y);
         Lamps();
         rests = VillageSeats.Of(settlement, (x, z) => plan.Ground(new Vector2(x, z)));
         town = new TownLight(settlement, (x, z) => plan.Ground(new Vector2(x, z)), NearVillageMade.SightMost);
         far = NearIsleFar.Of(town.block, lamps);
     }
+
+    public static List<HomeShore> Canoes(HomeVillagePlan plan) => plan.shore.FindAll(s => s.kind == HomeShoreKind.Canoe);
 
     public List<NearSolids.Box> Solids() => solids ??= NearSolids.Of(plan, settlement);
 

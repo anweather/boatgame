@@ -19,6 +19,7 @@ public class CapFolkShown : MonoBehaviour
     const float Solid = 0.2f, Tall = 1.6f, Low = 1.15f, Small = 0.72f;
 
     readonly List<Walker> walkers = new();
+    readonly List<(List<CapFolk> party, GameObject at)> parties = new();
     readonly List<Object> made = new();
     FolkSolid solid;
 
@@ -40,16 +41,20 @@ public class CapFolkShown : MonoBehaviour
 
     public IEnumerable<int> Laying(CapFolkMade folk)
     {
-        Stood("Those who stand", out var all);
-        all.sharedMesh = Meshed(folk.still);
-        foreach (var f in folk.standing)
+        foreach (var (party, laid) in folk.parties)
         {
-            var c = all.gameObject.AddComponent<CapsuleCollider>();
-            c.radius = Solid;
-            c.height = (f.pose == CapPose.Sit ? Low : Tall) * (f.child ? Small : 1f);
-            c.center = f.at + Vector3.up * (c.height * 0.5f);
-            (solid ??= new FolkSolid(this)).Stands(f.at, c.height, f.child);
+            var at = Stood("Those who stand", out var all);
+            all.sharedMesh = Meshed(laid);
+            foreach (var f in party)
+            {
+                var c = all.gameObject.AddComponent<CapsuleCollider>();
+                c.radius = Solid;
+                c.height = High(f);
+                c.center = f.at + Vector3.up * (c.height * 0.5f);
+            }
+            parties.Add((party, at.gameObject));
         }
+        Stand();
         foreach (var f in folk.walkers)
         {
             var w = new Walker { stroll = f.stroll, at = Stood(f.stroll.folk.child ? "A child walking" : "Somebody walking", out var filter), shown = filter, steps = new Mesh[CapFolkMade.Phases] };
@@ -58,6 +63,36 @@ public class CapFolkShown : MonoBehaviour
             yield return walkers.Count;
         }
         Step(0f);
+    }
+
+    static float High(CapFolk f) => (f.pose == CapPose.Sit ? Low : Tall) * (f.child ? Small : 1f);
+
+    void Stand()
+    {
+        solid ??= new FolkSolid(this);
+        solid.NobodyStands();
+        foreach (var (party, at) in parties)
+            if (at.activeSelf)
+                foreach (var f in party) solid.Stands(f.at, High(f), f.child);
+    }
+
+    public void At(float hour, Transform eye, bool atOnce)
+    {
+        bool changed = false;
+        Vector3 from = eye != null ? transform.InverseTransformPoint(eye.position) : Vector3.zero, looks = eye != null ? transform.InverseTransformDirection(eye.forward) : Vector3.forward;
+        foreach (var (party, at) in parties)
+        {
+            bool out_ = CapNights.PartyOut(party, hour);
+            if (out_ == at.activeSelf || !atOnce && eye != null && !party.TrueForAll(f => CapNights.MayChange(f.at, from, looks))) continue;
+            at.SetActive(out_);
+            changed = true;
+        }
+        foreach (var w in walkers)
+        {
+            bool out_ = CapNights.Out(w.stroll.folk, hour);
+            if (out_ != w.at.gameObject.activeSelf && (atOnce || eye == null || CapNights.MayChange(w.at.localPosition, from, looks))) w.at.gameObject.SetActive(out_);
+        }
+        if (changed) Stand();
     }
 
     Transform Stood(string name, out MeshFilter filter)
@@ -81,7 +116,7 @@ public class CapFolkShown : MonoBehaviour
         return m;
     }
 
-    static Material Cloth()
+    public static Material Cloth()
     {
         if (cloth != null) return cloth;
         var palette = new Texture2D(CapFolkLaid.Looks.Length, 1, TextureFormat.RGBA32, false) { name = "The folk's colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
@@ -94,6 +129,7 @@ public class CapFolkShown : MonoBehaviour
     {
         foreach (var w in walkers)
         {
+            if (!w.at.gameObject.activeSelf) continue;
             if (past is { } by) w.waited += GameClock.Step * (1f - FolkManners.GoesOn(w.at.localPosition, new Vector2(w.heads.x, w.heads.z), 1f, by));
             var (at, turn, step) = CapFolkAside.Of(w.stroll, seconds - w.waited);
             w.heads = Quaternion.Euler(0f, turn, 0f) * Vector3.forward;
@@ -110,7 +146,8 @@ public class CapFolkShown : MonoBehaviour
         Step(GameClock.Time, past);
         solid ??= new FolkSolid(this);
         solid.Begin(transform, past);
-        foreach (var w in walkers) solid.Walks(w.at, past, w.stroll.folk.child ? Tall * Small : Tall, w.stroll.folk.child);
+        foreach (var w in walkers)
+            if (w.at.gameObject.activeSelf) solid.Walks(w.at, past, w.stroll.folk.child ? Tall * Small : Tall, w.stroll.folk.child);
         solid.End();
     }
 

@@ -37,7 +37,9 @@ public class SpellCharm : MonoBehaviour, ICharm
     CharmIcon icon;
     Transform stone;
     Vector3 stoneSize;
-    float readyAt, laidAt, sankAt, gatherFrom = -1f, pressedAt = -1f;
+    readonly CharmRest rest = new();
+    CharmStone resting;
+    float laidAt, sankAt, gatherFrom = -1f, pressedAt = -1f;
     bool armed;
     CharmCasting.Stage felt;
     Vector3 sinkFrom, going;
@@ -51,6 +53,7 @@ public class SpellCharm : MonoBehaviour, ICharm
         charm.stone = CharmHands.Stone(kind, "Stone").transform;
         charm.stone.SetParent(charm.transform, false);
         charm.stoneSize = charm.stone.localScale;
+        charm.resting = new CharmStone(charm.rest, charm.stone);
         charm.aim.Of(charm.KindSent, kind, kind == "wave" ? MeteorLooks.WaveCharmMaterial : kind == "lightning" ? MeteorLooks.BoltCharmMaterial : kind == "iceberg" ? MeteorLooks.BergCharmMaterial : MeteorLooks.CharmMaterial);
         charm.Glow = CharmGlow.On(charm.transform, kind);
         charm.icon = new CharmIcon(kind);
@@ -124,6 +127,7 @@ public class SpellCharm : MonoBehaviour, ICharm
         var palm = s.Palm(Hand, out var facing);
         transform.SetPositionAndRotation(palm + facing * InPalm, eyes.rotation);
         aim.Aim(eyes);
+        resting.Draw(GameClock.Time, gatherFrom < 0f);
         Gather(s, eyes);
         HoldingHand(s, eyes);
     }
@@ -157,7 +161,8 @@ public class SpellCharm : MonoBehaviour, ICharm
         int other = 1 - Hand;
         if (gatherFrom < 0f)
         {
-            if (Aiming && s.Closed(other) && CharmHands.HandFree(s, other) && !CharmHands.LookingAtOne && Ready && aim.Castable) BeginGather(s);
+            bool asks = Aiming && s.Closed(other) && CharmHands.HandFree(s, other) && !CharmHands.LookingAtOne;
+            if (asks) Asked(s);
             return;
         }
         var palm = s.Palm(other, out var facing);
@@ -175,6 +180,18 @@ public class SpellCharm : MonoBehaviour, ICharm
         if (s.Down(other) && CharmHands.HandFree(s, other)) return;
         if (CharmCasting.Casts(Gathered) && Aiming && aim.Castable) Cast(eyes.position);
         else EndGather(false);
+    }
+
+    void Asked(ILandCrew s)
+    {
+        var answer = rest.Asked(GameClock.Time, aim.Castable);
+        if (answer == CharmRest.Answer.Gathers)
+        {
+            BeginGather(s);
+            return;
+        }
+        Sounds.Once(answer == CharmRest.Answer.Spent ? CharmRest.Dead : CharmGlow.Fizz, transform.position, 0.5f, 1f, 2f, 20f);
+        Debug.Log($"{Says} asked for {(answer == CharmRest.Answer.Spent ? $"while spent, good again in {rest.ReadyAt - GameClock.Time:0.0} s" : "where it cannot be cast")}");
     }
 
     void BeginGather(ILandCrew s)
@@ -212,7 +229,7 @@ public class SpellCharm : MonoBehaviour, ICharm
         Shared.Send.Charm((int)KindSent, Glow.transform.position, AimAt, 0, what, (ulong)Mathf.Max(who, 0));
     }
 
-    public bool Ready => GameClock.Time >= readyAt;
+    public bool Ready => rest.Ready(GameClock.Time);
 
     void Cast(Vector3 from)
     {
@@ -224,24 +241,24 @@ public class SpellCharm : MonoBehaviour, ICharm
         {
             if (OnLand) return;
             meteors.CastWave(from, CastAt);
-            readyAt = GameClock.Time + CharmHeld.WaveRest(meteors.Play.Rules) + RestSeconds;
+            rest.Cast(GameClock.Time, CharmHeld.WaveRest(meteors.Play.Rules) + RestSeconds);
         }
         else if (Berg)
         {
             if (Refused != null) return;
             Icebergs.Here.Cast(from, CastAt);
-            readyAt = GameClock.Time + (float)meteors.Play.Rules.IcebergRiseSeconds + RestSeconds;
+            rest.Cast(GameClock.Time, (float)meteors.Play.Rules.IcebergRiseSeconds + RestSeconds);
         }
         else if (Bolt)
         {
             var bolts = Lightnings.Here;
             bolts.Cast(from, CastAt);
-            readyAt = GameClock.Time + bolts.GatherSeconds + RestSeconds;
+            rest.Cast(GameClock.Time, bolts.GatherSeconds + RestSeconds);
         }
         else
         {
             meteors.Cast(from, CastAt);
-            readyAt = GameClock.Time + meteors.Play.Spell.FallTicks / (float)meteors.Play.Spell.TicksPerSecond + RestSeconds;
+            rest.Cast(GameClock.Time, meteors.Play.Spell.FallTicks / (float)meteors.Play.Spell.TicksPerSecond + RestSeconds);
         }
         Casts++;
         Debug.Log($"{Says} cast at {CastAt}");

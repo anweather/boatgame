@@ -42,6 +42,13 @@ visibly in the hand, release fires.
   was: the glow flashes and goes, the pad gives one more rumble.
 - **Let it go before it is full** and it is **cancelled**: the glow fizzles and
   shrinks away, nothing is cast.
+- **Spent and good again** (`CharmRest`; the user, 2026-12-24: "It took a minute for it to go ... more of a cooldown"):
+  the stone goes out and shrinks in the palm the moment it is cast and stays dark; when it is good again it flashes
+  alight with a chime and a rumble. A hand closed on a dark stone gets a dead knock and one weak flicker (wait); one
+  closed where the spell takes no cast, a fizz (aim elsewhere).
+- **The great wave answers at once:** a low sound from out where it will rise, the birds within 350 m go up
+  (`World/Frights`), and the sea draws back from the shore it will strike and stays back until it comes
+  (`docs/sea-and-waves.md`, `SeaFlood`). Every player's machine does the same from the cast alone.
 - No gather starts while the last cast is not ready yet (a meteor still falling and
   half a second more, a wave not yet peaked, a bolt not yet struck, a berg not yet
   risen), while the wave's ring lies over land, or while the berg's outline is grey

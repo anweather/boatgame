@@ -289,8 +289,7 @@ public static class Voices
         path.echoed = false;
         path.near = near;
         path.far = at.HasValue ? far : 0f;
-        path.longer = path.longerWanted = 0f;
-        path.walled = false;
+        path.longer = path.longerWanted = path.round = path.roundWanted = 0f;
         path.ofTheBoat = OfTheBoat(group);
         path.bed = group == "Thunder" ? AllRound.Sky : AllRound.None;
         path.Again();

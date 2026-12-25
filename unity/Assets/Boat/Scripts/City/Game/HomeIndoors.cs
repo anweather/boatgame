@@ -4,18 +4,18 @@ using UnityEngine;
 // The way from a sleeper's mat to the door of a home of the home village and down its step or stairs (HomeNights): found on a grid of small squares over the floor, round the hearth and past what stands about, over nobody who lies there where there is any other way, then drawn as straight as it goes.
 public sealed class HomeIndoors
 {
-    readonly HomeVillagePlan plan;
+    readonly System.Func<Vector2, float> ground;
     readonly HomeHut hut;
     readonly List<HomeBed> beds;
     readonly List<HomeThing> things;
     readonly int wide, deep;
     readonly Vector2 corner;
 
-    public HomeIndoors(HomeVillagePlan plan, HomeHut hut, List<HomeBed> beds)
+    public HomeIndoors(HomeVillagePlan plan, HomeHut hut, List<HomeBed> beds, System.Func<Vector2, float> ground)
     {
-        this.plan = plan;
         this.hut = hut;
         this.beds = beds;
+        this.ground = ground;
         things = plan.Inside(hut.index).FindAll(t => !t.onWall && (t.kind != ThingKind.SleepingMat || t.variation == 3));
         corner = new Vector2(-hut.wide, -hut.deep) * 0.5f;
         wide = Mathf.CeilToInt(hut.wide / HomeNights.Cell) + 1;
@@ -128,12 +128,12 @@ public sealed class HomeIndoors
         var foot = stilts ? hut.stepFoot + hut.Front * HomeNights.PastTheSteps : hut.Door + hut.Front * HomeNights.StepDown;
         line.Add(new Vector3(hut.Door.x, hut.floor, hut.Door.y));
         if (stilts) line.Add(new Vector3(edge.x, hut.floor, edge.y));
-        float low = HomeVillageAlive.Ground(plan, foot);
+        float low = ground(foot);
         int parts = Mathf.CeilToInt((foot - edge).magnitude / HomeNights.PathStep);
         for (int k = 1; k <= parts; k++)
         {
             var p = Vector2.Lerp(edge, foot, k / (float)parts);
-            line.Add(new Vector3(p.x, Mathf.Max(Mathf.Lerp(hut.floor, low, k / (float)parts), HomeVillageAlive.Ground(plan, p)) + HomeVillageAlive.Lifted, p.y));
+            line.Add(new Vector3(p.x, Mathf.Max(Mathf.Lerp(hut.floor, low, k / (float)parts), ground(p)) + HomeVillageAlive.Lifted, p.y));
         }
     }
 }

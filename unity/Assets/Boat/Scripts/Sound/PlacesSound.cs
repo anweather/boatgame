@@ -109,8 +109,9 @@ public class PlacesSound : MonoBehaviour
         return Mathf.Lerp(SurfHeard.Crash(Surf.Behind(travel, s.periodA, s.phaseA, wobble)), SurfHeard.Crash(Surf.Behind(travel, s.periodB, s.phaseB, wobble)), s.blend);
     }
 
-    Groves Near(Islands isles, Vector2 ear)
+    Groves Near(Islands isles, Vector2 ear, out Vector2 middle)
     {
+        middle = centre;
         RaisedIsland on = null;
         float best = Groves.Within;
         foreach (var b in isles.Raised)
@@ -121,7 +122,7 @@ public class PlacesSound : MonoBehaviour
             on = b;
         }
         if (on == null) return null;
-        centre = on.plan.centre;
+        middle = on.plan.centre;
         if (planted.TryGetValue(on, out var known)) return known;
         var palms = on.Of<PalmsStep.Made>().palms;
         var planting = on.Of<IslandPlantsStep.Made>().planting;
@@ -142,10 +143,12 @@ public class PlacesSound : MonoBehaviour
         if (GameClock.Reached(nextChoose))
         {
             nextChoose = GameClock.Next(ChooseEvery);
-            var found = Near(isles, flat);
-            if (found != groves) System.Array.Clear(held, 0, held.Length);
-            groves = found;
-            groves?.Choose(flat - centre, held);
+            var found = Near(isles, flat, out var middle);
+            if (found == groves || !Groves.Leaves(held))
+            {
+                (groves, centre) = (found, middle);
+                groves?.Choose(flat - centre, held);
+            }
         }
         Leafy = Mathf.Lerp(Leafy, groves?.Leafy(flat - centre) ?? 0f, EarPlace.Share(GameClock.Step));
         float wind = sea.weather.Wind.magnitude;

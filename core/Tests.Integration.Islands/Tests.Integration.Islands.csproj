@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <Compile Include="../Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
+    <Compile Include="../Experiments/E1280/Mathematics.cs;$(Game)Sea/ShoreField.cs;$(Game)Sea/Surf.cs;$(Game)Sea/SurfPeriods.cs" Link="Surf/%(Filename)%(Extension)" />
     <Compile Include="../Islands/KitRaster.cs;../Islands/Png.cs;../Islands/TownWalk.cs;../Islands/TownWalked.cs;../Islands/TownWalkMaker.cs;../Islands/PlaceFeet.cs;../Islands/HomeFeet.cs;../Islands/WholeWay.cs" Link="Tools/%(Filename)%(Extension)" />
     <Compile Include="../Experiments/PeopleInTheWind/SailorInWind.cs;../Experiments/PeopleInTheWind/StormHours.cs;../Experiments/PeopleInTheWind/WindOverHome.cs;../Experiments/PeopleInTheWind/HomeInTheStorm.cs;../Experiments/PeopleInTheWind/Walker.cs;../Experiments/PeopleInTheWind/Players.cs" Link="Study/%(Filename)%(Extension)" />
     <BoatModule Include="world;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sky;sea;look;boatplan;land;life;boats;player;city;talk;goals" />
@@ -21,5 +22,6 @@
     <BoatModule Include="people" />
     <BoatModule Include="life" />
     <BoatModule Include="sound" />
+    <BoatModule Include="strike;meteor" Why="a great wave cast at the home village lifts its canoes (BoatsLeftAshoreTests.cs)" />
   </ItemGroup>
 </Project>
