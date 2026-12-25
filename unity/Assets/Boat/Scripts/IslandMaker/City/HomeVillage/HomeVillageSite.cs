@@ -39,6 +39,8 @@ public readonly struct HomePiece
 public sealed class HomeVillageSite
 {
     public const float DockWide = 2.4f, DeckUp = 1f, HeadLong = 2.6f, HeadHalfWide = 3.5f, BellAcross = 1.7f, BellIn = 2.25f;
+    public static float LogLies(float outward) => outward + 90f;
+
     public const float LogOut = 2.6f, LogHalf = 1.1f, LogsTurn = 45f, BenchOut = 5.2f, PostOut = 6f, PostTurn = -60f, StakeTurn = 60f;
     public const float ShelterBack = 6.5f, ShelterHalfAcross = 2.2f, ShelterHalfAlong = 1.3f, TorchRackBack = 4.2f, GongOut = 5.5f, GongToSea = 1.5f;
     public const float MastBack = 1.5f, MastAside = 1.3f, RackBack = 3.5f, RackAside = 2.6f, RackLong = 3.4f, ShelfBack = 2.4f, ShelfAside = 3.2f, ShelfLong = 1.6f;
@@ -119,7 +121,7 @@ public sealed class HomeVillageSite
         for (int i = 0; i < 4; i++)
         {
             float a = f + LogsTurn + i * 90f;
-            list.Add(new HomePiece(HomePieceKind.Seat, "a log seat", middle + Compass(a) * LogOut, new Vector2(0.2f, LogHalf), a, 0.6f));
+            list.Add(new HomePiece(HomePieceKind.Seat, "a log seat", middle + Compass(a) * LogOut, new Vector2(0.2f, LogHalf), LogLies(a), 0.6f));
         }
         list.Add(new HomePiece(HomePieceKind.GamePost, "the game post", middle + Compass(f + PostTurn) * PostOut, new Vector2(0.5f, 0.1f), f, 1f));
         list.Add(new HomePiece(HomePieceKind.RaceStake, "the race stake", middle + Compass(f + StakeTurn) * PostOut, new Vector2(0.5f, 0.1f), f, 1f));

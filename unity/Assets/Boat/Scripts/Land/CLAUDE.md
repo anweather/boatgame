@@ -858,7 +858,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 ### Resting places (L16, `VillageLayout`, `Play/RestingPlaces`; GLOSSARY: resting place, passing time)
 
 - **The plan, built in the core** (`RestingPlacesTests`): `RestingPlaces.Of(seed)` lists, from the village's own recipe,
-  the four logs round the fire (two sitters each, facing the same way round: the logs lie like spokes, `LogAngle`,
+  the four logs round the fire (two sitters each, facing the fire: the logs lie across the way to it, `LogAngle`, `LogLies`,
   `LogOut` 2.6 m), the bench by the shelter (three, facing the fire), three beds in every hut (the sleeping mats,
   `BedAngle`, `BedMiddle`: lying, the head toward the wall, one each), the dock's edges every metre where the
   water or the beach is 0.4 m or more below (one each, clear of the tie posts) and the head's three edges (clear of
