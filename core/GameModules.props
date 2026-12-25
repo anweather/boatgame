@@ -135,6 +135,7 @@
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffs.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkin.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/BrokenSkinRim.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BusyGround.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CaveField.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CaveMesh.cs"                                 Module="landplan" />
