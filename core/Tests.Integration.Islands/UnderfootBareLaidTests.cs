@@ -35,7 +35,7 @@ public class UnderfootBareLaidTests
             var g = island.Of<GroundStep.Made>();
             var tris = (int[])g.tris.Clone();
             var at = eye - new Vector3(plan.centre.x, 0f, plan.centre.y);
-            var cells = UnderfootCells.Sort(island.verts, tris, g.bare.Among(island.verts, island.normals, island.colors));
+            var cells = UnderfootCells.Sort(island.verts, tris, UnderfootBare.Of(plan, GroundLookStep.Worked(plan, island.Of<GroundLookStep.Made>()).Any).Among(island.verts, island.normals, island.colors));
             var (all, near) = Within(at, island.verts, tris, cells);
             if (g.skin != null)
             {
@@ -61,11 +61,23 @@ public class UnderfootBareLaidTests
     }
 
     [Test]
-    public void TheLowSandAtHomeIsDrawnLight()
+    public void TheLowSandAtHomeIsDrawnLight([Values] bool withItsVillage)
     {
         PlanFacesFilled.Fill();
-        var home = new IslandWorld(new IslandOptions(homePlanted: true)).Home(1);
-        Assert.Less(NearShare(home, new Vector3(156.6f, 2.6f, 300.2f)), 0.2f, "looking down on the beach");
-        Assert.Less(NearShare(home, new Vector3(155.8f, 3f, 290.3f)), 0.2f, "walking along it");
+        var (works, ground, areas, fine, reach, stands, roofs, made) = (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn, IslandPlan.VillageRoofsOf, HomeVillageLaid.Made);
+        try
+        {
+            HomeVillageLaid.Made = withItsVillage;
+            HomeVillageLaid.Fill();
+            if (!withItsVillage) (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf) = (null, null, null);
+            var home = new IslandWorld(new IslandOptions(homePlanted: true)).Home(1);
+            float most = withItsVillage ? 0.45f : 0.2f;
+            Assert.Less(NearShare(home, new Vector3(156.6f, 2.6f, 300.2f)), most, "looking down on the beach");
+            Assert.Less(NearShare(home, new Vector3(155.8f, 3f, 290.3f)), most, "walking along it");
+        }
+        finally
+        {
+            (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn, IslandPlan.VillageRoofsOf, HomeVillageLaid.Made) = (works, ground, areas, fine, reach, stands, roofs, made);
+        }
     }
 }

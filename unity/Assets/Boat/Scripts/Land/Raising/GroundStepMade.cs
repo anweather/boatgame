@@ -17,7 +17,7 @@ public sealed partial class GroundStep : RaisingStep
         public List<LandLevels> squares;
         public FineGround skin;
         public UnderfootCells cells, skinCells;
-        public UnderfootBare bare;
+        internal UnderfootBare bare;
         public GroundPoints points { get; set; }
         internal Vector4[] skinLooks, skinOvers;
     }
