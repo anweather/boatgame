@@ -2,13 +2,14 @@
 
 Written by the curator on Thursday 24 December 2026, for the next session; brought up to date the same day at 17:45. **The pace, in the user's words at 17:35: "We don't need to full stop. We just need to go back to business as usual without extreme parallelism."** So the PC's builder and the Mac's builder work on, each down its own list, without asking before each piece; a cloud worker or two when a piece that needs no Unity is ready; no fleets. The allowance that began on 24 December has to last to about the 31st.
 
-## Running now (24 December, 17:45)
+## Running now (24 December, 19:45)
 
-- **PC, one builder without Unity:** section 2 on `batch/evening-2026-12-25`: the cliffs merged in, the rock baked anew, both red tests, the tools' seven, all plain tests. Its last commit's subject begins with READY.
+- **PC, one builder without Unity:** section 2 on `batch/evening-2026-12-25`: the cliffs are in, the rock is baked anew, the Door's three holes and the geode's pink lines are gone, both red tests green. **The pictures of the geode and the Door are judged: yes.** What is left is the whole plain gate; its last commit's subject begins with READY.
 - **Mac:** first fewer forms of each shader (`perf/fewer-shader-forms`), then the clouds that do not wait and the night views timed; when READY is there, the kept build, two players, times, golden pictures, and the round into `develop`.
-- **Cloud, one worker (brief 447):** the cities' finished branches joined into `stack/three-cities-in-the-game`; READY in the last subject.
-- **PC, Unity, next:** when both are there (31 GB of memory carry one heavy thing at a time), section 4: the cave's black first view.
-- Next to be joined, by one worker without Unity: section 3 from its second line on, in its order.
+- **Cloud, one worker (brief 448, started 19:43):** section 3 from its second line on, joined into `stack/after-the-evening`; READY in the last subject.
+- **The cities are joined: `stack/three-cities-in-the-game` 0c8fc5464, READY.** Its last message lists six things to look at first. Nothing of it was seen in Unity yet.
+- **PC, Unity, next, as soon as the PC's builder is through** (31 GB of memory carry one heavy thing at a time): section 4 from 0c8fc5464: the cave's black first view, then its other four faults, then the deep.
+- `look/1745-true-to-size` grew on the cities' branch: into the evening's line only by its own eleven commits, never by a merge.
 
 ## 0. Read first
 
