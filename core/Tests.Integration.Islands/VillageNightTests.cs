@@ -25,7 +25,7 @@ public class VillageNightTests
 
     static HomeVillageAlive Village(int day, DaySky sky = null)
     {
-        var made = HomeVillageAlive.Of(IslandPlan.Home(1), rows, frames, day, sky);
+        var made = HomeVillageAlive.Of(IslandPlan.MakeHome(1), rows, frames, day, sky);
         made.NightLaid();
         return made;
     }

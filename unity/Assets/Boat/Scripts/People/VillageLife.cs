@@ -78,7 +78,7 @@ public struct LiveNow
     public Quaternion tipped;
     public Vector2 bends;
 
-    public readonly bool Abed => seen && !walks && stay is { Walks: false } && stay.post.abed;
+    public readonly bool Abed => seen && !walks && stay != null && !stay.Walks && stay.post.abed;
 
     public readonly bool Tipped => tipped.x != 0f || tipped.y != 0f || tipped.z != 0f || tipped.w != 0f;
 
