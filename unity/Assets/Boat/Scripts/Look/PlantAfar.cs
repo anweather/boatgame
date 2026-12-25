@@ -76,7 +76,14 @@ public static class PlantAfar
     {
         Vector3 lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue;
         for (int i = first; i < verts.Count; i++) (lo, hi) = (Vector3.Min(lo, verts[i]), Vector3.Max(hi, verts[i]));
-        static float Back(float lo, float hi, float low, float high) => hi - lo > high - low ? (low + high - lo - hi) * 0.5f : Mathf.Max(0f, low - lo) - Mathf.Max(0f, hi - high);
+        float over = Mathf.Max(1f, Mathf.Max((hi.x - lo.x) / Mathf.Max(high.x - low.x, 1e-4f), Mathf.Max((hi.y - lo.y) / Mathf.Max(high.y - low.y, 1e-4f), (hi.z - lo.z) / Mathf.Max(high.z - low.z, 1e-4f))));
+        if (over > 1f)
+        {
+            var middle = (lo + hi) * 0.5f;
+            for (int i = first; i < verts.Count; i++) verts[i] = middle + (verts[i] - middle) / over;
+            (lo, hi) = (middle + (lo - middle) / over, middle + (hi - middle) / over);
+        }
+        static float Back(float lo, float hi, float low, float high) => Mathf.Max(0f, low - lo) - Mathf.Max(0f, hi - high);
         var back = new Vector3(Back(lo.x, hi.x, low.x, high.x), Back(lo.y, hi.y, low.y, high.y), Back(lo.z, hi.z, low.z, high.z));
         for (int i = first; i < verts.Count; i++) verts[i] += back;
     }

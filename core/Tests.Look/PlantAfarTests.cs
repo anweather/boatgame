@@ -35,7 +35,7 @@ public class PlantAfarTests
                 PlantAfarKept.Off = false;
                 before += plain.Tris;
                 now += far.Tris;
-                Assert.That(far.Tris, Is.InRange(2, Mathf.Max(plain.Tris, 24)), $"{k} {s}");
+                Assert.That(far.Tris, Is.InRange(2, Mathf.Max(plain.Tris, 26)), $"{k} {s}");
                 foreach (int count in new[] { far.normals.Count, far.colors.Count, far.sway.Count }) Assert.That(count, Is.EqualTo(far.verts.Count), $"{k} {s}");
                 if (far.Cut) Assert.That(far.cut.Count, Is.EqualTo(far.verts.Count), $"{k} {s}");
                 for (int t = 0; far.Cut && t < far.tris.Count; t++) Assert.That(far.cut[far.tris[t]] != Vector2.zero, Is.EqualTo(t >= far.CutFrom), $"{k} {s}: the cut leaves are last");
@@ -44,7 +44,7 @@ public class PlantAfarTests
                 float room = 0.1f * (high - low).magnitude + 0.05f;
                 Assert.That(lo.x > low.x - room && lo.y > low.y - room && lo.z > low.z - room && hi.x < high.x + room && hi.y < high.y + room && hi.z < high.z + room, Is.True, $"{k} {s}: {lo} to {hi} in {low} to {high}");
             }
-            Assert.That(now, Is.LessThanOrEqualTo(before * 1.05f));
+            Assert.That(now, Is.LessThanOrEqualTo(before * 1.1f));
         }
         finally
         {

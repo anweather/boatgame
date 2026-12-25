@@ -9,7 +9,7 @@ using UnityEngine;
 public static class Levels
 {
     const float Dots = 935f;
-    const int Sides = 6;
+    const int Sides = 9;
 
     public sealed class Form
     {
@@ -125,7 +125,7 @@ public static class Levels
         return (lo, hi);
     }
 
-    static (float turn, float down) Way(int k) => k < Sides ? (k * Mathf.PI / 3f + 0.2f, 0.12f) : (k * 2.1f, k == Sides ? 0.8f : 1.35f);
+    static (float turn, float down) Way(int k) => k < Sides ? (k * 2f * Mathf.PI / Sides + 0.2f, 0.12f) : (k * 2.1f, k == Sides ? 0.8f : 1.35f);
 
     public static void Weigh(Form f)
     {
@@ -190,23 +190,27 @@ public static class Levels
 
         public (float off, float cover, float outline, float colour, Vector3 mend) Of(ForestShapes.Shape shape)
         {
-            float cover = 0f, both = 0f, either = 0f;
+            float cover = 0f, both = 0f, either = 0f, worst = 1f;
             var seen = Vector3.zero;
             for (int k = 0; k < whole.Length; k++)
             {
+                float bothHere = 0f, eitherHere = 0f;
                 var y = Draw(shape, form.size, form.sheet, Way(k).turn, Way(k).down, per, lo, hi);
                 for (int i = 0; i < y.dots.Length; i++)
                 {
                     Vector4 p = whole[k].dots[i], q = y.dots[i];
                     cover += q.w;
-                    both += Mathf.Min(p.w, q.w);
-                    either += Mathf.Max(p.w, q.w);
+                    bothHere += Mathf.Min(p.w, q.w);
+                    eitherHere += Mathf.Max(p.w, q.w);
                     seen += new Vector3(q.x, q.y, q.z);
                 }
+                both += bothHere;
+                either += eitherHere;
+                worst = Mathf.Min(worst, bothHere / Mathf.Max(eitherHere, 1e-4f));
             }
             seen /= Mathf.Max(cover, 1e-4f);
             float outline = both / either, colour = (Seen(mean) - Seen(seen)).magnitude * 255f;
-            return (1f - outline + colour / 60f + 0.35f * Mathf.Abs(cover / covered - 1f), cover / covered, outline, colour, new Vector3(mean.x / Mathf.Max(seen.x, 1e-5f), mean.y / Mathf.Max(seen.y, 1e-5f), mean.z / Mathf.Max(seen.z, 1e-5f)));
+            return (1f - 0.5f * (outline + worst) + colour / 60f + 0.35f * Mathf.Abs(cover / covered - 1f), cover / covered, outline, colour, new Vector3(mean.x / Mathf.Max(seen.x, 1e-5f), mean.y / Mathf.Max(seen.y, 1e-5f), mean.z / Mathf.Max(seen.z, 1e-5f)));
         }
     }
 

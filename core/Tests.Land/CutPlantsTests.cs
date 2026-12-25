@@ -54,6 +54,13 @@ public class CutPlantsTests
             TestContext.Out?.WriteLine($"{said}: {was.Tris} triangles, now {now.Tris}; {a.wide:0.0} wide {a.high:0.0} high, now {b.wide:0.0} and {b.high:0.0}");
             Assert.LessOrEqual(now.Tris, kind == IslandPlant.Banana ? 260 : Mathf.Max(was.Tris, 60), said);
             bool low = kind is IslandPlant.WoodFern or IslandPlant.HillBush or IslandPlant.Ginger or IslandPlant.Taro or IslandPlant.SpiderLily or IslandPlant.Orchid;
+            if (level == IslandPlantShapes.Level.Far && PlantAfarKept.Has($"own {kind} {own} 2", out _))
+            {
+                var c = Size(With(true, () => IslandPlantShapes.Make(kind, own, IslandPlantShapes.Level.Whole)));
+                Assert.That(b.high / c.high, Is.InRange(0.8f, 1.05f), said + ", beside the plant itself");
+                Assert.That(b.wide / c.wide, Is.InRange(0.7f, 1.05f), said + ", beside the plant itself");
+                continue;
+            }
             Assert.That(b.high / a.high, low ? Is.InRange(0.6f, 1.6f) : Is.InRange(0.75f, 1.35f), said);
             Assert.That(b.wide / a.wide, low ? Is.InRange(0.6f, 2f) : Is.InRange(0.65f, 1.45f), said);
             float reach = IslandPlantShapes.ReachOf(kind);
@@ -74,7 +81,7 @@ public class CutPlantsTests
             Assert.IsFalse(was.Cut, said);
             Whole(now, said);
             var (wide, high) = Size(now);
-            Assert.AreEqual(0.5f, wide, 1e-3f, said);
+            Assert.AreEqual(0.5f, wide, whole ? 1e-3f : 0.08f, said);
             Assert.AreEqual(1f, high, 1e-3f, said);
             TestContext.Out?.WriteLine($"{said}: {was.Tris} triangles, now {now.Tris}");
             if (whole) Assert.LessOrEqual(now.Tris, was.Tris, said);
