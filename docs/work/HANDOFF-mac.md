@@ -31,8 +31,8 @@ horizon are over their limits on the Mac and not on the known list, which waits 
 
 ## Open, and not begun
 
-- **The dock by night (48 to 60 ms), the deck and the village by night are slower at full size** since the sky's jobs go by the newer compiler; at two thirds they are not. The machine was not
-  quite quiet when it was measured. Time it again first; if it holds, try CloudTrace alone by the newer compiler, the two others by the older.
+- **The dock, the deck and the village by night: timed again, no change** (quiet, four starts each): with CloudTrace by the newer compiler 8, 20 and 14 in the hundred slower, a storm near 18 quicker; the two
+  other jobs make no difference, so no split of the three helps (`unity/docs/shader-compilers.md`). Not tried: CloudTrace in both forms, the game taking the newer one when a storm is near.
 - **The clouds that do not wait: closed** (24 December, by the newer compiler): fair sea 10, storm near 7 and sunset 6 in the hundred quicker, a storm seen whole 7 to 13 slower; `docs/research/sky-cost/clouds-that-do-not-wait.md`.
 - **Fewer forms of each shader: done** (perf/fewer-shader-forms, merged into the evening's round): 3254 forms asked for became 2192 on develop, before the round's own cuts; `unity/docs/shader-compilers.md`.
 - **A first draw stands still:** both games stood 4 seconds when home came near for the first time on a new build (#1326). The evening's `unity/docs/first-met.md` is about this: see whether it cures it.
