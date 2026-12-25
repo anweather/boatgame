@@ -44,6 +44,10 @@ public partial class Sailor
         return pose == Rest.Pose.Lying && SailorSums.InBed(VillagePlaces, feet, pose);
     }
 
+    public SleepingEyes Eyes { get; } = new();
+
+    void Sleeps(float dt) => Eyes.Step(boat == null && !Knocked.Down && InBed(at, Pose), GameClock.Speed > 1f, dt);
+
     void StandUp() => OwnRest.StandsUp(Numbers, own);
 
     public const float WakesLooking = -30f;

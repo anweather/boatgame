@@ -199,6 +199,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the lying pose taken and left, not yet a tumble of their own. Two players: `make/net.mjs <folder> 110 local knock`
   (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 8 s, the hands empty while down, a film); ashore:
   `make/net.mjs <folder> 110 local knockashore` (#1356).
+- **Asleep in a bed** (`SleepingEyes`, pure; `SleepingEyesTests`): the lids close in about 3 s, the sound goes soft and dull (`HelmHud.Hush`) and the light through the lids follows the hour (`WashUp.Draw`); getting up opens them, or the passing time stopping. A bed one of a place's people is in is not taken (`World/Sleepers`).
 - **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; in play by
   `Hurrying` on the host, when no passage is hurried: it counts the players resting, those lying on a bed
   (`Sailor.InBed`, by where each lies against the village's beds, so nothing new is sent) and those aboard a boat not

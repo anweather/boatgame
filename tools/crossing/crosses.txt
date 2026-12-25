@@ -595,6 +595,7 @@ Play/SitAsked.cs
 Play/SitTogether.cs
 Play/SitWords.cs
 Play/SittingAsks.cs
+Play/SleepingEyes.cs
 Play/StormOnFoot.cs
 Play/ThirdPerson.cs
 Play/TownStride.cs

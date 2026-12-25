@@ -488,6 +488,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         Shock.Step(GameClock.Step);
         OutInTheStorm(GameClock.Step);
         intent = KnockedGate(intent);
+        Sleeps(GameClock.Step);
         BoostPulled = intent.boost;
         BrakePulled = intent.brake;
         var move = Vector2.ClampMagnitude(intent.move, 1f);

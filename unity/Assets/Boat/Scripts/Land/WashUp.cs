@@ -191,8 +191,9 @@ public class WashUp : MonoBehaviour
         return true;
     }
 
-    public void Draw(float eyesShut)
+    public void Draw(float eyesShut, float asleep, Color lids)
     {
+        Lids(asleep, lids);
         float sign = Mathf.Max(Washing ? (CameToTime >= LostAtTime ? Dark : 1f) : Sign, Mathf.Clamp01(eyesShut * EdgesFirst)), dark = Mathf.Max(Dark, eyesShut);
         if (sign <= 0f && dark <= 0f) return;
         edges ??= Edges(64);
@@ -206,6 +207,18 @@ public class WashUp : MonoBehaviour
             GUI.color = new Color(0f, 0f, 0f, dark);
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
         }
+        GUI.color = Color.white;
+    }
+
+    void Lids(float shut, Color colour)
+    {
+        if (shut <= 0f) return;
+        edges ??= Edges(64);
+        var whole = new Rect(0, 0, Screen.width, Screen.height);
+        GUI.color = new Color(0f, 0f, 0f, Mathf.Clamp01(shut * EdgesFirst) * (1f - shut));
+        GUI.DrawTexture(whole, edges);
+        GUI.color = new Color(colour.r, colour.g, colour.b, shut);
+        GUI.DrawTexture(whole, Texture2D.whiteTexture);
         GUI.color = Color.white;
     }
 
