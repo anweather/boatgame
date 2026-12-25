@@ -1689,6 +1689,8 @@
     <GameModuleFile Include="$(Game)Look/PalmCut.cs"                                      Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantAfar.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantAfarKept.cs"                                Module="look" />
+    <GameModuleFile Include="$(Game)Look/PlantAfarPieces.cs"                              Module="look" />
+    <GameModuleFile Include="$(Game)Look/PlantAfarWood.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantBrush.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantBrushTurned.cs"                             Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantKit.cs"                                     Module="look" />

@@ -227,6 +227,7 @@ public static class Levels
     static (PlantAfar.Recipe recipe, float off, ForestShapes.Shape shape) Fitted(Form f, Views views)
     {
         (PlantAfar.Recipe, float off, ForestShapes.Shape) best = (default, float.MaxValue, null);
+        float before = f.name.StartsWith("plant") ? float.MaxValue : Scene.AreaOf(f.shape);
         int most = Budget(f), least = f.next == null ? 0 : Budget(f.next);
         var tried = new List<(int leaves, int limbs)>();
         foreach (int limbs in f.to >= 1400f ? new[] { PlantAfar.PlainWood, 0, 3, 7, PlantAfar.Straight, PlantAfar.Straight + 3, PlantAfar.Straight + 4 } : new[] { PlantAfar.PlainWood, 0, 3, 7 })
@@ -245,6 +246,7 @@ public static class Levels
                 if (made.Tris == 0 || made.Tris < least || made.Tris > most) return;
                 var got = views.Of(made);
                 if (limbs == PlantAfar.PlainWood) got.off += OldTrunk;
+                got.off += Paid * Mathf.Max(0f, Scene.AreaOf(made) / before - 1f);
                 if (got.off < best.off) best = (recipe, got.off, made);
                 mend = new Color(R(mend.r * got.mend.x), R(mend.g * got.mend.y), R(mend.b * got.mend.z));
             }
@@ -259,7 +261,7 @@ public static class Levels
     }
 
     const float Better = 0.88f;
-    const float OldTrunk = 0.08f;
+    const float OldTrunk = 0.08f, Paid = 0.35f;
     const int PlantTris = 40;
 
     static void Fit(string file, List<Form> all)
@@ -345,7 +347,7 @@ public static class Levels
     public static void Said(string[] args)
     {
         CutLeaves.On = !args.Contains("--plain");
-        PlantAfarKept.Off = args.Contains("--fit") || args.Contains("--was");
+        TreeLevels.Off = args.Contains("--fit") || args.Contains("--was");
         int at = Array.IndexOf(args, "--only"), part = Array.IndexOf(args, "--part");
         var all = All(at < 0 ? null : args[at + 1].Split(','));
         if (part > 0)

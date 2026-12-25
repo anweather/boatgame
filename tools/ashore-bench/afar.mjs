@@ -22,8 +22,10 @@ for (const leaves of ['plain', 'cut'])
     lines.push(...readFileSync(`${name}.txt`, 'utf8').split('\n').filter(Boolean));
     console.log(`${leaves}, part ${part + 1} of ${Parts}: ${said.split('\n').filter((l) => l && !l.startsWith('#')).length} forms made anew`);
   }
+const Across = 4;
+const rows = (all) => all.map((l, k) => (k % Across === 0 ? '        ' : ' ') + l + (k % Across === Across - 1 || k === all.length - 1 ? '\n' : '')).join('');
 const text = readFileSync(kept, 'utf8'), from = text.indexOf('new()\n    {\n') + 'new()\n    {\n'.length;
 const till = text.indexOf('    };', from);
-if (only) lines.push(...text.slice(from, till).split('\n').filter((l) => l && !only.split(',').some((o) => l.trim().slice(2).startsWith(o + ' '))));
-writeFileSync(kept, text.slice(0, from) + [...new Set(lines)].sort().join('\n') + '\n' + text.slice(till));
+if (only) lines.push(...text.slice(from, till).split(/(?<=\)|default),\s+/).map((l) => l.trim()).filter(Boolean).map((l) => (l.endsWith(',') ? l : `${l},`)).filter((l) => !only.split(',').some((o) => l.trim().slice(2).startsWith(o + ' '))));
+writeFileSync(kept, text.slice(0, from) + rows([...new Set(lines.map((l) => l.trim()))].sort()) + text.slice(till));
 console.log(`${lines.length} forms kept in ${kept}`);

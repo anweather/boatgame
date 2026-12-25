@@ -95,9 +95,9 @@ public class WindCushionTests
         int Triangles(bool on)
         {
             TrueSize.On = on;
-            PlantAfarKept.Off = true;
+            TreeLevels.Off = true;
             try { return ForestTrees.Place(new IslandWorld().Forest(1)).Sum(t => (t.roofed ? ForestShapes.Roofed(t.kind, false) : ForestShapes.Of(t.kind, false)).tris.Count / 3); }
-            finally { PlantAfarKept.Off = false; }
+            finally { TreeLevels.Off = false; }
         }
         int before = Triangles(false), now = Triangles(true);
         TestContext.Out.WriteLine($"{before} triangles before, {now} with the roof");

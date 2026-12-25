@@ -50,21 +50,29 @@ public sealed partial class PlantStand
     };
 
     static ForestShapes.Shape gloryClosedShape;
-    static ForestShapes.Shape[] shapes, afar;
+    static ForestShapes.Shape[] shapes;
     static readonly object shaping = new();
     static readonly string[] Names = { "Vine", "Sea grass", "Driftwood", "Weed", "Shells", "Bush", "Flowering bush", "Screwpine", "Fern", "Thicket", "Fallen palm", "Rotten palm" };
+
+    static ForestShapes.Shape[] WithAfar(ForestShapes.Shape[] near)
+    {
+        var all = new ForestShapes.Shape[Kinds * 2];
+        near.CopyTo(all, 0);
+        for (int k = 0; k < Kinds; k++)
+            if (SeenAfar((Kind)k)) all[Kinds + k] = Afar((Kind)k, near[k]);
+        return all;
+    }
 
     public static void Prepare()
     {
         lock (shaping)
         {
-            shapes ??= new[]
+            shapes ??= WithAfar(new[]
             {
                 CutLeaves.On ? IslandPlantShapes.CutGlory(true) : ShoreShapes.Make(FloraKind.MorningGlory, 0, true), CutLeaves.On ? IslandPlantShapes.CutSeaTuft() : PlantShapes.SeaGrass(), DriftwoodShape.Make(), CutLeaves.On ? IslandPlantShapes.CutWeed() : PlantShapes.Weed(), PlantShapes.Shells(),
                 PlantShapes.Bush(false), PlantShapes.Bush(true), PlantShapes.Screwpine(), PlantShapes.Fern(), PlantShapes.Thicket(),
                 PlantShapes.FallenPalm(false), PlantShapes.FallenPalm(true),
-            };
-            afar ??= System.Array.ConvertAll((Kind[])System.Enum.GetValues(typeof(Kind)), k => SeenAfar(k) ? Afar(k, shapes[(int)k]) : null);
+            });
             gloryClosedShape ??= CutLeaves.On ? IslandPlantShapes.CutGlory(false) : ShoreShapes.GloryClosed();
         }
     }

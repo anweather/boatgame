@@ -30,9 +30,9 @@ public class PlantAfarTests
             {
                 var whole = IslandPlantShapes.Make(k, s, IslandPlantShapes.Level.Whole);
                 var far = IslandPlantShapes.Make(k, s, IslandPlantShapes.Level.Far);
-                PlantAfarKept.Off = true;
+                TreeLevels.Off = true;
                 var plain = IslandPlantShapes.Make(k, s, IslandPlantShapes.Level.Far);
-                PlantAfarKept.Off = false;
+                TreeLevels.Off = false;
                 before += plain.Tris;
                 now += far.Tris;
                 Assert.That(far.Tris, Is.InRange(2, Mathf.Max(plain.Tris, 26)), $"{k} {s}");
@@ -49,7 +49,7 @@ public class PlantAfarTests
         finally
         {
             CutLeaves.On = was;
-            PlantAfarKept.Off = false;
+            TreeLevels.Off = false;
         }
     }
 

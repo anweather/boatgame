@@ -232,6 +232,7 @@ public static class Scene
             float cos = Mathf.Cos(half);
             var drawn = new List<string>();
             var triangles = new float[3];
+            float dots = 0f, each = 1080f / (2f * Mathf.Tan(view.fov * 0.5f * Mathf.Deg2Rad));
             var byKind = new Dictionary<string, float[]>();
             for (int s = 0; s < stands.Count; s++)
             {
@@ -260,6 +261,7 @@ public static class Scene
                     lists[l].Add(place);
                     int band = away < 30f ? 0 : away < 300f ? 1 : 2;
                     triangles[band] += stand.levels[l].shape.Tris;
+                    if (away > 1f) dots += 0.5f * AreaOf(stand.levels[l].shape) * big / size * big / size * each * each / (away * away);
                     string kindOf = stand.name.Split(' ')[0];
                     if (!byKind.TryGetValue(kindOf, out var sums)) byKind[kindOf] = sums = new float[3];
                     sums[band] += stand.levels[l].shape.Tris;
@@ -284,7 +286,7 @@ public static class Scene
             Bytes.Write(Path.Combine(folder, id + "-grass-tris.bin"), patch.tris);
             int sea = Sea(folder, id, plan, eye);
             int ashore = animals?.Write(folder, id, eye, at) ?? 0;
-            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(far ? "true" : "false")},\"bare\":{(bare ? "true" : "false")},\"left\":{left.ToString("0.000", Inv)},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"gorge\":{gorge?.Before(eye) ?? "[]"},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"drawn\":[{string.Join(",", drawn)}]}}");
+            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(far ? "true" : "false")},\"bare\":{(bare ? "true" : "false")},\"left\":{left.ToString("0.000", Inv)},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"gorge\":{gorge?.Before(eye) ?? "[]"},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"draws\":{drawn.Count},\"dots\":{dots.ToString("0", Inv)},\"drawn\":[{string.Join(",", drawn)}]}}");
         }
         if (farAsked) FarScene.Write(folder, plan, seed);
         if (film != null)
@@ -315,6 +317,16 @@ public static class Scene
         if (Fall != null) Field("fall", Fall);
         Field("eyes", "[" + string.Join(",", seen) + "]");
         File.WriteAllText(Path.Combine(folder, "scene.json"), json.Append('}').ToString());
+    }
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<ForestShapes.Shape, float> areas = new();
+
+    public static float AreaOf(ForestShapes.Shape s)
+    {
+        if (areas.TryGetValue(s, out float known)) return known;
+        float area = 0f;
+        for (int t = 0; t < s.tris.Count; t += 3) area += Vector3.Cross(s.verts[s.tris[t + 1]] - s.verts[s.tris[t]], s.verts[s.tris[t + 2]] - s.verts[s.tris[t]]).magnitude * 0.5f;
+        return areas[s] = area;
     }
 
     const float Feet = 0.55f;

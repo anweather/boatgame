@@ -71,13 +71,13 @@ public sealed partial class PlantStand
     public static System.Collections.IEnumerable ShapesInParts(double msAFrame)
     {
         Prepare();
-        if (meshes == null || meshes.Length != shapes.Length * 2) meshes = new Mesh[shapes.Length * 2];
+        if (meshes == null || meshes.Length != shapes.Length) meshes = new Mesh[shapes.Length];
         long from = GameClock.Ticks;
         double most = msAFrame * GameClock.TicksASecond / 1000.0;
-        for (int k = 0; k < shapes.Length; k++)
+        for (int k = 0; k < Kinds; k++)
         {
             if (meshes[k] != null) continue;
-            if (afar[k] != null) meshes[Kinds + k] = Make(afar[k], Names[k] + ", plain");
+            if (shapes[Kinds + k] != null) meshes[Kinds + k] = Make(shapes[Kinds + k], Names[k] + ", plain");
             meshes[k] = Make(shapes[k], Names[k]);
             if (GameClock.Ticks - from >= most)
             {
@@ -150,7 +150,7 @@ public sealed partial class PlantStand
                 if (!seen[i]) continue;
                 for (int k = 0; k < Kinds; k++)
                 {
-                    if (afar[k] == null)
+                    if (shapes[Kinds + k] == null)
                     {
                         TreeLevels.Add(near[k], patches[i].kinds[k], TreeLevels.Form.Whole, Small((Kind)k) ? low[i] : high[i], 1f);
                         continue;
@@ -198,7 +198,7 @@ public sealed partial class PlantStand
         var shadows = slot != kind || !shades[kind] || Shadowless((Kind)kind) ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
         var rp = new RenderParams(StandInFades.Of(material, fades[slot])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
         bool closed = slot == (int)Kind.Vine && !ShoreShapes.GloryOpen(Hour);
-        CutLeavesStood.Draw("plants", rp, closed ? gloryClosed : meshes[slot], closed ? gloryClosedShape : slot == kind ? shapes[kind] : afar[kind], list.Count);
+        CutLeavesStood.Draw("plants", rp, closed ? gloryClosed : meshes[slot], closed ? gloryClosedShape : shapes[slot], list.Count);
     }
 
     public void Release()

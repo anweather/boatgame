@@ -10,9 +10,9 @@ public class TrueCrownsTests
     [TestCaseSource(nameof(Fine))]
     public void AsTallForNoMoreTriangles(ForestTrees.Kind kind)
     {
-        PlantAfarKept.Off = true;
+        TreeLevels.Off = true;
         ForestShapes.Shape was = ForestShapes.Of(kind, false), now = ForestShapes.FineCrown(kind);
-        PlantAfarKept.Off = false;
+        TreeLevels.Off = false;
         TestContext.Out.WriteLine($"{kind}: {was.Tris} triangles before, {now.Tris} now; {was.verts.Count} points before, {now.verts.Count} now; half as wide as {was.verts.Max(v => new Vector2(v.x, v.z).magnitude):0.0} m before, {now.verts.Max(v => new Vector2(v.x, v.z).magnitude):0.0} now; near {ForestShapes.Of(kind, true).verts.Max(v => new Vector2(v.x, v.z).magnitude):0.0}");
         Assert.LessOrEqual(now.Tris, was.Tris);
         Assert.AreEqual(ForestShapes.HeightOf(kind), now.verts.Max(v => v.y), 0.01f);

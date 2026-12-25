@@ -31,6 +31,8 @@ public static class TreeLevels
 
     public static float Of(float share, int lot) => Mathf.Clamp01(share * Lots - lot);
 
+    static readonly Vector2[] bands = new Vector2[Lots];
+
     static bool Settled(float share) => share <= 0f || share >= 1f;
 
     public enum Form { Whole, Plain, Distant }
@@ -45,7 +47,6 @@ public static class TreeLevels
             if (Drawn(Band(form, shown, whole, distant))) into.AddRange(places);
             return;
         }
-        System.Span<Vector2> bands = stackalloc Vector2[Lots];
         for (int lot = 0; lot < Lots; lot++) bands[lot] = Band(form, Of(shown, lot), Of(whole, lot), 1f - Of(1f - distant, lot));
         foreach (var place in places)
         {
