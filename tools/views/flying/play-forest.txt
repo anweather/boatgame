@@ -1,0 +1,19 @@
+# The middle of the film, played by a gamepad: the forest island, begun two km short of it (the game makes it in some twenty seconds, longer than the flight there at full pace).
+hour 10.2
+pad third off
+fly on
+at 560,20,-5580
+pad glance 90 0
+wait 45
+pad record forest 38
+trace on forest
+wait 1
+pad stick 0 1
+wait 0.4
+pad press LeftStick
+pad way the-forest.way
+pad stick 0 0
+pad glance 150 -4 60
+wait 8
+trace off
+wait 10

@@ -1,10 +1,10 @@
-# The first part of the film, played by a gamepad (HomeTried, PlayedPad): at the raft's tiller out from home's dock, up into flight, the clouds, under the sea, the forest island and the atoll.
+# The first part of the film, played by a gamepad (HomeTried, PlayedPad): at the raft's tiller out from home's dock, up into flight, over the village and the mountain, the clouds, and under the sea at home's coral.
 hour 9
 pad third off
 pad tiller 178 318 88
 pad aboard 8 3
 wait 4
-pad record home 175
+pad record home 122
 trace on home
 wait 2
 pad course 80
@@ -13,35 +13,38 @@ wait 7
 pad aboard 158 0 45
 wait 7
 pad third on
-pad aboard 150 6 45
-wait 3
-pad aboard 20 8 40
-wait 7
+pad aboard 125 5 45
+wait 4
+pad aboard 25 9 30
+wait 6
 pad third off
 pad course free
+pad aboard 212 -3 80
+wait 2.6
 say OFF INTO FLIGHT
 pad press LeftStick+RightStick
 wait 0.3
 pad press LeftStick
 pad way home-and-up.way
 say INTO THE SEA
-pad glance 180 30
+pad glance 205 25
 pad press LeftStick+RightStick
 pad stick 0 1
-wait 3
-pad glance 170 38 40
-wait 3
-pad glance 150 -4 40
-wait 6
-pad glance 205 -45 45
+wait 1.6
+pad press LeftStick
+wait 1.4
+pad glance 215 3 30
 wait 4
+pad glance 250 6 30
+wait 4
+pad glance 300 -40 40
+wait 3
 say OUT OF THE SEA
 pad press LeftStick+RightStick
 wait 0.2
 pad press LeftStick
-pad way the-forest-and-the-atoll.way
-pad glance 250 8 30
-pad stick 0 0
-wait 2
+pad stick 0 1
+pad glance 250 -12 40
+wait 5
 trace off
-wait 60
+wait 45
