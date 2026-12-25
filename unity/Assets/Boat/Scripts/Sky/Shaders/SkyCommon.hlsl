@@ -1033,6 +1033,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
 #ifdef SKY_MOUNTAIN
     if (UnderTheHorizon(d) && !CloudsSeenBeneath()) return float4(0, 0, 0, 1);
     WithinBelt = EyeWithinBelt();
+    WithinLit = 0.0;
+    [branch] if (WithinBelt > 0.0) WithinLit = LitWithin(d, sun, SunAt(_WorldSpaceCameraPos.y, sun));
 #else
     if (UnderTheHorizon(d) && !SeaOfCloudSeen()) return float4(0, 0, 0, 1);
 #endif
@@ -1371,7 +1373,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 rimHere = 0.0;
             }
 #ifdef SKY_MOUNTAIN
-            [branch] if (WithinBelt > 0.0) l = lerp(l, LitWithin(p, d, sun, sunAtIt), WithinBelt);
+            l = lerp(l, WithinLit, WithinBelt);
 #endif
             lit = _CloudFluff > 0.0;
             lightLast = l;
@@ -1392,7 +1394,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     [branch] if (WithinBelt > 0.0)
     {
         float gone = transmit * WithinBelt * smoothstep(WithinSees, WithinGone, solid);
-        light += gone * LitWithin(camera + d * WithinGone, d, sun, SunAt(camera.y, sun));
+        light += gone * WithinLit;
         weighted += gone * WithinGone;
         high += gone * camera.y;
         weight += gone;

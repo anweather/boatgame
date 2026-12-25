@@ -38,6 +38,7 @@ Shader "Boat/Sky"
             #include "SkyCommon.hlsl"
             #include "StarField.hlsl"
             #include "SkyOver.hlsl"
+            #include "InTheGrey.hlsl"
 
             TEXTURE2D(_CloudsTex); SAMPLER(sampler_CloudsTex);
             TEXTURE2D(_CloudRaysTex); SAMPLER(sampler_CloudRaysTex);
@@ -233,6 +234,8 @@ Shader "Boat/Sky"
                 [branch] if (c.a > 0.0) night = Night(d, a.air, 1.0, c.a);
                 [branch] if (a.near > 0.0) curtains = RainCurtains(d);
                 half3 seen = SkySeen(a, d, sun, night, c, bands, haze, curtains);
+                float within = EyeWithinBelt();
+                [branch] if (within > 0.0) seen = (half3)lerp(seen, c.rgb, within * (1.0 - c.a));
                 [branch] if (_FogDrifts * _AirAloft.x > 0.0) seen = lerp(haze, seen, SkyThroughFog(d.y));
                 return half4(seen, 1.0);
             }

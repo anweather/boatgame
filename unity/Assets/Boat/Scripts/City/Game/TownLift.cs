@@ -19,6 +19,8 @@ public sealed class TownLift : MonoBehaviour
 
     public bool Rides => gone < PlaceLift.Lasts;
 
+    public bool Bears(Vector3 at) => Rides && lift.Holds(at - basket.position);
+
     public sealed class Shapes
     {
         public PlaceLift lift;

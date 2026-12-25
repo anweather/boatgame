@@ -9,7 +9,7 @@ public sealed class WayUpInPlay : MonoBehaviour
 {
     public const string Flag = "-the-way-up";
     public const int Rows = 156;
-    public const float LaysMs = 2.5f, HurriesMs = 14f, LaidFrom = 520f, StairFrom = 260f, Goes = 1.35f, LitEvery = 0.12f, LooksEvery = 0.25f, AirEvery = 0.2f, Under = 1.2f, DeepUnder = 60f;
+    public const float LaysMs = 2.5f, HurriesMs = 14f, LaidFrom = 520f, StairFrom = 260f, Goes = 1.35f, LitEvery = 0.12f, LooksEvery = 0.25f, AirEvery = 0.2f, Under = 1.2f, DeepUnder = 60f, OverItsGround = 25f, UnderItsGround = 5f;
 
     public static bool On => TownInWorld.Asked == PeakHanging.Key && CommandLine.Has(Flag);
 
@@ -122,7 +122,9 @@ public sealed class WayUpInPlay : MonoBehaviour
         {
             if (s.laid == null || s.Town is not { } town) continue;
             var from = at - s.root.position;
-            if (town.land.Within(from.x, from.z) > 0f) return s;
+            if (town.land.Within(from.x, from.z) <= 0f) continue;
+            float over = from.y - town.land.Height(from.x, from.z);
+            if (over > -UnderItsGround && over < OverItsGround) return s;
         }
         return null;
     }

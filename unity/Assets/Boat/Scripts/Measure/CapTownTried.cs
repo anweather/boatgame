@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// A scripted player in the town in the caps, with -hollow in the city in the cave, or in any kept town (-town <place>, the city above the clouds) (-cap-town-try <file>): once the town is laid it does what the file says, a line at a time, in the town's own metres (at, go, run, look, gaze, watch <x y z seconds>, glide <how fast the eyes turn, for a film>, sound <name> <seconds, what one hears as a wav>, keys, turn, jump, wander, hour, wait, shot, fps, say; casts off <part of a name>, casts on, casters, bias <of the sun's shade>), and writes beside it what came of each: reached or stuck and where (it is then set down where it was going), the frame's time, and the pictures; then it leaves the game. tools/measure/city/cap-town-try.mjs writes such files and reads the answers.
+// A scripted player in the town in the caps, with -hollow in the city in the cave, or in any kept town (-town <place>, the city above the clouds) (-cap-town-try <file>): once the town is laid it does what the file says, a line at a time, in the town's own metres (at, go, run, look, gaze, watch <x y z seconds>, glide <how fast the eyes turn, for a film>, sound <name> <seconds, what one hears as a wav>, rate <frames a second at most>, keys, turn, jump, wander, hour, wait, shot, fps, say; casts off <part of a name>, casts on, casters, bias <of the sun's shade>), and writes beside it what came of each: reached or stuck and where (it is then set down where it was going), the frame's time, and the pictures; then it leaves the game. tools/measure/city/cap-town-try.mjs writes such files and reads the answers.
 public sealed class CapTownTried : MonoBehaviour
 {
     public const string Flag = "-cap-town-try";
@@ -30,6 +30,8 @@ public sealed class CapTownTried : MonoBehaviour
     }
 
     static Vector3 Corner => HollowInWorld.On ? HollowLaying.Middle : TownInWorld.Asked != null ? TownInWorld.Instance.Corner : CapTownInWorld.Corner;
+
+    static float Zero => TownInWorld.Asked != null ? Corner.y : 0f;
 
     static bool Ready => HollowInWorld.On ? HollowInWorld.Instance is { Laid: true, Arriving: false } && (!WaysInWorld.On || WaysInWorld.Instance is { Laid: true, Arriving: false }) : TownInWorld.Asked != null ? TownInWorld.Instance is { Laid: true, Arriving: false } : CapTownInWorld.Instance is { Laid: true, Arriving: false };
 
@@ -96,6 +98,10 @@ public sealed class CapTownTried : MonoBehaviour
                 var seen = Corner + new Vector3(N(w[1]), N(w[2]), N(w[3]));
                 s.TestLook(() => Glided(s, seen));
                 yield return GameClock.WaitReal(N(w[4]));
+                break;
+            case "rate":
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = (int)N(w[1]);
                 break;
             case "sound":
                 string heard = Path.Combine(Path.GetDirectoryName(file), w[1] + ".wav");
@@ -170,14 +176,14 @@ public sealed class CapTownTried : MonoBehaviour
         {
             var p = s.transform.position;
             var d = world - new Vector2(p.x, p.z);
-            if (d.magnitude < Reached && (float.IsNaN(level) || Mathf.Abs(p.y - level) < 1f)) break;
+            if (d.magnitude < Reached && (float.IsNaN(level) || Mathf.Abs(p.y - Zero - level) < 1f)) break;
             float now = GameClock.RealFrameTime;
             if ((p - anchor).magnitude > StuckUnder) (anchor, since) = (p, now);
             if (now - since > StuckFor || now - began > GoesFor)
             {
                 stuck++;
                 Say(string.Format(CultureInfo.InvariantCulture, "STUCK {0:0.00} m short of {1}", d.magnitude, line));
-                if (!float.IsNaN(level)) s.Strand(new Vector3(world.x, level + 0.1f, world.y), s.Yaw);
+                if (!float.IsNaN(level)) s.Strand(new Vector3(world.x, Zero + level + 0.1f, world.y), s.Yaw);
                 s.TestMove(Vector2.zero);
                 s.TestRun(false);
                 s.TestLook(null);

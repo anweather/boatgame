@@ -59,7 +59,11 @@ public partial class Sky
         if (round == RoundAMountain) return;
         RoundAMountain = round;
         if (round) Shader.EnableKeyword(CloudsBeforeLand.Keyword);
-        else Shader.DisableKeyword(CloudsBeforeLand.Keyword);
+        else
+        {
+            Shader.DisableKeyword(CloudsBeforeLand.Keyword);
+            SetV(MountainAtId, Vector4.zero);
+        }
     }
 
     void MountainGround(MountainCloud mountain)
@@ -94,7 +98,11 @@ public partial class Sky
 
     void MountainGone()
     {
-        if (RoundAMountain) Shader.DisableKeyword(CloudsBeforeLand.Keyword);
+        if (RoundAMountain)
+        {
+            Shader.DisableKeyword(CloudsBeforeLand.Keyword);
+            Shader.SetGlobalVector(MountainAtId, Vector4.zero);
+        }
         RoundAMountain = false;
         mountainLaid = null;
         if (mountainGround != null) DestroyImmediate(mountainGround);
