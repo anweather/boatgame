@@ -34,3 +34,27 @@ before it is merged (`node tools/check/unity-compile.mjs --shaders <name>`), and
 - **Its kept words.** A variable called `char` is refused ("'char' is a reserved keyword in HLSL"); so are the other names of C.
 - **Writing into Unity's own numbers.** `unity_ObjectToWorld = m` in a setup for many drawn at once is refused ("cannot assign to variable ... with
   const-qualified type"). `PalmStand.shader` does this and stays with the older compiler, in a quick build too.
+
+## The forms a build leaves out
+
+Unity compiles a shader once for every mix of its keywords, and a build waits for each. `VariantsMet` leaves out those the game never draws: a single look
+of the sky or the sea, the land's impossible mixes, and the rules of `Editor/FormsNeverMet.cs`, each with its reason and the form drawn in its place:
+
+- **fog of another kind** (none, `FOG_EXP`, a straight line): the game has `FOG_EXP2`. The kit's workbenches have no fog, whose numbers are then nought, so the same form
+  draws none. The city's test ground keeps its `FOG_EXP`: it is pictured in the Editor alone, which leaves nothing out; in a build (`-scene CityTestGround`) its haze is thinner;
+- **the sun's rings with a hard edge:** the sun's shadow is soft or there is none. `_MAIN_LIGHT_SHADOWS` by itself stays, with and without the soft word: a night with no
+  moon asks for it, and a fire that throws shadows then turns the soft word on;
+- **many in one draw with no sky in them:** only the water below the ship's deck has the sky taken out, and it is drawn once.
+
+| a quick build of develop, every form anew (24 December 2026) | before | with the rules |
+|---|---|---|
+| forms asked for | 3254 | 2192 |
+| the houses' (`Boat/Kit`, colour) | 576 | 108 |
+| processor seconds, the newer compiler | 851 | 461 |
+| the same forms by the older one, reckoned from a kept build's seconds a form | 35,200 (some 58 min) | 19,800 (some 33 min) |
+
+`core/Tests/FormsNeverMetTests.cs` reads the scenes, materials and code for what the reasons rest on. **Change a rule, and raise the number in
+`VariantsMet`'s `[BuildCallbackVersion]`:** without it Unity keeps what it left out until the shader itself changes.
+
+**Is a form ever met?** Set `PlayerSettings.strictShaderVariantMatching = true` in `WindowsBuild.Build` for a build one only tries (never commit it) and play it: the game's log then
+says `Shader X, ... variant Y not found` once for each form asked for and not there; without it Unity draws the nearest one and says nothing. Run the views with `--game -all-new` too.
