@@ -194,8 +194,10 @@ public static class Told
             foreach (float v in new[] { r.turn.x, r.turn.y, r.turn.z, r.turn.w }) c.Write(v);
             c.Write(r.which + (r.cliff ? 16f : 0f));
             c.Write(r.hidden);
+            foreach (int who in new[] { r.besideOne, r.besideTwo, r.besideThree }) c.Write((float)who);
         }
-        return new { forms, round = of.Max(r => r.round), many = laid.Count };
+        File.WriteAllBytes(Path.Combine(folder, "off.bin"), of.SelectMany(r => r.off.told).ToArray());
+        return new { forms, off = new[] { RockOff.Wide, RockOff.High, RockOff.Deep }, reach = new[] { RockOff.Reach.x, RockOff.Reach.y, RockOff.Reach.z, RockOff.Far }, round = of.Max(r => r.round), many = laid.Count };
     }
 
     public static void Write(string folder, object said) => File.WriteAllText(Path.Combine(folder, "said.json"), JsonSerializer.Serialize(said));

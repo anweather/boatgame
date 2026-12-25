@@ -4,6 +4,7 @@ export const Places = [
   { name: 'an outcrop on a hilltop', eye: [769, 132], at: [752, 119, 1.5], sun: [115, 95, 130] },
   { name: 'the foot of a broken cliff', eye: [122, 62], at: [88, 88, 7], sun: [150, 118, 150] },
   { name: 'a beach', eye: [-522, 371], at: [-540, 384, 0.2], sun: [185, 265, 200] },
+  { name: 'the family side by side: broken, worn, weathered, a slab', eye: [-690.5, 90], at: [-711, 90, 0.3], fov: 46, sun: [150, 118, 150] },
   { name: 'a small cliff of nothing but this rock beside our broken cliff', eye: [236, -352], at: [214, -322, -1], sun: [130, 112, 135] },
 ];
 export const Lights = [

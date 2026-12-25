@@ -31,5 +31,14 @@ public sealed class Isle
 
     public float Height(Vector2 p) => IslandRocks.GroundAt(island.heights, island.n, island.step, island.plan.half, p);
 
+    public float Stream(Vector2 p)
+    {
+        float least = 1e9f;
+        if (island.plan.Grown != null)
+            foreach (var s in island.plan.Grown.streams)
+                for (int k = 0; k < s.at.Count; k++) least = Mathf.Min(least, (s.at[k] - island.plan.centre - p).magnitude);
+        return least;
+    }
+
     public float Top(Vector2 p) => cliffs.InHole(p.x, p.y) ? cliffs.TopAt(p.x, p.y) : Height(p);
 }
