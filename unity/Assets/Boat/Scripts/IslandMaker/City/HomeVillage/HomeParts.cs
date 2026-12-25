@@ -135,12 +135,7 @@ public static class HomeParts
     {
         var g = new Grown(r) { shown = GrownShown.Whole };
         Puff(r, foot + Vector3.up * (size.y * 0.42f), size * 1.1f, CityLooks.Leaf, seed);
-        for (int k = 0; k < 5; k++)
-        {
-            float a = 6.283f * (k + 0.6f * U(seed, k, 7763)) / 5f;
-            var out_ = new Vector3(Mathf.Cos(a) * size.x, 0f, Mathf.Sin(a) * size.z);
-            Bar(r, CityLooks.TreeBark, foot + out_ * 0.05f + Vector3.down * 0.12f, foot + out_ * 0.24f + Vector3.up * (size.y * 0.4f), 0.035f * Mathf.Max(0.6f, size.y));
-        }
+        VillageLayer.Stems(r, foot, size, seed);
         int n = Mathf.RoundToInt(110f * Mathf.Max(0.6f, size.x * size.y));
         for (int k = 0; k < n; k++)
         {

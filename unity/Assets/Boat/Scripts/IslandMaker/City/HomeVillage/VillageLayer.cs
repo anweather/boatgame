@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What every village of the island people lays its things with (the home village's HomeVillageWorks, the near village's NearVillageWorks): recipes in the village's own frame (x across, z to the sea from the fire, y the height over the sea), the ground under a place in it, and the few pieces both have: a lamp on its post, a little thatched roof, a stick fence, a hammock, and the plan's household things put where the plan laid them.
+// What every village of the island people lays its things with (the home village's HomeVillageWorks, the near village's NearVillageWorks): recipes in the village's own frame (x across, z to the sea from the fire, y the height over the sea), the ground under a place in it, and the few pieces both have: a lamp on its post, a little thatched roof, a stick fence, a hammock, and the plan's household things put where the plan laid them. What leans on a wall stands as far out as its lean reaches, its head at the wall's face and nothing of it through (LeantReach, AgainstTheWall; at the open canoe shed, a post), and a bush stands on Stems.
 public abstract class VillageLayer
 {
     protected readonly HomeVillagePlan plan;
@@ -54,6 +54,56 @@ public abstract class VillageLayer
         into.Begin(KitPart.Tub, CityLooks.TreeBark);
         foreach (var s in piece.near) into.Add(s.shape, s.look, at + turn * s.at, s.size, turn * s.turn);
         foreach (var g in piece.grown) into.Grow(g, turn, at);
+    }
+
+    const float WallOut = 0.09f, WallWithin = 0.1f, PostOut = 0.12f;
+
+    public static float LeantReach(ThingKind kind, int variation, float lean)
+    {
+        var r = new KitRecipe("plain", "leant", BuildingRole.Street, true, 0f, 0f, 0);
+        ThingPieces.Put(r, ThingKit.Make(kind, variation, true), Vector3.zero, Quaternion.Euler(0f, 0f, lean));
+        float most = 0f;
+        foreach (var s in r.near)
+        {
+            s.Bounds(out var lo, out _);
+            most = Mathf.Max(most, -lo.x);
+        }
+        return most;
+    }
+
+    public static void AgainstTheWall(HomeHut h, HomeThing t, float reach)
+    {
+        Vector2 outward, wall;
+        if (h.form == HomeForm.Shed)
+        {
+            wall = h.posts[0];
+            foreach (var p in h.posts)
+                if ((p - t.at).sqrMagnitude < (wall - t.at).sqrMagnitude) wall = p;
+            var off = h.Local(wall);
+            outward = Mathf.Abs(off.x) / h.wide >= Mathf.Abs(off.y) / h.deep ? h.Across * Mathf.Sign(off.x) : h.Front * Mathf.Sign(off.y);
+            wall += outward * PostOut;
+        }
+        else
+        {
+            var l = h.Local(t.at);
+            float toSide = h.wide * 0.5f - Mathf.Abs(l.x), toEnd = h.deep * 0.5f - Mathf.Abs(l.y);
+            outward = h.Round ? (t.at - h.at).normalized : toSide < toEnd ? h.Across * Mathf.Sign(l.x) : h.Front * Mathf.Sign(l.y);
+            wall = t.at - outward * h.Outside(t.at);
+            wall += outward * (t.inside ? -WallWithin : WallOut);
+        }
+        var toward = t.inside ? outward : -outward;
+        t.turn = Mathf.Atan2(toward.y, -toward.x) * Mathf.Rad2Deg;
+        t.at = wall - toward * reach;
+    }
+
+    public static void Stems(KitRecipe r, Vector3 foot, Vector3 size, int seed)
+    {
+        for (int k = 0; k < 5; k++)
+        {
+            float a = 6.283f * (k + 0.6f * HomeParts.U(seed, k, 7763)) / 5f;
+            var out_ = new Vector3(Mathf.Cos(a) * size.x, 0f, Mathf.Sin(a) * size.z);
+            HomeParts.Bar(r, CityLooks.TreeBark, foot + out_ * 0.05f + Vector3.down * 0.12f, foot + out_ * 0.24f + Vector3.up * (size.y * 0.4f), 0.035f * Mathf.Max(0.6f, size.y));
+        }
     }
 
     protected virtual bool Skips(HomeThing t) => false;

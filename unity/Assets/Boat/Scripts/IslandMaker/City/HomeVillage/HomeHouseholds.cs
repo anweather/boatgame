@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What each household of the starting village owns and where it lies (C149, furniture-brief.md, in the island people's own things): inside, a sleeping mat for each sleeper laid out from the wall toward the hearth (in the walk-in hut on the very places play rests on today), the gourd and the carved bowl by the hearth, the grater and the mortar where food is made, baskets against the wall, the trade's things by the door and a child's toy on a mat; outside, the trade's work where it was last done (a fisher's net heap, floats, traps and paddles, the net-mender's frame and stool in the shade by his door, the weaver's mat half plaited on the ground, the boatwright's chips, block and paddles being carved), a woodpile against the wall in the lee of the steady wind (HomeVillageSite.Lee), a gourd and a broom by the door, and toys strayed toward the clearing and the water where children live and none where none do. Each thing slides out a ring at a time from where it is wanted until it keeps off every hut, door, way, game piece, canoe and thing, inside its hut's wall and off its hearth and door's way, or on ground no steeper than the yard plan's; under a stilt house only what is kept there. Every turn and nudge is Seeded. What leans on a wall (a broom, a paddle) stands as far out as its lean reaches, its head to the wall's face and no further (AgainstTheWall; on the evening of 24 December a broom stood through the wall).
+// What each household of the starting village owns and where it lies (C149, furniture-brief.md, in the island people's own things): inside, a sleeping mat for each sleeper laid out from the wall toward the hearth (in the walk-in hut on the very places play rests on today), the gourd and the carved bowl by the hearth, the grater and the mortar where food is made, baskets against the wall, the trade's things by the door and a child's toy on a mat; outside, the trade's work where it was last done (a fisher's net heap, floats, traps and paddles, the net-mender's frame and stool in the shade by his door, the weaver's mat half plaited on the ground, the boatwright's chips, block and paddles being carved), a woodpile against the wall in the lee of the steady wind (HomeVillageSite.Lee), a gourd and a broom by the door, and toys strayed toward the clearing and the water where children live and none where none do. Each thing slides out a ring at a time from where it is wanted until it keeps off every hut, door, way, game piece, canoe and thing, inside its hut's wall and off its hearth and door's way, or on ground no steeper than the yard plan's; under a stilt house only what is kept there. Every turn and nudge is Seeded. What leans on a wall (a broom, a paddle) stands as far out as its lean reaches, its head to the wall's face and no further (VillageLayer; on the evening of 24 December a broom stood through the wall).
 public static class HomeHouseholds
 {
     public const int Salt = 14970, Rings = 18, Tries = 8;
@@ -288,7 +288,7 @@ public static class HomeHouseholds
         };
         bool leans = Leans(t.kind) && t.use == YardUse.Leant && t.onWall;
         t.lean = Leans(t.kind) && t.use == YardUse.Leant ? 12f + 6f * Seeded.Unit(plan.site.seed, h.index * 97 + n, Salt + 13) : 0f;
-        float reach = leans ? LeantReach(w.kind, variation, t.lean) : 0f;
+        float reach = leans ? VillageLayer.LeantReach(w.kind, variation, t.lean) : 0f;
         float jitter = w.held ? 0f : (Seeded.Unit(plan.site.seed, h.index * 97 + n, Salt + 9) - 0.5f) * (w.use is YardUse.Dropped or YardUse.Strayed ? 70f : 14f);
         for (int ring = 0; ring <= (w.held ? 0 : Rings); ring++)
             for (int k = 0; k < (ring == 0 ? 1 : Tries); k++)
@@ -296,7 +296,7 @@ public static class HomeHouseholds
                 float a = (k + Seeded.Unit(plan.site.seed, h.index * 97 + n, Salt + 11)) * 360f / Tries;
                 t.at = w.at + HomeVillageSite.Compass(a) * (ring * Ring);
                 t.turn = w.turn + jitter + (ring > 2 ? k * 23f : 0f) + (Spins(t, w) && k % 2 == 1 ? 90f : 0f);
-                if (leans) AgainstTheWall(h, t, reach);
+                if (leans) VillageLayer.AgainstTheWall(h, t, reach);
                 if (!Fits(plan, h, t)) continue;
                 t.pushed = ring * Ring;
                 t.tipped = t.use is YardUse.Dropped && Leans(t.kind) ? 90f : 0f;
@@ -305,46 +305,6 @@ public static class HomeHouseholds
                 return;
             }
         plan.missed.Add((h.index, w.kind, w.why));
-    }
-
-    const float WallOut = 0.09f, WallWithin = 0.1f, PostOut = 0.12f;
-
-    public static float LeantReach(ThingKind kind, int variation, float lean)
-    {
-        var r = new KitRecipe("plain", "leant", BuildingRole.Street, true, 0f, 0f, 0);
-        ThingPieces.Put(r, ThingKit.Make(kind, variation, true), Vector3.zero, Quaternion.Euler(0f, 0f, lean));
-        float most = 0f;
-        foreach (var s in r.near)
-        {
-            s.Bounds(out var lo, out _);
-            most = Mathf.Max(most, -lo.x);
-        }
-        return most;
-    }
-
-    static void AgainstTheWall(HomeHut h, HomeThing t, float reach)
-    {
-        Vector2 outward, wall;
-        if (h.form == HomeForm.Shed)
-        {
-            wall = h.posts[0];
-            foreach (var p in h.posts)
-                if ((p - t.at).sqrMagnitude < (wall - t.at).sqrMagnitude) wall = p;
-            var off = h.Local(wall);
-            outward = Mathf.Abs(off.x) / h.wide >= Mathf.Abs(off.y) / h.deep ? h.Across * Mathf.Sign(off.x) : h.Front * Mathf.Sign(off.y);
-            wall += outward * PostOut;
-        }
-        else
-        {
-            var l = h.Local(t.at);
-            float toSide = h.wide * 0.5f - Mathf.Abs(l.x), toEnd = h.deep * 0.5f - Mathf.Abs(l.y);
-            outward = h.Round ? (t.at - h.at).normalized : toSide < toEnd ? h.Across * Mathf.Sign(l.x) : h.Front * Mathf.Sign(l.y);
-            wall = t.at - outward * h.Outside(t.at);
-            wall += outward * (t.inside ? -WallWithin : WallOut);
-        }
-        var toward = t.inside ? outward : -outward;
-        t.turn = Mathf.Atan2(toward.y, -toward.x) * Mathf.Rad2Deg;
-        t.at = wall - toward * reach;
     }
 
     static bool Spins(HomeThing t, Want w) => t.inside && t.kind == ThingKind.SleepingMat && t.variation != 3 && !w.held;
