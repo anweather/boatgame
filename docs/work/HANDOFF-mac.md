@@ -1,4 +1,4 @@
-# The Mac's lane: where it stands (24 December 2026, 15:50)
+# The Mac's lane: where it stands (24 December 2026, 15:50; "What waits" written anew by the PC's builder that night)
 
 Written at the end of a long day for a session that begins fresh. Read this, then `docs/work/how-we-work.md` for how a round is gated.
 
@@ -11,24 +11,23 @@ Written at the end of a long day for a session that begins fresh. Read this, the
   55.4, deck 34.5 | 24.1 | 39.2, sunset 58.8 | 38.5 | 62.4, island 55.6 | 31.7 | 54.9, looking down 31.3 | 30.3 | 54.4, wreck's beach 47.6 | 38.0 | 61.2, village by night 35.7 | 21.2 | 32.7, dock by
   night 45.5 | 32.2 | 60.1, surf 50.0 | 32.2 | 54.1, forest 40.0 | 32.2 | 52.2.
 
-## What waits: the evening's round, `batch/mac-2026-12-24-evening` (969ca40c6)
+## What waits: the evening's round, now `batch/evening-2026-12-25` (its last commit begins with READY)
 
-It is stack/1224-evening 1b491c98d (with stack/1224-after in it) on 24a59c3b5, the scene laid by the builder (d01eac5f8), and six mends of red tests above that.
+It is `batch/mac-2026-12-24-evening` (969ca40c6: stack/1224-evening with stack/1224-after in it, the scene laid by the builder, six mends of red tests) with develop and `look/1660-every-cliff-in-flows`
+merged on the PC in the night to the 25th: every high island's cliffs in six kinds of rock, the higher Evening Door, `rock.bin` baked from the joined code. What the PC proved without Unity is in that commit's message.
 
-**Green:** all 68 assemblies; the Editor's 57 classes; body 0 m, hands 0.062 of 0.080; twelve places without a crash or an exception; foam, rain, viewsea; every plain project but two.
-**Not green:**
+**What is seen for the first time in Unity on this branch:** the cliffs in layers (no Unity, no card has drawn them), the geode, the high Door; and the milky sea before a fresh fall of chalk, which doubles
+the sea's forms (40 to 80 fragment forms, `node tools/measure/shader-forms.mjs Sea --words`), so the build waits longer for the older compiler.
 
-1. **15 of 24 golden views moved**, by two things that look meant (the thin high cloud torn into streaks, a moon in the night). Not approved. The curator or the user
-   looks first: `docs/research/looks/the-evening/` on the branch. The tool says "off the rails" only because more than half moved at once.
-2. **The horizon:** hz-2000-storm (black) and under-3m (block) are over their limits; under-10m is mended and can leave the list. The list is the curator's.
-3. **Two plain tests**, each with a patch and a choice in the same folder: the Evening Door's hanging shelf, and Ramuth 6 cm outside a roof in the rain.
-4. **Seven of the tools' tests**, all mended since on `batch/evening-2026-12-25`; the winks' test (`tools/lamp-page/page.test.mjs`) wants playwright, which this Mac has not.
+**Still to be judged:** 15 of 24 golden views moved, by the thin high cloud torn into streaks and a moon in the night (`docs/research/looks/the-evening/`); the cliffs may move more. Two views of the
+horizon are over their limits on the Mac and not on the known list, which waits for the curator's word: hz-2000-storm black, under-3m block.
 
-**Not run yet:** islandmaker and the islands' project whole after the six mends; two players with hands and with the coconut; a friend's first start and the next; the frame rates, with nothing new on
-among them; the scripted run; and all of it that asks for the clock wants the build as it is kept: the ground, the sea and the houses changed, so the older compiler needs some 45 minutes for it.
-`core/Tests` prints no result line, and that is right: it holds no test any more.
+**In this order:**
 
-**In this order next time:** the two looks judged; the choices of point 3; point 4; then the kept build, and on it what is not run yet; then golden pictures taken again, the push.
+1. The scene laid by the builder (`make/compile.mjs build`): the merge changed nothing in it by hand.
+2. The kept build, and `node tools/make/island-files.mjs` after it: the files kept of the islands before the cliffs are of another code.
+3. On that build: the frame rates (cliffs near and far, the Door, the sea by a chalk scar), two players with hands and with the coconut, a friend's first start and the next, the scripted run.
+4. The Editor's tests, the guards; then the golden pictures judged and taken again; then `develop`.
 
 ## Open, and not begun
 

@@ -19,6 +19,14 @@ public class TownKeptTests
 
     static IEnumerable<string> LongPlaces() => Places(false);
 
+    [OneTimeSetUp]
+    public void EveryPlaceHasItsGround()
+    {
+        IslandHomesHanded.Fill();
+        HomeIslandGround.Fill();
+        NearIsleGround.Fill();
+    }
+
     [TestCaseSource(nameof(QuickPlaces))]
     public void APlaceIsReadAgainTheSameAndCanBeWalkedFromItsQuay(string key) => Kept(key);
 
