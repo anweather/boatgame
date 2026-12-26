@@ -526,7 +526,7 @@ public sealed class KitRecipe
         foreach (var c in canopies) r.canopies.Add(new KitCanopy(c.at + by, c.reach));
         foreach (var s in storeys) r.storeys.Add(s.Moved(by));
         foreach (var (foot, head, w) in ladders) r.ladders.Add((foot + by, head + by, w));
-        foreach (var c in climbs) r.climbs.Add(new KitClimb(c.what, c.treads.ConvertAll(t => t + by)));
+        foreach (var c in climbs) r.climbs.Add(new KitClimb(c.what, c.treads.ConvertAll(t => t + by), c.crawled));
         foreach (var k in rooms) r.rooms.Add(k.Moved(by));
         foreach (var k in thresholds) r.thresholds.Add(k.Moved(by));
         foreach (var d in doors) r.doors.Add(new KitDoor(d.at + by, d.wide, d.high));
