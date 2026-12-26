@@ -55,7 +55,7 @@ test('the thirty-second run: two players, the rudder hard over, the blade drawn 
     'host sees 2 players, client sees 2',
     "the host's rudder with the joiner at the tiller: 35 degrees (35 is hard over)",
     "the raft's blade as drawn (+ trailing edge to starboard): the host's 35.0 deg at rudder 35, the joiner's copy 35.0 deg at rudder 35 (B36)",
-    "the two copies at 21 moments, 42 boat and 41 player comparisons (the boats, and 31 of the players moving steadily, held within 0.25 s of the host's way): boats at most 0.11 m (Motor canoe at 22.8 s), headings 1.0 degrees (Motor canoe at 24.8 s), rudders 0 degrees, players 0.09 m (player 0 at 9.6 s), the hour 0.000 h; agree (limits 2 m, 10 and 10 degrees, 0.05 h); 1 report(s) of the joiner's within 1 s after its own game stopped over 1.5 s, left out",
+    "the two copies at 21 moments, 42 boat and 41 player comparisons (the boats, and 31 of the players moving steadily, held within 0.25 s of the host's way): boats at most 0.11 m (Motor canoe at 22.8 s), headings 1.0 degrees (Motor canoe at 24.8 s), rudders 0 degrees, players 0.09 m (player 0 at 9.6 s), the hour 0.000 h; agree (limits 2 m, 10 and 10 degrees, 0.05 h); 1 report(s) of the joiner's within 1 s after its own game stopped over 1.5 s, left out; 0 from before the joiner's clock was set to the host's left out",
   ]);
   assert.equal(reports.compare(host, client).ok, true);
 });
@@ -395,6 +395,33 @@ test('the own-raft check holds both rafts on the two machines against each other
     'own: at 0 of those moments both rafts were all but still (under 0.25 m in half a second): there at most 0.00 m apart on the two machines',
     'own: at the end the host is on Own_raft_1 and the joiner on Own_raft_2, the rafts 909 m apart',
   ]);
+});
+
+test("a joiner's first report, from before its clock is set to the host's, is not held against the host; the same gap later in the run still is", () => {
+  const row = (who, own, clock, x) => `t=${own.toFixed(1)} ${who} listening=True clients=2 clock=${clock.toFixed(2)} world=${clock.toFixed(2)} hour=1 times=1.0 | Log raft at (${x.toFixed(2)},0.00,2.00) water=0.00 heading=10 rudder=0 roll=0.0 blade=0.0 pennant=0.0/0.0 | wind toward 150.00 at 3.000 breeze none | player 0 at (1.00,1.00,0.00) on Log raft | player 1 at (1.00,1.00,0.00) on Log raft`;
+  const at = (clock) => 1.5 * clock;
+  const host = Array.from({ length: 30 }, (_, k) => row('host', 100 + k, k + 0.1, at(k + 0.1))).join('\n');
+  const joiner = (from) => [[132.9, from, at(from) + 14], ...Array.from({ length: 12 }, (_, k) => [133.9 + k, from + 5.56 + k, at(from + 5.56 + k)])].map((r) => row('client', ...r)).join('\n');
+  const first = reports.agree(host, joiner(0.74));
+  assert.ok(first.ok, first.lines[0]);
+  assert.match(first.lines[0], /1 from before the joiner's clock was set to the host's left out/);
+  assert.equal(reports.agree(host, joiner(8.74)).ok, false);
+  const again = `${joiner(0.74)}\n${[[145.9, 18.3, at(18.3) + 14], [146.9, 23.9, at(23.9)], [147.9, 24.9, at(24.9)]].map((r) => row('client', ...r)).join('\n')}`;
+  const second = reports.agree(host, again);
+  assert.equal(second.ok, false, 'a second leap in the same run');
+  assert.match(second.lines[0], /; 1 from before the joiner's clock/);
+  assert.match(reports.agree(host, joiner(0.74).split('\n').slice(1).join('\n')).lines[0], /; 0 from before the joiner's clock/);
+});
+
+test("the three-player run of 2026-12-26 whose first joiner was set to the host's clock at 0.74 s holds, and fails with the same reports a while later", () => {
+  const [host, client] = ['host', 'client'].map((who) => readFileSync(new URL(`fixtures/joined-not-in-time.${who}.txt`, import.meta.url), 'utf8'));
+  const r = reports.agree(host, client);
+  assert.ok(r.ok, r.lines[0]);
+  assert.match(r.lines[0], /; [12] from before the joiner's clock/);
+  const later = (text) => text.replace(/clock=([\d.]+)/g, (_, c) => `clock=${(Number(c) + 5).toFixed(2)}`);
+  const late = reports.agree(later(host), later(client));
+  assert.equal(late.ok, false);
+  assert.ok(late.worst.boat.v > 14, late.lines[0]);
 });
 
 test('dock: a raft turning back and forth in a frame is a flicker, a still one is not (B246)', () => {
