@@ -1057,6 +1057,8 @@ static const float MurkSun = 0.9;
 static const float MurkSkyLight = 0.3;
 static const float StormShadeDepth = 0.75;
 static const float RainShaft = 2.5;
+static const float NearLookBeyond = 5.0, NearLooksTill = 35.0, NearStep = 10.0, NearStepGrows = 0.25, NearLightLeast = 0.2;
+static const int NearLeft = 0, NearAsked = 1, NearMet = 2, NearKnown = 3;
 static const float RainShaftGrey = 0.35;
 static const float RainRagged = 700.0, RainRaggedWide = 3000.0;
 static const float RainHazeFrom = 12000.0;
@@ -1146,6 +1148,9 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     CastWholeNow = 0.0;
     float stop = min(end, RoofLeft(o, d));
     float looksHere = SeaOfCloudSeen() ? LooksFromAbove : lerp(1.0, LooksNearBase, smoothstep(LooksRiseFrom, 1.0, camera.y / _CloudBase));
+    float unasked = t, reckonedTo = start, shareLit = lightLeast;
+    int near = !inFarBand && start < NearLooksTill ? NearAsked : NearLeft;
+    t = near == NearAsked ? start : t;
     float looked = 0.0, scaleFresh = scale, scaleTired = scale, looksMost = _CloudStepsMost * looksHere;
     [loop] for (int i = 0; i < MarchTurns; i++)
     {
@@ -1170,7 +1175,32 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         [branch] if (_CloudStepsMost > 0.0) turnsLeft = min(turnsLeft, 1.0 + max(looksMost - looked - FarBandStrides - 1.0, 0.0) * max(i, 1) / max(looked, 1.0));
         scale = max(scaleTired, HurriedScale(t, min(stop, FarBandFrom), max(turnsLeft, 1.0), scaleTired));
         ds = inFarBand ? farStride : StepAt(t, scale);
-        float stride = StrideAt(ds, inFarBand, empty, jitter, i);
+        float stride = StrideAt(ds, inFarBand, empty, jitter, i), reckoned = ds;
+        [branch] if (near != NearLeft)
+        {
+            [branch] if (near == NearMet)
+            {
+                float nearStep = NearStep + NearStepGrows * (t - start);
+                near = nearStep < ds ? NearMet : NearLeft;
+                shareLit = near == NearMet ? NearLightLeast : lightLeast;
+                ds = min(nearStep, ds);
+                stride = ds;
+                reckoned = t + ds * 0.5 - reckonedTo;
+                reckonedTo = t + ds * 0.5;
+            }
+            else if (near == NearAsked && t > start + NearLooksTill)
+            {
+                near = NearKnown;
+                castTill = -1.0;
+                looked = 0.0;
+                empty = EmptyBeforeStriding;
+                t = unasked;
+                i = 0;
+                ds = StepAt(t, scale);
+                stride = StrideAt(ds, inFarBand, empty, jitter, i);
+            }
+            else if (near == NearAsked) stride = ds + NearLookBeyond;
+        }
         float3 p = AlongRay(o, d, camera, t);
         ClearAir air = OverHead(p);
         bool plain = PlainHere;
@@ -1186,18 +1216,33 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             castTill = t + CastShareEvery;
         }
         [branch] if (CastKnown) RoundIs(lerp(roundFrom, roundTo, saturate(1.0 - (castTill - t) / CastShareEvery)));
+        [branch] if (near == NearKnown)
+        {
+            near = t < start + NearLooksTill ? NearKnown : NearLeft;
+            air.room = near == NearKnown ? AnyRoom : air.room;
+        }
         [branch] if (air.room <= 0.0) air = BetweenHeaps(p, air);
         [branch] if (air.room > 0.0)
         {
-            [loop] while (true)
+            [branch] if (near == NearAsked || near == NearKnown)
             {
                 t += stride;
                 empty++;
-                if (i >= MarchTurns - 1 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
-                ds = inFarBand ? farStride : StepAt(t, scale);
-                stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
-                        if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
-                i++;
+            }
+            else
+            {
+                near = NearLeft;
+                shareLit = lightLeast;
+                [loop] while (true)
+                {
+                    t += stride;
+                    empty++;
+                    if (i >= MarchTurns - 1 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
+                    ds = inFarBand ? farStride : StepAt(t, scale);
+                    stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
+                    if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
+                    i++;
+                }
             }
             continue;
         }
@@ -1243,7 +1288,10 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             bool beside = dens > 0.001 || local < 1.0;
             if (beside && stride > ds)
             {
-                t -= stride - ds;
+                bool met = near == NearAsked;
+                near = met ? NearMet : near;
+                castTill = met ? -1.0 : castTill;
+                t = met ? start + NearStep * jitter : t - (stride - ds);
                 empty = 0;
                 break;
             }
@@ -1254,9 +1302,9 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 break;
             }
             empty = 0;
-            tr = exp(-dens * _CloudDensity * ds);
+            tr = exp(-dens * _CloudDensity * reckoned);
             share = transmit * (1.0 - tr);
-            [branch] if (lit && share < (InBody && bodyLit ? BodyLightLeast : lightLeast))
+            [branch] if (lit && share < (InBody && bodyLit ? BodyLightLeast : shareLit))
             {
                 light += share * lightLast;
                 rimSeen += share * rimLast;
