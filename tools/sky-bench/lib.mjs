@@ -31,7 +31,7 @@ export function countedTrace(cloudTraced) {
 
 export function endedMarch(skyCommon) {
   const why = 'BenchEnded = float4(t > stop ? 1.0 : transmit < MarchEnds ? 2.0 : _CloudStepsMost > 0.0 && looked >= looksMost ? 3.0 : 4.0, t, BenchSteps, transmit);';
-  const turns = swapped(countedMarch(skyCommon), /CastKnown = false;\s*HeapsClear = false;\s*PlainHere = false;\s*float far = /, `${why} $&`, "the march's end");
+  const turns = swapped(countedMarch(skyCommon), /CastKnown = false;\s*HeapsClear = false;\s*PlainHere = false;\s*(?:LandHere = true;\s*)?float far = /, `${why} $&`, "the march's end");
   return swapped(turns, /transmit = within \? 0\.0 : transmit;/, '$& looked = 1.0e6;', 'the light clouds\' last look');
 }
 
