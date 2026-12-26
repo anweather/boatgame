@@ -1588,6 +1588,7 @@
     <GameModuleFile Include="$(Game)Sea/SeaCurrentWaters.cs"                              Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCurrents.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaDangers.cs"                                    Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/CalmShown.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaDrift.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaFlood.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaFloods.cs"                                     Module="sea" />
@@ -1854,6 +1855,7 @@
     <GameModuleFile Include="$(Game)Life/HandLine.cs"                                     Module="life" />
     <GameModuleFile Include="$(Game)Life/Hushes.cs"                                       Module="life" />
     <GameModuleFile Include="$(Game)Life/LineFish.cs"                                     Module="life" />
+    <GameModuleFile Include="$(Game)Life/ReefComesIn.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/ReefGrowing.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/RoostsHanded.cs"                                 Module="life" />
     <GameModuleFile Include="$(Game)Life/SchoolGrid.cs"                                   Module="life" />
@@ -2321,6 +2323,8 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                 Module="measure" />
     <GameModuleFile Include="$(Game)Measure/FormChapters.cs"                              Module="measure" />
     <GameModuleFile Include="$(Game)Measure/IslandSurvey.cs"                              Module="measure" />
+    <GameModuleFile Include="$(Game)Measure/PadPilot.cs"                                  Module="measure" />
+    <GameModuleFile Include="$(Game)Measure/PadWay.cs"                                    Module="measure" />
     <GameModuleFile Include="$(Game)Measure/PassageHelm.cs"                               Module="measure" />
     <GameModuleFile Include="$(Game)Measure/ViewList.cs"                                  Module="measure" />
     <GameModuleFile Include="$(Game)Measure/WalkerReach.cs"                               Module="measure" />

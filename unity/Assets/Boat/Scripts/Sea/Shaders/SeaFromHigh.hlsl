@@ -25,7 +25,7 @@ float2 HighWaves(float2 rest, float2 dx, float2 dy, float3 look, float lowered, 
     swelling = 0.0;
     float2 slope = 0.0;
     int count = (int)_SeaFarWaves.x;
-    float spacing = SeaSpacing(rest), seen = HighSeen(away);
+    float spacing = SeaSpacing(rest), seen = lerp(1.0, HighSeen(away), share);
     float2 at = rest + _SeaOrigin.xy, dxk = float2(dx.x, dy.x), dyk = float2(dx.y, dy.y);
     for (int j = 0; j < count; j++)
     {
@@ -34,6 +34,7 @@ float2 HighWaves(float2 rest, float2 dx, float2 dy, float3 look, float lowered, 
         float resolved = saturate((B.y * rsqrt(max(dot(along, along), 1e-6)) - _SeaFarPixels.x) * _SeaFarPixels.y) * seen;
         float carried = B.z > 1.5 ? 0.0 : saturate((B.y / spacing - 2.0) * 0.5);
         if (max(resolved, carried) <= 0.0) continue;
+        float taken = lerp(min(carried, resolved), carried, share);
         float a = A.w * (B.z < 0.5 ? lowered : B.z < 1.5 ? look.z : 1.0) * (B.z > 1.5 ? share : 1.0);
         float f = A.z * dot(A.xy, rest) - B.x;
         float bend = GustNoise(at / (HighBentWide * B.y) + j * 7.77 + 3.3) - 0.5;
@@ -48,9 +49,10 @@ float2 HighWaves(float2 rest, float2 dx, float2 dy, float3 look, float lowered, 
         }
         group = lerp(1.0, group, share);
         float ak = a * A.z;
-        slope += A.xy * (ak * (resolved * group * cBent - carried * c));
-        crest += a * (resolved * group * sBent - carried * s);
-        drawnSlopes += 0.5 * ak * ak * saturate(resolved * group * group - carried);
+        slope += A.xy * (ak * (resolved * group * cBent - taken * c));
+        crest += a * (resolved * group * sBent - taken * s);
+        float left = saturate(resolved * group * group - carried);
+        drawnSlopes += 0.5 * ak * ak * left * lerp(left, 1.0, share);
         if (B.y >= HighLong) swelling += A.xy * (ak * group * cBent * resolved);
     }
     crest *= look.x;

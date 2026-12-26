@@ -99,6 +99,12 @@ float4 _SeaSurfPhase;
 float4 _SeaSurfWash;
 TEXTURE2D(_SeaShoreWay);
 
+float SeaBedHandedOver(float2 world)
+{
+    float2 off = abs((world - _SeaBedRect.xy) * _SeaBedRect.z - 0.5);
+    return _SeaBedRect.w > 0.5 && max(off.x, off.y) <= 0.5 ? _SeaBedShown : 1.0;
+}
+
 float4 SeaBedAt(float2 world)
 {
     float4 open = float4(-100.0, 1000.0, 100.0, 1000.0);

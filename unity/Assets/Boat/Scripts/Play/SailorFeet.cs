@@ -261,12 +261,15 @@ public partial class Sailor
         CouldHelp = Pulling = null;
     }
 
+    float rollSeen;
+
     void PlaceAfoot(Vector3 headBack)
     {
         bool dived = Under > 0.05f;
         float sway = Swimming ? SailorSums.Afloat(dived, stroke) + own.eyesOff : OwnWalk.Eyes(Numbers, own) + own.eyesOff;
         var head = ClearOfHulls(transform.position + Vector3.up * (standHeight - lowered + sway) + headBack);
-        var facing = Quaternion.Euler(pitch, yaw, SailorSums.Roll(Flying, flyBank, Swimming, stroke) + (Swimming ? CurrentFelt.Tips(CarriedBy, yaw) : 0f));
+        rollSeen = SailorSums.RollSeen(rollSeen, SailorSums.Roll(Flying, flyBank, Swimming, stroke) + (Swimming ? CurrentFelt.Tips(CarriedBy, yaw) : 0f), GameClock.Step);
+        var facing = Quaternion.Euler(pitch, yaw, rollSeen);
         view.transform.SetPositionAndRotation(head, facing);
         if (restFov > 0f) view.fieldOfView = SailorDeeds.Widened(view.fieldOfView, restFov, Flying ? Flight.Widen(flyBoost) : 0f, GameClock.Step);
         var turned = Quaternion.Euler(0f, yaw, 0f);

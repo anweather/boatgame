@@ -445,4 +445,26 @@ public class WeatherMapBakeTests
         foreach (var plan in plans) Assert.That((plan.start, plan.lasts), Is.EqualTo((alone.start, alone.lasts)));
         Assert.That(Calm.PlansMade - before, Is.EqualTo(1));
     }
+
+    [Test]
+    public void ACalmAskedForByTheSeasPastItsGlassOrAMountainsCapIsPlannedWhileTheWeatherIsGathered()
+    {
+        const int seed = 5;
+        var pace = PaceSettings.Default;
+        Vector2 cap = new(-30000f, 41000f);
+        int more = 0;
+        for (int i = 0; i < 12; i++)
+        {
+            var at = new Vector2(9000f * i, -7000f * i);
+            double now = 90000.0 + 5000.0 * i;
+            var gathered = new WeatherGathered();
+            gathered.Begin(seed, now, pace, at, 0f, new[] { cap });
+            gathered.Land(new WeatherCells.Systems());
+            int planned = Calm.PlansMade;
+            for (float back = -520f; back <= 320f; back += 20f) Calm.Regional(seed, at, now + back * pace.weatherPace, pace, 0f);
+            Calm.Regional(seed, cap, now, pace, 0f);
+            more += Calm.PlansMade - planned;
+        }
+        Assert.That(more, Is.EqualTo(0));
+    }
 }

@@ -28,6 +28,10 @@ tool's use is in `../../../../../tools/CLAUDE.md`.
   `LockedDoorTried` and `CityDoorHand`; `CityVisit` with `CityPictured`; `CitySailIn` with `QuayStep` and `SailInFilm`;
   `CityPassage` starts `PassageVoyage` (sailed by `PassageSailing`), `PassageRate` or `PassageFilm`; two players' doors
   are `CityDoorsTwo`, `CityDoorsAway` and `CityHomeDoors`.
+- **Played by a gamepad:** a try's `pad` words (`PlayedPad`, its hands `PadPilot`, its ways `PadWay`) play the game from the device inwards, by a gamepad made by
+  the Input System: `pad stick x y`, `pad glance <yaw> <pitch> [most]` (`aboard`: off the boat's bow), `pad course <heading>|free`, `pad press South|East|LeftStick+RightStick ... [s]`,
+  `pad way <file>` (x y z speed a line, in `-ways <folder>`; flown by looking ahead along it, the speed by the triggers), `pad tiller <x> <z> <heading>` (the raft laid there), `pad third on|off`,
+  `pad record <name> <seconds>` (the sound to a wav). `node tools/views/flying/film.mjs` films such a play off the screen in real time.
 - **At home and over the islands:** `HomeTried` (`-home-try <file>`), the scripted player of the town in the caps (`ScriptedPlayer`) with places by the
   village's plan and more deeds (who is abed, by somebody's face, arms, beds, oars, a bolt, flying, a film, every frame's eyes and head's room).
 - **What all of them use:** `SwitchValue` (what stands after a switch), `MeasurerWait`, `MeasuredEnd`, `MeasuredRaft`.

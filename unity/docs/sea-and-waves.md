@@ -690,6 +690,8 @@ calm (`Calm`, B59; `weather-and-storms.md`) does to the drawn water.
   water is (the calm, 0 to 1). The calm's share is scaled as `Sky.CalmHere`
   has it (a storm near or a strong wind keeps a calm off); none under the
   forced storm, a bench view's held weather or the starting wind (B35).
+- What is shown goes over to each new one in a few seconds (`CalmShown`, `GoesOver`): an eye in flight is kilometres on
+  after 10 s, and laid at once the whole sea went from glass to ruffled in one frame.
 - `Sea.shader` (`CalmAt`) lays that along the wind: water upwind is where the
   view will be `FrontSpeed` (5 m/s) later, water downwind where it was. So a
   calm spreads across the water from upwind, and the wind comes back as a

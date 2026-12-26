@@ -1095,6 +1095,7 @@ Life/GroundBelow.cs
 Life/HandLine.cs
 Life/Hushes.cs
 Life/LineFish.cs
+Life/ReefComesIn.cs
 Life/SchoolGrid.cs
 Life/Schooling.cs
 Life/SharkPlace.cs
@@ -1194,6 +1195,8 @@ Materials/WetStuff.cs
 Materials/WetWeather.cs
 Materials/WreckPalette.cs
 Measure/FormChapters.cs
+Measure/PadPilot.cs
+Measure/PadWay.cs
 Measure/PassageHelm.cs
 Measure/WalkerReach.cs
 Menu/HandsLearnt.cs
@@ -1336,6 +1339,7 @@ Save/UpdateLine.cs
 Save/WorldToSave.cs
 Sea/BeachLook.cs
 Sea/Breakers.cs
+Sea/CalmShown.cs
 Sea/CurrentFelt.cs
 Sea/FoamTorn.cs
 Sea/OverTheSeas.cs

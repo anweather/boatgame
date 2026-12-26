@@ -20,18 +20,43 @@ public static class SeaFromHigh
 
     public static Vector4 Packed(float look, float eyeOverSea) => new(Share(look, eyeOverSea), 0f, 0f, 0f);
 
-    public static int Crossed(Vector2 windToward, float significant, double time, double originX, double originZ, Vector4[] farA, Vector4[] farB, int count)
+    public sealed class Crossing
     {
-        float peak = Mathf.Clamp(significant * LengthPerHeight, Shortest, Longest), wind = Mathf.Atan2(windToward.y, windToward.x) * Mathf.Rad2Deg;
-        for (int i = 0; i < CrossingWaves && count < farA.Length; i++)
+        public const float TurnsPast = 10f, GrowsPast = 1.2f, GoneOver = 1.5f;
+
+        readonly float[] angle = new float[CrossingWaves], peak = new float[CrossingWaves], share = new float[CrossingWaves];
+        int changing = -1;
+        bool known;
+
+        public void Follow(Vector2 windToward, float significant, float seconds)
         {
-            float angle = (wind + asides[i]) * Mathf.Deg2Rad, k = 2f * Mathf.PI / (peak * lengths[i]);
-            var way = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            double turns = (System.Math.Sqrt(Gravity * k) * time - k * (way.x * originX + way.y * originZ)) / (2.0 * System.Math.PI) + offsets[i];
-            float phase = (float)((turns - System.Math.Floor(turns)) * 2.0 * System.Math.PI);
-            farA[count] = new Vector4(way.x, way.y, k, Steepness * Mathf.Clamp01(significant) / k);
-            farB[count++] = new Vector4(phase, 2f * Mathf.PI / k, CrossingTag, 0f);
+            float wind = Mathf.Atan2(windToward.y, windToward.x) * Mathf.Rad2Deg, wanted = Mathf.Clamp(significant * LengthPerHeight, Shortest, Longest);
+            if (!known || seconds > GoneOver)
+            {
+                for (int i = 0; i < CrossingWaves; i++) (angle[i], peak[i], share[i]) = (wind, wanted, 1f);
+                (known, changing) = (true, -1);
+                return;
+            }
+            for (int i = 0; i < CrossingWaves && changing < 0; i++)
+                if (share[i] >= 1f && (Mathf.Abs(Mathf.DeltaAngle(angle[i], wind)) > TurnsPast || Mathf.Max(peak[i] / wanted, wanted / peak[i]) > GrowsPast)) changing = i;
+            for (int i = 0; i < CrossingWaves; i++) share[i] = Mathf.MoveTowards(share[i], i == changing ? 0f : 1f, seconds / GoneOver);
+            if (changing < 0 || share[changing] > 0f) return;
+            (angle[changing], peak[changing]) = (wind, wanted);
+            changing = -1;
         }
-        return count;
+
+        public int Into(float significant, double time, double originX, double originZ, Vector4[] farA, Vector4[] farB, int count)
+        {
+            for (int i = 0; i < CrossingWaves && count < farA.Length; i++)
+            {
+                float toward = (angle[i] + asides[i]) * Mathf.Deg2Rad, k = 2f * Mathf.PI / (peak[i] * lengths[i]);
+                var way = new Vector2(Mathf.Cos(toward), Mathf.Sin(toward));
+                double turns = (System.Math.Sqrt(Gravity * k) * time - k * (way.x * originX + way.y * originZ)) / (2.0 * System.Math.PI) + offsets[i];
+                float phase = (float)((turns - System.Math.Floor(turns)) * 2.0 * System.Math.PI);
+                farA[count] = new Vector4(way.x, way.y, k, Steepness * Mathf.Clamp01(significant) * share[i] / k);
+                farB[count++] = new Vector4(phase, 2f * Mathf.PI / k, CrossingTag, 0f);
+            }
+            return count;
+        }
     }
 }

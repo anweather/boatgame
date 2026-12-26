@@ -12,6 +12,20 @@ public sealed class SeaDrift
 
     public static Vector2 Toward(Vector2 windToward) => windToward.sqrMagnitude > 1e-6f ? windToward.normalized : Vector2.right;
 
+    public const float WeatherFollows = 1f;
+
+    public static float Followed(float seconds) => 1f - Mathf.Exp(-seconds / WeatherFollows);
+
+    public static SeaWeather Follows(SeaWeather shown, SeaWeather felt, float seconds)
+    {
+        float k = Followed(seconds);
+        var next = felt;
+        next.windStrength = Mathf.Lerp(shown.windStrength, felt.windStrength, k);
+        next.gusts = Mathf.Lerp(shown.gusts, felt.gusts, k);
+        next.windToward = Vector2.Lerp(shown.windToward, felt.windToward, k);
+        return next;
+    }
+
     public static float Run(float speed) => 0.25f + 0.05f * speed;
 
     public float Drift(Vector2 toward, float run, double now)

@@ -1,5 +1,6 @@
 // A boat's time on the sand in play (#1705, behind -pulled-up, off: nothing here runs): the hands that heave her (this machine's player and friends' from theirs), her body held still while she comes in tugs or lies pulled up, the slip and the knock of one left half in the water, her way round the island once the sea has her, and what each of these sounds like on every machine. The rules are PulledUp's and RaftRound's; the raft on the waking cay is never taken.
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public sealed class BoatOnSand
@@ -14,6 +15,8 @@ public sealed class BoatOnSand
     readonly List<object> open = new();
     static readonly List<IslandPlan> near = new();
     RaftRound round;
+    Task<RaftRound.Shore[]> shore;
+    IslandPlan shoreOf;
     float roundFor;
     bool held;
     ushort tugs, knocks, thuds, tugsHeard, knocksHeard, thudsHeard;
@@ -112,7 +115,8 @@ public sealed class BoatOnSand
             body.AddForce(pull);
             body.AddForce(push, ForceMode.Acceleration);
             body.AddTorque(Vector3.up * turn, ForceMode.Acceleration);
-            if (rules.GoesRound(alone, boat.Afloat.Aground, SwimmerNear(body.position), Flat(body.position), sand, dt)) SetOff(sea);
+            if (rules.GoesRound(alone, boat.Afloat.Aground, SwimmerNear(body.position), Flat(body.position), sand, dt) || alone && shore != null) SetOff(sea);
+            if (!alone) shore = null;
         }
         else Hold(rules.At, rules.Turned, sea, dt);
         tugs += (ushort)(rules.Tugs - tugsWere);
@@ -141,7 +145,15 @@ public sealed class BoatOnSand
     {
         var at = Flat(boat.Body.position);
         if (Island(at) is not { } island) return;
-        round = RaftRound.From(island, at, Flat(sea.SteadyFlow(boat.Body.position)), sea.Level, Taken);
+        if (shore == null || shoreOf != island)
+        {
+            float level = sea.Level;
+            (shoreOf, shore) = (island, Task.Run(() => RaftRound.ShoreOf(island, level)));
+        }
+        if (!shore.IsCompleted && !GameClock.FramesFixed) return;
+        var found = shore.Result;
+        shore = null;
+        round = RaftRound.From(island, found, at, Flat(sea.SteadyFlow(boat.Body.position)), sea.Level, Taken);
         roundFor = 0f;
         boat.SetSails(0f);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "RAFT taken off the sand at ({0:0}, {1:0}): round to ({2:0}, {3:0}) in {4:0} s, {5:0} m on foot", at.x, at.y, round.Ends.x, round.Ends.y, round.Takes, round.Walk));
@@ -199,6 +211,7 @@ public sealed class BoatOnSand
     public void Forget()
     {
         round = null;
+        shore = null;
         if (rules.Now != PulledUp.Lies.Free) rules.Lay(PulledUp.Lies.Free, boat.transform.position, boat.transform.rotation);
         if (held) LetGo();
     }

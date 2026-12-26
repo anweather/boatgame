@@ -13,7 +13,6 @@ public sealed class ReefGrowing
 
     public const float Step = 0.8f;
     public const float NoBed = -1000f;
-
     static readonly Color[] Corals =
     {
         new(0.95f, 0.47f, 0.22f), new(0.92f, 0.42f, 0.55f), new(0.58f, 0.38f, 0.78f), new(0.92f, 0.76f, 0.28f), new(0.62f, 0.82f, 0.9f), new(0.85f, 0.3f, 0.25f),
