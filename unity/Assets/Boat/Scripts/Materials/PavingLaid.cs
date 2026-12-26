@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Paving laid over a place (#1769): every stone of it worked out once from the seed, the stone's own square and what the paving is at its middle (PavingAt), so that the picture, the plants and a foot all speak of the same stones. Age wears a stone's rim round, sinks and tips it and opens the joints; want of upkeep takes stones away, first at the sides and in patches, lets earth creep in from the edge and grass into the joints, the middle of the way staying clearest. A lower upkeep takes further stones and never brings one back; age takes none. Cells is what the shader reads, four bytes a square: how high the stone stands (nought: none), its lean both ways (none: which of the eight about it stand, a bit each, and how deep the hollow is), and how green its joints are over how old it is, half a byte each. The paving's rows may be turned to go with a way (turn, in degrees); every place asked of it or handed out is in the mesh's own metres. DropAt is how far under the way's own level the ground lies at a place. Mean is what the mesh's corners carry for the far look: the share of bare earth, of green, and the age.
+// Paving laid over a place (#1769): every stone of it worked out once from the seed, the stone's own square and what the paving is at its middle (PavingAt), so that the picture, the plants and a foot all speak of the same stones. Age wears a stone's rim round, sinks and tips it and opens the joints; want of upkeep takes stones away, first at the sides and in patches, lets earth creep in from the edge and grass into the joints, the middle of the way staying clearest. A lower upkeep takes further stones and never brings one back; age takes none. Cells is what the shader reads, four bytes a square: how high the stone stands (nought: none), its lean both ways (none: which of the eight about it stand over it, a bit each, and how deep the hollow is), and how green its joints are over how old it is, half a byte each. The paving's rows may be turned to go with a way (turn, in degrees); every place asked of it or handed out is in the mesh's own metres. DropAt is how far under the way's own level the ground lies at a place. Numbers is what a material is given, the earth and the green of the place among them, as light. Mean is what the mesh's corners carry for the far look: the share of bare earth, of green, and the age.
 public sealed class PavingLaid
 {
     public const float Creeps = 0.75f;
@@ -64,16 +64,16 @@ public sealed class PavingLaid
 
     public PavingPattern.Stone Drawn(Vector2 p) => PavingPattern.At(paving.laying, Turned(p));
 
-    public IEnumerable<(string name, Vector4 value)> Numbers()
+    public IEnumerable<(string name, Vector4 value)> Numbers(Color earth, Color green)
     {
         var how = paving.laying;
         yield return ("_PavingStone", paving.Light);
-        yield return ("_PavingEarth", PavingSubstance.Earth);
-        yield return ("_PavingGreen", PavingSubstance.Green);
+        yield return ("_PavingEarth", earth);
+        yield return ("_PavingGreen", green);
         yield return ("_PavingShape", new Vector4(how.wide, how.jitter, how.corner, how.dome));
         yield return ("_PavingJoint", new Vector4(how.deep, how.jointNew, how.jointOld, 0f));
         yield return ("_PavingRim", new Vector4(how.rimNew, how.rimOld, how.openNew, how.openOld));
-        yield return ("_PavingDeep", new Vector4(how.hollow, how.sinks, 0f, 0f));
+        yield return ("_PavingDeep", new Vector4(how.hollow, how.sinks, how.afar, 0f));
         yield return ("_PavingMap", new Vector4(from.x, from.y, wide, deep));
         yield return ("_PavingTurn", new Vector4(row.x, row.y, 0f, 0f));
     }
@@ -86,7 +86,7 @@ public sealed class PavingLaid
 
     public static float GoneShare(in PavingAt here, float patch) => Eased(0.42f, 1f, 1f - here.upkeep) * Mathf.Lerp(0.66f, 0.14f, here.Trodden) * (0.2f + 1.6f * patch);
 
-    public static float GreenShare(in PavingAt here, float patch) => Mathf.Clamp01(Eased(0.22f, 0.95f, 1f - here.upkeep) * Mathf.Lerp(1.1f, 0.16f, here.Trodden) * (0.35f + 1.1f * patch) + Eased(0.5f, 1f, here.age) * here.damp * (0.35f + 0.35f * (1f - here.upkeep)));
+    public static float GreenShare(in PavingAt here, float patch) => Mathf.Clamp01(Eased(0.12f, 0.85f, 1f - here.upkeep) * Mathf.Lerp(1.15f, 0.16f, here.Trodden) * (0.4f + 1.1f * patch) + Eased(0.5f, 1f, here.age) * here.damp * (0.35f + 0.35f * (1f - here.upkeep)));
 
     static float Buried(in PavingAt here, float patch)
     {
@@ -98,14 +98,14 @@ public sealed class PavingLaid
     {
         float Unit(int k) => Seeded.Unit(seed, own.x, own.y, k);
         float patch = PavingPattern.Drift(seed, middle / 1.15f), bare = 1f - here.upkeep, age = here.age;
-        float buried = Buried(here, patch), loose = Unit(2) < Eased(0.3f, 0.75f, bare) * 0.12f ? 1f : 0f;
+        float buried = Buried(here, patch), loose = Unit(2) < Eased(0.2f, 0.6f, bare) * 0.12f ? 1f : 0f;
         var s = new Stone { green = GreenShare(here, patch), age = age };
         bool laid = here.edge > Mathf.Lerp(0f, 0.12f, Unit(9)) + 0.05f * Mathf.Sin(middle.x * 2.3f + middle.y * 1.9f);
         s.held = laid && Unit(1) >= GoneShare(here, patch);
-        float settles = age * age * (0.15f + 0.85f * Unit(3) * Unit(3));
+        float settles = age * age * Mathf.Lerp(0.42f, 0.95f, bare) * (0.15f + 0.85f * Unit(3) * Unit(3));
         s.sunk = Mathf.Clamp01(Mathf.Max(settles, buried * (0.75f + 0.35f * Unit(3))));
         s.tip = new Vector2(Unit(4) - 0.5f, Unit(5) - 0.5f) * Mathf.Min(2f, 0.14f + 1.1f * age * age + 0.9f * loose);
-        s.open = laid ? (0.55f + 0.45f * Unit(6)) * (1f - 0.8f * buried) : 0f;
+        s.open = laid ? (0.3f + 0.7f * Unit(6)) * (1f - 0.8f * buried) : 0f;
         return s;
     }
 
@@ -116,7 +116,7 @@ public sealed class PavingLaid
         ref var s = ref stones[k];
         var own = OwnOf(k);
         for (int b = 0; b < 8; b++)
-            if (Find(own + About[b], out int other) && stones[other].held) s.beside |= 1 << b;
+            if (Find(own + About[b], out int other) && stones[other].held && stones[other].sunk < 0.6f) s.beside |= 1 << b;
         byte Of(float share) => (byte)Mathf.RoundToInt(Mathf.Clamp01(share) * 255f);
         cells[k * 4] = s.held ? (byte)(255 - Mathf.RoundToInt(s.sunk * 254f)) : (byte)0;
         cells[k * 4 + 1] = s.held ? Of(s.tip.x * 0.5f + 0.5f) : (byte)s.beside;

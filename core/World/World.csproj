@@ -884,6 +884,7 @@
     <Compile Include="$(Game)Materials/FrondColours.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/KitPalette.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/PavingSubstance.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Materials/PavingAt.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/PavingGrowth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/PavingLaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/PavingLaying.cs" Link="Game/%(Filename)%(Extension)" />

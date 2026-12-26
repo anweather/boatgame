@@ -485,6 +485,7 @@
     <GameModuleFile Include="$(Game)Materials/IslandPlantPaletteHome.cs"                  Module="materials" />
     <GameModuleFile Include="$(Game)Materials/KitPalette.cs"                              Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PavingSubstance.cs"                           Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PavingAt.cs"                                Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PavingGrowth.cs"                              Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PavingLaid.cs"                                Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PavingLaying.cs"                              Module="materials" />

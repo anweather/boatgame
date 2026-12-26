@@ -22,29 +22,33 @@ public readonly struct PavingGrowth
 
     internal static IEnumerable<PavingGrowth> On(PavingLaid laid)
     {
-        float wide = laid.paving.laying.wide;
         for (int k = 0; k < laid.Count; k++)
         {
-            var s = laid[k];
-            var here = laid.Lies(k);
-            if (here.edge < -0.35f) continue;
-            float bare = 1f - here.upkeep, trodden = here.Trodden, few = Mathf.Min(1f, wide / 0.31f);
-            var middle = laid.Middle(k);
-            if (!s.held)
-            {
-                float likes = Mathf.Clamp01((bare - 0.35f) / 0.65f) * Mathf.Lerp(0.95f, 0.22f, trodden) * few;
-                for (int n = 0; n < 3; n++)
-                {
-                    if (laid.Unit(k, 10 + n) >= likes * (n == 0 ? 1f : 0.45f)) continue;
-                    float way = laid.Unit(k, 14 + n) * 2f * Mathf.PI, off = wide * (n == 0 ? 0.16f : 0.3f) * laid.Unit(k, 18 + n), which = laid.Unit(k, 22 + n);
-                    yield return new PavingGrowth(which < 0.45f ? Kind.Tuft : which < 0.86f ? Kind.Weed : Kind.Flower, middle + new Vector2(Mathf.Cos(way), Mathf.Sin(way)) * off, Mathf.Lerp(0.45f, 1f, laid.Unit(k, 26 + n)) * Mathf.Lerp(1f, 0.6f, trodden), laid.Unit(k, 30 + n) * 360f, true);
-                }
-                continue;
-            }
-            if (s.green < 0.3f || laid.Unit(k, 34) >= (s.green - 0.2f) * 0.75f * Mathf.Lerp(1f, 0.15f, trodden) * few) continue;
-            var (at, found) = Joint(laid, k, middle);
-            if (found) yield return new PavingGrowth(laid.Unit(k, 36) < 0.8f ? Kind.Tuft : Kind.Weed, at, Mathf.Lerp(0.25f, 0.6f, laid.Unit(k, 37)), laid.Unit(k, 38) * 360f, false);
+            if (laid.Lies(k).edge < -0.35f) continue;
+            foreach (var g in laid[k].held ? InJoint(laid, k) : InHollow(laid, k)) yield return g;
         }
+    }
+
+    static float Few(PavingLaid laid) => Mathf.Min(1f, laid.paving.laying.wide / 0.31f);
+
+    static IEnumerable<PavingGrowth> InHollow(PavingLaid laid, int k)
+    {
+        float wide = laid.paving.laying.wide, trodden = laid.Lies(k).Trodden, likes = Mathf.Clamp01((0.65f - laid.Lies(k).upkeep) / 0.65f) * Mathf.Lerp(0.95f, 0.22f, trodden) * Few(laid);
+        for (int n = 0; n < 3; n++)
+        {
+            if (laid.Unit(k, 10 + n) >= likes * (n == 0 ? 1f : 0.45f)) continue;
+            float way = laid.Unit(k, 14 + n) * 2f * Mathf.PI, off = wide * (n == 0 ? 0.16f : 0.3f) * laid.Unit(k, 18 + n), which = laid.Unit(k, 22 + n);
+            var kind = which < 0.4f ? Kind.Tuft : which < 0.92f ? Kind.Weed : Kind.Flower;
+            yield return new PavingGrowth(kind, laid.Middle(k) + new Vector2(Mathf.Cos(way), Mathf.Sin(way)) * off, Mathf.Lerp(0.45f, 1f, laid.Unit(k, 26 + n)) * Mathf.Lerp(1f, 0.6f, trodden), laid.Unit(k, 30 + n) * 360f, true);
+        }
+    }
+
+    static IEnumerable<PavingGrowth> InJoint(PavingLaid laid, int k)
+    {
+        float green = laid[k].green;
+        if (green < 0.3f || laid.Unit(k, 34) >= (green - 0.2f) * 0.75f * Mathf.Lerp(1f, 0.15f, laid.Lies(k).Trodden) * Few(laid)) yield break;
+        var (at, found) = Joint(laid, k, laid.Middle(k));
+        if (found) yield return new PavingGrowth(laid.Unit(k, 36) < 0.8f ? Kind.Tuft : Kind.Weed, at, Mathf.Lerp(0.25f, 0.6f, laid.Unit(k, 37)), laid.Unit(k, 38) * 360f, false);
     }
 
     static (Vector2 at, bool found) Joint(PavingLaid laid, int k, Vector2 middle)

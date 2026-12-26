@@ -104,15 +104,13 @@ Slab SlabAt(float2 p)
     s.own = int2(base) + int2(who % 3 - 1, who / 3 - 1);
     s.stood = StoodAt(s.own);
     s.from = first * _PavingShape.x;
-    int about = s.stood.held > 0.5 ? 511 : (s.stood.beside & 15) | (s.stood.beside >> 4) << 5;
+    int about = s.stood.held > 0.5 ? -1 : ((s.stood.beside & 15) | (s.stood.beside >> 4) << 5) << 4;
     float2 toward = 0.0;
     [unroll] for (int m = 0; m < 9; m++)
     {
-        int2 step_ = int2(m % 3 - who % 3, m / 3 - who / 3);
-        bool stands = max(abs(step_.x), abs(step_.y)) > 1 ? s.stood.held > 0.5 : (about >> (step_.y * 3 + step_.x + 4)) & 1;
         float2 apart = all[m] - first;
         float long_ = dot(apart, apart);
-        if (long_ < 1e-6 || !stands) continue;
+        if (long_ < 1e-6 || ((about >> (m - who + 8)) & 1) == 0) continue;
         apart *= rsqrt(long_);
         float to = 0.5 * dot(all[m] + first, apart), share = saturate(0.5 + 0.5 * (inside - to) / _PavingShape.z);
         inside = lerp(inside, to, share) - _PavingShape.z * share * (1.0 - share);
@@ -170,53 +168,63 @@ PavingDot PavingAgedOf(float2 at, float footprint, float edge, float3 mean, floa
 {
     PavingDot r;
     float3 p = float3(at.x, 0.0, at.y);
-    float broad = PavingNoise(p / 4.3 + 4.0), patch = PavingNoise(p / 1.1 + 9.0), some = PavingNoise(p / 0.17 + 2.0) * PavingSeen(0.17, footprint), fine = PavingNoise(p / 0.05) * PavingSeen(0.05, footprint);
+    float patch = PavingNoise(p / 1.1 + 9.0), seen = PavingSeen(0.5 * _PavingShape.x, footprint);
+    half3 farEarth = lerp(_PavingEarth.rgb * 0.66, _PavingGreen.rgb, saturate(mean.y * 0.8)) * (1.0 + 0.3 * patch);
+    half3 far = lerp(_PavingStone.rgb * half3(1.0, 1.0, 0.95) * (_PavingDeep.z * (0.98 + 0.14 * patch) * lerp(1.14, 0.8, mean.z)), farEarth, saturate(mean.x + 0.3 * mean.y));
+    r.colour = far;
+    r.bump = 0.0;
+    lit = 1.0;
+    [branch] if (seen <= 0.0) return r;
+    float some = PavingNoise(p / 0.17 + 2.0) * PavingSeen(0.17, footprint), fine = PavingNoise(p / 0.05) * PavingSeen(0.05, footprint);
     float close = 0.0;
-    [branch] if (footprint < 0.013) close = PavingNoise(p / 0.013) * PavingSeen(0.013, footprint);
+    [branch] if (footprint < 0.013) close = PavingNoise(float3(p.x * 0.8 + p.z * 0.6, (p.x - p.z) * 0.37, p.z * 0.8 - p.x * 0.6) / 0.013) * PavingSeen(0.013, footprint);
     Slab slab = SlabAt(at);
     Worn worn = WornOf(slab.stood.age, 0.006 * some + 0.0025 * fine);
     #ifdef PAVING_DEEP
-    [branch] if (dot(sight, sight) > 1e-6 && (slab.stood.held < 0.5 || slab.inside < worn.apart + worn.rim))
+    float most = slab.stood.held > 0.5 ? worn.joint : slab.stood.open * _PavingDeep.x;
+    [branch] if (dot(sight, sight) > 1e-6 && slab.inside < (slab.stood.held > 0.5 ? worn.apart + worn.rim : length(sight) * most + 0.001))
     {
-        at += sight * PavedMet(slab, worn, sight, slab.stood.held > 0.5 ? worn.joint : max(slab.stood.open * _PavingDeep.x, 1e-4));
+        at += sight * PavedMet(slab, worn, sight, most);
         slab = SlabAt(at);
         worn = WornOf(slab.stood.age, 0.006 * some + 0.0025 * fine);
     }
     #endif
     Stood s = slab.stood;
-    float own = PavingHash(float3(slab.own.x + 5.3, slab.own.y + 5.3, slab.own.x + 5.3)), hue = PavingHash(float3(slab.own.y + 9.1, slab.own.x + 9.1, slab.own.y + 9.1));
-    float seen = PavingSeen(0.5 * _PavingShape.x, footprint), rim = worn.rim + footprint, foot = worn.apart - 0.45 * footprint;
-    float joint = JointAt(slab.inside, foot, rim), deep = s.held > 0.5 ? joint : 1.0, wall = exp(-max(slab.inside, 0.0) / 0.035);
-    float soft = 0.12 + footprint / max(worn.rim, 0.012), over = s.sunk * s.sunk * 0.95 + 0.42 * some + 0.16 * fine + 0.12 * close + 0.2 * patch * s.sunk;
+    float own = PavingHash(float3(slab.own.x + 5.3, slab.own.y + 5.3, slab.own.x + 5.3)), mine = own * seen;
+    float rim = worn.rim + footprint, foot = worn.apart - 0.45 * footprint;
+    float bare = 1.0 - smoothstep(0.35, 0.85, s.sunk), joint = JointAt(slab.inside, foot, rim) * bare, deep = s.held > 0.5 ? joint : 1.0, wall = exp(-max(slab.inside, 0.0) / 0.035);
+    float soft = 0.12 + footprint / max(worn.rim, 0.012), loose = 1.0 - 0.75 * s.sunk;
+    float over = s.sunk * (0.3 + 0.75 * s.sunk) + 0.42 * some + (0.16 * fine + 0.12 * close) * loose;
+    over += 0.25 * patch * s.sunk + 0.5 * s.sunk * JointAt(slab.inside, 0.0, 0.45 * _PavingShape.x);
     float earthy = smoothstep(0.5 - soft, 0.5 + soft, deep + over * lerp(0.35, 1.0, max(s.age, s.sunk)));
 
-    float feet = saturate(edge * 0.8), polish = s.age * feet, broadly = saturate(0.5 + 0.6 * broad);
-    float tone = 0.64 + 0.5 * own * seen + 0.25 * (1.0 - seen), pits = smoothstep(0.3, 0.75, close + 0.5 * fine) * (1.0 - 0.7 * polish);
-    float grain = 0.92 + 0.12 * broadly + 0.14 * patch + (0.17 * fine + 0.13 * some + 0.12 * close) * lerp(1.15, 0.55, polish) - 0.22 * pits;
-    float dulled = lerp(1.14, 0.8, s.age), farDulled = lerp(1.14, 0.8, mean.z);
-    half3 stones = _PavingStone.rgb * (tone * grain * dulled) * lerp(half3(1.0, 1.0, 1.0), half3(1.04, 0.99, 0.92), hue * seen);
-    stones = lerp(stones, stones * half3(0.86, 0.92, 0.72), s.green * smoothstep(0.1, 0.7, patch + 0.6 * some + 0.3) * 0.7);
-    half3 earth = lerp(_PavingEarth.rgb, _PavingEarth.rgb * 0.82, 1.0 - s.held) * (1.0 + 0.35 * patch + 0.35 * fine + 0.2 * close);
-    float grit = smoothstep(0.42, 0.55, fine + 0.35 * close) * (1.0 - s.held);
-    earth = lerp(earth, _PavingStone.rgb * (0.4 + 0.3 * own), 0.7 * grit);
-    float green = smoothstep(0.2, 0.75, 1.05 * s.green + 0.3 * some + 0.22 * patch + 0.12 * fine) * saturate(s.green * 6.0);
+    float feet = saturate(edge * 0.8), polish = s.age * feet;
+    float tone = 0.64 + 0.5 * mine + 0.25 * (1.0 - seen), pits = smoothstep(0.35, 0.95, close + 0.5 * fine) * (1.0 - 0.7 * polish);
+    float grain = 0.92 + 0.06 + 0.14 * patch + (0.17 * fine + 0.13 * some + 0.12 * close) * lerp(1.15, 0.55, polish) - 0.22 * pits;
+    float dulled = lerp(1.14, 0.8, s.age);
+    half3 stones = _PavingStone.rgb * (tone * grain * dulled) * lerp(half3(1.04, 0.99, 0.93), half3(1.0, 1.0, 1.0), mine);
+    stones = lerp(stones, stones * half3(0.86, 0.92, 0.72), s.green * smoothstep(0.35, 0.9, patch + 0.6 * some + 0.5 * JointAt(slab.inside, foot, 3.0 * rim)) * 0.6);
+    float damp = saturate(max(5.0 * s.open, 0.75 * s.sunk)) * (0.9 + 0.3 * patch);
+    half3 earth = _PavingEarth.rgb * lerp(half3(1.0, 1.0, 1.0), half3(1.0, 0.88, 0.72), damp) * (lerp(0.85, 0.52, damp) * (1.0 + 0.25 * patch + 0.3 * some + 0.3 * fine + 0.2 * close));
+    float grit = smoothstep(0.4, 0.65, fine + 0.25 * close) * (1.0 - s.held);
+    earth = lerp(earth, _PavingStone.rgb * (0.4 + 0.3 * own), 0.45 * grit);
+    float green = smoothstep(0.3, 0.8, lerp(1.0, 0.62, s.open) * s.green + 0.3 * some + 0.22 * patch + 0.12 * fine) * saturate(s.green * 6.0);
     earth = lerp(earth, _PavingGreen.rgb * (1.0 + 0.5 * fine + 0.35 * some + 0.3 * close), green * lerp(0.85, 0.7, 1.0 - s.held));
     float shade = s.held > 0.5 ? lerp(1.0, lerp(0.42, 0.8, green), deep * saturate(worn.joint / 0.02)) : 1.0 - 0.62 * wall * s.open - 0.12 * s.open;
 
-    half3 farEarth = lerp(_PavingEarth.rgb * 0.9, _PavingGreen.rgb, saturate(mean.y * 0.8)) * (1.0 + 0.3 * patch);
-    half3 far = lerp(_PavingStone.rgb * ((0.94 * JointShare) * (0.98 + 0.14 * patch) * farDulled), farEarth, saturate(mean.x + 0.3 * mean.y));
     r.colour = lerp(far, lerp(stones, earth, earthy) * shade, seen);
 
-    float near = seen / (1.0 + footprint * footprint / 0.0012), up = s.held * step(foot, slab.inside) * saturate(1.0 - (slab.inside - foot) / rim) * (1.0 - earthy * 0.7);
+    float near = seen / (1.0 + footprint * footprint / 0.0012), climbs = (slab.inside - foot) / rim;
+    float up = s.held * saturate(4.0 * climbs + 0.5) * saturate(1.0 - climbs) * lerp(0.35, 1.0, bare) * (1.0 - earthy);
     float2 leans = -slab.toward * (up * lerp(1.0, 1.35, s.age));
     leans += slab.toward * ((1.0 - s.held) * s.open * 0.75 * wall);
-    leans += s.held * (1.0 - earthy) * (s.tip * 0.24 + slab.from * (_PavingShape.w * 3.4));
+    leans += s.held * (1.0 - earthy) * (s.tip * 0.24 + slab.from * (_PavingShape.w * 8.0));
     leans += float2(fine, some) * (0.1 * earthy);
     r.bump = float3(leans.x, 0.0, leans.y) * near;
 
-    float below = s.held > 0.5 ? worn.joint * joint + s.sunk * _PavingDeep.y : HollowAt(slab.inside, slab), level = max(length(sun.xz), 1e-3);
-    float to = dot(slab.toward, sun.xz) / level, reach = below * level / max(sun.y, 0.05) * to, wide = 0.006 + footprint + 0.12 * reach;
-    lit = 1.0 - near * smoothstep(-wide, wide, reach - max(slab.inside, 0.0) - s.held * worn.apart * 0.5) * step(0.05, to);
+    float below = s.held > 0.5 ? worn.joint * joint + s.sunk * _PavingDeep.y * bare : HollowAt(slab.inside, slab), level = max(length(sun.xz), 1e-3);
+    float to = dot(slab.toward, sun.xz) / level, reach = below * level / max(sun.y, 0.05) * to, wide = 0.012 + footprint + 0.3 * reach;
+    lit = 1.0 - 0.8 * near * smoothstep(-wide, wide, reach - max(slab.inside, 0.0) - s.held * worn.apart * 0.5) * step(0.05, to);
     return r;
 }
 

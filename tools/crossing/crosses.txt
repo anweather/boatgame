@@ -1170,8 +1170,8 @@ LandPlan/PlantRulesStone.cs
 LandPlan/PlantRulesThorn.cs
 LandPlan/PlantRulesWarm.cs
 LandPlan/PlantRulesWhite.cs
-LandPlan/RareGrid.cs
 LandPlan/PooledRock.cs
+LandPlan/RareGrid.cs
 LandPlan/RockBody.cs
 LandPlan/RockBreaking.cs
 LandPlan/RockClearance.cs
@@ -1349,6 +1349,12 @@ Materials/FrondColours.cs
 Materials/IslandPlantPalette.cs
 Materials/IslandPlantPaletteHome.cs
 Materials/KitPalette.cs
+Materials/PavingAt.cs
+Materials/PavingGrowth.cs
+Materials/PavingLaid.cs
+Materials/PavingLaying.cs
+Materials/PavingPattern.cs
+Materials/PavingSubstance.cs
 Materials/PersonPart.cs
 Materials/PlankStrips.cs
 Materials/ReefPalette.cs

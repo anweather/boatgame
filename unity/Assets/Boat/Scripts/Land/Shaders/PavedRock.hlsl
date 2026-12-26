@@ -1,4 +1,5 @@
-// The floor of a town in rock (_ROCK_PAVED, the city in the cave's own material, City/Game/Hollow/HollowLaid.cs) paved by the material library (Paving.hlsl), handed on as broken rock is; _ROCK_PAVED_DEEP asks for the depth of its joints.
+// The floor of a town in rock (_ROCK_PAVED, the city in the cave's own material, City/Game/Hollow/HollowLaid.cs) paved by the material library (Paving.hlsl), handed on
+// as broken rock is; _ROCK_PAVED_DEEP asks for the depth of its joints.
 #ifndef BOAT_PAVED_ROCK
 #define BOAT_PAVED_ROCK
 

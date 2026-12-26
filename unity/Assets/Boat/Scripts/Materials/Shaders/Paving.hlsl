@@ -155,7 +155,8 @@ float DeepMet(Flag flag, FlagLaid lies, float2 run)
 PavingDot PavingOf(half3 pale, float3 p, float lies, float footprint, float edge, float2 slope, float2 run, out float laid)
 {
     PavingDot r;
-    float broad = PavingNoise(p / 4.3 + 4.0), patch = PavingNoise(p / 1.1 + 9.0), some = PavingNoise(p / 0.17 + 2.0) * PavingSeen(0.17, footprint), fine = PavingNoise(p / 0.05) * PavingSeen(0.05, footprint);
+    float broad = PavingNoise(p / 4.3 + 4.0), patch = PavingNoise(p / 1.1 + 9.0);
+    float some = PavingNoise(p / 0.17 + 2.0) * PavingSeen(0.17, footprint), fine = PavingNoise(p / 0.05) * PavingSeen(0.05, footprint);
     float close = 0.0;
     [branch] if (footprint < 0.013) close = PavingNoise(p / 0.013) * PavingSeen(0.013, footprint);
     float2 at = p.xz;

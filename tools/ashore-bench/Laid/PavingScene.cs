@@ -84,6 +84,8 @@ public sealed class PavingScene
         return s;
     }
 
+    static float Breath(Vector2 q) => 1f + (PathVerge.Noise(new Vector2(q.x * 0.12f + 6.6f, q.y * 0.12f + 6.6f)) - 0.5f) * PathVerge.Breathes;
+
     bool On(Vector2 p)
     {
         float along = Vector2.Dot(p - from, way), aside = Mathf.Abs(Vector2.Dot(p - from, Aside));
@@ -103,12 +105,12 @@ public sealed class PavingScene
         var laid = new PavingLaid(paving, 487, low, high, Lies, Mathf.Atan2(-way.x, way.y) * Mathf.Rad2Deg);
         var corners = new List<float>();
         var tris = new List<int>();
-        int across = Mathf.CeilToInt((half + Side) * 2f / 0.15f), long_ = Mathf.CeilToInt((Long + 2f * Side) / 0.25f);
+        int across = Mathf.CeilToInt((half + Side) * 2f / 0.1f), long_ = Mathf.CeilToInt((Long + 2f * Side) / 0.25f);
         Vector3 Skin(float along, float aside)
         {
             var p = At(along, aside);
-            float edge = Lies(p).edge, sinks = Mathf.Clamp01((0.08f - edge) / (Side - 0.12f));
-            return new Vector3(p.x, Ground(p) + Mathf.Lerp(Lift + 0.03f * Mathf.Clamp01(edge / half), -0.05f, sinks), p.y);
+            float edge = Lies(p).edge, sinks = Mathf.Clamp01((0.02f - edge + 0.35f * (PathVerge.Noise(p * 1.7f) - 0.5f)) / 0.35f);
+            return new Vector3(p.x, Ground(p) + Mathf.Lerp(Lift + 0.03f * Mathf.Clamp01(edge / half), -0.06f, sinks), p.y);
         }
         for (int j = 0; j <= long_; j++)
             for (int i = 0; i <= across; i++)
@@ -132,11 +134,13 @@ public sealed class PavingScene
         {
             float t = along / Long;
             worn.line.Add(of.plan.centre + At(along, 0f));
-            worn.halfWide.Add(Mathf.Min(PathNear.MostHalfWide, (half + Mathf.Lerp(-0.22f, 0.06f, Mathf.Lerp(near[1], far[1], t))) / 0.76f));
+            float wanted = half + Mathf.Lerp(-0.3f, 0.12f, Mathf.Lerp(near[1], far[1], t));
+            worn.halfWide.Add(Mathf.Min(PathNear.MostHalfWide, wanted / Breath(At(along, 0f))));
         }
         var map = PathNear.Of(of.plan.WornPaths().Append(worn).ToList(), of.plan.centre);
         Bytes.Write(Path.Combine(folder, $"paving-{id}-near.map"), map.cells.Select(x => x / 255f).ToArray());
         Grown(laid, id);
+        var ground = GroundPalette.Of(of.plan.made);
         string V(Vector4 v) => string.Format(Inv, "[{0},{1},{2},{3}]", v.x, v.y, v.z, v.w);
         int held = 0, gone = 0;
         for (int k = 0; k < laid.Count; k++)
@@ -146,24 +150,23 @@ public sealed class PavingScene
             else gone++;
         }
         Console.WriteLine($"paving {id}: age {near[0]}, upkeep {near[1]}: {held} stones, {gone} gone, {laid.Growths().Count()} plants, a map of {laid.wide} by {laid.deep}");
-        said.Add($"{{\"id\":{id},\"cut\":{(paving.laying.coursed ? "true" : "false")},\"count\":{tris.Count},\"map\":[{laid.wide},{laid.deep}],\"near\":[{map.wide},{map.deep}],\"nearRect\":{V(map.Rect)},\"numbers\":{{{string.Join(",", laid.Numbers().Select(n => $"\"{n.name}\":{V(n.value)}"))}}}}}");
+        said.Add($"{{\"id\":{id},\"cut\":{(paving.laying.coursed ? "true" : "false")},\"count\":{tris.Count},\"map\":[{laid.wide},{laid.deep}],\"near\":[{map.wide},{map.deep}],\"nearRect\":{V(map.Rect)},\"numbers\":{{{string.Join(",", laid.Numbers(ground.worn.linear * 0.9f, ground.lush.linear * 0.85f).Select(n => $"\"{n.name}\":{V(n.value)}"))}}}}}");
     }
 
     static readonly Dictionary<PavingGrowth.Kind, (IslandPlant plant, float size)[]> Plants = new()
     {
-        [PavingGrowth.Kind.Tuft] = new[] { (IslandPlant.MeadowGrass, 0.55f), (IslandPlant.MeadowGrass, 0.42f) },
-        [PavingGrowth.Kind.Weed] = new[] { (IslandPlant.ScurvyGrass, 0.8f), (IslandPlant.VergeFlower, 0.5f) },
-        [PavingGrowth.Kind.Flower] = new[] { (IslandPlant.Daisy, 0.7f), (IslandPlant.Poppy, 0.6f) },
+        [PavingGrowth.Kind.Tuft] = new[] { (IslandPlant.Marram, 0.3f), (IslandPlant.MeadowGrass, 0.6f), (IslandPlant.Marram, 0.42f) },
+        [PavingGrowth.Kind.Weed] = new[] { (IslandPlant.Bracken, 0.3f), (IslandPlant.ScurvyGrass, 0.7f), (IslandPlant.Bracken, 0.2f) },
+        [PavingGrowth.Kind.Flower] = new[] { (IslandPlant.Daisy, 0.6f), (IslandPlant.Poppy, 0.5f), (IslandPlant.Daisy, 0.5f) },
     };
 
     void Grown(PavingLaid laid, int id)
     {
         var by = new Dictionary<int, Stand>();
-        int n = 0;
         foreach (var g in laid.Growths())
         {
-            var (plant, size) = Plants[g.kind][n++ % 2];
-            int slot = IslandPlantStand.Slot(plant, n % Mathf.Max(1, IslandPlantShapes.ShapesOf(plant)));
+            var (plant, size) = Plants[g.kind][(int)(g.turn * 7.3f) % 3];
+            int slot = IslandPlantStand.Slot(plant, (int)(g.turn * 3.1f) % Mathf.Max(1, IslandPlantShapes.ShapesOf(plant)));
             if (!by.TryGetValue(slot, out var stand))
             {
                 var to = IslandPlantShapes.LevelsOf(plant);

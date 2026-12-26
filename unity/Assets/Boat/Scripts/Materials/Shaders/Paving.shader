@@ -1,4 +1,8 @@
-// Paving as a street, a yard, a quay or a floor wears it (the material library, #1769): a mesh of its own laid a few centimetres over the ground, its corners carrying how far inside the paving's edge they lie in metres and the far look's mean (PavingLaid.Mean), its sides sunk into the ground so that earth meets earth with no dot thrown away. Painted by PavingAged.hlsl from the small map of its stones, in the mesh's own metres; lit by the sun with shadows, the sky, the clouds' shade and the fires near it, and through the air as the ground is. _PAVING_COURSED: cut stones in rows. _PAVING_DEEP: joints and hollows that move with the eye, near by. A material kept as a file asks for each, or a build leaves it out.
+// Paving as a street, a yard, a quay or a floor wears it (the material library, #1769): a mesh of its own laid a few centimetres over the ground, its corners carrying
+// how far inside the paving's edge they lie in metres and the far look's mean (PavingLaid.Mean), its sides sunk into the ground so that earth meets earth with no dot
+// thrown away. Painted by PavingAged.hlsl from the small map of its stones, in the mesh's own metres; lit by the sun with shadows, the sky, the clouds' shade and the
+// fires near it, and through the air as the ground is. _PAVING_COURSED: cut stones in rows. _PAVING_DEEP: joints and hollows that move with the eye, near by. A material
+// kept as a file asks for each, or a build leaves it out.
 Shader "Boat/Paving"
 {
     Properties
@@ -9,7 +13,7 @@ Shader "Boat/Paving"
         _PavingShape ("Wide, strays, corner, dome", Vector) = (0.31, 0.72, 0.16, 0)
         _PavingJoint ("Row to row, joint new, joint old", Vector) = (0.31, 0.005, 0.022, 0)
         _PavingRim ("Rim new, rim old, open new, open old", Vector) = (0.007, 0.033, 0.012, 0.04)
-        _PavingDeep ("Hollow, sinks", Vector) = (0.06, 0.035, 0, 0)
+        _PavingDeep ("Hollow, sinks, light afar", Vector) = (0.075, 0.035, 0.87, 0)
         _PavingMap ("The map's first square and its size", Vector) = (0, 0, 1, 1)
         _PavingTurn ("The rows' way", Vector) = (1, 0, 0, 0)
         [NoScaleOffset] _PavingStones ("The stones", 2D) = "white" {}
