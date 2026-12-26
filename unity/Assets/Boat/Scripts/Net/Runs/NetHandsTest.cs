@@ -1,7 +1,7 @@
 using System.Globalization;
 using UnityEngine;
 
-// A test of the hands on what they hold with two players (B208; tools/make/net.mjs <folder> 160 local hands), on both copies (-net-test-hands; NetSession adds it). Both begin aboard the raft at sea; the host lays it upright 70 m off the village's dock and comes aboard. The joiner takes and works, in turn, the tiller, both oars, both oars again from the rowing place (B318), the sheet, the halyard, the anchor's line, the speaking horn and the bucket (bailing, aboard the village canoe the host launches for it); the host watches it. Twice a second of the shared clock each copy logs a NET HANDS line: what the joiner holds, how far each of its hands is from its grip and how fast each went in the boat in real time, on its own body (the joiner) or the body it sees (the host); the host saves a picture of each. Once a second each logs how many times the joiner's bucket dipped, on its own body or the one the host sees (B230).
+// A test of the hands on what they hold with two players (B208; tools/make/net.mjs <folder> 160 local hands), on both copies (-net-test-hands; NetSession adds it). Both begin aboard the raft at sea; the host lays it upright 70 m off the village's dock and comes aboard. The joiner takes and works, in turn, the tiller, both oars, both oars again from the rowing place (B318), the sheet, the halyard, the anchor's line, the speaking horn and the bucket (bailing, aboard the village canoe the host launches for it); the host watches it. Twice a second of the shared clock each copy logs a NET HANDS line: what the joiner holds, how far each of its hands is from its grip and how fast each went in the boat in real time, on its own body (the joiner) or the body it sees (the host); the host saves a picture of each. The joiner begins once its game has run three seconds without standing still, as it does while it joins, so that a hold is never judged while no frame is drawn. Once a second each logs how many times the joiner's bucket dipped, on its own body or the one the host sees (B230).
 public class NetHandsTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -21,7 +21,7 @@ public class NetHandsTest : NetRun
 
     public const float DipsBy = 0.05f;
 
-    const float HoldFor = 8f, From = 20f;
+    const float HoldFor = 8f, From = 20f, StoodStill = 0.5f, RunsFor = 3f;
 
     double nextLog;
     bool laid, launched;
@@ -38,7 +38,20 @@ public class NetHandsTest : NetRun
 
     static bool Bails(int hold) => hold >= 0 && hold < Holds.Length && Holds[hold][0] == Grip.Bucket;
 
-    static int Hold(float time) => time < From ? -1 : (int)((time - From) / HoldFor);
+    float runs, begins = float.PositiveInfinity;
+
+    static int Hold(float time, float from) => time < from ? -1 : (int)((time - from) / HoldFor);
+
+    int JoinersHold()
+    {
+        runs = GameClock.FrameTookSeconds > StoodStill ? 0f : runs + GameClock.FrameTookSeconds;
+        if (float.IsPositiveInfinity(begins) && runs > RunsFor && GameClock.Time >= From)
+        {
+            begins = GameClock.Time;
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDS the joiner begins its holds at {0:0.0}, its game having run {1:0} s without standing still", begins, RunsFor));
+        }
+        return Hold(GameClock.Time, begins);
+    }
 
     static string Name(int hold) => hold >= 0 && hold < Holds.Length ? string.Join("+", System.Array.ConvertAll(Holds[hold], g => g.ToString().ToLowerInvariant())) : "nothing";
 
@@ -157,8 +170,7 @@ public class NetHandsTest : NetRun
             Lay(raft);
             s.Board(raft, raft.transform.TransformPoint(new Vector3(0f, 0f, 0.9f)));
         }
-        int hold = Hold(GameClock.Time);
-        if (host && !launched && Bails(Hold(GameClock.Time + HoldFor)) && CanoeYard.Instance != null)
+        if (host && !launched && Bails(Hold(GameClock.Time + HoldFor, From)) && CanoeYard.Instance != null)
         {
             launched = true;
             Debug.Log("NET HANDS the host launches the village canoe for the bucket: " + (CanoeYard.Instance.LaunchNow() != null ? "afloat" : "not afloat"));
@@ -168,7 +180,7 @@ public class NetHandsTest : NetRun
             WatchTheJoiner(s, raft);
             return;
         }
-        WorkTheHold(s, raft, hold);
+        WorkTheHold(s, raft, JoinersHold());
     }
 
     void WorkTheHold(Sailor s, Boat raft, int hold)

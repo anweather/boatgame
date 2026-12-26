@@ -22,6 +22,17 @@ export const ShortestFor = {
 
 export const secondsFor = (mode) => Math.max(EverydayRun, ShortestFor[mode]?.seconds ?? 0);
 
+export const StaysAtMost = 180;
+
+export async function staysFor(done, { most = StaysAtMost, every = 1, wait = (s) => new Promise((r) => setTimeout(r, s * 1000)) } = {}) {
+  let stayed = 0;
+  while (!done() && stayed < most) {
+    await wait(every);
+    stayed += every;
+  }
+  return stayed;
+}
+
 export function tooShort(mode, run) {
   if (!(run >= ShortestRun)) return `net.mjs: ${run} s is too short: each copy grows the home island as it starts (about 28 s) and first reports about 40 s in, so a run under ${ShortestRun} s gets no report from one or both; give 60 for the everyday check`;
   const shortest = ShortestFor[mode];

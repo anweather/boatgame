@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { machine, stalePsoLibrary, psoLargest, refuseUserSaves, withOwnSaves, toolSaves, here, noBuildHere, normalGame, oldGame, playing, saysWhichGame, startGame, playersFolderListing, listingChanges } from './machine.mjs';
+import { machine, stalePsoLibrary, psoLargest, refuseUserSaves, withOwnSaves, toolSaves, here, noBuildHere, normalGame, oldGame, gamePlayed, playing, saysWhichGame, startGame, playersFolderListing, listingChanges } from './machine.mjs';
 
 test('on Windows the build is Boat.exe under Builds/Windows and the saves under LocalLow', () => {
   const m = machine('win32', 'C:\\Users\\a', 'C:\\work\\boatgame');
@@ -83,6 +83,9 @@ test('a build is started with a word on which game, and a tool that means the ol
   assert.deepEqual(playing(oldGame, ['-aboard'], []), ['-nothing-new', '-aboard']);
   assert.deepEqual(playing(oldGame, ['-aboard', normalGame], []), ['-aboard', '-all-new']);
   assert.deepEqual(playing(oldGame, ['-aboard'], ['-all-new']), ['-aboard'], 'BOAT_GAME_ARGS may say it');
+  assert.equal(gamePlayed([], []), 'the game of before');
+  assert.equal(gamePlayed([normalGame, '-not', 'people'], []), 'everything new with -not people');
+  assert.equal(gamePlayed(['-people'], []), 'the game of before with -people');
   assert.equal(saysWhichGame(['-people']), false);
   assert.throws(() => startGame(['-aboard'], { game: process.execPath, saves: 'test' }), /which game/);
 });

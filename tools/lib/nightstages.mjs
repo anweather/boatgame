@@ -1,5 +1,6 @@
 // The nightly's stages (#1551, tools/make/nightly.mjs): each one's command, its deadline and the state it needs (the Editor open or closed, a build, Unity or the game at all, and so the graphics lock: #1669), for a night and for the run after a batch; which of them run again for the checks that were red; and what a tool says when it refused to run or could not, which is "did not run" and never a failure (a stage cut short at its deadline is called that, with how far it got). The planted faults come last, with time for the plain set once before and once a fault.
 import path from 'node:path';
+import { normalGame } from './machine.mjs';
 import { secondsFor } from './netlengths.mjs';
 
 const refusals = [
@@ -42,9 +43,9 @@ export function whyNotRun(result) {
 export function stageList({ out, afterBatch = false, guards = [], fresh = false, benchBusy = () => null }) {
   const at = (...p) => path.join(out, ...p);
   const stage = (key, label, script, args, minutes, more = {}) => ({ key, label, script, args, minutes, unity: true, out, log: at(`${key}.log`), ...more });
-  const net = (mode, three) => {
-    const key = `${mode}${three ? '-three' : ''}`, seconds = secondsFor(mode);
-    return stage(`net-${key}`, `${three ? 'three' : 'two'} players, ${mode}`, 'make/net.mjs', [at('net', key), String(seconds), 'local', ...(mode === 'plain' ? [] : [mode]), ...(three ? ['--three'] : [])], Math.max(8, Math.ceil(seconds / 60) + 5), { step: 'net', build: true, editor: 'closed' });
+  const net = (mode, three, everythingNew = false) => {
+    const key = `${mode}${three ? '-three' : ''}${everythingNew ? '-everything-new' : ''}`, seconds = secondsFor(mode);
+    return stage(`net-${key}`, `${three ? 'three' : 'two'} players, ${mode}${everythingNew ? ', everything new' : ''}`, 'make/net.mjs', [at('net', key), String(seconds), 'local', ...(mode === 'plain' ? [] : [mode]), ...(three ? ['--three'] : []), ...(everythingNew ? ['--game', normalGame] : [])], Math.max(8, Math.ceil(seconds / 60) + (everythingNew ? 8 : 5)), { step: 'net', build: true, editor: 'closed' });
   };
   const build = stage('build', 'the build', 'make/build.mjs', [], 40, { step: 'build', editor: 'open' });
   const editor = stage('editor', "the Editor's tests, every class and its long tests", 'check/tests.mjs', ['--all', '--quiet'], 90, { step: 'editor', editor: 'open' });
@@ -60,14 +61,14 @@ export function stageList({ out, afterBatch = false, guards = [], fresh = false,
   if (afterBatch) return [
     build, editor, ...core, guard,
     stage('tour', 'the full scripted run', 'check/tour.mjs', [], 70, { step: 'tour', build: true, editor: 'open' }),
-    goldenTake, goldenCompare, net('plain'), net('hands'), net('plain', true), bench,
+    goldenTake, goldenCompare, net('plain'), net('hands'), net('hands', false, true), net('plain', true), bench,
   ];
   return [
     build, guard,
     stage('playthrough', 'the playthrough', 'check/playthrough.mjs', [at('films')], 30, { step: 'playthrough', editor: 'open' }),
     goldenTake,
     stage('repeat', 'the quick scripted run twice, the same both times', 'check/tour.mjs', ['quick', 'repeat', '2'], 100, { step: 'repeat', build: true, editor: 'open' }),
-    editor, net('plain'), net('hands'), bench, goldenCompare, ...core,
+    editor, net('plain'), net('hands'), net('hands', false, true), bench, goldenCompare, ...core,
   ];
 }
 
