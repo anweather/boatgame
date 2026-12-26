@@ -608,7 +608,13 @@ Shader "Boat/Sea"
                 #ifdef SEA_MET
                 float fanFootprint = length(fwidth(near));
                 half3 fanLight = SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5;
-                [branch] if (_SeaFans[0].z > 0.0) color = FanOver(color, FanAt(p.xz, near, fanFootprint), fanLight, absorbed);
+                float2 fan = 0.0;
+                [branch] if (_SeaFans[0].z > 0.0)
+                {
+                    fan = FanAt(p.xz, near, fanFootprint);
+                    color = FanOver(color, fan, fanLight, absorbed);
+                }
+                half3 muddy = color;
                 #endif
                 float2 screen = GetNormalizedScreenSpaceUV(input.positionCS);
                 float nearWater = NearWaterShare(input.surf.z);
@@ -616,6 +622,9 @@ Shader "Boat/Sea"
                 float stirred = _BeachLook.x > 0.0 ? SeaStirred(surfPresence, surfBroken, depth, local) : 0.0;
                 [branch] if (nearWater > 0.0)
                     color = lerp(color, SeenThrough(color, screen, input.positionCS.w, v, n, light, shade, absorbed, rain, squeeze, stirred, max(depth, 0.0), soft, along), SeaBedHandedOver(p.xz));
+                #ifdef SEA_MET
+                [branch] if (fan.x > 0.0) color = FanHides(color, muddy, fan, depth);
+                #endif
 
                 float faceSteep = length(input.normalWS.xz);
                 #if !defined(SEA_LOW)
@@ -689,6 +698,9 @@ Shader "Boat/Sea"
                 float mirrorShare = min(mirrorSeen, lerp(1.0, mirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
                 [branch] if (blue > 0.0) mirrorShare = lerp(mirrorShare, BlueMirror(dot(n, v), sigma, into, saturate(dot(normalize(input.normalWS), v)),
                     sunward) * (1.0 - 0.4 * max(squall, ruffle)), blue);
+                #ifdef SEA_MET
+                mirrorShare *= FanDulls(fan);
+                #endif
                 [branch] if (blue > 0.0) color *= lerp(1.0, BlueUnderDark(sky, SampleSH(half3(0, 1, 0))), blueOpen);
                 [branch] if (blue > 0.0) sky = lerp(sky, BlueByNight(BlueSky(sky, blueLight, light.direction.y, sunward), p - _WorldSpaceCameraPos), blue * (1.0 - stormMet));
                 sky = StormInWater(sky, stormMet, stormLit, storm);
