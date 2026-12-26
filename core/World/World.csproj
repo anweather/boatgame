@@ -37,6 +37,7 @@
     <Compile Include="$(Game)World/FrameTurn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/TurnsAhead.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LampHeld.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/GroundLamps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/EffectClock.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/IslandsSent.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Throwing.cs" Link="Game/%(Filename)%(Extension)" />
