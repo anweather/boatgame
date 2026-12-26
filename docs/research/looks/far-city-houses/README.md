@@ -40,3 +40,9 @@ Houses weighed as Mawas has them; "others" leaves out the hulks and the fish lan
 
 The cities' near walls carry no texture places, so mats, sails and cloth are drawn at 55 % of their colour, dock boards at 36 %, tarred wood at 3 %. The far houses now match
 what is drawn. Mending the near walls would brighten every city: worth a task, and `KitFirstDots.cs` goes with it.
+
+## What was proved
+
+`Tests.Kit` whole (199), the city's and the kit's classes of `Tests.Islandmaker` (49), `HomeAfarTests`, the lint, Unity's compilers. The whole core set does not fit this machine
+(it ran out of memory, and out of time). Nine tests of `Tests.Integration.Islands` (the inland plants, `OnOtherSeedsToo`) fail when run after the home village's, the same nine on
+the branch this was cut from; the plants' four pass alone. One tools' test fails there too (`views/flying/film.mjs:41`).
