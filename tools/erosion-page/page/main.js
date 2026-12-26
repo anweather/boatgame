@@ -126,22 +126,6 @@ function islandCame(d) {
       index.push(c, c + 1, c + w, c + 1, c + w + 1, c + w);
     }
   drawn.land = laid(drawn.land, [], Uint32Array.from(index));
-  const ribbon = { place: [], cell: [] };
-  d.streams.forEach((s, which) => {
-    const end = which === d.longest ? Math.max(1, s.x.length - 165) : s.x.length;
-    let last = null, gone = 0;
-    for (let k = 0; k < end; k++) {
-      const a = Math.max(0, k - 1), b = Math.min(s.x.length - 1, k + 1), dx = s.x[b] - s.x[a], dy = s.y[b] - s.y[a], l = Math.hypot(dx, dy) || 1, r = s.half[k] * Math.min(1, k / 14) * 0.82, y = s.bed[k] + Math.max(0.16, s.bank[k] * 0.4);
-      gone += 2;
-      const now = [[s.x[k] - (dy / l) * r, y, -(s.y[k] + (dx / l) * r), -1, gone], [s.x[k] + (dy / l) * r, y, -(s.y[k] - (dx / l) * r), 1, gone]];
-      if (last) for (const v of [last[0], last[1], now[0], last[1], now[1], now[0]]) {
-        ribbon.place.push(v[0], v[1], v[2]);
-        ribbon.cell.push(v[3], v[4]);
-      }
-      last = now;
-    }
-  });
-  drawn.threads = laid(drawn.threads, [[F(ribbon.place), 3], [F(ribbon.cell), 2]]);
   const size = (w - 1) * d.step;
   state.size = size;
   if (!same) {
@@ -159,6 +143,26 @@ function islandCame(d) {
   state.plays = false;
   if (!same) seen('island');
   askStorm();
+}
+
+function threaded() {
+  const d = state.isle;
+  const ribbon = { place: [], cell: [] };
+  d.streams.forEach((s, which) => {
+    const end = which === d.longest ? Math.max(1, s.x.length - 165) : s.x.length;
+    let last = null, gone = 0;
+    for (let k = 0; k < end; k++) {
+      const a = Math.max(0, k - 1), b = Math.min(s.x.length - 1, k + 1), dx = s.x[b] - s.x[a], dy = s.y[b] - s.y[a], l = Math.hypot(dx, dy) || 1, r = s.half[k] * Math.min(1, k / 14) * 0.82, y = Math.max(s.bed[k] + Math.max(0.16, s.bank[k] * 0.4), groundAt(s.x[k], s.y[k], 0) + 0.12, groundAt(s.x[k] - (dy / l) * r * 0.6, s.y[k] + (dx / l) * r * 0.8, 0) + 0.1, groundAt(s.x[k] + (dy / l) * r * 0.6, s.y[k] - (dx / l) * r * 0.8, 0) + 0.1);
+      gone += 2;
+      const now = [[s.x[k] - (dy / l) * r, y, -(s.y[k] + (dx / l) * r), -1, gone], [s.x[k] + (dy / l) * r, y, -(s.y[k] - (dx / l) * r), 1, gone]];
+      if (last) for (const v of [last[0], last[1], now[0], last[1], now[1], now[0]]) {
+        ribbon.place.push(v[0], v[1], v[2]);
+        ribbon.cell.push(v[3], v[4]);
+      }
+      last = now;
+    }
+  });
+  drawn.threads = laid(drawn.threads, [[F(ribbon.place), 3], [F(ribbon.cell), 2]]);
 }
 
 function stormCame(s) {
@@ -186,7 +190,7 @@ function stormCame(s) {
     const m = mesh(), high = (x, y) => groundAt(x, y, 0), spots = [];
     for (let k = s.from + 3, n1 = 0; k < s.to - 1; k += 6, n1++) {
       const [x, y, half] = s.line[k], [ex, ey] = s.line[k + 1], dx = (ex - x) / 2, dy = (ey - y) / 2, side = n1 % 2 ? -1 : 1, out = half + 8.2 + (n1 % 3) * 0.6, hx = x - dy * out * side, hy = y + dx * out * side;
-      if (spots.some(([a, b]) => Math.hypot(a - hx, b - hy) < 8) || s.line.some(([a, b, h]) => Math.hypot(a - hx, b - hy) < h + 5.6)) continue;
+      if (spots.some(([a, b]) => Math.hypot(a - hx, b - hy) < 8) || s.line.some(([a, b, h]) => Math.hypot(a - hx, b - hy) < h + 5.6) || state.isle.streams.some((t, w) => w !== state.isle.longest && t.x.some((a, i) => Math.hypot(a - hx, t.y[i] - hy) < t.half[i] + 5))) continue;
       spots.push([hx, hy]);
       house(m, [hx, high(hx, hy) + 0.1, -hy], -Math.atan2(dy, dx) + (side > 0 ? 0 : Math.PI), 0.92);
     }
@@ -194,6 +198,7 @@ function stormCame(s) {
     works(m, s.works, high, s.kept === 0);
     drawn.built = laid(drawn.built, [[F(m.place), 3], [F(m.way), 3], [F(m.paint), 3]]);
   }
+  threaded();
   planted();
   if (state.view === 'bank' || state.view === 'stream' || state.view === 'beach') seen(state.view);
   says();
@@ -382,8 +387,12 @@ export function seen(name) {
   }
   if (s && name === 'bank') {
     let best = s.from + 6;
-    for (let k = s.from + 4; k < s.to - 6; k++) if (Math.abs(s.line[k][3]) > Math.abs(s.line[best][3])) best = k;
-    const a = Math.max(1, best - 7), side = s.line[best][3] > 0 ? -1 : 1, [x, y, half] = s.line[a], [ex, ey] = s.line[a + 1], dx = (ex - x) / 2, dy = (ey - y) / 2, out = (half + 1.3) * side, [bx, by, bh, bb] = s.line[best + 1], foot = [x - dy * out, y + dx * out];
+    const worth = (k) => {
+      const side = s.line[k][3] > 0 ? -1 : 1;
+      return Math.abs(s.line[k][3]) - s.works.filter((w) => w.side === side && w.station >= k - 8 && w.station <= k + 1 && w.kind).length * 0.08;
+    };
+    for (let k = s.from + 4; k < s.to - 4; k++) if (worth(k) > worth(best)) best = k;
+    const a = Math.max(1, best - 7), side = s.line[best][3] > 0 ? -1 : 1, [x, y, half] = s.line[a], [ex, ey] = s.line[a + 1], dx = (ex - x) / 2, dy = (ey - y) / 2, out = (half + 2.4) * side, [bx, by, bh, bb] = s.line[best + 1], foot = [x - dy * out, y + dx * out];
     Object.assign(state, { mode: 'foot', foot, look: [Math.atan2(by - foot[1], bx - foot[0]), -0.2] });
   }
   for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.view === name);

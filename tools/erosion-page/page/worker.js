@@ -113,7 +113,7 @@ function stormFor(kept) {
     for (const left of [true, false])
       for (const h of [0, 1]) {
         const a = k - s.first, b = Math.min(a + 1, s.stations - 1), t = h / 2, x = s.stationX[a] + (s.stationX[b] - s.stationX[a]) * t, y = s.stationY[a] + (s.stationY[b] - s.stationY[a]) * t, dx = s.stationX[b] - s.stationX[a], dy = s.stationY[b] - s.stationY[a], l = Math.hypot(dx, dy) || 1, out = (s.half[a] + 60) * (left ? 1 : -1);
-        works.push({ kind: town.KindOf(k, left), stands: town.Stands(k, left, h), x: (x - (dy / l) * out) / 256, y: (y + (dx / l) * out) / 256, ax: dx / l, ay: dy / l, side: left ? 1 : -1 });
+        works.push({ station: a, kind: town.KindOf(k, left), stands: town.Stands(k, left, h), x: (x - (dy / l) * out) / 256, y: (y + (dx / l) * out) / 256, ax: dx / l, ay: dy / l, side: left ? 1 : -1 });
       }
   const flowX = new Float32Array(s.many), flowY = new Float32Array(s.many), aside = new Float32Array(s.many), past = new Float32Array(s.many);
   for (let i = 0; i < s.many; i++) {
