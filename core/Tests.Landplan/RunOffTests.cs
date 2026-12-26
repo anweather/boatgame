@@ -134,6 +134,15 @@ public class RunOffTests
     }
 
     [Test]
+    public void FarOffTheFanGoesBySlowDegreesAndNotAtOnce()
+    {
+        Assert.That(RunOff.FanSeen(-50f), Is.EqualTo(1f));
+        Assert.That(RunOff.FanSeen(2000f), Is.EqualTo(1f));
+        Assert.That(RunOff.FanSeen(3000f), Is.EqualTo(0f));
+        for (float off = 2000f; off < 3100f; off += 10f) Assert.That(RunOff.FanSeen(off) - RunOff.FanSeen(off + 10f), Is.InRange(0f, 0.03f));
+    }
+
+    [Test]
     public void TheEarHasTheStreamItHearsBestAndNoneOnceItIsDry()
     {
         var one = new Vector2(1f, 2f);

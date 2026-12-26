@@ -8,7 +8,7 @@ Cut from the evening's branch at 859458f57. Nothing here was seen in Unity.
 |---|---|---|
 | `bugfix/far-from-the-middle` | no rows of light dots on far rock at a low sun; foam as fine 120 km out as at home | always |
 | `look/1745-true-to-size` | birds and trees no larger than life, trees on a rim low and bent by the wind, a closed roof of leaves on the forest islands; home keeps its wood, 32 trees at its cape's edge lean | off: `-true-size` |
-| `feature/after-the-rain` | thin falls, brown streams and a stain in the bay after a storm on a high island | off: `-after-the-rain` |
+| `feature/after-the-rain` | thin falls, brown streams and a stain in the bay after a storm on a high island | on for everybody since 26 December 2026: `-not after-the-rain` leaves it out |
 | `look/clouds-by-a-high-sun` | grey hearts and bright rims in clouds beside a high sun | always |
 | `feature/fire-in-a-pot` | the crew may carry the village's fire over the sea | off: `-fire-in-a-pot`, with `-everybody-aboard -new-home` |
 | `chore/the-pcs-quick-run` | the kept number of the PC's scripted run | - |

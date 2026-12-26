@@ -8,7 +8,7 @@ public static class RunOff
     public const float ThreadFrom = 0.0015f, ThreadWhole = 0.008f, ThreadWide = 8f, ThreadPower = 0.35f;
     public const float Rubs = 0.0458f, LeastSlope = 0.004f, Ankle = 0.12f, Knee = 0.45f, Waist = 0.95f;
     public const float LitterAt = 2f, WholeBrownAt = 9f;
-    public const float FanDeep = 0.5f, FanThins = 10f, FanFades = 2400f, FanDrift = 0.12f, FanBack = 5400f, FanLeast = 25f, FanMost = 600f;
+    public const float FanDeep = 0.5f, FanThins = 10f, FanFades = 2400f, FanDrift = 0.12f, FanBack = 5400f, FanLeast = 25f, FanMost = 600f, FanPlainTo = 2400f, FanSeenTo = 3000f;
 
     public static float PerMetre => FullRain / 3.6e6f * Runs;
 
@@ -37,6 +37,8 @@ public static class RunOff
     public static float Hinders(float depth) => 1f - 0.65f * Smooth(Ankle, Waist, depth);
 
     public static float Rumble(float flow, float times) => Smooth(LitterAt, WholeBrownAt * 2f, times) * Mathf.Clamp01(0.25f + 0.32f * Mathf.Log10(1f + 9f * flow));
+
+    public static float FanSeen(float off) => 1f - Smooth(FanPlainTo, FanSeenTo, off);
 
     public static Fan FanOf(Catchment of, RainPast past, double now)
     {
