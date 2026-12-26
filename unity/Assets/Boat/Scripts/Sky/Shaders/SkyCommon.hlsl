@@ -348,24 +348,7 @@ float3 AirSkyFromTable(float3 view, float3 sun, out float3 through)
 static const float SunLowFrom = 0.1, SunLowEdge = 0.99962, SunLowBright = 6.0;
 static const float3 LowSunWarmth = float3(1.0, 0.62, 0.36);
 static const float LowSunRadius = 0.0272, LowSunSquashedMost = 1.33, LowSunRoundFrom = 0.1045;
-static const float LowSunCore = 1.3, LowSunBloom = 0.45, LowSunBloomFalls = 3.0, LowSunUnderDims = 0.3, LowSunBloomOverTheGlow = 1.6, LowSunOverTheGlow = 40.0;
-static const float3 LowSunHot = float3(1.0, 0.86, 0.56), LowSunRim = float3(1.0, 0.42, 0.12);
-
-float3 SinkingSun(float3 d, float3 sun, float3 glare, float3 glareUnheld)
-{
-    float3 right = normalize(cross(float3(0.0, 1.0, 0.0), sun) + float3(1e-5, 0.0, 0.0));
-    float3 upward = cross(sun, right);
-    float squash = lerp(LowSunSquashedMost, 1.0, saturate(sun.y / LowSunRoundFrom));
-    float2 off = float2(dot(d, right) / squash, dot(d, upward)) / LowSunRadius;
-    float r = length(off);
-    float body = 1.0 - smoothstep(0.72, 1.1, r);
-    float bloom = exp(-max(r - 0.85, 0.0) * LowSunBloomFalls) * (1.0 - body);
-    float under = saturate(-off.y);
-    float3 tint = lerp(LowSunHot, LowSunRim, saturate(smoothstep(0.2, 1.05, r) + under * 0.35));
-    float air = max(dot(glareUnheld, float3(0.2126, 0.7152, 0.0722)), 1e-5), glow = dot(glare, float3(0.2126, 0.7152, 0.0722));
-    float3 disc = tint * max(air, glow * LowSunOverTheGlow) * LowSunCore * (1.0 - LowSunUnderDims * under);
-    return lerp(glare, disc, body) + tint * max(air, glow * LowSunBloomOverTheGlow) * LowSunBloom * bloom;
-}
+static const float LowSunCore = 1.3;
 
 float4 _GreenFlash;
 static const float3 FlashGreen = float3(0.3, 0.85, 0.45);
@@ -410,6 +393,11 @@ float3 GreenFlashed(float3 d, float3 sun, float3 col, float3 unheld)
     return lerp(seen, lit, saturate(spot * flash * clear));
 }
 
+float OverTheSeasLine(float3 d)
+{
+    return asin(clamp(d.y, -1.0, 1.0)) + HorizonDip(EyeOver(_SeaLevel));
+}
+
 float SeaCutsTheSun(float3 d)
 {
     return smoothstep(0.0, 0.0006, d.y + HorizonDip(EyeOver(_SeaLevel)));
@@ -447,20 +435,9 @@ float3 SkyTinted(float3 d, float3 sun)
 static const float3 HazeNeutral = float3(0.8, 0.86, 0.93);
 static const float HazeNeutralShare = 0.9, HazeNeutralTo = 0.16;
 
-static const float SunEdge = 0.99955, LowSunSeenFrom = 0.985;
+static float3 AirUnheld = 0.0;
 
-float3 WithTheSun(float3 col, float3 unheld, float3 through, float3 d, float3 sun, float disc, float low)
-{
-    float shape = smoothstep(lerp(SunEdge, SunLowEdge, low), lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * disc;
-    float3 high = _SunColor * through * 20.0 * lerp(1.0, SunLowBright, low);
-    high = max(high, LowSunHot * (dot(col, Lum) * LowSunOverTheGlow));
-    float sunk = smoothstep(0.0, 0.6, low), cut = SeaCutsTheSun(d);
-    float3 seen = col + high * shape * (1.0 - sunk) * cut;
-    [branch] if (sunk > 0.0) seen = lerp(seen, SinkingSun(d, sun, col, unheld), sunk * disc * cut);
-    return seen;
-}
-
-float3 Atmosphere(float3 d, float3 sun, float disc)
+float3 Atmosphere(float3 d, float3 sun)
 {
     float3 through;
     float3 air = OverTheHorizon(d);
@@ -475,14 +452,8 @@ float3 Atmosphere(float3 d, float3 sun, float disc)
     [branch] if (lowHere > 0.0) opened = OpenHere(air.y);
     col *= 1.0 + OpenLow * opened * lowHere;
     [branch] if (_Afterglow.x > 0.0) col = lerp(col, GlowSky(air, sun) * (1.0 + OpenGlow * opened), GlowSkyShare());
-    [branch] if (disc > 0.0 && dot(d, sun) > (low > 0.0 ? LowSunSeenFrom : SunEdge)) col = WithTheSun(col, unheld, through, d, sun, disc, low);
-    [branch] if (_GreenFlash.x > 0.0) col = GreenFlashed(d, sun, col, unheld);
+    AirUnheld = unheld;
     return col;
-}
-
-float3 Atmosphere(float3 d, float3 sun)
-{
-    return Atmosphere(d, sun, _SunDisc);
 }
 
 static const float SunLastSeen = 0.012;
