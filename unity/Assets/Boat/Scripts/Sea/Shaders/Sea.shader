@@ -781,7 +781,7 @@ Shader "Boat/Sea"
                 }
                 float farOff = saturate((input.surf.z - 20.0) / 60.0);
                 float surfLeast = max(max(breaking * crest * 0.4, breaker * 0.75), washFoam) * _SeaBedShown;
-                bool lacedOver = _BeachLook.x > 0.0 && surfLeast > 0.01 && input.surf.z <= LaceWhole * LaceReach;
+                float laceShare = _BeachLook.x > 0.0 && surfLeast > 0.01 ? shoreNear * (1.0 - smoothstep(LaceWhole, 1.0, input.surf.z / LaceReach)) : 0.0;
                 bool foams = oldFoam || whalesHere || _SeaPoolCount > 0.5;
                 float3 pull = float3(0.0, 0.0, 0.5), tug = pull;
                 float foamStarts = fwidth(foams ? input.surf.z + 1.0 : 0.0);
@@ -875,7 +875,7 @@ Shader "Boat/Sea"
                         laidThere = max(laidThere, seenAfar * float4(0.3, 0.5, 0.6, 1.0));
                     }
                     bool torn = !hidden && TornLies(laidThere, blows);
-                    [branch] if (net.close > 0.0 && (torn || surf > NetNone && !lacedOver)) net = FoamNetRead(still, stillDx, stillDy, n.xz);
+                    [branch] if (net.close > 0.0 && torn) net = FoamNetRead(still, stillDx, stillDy, n.xz);
                     [branch] if (torn)
                     {
                         half3 tornLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night)
@@ -889,17 +889,16 @@ Shader "Boat/Sea"
                 float frontA = behindA < 0.0 ? -0.5 : 0.35, frontB = behindB < 0.0 ? -0.5 : 0.35;
                 [branch] if (surfHigh > 0.0) color *= 1.0 + 0.5 * surfHigh * (1.0 - surfBroken) * lerp(frontA * exp(-behindA * behindA / 0.03), frontB * exp(-behindB * behindB / 0.03), _SeaSurf.z);
                 float shoreLace = 0.0;
-                [branch] if (net.close < 1.0 && !lacedOver) shoreLace = SurfFoam(still, stillDx, stillDy, shoreward, bedHere.w, washWobble, surf);
-                [branch] if (net.close > 0.0) shoreLace = FoamBefore(net, shoreLace, surf);
+                [branch] if (laceShare < 1.0) shoreLace = SurfFoam(still, stillDx, stillDy, shoreward, bedHere.w, washWobble, surf);
                 float laceFine = -1.0;
                 float2 carried = 0.0;
-                [branch] if (_BeachLook.x > 0.0 && surf > 0.01 && input.surf.z < LaceReach)
+                [branch] if (laceShare > 0.0)
                 {
                     carried = still - SeaShoreCarried(p.xz, washWobble);
                     float trailing = max(breaker * lerp(0.45, 1.0, breaker), washFoam);
                     trailing = max(trailing, shoreNear * lerp(0.28, 0.62, rising) * smoothstep(0.4, 0.02, sheetDeep));
                     float lacy = WashLace(carried, stillDx, stillDy, n.xz, saturate(trailing), laceFine);
-                    shoreLace = lerp(max(lacy, washEdge), shoreLace, smoothstep(LaceWhole, 1.0, input.surf.z / LaceReach));
+                    shoreLace = lerp(shoreLace, max(lacy, washEdge), laceShare);
                 }
                 foam = max(foam, shoreLace);
                 [branch] if (great.y > 0.0)
