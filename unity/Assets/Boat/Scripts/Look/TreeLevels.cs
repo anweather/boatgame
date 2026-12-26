@@ -11,6 +11,8 @@ public static class TreeLevels
 
     public const float OwnSpread = 0.22f, OwnWide = 0.16f, OwnMetresATall = 12.5f, OwnFrom = 105f;
 
+    public static float PalmFar(float own) => PalmPlainTo * (1f - 2f * OwnSpread * own);
+
     public static float OwnFar(float tall) => Mathf.Max(tall * OwnMetresATall, OwnFrom);
 
     public static float OwnLeast(float line, float smallest) => line * smallest * (1f - OwnSpread);

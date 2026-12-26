@@ -31,7 +31,7 @@ Shader "Boat/Tree Picture"
         TEXTURE2D(_TreeOpen);
         StructuredBuffer<float4x4> _Trees;
         float4 _TreeMiddle, _TreeSize;
-        float _TreeShaped;
+        float _TreeShaped, _TreeTones;
 
         static const float TreeSides = 12.0, TreeHeights = 4.0, TreeStep = 0.52359878, TreeTurns = 0.1, TreeBroad = 3.0, TreeBroadEdge = 0.0625, TreeBright = 1.09;
         static const float4 TreeUps = float4(0.0, 0.38397244, 0.78539816, 1.36135682);
@@ -88,7 +88,7 @@ Shader "Boat/Tree Picture"
             o.fine = float2(clamp(log2(_TreeSize.w / max(dots, 1.0)) + _TreeMiddle.w, 0.0, 4.0), _TreeShaped * clamp(1.5 * dots / _TreeSize.w, 1.0, 4.0));
             o.id = id;
             o.tint = TreeBright * lerp(0.86, 1.14, frac(sin(dot(foot.xz, float2(12.9898, 78.233))) * 43758.5453))
-                * lerp(half3(0.9, 1.0, 1.08), half3(1.14, 1.0, 0.84), frac(sin(dot(foot.xz, float2(39.3467, 11.135))) * 24634.6345));
+                * lerp(half3(1.0, 1.0, 1.0), lerp(half3(0.9, 1.0, 1.08), half3(1.14, 1.0, 0.84), frac(sin(dot(foot.xz, float2(39.3467, 11.135))) * 24634.6345)), _TreeTones);
             return o;
         }
 

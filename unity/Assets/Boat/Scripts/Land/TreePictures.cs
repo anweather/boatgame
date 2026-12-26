@@ -6,12 +6,12 @@ using UnityEngine.Rendering;
 public static class TreePictures
 {
     public const string Look = "CutLeaves/Tree picture", OffFlag = "-no-tree-pictures";
-    public const int Sides = 12, Heights = 4, Dots = 128, Samples = 4, Mips = 5, WaitingAtMost = 6;
-    public const float Finer = 0f, Shaped = 1f, Margin = 1.04f, CrownShade = 0.36f, GroundShade = 0.5f;
+    public const int Sides = 12, Heights = 4, Dots = 128, FewDots = 64, Samples = 4, Mips = 5, WaitingAtMost = 6;
+    public const float Finer = 0f, Shaped = 1f, Margin = 1.04f, CrownShade = 0.36f, GroundShade = 0.5f, SmallTo = 6.5f;
 
     public static readonly bool Off = CommandLine.Has(OffFlag);
 
-    static readonly int ColourId = Shader.PropertyToID("_TreeColour"), ShapeId = Shader.PropertyToID("_TreeShape"), OpenId = Shader.PropertyToID("_TreeOpen"), MiddleId = Shader.PropertyToID("_TreeMiddle"), SizeId = Shader.PropertyToID("_TreeSize"), ShapedId = Shader.PropertyToID("_TreeShaped"),
+    static readonly int ColourId = Shader.PropertyToID("_TreeColour"), ShapeId = Shader.PropertyToID("_TreeShape"), OpenId = Shader.PropertyToID("_TreeOpen"), MiddleId = Shader.PropertyToID("_TreeMiddle"), SizeId = Shader.PropertyToID("_TreeSize"), ShapedId = Shader.PropertyToID("_TreeShaped"), TonesId = Shader.PropertyToID("_TreeTones"),
         ViewId = Shader.PropertyToID("_TakenView"), SheetId = Shader.PropertyToID("_CutSheet"), AloneId = Shader.PropertyToID("_CutAloneFrom");
 
     public sealed class One
@@ -79,7 +79,7 @@ public static class TreePictures
         return taken[near] = Take(near, leaves);
     }
 
-    public static void Dress(MaterialPropertyBlock block, One one)
+    public static void Dress(MaterialPropertyBlock block, One one, float tones = 1f)
     {
         block.SetTexture(ColourId, one.colour.Now);
         block.SetTexture(ShapeId, one.shape.Now);
@@ -87,9 +87,10 @@ public static class TreePictures
         block.SetVector(MiddleId, one.middle);
         block.SetVector(SizeId, one.size);
         block.SetFloat(ShapedId, Shaped);
+        block.SetFloat(TonesId, tones);
     }
 
-    static RenderTexture Sheet(string name, bool colour, bool kept, bool one = false) => new(Sides * Dots / (kept && !colour ? 2 : 1), Heights * Dots / (kept && !colour ? 2 : 1), 0, one ? RenderTextureFormat.R8 : RenderTextureFormat.ARGB32, colour ? RenderTextureReadWrite.sRGB : RenderTextureReadWrite.Linear)
+    static RenderTexture Sheet(string name, int dots, bool colour, bool kept, bool one = false) => new(Sides * dots / (kept && !colour ? 2 : 1), Heights * dots / (kept && !colour ? 2 : 1), 0, one ? RenderTextureFormat.R8 : RenderTextureFormat.ARGB32, colour ? RenderTextureReadWrite.sRGB : RenderTextureReadWrite.Linear)
     {
         name = name, hideFlags = HideFlags.DontSave, antiAliasing = kept ? 1 : Samples, useMipMap = kept, autoGenerateMips = false, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear,
     };
@@ -101,15 +102,16 @@ public static class TreePictures
         foreach (var v in near.vertices) wide = Mathf.Max(wide, new Vector2(v.x, v.z).magnitude);
         wide *= Margin;
         float high = box.extents.y * Margin;
+        int dots = box.size.y < SmallTo ? FewDots : Dots;
         var one = new One
         {
-            colour = new Sheeted(Sheet(near.name + ", its picture", true, true), true), shape = new Sheeted(Sheet(near.name + ", its picture's shape", false, true), true), open = new Sheeted(Sheet(near.name + ", its picture's sky", false, true, true), false),
-            middle = new Vector4(0f, box.center.y, 0f, Finer), size = new Vector4(wide, high, Mathf.Sqrt(wide * wide + high * high), Dots),
+            colour = new Sheeted(Sheet(near.name + ", its picture", dots, true, true), true), shape = new Sheeted(Sheet(near.name + ", its picture's shape", dots, false, true), true), open = new Sheeted(Sheet(near.name + ", its picture's sky", dots, false, true, true), false),
+            middle = new Vector4(0f, box.center.y, 0f, Finer), size = new Vector4(wide, high, Mathf.Sqrt(wide * wide + high * high), dots),
         };
-        var colour = Sheet("A tree's picture, taken", true, false);
-        var shape = Sheet("A tree's shape, taken", false, false);
-        var open = Sheet("A tree's sky, taken", false, false, true);
-        var deep = new RenderTexture(Sides * Dots, Heights * Dots, 32, RenderTextureFormat.Depth) { antiAliasing = Samples, hideFlags = HideFlags.DontSave };
+        var colour = Sheet("A tree's picture, taken", dots, true, false);
+        var shape = Sheet("A tree's shape, taken", dots, false, false);
+        var open = Sheet("A tree's sky, taken", dots, false, false, true);
+        var deep = new RenderTexture(Sides * dots, Heights * dots, 32, RenderTextureFormat.Depth) { antiAliasing = Samples, hideFlags = HideFlags.DontSave };
         colour.Create();
         shape.Create();
         open.Create();
