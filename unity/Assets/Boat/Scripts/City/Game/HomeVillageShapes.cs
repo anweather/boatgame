@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The home village's shapes worked out apart from their drawing (HomeVillageDrawn, HomeVillageMadeShown): the ground its walls are stained from and its flat stones, and as it is made (D56) its houses, what stands between them, its lamps and seats, what is heard in it and the parts a shower or a storm changes. They take seconds, so play begins them on a worker as it starts (Ahead) and the village takes them when it is laid (Of); for a village nobody began they are worked out there and then. Its stones, its houses and the parts that change are worked out side by side, for the main thread waits for the last of them.
+// The home village's shapes worked out apart from their drawing (HomeVillageDrawn, HomeVillageMadeShown): the ground its walls are stained from and its flat stones, and as it is made (D56) its houses, what stands between them, its lamps and seats, what is heard in it and the parts a shower or a storm changes. They take seconds, so play begins them on a worker as it starts (Ahead) and the village takes them when it is laid (Of); for a village nobody began they are worked out there and then. Its stones, its houses and the parts that change are worked out side by side, for the main thread waits for the last of them; the houses take the longest, so they are begun first.
 public sealed class HomeVillageShapes
 {
     const string TheTree = "flame tree";
@@ -37,16 +37,17 @@ public sealed class HomeVillageShapes
     public HomeVillageShapes(HomeVillagePlan plan, bool weather, bool sounds, IslandPlan island = null)
     {
         this.plan = plan;
-        stain = HomeVillageGround.StainOf(plan);
         var stones = LowWork.First(() => { HomeVillageStones.Of(plan); });
         if (!HomeVillageLaid.Made)
         {
+            stain = HomeVillageGround.StainOf(plan);
             stones.Wait();
             return;
         }
-        heard = weather && sounds ? HomeVillageHeard.Of(plan) : null;
         parts = !weather ? null : island != null ? HomeVillageParts.Kept(plan, island) : new HomeVillageParts(plan, true);
         var laid = LowWork.First(() => { HomeVillageMade.In(HomeStorm.Calm, Laid); });
+        stain = HomeVillageGround.StainOf(plan);
+        heard = weather && sounds ? HomeVillageHeard.Of(plan) : null;
         if (parts != null)
             foreach (var p in parts.Made(HomeStorm.Calm, parts.showers)) apart.Add((p, Meshed(p)));
         Task.WaitAll(stones, laid);
