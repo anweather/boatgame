@@ -18,7 +18,7 @@ public sealed partial class PlayedVoyage
     public Folk folk;
     public string yardTheme = "";
     HomeSea near;
-    static readonly Lazy<bool> nearIsle = new(() => NearIsleHanded.HandInLaid(IslandWorld.Current) != null);
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IslandWorld, object> nearIsles = new();
     List<AskPlace> places;
     int nuts, laid = 1000, nextNut;
     readonly Dictionary<string, int> hold = new(StringComparer.Ordinal);
@@ -38,7 +38,7 @@ public sealed partial class PlayedVoyage
         HomeVillageLaid.Made = true;
         HomeVillageLaid.Fill();
         PassingTime.ForgetTold();
-        _ = nearIsle.Value;
+        lock (nearIsles) nearIsles.GetValue(IslandWorld.Current, w => NearIsleHanded.HandInLaid(w));
         sea = PlayedSea.Of(seed);
         var yard = sea.Yard();
         yardTheme = yard.theme;

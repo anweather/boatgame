@@ -9,9 +9,9 @@ using UnityEngine;
 
 public sealed class PlayedSea
 {
-    static readonly ConcurrentDictionary<int, Lazy<PlayedSea>> all = new();
+    static readonly ConcurrentDictionary<(IslandWorld, int), Lazy<PlayedSea>> all = new();
 
-    public static PlayedSea Of(int seed) => all.GetOrAdd(seed, s => new Lazy<PlayedSea>(() => new PlayedSea(s))).Value;
+    public static PlayedSea Of(int seed) => all.GetOrAdd((IslandWorld.Current, seed), k => new Lazy<PlayedSea>(() => new PlayedSea(k.Item2))).Value;
 
     static readonly ConcurrentDictionary<(IslandWorld, int), Lazy<List<AskPlace>>> places = new();
 

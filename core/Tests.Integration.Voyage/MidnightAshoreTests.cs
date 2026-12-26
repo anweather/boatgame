@@ -29,7 +29,24 @@ public class MidnightAshoreTests
         return hops;
     }
 
-    [Test]
+    static LivePerson Walker(int who, float from, float to, float x0, float x1)
+    {
+        var p = new LivePerson { index = who };
+        p.stays.Add(new LiveStay { from = from, to = to, path = new[] { new Vector3(x0, 0f, 0f), new Vector3(x1, 0f, 0f) }, along = new[] { 0f, Mathf.Abs(x1 - x0) }, going = "walking" });
+        return p;
+    }
+
+    [TestCase(990f), TestCase(-10f)]
+    public void AWalkOverMidnightIsLeftAsItIsLaidAndTheOtherGoesRoundIt(float from)
+    {
+        LivePerson late = Walker(0, from, from + 20f, 0f, 25f), other = Walker(1, from > 0f ? 985f : 1f, from > 0f ? 998f : 14f, 25f, 0f);
+        NewHomeApart.Lay(new List<LivePerson> { late, other }, 1000f, _ => true, _ => 0f);
+        var s = late.stays.Single();
+        Assert.AreEqual((from, from + 20f, 2), (s.from, s.to, s.path.Length));
+        Assert.Greater(other.stays.Single().path.Max(p => Mathf.Abs(p.z)), 0.3f);
+    }
+
+    [Test, Category("Long")]
     public void WhoWalksAtMidnightGoesOnWhereTheyWere() => Assert.IsEmpty(Hops(0.0));
 
     [Test, Category("Long")]
