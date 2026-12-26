@@ -484,6 +484,11 @@
     <GameModuleFile Include="$(Game)Materials/IslandPlantPalette.cs"                      Module="materials" />
     <GameModuleFile Include="$(Game)Materials/IslandPlantPaletteHome.cs"                  Module="materials" />
     <GameModuleFile Include="$(Game)Materials/KitPalette.cs"                              Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PavingSubstance.cs"                           Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PavingGrowth.cs"                              Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PavingLaid.cs"                                Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PavingLaying.cs"                              Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PavingPattern.cs"                             Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PersonPart.cs"                              Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PlankStrips.cs"                             Module="materials" />
     <GameModuleFile Include="$(Game)Materials/ReefPalette.cs"                             Module="materials" />

@@ -883,6 +883,11 @@
     <Compile Include="$(Game)Land/Raising/IslandPlantsStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/FrondColours.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/KitPalette.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Materials/PavingSubstance.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Materials/PavingGrowth.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Materials/PavingLaid.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Materials/PavingLaying.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Materials/PavingPattern.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/PersonPart.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/PlankStrips.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/Substance.cs" Link="Game/%(Filename)%(Extension)" />

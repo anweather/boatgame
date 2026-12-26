@@ -13,6 +13,7 @@ public sealed class Stand
     public Vector4 tint = FloraPalette.ShaderTint(null);
     public float undersides, foot = 0.35f;
     public Vector3? near;
+    public int? eye;
     public bool leafed, shadow, alike, barked;
     public StandBy by;
     public int trunk;

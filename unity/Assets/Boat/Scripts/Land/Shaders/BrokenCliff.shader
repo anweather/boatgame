@@ -203,7 +203,7 @@ Shader "Boat/Broken Cliff"
                 #ifdef _ROCK_PAVED_DEEP
                 run = PavedRun(p, n);
                 #endif
-                [branch] if (input.edge > PavedTo) rock = PavedRockOf(StoneHere(), at, n, lies, footprint, input.edge, slope, run, laid);
+                [branch] if (input.edge > PavedTo) rock = PavedRockOf(StoneHere(), at, lies, footprint, input.edge, slope, run, laid);
                 [branch] if (laid < 1.0)
                 {
                     BrokenRock bare = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);

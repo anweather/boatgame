@@ -17,7 +17,7 @@ const scripts = process.env.ASHORE_BENCH_SCRIPTS ?? join(root, 'unity/Assets/Boa
 const build = process.env.ASHORE_BENCH_BUILD ?? join(here, 'build');
 const Fine = 2, ShadowSize = 4096, ShadowFrom = 42, ShadowTo = 50, FaceSize = 1280, EyesAtOnce = 10;
 const Beast = { _BonesEach: 41, _BarColour: [0.3, 0.29, 0.27, 1], _FleckColour: [1.75, 1.65, 1.35, 1] };
-const shaderFolders = ['Look', 'Land', 'Far', 'Air', 'World', 'Paths', 'Sea', 'Sky', 'Legend/Drawn', 'Legend/Shown'].map((m) => join(scripts, m, 'Shaders'));
+const shaderFolders = ['Look', 'Land', 'Far', 'Air', 'World', 'Paths', 'Sea', 'Sky', 'Legend/Drawn', 'Legend/Shown', 'Materials'].map((m) => join(scripts, m, 'Shaders'));
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
   if (['bin', 'obj', 'build'].includes(f.name)) return most;
@@ -35,6 +35,9 @@ const passes = [
   ['palm', 'Look/Shaders/CutLeaf.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'CUT_PALM', 'LEAF_LIT']],
   ['palmshadow', 'Look/Shaders/CutLeaf.shader', 1, ['CUT_PALM']],
   ['cutshadow', 'Look/Shaders/CutLeaf.shader', 1, ['CUT_STOOD']],
+  ['paving', 'Materials/Shaders/Paving.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_PAVING_DEEP']],
+  ['pavingflat', 'Materials/Shaders/Paving.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
+  ['pavingcut', 'Materials/Shaders/Paving.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_PAVING_DEEP', '_PAVING_COURSED']],
   ['grass', 'Look/Shaders/Grass.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['grassfoot', 'Look/Shaders/Grass.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT']],
   ['ashore', 'Look/Shaders/Ashore.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
@@ -117,7 +120,7 @@ function laidIsland(t, o, folder) {
     console.log(run(t.dotnet, [dll, 'far', folder, String(o.seed), String(o.key), '0', ...(o.plants ? ['--plants'] : [])], t.env).trim());
     return whole();
   }
-  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
+  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--paving', o.paving || 'none', '--dials', o.dials || 'none', '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
   if (o.beasts || o.gorge) console.log(told.trim());
   return JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
 }
@@ -154,6 +157,7 @@ export function skyOf(t, o) {
 class Pictures extends Sequence {
   constructor(folder) {
     super(folder, join(build, 'spv'));
+    this.counts = null;
     this.known = new Set();
   }
 
@@ -241,6 +245,11 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const farCount = existsSync(join(folder, 'far.json')) ? JSON.parse(readFileSync(join(folder, 'far.json'), 'utf8')) : { count: 0 };
   if (farCount.count) seq.lines.push('mesh far far.bin far-tris.bin 3,3,4,4,3');
   if (scene.falls) for (const name of ['sheet', 'pool', 'stream']) seq.lines.push(`mesh falls-${name} falls-${name}.bin falls-${name}-tris.bin 3,3,4,2,4`);
+  for (const r of scene.paving ?? []) {
+    seq.lines.push(`mesh paving${r.id} paving-${r.id}.bin paving-${r.id}-tris.bin 3,3,4`);
+    texture(`paving${r.id}`, r.map[0], r.map[1], 'nearest', { path: join(folder, `paving-${r.id}.map`) });
+    texture(`paving${r.id}near`, r.near[0], r.near[1], 'linear', { path: join(folder, `paving-${r.id}-near.map`) });
+  }
   const shapes = Object.fromEntries(scene.shapes.map((s) => [s.id, s]));
   const [w, h] = o.size.map((v) => v * (o.fine ?? (o.count ? 1 : Fine)));
   seq.target('lit', w, h);
@@ -285,6 +294,11 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     }
     const cast = { ...eye, unity_MatrixVP: sun.clip, _LightDirection: sky.sun };
     const images = { ...maps, _BenchShadow: 'shadow' };
+    const road = scene.paving?.[Number(e.id.slice(3)) % scene.paving.length];
+    if (road) {
+      Object.assign(images, { _PathNear: `paving${road.id}near`, _PavingStones: `paving${road.id}` });
+      Object.assign(eye, road.numbers, { _PathNearRect: road.nearRect, ...o.sets });
+    }
     if (e.tread) {
       texture(`${e.id}-tread`, e.tread, e.tread, 'linear', { path: join(folder, `${e.id}.tread`) });
       images._TreadTex = `${e.id}-tread`;
@@ -324,6 +338,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     const nearGround = o.underfoot ? scene.nearCount : 0;
     if (nearGround && !e.far) seq.step('landfoot', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', count: nearGround } });
     if (nearGround < scene.groundCount && !e.far) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: nearGround, count: scene.groundCount - nearGround } });
+    if (road && !e.far) seq.step(o.shallow ? 'pavingflat' : road.cut ? 'pavingcut' : 'paving', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `paving${road.id}`, count: road.count } });
     if (scene.gorge && !e.far) seq.step(pass('things'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
     for (const g of rocks) {
       if (g.rock) seq.step(pass('gorge'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });

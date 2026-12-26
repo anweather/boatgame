@@ -61,6 +61,8 @@ public static class Scene
         var plan = of.plan;
         var island = of.island;
         var stands = of.stands;
+        var roads = view.paving != null ? PavingScene.Laid(folder, of, view, asked.Length) : null;
+        if (roads != null) of.eyes = roads.Eye;
         if (island.Of<UnderfootStep.Made>().bits is { } bits)
             foreach (var where in asked.Select(a => of.eyes(a.Split('~')[0]).eye).Select(e => new Vector2(e.x, e.z)).Distinct())
             {
@@ -236,6 +238,7 @@ public static class Scene
             {
                 var stand = stands[s];
                 if (far || name.EndsWith(FarScene.Ground, StringComparison.Ordinal)) continue;
+                if (stand.eye is { } mine && mine != seen.Count / view.film) continue;
                 if (stand.near is { } by && (new Vector2(by.x - eye.x, by.z - eye.z)).sqrMagnitude > 1f) continue;
                 var lists = stand.levels.Select(_ => new List<Matrix4x4>()).ToArray();
                 float size = 0f;
@@ -301,6 +304,7 @@ public static class Scene
             foreach (var (name, piece) in new[] { ("sheet", falls.sheet), ("pool", falls.pool), ("stream", falls.stream) }) GorgeLaid.Written(folder, "falls", name, piece);
             Field("falls", $"{{\"sheet\":{falls.sheet.tris.Count},\"pool\":{falls.pool.tris.Count},\"stream\":{falls.stream.tris.Count},\"foot\":{N(falls.strikes.x, falls.strikes.z, FallsShape.WhiteWater, falls.strikes.y)}}}");
         }
+        if (roads != null) Field("paving", roads.Said);
         Field("biome", $"\"{of.kind}\"");
         Field("made", made.ToString("0.0", Inv));
         Field("seconds", clock.Elapsed.TotalSeconds.ToString("0.0", Inv));
