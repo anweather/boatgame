@@ -81,11 +81,13 @@ public class IceWallDrawn : MonoBehaviour
         bool near = IceWall.Near(at);
         if (shown != null)
         {
-            shown.enabled = near;
-            brashShown.enabled = near;
-            if (mistShown != null) mistShown.enabled = near;
-            if (reflectShown != null) reflectShown.enabled = near && (!Settings.LowDetail || IceWall.Line - at.y < LowMirroredTo);
-            if (surgeShown != null) surgeShown.enabled = near;
+            float eye = cam.transform.position.y;
+            bool rises = IceWall.OverHorizon(at, eye);
+            shown.enabled = rises;
+            brashShown.enabled = rises;
+            if (mistShown != null) mistShown.enabled = IceWall.MistOverHorizon(at, eye);
+            if (reflectShown != null) reflectShown.enabled = rises && (!Settings.LowDetail || IceWall.Line - at.y < LowMirroredTo);
+            if (surgeShown != null) surgeShown.enabled = rises;
         }
         if (!near) return;
         if (reflectShown != null) reflectShown.sharedMaterial.SetFloat(SeaHeightId, IceFaces.SeaHeight?.Invoke() ?? 0.6f);

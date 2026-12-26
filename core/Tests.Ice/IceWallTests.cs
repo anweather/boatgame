@@ -43,6 +43,32 @@ public class IceWallTests
     }
 
     [Test]
+    public void ItIsDrawnOnlyWhereItRisesOverTheHorizonAndFromHigherItRisesFurtherOff()
+    {
+        Vector2 Before(float away) => new(0f, IceWall.Line - away);
+        Assert.That(IceWall.OverHorizon(Before(3000f), 2f), Is.True);
+        Assert.That(IceWall.OverHorizon(Before(30000f), 2f), Is.True);
+        Assert.That(IceWall.OverHorizon(Before(46000f), 6f), Is.False);
+        Assert.That(IceWall.MistOverHorizon(Before(46000f), 6f), Is.False);
+        Assert.That(IceWall.OverHorizon(Before(46000f), 300f), Is.True);
+        Assert.That(IceWall.MistOverHorizon(Before(46000f), 300f), Is.True);
+        Assert.That(IceWall.OverHorizon(Before(IceWall.SeenFrom + 1f), 5000f), Is.False);
+    }
+
+    [Test]
+    public void NothingOfTheWallStandsHigherOrNearerThanTheHorizonIsAskedFor()
+    {
+        for (int seed = 1; seed <= 3; seed++)
+            for (float x = World.West; x < World.East; x += 2f * IceWall.FineHalf)
+            {
+                var p = new List<Vector3>(); var uv = new List<Vector2>(); var look = new List<Vector2>(); var t = new List<int>();
+                IceStrip.Strip(seed, x, p, uv, look, t);
+                Assert.That(p.TrueForAll(q => q.y <= IceWall.Tallest), Is.True);
+                Assert.That(p.TrueForAll(q => q.z >= IceWall.Line - IceWall.BayDeep - IceWall.Ragged - 60f), Is.True);
+            }
+    }
+
+    [Test]
     public void ItsStripIsWholeAndTheSameEveryRun()
     {
         var p = new List<Vector3>(); var uv = new List<Vector2>(); var look = new List<Vector2>(); var t = new List<int>();

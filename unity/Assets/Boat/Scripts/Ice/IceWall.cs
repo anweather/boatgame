@@ -9,7 +9,7 @@ public static class IceWall
     public const float FineHalf = 8000f, MoveBy = 4000f, SeenFrom = 50000f;
     public const float BlockCell = 90f, CrevasseShare = 0.55f, CrevasseDeepest = 120f, BlockJag = 22f, BlockTilt = 14f, PeakHigh = 40f, Bulk = 10f;
     internal const float BayCell = 6000f, RagCell = 750f, HighCell = 4000f, JagCell = 160f, NotchCell = 300f, BlockWobble = 0.9f, TopCell = 9f;
-    public const float TowerCell = 24f, TowerStep = 7f, TowerTop = 14f;
+    public const float TowerCell = 24f, TowerStep = 7f, TowerTop = 14f, Tallest = 340f;
     internal const int TowerSalt = 7370;
     internal const int BaySalt = 7301, RagSalt = 7302, HighSalt = 7303, JagSalt = 7304, TopSalt = 7306, BlockSalt = 7320, CrevasseSalt = 7330, PieceSalt = 7340, NotchSalt = 7350;
 
@@ -39,6 +39,12 @@ public static class IceWall
     public static float Cold(float z) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Line - ColdFrom, Line - ColdFull, z));
 
     public static bool Near(Vector2 at) => Line - at.y < SeenFrom;
+
+    public static bool OverHorizon(Vector2 at, float eye) => Near(at) && Rises(at, eye, 0f, Tallest);
+
+    public static bool MistOverHorizon(Vector2 at, float eye) => Near(at) && Rises(at, eye, IceMist.Foremost, IceMist.Highest);
+
+    static bool Rises(Vector2 at, float eye, float before, float top) => Line - BayDeep - Ragged - before - at.y < Reach.OverHorizon(Mathf.Max(eye, 0f), top);
 
     internal static float Unit(int seed, int i, int salt) => Seeded.Unit(seed, i, salt);
 
