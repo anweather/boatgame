@@ -1137,7 +1137,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     int empty = EmptyBeforeStriding;
     float castSeen = 0.0, castTill = -1.0, floorKept = 0.0, stormSeen = 0.0;
     float3 roundFrom = 0.0, roundTo = 0.0, lightLast = 0.0, rimLast = 0.0;
-    bool lit = false;
+    bool lit = false, bodyLit = false;
     LandCloudsOnRay = LandCloudsAlong(camera.xz, d.xz);
     CastKnown = _CloudFluff > 0.0;
     MapBare = false;
@@ -1229,6 +1229,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 PlainOwnAir = lighting && toward.plain ? toward.ownAir : false;
             }
             float l = 0.0, s = 0.0, met = 0.0;
+            [flatten] if (onRay) InBody = false;
             [branch] if (!above) met = Density(at, onRay ? t : -1.0, l, s);
             [branch] if (!onRay)
             {
@@ -1255,7 +1256,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             empty = 0;
             tr = exp(-dens * _CloudDensity * ds);
             share = transmit * (1.0 - tr);
-            [branch] if (lit && share < lightLeast)
+            [branch] if (lit && share < (InBody && bodyLit ? BodyLightLeast : lightLeast))
             {
                 light += share * lightLast;
                 rimSeen += share * rimLast;
@@ -1404,6 +1405,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 rimHere = 0.0;
             }
             lit = _CloudFluff > 0.0;
+            bodyLit = InBody;
             lightLast = l;
             rimLast = rim > 0.0 ? sunHere * _CloudLight * rimHere : 0.0;
             light += share * l;
