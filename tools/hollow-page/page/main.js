@@ -1,11 +1,13 @@
 // The page: one stands on the ledge in the dark, the lamps come slowly, and then one goes down and everywhere; the walk by keys and mouse or by two thumbs, ladders, a seat in one of the boats that are rowed over the lake (swim to it, or from the list; a jump leaves it), the day of ten minutes in which the Light has the middle three, and a small list of places to stand at once.
-import { Body, Eye, Ladder, Run, Solid, Walk } from './body.js';
+import { Body, Eye, Ladder, Solid } from './body.js';
 import { Ears } from './ears.js';
 import { Hall, sent, solidOf } from './hall.js';
 import { Life } from './life.js';
 import { Crowd, Folk } from './people.js';
 import { Spots } from './spots.js';
 import { wants } from './with.js';
+
+const Walk = 1.4, Run = 4;
 
 const $ = (id) => document.getElementById(id), touch = matchMedia('(pointer: coarse)').matches;
 const Day = 600, Bright = 190, LightFrom = 12 - 21 / 60, LightTo = 12 + 21 / 60;

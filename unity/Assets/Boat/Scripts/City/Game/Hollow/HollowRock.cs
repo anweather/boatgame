@@ -1,10 +1,11 @@
 using UnityEngine;
 
-// The hollow's rock as the game draws and stands on it (-hollow), kept in its file: cubes of it at two finenesses, every corner in the broken cliffs' own record (CliffPiece.Corner: how white the stone is there, its tone, how open it lies, its way out), with the laid light's sixteen bytes a corner beside it, and the lake's bed, which is stood on and under black water never drawn; and its stone's colours as light.
+// The hollow's rock as the game draws and stands on it (-hollow), kept in its file: cubes of it at two finenesses, every corner in the broken cliffs' own record (CliffPiece.Corner: how white the stone is there, its tone, how open it lies, its way out, and in the way's fourth byte how far inside the paving's edge it is), with the laid light's sixteen bytes a corner beside it, and the lake's bed, which is stood on and under black water never drawn; and its stone's colours as light.
 public sealed class HollowSkinPart
 {
     public Vector3[] at = System.Array.Empty<Vector3>(), way = System.Array.Empty<Vector3>();
     public Vector2[] made = System.Array.Empty<Vector2>();
+    public float[] edge = System.Array.Empty<float>();
     public int[] tris = System.Array.Empty<int>();
     public LaidCorner[] light = System.Array.Empty<LaidCorner>();
 
@@ -17,8 +18,8 @@ public sealed class HollowSkinPart
         var all = new CliffPiece.Corner[at.Length];
         for (int i = 0; i < all.Length; i++)
         {
-            var (white, tone, laid) = HollowRock.Paint(made[i].x);
-            all[i] = new CliffPiece.Corner { at = at[i], look = new Color32(Byte(white), Byte(tone), laid ? CliffPiece.Fallen : CliffPiece.Rock, Byte(made[i].y)), way = new Color32(Byte(way[i].x * 0.5f + 0.5f), Byte(way[i].y * 0.5f + 0.5f), Byte(way[i].z * 0.5f + 0.5f), 255) };
+            var (white, tone) = HollowRock.Paint(made[i].x);
+            all[i] = new CliffPiece.Corner { at = at[i], look = new Color32(Byte(white), Byte(tone), CliffPiece.Rock, Byte(made[i].y)), way = new Color32(Byte(way[i].x * 0.5f + 0.5f), Byte(way[i].y * 0.5f + 0.5f), Byte(way[i].z * 0.5f + 0.5f), Byte(0.5f + 0.5f * edge[i] / HollowRock.EdgeReach)) };
         }
         return all;
     }
@@ -48,9 +49,9 @@ public static class HollowRock
 
     public static readonly Vector4 Old = new(0.2f, 0.186f, 0.172f, 1f), Dark = new(0.15f, 0.139f, 0.128f, 1f), White = new(0.41f, 0.38f, 0.33f, 1f), Soft = new(0.27f, 0.245f, 0.21f, 1f), Turf = new(0.05f, 0.05f, 0.045f, 1f);
 
-    public const float Trodden = 0.72f;
+    public const float EdgeReach = 2f;
 
-    public static (float white, float tone, bool laid) Paint(float made) => made > 0.5f ? (Mathf.Lerp(PavedWhite, 0.8f, 2f * made - 1f), 0.72f, made > Trodden) : (0.92f * Mathf.SmoothStep(0f, 1f, 1.7f * made), 0.4f + 0.3f * made, false);
+    public static (float white, float tone) Paint(float made) => made > 0.5f ? (Mathf.Lerp(PavedWhite, 0.8f, 2f * made - 1f), 0.72f) : (0.92f * Mathf.SmoothStep(0f, 1f, 1.7f * made), 0.4f + 0.3f * made);
 
     public static Vector3 Colour(float made) => Vector3.Lerp(new Vector3(Old.x, Old.y, Old.z), new Vector3(White.x, White.y, White.z), Paint(made).white);
 }

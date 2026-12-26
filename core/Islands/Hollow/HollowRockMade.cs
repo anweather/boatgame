@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The hollow's rock worn out of its solid (LandPlan's HollowSkin over HollowSolid) and cut into the cubes the game draws and stands on (HollowRock): near and far (a far cube reaches a little over its edges, so that no crack shows where it meets a near one), each corner with its way out, how white or trodden it is (HollowStone) and how open it lies; the lake's bed apart; for the kept file (hollow-keep).
+// The hollow's rock worn out of its solid (LandPlan's HollowSkin over HollowSolid) and cut into the cubes the game draws and stands on (HollowRock): near and far (a far cube reaches a little over its edges, so that no crack shows where it meets a near one), each corner with its way out, how white or trodden it is and how far inside the paving's edge (HollowStone) and how open it lies; the lake's bed apart; for the kept file (hollow-keep).
 public static class HollowRockMade
 {
     public const float Fine = 1.25f, Bed = -0.75f, Over = 3.2f;
@@ -22,11 +22,13 @@ public static class HollowRockMade
     {
         var ways = new Vector3[skin.at.Count];
         var made = new Vector2[ways.Length];
+        var edge = new float[ways.Length];
         LowWork.For(0, ways.Length, i =>
         {
             ways[i] = solid.Out(skin.at[i], over);
             if (float.IsNaN(ways[i].x) || ways[i].sqrMagnitude < 0.1f) ways[i] = Vector3.up;
             made[i] = new Vector2(HollowStone.At(solid, skin.at[i], ways[i]), Open(solid, skin.at[i], ways[i]));
+            edge[i] = HollowStone.Edge(solid, skin.at[i], ways[i]);
         });
         var tris = new Dictionary<HollowSkinPart, List<int>>();
         for (int t = 0; t < skin.tris.Count; t += 3)
@@ -52,12 +54,12 @@ public static class HollowRockMade
         }
         foreach (var piece in by.Values)
             foreach (var into in new[] { part(piece), bed(piece) })
-                if (into != null && tris.TryGetValue(into, out var list)) Lay(into, piece.foot, skin, ways, made, list);
+                if (into != null && tris.TryGetValue(into, out var list)) Lay(into, piece.foot, skin, ways, made, edge, list);
     }
 
     static int Of(float v) => Mathf.FloorToInt(v / HollowRock.Cube);
 
-    static void Lay(HollowSkinPart into, Vector3 foot, HollowSkin skin, Vector3[] ways, Vector2[] made, List<int> tris)
+    static void Lay(HollowSkinPart into, Vector3 foot, HollowSkin skin, Vector3[] ways, Vector2[] made, float[] edge, List<int> tris)
     {
         var own = new Dictionary<int, int>();
         var from = new List<int>();
@@ -74,6 +76,7 @@ public static class HollowRockMade
         into.at = from.ConvertAll(i => skin.at[i] - foot).ToArray();
         into.way = from.ConvertAll(i => ways[i]).ToArray();
         into.made = from.ConvertAll(i => made[i]).ToArray();
+        into.edge = from.ConvertAll(i => edge[i]).ToArray();
     }
 
     static float Open(HollowSolid solid, Vector3 p, Vector3 way) => Mathf.Clamp(0.45f + 0.5f * Mathf.Clamp01(-solid.Rock(p + way * 1.4f) / 1.4f), 0.45f, 0.95f);

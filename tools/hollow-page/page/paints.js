@@ -160,13 +160,30 @@ float walked(vec2 p, vec2 a, vec2 b) {
   float t = clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0);
   return 1.0 - smoothstep(0.7, 2.6, length(p - a - d * t) + 1.1 * (noise(p * 0.5) - 0.5));
 }
+vec2 flagMiddle;
+vec2 flagsBent(vec2 p, float wide) {
+  vec2 q = p / wide;
+  q.x += 0.3 * sin(p.y * 2.7 + 1.3);
+  q.y += 0.3 * sin(q.x * 0.97);
+  return q;
+}
+vec2 flagsStraight(vec2 q, float wide) {
+  float y = (q.y - 0.3 * sin(q.x * 0.97)) * wide;
+  return vec2((q.x - 0.3 * sin(y * 2.7 + 1.3)) * wide, y);
+}
+vec2 pavedSlope(vec2 p, float edge) {
+  vec2 px = dFdx(p), py = dFdy(p), e = vec2(dFdx(edge), dFdy(edge));
+  float whole = px.x * py.y - px.y * py.x;
+  vec2 slope = vec2(e.x * py.y - e.y * px.y, e.y * px.x - e.x * py.x) / (abs(whole) < 1e-12 ? 1e-12 : whole);
+  return slope / max(1.0, length(slope));
+}
 vec3 flagged(vec2 k, out float stone, float seen_) {
   vec2 i = floor(k), f = fract(k), who = vec2(0.0);
   float one = 9.0, two = 9.0;
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
     vec2 o = vec2(float(x), float(y)), r = o + 0.18 + 0.64 * vec2(hash(i + o), hash(i + o + 7.7)) - f;
     float d = max(abs(r.x + 0.25 * r.y), abs(r.y - 0.25 * r.x)) * 0.6 + length(r) * 0.4;
-    if (d < one) { two = one; one = d; who = i + o; } else two = min(two, d);
+    if (d < one) { two = one; one = d; who = i + o; flagMiddle = k + r; } else two = min(two, d);
   }
   float foot = min(length(fwidth(k)), 1.0), rim = smoothstep(0.015, 0.075 + foot, two - one), cut_ = 1.0 - smoothstep(0.02, 0.06, foot);
   stone = hash(who + 2.0);
@@ -185,11 +202,13 @@ void main() {
   if (dot(n, v) < 0.0 && (thin || kind == 9)) n = -n;
   vec3 side = normalize(abs(n.y) > 0.95 ? vec3(1.0, 0.0, 0.0) : cross(vec3(0.0, 1.0, 0.0), n));
   float across = dot(at, side), up = at.y;
+  float edge = along.x * 2.0;
+  vec2 edgeSlope = pavedSlope(at.xz, edge);
   if (kind == 0 || kind == 1) {
     vec3 p = at;
     float share = kind == 1 ? 1.0 : more.w, big = noise3(p * 0.23), mid = noise3(p * 0.9 + 7.0), small = noise3(p * 3.7), fine = near > 0.0 ? noise3(p * 14.0) : 0.5, grit = close > 0.0 ? noise3(p * 47.0) : 0.5;
-    float torn = share < 0.5 ? smoothstep(0.12, 0.88, share * 2.0 + (noise3(vec3(p.x * 0.55, up * 0.07, p.z * 0.55) + 40.0) - 0.5) * 0.9) : 1.0, paved = smoothstep(0.2, 0.5, share * 2.0 - 1.0 + (small - 0.5) * 0.25);
-    if (kind == 1) paved = 0.0;
+    float torn = share < 0.5 ? smoothstep(0.12, 0.88, share * 2.0 + (noise3(vec3(p.x * 0.55, up * 0.07, p.z * 0.55) + 40.0) - 0.5) * 0.9) : 1.0;
+    bool flags = kind == 0 && edge > -0.85;
     float bed = noise(vec2(up * 2.3 + 1.6 * mid, (p.x + p.z) * 0.07)), layer = up * 1.15 + 1.1 * big + 0.35 * mid + 0.1 * (p.x - p.z), step_ = fract(layer), own_ = hash(vec2(floor(layer), 7.0)), joint = abs(fract(dot(p.xz, vec2(0.83, 0.55)) * 0.36 + own_ * 5.0 + 0.25 * mid) - 0.5), split = abs(fract(dot(p.xz, vec2(-0.6, 0.8)) * 0.29 + own_ * 3.0 + 0.2 * small) - 0.5), crack = (smoothstep(0.09, 0.0, step_) * 0.9 + smoothstep(0.025, 0.0, joint) * step(0.35, own_) + smoothstep(0.02, 0.0, split) * step(own_, 0.6)) * clamp(1.0 - far / 48.0, 0.0, 1.0);
     vec3 dark = c * mix(0.5, 1.4, big * 0.35 + mid * 0.25 + bed * 0.15 + own_ * 0.25) * (0.72 + 0.56 * small) * (1.0 - 0.6 * crack);
     dark = mix(dark, dark * vec3(1.25, 0.94, 0.68), smoothstep(0.55, 0.8, noise3(p * 0.4 + 11.0)) * 0.7);
@@ -213,7 +232,7 @@ void main() {
     if (at.z < -138.0 && up > -0.2) c = mix(c * 0.8, vec3(0.09, 0.17, 0.045) * (0.45 + 0.7 * small + 0.5 * fine), smoothstep(0.42, 0.52, mid * 0.45 + big * 0.35 + small * 0.2 + 0.2 * n.y - 0.02) * smoothstep(-0.2, 1.5, up));
     h = mix(darkHigh, creamHigh, torn);
     smooth_ = mix(wet, creamSmooth, torn);
-    if (paved > 0.0) {
+    if (flags) {
       float r;
       float middle = smoothstep(0.6, 0.95, share * 2.0 - 1.0), side = 1.0 - smoothstep(0.52, 0.66, share * 2.0 - 1.0);
       bool square = p.x > -9.0 && p.x < 30.0 && p.z > 10.0 && p.z < 40.0 && up < 4.0;
@@ -223,10 +242,17 @@ void main() {
         middle = trod;
         side = 0.0;
       }
-      vec3 f = flagged(p.xz / mix(0.31, 0.19, step(0.5, patch_)) + 0.8 * vec2(noise(p.xz * 0.9), noise(p.xz * 0.9 + 8.0)) + 0.2 * vec2(small, mid), r, clamp(1.0 - far / 44.0, 0.0, 1.0));
+      float wide = mix(0.31, 0.19, step(0.5, patch_));
+      vec3 f = flagged(flagsBent(p.xz, wide), r, clamp(1.0 - far / 44.0, 0.0, 1.0));
+      vec2 stood = flagsStraight(flagMiddle, wide);
+      float within = edge + dot(edgeSlope, stood - p.xz) + 0.1 * (sin(stood.x * 2.3 + 1.0) + sin(stood.y * 1.9 + stood.x * 0.7)), foot = max(length(fwidth(p.xz)), 0.012);
+      bool held = within > mix(-0.46, 0.12, fract(r * 57.3));
+      if (!held) f = vec3(0.55, 0.0, 0.0);
+      float open_ = smoothstep(0.2, -0.1, within) * (1.0 - f.z), paved = max(f.z, smoothstep(-foot, foot, edge + 0.38 + 0.6 * (noise(p.xz * 0.9 + 4.0) - 0.5) + 0.32 * (fine - 0.5)));
       vec3 set = vec3(0.35, 0.335, 0.31) * f.x * (0.55 + 0.4 * small + 0.4 * noise(p.xz * 0.45)) * (0.72 + 0.56 * fine) * (0.9 + 0.2 * grit) * (1.0 + 0.3 * middle * f.z);
       float dirt = clamp(side * (0.4 + 0.9 * mid) + (1.0 - f.z) * 0.55, 0.0, 1.0) * step(0.02, share);
       set = mix(set, vec3(0.105, 0.085, 0.065) * (0.6 + 0.8 * fine), dirt * 0.8);
+      set = mix(set, mix(vec3(0.165, 0.142, 0.112) * (0.6 + 0.8 * fine), vec3(0.24, 0.225, 0.2), smoothstep(0.68, 0.76, fine)), open_);
       set *= mix(vec3(1.0), vec3(0.74, 0.72, 0.74), patch_) * (1.0 + 0.45 * trod);
       if (square) set = mix(set, set * vec3(0.6, 0.54, 0.46), (1.0 - trod) * smoothstep(0.35, 0.75, noise(p.xz * 0.4 + 9.0)) * 0.8);
       ${chaired('float track = (1.0 - smoothstep(1.1, 2.0, abs(p.z - 22.1) + 0.5 * (noise(p.xz * 0.8) - 0.5))) * smoothstep(-19.0, -15.0, p.x) * (1.0 - smoothstep(25.0, 27.0, p.x)) * step(up, 4.0); set = mix(set, vec3(0.6, 0.575, 0.52) * (0.62 + 0.38 * f.x) * (0.9 + 0.2 * fine), track * 0.72);')}

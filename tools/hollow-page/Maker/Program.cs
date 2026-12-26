@@ -53,12 +53,14 @@ public static class Program
         int rock = m.at.Count;
         var ways = new Vector3[skin.at.Count];
         var looks = new (byte look, byte tint)[skin.at.Count];
+        var edges = new Vector3[skin.at.Count];
         Parallel.For(0, skin.at.Count, i =>
         {
             ways[i] = solid.Out(skin.at[i]);
+            edges[i] = Edge(solid, skin.at[i], ways[i]);
             looks[i] = Made(solid, skin.at[i], ways[i]);
         });
-        for (int i = 0; i < skin.at.Count; i++) m.Corner(skin.at[i], ways[i], Vector3.up, looks[i].look, looks[i].tint);
+        for (int i = 0; i < skin.at.Count; i++) m.Corner(skin.at[i], ways[i], edges[i], looks[i].look, looks[i].tint);
         foreach (int t in skin.tris) m.tris.Add(rock + t);
         int rockFar = m.at.Count;
         const float Wide = 3f;
@@ -67,7 +69,7 @@ public static class Program
         {
             var way = solid.Out(plain.at[i], 0.8f);
             var (look, tint) = Made(solid, plain.at[i], way);
-            m.Corner(plain.at[i], way, Vector3.up, look, tint);
+            m.Corner(plain.at[i], way, Edge(solid, plain.at[i], way), look, tint);
         }
         foreach (int t in plain.tris) m.tris.Add(rockFar + t);
         Said($"from far: {far.to.tris.Count / 3} triangles of town, {plain.tris.Count / 3} of rock");
@@ -90,6 +92,8 @@ public static class Program
     }
 
     static (byte look, byte tint) Made(HollowSolid solid, Vector3 p, Vector3 n) => (HollowLook.Of("rock"), (byte)Mathf.RoundToInt(255f * HollowStone.At(solid, p, n)));
+
+    static Vector3 Edge(HollowSolid solid, Vector3 p, Vector3 n) => new(HollowStone.Edge(solid, p, n) / HollowRock.EdgeReach, 1f, 0f);
 
     public static readonly Vector3 AirFrom = new(-130f, 0.7f, -100f);
     public static readonly (int x, int y, int z) AirMany = (78, 18, 81);

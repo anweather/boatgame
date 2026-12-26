@@ -27,7 +27,7 @@ export function compiled(t, passes = cityPasses) {
       return JSON.parse(run(t.cross, [join(out, to), '--reflect'], t.env));
     };
     reflects[name] = { rippled: p.text.includes('RippleReach('), vert: dxc('vs', p.vertex, `${name}.vert.spv`), frag: dxc('ps', p.fragment, `${name}.frag.spv`) };
-    if (counts) count(out, name);
+    if (counts && name !== 'shadow') count(out, name);
   }
   return reflects;
 }

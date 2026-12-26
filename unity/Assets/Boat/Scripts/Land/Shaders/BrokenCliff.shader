@@ -97,7 +97,7 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_GORGE _ROCK_PEAK _ROCK_STEM _ROCK_POOLS
             #pragma multi_compile_fragment _ _ROCK_PLAIN
-            #pragma shader_feature_local_fragment _ROCK_PAVED
+            #pragma shader_feature_local _ROCK_PAVED
             #ifdef _ROCK_PAVED
             #include "PavedRock.hlsl"
             #endif
@@ -136,6 +136,9 @@ Shader "Boat/Broken Cliff"
                 half4 darkLight : TEXCOORD8;
                 half4 darkFrom : TEXCOORD9;
                 #endif
+                #ifdef _ROCK_PAVED
+                float edge : TEXCOORD10;
+                #endif
             };
 
             Varyings Vert(Attributes input)
@@ -148,6 +151,9 @@ Shader "Boat/Broken Cliff"
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.kind = input.look.rgb;
                 o.open = input.look.a;
+                #ifdef _ROCK_PAVED
+                o.edge = (input.way.w * 2.0 - 1.0) * PavedReach;
+                #endif
                 #ifdef _ROCK_GORGE
                 bool soil = input.look.b > 0.1 && input.look.b < 0.3;
                 o.damp = half2(input.look.r, soil ? 0.5 : input.look.g);
@@ -190,9 +196,17 @@ Shader "Boat/Broken Cliff"
                 [branch] if (input.plain > 0.5) rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
                 else rock = GorgeRockOf(StoneHere(), input.local, at, n, input.damp.r, input.damp.g, input.shares, lies, footprint);
                 #elif defined(_ROCK_PAVED)
-                BrokenRock rock;
-                [branch] if (bed > 0.75) rock = PavedRockOf(StoneHere(), at, n, lies, footprint);
-                else rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
+                BrokenRock rock = (BrokenRock)0;
+                float laid = 0.0;
+                float2 slope = PavedSlope(at, input.edge);
+                [branch] if (input.edge > PavedTo) rock = PavedRockOf(StoneHere(), at, n, lies, footprint, input.edge, slope, laid);
+                [branch] if (laid < 1.0)
+                {
+                    BrokenRock bare = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
+                    rock.colour = lerp(bare.colour, rock.colour, laid);
+                    rock.bump = lerp(bare.bump, rock.bump, laid);
+                    rock.wet = lerp(bare.wet, rock.wet, laid);
+                }
                 #else
                 BrokenRock rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
                 #endif

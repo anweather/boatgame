@@ -72,6 +72,47 @@ public class HollowCityTests
     }
 
     [Test]
+    public void ThePavingsEdgeIsKeptAtItsOwnCornersAndHandedInTheWaysFourthByte()
+    {
+        var solid = new HollowSolid();
+        int asked = 0;
+        foreach (var p in city.Value.rock.Where(p => p.foot.y < HollowRock.Cube))
+        {
+            Assert.AreEqual((p.near.at.Length, p.far.at.Length), (p.near.edge.Length, p.far.edge.Length));
+            var corners = p.near.Corners();
+            for (int i = 0; i < corners.Length; i += 37, asked++)
+            {
+                Assert.AreEqual(HollowStone.Edge(solid, p.near.at[i] + p.foot, p.near.way[i].normalized), p.near.edge[i], 0.08f, $"corner {i} of {p.foot}");
+                Assert.AreEqual(p.near.edge[i], (corners[i].way.a / 127.5f - 1f) * HollowRock.EdgeReach, 0.01f);
+                Assert.AreEqual(CliffPiece.Rock, corners[i].look.b, "no corner says paved or not");
+            }
+        }
+        Assert.Greater(asked, 1000);
+    }
+
+    [Test]
+    public void BetweenTheRocksCornersThePavingEndsOnTheStreetsOwnLine()
+    {
+        var street = HollowPlan.Way("the first street");
+        int asked = 0, off = 0;
+        foreach (var p in city.Value.rock)
+            for (int t = 0; t < p.near.tris.Length; t += 3)
+            {
+                int a = p.near.tris[t], b = p.near.tris[t + 1], c = p.near.tris[t + 2];
+                float[] edge = { p.near.edge[a], p.near.edge[b], p.near.edge[c] };
+                var mid = (p.near.at[a] + p.near.at[b] + p.near.at[c]) / 3f + p.foot;
+                if (mid.x < -104f || mid.x > -22f || Mathf.Abs(mid.y - 1.6f) > 0.3f || edge.Min() > 0f || edge.Max() < 0f) continue;
+                float d = HollowPlan.Off(street.at, mid.x, mid.z, out _), within = edge.Average();
+                if (d > street.wide * 0.5f + 1f) continue;
+                asked++;
+                if (Mathf.Abs(street.wide * 0.5f + 0.07f - d - within) > 0.1f) off++;
+            }
+        TestContext.Out?.WriteLine($"{off} of {asked} triangles across the edge are more than a hand off the street's line");
+        Assert.Greater(asked, 100);
+        Assert.Less(off, asked * 0.12f, "where a lane or a pad joins the street its edge is theirs");
+    }
+
+    [Test]
     public void NoWayOfLookingOutButTheHoleTheGateAndTheWayIn()
     {
         var (at, tris) = (new System.Collections.Generic.List<Vector3>(), new System.Collections.Generic.List<int>());

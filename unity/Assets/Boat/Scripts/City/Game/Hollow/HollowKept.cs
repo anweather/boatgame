@@ -33,7 +33,7 @@ public sealed class HollowCell
 
 public sealed class HollowKept
 {
-    public const int Format = 2, Hours = TownKept.Hours;
+    public const int Format = 3, Hours = TownKept.Hours;
     const string Says = "boat hollow";
     const int Head = 0, Folk = 1, Box = 2, First = 3, PerRock = 5, PerCell = TownCellKept.Splits + 1;
 
@@ -77,6 +77,8 @@ public sealed class HollowKept
         if (part == 0) TownWords.V(w, p.foot);
         var s = part == 0 ? p.near : part == 1 ? p.far : p.bed;
         w.Shape(s.at, s.way, s.made, s.tris);
+        w.Say(s.edge.Length);
+        foreach (float e in s.edge) w.Say(Mathf.RoundToInt(e * 1000f));
     }
 
     static void Rock(TownPacked.Read r, HollowRockPiece p, int part)
@@ -86,6 +88,8 @@ public sealed class HollowKept
         r.Shape(out s.at, out var way, out var made, out s.tris);
         s.way = way ?? Array.Empty<Vector3>();
         s.made = made ?? Array.Empty<Vector2>();
+        s.edge = new float[r.Int()];
+        for (int i = 0; i < s.edge.Length; i++) s.edge[i] = r.Int() / 1000f;
     }
 
     void Whole(TownPacked w, int part, List<string> looks)

@@ -73,6 +73,7 @@ A change to the people, their clothes or a painting needs no new light: `islands
 ## Gotchas
 
 - **Never `Shader.Find` here.** A build holds only the forms of a shader that a material kept as a file asks for, and the Editor shows all; `HollowCityTests` holds the rock, the lake and the beam to their files. Nothing of the city is drawn many at once (instanced), so nothing else can go missing that way.
+- **Where the paving ends** is a distance kept at the rock's corners (`HollowStone.Edge`, the fourth byte of `CliffPiece.Corner.way`), never a yes or no: a flag is laid whole or not at all by where its middle lies (`PavedRock.hlsl`). A kept file of format 2 has none: make it again.
 - **The lake reads the opaque and the depth texture,** both on in the two pipeline assets. Turn either off and it goes black.
 
 - **The lake is the hall drawn twice**, not a reflection probe: a new thing by the shore needs a far shape, or it has no reflection.
