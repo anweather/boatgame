@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Which of the looks that are still off the shaders have compiled in, for a look asked of a number at every pixel is paid for by everybody even when it is off. The one writer of these words: KIT_WET (the houses, where towns are drawn wet), KIT_CUT (the houses and every built thing, while the ship is burnt through somewhere: a shader that can throw a dot away makes a card draw what lies behind a wall too, #1647; it holds the rain as well, by its number, so the two are never on together), GREAT_SHADOW (the rock, the reef and the birds, while that shadow passes), SEA_MET (the sea, for the shadow, while a whale is near, and while a storm is about with -storm-on-the-sea, for the seconds the first squall tells of itself, and while a fresh fall of chalk near by makes the sea milky), GROUND_UNDERFOOT (the towns' own ground and the grass: what lies near the eye, for a whole game but at low detail; the land takes it a piece at a time from its material, UnderfootStep) and SAND_RUNS (the land, while the wind blows dry sand along the beach round the eye). One word a shader and not one a look: each word doubles its forms, and the land's take over a minute each to compile. A word may cover a look that is off: then its number is 0 and it shows nothing. A look everybody has needs no word (the light through leaves, D65; the trodden ground, and on the land, the trees and the grass the giant bird's shadow and the glowing tracks, D66).
+// Which of the looks that are still off the shaders have compiled in, for a look asked of a number at every pixel is paid for by everybody even when it is off. The one writer of these words: KIT_WET (the houses, where towns are drawn wet), KIT_CUT (the houses and every built thing, while the ship is burnt through somewhere: a shader that can throw a dot away makes a card draw what lies behind a wall too, #1647; it holds the rain as well, by its number, so the two are never on together), GREAT_SHADOW (the rock, the reef and the birds, while that shadow passes), SEA_MET (the sea, for the shadow, while a whale is near, and while a storm is about with -storm-on-the-sea, for the seconds the first squall tells of itself, and while a fresh fall of chalk near by makes the sea milky or a stream's brown water runs out into it), GROUND_UNDERFOOT (the towns' own ground and the grass: what lies near the eye, for a whole game but at low detail; the land takes it a piece at a time from its material, UnderfootStep) and SAND_RUNS (the land, while the wind blows dry sand along the beach round the eye). One word a shader and not one a look: each word doubles its forms, and the land's take over a minute each to compile. A word may cover a look that is off: then its number is 0 and it shows nothing. A look everybody has needs no word (the light through leaves, D65; the trodden ground, and on the land, the trees and the grass the giant bird's shadow and the glowing tracks, D66).
 public static class LooksCompiled
 {
     public const int ReadyFrames = 3;
@@ -25,6 +25,7 @@ public static class LooksCompiled
         Underfoot = 64,
         Cut = 128,
         Milk = 256,
+        RunOff = 512,
     }
 
     static Word asked;
@@ -45,6 +46,8 @@ public static class LooksCompiled
 
     public static void Milk(bool on) => Said(Word.Milk, on);
 
+    public static void RunOff(bool on) => Said(Word.RunOff, on);
+
     static void Said(Word word, bool on)
     {
         var now = on ? asked | word : asked & ~word;
@@ -54,7 +57,7 @@ public static class LooksCompiled
         Shader.SetKeyword(HouseCut, Any(Word.Cut));
         Shader.SetKeyword(GroundUnderfoot, Any(Word.Underfoot));
         Shader.SetKeyword(GreatShadow, Any(Word.Legend));
-        Shader.SetKeyword(SeaMet, Any(Word.Whale | Word.Legend | Word.Storm | Word.Squall | Word.Milk));
+        Shader.SetKeyword(SeaMet, Any(Word.Whale | Word.Legend | Word.Storm | Word.Squall | Word.Milk | Word.RunOff));
     }
 
     static bool Any(Word words) => (asked & words) != 0;

@@ -1,7 +1,7 @@
 // The brown water a stream carries out after rain (#1748, SeaRunOff.cs; LandPlan/RunOff.FanOf): before each of the nearest mouths a stain,
 // thickest at the mouth and thinner outward, pulled to one side by the drift into a long tongue. Its edge is sharp on the side the drift
 // presses against, with a broken line of foam, and frayed on the other; the sea shows through it and its waves run on. Compiled in by
-// SEA_RUN_OFF alone, which is on only while such a stain is near.
+// SEA_MET (LooksCompiled), only while something of the kind is about, and stepped over where no stain is near.
 #ifndef BOAT_SEA_RUN_OFF_INCLUDED
 #define BOAT_SEA_RUN_OFF_INCLUDED
 
@@ -12,9 +12,9 @@ float4 _SeaFans[SEA_FANS], _SeaFanWays[SEA_FANS];
 static const half3 FanOchre = half3(0.46, 0.245, 0.055), FanThin = half3(0.17, 0.2, 0.13), FanAbsorbs = half3(0.7, 1.1, 1.7);
 static const float FanMost = 0.72, FanWide = 0.13, FanBends = 0.95;
 
-float2 FanAt(float2 still, float2 near)
+float2 FanAt(float2 still, float2 near, float footprint)
 {
-    float thick = 0.0, foam = 0.0, footprint = length(fwidth(near));
+    float thick = 0.0, foam = 0.0;
     [unroll] for (int k = 0; k < SEA_FANS; k++)
     {
         float reach = _SeaFans[k].z;

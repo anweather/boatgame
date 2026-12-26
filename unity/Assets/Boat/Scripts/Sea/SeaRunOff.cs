@@ -1,9 +1,8 @@
 using UnityEngine;
 
-// The brown water that streams carry out after rain, handed to the sea (#1748; Shaders/SeaRunOff.hlsl draws it): up to Most fans, each a mouth, the way out of it, how far the water has come, how thick it is and how far the drift has carried its end. The sea's shader has its part compiled in (Keyword) only while a fan is near.
+// The brown water that streams carry out after rain, handed to the sea (#1748; Shaders/SeaRunOff.hlsl draws it): up to Most fans, each a mouth, the way out of it, how far the water has come, how thick it is and how far the drift has carried its end. The sea's shader has its part compiled in (LooksCompiled.RunOff) only while a fan is near.
 public static class SeaRunOff
 {
-    public const string Keyword = "SEA_RUN_OFF";
     public const int Most = 4;
 
     static readonly int FansId = Shader.PropertyToID("_SeaFans"), WaysId = Shader.PropertyToID("_SeaFanWays");
@@ -19,11 +18,13 @@ public static class SeaRunOff
     {
         Shader.SetGlobalVectorArray(FansId, fans);
         Shader.SetGlobalVectorArray(WaysId, ways);
-        if (!Shader.IsKeywordEnabled(Keyword)) Shader.EnableKeyword(Keyword);
+        LooksCompiled.RunOff(true);
     }
 
     public static void None()
     {
-        if (Shader.IsKeywordEnabled(Keyword)) Shader.DisableKeyword(Keyword);
+        System.Array.Clear(fans, 0, Most);
+        Shader.SetGlobalVectorArray(FansId, fans);
+        LooksCompiled.RunOff(false);
     }
 }

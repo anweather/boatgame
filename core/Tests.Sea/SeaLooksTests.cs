@@ -108,6 +108,16 @@ public class SeaLooksTests
     }
 
     [Test]
+    public void TheRunOffIsCarriedByTheWordForWhatIsMetAndLeavesNoNumbersWhenItGoes()
+    {
+        string sea = Boat("Sea/Shaders/Sea.shader"), without = Regex.Replace(sea, @"#ifdef SEA_MET.*?#endif", "", RegexOptions.Singleline), handed = Boat("Sea/SeaRunOff.cs");
+        Assert.That(sea, Does.Contain("[branch] if (_SeaFans[0].z > 0.0) color = FanOver("));
+        Assert.That(without, Does.Not.Contain("Fan"));
+        Assert.That(Boat("World/LooksCompiled.cs"), Does.Match(@"SetKeyword\(SeaMet, Any\([^)]*Word\.RunOff"));
+        Assert.That(handed, Does.Match(@"None\(\)\s*\{\s*System\.Array\.Clear\(fans, 0, Most\);\s*Shader\.SetGlobalVectorArray\(FansId, fans\);"));
+    }
+
+    [Test]
     public void AMurkWithNoStormHandedPalesNothing() =>
         Assert.That(Boat("Sea/Shaders/SeaStorm.hlsl"), Does.Contain("(_SeaStorm.x > 0.0 ? saturate(_StormMurk) : 0.0) * WavesSeen"), "the milky sea wears the storm's word with no storm about");
 

@@ -60,7 +60,7 @@ falls land, no river seen feeding the stain, no deep bed under the stream.
 
 Counted here, on no graphics card: 1,000 to 4,000 triangles an island for the falls, one mesh and one draw, none while it is dry. The sums run on a
 worker: up to 2.8 s to find the gullies of the largest island once, under 2 s for the first look at its past rain, about 0.5 ms a second after. The sea's part
-is compiled in by `SEA_RUN_OFF`, on only while a stain is within 5 km; it doubles the sea's variants in a build.
+is compiled in by `SEA_MET`, the sea's one word for what is met (`LooksCompiled.RunOff`), on only while a stain is within 5 km; its own word doubled the sea's variants in a build and is gone.
 **Frame time is not measured: that needs a build.**
 
 ## Not done, and known
