@@ -1,4 +1,4 @@
-# The horizon's rules as sums over a picture (T54, T58; tools/check/guards/horizon-rules.mjs judges them), in plain Python with Pillow alone so the Mac's python3 runs it. Every sum is made on the picture at 640x360, the horizon where the camera puts it (pictures.json's rows), a near thing's outline masked out. Never black: by day, dusk and dawn the share of the pixels from the line to 3 degrees under it darker than a tenth of the haze above them on their own bearing; at night darker than a third of the night sea round them (or the sky above, the brighter). Never untextured: the largest patch of sea, from 0.3 to 10 degrees under the line (the whole picture with no horizon in it), with no variation in any direction (the largest second difference in its 3x3 under half a level), in square degrees, a patch too dark to hold texture (under 10 of 255) apart. No blank block: how high a block of one flat colour stands on the line (the mean across the width, in degrees), its colour level across and changing by under half a level a row and under 4 of 255 in all (F24: a band with a slight slope is still a block); a run is not a block where the sky over it runs on from it with no edge, no step of 4 of 255 from one row to the next for 1.5 degrees over its top in the median of nine columns (T71: a star or a small cloud over a night storm's glow is not an edge), and the sky is there to see and not clipped white (where the picture shows under 2 degrees of sky over the line, what is there is judged, B427) (T66: the night's smooth glow down to the line), nor by day where it darkens softly up into a cloud's grey base, no two rows holding three quarters of the change over its top and nothing there brighter (#1518: the bright haze under a far bank or a far storm; a block ends at an edge, and a dull band has brighter sky over it, F24), never from under the sea. The sea meets the haze: on each bearing where the haze and the sea differ, how far under the line the sea begins (the 80th percentile, degrees), how thick a band under the line is paler or darker than both (the median, degrees), and how much brighter the sea just under the line is than the haze just over it (the median, of 255). The same with a near thing: the worst 3x3 patch of the difference with and without the thing, from its outline out to 12 pixels and within 3 degrees of the line, and the median difference everywhere else. measure writes every picture's numbers; tamper paints the review's faults on a clean picture; heat draws where a rule found its fault.
+# The horizon's rules as sums over a picture (T54, T58; tools/check/guards/horizon-rules.mjs judges them), in plain Python with Pillow alone so the Mac's python3 runs it. Every sum is made on the picture at 640x360, the horizon where the camera puts it (pictures.json's rows), a near thing's outline masked out. Never black: by day, dusk and dawn the share of the pixels from the line to 3 degrees under it darker than a tenth of the haze above them on their own bearing; at night darker than a third of the night sea round them (or the sky above, the brighter). Never untextured: the largest patch of sea, from 0.3 to 10 degrees under the line (the whole picture with no horizon in it), with no variation in any direction (the largest second difference in its 3x3 under half a level), in square degrees, a patch too dark to hold texture (under 10 of 255) apart. No blank block: how high a block of one flat colour stands on the line (the mean across the width, in degrees), its colour level across and changing by under half a level a row and under 4 of 255 in all (F24: a band with a slight slope is still a block); a run is not a block where the sky over it runs on from it with no edge, no step of 4 of 255 from one row to the next for 1.5 degrees over its top in the median of nine columns (T71: a star or a small cloud over a night storm's glow is not an edge), and the sky is there to see and not clipped white (where the picture shows under 2 degrees of sky over the line, what is there is judged, B427) (T66: the night's smooth glow down to the line), nor by day where it darkens softly up into a cloud's grey base, no two rows holding three quarters of the change over its top and nothing there brighter (#1518: the bright haze under a far bank or a far storm; a block ends at an edge, and a dull band has brighter sky over it, F24), nor with the sun low (dusk, dawn) where it does so gently, no row falling by 12 of 255 or by half the whole change (the plain dusk sky under small clouds, a dawn's glow fading into the overcast; a slab's top falls faster; one of nearly the glow's own brightness is not told from it), never from under the sea. The sea meets the haze: on each bearing where the haze and the sea differ, how far under the line the sea begins (the 80th percentile, degrees), how thick a band under the line is paler or darker than both (the median, degrees), and how much brighter the sea just under the line is than the haze just over it (the median, of 255). The same with a near thing: the worst 3x3 patch of the difference with and without the thing, from its outline out to 12 pixels and within 3 degrees of the line, and the median difference everywhere else. measure writes every picture's numbers; tamper paints the review's faults on a clean picture; heat draws where a rule found its fault.
 import json
 import math
 import os
@@ -27,6 +27,8 @@ BLOCK_SKY = 1.5
 BLOCK_EDGE = 4.0
 BLOCK_ACROSS = 4
 BLOCK_HARD = 0.75
+BLOCK_LOW_STEP = 12.0
+BLOCK_LOW_SHARE = 0.5
 SUN_OVER_LINE = 6.0
 SUN_GLOW = 12.0
 STEP_LEAST = 10.0
@@ -263,6 +265,17 @@ def cloud_over_it(pic, x, top):
     return most >= BLOCK_EDGE and max(col) - col[0] < BLOCK_EDGE and max(abs(col[k + 2] - col[k]) for k in range(n - 1)) < BLOCK_HARD * most
 
 
+def softly_over_it(pic, x, top):
+    col = over_the_top(pic, x, top, int(round(BLOCK_SKY * pic.d)))
+    step = max(a - b for a, b in zip(col, col[1:]))
+    return step < BLOCK_LOW_STEP and step < BLOCK_LOW_SHARE * (col[0] - min(col))
+
+
+def excused_by_cloud(pic, x, top, sun):
+    when = regime(sun)
+    return when != "night" and cloud_over_it(pic, x, top) and (when == "day" or softly_over_it(pic, x, top))
+
+
 def sky_runs_on(pic, x, top):
     n = int(round(BLOCK_SKY * pic.d))
     if top - n < 0:
@@ -306,7 +319,7 @@ def block(pic, under=0.0, sun=0.0):
             run = []
         if run and under <= 0 and first < CLIPPED and sky_runs_on(pic, x, min(i // W for i in run)):
             run = []
-        if run and under <= 0 and first < CLIPPED and regime(sun) == "day" and cloud_over_it(pic, x, min(i // W for i in run)):
+        if run and under <= 0 and first < CLIPPED and excused_by_cloud(pic, x, min(i // W for i in run), sun):
             run = []
         heights.append(max(0.0, len(run) / pic.d - BLOCK_ALLOWED))
         pixels.extend(run)
@@ -459,6 +472,11 @@ def review_faults(im, rec):
     out["I"] = drawn(quarter)
     out["S1"] = drawn(wave(0.3, 0.6, (0, 0, 0)))
 
+    def slab(tall):
+        return lambda a, dr: dr.rectangle([int(0.29 * w), int(y - tall * d), int(0.54 * w), int(y)], fill=(70, 70, 73))
+    out["L"] = drawn(slab(3))
+    out["M"] = drawn(slab(1.5))
+
     def beside_sun(a, dr):
         sx = rec["sunAt"][0] * w if rec.get("sunAt") else w / 2
         right = min(w, int(sx - 20 * d))
@@ -506,6 +524,8 @@ FAULTS = {
     "S1": ("hz-1754-fair", "a black wave across the line at sunset"),
     "J": ("hz-0618-fog", "a blank block 3 degrees tall on the line over a quarter of the width, 20 degrees from the sun in the dawn fog"),
     "K": ("f24-hz-0000-fair", "a blank block 3 degrees tall on the night's line over a quarter of the width, the colour of the glow just over the line"),
+    "L": ("n1226-hz-1812-east", "a grey slab 3 degrees tall on the line under the clouds of a clear dusk, over a quarter of the width"),
+    "M": ("n1226-hz-0530-grey", "a grey slab 1.5 degrees tall in the red glow of a grey dawn, over a quarter of the width"),
     "N1": ("hz-0000-fair", "a night sea of flat grey 46 under a sky of 7"),
     "N2": ("hz-0000-fair", "a black void from 3 degrees over the line to 10 under it at night"),
     "E": ("near-figure-noon-1", "a halo 3 pixels wide and 90 brighter all round the figure"),
