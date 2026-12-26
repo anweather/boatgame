@@ -94,6 +94,15 @@ public class HomeCapTests
     }
 
     [Test]
+    public void ItReachesALittleUnderThePlansGroundForTheBrokenCliffsStandLower()
+    {
+        var home = Grown();
+        var at = home.GrownHighestAt;
+        Assert.AreEqual(home.Height(at) - ForestCap.CliffsUnderPlan, ForestCap.GroundUnder(home, at), 1e-3f);
+        Assert.That(ForestCap.CliffsUnderPlan, Is.InRange(6f, 12f), "less leaves slivers of bare sky down the ridge, more hides the crest at noon");
+    }
+
+    [Test]
     public void TheNearerOfTwoCloudsIsKnownByTheWayToItOverTheGround()
     {
         var laid = Laid(0.9f, new Vector2(0f, 8f));

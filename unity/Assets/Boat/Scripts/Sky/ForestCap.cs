@@ -57,6 +57,7 @@ public static class ForestCap
 
     public const float SoftWide = 360f, SoftTall = 190f, SoftLeast = 0.62f, SoftFalls = 1.15f, SoftStands = 1.2f, SoftBox = 1.7f, SoftRuns = 0.6f, FlowsAt = 4.5f, GroundHalf = 800f;
     public const int GroundTexels = 64;
+    public const float CliffsUnderPlan = 8f;
 
     public readonly struct Soft
     {
@@ -80,6 +81,8 @@ public static class ForestCap
 
     public static Vector2 GroundAt(Vector2 middle, int x, int z) =>
         middle + new Vector2((x + 0.5f) / GroundTexels * 2f - 1f, (z + 0.5f) / GroundTexels * 2f - 1f) * GroundHalf;
+
+    public static float GroundUnder(IslandSeen isle, Vector2 at) => isle.Height(at) - CliffsUnderPlan;
 
     public static float HomeBase(IslandSeen home) => home.CapBase + (home.GrownHighest - home.CapBase) * 0.5f;
 

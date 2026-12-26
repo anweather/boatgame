@@ -54,7 +54,7 @@ public class ForestBeacon : MonoBehaviour
             int n = ForestCap.GroundTexels;
             rows ??= new float[n * n];
             for (int till = Mathf.Min(laid + GroundRowsAFrame, n); laid < till; laid++)
-                for (int x = 0; x < n; x++) rows[laid * n + x] = isle.Height(ForestCap.GroundAt(top, x, laid));
+                for (int x = 0; x < n; x++) rows[laid * n + x] = ForestCap.GroundUnder(isle, ForestCap.GroundAt(top, x, laid));
             if (!Whole) return;
             if (heights == null) heights = new Texture2D(n, n, TextureFormat.RFloat, false, true) { name = "The ground under a peak's cap", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
             heights.SetPixelData(rows, 0);
