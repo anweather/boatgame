@@ -361,6 +361,18 @@ All in `IslandMaker/City/Quarters/`.
   temple's middle. Furniture goes in `KitRecipe.inside` (`KitMesh.AddInside`, the settlement's furniture part), a room's light in
   `KitRecipe.storeys` (`KitStorey`, `faces`: a face seen from a lit box is drawn indoors). `StiltInsideTests`; the study: `quarters/stilt/inside/`.
 
+## Houses from afar (#1766, plain C# in the core)
+
+A building past its line is a cheap shape painted from its whole self, never coloured by hand. `AfarShape` holds the faces (bands that go round, posts, plates);
+`KitAfar` looks at the whole (`AfarWhole`) and the shape from all round (`AfarView`) and answers, for each dot or face, the colour that throws back the same
+light under twelve suns (`AfarTold`, `AfarLight`: the kit shader's own sums; no shadow, for none is drawn that far). `Pictured` paints a part of a shared
+picture (`AfarSheet`, `KitDrawn.Afar`), `Toned` gives each face a tone of one table (`Tones`), which is also the palette of `KitDrawn.Paletted`.
+
+- **The home village** (`HomeAfar`, from `HomeVillageShapes`): plain and block are one mesh, on one picture. A new kind of house there needs its shape in `HomeAfar`.
+- **A city** (`CityAfar`, from `CityHouses.TilesOf`): plain is the building's large parts, toned; the block the simplest house of its outline (`AfarHouse`).
+- **Prove a change** with `node tools/kit-bench/levels.mjs home|bone <folder>` (its table and sheets), and what it was before with `home-before`, `bone-before`.
+  What was found: `docs/research/looks/far-houses-as-near/README.md`.
+
 ## Thinned: any recipe made light (plain C# in the core)
 
 A town's recipes are drawn light by one step, with nothing said in the recipes. What it costs, pictured: `docs/design/studies/city-from-ground/towns-light/`.

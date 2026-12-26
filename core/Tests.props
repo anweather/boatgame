@@ -90,6 +90,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/BeachPlantTests.cs" Project="landplan" />
     <BoatTest Include="$(CoreTests)SlowSunAgreesTests.cs" Project="integration.islands" Why="the slow sun asked alike by the pace, the sky and its weather (world, sky) and the people's hours (talk)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/WhatGivesItAwayTests.cs" Project="integration.islands" Why="the cay and home raised (land) with their stones (landplan), the flora stand, the made islands' stone (islandmaker) and the kit's painted wood (kit)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeAfarTests.cs" Project="integration.islands" Why="the home village as its island lays it, whole beside its shapes from afar" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/DrawsTests.cs" Project="integration.islands" Why="the draws of home's ground, rocks and broken cliffs as raised (land, landplan) with the village as made (city, islandmaker, kit) under the sun (sky)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/EverythingNewTests.cs" Project="integration.islands" Why="the broken cliffs raised with the island (land) on the made islands and home (islandmaker, landplan), and the birds that sit on them (life)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/BrokenCliffsRaisedTests.cs" Project="integration.islands" Why="the broken cliffs raised with the island (land) on the made islands and home (islandmaker, landplan), and the birds that sit on them (life)" />
@@ -364,6 +365,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CoastalGroundTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CoastalVillageTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/HomeVillageTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityAfarTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/NearIsleTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/NearVillageTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/EveningDoorPlaceTests.cs" Project="landplan" />
@@ -736,6 +738,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/WetGroundTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitThinTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitSheetTests.cs" Project="kit" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitAfarTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitGrainTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/HomeGrainTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/PaintingFileTests.cs" Project="kit" />

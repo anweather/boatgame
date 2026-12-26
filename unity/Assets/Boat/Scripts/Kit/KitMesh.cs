@@ -43,7 +43,7 @@ public class KitMesh
     public readonly List<Vector3> hearths = new();
     readonly Dictionary<string, Skin> byLook = new();
     public int recipes, solids;
-    public bool plainBones, leavesWithin, leavesApart, plain, grownWhole;
+    public bool plainBones, leavesWithin, leavesApart, plain, grownWhole, slim;
     public const float PlainLeast = 0.4f, PlainThin = 0.12f, RoundUnderfoot = 0.89f;
     public KitLeaf.Drawn leaves = KitLeaf.Drawn.Open;
     public readonly GabledThatch thatch = new();
@@ -410,6 +410,7 @@ public class KitMesh
     {
         if (plain && !given && Small(s, least)) return;
         if (plain && !given && !leavesWithin && (s.shape is SolidShape.Round or SolidShape.Smooth)) s = new KitSolid(s.shape, s.look, s.part, s.at, new Vector3(s.size.x * RoundUnderfoot, s.size.y, s.size.z * RoundUnderfoot), s.turn, s.tris, s.course, s.bone);
+        if (plain && slim && !given) s = Slimmed(s);
         if (!inRecipe || perSolid) Place(corner + turn * s.at);
         solids++;
         var k = Of(s.look);
@@ -422,6 +423,16 @@ public class KitMesh
             return;
         }
         foreach (var face in Faces(plain ? Squared(s.shape) : s.shape)) Face(k, face, s, corner, turn, mirrorFrontage);
+    }
+
+    static KitSolid Slimmed(KitSolid s)
+    {
+        var bone = s.bone == BoneForm.Plain || s.shape is not (SolidShape.Box or SolidShape.Round) ? Bone.None : s.bone == BoneForm.Rib ? Bone.Rib : s.bone != BoneForm.Fitted ? Bone.Vertebra : BoneOf(s.look);
+        float share = bone == Bone.Rib ? (1f + RibTip) * 0.5f : bone == Bone.Vertebra ? VertebraBody * 0.95f : s.shape is SolidShape.Round or SolidShape.Smooth ? RoundUnderfoot : 1f;
+        int along = bone == Bone.None || s.size.y >= s.size.x && s.size.y >= s.size.z ? 1 : s.size.x >= s.size.z ? 0 : 2;
+        var size = s.size * share;
+        size[along] = s.size[along];
+        return new KitSolid(s.shape, s.look, s.part, s.at, size, s.turn, s.tris, s.course, s.bone);
     }
 
     List<KitRoom> rooms;

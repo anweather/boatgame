@@ -17,7 +17,8 @@ public static class HomeVillageKit
     public const string Round = "round house", Long = "long house", Shed = "canoe shed", Sails = "sail house";
     public static readonly string[] Kinds = { Round, Long, Shed, Sails };
     public const float PostsFrom = 0.95f, SailsPost = 0.22f;
-    public const float DoorWide = 1.05f, DoorHigh = 1.86f, Corner = 1.15f, Overhang = 0.95f, SailsWide = 8.6f, SailsDeep = 5f, SailsFloor = 0.28f;
+    public const float DoorWide = 1.05f, DoorHigh = 1.86f, Corner = 1.15f, Overhang = 0.95f, SailsWide = 8.6f, SailsDeep = 5f, SailsFloor = 0.28f, SailsTop = 2.75f;
+    public const int SailsPosts = 14, SailsSeed = 91;
 
     public static bool Has(string kit) => Array.IndexOf(Kinds, kit) >= 0;
 
@@ -340,12 +341,22 @@ public static class HomeVillageKit
         _ = seed;
     }
 
+    public static float ShedTop(HomeHut h) => HomeVillage.ShedEaves(h) - h.floor + 0.35f;
+
+    static HomeRim ShedRim(HomeHut h) => new(h.deep * 0.5f, h.wide * 0.5f, Mathf.Min(0.9f, h.wide * 0.5f));
+
+    public static HomeRoof ShedRoof(HomeHut h) => RoofOver(ShedRim(h), ShedTop(h), 0.8f, 1.05f, 0.45f, 0f, 0.62f, 41);
+
+    public static HomeRim SailsRim => new(SailsWide * 0.5f, SailsDeep * 0.5f, SailsDeep * 0.45f);
+
+    public static HomeRoof SailsRoof() => RoofOver(SailsRim, SailsTop, 1.05f, 0.82f, 1.15f, 0.35f, 0.12f, SailsSeed);
+
     public static void ShedOf(KitRecipe r, HomeVillagePlan plan, HomeHut h, Func<Vector2, float> under, HomeBroken broken = null)
     {
-        float w = h.wide * 0.5f, d = h.deep * 0.5f, top = HomeVillage.ShedEaves(h) - h.floor + 0.35f;
-        var rim = new HomeRim(d, w, Mathf.Min(0.9f, w));
+        float w = h.wide * 0.5f, d = h.deep * 0.5f, top = ShedTop(h);
+        var rim = ShedRim(h);
         var c = new KitRecipe("plain", "hull roof", BuildingRole.Works, true, 0f, 0f, r.seed);
-        var roof = RoofOver(rim, top, 0.8f, 1.05f, 0.45f, 0f, 0.62f, 41);
+        var roof = ShedRoof(h);
         roof.broken = broken;
         roof.Lay(c);
         if (broken is { Down: true })
@@ -397,16 +408,16 @@ public static class HomeVillageKit
 
     static void SailHouse(KitRecipe r, Func<Vector2, float> under, HomeBroken broken = null)
     {
-        const int seed = 91;
-        const float top = 2.75f;
+        const int seed = SailsSeed;
+        const float top = SailsTop;
         float w = SailsWide * 0.5f, d = SailsDeep * 0.5f;
-        var rim = new HomeRim(w, d, d * 0.9f);
-        var roof = RoofOver(rim, top, 1.05f, 0.82f, 1.15f, 0.35f, 0.12f, seed);
+        var rim = SailsRim;
+        var roof = SailsRoof();
         roof.broken = broken;
         roof.Lay(r);
         if (broken == null || broken.Furnished) Finial(r, roof, HomeTrade.Weaver, seed);
         if (broken == null) Weighted(r, roof, HomeVillageMade.Storm.Put(HomeStorm.Roof(HomeStorm.SailHouse)), under, seed);
-        int n = 14;
+        const int n = SailsPosts;
         for (int k = 0; k < n; k++)
         {
             float s = rim.length * (k + PostsFrom) / n;

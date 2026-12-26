@@ -5,7 +5,7 @@ using UnityEngine;
 public static class KitDrawn
 {
     static readonly Dictionary<string, Material> materials = new();
-    static readonly int LeafLetsId = Shader.PropertyToID("_DetailNormalMapScale");
+    static readonly int LeafLetsId = Shader.PropertyToID("_DetailNormalMapScale"), SmoothnessId = Shader.PropertyToID("_Smoothness");
 
     public static void Skins(Transform root, string name, IEnumerable<KitMesh.Skin> skins, bool solid)
     {
@@ -211,6 +211,7 @@ public static class KitDrawn
     }
 
     public const int PaletteSize = 256, MeanSide = 32;
+    public const float PaletteV = 0.5f / Tones.High;
     static Texture2D palette;
     static Material paletted;
     static readonly Dictionary<string, int> inPalette = new();
@@ -220,8 +221,9 @@ public static class KitDrawn
         if (paletted != null) return paletted;
         var from = Paint(KitLook.Stone);
         if (from == null) return null;
-        palette = new Texture2D(PaletteSize, 1, TextureFormat.RGBA32, false) { name = "The kit's looks' colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        palette.SetPixels(new Color[PaletteSize]);
+        palette = new Texture2D(Tones.Wide, Tones.High, TextureFormat.RGBA32, false) { name = "The kit's looks' colours, and every tone", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        palette.SetPixels32(Tones.Pixels());
+        palette.Apply(false);
         inPalette.Clear();
         paletted = StandInLooks.Paletted(from, palette, from.name + " (the looks' colours)");
         return paletted;
@@ -236,7 +238,7 @@ public static class KitDrawn
             palette.SetPixel(i, 0, KitMesh.ColourOf(KitMesh.Outdoors(look)));
             palette.Apply(false);
         }
-        return (i + 0.5f) / PaletteSize;
+        return (i + 0.5f) / Tones.Wide;
     }
 
     static bool Apart(string look) => KitPaintings.Of(look) != null || CutLeavesDrawn.Is(look);
@@ -261,10 +263,11 @@ public static class KitDrawn
         foreach (var k in plain)
         {
             int at = vertices.Count;
-            var uv = new Vector2(PaletteU(k.look), 0.5f);
+            var uv = k.look == KitAfar.Look ? default : new Vector2(PaletteU(k.look), PaletteV);
             vertices.AddRange(k.vertices);
             normals.AddRange(k.normals);
-            for (int i = 0; i < k.vertices.Count; i++) uvs.Add(uv);
+            if (k.look == KitAfar.Look) uvs.AddRange(k.uvs);
+            else for (int i = 0; i < k.vertices.Count; i++) uvs.Add(uv);
             foreach (int t in k.triangles) triangles.Add(at + t);
         }
         var go = new GameObject(name);
@@ -312,6 +315,19 @@ public static class KitDrawn
         var drawn = go.AddComponent<MeshRenderer>();
         drawn.sharedMaterial = material;
         return drawn;
+    }
+
+    public static Material Afar(AfarSheet sheet)
+    {
+        var from = Paint(KitLook.Stone);
+        if (from == null) return null;
+        var laid = new Texture2D(AfarSheet.Wide, sheet.High, TextureFormat.RGBA32, true) { name = "houses from afar", filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+        for (int level = 0; level < laid.mipmapCount; level++) laid.SetPixels32(sheet.Mips[level], level);
+        laid.Apply(false, true);
+        var material = StandInLooks.Paletted(from, laid, from.name + " (houses from afar)");
+        material.SetFloat(SmoothnessId, 0f);
+        if (RainyTowns.On) TownRain.Stuff(material, KitWetLooks.Of(CityLooks.HomeThatch));
+        return material;
     }
 
     public static Transform Post(Transform parent, Vector3 foot, Vector3 top, float thick, Material material)

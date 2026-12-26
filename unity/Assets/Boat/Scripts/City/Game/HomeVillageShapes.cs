@@ -9,6 +9,7 @@ public sealed class HomeVillageShapes
 
     public readonly KitMesh homes = KitMesh.Made(), between = KitMesh.Made(), stops = KitMesh.Made(), waits = KitMesh.Made(), waitsAndStops = KitMesh.Made();
     public readonly KitMesh far = new(), farTree = new() { plain = true };
+    public readonly AfarSheet farSheet = new();
     public readonly List<(Vector3 at, float wide)> lamps = new();
     public readonly List<LaidSeat> rests = new();
     public readonly List<ClimbLine> ladders = new();
@@ -78,9 +79,24 @@ public sealed class HomeVillageShapes
             if (g.look == CityLooks.Glow) lamps.Add((corner + way * g.at, g.size.x));
     }
 
+    void Afar(List<(SettlementBuilding house, KitRecipe recipe, Vector3 corner, Quaternion way)> houses)
+    {
+        var skins = new KitMesh.Skin[houses.Count];
+        var sheets = new AfarSheet[houses.Count];
+        LowWork.For(0, houses.Count, i => skins[i] = HomeAfar.Seen(houses[i].house, plan, houses[i].recipe, sheets[i] = new AfarSheet()));
+        foreach (var s in sheets) farSheet.Take(s);
+        farSheet.Pack();
+        for (int i = 0; i < skins.Length; i++)
+        {
+            var (_, _, corner, way) = houses[i];
+            far.Of(AfarSheet.Look).Lay(skins[i], p => corner + way * p, n => way * n);
+        }
+    }
+
     bool Laid()
     {
         var made = HomeVillageMade.Settlement(plan);
+        var afar = new List<(SettlementBuilding house, KitRecipe recipe, Vector3 corner, Quaternion way)>();
         foreach (var b in made.buildings)
         {
             var recipe = made.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))));
@@ -88,10 +104,11 @@ public sealed class HomeVillageShapes
             var corner = new Vector3(at.x, b.floor, at.y);
             var way = Quaternion.Euler(0f, b.Turn, 0f);
             Into("house " + b.seed, b.kit == HomeVillageKit.Sails, homes)?.Add(recipe, corner, way, b.mirrored);
-            if (b.seed < 0 || !plan.huts[b.seed].Round) far.AddBlock(recipe, corner, way, b.mirrored);
+            afar.Add((b, recipe, corner, way));
             Lit(recipe, corner, way);
             VillageSeats.Add(rests, recipe, corner, way, b.mirrored);
         }
+        Afar(afar);
         var times = new Dictionary<string, int>();
         foreach (var (recipe, corner, turn) in made.pieces)
         {
