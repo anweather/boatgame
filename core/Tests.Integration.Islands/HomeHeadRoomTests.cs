@@ -162,4 +162,30 @@ public class HomeHeadRoomTests
             Assert.AreEqual(0f, OwnDuck.By(Eyes, new Vector3(p.x, h.floor, p.y), room.Over), 0.2f, h.name);
         }
     }
+
+    [Test]
+    public void NobodyWaitsForTheHeadRoomButFeetBesideAHouse()
+    {
+        bool dark = LowWork.InTheDark;
+        LowWork.InTheDark = true;
+        try
+        {
+            var shapes = HomeVillageShapes.Of(plan, null, false, false);
+            Assert.IsFalse(shapes.room.Made, "the village's shapes waited for it");
+            Assert.AreEqual(float.PositiveInfinity, shapes.room.Over(new Vector3(plan.site.middle.x + 900f, 1f, plan.site.middle.y)));
+            Assert.IsFalse(shapes.room.Made, "feet far off waited for it");
+            foreach (var h in Houses)
+                for (float turn = 0f; turn < 360f; turn += 5f)
+                {
+                    var p = h.at + HomeVillageSite.Compass(turn) * (Mathf.Max(h.wide, h.deep) * 0.5f + 0.4f);
+                    var at = new Vector3(p.x, plan.Ground(p), p.y);
+                    Assert.AreEqual(room.Over(at), shapes.room.Over(at));
+                }
+            Assert.IsTrue(shapes.room.Made);
+        }
+        finally
+        {
+            LowWork.InTheDark = dark;
+        }
+    }
 }
