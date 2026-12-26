@@ -30,6 +30,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `draw <seed> forest <folder>`: the forest island, its eyes as `x:z:up>x:z:up`. `ashorelaid.dll forest-trees <seed> "<x:z:up>><x:z:up>" [hour]`: the triangles of its trees handed over for the picture and for each of the sun's squares of shadow, as before #1647's mend and now.
 - `--count land` (with `--underfoot`, `landfoot`; or `grass`, `tree`, any pass drawn; #1647) draws no picture: what that pass does at each dot, its sums and texture reads added up as the branches are truly taken (`counting.mjs`), at the picture's own size.
   It counts work, not time, and only that pass alone, what stands before it left out. `ASHORE_BENCH_SCRIPTS=<another checkout's Scripts> ASHORE_BENCH_BUILD=<its own folder>` does it for another version's shaders.
+- `--far <east>,<north>` draws the same scene with it and the eye carried so many metres off (`docs/research/far-from-the-middle/`); beasts and gorges stay at home.
 - `--shown`: the ground, rocks and stones in the shapes the game shows the first eye, without what a hill hides (one eye at a time).
 - The light through a leaf is on as in the game (`--leaf 0` without it); `--beside` draws each eye without and with it (`_was`, `_now`). `--looks` is `all` of itself: the sky bench's, and `shade-kept` and `evening-light` for the land; `none`, or a few by name. `--month 0.03` holds the moon.
 - Home's fall made again (#1709) and the cut leaves are on, as in the game; `--no-home-fall`, `--no-cut-leaves` without; `--flow 0.6` how full it runs. Its eyes: `fall`, `fallnear`, `fallpool`, `swim`, `rainbow`, `fallmid`, `streamwood`, `streamshore`, `mouth`, `steps`; the plants': `palms`, `palms300`, `palms1000`, `palmunder`, `lilies`, `orchids`, `glory`, `tuft`, `weed`.
@@ -39,6 +40,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `--laid <folder>` keeps the island laid between runs, so a round on a shader alone takes seconds; empty it when the C# changes.
 - `--gorge`: with `-worn-gorges`, and the eyes `g<along>:<aside>:<up>>...` (docs/design/studies/worn-gorge); `--cliffs`: with `-broken-cliffs`, on any made island (451); `BENCH_CLIFFS_AT=0` draws them no finer than 4 m (1: 2 m), as they stand while the finer are still being made.
 - `--underfoot`: with `-ground-underfoot`; `--trodden`: with `-trodden-ground`'s map (its loose bits are not drawn). Any eye with `~feet`, `~3` or `~15` after it looks down at the ground so many metres ahead. After rain: `--set _TroddenWet=1,0.7,0,1`.
+- `--without plants` or `--without plants+ground`: the same view with nothing standing, or no land at all; set beside the whole picture they say which dots are leaf (#1745).
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
 - `--animals life` (#246): the island's animals too, stepped by the clock with the eye for its crew; add `fish`, `hush`, `coming` (weather),
   `egg`, `lead` or `crabheld` to the word (`lifefish`, `lead`) for what the hand and the sky do. The eye `see<metres>-<Kind>[-<which>]` stands so far from a
@@ -53,6 +55,10 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `draw <seed> cay <folder>` and `draw <seed> near <folder>` (#1700, `Laid/PlaceScene.cs`): the made starting cay with what lies on it (add `--set _BeachLook=1,0,0,0`), and the near isle
   with its village. Their eyes: `side:ahead:up>side:ahead:up` in the cay's own metres or the village's; `rock<nth biggest>:<metres>:<bearing>`; `by<Plant>:<which>:<metres>:<bearing>`.
   The cay's painted looks (`KitPaintings`) are drawn by cutting their faces fine, so its `Strewn` triangles are the bench's, not the game's. The village is in plain colours.
+- `draw <seed> valley <folder>` (450): the valley isle as it is raised in play; its eyes `x:z:up>x:z:up` in metres from its middle, `by<Plant>:<which>:<metres>:<bearing>`.
+- `--whole`: every plant in its whole form however far (what a far form should look like); `--was`: with the far forms drawn as before `PlantAfar`.
+- `node tools/ashore-bench/afar.mjs [<folder>] [--only "own Bamboo,flora Naupaka"]` (450): finds how each plant's form for farther off is best made from the plant and writes `Look/PlantAfarKept.cs`; all of them about seven minutes.
+  `ashorelaid.dll levels <sheet.ppm> [--plain] [--was] [--only ...]`: every form set beside the whole one at the size it takes over at: its triangles, cover, outline and colour, the worst first, and a sheet of them.
 - `ashorelaid.dll flora <seed> <how many>`: the nearest islands with the flora, their tree heliotropes and stones.
 - `ashorelaid.dll grounded <from world> <to world> [--made 2]`: every palm, plant, log, hut, bench, fire and boat on home, the cay, the near isle and the nearest made islands
   against the ground under it: a table of what floats, hangs at an end or is sunk by over 15 cm, by kind, and the worst place. Half a minute a world.
@@ -96,3 +102,4 @@ node tools/ashore-bench/bench.mjs film 1 538116080 beach out/ --name beach --fro
 - The sky's light is the game's nine numbers a colour, worked out from the bench's own sky; no shade in corners (SSAO).
 - One 4096 shadow map round the eye in place of four cascades, ended at 50 m as the game's; no cloud shadows; each pixel drawn 2 x 2 in place of 4x MSAA.
 - The levels change at a thing's own distance, not a square's, and do not cross-fade. The far shape past the raised island is not drawn.
+- `--rained <minutes>` (#1748) lays the island's run-off after so long a rain; `--rained-side <bearing>` lets it fall on that half only; `--since <minutes>` after its end: -1000 (before), -2, 0, 2, 5, 10, 20, 30, 60 or 90.

@@ -74,12 +74,13 @@ public static class FarWoods
     {
         int sides = t.crown < FewUnder ? FewSides : Sides;
         float own = 1f + OwnTone * (2f * Hash(t.tip.x, t.tip.z, 1) - 1f), turn = Hash(t.tip.x, t.tip.z, 2) * 2f * Mathf.PI;
-        int top = into.Put(t.tip, Vector3.up, t.leaf * (TopLit * own));
+        var peak = TrueSize.On ? t.tip + new Vector3(Hash(t.tip.x, t.tip.z, 21) - 0.5f, 0f, Hash(t.tip.x, t.tip.z, 22) - 0.5f) * (t.crown * 0.7f) : t.tip;
+        int top = into.Put(peak, Vector3.up, t.leaf * (TopLit * own));
         for (int k = 0; k < sides; k++)
         {
-            float a = turn - 2f * Mathf.PI * k / sides, wide = t.crown * Fuller * (0.85f + 0.3f * Hash(t.tip.x, t.tip.z, 3 + k));
+            float a = turn - 2f * Mathf.PI * k / sides, own_ = Hash(t.tip.x, t.tip.z, 3 + k), wide = t.crown * Fuller * (TrueSize.On ? 0.6f + 0.75f * own_ : 0.85f + 0.3f * own_), dip = t.dip * (TrueSize.On ? 0.55f + 0.8f * Hash(t.tip.x, t.tip.z, 12 + k) : 1f);
             var out_ = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-            into.Put(t.tip + out_ * wide + Vector3.down * t.dip, (out_ * Lean + Vector3.up).normalized, t.leaf * (RimLit * own));
+            into.Put(t.tip + out_ * wide + Vector3.down * dip, (out_ * Lean + Vector3.up).normalized, t.leaf * (RimLit * own));
         }
         for (int k = 0; k < sides; k++) into.tris.AddRange(new[] { top, top + 1 + k, top + 1 + (k + 1) % sides });
     }

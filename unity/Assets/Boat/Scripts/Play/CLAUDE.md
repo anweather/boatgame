@@ -457,7 +457,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - **One's own hands in one's own picture (453, `OwnHands`, plain; `RobotBodyGestures`; `OwnHandsTests`):** the body stands 0.26 m behind the eyes, so an
   arm held out from it ended under the picture. In first person alone the shoulder is brought forward (at most about 0.6 m, out of the picture): the pointing arm lies along the
   look beside and under the middle, a raised hand at the side, one held out aside at the edge; `FreeHands.Hand` is still what others see. For all eyes the pointing
-  hand has its finger out and the raised one is open (`OwnHands.Turned`, `Out`). One's own hand goes to a thing and back in 0.18 s. Pictures and shares: `islands hands <folder>`,
+  hand has its finger out and the raised one is open (`OwnHands.Turned`, `Out`). An arm brought forward goes to a thing and back in 0.18 s. A hand on one of a boat's handles (the tiller, an oar, a line) is there at once: where a sailor stands to hold it is measured off the arms as they lie, so easing them moved the sailor's weight on the raft, and the scripted run. Pictures and shares: `islands hands <folder>`,
   `docs/research/looks/hands-one-can-see/`.
 - **Hands at the sand (453, `SandHandLaid`, plain):** open, the palm lies flat over the place worked; shut, it curls and comes up 7.5 cm. The digging (`SandHands`) is as it was.
 - **A hand to what it pushes (C66, `Sailor.Touch`, on `IHere`):** a thing pushed by a hand (the city's door leaves) asks

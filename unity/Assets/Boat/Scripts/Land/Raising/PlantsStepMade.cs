@@ -19,7 +19,20 @@ public sealed partial class PlantsStep : RaisingStep
     public override void Make(RaisedIsland island)
     {
         Lay(island);
+        Bent(island.plan, island.Of<Made>().flora);
         BrokenCliffsStep.Seat(island, island.Of<Made>());
+    }
+
+    static void Bent(IslandPlan plan, List<FloraPiece> flora)
+    {
+        var blown = flora == null ? null : WindGrown.Over(p => plan.Height(plan.centre + p), plan.wind);
+        for (int k = 0; blown != null && k < flora.Count; k++)
+        {
+            var p = flora[k];
+            if (p.trunk <= 0f) continue;
+            p.lean = WindCushion.Bent(blown.At(p.Local), plan.wind);
+            flora[k] = p;
+        }
     }
 
     static void Lay(RaisedIsland island)

@@ -26,7 +26,7 @@ public static class HouseMats
     public static int Lay(KitRecipe r, int people, System.Func<KitRecipe> alike)
     {
         int missing = people - Beds(r);
-        if (missing <= 0 || r.rooms.Count == 0) return 0;
+        if (missing <= 0 || r.rooms.Count == 0 || r.rests.Exists(rest => rest.piece == Mat)) return 0;
         var key = (r.type, r.seed, r.frontage, r.depth, people);
         if (!known.TryGetValue(key, out var mats))
         {

@@ -17,8 +17,8 @@ public partial class Village
         public Material look;
     }
 
-    static readonly int DayCoolsId = Shader.PropertyToID("_DayCools"), DayTearId = Shader.PropertyToID("_DayTear"), ShimmerId = Shader.PropertyToID("_Shimmer"), FireHotId = Shader.PropertyToID("_FireHot"), TowardEyeId = Shader.PropertyToID("_TowardEye");
-    static readonly Color SoftSmoke = new(0.55f, 0.53f, 0.5f, 0.42f), SoftSpark = new(1f, 0.62f, 0.24f);
+    static readonly int DayCoolsId = Shader.PropertyToID("_DayCools"), DayTearId = Shader.PropertyToID("_DayTear"), ShimmerId = Shader.PropertyToID("_Shimmer"), OwnLightId = Shader.PropertyToID("_Glow"), FireHotId = Shader.PropertyToID("_FireHot"), TowardEyeId = Shader.PropertyToID("_TowardEye");
+    static readonly Color SoftSmoke = new(0.16f, 0.1f, 0.06f, 0.42f), SoftSpark = new(1f, 0.62f, 0.24f);
     readonly SoftLayer[] soft = new SoftLayer[4];
     readonly Stack<List<HearthFlames.Card>> cardsSpare = new();
     readonly List<(Vector3 bed, List<HearthFlames.Card> cards, float size)> softFires = new();
@@ -130,13 +130,24 @@ public partial class Village
 
     Material SoftLook(HearthFlames.Kind kind)
     {
-        if (kind == HearthFlames.Kind.Smoke) return smoke == null ? null : new Material(smoke) { hideFlags = HideFlags.DontSave, name = "Soft smoke", renderQueue = FlamesQueue - 1 };
-        var m = new Material(kind == HearthFlames.Kind.Spark ? glowMaterial : FireOption.For(flameMaterial, kind == HearthFlames.Kind.Body ? "bonfire" : "torch")) { hideFlags = HideFlags.DontSave, name = "Soft " + kind, renderQueue = FlamesQueue + (int)kind };
+        if (kind == HearthFlames.Kind.Smoke) return SoftSmokeLook();
+        var m = kind == HearthFlames.Kind.Spark ? new Material(glowMaterial) : FireOption.CopyOf(flameMaterial, kind == HearthFlames.Kind.Body ? "bonfire" : "torch");
+        m.hideFlags = HideFlags.DontSave;
+        m.name = "Soft " + kind;
+        m.renderQueue = FlamesQueue + (int)kind;
         m.SetFloat(DayCoolsId, SoftDay);
         m.SetFloat(TowardEyeId, SoftToward + 0.02f * (int)kind);
         m.SetFloat(DayTearId, kind == HearthFlames.Kind.Body ? SoftTear : SoftTongueTear);
         if (kind == HearthFlames.Kind.Body) m.SetFloat(FireHotId, SoftHot);
         else m.SetFloat(ShimmerId, 0f);
+        return m;
+    }
+
+    Material SoftSmokeLook()
+    {
+        if (smoke == null) return null;
+        var m = new Material(smoke) { hideFlags = HideFlags.DontSave, name = "Soft smoke", renderQueue = FlamesQueue - 1 };
+        m.SetFloat(OwnLightId, 1f);
         return m;
     }
 }

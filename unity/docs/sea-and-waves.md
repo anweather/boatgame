@@ -142,6 +142,7 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   - The scene keeps a serialized copy of these numbers; a new default needs
     the scene rebuilt, or (as B124 did with `foldAt`) a new field name.
   - The sea's looks (`-sea-blue`, `-foam-torn`, `-sea-glow`, `-under-clear`) are the game's own with the sky's ("The looks are the game's own" in `sky-and-light.md`, D65).
+  - **A pattern in any shader is asked with the thing's own place, never the world's** (it breaks from 40 km out): the sea's by `SeaNear` (`World/Shaders/NearCorner.hlsl`); `../../docs/research/far-from-the-middle/README.md`.
   - **The foam torn from the waves (`-foam-torn [s]`, on since D65; `FoamTorn.cs`, plain, `core/Tests.Sea/FoamTornTests.cs`):**
     `SeaFoam` lays its square by the kernel `StepTorn` instead of `Step`, in `ARGBHalf` (16 MB for the two, from 8): r the foam lying
     there (a third left after 3 s), g how fresh it is (1.5 s), b the bubbles stirred under it (2.6 s, spreading round), a what breaks
@@ -246,6 +247,9 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   with bubbles and specks. It follows the camera drawn (T09, `Underwater.UnderFor`): the player's own depth
   while the camera is within 2.5 m of them, else the camera's own depth under the sea (a filming camera on the
   hill is never drawn under water while the player swims).
+- **The wash's thin edge and a wave over the eye:** the sea fades to what is behind it where its sheet is thinner than some centimetres, over a bed under 1.2 m deep. How thick it is comes
+  from the screen's depth and how steeply one looks down (`SheetDeep`, `SeaNear.hlsl`), which is nothing for a look level or up: there the water's height over the bed's map says it, less a
+  hand's breadth the map may stray. Without that a great wave at the beach was glass over the horizon (`core/Tests.Sea/WaveOverTheEyeTests.cs`).
 - **Under water, clear (experiment #1493, off by default; `-under-clear`, `UnderwaterClear.cs`):** set by `Underwater.cs`, which writes every `_Under*` number.
   - **One sum for the water** (`Shaders/UnderClear.hlsl`): what is left of a thing after its way through the water (`way.lost`, red first) and the light the
     water sends back along that way (`UnderAlong`), used by the ball round the eye, the land, the cliffs, the reef and the sea's underside, so all fade into
@@ -259,6 +263,8 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   - **The line:** it stands on a lens 0.2 m before the eye (`UnderwaterClear.Lens`), where the drawn sea is (the height less `UndrawnHeight`), so crossing takes as long as the lens is tall. `_SeaUnder`
     is 0 over, 1 under, 2 while the line cuts the view: then the sea, the land, the cliffs and the reef ask for each pixel which side it is seen through (`UnderHere`). The sheet
     (`UnderLine.hlsl`, `Waterline.shader`) draws the line, makes what is under it up to 13% larger from the screen's picture, and the drops after.
+    The sea as drawn stands a few centimetres off the line's own height near the eye, more in a great wave, so rays just over the line may meet no water: `Waterline.shader`'s first pass
+    (`UnderSkin`) draws the bed there as seen through water, only where the sea's stencil bit (1; the hull's lid has 8) says the sea has drawn nothing. It was a flat grey laid over the sea too.
     What fades by the air alone (boats, people) takes the air's fade while the view is cut and the water's (`IEyeInWater.Fades`) once it is all under.
   - **Its cost**, texture reads and sums a pixel, counted from the compiled shaders with the switch's branches settled: above water none, the same count to the sum (the sea 121 and 8,493,
     the land 25 and 6,356, the reef 4 and 137). Under, before and after: the water with nothing in it 0 and 313, now 3 and 127; the sea from below 2 and 381, now 22 and 627; the reef 6 and 425, now 4 and 335; the land 27 and 6,076,

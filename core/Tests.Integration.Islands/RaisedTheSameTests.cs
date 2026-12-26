@@ -201,9 +201,16 @@ public class RaisedTheSameTests
         readonly byte[] four = new byte[4];
         readonly HashSet<object> seen = new(ReferenceEqualityComparer.Instance);
 
-        static readonly (Type of, string field)[] AddedSince = { (typeof(RaisedIsland), nameof(RaisedIsland.raisedSteps)) };
+        static readonly (Type of, string field)[] AddedSince =
+        {
+            (typeof(RaisedIsland), nameof(RaisedIsland.raisedSteps)),
+            (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.blown)), (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.kept)), (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.sunk)),
+            (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.broad)), (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.tilt)), (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.roofed)),
+            (typeof(PlantedPiece), nameof(PlantedPiece.blown)), (typeof(PlantedPiece), nameof(PlantedPiece.sunk)), (typeof(PlantedPiece), nameof(PlantedPiece.tilt)),
+            (typeof(FloraPiece), nameof(FloraPiece.lean)), (typeof(PlantedIsland), nameof(PlantedIsland.wind)),
+        };
 
-        static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && f.GetValue(o) is (null or false or 0f or 0 or ICollection { Count: 0 });
+        static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && (f.GetValue(o) is null or false or 0f or 0 or ICollection { Count: 0 } || f.GetValue(o) is Vector2 v && v == Vector2.zero);
 
         void Int(int v)
         {

@@ -84,4 +84,44 @@ public class SeaLooksTests
         var line = Regex.Matches(File.ReadAllText(Path.Combine(shaders, "Sea.shader")), @"multi_compile_fragment (.*)").Select(m => m.Groups[1].Value.Split(' ')).Single(l => l.Contains(SeaLooks.All));
         Assert.That(line.Where(k => k != "_"), Is.EquivalentTo(SeaLooks.Every));
     }
+
+    static string Boat(string at, [System.Runtime.CompilerServices.CallerFilePath] string here = "") =>
+        File.ReadAllText(Path.Combine(Path.GetDirectoryName(here), "../../unity/Assets/Boat/Scripts", at));
+
+    [Test]
+    public void ABuildHoldsFortyFormsOfTheSeasPixels()
+    {
+        var rows = Regex.Matches(Boat("Sea/Shaders/Sea.shader"), @"#pragma multi_compile\w* ([^\r\n]*\bSEA_[^\r\n]*)").Select(m => m.Groups[1].Value.Split(' ', System.StringSplitOptions.RemoveEmptyEntries)).ToArray();
+        int forms = rows.Aggregate(1, (all, row) => all * row.Except(SeaLooks.NeedSingleLooks).Count());
+        Assert.That(forms, Is.EqualTo(40), "a word more doubles what every build compiles: carry a passing look by SEA_MET (LooksCompiled)");
+    }
+
+    [Test]
+    public void TheChalksMilkIsCarriedByTheWordForWhatIsMetAndAsksNothingWithoutIt()
+    {
+        string sea = Boat("Sea/Shaders/Sea.shader"), without = Regex.Replace(sea, @"#ifdef SEA_MET.*?#endif", "", RegexOptions.Singleline);
+        Assert.That(sea, Does.Contain("[branch] if (_SeaChalkMilk.w > 0.0) milk = SeaChalkMilk("));
+        Assert.That(without, Does.Not.Contain("SeaChalkMilk(").And.Not.Contain("milk"));
+        Assert.That(Boat("Sea/Shaders/SeaChalkMilk.hlsl"), Does.Match(@"#ifdef SEA_MET\r?\nfloat4 _SeaChalkMilk;"));
+        Assert.That(Boat("World/LooksCompiled.cs"), Does.Match(@"SetKeyword\(SeaMet, Any\([^)]*Word\.Milk"));
+        Assert.That(Boat("Sea/SeaMilk.cs"), Does.Contain("LooksCompiled.Milk(middleReachThick.w > 0f)"));
+    }
+
+    [Test]
+    public void TheRunOffIsCarriedByTheWordForWhatIsMetAndLeavesNoNumbersWhenItGoes()
+    {
+        string sea = Boat("Sea/Shaders/Sea.shader"), without = Regex.Replace(sea, @"#ifdef SEA_MET.*?#endif", "", RegexOptions.Singleline), handed = Boat("Sea/SeaRunOff.cs");
+        Assert.That(sea, Does.Contain("[branch] if (_SeaFans[0].z > 0.0) color = FanOver("));
+        Assert.That(without, Does.Not.Contain("Fan"));
+        Assert.That(Boat("World/LooksCompiled.cs"), Does.Match(@"SetKeyword\(SeaMet, Any\([^)]*Word\.RunOff"));
+        Assert.That(handed, Does.Match(@"None\(\)\s*\{\s*System\.Array\.Clear\(fans, 0, Most\);\s*Shader\.SetGlobalVectorArray\(FansId, fans\);"));
+    }
+
+    [Test]
+    public void AMurkWithNoStormHandedPalesNothing() =>
+        Assert.That(Boat("Sea/Shaders/SeaStorm.hlsl"), Does.Contain("(_SeaStorm.x > 0.0 ? saturate(_StormMurk) : 0.0) * WavesSeen"), "the milky sea wears the storm's word with no storm about");
+
+    [Test]
+    public void AWhaleGoneLeavesNoNumbersForWhatElseWearsHerWord() =>
+        Assert.That(Boat("Sea/SeaBodies.cs"), Does.Match(@"SetGlobalVector\(CountsId, new Vector4\(bodies, printed, 0f, 0f\)\);\s+if \(!drawn\) return;"));
 }

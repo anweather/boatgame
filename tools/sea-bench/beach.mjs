@@ -64,7 +64,7 @@ export function compileBeach({ dxc, reflect, out, here, scripts, seaShaders, ref
   made('prints', `float4 _MainLightPosition;\n${prints.text}\n#define BENCH_PRINTS\n${hands}`, 'BenchVert', 'BenchFrag', [], land);
   const under = readFileSync(join(here, 'under.hlsl'), 'utf8');
   for (const [name, file, define] of [['ball', join(seaShaders, 'Underwater.shader'), 'BENCH_BALL'], ['line', join(seaShaders, 'Waterline.shader'), 'BENCH_LINE'], ['reef', join(scripts, 'Life/Shaders/Reef.shader'), 'BENCH_REEF']]) {
-    const pass = passProgram(readFileSync(file, 'utf8'), 0);
+    const pass = passProgram(readFileSync(file, 'utf8'), name === 'line' ? 1 : 0);
     made(`${name}`.replace('line', 'waterline'), `${pass.text}\n#define ${define}\n${under}`, 'BenchVert', pass.fragment, name === 'reef' ? ['AIR_LOOKS'] : [], dirname(file));
   }
   const own = join(here, 'beach.hlsl');

@@ -11,7 +11,7 @@ under-10m block @pc noisy passes on the Mac since the evening's round (#1712; th
 under-30m flat one flat colour, no water to be seen (T60)
 under-0.5m flat a swimmer under the surface: water with no seabed or fish to give it texture; the underwater look is F19, not the horizon
 under-0.5m haze @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
-under-30m block a swimmer at 25 m: near black, no seabed (F19)
+under-30m block noisy a swimmer at 25 m: near black, no seabed (F19); on the Mac 1.64, then 0.13 (gate 19), then 1.77 (gate 20) against 0.2 (the curator, 2026-12-25)
 hz-0618-storm haze @pc a low sun under a storm: the rain's grey under the line before the foam begins, 1.2 degrees (develop on the Mac 1.17, B389); passes on the Mac since the new sky and sea (D65)
 flat-500m-noon haze the flat world from 500 m: the haze's pale band at the line stands a degree over the sea (develop on the Mac 1.00, B389)
 flat-500m-sunset haze @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has

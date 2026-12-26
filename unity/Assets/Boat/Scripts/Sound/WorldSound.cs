@@ -242,7 +242,7 @@ public class WorldSound : MonoBehaviour
         falls.source.volume = Mathf.Lerp(falls.source.volume, roars != null ? FallsLevel * Truly.Share("Falls") : 0f, k);
         if (fallsOf == null)
         {
-            stream.source.volume = Mathf.Lerp(stream.source.volume, 0f, k);
+            stream.source.volume = Mathf.Lerp(stream.source.volume, StreamsHigh.Loud(stream.source, ear), k);
             return;
         }
         var near = FallsHeard.NearestOnStream(fallsOf, xz, out float level);

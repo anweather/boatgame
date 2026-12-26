@@ -23,7 +23,7 @@ public static class NewSounds
     public static bool Recorded = Ears || CommandLine.Has(RecordedFlag);
 
     public static bool Song = CommandLine.Has(SongFlag);
-    public static bool Town = CommandLine.Has(TownFlag);
+    public static readonly bool Town = CommandLine.Has(TownFlag);
 
     public const string VoicesFlag = "-ears-voices";
 

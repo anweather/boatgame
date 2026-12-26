@@ -4,6 +4,7 @@
 #define BOAT_SEA_WAVES_INCLUDED
 
 #include "SeaLee.hlsl"
+#include "../../World/Shaders/NearCorner.hlsl"
 
 #define SEA_MAX_WAVES 64
 float4 _SeaWaveSetA[SEA_MAX_WAVES];
@@ -27,6 +28,8 @@ float _SeaRoughBy9[9];
 float4 _SeaOrigin;
 float4 _SeaBend[6];
 float4 _SeaStormBend[18];
+
+float2 SeaNear(float2 local) { return local + (_SeaOrigin.xy - NearCorner(_SeaOrigin.xy)); }
 
 float SeaLeeOf(float4 P, float4 Q, float2 world)
 {

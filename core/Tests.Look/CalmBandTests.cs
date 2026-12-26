@@ -16,17 +16,24 @@ public class CalmBandTests
         for (float t = 0f; t < 400f; t += Step, all++)
         {
             float away = Mathf.Abs(1000f - t * 5f);
-            (a, b, c) = (TreeLevels.Toward(a, away < far, Step), TreeLevels.Toward(b, away < wholeTo, Step), TreeLevels.Toward(c, away >= lowTo, Step));
+            (a, b, c) = (TreeLevels.Within(a, away, far, Step), TreeLevels.Within(b, away, wholeTo, Step), TreeLevels.Beyond(c, away, lowTo, Step));
             if (calm.Holds(away)) left++;
             else
             {
-                (shown, whole, distant) = (TreeLevels.Toward(shown, away < far, Step), TreeLevels.Toward(whole, away < wholeTo, Step), TreeLevels.Toward(distant, away >= lowTo, Step));
+                (shown, whole, distant) = (TreeLevels.Within(shown, away, far, Step), TreeLevels.Within(whole, away, wholeTo, Step), TreeLevels.Beyond(distant, away, lowTo, Step));
                 shades = away < shadeTo;
-                calm = CalmBand.Settled(shown, whole, distant) ? CalmBand.Round(away, far, wholeTo, lowTo, shadeTo) : default;
+                calm = CalmBand.Of(away, (shown, far), (whole, wholeTo), (distant, lowTo), shadeTo);
             }
             Assert.AreEqual((a, b, c, away < shadeTo), (shown, whole, distant, shades), $"{away} m");
         }
         Assert.Greater(left, all * 0.97, "most of the time nothing is worked out");
+    }
+
+    [Test]
+    public void AStandStillInTheMidstOfAChangeIsNotCalm()
+    {
+        Assert.IsFalse(CalmBand.Of(200f, (1f, 110f), (0f, 24f), (1f, 90f), 60f).Holds(200f), "its share has not gone yet");
+        Assert.IsTrue(CalmBand.Of(200f, (0f, 110f), (0f, 24f), (1f, 90f), 60f).Holds(200f));
     }
 
     [Test]

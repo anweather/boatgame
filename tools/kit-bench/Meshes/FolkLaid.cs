@@ -294,9 +294,9 @@ public sealed class FolkLaid
                 {
                     float dt = Mathf.Min(Step, to - t);
                     t += dt;
-                    var n = life.Now(p, t);
+                    var n = now != null ? now(p, t) : life.Now(p, t);
                     with?.Seen(p.index, ref n, t);
-                    seen = body.Step(n, t, dt);
+                    seen = body.Step(n, t, dt, voice: voice?.Invoke(p, t));
                 }
                 if (seen) Drawn(frames[f], body, (body.Now.at - eye).magnitude < NearTo, hat(p.index));
             }
@@ -330,7 +330,7 @@ public sealed class FolkLaid
         foreach (bool other in new[] { false, true })
         {
             var t = other ? n.act.other : n.act.thing;
-            if (t == PersonThing.None || n.share < 0.5f) continue;
+            if (t == PersonThing.None || n.share < 0.5f && !n.KeepsHold) continue;
             var (at, by) = PersonThings.At(t, pose, n.act, other);
             var s = t == PersonThing.Net ? PersonThings.NetOver(pose) : PersonThings.Of(t);
             if (t == PersonThing.Net) (at, by) = (Vector3.zero, Quaternion.identity);

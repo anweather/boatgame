@@ -21,6 +21,8 @@ public sealed class RisingSettings
     public static readonly RisingSettings Default = new();
 }
 
+public enum FireBy { Nobody, Embers, Sticks, Awaited }
+
 public sealed class RisingDeeds
 {
     public const int All = -1;
@@ -30,6 +32,14 @@ public sealed class RisingDeeds
     public readonly List<(double at, int timber)> timber = new();
     public readonly List<(double at, int mast)> back = new();
     public int works, saved = All;
+    public double fireAt = double.NaN;
+    public FireBy fireBy;
+
+    public RisingDeeds Lights(double at, FireBy by)
+    {
+        (fireAt, fireBy) = (at, by);
+        return this;
+    }
 
     public RisingDeeds Land(double at, int huts = All)
     {
@@ -85,6 +95,7 @@ public sealed class RisingDeeds
             var c = CultureInfo.InvariantCulture;
             string List(List<(double at, int n)> l) => string.Join(",", l.ConvertAll(x => x.at.ToString("R", c) + ":" + x.n.ToString(c)));
             string text = string.Join(";", First, works.ToString(c), saved.ToString(c), List(ashore), List(timber));
+            if (fireBy != FireBy.Nobody) return text + ";" + List(back) + ";" + fireAt.ToString("R", c) + ":" + (int)fireBy;
             return back.Count == 0 ? text : text + ";" + List(back);
         }
     }
@@ -107,7 +118,9 @@ public sealed class RisingDeeds
             }
             return true;
         }
-        if (parts.Length is not (5 or 6) || parts.Length == 6 && !List(parts[5], read.back) || parts[0] != First || !int.TryParse(parts[1], NumberStyles.Integer, c, out read.works) || !int.TryParse(parts[2], NumberStyles.Integer, c, out read.saved) || !List(parts[3], read.ashore) || !List(parts[4], read.timber)) return false;
+        var fire = new List<(double at, int by)>();
+        if (parts.Length is not (5 or 6 or 7) || parts.Length == 7 && (!List(parts[6], fire) || fire.Count != 1 || fire[0].by is < 1 or > (int)FireBy.Awaited) || parts.Length >= 6 && !List(parts[5], read.back) || parts[0] != First || !int.TryParse(parts[1], NumberStyles.Integer, c, out read.works) || !int.TryParse(parts[2], NumberStyles.Integer, c, out read.saved) || !List(parts[3], read.ashore) || !List(parts[4], read.timber)) return false;
+        if (fire.Count == 1) read.Lights(fire[0].at, (FireBy)fire[0].by);
         deeds = read;
         return true;
     }
@@ -193,7 +206,7 @@ public sealed class VillageRising
 
     void Sails()
     {
-        double last = FireLitAt;
+        double last = FirePlannedAt;
         var groups = new List<(List<int> huts, double from)>();
         foreach (var g in NewCamp.Shared(huts))
         {
@@ -264,7 +277,13 @@ public sealed class VillageRising
 
     double Hour => settings.daySeconds / 24.0;
 
-    public double FireLitAt => deeds.FirstLanding + settings.fireHours * Hour;
+    public double FirePlannedAt => deeds.FirstLanding + settings.fireHours * Hour;
+
+    public double FireLitAt => deeds.fireBy == FireBy.Nobody ? FirePlannedAt : deeds.fireAt;
+
+    public FireTold Fire => !FireLit ? default : FirstFire.At(deeds.fireBy == FireBy.Nobody ? float.PositiveInfinity : (float)(now - FireLitAt), deeds.fireBy != FireBy.Sticks);
+
+    public double FireWholeAt => FireLitAt + (deeds.fireBy == FireBy.Nobody ? 0f : FirstFire.WholeAfter(deeds.fireBy != FireBy.Sticks));
 
     public bool FireLit => now >= FireLitAt;
 

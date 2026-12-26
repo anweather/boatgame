@@ -116,7 +116,12 @@ public sealed class NewHomeStands
         if (rising.PeopleAshore > 0)
         {
             bool burns = rising.FireLit && !rising.EveryoneHoused;
-            Put(burns ? "camp fire" : "camp fire, cold", "the first fire", camp.fire, 0f, 1.6f, false, (r, _) => HomeParts.Fire(r, Vector3.zero, 1.35f, 11, burns && flames, 0.8f));
+            bool small = rising.deeds.fireBy != FireBy.Nobody && rising.Fire.step < FireStep.Logs, wakes = burns && flames && rising.Fire.step != FireStep.Whole;
+            Put(small ? "camp fire, small wood" : burns ? "camp fire" : "camp fire, cold", "the first fire", camp.fire, 0f, 1.6f, false, (r, _) =>
+            {
+                if (small || wakes) HomeParts.Wakes(r, Vector3.zero, 1.35f, 11, flames ? rising.Fire : default);
+                else HomeParts.Fire(r, Vector3.zero, 1.35f, 11, burns && flames, 0.8f);
+            });
             for (int k = 0; k < camp.seats.Count; k++)
             {
                 int n = k;

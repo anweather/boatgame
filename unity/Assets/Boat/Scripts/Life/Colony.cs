@@ -29,7 +29,7 @@ public sealed partial class Colony
 
     public BirdKind kind;
     public IslandPlan island;
-    public int seed, count, crowd = 1;
+    public int seed, count, crowd = 1, loose = 1;
     public Vector3 roost;
     public Colony hunter, quarry;
     readonly List<Colony> bigger = new();
@@ -101,6 +101,7 @@ public sealed partial class Colony
             if (island.kind == IslandKind.Tall) c.count *= CliffColony;
             c.crowd = Crowds != null && !kind.pirate && !kind.hunter ? Mathf.Max(1, Crowds(island)) : 1;
             c.count *= c.crowd;
+            if (TrueSize.On && c.crowd == 1 && !kind.pirate && !kind.hunter) c.count *= c.loose = BirdStartle.Crowd;
             c.patrolRound = island.centre;
             c.patrolOver = island.Extent.peak * 0.9f;
             if (c.FindRoost()) into.Add(c);
@@ -245,7 +246,7 @@ public sealed partial class Colony
     }
 
     public ColonyNow Now(float hour, double clock, float storm, Vector2? prey = null, ColonyHush? hush = null) =>
-        new() { ground = Fishing(clock, prey), prey = prey, alarm = Mathf.Max(hunter != null ? hunter.Alarm(hour, clock, storm) : 0f, Frights.Over(new Vector2(roost.x, roost.z), clock)), hush = hush };
+        new() { ground = Fishing(clock, prey), prey = prey, alarm = Mathf.Max(hunter != null ? hunter.Alarm(hour, clock, storm) : 0f, Mathf.Max(Frights.Over(new Vector2(roost.x, roost.z), clock), TrueSize.On ? BirdStartle.Of(seed, clock) : 0f)), hush = hush };
 
     public BirdAt At(int bird, float hour, double clock, float storm, Vector2? prey = null) => At(bird, hour, clock, storm, Now(hour, clock, storm, prey));
 
@@ -341,7 +342,7 @@ public sealed partial class Colony
     Vector3 Chosen(int bird, int next)
     {
         int k = next == 0 ? 0 : FirstPerch + next * 2;
-        return roost + new Vector3((U(bird, k) - 0.5f) * 2f, 0f, (U(bird, k + 1) - 0.5f) * 2f) * ((kind.trees ? 11f : 16f) * Mathf.Sqrt(crowd));
+        return roost + new Vector3((U(bird, k) - 0.5f) * 2f, 0f, (U(bird, k + 1) - 0.5f) * 2f) * ((kind.trees ? 11f : 16f) * Mathf.Sqrt(crowd * loose));
     }
 
     bool Taken(int bird, Vector3 spot, bool byItsOwnToo)

@@ -168,7 +168,8 @@ public static partial class IslandPlantShapes
 
     public static int ShapesOf(IslandPlant k) => k switch
     {
-        IslandPlant.Oak => 3,
+        IslandPlant.Oak or IslandPlant.Birch or IslandPlant.RedPine or IslandPlant.ButtressTree => 6,
+        IslandPlant.Hawthorn => 4,
         IslandPlant.Sarsen => 3,
         IslandPlant.MeadowGrass => 3,
         IslandPlant.Breadfruit => 3,
@@ -190,7 +191,15 @@ public static partial class IslandPlantShapes
     public static bool Barked(IslandPlant k) => k is IslandPlant.Oak or IslandPlant.Hawthorn or IslandPlant.FanTree or IslandPlant.ButtressTree or IslandPlant.BrowsedTree or IslandPlant.StiltTree or IslandPlant.TreeMallow or IslandPlant.RedPine
         or IslandPlant.UmbrellaThorn or IslandPlant.JarTree or IslandPlant.DeadThorn or IslandPlant.Breadfruit or IslandPlant.TallBreadfruit or IslandPlant.Candlenut or IslandPlant.HillTree or IslandPlant.UncutTree or IslandPlant.Ironwood or IslandPlant.Pandanus or IslandPlant.Hibiscus;
 
-    public static ForestShapes.Shape Make(IslandPlant k, int shape, Level level) => PlantBrush.Drawn(level == Level.Whole, () => Made(k, shape, level));
+    public static ForestShapes.Shape Make(IslandPlant k, int shape, Level level) => Trunkless(k, shape, Afar(k, WindCushion.Own(k, shape), level));
+
+    static ForestShapes.Shape Afar(IslandPlant k, int shape, Level level)
+    {
+        ForestShapes.Shape At(Level l) => PlantBrush.Drawn(l == Level.Whole, () => Made(k, shape, l));
+        return level == Level.Whole ? At(level) : PlantAfarKept.Of($"own {k} {shape} {(int)level}", At(level), () => At(Level.Whole));
+    }
+
+    static ForestShapes.Shape Trunkless(IslandPlant k, int shape, ForestShapes.Shape made) => WindCushion.IsRoof(k, shape) ? made.NothingUnder(WindCushion.Under(k) * WindCushion.Buried * PlantedCrowns.Tall(k, shape)) : made;
 
     static ForestShapes.Shape Made(IslandPlant k, int shape, Level level) => k switch
     {

@@ -116,6 +116,17 @@ public class OwnHandsTests
     }
 
     [Test]
+    public void OnlyAnArmBroughtForwardEases()
+    {
+        Assert.AreEqual(0f, OwnHands.Eased(0f, true, false, 0.05f), "a hand on the tiller is there at once");
+        Assert.AreEqual(0f, OwnHands.Eased(0.7f, true, false, 0.05f), "and at once when it was brought forward the moment before");
+        Assert.AreEqual(1f, OwnHands.Eased(0f, true, true, OwnHands.EasesIn));
+        Assert.AreEqual(0f, OwnHands.Eased(1f, false, false, OwnHands.EasesIn));
+        Assert.That(OwnHands.Eased(0f, true, true, OwnHands.EasesIn * 0.5f), Is.EqualTo(0.5f).Within(1e-4f));
+        Assert.That(OwnHands.Eased(1f, false, false, OwnHands.EasesIn * 0.5f), Is.EqualTo(0.5f).Within(1e-4f));
+    }
+
+    [Test]
     public void TheShoulderComesForwardOnlyAsFarAsTheArmIsShort()
     {
         Assert.AreEqual(Shoulder(1), OwnHands.Shoulder(Shoulder(1), Shoulder(1) + Vector3.forward * 0.4f, Reach));

@@ -15,7 +15,7 @@ public partial class RobotBody
     readonly Vector3?[] reachesFrom = new Vector3?[2], reachesAsked = new Vector3?[2];
     readonly Vector3[] shoulderLay = new Vector3[2], lastTo = new Vector3[2], lastShift = new Vector3[2];
     readonly float[] there = new float[2];
-    bool shouldersKnown;
+    readonly bool[] broughtForward = new bool[2];
 
     public void Gestures(int i, FreePose pose, Quaternion body, Quaternion look, bool own)
     {
@@ -50,17 +50,15 @@ public partial class RobotBody
     {
         for (int i = 0; i < 2; i++)
         {
-            if (upperArm[i] == null) continue;
-            if (!shouldersKnown) shoulderLay[i] = upperArm[i].localPosition;
-            else upperArm[i].localPosition = shoulderLay[i];
+            if (broughtForward[i] && upperArm[i] != null) upperArm[i].localPosition = shoulderLay[i];
+            broughtForward[i] = false;
         }
-        shouldersKnown = true;
     }
 
     Vector3? Eased(int i)
     {
         if (ownHead == null || HeadShown) return hands[i];
-        there[i] = OwnHands.Eased(there[i], hands[i].HasValue, GameClock.Step);
+        there[i] = OwnHands.Eased(there[i], hands[i].HasValue, reachesFrom[i].HasValue, GameClock.Step);
         var back = Quaternion.Inverse(posedFacing);
         if (hands[i].HasValue)
         {
@@ -70,6 +68,7 @@ public partial class RobotBody
         if (there[i] <= 0f || upperArm[i] == null || hand[i] == null) return hands[i];
         float share = Mathf.SmoothStep(0f, 1f, there[i]);
         var from = hand[i].position;
+        (shoulderLay[i], broughtForward[i]) = (upperArm[i].localPosition, true);
         upperArm[i].position += posedFacing * lastShift[i] * share;
         return share >= 1f ? hands[i] : Vector3.Lerp(from, posedEyes + posedFacing * lastTo[i], share);
     }

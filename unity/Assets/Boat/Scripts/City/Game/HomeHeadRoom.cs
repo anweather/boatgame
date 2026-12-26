@@ -1,34 +1,41 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
-// How low the home village's eaves, awnings, lamps and beams hang where a player walks, from the shapes it is drawn by: over a grid of small squares round each house the underside of the lowest thing between a stoop and a head's height over the floor or the ground there. What gives way (leaves, flowers, rope) is not in it, nor what hangs so low that one walks round it. The body ducks by it (World/Overhead, OwnDuck).
+// How low the home village's eaves, awnings, lamps and beams hang where a player walks, from the shapes it is drawn by: over a grid of small squares round each house the underside of the lowest thing between a stoop and a head's height over the floor or the ground there. What gives way (leaves, flowers, rope) is not in it, nor what hangs so low that one walks round it. The body ducks by it (World/Overhead, OwnDuck). It takes most of a second in the game, so nobody waits for it but feet beside a house: it is made house by house once nobody is held in the dark any more (LowWork.OutOfSight), or there and then if somebody already stands by one.
 public sealed class HomeHeadRoom
 {
     public const float Cell = 0.1f, Round = 1.5f, Head = 0.12f, Lowest = 1.28f, Highest = 1.9f;
 
     sealed class Field
     {
+        public HomeHut house;
         public Vector2 from;
         public int wide, deep;
         public float[] floor, low;
     }
 
     readonly List<Field> fields = new();
+    readonly Task making;
+
+    public bool Made => making.IsCompleted;
 
     public HomeHeadRoom(HomeVillagePlan plan, params KitMesh[] drawn)
     {
-        foreach (var h in plan.huts) fields.Add(About(plan, h));
-        foreach (var mesh in drawn)
-            foreach (var skin in mesh.skins)
-                if (!HomeVillageSolids.GivesWay(skin.look)) Hang(skin);
-        foreach (var f in fields) f.low = Wider(f);
+        foreach (var h in plan.huts) fields.Add(About(h));
+        making = LowWork.OutOfSight(() => LowWork.For(0, fields.Count, i => Make(fields[i], plan, drawn)));
     }
 
-    static Field About(HomeVillagePlan plan, HomeHut h)
+    static Field About(HomeHut h)
     {
         float reach = new Vector2(h.wide, h.deep).magnitude * 0.5f + Round;
-        var f = new Field { from = h.at - Vector2.one * reach, wide = Mathf.CeilToInt(reach * 2f / Cell) };
-        f.deep = f.wide;
+        int cells = Mathf.CeilToInt(reach * 2f / Cell);
+        return new Field { house = h, from = h.at - Vector2.one * reach, wide = cells, deep = cells };
+    }
+
+    static void Make(Field f, HomeVillagePlan plan, KitMesh[] drawn)
+    {
+        var h = f.house;
         f.floor = new float[f.wide * f.deep];
         f.low = new float[f.floor.Length];
         for (int i = 0; i < f.floor.Length; i++)
@@ -37,13 +44,16 @@ public sealed class HomeHeadRoom
             f.floor[i] = h.Outside(p) < (h.raise == HomeRaise.Stilts ? HomeNights.PastTheDeck : 0f) ? h.floor : plan.Ground(p);
             f.low[i] = float.PositiveInfinity;
         }
-        return f;
+        foreach (var mesh in drawn)
+            foreach (var skin in mesh.skins)
+                if (!HomeVillageSolids.GivesWay(skin.look)) Hang(f, skin);
+        f.low = Wider(f);
+        f.floor = null;
     }
 
-    void Hang(KitMesh.Skin skin)
+    static void Hang(Field f, KitMesh.Skin skin)
     {
-        for (int i = 0; i + 2 < skin.triangles.Count; i += 3)
-            foreach (var f in fields) Hang(f, skin.vertices[skin.triangles[i]], skin.vertices[skin.triangles[i + 1]], skin.vertices[skin.triangles[i + 2]]);
+        for (int i = 0; i + 2 < skin.triangles.Count; i += 3) Hang(f, skin.vertices[skin.triangles[i]], skin.vertices[skin.triangles[i + 1]], skin.vertices[skin.triangles[i + 2]]);
     }
 
     static void Hang(Field f, Vector3 a, Vector3 b, Vector3 c)
@@ -87,6 +97,7 @@ public sealed class HomeHeadRoom
         {
             int x = Mathf.FloorToInt((feet.x - f.from.x) / Cell), z = Mathf.FloorToInt((feet.z - f.from.y) / Cell);
             if (x < 0 || z < 0 || x >= f.wide || z >= f.deep) continue;
+            making.Wait();
             float low = f.low[z * f.wide + x];
             if (low > feet.y + 1f) least = Mathf.Min(least, low);
         }

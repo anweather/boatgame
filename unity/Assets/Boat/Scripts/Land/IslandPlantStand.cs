@@ -247,9 +247,9 @@ public sealed partial class IslandPlantStand
             bool stays = s.seen && s.wasSeen;
             if (stays && h.calm.Holds(s.away)) continue;
             float at = stays ? step : -1f;
-            float shown = TreeLevels.Toward(h.shown, s.away < far, at), whole = TreeLevels.Toward(h.whole, s.away < wholeTo, at), distant = TreeLevels.Toward(h.distant, s.away >= lowTo, at);
+            float shown = TreeLevels.Within(h.shown, s.away, far, at), whole = TreeLevels.Within(h.whole, s.away, wholeTo, at), distant = TreeLevels.Beyond(h.distant, s.away, lowTo, at);
             bool shades = slot.to.shadow && s.away < shadeTo;
-            h.calm = CalmBand.Settled(shown, whole, distant) ? CalmBand.Round(s.away, far, wholeTo, lowTo, shadeTo) : default;
+            h.calm = CalmBand.Of(s.away, (shown, far), (whole, wholeTo), (distant, lowTo), shadeTo);
             if (s.seen != s.wasSeen || shown != h.shown || whole != h.whole || distant != h.distant || shades != h.shades) slot.stale = true;
             h.shown = shown;
             h.whole = whole;
@@ -270,9 +270,9 @@ public sealed partial class IslandPlantStand
         {
             if (!h.square.seen || h.shown <= 0f) continue;
             var places = cut ? h.leafed : h.places;
-            ForestStand.Add(slot.drawn[Whole], places, TreeLevels.Whole(h.shown, h.whole));
-            ForestStand.Add(slot.drawn[h.shades ? LowShading : LowQuiet], places, TreeLevels.Plain(h.shown, h.whole, h.distant));
-            ForestStand.Add(slot.drawn[Far], places, TreeLevels.Distant(h.shown, h.whole, h.distant));
+            TreeLevels.Add(slot.drawn[Whole], places, TreeLevels.Form.Whole, h.shown, h.whole);
+            TreeLevels.Add(slot.drawn[h.shades ? LowShading : LowQuiet], places, TreeLevels.Form.Plain, h.shown, h.whole, h.distant);
+            TreeLevels.Add(slot.drawn[Far], places, TreeLevels.Form.Distant, h.shown, h.whole, h.distant);
         }
     }
 

@@ -12,9 +12,11 @@ public sealed partial class IsleFileGround
 
     public IsleFileGround Eased()
     {
-        var ashore = Softened(Inland(), EdgeSoftened);
-        var covered = Covered();
-        var sandy = Softened(SandyShores(covered), SandSoftened);
+        var fromTheSea = Inland();
+        var ashore = Softened(fromTheSea, EdgeSoftened);
+        var edges = Edges();
+        var covered = Covered(edges);
+        var sandy = Softened(SandyShores(edges, covered), SandSoftened);
         var eased = new short[heights.Length];
         int most = int.MinValue, least = int.MaxValue;
         for (int k = 0; k < eased.Length; k++)
@@ -24,7 +26,7 @@ public sealed partial class IsleFileGround
             most = Math.Max(most, eased[k]);
             least = Math.Min(least, eased[k]);
         }
-        return new IsleFileGround(w, h, cell, unit / Finer, most, least, eased, covered, palette);
+        return new IsleFileGround(w, h, cell, unit / Finer, most, least, eased, covered, palette) { inland = fromTheSea };
     }
 
     static bool Stays(byte look) => look is (byte)MadeLook.Cliff or (byte)MadeLook.River or (byte)MadeLook.Lake;
@@ -40,6 +42,13 @@ public sealed partial class IsleFileGround
         return false;
     }
 
+    bool[] Edges()
+    {
+        var edges = new bool[looks.Length];
+        for (int k = 0; k < edges.Length; k++) edges[k] = Edge(k);
+        return edges;
+    }
+
     bool SandNear(int k)
     {
         int x = k % w, y = k / w;
@@ -49,11 +58,11 @@ public sealed partial class IsleFileGround
         return false;
     }
 
-    byte[] Covered()
+    byte[] Covered(bool[] edges)
     {
         var covered = (byte[])looks.Clone();
         for (int k = 0; k < covered.Length; k++)
-            if (looks[k] == (byte)MadeLook.Cliff && Edge(k) && SandNear(k)) covered[k] = (byte)MadeLook.Beach;
+            if (looks[k] == (byte)MadeLook.Cliff && edges[k] && SandNear(k)) covered[k] = (byte)MadeLook.Beach;
         return covered;
     }
 
@@ -65,15 +74,14 @@ public sealed partial class IsleFileGround
         return ashore >= 0f ? was + share * Mathf.Min(beach - was, 0f) : was + share * Mathf.Clamp(beach - was, 0f, MostFilled);
     }
 
-    float[] SandyShores(byte[] covered)
+    float[] SandyShores(bool[] edges, byte[] covered)
     {
         var sandy = new float[w * h];
         var d = new float[w * h];
         for (int k = 0; k < d.Length; k++)
         {
-            bool edge = Edge(k);
-            d[k] = edge ? 0f : 1e6f;
-            sandy[k] = edge && covered[k] == (byte)MadeLook.Beach ? 1f : 0f;
+            d[k] = edges[k] ? 0f : 1e6f;
+            sandy[k] = edges[k] && covered[k] == (byte)MadeLook.Beach ? 1f : 0f;
         }
         void Take(int k, int from, float step)
         {

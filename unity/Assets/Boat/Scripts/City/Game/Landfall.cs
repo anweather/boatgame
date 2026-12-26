@@ -11,6 +11,10 @@ public sealed class CameAshore
     public float[] turn;
     public Vector2 shore, inland, foot, bow;
     public int fire, seed;
+    public bool woken;
+
+    public int Wakes => fire >= 0 || !woken ? fire : CarryPlan.BringsTheFire;
+
     public Func<float> sea = () => 0f;
 
     public static string KeyOf(PeopleCarried c)
@@ -26,7 +30,7 @@ public sealed class CameAshore
     {
         if (c == null || !c.begun) return null;
         var scene = inScene ?? (p => p);
-        var came = new CameAshore { at = (Vector3[])g?.landed?.Clone(), turn = (float[])g?.landedTurn?.Clone(), shore = scene(c.land.shore), inland = c.land.inland, foot = c.land.foot == Vector2.zero ? Vector2.zero : scene(c.land.foot), bow = scene(c.land.bow), fire = c.fire, seed = seed };
+        var came = new CameAshore { at = (Vector3[])g?.landed?.Clone(), turn = (float[])g?.landedTurn?.Clone(), shore = scene(c.land.shore), inland = c.land.inland, foot = c.land.foot == Vector2.zero ? Vector2.zero : scene(c.land.foot), bow = scene(c.land.bow), fire = c.Bears(c.fire) ? c.fire : -1, woken = c.pot != null, seed = seed };
         for (int i = 0; i < CarryPlan.Everybody; i++)
         {
             if (!c.Comes(i) || c.Of(i).where != CarriedAt.Home) continue;
@@ -174,12 +178,12 @@ public sealed class Landfall
                 if (!came.here[who]) continue;
                 any = true;
                 int hand = hands.IndexOf(who);
-                float leaves = who == came.fire ? FireRises : LooksRound + 2.5f + HouseholdsApart * queue + Apart * n;
+                float leaves = who == came.Wakes ? FireRises : LooksRound + 2.5f + HouseholdsApart * queue + Apart * n;
                 if (hand >= 0) leaves = LooksRound + 1.5f * hand;
                 legs[who] = new List<Leg> { new() { from = float.NegativeInfinity, to = leaves, at = Sand(who), stays = true } };
                 put[who] = took[who] = float.PositiveInfinity;
                 if (hand < 0) n++;
-                if (who == came.fire) TheFire(who);
+                if (who == came.Wakes) TheFire(who);
                 else if (hand >= 0) ForHer(who, hand, who == FetchesTheChest);
                 else if (!Alone(who) && came.here[PeopleCarried.Leads(who)]) continue;
                 else UpToTheCamp(who);
@@ -237,6 +241,7 @@ public sealed class Landfall
         foreach (var s in CarryPlan.Saves)
             if (s.Any && s.going != "the pot between two, right hand") all.Add(PersonActs.Of(PersonActs.Has(s.going) ? s.going : s.going + ", going"));
         foreach (string a in new[] { "holding the fire" }) all.Add(VillageLife.ActFor(a, Posture.Stand));
+        if (EmberPot.On) all.Add(VillageLife.ActFor("breathing on the embers", Posture.Squat));
         return all.FindAll(a => !Contained(a));
     }
 
@@ -287,10 +292,19 @@ public sealed class Landfall
     void TheFire(int who)
     {
         Vector2 from = Sand(who), stand = camp.fire + (from - camp.fire).normalized * Kneels;
-        Go(who, ways(from, stand), "carrying the fire, going", 1.05f);
+        Go(who, ways(from, stand), who == came.fire ? "carrying the fire, going" : "walking", 1.05f);
         put[who] = legs[who][legs[who].Count - 1].to + 1.6f;
         float lit = (float)(rising.FireLitAt - came.handed[who]);
-        Stay(who, Mathf.Max(4f, lit + StaysByIt - legs[who][legs[who].Count - 1].to), stand, camp.fire, Posture.Squat, "digging");
+        if (!came.woken)
+        {
+            Stay(who, Mathf.Max(4f, lit + StaysByIt - legs[who][legs[who].Count - 1].to), stand, camp.fire, Posture.Squat, "digging");
+            return;
+        }
+        float first = (float)(rising.FireWholeAt - came.handed[who]) - FirstFire.WholeAt;
+        Stay(who, Mathf.Max(1f, lit - End(who)), stand, camp.fire, Posture.Squat, "hands on the knees");
+        if (first > lit) Stay(who, first - End(who), stand, camp.fire, Posture.Squat, "digging");
+        Stay(who, FirstFire.FlameAt + 2f, stand, camp.fire, Posture.Squat, "breathing on the embers");
+        Stay(who, FirstFire.SticksAt + StaysByIt - FirstFire.FlameAt, stand, camp.fire, Posture.Squat, "digging");
     }
 
     void OnTheArm(int who, int old)
@@ -376,7 +390,16 @@ public sealed class Landfall
         var n = Does(who, world);
         CrossingFaces.Lay(ref n, who, world < came.handed[who] + LooksRound ? CrossingPart.Ashore : CrossingPart.FirstEvening);
         n.wet = Wet(who, world);
+        Watches(ref n, world);
         return n;
+    }
+
+    public const float WatchesWithin = 9f, OverTheEmbers = 0.25f;
+
+    public void Watches(ref LiveNow n, double world)
+    {
+        if (!came.woken || !n.seen || n.walks || n.act.look == FaceShape.Blink || world < rising.FireLitAt || world > rising.FireWholeAt + 30.0) return;
+        if ((Flat(n.at) - camp.fire).magnitude < WatchesWithin) n.looks = Put(camp.fire, plan.Ground(camp.fire) + OverTheEmbers);
     }
 
     public bool Wet(int who, double world) => who != CarryPlan.OldOne && world < came.since[who] + AboardAlive.StaysWet;
@@ -395,7 +418,7 @@ public sealed class Landfall
             return left > Rises || n.act.posture == Posture.Stand ? n : AboardAlive.Eased(n, PersonActs.Of("listening, standing"), 1f - left / Rises);
         }
         if (!float.IsNaN(leg.down)) return OnTheLadder(who, leg, t, sea);
-        if (!leg.Goes) return Rests(who, leg, t, world, sea);
+        if (!leg.Goes) return Rests(who, leg, t, world, sea, k > 0 && Stays(mine[k - 1], leg) ? mine[k - 1] : null, k + 1 < mine.Count && Stays(mine[k + 1], leg));
         return Goes(who, leg, t, sea);
     }
 
@@ -409,10 +432,17 @@ public sealed class Landfall
         return Walk(who, at, leg.turn, s * LadderTakes * 0.7f, leg.act, 0.6f);
     }
 
-    LiveNow Rests(int who, Leg leg, float t, double world, float sea)
+    static bool Stays(Leg a, Leg b) => !a.stays && !a.Goes && float.IsNaN(a.down) && a.at == b.at && a.posture == b.posture && a.posture == Posture.Squat;
+
+    LiveNow Rests(int who, Leg leg, float t, double world, float sea, Leg before, bool goesOn)
     {
         var n = AboardAlive.Rests(came.seed, who, Put(leg.at, leg.onDeck ? sea + DeckOverWater : plan.Ground(leg.at)), leg.turn, leg.posture, 0f, leg.acts, world);
-        float in_ = t - leg.from, out_ = leg.to - t;
+        float in_ = before != null ? float.PositiveInfinity : t - leg.from, out_ = goesOn ? float.PositiveInfinity : leg.to - t;
+        if (before != null && t - leg.from < AboardAlive.Changes)
+        {
+            var was = VillageLife.ActFor(before.acts[0], before.posture);
+            (n.was, n.wasTime, n.wasSeat, n.share) = (was, was.once ? before.to - before.from : (float)(world % 3600.0) + 7f * who, n.seat, (t - leg.from) / AboardAlive.Changes);
+        }
         return AboardAlive.Upright(n, Mathf.Min(in_, out_), 0.7f);
     }
 
