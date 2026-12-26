@@ -56,4 +56,59 @@ public class GulliesTests
         var again = Gullies.Of(480f, Table);
         Assert.That(again.falls.Select(f => f.at[0]), Is.EqualTo(table.falls.Select(f => f.at[0])));
     }
+
+    static float Bay(Vector2 p)
+    {
+        float inland = -p.y - 0.02f * Mathf.Abs(p.x);
+        return inland < 0f ? 0.2f * inland : inland < 25f ? 0.055f * inland : 1.4f + 0.11f * (inland - 25f) + 0.05f * Mathf.Abs(p.x);
+    }
+
+    static GullyStream[] Brooks(System.Func<Vector2, float> sand) => Gullies.Of(420f, Bay, null, sand).streams.Where(s => s.mouth.y > -60f).ToArray();
+
+    [Test]
+    public void AStreamWithNoBedIsSeenOnTheSandAndNotAmongTheTrees()
+    {
+        var brooks = Brooks(p => Bay(p) < 1.4f ? 1f : 0f);
+        Assert.That(brooks, Is.Not.Empty);
+        foreach (var s in brooks)
+        {
+            Assert.That(s.bedless && s.Seen, Is.True);
+            Assert.That(s.at[0].y, Is.GreaterThan(5f), "its way down through the wood is still known, for the ear");
+            Assert.That(s.at.Skip(s.seenFrom).Max(p => p.y), Is.InRange(1f, 1.7f));
+            Assert.That(s.at[^1].y, Is.LessThan(0f), "it comes to the water");
+            foreach (var p in s.at.Skip(s.seenFrom)) Assert.That(p.y, Is.EqualTo(Bay(new Vector2(p.x, p.z))).Within(1e-4f), "it lies on the ground where it wanders");
+        }
+        Assert.That(Brooks(p => 0f).All(s => !s.Seen), Is.True, "over grass and rock nothing is drawn");
+    }
+
+    [Test]
+    public void TheRillSpringsUpAndEndsWhereTheSeaBegins()
+    {
+        var one = new RunOffGround();
+        one.streams.Add(Brooks(p => Bay(p) < 1.4f ? 1f : 0f)[0]);
+        var shape = RunOffShape.Of(one);
+        var plain = shape.corner.Select(c => c.w - 1f).ToArray();
+        Assert.That(plain[0], Is.EqualTo(0f));
+        Assert.That(plain[^1], Is.EqualTo(0f));
+        Assert.That(plain.Max(), Is.EqualTo(1f));
+        for (int k = 0; k < plain.Length; k++)
+            if (shape.at[k].y < RunOffShape.WaterFrom) Assert.That(plain[k], Is.EqualTo(0f), "nothing lies on the sea");
+        Assert.That(shape.more.All(m => m.y == 1f), Is.True);
+        one.streams[0].seenFrom = one.streams[0].at.Count;
+        Assert.That(RunOffShape.Of(one).at, Is.Empty);
+    }
+
+    [Test]
+    public void ARiverInItsBedIsSeenAllTheWay()
+    {
+        var bed = new GorgePlan();
+        for (float y = -300f; y <= 0f; y += 20f) bed.river.Add(new RiverPoint { at = new Vector2(0f, y), ground = Bay(new Vector2(0f, y)), bed = Bay(new Vector2(0f, y)), halfWidth = 2f });
+        var river = Gullies.Of(420f, Bay, new[] { bed }, p => 0f).streams.Single(s => !s.bedless);
+        Assert.That(river.seenFrom, Is.EqualTo(0));
+        Assert.That(river.at, Has.Count.EqualTo(bed.river.Count));
+        var one = new RunOffGround();
+        one.streams.Add(river);
+        var plain = RunOffShape.Of(one).corner.Select(c => c.w - 1f).ToArray();
+        Assert.That(plain.SkipLast(2).All(w => w == 1f) && plain[^1] == 0f, Is.True, "it fades into the sea and does not lie on it");
+    }
 }
