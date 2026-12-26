@@ -7,7 +7,7 @@ public class LongAgesTests
 {
     const int Wide = 225, Cell = 1024;
 
-    static AgesAsked Dome(Func<int, int> nudge = null)
+    public static AgesAsked Dome(Func<int, int> nudge = null)
     {
         var a = new AgesAsked { seed = 7, wide = Wide, cell = Cell, ground = new int[Wide * Wide], holds = new int[Wide * Wide] };
         for (int c = 0; c < a.ground.Length; c++)
@@ -34,7 +34,7 @@ public class LongAgesTests
         Assert.That(sum, Is.EqualTo(Kept));
     }
 
-    const uint Kept = 3870463365;
+    const uint Kept = 3218140183;
 
     [Test]
     public void ItsValleysAreDeepAndItsTopStillStands()

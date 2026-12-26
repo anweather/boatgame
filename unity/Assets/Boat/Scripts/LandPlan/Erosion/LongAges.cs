@@ -11,7 +11,6 @@ public sealed class LongAges
     public int[] ground, soil, holds, rain, start;
     public int[] asideX, asideY, link, leans, flow, order;
     public double[] water, load, level;
-    public double toTheSea;
     LowestFirst open;
     bool[] done, pooled;
     double[] softness;
@@ -240,7 +239,6 @@ public sealed class LongAges
 
     void LaidDown(int years)
     {
-        toTheSea = 0.0;
         for (int r = reach - 1; r >= 0; r--)
         {
             int c = order[r], o = Into(c);

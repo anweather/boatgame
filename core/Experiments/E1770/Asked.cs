@@ -24,8 +24,7 @@ public static class Asked
         {
             float inland = s.Inland(p, out _);
             if (inland <= 0f) return 0f;
-            float ring = IslandShape.Edge(8f, 34f, inland), beach = s.BeachAt(p);
-            return Mathf.Max(ring, 0.3f * (1f - beach) * IslandShape.Edge(1f, 5f, inland));
+            return IslandShape.Edge(12f, 34f, inland);
         }, s.recipe.seed, reach, metres, weatherBearing);
     }
 

@@ -16,4 +16,6 @@ public static class WaterCuts
     public static double Stands(double below, double link, double steepest) => below + Math.Floor(link * steepest);
 
     public static double Lies(double load, double drained, double slack) => Math.Min(Math.Floor(load * slack / (256.0 * Math.Max(drained, 1.0))), Math.Floor(load * 0.5));
+
+    public static double Bites(double softness, double rootOfWater, double slope, double share, double withstands) => Math.Max(0.0, Math.Floor(rootOfWater * slope * share / 4096.0) - withstands) * softness;
 }

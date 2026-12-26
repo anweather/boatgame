@@ -6,7 +6,7 @@ public sealed class StreamBeds
 {
     public const int Bucket = 32 * 256, Sees = 40 * 256, WallRise = 230, Fades = 12;
     public readonly List<StreamBed> all = new List<StreamBed>();
-    readonly LongAges ages;
+    public readonly LongAges ages;
     readonly int buckets;
     readonly List<int>[] near;
 
@@ -48,8 +48,8 @@ public sealed class StreamBeds
         var w = new List<double>();
         foreach (int c in up)
         {
-            x.Add(c % ages.wide * (double)ages.cell + Math.Floor(ages.asideX[c] * (double)ages.cell / 256.0));
-            y.Add(c / ages.wide * (double)ages.cell + Math.Floor(ages.asideY[c] * (double)ages.cell / 256.0));
+            x.Add(c % ages.wide * (double)ages.cell);
+            y.Add(c / ages.wide * (double)ages.cell);
             w.Add(Math.Floor(ages.water[c] * each));
         }
         w[w.Count - 1] = w[w.Count - 2];
@@ -135,7 +135,7 @@ public sealed class StreamBeds
             double half = Half(w[k]), flat = Flat(Falls(x, y, k, 8));
             phase += Math.Floor(StreamBed.Apart * 65536.0 / (half * 22.0));
             double turn = phase - Math.Floor(phase / 65536.0) * 65536.0, side = turn < 32768.0 ? 1.0 : -1.0, p = turn < 32768.0 ? turn : turn - 32768.0;
-            double wave = Math.Floor(4.0 * p * (32768.0 - p) / (32768.0 * 128.0)) * side, ends = Math.Min(256.0, Math.Min(k, sea ? (many - 1 - k) * 2 : many - 1 - k) * 18.0);
+            double wave = Math.Floor(4.0 * p * (32768.0 - p) / (32768.0 * 128.0)) * side, ends = Math.Min(256.0, Math.Min(k, sea ? Math.Max(0, many - 9 - k) : many - 1 - k) * 18.0);
             double far = Math.Floor(half * 3.2 * wave / 256.0 * flat / 256.0 * ends / 256.0);
             double dx = x[k + 1] - x[k - 1], dy = y[k + 1] - y[k - 1], long1 = Math.Max(1.0, WaterCuts.Root(dx * dx + dy * dy));
             for (int tries = 0; tries < 3 && GroundAt(x[k] - dy * far / long1, y[k] + dx * far / long1) - GroundAt(x[k], y[k]) > 3.0 * WaterCuts.One; tries++) far = Math.Floor(far / 2.0);
@@ -201,38 +201,42 @@ public sealed class StreamBeds
 
     public int Nearest(double x, double y, int only, out int station)
     {
-        int best = -1, bx = Bucketed(x), by = Bucketed(y);
+        int found = -1, bx = Bucketed(x), by = Bucketed(y);
         double least = (double)Sees * Sees;
-        station = -1;
-        for (int j = Math.Max(0, by - 1); j <= Math.Min(buckets - 1, by + 1); j++)
-            for (int i = Math.Max(0, bx - 1); i <= Math.Min(buckets - 1, bx + 1); i++)
-            {
-                var here = near[j * buckets + i];
-                if (here == null) continue;
-                foreach (int key in here)
-                {
-                    int which = key >> 16, k = key & 65535;
-                    if (only >= 0 && which != only) continue;
-                    double dx = all[which].x[k] - x, dy = all[which].y[k] - y, off = dx * dx + dy * dy;
-                    if (off >= least) continue;
-                    least = off;
-                    best = which;
-                    station = k;
-                }
-            }
-        return best;
+        for (int b = 0; b < 9; b++)
+        {
+            int i = bx + b % 3 - 1, j = by + b / 3 - 1;
+            if (i >= 0 && j >= 0 && i < buckets && j < buckets) found = Nearer(near[j * buckets + i], x, y, only, found, ref least);
+        }
+        station = found < 0 ? -1 : found & 65535;
+        return found < 0 ? -1 : found >> 16;
     }
 
-    public double GroundAt(double x, double y)
+    int Nearer(List<int> here, double x, double y, int only, int found, ref double least)
     {
-        double u = Math.Max(0.0, Math.Min((ages.wide - 1.0) * ages.cell - 1.0, x)), v = Math.Max(0.0, Math.Min((ages.wide - 1.0) * ages.cell - 1.0, y));
-        int i = (int)Math.Floor(u / ages.cell), j = (int)Math.Floor(v / ages.cell), c = j * ages.wide + i;
-        u = Math.Floor(u - i * (double)ages.cell);
-        v = Math.Floor(v - j * (double)ages.cell);
-        var g = ages.ground;
-        double side = ages.cell;
+        if (here == null) return found;
+        foreach (int key in here)
+        {
+            var s = all[key >> 16];
+            double dx = s.x[key & 65535] - x, dy = s.y[key & 65535] - y, off = dx * dx + dy * dy;
+            if (off >= least || (only >= 0 && key >> 16 != only)) continue;
+            least = off;
+            found = key;
+        }
+        return found;
+    }
+
+    public double GroundAt(double x, double y) => On(ages.ground, x, y);
+
+    public double On(int[] g, double x, double y)
+    {
+        double side = ages.cell, far = (ages.wide - 1.0) * side - 1.0, u = Math.Max(0.0, Math.Min(far, x)), v = Math.Max(0.0, Math.Min(far, y));
+        int i = (int)Math.Floor(u / side), j = (int)Math.Floor(v / side), c = j * ages.wide + i;
+        u = Math.Floor(u - i * side);
+        v = Math.Floor(v - j * side);
         if (u + v <= side) return Math.Floor(g[c] + ((g[c + 1] - (double)g[c]) * u + (g[c + ages.wide] - (double)g[c]) * v) / side);
-        return Math.Floor(g[c + ages.wide + 1] + ((g[c + ages.wide] - (double)g[c + ages.wide + 1]) * (side - u) + (g[c + 1] - (double)g[c + ages.wide + 1]) * (side - v)) / side);
+        double last = g[c + ages.wide + 1];
+        return Math.Floor(last + ((g[c + ages.wide] - last) * (side - u) + (g[c + 1] - last) * (side - v)) / side);
     }
 
     public double Off(StreamBed s, int k, double x, double y, out double along)
@@ -274,7 +278,7 @@ public sealed class StreamBeds
         double run = 150.0 + Math.Floor((256.0 - outside) * 1.7), edge = Math.Floor(off < 0.0 ? -256.0 : 256.0) - Math.Floor(bend * 0.45), foot = bed + Math.Min(Math.Floor(bank * 0.42 * edge * edge / 65536.0), Math.Floor(bank * 0.6));
         double past = far - half, up = past >= run ? level : foot + Math.Floor((level - foot) * past / run);
         if (past > run) up += Math.Floor((past - run) * 6.0);
-        if (far <= floor || past < run) return height > up || far <= floor - 256.0 ? up : Math.Max(height, up - Math.Floor(Math.Max(0.0, far - half) * 110.0));
+        if (far <= floor || past < run) return up;
         double beyond = far - Math.Max(floor, half + run);
         return height > up ? Math.Min(height, up + Math.Floor(beyond * WallRise)) : Math.Max(height, up - Math.Floor(beyond * 110.0));
     }

@@ -938,8 +938,11 @@ LandPlan/DoorRockHanded.cs
 LandPlan/DoorRockSwitch.cs
 LandPlan/DrawnGround.cs
 LandPlan/Erosion/AgesAsked.cs
+LandPlan/Erosion/BankKept.cs
 LandPlan/Erosion/LongAges.cs
 LandPlan/Erosion/LowestFirst.cs
+LandPlan/Erosion/StormGround.cs
+LandPlan/Erosion/StormHours.cs
 LandPlan/Erosion/StreamBed.cs
 LandPlan/Erosion/StreamBeds.cs
 LandPlan/Erosion/WaterCuts.cs
