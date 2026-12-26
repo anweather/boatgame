@@ -45,6 +45,8 @@ test("the dock's rafts: the half-seconds any raft flickered on any copy, summed"
   assert.equal(r.value, 3);
   assert.match(r.lines[0], /2 rafts watched.*0\.400 m/);
   assert.equal(flickered('dock: no NET DOCK lines').pass, false);
+  const pennant = `the second joiner: pennant: ${'left out; '.repeat(40)}(FAIL, more than one in 10)`;
+  assert.ok(flickered(`${out}\n${pennant}`).lines.includes(pennant), 'what failed the run beside the rafts is said, and whole');
 });
 
 test("the build's log: exceptions of ours counted, the Render Graph's and the robot kit's not", () => {

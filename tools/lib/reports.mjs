@@ -73,6 +73,8 @@ export const PennantTumbleTurn = 45, PennantTumbleRoll = 60, PennantRowSwing = 3
 
 const wayApart = (a, b) => Math.abs(((b - a + 540) % 360) - 180);
 
+const overWorld = (p) => ({ yaw: p.yaw + (Number.isFinite(p.heading) ? p.heading : 0), droop: p.droop });
+
 export const tumbling = (a, b) => Math.abs(a.roll) > PennantTumbleRoll || Math.abs(b.roll) > PennantTumbleRoll || Math.abs(((b.heading - a.heading + 540) % 360) - 180) > PennantTumbleTurn;
 
 export const PennantSettles = 2, PennantJoins = 1, PennantSameWindWithin = 250, PennantWindSettles = 5, PennantClockRestarts = 10;
@@ -103,13 +105,14 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
     if (wayApart(c.windWay, h.a.windWay) > PennantOtherWind) { unshared++; continue; }
     const kind = kinds[h.a.wind < calmBelow ? 'calm' : 'breeze'];
     for (const [name, mine] of Object.entries(c.boats)) {
-      const was = h.a.boats[name], then = h.b.boats[name];
-      if (!was || !then) continue;
+      const wasRow = h.a.boats[name], thenRow = h.b.boats[name];
+      if (!wasRow || !thenRow) continue;
+      const was = overWorld(wasRow), then = overWorld(thenRow);
       if (leaps.some((j) => j.name === name && c.clock >= j.clock - 1 && c.clock <= j.clock + PennantSettles)) { settling++; continue; }
       if (c.clock < joined + PennantJoins) { joining++; continue; }
-      if (tumbling(was, then)) { tumbles++; continue; }
+      if (tumbling(wasRow, thenRow)) { tumbles++; continue; }
       if (pennantApart(was, then) > PennantRowSwing) { rowSwings++; continue; }
-      const d = pennantFrom(was, then, h.t, mine);
+      const d = pennantFrom(was, then, h.t, overWorld(mine));
       if (pennantApart(was, then) > PennantSwings) swung++;
       kind.n++;
       kind.sum += d;
@@ -1207,8 +1210,28 @@ export function dockRows(text) {
 
 export const flickers = (r) => !r.stowed && r.turns >= Flicker.turns && r.most > Flicker.most;
 
+export const dockRun = {
+  over: 'NET DOCK over',
+  story: [
+    ['the first joiner strikes the bell', /joiner1 strikes the bell$/],
+    ['the second strikes while the berth is taken', /joiner2 strikes the bell while the berth is taken$/],
+    ['the second takes the raft', /joiner2 boards Own raft \d at the berth and casts it off$/],
+    ['the host tows it off', /the host tows Own raft \d /],
+    ['the first strikes again', /joiner1 strikes the bell again, the berth empty$/],
+    ['the first takes the second raft', /joiner1 boards Own raft \d at the berth and casts it off$/],
+  ],
+};
+
+export function dockStory(logs) {
+  const said = Object.entries(logs).map(([k, text]) => [k, linesOf(text).map((l) => /NET DOCK ((?!clock=).*)$/.exec(l)?.[1]).filter(Boolean)]);
+  const not = dockRun.story.filter(([, says]) => !said.some(([, ls]) => ls.some((l) => says.test(l)))).map(([what]) => what);
+  const deaf = said.filter(([, ls]) => !ls.some((l) => /heard the bell rung 2 times and flat 1$/.test(l))).map(([k]) => k);
+  if (!not.length && !deaf.length) return 'dock: the story was played whole: the bell rung twice and flat once on every copy, both rafts taken, the first towed off';
+  return `dock: FAIL, the story was not played whole${not.length ? `; not done: ${not.join(', ')}` : ''}${deaf.length ? `; the bell not heard rung twice and flat once on ${deaf.join(', ')}` : ''}`;
+}
+
 export function dock(logs) {
-  const lines = [];
+  const lines = [dockStory(logs)];
   const all = Object.entries(logs).map(([k, text]) => [k, dockRows(text)]).filter(([, rows]) => rows.length);
   if (!all.length) return ['dock: FAIL, no NET DOCK lines'];
   for (const [k, rows] of all) {
