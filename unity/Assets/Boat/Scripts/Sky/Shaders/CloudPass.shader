@@ -88,7 +88,7 @@ Shader "Hidden/Boat/Cloud Pass"
             float _CloudHistoryValid;
             float3 _CloudMoved;
             float _CloudFreshSoft;
-            static const float UntracedShareOfBlend = 0.33, HeldWhenSparse = 0.1;
+            static const float UntracedShareOfBlend = 0.33, HeldWhenSparse = 0.1, FliesWhole = 4.0, FliesUnfelt = 0.25;
             static const float FreshReach = 0.7, FreshOwnDepth = 4.0;
             static const float RoomRoundTheTrace = 0.5, DriftWhole = 0.015625, DriftUnfelt = 0.05;
 
@@ -199,9 +199,16 @@ Shader "Hidden/Boat/Cloud Pass"
                 }
                 rough = clamp(rough, lo, hi);
                 float drift = saturate(length((before - i.uv) * _CloudTexel.zw) / DriftWhole - DriftUnfelt);
+                float held = HeldWhenSparse;
+                [branch] if (_CloudSparse.w > 0.0)
+                {
+                    float flies = saturate(length(_CloudMoved) / FliesWhole - FliesUnfelt);
+                    drift = max(drift, flies);
+                    held = lerp(HeldWhenSparse, 1.0, flies);
+                }
                 [branch] if (drift > 0.0) BoundsAcross(near, (pixel - block * _CloudSparse.z + 0.5) / _CloudSparse.z, lo, hi, drift);
                 float4 was = SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0), kept = clamp(was, lo, hi);
-                [branch] if (_CloudSparse.w > 0.0) kept = lerp(was, kept, HeldWhenSparse);
+                [branch] if (_CloudSparse.w > 0.0) kept = lerp(was, kept, held);
                 float keptRays = SAMPLE_TEXTURE2D_LOD(_CloudRaysHistory, sampler_CloudRaysHistory, before, 0).r;
                 o.clouds = Sound(lerp(kept, traced ? now : rough, traced ? _CloudBlend : _CloudBlend * (_CloudSparse.w > 0.0 ? _CloudSparse.w : UntracedShareOfBlend)));
                 o.rays = !RaysInIt ? 1.0 : traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays;

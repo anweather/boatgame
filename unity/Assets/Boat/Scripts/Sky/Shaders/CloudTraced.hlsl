@@ -7,7 +7,7 @@ float _CloudFrame;
 float4 _CloudTexel;
 float4 _CloudSparse;
 
-static const float JitterStep = 0.618034, CloudsUnderTheHorizon = 0.02;
+static const float JitterStep = 0.618034, CloudsUnderTheHorizon = 0.02, MistNear = 250.0, MistFar = 500.0, MistThick = 0.2, MistThin = 0.8;
 
 float2 TracedSize() { return ceil(_CloudTexel.zw / _CloudSparse.z); }
 
@@ -34,6 +34,12 @@ float3 TracedRay(float2 block, out float2 whole, out float jitter)
     return ViewDirection((whole + 0.5) * _CloudTexel.xy);
 }
 
+float SeenThroughMist(float seenAt, float through)
+{
+    float mist = seenAt < MistFar ? smoothstep(MistThick, MistThin, through) * (1.0 - smoothstep(MistNear, MistFar, seenAt)) : 0.0;
+    return min(seenAt / max(1.0 - mist, 1e-6), CloudSeenNowhere);
+}
+
 float4 CloudsTraced(float2 block, out float seen)
 {
     Silver = _MoonSilver;
@@ -53,7 +59,7 @@ float4 CloudsTraced(float2 block, out float seen)
         clouds = float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
         clouds = BeforeStormsAfar(clouds, d, sun, air, over.deck);
     }
-    seen = CloudSeenAt * 0.001;
+    seen = SeenThroughMist(CloudSeenAt, clouds.a) * 0.001;
     return Sound(clouds);
 }
 
