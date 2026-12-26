@@ -2,7 +2,7 @@ using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 
-// The gaps a low sun gets through a hill's ground and a wood's crowns (World/Shaders/LowSun.hlsl, LowSunThin) are as even far from home as at home, where numbers so great put them side by side in rows unless the lattice begins again; and rock, which has no gaps, throws its whole shade.
+// The gaps a low sun gets through a hill's ground and a wood's crowns (World/Shaders/LowSun.hlsl, LowSunThin) are as even far from home as at home, where numbers so great put them side by side in rows unless the lattice begins again, and rock has them as ground and crowns have: home's peak is rock, and with its shade whole the village under it stands dark in the hour that should be its warmest.
 public class LowSunThinTests
 {
     const float Leaf = 0.03f, Wraps = 1024f, Thinned = 0.35f;
@@ -52,9 +52,8 @@ public class LowSunThinTests
     }
 
     [Test]
-    public void RockHasNoGapsAndGroundAndCrownsHave()
+    public void RockGroundAndCrownsLetTheLowSunThrough()
     {
-        foreach (string rock in new[] { "Land/Shaders/BrokenCliff.shader", "Land/Shaders/CliffRock.shader" }) StringAssert.DoesNotContain("LowSunThin(", Shader(rock));
-        foreach (string other in new[] { "Land/Shaders/Land.shader", "Look/Shaders/ForestTree.shader" }) StringAssert.Contains("LowSunThin(", Shader(other));
+        foreach (string file in new[] { "Land/Shaders/BrokenCliff.shader", "Land/Shaders/CliffRock.shader", "Land/Shaders/Land.shader", "Look/Shaders/ForestTree.shader" }) StringAssert.Contains("LowSunThin(", Shader(file));
     }
 }
