@@ -66,7 +66,7 @@ public sealed class CityLaying
         Transform tile = null, wholeRoot = null;
         Renderer[] plain = null, block = null;
         var whole = new List<Renderer>();
-        var wholeSkins = t.whole.skins.FindAll(s => s.vertices.Count > 0);
+        var wholeSkins = KitTogether.Shared(t.whole.skins);
         jobs.Add(0, t.at, CityScene.LayBuildings, () =>
         {
             tile = CityHouses.Child(all, "Tile");
@@ -81,17 +81,19 @@ public sealed class CityLaying
         }, "a tile's plain shape");
         for (int s = 0; s < wholeSkins.Count; s++)
         {
-            var skin = wholeSkins[s];
+            var skins = wholeSkins[s];
+            int corners = 0;
+            foreach (var k in skins) corners += k.vertices.Count;
             bool last = s == wholeSkins.Count - 1;
             jobs.Add(1, t.at, CityScene.LayBuildings, () =>
             {
-                var r = KitDrawn.Skin(wholeRoot, CityHouses.WholeLevel, skin, false, homely: false, even: true);
+                var r = EvenDrawn.Skins(wholeRoot, CityHouses.WholeLevel, skins);
                 r.enabled = false;
                 whole.Add(r);
                 if (!last) return;
                 foreach (var n in whole) n.enabled = true;
                 CityHouses.Lods(tile, whole.ToArray(), plain, block);
-            }, "a tile's whole skin of " + skin.vertices.Count + " vertices" + (last ? ", the last, and its levels" : ""));
+            }, "a tile's whole skin of " + corners + " vertices" + (last ? ", the last, and its levels" : ""));
         }
     }
 
@@ -100,9 +102,9 @@ public sealed class CityLaying
         jobs.Add(2, t.at, CityScene.LayBuildings, () =>
         {
             var open = KitDrawn.Root(all, "Open buildings, solid");
-            foreach (var skin in t.walkedInto.skins)
+            foreach (var skins in KitTogether.Shared(t.walkedInto.skins))
             {
-                var r = KitDrawn.Skin(open, "Open buildings, solid", skin, false, homely: false, even: true);
+                var r = EvenDrawn.Skins(open, "Open buildings, solid", skins);
                 if (r == null) continue;
                 r.enabled = false;
                 var mesh = r.GetComponent<MeshFilter>().sharedMesh;

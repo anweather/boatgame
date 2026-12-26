@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The materials of skins with no places on their paint's picture (KitEven, a great city's walls, #480): the paint's own material without its picture, in the look's own colour, one a look kept for every caller.
+// The materials of skins with no places on their paint's picture (KitEven, a great city's walls, #480): the paint's own material without its picture, in the look's own colour, one a look kept for every caller; and skins whose looks are drawn with another of their town (CityLook.DrawnWith, the cap town's roofs with its walls, #483) as one mesh in one draw, their colours in a small table.
 public static class EvenDrawn
 {
     static readonly int LeafLetsId = Shader.PropertyToID("_DetailNormalMapScale");
     static readonly Dictionary<string, Material> made = new();
+    static readonly Dictionary<string, ColourTable> tables = new();
 
     public static Material Of(string look)
     {
@@ -18,5 +19,17 @@ public static class EvenDrawn
         if (mat != null && KitLeaves.Lets(look) is > 0f and var lets) mat.SetFloat(LeafLetsId, 1f + lets);
         if (RainyTowns.On && mat != null) TownRain.Stuff(mat, KitWetLooks.Of(look));
         return made[look] = mat;
+    }
+
+    public static MeshRenderer Skins(Transform root, string name, List<KitMesh.Skin> skins)
+    {
+        if (skins.Count == 1) return KitDrawn.Skin(root, name, skins[0], false, homely: false, even: true);
+        string shared = KitTogether.DrawnIn(KitTogether.SharedAs(skins[0].look));
+        if (!tables.TryGetValue(shared, out var table) || table.look == null)
+        {
+            if (Of(shared) is not { } from) return null;
+            tables[shared] = table = new ColourTable(from, from.name + ", many colours");
+        }
+        return KitDrawn.Together(root, name, skins, table, look => Of(KitTogether.DrawnIn(look)), false);
     }
 }

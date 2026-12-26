@@ -422,8 +422,13 @@ public class KitMesh
             else Vertebra(k, s, corner, turn, mirrorFrontage);
             return;
         }
-        foreach (var face in Faces(plain ? Squared(s.shape) : s.shape)) Face(k, face, s, corner, turn, mirrorFrontage);
+        foreach (var face in !plain ? Faces(s.shape) : slim && KeptRound(s) ? lowDome : Faces(Squared(s.shape))) Face(k, face, s, corner, turn, mirrorFrontage);
     }
+
+    public const int LowDomeSides = 8, LowDomeRings = 2;
+    static readonly Vector3[][] lowDome = Dome(LowDomeRings, LowDomeSides).ToArray();
+
+    static bool KeptRound(KitSolid s) => s.shape == SolidShape.Dome && CityLooks.Of(Unworn(Outdoors(s.look))) is { KeptRound: true };
 
     static KitSolid Slimmed(KitSolid s)
     {
@@ -751,6 +756,25 @@ public class KitMesh
 
     static Vector3 P(float x, float y, float z) => new Vector3(x, y, z);
 
+    static List<Vector3[]> Dome(int high, int sides)
+    {
+        var rings = new Vector3[high][];
+        for (int r = 0; r < high; r++)
+        {
+            float up = Mathf.PI * 0.5f * r / high;
+            rings[r] = Ring(-0.5f + Mathf.Sin(up), 0.5f * Mathf.Cos(up), sides);
+        }
+        var f = new List<Vector3[]> { rings[0] };
+        for (int r = 0; r + 1 < high; r++)
+            for (int i = 0; i < sides; i++)
+            {
+                int j = (i + 1) % sides;
+                f.Add(new[] { rings[r][i], rings[r][j], rings[r + 1][j], rings[r + 1][i] });
+            }
+        for (int i = 0; i < sides; i++) f.Add(new[] { rings[high - 1][i], rings[high - 1][(i + 1) % sides], P(0f, 0.5f, 0f) });
+        return f;
+    }
+
     static Vector3[][] Make(SolidShape shape)
     {
         var f = new List<Vector3[]>();
@@ -787,20 +811,7 @@ public class KitMesh
                 }
                 break;
             case SolidShape.Dome:
-                var rings = new Vector3[DomeRings][];
-                for (int r = 0; r < DomeRings; r++)
-                {
-                    float up = Mathf.PI * 0.5f * r / DomeRings;
-                    rings[r] = Ring(-0.5f + Mathf.Sin(up), 0.5f * Mathf.Cos(up), DomeSides);
-                }
-                f.Add(rings[0]);
-                for (int r = 0; r + 1 < DomeRings; r++)
-                    for (int i = 0; i < DomeSides; i++)
-                    {
-                        int j = (i + 1) % DomeSides;
-                        f.Add(new[] { rings[r][i], rings[r][j], rings[r + 1][j], rings[r + 1][i] });
-                    }
-                for (int i = 0; i < DomeSides; i++) f.Add(new[] { rings[DomeRings - 1][i], rings[DomeRings - 1][(i + 1) % DomeSides], P(0f, 0.5f, 0f) });
+                f = Dome(DomeRings, DomeSides);
                 break;
             default:
                 for (int axis = 0; axis < 3; axis++)

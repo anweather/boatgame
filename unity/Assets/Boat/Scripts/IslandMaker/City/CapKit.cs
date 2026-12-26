@@ -4,7 +4,7 @@ using UnityEngine;
 public static class CapKit
 {
     const string Id = "cap";
-    internal const string Flesh = "cap.capflesh", Shelf = "cap.shelf", Puff = "cap.puffball", Glow = "cap.glowmoss", Tuff = "cap.tuff", Lilac = "cap.lilac", Dye = "cap.dye", Lantern = "cap.lantern";
+    internal const string Flesh = "cap.capflesh", Skin = "cap.capskin", YoungSkin = "cap.youngskin", OldSkin = "cap.oldskin", Shelf = "cap.shelf", Puff = "cap.puffball", Glow = "cap.glowmoss", Tuff = "cap.tuff", Lilac = "cap.lilac", Dye = "cap.dye", Lantern = "cap.lantern";
     const float Inset = 0.4f;
 
     public static readonly KitCity City = CapStreetKit.Filled(new KitCity(Id, "fungus", "capcity", "the town in the caps", "letters painted in glow moss on a shelf-fungus board, shining at night",
@@ -50,6 +50,8 @@ public static class CapKit
                 "in the bakehouse and under the great cap's gills in the market", "hold a cut gill over it in both hands and shake; scoop the flour from the basin with a hand"),
         }));
 
+    internal static string SkinOf(KitRecipe r) => r.variant.age switch { 0 => YoungSkin, KitVariant.Ages - 1 => OldSkin, _ => Skin };
+
     internal static KitRecipe Piece(string name) => KitBuildings.Furniture(Id, name);
 
     static void House(KitRecipe r)
@@ -64,12 +66,12 @@ public static class CapKit
         KitBuildings.Shell(r, Flesh, null, null, x0, z0, w, d, high, 0.45f, 0f, front.ToArray());
         r.Door(x0 + door, KitBuildings.DoorWide, KitBuildings.DoorHigh, z0);
         float capHigh = 1.4f + 0.2f * v.age;
-        KitParts.Tower(r, Flesh, Flesh, new Vector3(x0 + w * 0.5f, 0.4f + high, z0 + d * 0.5f), w + 1.4f, d + 1.4f, capHigh, TowerHead.Dome, capHigh);
+        KitParts.Tower(r, Flesh, SkinOf(r), new Vector3(x0 + w * 0.5f, 0.4f + high, z0 + d * 0.5f), w + 1.4f, d + 1.4f, capHigh, TowerHead.Dome, capHigh);
         if (v.extra == 1) KitParts.Plank(r, Shelf, new Vector3(x0 + w * 0.25f, 0.4f + high - 1.2f, z0 - 0.7f), new Vector3(x0 + w * 0.75f, 0.4f + high - 1.1f, z0));
         KitBuildings.Slab(r, KitPart.Panel, Glow, new Vector3(x0 + door - 0.7f, 0.4f, z0 - 0.04f), new Vector3(x0 + door - 0.6f, 1.4f, z0));
         r.floor = 0f;
         r.Block(SolidShape.Box, Flesh, new Vector3(x0, 0f, z0), new Vector3(x0 + w, high + 0.4f, z0 + d));
-        r.Block(SolidShape.Dome, Flesh, new Vector3(x0 - 0.7f, high + 0.4f, z0 - 0.7f), new Vector3(x0 + w + 0.7f, high + 0.4f + capHigh, z0 + d + 0.7f));
+        r.Block(SolidShape.Dome, SkinOf(r), new Vector3(x0 - 0.7f, high + 0.4f, z0 - 0.7f), new Vector3(x0 + w + 0.7f, high + 0.4f + capHigh, z0 + d + 0.7f));
     }
 
     static void RootHut(KitRecipe r)
@@ -98,7 +100,7 @@ public static class CapKit
         float cap = 0.5f + high + StemHigh;
         KitBuildings.Slab(r, KitPart.FlatRoof, Shelf, new Vector3(x0 - 0.4f, 0.5f + high, z0 - 0.4f), new Vector3(x0 + w + 0.4f, 0.8f + high, z0 + d + 0.4f));
         KitParts.Tower(r, Tuff, null, new Vector3(x0 + w * 0.5f, 0.8f + high, z0 + d * 0.5f), w * StemShare, d * StemShare, StemHigh - 0.3f, TowerHead.None, 0f);
-        KitParts.Tower(r, Flesh, Flesh, new Vector3(x0 + w * 0.5f, cap, z0 + d * 0.5f), r.frontage - 0.2f, r.depth - 0.2f, 5f, TowerHead.Dome, 5f);
+        KitParts.Tower(r, Flesh, SkinOf(r), new Vector3(x0 + w * 0.5f, cap, z0 + d * 0.5f), r.frontage - 0.2f, r.depth - 0.2f, 5f, TowerHead.Dome, 5f);
         for (float x = x0 + 1f; x < x0 + w - 0.5f; x += 2.5f) KitBuildings.Slab(r, KitPart.Panel, Glow, new Vector3(x, 0.5f, z0 - 0.05f), new Vector3(x + 0.12f, 0.5f + high, z0));
         KitBuildings.Inner(r, Lilac, Glow, x0, z0, w, d, 0.6f, high);
         KitParts.Tower(r, Tuff, null, new Vector3(x0 + w * 0.5f, 0.5f, z0 + d * 0.6f), 1.4f, 1.4f, high, TowerHead.None, 0f);
@@ -117,7 +119,7 @@ public static class CapKit
         r.floor = 0f;
         r.Block(SolidShape.Box, Flesh, new Vector3(x0, 0f, z0), new Vector3(x0 + w, high + 0.5f, z0 + d));
         r.Block(SolidShape.Box, Tuff, new Vector3(x0 + w * (1f - StemShare) * 0.5f, high + 0.5f, z0 + d * (1f - StemShare) * 0.5f), new Vector3(x0 + w * (1f + StemShare) * 0.5f, cap, z0 + d * (1f + StemShare) * 0.5f));
-        r.Block(SolidShape.Dome, Flesh, new Vector3(0.1f, cap, 0.1f), new Vector3(r.frontage - 0.1f, cap + 5f, r.depth - 0.1f));
+        r.Block(SolidShape.Dome, SkinOf(r), new Vector3(0.1f, cap, 0.1f), new Vector3(r.frontage - 0.1f, cap + 5f, r.depth - 0.1f));
     }
 
     static void Market(KitRecipe r)
@@ -129,9 +131,9 @@ public static class CapKit
         {
             float a = Mathf.PI * 2f * i / 6f + 0.4f;
             var foot = new Vector3(cx + Mathf.Cos(a) * (w * 0.32f), 0.05f, cz + Mathf.Sin(a) * (d * 0.32f));
-            KitParts.Tower(r, Flesh, Flesh, foot, 0.6f, 0.6f, 5.5f, TowerHead.Dome, 1.2f, 6f);
+            KitParts.Tower(r, Flesh, SkinOf(r), foot, 0.6f, 0.6f, 5.5f, TowerHead.Dome, 1.2f, 6f);
         }
-        KitParts.Tower(r, Flesh, Flesh, new Vector3(cx, 5.4f, cz), w * 0.5f, d * 0.5f, 1.6f, TowerHead.Dome, 1.6f);
+        KitParts.Tower(r, Flesh, SkinOf(r), new Vector3(cx, 5.4f, cz), w * 0.5f, d * 0.5f, 1.6f, TowerHead.Dome, 1.6f);
         KitParts.Post(r, Flesh, new Vector3(cx, 0.05f, cz), 5.4f, 0.7f);
         r.Door(cx, 4f, 4f, 0.5f);
         r.Inside = true;
@@ -146,7 +148,7 @@ public static class CapKit
         r.Place(Piece("glow post"), cx - 1.2f, cz, 0f);
         r.Inside = false;
         r.floor = 0f;
-        r.Block(SolidShape.Dome, Flesh, new Vector3(1.5f, 4.5f, 1.5f), new Vector3(w - 1.5f, 7f, d - 1.5f));
+        r.Block(SolidShape.Dome, SkinOf(r), new Vector3(1.5f, 4.5f, 1.5f), new Vector3(w - 1.5f, 7f, d - 1.5f));
     }
 
     static void RotGarden(KitRecipe r)
@@ -159,7 +161,7 @@ public static class CapKit
         {
             float a = Mathf.PI * 2f * (i + 0.5f) / 12f;
             float h = 1.1f + 0.35f * ((i * 5) % 4);
-            KitParts.Tower(r, Flesh, Flesh, new Vector3(cx + Mathf.Cos(a) * ring, 0f, cz + Mathf.Sin(a) * ring), 0.22f, 0.22f, h, TowerHead.Dome, 0.45f, 4.5f);
+            KitParts.Tower(r, Flesh, YoungSkin, new Vector3(cx + Mathf.Cos(a) * ring, 0f, cz + Mathf.Sin(a) * ring), 0.22f, 0.22f, h, TowerHead.Dome, 0.45f, 4.5f);
         }
         for (int i = 0; i < 4; i++)
         {
@@ -167,15 +169,15 @@ public static class CapKit
             var bed = new Vector3(cx + Mathf.Cos(a) * ring * 0.55f, 0f, cz + Mathf.Sin(a) * ring * 0.55f);
             KitParts.Floor(r, Lilac, bed - new Vector3(1.4f, 0f, 1.4f), bed + new Vector3(1.4f, 0.12f, 1.4f));
             r.Begin(KitPart.Tub, Flesh);
-            r.Add(SolidShape.Dome, Flesh, bed + new Vector3(0f, 0.12f + 0.3f, 0f), new Vector3(2.2f, 0.6f, 1.6f), Quaternion.Euler(0f, 45f + 90f * i, 0f));
+            r.Add(SolidShape.Dome, OldSkin, bed + new Vector3(0f, 0.12f + 0.3f, 0f), new Vector3(2.2f, 0.6f, 1.6f), Quaternion.Euler(0f, 45f + 90f * i, 0f));
         }
         KitParts.Post(r, Flesh, new Vector3(cx, 0f, cz), 0.9f, 0.9f);
         r.Begin(KitPart.Tub, Flesh);
-        r.Add(SolidShape.Dome, Flesh, new Vector3(cx + 1.2f, 0.75f, cz + 0.6f), new Vector3(4.2f, 1.5f, 3.6f), Quaternion.Euler(0f, 20f, 0f));
+        r.Add(SolidShape.Dome, OldSkin, new Vector3(cx + 1.2f, 0.75f, cz + 0.6f), new Vector3(4.2f, 1.5f, 3.6f), Quaternion.Euler(0f, 20f, 0f));
         var post = Piece("glow post");
         foreach (float a in new[] { 0.25f, 0.75f, 1.25f, 1.75f })
             r.Place(post, cx + Mathf.Cos(Mathf.PI * a) * reach * 0.82f, cz + Mathf.Sin(Mathf.PI * a) * reach * 0.82f, 0f);
-        r.Block(SolidShape.Dome, Flesh, new Vector3(cx - 1f, 0f, cz - 1.2f), new Vector3(cx + 3.3f, 1.6f, cz + 2.4f));
+        r.Block(SolidShape.Dome, OldSkin, new Vector3(cx - 1f, 0f, cz - 1.2f), new Vector3(cx + 3.3f, 1.6f, cz + 2.4f));
         r.Block(SolidShape.Round, Flesh, new Vector3(cx - ring, 0f, cz - ring), new Vector3(cx + ring, 1.4f, cz + ring));
     }
 
@@ -183,11 +185,11 @@ public static class CapKit
     {
         float c = r.frontage * 0.5f;
         KitBuildings.Slab(r, KitPart.Footing, Tuff, new Vector3(c - 1.2f, 0f, c - 1.2f), new Vector3(c + 1.2f, 0.8f, c + 1.2f));
-        KitParts.Tower(r, Flesh, Flesh, new Vector3(c, 0.8f, c), 1.6f, 1.6f, 12f, TowerHead.Dome, 1.6f, 2.8f);
+        KitParts.Tower(r, Flesh, SkinOf(r), new Vector3(c, 0.8f, c), 1.6f, 1.6f, 12f, TowerHead.Dome, 1.6f, 2.8f);
         KitParts.Stair(r, Shelf, null, new Vector3(c + 0.8f, 0f, 0.2f), 0.8f, 3.6f, 0f, 2.4f, true);
         r.Door(c + 1.2f, 0.8f, 2f, 0.2f);
         r.Block(SolidShape.Box, Flesh, new Vector3(c - 0.8f, 0f, c - 0.8f), new Vector3(c + 0.8f, 11.2f, c + 0.8f));
-        r.Block(SolidShape.Dome, Flesh, new Vector3(0.2f, 11.2f, 0.2f), new Vector3(r.frontage - 0.2f, 12.8f, r.depth - 0.2f));
+        r.Block(SolidShape.Dome, SkinOf(r), new Vector3(0.2f, 11.2f, 0.2f), new Vector3(r.frontage - 0.2f, 12.8f, r.depth - 0.2f));
     }
 
     static void RopeBridge(KitRecipe r)
@@ -196,5 +198,5 @@ public static class CapKit
         r.Block(SolidShape.Box, Shelf, new Vector3(0.2f, 5f, 0.3f), new Vector3(r.frontage - 0.2f, 6f, r.depth - 0.3f));
     }
 
-    static void Workshop(KitRecipe r) => KitWorkshop.Make(r, new WorkshopOf { wall = Flesh, corner = Tuff, plinth = null, roof = Flesh, frame = Shelf, bench = Shelf, stock = Puff, trade = Dye, kind = WorkshopRoof.Dome, high = 2.7f, awning = 1.3f, rise = 1.8f, tradeShape = SolidShape.Round, tradeSize = new Vector3(1f, 0.8f, 1f) });
+    static void Workshop(KitRecipe r) => KitWorkshop.Make(r, new WorkshopOf { wall = Flesh, corner = Tuff, plinth = null, roof = SkinOf(r), frame = Shelf, bench = Shelf, stock = Puff, trade = Dye, kind = WorkshopRoof.Dome, high = 2.7f, awning = 1.3f, rise = 1.8f, tradeShape = SolidShape.Round, tradeSize = new Vector3(1f, 0.8f, 1f) });
 }

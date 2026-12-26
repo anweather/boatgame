@@ -300,7 +300,7 @@ public static class CityThemes
         var caps = T("caps", "the town in the caps", "fungus", CityLayout.CapsAndBridges, "cap",
             "fungus=1 glowmoss=0.8 bamboo=0.6 jungle=0.6 pines=0.3",
             "Dome=1 Twins=1 Caldera=1 other=0.8");
-        caps.own = new CityMaterials { biome = caps.home, wall = "giant cap", frame = "giant cap", roof = "giant cap", panel = "puffball", footing = "soft tuff" };
+        caps.own = new CityMaterials { biome = caps.home, wall = "giant cap", frame = "giant cap", roof = "giant cap skin", panel = "puffball", footing = "soft tuff" };
         caps.plan = "caps and bridges: the houses ring the stems of the giant caps and climb into them, rope bridges join cap to cap, the low roots below";
         caps.house = "a round house ringed round a stem under a cap, a room up in the cap";
         caps.roof = "the cap itself, a dome";

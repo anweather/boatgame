@@ -105,19 +105,19 @@ public static class CapShops
         var front = new[] { new KitOpening(w * 0.5f - 0.6f, 1.2f, 2.2f), new KitOpening(0.5f, 0.8f, 0.9f, 1f), new KitOpening(w - 1.3f, 0.8f, 0.9f, 1f) };
         KitBuildings.Shell(r, Flesh, Tuff, Tuff, x0, z0, w, d, high, 0.5f, 0.4f, front);
         r.Door(cx, 1.2f, 2.2f, z0);
-        KitParts.Tower(r, Flesh, Flesh, new Vector3(cx, high, cz), r.frontage - 0.4f, r.depth - 0.2f, 3.6f, TowerHead.Dome, 3.6f);
+        KitParts.Tower(r, Flesh, SkinOf(r), new Vector3(cx, high, cz), r.frontage - 0.4f, r.depth - 0.2f, 3.6f, TowerHead.Dome, 3.6f);
         KitParts.Stair(r, Shelf, null, new Vector3(x0 + w + 0.05f, 0f, z0 + 1.2f), r.frontage - x0 - w - 0.15f, 3.6f, 0f, high, true);
         KitBuildings.Sign(r, Shelf, Shelf, Tuff, new Vector3(x0 + 0.1f, 2.6f, 0.35f), -1f, SolidShape.Round, new Vector3(0.2f, 0.25f, 0.2f));
         r.sign = "a cup";
         KitBuildings.Inner(r, Lilac, Glow, x0, z0, w, d, 0.5f, high);
-        KitParts.Tower(r, Tuff, Flesh, new Vector3(cx, 0f, z0 + d * 0.62f), 0.8f, 0.8f, high + 6f, TowerHead.Dome, 1.2f, 3.5f);
+        KitParts.Tower(r, Tuff, SkinOf(r), new Vector3(cx, 0f, z0 + d * 0.62f), 0.8f, 0.8f, high + 6f, TowerHead.Dome, 1.2f, 3.5f);
         r.Place(CapKit.Piece("mushroom table"), x0 + 1.3f, z0 + d * 0.62f, 0f);
         r.Place(CapKit.Piece("puffball pouffe"), x0 + 1.3f, z0 + d * 0.62f - 0.9f, 0f);
         r.Place(CapKit.Piece("tuff stove"), x0 + w - 1.2f, z0 + d - 1.1f, 180f);
         r.Place(CapKit.Piece("shelf bench"), x0 + 1.5f, z0 + d - 0.85f, 180f);
         r.Inside = false;
         r.Block(SolidShape.Box, Flesh, new Vector3(x0, 0f, z0), new Vector3(x0 + w, high, z0 + d));
-        r.Block(SolidShape.Dome, Flesh, new Vector3(0.2f, high, 0.1f), new Vector3(r.frontage - 0.2f, high + 3.6f, r.depth - 0.1f));
-        r.Block(SolidShape.Dome, Flesh, new Vector3(cx - 1.4f, high + 4.8f, z0 + d * 0.62f - 1.4f), new Vector3(cx + 1.4f, high + 6f, z0 + d * 0.62f + 1.4f));
+        r.Block(SolidShape.Dome, SkinOf(r), new Vector3(0.2f, high, 0.1f), new Vector3(r.frontage - 0.2f, high + 3.6f, r.depth - 0.1f));
+        r.Block(SolidShape.Dome, SkinOf(r), new Vector3(cx - 1.4f, high + 4.8f, z0 + d * 0.62f - 1.4f), new Vector3(cx + 1.4f, high + 6f, z0 + d * 0.62f + 1.4f));
     }
 }
