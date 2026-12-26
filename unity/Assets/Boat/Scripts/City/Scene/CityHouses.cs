@@ -7,13 +7,6 @@ public static class CityHouses
     public const float BonesTile = 64f;
     public const float SignBeside = 0.6f, SignIn = 2f, SignHigh = 2.4f, BoardLeast = 1.2f, LetterWide = 0.17f, BoardHigh = 0.45f, Letters = 0.045f, BoardThick = 0.05f, LettersOff = 0.03f;
 
-    public static Color ColourOf(CityPlan plan, string entry, Color otherwise)
-    {
-        foreach (var l in CityLooks.All)
-            if (l.city == plan.theme.id && l.entry == entry) return l.Colour;
-        return otherwise;
-    }
-
     static readonly int PictureId = Shader.PropertyToID("_BaseMap");
 
     static Material Painted(KitLook look, Color? colour = null)
@@ -106,10 +99,9 @@ public static class CityHouses
 
     public static void Plain(Transform houses, CityPlan plan, CityBlocks blocks)
     {
-        var wall = ColourOf(plan, plan.materials.wall, new Color(0.8f, 0.76f, 0.68f));
-        var roof = ColourOf(plan, plan.materials.roof, new Color(0.45f, 0.36f, 0.24f));
-        Drawn(houses, "Walls", blocks.walls, Painted(KitLook.Stone, wall));
-        Drawn(houses, "Roofs", blocks.roofs, Painted(KitLook.Thatch, roof));
+        if (CityColours.Fallen(plan) is { } fallen) Debug.LogWarning(fallen);
+        Drawn(houses, "Walls", blocks.walls, Painted(KitLook.Stone, CityColours.Wall(plan)));
+        Drawn(houses, "Roofs", blocks.roofs, Painted(KitLook.Thatch, CityColours.Roof(plan)));
         Drawn(houses, "Doors", blocks.doors, Painted(KitLook.Opening));
         if (blocks.cradle.vertices.Count > 0) Drawn(houses, "The ship's cradle", blocks.cradle, KitDrawn.Paint(KitLook.Log));
     }

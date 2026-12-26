@@ -419,6 +419,9 @@ Made for the lashed ships' hulls (`docs/design/studies/city-from-ground/quarters
 - **`like`**: the painting is evened to another look's colour, as that look is really drawn (`KitPaintings.Seen`). A kit skin carries no place on its
   texture, so a plank look shows its texture's one corner texel: fresh boards at 0.36 of their look's colour, worn at 0.54, tar near black.
   Paint a thing to what is seen, not to `ColourOf`, or it comes out up to three times too bright.
+- **A great city's plain walls and roofs** take their colour from `CityColours` (near, and in the skyline): its kit's look by the material's name, else its island's stone or plant, else
+  the shared looks, else a wreck's tarred hull; a name found nowhere is a stand-in's and is logged (`Fallen`).
+- **A far level drawn from the palette** whose near one has no places on its paint: `KitDrawn.Paletted(..., asSeen: true)`, and no `uvs` on the far skin, or it brightens at the line (the made ship's cloths did).
 - **A curved wall** starts its painting where its door is and does not weld its two ends; rows laid one on another share one start (`CapGrowth.Stones`), else
   a thinned face takes one corner from each and smears. What runs out from a middle (gills) is painted as a disc and laid flat from below.
   `PaintedTownsTests.ThinnedAPaintingLaidByTheMetreStaysInMetres` measures it.

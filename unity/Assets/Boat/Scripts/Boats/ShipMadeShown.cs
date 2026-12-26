@@ -124,7 +124,7 @@ public sealed class ShipMadeShown
         {
             var plain = new KitMesh();
             plain.skins.AddRange(p.skins);
-            if (KitDrawn.Paletted(into.root.transform, p.name, plain) is { } one)
+            if (KitDrawn.Paletted(into.root.transform, p.name, plain, asSeen: true) is { } one)
             {
                 one.forceRenderingOff = true;
                 into.drawn.Add(one);

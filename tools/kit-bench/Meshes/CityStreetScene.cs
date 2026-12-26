@@ -1,4 +1,4 @@
-// Three streets of a great city as the game lays it (city-<theme>-<1 to 3>, the theme a city kind's id): the city's own plan on its own island, its buildings from their recipes whole, the pieces between them, and the plain houses of the kinds without recipes, seen by a walker on the main street, a side street and a lane, each where most different buildings stand ahead. The ground is plain colours, and people, stalls and trees are left out.
+// Three streets of a great city as the game lays it (city-<theme>-<1 to 3>, the theme a city kind's id; with -home after it, in a world where the city lies on its home ground): the city's own plan on its own island, its buildings from their recipes whole, the pieces between them, and the plain houses of the kinds without recipes, seen by a walker on the main street, a side street and a lane, each where most different buildings stand ahead. The ground is plain colours, and people, stalls and trees are left out.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,14 +23,15 @@ public sealed class CityStreetScene : IScene
 
     float Ground(Vector2 p) => Mathf.Max(shape.Height(p), shape.banks.Masonry(p));
 
-    static int SeedWith(string theme)
+    static int SeedWith(string theme, bool atHome)
     {
         foreach (int seed in new[] { 13, 6 }.Concat(Enumerable.Range(1, Seeds)))
         {
-            var world = WorldSites.Make(seed, IslandLayout.All(seed, Horizon.Avoid(seed)));
-            if (world.cityKeys.Any(k => world.ThemeOf(k).id == theme)) return seed;
+            var placed = IslandLayout.All(seed, Horizon.Avoid(seed));
+            var world = WorldSites.Make(seed, placed);
+            if (world.cityKeys.Any(k => world.ThemeOf(k).id == theme && (!atHome || placed.First(p => p.key == k).recipe.biome.id == world.ThemeOf(k).home))) return seed;
         }
-        throw new ArgumentException($"no world of the first {Seeds} has a city of the kind {theme}");
+        throw new ArgumentException($"no world of the first {Seeds} has a city of the kind {theme}{(atHome ? " on its home ground" : "")}");
     }
 
     float Floor(CityStreet street, Vector2 p)
@@ -47,8 +48,6 @@ public sealed class CityStreetScene : IScene
     }
 
     static Vector2 Flat(Vector3 p) => new(p.x, p.z);
-
-    static Color ColourOf(CityPlan plan, string entry, Color otherwise) => CityLooks.All.FirstOrDefault(l => l.city == plan.theme.id && l.entry == entry)?.Colour ?? otherwise;
 
     Scene.Plain Of(string name, string paint, Color colour)
     {
@@ -69,7 +68,7 @@ public sealed class CityStreetScene : IScene
     public CityStreetScene(string key)
     {
         var asked = key.Substring(Prefix.Length).Split('-');
-        var (_, made, sites, _) = CityTool.Settled(SeedWith(asked[0]), asked[0]);
+        var (_, made, sites, _) = CityTool.Settled(SeedWith(asked[0], asked.Length > 2 && asked[2] == "home"), asked[0]);
         shape = made;
         var plan = sites.city;
         const float sea = 0f;
@@ -86,14 +85,14 @@ public sealed class CityStreetScene : IScene
         at = new Vector3(to.x, Floor(street, to) + EyeHigh + 0.8f, to.y);
         foreach (var k in blocks.kits)
             if ((k.corner - eye).magnitude < Reach) whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
-        Lay(Of("plain walls", "Stone", ColourOf(plan, plan.materials.wall, new Color(0.8f, 0.76f, 0.68f))), blocks.walls.vertices, blocks.walls.triangles, eye);
-        Lay(Of("plain roofs", "Thatch", ColourOf(plan, plan.materials.roof, new Color(0.45f, 0.36f, 0.24f))), blocks.roofs.vertices, blocks.roofs.triangles, eye);
+        Lay(Of("plain walls", "Stone", CityColours.Wall(plan)), blocks.walls.vertices, blocks.walls.triangles, eye);
+        Lay(Of("plain roofs", "Thatch", CityColours.Roof(plan)), blocks.roofs.vertices, blocks.roofs.triangles, eye);
         Lay(Of("plain doors", "Opening", KitMesh.ColourOf(CityLooks.Opening)), blocks.doors.vertices, blocks.doors.triangles, eye);
         Paved(plan, paving);
         Land();
         foreach (var f in plan.furniture.Where(f => f.kind == "lamp post"))
             lamps.Add((new Vector3(f.at.x, Ground(f.at) + 0.92f, f.at.y), 0.3f, CityLooks.Glow, 1f));
-        said = $"{plan.name}, {plan.theme.id}: {street.name ?? "a lane"} ({street.rank}) at {from.x:0},{from.y:0}; {blocks.kits.Count} from recipes, {blocks.walls.triangles.Count / 3} triangles of plain walls";
+        said = $"{plan.name}, {plan.theme.id} on {plan.materials.biome}, {plan.materials.Line()}: {street.name ?? "a lane"} ({street.rank}) at {from.x:0},{from.y:0}; {blocks.kits.Count} from recipes, {blocks.walls.triangles.Count / 3} triangles of plain walls";
     }
 
     static List<(CityStreet street, Vector2 from, Vector2 to)> Chosen(CityPlan plan, CityBlocks blocks)

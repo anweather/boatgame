@@ -332,6 +332,7 @@ IslandMaker/City/ChalkQuarter/ChalkShip.cs
 IslandMaker/City/ChalkQuarter/ChalkThings.cs
 IslandMaker/City/ChalkQuarter/ChalkTown.cs
 IslandMaker/City/ChalkQuarter/ChalkWays.cs
+IslandMaker/City/CityColours.cs
 IslandMaker/City/CityLookSources.cs
 IslandMaker/City/CityNight.cs
 IslandMaker/City/CityNightLights.cs

@@ -13,7 +13,8 @@ from the code.
 | sarsen stones (`chalk.sarsen`) | stone, downs high: "lying in the grass like sheep" | lichen grey, 0.62, 0.60, 0.55 | plinths (0.5 m), hearthstones, well rings, mounting blocks, the market house's pads, the mill's piers |
 | oak (`chalk.oak`) | plant, downs canopy: acorns, oak timber | brown, 0.46, 0.34, 0.20 | the frame (`own.frame`): beams, the bressummer, settles, beds, chests, looms, presses, the shipyard's frame |
 | ash (`chalk.ash`) | plant, downs canopy: ash poles for oars | pale, 0.72, 0.63, 0.48 | poles: trestles, stall awning poles, loom rails, the yard's sheer legs |
-| wheat straw (`chalk.straw`) | crop, the downs' fields: wheat | gold, 0.80, 0.68, 0.34 | the roof (`own.roof`): steep thatch, gable to the street |
+| wheat straw (`chalk.straw`) | crop, the downs' fields: wheat | gold, 0.80, 0.68, 0.34 | new straw: bedding, the wheat tufts, the harbour quarter's roofs |
+| weathered wheat thatch (`chalk.roofstraw`) | made of the wheat | a deeper gold, 0.69, 0.58, 0.29 | the great city's roofs (`own.roof`): steep thatch, gable to the street |
 | wool (`chalk.wool`) | good, downs: wool | cream, 0.88, 0.85, 0.76 | stall awnings, blankets, the fleece hung as a sign |
 | hawthorn | plant, downs understory: the hedges | (no look of its own in the kit) | the panel (`own.panel`): hedges, wattle, the bank's quickset |
 

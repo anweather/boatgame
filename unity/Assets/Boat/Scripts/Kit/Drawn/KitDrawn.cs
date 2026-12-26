@@ -229,13 +229,14 @@ public static class KitDrawn
         return paletted;
     }
 
-    public static float PaletteU(string look)
+    public static float PaletteU(string look, bool asSeen = false)
     {
-        if (!inPalette.TryGetValue(look, out int i))
+        string place = asSeen ? look + ", as seen" : look;
+        if (!inPalette.TryGetValue(place, out int i))
         {
             i = Mathf.Min(inPalette.Count, PaletteSize - 1);
-            inPalette[look] = i;
-            palette.SetPixel(i, 0, KitMesh.ColourOf(KitMesh.Outdoors(look)));
+            inPalette[place] = i;
+            palette.SetPixel(i, 0, asSeen ? KitPaintings.Seen(look) : KitMesh.ColourOf(KitMesh.Outdoors(look)));
             palette.Apply(false);
         }
         return (i + 0.5f) / Tones.Wide;
@@ -243,7 +244,7 @@ public static class KitDrawn
 
     static bool Apart(string look) => KitPaintings.Of(look) != null || CutLeavesDrawn.Is(look);
 
-    public static MeshRenderer Paletted(Transform parent, string name, KitMesh mesh)
+    public static MeshRenderer Paletted(Transform parent, string name, KitMesh mesh, bool asSeen = false)
     {
         int count = 0, indices = 0;
         var plain = mesh.skins.FindAll(k => !Apart(k.look));
@@ -263,7 +264,7 @@ public static class KitDrawn
         foreach (var k in plain)
         {
             int at = vertices.Count;
-            var uv = k.look == KitAfar.Look ? default : new Vector2(PaletteU(k.look), PaletteV);
+            var uv = k.look == KitAfar.Look ? default : new Vector2(PaletteU(k.look, asSeen && !k.Painted), PaletteV);
             vertices.AddRange(k.vertices);
             normals.AddRange(k.normals);
             if (k.look == KitAfar.Look) uvs.AddRange(k.uvs);

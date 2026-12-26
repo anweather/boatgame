@@ -156,7 +156,7 @@ public class CityThemesTests
             {
                 var m = CityMaterials.For(theme, biome);
                 var nature = Natures.Of(biome.id);
-                var own = new HashSet<string>(nature.plants.Select(p => p.name).Concat(nature.stones.Select(s => s.name)).Concat(biome.goods).Concat(biome.growth).Concat(biome.wrecks).Concat(biome.fields.Select(f => f.name)));
+                var own = new HashSet<string>(nature.plants.Select(p => p.name).Concat(nature.stones.Select(s => s.name)).Concat(nature.made.Keys).Concat(biome.goods).Concat(biome.growth).Concat(biome.wrecks).Concat(biome.fields.Select(f => f.name)));
                 foreach (var name in m.Names())
                     Assert.IsTrue(own.Contains(name) || theme.afloat && CityMaterials.KitLooks.Contains(name), $"{theme.id} on {biome.id}: {name}");
             }
