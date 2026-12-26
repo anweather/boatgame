@@ -1130,7 +1130,6 @@ Look/AshoreShapesYard.cs
 Look/BeachSands.cs
 Look/BirdKind.cs
 Look/CalmBand.cs
-Look/PlantBox.cs
 Look/DriftwoodShape.cs
 Look/FallenPalms.cs
 Look/FireFlow.cs
@@ -1178,6 +1177,7 @@ Look/PlantAfarKept.cs
 Look/PlantAfarPieces.cs
 Look/PlantAfarSeen.cs
 Look/PlantAfarWood.cs
+Look/PlantBox.cs
 Look/PlantBrush.cs
 Look/PlantBrushTurned.cs
 Look/PlantKit.cs
@@ -1574,6 +1574,7 @@ World/Frights.cs
 World/GameDay.cs
 World/GrassByStones.cs
 World/GreatBacks.cs
+World/GroundLamps.cs
 World/HandedOver.cs
 World/HeardFrom.cs
 World/HeardHere.cs

@@ -195,6 +195,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
             s.lamp.name = "Lamp by the door";
             s.lamp.transform.localPosition = new Vector3(Mx(d.middle + half + LampBeside), d.leaves.Count > 0 ? d.leaves[0].hinge.y : 0f, d.face - LampOut);
             s.light = s.lamp.GetComponentInChildren<Light>();
+            GroundLampsLit.Hang(s.light);
             s.lamp.SetActive(false);
         }
         s.building.gameObject.SetActive(false);
