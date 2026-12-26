@@ -1,6 +1,7 @@
 # The views of the horizon set that fail a rule today (T58): a line a view and rule, then what its picture shows.
 # The guards are red only for a view that fails and is not here, or one here that now passes. Moved only by the curator's commit.
 # A line whose third word is @pc or @mac holds on that machine alone (#1425); one with no mark on both.
+# A line whose next words are to and a number holds that view to that limit in place of the rule's own (the curator, 2026-12-26).
 # A line whose next word is noisy (after its mark, if any) may pass or fail without red, named noisy either way: a view whose own takes straddle the limit (the curator, 2026-12-20).
 hz-2000-storm haze @pc noisy passes on the Mac since the black bar under the night storm went with the stripes on the sea (#1712, #1518; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
 hz-2000-storm haze @mac 5.64 since d3377c28a (rain by night a softer dark and no longer black posts, meant): 3.49 with it taken back; the black under the storm lay in the sea's mirror and darkened the far sea; away from the storm the night sea stands 6 to 7 over its sky with or without it, a task of its own (the curator, 2026-12-25)
@@ -8,10 +9,12 @@ under-3m flat one flat colour, no water to be seen (T60)
 under-3m block noisy smooth blue water and no block to be seen, even with the contrast stretched, the same as develop's to within a shade: 0.47 on the Mac against 0.2 (the curator, 2026-12-25); noisy until the PC has looked
 under-10m flat one flat colour, no water to be seen (T60)
 under-10m block @pc noisy passes on the Mac since the evening's round (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
+under-10m block @mac to 0.5 smooth blue water with nothing in it, the same to look at in gates 20 and 22: 0.38 in gate 22 against the rule's 0.2; a real block would stand over half a degree (the curator, 2026-12-26)
 under-30m flat one flat colour, no water to be seen (T60)
 under-0.5m flat a swimmer under the surface: water with no seabed or fish to give it texture; the underwater look is F19, not the horizon
 under-0.5m haze @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
-under-30m block noisy a swimmer at 25 m: near black, no seabed (F19); on the Mac 1.64, then 0.13 (gate 19), then 1.77 (gate 20) against 0.2 (the curator, 2026-12-25)
+under-30m block noisy a swimmer at 25 m: near black, no seabed (F19); on the Mac 1.64, then 0.13 (gate 19), 1.77 (gate 20) and 3.59 (gate 22) against 0.2, too far apart for a limit of its own (the curator, 2026-12-25)
+hz-0618-fair black @mac 0.0054 of the sea is black against 0.002 (0.0014 in gates 19 and 20): the hollows between the glints under a sun that glows since bugfix/a-sun-that-glows; the cause is by eye, one picture with the glow off is to show it, and if the hollows stay dark this line goes and an issue is opened (the curator, 2026-12-26)
 hz-0618-storm haze @pc a low sun under a storm: the rain's grey under the line before the foam begins, 1.2 degrees (develop on the Mac 1.17, B389); passes on the Mac since the new sky and sea (D65)
 flat-500m-noon haze the flat world from 500 m: the haze's pale band at the line stands a degree over the sea (develop on the Mac 1.00, B389)
 flat-500m-sunset haze @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has

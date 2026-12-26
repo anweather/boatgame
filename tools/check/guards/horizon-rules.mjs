@@ -89,6 +89,7 @@ export const machineMark = (platform = process.platform) => ({ win32: 'pc', darw
 export function readKnown(text, mark = machineMark()) {
   const known = new Map();
   known.noisy = new Set();
+  known.upTo = new Map();
   for (const raw of (text ?? '').split(/\r?\n/)) {
     const l = raw.trim();
     if (!l || l.startsWith('#')) continue;
@@ -96,9 +97,11 @@ export function readKnown(text, mark = machineMark()) {
     const only = /^@(pc|mac)$/.exec(rest[0] ?? '');
     if (only && only[1] !== mark) continue;
     const said = only ? rest.slice(1) : rest;
-    const noisy = said[0] === 'noisy';
-    if (noisy) known.noisy.add(`${view} ${rule}`);
-    known.set(`${view} ${rule}`, (noisy ? said.slice(1) : said).join(' '));
+    const noisy = said[0] === 'noisy', upTo = said[0] === 'to' ? Number(said[1]) : NaN;
+    if (said[0] === 'to' && !(upTo > 0)) throw new Error(`horizon-known.txt: ${l}: "to" wants the limit after it`);
+    if (noisy || upTo > 0) known.noisy.add(`${view} ${rule}`);
+    if (upTo > 0) known.upTo.set(`${view} ${rule}`, upTo);
+    known.set(`${view} ${rule}`, said.slice(noisy ? 1 : upTo > 0 ? 2 : 0).join(' '));
   }
   return known;
 }
@@ -113,12 +116,13 @@ export function guardResult(rows, rule, { known = new Map(), missing = [] } = {}
   const failed = counted.filter((v) => !v.rules[rule].pass);
   const isKnown = (v) => known.has(`${v.view} ${rule}`);
   const isNoisy = (v) => known.noisy?.has(`${v.view} ${rule}`) ?? false;
-  const unexpected = failed.filter((v) => !isKnown(v));
+  const over = (v) => v.rules[rule].value > (known.upTo?.get(`${v.view} ${rule}`) ?? Infinity);
+  const unexpected = failed.filter((v) => !isKnown(v) || over(v));
   const stillKnown = failed.filter((v) => isKnown(v) && !isNoisy(v));
   const noisy = counted.filter(isNoisy);
   const mended = [...known.keys()].filter((k) => k.endsWith(` ${rule}`) && !known.noisy?.has(k)).map((k) => k.slice(0, -rule.length - 1)).filter((view) => counted.some((v) => v.view === view && v.rules[rule].pass));
   const highFailed = judged.filter((v) => v.high && !v.rules[rule].pass);
-  const say = (v) => `${v.view}: ${num(v.rules[rule].value)} (limit ${num(v.rules[rule].max)}, ${v.rules[rule].what}; ${v.rules[rule].picture})`;
+  const say = (v) => `${v.view}: ${num(v.rules[rule].value)} (limit ${num(known.upTo?.get(`${v.view} ${rule}`) ?? v.rules[rule].max)}, ${v.rules[rule].what}; ${v.rules[rule].picture})`;
   const lines = [`${counted.length} views judged, ${failed.length} over the limit, ${stillKnown.length} of them known and ${failed.filter(isNoisy).length} noisy (horizon-known.txt)`];
   for (const v of unexpected) lines.push(`NEW ${say(v)}`);
   for (const view of mended) lines.push(`MENDED ${view}: passes now; take it out of horizon-known.txt`);
