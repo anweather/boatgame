@@ -1,6 +1,6 @@
 using System;
 
-// A picture packed small for the graphics card on a worker thread, in the two forms every PC and Mac card reads (#1766): colours with a cover at a byte a dot (BC3, Unity's DXT5) and one channel alone at half a byte (BC4), four by four dots at a time. Each block's colours lie on the line between its darkest and lightest corner, turned the way its reds and blues go with its greens.
+// A picture packed small for the graphics card on a worker thread, in the two forms every PC and Mac card reads (#1766): colours with a cover at a byte a dot (BC3, Unity's DXT5) and one channel alone at half a byte (BC4), four by four dots at a time. Every dot counts alike, where BlockPacked.cs weighs a leaf sheet's colours by their cover: here the fourth channel may be a depth. Each block's colours lie on the line between its darkest and lightest corner, turned the way its reds and blues go with its greens.
 public static class BlocksPacked
 {
     public static int Bytes(int wide, int high, bool colour) => Math.Max(1, (wide + 3) / 4) * Math.Max(1, (high + 3) / 4) * (colour ? 16 : 8);

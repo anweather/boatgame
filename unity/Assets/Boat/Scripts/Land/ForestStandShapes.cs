@@ -28,7 +28,7 @@ public sealed partial class ForestStand
 
     public const int SolidTrunksForest = 0;
 
-    public const float LeavesAsked = 600f;
+    public const float LeavesAsked = 2000f;
 
     sealed class Levels<T>
     {

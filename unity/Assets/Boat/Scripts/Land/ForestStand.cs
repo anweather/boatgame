@@ -193,6 +193,8 @@ public sealed partial class ForestStand
             low[i] = l;
             shrub[i] = b;
         }
+        Picture(cam, less);
+        Span();
         bool upload = stale;
         if (stale)
         {
@@ -230,6 +232,7 @@ public sealed partial class ForestStand
             var p = patches[i];
             for (int k = 0; k < Kinds; k++)
             {
+                if (GatherPictured(i, k, p.kinds[k])) continue;
                 var kind = (ForestTrees.Kind)k;
                 float shown = ForestTrees.Low(kind) ? low[i] : 1f, w = kind == ForestTrees.Kind.Bush ? shrub[i] : whole[i];
                 Add(near[k], p.kinds[k], TreeLevels.Whole(shown, w));
@@ -323,7 +326,8 @@ public sealed partial class ForestStand
         var block = blocks[slot] ??= new MaterialPropertyBlock();
         block.SetBuffer(TreesId, buffer);
         LeafGrowthShown.Put(block, shapes.whole[slot % Kinds], LeafGrowth.Of((ForestTrees.Kind)(slot % Kinds)));
-        var rp = new RenderParams(StandInFades.Of(material, fades[slot])) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = true, worldBounds = extent, matProps = block };
+        var rp = new RenderParams(StandInFades.Of(material, fades[slot] || pictures[slot % Kinds] != null)) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = true, worldBounds = extent, matProps = block };
+        if (DrawnPictured(slot, rp, list.Count)) return;
         if (leaves != null && slot < Kinds)
         {
             CutLeavesStood.Draw("forest", rp, mesh, shapes.leafed[slot], leaves, list.Count);
