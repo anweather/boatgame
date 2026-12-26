@@ -97,30 +97,91 @@ public static class LevelsScene
         }
     }
 
+    static (string kind, KitRecipe recipe) Asked(KitCity city, string asked)
+    {
+        var said = asked.Split(':');
+        string kind = said[0];
+        int form = said.Length > 1 ? int.Parse(said[1]) : 0;
+        var t = Array.Find(city.types, k => k.name == kind) ?? throw new ArgumentException($"{kind}: one of {string.Join(", ", city.types.Select(k => k.name))}");
+        if (!KitBlueprints.Has(kind)) return (asked, KitBuildings.Make(city, t, 13, form * KitVariant.Ages));
+        var plot = KitBlueprints.PlotFor(kind, form, t.frontage, t.depth);
+        return (asked, KitBlueprints.Make(city.id, kind, plot.x, plot.y, 13, form));
+    }
+
+    static IEnumerable<string> Every(KitCity city) => city.types.Where(t => t.role != BuildingRole.Street).SelectMany(t => KitBlueprints.Has(t.name) ? Enumerable.Range(0, KitBlueprints.Count).Select(b => $"{t.name}:{b}") : new[] { t.name });
+
     static List<Program.Thing> City(string name, string[] kinds)
     {
         var city = KitBuildings.City(name);
-        return kinds.Where(k => k != "before").SelectMany(kind =>
+        bool before = kinds.Contains("before");
+        if (kinds.Contains("street")) return Street(before);
+        var recipes = (kinds.Contains("all") ? Every(city) : kinds.Where(k => k != "before")).Select(k => Asked(city, k)).ToList();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var asked = recipes.ConvertAll(r => new CityAfar.Asked(r.recipe, false));
+        var afar = before ? null : new CityAfar(asked).Worked();
+        if (afar != null)
         {
-            var t = Array.Find(city.types, k => k.name == kind) ?? throw new ArgumentException($"{kind}: one of {string.Join(", ", city.types.Select(k => k.name))}");
-            var plot = KitBlueprints.Has(kind) ? KitBlueprints.PlotFor(kind, 0, t.frontage, t.depth) : new Vector2(t.frontage, t.depth);
-            var r = KitBlueprints.Has(kind) ? KitBlueprints.Make(city.id, kind, plot.x, plot.y, 13, 0) : KitBuildings.Make(city, t, 13, 0);
+            Program.sheet = afar.sheet;
+            Console.WriteLine($"{city.id}: {afar.made.Count} painted from far off in {clock.ElapsedMilliseconds} ms, a picture of {AfarSheet.Wide} by {afar.sheet.High}");
+        }
+        return recipes.SelectMany((k, i) =>
+        {
+            var r = k.recipe;
             var corner = new Vector3(-r.frontage * 0.5f, 0f, -r.depth * 0.5f);
             var tile = new CityTile();
             tile.whole.Add(r, corner, Quaternion.identity);
-            if (!Array.Exists(kinds, k => k == "before"))
-            {
-                var clock = System.Diagnostics.Stopwatch.StartNew();
-                CityAfar.Seen(r, tile.plain, tile.block, corner, Quaternion.identity, false);
-                Console.WriteLine($"{kind}: {tile.plain.Triangles} and {tile.block.Triangles} triangles from afar, made in {clock.ElapsedMilliseconds} ms");
-            }
-            else
+            if (before)
             {
                 tile.plain.Add(r, corner, Quaternion.identity);
                 tile.block.AddBlock(r, corner, Quaternion.identity);
             }
-            return Levels(kind, r, tile.whole, tile.plain, tile.block, true);
+            else
+            {
+                afar.Plain(i, tile.plain, corner, Quaternion.identity, false);
+                afar.Lay(i, tile.block, corner, Quaternion.identity, false);
+                Console.WriteLine($"{k.kind}: {tile.plain.Triangles} and {tile.block.Triangles} triangles from afar");
+            }
+            foreach (var level in new[] { tile.whole, tile.plain, tile.block }) KitDoorDark.Lay(level, r, corner);
+            return Levels(k.kind.Replace(':', ' '), r, tile.whole, tile.plain, tile.block, true);
         }).ToList();
+    }
+
+    static List<Program.Thing> Street(bool before)
+    {
+        const int Houses = 20;
+        var kinds = new[] { "rib house", "rib house", "kelp hut", "rib house", "workshop" };
+        var laid = Enumerable.Range(0, Houses).Select(i =>
+        {
+            string kind = kinds[i % kinds.Length];
+            int seed = 100 + i * 37, form = i * 7 % KitBlueprints.Count;
+            var t = Array.Find(BoneKit.City.types, k => k.name == kind);
+            var plot = KitBlueprints.Has(kind) ? KitBlueprints.PlotFor(kind, form, t.frontage, t.depth) : new Vector2(t.frontage, t.depth);
+            return (recipe: KitBlueprints.Has(kind) ? KitBlueprints.Make(BoneKit.City.id, kind, plot.x, plot.y, seed, form) : KitBuildings.Make(BoneKit.City, t, seed), mirrored: i % 3 == 1);
+        }).ToList();
+        var asked = laid.ConvertAll(h => new CityAfar.Asked(h.recipe, true));
+        var afar = before ? null : new CityAfar(asked).Worked();
+        if (afar != null) Program.sheet = afar.sheet;
+        var tile = new CityTile();
+        float x = -laid.Sum(h => h.recipe.frontage + 1f) * 0.5f;
+        for (int i = 0; i < laid.Count; i++)
+        {
+            var (r, mirrored) = laid[i];
+            var corner = new Vector3(x, 0f, -r.depth * 0.5f);
+            x += r.frontage + 1f;
+            tile.whole.Add(r, corner, Quaternion.identity, mirrored);
+            if (before)
+            {
+                tile.plain.Add(r, corner, Quaternion.identity, mirrored);
+                tile.block.AddBlock(r, corner, Quaternion.identity, mirrored);
+            }
+            else
+            {
+                afar.Plain(i, tile.plain, corner, Quaternion.identity, mirrored);
+                afar.Lay(i, tile.block, corner, Quaternion.identity, mirrored);
+            }
+            foreach (var level in new[] { tile.whole, tile.plain, tile.block }) KitDoorDark.Lay(level, r, corner, mirrored);
+        }
+        return Levels("street", laid[0].recipe, tile.whole, tile.plain, tile.block, true).ToList();
     }
 
     sealed class CityTile

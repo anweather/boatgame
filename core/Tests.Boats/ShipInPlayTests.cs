@@ -130,6 +130,20 @@ public class ShipInPlayTests
     }
 
     [Test]
+    public void WhatHasNoPlacesOnItsPaintCloseToHasNoneFromAfarSoItsColourHolds()
+    {
+        int cloths = 0;
+        foreach (var l in laid.Values.Select(v => v.Value))
+            foreach (var near in l.parts.Where(p => !p.far && p.room < 0))
+                foreach (var far in l.parts.Where(p => p.far && p.name == near.name).SelectMany(p => p.skins))
+                {
+                    Assert.AreEqual(near.skins.Find(k => k.look == far.look).Painted, far.Painted, $"{near.name}: {far.look}");
+                    if (!far.Painted && KitPaintings.Seen(far.look).g < KitMesh.ColourOf(far.look).g - 0.05f) cloths++;
+                }
+        Assert.Greater(cloths, 0);
+    }
+
+    [Test]
     public void FromAfarSheIsTheSameShape()
     {
         var l = laid[ShipAge.LivedIn].Value;

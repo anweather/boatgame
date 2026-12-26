@@ -22,6 +22,7 @@ public static class Mathf
     public static float Lerp(float a, float b, float t) => Core.Lerp(a, b, t);
     public static float Max(float a, float b) => Core.Max(a, b);
     public static float Min(float a, float b) => Core.Min(a, b);
+    public static float Max(params float[] all) => Core.Max(all);
     public static float Pow(float v, float to) => Core.Pow(v, to);
     public static float Repeat(float v, float length) => Core.Repeat(v, length);
     public static float Sin(float v) => Core.Sin(v);

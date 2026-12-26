@@ -20,18 +20,18 @@ export function standsOf(things, wanted, lines) {
   things.forEach((thing, i) => {
     const [name, level] = thing.what.split('|');
     if (level !== 'whole') return;
-    const levels = { whole: i, plain: i + 1, block: i + 2 };
+    const levels = { whole: i, plain: i + 1, block: i + 2 }, seen = name === 'street' ? Sides.filter(([side]) => side === 'front') : Sides;
     const lo = [0, 1, 2].map((c) => Math.min(...[0, 1, 2].map((k) => things[i + k].lo[c]))), hi = [0, 1, 2].map((c) => Math.max(...[0, 1, 2].map((k) => things[i + k].hi[c])));
     const middle = lo.map((v, c) => (v + hi[c]) / 2), wide = Math.hypot(...hi.map((v, c) => v - lo[c])) * 1.04;
     for (const [far, line] of lines)
       for (const share of wanted) {
         const metres = line * share, size = Math.ceil(dotsAMetre(metres) * wide);
-        for (const [side, from, up] of Sides)
+        for (const [side, from, up] of seen)
           for (const [sun, turn] of Suns) {
             const flat = Math.cos(rad(up)) * metres, eye = [middle[0] + Math.sin(rad(from)) * flat, up ? middle[1] + Math.sin(rad(up)) * metres : EyeHigh, middle[2] + Math.cos(rad(from)) * flat];
             const way = [Math.sin(rad(from + 180 + turn)) * Math.cos(rad(SunHigh)), Math.sin(rad(SunHigh)), Math.cos(rad(from + 180 + turn)) * Math.cos(rad(SunHigh))];
             const view = { eye, at: middle, fov: (2 * Math.atan(size / 2 / (dotsAMetre(metres) * metres)) * 180) / Math.PI, width: size, height: size, near: 1 };
-            for (const level of ['whole', far]) stands.push({ building: name, level, far, line, metres, side, sunAt: sun, size, thing: levels[level], view, sun: way, name: `${name.replace(/ /g, '_')}-${far}-${level}-${metres}-${side}-${sun}` });
+            for (const level of name === 'street' && far === 'block' ? ['whole', 'plain', far] : ['whole', far]) stands.push({ building: name, level, far, line, metres, side, sunAt: sun, size, thing: levels[level], view, sun: way, name: `${name.replace(/ /g, '_')}-${far}-${level}-${metres}-${side}-${sun}` });
           }
       }
   });

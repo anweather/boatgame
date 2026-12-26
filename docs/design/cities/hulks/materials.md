@@ -1,7 +1,7 @@
 # The city of lashed hulks: its materials
 
 Describes: `CityMaterials.For` (the `afloat` branch) in `CityThemes.cs`, the kit's shared looks in `City/CityLooks.cs`
-(`WornPlank`, `Tarred`, `FreshPlank`, `Rope`, `SailLook`, `Cloth`, `Stone`) and `City/HulkKit.cs`. Seed 1's line from
+(`WornPlank`, `HullTar`, `FreshPlank`, `Rope`, `OldSail`, `Cloth`, `Stone`) and `City/HulkKit.cs`. Seed 1's line from
 the `city` tool: walls of grain barge, frames of worn plank, roofs of sailcloth, panels of tarred plank, footings of rope.
 
 ## Its materials
@@ -12,10 +12,10 @@ The only city with no city looks of its own: it builds from the kit's shared loo
 |---|---|---|---|
 | the hull of a wreck | its biome's `wrecks` (seed 1: grain barge) | tarred black | every house, shop and market: the wall |
 | worn plank | the kit's `WornPlank` | grey, salvaged | frames, deckhouses, the boardwalk spans |
-| tarred plank | the kit's `Tarred` | black | panels, roofs of the middling hulls, sign boards |
+| tarred plank | the kit's `HullTar` (the lashed town's black; `Tarred` is a red-brown) | black | panels, roofs of the middling hulls, sign boards |
 | fresh plank | the kit's `FreshPlank` | pale new wood | patches on old hulls, lantern hooks |
 | rope | the kit's `Rope` | hemp brown | the footings: every hull is lashed to its neighbours; mooring piles are wrapped in it |
-| sailcloth | the kit's `SailLook` | patched dun and grey | roofs: an awning over a deck; the market's sails; lantern panes (oiled) |
+| sailcloth | the kit's `OldSail` | patched dun and grey | roofs: an awning over a deck; the market's sails; lantern panes (oiled) |
 | cloth | the kit's `Cloth` | as woven | the berths' mattresses, bedding |
 | stone | the kit's `Stone` | grey | the galley stove's hearth only |
 

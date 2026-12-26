@@ -6,7 +6,6 @@ public sealed class CitySkyline
 {
     public const float From = 12000f, FadesOver = 2000f, LandmarkHigh = KitCityCost.LandmarkHigh, FootUnder = 2f, StoreyHigh = 3f, RoofRise = 0.275f, LightOver = 2f, FireOver = 1.5f, FireOut = 0.6f, WallsKept = 0.6f;
     public const int MostTriangles = KitCityCost.FarTrisBar, RoofTriangles = 2, CrossedTriangles = 4, RecipeSalt = 4611;
-    public static readonly Color WallOtherwise = new(0.8f, 0.76f, 0.68f), RoofOtherwise = new(0.45f, 0.36f, 0.24f);
     public const string InnLamp = "inn lamp", InnFire = "inn fire", LampPost = "lamp post";
 
     public readonly List<Vector3> vertices = new(), normals = new();
@@ -107,7 +106,7 @@ public sealed class CitySkyline
         if (looks.TryGetValue(type.name, out var known)) return known;
         var recipe = type.kit != null && type.kitCity != null ? KitBuildings.Make(type.kitCity, type.kit, type.width, type.depth, RecipeSalt) : null;
         Look look;
-        if (recipe == null || recipe.block.Count == 0) look = new Look(0f, ColourOf(plan, plan.materials?.wall, WallOtherwise), ColourOf(plan, plan.materials?.roof, RoofOtherwise));
+        if (recipe == null || recipe.block.Count == 0) look = new Look(0f, CityColours.Wall(plan), CityColours.Roof(plan));
         else
         {
             float high = 0f, lowest = float.MaxValue;
@@ -130,14 +129,6 @@ public sealed class CitySkyline
         }
         looks[type.name] = look;
         return look;
-    }
-
-    public static Color ColourOf(CityPlan plan, string entry, Color otherwise)
-    {
-        if (plan.theme == null || entry == null) return otherwise;
-        foreach (var l in CityLooks.All)
-            if (l.city == plan.theme.id && l.entry == entry) return l.Colour;
-        return otherwise;
     }
 
     List<Standing> Lay(List<Standing> standing)

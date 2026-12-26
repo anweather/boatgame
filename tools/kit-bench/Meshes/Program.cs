@@ -101,6 +101,19 @@ public static class Program
         return 0;
     }
 
+    static int Bare(string folder, IScene scene, KitMesh whole, Vector3 eye, Vector3 at, List<(Vector3 at, float size, string look, float much)> lamps, string said)
+    {
+        float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
+        Directory.CreateDirectory(folder);
+        var half = new Vector3(90f, 45f, 90f);
+        Write(folder, new List<Thing> { new() { what = "near", mesh = whole, door = "", bare = true } }, scene, new
+        {
+            eye = A(eye), at = A(at), water = 0f, lo = A(eye - half), hi = A(eye + half), canopies = Array.Empty<float[]>(), smokes = Array.Empty<float[]>(), rooms = Array.Empty<object>(), lamps = LampsOf(lamps), row = false, cut = false,
+        });
+        Console.WriteLine(said);
+        return 0;
+    }
+
     static object Said(WetWeather w) => new { ground = VillageWet.Ground(w) is var g ? new[] { g.x, g.y, g.z } : null, w.spots, w.soak, w.film, w.pool, w.steam, drying = w.Drying };
 
     static int Wetting(float[] fallen)
@@ -146,6 +159,8 @@ public static class Program
         var set = said.Where(v => v.Contains('=')).Select(v => v.Split('=', 2)).ToLookup(v => v[0], v => v[1]);
         if (SlipScene.Has(key)) return Slipped(folder, key, Point(set["eye"].First()), Point(set["at"].First()), set["time"].FirstOrDefault() is { } since ? Number(since) : null);
         if (ShipScene.Has(key)) return Shipped(folder, key, Point(set["eye"].First()), Point(set["at"].First()), set["hour"].FirstOrDefault() is { } clock ? Number(clock) : 12f, set["film"].FirstOrDefault()?.Split(',').Select(Number).ToArray() is { } many ? Enumerable.Range(0, (int)many[0]).Select(i => many[2] + i / many[1]).ToArray() : new[] { set["time"].FirstOrDefault() is { } when ? Number(when) : 0f });
+        if (key == CityWallsScene.Key && new CityWallsScene() is var walls) return Bare(folder, walls, walls.whole, walls.eye, walls.at, new(), "a city's wall in each substance, over its swatch");
+        if (CityStreetScene.Has(key) && new CityStreetScene(key) is var city) return Bare(folder, city, city.whole, city.eye, city.at, city.lamps, city.said);
         var newVillage = key.StartsWith(NewVillageScene.Prefix) ? NewVillageScene.Of(key) : null;
         if (newVillage == null && Handed(key) == null)
         {
@@ -404,9 +419,9 @@ public static class Program
                     continue;
                 }
                 bool plait = KitMesh.Outdoors(k.look) is CityLooks.Plait or CityLooks.OldPlait, missing = k.look == CityLooks.Missing;
-                bool flat = t.paletted && painted == null;
+                bool even = t.bare && !t.paletted && KitEven.Is(k), flat = t.paletted && painted == null;
                 if (flat) plait = false;
-                Skin(k.look, flat ? "none" : plait ? "plait" : missing ? "checker" : painted?.name ?? "", flat ? "Stone" : KitMesh.PaintOf(k.look), k.grain != null && KitPaintings.Of(k.look) == null ? KitPaintings.Seen(k.look) : painted?.Mean ?? KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
+                Skin(k.look, flat || even ? "none" : plait ? "plait" : missing ? "checker" : painted?.name ?? "", flat ? "Stone" : KitMesh.PaintOf(k.look), k.grain != null && KitPaintings.Of(k.look) == null ? KitPaintings.Seen(k.look) : painted?.Mean ?? KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
                     i => t.metred && !k.Painted ? new Vector2(k.vertices[i].x + k.vertices[i].z, k.vertices[i].y) : plait ? Metred(k.vertices[i], k.normals[i]) : missing ? Checked(k.vertices[i], k.normals[i]) : k.UvOf(i));
             }
             var straw = t.mesh.thatch;
@@ -444,7 +459,7 @@ public static class Program
                     foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.At(i).x, p.At(i).y }) vertices.Write(f);
                 foreach (int i in p.triangles) triangles.Write(i + vertexAt);
                 var stuff = Scene.StuffOf(p.look, scene is Scene { Sandy: true });
-                skins.Add(new { p.look, p.frame, stuff.porous, stuff.shine, painting = p.painted != null ? p.painted.name : p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = p.look.StartsWith("person") ? OnDefault | Roomed : OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
+                skins.Add(new { p.look, p.frame, stuff.porous, stuff.shine, painting = p.painted != null ? p.painted.name : p.paint == "" || p.even ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = p.look.StartsWith("person") ? OnDefault | Roomed : OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
                 vertexAt += p.vertices.Count;
                 indexAt += p.triangles.Count;
             }

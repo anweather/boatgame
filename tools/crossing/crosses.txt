@@ -333,6 +333,7 @@ IslandMaker/City/ChalkQuarter/ChalkShip.cs
 IslandMaker/City/ChalkQuarter/ChalkThings.cs
 IslandMaker/City/ChalkQuarter/ChalkTown.cs
 IslandMaker/City/ChalkQuarter/ChalkWays.cs
+IslandMaker/City/CityColours.cs
 IslandMaker/City/CityLookSources.cs
 IslandMaker/City/CityNight.cs
 IslandMaker/City/CityNightLights.cs
@@ -796,11 +797,15 @@ IslandMaker/Sites.cs
 IslandMaker/TrailsToViews.cs
 IslandMaker/Way.cs
 Kit/AboardPaint.cs
-Kit/AfarHouse.cs
+Kit/AfarFitted.cs
+Kit/AfarGleam.cs
 Kit/AfarLight.cs
 Kit/AfarPicture.cs
+Kit/AfarProfile.cs
 Kit/AfarShape.cs
 Kit/AfarSheet.cs
+Kit/AfarSides.cs
+Kit/AfarSketch.cs
 Kit/AfarTold.cs
 Kit/AfarView.cs
 Kit/AfarWhole.cs
@@ -822,6 +827,8 @@ Kit/IslandSprayPaint.cs
 Kit/IslandSprayPictures.cs
 Kit/KitAfar.cs
 Kit/KitCollapse.cs
+Kit/KitDoorDark.cs
+Kit/KitEven.cs
 Kit/KitGrain.cs
 Kit/KitGrown.cs
 Kit/KitHidden.cs
@@ -832,6 +839,7 @@ Kit/KitMesh.cs
 Kit/KitNoise.cs
 Kit/KitPaintings.cs
 Kit/KitParts.cs
+Kit/KitPrint.cs
 Kit/KitRecipe.cs
 Kit/KitRows.cs
 Kit/KitSheet.cs

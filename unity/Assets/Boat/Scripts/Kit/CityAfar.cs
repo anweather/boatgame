@@ -1,38 +1,172 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's building past its near line (#1766): plain, its own large parts, the round ones as slim as they look, each face toned by what the whole building shows there (a doorway dark, a round rib as pale as it is); and as a block, the simplest house of its outline (AfarHouse), or its box where its recipe says no block, as a stretch of wall whose neighbours must meet it, toned the same way. Both lie in one skin of tones (KitAfar.Look), so a tile's level is one draw.
-public static class CityAfar
+// A great city's buildings past their near line (#1766, #477), all worked out together off the main thread. Plain (Plain): a building's own large parts, the round ones as slim as they look, each face toned by what the whole building shows there. From far off (Lay): some sixty triangles that keep the building's own outline (AfarFitted), or its box where its recipe says no block, as a stretch of wall whose neighbours must meet it, painted from the whole building, its doorways dark (AfarSketch). The city wears one picture (sheet), and houses of one kind, form, size and age share their shape and their part of it, each let down to its own foot, so a tile is still one draw. What was worked out (Worked) is kept in a file and read the next time the same city, by its print, is laid (CityAfarKept).
+public sealed class CityAfar
 {
-    const int CheapTo = 12;
+    const float WallDots = 1f, FootHigh = 0.05f, DoorOut = 0.1f, FacesFront = 0.3f;
+    const int Doors = 2;
 
-    static AfarShape Block(KitRecipe r, AfarWhole whole)
+    public readonly struct Asked
     {
-        if (r.block.Count == 0)
-        {
-            var box = new AfarShape();
-            box.Upright(whole.lo, whole.hi);
-            return box;
-        }
-        int now = 0;
-        foreach (var s in r.block) now += s.tris;
-        return AfarHouse.Fitted(whole, now <= CheapTo);
+        public readonly KitRecipe recipe;
+        public readonly bool shared;
+
+        public Asked(KitRecipe recipe, bool shared) => (this.recipe, this.shared) = (recipe, shared);
     }
 
-    public static void Seen(KitRecipe r, KitMesh plain, KitMesh block, Vector3 corner, Quaternion turn, bool mirrored)
+    internal sealed class Form
+    {
+        public KitRecipe recipe;
+        public AfarShape shape;
+    }
+
+    public sealed class Made
+    {
+        public KitMesh.Skin skin;
+        public float foot;
+        internal KitRecipe recipe;
+        internal Form form;
+        internal readonly AfarSheet sheet = new();
+    }
+
+    public readonly AfarSheet sheet = new();
+    public readonly List<Made> made = new();
+    public readonly int[] madeOf;
+    public readonly KitAfar.Toning[][] tones;
+    public readonly long print;
+    readonly long[] prints;
+    readonly IReadOnlyList<Asked> all;
+
+    public CityAfar(IReadOnlyList<Asked> all)
+    {
+        this.all = all;
+        madeOf = new int[all.Count];
+        tones = new KitAfar.Toning[all.Count][];
+        prints = new long[all.Count];
+        LowWork.For(0, all.Count, i => prints[i] = KitPrint.Of(all[i].recipe));
+        print = all.Count;
+        for (int i = 0; i < all.Count; i++) print = KitPrint.With(print, all[i].shared ? ~prints[i] : prints[i]);
+    }
+
+    public CityAfar Worked()
+    {
+        var known = new Dictionary<string, int>();
+        var forms = new Dictionary<string, Form>();
+        var shapes = new List<Form>();
+        for (int i = 0; i < all.Count; i++)
+        {
+            var r = all[i].recipe;
+            string kind = $"{r.city}|{r.type}|{Mathf.RoundToInt(r.frontage * 100f)}|{Mathf.RoundToInt(r.depth * 100f)}|";
+            string form = kind + (all[i].shared ? $"{r.variant.tall}{r.variant.extra}" : $"={prints[i]}"), key = all[i].shared ? $"{form}{r.variant.door}{r.variant.age}" : form;
+            if (!known.TryGetValue(key, out madeOf[i]))
+            {
+                if (!forms.TryGetValue(form, out var f)) shapes.Add(forms[form] = f = new Form { recipe = r });
+                known[key] = madeOf[i] = made.Count;
+                made.Add(new Made { recipe = r, form = f });
+            }
+            else if (Lowest(r) > Lowest(made[madeOf[i]].recipe)) made[madeOf[i]].recipe = r;
+        }
+        LowWork.For(0, shapes.Count, i => Shape(shapes[i]));
+        LowWork.For(0, made.Count, i => Paint(made[i]));
+        LowWork.For(0, all.Count, i => tones[i] = KitAfar.Tonings(Whole(all[i].recipe), Parts(all[i].recipe)));
+        foreach (var m in made) sheet.Take(m.sheet);
+        sheet.Pack();
+        return this;
+    }
+
+    static float Lowest(KitRecipe r)
+    {
+        float low = float.MaxValue;
+        foreach (var s in r.near)
+        {
+            s.Bounds(out var lo, out _);
+            low = Mathf.Min(low, lo.y);
+        }
+        return low;
+    }
+
+    public static AfarWhole Whole(KitRecipe r)
     {
         var open = new KitMesh { leavesApart = true };
         open.Add(r, Vector3.zero, Quaternion.identity);
-        var whole = new AfarWhole(open);
+        KitDoorDark.Lay(open, r, Vector3.zero);
+        return new AfarWhole(open);
+    }
+
+    static AfarShape Parts(KitRecipe r)
+    {
         var parts = new KitMesh { plain = true, plainBones = true, leavesWithin = true, leavesApart = true, slim = true };
         parts.Add(r, Vector3.zero, Quaternion.identity);
-        Lay(plain, KitAfar.Toned(whole, AfarShape.Of(parts)));
-        Lay(block, KitAfar.Toned(whole, Block(r, whole), true));
+        return AfarShape.Of(parts);
+    }
 
-        void Lay(KitMesh into, KitMesh.Skin skin)
+    static void Shape(Form f)
+    {
+        var whole = Whole(f.recipe);
+        if (f.recipe.block.Count > 0)
         {
-            Vector3 Point(Vector3 p) => corner + turn * (mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p);
-            Vector3 Way(Vector3 n) => turn * (mirrored ? new Vector3(-n.x, n.y, n.z) : n);
-            into.Of(KitAfar.Look).Lay(skin, Point, Way, mirrored);
+            f.shape = AfarFitted.Of(f.recipe, whole, AfarFitted.Most - 2 * Doorways(f.recipe).Count);
+            return;
         }
+        f.shape = new AfarShape(WallDots);
+        f.shape.Upright(whole.lo, whole.hi);
+    }
+
+    static List<(Vector3 lo, Vector3 hi)> Doorways(KitRecipe r)
+    {
+        var doors = new List<(Vector3 lo, Vector3 hi)>();
+        foreach (var (_, lo, hi) in KitDoorDark.Of(r))
+            if (doors.Count < Doors) doors.Add((lo, hi));
+        return doors;
+    }
+
+    static void Darkened(AfarShape shape, AfarWhole whole, Vector3 lo, Vector3 hi)
+    {
+        float front = lo.z;
+        foreach (var face in shape.faces)
+        {
+            if (face.Way.z > -FacesFront) continue;
+            Vector3 from = face.at[0], to = face.at[0];
+            foreach (var p in face.at) (from, to) = (Vector3.Min(from, p), Vector3.Max(to, p));
+            if (from.x < hi.x && to.x > lo.x && from.y < hi.y && to.y > lo.y) front = Mathf.Min(front, from.z);
+        }
+        front = Mathf.Max(front - DoorOut, whole.lo.z - DoorOut);
+        shape.Dark(new Vector3(lo.x, lo.y, front), new Vector3(lo.x, hi.y, front), new Vector3(hi.x, hi.y, front), new Vector3(hi.x, lo.y, front));
+    }
+
+    static void Paint(Made m)
+    {
+        var whole = Whole(m.recipe);
+        m.foot = whole.lo.y;
+        var shape = m.form.shape.Moved(Quaternion.identity, Vector3.zero);
+        if (m.recipe.block.Count > 0)
+            foreach (var (lo, hi) in Doorways(m.recipe)) Darkened(shape, whole, lo, hi);
+        m.skin = AfarSketch.Of(whole, shape, m.sheet, m.recipe.block.Count == 0);
+    }
+
+    static void Lay(KitMesh.Skin into, KitMesh.Skin skin, KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored, Func<Vector3, Vector3> own)
+    {
+        Vector3 Point(Vector3 p)
+        {
+            p = own(p);
+            return corner + turn * (mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p);
+        }
+        Vector3 Way(Vector3 n) => turn * (mirrored ? new Vector3(-n.x, n.y, n.z) : n);
+        into.Lay(skin, Point, Way, mirrored);
+    }
+
+    public void Plain(int which, KitMesh into, Vector3 corner, Quaternion turn, bool mirrored)
+    {
+        var r = all[which].recipe;
+        Lay(into.Of(KitAfar.Look), KitAfar.Toned(Parts(r), tones[which]), r, corner, turn, mirrored, p => p);
+    }
+
+    public void Lay(int which, KitMesh into, Vector3 corner, Quaternion turn, bool mirrored)
+    {
+        var (r, m) = (all[which].recipe, made[madeOf[which]]);
+        float foot = Mathf.Min(m.foot, Lowest(r));
+        Lay(into.Of(AfarSheet.Look), m.skin, r, corner, turn, mirrored, p => p.y < m.foot + FootHigh ? new Vector3(p.x, foot, p.z) : p);
     }
 }

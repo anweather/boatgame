@@ -416,6 +416,7 @@ public static class CityLooks
         L("chalk", "oak", "downs", Pl, "oak", "FreshPlank", Oak).Grained(GrainPaint.Timber),
         L("chalk", "ash", "downs", Pl, "ash", "Pole", Ash, T(0.9090909, 0.9545454, 1)).Grained(GrainPaint.Timber),
         L("chalk", "straw", "downs", Gr, "wheat", "Thatch", null, T(1.0810811, 1.0967742, 0.9444444)).Grained(GrainPaint.Straw),
+        L("chalk", "roofstraw", "downs", Md, "weathered wheat thatch", "Thatch", null, T(0.9324, 0.9435, 0.8111)).Grained(GrainPaint.Straw),
         L("chalk", "wool", "downs", Gd, "wool", "Cloth", Wool),
         L("chalk", "hedge", "downs", Gr, "meadow", "Thatch", null, T(0.54054054, 0.9354838, 0.6111111)),
         L("chalk", "greens", "downs", Gr, "green crop", "Thatch", null, T(0.4864865, 0.8709678, 0.55555554)),

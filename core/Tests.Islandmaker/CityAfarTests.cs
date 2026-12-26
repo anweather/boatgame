@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-// A great city's buildings past their near line (#1766): every kind of the bone city plain at no more triangles than its large parts have, and as a block of ten or fourteen that stands in the building's own room, whichever way it is laid, mirrored too.
+// A great city's buildings past their near line (#1766, #477): every kind of the bone city plain at no more triangles than its large parts have, and from far off some sixty that stand in the building's own room, whichever way it is laid; the common houses keep their outline; houses alike share what they wear and each stands on its own foot; and a city read back from its file is the city that was worked out.
 public class CityAfarTests
 {
     static KitMesh Parts(KitRecipe r)
@@ -12,40 +15,149 @@ public class CityAfarTests
         return m;
     }
 
+    static readonly KitCity bone = KitBuildings.City("bone");
+
+    static KitRecipe House(string kind, int form, int seed = 13)
+    {
+        var t = Array.Find(bone.types, k => k.name == kind);
+        var plot = KitBlueprints.PlotFor(kind, form, t.frontage, t.depth);
+        return KitBlueprints.Make(bone.id, kind, plot.x, plot.y, seed, form);
+    }
+
+    static KitMesh Laid(CityAfar city, int which, bool mirrored = false)
+    {
+        var m = new KitMesh();
+        city.Lay(which, m, Vector3.zero, Quaternion.identity, mirrored);
+        return m;
+    }
+
     [Test]
     public void EveryKindKeepsItsPriceAndItsRoom()
     {
-        var city = KitBuildings.City("bone");
-        foreach (var t in city.types)
+        var recipes = bone.types.Select(t => KitBuildings.Make(bone, t, 13, 0)).ToList();
+        var city = new CityAfar(recipes.ConvertAll(r => new CityAfar.Asked(r, false))).Worked();
+        for (int i = 0; i < recipes.Count; i++)
         {
-            var r = KitBuildings.Make(city, t, 13, 0);
-            KitMesh plain = new(), block = new();
-            CityAfar.Seen(r, plain, block, Vector3.zero, Quaternion.identity, false);
-            Assert.That(plain.Triangles, Is.LessThanOrEqualTo(Parts(r).Triangles), t.name);
-            Assert.That(block.Triangles, Is.InRange(5, 14), t.name);
-            var whole = new AfarWhole(KitMesh.Of(r));
-            foreach (var p in block.skins[0].vertices)
-                for (int c = 0; c < 3; c++) Assert.That(p[c], Is.InRange(whole.lo[c] - 0.6f, whole.hi[c] + 0.6f), t.name);
+            string name = recipes[i].type;
+            var plain = new KitMesh();
+            city.Plain(i, plain, Vector3.zero, Quaternion.identity, false);
+            Assert.That(plain.Triangles, Is.LessThanOrEqualTo(Parts(recipes[i]).Triangles), name);
+            var far = Laid(city, i);
+            Assert.That(far.Triangles, Is.InRange(5, AfarFitted.Most), name);
+            var whole = CityAfar.Whole(recipes[i]);
+            foreach (var p in far.skins[0].vertices)
+                for (int c = 0; c < 3; c++) Assert.That(p[c], Is.InRange(whole.lo[c] - 0.6f, whole.hi[c] + 0.6f), name);
+            foreach (var uv in far.skins[0].uvs) Assert.That(uv.x is > 0f and < 1f && uv.y is > 0f and < 1f, name);
         }
+    }
+
+    [TestCase("rib house", 0, 0.95f)]
+    [TestCase("rib house", 2, 0.85f)]
+    [TestCase("rib house", 3, 0.86f)]
+    [TestCase("kelp hut", 0, 0.86f)]
+    public void ACommonHouseKeepsItsOutline(string kind, int form, float least)
+    {
+        var r = House(kind, form);
+        var whole = CityAfar.Whole(r);
+        var far = new AfarSolid(AfarFitted.Of(r, whole));
+        foreach (float round in new[] { 0f, 90f })
+        {
+            var toward = AfarLight.Way(round, 1f);
+            int[] a = new AfarView(toward, whole.lo, whole.hi, 100).Draw(whole.solid).hit, b = new AfarView(toward, whole.lo, whole.hi, 100).Draw(far).hit;
+            float both = a.Where((t, i) => t >= 0 && b[i] >= 0).Count(), either = a.Where((t, i) => t >= 0 || b[i] >= 0).Count();
+            Assert.That(both / either, Is.GreaterThan(least), $"from {round}");
+        }
+    }
+
+    [Test]
+    public void HousesAlikeShareWhatTheyWearAndStandOnTheirOwnFeet()
+    {
+        KitRecipe one = House("rib house", 0), low = House("rib house", 0);
+        low.near.Add(new KitSolid(SolidShape.Box, CityLooks.Opening, 0, new Vector3(2f, -1f, 2f), new Vector3(0.3f, 2f, 0.3f), Quaternion.identity, 12));
+        var city = new CityAfar(new[] { new CityAfar.Asked(one, true), new CityAfar.Asked(low, true), new CityAfar.Asked(House("rib house", 1), true) }).Worked();
+        Assert.That(city.made.Count, Is.EqualTo(2));
+        KitMesh.Skin a = Laid(city, 0).skins[0], b = Laid(city, 1).skins[0];
+        Assert.That(b.uvs, Is.EqualTo(a.uvs));
+        Assert.That(b.vertices.Min(v => v.y), Is.EqualTo(-2f).Within(0.01f));
+        Assert.That(a.vertices.Min(v => v.y), Is.GreaterThan(-1f));
     }
 
     [Test]
     public void AMirroredHouseFacesOutwardStill()
     {
-        var city = KitBuildings.City("bone");
-        var r = KitBuildings.Make(city, Array.Find(city.types, t => t.name == "rib house"), 13, 0);
+        var city = new CityAfar(new[] { new CityAfar.Asked(House("rib house", 0), true) }).Worked();
         foreach (bool mirrored in new[] { false, true })
         {
-            KitMesh plain = new(), block = new();
-            CityAfar.Seen(r, plain, block, Vector3.zero, Quaternion.identity, mirrored);
-            var k = block.skins[0];
+            var k = Laid(city, 0, mirrored).skins[0];
             var middle = Vector3.zero;
             foreach (var v in k.vertices) middle += v / k.vertices.Count;
+            int outward = 0;
             for (int i = 0; i < k.triangles.Count; i += 3)
             {
                 Vector3 a = k.vertices[k.triangles[i]], b = k.vertices[k.triangles[i + 1]], c = k.vertices[k.triangles[i + 2]];
-                Assert.That(Vector3.Dot(Vector3.Cross(b - a, c - a), a - middle), Is.GreaterThan(0f));
+                if (Vector3.Dot(Vector3.Cross(b - a, c - a), (a + b + c) / 3f - middle) > 0f) outward++;
             }
+            Assert.That(outward, Is.GreaterThan(k.triangles.Count / 3 * 0.85f), mirrored ? "mirrored" : "as it is");
         }
+    }
+
+    [Test]
+    public void EveryHouseHasItsOwnDoorwayDark()
+    {
+        var recipes = Enumerable.Range(0, 12).Select(seed => House("rib house", 0, 100 + seed)).ToList();
+        Assert.That(recipes.Select(r => r.variant.door).Distinct().Count(), Is.GreaterThan(1));
+        var city = new CityAfar(recipes.ConvertAll(r => new CityAfar.Asked(r, true))).Worked();
+        for (int i = 0; i < recipes.Count; i++)
+        {
+            var k = Laid(city, i).skins[0];
+            var dark = Enumerable.Range(0, k.vertices.Count).Where(v => k.normals[v] == Vector3.down).Select(v => k.vertices[v].x).ToList();
+            var door = KitDoorDark.Of(recipes[i]).First();
+            Assert.That(dark.Min(), Is.EqualTo(door.lo.x).Within(0.35f));
+            Assert.That(dark.Max(), Is.EqualTo(door.hi.x).Within(0.35f));
+        }
+    }
+
+    [Test]
+    public void ACityReadBackIsTheCityWorkedOut()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "city-afar-" + Guid.NewGuid().ToString("N"));
+        var asked = new List<CityAfar.Asked> { new(House("kelp hut", 0), true), new(KitBuildings.Make(bone, Array.Find(bone.types, t => t.name == "workshop"), 13, 0), false) };
+        try
+        {
+            CityAfar made = CityAfarKept.Laid(asked, folder), read = new(asked);
+            Assert.That(CityAfarKept.Read(folder, read), Is.True);
+            Assert.That(read.sheet.Pixels, Is.EqualTo(made.sheet.Pixels));
+            for (int i = 0; i < asked.Count; i++)
+            {
+                Assert.That(Laid(read, i).skins[0].vertices, Is.EqualTo(Laid(made, i).skins[0].vertices));
+                Assert.That(read.tones[i], Is.EqualTo(made.tones[i]));
+            }
+            string path = Directory.GetFiles(folder).Single();
+            File.WriteAllBytes(path, File.ReadAllBytes(path).Take(5000).ToArray());
+            Assert.That(CityAfarKept.Read(folder, new CityAfar(asked)), Is.False);
+            asked.RemoveAt(1);
+            Assert.That(CityAfarKept.Read(folder, new CityAfar(asked)), Is.False);
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    [Test]
+    public void ADoorwaysDarkStandsInTheDoorway()
+    {
+        var r = House("rib house", 0);
+        var dark = KitDoorDark.Of(r).ToList();
+        Assert.That(dark.Count, Is.EqualTo(r.Doorways));
+        foreach (var (_, lo, hi) in dark)
+        {
+            Assert.That(hi.x - lo.x, Is.InRange(0.5f, 2.5f));
+            Assert.That(hi.y - lo.y, Is.InRange(1f, 3f));
+        }
+        var m = new KitMesh();
+        KitDoorDark.Lay(m, r, Vector3.zero);
+        var k = m.skins[0];
+        Assert.That(Vector3.Cross(k.vertices[k.triangles[1]] - k.vertices[k.triangles[0]], k.vertices[k.triangles[2]] - k.vertices[k.triangles[0]]).z, Is.LessThan(0f));
     }
 }

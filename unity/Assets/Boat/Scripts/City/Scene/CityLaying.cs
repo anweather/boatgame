@@ -13,6 +13,7 @@ public sealed class CityLaying
     readonly System.Func<Vector2, float> ground;
     readonly Material letters;
     Transform houses, all, solid, signs, street;
+    Material afar;
 
     public string Waterfront { get; private set; } = "";
 
@@ -57,6 +58,7 @@ public sealed class CityLaying
             signs = CityHouses.SignsRoot(root);
             street = CityHouses.Child(root, "Street furniture");
         }, "the houses' roots and the plain houses");
+        jobs.First(CityScene.LayBuildings, () => afar = AfarWorn.On(all, sums.houses.afar.sheet), "the houses' picture from far off");
     }
 
     void Tile(CityHouses.HouseTile t)
@@ -69,7 +71,7 @@ public sealed class CityLaying
         {
             tile = CityHouses.Child(all, "Tile");
             wholeRoot = KitDrawn.Root(tile, CityHouses.WholeLevel);
-            block = CityHouses.One(KitDrawn.Paletted(tile, CityHouses.BlockLevel, t.block));
+            block = CityHouses.One(AfarWorn.Drawn(tile, CityHouses.BlockLevel, t.block.Of(AfarSheet.Look), afar));
             CityHouses.Lods(tile, null, null, block);
         }, "a tile's block shape");
         jobs.Add(0, t.at, CityScene.LayBuildings, () =>
@@ -83,7 +85,7 @@ public sealed class CityLaying
             bool last = s == wholeSkins.Count - 1;
             jobs.Add(1, t.at, CityScene.LayBuildings, () =>
             {
-                var r = KitDrawn.Skin(wholeRoot, CityHouses.WholeLevel, skin, false, homely: false);
+                var r = KitDrawn.Skin(wholeRoot, CityHouses.WholeLevel, skin, false, homely: false, even: true);
                 r.enabled = false;
                 whole.Add(r);
                 if (!last) return;
@@ -100,7 +102,7 @@ public sealed class CityLaying
             var open = KitDrawn.Root(all, "Open buildings, solid");
             foreach (var skin in t.walkedInto.skins)
             {
-                var r = KitDrawn.Skin(open, "Open buildings, solid", skin, false, homely: false);
+                var r = KitDrawn.Skin(open, "Open buildings, solid", skin, false, homely: false, even: true);
                 if (r == null) continue;
                 r.enabled = false;
                 var mesh = r.GetComponent<MeshFilter>().sharedMesh;

@@ -3,7 +3,7 @@ using UnityEngine;
 // What the chalk city's buildings share: its looks and the measures of a flint wall.
 public static class ChalkCityParts
 {
-    public const string Flint = "chalk.flint", Chalk = "chalk.chalk", Sarsen = "chalk.sarsen", Oak = "chalk.oak", Ash = "chalk.ash", Straw = "chalk.straw", Wool = "chalk.wool";
+    public const string Flint = "chalk.flint", Chalk = "chalk.chalk", Sarsen = "chalk.sarsen", Oak = "chalk.oak", Ash = "chalk.ash", Straw = "chalk.straw", RoofStraw = "chalk.roofstraw", Wool = "chalk.wool";
     public const float Plinth = 0.5f, Thick = KitBuildings.WallThick, Inset = 0.3f;
 
     public static void Slope(KitRecipe r, string look, float x0, float x1, float y0, float z0, float y1, float z1)

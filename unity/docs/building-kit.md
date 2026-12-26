@@ -369,9 +369,18 @@ light under twelve suns (`AfarTold`, `AfarLight`: the kit shader's own sums; no 
 picture (`AfarSheet`, `KitDrawn.Afar`), `Toned` gives each face a tone of one table (`Tones`), which is also the palette of `KitDrawn.Paletted`.
 
 - **The home village** (`HomeAfar`, from `HomeVillageShapes`): plain and block are one mesh, on one picture. A new kind of house there needs its shape in `HomeAfar`.
-- **A city** (`CityAfar`, from `CityHouses.TilesOf`): plain is the building's large parts, toned; the block the simplest house of its outline (`AfarHouse`).
-- **Prove a change** with `node tools/kit-bench/levels.mjs home|bone <folder>` (its table and sheets), and what it was before with `home-before`, `bone-before`.
-  What was found: `docs/research/looks/far-houses-as-near/README.md`.
+- **A city** (`CityAfar`, all of it worked out on workers in `CityHouses.TilesOf`, #477). To 600 m its buildings' large parts, each face one tone, the round
+  ones' corners shaded as round (`AfarTold.Rounded`). Past 600 m at most 66 triangles a building, whatever its kind, with nothing said in the recipe:
+  - `AfarFitted` makes many pieces (shells of all of it, of one look or of a slice, `AfarProfile`; its own posts and slabs) and takes the few that keep its outline
+    best from all round. Each doorway is a dark plate of its own (`KitDoorDark`, the very squares `CityDoorwaysDark` lays), for a painted one blurs.
+  - `AfarSketch` paints it, `AfarSides` bends each side's facings so that every side as a whole answers the sun as the building does, never far from what stands there.
+  - Houses of one kind, form, size, door and age share shape and picture, each let down to its own foot. One picture a city, one draw a tile (`AfarWorn`).
+  - `CityAfarKept` keeps a city once worked out in `IslandCache/paintings/<the code's print>/cities/` (3 MB for the largest, the last twelve); `-no-island-cache` keeps none.
+- **A city's near walls have no places on their paint's picture**, so they are drawn with none, in the look's own colour (`KitEven`, `EvenDrawn`, #480); the plain houses' walls and roofs too
+  (`CityHouses.Painted`). Drawn with the picture, its first dot stood for all of it: half a mat's colour, a thirtieth of tarred wood's. `node tools/kit-bench/scenes.mjs
+  docs/research/looks/city-walls-true-colours/views.json <folder>` pictures each substance over its swatch and three streets of each city.
+- **Prove a change** with `node tools/kit-bench/levels.mjs home|bone <folder>` (its table and sheets; `bone=all`, `bone=rib house:2` a form, `bone=street` twenty houses at the lines), and what it was before with `home-before`, `bone-before`.
+  What was found: `docs/research/looks/far-houses-as-near/README.md`, `docs/research/looks/far-city-houses/README.md`.
 
 ## Thinned: any recipe made light (plain C# in the core)
 
@@ -410,6 +419,9 @@ Made for the lashed ships' hulls (`docs/design/studies/city-from-ground/quarters
 - **`like`**: the painting is evened to another look's colour, as that look is really drawn (`KitPaintings.Seen`). A kit skin carries no place on its
   texture, so a plank look shows its texture's one corner texel: fresh boards at 0.36 of their look's colour, worn at 0.54, tar near black.
   Paint a thing to what is seen, not to `ColourOf`, or it comes out up to three times too bright.
+- **A great city's plain walls and roofs** take their colour from `CityColours` (near, and in the skyline): its kit's look by the material's name, else its island's stone or plant, else
+  the shared looks, else a wreck's tarred hull; a name found nowhere is a stand-in's and is logged (`Fallen`).
+- **A far level drawn from the palette** whose near one has no places on its paint: `KitDrawn.Paletted(..., asSeen: true)`, and no `uvs` on the far skin, or it brightens at the line (the made ship's cloths did).
 - **A curved wall** starts its painting where its door is and does not weld its two ends; rows laid one on another share one start (`CapGrowth.Stones`), else
   a thinned face takes one corner from each and smears. What runs out from a middle (gills) is painted as a disc and laid flat from below.
   `PaintedTownsTests.ThinnedAPaintingLaidByTheMetreStaysInMetres` measures it.

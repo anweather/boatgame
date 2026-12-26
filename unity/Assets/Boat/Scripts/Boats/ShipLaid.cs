@@ -79,6 +79,7 @@ public sealed class ShipLaid
         foreach (var k in near.skins)
         {
             var l = ShipLight.Of(k);
+            if (!k.Painted) l.uvs.Clear();
             if (l.triangles.Count > 0) light.skins.Add(l);
         }
         parts.Add(near);

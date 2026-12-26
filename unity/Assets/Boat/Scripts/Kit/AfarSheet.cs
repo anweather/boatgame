@@ -43,6 +43,17 @@ public sealed class AfarSheet
             for (int row = 0; row < c.high; row++) Array.Copy(c.dots, row * c.wide, pixels, (at[i].y + row) * Wide + at[i].x, c.wide);
             for (int v = c.from; v < c.to; v++) c.skin.uvs[v] = new Vector2((c.skin.uvs[v].x + at[i].x) / Wide, (c.skin.uvs[v].y + at[i].y) / High);
         }
+        Mipped(pixels);
+    }
+
+    public void Read(int high, Color32[] pixels)
+    {
+        High = high;
+        Mipped(pixels);
+    }
+
+    void Mipped(Color32[] pixels)
+    {
         var mips = new List<Color32[]> { pixels };
         for (int wide = Wide, high = High; wide > 1 || high > 1;)
         {

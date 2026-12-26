@@ -121,7 +121,7 @@ public static class ChalkCityPieces
         KitParts.Panel(r, Oak, new Vector3(0.05f, 0f, 0.6f), new Vector3(0.15f, high, 2.3f));
         KitParts.Panel(r, Oak, new Vector3(2.85f, 0f, 0.6f), new Vector3(2.95f, high, 2.3f));
         KitParts.Beam(r, Oak, new Vector3(0.05f, high - 0.08f, 0.1f), new Vector3(2.95f, high - 0.08f, 0.1f), 0.14f, false);
-        KitParts.Pitch(r, Straw, new Vector3(1.5f, high, 1.25f), 3f, 2.5f, 0.8f, false);
+        KitParts.Pitch(r, RoofStraw, new Vector3(1.5f, high, 1.25f), 3f, 2.5f, 0.8f, false);
         r.Block(SolidShape.Box, Oak, new Vector3(0.05f, 0f, 0.1f), new Vector3(2.95f, high, 2.4f));
     }
 
@@ -266,7 +266,7 @@ public static class ChalkCityPieces
         foreach (float x in new[] { 0.06f, 0.74f })
             KitParts.Post(r, Oak, new Vector3(x, 0f, 0.3f), 1.75f, 0.09f);
         KitParts.Beam(r, Oak, new Vector3(0.02f, 1.7f, 0.3f), new Vector3(0.78f, 1.7f, 0.3f), 0.1f, false);
-        KitParts.Pitch(r, Straw, new Vector3(0.4f, 1.74f, 0.3f), 0.78f, 0.58f, 0.3f, false);
+        KitParts.Pitch(r, RoofStraw, new Vector3(0.4f, 1.74f, 0.3f), 0.78f, 0.58f, 0.3f, false);
     }
 
     public static void SarsenBench(KitRecipe r)

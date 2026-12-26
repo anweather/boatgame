@@ -4,10 +4,13 @@ using UnityEngine;
 // The light a building is judged in when its shape from afar is painted (#1766): the sun from many ways, and the sky, and what the kit's shader makes of them on a facing (Light) and as a gleam toward an eye (Gloss).
 public static class AfarLight
 {
+    public const int Few = 12;
     public const float Matt = 0.96f;
     static readonly Vector3 Sun = new(1.6f, 1.46f, 1.2f), Over = new(0.342f, 0.448f, 0.604f), Beside = new(0.263f, 0.274f, 0.263f), Under = new(0.1f, 0.09f, 0.073f);
 
-    static readonly (float up, int around)[] sunFrom = { (22f, 5), (45f, 5), (70f, 2) };
+    public static readonly Vector3 Sheen = new Vector3(0.263f, 0.274f, 0.263f) * ((1f - Matt) * 0.5f);
+
+    static readonly (float up, int around, float turned)[] sunFrom = { (22f, 5, 0.5f), (45f, 5, 0.5f), (70f, 2, 0.5f), (33f, 8, 0f) };
     static readonly Vector3[] suns = Made();
 
     public static int Suns => suns.Length;
@@ -15,8 +18,8 @@ public static class AfarLight
     static Vector3[] Made()
     {
         var all = new List<Vector3>();
-        foreach (var (up, count) in sunFrom)
-            for (int k = 0; k < count; k++) all.Add(Way(360f * (k + 0.5f) / count, up));
+        foreach (var (up, count, turned) in sunFrom)
+            for (int k = 0; k < count; k++) all.Add(Way(360f * (k + turned) / count, up));
         return all.ToArray();
     }
 

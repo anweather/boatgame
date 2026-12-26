@@ -17,7 +17,7 @@ What it can and cannot judge, held against Unity: `docs/research/kit-bench/READM
 | `bench.mjs beside <ours.png> <kept picture> <out.png> [--part l,t,r,b] [--kept-part l,t,r,b]` | a kept picture, ours, and ours half laid over it |
 | `dotnet run --project tools/kit-bench/Bodies -- <out.png> <pixels> <columns> "<kind> field=number ...\|from,high,metres" ...` | the animals' bodies alone, any pose from any side, in a second, no driver |
 | `raft.mjs <views.json> <folder> [names] [--fine 1]` | the crew's raft on her sea |
-| `levels.mjs <home \| bone \| city=kind,kind> <folder> [--line] [--only "round house 0,..."]` | how alike a building's levels are whole, plain and block at their lines, half and twice as far: outline, each side's colour, a sheet a building (`levels.py`; `home-before`, `bone-before` as they were; `levels.py <now> --beside <before> <out.png> 2` lays all three side by side) |
+| `levels.mjs <home \| bone \| city=kind,kind:form \| city=all \| bone=street> <folder> [--line] [--only "round house 0,..."]` | how alike a building's levels are whole, plain and block at their lines, half and twice as far: outline, each side's colour, a sheet a building (`levels.py`; `home-before`, `bone-before` as they were; `levels.py <now> --beside <before> <out.png> 2` lays all three side by side) |
 | `kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` | one kind's pictures on one sheet for the user |
 | `painted_sheet.py <views.json> <out folder> "<title>=<folder>" ... [--pair <view>-<light>]` | a view on one sheet, before beside after, a row a light; with `--pair` two folders' picture of one light at full size |
 | `places_sheet.py <views.json> <folder of its pictures> <out.jpg>` | a list's pictures with their titles on one sheet: every place's |
@@ -141,6 +141,7 @@ Nothing shared may name a place: `PlaceListTests` reads the grounds, the kinds a
 | the chalk city's harbour | `city-from-ground/quarters/chalk/views.json` |
 | the salt city | `city-from-ground/quarters/salt/views.json` |
 | the bone city | `city-from-ground/quarters/bone/views.json` |
+| three streets of any great city as the game lays it (`city-<theme>-<1 to 3>`, `-home` after it for its home ground), and a wall of each substance over its swatch (`city-walls`): both choose their own eye | `../../research/looks/city-walls-true-colours/views.json` |
 | the ordinary islands' farmsteads, hamlets and villages | `island-homes/views.json`, written by `islands homes-laid views`; `BENCH_CAST=<folder of .cast files>` gives their people their clothes |
 | the crew's ship | `ship-made/views.json` (keys `ship-...`: `Meshes/ShipScene.cs`) |
 | the village's people aboard the ship | `everybody-aboard/views.json` (a ship's key with `aboard` and a moment: `Meshes/AboardScene.cs`; its films by its own `film.mjs`) |
