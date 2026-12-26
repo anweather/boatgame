@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Nobody walks through anybody (#1631, 206): a village's day, once it is made, gone over a few times, each walk bent a little to the side wherever somebody else stands or walks at that moment (Room metres between two middles), never into a thing, and then, where two would still touch, one of them sets off a few seconds later or sooner: two who go down together go side by side, and who comes to the fire goes round who sits there. Whoever is handed over from the landing that day (handedOver) sets off at their own second, for there is nothing before it that could wait. Where everybody is, is read once every Every seconds. Plain sums in a fixed order, so the same day comes out the same on every machine.
+// Nobody walks through anybody (#1631, 206): a village's day, once it is made, gone over a few times, each walk bent a little to the side wherever somebody else stands or walks at that moment (Room metres between two middles), never into a thing, and then, where two would still touch, one of them sets off a few seconds later or sooner: two who go down together go side by side, and who comes to the fire goes round who sits there. Whoever is handed over from the landing that day (handedOver) sets off at their own second, for there is nothing before it that could wait. A walk over midnight is left as it is laid and none is moved over it, for the next day is made by itself and must find them where the last one left them: the others go round it. Where everybody is, is read once every Every seconds. Plain sums in a fixed order, so the same day comes out the same on every machine.
 public static class NewHomeApart
 {
     public const float Room = 0.62f, Least = 0.36f, Every = 0.25f, Step = 0.3f, Most = 1.5f, KeepsRight = 0.2f, Fastest = 1.75f;
@@ -23,6 +23,10 @@ public static class NewHomeApart
         return Vector2.Lerp(Flat(s.path[lo]), Flat(s.path[hi]), Mathf.InverseLerp(s.along[lo], s.along[hi], gone));
     }
 
+    static bool OverMidnight(float from, float to, float day) => from < 0f && to > 0f || from < day && to > day;
+
+    static bool OverMidnight(LiveStay s, float day) => OverMidnight(s.from, s.to, day);
+
     static void Read(LivePerson p, Vector2[] at)
     {
         Array.Fill(at, new Vector2(float.NaN, 0f));
@@ -40,15 +44,15 @@ public static class NewHomeApart
             {
                 bool moved = false;
                 foreach (var s in people[i].stays)
-                    if (s.Walks && !s.rides && !s.climbs && Bent(s, i, where, free, ground, time == 0)) moved = true;
+                    if (s.Walks && !s.rides && !s.climbs && !OverMidnight(s, seconds) && Bent(s, i, where, free, ground, time == 0)) moved = true;
                 if (moved) Read(people[i], where[i]);
             }
         for (int time = 0; time < 6; time++)
             for (int i = 0; i < people.Count; i++)
                 for (int k = 0; k < people[i].stays.Count; k++)
                 {
-                    if (k > 1 || handedOver == null || !handedOver(i)) Waited(people[i], k, i, where);
-                    Aside(people[i], k, i, where, free, ground);
+                    if (k > 1 || handedOver == null || !handedOver(i)) Waited(people[i], k, i, where, seconds);
+                    Aside(people[i], k, i, where, free, ground, seconds);
                 }
     }
 
@@ -75,16 +79,18 @@ public static class NewHomeApart
         return Flat(s.path[0]);
     }
 
-    static void Waited(LivePerson p, int k, int who, Vector2[][] where)
+    static void Waited(LivePerson p, int k, int who, Vector2[][] where, float day)
     {
         LiveStay s = p.stays[k], before = k > 0 ? p.stays[k - 1] : null, first = before;
-        if (!s.Walks || s.climbs || Touches(s, who, where) is not (> 0 and var least)) return;
+        if (!s.Walks || s.climbs || OverMidnight(s, day) || Touches(s, who, where) is not (> 0 and var least)) return;
         bool two = before is { Walks: true };
+        if (two && OverMidnight(before, day)) return;
         if (two && (before.climbs || k < 2 || p.stays[k - 2].Walks)) return;
         if (two) first = p.stays[k - 2];
         float from = s.from, left = two ? before.from : from, best = 0f;
         var next = k + 1 < p.stays.Count && !p.stays[k + 1].Walks ? p.stays[k + 1] : null;
         float arrives = s.to, arrived = 0f;
+        bool Crosses(float by, float then = 0f) => OverMidnight(from + by, arrives + then, day) || two && OverMidnight(left + by, from + by, day);
         void Late(float by, float then = 0f)
         {
             s.from = from + by;
@@ -97,7 +103,7 @@ public static class NewHomeApart
         for (int w = 1; w <= Waits && least > 0; w++)
         {
             float by = 0.45f * ((w + 1) / 2) * (w % 2 == 1 ? 1f : -1f), later = from + by;
-            if (later >= s.to || s.Metres / (s.to - later) > Fastest || first != null && left + by < first.from + 2f || first == null && later < 0f) continue;
+            if (later >= s.to || s.Metres / (s.to - later) > Fastest || first != null && left + by < first.from + 2f || first == null && later < 0f || Crosses(by)) continue;
             Late(by);
             int touches = Touches(s, who, where) + (two ? Touches(before, who, where) : 0);
             if (touches < least) (least, best) = (touches, by);
@@ -105,7 +111,7 @@ public static class NewHomeApart
         for (int w = 1; w <= Waits && least > 0 && next != null; w++)
         {
             float by = 0.45f * ((w + 1) / 2) * (w % 2 == 1 ? 1f : -1f);
-            if (arrives + by > next.to - 8f || first != null && left + by < first.from + 2f || first == null && left + by < 0f) continue;
+            if (arrives + by > next.to - 8f || first != null && left + by < first.from + 2f || first == null && left + by < 0f || Crosses(by, by)) continue;
             Late(by, by);
             int touches = Touches(s, who, where) + (two ? Touches(before, who, where) : 0);
             if (touches < least) (least, best, arrived) = (touches, by, by);
@@ -116,10 +122,10 @@ public static class NewHomeApart
         Read(p, where[who]);
     }
 
-    static void Aside(LivePerson p, int k, int who, Vector2[][] where, Func<Vector2, bool> free, Func<Vector2, float> ground)
+    static void Aside(LivePerson p, int k, int who, Vector2[][] where, Func<Vector2, bool> free, Func<Vector2, float> ground, float day)
     {
         var s = p.stays[k];
-        if (!s.Walks || s.climbs || Touches(s, who, where) is not (> 0 and var least)) return;
+        if (!s.Walks || s.climbs || OverMidnight(s, day) || Touches(s, who, where) is not (> 0 and var least)) return;
         var (path, along) = (s.path, s.along);
         float from = s.from, best = from;
         var (bestPath, bestAlong) = (path, along);
@@ -145,7 +151,7 @@ public static class NewHomeApart
             foreach (float late in lates)
             {
                 bool may = k > 0 && !p.stays[k - 1].Walks && from + late > p.stays[k - 1].from + 2f && s.to - from - late > 1f && far[last] / (s.to - from - late) < Fastest;
-                if (late != 0f && !may) continue;
+                if (late != 0f && (!may || OverMidnight(from + late, s.to, day))) continue;
                 s.from = from + late;
                 int touches = Touches(s, who, where);
                 if (touches < least) (least, bestPath, bestAlong, best) = (touches, to, far, s.from);
