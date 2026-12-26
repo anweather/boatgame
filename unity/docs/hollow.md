@@ -61,7 +61,7 @@ The game begins in the dark, at the end of the way in. **Walk ahead, a few steps
 | Laid a few ms a frame | `HollowLaid`, over `TownDrawn`, which hands the light as a mesh's second stream |
 | The switch, the hour, where one begins | `HollowInWorld`, `HollowLaying` |
 | The lake | `HollowLaid.Lake`, `Air/Shaders/StillWater.shader`; from where it is seen, `LakeSeen` |
-| What it wears | `Kit/HollowLook`, `HollowLookPaint`; the flags `Land/Shaders/PavedRock.hlsl`, asked for by `Resources/Hollow rock.mat` alone |
+| What it wears | `Kit/HollowLook`, `HollowLookPaint`; the flags the material library's (`Materials/Shaders/Paving.hlsl`, by `Land/Shaders/PavedRock.hlsl`), asked for by `Resources/Hollow rock.mat` alone |
 | Who throws a shade | `HollowLaying.SunShades` (houses) and `FolkShade` (people): near the sun's spot; people also in reach of the one torch with a shadow |
 | What its people wear and do | `HollowWardrobe`: the cities' figures and moves, carried in the kept file; `HollowFolk` says who does which act |
 | How dark it is | `HollowLaying.EyeOpensTo`, `LampsWeigh`, `Blackness`, handed on by `DarkPlace` |
@@ -73,7 +73,7 @@ A change to the people, their clothes or a painting needs no new light: `islands
 ## Gotchas
 
 - **Never `Shader.Find` here.** A build holds only the forms of a shader that a material kept as a file asks for, and the Editor shows all; `HollowCityTests` holds the rock, the lake and the beam to their files. Nothing of the city is drawn many at once (instanced), so nothing else can go missing that way.
-- **Where the paving ends** is a distance kept at the rock's corners (`HollowStone.Edge`, the fourth byte of `CliffPiece.Corner.way`), never a yes or no: a flag is laid whole or not at all by where its middle lies (`PavedRock.hlsl`). A kept file of format 2 has none: make it again.
+- **Where the paving ends** is a distance kept at the rock's corners (`HollowStone.Edge`, the fourth byte of `CliffPiece.Corner.way`), never a yes or no: a flag is laid whole or not at all by where its middle lies (`Paving.hlsl`). A kept file of format 2 has none: make it again.
 - **The joints' depth** (`_ROCK_PAVED_DEEP`) is a second word in `Hollow rock.mat`, not compiled in without it. A change to a joint's width or colour moves the far mean: set `JointShare` again, or a line shows where the pattern ends.
 - **The lake reads the opaque and the depth texture,** both on in the two pipeline assets. Turn either off and it goes black.
 

@@ -397,6 +397,12 @@ and the sailing word follows once in brackets.
   substance by the library's one state shader. Not a Unity material, and not a patch's burn numbers
   (`PatchMaterial`) or the chemistry's material kind.
 
+**Paving**, its **laying**, **age** and **upkeep** (#1769; the user, 2026-12-26)
+: Stones laid close for feet: a street, a yard, a quay, a floor. A substance of the material library, made of one of its kinds
+  of stone in one **laying** (sunk stones, rounded cobbles, flat flags). Its **age** runs from newly laid through worn to old and
+  only wears it; its **upkeep** from kept through let go to **forsaken**, where stones are gone and weeds stand in the **hollows**
+  they left. Two dials: an old road may be well kept. Not the upkeep of the works, which is a cost.
+
 **Building type**
 : One kind of building a great city builds (C31, `KitType`): its house, its great building, its market, its shops,
   its workplaces and its street things (a gate, a stair, a bridge, a tower), each a **kit recipe** sized to the plot
