@@ -26,9 +26,11 @@ Shader "Boat/Sea"
             Cull Off
             Stencil
             {
-                Ref 8
+                Ref 9
                 ReadMask 8
+                WriteMask 1
                 Comp NotEqual
+                Pass Replace
             }
 
             HLSLPROGRAM
@@ -755,7 +757,7 @@ Shader "Boat/Sea"
                 float breaker = surfBroken * surfPresence * saturate(surfHigh / 0.05) * lerp(trailA, trailB, _SeaSurf.z);
                 float washWobble = SurfWobble(p.xz);
                 float shoreNear = saturate((bedHere.x - _SeaLevel + 1.2) / 0.6) * _SeaBedShown;
-                float sheetDeep = along * saturate(v.y);
+                float sheetDeep = SheetDeep(along, v.y, p.y + WorldDrop(length(p.xz - _WorldSpaceCameraPos.xz)) - bedHere.x);
                 float fringe = 0.5;
                 [branch] if (shoreNear > 0.0 && sheetDeep < WashFringeSeen) fringe = WashFringe(WashFoot(p.xz, shoreward, 0.85 * bedHere.w));
                 float edgeAt = shoreNear * (0.003 + 0.065 * fringe * fringe);

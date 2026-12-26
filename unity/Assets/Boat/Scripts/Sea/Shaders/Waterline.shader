@@ -1,4 +1,4 @@
-// The waterline across the view (Waterline.cs, #1506): while the eye is within a hand or two of the surface, a sheet just past the near plane cuts the view where the water stands on it, the water's side drawn as the water (Underwater.hlsl) and the air's side as the sky's reflection probe, a bright wobbling edge between, and drops running down the air's side for a moment after coming up.
+// The waterline across the view (Waterline.cs, #1506): while the eye is within a hand or two of the surface, a sheet just past the near plane cuts the view where the water stands on it, the water's side drawn as the water (Underwater.hlsl) and the air's side as the sky's reflection probe, a bright wobbling edge between, and drops running down the air's side for a moment after coming up. Under it (Skin), where the sea has drawn nothing (its stencil's lowest bit unset) and the bed would show dry just over the line, the bed seen through the water.
 Shader "Boat/Waterline"
 {
     SubShader
@@ -11,6 +11,51 @@ Shader "Boat/Waterline"
 
         Pass
         {
+            Name "Skin"
+            Tags { "LightMode" = "SRPDefaultUnlit" }
+            Stencil
+            {
+                Ref 1
+                ReadMask 1
+                Comp NotEqual
+            }
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #define AIR_LOOKS
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "../../Air/Shaders/Air.hlsl"
+            #include "Underwater.hlsl"
+
+            float _SeaLevel, _SeaUnder;
+            TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
+            #include "UnderClear.hlsl"
+            #include "UnderLine.hlsl"
+
+            struct Varyings { float4 positionCS : SV_POSITION; float3 world : TEXCOORD0; };
+
+            Varyings Vert(float3 positionOS : POSITION)
+            {
+                Varyings o;
+                o.world = TransformObjectToWorld(positionOS);
+                o.positionCS = _UnderClear.x > 0.0 && _SeaUnder > 1.5 ? TransformWorldToHClip(WorldBent(o.world)) : 0.0;
+                return o;
+            }
+
+            half4 Frag(Varyings i) : SV_Target
+            {
+                return UnderSkin(i.world, GetNormalizedScreenSpaceUV(i.positionCS));
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Line"
+            Tags { "LightMode" = "UniversalForward" }
+
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
