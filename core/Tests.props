@@ -994,6 +994,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/PointingArmTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/PlayerBodyTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/PlayerMovesTests.cs" Project="player" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/ViewTiltTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/PlayerWatchTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipFireTests.cs" Project="boats" Why="it uses BoatFireTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/HullLeakTests.cs" Project="boats" Why="it uses BoatFireTests" />
