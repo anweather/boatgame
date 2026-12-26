@@ -25,13 +25,14 @@ float4 TornCapIn(float2 world, float2 dx, float2 dy, float cell, float2 turn, fl
     float along = dot(off, way), across = off.x * way.y - off.y * way.x;
     [branch] if (abs(across) >= reach) return 0.0;
     float wide = max(abs(dot(dx, way)), abs(dot(dy, way)));
-    float bowed = along + reach * 0.5 * (GustNoise(float2(across * 1.3 / reach, seed + home.x * 1.37 + home.y * 1.91)) - 0.5);
+    float own = seed + home.x * 1.37 + home.y * 1.91, bowed = along + 0.16 * reach * sin(across * 2.2 / reach + 2.4 * own);
     float sides = saturate(1.0 - across * across / (reach * reach));
-    float seen = max(thick, 0.75 * wide);
+    thick *= (0.2 + 1.1 * FrothValue(float2(across / (0.4 + 0.25 * reach), own + 0.5))) * sqrt(sides);
+    float seen = max(max(thick, 0.32), 0.75 * wide);
     float age = frac(_EffectTime / TornCapLives + GustHash(at + 77.7));
-    float top = 0.5 * saturate(1.6 - abs(bowed) / seen) * smoothstep(0.0, 0.5, sides) * (thick / seen) * smoothstep(0.0, 0.08, age) * (1.0 - smoothstep(0.2, 0.4, age));
-    float tail = saturate(1.0 - bowed / thick) * exp(min(bowed, 0.0) / (0.9 * reach)) * sides * smoothstep(0.0, 0.15, age) * (1.0 - smoothstep(0.3, 0.8, age));
-    return float4(0.3 * tail, 0.55 * tail, 0.4 * tail, top);
+    float top = 0.55 * saturate(1.5 - (bowed > 0.0 ? 1.7 : 0.8) * abs(bowed) / seen) * smoothstep(0.0, 0.3, sides) * saturate(1.6 * thick / seen) * smoothstep(0.0, 0.08, age) * (1.0 - smoothstep(0.2, 0.4, age));
+    float tail = saturate(1.0 - bowed / max(thick, 0.05)) * exp(min(bowed, 0.0) / (0.9 * reach)) * sides * smoothstep(0.0, 0.15, age) * (1.0 - smoothstep(0.3, 0.8, age));
+    return float4(0.3 * tail, 0.4 * tail, 0.4 * tail, top);
 }
 
 float TornSpecksIn(float2 world, float level, float cover)
@@ -85,7 +86,7 @@ float TornCapAfarIn(float2 world, float2 deep, float2 level, float depth, float 
         [branch] if (max(rows, 1.0) + 0.2 <= abs(away) / depth || bright * 0.8 * saturate(rows) <= seen) continue;
         bright *= lerp(0.25, 0.8, GustHash(at + 91.3));
         [branch] if (bright * saturate(rows) <= seen) continue;
-        [branch] if (pixel < 1.5) rows *= lerp(1.0, smoothstep(0.2, 0.8, GustNoise(float2(across * 1.4 + 5.0, own)) * 0.65 + GustNoise(float2(across * 5.1, own + 0.5)) * 0.35), saturate(1.5 - pixel));
+        [branch] if (pixel < 1.5) rows *= lerp(1.0, smoothstep(0.2, 0.8, FrothValue(float2(across * 1.4 + 5.0, own)) * 0.65 + FrothValue(float2(across * 5.1, own + 0.5)) * 0.35), saturate(1.5 - pixel));
         seen = max(seen, bright * saturate(max(rows, 1.0) + 0.2 - abs(away) / depth) * saturate(rows));
     }
     return seen;

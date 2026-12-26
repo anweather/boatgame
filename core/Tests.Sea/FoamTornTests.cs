@@ -1,3 +1,5 @@
+using System.IO;
+using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -12,6 +14,18 @@ public class FoamTornTests
         Assert.That(FoamTorn.Strength(new[] { "Boat.exe", "-foam-torn" }), Is.EqualTo(1f));
         Assert.That(FoamTorn.Strength(new[] { "Boat.exe", "-foam-torn", "0.5" }), Is.EqualTo(0.5f));
         Assert.That(FoamTorn.Shown(0f).x, Is.EqualTo(0f));
+    }
+
+    static string Shader(string at, [CallerFilePath] string here = "") =>
+        File.ReadAllText(Path.Combine(Path.GetDirectoryName(here), "../../unity/Assets/Boat/Scripts", at));
+
+    [Test]
+    public void AWhitecapIsCutFromFrothAndNeverFromTheWadersNet()
+    {
+        string torn = Shader("Sea/Shaders/FoamTorn.hlsl"), sea = Shader("Sea/Shaders/Sea.shader");
+        Assert.That(torn, Does.Contain("#include \"FoamFroth.hlsl\"").And.Not.Contain("FoamNet"));
+        Assert.That(sea, Does.Not.Contain("FoamNet"));
+        Assert.That(torn, Does.Contain("crest = lerp(FrothCover(froth.patches,"));
     }
 
     [Test]
