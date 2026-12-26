@@ -113,6 +113,19 @@ public class PlayerBodyTests
     }
 
     [Test]
+    public void AnotherRobotStandsBackToTheSheetAsOnItsOwnMachineAndReachesIt()
+    {
+        Vector3 cleat = new(0.6f, 0.02f, -1f), held = new(0.862f, 0.134f, -0.546f), seen = new(0.715f, 0.534f, -0.137f);
+        float Short(Vector3 shoulder) => (Grips.Nearest(cleat, held, shoulder) - shoulder).magnitude - Arm;
+        float back = BodyPose.StandsBackTo(Grip.Sheet, false, false) ? 1f : 0f;
+        Assert.Greater(Short(seen), 0.05f, "as one run had it");
+        Assert.Less(Short(seen + Vector3.forward * (BodyPose.SeenBehind - BodyPose.Behind(false, back))), 0f);
+        Assert.IsFalse(BodyPose.StandsBackTo(Grip.Bucket, true, false), "a carried thing is stepped to by nobody");
+        Assert.IsFalse(BodyPose.StandsBackTo(Grip.Sheet, false, true), "a person is laid from the eyes as it is");
+        Assert.IsTrue(BodyPose.StandsBackTo(Grip.Oar, false, true));
+    }
+
+    [Test]
     public void NobodySlidesWithinReach()
     {
         Assert.AreEqual(Vector3.zero, BodyPose.SlidToReach(Vector3.left * 0.2f, new Vector3(-0.3f, -0.2f, 0.2f), 0.5f, Vector3.right * 0.2f, null, 0.5f));

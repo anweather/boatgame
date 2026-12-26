@@ -36,7 +36,7 @@ public partial class RobotBody : MonoBehaviour
     readonly Transform[] middle = new Transform[2], index = new Transform[2], little = new Transform[2];
     readonly Transform[] upperLeg = new Transform[2], lowerLeg = new Transform[2], foot = new Transform[2];
     float pace, stride, back, rows;
-    bool mine, holdsAnOar;
+    bool mine, steppedToAGrip;
 
     public static RobotBody Make(string name, bool own, int which = 0)
     {
@@ -295,8 +295,8 @@ public partial class RobotBody : MonoBehaviour
         run.SetSpeed(shows);
         walk.SetSpeed(BodyPose.WalkSpeed(pace, shows));
 
-        rows = BodyPose.ToTheOars(rows, holdsAnOar, dt);
-        holdsAnOar = false;
+        rows = BodyPose.ToTheOars(rows, steppedToAGrip, dt);
+        steppedToAGrip = false;
         back = BodyPose.Behind(mine, rows);
         var facing = Quaternion.Euler(0f, yaw, 0f);
         transform.SetPositionAndRotation(BodyPose.Stood(eyes, swimming ? Tall : EyeHeight, swimming, crouch, facing, Behind(r)), facing);

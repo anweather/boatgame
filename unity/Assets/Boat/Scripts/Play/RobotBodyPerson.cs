@@ -34,7 +34,7 @@ public partial class RobotBody
 
     public void GraspsHandle(int hand, Handle h, Vector3 across)
     {
-        holdsAnOar |= h.grip == Grip.Oar;
+        steppedToAGrip |= BodyPose.StandsBackTo(h.grip, h.carried, AsPerson);
         if (!AsPerson) return;
         asked[hand] = Grasp.Bar(h.carried ? across : h.Along, Grasp.Thick(h.grip));
         askedOf[hand] = h;
