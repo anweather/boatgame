@@ -1,6 +1,7 @@
 // The sheet at the line with -under-clear (UnderwaterClear.cs, drawn by Waterline.shader while the water cuts the view and while drops run after): below the line what is
 // under water a little larger and nearer, read again from the screen's picture of what is solid; the line itself, a bright thread over a dark one, where the water climbs
-// the glass; and on the air's side the film that runs off and the drops that run down, each showing the view upside down.
+// the glass; on the air's side, where the sea is drawn a little over or under the line and leaves a gap, the bed
+// seen through the water (UnderSkin); and the film that runs off and the drops that run down, each showing the view upside down.
 #ifndef BOAT_UNDER_LINE
 #define BOAT_UNDER_LINE
 
@@ -9,7 +10,7 @@
 
 float4 _UnderLineLook;
 
-static const float ThreadBright = 0.0009, ThreadDark = 0.006, FilmFor = 0.45, SkinHigh = 0.02, ShowsOverTheSea = 0.3;
+static const float ThreadBright = 0.0009, ThreadDark = 0.006, FilmFor = 0.45, SkinHigh = 0.02, SkinOverTheBed = 0.06, ShowsOverTheSea = 0.3;
 
 float2 UnderScreenAt(float3 far, float3 own, float2 screen)
 {
@@ -52,10 +53,15 @@ float3 UnderDrop(float2 uv, float size, float aspect, float since, float salt)
     return float3(off / max(big, 1e-3) * drop, max(drop, trail));
 }
 
-half3 UnderOverTheSea(half3 color, float2 at, float3 dir)
+float3 UnderSolidAt(float2 at, float3 dir)
 {
     float ahead = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, at, 0).r, _ZBufferParams);
-    float3 p = _WorldSpaceCameraPos + dir * (ahead / max(-mul((float3x3)UNITY_MATRIX_V, dir).z, 1e-3));
+    return _WorldSpaceCameraPos + dir * (ahead / max(-mul((float3x3)UNITY_MATRIX_V, dir).z, 1e-3));
+}
+
+half3 UnderOverTheSea(half3 color, float2 at, float3 dir)
+{
+    float3 p = UnderSolidAt(at, dir);
     return p.y > _SeaLevel + ShowsOverTheSea ? UnderSeen(color, p) : color;
 }
 
@@ -74,6 +80,16 @@ half3 UnderBeyond(float2 at, float3 dir)
     return UnderOpen(dir);
 }
 
+half4 UnderSkin(float3 world, float2 screen)
+{
+    float3 toward = world - _WorldSpaceCameraPos, dir = normalize(toward), solid = UnderSolidAt(screen, dir);
+    float over = UnderLineOver(toward), high = solid.y < _SeaLevel ? SkinOverTheBed : SkinHigh;
+    float cover = over <= 0.0 && solid.y < _SeaLevel + ShowsOverTheSea ? smoothstep(-high * 1.6, -high, over) * smoothstep(0.004, -0.004, dir.y) : 0.0;
+    if (cover <= 0.0) discard;
+    if (!UNDER_SOLID(screen)) return half4(UnderOpen(dir), cover);
+    return half4(UnderSeen(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_PointClamp, screen, 0).rgb, solid), cover);
+}
+
 half4 UnderSheet(float3 world, float2 uv, float2 screen)
 {
     float3 toward = world - _WorldSpaceCameraPos, right = UNITY_MATRIX_V[0].xyz, up = UNITY_MATRIX_V[1].xyz, ahead = -UNITY_MATRIX_V[2].xyz;
@@ -90,13 +106,6 @@ half4 UnderSheet(float3 world, float2 uv, float2 screen)
         cover = smoothstep(0.07, 0.004, dir.y);
     }
     half3 day = UnderDayLight(GetMainLight());
-    float grazes = cut && over <= 0.0 ? smoothstep(-SkinHigh * 1.6, -SkinHigh, over) * smoothstep(-0.17, -0.08, normalize(toward).y) * smoothstep(0.004, -0.004, normalize(toward).y) : 0.0;
-    [branch] if (grazes > 0.0)
-    {
-        float3 low = normalize(float3(toward.x, 0.12 * length(toward.xz), toward.z));
-        color = GlossyEnvironmentReflection(low, world, 0.3, 1.0, screen) * 0.2 + day * half3(0.01, 0.026, 0.04);
-        cover = grazes;
-    }
     [branch] if (over <= 0.0 && _UnderLineLook.x > 0.0)
     {
         float since = _UnderLineLook.z, left = _UnderLineLook.x;
