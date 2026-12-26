@@ -54,7 +54,7 @@ try {
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && Sailor.Mine.boat != null && Islands.Instance != null && Islands.Instance.Ready' });
-  await ev(`var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("RowPad"); ${editor.padsAside('p')} return 1;`);
+  await ev(`${editor.madeGone('RowPad')} var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("RowPad"); ${editor.padsAside('p')} return 1;`);
   await editor.seconds(1);
   for (let t = 1; t <= times; t++) {
     await standAft();
@@ -98,6 +98,7 @@ try {
 } catch (e) {
   console.log(`failed: ${e.message}`);
 } finally {
+  await editor.evaluate(`${editor.madeGone('RowPad')} ${editor.padsBack} return 1;`).catch(() => { });
   await editor.stopPlay().catch(() => { });
 }
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);

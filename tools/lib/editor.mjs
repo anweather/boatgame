@@ -97,6 +97,8 @@ export async function refresh() {
   await tryEvaluate('UnityEditor.AssetDatabase.Refresh(); return 1;', { timeoutSeconds: 120 });
   await settle();
 }
+
+export const madeGone = (name) => `foreach (var d in UnityEngine.InputSystem.InputSystem.devices.ToArray()) if (d.name.StartsWith("${name}")) UnityEngine.InputSystem.InputSystem.RemoveDevice(d);`;
 export const padsAside = (pad) => `foreach (var g in UnityEngine.InputSystem.Gamepad.all.ToArray()) if (g != ${pad}) UnityEngine.InputSystem.InputSystem.DisableDevice(g); ${pad}.MakeCurrent();`;
 export const padsBack = 'foreach (var d in UnityEngine.InputSystem.InputSystem.devices) if (d is UnityEngine.InputSystem.Gamepad && !d.enabled) UnityEngine.InputSystem.InputSystem.EnableDevice(d);';
 export const autoTick = (on) => command('editor set_auto_tick', ['--enabled', String(on)]);
@@ -188,7 +190,14 @@ export async function allLogs() {
   try { return (JSON.parse(r.out).entries ?? []).map((e) => e.message ?? ''); } catch { return []; }
 }
 
+const said = (e) => (e instanceof EditorError ? e.message : e?.stack ?? String(e));
+
+export function failed(e) {
+  console.error(`failed: ${said(e)}`);
+  process.exitCode = 1;
+}
+
 export function fail(e) {
-  console.error(e instanceof EditorError ? e.message : e?.stack ?? String(e));
+  console.error(said(e));
   process.exit(1);
 }

@@ -121,7 +121,7 @@ try {
   const [vx, vz, fx, fz] = (await ev(`var v = Village.Instance; var fp = IslandPlan.Forest(v.seed); var f = fp.tall.landing + (fp.centre - fp.tall.landing).normalized * ${Inland}f; var d = v.DockHead; var face = UnityEngine.Mathf.Atan2(f.x - d.x, f.y - d.z) * UnityEngine.Mathf.Rad2Deg;
 SkyInScene.Handed.InScene.SetHour(10f); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
 s.Strand(new UnityEngine.Vector3(d.x, d.y + 1.2f, d.z), face);
-var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("FlyPad"); ${editor.padsAside('p')} var k = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>("FlyKeys"); k.MakeCurrent();
+${editor.madeGone('FlyPad')} var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("FlyPad"); ${editor.padsAside('p')} ${editor.madeGone('FlyKeys')} var k = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>("FlyKeys"); k.MakeCurrent();
 return string.Format(inv, "{0:0.0} {1:0.0} {2:0.0} {3:0.0}", d.x, d.z, f.x, f.y);`)).split(' ').map(Number);
   console.log(`     the village's dock head at (${vx}, ${vz}), a mark ${Inland} m inland of the forest island's landing at (${fx}, ${fz}), ${Math.hypot(fx - vx, fz - vz).toFixed(0)} m apart`);
   if (third) thirdWas = await ev('var was = Settings.ThirdPerson; Settings.ThirdPerson = true; return was ? "1" : "0";');
@@ -250,11 +250,11 @@ UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); re
   const { ours } = await editor.gameErrors();
   check(ours.length === 0, `errors in the console: ${ours.length}${ours.length ? ` (${String(ours[0]).slice(0, 160)})` : ''}`);
 } catch (e) {
-  editor.fail(e);
+  editor.failed(e);
   ok = false;
 } finally {
   if (filming) await editor.evaluate('var f = UnityEngine.GameObject.Find("FlyFilm"); if (f != null) UnityEngine.Object.Destroy(f); return 1;').catch(() => { });
-  await editor.evaluate(`${pre} var p = Pad(); if (p != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(p); ${editor.padsBack} var k = Keys(); if (k != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(k); return 1;`).catch(() => { });
+  await editor.evaluate(`${editor.madeGone('FlyPad')} ${editor.madeGone('FlyKeys')} ${editor.padsBack} return 1;`).catch(() => { });
   if (third) await editor.evaluate(`Settings.ThirdPerson = ${thirdWas === '1'}; return 1;`).catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });

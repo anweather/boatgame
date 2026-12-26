@@ -45,7 +45,7 @@ try {
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 10f && Sailor.Mine != null && Sailor.Mine.boat != null && Islands.Instance != null && Islands.Instance.Ready' });
-  await ev(`var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("ArmsPad"); ${editor.padsAside('p')} s.TestFacing(s.Yaw, -70f); return 1;`);
+  await ev(`${editor.madeGone('ArmsPad')} var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("ArmsPad"); ${editor.padsAside('p')} s.TestFacing(s.Yaw, -70f); return 1;`);
   await editor.seconds(1.5);
   const aims = await ev('return (s.AimsAtSomething ? "aims at something" : "aims at nothing") + ", hands " + (s.Holding[0] == null && s.Holding[1] == null ? "empty" : "holding") + (s.Robot != null ? ", the robot body" : ", plain arms");');
   console.log(`aboard the raft, looking up: ${aims}`);
@@ -61,12 +61,11 @@ try {
     console.log(`${good ? 'ok  ' : 'NOT '} ${name} held: the ${side === 0 ? 'left' : 'right'} wrist moved ${own.toFixed(3)} m (over ${OwnArmLeast}), the ${side === 0 ? 'right' : 'left'} ${other.toFixed(3)} m (under ${OtherArmMost})`);
   }
   await hold(null, null);
-  await ev(`var p = Pad(); if (p != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(p); ${editor.padsBack} return 1;`);
 } catch (e) {
   ok = false;
-  console.log(`failed: ${e.message}`);
+  editor.failed(e);
 } finally {
-  await editor.evaluate(editor.padsBack + ' return 1;').catch(() => { });
+  await editor.evaluate(`${editor.madeGone('ArmsPad')} ${editor.padsBack} return 1;`).catch(() => { });
   await editor.stopPlay().catch(() => { });
 }
 console.log(ok ? 'arms: each side its own' : 'arms: NOT each side its own');
