@@ -2,7 +2,7 @@
 // born on the weather slope, whole over the summit and poured down the lee side, where it tears and is gone. It is the stuff of the sky's own heaps
 // (HeapStuff) read at a seventh of their size, a real cloud's thickness (CapDense), lit by the sky's sums at a sample, against a low sun as the clouds
 // near by are, at any distance, and under an overcast the overcast's own grey. It is marched through a box of its own, so no other pixel pays for it, and ends softly
-// at the ground (_PeakCapGround, the peak's heights); nearer land hides it by the depth test (no read of the screen, D20), at the place within a step where it is first dense, so the march's jitter leaves no grains along a crest.
+// at the ground (_PeakCapGround, the peak's heights); nearer land hides it by the depth test (no read of the screen, D20), at the place where it is first there, halved down to between two steps (CapFirstAt), so the march's jitter leaves no grains along a crest.
 Shader "Boat/Peak Cap"
 {
     SubShader
@@ -28,13 +28,13 @@ Shader "Boat/Peak Cap"
 
             float4 _PeakCap, _PeakCapAt, _PeakCapWay, _PeakCapReach;
 
-            static const float CapScale = 7.0, CapNear = 4.0, CapDense = 0.95, CapTailThin = 0.9, CapEnds = 0.02, CapUnder = 0.6, CapHighest = 1.2, CapFound = 0.985;
+            static const float CapScale = 7.0, CapNear = 4.0, CapDense = 0.95, CapTailThin = 0.9, CapEnds = 0.02, CapUnder = 0.6, CapHighest = 1.2, CapThere = 0.02;
             static const float CapTailWide = 1.3, CapPours = 0.55, CapPouredBy = 0.4, CapTorn = 0.34, CapTornLee = 1.0, CapLeast = 0.03, CapWhole = 0.4;
             static const float CapFine = 18.0, CapFineFar = 0.0015, CapStride = 3.0, CapSunFirst = 18.0, CapSunGrows = 2.4, CapLightLeast = 0.03, CapMeetsGround = 18.0;
             static const float CapSkyKept = 0.85, CapDeepens = 0.8, CapSeeps = 0.4, CapFootShade = 0.62,  CapPulled = 0.998;
             static const float3 CapGrey = float3(0.84, 0.98, 1.2);
             static const float CapGreyFoot = 0.52, CapGreyCrown = 0.95;
-            static const int CapSteps = 64, CapSunSteps = 3;
+            static const int CapSteps = 64, CapSunSteps = 3, CapHalvings = 5;
 
             TEXTURE2D(_PeakCapGround); SAMPLER(sampler_PeakCapGround);
             float4 _PeakCapGroundAt;
@@ -151,6 +151,20 @@ Shader "Boat/Peak Cap"
                 return lerp(l, grey, cast);
             }
 
+            float CapFirstAt(float3 o, float3 l, float before, float within, float3 aside, float3 along)
+            {
+                [loop] for (int k = 0; k < CapHalvings; k++)
+                {
+                    float t = 0.5 * (before + within), local;
+                    float3 q = o + l * t;
+                    float envelope = CapEnvelope(q, local), dens = 0.0;
+                    [branch] if (envelope >= CapLeast) dens = HeapStuff(envelope, local, CapFlowed(q) * CapScale, t * CapNear) * CapGround(q, aside, along);
+                    if (dens > CapThere) within = t;
+                    else before = t;
+                }
+                return within;
+            }
+
             half4 Frag(Varyings i, out float depth : SV_Depth) : SV_Target
             {
                 depth = i.positionCS.z;
@@ -202,7 +216,7 @@ Shader "Boat/Peak Cap"
                             lit = true;
                         }
                         light += share * last;
-                        if (begins < 0.0 && transmit * tr < CapFound) begins = t + fine * (saturate(log(transmit / CapFound) / -log(tr)) - 0.5);
+                        [branch] if (begins < 0.0 && dens > CapThere) begins = CapFirstAt(o, l, max(t - fine, 0.0), t, aside, along);
                         transmit *= tr;
                     }
                     t += fine;

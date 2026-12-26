@@ -71,7 +71,8 @@ public sealed class Sheeted
             made.Apply(false, true);
             packed = made;
             loose.Release();
-            Object.Destroy(loose);
+            if (Application.isPlaying) Object.Destroy(loose);
+            else Object.DestroyImmediate(loose);
             loose = null;
         }
         finally
