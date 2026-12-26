@@ -1,6 +1,6 @@
 # After the storm the island runs with water (#1748, #1749)
 
-`-after-the-rain`, off. When rain has fallen on a high island, thin white falls hang in the gullies of its cliffs, its streams run brown and
+`-after-the-rain`, on for everybody since 26 December 2026 (`-not after-the-rain` leaves it out). When rain has fallen on a high island, thin white falls hang in the gullies of its cliffs, its streams run brown and
 high, and the sea before their mouths is stained. How much, and for how long, follows from the clock and the weather's own past.
 
 | Look at | |
@@ -61,11 +61,12 @@ falls land, no river seen feeding the stain, no deep bed under the stream.
 Counted here, on no graphics card: 1,000 to 4,000 triangles an island for the falls, one mesh and one draw, none while it is dry. The sums run on a
 worker: up to 2.8 s to find the gullies of the largest island once, under 2 s for the first look at its past rain, about 0.5 ms a second after. The sea's part
 is compiled in by `SEA_MET`, the sea's one word for what is met (`LooksCompiled.RunOff`), on only while a stain is within 5 km; its own word doubled the sea's variants in a build and is gone.
-**Frame time is not measured: that needs a build.**
+Frame time, in the game: `docs/research/looks/brown-water/`.
 
 ## Not done, and known
 
-- Never seen in Unity: it compiles for the Editor, Windows and Mac, and the two shaders for D3D11 and Metal.
+- Seen in the built game since: `docs/research/looks/brown-water/`. There the stream over home's beach was a grey strip that ran on up among the trees; a stream with no bed of its own is now a shallow
+  brown rill on the sand alone, and the stain's front is thin and frayed with a few short threads of foam.
 - **From 8 km the haze hides the falls.** They show from 4 km and nearer.
 - The Evening Door: 96 falls are found, but the bench draws an older stand-in for its rock, which hides their upper halves. Look at it in Unity, and
   join it with that island's own blown falls (`look/1660-how-high-the-door-is`).
