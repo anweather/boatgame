@@ -92,7 +92,7 @@ public sealed class CityAfar
         var open = new KitMesh { leavesApart = true };
         open.Add(r, Vector3.zero, Quaternion.identity);
         KitDoorDark.Lay(open, r, Vector3.zero);
-        return new AfarWhole(open, true);
+        return new AfarWhole(open);
     }
 
     static AfarShape Parts(KitRecipe r)

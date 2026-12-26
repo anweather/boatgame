@@ -20,7 +20,7 @@ public sealed class AfarWhole
         return view;
     }
 
-    public AfarWhole(KitMesh mesh, bool placeless = false)
+    public AfarWhole(KitMesh mesh)
     {
         foreach (var k in mesh.skins)
         {
@@ -34,7 +34,7 @@ public sealed class AfarWhole
             }
             foreach (int i in k.triangles) solid.triangles.Add(first + i);
             for (int i = 0; i < k.triangles.Count; i += 3) solid.owner.Add(skins.Count);
-            skins.Add((k, k.Painted ? KitPaintings.Of(k.look) : null, placeless ? AfarLight.Times(Linear(KitMesh.ColourOf(KitMesh.Outdoors(k.look))), KitFirstDots.Of(k.look)) : Linear(KitMesh.ColourOf(KitMesh.Outdoors(k.look))), k.look.EndsWith(KitMesh.Indoors) ? KitMesh.ShadeOf(k.look) : 0f, first));
+            skins.Add((k, k.Painted ? KitPaintings.Of(k.look) : null, Linear(KitMesh.ColourOf(KitMesh.Outdoors(k.look))), k.look.EndsWith(KitMesh.Indoors) ? KitMesh.ShadeOf(k.look) : 0f, first));
         }
     }
 

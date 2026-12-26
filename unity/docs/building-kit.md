@@ -376,8 +376,9 @@ picture (`AfarSheet`, `KitDrawn.Afar`), `Toned` gives each face a tone of one ta
   - `AfarSketch` paints it, `AfarSides` bends each side's facings so that every side as a whole answers the sun as the building does, never far from what stands there.
   - Houses of one kind, form, size, door and age share shape and picture, each let down to its own foot. One picture a city, one draw a tile (`AfarWorn`).
   - `CityAfarKept` keeps a city once worked out in `IslandCache/paintings/<the code's print>/cities/` (3 MB for the largest, the last twelve); `-no-island-cache` keeps none.
-- **What a city's whole house is truly drawn as:** its meshes have no texture places, so a mat or a plank is one dot of its picture, about half its colour
-  (`KitFirstDots`, held to the pictures by `tools/kit-bench/first-dots.test.mjs`). Give the near walls their places and that file goes.
+- **A city's near walls have no places on their paint's picture**, so they are drawn with none, in the look's own colour (`KitEven`, `EvenDrawn`, #480); the plain houses' walls and roofs too
+  (`CityHouses.Painted`). Drawn with the picture, its first dot stood for all of it: half a mat's colour, a thirtieth of tarred wood's. `node tools/kit-bench/scenes.mjs
+  docs/research/looks/city-walls-true-colours/views.json <folder>` pictures each substance over its swatch and three streets of each city.
 - **Prove a change** with `node tools/kit-bench/levels.mjs home|bone <folder>` (its table and sheets; `bone=all`, `bone=rib house:2` a form, `bone=street` twenty houses at the lines), and what it was before with `home-before`, `bone-before`.
   What was found: `docs/research/looks/far-houses-as-near/README.md`, `docs/research/looks/far-city-houses/README.md`.
 

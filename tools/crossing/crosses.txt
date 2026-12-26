@@ -825,7 +825,7 @@ Kit/IslandSprayPictures.cs
 Kit/KitAfar.cs
 Kit/KitCollapse.cs
 Kit/KitDoorDark.cs
-Kit/KitFirstDots.cs
+Kit/KitEven.cs
 Kit/KitGrain.cs
 Kit/KitGrown.cs
 Kit/KitHidden.cs

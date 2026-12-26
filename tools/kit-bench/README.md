@@ -141,6 +141,7 @@ Nothing shared may name a place: `PlaceListTests` reads the grounds, the kinds a
 | the chalk city's harbour | `city-from-ground/quarters/chalk/views.json` |
 | the salt city | `city-from-ground/quarters/salt/views.json` |
 | the bone city | `city-from-ground/quarters/bone/views.json` |
+| three streets of any great city as the game lays it (`city-<theme>-<1 to 3>`), and a wall of each substance over its swatch (`city-walls`): both choose their own eye | `../../research/looks/city-walls-true-colours/views.json` |
 | the ordinary islands' farmsteads, hamlets and villages | `island-homes/views.json`, written by `islands homes-laid views`; `BENCH_CAST=<folder of .cast files>` gives their people their clothes |
 | the crew's ship | `ship-made/views.json` (keys `ship-...`: `Meshes/ShipScene.cs`) |
 | the village's people aboard the ship | `everybody-aboard/views.json` (a ship's key with `aboard` and a moment: `Meshes/AboardScene.cs`; its films by its own `film.mjs`) |
