@@ -4,7 +4,7 @@ using UnityEngine;
 // The floats of the net set by the home village's dock (HomeVillageWorks.NetFloatsApart), drawn each on its own so that they ride the sea (NetFloatsRide): they were part of the village's still mesh and stood level in a great wave's face (459). Taken in, as its net is, while a storm is on the village. Moved only while somebody is near.
 public sealed class NetFloatsShown : MonoBehaviour
 {
-    public const float Near = 150f, EveryFrameTo = 30f, Tall = 4f;
+    public const float Near = 150f, EveryFrameTo = 12f, Tall = 4f;
     public const int Turns = 4;
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -49,10 +49,10 @@ public sealed class NetFloatsShown : MonoBehaviour
         if (now) return;
         GeometryUtility.CalculateFrustumPlanes(cam, planes);
         if (!GeometryUtility.TestPlanesAABB(planes, all)) return;
-        bool each = GameClock.Scripted || all.SqrDistance(eye) < EveryFrameTo * EveryFrameTo;
-        for (int k = each ? 0 : GameClock.Frame % Turns; k < floats.Count; k += each ? 1 : Turns)
+        for (int k = 0; k < floats.Count; k++)
         {
             var (drawn, rest, ground) = floats[k];
+            if (!GameClock.Scripted && (GameClock.Frame + k) % Turns != 0 && (new Vector2(eye.x, eye.z) - rest).sqrMagnitude > EveryFrameTo * EveryFrameTo) continue;
             var (at, turn) = NetFloatsRide.Lies(rest, sea, ground);
             drawn.SetPositionAndRotation(at, turn);
         }
