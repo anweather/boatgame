@@ -467,7 +467,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         if (detailKept != null) Shader.SetGlobalFloatArray(DetailKeptId, detailKept);
         Shader.SetGlobalVector(WindId, new Vector4(toward.x, toward.y, shown.windStrength, speed));
         SetRough();
-        CalmWater.Publish(this);
+        CalmWater.Publish(this, eyeOver);
         PublishWhirlpools();
         Shader.SetGlobalVector(DriftAId, drift.A);
         Shader.SetGlobalVector(DriftBId, drift.B);

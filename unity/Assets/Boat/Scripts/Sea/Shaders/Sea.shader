@@ -273,14 +273,17 @@ Shader "Boat/Sea"
                 return lerp(_SeaCalmBy[k].xy, _SeaCalmBy[k + 1].xy, i - k);
             }
 
+            static const float CalmWanders = 1100.0, CalmWandersWide = 1300.0, CalmFrays = 380.0, CalmFraysWide = 420.0;
+
             float CalmAt(float2 xz, out float ratio)
             {
                 ratio = 1.0;
                 if (_SeaCalm.w < 0.5) return 0.0;
                 float along = dot(xz - _WorldSpaceCameraPos.xz, _SeaCalmWay.xy);
-                float2 here = CalmSample(_SeaCalm.x);
+                [branch] if (_SeaCalmWay.w > 0.0)
+                    along += _SeaCalmWay.w * ((GustNoise(xz / CalmWandersWide + 3.7) - 0.5) * CalmWanders + (GustNoise(xz / CalmFraysWide + 17.3) - 0.5) * CalmFrays);
                 float2 there = CalmSample(_SeaCalm.x - along * _SeaCalm.z);
-                ratio = there.x / max(here.x, 0.1);
+                ratio = there.x / max(_SeaCalmWay.z, 0.1);
                 return there.y;
             }
 
@@ -521,7 +524,7 @@ Shader "Boat/Sea"
                 {
                     #if defined(SEA_FROM_HIGH)
                     slope += HighWaves(input.local.zw, farDx, farDy, input.farLook, SeaLeeLowered(lee), high, input.surf.z, farCrest, farSlopes, highSwell) * farShare;
-                    slope += HighChopped(input.local.zw + _SeaOrigin.xy, a0.xy, a1.xy, b0.xy, b1.xy, input.surf.z) * (HighChop * high * sqrt(saturate(_SeaHs)));
+                    slope += HighChopped(input.local.zw + _SeaOrigin.xy, a0.xy, a1.xy, b0.xy, b1.xy, input.surf.z) * (HighChop * high * sqrt(saturate(_SeaHs) * CalmRough(glass)));
                     #else
                     slope += FarWaves(input.local.zw, farDx, farDy, input.farLook, SeaLeeLowered(lee), farCrest, farSlopes) * farShare;
                     #endif

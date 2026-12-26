@@ -8,7 +8,7 @@ public static class CalmWater
     public const int Samples = 64;
     public const float Step = 10f, Earliest = -320f, FrontSpeed = 5f, Stillest = 0.01f;
 
-    static readonly Vector4[] by = new Vector4[Samples];
+    static readonly Vector4[] by = new Vector4[Samples], softened = new Vector4[Samples];
     static double gridFrom = double.NaN;
     static long madeFor = long.MinValue;
     static float keep = 1f;
@@ -45,15 +45,17 @@ public static class CalmWater
         shown.Forget();
     }
 
-    public static void Publish(Sea sea)
+    public static void Publish(Sea sea, float eyeOver)
     {
         double now = GameClock.World;
         long slot = (long)System.Math.Floor(now / Step);
         if (slot != madeFor) using (Cost.Of("CalmWater.Make")) Make(sea, slot);
         shown.Follow(by, slot, way, Application.isPlaying && held < 0f ? GameClock.Step : -1f);
-        Shader.SetGlobalVectorArray(ById, shown.By);
+        float high = On ? CalmShown.FromHigh(eyeOver) : 0f;
+        if (high > 0f) CalmShown.Soften(shown.By, softened, high * CalmShown.SoftestSeconds / Step);
+        Shader.SetGlobalVectorArray(ById, high > 0f ? softened : shown.By);
         Shader.SetGlobalVector(CalmId, new Vector4(Since, 1f / Step, 1f / FrontSpeed, On ? 1f : 0f));
-        Shader.SetGlobalVector(WayId, new Vector4(Way.x, Way.y, 0f, 0f));
+        Shader.SetGlobalVector(WayId, new Vector4(Way.x, Way.y, At(Since).x, high));
     }
 
     static void Make(Sea sea, long slot)
