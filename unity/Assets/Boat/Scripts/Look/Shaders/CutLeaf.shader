@@ -20,6 +20,7 @@ Shader "Boat/Cut Leaf"
         #define _MAIN_LIGHT_SHADOWS_CASCADE 1
         #define _SHADOWS_SOFT 1
         #define AIR_LOOKS
+        #define STAND_IN_FADES
         #if defined(CUT_PALM)
         #define CUT_STOOD
         #endif
@@ -109,6 +110,13 @@ Shader "Boat/Cut Leaf"
             float4 sway = float4(0.0, c.loose, dot(c.at, float3(1.1, 0.7, 0.9)), CutHangs);
             float turn = 0.0, high = 0.5;
             #endif
+            #if defined(CUT_STOOD)
+            if (StandInGone(c.band))
+            {
+                c.at = foot;
+                return c;
+            }
+            #endif
             c.at += SwayBough(c.at, turn, way) * (CutBoughs * high);
             c.at = SwayMoved(c.at, sway, float4(0.0, 0.0, 0.0, 0.0), float3(way.x, 0.0, way.y), float3(0.0, 1.0, 0.0), GrassGust(c.at.xz), turn);
             return c;
@@ -136,6 +144,11 @@ Shader "Boat/Cut Leaf"
             return saturate((a - 0.5) / max(fwidth(a), 0.0001) + 0.5);
         }
 
+        void CutHardSeen(float2 uv, float3 at)
+        {
+            clip(CutEdge(SAMPLE_TEXTURE2D(_CutSheet, sampler_CutSheet, uv).a, uv, at, normalize(_WorldSpaceCameraPos - at)) - 0.5);
+        }
+
         void CutHard(float2 uv)
         {
             clip(SAMPLE_TEXTURE2D(_CutSheet, sampler_CutSheet, uv).a - 0.5);
@@ -155,9 +168,11 @@ Shader "Boat/Cut Leaf"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "../../World/Shaders/FireLight.hlsl"
             #include "../../World/Shaders/LeafLight.hlsl"
+            #if defined(CUT_STOOD) && !defined(CUT_PALM)
+            #define CUT_CROWNED
+            #endif
+            #include "CutLight.hlsl"
 
-            static const float CutWrap = 0.28, CutThrough = 0.3, CutToward = 0.3, CutSoft = 0.3, CutLets = 0.6,
-                CutLeastSky = 0.32, CutLeastDusk = 0.75, CutDuskFrom = 0.3, CutLeastSun = 0.1, CutLitThrough = 0.5, CutSkyThrough = 0.6;
             #if defined(CUT_PALM)
             static const float CutComb = 0.13;
             #endif
@@ -170,6 +185,7 @@ Shader "Boat/Cut Leaf"
                 float4 cut : TEXCOORD2;
                 half3 tint : TEXCOORD3;
                 nointerpolation float2 band : TEXCOORD4;
+                half crown : TEXCOORD5;
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -182,23 +198,11 @@ Shader "Boat/Cut Leaf"
                 o.cut = float4(c.uv, c.open, c.loose);
                 o.tint = c.tint;
                 o.band = c.band;
-                return o;
-            }
-
-            half3 CutLamps(float3 p, float3 n, float4 positionCS)
-            {
-                half3 sum = half3(0.0, 0.0, 0.0);
-                #if defined(_ADDITIONAL_LIGHTS)
-                InputData inputData = (InputData)0;
-                inputData.positionWS = p;
-                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(positionCS);
-                uint pixelLightCount = GetAdditionalLightsCount();
-                LIGHT_LOOP_BEGIN(pixelLightCount)
-                    Light lamp = GetAdditionalLight(lightIndex, p);
-                    sum += lamp.color * (lamp.distanceAttenuation * saturate(dot(n, lamp.direction) * 0.65 + 0.35));
-                LIGHT_LOOP_END
+                o.crown = 1.0;
+                #if defined(CUT_CROWNED)
+                o.crown = CutOwnShade(c.at, _Trees[id], _MainLightPosition.xyz);
                 #endif
-                return sum;
+                return o;
             }
 
             half4 Frag(Varyings input) : SV_Target
@@ -215,25 +219,8 @@ Shader "Boat/Cut Leaf"
                 half open = input.cut.z;
                 half3 albedo = leaf.rgb * input.tint;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                half3 sun = light.color * (light.shadowAttenuation * CloudShadow(p.xz) * GreatShadow(p));
-                float toSun = dot(n, light.direction), toward = saturate(-dot(view, light.direction));
-                half face = saturate((toSun + CutWrap) / (1.0 + CutWrap));
-                half through = saturate(0.35 - 0.65 * toSun) * CutThrough;
-                half3 behind = half3(0.0, 0.0, 0.0);
-                float low = saturate(1.0 - light.direction.y / CutDuskFrom), share = lerp(lerp(CutLeastSky, CutLeastDusk, low), 1.0, open);
-                [branch] if (LeafLit())
-                {
-                    share = LeafSkyShare(share);
-                    through *= CutLitThrough;
-                    float3 toEye = LeafToEye(n, view);
-                    if (LeafSeen(view, light.direction)) behind = LeafThrough(albedo, sun, SampleSH(-toEye), toEye, view, light.direction, CutLets, open);
-                }
-                else through += toward * toward * toward * CutToward;
-                half most = max(max(albedo.r, albedo.g), max(albedo.b, 0.02));
-                half3 glows = albedo * albedo / most;
-                half3 sky = SampleSH(n) * share;
-                half3 lit = albedo * (sun * (face * lerp(CutLeastSun, 1.0, open)) + sky + CutLamps(p, n, input.positionCS) + FireLightOn(p, n, 0.5, _EffectTime))
-                    + glows * sun * (through * lerp(0.35, 1.0, open)) + behind + glows * SampleSH(-n) * (CutSkyThrough * open * low);
+                half3 sun = light.color * (light.shadowAttenuation * CloudShadow(p.xz) * GreatShadow(p) * input.crown);
+                half3 lit = CutLit(p, n, view, albedo, open, sun, light.direction, input.positionCS);
                 #if defined(CUT_PALM)
                 float3 between = normalize(light.direction + view);
                 half comb = saturate(dot(leaf.rgb, half3(1.6, 2.2, 0.5)) * 2.0);
@@ -324,6 +311,7 @@ Shader "Boat/Cut Leaf"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 nointerpolation float2 band : TEXCOORD1;
+                float3 at : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -333,13 +321,14 @@ Shader "Boat/Cut Leaf"
                 o.positionCS = BentClip(c.at);
                 o.uv = c.uv;
                 o.band = c.band;
+                o.at = c.at;
                 return o;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 StandInClip(input.positionCS.xy, input.band);
-                CutHard(input.uv);
+                CutHardSeen(input.uv, input.at);
                 return 0;
             }
             ENDHLSL
@@ -362,6 +351,7 @@ Shader "Boat/Cut Leaf"
                 float3 normalWS : TEXCOORD0;
                 float2 uv : TEXCOORD1;
                 nointerpolation float2 band : TEXCOORD2;
+                float3 at : TEXCOORD3;
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -372,13 +362,14 @@ Shader "Boat/Cut Leaf"
                 o.normalWS = c.n;
                 o.uv = c.uv;
                 o.band = c.band;
+                o.at = c.at;
                 return o;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 StandInClip(input.positionCS.xy, input.band);
-                CutHard(input.uv);
+                CutHardSeen(input.uv, input.at);
                 return half4(normalize(input.normalWS), 0.0);
             }
             ENDHLSL

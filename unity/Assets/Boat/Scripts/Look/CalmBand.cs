@@ -13,13 +13,15 @@ public readonly struct CalmBand
 
     static bool Ends(float share) => share is 0f or 1f;
 
-    public static CalmBand Round(float away, float a, float b, float c, float d)
+    public static CalmBand Round(float away, float a, float b, float c, float d, float e = 0f, float f = 0f)
     {
         float from = 0f, to = float.PositiveInfinity;
         Line(a);
         Line(b);
         Line(c);
         Line(d);
+        Line(e);
+        Line(f);
         return new CalmBand(from, to);
 
         void Line(float line)

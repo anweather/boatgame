@@ -16,9 +16,22 @@ void StandInClip(float2 pixel, float2 band)
 #endif
 }
 
+float4 _StandInLine;
+
 float2 StandInBand(float4x4 place)
 {
-    return float2(place._m30, 1.0 - place._m31);
+    float2 band = float2(place._m30, 1.0 - place._m31);
+    if (_StandInLine.z < 0.5) return band;
+    float3 foot = float3(place._m03, place._m13, place._m23);
+    float own = frac(sin(dot(foot.xz, float2(26.651, 61.337))) * 31415.927), tall = length(float3(place._m01, place._m11, place._m21));
+    float from = _StandInLine.x * tall * (1.0 + _StandInLine.y * (2.0 * own - 1.0));
+    float gone = saturate((distance(foot, _WorldSpaceCameraPos) / max(from, 0.01) - 1.0) / _StandInLine.w);
+    return _StandInLine.z < 1.5 ? float2(band.x, min(band.y, 2.0 - 2.0 * gone)) : float2(max(band.x, 1.0 - 2.0 * gone), band.y);
+}
+
+bool StandInGone(float2 band)
+{
+    return band.y <= band.x;
 }
 
 #endif

@@ -9,6 +9,16 @@ public static class TreeLevels
     public const float ForestWholeTo = 240f, PalmWholeTo = 180f, PalmPlainTo = 600f, ShrubWholeTo = 24f, LowGrowthTo = 110f, PlantsLowTo = 90f, PlantsHighTo = 220f;
     public const float FadeSeconds = 0.5f, Square = 64f;
 
+    public const float OwnSpread = 0.22f, OwnWide = 0.16f, OwnMetresATall = 12.5f, OwnFrom = 105f;
+
+    public static float OwnFar(float tall) => Mathf.Max(tall * OwnMetresATall, OwnFrom);
+
+    public static float OwnLeast(float line, float smallest) => line * smallest * (1f - OwnSpread);
+
+    public static float OwnMost(float line, float tallest) => line * tallest * (1f + OwnSpread) * (1f + OwnWide);
+
+    public static Vector4 OwnLine(float line, bool near, float spread = OwnSpread) => new Vector4(line, spread, near ? 1f : 2f, OwnWide);
+
     public static float Toward(float share, bool wanted, float seconds)
     {
         float goal = wanted ? 1f : 0f;

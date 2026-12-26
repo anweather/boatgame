@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class IslandPlantStand
 {
     static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), LeafFlashId = Shader.PropertyToID("_LeafFlash");
-    static readonly int BarkedId = Shader.PropertyToID("_Barked"), LitAlikeId = Shader.PropertyToID("_LitAlike"), FootLightId = Shader.PropertyToID("_FootLight");
+    static readonly int BarkedId = Shader.PropertyToID("_Barked"), LitAlikeId = Shader.PropertyToID("_LitAlike"), FootLightId = Shader.PropertyToID("_FootLight"), LineId = Shader.PropertyToID("_StandInLine");
 
     public const float ShadowReach = PalmStand.ShadowReach;
     const int Whole = 0, LowShading = 1, LowQuiet = 2, Far = 3, Lists = 4;
@@ -16,6 +16,8 @@ public sealed partial class IslandPlantStand
         public int slot;
         public IslandPlantShapes.Levels to;
         public Mesh[] leafed;
+        public TreePictures.One picture;
+        public float line;
         public readonly List<Matrix4x4>[] drawn = new List<Matrix4x4>[Lists];
         public readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Lists];
         public readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Lists];
@@ -30,8 +32,8 @@ public sealed partial class IslandPlantStand
     {
         public Square32 square;
         public List<Matrix4x4> places, leafed;
-        public float shown, whole, distant;
-        public bool shades;
+        public float shown, whole, distant, smallest, tallest;
+        public bool shades, nears, fars;
         public CalmBand calm;
     }
 
@@ -56,6 +58,18 @@ public sealed partial class IslandPlantStand
 
     static readonly Dictionary<int, Mesh[]> meshes = new();
     static readonly Dictionary<(int, LeafSheet), Mesh[]> leafedMeshes = new();
+
+    public enum Forced { No, Whole, Low, Unshaded, OldFar, Picture }
+
+    static readonly Material[] worn = new Material[1];
+
+    public static Material Worn => worn[0];
+
+    static readonly string TreesHeld = CommandLine.After("-trees-held");
+    static readonly bool HeldNear = TreesHeld == "near", HeldOut = TreesHeld == "none";
+
+    public Forced forced;
+    public float spread = TreeLevels.OwnSpread;
 
     readonly List<SlotDrawn> slots = new();
     readonly List<Block> blocks = new();
@@ -101,7 +115,7 @@ public sealed partial class IslandPlantStand
 
     public IslandPlantStand(IslandPlan plan, Laid laid, Material material)
     {
-        this.material = material;
+        worn[0] = this.material = material;
         sheet = laid.sheet;
         foreach (var _ in MeshesInParts(laid, double.MaxValue)) { }
         extent = new Bounds(new Vector3(plan.centre.x, 0f, plan.centre.y), Vector3.one);
@@ -138,9 +152,22 @@ public sealed partial class IslandPlantStand
             foreach (var pair in patch.kinds)
             {
                 Count += pair.Value.Count;
-                HeldIn(SlotOf(pair.Key), block).Add(new Held { square = square, places = pair.Value, leafed = patch.leafed.TryGetValue(pair.Key, out var fewer) ? fewer : pair.Value });
+                var (smallest, tallest) = Talls(pair.Value);
+                HeldIn(SlotOf(pair.Key), block).Add(new Held { smallest = smallest, tallest = tallest, square = square, places = pair.Value, leafed = patch.leafed.TryGetValue(pair.Key, out var fewer) ? fewer : pair.Value });
             }
         }
+    }
+
+    static (float smallest, float tallest) Talls(List<Matrix4x4> places)
+    {
+        float least = float.MaxValue, most = 0f;
+        foreach (var m in places)
+        {
+            float tall = m.GetColumn(1).magnitude;
+            least = Mathf.Min(least, tall);
+            most = Mathf.Max(most, tall);
+        }
+        return (least, most);
     }
 
     static List<Held> HeldIn(SlotDrawn slot, Block block)
@@ -167,7 +194,7 @@ public sealed partial class IslandPlantStand
     void Look(Block block, Vector3 eye)
     {
         block.wasNear = block.near;
-        block.near = Vector3.Distance(eye, block.bounds.ClosestPoint(eye)) <= ShadowReach || GeometryUtility.TestPlanesAABB(planes, block.bounds);
+        block.near = forced != Forced.No || Vector3.Distance(eye, block.bounds.ClosestPoint(eye)) <= ShadowReach || GeometryUtility.TestPlanesAABB(planes, block.bounds);
         if (!block.near && !block.wasNear) return;
         if (block.lo == null)
         {
@@ -207,17 +234,22 @@ public sealed partial class IslandPlantStand
         }
         float step = GameClock.Step;
         bool low = Settings.LowDetail;
+        float zoom = Mathf.Tan(30f * Mathf.Deg2Rad) / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
         foreach (var slot in slots)
         {
-            bool cut = leaves != null && slot.leafed != null;
+            bool cut = leaves != null && slot.leafed != null, sheeted = cut || ShapesOf(slot.slot)[1].Cut;
             float far = cut ? IslandPlantShapes.LeafedTo(slot.to) : slot.to.far;
             float to = StandIns.To(far, low && !slot.to.shadow);
-            if (to != slot.wasFar || low != slot.wasLow)
+            var picture = sheeted && !low ? Pictured(slot) : null;
+            float line = StandIns.To(picture != null ? TreeLevels.OwnFar(meshes[slot.slot][1].bounds.max.y) : slot.to.low, low) * zoom;
+            if (to != slot.wasFar || low != slot.wasLow || picture != slot.picture || line != slot.line)
                 foreach (var (_, held) in slot.stands)
                     foreach (var h in held) h.calm = default;
+            if (picture != slot.picture || line != slot.line) slot.stale = true;
+            (slot.picture, slot.line) = (picture, line);
             (slot.wasFar, slot.wasLow) = (to, low);
             foreach (var (block, held) in slot.stands)
-                if (block.near || block.wasNear) Level(slot, held, to, step, low);
+                if (block.near || block.wasNear) Level(slot, held, to, step, low, forced == Forced.No && HeldNear && slot.to.shadow ? Forced.Low : forced);
             slot.uploads = slot.stale;
             if (!slot.stale) continue;
             slot.nears = Shades(slot);
@@ -226,6 +258,15 @@ public sealed partial class IslandPlantStand
         for (int which = 0; which < Lists; which++)
             foreach (var slot in slots) Drawn(slot, which, (leaves != null && slot.leafed != null ? slot.leafed : meshes[slot.slot])[LevelOf[which]], which == Whole ? slot.nears : which == LowShading, slot.uploads);
     }
+
+    TreePictures.One Pictured(SlotDrawn slot)
+    {
+        if (!slot.to.shadow || slot.to.far < PicturedFrom) return null;
+        bool own = leaves != null && slot.leafed != null;
+        return TreePictures.Of((own ? slot.leafed : meshes[slot.slot])[1], own ? leaves : CutLeavesDrawn.Stood(ShapesOf(slot.slot)[1].cutSheet));
+    }
+
+    public const float PicturedFrom = 900f;
 
     static readonly System.Comparison<Held> NearestFirst = (a, b) => a.square.away.CompareTo(b.square.away);
     static readonly List<Held> before = new();
@@ -237,7 +278,7 @@ public sealed partial class IslandPlantStand
         return false;
     }
 
-    static void Level(SlotDrawn slot, List<Held> held, float far, float step, bool low)
+    static void Level(SlotDrawn slot, List<Held> held, float far, float step, bool low, Forced forced)
     {
         float wholeTo = StandIns.To(slot.to.whole, low), lowTo = StandIns.To(slot.to.low, low), shadeTo = StandIns.To(ShadowReach, low);
         foreach (var h in held)
@@ -245,16 +286,22 @@ public sealed partial class IslandPlantStand
             var s = h.square;
             if (!s.seen && !s.wasSeen) continue;
             bool stays = s.seen && s.wasSeen;
-            if (stays && h.calm.Holds(s.away)) continue;
+            if (stays && forced == Forced.No && h.calm.Holds(s.away)) continue;
             float at = stays ? step : -1f;
             float shown = TreeLevels.Toward(h.shown, s.away < far, at), whole = TreeLevels.Toward(h.whole, s.away < wholeTo, at), distant = TreeLevels.Toward(h.distant, s.away >= lowTo, at);
-            bool shades = slot.to.shadow && s.away < shadeTo;
-            h.calm = CalmBand.Settled(shown, whole, distant) ? CalmBand.Round(s.away, far, wholeTo, lowTo, shadeTo) : default;
-            if (s.seen != s.wasSeen || shown != h.shown || whole != h.whole || distant != h.distant || shades != h.shades) slot.stale = true;
+            if (forced != Forced.No) (shown, whole, distant) = (1f, forced == Forced.Whole ? 1f : 0f, forced >= Forced.OldFar ? 1f : 0f);
+            bool owns = slot.picture != null && forced == Forced.No;
+            float least = owns ? TreeLevels.OwnLeast(slot.line, h.smallest) - s.bounds.size.magnitude : 0f, most = owns ? TreeLevels.OwnMost(slot.line, h.tallest) : 0f;
+            bool nears = owns && s.away < most, fars = owns && s.away > least;
+            bool shades = forced != Forced.Unshaded && slot.to.shadow && s.away < shadeTo;
+            h.calm = CalmBand.Settled(shown, whole, distant) ? CalmBand.Round(s.away, far, wholeTo, lowTo, shadeTo, least, most) : default;
+            if (s.seen != s.wasSeen || shown != h.shown || whole != h.whole || distant != h.distant || shades != h.shades || nears != h.nears || fars != h.fars) slot.stale = true;
             h.shown = shown;
             h.whole = whole;
             h.distant = distant;
             h.shades = shades;
+            h.nears = nears;
+            h.fars = fars;
         }
     }
 
@@ -271,6 +318,12 @@ public sealed partial class IslandPlantStand
             if (!h.square.seen || h.shown <= 0f) continue;
             var places = cut ? h.leafed : h.places;
             ForestStand.Add(slot.drawn[Whole], places, TreeLevels.Whole(h.shown, h.whole));
+            if (h.nears || h.fars)
+            {
+                if (h.nears) ForestStand.Add(slot.drawn[h.shades ? LowShading : LowQuiet], places, TreeLevels.Plain(h.shown, h.whole));
+                if (h.fars) ForestStand.Add(slot.drawn[Far], places, TreeLevels.Plain(h.shown, h.whole));
+                continue;
+            }
             ForestStand.Add(slot.drawn[h.shades ? LowShading : LowQuiet], places, TreeLevels.Plain(h.shown, h.whole, h.distant));
             ForestStand.Add(slot.drawn[Far], places, TreeLevels.Distant(h.shown, h.whole, h.distant));
         }
@@ -279,7 +332,7 @@ public sealed partial class IslandPlantStand
     void Drawn(SlotDrawn slot, int which, Mesh mesh, bool shades, bool upload)
     {
         var list = slot.drawn[which];
-        if (list.Count == 0) return;
+        if (list.Count == 0 || HeldOut && slot.to.shadow && slot.to.far >= PicturedFrom) return;
         var buffer = slot.buffers[which];
         if (buffer == null || buffer.count < list.Count)
         {
@@ -297,8 +350,17 @@ public sealed partial class IslandPlantStand
         }
         var block = slot.blocks[which] ??= new MaterialPropertyBlock();
         if (upload) Dressed(slot, which, block, buffer);
+        bool pictured = which == Far && slot.picture != null && forced != Forced.OldFar;
+        block.SetVector(LineId, slot.picture == null || which == Whole || forced != Forced.No || HeldNear ? Vector4.zero : TreeLevels.OwnLine(slot.line, which != Far, spread));
         var shadows = shades ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-        var rp = new RenderParams(StandInFades.Of(material, slot.fades[which])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = shades ? slot.boxes[which] : extent, matProps = block };
+        var rp = new RenderParams(StandInFades.Of(material, slot.fades[which] || slot.picture != null && which != Whole)) { shadowCastingMode = shadows, receiveShadows = forced != Forced.Unshaded, worldBounds = shades ? slot.boxes[which] : extent, matProps = block };
+        if (pictured)
+        {
+            TreePictures.Dress(block, slot.picture);
+            rp.material = TreePictures.Drawn;
+            CutLeavesStood.Part("far trees", rp, TreePictures.Card, 0, list.Count);
+            return;
+        }
         if (leaves != null && slot.leafed != null)
         {
             rp.material = leaves;

@@ -1113,8 +1113,8 @@ Look/AshoreShapesSmall.cs
 Look/AshoreShapesYard.cs
 Look/BeachSands.cs
 Look/BirdKind.cs
+Look/BlocksPacked.cs
 Look/CalmBand.cs
-Look/PlantBox.cs
 Look/DriftwoodShape.cs
 Look/FallenPalms.cs
 Look/FireFlow.cs
@@ -1157,6 +1157,7 @@ Look/IslandPlantShapesWarm.cs
 Look/LeafBrush.cs
 Look/LeafGrowth.cs
 Look/PalmCut.cs
+Look/PlantBox.cs
 Look/PlantBrush.cs
 Look/PlantBrushTurned.cs
 Look/PlantKit.cs
