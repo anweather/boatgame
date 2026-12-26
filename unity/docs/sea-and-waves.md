@@ -876,7 +876,9 @@ From those, the breaking waves:
 `Shaders/SeaShallows.hlsl`, called where `_BeachLook.x > 0`; from what `Sea.shader` has read already, no texture read more at a pixel.
 `ShallowSeen` (from `SeaNear.hlsl`'s `SeenThrough`, in place of its own colour): the bottom through water that keeps its blue and green, and the
 light pale sand sends back into the water, growing with depth, so a thin sheet stays clear. `SeaStirred`: sand in the water where waves break,
-from wind level 2 (`StirFrom`), whole at 4.4. `WashLace`: the surf's and the wash's foam as bubbles' round holes at three sizes, denser at the front,
+from wind level 2 (`StirFrom`), whole at 4.4. It thickens over the way
+the light takes, bent down into the water's own depth, never the straight look from the eye: at a flat look that is tens of metres, and a tan band lay
+over the reef's crest in any moderate wind. `WashLace`: the surf's and the wash's foam as bubbles' round holes at three sizes, denser at the front,
 carried up and back with the wash, within `LaceReach` (60 m); a bright bead at the sheet's edge while it rises (`washEdge`).
 The land's half and the pictures: `islands-and-land.md`, "The beach's own look".
 

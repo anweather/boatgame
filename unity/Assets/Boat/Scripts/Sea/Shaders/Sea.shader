@@ -606,7 +606,7 @@ Shader "Boat/Sea"
                 float along = FarWaterAlong;
                 float stirred = _BeachLook.x > 0.0 ? SeaStirred(surfPresence, surfBroken, depth, local) : 0.0;
                 [branch] if (nearWater > 0.0)
-                    color = lerp(color, SeenThrough(color, screen, input.positionCS.w, v, n, light, shade, absorbed, rain, squeeze, stirred, soft, along), SeaBedHandedOver(p.xz));
+                    color = lerp(color, SeenThrough(color, screen, input.positionCS.w, v, n, light, shade, absorbed, rain, squeeze, stirred, max(depth, 0.0), soft, along), SeaBedHandedOver(p.xz));
 
                 float faceSteep = length(input.normalWS.xz);
                 #if !defined(SEA_LOW)
