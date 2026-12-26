@@ -5,7 +5,7 @@ using UnityEngine;
 public static class KitDrawn
 {
     static readonly Dictionary<string, Material> materials = new();
-    static readonly int LeafLetsId = Shader.PropertyToID("_DetailNormalMapScale");
+    static readonly int LeafLetsId = Shader.PropertyToID("_DetailNormalMapScale"), SmoothnessId = Shader.PropertyToID("_Smoothness");
 
     public static void Skins(Transform root, string name, IEnumerable<KitMesh.Skin> skins, bool solid)
     {
@@ -312,6 +312,19 @@ public static class KitDrawn
         var drawn = go.AddComponent<MeshRenderer>();
         drawn.sharedMaterial = material;
         return drawn;
+    }
+
+    public static Material Afar(AfarSheet sheet)
+    {
+        var from = Paint(KitLook.Stone);
+        if (from == null) return null;
+        var laid = new Texture2D(AfarSheet.Wide, sheet.High, TextureFormat.RGBA32, true) { name = "houses from afar", filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+        for (int level = 0; level < laid.mipmapCount; level++) laid.SetPixels32(sheet.Mips[level], level);
+        laid.Apply(false, true);
+        var material = StandInLooks.Paletted(from, laid, from.name + " (houses from afar)");
+        material.SetFloat(SmoothnessId, 0f);
+        if (RainyTowns.On) TownRain.Stuff(material, KitWetLooks.Of(CityLooks.HomeThatch));
+        return material;
     }
 
     public static Transform Post(Transform parent, Vector3 foot, Vector3 top, float thick, Material material)

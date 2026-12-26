@@ -189,9 +189,11 @@ public class BuildingKit : MonoBehaviour
     public static Transform Decking(Transform parent, float walkWidth, float walkLength, float headWidth, float headDepth, int seed, KitTheme theme = KitTheme.Home) =>
         Drawn("Planks", DockDeck.Build(walkWidth, walkLength, headWidth, headDepth, seed), Of(KitLook.WornPlank, theme), parent);
 
+    public const string Thatched = "Thatch";
+
     public static Transform Pitch(Transform parent, Vector3 at, Vector3 size, Quaternion turn, bool round, KitTheme theme = KitTheme.Home)
     {
-        var go = new GameObject("Thatch");
+        var go = new GameObject(Thatched);
         go.transform.SetParent(parent, false);
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = size;

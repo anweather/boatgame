@@ -1,0 +1,45 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// A whole building as it is looked at to paint its shape from afar (#1766): its triangles, and what one shows at a point: its look's colour or its painting's there, its facing, and how dark it is indoors.
+public sealed class AfarWhole
+{
+    public readonly AfarSolid solid = new();
+    public readonly Vector3 lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue;
+    readonly List<(KitMesh.Skin skin, KitPainting painting, Vector3 colour, float shade, int first)> skins = new();
+
+    public AfarWhole(KitMesh mesh)
+    {
+        foreach (var k in mesh.skins)
+        {
+            if (k.triangles.Count == 0) continue;
+            int first = solid.at.Count;
+            foreach (var v in k.vertices)
+            {
+                solid.at.Add(v);
+                lo = Vector3.Min(lo, v);
+                hi = Vector3.Max(hi, v);
+            }
+            foreach (int i in k.triangles) solid.triangles.Add(first + i);
+            for (int i = 0; i < k.triangles.Count; i += 3) solid.owner.Add(skins.Count);
+            skins.Add((k, k.Painted ? KitPaintings.Of(k.look) : null, Linear(KitMesh.ColourOf(KitMesh.Outdoors(k.look))), k.look.EndsWith(KitMesh.Indoors) ? KitMesh.ShadeOf(k.look) : 0f, first));
+        }
+    }
+
+    static Vector3 Linear(Color c)
+    {
+        var l = c.linear;
+        return new Vector3(l.r, l.g, l.b);
+    }
+
+    public (Vector3 colour, Vector3 facing, float shade) At(int t, Vector3 shares)
+    {
+        var (skin, painting, colour, shade, first) = skins[solid.owner[t / 3]];
+        int a = solid.triangles[t] - first, b = solid.triangles[t + 1] - first, c = solid.triangles[t + 2] - first;
+        var facing = (skin.normals[a] * shares.x + skin.normals[b] * shares.y + skin.normals[c] * shares.z).normalized;
+        if (painting == null) return (colour, facing, shade);
+        var uv = skin.UvOf(a) * shares.x + skin.UvOf(b) * shares.y + skin.UvOf(c) * shares.z;
+        return (Linear(painting.At(uv.x, uv.y)), facing, shade);
+    }
+}

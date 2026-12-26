@@ -448,6 +448,7 @@ IslandMaker/City/Grounds/WorkedGroundFloors.cs
 IslandMaker/City/Grounds/WorkedGroundLooks.cs
 IslandMaker/City/Grounds/WorkedGroundStones.cs
 IslandMaker/City/Grounds/WorkedGroundTended.cs
+IslandMaker/City/HomeVillage/HomeAfar.cs
 IslandMaker/City/HomeVillage/HomeBroken.cs
 IslandMaker/City/HomeVillage/HomeClear.cs
 IslandMaker/City/HomeVillage/HomeFallen.cs
@@ -794,6 +795,13 @@ IslandMaker/Sites.cs
 IslandMaker/TrailsToViews.cs
 IslandMaker/Way.cs
 Kit/AboardPaint.cs
+Kit/AfarLight.cs
+Kit/AfarPicture.cs
+Kit/AfarShape.cs
+Kit/AfarSheet.cs
+Kit/AfarTold.cs
+Kit/AfarView.cs
+Kit/AfarWhole.cs
 Kit/BuiltParts.cs
 Kit/CarriedParts.cs
 Kit/CityLooks.cs
@@ -808,6 +816,7 @@ Kit/IslandBarkPictures.cs
 Kit/IslandSprayCanvas.cs
 Kit/IslandSprayPaint.cs
 Kit/IslandSprayPictures.cs
+Kit/KitAfar.cs
 Kit/KitCollapse.cs
 Kit/KitGrain.cs
 Kit/KitGrown.cs
@@ -836,6 +845,7 @@ Kit/SprayPaintShore.cs
 Kit/StreetPaint.cs
 Kit/TidePaint.cs
 Kit/TimberPaint.cs
+Kit/Tones.cs
 Kit/WetGround.cs
 Kit/WreckPaint.cs
 Kit/WreckParts.cs
@@ -1114,7 +1124,6 @@ Look/AshoreShapesYard.cs
 Look/BeachSands.cs
 Look/BirdKind.cs
 Look/CalmBand.cs
-Look/PlantBox.cs
 Look/DriftwoodShape.cs
 Look/FallenPalms.cs
 Look/FireFlow.cs
@@ -1157,6 +1166,7 @@ Look/IslandPlantShapesWarm.cs
 Look/LeafBrush.cs
 Look/LeafGrowth.cs
 Look/PalmCut.cs
+Look/PlantBox.cs
 Look/PlantBrush.cs
 Look/PlantBrushTurned.cs
 Look/PlantKit.cs

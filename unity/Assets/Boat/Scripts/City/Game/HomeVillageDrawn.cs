@@ -111,6 +111,7 @@ public static class HomeVillageDrawn
             else LongHouse(built, woven, homes, plan, h);
         }
         bool again = HomeVillageMadeShown.On;
+        Material afar = null;
         var pads = again ? new KitMesh() : solid;
         Pads(pads, again ? pads : built, plan);
         Stones(pads, plan);
@@ -124,7 +125,7 @@ public static class HomeVillageDrawn
             KitDrawn.Draw(homes, "Footings", solid, true);
             HomeVillageMadeShown.Bare(homes);
             KitDrawn.Draw(root, "Pads and their walls", pads, true);
-            HomeVillageMadeShown.Draw(village, root, plan, shapes, farther);
+            afar = HomeVillageMadeShown.Draw(village, root, plan, shapes, farther);
         }
         else
         {
@@ -135,6 +136,7 @@ public static class HomeVillageDrawn
         }
         var letGo = root.gameObject.AddComponent<HomeVillageLetGo>();
         letGo.stain = stain;
+        letGo.afar = afar;
         if (shapes.heard != null && TownHeard.Here == null) TownHeard.Here = letGo.heard = shapes.heard;
         letGo.Keep(root);
         letGo.Keep(homes);

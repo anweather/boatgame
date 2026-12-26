@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed class HomeVillageLetGo : MonoBehaviour
 {
     public Texture2D stain;
+    public Material afar;
     public TownHeard heard;
     readonly List<Mesh> meshes = new();
 
@@ -23,6 +24,11 @@ public sealed class HomeVillageLetGo : MonoBehaviour
         if (heard != null && TownHeard.Here == heard) TownHeard.Here = null;
         foreach (var m in meshes) Gone(m);
         meshes.Clear();
+        if (afar != null)
+        {
+            Gone(afar.mainTexture);
+            Gone(afar);
+        }
         if (stain == null) return;
         KitGroundStain.Hide();
         Gone(stain);
