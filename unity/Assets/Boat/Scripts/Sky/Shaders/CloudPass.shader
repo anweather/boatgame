@@ -227,7 +227,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 float way = floor(i.uv.x * _HazeLine.x) * (2.0 * PI / _HazeLine.x);
                 float3 d = JustOverTheLine(way, _HazeLine.y);
                 float3 sun = normalize(_SunDirection);
-                SkyAir a = SkyAirAt(d, sun, 0.0);
+                SkyAir a = SkyAirAt(d, sun);
                 float3 night = SilverSky(d, sun, a.air + (_Night.x > 0.001 ? NightGlowAt(d) : 0.0));
                 float look = floor(i.positionCS.y);
                 float4 c = CloudsAndRain(d, sun, float2(i.positionCS.x, look), (look + 0.5) / _HazeLine.z, a.air, a.deck, a.breaks);

@@ -1327,6 +1327,7 @@ Play/ThirdPerson.cs
 Play/TownStride.cs
 Play/TwoHandsOn.cs
 Play/ViewClear.cs
+Play/ViewTilt.cs
 Play/Voyage.cs
 Play/WarmPace.cs
 Save/CrewToCome.cs
