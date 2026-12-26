@@ -126,7 +126,7 @@ export function seaProgram(t, out, keyword, shore = false, high = false, met = s
   const name = `${shore ? 'seashore' : 'sea'}${high ? '-high' : ''}${met ? '-met' : ''}${hull ? '-hull' : ''}${keyword ? `-${keyword}` : ''}`, kept = join(out, `${name}-reflect.json`);
   if (existsSync(kept) && statSync(kept).mtimeMs >= statSync(join(out, 'reflects.json')).mtimeMs) return { name, vert: `${name}.vert.spv`, reflect: JSON.parse(readFileSync(kept, 'utf8')) };
   const pass = passProgram(readFileSync(join(seaShaders, 'Sea.shader'), 'utf8'), 0), src = join(out, 'sea-pass.hlsl');
-  const given = ['-D', 'SEA_CHALK_MILK=1', ...(shore ? ['-D', 'char=charColour', '-D', 'BENCH_SHADOWS'] : []), ...(high ? ['-D', 'SEA_FROM_HIGH=1'] : []), ...(met ? ['-D', 'SEA_MET=1'] : []), ...(hull ? ['-D', 'SEA_KEPT_OUT=1'] : []), ...(keyword ? ['-D', `${keyword}=1`] : [])];
+  const given = [...(shore ? ['-D', 'char=charColour', '-D', 'BENCH_SHADOWS'] : []), ...(high ? ['-D', 'SEA_FROM_HIGH=1'] : []), ...(met ? ['-D', 'SEA_MET=1'] : []), ...(hull ? ['-D', 'SEA_KEPT_OUT=1'] : []), ...(keyword ? ['-D', `${keyword}=1`] : [])];
   writeFileSync(src, drawnWide(pass.text));
   seaDxc(t, out, src, 'vs', pass.vertex, `${name}.vert.spv`, given);
   seaDxc(t, out, src, 'ps', pass.fragment, `${name}.frag.spv`, given);
@@ -535,7 +535,7 @@ export function draw(v) {
     }
     const before = new Set(seq.missing);
     seq.unset.clear();
-    const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore), sea.globals._SeaFromHigh?.[0] > 0, stormSea, v.craft?.boat === 'ship');
+    const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore), sea.globals._SeaFromHigh?.[0] > 0, stormSea || g._SeaChalkMilk?.[3] > 0, v.craft?.boat === 'ship');
     if (v.count) {
       seq.countedSea = v.count === 'sea' ? drawnBy.name : v.count;
       countedShader(run, t, spv, seq.countedSea);

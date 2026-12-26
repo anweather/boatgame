@@ -73,6 +73,9 @@ of the sky or the sea, the land's impossible mixes, and the rules of `Editor/For
 | processor seconds, the newer compiler | 851 | 461 |
 | the same forms by the older one, reckoned from a kept build's seconds a form | 35,200 (some 58 min) | 19,800 (some 33 min) |
 
+**A passing look needs no word of its own.** The milky sea before a fresh fall of chalk had one, and it doubled the sea's pixels, 40 forms to 80 by `shader-forms.mjs` (#1764). It now comes with `SEA_MET`, the word for whatever is met for a
+while (`LooksCompiled`), behind a `[branch]` on its own number: +7 sums a pixel of 4,242 in a storm with no milk, +154 of 6,434 in the milk, nothing elsewhere. Whoever wears that word leaves its numbers at nought when it goes. `SeaLooksTests` holds the count.
+
 `core/Tests/FormsNeverMetTests.cs` reads the scenes, materials and code for what the reasons rest on. **Change a rule, and raise the number in
 `VariantsMet`'s `[BuildCallbackVersion]`:** without it Unity keeps what it left out until the shader itself changes.
 

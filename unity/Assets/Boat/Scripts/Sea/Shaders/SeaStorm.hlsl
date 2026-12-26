@@ -174,7 +174,7 @@ half3 StormFoot(half3 color, float3 p, StormSea s, half3 light, float turned)
     color = lerp(color, light * s.skyLeft, RainFootPale * foot);
     color = lerp(color, atTheLine, SheenMost * pow(saturate(turned), 4.0) * s.shut * (1.0 - s.rough) * smoothstep(SheenFrom, SheenWhole, away) * (1.0 - saturate(_StormMurk)));
     color = lerp(color * (1.0 - LineDark * s.line_), light, 0.55 * s.crown);
-    color = lerp(color, max(color, atTheLine * WavesSeenBright), saturate(_StormMurk) * WavesSeen * turned * turned);
+    color = lerp(color, max(color, atTheLine * WavesSeenBright), (_SeaStorm.x > 0.0 ? saturate(_StormMurk) : 0.0) * WavesSeen * turned * turned);
     return lerp(atTheLine, color, (half)s.through);
 }
 #else
