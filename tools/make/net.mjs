@@ -96,7 +96,7 @@ const modes = {
   leave: { joiner: ['-net-test-leave'], hoster: ['-net-test-leave'], aboard: true, apart: true, joinerSave: '{"version":17,"world":123.0,"when":"the joiners own game"}' },
   own: { joiner: ['-net-test-own'], hoster: ['-net-test-own'], aboard: true },
   moored: { joiner: ['-net-test-moored'], hoster: ['-net-test-moored'], aboard: true },
-  dock: { joiner: ['-net-test-dock'], hoster: ['-net-test-dock'], aboard: true },
+  dock: { joiner: ['-net-test-dock'], hoster: ['-net-test-dock'], aboard: true, until: reports.dockRun.over },
   haul: { joiner: ['-net-test-haul'], hoster: ['-net-test-haul'], aboard: true },
   towown: { joiner: ['-net-test-tow-own'], hoster: ['-net-test-tow-own'], aboard: true },
   canoe: { joiner: ['-net-test-canoe'], hoster: ['-net-test-canoe'], aboard: true },
