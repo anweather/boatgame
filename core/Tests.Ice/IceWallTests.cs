@@ -55,6 +55,22 @@ public class IceWallTests
         Assert.That(IceWall.OverHorizon(Before(IceWall.SeenFrom + 1f), 5000f), Is.False);
     }
 
+    [TestCase(4f, 36000f, 44000f)]
+    [TestCase(230f, 50000f, 50000f)]
+    [TestCase(1700f, 50000f, 50000f)]
+    public void SailingTowardItItComesOnceAndStaysAndNoneOfItIsAboveTheHorizonWhereItComes(float eye, float soonest, float latest)
+    {
+        float came = 0f;
+        for (float away = 56000f; away > 0f; away -= 50f)
+        {
+            bool drawn = IceWall.OverHorizon(new Vector2(0f, IceWall.Line - away), eye);
+            if (came == 0f && drawn) came = away;
+            Assert.That(drawn, Is.EqualTo(came > 0f), $"{away} m off from {eye} m up");
+        }
+        Assert.That(came, Is.InRange(soonest - 60f, latest + 60f));
+        if (latest < IceWall.SeenFrom) Assert.That(came - IceWall.BayDeep - IceWall.Ragged, Is.GreaterThan(Reach.OverHorizon(eye, IceWall.Highest + IceWall.Jag) - 60f));
+    }
+
     [Test]
     public void NothingOfTheWallStandsHigherOrNearerThanTheHorizonIsAskedFor()
     {
