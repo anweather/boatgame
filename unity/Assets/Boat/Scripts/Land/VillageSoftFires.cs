@@ -23,6 +23,10 @@ public partial class Village
     readonly Stack<List<HearthFlames.Card>> cardsSpare = new();
     readonly List<(Vector3 bed, List<HearthFlames.Card> cards, float size)> softFires = new();
     readonly Plane[] softPlanes = new Plane[6];
+    readonly Dictionary<int, float> softGlows = new();
+    const int SoftUnseenTurns = 4;
+    int softLookedAt = -1;
+    bool softLooks;
     static readonly HearthFlames.Kind[] softKinds = (HearthFlames.Kind[])System.Enum.GetValues(typeof(HearthFlames.Kind));
     Vector3 softEye;
     System.Comparison<HearthFlames.Card> farthestCard;
@@ -36,10 +40,25 @@ public partial class Village
     float SoftGlow(Vector3 bed, float size, int own, double now)
     {
         if (!HearthFlames.On) return 1f;
+        bool seen = SoftInPicture(bed);
+        if (!seen && !GameClock.Scripted && (GameClock.Frame + own) % SoftUnseenTurns != 0 && softGlows.TryGetValue(own, out float last)) return last;
         var cards = cardsSpare.Count > 0 ? cardsSpare.Pop() : new List<HearthFlames.Card>();
-        softFires.Add((bed, cards, size));
         HearthFlames.At(cards, bed, size, now, own, SoftWindAt(bed));
-        return HearthFlames.Glow(cards, size);
+        if (seen) softFires.Add((bed, cards, size));
+        else cardsSpare.Push(cards);
+        return softGlows[own] = HearthFlames.Glow(cards, size);
+    }
+
+    bool SoftInPicture(Vector3 bed)
+    {
+        if (softLookedAt != GameClock.Frame)
+        {
+            softLookedAt = GameClock.Frame;
+            var cam = Camera.main;
+            softLooks = cam != null;
+            if (softLooks) GeometryUtility.CalculateFrustumPlanes(cam, softPlanes);
+        }
+        return softLooks && GeometryUtility.TestPlanesAABB(softPlanes, new Bounds(bed + Vector3.up * SoftMiddle, Vector3.one * SoftReach));
     }
 
     Vector2 SoftWindAt(Vector3 at)
@@ -61,7 +80,6 @@ public partial class Village
         var eye = softEye = cam.transform.position;
         farthestFire ??= (a, b) => (b.bed - softEye).sqrMagnitude.CompareTo((a.bed - softEye).sqrMagnitude);
         farthestCard ??= (a, b) => (b.foot - softEye).sqrMagnitude.CompareTo((a.foot - softEye).sqrMagnitude);
-        GeometryUtility.CalculateFrustumPlanes(cam, softPlanes);
         softFires.Sort(farthestFire);
         foreach (var kind in softKinds)
         {
@@ -74,7 +92,6 @@ public partial class Village
         foreach (var (bed, cards, size) in softFires)
         {
             cardsSpare.Push(cards);
-            if (!GeometryUtility.TestPlanesAABB(softPlanes, new Bounds(bed + Vector3.up * SoftMiddle, Vector3.one * SoftReach))) continue;
             bool fine = (bed - eye).sqrMagnitude < SoftFineWithin * SoftFineWithin;
             cards.Sort(farthestCard);
             foreach (var c in cards)
