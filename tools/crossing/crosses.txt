@@ -1113,6 +1113,7 @@ Look/AshoreShapesSmall.cs
 Look/AshoreShapesYard.cs
 Look/BeachSands.cs
 Look/BirdKind.cs
+Look/CalmBand.cs
 Look/DriftwoodShape.cs
 Look/FallenPalms.cs
 Look/FireFlow.cs

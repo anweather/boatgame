@@ -359,7 +359,7 @@ public partial class Village : MonoBehaviour
             daylit[i].intensity = DaylightBright * day;
         }
         LightRooms(eye);
-        if (HearthFlames.On) SoftFires(cam, GameClock.Now);
+        if (HearthFlames.On) SoftFires(cam);
         Nearest(cam != null ? cam.transform.position : Fire, hour);
         Shader.SetGlobalVectorArray(FireAtId, fireAt);
         var sky = theSky.InScene;

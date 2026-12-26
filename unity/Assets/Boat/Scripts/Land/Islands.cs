@@ -108,7 +108,16 @@ public partial class Islands : MonoBehaviour
             {
                 if (b.root == null || b.raising != null) continue;
                 foreach (var s in RaisingStep.ByRaise)
-                    if (s.DrawRound == round) s.Draw(b, eye);
+                {
+                    if (s.DrawRound != round) continue;
+                    if (!b.shown)
+                    {
+                        s.Draw(b, eye);
+                        continue;
+                    }
+                    using var cost = Cost.Of(s.Drawing);
+                    s.Draw(b, eye);
+                }
             }
     }
 
