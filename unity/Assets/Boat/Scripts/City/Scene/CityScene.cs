@@ -282,8 +282,9 @@ public class CityScene : MonoBehaviour
         {
             CityHouses.SignsLettered();
             Lamps = gameObject.AddComponent<CityLamps>();
-            Lamps.Lay(root, Furniture.placed, GroundLocal, glow, Night);
-            Lamps.LayPosts(root, Furniture.placed, GroundLocal, windows, farLights);
+            float paving = GroundLamps.Seen(CityGround.PavedColour(Plan.theme.id));
+            Lamps.Lay(root, Furniture.placed, GroundLocal, glow, Night, paving);
+            Lamps.LayPosts(root, Furniture.placed, GroundLocal, windows, farLights, paving);
         });
         jobs.Add(2, Vector3.zero, LayFurniture, () => Smokes = CitySmoke.Lay(root, smoke, Blocks, Plan, seed));
         jobs.Sort();

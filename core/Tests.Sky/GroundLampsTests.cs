@@ -3,23 +3,35 @@ using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using UnityEngine;
 
-// The ground and the grass by a lamp are lit as the paving beside them (GroundLamps): the same strength within a fifth (the grass, whose blades stand up to the light, within four tenths) from the lamp's foot to six metres for a street's post and a village's lamp, never burnt white, no leap as the next lamp takes over, a fire near by keeps its place, and whoever hangs such a lamp has named it for the ground.
+// The ground and the grass by a lamp are lit as the paving beside them (GroundLamps): the same strength within a fifth (the grass, whose blades stand up to the light, within four tenths) from the lamp's foot to six metres for a street's post and a village's lamp, never burnt white, no leap as the next lamp takes over, a fire near by keeps its place, a lawn is seen no brighter than a dark paving beside the same lamp (the chalk city's low cressets) and by a pale one the light is the usual, and whoever hangs such a lamp has named it for the ground.
 public class GroundLampsTests
 {
     static readonly (float high, float reach, float bright)[] Lamps = { (3f, 11f, 2.2f), (2.2f, 11f, 2.2f), (2.5f, 7f, 1.6f) };
 
-    static float Held(float light) => light * LampHeld.Share(light);
+    static readonly (float high, float reach, float bright)[] CityLampsHung = { (0.92f, 11f, 2.2f), (0.92f, 4.5f, 1.4f), (0.92f, 12f, 2.6f), (0.5f, 16f, 4f), (0.86f, 5f, 1.4f), (3f, 11f, 2.2f) };
+    static readonly Color DarkStone = KitPalette.SwatchOf(KitLook.Stone).colour, BoneSand = KitMesh.ColourOf("bone.bonesand");
 
-    static float Paving(float high, float reach, float bright, float along)
+    static float Paving(float high, float reach, float bright, float along) => GroundLamps.Paved(high, reach, bright, along);
+
+    static float Ground(float high, float reach, float bright, float along, float wrap) => GroundLamps.Grown(high, reach, bright, along, wrap, GroundLamps.Usual);
+
+    [Test]
+    public void ALawnIsSeenNoBrighterThanTheDarkPavingBesideTheSameLamp([Values(0, 1, 2, 3, 4, 5)] int which)
     {
-        float d2 = high * high + along * along, r = d2 / (reach * reach), edge = Mathf.Clamp01(1f - r * r);
-        return Held(bright * edge * edge / d2) * high / Mathf.Sqrt(d2);
+        var (high, reach, bright) = CityLampsHung[which];
+        float paving = GroundLamps.Seen(DarkStone);
+        var fit = GroundLamps.FittedTo(high, reach, bright, paving);
+        TestContext.Out?.WriteLine($"{high} m high: bright {fit.bright:0.00}, reaches {fit.reaches:0.00}");
+        for (float along = 0f; along <= 6f; along += 0.25f)
+            Assert.LessOrEqual(GroundLamps.Lawn * GroundLamps.Grown(high, reach, bright, along, 0.8f, fit), paving * Paving(high, reach, bright, along) * 1.05f + GroundLamps.Unseen, along + " m");
+        Assert.Greater(GroundLamps.Lawn * GroundLamps.Grown(high, reach, bright, 1f, 0.8f, fit), paving * Paving(high, reach, bright, 1f) * 0.4f, "and still lit");
     }
 
-    static float Ground(float high, float reach, float bright, float along, float wrap)
+    [Test]
+    public void ByThePaleStreetsOfTheBoneCityALampLightsTheGroundAsItDid([Values(0, 1, 2, 3, 4, 5)] int which)
     {
-        float d2 = high * high + along * along, r = reach * GroundLamps.Reaches, edge = Mathf.Clamp01(1f - d2 / (r * r));
-        return Held(bright * GroundLamps.Bright * edge * edge * edge / (d2 + 1f)) * (high / Mathf.Sqrt(d2) + wrap) / (1f + wrap);
+        var (high, reach, bright) = CityLampsHung[which];
+        Assert.AreEqual(GroundLamps.Usual, GroundLamps.FittedTo(high, reach, bright, GroundLamps.Seen(BoneSand)));
     }
 
     [Test]
@@ -81,9 +93,11 @@ public class GroundLampsTests
     [Test]
     public void WhoeverHangsALampNamesItForTheGround()
     {
-        Assert.AreEqual(2, Code("City/Scene/CityLamps.cs").Split("GroundLampsLit.Hang(light);").Length - 1, "a street's posts and an inn's lamps");
+        Assert.AreEqual(2, Code("City/Scene/CityLamps.cs").Split("GroundLampsLit.Hang(light, fit);").Length - 1, "a street's posts and an inn's lamps, fitted to the paving");
         StringAssert.Contains("GroundLampsLit.Hang(light);", Code("City/Game/HomeVillageLamps.cs"));
-        StringAssert.Contains("GroundLampsLit.Hang(s.light);", Code("City/Game/CityIndoorsShown.cs"));
+        StringAssert.Contains("GroundLampsLit.Hang(s.light, lampFit);", Code("City/Game/CityIndoorsShown.cs"));
+        StringAssert.Contains("* fit.bright *", Code("World/GroundLampsLit.cs"));
+        StringAssert.Contains("* fit.reaches)", Code("World/GroundLampsLit.cs"));
     }
 
     static string Code(string file, [CallerFilePath] string here = "") => File.ReadAllText(Path.Combine(Path.GetDirectoryName(here), "../../unity/Assets/Boat/Scripts", file));
