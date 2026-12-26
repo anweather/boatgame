@@ -259,6 +259,9 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     (`UnderLine.hlsl`, `Waterline.shader`) draws the line, makes what is under it up to 13% larger from the screen's picture, and the drops after.
     The sea as drawn stands a few centimetres off the line's own height near the eye, more in a great wave, so rays just over the line may meet no water: `Waterline.shader`'s first pass
     (`UnderSkin`) draws the bed there as seen through water, only where the sea's stencil bit (1; the hull's lid has 8) says the sea has drawn nothing. It was a flat grey laid over the sea too.
+    **The line lies on the water that is drawn, and the sea's triangles say which side of it one sees.** On the sand the drawn wash has tongues the plain sheet (`Surf.Sheet`, what everything floats on) has not, and a great
+    wave's run up the beach stands on them: `WashTongues.More` gives the line that difference (9 to 15 cm, without it). Which face of the sea is seen is `SV_IsFrontFace`, never the drawn normal, which leaves out the surf's
+    slope and has a great wave's only along the way straight out from where it lands: by it the sea a hand before the eye was taken for its underside, a flat slab of sand and green for four pictures in sixty as the eye went under.
     What fades by the air alone (boats, people) takes the air's fade while the view is cut and the water's (`IEyeInWater.Fades`) once it is all under.
   - **Its cost**, texture reads and sums a pixel, counted from the compiled shaders with the switch's branches settled: above water none, the same count to the sum (the sea 121 and 8,493,
     the land 25 and 6,356, the reef 4 and 137). Under, before and after: the water with nothing in it 0 and 313, now 3 and 127; the sea from below 2 and 381, now 22 and 627; the reef 6 and 425, now 4 and 335; the land 27 and 6,076,

@@ -416,11 +416,10 @@ Shader "Boat/Sea"
                 [branch] if (under && _UnderClear.x > 0.0)
                 {
                     float3 fromEye = p - _WorldSpaceCameraPos;
-                    bool above = dot(fromEye, input.normalWS) < 0.0;
                     half3 fromBelow = UnderSurfaceSeen(p, input.normalWS, input.local.xy, input.local.zw, input.surf.w);
                     under = UnderHere(p);
-                    if (under == above && -mul((float3x3)UNITY_MATRIX_V, fromEye).z < _UnderLine.w) discard;
-                    if (under) return half4(above ? UnderOpen(normalize(fromEye)) : fromBelow, 1.0);
+                    if (under == front && -mul((float3x3)UNITY_MATRIX_V, fromEye).z < _UnderLine.w) discard;
+                    if (under) return half4(front ? UnderOpen(normalize(fromEye)) : fromBelow, 1.0);
                 }
                 if (under)
                 {
