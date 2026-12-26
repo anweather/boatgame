@@ -75,3 +75,25 @@ public static class Flight
 
     public static float Wind(float speed) => Mathf.Clamp01(speed / Top);
 }
+
+public sealed class Alighting
+{
+    public bool Asked { get; private set; }
+    public float Waited { get; private set; }
+
+    public void Ask() => Asked = true;
+
+    public void Over()
+    {
+        Asked = false;
+        Waited = 0f;
+    }
+
+    public bool Comes(bool noLandYet, float dt)
+    {
+        if (!Asked) return false;
+        if (!noLandYet) return true;
+        Waited += dt;
+        return false;
+    }
+}

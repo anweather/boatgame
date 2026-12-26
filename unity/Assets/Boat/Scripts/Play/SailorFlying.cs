@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Flying, a debug way of getting about (B243, B317): turned on and off by the Debug page's row or both sticks clicked together, left where you are; well above the sea or the ground the pace builds the longer the move is held (Flight), the right hand's trigger boosts and the left's brakes, the view widening and banking into a turn (#1530), and the body is laid out in the air (RobotBody's flying pose).
+// Flying, a debug way of getting about (B243, B317): turned on and off by the Debug page's row or both sticks clicked together, left where you are, or, over land this machine has not raised yet, held in the air until it stands (Alighting: let go at once one fell through the island into the sea under it); well above the sea or the ground the pace builds the longer the move is held (Flight), the right hand's trigger boosts and the left's brakes, the view widening and banking into a turn (#1530), and the body is laid out in the air (RobotBody's flying pose).
 public partial class Sailor
 {
     public bool Flying { get; private set; }
@@ -16,12 +16,21 @@ public partial class Sailor
     float flyHeld, flyLandAhead = float.MaxValue, flyLookedAt = -1f;
     static readonly List<IslandPlan> flyNear = new();
 
+    readonly Alighting alighting = new();
+
+    public void FlyOrAlight()
+    {
+        if (Flying) alighting.Ask();
+        else Fly(true);
+    }
+
     public void Fly(bool on)
     {
         if (on == Flying) return;
         if (on && boat != null) Leave(Vector3.up, 0.3f);
         else if (on) at = transform.position;
         Flying = on;
+        alighting.Over();
         HangingOn = null;
         Diving = false;
         Climb = 0f;
@@ -94,6 +103,16 @@ public partial class Sailor
         public override bool Takes(Sailor s, in Frame f)
         {
             if (!s.Flying) return false;
+            if (s.alighting.Asked)
+            {
+                if (!s.alighting.Comes(HeldAshore.NoLandYet(s.at, s.alighting.Waited), GameClock.FrameTookSeconds))
+                {
+                    s.FlyAbout(Vector2.zero, false, false);
+                    return true;
+                }
+                s.Fly(false);
+                return false;
+            }
             s.FlyAbout(f.move, f.up, f.down);
             return true;
         }
