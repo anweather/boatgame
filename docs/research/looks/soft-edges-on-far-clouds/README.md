@@ -46,7 +46,7 @@ A moving edge is a shade softer for it: set beside the same place standing still
 **The still picture** (noon and dusk at the sea, among the clouds, the light clouds): the same to the byte.
 
 **The tests.** `tools/sky-bench/soft-edges.test.mjs`, one for the steps and one for the cut, half a minute: 1.39 and 32 dots on the old shader, both fail; both pass now. All variants of `CloudPass.shader` compile for D3D11 and
-Metal; Windows' older compiler and Unity itself were not at hand.
+Metal; Windows' older compiler and Unity itself were not at hand. The bench's older tests (the whole far cloud, the dark boxes, the flights) pass too.
 
 **What is left.** Fine grain and short level streaks where a far cloud is seen through the near one's edge: there one distance serves two clouds, and a second one kept a dot would cost more than was asked. Single steps of
 2 dots on hard bright tops are the half-size picture's own.
