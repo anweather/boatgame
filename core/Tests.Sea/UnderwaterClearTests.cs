@@ -1,7 +1,10 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using UnityEngine;
 
-// The clear water under the surface and its line (-under-clear, UnderwaterClear): on with the other looks (D65) and left out by its name; the water round the eye read back from its heights; a view all over, all under or cut by the line, sliding from one to the other with no jump; a splash once a crossing and none for a lap at the lens; deep water bluer and darker, shoal water greener; the bed's fall round the eye.
+// The clear water under the surface and its line (-under-clear, UnderwaterClear): on with the other looks (D65) and left out by its name; the water round the eye read back from its heights; a view all over, all under or cut by the line, sliding from one to the other with no jump; a splash once a crossing and none for a lap at the lens; deep water bluer and darker, shoal water greener; the bed's fall round the eye; and which face of the sea one sees said by its triangles, never by a normal that leaves the surf and a great wave's slope out.
 public class UnderwaterClearTests
 {
     static UnderwaterClear.Line Level(float depth, Vector2 slope = default) =>
@@ -116,4 +119,18 @@ public class UnderwaterClearTests
         Assert.That(slope.z, Is.EqualTo(0f).Within(1e-4f));
         Assert.That(UnderwaterClear.Bed(off => 1000f).x, Is.EqualTo(UnderwaterClear.OpenBed));
     }
+
+    [Test]
+    public void WhichFaceOfTheSeaIsSeenIsSaidByItsTriangles()
+    {
+        var (at, corners, _) = SeaRings.Grid(new List<float> { -2f, -1f, 0f, 1f, 3f });
+        for (int k = 0; k < corners.Length; k += 3)
+            Assert.That(Vector3.Cross(at[corners[k + 1]] - at[corners[k]], at[corners[k + 2]] - at[corners[k]]).y, Is.GreaterThan(0f), "the front of every triangle is its top");
+        string sea = Shader("Sea.shader");
+        Assert.That(sea, Does.Contain("half4 Frag(Varyings input, bool front : SV_IsFrontFace)"));
+        Assert.That(sea, Does.Contain("if (under == front && -mul((float3x3)UNITY_MATRIX_V, fromEye).z < _UnderLine.w) discard;"));
+        Assert.That(sea, Does.Contain("return half4(front ? UnderOpen(normalize(fromEye)) : fromBelow, 1.0);"));
+    }
+
+    static string Shader(string name, [CallerFilePath] string here = "") => File.ReadAllText(Path.Combine(Path.GetDirectoryName(here), "../../unity/Assets/Boat/Scripts/Sea/Shaders", name));
 }
