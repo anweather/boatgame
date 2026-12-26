@@ -89,6 +89,7 @@ Shader "Hidden/Boat/Cloud Pass"
             float _CloudFreshSoft;
             static const float UntracedShareOfBlend = 0.33, HeldWhenSparse = 0.1;
             static const float FreshReach = 0.7, FreshOwnDepth = 4.0;
+            static const float RoomRoundTheTrace = 0.5, DriftWhole = 0.015625, DriftUnfelt = 0.05;
 
             float SeenOrNowhere(float seen)
             {
@@ -150,6 +151,21 @@ Shader "Hidden/Boat/Cloud Pass"
                 return sum / weight;
             }
 
+            void BoundsAcross(float4 near[9], float2 within, inout float4 lo, inout float4 hi, float share)
+            {
+                float4 least = 0.0, most = 0.0;
+                [unroll] for (int k = 0; k < 4; k++)
+                {
+                    int x = k % 2, y = k / 2, at = y * 3 + x;
+                    float w = (x == 0 ? 1.0 - within.x : within.x) * (y == 0 ? 1.0 - within.y : within.y);
+                    least += w * min(min(near[at], near[at + 1]), min(near[at + 3], near[at + 4]));
+                    most += w * max(max(near[at], near[at + 1]), max(near[at + 3], near[at + 4]));
+                }
+                float4 room = (most - least) * RoomRoundTheTrace;
+                lo = lerp(lo, least - room, share);
+                hi = lerp(hi, most + room, share);
+            }
+
             Resolved Resolve(Varyings i)
             {
                 Resolved o;
@@ -171,18 +187,22 @@ Shader "Hidden/Boat/Cloud Pass"
                     [branch] if (_CloudFreshSoft > 0.0) o.clouds = Sound(Fresh(smooth, size));
                     return o;
                 }
-                float4 lo = now, hi = now;
+                float4 lo = now, hi = now, near[9];
                 [unroll] for (int y = -1; y <= 1; y++)
                 [unroll] for (int x = -1; x <= 1; x++)
                 {
                     float4 n = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, (block + 0.5 + float2(x, y)) / size, 0);
+                    near[(y + 1) * 3 + x + 1] = n;
                     lo = min(lo, n);
                     hi = max(hi, n);
                 }
+                rough = clamp(rough, lo, hi);
+                float drift = saturate(length((before - i.uv) * _CloudTexel.zw) / DriftWhole - DriftUnfelt);
+                [branch] if (drift > 0.0) BoundsAcross(near, (pixel - block * _CloudSparse.z + 0.5) / _CloudSparse.z, lo, hi, drift);
                 float4 was = SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0), kept = clamp(was, lo, hi);
                 [branch] if (_CloudSparse.w > 0.0) kept = lerp(was, kept, HeldWhenSparse);
                 float keptRays = SAMPLE_TEXTURE2D_LOD(_CloudRaysHistory, sampler_CloudRaysHistory, before, 0).r;
-                o.clouds = Sound(lerp(kept, traced ? now : clamp(rough, lo, hi), traced ? _CloudBlend : _CloudBlend * (_CloudSparse.w > 0.0 ? _CloudSparse.w : UntracedShareOfBlend)));
+                o.clouds = Sound(lerp(kept, traced ? now : rough, traced ? _CloudBlend : _CloudBlend * (_CloudSparse.w > 0.0 ? _CloudSparse.w : UntracedShareOfBlend)));
                 o.rays = !RaysInIt ? 1.0 : traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays;
                 return o;
             }

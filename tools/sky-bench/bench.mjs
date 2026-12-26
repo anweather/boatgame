@@ -388,7 +388,7 @@ export function wayMoved({ yaw, pitch, fov, width, height }, eye, { turned = 0, 
   };
 }
 
-export function skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars = false, watch = false, whole = true }) {
+export function skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars = false, watch = false, whole = true, traces = false }) {
   const viewGlobals = lookOf(cam, base._WorldSpaceCameraPos, width, height);
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
   const how = light ?? { sparse: 2, turns, scale: 1, most: 0, blend: cloudBlend, raysBlend: Math.min(1, raysBlend * quarterRays), untraced: 0 };
@@ -398,8 +398,6 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
   if (!direct) {
     const w = Math.max(16, Math.round(width * cloudScale)), h = Math.max(16, Math.round(height * cloudScale));
     const tw = Math.ceil(w / how.sparse), th = Math.ceil(h / how.sparse);
-    seq.target('traced', tw, th, 4, 'clamp', !whole);
-    seq.target('raysTraced', tw, th, whole ? 4 : 2, 'clamp', !whole);
     for (const k of [0, 1]) {
       seq.target(`kept${k}`, w, h, 4, 'clamp', !whole);
       seq.target(`raysKept${k}`, w, h, whole ? 4 : 2, 'clamp', !whole);
@@ -407,13 +405,17 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
     const texel = [1 / w, 1 / h, w, h];
     let write = 0;
     for (let f = 0; f < frames; f++) {
+      const traced = traces ? `traced${f}` : 'traced', raysTraced = traces ? `raysTraced${f}` : 'raysTraced';
+      seq.target(traced, tw, th, 4, 'clamp', !whole);
+      seq.target(raysTraced, tw, th, whole ? 4 : 2, 'clamp', !whole);
+      if (traces) seq.lines.push(`save ${traced} ${traced}.f32`, `save ${raysTraced} ${raysTraced}.f32`);
       const turn = how.turns[f % how.turns.length], now = moves?.(f), before = moves?.(Math.max(f - 1, 0));
       const flickers = base._StarLook ? { _StarLook: [base._StarLook[0], base._StarLook[1], base._StarLook[2] + f / 60, 0] } : {};
       const seen = now ? { ...lookOf(now.cam, now.eye, width, height), _WorldSpaceCameraPos: now.eye, ...seenBefore(before, now.eye), ...flickers } : { _CloudMoved: [0, 0, 0], ...flickers };
       const frame = { ...seen, _CloudFrame: f % 1024, _CloudSparse: [turn[0], turn[1], how.sparse, how.untraced], _CloudTexel: texel, _CloudStepScale: how.scale, _CloudStepsMost: how.most };
-      seq.pass(trace, reflects[trace], { vert: 'trace.vert.spv', globals: g(frame), outputs: ['traced', 'raysTraced'], images: {} });
+      seq.pass(trace, reflects[trace], { vert: 'trace.vert.spv', globals: g(frame), outputs: [traced, raysTraced], images: {} });
       if (parts.rays && reflects.rays) {
-        seq.pass('rays', reflects.rays, { vert: 'rays.vert.spv', globals: g(frame), outputs: ['traced', 'raysTraced'], images: {} });
+        seq.pass('rays', reflects.rays, { vert: 'rays.vert.spv', globals: g(frame), outputs: [traced, raysTraced], images: {} });
         seq.lines.push('mask 0 0', 'mask 1 1');
       }
       if (count) return { g, clouds };
@@ -421,11 +423,11 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
         vert: 'resolve.vert.spv',
         globals: g({ ...frame, _CloudBlend: how.blend * blendKept(base), _CloudRaysBlend: how.raysBlend, _CloudHistoryValid: f > 0 ? 1 : 0, _CloudFreshSoft: base._CloudFluff?.[0] > 0 ? 1 : 0, _CloudStepScale: 1 }),
         outputs: [`kept${write}`, `raysKept${write}`],
-        images: { _CloudTraced: 'traced', _CloudHistory: `kept${1 - write}`, _CloudRaysTraced: 'raysTraced', _CloudRaysHistory: `raysKept${1 - write}` },
+        images: { _CloudTraced: traced, _CloudHistory: `kept${1 - write}`, _CloudRaysTraced: raysTraced, _CloudRaysHistory: `raysKept${1 - write}` },
       });
       if (watch) {
         seq.target(`watched${f}`, 1, 1);
-        seq.pass('watch', reflects.watch, { vert: 'resolve.vert.spv', globals: g({}), outputs: [`watched${f}`], images: { _WatchTraced: 'traced', _WatchKept: `kept${write}`, _WatchRaysTraced: 'raysTraced', _WatchRaysKept: `raysKept${write}` } });
+        seq.pass('watch', reflects.watch, { vert: 'resolve.vert.spv', globals: g({}), outputs: [`watched${f}`], images: { _WatchTraced: traced, _WatchKept: `kept${write}`, _WatchRaysTraced: raysTraced, _WatchRaysKept: `raysKept${write}` } });
         seq.lines.push(`save watched${f} watched${f}.f32`);
       }
       write = 1 - write;
@@ -542,7 +544,7 @@ function drawn(args) {
     skyWithClouds(seq, reflects, made, made.cam, width, height, direct);
     toned(made, made.cam, `film${f - frames + film}`);
   } : undefined;
-  const drawnSky = skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars: args.includes('--many-stars'), watch: args.includes('--watch'), whole: !args.includes('--as-kept') });
+  const drawnSky = skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars: args.includes('--many-stars'), watch: args.includes('--watch'), whole: !args.includes('--as-kept'), traces: args.includes('--traces') });
   if (count) {
     seq.lines.push('save traced counted.f32');
     seq.run(t);
