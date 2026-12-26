@@ -430,7 +430,11 @@ public partial class RobotBody : MonoBehaviour
             if (!to.HasValue) continue;
             float side = i == 0 ? -1f : 1f;
             var bend = -transform.up + transform.right * (0.6f * side) - transform.forward * 0.3f;
-            if (HoldsBar(i, to.Value, bend, side)) continue;
+            if (HoldsBar(i, to.Value, bend, side))
+            {
+                ShoulderGives(i, to.Value, bend, side);
+                continue;
+            }
             Reach(upperArm[i], lowerArm[i], hand[i], to.Value, bend);
             LaysGesture(i);
             if (LaysPalm(i)) continue;
@@ -529,7 +533,7 @@ public partial class RobotBody : MonoBehaviour
         return over;
     }
 
-    public const float ReachUsed = 0.98f;
+    const float ReachUsed = BodyPose.ReachUsed;
 
     void LeanOver(float drop, float reachOver = 0f)
     {

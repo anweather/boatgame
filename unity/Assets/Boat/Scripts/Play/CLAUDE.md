@@ -418,7 +418,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   shared hold (`NetSailor`), and carries a carried thing in its hands. `node tools/measure/play/hands.mjs [--film <folder>]`
   measures each hand's wrist against its grip (within 0.08 m, a hand's length) on the raft and seated in the
   canoe, and films each hold from one's own eyes and from beside; `make/net.mjs <folder> 160 local hands` with two
-  players (the host watches the joiner work each hold and pictures it). Not yet: the hands ashore on the loom,
+  players (the host watches the joiner work each hold and pictures it), once in the game of before and once as players
+  have it: `make/net.mjs <folder> 160 local hands --game -all-new`, which stays past its seconds until the last hold
+  is let go (about 220 s: the holds begin later there), 180 s more at most; the first line and every `hands` line say which game was played, and the night runs both. Not yet: the hands ashore on the loom,
   the canoe yard, a raft frame's log places and the mast's lashings (B208's spec lists them).
 - **Laying the body each frame:** whoever owns a `RobotBody` calls `Pose` from its own `LateUpdate`, after the
   figure's motion has been worked out; the crouch, the hands and the swimming stroke are laid over that motion. One's own
@@ -454,6 +456,10 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   reads both wrists. Holding, rowing, climbing and steering were already a hand to each trigger; the bumpers do nothing there. The bumpers
   still trim the sail at the helm (`Helm`), where the hands are full.
 
+- **A person's hand on a line (`Grips.HandOf`, `BodyPose.GripReach`, `RobotBody.HandOn`, `RobotBody.ShoulderGives`; `HoldsOfTheRaftTests`):** a person closes the
+  palm on the grip, a hand's length past the wrist, so an arm reaches further than the robot's, whose wrist is on it. Measured to the wrist, a sheet at the
+  deck and the anchor's line were out of reach whenever the sea tipped the raft: one's own hand stopped up to 0.16 m short, holding air. A
+  hand now goes to the line itself, and for the last of it the shoulder gives, `BodyPose.ShoulderGives` at most, on every machine alike. The robot's hands are as they were.
 - **Another rower's hands on the oars (`BodyPose.Behind`, `SlidToReach`; `RobotBody.SlideToTheOars`; `PlayerBodyTests`):** where a rower sits is measured off
   their own body, 0.26 m behind the eyes; every other machine drew that body 0.1 m behind them, so its shoulders were 0.16 m too far forward for that seat. With
   the smaller swing (`Grips.Sway`) the arm then fell short at the end of each pull, up to 0.14 m off the grip. At the oars another's body now sits as far back as their own, and its hips

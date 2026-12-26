@@ -17,6 +17,12 @@ public static class BodyPose
 
     public const float OwnBehind = 0.26f, SeenBehind = 0.1f, SitsBackIn = 0.45f;
 
+    public const float ShoulderGives = 0.12f, ReachUsed = 0.98f;
+
+    public static float GripReach(float arm, float palm) => arm * ReachUsed + palm;
+
+    public static Vector3 ShoulderGiven(Vector3 given, Vector3 short_) => Vector3.ClampMagnitude(given + short_, ShoulderGives);
+
     public static float ToTheOars(float rows, bool rowing, float dt) => Mathf.MoveTowards(rows, rowing ? 1f : 0f, dt / SitsBackIn);
 
     public static float Behind(bool own, float rows) => own ? OwnBehind : Mathf.Lerp(SeenBehind, OwnBehind, rows);
