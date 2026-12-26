@@ -7,7 +7,7 @@ public static class TreePictures
 {
     public const string Look = "CutLeaves/Tree picture", OffFlag = "-no-tree-pictures";
     public const int Sides = 12, Heights = 4, Dots = 128, Samples = 4, Mips = 5, WaitingAtMost = 6;
-    public const float Finer = 0f, Shaped = 1f, Margin = 1.04f, CrownShade = 0.45f, GroundShade = 0.5f;
+    public const float Finer = 0f, Shaped = 1f, Margin = 1.04f, CrownShade = 0.36f, GroundShade = 0.5f;
 
     public static readonly bool Off = CommandLine.Has(OffFlag);
 
@@ -57,6 +57,8 @@ public static class TreePictures
             return card;
         }
     }
+
+    public static int Taken => taken.Count;
 
     public static long Bytes
     {

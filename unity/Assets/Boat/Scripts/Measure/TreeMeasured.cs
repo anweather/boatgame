@@ -37,6 +37,7 @@ public static class TreeMeasured
                 for (int k = 0; k < Steps; k++) yield return Stood(cam, folder, $"{view}_{kind}-{shape}_step{k}", kind, shape, line * (1f + TreeLevels.OwnWide * k / (Steps - 1f)), true);
         }
         GameClock.Hold(held);
+        Debug.Log($"TREES {TreePictures.Taken} pictures held, {TreePictures.Bytes / 1048576f:F1} MB, {Sheeted.Waiting} sheets still being packed");
     }
 
     static IEnumerable<(IslandPlant kind, int shape)> EachShape()

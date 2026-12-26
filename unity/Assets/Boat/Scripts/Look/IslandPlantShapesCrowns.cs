@@ -3,11 +3,11 @@ using UnityEngine;
 // The crowns of home's trees as a few large sprays with a drawn edge (#1709, -cut-leaves), in place of a lump under a card a leaf: at the end of each bough a fan of twigs that grow on the way the bough was going, some up, some hanging, with sky between one bough's and the next's; lit by the head they are part of and by the whole crown, dark within and bright at the rim. Far off a tree keeps its lumps.
 public static partial class IslandPlantShapes
 {
-    static readonly Color CrownTint = new(0.86f, 0.92f, 0.86f);
+    static readonly Color CrownTint = new(0.95f, 1.02f, 0.88f);
 
     static bool CutHere(in Leafage l, Level level) => CutLeaves.On && l.spray != null && level != Level.Far;
 
-    const float Fuller = 1.25f, FullerLeaf = 0.92f, LightIn = 0.14f;
+    const float Fuller = 1.33f, FullerLeaf = 0.9f, LightIn = 0.2f;
 
     static void Head(PlantBrush b, Vector3 at, float r, in Leafage l, Level level)
     {

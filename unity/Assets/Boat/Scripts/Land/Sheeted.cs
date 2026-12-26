@@ -28,7 +28,20 @@ public sealed class Sheeted
 
     public bool Here => packed != null || loose != null && loose.IsCreated();
 
-    public long Bytes => Now == null ? 0 : UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(Now);
+    public long Bytes
+    {
+        get
+        {
+            var now = Now;
+            long sum = 0;
+            for (int m = 0; now != null && m < now.mipmapCount; m++)
+            {
+                int w = Mathf.Max(1, now.width >> m), h = Mathf.Max(1, now.height >> m);
+                sum += packed != null ? BlocksPacked.Bytes(w, h, colour) : w * h * (colour ? 4 : 1);
+            }
+            return sum;
+        }
+    }
 
     public void From(CommandBuffer cmd, RenderTexture taken)
     {

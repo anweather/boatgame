@@ -33,7 +33,7 @@ Shader "Boat/Tree Picture"
         float4 _TreeMiddle, _TreeSize;
         float _TreeShaped;
 
-        static const float TreeSides = 12.0, TreeHeights = 4.0, TreeStep = 0.52359878, TreeTurns = 0.1, TreeBroad = 3.0, TreeBroadEdge = 0.0625, TreeBright = 1.06;
+        static const float TreeSides = 12.0, TreeHeights = 4.0, TreeStep = 0.52359878, TreeTurns = 0.1, TreeBroad = 3.0, TreeBroadEdge = 0.0625, TreeBright = 1.09;
         static const float4 TreeUps = float4(0.0, 0.38397244, 0.78539816, 1.36135682);
 
         void TreeWays(float side, float up, out float3 toEye, out float3 right, out float3 over)
