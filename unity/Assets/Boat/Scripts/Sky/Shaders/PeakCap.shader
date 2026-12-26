@@ -2,7 +2,7 @@
 // born on the weather slope, whole over the summit and poured down the lee side, where it tears and is gone. It is the stuff of the sky's own heaps
 // (HeapStuff) read at a seventh of their size, a real cloud's thickness (CapDense), lit by the sky's sums at a sample, against a low sun as the clouds
 // near by are, at any distance, and under an overcast the overcast's own grey. It is marched through a box of its own, so no other pixel pays for it, and ends softly
-// at the ground (_PeakCapGround, the peak's heights); nearer land hides it by the depth test (no read of the screen, D20).
+// at the ground (_PeakCapGround, the peak's heights); nearer land hides it by the depth test (no read of the screen, D20), at the place within a step where it is first dense, so the march's jitter leaves no grains along a crest.
 Shader "Boat/Peak Cap"
 {
     SubShader
@@ -114,7 +114,7 @@ Shader "Boat/Peak Cap"
                     float local;
                     float3 at = q + toSun * (t + step * 0.5);
                     float envelope = CapEnvelope(at, local);
-                    if (envelope >= CapLeast) depth += HeapStuffLight(envelope, local, CapFlowed(at) * CapScale) * step * CapStuff(saturate(at.z / _PeakCapAt.w));
+                    if (envelope >= CapLeast) depth += HeapStuff(envelope, local, CapFlowed(at) * CapScale, -1.0) * step * CapStuff(saturate(at.z / _PeakCapAt.w));
                     t += step;
                     step *= CapSunGrows;
                 }
@@ -200,8 +200,8 @@ Shader "Boat/Peak Cap"
                             lit = true;
                         }
                         light += share * last;
+                        if (begins < 0.0 && transmit * tr < CapFound) begins = t + fine * (saturate(log(transmit / CapFound) / -log(tr)) - 0.5);
                         transmit *= tr;
-                        if (begins < 0.0 && transmit < CapFound) begins = t;
                     }
                     t += fine;
                 }
