@@ -29,6 +29,16 @@ export function countedTrace(cloudTraced) {
   return swapped(clouds, /return (?:clouds|Sound\(clouds\));/, 'return float4(BenchSteps, BenchLooks, benchClouds, BenchReads);', "the trace's end");
 }
 
+export function endedMarch(skyCommon) {
+  const why = 'BenchEnded = float4(t > stop ? 1.0 : transmit < MarchEnds ? 2.0 : _CloudStepsMost > 0.0 && looked >= looksMost ? 3.0 : 4.0, t, BenchSteps, transmit);';
+  const turns = swapped(countedMarch(skyCommon), /CastKnown = false;\s*HeapsClear = false;\s*PlainHere = false;\s*float far = /, `${why} $&`, "the march's end");
+  return swapped(turns, /transmit = within \? 0\.0 : transmit;/, '$& looked = 1.0e6;', 'the light clouds\' last look');
+}
+
+export const endedTrace = (cloudTraced) => swapped(swapped(cloudTraced, /return float4\(0\.0, 0\.0, 0\.0, 1\.0\);/, 'return -1.0;', 'the untraced ray'), /return (?:clouds|Sound\(clouds\));/, 'return BenchEnded;', "the trace's end");
+
+export const marchEnds = ['no cloud layer', 'the end of the layer', 'full', 'out of looks', 'out of turns'];
+
 export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow', 'under-clear'], byNameAlone = ['slow-sun'];
 
 export function skyParts(skyPartsCs) {

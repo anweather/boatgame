@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { inflateSync } from 'node:zlib';
-import { camera, cameraPush, capOnScreen, countedMarch, countedTrace, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, partsName, passProgram, png, pngRead, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toHalf, toneNumbers, uniformBlock, seenWidely } from './lib.mjs';
+import { camera, cameraPush, capOnScreen, countedMarch, endedMarch, endedTrace, countedTrace, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, partsName, passProgram, png, pngRead, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toHalf, toneNumbers, uniformBlock, seenWidely } from './lib.mjs';
 import { aPicture } from './bench.mjs';
 import { variantsOf } from './cost.mjs';
 import { halved, within } from './halves.mjs';
@@ -41,6 +41,13 @@ test('the counters find the march, its look at the cloud and the trace in the sh
   assert.match(march, /if \(onRay\) BenchLooks\+\+; \[branch\] if \(!above\) met = Density\(/);
   assert.match(countedTrace(readFileSync(new URL('CloudTraced.hlsl', shaders), 'utf8')), /float benchClouds = BenchReads - benchBefore;/);
   assert.notEqual(within(text, '            float od = floorHere', '            castSeen = max(castSeen, cast);'), text);
+});
+
+test('the painter of why a march ended finds its end and the trace in the shaders as they are', () => {
+  const march = endedMarch(readFileSync(new URL('SkyCommon.hlsl', shaders), 'utf8'));
+  assert.match(march, /BenchEnded = float4\([^;]+; CastKnown = false;/);
+  assert.match(march, /transmit = within \? 0\.0 : transmit; looked = 1\.0e6;/);
+  assert.match(endedTrace(readFileSync(new URL('CloudTraced.hlsl', shaders), 'utf8')), /return BenchEnded;/);
 });
 
 test('the camera looks along its yaw from north and its pitch up, right and up square to it', () => {
