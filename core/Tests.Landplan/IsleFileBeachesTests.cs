@@ -85,4 +85,22 @@ public class IsleFileBeachesTests
             Assert.That(slope, Is.InRange(0.05f, 0.15f), $"{ashore} m from the edge");
         }
     }
+
+    [Test]
+    public void TheEasedGroundLiesAsFarInlandAsItsOwnLooksSay()
+    {
+        const float Across = 1.41421356f;
+        bool Sea(int x, int y) => Eased.LookOf(x, y) == MadeLook.Sea;
+        for (int y = 40; y < Eased.h - 40; y += 37)
+            for (int x = 40; x < Eased.w - 40; x += 37)
+            {
+                float nearest = float.MaxValue;
+                for (int j = -30; j <= 30; j++)
+                    for (int i = -30; i <= 30; i++)
+                        if (Sea(x + i, y + j) != Sea(x, y)) nearest = Mathf.Min(nearest, Mathf.Abs(Mathf.Abs(i) - Mathf.Abs(j)) + Across * Mathf.Min(Mathf.Abs(i), Mathf.Abs(j)));
+                if (nearest > 30f) continue;
+                Eased.Shape(Eased.Middle(x, y), out _, out _, out float ashore);
+                Assert.That(ashore, Is.EqualTo((Sea(x, y) ? -1f : 1f) * (nearest - 0.5f) * Eased.cell).Within(0.05f), $"cell {x}, {y}");
+            }
+    }
 }
