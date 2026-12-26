@@ -806,6 +806,7 @@ Kit/HomeGrain.cs
 Kit/HullPaint.cs
 Kit/IslandBarkPictures.cs
 Kit/IslandSprayCanvas.cs
+Kit/IslandSprayForest.cs
 Kit/IslandSprayPaint.cs
 Kit/IslandSprayPictures.cs
 Kit/KitCollapse.cs
@@ -1125,6 +1126,7 @@ Look/FishKind.cs
 Look/FloraPiece.cs
 Look/FloraSection.cs
 Look/FloraZones.cs
+Look/ForestLeafed.cs
 Look/ForestShapes.cs
 Look/FrondPlan.cs
 Look/GardenFlora.cs

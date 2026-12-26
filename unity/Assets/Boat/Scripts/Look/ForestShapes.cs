@@ -395,7 +395,7 @@ public static class ForestShapes
             s.sway.Add(i < leaves ? SwayPlan.Vertex(s.verts[i].y, top, 0f, 0f, 0f, SwayPlan.ForestStiff) : SwayPlan.Leaves(s.verts[i].y, top, s.verts[i]));
     }
 
-    static void Fit(Shape s, float height)
+    internal static void Fit(Shape s, float height)
     {
         float top = float.MinValue;
         foreach (var v in s.verts) top = Mathf.Max(top, v.y);
@@ -435,7 +435,7 @@ public static class ForestShapes
     public const float FlareHigh = 2.6f;
     const int Roots = 6;
 
-    static float RootFlare(float y, float a, float r)
+    internal static float RootFlare(float y, float a, float r)
     {
         float t = Mathf.Clamp01(1f - Mathf.Max(y, 0f) / FlareHigh);
         if (t <= 0f) return 0f;

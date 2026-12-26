@@ -77,6 +77,8 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
   look; `Make` stays the plain plant every rule, animal and save reads. The pictures are named in `World/IslandLeaves.cs` (a sheet a kind of island), painted by `Kit/IslandSprayPaint.cs`, held two at a time by
   `Kit/Drawn/IslandLeavesDrawn.cs`. A new plant: its picture in `Needs`, its shape in `LeafedOf`; a low one that stands for several, its share in `StandsFor`. Tests `IslandPlantShapesLeafedTests`, `IslandSprayPaintTests`, `IslandLeavesTests`.
   `docs/design/studies/leaves-elsewhere/README.md`.
+- **The forest island's near trees with a drawn edge** (474, `-cut-leaves`): `ForestLeafed.Of(kind)`, each the size of the `ForestShapes` tree it stands for, off the `LeafSheet.Forest` sheet (`Kit/IslandSprayForest.cs`); the spruce is `LeafBrush.Ridged` boughs. Drawn by
+  `Land/ForestStand` within `ForestWholeTo` once the sheet is painted; the far shapes, the rules and low detail read `ForestShapes`. Tests `ForestLeafedTests`; `docs/research/looks/the-forest-has-leaves/README.md`.
 - **Another sheet of leaves:** eight more names at the end of `LeafSpray`, its number in `CutLeaves.AloneFrom` (the first of its pictures that stands alone), its painter as a `partial` of `SprayPaint` in a file of its own, named in
   `Whole`'s switch, and a look in `CityLooks.CutSheets` in the same order (the kit's). A twig is one `TwigLook`. `CutLeavesDrawn.Paints` paints every sheet as the game starts: a sheet only some islands use should be left out there and
   asked for (`Painted`) before its island is raised. `SprayPaintTests` holds each picture's share of leaf; `core/Tests.Land/CutPlantsTests` a plant's size and triangles.

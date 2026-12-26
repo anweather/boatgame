@@ -544,6 +544,7 @@
     <GameModuleFile Include="$(Game)Kit/HullPaint.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/IslandBarkPictures.cs"                            Module="kit" />
     <GameModuleFile Include="$(Game)Kit/IslandSprayCanvas.cs"                             Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/IslandSprayForest.cs"                             Module="kit" />
     <GameModuleFile Include="$(Game)Kit/IslandSprayPaint.cs"                              Module="kit" />
     <GameModuleFile Include="$(Game)Kit/IslandSprayPictures.cs"                           Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitCollapse.cs"                                   Module="kit" />
@@ -1655,6 +1656,7 @@
     <GameModuleFile Include="$(Game)Look/FloraPiece.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/FloraSection.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/FloraZones.cs"                                   Module="look" />
+    <GameModuleFile Include="$(Game)Look/ForestLeafed.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/ForestShapes.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/FrondPlan.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/GardenFlora.cs"                                  Module="look" />

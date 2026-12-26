@@ -57,6 +57,13 @@ public static partial class IslandSprayPaint
             case LeafPicture.Flower: { var p = On(new Color(0.6f, 0.6f, 0.6f)); Open(p); return p; }
             case LeafPicture.Climber: { var p = On(GiantDeep * 0.4f); Climber(p); return p; }
             case LeafPicture.Taro: { var p = On(TaroDeep * 0.45f); HeartLeaf(p); return p; }
+            case LeafPicture.SpruceBough: { var p = On(SpruceDeep * 0.4f); SpruceBough(p); return p; }
+            case LeafPicture.ForestPine: { var p = On(TallPineDeep * 0.4f); PineBough(p, TallPineDeep, TallPineLit, TallPineLit, TallTwig * 0.7f); return p; }
+            case LeafPicture.TallLeaf: { var p = On(TallLeafDeep * 0.4f); Branch(p, TallLeafDeep, TallLeafLit, TallLeafFresh, TallTwig, 34f, 11.5f, 1.7f, 0.1f); return p; }
+            case LeafPicture.TallLeafDeep: { var p = On(TallLeafDeep * 0.4f); Branch(p, TallLeafDeep * 0.8f, Color.Lerp(TallLeafDeep, TallLeafLit, 0.55f), TallLeafLit, TallTwig, 36f, 12f, 1.4f, 0.15f); return p; }
+            case LeafPicture.Aspen: { var p = On(AspenDeep * 0.4f); Branch(p, AspenDeep, AspenLit, AspenFresh, TallTwig, 23f, 10.5f, 2f, 0f); return p; }
+            case LeafPicture.Underwood: { var p = On(UnderwoodDeep * 0.4f); Underwood(p); return p; }
+            case LeafPicture.ForestBark: { var p = On(TallBarkLow); ForestBarks(p); return p; }
             case LeafPicture.PineBark: { var p = On(PineBarkLow); PineBark(p); Cotton(p); return p; }
             case LeafPicture.JungleBark: { var p = On(GiantBark); SmoothBark(p, GiantBarkLow, GiantBark, GiantMoss, 0f, 0.62f); Fibres(p, 0.64f, 1f); return p; }
             case LeafPicture.MangleBark: { var p = On(StiltBark); SmoothBark(p, StiltBark, Color.Lerp(StiltBark, StiltRoot, 0.6f), StiltDeep, 0f, 0.62f); SmoothBark(p, StiltRoot * 0.75f, StiltRoot, StiltBark, 0.64f, 1f); return p; }

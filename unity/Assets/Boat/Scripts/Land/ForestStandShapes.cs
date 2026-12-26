@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The forest island's trees' shapes and shade (B150, B213), the half the core holds: how far they are drawn whole and how far each kind shades the ground, the shade the standing trees cast, and every kind's whole and plain shape made once; laying and drawing them is ForestStand.cs.
+// The forest island's trees' shapes and shade (B150, B213), the half the core holds: how far they are drawn whole and how far each kind shades the ground, the shade the standing trees cast, and every kind's whole and plain shape, and with -cut-leaves its whole one with a drawn edge (ForestLeafed), made once; laying and drawing them is ForestStand.cs.
 public sealed partial class ForestStand
 {
     public const float Whole = TreeLevels.ForestWholeTo, Square = TreeLevels.Square, ShadowReach = PalmStand.ShadowReach, FootShade = 1.5f, TimberShade = 6f, ResinShade = 8f, PineShade = 5f, SpruceShade = 3.5f, AspenShade = 3.5f, LowDrawn = TreeLevels.LowGrowthTo, ShrubWhole = TreeLevels.ShrubWholeTo;
@@ -28,23 +28,28 @@ public sealed partial class ForestStand
 
     public const int SolidTrunksForest = 0;
 
-    static ForestShapes.Shape[] wholeShapes, plainShapes;
+    public const float LeavesAsked = 600f;
+
+    sealed class Levels<T>
+    {
+        public T[] whole, plain, leafed;
+    }
+
+    static Levels<ForestShapes.Shape> shapes;
     static readonly object shaping = new();
 
     public static void Prepare()
     {
         lock (shaping)
         {
-            if (wholeShapes != null) return;
-            var w = new ForestShapes.Shape[Kinds];
-            var p = new ForestShapes.Shape[Kinds];
-            for (int k = 0; k < Kinds; k++)
+            if (shapes != null) return;
+            ForestShapes.Shape[] Every(System.Func<ForestTrees.Kind, ForestShapes.Shape> of)
             {
-                w[k] = ForestShapes.Of((ForestTrees.Kind)k, true);
-                p[k] = ForestShapes.Of((ForestTrees.Kind)k, false);
+                var all = new ForestShapes.Shape[Kinds];
+                for (int k = 0; k < Kinds; k++) all[k] = of((ForestTrees.Kind)k);
+                return all;
             }
-            plainShapes = p;
-            wholeShapes = w;
+            shapes = new Levels<ForestShapes.Shape> { whole = Every(k => ForestShapes.Of(k, true)), plain = Every(k => ForestShapes.Of(k, false)), leafed = CutLeaves.On ? Every(ForestLeafed.Of) : null };
         }
     }
 }
