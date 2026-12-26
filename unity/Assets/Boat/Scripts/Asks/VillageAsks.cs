@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// One village's ask board and its giving mat (#1554, #1728, D25), the same for every village and handed which one it is of: the day's board, laid within what this village's own chest can spare beside all it has promised; what hangs on its pegs (what it asks for itself, and a parcel come from another village once it lies here, since that is where it is paid); what may be laid on its mat and what lies given there, for the eye alone, until the day turns. What an ask on a peg is to a board is HungAsk's to say. A parcel, and a thing the village has none of, is asked for what it can spare when that is less than the way is worth, and never for less than Least; any other ask it cannot pay whole is not hung. While home is still (CrewAsks.still) its board stays bare and nobody asks for a parcel, since nobody is there to have it.
+// One village's ask board and its giving mat (#1554, #1728, D25), the same for every village and handed which one it is of: the day's board, laid within what this village's own chest can spare beside all it has promised; what hangs on its pegs (what it asks for itself, and a parcel come from another village once it lies here, since that is where it is paid); what may be laid on its mat and what lies given there, for the eye alone, until the day turns. What an ask on a peg is to a board is HungAsk's to say. A parcel, and a thing the village has none of, is asked for what it can spare when that is less than the way is worth, and never for less than Least; any other ask it cannot pay whole is not hung. For what lies over the water home pays out of its reserve too, since the trade ship fills it again in some days: a home short of coins else had next to nothing for the longest ways. While home is still (CrewAsks.still) its board stays bare and nobody asks for a parcel, since nobody is there to have it.
 public readonly struct GivenThing
 {
     public readonly string good;
@@ -103,16 +103,22 @@ public sealed class VillageAsks
         var economy = crew.economy;
         if (Parcels.Is(ask) && crew.still) return false;
         if (Parcels.Is(ask) && crew.journal.asks.Exists(a => a.giver == place && Parcels.Is(a) && HungAsk.Owed(a))) return false;
+        int reserve = economy.reserveMilli;
+        if (FromTheReserve(ask)) economy.reserveMilli = 0;
         economy.askShareMilli = NewWay ? NewWayShareMilli : Economy.AskShareMilli;
         bool tooDear = economy.Offer(ask) > 0;
+        int spare = economy.Spare(Village);
         economy.askShareMilli = Economy.AskShareMilli;
+        economy.reserveMilli = reserve;
         if (economy.SellsItself(ask) || tooDear && !(MustHave(ask) && ask.reward.coins >= Least)) return false;
-        if (promised + ask.reward.coins > economy.Spare(Village)) return false;
+        if (promised + ask.reward.coins > spare) return false;
         promised += ask.reward.coins;
         return true;
     }
 
     bool NewWay => crew.eachToAnotherShore && place == HomeSea.Home && crew.shore.today != NextShore.None && crew.shore.Ways(crew.shore.today) > 1;
+
+    bool FromTheReserve(Ask ask) => crew.eachToAnotherShore && place == HomeSea.Home && crew.shore.OverTheWater(ask.steps[ask.steps.Count - 1].what);
 
     bool MustHave(Ask ask) => Parcels.Is(ask) || ask.archetype == FetchAsk.Kind && Village.Stock(ask.steps[ask.steps.Count - 1].what) == 0;
 
