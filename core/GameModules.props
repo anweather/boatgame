@@ -1695,6 +1695,7 @@
     <GameModuleFile Include="$(Game)Look/ShoreShapes.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                     Module="look" />
     <GameModuleFile Include="$(Game)Look/CalmBand.cs"                                     Module="look" />
+    <GameModuleFile Include="$(Game)Look/PlantBox.cs"                                     Module="look" />
     <GameModuleFile Include="$(Game)Look/TreeLevels.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/UnderfootBits.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/UnderfootCells.cs"                               Module="look" />

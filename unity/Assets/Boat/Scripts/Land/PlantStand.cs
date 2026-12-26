@@ -23,6 +23,7 @@ public sealed partial class PlantStand
     readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Kinds];
     readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Kinds];
     readonly bool[] fades = new bool[Kinds];
+    readonly Bounds[] boxes = new Bounds[Kinds];
     readonly HiddenBoxes hidden = new();
     public HillsSeen hills;
     Bounds extent;
@@ -168,6 +169,7 @@ public sealed partial class PlantStand
         {
             buffer.SetData(list);
             fades[slot] = TreeLevels.AnyFades(list);
+            boxes[slot] = CutLeavesStood.Box(list, meshes[slot]);
             ForestStand.UploadedBytes += list.Count * 64L;
         }
         var block = blocks[slot] ??= new MaterialPropertyBlock();
@@ -179,7 +181,7 @@ public sealed partial class PlantStand
         LeafGrowthShown.Put(block, shapes[slot], flora is { } leafy ? LeafGrowth.Of(leafy) : (LeafGrowth.None, 0f, false));
         block.SetFloat(FootLightId, UnderOpenSky((Kind)slot) ? OpenSkyFoot : material.GetFloat(FootLightId));
         var shadows = !shades[slot] || Shadowless((Kind)slot) ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
-        var rp = new RenderParams(StandInFades.Of(material, fades[slot])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        var rp = new RenderParams(StandInFades.Of(material, fades[slot])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = shadows == UnityEngine.Rendering.ShadowCastingMode.On ? boxes[slot] : extent, matProps = block };
         bool closed = slot == (int)Kind.Vine && !ShoreShapes.GloryOpen(Hour);
         CutLeavesStood.Draw("plants", rp, closed ? gloryClosed : meshes[slot], closed ? gloryClosedShape : shapes[slot], list.Count);
     }

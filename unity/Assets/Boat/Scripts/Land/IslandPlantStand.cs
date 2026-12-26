@@ -20,6 +20,7 @@ public sealed partial class IslandPlantStand
         public readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Lists];
         public readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Lists];
         public readonly bool[] fades = new bool[Lists];
+        public readonly Bounds[] boxes = new Bounds[Lists];
         public readonly List<(Block block, List<Held> held)> stands = new();
         public bool stale = true, uploads, nears, wasLow;
         public float wasFar = -1f;
@@ -291,9 +292,24 @@ public sealed partial class IslandPlantStand
         {
             buffer.SetData(list);
             slot.fades[which] = TreeLevels.AnyFades(list);
+            if (which is Whole or LowShading) slot.boxes[which] = CutLeavesStood.Box(list, mesh);
             ForestStand.UploadedBytes += list.Count * 64L;
         }
         var block = slot.blocks[which] ??= new MaterialPropertyBlock();
+        if (upload) Dressed(slot, which, block, buffer);
+        var shadows = shades ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+        var rp = new RenderParams(StandInFades.Of(material, slot.fades[which])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = shades ? slot.boxes[which] : extent, matProps = block };
+        if (leaves != null && slot.leafed != null)
+        {
+            rp.material = leaves;
+            CutLeavesStood.Part("island plants", rp, mesh, 1, list.Count);
+            return;
+        }
+        CutLeavesStood.Draw("island plants", rp, mesh, ShapesOf(slot.slot)[LevelOf[which]], list.Count);
+    }
+
+    static void Dressed(SlotDrawn slot, int which, MaterialPropertyBlock block, GraphicsBuffer buffer)
+    {
         block.SetBuffer(TreesId, buffer);
         block.SetVector(TintId, Tint);
         block.SetFloat(UndersidesId, 0f);
@@ -302,15 +318,6 @@ public sealed partial class IslandPlantStand
         block.SetFloat(FootLightId, FootLight);
         block.SetVector(LeafFlashId, PlantStand.Flash);
         LeafGrowthShown.Put(block, ShapesOf(slot.slot)[0], LeafGrowth.Of(KindOf(slot.slot)));
-        var shadows = shades ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-        var rp = new RenderParams(StandInFades.Of(material, slot.fades[which])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
-        if (leaves != null && slot.leafed != null)
-        {
-            rp.material = leaves;
-            CutLeavesStood.Part("island plants", rp, mesh, 1, list.Count);
-            return;
-        }
-        CutLeavesStood.Draw("island plants", rp, mesh, ShapesOf(slot.slot)[LevelOf[which]], list.Count);
     }
 
     public void Release()
