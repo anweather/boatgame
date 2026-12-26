@@ -69,4 +69,20 @@ public class FogWallLookTests
         for (int k = 0; k < points; k++) round = Mathf.Max(round, Corner(i => FogWallLook.Round(ways, i), k, points));
         Assert.That(round, Is.LessThan(0.6f * flats));
     }
+
+    [Test]
+    public void AnEyeWellOverItsTopSeesNoWallAndADeckSeesItWhole()
+    {
+        Assert.AreEqual(1f, FogWallLook.FromAloft(4f, 80f), "from a deck");
+        Assert.AreEqual(1f, FogWallLook.FromAloft(90f, 200f), "a far bank from a low hill");
+        Assert.AreEqual(0f, FogWallLook.FromAloft(230f, 200f), "from home's peak");
+        Assert.AreEqual(0f, FogWallLook.FromAloft(900f, 200f), "from high up");
+        float before = 1f;
+        for (float up = 0f; up <= 300f; up += 1f)
+        {
+            float seen = FogWallLook.FromAloft(up, 200f);
+            Assert.That(seen, Is.InRange(before - 0.02f, before), $"{up} m up");
+            before = seen;
+        }
+    }
 }

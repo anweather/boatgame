@@ -218,7 +218,7 @@ public partial class Sky
             var p = new Vector3(eye.x + Mathf.Sin(a) * r, level - WorldShapes.Now.Drop(r, 0f), eye.z + Mathf.Cos(a) * r);
             wallPoints[i * 2] = p + Vector3.up * WallLow;
             wallPoints[i * 2 + 1] = p + Vector3.up * high;
-            var c = new Color(FogWallLook.Round(wallRagged, k), FogWallLook.FootSoft(eye.y - level, high), 1f, FogWallLook.Round(wallSeen, k));
+            var c = new Color(FogWallLook.Round(wallRagged, k), FogWallLook.FootSoft(eye.y - level, high), 1f, FogWallLook.Round(wallSeen, k) * FogWallLook.FromAloft(eye.y - level, high));
             wallColors[i * 2] = c;
             wallColors[i * 2 + 1] = c;
         }
