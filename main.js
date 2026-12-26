@@ -6,7 +6,7 @@ import { Lights, Views } from './places.js';
 const canvas = document.getElementById('picture'), gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }), wait = document.getElementById('wait');
 gl.getExtension('EXT_color_buffer_float') ?? gl.getExtension('EXT_color_buffer_half_float');
 const Shade = 2048, NearHalf = 70, FarHalf = 330, Near = 0.12, Far = 14000, Water = [512, 0.35, 0.026, 0], WaterRings = 400, rad = Math.PI / 180, level = 0;
-const state = { view: 0, light: 0, on: 'raft', eye: [0, 0, 0], yaw: 0, pitch: 0, fov: 60, keys: new Set(), clock: 40, held: false, eyes: 1, raft: { x: 0, z: 0, way: 0, speed: 0 }, ship: { x: -150, z: -905, way: 1.2, speed: 0 } };
+const state = { view: 0, light: 0, on: 'raft', eye: [0, 0, 0], yaw: 0, pitch: 0, fov: 60, keys: new Set(), clock: 40, held: false, eyes: 1, raft: { x: 0, z: 0, way: 0, speed: 0 }, ship: { x: -150, z: -940, way: 1.2, speed: 0 } };
 
 const got = async (name) => {
   const raw = await (await fetch(`${name}.gz`)).arrayBuffer(), first = new Uint8Array(raw, 0, 2);
