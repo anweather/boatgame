@@ -103,7 +103,7 @@ test('a take that took fewer pictures than its views file asked fails, naming th
   assert.deepEqual(withoutPictures(pictures).map((p) => p.name), ['a', 'b', 'b-without']);
 });
 
-const expected = { A: 'black', A2: 'black', A3: 'black', B: 'flat', C: 'flat', D: 'black', F: 'haze', H: 'haze', H2: 'haze', I: 'haze', S1: 'black', J: 'block', K: 'block', N1: 'flat', N2: 'black', E: 'near', G: 'near' };
+const expected = { A: 'black', A2: 'black', A3: 'black', B: 'flat', C: 'flat', D: 'black', F: 'haze', H: 'haze', H2: 'haze', I: 'haze', S1: 'black', J: 'block', K: 'block', L: 'block', M: 'block', N1: 'flat', N2: 'black', E: 'near', G: 'near' };
 
 test("the picture sums: each of the review's tampered pictures fails its rule, the clean pictures under them pass but for the night sea, and the tip's blank blocks fail by name", { skip: noBuildHere }, () => {
   const out = mkdtempSync(path.join(os.tmpdir(), 'horizon-'));
@@ -126,6 +126,7 @@ test("the picture sums: each of the review's tampered pictures fails its rule, t
   assert.deepEqual(fails('hz-0000-fair'), ['haze']);
   assert.ok(fails('near-figure-noon-3-without').includes('block'));
   assert.deepEqual(fails('hz-0618-fog'), []);
+  for (const name of ['n1226-hz-1812-east', 'n1226-hz-0530-grey']) assert.deepEqual(fails(name), [], `${name}: dusk's plain sky under small clouds, and dawn's red glow that fades up into the overcast, are no blocks; the grey slabs in them (L, M) are`);
   for (const name of ['alt-250m-level', 'alt-500m-level']) assert.ok(fails(name).includes('block'), `${name}: the far field's batch's band standing on the line from height, its slope 4 of 255, is a blank block (F24)`);
   for (const name of ['f24-hz-0000-fair', 'f24-alt-250m-0000-away']) assert.ok(!fails(name).includes('block'), `${name}: F24's night glow runs smoothly from the line into the sky over it, no edge: not a blank block (T66)`);
   for (const name of ['t71-hz-0000-storm', 't71-hz-2000-storm']) assert.ok(!fails(name).includes('block'), `${name}: a night storm's smooth glow down to the line, stars and small clouds over it, is not a blank block (T71: the sky over a run is read as the median of nine columns, so a star is not an edge)`);
