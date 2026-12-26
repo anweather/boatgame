@@ -16,7 +16,7 @@ public sealed class Scene : IScene
         public string look, paint;
         public Color colour;
         public float smoothness = -1f;
-        public bool twoSided;
+        public bool twoSided, even;
         public readonly List<Vector3> vertices = new(), normals = new();
         public readonly List<int> triangles = new();
         public readonly List<Vector2> own = new();

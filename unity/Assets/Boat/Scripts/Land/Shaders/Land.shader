@@ -100,6 +100,7 @@ Shader "Boat/Land"
         #include "../../World/Shaders/CanopyLight.hlsl"
         #include "../../World/Shaders/LowSun.hlsl"
         #include "../../World/Shaders/LeafLight.hlsl"
+        #include "../../Look/Shaders/StandInShade.hlsl"
 
         float _SeaLevel, _SeaUnder, _SeaHs, _SeaMurk;
         TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
@@ -459,6 +460,9 @@ Shader "Boat/Land"
                 return GetMainLight(at);
                 #endif
             }
+
+            float4 _FarTreeShade;
+            static const float FarCrownHigh = 6.0;
 
             half4 Frag(Varyings input) : SV_Target
             {
@@ -839,6 +843,12 @@ Shader "Boat/Land"
                 #endif
                 Light light = SunOnTheGround(p);
                 float sunHere = CloudShadow(p.xz) * GreatShadow(p);
+                float farShade = _FarTreeShade.y * smoothstep(StandInShadeFrom, StandInShadeWhole, length(input.fromEye));
+                [branch] if (farShade > 0.0)
+                {
+                    float2 crownAt = qm + light.direction.xz / max(light.direction.y, 0.22) * FarCrownHigh;
+                    sunHere *= 1.0 - farShade * smoothstep(0.03, 0.24, SAMPLE_TEXTURE2D_LOD(_PalmShade, sampler_LinearClamp, (crownAt - _PalmShadeRect.xy) * _PalmShadeRect.zw, 0).g);
+                }
                 half3 meadow = half3(0.0, 0.0, 0.0);
                 float away = length(input.fromEye), grassy = max(green, saturate(input.made.a - 1.0)) * (1.0 - bare) * (1.0 - worn) * (1.0 - water) * (1.0 - layer.earth) * (1.0 - litter);
                 [branch] if (LeafLit() && grassy > 0.0 && away > _GrassSway.z && LeafSeen(-input.fromEye, light.direction))

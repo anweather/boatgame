@@ -132,6 +132,7 @@
     <Compile Include="$(Game)Sea/SeaGridsAhead.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WaterlinePlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WakeWaves.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/WakeChurn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/FarWaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/Reach.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarKeys.cs" Link="Game/%(Filename)%(Extension)" />
@@ -209,6 +210,7 @@
     <Compile Include="$(Game)Look/CalmBand.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantBox.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/TreeLevels.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/BlocksPacked.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/FrondPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PalmGroves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/GroundLayers.cs" Link="Game/%(Filename)%(Extension)" />
@@ -415,6 +417,7 @@
     <Compile Include="$(Game)Look/IslandPlantShapesLeafedFells.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesLeafedWarm.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesLeafedOpen.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/ForestLeafed.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesCrowns.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PalmCut.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesPetals.cs" Link="Game/%(Filename)%(Extension)" />

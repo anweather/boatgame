@@ -10,22 +10,10 @@ public class FirstEveningsTests
     IslandWorld before;
 
     [OneTimeSetUp]
-    public void TheSeaAsItIsInPlay()
-    {
-        before = IslandWorld.Current;
-        var sea = new IslandWorld();
-        IslandWorld.Use(sea);
-        NearIsleHanded.HandInLaid(sea);
-        MadeIslands.Use();
-        HomesLand.On = true;
-    }
+    public void TheSeaAsItIsInPlay() => before = SeaInPlay.Begins();
 
     [OneTimeTearDown]
-    public void AsItWas()
-    {
-        HomesLand.On = false;
-        IslandWorld.Use(before);
-    }
+    public void AsItWas() => SeaInPlay.Ends(before);
 
     const double Hours = 4.0;
     const int Halves = 8;

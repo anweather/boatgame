@@ -29,8 +29,6 @@ public class Wake : MonoBehaviour
     public float foamLife = 7f;
     [Tooltip("How long the foam of a slam, a splash or a hull heaving in place lasts (s): a burst, not a trail.")]
     public float burstLife = 1.2f;
-    [Tooltip("A hull leaves a faint lasting trail as wide as itself from this speed (m/s), as white as trailWhite this much faster.")]
-    public float trailFrom = 0.3f, trailFull = 1.5f, trailWhite = 0.4f;
 
     const float StepTime = 1f / 60f;
 
@@ -39,6 +37,15 @@ public class Wake : MonoBehaviour
         public Vector3 at;
         public float radius, depth;
     }
+
+    sealed class Churned
+    {
+        public readonly MaterialPropertyBlock block = new();
+        public Rigidbody body;
+        public float way;
+    }
+
+    const float WayRepeats = 4096f;
 
     static readonly List<Splashed> splashes = new();
 
@@ -59,9 +66,10 @@ public class Wake : MonoBehaviour
     IReadOnlyList<ISwimmer> sailors = new List<ISwimmer>();
     float bladesFound = float.NegativeInfinity;
     readonly List<Transform> blades = new();
-    readonly Dictionary<ISeaHull, (MaterialPropertyBlock block, Rigidbody body)> churns = new();
+    readonly Dictionary<ISeaHull, Churned> churns = new();
     static readonly int ChurnId = Shader.PropertyToID("_WakeChurn"), LastsId = Shader.PropertyToID("_WakeLasts"),
-        BurstId = Shader.PropertyToID("_WakeBurst"), BurstPrevId = Shader.PropertyToID("_WakeBurstPrev"), Step3Id = Shader.PropertyToID("_WakeStep3");
+        BurstId = Shader.PropertyToID("_WakeBurst"), BurstPrevId = Shader.PropertyToID("_WakeBurstPrev"), Step3Id = Shader.PropertyToID("_WakeStep3"),
+        HullId = Shader.PropertyToID("_WakeHull"), HullWayId = Shader.PropertyToID("_WakeHullWay"), HighId = Shader.PropertyToID("_SeaHs");
 
     static readonly int RectId = Shader.PropertyToID("_WakeRect"), TexId = Shader.PropertyToID("_WakeTex"),
         TexelId = Shader.PropertyToID("_WakeTexel"), PrevId = Shader.PropertyToID("_WakePrev"),
@@ -149,6 +157,7 @@ public class Wake : MonoBehaviour
         thin.SetFloat(BodyId, 0.3f);
         thin.SetFloat(ChurnId, 0f);
         whole.SetFloat(LastsId, 1f);
+        float high = Shader.GetGlobalFloat(HighId);
         thin.SetFloat(LastsId, 1f);
         for (int h = 0; h < hulls.Count; h++)
         {
@@ -157,12 +166,18 @@ public class Wake : MonoBehaviour
             {
                 if (!churns.TryGetValue(hull, out var mine))
                 {
-                    churns[hull] = mine = (new MaterialPropertyBlock(), hull.transform.GetComponentInParent<Rigidbody>());
+                    churns[hull] = mine = new Churned { body = hull.transform.GetComponentInParent<Rigidbody>() };
                     mine.block.SetFloat(BodyId, 1f);
                 }
                 var v = mine.body != null ? mine.body.linearVelocity : Vector3.zero;
                 v.y = 0f;
-                mine.block.SetFloat(ChurnId, Mathf.Max(Mathf.Clamp01((v.magnitude - 2.5f) / 5f) * 0.9f, Mathf.Clamp01((v.magnitude - trailFrom) / trailFull) * trailWhite));
+                var way = Vector3.ProjectOnPlane(hull.transform.forward, Vector3.up).normalized;
+                var box = hull.Shape.bounds;
+                var keel = hull.transform.TransformPoint(box.center);
+                mine.way = Mathf.Repeat(mine.way + Vector3.Dot(v, way) * steps * StepTime, WayRepeats);
+                mine.block.SetFloat(ChurnId, WakeChurn.Of(v.magnitude, high));
+                mine.block.SetVector(HullId, new Vector4(keel.x, keel.z, box.extents.x * Mathf.Abs(hull.transform.lossyScale.x), mine.way));
+                mine.block.SetVector(HullWayId, new Vector4(way.x, way.z, 0f, 0f));
                 mine.block.SetFloat(LastsId, 0f);
                 cmd.DrawMesh(hull.Shape, hull.transform.localToWorldMatrix, material, 0, 1, mine.block);
             }

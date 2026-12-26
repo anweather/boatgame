@@ -81,6 +81,8 @@ public static class TownHandsMade
         return treads.GroupBy(t => Mathf.RoundToInt(t.y * 20f)).OrderBy(g => g.Key).Select(g => g.Aggregate(Vector3.zero, (x, y) => x + y) / g.Count()).ToList();
     }
 
+    public static Vector3 ShelfHead(IReadOnlyList<Vector3> treads) => treads[0] + (treads[^2] - treads[0]) * ((treads[^1].y - treads[0].y) / (treads[^2].y - treads[0].y));
+
     public static bool ByHand(IReadOnlyList<Vector3> treads)
     {
         float run = 0f;
@@ -118,7 +120,9 @@ public static class TownHandsMade
             foreach (var t in flights)
                 if (ByHand(t))
                 {
-                    if (r.ladders.Count == 0 && t[^1].y - t[0].y > LeastClimb) Ladder(t[0], t[^1], 0.5f);
+                    if (r.ladders.Count > 0 || t[^1].y - t[0].y <= LeastClimb) continue;
+                    Ladder(t[0], t[^1], 0.5f);
+                    if (r.climbs.Exists(c => c.crawled && c.treads == t)) into.ladders[^1].shelf = World(ShelfHead(t));
                 }
                 else if (t.Count > 3 && r.role == BuildingRole.Street) Step(t);
             foreach (var l in r.Leaves) if (l != null) Door(l);

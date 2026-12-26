@@ -14,13 +14,13 @@ public sealed partial class PlayedVoyage
     public readonly SortedDictionary<string, double> bought = new(StringComparer.Ordinal);
     public double toldAt = double.NaN, reached = double.NaN;
 
-    static readonly System.Collections.Concurrent.ConcurrentDictionary<int, Lazy<KnownIsles>> isles = new();
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<(IslandWorld, int), Lazy<KnownIsles>> isles = new();
 
     readonly KnownShores shores = new();
     readonly HashSet<long> walked = new();
     int flax;
 
-    KnownIsles Isles => isles.GetOrAdd(seed, s => new Lazy<KnownIsles>(() => new KnownIsles(s, PaceSettings.Default))).Value;
+    KnownIsles Isles => isles.GetOrAdd((IslandWorld.Current, seed), k => new Lazy<KnownIsles>(() => new KnownIsles(k.Item2, PaceSettings.Default))).Value;
 
     KnownIsles.Isle HomeIsle => Isles.Of(Chart.KeyOf(IslandPlan.Home(seed).centre));
 

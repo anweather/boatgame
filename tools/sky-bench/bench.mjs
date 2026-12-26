@@ -558,6 +558,7 @@ function drawn(args) {
   const { clouds } = drawnSky;
   if (summed) {
     shadeCounted(seq, reflects, drawnSky.g({}), base._WorldSpaceCameraPos);
+    capLaidOver(seq, reflects, drawnSky.g, cam, width, height, 'sky');
     return { ...aPicture({ ...asked.said, ...seq.countsRead(t, Math.min(Math.max(horizonRow(view.pitch, view.fov), 0), 1)) }, width * height), here: given.here, form: given.keyword ?? '' };
   }
   toned(drawnSky, moves?.(frames - 1).cam ?? cam, 'toned');

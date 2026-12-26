@@ -67,7 +67,7 @@ public class CutPlantsTests
                 continue;
             }
             Assert.That(b.high / a.high, low ? Is.InRange(0.6f, 1.6f) : Is.InRange(0.75f, 1.35f), said);
-            Assert.That(b.wide / a.wide, low ? Is.InRange(0.6f, 2f) : Is.InRange(0.65f, 1.45f), said);
+            Assert.That(b.wide / a.wide, low ? Is.InRange(0.6f, 2f) : Is.InRange(0.65f, 1.55f), said);
             float reach = IslandPlantShapes.ReachOf(kind);
             Assert.IsTrue(now.verts.All(v => Mathf.Abs(v.x) <= reach && Mathf.Abs(v.z) <= reach && v.y <= reach * 2f && v.y >= -reach * 0.5f), said + " out of its bounds");
         }

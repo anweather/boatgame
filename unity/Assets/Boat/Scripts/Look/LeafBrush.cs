@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// The strokes of a plant whose leaves have a drawn edge (#1709, -cut-leaves), over a PlantBrush: a card holding a picture of the island's leaf sheet, bent across its middle and lit by the crown it is part of; a pad, a clump of foliage out of a few cards, some standing and some lying so it has a shape from the side and from below; and a trunk or a bough wrapped in the sheet's bark. Every corner has its place on the sheet; a whole plant is one mesh of one look.
+// The strokes of a plant whose leaves have a drawn edge (#1709, -cut-leaves), over a PlantBrush: a card holding a picture of the island's leaf sheet, bent across its middle and lit by the crown it is part of; a pad, a clump of foliage out of a few cards, some standing and some lying so it has a shape from the side and from below; a bough with a rib, its two halves hanging from it (Ridged); and a trunk or a bough wrapped in the sheet's bark. Every corner has its place on the sheet; a whole plant is one mesh of one look.
 public sealed class LeafBrush
 {
     public readonly PlantBrush b;
@@ -22,7 +22,7 @@ public sealed class LeafBrush
         return ((round + Vector3.up * up).normalized, Mathf.Clamp01(low + (1f - low) * Mathf.Clamp01(0.45f + 0.5f * round.y + 0.12f * round.sqrMagnitude)));
     };
 
-    int Corner(LeafPicture picture, Vector3 at, float u, float v, float loose, float beat, Vector3 n, float open)
+    public int Corner(LeafPicture picture, Vector3 at, float u, float v, float loose, float beat, Vector3 n, float open)
     {
         int k = b.Corner(at, n, tint, loose, 0.4f, beat);
         b.shape.cut.Add(IslandLeaves.Corner(sheet, picture, u, v, open, loose));
@@ -58,6 +58,33 @@ public sealed class LeafBrush
             }
             last = first;
         }
+    }
+
+    public void Ridged(LeafPicture picture, Vector3[] rib, float wide, float hang, Lit lit, float loose)
+    {
+        float beat = b.U() * 6.28f, turned = b.U() < 0.5f ? -1f : 1f;
+        int first = b.shape.verts.Count, rows = rib.Length;
+        for (int k = 0; k < rows; k++)
+        {
+            float v = k / (rows - 1f), half = rows > 2 ? IslandLeaves.HalfAt(picture, v) : Mathf.Lerp(0.48f, 0.3f, v);
+            var way = (rib[Mathf.Min(k + 1, rows - 1)] - rib[Mathf.Max(k - 1, 0)]).normalized;
+            var side = Vector3.Cross(Vector3.up, way);
+            side = side.sqrMagnitude > 1e-4f ? side.normalized : Vector3.right;
+            var over = Vector3.Cross(way, side);
+            for (int s = -1; s <= 1; s++)
+            {
+                var at = rib[k] + (side * (s * Mathf.Cos(hang)) - over * (Mathf.Abs(s) * Mathf.Sin(hang))) * (half * wide);
+                var (n, open) = lit(at);
+                Corner(picture, at, 0.5f + s * half * turned, v, loose * (0.15f + 0.85f * v), beat, (n + side * (s * 0.5f)).normalized, open);
+            }
+        }
+        for (int k = 0; k + 1 < rows; k++)
+            for (int s = 0; s < 2; s++)
+            {
+                int p = first + k * 3 + s;
+                b.Tri(p, p + 1, p + 4);
+                b.Tri(p, p + 4, p + 3);
+            }
     }
 
     public void Pad(LeafPicture side, LeafPicture under, Vector3 at, Vector3 size, int standing, int lying, bool bent, float turn, float loose = 0.4f, float low = 0.25f, float picked = 0f)

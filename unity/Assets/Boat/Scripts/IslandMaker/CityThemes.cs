@@ -53,7 +53,7 @@ public sealed class CityMaterials
 {
     public static readonly string[] KitLooks = { "worn plank", "tarred plank", "rope", "sailcloth" };
 
-    public string wall, frame, roof, panel, footing;
+    public string wall, frame, roof, panel, footing, biome;
 
     public IEnumerable<string> Names()
     {
@@ -69,7 +69,7 @@ public sealed class CityMaterials
     public static CityMaterials For(CityTheme theme, Biome biome)
     {
         if (theme.home == biome.id) return theme.own;
-        if (theme.afloat) return new CityMaterials { wall = biome.wrecks.Length > 0 ? biome.wrecks[0] : KitLooks[0], frame = KitLooks[0], roof = KitLooks[3], panel = KitLooks[1], footing = KitLooks[2] };
+        if (theme.afloat) return new CityMaterials { biome = biome.id, wall = biome.wrecks.Length > 0 ? biome.wrecks[0] : KitLooks[0], frame = KitLooks[0], roof = KitLooks[3], panel = KitLooks[1], footing = KitLooks[2] };
         var n = Natures.Of(biome.id);
         string Stone(params StoneKind[] kinds)
         {
@@ -94,7 +94,7 @@ public sealed class CityMaterials
         string roof = theme.roofOfStone ? wall : Plant(PlantLayer.Ground, PlantLayer.Shore, PlantLayer.Understory) ?? wall;
         string panel = Plant(PlantLayer.Understory, PlantLayer.Ground, PlantLayer.Canopy) ?? wall;
         string footing = Stone(StoneKind.Boulders, StoneKind.Slabs, StoneKind.Columns, StoneKind.Pebbles) ?? wall;
-        return new CityMaterials { wall = wall, frame = frame, roof = roof, panel = panel, footing = footing };
+        return new CityMaterials { biome = biome.id, wall = wall, frame = frame, roof = roof, panel = panel, footing = footing };
     }
 }
 
@@ -218,7 +218,7 @@ public static class CityThemes
         var chalk = T("chalk", "the chalk city", "downs", CityLayout.StreetAndPlots, "chalk",
             "downs=1 moor=0.6 pines=0.5 palms=0.4 thorn=0.3 bamboo=0.3 jungle=0.2 ice=0.2 organ=0.2 glowmoss=0.2",
             "Rolling=1.2 Ridge=1 Dome=1 Mesa=0.9 Shelf=0.8 other=0.7");
-        chalk.own = new CityMaterials { wall = "flint nodules", frame = "oak", roof = "wheat", panel = "hawthorn", footing = "chalk" };
+        chalk.own = new CityMaterials { biome = chalk.home, wall = "flint nodules", frame = "oak", roof = "weathered wheat thatch", panel = "hawthorn", footing = "chalk" };
         chalk.plan = "one street and its plots: narrow plots square to the main street and the cross street, back lanes behind, a bank round it with gates";
         chalk.house = "a narrow two-floored house, gable to the street, a long yard behind";
         chalk.roof = "steep thatch";
@@ -231,7 +231,7 @@ public static class CityThemes
         var cone = T("cone", "the terraced cone", "cone", CityLayout.ContourTerraces, "cone",
             "cone=1 ashgarden=0.9 geode=0.7 rust=0.7 jungle=0.5 pines=0.4 bamboo=0.4 glass=0.3 birdmount=0.3 organ=0.3 dryreef=0.3",
             "Caldera=1.2 Dome=1.1 Spires=1 Ridge=1 Mesa=0.9 Rolling=0.8 Shelf=0.5 other=0.8");
-        cone.own = new CityMaterials { wall = "ropy lava", frame = "ohia", roof = "ropy lava", panel = "tree fern", footing = "clinker lava" };
+        cone.own = new CityMaterials { biome = cone.home, wall = "ropy lava", frame = "ohia", roof = "ropy lava", panel = "tree fern", footing = "clinker lava" };
         cone.plan = "contour terraces: every terrace a street with one row of houses backed against the next face up, one stair street straight up the fall line";
         cone.house = "a two-floored terrace house, a dark storey under a pale one, its back against the terrace face";
         cone.roof = "flat, a walk";
@@ -245,7 +245,7 @@ public static class CityThemes
         var salt = T("grid", "the white grid", "salt", CityLayout.DikesAndPans, "salt",
             "salt=1 thorn=0.7 glass=0.7 dryreef=0.6 palms=0.4 mangrove=0.3 downs=0.2",
             "Shelf=1.2 Crescent=1 Mesa=1 Rolling=0.9 Caldera=0.9 Dome=0.7 other=0.5");
-        salt.own = new CityMaterials { wall = "salt crust", frame = "date palm", roof = "date palm", panel = "gypsum crystals", footing = "salt pillars" };
+        salt.own = new CityMaterials { biome = salt.home, wall = "salt crust", frame = "date palm", roof = "date palm", panel = "gypsum crystals", footing = "salt pillars" };
         salt.plan = "a square grid of dikes set square to the shore at the quay, houses along the dikes on the higher cells, pans in the low ones, every street straight";
         salt.house = "a one-floored courtyard house, square, round its own court, a windcatcher tower on it";
         salt.roof = "flat, with a windcatcher";
@@ -259,7 +259,7 @@ public static class CityThemes
         var bone = T("bone", "the bone city", "whalefall", CityLayout.SpineAndRibs, "bone",
             "whalefall=1 ice=0.6 dryreef=0.5 moor=0.3 organ=0.3 pines=0.3",
             "Crescent=1.2 Ridge=1.1 Twins=1 Dome=0.9 Shelf=0.9 other=0.8");
-        bone.own = new CityMaterials { wall = "rib arches", frame = "rib arches", roof = "kelp forest", panel = "baleen", footing = "vertebra boulders" };
+        bone.own = new CityMaterials { biome = bone.home, wall = "rib arches", frame = "rib arches", roof = "kelp forest", panel = "baleen", footing = "vertebra boulders" };
         bone.plan = "a spine and its ribs: a spine street along the island's long axis, rib lanes bending back toward the tail, houses between each pair";
         bone.house = "a low house of two arches with its roof laid to the ground and screens at the ends";
         bone.roof = "arched to the ground";
@@ -270,7 +270,7 @@ public static class CityThemes
         bone.quarterWords = new[] { "Bay", "Quay", "Tail", "Skull", "Try-works", "Wrack" };
 
         var giant = T("giant", "the city on the giant's back", "giant", CityLayout.Girths, "giant", "giant=1", "other=1");
-        giant.own = new CityMaterials { wall = "weed meadow", frame = "back thicket", roof = "giant's scale", panel = "weed meadow", footing = "barnacle shore" };
+        giant.own = new CityMaterials { biome = giant.home, wall = "weed meadow", frame = "back thicket", roof = "giant's scale", panel = "weed meadow", footing = "barnacle shore" };
         giant.plan = "girths: great ropes across the back from flank to flank, houses lashed in rows along each, a spine walk from the brow to the tail; nothing cut into the giant";
         giant.house = "a small house of poles and woven panels lashed to a rope at four points";
         giant.roof = "curved shell-shingle";
@@ -286,7 +286,7 @@ public static class CityThemes
         var stilt = T("stilt", "the stilt city", "mangrove", CityLayout.StiltRings, "stilt",
             "mangrove=1 palms=0.6 jungle=0.5 bamboo=0.4 salt=0.2",
             "Shelf=1.2 Crescent=1.1 Rolling=0.9 other=0.7");
-        stilt.own = new CityMaterials { wall = "nipa palm", frame = "red mangrove", roof = "nipa palm", panel = "nipa palm", footing = "black mangrove" };
+        stilt.own = new CityMaterials { biome = stilt.home, wall = "nipa palm", frame = "red mangrove", roof = "nipa palm", panel = "nipa palm", footing = "black mangrove" };
         stilt.plan = "rings and spokes over the swamp: boardwalk rings round the quay with channels between them, spokes out from the quay, houses on stilts along the rings";
         stilt.house = "a small house on stilts with a ladder to the water and a canoe under it";
         stilt.roof = "high-peaked palm thatch";
@@ -300,7 +300,7 @@ public static class CityThemes
         var caps = T("caps", "the town in the caps", "fungus", CityLayout.CapsAndBridges, "cap",
             "fungus=1 glowmoss=0.8 bamboo=0.6 jungle=0.6 pines=0.3",
             "Dome=1 Twins=1 Caldera=1 other=0.8");
-        caps.own = new CityMaterials { wall = "giant cap", frame = "giant cap", roof = "giant cap", panel = "puffball", footing = "soft tuff" };
+        caps.own = new CityMaterials { biome = caps.home, wall = "giant cap", frame = "giant cap", roof = "giant cap", panel = "puffball", footing = "soft tuff" };
         caps.plan = "caps and bridges: the houses ring the stems of the giant caps and climb into them, rope bridges join cap to cap, the low roots below";
         caps.house = "a round house ringed round a stem under a cap, a room up in the cap";
         caps.roof = "the cap itself, a dome";
@@ -314,7 +314,7 @@ public static class CityThemes
         var cliff = T("cliff", "the cliff city of the birds", "birdmount", CityLayout.CliffGalleries, "rookery",
             "birdmount=1 organ=0.9 moor=0.5 rust=0.4 ice=0.4 geode=0.3 cone=0.3",
             "Spires=1.2 Mesa=1.1 Ridge=1 Dome=0.9 other=0.6");
-        cliff.own = new CityMaterials { wall = "guano-white rock", frame = "basalt boulders", roof = "tussock grass", panel = "low scrub", footing = "basalt boulders" };
+        cliff.own = new CityMaterials { biome = cliff.home, wall = "guano-white rock", frame = "basalt boulders", roof = "tussock grass", panel = "low scrub", footing = "basalt boulders" };
         cliff.plan = "galleries: ledges cut level along the steep face one above another, the houses' fronts on the ledge and their rooms cut into the rock, a stair and rope lifts between";
         cliff.house = "a front of stone on a ledge with its rooms cut back into the rock";
         cliff.roof = "the rock itself, a turf lip over the door";

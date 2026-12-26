@@ -55,7 +55,7 @@ public static class MeshDigest
 
     static bool AddedSinceOrPaint(FieldInfo f, object held) =>
         held == null && (f.FieldType == typeof(List<KitStorey>) || f.Name is nameof(KitMesh.gathered) or "followed" or "grain") ||
-        held is false && (f.Name is nameof(KitMesh.grownWhole) or "underLids" or "soft") ||
+        held is false && (f.Name is nameof(KitMesh.grownWhole) or nameof(KitMesh.slim) or "underLids" or "soft") ||
         held is System.Collections.ICollection { Count: 0 } && f.Name is nameof(KitMesh.Skin.soft) or "rails" ||
         f.Name == "sown" && f.DeclaringType == typeof(KitMesh) ||
         held is List<Vector2> && f.Name == "uvs" && (f.DeclaringType == typeof(KitMesh.Skin) || f.DeclaringType == typeof(GrownSkin));

@@ -119,11 +119,20 @@ public sealed partial class PlantStand
             whole = new float[patches.Count];
             beyond = new float[patches.Count];
             distant = new float[patches.Count];
+            sizesCalm = new CalmBand[patches.Count];
+            formsCalm = new CalmBand[patches.Count];
             stale = true;
         }
         float step = GameClock.Step;
         bool less = Settings.LowDetail;
         System.Array.Clear(shades, 0, Kinds);
+        if (less != calmLess)
+        {
+            System.Array.Clear(sizesCalm, 0, sizesCalm.Length);
+            System.Array.Clear(formsCalm, 0, formsCalm.Length);
+            calmLess = less;
+        }
+        float lowTo = StandIns.To(Low, less), highTo = StandIns.To(High, less), wholeTo = StandIns.To(WholeTo, less), afarTo = StandIns.To(AfarTo, less), middleTo = StandIns.To(MiddleTo, less);
         for (int i = hidden.Known(hills, patches.Count); i < patches.Count; i++) hidden.Add(patches[i].bounds.min, patches[i].bounds.max);
         ForestStand.Look(looked, planes, hidden, eye);
         for (int i = 0; i < patches.Count; i++)
@@ -133,9 +142,12 @@ public sealed partial class PlantStand
             bool inView = !hidden[i] && looked.InPicture[i];
             if (away < StandIns.To(PalmStand.ShadowReach, less) && inView)
                 for (int k = 0; k < Kinds; k++) shades[k] |= p.kinds[k].Count > 0;
+            if (inView == seen[i] && sizesCalm[i].Holds(away) && formsCalm[i].Holds(away)) continue;
             float at = inView && seen[i] ? step : -1f;
-            float l = TreeLevels.Within(low[i], away, StandIns.To(Low, less), at), h = TreeLevels.Within(high[i], away, StandIns.To(High, less), at);
-            float w = TreeLevels.Within(whole[i], away, StandIns.To(WholeTo, less), at), b = TreeLevels.Within(beyond[i], away, StandIns.To(AfarTo, less), at), d = TreeLevels.Beyond(distant[i], away, StandIns.To(MiddleTo, less), at);
+            float l = TreeLevels.Within(low[i], away, lowTo, at), h = TreeLevels.Within(high[i], away, highTo, at);
+            float w = TreeLevels.Within(whole[i], away, wholeTo, at), b = TreeLevels.Within(beyond[i], away, afarTo, at), d = TreeLevels.Beyond(distant[i], away, middleTo, at);
+            sizesCalm[i] = CalmBand.Of(away, (l, lowTo), (h, highTo), (d, middleTo), 0f);
+            formsCalm[i] = CalmBand.Of(away, (b, afarTo), (w, wholeTo), (d, middleTo), 0f);
             if (inView != seen[i] || l != low[i] || h != high[i] || w != whole[i] || b != beyond[i] || d != distant[i]) stale = true;
             seen[i] = inView;
             low[i] = l;
@@ -174,6 +186,8 @@ public sealed partial class PlantStand
     readonly bool[] shades = new bool[Kinds];
     bool[] seen = new bool[0];
     float[] low = new float[0], high = new float[0], whole = new float[0], beyond = new float[0], distant = new float[0];
+    CalmBand[] sizesCalm = new CalmBand[0], formsCalm = new CalmBand[0];
+    bool calmLess;
     bool stale = true;
 
     void Drawn(int slot, List<Matrix4x4> list, bool upload)

@@ -59,9 +59,9 @@ public static partial class IslandPlantPalette
         LampBell = C(0xE8F6E0), LampThroat = C(0xFFD25A), RedPineTouchA = C(0x8C7A6A), HeatherTouchA = C(0x9AA452),
         BilberryDeep = C(0x4C7A3A), BilberryLit = C(0x9CC45C), BilberryRed = C(0xC8604A), BilberryBerry = C(0x3A3E82),
         CottonGrassLow = C(0x7A8A44), CottonGrassWhite = C(0xFFFEF8), CottonGrassTouchA = C(0xB07A44), MossCushionDeep = C(0x4A6E26),
-        MossCushionLit = C(0xB4D44C), MossCushionTouchA = C(0xC07038), MossLogBark = C(0x6A4A38), MossLogMoss = C(0x6E9430),
-        MossLogMossLit = C(0xBCD854), MossLogTouchA = C(0xD8A868), MossLogTouchB = C(0xA87848), MossLogTouchC = C(0xF4D9A0),
-        MossLogTouchD = C(0xD8743A), GreyStonesLow = C(0x5C5E5E), GreyStonesHigh = C(0xA2A6A2), GreyStonesMoss = C(0x7E9A3C),
+        MossCushionLit = C(0xB4D44C), MossCushionTouchA = C(0xC07038), MossLogBark = C(0x5E4A3C), MossLogMoss = C(0x43562A),
+        MossLogMossLit = C(0x86984A), MossLogTouchA = C(0xD8A868), MossLogTouchB = C(0xA87848), MossLogTouchC = C(0xD9C29A),
+        MossLogTouchD = C(0xA8683E), GreyStonesLow = C(0x5C5E5E), GreyStonesHigh = C(0xA2A6A2), GreyStonesMoss = C(0x7E9A3C),
         GreyStonesTouchA = C(0xD8CFA0), GreyStonesTouchB = C(0xC8C29A);
 
     public static readonly Color
@@ -100,4 +100,9 @@ public static partial class IslandPlantPalette
         PeatDark = new Color(0.3f, 0.24f, 0.17f), MoorGrass = new Color(0.58f, 0.58f, 0.34f);
 
     public static readonly Color PalmPale = new(0.27f, 0.205f, 0.13f, 0f), PalmScar = new(0.155f, 0.112f, 0.068f, 0f), CocoGreen = new(0.17f, 0.23f, 0.035f, 0f), CocoBrown = new(0.3f, 0.14f, 0.035f, 0f);
+
+    public static readonly Color SpruceDeep = new(0.027f, 0.058f, 0.042f), SpruceLit = new(0.092f, 0.172f, 0.112f), SpruceFresh = new(0.135f, 0.22f, 0.12f), SpruceTwig = new(0.036f, 0.028f, 0.017f),
+        TallPineDeep = new(0.024f, 0.05f, 0.026f), TallPineLit = new(0.085f, 0.14f, 0.066f), TallLeafDeep = new(0.02f, 0.045f, 0.014f), TallLeafLit = new(0.075f, 0.14f, 0.036f), TallLeafFresh = new(0.13f, 0.2f, 0.05f), TallTwig = new(0.05f, 0.042f, 0.032f),
+        AspenDeep = new(0.07f, 0.13f, 0.025f), AspenLit = new(0.18f, 0.28f, 0.055f), AspenFresh = new(0.28f, 0.36f, 0.08f), UnderwoodDeep = new(0.025f, 0.055f, 0.016f), UnderwoodLit = new(0.09f, 0.17f, 0.045f),
+        TallBarkLow = new(0.03f, 0.029f, 0.025f), TallBarkTop = new(0.175f, 0.17f, 0.15f), FirBarkLow = new(0.03f, 0.019f, 0.014f), FirBarkTop = new(0.2f, 0.125f, 0.088f), PaleBark = new(0.5f, 0.5f, 0.44f), PaleBarkScar = new(0.05f, 0.05f, 0.044f), TrunkMoss = new(0.07f, 0.12f, 0.03f);
 }

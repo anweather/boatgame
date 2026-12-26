@@ -6,8 +6,13 @@ public static class CutLeavesStood
 {
     public static void Draw(string kind, RenderParams rp, Mesh mesh, ForestShapes.Shape shape, int count)
     {
+        Draw(kind, rp, mesh, shape, shape.Cut ? CutLeavesDrawn.Stood(shape.cutSheet) : null, count);
+    }
+
+    public static void Draw(string kind, RenderParams rp, Mesh mesh, ForestShapes.Shape shape, Material leaves, int count)
+    {
         if (shape.CutFrom > 0) Part(kind, rp, mesh, 0, count);
-        if (!shape.Cut || CutLeavesDrawn.Stood(shape.cutSheet) is not { } leaves) return;
+        if (!shape.Cut || leaves == null) return;
         rp.material = leaves;
         Part(kind, rp, mesh, 1, count);
     }

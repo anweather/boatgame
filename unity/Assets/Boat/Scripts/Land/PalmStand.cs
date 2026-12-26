@@ -228,7 +228,7 @@ public sealed partial class PalmStand
             foreach (int palm in p.palms)
             {
                 float off = StandIns.Seen(Vector3.Distance(eye, middles[palm]), low);
-                bool near = off < TreeLevels.PalmWholeTo, far = off > TreeLevels.PalmPlainTo;
+                bool near = off < TreeLevels.PalmWholeTo, far = off > TreeLevels.PalmFar(Mathf.Repeat(palm * 0.61803f, 1f));
                 float w = TreeLevels.Toward(whole[palm], near, at);
                 float d = TreeLevels.Toward(distant[palm], far, at);
                 bool shades = Shades(off);
@@ -348,6 +348,13 @@ public sealed partial class PalmStand
             block.SetVector(CrownId, shapes.crowns[shape]);
             block.SetVector(TintId, IslandPlantStand.Tint);
             block.SetFloat(FootLightId, PlantStand.OpenSkyFoot);
+        }
+        if (level == Levels - 1 && shapes.Cut && !Settings.LowDetail && TreePictures.Of(shapes.levels[1][shape], shapes.Drawn(1)) is { } picture)
+        {
+            TreePictures.Dress(block, picture, 0f);
+            var far = new RenderParams(TreePictures.Drawn) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, worldBounds = extent, matProps = block };
+            CutLeavesStood.Part("far palms", far, TreePictures.Card, 0, places.Count);
+            return;
         }
         var mesh = shapes.levels[level][shape];
         for (int part = 0; part < Parts; part++)

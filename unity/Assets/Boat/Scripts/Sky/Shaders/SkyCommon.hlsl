@@ -822,6 +822,15 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
 
 #include "PlainHeaps.hlsl"
 
+bool CastClearsAll(float2 at, float clears, bool light, out float storm)
+{
+    float2 uv = (at + HeapWander.xy * 9000.0 - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    float3 here = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, uv, 0).gba;
+    float over = here.z * (1.0 - HeapsSplit());
+    storm = over * 0.5;
+    return max(here.x, here.y) <= 0.0 && over <= FairSheetFrom && 2.0 * (light ? CottonLightDense : 1.0) * (1.0 + 1.5 * storm) <= clears;
+}
+
 float Density(float3 p, float dist, out float local, out float storm)
 {
     CastHere = 0.0;
@@ -834,7 +843,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     float layer, sheets = 0.0;
     float2 leant;
     float3 placed = PlainPlace(p, layer, leant);
-    [branch] if (SheetAlone || (cast < 1.0 && !(PlainHere && dist < 0.0) && p.y >= SheetFrom && p.y <= SheetTo))
+    [branch] if (SheetAlone || (cast < 1.0 && !(PlainHere && dist < 0.0 && !TuftsShade) && p.y >= SheetFrom && p.y <= SheetTo))
         sheets = MidLayer(p, SheetAlone ? SheetPlace(p.xz) : placed, MarchLod(p, dist, MidLayerTexel));
     if (SheetAlone) return sheets;
     [branch] if (HeapsClear && sheets <= 0.0)
@@ -842,22 +851,18 @@ float Density(float3 p, float dist, out float local, out float storm)
         local = 1.0;
         return 0.0;
     }
-    [branch] if (cast < 1.0)
+    bool castAlone = cast >= 1.0;
+    [branch] if (_CloudFluff > 0.0 && !castAlone) HeapWander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, placed.xz / WanderSpan, 0);
+    [branch] if (!castAlone && cast >= CastAlone) castAlone = CastClearsAll(p.xz - leant, CastClears * smoothstep(0.4, 1.0, cast), dist < 0.0, storm);
+    FairFound = false;
+    local = castAlone && cast < 1.0 ? 1.0 : 0.0;
+    [branch] if (!castAlone)
     {
-        FairFound = false;
-        [branch] if (!PlainHere)
-        {
-            bool nothing = false;
-            FieldRead = _CloudFluff >= 1.0 && layer > WildHigh && layer <= 1.0 && sheets <= 0.0;
-            [branch] if (FieldRead) nothing = NothingStands(layer, placed);
-            local = 1.0;
-            [branch] if (!nothing) heaps = HeapsDensity(p, dist, sheets, local, storm);
-            FieldRead = false;
-        }
+        [branch] if (_CloudFluff > 0.0 && layer >= 0.0 && layer <= 1.0) HeapField = PlainField(layer, placed, HeapWander);
+        [branch] if (!PlainHere) heaps = HeapsDensity(p, dist, sheets, local, storm);
         float2 bodyIs = float2(local, storm);
         float bodyThick = heaps;
-        [branch] if ((PlainHere || FairFound) && dist >= 0.0) heaps = PlainHeaps(p, dist, sheets, local, storm);
-        else if (PlainHere || FairFound) heaps = PlainLight(p, PlainAir);
+        [branch] if (PlainHere || FairFound) heaps = PlainHeaps(p, dist, sheets, local, storm);
         [flatten] if (FairFound && bodyThick > heaps)
         {
             heaps = bodyThick;
@@ -868,10 +873,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     }
     [branch] if (cast > 0.0 && p.y > _CloudBase)
     {
-        float2 lean = _CloudWindDir * (p.y - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
-        float castLocal;
-        float sheet = CastDensity(p, float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y), dist, whole
-            - CastGathers * (1.0 - cast), castLocal);
+        float castLocal, sheet = CastDensity(p, placed, dist, whole - CastGathers * (1.0 - cast), castLocal);
         CastHere = sheet > 0.0 ? sheet / (sheet + heaps) : 0.0;
         local = heaps + sheet > 0.0 ? lerp(local, castLocal, CastHere) : cast < 1.0 ? min(local, castLocal) : castLocal;
         return heaps + sheet;
@@ -901,6 +903,30 @@ bool AboveEveryCloud(float3 p)
     ClearAir air = OverHead(p);
     [branch] if (air.room <= 0.0 && (_CloudFluff <= 0.0 || CastKnown)) air = BetweenHeaps(p, air);
     return air.room > 0.0;
+}
+
+bool NoRainSheetRound(float2 xz)
+{
+    float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    return SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, RoundMip).b <= 0.0;
+}
+
+static const float LandCloudLeans = 1300.0;
+static const float LightReaches = 3100.0, LightBareMip = 2.0;
+
+bool LightMeetsOnlyHeaps(float3 p, float3 sun)
+{
+    float reach = LightReaches * length(sun.xz);
+    float2 middle = p.xz + sun.xz * (LightReaches * 0.5), uv = (middle - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    bool bare = !BodiesMarched || length(p.xz - StormsAskedAt) < StormsClearFor - reach || length(p - BodyAskedAt) < BodyClearFor - LightReaches;
+    [branch] if (bare && LandClose)
+    {
+        float4 x = p.x - LANDS(x), z = p.z - LANDS(y), kept = rsqrt(max(LANDS(z), 1e-12)) + reach + LandCloudLeans;
+        bare = !any(LANDS(w) > 0.0 && x * x + z * z < kept * kept);
+    }
+    [branch] if (bare && !MapBare) bare = dot(SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, uv, LightBareMip).gb, 1.0)
+        + SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, LightBareMip).b <= 0.0;
+    return bare;
 }
 
 #include "FarHeaps.hlsl"
@@ -991,6 +1017,8 @@ static const float MurkSun = 0.9;
 static const float MurkSkyLight = 0.3;
 static const float StormShadeDepth = 0.75;
 static const float RainShaft = 2.5;
+static const float NearLookBeyond = 5.0, NearLooksTill = 35.0, NearStep = 10.0, NearStepGrows = 0.25, NearLightLeast = 0.2;
+static const int NearLeft = 0, NearAsked = 1, NearMet = 2, NearKnown = 3;
 static const float RainShaftGrey = 0.35;
 static const float RainRagged = 700.0, RainRaggedWide = 3000.0;
 static const float RainHazeFrom = 12000.0;
@@ -1074,15 +1102,19 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     int empty = EmptyBeforeStriding;
     float castSeen = 0.0, castTill = -1.0, floorKept = 0.0, stormSeen = 0.0;
     float3 roundFrom = 0.0, roundTo = 0.0, lightLast = 0.0, rimLast = 0.0;
-    bool lit = false;
+    bool lit = false, bodyLit = false;
     float2 landAlong = LandAlongRay(d, camera);
     CastKnown = _CloudFluff > 0.0;
+    MapBare = false;
     BodiesMarched = AnyBodyMarched();
     bool highSun = _CloudFluff >= 1.0 && stands >= 0.7 && max(max(_CloudGold.x, _Afterglow.x), max(rim, Silver)) <= 0.0;
     CastShareNow = 0.0;
     CastWholeNow = 0.0;
     float stop = min(end, RoofLeft(o, d));
     float looksHere = SeaOfCloudSeen() ? LooksFromAbove : lerp(1.0, LooksNearBase, smoothstep(LooksRiseFrom, 1.0, camera.y / _CloudBase));
+    float unasked = t, reckonedTo = start, shareLit = lightLeast;
+    int near = !inFarBand && start < NearLooksTill ? NearAsked : NearLeft;
+    t = near == NearAsked ? start : t;
     float looked = 0.0, scaleFresh = scale, scaleTired = scale, looksMost = _CloudStepsMost * looksHere;
     [loop] for (int i = 0; i < MarchTurns; i++)
     {
@@ -1107,7 +1139,32 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         [branch] if (_CloudStepsMost > 0.0) turnsLeft = min(turnsLeft, 1.0 + max(looksMost - looked - FarBandStrides - 1.0, 0.0) * max(i, 1) / max(looked, 1.0));
         scale = max(scaleTired, HurriedScale(t, min(stop, FarBandFrom), max(turnsLeft, 1.0), scaleTired));
         ds = inFarBand ? farStride : StepAt(t, scale);
-        float stride = StrideAt(ds, inFarBand, empty, jitter, i);
+        float stride = StrideAt(ds, inFarBand, empty, jitter, i), reckoned = ds;
+        [branch] if (near != NearLeft)
+        {
+            [branch] if (near == NearMet)
+            {
+                float nearStep = NearStep + NearStepGrows * (t - start);
+                near = nearStep < ds ? NearMet : NearLeft;
+                shareLit = near == NearMet ? NearLightLeast : lightLeast;
+                ds = min(nearStep, ds);
+                stride = ds;
+                reckoned = t + ds * 0.5 - reckonedTo;
+                reckonedTo = t + ds * 0.5;
+            }
+            else if (near == NearAsked && t > start + NearLooksTill)
+            {
+                near = NearKnown;
+                castTill = -1.0;
+                looked = 0.0;
+                empty = EmptyBeforeStriding;
+                t = unasked;
+                i = 0;
+                ds = StepAt(t, scale);
+                stride = StrideAt(ds, inFarBand, empty, jitter, i);
+            }
+            else if (near == NearAsked) stride = ds + NearLookBeyond;
+        }
         float3 p = AlongRay(o, d, camera, t);
         LandAlongAt(t, landAlong);
         ClearAir air = OverHead(p);
@@ -1117,23 +1174,41 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         {
             CastShareNow = CastShare(p.xz, CastWholeNow);
             roundFrom = float3(DampRound, OpensHere, GreyRound);
-            roundTo = RoundOf(RegionAt(p.xz + d.xz * CastShareEvery, RoundMip));
+            float4 ahead = RegionAt(p.xz + d.xz * CastShareEvery, RoundMip);
+            roundTo = RoundOf(ahead);
+            MapBare = max(StormyRound, max(ahead.g, ahead.b)) <= 0.0;
+            [branch] if (MapBare) MapBare = NoRainSheetRound(p.xz + d.xz * (CastShareEvery * 0.5));
             castTill = t + CastShareEvery;
         }
         RoundIs(CastKnown ? lerp(roundFrom, roundTo, saturate(1.0 - (castTill - t) / CastShareEvery)) : 0.0);
+        [branch] if (near == NearKnown)
+        {
+            near = t < start + NearLooksTill ? NearKnown : NearLeft;
+            air.room = near == NearKnown ? AnyRoom : air.room;
+        }
         [branch] if (air.room <= 0.0) air = BetweenHeaps(p, air);
         [branch] if (air.room > 0.0)
         {
-            [loop] while (true)
+            [branch] if (near == NearAsked || near == NearKnown)
             {
                 t += stride;
                 empty++;
-                if (i >= MarchTurns - 1 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
-                ds = inFarBand ? farStride : StepAt(t, scale);
-                stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
-                LandAlongAt(t, landAlong);
-                if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
-                i++;
+            }
+            else
+            {
+                near = NearLeft;
+                shareLit = lightLeast;
+                [loop] while (true)
+                {
+                    t += stride;
+                    empty++;
+                    if (i >= MarchTurns - 1 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
+                    ds = inFarBand ? farStride : StepAt(t, scale);
+                    stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
+                    LandAlongAt(t, landAlong);
+                    if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
+                    i++;
+                }
             }
             continue;
         }
@@ -1166,6 +1241,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 PlainOwnAir = lighting && toward.plain ? toward.ownAir : false;
             }
             float l = 0.0, s = 0.0, met = 0.0;
+            [flatten] if (onRay) InBody = false;
             [branch] if (!above) met = Density(at, onRay ? t : -1.0, l, s);
             [branch] if (!onRay)
             {
@@ -1183,7 +1259,10 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             bool beside = dens > 0.001 || local < 1.0;
             if (beside && stride > ds)
             {
-                t -= stride - ds;
+                bool met = near == NearAsked;
+                near = met ? NearMet : near;
+                castTill = met ? -1.0 : castTill;
+                t = met ? start + NearStep * jitter : t - (stride - ds);
                 empty = 0;
                 break;
             }
@@ -1194,9 +1273,9 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 break;
             }
             empty = 0;
-            tr = exp(-dens * _CloudDensity * ds);
+            tr = exp(-dens * _CloudDensity * reckoned);
             share = transmit * (1.0 - tr);
-            [branch] if (lit && share < lightLeast)
+            [branch] if (lit && share < (InBody && bodyLit ? BodyLightLeast : shareLit))
             {
                 light += share * lightLast;
                 rimSeen += share * rimLast;
@@ -1214,6 +1293,9 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             farHeap = FarHeapShare(t) * (1.0 - front) * (1.0 - storm) > frac(jitter + i * 0.618034);
             floorHere = SeaOfCloudSeen() ? CastHere * FloorShare() : 0.0;
             toward = LightAsked(inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3, t > FarOffTheMap, farHeap, d, lightFrom, mu);
+            TuftsShade = false;
+            [branch] if (!toward.plain && FairFound) TuftsShade = LightMeetsOnlyHeaps(p, lightFrom);
+            toward.plain = toward.plain || TuftsShade;
             toFlash = FlashSource(p) - p;
             flashAway = length(toFlash);
             flashes = _FlashColor.r > 0.0 && flashAway <= FlashFarthest ? 3 : 0;
@@ -1344,6 +1426,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 rimHere = 0.0;
             }
             lit = _CloudFluff > 0.0;
+            bodyLit = InBody;
             lightLast = l;
             rimLast = rim > 0.0 ? sunHere * _CloudLight * rimHere : 0.0;
             light += share * l;
@@ -1355,6 +1438,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         }
         t += ds;
     }
+    MapBare = false;
     CastKnown = false;
     HeapsClear = false;
     PlainHere = false;
@@ -1384,7 +1468,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     float3 own = light / max(1.0 - transmit, 1e-4);
     light = lerp(light, FarCloudMeltsInto(d, behind * lerp(1.0, CastStrip, castSeen), own, deckSeen) * (1.0 - transmit), haze);
     [branch] if (rim > 0.0) light += rimSeen * haze * RimThroughHaze * (1.0 - farShare) * (1.0 - melted);
-    [branch] if (beside > 0.0) light += dot(SunAt(height, sun), Luminance709) * _CloudLight * HighSunThrough(transmit, phase) * beside * (1.0 - haze);
+    [branch] if (beside > 0.0) light += dot(SunAt(height, sun), Luminance709) * _CloudLight * HighSunThrough(saturate((transmit - MarchEnds) / (1.0 - MarchEnds)), phase) * beside * (1.0 - haze);
     [branch] if (StarlitShare() > 0.0) light = Starlit(light / max(1.0 - transmit, 1e-4), behind + NightGlowAt(d)) * (1.0 - transmit);
     [branch] if (airOnly > 0.0) light = lerp(light, airBefore * (1.0 - transmit), airOnly);
     [branch] if (Silver > 0.0) light = Silvered(light / max(1.0 - transmit, 1e-4)) * (1.0 - transmit);

@@ -152,6 +152,7 @@ export function rainOf(o, scene, light, sun, glows, wet) {
 
 function meshesOf(t, o, folder) {
   const dll = meshesBuilt(t);
+  if (o.meshes) return void readdirSync(o.meshes).forEach((f) => linkSync(join(o.meshes, f), join(folder, f)));
   if (o.scene) return void keptScene(t, dll, folder, [`scene:${o.place}`, `eye=${o.eye.join(',')}`, `at=${o.at.join(',')}`, `reach=${o.reach}`, ...Object.entries(o.asked).map(([k, v]) => `${k}=${v}`), ...o.figures.map((f) => `figure=${f}`)]);
   run(t.dotnet, [dll, folder, o.place, o.kind, o.furniture ? 'furniture' : 'type', o.seed, o.count, o.variants ?? '-'], t.env);
 }
@@ -296,7 +297,7 @@ function drawn(o, folder) {
     if (skin.painting === 'none') return null;
     if (skin.painting) {
       const p = kit.paintings[skin.painting];
-      return (paintings[skin.painting] ??= Object.assign(painting({ ...p, rgb: readFileSync(join(folder, p.file)) }, { firstRowOnTop: false, mips: !['straw', 'people'].includes(skin.painting) }), { name: skin.painting }));
+      return (paintings[skin.painting] ??= Object.assign(painting({ ...p, rgb: readFileSync(join(folder, p.file)) }, { firstRowOnTop: false, mips: !['straw', 'people', 'tones'].includes(skin.painting) }), { name: skin.painting }));
     }
     const { picture } = laid[skin.paint] ?? laid.Stone;
     return picture ? (paintings[picture] ??= Object.assign(painting(readPng(readFileSync(picture)), { firstRowOnTop: true }), { name: `painting${Object.keys(paintings).length}` })) : null;
@@ -307,7 +308,7 @@ function drawn(o, folder) {
     const lets = kit.scene && through[skin.look], still = kit.scene && glowOf(kit.stills, skin.look);
     const material = laid[skin.paint] ?? laid.Stone, painted = paintingOf(skin), missing = skin.painting === 'checker';
     const burning = flame && painted;
-    const own = ['straw', 'people', 'sheet'].includes(skin.painting) || skin.painting.startsWith('ground') || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
+    const own = ['straw', 'people', 'sheet', 'tones', 'afarsheet'].includes(skin.painting) || skin.painting.startsWith('ground') || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
     return {
       draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !lets && !skin.twoSided && !cutOf(skin.look) && material.cull && skin.painting !== 'straw' },
       base: painted?.name ?? 'white',
@@ -408,6 +409,27 @@ function drawn(o, folder) {
     seq.lines.push(`depth rainroof ${ShadowSize} ${ShadowSize}`);
     for (const s of skins[0].filter((s) => !s.wet)) seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: [0, 0, 0, 0] }, depth: 'rainroof', draw: { ...s.draw, cull: false } });
   };
+  const stood = () => {
+    seq.lines.push('depth unshaded 16 16');
+    const out = `seen`, sizes = new Set();
+    for (const { name, thing, view, sun: way } of o.stands) {
+      const w = view.width * o.fine, h = view.height * o.fine, deep = `deep${w}x${h}`;
+      if (!sizes.has(deep)) seq.lines.push(`depth ${deep} ${w} ${h}`);
+      sizes.add(deep);
+      seq.target(`${out}-${name}`, w, h);
+      const seen = seenFrom(view), globals = { ...steady, _BenchSunWay: [...way, 0], unity_MatrixVP: seen.clip, _BenchFromClip: seen.back, _BenchForward: seen.forward, _WorldSpaceCameraPos: view.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _MainLightWorldToShadow: shadows[thing].map };
+      skins[thing].forEach((s, k) => seq.step('kit.vert.spv', 'kit', reflects.kit, {
+        globals: { ...globals, ...s.globals }, outputs: [`${out}-${name}`], depth: deep, draw: s.draw, wipe: k ? [] : [[`${out}-${name}`, [0, 0, 0, 0]], [deep, [0, 0, 0, 0]], ['unshaded', [0, 0, 0, 0]]],
+        images: { _BaseMap: s.base, _MainLightShadowmapTexture: 'unshaded', _ScreenSpaceOcclusionTexture: 'white', _BenchSkyLight: 'white', _TroddenMap: 'white' },
+      }));
+      seq.lines.push(`save ${out}-${name} ${out}-${name}.f32`);
+    }
+    seq.run(t);
+    mkdirSync(o.out, { recursive: true });
+    for (const { name } of o.stands) writeFileSync(join(o.out, `${name}.f32`), readFileSync(join(folder, `${out}-${name}.f32`)));
+    lap('all', began);
+    return { seconds: clock, tone: toneNumbers(readFileSync(join(boat, 'Scripts/Sky/ToneCurve.cs'), 'utf8')) };
+  };
   const framed = (thing) => [thing.lo, o.figure ? [thing.hi[0] + 1, Math.max(thing.hi[1], 1.8), thing.hi[2]] : thing.hi];
   const sizes = new Set();
   const scene = (view, i, name, frame = 0, moment = null, again = false) => {
@@ -482,6 +504,8 @@ function drawn(o, folder) {
     seq.step('tone.vert.spv', 'tone', reflects.tone, { globals: toneNumbers(readFileSync(join(boat, 'Scripts/Sky/ToneCurve.cs'), 'utf8')), outputs: [name], images: { _BlitTexture: kit.scene ? `bloomed${size}` : `lit${size}` } });
     seq.lines.push(`save ${name} ${name}.f32`);
   };
+
+  if (o.stands) return stood();
 
   const [width, height] = o.size, fov = o.fov ?? light.fov, views = [];
   const first = kit.things[o.which] ?? kit.things[0], firstAt = kit.things.indexOf(first);

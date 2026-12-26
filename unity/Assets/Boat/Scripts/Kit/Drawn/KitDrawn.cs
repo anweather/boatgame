@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look (the plain looks of one paint together, their colours in a small table, KitTogether, #1647) in the kit's paint for it (Paint: the kit look's material from the material library's face, M04, in place of the scene's copy KitPaints; by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (made by the library, MaterialFaces' Averaging: its colour divided by the texture's mean, in linear light, measured by StandInLooks: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; a look drawn indoors (C66) in its own colour, its renderer carrying its shade in its rendering layers (IndoorLayer) for the kit's shader to light it as its room is (KitIndoors.hlsl), the indoor globals' reaches set with the first material; solid gives each skin a mesh collider (static), else none; Paletted (F47, a city's plain and block levels) a KitMesh as one mesh in one material, each look's corners pointing at its colour (KitMesh.ColourOf) in a palette texture a texel a look (the kit's stone with no maps, StandInLooks.Paletted, PaletteSize looks), so a tile at distance is one draw, its colours the averages the near looks are drawn to; Sheeted a town's skins, painted and plain, in its one sheet (KitSheet), one mesh and one draw; a skin in the missing look (C109, CityLooks.Missing) drawn in the library's one missing material, its corners given the checker's UVs face by face (Checked: each face's least corner starts a magenta check, Swatches.MissingCheck a check); a limewashed or cob wall's renderer carrying Washed in its rendering layers, for the kit's shader to weather it, and a hollow cottage's inner lining and every look drawn sheltered (KitMesh.Sheltered, Sooted: the things indoors) Sheltered, for it to leave it clean of the ground's stain (KitGround.hlsl); Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's); the plaited look (CityLooks.Plait, C149) given UVs by the metre on each face's own plane (Metred) and drawn in Paint's plaited frond, so a woven wall's strips run on across its panels.
+// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look (the plain looks of one paint together, their colours in a small table, KitTogether, #1647) in the kit's paint for it (Paint: the kit look's material from the material library's face, M04, in place of the scene's copy KitPaints; by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (made by the library, MaterialFaces' Averaging: its colour divided by the texture's mean, in linear light, measured by StandInLooks: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; a look drawn indoors (C66) in its own colour, its renderer carrying its shade in its rendering layers (IndoorLayer) for the kit's shader to light it as its room is (KitIndoors.hlsl), the indoor globals' reaches set with the first material; solid gives each skin a mesh collider (static), else none; Paletted (F47, a city's plain and block levels) a KitMesh as one mesh in one material, each look's corners pointing at its colour (KitMesh.ColourOf) in a palette texture a texel a look (the kit's stone with no maps, StandInLooks.Paletted, PaletteSize looks), so a tile at distance is one draw, its colours the averages the near looks are drawn to; Sheeted a town's skins, painted and plain, in its one sheet (KitSheet), one mesh and one draw; a skin in the missing look (C109, CityLooks.Missing) drawn in the library's one missing material, its corners given the checker's UVs face by face (Checked: each face's least corner starts a magenta check, Swatches.MissingCheck a check); a limewashed or cob wall's renderer carrying Washed in its rendering layers, for the kit's shader to weather it, and a hollow cottage's inner lining and every look drawn sheltered (KitMesh.Sheltered, Sooted: the things indoors) Sheltered, for it to leave it clean of the ground's stain (KitGround.hlsl); a skin with no places on its paint's picture drawn without it where asked (Skin's even, a great city's walls: EvenDrawn); Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's); the plaited look (CityLooks.Plait, C149) given UVs by the metre on each face's own plane (Metred) and drawn in Paint's plaited frond, so a woven wall's strips run on across its panels.
 public static class KitDrawn
 {
     static readonly Dictionary<string, Material> materials = new();
-    static readonly int LeafLetsId = Shader.PropertyToID("_DetailNormalMapScale");
+    static readonly int LeafLetsId = Shader.PropertyToID("_DetailNormalMapScale"), SmoothnessId = Shader.PropertyToID("_Smoothness");
 
     public static void Skins(Transform root, string name, IEnumerable<KitMesh.Skin> skins, bool solid)
     {
@@ -78,7 +78,7 @@ public static class KitDrawn
         return root;
     }
 
-    public static MeshRenderer Skin(Transform root, string name, KitMesh.Skin k, bool solid, bool homely = true)
+    public static MeshRenderer Skin(Transform root, string name, KitMesh.Skin k, bool solid, bool homely = true, bool even = false)
     {
         if (k.vertices.Count == 0) return null;
         if (homely) k = HomeGrain.Laid(k);
@@ -94,7 +94,7 @@ public static class KitDrawn
         m.RecalculateBounds();
         go.AddComponent<MeshFilter>().sharedMesh = m;
         var drawn = go.AddComponent<MeshRenderer>();
-        drawn.sharedMaterial = k.Painted && k.grain is { } grain ? Grained(k.look, grain) : Material(KitTogether.DrawnIn(k.look));
+        drawn.sharedMaterial = k.Painted && k.grain is { } grain ? Grained(k.look, grain) : even && KitEven.Is(k) ? EvenDrawn.Of(KitTogether.DrawnIn(k.look)) : Material(KitTogether.DrawnIn(k.look));
         Layered(drawn, k.look);
         if (FlamePaint.Is(k.look)) Burning(drawn);
         if (solid && !CutLeavesDrawn.Is(k.look)) go.AddComponent<MeshCollider>().sharedMesh = m;
@@ -205,12 +205,13 @@ public static class KitDrawn
         return UnlitByLamps | (shade >= KitMesh.NearShade ? IndoorNear : shade >= KitMesh.FarShade ? IndoorFar : IndoorFarthest);
     }
 
-    static void Indoors()
+    internal static void Indoors()
     {
         IndoorLight.Reaches(new Vector4(KitMesh.NearShade, KitMesh.FarShade, KitMesh.FarthestShade, DeepestSky), new Vector4(DoorReach, FireReach, LampReach, DoorLight), new Vector4(GlowReach, GlowShare, GlowMost, 0f));
     }
 
     public const int PaletteSize = 256, MeanSide = 32;
+    public const float PaletteV = 0.5f / Tones.High;
     static Texture2D palette;
     static Material paletted;
     static readonly Dictionary<string, int> inPalette = new();
@@ -220,28 +221,30 @@ public static class KitDrawn
         if (paletted != null) return paletted;
         var from = Paint(KitLook.Stone);
         if (from == null) return null;
-        palette = new Texture2D(PaletteSize, 1, TextureFormat.RGBA32, false) { name = "The kit's looks' colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        palette.SetPixels(new Color[PaletteSize]);
+        palette = new Texture2D(Tones.Wide, Tones.High, TextureFormat.RGBA32, false) { name = "The kit's looks' colours, and every tone", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        palette.SetPixels32(Tones.Pixels());
+        palette.Apply(false);
         inPalette.Clear();
         paletted = StandInLooks.Paletted(from, palette, from.name + " (the looks' colours)");
         return paletted;
     }
 
-    public static float PaletteU(string look)
+    public static float PaletteU(string look, bool asSeen = false)
     {
-        if (!inPalette.TryGetValue(look, out int i))
+        string place = asSeen ? look + ", as seen" : look;
+        if (!inPalette.TryGetValue(place, out int i))
         {
             i = Mathf.Min(inPalette.Count, PaletteSize - 1);
-            inPalette[look] = i;
-            palette.SetPixel(i, 0, KitMesh.ColourOf(KitMesh.Outdoors(look)));
+            inPalette[place] = i;
+            palette.SetPixel(i, 0, asSeen ? KitPaintings.Seen(look) : KitMesh.ColourOf(KitMesh.Outdoors(look)));
             palette.Apply(false);
         }
-        return (i + 0.5f) / PaletteSize;
+        return (i + 0.5f) / Tones.Wide;
     }
 
     static bool Apart(string look) => KitPaintings.Of(look) != null || CutLeavesDrawn.Is(look);
 
-    public static MeshRenderer Paletted(Transform parent, string name, KitMesh mesh)
+    public static MeshRenderer Paletted(Transform parent, string name, KitMesh mesh, bool asSeen = false)
     {
         int count = 0, indices = 0;
         var plain = mesh.skins.FindAll(k => !Apart(k.look));
@@ -261,10 +264,11 @@ public static class KitDrawn
         foreach (var k in plain)
         {
             int at = vertices.Count;
-            var uv = new Vector2(PaletteU(k.look), 0.5f);
+            var uv = k.look == KitAfar.Look ? default : new Vector2(PaletteU(k.look, asSeen && !k.Painted), PaletteV);
             vertices.AddRange(k.vertices);
             normals.AddRange(k.normals);
-            for (int i = 0; i < k.vertices.Count; i++) uvs.Add(uv);
+            if (k.look == KitAfar.Look) uvs.AddRange(k.uvs);
+            else for (int i = 0; i < k.vertices.Count; i++) uvs.Add(uv);
             foreach (int t in k.triangles) triangles.Add(at + t);
         }
         var go = new GameObject(name);
@@ -312,6 +316,19 @@ public static class KitDrawn
         var drawn = go.AddComponent<MeshRenderer>();
         drawn.sharedMaterial = material;
         return drawn;
+    }
+
+    public static Material Afar(AfarSheet sheet)
+    {
+        var from = Paint(KitLook.Stone);
+        if (from == null) return null;
+        var laid = new Texture2D(AfarSheet.Wide, sheet.High, TextureFormat.RGBA32, true) { name = "houses from afar", filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+        for (int level = 0; level < laid.mipmapCount; level++) laid.SetPixels32(sheet.Mips[level], level);
+        laid.Apply(false, true);
+        var material = StandInLooks.Paletted(from, laid, from.name + " (houses from afar)");
+        material.SetFloat(SmoothnessId, 0f);
+        if (RainyTowns.On) TownRain.Stuff(material, KitWetLooks.Of(CityLooks.HomeThatch));
+        return material;
     }
 
     public static Transform Post(Transform parent, Vector3 foot, Vector3 top, float thick, Material material)

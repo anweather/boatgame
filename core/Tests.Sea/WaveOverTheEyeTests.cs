@@ -46,7 +46,7 @@ public class WaveOverTheEyeTests
         string near = Shader("Sea/Shaders/SeaNear.hlsl"), sea = Shader("Sea/Shaders/Sea.shader");
         Assert.That(near, Does.Contain("SheetStrays = 0.15, SheetGrazes = 0.05;"));
         Assert.That(near, Does.Contain("return max(along * saturate(up), (stands - SheetStrays) * (1.0 - smoothstep(0.0, SheetGrazes, up)));"));
-        Assert.That(sea, Does.Contain("float sheetDeep = SheetDeep(along, v.y, p.y + WorldDrop(length(p.xz - _WorldSpaceCameraPos.xz)) - bedHere.x);"));
+        Assert.That(sea, Does.Contain("sheetDeep = SheetDeep(along, v.y, p.y + WorldDrop(length(p.xz - _WorldSpaceCameraPos.xz)) - bedHere.x);"));
         Assert.That(sea, Does.Contain("smoothstep(edgeAt, edgeAt + 0.012, sheetDeep)"));
     }
 

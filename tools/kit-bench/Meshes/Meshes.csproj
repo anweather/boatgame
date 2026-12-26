@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../unity/Assets/Boat/Scripts/Materials/Paint.cs" Link="Paint.cs" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/City*.cs" Exclude="../../../unity/Assets/Boat/Scripts/City/Look/CityBlocks.cs;../../../unity/Assets/Boat/Scripts/City/Look/CityMarketPlace.cs;../../../unity/Assets/Boat/Scripts/City/Look/CityBlockSkin.cs;../../../unity/Assets/Boat/Scripts/City/Look/CityFronted.cs;../../../unity/Assets/Boat/Scripts/City/Look/CityPaving.cs;../../../unity/Assets/Boat/Scripts/City/Look/CityFurniture.cs" Link="Look/%(Filename)%(Extension)" />
     <ProjectReference Include="../../../core/World/World.csproj" />
     <ProjectReference Include="../../../core/Islands/Islands.csproj" />
   </ItemGroup>

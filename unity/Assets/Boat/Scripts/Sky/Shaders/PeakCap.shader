@@ -64,7 +64,7 @@ Shader "Boat/Peak Cap"
                     float local;
                     float3 at = q + toSun * (t + step * 0.5);
                     float envelope = CapEnvelope(at, local);
-                    if (envelope >= CapLeast) depth += HeapStuffLight(envelope, local, CapFlowed(at) * CapScale) * step * CapStuff(saturate(at.z / _PeakCapAt.w));
+                    if (envelope >= CapLeast) depth += HeapStuff(envelope, local, CapFlowed(at) * CapScale, -1.0) * step * CapStuff(saturate(at.z / _PeakCapAt.w));
                     t += step;
                     step *= CapSunGrows;
                 }
@@ -157,7 +157,7 @@ Shader "Boat/Peak Cap"
                 depth = front.z / front.w;
                 float shown = saturate((1.0 - transmit) / (1.0 - CapEnds)), dist = length(i.trueWS - _WorldSpaceCameraPos);
                 float kept = CapKept(dist);
-                float through = HighSunThrough(transmit, lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45)) * HighSunBeside(mu, sun);
+                float through = HighSunThrough(saturate((transmit - CapEnds) / (1.0 - CapEnds)), lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45)) * HighSunBeside(mu, sun);
                 light += dot(SunAt(_PeakCapAt.y + _PeakCapAt.w, sun), Luminance709) * _CloudLight * through * (1.0 - i.cast);
                 float3 seen = AiredToward(light / max(1.0 - transmit, 1e-4), i.trueWS);
                 [branch] if (StarlitShare() > 0.0) seen = Starlit(seen, Atmosphere(d, sun) + NightGlowAt(d));

@@ -3,12 +3,15 @@ using UnityEngine;
 // The crowns of home's trees as a few large sprays with a drawn edge (#1709, -cut-leaves), in place of a lump under a card a leaf: at the end of each bough a fan of twigs that grow on the way the bough was going, some up, some hanging, with sky between one bough's and the next's; lit by the head they are part of and by the whole crown, dark within and bright at the rim. Far off a tree keeps its lumps.
 public static partial class IslandPlantShapes
 {
-    static readonly Color CrownTint = new(0.86f, 0.92f, 0.86f);
+    static readonly Color CrownTint = new(0.95f, 1.02f, 0.88f);
 
     static bool CutHere(in Leafage l, Level level) => CutLeaves.On && l.spray != null && level != Level.Far;
 
+    const float Fuller = 1.33f, FullerLeaf = 0.9f, LightIn = 0.2f;
+
     static void Head(PlantBrush b, Vector3 at, float r, in Leafage l, Level level)
     {
+        r *= Fuller;
         var spray = l.spray.Value;
         Vector3 fork = l.fork, grows = at - fork, flat = V(1f, l.flat, 1f);
         grows.y *= 0.5f;
@@ -21,10 +24,10 @@ public static partial class IslandPlantShapes
             own = V(own.x / r, own.y / (r * flat.y), own.z / r);
             var whole = V(p.x - fork.x, 0f, p.z - fork.z) / reach;
             float high = Mathf.Clamp01(0.5f + 0.5f * own.y), rim = Mathf.Clamp01(whole.magnitude);
-            return ((whole * 0.7f + own * 0.55f + Vector3.up * 0.5f).normalized, Mathf.Clamp01(0.72f * high * high + 0.3f * Mathf.Clamp01(own.magnitude - 0.35f) + 0.12f * rim - 0.06f));
+            return ((whole * 0.7f + own * 0.55f + Vector3.up * 0.5f).normalized, Mathf.Clamp01(0.72f * high * high + 0.3f * Mathf.Clamp01(own.magnitude - 0.35f) + 0.12f * rim - 0.06f + LightIn));
         }
-        int count = level == Level.Whole ? l.sprays : Mathf.Max(3, l.sprays * 4 / 10);
-        float turned = b.U() * 6.28f, longer = level == Level.Whole ? 1f : 1.16f;
+        int count = level == Level.Whole ? l.sprays : Mathf.Max(4, l.sprays * 5 / 10);
+        float turned = b.U() * 6.28f, longer = level == Level.Whole ? FullerLeaf : 1.16f;
         for (int k = 0; k < count; k++)
         {
             float a = turned + k * 2.39996f, up = Mathf.Lerp(-0.45f, 1.1f, (k + 0.5f) / count) + b.U(-0.15f, 0.15f), length = r * b.U(1.05f, 1.5f) * longer;

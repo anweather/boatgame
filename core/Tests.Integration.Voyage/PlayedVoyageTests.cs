@@ -3,8 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 
+[NonParallelizable]
 public class PlayedVoyageTests
 {
+    IslandWorld before;
+
+    [OneTimeSetUp]
+    public void TheSeaAsItIsInPlay() => before = SeaInPlay.Begins();
+
+    [OneTimeTearDown]
+    public void AsItWas() => SeaInPlay.Ends(before);
+
     static PlayedVoyage Played(int seed, int players, PlayedPace pace, bool saves = false)
     {
         var v = new PlayedVoyage(seed, players, pace) { saves = saves };

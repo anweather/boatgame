@@ -55,6 +55,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `research/far-from-the-middle/` | What breaks 40 and 120 km from the world's middle, pictured at home and far off: the foam and the low sun's shade mended, what is left, the rule for the next shader |
 | `research/what-every-frame-pays-for/` | Everything of ours that runs each frame or physics step with everything new on, what it costs, what was mended on 24 December and what is next |
 | `research/weather/storm-shape/` | The great storm's shape with its still eye (#1648): minute by minute, from the side for a painter, the island at seven moments |
+| `research/checks/` | Checks that failed, gone through one by one: the long tests of the night of 26 December 2026 (`the-long-reds.md`), which were faults and which old numbers |
 | `research/sky-cost/` | What the sky costs a weak graphics card (#1647): each pass and each look by its sums, what was mended with the same picture, and what light detail could leave out; `clouds-that-do-not-wait.md`: the march that asks several places at once, timed on the Mac and closed |
 | `research/storm-near-cost/` | What a storm near costs a weak graphics card (#1647): each pass by its sums, what was mended with the same picture, and which clouds the Mac has to time |
 | `design/studies/all-by-ear/` | One sound out of seven (`-ears`): ten places now and new to listen to, what is heard first at each, the numbers |

@@ -127,7 +127,7 @@ public partial class Village
         var underfoot = floor.gameObject.AddComponent<MeshCollider>();
         underfoot.convex = true;
         BuildingKit.Pitch(hut, h.middle + Vector3.up * h.eaves, new Vector3(h.RoofReach, h.roofHigh, h.RoofReach), Quaternion.Euler(0f, i * 37f, 0f), true);
-        if (Block(BuildingKit.Of(KitLook.Mat)) is { } walls) VillageLevels.Hut(walls, h);
+        if (Block(BuildingKit.Of(KitLook.Mat)) is { } walls && VillageHomes.Laid is not { InPlaceOfTheOld: true }) VillageLevels.Hut(walls, h);
         Inside(hut, h, i);
     }
 
