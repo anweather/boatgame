@@ -115,7 +115,8 @@ Shader "Boat/Run Off"
                     float shore = i.own.z - abs(across) - jagged, wet = smoothstep(0.55, 0.62 + min(0.5 * footprint, 0.4), shore), deep = smoothstep(0.55, 1.7, shore), foamy = saturate(3.0 * steep);
                     float foam = smoothstep(0.6 - 0.2 * foamy, 0.82 - 0.2 * foamy, lerp(0.5, ripple, fine)) * saturate(0.25 + 4.0 * steep) * saturate(0.5 * i.own.y) * lerp(1.0, 0.22, bare);
                     float grain = 0.7 + 0.6 * Noise(3.0 * float2(across, i.corner.y));
-                    half3 brown = lerp(half3(0.31, 0.18, 0.075), lerp(half3(0.19, 0.105, 0.042), half3(0.245, 0.135, 0.052), bare), deep) * (0.75 + 0.5 * lerp(0.5, ripple, fine)), earth = lerp(half3(0.075, 0.05, 0.03), half3(0.2, 0.125, 0.06), bare) * grain;
+                    half3 deepest = lerp(half3(0.19, 0.105, 0.042), half3(0.245, 0.135, 0.052), bare), shallow = half3(0.31, 0.18, 0.075);
+                    half3 brown = lerp(shallow, deepest, deep) * (0.75 + 0.5 * lerp(0.5, ripple, fine)), earth = lerp(half3(0.075, 0.05, 0.03), half3(0.2, 0.125, 0.06), bare) * grain;
                     water = lerp(earth, lerp(brown, half3(0.72, 0.66, 0.56), foam), wet);
                     shines = wet * (1.0 - foam);
                     sparkles = lerp(2.5, 0.2, bare);
