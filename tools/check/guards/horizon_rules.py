@@ -472,10 +472,13 @@ def review_faults(im, rec):
     out["I"] = drawn(quarter)
     out["S1"] = drawn(wave(0.3, 0.6, (0, 0, 0)))
 
-    def slab(tall):
-        return lambda a, dr: dr.rectangle([int(0.29 * w), int(y - tall * d), int(0.54 * w), int(y)], fill=(70, 70, 73))
+    def slab(tall, grey=70, at=0.29):
+        return lambda a, dr: dr.rectangle([int(at * w), int(y - tall * d), int(at * w) + w // 4, int(y)], fill=(grey, grey, grey + 3))
     out["L"] = drawn(slab(3))
     out["M"] = drawn(slab(1.5))
+    out["G1"] = drawn(slab(3, 30, 0.7))
+    out["G2"] = drawn(slab(1.5, 50))
+    out["G3"] = drawn(slab(1.5, 70, 0.7))
 
     def beside_sun(a, dr):
         sx = rec["sunAt"][0] * w if rec.get("sunAt") else w / 2
@@ -526,6 +529,9 @@ FAULTS = {
     "K": ("f24-hz-0000-fair", "a blank block 3 degrees tall on the night's line over a quarter of the width, the colour of the glow just over the line"),
     "L": ("n1226-hz-1812-east", "a grey slab 3 degrees tall on the line under the clouds of a clear dusk, over a quarter of the width"),
     "M": ("n1226-hz-0530-grey", "a grey slab 1.5 degrees tall in the red glow of a grey dawn, over a quarter of the width"),
+    "G1": ("n1226-hz-0530-grey", "a known gap: a dark grey slab 3 degrees tall under the overcast of a grey dawn"),
+    "G2": ("n1226-hz-0530-grey", "a known gap: a slab 1.5 degrees tall of the dawn glow's own brightness"),
+    "G3": ("n1226-hz-0530-grey", "a known gap: a grey slab 1.5 degrees tall to the side of the dawn's glow"),
     "N1": ("hz-0000-fair", "a night sea of flat grey 46 under a sky of 7"),
     "N2": ("hz-0000-fair", "a black void from 3 degrees over the line to 10 under it at night"),
     "E": ("near-figure-noon-1", "a halo 3 pixels wide and 90 brighter all round the figure"),
