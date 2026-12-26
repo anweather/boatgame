@@ -32,17 +32,15 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     float2 warp, wander, isles = p.xz - lean;
     float4 field = 0.0;
     float land = 0.0;
+    bool bare = false;
     [branch] if (gather > 0.0)
     {
-        float4 wandered = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
-        warp = wandered.xy;
-        wander = wandered.zw;
-        field = PlainField(layer, q, wandered);
-        HeapWander = wandered;
-        HeapField = field;
+        warp = HeapWander.xy;
+        wander = HeapWander.zw;
+        field = HeapField;
         isles += warp * 500.0;
         [branch] if (LandNear) land = LandAt(isles);
-        bool bare = MapBare && land <= 0.0;
+        bare = MapBare && land <= 0.0 && gather >= 1.0;
         [branch] if (gather >= 1.0 && (layer > WildHigh || bare) && thin <= 0.0)
         {
             float heapTop, swells, heapHere = PlainHeap(field, WildHigh < WildUnknown ? WildDamp : 1.0, heapTop, swells);
@@ -65,6 +63,12 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     wide.gb *= marched;
     rg *= marched;
     float over = rg.a * (gather > 0.0 ? 1.0 - HeapsSplit() : 1.0);
+    FairFound = bare && max(rg.g, rg.b) <= 0.0 && over <= FairSheetFrom && (dist >= 0.0 || thin <= 0.0);
+    [branch] if (FairFound)
+    {
+        PlainAir = float2(rg.r, over);
+        return 0.0;
+    }
     float landKept = gather > 0.0 ? (1.0 - CastOver) * (1.0 - gather * smoothstep(LandCapFrom, LandCapGone, wide.a)) : 1.0;
     land *= landKept;
     float2 bulge = 0.0;

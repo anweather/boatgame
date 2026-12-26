@@ -7,7 +7,7 @@ static const float LandCloudReaches = 4500.0, FarOffTheMap = 50000.0, LightLeast
 static bool PlainHere = false, HeapsClear = false, PlainOwnAir = false, PlainLumpy = true, CastKnown = false;
 static float CastShareNow = 0.0, CastWholeNow = 0.0;
 static float DampMost = 1.0;
-static bool SheetAlone = false;
+static bool SheetAlone = false, TuftsShade = false;
 static const float LandAskedOffRay = 5600.0;
 
 float4 LandCloudsReach()
@@ -135,22 +135,19 @@ float PlainHeaps(float3 p, float dist, float sheets, out float local, out float 
     if (layer < 0.0 || layer > 1.0) return 0.0;
     local = 1.0;
     float top, mountain, inward;
-    float4 wander = HeapWander, field = HeapField;
     [branch] if (!FairFound)
     {
-        wander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
-        field = PlainField(layer, q, wander);
         [branch] if (!light && sheets <= 0.0)
         {
-            inward = PlainHeap(field, DampMost, top, mountain);
+            inward = PlainHeap(HeapField, DampMost, top, mountain);
             if (inward < 0.02 || layer >= top) return 0.0;
         }
-        PlainAir = PlainDamp(p.xz - lean + wander.xy * 9000.0, light);
+        PlainAir = PlainDamp(p.xz - lean + HeapWander.xy * 9000.0, light);
     }
     storm = PlainAir.y * 0.5;
     float boost = 1.0 + 1.5 * storm;
-    [branch] if (sheets > 0.0) sheets *= saturate(1.0 - Region2(p.xz - lean + wander.xy * 7000.0 + StrayOver(q.xz, 6000.0) * 3000.0).g * 1.6) * boost;
-    inward = PlainHeap(field, saturate(max(PlainAir.x * _CloudCoverage, PlainAir.y * 1.4)), top, mountain);
+    [branch] if (sheets > 0.0) sheets *= saturate(1.0 - Region2(p.xz - lean + HeapWander.xy * 7000.0 + StrayOver(q.xz, 6000.0) * 3000.0).g * 1.6) * boost;
+    inward = PlainHeap(HeapField, saturate(max(PlainAir.x * _CloudCoverage, PlainAir.y * 1.4)), top, mountain);
     if (inward < 0.02 || layer >= top)
     {
         local = sheets > 0.0 ? TuftLit(p.y) : 1.0;

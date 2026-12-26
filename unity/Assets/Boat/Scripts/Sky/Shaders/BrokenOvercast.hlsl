@@ -14,7 +14,7 @@ static const float CastClears = 3.0, CastGathers = 1.2;
 static const float LandCapFrom = 0.12, LandCapGone = 0.3;
 static const float CastWall = 1.2, CastWedge = 3.5, CastBurnLeast = 0.5, CastRough = 1.6;
 static const float CastRagMost = 2.2, CastNothing = 0.0005;
-static const float CastAlone = 0.75;
+static const float CastAlone = 0.93;
 static float CastHere = 0.0, CastWay = 0.0, CastOver = 0.0;
 static const float CastRoundFrom = 0.12, CastRoundFull = 0.24, GreyBent = 0.3, GreyRollDeep = 0.8;
 static const float GreyEdgeStep = 900.0, GreyEdgeSoft = 0.5, GreyEdgeUnlit = 0.06, GreyThinAsThick = 7.0, GreyOpensKept = 0.15, GreyEdgeBurns = 0.45, GreyFraysFrom = -0.5, GreyFraysTo = 2.2;

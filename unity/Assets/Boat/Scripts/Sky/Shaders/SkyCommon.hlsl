@@ -865,10 +865,9 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
 
 #include "PlainHeaps.hlsl"
 
-bool CastClearsAll(float2 at, float2 q, float clears, bool light, out float storm)
+bool CastClearsAll(float2 at, float clears, bool light, out float storm)
 {
-    float2 warp = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q / WanderSpan, 0).xy;
-    float2 uv = (at + warp * 9000.0 - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    float2 uv = (at + HeapWander.xy * 9000.0 - _CloudRegionRect.xy) * _CloudRegionRect.z;
     float3 here = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, uv, 0).gba;
     float over = here.z * (1.0 - HeapsSplit());
     storm = over * 0.5;
@@ -887,7 +886,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     float layer, sheets = 0.0;
     float2 leant;
     float3 placed = PlainPlace(p, layer, leant);
-    [branch] if (SheetAlone || (cast < 1.0 && !(PlainHere && dist < 0.0) && p.y >= SheetFrom && p.y <= SheetTo))
+    [branch] if (SheetAlone || (cast < 1.0 && !(PlainHere && dist < 0.0 && !TuftsShade) && p.y >= SheetFrom && p.y <= SheetTo))
         sheets = MidLayer(p, SheetAlone ? SheetPlace(p.xz) : placed, MarchLod(p, dist, MidLayerTexel));
     if (SheetAlone) return sheets;
     [branch] if (HeapsClear && sheets <= 0.0)
@@ -896,11 +895,13 @@ float Density(float3 p, float dist, out float local, out float storm)
         return 0.0;
     }
     bool castAlone = cast >= 1.0;
-    [branch] if (!castAlone && cast >= CastAlone) castAlone = CastClearsAll(p.xz - leant, placed.xz, CastClears * smoothstep(0.4, 1.0, cast), dist < 0.0, storm);
+    [branch] if (_CloudFluff > 0.0 && !castAlone) HeapWander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, placed.xz / WanderSpan, 0);
+    [branch] if (!castAlone && cast >= CastAlone) castAlone = CastClearsAll(p.xz - leant, CastClears * smoothstep(0.4, 1.0, cast), dist < 0.0, storm);
     FairFound = false;
     local = castAlone && cast < 1.0 ? 1.0 : 0.0;
     [branch] if (!castAlone)
     {
+        [branch] if (_CloudFluff > 0.0 && layer >= 0.0 && layer <= 1.0) HeapField = PlainField(layer, placed, HeapWander);
         [branch] if (!PlainHere) heaps = HeapsDensity(p, dist, sheets, local, storm);
         float2 bodyIs = float2(local, storm);
         float bodyThick = heaps;
@@ -915,10 +916,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     }
     [branch] if (cast > 0.0 && p.y > _CloudBase)
     {
-        float2 lean = _CloudWindDir * (p.y - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
-        float castLocal;
-        float sheet = CastDensity(p, float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y), dist, whole
-            - CastGathers * (1.0 - cast), castLocal);
+        float castLocal, sheet = CastDensity(p, placed, dist, whole - CastGathers * (1.0 - cast), castLocal);
         CastHere = sheet > 0.0 ? sheet / (sheet + heaps) : 0.0;
         local = heaps + sheet > 0.0 ? lerp(local, castLocal, CastHere) : cast < 1.0 ? min(local, castLocal) : castLocal;
         return heaps + sheet;
@@ -1275,7 +1273,9 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             farHeap = FarHeapShare(t) * (1.0 - front) * (1.0 - storm) > frac(jitter + i * 0.618034);
             floorHere = SeaOfCloudSeen() ? CastHere * FloorShare() : 0.0;
             toward = LightAsked(inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3, t > FarOffTheMap, farHeap, d, lightFrom, mu);
-            [branch] if (!toward.plain && FairFound) toward.plain = LightMeetsOnlyHeaps(p, lightFrom);
+            TuftsShade = false;
+            [branch] if (!toward.plain && FairFound) TuftsShade = LightMeetsOnlyHeaps(p, lightFrom);
+            toward.plain = toward.plain || TuftsShade;
             toFlash = FlashSource(p) - p;
             flashAway = length(toFlash);
             flashes = _FlashColor.r > 0.0 && flashAway <= FlashFarthest ? 3 : 0;
@@ -1415,8 +1415,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         }
         t += ds;
     }
-    CastKnown = false;
     MapBare = false;
+    CastKnown = false;
     HeapsClear = false;
     PlainHere = false;
     float far = weight > 0.0 ? weighted / weight : start;
