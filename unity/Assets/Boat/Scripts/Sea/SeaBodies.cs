@@ -11,12 +11,12 @@ public static class SeaBodies
     {
         bool drawn = bodies + printed > 0 || readying-- > 0;
         LooksCompiled.Whale(drawn);
+        Shader.SetGlobalVector(CountsId, new Vector4(bodies, printed, 0f, 0f));
         if (!drawn) return;
         Shader.SetGlobalVectorArray(BonesId, bones);
         Shader.SetGlobalVectorArray(RoundsId, rounds);
         Shader.SetGlobalVectorArray(BowsId, bows);
         Shader.SetGlobalVectorArray(PrintsId, prints);
-        Shader.SetGlobalVector(CountsId, new Vector4(bodies, printed, 0f, 0f));
     }
 
     public static void Ready() => readying = LooksCompiled.ReadyFrames;

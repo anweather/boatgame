@@ -6,6 +6,7 @@ Kit/PaintingFile.cs reads and writes files, and a page has none of its own
 Land/Raising/MadeWhole.cs fills an island by its raising steps, which a page does not have
 Land/Raising/RunningSandStepMade.cs a step of raising an island: it reads what the other steps made of it (RocksStep, PlantsStep, the village's huts), none of which the turner takes yet
 LandPlan/HomesPalms.cs lets several workers wait for one that stands the palms, and reads them from files; a page has one thread and no files
+LandPlan/IslandPlantingRoofed.cs is the other half of IslandPlanting.cs (not-yet.txt), which reads what it laid from files (WorkKept), and a page has none of its own
 LandPlan/KnownTiles.cs is read by every worker at once through ConcurrentDictionary, and a page has one thread and no such dictionary
 LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
 LandPlan/RockKept.cs keeps what was worked out in files beside the game, and a page has no files of its own
@@ -18,6 +19,7 @@ Save/RunMark.cs the mark of a program's run and its log copied from a folder: a 
 LandPlan/FirstLamp.cs hangs the lamp over the made cay's ground (IslandPlan.Height), which reads the grown home's heights through Span<float>
 City/Game/NearIsleFar.cs reads itself from a file beside the game (WorkKept), and a page has none of its own
 People/PeopleRead.cs reads the people's packed files, whose bytes PersonShape turns into numbers with BitConverter, and is asked by several workers at once
+Sky/WeatherThen.cs asks the weather of WeatherAhead.cs (not-yet.txt), whose calms and fogs several workers work out at once through ConcurrentDictionary, and a page has one thread
 ValleyChem/ValleyRest.cs asks the chemistry core (Chem.World), a package of its own that no page is given
 City/Game/HomeNights.cs asks the home village for its ways (HomeVillageWalks), which are found with SortedSet and Enumerable, and its people for their day (HomeVillageAlive)
 City/Game/HomeEvenings.cs lays into those people's day (HomeVillageAlive) by the same ways
@@ -36,4 +38,5 @@ City/Game/PlaceWords.cs lays the ship on her slip and the village on its shore b
 BoatPlan/CrewLooks.cs is kept as text with the host's own settings and asked by a second machine's joining, and a page has neither
 Save/StepsGuarded.cs catches the mistake of a work done a frame at a time as Unity's coroutines are, and a page has no coroutine and turns no try
 LandPlan/RimTurf.cs works on the skin of the broken cliffs (BrokenCliffs, CliffPiece), which have not crossed; it was part of CliffPiece
+City/Game/PotAboard.cs asks where everybody sits and which deck is free to stand on (CarryPlan, DeckWays, ShipWalk), and the turner stops at the ship's own lists (KitShipDecks' sort)
 Talk/TalkSent.cs was the first part of TalkRound, which has not crossed: it makes a line again by the whole town's speech (Speech, Folk, SpokenLine reads a trade's name with Enum.TryParse), on which the turner stops

@@ -49,5 +49,5 @@ public static class OwnHands
 
     public static bool Out(FreePose pose, int finger) => pose != FreePose.Ahead || finger == 1;
 
-    public static float Eased(float share, bool held, float dt) => Mathf.MoveTowards(share, held ? 1f : 0f, dt / EasesIn);
+    public static float Eased(float share, bool held, bool broughtForward, float dt) => held && !broughtForward ? 0f : Mathf.MoveTowards(share, held ? 1f : 0f, dt / EasesIn);
 }

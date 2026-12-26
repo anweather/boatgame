@@ -205,6 +205,8 @@ public static partial class IslandPlantShapes
         return b.Done(0.2f);
     }
 
+    const float TierTilt = 0.65f;
+
     static ForestShapes.Shape Tiered(int shape, Level level)
     {
         var b = new PlantBrush(41500 + shape * 7);
@@ -224,7 +226,7 @@ public static partial class IslandPlantShapes
                     var foot = Vector3.Lerp(from, to, i == 0 ? 0.5f : 0.75f);
                     var way = Quaternion.AngleAxis(i == 0 ? 0f : i == 1 ? 38f : -38f, Vector3.up) * w + V(0f, b.U(0f, 0.22f), 0f);
                     float length = long_ * (i == 0 ? 0.66f : 0.42f);
-                    b.cut.Spray(LeafSpray.Rosettes, foot, way, Vector3.up, length, length * 1.05f, 0.05f, 0.7f, p => ((w * 0.35f + Vector3.up).normalized, Mathf.Clamp01(0.35f + 0.14f * t + 0.4f * V(p.x, 0f, p.z).magnitude / reach)), b.U() < 0.5f);
+                    b.cut.Spray(LeafSpray.Rosettes, foot, way, Vector3.up + V(-w.z, 0f, w.x) * ((k + i + t) % 2 == 0 ? TierTilt : -TierTilt), length, length * 1.05f, 0.05f, 0.7f, p => ((w * 0.35f + Vector3.up).normalized, Mathf.Clamp01(0.35f + 0.14f * t + 0.4f * V(p.x, 0f, p.z).magnitude / reach)), b.U() < 0.5f);
                     b.Lay(LeafSpray.Rosettes, Toned(b, b.U() < (shape == 1 ? 0.22f : 0.05f) ? rust : new Color(0.85f, 0.92f, 0.8f)), 0.4f);
                 }
             }

@@ -288,13 +288,13 @@ public sealed partial class IslandPlantStand
             bool stays = s.seen && s.wasSeen;
             if (stays && forced == Forced.No && h.calm.Holds(s.away)) continue;
             float at = stays ? step : -1f;
-            float shown = TreeLevels.Toward(h.shown, s.away < far, at), whole = TreeLevels.Toward(h.whole, s.away < wholeTo, at), distant = TreeLevels.Toward(h.distant, s.away >= lowTo, at);
+            float shown = TreeLevels.Within(h.shown, s.away, far, at), whole = TreeLevels.Within(h.whole, s.away, wholeTo, at), distant = TreeLevels.Beyond(h.distant, s.away, lowTo, at);
             if (forced != Forced.No) (shown, whole, distant) = (1f, forced == Forced.Whole ? 1f : 0f, forced >= Forced.OldFar ? 1f : 0f);
             bool owns = slot.picture != null && forced == Forced.No;
             float least = owns ? TreeLevels.OwnLeast(slot.line, h.smallest) - s.bounds.size.magnitude : 0f, most = owns ? TreeLevels.OwnMost(slot.line, h.tallest) : 0f;
             bool nears = owns && s.away < most, fars = owns && s.away > least;
             bool shades = forced != Forced.Unshaded && slot.to.shadow && s.away < shadeTo;
-            h.calm = CalmBand.Settled(shown, whole, distant) ? CalmBand.Round(s.away, far, wholeTo, lowTo, shadeTo, least, most) : default;
+            h.calm = forced == Forced.No ? CalmBand.Of(s.away, (shown, far), (whole, wholeTo), (distant, lowTo), shadeTo, least, most) : default;
             if (s.seen != s.wasSeen || shown != h.shown || whole != h.whole || distant != h.distant || shades != h.shades || nears != h.nears || fars != h.fars) slot.stale = true;
             h.shown = shown;
             h.whole = whole;
@@ -317,15 +317,15 @@ public sealed partial class IslandPlantStand
         {
             if (!h.square.seen || h.shown <= 0f) continue;
             var places = cut ? h.leafed : h.places;
-            ForestStand.Add(slot.drawn[Whole], places, TreeLevels.Whole(h.shown, h.whole));
+            TreeLevels.Add(slot.drawn[Whole], places, TreeLevels.Form.Whole, h.shown, h.whole);
             if (h.nears || h.fars)
             {
-                if (h.nears) ForestStand.Add(slot.drawn[h.shades ? LowShading : LowQuiet], places, TreeLevels.Plain(h.shown, h.whole));
-                if (h.fars) ForestStand.Add(slot.drawn[Far], places, TreeLevels.Plain(h.shown, h.whole));
+                if (h.nears) TreeLevels.Add(slot.drawn[h.shades ? LowShading : LowQuiet], places, TreeLevels.Form.Plain, h.shown, h.whole);
+                if (h.fars) TreeLevels.Add(slot.drawn[Far], places, TreeLevels.Form.Plain, h.shown, h.whole);
                 continue;
             }
-            ForestStand.Add(slot.drawn[h.shades ? LowShading : LowQuiet], places, TreeLevels.Plain(h.shown, h.whole, h.distant));
-            ForestStand.Add(slot.drawn[Far], places, TreeLevels.Distant(h.shown, h.whole, h.distant));
+            TreeLevels.Add(slot.drawn[h.shades ? LowShading : LowQuiet], places, TreeLevels.Form.Plain, h.shown, h.whole, h.distant);
+            TreeLevels.Add(slot.drawn[Far], places, TreeLevels.Form.Distant, h.shown, h.whole, h.distant);
         }
     }
 

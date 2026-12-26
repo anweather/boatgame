@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The plain files of the game that run in the browser, held (browser first): each on tools/crossing/crosses.txt is turned to JavaScript and answers as .NET does, whatever its functions are asked (Tried/ thinks up the questions). `node tools/crossing/crossing.mjs` holds the list; `... Life/Schooling.cs` tries the files named and says where the turner stops; `--add <file>` puts one that crosses on the list; `--whole` tries every plain file and writes the lists afresh (minutes; the curator's).
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dotnet } from '../rule-page/dotnet.mjs';
@@ -45,7 +45,12 @@ export function apart(theirs, ours, library) {
 }
 
 export async function held(files, folder = join(here, 'out')) {
-  const ran = spawnSync(dotnet(), [built(), root, folder, ...(files.length ? ['-'] : [])], { encoding: 'utf8', maxBuffer: 1 << 28, input: files.join('\n') });
+  mkdirSync(folder, { recursive: true });
+  const asked = join(folder, 'asked.txt');
+  writeFileSync(asked, files.join('\n'));
+  const given = openSync(asked, 'r');
+  const ran = spawnSync(dotnet(), [built(), root, folder, ...(files.length ? ['-'] : [])], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: [given, 'pipe', 'pipe'] });
+  closeSync(given);
   if (ran.status !== 0) throw ran.error ?? new Error(ran.stderr);
   return answers(folder);
 }

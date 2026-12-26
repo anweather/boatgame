@@ -17,6 +17,7 @@ public sealed partial class GroundStep : RaisingStep
         public List<LandLevels> squares;
         public FineGround skin;
         public UnderfootCells cells, skinCells;
+        internal UnderfootBare bare;
         public GroundPoints points { get; set; }
         internal Vector4[] skinLooks, skinOvers;
     }
@@ -127,7 +128,8 @@ public sealed partial class GroundStep : RaisingStep
         var areas = laying?.Result;
         g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, island.colors, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
-        if (UnderfootLook.On && g.skin != null) g.skinCells = UnderfootCells.Sort(g.skin.verts, g.skin.tris);
+        if (UnderfootLook.On && made == null) g.bare = UnderfootBare.Of(plan, GroundLookStep.Worked(plan, island.Of<GroundLookStep.Made>()).Any);
+        if (UnderfootLook.On && g.skin != null) g.skinCells = UnderfootCells.Sort(g.skin.verts, g.skin.tris, g.bare?.Among(g.skin.verts, g.skin.normals, g.skin.colors));
         if (made != null) SkinLooked(g, made);
         island.fine = g.skin;
         System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds;
@@ -140,7 +142,7 @@ public sealed partial class GroundStep : RaisingStep
         g.tris = GroundTiles.Grid(n, n, hole);
         g.tiles = GroundTiles.Across(n) > 1 ? GroundTiles.Cut(island.verts, n, hole) : null;
         g.squares = g.tiles != null ? Squares(island, hole) : null;
-        if (UnderfootLook.On && g.squares == null) g.cells = UnderfootCells.Sort(island.verts, g.tris);
+        if (UnderfootLook.On && g.squares == null) g.cells = UnderfootCells.Sort(island.verts, g.tris, g.bare?.Among(island.verts, island.normals, island.colors));
         PackForTheMesh(island, g, hole);
         island.layers = layers.Result;
         Far(island, g, new GroundPoints(island, null), brokenHole);

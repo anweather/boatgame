@@ -142,6 +142,7 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   - The scene keeps a serialized copy of these numbers; a new default needs
     the scene rebuilt, or (as B124 did with `foldAt`) a new field name.
   - The sea's looks (`-sea-blue`, `-foam-torn`, `-sea-glow`, `-under-clear`) are the game's own with the sky's ("The looks are the game's own" in `sky-and-light.md`, D65).
+  - **A pattern in any shader is asked with the thing's own place, never the world's** (it breaks from 40 km out): the sea's by `SeaNear` (`World/Shaders/NearCorner.hlsl`); `../../docs/research/far-from-the-middle/README.md`.
   - **The foam torn from the waves (`-foam-torn [s]`, on since D65; `FoamTorn.cs`, plain, `core/Tests.Sea/FoamTornTests.cs`):**
     `SeaFoam` lays its square by the kernel `StepTorn` instead of `Step`, in `ARGBHalf` (16 MB for the two, from 8): r the foam lying
     there (a third left after 3 s), g how fresh it is (1.5 s), b the bubbles stirred under it (2.6 s, spreading round), a what breaks

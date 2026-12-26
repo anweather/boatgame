@@ -6,7 +6,14 @@ public static class SeaBirds
 {
     public const float Out = 14000f, Speed = 13f, Line = 6f, LineEvery = 70f, Cell = 420f, SeenTo = 1500f, KeepsTo = 1500f, WorkingRound = 24f, FallsEvery = 9f, FallsFor = 2.6f;
     public const float Span = 1.7f;
-    public const int InALine = 17, Workers = 38, Company = 6;
+    public const int InALine = 17, Workers = 38, Company = 6, TrulyInALine = 44, TrulyWorkers = 96, TrulyCompany = 16;
+    public const float TrulyLine = 3.2f, CellASpan = 186f, CellLeast = 105f, CellMost = 260f;
+
+    public static int WorkersNow => TrueSize.On ? TrulyWorkers : Workers;
+
+    public static int CompanyNow => TrueSize.On ? TrulyCompany : Company;
+
+    public static float SpanOf(ShoreSign sign) => !TrueSize.On ? Span : sign == null ? TrueSize.HomingBird : sign.sign.StartsWith("noddies") ? TrueSize.Noddy : sign.sign.StartsWith("puffins") ? TrueSize.Puffin : TrueSize.HomingBird;
 
     public readonly struct One
     {
@@ -21,17 +28,22 @@ public static class SeaBirds
         }
     }
 
-    public static void Home(long shore, Vector2 eye, float half, double world, List<One> into)
+    public static void Home(long shore, Vector2 eye, float half, double world, List<One> into) => Home(shore, eye, half, world, into, TrueSize.On ? TrueSize.HomingBird : 0f);
+
+    public static void Home(long shore, Vector2 eye, float half, double world, List<One> into, float trueSpan)
     {
+        bool truly = trueSpan > 0f;
+        int most = truly ? TrulyInALine : InALine, fewest = truly ? 14 : 5, beside = truly ? 4 : 2;
+        float cell = truly ? Mathf.Clamp(trueSpan * CellASpan, CellLeast, CellMost) : Cell, line = truly ? TrulyLine : Line, low = truly ? 12f : 8f, top = truly ? 62f : 46f;
         float far = eye.magnitude;
         if (far > Out || far < half) return;
-        int seed = (int)(shore ^ shore >> 32), ways = Mathf.Max(24, Mathf.RoundToInt(2f * Mathf.PI * far / Cell));
+        int seed = (int)(shore ^ shore >> 32), ways = Mathf.Max(24, Mathf.RoundToInt(2f * Mathf.PI * far / cell));
         int rings = 1;
         while (rings * 2 * 24 <= ways) rings *= 2;
         ways = rings * 24;
         float bearing = Mathf.Atan2(eye.x, eye.y), wide = 2f * Mathf.PI / ways;
         int middle = Mathf.FloorToInt(bearing / wide);
-        for (int w = middle - 2; w <= middle + 2; w++)
+        for (int w = middle - beside; w <= middle + beside; w++)
         {
             int way = ((w % ways) + ways) % ways;
             float every = LineEvery * (0.8f + 0.5f * Seeded.Unit(seed, way, ways, 1));
@@ -44,12 +56,12 @@ public static class SeaBirds
                 if (r < half * 0.8f || r > Out) continue;
                 float a = (w + 0.5f + 0.7f * (Seeded.Unit(seed, way, number, 3) - 0.5f)) * wide;
                 Vector2 out_ = new(Mathf.Sin(a), Mathf.Cos(a)), side = new(out_.y, -out_.x);
-                int birds = 5 + (int)(Seeded.Unit(seed, way, number, 4) * (InALine - 4));
-                float high = Mathf.Lerp(8f, 46f, Seeded.Unit(seed, way, number, 5));
+                int birds = fewest + (int)(Seeded.Unit(seed, way, number, 4) * (most - fewest + 1));
+                float high = Mathf.Lerp(low, top, Seeded.Unit(seed, way, number, 5));
                 for (int b = 0; b < birds; b++)
                 {
                     float sways = Seeded.Unit(seed, number, b, 6), t = (float)((world * 0.11 + sways * 9.0) % 1.0) * Mathf.PI * 2f;
-                    var at = out_ * (r + b * Line * (0.7f + 0.6f * sways)) + side * (b * 1.6f * (number % 2 == 0 ? 1f : -1f) + 1.4f * Mathf.Sin(t));
+                    var at = out_ * (r + b * line * (0.7f + 0.6f * sways)) + side * (b * 1.6f * (number % 2 == 0 ? 1f : -1f) + 1.4f * Mathf.Sin(t));
                     into.Add(new One(new Vector3(at.x, high + 0.7f * Mathf.Sin(t * 2f) + sways, at.y), new Vector3(-out_.x * Speed, 0.5f * Mathf.Cos(t * 2f), -out_.y * Speed), sways));
                 }
             }
@@ -74,7 +86,7 @@ public static class SeaBirds
         return new One(new Vector3(at.x, Mathf.Lerp(high, 0.15f, down), at.z), going * (1f - 0.7f * down) + Vector3.up * (-high * Mathf.Cos(Mathf.PI * u) * 1.1f), u < 0.5f ? 0.1f : 1f);
     }
 
-    public static float Larger(float away) => 1f + Mathf.Clamp(away - 150f, 0f, 1400f) / 600f;
+    public static float Larger(float away) => TrueSize.On ? 1f : 1f + Mathf.Clamp(away - 150f, 0f, 1400f) / 600f;
 
     public static One Keeps(int seed, int bird, double world, float over)
     {

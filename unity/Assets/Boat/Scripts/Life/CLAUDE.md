@@ -61,6 +61,10 @@ from its needs and is fixed by the seed, the hour and the clock.
   only the bodies go over. `core/Tests.Life/RoostAtNightTests.cs` flies seeds 1 to 5 from 17:30 to 6:00; the picture:
   `docs/research/terns-on-their-perches/`.
 - Their cries: `../Sound/CLAUDE.md`.
+- **As large as they are (#1745, `-true-size`, off):** `TrueSize` (`../World/`) has the numbers. No bird grows with distance (`Birds.Scale`, `SeaBirds.Larger`);
+  one under 4 dots across is a soft dot as dark as the share of it the bird covers (`BirdDots`, by `Boat/Far Specks`), one under 2% is not drawn. A sign that true size takes
+  away comes back by number: the lines going home are longer, and closer together for small birds (`SeaBirds.Home`), 96 gulls work a shoal in place of 38, a colony has five times the
+  birds (`Colony.loose`, no murmur). `BirdStartle`: a boat within 130 m, somebody on foot within 26 or a swimmer's call within 160 sends a roost up for a minute.
 
 Check:
 `unity command script eval --result-only -- --code 'return BirdTests.Report();'`

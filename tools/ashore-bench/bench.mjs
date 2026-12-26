@@ -51,6 +51,7 @@ const passes = [
   ['falls', 'Land/Shaders/GorgeFalls.shader', 0, []],
   ['fallswater', 'Land/Shaders/FallsWater.shader', 0, []],
   ['fallsmist', 'Land/Shaders/FallsMist.shader', 0, []],
+  ['runoff', 'Land/Shaders/RunOff.shader', 0, []],
   ['fallrock', 'Land/Shaders/FallRock.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['fallbed', 'Land/Shaders/FallRock.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_BED']],
   ['fallsheet', 'Land/Shaders/GorgeFalls.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_HOME_FALL']],
@@ -115,7 +116,7 @@ function laidIsland(t, o, folder) {
     console.log(run(t.dotnet, [dll, 'far', folder, String(o.seed), String(o.key), '0', ...(o.plants ? ['--plants'] : [])], t.env).trim());
     return whole();
   }
-  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
+  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, ...(o.rained ? ['--rained', o.rained, '--rained-side', o.rainedSide] : []), '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.truly ? ['-true-size'] : []), ...(o.was ? ['--was'] : []), ...(o.whole ? ['--whole'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
   if (o.beasts || o.gorge) console.log(told.trim());
   return JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
 }
@@ -201,6 +202,16 @@ function drawn(o, folder) {
   return report;
 }
 
+function placesCarried(folder, name, [east, north]) {
+  const bytes = new Uint8Array(readFileSync(join(folder, `${name}.places`))), at = new Float32Array(bytes.buffer);
+  for (let i = 0; i < at.length; i += 16) {
+    at[i + 12] += east;
+    at[i + 14] += north;
+  }
+  writeFileSync(join(folder, `${name}-carried.places`), bytes);
+  return `${name}-carried.places`;
+}
+
 function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const seq = new Pictures(folder);
   if (o.count) {
@@ -232,6 +243,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   if (scene.fall) for (const name of scene.fall.old ? ['sheet', 'pool', 'stream', 'mist'] : ['sheet', 'stream', 'mist', 'wall', 'wallfar', 'steps', 'bed']) seq.lines.push(`mesh fall-${name} fall-${name}.bin fall-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
   const farCount = existsSync(join(folder, 'far.json')) ? JSON.parse(readFileSync(join(folder, 'far.json'), 'utf8')) : { count: 0 };
   if (farCount.count) seq.lines.push('mesh far far.bin far-tris.bin 3,3,4,4,3,2');
+  if (scene.runoff) seq.lines.push('mesh runoff runoff.bin runoff-tris.bin 3,3,4,4');
   if (scene.falls) for (const name of ['sheet', 'pool', 'stream']) seq.lines.push(`mesh falls-${name} falls-${name}.bin falls-${name}-tris.bin 3,3,4,2,4`);
   const shapes = Object.fromEntries(scene.shapes.map((s) => [s.id, s]));
   const [w, h] = o.size.map((v) => v * (o.fine ?? (o.count ? 1 : Fine)));
@@ -245,8 +257,11 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     _WetSandLook: [1, 1, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.landSun, 1], _BenchHarmonics: harmonics.flat(), _BenchSkyMean: harmonics[0], _LowSun: sky.lowSun, _Porous: 1, ...o.sets,
   };
   if (o.beside) scene.eyes = scene.eyes.flatMap((e) => [{ ...e, name: `${e.name}-was`, shown: `${e.id}was`, lit: { _LeafLight: [0, 0, 0, 0] } }, { ...e, name: `${e.name}-now`, shown: `${e.id}now` }]);
+  const far = o.far ?? [0, 0], carried = ([x, y, z]) => [Math.fround(x + far[0]), y, Math.fround(z + far[1])];
+  steady._BenchFar = [far[0], 0, far[1], 0];
   for (const e of scene.eyes) {
     e.shown ??= e.id;
+    if (o.far) Object.assign(e, { eye: carried(e.eye), at: carried(e.at) });
     if (o.count) {
       seq.lit = `lit-${e.shown}`;
       seq.target(seq.lit, w, h);
@@ -273,10 +288,11 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (first && e.ashore) seq.lines.push(`mesh ${e.id}ashore ${e.id}-ashore.bin ${e.id}-ashore-tris.bin 3,3,4`);
     if (first && e.grass) seq.lines.push(`mesh ${e.id}grass ${e.id}-grass.bin ${e.id}-grass-tris.bin 3,3,4,4`);
     if (first && e.things) seq.lines.push(`mesh ${e.id}things ${e.id}-things.bin ${e.id}-things-tris.bin 3,3,4`);
-    for (const d of first ? e.drawn : []) seq.lines.push(`places ${e.id}-${d.shape} ${e.id}-${d.shape}.places`);
+    for (const d of first ? e.drawn : []) seq.lines.push(`places ${e.id}-${d.shape} ${o.far ? placesCarried(folder, `${e.id}-${d.shape}`, far) : `${e.id}-${d.shape}.places`}`);
     if (first) for (const b of e.beasts) seq.lines.push(`places ${e.id}-${b.shape} ${e.id}-${b.shape}.places`);
     const beasts = e.beasts.map((b) => ({ draw: { mesh: `beast${b.shape}`, count: b.tris, instances: b.count }, places: `${e.id}-${b.shape}`, own: { _BonesEach: b.rows } }));
-    const things = e.drawn.flatMap((d) => {
+    if (o.without.includes('ground')) Object.assign(scene, { groundCount: 0, stonesCount: 0, fall: null });
+    const things = (o.without.includes('plants') ? [] : e.drawn).flatMap((d) => {
       const s = shapes[d.shape], part = (cut, first, count) => ({ s: { ...s, cut }, draw: { mesh: `shape${d.shape}`, first, count, instances: d.count }, places: `${e.id}-${d.shape}` });
       return [part(false, 0, s.cutFrom), part(true, s.cutFrom, s.tris - s.cutFrom)].filter((x) => x.draw.count > 0);
     });
@@ -324,6 +340,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       seq.step('fallsmist', reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: 'gorge-mist', count: scene.gorge.mist } });
     }
     if (e.left > 0) seq.step('farisland', reflects, { globals: { ...eye, _FarLeft: e.left, _Pull: 0.02 }, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: 'far', count: farCount.count } });
+    if (scene.runoff && !e.bare && o.since !== '-1000') seq.step('runoff', reflects, { globals: { ...eye, _RunOff: scene.runoff.moments[o.since].rows, _RunOffWind: [...(o.blows ?? [o.wind * 0.8, o.wind * 0.6]), 0, o.clock], _RunOffSpan: (2 * tall) / h, _SunDirection: [...sky.sun, 0] }, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: 'runoff', count: scene.runoff.count } });
     if (scene.fall && !e.bare) {
       const drops = scene.fall.old ? [['oldfall', 'stream', 4000, 2], ['oldfall', 'pool', 4000, 1], ['oldfall', 'sheet', 4000, 0], ['oldmist', 'mist', 4000]] : [['fallwater', 'stream', 1400], ['fallsheet', 'sheet', 6500], ['fallmist', 'mist', 1800]];
       for (const [pass, name, to, kind] of drops) if (fallOff < to && (!e.far || name === 'sheet' && !scene.fall.old)) seq.step(pass, reflects, { globals: { ...wet, _Kind: kind ?? 0, _FallsFoot: scene.fall.old ? [scene.fall.foot[0], scene.fall.foot[2], 2.2, scene.fall.foot[1]] : wet._FallsFoot }, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: `fall-${name}`, count: scene.fall[name] } });
@@ -345,7 +362,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   return scene.eyes.map((e) => {
     const file = join(o.out, `${o.name ?? scene.biome}-${e.name.replace(/[^a-z0-9.]+/gi, '_')}.png`);
     writeFileSync(file, png(...o.size, linearToRgb(seq.read(`${e.shown}.f32`), ...o.size)));
-    return { eye: e.name, file, stands: e.eye.map((v) => Number(v.toFixed(1))), triangles: { near: e.triangles[0], middle: e.triangles[1], far: e.triangles[2] }, dear: e.dear };
+    return { eye: e.name, file, stands: e.eye.map((v) => Number(v.toFixed(1))), triangles: { near: e.triangles[0], middle: e.triangles[1], far: e.triangles[2] }, dear: e.dear, draws: e.draws, dots: e.dots };
   });
 }
 
@@ -366,7 +383,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (what !== 'draw') throw new Error('usage, from the repository\'s root: node tools/ashore-bench/bench.mjs draw <seed> <island key> <folder> [--eyes landing,in100,wood,top,far] [--plants] and more: tools/ashore-bench/README.md');
     const r = draw(options(args));
     for (const p of r.pictures) if (p.count) console.log(`ashore-bench: counted at ${p.eye}: ${(p.count.share * 100).toFixed(0)}% of the picture, ${p.count.sums.toFixed(0)} sums and ${p.count.reads.toFixed(1)} reads a dot (99 in a hundred under ${p.count.worst.toFixed(0)}; the dearest dot of each 8 by 8, ${p.grouped.sums.toFixed(0)})`);
-    else console.log(`ashore-bench: ${p.file}; triangles near ${p.triangles.near}, middle ${p.triangles.middle}, far ${p.triangles.far}: ${Object.entries(p.dear).map(([k, v]) => `${k} ${v.map((n) => (n / 1000).toFixed(1)).join('/')}`).join(', ')}`);
+    else console.log(`ashore-bench: ${p.file}; triangles near ${p.triangles.near}, middle ${p.triangles.middle}, far ${p.triangles.far}, ${p.draws} draws, ${(p.dots / 1000).toFixed(0)}k dots at 1080 lines: ${Object.entries(p.dear).map(([k, v]) => `${k} ${v.map((n) => (n / 1000).toFixed(1)).join('/')}`).join(', ')}`);
     console.log(`ashore-bench: ${r.pictures.length} pictures in ${r.seconds.all.toFixed(1)} s (the island laid ${r.seconds.laid.toFixed(1)})`);
   } catch (e) {
     console.error(`ashore-bench: ${e.message}`);

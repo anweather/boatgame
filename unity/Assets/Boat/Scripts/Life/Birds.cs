@@ -30,13 +30,16 @@ public class Birds : MonoBehaviour
 
     public static Birds Instance { get; private set; }
 
+    public float Scale => TrueSize.On ? 1f : larger;
+
     readonly Flocks flocks = new(Storm, (at, radius) => Wake.Splash(at, radius, 0.05f));
     readonly Dictionary<BirdKind, Mesh> meshes = new();
     readonly Dictionary<BirdKind, Material> materials = new();
     readonly Matrix4x4[] matrices = new Matrix4x4[1023];
     readonly Vector4[] wings = new Vector4[1023];
     MaterialPropertyBlock block;
-    float nextLook;
+    float nextLook, nextHeard;
+    readonly BirdDots dots = new();
 
     static readonly int WingsId = Shader.PropertyToID("_BirdWings"), TopId = Shader.PropertyToID("_Top"), UnderId = Shader.PropertyToID("_Under");
 
@@ -66,6 +69,8 @@ public class Birds : MonoBehaviour
         meshes.Clear();
         materials.Clear();
         flocks.Clear();
+        dots.Clear();
+        BirdStartle.Forget();
     }
 
     static void KeepHour(WeatherHereNow now) => Colony.hourStandsStill = now.hourByHand;
@@ -88,14 +93,36 @@ public class Birds : MonoBehaviour
             nextLook = GameClock.Next(2f);
             flocks.Look(seed, new Vector2(eye.x, eye.z), drawWithin, hour, clock);
         }
+        if (TrueSize.On && GameClock.Reached(nextHeard))
+        {
+            nextHeard = GameClock.Next(0.5f);
+            Hear(clock);
+        }
         using (Cost.Of(Flying)) flocks.Fly(eye, drawWithin, theSea.Level, hour, clock, dt);
-        using (Cost.Of(Drawing)) Draw(clock);
+        using (Cost.Of(Drawing)) Draw(cam, clock);
+    }
+
+    void Hear(double clock)
+    {
+        foreach (var f in flocks.All)
+        {
+            if (f.colony.kind.pirate || f.colony.kind.hunter) continue;
+            foreach (var one in Crews.Shared)
+            {
+                if (!Crews.Alive(one)) continue;
+                BirdStartle.Hears(f.colony.seed, f.colony.roost, one.Feet, WaterCalls.Calling.Contains(one.Who) ? BirdStartle.Shout : one.Deck != null ? BirdStartle.Boat : BirdStartle.Foot, clock);
+            }
+            if (Crews.Shared.Count == 0 && Crews.Here is { } here) BirdStartle.Hears(f.colony.seed, f.colony.roost, here.transform.position, here.Aboard ? BirdStartle.Boat : BirdStartle.Foot, clock);
+        }
     }
 
     static float Storm(Vector2 xz) => SkyInScene.Handed.Here ? Mathf.Max(SkyInScene.Handed.WeatherAt(xz).storm, StormsAtHome.BirdsIn(SkyInScene.Handed.Seed, World.Of(xz), GameClock.World, Pace.Settings)) : 0f;
 
-    void Draw(double clock)
+    static Color FarOff(BirdKind kind) => Color.Lerp(kind.top, kind.under, 0.5f) * 0.6f;
+
+    void Draw(Camera cam, double clock)
     {
+        if (TrueSize.On) dots.Begin(cam);
         foreach (var kind in BirdKind.All)
         {
             int n = 0;
@@ -106,7 +133,8 @@ public class Birds : MonoBehaviour
                 {
                     if (!f.live[i]) continue;
                     bool sits = f.perched[i];
-                    matrices[n] = Matrix4x4.TRS(f.at[i] + (sits ? Vector3.up * (kind.span * 0.08f) : Vector3.zero), sits ? Quaternion.Euler(-12f, i * 137.5f, 0f) : f.facing[i], Vector3.one * (kind.span * larger));
+                    if (dots.Takes(f.at[i], kind.span, FarOff(kind))) continue;
+                    matrices[n] = Matrix4x4.TRS(f.at[i] + (sits ? Vector3.up * (kind.span * 0.08f) : Vector3.zero), sits ? Quaternion.Euler(-12f, i * 137.5f, 0f) : f.facing[i], Vector3.one * (kind.span * Scale));
                     if (sits && f.plan[i].doing == BirdDoing.Flat) matrices[n] = matrices[n] * Matrix4x4.Scale(new Vector3(Hushes.FlatWide, Hushes.FlatHigh, Hushes.FlatWide));
                     bool stoops = kind.hunter && f.plan[i].doing == BirdDoing.Stooping;
                     float depth = sits ? 0f : BirdWings.Depth(kind, f.plan[i].doing, f.plan[i].diving, f.after[i] >= 0, i, clock);
@@ -120,6 +148,7 @@ public class Birds : MonoBehaviour
             }
             if (n > 0) Flush(kind, n);
         }
+        if (TrueSize.On) dots.Draw();
     }
 
     void Flush(BirdKind kind, int n)

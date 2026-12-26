@@ -1,5 +1,8 @@
 # The look (`Boat.Look`)
 
+**Far trees with fine crowns (#1745, `-true-size`, off):** `ForestShapes.FineCrown` (`TrueCrowns.cs`): 10 to 16 small lumps with gaps for the plain level's three or four great heaps, for no more
+triangles; `Snag`, a bare trunk, one tall tree in eighteen near and far (`TrueSize.Dead`, by the tree's top; `ForestStand.SlotOf`).
+
 Shapes and textures from numbers (R20): palms, grass, plants, the forest's trees, the reef, birds' and fish's shapes and
 kinds (`BirdKind`, `FishKind`), the palm's own paintings (`PalmPaint`; the planks' strips and the other paints, `PlankStrips` and
 `Paint`, are the material library's since M01, `Scripts/Materials/`). It is not where things stand (the

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The forest island's trees as shapes (B150, B213), from numbers: a timber tree (a straight grey trunk whose foot flares into six root ridges running into the ground, L12, where five flat fins stood like a tripod's legs, and a high dark crown of many rough leaf clumps over a few limbs, L12, where eight smooth heaps read as blobs), a resin tree (a thick gnarled trunk scored with glossy amber resin, a wide low crown), a windfall (a fallen trunk, mossy on top, with its root plate), a pine (a tall bare reddish trunk, a high flat crown of dark needles), a spruce (close tiers of blue-green branches to the ground), an aspen (a slender pale trunk with dark marks, a light green crown of small leaves) and the growth under them (a bush, a fern's arching fronds, a young spruce), each whole for near and plain for far; and where each of ForestTrees' trees stands as a turn, a place and a size. Colours in the vertices (a: how glossy). Plain arithmetic for the core; Islands makes the meshes and draws them many at a time.
-public static class ForestShapes
+public static partial class ForestShapes
 {
     public const float TimberHeight = 30f, TimberGirth = 3.1f, ResinHeight = 18f, ResinGirth = 4.9f, CrownFrom = 0.6f, ResinCrownFrom = 0.5f, RootPlate = 1.6f;
     public static readonly Color Bark = new(0.13f, 0.13f, 0.12f, 0f), BarkFoot = new(0.055f, 0.055f, 0.045f, 0f), Lichen = new(0.21f, 0.22f, 0.18f, 0f);
@@ -58,6 +58,20 @@ public static class ForestShapes
         }
 
         public int Tris => tris.Count / 3;
+
+        public Shape NothingUnder(float height)
+        {
+            int cutAt = CutFrom, kept = 0, wood = 0;
+            for (int i = 0; i < tris.Count; i += 3)
+            {
+                if (Mathf.Min(verts[tris[i]].y, Mathf.Min(verts[tris[i + 1]].y, verts[tris[i + 2]].y)) < height) continue;
+                for (int k = 0; k < 3; k++) tris[kept++] = tris[i + k];
+                if (i < cutAt) wood = kept;
+            }
+            tris.RemoveRange(kept, tris.Count - kept);
+            if (cutFrom >= 0) cutFrom = wood;
+            return this;
+        }
 
         static float Light(Color c) => 0.3f * c.r + 0.59f * c.g + 0.11f * c.b;
 
@@ -352,7 +366,9 @@ public static class ForestShapes
         return s;
     }
 
-    public static Shape Of(ForestTrees.Kind kind, bool whole) => kind switch
+    public static Shape Of(ForestTrees.Kind kind, bool whole) => !whole && TrueSize.On && FineCrown(kind) is { } fine ? fine : whole ? Made(kind, true) : PlantAfarKept.Of($"forest {kind} 1", Made(kind, false), () => Made(kind, true));
+
+    static Shape Made(ForestTrees.Kind kind, bool whole) => kind switch
     {
         ForestTrees.Kind.Resin => Resin(whole),
         ForestTrees.Kind.Windfall => Log(whole),
@@ -364,6 +380,10 @@ public static class ForestShapes
         ForestTrees.Kind.Sapling => Sapling(whole),
         _ => Timber(whole),
     };
+
+    public static Shape Roofed(ForestTrees.Kind kind, bool whole) => Closed(kind, Of(kind, whole));
+
+    public static Shape Closed(ForestTrees.Kind kind, Shape made) => made.NothingUnder(WindCushion.Wood(kind).under * WindCushion.Buried * HeightOf(kind));
 
     public static void Stand(ForestTrees.Tree t, Vector2 centre, out Vector3 at, out Quaternion turn, out Vector3 size)
     {
@@ -381,11 +401,20 @@ public static class ForestShapes
         {
             turn = Quaternion.FromToRotation(Vector3.up, along.normalized) * Quaternion.Euler(0f, t.turn, 0f);
             size = Vector3.one * (t.height / reference);
+            if (t.blown > 0f) size.x = size.z = size.x / t.kept;
             return;
         }
         float up = t.height / reference, wide = Mathf.Lerp(1f, t.girth / girth, 0.5f) * Mathf.Sqrt(up);
         turn = Quaternion.FromToRotation(Vector3.up, along.normalized) * Quaternion.Euler(0f, t.turn, 0f);
         size = new Vector3(wide, up, wide);
+    }
+
+    public static Matrix4x4 Placed(ForestTrees.Tree t, Vector2 centre)
+    {
+        Stand(t, centre, out var at, out var turn, out var size);
+        var along = (t.tip - t.foot).normalized;
+        if (t.sunk > 0f) return WindPruned.Placed(WindPruned.Sunk(at, along, t.sunk), t.turn, along, size.x * t.broad, size.y * (t.height + t.sunk) / t.height, t.blown, t.tilt);
+        return t.blown > 0f ? WindPruned.Placed(at, t.turn, along, size.x, size.y, t.blown) : Matrix4x4.TRS(at, turn, size);
     }
 
     internal static void Sways(Shape s, int leaves, float top)

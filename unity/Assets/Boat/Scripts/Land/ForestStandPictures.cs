@@ -6,18 +6,18 @@ public sealed partial class ForestStand
 {
     static readonly int LineId = Shader.PropertyToID("_StandInLine");
 
-    readonly TreePictures.One[] pictures = new TreePictures.One[Kinds];
-    readonly float[] lines = new float[Kinds];
+    readonly TreePictures.One[] pictures = new TreePictures.One[Slots];
+    readonly float[] lines = new float[Slots];
     (float smallest, float tallest)[] sizes;
     int[] spans = new int[0];
 
-    static bool Pictured(int k) => !ForestTrees.Low((ForestTrees.Kind)k) && (ForestTrees.Kind)k != ForestTrees.Kind.Windfall;
+    static bool Pictured(int k) => !ForestTrees.Low(KindOf(k)) && KindOf(k) != ForestTrees.Kind.Windfall;
 
     void Picture(Camera cam, bool less)
     {
         sizes ??= Sizes();
         float zoom = Mathf.Tan(30f * Mathf.Deg2Rad) / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
-        for (int k = 0; k < Kinds; k++)
+        for (int k = 0; k < Slots; k++)
         {
             if (!Pictured(k)) continue;
             var had = pictures[k];
@@ -31,8 +31,8 @@ public sealed partial class ForestStand
 
     (float, float)[] Sizes()
     {
-        var all = new (float smallest, float tallest)[Kinds];
-        for (int k = 0; k < Kinds; k++)
+        var all = new (float smallest, float tallest)[Slots];
+        for (int k = 0; k < Slots; k++)
         {
             all[k] = (float.MaxValue, 0f);
             foreach (var p in patches)
@@ -57,7 +57,7 @@ public sealed partial class ForestStand
         for (int i = 0; i < patches.Count; i++)
         {
             int now = 0;
-            for (int k = 0; k < Kinds; k++)
+            for (int k = 0; k < Slots; k++)
             {
                 if (pictures[k] == null) continue;
                 var (near, far) = Spans(i, k);
@@ -78,10 +78,10 @@ public sealed partial class ForestStand
 
     bool DrawnPictured(int slot, RenderParams rp, int count)
     {
-        int k = slot % Kinds;
+        int k = slot % Slots;
         var picture = pictures[k];
-        rp.matProps.SetVector(LineId, picture == null ? Vector4.zero : TreeLevels.OwnLine(lines[k], slot < Kinds));
-        if (picture == null || slot < Kinds) return false;
+        rp.matProps.SetVector(LineId, picture == null ? Vector4.zero : TreeLevels.OwnLine(lines[k], slot < Slots));
+        if (picture == null || slot < Slots) return false;
         TreePictures.Dress(rp.matProps, picture);
         rp.material = TreePictures.Drawn;
         CutLeavesStood.Part("far trees", rp, TreePictures.Card, 0, count);

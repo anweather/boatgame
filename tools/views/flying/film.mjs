@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { take } from '../../lib/lock.mjs';
-import { here, normalGame, startGame, stopGames, toolSaves } from '../../lib/machine.mjs';
+import { here, normalGame, playing, startGame, stopGames, toolSaves } from '../../lib/machine.mjs';
 
 const usage = 'node tools/views/flying/film.mjs <play file> <folder> [--size 1920x1080] [--rate 60] [--minutes 8] [--hour 9] [--build <Boat.exe>] [-- <the game\'s own flags>]';
 const args = process.argv.slice(2);
@@ -38,7 +38,7 @@ function record(name, seconds) {
 const windowOf = (pid) => spawnSync('powershell', ['-NoProfile', '-Command', `(Get-Process -Id ${pid}).MainWindowHandle`], { encoding: 'utf8' }).stdout.trim();
 
 await take('film.mjs');
-const child = startGame([normalGame, '-aboard', '-home-try', file, '-ways', path.dirname(fileURLToPath(import.meta.url)), '-start-hour', hour, '-save-folder', saves, '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0', '-popupwindow', ...own], { game });
+const child = startGame(playing(normalGame, ['-aboard', '-home-try', file, '-ways', path.dirname(fileURLToPath(import.meta.url)), '-start-hour', hour, '-save-folder', saves, '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0', '-popupwindow', ...own]), { game });
 const began = Date.now();
 let read = 0;
 while (Date.now() - began < minutes * 60000 && child.exitCode === null) {

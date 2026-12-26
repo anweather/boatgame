@@ -53,16 +53,14 @@ public static class HomeScene
 
     static void Trees(List<Stand> stands, List<ForestTrees.Tree> trees)
     {
-        foreach (var kind in trees.GroupBy(t => t.kind))
+        foreach (var kind in trees.GroupBy(t => (t.kind, t.roofed)))
         {
-            bool low = ForestTrees.Low(kind.Key);
-            var leafed = CutLeaves.On && Stands.Sheet == LeafSheet.Forest ? ForestLeafed.Of(kind.Key) : null;
-            var stand = new Stand("Forest " + kind.Key, (leafed ?? ForestShapes.Of(kind.Key, true), kind.Key == ForestTrees.Kind.Bush ? TreeLevels.ShrubWholeTo : low ? TreeLevels.LowGrowthTo : TreeLevels.ForestWholeTo), (ForestShapes.Of(kind.Key, false), low ? TreeLevels.LowGrowthTo : 1e9f)) { shadow = !low, foot = 0.75f, by = StandBy.Forest, leafed = leafed != null };
-            foreach (var t in kind)
-            {
-                ForestShapes.Stand(t, Vector2.zero, out var at, out var turn, out var size);
-                stand.places.Add(Matrix4x4.TRS(at, turn, size));
-            }
+            var (one, roofed) = kind.Key;
+            bool low = ForestTrees.Low(one);
+            ForestShapes.Shape Of(bool whole) => roofed ? ForestShapes.Roofed(one, whole) : ForestShapes.Of(one, whole);
+            var leafed = !roofed && CutLeaves.On && Stands.Sheet == LeafSheet.Forest ? ForestLeafed.Of(one) : null;
+            var stand = new Stand("Forest " + one + (roofed ? " closed" : ""), (leafed ?? Of(true), one == ForestTrees.Kind.Bush ? TreeLevels.ShrubWholeTo : low ? TreeLevels.LowGrowthTo : TreeLevels.ForestWholeTo), (Of(false), low ? TreeLevels.LowGrowthTo : 1e9f)) { shadow = !low, foot = 0.75f, by = StandBy.Forest, leafed = leafed != null };
+            foreach (var t in kind) stand.places.Add(ForestShapes.Placed(t, Vector2.zero));
             stands.Add(stand);
         }
     }

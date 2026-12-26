@@ -4,7 +4,7 @@ using UnityEngine;
 // The island flora's kinds in the scene (F60), the half the core holds: which kinds stand, how far each is drawn whole and plain, its shapes made once, and each kind's and shape's slot; drawing them is FloraStand.cs.
 public sealed partial class FloraStand
 {
-    public const float Square = 48f, ShrubWholeTo = 40f, ShrubFarTo = TreeLevels.PlantsHighTo, TreeWholeTo = 140f, TreeFarTo = 1500f;
+    public const float Square = 48f, ShrubWholeTo = 40f, ShrubFarTo = TreeLevels.PlantsHighTo, TreeWholeTo = 140f, TreeFarTo = 2600f;
 
     public static readonly FloraKind[] Kinds =
     {
@@ -19,7 +19,9 @@ public sealed partial class FloraStand
 
     public static int ShapesOf(FloraKind k) => ZoneShapes.Covers(k) ? ZoneShapes.ShapesOf(k) : GardenShapes.Grows(k) ? GardenShapes.ShapesOf(k) : ShoreShapes.ShapesOf(k);
 
-    public static ForestShapes.Shape Make(FloraKind k, int shape, bool whole) => CutLeaves.On && IslandPlantShapes.Cuts(k) ? IslandPlantShapes.CutFlora(k, shape, whole) : ZoneShapes.Covers(k) ? ZoneShapes.Make(k, shape, whole) : GardenShapes.Grows(k) ? GardenShapes.Make(k, shape, whole) : ShoreShapes.Make(k, shape, whole);
+    public static ForestShapes.Shape Make(FloraKind k, int shape, bool whole) => whole ? Made(k, shape, true) : PlantAfarKept.Of($"flora {k} {shape} 1", Made(k, shape, false), () => Made(k, shape, true));
+
+    static ForestShapes.Shape Made(FloraKind k, int shape, bool whole) => CutLeaves.On && IslandPlantShapes.Cuts(k) ? IslandPlantShapes.CutFlora(k, shape, whole) : ZoneShapes.Covers(k) ? ZoneShapes.Make(k, shape, whole) : GardenShapes.Grows(k) ? GardenShapes.Make(k, shape, whole) : ShoreShapes.Make(k, shape, whole);
 
     public static float WholeTo(FloraKind k) => IsTree(k) ? TreeWholeTo : ShrubWholeTo;
 
