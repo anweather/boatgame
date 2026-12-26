@@ -11,7 +11,7 @@ walk in the game: the pictures are the game's own shaders on a software driver. 
 
 | What | Seen from | Mended |
 |---|---|---|
-| Rows of light dots on far ground and rock at a low sun (the gaps in the shade) | 38 km (the user's find); in the sums from 10 km on more gaps, from 40 km rows of 6 | yes: the lattice begins again every 1024 gaps; rock has none (tested by sums, not pictured) |
+| Rows of light dots on far ground and rock at a low sun (the gaps in the shade) | 38 km (the user's find); in the sums from 10 km on more gaps, from 40 km rows of 6 | yes: the lattice begins again every 1024 gaps, on rock as on ground: without gaps in home's peak the village lost its evening light |
 | Foam before the eye, a hull's wake, foam lying in a gale: edges in teeth, threads in rags, blocks at 115 km | 40 km, within some metres of the eye | yes (pictures below) |
 | The sparks and shreds of the sea's own light at night | the same sums as the foam | yes, with the foam; the night picture was too dark to judge |
 | Foam seen from under the water | the same sums | yes; none lay in the picture drawn |

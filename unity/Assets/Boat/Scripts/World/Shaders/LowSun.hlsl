@@ -2,7 +2,7 @@
 // that should be its warmest, and a wood's is a hundred metres long with nothing coming through our solid crowns; so the ground and the
 // trees standing off from the eye are thinned in the shadow map (LowSunThin, in their own shadow passes): gaps too fine to see on one
 // lattice seen from the sun, so what stands behind closes none, _LowSun.x of it at most, from y metres off, whole at z; the lattice
-// begins again every 1024 gaps, or far from the world's middle the noise has too few steps left and shows as rows of dots. Rock, huts, posts,
+// begins again every 1024 gaps, or far from the world's middle the noise has too few steps left and shows as rows of dots. Huts, posts,
 // palms, boats and people cast as they did, whole and long. _LowSun.w is how much of a low sun a blade of grass catches, standing up in
 // it (LowSunUpright), and the grains and ripples of level ground a share of that (LowSunGrazing), so a long shadow reads on it. The sea
 // takes the sun as it was before the land's was raised (LowSunOnTheSea). All 0, the light is as it was.

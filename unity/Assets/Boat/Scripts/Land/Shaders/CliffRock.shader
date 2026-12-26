@@ -419,9 +419,9 @@ Shader "Boat/Cliff Rock"
             float3 _LightDirection;
             float3 _LightPosition;
 
-            float4 Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL) : SV_POSITION
+            float4 Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL, out float3 positionWS : TEXCOORD0) : SV_POSITION
             {
-                float3 positionWS = TransformObjectToWorld(positionOS.xyz);
+                positionWS = TransformObjectToWorld(positionOS.xyz);
                 float3 normalWS = TransformObjectToWorldNormal(normalOS);
                 #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
                 float3 toLight = normalize(_LightPosition - positionWS);
@@ -432,8 +432,9 @@ Shader "Boat/Cliff Rock"
                 return positionCS;
             }
 
-            half4 Frag(float4 positionCS : SV_POSITION) : SV_Target
+            half4 Frag(float4 positionCS : SV_POSITION, float3 positionWS : TEXCOORD0) : SV_Target
             {
+                LowSunThin(positionWS, _LightDirection, LowSunThinned(positionWS));
                 #ifdef LOD_FADE_CROSSFADE
                 LODFadeCrossFade(positionCS);
                 #endif
