@@ -1938,7 +1938,8 @@ and the sailing word follows once in brackets.
 
 **The day's shore**
 : The one shore over the water that all of home's jobs lie on that day, on the board and from people's hands (`NextShore`, `docs/design/studies/first-evenings-jobs/`), so that two
-  jobs are one way there and back. It is never the shore the crew was on last.
+  jobs are one way there and back. It is never the shore the crew was on last; but a village has had its turn only when a job there was taken, not when the crew
+  called to sell.
 
 **Ask from the hand**, **their mat**
 : What somebody of home asks from their own hand (#1567), not on the ask board: they say what they lack when a hand is raised to them, hold out its token, and
