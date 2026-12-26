@@ -207,7 +207,7 @@ UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); re
 
   st = await debugRow('Fly');
   await pad();
-  await ev('typeof(Sailor).GetField("pitch", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(s, 0f); return 1;');
+  await ev('s.TestFacing(s.Yaw, 0f); return 1;');
   await wait(1000);
   const padPulled = async (buttons, stick, brake, boost) => ev(`var st = ${padState(buttons)}; st.leftStick = new UnityEngine.Vector2(${stick[0]}f, ${stick[1]}f); st.leftTrigger = ${brake}f; st.rightTrigger = ${boost}f; UnityEngine.InputSystem.InputSystem.QueueStateEvent(Pad(), st); return 1;`);
   const pace = async (ms) => {

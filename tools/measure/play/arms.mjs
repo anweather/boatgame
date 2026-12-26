@@ -45,7 +45,7 @@ try {
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 10f && Sailor.Mine != null && Sailor.Mine.boat != null && Islands.Instance != null && Islands.Instance.Ready' });
-  await ev(`var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("ArmsPad"); ${editor.padsAside('p')} typeof(Sailor).GetField("pitch", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(s, -70f); return 1;`);
+  await ev(`var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("ArmsPad"); ${editor.padsAside('p')} s.TestFacing(s.Yaw, -70f); return 1;`);
   await editor.seconds(1.5);
   const aims = await ev('return (s.AimsAtSomething ? "aims at something" : "aims at nothing") + ", hands " + (s.Holding[0] == null && s.Holding[1] == null ? "empty" : "holding") + (s.Robot != null ? ", the robot body" : ", plain arms");');
   console.log(`aboard the raft, looking up: ${aims}`);

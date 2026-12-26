@@ -609,6 +609,12 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public void TestLook(System.Func<Vector3?> where) => scripted.LookAt(where, false);
 
+    public void TestFacing(float yawNow, float pitchNow)
+    {
+        yaw = yawNow;
+        pitch = pitchNow;
+    }
+
     public void TestClose(bool closed) => scripted.Close(closed);
 
     public void TestHands(bool left, bool right) => scripted.HandsClosed(left, right);

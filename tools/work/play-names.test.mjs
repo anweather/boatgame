@@ -1,7 +1,7 @@
 // The measures' names (T149, T150, tools/work/play-names.mjs): every game type and member the measures name is declared, and a gone one fails.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gameTypes, missingHere, namedForItsType, strings, unknownNames } from './play-names.mjs';
+import { gameTypes, missingHere, namedForItsType, strings, unknownNames, unknownQuoted } from './play-names.mjs';
 
 const game = gameTypes([
   'public sealed class Boat : MonoBehaviour\n{\n    public BoatGear Gear => null;\n    public enum Kind { Raft }\n}\n',
@@ -34,4 +34,11 @@ test('a member through a property of another type than its name is not read as t
   assert.equal(namedForItsType(game, 'Boat'), true);
   assert.deepEqual(unknownNames('t', 'var p = ship.Helm.Pegged; var q = ship.Boat.Nope;', game), ['t: Boat.Nope']);
   assert.deepEqual(unknownNames('t', 'var p = Helm.Pegged;', game), ['t: Helm.Pegged']);
+});
+
+test('a name in quotes is looked for as the kind asked: a field made a property fails (the arms and fly guards, 2026-12-23)', () => {
+  const now = gameTypes(['public class Sailor\n{\n    readonly State own = new();\n    float lean, lowered;\n    ref float pitch => ref own.pitch;\n    public float Yaw => 1f;\n    void Update()\n    {\n        pitch = 0f;\n    }\n}\n']);
+  assert.deepEqual(unknownQuoted('t', 'typeof(Sailor).GetField("pitch", f).SetValue(s, 0f);', now), ['t: Sailor has no field pitch']);
+  assert.deepEqual(unknownQuoted('t', 'var t = typeof(Sailor); t.GetField("pitch", f); t.GetMethod("LateUpdate", f);', now), ['t: Sailor has no field pitch', 't: Sailor has no method LateUpdate']);
+  assert.deepEqual(unknownQuoted('t', 'typeof(Sailor).GetField("own"); typeof(Sailor).GetField("lowered"); typeof(Sailor).GetField("lean"); typeof(Sailor).GetProperty("Yaw"); typeof(Sailor).GetMethod("Update"); typeof(UnityEditor.Editor).GetField("x"); typeof(Nobody).GetField("x");', now), []);
 });

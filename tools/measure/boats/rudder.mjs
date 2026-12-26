@@ -77,8 +77,7 @@ return 1;`);
       await after(1);
       await after(10, 'var b = UnityEngine.Object.FindFirstObjectByType<Helm>().boats[0]; System.AppDomain.CurrentDomain.SetData("b36h", b.transform.eulerAngles.y); ');
       console.log(await ev(report(side)));
-      await ev(`var s = UnityEngine.Object.FindFirstObjectByType<Helm>().sailor; var f = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-typeof(Sailor).GetField("yaw", f).SetValue(s, 180f); typeof(Sailor).GetField("pitch", f).SetValue(s, ${down}f); return 1;`);
+      await ev(`var s = UnityEngine.Object.FindFirstObjectByType<Helm>().sailor; s.TestFacing(180f, ${down}f); return 1;`);
       await after(0.5);
       console.log(await ev(view));
       if (out) {

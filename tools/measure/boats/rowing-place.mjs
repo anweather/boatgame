@@ -27,7 +27,7 @@ const frame = async () => Number(await ev('return GameClock.Frame;'));
 async function standAft() {
   await pad('');
   await editor.frames(3);
-  await ev(`s.TestLetGo(); Free(); var z = b.Rowing.OarOn(-1).transform.parent.localPosition.z; s.TestStand(new UnityEngine.Vector3(0f, 0f, z - 1.2f)); typeof(Sailor).GetField("yaw", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(s, 0f); typeof(Sailor).GetField("pitch", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(s, 0f); return 1;`);
+  await ev(`s.TestLetGo(); Free(); var z = b.Rowing.OarOn(-1).transform.parent.localPosition.z; s.TestStand(new UnityEngine.Vector3(0f, 0f, z - 1.2f)); s.TestFacing(0f, 0f); return 1;`);
   await editor.seconds(1);
 }
 
