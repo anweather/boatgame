@@ -122,4 +122,13 @@ public class LampOnThePoleTests
         Assert.That(RaftMade.Build(apart).Triangles + RaftMadeLamp.Hung(whole).Triangles, Is.EqualTo(RaftMade.Build(whole).Triangles));
         Assert.That(RaftMadeLamp.Hung(whole).skins.Values.SelectMany(p => p.vertices).Max(v => v.y), Is.LessThanOrEqualTo(RaftMade.LampHook.y + 0.02f));
     }
+
+    [Test]
+    public void ItsShadowsGoSoftlyWhereNobodyCouldTellThemAnyMore()
+    {
+        Assert.That(LampLight.ShadowAt(0f), Is.EqualTo(1f));
+        Assert.That(LampLight.ShadowAt(3f * LampLight.Reach), Is.EqualTo(1f), "from the beach they are whole");
+        Assert.That(LampLight.ShadowAt(LampLight.ShadowSeen), Is.Zero);
+        for (float away = 0f; away < 80f; away += 0.25f) Assert.That(LampLight.ShadowAt(away) - LampLight.ShadowAt(away + 0.25f), Is.InRange(0f, 0.05f));
+    }
 }

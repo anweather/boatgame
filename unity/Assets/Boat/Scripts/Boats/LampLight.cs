@@ -6,7 +6,7 @@ public static class LampLight
     public const float Bright = 3f, Reach = 12f, ConeWide = 150f, ConeWhole = 96f, AimAhead = 1.35f, AimAcross = 0.75f, AimDown = 1.25f;
     public const float GlareWhole = 14f, FeltNear = 0.35f, Glares = 0.28f;
     public const float Candles = 3f, DarkEye = 2e-7f, PointFrom = 60f, PointWide = 0.012f, Faintest = 0.35f, BrightAt = 400f;
-    public const float ShadowFrom = 0.16f;
+    public const float ShadowFrom = 0.16f, ShadowWhole = 40f, ShadowSeen = 55f;
     public const int ShadowDetail = 1;
 
     public static readonly Color Warm = new(1f, 0.78f, 0.51f);
@@ -31,6 +31,8 @@ public static class LampLight
     }
 
     public static bool Shadowed(int detail) => detail >= ShadowDetail;
+
+    public static float ShadowAt(float away) => Mathf.Clamp01((ShadowSeen - away) / (ShadowSeen - ShadowWhole));
 
     public static float AtTheEye(float metres, float airLetsThrough) => Candles * airLetsThrough / Mathf.Max(metres * metres, 1f);
 
