@@ -15,7 +15,10 @@ static const float StormyMost = 0.88, StormyLeast = 0.36, StormyLow = 250.0, Sto
 static float StormFolds = 1.0;
 static const float BodySteepest = 4.0, BodyNowhere = 1.0e6, ShelfGoneBy = 1800.0, FootTill = 1.5, BaseTill = 1.8, TrunksWithin = 1.5, UnderAnvil = 1400.0;
 static float3 BodyAskedAt = 0.0;
-static float BodyClearFor = 0.0;
+static float BodyClearFor = 0.0, StormsClearFor = 0.0;
+static float2 StormsAskedAt = 0.0;
+static int StormHeldIs = -1;
+static AfarStorm StormHeld;
 static const float FoldsDark = 0.72, ScrapsLit = 0.45;
 static const float3 FoldsTint = float3(0.84, 0.96, 1.2);
 static const float VeilThick = 0.05, VeilHigh = 0.86, VeilDeep = 650.0, VeilFrays = 1.6;
@@ -49,6 +52,9 @@ StormHere StormBodyAt(float3 p, float dist)
     here.thick = 0.0;
     here.local = 1.0;
     here.storm = 0.0;
+    float2 fromStorms = p.xz - StormsAskedAt;
+    [branch] if (dot(fromStorms, fromStorms) < StormsClearFor * StormsClearFor) return here;
+    float stormsClear = BodyNowhere;
     float3 fromAsked = p - BodyAskedAt;
     bool clear = dot(fromAsked, fromAsked) < BodyClearFor * BodyClearFor;
     float clearFor = 1e6;
@@ -57,6 +63,7 @@ StormHere StormBodyAt(float3 p, float dist)
         float2 off = p.xz - _StormAfar[k].xy;
         float out_ = length(off) / _StormAfar[k].z;
         clearFor = min(clearFor, max(out_ - AfarClearsTo, 0.0) * _StormAfar[k].z);
+        stormsClear = min(stormsClear, (out_ - AfarClearsTo) * _StormAfar[k].z);
         if (out_ >= AfarClearsTo) continue;
         here.kept = min(here.kept, StormKeptBy(k, out_));
         bool low = p.y < _CloudBase + 1500.0, foot = low && out_ < FootTill;
@@ -113,6 +120,11 @@ StormHere StormBodyAt(float3 p, float dist)
                 * lerp(0.62, 1.0, smoothstep(ShelfFromWide, ShelfWholeWide, s.radius));
             here.local = saturate(0.12 + 0.6 * smoothstep(0.0, 0.8, (p.y - _CloudBase) / (s.top - _CloudBase)) + (body - loose) / (900.0 * max(lumpy, 0.3)) * 0.5);
         }
+    }
+    [flatten] if (dist >= 0.0)
+    {
+        StormsAskedAt = p.xz;
+        StormsClearFor = max(stormsClear, 0.0);
     }
     [flatten] if (dist >= 0.0 && !clear)
     {
