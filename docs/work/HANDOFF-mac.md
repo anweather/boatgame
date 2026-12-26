@@ -13,7 +13,7 @@ Read this, then `docs/work/how-we-work.md` for how a round is gated.
 - **The scripted run's number** is 0db0cef24e6d (0407e9b5a144 before): only "body nearest the view" when tied up differs, 0.21 m for 0.29, for one's own arm is drawn nearer the eye (e5ab60c0e, mended by 1da3338a7). Where a sailor stands is measured off the drawn arms, so a change to the body can move the raft: a task of its own.
 - **The start:** 10.9, 11.9 and 11.7 s after the click. **1080p, everything new | nothing new:** fair sea 31.0 | 31.8, sunset 36.0 | 35.5, beach walk 31.0 | 25.5, beach down 24.4 | 19.9, gathering at dusk 34.5 | 33.2.
 - **The build** took 656 s, for 2709 before: the sea's pixels are 40 forms, not 160 (`SEA_MET` carries the chalk's milk and the brown water after rain).
-- **Not looked at since:** the brown water after rain in a real build; the clouds from 2500 m toward the sun (grain, snow and blocks in gate 20's build).
+- **Looked at since:** `docs/research/looks/wave-peak-lamps-oar/`. The grain and snow on coming out of a cloud at 2500 m toward the sun are still there; `-after-the-rain` works and is not among the new parts.
 - **The long classes** cut off by time on the PC and not named by the change have not been run whole here.
 
 **Waits: `batch/mac-wave-peak-and-lamps`:** the great wave no longer see-through over the horizon, home's peak in its cloud at a low sun, the lamps on the grass. Core tests pass; no real build has drawn them. It goes with the PC's trees, leaves, clouds and wake when the curator names them.
