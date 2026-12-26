@@ -90,15 +90,24 @@ Shader "Hidden/Boat/Cloud Pass"
             static const float UntracedShareOfBlend = 0.33, HeldWhenSparse = 0.1;
             static const float FreshReach = 0.7, FreshOwnDepth = 4.0;
 
-            float SeenAt(float2 uv)
+            float SeenOrNowhere(float seen)
             {
-                float seen = SAMPLE_TEXTURE2D_LOD(_CloudRaysTraced, sampler_CloudRaysTraced, uv, 0).g;
                 return seen <= 0.0 && _CloudFreshSoft > 0.0 ? CloudSeenNowhere * 0.001 : seen;
             }
 
-            float2 Before(float2 uv, float2 block, float2 size, out bool inside)
+            float SeenAt(float2 uv)
             {
-                float seen = SeenAt((block + 0.5) / size) * 1000.0;
+                return SeenOrNowhere(SAMPLE_TEXTURE2D_LOD(_CloudRaysTraced, sampler_CloudRaysTraced, uv, 0).g);
+            }
+
+            float SeenIn(float2 block)
+            {
+                return SeenOrNowhere(LOAD_TEXTURE2D(_CloudRaysTraced, int2(block)).g);
+            }
+
+            float2 Before(float2 uv, float2 block, out bool inside)
+            {
+                float seen = SeenIn(block) * 1000.0;
                 float3 d = ViewDirection(uv);
                 float3 was = seen < CloudSeenNowhere * 0.5 ? d * seen + _CloudMoved : d;
                 return ViewUV(normalize(was), _PrevViewRight, _PrevViewUp, _PrevViewForward, _PrevViewTan, inside);
@@ -156,7 +165,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 o.rays = rays;
                 bool inside = false;
                 float2 before = 0.0;
-                [branch] if (_CloudHistoryValid > 0.5) before = Before(i.uv, block, size, inside);
+                [branch] if (_CloudHistoryValid > 0.5) before = Before(i.uv, block, inside);
                 [branch] if (!inside)
                 {
                     [branch] if (_CloudFreshSoft > 0.0) o.clouds = Sound(Fresh(smooth, size));
