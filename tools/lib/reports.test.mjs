@@ -939,7 +939,7 @@ test('the pull, city, sail-in, land, stand-ins and games runs each give a verdic
   assert.ok(fails(reports.gamesPlayed(games(steps, 0, 0))), 'the bell never tolled for the race (B523: a race strike tolls, it does not ring for a raft)');
 });
 
-test("the host's view of a friend's hands has 2 s to catch up after taking hold, the friend's own 1 s (#1420, the curator's ruling)", () => {
+test("the host's view of a friend's hands has 2 s to catch up after taking hold; the friend's own hands are judged from when they reach the grip, 2 s after at the latest, and how long that took is said (#1420, the curator's rulings)", () => {
   const row = (clock, who, gap) => `NET HANDS clock=${clock.toFixed(1)} ${who} has the joiner holding sheet: its hands ${gap.toFixed(2)} and - m from their grips, going 0.10 and 0.00 m a second`;
   const logs = (who, late) => {
     const rows = [row(50, who, 0.6), row(50.5, who, 0.3), row(51.5, who, late), row(52, who, 0.03), row(53, who, 0.02)];
@@ -949,7 +949,13 @@ test("the host's view of a friend's hands has 2 s to catch up after taking hold,
   };
   const fails = (l) => reports.hands(l, { most: reports.handsRun.most }).some(reports.failing);
   assert.equal(fails(logs('host', 0.09)), false, "the friend's body still stepping in 1.5 s after the host saw the hold");
-  assert.equal(fails(logs('joiner', 0.09)), true, "one's own hands 1.5 s after taking hold");
+  assert.equal(fails(logs('joiner', 0.12)), false, 'the friend still walking to the grip 1.5 s after taking hold');
+  const own = (...gaps) => ({ host: row(50, 'host', 0.02), client: gaps.map((g, i) => row(50 + i * 0.5, 'joiner', g)).join('\n') });
+  assert.equal(fails(own(1.61, 0.79, 0.12, 0.01, 0.01, 0.01)), false, 'a walk of 1.6 m');
+  assert.match(reports.hands(own(1.61, 0.79, 0.12, 0.01, 0.01, 0.01), reports.handsRun).join(' | '), /own body: at most 0\.01 m from the grip over 3 moments .*on the grip 1\.5 s after/);
+  assert.equal(fails(own(0.6, 0.02, 0.09, 0.02, 0.02)), true, 'off the grip again once it was reached');
+  assert.equal(fails(own(1.6, 1.2, 0.8, 0.4, 0.09, 0.02)), true, 'not there 2 s after taking hold');
+  assert.match(reports.hands(own(1.6, 1.2, 0.8, 0.4, 0.3), reports.handsRun).join(' | '), /the grip never reached/);
   assert.equal(fails({ host: [row(50, 'host', 0.6), row(52, 'host', 0.09)].join('\n'), client: row(50, 'joiner', 0.02) }), true, 'the host still sees them off 2 s after');
 });
 
