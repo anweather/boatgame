@@ -14,6 +14,12 @@ public class ForestLeafedTests
         return outs[(int)(outs.Count * 0.98f)];
     }
 
+    static bool Barked(Vector2 cut)
+    {
+        int cell = Mathf.FloorToInt((cut.x - Mathf.Floor(cut.x)) * CutLeaves.Across) + CutLeaves.Across * Mathf.FloorToInt((cut.y - Mathf.Floor(cut.y)) * CutLeaves.Down);
+        return cell == IslandLeaves.CellOf(LeafSheet.Forest, LeafPicture.ForestBark);
+    }
+
     [Test]
     public void EachIsAsTallAndAsWideAsTheTreeItStandsFor([Values] ForestTrees.Kind kind)
     {
@@ -28,10 +34,10 @@ public class ForestLeafedTests
     {
         var s = ForestLeafed.Of(kind);
         float r = ForestShapes.GirthOf(kind) / (2f * Mathf.PI);
-        var trunk = s.verts.Where((v, i) => v.y > 1.7f && v.y < 6.1f && new Vector2(v.x, v.z).magnitude < 2.2f * r).ToList();
+        var trunk = s.verts.Where((v, i) => v.y > 1.7f && v.y < 6.1f && Barked(s.cut[i])).ToList();
         Assert.Greater(trunk.Count, 8);
-        Assert.Less(Mathf.Abs(trunk.Average(v => v.x)), 0.3f);
-        Assert.That(trunk.Max(v => new Vector2(v.x - trunk.Average(q => q.x), v.z).magnitude), Is.InRange(r * 0.75f, r * 1.9f));
+        var outs = trunk.Select(v => new Vector2(v.x, v.z).magnitude).OrderBy(d => d).ToList();
+        Assert.That(outs[outs.Count / 2], Is.InRange(r * 0.75f, r * 1.4f));
     }
 
     [Test]

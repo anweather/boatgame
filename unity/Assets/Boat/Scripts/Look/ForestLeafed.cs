@@ -103,12 +103,12 @@ public static class ForestLeafed
             turn += 1.1f;
             for (int i = 0; i < boughs; i++)
             {
-                float a = turn + (i + b.U(-0.24f, 0.24f)) * 2f * Mathf.PI / boughs, length = reach * Mathf.Lerp(1f, 0.24f, Mathf.Pow(t, 1.35f)) * b.U(0.76f, 1.1f), droop = Mathf.Lerp(0.42f, -0.35f, t) + b.U(-0.09f, 0.09f), root = y + b.U(-0.022f, 0.022f) * height;
+                float a = turn + (i + b.U(-0.24f, 0.24f)) * 2f * Mathf.PI / boughs, length = reach * Mathf.Lerp(1f, 0.24f, Mathf.Pow(t, 1.35f)) * b.U(0.76f, 1.1f), droop = Mathf.Lerp(0.42f, -0.35f, t) + b.U(-0.09f, 0.09f), root = y + b.U(-0.03f, 0.03f) * height;
                 var w = Round(a);
                 Vector3 On(float s) => w * (length * s * (1f - 0.06f * s)) + V(0f, root + length * (0.1f * s - droop * s * s), 0f);
                 float tone = b.U(0.8f, 1.16f);
                 l.tint = new Color(tone * b.U(0.92f, 1.1f), tone, tone * b.U(0.88f, 1.08f), 1f);
-                l.Ridged(LeafPicture.SpruceBough, k < bentTo ? new[] { On(0.03f), On(0.52f), On(1f) } : new[] { On(0.03f), On(1f) }, length * wide * Mathf.Lerp(1f, 1.35f, t) * b.U(0.9f, 1.12f), Mathf.Lerp(0.62f, 0.4f, t), lit, 0.35f);
+                l.Ridged(LeafPicture.SpruceBough, k < bentTo ? new[] { On(0.03f), On(0.52f), On(1f) } : new[] { On(0.03f), On(1f) }, length * wide * Mathf.Lerp(1f, 1.35f, t) * b.U(0.9f, 1.12f), Mathf.Lerp(0.8f, 0.55f, t), lit, 0.35f);
             }
         }
         l.tint = Color.white;
@@ -125,7 +125,7 @@ public static class ForestLeafed
             float a = k * 2.39996f, y = l.b.U(1.1f, 3.6f), lng = l.b.U(0.5f, 1.4f);
             l.Bough(LeafPicture.ForestBark, V(0f, y, 0f) + Round(a) * (r * 0.7f), Round(a) * lng + V(0f, y - lng * l.b.U(0.05f, 0.4f), 0f), 0.022f, 0.005f, 3, 0f, Fir.from, Fir.to, 0.4f);
         }
-        Tiers(l, high, 3.4f, 2.5f, 20, 6, 5, 8, 0.74f, Conical(high, 3.3f, 0.32f));
+        Tiers(l, high, 3.4f, 2.5f, 17, 6, 4, 8, 0.72f, Conical(high, 3.3f, 0.32f));
         return Done(l, high, false);
     }
 
@@ -184,7 +184,7 @@ public static class ForestLeafed
         Trunk(l, Tall, new[] { -1.8f, 0f, 1.8f, 3.6f, 5.6f, 8f, 11f, 14.5f, crown + 1f, crown + 4f }, new[] { -0.6f, 0.25f, 0.6f, 1.1f, 2.6f }, 24, 3, (y, a) => Plain(Mathf.Max(0f, y)) + ForestShapes.RootFlare(y, a, r), y => Vector2.zero, (y, a) => Moss(Shaded(y, a, 621), y, a, 2.1f, 622), y => 0.75f - 0.3f * Mathf.Clamp01(y / crown));
         var heaps = Heaps(21, crown, high, 18, 5.6f, 5.1f, 0.62f, 0.28f);
         Limbs(l, heaps, Tall, Color.white, y => Vector2.zero);
-        Crown(l, heaps, crown, high, 5.1f, 0.62f, 5, 1.12f, LeafPicture.TallLeaf, LeafPicture.TallLeafDeep);
+        Crown(l, heaps, crown, high, 5.1f, 0.62f, 5, 1.04f, LeafPicture.TallLeaf, LeafPicture.TallLeafDeep);
         return Done(l, high, true);
     }
 
@@ -208,7 +208,7 @@ public static class ForestLeafed
         Amber(l, 6f / 9f * 2f * Mathf.PI, Gnarled);
         var heaps = Heaps(37, crown, high, 16, 5.4f, 6f, 0.62f, 0.32f);
         Limbs(l, heaps, Tall, Brown, ResinBend);
-        Crown(l, heaps, crown, high, 6f, 0.62f, 5, 1.12f, LeafPicture.TallLeaf, LeafPicture.TallLeafDeep);
+        Crown(l, heaps, crown, high, 6f, 0.62f, 5, 1.04f, LeafPicture.TallLeaf, LeafPicture.TallLeafDeep);
         var s = Done(l, high, true);
         s.CutLast();
         return s;

@@ -88,7 +88,7 @@ public static partial class IslandSprayPaint
         {
             var (edge, own) = Plates(Mathf.Repeat(u + 0.03f * Round(u, v, 5f, 6f, 124), 1f), v + 0.03f * Round(u, v, 9f, 4f, 125), 11, 15, 121);
             float scale = Mathf.Clamp01(0.25f + edge * 2.2f), grain = Round(u, v, 60f, 80f, 122), stain = 0.5f + 0.5f * Round(u, v, 4f, 3f, 123);
-            return Color.Lerp(FirBarkLow, FirBarkTop * (0.6f + 0.26f * own + 0.3f * stain), 0.1f + 0.9f * scale) * (0.9f + 0.16f * grain);
+            return Color.Lerp(FirBarkLow, FirBarkTop * (0.6f + 0.26f * own + 0.3f * stain), 0.34f + 0.66f * scale) * (0.9f + 0.16f * grain);
         }));
         p.Bark(0.75f, 1f, Strip(0.76f, 1f, (u, v) =>
         {

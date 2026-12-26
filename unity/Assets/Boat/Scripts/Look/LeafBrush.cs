@@ -66,7 +66,7 @@ public sealed class LeafBrush
         int first = b.shape.verts.Count, rows = rib.Length;
         for (int k = 0; k < rows; k++)
         {
-            float v = k / (rows - 1f), half = rows > 2 ? IslandLeaves.HalfAt(picture, v) : 0.5f;
+            float v = k / (rows - 1f), half = rows > 2 ? IslandLeaves.HalfAt(picture, v) : Mathf.Lerp(0.48f, 0.3f, v);
             var way = (rib[Mathf.Min(k + 1, rows - 1)] - rib[Mathf.Max(k - 1, 0)]).normalized;
             var side = Vector3.Cross(Vector3.up, way);
             side = side.sqrMagnitude > 1e-4f ? side.normalized : Vector3.right;

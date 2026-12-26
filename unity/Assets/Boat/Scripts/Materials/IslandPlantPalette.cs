@@ -101,7 +101,7 @@ public static partial class IslandPlantPalette
 
     public static readonly Color PalmPale = new(0.27f, 0.205f, 0.13f, 0f), PalmScar = new(0.155f, 0.112f, 0.068f, 0f), CocoGreen = new(0.17f, 0.23f, 0.035f, 0f), CocoBrown = new(0.3f, 0.14f, 0.035f, 0f);
 
-    public static readonly Color SpruceDeep = new(0.02f, 0.045f, 0.034f), SpruceLit = new(0.07f, 0.135f, 0.092f), SpruceFresh = new(0.1f, 0.17f, 0.095f), SpruceTwig = new(0.036f, 0.028f, 0.017f),
+    public static readonly Color SpruceDeep = new(0.027f, 0.058f, 0.042f), SpruceLit = new(0.092f, 0.172f, 0.112f), SpruceFresh = new(0.135f, 0.22f, 0.12f), SpruceTwig = new(0.036f, 0.028f, 0.017f),
         TallPineDeep = new(0.024f, 0.05f, 0.026f), TallPineLit = new(0.085f, 0.14f, 0.066f), TallLeafDeep = new(0.02f, 0.045f, 0.014f), TallLeafLit = new(0.075f, 0.14f, 0.036f), TallLeafFresh = new(0.13f, 0.2f, 0.05f), TallTwig = new(0.05f, 0.042f, 0.032f),
         AspenDeep = new(0.07f, 0.13f, 0.025f), AspenLit = new(0.18f, 0.28f, 0.055f), AspenFresh = new(0.28f, 0.36f, 0.08f), UnderwoodDeep = new(0.025f, 0.055f, 0.016f), UnderwoodLit = new(0.09f, 0.17f, 0.045f),
         TallBarkLow = new(0.03f, 0.029f, 0.025f), TallBarkTop = new(0.175f, 0.17f, 0.15f), FirBarkLow = new(0.03f, 0.019f, 0.014f), FirBarkTop = new(0.2f, 0.125f, 0.088f), PaleBark = new(0.5f, 0.5f, 0.44f), PaleBarkScar = new(0.05f, 0.05f, 0.044f), TrunkMoss = new(0.07f, 0.12f, 0.03f);
