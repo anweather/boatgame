@@ -1597,6 +1597,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/SeaWavesSideBySide.cs"      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/BeachLook.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Breakers.cs"                                      Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/CalmShown.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/CurrentFelt.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/FarWaves.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/FoamTorn.cs"                                      Module="sea" />
@@ -1608,7 +1609,6 @@
     <GameModuleFile Include="$(Game)Sea/SeaCurrentWaters.cs"                              Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCurrents.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaDangers.cs"                                    Module="sea" />
-    <GameModuleFile Include="$(Game)Sea/CalmShown.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaDrift.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaFlood.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaFloods.cs"                                     Module="sea" />
@@ -1663,6 +1663,7 @@
     <GameModuleFile Include="$(Game)Look/AshoreShapesYard.cs"                             Module="look" />
     <GameModuleFile Include="$(Game)Look/BeachSands.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                     Module="look" />
+    <GameModuleFile Include="$(Game)Look/CalmBand.cs"                                     Module="look" />
     <GameModuleFile Include="$(Game)Look/DriftwoodShape.cs"                               Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/FireFlow.cs"                                     Module="look" />
@@ -1710,6 +1711,7 @@
     <GameModuleFile Include="$(Game)Look/PlantAfarPieces.cs"                              Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantAfarSeen.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantAfarWood.cs"                                Module="look" />
+    <GameModuleFile Include="$(Game)Look/PlantBox.cs"                                     Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantBrush.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantBrushTurned.cs"                             Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantKit.cs"                                     Module="look" />
@@ -1719,8 +1721,6 @@
     <GameModuleFile Include="$(Game)Look/ShoreFlora.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/ShoreShapes.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                     Module="look" />
-    <GameModuleFile Include="$(Game)Look/CalmBand.cs"                                     Module="look" />
-    <GameModuleFile Include="$(Game)Look/PlantBox.cs"                                     Module="look" />
     <GameModuleFile Include="$(Game)Look/TreeLevels.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/TrueCrowns.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/UnderfootBare.cs"                                Module="look" />
@@ -2236,7 +2236,6 @@
     <GameModuleFile Include="$(Game)Play/SailorIntent.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/SailorStates.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/SailorSums.cs"                                   Module="player" />
-    <GameModuleFile Include="$(Game)Play/ViewTilt.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/SandHandLaid.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/ScriptedIntent.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/ShaderForm.cs"                                   Module="player" />
@@ -2253,6 +2252,7 @@
     <GameModuleFile Include="$(Game)Play/TrailedLinePlan.cs"                              Module="player" />
     <GameModuleFile Include="$(Game)Play/TwoHandsOn.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                    Module="player" />
+    <GameModuleFile Include="$(Game)Play/ViewTilt.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/Voyage.cs"                                       Module="player" />
     <GameModuleFile Include="$(Game)Play/WarmPace.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Asks/Drawn/HoardPlaces.cs"                            Module="trade" />
