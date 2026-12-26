@@ -397,6 +397,17 @@ test('the own-raft check holds both rafts on the two machines against each other
   ]);
 });
 
+test("a joiner's first report, from before its clock is set to the host's, is not held against the host; the same gap later in the run still is", () => {
+  const row = (who, own, clock, x) => `t=${own.toFixed(1)} ${who} listening=True clients=2 clock=${clock.toFixed(2)} world=${clock.toFixed(2)} hour=1 times=1.0 | Log raft at (${x.toFixed(2)},0.00,2.00) water=0.00 heading=10 rudder=0 roll=0.0 blade=0.0 pennant=0.0/0.0 | wind toward 150.00 at 3.000 breeze none | player 0 at (1.00,1.00,0.00) on Log raft | player 1 at (1.00,1.00,0.00) on Log raft`;
+  const at = (clock) => 1.5 * clock;
+  const host = Array.from({ length: 30 }, (_, k) => row('host', 100 + k, k + 0.1, at(k + 0.1))).join('\n');
+  const joiner = (from) => [[132.9, from, at(from) + 14], ...Array.from({ length: 12 }, (_, k) => [133.9 + k, from + 5.56 + k, at(from + 5.56 + k)])].map((r) => row('client', ...r)).join('\n');
+  const first = reports.agree(host, joiner(0.74));
+  assert.ok(first.ok, first.lines[0]);
+  assert.match(first.lines[0], /1 from before the joiner's clock was set to the host's left out/);
+  assert.equal(reports.agree(host, joiner(8.74)).ok, false);
+});
+
 test('dock: a raft turning back and forth in a frame is a flicker, a still one is not (B246)', () => {
   const line = (clock, who, path, most, turns) => `NET DOCK clock=${clock} ${who} on=Log_raft | raft1 at=(1.00,0.10,2.00) stowed=1 post=-1 resting=0 kinematic=1 remote=1 crew=0 owner=none path=0.000 net=0.000 most=0.000 turns=0 | raft2 at=(10.00,0.10,20.00) stowed=0 post=3 resting=0 kinematic=1 remote=1 crew=0 owner=none path=${path} net=0.010 most=${most} turns=${turns}`;
   const shaking = { host: [line('10.0', 'host', '0.010', '0.001', '0'), line('10.5', 'host', '0.010', '0.001', '0')].join('\n'), client: [line('10.0', 'joiner1', '4.000', '0.400', '20'), line('10.5', 'joiner1', '4.000', '0.400', '20')].join('\n') };
