@@ -185,6 +185,8 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   with speed and in a chop. The square lets it fade evenly and `WakeFoam.hlsl` reads what is left as an age: milk and bubbles, torn patches, last strands, then only a smoother lane. It has its own small
   bubbles (cells of 3 to 25 cm); it no longer asks for the lace's holes (`foams`), whose cells of metres were a net over the wake. `WakeWhiteLasts` and `WakeSlickLasts` say how long each stays.
   `node tools/sea-bench/wake-views.mjs <folder>` draws it, `wake-film.mjs` moves it.
+  **The surf past the beach's own lace (#475)** is `SurfFoam.hlsl`: how thick it lies read as an age, torn patches and strands along the shore, carried up and back with the run. It asks for no holes of the lace either;
+  `foams` is left for the whales, the whirlpools and the sea without `-foam-torn`. `node tools/sea-bench/foam-views.mjs <folder>` draws the surf, the great wave and the whitecaps from high up, and films them with `--film`.
   Its ripples all run at 1 m/s; the sums for a real wake (a V as wide at every speed, waves across the track) are in
   `WakeWaves` (#1605), for the shader to take in #1606.
 - `WindLines`: pale lines in the air round the view that ride the wind, more
@@ -967,8 +969,8 @@ height and its water's motion at a place and a moment of the world's clock, and 
 adds every source's to each sample, so every hull floats on it. A source that is over leaves
 (`SeaHeightSources.DropOver`); one drawn as a ring hands the sea's shader its ring (`SeaHeightSources.Draw`,
 `Scripts/Sea/Shaders/SeaRingWaves.hlsl`, at most 4, the height and the normal's tilt added in `Sea.shader`'s `Vert`; with none
-it returns at once; its depth, a rogue's sector and the white along a rogue's crests too, the white lowering the
-foam's Jacobian). The first is a meteor's ring wave, the second a charm's rogue wave (X23,
+it returns at once; its depth and a rogue's sector too; the white of a rogue, and of the water it sends ashore, is worked out at every dot by
+`SeaRingFoam.hlsl` (#475): at the mesh's corners its triangles stretched it into small squares). The first is a meteor's ring wave, the second a charm's rogue wave (X23,
 `../Assets/Boat/Scripts/Meteor/CLAUDE.md`); whoever adds sources calls `DropOver` and `Draw` each frame. Where
 sources meet their heights add. A source says how steep it stands and what steepness it breaks over:
 `SeaHeightSources.BreakingAt` adds their steepness and breaks past the least of theirs, and the sea adds that to its
