@@ -199,7 +199,12 @@ public static class SeaInputs
         Vector4[] farA = new Vector4[FarWaves.PickMost], farB = new Vector4[FarWaves.PickMost];
         int count = FarWaves.Pick(a, b, w.drawn, (int)Number("detail", 1f), picked);
         FarWaves.Packed(a, b, picked, count, farA, farB);
-        if (SeaFromHigh.Drawn(Number("blue", 0f), Number("eye", 1.7f))) count = SeaFromHigh.Crossed(weather.windToward, w.SignificantHeight, Number("world", 0f), ox, oz, farA, farB, count);
+        if (SeaFromHigh.Drawn(Number("blue", 0f), Number("eye", 1.7f)))
+        {
+            var crossing = new SeaFromHigh.Crossing();
+            crossing.Follow(weather.windToward, w.SignificantHeight, 0f);
+            count = crossing.Into(w.SignificantHeight, Number("world", 0f), ox, oz, farA, farB, count);
+        }
         Global("_SeaFromHigh", SeaFromHigh.Packed(Number("blue", 0f), Number("eye", 1.7f)));
         Global("_SeaFarA", farA);
         Global("_SeaFarB", farB);
@@ -335,7 +340,7 @@ public static class SeaInputs
         Global("_BenchCraftPose", side.x, side.y, side.z, up.x, up.y, up.z, fore.x, fore.y, fore.z, at.x, middle, at.y);
         Global("_BenchHull", wide, far, Number("craft-taper", 0f), 0f);
         Global("_BenchBoat", at.x, at.y, ahead.x, ahead.y);
-        Global("_BenchBoatWay", speed * WakeStep, Mathf.Max(Mathf.Clamp01((speed - 2.5f) / 5f) * 0.9f, Mathf.Clamp01((speed - 0.3f) / 1.5f) * 0.4f), steps, Number("oar", 0f));
+        Global("_BenchBoatWay", speed * WakeStep, WakeChurn.Of(speed, waves.SignificantHeight), steps, Number("oar", 0f));
         return !aboard ? 0f : given.ContainsKey("craft-half") ? middle + side.y * p[0] + fore.y * p[1] + (up.y - 1f) * Number("eye", 0f) : middle;
     }
 

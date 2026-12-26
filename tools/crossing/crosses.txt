@@ -1373,6 +1373,7 @@ Sea/SwellBend.cs
 Sea/UnderSurge.cs
 Sea/UnderTeal.cs
 Sea/UnderwaterClear.cs
+Sea/WakeChurn.cs
 Sea/WaterlinePlan.cs
 Sea/WaveBank.cs
 Sea/WindLinesFlight.cs
