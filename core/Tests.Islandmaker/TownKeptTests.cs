@@ -55,6 +55,25 @@ public class TownKeptTests
     }
 
     [Test]
+    public void ACottageAskedForByManyAtOnceHasItsMatsLaidOnceAndBeforeAnybodyDrawsIt()
+    {
+        var plan = PlaceList.Find("chalk-hamlet").Plan;
+        var homes = plan.buildings.Where(b => b.kit != null && b.household.lived).ToList();
+        int laid = 0;
+        for (int round = 1; round <= 40; round++)
+            foreach (var b in homes)
+            {
+                var elsewhere = new SettlementBuilding(b.at + new Vector2(1000f * round, 0f), b.front, b.wide, b.deep, b.floor, b.eaves, b.rise, b.wall, b.roof, b.lean, b.chimney, b.seed, b.household, b.walling, b.kit);
+                var drawn = new int[8];
+                System.Threading.Tasks.Parallel.For(0, drawn.Length, k => drawn[k] = plan.Make(elsewhere).within.Count(s => s.look != null));
+                var kept = plan.Make(elsewhere);
+                laid += kept.rests.Count(r => r.piece == HouseMats.Mat);
+                CollectionAssert.AreEqual(Enumerable.Repeat(kept.within.Count, drawn.Length), drawn, b.household.name);
+            }
+        Assert.Greater(laid, 0, "somebody of the hamlet sleeps on a mat");
+    }
+
+    [Test]
     public void AShapeIsPackedAndReadAgainToTheMillimetre()
     {
         var r = new KitRecipe("plain", "a post and a roof", BuildingRole.Street, true, 3f, 3f, 1);

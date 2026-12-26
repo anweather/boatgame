@@ -64,8 +64,11 @@ public abstract class HomesHand
     protected static PlaceKit Kept(string[] kinds, Func<SettlementBuilding, Func<Vector2, float>, KitRecipe> make) => new(kinds, (h, below) =>
     {
         var r = make(h, below);
-        lock (r.glows) Dark(r);
-        if (h.household.lived) HouseMats.Lay(r, h.household.people, () => make(h, below));
+        lock (r.glows)
+        {
+            Dark(r);
+            if (h.household.lived) HouseMats.Lay(r, h.household.people, () => make(h, below));
+        }
         return r;
     }, b => $"{b.household.name}: {b.household.use}", b => new[] { b.household.use, b.wall });
 
