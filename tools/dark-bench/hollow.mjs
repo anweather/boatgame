@@ -1,4 +1,4 @@
-// The city in the cave as the game would draw it (-hollow), without Unity: from its kept file, the meshes the game shows from an eye (core/Islands `hollow-pictured`), its rock by BrokenCliff.shader, its houses, lamps and people by Kit.shader, its lake by StillWater.shader over the hall drawn once more under it, its beam by DarkBeam.shader, all as they stand with DARK_PLACES, the picture by the game's tone curve with its eye opened as far as the game opens it. Usage: node tools/dark-bench/hollow.mjs <hollow.town> <folder> [--only 1,4] [--size 1280x720] [--opens 3] [--views tools/hollow-page/views.json] [--count [--shaders <another checkout's root>]]: draws nothing and says what a dot costs, by the branches truly taken (counted.mjs)
+// The city in the cave as the game would draw it (-hollow), without Unity: from its kept file, the meshes the game shows from an eye (core/Islands `hollow-pictured`), its rock by BrokenCliff.shader, its houses, lamps and people by Kit.shader, its lake by StillWater.shader over the hall drawn once more under it, its beam by DarkBeam.shader, all as they stand with DARK_PLACES, the picture by the game's tone curve with its eye opened as far as the game opens it. Usage: node tools/dark-bench/hollow.mjs <hollow.town> <folder> [--only 1,4] [--size 1280x720] [--opens 3] [--views tools/hollow-page/views.json] [--count [--shaders <another checkout's root>]]: draws nothing and says what a dot costs, by the branches truly taken (counted.mjs); --shallow leaves the paving's joints without their depth (_ROCK_PAVED_DEEP)
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +11,7 @@ import { count } from './counted.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat'), other = process.argv.indexOf('--shaders'), scripts = join(other > 0 ? resolve(process.argv[other + 1]) : root, 'unity/Assets/Boat/Scripts'), counts = process.argv.includes('--count'), build = join(here, 'build'), out = join(build, `spv-hollow${counts ? '-counted' : ''}${other > 0 ? '-other' : ''}`);
 export const dark = [join(here, 'include'), join(here, '../ashore-bench/include'), join(here, '../sky-bench/include'), join(scripts, 'Air/Shaders')];
 export const cityPasses = [
-  ['rock', 'Land/Shaders/BrokenCliff.shader', ['DARK_PLACES', '_ROCK_PAVED'], dark], ['lake', 'Air/Shaders/StillWater.shader', [], dark], ['beam', 'Air/Shaders/DarkBeam.shader', [], dark],
+  ['rock', 'Land/Shaders/BrokenCliff.shader', ['DARK_PLACES', '_ROCK_PAVED', ...(process.argv.includes('--shallow') ? [] : ['_ROCK_PAVED_DEEP'])], dark], ['lake', 'Air/Shaders/StillWater.shader', [], dark], ['beam', 'Air/Shaders/DarkBeam.shader', [], dark],
   ['kit', 'Materials/Shaders/Kit.shader', ['DARK_PLACES', '_LIGHT_LAYERS'], [join(here, '../kit-bench/include'), join(here, '../sky-bench/include')]],
   ['shadow', 'Materials/Shaders/Kit.shader', [], [join(here, '../kit-bench/include'), join(here, '../sky-bench/include')], 1],
 ];
@@ -172,7 +172,7 @@ export function draw(file, folder, lines, [width, height], given, black, low = f
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2).filter((a, i, all) => a !== '--count' && a !== '--shaders' && all[i - 1] !== '--shaders'), value = (name, usual) => { const i = args.indexOf(`--${name}`); return i < 0 ? usual : args.splice(i, 2)[1]; };
+  const args = process.argv.slice(2).filter((a, i, all) => a !== '--count' && a !== '--shallow' && a !== '--shaders' && all[i - 1] !== '--shaders'), value = (name, usual) => { const i = args.indexOf(`--${name}`); return i < 0 ? usual : args.splice(i, 2)[1]; };
   const only = value('only')?.split(','), size = value('size', '960x540').split('x').map(Number), opens = value('opens'), black = value('blackness'), low = value('detail') === '0', views = value('views', join(here, 'hollow-views.json')), [file, folder] = args;
   if (!file || (!folder && !counts)) {
     console.error('usage: node tools/dark-bench/hollow.mjs <hollow.town> <folder> [--only 1,4] [--size 1280x720] [--opens 3] [--detail 0] [--views file]');

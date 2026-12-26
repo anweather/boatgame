@@ -98,6 +98,7 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_GORGE _ROCK_PEAK _ROCK_STEM _ROCK_POOLS
             #pragma multi_compile_fragment _ _ROCK_PLAIN
             #pragma shader_feature_local _ROCK_PAVED
+            #pragma shader_feature_local_fragment _ROCK_PAVED_DEEP
             #ifdef _ROCK_PAVED
             #include "PavedRock.hlsl"
             #endif
@@ -198,8 +199,11 @@ Shader "Boat/Broken Cliff"
                 #elif defined(_ROCK_PAVED)
                 BrokenRock rock = (BrokenRock)0;
                 float laid = 0.0;
-                float2 slope = PavedSlope(at, input.edge);
-                [branch] if (input.edge > PavedTo) rock = PavedRockOf(StoneHere(), at, n, lies, footprint, input.edge, slope, laid);
+                float2 slope = PavedSlope(at, input.edge), run = 0.0;
+                #ifdef _ROCK_PAVED_DEEP
+                run = PavedRun(p, n);
+                #endif
+                [branch] if (input.edge > PavedTo) rock = PavedRockOf(StoneHere(), at, n, lies, footprint, input.edge, slope, run, laid);
                 [branch] if (laid < 1.0)
                 {
                     BrokenRock bare = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);

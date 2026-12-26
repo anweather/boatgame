@@ -1,6 +1,7 @@
 // The town in the hollow laid whole: its houses on their sites, its stairs, jetty, bridges and quays, the market's edge, the washing pans, the noon line in the floor with the year's days on it, its street lamps, the broken blocks of the old fall, the stones that drip from the roof, the mushroom hall, the Shout, and the green cove outside the water gate.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public static class HollowTown
@@ -68,6 +69,8 @@ public static class HollowTown
         Windows(s);
         s.salt = 9018;
         Gutters(s);
+        s.salt = 9019;
+        Loosened(s);
     }
 
     static void Stairs(HollowShapes s)
@@ -679,6 +682,34 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
                     s.Light(0f, 0.6f, 0.3f, 0.8f, 0.2f);
                     if (k % 3 == 1) s.Hung(HollowThings.Dye(s), new Vector3(-0.5f, -0.05f, 0.5f), new Vector3(0.45f, -0.05f, 0.5f), 1.1f, 0.03f, 0f);
                 });
+            }
+        }
+    }
+
+    public static readonly (string way, float side)[] Loosens = { ("the first street", 1f), ("white lane", -1f), ("the school lane", 1f) };
+
+    public static void Loosened(HollowShapes s)
+    {
+        foreach (var (name, side) in Loosens)
+        {
+            var w = HollowPlan.Way(name);
+            for (int k = 0; k + 1 < w.at.Length; k++)
+            {
+                Vector3 a = w.at[k], b = w.at[k + 1], d = b - a;
+                float long_ = d.magnitude;
+                if (Mathf.Abs(d.y) / long_ > 0.05f) continue;
+                d /= long_;
+                for (float along = s.Any(0.2f, 1.2f); along < long_; along += s.Any(0.35f, 1.9f))
+                {
+                    float off = w.wide * 0.5f + s.Any(0.02f, 0.62f), big = Mathf.Lerp(0.04f, 0.13f, Mathf.Pow(s.Any(), 1.7f)), turn = s.Any(0f, 360f), lean = s.Any(-9f, 9f);
+                    var p = a + d * along + new Vector3(d.z, 0f, -d.x) * (side * off);
+                    if (HollowSites.All.Any(h => h.kind != "hung" && h.Off(p.x, p.z) < 0.25f) || HollowPlan.Ways.Any(o => Mathf.Abs(o.at[0].y - a.y) < 1f && HollowPlan.Off(o.at, p.x, p.z, out _) < o.wide * 0.5f)) continue;
+                    p.y = Ground(p.x, p.z, a.y + 1f);
+                    if (Mathf.Abs(p.y - a.y) > 0.35f) continue;
+                    s.to.small = true;
+                    s.Stone(s.Pick("rubble", "block", "block"), p, new Vector3(big, big * s.Any(0.45f, 0.7f), big * s.Any(0.65f, 0.95f)), turn, lean, 0.3f, big > 0.08f ? 3 : 2);
+                    s.to.small = false;
+                }
             }
         }
     }

@@ -113,6 +113,25 @@ public class HollowCityTests
     }
 
     [Test]
+    public void TheLooseStonesLieHalfSunkBesideTheStreetAndNoFootKnowsThem()
+    {
+        var solid = HollowTown.solid = new HollowSolid();
+        var s = new HollowShapes { salt = 9019 };
+        HollowTown.Loosened(s);
+        var stones = s.to;
+        TestContext.Out?.WriteLine($"{stones.tris.Count / 3} triangles of loose stones");
+        Assert.That(stones.tris.Count / 3, Is.InRange(3000, 40000));
+        Assert.AreEqual(stones.tris.Count / 3, stones.fine.Count, "small things all: drawn near by only and never stood on");
+        var ways = HollowTown.Loosens.Select(l => HollowPlan.Way(l.way)).ToArray();
+        for (int i = 0; i < stones.at.Count; i += 5)
+        {
+            var p = stones.at[i];
+            Assert.Greater(ways.Min(w => HollowPlan.Off(w.at, p.x, p.z, out _) - w.wide * 0.5f), -0.2f, $"in the way at {p}");
+            Assert.That(p.y - solid.Ground(p.x, p.z, p.y + 0.5f), Is.InRange(-0.25f, 0.16f), $"over the ground at {p}");
+        }
+    }
+
+    [Test]
     public void NoWayOfLookingOutButTheHoleTheGateAndTheWayIn()
     {
         var (at, tris) = (new System.Collections.Generic.List<Vector3>(), new System.Collections.Generic.List<int>());
@@ -233,7 +252,7 @@ public class HollowCityTests
         var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
         while (!Directory.Exists(Path.Combine(d.FullName, "unity", "Assets", "Resources"))) d = d.Parent;
         string assets = Path.Combine(d.FullName, "unity", "Assets"), scripts = Path.Combine(assets, "Boat", "Scripts");
-        foreach (var (kept, shader, word) in new[] { ("Hollow rock", "Land/Shaders/BrokenCliff.shader", "_ROCK_PAVED"), ("Still water", "Air/Shaders/StillWater.shader", ""), ("Dark beam", "Air/Shaders/DarkBeam.shader", "") })
+        foreach (var (kept, shader, word) in new[] { ("Hollow rock", "Land/Shaders/BrokenCliff.shader", "_ROCK_PAVED"), ("Hollow rock", "Land/Shaders/BrokenCliff.shader", "_ROCK_PAVED_DEEP"), ("Still water", "Air/Shaders/StillWater.shader", ""), ("Dark beam", "Air/Shaders/DarkBeam.shader", "") })
         {
             string file = File.ReadAllText(Path.Combine(assets, "Resources", kept + ".mat")), guid = File.ReadLines(Path.Combine(scripts, shader + ".meta")).First(l => l.StartsWith("guid: ")).Substring(6);
             Assert.IsTrue(file.Contains(guid), $"{kept} wears {shader}");
