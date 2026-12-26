@@ -1,11 +1,12 @@
 // What lies on the ground near the eye (#1709, -ground-underfoot, GROUND_UNDERFOOT): the sizes between two centimetres and a metre, from one set of sums (FloorSums, four noises, two of them
 // only where a pixel can show them) that give a height, and out of the height all the rest: which stuff shows (earth in the hollows, litter where it gathers, moss on what is raised, stones
 // through), the turned normal, the shade in the cracks, and where one ground gives over to the next (FloorEdge). What an island's floor is made of comes as numbers (UnderfootFloor.cs); where
-// comes from what the ground already knows: its slope, the crowns' shade, the ways, the shore, the rain. No texture is read, and past FloorTo metres nothing of it is worked out.
+// comes from what the ground already knows: its slope, the crowns' shade, the ways, the shore, the rain. No texture is read, and past FloorTo metres nothing of it is worked out. A layer of
+// strands or leaves too fine for the pixel gives way to its own mean cover and colour (StrandsCover, NeedlesCover: summed over many cells of FloorStrands), as a picture's smaller copies do.
 #ifndef BOAT_UNDERFOOT
 #define BOAT_UNDERFOOT
 
-static const float FloorFrom = 27.0, FloorTo = 42.0;
+static const float FloorFrom = 27.0, FloorTo = 42.0, StrandTells = 0.5, StrandsCover = 0.072, NeedlesCover = 0.057;
 
 struct FloorSums
 {
@@ -78,8 +79,9 @@ float FloorTufts(float2 q, float size, float salt, float share, float pixel)
 float FloorEdge(float2 q, float share, FloorSums s)
 {
     float whole = smoothstep(0.5, 0.57, share + (s.middle.x - 0.5) * 0.25 + (s.clump.x - 0.5) * 0.2 + (s.grit.x - 0.5) * 0.1), thin = saturate(share * 1.5);
-    float tufts = max(FloorTufts(q, 0.19, 0.7, thin, s.pixel), max(FloorTufts(q + 0.37, 0.13, 2.1, thin, s.pixel), FloorTufts(q + 0.71, 0.27, 4.0, thin * thin, s.pixel)));
-    float seen = TroddenSeen(0.2, s.pixel);
+    float seen = TroddenSeen(0.2, s.pixel) * step(0.001, s.fade), tufts = 0.0;
+    [branch] if (seen > 0.0)
+        tufts = max(FloorTufts(q, 0.19, 0.7, thin, s.pixel), max(FloorTufts(q + 0.37, 0.13, 2.1, thin, s.pixel), FloorTufts(q + 0.71, 0.27, 4.0, thin * thin, s.pixel)));
     return lerp(share, max(whole, lerp(thin * thin, tufts * (0.55 + 0.6 * s.grit.x), seen)), s.fade);
 }
 
@@ -176,10 +178,20 @@ FloorHere FloorGrown(float2 q, half3 today, float leafy, FloorSums s, FloorGiven
     [branch] if (turf > 0.02)
     {
         half3 blade = today * half3(1.18, 1.15, 0.95);
+        half3 blades = lerp(blade * 0.955, g.pale * 0.8, 0.112);
         [unroll] for (int k = 0; k < 3; k++)
         {
-            float on = FloorStrands(q + k * 0.137, 0.15 - 0.022 * k, 9.0, 0.4, 0.9 + 1.9 * k, 0.85, s.pixel, tone, lean) * step(0.3, frac(tone * 27.0)) * turf;
-            half3 c = lerp(blade * (0.68 + 0.55 * tone), g.pale * (0.55 + 0.5 * tone), step(0.86, frac(tone * 9.7)) * 0.8);
+            float size = 0.15 - 0.022 * k, one = TroddenSeen(size * StrandTells, s.pixel), on = StrandsCover * 0.85 * turf;
+            half3 c = blades;
+            lean = float2(0.0, 0.0);
+            [branch] if (one > 0.0)
+            {
+                float2 leans;
+                float drawn = FloorStrands(q + k * 0.137, size, 9.0, 0.4, 0.9 + 1.9 * k, 0.85, s.pixel, tone, leans) * step(0.3, frac(tone * 27.0)) * turf;
+                c = lerp(c, lerp(blade * (0.68 + 0.55 * tone), g.pale * (0.55 + 0.5 * tone), step(0.86, frac(tone * 9.7)) * 0.8), one);
+                on = lerp(on, drawn, one);
+                lean = leans * one;
+            }
             here.color = lerp(here.color * (1.0 - 0.12 * on), c, on * 0.85);
             here.lean = lerp(here.lean, lean + s.lean, on);
         }
@@ -191,8 +203,17 @@ FloorHere FloorGrown(float2 q, half3 today, float leafy, FloorSums s, FloorGiven
         here.color = lerp(here.color, duff, saturate(gathers * 1.5));
         [unroll] for (int k = 0; k < 5; k++)
         {
-            float on = FloorStrands(q + k * 0.0713, 0.17 - 0.023 * k, 14.0 - k, 0.34, 0.5 + 1.3 * k, gathers * 0.95, s.pixel, tone, lean) * step(0.35, frac(tone * 27.0));
-            half3 c = lerp(g.litter, g.pale, tone * tone) * (0.6 + 0.11 * k + 0.3 * frac(tone * 5.3));
+            float size = 0.17 - 0.023 * k, one = TroddenSeen(size * StrandTells, s.pixel), on = NeedlesCover * 0.95 * gathers;
+            half3 c = lerp(g.litter, g.pale, 0.34) * (0.75 + 0.11 * k);
+            lean = float2(0.0, 0.0);
+            [branch] if (one > 0.0)
+            {
+                float2 leans;
+                float drawn = FloorStrands(q + k * 0.0713, size, 14.0 - k, 0.34, 0.5 + 1.3 * k, gathers * 0.95, s.pixel, tone, leans) * step(0.35, frac(tone * 27.0));
+                c = lerp(c, lerp(g.litter, g.pale, tone * tone) * (0.6 + 0.11 * k + 0.3 * frac(tone * 5.3)), one);
+                on = lerp(on, drawn, one);
+                lean = leans * one;
+            }
             here.color = lerp(here.color * (1.0 - 0.2 * on), c, on * 0.92);
             here.lean = lerp(here.lean, lean + s.lean * 0.8, on);
         }
@@ -203,11 +224,18 @@ FloorHere FloorGrown(float2 q, half3 today, float leafy, FloorSums s, FloorGiven
         here.color = lerp(here.color, rot, saturate(gathers * 1.6));
         [unroll] for (int k = 0; k < 4; k++)
         {
-            float4 leaf = FloorLeaf(q + k * 0.0917, 0.25 - 0.05 * k, 0.4 + 1.5 * k, gathers * (0.55 + 0.12 * k) * lerp(0.6,
-                1.25, smoothstep(0.3, 0.6, s.broad.x)), (s.clump.x - 0.5) * 2.0, s.pixel, tone, vein);
-            float fresh = frac(tone * 41.0);
-            half3 c = lerp(g.litter * 0.62, lerp(g.litter, g.pale, frac(tone * 19.0)), saturate(0.25 + 0.25 * k)) * (0.68 + 0.5 * tone);
-            c = lerp(c, g.green * 1.2, step(0.93, fresh)) * (1.0 - 0.25 * vein) * (0.88 + 0.24 * s.clump.x);
+            float size = 0.25 - 0.05 * k, one = TroddenSeen(size, s.pixel), many = gathers * (0.55 + 0.12 * k) * lerp(0.6, 1.25, smoothstep(0.3, 0.6, s.broad.x)), blurred = s.pixel / size;
+            float4 leaf = float4(min(0.172 + 0.1 * blurred, 0.33), lerp(0.076, 0.12, saturate(blurred)), 0.0, 0.0) * saturate(many);
+            half3 c = lerp(lerp(g.litter * 0.62, 0.5 * (g.litter + g.pale), saturate(0.25 + 0.25 * k)) * 0.93, g.green * 1.2, 0.07);
+            [branch] if (one > 0.0)
+            {
+                float4 drawn = FloorLeaf(q + k * 0.0917, size, 0.4 + 1.5 * k, many, (s.clump.x - 0.5) * 2.0, s.pixel, tone, vein);
+                half3 its = lerp(g.litter * 0.62, lerp(g.litter, g.pale, frac(tone * 19.0)), saturate(0.25 + 0.25 * k)) * (0.68 + 0.5 * tone);
+                its = lerp(its, g.green * 1.2, step(0.93, frac(tone * 41.0))) * (1.0 - 0.25 * vein);
+                c = lerp(c, its, one);
+                leaf = lerp(leaf, drawn, one);
+            }
+            c *= 0.88 + 0.24 * s.clump.x;
             here.color *= 1.0 - 0.5 * leaf.y;
             here.color = lerp(here.color, c, leaf.x);
             here.lean = lerp(here.lean, leaf.zw + s.lean * 0.35, leaf.x);

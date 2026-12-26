@@ -45,17 +45,26 @@ float2 TroddenTurned(float2 p, float2 way)
 
 float4 TroddenPebbles(float2 q, float size, float salt, float share, float pixel, out float tint)
 {
-    float2 p = TroddenTurned(q, float2(0.8, 0.6)) / size + salt, cell = floor(p);
-    float roll = TroddenHash(cell + 3.7);
-    tint = TroddenHash(cell + 9.1);
-    float big = 0.17 + 0.27 * tint * tint;
-    float2 off = frac(p) - 0.5 - (float2(TroddenHash(cell + 1.3), TroddenHash(cell + 5.9)) - 0.5) * (1.0 - 2.0 * big);
-    float2 way = normalize(float2(TroddenHash(cell + 2.1), TroddenHash(cell + 7.7)) - 0.5 + 1e-3);
-    float2 on = TroddenTurned(off, way) * float2(1.0, 1.25 + 0.6 * TroddenHash(cell + 6.6)) / big;
-    float around = atan2(on.y, on.x), r = length(on) * (1.0 + 0.12 * sin(around * 3.0 + 6.0 * tint) + 0.07 * sin(around * 5.0 + 9.0 * roll));
-    float soft = max(pixel / (size * big), 0.06), seen = TroddenSeen(size * big * 2.0, pixel) * step(roll, share);
-    float cover = (1.0 - smoothstep(1.0 - soft, 1.0 + soft, r)) * seen, shade = (1.0 - smoothstep(0.9, 1.55, r)) * seen;
-    return float4(cover, shade, TroddenTurned(off / big * min(r, 1.0) * cover, float2(0.8, -0.6)));
+    float4 here = float4(0.0, 0.0, 0.0, 0.0);
+    tint = 0.5;
+    [branch] if (share > 0.0 && TroddenSeen(size * 0.88, pixel) > 0.0)
+    {
+        float2 p = TroddenTurned(q, float2(0.8, 0.6)) / size + salt, cell = floor(p);
+        float roll = TroddenHash(cell + 3.7);
+        tint = TroddenHash(cell + 9.1);
+        float big = 0.17 + 0.27 * tint * tint, seen = TroddenSeen(size * big * 2.0, pixel) * step(roll, share);
+        [branch] if (seen > 0.0)
+        {
+            float2 off = frac(p) - 0.5 - (float2(TroddenHash(cell + 1.3), TroddenHash(cell + 5.9)) - 0.5) * (1.0 - 2.0 * big);
+            float2 way = normalize(float2(TroddenHash(cell + 2.1), TroddenHash(cell + 7.7)) - 0.5 + 1e-3);
+            float2 on = TroddenTurned(off, way) * float2(1.0, 1.25 + 0.6 * TroddenHash(cell + 6.6)) / big;
+            float around = atan2(on.y, on.x), r = length(on) * (1.0 + 0.12 * sin(around * 3.0 + 6.0 * tint) + 0.07 * sin(around * 5.0 + 9.0 * roll));
+            float soft = max(pixel / (size * big), 0.06);
+            float cover = (1.0 - smoothstep(1.0 - soft, 1.0 + soft, r)) * seen, shade = (1.0 - smoothstep(0.9, 1.55, r)) * seen;
+            here = float4(cover, shade, TroddenTurned(off / big * min(r, 1.0) * cover, float2(0.8, -0.6)));
+        }
+    }
+    return here;
 }
 
 float TroddenStrand(float2 q, float size, float thin, float salt, float share, float pixel, out float kind)
