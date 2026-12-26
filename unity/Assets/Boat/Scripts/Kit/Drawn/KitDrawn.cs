@@ -11,7 +11,7 @@ public static class KitDrawn
     {
         foreach (var group in KitTogether.Of(System.Linq.Enumerable.Select(skins, HomeGrain.Laid), RainyTowns.On))
             if (group.skins.Count == 1 || Coloured(group.key) is not { } look) foreach (var k in group.skins) Skin(root, name, k, solid);
-            else Together(root, name, group, look, solid);
+            else Together(root, name, group.skins, look, Material, solid);
     }
 
     static readonly Dictionary<KitTogether.Key, ColourTable> tables = new();
@@ -27,10 +27,10 @@ public static class KitDrawn
         return tables[key] = table;
     }
 
-    static MeshRenderer Together(Transform root, string name, KitTogether.Group group, ColourTable table, bool solid)
+    internal static MeshRenderer Together(Transform root, string name, List<KitMesh.Skin> skins, ColourTable table, System.Func<string, Material> tinted, bool solid)
     {
         int count = 0, indices = 0;
-        foreach (var k in group.skins)
+        foreach (var k in skins)
         {
             count += k.vertices.Count;
             indices += k.triangles.Count;
@@ -39,16 +39,16 @@ public static class KitDrawn
         var normals = new List<Vector3>(count);
         var uvs = new List<Vector2>(count);
         var triangles = new List<int>(indices);
-        foreach (var k in group.skins)
+        foreach (var k in skins)
         {
             int first = vertices.Count;
-            var at = table.At(KitMesh.Outdoors(k.look), Material(k.look));
+            var at = table.At(KitMesh.Outdoors(k.look), tinted(k.look));
             vertices.AddRange(k.vertices);
             normals.AddRange(k.normals);
             for (int i = 0; i < k.vertices.Count; i++) uvs.Add(at);
             foreach (int t in k.triangles) triangles.Add(first + t);
         }
-        var go = new GameObject($"{group.Look} and {group.skins.Count - 1} more");
+        var go = new GameObject($"{skins[0].look} and {skins.Count - 1} more");
         go.transform.SetParent(root, false);
         var m = new Mesh { name = name + ", " + go.name, indexFormat = count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
         m.SetVertices(vertices);
@@ -59,7 +59,7 @@ public static class KitDrawn
         go.AddComponent<MeshFilter>().sharedMesh = m;
         var drawn = go.AddComponent<MeshRenderer>();
         drawn.sharedMaterial = table.look;
-        Layered(drawn, group.Look);
+        Layered(drawn, skins[0].look);
         if (solid) go.AddComponent<MeshCollider>().sharedMesh = m;
         return drawn;
     }

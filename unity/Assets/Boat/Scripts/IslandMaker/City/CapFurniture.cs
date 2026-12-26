@@ -72,7 +72,7 @@ public static class CapFurniture
         KitBuildings.Slab(r, KitPart.Footing, Tuff, new Vector3(0.2f, 0f, 0.3f), new Vector3(0.5f, 0.8f, 0.9f));
         KitBuildings.Slab(r, KitPart.Footing, Tuff, new Vector3(1.5f, 0f, 0.3f), new Vector3(1.8f, 0.8f, 0.9f));
         KitParts.Plank(r, Shelf, new Vector3(0.1f, 0.8f, 0.2f), new Vector3(1.9f, 0.86f, 1f));
-        KitParts.Tower(r, Flesh, Flesh, new Vector3(1f, 0f, 1.4f), 0.14f, 0.14f, 2.6f, TowerHead.Dome, 0.5f, 13f);
+        KitParts.Tower(r, Flesh, SkinOf(r), new Vector3(1f, 0f, 1.4f), 0.14f, 0.14f, 2.6f, TowerHead.Dome, 0.5f, 13f);
     }
 
     internal static void GlowPost(KitRecipe r)

@@ -68,5 +68,29 @@ public static class KitTogether
         return groups;
     }
 
+    public static string SharedAs(string look)
+    {
+        string bare = KitMesh.Outdoors(look);
+        return CityLooks.Of(KitMesh.Unworn(bare))?.DrawnWith is { } with ? with + look.Substring(bare.Length) : look;
+    }
+
+    public static List<List<KitMesh.Skin>> Shared(IEnumerable<KitMesh.Skin> skins)
+    {
+        var groups = new List<List<KitMesh.Skin>>();
+        var by = new Dictionary<string, List<KitMesh.Skin>>();
+        foreach (var k in skins)
+        {
+            if (k.vertices.Count == 0) continue;
+            string shared = SharedAs(k.look);
+            if (!KitEven.Is(k) || !by.TryGetValue(shared, out var group))
+            {
+                groups.Add(group = new List<KitMesh.Skin>());
+                if (KitEven.Is(k)) by[shared] = group;
+            }
+            group.Add(k);
+        }
+        return groups;
+    }
+
     public static string DrawnIn(string look) => look.EndsWith(KitMesh.Indoors) ? KitMesh.IndoorLook(look, 0f) : look;
 }
