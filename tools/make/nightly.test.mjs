@@ -56,7 +56,7 @@ test('two nights running: three answers in the summary, the flake kept, the red 
   commit('the walk broken');
   const parts = ['--only', 'build,guards,net'];
   const first = run('--night', '2026-12-23', ...parts);
-  assert.match(first.line, /^- 2026-12-23 at \w{7}, 0 min: 6 passed, 1 failed \(guard walk\), 1 did not run \(net hands: net\.mjs: a hands run needs at least 999 s, not 160\), 1 failed at random, passed when run again \(guard hands\);/);
+  assert.match(first.line, /^- 2026-12-23 at \w{7}, 0 min: 6 passed, 1 failed \(guard walk\), 2 did not run \(net hands: net\.mjs: a hands run needs at least 999 s, not 160; net hands-everything-new: net\.mjs: a hands run needs at least 999 s, not 160\), 1 failed at random, passed when run again \(guard hands\);/);
   assert.match(first.said, /two players, hands: did not run: net\.mjs/);
   assert.match(readFileSync(path.join(home, 'flakes.txt'), 'utf8'), /^2026-12-23 \| guard hands \| \w{10} \| first 1 \| again 1\n$/);
   const at = (what) => first.ran.findIndex((l) => l.startsWith(what));
@@ -65,7 +65,7 @@ test('two nights running: three answers in the summary, the flake kept, the red 
   assert.match(first.ran.find((l) => /^guards\.mjs .*again/.test(l)), / walk hands$/);
   assert.ok(existsSync(path.join(home, '2026-12-23', 'index.html')));
   const second = run('--night', '2026-12-24', ...parts);
-  assert.match(second.line, /0 failed, 1 did not run \(.*, 2 nights running\), .*1 known already, not counted again \(guard walk, red since 2026-12-23\)/);
+  assert.match(second.line, /0 failed, 2 did not run \(.*, 2 nights running\), .*1 known already, not counted again \(guard walk, red since 2026-12-23\)/);
   assert.equal(existsSync(path.join(home, 'graphics.lock')), false);
 }));
 

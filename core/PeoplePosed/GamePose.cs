@@ -85,6 +85,8 @@ public sealed class GamePose
         }
     }
 
+    public float PalmAdds(int side, float round) => FingerSums.Adds(hands[side], FingerSums.Close(hands[side], round));
+
     public float PalmOff(int side) => held[side] is { } h ? (pose.at[PersonBones.Hand(side)] + pose.whole[PersonBones.Hand(side)] * FingerSums.Close(hands[side], h.round).centre - h.at).magnitude : 0f;
 
     public string Measured()

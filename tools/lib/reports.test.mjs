@@ -829,6 +829,7 @@ test("the hands run fails a friend's hands off their grip, a hold never worked, 
   const fails = (logs) => reports.hands(logs, reports.handsRun).some(reports.failing);
   assert.deepEqual(reports.handsRun.holds, shown);
   assert.equal(fails(make()), false, reports.hands(make(), reports.handsRun).join(' | '));
+  assert.ok(reports.hands(make(), reports.handsRun, 'everything new').every((l) => l.startsWith('hands, everything new: ')), 'each line says which game it is of');
   assert.equal(fails(make((who, held) => (who === 'host' && held === 'oar+oar' ? 1.0 : 0.03))), true, "the host sees the friend's hands a metre off the oars");
   assert.equal(fails(make((who, held) => (who === 'joiner' && held === 'tiller' ? 0.2 : 0.03))), true, "the joiner's own hands off the tiller");
   assert.equal(fails(make(undefined, 'horn')), true, 'the horn never worked');

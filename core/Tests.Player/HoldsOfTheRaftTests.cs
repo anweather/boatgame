@@ -82,6 +82,30 @@ public class HoldsOfTheRaftTests
         for (int side = 0; side < 2; side++) Assert.Less(ToesPast(g, feet, side), 0.03f, "no foot in the air past the bow");
     }
 
+    static readonly (string name, Grip grip, Vector3 a, Vector3 b, Vector3 from)[] Lines =
+    {
+        ("the sheet hauled in", Grip.Sheet, new(0.6f, 0.02f, -1f), new(0.926f, 0.134f, -0.24f), new(0.9f, Floor, -0.4f)),
+        ("the anchor's line", Grip.Anchor, new(0f, 0.35f, 1.8f), new(0.03f, -0.55f, 1.83f), new(0.45f, Floor, 1.5f)),
+    };
+
+    [Test]
+    public void TheHandIsOnTheLineItselfAsTheRaftRollsUnderThem([ValueSource(nameof(Grown))] string who, [Values(0, 1)] int which, [Values(-7f, 0f, 7f)] float rolled, [Values(-4f, 0f, 6f)] float pitched)
+    {
+        var (name, grip, a, b, from) = Lines[which];
+        var f = Frames[who];
+        float round = Grasp.Thick(grip), arm = f.ArmLength(0);
+        var (g, feet) = Takes(f, Grips.Nearest(a, b, from + Vector3.up * 0.6f), Vector3.zero, round, from);
+        var tipped = Quaternion.Euler(pitched, 0f, rolled);
+        Vector3 toA = tipped * (a - feet), toB = tipped * (b - feet), shoulder = g.pose.at[PersonBones.UpperArm(0)];
+        for (float worked = 0f; worked < Grips.Stroke; worked += 0.05f)
+        {
+            var at = Grips.HandOf(Grips.Of(grip), toA, toB, shoulder, worked, BodyPose.GripReach(arm, g.PalmAdds(0, round)), BodyPose.ShoulderGives);
+            Assert.Less((Grips.Nearest(toA, toB, at) - at).magnitude, 0.01f, $"{name}: on the line, not beside it");
+            g.Holds(0, at, toB - toA, round);
+            Assert.Less(g.PalmOff(0), BodyPose.ShoulderGives + 0.02f, $"{name}: what the arm lacks, the shoulder gives");
+        }
+    }
+
     [Test]
     public void TheyKeepItAsTheyLookAbout([ValueSource(nameof(Grown))] string who, [Values(-90f, -45f, 45f, 90f)] float yaw)
     {

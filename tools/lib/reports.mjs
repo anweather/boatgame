@@ -921,9 +921,10 @@ export const handsRun = { holds: ['tiller', 'oar+oar', 'sheet', 'halyard', 'anch
 
 export const HostSeesHandsAfter = 2;
 
-export function hands(logs, held = {}) {
+export function hands(logs, held = {}, game = '') {
+  const said = game ? `hands, ${game}:` : 'hands:';
   const rows = [...linesOf(logs.host), ...linesOf(logs.client)].map((l) => /NET HANDS clock=([\d.]+) (host|joiner) has the joiner holding (\S+): its hands (\S+) and (\S+) m from their grips(?:, going (\S+) and (\S+) m a second)?/.exec(l)).filter(Boolean);
-  if (!rows.length) return ['hands: FAIL, no NET HANDS lines'];
+  if (!rows.length) return [`${said} FAIL, no NET HANDS lines`];
   const most = new Map();
   for (const [, clock, who, held, left, right, goL, goR] of rows) {
     const key = `${held}|${who}`;
@@ -939,13 +940,13 @@ export function hands(logs, held = {}) {
   }
   const pictures = linesOf(logs.host).filter((l) => /NET HANDS a picture: /.test(l)).map((l) => /a picture: (\S+)/.exec(l)[1]);
   const off = (m) => held.most !== undefined && m.gap > held.most;
-  const lines = [...most.values()].map((m) => `hands: ${m.held}, ${m.who === 'host' ? "the joiner's body as the host sees it" : "the joiner's own body"}: at most ${f(m.gap, 2)} m from the grip over ${m.n} moments from ${m.who === 'host' ? `${HostSeesHandsAfter} s` : 'a second'} after taking hold (${f(m.first, 2)} m as it took hold and stepped to it)${m.going.length ? `, its hands going ${f(m.going.reduce((a, b) => a + b, 0) / m.going.length, 2)} m a second of real time on average` : ''}${off(m) ? `: FAIL, over ${held.most} m` : ''}`);
+  const lines = [...most.values()].map((m) => `${said} ${m.held}, ${m.who === 'host' ? "the joiner's body as the host sees it" : "the joiner's own body"}: at most ${f(m.gap, 2)} m from the grip over ${m.n} moments from ${m.who === 'host' ? `${HostSeesHandsAfter} s` : 'a second'} after taking hold (${f(m.first, 2)} m as it took hold and stepped to it)${m.going.length ? `, its hands going ${f(m.going.reduce((a, b) => a + b, 0) / m.going.length, 2)} m a second of real time on average` : ''}${off(m) ? `: FAIL, over ${held.most} m` : ''}`);
   for (const h of held.holds ?? []) for (const who of ['host', 'joiner']) {
     const m = most.get(`${h}|${who}`);
-    if (!m || m.n === 0) lines.push(`hands: FAIL, ${h} never held a second on the ${who === 'host' ? "host's copy" : "joiner's own"}`);
+    if (!m || m.n === 0) lines.push(`${said} FAIL, ${h} never held a second on the ${who === 'host' ? "host's copy" : "joiner's own"}`);
   }
-  if (held.done && !linesOf(logs.client).some((l) => l.includes(held.done))) lines.push('hands: FAIL, the joiner never finished its holds (no "lets go: done")');
-  lines.push(`hands: pictures ${pictures.join(', ') || 'none'}`);
+  if (held.done && !linesOf(logs.client).some((l) => l.includes(held.done))) lines.push(`${said} FAIL, the joiner never finished its holds (no "lets go: done")`);
+  lines.push(`${said} pictures ${pictures.join(', ') || 'none'}`);
   const dips = { host: [], joiner: [] };
   for (const l of [...linesOf(logs.host), ...linesOf(logs.client)]) {
     const m = /NET HANDS clock=([\d.]+) (host|joiner) sees the joiner's bucket dip (\d+) times in a second/.exec(l);
@@ -954,7 +955,7 @@ export function hands(logs, held = {}) {
   if (dips.host.length || dips.joiner.length) {
     const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
     const h = mean(dips.host), j = mean(dips.joiner);
-    lines.push(`hands: the bucket bailing dips ${f(j, 2)} times a second on the joiner's own body (${dips.joiner.join(' ')}), ${f(h, 2)} on the body the host sees (${dips.host.join(' ')}): ${Math.abs(h - j) <= 1 && h > 0 ? 'within one' : 'NOT within one, FAIL'}`);
+    lines.push(`${said} the bucket bailing dips ${f(j, 2)} times a second on the joiner's own body (${dips.joiner.join(' ')}), ${f(h, 2)} on the body the host sees (${dips.host.join(' ')}): ${Math.abs(h - j) <= 1 && h > 0 ? 'within one' : 'NOT within one, FAIL'}`);
   }
   return lines;
 }

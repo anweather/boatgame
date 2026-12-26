@@ -34,7 +34,7 @@ public partial class RobotBody
 
     public void GraspsHandle(int hand, Handle h, Vector3 across)
     {
-        holdsAnOar |= h.grip == Grip.Oar;
+        steppedToAGrip |= BodyPose.StandsBackTo(h.grip, h.carried, AsPerson);
         if (!AsPerson) return;
         asked[hand] = Grasp.Bar(h.carried ? across : h.Along, Grasp.Thick(h.grip));
         askedOf[hand] = h;
@@ -195,6 +195,30 @@ public partial class RobotBody
         hand[i].rotation = turn;
         return true;
     }
+
+    public Vector3 HandOn(int i, Handle h, Vector3 shoulder, bool ropeToTheHand)
+    {
+        if (!AsPerson || handShape[i] == null) return h.HandAt(shoulder, ArmLength(i) * 0.95f, false, ropeToTheHand);
+        return h.HandOf(shoulder, BodyPose.GripReach(ArmLength(i), FingerSums.Adds(handShape[i], ShutOn(i, Grasp.Thick(h.grip), false))), BodyPose.ShoulderGives);
+    }
+
+    void ShoulderGives(int i, Vector3 at, Vector3 bend, float side)
+    {
+        if (heldOf[i] == null || heldOf[i].carried || broughtForward[i]) return;
+        var given = Vector3.zero;
+        for (int k = 0; k < 4; k++)
+        {
+            var off = at - GripAt(i);
+            if (off.magnitude < OnTheGrip) return;
+            if (!broughtForward[i]) (shoulderLay[i], broughtForward[i]) = (upperArm[i].localPosition, true);
+            var more = BodyPose.ShoulderGiven(given, off);
+            upperArm[i].position += more - given;
+            given = more;
+            HoldsBar(i, at, bend, side);
+        }
+    }
+
+    const float OnTheGrip = 0.002f;
 
     const float TwistShared = 0.55f, KneeRound = 0.062f, UnderTheKnee = 0.05f;
 

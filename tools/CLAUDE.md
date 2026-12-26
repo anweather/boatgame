@@ -760,7 +760,7 @@ fails with a `FAILED:` line, not a skip (T178, `lib/nightly.mjs`'s `lineFault`; 
 (a builder's work) or skips the night and says so; then resets the clone to the tip, opens its own Editor, builds,
 and runs the guards, the playthrough (`tools/check/playthrough.mjs <folder>`: fifteen stops through the problem areas,
 each filmed from one's own eyes and from beside), the golden views, the quick scripted run twice on its build (B400: any
-line but the slowest frame differing fails the check `tour twice`), every class of the Editor's tests, two players (`make/net.mjs` plain and hands; three at the dock are the `dock` guard),
+line but the slowest frame differing fails the check `tour twice`), every class of the Editor's tests, two players (`make/net.mjs` plain and hands, the hands a second time with everything new, `--game -all-new`; three at the dock are the `dock` guard),
 one round of the frame rate, the core's plain set, the planted faults and the core's long set (#1551), and counts the errors of ours in every log; each step has a deadline, and it closes its
 Editor and every game it started. Then every red check runs once more (below). A report a night in `C:\Users\Andrew\Nightly\<date>\index.html`: what failed
 first, the guards against last night's, each stop's films beside last night's, the golden views that moved, two

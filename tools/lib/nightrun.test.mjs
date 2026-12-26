@@ -32,7 +32,7 @@ test('the dry run prints one summary line with all three answers and says what i
   try {
     const r = spawnSync(process.execPath, [path.join(here, '..', 'make', 'nightly.mjs'), '--dry-run', '--out', out], { encoding: 'utf8', timeout: 60000 });
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /^- 2026-12-23 at abcdef1, 190 min: 11 passed, 1 failed \(guard tied\), 3 did not run \(2 guards \(dock, errors\): cut short at its deadline of 120 min, before it ended; net hands: .*at least 160 s.*, 3 nights running\), 2 failed at random, passed when run again \(core long, guard hands\), 1 known already, not counted again \(guard walk, red since 2026-12-19\);/);
+    assert.match(r.stdout, /^- 2026-12-23 at abcdef1, 190 min: 12 passed, 1 failed \(guard tied\), 3 did not run \(2 guards \(dock, errors\): cut short at its deadline of 120 min, before it ended; net hands: .*at least 160 s.*, 3 nights running\), 2 failed at random, passed when run again \(core long, guard hands\), 1 known already, not counted again \(guard walk, red since 2026-12-19\);/);
     assert.match(r.stdout, /^flakes\.txt: 2026-12-23 \| guard hands \| abcdef1234 \| first 0\.12 m \| again 0\.05 m$/m);
     assert.match(r.stdout, /^an issue it would open: The check "guard hands" fails at random: mend it or delete it by 2027-01-06$/m);
     const page = readFileSync(path.join(out, 'index.html'), 'utf8');
@@ -104,7 +104,7 @@ test('a red whose second run did not run stays red, says so, and is not taken fo
 test('a failed build is red and what needs it did not run; an Editor that does not open leaves its stages not run', async () => {
   await night({ first: { build: { code: 1 }, guards: all }, again: { build: { code: 1 } } }, ({ night: n, line }) => {
     assert.match(line, /1 failed \(build\)/);
-    assert.deepEqual(names(countsOf(n).notRun), ['tour twice', 'golden', 'net plain', 'net hands', 'bench']);
+    assert.deepEqual(names(countsOf(n).notRun), ['tour twice', 'golden', 'net plain', 'net hands', 'net hands-everything-new', 'bench']);
   });
   await night({ editor: 1 }, ({ night: n, ran }) => {
     assert.deepEqual(countsOf(n).red, []);
