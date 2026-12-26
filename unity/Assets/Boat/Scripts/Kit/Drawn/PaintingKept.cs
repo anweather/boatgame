@@ -14,13 +14,15 @@ public static class PaintingKept
 
     sealed class Places
     {
-        public readonly string shipped = Path.Combine(Application.streamingAssetsPath, PaintingFile.FolderName), own = Own();
+        public readonly string shipped = Path.Combine(Application.streamingAssetsPath, PaintingFile.FolderName), own = Beside();
         public int filled = -1;
     }
 
     static readonly Lazy<Places> places = new(() => new Places());
 
-    static string Own()
+    public static string Own => places.Value.own;
+
+    static string Beside()
     {
         if (CommandLine.Has(CacheOff)) return null;
         string beside = Path.GetDirectoryName(Application.dataPath);

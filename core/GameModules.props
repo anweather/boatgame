@@ -531,11 +531,15 @@
     <GameModuleFile Include="$(Game)CityKinds/Faces/NightLook.cs"                         Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/NightRow.cs"                          Module="citykindfaces" />
     <GameModuleFile Include="$(Game)Kit/AboardPaint.cs"                                   Module="kit" />
-    <GameModuleFile Include="$(Game)Kit/AfarHouse.cs"                                     Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/AfarFitted.cs"                                    Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/AfarGleam.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarLight.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarPicture.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/AfarProfile.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarShape.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarSheet.cs"                                     Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/AfarSides.cs"                                     Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/AfarSketch.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarTold.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarView.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarWhole.cs"                                     Module="kit" />
@@ -543,6 +547,7 @@
     <GameModuleFile Include="$(Game)Kit/BuiltParts.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/CarriedParts.cs"                                  Module="kit" />
     <GameModuleFile Include="$(Game)Kit/CityAfar.cs"                                      Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/CityAfarKept.cs"                                  Module="kit" />
     <GameModuleFile Include="$(Game)Kit/CityLooks.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/CloverKnot.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/FlamePaint.cs"                                    Module="kit" />
@@ -557,6 +562,8 @@
     <GameModuleFile Include="$(Game)Kit/IslandSprayPictures.cs"                           Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitAfar.cs"                                       Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitCollapse.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitDoorDark.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitFirstDots.cs"                                  Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitGrain.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitGrown.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitHidden.cs"                                     Module="kit" />
@@ -567,6 +574,7 @@
     <GameModuleFile Include="$(Game)Kit/KitNoise.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitPaintings.cs"                                  Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitParts.cs"                                      Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitPrint.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitRecipe.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitRoomed.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitRows.cs"                                       Module="kit" />

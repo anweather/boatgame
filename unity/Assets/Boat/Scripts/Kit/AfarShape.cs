@@ -8,12 +8,13 @@ public sealed class AfarShape
     public sealed class Chart
     {
         public readonly int wide, high;
-        public readonly bool round;
+        public readonly bool round, dark;
 
-        public Chart(float across, float up, bool round)
+        public Chart(float across, float up, bool round, float dots, bool dark = false)
         {
-            wide = Mathf.Max(1, Mathf.CeilToInt(across * DotsAMetre));
-            high = Mathf.Max(1, Mathf.CeilToInt(up * DotsAMetre));
+            this.dark = dark;
+            wide = Mathf.Max(1, Mathf.CeilToInt(across * dots));
+            high = Mathf.Max(1, Mathf.CeilToInt(up * dots));
             this.round = round;
         }
     }
@@ -49,7 +50,10 @@ public sealed class AfarShape
 
     public readonly List<Face> faces = new();
     public readonly List<Chart> charts = new();
+    readonly float dots;
     int softs;
+
+    public AfarShape(float dots = DotsAMetre) => this.dots = dots;
 
     public int Triangles
     {
@@ -77,9 +81,15 @@ public sealed class AfarShape
         var on = Array.ConvertAll(at, p => new Vector2(Vector3.Dot(p - at[0], along), Vector3.Dot(p - at[0], up)));
         Vector2 lo = on[0], hi = on[0];
         foreach (var p in on) (lo, hi) = (Vector2.Min(lo, p), Vector2.Max(hi, p));
-        var chart = new Chart(hi.x - lo.x, hi.y - lo.y, false);
+        var chart = new Chart(hi.x - lo.x, hi.y - lo.y, false, dots);
         charts.Add(chart);
         Laid(soft, charts.Count - 1, at, Array.ConvertAll(on, p => new Vector2((p.x - lo.x) / Mathf.Max(Flat, hi.x - lo.x) * chart.wide, (p.y - lo.y) / Mathf.Max(Flat, hi.y - lo.y) * chart.high)));
+    }
+
+    public void Dark(params Vector3[] at)
+    {
+        charts.Add(new Chart(0f, 0f, false, dots, true));
+        Laid(Hard, charts.Count - 1, at, Array.ConvertAll(at, _ => Vector2.one * 0.5f));
     }
 
     public void Facing(int soft, Vector3 outward, params Vector3[] at)
@@ -114,7 +124,7 @@ public sealed class AfarShape
             for (int i = 0; i < columns; i++) mean += (at(i, j + 1) - at(i, j)).magnitude / columns;
             up[j + 1] = up[j] + mean;
         }
-        var chart = new Chart(along[columns], up[rows], round);
+        var chart = new Chart(along[columns], up[rows], round, dots);
         charts.Add(chart);
         Vector2 On(int i, int j) => new(along[i] / along[columns] * chart.wide, up[j] / up[rows] * chart.high);
         for (int j = 0; j < rows; j++)
@@ -124,6 +134,15 @@ public sealed class AfarShape
 
     public void Post(Vector3 foot, Vector3 top, float thick, int sides = 3) =>
         Round(sides, 1, (i, j) => (j == 0 ? foot : top) + new Vector3(Mathf.Sin(2f * Mathf.PI * i / sides), 0f, Mathf.Cos(2f * Mathf.PI * i / sides)) * (thick * 0.5f), Soft());
+
+    public void Pole(Vector3 foot, Vector3 top, float thick)
+    {
+        var along = (top - foot).normalized;
+        var side = Vector3.Cross(along, Mathf.Abs(along.y) > 0.7f ? Vector3.right : Vector3.up).normalized;
+        var other = Vector3.Cross(side, along);
+        Vector3 Out(int i) => (side * Mathf.Sin(2f * Mathf.PI * i / 3f) + other * Mathf.Cos(2f * Mathf.PI * i / 3f)) * (thick * 0.5f);
+        Round(3, 1, (i, j) => (j == 0 ? foot : top) + Out(i), Hard);
+    }
 
     public static AfarShape Of(KitMesh mesh)
     {
@@ -151,7 +170,7 @@ public sealed class AfarShape
 
     public AfarShape Moved(Quaternion by, Vector3 to)
     {
-        var moved = new AfarShape { softs = softs };
+        var moved = new AfarShape(dots) { softs = softs };
         foreach (var f in faces) moved.faces.Add(new Face(Array.ConvertAll(f.at, p => to + by * p), f.on, f.soft, f.chart));
         moved.charts.AddRange(charts);
         return moved;

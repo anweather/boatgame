@@ -304,7 +304,7 @@ jump measure; the largest jumps in the people's drifts, 1.2 to 1.35%, are the vi
 not the people), so their proof is the stills and the counts. Off: `SmallLevels.Off` (`-no-small-standins`), turned
 at run time too.
 
-Mended (#1766, 2026-12-26): the village's and the cities' farther levels are painted from the whole houses (`unity/docs/building-kit.md`, "Houses from afar").
+Mended (#1766, 2026-12-26): the village's and the cities' farther levels are painted from the whole houses (`unity/docs/building-kit.md`, "Houses from afar"). Past 600 m a city's building has some 60 triangles in its own outline and one picture a city (#477).
 
 **S7. Towns (when they are laid).** A town laid in the sailing world takes S1 and S2 as they are, from its own
 recipes; nothing new is built for it. Done when its first laying shows a skyline from 5 km with no task of its own.

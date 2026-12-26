@@ -13,6 +13,7 @@ public sealed class CityLaying
     readonly System.Func<Vector2, float> ground;
     readonly Material letters;
     Transform houses, all, solid, signs, street;
+    Material afar;
 
     public string Waterfront { get; private set; } = "";
 
@@ -57,6 +58,7 @@ public sealed class CityLaying
             signs = CityHouses.SignsRoot(root);
             street = CityHouses.Child(root, "Street furniture");
         }, "the houses' roots and the plain houses");
+        jobs.First(CityScene.LayBuildings, () => afar = AfarWorn.On(all, sums.houses.afar.sheet), "the houses' picture from far off");
     }
 
     void Tile(CityHouses.HouseTile t)
@@ -69,7 +71,7 @@ public sealed class CityLaying
         {
             tile = CityHouses.Child(all, "Tile");
             wholeRoot = KitDrawn.Root(tile, CityHouses.WholeLevel);
-            block = CityHouses.One(KitDrawn.Paletted(tile, CityHouses.BlockLevel, t.block));
+            block = CityHouses.One(AfarWorn.Drawn(tile, CityHouses.BlockLevel, t.block.Of(AfarSheet.Look), afar));
             CityHouses.Lods(tile, null, null, block);
         }, "a tile's block shape");
         jobs.Add(0, t.at, CityScene.LayBuildings, () =>

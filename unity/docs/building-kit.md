@@ -369,9 +369,17 @@ light under twelve suns (`AfarTold`, `AfarLight`: the kit shader's own sums; no 
 picture (`AfarSheet`, `KitDrawn.Afar`), `Toned` gives each face a tone of one table (`Tones`), which is also the palette of `KitDrawn.Paletted`.
 
 - **The home village** (`HomeAfar`, from `HomeVillageShapes`): plain and block are one mesh, on one picture. A new kind of house there needs its shape in `HomeAfar`.
-- **A city** (`CityAfar`, from `CityHouses.TilesOf`): plain is the building's large parts, toned; the block the simplest house of its outline (`AfarHouse`).
-- **Prove a change** with `node tools/kit-bench/levels.mjs home|bone <folder>` (its table and sheets), and what it was before with `home-before`, `bone-before`.
-  What was found: `docs/research/looks/far-houses-as-near/README.md`.
+- **A city** (`CityAfar`, all of it worked out on workers in `CityHouses.TilesOf`, #477). To 600 m its buildings' large parts, each face one tone, the round
+  ones' corners shaded as round (`AfarTold.Rounded`). Past 600 m at most 66 triangles a building, whatever its kind, with nothing said in the recipe:
+  - `AfarFitted` makes many pieces (shells of all of it, of one look or of a slice, `AfarProfile`; its own posts and slabs) and takes the few that keep its outline
+    best from all round. Each doorway is a dark plate of its own (`KitDoorDark`, the very squares `CityDoorwaysDark` lays), for a painted one blurs.
+  - `AfarSketch` paints it, `AfarSides` bends each side's facings so that every side as a whole answers the sun as the building does, never far from what stands there.
+  - Houses of one kind, form, size, door and age share shape and picture, each let down to its own foot. One picture a city, one draw a tile (`AfarWorn`).
+  - `CityAfarKept` keeps a city once worked out in `IslandCache/paintings/<the code's print>/cities/` (3 MB for the largest, the last twelve); `-no-island-cache` keeps none.
+- **What a city's whole house is truly drawn as:** its meshes have no texture places, so a mat or a plank is one dot of its picture, about half its colour
+  (`KitFirstDots`, held to the pictures by `tools/kit-bench/first-dots.test.mjs`). Give the near walls their places and that file goes.
+- **Prove a change** with `node tools/kit-bench/levels.mjs home|bone <folder>` (its table and sheets; `bone=all`, `bone=rib house:2` a form, `bone=street` twenty houses at the lines), and what it was before with `home-before`, `bone-before`.
+  What was found: `docs/research/looks/far-houses-as-near/README.md`, `docs/research/looks/far-city-houses/README.md`.
 
 ## Thinned: any recipe made light (plain C# in the core)
 

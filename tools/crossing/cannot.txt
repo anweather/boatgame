@@ -3,6 +3,7 @@ City/Game/HomeVillageShapes.cs is begun on a worker's thread as the game starts 
 IslandMaker/City/Grounds/VillageSeats.cs reads the kit recipes a village is drawn from (KitMesh.Gathered), kept by thread, on which the turner falls over
 Kit/BlockPacked.cs packs a picture for the graphics card a block at a time through Span on workers, and a page packs none
 Kit/PaintingFile.cs reads and writes files, and a page has none of its own
+Kit/CityAfarKept.cs reads and writes files, and a page has none of its own
 Land/Raising/MadeWhole.cs fills an island by its raising steps, which a page does not have
 Land/Raising/RunningSandStepMade.cs a step of raising an island: it reads what the other steps made of it (RocksStep, PlantsStep, the village's huts), none of which the turner takes yet
 LandPlan/HomesPalms.cs lets several workers wait for one that stands the palms, and reads them from files; a page has one thread and no files

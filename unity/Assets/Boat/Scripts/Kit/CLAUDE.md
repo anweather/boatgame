@@ -51,6 +51,7 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
   and after). The kit draws a look by its id; a new look goes into `CityLooks` with its paint and layer. Nothing here
   may name a city, an island or a settlement (the lint's module map and its city-id rule).
 - **Before drawing a barrel, a basket or a net:** `SmallThings` has it; hand it the town's stuff.
+- **From afar (#1766, #477):** `AfarShape`, `KitAfar`, `AfarFitted`, `AfarSketch`, `CityAfar`: the doc's "Houses from afar". `KitDoorDark` is a doorway's dark, for the near city and the far.
 - **Doc:** `../../../../docs/building-kit.md`, "The great cities' buildings and furniture as recipes".
 - **Living leaves (#1122):** `KitLeaves` says which looks are leaves or petals and how much light they let through; `KitDrawn.Material` puts it in the material's `_ClearCoatMask`, which our kit never uses for a clear coat,
   so the kit's materials keep one layout and stay batched.

@@ -20,7 +20,7 @@ public sealed class AfarWhole
         return view;
     }
 
-    public AfarWhole(KitMesh mesh)
+    public AfarWhole(KitMesh mesh, bool placeless = false)
     {
         foreach (var k in mesh.skins)
         {
@@ -34,8 +34,27 @@ public sealed class AfarWhole
             }
             foreach (int i in k.triangles) solid.triangles.Add(first + i);
             for (int i = 0; i < k.triangles.Count; i += 3) solid.owner.Add(skins.Count);
-            skins.Add((k, k.Painted ? KitPaintings.Of(k.look) : null, Linear(KitMesh.ColourOf(KitMesh.Outdoors(k.look))), k.look.EndsWith(KitMesh.Indoors) ? KitMesh.ShadeOf(k.look) : 0f, first));
+            skins.Add((k, k.Painted ? KitPaintings.Of(k.look) : null, placeless ? AfarLight.Times(Linear(KitMesh.ColourOf(KitMesh.Outdoors(k.look))), KitFirstDots.Of(k.look)) : Linear(KitMesh.ColourOf(KitMesh.Outdoors(k.look))), k.look.EndsWith(KitMesh.Indoors) ? KitMesh.ShadeOf(k.look) : 0f, first));
         }
+    }
+
+    public IEnumerable<List<int>> Looks(float least)
+    {
+        var by = new Dictionary<int, (List<int> triangles, float area)>();
+        float all = 0f;
+        for (int t = 0; t < solid.triangles.Count; t += 3)
+        {
+            int k = solid.owner[t / 3];
+            if (skins[k].shade > 0f) continue;
+            var (a, b, c) = solid.Corners(t);
+            float area = Vector3.Cross(b - a, c - a).magnitude;
+            all += area;
+            if (!by.TryGetValue(k, out var of)) of = (new List<int>(), 0f);
+            of.triangles.Add(t);
+            by[k] = (of.triangles, of.area + area);
+        }
+        foreach (var of in by.Values)
+            if (of.area > least * all) yield return of.triangles;
     }
 
     static Vector3 Linear(Color c)

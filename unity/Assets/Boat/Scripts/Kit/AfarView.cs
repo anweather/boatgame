@@ -33,6 +33,8 @@ public sealed class AfarSolid
 
     public (Vector3 a, Vector3 b, Vector3 c) Corners(int t) => (at[triangles[t]], at[triangles[t + 1]], at[triangles[t + 2]]);
 
+    public int Nth(int t) => triangles[t + 1] - triangles[t] - 1;
+
     public Vector2 On(int t, Vector3 shares) => on[triangles[t]] * shares.x + on[triangles[t + 1]] * shares.y + on[triangles[t + 2]] * shares.z;
 }
 
@@ -72,6 +74,8 @@ public sealed class AfarView
     public readonly int[] hit;
     readonly float[] deep;
     readonly int wide, high;
+
+    public int Wide => wide;
     readonly Vector3 right, up, toward, middle;
     readonly float scale;
 
@@ -125,6 +129,40 @@ public sealed class AfarView
             if (flat.twice > Edgewise) Draw(flat, new Vector3(p.z, q.z, r.z), t);
         }
         return this;
+    }
+
+    public void Covers(AfarSolid of, int first, int[] marks, int mark, List<int> into)
+    {
+        for (int t = 0; t < of.triangles.Count; t += 3)
+        {
+            var (a, b, c) = of.Corners(t);
+            Vector3 p = On(a), q = On(b), r = On(c);
+            if ((q.x - p.x) * (r.y - p.y) - (r.x - p.x) * (q.y - p.y) <= Edgewise) continue;
+            int from = Mathf.Max(0, Mathf.CeilToInt(Mathf.Min(p.y, Mathf.Min(q.y, r.y)) - 0.5f)), to = Mathf.Min(high - 1, Mathf.FloorToInt(Mathf.Max(p.y, Mathf.Max(q.y, r.y)) - 0.5f));
+            for (int y = from; y <= to; y++)
+            {
+                var (left, right) = Crossed(p, q, y + 0.5f, Crossed(q, r, y + 0.5f, Crossed(r, p, y + 0.5f, (float.MaxValue, float.MinValue))));
+                int row = first + y * wide;
+                Marked(row + Mathf.Max(0, Mathf.CeilToInt(left - 0.5f)), row + Mathf.Min(wide - 1, Mathf.FloorToInt(right - 0.5f)), marks, mark, into);
+            }
+        }
+    }
+
+    static void Marked(int from, int to, int[] marks, int mark, List<int> into)
+    {
+        for (int dot = from; dot <= to; dot++)
+        {
+            if (marks[dot] == mark) continue;
+            marks[dot] = mark;
+            into.Add(dot);
+        }
+    }
+
+    static (float left, float right) Crossed(Vector3 a, Vector3 b, float y, (float left, float right) so)
+    {
+        if (a.y > y == b.y > y) return so;
+        float x = a.x + (b.x - a.x) * ((y - a.y) / (b.y - a.y));
+        return (Mathf.Min(so.left, x), Mathf.Max(so.right, x));
     }
 
     void Draw(AfarTriangle flat, Vector3 depths, int t)
