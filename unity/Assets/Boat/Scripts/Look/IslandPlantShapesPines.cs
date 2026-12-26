@@ -156,16 +156,21 @@ public static partial class IslandPlantShapes
     static ForestShapes.Shape MossLog(int shape, Level level)
     {
         var b = new PlantBrush(16500 + shape * 61);
-        float lng = shape == 0 ? 2.8f : 1.9f, r = shape == 0 ? 0.3f : 0.36f;
-        Color bark = MossLogBark, moss = MossLogMoss, mossLit = MossLogMossLit;
-        int first = b.shape.verts.Count, sides = By(level, 9, 6, 4), rings = By(level, 5, 3, 2);
+        float lng = shape == 0 ? 2.8f : 1.9f, r = shape == 0 ? 0.3f : 0.36f, bows = shape == 0 ? 0.16f : -0.1f;
+        int sides = By(level, 12, 7, 4), rings = By(level, 12, 5, 2), first = b.shape.verts.Count;
+        var furrows = new float[sides];
+        for (int s = 0; s < sides; s++) furrows[s] = b.U(0.62f, 1.2f);
+        Vector3 Middle(float t) => V(bows * Mathf.Sin(t * Mathf.PI), r * 0.42f, Mathf.Lerp(-lng, lng, t));
         for (int k = 0; k < rings; k++)
             for (int s = 0; s < sides; s++)
             {
                 float t = k / (rings - 1f), a = s * 2f * Mathf.PI / sides;
+                bool broken = k == 0 || k == rings - 1;
                 var n = V(Mathf.Sin(a), Mathf.Cos(a), 0f);
-                float q = r * Mathf.Lerp(1f, 0.72f, t) * b.U(0.92f, 1.08f);
-                b.Corner(V(n.x * q, r * 0.7f + n.y * q, Mathf.Lerp(-lng, lng, t)), n, n.y > 0.25f ? Color.Lerp(moss, mossLit, b.U()) : bark * b.U(0.8f, 1.15f));
+                float q = r * Mathf.Lerp(1f, 0.72f, t) * b.U(0.9f, 1.08f);
+                var at = Middle(t) + n * q + V(0f, 0f, broken ? b.U(-0.55f, 0.55f) * r : 0f);
+                float lies = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.8f, n.y + 1.6f * (b.U() - 0.5f) - (broken ? 0.6f : 0f)));
+                b.Corner(at, n, Color.Lerp(MossLogBark * (furrows[s] * b.U(0.85f, 1.1f)), Color.Lerp(MossLogMoss, MossLogMossLit, b.U() * b.U()), lies));
             }
         for (int k = 0; k + 1 < rings; k++)
             for (int s = 0; s < sides; s++)
@@ -174,11 +179,24 @@ public static partial class IslandPlantShapes
                 b.Tri(a, c, a + sides);
                 b.Tri(c, c + sides, a + sides);
             }
-        b.Fan(V(0f, r * 0.7f, -lng - 0.01f), V(0f, 0f, -1f), r * 0.98f, By(level, 9, 6, 4), MossLogTouchA, MossLogTouchB, 0f, 0f);
-        for (int k = 0; k < By(level, 7, 3, 0); k++)
+        for (int end = 0; end < 2; end++)
         {
-            float z = b.U(-0.8f, 0.7f) * lng, side = k % 2 == 0 ? 1f : -1f;
-            b.Fan(V(side * r * 0.98f, r * b.U(0.6f, 1.05f), z), V(side * 0.35f, 1f, 0f), By(level, 11, 17, 0) * 0.01f, 6, MossLogTouchC, MossLogTouchD, -0.1f, 0f);
+            int rim = first + end * (rings - 1) * sides;
+            float outward = end == 0 ? -1f : 1f;
+            var n = V(0f, 0f, outward);
+            int heart = b.Corner(Middle(end) - n * (0.5f * r), n, MossLogTouchB * 0.35f), wood = b.shape.verts.Count;
+            for (int s = 0; s < sides; s++) b.Corner(b.shape.verts[rim + s], n, Color.Lerp(MossLogTouchA, MossLogTouchB, b.U()) * b.U(0.6f, 0.9f));
+            for (int s = 0; s < sides; s++) b.Tri(heart, wood + s, wood + (s + 1) % sides);
+        }
+        if (level == Level.Whole)
+        {
+            var from = Middle(0.68f) + V(0.12f, 0.5f * r, 0f);
+            b.Tube(new[] { from, from + V(0.1f, 0.2f, 0.09f), from + V(0.17f, 0.34f, 0.2f) }, new[] { 0.09f, 0.065f, 0.035f }, 6, MossLogBark, MossLogTouchB * 0.7f, 0.25f);
+        }
+        for (int k = 0; k < By(level, 9, 4, 0); k++)
+        {
+            float t = (k < 6 ? 0.3f : 0.74f) + b.U(-0.09f, 0.09f), side = k < 6 ? 1f : -1f, up = b.U(-0.1f, 0.55f), q = r * Mathf.Lerp(1f, 0.72f, t) * 0.97f;
+            b.Fan(Middle(t) + V(side * Mathf.Cos(up) * q, Mathf.Sin(up) * q, 0f), V(side * 0.35f, 1f, 0f), b.U(0.06f, 0.13f), 6, MossLogTouchC, MossLogTouchD, -0.1f, 0f);
         }
         return b.Done(0f);
     }

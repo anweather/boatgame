@@ -59,9 +59,9 @@ public static partial class IslandPlantPalette
         LampBell = C(0xE8F6E0), LampThroat = C(0xFFD25A), RedPineTouchA = C(0x8C7A6A), HeatherTouchA = C(0x9AA452),
         BilberryDeep = C(0x4C7A3A), BilberryLit = C(0x9CC45C), BilberryRed = C(0xC8604A), BilberryBerry = C(0x3A3E82),
         CottonGrassLow = C(0x7A8A44), CottonGrassWhite = C(0xFFFEF8), CottonGrassTouchA = C(0xB07A44), MossCushionDeep = C(0x4A6E26),
-        MossCushionLit = C(0xB4D44C), MossCushionTouchA = C(0xC07038), MossLogBark = C(0x6A4A38), MossLogMoss = C(0x6E9430),
-        MossLogMossLit = C(0xBCD854), MossLogTouchA = C(0xD8A868), MossLogTouchB = C(0xA87848), MossLogTouchC = C(0xF4D9A0),
-        MossLogTouchD = C(0xD8743A), GreyStonesLow = C(0x5C5E5E), GreyStonesHigh = C(0xA2A6A2), GreyStonesMoss = C(0x7E9A3C),
+        MossCushionLit = C(0xB4D44C), MossCushionTouchA = C(0xC07038), MossLogBark = C(0x5E4A3C), MossLogMoss = C(0x43562A),
+        MossLogMossLit = C(0x86984A), MossLogTouchA = C(0xD8A868), MossLogTouchB = C(0xA87848), MossLogTouchC = C(0xD9C29A),
+        MossLogTouchD = C(0xA8683E), GreyStonesLow = C(0x5C5E5E), GreyStonesHigh = C(0xA2A6A2), GreyStonesMoss = C(0x7E9A3C),
         GreyStonesTouchA = C(0xD8CFA0), GreyStonesTouchB = C(0xC8C29A);
 
     public static readonly Color
