@@ -40,5 +40,5 @@ differ, 1,209 of 48,818 before. Both tests fail on the old march.
 **What is left.**
 - Light clouds, the eye just under their base ([before](light-under-the-base-before.jpg), [now](light-under-the-base-now.jpg)): thin cloud at the upper right was a solid white block and now has its shape, but
   faint level stripes stand in the edges of the far heaps. They go with 2.5 times the looks (`LooksNearBase`, now 1.2), at 38 % more for the sky there; that is over the 3 % asked, so it is left to be chosen.
-- Light clouds and the reflection still give up some 1 to 3 % of looks, every one past 60 km, where the haze has taken most of a cloud.
+- Light clouds and the reflection still give up as many as 3 % of looks, every one past 60 km, where the haze has taken most of a cloud.
 - Small dark boxes along the tops of the far clouds while the eye flies: in the pictures before and now alike, not looked into here.

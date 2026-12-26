@@ -1108,7 +1108,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     CastShareNow = 0.0;
     CastWholeNow = 0.0;
     float stop = min(end, RoofLeft(o, d));
-    float looked = 0.0, scaleFresh = scale, scaleTired = scale, looksMost = _CloudStepsMost * (SeaOfCloudSeen() ? LooksFromAbove : lerp(1.0, LooksNearBase, smoothstep(LooksRiseFrom, 1.0, camera.y / _CloudBase)));
+    float looksHere = SeaOfCloudSeen() ? LooksFromAbove : lerp(1.0, LooksNearBase, smoothstep(LooksRiseFrom, 1.0, camera.y / _CloudBase));
+    float looked = 0.0, scaleFresh = scale, scaleTired = scale, looksMost = _CloudStepsMost * looksHere;
     [loop] for (int i = 0; i < MarchTurns; i++)
     {
         if (!inFarBand && t > FarBandFrom && end > FarBandFrom)
