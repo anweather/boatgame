@@ -4,6 +4,10 @@ using UnityEngine;
 
 public abstract partial class RaisingStep
 {
+    string drawing;
+
+    public string Drawing => drawing ??= GetType().Name + ".Draw";
+
     public virtual void Begin(Islands islands) { }
     public virtual void End(Islands islands) { }
     public virtual void Raise(RaisedIsland island) { }

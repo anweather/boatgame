@@ -12,7 +12,7 @@ public static class CalmWater
     static double gridFrom = double.NaN;
     static long madeFor = long.MinValue;
     static float keep = 1f;
-    static bool on;
+    static readonly CalmShown shown = new(Samples);
     static Vector2 way = Vector2.right;
     public static float held = -1f;
 
@@ -22,13 +22,13 @@ public static class CalmWater
 
     public static float SlopeVariance(float windSpeed, float rain, float glass) => (0.003f + 0.00512f * windSpeed) * (1f + 0.8f * rain) * Rough(glass);
 
-    public static bool On => on;
+    public static bool On => shown.On;
 
-    public static Vector2 Way => way;
+    public static Vector2 Way => shown.Way;
 
-    public static float GlassHere => on ? At(Since).y : 0f;
+    public static float GlassHere => On ? At(Since).y : 0f;
 
-    public static float GlassAhead(float upwind) => on ? At(Since + upwind / FrontSpeed).y : 0f;
+    public static float GlassAhead(float upwind) => On ? At(Since + upwind / FrontSpeed).y : 0f;
 
     static float Since => double.IsNaN(gridFrom) ? 0f : (float)(GameClock.World - gridFrom);
 
@@ -36,26 +36,30 @@ public static class CalmWater
     {
         float i = Mathf.Clamp(since / Step, 0f, Samples - 1.001f);
         int k = (int)i;
-        return Vector4.Lerp(by[k], by[k + 1], i - k);
+        return Vector4.Lerp(shown.By[k], shown.By[k + 1], i - k);
     }
 
-    public static void Again() => madeFor = long.MinValue;
+    public static void Again()
+    {
+        madeFor = long.MinValue;
+        shown.Forget();
+    }
 
     public static void Publish(Sea sea)
     {
         double now = GameClock.World;
         long slot = (long)System.Math.Floor(now / Step);
         if (slot != madeFor) using (Cost.Of("CalmWater.Make")) Make(sea, slot);
-        Shader.SetGlobalVectorArray(ById, by);
-        Shader.SetGlobalVector(CalmId, new Vector4(Since, 1f / Step, 1f / FrontSpeed, on ? 1f : 0f));
-        Shader.SetGlobalVector(WayId, new Vector4(way.x, way.y, 0f, 0f));
+        shown.Follow(by, slot, way, Application.isPlaying && held < 0f ? GameClock.Step : -1f);
+        Shader.SetGlobalVectorArray(ById, shown.By);
+        Shader.SetGlobalVector(CalmId, new Vector4(Since, 1f / Step, 1f / FrontSpeed, On ? 1f : 0f));
+        Shader.SetGlobalVector(WayId, new Vector4(Way.x, Way.y, 0f, 0f));
     }
 
     static void Make(Sea sea, long slot)
     {
         madeFor = slot;
         gridFrom = slot * (double)Step + Earliest;
-        on = false;
         var sky = theSky.InScene;
         var cam = Camera.main;
         if (held >= 0f && sea != null)
@@ -63,11 +67,14 @@ public static class CalmWater
             if (sea.weather.windToward.sqrMagnitude > 1e-6f) way = sea.weather.windToward.normalized;
             float still = SeaWeather.Table(SeaWeather.Speeds, 0f);
             for (int k = 0; k < Samples; k++) by[k] = new Vector4(still, held, 1f - held, 0f);
-            on = held > 0f;
             return;
         }
         var s = sky != null ? sky.Systems : null;
-        if (sky == null || cam == null || s == null || !sky.driveSea || sky.force != null || double.IsNaN(s.weatherTime)) return;
+        if (sky == null || cam == null || s == null || !sky.driveSea || sky.force != null || double.IsNaN(s.weatherTime))
+        {
+            for (int k = 0; k < Samples; k++) by[k] = new Vector4(Mathf.Max(by[k].x, 1f), 0f, 1f, 0f);
+            return;
+        }
         var eye = World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z));
         var pace = s.pace;
         float now = 1f - Calm.Regional(sky.seed, eye, s.weatherTime, pace, s.hourShift);
@@ -79,7 +86,6 @@ public static class CalmWater
         s.pace = pace;
         if (own.sqrMagnitude > 0.01f) way = own.normalized;
         else if (sea.weather.windToward.sqrMagnitude > 1e-6f) way = sea.weather.windToward.normalized;
-        bool any = false;
         for (int k = 0; k < Samples; k++)
         {
             double t = gridFrom + k * (double)Step;
@@ -88,9 +94,7 @@ public static class CalmWater
             var wind = LandAndSeaBreeze.Blow(own * f, sky.Here.storm, sky.BreezeHere, level);
             float speed = SeaWeather.Table(SeaWeather.Speeds, Sky.FeltStrength(wind, sky.Here, level));
             by[k] = new Vector4(speed, level, f, 0f);
-            any |= f != 1f;
         }
-        on = any;
     }
 
     static float Shown(Sky sky, double t)

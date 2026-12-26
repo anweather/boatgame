@@ -12,6 +12,7 @@ public sealed partial class FloraStand
         public GraphicsBuffer buffer;
         public MaterialPropertyBlock block;
         public bool fades;
+        public Bounds box;
     }
 
     sealed class Slot
@@ -198,6 +199,7 @@ public sealed partial class FloraStand
         {
             level.buffer.SetData(list);
             level.fades = TreeLevels.AnyFades(list);
+            level.box = CutLeavesStood.Box(list, level.mesh);
             ForestStand.UploadedBytes += list.Count * 64L;
         }
         var block = level.block ??= new MaterialPropertyBlock();
@@ -209,7 +211,7 @@ public sealed partial class FloraStand
         block.SetVector(LeafFlashId, PlantStand.Flash);
         LeafGrowthShown.Put(block, shapes[SlotOf(slot.kind, slot.shape)].whole, LeafGrowth.Of(slot.kind));
         var shadows = slot.shades && IsTree(slot.kind) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-        var rp = new RenderParams(StandInFades.Of(material, level.fades)) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        var rp = new RenderParams(StandInFades.Of(material, level.fades)) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = shadows == UnityEngine.Rendering.ShadowCastingMode.On ? level.box : extent, matProps = block };
         var (_, _, whole, plain) = shapes[SlotOf(slot.kind, slot.shape)];
         CutLeavesStood.Draw("flora", rp, level.mesh, level == slot.whole ? whole : plain, list.Count);
     }

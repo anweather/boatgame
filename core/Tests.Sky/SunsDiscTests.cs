@@ -1,7 +1,8 @@
+using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 
-// The light of what is left of the sun's disc (SunsDisc), and the sun's light given over to the moon's (Sky.SunKept): from ten degrees up to twelve under, a step the even sun makes in half a second changes neither by more than a little; half the disc gives half the light; nothing is left once the last sliver is gone; a sun well up is as it was; when the moon becomes the light the sun's has gone; and with every switch off none of it is there.
+// The light of what is left of the sun's disc (SunsDisc), and the sun's light given over to the moon's (Sky.SunKept): from ten degrees up to twelve under, a step the even sun makes in half a second changes neither by more than a little; half the disc gives half the light; nothing is left once the last sliver is gone; a sun well up is as it was; when the moon becomes the light the sun's has gone; and with every switch off none of it is there. The sun itself is drawn by the skybox alone, behind the clouds (#466).
 public class SunsDiscTests
 {
     const float HalfSecond = 0.15f;
@@ -80,5 +81,22 @@ public class SunsDiscTests
         Assert.IsTrue(SunsDisc.Steady(true, SkyLooks.None, 0f));
         Assert.IsTrue(SunsDisc.Steady(false, SkyLooks.None, 1f));
         foreach (string look in SkyLooks.Every) Assert.IsTrue(SunsDisc.Steady(false, look, 0f), look);
+    }
+
+    [Test]
+    public void OnlyTheSkyboxDrawsTheSunSoNoHazePaintsItOnACloud()
+    {
+        string folder = TestContext.CurrentContext.TestDirectory;
+        while (folder != null && !Directory.Exists(Path.Combine(folder, "unity", "Assets"))) folder = Path.GetDirectoryName(folder);
+        string shaders = Path.Combine(folder, "unity/Assets/Boat/Scripts/Sky/Shaders");
+        foreach (string file in Directory.GetFiles(shaders))
+        {
+            string name = Path.GetFileName(file);
+            if (name.EndsWith(".meta") || name is "SunSeen.hlsl" or "Sky.shader") continue;
+            Assert.That(File.ReadAllText(file), Does.Not.Contain("WithTheSun(").And.Not.Contain("SunSeen.hlsl"), name);
+        }
+        string air = File.ReadAllText(Path.Combine(shaders, "SkyCommon.hlsl"));
+        air = air.Substring(air.IndexOf("float3 Atmosphere(float3 d, float3 sun)"));
+        Assert.That(air.Substring(0, air.IndexOf("\n}")), Does.Not.Contain("_SunDisc").And.Not.Contain("SunHeart"), "the air's own colour, which every haze takes, has no sun in it");
     }
 }

@@ -129,7 +129,7 @@ public static class GardenShapes
         }
     }
 
-    static void Lump(ForestShapes.Shape s, Vector3 at, Vector3 r, Color top, Color low, int round = 10)
+    internal static void Lump(ForestShapes.Shape s, Vector3 at, Vector3 r, Color top, Color low, int round = 10)
     {
         int k = s.verts.Count, seed = Mathf.RoundToInt((at.x + 3f * at.y + 7f * at.z) * 40f + r.x * 90f);
         void Put(Vector3 p, Color c)

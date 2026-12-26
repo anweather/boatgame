@@ -194,6 +194,7 @@ Scripts/Sea/FarWaves.cs          far
 Scripts/Sea/ShoreField.cs        middle
 Scripts/Sky/Sky.cs               sky
 Scripts/Sky/SkyAmbient.cs        sky
+Scripts/Sky/SkyMirrored.cs       sky
 Scripts/Sky/ShadeKept.cs         sky
 Scripts/Sky/SkyFigures.cs        sky
 Scripts/Sky/GreenFlash.cs        sky

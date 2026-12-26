@@ -27,6 +27,8 @@ public static class TreeLevels
         return 1f - Mathf.Clamp(Mathf.Floor(gone * Lots + 0.5f), 0f, Lots) / Lots;
     }
 
+    public static float Step(float line, int lot) => line * (1f + Spread * (2f * (lot + 0.5f) / Lots - 1f));
+
     public static int LotOf(Matrix4x4 place) => (int)(Seeded.Short(Mathf.FloorToInt(place.m03 * 4f), Mathf.FloorToInt(place.m23 * 4f)) * Lots) % Lots;
 
     public static float Of(float share, int lot) => Mathf.Clamp01(share * Lots - lot);

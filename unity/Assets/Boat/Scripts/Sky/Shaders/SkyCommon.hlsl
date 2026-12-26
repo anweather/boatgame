@@ -43,6 +43,7 @@ float _CloudStepScale, _CloudStepsMost;
 
 float4 _CloudLand4[4];
 float4 _CloudRegionRect;
+float4 _CloudRegionEye;
 float2 _CloudWindDir;
 float4 _CloudWind;
 float4 _CloudBy;
@@ -93,10 +94,11 @@ float3 JustOverTheLine(float way, float rise)
 static const float LowSunBody = 0.35;
 static const float SunWayFarthest = 60000.0, SunSetsWide = 0.0285;
 static const float MarchEnds = 0.01;
+static const int MarchTurns = 220, TurnsSpared = 14;
 static const int EmptyBeforeStriding = 4;
 static const float EmptyStride = 3.0;
 static const float EmptyStrideMost = 250.0;
-static const float TiredSteps = 6.0, LooksFromAbove = 2.5;
+static const float TiredSteps = 6.0, LooksFromAbove = 2.5, LooksNearBase = 1.2, LooksRiseFrom = 0.3;
 
 float Rescale(float v, float lo, float hi, float a, float b) { return a + (v - lo) / max(hi - lo, 1e-4) * (b - a); }
 
@@ -149,12 +151,23 @@ float2 Smooth(float2 uv, float n)
     return (i + f * f * (3.0 - 2.0 * f) + 0.5) / n;
 }
 
-static const float RegionBeyondFade = 0.25;
+static const float RegionBeyondFade = 0.25, RegionReach = 0.5, RegionReachRoundEye = 0.5352;
 static const float RegionWhole = 7.0, SheetsNearMip = 2.0;
+
+float4 RegionMean(float2 uv)
+{
+    return SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole) * float4(1.0, 0.0, 0.0, 1.0);
+}
+
+float4 Region2Mean(float2 uv)
+{
+    return SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole) * float4(1.0, 1.0, 0.0, 1.0);
+}
 
 float RegionBeyond(float2 uv)
 {
-    float2 past = max(-uv, uv - 1.0);
+    bool round = _CloudRegionEye.z > 0.5;
+    float2 past = abs(uv - (round ? _CloudRegionEye.xy : 0.5)) - (round ? RegionReachRoundEye : RegionReach);
     return saturate(max(past.x, past.y) / RegionBeyondFade);
 }
 
@@ -163,7 +176,7 @@ float4 Region2(float2 xz)
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
     float beyond = RegionBeyond(uv);
     float4 here = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, 0);
-    [branch] if (beyond > 0.0) here = lerp(here, SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole), beyond);
+    [branch] if (beyond > 0.0) here = lerp(here, Region2Mean(uv), beyond);
     return here;
 }
 
@@ -173,7 +186,7 @@ float4 Region2Soft(float2 xz, float mip = 0.0)
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
     float beyond = RegionBeyond(uv);
     float4 mean = 0.0;
-    [branch] if (beyond > 0.0) mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole);
+    [branch] if (beyond > 0.0) mean = Region2Mean(uv);
     if (beyond >= 1.0) return mean;
     float2 t = uv * n - 0.5;
     float2 i = floor(t), f = t - i, f2 = f * f, f3 = f2 * f;
@@ -202,7 +215,7 @@ float4 Region(float2 xz)
     float beyond = RegionBeyond(uv);
     float4 here = 0.0;
     [branch] if (beyond < 1.0) here = RegionNear(xz);
-    [branch] if (beyond > 0.0) here = lerp(here, SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole), beyond);
+    [branch] if (beyond > 0.0) here = lerp(here, RegionMean(uv), beyond);
     return here;
 }
 
@@ -336,24 +349,7 @@ float3 AirSkyFromTable(float3 view, float3 sun, out float3 through)
 static const float SunLowFrom = 0.1, SunLowEdge = 0.99962, SunLowBright = 6.0;
 static const float3 LowSunWarmth = float3(1.0, 0.62, 0.36);
 static const float LowSunRadius = 0.0272, LowSunSquashedMost = 1.33, LowSunRoundFrom = 0.1045;
-static const float LowSunCore = 1.3, LowSunBloom = 0.45, LowSunBloomFalls = 3.0, LowSunUnderDims = 0.3;
-static const float3 LowSunHot = float3(1.0, 0.86, 0.56), LowSunRim = float3(1.0, 0.42, 0.12);
-
-float3 SinkingSun(float3 d, float3 sun, float3 glare, float3 glareUnheld)
-{
-    float3 right = normalize(cross(float3(0.0, 1.0, 0.0), sun) + float3(1e-5, 0.0, 0.0));
-    float3 upward = cross(sun, right);
-    float squash = lerp(LowSunSquashedMost, 1.0, saturate(sun.y / LowSunRoundFrom));
-    float2 off = float2(dot(d, right) / squash, dot(d, upward)) / LowSunRadius;
-    float r = length(off);
-    float body = 1.0 - smoothstep(0.72, 1.1, r);
-    float bloom = exp(-max(r - 0.85, 0.0) * LowSunBloomFalls) * (1.0 - body);
-    float under = saturate(-off.y);
-    float3 tint = lerp(LowSunHot, LowSunRim, saturate(smoothstep(0.2, 1.05, r) + under * 0.35));
-    float bright = max(dot(glareUnheld, float3(0.2126, 0.7152, 0.0722)), 1e-5);
-    float3 disc = tint * bright * LowSunCore * (1.0 - LowSunUnderDims * under);
-    return lerp(glare, disc, body) + tint * bright * LowSunBloom * bloom;
-}
+static const float LowSunCore = 1.3;
 
 float4 _GreenFlash;
 static const float3 FlashGreen = float3(0.3, 0.85, 0.45);
@@ -398,6 +394,11 @@ float3 GreenFlashed(float3 d, float3 sun, float3 col, float3 unheld)
     return lerp(seen, lit, saturate(spot * flash * clear));
 }
 
+float OverTheSeasLine(float3 d)
+{
+    return asin(clamp(d.y, -1.0, 1.0)) + HorizonDip(EyeOver(_SeaLevel));
+}
+
 float SeaCutsTheSun(float3 d)
 {
     return smoothstep(0.0, 0.0006, d.y + HorizonDip(EyeOver(_SeaLevel)));
@@ -435,19 +436,9 @@ float3 SkyTinted(float3 d, float3 sun)
 static const float3 HazeNeutral = float3(0.8, 0.86, 0.93);
 static const float HazeNeutralShare = 0.9, HazeNeutralTo = 0.16;
 
-static const float SunEdge = 0.99955, LowSunSeenFrom = 0.985;
+static float3 AirUnheld = 0.0;
 
-float3 WithTheSun(float3 col, float3 unheld, float3 through, float3 d, float3 sun, float disc, float low)
-{
-    float shape = smoothstep(lerp(SunEdge, SunLowEdge, low), lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * disc;
-    float3 high = _SunColor * through * 20.0 * lerp(1.0, SunLowBright, low);
-    float sunk = smoothstep(0.0, 0.6, low), cut = SeaCutsTheSun(d);
-    float3 seen = col + high * shape * (1.0 - sunk) * cut;
-    [branch] if (sunk > 0.0) seen = lerp(seen, SinkingSun(d, sun, col, unheld), sunk * disc * cut);
-    return seen;
-}
-
-float3 Atmosphere(float3 d, float3 sun, float disc)
+float3 Atmosphere(float3 d, float3 sun)
 {
     float3 through;
     float3 air = OverTheHorizon(d);
@@ -462,14 +453,8 @@ float3 Atmosphere(float3 d, float3 sun, float disc)
     [branch] if (lowHere > 0.0) opened = OpenHere(air.y);
     col *= 1.0 + OpenLow * opened * lowHere;
     [branch] if (_Afterglow.x > 0.0) col = lerp(col, GlowSky(air, sun) * (1.0 + OpenGlow * opened), GlowSkyShare());
-    [branch] if (disc > 0.0 && dot(d, sun) > (low > 0.0 ? LowSunSeenFrom : SunEdge)) col = WithTheSun(col, unheld, through, d, sun, disc, low);
-    [branch] if (_GreenFlash.x > 0.0) col = GreenFlashed(d, sun, col, unheld);
+    AirUnheld = unheld;
     return col;
-}
-
-float3 Atmosphere(float3 d, float3 sun)
-{
-    return Atmosphere(d, sun, _SunDisc);
 }
 
 static const float SunLastSeen = 0.012;
@@ -610,7 +595,7 @@ float4 RegionAt(float2 xz, float mip)
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
     float beyond = RegionBeyond(uv);
     float4 here = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, Smooth(uv, 128.0 / exp2(mip)), mip);
-    [branch] if (beyond > 0.0) here = lerp(here, SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole), beyond);
+    [branch] if (beyond > 0.0) here = lerp(here, RegionMean(uv), beyond);
     return here;
 }
 
@@ -1097,8 +1082,9 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     CastShareNow = 0.0;
     CastWholeNow = 0.0;
     float stop = min(end, RoofLeft(o, d));
-    float looked = 0.0, scaleFresh = scale, looksMost = _CloudStepsMost * (SeaOfCloudSeen() ? LooksFromAbove : 1.0);
-    [loop] for (int i = 0; i < 220; i++)
+    float looksHere = SeaOfCloudSeen() ? LooksFromAbove : lerp(1.0, LooksNearBase, smoothstep(LooksRiseFrom, 1.0, camera.y / _CloudBase));
+    float looked = 0.0, scaleFresh = scale, scaleTired = scale, looksMost = _CloudStepsMost * looksHere;
+    [loop] for (int i = 0; i < MarchTurns; i++)
     {
         if (!inFarBand && t > FarBandFrom && end > FarBandFrom)
         {
@@ -1117,6 +1103,9 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 break;
             }
         }
+        float turnsLeft = MarchTurns - TurnsSpared - i;
+        [branch] if (_CloudStepsMost > 0.0) turnsLeft = min(turnsLeft, 1.0 + max(looksMost - looked - FarBandStrides - 1.0, 0.0) * max(i, 1) / max(looked, 1.0));
+        scale = max(scaleTired, HurriedScale(t, min(stop, FarBandFrom), max(turnsLeft, 1.0), scaleTired));
         ds = inFarBand ? farStride : StepAt(t, scale);
         float stride = StrideAt(ds, inFarBand, empty, jitter, i);
         float3 p = AlongRay(o, d, camera, t);
@@ -1139,7 +1128,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             {
                 t += stride;
                 empty++;
-                if (i >= 219 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
+                if (i >= MarchTurns - 1 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
                 ds = inFarBand ? farStride : StepAt(t, scale);
                 stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
                 LandAlongAt(t, landAlong);
@@ -1152,7 +1141,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         [branch] if (_CloudStepsMost > 0.0)
         {
             float tired = max(looked / looksMost * 2.0 - 1.0, 0.0);
-            scale = scaleFresh * (1.0 + TiredSteps * tired * tired);
+            scaleTired = scaleFresh * (1.0 + TiredSteps * tired * tired);
         }
         float local = 0.0, storm = 0.0, dens = 0.0, tr = 1.0, share = 0.0, cast = 0.0, castWay = 0.0, floorHere = 0.0, flashDepth = 0.0, flashAway = 0.0;
         float3 castSpot = 0.0, toFlash = 0.0;

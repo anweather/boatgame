@@ -23,7 +23,7 @@ public sealed class SkyAmbient : System.IDisposable
 
     public bool Busy => asked;
 
-    public float ShadeLost { get; private set; } = 1f;
+    public float ShadeLost => Mathf.Lerp(lostBefore, lostLast, SkyMirrored.Share(over));
 
     public void From(Texture cube)
     {
@@ -43,7 +43,9 @@ public sealed class SkyAmbient : System.IDisposable
         if (r.hasError || sums == null) return;
         var v = r.GetData<Vector4>();
         float kept = Kept(v[0], v[10]), norm = 4f * Mathf.PI / Mathf.Max(v[9].x, 1e-6f) * ShadeKept.Of(kept);
-        ShadeLost = ShadeKept.Lost(kept);
+        (before, lostBefore) = known ? (Between(), ShadeLost) : (default, ShadeKept.Lost(kept));
+        over = known ? 0f : 1f;
+        lostLast = ShadeKept.Lost(kept);
         var sh = new SphericalHarmonicsL2();
         for (int k = 0; k < 9; k++)
         {
@@ -57,7 +59,8 @@ public sealed class SkyAmbient : System.IDisposable
         RenderSettings.ambientProbe = Shown();
     }
 
-    SphericalHarmonicsL2 last;
+    SphericalHarmonicsL2 before, last;
+    float over = 1f, lostBefore = 1f, lostLast = 1f;
     bool known;
     float dim = 1f;
     Vector3 tint = Vector3.one;
@@ -70,9 +73,22 @@ public sealed class SkyAmbient : System.IDisposable
         if (known) RenderSettings.ambientProbe = Shown();
     }
 
+    public void Onward(float seconds)
+    {
+        if (!known || over >= 1f) return;
+        over = Mathf.Min(over + seconds / SkyMirrored.GoesOver, 1f);
+        RenderSettings.ambientProbe = Shown();
+    }
+
+    SphericalHarmonicsL2 Between()
+    {
+        float k = SkyMirrored.Share(over);
+        return before * (1f - k) + last * k;
+    }
+
     SphericalHarmonicsL2 Shown()
     {
-        var shown = last * dim;
+        var shown = Between() * dim;
         if (tint == Vector3.one) return shown;
         for (int c = 0; c < 3; c++)
             for (int k = 0; k < 9; k++) shown[c, k] *= tint[c];

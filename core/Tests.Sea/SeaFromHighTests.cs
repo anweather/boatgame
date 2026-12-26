@@ -44,7 +44,60 @@ public class SeaFromHighTests
     static (Vector4[] a, Vector4[] b, int count) Crossing(double time, double x = 0.0, double z = 0.0, int from = 12)
     {
         Vector4[] a = new Vector4[FarWaves.PickMost], b = new Vector4[FarWaves.PickMost];
-        return (a, b, SeaFromHigh.Crossed(new Vector2(0.6f, 0.8f), 1.9f, time, x, z, a, b, from));
+        var crossing = new SeaFromHigh.Crossing();
+        crossing.Follow(new Vector2(0.6f, 0.8f), 1.9f, 0f);
+        return (a, b, crossing.Into(1.9f, time, x, z, a, b, from));
+    }
+
+    [Test]
+    public void WhereTheWindTurnsAndTheSeaGrowsNoWaveOfItJumps()
+    {
+        const float frame = 1f / 60f;
+        var crossing = new SeaFromHigh.Crossing();
+        Vector4[] a = new Vector4[3], b = new Vector4[3], wasA = new Vector4[3], wasB = new Vector4[3];
+        double time = 5000.0;
+        int changed = 0;
+        float first = 0f;
+        for (int i = 0; i < 1800; i++, time += frame)
+        {
+            float turned = i / 30 * 0.5f * 0.03f, height = 1f + i * frame * 0.05f;
+            crossing.Follow(new Vector2(Mathf.Cos(turned), Mathf.Sin(turned)), height, i == 0 ? 0f : frame);
+            crossing.Into(height, time, 40000.0, -30000.0, a, b, 0);
+            for (int k = 0; k < 3 && i > 0; k++)
+            {
+                if (a[k].z == wasA[k].z && a[k].x == wasA[k].x)
+                {
+                    float ran = Mathf.Repeat(b[k].x - wasB[k].x, 2f * Mathf.PI);
+                    Assert.That(ran, Is.EqualTo(Mathf.Sqrt(9.81f * a[k].z) * frame).Within(1e-2f), $"wave {k} at {i}");
+                }
+                else
+                {
+                    changed++;
+                    Assert.That(a[k].w * a[k].z, Is.EqualTo(0f).Within(1e-4f), $"wave {k} is given its new way while nothing of it is seen");
+                }
+                Assert.That(Mathf.Abs(a[k].w * a[k].z - wasA[k].w * wasA[k].z), Is.LessThan(0.001f), $"wave {k} at {i}");
+            }
+            if (i == 0) first = a[0].z;
+            System.Array.Copy(a, wasA, 3);
+            System.Array.Copy(b, wasB, 3);
+        }
+        Assert.That(changed, Is.GreaterThan(3), "they do follow the wind");
+        Assert.That(a[0].z, Is.Not.EqualTo(first));
+    }
+
+    [Test]
+    public void WhatIsDrawnOfTheWindFollowsItAndNeverSteps()
+    {
+        var felt = new SeaWeather { windStrength = 3f, gusts = 0.5f, windToward = Vector2.up };
+        var shown = new SeaWeather { windStrength = 2f, gusts = 0.1f, windToward = Vector2.right };
+        for (int i = 0; i < 600; i++)
+        {
+            var next = SeaDrift.Follows(shown, felt, 1f / 60f);
+            Assert.That(next.windStrength - shown.windStrength, Is.InRange(0f, 0.02f));
+            shown = next;
+        }
+        Assert.That(shown.windStrength, Is.EqualTo(3f).Within(0.01f));
+        Assert.That(shown.windToward.y, Is.EqualTo(1f).Within(0.01f));
     }
 
     [Test]

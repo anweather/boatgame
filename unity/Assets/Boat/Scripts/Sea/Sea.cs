@@ -175,7 +175,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         var cam = Camera.main;
         roughKnown = sky.Here && sky.HasStorms && cam != null;
         if (roughKnown) stormHere = sky.StormAt(new Vector2(cam.transform.position.x, cam.transform.position.z));
-        SeaPublished.RoughBy(weather.windStrength, roughBy);
+        SeaPublished.RoughBy(shown.windStrength, roughBy);
         Shader.SetGlobalVector(RoughHereId, new Vector4(stormHere, 0f, 0f, 0f));
         Shader.SetGlobalFloatArray(RoughById, roughBy);
         Shader.SetGlobalFloatArray(SpeedById, SeaWeather.Speeds);
@@ -398,11 +398,19 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         weather = own;
     }
 
-    public int TornWaves(Vector4[] longer, Vector4[] shortWay, Vector4[] shortFold) => FoamTorn.Waves(waveA, waveB, Waves.drawn, weather.windToward, longer, shortWay, shortFold);
+    public int TornWaves(Vector4[] longer, Vector4[] shortWay, Vector4[] shortFold) => FoamTorn.Waves(waveA, waveB, Waves.drawn, shown.windToward, longer, shortWay, shortFold);
+
+    readonly SeaFromHigh.Crossing crossing = new();
+    SeaWeather shown;
+    bool shownKnown;
 
     void Publish()
     {
         var w = Waves;
+        bool follows = shownKnown && Application.isPlaying;
+        shown = follows ? SeaDrift.Follows(shown, weather, GameClock.Step) : weather;
+        shareShown = follows ? Mathf.Lerp(shareShown, shadowedShare, SeaDrift.Followed(GameClock.Step)) : shadowedShare;
+        shownKnown = true;
         SeaPublished.Waves(w, waveA, waveB, seamTurn);
         Shader.SetGlobalVectorArray(WaveAId, waveA);
         Shader.SetGlobalVectorArray(WaveBId, waveB);
@@ -422,7 +430,11 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         var viewer = ViewCamera();
         float eyeOver = viewer != null ? viewer.transform.position.y - level : 0f;
         bool fromHigh = SeaFromHigh.Drawn(SeaBlue.Shown, eyeOver);
-        if (fromHigh) farCount = SeaFromHigh.Crossed(weather.windToward, w.SignificantHeight, GameClock.Now, originX, originZ, farA, farB, farCount);
+        if (fromHigh)
+        {
+            crossing.Follow(shown.windToward, w.SignificantHeight, Application.isPlaying ? GameClock.Step : float.MaxValue);
+            farCount = crossing.Into(w.SignificantHeight, GameClock.Now, originX, originZ, farA, farB, farCount);
+        }
         Shader.SetKeyword(CompiledIn.FromHigh, fromHigh);
         Shader.SetGlobalVector(FromHighId, SeaFromHigh.Packed(SeaBlue.Shown, eyeOver));
         Shader.SetGlobalVectorArray(FarAId, farA);
@@ -442,18 +454,18 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
 
         Gusts(GameClock.Now);
         Shader.SetGlobalVectorArray(GustId, gust);
-        Shader.SetGlobalFloat(GustsId, WindGusts.Capped(weather.gusts));
+        Shader.SetGlobalFloat(GustsId, WindGusts.Capped(shown.gusts));
         PublishWindShadow();
 
         if (detail == null) detail = Detail(seed);
-        var toward = SeaDrift.Toward(weather.windToward);
-        float speed = weather.WindSpeed, run = SeaDrift.Run(speed);
+        var toward = SeaDrift.Toward(shown.windToward);
+        float speed = shown.WindSpeed, run = SeaDrift.Run(speed);
         float dt = drift.Drift(toward, run, GameClock.Now);
         Shader.SetGlobalTexture(DetailId, detail);
         if (lace == null) lace = Lace(seed);
         Shader.SetGlobalTexture(LaceId, lace);
         if (detailKept != null) Shader.SetGlobalFloatArray(DetailKeptId, detailKept);
-        Shader.SetGlobalVector(WindId, new Vector4(toward.x, toward.y, weather.windStrength, speed));
+        Shader.SetGlobalVector(WindId, new Vector4(toward.x, toward.y, shown.windStrength, speed));
         SetRough();
         CalmWater.Publish(this);
         PublishWhirlpools();

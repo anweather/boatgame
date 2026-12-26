@@ -261,12 +261,20 @@ public partial class Sailor
         CouldHelp = Pulling = null;
     }
 
+    ViewTilt viewTilt;
+
+    Quaternion DeckTilt(bool seated) => Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, boat.transform.up), seated ? Rest.TiltShare(rideShare, GameClock.Multiplier) : rideShare);
+
+    Quaternion LooksAboard(bool seated) => viewTilt.Turned(ViewTilt.Aboard(boat.GetInstanceID(), seated), DeckTilt(seated), 0f, Quaternion.Euler(pitch, Heading(boat) + yaw, 0f), GameClock.Step);
+
+    Quaternion LooksOffBoats() => viewTilt.Turned(ViewTilt.OffAllBoats, Quaternion.identity, SailorSums.Roll(Flying, flyBank, Swimming, stroke) + (Swimming ? CurrentFelt.Tips(CarriedBy, yaw) : 0f), Quaternion.Euler(pitch, yaw, 0f), GameClock.Step);
+
     void PlaceAfoot(Vector3 headBack)
     {
         bool dived = Under > 0.05f;
         float sway = Swimming ? SailorSums.Afloat(dived, stroke) + own.eyesOff : OwnWalk.Eyes(Numbers, own) + own.eyesOff;
         var head = ClearOfHulls(transform.position + Vector3.up * (standHeight - lowered + sway) + headBack);
-        var facing = Quaternion.Euler(pitch, yaw, SailorSums.Roll(Flying, flyBank, Swimming, stroke) + (Swimming ? CurrentFelt.Tips(CarriedBy, yaw) : 0f));
+        var facing = LooksOffBoats();
         view.transform.SetPositionAndRotation(head, facing);
         if (restFov > 0f) view.fieldOfView = SailorDeeds.Widened(view.fieldOfView, restFov, Flying ? Flight.Widen(flyBoost) : 0f, GameClock.Step);
         var turned = Quaternion.Euler(0f, yaw, 0f);

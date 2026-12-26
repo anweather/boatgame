@@ -112,8 +112,7 @@ public partial class Sailor
         bool seated = Rest.Seated(Pose);
         steadyEyes = seated ? Rest.Steady(steadyEyes, eyes.y, GameClock.FrameTookSeconds) : eyes.y;
         eyes.y = steadyEyes;
-        var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, boat.transform.up), seated ? Rest.TiltShare(rideShare, GameClock.Multiplier) : rideShare);
-        var turn = tilt * Quaternion.Euler(pitch, heading + yaw, 0f);
+        var turn = LooksAboard(seated);
         view.transform.SetPositionAndRotation(eyes + LeanedAhead(), turn);
         view.fieldOfView = AboardSums.Widened(view.fieldOfView, restFov, root.Body.linearVelocity, widenBy, dt);
 

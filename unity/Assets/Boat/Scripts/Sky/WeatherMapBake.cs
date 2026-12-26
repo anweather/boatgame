@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed class WeatherMapBake
 {
-    public const int Texels = 128, CeilingCells = 32, CeilingReach = 3, TexelsACeiling = Texels / CeilingCells;
+    public const int Texels = 128, CeilingCells = 32, CeilingReach = 3, TexelsACeiling = Texels / CeilingCells, TexelsAStep = 8;
     public const float TowersBroad = 1.6f;
 
     public readonly uint[] weather = new uint[Texels * Texels], drawn = new uint[Texels * Texels], sheets = new uint[Texels * Texels];
@@ -21,6 +21,8 @@ public sealed class WeatherMapBake
     WeatherCells.Local? forced;
     Func<WeatherCells.Local, Vector2, int, WeatherCells.Local> forcedAt;
     Task working;
+
+    public static float Corner(float eye, float texel) => Mathf.Round((eye / texel - Texels / 2) / TexelsAStep) * TexelsAStep * texel;
 
     public bool Busy => working != null && !working.IsCompleted;
 

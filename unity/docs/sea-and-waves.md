@@ -691,6 +691,8 @@ calm (`Calm`, B59; `weather-and-storms.md`) does to the drawn water.
   water is (the calm, 0 to 1). The calm's share is scaled as `Sky.CalmHere`
   has it (a storm near or a strong wind keeps a calm off); none under the
   forced storm, a bench view's held weather or the starting wind (B35).
+- What is shown goes over to each new one in a few seconds (`CalmShown`, `GoesOver`): an eye in flight is kilometres on
+  after 10 s, and laid at once the whole sea went from glass to ruffled in one frame.
 - `Sea.shader` (`CalmAt`) lays that along the wind: water upwind is where the
   view will be `FrontSpeed` (5 m/s) later, water downwind where it was. So a
   calm spreads across the water from upwind, and the wind comes back as a
@@ -875,7 +877,9 @@ From those, the breaking waves:
 `Shaders/SeaShallows.hlsl`, called where `_BeachLook.x > 0`; from what `Sea.shader` has read already, no texture read more at a pixel.
 `ShallowSeen` (from `SeaNear.hlsl`'s `SeenThrough`, in place of its own colour): the bottom through water that keeps its blue and green, and the
 light pale sand sends back into the water, growing with depth, so a thin sheet stays clear. `SeaStirred`: sand in the water where waves break,
-from wind level 2 (`StirFrom`), whole at 4.4. `WashLace`: the surf's and the wash's foam as bubbles' round holes at three sizes, denser at the front,
+from wind level 2 (`StirFrom`), whole at 4.4. It thickens over the way
+the light takes, bent down into the water's own depth, never the straight look from the eye: at a flat look that is tens of metres, and a tan band lay
+over the reef's crest in any moderate wind. `WashLace`: the surf's and the wash's foam as bubbles' round holes at three sizes, denser at the front,
 carried up and back with the wash, within `LaceReach` (60 m); a bright bead at the sheet's edge while it rises (`washEdge`).
 The land's half and the pictures: `islands-and-land.md`, "The beach's own look".
 

@@ -74,6 +74,10 @@ public static class SailorSums
 
     public static float Roll(bool flying, float flyBank, bool swimming, float stroke) => flying ? flyBank : swimming ? 1.2f * Mathf.Sin(stroke * 1.1f) : 0f;
 
+    public const float RollEases = 0.12f, RollAtMost = 30f;
+
+    public static float RollSeen(float seen, float wanted, float dt) => seen + Mathf.Clamp((wanted - seen) * (1f - Mathf.Exp(-dt / RollEases)), -RollAtMost * dt, RollAtMost * dt);
+
     public static Vector3 BodyFrom(Vector3 head, Quaternion turned, bool hanging, bool swimming, bool diving) => hanging ? head - turned * new Vector3(0f, 0.22f, 0.45f) : swimming && !diving ? head - turned * new Vector3(0f, 0.3f, 0.5f) : head;
 
     public static float Floated(float floatAt, float water, float dt, float swimCalm, float headAbove)

@@ -1608,6 +1608,7 @@
     <GameModuleFile Include="$(Game)Sea/SeaCurrentWaters.cs"                              Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCurrents.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaDangers.cs"                                    Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/CalmShown.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaDrift.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaFlood.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaFloods.cs"                                     Module="sea" />
@@ -1718,6 +1719,8 @@
     <GameModuleFile Include="$(Game)Look/ShoreFlora.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/ShoreShapes.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                     Module="look" />
+    <GameModuleFile Include="$(Game)Look/CalmBand.cs"                                     Module="look" />
+    <GameModuleFile Include="$(Game)Look/PlantBox.cs"                                     Module="look" />
     <GameModuleFile Include="$(Game)Look/TreeLevels.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/TrueCrowns.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/UnderfootBare.cs"                                Module="look" />
@@ -1885,6 +1888,7 @@
     <GameModuleFile Include="$(Game)Life/HandLine.cs"                                     Module="life" />
     <GameModuleFile Include="$(Game)Life/Hushes.cs"                                       Module="life" />
     <GameModuleFile Include="$(Game)Life/LineFish.cs"                                     Module="life" />
+    <GameModuleFile Include="$(Game)Life/ReefComesIn.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/ReefGrowing.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/RoostsHanded.cs"                                 Module="life" />
     <GameModuleFile Include="$(Game)Life/SchoolGrid.cs"                                   Module="life" />
@@ -2232,6 +2236,7 @@
     <GameModuleFile Include="$(Game)Play/SailorIntent.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/SailorStates.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/SailorSums.cs"                                   Module="player" />
+    <GameModuleFile Include="$(Game)Play/ViewTilt.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/SandHandLaid.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/ScriptedIntent.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/ShaderForm.cs"                                   Module="player" />
@@ -2354,6 +2359,8 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                 Module="measure" />
     <GameModuleFile Include="$(Game)Measure/FormChapters.cs"                              Module="measure" />
     <GameModuleFile Include="$(Game)Measure/IslandSurvey.cs"                              Module="measure" />
+    <GameModuleFile Include="$(Game)Measure/PadPilot.cs"                                  Module="measure" />
+    <GameModuleFile Include="$(Game)Measure/PadWay.cs"                                    Module="measure" />
     <GameModuleFile Include="$(Game)Measure/PassageHelm.cs"                               Module="measure" />
     <GameModuleFile Include="$(Game)Measure/ViewList.cs"                                  Module="measure" />
     <GameModuleFile Include="$(Game)Measure/WalkerReach.cs"                               Module="measure" />

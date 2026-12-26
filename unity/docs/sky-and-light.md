@@ -83,15 +83,15 @@ shaders in each one's `Shaders/`. The day and the night: D15,
   for the sky's seed and sets `_PoleStar` and `_StarPointer0` to `2` (each a place on the stars' sphere
   and its peak); `StarField.hlsl`'s `FigureStars` draws them in `Sky.shader` as the sheets' stars are drawn (their
   width `StarFigureWidth`, 1.3, the coarse sheet's), and the glass sea finds all four in its mirror (`Sea.shader`).
-  The low sun's disc (`SkyCommon.hlsl`, `Atmosphere`): below `SunLowFrom` (the sun 0.1 of the way up, about 6
-  degrees) its edge sharpens to `SunLowEdge` and it is drawn up to `SunLowBright` (6) times brighter, so it reads as
-  a disc above the glare round it. As it sinks (B235; B238, the user: "less circle") it is drawn as `SinkingSun`,
-  from the sun 0.1 up to fully at 0.04: brighter than the glare it sits in (`LowSunCore` times the glare's
-  brightness), a pale-gold middle (`LowSunHot`) going to orange-red at the edge (`LowSunRim`), a soft edge blooming
-  into the glare (`LowSunBloom`), squashed by the air to `LowSunSquashedMost` (a third wider than tall) at the
-  horizon and round again by `LowSunRoundFrom` (6 degrees), its lower part redder and dimmer (`LowSunUnderDims`), and
-  cut off by the sea's horizon (`SeaCutsTheSun`). The glare round a low sun is itself near the screen's limit in red
-  and green, so a disc brighter than it reads pale gold, not deep orange. The sea's glitter under a low sun keeps the
+  **The sun** (`SunSeen.hlsl`, #466) is drawn by the skybox alone and behind everything: it is added to the sky before
+  the high sheets, the deck and the clouds are laid over it, so each takes its share. Never put it back in
+  `Atmosphere`: that colour is also the haze in front of the clouds, and the disc in it was painted, flat and pale, on
+  the face of any cloud before the sun, however thick. It has no drawn edge: a white-hot middle (`SunHeart`) falling
+  off into its own glow (`SunHalo`, to 10 degrees out), gold and orange near the line, dimmer as it touches it
+  (`SunHeartOnTheLine`), squashed by the air to `LowSunSquashedMost` at the horizon and round again by
+  `LowSunRoundFrom`, and cut off by the sea's horizon (`SeaCutsTheSun`). A thin cloud before it glows round it
+  (`GlowsInCloud`, nothing where the cloud is thick or where there is none). From `SunHighFrom` to `SunHighWhole` (17
+  to 41 degrees up) it goes over to the plain small disc of the high day. The sea's glitter under a low sun keeps the
   sun's colour instead of going silver (`lowSun` in `Sea.shader`); the glare near it and the sun's light (and so the sea's sun path) take the same warmth (`LowSunWarmth`, in the
   shader and in `Sky.SunWarmth`, `SkyFigures.cs`). Pictures and the check: `node tools/views/sky.mjs <folder> tools/views/sky/sun-pole-views.txt`
   (sunrise, sunset, the north at night, and one night every half hour: stacked, the stars turn round the pole star).
@@ -319,7 +319,9 @@ shaders in each one's `Shaders/`. The day and the night: D15,
   picture's 1 / width, 1 / height, width, height; `_CloudSparse` which pixel of each block is traced this frame and
   the block's side (1: every pixel); `_CloudShadowRect` corner x, z and 1 over the side. The regional weather's
   textures: r damp, g tops, b storm, a overcast; and the sheets, r the high veil, g the middle veil, b the rain
-  sheet, a stratus.
+  sheet, a stratus. The maps follow the eye by whole steps of 8 texels (`WeatherMapBake.Corner`), so their averaged copies keep
+  the squares they had and the clouds do not change at once (#1762); `_CloudRegionEye` is the eye's place in the map (x, z of 0 to 1),
+  from which the far sky fades to the map's mean.
 
 ## A storm's tower (B122)
 
@@ -884,6 +886,12 @@ clears it again before a build, so a build does not rewrite
 `ProjectSettings/QualitySettings.asset`. An idle Editor out of Play mode draws
 no frames. `tools/views/editview.mjs` fails now and then on its first run after a
 recompile (blocky clouds, the sea without its sky): run it again.
+
+In play the probe takes a new picture of the sky every 2 s, and what the water mirrors and the ambient light go over to it in 1.4 s
+(`SkyMirrored`, the kernel `GoOver` of `SkyAmbient.compute`; `SkyAmbient.Onward`): taken over at once, the sea grew a sixth darker in one frame
+under an eye flying fast through clouds. A second probe does the showing: a texture of ours
+handed to the probe that takes the pictures is destroyed under us, and a cube map is written by way of a six-slice array, for a compute shader
+cannot write to a cube.
 
 ## The sun's shadows near (C150)
 

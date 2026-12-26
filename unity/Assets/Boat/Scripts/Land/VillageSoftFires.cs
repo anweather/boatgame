@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 // The huts' hearths drawn from one sum of the moment (#1709, -soft-flames; the gathering fire stays the game's own; World/HearthFlames): each frame the cards every burning fire is now, laid in one mesh a layer (smoke, bodies, tongues, sparks) and drawn with the game's own flame and smoke, in place of the particles, whose renderers are then off; and how bright the same cards are, for the fire's light. Far off the sparks and the smoke are left out. Without the switch none of this runs.
 public partial class Village
 {
-    public const float SoftHearth = 0.42f, SoftFineWithin = 60f, SoftWind = 0.12f, SoftHot = 0.76f, SoftTear = 0.35f, SoftTongueTear = 0.7f, SoftDay = 0.86f, SoftToward = 0.3f;
+    public const float SoftHearth = 0.42f, SoftFineWithin = 60f, SoftWind = 0.12f, SoftHot = 0.76f, SoftTear = 0.35f, SoftTongueTear = 0.7f, SoftDay = 0.86f, SoftToward = 0.3f, SoftMiddle = 1.5f, SoftReach = 10f;
 
     sealed class SoftLayer
     {
@@ -20,8 +20,17 @@ public partial class Village
     static readonly int DayCoolsId = Shader.PropertyToID("_DayCools"), DayTearId = Shader.PropertyToID("_DayTear"), ShimmerId = Shader.PropertyToID("_Shimmer"), FireHotId = Shader.PropertyToID("_FireHot"), TowardEyeId = Shader.PropertyToID("_TowardEye");
     static readonly Color SoftSmoke = new(0.55f, 0.53f, 0.5f, 0.42f), SoftSpark = new(1f, 0.62f, 0.24f);
     readonly SoftLayer[] soft = new SoftLayer[4];
-    readonly List<HearthFlames.Card> cards = new();
-    readonly List<(Vector3 bed, float size, int seed)> softFires = new();
+    readonly Stack<List<HearthFlames.Card>> cardsSpare = new();
+    readonly List<(Vector3 bed, List<HearthFlames.Card> cards, float size)> softFires = new();
+    readonly Plane[] softPlanes = new Plane[6];
+    readonly Dictionary<int, float> softGlows = new();
+    const int SoftUnseenTurns = 4;
+    int softLookedAt = -1;
+    bool softLooks;
+    static readonly HearthFlames.Kind[] softKinds = (HearthFlames.Kind[])System.Enum.GetValues(typeof(HearthFlames.Kind));
+    Vector3 softEye;
+    System.Comparison<HearthFlames.Card> farthestCard;
+    System.Comparison<(Vector3 bed, List<HearthFlames.Card> cards, float size)> farthestFire;
 
     void Unseen(ParticleSystem ps)
     {
@@ -31,9 +40,25 @@ public partial class Village
     float SoftGlow(Vector3 bed, float size, int own, double now)
     {
         if (!HearthFlames.On) return 1f;
-        softFires.Add((bed, size, own));
+        bool seen = SoftInPicture(bed);
+        if (!seen && !GameClock.Scripted && (GameClock.Frame + own) % SoftUnseenTurns != 0 && softGlows.TryGetValue(own, out float last)) return last;
+        var cards = cardsSpare.Count > 0 ? cardsSpare.Pop() : new List<HearthFlames.Card>();
         HearthFlames.At(cards, bed, size, now, own, SoftWindAt(bed));
-        return HearthFlames.Glow(cards, size);
+        if (seen) softFires.Add((bed, cards, size));
+        else cardsSpare.Push(cards);
+        return softGlows[own] = HearthFlames.Glow(cards, size);
+    }
+
+    bool SoftInPicture(Vector3 bed)
+    {
+        if (softLookedAt != GameClock.Frame)
+        {
+            softLookedAt = GameClock.Frame;
+            var cam = Camera.main;
+            softLooks = cam != null;
+            if (softLooks) GeometryUtility.CalculateFrustumPlanes(cam, softPlanes);
+        }
+        return softLooks && GeometryUtility.TestPlanesAABB(softPlanes, new Bounds(bed + Vector3.up * SoftMiddle, Vector3.one * SoftReach));
     }
 
     Vector2 SoftWindAt(Vector3 at)
@@ -43,12 +68,20 @@ public partial class Village
         return new Vector2(wind.x, wind.z);
     }
 
-    void SoftFires(Camera cam, double now)
+    void SoftFires(Camera cam)
     {
-        if (cam == null || softFires.Count == 0) return;
-        var eye = cam.transform.position;
-        softFires.Sort((a, b) => (b.bed - eye).sqrMagnitude.CompareTo((a.bed - eye).sqrMagnitude));
-        foreach (HearthFlames.Kind kind in System.Enum.GetValues(typeof(HearthFlames.Kind)))
+        if (softFires.Count == 0) return;
+        if (cam == null)
+        {
+            foreach (var fire in softFires) cardsSpare.Push(fire.cards);
+            softFires.Clear();
+            return;
+        }
+        var eye = softEye = cam.transform.position;
+        farthestFire ??= (a, b) => (b.bed - softEye).sqrMagnitude.CompareTo((a.bed - softEye).sqrMagnitude);
+        farthestCard ??= (a, b) => (b.foot - softEye).sqrMagnitude.CompareTo((a.foot - softEye).sqrMagnitude);
+        softFires.Sort(farthestFire);
+        foreach (var kind in softKinds)
         {
             var layer = soft[(int)kind] ??= new SoftLayer { mesh = new Mesh { name = "Soft flames, " + kind, hideFlags = HideFlags.DontSave }, look = SoftLook(kind) };
             layer.at.Clear();
@@ -56,11 +89,11 @@ public partial class Village
             layer.uvs.Clear();
             layer.triangles.Clear();
         }
-        foreach (var (bed, size, own) in softFires)
+        foreach (var (bed, cards, size) in softFires)
         {
+            cardsSpare.Push(cards);
             bool fine = (bed - eye).sqrMagnitude < SoftFineWithin * SoftFineWithin;
-            HearthFlames.At(cards, bed, size, now, own, SoftWindAt(bed));
-            cards.Sort((a, b) => (b.foot - eye).sqrMagnitude.CompareTo((a.foot - eye).sqrMagnitude));
+            cards.Sort(farthestCard);
             foreach (var c in cards)
                 if (c.bright > 0f && (fine || c.kind is HearthFlames.Kind.Body or HearthFlames.Kind.Tongue)) Lay(soft[(int)c.kind], c, eye);
         }
@@ -77,6 +110,8 @@ public partial class Village
         }
     }
 
+    static readonly int[] softCorners = { 0, 2, 1, 1, 2, 3 };
+
     static void Lay(SoftLayer into, HearthFlames.Card c, Vector3 eye)
     {
         HearthFlames.Corners(c, eye, out var side, out var up);
@@ -90,7 +125,7 @@ public partial class Village
             into.colours.Add(colour);
             into.uvs.Add(new Vector4(u, v, c.seed, c.age));
         }
-        foreach (int i in new[] { 0, 2, 1, 1, 2, 3 }) into.triangles.Add(first + i);
+        foreach (int i in softCorners) into.triangles.Add(first + i);
     }
 
     Material SoftLook(HearthFlames.Kind kind)

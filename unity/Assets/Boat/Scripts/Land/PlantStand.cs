@@ -23,6 +23,7 @@ public sealed partial class PlantStand
     readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Kinds * Forms];
     readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Kinds * Forms];
     readonly bool[] fades = new bool[Kinds * Forms];
+    readonly Bounds[] boxes = new Bounds[Kinds * Forms];
     readonly HiddenBoxes hidden = new();
     public HillsSeen hills;
     Bounds extent;
@@ -144,28 +145,30 @@ public sealed partial class PlantStand
             distant[i] = d;
         }
         bool upload = stale;
-        if (stale)
+        if (stale) Gather();
+        for (int k = 0; k < near.Length; k++) Drawn(k, near[k], upload);
+    }
+
+    void Gather()
+    {
+        stale = false;
+        foreach (var list in near) list.Clear();
+        for (int i = 0; i < patches.Count; i++)
         {
-            stale = false;
-            foreach (var list in near) list.Clear();
-            for (int i = 0; i < patches.Count; i++)
+            if (!seen[i]) continue;
+            for (int k = 0; k < Kinds; k++)
             {
-                if (!seen[i]) continue;
-                for (int k = 0; k < Kinds; k++)
+                if (shapes[Kinds + k] == null)
                 {
-                    if (shapes[Kinds + k] == null)
-                    {
-                        TreeLevels.Add(near[k], patches[i].kinds[k], TreeLevels.Form.Whole, Small((Kind)k) ? low[i] : high[i], 1f);
-                        continue;
-                    }
-                    TreeLevels.Add(near[k], patches[i].kinds[k], TreeLevels.Form.Whole, beyond[i], whole[i]);
-                    float last = shapes[2 * Kinds + k] == null ? 0f : distant[i];
-                    TreeLevels.Add(near[Kinds + k], patches[i].kinds[k], TreeLevels.Form.Plain, beyond[i], whole[i], last);
-                    if (last > 0f) TreeLevels.Add(near[2 * Kinds + k], patches[i].kinds[k], TreeLevels.Form.Distant, beyond[i], whole[i], last);
+                    TreeLevels.Add(near[k], patches[i].kinds[k], TreeLevels.Form.Whole, Small((Kind)k) ? low[i] : high[i], 1f);
+                    continue;
                 }
+                TreeLevels.Add(near[k], patches[i].kinds[k], TreeLevels.Form.Whole, beyond[i], whole[i]);
+                float last = shapes[2 * Kinds + k] == null ? 0f : distant[i];
+                TreeLevels.Add(near[Kinds + k], patches[i].kinds[k], TreeLevels.Form.Plain, beyond[i], whole[i], last);
+                if (last > 0f) TreeLevels.Add(near[2 * Kinds + k], patches[i].kinds[k], TreeLevels.Form.Distant, beyond[i], whole[i], last);
             }
         }
-        for (int k = 0; k < near.Length; k++) Drawn(k, near[k], upload);
     }
 
     readonly bool[] shades = new bool[Kinds];
@@ -188,6 +191,7 @@ public sealed partial class PlantStand
         {
             buffer.SetData(list);
             fades[slot] = TreeLevels.AnyFades(list);
+            boxes[slot] = CutLeavesStood.Box(list, meshes[slot]);
             ForestStand.UploadedBytes += list.Count * 64L;
         }
         var block = blocks[slot] ??= new MaterialPropertyBlock();
@@ -201,7 +205,7 @@ public sealed partial class PlantStand
         LeafGrowthShown.Put(block, shapes[kind], flora is { } leafy ? LeafGrowth.Of(leafy) : (LeafGrowth.None, 0f, false));
         block.SetFloat(FootLightId, UnderOpenSky((Kind)kind) ? OpenSkyFoot : material.GetFloat(FootLightId));
         var shadows = slot != kind || !shades[kind] || Shadowless((Kind)kind) ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
-        var rp = new RenderParams(StandInFades.Of(material, fades[slot])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        var rp = new RenderParams(StandInFades.Of(material, fades[slot])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = shadows == UnityEngine.Rendering.ShadowCastingMode.On ? boxes[slot] : extent, matProps = block };
         bool closed = slot == (int)Kind.Vine && !ShoreShapes.GloryOpen(Hour);
         CutLeavesStood.Draw("plants", rp, closed ? gloryClosed : meshes[slot], closed ? gloryClosedShape : shapes[slot], list.Count);
     }

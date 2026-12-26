@@ -1111,6 +1111,7 @@ Life/GroundBelow.cs
 Life/HandLine.cs
 Life/Hushes.cs
 Life/LineFish.cs
+Life/ReefComesIn.cs
 Life/SchoolGrid.cs
 Life/Schooling.cs
 Life/SharkPlace.cs
@@ -1128,6 +1129,8 @@ Look/AshoreShapesSmall.cs
 Look/AshoreShapesYard.cs
 Look/BeachSands.cs
 Look/BirdKind.cs
+Look/CalmBand.cs
+Look/PlantBox.cs
 Look/DriftwoodShape.cs
 Look/FallenPalms.cs
 Look/FireFlow.cs
@@ -1219,6 +1222,8 @@ Materials/WetStuff.cs
 Materials/WetWeather.cs
 Materials/WreckPalette.cs
 Measure/FormChapters.cs
+Measure/PadPilot.cs
+Measure/PadWay.cs
 Measure/PassageHelm.cs
 Measure/WalkerReach.cs
 Menu/HandsLearnt.cs
@@ -1347,6 +1352,7 @@ Play/ThirdPerson.cs
 Play/TownStride.cs
 Play/TwoHandsOn.cs
 Play/ViewClear.cs
+Play/ViewTilt.cs
 Play/Voyage.cs
 Play/WarmPace.cs
 Save/CrewToCome.cs
@@ -1361,6 +1367,7 @@ Save/UpdateLine.cs
 Save/WorldToSave.cs
 Sea/BeachLook.cs
 Sea/Breakers.cs
+Sea/CalmShown.cs
 Sea/CurrentFelt.cs
 Sea/FoamTorn.cs
 Sea/OverTheSeas.cs

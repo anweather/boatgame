@@ -187,6 +187,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     static Texture3D shape, detail;
     static Texture2D footprints;
     ReflectionProbe probe;
+    SkyMirrored mirrored;
     public static bool noProbe, noAmbient;
     float nextProbe, nextRegion;
     int probeRender = -1;
@@ -259,7 +260,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     }
 
     static readonly int Region2Id = Shader.PropertyToID("_CloudRegion2"), SunDimId = Shader.PropertyToID("_SunDim"), CloudsLeastId = Shader.PropertyToID("_CloudShadowLeast"), LandOverId = Shader.PropertyToID("_LandOver");
-    static readonly int RegionId = Shader.PropertyToID("_CloudRegion"), RegionRectId = Shader.PropertyToID("_CloudRegionRect"),
+    static readonly int RegionId = Shader.PropertyToID("_CloudRegion"), RegionRectId = Shader.PropertyToID("_CloudRegionRect"), RegionEyeId = Shader.PropertyToID("_CloudRegionEye"),
         ShapeId = Shader.PropertyToID("_CloudShape"), FootId = Shader.PropertyToID("_CloudFoot"), DetailId = Shader.PropertyToID("_CloudDetail"),
         WindDirId = Shader.PropertyToID("_CloudWindDir"),
         WindId = Shader.PropertyToID("_CloudWind"), ById = Shader.PropertyToID("_CloudBy"), CirrusGridId = Shader.PropertyToID("_CirrusGrid"), RainFallId = Shader.PropertyToID("_RainFall"), CoverageId = Shader.PropertyToID("_CloudCoverage"),
@@ -341,6 +342,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
         probe = null;
         probeRender = -1;
+        mirrored?.Dispose();
+        mirrored = null;
         ambient?.Dispose();
         ambient = null;
     }
@@ -385,19 +388,22 @@ public partial class Sky : MonoBehaviour, IAirMaker
         using (Cost.Of("Sky.Table")) FillTable();
         Gust();
         FogWall();
-        if (Application.isPlaying && probe != null && GameClock.Reached(nextProbe) && !noProbe)
+        if (Application.isPlaying && probe != null && GameClock.Reached(nextProbe) && !noProbe && mirrored is not { Settled: false })
         {
             var cam = Camera.main;
             if (cam != null) probe.transform.position = cam.transform.position;
             using (Cost.Of("Sky.Probe")) probeRender = probe.RenderProbe();
             nextProbe = GameClock.Next(2f);
         }
-        if (Application.isPlaying && probeRender >= 0 && probe != null && probe.IsFinishedRendering(probeRender) && !noAmbient)
+        if (Application.isPlaying && probeRender >= 0 && probe != null && probe.IsFinishedRendering(probeRender))
         {
-            ambient ??= ambientCompute != null && SystemInfo.supportsComputeShaders ? new SkyAmbient(ambientCompute) : null;
+            mirrored?.Took(probe);
+            if (!noAmbient) ambient ??= ambientCompute != null && SystemInfo.supportsComputeShaders ? new SkyAmbient(ambientCompute) : null;
             ambient?.From(probe.realtimeTexture);
             probeRender = -1;
         }
+        mirrored?.Onward(GameClock.Step);
+        ambient?.Onward(GameClock.Step);
         if (!Application.isPlaying && GameClock.Reached(nextEnvironment)) EnvironmentAsPlayed();
     }
 
@@ -567,6 +573,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             if (Application.isPlaying) using (Cost.Of("Sky.Feel")) Feel();
         }
         using (Cost.Of("Sky.Region")) if (bakeRow >= 0) Region(Application.isPlaying && region != null ? GameClock.Scripted ? ScriptedRowsAFrame : RowsAFrame : RegionTexels);
+        SetV(RegionEyeId, new Vector4((at.x - stormsX0) / MapSize, (at.y - stormsZ0) / MapSize, storms != null ? 1f : 0f, 0f));
         ShowWeatherMaps();
         var hereWanted = new Vector4(force != null && !CirrusCombed.On ? 0.45f : Mathf.Lerp(0.3f, 0.85f, force != null ? force.Value.cirrus : Here.cirrus), Veiled(Here),
             Gloom(Here), Murk(Here));
@@ -1245,15 +1252,15 @@ public partial class Sky : MonoBehaviour, IAirMaker
             WeatherCells.Now(seed, now, Pace.Settings, at, systems, hourShift: Shift);
             return true;
         }
-        gathered.Begin(seed, now, Pace.Settings, at, Shift);
+        gathered.Begin(seed, now, Pace.Settings, at, Shift, CapsNear(at));
         return false;
     }
 
     void StartRegion(Vector2 at, Vector2 drift)
     {
         float texel = MapSize / RegionTexels;
-        bakeX0 = Mathf.Floor((at.x - MapSize * 0.5f) / texel) * texel;
-        bakeZ0 = Mathf.Floor((at.y - MapSize * 0.5f) / texel) * texel;
+        bakeX0 = WeatherMapBake.Corner(at.x, texel);
+        bakeZ0 = WeatherMapBake.Corner(at.y, texel);
         bakeRow = 0;
         if (bake == null || bake.Busy) bake = new WeatherMapBake();
         bake.Begin(seed, bakeX0, bakeZ0, texel, drift, systems, CloudFluff.Strength <= 0f, force, forcedAt ??= ForcedAt);
@@ -1347,6 +1354,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         probe.resolution = 128;
         probe.hdr = true;
         probe.importance = 10;
+        if (ambientCompute != null && SystemInfo.supportsComputeShaders) mirrored ??= new SkyMirrored(ambientCompute, probe);
         nextProbe = 0f;
     }
 

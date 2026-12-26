@@ -552,7 +552,7 @@ public class VillagePeople : MonoBehaviour
         Here = (made.alive, t);
         if (!gone) made.sings?.Step(t);
         made.beasts?.Before();
-        Everybody(eye, t);
+        Everybody(cam, t);
         if (!gone && made.talk != null && made.alive.weather != null)
             foreach (var (at, who, words) in made.alive.weather.rain.said)
                 if (at <= t && at > spoken && t - at < 2f) made.talk.Aside(who, words, t, eye);
@@ -593,7 +593,22 @@ public class VillagePeople : MonoBehaviour
         if (n.stay.post.covered && n.share >= 1f) drawn.Lies(PersonThings.BlanketOver(n.act), n.at, n.Turned, who.frame.share);
     }
 
-    void Everybody(Vector3 eye, float t)
+    readonly Plane[] inPicture = new Plane[6];
+
+    bool SleepsOutOfPicture(Vector3 at) => !GeometryUtility.TestPlanesAABB(inPicture, new Bounds(at, Vector3.one * SleeperRound));
+
+    const float SleeperRound = 4f;
+
+    void Everybody(Camera cam, float t)
+    {
+        var eye = cam.transform.position;
+        GeometryUtility.CalculateFrustumPlanes(cam, inPicture);
+        using (Cost.Of("VillagePeople.Where")) Where(eye, t);
+        using (Cost.Of("VillagePeople.Round")) Round(eye, t);
+        using (Cost.Of("VillagePeople.Drawn")) Drawn(eye, t);
+    }
+
+    void Where(Vector3 eye, float t)
     {
         var people = made.alive.life.people;
         now.Clear();
@@ -613,10 +628,20 @@ public class VillagePeople : MonoBehaviour
             if (n.Abed) abed.Add(n.at);
         }
         Sleepers.Lie(this, abed);
+    }
+
+    void Round(Vector3 eye, float t)
+    {
+        var people = made.alive.life.people;
         MakeWay(t, people, eye);
         Solid(t, people);
         living?.Stands(now, t);
         StormAsks(t, people);
+    }
+
+    void Drawn(Vector3 eye, float t)
+    {
+        var people = made.alive.life.people;
         var levels = LevelsOf(metres);
         bool bodied = false, low = Settings.LowDetail;
         shownWhole = shownBaked = shownPlain = 0;
@@ -634,6 +659,7 @@ public class VillagePeople : MonoBehaviour
             if (bodiesNear.TryGetValue(i, out var body)) body.Show(near);
             if (!now[i].seen || levels[i] == CrowdLevel.None) continue;
             bool sleeps = now[i].Abed, hat = !sleeps && made.alive.hats[i] && t < made.alive.SecondsAt(17f);
+            if (sleeps && !near && SleepsOutOfPicture(now[i].at)) continue;
             if (near)
             {
                 shownWhole++;
