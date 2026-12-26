@@ -1,8 +1,8 @@
-// The white of a rogue wave (SeaRingWaves.hlsl gives its water), worked out at every dot and not at the sea mesh's corners, whose triangles stretched it into small squares: the same crest and the same steepness it breaks over, and from them how white the dot is and how many bubbles are under it, with no texture read; where it is all but whole (RingHides) what the water under it mirrors and shows is not asked. A crest torn along its length, its lip hung down the front in tongues; where it is steeper than it breaks over a boiling band over its face and behind it; streaks down its back along the way it runs, lying still in the water as it passes under them, and older and thinner the farther behind: a crest runs twice as fast as its group, so what it was as it passed a place is the group's height half that far on. The water it sends up a beach (SeaFlood.hlsl) rolls in as a white wall torn the same way. Asked only while a rogue or its flood is on the sea, and past its reach nothing but how far off it is.
+// The white of a rogue wave (SeaRingWaves.hlsl gives its water), worked out at every dot and not at the sea mesh's corners, whose triangles stretched it into small squares: the same crest and the same steepness it breaks over, and from them how white the dot is and how many bubbles are under it, with no texture read; where it is all but whole (RingHides) what the water under it mirrors and shows is not asked. A crest torn along its length, its lip hung down the front in tongues over a tenth of the face, and over less than half of it where it is steeper than it breaks over; once its group is past its aim (RingBrokenFrom) it has broken and boils down the whole face. The face is measured down its own steepness, not across the ground, so its foam is not drawn out; streaks down its back along the way it runs, lying still in the water as it passes under them, and older and thinner the farther behind: a crest runs twice as fast as its group, so what it was as it passed a place is the group's height half that far on. The water it sends up a beach (SeaFlood.hlsl) rolls in as a white wall torn the same way. Asked only while a rogue or its flood is on the sea, and past its reach nothing but how far off it is.
 #ifndef BOAT_SEA_RING_FOAM_INCLUDED
 #define BOAT_SEA_RING_FOAM_INCLUDED
 
-static const float RingTrail = 50.0, RingFades = 40.0, RingLip = 0.9, RingBoils = 7.0, SeaFloodWhiteBehind = 1.6, RingHides = 0.85;
+static const float RingTrail = 50.0, RingFades = 40.0, RingBoils = 7.0, RingHangs = 0.6, RingBrokenFrom = 4.0, RingBrokenWhole = -5.0, SeaFloodWhiteBehind = 1.6, RingHides = 0.85;
 
 float SeaRingPassed(float stands, float off, float halfWide, float breaksOver)
 {
@@ -38,27 +38,30 @@ float2 SeaRingFoamOf(int i, float2 world, float depth, float2 dx, float2 dy)
     float stands = crests.x * crests.y * sector * (more.x > 0.0 ? saturate(depth / more.x) : 1.0), metres = 6.28318531 / crests.y;
     float behind = frac((rs - crests.z) / metres) * metres, front = more.w * metres, nears = metres - behind < front + 1.0 ? behind - metres : behind;
     float high = off < place.w ? stands * (0.5 + 0.5 * cos(3.14159265 * off / place.w)) : 0.0, breaks = saturate((high - 0.9 * more.y) / (more.y * 0.25));
-    float topped = saturate(high / (more.y * 0.3)) * white, back = lerp(1.7, RingBoils, breaks), aged = behind / RingFades;
+    float topped = saturate(high / (more.y * 0.3)) * white, broken = breaks * smoothstep(RingBrokenFrom, RingBrokenWhole, place.z), back = lerp(1.7, RingBoils, breaks), aged = behind / RingFades;
     float age = aged < 1.0 + metres / RingFades ? white * max(SeaRingPassed(stands, off - 0.5 * behind, place.w, more.y), SeaRingPassed(stands, off - 0.5 * (behind + metres), place.w, more.y) * exp(-metres / RingFades)) * exp(-aged) : 0.0;
-    bool tops = topped > 0.02 && nears > -RingLip * 2.9 - front * breaks && nears < 2.0 * back;
+    float tall = 2.0 * high / crests.y, down = nears < 0.0 ? tall * (0.5 - 0.5 * cos(3.14159265 * saturate(-nears / front))) - 0.4 * nears : -nears, hangs = tall * lerp(lerp(0.1, RingHangs, breaks), 2.4, broken);
+    bool tops = topped > 0.02 && down < 1.15 * hangs && nears < 2.0 * back;
     [branch] if (age <= 0.03 && !tops) return 0.0;
-    float2 fine = RingFine(dx, dy);
-
-    float broad = GustNoise(float2(cross / 13.0 + 7.0, along / 31.0)), crumbs = RingCrumbs(float2(cross / 0.83 + 61.0, nears / 0.9 + along / 9.0), fine.x);
-    float specks = 0.55 * crumbs + 0.45 * RingCrumbs(float2(cross, nears + 0.3 * along) / 0.27 + 17.0, fine.y), crest = 0.0, streaks = 0.0;
+    float pixel = nears < 0.0 ? max(length(dx), length(dy)) : FrothPixel(dx, dy), broad = FrothValue(float2(cross / 13.0 + 7.0, along / 31.0)), thick = 0.0, crest = 0.0, streaks = 0.0;
     [branch] if (tops)
     {
-        float torn = GustNoise(float2(cross / 3.1 + 31.0, nears / 2.6 + along / 23.0)), rough = 0.45 * broad + 0.35 * torn + 0.2 * crumbs;
-        breaks = saturate(breaks + 0.6 * (rough - 0.5) * step(0.001, breaks));
-        float lip = RingLip * (0.3 + 1.9 * torn * broad + 0.7 * crumbs);
-        back *= 0.2 + 0.6 * broad + torn * torn + 0.4 * crumbs;
-        crest = topped * smoothstep(-lip - front * breaks, 0.15 - lip, nears) * (1.0 - smoothstep(0.35 * back, back, nears)) * smoothstep(0.2, 0.62, rough + 0.5 * breaks + 0.12 * topped);
-        crest = smoothstep(0.12, 0.6, crest * (0.55 + 0.9 * specks)) * (1.0 - 0.6 * smoothstep(0.6, 0.3, 0.3 * broad + 0.35 * torn + 0.35 * specks));
+        float tongue = FrothValue(float2(cross / 1.7 + 0.35 * down, 5.0 + along / 60.0));
+        thick = topped * (nears < 0.0 ? saturate(1.15 - down / (hangs * (0.06 + 0.3 * broad + 0.64 * tongue * tongue))) : 1.0 - smoothstep(0.2, 0.9, nears / (back * (0.3 + 0.9 * broad))));
+    }
+    [branch] if (age <= 0.03 && thick <= 0.02) return 0.0;
+    float2 face = float2(cross, nears < 0.0 ? down : 0.3 * along - nears);
+    float crumbs = FrothNoise(face, 0.83, pixel, 61.0), specks = 0.55 * crumbs + 0.45 * FrothNoise(face, 0.22, pixel, 17.0);
+    [branch] if (thick > 0.02)
+    {
+        float torn = FrothValue(face / float2(2.3, 3.1) + 31.0), falls = FrothNoise(float2(cross + 0.5 * torn, face.y * 0.17), 0.31, pixel, 83.0);
+        float rough = 0.5 + 2.2 * (0.2 * torn + 0.12 * crumbs + 0.36 * specks + 0.32 * falls - 0.5), needs = lerp(1.0, 0.08, thick);
+        crest = smoothstep(needs - 0.1, needs + 0.1, rough) * smoothstep(0.02, 0.15, thick) * lerp(0.4, 1.0, smoothstep(needs, needs + 0.55, rough));
     }
     [branch] if (age > 0.03)
     {
-        float bent = cross + 7.0 * (broad - 0.5), strands = GustNoise(float2(bent / 1.9 + 11.0, along / 19.0)), hairs = RingCrumbs(float2(bent / 0.63 + 91.0, along / 7.0), fine.x), holes = GustNoise(float2(cross / 2.3, along / 2.9) + 131.0);
-        streaks = smoothstep(-0.1, 0.16, 0.42 * strands + 0.33 * hairs + 0.25 * holes + 0.15 * (specks - 0.5) - lerp(0.82, 0.42, age)) * lerp(0.35, 0.85, age) * smoothstep(0.03, 0.15, age);
+        float bent = cross + 7.0 * (broad - 0.5), strands = FrothValue(float2(bent / 1.9 + 11.0, along / 19.0)), hairs = FrothNoise(float2(bent, along * 0.09), 0.63, pixel, 91.0), holes = FrothValue(float2(cross / 2.3, along / 2.9) + 131.0);
+        streaks = smoothstep(-0.1, 0.16, 0.42 * strands + 0.33 * hairs + 0.25 * holes + 0.3 * (specks - 0.5) - lerp(0.82, 0.42, age)) * lerp(0.35, 0.85, age) * smoothstep(0.03, 0.15, age);
     }
     return float2(max(0.94 * crest, streaks), max(0.6 * crest, age * (0.25 + 0.5 * broad)));
 }

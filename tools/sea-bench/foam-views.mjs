@@ -1,4 +1,4 @@
-// The surf seen from off a beach and the great wave (#475), and a fresh sea from high up, drawn one after another: `node foam-views.mjs <folder> [--only surf-aloft,wave] [--light noon,low,fresh] [--size 1280x720] [--at-once 2] [--count] [--film 24 --rate 6]`, the first alone so what they share is compiled once. The great wave is one the game's own rules gave (`islands great-wave`), its middle, height and shift for each sixth of a second after the cast kept in great-wave.json. With --film each view is so many frames, its sky held.
+// The surf seen from off a beach and the great wave (#475), and a fresh sea from high up, drawn one after another: `node foam-views.mjs <folder> [--only surf-aloft,wave] [--light noon,low,fresh] [--size 1280x720] [--at-once 2] [--count] [--film 24 --rate 6] [--also "--set _FoamTorn=1,0,0,0"]`, the first alone so what they share is compiled once. The great wave is one the game's own rules gave (`islands great-wave`), its middle, height and shift for each sixth of a second after the cast kept in great-wave.json. With --film each view is so many frames, its sky held.
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -21,15 +21,20 @@ export const views = {
   'surf-mast': off('coral', 60, 10, -14),
   'surf-aloft': off('coral', 60, 100, -62),
   'wave-deck': wave(38, -28, 3, 0),
+  'wave-rising-deck': wave(36.7, -17, 3, 0),
+  'wave-broken-deck': wave(40.7, -53, 3, 0),
   'wave-mast': wave(38, -40, 12, -10),
   'wave-aloft': wave(38.5, -50, 100, -62),
   'wave-broken': wave(42.5, -60, 100, -62),
   'caps-aloft': () => ['--eye', '100', '--pitch', '-45', '--yaw', '20'],
+  'caps-deck': () => ['--eye', '3', '--pitch', '-10', '--yaw', '20'],
+  'caps-mast': () => ['--eye', '10', '--pitch', '-16', '--yaw', '20'],
 };
 export const lights = {
   noon: ['--hour', '12', '--weather', 'wind=2'],
   low: ['--hour', '17.4', '--weather', 'humidity=0.3,wind=2'],
   fresh: ['--hour', '14', '--weather', 'wind=3'],
+  ...Object.fromEntries([1, 2, 3, 4, 5].flatMap((wind) => [[`noon${wind}`, ['--hour', '12', '--weather', `wind=${wind}`]], [`low${wind}`, ['--hour', '17.4', '--weather', `humidity=0.3,wind=${wind}`]]])),
 };
 
 const surfFirst = (view, light) => (view.includes('--weather') ? [...view, ...light.slice(0, light.indexOf('--weather'))] : [...view, ...light]);
@@ -43,7 +48,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   mkdirSync(folder, { recursive: true });
   const draw = (v) => new Promise((done) => {
     let said = '';
-    const run = spawn('node', [join(here, 'bench.mjs'), 'draw', ...v.args, '--size', value('size', '1280x720'), ...(rest.includes('--count') ? ['--count'] : []), '--out', join(resolve(folder), `${v.name}.png`)],
+    const run = spawn('node', [join(here, 'bench.mjs'), 'draw', ...v.args, ...value('also', '').split(' ').filter(Boolean), '--size', value('size', '1280x720'), ...(rest.includes('--count') ? ['--count'] : []), '--out', join(resolve(folder), `${v.name}.png`)],
       { env: { LP_NUM_THREADS: String(Math.max(1, Math.floor(4 / atOnce))), ...process.env } });
     for (const from of [run.stdout, run.stderr]) from.on('data', (d) => { said += d; });
     run.on('close', (code) => {

@@ -2,14 +2,9 @@
 #ifndef BOAT_SURF_FOAM_INCLUDED
 #define BOAT_SURF_FOAM_INCLUDED
 
-static const float SurfFoamRuns = 1.7, SurfFoamLeast = 0.03, SurfFoamWander = 3.4, SurfFoamThinWhite = 0.4, SurfFoamRagged = 1.7, SurfFoamTorn = 0.13;
+#include "FoamFroth.hlsl"
 
-float SurfFoamNoise(float2 at, float size, float pixel, float salt)
-{
-    float kept = 1.0 - smoothstep(0.3, 1.0, pixel / size);
-    [branch] if (kept <= 0.0) return 0.5;
-    return lerp(0.5, GustNoise(at / size + salt), kept);
-}
+static const float SurfFoamRuns = 1.7, SurfFoamLeast = 0.03, SurfFoamWander = 3.4, SurfFoamThinWhite = 0.4, SurfFoamRagged = 1.7, SurfFoamTorn = 0.13;
 
 float SurfFoamTear(float2 world, float away)
 {
@@ -22,9 +17,9 @@ float SurfFoam(float2 still, float2 dx, float2 dy, float2 shoreward, float offsh
     thick = saturate(thick);
     float run = SurfFoamRuns * lerp(SurfRush(_SeaSurfPhase.x, wobble), SurfRush(_SeaSurfPhase.y, wobble), _SeaSurf.z), pixel = sqrt(max(length(dx), length(dy)) * min(length(dx), length(dy)));
     float2 at = still - shoreward * run;
-    float broad = SurfFoamNoise(at, 11.0, pixel, 3.0), patches = SurfFoamNoise(at, 3.7, pixel, 41.0), crumbs = SurfFoamNoise(at, 1.1, pixel, 77.0);
-    crumbs = lerp(crumbs, SurfFoamNoise(at, 0.29, pixel, 131.0), 0.45 * (1.0 - smoothstep(0.09, 0.29, pixel)));
-    float strands = SurfFoamNoise(float2(offshore + run + SurfFoamWander * (broad + 0.5 * patches), dot(at, float2(0.09, 0.07))), 2.3, pixel, 19.0);
+    float broad = FrothNoise(at, 11.0, pixel, 3.0), patches = FrothNoise(at, 3.7, pixel, 41.0), crumbs = FrothNoise(at, 1.1, pixel, 77.0);
+    crumbs = lerp(crumbs, FrothNoise(at, 0.29, pixel, 131.0), 0.45 * (1.0 - smoothstep(0.09, 0.29, pixel)));
+    float strands = FrothNoise(float2(offshore + run + SurfFoamWander * (broad + 0.5 * patches), dot(at, float2(0.09, 0.07))), 2.3, pixel, 19.0);
     strands = 1.0 - abs(2.0 * strands - 1.0);
     float rough = 0.5 + SurfFoamRagged * (0.18 * broad + lerp(0.4, 0.28, thick) * strands + lerp(0.1, 0.28, thick) * patches + lerp(0.32, 0.26, thick) * crumbs - 0.56), soft = lerp(0.17, 0.12, thick);
     float needs = lerp(0.88, 0.2, thick);

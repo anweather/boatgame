@@ -857,17 +857,11 @@ Shader "Boat/Sea"
                 }
                 foam *= 1.0 - glass;
                 float glowNight = GlowNight(), glowTorn = 0.0;
-                FoamNet net;
-                net.walls = 1.0;
-                net.blur = net.lost = 0.0;
-                net.close = 0.0;
-                net.uneven = 1.0;
                 [branch] if (_FoamTorn.x > 0.0)
                 {
                     float2 square = (input.local.zw - _SeaFoamRect.xy) * _SeaFoamRect.z, edge = min(square, 1.0 - square);
                     float inside = saturate(min(edge.x, edge.y) * 12.0) * step(0.5, _SeaFoamRect.w);
-                    float4 laidThere = SAMPLE_TEXTURE2D_LOD(_SeaFoamTex, sampler_LinearClamp, square, 0) * inside * (1.0 - glass);
-                    net.close = FoamNetClose(stillDx, stillDy);
+                    float4 laidThere = TornLaidAt(square, still, FrothPixel(stillDx, stillDy)) * inside * (1.0 - glass);
                     TornWind blows = TornBlows(local, input.surf.y / max(_SeaHs * 0.5, 0.1));
                     float low = 1.0 - smoothstep(0.06, 0.25, v.y), closer = lerp(1.0, 0.15, blows.caps),
                         afar = max(1.0 - inside, lerp(TornCapsInside, 1.0, blows.caps) * smoothstep(closer * lerp(TornCapsFrom, TornLowFrom, low), closer * lerp(TornCapsWhole, TornLowWhole, low),
@@ -885,14 +879,13 @@ Shader "Boat/Sea"
                         laidThere = max(laidThere, seenAfar * float4(0.3, 0.5, 0.6, 1.0));
                     }
                     bool torn = !hidden && TornLies(laidThere, blows);
-                    [branch] if (net.close > 0.0 && torn) net = FoamNetRead(still, stillDx, stillDy, n.xz);
                     [branch] if (torn)
                     {
                         half3 tornLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night)
                             + sun * 0.5 * lerp(1.0, clamp(dot(n, light.direction) / max(light.direction.y, 0.15), 0.3, 1.5), 0.7) + flash;
                         tornLight = FoamLitLow(tornLight, SampleSH(half3(0, 1, 0)), sun, dot(n, light.direction), light.direction.y);
                         [branch] if (_MoonSilver > 0.0) tornLight = SilverTinted(tornLight, saturate(_MoonSilver));
-                        color = lerp(color, TornFoam(still, stillDx, stillDy, laidThere, blows, tornLight, color, net), _FoamTorn.x);
+                        color = lerp(color, TornFoam(still, stillDx, stillDy, laidThere, blows, tornLight, color), _FoamTorn.x);
                     }
                     glowTorn = GlowTorn(laidThere.y, laidThere.w);
                 }

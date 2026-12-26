@@ -150,8 +150,8 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     a sum of all the waves in which short ones count 2.6 and long ones 0.35 and short ones only as far as they run with the wind, so
     caps are many and lie across it, as thick 250 m off as near; within 110 m a crest that breaks by the hull's own measure
     (`Breakers`) lays foam too, so water that comes aboard has its white (D2). `Shaders/FoamTorn.hlsl` draws it in one block of
-    `Sea.shader`, after the plain foam: a ragged white top, grey-white streaks along the wind, old rags, a turquoise stain, in a storm
-    combed threads on `FoamStreaks`' lines. Its patterns lie still in the water along `_SeaStreakA/B`'s two ways and turn to soft cover
+    `Sea.shader`, after the plain foam: a torn white top spilling over its front, patches of fine bubbles, strands along the wind, a turquoise stain, all cut from
+    noise of many sizes (`FoamFroth.hlsl`, #478) and in a storm combed threads on `FoamStreaks`' lines. A gale's patterns lie still in the water along `_SeaStreakA/B`'s two ways and turn to soft cover
     as a pixel outgrows them. Past 60 m (25 m from a deck) and past the square, small caps from the world's cells, each living 6 s, more
     with the wind. Laid (thin or more) at winds 2 to 6: 1.2, 3.3, 9.8, 19.8, 17.2%; plain, on the same bench: 1.2, 2.7, 9.6, 18.4, 16.6%.
     Rounds: `docs/research/looks/look-foam-torn/`.
@@ -200,6 +200,9 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
 - **The torn foam is drawn where foam can be seen (#1647, `TornLies`, `TornWhitens`):** four dots in five of a fair sea held a trace of old bubbles too thin for one step of 255. The far caps
   (`FoamCaps.hlsl`) ask a cell first for its own number against the most it could need, and for the clumps' noises only if it may hold a cap, then whether the cap can
   reach the dot, is gone by its age, or is dimmer than one found already; the specks only from where they are drawn.
+- **A whitecap is froth, not a net (#478, `FoamFroth.hlsl`):** near the eye the wash's bubble net (`FoamNet.hlsl`, now the wader's alone) and from 100 m up the patterns combed along the wind cut every whitecap, into cells or into rows of teeth. The far caps
+  (`FoamCaps.hlsl`), not the square's half-metre texels, were the blocks: with the square off they stay, with the caps off they go. `FrothMoved` carries the square a little down the wind in tongues, so no texel's side shows. `FrothValue` is a value noise at two thirds of `GustNoise`'s sums.
+- **The great wave is blue until it breaks (#478, `SeaRingFoam.hlsl`):** its lip hangs in tongues from the crest, more as it steepens, and the white comes down the face only as its group passes its aim (`RingBrokenFrom`, `RingBrokenWhole`, metres before and past it).
 - **What the torn foam replaces is not worked out (#1647).** With `_FoamTorn` whole, the older foam and the slow detail under it (`oldFoam`, `detailed` in `Sea.shader`'s Frag) are skipped, and the lace's holes are asked for only where surf, a wash,
   a whale or a whirlpool wants them (`foams`): a dot of fair sea reads 35 textures for 57. A texture read inside such a branch is given its slopes (`_GRAD`), taken outside it. Counted with `tools/sea-bench/bench.mjs draw ... --count`.
   Timed in a build at low detail, 2560x1440, a look left out at a time (RTX 4080 SUPER, 2026-12-24): of 4.4 to 5.3 ms of the card's the torn foam takes 0.8 to 1.4, on a sea with hardly any foam too, and is the first place to look; the beach 0.1 to 0.5, clear water
