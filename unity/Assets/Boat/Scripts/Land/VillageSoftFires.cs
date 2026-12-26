@@ -131,7 +131,10 @@ public partial class Village
     Material SoftLook(HearthFlames.Kind kind)
     {
         if (kind == HearthFlames.Kind.Smoke) return smoke == null ? null : new Material(smoke) { hideFlags = HideFlags.DontSave, name = "Soft smoke", renderQueue = FlamesQueue - 1 };
-        var m = new Material(kind == HearthFlames.Kind.Spark ? glowMaterial : FireOption.For(flameMaterial, kind == HearthFlames.Kind.Body ? "bonfire" : "torch")) { hideFlags = HideFlags.DontSave, name = "Soft " + kind, renderQueue = FlamesQueue + (int)kind };
+        var m = kind == HearthFlames.Kind.Spark ? new Material(glowMaterial) : FireOption.CopyOf(flameMaterial, kind == HearthFlames.Kind.Body ? "bonfire" : "torch");
+        m.hideFlags = HideFlags.DontSave;
+        m.name = "Soft " + kind;
+        m.renderQueue = FlamesQueue + (int)kind;
         m.SetFloat(DayCoolsId, SoftDay);
         m.SetFloat(TowardEyeId, SoftToward + 0.02f * (int)kind);
         m.SetFloat(DayTearId, kind == HearthFlames.Kind.Body ? SoftTear : SoftTongueTear);
