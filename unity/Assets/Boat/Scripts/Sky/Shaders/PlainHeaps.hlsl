@@ -78,39 +78,49 @@ float PlainEnvelope(float layer, float2 qxz, float inward, float top, float moun
 
 float HeapStuff(float envelope, float local, float3 q, float dist)
 {
-    float whole = smoothstep(0.0, CottonWhole, envelope);
-    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, 0).r * 0.5 + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.31, 0).r * 0.5;
-    float v = (envelope - CottonFrom) * CottonSteep + (n - 0.5) * CottonLumps * whole;
-    float detail = 1.0 - smoothstep(25000.0, 50000.0, dist), wispy = 0.5;
-    if (detail > 0.0 && v > -FluffEats * 0.5)
+    bool light = dist < 0.0;
+    float whole = smoothstep(0.0, CottonWhole, envelope), v = (envelope - CottonFrom) * CottonSteep, detail = light ? 1.0 : 1.0 - smoothstep(25000.0, 50000.0, dist);
+    float lumps = CottonLumps * whole, felt = lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6)) * CottonBillows * whole, rough = v, nothing = light ? CottonLightNothing : CottonNothing;
+    float most = 0.5 * CottonLumps + (1.0 - FluffBulge) * FluffEats * _CloudFluff * FluffCrown * CottonBillows;
+    float3 dq = q + float3(0, _CloudWind.y, 0);
+    [flatten] if (light)
     {
-        float3 dq = q + float3(0, _CloudWind.y, 0);
-        [branch] if (v > -0.15 && v < 1.0 / CottonWispsWithin)
-        {
-            float dn = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 600.0, max(log2((25.0 + dist * 0.006) * 32.0 / 600.0) - FluffErodeSharp, 0.0)).r;
-            float fine = 1.0 - smoothstep(3000.0, 12000.0, dist);
-            if (fine > 0.0)
-                dn = lerp(dn, dn * 0.65 + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 150.0 + 0.37,
-                    max(log2((25.0 + dist * 0.006) * 32.0 / 150.0) - FluffErodeSharp, 0.0)).r * 0.35, fine);
-            wispy = lerp(0.5, dn, detail);
-        }
-        v -= Fluff(dq, v, 1.0, dist) * lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6)) * CottonBillows * whole;
+        lumps *= CottonLightLumps;
+        felt *= CottonLightLumps;
+        most *= CottonLightLumps;
     }
-    float toe = pow(saturate(v * CottonEdge), CottonToe);
-    return toe * (1.0 - saturate(CottonWisps * (1.0 - wispy) * saturate(1.0 - v * CottonWispsWithin))) * 2.0;
+    [branch] if (!light || PlainLumpy)
+    {
+        [branch] if (v + most * whole <= nothing) return 0.0;
+        float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, 0).r * 0.5 + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.31, 0).r * 0.5;
+        v += (n - 0.5) * lumps;
+        rough = v;
+        [branch] if (detail > 0.0) v -= Fluff(dq, v, 1.0, dist, felt, nothing) * felt;
+    }
+    float toe = pow(saturate(v * CottonEdge), CottonToe) * 2.0, wispy = 0.5;
+    [branch] if (light) return toe * CottonLightDense;
+    [branch] if (v <= CottonNothing) return 0.0;
+    [branch] if (detail > 0.0 && rough > -0.15 && max(rough, v) < 1.0 / CottonWispsWithin)
+    {
+        float dn = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 600.0, max(log2((25.0 + dist * 0.006) * 32.0 / 600.0) - FluffErodeSharp, 0.0)).r;
+        float fine = 1.0 - smoothstep(3000.0, 12000.0, dist);
+        [branch] if (fine > 0.0)
+            dn = lerp(dn, dn * 0.65 + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 150.0 + 0.37,
+                max(log2((25.0 + dist * 0.006) * 32.0 / 150.0) - FluffErodeSharp, 0.0)).r * 0.35, fine);
+        wispy = lerp(0.5, dn, detail);
+    }
+    return toe * (1.0 - saturate(CottonWisps * (1.0 - wispy) * saturate(1.0 - v * CottonWispsWithin)));
 }
 
-float HeapStuffLight(float envelope, float local, float3 q)
+float2 PlainDamp(float2 at, bool light)
 {
-    float v = (envelope - CottonFrom) * CottonSteep;
-    [branch] if (PlainLumpy)
+    float2 damp = PlainAir;
+    [branch] if (light)
     {
-        float whole = smoothstep(0.0, CottonWhole, envelope);
-        float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, 0).r * 0.5 + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.31, 0).r * 0.5;
-        v += (n - 0.5) * CottonLumps * CottonLightLumps * whole;
-        v -= Fluff(q + float3(0, _CloudWind.y, 0), v, 1.0, -1.0) * lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6)) * CottonBillows * CottonLightLumps * whole;
+        [branch] if (PlainOwnAir) damp = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, (at - _CloudRegionRect.xy) * _CloudRegionRect.z, 0).ra * float2(1.0, 1.0 - HeapsSplit());
     }
-    return pow(saturate(v * CottonEdge), CottonToe) * CottonLightDense * 2.0;
+    else damp = Region(at).ra * float2(1.0, 1.0 - HeapsSplit());
+    return damp;
 }
 
 float PlainHeaps(float3 p, float dist, float sheets, out float local, out float storm)
@@ -118,17 +128,25 @@ float PlainHeaps(float3 p, float dist, float sheets, out float local, out float 
     local = 0.0;
     storm = 0.0;
     CastHere = 0.0;
+    bool light = dist < 0.0;
     float layer;
     float2 lean;
     float3 q = PlainPlace(p, layer, lean);
     if (layer < 0.0 || layer > 1.0) return 0.0;
     local = 1.0;
-    float4 wander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
-    float top, mountain;
-    float4 field = PlainField(layer, q, wander);
-    float inward = PlainHeap(field, DampMost, top, mountain);
-    [branch] if (sheets <= 0.0 && (inward < 0.02 || layer >= top)) return 0.0;
-    [branch] if (!FairFound) PlainAir = Region(p.xz - lean + wander.xy * 9000.0).ra * float2(1.0, 1.0 - HeapsSplit());
+    float top, mountain, inward;
+    float4 wander = HeapWander, field = HeapField;
+    [branch] if (!FairFound)
+    {
+        wander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
+        field = PlainField(layer, q, wander);
+        [branch] if (!light && sheets <= 0.0)
+        {
+            inward = PlainHeap(field, DampMost, top, mountain);
+            if (inward < 0.02 || layer >= top) return 0.0;
+        }
+        PlainAir = PlainDamp(p.xz - lean + wander.xy * 9000.0, light);
+    }
     storm = PlainAir.y * 0.5;
     float boost = 1.0 + 1.5 * storm;
     [branch] if (sheets > 0.0) sheets *= saturate(1.0 - Region2(p.xz - lean + wander.xy * 7000.0 + StrayOver(q.xz, 6000.0) * 3000.0).g * 1.6) * boost;
@@ -138,26 +156,9 @@ float PlainHeaps(float3 p, float dist, float sheets, out float local, out float 
         local = sheets > 0.0 ? TuftLit(p.y) : 1.0;
         return sheets;
     }
-    float envelope = PlainEnvelope(layer, q.xz, inward, top, mountain, false, local);
+    float envelope = PlainEnvelope(layer, q.xz, inward, top, mountain, light, local);
     if (envelope < 0.03) return sheets;
     return max(HeapStuff(envelope, local, q, dist) * boost, sheets);
-}
-
-float PlainLight(float3 p, float2 damp)
-{
-    float layer;
-    float2 lean;
-    float3 q = PlainPlace(p, layer, lean);
-    if (layer < 0.0 || layer > 1.0) return 0.0;
-    float4 wander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
-    float2 own = (p.xz - lean + wander.xy * 9000.0 - _CloudRegionRect.xy) * _CloudRegionRect.z;
-    [branch] if (PlainOwnAir && !FairFound) damp = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, own, 0).ra * float2(1.0, 1.0 - HeapsSplit());
-    float top, mountain, local;
-    float inward = PlainHeap(PlainField(layer, q, wander), saturate(max(damp.x * _CloudCoverage, damp.y * 1.4)), top, mountain);
-    if (inward < 0.02 || layer >= top) return 0.0;
-    float envelope = PlainEnvelope(layer, q.xz, inward, top, mountain, true, local);
-    if (envelope < 0.03) return 0.0;
-    return HeapStuffLight(envelope, local, q) * (1.0 + 0.75 * damp.y);
 }
 
 #endif

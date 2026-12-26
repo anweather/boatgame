@@ -865,6 +865,16 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
 
 #include "PlainHeaps.hlsl"
 
+bool CastClearsAll(float2 at, float2 q, float clears, bool light, out float storm)
+{
+    float2 warp = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q / WanderSpan, 0).xy;
+    float2 uv = (at + warp * 9000.0 - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    float3 here = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, uv, 0).gba;
+    float over = here.z * (1.0 - HeapsSplit());
+    storm = over * 0.5;
+    return max(here.x, here.y) <= 0.0 && over <= FairSheetFrom && 2.0 * (light ? CottonLightDense : 1.0) * (1.0 + 1.5 * storm) <= clears;
+}
+
 float Density(float3 p, float dist, out float local, out float storm)
 {
     CastHere = 0.0;
@@ -885,14 +895,16 @@ float Density(float3 p, float dist, out float local, out float storm)
         local = 1.0;
         return 0.0;
     }
-    [branch] if (cast < 1.0)
+    bool castAlone = cast >= 1.0;
+    [branch] if (!castAlone && cast >= CastAlone) castAlone = CastClearsAll(p.xz - leant, placed.xz, CastClears * smoothstep(0.4, 1.0, cast), dist < 0.0, storm);
+    FairFound = false;
+    local = castAlone && cast < 1.0 ? 1.0 : 0.0;
+    [branch] if (!castAlone)
     {
-        FairFound = false;
         [branch] if (!PlainHere) heaps = HeapsDensity(p, dist, sheets, local, storm);
         float2 bodyIs = float2(local, storm);
         float bodyThick = heaps;
-        [branch] if ((PlainHere || FairFound) && dist >= 0.0) heaps = PlainHeaps(p, dist, sheets, local, storm);
-        else if (PlainHere || FairFound) heaps = PlainLight(p, PlainAir);
+        [branch] if (PlainHere || FairFound) heaps = PlainHeaps(p, dist, sheets, local, storm);
         [flatten] if (FairFound && bodyThick > heaps)
         {
             heaps = bodyThick;
@@ -931,6 +943,32 @@ bool AboveEveryCloud(float3 p)
     ClearAir air = OverHead(p);
     [branch] if (air.room <= 0.0 && (_CloudFluff <= 0.0 || CastKnown)) air = BetweenHeaps(p, air);
     return air.room > 0.0;
+}
+
+bool NoRainSheetRound(float2 xz)
+{
+    float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    return SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, RoundMip).b <= 0.0;
+}
+
+static const float LandCloudLeans = 1300.0;
+static const float LightReaches = 3100.0, LightBareMip = 2.0;
+
+bool LightMeetsOnlyHeaps(float3 p, float3 sun)
+{
+    float reach = LightReaches * length(sun.xz);
+    float2 middle = p.xz + sun.xz * (LightReaches * 0.5), uv = (middle - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    bool bare = !BodiesMarched || length(p.xz - StormsAskedAt) < StormsClearFor - reach || length(p - BodyAskedAt) < BodyClearFor - LightReaches;
+    [branch] if (bare && LandNear)
+    {
+        float4 wide = float4(_CloudLand4[0].z, _CloudLand4[1].z, _CloudLand4[2].z, _CloudLand4[3].z);
+        float4 grown = float4(_CloudLand4[0].w, _CloudLand4[1].w, _CloudLand4[2].w, _CloudLand4[3].w);
+        float4 kept = rsqrt(max(wide, 1e-12)) + reach + LandCloudLeans;
+        bare = !any(grown > 0.0 && LandCloudsOff(p.xz) < kept * kept);
+    }
+    [branch] if (bare && !MapBare) bare = dot(SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, uv, LightBareMip).gb, 1.0)
+        + SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, LightBareMip).b <= 0.0;
+    return bare;
 }
 
 #include "FarHeaps.hlsl"
@@ -1104,6 +1142,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     bool lit = false;
     LandCloudsOnRay = LandCloudsAlong(camera.xz, d.xz);
     CastKnown = _CloudFluff > 0.0;
+    MapBare = false;
     BodiesMarched = AnyBodyMarched();
     CastShareNow = 0.0;
     CastWholeNow = 0.0;
@@ -1142,7 +1181,10 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         {
             CastShareNow = CastShare(p.xz, CastWholeNow);
             roundFrom = float3(DampRound, OpensHere, GreyRound);
-            roundTo = RoundOf(RegionAt(p.xz + d.xz * CastShareEvery, RoundMip));
+            float4 ahead = RegionAt(p.xz + d.xz * CastShareEvery, RoundMip);
+            roundTo = RoundOf(ahead);
+            MapBare = max(StormyRound, max(ahead.g, ahead.b)) <= 0.0;
+            [branch] if (MapBare) MapBare = NoRainSheetRound(p.xz + d.xz * (CastShareEvery * 0.5));
             castTill = t + CastShareEvery;
         }
         [branch] if (CastKnown) RoundIs(lerp(roundFrom, roundTo, saturate(1.0 - (castTill - t) / CastShareEvery)));
@@ -1233,6 +1275,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             farHeap = FarHeapShare(t) * (1.0 - front) * (1.0 - storm) > frac(jitter + i * 0.618034);
             floorHere = SeaOfCloudSeen() ? CastHere * FloorShare() : 0.0;
             toward = LightAsked(inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3, t > FarOffTheMap, farHeap, d, lightFrom, mu);
+            [branch] if (!toward.plain && FairFound) toward.plain = LightMeetsOnlyHeaps(p, lightFrom);
             toFlash = FlashSource(p) - p;
             flashAway = length(toFlash);
             flashes = _FlashColor.r > 0.0 && flashAway <= FlashFarthest ? 3 : 0;
@@ -1373,6 +1416,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         t += ds;
     }
     CastKnown = false;
+    MapBare = false;
     HeapsClear = false;
     PlainHere = false;
     float far = weight > 0.0 ? weighted / weight : start;

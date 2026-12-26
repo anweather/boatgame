@@ -114,7 +114,7 @@ Shader "Boat/Peak Cap"
                     float local;
                     float3 at = q + toSun * (t + step * 0.5);
                     float envelope = CapEnvelope(at, local);
-                    if (envelope >= CapLeast) depth += HeapStuffLight(envelope, local, CapFlowed(at) * CapScale) * step * CapStuff(saturate(at.z / _PeakCapAt.w));
+                    if (envelope >= CapLeast) depth += HeapStuff(envelope, local, CapFlowed(at) * CapScale, -1.0) * step * CapStuff(saturate(at.z / _PeakCapAt.w));
                     t += step;
                     step *= CapSunGrows;
                 }

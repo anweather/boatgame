@@ -13,11 +13,16 @@ static const float3 CastDark = float3(0.07, 0.125, 0.27), CastPale = float3(1.5,
 static const float CastClears = 3.0, CastGathers = 1.2;
 static const float LandCapFrom = 0.12, LandCapGone = 0.3;
 static const float CastWall = 1.2, CastWedge = 3.5, CastBurnLeast = 0.5, CastRough = 1.6;
+static const float CastRagMost = 2.2, CastNothing = 0.0005;
+static const float CastAlone = 0.75;
 static float CastHere = 0.0, CastWay = 0.0, CastOver = 0.0;
 static const float CastRoundFrom = 0.12, CastRoundFull = 0.24, GreyBent = 0.3, GreyRollDeep = 0.8;
 static const float GreyEdgeStep = 900.0, GreyEdgeSoft = 0.5, GreyEdgeUnlit = 0.06, GreyThinAsThick = 7.0, GreyOpensKept = 0.15, GreyEdgeBurns = 0.45, GreyFraysFrom = -0.5, GreyFraysTo = 2.2;
 static float3 CastSpot = 0.0;
 static const float3 GreyDark = float3(0.42, 0.48, 0.58), GreyPale = float3(2.6, 2.8, 3.1);
+
+static bool MapBare = false;
+static float StormyRound = 1.0;
 
 float CastShare(float2 xz, out float whole)
 {
@@ -26,6 +31,7 @@ float CastShare(float2 xz, out float whole)
     if (_CloudFluff <= 0.0) return 0.0;
     float4 broad = RegionAt(xz, CastMip), round = RegionAt(xz, RoundMip);
     RoundIs(RoundOf(round));
+    StormyRound = max(round.g, round.b);
     whole = smoothstep(CastFull, CastWhole, broad.a);
     return saturate(_CloudFluff) * smoothstep(CastFrom, CastFull, broad.a) * smoothstep(CastRoundFrom, CastRoundFull, round.a)
         * StormKept(xz) * (1.0 - smoothstep(0.02, 0.1, max(round.b, round.g)));
@@ -96,16 +102,21 @@ float CastDensity(float3 p, float3 q, float dist, float whole, out float local)
     float sag = Noise2(q.xz / 8000.0, 0.83) * CastSag;
     float deep = CastDeep * smoothstep(-0.4, lerp(CastWall, CastWedge, way), cover);
     float stepLong = dist < 0.0 ? FluffLightStep : 25.0 + dist * 0.006;
-    float rag = FluffRead(q + 390.0, stepLong, 2400.0, FluffShown(stepLong, 2400.0), false) - 0.3;
-    if (dist >= 0.0 && dist < 15000.0) rag += (0.5 - FluffRead(q, stepLong, 750.0, FluffShown(stepLong, 750.0), true)) * 0.75;
-    if (dist >= 0.0 && dist < 7000.0) rag += (0.5 - FluffRead(q + 150.0, stepLong, 160.0, FluffShown(stepLong, 160.0) * (1.0 - dist / 7000.0), true)) * 0.6;
+    float bottom = CastLowest + sag, frays = saturate(1.0 - cover), eaten = CastRagged * CastRough * (1.0 - saturate(cover * 0.6));
+    float greyed = lerp(1.0, smoothstep(GreyFraysFrom, GreyFraysTo, cover), GreyRound);
+    [branch] if (up >= bottom + deep * (1.0 + 0.8 * CastRagMost * frays) || up <= CastLowest - 40.0) return ground * floorSeen;
+    float rag = 0.0;
+    [branch] if (eaten > 0.0 || frays > 0.0) rag = FluffRead(q + 390.0, stepLong, 2400.0, FluffShown(stepLong, 2400.0), false) - 0.3;
+    float finer = dist >= 0.0 && dist < 15000.0 ? dist < 7000.0 ? 0.675 : 0.375 : 0.0, most = saturate(cover * 1.5 + 0.2 - (rag - finer) * eaten) * greyed;
+    bool ragged = (eaten > 0.0 || frays > 0.0) && finer > 0.0 && most * most * CastDense > CastNothing;
+    [branch] if (ragged) rag += (0.5 - FluffRead(q, stepLong, 750.0, FluffShown(stepLong, 750.0), true)) * 0.75;
+    [branch] if (ragged && dist < 7000.0) rag += (0.5 - FluffRead(q + 150.0, stepLong, 160.0, FluffShown(stepLong, 160.0) * (1.0 - dist / 7000.0), true)) * 0.6;
     rag *= CastRough;
-    float bottom = CastLowest + sag, frays = saturate(1.0 - cover);
     float top = bottom + deep * (1.0 + 0.8 * rag * frays);
     bottom = min(bottom + frays * max(rag + 0.1, 0.0) * CastFrays, top - 0.35 * deep);
     float v = saturate(cover * 1.5 + 0.2 - rag * CastRagged * (1.0 - saturate(cover * 0.6)));
     v *= smoothstep(bottom - 40.0, bottom + 160.0, up) * (1.0 - smoothstep(top - 0.5 * deep, top, up));
-    v *= lerp(1.0, smoothstep(GreyFraysFrom, GreyFraysTo, cover), GreyRound);
+    v *= greyed;
     return lerp(v * v * CastDense, ground, floorSeen);
 }
 
