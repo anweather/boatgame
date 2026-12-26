@@ -75,8 +75,7 @@ public static class CityHouses
                 if (k.WalkedInto) t.walkedInto.Add(k.recipe, k.corner, k.turn, k.mirrored);
                 t.whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
                 if (k.recipe.role == BuildingRole.Furniture && BoneWall.Part(k.recipe.type) == null && k.recipe.type != BoneFieldWall.Name) continue;
-                t.plain.Add(k.recipe, k.corner, k.turn, k.mirrored);
-                t.block.AddBlock(k.recipe, k.corner, k.turn, k.mirrored);
+                CityAfar.Seen(k.recipe, t.plain, t.block, k.corner, k.turn, k.mirrored);
             }
             t.at /= Mathf.Max(1, t.kits);
         });

@@ -1,4 +1,4 @@
-// A place's buildings one by one as the game draws them by distance, three things a building in turn: whole, plain and block, each about its own middle on the ground, for the measure of how alike they are (levels.mjs). "home" is the home village's houses, "home-before" as the game drew them from afar until #1766; "<city>=<kind>,<kind>" a city's.
+// A place's buildings one by one as the game draws them by distance, three things a building in turn: whole, plain and block, each about its own middle on the ground, for the measure of how alike they are (levels.mjs). "home" is the home village's houses, "home-before" as the game drew them from afar until #1766; "<city>=<kind>,<kind>" a city's, with "before" among them as they were.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -18,7 +18,7 @@ public static class LevelsScene
     static IEnumerable<Program.Thing> Levels(string name, KitRecipe r, KitMesh whole, KitMesh plain, KitMesh block, bool city)
     {
         foreach (var (level, mesh) in new[] { ("whole", whole), ("plain", plain), ("block", block) })
-            yield return new Program.Thing { what = name + "|" + level, mesh = mesh, frontage = r.frontage, depth = r.depth, door = "", paletted = city && level != "whole", metred = !city && level != "whole" };
+            yield return new Program.Thing { what = name + "|" + level, mesh = mesh, frontage = r.frontage, depth = r.depth, door = "", paletted = city && level != "whole", bare = city, metred = !city && level != "whole" };
     }
 
     static List<Program.Thing> Home(bool now)
@@ -100,7 +100,7 @@ public static class LevelsScene
     static List<Program.Thing> City(string name, string[] kinds)
     {
         var city = KitBuildings.City(name);
-        return kinds.SelectMany(kind =>
+        return kinds.Where(k => k != "before").SelectMany(kind =>
         {
             var t = Array.Find(city.types, k => k.name == kind) ?? throw new ArgumentException($"{kind}: one of {string.Join(", ", city.types.Select(k => k.name))}");
             var plot = KitBlueprints.Has(kind) ? KitBlueprints.PlotFor(kind, 0, t.frontage, t.depth) : new Vector2(t.frontage, t.depth);
@@ -108,8 +108,17 @@ public static class LevelsScene
             var corner = new Vector3(-r.frontage * 0.5f, 0f, -r.depth * 0.5f);
             var tile = new CityTile();
             tile.whole.Add(r, corner, Quaternion.identity);
-            tile.plain.Add(r, corner, Quaternion.identity);
-            tile.block.AddBlock(r, corner, Quaternion.identity);
+            if (!Array.Exists(kinds, k => k == "before"))
+            {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                CityAfar.Seen(r, tile.plain, tile.block, corner, Quaternion.identity, false);
+                Console.WriteLine($"{kind}: {tile.plain.Triangles} and {tile.block.Triangles} triangles from afar, made in {clock.ElapsedMilliseconds} ms");
+            }
+            else
+            {
+                tile.plain.Add(r, corner, Quaternion.identity);
+                tile.block.AddBlock(r, corner, Quaternion.identity);
+            }
             return Levels(kind, r, tile.whole, tile.plain, tile.block, true);
         }).ToList();
     }

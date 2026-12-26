@@ -1,4 +1,4 @@
-# The numbers and the sheets of levels.mjs: for each building and line how much the two outlines overlap, how far the lit and shaded sides' mean colour and brightness are apart (roof and what is under it by themselves, parted at the whole's widest row), and whole beside far beside what lies between them. levels.py <folder of levels.mjs> [--sheet "<building>"]
+# The numbers and the sheets of levels.mjs: for each building and line how much the two outlines overlap, how far the lit and shaded sides' mean colour and brightness are apart (roof and what is under it by themselves, parted at the whole's widest row), and whole beside far beside what lies between them. levels.py <folder of levels.mjs> [--sheet "<building>"], or levels.py <folder now> --beside <folder before> <out.png> <larger> [building ...]: whole, before and now for each sun at the lines.
 import json
 import sys
 from pathlib import Path
@@ -114,8 +114,32 @@ def sheet(folder, said, building, sides, suns, share=1.0, larger=2):
     return page
 
 
+def beside(now, before, out, larger, names):
+    folders = [Path(before), Path(now)]
+    was, is_ = [json.loads((f / "stands.json").read_text()) for f in folders]
+    old, new = pairs(was), pairs(is_)
+    keys = [k for k in new if new[k]["whole"]["line"] == k[2] and k[3] in ("front", "left") and k in old and (not names or k[0] in names)]
+    rows = {}
+    for k in keys:
+        three = [read(folders[1], new[k]["whole"]), read(folders[0], old[k]["far"]), read(folders[1], new[k]["far"])]
+        rows.setdefault((k[0], k[1], k[2], k[3]), []).extend(seen(p, is_["tone"]) for p in three)
+    sizes = {k: max(p.shape[0] for p in v) * larger for k, v in rows.items()}
+    wide = max(len(v) * (sizes[k] + 2) for k, v in rows.items())
+    page = Image.new("RGB", (max(wide, 620), sum(v + 16 for v in sizes.values())), (24, 26, 30))
+    d, y = ImageDraw.Draw(page), 0
+    for k, some in rows.items():
+        d.text((4, y + 2), f"{k[0]}, {k[3]}, {k[1]} from {k[2]} m: whole, before, now; the sun ahead, then beside, then behind", fill=(230, 230, 230))
+        for i, p in enumerate(some):
+            im = Image.fromarray((p * 255 + 0.5).astype(np.uint8)).resize((p.shape[1] * larger, p.shape[0] * larger), Image.NEAREST)
+            page.paste(im, (i * (sizes[k] + 2), y + 14))
+        y += sizes[k] + 16
+    page.save(out)
+
+
 def main():
     folder = Path(sys.argv[1])
+    if sys.argv[2:3] == ["--beside"]:
+        return beside(folder, sys.argv[3], sys.argv[4], int(sys.argv[5]), sys.argv[6:])
     said = json.loads((folder / "stands.json").read_text())
     if "--sheet" in sys.argv:
         names = [sys.argv[sys.argv.index("--sheet") + 1]]

@@ -88,6 +88,13 @@ public sealed class AfarShape
         Add(soft, at);
     }
 
+    public void Upright(Vector3 lo, Vector3 hi)
+    {
+        Vector3 At(int i, float y) => new(i % 4 is 1 or 2 ? hi.x : lo.x, y, i % 4 < 2 ? hi.z : lo.z);
+        for (int i = 0; i < 4; i++) Add(Hard, At(i, lo.y), At(i + 1, lo.y), At(i + 1, hi.y), At(i, hi.y));
+        Add(Hard, At(0, hi.y), At(1, hi.y), At(2, hi.y), At(3, hi.y));
+    }
+
     public void Round(int sides, int rows, Func<int, int, Vector3> at, int soft) => Sheet(sides, rows, (i, j) => at(i % sides, j), soft, true);
 
     public void Along(int columns, int rows, Func<int, int, Vector3> at, int soft) => Sheet(columns, rows, at, soft, false);
@@ -117,6 +124,23 @@ public sealed class AfarShape
 
     public void Post(Vector3 foot, Vector3 top, float thick, int sides = 3) =>
         Round(sides, 1, (i, j) => (j == 0 ? foot : top) + new Vector3(Mathf.Sin(2f * Mathf.PI * i / sides), 0f, Mathf.Cos(2f * Mathf.PI * i / sides)) * (thick * 0.5f), Soft());
+
+    public static AfarShape Of(KitMesh mesh)
+    {
+        var s = new AfarShape();
+        foreach (var k in mesh.skins)
+            for (int i = 0; i < k.triangles.Count;)
+            {
+                int first = k.triangles[i];
+                var at = new List<Vector3> { k.vertices[first], k.vertices[k.triangles[i + 1]] };
+                bool turned = k.triangles[i + 1] > k.triangles[i + 2];
+                if (turned) at[1] = k.vertices[k.triangles[i + 2]];
+                for (; i < k.triangles.Count && k.triangles[i] == first; i += 3) at.Add(k.vertices[k.triangles[i + (turned ? 1 : 2)]]);
+                if (turned) at.Reverse();
+                s.Add(Hard, at.ToArray());
+            }
+        return s;
+    }
 
     public void Take(AfarShape other)
     {

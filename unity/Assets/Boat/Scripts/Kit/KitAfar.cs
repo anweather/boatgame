@@ -7,48 +7,73 @@ public static class KitAfar
 {
     public const string Look = "kit.afar";
     public const int Dots = 112;
-    const float LeastSquare = 0.05f, Finest = 200f;
-    static readonly (float up, int around, float share)[] seenFrom = { (1f, 10, 1f), (9f, 7, 0.5f), (32f, 5, 0.5f) };
+    const float LeastSquare = 0.05f, ToneSquare = 5f, Finest = 200f;
+    public const int QuickDots = 56;
+    static readonly (float up, int around, float share)[] seenFrom = { (1f, 10, 1f), (9f, 7, 0.5f), (32f, 5, 0.5f) }, seenQuickly = { (3f, 8, 1f), (32f, 4, 0.5f) };
 
-    public static KitMesh.Skin Baked(KitMesh mesh, AfarShape shape, AfarSheet sheet = null)
+    public static KitMesh.Skin Pictured(AfarWhole whole, AfarShape shape, AfarSheet sheet)
     {
-        var whole = new AfarWhole(mesh);
-        var pictures = sheet == null ? null : shape.charts.ConvertAll(c => new AfarPicture(c));
-        var told = Looked(whole, shape, pictures);
-        var facings = Facings(shape);
-        return sheet == null ? Toned(shape, told, facings) : Pictured(shape, told, facings, pictures, sheet);
+        var pictures = shape.charts.ConvertAll(c => new AfarPicture(c));
+        Looked(whole, shape, seenFrom, Dots, look =>
+        {
+            for (int dot = 0; dot < look.near.hit.Length; dot++)
+                if (look.Both(dot, out int t, out int u))
+                {
+                    var (face, square) = look.Face(u);
+                    pictures[face.chart].Told(look.far.On(u, look.cheap.Shares(dot, look.far.Corners(u)))).Add(whole.At(t, look.near.Shares(dot, whole.solid.Corners(t))), look.toward, look.share * square * square);
+                }
+        });
+        return Pictured(shape, Facings(shape), pictures, sheet);
     }
 
-    static AfarTold[] Looked(AfarWhole whole, AfarShape shape, List<AfarPicture> pictures)
+    public static KitMesh.Skin Toned(AfarWhole whole, AfarShape shape, bool round = false)
     {
         var told = new AfarTold[shape.faces.Count];
         for (int f = 0; f < told.Length; f++) told[f] = new AfarTold();
+        Looked(whole, shape, seenQuickly, QuickDots, look =>
+        {
+            for (int dot = 0; dot < look.near.hit.Length; dot++)
+            {
+                if (!look.Both(dot, out int t, out int u)) continue;
+                int first = dot, f = look.far.owner[u / 3];
+                while (dot + 1 < look.near.hit.Length && look.near.hit[dot + 1] == t && look.cheap.hit[dot + 1] == u) dot++;
+                told[f].Add(whole.At(t, look.near.Shares((first + dot) / 2, whole.solid.Corners(t))), look.toward, (dot - first + 1) * look.share * Mathf.Pow(look.Face(u).square, ToneSquare));
+            }
+        });
+        return Toned(shape, told, round);
+    }
+
+    sealed class Compared
+    {
+        public AfarView near, cheap;
+        public AfarSolid far;
+        public AfarShape shape;
+        public Vector3 toward;
+        public float share;
+
+        public bool Both(int dot, out int t, out int u)
+        {
+            t = near.hit[dot];
+            u = cheap.hit[dot];
+            return t != AfarView.Nothing && u != AfarView.Nothing;
+        }
+
+        public (AfarShape.Face face, float square) Face(int u)
+        {
+            var face = shape.faces[far.owner[u / 3]];
+            return (face, Mathf.Max(LeastSquare, Vector3.Dot(toward, face.Way)));
+        }
+    }
+
+    static void Looked(AfarWhole whole, AfarShape shape, (float up, int around, float share)[] from, int dots, Action<Compared> look)
+    {
         var far = new AfarSolid(shape);
-        foreach (var (up, around, share) in seenFrom)
+        foreach (var (up, around, share) in from)
             for (int k = 0; k < around; k++)
             {
                 var toward = AfarLight.Way(360f * (k + 0.25f) / around, up);
-                AfarView near = new AfarView(toward, whole.lo, whole.hi, Dots).Draw(whole.solid), cheap = new AfarView(toward, whole.lo, whole.hi, Dots).Draw(far);
-                Compared(near, cheap, (t, shares, u, on) =>
-                {
-                    int f = far.owner[u / 3];
-                    float square = Mathf.Max(LeastSquare, Vector3.Dot(toward, shape.faces[f].Way)), counts = share * square * square;
-                    var seen = whole.At(t, shares);
-                    told[f].Add(seen, toward, counts);
-                    pictures?[shape.faces[f].chart].Told(on).Add(seen, toward, counts);
-                }, whole.solid, far);
+                look(new Compared { near = whole.From(toward, dots), cheap = new AfarView(toward, whole.lo, whole.hi, dots).Draw(far), far = far, shape = shape, toward = toward, share = share });
             }
-        return told;
-    }
-
-    static void Compared(AfarView near, AfarView cheap, Action<int, Vector3, int, Vector2> both, AfarSolid whole, AfarSolid far)
-    {
-        for (int dot = 0; dot < near.hit.Length; dot++)
-        {
-            int t = near.hit[dot], u = cheap.hit[dot];
-            if (t == AfarView.Nothing || u == AfarView.Nothing) continue;
-            both(t, near.Shares(dot, whole.Corners(t)), u, far.On(u, cheap.Shares(dot, far.Corners(u))));
-        }
     }
 
     static Vector3[][] Facings(AfarShape shape)
@@ -82,7 +107,7 @@ public static class KitAfar
         }
     }
 
-    static KitMesh.Skin Toned(AfarShape shape, AfarTold[] told, Vector3[][] facings)
+    static KitMesh.Skin Toned(AfarShape shape, AfarTold[] told, bool round)
     {
         var skin = new KitMesh.Skin(Look);
         var all = new AfarTold();
@@ -90,28 +115,28 @@ public static class KitAfar
         if (!all.Known) return skin;
         for (int f = 0; f < told.Length; f++)
         {
-            var tone = Tones.At((told[f].Known ? told[f] : all).Answer(facings[f]));
-            Lay(skin, shape.faces[f], facings[f], _ => tone);
+            var of = told[f].Known ? told[f] : all;
+            var facings = of.Turned(shape.faces[f], round);
+            var tone = Tones.At(of.Answer(facings));
+            Lay(skin, shape.faces[f], facings, _ => tone);
         }
         return skin;
     }
 
-    static KitMesh.Skin Pictured(AfarShape shape, AfarTold[] told, Vector3[][] facings, List<AfarPicture> pictures, AfarSheet sheet)
+    static KitMesh.Skin Pictured(AfarShape shape, Vector3[][] facings, List<AfarPicture> pictures, AfarSheet sheet)
     {
         var skin = new KitMesh.Skin(AfarSheet.Look);
-        for (int f = 0; f < told.Length;)
+        for (int f = 0; f < shape.faces.Count;)
         {
             int chart = shape.faces[f].chart, first = f, from = skin.vertices.Count;
-            var all = new AfarTold();
-            for (; f < told.Length && shape.faces[f].chart == chart; f++)
+            for (; f < shape.faces.Count && shape.faces[f].chart == chart; f++)
             {
                 var face = shape.faces[f];
                 var own = facings[f];
                 pictures[chart].Painted(face.on, i => own[i]);
-                all.Add(told[f]);
                 Lay(skin, face, own, i => face.on[i] + new Vector2(AfarSheet.Gutter, AfarSheet.Gutter));
             }
-            var (wide, high, dots) = pictures[chart].Whole(all, facings[first][0]);
+            var (wide, high, dots) = pictures[chart].Whole(facings[first][0]);
             sheet.Take(skin, from, skin.vertices.Count, wide, high, dots);
         }
         return skin;

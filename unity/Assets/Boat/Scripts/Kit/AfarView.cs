@@ -92,6 +92,21 @@ public sealed class AfarView
         Array.Fill(deep, float.MinValue);
     }
 
+    public (float[] rows, float middle) Rows()
+    {
+        var rows = new float[high - 2];
+        float sum = 0f, all = 0f;
+        for (int y = 1; y < high - 1; y++)
+            for (int x = 0; x < wide; x++)
+            {
+                if (hit[y * wide + x] == Nothing) continue;
+                rows[y - 1] += 1f / scale;
+                sum += x + 0.5f;
+                all++;
+            }
+        return (rows, Vector3.Dot(middle, right) + (all > 0f ? sum / all - wide * 0.5f : 0f) / scale);
+    }
+
     Vector3 On(Vector3 p)
     {
         var d = p - middle;

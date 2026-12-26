@@ -531,6 +531,7 @@
     <GameModuleFile Include="$(Game)CityKinds/Faces/NightLook.cs"                         Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/NightRow.cs"                          Module="citykindfaces" />
     <GameModuleFile Include="$(Game)Kit/AboardPaint.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/AfarHouse.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarLight.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarPicture.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarShape.cs"                                     Module="kit" />
@@ -541,6 +542,7 @@
     <GameModuleFile Include="$(Game)Kit/BlockPacked.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/BuiltParts.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/CarriedParts.cs"                                  Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/CityAfar.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/CityLooks.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/CloverKnot.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/FlamePaint.cs"                                    Module="kit" />

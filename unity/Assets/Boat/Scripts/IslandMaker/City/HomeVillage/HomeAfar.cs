@@ -12,7 +12,7 @@ public static class HomeAfar
     static readonly float[] Courses = { 0f, 0.2f, 0.46f, 0.76f, 1f };
 
     public static KitMesh.Skin Seen(SettlementBuilding b, HomeVillagePlan plan, KitRecipe recipe, AfarSheet sheet) =>
-        KitAfar.Baked(KitMesh.Of(recipe), Of(b, plan, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z)))), sheet);
+        KitAfar.Pictured(new AfarWhole(KitMesh.Of(recipe)), Of(b, plan, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z)))), sheet);
 
     public static AfarShape Of(SettlementBuilding b, HomeVillagePlan plan, Func<Vector2, float> below)
     {

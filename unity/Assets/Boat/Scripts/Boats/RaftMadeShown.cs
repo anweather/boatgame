@@ -82,7 +82,7 @@ public static class RaftMadeShown
             var uvs = new List<Vector2>(afar.vertexCount);
             foreach (var (id, mesh) in plain)
             {
-                var at = new Vector2(KitDrawn.PaletteU(id), 0.5f);
+                var at = new Vector2(KitDrawn.PaletteU(id), KitDrawn.PaletteV);
                 for (int k = 0; k < mesh.vertexCount; k++) uvs.Add(at);
             }
             afar.SetUVs(0, uvs);

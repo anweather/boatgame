@@ -2,12 +2,23 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A whole building as it is looked at to paint its shape from afar (#1766): its triangles, and what one shows at a point: its look's colour or its painting's there, its facing, and how dark it is indoors.
+// A whole building as it is looked at to paint its shape from afar (#1766): its triangles, and what one shows at a point: its look's colour or its painting's there, its facing, and how dark it is indoors; a look at it is kept for the next shape painted from it (From).
 public sealed class AfarWhole
 {
     public readonly AfarSolid solid = new();
     public readonly Vector3 lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue;
     readonly List<(KitMesh.Skin skin, KitPainting painting, Vector3 colour, float shade, int first)> skins = new();
+
+    readonly List<(Vector3 toward, int dots, AfarView view)> looks = new();
+
+    public AfarView From(Vector3 toward, int dots)
+    {
+        foreach (var look in looks)
+            if (look.toward == toward && look.dots == dots) return look.view;
+        var view = new AfarView(toward, lo, hi, dots).Draw(solid);
+        looks.Add((toward, dots, view));
+        return view;
+    }
 
     public AfarWhole(KitMesh mesh)
     {

@@ -21,7 +21,7 @@ public static class Program
         public KitMesh mesh;
         public float frontage, depth;
         public string door;
-        public bool paletted, metred;
+        public bool paletted, metred, bare;
     }
 
     public static int Main(string[] args)
@@ -384,7 +384,7 @@ public static class Program
             }
             foreach (var whole in t.mesh.skins)
             {
-                var k = sheeted ? whole : KitGrain.StuffOf(whole.look) != null ? KitGrain.Laid(whole) : HomeGrain.Laid(whole);
+                var k = sheeted || t.bare ? whole : KitGrain.StuffOf(whole.look) != null ? KitGrain.Laid(whole) : HomeGrain.Laid(whole);
                 var painted = PaintedAs(k);
                 if (painted != null) laidOn[painted.name] = painted;
                 if (sheet != null && painted != null)

@@ -49,10 +49,13 @@ public sealed class AfarPicture
             }
     }
 
-    public (int wide, int high, Color32[] dots) Whole(AfarTold instead, Vector3 facing)
+    public (int wide, int high, Color32[] dots) Whole(Vector3 facing)
     {
         if (Array.IndexOf(known, true) < 0)
         {
+            var instead = new AfarTold();
+            foreach (var one in told)
+                if (one != null) instead.Add(one);
             Array.Fill(dots, instead.Known ? instead.Answer(facing) : Unseen);
             Array.Fill(known, true);
         }

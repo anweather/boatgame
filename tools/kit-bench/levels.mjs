@@ -8,7 +8,7 @@ import { tools } from '../sky-bench/bench.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), High = 1440, Fov = 60, SunHigh = 35, EyeHigh = 2, Fine = 4, DotsAtOnce = 12e6;
 const rad = (d) => (d * Math.PI) / 180;
-export const Kinds = { home: 'home', 'home-before': 'home-before', bone: 'bone=rib house,kelp hut,bone carver' };
+export const Kinds = { home: 'home', 'home-before': 'home-before', bone: 'bone=rib house,kelp hut,bone carver', 'bone-before': 'bone=before,rib house,kelp hut,bone carver' };
 export const Lines = { home: [['plain', 300], ['block', 600]], 'home-before': [['plain', 300], ['block', 600]], city: [['plain', 150], ['block', 600]] };
 const Sides = [['front', 180, 0], ['right', 90, 0], ['back', 0, 0], ['left', 270, 0], ['above', 215, 35]];
 const Suns = [['ahead', 0], ['beside', 90], ['behind', 180]];

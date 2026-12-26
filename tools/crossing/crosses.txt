@@ -795,6 +795,7 @@ IslandMaker/Sites.cs
 IslandMaker/TrailsToViews.cs
 IslandMaker/Way.cs
 Kit/AboardPaint.cs
+Kit/AfarHouse.cs
 Kit/AfarLight.cs
 Kit/AfarPicture.cs
 Kit/AfarShape.cs
@@ -804,6 +805,7 @@ Kit/AfarView.cs
 Kit/AfarWhole.cs
 Kit/BuiltParts.cs
 Kit/CarriedParts.cs
+Kit/CityAfar.cs
 Kit/CityLooks.cs
 Kit/CloverKnot.cs
 Kit/FlamePaint.cs

@@ -51,7 +51,7 @@ public class KitAfarTests
     [Test]
     public void ABoxPaintedFromABoxThrowsBackItsOwnColour()
     {
-        var skin = KitAfar.Baked(Box(), Shape());
+        var skin = KitAfar.Toned(new AfarWhole(Box()), Shape());
         var pixels = Tones.Pixels();
         Assert.That(skin.Triangles, Is.EqualTo(8));
         foreach (var uv in skin.uvs) Near(Light(KitMesh.ColourOf(Wall)), OnTheTable(pixels, uv), 0.06f, "a wall");
@@ -61,7 +61,7 @@ public class KitAfarTests
     public void APictureKeepsTheColourToItsSmallestSizes()
     {
         var sheet = new AfarSheet();
-        var skin = KitAfar.Baked(Box(), Shape(), sheet);
+        var skin = KitAfar.Pictured(new AfarWhole(Box()), Shape(), sheet);
         sheet.Pack();
         Assert.That(sheet.Mips[^1].Length, Is.EqualTo(1));
         Assert.That(sheet.High & (sheet.High - 1), Is.EqualTo(0));
