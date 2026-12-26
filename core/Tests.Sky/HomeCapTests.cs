@@ -1,4 +1,6 @@
 // The grown home island's cloud cap (C159): over its summit, its base in the cloud forest's band so the top stands in cloud, there most of the time and taken only by a storm; today's island has none.
+using System.IO;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -89,5 +91,45 @@ public class HomeCapTests
         var middle = Grown().GrownHighestAt;
         Assert.Less(((ForestCap.GroundAt(middle, 0, 0) + ForestCap.GroundAt(middle, n - 1, n - 1)) * 0.5f - middle).magnitude, 0.01f);
         Assert.AreEqual(2f * ForestCap.GroundHalf / n, ForestCap.GroundAt(middle, 1, 0).x - ForestCap.GroundAt(middle, 0, 0).x, 0.01f);
+    }
+
+    [Test]
+    public void TheNearerOfTwoCloudsIsKnownByTheWayToItOverTheGround()
+    {
+        var laid = Laid(0.9f, new Vector2(0f, 8f));
+        var summit = Grown().GrownHighestAt;
+        Assert.AreEqual(0f, laid.Away(new Vector3(summit.x, 500f, summit.y)), 0.01f);
+        Assert.AreEqual(1500f, laid.Away(new Vector3(summit.x + 900f, 2f, summit.y - 1200f)), 0.1f);
+    }
+
+    static string Shader(string name)
+    {
+        string folder = TestContext.CurrentContext.TestDirectory;
+        while (!Directory.Exists(Path.Combine(folder, "unity", "Assets"))) folder = Path.GetDirectoryName(folder);
+        return File.ReadAllText(Path.Combine(folder, "unity/Assets/Boat/Scripts/Sky/Shaders", name));
+    }
+
+    [Test]
+    public void LandBehindItsCloudIsDeepenedByALowSunAsTheSkyBehindItIs()
+    {
+        string tone = Shader("ToneCurve.shader"), form = Shader("PeakCapForm.hlsl");
+        Assert.That(tone, Does.Contain("land *= 1.0 - CapBefore(unbent)"), "without it the peak shows through its cloud as a pale dome in the evening");
+        foreach (string file in new[] { "ToneCurve.shader", "PeakCap.shader" })
+        {
+            Assert.That(Shader(file), Does.Contain("#include \"PeakCapForm.hlsl\""), file);
+            Assert.That(Shader(file), Does.Not.Contain("float CapEnvelope("), file + " has a form of its own");
+        }
+        Assert.That(form, Does.Not.Contain("SampleSceneDepth"), "D20");
+    }
+
+    [Test]
+    public void AsThickInTheToneCurveAsTheCloudItselfIsTowardTheLight()
+    {
+        string form = Shader("PeakCapForm.hlsl"), heaps = Shader("HeapShapes.hlsl");
+        float Number(string text, string name) => float.Parse(Regex.Match(text, $@"\b{name} = ([\d.]+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.AreEqual(Number(heaps, "CottonFrom"), Number(form, "CapSolidFrom"), 1e-5f);
+        Assert.AreEqual(Number(heaps, "CottonSteep") * Number(heaps, "CottonEdge"), Number(form, "CapSolidSteep"), 1e-5f);
+        Assert.AreEqual(Number(heaps, "CottonToe"), Number(form, "CapSolidToe"), 1e-5f);
+        Assert.AreEqual(Number(heaps, "CottonLightDense") * 2f, Number(form, "CapSolidDense"), 1e-5f);
     }
 }

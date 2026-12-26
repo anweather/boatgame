@@ -31,7 +31,7 @@ public class ForestBeacon : MonoBehaviour
     [System.NonSerialized] MaterialPropertyBlock[] heapBlocks, homeBlocks;
     [System.NonSerialized] MaterialPropertyBlock homeRainBlock, softBlock, homeSoftBlock;
     readonly Ground under = new(), homeUnder = new();
-    float highest, night;
+    float highest, night, nearest;
 
     sealed class Ground
     {
@@ -96,6 +96,7 @@ public class ForestBeacon : MonoBehaviour
     void OnDisable()
     {
         if (Instance == this) Instance = null;
+        Shader.SetGlobalVector(SoftAtId, Vector4.zero);
         Free(ref curtain);
         Free(ref heap);
         Free(ref homeHeap);
@@ -123,6 +124,13 @@ public class ForestBeacon : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("ForestBeacon.Update");
+        nearest = float.MaxValue;
+        Drawn();
+        if (nearest == float.MaxValue) Shader.SetGlobalVector(SoftAtId, Vector4.zero);
+    }
+
+    void Drawn()
+    {
         int islands = IslandsSeen.FocusSeed;
         madeFor = islands != IslandsSeen.AnySeed ? islands : 1;
         var cam = Camera.main;
@@ -158,9 +166,23 @@ public class ForestBeacon : MonoBehaviour
         block.SetVector(SoftReachId, laid.reach);
         block.SetVector(GroundAtId, new Vector4(laid.at.x, laid.at.z, ground.Whole ? ForestCap.GroundHalf : 0f, 0f));
         if (ground.Whole) block.SetTexture(GroundId, ground.Heights);
+        ToTheToneCurve(laid, cam.transform.position, ground);
         Vector3 size = laid.Size, middle = laid.Middle;
         var rp = new RenderParams(soft) { worldBounds = FarShapes.Bounds(cam.transform.position, middle - Vector3.up * size.y, size.magnitude, size.y * 2f), matProps = block, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
         Graphics.RenderMesh(rp, box, 0, Matrix4x4.TRS(middle, Quaternion.LookRotation(new Vector3(laid.way.x, 0f, laid.way.y)), size));
+    }
+
+    void ToTheToneCurve(ForestCap.Soft laid, Vector3 eye, Ground ground)
+    {
+        float away = laid.Away(eye);
+        if (away >= nearest) return;
+        nearest = away;
+        Shader.SetGlobalVector(SoftId, laid.cap);
+        Shader.SetGlobalVector(SoftAtId, laid.at);
+        Shader.SetGlobalVector(SoftWayId, laid.way);
+        Shader.SetGlobalVector(SoftReachId, laid.reach);
+        Shader.SetGlobalVector(GroundAtId, new Vector4(laid.at.x, laid.at.z, ground.Whole ? ForestCap.GroundHalf : 0f, 0f));
+        if (ground.Whole) Shader.SetGlobalTexture(GroundId, ground.Heights);
     }
 
     static Mesh Box()

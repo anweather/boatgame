@@ -71,6 +71,8 @@ public static class ForestCap
             reach = new Vector4(wide * SoftBox, tall * SoftFalls, wide, tall * SoftStands);
         }
 
+        public float Away(Vector3 eye) => new Vector2(at.x - eye.x, at.z - eye.z).magnitude;
+
         public Vector3 Size => new(reach.x * 2f, reach.y + reach.w, reach.z + at.w);
 
         public Vector3 Middle => new Vector3(at.x, at.y + (reach.w - reach.y) * 0.5f, at.z) + new Vector3(way.x, 0f, way.y) * ((at.w - reach.z) * 0.5f);
