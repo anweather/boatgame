@@ -104,11 +104,45 @@ public class IceCaveTests
     }
 
     [Test]
+    public void WhereTheWornIceEndsItIsTheGamesWallToTheHairAndAllOfItIsReplacedByWhatIsCut()
+    {
+        for (float y = -2f; y < 24f; y += 0.5f)
+            foreach (float x in new[] { IceCave.WornWest, IceCave.WornEast })
+                for (float z = -14f; z < 4f; z += 1f) Assert.AreEqual(0f, cave.Value.Worn(new Vector3(x, y, z)));
+        for (float x = IceCave.WornWest; x <= IceCave.WornEast; x += 0.5f)
+            for (float z = -14f; z < 4f; z += 1f) Assert.AreEqual(0f, cave.Value.Worn(new Vector3(x, cave.Value.front.Top(x, IceCave.WornRows), z)));
+    }
+
+    static float FrontAt(float x, float y)
+    {
+        float z = -24f;
+        while (z < 20f && !cave.Value.Solid(new Vector3(x, y, z))) z += 0.1f;
+        return z;
+    }
+
+    [Test]
+    public void AnUnevenBrowHangsOverTheMouthTheFootIsUndercutAndNoLedgeLiesBeforeIt()
+    {
+        var brows = Enumerable.Range(-8, 17).Select(x => cave.Value.Brow(x)).ToArray();
+        Assert.Greater(brows.Max() - brows.Min(), 1.5f);
+        for (float x = -7f; x <= 7f; x += 1f) Assert.Less(FrontAt(x, cave.Value.Brow(x) + 0.6f), FrontAt(x, 6f) - 1.5f, $"the brow at {x}");
+        foreach (float x in new[] { -9.5f, -8.5f, 8.5f, 9.5f }) Assert.Greater(FrontAt(x, 0.5f), FrontAt(x, 4f) + 0.5f, $"the foot at {x}");
+        for (float x = -8f; x <= 8f; x += 1f) Assert.Greater(FrontAt(x, 0.2f), -7f, $"a ledge at {x}");
+        Assert.That(cave.Value.Icicles(), Has.Count.InRange(8, 40));
+        foreach (var (root, _, tall) in cave.Value.Icicles()) Assert.IsTrue(cave.Value.Solid(root) && root.y - tall > 3f, $"{root}");
+    }
+
+    [Test]
     public void AwayFromTheMouthTheWallIsTheGamesOwnAndTheSameSeedCutsTheSameCave()
     {
         var front = cave.Value.front;
         for (float x = -90f; x <= 90f; x += 7.5f)
             Assert.AreEqual(IceWall.FaceZ(1, front.worldX + x) - front.worldZ, front.Line(x), 1e-3f);
+        for (int c = -12; c <= 14; c++)
+        {
+            var (outward, up, _, _) = front.Column(c * IceStrip.FineStep);
+            for (int row = 1; row < 9; row++) Assert.AreEqual(front.Line(c * IceStrip.FineStep) - outward[row], front.Face(c * IceStrip.FineStep, up[row]), 0.02f, $"column {c}, row {row}");
+        }
         var again = new IceCave(new IceFront(1));
         for (float s = 0f; s < 90f; s += 7f) Assert.AreEqual(cave.Value.Off(new Vector3(4f, 2f, s)), again.Off(new Vector3(4f, 2f, s)));
     }

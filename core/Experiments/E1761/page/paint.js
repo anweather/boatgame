@@ -141,7 +141,8 @@ vec3 caved() {
     flaws += (0.5 * crack * smoothstep(0.4, 0.7, deepNoise(r * 0.5 + 2.0)) + 0.35 * bubbles) * exp(-0.35 * float(k));
   }
   flaws *= saturate(1.3 - pixel * 7.0);
-  float white_ = saturate(air_ + 0.45 * flaws * (1.0 - air_));
+  float outer = 1.0 - smoothstep(0.945, 0.99, comes.w), white_ = mix(saturate(air_ + 0.45 * flaws * (1.0 - air_)), 1.0, 0.72 * outer * smoothstep(-3.0, -8.0, p.z) * smoothstep(0.25, 0.6, deepNoise(p * vec3(0.3, 0.16, 0.3) + 13.0) + 0.05 * p.y));
+  white_ *= 1.0 - 0.75 * outer * smoothstep(-8.5, -4.0, p.z) * smoothstep(8.5, 6.0, length(vec2(p.x, max(p.y - 1.5, 0.0) * 1.15)));
   vec3 own = mix(vec3(0.16, 0.34, 0.46), vec3(0.70, 0.79, 0.83), white_);
   own = mix(own, vec3(0.17, 0.145, 0.115) * (0.7 + 0.6 * deepNoise(p * 9.0)), dirt * (0.55 + 0.4 * grit));
   float ripples = 0.0;
@@ -152,7 +153,7 @@ vec3 caved() {
   }
   float turned_ = (0.42 + 0.58 * max(dot(m, comes_), 0.0)) / (0.42 + 0.58 * max(dot(n, comes_), 0.0)), seen_ = 0.86 + 0.14 * smoothstep(0.0, 0.3, a.w);
   vec3 lit_ = falls * turned_ * seen_ * (1.0 + 0.55 * ripples), shines = mix(through, vec3(0.40, 0.92, 1.22) * dot(through, vec3(0.2, 0.5, 0.3)) * 1.35, 0.62 * white_) * (1.0 - 0.8 * dirt) * (1.0 + 0.07 * rim + 0.75 * dot(lean, vec3(0.25, 0.8, 0.1)));
-  shines *= 1.55;
+  shines *= 1.55 * (1.0 - (0.6 + 0.25 * smoothstep(-7.0, -1.0, p.z)) * outer);
   float sun_ = sunned(p + n * 0.05, n);
   vec3 c = own * (lit_ + sunLight * max(dot(m, sunWay), 0.0) * sun_) + shines + vec3(0.02, 0.10, 0.15) * sunLight * sun_ * (1.0 - white_);
   vec3 r = reflect(-v, m);
@@ -376,9 +377,9 @@ void main() {
   float behind = farOf(uv);
   vec4 day = daylit(p.xz);
   vec2 milk = milkAt(p.xz);
-  float in_ = day.a, depth = mix(40.0, 4.5, in_), lost, splash, line_ = max(max(-0.4 - milk.x, milk.x - 0.4), 0.0), thick_ = milk.y * mix(0.0, 1.0, smoothstep(-0.35 - footprint * 0.3, 0.35 + footprint * 0.3, milk.x));
+  float in_ = day.a, depth = mix(40.0, 4.5, in_), lost, splash, line_ = max(max(-0.4 - milk.x, milk.x - 0.4), 0.0), thick_ = milk.y * mix(0.0, 1.0, smoothstep(-0.2 - footprint * 0.3, 0.2 + footprint * 0.3, milk.x));
   thick_ = max(thick_, in_);
-  vec2 slope = lean + rippled(p.xz, footprint, lost) * calm * 1.15 * mix(1.0, 0.72, thick_);
+  vec2 slope = lean + rippled(p.xz, footprint, lost) * calm * mix(1.15, 1.7, thick_ * (1.0 - in_) * smoothstep(90.0, 20.0, away)) * mix(1.0, 0.85, thick_);
   if (in_ > 0.0 && away < 60.0) slope += dripRings(p.xz, splash);
   vec3 up = vec3(0.0, 1.0, 0.0), n = normalize(vec3(-slope.x, 1.0, -slope.y));
   float mss = 0.0022 + 2.0 * lost * calm * calm + 0.010 * smoothstep(0.2, 3.0, footprint), shadow = sunned(p + up * 0.1, up);
@@ -392,7 +393,11 @@ void main() {
   BlueShut = BlueShutUnder(over, light.direction.y);
   color = mix(color, mix(BlueOverSand, vec3(1.0), blueOpen) * BlueWater(blueLight, into, 0.0, 0.0, sunward), max(blueOpen, BlueShoalKept));
   color = mix(color, dot(color, vec3(0.3, 0.5, 0.2)) * vec3(0.8, 0.96, 1.02), 0.6 * (1.0 - in_));
-  vec3 milky = mix(vec3(0.040, 0.19, 0.205), vec3(0.075, 0.275, 0.265), thick_) * (0.93 + 0.14 * noise(p.xz * 0.045 + 3.0)) * (over + sun * (0.12 + 0.88 * light.direction.y));
+  float open_ = 1.0 - in_, near_ = open_ * saturate(1.25 - footprint * 1.3);
+  vec2 run_ = mat2(0.94, 0.34, -0.34, 0.94) * (p.xz + 13.0 * vec2(noise(p.xz * 0.06 + 3.0), noise(p.xz * 0.06 + 19.0))) + vec2(0.0, clock * 0.12);
+  float cloud_ = noise(run_ * vec2(0.5, 0.11)) * 0.45 + noise(run_ * vec2(1.5, 0.4) + 7.0) * 0.35 + (0.6 * noise(run_ * vec2(3.6, 1.3) + 2.0) + 0.4 * noise(run_ * vec2(9.0, 3.1) + 5.0)) * 0.2, billow = (smoothstep(0.25, 0.75, cloud_) - 0.5) * near_;
+  thick_ *= 1.0 - open_ * 0.2 * smoothstep(0.55, 0.2, cloud_) * saturate(1.25 - footprint * 0.4);
+  vec3 milky = mix(vec3(0.026, 0.135, 0.165), vec3(0.085, 0.265, 0.255), saturate(thick_ + 0.55 * billow)) * (0.93 + 0.14 * noise(p.xz * 0.045 + 3.0)) * (1.0 + 0.16 * billow) * (over + sun * (0.12 + 0.88 * light.direction.y));
   color = mix(color, milky, 0.96 * smoothstep(0.0, 0.6, thick_));
   absorbed += vec3(1.7) * thick_;
   float facing = max(dot(-v, ahead), 0.2), down = sqrt(1.0 - (1.0 - v.y * v.y) / 1.78), thick = max(0.0, behind - here) / facing * down;
@@ -411,10 +416,10 @@ void main() {
   half3 sky_ = airOf(mirrored);
   float share = BlueMirror(dot(n, v), sigma, into, clamp(v.y, 0.0, 1.0), sunward);
   share = mix(share, 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0), in_);
-  share = min(share, mix(mix(1.0, mix(0.45, 0.13, thick_), smoothstep(60.0, 420.0, away)), 1.0, in_)) * mix(1.0, 0.62, thick_ * (1.0 - in_));
+  share = min(share, mix(mix(1.0, mix(0.45, 0.13, thick_), smoothstep(60.0, 420.0, away)), 1.0, in_)) * mix(1.0, mix(1.0, 0.62, smoothstep(30.0, 160.0, away)), thick_ * open_);
   sky_ = BlueSky(sky_, blueLight, light.direction.y, sunward);
   vec4 thing = textureLod(turnedOver, clamp(uv + vec2(n.x, n.z * 0.6) * mix(0.16, 0.34, in_) / (1.0 + 0.02 * away), 0.001, 0.999), 0.0);
-  sky_ = mix(sky_, thing.rgb, thing.a * mix(0.6 * exp(-away / 300.0), 1.0, in_));
+  sky_ = mix(sky_, thing.rgb, thing.a * mix(mix(0.6, 0.9, thick_ * smoothstep(90.0, 30.0, away)) * exp(-away / 300.0), 1.0, in_));
   color *= mix(1.0, BlueUnderDark(sky_, over), blueOpen * (1.0 - thick_));
   float edge = smoothstep(0.0, 0.12, max(depth, under));
   color = mix(color, sky_, share * mix(0.35, 1.0, edge));

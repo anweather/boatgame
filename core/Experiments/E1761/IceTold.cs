@@ -75,7 +75,7 @@ public static class IceTold
         for (int c = 1; c < xs.Count; c++)
             for (int row = 0; row + 1 < IceStrip.Rows; row++)
             {
-                if (row < 4 && Mathf.Abs(xs[c]) < PatchedTo + 0.1f && Mathf.Abs(xs[c - 1]) < PatchedTo + 0.1f) continue;
+                if (row < IceCave.WornRows && xs[c - 1] > IceCave.WornWest - 0.1f && xs[c] < IceCave.WornEast + 0.1f) continue;
                 int p = (c - 1) * IceStrip.Rows + row, q = c * IceStrip.Rows + row;
                 foreach (int t in new[] { p, p + 1, q, q, p + 1, q + 1 }) b.Write((uint)t);
                 tris += 2;
@@ -83,11 +83,11 @@ public static class IceTold
         return (at.Count, tris);
     }
 
-    const float PatchedTo = 15f;
-
     public static (List<Vector3> at, List<Vector3> ways, List<int> tris) Cut(IceCave cave, float step)
     {
-        var made = new RockSkin(cave).Made(new Vector3(-31f, -IceCave.Deep - 1.4f, -24f), new Vector3(31f, 13.4f, 108f), step, p => (p.z < 14f && p.y < 11.3f && Mathf.Abs(p.x) < PatchedTo + 1.5f) || cave.Hollow(p) > -1.5f);
+        bool Worn(Vector3 p) => p.z < 14f && p.x > IceCave.WornWest - step && p.x < IceCave.WornEast + step && p.y < cave.front.Top(p.x, IceCave.WornRows) + step;
+        var made = new RockSkin(cave).Made(new Vector3(-31f, -IceCave.Deep - 1.4f, -24f), new Vector3(31f, 25.5f, 108f), step, p => Worn(p) || cave.Hollow(p) > -1.5f);
+        foreach (var (root, wide, tall) in cave.Icicles()) Icicle(made, root, wide, tall, cave.front.seed);
         var ways = new Vector3[made.at.Count];
         var tris = made.tris;
         for (int t = 0; t < tris.Count; t += 3)
@@ -98,18 +98,62 @@ public static class IceTold
         return (made.at, ways.Select(n => n.normalized).ToList(), tris);
     }
 
-    public static float Inside(IceCave cave, Vector3 p) => Mathf.Max(0.94f * cave.AtMouth(p), cave.Hollow(p) > -2.2f ? Shaping.Between(0.4f, 3.4f, -cave.front.Before(p)) : 0f);
-
-    public static void Cave(string folder, IceCave cave, CaveLight light, List<int> tris, int skin)
+    static void Icicle(RockSkin made, Vector3 root, float wide, float tall, int seed)
     {
+        const int Round = 7, Down = 7;
+        int first = made.at.Count, id = Mathf.RoundToInt(root.x * 100f);
+        for (int j = 0; j < Down; j++)
+            for (int i = 0; i < Round; i++)
+            {
+                float s = (float)j / (Down - 1), a = i * 2f * Mathf.PI / Round + 0.4f * j, r = wide * Mathf.Pow(1f - s, 0.8f) * (1f + 0.35f * (Seeded.Unit(seed, 17650 + j, id) - 0.5f)) * (j == 0 ? 1.7f : 1f) + 0.006f;
+                made.at.Add(root + new Vector3(Mathf.Cos(a) * r, -(tall + 0.35f) * s, Mathf.Sin(a) * r));
+            }
+        for (int j = 0; j + 1 < Down; j++)
+            for (int i = 0; i < Round; i++)
+            {
+                int p = first + j * Round + i, q = first + j * Round + (i + 1) % Round;
+                made.tris.AddRange(new[] { p, q, p + Round, q, q + Round, p + Round });
+            }
+    }
+
+    const float SeenUnder = -2.6f;
+
+    static (List<int> kept, List<int> tris) Seen(List<Vector3> at, List<int> tris)
+    {
+        var turned = new Dictionary<int, int>();
+        var kept = new List<int>();
+        var left = new List<int>();
+        for (int t = 0; t < tris.Count; t += 3)
+        {
+            if (at[tris[t]].y < SeenUnder && at[tris[t + 1]].y < SeenUnder && at[tris[t + 2]].y < SeenUnder) continue;
+            for (int c = 0; c < 3; c++)
+            {
+                int v = tris[t + c];
+                if (!turned.TryGetValue(v, out int now))
+                {
+                    turned[v] = now = kept.Count;
+                    kept.Add(v);
+                }
+                left.Add(now);
+            }
+        }
+        return (kept, left);
+    }
+
+    public static float Inside(IceCave cave, Vector3 p) => Mathf.Max(0.94f * cave.AtMouth(p), cave.Hollow(p) > -2.2f ? Shaping.Between(4f, 11f, p.z) : 0f);
+
+    public static (int corners, int tris) Cave(string folder, IceCave cave, CaveLight light, List<int> all)
+    {
+        var (kept, tris) = Seen(light.at, all);
         using var a = new BinaryWriter(File.Create(Path.Combine(folder, "cave.bin")));
         using var b = new BinaryWriter(File.Create(Path.Combine(folder, "cave-tris.bin")));
         using var c = new BinaryWriter(File.Create(Path.Combine(folder, "cave-light.bin")));
-        for (int v = 0; v < skin; v++)
+        foreach (int v in kept)
         {
             var p = light.at[v];
-            var (set, shade, shelter) = cave.front.Look(p.x, p.y);
-            Corner(a, p, light.ways[v], 3f, set, shade, shelter);
+            var (row, set, shade, shelter, way) = cave.front.Look(p.x, p.y);
+            float own = p.z > 12f || cave.Hollow(p) > -2f ? 1f : Shaping.Between(0f, 0.3f, cave.Worn(p));
+            Corner(a, p, Vector3.Lerp(way, light.ways[v], own).normalized, row, set, shade, shelter);
             c.Write(Way(light.from[v].x));
             c.Write(Way(light.from[v].y));
             c.Write(Way(light.from[v].z));
@@ -121,6 +165,7 @@ public static class IceTold
             }
         }
         foreach (int t in tris) b.Write((uint)t);
+        return (kept.Count, tris.Count / 3);
     }
 
     public static object OnWater(string folder, IceCave cave, CaveLight light, int skin)

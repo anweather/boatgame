@@ -22,7 +22,6 @@ public static class E1761Program
         var cave = new IceCave(front);
         var silt = new Silt(seed);
         var (at, ways, tris) = IceTold.Cut(cave, IceTold.Fine);
-        Console.WriteLine($"the cave is cut: {cave.Long:0} m long, {tris.Count / 3} triangles, {at.Count} corners, {(at.Count * 68 + tris.Count * 4) / 1e6:0.0} MB with three lights, {(at.Count * 52 + tris.Count * 4) / 1e6:0.0} with one");
         var light = new CaveLight(cave, at, ways, tris, IceTold.Lights);
         Console.WriteLine($"lit: the thinnest ice {light.thinnest.Take(at.Count).Where((_, v) => IceTold.Inside(cave, at[v]) > 0.99f).Min():0.0} m; {light.water.Count} places on the water");
         for (float s = -4f; s < cave.Long; s += 10f)
@@ -34,7 +33,8 @@ public static class E1761Program
             var t = walls.Aggregate(Vector3.zero, (a, v) => a + light.through[0][v]) / Mathf.Max(1, walls.Length);
             Console.WriteLine($"        {s,4:0} m in: {2f * cave.HalfAt(s):0.0} m wide, {cave.RoofAt(s):0.0} high; on the water {c.x:0.0000} {c.y:0.0000} {c.z:0.0000}; through the walls {t.x:0.0000} {t.y:0.0000} {t.z:0.0000}");
         }
-        IceTold.Cave(folder, cave, light, tris, at.Count);
+        var (seen, faces) = IceTold.Cave(folder, cave, light, tris);
+        Console.WriteLine($"the cave is cut: {cave.Long:0} m long, {faces} triangles that are seen, {seen} corners, {(seen * 68 + faces * 12) / 1e6:0.0} MB with three lights, {(seen * 52 + faces * 12) / 1e6:0.0} with one; {cave.Icicles().Count} icicles");
         var onwater = IceTold.OnWater(folder, cave, light, at.Count);
         IceTold.Off(folder, cave);
         var (corners, wallTris) = IceTold.Wall(folder, front);
