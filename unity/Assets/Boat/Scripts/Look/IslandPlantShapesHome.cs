@@ -128,13 +128,14 @@ public static partial class IslandPlantShapes
         var fork = Trunk(b, level, high * 0.42f, 0.36f, 0.5f, shape * 1.7f, NutBark, NutBark * 1.15f);
         var leaves = new Leafage { deep = NutDeep, lit = NutLit, length = 0.62f, wide = 0.42f, flat = 0.6f, whole = 110, low = 34, spray = LeafSpray.Candlenut, sprays = 9, fork = fork, reach = high * 0.44f };
         if (level == Level.Far) return FarTree(new PlantBrush(39000 + shape * 7), high, high * 0.44f, leaves, NutBark);
+        int blooms = CutHere(leaves, level) ? 0 : By(level, 5, 0, 0);
         for (int k = 0; k < 6; k++)
         {
             float a = k * 2.39996f + shape * 0.9f, t = k / 5f, reach = high * Mathf.Lerp(0.29f, 0.06f, t) * b.U(0.9f, 1.12f), r = high * b.U(0.15f, 0.19f);
             var at = V(fork.x + Mathf.Sin(a) * reach, high * Mathf.Lerp(0.6f, 0.9f, t), fork.z + Mathf.Cos(a) * reach);
             Limb(b, level, fork, at, 0.17f, NutBark);
             Crown(b, at, r, leaves, level, 0.62f);
-            for (int i = 0; i < By(level, 5, 0, 0); i++)
+            for (int i = 0; i < blooms; i++)
             {
                 var w = PlantBrush.Way(i * 2.4f + k, b.U(0.4f, 1.2f));
                 b.Fan(at + Vector3.Scale(w, V(r, r * 0.6f, r)) * 1.06f, w, 0.2f, 6, NutBloom, NutBloom, 0.2f);

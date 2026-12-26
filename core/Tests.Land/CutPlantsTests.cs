@@ -131,4 +131,56 @@ public class CutPlantsTests
             Assert.Less(s.verts.Min(v => v.y), 0f, "its foot is in the ground");
         }
     }
+
+    const float PlateFrom = 0.02f, OffTheGround = 1f;
+
+    static IEnumerable<(Vector3 at, float area)> BarePlates(ForestShapes.Shape s)
+    {
+        var of = Enumerable.Range(0, s.verts.Count).ToArray();
+        int Root(int v) { while (of[v] != v) v = of[v] = of[of[v]]; return v; }
+        for (int i = 0; i < s.CutFrom; i += 3)
+        {
+            of[Root(s.tris[i + 1])] = Root(s.tris[i]);
+            of[Root(s.tris[i + 2])] = Root(s.tris[i]);
+        }
+        foreach (var part in Enumerable.Range(0, s.CutFrom / 3).GroupBy(t => Root(s.tris[3 * t])))
+        {
+            if (part.Count() < 4) continue;
+            var faces = part.Select(t => Vector3.Cross(s.verts[s.tris[3 * t + 1]] - s.verts[s.tris[3 * t]], s.verts[s.tris[3 * t + 2]] - s.verts[s.tris[3 * t]]) * 0.5f).ToArray();
+            var corners = part.SelectMany(t => new[] { s.verts[s.tris[3 * t]], s.verts[s.tris[3 * t + 1]], s.verts[s.tris[3 * t + 2]] }).ToArray();
+            float area = faces.Sum(f => f.magnitude);
+            var at = corners.Aggregate(Vector3.zero, (a, b) => a + b) / corners.Length;
+            var whole = faces.Aggregate(Vector3.zero, (a, b) => a + b);
+            if (area >= PlateFrom && at.y >= OffTheGround && whole.magnitude > 0.9f * area) yield return (at, area);
+        }
+    }
+
+    [Test]
+    public void NoPlantCutFromItsLeavesHasBareFlatPlatesInItsCrown()
+    {
+        var found = new List<string>();
+        void Look(ForestShapes.Shape s, string said)
+        {
+            if (s == null || !s.Cut) return;
+            var plates = BarePlates(s).ToList();
+            if (plates.Count > 0) found.Add($"{said}: {plates.Count} plates, the widest {plates.Max(p => p.area):0.000} square metres, {plates[0].at.y:0.0} m up");
+        }
+        foreach (IslandPlant kind in Enum.GetValues(typeof(IslandPlant)))
+            foreach (IslandPlantShapes.Level level in Enum.GetValues(typeof(IslandPlantShapes.Level)))
+                for (int shape = 0; shape < IslandPlantShapes.ShapesOf(kind); shape++)
+                {
+                    int own = shape;
+                    Look(With(true, () => IslandPlantShapes.Make(kind, own, level)), $"{kind} {shape} {level}");
+                    foreach (LeafSheet sheet in Enum.GetValues(typeof(LeafSheet)))
+                        Look(With(true, () => IslandPlantShapes.Leafed(kind, own, level, sheet)), $"{kind} {shape} {level} from {sheet}");
+                }
+        foreach (var flora in Flora)
+            foreach (bool whole in new[] { true, false })
+                for (int shape = 0; shape < 3; shape++)
+                {
+                    int own = shape;
+                    Look(With(true, () => IslandPlantShapes.CutFlora(flora, own, whole)), $"{flora} {shape} whole {whole}");
+                }
+        Assert.IsEmpty(found, string.Join("\n", found));
+    }
 }
