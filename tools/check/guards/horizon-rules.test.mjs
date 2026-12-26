@@ -67,6 +67,18 @@ test('a known line marked @pc or @mac holds only on that machine; one with no ma
   assert.doesNotMatch(elsewhere.lines.join('\n'), /MENDED b/);
 });
 
+test('a known line with a limit of its own is no red up to it, and is one over it', () => {
+  const rows = (block) => table([{ ...day, name: 'a', view: 'a' }], [{ name: 'a', ...clean, block }]);
+  const known = readKnown('a block @mac to 0.5 smooth blue water\n', 'mac');
+  assert.equal(known.get('a block'), 'smooth blue water');
+  for (const block of [0, 0.4]) assert.equal(guardResult(rows(block), 'block', { known }).value, 0);
+  const real = guardResult(rows(0.6), 'block', { known });
+  assert.equal(real.value, 1);
+  assert.match(real.lines.join('\n'), /NEW a: 0\.6000 \(limit 0\.5000/);
+  assert.equal(guardResult(rows(0.4), 'block', { known: readKnown('a block @mac to 0.5 smooth blue water\n', 'pc') }).value, 1);
+  assert.throws(() => readKnown('a block to smooth blue water\n'), /wants the limit/);
+});
+
 test('a known line marked noisy may pass or fail without red, and is named noisy either way', () => {
   const rows = table([{ ...day, name: 'a', view: 'a' }, { ...day, name: 'b', view: 'b' }], [{ name: 'a', ...clean, block: 1 }, { name: 'b', ...clean }]);
   const known = readKnown('a block @mac noisy straddles its limit\nb block noisy straddles its limit too\n', 'mac');
