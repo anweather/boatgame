@@ -67,6 +67,15 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   measured in a build: `node tools/measure/bench.mjs 2560 1440 "" -bench-views arrive-home,arrive-wreck,arrive-forest`
   (`BenchViews.Arriving`: the view starts 5.2 km off the island, beyond where it is dropped, and comes in at 60 m/s
   to 1.4 km, the worst frame, the share of frames over 16.6 ms and the hitches over 16.6 ms in the table (T75: each hitch with the dearest part of ours in its frame, `[name:ms]`); left out of the plain bench).
+- **A far tree is a picture of the near one** (#1766, `Land/TreePictures.cs`, `Look/Shaders/TreePicture.shader`): the near shape drawn once by the card from
+  12 sides at 4 heights of the eye, the first time one is far off, one kind a frame; the old far shape stands until then. A card a tree, lit by the
+  same sum as a leaf near by (`CutLight.hlsl`), so change the light there and both follow. It takes whatever the near tree is: mend a crown, never its picture.
+  - The line is each tree's own (`TreeLevels.OwnFar`, `OwnLine`; `StandInBand` in `StandIn.hlsl`): 12.5 m off for a metre of height, 105 m at least,
+    spread by 22%; the picture is there before the near tree goes. Used by `IslandPlantStand`, `ForestStandPictures.cs` (240 m at most) and `PalmStand` (its last level).
+  - Past 80 m a tree throws no real shadow: `FarTreeShade` sets the soft shade within a crown and on the ground (`StandInShade.hlsl`, 80 to 115 m).
+  - Memory: `Sheeted` reads each sheet back and packs it on a worker (`BlocksPacked`), about 1.4 MB a shape, a quarter of that for one under 6.5 m.
+  - Prove a change: `-tree-measure <folder>` with `-views` at an open sea, then `python tools/look/trees-alike.py <folder> <sheet.jpg>`: how alike each kind's
+    levels are at the same place, light and distance. For a whole wood, the same views with `-trees-held near` (every tree near) and `-trees-held none`; `-no-tree-pictures` is before.
 - **The trees' and plants' stand-ins** (F49, D53, `Look/TreeLevels`, plain C# in the core;
   `../../docs/design/lod-standins.md` S4): nothing about trees, palms or plants changes level in one frame. A forest
   square crossing 240 m (`TreeLevels.ForestWholeTo`) cross-fades its trees from whole to plain, its bushes at 24 m,

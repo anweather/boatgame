@@ -979,6 +979,8 @@ of the class's own name, does the Unity work:
 
 A making step's new code that needs Unity (a mesh, `Bounds`, a texture, `GameClock`) goes in its Unity half.
 
+**A far tree is a picture of the near one** (#1766): `TreePictures`, `Sheeted`; how, and how to prove a change: `unity/docs/islands-and-land.md`.
+
 **An ordinary island's plants** (#202, `-island-plants`): `Raising/IslandPlantsStep` lays, raises and draws them, `IslandPlantStand`
 by squares of 32 m, three levels and a cross-fade; its trunks are `SolidTrunks` under their own number (4), so every copy of
 the game in a crew starts with the same switch. `Land.shader`'s `_WaysWorn` (0 but on these) ruts the roads and blows sand over them.
