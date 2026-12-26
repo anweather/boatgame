@@ -937,6 +937,12 @@ LandPlan/ConvexRock.cs
 LandPlan/DoorRockHanded.cs
 LandPlan/DoorRockSwitch.cs
 LandPlan/DrawnGround.cs
+LandPlan/Erosion/AgesAsked.cs
+LandPlan/Erosion/LongAges.cs
+LandPlan/Erosion/LowestFirst.cs
+LandPlan/Erosion/StreamBed.cs
+LandPlan/Erosion/StreamBeds.cs
+LandPlan/Erosion/WaterCuts.cs
 LandPlan/FallsShape.cs
 LandPlan/FarGround.cs
 LandPlan/FineGround.cs
@@ -1130,7 +1136,6 @@ Look/AshoreShapesYard.cs
 Look/BeachSands.cs
 Look/BirdKind.cs
 Look/CalmBand.cs
-Look/PlantBox.cs
 Look/DriftwoodShape.cs
 Look/FallenPalms.cs
 Look/FireFlow.cs
@@ -1178,6 +1183,7 @@ Look/PlantAfarKept.cs
 Look/PlantAfarPieces.cs
 Look/PlantAfarSeen.cs
 Look/PlantAfarWood.cs
+Look/PlantBox.cs
 Look/PlantBrush.cs
 Look/PlantBrushTurned.cs
 Look/PlantKit.cs

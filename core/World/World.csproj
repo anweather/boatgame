@@ -290,6 +290,7 @@
     <Compile Include="$(Game)LandPlan/RunOffShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RunOffNow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RunOffHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Erosion/*.cs" Link="Game/LandPlan/Erosion/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/FlowPast.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffBeds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffFace.cs" Link="Game/%(Filename)%(Extension)" />
