@@ -59,11 +59,9 @@ Shader "Hidden/Boat/Wake"
                 return o;
             }
 
-            static const float FoamSpreads = 0.03;
-
-            float2 HeightAndFoam(float2 uv)
+            float Height(float2 uv)
             {
-                return SAMPLE_TEXTURE2D_LOD(_WakePrev, sampler_PointClamp, uv, 0).rb;
+                return SAMPLE_TEXTURE2D_LOD(_WakePrev, sampler_PointClamp, uv, 0).r;
             }
 
             float Pushed(float2 uv, float2 before, float2 off)
@@ -84,8 +82,8 @@ Shader "Hidden/Boat/Wake"
                 float4 p = had ? SAMPLE_TEXTURE2D_LOD(_WakePrev, sampler_PointClamp, pu, 0) : 0.0;
                 float2 burstWas = had ? SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu, 0).rg : 0.0;
                 float t = _WakeStep2.x;
-                float2 around = had ? HeightAndFoam(pu + float2(t, 0)) + HeightAndFoam(pu - float2(t, 0)) + HeightAndFoam(pu + float2(0, t)) + HeightAndFoam(pu - float2(0, t)) : 0.0;
-                float h = p.r + (p.r - p.g) * (1.0 - _WakeStep.w) + _WakeStep.z * (around.x - 4.0 * p.r);
+                float around = had ? Height(pu + float2(t, 0)) + Height(pu - float2(t, 0)) + Height(pu + float2(0, t)) + Height(pu - float2(0, t)) : 0.0;
+                float h = p.r + (p.r - p.g) * (1.0 - _WakeStep.w) + _WakeStep.z * (around - 4.0 * p.r);
 
                 float4 body = SAMPLE_TEXTURE2D_LOD(_WakeBodies, sampler_PointClamp, input.uv, 0);
                 float change = had ? body.r - p.a : 0.0;
@@ -96,7 +94,7 @@ Shader "Hidden/Boat/Wake"
 
                 h = clamp(h, -0.2, 0.2);
                 float churnedIn = saturate((abs(change) - 0.1) * 0.15);
-                float foam = lerp(p.b, 0.25 * around.y, FoamSpreads) * _WakeStep2.z + churnedIn * body.a;
+                float foam = p.b * _WakeStep2.z + churnedIn * body.a;
                 foam = max(foam, body.b);
                 float burst = burstWas.x * _WakeStep3.x + churnedIn * (1.0 - body.a) + saturate((abs(h) - 0.15) * 4.0) * 0.015 + body.g * _WakeStep2.w * 4.0;
                 Stepped o;

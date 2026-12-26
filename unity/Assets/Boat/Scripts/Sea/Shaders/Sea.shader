@@ -888,7 +888,12 @@ Shader "Boat/Sea"
                 }
                 foam = max(foam, shoreLace);
                 foam *= 1.0 - far * 0.5;
-                [branch] if (wakeFoam > 0.0) foam = max(foam, WakeWhite(wakeFoam, still, stillDx, stillDy, n.xz));
+                float wakeThick = WakeThick(wakeFoam);
+                [branch] if (wakeThick > 0.0)
+                {
+                    color *= 1.0 + WakeStain * wakeThick;
+                    foam = max(foam, WakeWhite(wakeThick, still, stillDx, stillDy, n.xz));
+                }
                 [branch] if (SeaHasWhales() && _SeaWhales.x > 0.5) foam = max(foam, SeaWhaleWash(p.xz, a1.z, saturate(holes * 0.75 + whaleHoles * 0.25)));
                 float throat;
                 float pooled = WhirlpoolFoam(p.xz, nearer, pull.xy * 1.6 + tug.xy * 0.35, (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4, throat);

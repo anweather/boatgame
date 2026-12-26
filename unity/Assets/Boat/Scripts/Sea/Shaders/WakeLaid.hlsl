@@ -2,7 +2,7 @@
 #ifndef BOAT_WAKE_LAID_INCLUDED
 #define BOAT_WAKE_LAID_INCLUDED
 
-static const float LaidLeast = 0.05, LaidThinFrom = 0.3, LaidWhole = 0.82, LaidSideFrom = 0.45;
+static const float LaidLeast = 0.05, LaidThinFrom = 0.28, LaidWhole = 0.8, LaidSideFrom = 0.45;
 
 float LaidHash(float2 cell)
 {
@@ -21,8 +21,8 @@ float LaidNoise(float2 at)
 float WakeLaid(float across, float along, float halfWide)
 {
     float sway = LaidNoise(float2(along * 0.31, 5.5)) - 0.5;
-    float strands = LaidNoise(float2((across + 0.5 * sway) * 2.7 + 40.0, along * 0.37)), patches = LaidNoise(float2(across * 1.1 + 80.0, along * 0.71 + 9.0));
-    float crumbs = LaidNoise(float2(across * 4.3 + 120.0, along * 2.3));
+    float strands = LaidNoise(float2((across + 0.5 * sway) * 3.9 + 40.0, along * 0.33)), patches = LaidNoise(float2(across * 1.1 + 80.0, along * 0.71 + 9.0));
+    float crumbs = LaidNoise(float2(across * 6.1 + 120.0, along * 1.7));
     float side = 1.0 - smoothstep(LaidSideFrom, 1.0, abs(across) / halfWide + 0.5 * (patches - 0.5));
     return lerp(LaidLeast, 1.0, smoothstep(LaidThinFrom, LaidWhole, 0.44 * strands + 0.28 * patches + 0.28 * crumbs)) * side;
 }
