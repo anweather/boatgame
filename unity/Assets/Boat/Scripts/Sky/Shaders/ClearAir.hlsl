@@ -185,9 +185,17 @@ float RoofLeft(float3 o, float3 d)
     return across < 0.0 ? 0.0 : -b + sqrt(across);
 }
 
+static const float StepNear = 25.0, StepGrows = 0.006, HurryFrom = 3.0, HurryWhole = 7.0;
+
 float StepAt(float t, float scale)
 {
-    return clamp(25.0 + t * 0.006, 25.0, 400.0) * scale;
+    return clamp(StepNear + t * StepGrows, StepNear, 400.0) * scale;
+}
+
+float HurriedScale(float t, float till, float turnsLeft, float unhurried)
+{
+    float least = StepNear / StepGrows, needs = (pow(max(till + least, 1.0) / (t + least), 1.0 / turnsLeft) - 1.0) / StepGrows;
+    return needs * smoothstep(HurryFrom, HurryWhole, needs / unhurried);
 }
 
 float StrideAt(float ds, bool inFarBand, int empty, float jitter, int i)

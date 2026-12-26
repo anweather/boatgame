@@ -94,10 +94,11 @@ float3 JustOverTheLine(float way, float rise)
 static const float LowSunBody = 0.35;
 static const float SunWayFarthest = 60000.0, SunSetsWide = 0.0285;
 static const float MarchEnds = 0.01;
+static const int MarchTurns = 220, TurnsSpared = 14;
 static const int EmptyBeforeStriding = 4;
 static const float EmptyStride = 3.0;
 static const float EmptyStrideMost = 250.0;
-static const float TiredSteps = 6.0, LooksFromAbove = 2.5;
+static const float TiredSteps = 6.0, LooksFromAbove = 2.5, LooksNearBase = 1.2, LooksRiseFrom = 0.3;
 
 float Rescale(float v, float lo, float hi, float a, float b) { return a + (v - lo) / max(hi - lo, 1e-4) * (b - a); }
 
@@ -1107,8 +1108,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     CastShareNow = 0.0;
     CastWholeNow = 0.0;
     float stop = min(end, RoofLeft(o, d));
-    float looked = 0.0, scaleFresh = scale, looksMost = _CloudStepsMost * (SeaOfCloudSeen() ? LooksFromAbove : 1.0);
-    [loop] for (int i = 0; i < 220; i++)
+    float looked = 0.0, scaleFresh = scale, scaleTired = scale, looksMost = _CloudStepsMost * (SeaOfCloudSeen() ? LooksFromAbove : lerp(1.0, LooksNearBase, smoothstep(LooksRiseFrom, 1.0, camera.y / _CloudBase)));
+    [loop] for (int i = 0; i < MarchTurns; i++)
     {
         if (!inFarBand && t > FarBandFrom && end > FarBandFrom)
         {
@@ -1127,6 +1128,9 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 break;
             }
         }
+        float turnsLeft = MarchTurns - TurnsSpared - i;
+        [branch] if (_CloudStepsMost > 0.0) turnsLeft = min(turnsLeft, 1.0 + max(looksMost - looked - FarBandStrides - 1.0, 0.0) * max(i, 1) / max(looked, 1.0));
+        scale = max(scaleTired, HurriedScale(t, min(stop, FarBandFrom), max(turnsLeft, 1.0), scaleTired));
         ds = inFarBand ? farStride : StepAt(t, scale);
         float stride = StrideAt(ds, inFarBand, empty, jitter, i);
         float3 p = AlongRay(o, d, camera, t);
@@ -1148,7 +1152,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             {
                 t += stride;
                 empty++;
-                if (i >= 219 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
+                if (i >= MarchTurns - 1 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
                 ds = inFarBand ? farStride : StepAt(t, scale);
                 stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
                         if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
@@ -1160,7 +1164,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         [branch] if (_CloudStepsMost > 0.0)
         {
             float tired = max(looked / looksMost * 2.0 - 1.0, 0.0);
-            scale = scaleFresh * (1.0 + TiredSteps * tired * tired);
+            scaleTired = scaleFresh * (1.0 + TiredSteps * tired * tired);
         }
         float local = 0.0, storm = 0.0, dens = 0.0, tr = 1.0, share = 0.0, cast = 0.0, castWay = 0.0, floorHere = 0.0, flashDepth = 0.0, flashAway = 0.0;
         float3 castSpot = 0.0, toFlash = 0.0;

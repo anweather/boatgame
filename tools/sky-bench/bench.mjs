@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSy
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { countedShader, saidOf } from '../ashore-bench/counting.mjs';
-import { capInPixels, capOnScreen, partsName, skyParts, looksOf, passProgram, countedMarch, countedTrace, camera, cameraPush, uniformBlock, toneNumbers, linearToRgb, png, horizonRow, madeWhole, oneAtATime, seenWidely } from './lib.mjs';
+import { capInPixels, capOnScreen, partsName, skyParts, looksOf, passProgram, countedMarch, countedTrace, endedMarch, endedTrace, marchEnds, camera, cameraPush, uniformBlock, toneNumbers, linearToRgb, png, horizonRow, madeWhole, oneAtATime, seenWidely } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -101,8 +101,8 @@ export function compile(t, into = build, { defines = [], count = false, more = [
   const counting = join(into, 'counted');
   if (count) {
     mkdirSync(counting, { recursive: true });
-    writeFileSync(join(counting, 'SkyCommon.hlsl'), countedMarch(readFileSync(join(shaders, 'SkyCommon.hlsl'), 'utf8')));
-    writeFileSync(join(counting, 'CloudTraced.hlsl'), countedTrace(readFileSync(join(shaders, 'CloudTraced.hlsl'), 'utf8')));
+    writeFileSync(join(counting, 'SkyCommon.hlsl'), (count === 'ends' ? endedMarch : countedMarch)(readFileSync(join(shaders, 'SkyCommon.hlsl'), 'utf8')));
+    writeFileSync(join(counting, 'CloudTraced.hlsl'), (count === 'ends' ? endedTrace : countedTrace)(readFileSync(join(shaders, 'CloudTraced.hlsl'), 'utf8')));
   }
   const given = [...defines.flatMap((d) => ['-D', `${d}=1`]), ...(count ? ['-D', 'BENCH_COUNT=1', '-I', counting] : [])];
   const dxc = (src, stage, entry, out, more = []) =>
@@ -282,6 +282,24 @@ export function counted(px) {
     return { mean: v.reduce((a, b) => a + b, 0) / Math.max(v.length, 1), p99: v[Math.floor(v.length * 0.99)] ?? 0, worst: v[v.length - 1] ?? 0 };
   };
   return { rays: rays.length, steps: of(0), looks: of(1), cloudReads: of(2), reads: of(3) };
+}
+
+const endPaint = [[40, 40, 40], [70, 130, 200], [235, 235, 235], [240, 170, 40], [220, 40, 40]];
+
+export function ended(out, px, width, height, light) {
+  const across = (n) => Math.ceil(Math.max(16, Math.round(n * cloudScale)) / (light?.sparse ?? 2)), w = across(width), h = across(height), why = Buffer.alloc(w * h * 3), far = Buffer.alloc(w * h * 3);
+  const rays = Array.from({ length: w * h }, (_, i) => px.slice(i * 4, i * 4 + 4));
+  rays.forEach(([end, t], k) => {
+    if (end < 0) return;
+    const i = (h - 1 - Math.floor(k / w)) * w + (k % w);
+    why.set(endPaint[end], i * 3);
+    far.fill(Math.round((255 * Math.log2(1 + Math.min(t, 120000) / 1000)) / Math.log2(121)), i * 3, i * 3 + 3);
+  });
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, png(w, h, why));
+  writeFileSync(out.replace(/\.png$/, '.far.png'), png(w, h, far));
+  const traced = rays.filter(([end]) => end >= 0), tired = traced.filter(([end]) => end >= 3).map(([, t]) => t).sort((a, b) => a - b);
+  return { rays: traced.length, ends: Object.fromEntries(marchEnds.map((name, k) => [name, traced.filter(([end]) => end === k).length])), tiredAt: tired.length ? { nearest: tired[0], half: tired[tired.length >> 1], farthest: tired.at(-1) } : null };
 }
 
 const turns = [[0, 0], [1, 1], [1, 0], [0, 1]];
@@ -483,7 +501,7 @@ function drawn(args) {
     x: arg(args, 'x', '0'), z: arg(args, 'z', '0'), eye: arg(args, 'eye', '1.7'), weather: arg(args, 'weather', ''), looks: looksOf(arg(args, 'looks', 'all')).sky, month: arg(args, 'month', ''),
     yaw: arg(args, 'yaw', '0'), pitch: Number(arg(args, 'pitch', '10')), fov: Number(arg(args, 'fov', '60')),
   };
-  const count = args.includes('--count'), direct = args.includes('--direct'), runNamed = arg(args, 'run', ''), runName = runNamed || `run-${process.pid}`;
+  const count = args.includes('--ends') ? 'ends' : args.includes('--count'), direct = args.includes('--direct'), runNamed = arg(args, 'run', ''), runName = runNamed || `run-${process.pid}`;
   const frames = count ? 1 : Number(arg(args, 'frames', '48'));
   const out = resolve(arg(args, 'out', join(build, 'sky.png')));
   const t = tools();
@@ -528,6 +546,7 @@ function drawn(args) {
   if (count) {
     seq.lines.push('save traced counted.f32');
     seq.run(t);
+    if (count === 'ends') return { ...ended(out, seq.read('counted.f32'), width, height, light), here: given.here };
     return { ...counted(seq.read('counted.f32')), here: given.here };
   }
   const { clouds } = drawnSky;
@@ -620,7 +639,7 @@ export function aPicture(said, dots, screen = 1920 * 1080) {
 const usage = `usage:
   node tools/sky-bench/bench.mjs draw --out <file.png> [--hour 12] [--yaw 0|sun|moon|moon+90] [--pitch 10] [--fov 60] [--size 1280x720]
        [--seed 1] [--world 2400] [--x 0] [--z 0] [--eye 1.7] [--weather humidity=0.5,overcast=0.6] [--looks all|none|cloud-fluff,afterglow] [--set _Name=a,b,c ...] [--inputs <a dump's folder>]
-       [--month 0.03] [--define NAME ...] [--count] [--sums] [--line] [--light] [--flat-haze] [--many-stars] [--as-kept] [--watch] [--frames 48] [--direct] [--run <folder's name>] [--mask]   (--run keeps the run's folder under that name; --mask writes how much of the view the clouds hide beside it; --as-kept keeps the clouds in the game's 16-bit pictures; --watch says of every frame how many dots are no number, traced and kept, and the greatest)
+       [--month 0.03] [--define NAME ...] [--count] [--ends] [--sums] [--line] [--light] [--flat-haze] [--many-stars] [--as-kept] [--watch] [--frames 48] [--direct] [--run <folder's name>] [--mask]   (--run keeps the run's folder under that name; --mask writes how much of the view the clouds hide beside it; --as-kept keeps the clouds in the game's 16-bit pictures; --watch says of every frame how many dots are no number, traced and kept, and the greatest)
   node tools/sky-bench/bench.mjs names   (the globals and textures the passes read, for the dumper)
   node tools/sky-bench/bench.mjs compare <ours.png> <golden.jpg> <out folder> [--name <view>] [--horizon <share from the top>]`;
 
@@ -629,7 +648,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     if (what === 'draw') {
       const r = draw(rest);
-      if (rest.includes('--count') || rest.includes('--line') || rest.includes('--sums')) {
+      if (rest.includes('--count') || rest.includes('--ends') || rest.includes('--line') || rest.includes('--sums')) {
         console.log(JSON.stringify(r));
         process.exit(0);
       }
