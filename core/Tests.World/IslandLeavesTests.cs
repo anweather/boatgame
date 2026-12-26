@@ -27,7 +27,7 @@ public class IslandLeavesTests
     public void EveryPictureIsOnSomeSheetAndEverySheetOnSomeIsland()
     {
         foreach (LeafPicture p in Enum.GetValues(typeof(LeafPicture))) Assert.IsTrue(Enum.GetValues(typeof(LeafSheet)).Cast<LeafSheet>().Any(s => IslandLeaves.Has(s, p)), p.ToString());
-        var used = new[] { "pines", "jungle", "mangrove", "downs", "palms", "thorn", "dryreef" }.Select(IslandLeaves.Of);
+        var used = new[] { "pines", "jungle", "mangrove", "downs", "palms", "thorn", "dryreef" }.Select(IslandLeaves.Of).Append(LeafSheet.Forest);
         CollectionAssert.AreEquivalent(Enum.GetValues(typeof(LeafSheet)), used.Select(s => s.Value));
         Assert.IsNull(IslandLeaves.Of("ice"));
     }

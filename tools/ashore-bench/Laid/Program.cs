@@ -114,7 +114,7 @@ public static class Program
         UnderfootLook.On = args.Contains("--underfoot");
         if (CutLeaves.On)
         {
-            var own = args[3] is "cay" or "near" or "home" ? null : IslandLeaves.Of(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])).recipe.biome.id);
+            var own = args[3] is "cay" or "near" or "home" ? null : args[3] == "forest" ? LeafSheet.Forest : IslandLeaves.Of(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])).recipe.biome.id);
             Stands.Sheet = own;
             if (own is { } sheet) SheetTo(Path.Combine(folder, $"sprays{Stand.OwnSheet}.f32"), IslandSprayPaint.Sheet(sheet));
             for (int k = 0; k < CutLeaves.Sheets; k++) SheetTo(Path.Combine(folder, $"sprays{k}.f32"), SprayPaint.Sheet(k));

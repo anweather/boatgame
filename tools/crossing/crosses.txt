@@ -806,6 +806,7 @@ Kit/HomeGrain.cs
 Kit/HullPaint.cs
 Kit/IslandBarkPictures.cs
 Kit/IslandSprayCanvas.cs
+Kit/IslandSprayForest.cs
 Kit/IslandSprayPaint.cs
 Kit/IslandSprayPictures.cs
 Kit/KitCollapse.cs
@@ -1114,7 +1115,6 @@ Look/AshoreShapesYard.cs
 Look/BeachSands.cs
 Look/BirdKind.cs
 Look/CalmBand.cs
-Look/PlantBox.cs
 Look/DriftwoodShape.cs
 Look/FallenPalms.cs
 Look/FireFlow.cs
@@ -1125,6 +1125,7 @@ Look/FishKind.cs
 Look/FloraPiece.cs
 Look/FloraSection.cs
 Look/FloraZones.cs
+Look/ForestLeafed.cs
 Look/ForestShapes.cs
 Look/FrondPlan.cs
 Look/GardenFlora.cs
@@ -1157,6 +1158,7 @@ Look/IslandPlantShapesWarm.cs
 Look/LeafBrush.cs
 Look/LeafGrowth.cs
 Look/PalmCut.cs
+Look/PlantBox.cs
 Look/PlantBrush.cs
 Look/PlantBrushTurned.cs
 Look/PlantKit.cs

@@ -12,7 +12,9 @@ public sealed partial class ForestStand
         public readonly List<Matrix4x4>[] kinds = Lists();
     }
 
-    static Mesh[] wholeMeshes, plainMeshes;
+    static Levels<Mesh> meshes;
+    Material leaves;
+    int[] nearestFirst = new int[0];
     readonly List<Patch> patches = new();
     readonly Material material;
     readonly List<Matrix4x4>[] near = Lists(), far = Lists();
@@ -131,16 +133,20 @@ public sealed partial class ForestStand
 
     static void Shapes()
     {
-        if (wholeMeshes != null && wholeMeshes[0] != null) return;
+        if (meshes != null && meshes.whole[0] != null) return;
         Prepare();
-        wholeMeshes = new Mesh[Kinds];
-        plainMeshes = new Mesh[Kinds];
-        for (int k = 0; k < Kinds; k++)
+        Mesh[] Every(System.Func<int, ForestTrees.Kind, Mesh> of)
         {
-            var kind = (ForestTrees.Kind)k;
-            wholeMeshes[k] = Make(wholeShapes[k], kind.ToString());
-            plainMeshes[k] = Make(plainShapes[k], kind + ", far");
+            var all = new Mesh[Kinds];
+            for (int k = 0; k < Kinds; k++) all[k] = of(k, (ForestTrees.Kind)k);
+            return all;
         }
+        meshes = new Levels<Mesh>
+        {
+            whole = Every((k, kind) => Make(shapes.whole[k], kind.ToString())),
+            plain = Every((k, kind) => Make(shapes.plain[k], kind + ", far")),
+            leafed = shapes.leafed == null ? null : Every((k, kind) => PlantStand.Make(shapes.leafed[k], kind + ", leafed")),
+        };
     }
 
     static Mesh Make(ForestShapes.Shape s, string name)
@@ -161,6 +167,7 @@ public sealed partial class ForestStand
         Shapes();
         GeometryUtility.CalculateFrustumPlanes(cam, planes);
         var eye = cam.transform.position;
+        AskLeaves(eye);
         if (seen.Length != patches.Count)
         {
             seen = new bool[patches.Count];
@@ -190,30 +197,61 @@ public sealed partial class ForestStand
         if (stale)
         {
             stale = false;
-            for (int k = 0; k < Kinds; k++)
-            {
-                near[k].Clear();
-                far[k].Clear();
-            }
-            for (int i = 0; i < patches.Count; i++)
-            {
-                if (!seen[i]) continue;
-                var p = patches[i];
-                for (int k = 0; k < Kinds; k++)
-                {
-                    var kind = (ForestTrees.Kind)k;
-                    float shown = ForestTrees.Low(kind) ? low[i] : 1f, w = kind == ForestTrees.Kind.Bush ? shrub[i] : whole[i];
-                    Add(near[k], p.kinds[k], TreeLevels.Whole(shown, w));
-                    Add(far[k], p.kinds[k], TreeLevels.Plain(shown, w));
-                }
-            }
+            Gather();
         }
         for (int k = 0; k < Kinds; k++)
         {
-            Drawn(k, wholeMeshes[k], near[k], upload);
-            Drawn(Kinds + k, plainMeshes[k], far[k], upload);
+            Drawn(k, leaves != null ? meshes.leafed[k] : meshes.whole[k], near[k], upload);
+            Drawn(Kinds + k, meshes.plain[k], far[k], upload);
         }
         Shaded(eye, StandIns.To(ShadowReach, less));
+    }
+
+    void AskLeaves(Vector3 eye)
+    {
+        if (meshes.leafed == null || patches.Count == 0) return;
+        float away = Vector3.Distance(eye, extent.ClosestPoint(eye));
+        var got = away < LeavesAsked ? IslandLeavesDrawn.For(LeafSheet.Forest, away) : null;
+        if (got != leaves) stale = true;
+        leaves = got;
+    }
+
+    void Gather()
+    {
+        for (int k = 0; k < Kinds; k++)
+        {
+            near[k].Clear();
+            far[k].Clear();
+        }
+        NearestFirst();
+        foreach (int i in nearestFirst)
+        {
+            if (!seen[i]) continue;
+            var p = patches[i];
+            for (int k = 0; k < Kinds; k++)
+            {
+                var kind = (ForestTrees.Kind)k;
+                float shown = ForestTrees.Low(kind) ? low[i] : 1f, w = kind == ForestTrees.Kind.Bush ? shrub[i] : whole[i];
+                Add(near[k], p.kinds[k], TreeLevels.Whole(shown, w));
+                Add(far[k], p.kinds[k], TreeLevels.Plain(shown, w));
+            }
+        }
+    }
+
+    void NearestFirst()
+    {
+        if (nearestFirst.Length != patches.Count)
+        {
+            nearestFirst = new int[patches.Count];
+            for (int i = 0; i < nearestFirst.Length; i++) nearestFirst[i] = i;
+        }
+        if (leaves == null) return;
+        for (int i = 1; i < nearestFirst.Length; i++)
+        {
+            int one = nearestFirst[i], j = i;
+            for (; j > 0 && looked.Away[nearestFirst[j - 1]] > looked.Away[one]; j--) nearestFirst[j] = nearestFirst[j - 1];
+            nearestFirst[j] = one;
+        }
     }
 
     void Shaded(Vector3 eye, float reach)
@@ -226,14 +264,19 @@ public sealed partial class ForestStand
                 made = (new GraphicsBuffer(GraphicsBuffer.Target.Structured, one.places.Count, 64), new MaterialPropertyBlock());
                 made.places.SetData(one.places);
                 made.block.SetBuffer(TreesId, made.places);
-                LeafGrowthShown.Put(made.block, wholeShapes[one.kind], LeafGrowth.Of((ForestTrees.Kind)one.kind));
+                LeafGrowthShown.Put(made.block, shapes.whole[one.kind], LeafGrowth.Of((ForestTrees.Kind)one.kind));
                 thrown[one] = made;
             }
             var box = new Bounds();
             box.SetMinMax(one.lo, one.hi);
             var rp = new RenderParams(StandInFades.Of(material, false)) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly, receiveShadows = false, worldBounds = box, matProps = made.block };
-            DrawsTold.Tell("the forest's shade", rp, wholeMeshes[one.kind], 0, one.places.Count);
-            Graphics.RenderMeshPrimitives(rp, wholeMeshes[one.kind], 0, one.places.Count);
+            if (leaves != null)
+            {
+                CutLeavesStood.Draw("the forest's shade", rp, meshes.leafed[one.kind], shapes.leafed[one.kind], leaves, one.places.Count);
+                continue;
+            }
+            DrawsTold.Tell("the forest's shade", rp, meshes.whole[one.kind], 0, one.places.Count);
+            Graphics.RenderMeshPrimitives(rp, meshes.whole[one.kind], 0, one.places.Count);
         }
     }
 
@@ -279,8 +322,13 @@ public sealed partial class ForestStand
         }
         var block = blocks[slot] ??= new MaterialPropertyBlock();
         block.SetBuffer(TreesId, buffer);
-        LeafGrowthShown.Put(block, wholeShapes[slot % Kinds], LeafGrowth.Of((ForestTrees.Kind)(slot % Kinds)));
+        LeafGrowthShown.Put(block, shapes.whole[slot % Kinds], LeafGrowth.Of((ForestTrees.Kind)(slot % Kinds)));
         var rp = new RenderParams(StandInFades.Of(material, fades[slot])) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = true, worldBounds = extent, matProps = block };
+        if (leaves != null && slot < Kinds)
+        {
+            CutLeavesStood.Draw("forest", rp, mesh, shapes.leafed[slot], leaves, list.Count);
+            return;
+        }
         DrawsTold.Tell("forest", rp, mesh, 0, list.Count);
         Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
     }
