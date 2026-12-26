@@ -68,6 +68,27 @@ public class FjordHomesTests
     }
 
     [Test]
+    public void ALadderToASleepingShelfIsClimbedUntilOneLooksOntoIt()
+    {
+        int shelves = 0;
+        foreach (var (name, (_, r)) in made.Value)
+        {
+            var solid = KitMesh.Of(r).skins.SelectMany(s => s.triangles.Select(t => s.vertices[t])).ToList();
+            foreach (var c in r.climbs.Where(c => c.crawled))
+            {
+                var feet = new TownFeet(new[] { (0, solid) }, Enumerable.Empty<(Vector2, Vector2)>(), (_, _) => 0f, -10f);
+                Vector3 foot = c.treads[0], head = TownHandsMade.ShelfHead(c.treads), faces = new Vector3(head.x - foot.x, 0f, head.z - foot.z).normalized;
+                var l = new TownLadder { who = name, foot = foot, head = head, faces = faces, wide = 0.5f, before = foot - faces * 0.4f, past = head };
+                TownHandsTried.Shelf(l, head, feet);
+                Assert.IsNull(l.stopped, name);
+                Assert.IsTrue(l.Line.EndsOnItsRungs, name);
+                shelves++;
+            }
+        }
+        Assert.Greater(shelves, 12);
+    }
+
+    [Test]
     public void EverythingIsWithinItsWalls()
     {
         foreach (var (name, (b, r)) in made.Value)

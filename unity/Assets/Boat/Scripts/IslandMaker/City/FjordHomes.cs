@@ -7,7 +7,7 @@ using UnityEngine;
 public sealed class FjordHomes
 {
     public const string ShelfLadder = "the ladder to the sleeping shelf", MillHouse = "MillHouse";
-    public const float Lined = 0.035f, Wall = 0.07f, Way = 1.26f, WayHigh = 1.98f, HallWide = 2.6f, EntryIn = 0.5f, Slab = 0.16f, LoftLeast = 2.45f, ShelfDeep = 1.92f, ShelfUp = 2.1f;
+    public const float Lined = 0.035f, Wall = 0.07f, Way = 1.26f, WayHigh = 1.98f, HallWide = 2.6f, EntryIn = 0.5f, Slab = 0.16f, LoftLeast = 2.45f, ShelfDeep = 1.92f, ShelfUp = 2.1f, ShelfLadderAside = 0.2f, ShelfClimberOut = 0.35f, ShelfClimberClear = 0.4f;
     const float In = TimberParts.Thick + Lined + 0.015f;
 
     sealed class Part
@@ -56,6 +56,7 @@ public sealed class FjordHomes
     readonly HashSet<(int face, int hole)> shuttered = new();
     int beds, number;
     bool shelved;
+    readonly List<float> climbedAt = new();
 
     static readonly Vector3 Plumb = Vector3.down;
 
@@ -458,7 +459,7 @@ public sealed class FjordHomes
             if (!gable && Mathf.Abs(edge - door) < wide * 0.5f + 0.2f) continue;
             var p = low.OrderBy(q => Mathf.Abs((gable ? q.Middle.y : q.Middle.x) - wall)).First();
             if (p.name == "the hall" || low.Count > 1 && p.x1 - p.x0 < 4.6f) continue;
-            float hand = gable && U(7, 9693) < 0.5f ? 1f : -1f, foot = mid + hand * (Mathf.Min(reach, 0.9f) - 0.1f);
+            float hand = gable && U(7, 9693) < 0.5f ? 1f : -1f, foot = mid + hand * ShelfLadderAside;
             Vector2 P(float u, float v) => gable ? new Vector2(v, u) : new Vector2(u, v);
             var before = p.room.roof;
             float under = deck - top - 0.13f;
@@ -466,6 +467,7 @@ public sealed class FjordHomes
             p.room.Keep(P(edge - s * 0.2f, foot), P(s, 0f), 0.24f, 0.27f);
             p.room.Leave(P(edge - s * 0.75f, foot), P(s, 0f), 0.3f, 0.3f);
             p.room.Use(ShelfLadder, P(edge - s * 0.74f, foot));
+            climbedAt.Add(edge - s * ShelfClimberOut - along0);
             Shelve(p, s, edge, wall, deck, mid, foot, reach, side);
             beds += side;
             shelved = true;
@@ -755,7 +757,7 @@ public sealed class FjordHomes
                 var mid = P(u, eaves + rise * 0.5f - 0.1f, half + s * half * 0.5f);
                 r.Add(SolidShape.Box, CityLooks.DarkWood, mid, gable ? new Vector3(slope - 0.2f, 0.13f, 0.1f) : new Vector3(0.1f, 0.13f, slope - 0.2f), gable ? Quaternion.Euler(0f, 0f, -s * a) : Quaternion.Euler(s * a, 0f, 0f));
             }
-            if (!Lofted && k > 0 && k < n) r.Add(SolidShape.Box, CityLooks.DarkWood, P(u, eaves - 0.02f, half), gable ? new Vector3(across - 0.3f, 0.15f, 0.13f) : new Vector3(0.13f, 0.15f, across - 0.3f), Quaternion.identity);
+            if (!Lofted && k > 0 && k < n && !climbedAt.Exists(c => Mathf.Abs(c - u) < ShelfClimberClear)) r.Add(SolidShape.Box, CityLooks.DarkWood, P(u, eaves - 0.02f, half), gable ? new Vector3(across - 0.3f, 0.15f, 0.13f) : new Vector3(0.13f, 0.15f, across - 0.3f), Quaternion.identity);
         }
         foreach (float s in new[] { -1f, 1f })
         {

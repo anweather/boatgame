@@ -86,7 +86,7 @@ public sealed class LadderWalk
         cameOffTheFloor &= Mathf.Abs(forward) >= Pushes;
         float goes = cameOffTheFloor ? -Mathf.Abs(forward) : Goes(forward, pitch);
         At += goes * Pace(pace, goes, handsFull > 0, At) * dt;
-        if (goes > 0f && At >= On.Length) return Off(Left.AtHead);
+        if (goes > 0f && At >= On.Length && !On.EndsOnItsRungs) return Off(Left.AtHead);
         if (goes < 0f && (At <= 0f || Feet.y <= On.before.y && At < On.Length * 0.5f)) return Off(Left.AtFoot);
         At = Mathf.Clamp(At, 0f, On.Length);
         return Left.No;

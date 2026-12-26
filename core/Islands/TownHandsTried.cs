@@ -1,4 +1,4 @@
-// A kept town's hands (TownHands) tried by the walker's own body on the town's own solid parts (TownWalkedKept, TownFeet): each ladder is given the floor, ground or water before its foot and the floor past its head, looked up for what stands in it, and climbed both ways by the game's own rule (LadderWalk), and what is come to only by it counts as come to; each door's swing is cut short where another thing of the town stands in it; each seat is turned to where there is room for knees; what sounds and what can be taken must be in an arm's reach of a place one can come to, or, over the water, of a boat. What fails says why.
+// A kept town's hands (TownHands) tried by the walker's own body on the town's own solid parts (TownWalkedKept, TownFeet): each ladder is given the floor, ground or water before its foot and the floor past its head, looked up for what stands in it, and climbed both ways by the game's own rule (LadderWalk), or, to a sleeping shelf nobody can stand on, up until the eyes look onto it with the head clear of the roof and down again, and what is come to only by it counts as come to; each door's swing is cut short where another thing of the town stands in it; each seat is turned to where there is room for knees; what sounds and what can be taken must be in an arm's reach of a place one can come to, or, over the water, of a boat. What fails says why.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,12 +6,16 @@ using UnityEngine;
 
 public static class TownHandsTried
 {
-    public const float ArmsReach = 1.25f, ArmsUp = 2.15f, Afloat = 0.5f, Shut = 14f, OpenBy = 16f, Keeps = 5f, Dt = 1f / 30f;
+    public const float ArmsReach = 1.25f, ArmsUp = 2.15f, Afloat = 0.5f, Shut = 14f, OpenBy = 16f, Keeps = 5f, Dt = 1f / 30f, HeadClear = 1.8f, Eyes = 1.6f, LooksOver = 0.3f, CrawlHigh = 0.8f, CrawlLeast = 0.6f;
 
     public static TownHands Of(MadePlace place, TownWalkedKept walked)
     {
         var hands = TownHandsMade.Of(place, walked.town.lamps.lamps.Select(l => l.at).ToList());
-        foreach (var l in hands.ladders) Ladder(l, walked);
+        foreach (var l in hands.ladders)
+        {
+            Ladder(l, walked);
+            if (!l.Climbed && l.shelf is { } shelf) Shelf(l, shelf, walked.feet);
+        }
         for (bool more = true; more;)
         {
             more = false;
@@ -88,8 +92,53 @@ public static class TownHandsTried
         l.stopped = Climbs(line);
     }
 
+    public static void Shelf(TownLadder l, Vector3 shelf, TownFeet feet)
+    {
+        l.head = shelf;
+        float room = feet.Near(l.head + l.faces * 0.6f, 1.2f, 0.35f, 0.6f).Count(s => s.clear > CrawlHigh) * TownFeet.Cell * TownFeet.Cell;
+        if (room < CrawlLeast)
+        {
+            l.stopped = FormattableString.Invariant($"no room to lie on its shelf: {room:0.0} m2");
+            return;
+        }
+        l.past = l.head;
+        var line = l.Line;
+        float top = line.Length;
+        for (float t = 0.1f; t < line.Length; t += 0.05f)
+        {
+            var body = line.FeetAt(t);
+            if (body.y < l.before.y + 0.35f || feet.Over(body, 0.5f, HeadClear) == null) continue;
+            top = t - 0.05f;
+            break;
+        }
+        float looks = line.FeetAt(top).y + Eyes - l.head.y;
+        if (looks < LooksOver)
+        {
+            l.stopped = FormattableString.Invariant($"the eyes come {looks:0.00} m over its shelf, no higher");
+            return;
+        }
+        l.past = l.head = line.On(top);
+        l.stopped = Climbs(l.Line);
+    }
+
+    static string LooksIn(ClimbLine line)
+    {
+        foreach (int full in new[] { 0, 1 })
+        {
+            var walk = Taken(line, line.before, line.faces, full, LadderWalk.Left.AtHead);
+            if (walk == null) return "going up: it is not taken by walking into it";
+            for (int i = 0; i < 6000 && walk.At < line.Length; i++)
+                if (walk.Climbs(1f, 0f, full, false, Dt) is var how && how != LadderWalk.Left.No) return $"going up: left {how}";
+            for (int i = 0; i < 60; i++)
+                if (walk.Climbs(1f, 0f, full, false, Dt) != LadderWalk.Left.No || walk.At < line.Length) return "nobody stays at its head";
+            if (Leaves(walk, -1f, 0f, full, LadderWalk.Left.AtFoot) is { } down) return "going down: " + down;
+        }
+        return Taken(line, line.before, line.faces, 2, LadderWalk.Left.AtHead) == null ? null : "climbed with both hands full";
+    }
+
     public static string Climbs(ClimbLine line)
     {
+        if (line.EndsOnItsRungs) return LooksIn(line);
         foreach (int full in new[] { 0, 1 })
         {
             if (Goes(line, line.before, line.faces, 1f, 0f, full, LadderWalk.Left.AtHead) is { } up) return "going up: " + up;
@@ -99,6 +148,12 @@ public static class TownHandsTried
     }
 
     static string Goes(ClimbLine line, Vector3 from, Vector3 way, float forward, float pitch, int full, LadderWalk.Left to)
+    {
+        var walk = Taken(line, from, way, full, to);
+        return walk == null ? "it is not taken by walking into it" : Leaves(walk, forward, pitch, full, to);
+    }
+
+    static LadderWalk Taken(ClimbLine line, Vector3 from, Vector3 way, int full, LadderWalk.Left to)
     {
         var walk = new LadderWalk();
         var near = new[] { line };
@@ -112,7 +167,11 @@ public static class TownHandsTried
             if (walk.Takes(near, feet, step * walks, full, Dt)) break;
             feet += step * walks;
         }
-        if (!walk.Climbing) return "it is not taken by walking into it";
+        return walk.Climbing ? walk : null;
+    }
+
+    static string Leaves(LadderWalk walk, float forward, float pitch, int full, LadderWalk.Left to)
+    {
         for (int i = 0; i < 6000; i++)
         {
             var how = walk.Climbs(forward, pitch, full, false, Dt);
