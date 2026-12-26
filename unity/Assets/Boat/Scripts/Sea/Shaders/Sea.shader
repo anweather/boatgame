@@ -362,6 +362,7 @@ Shader "Boat/Sea"
             #include "UnderSurface.hlsl"
             #include "SeaWhirlpools.hlsl"
             #include "FoamTorn.hlsl"
+            #include "WakeFoam.hlsl"
             #include "FoamByLowSun.hlsl"
             #include "SeaGlow.hlsl"
             #if defined(SEA_LAMP)
@@ -540,6 +541,12 @@ Shader "Boat/Sea"
 
                 float wakeFoam;
                 float2 wake = Wake(p.xz, wakeFoam);
+                [branch] if (wakeFoam > 0.0)
+                {
+                    float smoothed = 1.0 - WakeSmoothed(wakeFoam);
+                    slope *= smoothed;
+                    softSlope *= smoothed;
+                }
                 float4 bedHere = SeaBedAt(p.xz);
                 float roughHere = SeaRough(p.xz);
                 float surfFrom = 0.0, surfHigh = 0.0, surfPresence = 0.0, surfBroken = 0.0, behindA = 1.0, behindB = 1.0;
@@ -759,7 +766,7 @@ Shader "Boat/Sea"
                 float farOff = saturate((input.surf.z - 20.0) / 60.0);
                 float surfLeast = max(max(breaking * crest * 0.4, breaker * 0.75), washFoam) * _SeaBedShown;
                 bool netted = _FoamTorn.x > 0.0 && farOff <= 0.0 && FoamNetClose(stillDx, stillDy) >= 1.0, lacedOver = _BeachLook.x > 0.0 && surfLeast > 0.01 && input.surf.z <= LaceWhole * LaceReach;
-                bool foams = oldFoam || whalesHere || _SeaPoolCount > 0.5 || !netted && (wakeFoam > 0.0 || surfLeast > 0.0 && !lacedOver);
+                bool foams = oldFoam || whalesHere || _SeaPoolCount > 0.5 || !netted && surfLeast > 0.0 && !lacedOver;
                 [branch] if (!detailed && breaker > 0.0) a1 = DetailFrom(p.xz, calmDx, calmDy, 9.0, float2(0.809, 0.588), _SeaDriftA.zw, level);
                 float3 pull = float3(0.0, 0.0, 0.5), tug = pull;
                 float foamStarts = fwidth(foams ? input.surf.z + 1.0 : 0.0);
@@ -854,7 +861,7 @@ Shader "Boat/Sea"
                         laidThere = max(laidThere, seenAfar * float4(0.3, 0.5, 0.6, 1.0));
                     }
                     bool torn = TornLies(laidThere, blows);
-                    [branch] if (net.close > 0.0 && (torn || wakeFoam > NetNone || surf > NetNone && !lacedOver)) net = FoamNetRead(still, stillDx, stillDy, n.xz);
+                    [branch] if (net.close > 0.0 && (torn || surf > NetNone && !lacedOver)) net = FoamNetRead(still, stillDx, stillDy, n.xz);
                     [branch] if (torn)
                     {
                         half3 tornLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night)
@@ -881,9 +888,7 @@ Shader "Boat/Sea"
                 }
                 foam = max(foam, shoreLace);
                 foam *= 1.0 - far * 0.5;
-                float churned = saturate((wakeFoam * 1.1 - holes * 0.85) * gain) * saturate(wakeFoam * 5.0) * (1.0 - 0.3 * holes);
-                [branch] if (net.close > 0.0) churned = FoamBefore(net, churned, wakeFoam);
-                foam = max(foam, lerp(churned, wakeFoam * broken * 0.9, farOff));
+                [branch] if (wakeFoam > 0.0) foam = max(foam, WakeWhite(wakeFoam, still, stillDx, stillDy, n.xz));
                 [branch] if (SeaHasWhales() && _SeaWhales.x > 0.5) foam = max(foam, SeaWhaleWash(p.xz, a1.z, saturate(holes * 0.75 + whaleHoles * 0.25)));
                 float throat;
                 float pooled = WhirlpoolFoam(p.xz, nearer, pull.xy * 1.6 + tug.xy * 0.35, (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4, throat);

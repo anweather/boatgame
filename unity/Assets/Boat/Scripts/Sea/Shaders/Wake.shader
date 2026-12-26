@@ -17,6 +17,7 @@ Shader "Hidden/Boat/Wake"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "SeaWaves.hlsl"
+        #include "WakeLaid.hlsl"
 
         float4 _WakeRect;
 
@@ -58,9 +59,11 @@ Shader "Hidden/Boat/Wake"
                 return o;
             }
 
-            float Height(float2 uv)
+            static const float FoamSpreads = 0.03;
+
+            float2 HeightAndFoam(float2 uv)
             {
-                return SAMPLE_TEXTURE2D_LOD(_WakePrev, sampler_PointClamp, uv, 0).r;
+                return SAMPLE_TEXTURE2D_LOD(_WakePrev, sampler_PointClamp, uv, 0).rb;
             }
 
             float Pushed(float2 uv, float2 before, float2 off)
@@ -81,8 +84,8 @@ Shader "Hidden/Boat/Wake"
                 float4 p = had ? SAMPLE_TEXTURE2D_LOD(_WakePrev, sampler_PointClamp, pu, 0) : 0.0;
                 float2 burstWas = had ? SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu, 0).rg : 0.0;
                 float t = _WakeStep2.x;
-                float around = had ? Height(pu + float2(t, 0)) + Height(pu - float2(t, 0)) + Height(pu + float2(0, t)) + Height(pu - float2(0, t)) : 0.0;
-                float h = p.r + (p.r - p.g) * (1.0 - _WakeStep.w) + _WakeStep.z * (around - 4.0 * p.r);
+                float2 around = had ? HeightAndFoam(pu + float2(t, 0)) + HeightAndFoam(pu - float2(t, 0)) + HeightAndFoam(pu + float2(0, t)) + HeightAndFoam(pu - float2(0, t)) : 0.0;
+                float h = p.r + (p.r - p.g) * (1.0 - _WakeStep.w) + _WakeStep.z * (around.x - 4.0 * p.r);
 
                 float4 body = SAMPLE_TEXTURE2D_LOD(_WakeBodies, sampler_PointClamp, input.uv, 0);
                 float change = had ? body.r - p.a : 0.0;
@@ -93,7 +96,7 @@ Shader "Hidden/Boat/Wake"
 
                 h = clamp(h, -0.2, 0.2);
                 float churnedIn = saturate((abs(change) - 0.1) * 0.15);
-                float foam = p.b * _WakeStep2.z + churnedIn * body.a;
+                float foam = lerp(p.b, 0.25 * around.y, FoamSpreads) * _WakeStep2.z + churnedIn * body.a;
                 foam = max(foam, body.b);
                 float burst = burstWas.x * _WakeStep3.x + churnedIn * (1.0 - body.a) + saturate((abs(h) - 0.15) * 4.0) * 0.015 + body.g * _WakeStep2.w * 4.0;
                 Stepped o;
@@ -130,11 +133,14 @@ Shader "Hidden/Boat/Wake"
             float _WakeChurn;
             float _WakeBody;
             float _WakeLasts;
+            float4 _WakeHull;
+            float4 _WakeHullWay;
 
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float below : TEXCOORD0;
+                float2 fromHull : TEXCOORD1;
             };
 
             Varyings Vert(float3 positionOS : POSITION)
@@ -145,6 +151,7 @@ Shader "Hidden/Boat/Wake"
                 float jacobian;
                 SeaDisplace(world.xz - _SeaOrigin.xy, 1.0, offset, n, jacobian);
                 o.below = _SeaLevel + offset.y - world.y;
+                o.fromHull = world.xz - _WakeHull.xy;
                 o.positionCS = Clip((world.xz - _WakeRect.xy) * _WakeRect.z);
                 return o;
             }
@@ -152,7 +159,10 @@ Shader "Hidden/Boat/Wake"
             float4 Frag(Varyings input) : SV_Target
             {
                 float under = saturate(input.below * 6.0);
-                return float4(under * _WakeBody, 0, under * _WakeChurn, under * _WakeLasts);
+                float churned = 0.0;
+                [branch] if (_WakeChurn > 0.0)
+                    churned = under * _WakeChurn * WakeLaid(dot(input.fromHull, float2(_WakeHullWay.y, -_WakeHullWay.x)), dot(input.fromHull, _WakeHullWay.xy) + _WakeHull.w, _WakeHull.z);
+                return float4(under * _WakeBody, 0, churned, under * _WakeLasts);
             }
             ENDHLSL
         }

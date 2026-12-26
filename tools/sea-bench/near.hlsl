@@ -3,6 +3,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/Air.hlsl"
+#include "../../unity/Assets/Boat/Scripts/Sea/Shaders/WakeLaid.hlsl"
 
 struct BenchNear
 {
@@ -60,7 +61,7 @@ float4 Bodies(BenchWhole i) : SV_Target
     float2 local = float2(d.x * _BenchBoat.w - d.y * _BenchBoat.z, dot(d, _BenchBoat.zw));
     float narrow = 1.0 - _BenchHull.z * pow(saturate(abs(local.y) / _BenchHull.y * 1.05), 3.0);
     float hull = Within(local, float2(_BenchHull.x * narrow, _BenchHull.y)) * (0.92 + 0.08 * sin(_BenchStep * 0.09));
-    float4 seen = float4(hull, 0.0, hull * _BenchBoatWay.y, 0.0);
+    float4 seen = float4(hull, 0.0, hull * _BenchBoatWay.y * WakeLaid(local.x, dot(world, _BenchBoat.zw), _BenchHull.x), 0.0);
     [branch] if (_BenchBoatWay.w > 0.5)
     {
         float turn = frac(_BenchStep / 132.0) * 6.2831853;

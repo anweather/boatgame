@@ -1114,7 +1114,6 @@ Look/AshoreShapesYard.cs
 Look/BeachSands.cs
 Look/BirdKind.cs
 Look/CalmBand.cs
-Look/PlantBox.cs
 Look/DriftwoodShape.cs
 Look/FallenPalms.cs
 Look/FireFlow.cs
@@ -1157,6 +1156,7 @@ Look/IslandPlantShapesWarm.cs
 Look/LeafBrush.cs
 Look/LeafGrowth.cs
 Look/PalmCut.cs
+Look/PlantBox.cs
 Look/PlantBrush.cs
 Look/PlantBrushTurned.cs
 Look/PlantKit.cs
@@ -1370,6 +1370,7 @@ Sea/SwellBend.cs
 Sea/UnderSurge.cs
 Sea/UnderTeal.cs
 Sea/UnderwaterClear.cs
+Sea/WakeChurn.cs
 Sea/WaterlinePlan.cs
 Sea/WaveBank.cs
 Sea/WindLinesFlight.cs

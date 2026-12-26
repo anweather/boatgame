@@ -12,6 +12,8 @@ float NearWaterShare(float seenFrom)
     return 1.0 - smoothstep(NearWaterReach - NearWaterFade, NearWaterReach, seenFrom);
 }
 
+static const float WakeFoamFades = 3.5;
+
 float2 Wake(float2 xz, out float foam)
 {
     foam = 0.0;
@@ -23,7 +25,7 @@ float2 Wake(float2 xz, out float foam)
     float t = _WakeTexel.x;
     float dx = SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv + float2(t, 0)).r - SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv - float2(t, 0)).r;
     float dz = SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv + float2(0, t)).r - SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv - float2(0, t)).r;
-    foam = saturate(SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv).b + SAMPLE_TEXTURE2D(_WakeBurst, sampler_LinearClamp, uv).r) * edge;
+    foam = saturate(SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv).b + SAMPLE_TEXTURE2D(_WakeBurst, sampler_LinearClamp, uv).r) * smoothstep(0.0, 1.0, min(e.x, e.y) * WakeFoamFades);
     return float2(dx, dz) / (2.0 * _WakeTexel.y) * edge;
 }
 
