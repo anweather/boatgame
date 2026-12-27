@@ -153,6 +153,22 @@ public class SquaresLaidTests
     }
 
     [Test]
+    public void AThingStandsOnItsOwnPlaceAndItsFlameInItsLamp([ValueSource(nameof(Cities))] string city)
+    {
+        foreach (string kind in new[] { SquareKind.WallBench, SquareKind.ClothStall, SquareKind.Lamp, SquareKind.Trough })
+        {
+            var t = Thing(kind, 71, "bread");
+            var piece = Kit(city).make(t);
+            if (piece == null) continue;
+            var at = KitMesh.Of(piece.recipe).skins.SelectMany(k => k.vertices).ToList();
+            float x0 = at.Min(v => v.x), x1 = at.Max(v => v.x), z0 = at.Min(v => v.z), z1 = at.Max(v => v.z);
+            Assert.Less(Mathf.Abs((x0 + x1) * 0.5f - t.on.wide * 0.5f), 0.45f, $"{city}'s {kind} across its place");
+            Assert.Less(Mathf.Abs((z0 + z1) * 0.5f - t.on.deep * 0.5f), 0.75f, $"{city}'s {kind} along its place");
+            foreach (var flame in piece.lamps) Assert.IsTrue(at.Any(v => (v - flame).magnitude < 0.45f), $"{city}'s flame hangs in the air at {flame}");
+        }
+    }
+
+    [Test]
     public void WaterFallsDownIntoWater([ValueSource(nameof(Cities))] string city)
     {
         foreach (string kind in new[] { SquareKind.Fountain, SquareKind.WallFountain })
@@ -191,6 +207,9 @@ public class SquaresLaidTests
         Assert.IsTrue(known.Holds("stall", middle + Vector2.right * 8f));
         Assert.IsFalse(known.Holds("stall", middle + Vector2.right * 20f));
         Assert.IsFalse(known.Holds("bollard", middle), "a bollard stays");
+        known.squares[0].things.Add(Thing(SquareKind.Kiosk, 5, "bread"));
+        Assert.IsTrue(known.Holds("lamp post", Vector2.up * 1.5f), "a lamp post does not stand before a counter");
+        Assert.IsFalse(known.Holds("lamp post", Vector2.up * 6f), "and stays elsewhere");
         Assert.IsFalse(known.Holds(CitySquares.Stone, middle), "the old stones stay");
     }
 

@@ -65,7 +65,7 @@ public sealed class SquareStuff
         var r = p.recipe;
         var own = KitBuildings.Furniture(city, piece, r.seed);
         if (own == null) return null;
-        r.Place(own, (r.frontage - own.frontage) * 0.5f, (r.depth - own.depth) * 0.5f, 0f, 0f);
+        r.Place(own, r.frontage * 0.5f, r.depth * 0.5f, 0f, 0f);
         float x = (r.frontage - own.frontage) * 0.5f, z = (r.depth - own.depth) * 0.5f;
         if (solid > 0f) p.Solid(x + 0.1f, 0f, z + 0.05f, x + own.frontage - 0.1f, solid, z + own.depth - 0.05f);
         return own;

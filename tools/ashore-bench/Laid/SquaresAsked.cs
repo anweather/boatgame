@@ -50,6 +50,16 @@ public static class SquaresAsked
         var feet = lived.squares.Select(q => (q, feet: new SquareFeet(q.laid, q.placed.SelectMany(p => SquareFeet.Boxes(p.thing, p.piece))))).ToList();
         Console.WriteLine($"feet: {feet.Sum(x => x.feet.asked)} ways asked, {feet.Sum(x => x.feet.blocked.Count)} blocked, {feet.Sum(x => x.feet.already.Count)} shut already by a building of the plan");
         var great = lived.squares.FirstOrDefault(q => q.laid.site.use == SquareUse.Market);
+        if (great != null)
+        {
+            var before = new CityFurniture();
+            before.Lay(plan, ground, blocks.kept, blocks.stallsHeld, blocks.Doors());
+            var own = before.placed.Where(p => p.piece != null && (p.at - great.laid.site.at).magnitude < great.laid.site.radius + SquaresKnown.Beyond).ToList();
+            var all = KitMesh.Made();
+            foreach (var p in own) all.Add(KitBuildings.Furniture(KitBuildings.City(CityThemes.KitOf(plan.theme).id).id, p.piece, 1), new Vector3(p.at.x, 0f, p.at.y), Quaternion.identity);
+            var tiles = before.tiles.Where(t => (new Vector2(CityFurniture.MiddleOf(t.Key.tile).x, CityFurniture.MiddleOf(t.Key.tile).z) - great.laid.site.at).magnitude < great.laid.site.radius + CityFurniture.Tile * 0.5f).ToList();
+            Console.WriteLine($"the market before: {own.Count} things of its plan, {all.Triangles} triangles; its {tiles.Count} tiles of furniture, {tiles.Sum(t => 1 + t.Value.skins.Count(k => k.Painted))} draws");
+        }
         if (great != null) Console.WriteLine($"the market: whole {great.things.Triangles} triangles of things in {1 + great.things.skins.Count(k => !KitEven.Is(k))} draws and {great.houses.Triangles} of houses in {1 + great.houses.skins.Count(k => !KitEven.Is(k))}; plain {great.thingsPlain.Triangles} and {great.housesPlain.Triangles}, a draw each; water {(great.water.still.tris.Count + great.water.falling.tris.Count) / 3} in 2");
         foreach (var (q, walked) in feet.Where(x => x.feet.blocked.Count > 0)) Console.WriteLine($"  blocked in {q.laid.site.name}: {string.Join("; ", walked.blocked)}");
         clock.Restart();

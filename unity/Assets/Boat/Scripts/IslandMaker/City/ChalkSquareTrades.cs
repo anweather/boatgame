@@ -223,7 +223,7 @@ public static partial class ChalkSquares
         {
             case "wool":
             case "cloth":
-                r.Place(ChalkThings.Bales(seed, 1, 2), 0.15f, 0.2f, 6f, 0f);
+                r.Place(ChalkThings.Bales(seed, 1, 2), 0.72f, 0.6f, 6f, 0f);
                 break;
             case "fish":
                 ChalkParts.Barrel(r, new Vector3(0.45f, 0f, 0.45f), 0.6f, 0.85f);
