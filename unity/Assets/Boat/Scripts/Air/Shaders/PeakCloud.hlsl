@@ -13,7 +13,7 @@ float4 _PeakSun, _PeakToSun, _PeakOver, _PeakUnder;
 #include "PeakShape.hlsl"
 
 static const int PeakSteps = 12;
-static const float PeakDense = 0.95, PeakTailThin = 0.9, PeakFrom = 0.36, PeakSteep = 1.3, PeakMeets = 18.0;
+static const float PeakDense = 0.95, PeakTailThin = 0.9, PeakFrom = 0.36, PeakSteep = 1.3, PeakMeets = 18.0, PeakFootLifted = 1.2, PeakCrownLifted = 1.08;
 static const float3 PeakAir = float3(0.03, 0.09, 0.21), PeakLuma = float3(0.2126, 0.7152, 0.0722);
 
 float3 PeakLit(float local, float mu, float3 sun)
@@ -26,6 +26,7 @@ float3 PeakLit(float local, float mu, float3 sun)
     float3 under = dot(_PeakOver.rgb, PeakLuma) * float3(0.84, 0.98, 1.2) * lerp(0.6, 0.9, local);
     float against = lerp(1.0, lerp(0.85, 0.18, smoothstep(-0.7, 0.3, mu)), low);
     float3 lit = sunlit * (0.6 + 0.5 * mu * mu) * lerp(0.5, 0.85, local) * against + ambient * lerp(1.15, 0.5, low);
+    lit *= lerp(1.0, lerp(PeakFootLifted, PeakCrownLifted, local), smoothstep(0.3, 0.7, sun.y));
     return lerp(lit, under, smoothstep(0.5, 0.15, _PeakSun.w));
 }
 
