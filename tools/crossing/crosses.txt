@@ -1651,6 +1651,7 @@ World/SharedRoles.cs
 World/Sleepers.cs
 World/SlowSun.cs
 World/SmallLevels.cs
+World/SmokeOrder.cs
 World/SolidFolk.cs
 World/SongKept.cs
 World/Sounds.cs
