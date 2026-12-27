@@ -18,6 +18,19 @@ public sealed partial class MadeGround : IWorkedLand
 
     float Drawn(Vector2 p, float h, float grid) => shape.beds.Drawn(p, shape.banks.Drawn(p, h, grid), grid, shape.banks.ByAWall(p, grid));
 
+    float FineShare(int i, int j, float u, float v)
+    {
+        float near = float.MaxValue;
+        for (int y = -1; y <= 1; y++)
+            for (int x = -1; x <= 1; x++)
+            {
+                if (x == 0 && y == 0) continue;
+                float dx = (x == 0 ? 0f : x > 0 ? 1f - u : u) * cell, dy = (y == 0 ? 0f : y > 0 ? 1f - v : v) * cell, away = dx * dx + dy * dy;
+                if (away < near && away < FineGround.Blend * FineGround.Blend && !Worked(i + x, j + y)) near = away;
+            }
+        return near < float.MaxValue ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Mathf.Sqrt(near) / FineGround.Blend)) : 1f;
+    }
+
     bool Worked(int i, int j)
     {
         if (cell > CoarsestWorked || shape.beds.Count == 0) return false;

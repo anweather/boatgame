@@ -110,7 +110,7 @@ public sealed class TalkRound
         {
             var to = stands[i].at - h.at;
             float far = to.magnitude, off = far > 0.01f ? Vector2.Angle(h.facing, to) : 0f;
-            if (!Sees(stands[i].mood) || far > settings.greetMetres || off > settings.waveDegrees) continue;
+            if (!Sees(stands[i].mood) || float.IsInfinity(Apart(stands[i], h)) || far > settings.greetMetres || off > settings.waveDegrees) continue;
             float score = far / settings.greetMetres + off / settings.waveDegrees + (Stops(i, stands) ? 0f : 4f);
             if (score >= least - 1e-5f) continue;
             least = score;

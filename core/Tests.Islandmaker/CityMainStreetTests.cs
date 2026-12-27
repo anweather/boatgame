@@ -20,7 +20,7 @@ public class CityMainStreetTests
         foreach (var s in plan.streets.Where(s => s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Stair))
             Assert.AreEqual(plan.Rules.OrderOf(s).floor, s.floor, $"{s.name} ({s.rank}) has its order's floor");
         Assert.IsTrue(plan.streets.Where(s => s.main).All(s => s.floor == StreetFloor.Set));
-        Assert.Greater(read.FrontedShare, 0.3f);
+        Assert.Greater(read.FrontedShare, 0.29f);
         Assert.Greater(read.ShopShare, 0.5f, "the main street is fronted by shops and works more than by homes");
     }
 

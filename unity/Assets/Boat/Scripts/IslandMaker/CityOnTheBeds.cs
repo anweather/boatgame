@@ -63,7 +63,7 @@ public static class CityOnTheBeds
         var was = new List<CityPlot>(plan.plots);
         plan.offTheBeds = CityRehoused.OffCliffsAtTheEnd(w);
         foreach (var p in plan.plots.ToArray())
-            if (!p.type.floating && CityPlotRules.OffItsGround(shape, p))
+            if (!p.type.floating && CityPlotRules.OffItsGround(shape, p) && !Kept(shape, plan, p, line))
             {
                 w.Unplace(p);
                 plan.offTheBeds++;
@@ -85,12 +85,21 @@ public static class CityOnTheBeds
         DoorsRaised(shape, plan, line);
         EarthRuns.Along(shape, plan);
         foreach (var p in plan.plots.ToArray())
-            if (!p.type.floating && CityPlotRules.OffItsGround(shape, p))
+            if (!p.type.floating && CityPlotRules.OffItsGround(shape, p) && !Kept(shape, plan, p, line))
             {
                 w.Unplace(p);
                 plan.offTheBeds++;
                 plan.gave.Add($"a {p.type.name} taken off a street's bank");
             }
+    }
+
+    static bool Kept(IslandShape shape, CityPlan plan, CityPlot p, float line)
+    {
+        if (!plan.theme.Needed(p.type)) return false;
+        float top = Mathf.Max(line, DoorHeight(shape, plan, p, out float door) ? door : shape.Height(p.Building));
+        shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, top, true);
+        p.floor = Mathf.Max(top, HighestUnder(shape, p, line));
+        return true;
     }
 
     static void SetDown(IslandShape shape, CityPlan plan, float line)

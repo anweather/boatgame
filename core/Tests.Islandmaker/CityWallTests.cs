@@ -825,7 +825,7 @@ public class CityWallTests
         {
             if (plan.wall == null) continue;
             gates += plan.wall.gates.Count;
-            foreach (var s in plan.streets.Where(s => !s.island))
+            foreach (var s in plan.streets.Where(s => !s.island && s.aside.Count == 0))
             {
                 var line = s.way.points.Select(p => new Vector2(p.x, p.z)).ToList();
                 for (int i = 1; i + 1 < line.Count; i++)

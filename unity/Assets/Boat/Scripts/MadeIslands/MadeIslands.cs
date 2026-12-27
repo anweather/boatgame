@@ -295,7 +295,9 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar
         coral = IslandPlan.Between(ta.corals[ka], tb.corals[kb], tc.corals[kc], td.corals[kd], u, v);
         rock = IslandPlan.Between(ta.rocks[ka], tb.rocks[kb], tc.rocks[kc], td.rocks[kd], u, v);
         ashore = IslandPlan.Between(ta.inlands[ka], tb.inlands[kb], tc.inlands[kc], td.inlands[kd], u, v);
-        return worked ? Finely(local) : IslandPlan.Between(ta.heights[ka], tb.heights[kb], tc.heights[kc], td.heights[kd], u, v);
+        float wide = IslandPlan.Between(ta.heights[ka], tb.heights[kb], tc.heights[kc], td.heights[kd], u, v);
+        float into = worked ? FineShare(i, j, u, v) : 0f;
+        return into > 0f ? Mathf.Lerp(wide, Finely(local), into) : wide;
     }
 
     TileMade TileAt(int i, int j, out int at)

@@ -111,7 +111,7 @@ public sealed class FineGround
                         if (into > 0f)
                         {
                             float th = truth(centre + local, out float coral, out float rock);
-                            h = Mathf.Lerp(drawn, th, into);
+                            h = turfed ? th : Mathf.Lerp(drawn, th, into);
                             cc = Color.Lerp(cc, new Color(coral, rock, cc.b, cc.a), into);
                         }
                         v.Add(new Vector3(local.x, h, local.y));

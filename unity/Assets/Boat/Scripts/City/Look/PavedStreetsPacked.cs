@@ -207,7 +207,7 @@ public sealed partial class PavedStreets
             float along = block.piece.square ? 0f : g.at.y - block.from.y;
             var about = About(p);
             if (Under(block.piece, p, along, about) > 0f || At(p, about, walls).edge < (Falls(block.piece, p, along) ? 0.35f * g.size : -0.2f)) continue;
-            float high = Drawn(block, g.at - block.from, out var slope);
+            float high = Mathf.Max(Drawn(block, g.at - block.from, out var slope), ground(p));
             grown.Add((g, new Vector3(p.x, high - laid.DropAt(g.at) - Rooted, p.y), slope));
         }
         return grown;

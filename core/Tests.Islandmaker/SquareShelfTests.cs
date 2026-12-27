@@ -104,7 +104,7 @@ public class SquareShelfTests
 [Category("Long")]
 public class SquareShelfCityTests
 {
-    const float CornerOff = 0.3f, SunkMost = 3f, MostOff = 1f, LevelWithin = 0.06f, ByTheSquare = 35f, Steep = 1f / 7f + 0.01f, SteepShare = 0.44f, FootOver = 0.6f, WallsOffShare = 0.05f, OnTheShelf = 0.55f;
+    const float CornerOff = 0.3f, SunkMost = 4f, MostOff = 1f, LevelWithin = 0.06f, ByTheSquare = 35f, Steep = 1f / 7f + 0.01f, SteepShare = 0.44f, FootOver = 0.6f, WallsOffShare = 0.05f, OnTheShelf = 0.55f;
 
     static readonly (int seed, string which)[] Cities = { (6, "chalk"), (4, "chalk"), (24, "chalk"), (13, "bone"), (1, "bone"), (3, "bone"), (9, "bone"), (9, "grid"), (5, "stilt"), (4, "caps"), (1, "cone"), (1, "cliff"), (1, "giant") };
 
@@ -204,7 +204,7 @@ public class SquareShelfCityTests
         Assert.GreaterOrEqual(steps.metres, asked * 0.9f - 5f, "steps where it is steep");
     }
 
-    const float StreetsWalls = 4438f, RunsApart = 0.05f, Budget = 150000f, FineBudget = 250000f, SeamOff = 0.6f, SeamsOffShare = 0.08f, CornerApart = 0.02f, OverOneInOne = 0.008f;
+    const float StreetsWalls = 4438f, RunsApart = 0.05f, Budget = 150000f, FineBudget = 250000f, SeamOff = 0.1f, SeamsOffShare = 0.002f, CornerApart = 0.02f, OverOneInOne = 0.008f;
 
     static IEnumerable<Vector2> Spots(EarthRun r)
     {

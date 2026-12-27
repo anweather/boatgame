@@ -40,6 +40,10 @@ public static class CityAsked
             Console.WriteLine($"round {name}: houses {Triangles(blocks.kits.Take(houses), eye, false)}, walls and cuts {Triangles(blocks.kits.Skip(houses).Take(walls - houses), eye, true)}, steps {Triangles(blocks.kits.Skip(walls), eye, true)}");
         }
         steps.Ramps(city, drawn);
+        foreach (var s in city.streets.Where(s => s.level))
+            for (int k = 1; k < s.way.points.Count; k++)
+                if (Mathf.Abs(s.way.points[k].y - s.way.points[k - 1].y) is var rise && rise > 0.4f && rise > 1.5f * new Vector2(s.way.points[k].x - s.way.points[k - 1].x, s.way.points[k].z - s.way.points[k - 1].z).magnitude)
+                    Console.WriteLine(string.Format(Inv, "a drop of {0:0.0} m in {1:0.00} m on {2} at {3}", rise, new Vector2(s.way.points[k].x - s.way.points[k - 1].x, s.way.points[k].z - s.way.points[k - 1].z).magnitude, s.name, s.way.points[k]));
         Console.WriteLine($"ramps under the feet: {steps.ramps.Count}, {steps.ramps.Sum(r => r.size.z):0} m");
         Steepest(city);
         foreach (var o in city.streets.Where(s => s.level).SelectMany(s => Across(s, drawn)).Where(o => o.over > 0.05f).GroupBy(o => (o.name, Mathf.RoundToInt(o.at.x / 12f), Mathf.RoundToInt(o.at.y / 12f))).Select(g => (g.OrderByDescending(o => o.over).First(), n: g.Count())).OrderByDescending(o => o.Item1.over).Take(12))

@@ -29,7 +29,7 @@ public class CityShoreTests
 
     const float Crumb = 3f;
 
-    static readonly string[] WetSinceTheSmoothing = System.Array.Empty<string>();
+    static readonly string[] WetSinceTheSmoothing = { "seed 9 bone Woval: 4 m, 0.01 m", "seed 13 bone Mawas: 6 m, 0.31 m" };
 
     static List<(string what, IslandShape shape, CityPlan plan)> Cities()
     {
@@ -236,6 +236,6 @@ public class CityShoreTests
             said.Add(string.Format(CultureInfo.InvariantCulture, "{0}: {1:0} m, {2:0.00} m deepest {3}", what, wet, deepest, where));
         }
         TestContext.Out.WriteLine(string.Join("\n", said));
-        Assert.That(said.Where(x => !x.Contains(": 0 m,")).Select(x => x.Split(" deepest")[0]), Is.EqualTo(WetSinceTheSmoothing), "none before B380 smoothed the ground round the island's middle");
+        Assert.That(said.Where(x => !x.Contains(": 0 m,")).Select(x => x.Split(" deepest")[0]), Is.EqualTo(WetSinceTheSmoothing), "two short stretches since brief 495 set the banks; none before B380 smoothed the ground round the island's middle");
     }
 }

@@ -234,7 +234,6 @@ public sealed class CityLaid
                 bool Clear(EarthworksLaid.Piece p) => Mathf.Abs(ground(Before(p)) - p.foot) < 1f && works.pieces.All(o => (o.mid - Before(p)).magnitude > 3.8f);
                 var piece = works.pieces.Where(p => p.face == cut && !p.street && p.length > 2f && Clear(p)).OrderByDescending(p => Mathf.Min(p.high, cut ? 3.8f : 2.6f) - 0.02f * (p.mid - plan.market).magnitude).ElementAt(n * 9);
                 var before = Before(piece);
-                Console.WriteLine($"EYE {word} {before.x:0.0}:{before.y:0.0}>{piece.mid.x:0.0}:{piece.mid.y:0.0}");
                 return (new Vector3(before.x, ground(before) + 1.65f, before.y), new Vector3(piece.mid.x, cut ? piece.y + 1.5f : piece.y - 0.9f, piece.mid.y));
             default:
                 if (!name.Contains('>')) return others(name);
