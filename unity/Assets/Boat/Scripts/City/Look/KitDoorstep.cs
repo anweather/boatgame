@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The way out of a building's door as feet have it (#1785): what is underfoot from the sill outward, a part of the building or the ground (Underfoot), the greatest drop on it (Drop) and how far the ground stands over it (Buried); the height a building's floor must stand at to clear the ground under its flat floors and at its door (Clears); and steps laid where the drop is more than a stride, in the stuff of what the door stands on, down to the ground (Steps).
+// The way out of a building's door as feet have it (#1785): what is underfoot from the sill outward, a part of the building or the ground (Underfoot), the greatest drop on it (Drop) and how far the ground stands over it (Buried); a house under its own raised street lifted to it (StreetOver) and joined to it (Causeway); the height a building's floor must stand at to clear the ground under its flat floors and at its door (Clears); and steps laid where the drop is more than a stride, in the stuff of what the door stands on, down to the ground (Steps).
 public static class KitDoorstep
 {
     public const float Stride = 0.3f, Rise = 0.2f, Tread = 0.32f, Every = 0.1f, Foot = 0.13f, OutTo = 7f, Beside = 0.15f, ClearOver = 0.02f, BeforeTheDoor = 1.2f, FloorThick = 0.6f, FloorHighest = 2.5f, FloorLeast = 1f, DeepestSteps = 4.5f;
+    public const float CausewayLongest = 6f, CausewayIn = 0.6f, CausewayOver = 0.3f, RaisedMost = 3.5f;
     public const int Flights = 6;
 
     static bool TopAt(KitSolid s, float x, float z, float under, out float top)
@@ -117,6 +118,45 @@ public static class KitDoorstep
                 laid += steps;
             }
         return laid;
+    }
+
+    static (float high, float away) StreetAt(CityStreet street, Vector2 at)
+    {
+        var best = (high: 0f, away: float.MaxValue);
+        var line = street.way.points;
+        for (int i = 1; i < line.Count; i++)
+        {
+            Vector2 a = new Vector2(line[i - 1].x, line[i - 1].z), along = new Vector2(line[i].x, line[i].z) - a;
+            float t = Mathf.Clamp01(Vector2.Dot(at - a, along) / Mathf.Max(1e-4f, along.sqrMagnitude)), far = (a + along * t - at).magnitude - street.way.halfWidth;
+            if (far < best.away) best = (Mathf.Lerp(line[i - 1].y, line[i].y, t), far);
+        }
+        return best;
+    }
+
+    public static System.Func<Vector2, float> WithItsStreet(CityPlot p, System.Func<Vector2, float> ground)
+    {
+        if (p.street == null || !p.street.level) return ground;
+        return at =>
+        {
+            var (high, away) = StreetAt(p.street, at);
+            return away <= CausewayOver ? Mathf.Max(ground(at), high) : ground(at);
+        };
+    }
+
+    public static bool StreetOver(CityPlot p, Vector2 before, float floor, out float high, out float away)
+    {
+        high = floor;
+        away = float.MaxValue;
+        if (p.street == null || !p.street.level) return false;
+        (high, away) = StreetAt(p.street, before);
+        away = Mathf.Max(0f, away);
+        return away <= CausewayLongest && high > floor + Stride && high <= floor + RaisedMost;
+    }
+
+    public static void Causeway(KitRecipe r, float x, float wide, float away, string look)
+    {
+        r.Begin(KitPart.Floor, look);
+        r.near.Add(new KitSolid(SolidShape.Box, look, r.parts.Count - 1, new Vector3(x, -0.06f, (CausewayIn - away - CausewayOver) * 0.5f), new Vector3(wide + Beside * 4f, 0.12f, away + CausewayIn + CausewayOver), Quaternion.identity, 0, 0f, BoneForm.Plain));
     }
 
     static string LookOf(KitRecipe r, List<(float z, float high, float ground, string look)> way, int where)

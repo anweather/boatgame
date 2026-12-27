@@ -4,7 +4,7 @@
 bench only (the game's own kit shader, no Unity); the code compiles as Unity compiles it. **No build has been seen or timed.** The chalk city is brief 493's and keeps
 its own switch.
 
-One sheet a city, before beside now: `stilt.jpg`, `caps.jpg`. Taken again by `node tools/kit-bench/scenes.mjs docs/research/looks/seven-cities-houses/views.json <folder>`, then
+One sheet a city, before beside now: `stilt.jpg`, `caps.jpg`, `cone.jpg`. Taken again by `node tools/kit-bench/scenes.mjs docs/research/looks/seven-cities-houses/views.json <folder>`, then
 `python3 tools/kit-bench/cities_sheet.py`. The bench's ground is plain colours; people, stalls of the street, trees and signs are left out.
 
 ## What was done for all seven
@@ -13,7 +13,8 @@ One sheet a city, before beside now: `stilt.jpg`, `caps.jpg`. Taken again by `no
 - **Nothing hangs in the air in a recipe** (`KitBraces`): a sign, a rack's pole or a string of goods that touched nothing gets one short arm to the nearest part that
   stands. This is in the recipes themselves, so the workshops, inns, fishmongers and landings drawn today get their arms too, switch or no switch.
 - **On its ground** (`KitDoorstep`): a floor is lifted clear of the ground under it and before its door; where that leaves a drop of more than 30 cm, steps go down
-  from the door to the ground, in the stuff the door stands on.
+  from the door to the ground, in the stuff the door stands on. A house whose own street runs on a bank up to 3.5 m over it is lifted to the street and joined to it by a
+  short causeway; one door in ten of the giant, cliff and cap cities lay under its street.
 - **Seen into:** the stalls of a market and the goods of an open shop were in the recipes but never drawn in a city; now they are.
 - **On the water** (`CityAfloat`): below, with the hulks.
 
@@ -23,11 +24,12 @@ One sheet a city, before beside now: `stilt.jpg`, `caps.jpg`. Taken again by `no
 
 | City | buildings | plain boxes without the switch | faults before | faults now | left, and why |
 |---|---|---|---|---|---|
-| stilt | 2308 | 2115 | 1472 (1 posts only, 7 ground through the floor, 1 door in the ground, 1462 door over the ground, 1 over a street) | 2 (1 over a street, 1 in the sea) | a corner 0.4 m over a lane once; a raft hut whose raft lies in 0.8 m of water, as a raft may |
-| cap | 2039 | 1858 | 1298 (74 ground through the floor, 11 door in the ground, 1213 door over the ground) | 3 (2 door in the ground, 1 in a neighbour) | 2 fish landings under banks over 3 m high, dug in at the door (a jetty as high as the bank would be no landing); a flight of steps that reaches 1.1 m into the next plot, once |
+| stilt | 2308 | 2115 | 1476 (1 posts only, 7 ground through the floor, 1 door in the ground, 1462 door over the ground, 4 street over the door, 1 over a street) | 2 (1 over a street, 1 in the sea) | a corner 0.4 m over a lane once; a raft hut whose raft lies in 0.8 m of water, as a raft may |
+| cap | 2039 | 1858 | 1436 (74 ground through the floor, 11 door in the ground, 1213 door over the ground, 138 street over the door) | 8 (2 door in the ground, 1 door over the ground, 5 street over the door) | 2 fish landings under banks over 3 m high, dug in at the door; 5 houses under streets more than 3.5 m over them; 1 step of 1 m |
+| cone | 1315 | 1171 | 146 (16 door in the ground, 38 door over the ground, 92 street over the door) | 16 (3 door in the ground, 1 door over the ground, 12 street over the door) | 12 houses whose street is a causeway more than 3.5 m over them, 3 doors sunk 40 to 50 cm (two in slips, whose floor is the ship's), 1 step of 2 m |
 
 A fault is one of: a plain box or a bare roof on posts, a foot more than 5 cm off the ground, ground more than 15 cm through a floor, a door more than 20 cm in the ground
-or with a step of more than 40 cm on the way out of it (most of the "door over the ground": the floor stood 30 cm over the street, on top of its own sill), a building in its neighbour, over a street or in the sea. Apart from these, about 2 in 100 doors have no street straight before them within 20 m;
+or with a step of more than 40 cm on the way out of it (most of the "door over the ground": the floor stood 30 cm over the street, on top of its own sill), its own street more than 60 cm over its door, a building in its neighbour, over a street or in the sea. Apart from these, about 2 in 100 doors have no street straight before them within 20 m;
 that is the plan's, the same with plain boxes, and is left. Rope bridges of the cap city pass over 1 house in 10 by its plan; they are not counted.
 
 ## Weight, one whole city each, beside the bone city's
@@ -35,8 +37,9 @@ that is the plan's, the same with plain boxes, and is left. Rope bridges of the 
 | City (seed) | kits | corners near | middle (150 m) | far (600 m) | materials near |
 |---|---|---|---|---|---|
 | **bone, Rik (1)** | 256 | 2,448,058 | 794,026 | 8,280 | 32 |
-| stilt, Kes (5) | 245 | 640,152 | 414,808 | 14,384 | 10 |
-| cap, Kath (3) | 184 | 195,480 | 130,576 | 29,516 | 15 |
+| stilt, Kes (5) | 245 | 640,272 | 414,928 | 14,384 | 10 |
+| cap, Kath (3) | 184 | 200,472 | 135,568 | 29,516 | 15 |
+| cone, Niras (1) | 232 | 400,914 | 294,922 | 13,244 | 11 |
 
 ## City by city, as a stranger sees it
 
@@ -44,9 +47,20 @@ that is the plan's, the same with plain boxes, and is left. Rope bridges of the 
 
 **The town in the caps** (`caps.jpg`). Best: the queen cap hall's great brown cap over everything and the market of mushrooms you walk under. Worst: the market's floor is a hard-edged lilac slab, and the walls are one flat buff, the same as before; from 1.5 km only the hall says whose city it is.
 
+**The terraced cone** (`cone.jpg`). Best: the row of black market stalls with the fire temple's white pillars behind it. Worst: the houses are near-black boxes with flat roofs, so the street still looks like a street of boxes, and from the sea the mountain swallows the town: only the white watchtowers show.
+
+## More than twice the bone city's
+
+- **Near and in the middle: nothing.** The hulks come closest: 1.13 million corners near, of which the walkways are 430,000; 1.01 million in the middle against 0.79.
+- **Past 600 m:** the hulks 9 times, the giant's 6 times, the caps 3.6 times and the cliff city 2.6 times hers. All are under 80,000 corners, in one draw a tile; the hulks'
+  are the walkways' pieces, one box each.
+- **Materials: nothing;** at most 15 near against her 32.
+
 ## Found on the way
 
-- **The walls are flat colour, no material to be seen,** in all seven, on the bench: written down and left, brief 493 looks for the cause for all.
+- **The walls are flat colour, no material to be seen,** in all seven, on the bench: left, as asked. **For brief 493, the likely cause:** since #480 the game draws a
+  wall without its paint's picture, in the look's even colour, wherever the recipe does not say where on the picture the wall lies (`KitEven.Is`, `EvenDrawn`), and none of
+  these cities' walls says it. Drawn alone on the bench (`bench.mjs draw rookery "gallery house"`), without that rule, the same wall shows its rock.
 - `ChalkHousesTests` of the branch this was cut from stood in no test list (`core/Tests.props`), so it had never run; it is listed now and passes.
 - The chalk city's market house is on neither list: with `-chalk-houses` its market is still not drawn. It stands in the new test's list of what is left, for brief 493.
 - The kit bench did not start on this branch (three things it reads had been renamed or moved); mended in `tools/kit-bench`.

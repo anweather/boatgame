@@ -57,7 +57,7 @@ public sealed class CityBlocks
 
     public const float OverTheSea = 0.15f;
 
-    public int doorsteps;
+    public int doorsteps, causeways;
 
     bool Settled(BuildingType t) => t.kit != null && t.kitCity != null && KitBuildings.City(t.kitCity) is { braced: true } && (waitingLaid ?? CommandLine.Has(KitBuildings.FlagOf(t.kitCity)));
 
@@ -448,9 +448,15 @@ public sealed class CityBlocks
         }
         bool settled = Settled(s.plot.type);
         if (settled && !recipe.Rides) floorAt = Mathf.Max(floorAt, KitDoorstep.Clears(recipe, s.Corner(0f), s.front, mirrored, ground));
+        if (settled && recipe.doors.Count > 0 && KitDoorstep.StreetOver(s.plot, KitOnGround.Placed(recipe, s.Corner(0f), s.front, mirrored, recipe.doors[0].at.x, 0f), floorAt, out float street, out float away))
+        {
+            floorAt = street;
+            causeways++;
+            KitDoorstep.Causeway(recipe, recipe.doors[0].at.x, recipe.doors[0].wide, away, KitBuildings.City(s.plot.type.kitCity).underFloor);
+        }
         var at = s.Corner(floorAt);
         kits.Add(new Laid(recipe, at, Facing(s.front), mirrored, s.plot));
-        if (settled && !recipe.Walled) doorsteps += KitDoorstep.Steps(recipe, at, s.front, mirrored, ground);
+        if (settled && !recipe.Walled) doorsteps += KitDoorstep.Steps(recipe, at, s.front, mirrored, KitDoorstep.WithItsStreet(s.plot, ground));
         Footed(recipe, at, s.front, mirrored, ground, settled ? KitBuildings.City(s.plot.type.kitCity).underFloor : null);
         float top = floorAt + KitOnGround.HighOf(recipe);
         if (recipe.Walled)

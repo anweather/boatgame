@@ -82,4 +82,44 @@ public class CityHousesWholeTests
             }
         }
     }
+
+    [TestCaseSource(nameof(Seven))]
+    public void AHouseUnderItsRaisedStreetStandsAtTheStreetAndIsJoinedToIt(string id)
+    {
+        var city = KitBuildings.Of(id);
+        if (city.Lashed) return;
+        const float street = 4f, bare = 1.5f;
+        var kind = city.types.First(t => t.role == BuildingRole.House);
+        var type = new BuildingType(kind.name, kind.role, kind.frontage, kind.depth) { kit = kind.name, kitCity = id };
+        var way = new CityStreet { level = true, way = new Way { halfWidth = 2f, points = { new(-30f, street, kind.depth * 0.5f + 4f), new(30f, street, kind.depth * 0.5f + 4f) } } };
+        var plot = new CityPlot { type = type, at = Vector2.zero, front = Vector2.up, width = kind.frontage, depth = kind.depth, street = way };
+        var blocks = new CityBlocks { waitingLaid = true };
+        blocks.Add(plot, _ => bare, 0f);
+        var k = blocks.kits.Single();
+        Assert.AreEqual(1, blocks.causeways);
+        Assert.AreEqual(street, k.corner.y, 0.01f);
+        var ground = KitDoorstep.WithItsStreet(plot, _ => bare);
+        var way_ = KitDoorstep.Underfoot(k.recipe, k.recipe.doors[0], k.corner, Vector2.up, k.mirrored, ground);
+        Assert.LessOrEqual(KitDoorstep.Drop(way_, k.recipe.doors[0].at.y, out _), 0.4f, "a drop between the door and the street");
+        Assert.LessOrEqual(KitOnGround.Gap(k.recipe, k.corner, Vector2.up, k.mirrored, _ => bare), 0.05f, "a foot in the air");
+    }
+
+    [Test]
+    public void AHulkFloatsAtItsWaterlineAndItsWalkwaysJoinTheWay()
+    {
+        var hulks = HulkKit.City;
+        foreach (string kind in hulks.waiting)
+        {
+            var t = hulks.types.First(x => x.name == kind);
+            if (t.role == BuildingRole.Market) continue;
+            var k = Laid(hulks, t, true, _ => -30f).kits.Single();
+            if (k.recipe.Rides) Assert.AreEqual(-k.recipe.waterline, k.corner.y, 0.01f, kind);
+            else Assert.Greater(k.corner.y, -1f, kind);
+        }
+        var plan = new CityPlan { theme = CityThemes.Find("hulks") };
+        plan.streets.Add(new CityStreet { kind = CityStreetKind.Walkway, way = new Way { halfWidth = 1.5f, points = { new(0f, 1.5f, 0f), new(30f, 1.5f, 0f) } } });
+        var laid = CityAfloat.Walkways(plan, _ => -30f, 0f);
+        Assert.AreEqual(5, laid.Count);
+        foreach (var k in laid) Assert.AreEqual(1.5f, k.corner.y + k.recipe.near.Max(s => s.at.y + s.size.y * 0.5f), 0.01f);
+    }
 }

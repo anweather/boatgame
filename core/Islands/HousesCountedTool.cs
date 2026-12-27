@@ -9,9 +9,9 @@ using UnityEngine;
 public static class HousesCountedTool
 {
     public const int Seeds = 60;
-    public const float Hangs = 0.05f, Pokes = 0.15f, DoorSunk = 0.2f, DoorOver = 0.4f, StreetWithin = 20f, InNeighbour = 0.3f, OnStreet = 0.3f, Step = 0.5f;
+    public const float Hangs = 0.05f, Pokes = 0.15f, DoorSunk = 0.2f, DoorOver = 0.4f, StreetWithin = 20f, InNeighbour = 0.3f, StreetBeside = 6f, StreetOver = 0.6f, OnStreet = 0.3f, Step = 0.5f;
 
-    public static readonly string[] Faults = { "plain", "posts only", "foot in the air", "ground through the floor", "door in the ground", "door over the ground", "no street at the door", "in a neighbour", "over a street", "in the sea" };
+    public static readonly string[] Faults = { "plain", "posts only", "foot in the air", "ground through the floor", "door in the ground", "door over the ground", "no street at the door", "street over the door", "in a neighbour", "over a street", "in the sea" };
 
     public sealed class Found
     {
@@ -48,7 +48,7 @@ public static class HousesCountedTool
             if (!CityBlocks.Drawn(p)) continue;
             string kind = p.type.kit ?? p.type.name;
             found.kinds[kind] = found.kinds.GetValueOrDefault(kind) + 1;
-            int kits = found.blocks.kits.Count, made = found.blocks.made.Count, walls = found.blocks.walls.triangles.Count;
+            int kits = found.blocks.kits.Count;
             found.blocks.Add(p, Ground, 0f, plan.slip);
             if (found.blocks.kits.Count == kits)
             {
@@ -56,7 +56,7 @@ public static class HousesCountedTool
                 continue;
             }
             Judge(found, found.blocks.kits[^1], kind);
-            if (found.blocks.made.Count > made) stood.Add((kind, found.blocks.made[^1].mid, found.blocks.made[^1].front, found.blocks.made[^1].wide, found.blocks.made[^1].deep));
+stood.Add((kind, p.Building, p.front.normalized, p.BuildingWidth, p.BuildingDepth));
         }
         for (int i = 0; i < stood.Count; i++)
             for (int j = i + 1; j < stood.Count; j++)
@@ -81,6 +81,21 @@ public static class HousesCountedTool
     }
 
     static bool Said;
+
+    static float Along(CityStreet s, Vector2 at, Func<Vector2, float> ground)
+    {
+        if (!s.level) return ground(at);
+        var best = (far: float.MaxValue, high: 0f);
+        for (int i = 1; i < s.way.points.Count; i++)
+        {
+            Vector3 a = s.way.points[i - 1], b = s.way.points[i];
+            Vector2 p = new(a.x, a.z), along = new Vector2(b.x, b.z) - p;
+            float t = Mathf.Clamp01(Vector2.Dot(at - p, along) / Mathf.Max(1e-4f, along.sqrMagnitude)), far = (p + along * t - at).magnitude;
+            if (far < best.far) best = (far, Mathf.Lerp(a.y, b.y, t));
+        }
+        return best.high;
+    }
+
 
     static Vector2 Ends(CityStreet s, Vector2 at)
     {
@@ -139,7 +154,7 @@ public static class HousesCountedTool
         foreach (var d in r.doors.Take(1))
         {
             var before = At(d.at.x, d.at.z - 0.6f);
-            var way = KitDoorstep.Underfoot(r, d, k.corner, front, k.mirrored, found.ground);
+            var way = KitDoorstep.Underfoot(r, d, k.corner, front, k.mirrored, KitDoorstep.WithItsStreet(k.plot, found.ground));
             float buried = KitDoorstep.Buried(way, d.at.y), drop = KitDoorstep.Drop(way, d.at.y, out _);
             if (buried > DoorSunk) Fault("door in the ground", buried, before);
             if (drop > DoorOver && !afloat) Fault("door over the ground", drop, before);
@@ -150,6 +165,11 @@ public static class HousesCountedTool
                 foreach (var s in streets)
                     if (s.way.Nearest(at, out _) < s.way.halfWidth + 0.5f) nearest = Mathf.Min(nearest, out_);
                 if (nearest < float.MaxValue) break;
+            }
+            if (nearest < StreetBeside && k.plot.street != null && k.plot.street.way.Nearest(At(d.at.x, d.at.z - nearest), out _) < k.plot.street.way.halfWidth + 1f)
+            {
+                float above = Along(k.plot.street, At(d.at.x, d.at.z - nearest), found.ground) - (k.corner.y + d.at.y);
+                if (above > StreetOver) Fault("street over the door", above, before);
             }
             if (nearest > StreetWithin) Fault("no street at the door", StreetWithin, before);
         }
@@ -199,11 +219,31 @@ public static class HousesCountedTool
         return 0;
     }
 
+    static string SeenThrough(KitRecipe r)
+    {
+        var all = r.near.ConvertAll(s =>
+        {
+            s.Bounds(out var lo, out var hi);
+            return (lo, hi);
+        });
+        r.Extent(out var from, out var to);
+        float up = r.doors.Count > 0 ? r.doors[0].at.y + 1.2f : 1.2f;
+        int across = 0, along = 0;
+        for (int i = 3; i <= 7; i++)
+        {
+            float z = Mathf.Lerp(from.z, to.z, i / 10f), x = Mathf.Lerp(from.x, to.x, i / 10f);
+            if (!all.Exists(b => b.lo.y < up && b.hi.y > up && b.lo.z < z && b.hi.z > z)) across++;
+            if (!all.Exists(b => b.lo.y < up && b.hi.y > up && b.lo.x < x && b.hi.x > x)) along++;
+        }
+        return across + along == 0 ? "" : $"  {r.type}: seen through from its side at {across} of 5, from its front at {along} of 5\n";
+    }
+
     static int Kinds(string city)
     {
         var kit = KitBuildings.City(city);
         foreach (var t in kit.types)
         {
+            if (!t.open && t.role is not (BuildingRole.Street or BuildingRole.Sacred or BuildingRole.Shipyard)) Console.Write(SeenThrough(KitBuildings.Make(kit, t, 1, 0)));
             var loose = new Dictionary<string, (int count, Vector3 at)>();
             int near = 0, doors = 0, corners = 0;
             float outside = 0f;

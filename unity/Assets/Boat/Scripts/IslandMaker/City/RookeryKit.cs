@@ -61,6 +61,7 @@ public static class RookeryKit
     {
         KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(x0, 0f, z0 + d - 0.4f), new Vector3(x0 + w, high + 1.5f, z0 + d));
         KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(x0, high, z0), new Vector3(x0 + w, high + 1.5f, z0 + d - 0.4f));
+        Rock(r, x0, z0 + 0.5f, w, d - 0.9f, high);
     }
 
     internal static void Rock(KitRecipe r, float x0, float z0, float w, float d, float high)
