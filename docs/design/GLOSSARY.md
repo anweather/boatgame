@@ -543,8 +543,8 @@ and the sailing word follows once in brackets.
   from the landing too); its frontage is shops and
   works where the city has them to give, and since C114 every home left on its edge is made a workshop. Since C114 it
   is no wider than keeps its ground within 2 m (`squareRise`, down to what its roads ask), and its ground is one level
-  surface at its **top**, stepped half a metre a step (`squareStep`) where it stood farther off,
-  banked down only to a lower street coming in. Not a **place** (where only main roads meet, with a well, stalls, a yard or a
+  surface at its **top**, the hill banked at its edge and every street brought to it (since brief 489 whole, and so in
+  every kind of city, its market and its places too: `LevelPlaces`). Not a **place** (where only main roads meet, with a well, stalls, a yard or a
   shrine), nor a **small square** (a disc of street surface with no use).
 
 **Street bed** (a city street's)

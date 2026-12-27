@@ -1,4 +1,4 @@
-// A great city laid on its made island for the ashore bench (#1769), in the order the game lays one (CitySums): its streets as they are today in the building kit's plain looks or paved (--city today|paved), its buildings, what stands between them, its stairs and its furniture from their recipes in their looks' own colours: whole within Near of an eye, plain within Middle, a block past that. Eyes in the city's plan: market, main, side, lane, meet, forsaken, quay, roof, each with a number after it for the nth such place (lane2); or x:z:up>x:z:up.
+// A great city laid on its made island for the ashore bench (#1769), in the order the game lays one (CitySums): its streets as they are today in the building kit's plain looks or paved (--city today|paved), its buildings, what stands between them, its stairs and its furniture from their recipes in their looks' own colours: whole within Near of an eye, plain within Middle, a block past that. Eyes in the city's plan: market, rim (along the market's edge), main, side, lane, meet, forsaken, square and over (a place where streets meet, the greatest first, from its edge and from above), quay, roof, each with a number after it for the nth such place (lane2); or x:z:up>x:z:up.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -44,8 +44,10 @@ public sealed class CityLaid
         furniture.Lay(plan, ground, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
         double laid = clock.Elapsed.TotalSeconds;
         bool pave = view.city == "paved";
-        paved = new PavedStreets(plan, ground, buildings, today.paths);
-        Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s; paved in {4:0.0} s: {5} pieces, {6} kerbs, {7:0} m, a map of {8} by {9}, {10} triangles; forsaken {11}; today's {12} triangles", plan.name, today.streets, today.metres, laid, clock.Elapsed.TotalSeconds - laid, paved.pieces, paved.kerbs, paved.kerbMetres, paved.laid.wide, paved.laid.deep, paved.Triangles, string.Join(" ", paved.upkeep.forsaken), today.skins.Where(k => k.Key is not (CityPaving.Surface.Wall or CityPaving.Surface.Bare or CityPaving.Surface.Green)).Sum(k => k.Value.triangles.Count / 3)));
+        if (PavedStreets.PavingOf(plan) != null) paved = new PavedStreets(plan, ground, buildings, today.paths);
+        else if (pave) throw new Exception($"{plan.name} has no paving of its own: --city today");
+        if (paved == null) Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s", plan.name, today.streets, today.metres, laid));
+        else Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s; paved in {4:0.0} s: {5} pieces, {6} kerbs, {7:0} m, a map of {8} by {9}, {10} triangles; forsaken {11}; today's {12} triangles", plan.name, today.streets, today.metres, laid, clock.Elapsed.TotalSeconds - laid, paved.pieces, paved.kerbs, paved.kerbMetres, paved.laid.wide, paved.laid.deep, paved.Triangles, string.Join(" ", paved.upkeep.forsaken), today.skins.Where(k => k.Key is not (CityPaving.Surface.Wall or CityPaving.Surface.Bare or CityPaving.Surface.Green)).Sum(k => k.Value.triangles.Count / 3)));
         if (view.city == "map") Map(Path.Combine(folder, "city.txt"));
         of.eyes = e => Eye(e, of.own.Of);
         var eyes = asked.Select(a => of.eyes(a).eye).ToList();
@@ -174,6 +176,17 @@ public sealed class CityLaid
                 var lanes = plan.streets.Where(s => StreetUpkeep.Lane(s) && s.Length > 14f && Off(s) > 60f).SelectMany(s => new[] { (s, at: At(s, 0f, out var w0), way: w0), (s, at: At(s, 1f, out var w1), way: -w1) }).Where(m => plan.streets.Any(o => o.rank == RoadRank.Minor && !StreetUpkeep.Lane(o) && o.way.Nearest(m.at, out _) < o.way.halfWidth + 0.5f)).OrderBy(m => Off(m.s)).ToList();
                 var here = lanes[n % lanes.Count];
                 return Stood(here.at + here.way * 7f + new Vector2(here.way.y, -here.way.x) * 0.5f, here.at - here.way * 1f, 1.65f, 0f);
+            case "rim":
+                float turn = n * 0.6f;
+                Vector2 outward = new(Mathf.Sin(turn), Mathf.Cos(turn)), along = new(outward.y, -outward.x);
+                var edge = plan.market + outward * (plan.marketRadius - 2f);
+                return Stood(edge, edge + along * 9f + outward * 0.5f, 1.65f, 0f);
+            case "square":
+            case "over":
+                var square = plan.areas.Where(CityPlaces.IsPlace).OrderByDescending(p => p.radius).ElementAt(n);
+                var way3 = (plan.market - square.at).normalized;
+                var stand = square.at + way3 * (word == "over" ? square.radius * 1.5f + 6f : square.radius - 1.5f);
+                return word == "over" ? (new Vector3(stand.x, Mathf.Max(ground(stand), ground(square.at)) + square.radius * 0.8f, stand.y), new Vector3(square.at.x, ground(square.at), square.at.y)) : Stood(stand, square.at);
             case "quay": return Stood(plan.quay - plan.seaward * 14f, plan.quay - plan.seaward * 40f);
             case "roof":
                 var at = plan.market + (plan.market - plan.quay).normalized * (plan.marketRadius + 8f);

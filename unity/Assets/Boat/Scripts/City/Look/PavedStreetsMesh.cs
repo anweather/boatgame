@@ -92,7 +92,7 @@ public sealed partial class PavedStreets
             var v = skin.vertices[k];
             float edge = At(new Vector2(v.x, v.z)).edge;
             if (skin.surface == CityPaving.Surface.Wall) skin.vertices[k] = v + Vector3.down * (edge > 0.15f ? WallUnder : 0.03f);
-            else if (edge > 0f) skin.vertices[k] = v + Vector3.down * CityPaving.SoftSink;
+            else if (edge > 0f) skin.vertices[k] = v + Vector3.down * (edge > EarthUnderFrom ? CityPaving.SoftSink : Over);
         }
     }
 

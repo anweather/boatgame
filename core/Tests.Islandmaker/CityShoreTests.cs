@@ -27,7 +27,7 @@ public class CityShoreTests
 
     static List<(string what, IslandShape shape, CityPlan plan)> cities;
 
-    static readonly string[] WetSinceTheSmoothing = { "seed 13 bone Mawas: 3 m, 0.18 m" };
+    static readonly string[] WetSinceTheSmoothing = { "seed 13 bone Mawas: 1 m, 0.07 m" };
 
     static List<(string what, IslandShape shape, CityPlan plan)> Cities()
     {

@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class StreetBeds
 {
     public const float Cell = 16f, Shoulder = 0.5f, Bank = 0.6f, Deepest = 8f, PlotRoom = 2.5f, TowerFade = 6f;
-    public const float CarriedSlope = 1f, CarriedPast = 2f, DrawnUnder = 0.05f, LineUnder = 0.09f;
+    public const float CarriedSlope = 1f, CarriedPast = 4f, DrawnUnder = 0.05f, LineUnder = 0.09f;
     public const float Reach = Shoulder + Deepest / Bank + 2f;
     readonly List<StreetBed> all = new();
     internal readonly List<CityEdge> taken = new();

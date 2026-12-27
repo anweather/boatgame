@@ -359,7 +359,7 @@ The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/ci
   poor's lean-to cottage one. Every home's front stands within 2 m of its street's or square's edge (`buildingLine`) and
   its floor within 0.5 m of the street at its door (`doorStep`): its ground set down to the street, or its floor raised
   to it on its plinth. A square is no wider than keeps its ground within 2 m (`squareRise`, down to what its roads ask),
-  levelled at its top and stepped 0.5 m a step (`squareStep`) where it stood farther off.
+  and is levelled whole at its top, the hill banked at its edge (brief 489, #1769; stepped where it stood farther off before).
 - **The main street from the landing ends at the squares' edges (C115):** as every other street; where its switchbacks
   cross another street outside a square, a square opens there (Fapath Stone at Tonos's landing).
 - **Squares promised:** 1: the market square where the main street and the cross street meet (the hurdle fold stands in it on market days, furniture.md). The plan lays it as a square (`CityArea` of kind `market`, the market's radius, at the

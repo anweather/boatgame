@@ -1112,6 +1112,16 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   before); the island's own main street ran through Towa Stone and the market until C115 (C112's question 2); bone's plans byte
   for byte the same. Tests
   `CitySquaresTests` (long). Pictures `docs/design/studies/chalk-city/` (C112).
+- **Open places lie level, in every kind (brief 489, #1769):** `LevelPlaces`: the market, each square, well and yard and each small
+  square at a crossing has one height, `CityArea.top` (`Found`: what asks least of the ground and of the streets that reach it;
+  `Joined`: a small square takes its greatest street's). `StreetBeds.Level` cuts and fills the disc to it (the sea too, but
+  where a city boards its streets) and banks the hill at 0.6, steeper past 12 m, never under a street, a wall's tower or the slip. The
+  streets come to it (`StreetBedLaying.Meet`): level to 6 m past the edge, then ramped; a street's end comes to the street it
+  runs into by up to 16 m. Chalk's stairs (`SquareStairs`) are laid where one fits and leaves no home back from its street; else the street is
+  ramped. A bone-like city's market on ground spanning over 12 m is levelled over its most level 18 m alone (`Floored`). It
+  replaces the steps of C114 and C119 below ("stepped `squareStep`", "else it stays stepped"). The city of hulks floats: none.
+  **Gotcha:** where a lower street runs within a grid cell (4 m) of a square's edge the drawn ground dips under the square's rim (about
+  one part in twenty), for ground never stands over a street; the paving is laid at the top regardless. `CitySquaresLevelTests`.
 - **Squares that read as squares, lanes as corridors (C114, the user after C112's stills; chalk's, by its plan
   rules, so bone's plans are unchanged to the byte):** `CitySquareFronts.Trade` (after `Front`, and again after the last
   `Squared`) makes every home still on a square's edge (`Fronting`) the kit's workshop (`edgeTrades`); the homes lost are

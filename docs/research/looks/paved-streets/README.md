@@ -65,8 +65,7 @@ Instructions gone through a dot, lighting and all:
 
 ## What is not right yet
 
-- **Some of the city's own ground is rough:** the market has a mound at one side, and raised lanes cross others at a slant. The flags follow it. That is the plan's, and it shows more now that there is a pattern on it.
-- **At one forsaken corner** a raised street crosses a small square, and its kerb folds there.
+- The rough ground, the slanting lanes and the folded kerb are mended: "The squares lie level", below.
 - **Weeds a few metres off** show square leaves: the plants' own middle shapes.
 - **The guide** calls the main street flint set in chalk, the side streets packed chalk and the lanes a chalk track. The brief asks for flags everywhere, so the plan page says so now.
 - The bench draws houses in plain colours, without the game's paintings.
@@ -77,3 +76,64 @@ All of `Tests.Materials` (74), `Tests.Kit` (195), `Tests.World` (412), `Tests.Ci
 maker's tests and the other projects were not run. All 68 assemblies compile, and the paving's shader in every form for Windows and Mac. The lint ends "no errors".
 
 Draw it again: `node tools/ashore-bench/bench.mjs draw 6 536543248 <folder> --city paved --plants --eyes market1,side2,lane16,meet9,roof,forsaken1` (`--city today` for before).
+
+# The squares lie level (brief 489)
+
+All pictures are the test bench's, before beside now. **Not seen in Unity.** This is in the plan's ground, so it is on for every great city, with `-paved-streets` or without it.
+
+- [level/market.jpg](level/market.jpg): the chalk city's market from a roof, at eye height and along its rim. The mound is gone.
+- [level/squares.jpg](level/squares.jpg): three squares the hill ran through. Flags climbed a 10 m bank; now they lie flat with the bank behind them.
+- [level/meetings.jpg](level/meetings.jpg): a lane over a street, the forsaken corner, a side street.
+- [level/other-kinds.jpg](level/other-kinds.jpg): the bone city and the city in the caps, in plain colours; and the bone city's market on the game's own seed.
+
+## What to judge
+
+- **Every market, square, well and yard has one height,** in all kinds of city but the hulks', which float. The hill meets it with a bank, a rock face where it is high, or stairs.
+- **The streets come to it.** They run level to 6 m past a square's edge, then climb or fall back. Where two streets meet, the lesser comes to the greater.
+- **The price is on the hill.** Terraces are 10 m apart and some squares lie across one, so a street that ended at the top of a drop now ramps down to the square, some of them steep, with a bare wall at its side. If you find
+  these too steep, the squares should move or shrink; that is the plan's.
+
+## Measured, before and now
+
+"Off" is the share of the squares' drawn ground more than 15 cm off level. "Steps" are streets that end more than 15 cm over or under the street they run into, with no stair.
+
+| City | Squares | Off, before | Off, now | Steps, before | Steps, now |
+|---|---|---|---|---|---|
+| Tonos (chalk, seed 6) | 18 | 50% | 4% | 43 of 333 | 4 of 335 |
+| Ran (chalk, seed 4) | 14 | 54% | 4% | 34 of 353 | 5 of 352 |
+| Lor (chalk, seed 24) | 30 | 62% | 4% | 109 of 474 | 12 of 543 |
+| Mawas (bone, seed 13) | 4 | 44% | 1% | 10 of 401 | 1 of 401 |
+| Rik (bone, seed 1) | 5 | 42% | 3% | 87 of 485 | 5 of 485 |
+| Perinen (bone, seed 3) | 3 | 74% | 2% | 122 of 816 | 2 of 816 |
+| Woval (bone, seed 9) | 2 | 63% | 7% | 30 of 317 | 0 of 317 |
+| Nineduk (grid, seed 9) | 4 | 26% | 3% | 3 of 375 | 0 of 375 |
+| Kes (stilt, seed 5) | 4 | 72% | 4% | 0 of 24 | 0 of 24 |
+| Vidukin (caps, seed 4) | 7 | 85% | 4% | 18 of 229 | 1 of 229 |
+| Niras (cone, seed 1) | 5 | 12% | 1% | 2 of 198 | 0 of 198 |
+| Fan (cliff, seed 1) | 2 | 21% | 0% | left out | left out |
+| Per (giant, seed 1) | 3 | 40% | 1% | 0 of 326 | 1 of 326 |
+
+- **The steepest square** falls 1.3% on its drawn ground (23% before). In the plan's own numbers they are dead level: I gave them no fall for the rain.
+- **The steps left** are mostly lanes of a few metres between two heights, too short to climb. The worst is 15.6 m, in Lor, which stands on a cliff; the chalk city's own is 5.2 m. The cliff city's galleries lie over one another by design and are left out.
+- **What is still off** lies at a square's rim beside a lower street: the ground's grid is 4 m, so the ground dips there while the flags stay flat, and feet sink in by the edge.
+- **Flags by walls:** none of the 315,000 flags has its middle under a building. No bench, post or stall stands in the air; 8 of 92 pieces stand 20 cm or more too deep (16 before), the worst a washing line by 1.8 m.
+- The green slivers along the market's earth are gone.
+
+## Found on the way
+
+- **Streets stood over their ground.** On steep streets the feet walked under the flags: 44% of the chalk city's street points hung over 30 cm above the drawn ground. It is 35% now (bone 30% to 18%). It is an old fault, not wholly mended.
+- **A road could be laid through a wall's tower.** The roads to the farms now keep off the towers.
+
+## In worlds already begun
+
+- The great cities' ground, streets' heights and some houses move, so a boat, a thing or a person left in one may stand a few metres off, over or under the ground. Every other island is untouched. The islands kept on disk are made again by themselves.
+- Two friends must have the same version, as for any change to the plan.
+- The user's word of 5 December, "levelled whole only where every such street has its stair, otherwise it stays stepped", gives way to this brief: a square with a street that takes no stair is level too, and that street is ramped.
+
+## Checked
+
+316 tests of the cities and their streets run, 314 pass and 2 are left out as before (kinds not in the game), after these were restated: three that held the stepped squares, three that hold lists of known small faults (two bone streets now have ground up to 24 cm
+over them at a crossing; the shore's one is smaller), one that asked for a door over water where a square now fills it, and the walk between doors, which takes 3,000 pairs in place of 600 (with 600 it moved by chance alone; with 6,000 it is 1.41 both before
+and now). New: `CitySquaresLevelTests`, thirteen cities of eight kinds. The rest of the core's tests were not run. All 68 assemblies compile; no shader was touched. The lint ends "no errors".
+
+Draw it again: as above, with `--eyes roof,market4,rim2,meet3,forsaken,over1`; another kind with `--city today` (`draw 13 539164736`, `draw 4 535232368`).
