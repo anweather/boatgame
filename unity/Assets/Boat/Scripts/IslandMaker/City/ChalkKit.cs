@@ -1,3 +1,4 @@
+using UnityEngine;
 using static ChalkCityParts;
 
 // The chalk city on the downs (C31; the design's A.1): flint walls laced with chalk, oak and thatch, sarsens at the corners. This file is its catalog: every kind of building, piece of furniture and thing before a house, each with its size, what it is for and what it tells, and the method that makes it, which stands in the ChalkCity file named for it.
@@ -6,6 +7,8 @@ public static class ChalkKit
     public const string Id = "chalk";
     public const string FieldWallName = "field wall";
     public const float FieldStep = 2f, FieldWide = 0.6f, FieldHigh = 0.7f, FieldSunk = 0.25f;
+
+    static readonly KitCloth[] Greys = { new(Wool), new(Wool, 0.7f), new(Wool, 0.45f) }, Undyed = { new(Wool, 1f, new Color(0.84f, 0.78f, 0.65f)), new(Wool) };
 
     public static readonly KitCity City = new KitCity(Id, "downs", "city", "the chalk city", "letters cut into a chalk block, the cuts filled with flint so they read black",
         new[]
@@ -94,7 +97,8 @@ public static class ChalkKit
         fieldWall = ChalkCityFronts.FieldWall,
         villagePlay = "oak seesaw",
         doorLamp = "chalk cresset",
-        people = new KitPeople(Ash, new[] { new KitCloth(Wool), new KitCloth(Wool, 0.7f), new KitCloth(Wool, 0.45f) }, Flint, Chalk),
+        waiting = new[] { "flint house", "lean-to cottage", "shipyard slip", "tithe barn", "loom hall", "tannery", "tar shed", "bakery", "chandlery", "smithy", "cider house", "warehouse", "burial ground" },
+        people = new KitPeople(Ash, CommandLine.Has(KitBuildings.WaitingFlag) ? Undyed : Greys, Flint, Chalk),
         streetPieces = new System.Collections.Generic.Dictionary<string, string>
         {
             ["well-head"] = "well-head",

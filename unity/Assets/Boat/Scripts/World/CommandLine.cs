@@ -65,6 +65,7 @@ public static class CommandLine
         new("-cap-town-try", "measure", "unset: no scripted player"),
         new("-cast-aboard", "measure", "off"),
         new("-cay-made", "land", "on (D66); -not cay-made: the starting island a sandbank with a few palms, as before"),
+        new("-chalk-houses", "city", "off: most of the chalk city's buildings are plain dark blocks (on: every kind in its own shape, its people in cream beside the greys, KitBuildings.Waits)"),
         new("-chance-bag", "world", "off: each sign of a chance moment at its own odds, whatever came before", "#1341"),
         new("-cirrus-combed", "sky", "on (D66); -not cirrus-combed: the cirrus as a sheet"),
         new("-city", "city", "off"),

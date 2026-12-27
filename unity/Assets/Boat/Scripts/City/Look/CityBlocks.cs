@@ -49,6 +49,10 @@ public sealed class CityBlocks
     }
 
     public static readonly HashSet<string> FromRecipe = new() { "rib house", "kelp hut", "workshop", "rib hall", "rib bay market", "spine slip", "try-works", "baleen screen-house", "oil store", "kelp drying racks", "bone carver", "oil seller", "baleen maker", "fishmonger", "inn", "bone store", "bone garden", "fish landing", "wool hall", "windmill" };
+    public bool waitingLaid = KitBuildings.WaitingLaid;
+
+    bool Drawn(BuildingType t) => t.kit != null && (FromRecipe.Contains(t.kit) || waitingLaid && KitBuildings.Waits(t.kitCity, t.kit));
+
     public const float MarketClear = 1f, KitFloorOverStreet = 0.3f;
     public const int PlotSeedFrom = 83, MirroredFrom = 87;
 
@@ -59,7 +63,7 @@ public sealed class CityBlocks
     public KitRecipe Recipe(CityPlot p, float w, float d, Vector2 mid, out bool mirrored)
     {
         mirrored = false;
-        if (p.type.kit == null || !FromRecipe.Contains(p.type.kit)) return null;
+        if (!Drawn(p.type)) return null;
         int seed = Mathf.FloorToInt(Seeded.Unit(PlotSeedFrom, Mathf.RoundToInt(mid.x * 4f), Mathf.RoundToInt(mid.y * 4f)) * 1e6f);
         if (!KitBlueprints.Has(p.type.kit))
         {
@@ -332,7 +336,7 @@ public sealed class CityBlocks
             return;
         }
         float floorAt = Mathf.Max(low, p.floor);
-        if (p.type.kit != null && FromRecipe.Contains(p.type.kit))
+        if (Drawn(p.type))
             floorAt = Mathf.Max(low, Mathf.Min(floorAt, ground(s.mid + s.front * (s.d * 0.5f)) + KitFloorOverStreet));
         var recipe = Recipe(p, s.w, s.d, s.mid, out bool mirrored);
         if (recipe != null) FromKit(s, recipe, mirrored, low - FootSink, floorAt, ground);
