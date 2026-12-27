@@ -2,7 +2,6 @@
 public static class CommandLine
 {
     static string[] given;
-
     public static string[] Given => given ??= AllNew.Started(System.Environment.GetCommandLineArgs());
 
     public static bool Has(string name) => System.Array.IndexOf(Given, name) >= 0;
@@ -96,6 +95,7 @@ public static class CommandLine
         new("-cloud-rim", "sky", "on (D65); -not cloud-rim: no rim on the clouds' thin edges toward a low sun beyond what the light gives (a number after it: the strength)"),
         new("-cloud-sea", "sky", "on (D65); -not cloud-sea: no cloud drawn below the horizon, even from above the clouds (a number after it: the strength)"),
         new("-clouds-drawn", "measure", "off: on Metal the clouds' trace is a compute job (CloudsComputed)"),
+        new("-clouds-everywhere", "measure", "off: the full clouds are not worked out behind land and walls (CloudsBehindLand)"),
         new("-clouds-light", "sky", "off but at the menu's low detail and, at its middle one, on a weak graphics card (CloudsChoice): the clouds traced in full"),
         new("-cut-leaves", "world", "on (D66); -not cut-leaves: home's trees, bushes and garden plants a card a leaf, and the other islands' plants by their plain shapes, as before (not at low detail)"),
         new("-dark-nights", "sky", "on (D66); -not dark-nights: a night with no moon lit about ten times brighter than its sky (D60, #1632)"),
