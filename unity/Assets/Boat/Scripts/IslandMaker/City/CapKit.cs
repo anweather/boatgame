@@ -50,7 +50,7 @@ public static class CapKit
                 "in the bakehouse and under the great cap's gills in the market", "hold a cut gill over it in both hands and shake; scoop the flour from the basin with a hand"),
         })
     {
-        earthwork = new("cap.tuff", CityLooks.CliffWorn, CityLooks.Mossed, null, CityLooks.CliffBare, "cap.tuff", CityLooks.CliffDeep, "cap.tuff", CityLooks.CliffWorn, CityLooks.CliffBare, CityLooks.CliffDeep, "cap.lilac", "cap.glowmoss"),
+        earthwork = new("cap.tuff", CityLooks.CliffWorn, CityLooks.Mossed, null, CityLooks.CliffBare, "cap.tuff", CityLooks.CliffDeep, "cap.tuff", CityLooks.CliffWorn, CityLooks.CliffBare, CityLooks.CliffDeep, "cap.lilac", CityLooks.Moss),
     });
 
     internal static KitRecipe Piece(string name) => KitBuildings.Furniture(Id, name);

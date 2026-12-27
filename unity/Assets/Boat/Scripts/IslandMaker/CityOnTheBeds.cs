@@ -114,9 +114,24 @@ public static class CityOnTheBeds
         }
         foreach (var p in plan.plots)
             if (!p.type.floating && !p.type.water && !OnAShelf(plan, p, out _) && (!setDown.Contains(p) || CityPlotRules.OnACliff(shape, p)) && Padded(shape, plan, p)) setDown.Add(p);
+        foreach (var p in plan.plots)
+            if (!p.type.floating && !OnAShelf(plan, p, out _) && OverItsDoor(shape, plan, p) && DoorHeight(shape, plan, p, out float door))
+            {
+                shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, door);
+                doors.Add(p);
+                setDown.Add(p);
+            }
         plan.doorsSetDown = doors.Count;
         plan.setDown = setDown.Count;
         foreach (var p in setDown) p.floor = HighestUnder(shape, p, line);
+    }
+
+    internal static bool OutOfReach(IslandShape shape, CityPlan plan, CityPlot p)
+    {
+        if (shape.beds.Count == 0 || plan.Rules.doorStep <= 0f || !DoorHeight(shape, plan, p, out float y)) return false;
+        float lowest = float.MaxValue;
+        foreach (var q in p.Points(CityPlans.Cell, true)) lowest = Mathf.Min(lowest, shape.Height(q));
+        return lowest - y > StreetBeds.Deepest;
     }
 
     static bool OnAShelf(CityPlan plan, CityPlot p, out float top)

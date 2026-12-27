@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's street beds laid (C124): each street's line smoothed, held where it must be and met by those that join it, its bed cut or banked into the ground under it, dry over the high-water line, with the squares levelled on their streets; and all of it taken back again.
+// A city's street beds laid (C124): each street's line smoothed, held where it must be and met by those that join it, its bed cut or banked into the ground under it, dry over the high-water line, with the squares levelled on their shelves (SquareShelf) and the streets to them graded (StreetGrades); and all of it taken back again.
 public sealed class StreetBedLaying
 {
     public const float MeetWithin = 2f, MeetMost = 3f, EndMeetMost = 16f, MeetLeast = 0.01f, RampLeast = 6f;

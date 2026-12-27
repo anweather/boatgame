@@ -39,7 +39,7 @@ ruled away, and every line is read on eye-height stills (C121).
      corridors between the squares (C112, C114), named in speech, never signed (C37). In the town core, parallel lanes
      about 35 m apart, row, yard, yard, row, laid before the houses (C118; ruled, not built).
   5. *Stairs*: where a way is steeper than its rank allows, and up the 10 m terraces' banks (C100, C107); a square's
-     other terrace reaches it by a stair (C119; ruled, not built).
+     other terrace reaches it by a street with steps where it is steeper than 1 in 4 (brief 491, in place of C119's stair).
   - What sets the ranks apart: width, grade, signs and, since C123, the floor (the main street flint set in chalk,
     the other streets packed chalk, the lanes a chalk track; with `-paved-streets` (#1769, off until seen in a build) all of them flat flags of chalk, told apart by how well they are kept) and what fronts it (shops and works on the main street);
     every home's front within 2 m of its street's edge (C114), and in the core houses wall to wall along the lane (C118).
@@ -50,8 +50,8 @@ ruled away, and every line is read on eye-height stills (C121).
     ending in a coastal tower (C55) or, at an inner end, a turret (C58). Laid in the plan; its kit pieces (a turf bank
     with a hawthorn hedge, flint gate piers, the tower and turret) are designed and not built (C106, "Decisions made").
   - *The shore*: the quay, the waterfront's works on the water and the streets raised clear of the waves (C41).
-  - *The terraces' banks*: Tonos stands on 10 m terraces, their banks cliffs the plan crosses by stairs (C107); no
-    square lies across one (C119).
+  - *The terraces' banks*: Tonos stands on 10 m terraces, their banks cliffs the plan crosses by stairs (C107); a
+    square on one stands on a shelf, a retaining wall below it and a cut in the chalk above (brief 491).
   - *Between the quarters* (C126): where two quarters meet, among the houses, a line of the higher quarter's edge
     piece: the Quay's and the Yards' **flint yard wall** (1.6 m), the Market's **chalk step** (0.4 m, the market's
     terrace kept a step up), the Rows' and the Hill's **quickset hedge** (hawthorn, 1.5 m); a chalk step wherever the

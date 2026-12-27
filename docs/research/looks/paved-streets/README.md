@@ -65,7 +65,7 @@ Instructions gone through a dot, lighting and all:
 
 ## What is not right yet
 
-- The rough ground, the slanting lanes and the folded kerb are mended: "The squares lie level", below.
+- The rough ground, the slanting lanes and the folded kerb are mended: "The squares lie level" and "Squares dug in and built out", below.
 - **Weeds a few metres off** show square leaves: the plants' own middle shapes.
 - **The guide** calls the main street flint set in chalk, the side streets packed chalk and the lanes a chalk track. The brief asks for flags everywhere, so the plan page says so now.
 - The bench draws houses in plain colours, without the game's paintings.
@@ -79,7 +79,7 @@ Draw it again: `node tools/ashore-bench/bench.mjs draw 6 536543248 <folder> --ci
 
 # The squares lie level (brief 489)
 
-All pictures are the test bench's, before beside now. **Not seen in Unity.** This is in the plan's ground, so it is on for every great city, with `-paved-streets` or without it.
+**Brief 491, further down, changed what stands round the squares since.** All pictures are the test bench's, before beside now. **Not seen in Unity.** This is in the plan's ground, so it is on for every great city, with `-paved-streets` or without it.
 
 - [level/market.jpg](level/market.jpg): the chalk city's market from a roof, at eye height and along its rim. The mound is gone.
 - [level/squares.jpg](level/squares.jpg): three squares the hill ran through. Flags climbed a 10 m bank; now they lie flat with the bank behind them.
@@ -133,7 +133,7 @@ All pictures are the test bench's, before beside now. **Not seen in Unity.** Thi
 
 ## Checked
 
-- **One test fails, and it is this change's:** `CrowdTests`, the chalk city at nine in the evening: two people stand in one place, 400 m from the market. Homes moved a little and the crowd's rule for where one stops does not see the clash. I did not find
+- **One test failed (mended by brief 491, below):** `CrowdTests`, the chalk city at nine in the evening: two people stand in one place, 400 m from the market. Homes moved a little and the crowd's rule for where one stops does not see the clash. I did not find
   the cause in the time.
 - **All 60 of `RaisedTheSameTests` failed on this branch before I began,** and still do: the numbers it keeps are old. I set the two runs beside each other: every home island and near isle comes out the same to the last bit, and only the 20 great cities
   moved, as meant. I did not retake the numbers.
@@ -143,3 +143,82 @@ All pictures are the test bench's, before beside now. **Not seen in Unity.** Thi
 - New: `CitySquaresLevelTests`, thirteen cities of eight kinds. All 68 assemblies compile; no shader was touched. The lint ends "no errors".
 
 Draw it again: as above, with `--eyes roof,market4,rim2,meet3,forsaken,over1`; another kind with `--city today` (`draw 13 539164736`, `draw 4 535232368`).
+
+# Squares dug in and built out (brief 491)
+
+Every square of every great city now stands on level ground wider than itself, held up by a stone wall below and cut into the hill's rock above. All pictures are the test bench's. **Not seen in Unity, not walked, and no time on a
+graphics card was measured.** It is in the plan's ground and has no switch.
+
+- [squares/chalk-squares.jpg](squares/chalk-squares.jpg): the chalk city's square by the shore, from above and from inside, and the two squares up the hill.
+- [squares/chalk-market.jpg](squares/chalk-market.jpg): its market. It lay on flat ground already, so little changes.
+- [squares/wall-and-cut.jpg](squares/wall-and-cut.jpg): a wall and a cut at eye height from 5 m.
+- [squares/other-cities.jpg](squares/other-cities.jpg): a square in the bone city and one in the city of caps.
+
+"Before 489" is this branch before the squares were levelled, not develop itself: develop's bench cannot draw a city.
+
+## What to judge
+
+- **Do the squares look dug and built?** The bare grey sides and torn cliffs round them are gone. There is more stone in the city than there was: about 1.3 km of wall and 0.8 km of cut round Tonos's squares, and 4.4 km along its streets.
+  If that is too much, the streets' sides are the part to thin.
+- **Two things asked for are not met:** some streets are still too steep, and the walls are dear to draw. Both are below.
+
+## What was made
+
+1. **The shelf.** The level ground runs 4.5 to 11 m past the square's edge, long along the hill and narrow up and down it. Its height is the one where digging and filling come out about even. On a steep hill it shrinks.
+2. **Built out.** The city's own stone, leaning in, with a coping and a parapet; a high one steps down in terraces. Chalk's is chalk block with bands of flint.
+3. **Dug in.** The hill's rock with its beds, tool marks, broken stone at the foot and a lip of turf; a high one steps back in benches. How clean, green or slipped it is follows the paving's two dials, age and keeping.
+4. **Streets.** Each is eased as far as it may be cut or filled. Where one still climbs more than 1 in 4 it has steps. No street side is left bare grey. Houses round a square stand at its height, and the harbour squares still slope to the beach.
+5. **The two people in one place** (489's failing test). Someone whose walk ended where it began stayed on their seat, but the seat was given up as if they had left, so another sat down on it. They keep it now, and a test holds it.
+
+## Measured
+
+Main and side streets steeper than 1 in 7, in metres, on the plan's lines:
+
+| City | All of them | 489 | Now | Steeper than 1 in 1: 489, now | Walls and cuts round squares |
+|---|---|---|---|---|---|
+| Tonos (chalk, seed 6) | 4,450 | 874 | 619 | 12, 38 | 2,132 m |
+| Ran (chalk, seed 4) | 2,111 | 360 | 217 | 3, 17 | 1,018 m |
+| Lor (chalk, seed 24) | 4,369 | 1,390 | 1,326 | 91, 266 | 4,808 m |
+| Mawas (bone, seed 13) | 7,853 | 400 | 224 | 0, 0 | 169 m |
+| Rik (bone, seed 1) | 9,451 | 2,737 | 2,020 | 89, 111 | 547 m |
+| Vidukin (caps, seed 4) | 3,922 | 934 | 512 | 8, 5 | 835 m |
+| Niras (cone, seed 1) | 4,502 | 261 | 187 | 7, 5 | 306 m |
+
+- **Shelves:** in Tonos 99.9% of their ground is level, and the worst house corner is 18 cm off. In all thirteen cities tested no house round a square has a corner more than 30 cm off.
+- **The highest wall** is 5.2 m and the highest cut 5.0 m. That wall is a limit I set, not the drop: over a cliff the bare rock goes on under it.
+
+## What it costs to draw
+
+Triangles standing at two spots in Tonos, all round the eye, with the game's own distances. The game draws only what is in view.
+
+| | 489 | Now |
+|---|---|---|
+| buildings, walls and cuts, by the shore square | 52,000 | 540,000 |
+| the same, from the market | 62,000 | 762,000 |
+| the finer ground the walls stand on, whole city | none | 887,000 |
+
+**This is the thing to time on the PC first.** The cheapest saving is to draw the walls plain nearer than 150 m, or to leave the low ones along lanes out.
+
+## What is not right yet
+
+- **Steep streets.** The brief's 1 in 7 is not met. Less of the streets is over it than in 489, but in Tonos, Ran, Lor and Rik the short bits steeper than 1 in 1 grew. The rest lie where the hill would need a deeper cut than I allowed, or where two
+  streets close together lie at different heights. They have steps, which are only drawn: the feet walk the slope under them.
+- **Lor stands on a cliff.** About 1.1 km of its walls end over bare rock. It wants its squares moved, which is the plan's.
+- **Spikes of bare rock** stand beside some cuts, most where a street comes through: the old 4 m ground meeting the new half-metre ground. The bone city's cuts look jumbled.
+- **Few houses stand round some squares.** There is room for them now; the plan has not put more there.
+- 489's stairs from a square to another terrace are no longer laid; street steps took their place.
+
+## In worlds already begun
+
+As in 489: the great cities' ground, streets and some houses move again. Friends need the same version.
+
+## Checked
+
+- `SquareShelfTests` (4) and `SquareShelfCityTests` (26, two for each of thirteen cities of eight kinds) are new, and pass.
+- The island maker's quick tests: 2,118 pass, 3 fail. The three (`ALooksColourIsItsPaintingsMean`, `NoMakerOfAVillageOrAQuarterNamesAGroundsType`, `APlaceIsOneLineInOneFile`) fail on 489 as well.
+- Its long tests of cities pass, those I ran: about 20 classes, not every one. `Tests.Landplan`: 577 of 579; the two that fail do so on 489 too. All of `Tests.Materials`, `Kit`, `World`, `Citykind`, `People`, `Land` and `Measure` passed, before the last small changes.
+- **Not run:** `Tests.Integration.Islands` (its `RaisedTheSameTests` failed before 489), and the rest of the core.
+- **Tests restated:** the levels test leaves out ground past a shelf and allows 3.5 cm; one shore test allows one patch of 3 m; how many sit in the bone city's inn of an evening; the known small slivers at street meetings; the bone plan's exported heights, made again.
+- All 68 assemblies compile; no shader was touched. The lint ends "no errors".
+
+Draw it again: as above, with `--eyes wall,cut,roof,market4` or a place, `"495:-315:22>455:-275:0"`; `-city -city-at chalk:6` in a build.

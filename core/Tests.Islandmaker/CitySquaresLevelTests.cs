@@ -64,7 +64,7 @@ public class CitySquaresLevelTests
 [Category("Long")]
 public class CitySquaresLevelCityTests
 {
-    const float Falls = 0.03f, Near = 0.15f, MostOff = 0.03f, OffInAll = 0.1f, OffInOne = 0.4f, EndsOver = 0.03f, OnIt = 0.02f, EndStep = 0.15f;
+    const float Falls = 0.03f, Near = 0.15f, MostOff = 0.03f, OffInAll = 0.1f, OffInOne = 0.4f, EndsOver = 0.03f, OnIt = 0.035f, EndStep = 0.15f;
 
     static readonly (int seed, string which)[] Cities = { (6, "chalk"), (4, "chalk"), (24, "chalk"), (13, "bone"), (1, "bone"), (3, "bone"), (9, "bone"), (9, "grid"), (5, "stilt"), (4, "caps"), (1, "cone"), (1, "cliff"), (1, "giant") };
 

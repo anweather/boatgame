@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a city sets into its island's ground, piece by piece (StreetBeds keeps them): a street's bed (StreetBed), its line at the heights it is laid at with the line as it was before, and an open place's level ground (LevelGround, brief 489): a disc at one height, the ground beyond it held within a bank that rises and falls at StreetBeds.Bank from its edge and steepens past SteepFrom, so a deep cut closes within BankReach.
+// What a city sets into its island's ground, piece by piece (StreetBeds keeps them): a street's bed (StreetBed), its line at the heights it is laid at with the line as it was before, and an open place's level ground (LevelGround, brief 489): a disc at one height, the ground beyond it held within a bank that rises and falls at StreetBeds.Bank from its edge and steepens past SteepFrom, so a deep cut closes within BankReach; a place with a shelf (SquareShelf) keeps that level to the shelf's edge and steps beyond it.
 public sealed class StreetBed
 {
     public float half;

@@ -12,6 +12,9 @@ It is not the city's plan (`../../IslandMaker/City/`), its scene (`../Scene/`) o
 - **Paved streets** (#1769, `-paved-streets`, off): a city whose kit names a `paving` (chalk's) has its streets laid by `PavedStreets` (its pieces and who runs through where they meet; `PavedStreetsPacked` the kerbs and
   the one map of stones; `PavedStreetsMesh` the tiles, and `Replaces`, which takes `CityPaving`'s plain skins away). `StreetUpkeep` says how old and how kept a place is, from the plan; `StreetWeeds` which weeds are near an eye.
   Drawn by `../Scene/CityPaved` and `../Game/StreetWeedsShown`. The report and its pictures: `docs/research/looks/paved-streets/`; the bench: `tools/ashore-bench`, `--city paved`.
+- **Walls and cuts** (#1783, every city, no switch): `EarthworksLaid` stands the kit's retaining walls and cut faces round every square's shelf and along street sides, each carried down to the drawn ground;
+  `StreetSteps` lays steps down a street where it is steeper than 1 in 4 (drawn only, no collider: the feet walk the ramp). Both run in `CitySums`, are drawn with the buildings and so have the three levels.
+  The ground at their feet is drawn on the half-metre skin (`MadeIslands/MadeGroundWorked`), as the 4 m grid cannot hold a step. Pictures: the bench's eyes `wall` and `cut`.
 - **May reference:** `Boat.World`, `Boat.Materials`, `Boat.LandPlan`, `Boat.IslandMaker`, `Boat.CityKindFaces`, the building kit (`Boat.Kit`) and its drawer (`Boat.KitDrawn`, C164: `KitDrawn` and `KitLevels` were here, now `../../Kit/Drawn/`; the kit's paints and each look's material are the drawer's, through `MaterialFaces`).
 - **Shaders:** none of its own; the kit's `Kit.shader` is the material library's (`../../Materials/Shaders/`), the city's own shaders are the game
   side's (`../Game/Shaders/`, R21). **Tests:** in the island maker's project (`core/Tests.Islandmaker/`:

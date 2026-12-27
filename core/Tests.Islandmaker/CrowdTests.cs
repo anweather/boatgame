@@ -648,8 +648,8 @@ public class CrowdTests
                 Assert.That(atInn, Is.GreaterThan(0), $"the inn's regulars and lodgers at {h}");
                 if (seed == 13)
                 {
-                    Assert.AreEqual(h < 20f ? GreatEvening : GreatLater, great, $"the great building's evening at {h}: 5 before K36, 7 after K39 gave the households by the yard the boatwright's trade first, then K40's longer evening walk to it, 11 at 19 since C84 mended the streets, 9 at 19 and 10 at 21 since C97 laid places where the main roads meet (houses moved off them, the walks changed; not the places' wells), 8 at 19 and 15 at 21 since C97's main roads run to a place or meet a road near square (the rib hall's road laid again, the walks changed), 11 at 21 since C94's streets of 8, 6 and 3 m (the homes laid again, the walks changed: 10 sitting and 1 walking at 21 against 11 and 4), 8 at 21 since C99 kept Mawas's west row outside the wall as a suburb (its homes no longer laid again inside, the walks changed), 0 at 19 and 1 at 21 since B380 smoothed the ground round the island's middle (Mawas laid round a quay at the bay's head; the layout's city, C134, is to gather them again), 0 at both since the squares lie level (brief 489)");
-                    Assert.AreEqual(h < 20f ? InnEvening : InnLater, atInn, $"the inn at {h}: 4 at 19 and 5 at 21, fewer than at the great building before B380; 5 at 19 and 6 at 21 since the squares lie level (brief 489, some streets and doors moved)");
+                    Assert.AreEqual(h < 20f ? GreatEvening : GreatLater, great, $"the great building's evening at {h}: 5 before K36, 7 after K39 gave the households by the yard the boatwright's trade first, then K40's longer evening walk to it, 11 at 19 since C84 mended the streets, 9 at 19 and 10 at 21 since C97 laid places where the main roads meet (houses moved off them, the walks changed; not the places' wells), 8 at 19 and 15 at 21 since C97's main roads run to a place or meet a road near square (the rib hall's road laid again, the walks changed), 11 at 21 since C94's streets of 8, 6 and 3 m (the homes laid again, the walks changed: 10 sitting and 1 walking at 21 against 11 and 4), 8 at 21 since C99 kept Mawas's west row outside the wall as a suburb (its homes no longer laid again inside, the walks changed), 0 at 19 and 1 at 21 since B380 smoothed the ground round the island's middle (Mawas laid round a quay at the bay's head; the layout's city, C134, is to gather them again), 0 at both since the squares lie level (brief 489), 0 and 1 again since they stand on shelves (brief 491)");
+                    Assert.AreEqual(h < 20f ? InnEvening : InnLater, atInn, $"the inn at {h}: 4 at 19 and 5 at 21, fewer than at the great building before B380; 5 at 19 and 6 at 21 since the squares lie level (brief 489, some streets and doors moved); 4 and 5 again since they stand on shelves (brief 491)");
                 }
                 else Assert.That(great, Is.GreaterThan(0), $"someone at the great building at {h}");
             }
@@ -658,7 +658,7 @@ public class CrowdTests
         Assert.That(g.innLights.Count, Is.EqualTo(1), "a light by the inn");
     }
 
-    const int GreatEvening = 0, GreatLater = 0, InnEvening = 5, InnLater = 6, MostInAMinute = 4, NearestAtNoon = 248;
+    const int GreatEvening = 0, GreatLater = 1, InnEvening = 4, InnLater = 5, MostInAMinute = 4, NearestAtNoon = 248;
     const float NearestReach = 450f;
 
     [Test, Category("Long")]

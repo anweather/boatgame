@@ -554,6 +554,20 @@ and the sailing word follows once in brackets.
   its low side the ground as drawn is raised under the street and falls away past its edge, which play carries down to
   the ground as a low **side** in the kerb's stuff. Not an **embankment** (a street raised by the water).
 
+**Shelf** (a square's)
+: The level ground a great city's square stands on, wider than the square by room for its houses and a way round, following the
+  hill's line (brief 491, `SquareShelf`). Below it a **retaining wall**, above it a **cut face**. Not a **terrace** (each lower step under a high wall).
+
+**Retaining wall** (a great city's)
+: The wall of the city's own stone that holds a shelf or a street's side up: it leans in, with a coping and, at the top, a parapet; from about 3 m
+  it is several walls with terraces between.
+
+**Cut face** (a great city's)
+: Where a shelf or a street is dug into the hill: the hill's own rock with its layers, tool marks, broken stone at its foot and a lip of turf; a high one steps back in **benches**.
+
+**Street steps** (a great city's)
+: Steps across a street where it climbs more than one in four (`StreetSteps`). Not a **terrace stair** (a switchback down a terrace's face).
+
 **Plot bed** (a city plot's)
 : The ground under a great city's building cut level at the height of the street before its door, with a bank up into
   the hill beyond (C89, `StreetBeds.SetDown`): where a street's bed is cut deep into a hill and leaves the house beside

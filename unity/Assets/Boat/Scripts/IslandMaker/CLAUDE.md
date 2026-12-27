@@ -1117,11 +1117,18 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `Joined`: a small square takes its greatest street's). `StreetBeds.Level` cuts and fills the disc to it (the sea too, but
   where a city boards its streets) and banks the hill at 0.6, steeper past 12 m, never under a street, a wall's tower or the slip. The
   streets come to it (`StreetBedLaying.Meet`): level to 6 m past the edge, then ramped; a street's end comes to the street it
-  runs into by up to 16 m. Chalk's stairs (`SquareStairs`) are laid where one fits and leaves no home back from its street; else the street is
-  ramped. A bone-like city's market on ground spanning over 12 m is levelled over its most level 18 m alone (`Floored`). It
+  runs into by up to 16 m. Chalk's stairs to a square (`SquareStairs`) are no longer laid (brief 491). A bone-like city's market on ground spanning over 12 m is levelled over its most level 18 m alone (`Floored`). It
   replaces the steps of C114 and C119 below ("stepped `squareStep`", "else it stays stepped"). The city of hulks floats: none.
   **Gotcha:** where a lower street runs within a grid cell (4 m) of a square's edge the drawn ground dips under the square's rim (about
   one part in twenty), for ground never stands over a street; the paving is laid at the top regardless. `CitySquaresLevelTests`.
+- **Squares dug in and built out (brief 491, #1783):** each open place stands on a **shelf** (`SquareShelf`, `CityArea.shelf`): 96 bearings
+  round it, each 4.5 to 11 m past its edge, drawn in where the hill is steep; its height the one whose cut and fill weigh about even. Down the
+  hill the ground steps in terraces `WallHigh` (2.6 m) high and `TerraceWide` (3.8 m) deep, up the hill in benches `FaceHigh` (3.8 m) high; `Hill(p)`
+  (`IslandShape`) is the ground before any of it. `StreetGrades` eases the streets: main and side streets toward 1 in 7.2, lanes toward 1 in 2, each
+  held to so much cut and fill (`MainFill`, `MostCut` ...), so where the hill is steeper than that allows a street stays steep. Rim houses stand on
+  pads at the shelf's height (`CityOnTheBeds`). The walls and faces are the city's look's (`../City/Look/EarthworksLaid`), of its kit's stuff
+  (`KitCity.earthwork`, recipes "retaining wall" and "cut face"). `SquareShelfTests`; `SquareShelfCityTests` (long).
+  **Gotcha:** a wall is no taller than 5.2 m, so over a cliff (Lor's) the face goes on bare under its foot.
 - **Squares that read as squares, lanes as corridors (C114, the user after C112's stills; chalk's, by its plan
   rules, so bone's plans are unchanged to the byte):** `CitySquareFronts.Trade` (after `Front`, and again after the last
   `Squared`) makes every home still on a square's edge (`Fronting`) the kit's workshop (`edgeTrades`); the homes lost are

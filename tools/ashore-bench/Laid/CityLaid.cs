@@ -8,7 +8,7 @@ using UnityEngine;
 
 public sealed class CityLaid
 {
-    const float Near = 60f, Middle = 220f;
+    const float Near = 150f, Middle = 400f;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     readonly CityPlan plan;
     readonly CityBlocks blocks = new();
@@ -198,9 +198,12 @@ public sealed class CityLaid
                 return (new Vector3(at.x, ground(at) + 13f, at.y), new Vector3(plan.market.x, ground(plan.market), plan.market.y));
             case "wall":
             case "cut":
-                var piece = works.pieces.Where(p => p.face == (word == "cut") && !p.street && p.length > 2f).OrderByDescending(p => Mathf.Min(p.high, word == "cut" ? 3.8f : 2.6f) - 0.02f * (p.mid - plan.market).magnitude).ElementAt(n * 9);
-                var before = piece.mid + (word == "cut" ? piece.front : piece.front) * 5f + new Vector2(piece.front.y, -piece.front.x) * 1.5f;
-                return (new Vector3(before.x, ground(before) + 1.65f, before.y), new Vector3(piece.mid.x, word == "cut" ? piece.y + 1.5f : piece.y - 0.9f, piece.mid.y));
+                bool cut = word == "cut";
+                Vector2 Before(EarthworksLaid.Piece p) => p.mid + p.front * 5f + new Vector2(p.front.y, -p.front.x) * 1.5f;
+                bool Clear(EarthworksLaid.Piece p) => Mathf.Abs(ground(Before(p)) - p.foot) < 1f && works.pieces.All(o => (o.mid - Before(p)).magnitude > 3.8f);
+                var piece = works.pieces.Where(p => p.face == cut && !p.street && p.length > 2f && Clear(p)).OrderByDescending(p => Mathf.Min(p.high, cut ? 3.8f : 2.6f) - 0.02f * (p.mid - plan.market).magnitude).ElementAt(n * 9);
+                var before = Before(piece);
+                return (new Vector3(before.x, ground(before) + 1.65f, before.y), new Vector3(piece.mid.x, cut ? piece.y + 1.5f : piece.y - 0.9f, piece.mid.y));
             default:
                 if (!name.Contains('>')) return others(name);
                 var v = name.Split('>').Select(x => x.Split(':').Select(y => float.Parse(y, Inv)).ToArray()).ToArray();
