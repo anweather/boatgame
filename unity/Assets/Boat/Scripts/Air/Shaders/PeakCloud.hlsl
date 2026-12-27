@@ -31,7 +31,6 @@ float3 PeakLit(float local, float mu, float3 sun)
 
 float3 PeakClouded(float3 color, float3 trueWS)
 {
-    [branch] if (_PeakCap.x <= 0.01) return color;
     float3 toward = trueWS - _WorldSpaceCameraPos, from = _WorldSpaceCameraPos - _PeakCapAt.xyz;
     float3 along = float3(_PeakCapWay.x, 0.0, _PeakCapWay.y), aside = float3(along.z, 0.0, -along.x);
     float dist = length(toward);
@@ -40,24 +39,24 @@ float3 PeakClouded(float3 color, float3 trueWS)
     float3 a = (-_PeakCapReach.xyz - o) * inverse, b = (float3(_PeakCapReach.x, _PeakCapReach.w, _PeakCapAt.w) - o) * inverse;
     float3 near = min(a, b), far = max(a, b);
     float start = max(max(near.x, max(near.y, near.z)), 0.0), end = min(min(far.x, min(far.y, far.z)), dist);
-    [branch] if (end <= start) return color;
-    float stride = (end - start) / PeakSteps, transmit = 1.0, mu = dot(d, _PeakToSun.xyz);
-    float3 light = 0.0;
-    [loop] for (int k = 0; k < PeakSteps; k++)
+    [branch] if (_PeakCap.x > 0.01 && end > start)
     {
-        float local, t = start + stride * (k + 0.5);
-        float3 q = o + l * t;
-        float envelope = CapEnvelope(q, local), v = saturate((envelope - PeakFrom) * PeakSteep);
-        [branch] if (v > 0.0)
+        float stride = (end - start) / PeakSteps, transmit = 1.0, mu = dot(d, _PeakToSun.xyz);
+        float3 light = 0.0;
+        [loop] for (int k = 0; k < PeakSteps; k++)
         {
+            float local, t = start + stride * (k + 0.5);
+            float3 q = o + l * t;
+            float v = saturate((CapEnvelope(q, local) - PeakFrom) * PeakSteep);
             float torn = 1.0 - PeakTailThin * saturate(q.z / _PeakCapAt.w), meets = saturate((dist - t) / PeakMeets);
             float kept = exp(-v * v * 2.0 * PeakDense * _PeakToSun.w * torn * meets * stride);
             light += transmit * (1.0 - kept) * PeakLit(local, mu, _PeakToSun.xyz);
             transmit *= kept;
         }
+        float shown = _PeakCap.z > 0.0 ? smoothstep(_PeakCap.z * 0.5, _PeakCap.z * 2.0, distance(_PeakCapAt.xyz, _WorldSpaceCameraPos)) : 1.0;
+        color = lerp(color, color * transmit + light, shown);
     }
-    float shown = _PeakCap.z > 0.0 ? smoothstep(_PeakCap.z * 0.5, _PeakCap.z * 2.0, distance(_PeakCapAt.xyz, _WorldSpaceCameraPos)) : 1.0;
-    return lerp(color, color * transmit + light, shown);
+    return color;
 }
 
 #endif
