@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // The shaders' forms recorded, and what making them ready ahead is worth (unity/docs/first-met.md), in a build. It starts the game, so it takes the graphics lock.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { bundleId, here, normalGame, playing, root, runGame, startGame, stopGames } from '../../lib/machine.mjs';
 import { keptFolder, metaFor, startIn, stopsIn } from '../../lib/firstmet.mjs';
+import { driverStore, driverStoreOf, putBackLeft } from '../../lib/driver-store.mjs';
 import { median } from '../../lib/frames.mjs';
 import { readStamp } from '../../lib/release-guards.mjs';
 import { take } from '../../lib/lock.mjs';
@@ -13,23 +13,23 @@ const usage = `node tools/measure/play/forms.mjs record [--played]     in a deve
       recording's views and keeps a file a chapter with the build's files (${keptFolder}); --played: you play, and quit when done
 node tools/measure/play/forms.mjs stops [--rounds 1] [--fresh]     toward a great city, first as today, then with -warm-ahead: the stops over 100 ms
 node tools/measure/play/forms.mjs start [--rounds 3] [--fresh]     the seconds from the click until one can move, as today and with -warm-ahead
-    --fresh: the driver's kept shaders put aside before each start, as on a machine that never had the game: on the Mac by this tool;
+node tools/measure/play/forms.mjs put-back                     the driver's kept shaders put back, after a --fresh run that was killed
+    --fresh: the driver's kept shaders put aside before each start, as on a machine that never had the game, and put back at the end: on the Mac by this tool;
       on Windows they are the driver's own files and cleared by hand, so --fresh is refused there (one round, clearing between the two)`;
 const args = process.argv.slice(2), what = args[0], has = (f) => args.includes(f);
 const rounds = Number(has('--rounds') ? args[args.indexOf('--rounds') + 1] : what === 'start' ? 3 : 1);
-if (!['record', 'stops', 'start'].includes(what) || !(rounds >= 1)) { console.log(usage); process.exit(1); }
+if (!['record', 'stops', 'start', 'put-back'].includes(what) || !(rounds >= 1)) { console.log(usage); process.exit(1); }
 if (has('--fresh') && process.platform !== 'darwin') { console.log(usage); process.exit(1); }
+const kept = () => driverStoreOf(bundleId(readFileSync(path.join(root, 'unity/ProjectSettings/ProjectSettings.asset'), 'utf8')));
+if (what === 'put-back') { console.log(putBackLeft(kept())); process.exit(0); }
 const out = path.join(root, 'unity', 'Builds', 'forms'), size = ['-screen-width', '1920', '-screen-height', '1080', '-screen-fullscreen', '0'];
 mkdirSync(out, { recursive: true });
 await take('forms.mjs');
 
+let store = null;
+
 function putAside() {
-  if (!has('--fresh')) return;
-  const caches = execFileSync('getconf', ['DARWIN_USER_CACHE_DIR'], { encoding: 'utf8' }).trim(), id = bundleId(readFileSync(path.join(root, 'unity/ProjectSettings/ProjectSettings.asset'), 'utf8'));
-  const kept = path.join(caches, id, 'com.apple.metal'), aside = `${kept}.aside`;
-  if (!existsSync(kept)) { console.log(`nothing to put aside at ${kept}`); return; }
-  rmSync(aside, { recursive: true, force: true });
-  renameSync(kept, aside);
+  if (has('--fresh')) (store ??= driverStore(kept())).empty();
 }
 
 async function record() {
