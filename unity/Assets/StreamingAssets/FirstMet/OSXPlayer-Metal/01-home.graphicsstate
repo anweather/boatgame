@@ -713,9 +713,9 @@
                         "invertProjectionMatrix": true
                     },
                     {
-                        "vertexLayout": 13932157223242250965,
+                        "vertexLayout": 3633328445689846823,
                         "renderPass": 11294987102597378144,
-                        "renderState": 5139698867707353204,
+                        "renderState": 17259535550629827284,
                         "subPassIndex": 0,
                         "topology": 0,
                         "forceCullMode": -1,
@@ -747,9 +747,9 @@
                         "invertProjectionMatrix": true
                     },
                     {
-                        "vertexLayout": 3633328445689846823,
+                        "vertexLayout": 13932157223242250965,
                         "renderPass": 11294987102597378144,
-                        "renderState": 5139698867707353204,
+                        "renderState": 17259535550629827284,
                         "subPassIndex": 0,
                         "topology": 0,
                         "forceCullMode": -1,
@@ -1591,6 +1591,23 @@
                 "passIndex": 1,
                 "graphicsStateInfoSet": [
                     {
+                        "vertexLayout": 3679851949523972917,
+                        "renderPass": 11294987102597378144,
+                        "renderState": 17259535550629827284,
+                        "subPassIndex": 0,
+                        "topology": 0,
+                        "forceCullMode": -1,
+                        "shadingRateCombinerPrimitive": 0,
+                        "shadingRateCombinerFragment": 0,
+                        "baseShadingRate": 0,
+                        "depthBias": 1.0,
+                        "slopeDepthBias": 2.5,
+                        "userBackface": false,
+                        "appBackface": false,
+                        "wireframe": false,
+                        "invertProjectionMatrix": true
+                    },
+                    {
                         "vertexLayout": 186168531054516363,
                         "renderPass": 11294987102597378144,
                         "renderState": 17259535550629827284,
@@ -1860,39 +1877,6 @@
         {
             "first": {
                 "serializedVersion": "2",
-                "Hash": "d2e20daa8499a836137a86e62dc86261"
-            },
-            "second": {
-                "shaderName": "Boat/Shore Sign",
-                "shaderAssetGUID": "fa3752762ce2480b9123ffd1628e5d53",
-                "shaderAssetLocalIdentifierInFile": 4800000,
-                "keywordNames": "",
-                "subShaderIndex": 0,
-                "passIndex": 0,
-                "graphicsStateInfoSet": [
-                    {
-                        "vertexLayout": 3633328445689846823,
-                        "renderPass": 15940269427660383095,
-                        "renderState": 2874810695172648804,
-                        "subPassIndex": 0,
-                        "topology": 0,
-                        "forceCullMode": -1,
-                        "shadingRateCombinerPrimitive": 0,
-                        "shadingRateCombinerFragment": 0,
-                        "baseShadingRate": 0,
-                        "depthBias": 0.0,
-                        "slopeDepthBias": 0.0,
-                        "userBackface": false,
-                        "appBackface": false,
-                        "wireframe": false,
-                        "invertProjectionMatrix": true
-                    }
-                ]
-            }
-        },
-        {
-            "first": {
-                "serializedVersion": "2",
                 "Hash": "01639a3502c85d7845fbbdf6af96b029"
             },
             "second": {
@@ -2007,6 +1991,39 @@
                         "renderPass": 2856898773276817232,
                         "renderState": 17623681824384884761,
                         "subPassIndex": 0,
+                        "topology": 0,
+                        "forceCullMode": -1,
+                        "shadingRateCombinerPrimitive": 0,
+                        "shadingRateCombinerFragment": 0,
+                        "baseShadingRate": 0,
+                        "depthBias": 0.0,
+                        "slopeDepthBias": 0.0,
+                        "userBackface": false,
+                        "appBackface": false,
+                        "wireframe": false,
+                        "invertProjectionMatrix": true
+                    }
+                ]
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "6d132e01925c1f9547155cf1fac03e76"
+            },
+            "second": {
+                "shaderName": "Boat/Peak Cap",
+                "shaderAssetGUID": "0c7b1e2b29d23eb4b82ff88c0fd63594",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "SKY_ALL",
+                "subShaderIndex": 0,
+                "passIndex": 1,
+                "graphicsStateInfoSet": [
+                    {
+                        "vertexLayout": 15807068410263000910,
+                        "renderPass": 1363136673655834872,
+                        "renderState": 17623681824384884761,
+                        "subPassIndex": -1,
                         "topology": 0,
                         "forceCullMode": -1,
                         "shadingRateCombinerPrimitive": 0,
@@ -2234,6 +2251,23 @@
                         "appBackface": false,
                         "wireframe": false,
                         "invertProjectionMatrix": true
+                    },
+                    {
+                        "vertexLayout": 2855347812041625818,
+                        "renderPass": 15940269427660383095,
+                        "renderState": 2874810695172648804,
+                        "subPassIndex": 0,
+                        "topology": 0,
+                        "forceCullMode": -1,
+                        "shadingRateCombinerPrimitive": 0,
+                        "shadingRateCombinerFragment": 0,
+                        "baseShadingRate": 0,
+                        "depthBias": 0.0,
+                        "slopeDepthBias": 0.0,
+                        "userBackface": false,
+                        "appBackface": false,
+                        "wireframe": false,
+                        "invertProjectionMatrix": true
                     }
                 ]
             }
@@ -2338,23 +2372,6 @@
                         "vertexLayout": 13932157223242250965,
                         "renderPass": 11294987102597378144,
                         "renderState": 17259535550629827284,
-                        "subPassIndex": 0,
-                        "topology": 0,
-                        "forceCullMode": -1,
-                        "shadingRateCombinerPrimitive": 0,
-                        "shadingRateCombinerFragment": 0,
-                        "baseShadingRate": 0,
-                        "depthBias": 1.0,
-                        "slopeDepthBias": 2.5,
-                        "userBackface": false,
-                        "appBackface": false,
-                        "wireframe": false,
-                        "invertProjectionMatrix": true
-                    },
-                    {
-                        "vertexLayout": 3633328445689846823,
-                        "renderPass": 11294987102597378144,
-                        "renderState": 5139698867707353204,
                         "subPassIndex": 0,
                         "topology": 0,
                         "forceCullMode": -1,
@@ -2630,6 +2647,23 @@
                 "passIndex": 1,
                 "graphicsStateInfoSet": [
                     {
+                        "vertexLayout": 9498133054906093297,
+                        "renderPass": 11294987102597378144,
+                        "renderState": 5139698867707353204,
+                        "subPassIndex": 0,
+                        "topology": 0,
+                        "forceCullMode": -1,
+                        "shadingRateCombinerPrimitive": 0,
+                        "shadingRateCombinerFragment": 0,
+                        "baseShadingRate": 0,
+                        "depthBias": 1.0,
+                        "slopeDepthBias": 2.5,
+                        "userBackface": false,
+                        "appBackface": false,
+                        "wireframe": false,
+                        "invertProjectionMatrix": true
+                    },
+                    {
                         "vertexLayout": 3633328445689846823,
                         "renderPass": 11294987102597378144,
                         "renderState": 17259535550629827284,
@@ -2648,23 +2682,6 @@
                     },
                     {
                         "vertexLayout": 7079859630944099646,
-                        "renderPass": 11294987102597378144,
-                        "renderState": 17259535550629827284,
-                        "subPassIndex": 0,
-                        "topology": 0,
-                        "forceCullMode": -1,
-                        "shadingRateCombinerPrimitive": 0,
-                        "shadingRateCombinerFragment": 0,
-                        "baseShadingRate": 0,
-                        "depthBias": 1.0,
-                        "slopeDepthBias": 2.5,
-                        "userBackface": false,
-                        "appBackface": false,
-                        "wireframe": false,
-                        "invertProjectionMatrix": true
-                    },
-                    {
-                        "vertexLayout": 9498133054906093297,
                         "renderPass": 11294987102597378144,
                         "renderState": 17259535550629827284,
                         "subPassIndex": 0,
@@ -3327,21 +3344,6 @@
                         "invertProjectionMatrix": true
                     }
                 ]
-            }
-        },
-        {
-            "first": {
-                "serializedVersion": "2",
-                "Hash": "99cdc76410e26f0a482884123d01bb35"
-            },
-            "second": {
-                "shaderName": "Boat/Sail",
-                "shaderAssetGUID": "0780d6146a27c484dbc24c449150fd11",
-                "shaderAssetLocalIdentifierInFile": 4800000,
-                "keywordNames": "FOG_EXP2 LOD_FADE_CROSSFADE _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION",
-                "subShaderIndex": 0,
-                "passIndex": 1,
-                "graphicsStateInfoSet": []
             }
         },
         {
