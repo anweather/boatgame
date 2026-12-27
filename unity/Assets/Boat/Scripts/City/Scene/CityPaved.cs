@@ -12,6 +12,8 @@ public sealed class CityPaved
     readonly (Color worn, Color lush) ground;
     Material material;
 
+    public static readonly List<(Transform of, Vector3[] at, int[] triangles, Bounds box)> Measured = new();
+
     public CityPaved(Transform root, PavedStreets paved, (Color worn, Color lush) ground)
     {
         this.root = root;
@@ -59,6 +61,7 @@ public sealed class CityPaved
         mesh.SetUVs(1, way);
         mesh.SetTriangles(cut.triangles, 0);
         mesh.RecalculateBounds();
+        if (CommandLine.Has("-city-walk-shots")) Measured.Add((go.transform, at, cut.triangles.ToArray(), mesh.bounds));
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var r = go.AddComponent<MeshRenderer>();
         r.sharedMaterial = material;

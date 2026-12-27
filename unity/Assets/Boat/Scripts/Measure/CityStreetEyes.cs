@@ -89,6 +89,12 @@ public static class CityStreetEyes
             House(name, all.OrderBy(h => (h.at - p.market).magnitude).First());
             House(name + " steep", all.OrderByDescending(Slope).First());
         }
+        if (p.plots.All(h => h.type.kit != "flint house"))
+            foreach (var h in p.plots.Where(h => h.type.kit != null && h.type.kit.Length > 0).GroupBy(h => h.type.kit).OrderByDescending(g => g.Count()).Take(4).Select(g => g.OrderBy(h => (h.at - p.market).magnitude).First()))
+            {
+                Vector2 door = h.Building + h.front * (h.BuildingDepth * 0.5f), corner = door + h.Side * (h.BuildingWidth * 0.5f);
+                places.Add(new Place("kind " + h.type.kit, corner + (h.front * 1.6f + h.Side).normalized * 9f, h.Building, Up, 3f));
+            }
         return places;
     }
 }

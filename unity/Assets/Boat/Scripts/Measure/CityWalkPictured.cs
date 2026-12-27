@@ -75,7 +75,7 @@ public static class CityWalkPictured
             }
             for (var wait = MeasurerWait.Game(Sample); wait.MoveNext();) yield return wait.Current;
         }
-        if (walk.Stuck) Debug.Log("CITY WALK STUCK: before point " + walk.next + " of " + walk.way.Count + ": " + CityWalk.Ahead(s, walk.way[walk.next]));
+        if (walk.Stuck) Debug.Log("CITY WALK STUCK: before point " + walk.next + " of " + walk.way.Count + ", at " + (s.transform.position - c.World(Vector3.zero)) + " toward " + (walk.way[walk.next] - c.World(Vector3.zero)) + ", the points before it " + string.Join(" ", walk.way.GetRange(Mathf.Max(0, walk.next - 6), Mathf.Min(10, walk.way.Count - Mathf.Max(0, walk.next - 6))).ConvertAll(q => (q - c.World(Vector3.zero)).ToString("0.0"))) + ": " + CityWalk.Ahead(s, walk.way[walk.next]));
         Debug.Log(string.Format(Inv, "CITY STAND walk: {0}, {1:0} m in {2:0} s, {3} half-seconds on flags, {4} off them; the feet from {5:0.0} to {6:0.0} cm over them, {7} times over {8:0} cm above, {9} times as far below; {10} in the water", walk.Done ? "reached the end" : "STUCK", walk.walked, walk.seconds, on, off, lowest * 100f, highest * 100f, over, Floats * 100f, under, walk.wet));
         Debug.Log("CITY STAND done");
     }
@@ -89,9 +89,11 @@ public static class CityWalkPictured
         var (first, _) = CityPaving.QuayLine(p);
         var steep = Steepest(c, net);
         var stops = new[] { p.quay, CityStreetEyes.ShoreSquare(p).at, new Vector2(middle.x, middle.z), p.market, steep.low, steep.high };
-        var way = new List<Vector2> { p.quayEnd - p.seaward * 2f, first };
+        var way = new List<Vector2> { first };
         for (int k = 1; k < stops.Length; k++) way.AddRange(net.Route(net.Nearest(stops[k - 1]), net.Nearest(stops[k])));
-        return way.ConvertAll(at => c.World(new Vector3(at.x, c.GroundLocal(at), at.y)));
+        var walked = way.ConvertAll(at => c.World(new Vector3(at.x, c.GroundLocal(at), at.y)));
+        walked.Insert(0, c.QuayMiddle());
+        return walked;
     }
 
     static (Vector2 low, Vector2 high) Steepest(CityScene c, CityNetwork net)
@@ -113,14 +115,9 @@ public static class CityWalkPictured
 
     static List<Laid> Flags()
     {
-        var names = new SortedDictionary<string, int>();
-        foreach (var f in Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (f.name.Contains("round") || f.name.Contains("flags")) names[f.name + (f.sharedMesh == null ? " (no mesh)" : f.sharedMesh.isReadable ? "" : " (closed)")] = names.GetValueOrDefault(f.name + (f.sharedMesh == null ? " (no mesh)" : f.sharedMesh.isReadable ? "" : " (closed)")) + 1;
-        foreach (var pair in names) Debug.Log("CITY WALK: " + pair.Value + " of " + pair.Key);
         var all = new List<Laid>();
-        foreach (var f in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
-            if (f.name == "City ground, flags" && f.sharedMesh != null && f.sharedMesh.isReadable)
-                all.Add(new Laid { to = f.transform.worldToLocalMatrix, box = f.sharedMesh.bounds, at = f.sharedMesh.vertices, triangles = f.sharedMesh.triangles });
+        foreach (var (of, at, triangles, box) in CityPaved.Measured)
+            if (of != null) all.Add(new Laid { to = of.worldToLocalMatrix, box = box, at = at, triangles = triangles });
         Debug.Log("CITY WALK: " + all.Count + " tiles of flags to stand on");
         return all;
     }
