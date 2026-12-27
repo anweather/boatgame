@@ -22,6 +22,7 @@ landplan 55.3
 legend 54.9
 legendshown 52.8
 life 58.8
+light 100.0
 look 98.0
 materials 74.9
 measure 42.5
@@ -42,4 +43,4 @@ strike 14.2
 talk 42.0
 trade 47.5
 valleychem 6.1
-world 86.2
+world 85.4

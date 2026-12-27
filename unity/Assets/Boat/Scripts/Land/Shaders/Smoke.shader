@@ -35,7 +35,7 @@ Shader "Boat/Smoke"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
             #include "../../Air/Shaders/BesideCrown.hlsl"
-            #include "../../World/Shaders/FireLight.hlsl"
+            #include "../../Light/Shaders/FireLight.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float3 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float3 uv : TEXCOORD0; float3 world : TEXCOORD1; float4 screen : TEXCOORD2; half3 above : TEXCOORD3; };

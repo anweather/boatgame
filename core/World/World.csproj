@@ -37,8 +37,8 @@
     <Compile Include="$(Game)World/HandedOver.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FrameTurn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/TurnsAhead.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/LampHeld.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/GroundLamps.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Light/LampHeld.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Light/GroundLamps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/EffectClock.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/IslandsSent.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Throwing.cs" Link="Game/%(Filename)%(Extension)" />
@@ -216,7 +216,7 @@
     <Compile Include="$(Game)Look/FrondPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PalmGroves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/GroundLayers.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/CanopyLamps.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Light/CanopyLamps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/SkyOpenness.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/GroundTiles.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/DrawnGround.cs" Link="Game/%(Filename)%(Extension)" />
@@ -579,7 +579,7 @@
     <Compile Include="$(Game)Sky/SunsetBlue.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Afterglow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/ShadeKept.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/LeafLight.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Light/LeafLight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/CutLeaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/IslandLeaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LeafSheetsHeld.cs" Link="Game/%(Filename)%(Extension)" />
@@ -587,7 +587,7 @@
     <Compile Include="$(Game)World/HomeFall.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/AfterTheRain.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Fire/HearthFlames.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/EveningLight.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Light/EveningLight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/DarkNights.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/MoonStart.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/FlashSeen.cs" Link="Game/%(Filename)%(Extension)" />

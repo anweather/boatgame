@@ -843,10 +843,10 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
 
 - **Lit from within, no Unity lights:** a face the kit draws indoors keeps its own colour; `KitDrawn` puts its shade
   (near, far or farthest from a doorway, `KitMesh.ShadeOf`) in its renderer's rendering layers (`IndoorLayer`, bits 8
-  to 10), and the kit's shader (`Scripts/World/Shaders/KitIndoors.hlsl`, from `KitPatches.hlsl`) multiplies only the sky's light on it
+  to 10), and the kit's shader (`Scripts/Light/Shaders/KitIndoors.hlsl`, from `KitPatches.hlsl`) multiplies only the sky's light on it
   (the material's occlusion) by that shade. Every `StepEvery` `CityRoomsLit.Light` hands up to
   `IndoorLight.Rooms` (16) rooms near the view (`LitReach` 32 m; the one the eye is in, or one seen through an open
-  doorway, nearest first) to the shader through `World/IndoorLight`: a box a room (its walled rooms and thresholds and
+  doorway, nearest first) to the shader through `Light/IndoorLight`: a box a room (its walled rooms and thresholds and
   `BoxOut` round), its doorways, its hearth and its first lamp. Inside a box the sky's light falls off from the nearest
   doorway (`KitDrawn.DoorReach`, to `DeepestSky` deep in), the sky's light through the doorway lights what faces it
   (`DoorLight`), and the hearth and the lamp light what is round them, warm, falling off (`FireReach`, `LampReach`), no

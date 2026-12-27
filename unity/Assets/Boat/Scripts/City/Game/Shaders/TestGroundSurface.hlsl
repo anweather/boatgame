@@ -3,7 +3,7 @@
 #define BOAT_TEST_GROUND_SURFACE_INCLUDED
 
 #include "../../../Air/Shaders/AiredLit.hlsl"
-#include "../../../World/Shaders/CanopyLight.hlsl"
+#include "../../../Light/Shaders/CanopyLight.hlsl"
 #if defined(GROUND_UNDERFOOT)
 #include "../../../Paths/Shaders/TroddenGround.hlsl"
 #include "../../../Look/Shaders/Underfoot.hlsl"

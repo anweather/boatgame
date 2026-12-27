@@ -45,7 +45,7 @@ export function within(text, from, till) {
 export function written(out, how = 'march') {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  for (const f of ['Sky', 'Air/Shaders', 'World/Shaders', 'Sea/Shaders']) cpSync(join(scripts, f), join(out, f), { recursive: true });
+  for (const f of ['Sky', 'Air/Shaders', 'World/Shaders', 'Light/Shaders', 'Sea/Shaders']) cpSync(join(scripts, f), join(out, f), { recursive: true });
   const change = (file, by) => writeFileSync(join(out, 'Sky/Shaders', file), by(readFileSync(join(out, 'Sky/Shaders', file), 'utf8')));
   if (how === 'none') return;
   change('CloudGold.hlsl', halved);

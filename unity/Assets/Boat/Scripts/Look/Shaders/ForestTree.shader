@@ -31,9 +31,9 @@ Shader "Boat/Forest Tree"
         #include "../../Air/Shaders/Air.hlsl"
         #include "Sway.hlsl"
         #include "StandIn.hlsl"
-        #include "../../World/Shaders/KitIndoors.hlsl"
-        #include "../../World/Shaders/LowSun.hlsl"
-        #include "../../World/Shaders/LeafLight.hlsl"
+        #include "../../Light/Shaders/KitIndoors.hlsl"
+        #include "../../Light/Shaders/LowSun.hlsl"
+        #include "../../Light/Shaders/LeafLight.hlsl"
 
         StructuredBuffer<float4x4> _Trees;
         float _FootLight;
@@ -122,7 +122,7 @@ Shader "Boat/Forest Tree"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
-            #include "../../World/Shaders/FireLight.hlsl"
+            #include "../../Light/Shaders/FireLight.hlsl"
 
             struct Attributes
             {

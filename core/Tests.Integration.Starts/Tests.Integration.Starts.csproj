@@ -7,6 +7,7 @@
     <Compile Include="../Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
     <Compile Include="AsAPlayerStarts.cs;StartedWorld.cs;VillageFaults.cs" />
     <BoatModule Include="world;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sky;sea;look;boatplan;land;boats;city;talk;goals" />
+    <BoatModule Include="light" />
     <BoatModule Include="fire" />
     <BoatModule Include="climate" />
     <BoatModule Include="materials" />

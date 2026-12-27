@@ -8,6 +8,7 @@
     <Compile Include="../Islands/WholeWay.cs" Link="Tools/%(Filename)%(Extension)" />
     <Compile Include="PlayedVoyage.cs;PlayedSea.cs;SeaInPlay.cs;PlayedVoyageShip.cs;PlayedVoyageSong.cs;PlayedVoyageHome.cs;PlayedVoyageSave.cs;PlayedEvenings.cs;EveningsNew.cs" />
     <BoatModule Include="world;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sky;sea;look;boatplan;land;boats;player;city;talk;goals" />
+    <BoatModule Include="light" />
     <BoatModule Include="fire" />
     <BoatModule Include="climate" />
     <BoatModule Include="measure;editor;save" />

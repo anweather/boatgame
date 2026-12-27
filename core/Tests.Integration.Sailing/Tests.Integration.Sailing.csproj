@@ -7,6 +7,7 @@
     <Compile Include="$(Game)Sky/Tests/GreatStormSeas.cs" Link="Tests/%(Filename)%(Extension)" />
     <Compile Include="TwoScreens.cs" />
     <BoatModule Include="net;world;landplan;patches;air;far;sky;sea;look;boatplan;land;boats;player;editor" />
+    <BoatModule Include="light" />
     <BoatModule Include="fire" />
     <BoatModule Include="climate" />
     <BoatModule Include="kit" />

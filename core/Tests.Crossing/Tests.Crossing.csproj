@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="crossing;world;landplan;far;sky;air;sea;look;land;islandmaker;life;talk;chart;boatplan;goals;materials;kit" />
+    <BoatModule Include="light" Why="islandmaker's TownLamps.cs uses CanopyLamps.cs" />
     <BoatModule Include="fire" Why="far's FarSights.cs uses SmokeOrder.cs" />
     <BoatModule Include="climate" Why="goals's Goods.cs uses IceStack.cs" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />

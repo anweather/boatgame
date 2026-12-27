@@ -53,8 +53,6 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   A size given on the command line (`SizeGiven`, the tools') and `-detail` (the benchmark's) are not kept;
   `-settings-window <w> <h>` is kept as the menu would keep it (a test). `Settings.Keys` names every key it keeps, for a
   test that must leave PlayerPrefs as it found them.
-- **The ground's shade (`GroundShade`, X46):** on by default, the occlusion radius 0.8 m; `-no-ground-shade` leaves it
-  off to measure it.
 - **A mesh's main-memory copy (`MeshCopies`, X50, experiment #1278):** `LetGo(root, kept)` lets go (`Mesh.UploadMeshData(true)`) of every mesh on a `MeshFilter` under the root that no `MeshCollider` under it uses, none in `kept` and none marked `Rewritten` (a mesh a script writes again, as the city's window panes); a let-go mesh can be drawn and its counts read, but not its vertices, nor be baked for a collider or combined. Called when an island is raised (`Islands.Later`, its steps' `Solids` kept) and when a great city is laid (`CityScene.Done`, `CopiesLetGo`).
 - **Nothing on the frame's thread past 2 ms (#1647):** what a mesh or a picture needs is worked out on `LowWork`; what only the frame may do is cut in steps:
   `TurnsAhead` (named things, a step a call, the wanted one first), `FrameTurn` (a share of a frame for an iterator), `HandedOver` (0.35 ms a megabyte handed to
@@ -75,8 +73,3 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   the waiting thread. New work of the same kind goes there too; `Task.Run` is for work the game waits on at once.
 - **`Cost.Report`:** each name's milliseconds a frame since the last report, dearest first; it starts the count again.
 - **Doc:** `../../../../docs/game-clock.md`; the assemblies: `../../../../../docs/design/MODULES.md`.
-- **The light through a leaf (#1122, on since D65):** `-leaf-light [s]` (`LeafLight.cs`, plain, `core/Tests.World/LeafLightTests.cs`, which also holds the shader's numbers to these;
-  `LeafLightShown` writes `_LeafLight` from `Sky`'s true sun). `Shaders/LeafLight.hlsl` is the one file every shader of a leaf includes (`ForestTree`, `Palm` and `PalmStand` by `PalmLeaf.hlsl`,
-  `Grass`, `Land` for the meadow past the blades, `Kit` for the flame tree). What it adds is nothing at all looking away from the sun by day. `Shaders/LeafShadow.hlsl` keeps the shadow URP's
-  lighting looked up, so a leaf URP lights never reads the shadow map twice: include it before URP's lighting. Why plants were black at dusk: once the sun is down a face turned down gets a tenth of the
-  sky's light a face turned up does, and nothing came through; and `_FootLight`, the shade under a wood by day, cut it again. A leaf now takes the sky behind it and `LeafSkyShare`, from the sun 3 degrees up to 2 under.

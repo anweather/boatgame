@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="asks;world" />
+    <BoatModule Include="light" Why="kit's CityLooks.cs uses LeafLight.cs" />
     <BoatModule Include="climate" Why="goals's Goods.cs uses IceStack.cs" />
     <BoatModule Include="landplan" />
     <BoatModule Include="goals" />

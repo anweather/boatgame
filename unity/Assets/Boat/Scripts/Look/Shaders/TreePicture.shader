@@ -169,8 +169,8 @@ Shader "Boat/Tree Picture"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-            #include "../../World/Shaders/FireLight.hlsl"
-            #include "../../World/Shaders/LeafLight.hlsl"
+            #include "../../Light/Shaders/FireLight.hlsl"
+            #include "../../Light/Shaders/LeafLight.hlsl"
             #define CUT_CROWNED
             #include "CutLight.hlsl"
 

@@ -92,6 +92,7 @@ Scripts/World/SaveFolder.cs       shared
 Scripts/Save/                    shared
 Scripts/Sound/                   shared
 Scripts/World/                   shared
+Scripts/Light/                   shared
 Scripts/Fire/                    shared
 Scripts/Climate/                 shared
 Scripts/World/SmallLevels.cs     middle
@@ -287,9 +288,9 @@ Scripts/Sky/WeatherMapBake.cs    shared
 Scripts/Sky/WeatherMapBlend.cs   shared
 Scripts/Sky/WindGusts.cs         shared
 Scripts/World/World.cs           shared
-Scripts/World/IndoorLight.cs     middle
-Scripts/World/LowSunLight.cs     middle
-Scripts/World/EveningLight.cs    middle
+Scripts/Light/IndoorLight.cs     middle
+Scripts/Light/LowSunLight.cs     middle
+Scripts/Light/EveningLight.cs    middle
 Scripts/World/KeptDoors.cs       middle
 Scripts/Sky/WindBelts.cs         shared
 
@@ -300,8 +301,8 @@ Scripts/Play/Shaders/ChartSheet.shader near
 Scripts/Materials/Shaders/Kit.shader          middle
 Scripts/Materials/Shaders/KitPatches.hlsl     middle
 Scripts/Materials/Shaders/KitBent.hlsl        near middle far
-Scripts/World/Shaders/KitIndoors.hlsl          middle
-Scripts/World/Shaders/LowSun.hlsl              middle
+Scripts/Light/Shaders/KitIndoors.hlsl          middle
+Scripts/Light/Shaders/LowSun.hlsl              middle
 Scripts/World/Shaders/ValleyCells.hlsl         middle
 Scripts/City/Game/Shaders/CityWindows.shader middle
 Scripts/Land/Shaders/PatchCells.compute       middle

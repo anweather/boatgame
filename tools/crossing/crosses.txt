@@ -1157,6 +1157,11 @@ Life/Whales/WhaleRound.cs
 Life/Whales/WhaleShape.cs
 Life/Whales/WhaleWave.cs
 Life/Whales/WhalesSwitch.cs
+Light/CanopyLamps.cs
+Light/EveningLight.cs
+Light/GroundLamps.cs
+Light/LampHeld.cs
+Light/LeafLight.cs
 Look/AshoreBody.cs
 Look/AshoreKind.cs
 Look/AshoreShapes.cs
@@ -1587,7 +1592,6 @@ World/AirLooks.cs
 World/AllLooks.cs
 World/AllNew.cs
 World/BoatPace.cs
-World/CanopyLamps.cs
 World/ChafeSaved.cs
 World/ChanceBag.cs
 World/ChanceBook.cs
@@ -1600,7 +1604,6 @@ World/CutPieces.cs
 World/EdgeSmoothing.cs
 World/EffectClock.cs
 World/EveningDoorPlace.cs
-World/EveningLight.cs
 World/FacesNear.cs
 World/Finds.cs
 World/FireSong.cs
@@ -1613,7 +1616,6 @@ World/Frights.cs
 World/GameDay.cs
 World/GrassByStones.cs
 World/GreatBacks.cs
-World/GroundLamps.cs
 World/HandedOver.cs
 World/HeardFrom.cs
 World/HeardHere.cs
@@ -1629,9 +1631,7 @@ World/KeptGround.cs
 World/LadderPace.cs
 World/LadderWalk.cs
 World/LaddersLaid.cs
-World/LampHeld.cs
 World/LaneFaces.cs
-World/LeafLight.cs
 World/LeafSheetsHeld.cs
 World/Living.cs
 World/LowWork.cs

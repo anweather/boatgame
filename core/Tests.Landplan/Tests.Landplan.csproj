@@ -9,6 +9,7 @@
     <Compile Include="SkinCubes.cs;StonesLie.cs;IsleStanding.cs;DoorStanding.cs" />
     <Compile Include="../Islands/BrokenCliffsIsle.cs;../Islands/CliffFaces.cs;../Islands/GroundWhole.cs" LinkBase="Tests" />
     <BoatModule Include="world;landplan" />
+    <BoatModule Include="light" Why="islandmaker's TownLamps.cs uses CanopyLamps.cs" />
     <BoatModule Include="fire" Why="islandmaker's HomeParts.cs uses HearthFlames.cs" />
     <BoatModule Include="climate" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />

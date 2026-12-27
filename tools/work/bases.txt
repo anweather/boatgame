@@ -5,7 +5,7 @@
 # is still to go there. A new row or a
 # higher limit is the curator's. Where a thing goes instead: docs/work/reviews/base-2026-12-27.md.
 
-base world World/ lines 7500 users 3
+base world World/ lines 6893 users 3
 world AboardKept.cs waits:faces the text of the people carried over the sea, for the save and friends
 world AfloatHeard.cs waits:crossing when an empty canoe and a floating cask knock and roll
 world AfterTheRain.cs waits:land the switch for an island running with water after rain
@@ -15,8 +15,6 @@ world AllNew.cs the new parts' list beside the command line
 world AllNewSaid.cs waits:menu the log's line on which parts and looks are on
 world AsksKept.cs waits:faces the text of the asks and coins, for the save
 world BoatPace.cs a number seven modules reckon with: each kind of boat's fair-weather pace
-world CanopyLamps.cs waits:light a cap town's lamps on their grid
-world CanopyLight.cs waits:light the light under great caps handed to the shaders
 world ChafeSaved.cs waits:save a chafed line's record
 world ChanceBag.cs waits:chances the odds raised after each harmless sign
 world ChanceBook.cs waits:chances the one chance moment waiting, begun and settled
@@ -35,11 +33,9 @@ world EdgeSmoothing.cs a setting's values
 world EffectClock.cs the clock the effects' shaders step by, wrapped
 world EffectClockShown.cs that clock's one writer to the shaders
 world EveningDoorPlace.cs a place fixed in every world, which the sky and the land both keep clear of
-world EveningLight.cs waits:light the evening's light on the land, its sums
 world Every.cs every live thing of a kind, without a search of the scene
 world FacesNear.cs waits:faces where people's faces are near this eye
 world Finds.cs waits:landplan what one finds where a view pointed
-world FireLights.cs waits:light the fires' and lamps' slots in the ground's shaders
 world FireSong.cs waits:goals one evening's singing at the fire, second by second
 world FirstDayWaits.cs waits:sky the first day's sun waiting for the crew
 world FolkManners.cs waits:people how people meet somebody in their way
@@ -53,9 +49,6 @@ world GameFolder.cs the run's own folder
 world GrassByStones.cs waits:islandmaker the grass kept off a village's small stones
 world GreatBacks.cs waits:faces whether a harpoon struck a whale, asked of life
 world GroundCells.cs waits:faces the chemistry's cells written to the ground's shaders
-world GroundLamps.cs waits:light how a lamp's light falls on the ground
-world GroundLampsLit.cs waits:light which lamps have the ground's slots
-world GroundShade.cs waits:light the ground's occlusion switched on
 world HandedOver.cs waits:frame how much one step may hand to the card
 world HeardFrom.cs waits:faces where a sound with a worked-out loudness is heard from
 world HeardHere.cs waits:faces small things' sounds asked for by name
@@ -64,7 +57,6 @@ world HomeFall.cs waits:landplan the switch for home's new waterfall
 world HostRules.cs waits:faces what the host decides for all
 world Hums.cs waits:faces a person's murmur, handed to the sound
 world HurryStretch.cs waits:sea how long foam and wind lines last in a hurry
-world IndoorLight.cs waits:light the light of the rooms near the view
 world IslandLeaves.cs waits:leaves which leaf pictures each kind of island uses
 world IslandsSent.cs waits:faces the host's islands packed for a friend
 world KeepSoon.cs waits:faces asking the keeper of the game to save soon
@@ -73,14 +65,10 @@ world KeptGround.cs waits:landplan a mask of ground kept clear
 world LadderPace.cs waits:player how fast one climbs
 world LadderWalk.cs waits:player how a body takes and leaves a ladder
 world LaddersLaid.cs waits:faces the ladders standing near, told by who draws them
-world LampHeld.cs waits:light how a lamp's light is held close by
 world LaneFaces.cs waits:faces the nearest great city, asked by the plan
-world LeafLight.cs waits:light the light through a leaf, its sums
-world LeafLightShown.cs waits:light that light handed to the shaders by the sky
 world LeafSheetsHeld.cs waits:leaves which two leaf sheets are kept on the card
 world Living.cs waits:faces a place's people and things as an ear needs them
 world LooksCompiled.cs waits:sky which looks the shaders have compiled in
-world LowSunLight.cs waits:light the low sun's light handed to the shaders
 world LowWork.cs work that may wait, on its own threads
 world MadeApart.cs waits:frame a place's things made one by one, a fault leaving out one
 world MenuRows.cs waits:faces a module's rows on the Debug page

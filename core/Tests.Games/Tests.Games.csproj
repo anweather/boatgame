@@ -6,6 +6,7 @@
   <ItemGroup>
     <BoatModule Include="boatplan" Why="land's LooseGrips.cs uses Grips.cs" />
     <BoatModule Include="games;world" />
+    <BoatModule Include="light" Why="kit's CityLooks.cs uses LeafLight.cs" />
     <BoatModule Include="fire" Why="land's EmberPot.cs uses FirstFire.cs" />
     <BoatModule Include="climate" Why="land's HomePlaceRecipes.cs uses Warmth.cs" />
     <BoatModule Include="landplan" Why="land's CanoeBuild.cs uses IslandPlan.cs" />

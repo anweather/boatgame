@@ -97,10 +97,10 @@ Shader "Boat/Land"
         #include "../../Air/Shaders/Air.hlsl"
         #include "SandPatch.hlsl"
         #include "../../World/Shaders/ValleyCells.hlsl"
-        #include "../../World/Shaders/FireLight.hlsl"
-        #include "../../World/Shaders/CanopyLight.hlsl"
-        #include "../../World/Shaders/LowSun.hlsl"
-        #include "../../World/Shaders/LeafLight.hlsl"
+        #include "../../Light/Shaders/FireLight.hlsl"
+        #include "../../Light/Shaders/CanopyLight.hlsl"
+        #include "../../Light/Shaders/LowSun.hlsl"
+        #include "../../Light/Shaders/LeafLight.hlsl"
         #include "../../Look/Shaders/StandInShade.hlsl"
 
         float _SeaLevel, _SeaUnder, _SeaHs, _SeaMurk;
@@ -379,8 +379,8 @@ Shader "Boat/Land"
             #pragma multi_compile_local _ _SAND_OVERLAY
             #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-            #include "../../World/Shaders/GroundShade.hlsl"
-            #include "../../World/Shaders/SkyOpen.hlsl"
+            #include "../../Light/Shaders/GroundShade.hlsl"
+            #include "../../Light/Shaders/SkyOpen.hlsl"
             #include "BeachSand.hlsl"
             #ifdef SAND_RUNS
             #include "RunningSand.hlsl"

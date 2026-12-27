@@ -62,7 +62,7 @@ Shader "Boat/Sea"
             #include "../../Sky/Shaders/SilverCurve.hlsl"
             #include "FoamStreaks.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
-            #include "../../World/Shaders/LowSun.hlsl"
+            #include "../../Light/Shaders/LowSun.hlsl"
             #include "SeaKeptOut.hlsl"
 
             float4 _IceWall;

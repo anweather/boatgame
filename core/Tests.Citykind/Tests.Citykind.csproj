@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="citykind;citykindfaces;world;islandmaker;talk;goals" />
+    <BoatModule Include="light" Why="islandmaker's TownLamps.cs uses CanopyLamps.cs" />
     <BoatModule Include="fire" Why="islandmaker's HomeParts.cs uses HearthFlames.cs" />
     <BoatModule Include="climate" Why="islandmaker's HomeVillageRuin.cs uses StormShape.cs" />
     <BoatModule Include="landplan" Why="islandmaker's Growth.cs uses ForestTrees.cs" />

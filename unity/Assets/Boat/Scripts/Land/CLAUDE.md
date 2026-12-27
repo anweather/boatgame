@@ -58,8 +58,8 @@ Round two (X32). The village's fire is a bonfire: a cone of sticks over its logs
 second, up to 2.1 m/s), sparks rising and drifting (`Sparks`, the round glow stretched), and its flames and sparks
 simulated even while off screen (`AlwaysSimulate`: an emitting system started out of view kept zero particles before,
 which is why the fire was a hand-high smear). A fire lights what has no Unity light of its own, the ground, its grass
-and the smoke, through `World/FireLights` (eight slots: the village's fire, its three nearest torches, the valley isle's
-front in three places, the ship) read by `World/Shaders/FireLight.hlsl`, each flickering by its own beat; the kit's
+and the smoke, through `Light/FireLights` (eight slots: the village's fire, its three nearest torches, the valley isle's
+front in three places, the ship) read by `Light/Shaders/FireLight.hlsl`, each flickering by its own beat; the kit's
 things, the sails and the players keep Unity's point lights. The one great fire away from the village (the ship's, the
 valley's) lights the sea through `FireLooks.Far`, the sea's last `_FireAt`. The valley's front is a wall of low wide
 flames sized to how many burning cells each emitted flame stands for, with a taller

@@ -45,7 +45,7 @@ Shader "Boat/Beast"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #include "../../../World/Shaders/FireLight.hlsl"
+            #include "../../../Light/Shaders/FireLight.hlsl"
             #include "BeastHide.hlsl"
 
             struct Attributes

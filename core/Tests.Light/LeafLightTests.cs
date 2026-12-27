@@ -86,7 +86,7 @@ public class LeafLightTests
     {
         string folder = TestContext.CurrentContext.TestDirectory;
         while (!Directory.Exists(Path.Combine(folder, "unity/Assets"))) folder = Path.GetDirectoryName(folder);
-        string shader = File.ReadAllText(Path.Combine(folder, "unity/Assets/Boat/Scripts/World/Shaders/LeafLight.hlsl"));
+        string shader = File.ReadAllText(Path.Combine(folder, "unity/Assets/Boat/Scripts/Light/Shaders/LeafLight.hlsl"));
         var ours = new Dictionary<string, float>
         {
             ["Broad"] = LeafLight.Broad, ["Sharp"] = LeafLight.Sharp, ["Edge"] = LeafLight.Edge, ["Turned"] = LeafLight.Turned, ["Bright"] = LeafLight.Bright, ["Yellower"] = LeafLight.Yellower,
@@ -125,7 +125,7 @@ public class LeafLightTests
     [Test]
     public void WhatEverybodyHasNeedsNoWord()
     {
-        Assert.That(Script("World/Shaders/LeafLight.hlsl"), Does.Match(@"bool LeafLit\(\)\s+\{\s+return _LeafLight\.x > 0\.0;\s+\}"));
+        Assert.That(Script("Light/Shaders/LeafLight.hlsl"), Does.Match(@"bool LeafLit\(\)\s+\{\s+return _LeafLight\.x > 0\.0;\s+\}"));
         foreach (string shader in new[] { "Look/Shaders/Palm.shader", "Look/Shaders/PalmStand.shader", "Look/Shaders/ForestTree.shader", "Look/Shaders/Grass.shader", "Materials/Shaders/Kit.shader" })
             Assert.That(Script(shader), Does.Not.Match(@"#pragma \w+ [^\n]*(LEAF_LIT|KIT_LEAF|GROUND_LEGEND)"), shader);
         foreach (string shader in new[] { "Land/Shaders/Land.shader", "Look/Shaders/ForestTree.shader", "Look/Shaders/Grass.shader" })

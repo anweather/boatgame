@@ -38,11 +38,11 @@ Shader "Boat/Broken Cliff"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
-        #include "../../World/Shaders/LowSun.hlsl"
+        #include "../../Light/Shaders/LowSun.hlsl"
         #include "../../Sea/Shaders/Underwater.hlsl"
         #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
-        #include "../../World/Shaders/FireLight.hlsl"
+        #include "../../Light/Shaders/FireLight.hlsl"
         #include "../../Look/Shaders/StandIn.hlsl"
         #include "BrokenRock.hlsl"
 
@@ -116,7 +116,7 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_LAYERS _ROCK_GORGE _ROCK_GORGE_LAYERS
             #pragma multi_compile_fragment _ _ROCK_PLAIN
-            #include "../../World/Shaders/GroundShade.hlsl"
+            #include "../../Light/Shaders/GroundShade.hlsl"
 
             struct Attributes
             {
