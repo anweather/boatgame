@@ -2,10 +2,9 @@
 #include "SkyCommon.hlsl"
 #define PEAK_STUFF _CloudShape
 #define PEAK_SAMPLER sampler_CloudShape
-#define _PeakSun float4(_SunColor.rgb, _SunDim)
-#define _PeakToSun float4(_SunDirection.xyz, _CloudDensity)
-#define _PeakOver _AmbientTop
-#define _PeakUnder _AmbientBottom
+#define _PeakDensity _CloudDensity
+static float4 benchLights;
+float4 PeakLights(float3 d) { return benchLights; }
 #include "../../Air/Shaders/PeakCloud.hlsl"
 
 TEXTURE2D(_BenchSky); SAMPLER(sampler_BenchSky);
@@ -54,6 +53,7 @@ float LandMet(float3 d)
 float4 BenchCapOver(float4 at : SV_POSITION, float3 direction : TEXCOORD0) : SV_Target
 {
     float4 cap = _BenchCap.Load(int3(at.xy, 0)), sky = _BenchSky.Load(int3(at.xy, 0));
+    benchLights = cap;
     float begins = _BenchCapBegins.Load(int3(at.xy, 0)).r;
     float3 d = normalize(direction), seen = sky.rgb;
     float met = _PeakCapGroundAt.z > 0.0 ? LandMet(d) : -1.0;

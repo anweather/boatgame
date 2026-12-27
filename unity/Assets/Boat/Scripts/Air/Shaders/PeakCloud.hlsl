@@ -1,34 +1,28 @@
 // The cloud on home's peak as it lies before a thing that stands in it: land, trees and falling water put it on themselves,
 // out of the cloud's own shape in the world and never the screen's depth (D20); the cloud (Sky/Shaders/PeakCap.shader) is
-// drawn only over what is beyond it. Its place and its light come from World/PeakCloudShown.cs. Asked for by PEAK_CLOUD before Air.hlsl.
+// drawn only over what is beyond it. Its light is the cloud's own, looked up by
+// direction (_PeakLights), so what is lost in the thick of it cannot be told from it; both come from World/PeakCloudShown.cs. Asked for by PEAK_CLOUD before Air.hlsl.
 #ifndef BOAT_PEAK_CLOUD
 #define BOAT_PEAK_CLOUD
 
+#include "PeakWay.hlsl"
+
 #ifndef PEAK_STUFF
 TEXTURE3D(_PeakStuff);
-float4 _PeakSun, _PeakToSun, _PeakOver, _PeakUnder;
+TEXTURE2D(_PeakLights);
+float _PeakDensity;
 #define PEAK_STUFF _PeakStuff
 #define PEAK_SAMPLER sampler_LinearRepeat
+
+float4 PeakLights(float3 d)
+{
+    return SAMPLE_TEXTURE2D_LOD(_PeakLights, sampler_LinearClamp, PeakWayTo(d), 0.0);
+}
 #endif
 #include "PeakShape.hlsl"
 
 static const int PeakSteps = 12;
-static const float PeakDense = 0.95, PeakTailThin = 0.9, PeakFrom = 0.36, PeakSteep = 1.3, PeakMeets = 18.0, PeakFootLifted = 1.2, PeakCrownLifted = 1.08;
-static const float3 PeakAir = float3(0.03, 0.09, 0.21), PeakLuma = float3(0.2126, 0.7152, 0.0722);
-
-float3 PeakLit(float local, float mu, float3 sun)
-{
-    float3 sunlit = _PeakSun.rgb * _PeakSun.w * exp(-PeakAir / max(sun.y + 0.03, 0.03)) * smoothstep(-0.03, 0.03, sun.y);
-    float3 ambient = lerp(_PeakUnder.rgb, _PeakOver.rgb, saturate(0.3 + local)) * lerp(0.62, 1.0, saturate(local * 1.4)) * lerp(0.5, 1.0, _PeakSun.w);
-    float low = 1.0 - smoothstep(0.1, 0.55, sun.y), white = 0.8 * smoothstep(0.3, 0.7, sun.y);
-    sunlit = lerp(sunlit, dot(sunlit, PeakLuma), white);
-    ambient = lerp(ambient, dot(ambient, PeakLuma), white);
-    float3 under = dot(_PeakOver.rgb, PeakLuma) * float3(0.84, 0.98, 1.2) * lerp(0.6, 0.9, local);
-    float against = lerp(1.0, lerp(0.85, 0.18, smoothstep(-0.7, 0.3, mu)), low);
-    float3 lit = sunlit * (0.6 + 0.5 * mu * mu) * lerp(0.5, 0.85, local) * against + ambient * lerp(1.15, 0.5, low);
-    lit *= lerp(1.0, lerp(PeakFootLifted, PeakCrownLifted, local), smoothstep(0.3, 0.7, sun.y));
-    return lerp(lit, under, smoothstep(0.5, 0.15, _PeakSun.w));
-}
+static const float PeakDense = 0.95, PeakTailThin = 0.9, PeakFrom = 0.36, PeakSteep = 1.3, PeakMeets = 18.0, PeakLightWhole = 0.15;
 
 float3 PeakClouded(float3 color, float3 trueWS)
 {
@@ -42,20 +36,18 @@ float3 PeakClouded(float3 color, float3 trueWS)
     float start = max(max(near.x, max(near.y, near.z)), 0.0), end = min(min(far.x, min(far.y, far.z)), dist);
     [branch] if (_PeakCap.x > 0.01 && end > start)
     {
-        float stride = (end - start) / PeakSteps, transmit = 1.0, mu = dot(d, _PeakToSun.xyz);
-        float3 light = 0.0;
+        float stride = (end - start) / PeakSteps, depth = 0.0;
         [loop] for (int k = 0; k < PeakSteps; k++)
         {
             float local, t = start + stride * (k + 0.5);
             float3 q = o + l * t;
             float v = saturate((CapEnvelope(q, local) - PeakFrom) * PeakSteep);
-            float torn = 1.0 - PeakTailThin * saturate(q.z / _PeakCapAt.w), meets = saturate((dist - t) / PeakMeets);
-            float kept = exp(-v * v * 2.0 * PeakDense * _PeakToSun.w * torn * meets * stride);
-            light += transmit * (1.0 - kept) * PeakLit(local, mu, _PeakToSun.xyz);
-            transmit *= kept;
+            depth += v * v * (1.0 - PeakTailThin * saturate(q.z / _PeakCapAt.w)) * saturate((dist - t) / PeakMeets);
         }
+        float4 cloud = PeakLights(d);
         float shown = _PeakCap.z > 0.0 ? smoothstep(_PeakCap.z * 0.5, _PeakCap.z * 2.0, distance(_PeakCapAt.xyz, _WorldSpaceCameraPos)) : 1.0;
-        color = lerp(color, color * transmit + light, shown);
+        float covers = (1.0 - exp(-depth * 2.0 * PeakDense * _PeakDensity * stride)) * shown * smoothstep(0.0, PeakLightWhole, cloud.a);
+        color = lerp(color, cloud.rgb / max(cloud.a, 1e-3), covers);
     }
     return color;
 }

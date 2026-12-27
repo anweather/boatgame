@@ -285,7 +285,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (shape == null) shape = Noise3D("Cloud shape", CloudNoise.ShapeSize, CloudNoise.Shape);
         if (detail == null) detail = Noise3D("Cloud detail", CloudNoise.DetailSize, CloudNoise.Detail);
         SetT(ShapeId, shape);
-        PeakCloudShown.Stuff(shape);
+        PeakCloudShown.Stuff(shape, CloudStuff);
         SetT(DetailId, detail);
         if (footprints == null) footprints = Footprints();
         SetT(FootId, footprints);
@@ -635,7 +635,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         SetV(CloudRimId, CloudRim.Shown(RimStrength, sunUp));
         SetV(AmbientTopId, ambientTopLight * FireDim);
         SetV(AmbientBottomId, ambientBottomLight * FireDim);
-        PeakCloudShown.Lit(dir, CloudStuff, sunLight, hereLook.y, ambientTopLight * FireDim, ambientBottomLight * FireDim);
 
         float gloom = hereLook.z;
         var fog = Horizon.gamma;
