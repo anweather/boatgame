@@ -38,3 +38,16 @@ Three copies of the game ran at once on one Mac; one player alone was not measur
 
 **Frame rates** (one take each, 1920x1080, everything new; the last round in brackets): fair sea 32.7 (31.0), sunset 38.5 (36.0), beach walk 32.5 (31.0),
 beach down 24.3 (24.4), dusk 36.6 (34.5). **The start:** one can move 13.5 to 13.9 s after the click; the last round's figures were lower (about 11 to 12 s). Cause not looked for.
+
+## The same evening, built again (f6464869c)
+
+- **The start:** the ten far houses of the village were painted again at every start and the scene waited for them. They are kept on the disk now, as a great city's are.
+  The scene loads in 7.6 to 7.7 s (three starts), 9.1 to 9.4 before the mend, 7.4 to 7.5 on develop beside it. One can move after 11.7 to 11.8 s. The first start of a new build
+  still paints them (12.0 s of scene, which is every first-time cost together).
+- **The pennant:** the host reports four times a second. The guard passes; with everything new twice, at most 5.8 degrees (limit 10).
+- **The dock** passed 3 runs of 3. The raft did not part in them; it comes and goes, so that is no mend. The driver's store was not put aside: the freeze stands as it was.
+- **Again on this build:** the Editor's tests, body, hands, places, foam, two players' hands with everything new, the frame rates, the scripted run's number: all as before.
+  Not taken again: arms, fly, the horizon set.
+- **Golden:** 23 as approved; `fog-bank` said "coarser" once (6.3 against 6.5) and passed in two more takes of the same build: the ripples' own wobble. Not approved anew.
+
+The curator's rulings, 2026-12-26: the nine golden views approved, `hz-2000-wind4` known, the freeze and the raft's parting known faults with tasks of their own.
