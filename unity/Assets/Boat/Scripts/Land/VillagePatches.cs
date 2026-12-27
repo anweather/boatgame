@@ -10,6 +10,7 @@ public class VillagePatches : MonoBehaviour
 
     public const float MassWide = 0.9f, MassHigh = 1.3f, MassLife = 1.2f;
     public const int FlamesMost = 300;
+    const int Salt = 5;
     public const float TorchReach = 0.6f, ThatchGoneAt = VillagePatchesPlan.ThatchGoneAt, ChecksCharEvery = 1f, EmitsEvery = 0.1f, WindFull = 8f;
     public const int StepsAFrame = 8, MassesAtOnce = 20, SmokesAtOnce = 50;
 
@@ -364,11 +365,11 @@ public class VillagePatches : MonoBehaviour
     void Sparks()
     {
         var flameMaterial = Village.Instance != null ? Village.Instance.FlameMaterial : null;
-        flames = Particles("Village flames", FireOption.For(flameMaterial, "ship"), FlamesMost, 0.1f);
+        flames = FireParticles.Puffs(transform, "Village flames", FireOption.For(flameMaterial, "ship"), FlamesMost, 0.1f, Salt);
         FireOption.Streams(flames.GetComponent<ParticleSystemRenderer>());
         FireOption.Masses(flames);
         var shader = Shader.Find("Boat/Smoke");
-        smoke = Particles("Village smoke", shader != null ? new Material(shader) { hideFlags = HideFlags.DontSave } : null, 600, 2.4f);
+        smoke = FireParticles.Puffs(transform, "Village smoke", shader != null ? new Material(shader) { hideFlags = HideFlags.DontSave } : null, 600, 2.4f, Salt);
         var lightGo = new GameObject("Village fire's light");
         lightGo.transform.SetParent(transform, false);
         glow = lightGo.AddComponent<Light>();
@@ -376,38 +377,6 @@ public class VillagePatches : MonoBehaviour
         glow.color = new Color(1f, 0.56f, 0.22f);
         glow.shadows = LightShadows.None;
         glow.enabled = false;
-    }
-
-    ParticleSystem Particles(string name, Material material, int most, float grows)
-    {
-        var go = new GameObject(name);
-        go.transform.SetParent(transform, false);
-        var ps = go.AddComponent<ParticleSystem>();
-        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        ps.useAutoRandomSeed = false;
-        ps.randomSeed = (uint)(name.Length * 7919 + 5);
-        var main = ps.main;
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = most;
-        main.playOnAwake = false;
-        var emission = ps.emission;
-        emission.rateOverTime = 0f;
-        var shape = ps.shape;
-        shape.enabled = false;
-        var fade = ps.colorOverLifetime;
-        fade.enabled = true;
-        var g = new Gradient();
-        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.6f, 0.6f), new GradientAlphaKey(0f, 1f) });
-        fade.color = g;
-        var grow = ps.sizeOverLifetime;
-        grow.enabled = true;
-        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, 1f), new Keyframe(1f, grows)));
-        var r = go.GetComponent<ParticleSystemRenderer>();
-        r.sharedMaterial = material;
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        ps.Play();
-        return ps;
     }
 
     void Emit()

@@ -11,20 +11,7 @@ public static class PatchParticles
 
     public static ParticleSystem Made(Transform on, string name, Material material, int most)
     {
-        var go = new GameObject(name);
-        go.transform.SetParent(on, false);
-        var ps = go.AddComponent<ParticleSystem>();
-        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        ps.useAutoRandomSeed = false;
-        ps.randomSeed = (uint)(name.Length * 7919 + 3);
-        var main = ps.main;
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = most;
-        main.playOnAwake = false;
-        var emission = ps.emission;
-        emission.rateOverTime = 0f;
-        var shape = ps.shape;
-        shape.enabled = false;
+        var ps = FireParticles.Begun(on, name, material, most, 3);
         var fade = ps.colorOverLifetime;
         fade.enabled = true;
         var g = new Gradient();
@@ -35,9 +22,6 @@ public static class PatchParticles
         var grow = ps.sizeOverLifetime;
         grow.enabled = true;
         grow.size = name.Contains("smoke") ? new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, 1.4f), new Keyframe(1f, 2.6f))) : FlameLife.Size;
-        var r = go.GetComponent<ParticleSystemRenderer>();
-        r.sharedMaterial = material;
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         ps.Play();
         return ps;
     }

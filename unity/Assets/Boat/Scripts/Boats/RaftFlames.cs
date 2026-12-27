@@ -6,6 +6,7 @@ public sealed class RaftFlames
 {
     public const float FlameWide = 0.75f, FlameHigh = 1.15f, FlameLasts = 0.9f, ColumnPuffs = 6f, ColumnSize = 2.2f, GlowLeast = 2.4f, GlowByDistance = 0.012f, GlowLasts = 0.2f, Leans = 0.05f;
     public const int FlamesMost = 400, FlamesATick = 26, SmokesATick = 8;
+    const int Salt = 11;
 
     readonly Transform root;
     readonly ParticleSystem flames, smoke, glow;
@@ -22,17 +23,17 @@ public sealed class RaftFlames
     {
         root = new GameObject("Raft fires").transform;
         root.SetParent(parent, false);
-        flames = Particles("Raft flames", FireOption.For(Village.Instance != null ? Village.Instance.FlameMaterial : null, "ship"), FlamesMost, 0.1f);
+        flames = FireParticles.Puffs(root, "Raft flames", FireOption.For(Village.Instance != null ? Village.Instance.FlameMaterial : null, "ship"), FlamesMost, 0.1f, Salt);
         FireOption.Streams(flames.GetComponent<ParticleSystemRenderer>());
         FireOption.Masses(flames);
-        smoke = Particles("Raft smoke", FireLooks.Smoke != null ? new Material(FireLooks.Smoke) { hideFlags = HideFlags.DontSave } : null, 300, 2.4f);
+        smoke = FireParticles.Puffs(root, "Raft smoke", FireLooks.Smoke != null ? new Material(FireLooks.Smoke) { hideFlags = HideFlags.DontSave } : null, 300, 2.4f, Salt);
         Material round = null;
         if (FireLooks.Flame != null)
         {
             round = new Material(FireLooks.Flame) { name = "A raft fire's glow", hideFlags = HideFlags.DontSave };
             round.SetFloat("_Round", 1f);
         }
-        glow = Particles("Raft fire's glow", round, 8, 1f);
+        glow = FireParticles.Puffs(root, "Raft fire's glow", round, 8, 1f, Salt);
         var go = new GameObject("Raft fire's light");
         go.transform.SetParent(root, false);
         light = go.AddComponent<Light>();
@@ -40,38 +41,6 @@ public sealed class RaftFlames
         light.color = new Color(1f, 0.5f, 0.18f);
         light.shadows = LightShadows.None;
         light.enabled = false;
-    }
-
-    ParticleSystem Particles(string name, Material material, int most, float grows)
-    {
-        var go = new GameObject(name);
-        go.transform.SetParent(root, false);
-        var ps = go.AddComponent<ParticleSystem>();
-        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        ps.useAutoRandomSeed = false;
-        ps.randomSeed = (uint)(name.Length * 7919 + 11);
-        var main = ps.main;
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = most;
-        main.playOnAwake = false;
-        var emission = ps.emission;
-        emission.rateOverTime = 0f;
-        var shape = ps.shape;
-        shape.enabled = false;
-        var fade = ps.colorOverLifetime;
-        fade.enabled = true;
-        var g = new Gradient();
-        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.6f, 0.6f), new GradientAlphaKey(0f, 1f) });
-        fade.color = g;
-        var grow = ps.sizeOverLifetime;
-        grow.enabled = true;
-        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, 1f), new Keyframe(1f, grows)));
-        var r = go.GetComponent<ParticleSystemRenderer>();
-        r.sharedMaterial = material;
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        ps.Play();
-        return ps;
     }
 
     public void Begin()
