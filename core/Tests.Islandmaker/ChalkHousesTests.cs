@@ -36,6 +36,7 @@ public class ChalkHousesTests
         var blocks = new CityBlocks { waitingLaid = true };
         foreach (var p in sites.city.plots) blocks.Add(p, Ground, 0f, sites.city.slip);
         blocks.Market(sites.city, Ground);
+        blocks.DressPieces();
         return (sites.city, blocks, Ground);
     });
 
@@ -47,6 +48,7 @@ public class ChalkHousesTests
         Assert.IsEmpty(plain);
         Assert.AreEqual(0, blocks.doors.triangles.Count, "a plain block's black door");
         Assert.Greater(blocks.kits.Count, 200);
+        foreach (var k in blocks.kits) Assert.IsFalse(k.recipe.near.Exists(s => s.look is ChalkCityParts.Flint or ChalkCityParts.RoofStraw), $"{k.recipe.type} still wears the plain flint or straw");
     }
 
     [Test]

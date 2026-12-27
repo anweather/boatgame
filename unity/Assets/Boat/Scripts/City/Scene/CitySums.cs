@@ -118,6 +118,7 @@ public sealed class CitySums
         Took(Farmsteads);
         Begin();
         stairs = CityStairs.Lay(plan, blocks, ground);
+        blocks.DressPieces();
         Took(Stairs);
         Begin();
         houses = CityHouses.TilesOf(blocks, KitBuildings.Grained(CityThemes.KitOf(plan.theme).id));

@@ -32,6 +32,7 @@ public static class ChalkCityDress
             Oak => CityLooks.RoughOak,
             _ => look,
         });
+        if (from.role == BuildingRole.Furniture) return r;
         r.dressed = true;
         r.tone = wall;
         var holes = new List<Hole>();

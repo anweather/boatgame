@@ -83,6 +83,7 @@ public sealed class CityStreetScene : IScene
         paving.DoorPaths(plan, blocks, Ground);
         new CityFronts().Lay(plan, blocks, Ground, sea, paving.paths);
         CityStairs.Lay(plan, blocks, Ground);
+        blocks.DressPieces();
         if (asked[1] is "far" or "sea" or "300")
         {
             var middle = plan.market;
