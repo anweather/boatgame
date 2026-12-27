@@ -55,6 +55,8 @@ public static class ConeKit
         })
     {
         braced = true,
+        dress = (r, street, house) => SevenCitiesDress.Cone.Of(r, street, house),
+        streetWall = CityLooks.BlackCourse,
         underFloor = Lava,
         waiting = new[] { "terrace house", "fern hut", "fire temple", "black-sand slip", "obsidian market", "forge", "bath house", "plume watchtower", "obsidian works", "knapper", "sulphur seller", "bakery", "pumice store", "ash field" },
     });
