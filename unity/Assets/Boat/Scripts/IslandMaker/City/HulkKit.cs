@@ -50,8 +50,10 @@ public static class HulkKit
         })
     {
         braced = true,
+        dress = (r, street, house) => SevenCitiesDress.Hulks.Of(r, street, house),
         underFloor = HulkCityHulls.Tar,
         walkway = HulkCityPieces.Span,
+        moored = HulkCityRigs.Moored,
         waiting = new[] { "middling hull", "half-sunk hull", "small hull", "flagship", "breaking yard", "great hull", "tar boiler", "smokehouse", "net loft", "drowned bell", "fish market", "chandler", "salvage seller", "rope maker" },
     });
 

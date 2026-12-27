@@ -54,6 +54,8 @@ public static class RookeryKit
     {
         earthwork = new("rookery.basalt", CityLooks.CliffBare, CityLooks.Mossed, "rookery.guano", "rookery.basalt", "rookery.basalt", CityLooks.CliffDeep, "rookery.basalt", CityLooks.CliffBare, CityLooks.CliffDeep, CityLooks.CliffDeep, "rookery.guano", "rookery.tussock"),
         braced = true,
+        dress = (r, street, house) => SevenCitiesDress.Cliff.Of(r, street, house),
+        streetWall = CityLooks.BlackCourse,
         underFloor = Basalt,
         waiting = new[] { "gallery house", "nest-ledge hut", "gannet hall", "egg market", "guano store", "rope lift house", "egg cellar", "net loft", "cave slip", "egg seller", "feather seller", "guano trader", "rock store", "sky burial ledge" },
     });

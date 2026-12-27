@@ -51,9 +51,9 @@ public sealed class CityBlocks
     public static readonly HashSet<string> FromRecipe = new() { "rib house", "kelp hut", "workshop", "rib hall", "rib bay market", "spine slip", "try-works", "baleen screen-house", "oil store", "kelp drying racks", "bone carver", "oil seller", "baleen maker", "fishmonger", "inn", "bone store", "bone garden", "fish landing", "wool hall", "windmill" };
     public bool? waitingLaid;
 
-    bool Dresses => waitingLaid ?? KitBuildings.WaitingLaid;
+    bool Whole(string city) => city != null && KitBuildings.City(city) != null && (waitingLaid ?? CommandLine.Has(KitBuildings.FlagOf(city)));
 
-    bool Drawn(string city, string kind) => kind != null && (FromRecipe.Contains(kind) || KitBuildings.Waits(city, kind) && (waitingLaid ?? CommandLine.Has(KitBuildings.FlagOf(city))));
+    bool Drawn(string city, string kind) => kind != null && (FromRecipe.Contains(kind) || KitBuildings.Waits(city, kind) && Whole(city));
 
     bool Drawn(BuildingType t) => Drawn(t.kitCity, t.kit);
 
@@ -61,7 +61,7 @@ public sealed class CityBlocks
 
     public int doorsteps, causeways;
 
-    bool Settled(BuildingType t) => t.kit != null && t.kitCity != null && KitBuildings.City(t.kitCity) is { braced: true } && (waitingLaid ?? CommandLine.Has(KitBuildings.FlagOf(t.kitCity)));
+    bool Settled(BuildingType t) => t.kit != null && t.kitCity != null && KitBuildings.City(t.kitCity) is { braced: true } && Whole(t.kitCity);
 
     public const float MarketClear = 1f, KitFloorOverStreet = 0.3f;
     public const int PlotSeedFrom = 83, MirroredFrom = 87;
@@ -80,6 +80,25 @@ public sealed class CityBlocks
 
     public KitRecipe Recipe(CityPlot p, float w, float d, Vector2 mid, out bool mirrored) => Settled(p.type) ? SeenInto(Made(p, w, d, mid, out mirrored)) : Made(p, w, d, mid, out mirrored);
 
+    public const float TideLine = 1.7f;
+    public int tideHomes, dryHomes;
+    float under;
+
+    KitRecipe Homed(CityPlot p, float w, float d, int seed)
+    {
+        var city = KitBuildings.City(p.type.kitCity);
+        if (city.ashore == null || !Whole(city.id) || p.type.role is not (BuildingRole.House or BuildingRole.PoorHouse)) return KitBuildings.Make(p.type.kitCity, p.type.kit, w, d, seed);
+        string poor = city.OfRole(BuildingRole.PoorHouse).name;
+        if (under <= TideLine)
+        {
+            tideHomes++;
+            return KitBuildings.Make(city.id, poor, Mathf.Min(w, 4.6f), Mathf.Min(d, 5.6f), seed);
+        }
+        if (p.type.kit != poor) return KitBuildings.Make(city.id, p.type.kit, w, d, seed);
+        dryHomes++;
+        return city.ashore(w, d, seed);
+    }
+
     KitRecipe Made(CityPlot p, float w, float d, Vector2 mid, out bool mirrored)
     {
         mirrored = false;
@@ -88,7 +107,7 @@ public sealed class CityBlocks
         if (!KitBlueprints.Has(p.type.kit))
         {
             mirrored = Seeded.Unit(seed, MirroredFrom) >= 0.5f;
-            return KitBuildings.Make(p.type.kitCity, p.type.kit, w, d, seed);
+            return Homed(p, w, d, seed);
         }
         if (p.form >= 0 && p.type.forms != null && p.form < p.type.forms.Length)
         {
@@ -107,6 +126,21 @@ public sealed class CityBlocks
 
     public readonly List<(Vector2 mid, Vector2 front, float wide, float deep)> kept = new();
 
+    KitRecipe MarketMade(CityPlan plan, KitCity city, KitType type, int stalls, ref float wide)
+    {
+        int seed = Mathf.FloorToInt(Seeded.Unit(PlotSeedFrom, Mathf.RoundToInt(plan.market.x * 4f), Mathf.RoundToInt(plan.market.y * 4f)) * 1e6f);
+        var recipe = KitBuildings.Make(city.id, type.name, wide, type.depth, seed);
+        while (recipe != null && StallsIn(recipe) < stalls && wide < MarketWidest)
+        {
+            wide += 1f;
+            recipe = KitBuildings.Make(city.id, type.name, wide, type.depth, seed);
+        }
+        if (recipe == null) return null;
+        if (city.braced) SeenInto(recipe);
+        if (!city.braced && Whole(city.id)) recipe = KitBuildings.Dressed(recipe, seed, seed);
+        return recipe;
+    }
+
     public void Market(CityPlan plan, System.Func<Vector2, float> ground)
     {
         marketAt = plan.market;
@@ -114,22 +148,13 @@ public sealed class CityBlocks
         if (city == null || plan.marketRadius <= 0f) return;
         var type = System.Array.Find(city.types, t => t.role == BuildingRole.Market);
         if (type == null || !Drawn(city.id, type.name)) return;
-        int seed = Mathf.FloorToInt(Seeded.Unit(PlotSeedFrom, Mathf.RoundToInt(plan.market.x * 4f), Mathf.RoundToInt(plan.market.y * 4f)) * 1e6f);
-        int stalls = 0;
-        foreach (var f in plan.furniture) if (f.kind == "stall") stalls++;
+        int stalls = plan.furniture.FindAll(f => f.kind == "stall").Count;
         float wide = type.frontage;
-        var recipe = KitBuildings.Make(city.id, type.name, wide, type.depth, seed);
-        while (recipe != null && StallsIn(recipe) < stalls && wide < MarketWidest)
-        {
-            wide += 1f;
-            recipe = KitBuildings.Make(city.id, type.name, wide, type.depth, seed);
-        }
+        var recipe = MarketMade(plan, city, type, stalls, ref wide);
         if (recipe == null) return;
-        if (Dresses) recipe = KitBuildings.Dressed(recipe, seed, seed);
-        if (city.braced) SeenInto(recipe);
         marketStalls = StallsIn(recipe);
         stallsHeld = marketStalls >= stalls;
-        var middle = CityMarketPlace.MarketPlace(plan, wide, type.depth, ground, out marketFall, out marketFallAtPlan);
+        var middle = CityMarketPlace.MarketPlace(plan, wide, type.depth, ground, out marketFall, out marketFallAtPlan, city.braced && !city.Lashed && Whole(city.id));
         marketAt = middle;
         var front = plan.quay - middle;
         front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
@@ -280,24 +305,30 @@ public sealed class CityBlocks
 
     public string FrontedSaid(CityPlan plan) => CityFronted.Said(made, plan);
 
-    KitRecipe Dressed(CityPlot p, KitRecipe r, Vector2 mid)
+    static int StreetSeed(CityPlot p, Vector2 mid)
     {
-        if (r == null || !Dresses) return r;
         var from = p.street is { way: { points: { Count: > 0 } points } } ? points[0] : new Vector3(Mathf.Floor(mid.x / 60f), 0f, Mathf.Floor(mid.y / 60f));
-        return KitBuildings.Dressed(r, Mathf.RoundToInt(from.x * 4f) * 7919 + Mathf.RoundToInt(from.z * 4f), Mathf.RoundToInt(mid.x * 4f) * 7919 + Mathf.RoundToInt(mid.y * 4f));
+        return Mathf.RoundToInt(from.x * 4f) * 7919 + Mathf.RoundToInt(from.z * 4f);
     }
 
-    static bool Stepped(Laid k) => k.recipe.dressed && !k.recipe.Walled && k.plot != null && !HoldsWater(k.plot);
+    KitRecipe Dressed(CityPlot p, KitRecipe r, Vector2 mid)
+    {
+        if (r == null || Braced(r.city) || !Whole(r.city)) return r;
+        return KitBuildings.Dressed(r, StreetSeed(p, mid), Mathf.RoundToInt(mid.x * 4f) * 7919 + Mathf.RoundToInt(mid.y * 4f));
+    }
+
+    static bool Braced(string city) => KitBuildings.City(city) is { braced: true };
+
+    static bool Stepped(Laid k) => k.recipe.dressed && !Braced(k.recipe.city) && !k.recipe.Walled && k.plot != null && !HoldsWater(k.plot);
 
     public void DressPieces()
     {
-        if (!Dresses) return;
         for (int i = 0; i < kits.Count; i++)
         {
             var k = kits[i];
-            if (k.recipe.dressed || k.recipe.role != BuildingRole.Furniture) continue;
-            int seed = Mathf.RoundToInt(k.corner.x * 4f) * 7919 + Mathf.RoundToInt(k.corner.z * 4f);
-            kits[i] = new Laid(KitBuildings.Dressed(k.recipe, seed, seed), k.corner, k.turn, k.mirrored, k.plot);
+            if (k.recipe.dressed || k.recipe.role != BuildingRole.Furniture && !Braced(k.recipe.city) || !Whole(k.recipe.city)) continue;
+            int seed = Mathf.RoundToInt(k.corner.x * 4f) * 7919 + Mathf.RoundToInt(k.corner.z * 4f), street = k.plot != null ? StreetSeed(k.plot, new Vector2(k.corner.x, k.corner.z)) : seed;
+            kits[i] = new Laid(KitBuildings.Dressed(k.recipe, street, seed), k.corner, k.turn, k.mirrored, k.plot);
         }
     }
 
@@ -401,6 +432,7 @@ public sealed class CityBlocks
         float low = float.MaxValue;
         foreach (var c in CityBlockSkin.Corners(s.mid, s.side, s.front, s.w, s.d)) low = Mathf.Min(low, ground(c));
         low = Mathf.Min(low, ground(s.mid));
+        under = low;
         bool lashed = Settled(p.type) && CityAfloat.Lashed(p.type.kitCity, low, seaLevel);
         if (Settled(p.type) && !HoldsWater(p) && !lashed) low = Mathf.Max(low, seaLevel + OverTheSea);
         if (HoldsWater(p) || low < seaLevel)
@@ -446,6 +478,8 @@ public sealed class CityBlocks
         if (!city.Lashed || !(waitingLaid ?? CommandLine.Has(KitBuildings.FlagOf(city.id)))) return;
         int before = kits.Count;
         kits.AddRange(CityAfloat.Walkways(plan, ground, sea));
+        kits.AddRange(CityAfloat.Boardings(plan, kits, ground, sea));
+        kits.AddRange(CityAfloat.Moored(plan, made, kept, ground, sea));
         walkPieces = kits.Count - before;
     }
 

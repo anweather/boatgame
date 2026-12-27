@@ -1,11 +1,77 @@
-# Seven great cities show the houses made for them (brief 494, #1785)
+# Seven great cities show the houses made for them, in their own stuff (briefs 494 and 496, #1785)
 
-**With `-city-houses-whole` (off) every building of the stilt, cap, cone, cliff, giant, hulk and salt cities is drawn from its own recipe.** Seen on the kit
-bench only (the game's own kit shader, no Unity); the code compiles as Unity compiles it. **No build has been seen or timed.** The chalk city is brief 493's and keeps
-its own switch.
+**With `-city-houses-whole` (still off) the walls and roofs of the stilt, cap, cone, cliff, giant, hulk and salt cities show what they are made of, and every door and window is closed.** Seen on the
+test bench only (the game's own kit shader, no Unity); the code compiles as Unity compiles it. **No build has been seen or timed: the frame rate and the wait for a city are for the PC to say.**
+The chalk city keeps its own switch (`-chalk-houses`).
 
-One sheet a city, before beside now: `stilt.jpg`, `caps.jpg`, `cone.jpg`, `cliff.jpg`, `giant.jpg`, `hulks.jpg`, `grid.jpg`. Taken again by `node tools/kit-bench/scenes.mjs docs/research/looks/seven-cities-houses/views.json <folder>`, then
-`python3 tools/kit-bench/cities_sheet.py`. The bench's ground is plain colours; people, stalls of the street, trees and signs are left out.
+One sheet a city, before (brief 494) beside now: a house from 5 m at noon and at night, its corner, a street, the market, the city from 300 m. Look first at `hulks.jpg`, `cliff.jpg` and `stilt.jpg`.
+
+## What a stranger sees now (496)
+
+| City | Walls and roofs | Doors and windows | The named faults |
+|---|---|---|---|
+| `caps.jpg` | pale daub over upright stalks that show where it has fallen off; cap's skin in fine rays; tuff in rough courses; shelf fungus sawn to boards | a board door or a plaited mat; panes of scraped skin | the market's lilac slab is trodden earth with a worn bank round it |
+| `cone.jpg` | black, rust or grey stone in courses, pale pumice above | board doors in pumice frames | thatch: a pitched roof where nobody walks on the roof, a skirt of it round the flat ones |
+| `cliff.jpg` | whitewash over rubble, bare stones where it wore off, black corner stones, turf on top | board doors, shutters | windows on both sides and the back of the walled houses |
+| `giant.jpg` | hides sewn edge to edge, roofs of lapped scales, laid cord | a hide or a mat hung in the door; a flap over the window | the market has a roof of scales, and stands 28 m off, clear of the raised street |
+| `stilt.jpg` | split palm bound with withies, leaf in rows, red posts | a mat in the door; a flap over the window | see below |
+| `grid.jpg` | salt blocks in courses, or salt plaster with a few flakes off | palm doors, small panes | none was named |
+| `hulks.jpg` | tarred strakes, bare planks, patched sails | board doors, panes of scraped skin | masts, stays, sails and raised sterns on the hulls; walkways 1.2 to 2.5 m wide that bend; about 1,100 empty hulls moored in the open water |
+
+- **Streets differ, houses a little:** each street has one of three tones, one house in five or so is a tone off, and a roof goes by its own age.
+- **The poor's raft huts** now lie only where the ground is within 1.7 m of the sea, whoever's plot that is (14 in Kes). The 40 poor plots farther up keep their hut, on low stilts instead of a raft. No plot moved, so
+  nobody's home did.
+- **Lit windows** shine through the panes as in the other cities. The stilt and giant houses had no window at all; each has one on a side now.
+- **Raised streets' walls** are in each city's stone.
+
+## Would one know the stuff without being told?
+
+- **Yes:** the hulks' planks and sails, the stilt city's palm and leaf, the giant's sewn hide and scales, the cliff's whitewash, the caps' tuff.
+- **Nearly:** the caps' roofs could be taken for rust, the cone's rusty streets for brick, the salt plaster for old lime.
+- **From the sea the cone is still faint.** Its thatch shows as a few bright roofs, but the mountain is far larger than the town and hides much of it.
+- **The salt houses' street walls are still blank:** its courtyard houses look inward, as the guide has it.
+- A painting repeats every 2.6 to 5 m, which one sees on the salt city's longest walls.
+
+## Weight, one whole city each
+
+"Before" is brief 494's. The bone city is the measure: 2,448,058 corners and 32 materials near.
+
+| City (seed) | corners near, before | now | middle, before | now | far, before | now | materials near, before | now |
+|---|---|---|---|---|---|---|---|---|
+| stilt, Kes (5) | 640,272 | 715,878 | 414,928 | 430,228 | 14,384 | 14,312 | 10 | 16 |
+| cap, Kath (3) | 200,472 | 256,320 | 135,568 | 160,504 | 29,516 | 29,516 | 15 | 19 |
+| cone, Niras (1) | 400,914 | 533,906 | 294,922 | 352,954 | 13,244 | 16,808 | 11 | 17 |
+| cliff, Fan (1) | 552,460 | 852,750 | 278,284 | 376,396 | 21,540 | 25,620 | 13 | 20 |
+| giant, Per (1) | 768,028 | 919,364 | 267,892 | 299,668 | 52,672 | 52,690 | 8 | 12 |
+| hulks, Magoth (1) | 1,129,984 | 1,845,540 | 1,005,752 | 1,553,376 | 76,372 | 78,772 | 8 | 12 |
+| salt, Magoth (8) | 86,348 | 106,460 | 60,596 | 68,252 | 1,394 | 1,394 | 11 | 16 |
+
+**None is over the bone city near. In the middle distance (150 to 600 m) the hulks are about twice hers** (794,026). `CityAfloat.MooredShare` and `MooredMost` say how many hulls are moored.
+No new shader and no new form of one. The new paintings are made by code. Off, none of it is made.
+
+## How it is done
+
+`CityDress` lays a city's stuff on a finished building and closes its openings (`KitHole`, which the chalk city uses too). `SevenCitiesDress` says what each city is made of. `CityDressParts` has the thatch and
+the windows for blind walls, `HulkCityRigs` the masts and the empty hulls, `TownStuffPaint` the paintings.
+
+## For whoever looks on the PC
+
+- Walk the hulks' walkways where they bend, and the boards out to the hulls' doors: five of Magoth's 196 buildings lie too far from a walkway for one.
+- Whether the courses and the whitewash shimmer from 30 to 80 m as one walks.
+- The seconds until a city stands, and frames in the hulks and the cliff city.
+- The bench's ground and streets are plain colours; people, signs and trees are left out. "Night" there still has a red sun low on some walls.
+
+## What was proved
+
+- `SevenCitiesDressTests`: no wall or roof is drawn in one even colour but for a list with reasons (glow moss, lanterns, black glass, sulphur, wax, panes, pearls, eggs, soot-dark straps); every opening
+  is closed; streets differ; off, nothing is made; each named fault stays mended.
+- All of `Tests.Kit` (213) and `Tests.Materials` (36); in `Tests.Islandmaker` the seven cities', the chalk houses', the city blocks', buildings', colours' and kit mesh classes (106); the lint ("no errors"); Unity's compilers.
+  The long city plan tests and the rest of the core set were not run.
+- `houses-counted`, fewer cities than in the table below: the first stilt and giant cities (983 and 1,225 buildings) have none of its faults but doors with no street straight before them (8 and 31), as before.
+- Pictures again: `BENCH_SWITCHES=-city-houses-whole node tools/kit-bench/scenes.mjs docs/research/looks/seven-cities-houses/views.json <folder>`, then `python3 tools/kit-bench/cities_sheet.py <before> <now> ...`. "Before" needs the commit before `CITY caps`.
+  The hulks' close views before show the sea bed: the bench drew no water there then.
+
+# The shapes (brief 494)
 
 ## What was done for all seven
 
@@ -36,54 +102,14 @@ A fault is one of: a plain box or a bare roof on posts, a foot more than 5 cm of
 or with a step of more than 40 cm on the way out of it (most of the "door over the ground": the floor stood 30 cm over the street, on top of its own sill), its own street more than 60 cm over its door, a building in its neighbour, over a street or in the sea. Apart from these, about 2 in 100 doors have no street straight before them within 20 m;
 that is the plan's, the same with plain boxes, and is left. Rope bridges of the cap city pass over 1 house in 10 by its plan; they are not counted.
 
-## Weight, one whole city each, beside the bone city's
-
-| City (seed) | kits | corners near | middle (150 m) | far, plain blocks (600 m) | materials near |
-|---|---|---|---|---|---|
-| **bone, Rik (1)** | 256 | 2,448,058 | 794,026 | 8,280 | 32 |
-| stilt, Kes (5) | 245 | 640,272 | 414,928 | 14,384 | 10 |
-| cap, Kath (3) | 184 | 200,472 | 135,568 | 29,516 | 15 |
-| cone, Niras (1) | 232 | 400,914 | 294,922 | 13,244 | 11 |
-| cliff, Fan (1) | 253 | 552,460 | 278,284 | 21,540 | 13 |
-| giant, Per (1) | 340 | 768,028 | 267,892 | 52,672 | 8 |
-| hulks, Magoth (1) | 2,885 | 1,129,984 | 1,005,752 | 76,372 | 8 |
-| salt (white grid), Magoth (8) | 27 | 86,348 | 60,596 | 1,394 | 11 |
-
-## City by city, as a stranger sees it
-
-**The stilt city** (`stilt.jpg`). Best: a hill of peaked thatch on red legs, the tide temple's roof alone on the top; nobody could take it for another place, even at 1.5 km. Worst: the walls are one flat grey-brown, and the poor's yellow huts on their log rafts lie on dry ground far up the slope, where no tide comes (the plan's).
-
-**The town in the caps** (`caps.jpg`). Best: the queen cap hall's great brown cap over everything and the market of mushrooms you walk under. Worst: the market's floor is a hard-edged lilac slab, and the walls are one flat buff, the same as before; from 1.5 km only the hall says whose city it is.
-
-**The terraced cone** (`cone.jpg`). Best: the row of black market stalls with the fire temple's white pillars behind it. Worst: the houses are near-black boxes with flat roofs, so the street still looks like a street of boxes, and from the sea the mountain swallows the town: only the white watchtowers show.
-
-**The cliff city of the birds** (`cliff.jpg`). Best: tall white houses with black corners and nest shelves, a whole white wall of them under the crag. Worst: each was drawn to stand against rock, and on flat ground they are blind white blocks from behind and the side (their open sides are closed now).
-
-**The city on the giant's back** (`giant.jpg`). Best: rows of green huts with pale curved shell roofs, all alike and all roped to the same lines, like nothing else. Worst: the market is a few bare poles with stalls and no roof, and the street's bank runs straight through it; from 1.5 km the long hall no longer stands out as its box did.
-
-**The city of lashed hulks** (`hulks.jpg`). Best: you walk on planks from ship to ship, and the market lies under the flagship's masts; before, it was bare roofs on posts in the open sea. Worst: the walkways are wide, straight and all alike and there is a lot of empty water between the hulls, so from 300 m one sees docks before ships.
-
-**The white grid of the salt pans** (`grid.jpg`). Best: white walls, white towers and pink awnings, with the stepped salt store over all of it even from 1.5 km. Worst: in the shade the white goes flat grey, and the town is spread so thin that the street has gaps of bare ground between its houses.
-
-## More than twice the bone city's
-
-- **Near and in the middle: nothing.** The hulks come closest: 1.13 million corners near, of which the walkways are 430,000; 1.01 million in the middle against 0.79.
-- **Past 600 m:** the hulks 9 times, the giant's 6 times, the caps 3.6 times and the cliff city 2.6 times hers. All are under 80,000 corners, in one draw a tile; the hulks'
-  are the walkways' pieces, one box each.
-- **Materials: nothing;** at most 15 near against her 32.
-
 ## Not known
 
 - How long a city takes to lay, and what a frame costs: neither can be measured without a build. The walkways can be stood on by their shape's own collider, but nobody has
   walked a city: walk the hulks first.
 - The hulks' street furniture (lamps, benches, signs) asks the ground where it stands, which there is the sea bed; it was so before and is not mended here.
-- The giant's market stands on the ground while a street's bank crosses it; every market is laid at its plan's place, and only the bench has shown them.
 
 ## Found on the way
 
-- **The walls are flat colour, no material to be seen,** in all seven, on the bench: left, as asked. **For brief 493, the likely cause:** since #480 the game draws a
-  wall without its paint's picture, in the look's even colour, wherever the recipe does not say where on the picture the wall lies (`KitEven.Is`, `EvenDrawn`), and none of
-  these cities' walls says it. Drawn alone on the bench (`bench.mjs draw rookery "gallery house"`), without that rule, the same wall shows its rock.
 - `ChalkHousesTests` of the branch this was cut from stood in no test list (`core/Tests.props`), so it had never run; it is listed now and passes.
 - The chalk city's market house is on neither list: with `-chalk-houses` its market is still not drawn. It stands in the new test's list of what is left, for brief 493.
 - The kit bench did not start on this branch (three things it reads had been renamed or moved); mended in `tools/kit-bench`.

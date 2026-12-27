@@ -109,13 +109,7 @@ public sealed class CityStreetScene : IScene
             at = new Vector3(middle.x, Ground(middle) + 4f, middle.y);
             (reach, groundStep) = (off + FarReach, 12f);
             seen = (new Vector3(middle.x, 0f, middle.y), plan.plots.Max(p => (p.at - middle).magnitude) + Outskirts);
-            if (asked[1] == "300")
-            {
-                whole.plain = true;
-                foreach (var k in blocks.kits)
-                    if (k.recipe.role != BuildingRole.Furniture) whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
-            }
-            else Afar(blocks);
+            Afar(blocks, asked[1] == "300");
             Water(sea);
             said = $"{plan.name}, {plan.theme.id} on {plan.materials.biome}, {plan.materials.Line()}: from {off:0} m off its market";
         }
@@ -133,13 +127,14 @@ public sealed class CityStreetScene : IScene
                 _ => door + front * 2.2f + side * 0.9f,
             };
             float floor = k.corner.y;
-            eye = new Vector3(stood.x, Mathf.Max(Ground(stood), Pathed(paving, stood)) + EyeHigh, stood.y);
+            eye = new Vector3(stood.x, Mathf.Max(Mathf.Max(Ground(stood), Pathed(paving, stood)), Ground(stood) < sea ? sea + CityPlans.Freeboard : sea) + EyeHigh, stood.y);
             var to = house[2] == "door" ? door : (door + Edge(k, front, -1f)) * 0.5f;
             if (house[2] is "front" or "far") to = door;
             at = new Vector3(to.x, floor + (house[2] == "door" ? 1f : 2.9f), to.y);
             seen = (eye, 40f);
             foreach (var each in blocks.kits)
                 if ((each.corner - eye).magnitude < Reach) whole.Add(each.recipe, each.corner, each.turn, each.mirrored);
+            if (Ground(stood) < sea) Water(sea);
             Lit(blocks, eye, asked.Contains("lit"));
             said = $"{plan.name}: a {k.recipe.type} at {door.x:0},{door.y:0}, floor {floor:0.00}, ground at its door {Ground(door + front * 0.1f):0.00}, 5 m before it {Ground(door + front * 5f):0.00}";
         }
@@ -151,8 +146,8 @@ public sealed class CityStreetScene : IScene
             at = new Vector3(to.x, Floor(street, to) + EyeHigh + 0.8f, to.y);
             seen = (eye, 90f);
             Whole(blocks);
-            Water(sea);
             Lit(blocks, eye, asked.Contains("lit"));
+            Water(sea);
             said = $"{plan.name}, {plan.theme.id} on {plan.materials.biome}, {plan.materials.Line()}: {street.name ?? "a lane"} ({street.rank}) at {from.x:0},{from.y:0}; {blocks.kits.Count} from recipes, {blocks.walls.triangles.Count / 3} triangles of plain walls";
         }
         if (KitBuildings.Grained(CityThemes.KitOf(plan.theme).id) && asked[1] is not ("far" or "sea" or "300")) KitGrain.LaidAll(whole);
@@ -212,7 +207,7 @@ public sealed class CityStreetScene : IScene
         float least = float.MaxValue;
         foreach (var k in blocks.kits)
         {
-            if (!k.recipe.type.Contains(kind) || k.recipe.doors.Count == 0 || k.plot == null) continue;
+            if (!k.recipe.type.Replace(" ", "").Contains(kind) || k.recipe.doors.Count == 0 || k.plot == null) continue;
             var door = Door(k, out var front);
             var side = new Vector2(front.y, -front.x);
             var stands = new[] { door + front * CloseBy, Edge(k, front, -1f) + (front - side).normalized * CloseBy, door + front * 2f, Edge(k, front, -1f) + (front - side).normalized * 2f };

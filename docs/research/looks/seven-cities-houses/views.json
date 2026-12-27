@@ -10,12 +10,27 @@
    "sea": "0.36,0.56,0.58,0.05,0.16,0.24,3",
    "lit": 0.4,
    "high": "0.34,0.52,0.72"
+  },
+  "night": {
+   "sun": "3,285",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.5,0.32",
+   "behind": "0.50,0.45,0.54",
+   "haze": "3500,25",
+   "sky": "0.26,0.32,0.5",
+   "side": "0.22,0.24,0.34",
+   "ground": "0.19,0.18,0.22",
+   "lamps": 14,
+   "lit": 2.3,
+   "shade": 0.5,
+   "sea": "0.14,0.26,0.32,0.03,0.08,0.16,3",
+   "high": "0.05,0.10,0.25"
   }
  },
  "views": [
   {
-   "name": "stilt-1-before",
-   "key": "city-stilt-1-s5",
+   "name": "caps-house-noon",
+   "key": "city-caps-at-caphouse-market-front-s4-whole",
    "eye": [
     0,
     0,
@@ -26,12 +41,12 @@
     0,
     1
    ],
-   "fov": 60,
+   "fov": 70,
    "light": "noon"
   },
   {
-   "name": "stilt-1-now",
-   "key": "city-stilt-1-s5-whole",
+   "name": "caps-house-night",
+   "key": "city-caps-at-caphouse-market-front-s4-whole-lit",
    "eye": [
     0,
     0,
@@ -42,12 +57,12 @@
     0,
     1
    ],
-   "fov": 60,
-   "light": "noon"
+   "fov": 70,
+   "light": "night"
   },
   {
-   "name": "stilt-market-before",
-   "key": "city-stilt-market-s5",
+   "name": "caps-corner-noon",
+   "key": "city-caps-at-caphouse-market-corner-s4-whole",
    "eye": [
     0,
     0,
@@ -58,107 +73,11 @@
     0,
     1
    ],
-   "fov": 65,
+   "fov": 70,
    "light": "noon"
   },
   {
-   "name": "stilt-market-now",
-   "key": "city-stilt-market-s5-whole",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 65,
-   "light": "noon"
-  },
-  {
-   "name": "stilt-300-before",
-   "key": "city-stilt-300-s5",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 30,
-   "light": "noon"
-  },
-  {
-   "name": "stilt-300-now",
-   "key": "city-stilt-300-s5-whole",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 30,
-   "light": "noon"
-  },
-  {
-   "name": "stilt-1500-before",
-   "key": "city-stilt-1500-s5",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 13,
-   "light": "noon"
-  },
-  {
-   "name": "stilt-1500-now",
-   "key": "city-stilt-1500-s5-whole",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 13,
-   "light": "noon"
-  },
-  {
-   "name": "caps-1-before",
-   "key": "city-caps-1-s4",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 60,
-   "light": "noon"
-  },
-  {
-   "name": "caps-1-now",
+   "name": "caps-street-noon",
    "key": "city-caps-1-s4-whole",
    "eye": [
     0,
@@ -170,27 +89,11 @@
     0,
     1
    ],
-   "fov": 60,
+   "fov": 62,
    "light": "noon"
   },
   {
-   "name": "caps-market-before",
-   "key": "city-caps-market-s4",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 65,
-   "light": "noon"
-  },
-  {
-   "name": "caps-market-now",
+   "name": "caps-market-noon",
    "key": "city-caps-market-s4-whole",
    "eye": [
     0,
@@ -202,27 +105,11 @@
     0,
     1
    ],
-   "fov": 65,
+   "fov": 62,
    "light": "noon"
   },
   {
-   "name": "caps-300-before",
-   "key": "city-caps-300-s4",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 30,
-   "light": "noon"
-  },
-  {
-   "name": "caps-300-now",
+   "name": "caps-300-noon",
    "key": "city-caps-300-s4-whole",
    "eye": [
     0,
@@ -234,12 +121,12 @@
     0,
     1
    ],
-   "fov": 30,
+   "fov": 40,
    "light": "noon"
   },
   {
-   "name": "caps-1500-before",
-   "key": "city-caps-1500-s4",
+   "name": "cone-house-noon",
+   "key": "city-cone-at-terracehouse-market-front-s4-whole",
    "eye": [
     0,
     0,
@@ -250,12 +137,12 @@
     0,
     1
    ],
-   "fov": 13,
+   "fov": 70,
    "light": "noon"
   },
   {
-   "name": "caps-1500-now",
-   "key": "city-caps-1500-s4-whole",
+   "name": "cone-house-night",
+   "key": "city-cone-at-terracehouse-market-front-s4-whole-lit",
    "eye": [
     0,
     0,
@@ -266,12 +153,12 @@
     0,
     1
    ],
-   "fov": 13,
-   "light": "noon"
+   "fov": 70,
+   "light": "night"
   },
   {
-   "name": "cone-1-before",
-   "key": "city-cone-1-s4",
+   "name": "cone-corner-noon",
+   "key": "city-cone-at-terracehouse-market-corner-s4-whole",
    "eye": [
     0,
     0,
@@ -282,11 +169,11 @@
     0,
     1
    ],
-   "fov": 60,
+   "fov": 70,
    "light": "noon"
   },
   {
-   "name": "cone-1-now",
+   "name": "cone-street-noon",
    "key": "city-cone-1-s4-whole",
    "eye": [
     0,
@@ -298,27 +185,11 @@
     0,
     1
    ],
-   "fov": 60,
+   "fov": 62,
    "light": "noon"
   },
   {
-   "name": "cone-market-before",
-   "key": "city-cone-market-s4",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 65,
-   "light": "noon"
-  },
-  {
-   "name": "cone-market-now",
+   "name": "cone-market-noon",
    "key": "city-cone-market-s4-whole",
    "eye": [
     0,
@@ -330,27 +201,11 @@
     0,
     1
    ],
-   "fov": 65,
+   "fov": 62,
    "light": "noon"
   },
   {
-   "name": "cone-300-before",
-   "key": "city-cone-300-s4",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 30,
-   "light": "noon"
-  },
-  {
-   "name": "cone-300-now",
+   "name": "cone-300-noon",
    "key": "city-cone-300-s4-whole",
    "eye": [
     0,
@@ -362,12 +217,12 @@
     0,
     1
    ],
-   "fov": 30,
+   "fov": 40,
    "light": "noon"
   },
   {
-   "name": "cone-1500-before",
-   "key": "city-cone-1500-s4",
+   "name": "cliff-house-noon",
+   "key": "city-cliff-at-galleryhouse-market-front-s9-whole",
    "eye": [
     0,
     0,
@@ -378,12 +233,12 @@
     0,
     1
    ],
-   "fov": 13,
+   "fov": 70,
    "light": "noon"
   },
   {
-   "name": "cone-1500-now",
-   "key": "city-cone-1500-s4-whole",
+   "name": "cliff-house-night",
+   "key": "city-cliff-at-galleryhouse-market-front-s9-whole-lit",
    "eye": [
     0,
     0,
@@ -394,12 +249,12 @@
     0,
     1
    ],
-   "fov": 13,
-   "light": "noon"
+   "fov": 70,
+   "light": "night"
   },
   {
-   "name": "cliff-1-before",
-   "key": "city-cliff-1-s9",
+   "name": "cliff-corner-noon",
+   "key": "city-cliff-at-galleryhouse-market-corner-s9-whole",
    "eye": [
     0,
     0,
@@ -410,11 +265,11 @@
     0,
     1
    ],
-   "fov": 60,
+   "fov": 70,
    "light": "noon"
   },
   {
-   "name": "cliff-1-now",
+   "name": "cliff-street-noon",
    "key": "city-cliff-1-s9-whole",
    "eye": [
     0,
@@ -426,27 +281,11 @@
     0,
     1
    ],
-   "fov": 60,
+   "fov": 62,
    "light": "noon"
   },
   {
-   "name": "cliff-market-before",
-   "key": "city-cliff-market-s9",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 65,
-   "light": "noon"
-  },
-  {
-   "name": "cliff-market-now",
+   "name": "cliff-market-noon",
    "key": "city-cliff-market-s9-whole",
    "eye": [
     0,
@@ -458,27 +297,11 @@
     0,
     1
    ],
-   "fov": 65,
+   "fov": 62,
    "light": "noon"
   },
   {
-   "name": "cliff-300-before",
-   "key": "city-cliff-300-s9",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 30,
-   "light": "noon"
-  },
-  {
-   "name": "cliff-300-now",
+   "name": "cliff-300-noon",
    "key": "city-cliff-300-s9-whole",
    "eye": [
     0,
@@ -490,12 +313,12 @@
     0,
     1
    ],
-   "fov": 30,
+   "fov": 40,
    "light": "noon"
   },
   {
-   "name": "cliff-1500-before",
-   "key": "city-cliff-1500-s9",
+   "name": "giant-house-noon",
+   "key": "city-giant-at-girthhouse-market-front-s1-whole",
    "eye": [
     0,
     0,
@@ -506,12 +329,12 @@
     0,
     1
    ],
-   "fov": 13,
+   "fov": 70,
    "light": "noon"
   },
   {
-   "name": "cliff-1500-now",
-   "key": "city-cliff-1500-s9-whole",
+   "name": "giant-house-night",
+   "key": "city-giant-at-girthhouse-market-front-s1-whole-lit",
    "eye": [
     0,
     0,
@@ -522,12 +345,12 @@
     0,
     1
    ],
-   "fov": 13,
-   "light": "noon"
+   "fov": 70,
+   "light": "night"
   },
   {
-   "name": "giant-1-before",
-   "key": "city-giant-1-s1",
+   "name": "giant-corner-noon",
+   "key": "city-giant-at-girthhouse-market-corner-s1-whole",
    "eye": [
     0,
     0,
@@ -538,11 +361,11 @@
     0,
     1
    ],
-   "fov": 60,
+   "fov": 70,
    "light": "noon"
   },
   {
-   "name": "giant-1-now",
+   "name": "giant-street-noon",
    "key": "city-giant-1-s1-whole",
    "eye": [
     0,
@@ -554,27 +377,11 @@
     0,
     1
    ],
-   "fov": 60,
+   "fov": 62,
    "light": "noon"
   },
   {
-   "name": "giant-market-before",
-   "key": "city-giant-market-s1",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 65,
-   "light": "noon"
-  },
-  {
-   "name": "giant-market-now",
+   "name": "giant-market-noon",
    "key": "city-giant-market-s1-whole",
    "eye": [
     0,
@@ -586,27 +393,11 @@
     0,
     1
    ],
-   "fov": 65,
+   "fov": 62,
    "light": "noon"
   },
   {
-   "name": "giant-300-before",
-   "key": "city-giant-300-s1",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 30,
-   "light": "noon"
-  },
-  {
-   "name": "giant-300-now",
+   "name": "giant-300-noon",
    "key": "city-giant-300-s1-whole",
    "eye": [
     0,
@@ -618,12 +409,12 @@
     0,
     1
    ],
-   "fov": 30,
+   "fov": 40,
    "light": "noon"
   },
   {
-   "name": "giant-1500-before",
-   "key": "city-giant-1500-s1",
+   "name": "stilt-house-noon",
+   "key": "city-stilt-at-stilthouse-market-front-s5-whole",
    "eye": [
     0,
     0,
@@ -634,12 +425,12 @@
     0,
     1
    ],
-   "fov": 13,
+   "fov": 70,
    "light": "noon"
   },
   {
-   "name": "giant-1500-now",
-   "key": "city-giant-1500-s1-whole",
+   "name": "stilt-house-night",
+   "key": "city-stilt-at-stilthouse-market-front-s5-whole-lit",
    "eye": [
     0,
     0,
@@ -650,12 +441,12 @@
     0,
     1
    ],
-   "fov": 13,
-   "light": "noon"
+   "fov": 70,
+   "light": "night"
   },
   {
-   "name": "hulks-1-before",
-   "key": "city-hulks-1-s1",
+   "name": "stilt-corner-noon",
+   "key": "city-stilt-at-stilthouse-market-corner-s5-whole",
    "eye": [
     0,
     0,
@@ -666,12 +457,12 @@
     0,
     1
    ],
-   "fov": 60,
+   "fov": 70,
    "light": "noon"
   },
   {
-   "name": "hulks-1-now",
-   "key": "city-hulks-1-s1-whole",
+   "name": "stilt-street-noon",
+   "key": "city-stilt-1-s5-whole",
    "eye": [
     0,
     0,
@@ -682,12 +473,12 @@
     0,
     1
    ],
-   "fov": 60,
+   "fov": 62,
    "light": "noon"
   },
   {
-   "name": "hulks-market-before",
-   "key": "city-hulks-market-s1",
+   "name": "stilt-market-noon",
+   "key": "city-stilt-market-s5-whole",
    "eye": [
     0,
     0,
@@ -698,12 +489,12 @@
     0,
     1
    ],
-   "fov": 65,
+   "fov": 62,
    "light": "noon"
   },
   {
-   "name": "hulks-market-now",
-   "key": "city-hulks-market-s1-whole",
+   "name": "stilt-300-noon",
+   "key": "city-stilt-300-s5-whole",
    "eye": [
     0,
     0,
@@ -714,12 +505,12 @@
     0,
     1
    ],
-   "fov": 65,
+   "fov": 40,
    "light": "noon"
   },
   {
-   "name": "hulks-300-before",
-   "key": "city-hulks-300-s1",
+   "name": "grid-house-noon",
+   "key": "city-grid-at-courtyardhouse-market-front-s9-whole",
    "eye": [
     0,
     0,
@@ -730,12 +521,12 @@
     0,
     1
    ],
-   "fov": 30,
+   "fov": 70,
    "light": "noon"
   },
   {
-   "name": "hulks-300-now",
-   "key": "city-hulks-300-s1-whole",
+   "name": "grid-house-night",
+   "key": "city-grid-at-courtyardhouse-market-front-s9-whole-lit",
    "eye": [
     0,
     0,
@@ -746,12 +537,12 @@
     0,
     1
    ],
-   "fov": 30,
-   "light": "noon"
+   "fov": 70,
+   "light": "night"
   },
   {
-   "name": "hulks-1500-before",
-   "key": "city-hulks-1500-s1",
+   "name": "grid-corner-noon",
+   "key": "city-grid-at-courtyardhouse-market-corner-s9-whole",
    "eye": [
     0,
     0,
@@ -762,43 +553,11 @@
     0,
     1
    ],
-   "fov": 13,
+   "fov": 70,
    "light": "noon"
   },
   {
-   "name": "hulks-1500-now",
-   "key": "city-hulks-1500-s1-whole",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 13,
-   "light": "noon"
-  },
-  {
-   "name": "grid-1-before",
-   "key": "city-grid-1-s9",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 60,
-   "light": "noon"
-  },
-  {
-   "name": "grid-1-now",
+   "name": "grid-street-noon",
    "key": "city-grid-1-s9-whole",
    "eye": [
     0,
@@ -810,27 +569,11 @@
     0,
     1
    ],
-   "fov": 60,
+   "fov": 62,
    "light": "noon"
   },
   {
-   "name": "grid-market-before",
-   "key": "city-grid-market-s9",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 65,
-   "light": "noon"
-  },
-  {
-   "name": "grid-market-now",
+   "name": "grid-market-noon",
    "key": "city-grid-market-s9-whole",
    "eye": [
     0,
@@ -842,27 +585,11 @@
     0,
     1
    ],
-   "fov": 65,
+   "fov": 62,
    "light": "noon"
   },
   {
-   "name": "grid-300-before",
-   "key": "city-grid-300-s9",
-   "eye": [
-    0,
-    0,
-    0
-   ],
-   "at": [
-    0,
-    0,
-    1
-   ],
-   "fov": 30,
-   "light": "noon"
-  },
-  {
-   "name": "grid-300-now",
+   "name": "grid-300-noon",
    "key": "city-grid-300-s9-whole",
    "eye": [
     0,
@@ -874,12 +601,12 @@
     0,
     1
    ],
-   "fov": 30,
+   "fov": 40,
    "light": "noon"
   },
   {
-   "name": "grid-1500-before",
-   "key": "city-grid-1500-s9",
+   "name": "hulks-house-noon",
+   "key": "city-hulks-at-middlinghull-market-front-s1-whole",
    "eye": [
     0,
     0,
@@ -890,12 +617,12 @@
     0,
     1
    ],
-   "fov": 13,
+   "fov": 70,
    "light": "noon"
   },
   {
-   "name": "grid-1500-now",
-   "key": "city-grid-1500-s9-whole",
+   "name": "hulks-house-night",
+   "key": "city-hulks-at-middlinghull-market-front-s1-whole-lit",
    "eye": [
     0,
     0,
@@ -906,7 +633,71 @@
     0,
     1
    ],
-   "fov": 13,
+   "fov": 70,
+   "light": "night"
+  },
+  {
+   "name": "hulks-corner-noon",
+   "key": "city-hulks-at-middlinghull-market-corner-s1-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "noon"
+  },
+  {
+   "name": "hulks-street-noon",
+   "key": "city-hulks-2-s1-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 62,
+   "light": "noon"
+  },
+  {
+   "name": "hulks-market-noon",
+   "key": "city-hulks-market-s1-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 62,
+   "light": "noon"
+  },
+  {
+   "name": "hulks-300-noon",
+   "key": "city-hulks-300-s1-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 40,
    "light": "noon"
   }
  ]

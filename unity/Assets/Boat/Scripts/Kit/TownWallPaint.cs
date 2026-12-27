@@ -3,17 +3,17 @@ using UnityEngine;
 // What a great city's walls and roofs look like close to, as tones about one (KitGrain lays them on a look's own colour): flint knapped square on one face and set in pale lime, each stone its own dark, its broken face catching the light and some with their white skin left on; dressed chalk, one block to each part of its picture with its joint round it; the boulders of a wall's foot; combed straw in courses down a roof; the ridge's straw held by crossed spars over a cut edge; a window's small panes in lead, each with its own share of the sky. The first two and the boulders repeat by the metre, the blocks, the ridge and the panes are fitted whole to the face they are on (GrainWay.Fitted).
 public static class TownWallPaint
 {
-    static float U(int a, int b, int salt) => 0.5f + 0.5f * KitNoise.Hash(a, b, salt);
+    internal static float U(int a, int b, int salt) => 0.5f + 0.5f * KitNoise.Hash(a, b, salt);
 
-    static float Ease(float from, float to, float x) => HullPaint.Ease(from, to, x);
+    internal static float Ease(float from, float to, float x) => HullPaint.Ease(from, to, x);
 
-    static float W(float u, float v, int around, int up, int salt) => HullPaint.Woven(u * around, v * up, around, up, salt);
+    internal static float W(float u, float v, int around, int up, int salt) => HullPaint.Woven(u * around, v * up, around, up, salt);
 
-    static Color Tone(float by, float warm = 0f) => new(by * (1f + warm), by, by * (1f - warm), 1f);
+    internal static Color Tone(float by, float warm = 0f) => new(by * (1f + warm), by, by * (1f - warm), 1f);
 
-    static int Round(int i, int n) => ((i % n) + n) % n;
+    internal static int Round(int i, int n) => ((i % n) + n) % n;
 
-    readonly struct Stone
+    internal readonly struct Stone
     {
         public readonly float edge, dx, dy;
         public readonly int a, b;
@@ -21,7 +21,7 @@ public static class TownWallPaint
         public Stone(float edge, float dx, float dy, int a, int b) => (this.edge, this.dx, this.dy, this.a, this.b) = (edge, dx, dy, a, b);
     }
 
-    static Stone StoneAt(float x, float y, int around, int up, int salt, float strays)
+    internal static Stone StoneAt(float x, float y, int around, int up, int salt, float strays)
     {
         int iy = Mathf.FloorToInt(y);
         float near = 9f, next = 9f, nx = 0f, ny = 0f;
