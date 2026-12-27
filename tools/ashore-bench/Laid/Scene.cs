@@ -275,7 +275,7 @@ public static class Scene
                     lists[l].Add(place);
                     int band = away < 30f ? 0 : away < 300f ? 1 : 2;
                     triangles[band] += stand.levels[l].shape.Tris;
-                    if (away > 1f) dots += 0.5f * AreaOf(stand.levels[l].shape) * big / size * big / size * each * each / (away * away);
+                    if (away > 1f && size > 0f) dots += 0.5f * AreaOf(stand.levels[l].shape) * big / size * big / size * each * each / (away * away);
                     string kindOf = stand.name.Split(' ')[0];
                     if (!byKind.TryGetValue(kindOf, out var sums)) byKind[kindOf] = sums = new float[3];
                     sums[band] += stand.levels[l].shape.Tris;

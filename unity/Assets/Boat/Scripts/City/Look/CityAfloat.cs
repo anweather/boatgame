@@ -19,13 +19,15 @@ public static class CityAfloat
         return at;
     }
 
-    public static List<CityBlocks.Laid> Walkways(CityPlan plan, System.Func<Vector2, float> ground, float sea)
+    public static List<CityBlocks.Laid> Walkways(CityPlan plan, System.Func<Vector2, float> ground, float sea, CityUnderfoot underfoot = null)
     {
         var laid = new List<CityBlocks.Laid>();
         var city = CityThemes.KitOf(plan.theme);
+        bool decks = CityDecks.Afloat(plan);
+        System.Func<Vector2, bool> decked = p => decks && (p - plan.market).magnitude < plan.marketRadius + CityDecks.Beyond - 1f;
         foreach (var street in plan.streets)
         {
-            if (street.kind == CityStreetKind.Walkway) Run(laid, city, street.way.points, street.way.halfWidth * 2f, ground, sea);
+            if (street.kind == CityStreetKind.Walkway || decks && street.kind == CityStreetKind.Main) Run(laid, city, street.way.points, street.way.halfWidth * 2f, ground, sea, decked, underfoot);
         }
         return laid;
     }
@@ -58,14 +60,16 @@ public static class CityAfloat
         return paced;
     }
 
-    static void Run(List<CityBlocks.Laid> laid, KitCity city, List<Vector3> line, float wide, System.Func<Vector2, float> ground, float sea)
+    static void Run(List<CityBlocks.Laid> laid, KitCity city, List<Vector3> line, float wide, System.Func<Vector2, float> ground, float sea, System.Func<Vector2, bool> decked, CityUnderfoot underfoot)
     {
         var paced = Paced(line, WalkPiece);
         for (int k = 1; k < paced.Count; k++)
         {
             float narrow = Mathf.Min(wide, Mathf.Lerp(WalkNarrow, WalkWide, Own(paced[(k - 1) / 2 * 2].at, 1)));
             Vector3 from = Swayed(paced, k - 1), to = Swayed(paced, k), mid = (from + to) * 0.5f;
-            if ((to - from).magnitude > WalkLeast * 0.5f && ground(new Vector2(mid.x, mid.z)) <= sea - LashedUnder) laid.Add(Piece(city, from, to, narrow, sea, 0f));
+            if ((to - from).magnitude <= WalkLeast * 0.5f || ground(new Vector2(mid.x, mid.z)) > sea - LashedUnder || decked(new Vector2(mid.x, mid.z))) continue;
+            laid.Add(Piece(city, from, to, narrow, sea, 0f));
+            underfoot?.Add(new Vector2(from.x, from.z), new Vector2(to.x, to.z), narrow * 0.5f, mid.y);
         }
     }
 

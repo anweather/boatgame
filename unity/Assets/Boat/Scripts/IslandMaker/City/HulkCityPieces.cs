@@ -14,7 +14,7 @@ public static class HulkCityPieces
 
     public static KitRecipe Span(float frontage, float depth, float high)
     {
-        const float thick = 0.08f, plank = 1.5f, float_ = 0.55f;
+        const float thick = 0.08f, plank = 0.5f, float_ = 0.55f;
         var r = KitRecipe.Made(HulkKit.Id, "boardwalk", frontage, depth);
         int planks = Mathf.Max(1, Mathf.RoundToInt(frontage / plank));
         float each = frontage / planks;

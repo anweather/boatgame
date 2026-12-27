@@ -136,7 +136,6 @@ public static class Program
         HomeFall.On = args.Contains("--home-fall");
         CutLeaves.On = args.Contains("--cut-leaves");
         TroddenLook.Shown = args.Contains("--trodden");
-        CityFloors.On = (view.city == "lived" || view.city == "paved") && !args.Contains("--ribbons");
         UnderfootLook.On = args.Contains("--underfoot");
         if (CutLeaves.On)
         {

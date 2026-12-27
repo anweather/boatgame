@@ -6,10 +6,10 @@ public sealed class StreetSteps
 {
     public const string Name = "street steps";
     public const float Riser = 0.16f, TallestRiser = 0.24f, LeastTread = 0.2f, Stretch = 3f, Shortest = 1.2f, Thick = 0.34f, Over = 0.04f, SlabWide = 1.3f, Inside = 0.06f, Under = 0.02f, Solid = 0.5f, Hangs = 0.12f, RampMost = 14f, RampTurns = 0.9995f, RampLaps = 0.15f;
-    public const int PaintedEvery = 3;
     public const int SeedFrom = 492;
 
     public int steps, flights;
+    bool worn;
     public float metres, steepest;
     public readonly List<(Vector3 centre, Vector3 size, Quaternion turn)> ramps = new();
 
@@ -19,8 +19,11 @@ public sealed class StreetSteps
         if (plan.theme.afloat) return laid;
         var city = CityThemes.KitOf(plan.theme);
         var upkeep = new StreetUpkeep(plan);
+        var looks = city?.earthwork ?? EarthworkLooks.Plain;
+        laid.worn = CityFloors.Earthen(plan);
+        if (laid.worn) looks = looks.Lipless();
         foreach (var s in plan.streets)
-            if (s.level && s.way.points.Count > 1 && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway) laid.Along(s, blocks, city?.id, city?.earthwork ?? EarthworkLooks.Plain, upkeep);
+            if (s.level && s.way.points.Count > 1 && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway) laid.Along(s, blocks, city?.id, looks, upkeep);
         return laid;
     }
 
@@ -116,7 +119,7 @@ public sealed class StreetSteps
             int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(a.x * 4f), Mathf.RoundToInt(a.y * 4f)) * 1e6f);
             var side = new Vector2(up.y, -up.x);
             var corner = a - side * (wide * 0.5f);
-            blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, run, rise, count, wear, seed), new Vector3(corner.x, line[k - 1].y + CityPaving.Above, corner.y), CityBlocks.Facing(-up), false));
+            blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, run, rise, count, wear, seed), new Vector3(corner.x, line[k - 1].y + (worn ? -StreetBeds.DrawnUnder : CityPaving.Above), corner.y), CityBlocks.Facing(-up), false));
             blocks.held[blocks.kits.Count - 1] = Underfoot(wide, run, rise, count);
             steps += count;
         }
@@ -143,7 +146,7 @@ public sealed class StreetSteps
             {
                 int salt = 49300 + k * 17 + j * 3;
                 float to = j == slabs - 1 ? wide : wide * (j + 1 + (Seeded.Unit(seed, salt) - 0.5f) * 0.5f) / slabs, y = top - (1f - wear.upkeep) * 0.05f * Seeded.Unit(seed, salt + 1), end = to - (j == slabs - 1 ? 0f : 0.015f);
-                string look = Seeded.Unit(seed, salt + 2) < wear.Green * 0.4f ? looks.mossed : Seeded.Unit(seed, salt + 2) > 0.75f ? looks.stone : looks.coping;
+                string look = !looks.lipless && Seeded.Unit(seed, salt + 2) < wear.Green * 0.4f ? looks.mossed : Seeded.Unit(seed, salt + 2) > 0.75f ? looks.lipless ? looks.old : looks.stone : looks.coping;
                 var g = Skin(look, GrownShown.Whole);
                 EarthworkFace.Quad(g, new Vector3(x, y - Thick, front), new Vector3(x, y, front), new Vector3(end, y, front), new Vector3(end, y - Thick, front));
                 EarthworkFace.Quad(g, new Vector3(x, y, front), new Vector3(x, y, back), new Vector3(end, y, back), new Vector3(end, y, front));
@@ -151,9 +154,7 @@ public sealed class StreetSteps
                 if (j == slabs - 1) EarthworkFace.Quad(g, new Vector3(end, y - Thick, front), new Vector3(end, y, front), new Vector3(end, y, back), new Vector3(end, y - Thick, back));
                 x = to;
             }
-            if (k % PaintedEvery != 0) continue;
-            int next = Mathf.Min(count, k + PaintedEvery);
-            float high = up * next + Over, low = up * k + Over, deep = tread * next;
+            float high = up * (k + 1) + Over, low = up * k + Over, deep = tread * (k + 1);
             EarthworkFace.Quad(Skin(looks.old, GrownShown.Plain), new Vector3(0f, low - 0.05f, front), new Vector3(0f, high, front), new Vector3(wide, high, front), new Vector3(wide, low - 0.05f, front));
             EarthworkFace.Quad(Skin(looks.coping, GrownShown.Plain), new Vector3(0f, high, front), new Vector3(0f, high, deep), new Vector3(wide, high, deep), new Vector3(wide, high, front));
         }

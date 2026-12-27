@@ -51,6 +51,8 @@ public static class StiltKit
         })
     {
         braced = true,
+        floors = new KitFloors(CityFloor.Worn, CityFloor.Worn, CityFloor.Boards, 3.2f),
+        earthwork = new(Black, Pale, GreyPole, null, Black, Pale, CityLooks.Opening, CityLooks.CliffBare, CityLooks.CliffWorn, CityLooks.CliffDeep, CityLooks.CliffDeep, null, CityLooks.CliffTurf) { boarded = Mangrove },
         ashore = LowHut,
         dress = (r, street, house) => SevenCitiesDress.Stilt.Of(r, street, house),
         streetWall = CityLooks.BlackCourse,

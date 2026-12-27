@@ -51,6 +51,7 @@ public sealed class EarthworksLaid
         upkeep = new StreetUpkeep(plan);
         var city = CityThemes.KitOf(plan.theme);
         (kit, looks) = (city?.id, city?.earthwork ?? EarthworkLooks.Plain);
+        if (CityFloors.Earthen(plan)) looks = looks.Lipless();
     }
 
     public static EarthworksLaid Lay(CityPlan plan, CityBlocks blocks, IReadOnlyList<EarthRun> runs, System.Func<Vector2, float> ground)

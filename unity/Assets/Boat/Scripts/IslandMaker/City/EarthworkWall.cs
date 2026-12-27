@@ -23,8 +23,47 @@ public static class EarthworkWall
         return Mathf.Lerp(along[k], along[k + 1], t - k);
     }
 
+    public const float PostEvery = 1.5f, PostThick = 0.24f, BoardHigh = 0.27f, BoardThick = 0.07f, PostOver = 0.22f, RailHigh = 0.95f;
+
+    static KitRecipe Boarded(string kit, EarthworkLooks looks, float length, IReadOnlyList<float> drops, float climbs, bool parapet, EarthworkWear wear, int seed)
+    {
+        var r = new KitRecipe(kit, Name, BuildingRole.Street, true, length, WallThick, seed) { Bones = BoneForm.Plain };
+        r.Begin(KitPart.Wall, looks.stone);
+        var climbing = Quaternion.Euler(0f, 0f, Mathf.Atan(climbs) * Mathf.Rad2Deg);
+        float deepest = Under, slant = length * Mathf.Sqrt(1f + climbs * climbs);
+        foreach (float d in drops) deepest = Mathf.Max(deepest, d + Under);
+        r.block.Add(new KitSolid(SolidShape.Box, looks.old, -1, new Vector3(length * 0.5f, climbs * length * 0.5f - deepest * 0.5f, 0.2f), new Vector3(slant, deepest, 0.2f), climbing, 0, 0f, BoneForm.Plain));
+        r.Plain(SolidShape.Box, looks.stone, new Vector3(length * 0.5f, climbs * length * 0.5f - deepest * 0.5f, 0.16f), new Vector3(slant, deepest, 0.12f), climbing);
+        r.Plain(SolidShape.Box, looks.coping, new Vector3(length * 0.5f, climbs * length * 0.5f + 0.03f, 0.16f), new Vector3(slant, 0.08f, 0.36f), climbing);
+        r.Fine();
+        for (int c = 0; c * BoardHigh < deepest; c++)
+        {
+            float y = -(c + 0.5f) * BoardHigh, split = length * Mathf.Lerp(0.3f, 0.7f, U(seed, 300 + c));
+            foreach (var (from, to) in new[] { (0f, split), (split, length) })
+            {
+                float mid = (from + to) * 0.5f;
+                int salt = 400 + c * 7 + (from > 0f ? 3 : 0);
+                if (-y - BoardHigh * 0.5f > At(drops, mid, length) + Under) continue;
+                string look = U(seed, salt) < wear.Green * 0.4f ? looks.mossed : U(seed, salt + 1) < 0.25f + 0.4f * wear.age ? looks.old : looks.stone;
+                r.Add(SolidShape.Box, look, new Vector3(mid, climbs * mid + y, 0.16f + 0.02f * U(seed, salt + 2)), new Vector3((to - from) * slant / length - 0.012f, BoardHigh - 0.014f, BoardThick), climbing);
+            }
+        }
+        int posts = Mathf.Max(1, Mathf.RoundToInt(length / PostEvery));
+        for (int k = 0; k < posts; k++)
+        {
+            float x = length * (k + 0.5f) / posts, over = parapet ? RailHigh : PostOver * (0.5f + U(seed, 500 + k)), drop = At(drops, x, length) + Under;
+            r.Add(SolidShape.Round, looks.boarded, new Vector3(x, climbs * x + (over - drop) * 0.5f, 0f), new Vector3(PostThick, drop + over, PostThick), Quaternion.Euler(2.5f * (U(seed, 520 + k) - 0.2f), 0f, 3f * (U(seed, 540 + k) - 0.5f)));
+        }
+        r.Add(SolidShape.Box, looks.coping, new Vector3(length * 0.5f, climbs * length * 0.5f + 0.02f, 0.2f), new Vector3(slant, 0.06f, 0.24f), climbing);
+        if (parapet) r.Add(SolidShape.Round, looks.boarded, new Vector3(length * 0.5f, climbs * length * 0.5f + RailHigh - 0.08f, 0f), new Vector3(0.1f, slant + 0.1f, 0.1f), climbing * Quaternion.Euler(0f, 0f, 90f));
+        r.FineTo();
+        r.Shut("posts and boards holding the ground behind them: walked along, not entered");
+        return r;
+    }
+
     public static KitRecipe Make(string kit, EarthworkLooks looks, float length, IReadOnlyList<float> drops, float climbs, float ground, bool parapet, EarthworkWear wear, int seed, Vector2 ends = default)
     {
+        if (looks.boarded != null) return Boarded(kit, looks, length, drops, climbs, parapet, wear, seed);
         var r = new KitRecipe(kit, Name, BuildingRole.Street, true, length, WallThick, seed) { Bones = BoneForm.Plain };
         r.Begin(KitPart.Wall, looks.stone);
         float lowest = 0f, highest = Mathf.Max(0f, climbs * length);

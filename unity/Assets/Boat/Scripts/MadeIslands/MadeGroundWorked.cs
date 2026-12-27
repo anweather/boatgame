@@ -63,11 +63,11 @@ public sealed partial class MadeGround : IWorkedLand
     public const int Halves = 2, Metres = 3, Every = 2;
     public const float Departs = 0.06f;
 
-    bool Streeted(Vector2 p) => CityFloors.On && shape.beds.StreetNear(p, cell * 1.5f);
+    bool Streeted(Vector2 p) => shape.beds.byTheMetre && shape.beds.StreetNear(p, cell * 1.5f);
 
     bool StreetIn(int i, int j)
     {
-        if (!CityFloors.On) return false;
+        if (!shape.beds.byTheMetre) return false;
         var low = new Vector2(i, j) * cell - Vector2.one * reach;
         if (!shape.beds.StreetNear(low + Vector2.one * (cell * 0.5f), cell * 0.75f)) return false;
         float a = Finely(low), b = Finely(low + new Vector2(cell, 0f)), c = Finely(low + new Vector2(0f, cell)), d = Finely(low + new Vector2(cell, cell));

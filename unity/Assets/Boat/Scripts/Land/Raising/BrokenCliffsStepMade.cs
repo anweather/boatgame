@@ -121,6 +121,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         var print = WorkKept.Print("broken rock", plan);
         print.Add(island.worldSeed);
         print.Add(island.n);
+        print.Add(plan.cityGround != null ? 1 : 0);
         g.print = print.Said();
         RockWorked worked = null;
         CliffsAsked asked = null;

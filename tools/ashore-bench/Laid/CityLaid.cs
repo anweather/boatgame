@@ -38,8 +38,10 @@ public sealed class CityLaid
         foreach (var e in plan.waterfront) today.DoorQuay(e, ground);
         today.Open(plan, ground);
         foreach (var p in plan.plots) blocks.Add(p, ground, sea, plan.slip);
-        blocks.Walkways(plan, ground, sea);
+        var underfoot = new CityUnderfoot(ground);
         blocks.Market(plan, ground);
+        blocks.Walkways(plan, ground, sea, underfoot);
+        Console.WriteLine(CityDecks.Lay(plan, blocks, underfoot, ground, sea).Said());
         today.MarketFloor(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep, ground);
         today.DoorPaths(plan, blocks.Doors(undressed: true), ground);
         today.DoorPaths(plan, blocks, ground);
@@ -48,9 +50,10 @@ public sealed class CityLaid
         Console.WriteLine(works.Said());
         var steps = StreetSteps.Lay(plan, blocks);
         Console.WriteLine(string.Format(Inv, "steps: {0} in {1} flights, {2:0} m, the steepest {3:0.00}", steps.steps, steps.flights, steps.metres, steps.steepest));
+        Console.WriteLine(CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea).Said() + "; " + today.leftOut + " paths from doors left out for standing too high");
         if (view.city == "lived")
         {
-            squares = SquaresLaid.Lay(plan, blocks, ground);
+            squares = SquaresLaid.Lay(plan, blocks, p => CityDecks.Stands(plan, underfoot, p));
             Console.WriteLine(squares.Said() + "; " + squares.Uncovers(today) + " triangles of bare earth taken up");
         }
         var fronts = new CityFronts();
@@ -58,14 +61,14 @@ public sealed class CityLaid
         CityStairs.Lay(plan, blocks, ground);
         blocks.DressPieces();
         var furniture = new CityFurniture { squares = squares };
-        furniture.Lay(plan, ground, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
+        furniture.Lay(plan, underfoot.At, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
         double laid = clock.Elapsed.TotalSeconds;
         bool lived = view.city == "lived", pave = lived && PavedStreets.PavingOf(plan) != null || view.city == "paved";
         if (PavedStreets.PavingOf(plan) != null) paved = new PavedStreets(plan, ground, buildings, today.paths);
         else if (pave) throw new Exception($"{plan.name} has no paving of its own: --city today");
         if (paved == null) Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s", plan.name, today.streets, today.metres, laid));
         else Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s; paved in {4:0.0} s: {5} pieces, {6} kerbs, {7:0} m, a map of {8} by {9}, {10} triangles; forsaken {11}; today's {12} triangles", plan.name, today.streets, today.metres, laid, clock.Elapsed.TotalSeconds - laid, paved.pieces, paved.kerbs, paved.kerbMetres, paved.laid.wide, paved.laid.deep, paved.Triangles, string.Join(" ", paved.upkeep.forsaken), today.skins.Where(k => k.Key is not (CityPaving.Surface.Wall or CityPaving.Surface.Bare or CityPaving.Surface.Green)).Sum(k => k.Value.triangles.Count / 3)));
-        if (view.city == "map") Map(Path.Combine(folder, "city.txt"));
+        if (view.city == "map" || Environment.GetEnvironmentVariable("BENCH_CITY_MAP") != null) Map(Path.Combine(folder, "city.txt"));
         of.eyes = e =>
         {
             var (from, to) = Eye(e, of.own.Of);
@@ -230,7 +233,7 @@ public sealed class CityLaid
     {
         string word = name.StartsWith("kit-") ? "kit" : name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
         int n = word.Length < name.Length && word != "kit" && !name.Contains(':') ? int.Parse(name.Substring(word.Length), Inv) : 0;
-        (Vector3, Vector3) Stood(Vector2 p, Vector2 to, float up = 1.65f, float down = 0.75f) => (new Vector3(p.x, Mathf.Max(ground(p), plan.streets.Where(o => o.level && o.way.Nearest(p, out _) < o.way.halfWidth).Select(o => o.way.points.OrderBy(q => (new Vector2(q.x, q.z) - p).sqrMagnitude).First().y).DefaultIfEmpty(-99f).Max()) + up, p.y), new Vector3(to.x, ground(to) + down, to.y));
+        (Vector3, Vector3) Stood(Vector2 p, Vector2 to, float up = 1.65f, float down = 0.75f) => (new Vector3(p.x, Mathf.Max(Mathf.Max(ground(p), plan.theme.afloat ? 1.2f : -99f), plan.streets.Where(o => (o.level || plan.theme.afloat) && o.way.Nearest(p, out _) < o.way.halfWidth).Select(o => o.way.points.OrderBy(q => (new Vector2(q.x, q.z) - p).sqrMagnitude).First().y).DefaultIfEmpty(-99f).Max()) + up, p.y), new Vector3(to.x, Mathf.Max(ground(to), plan.theme.afloat ? 1.2f : -99f) + down, to.y));
         (Vector3, Vector3) Along(IEnumerable<CityStreet> of, float share = 0.3f)
         {
             var s = of.ElementAt(n);
@@ -285,7 +288,7 @@ public sealed class CityLaid
             case "quay": return Stood(plan.quay - plan.seaward * 14f, plan.quay - plan.seaward * 40f);
             case "roof":
                 var at = plan.market + (plan.market - plan.quay).normalized * (plan.marketRadius + 8f);
-                return (new Vector3(at.x, ground(at) + 13f, at.y), new Vector3(plan.market.x, ground(plan.market), plan.market.y));
+                return (new Vector3(at.x, Mathf.Max(0f, ground(at)) + (plan.theme.afloat ? 17f : 13f), at.y), new Vector3(plan.market.x, Mathf.Max(0f, ground(plan.market)), plan.market.y));
             case "kit":
                 var home = plan.plots.Where(h => h.type.kit == name.Split('-', 2)[1].Replace('_', ' ')).OrderBy(h => (h.at - plan.market).magnitude).First();
                 Vector2 front = home.Building + home.front * (home.BuildingDepth * 0.5f), nook = front + home.Side * (home.BuildingWidth * 0.5f), off = nook + (home.front * 1.6f + home.Side).normalized * 9f;
@@ -311,6 +314,7 @@ public sealed class CityLaid
         using var into = new StreamWriter(file);
         foreach (var s in plan.streets) into.WriteLine($"street\t{s.name}\t{s.rank}\t{s.kind}\t{s.main}\t{s.level}\t{s.way.halfWidth}\t{string.Join(" ", s.way.points.Select(p => string.Format(Inv, "{0:0.0},{1:0.0},{2:0.0}", p.x, p.y, p.z)))}");
         foreach (var a in plan.areas) into.WriteLine($"area\t{a.kind}\t{a.at.x:0.0},{a.at.y:0.0}\t{a.radius}\t{a.width}\t{a.depth}\t{a.top}");
+        foreach (var k in blocks.kits) into.WriteLine(string.Format(Inv, "kit\t{0}\t{1:0.0},{2:0.0},{3:0.0}\t{4:0}\t{5:0.0} x {6:0.0}\t{7}", k.recipe.type, k.corner.x, k.corner.y, k.corner.z, Mathf.Atan2((k.turn * Vector3.forward).x, (k.turn * Vector3.forward).z) * Mathf.Rad2Deg, k.recipe.frontage, k.recipe.depth, k.plot?.street?.name));
         foreach (var b in blocks.made) into.WriteLine($"made\t{b.mid.x:0.0},{b.mid.y:0.0}\t{b.wide}\t{b.deep}");
     }
 }

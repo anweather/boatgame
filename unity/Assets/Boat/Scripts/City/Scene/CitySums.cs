@@ -16,6 +16,9 @@ public sealed class CitySums
     public CityFronts fronts;
     public EarthworksLaid earthworks;
     public StreetSteps steps;
+    public CityBoardwalks.Laid boardwalks;
+    public CityUnderfoot underfoot;
+    public CityDecks.Laid decks;
     public IslandShape shape;
     public Hinterland hinterland;
     public CityFarmsteads.Said farmsteads = new();
@@ -109,7 +112,9 @@ public sealed class CitySums
         Took(Plots);
         Begin();
         blocks.Market(plan, ground);
-        blocks.Walkways(plan, ground, sea);
+        underfoot = new CityUnderfoot(ground);
+        blocks.Walkways(plan, ground, sea, underfoot);
+        decks = CityDecks.Lay(plan, blocks, underfoot, ground, sea);
         paving.MarketFloor(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep, ground);
         Took(Market);
         Begin();
@@ -120,12 +125,13 @@ public sealed class CitySums
         if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) Pave();
         earthworks = EarthworksLaid.Lay(plan, blocks, shape != null ? shape.beds.runs : System.Array.Empty<EarthRun>(), ground);
         steps = StreetSteps.Lay(plan, blocks);
+        boardwalks = CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea);
         steps.Ramps(plan, ground);
         Took(Earthworks);
         Begin();
         if (CommandLine.Has(SquaresLaid.Flag))
         {
-            squares = SquaresLaid.Lay(plan, blocks, ground);
+            squares = SquaresLaid.Lay(plan, blocks, p => CityDecks.Stands(plan, underfoot, p));
             squares.Uncovers(paving);
             Took(Lived);
             Begin();
@@ -152,13 +158,13 @@ public sealed class CitySums
         houses = CityHouses.TilesOf(blocks, KitBuildings.Grained(CityThemes.KitOf(plan.theme).id));
         Took(Tiles);
         Begin();
-        signs = CityHouses.SignSpots(plan, ground);
+        signs = CityHouses.SignSpots(plan, underfoot.At);
         signsMoved = CityHouses.SignsMoved;
         signsLeftOut = CityHouses.SignsLeftOut;
         Took(Signs);
         Begin();
         furniture = new CityFurniture { squares = squares };
-        furniture.Lay(plan, ground, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
+        furniture.Lay(plan, underfoot.At, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
         Took(Furniture);
         Begin();
         cobbling.Wait();

@@ -14,6 +14,7 @@ public sealed class StreetBedLaying
     {
         shape.beds.Clear();
         shape.beds.HoldSlip(plan.slip);
+        shape.beds.byTheMetre = CityFloors.Earthen(plan);
         foreach (var s in plan.streets) s.level = false;
         if (plan.theme.afloat) return;
         var bedded = plan.streets.FindAll(s => Beds(plan, s));

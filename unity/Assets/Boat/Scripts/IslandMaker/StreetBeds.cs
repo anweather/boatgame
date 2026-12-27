@@ -16,6 +16,7 @@ public sealed partial class StreetBeds
     readonly List<LevelGround> levels = new();
     readonly Dictionary<long, List<LevelGround>> levelCells = new();
     internal readonly List<(CityThing thing, Vector2 at)> thingsAt = new();
+    public bool byTheMetre;
     internal float line = float.NegativeInfinity;
     readonly Dictionary<long, List<(StreetBed bed, int segment)>> cells = new();
     readonly List<StairBed> stairs = new();

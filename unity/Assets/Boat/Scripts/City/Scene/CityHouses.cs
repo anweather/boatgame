@@ -280,6 +280,11 @@ public static class CityHouses
                 SignsLeftOut++;
                 continue;
             }
+            if (ground(at) < 0f && CityDecks.Afloat(plan))
+            {
+                SignsLeftOut++;
+                continue;
+            }
             spots.Add(new SignAt(street.name, at, along, ground(at)));
         }
         return spots;

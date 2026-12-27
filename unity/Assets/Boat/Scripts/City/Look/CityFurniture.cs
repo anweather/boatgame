@@ -140,6 +140,11 @@ public sealed class CityFurniture
             if (!Spotted(ref p, plan, ways, kept)) continue;
             float y = p.kind == "bollard" && OnTheQuay(plan, p.at) ? Mathf.Max(ground(p.at), deck) : ground(p.at);
             if (p.kind == "bollard" && !BollardServes(y)) continue;
+            if (y < sea && CityDecks.Afloat(plan))
+            {
+                underSea++;
+                continue;
+            }
             var mesh = Shaped(p, y, city, FootingOf(plan.theme.id));
             if (mesh == null) continue;
             Into(mesh, TileOf(p.at, SmallLevels.ClassOf(SizeOf(mesh))));

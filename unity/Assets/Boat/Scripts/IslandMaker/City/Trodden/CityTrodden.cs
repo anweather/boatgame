@@ -33,8 +33,8 @@ public static class CityTrodden
             }
         }
         foreach (var a in plan.areas)
-            if (a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a)) && CityFloors.Of(plan, a) == CityFloor.Worn) Place(site, a.at, a.radius * PlaceShare, CityFloors.Wear(upkeep.Square(a, a.at).upkeep));
-        if (plan.marketRadius > 0f && ground(plan.market) > 0f) Place(site, plan.market, plan.marketRadius, 1f);
+            if (a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a)) && ground(a.at) > 0f && CityFloors.Of(plan, a) == CityFloor.Worn) Place(site, a.at, a.radius * PlaceShare, CityFloors.Wear(upkeep.Square(a, a.at).upkeep));
+        if (plan.marketRadius > 0f && ground(plan.market) > 0f) Market(site, plan, ground);
         foreach (var p in plan.plots)
         {
             if (!CityClear.Drawn(p) || p.street == null) continue;
@@ -46,6 +46,35 @@ public static class CityTrodden
             if (off > 0.5f && off < DoorLongest) site.ways.Add(new TroddenWay(new[] { door, door + front * off }, DoorHalf, DoorWear, false, true));
         }
         return site;
+    }
+
+    public const float MarketWear = 0.72f, LaneHalf = 1.7f, MouthWithin = 12f, WorkEvery = 95f, HeapEvery = 5.2f;
+    static readonly TroddenWork[] Works = { TroddenWork.Straw, TroddenWork.Shells, TroddenWork.Fish, TroddenWork.Straw, TroddenWork.Strewn, TroddenWork.Wash };
+
+    static void Market(TroddenSite site, CityPlan plan, System.Func<Vector2, float> ground)
+    {
+        float round = plan.marketRadius;
+        Place(site, plan.market, round, MarketWear);
+        var mouths = new List<Vector2>();
+        foreach (var s in plan.streets)
+            foreach (var end in new[] { s.way.points[0], s.way.points[^1] })
+            {
+                var p = new Vector2(end.x, end.z);
+                if (Mathf.Abs((p - plan.market).magnitude - round) < MouthWithin && !mouths.Exists(m => (m - p).magnitude < 5f)) mouths.Add(p);
+            }
+        for (int k = 0; k < mouths.Count; k++)
+        {
+            var across = plan.market + (plan.market - mouths[k]).normalized * (round * 0.55f);
+            Vector2 bend = plan.market + new Vector2(mouths[k].y - plan.market.y, plan.market.x - mouths[k].x).normalized * (round * 0.22f * (k % 2 == 0 ? 1f : -1f));
+            site.ways.Add(new TroddenWay(Wandered(new[] { mouths[k], bend, across }, 0f, 0.6f, site.seed + k), LaneHalf, 1f, false, true));
+        }
+        int works = Mathf.RoundToInt(Mathf.PI * round * round / WorkEvery);
+        for (int k = 0; k < works; k++)
+        {
+            float a = k * 2.39996f + Seeded.Unit(site.seed, k, 1), off = round * 0.92f * Mathf.Sqrt((k + 0.5f) / works);
+            var at = plan.market + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * off;
+            if (ground(at) > 0.2f) site.Mark(Works[k % Works.Length], at, new Vector2(Mathf.Cos(a * 1.7f), Mathf.Sin(a * 1.7f)), 0.5f + 0.9f * Seeded.Unit(site.seed, k, 2), 0.4f + HeapEvery * 0.25f * Seeded.Unit(site.seed, k, 3));
+        }
     }
 
     static void Place(TroddenSite site, Vector2 at, float radius, float wear) => site.ways.Add(new TroddenWay(new[] { at - new Vector2(0.05f, 0f), at + new Vector2(0.05f, 0f) }, radius, wear, false, true));

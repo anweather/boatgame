@@ -4,6 +4,25 @@ using UnityEngine;
 // What a great city's streets and places are floored with (#1790, brief 503), picked in one place from the city's kind, a street's rank, how high over the sea it lies and how it is kept: Worn is no thing at all but the island's own ground, trodden bare by the map the villages have (CityTrodden); Boards a walk of planks level from post to post (City/Look/CityBoardwalks); Decks the hulks' rafts and hatch covers; Stones the bone city's cobbles; Flags the material library's paving. A village may ask it the same question by its kind.
 public enum CityFloor { Worn, Boards, Decks, Stones, Flags }
 
+public sealed class KitFloors
+{
+    public const float Dry = 100f;
+    public readonly CityFloor street, lane, low;
+    public readonly float lowUnder;
+
+    public KitFloors(CityFloor street, CityFloor lane, CityFloor low = CityFloor.Worn, float lowUnder = float.NegativeInfinity)
+    {
+        this.street = street;
+        this.lane = lane;
+        this.low = low;
+        this.lowUnder = lowUnder;
+    }
+
+    public static readonly KitFloors Earth = new(CityFloor.Worn, CityFloor.Worn);
+
+    public CityFloor Of(bool isLane, float overTheSea) => overTheSea < lowUnder ? low : isLane ? lane : street;
+}
+
 public readonly struct FloorRun
 {
     public readonly CityFloor floor;
@@ -19,24 +38,23 @@ public readonly struct FloorRun
 public static class CityFloors
 {
     public const string Flag = "-paved-streets";
-    public const float BoardsUnder = 3.2f, ShortestRun = 10f, KeptWear = 1f, LeftWear = 0.62f;
+    public const float ShortestRun = 10f, KeptWear = 1f, LeftWear = 0.62f;
 
-    public static bool On = CommandLine.Has(Flag);
+    public static bool On => CommandLine.Has(Flag);
 
     public static bool Earthen(CityPlan plan) => On && plan?.theme != null && CityThemes.KitOf(plan.theme) is { paving: null };
 
-    public static CityFloor Of(string city, bool main, bool lane, float overTheSea) => city switch
+    public static CityFloor Of(CityPlan plan, CityStreet s, float overTheSea)
     {
-        "chalk" => CityFloor.Flags,
-        "bone" => lane ? CityFloor.Worn : CityFloor.Stones,
-        "stilt" => overTheSea < BoardsUnder ? CityFloor.Boards : CityFloor.Worn,
-        "hulks" => overTheSea < 0f ? CityFloor.Decks : CityFloor.Worn,
-        _ => CityFloor.Worn,
-    };
+        var kit = CityThemes.KitOf(plan.theme);
+        return kit?.paving != null ? CityFloor.Flags : (kit?.floors ?? KitFloors.Earth).Of(StreetUpkeep.Lane(s), overTheSea);
+    }
 
-    public static CityFloor Of(CityPlan plan, CityStreet s, float overTheSea) => Of(CityThemes.KitOf(plan.theme)?.id, s.main || s.kind == CityStreetKind.Main, StreetUpkeep.Lane(s), overTheSea);
-
-    public static CityFloor Of(CityPlan plan, CityArea a) => Of(CityThemes.KitOf(plan.theme)?.id, true, a.kind == CityJoins.LaneJoint, Mathf.Max(a.top, BoardsUnder));
+    public static CityFloor Of(CityPlan plan, CityArea a)
+    {
+        var kit = CityThemes.KitOf(plan.theme);
+        return kit?.paving != null ? CityFloor.Flags : (kit?.floors ?? KitFloors.Earth).Of(a.kind == CityJoins.LaneJoint, a.radius > 0f && a.top > float.MinValue ? Mathf.Max(a.top, KitFloors.Dry) : KitFloors.Dry);
+    }
 
     public static float Wear(float upkeep) => Mathf.Lerp(LeftWear, KeptWear, upkeep);
 

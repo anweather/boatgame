@@ -278,6 +278,8 @@ public sealed class CityPaving
     public const float PathWide = 1.1f, PathLongest = 14f, PathFrom = 0.6f, PathStep = 0.5f, PathIn = 0.3f;
     public readonly List<(Vector2 from, Vector2 to)> paths = new();
     public float pathMetres;
+    public const float StandsMost = 0.7f;
+    public int leftOut;
 
     public void DoorPaths(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> ground)
     {
@@ -288,6 +290,11 @@ public sealed class CityPaving
             paths.Add((door, door + front * length));
             pathMetres += length;
             var way = CityDoorSteps.Way(door, front, floor, length, ground);
+            if (worn != null && CityDoorSteps.Stands(way, door, front, ground) > StandsMost)
+            {
+                leftOut++;
+                continue;
+            }
             if (worn == null || way.Exists(p => p.Step)) CityDoorSteps.Lay(Of(Surface.Path), way, door, front, ground);
             var laid = blocks.kits[kit];
             var solid = CityDoorSteps.Solid(way, door, front, laid.corner, laid.turn);

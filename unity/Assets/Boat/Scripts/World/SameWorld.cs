@@ -71,6 +71,7 @@ public static class SameWorld
         new("the-third-note", "the third note of the city under the sea"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
+        new("paved-streets", "the ground of the great cities' streets"),
         new("aboard", "a start aboard the raft"),
         new("no-cities", "no great cities"),
         new("no-cliffs", "no cliffs"),
