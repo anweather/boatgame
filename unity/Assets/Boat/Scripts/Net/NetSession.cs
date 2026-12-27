@@ -27,10 +27,6 @@ using UnityEngine;
 //   -net-version <v>   this machine says it is version v when it joins or hosts (B336: a join on another version is refused, and one with other switches that make the world: SameWorld)
 public class NetSession : MonoBehaviour, IPlayTogether
 {
-    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
-
-    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
-
     public const ushort Port = 7777;
     public const int MaxPlayers = 4;
 
@@ -45,13 +41,10 @@ public class NetSession : MonoBehaviour, IPlayTogether
     ISession session;
     string joiningTo, refused;
     bool wasJoined;
-    string reportFile;
     string injectWav;
     public const float PennantsEvery = 0.25f;
 
     public float ReportsEvery { get; set; } = 1f;
-    float nextReport;
-    double reportedHalf = double.NaN;
     int statusAboard = -1;
     bool statusCoded;
     string statusMade;
@@ -94,7 +87,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
 
     void Start()
     {
-        reportFile = GivenAfter("-net-report");
+        if (GivenAfter("-net-report") is { } reportFile) gameObject.AddComponent<NetReportWhenDrawn>().file = reportFile;
         injectWav = GivenAfter("-net-voice-inject");
         foreach (var run in Runs) if (CommandLine.Has(run.Key.flag)) run.Value(gameObject);
         if (CommandLine.Has("-host-local")) Host();
@@ -354,12 +347,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
             statusCoded = session != null;
             if (session == null && hereAddress == null) hereAddress = LanAddress() ?? "";
             Status = statusMade = session == null ? HostingHere(statusAboard) : NetWords.HostingOnline(session.Code, statusAboard);
-        }
-        if (reportFile != null && (GameClock.RealSeconds >= nextReport || GameClock.Multiplier > 1f && Math.Floor(GameClock.Now * 2.0) != reportedHalf))
-        {
-            nextReport = GameClock.RealSeconds + ReportsEvery;
-            reportedHalf = Math.Floor(GameClock.Now * 2.0);
-            NetReport.Write(reportFile, Net, theSky, theSea);
         }
     }
 }

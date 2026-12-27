@@ -43,7 +43,7 @@ GameObjects, one player hosting.
   clear of R03).
 - `NetSession`: host or join, by address or by a Relay join code; the debug
   panel's buttons, and command-line flags for tests.
-- `NetReport`: the line a second each machine writes of what it sees (`-net-report`), a method a part of it, which
+- `NetReport`: the line a second each machine writes of what it sees (`-net-report`, written by `NetReportWhenDrawn` after every other `LateUpdate`), a method a part of it, which
   `tools/lib/reports.mjs` reads: change the two together.
 - **A slow joiner is waited for** (B505, `JoinWait.cs`, plain, `core/Tests.Net/JoinWaitTests.cs`): `NetSession.Prepare`
   sets the approval's wait (`ClientConnectionBufferTimeout`, 90 s; the scene's 10 s dropped a joiner growing the home
@@ -134,9 +134,14 @@ once exited 0), as does an exception of ours in either copy's log (`reports.even
 own (T73, never the player's), and takes the graphics lock. `stopGames`
 stops only this clone's build, by its path, never another clone's.
 
-- `--raft-log` (B386): each copy also writes the raft's place at every network tick, with its frame, the shared clock and
+- `--raft-log` (B386, #1772): each copy also writes the raft's place in every frame with a network tick, as drawn and as she
+  stood before that frame moved her, with the frame, how long it took, the shared clock and
   how long since the host was heard (`Runs/NetRaftLog`, `-net-raft-log <file>`, off unless asked), into `host-raft.txt`
-  and `client-raft.txt`.
+  and `client-raft.txt`; `reports.raftDrawn` prints the most the two were apart by each.
+- **A place is read once its frame is drawn** (#1772): a boat run elsewhere is moved after `Update` (Netcode's
+  `PreLateUpdate`), a player in `NetSailor.LateUpdate`. Read in `Update` beside `GameClock.Now` it is the last frame's place with this
+  frame's clock: after a stop of 1 s the raft under sail read 4 m off, though drawn within 0.1 m. A new row that sets a place
+  beside the clock is written in a late `LateUpdate`; the report is (`NetReportWhenDrawn`), and says how long its frame took (`took=`).
 - `make/net.mjs <folder> 60`: the everyday check: two players and a rudder at 35
   degrees.
 - `build` (90): the two build the raft together by script
