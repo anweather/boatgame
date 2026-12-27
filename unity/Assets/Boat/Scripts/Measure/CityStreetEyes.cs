@@ -69,6 +69,8 @@ public static class CityStreetEyes
         Vector2 inland = (p.market - p.quay).normalized, within = inland * (shore.radius - 2f), over = inland * (shore.radius + 16f);
         places.Add(new Place("shore-to-the-sea", shore.at + within, shore.at - inland * shore.radius));
         places.Add(new Place("shore-to-the-city", shore.at - within, shore.at + inland * shore.radius));
+        places.Add(new Place("hill-from-the-shore", shore.at + inland * (shore.radius * 0.35f), shore.at + inland * (shore.radius + 60f), Up, 4f));
+        places.Add(new Place("hill-from-the-shore-aside", shore.at + new Vector2(inland.y, -inland.x) * (shore.radius * 0.5f), shore.at + inland * (shore.radius + 60f), 3f, 4f));
         places.Add(new Place("shore-from-above", shore.at - over, shore.at, ShoreUp, 0f));
         places.Add(new Place("shore-from-the-side", shore.at + new Vector2(inland.y, -inland.x) * (shore.radius + 16f), shore.at, ShoreUp, 0f));
         places.Add(new Place("roof", p.market + (p.market - p.quay).normalized * (p.marketRadius + 8f), p.market, RoofUp, 0f));
