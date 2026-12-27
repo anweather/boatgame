@@ -51,7 +51,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Climate/WarmthTests.cs" Project="climate" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Climate/SlowSunTests.cs" Project="climate" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Climate/ShortNightsTests.cs" Project="climate" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/FireHeatTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Fire/FireHeatTests.cs" Project="fire" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Climate/IceMeltTests.cs" Project="climate" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Climate/IceStackTests.cs" Project="climate" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/PlayerHarmTests.cs" Project="world" />

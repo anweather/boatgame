@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="look;world;landplan;far;sky;air;materials" />
+    <BoatModule Include="fire" Why="far's FarSights.cs uses SmokeOrder.cs" />
     <BoatModule Include="climate" Why="landplan's HomePlanted.cs uses PrevailingWind.cs" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />

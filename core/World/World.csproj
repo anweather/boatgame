@@ -50,7 +50,7 @@
     <Compile Include="$(Game)World/ClimbLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/GameDay.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Climate/Warmth.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/FireHeat.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Fire/FireHeat.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Climate/IceMelt.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Climate/IceBody.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Climate/IceBay.cs" Link="Game/%(Filename)%(Extension)" />
@@ -84,7 +84,7 @@
     <Compile Include="$(Game)World/RuinKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/OldSong.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FireSong.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/FirstFire.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Fire/FirstFire.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SungHere.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/TownHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChanceMoment.cs" Link="Game/%(Filename)%(Extension)" />
@@ -140,7 +140,7 @@
     <Compile Include="$(Game)Far/FarSkyline.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarWoods.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarSights.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/SmokeOrder.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Fire/SmokeOrder.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarSightRules.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarGrown.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/IWorldShape.cs" Link="Game/%(Filename)%(Extension)" />
@@ -586,7 +586,7 @@
     <Compile Include="$(Game)World/CutPieces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/HomeFall.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/AfterTheRain.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/HearthFlames.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Fire/HearthFlames.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/EveningLight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/DarkNights.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/MoonStart.cs" Link="Game/%(Filename)%(Extension)" />

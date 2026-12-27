@@ -168,7 +168,7 @@ it is, shows it and says what is not proved.
 
 ## The fire in its pot (#1744, behind `-fire-in-a-pot` with `-everybody-aboard`, off; compiled, never seen in Unity)
 
-- **The rules:** `Land/EmberPot` (what embers do), `Land/TwoSticks`, `World/FirstFire` (a fire that takes its time), `PotAboard` (whose hands; `PotTold` is what is told of it and the words). It lives in
+- **The rules:** `Land/EmberPot` (what embers do), `Land/TwoSticks`, `Fire/FirstFire` (a fire that takes its time), `PotAboard` (whose hands; `PotTold` is what is told of it and the words). It lives in
   `PeopleCarried.pot`, null without the switch, and goes with its text (`;pot:`), so the save and a friend have it. `fire` is -1 while a player has it: ask `PeopleCarried.Bears`, never `fire ==`.
 - **In play:** `PotInPlay` sees the crew (both arms held out are the hands round it; how near the eyes and how still, on her deck), draws the pot, its light and the words. Seconds of the embers are the player's
   own (`PotSeen.seconds`), not the hurried world's.

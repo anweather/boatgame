@@ -11,6 +11,7 @@ citykind 100.0
 citykindfaces 100.0
 climate 100.0
 far 52.0
+fire 47.1
 games 100.0
 goals 100.0
 ice 63.0
@@ -37,4 +38,4 @@ sound 57.0
 strike 100.0
 talk 100.0
 valleychem 56.8
-world 70.0
+world 71.4

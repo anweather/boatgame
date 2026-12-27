@@ -5,7 +5,7 @@
 # is still to go there. A new row or a
 # higher limit is the curator's. Where a thing goes instead: docs/work/reviews/base-2026-12-27.md.
 
-base world World/ lines 7981 users 3
+base world World/ lines 7500 users 3
 world AboardKept.cs waits:faces the text of the people carried over the sea, for the save and friends
 world AfloatHeard.cs waits:crossing when an empty canoe and a floating cask knock and roll
 world AfterTheRain.cs waits:land the switch for an island running with water after rain
@@ -39,14 +39,9 @@ world EveningLight.cs waits:light the evening's light on the land, its sums
 world Every.cs every live thing of a kind, without a search of the scene
 world FacesNear.cs waits:faces where people's faces are near this eye
 world Finds.cs waits:landplan what one finds where a view pointed
-world FireHeat.cs waits:fire a fire's colour and brightness from its heat
 world FireLights.cs waits:light the fires' and lamps' slots in the ground's shaders
-world FireLooks.cs waits:fire the flame's and smoke's shaders, handed in by the land
-world FireOption.cs waits:fire the game's one fire: its cards, sizes and pace
 world FireSong.cs waits:goals one evening's singing at the fire, second by second
 world FirstDayWaits.cs waits:sky the first day's sun waiting for the crew
-world FirstFire.cs waits:fire a fire that takes its time to catch
-world FlameLife.cs waits:fire a flame's birth, height and end
 world FolkManners.cs waits:people how people meet somebody in their way
 world FrameShare.cs the one budget a frame that all who bring things in share
 world FrameTurn.cs waits:frame a share of a frame for work cut in parts
@@ -64,7 +59,6 @@ world GroundShade.cs waits:light the ground's occlusion switched on
 world HandedOver.cs waits:frame how much one step may hand to the card
 world HeardFrom.cs waits:faces where a sound with a worked-out loudness is heard from
 world HeardHere.cs waits:faces small things' sounds asked for by name
-world HearthFlames.cs waits:fire a hearth's flames as one sum of the moment
 world HeldGlow.cs waits:chances the mast's glow as one held sign
 world HomeFall.cs waits:landplan the switch for home's new waterfall
 world HostRules.cs waits:faces what the host decides for all
@@ -122,7 +116,6 @@ world ShoresKept.cs waits:faces the text of the shores told of
 world Sleepers.cs waits:faces where people lie asleep near this eye
 world SmallLevels.cs waits:frame the small things' drawing distances
 world SmallStandIns.cs waits:frame small things kept to those distances
-world SmokeOrder.cs waits:fire where near smoke hands over to far
 world SolidFolk.cs waits:people people solid to the player on foot
 world SongKept.cs waits:faces the text of what a crew knows of the song
 world Sounds.cs waits:faces a sound asked for by name

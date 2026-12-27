@@ -7,6 +7,7 @@
     <Compile Include="../Tests/SideBySide.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="boatplan" />
     <BoatModule Include="ship;world;landplan;far;sky;sea;look;land;boats;air" />
+    <BoatModule Include="fire" Why="far's FarSights.cs uses SmokeOrder.cs" />
     <BoatModule Include="climate" Why="boats's IceAboard.cs uses IceStack.cs" />
     <BoatModule Include="patches" />
     <BoatModule Include="player" Why="the test file ShipInAStormTests.cs uses QuickRun.cs" />

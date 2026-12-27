@@ -11,6 +11,7 @@ citykindfaces 100.0
 climate 63.3
 crossing 79.0
 far 74.1
+fire 100.0
 games 83.2
 goals 49.6
 ice 79.7
@@ -41,4 +42,4 @@ strike 14.2
 talk 42.0
 trade 47.5
 valleychem 6.1
-world 86.7
+world 86.2

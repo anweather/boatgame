@@ -11,6 +11,7 @@
     <Compile Include="../../unity/Assets/Boat/Scripts/Sea/WashTongues.cs" Link="Game/WashTongues.cs" />
     <BoatModule Include="boatplan" Why="the test file WhirlpoolTests.cs uses BoatWeight.cs" />
     <BoatModule Include="sea;world;far;sky;air" />
+    <BoatModule Include="fire" Why="far's FarSights.cs uses SmokeOrder.cs" />
     <BoatModule Include="climate" Why="sky's AfternoonStorms.cs uses Warmth.cs" />
     <BoatModule Include="landplan" Why="the islands' plan, which the tests read and which fills the faces as the game loads (PlanFacesFilled, R40)" />
     <BoatModule Include="look" Why="far's IslandFar.cs uses PalmGroves.cs" />

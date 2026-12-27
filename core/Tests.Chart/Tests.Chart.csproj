@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="chart;world" />
+    <BoatModule Include="fire" Why="islandmaker's HomeParts.cs uses HearthFlames.cs" />
     <BoatModule Include="climate" Why="landplan's HomePlanted.cs uses PrevailingWind.cs" />
     <BoatModule Include="landplan" />
     <BoatModule Include="goals" />

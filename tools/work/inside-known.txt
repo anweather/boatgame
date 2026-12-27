@@ -7,8 +7,9 @@
 # A number may only fall: the lint fails a module over its line. node tools/work/inside.mjs --write lowers them, and never raises
 # one; the curator raises one by hand when a branch cut before this rule is merged.
 #                files methods statics unnamed  unused
-world                0       4     157       0       2
+world                0       4     152       0       2
 climate              0       0       2       0       0
+fire                 0       0       5       0       0
 strike               0       1       0       0       1
 paths                0       3       2       0       0
 landplan             7     106      33       5       7

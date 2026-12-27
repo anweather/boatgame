@@ -53,9 +53,6 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   A size given on the command line (`SizeGiven`, the tools') and `-detail` (the benchmark's) are not kept;
   `-settings-window <w> <h>` is kept as the menu would keep it (a test). `Settings.Keys` names every key it keeps, for a
   test that must leave PlayerPrefs as it found them.
-- **The fire's shared sums:** `FireHeat` (X36, X41: a heat 0..1 as a colour and a brightness; `Light` the linear light a
-  glow is judged on), `FlameLife` (X34: a flame born whole and only shrinking as it rises), `FireOption` (the
-  game's one fire, X40's B, the baked flipbook; the others and `-fire` went with R39), `FireLights` (X32: the slots of `FireLight.hlsl`), `FireLooks`.
 - **The ground's shade (`GroundShade`, X46):** on by default, the occlusion radius 0.8 m; `-no-ground-shade` leaves it
   off to measure it.
 - **A mesh's main-memory copy (`MeshCopies`, X50, experiment #1278):** `LetGo(root, kept)` lets go (`Mesh.UploadMeshData(true)`) of every mesh on a `MeshFilter` under the root that no `MeshCollider` under it uses, none in `kept` and none marked `Rewritten` (a mesh a script writes again, as the city's window panes); a let-go mesh can be drawn and its counts read, but not its vertices, nor be baked for a collider or combined. Called when an island is raised (`Islands.Later`, its steps' `Solids` kept) and when a great city is laid (`CityScene.Done`, `CopiesLetGo`).

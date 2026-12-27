@@ -92,6 +92,7 @@ Scripts/World/SaveFolder.cs       shared
 Scripts/Save/                    shared
 Scripts/Sound/                   shared
 Scripts/World/                   shared
+Scripts/Fire/                    shared
 Scripts/Climate/                 shared
 Scripts/World/SmallLevels.cs     middle
 Scripts/World/SmallStandIns.cs   middle

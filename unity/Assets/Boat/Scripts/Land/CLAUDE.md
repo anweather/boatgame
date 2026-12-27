@@ -41,7 +41,7 @@
 
 ## How fire looks (X31)
 
-The game's fire is B, the baked flipbook (X38 and after, below; `World/FireOption`), and since X39 the only one: the
+The game's fire is B, the baked flipbook (X38 and after, below; `Fire/FireOption`), and since X39 the only one: the
 village's hearths and its burning buildings (`VillagePatches`, a few big masses on the ship's sheet, as the ship's fire)
 moved onto it, and X31's noise-torn tongues (`_FireMode` 0, `FlameLocal`) taken out of `Shaders/Flame.shader`; what this
 section says of the tongues is their history. Every fire's flames are particles drawn by `Shaders/Flame.shader`, soft
@@ -91,7 +91,7 @@ the fire spared along the wind (`GroundCells.Wind`, `_ValleyCellsWind`), its emb
 `tools/views/near/x33-fire-films.txt`.
 
 Round four (X34, the user on the bonfire at 3 m by night: "the fire tongue on the top left"). No flame floats off whole:
-every fire's flame particle is born whole and rooted and only shrinks and fades as it rises (`World/FlameLife`: its
+every fire's flame particle is born whole and rooted and only shrinks and fades as it rises (`Fire/FlameLife`: its
 size over life from whole to nothing, its alpha gone by four fifths of its life; the village's fire and hearths, the
 torches, the ship's patches and the valley's meadow all take it), and a flame fading with age is eaten from its root
 up (`Flame.shader`: the root's fade rises with `fading`), so an old one is its torn tip alone, never a closed teardrop.
@@ -109,7 +109,7 @@ distance: sorting big overlapping puffs by distance swapped them from frame to f
 brightness. The smokehouse's smoke is the same, fewer puffs. Views and films: `tools/views/near/b128-smoke-views.txt`.
 
 Brightness first (X36, the study `docs/design/studies/fire-rendering.md`, step 1). A flame's colour is its heat as a
-hot body glows (`World/FireHeat`: a heat of 0 to 1 is 1000 to 4000 K, climbing slowly, coloured by the blackbody's
+hot body glows (`Fire/FireHeat`: a heat of 0 to 1 is 1000 to 4000 K, climbing slowly, coloured by the blackbody's
 colour; recoloured in X41 so its brightness opens fast from a dim edge to 1.25 at the core, giving a deep red where the
 flame first shows, a bright orange body and a cream core a little past white in red and green, never lemon yellow), read by
 `Flame.shader` from a ramp texture every shader sees (`_FireRamp`, `FireLooks.Ramp`, handed in before the first scene);
@@ -990,6 +990,6 @@ the game in a crew starts with the same switch. `Land.shader`'s `_WaysWorn` (0 b
   `RunningSandStepMade.StandsOn`: rocks, driftwood, the cay's logs, huts), the look `Shaders/RunningSand.hlsl` in `Land.shader`'s pass under its own word `SAND_RUNS`, turned on by
   `LooksCompiled.Sand` only while a gust passes 7 m/s and the detail is not low. Its numbers `SandFrom`, `SandWhole` and `SandWraps` are the rule's (`RunningSandTests`). Blown sand smooths
   footprints over (`FootprintBook.blown`, `SandPatch`'s Wash) and is heard (`Sound/SandHeard`). Films: `tools/sea-bench/README.md`, `--sand`.
-- **Soft flames** (#1709, `-soft-flames`, on in `-all-new`): the huts' hearths, not the gathering fire, drawn by `VillageSoftFires.cs` from `World/HearthFlames.cs`, one sum of the second for the cards and their light; the particles' renderers are then off. A fire's look of one's own is `FireOption.CopyOf`: `new Material(...)` loses the baked pictures, which are no property of `Flame.shader`, and the fire is an orange rectangle. Its smoke is lit by the hearth alone (`_Glow`), not by the sky over the hut.
+- **Soft flames** (#1709, `-soft-flames`, on in `-all-new`): the huts' hearths, not the gathering fire, drawn by `VillageSoftFires.cs` from `Fire/HearthFlames.cs`, one sum of the second for the cards and their light; the particles' renderers are then off. A fire's look of one's own is `FireOption.CopyOf`: `new Material(...)` loses the baked pictures, which are no property of `Flame.shader`, and the fire is an orange rectangle. Its smoke is lit by the hearth alone (`_Glow`), not by the sky over the hut.
 - **The ground near the eye** (#1709, `-ground-underfoot`, on in `-all-new`): `Look/Shaders/Underfoot.hlsl` (one set of sums: a height, and from it the stuff, the normal, the shade, the edges; nothing past 42 m) under the word `GROUND_UNDERFOOT` in `Land.shader`, `Grass.shader` and the towns' `TestGround.shader`; what each kind's floor is made of is `Look/UnderfootFloor.cs`, eight numbers and four colours, no map. The loose things (`Look/UnderfootBits.cs`, laid by the seed round the eye) are raised by `Raising/UnderfootStep`. Low detail has none of it. A new kind of island needs a line in `UnderfootFloor.Of`.
   The land takes it a cell at a time from a material (`LAND_UNDERFOOT`, `UnderfootStep`, `Look/UnderfootCells.cs`), but for the bed and the low bare sand (`Look/UnderfootBare.cs`); a new mesh of ground says so by `UnderfootStep.Ground`, a copy of the land's material by `UnderfootStep.Lie`.
