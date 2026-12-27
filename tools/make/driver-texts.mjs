@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The shaders' texts for the Mac's driver put in a build (unity/docs/first-met.md): starts the fresh build with -take-texts, which makes every recorded form ready and writes down what Unity then hands to the driver, puts that beside the recording in the build, and signs the build again. A text is as this build made it, so another build's is of no use, and a build with none makes nothing ready ahead. island-files.mjs runs it on the Mac.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -28,7 +28,7 @@ export async function shipTexts(build, { run = runGame, sign = (app) => execFile
     const kept = keptSaid(existsSync(log) ? readFileSync(log, 'utf8') : '');
     if (code !== 0 || !kept || !existsSync(made)) throw new Error(`the game ended with ${code} and ${kept ? 'its file is not there' : 'said nothing of the texts'}`);
     if (!kept.functions) throw new Error('texts were heard but none of their functions: the driver says them another way now (DriverFunction.Told)');
-    renameSync(made, packIn(build));
+    copyFileSync(made, packIn(build));
     sign(path.join(build, 'Boat.app'));
     return { ...kept, bytes: statSync(packIn(build)).size };
   } finally { rmSync(work, { recursive: true, force: true }); }

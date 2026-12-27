@@ -10,7 +10,7 @@ using UnityEngine.Experimental.Rendering;
 public sealed class WarmAhead : MonoBehaviour
 {
     public const string Flag = "-warm-ahead", Folder = "FirstMet";
-    const int MostAtOnce = 4, InTheDark = 24;
+    const int MostAtOnce = 4;
     const float TakesFor = 15f;
 
     sealed class Chapter
@@ -129,7 +129,7 @@ public sealed class WarmAhead : MonoBehaviour
         var chapter = chapters.Peek();
         if (!DriverTextsFed.Now.Ready(chapter.name)) return;
         darkBatch = Dark;
-        batch = darkBatch ? InTheDark : pace.Next(WarmPace.FrameMs, InStates ? Mathf.Clamp(JobsUtility.JobWorkerCount / 4, 1, MostAtOnce) : MostAtOnce);
+        batch = darkBatch ? chapter.all - chapter.asked : pace.Next(WarmPace.FrameMs, InStates ? Mathf.Clamp(JobsUtility.JobWorkerCount / 4, 1, MostAtOnce) : MostAtOnce);
         if (batch > 0) Make(chapter);
     }
 

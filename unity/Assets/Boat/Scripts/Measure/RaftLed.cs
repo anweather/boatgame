@@ -5,7 +5,7 @@ using UnityEngine;
 // The crew's raft led along a way instead of sailed (HomeTried), so that a trip is the same to the metre each time it is made: its place is the world's clock's alone, whatever the wind, the waves or a frame that stood still did to it. A scripted player's lines for such a trip: under <weather> holds it (WeathersNamed; own: the world's again), raft <x> <z> <yaw> puts the player aboard there and sits them down, led <x> <z> <metres a second> leads the raft there.
 public sealed class RaftLed
 {
-    const float Turns = 0.6f;
+    const float Turns = 0.6f, BegunWithin = 60f;
 
     readonly Boat boat;
 
@@ -38,7 +38,13 @@ public sealed class RaftLed
 
     static IEnumerator OnTheRaft(Vector3 at, float yaw, string line, System.Action<string> say)
     {
-        while (!Castaway.Instance.CanSkip) yield return null;
+        double until = GameClock.RealSeconds + BegunWithin;
+        while (!Castaway.Instance.CanSkip && GameClock.RealSeconds < until) yield return null;
+        if (!Castaway.Instance.CanSkip)
+        {
+            say("NOT aboard, the game is not begun: " + line);
+            yield break;
+        }
         CitiesInWorld.Jump(Castaway.Instance, null, at, Quaternion.Euler(0f, yaw, 0f), true);
         yield return GameClock.WaitReal(3f);
         yield return PassageCrew.Sit();

@@ -31,7 +31,7 @@ const whole = (folder, ...marks) => { const s = said(folder); return [/: done/, 
 const stories = {
   dock: { asks: tried('first-dock'), ends: quits, played: (log, folder) => whole(folder, /go d:0,-1\.2/), minutes: 10 },
   home: { asks: tried('home-ten'), ends: quits, played: (log, folder) => whole(folder, /under rain: .*rain 0\.[1-9]/, /under own/), minutes: 20 },
-  trip: { asks: (folder) => ['-made-islands', '-aboard', ...tried('first-trip')(folder)], ends: quits, played: (log, folder) => whole(folder, /led -1200 2800 4 at hour/), minutes: 30 },
+  trip: { asks: (folder) => ['-made-islands', ...tried('first-trip')(folder)], ends: quits, played: (log, folder) => whole(folder, /led -1200 2800 4 at hour/), minutes: 30 },
   city: {
     asks: (folder) => ['-made-islands', '-aboard', '-sail-in', city, '-sail-in-measure', folder],
     ends: quits,
