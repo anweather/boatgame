@@ -51,6 +51,9 @@ public static class StiltKit
         })
     {
         braced = true,
+        ashore = LowHut,
+        dress = (r, street, house) => SevenCitiesDress.Stilt.Of(r, street, house),
+        streetWall = CityLooks.BlackCourse,
         underFloor = Mud,
         waiting = new[] { "stilt house", "raft hut", "tide temple", "water market", "canoe yards", "smokehouse", "bark tannery", "honey store", "crab seller", "tanner", "honey seller", "burial island", "stilt store", "spoke bell" },
     });
@@ -166,12 +169,29 @@ public static class StiltKit
         r.Block(SolidShape.Prism, Nipa, new Vector3(x0, deck + 2.4f, z0 + 1.4f), new Vector3(x0 + w, deck + 4f, z0 + d - 1.4f), 90f);
     }
 
-    static void RaftHut(KitRecipe r)
+    static void RaftHut(KitRecipe r) => Hut(r, true);
+
+    const float LowStilts = 0.75f;
+
+    static KitRecipe LowHut(float frontage, float depth, int seed)
+    {
+        var r = new KitRecipe(Id, "raft hut", BuildingRole.PoorHouse, false, frontage, depth, seed, new KitVariant(Mathf.FloorToInt(Seeded.Unit(seed, 71) * KitVariant.Count)));
+        Hut(r, false);
+        KitBraces.Hold(r);
+        return r;
+    }
+
+    static void Hut(KitRecipe r, bool raft)
     {
         float x0 = 0.2f, w = r.frontage - 0.4f, z0 = 0.5f, d = r.depth - 0.8f, log = 0.3f;
         int logs = Mathf.FloorToInt(d / (log + 0.02f));
-        for (int i = 0; i < logs; i++) KitParts.Beam(r, Mangrove, new Vector3(x0, log * 0.5f, z0 + log * 0.5f + i * (d / logs)), new Vector3(x0 + w, log * 0.5f, z0 + log * 0.5f + i * (d / logs)), log);
-        foreach (float x in new[] { x0 + 0.3f, x0 + w - 0.3f }) KitParts.Beam(r, CityLooks.Rope, new Vector3(x, log + 0.01f, z0), new Vector3(x, log + 0.01f, z0 + d), 0.03f);
+        for (int i = 0; i < logs && raft; i++) KitParts.Beam(r, Mangrove, new Vector3(x0, log * 0.5f, z0 + log * 0.5f + i * (d / logs)), new Vector3(x0 + w, log * 0.5f, z0 + log * 0.5f + i * (d / logs)), log);
+        if (!raft)
+        {
+            Stilts(r, x0 + 0.1f, z0 + 0.1f, w - 0.2f, d - 0.2f, LowStilts, 1.7f);
+            log = LowStilts + 0.08f;
+        }
+        else foreach (float x in new[] { x0 + 0.3f, x0 + w - 0.3f }) KitParts.Beam(r, CityLooks.Rope, new Vector3(x, log + 0.01f, z0), new Vector3(x, log + 0.01f, z0 + d), 0.03f);
         r.floor = log;
         float hx = x0 + 0.3f, hw = w - 0.6f, hz = z0 + Mathf.Min(1.2f, d * 0.3f), hd = z0 + d - hz - 0.1f, high = 1.5f, doorWide = 0.85f, door = hx + hw * (r.variant.door == 0 ? 0.3f : r.variant.door == 2 ? 0.7f : 0.5f);
         KitParts.Panel(r, Nipa, new Vector3(hx, r.floor, hz), new Vector3(door - doorWide * 0.5f, r.floor + high, hz + 0.08f));
@@ -183,7 +203,7 @@ public static class StiltKit
         r.Door(door, doorWide, 1.45f, hz);
         float rise = 1.1f + 0.1f * r.variant.age;
         KitParts.ShingleRoof(r, Nipa, null, new Vector3(x0 + 0.05f, r.floor + high - 0.05f, hz - 0.3f), w - 0.1f, hd + 0.4f, rise, true);
-        r.Place(KitBuildings.Furniture(Id, "mooring post"), door < x0 + w * 0.5f ? x0 + w - 0.35f : x0 + 0.35f, 0.35f, 0f, 0f);
+        if (raft) r.Place(KitBuildings.Furniture(Id, "mooring post"), door < x0 + w * 0.5f ? x0 + w - 0.35f : x0 + 0.35f, 0.35f, 0f, 0f);
         r.floor = 0f;
         r.Block(SolidShape.Box, Mangrove, new Vector3(x0, 0f, z0), new Vector3(x0 + w, log + high, z0 + d));
         r.Block(SolidShape.Prism, Nipa, new Vector3(x0, log + high, hz - 0.3f), new Vector3(x0 + w, log + high + rise, z0 + d));
