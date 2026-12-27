@@ -173,7 +173,7 @@ public partial class Village : MonoBehaviour
         LayPost("Game post", VillageLayout.PostAt(middle, facing, false), facing, false);
         LayPost("Race stake", VillageLayout.PostAt(middle, facing, true), facing, true);
         AddFire(middle + Vector3.up * 0.35f, 1f);
-        if (smoke != null) AddSmoke(middle + Vector3.up * SmokeFromTips);
+        if (smoke != null) AddSmoke(middle + Vector3.up * SmokeFromTips, plan.VillageGround?.crown ?? default);
         glowMesh = new Mesh { name = "Glow", hideFlags = HideFlags.DontSave };
         glowMesh.SetVertices(new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f) });
         glowMesh.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) });

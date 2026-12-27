@@ -16,6 +16,7 @@ public struct FarSight
     public float high, wide;
     public float stormHides;
     public bool burns;
+    public Vector4 crown;
     public int seed;
 }
 
@@ -23,7 +24,8 @@ public struct FarSmoke
 {
     public Vector2 at;
     public float foot, top, wide, stormHides;
-    public bool burns;
+    public bool burns, atHearth;
+    public Vector4 crown;
 }
 
 public struct FarSpeck
@@ -42,7 +44,7 @@ public static class FarSights
 
     public const int Puffs = 96, FewestKnots = 50, MostKnots = 180;
     public const float SmokeLeast = 60f, SmokeWide = 0.22f, SmokeLives = 3.8f, SmokeClimbs = 45f, SmokeRises = 9f, SmokeThick = 0.5f, WindCarries = 0.8f, FootLit = 0.05f;
-    public const float CookedHigh = 50f, CookedClimbs = 13f, CookedLives = 34f, CookedFoot = 1.3f, CookedSpreads = 9f, CookedThick = 0.4f, CookedAsSeen = 2500f, SignShare = 0.6f, UnderFrom = 120f, UnderWhole = 300f;
+    public const float CookedHigh = 50f, CookedClimbs = 13f, CookedLives = 34f, CookedFoot = 1.3f, CookedSpreads = 9f, CookedThick = 0.4f, CookedAsSeen = 2500f, SignShare = 0.6f, CookedGathers = 0.035f;
     public const float BirdsLowest = 18f, BirdsHigh = 0.9f, BirdsHighest = 160f, BirdsHighLeast = 70f, RingShare = 0.5f, RingLeast = 90f, RingMost = 320f, TurnSeconds = 48f, KnotRadius = 4.5f, KnotThick = 0.75f, GrainRadius = 16f, GrainThick = 0.06f, BirdWide = 1.8f;
     public const int Singles = 420;
     public const float TopShare = 0.85f, LeastWind = 1.5f, BirdsStormHides = 0.45f;
@@ -59,6 +61,7 @@ public static class FarSights
     public static FarSight Smoke(FarSmoke rule, ForestFar.Shape shape, float half, int seed)
     {
         if (rule.top <= 0f || shape.highest <= 0f) return default;
+        if (rule.atHearth) return Smoking(rule, new Vector3(rule.at.x, rule.foot, rule.at.y), seed);
         int best = 0;
         float nearest = float.MaxValue;
         for (int k = 0; k < shape.verts.Length - shape.standing; k++)
@@ -71,8 +74,11 @@ public static class FarSights
         }
         var stands = shape.verts[best];
         float foot = rule.burns ? Mathf.Max(rule.foot, stands.y) : stands.y;
-        return new FarSight { kind = FarSightKind.Smoke, at = new Vector3(stands.x, foot, stands.z), high = Mathf.Max(rule.top - foot, SmokeLeast), wide = rule.wide * SmokeWide, stormHides = rule.stormHides, burns = rule.burns, seed = seed };
+        return Smoking(rule, new Vector3(stands.x, foot, stands.z), seed);
     }
+
+    static FarSight Smoking(FarSmoke rule, Vector3 at, int seed) =>
+        new() { kind = FarSightKind.Smoke, at = at, high = Mathf.Max(rule.top - at.y, SmokeLeast), wide = rule.wide * SmokeWide, stormHides = rule.stormHides, burns = rule.burns, crown = rule.crown, seed = seed };
 
     public static FarSight Birds(ForestFar.Shape shape, float radius, int seed)
     {
@@ -104,7 +110,7 @@ public static class FarSights
     public static void At(FarSight sight, double time, Vector2 wind, float day, List<FarSpeck> into, float away = float.MaxValue)
     {
         into.Clear();
-        if (sight.kind == FarSightKind.Smoke && !sight.burns) Cooking(sight, time, wind, day * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(UnderFrom, UnderWhole, away)), CookedLarger(sight, away), into);
+        if (sight.kind == FarSightKind.Smoke && !sight.burns) Cooking(sight, time, wind, day * SmokeOrder.FarShare(away), CookedLarger(sight, away), into);
         else if (sight.kind == FarSightKind.Smoke) Smoke(sight, time, wind, day, into);
         else if (sight.kind == FarSightKind.Birds) Birds(sight, time, day, into);
     }
@@ -128,7 +134,7 @@ public static class FarSights
             into.Add(new FarSpeck
             {
                 at = s.at + new Vector3(drift.x + a * r, high * climbed + b * r * 0.7f, drift.y + c * r), radius = r,
-                opacity = thick * CookedThick * Mathf.Clamp01(t * 25f) * Mathf.Pow(foot / r, 0.75f) * Mathf.Pow(1f - t, 1.6f),
+                opacity = thick * CookedThick * Mathf.SmoothStep(0f, 1f, t / CookedGathers) * Mathf.Pow(foot / r, 0.75f) * Mathf.Pow(1f - t, 1.6f),
                 colour = Color.Lerp(Cooked, CookedPale, t * 4f), frays = 0.01f + Seeded.Unit(s.seed, which, 4),
             });
         }

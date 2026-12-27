@@ -78,9 +78,11 @@ public static class PlanFacesFilled
         public FarSmoke Smoke(IslandSeen island)
         {
             var s = Of(island).smoke;
-            if (!s.Any && OwnGround(island)) return new FarSmoke { at = Of(island).village - Of(island).centre, top = HomeSmokeTop, wide = HomeSmokeWide, stormHides = HomeSmokeStorm };
-            return new FarSmoke { at = s.at, foot = s.foot, top = s.top, wide = s.wide, stormHides = s.stormHides, burns = s.burns };
+            if (!s.Any && OwnGround(island)) return new FarSmoke { at = Of(island).village - Of(island).centre, foot = Of(island).villageLevel + SmokeOrder.FireTips, atHearth = true, crown = CrownOf(Of(island)), top = HomeSmokeTop, wide = HomeSmokeWide, stormHides = HomeSmokeStorm };
+            return new FarSmoke { at = s.at, foot = s.foot, top = s.top, wide = s.wide, stormHides = s.stormHides, burns = s.burns, atHearth = s.atHearth };
         }
+
+        static Vector4 CrownOf(IslandPlan plan) => plan.VillageGround?.crown is { z: > 0f } crown ? new Vector4(crown.x - plan.centre.x, crown.y - plan.centre.y, crown.z, crown.w) : default;
 
         public bool BirdsWheel(IslandSeen island) => Of(island).birdsWheel;
         public IslandSeen AsSeenFromAfar(IslandSeen island) => Seen(Of(island).AsSeenFromAfar);

@@ -73,6 +73,18 @@ public class FarSightsTests
     }
 
     [Test]
+    public void AVillagesSmokeRisesFromItsOwnHearth()
+    {
+        var hearth = FarSights.Smoke(new FarSmoke { at = new Vector2(103f, 7f), foot = 5.4f, atHearth = true, top = 260f, wide = 90f, crown = new Vector4(94f, -6f, 20f, 11f) }, Hill(40f), 400f, 3);
+        Assert.That(hearth.at, Is.EqualTo(new Vector3(103f, 5.4f, 7f)), "and not from the far shape's nearest corner");
+        Assert.That(hearth.crown.z, Is.EqualTo(20f));
+        var specks = new List<FarSpeck>();
+        FarSights.At(hearth, 500.0, new Vector2(4f, 0f), 1f, specks, 350f);
+        foreach (var p in specks)
+            if (p.at.y < hearth.at.y + 0.5f) Assert.That(p.opacity, Is.LessThan(0.08f), "its foot is soft");
+    }
+
+    [Test]
     public void NoSmokeOverTheSeaAndNoneWithoutASign()
     {
         var asked = new FarSmoke { at = new Vector2(-390f, 390f), foot = 20f, top = 260f, wide = 90f };

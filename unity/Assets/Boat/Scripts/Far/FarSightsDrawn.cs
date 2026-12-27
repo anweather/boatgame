@@ -67,6 +67,7 @@ public sealed class FarSightsDrawn
         }
         s.block.SetFloat(LeftId, left);
         var at = new Vector3(centre.x, 0f, centre.y);
+        SmokeLaid.Lay(s.block, new Vector4(sight.crown.x + centre.x, sight.crown.y + centre.y, sight.crown.z, sight.crown.w), at + sight.at, false);
         Graphics.RenderMesh(new RenderParams(material) { worldBounds = FarShapes.Bounds(eye, at, half, top), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false, matProps = s.block }, s.mesh, 0, Matrix4x4.Translate(at));
         Drawn++;
     }

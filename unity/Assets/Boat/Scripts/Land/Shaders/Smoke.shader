@@ -34,9 +34,10 @@ Shader "Boat/Smoke"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
+            #include "../../Air/Shaders/BesideCrown.hlsl"
             #include "../../World/Shaders/FireLight.hlsl"
 
-            struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float3 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float3 uv : TEXCOORD0; float3 world : TEXCOORD1; float4 screen : TEXCOORD2; half3 above : TEXCOORD3; };
 
             float4 _FogLook;
@@ -119,11 +120,12 @@ Shader "Boat/Smoke"
             {
                 Varyings o;
                 float3 world = TransformObjectToWorld(v.positionOS.xyz);
-                o.positionCS = BentClip(world);
+                o.positionCS = LaidBesideCrown(BentClip(world), world, v.uv.z);
                 float far = _FogLook.y * distance(world, _WorldSpaceCameraPos);
                 o.color = v.color;
                 o.color.a *= exp(-far * far);
-                o.uv = float3(v.uv, length(world - _WorldSpaceCameraPos));
+                [branch] if (_SmokeHearth.z > 0.0) o.color.a *= 1.0 - smoothstep(_SmokeHearth.z, _SmokeHearth.w, distance(_WorldSpaceCameraPos.xz, _SmokeHearth.xy));
+                o.uv = float3(v.uv.xy, length(world - _WorldSpaceCameraPos));
                 o.world = world;
                 o.screen = ComputeScreenPos(o.positionCS);
                 half palest = max(max(v.color.r, v.color.g), max(v.color.b, 0.01));
