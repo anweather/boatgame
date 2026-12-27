@@ -67,6 +67,18 @@ test('a known line marked @pc or @mac holds only on that machine; one with no ma
   assert.doesNotMatch(elsewhere.lines.join('\n'), /MENDED b/);
 });
 
+test('a known line with a limit of its own is no red up to it, and is one over it', () => {
+  const rows = (block) => table([{ ...day, name: 'a', view: 'a' }], [{ name: 'a', ...clean, block }]);
+  const known = readKnown('a block @mac to 0.5 smooth blue water\n', 'mac');
+  assert.equal(known.get('a block'), 'smooth blue water');
+  for (const block of [0, 0.4]) assert.equal(guardResult(rows(block), 'block', { known }).value, 0);
+  const real = guardResult(rows(0.6), 'block', { known });
+  assert.equal(real.value, 1);
+  assert.match(real.lines.join('\n'), /NEW a: 0\.6000 \(limit 0\.5000/);
+  assert.equal(guardResult(rows(0.4), 'block', { known: readKnown('a block @mac to 0.5 smooth blue water\n', 'pc') }).value, 1);
+  assert.throws(() => readKnown('a block to smooth blue water\n'), /wants the limit/);
+});
+
 test('a known line marked noisy may pass or fail without red, and is named noisy either way', () => {
   const rows = table([{ ...day, name: 'a', view: 'a' }, { ...day, name: 'b', view: 'b' }], [{ name: 'a', ...clean, block: 1 }, { name: 'b', ...clean }]);
   const known = readKnown('a block @mac noisy straddles its limit\nb block noisy straddles its limit too\n', 'mac');
@@ -91,7 +103,13 @@ test('a take that took fewer pictures than its views file asked fails, naming th
   assert.deepEqual(withoutPictures(pictures).map((p) => p.name), ['a', 'b', 'b-without']);
 });
 
-const expected = { A: 'black', A2: 'black', A3: 'black', B: 'flat', C: 'flat', D: 'black', F: 'haze', H: 'haze', H2: 'haze', I: 'haze', S1: 'black', J: 'block', K: 'block', N1: 'flat', N2: 'black', E: 'near', G: 'near' };
+const expected = { A: 'black', A2: 'black', A3: 'black', B: 'flat', C: 'flat', D: 'black', F: 'haze', H: 'haze', H2: 'haze', I: 'haze', S1: 'black', J: 'block', K: 'block', L: 'block', M: 'block', N1: 'flat', N2: 'black', E: 'near', G: 'near' };
+
+const knownGaps = {
+  G1: 'at a grey dawn, a slab 3 degrees tall and nearly as dark as the overcast behind its top',
+  G2: "at a grey dawn, a slab 1.5 degrees tall of the glow's own brightness",
+  G3: 'at a grey dawn, a slab 1.5 degrees tall off to the side, a little brighter than the thinner glow behind its top: 0.19 against 0.2',
+};
 
 test("the picture sums: each of the review's tampered pictures fails its rule, the clean pictures under them pass but for the night sea, and the tip's blank blocks fail by name", { skip: noBuildHere }, () => {
   const out = mkdtempSync(path.join(os.tmpdir(), 'horizon-'));
@@ -114,6 +132,8 @@ test("the picture sums: each of the review's tampered pictures fails its rule, t
   assert.deepEqual(fails('hz-0000-fair'), ['haze']);
   assert.ok(fails('near-figure-noon-3-without').includes('block'));
   assert.deepEqual(fails('hz-0618-fog'), []);
+  for (const name of ['n1226-hz-1812-east', 'n1226-hz-0530-grey']) assert.deepEqual(fails(name), [], `${name}: dusk's plain sky under small clouds, and dawn's red glow that fades up into the overcast, are no blocks; the grey slabs in them (L, M) are`);
+  for (const [k, gap] of Object.entries(knownGaps)) assert.equal(verdict(`tamper-${k}`).block.pass, true, `${k}, a known gap (${gap}), is caught now: move it to what is expected`);
   for (const name of ['alt-250m-level', 'alt-500m-level']) assert.ok(fails(name).includes('block'), `${name}: the far field's batch's band standing on the line from height, its slope 4 of 255, is a blank block (F24)`);
   for (const name of ['f24-hz-0000-fair', 'f24-alt-250m-0000-away']) assert.ok(!fails(name).includes('block'), `${name}: F24's night glow runs smoothly from the line into the sky over it, no edge: not a blank block (T66)`);
   for (const name of ['t71-hz-0000-storm', 't71-hz-2000-storm']) assert.ok(!fails(name).includes('block'), `${name}: a night storm's smooth glow down to the line, stars and small clouds over it, is not a blank block (T71: the sky over a run is read as the median of nine columns, so a star is not an edge)`);

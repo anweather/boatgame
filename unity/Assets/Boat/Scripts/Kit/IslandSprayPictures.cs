@@ -7,16 +7,18 @@ public static partial class IslandSprayPaint
 {
     static Vector2 Way(float a) => IslandSprayCanvas.Way(a);
 
-    static void Tuft(IslandSprayCanvas p, Vector2 at, float way, float r, float lit)
+    static void Tuft(IslandSprayCanvas p, Vector2 at, float way, float r, float lit) => Tuft(p, at, way, r, lit, PineDeep, PineLit, PineBarkTop);
+
+    static void Tuft(IslandSprayCanvas p, Vector2 at, float way, float r, float lit, Color deep, Color light, Color bud)
     {
         int needles = 21;
         for (int i = 0; i < needles; i++)
         {
             float fan = (i + 0.5f) / needles * 2f - 1f, a = way + fan * 1.75f + p.U(-0.12f, 0.12f), l = r * p.U(0.75f, 1.08f) * (1f - 0.22f * fan * fan);
             var tip = at + Way(a) * l;
-            p.Twig(at + Way(a) * (r * 0.12f), tip, 1.9f, 0.9f, Color.Lerp(PineDeep * 0.72f, PineLit, Mathf.Clamp01(lit * p.U(0.72f, 1.2f) + 0.12f * Mathf.Sin(a))));
+            p.Twig(at + Way(a) * (r * 0.12f), tip, 1.9f, 0.9f, Color.Lerp(deep * 0.72f, light, Mathf.Clamp01(lit * p.U(0.72f, 1.2f) + 0.12f * Mathf.Sin(a))));
         }
-        p.Dab(at, 2.6f, 4.4f, way, PineBarkTop * (0.35f + 0.4f * lit));
+        p.Dab(at, 2.6f, 4.4f, way, bud * (0.35f + 0.4f * lit));
     }
 
     static void PineCloud(IslandSprayCanvas p)
@@ -42,7 +44,9 @@ public static partial class IslandSprayPaint
         }
     }
 
-    static void PineBough(IslandSprayCanvas p)
+    static void PineBough(IslandSprayCanvas p) => PineBough(p, PineDeep, PineLit, PineBarkTop, PineBarkLow * 0.7f);
+
+    static void PineBough(IslandSprayCanvas p, Color deep, Color light, Color bud, Color twig)
     {
         var foot = new Vector2(0.5f, 0.02f) * T;
         for (int layer = 0; layer < 2; layer++)
@@ -56,12 +60,12 @@ public static partial class IslandSprayPaint
                     float t = (j + 1f) / Joints, a = way + bend * t;
                     var next = at + Way(a) * (length / Joints);
                     if (next.y > T * 0.95f || Mathf.Abs(next.x / T - 0.5f) > IslandLeaves.HalfAt(LeafPicture.PineBough, next.y / T) - 0.045f) break;
-                    p.Twig(at, next, 3.2f - 2f * t, 3f - 2f * t, PineBarkLow * 0.7f);
+                    p.Twig(at, next, 3.2f - 2f * t, 3f - 2f * t, twig);
                     at = next;
                     if (t < 0.2f) continue;
                     float lit = 0.18f + 0.4f * layer + 0.24f * t;
-                    foreach (float s in new[] { -1f, 1f }) Tuft(p, at + Way(a + s * 1.1f) * p.U(8f, 20f), a + s * p.U(0.5f, 1f), p.U(21f, 29f), lit * p.U(0.8f, 1.1f));
-                    if (j == Joints - 1) Tuft(p, at, a, 30f, lit + 0.1f);
+                    foreach (float s in new[] { -1f, 1f }) Tuft(p, at + Way(a + s * 1.1f) * p.U(8f, 20f), a + s * p.U(0.5f, 1f), p.U(21f, 29f), lit * p.U(0.8f, 1.1f), deep, light, bud);
+                    if (j == Joints - 1) Tuft(p, at, a, 30f, lit + 0.1f, deep, light, bud);
                 }
             }
     }

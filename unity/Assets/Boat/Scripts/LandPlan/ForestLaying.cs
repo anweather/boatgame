@@ -25,6 +25,7 @@ sealed class ForestLaying
     readonly List<Vector2> way;
     readonly Dictionary<long, List<int>> near = new();
     readonly List<ForestTrees.Tree> trees = new();
+    readonly WindGrown blown;
 
     public ForestLaying(IslandPlan plan, ForestTrees.Tally c)
     {
@@ -33,6 +34,7 @@ sealed class ForestLaying
         t = plan.tall;
         n = plan.GridPoints(out step);
         way = ForestTrees.Way(t);
+        blown = WindGrown.Over(p => plan.Height(plan.centre + p), plan.wind);
     }
 
     public List<ForestTrees.Tree> All()
@@ -42,6 +44,7 @@ sealed class ForestLaying
         OverTheSlopes();
         AddWindfalls();
         AddUndergrowth();
+        blown?.ShapeWood(trees);
         c.groundSquares = drawn.Count;
         return trees;
     }
@@ -115,6 +118,7 @@ sealed class ForestLaying
                     _ => Mathf.Lerp(ForestTrees.Shortest, ForestTrees.Tallest, grow),
                 } * Tops(xz, h, index, kind);
                 float girth = height * Mathf.Lerp(0.085f, 0.12f, U(index, 11)) * (kind == ForestTrees.Kind.Aspen ? 0.6f : kind == ForestTrees.Kind.Spruce ? 0.8f : 1f);
+                if (blown != null && t.OnTheWeatherSide(xz)) height /= ForestTrees.WeatherSideTops;
                 float lean = Mathf.Lerp(0f, 1.5f, U(index, 12)) + slope * 1.5f;
                 Add(kind, xz, height, girth, lean, index);
             }

@@ -76,6 +76,17 @@ public static class NetDomains
         Debug.Log("NET DOMAINS every boat taken back by the host (a load)");
     }
 
+    public static void TakeBack(Transform boat)
+    {
+        var net = NetworkManager.Singleton;
+        if (net == null || !net.IsServer || boat == null || !boat.TryGetComponent(out NetBoat shared) || !shared.IsSpawned) return;
+        steps.Release(GameClock.Time);
+        if (shared.OwnerClientId != NetworkManager.ServerClientId) shared.NetworkObject.RemoveOwnership();
+        shared.Sleep(false);
+        boatMasters.Remove(shared.NetworkObjectId);
+        Debug.Log($"NET DOMAINS the {shared.Boat.design.name} taken back by the host, who goes to it or sends it on");
+    }
+
     static void Tell()
     {
         var s = new System.Text.StringBuilder();

@@ -73,6 +73,8 @@ export const PennantTumbleTurn = 45, PennantTumbleRoll = 60, PennantRowSwing = 3
 
 const wayApart = (a, b) => Math.abs(((b - a + 540) % 360) - 180);
 
+const overWorld = (p) => ({ yaw: p.yaw + (Number.isFinite(p.heading) ? p.heading : 0), droop: p.droop });
+
 export const tumbling = (a, b) => Math.abs(a.roll) > PennantTumbleRoll || Math.abs(b.roll) > PennantTumbleRoll || Math.abs(((b.heading - a.heading + 540) % 360) - 180) > PennantTumbleTurn;
 
 export const PennantSettles = 2, PennantJoins = 1, PennantSameWindWithin = 250, PennantWindSettles = 5, PennantClockRestarts = 10;
@@ -103,13 +105,14 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
     if (wayApart(c.windWay, h.a.windWay) > PennantOtherWind) { unshared++; continue; }
     const kind = kinds[h.a.wind < calmBelow ? 'calm' : 'breeze'];
     for (const [name, mine] of Object.entries(c.boats)) {
-      const was = h.a.boats[name], then = h.b.boats[name];
-      if (!was || !then) continue;
+      const wasRow = h.a.boats[name], thenRow = h.b.boats[name];
+      if (!wasRow || !thenRow) continue;
+      const was = overWorld(wasRow), then = overWorld(thenRow);
       if (leaps.some((j) => j.name === name && c.clock >= j.clock - 1 && c.clock <= j.clock + PennantSettles)) { settling++; continue; }
       if (c.clock < joined + PennantJoins) { joining++; continue; }
-      if (tumbling(was, then)) { tumbles++; continue; }
+      if (tumbling(wasRow, thenRow)) { tumbles++; continue; }
       if (pennantApart(was, then) > PennantRowSwing) { rowSwings++; continue; }
-      const d = pennantFrom(was, then, h.t, mine);
+      const d = pennantFrom(was, then, h.t, overWorld(mine));
       if (pennantApart(was, then) > PennantSwings) swung++;
       kind.n++;
       kind.sum += d;
@@ -239,6 +242,11 @@ export function offPath(p, a, b) {
   return Math.hypot(p[0] - (a[0] + dx * t), p[2] - (a[2] + dz * t));
 }
 
+export function lastRowNotInTime(rows) {
+  const k = rows.findIndex((r, i) => r.clock > 0 && i + 1 < rows.length && rows[i + 1].clock - r.clock - (rows[i + 1].own - r.own) > ClockOffReal);
+  return k >= 0 && rows[k].clock < PennantJoins ? k : -1;
+}
+
 export function agree(hostText, clientText, limits = Agree) {
   const host = twinRows(hostText), client = twinRows(clientText);
   const rafts = [raftRows(hostText), raftRows(clientText)];
@@ -258,7 +266,8 @@ export function agree(hostText, clientText, limits = Agree) {
     if (o && flatApart(o, p) / Math.max(rows[i].clock - rows[i - 1].clock, 1e-3) > JumpSpeed) (jumps[id] ??= []).push(rows[i].clock);
   }
   const landing = (id, clock) => (jumps[id] ?? []).some((t) => Math.abs(t - clock) < JumpSettles);
-  let held = 0, holding = false, resumed = -Infinity, stalled = 0, stallEnded = -Infinity, worldLeaps = 0;
+  const notInTime = lastRowNotInTime(client);
+  let untimed = 0, held = 0, holding = false, resumed = -Infinity, stalled = 0, stallEnded = -Infinity, worldLeaps = 0;
   for (const [k, c] of client.entries()) {
     if (c.clock <= 0) continue;
     if (k > 0 && client[k - 1].own === c.own && client[k - 1].clock === c.clock) continue;
@@ -267,6 +276,7 @@ export function agree(hostText, clientText, limits = Agree) {
     if (c.clock < resumed + JumpSettles) { held++; continue; }
     if (k > 0 && c.own - client[k - 1].own > StallSeconds) stallEnded = c.clock;
     if (c.clock < stallEnded + StallSettles) { stalled++; continue; }
+    if (k <= notInTime) { untimed++; continue; }
     const h = lerpAt(host, c.clock, (a, b, t) => ({ a, b, t }));
     if (!h) continue;
     if (worldLeapsAt(host, c.clock) || (k > 0 && leapsBetween(client[k - 1], c)) || (k + 1 < client.length && leapsBetween(c, client[k + 1]))) { worldLeaps++; continue; }
@@ -306,7 +316,7 @@ export function agree(hostText, clientText, limits = Agree) {
   const ok = n > 0 && over.length === 0 && none.length === 0;
   return {
     ok, n, worst, shared,
-    lines: [`the two copies at ${n} moments, ${shared.boats} boat and ${shared.players} player comparisons (the boats, and ${shared.steady} of the players moving steadily, held within ${limits.lag ?? Agree.lag} s of the host's way): boats at most ${say('boat', 'm', 2)}, headings ${say('heading', 'degrees', 1)}, rudders ${say('rudder', 'degrees', 0)}, players ${say('player', 'm', 2)}, the hour ${say('hour', 'h', 3)}; ${ok ? 'agree' : n === 0 ? 'NOT compared: no moment in both' : none.length ? `NOT compared: ${none.join(' and ')} in both copies` : `NOT agreeing: ${over.map(([k, lim, unit]) => `${k} over ${lim} ${unit}`).join(', ')}`} (limits ${limits.metres} m, ${limits.degrees} and ${limits.rudder} degrees, ${limits.hours} h)${held ? `; ${held} report(s) of the joiner's with its shared clock held, or in the 2 s after it ran on, left out` : ''}${stalled ? `; ${stalled} report(s) of the joiner's within ${StallSettles} s after its own game stopped over ${StallSeconds} s, left out` : ''}${worldLeaps ? `; ${worldLeaps} report(s) across a leap of the world's clock left out` : ''}`],
+    lines: [`the two copies at ${n} moments, ${shared.boats} boat and ${shared.players} player comparisons (the boats, and ${shared.steady} of the players moving steadily, held within ${limits.lag ?? Agree.lag} s of the host's way): boats at most ${say('boat', 'm', 2)}, headings ${say('heading', 'degrees', 1)}, rudders ${say('rudder', 'degrees', 0)}, players ${say('player', 'm', 2)}, the hour ${say('hour', 'h', 3)}; ${ok ? 'agree' : n === 0 ? 'NOT compared: no moment in both' : none.length ? `NOT compared: ${none.join(' and ')} in both copies` : `NOT agreeing: ${over.map(([k, lim, unit]) => `${k} over ${lim} ${unit}`).join(', ')}`} (limits ${limits.metres} m, ${limits.degrees} and ${limits.rudder} degrees, ${limits.hours} h)${held ? `; ${held} report(s) of the joiner's with its shared clock held, or in the 2 s after it ran on, left out` : ''}${stalled ? `; ${stalled} report(s) of the joiner's within ${StallSettles} s after its own game stopped over ${StallSeconds} s, left out` : ''}; ${untimed} from before the joiner's clock was set to the host's left out${worldLeaps ? `; ${worldLeaps} report(s) across a leap of the world's clock left out` : ''}`],
   };
 }
 
@@ -919,17 +929,20 @@ export function prints(logs) {
 
 export const handsRun = { holds: ['tiller', 'oar+oar', 'sheet', 'halyard', 'anchor', 'horn', 'bucket'], most: 0.08, done: 'NET HANDS the joiner lets go: done' };
 
-export const HostSeesHandsAfter = 2;
+export const HandsAfter = 2;
 
-export function hands(logs, held = {}) {
+export function hands(logs, held = {}, game = '') {
+  const said = game ? `hands, ${game}:` : 'hands:';
   const rows = [...linesOf(logs.host), ...linesOf(logs.client)].map((l) => /NET HANDS clock=([\d.]+) (host|joiner) has the joiner holding (\S+): its hands (\S+) and (\S+) m from their grips(?:, going (\S+) and (\S+) m a second)?/.exec(l)).filter(Boolean);
-  if (!rows.length) return ['hands: FAIL, no NET HANDS lines'];
+  if (!rows.length) return [`${said} FAIL, no NET HANDS lines`];
   const most = new Map();
   for (const [, clock, who, held, left, right, goL, goR] of rows) {
     const key = `${held}|${who}`;
     const gaps = [left, right].filter((g) => g !== '-').map(Number);
-    const m = most.get(key) ?? { held, who, from: Number(clock), n: 0, gap: 0, first: 0, going: [] };
-    if (Number(clock) < m.from + (who === 'host' ? HostSeesHandsAfter : 1)) m.first = Math.max(m.first, ...gaps);
+    const m = most.get(key) ?? { held, who, from: Number(clock), n: 0, gap: 0, first: 0, reached: NaN, going: [] };
+    if (Number.isNaN(m.reached) && gaps.length && Math.max(...gaps) <= handsRun.most) m.reached = Number(clock) - m.from;
+    const judged = Number(clock) >= m.from + HandsAfter || (who === 'joiner' && !Number.isNaN(m.reached));
+    if (!judged) m.first = Math.max(m.first, ...gaps);
     else {
       m.n++;
       m.gap = Math.max(m.gap, ...gaps);
@@ -939,13 +952,13 @@ export function hands(logs, held = {}) {
   }
   const pictures = linesOf(logs.host).filter((l) => /NET HANDS a picture: /.test(l)).map((l) => /a picture: (\S+)/.exec(l)[1]);
   const off = (m) => held.most !== undefined && m.gap > held.most;
-  const lines = [...most.values()].map((m) => `hands: ${m.held}, ${m.who === 'host' ? "the joiner's body as the host sees it" : "the joiner's own body"}: at most ${f(m.gap, 2)} m from the grip over ${m.n} moments from ${m.who === 'host' ? `${HostSeesHandsAfter} s` : 'a second'} after taking hold (${f(m.first, 2)} m as it took hold and stepped to it)${m.going.length ? `, its hands going ${f(m.going.reduce((a, b) => a + b, 0) / m.going.length, 2)} m a second of real time on average` : ''}${off(m) ? `: FAIL, over ${held.most} m` : ''}`);
+  const lines = [...most.values()].map((m) => `${said} ${m.held}, ${m.who === 'host' ? "the joiner's body as the host sees it" : "the joiner's own body"}: at most ${f(m.gap, 2)} m from the grip over ${m.n} moments from ${m.who === 'host' ? `${HandsAfter} s after taking hold` : `when it reached the grip, ${HandsAfter} s after taking hold at the latest`} (${f(m.first, 2)} m as it took hold and stepped to it; ${Number.isNaN(m.reached) ? 'the grip never reached' : `on the grip ${f(m.reached, 1)} s after`})${m.going.length ? `, its hands going ${f(m.going.reduce((a, b) => a + b, 0) / m.going.length, 2)} m a second of real time on average` : ''}${off(m) ? `: FAIL, over ${held.most} m` : ''}`);
   for (const h of held.holds ?? []) for (const who of ['host', 'joiner']) {
     const m = most.get(`${h}|${who}`);
-    if (!m || m.n === 0) lines.push(`hands: FAIL, ${h} never held a second on the ${who === 'host' ? "host's copy" : "joiner's own"}`);
+    if (!m || m.n === 0) lines.push(`${said} FAIL, ${h} never held a second on the ${who === 'host' ? "host's copy" : "joiner's own"}`);
   }
-  if (held.done && !linesOf(logs.client).some((l) => l.includes(held.done))) lines.push('hands: FAIL, the joiner never finished its holds (no "lets go: done")');
-  lines.push(`hands: pictures ${pictures.join(', ') || 'none'}`);
+  if (held.done && !linesOf(logs.client).some((l) => l.includes(held.done))) lines.push(`${said} FAIL, the joiner never finished its holds (no "lets go: done")`);
+  lines.push(`${said} pictures ${pictures.join(', ') || 'none'}`);
   const dips = { host: [], joiner: [] };
   for (const l of [...linesOf(logs.host), ...linesOf(logs.client)]) {
     const m = /NET HANDS clock=([\d.]+) (host|joiner) sees the joiner's bucket dip (\d+) times in a second/.exec(l);
@@ -954,7 +967,7 @@ export function hands(logs, held = {}) {
   if (dips.host.length || dips.joiner.length) {
     const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
     const h = mean(dips.host), j = mean(dips.joiner);
-    lines.push(`hands: the bucket bailing dips ${f(j, 2)} times a second on the joiner's own body (${dips.joiner.join(' ')}), ${f(h, 2)} on the body the host sees (${dips.host.join(' ')}): ${Math.abs(h - j) <= 1 && h > 0 ? 'within one' : 'NOT within one, FAIL'}`);
+    lines.push(`${said} the bucket bailing dips ${f(j, 2)} times a second on the joiner's own body (${dips.joiner.join(' ')}), ${f(h, 2)} on the body the host sees (${dips.host.join(' ')}): ${Math.abs(h - j) <= 1 && h > 0 ? 'within one' : 'NOT within one, FAIL'}`);
   }
   return lines;
 }
@@ -1204,8 +1217,28 @@ export function dockRows(text) {
 
 export const flickers = (r) => !r.stowed && r.turns >= Flicker.turns && r.most > Flicker.most;
 
+export const dockRun = {
+  over: 'NET DOCK over',
+  story: [
+    ['the first joiner strikes the bell', /joiner1 strikes the bell$/],
+    ['the second strikes while the berth is taken', /joiner2 strikes the bell while the berth is taken$/],
+    ['the second takes the raft', /joiner2 boards Own raft \d at the berth and casts it off$/],
+    ['the host tows it off', /the host tows Own raft \d /],
+    ['the first strikes again', /joiner1 strikes the bell again, the berth empty$/],
+    ['the first takes the second raft', /joiner1 boards Own raft \d at the berth and casts it off$/],
+  ],
+};
+
+export function dockStory(logs) {
+  const said = Object.entries(logs).map(([k, text]) => [k, linesOf(text).map((l) => /NET DOCK ((?!clock=).*)$/.exec(l)?.[1]).filter(Boolean)]);
+  const not = dockRun.story.filter(([, says]) => !said.some(([, ls]) => ls.some((l) => says.test(l)))).map(([what]) => what);
+  const deaf = said.filter(([, ls]) => !ls.some((l) => /heard the bell rung 2 times and flat 1$/.test(l))).map(([k]) => k);
+  if (!not.length && !deaf.length) return 'dock: the story was played whole: the bell rung twice and flat once on every copy, both rafts taken, the first towed off';
+  return `dock: FAIL, the story was not played whole${not.length ? `; not done: ${not.join(', ')}` : ''}${deaf.length ? `; the bell not heard rung twice and flat once on ${deaf.join(', ')}` : ''}`;
+}
+
 export function dock(logs) {
-  const lines = [];
+  const lines = [dockStory(logs)];
   const all = Object.entries(logs).map(([k, text]) => [k, dockRows(text)]).filter(([, rows]) => rows.length);
   if (!all.length) return ['dock: FAIL, no NET DOCK lines'];
   for (const [k, rows] of all) {

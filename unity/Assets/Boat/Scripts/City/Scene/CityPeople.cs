@@ -126,6 +126,7 @@ public class CityPeople : MonoBehaviour
 
     static Material Clothed(KitCloth cloth)
     {
+        if (cloth.dyed is { } colour) return Plain(cloth.look, colour);
         var m = Textured(cloth.look);
         if (m != null && cloth.shade != 1f) m.SetColor("_BaseColor", m.GetColor("_BaseColor") * cloth.shade);
         return m;

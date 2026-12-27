@@ -67,4 +67,17 @@ public class KnownIslesTests
             if (thing != null) Assert.Less((later.Thing(System.Array.IndexOf(HalfWay.Things, thing)).at - at).magnitude, 0.02f);
         }
     }
+
+    [Test]
+    public void ACloudIsPromisedOnlyOverALandThatHasOne([NUnit.Framework.Range(1, 5)] int seed)
+    {
+        int promised = 0;
+        foreach (var i in new KnownIsles(seed, PaceSettings.Default).isles)
+        {
+            if (i.placed == null || !i.signs.Any(s => ShoreSigns.Of(s)?.look == ShoreLook.Cloud)) continue;
+            promised++;
+            Assert.IsTrue(LandCloud.Of(new IslandSeen(MadeIslands.Outline(i.placed)), 0.75f, 1400f).Any, $"{i.biome} at {i.centre}");
+        }
+        Assert.Greater(promised, 0);
+    }
 }

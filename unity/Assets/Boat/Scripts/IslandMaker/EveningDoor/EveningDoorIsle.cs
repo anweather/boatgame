@@ -7,7 +7,7 @@ public sealed class EveningDoorIsle
 {
     public const int RecipeSeed = 1625;
     public const float SeawayNorth = -10f, GateSea = -372f, GateBay = -262f, Peak = 299f, Deep = 40f, GridStep = 4f, Edge = 8f;
-    public const float SpringFrom = 14f, StreamHalf = 2.3f, GladeTrees = 0.08f;
+    public const float SpringFrom = 14f, StreamHalf = 2.3f, GladeTrees = 0.08f, ClippedFrom = 40f, ClippedTo = 130f, ClippedLeft = 0.24f;
 
     public static readonly Vector2 Landing = new(222f, 6f), Camp = new(268f, 34f), VillageFire = new(300f, -12f), Growing = new(412f, -12f), Shoreside = new(262f, -34f), WaterDrawn = new(272f, 96f), High = new(-312f, -8f), Anchorage = new(20f, -10f), Pool = new(121.9f, 185.7f);
     public static readonly Vector3 FallLip = new(142.4f, 117.8f, 237.8f), FallFoot = new(121.9f, 7.1f, 185.7f);
@@ -45,6 +45,7 @@ public sealed class EveningDoorIsle
         shape = new IslandShape(Recipe());
         var most = Vector2.one * (EveningDoorPlace.Half - Edge);
         shape.site = new SiteGround(height, -most, most, 0f, Edge, Vector2.zero, 0f) { inland = inland, wet = wet };
+        shape.clipped = new WindClipped { from = ClippedFrom, to = ClippedTo, left = ClippedLeft };
         shape.kept = new KeptLand { radius = NewHomeRules.VillageRound, treesLeft = GladeTrees };
         shape.kept.middles.Add(VillageFire);
         shape.kept.middles.Add(Growing);

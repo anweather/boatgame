@@ -138,7 +138,7 @@ float3 LitWithin(float3 d, float3 sun, float3 sunAtIt)
     return grey + seen;
 }
 
-float NearStep(float t, float step)
+float MountainStep(float t, float step)
 {
     return min(step, MountainNearStep + MountainNearGrows * t);
 }

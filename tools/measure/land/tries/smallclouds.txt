@@ -1,0 +1,33 @@
+fly on
+at w:1186,2,88
+head 86 -6
+wait 8
+shot cloud-a-5000
+at w:3180,2,237
+head 86 -6
+wait 5
+shot cloud-a-3000
+at w:-116,2,-944
+head 187 -6
+wait 8
+shot cloud-b-5000
+at w:-359,2,-2929
+head 187 -6
+wait 5
+shot cloud-b-3000
+at w:290,2,-697
+head 157 -6
+wait 8
+shot cloud-c-5000
+at w:1059,2,-2543
+head 157 -6
+wait 5
+shot cloud-c-3000
+at w:-1089,2,2441
+head 336 -6
+wait 8
+shot cloud-d-5000
+at w:-1904,2,4267
+head 336 -6
+wait 5
+shot cloud-d-3000

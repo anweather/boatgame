@@ -23,6 +23,25 @@ public class InlandPlantTests
 
     static readonly Dictionary<int, List<Built>> built = new();
 
+    System.Action villageBack;
+
+    [OneTimeSetUp]
+    public void WithNoVillageFilledIn()
+    {
+        var (works, ground, fine, drawnFine) = (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine);
+        var (reach, stands, roofs) = (IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn, IslandPlan.VillageRoofsOf);
+        villageBack = () =>
+        {
+            (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine) = (works, ground, fine, drawnFine);
+            (IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn, IslandPlan.VillageRoofsOf) = (reach, stands, roofs);
+        };
+        (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine) = (null, null, null, null);
+        (IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn, IslandPlan.VillageRoofsOf) = (null, null, null);
+    }
+
+    [OneTimeTearDown]
+    public void TheVillageAsItWas() => villageBack();
+
     static Built Make(IslandPlan p, int seed)
     {
         var b = new Built { plan = p, heights = BeachPlants.Heights(p, out int n, out float step) };

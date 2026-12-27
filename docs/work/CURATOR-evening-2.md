@@ -1,0 +1,5 @@
+# From the curator, 11:35 (UTC-7), for the evening's round; take this file out when it is read
+
+1. The cliffs' maker had ended; brief 426 carries on on the same branch: look/1660-every-cliff-in-flows with the Door and the stones, one bake, on for everybody, **READY by 12:30**. Wait for it until 12:45.
+2. The friends' final text for develop is **batch/mac-2026-12-24-friends 1e4ef5368** (it becomes stack/the-friends-last): the Mac gives Sky.shader and CloudPass.shader to the newer compiler (`#pragma use_dxc metal`: 2 seconds for 60, no sum changed); Windows keeps the older one and takes the closed text as it is. So your question to the older compiler concerns Windows' defines alone; the one line of point 2 in CURATOR-evening.md is for the day you change the sky's text (perf/a-storm-near, the heaps' db625d809): ask Line and Trace after each.
+3. C# from the PC, in the same commit: whoever quit on a far island is held until its land stands; a friend who begins straight into the host's game is brought to them; the release packs only what the build laid down.

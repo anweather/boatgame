@@ -80,6 +80,19 @@ public sealed class DoorRock
         return Levels;
     }
 
+    float[] rounds;
+
+    public float Round(in DoorRockStone s)
+    {
+        rounds ??= Array.ConvertAll(shapes, corners =>
+        {
+            float most = 0f;
+            foreach (var c in corners) most = Mathf.Max(most, c.magnitude);
+            return most;
+        });
+        return rounds[s.shape] * s.size;
+    }
+
     public static bool Shows(in DoorRockStone s, Vector3 eye) => (s.at - eye).sqrMagnitude < StonesShown * StonesShown * s.size * s.size;
 
     public bool FarOnly(Vector3 eye)

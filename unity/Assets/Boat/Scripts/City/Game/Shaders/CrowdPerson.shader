@@ -107,6 +107,7 @@ Shader "Boat/Crowd Person"
             #include "CrowdPerson.hlsl"
             #include "../../../Air/Shaders/AiredLit.hlsl"
             #include "../../../Air/Shaders/DarkPlaces.hlsl"
+            #include "../../../Materials/Shaders/KitLit.hlsl"
 
             Varyings CrowdForwardVertex(CrowdAttributes p)
             {
@@ -145,7 +146,7 @@ Shader "Boat/Crowd Person"
                 surfaceData.emission += surfaceData.albedo * dark.lamps;
                 darkSunKept = dark.sun;
                 #endif
-                half4 color = UniversalFragmentPBR(inputData, surfaceData);
+                half4 color = KitLit(inputData, surfaceData, false);
                 #ifdef DARK_PLACES
                 half3 aired = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
                 color.rgb = AirWritten() ? DarkAired(color.rgb, aired, inputData.positionWS, dark.sky) : aired;

@@ -1,0 +1,22 @@
+at h0:-0.5,1.2
+wait 1
+bed 2
+wait 1
+shot bed-01
+wait 1
+shot bed-02
+wait 4
+shot bed-06
+wait 6
+folk
+shot bed-12
+wait 4
+shot bed-16
+wait 4
+shot bed-20
+wait 6
+shot bed-26
+folk
+keys 0 1 1
+wait 1
+shot bed-up

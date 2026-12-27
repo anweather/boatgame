@@ -130,11 +130,47 @@ public static class PlanFacesFilled
             return seen;
         }
 
+        public ForestFar.Shape Kept(IslandSeen island, int worldSeed, System.Func<ForestFar.Shape> worked)
+        {
+            if (!WorkKept.On || LowWork.InTheDark && !WoodsKnown(island)) return worked();
+            var print = WorkKept.Print("home from afar", Of(island));
+            print.Add(worldSeed);
+            print.Add(HomeFall.On ? 1 : 0);
+            string said = print.Said();
+            ForestFar.Shape shape = null;
+            if (WorkKept.Read(said, r => shape = Taken(r))) return shape;
+            shape = worked();
+            if (LowWork.InTheDark) WorkKept.Write(said, w => Put(w, shape));
+            else LowWork.Run(() => RockKept.Write(said, w => Put(w, shape)));
+            return shape;
+        }
+
+        static ForestFar.Shape Taken(System.IO.BinaryReader r)
+        {
+            var sizes = r.Take<int>();
+            var sights = r.Take<FarSight>();
+            return new ForestFar.Shape { n = sizes[0], standing = sizes[1], step = r.ReadSingle(), highest = r.ReadSingle(), smoke = sights[0], birds = sights[1], verts = r.Take<Vector3>(), normals = r.Take<Vector3>(), colors = r.Take<Color>(), tris = r.Take<int>(), things = r.Take<int>(), lets = r.Take<Vector2>() };
+        }
+
+        static void Put(System.IO.BinaryWriter w, ForestFar.Shape shape)
+        {
+            w.Put(new[] { shape.n, shape.standing });
+            w.Put(new[] { shape.smoke, shape.birds });
+            w.Write(shape.step);
+            w.Write(shape.highest);
+            w.Put(shape.verts);
+            w.Put(shape.normals);
+            w.Put(shape.colors);
+            w.Put(shape.tris);
+            w.Put(shape.things);
+            w.Put(shape.lets);
+        }
+
         public List<IslandSeen.Tree> Trees(IslandSeen island)
         {
             var trees = ForestTrees.Place(Of(island));
             var seen = new List<IslandSeen.Tree>(trees.Count);
-            foreach (var t in trees) seen.Add(new IslandSeen.Tree { tip = t.tip, standing = ForestTrees.Standing(t.kind), resin = t.kind == ForestTrees.Kind.Resin });
+            foreach (var t in trees) seen.Add(new IslandSeen.Tree { tip = t.tip, standing = ForestTrees.Standing(t.kind), resin = t.kind == ForestTrees.Kind.Resin, blown = t.blown, kept = t.kept, broad = t.broad });
             return seen;
         }
 

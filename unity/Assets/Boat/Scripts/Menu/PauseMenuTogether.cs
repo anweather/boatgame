@@ -7,8 +7,11 @@ public partial class PauseMenu
     {
         if (net != null) GUILayout.Label(net.Status, note);
         if (net != null && net.Voice != null && together) GUILayout.Label(net.Voice, note);
+        if (net != null && !together) GUILayout.Label(MenuWords.BeforeTheMicrophone(net.Muted), note);
+        if (net != null && net.Mic != MicIs.Off) GUILayout.Label(MenuWords.TheShell, note);
         GUILayout.Space(8f);
         AddHurting(crew);
+        if (net != null && (!together || net.Mic != MicIs.Off)) items.Add((MenuWords.MicrophoneRow(net.Muted), net.ToggleMute));
         if (net != null && together) items.Add(("Leave", net.Leave));
         else if (net != null) AddJoining(net);
         AddBack();

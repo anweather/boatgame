@@ -7,7 +7,7 @@
     <Compile Include="../Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
     <Compile Include="PlaceWalk.cs" />
     <Compile Include="SkinCubes.cs;StonesLie.cs;IsleStanding.cs;DoorStanding.cs" />
-    <Compile Include="../Islands/BrokenCliffsIsle.cs;../Islands/CliffFaces.cs" LinkBase="Tests" />
+    <Compile Include="../Islands/BrokenCliffsIsle.cs;../Islands/CliffFaces.cs;../Islands/GroundWhole.cs" LinkBase="Tests" />
     <BoatModule Include="world;landplan" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
     <BoatModule Include="islandmaker" Why="the test file MadeIslandsBackgroundTests.cs uses MadeIslands.cs" />

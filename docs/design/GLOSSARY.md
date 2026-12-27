@@ -149,6 +149,10 @@ and the sailing word follows once in brackets.
   throat, how much breath, how rough, how far through the nose; theirs for life). Heard by everyone within hearing; the words are read only by
   the player spoken to.
 
+**Run-off**
+: The rain that comes down an island's ground (`RunOff`, `-after-the-rain`). A **gully fall** is a thin white fall that hangs in a cliff's
+  gully while it lasts; the **brown fan** is the stain before a stream's mouth.
+
 **Shower**
 : Rain from one heaped cloud on a fair afternoon (`Showers`): the heap grows tall, then a grey veil hangs under it for two
   to five minutes over a patch 1.8 to 3 km wide that drifts downwind, seen coming over the water and sailed round. Not a
@@ -369,6 +373,12 @@ and the sailing word follows once in brackets.
 : A fire a washed-up sailor makes on a beach (#1662, `BeachFire`; plain rules only, off): three pieces of driftwood laid
   together, two of them rubbed, a piece in each hand, until they catch. Its glow is seen about 1.6 km by night, its smoke
   1.4 km by day, 2.2 km with weed thrown on, white where a village's is grey, so smoke still means a village (D16).
+
+**The pot** (the fire's), a **breath**, **grey**, **waking** a fire, **two sticks** (proposed)
+: The village's fire carried over the sea as embers in a clay pot (#1744, `-fire-in-a-pot`, off; `EmberPot`, `PotAboard`). A **breath** is the pot
+  held up close in both hands by somebody standing or sitting still, three seconds of it. Embers go **grey** when they want one, and somebody near says
+  so. **Waking** a fire is the minute and a half from a glow to the logs (`FirstFire`). **Two sticks** make a fire where there is none (`TwoSticks`):
+  rubbed fast enough they leave a coal in the dust, and a heap that smokes on by itself has one in it. Not the **ember pot** of the cap landing's rooms.
 
 **Beam**
 : A pole lashed across two hulls to hold them together (D9). Two canoes and
@@ -873,7 +883,19 @@ and the sailing word follows once in brackets.
 : The Evening Door is **lava flows** laid one on the other, 15 to 40 m thick, all dipping gently one way (`LavaFlows`). From below, a flow is a thin **red
   soil** it baked, straight **columns**, a **mass** of small crooked ones and a rubbly top, its **rubble**. The soil weathers back, so the next flow stands
   behind a ledge: the wall climbs in **steps**, one a flow, each with a **grass bank** against the foot of the next. A **thread** is a thin fall of water
-  that comes out at a red soil and runs down the steps; it is not the great fall.
+  that comes out at a red soil and falls from step to step; it is not the great fall. In a wind it is a **blown fall** (`BlownFalls`): torn to spray before it
+  reaches the sea.
+
+**White birds** (of a cliff), **great block**, **spray haze** and **wind-clipped** (what tells how high the Evening Door is, #1660)
+: The **white birds** (`CliffBirds`) are the hundreds that sit on its ledges and turn before its face, at a bird's true size, fewer the higher; they are no
+  colony of the game's fishing birds and nobody hunts them. A **great block** is one of the few old fallen stones, as large as a house, that stand in the
+  shallows at its foot with the sea breaking round them (`RockShoals`). The **spray haze** is the pale air that lies on the lowest thirty metres of the rock seen
+  from far. **Wind-clipped** trees (`WindClipped`) are the small ones of a high crest, a quarter of their height by 130 m.
+
+**Cliff in layers**, its **layer**, **soft foot**, **joint**, and a rock's **page** (every other high island, #1660)
+: A cliff built as its rock was laid (`StoneLayers`): **layers** one on the other, all dipping gently one way, each standing on a **soft foot** that has weathered
+  back under it, the stone over it parted by **joints** into columns, blocks, plates or **buttresses** (joints that run down through every layer; a joint the sea has opened is a **cleft**, a wide one a **geo**). A rock's **page** (`LayerPage`) is its few numbers: how thick, how they dip,
+  how each breaks, how far it stands back, what grows on a step, where water runs. There are three: *basalt flows*, *chalk with flint lines*, *sandstone ledges*.
 
 **Old scar**, **fresh scar**, **bare heap**, **stretch** and **facet** (of the broken cliffs, #1661)
 : Where rock once broke from a cliff is a scar. An **old scar** is centuries old: dark as the face round it, lichen on it, grass and small bushes on its
@@ -1978,7 +2000,8 @@ and the sailing word follows once in brackets.
 
 **The day's shore**
 : The one shore over the water that all of home's jobs lie on that day, on the board and from people's hands (`NextShore`, `docs/design/studies/first-evenings-jobs/`), so that two
-  jobs are one way there and back. It is never the shore the crew was on last.
+  jobs are one way there and back. It is never the shore the crew was on last; but a village has had its turn only when a job there was taken, not when the crew
+  called to sell.
 
 **Ask from the hand**, **their mat**
 : What somebody of home asks from their own hand (#1567), not on the ask board: they say what they lack when a hand is raised to them, hold out its token, and
@@ -2347,6 +2370,11 @@ and the sailing word follows once in brackets.
 : The village canoe's oar (B155): held in a hand over the side, it drives the canoe as an oar does a raft (W/S;
   one in each hand, A/D turn). No new button (D7): the hand that holds it paddles. Paddled, the canoe makes the
   crossing to the forest island against the wind; since 2026-12-23 the raft may make it too (D34).
+
+**Paper table**
+: A paper prototype laid out on one browser page (`tools/paper-table/`): its sheets, pieces and hidden strips as printed,
+  moved by one mouse in a screen that friends share in a call. It keeps no rule but that two pieces can't lie on one
+  square; the players keep the rest, as round a real table.
 
 **Passing** (the giant bird's), and the **hush**
 : The giant bird's shadow coming in from the sea, over an island's top and out again (K43). The hush is its sign: the
@@ -3323,6 +3351,24 @@ and the sailing word follows once in brackets.
   wall from the north, strongest just before dawn (a strong wind) and easing to a light one in the afternoon, whole
   within 3 km of the wall and gone by 18 km. Both take the belt's share of the weather's own wind (`beltShare`); none in a
   storm; a fog or a calm stills them as it does the belts.
+
+**Prevailing wind**
+: The wind that blows most at a place (#1745, `PrevailingWind`), the same in a world for ever: its wind belt's, or the trade wind's or the ice wind's at the
+  world's edges, weaker in a slack. Not the weather's steering, which says which way the storms drift.
+
+**Wind-pruned**
+: What the prevailing wind has made of a tree (#1745, `WindPruned`, `-true-size`): on a rim high over the sea 3 to 9 m, its crown a flat, thick table that
+  rises to leeward, its trunk leaning away from the wind; bushes and grass there lie in **cushions**. Behind a crest or in a hollow nothing is changed. So
+  the trees of a cape say where the wind comes from, on a still day too.
+
+**Wind cushion**
+: A wood the prevailing wind has closed into one low, thick roof (#1745, `WindCushion`, `-true-size`): crowns that touch, broad for what they lost in height,
+  no trunk to be seen, lying along the slope. A few old trees stand out of it bent, and more on rock, on a crest and on a cape's last metres.
+  It belongs to the forest island and the made islands; home keeps its wood.
+
+**Wind's sign**
+: The few trees at the edge of home's windward cape that the prevailing wind has bent (#1745, `WindSign`, `-true-size`), the only ones on home: a crew passing
+  reads from them where the wind comes from.
 
 **Wind level**
 : The wind's force on a scale of 0 to 6: 0 calm, 1 light, 2 fresh, 3 strong,

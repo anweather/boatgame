@@ -6,11 +6,12 @@
 TEXTURE2D(_CloudWander);
 TEXTURE2D(_CloudFields);
 static const float WanderSpan = 24000.0, FieldsSpan = 120000.0;
-static const float SheetFrom = 5000.0, SheetTo = 5350.0;
+static const float SheetFrom = 5000.0, SheetTo = 5350.0, MapStormThinsFrom = 38000.0, MapStormThinsTo = 50000.0;
 static bool FairHere = false, FairFound = false;
 static float2 PlainAir = 0.0;
-static bool LandNear = true;
+static float4 HeapWander = 0.0, HeapField = 0.0;
 static bool WildThickens = true;
+static const float WildUnknown = 1.0e8;
 static float WildHigh = 1.0e9, WildLies = 0.0, WildDamp = 1.0;
 
 float4 PlainField(float layer, float3 q, float4 wander);
@@ -21,40 +22,54 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     local = 0.0;
     storm = 0.0;
     float gather = saturate(_CloudFluff);
+    marched *= 1.0 - gather * smoothstep(MapStormThinsFrom, MapStormThinsTo, dist);
     float seaForm = SeaShapesClouds ? saturate(_CloudSea) * (1.0 - gather) : 0.0;
     float layer = (p.y - _CloudBase) / (_CloudTop - _CloudBase);
     if (layer < 0.0 || layer > 1.0) return 0.0;
     float2 lean = _CloudWindDir * layer * 2500.0;
     float3 q = float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y);
-    float2 warp, wander;
+    float2 warp, wander, isles = p.xz - lean;
     float4 field = 0.0;
+    float land = 0.0;
+    bool bare = false;
     [branch] if (gather > 0.0)
     {
-        float4 wandered = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
-        warp = wandered.xy;
-        wander = wandered.zw;
-        field = PlainField(layer, q, wandered);
-        [branch] if (gather >= 1.0 && layer > WildHigh && thin <= 0.0)
+        warp = HeapWander.xy;
+        wander = HeapWander.zw;
+        field = HeapField;
+        isles += warp * 500.0;
+        [branch] if (LandClose) land = LandAt(isles);
+        bare = MapBare && land <= 0.0 && gather >= 1.0;
+        [branch] if (gather >= 1.0 && (layer > WildHigh || bare) && thin <= 0.0)
         {
-            float heapTop, swells, heapHere = PlainHeap(field, WildDamp, heapTop, swells);
-            [branch] if (layer >= heapTop + WildLies || (!WildThickens && heapHere < 0.02))
+            float heapTop, swells, heapHere = PlainHeap(field, WildHigh < WildUnknown ? WildDamp : 1.0, heapTop, swells);
+            [branch] if (layer >= heapTop + (bare ? 0.0 : WildLies) || ((bare || !WildThickens) && heapHere < 0.02))
             {
                 local = 1.0;
                 return 0.0;
             }
         }
     }
-    else warp = wander = WarpAt(q.xz);
+    else
+    {
+        warp = wander = WarpAt(q.xz);
+        isles += warp * 500.0;
+        [branch] if (LandClose) land = LandAt(isles);
+    }
     float4 wide = 0.0;
-    [branch] if (!FairHere) wide = RegionWide(p.xz - lean);
+    [branch] if (!FairHere && (!MapBare || land > 0.0)) wide = RegionWide(p.xz - lean);
     float4 rg = Region(p.xz - lean + warp * 9000.0);
     wide.gb *= marched;
     rg *= marched;
     float over = rg.a * (gather > 0.0 ? 1.0 - HeapsSplit() : 1.0);
-    float2 isles = p.xz - lean + warp * 500.0;
+    FairFound = bare && max(rg.g, rg.b) <= 0.0 && over <= FairSheetFrom && (dist >= 0.0 || thin <= 0.0);
+    [branch] if (FairFound)
+    {
+        PlainAir = float2(rg.r, over);
+        return 0.0;
+    }
     float landKept = gather > 0.0 ? (1.0 - CastOver) * (1.0 - gather * smoothstep(LandCapFrom, LandCapGone, wide.a)) : 1.0;
-    float land = 0.0;
-    [branch] if (LandNear) land = LandAt(isles) * landKept;
+    land *= landKept;
     float2 bulge = 0.0;
     if (layer > TallBulgeFrom && max(max(wide.g * 4.0, NearStormTower(wide)), land) > 0.05)
     {
@@ -62,18 +77,20 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
         bulge = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / TallBulgeSize, 0).r - 0.5) * float2(cos(turn), sin(turn))
             * TallBulge * smoothstep(TallBulgeFrom, TallBulgeFull, layer);
     }
-    [branch] if (bulge.x != 0.0 && LandNear)
+    [branch] if (bulge.x != 0.0 && LandClose)
         land = LandAt(isles + bulge) * landKept;
     float towers = land;
     if (max(wide.g, wide.b) > 0.001)
         towers = max(saturate(RegionAt(p.xz - lean + warp * StormWobble + bulge, 1.0).g * marched * TowersBroad), land);
     rg.r = max(rg.r, land * 1.2);
     float4 front = 0.0;
-    [branch] if (!FairHere || (p.y >= SheetFrom && p.y <= SheetTo)) front = Region2(p.xz - lean + warp * 7000.0 + StrayOver(q.xz, 6000.0) * 3000.0);
+    [branch] if ((!FairHere && !MapBare) || (p.y >= SheetFrom && p.y <= SheetTo)) front = Region2(p.xz - lean + warp * 7000.0 + StrayOver(q.xz, 6000.0) * 3000.0);
     float rainSheet = front.b * marched;
     float sheetBase = 0.2 * (1.0 - smoothstep(0.12, 0.75, rainSheet));
     storm = max(max(rg.b * lerp(0.35, 1.0, saturate(max(towers, rg.a - 0.5))), over * 0.5), rainSheet * sqrt(rainSheet) * 0.8);
-    float anvil = Anvil(q, layer, p.xz - lean + warp * StormWobble, dist >= 0.0), sheets = max(thin * saturate(1.0 - front.g * 1.6), anvil);
+    float anvil = 0.0;
+    [branch] if (!MapBare) anvil = Anvil(q, layer, p.xz - lean + warp * StormWobble, dist >= 0.0);
+    float sheets = max(thin * saturate(1.0 - front.g * 1.6), anvil);
     float boost = 1.0 + 1.5 * storm;
     FairFound = gather >= 1.0 && anvil <= 0.0 && max(max(wide.g, wide.b), max(rg.g, rg.b)) <= 0.0 && max(land, rainSheet) <= 0.0 && over <= FairSheetFrom
         && (dist >= 0.0 || thin <= 0.0);
@@ -120,7 +137,8 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     type = saturate(type + GatherHeaped * gather * smoothstep(0.3, 0.6, type));
     foot = lerp(sheet, foot, type);
     float heads = 0.0;
-    [branch] if (!FairHere && (!alone || max(max(towers, wide.b), rg.b) > 0.0)) heads = Footprints(q.xz * 0.4 + 5000.0, 24000.0).r;
+    bool tallHere = max(max(towers, wide.b), rg.b) > 0.0;
+    [branch] if (!FairHere && tallHere) heads = Footprints(q.xz * 0.4 + 5000.0, 24000.0).r;
     float mass = saturate(towers * 2.0) * (0.6 + 0.4 * heads);
     float core = saturate((rg.b - 0.03) / 0.75) * smoothstep(0.2, 0.6, rg.a);
     storm = max(storm, StormBaseShade * core);
@@ -140,19 +158,25 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
 #ifdef SKY_MOUNTAIN
     low = Lidded(low);
 #endif
-    float tower = smoothstep(0.0, 0.8, towers) * 0.6 * (0.5 + 0.5 * heads);
-    float dark = max(rg.b, wide.b);
-    float stormy = smoothstep(0.0, 0.2, max(core, saturate((wide.b - 0.03) / 0.75)));
-    float stormTower = stormy * lerp(StormFoot, StormSummit(dark) * (0.94 + 0.06 * heads), smoothstep(0.0, StormFull, towers));
-    float top = max(low, max(tower * (1.0 - stormy), max(smoothstep(0.0, 1.0, core) * StormDeck, stormTower)));
-    float sheetTop = sheetBase + smoothstep(0.0, 0.6, rainSheet) * (0.22 + 0.08 * cells.g) * (1.0 - 0.6 * sheetBase / 0.2);
-    float sheetRim = saturate((rainSheet - (1.0 - cells.r * 0.7 - small * 0.3) * 0.35 * (1.0 - rainSheet)) * 2.4);
-    float sheetBottom = max(0.0, sheetBase + (small - 0.5) * 0.03 * saturate(rainSheet * 3.0));
     float solid = foot * lerp(1.0, smoothstep(0.05, 0.24, foot), type);
-    float deckRim = saturate(core * 2.0 - DeckRagged * (1.0 - cells.r)) * (1.0 - smoothstep(StormDeck, StormDeck * 1.6, layer));
-    float towerRim = stormy * saturate(towers / (StormSkin * lerp(0.45, 1.0, StormSize(dark)))) * 0.45;
-    float inward = max(solid * (1.0 - stormy * smoothstep(low, low + 0.04, layer)), max(mass * (1.0 - stormy), max(deckRim, towerRim)));
-    float bottom = 0.0;
+    float dark = max(rg.b, wide.b), stormy = 0.0, deckRim = 0.0, towerRim = 0.0, top = low, inward = solid;
+    [branch] if (tallHere)
+    {
+        float tower = smoothstep(0.0, 0.8, towers) * 0.6 * (0.5 + 0.5 * heads);
+        stormy = smoothstep(0.0, 0.2, max(core, saturate((wide.b - 0.03) / 0.75)));
+        float stormTower = stormy * lerp(StormFoot, StormSummit(dark) * (0.94 + 0.06 * heads), smoothstep(0.0, StormFull, towers));
+        top = max(low, max(tower * (1.0 - stormy), max(smoothstep(0.0, 1.0, core) * StormDeck, stormTower)));
+        deckRim = saturate(core * 2.0 - DeckRagged * (1.0 - cells.r)) * (1.0 - smoothstep(StormDeck, StormDeck * 1.6, layer));
+        towerRim = stormy * saturate(towers / (StormSkin * lerp(0.45, 1.0, StormSize(dark)))) * 0.45;
+        inward = max(solid * (1.0 - stormy * smoothstep(low, low + 0.04, layer)), max(mass * (1.0 - stormy), max(deckRim, towerRim)));
+    }
+    float sheetTop = 0.0, sheetRim = 0.0, sheetBottom = 0.0, bottom = 0.0;
+    [branch] if (rainSheet > 0.0)
+    {
+        sheetTop = sheetBase + smoothstep(0.0, 0.6, rainSheet) * (0.22 + 0.08 * cells.g) * (1.0 - 0.6 * sheetBase / 0.2);
+        sheetRim = saturate((rainSheet - (1.0 - cells.r * 0.7 - small * 0.3) * 0.35 * (1.0 - rainSheet)) * 2.4);
+        sheetBottom = max(0.0, sheetBase + (small - 0.5) * 0.03 * saturate(rainSheet * 3.0));
+    }
     if (sheetRim >= 0.02 && sheetTop > top && layer < sheetTop)
     {
         if (sheetBottom <= top)
@@ -233,7 +257,7 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     float whole = smoothstep(0.0, CottonWhole, envelope);
     [branch] if (cotton > 0.0) v = lerp(v, (envelope - CottonFrom) * CottonSteep + (n - 0.5) * CottonLumps * (dist < 0.0 ? CottonLightLumps : 1.0) * whole, cotton);
     float detail = dist < 0.0 ? 0.0 : 1.0 - smoothstep(25000.0, 50000.0, dist), wispy = 0.5;
-    if (detail > 0.0 && v > -0.15)
+    if (detail > 0.0 && v > -0.15 && (cotton < 1.0 || v * CottonWispsWithin < 1.0))
     {
         float3 dq = qd + float3(0, _CloudWind.y, 0);
         float dn = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 600.0, _CloudFluff > 0.0 ? max(log2((25.0 + dist * 0.006) * 32.0 / 600.0) - FluffErodeSharp, 0.0) : 0.0).r;
@@ -250,8 +274,11 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     [branch] if (seaForm > 0.0 && detail > 0.0 && v > -SeaLumpEats * 0.5)
         v -= SeaLumps(qd + float3(0, _CloudWind.y, 0), v, local, dist) * (1.0 - deck) * (1.0 - tall) * lerp(1.0, SeaTowerLumpsKept, saturate(mountain) * seaForm);
     [branch] if (_CloudFluff > 0.0 && (detail > 0.0 || dist < 0.0) && v > -FluffEats * 0.5)
-        v -= Fluff(qd + float3(0, _CloudWind.y, 0), v, lerp(0.6, 1.0, saturate(type + tall)) * (1.0 - deck), dist) * lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6))
-            * lerp(1.0, CottonBillows * (dist < 0.0 ? CottonLightLumps : 1.0) * whole, cotton);
+    {
+        float felt = lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6)) * lerp(1.0, CottonBillows * (dist < 0.0 ? CottonLightLumps : 1.0) * whole, cotton);
+        float nothing = dist < 0.0 ? 0.0 : cotton < 1.0 ? -FluffFringeReach : CottonNothing;
+        v -= Fluff(qd + float3(0, _CloudWind.y, 0), v, lerp(0.6, 1.0, saturate(type + tall)) * (1.0 - deck), dist, felt, nothing) * felt;
+    }
     float body = lerp(1.0, lerp(DeckThin, DeckDense, heavy), deck) * thick / (top - bottom);
     float edge = lerp(4.0, dist < 0.0 ? FluffLightEdge : FluffEdge, saturate(_CloudFluff) * (1.0 - deck));
     [branch] if (seaForm > 0.0 && dist >= 0.0) edge = lerp(edge, edge * SeaEdgeSoft * lerp(1.0, SeaTowerSoft, saturate(mountain))
@@ -269,31 +296,6 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     return max(shaped * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)) * body * lerp(1.0, GatherDense, gather * type * (1.0 - deck)), sheets) * boost;
 }
 
-float HeapsDensity(float3 p, float dist, float thin, out float local, out float storm)
-{
-    StormHere body = (StormHere)0;
-    body.kept = 1.0;
-#ifdef SKY_STORM_ALOFT
-    body.kept = AloftKept;
-    body.local = 1.0;
-#else
-    [branch] if (_StormAfarWay.w > 0.0 && _CloudFluff > 0.0 && !FairHere) body = StormBodyAt(p, dist);
-#endif
-    local = body.local;
-    storm = body.storm;
-    float thick = body.thick;
-    FairFound = false;
-    [branch] if (body.kept > 0.0)
-    {
-        float localOfMap, stormOfMap, map = HeapsOfMap(p, dist, thin, body.kept, localOfMap, stormOfMap);
-        [flatten] if (map >= thick)
-        {
-            local = localOfMap;
-            storm = stormOfMap;
-        }
-        thick = max(thick, map);
-    }
-    return thick;
-}
+#include "HeapsAndBodies.hlsl"
 
 #endif

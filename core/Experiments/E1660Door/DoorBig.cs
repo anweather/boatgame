@@ -51,10 +51,11 @@ public sealed class DoorBig
         var sheer = Sheer();
         Parallel.For(0, Side, j =>
         {
-            for (int i = 0; i < Side; i++) now[j * Side + i] = DoorFallCarved.Shaped(At(i, j), Shaped(At(i, j), was[j * Side + i], rim[j * Side + i], shaped[j * Side + i], sheer[j * Side + i]));
+            for (int i = 0; i < Side; i++) now[j * Side + i] = Shaped(At(i, j), was[j * Side + i], rim[j * Side + i], shaped[j * Side + i], sheer[j * Side + i]);
         });
         Blunt();
         InFlows(sheer);
+        for (int k = 0; k < now.Length; k++) now[k] = DoorFallCarved.Shaped(At(k % Side, k / Side), now[k]);
         Blunt();
         Rocks();
     }
@@ -80,6 +81,8 @@ public sealed class DoorBig
     public static Vector3 InFlow(Vector2 p, float y) => new(p.x, y, p.y - RockColumns.North);
 
     public static float FlowTop(int flow, Vector2 p) => LavaFlows.TopOf(flow, p.x, p.y - RockColumns.North);
+
+    public static float SoftAtTheSea(Vector2 p) => Mathf.Clamp01(1.5f - Mathf.Abs(FlowTop(0, p) - 0.6f) / 4f);
 
     static float LedgeWide(int flow, Vector2 p)
     {
@@ -130,7 +133,7 @@ public sealed class DoorBig
         for (int k = 0; k < now.Length; k++)
         {
             var p = At(k % Side, k / Side);
-            float free = Mathf.Clamp01((kept[k] - 2f) / LeastStep) * (ByAStack(p) ? 1f : sheer[k]) * Mathf.Clamp01((now[k] - 3f) / 5f);
+            float free = Mathf.Clamp01((shaped[k] - 2f) / LeastStep) * (ByAStack(p) ? 1f : sheer[k]) * Mathf.Clamp01((now[k] - 3f) / 5f);
             if (FanAt(p) is var fan && fan > now[k] - 1f) free = 0f;
             now[k] = Mathf.Lerp(now[k], made[k], free);
         }
@@ -273,6 +276,16 @@ public sealed class DoorBig
         return FanTop.y - FanSteep * off * (1f + 0.12f * Shaping.Noise(turn / 24f, off / 90f, 1669)) + 1.2f * Shaping.Rough(p, 14f, 3, 1670);
     }
 
+    const float NearestTheWay = -1.4f, TooSteepForTurf = 1.3f;
+
+    bool Sheerly(int i, int j)
+    {
+        if (i < 1 || j < 1 || i >= Side - 1 || j >= Side - 1) return false;
+        int k = j * Side + i;
+        float u = (now[k + 1] - now[k - 1]) / (2f * Cell), v = (now[k + Side] - now[k - Side]) / (2f * Cell);
+        return u * u + v * v > TooSteepForTurf * TooSteepForTurf;
+    }
+
     void Rocks()
     {
         var steep = new float[now.Length];
@@ -304,7 +317,7 @@ public sealed class DoorBig
             for (int i = 0; i < Side; i++)
             {
                 if (ByAStack(At(i, j)) || bank[j * Side + i]) less[j * Side + i] = 1f;
-                if (kept[j * Side + i] < 1f && !Door(At(i, j)) && !bank[j * Side + i]) less[j * Side + i] = 0f;
+                if (kept[j * Side + i] < (steep[j * Side + i] > 0.5f && Sheerly(i, j) ? NearestTheWay : 1f) && !Door(At(i, j)) && !bank[j * Side + i]) less[j * Side + i] = 0f;
             }
         var near = Run(less, 1f);
         var far = Run(less, 0f);

@@ -106,7 +106,7 @@ public static class BeachPlants
             if (normal.y < UprightFrom) return;
             if (!Choose(laid, local, h, normal, U(plan, index, 3), out var kind)) return;
             var downhill = new Vector2(normal.x, normal.z);
-            var piece = Make(plan, index, kind, local, h, downhill);
+            var piece = Make(laid, index, kind, local, h, downhill);
             if (!Fits(piece, Ground, laid.Normal)) return;
             if (!Clear(plan, laid.anchor, piece, stems)) return;
             if (!ClearOfSpots(piece, spots)) return;
@@ -170,8 +170,9 @@ public static class BeachPlants
         return t * t * (3f - 2f * t);
     }
 
-    static Piece Make(IslandPlan plan, int index, Kind kind, Vector2 local, float h, Vector2 downhill)
+    static Piece Make(Laying laid, int index, Kind kind, Vector2 local, float h, Vector2 downhill)
     {
+        var plan = laid.plan;
         float a = U(plan, index, 4), b = U(plan, index, 5), c = U(plan, index, 6), d = U(plan, index, 7);
         float down = downhill.sqrMagnitude > 1e-8f ? Mathf.Atan2(downhill.x, downhill.y) * Mathf.Rad2Deg : d * 360f;
         Vector3 size;
@@ -184,7 +185,7 @@ public static class BeachPlants
                 break;
             case Kind.SeaGrass:
             {
-                float within = Mathf.Lerp(SmallestOut, 1.1f, Company(plan.centre + local)), wide = Mathf.Lerp(0.35f, 0.9f, a) * within;
+                float within = Mathf.Lerp(SmallestOut, 1.1f, Company(laid.World(local))), wide = Mathf.Lerp(0.35f, 0.9f, a) * within;
                 size = new Vector3(wide, Mathf.Lerp(0.3f, 0.7f, b) * within, wide * Mathf.Lerp(0.8f, 1.2f, c));
                 turn = d * 360f;
                 break;

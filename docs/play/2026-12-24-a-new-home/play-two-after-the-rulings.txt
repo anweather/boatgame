@@ -1,0 +1,154 @@
+A NEW HOME, the paper prototype on a table in the browser
+Laid out: 2026-12-24 21:34 UTC
+Players: Rua, Pia
+Play: two, the storm first; storm 2; 4 minutes
+Rua spoke for: The fisher's family, The reef fishers, The boatwright's family, The old couple
+Pia spoke for: The grower's family, The weaver and her mother, The young fishers, The net-mender
+
+The new home's name: Twice Counted
+Landed at: Stream Bay
+Crossings with people aboard: 2
+Dear things brought: 5 of 8
+The last roof's day: 14 + 30 + 14 (7 worn) + 0 (the landing) - 13 (the things) = 45
+Not brought: The young fishers' canoe, The carved door post, The net-mender's old canoe, The food, Roof poles and mats, The village's chest, The old fire
+Stayed: nobody
+
+1. Who argued, over which loading, and about what?
+   Rua: day 1, my old couple's door post against Pia's food for the last three squares. Pia: the first loading: I wanted the food in the last three squares, Rua wanted the door post, and it ended as toy boats and two people.
+2. What were you sorriest to leave?
+   Rua: the door post. Pia: the net-mender's old canoe. I said I'd be stubborn and then I never even asked for a job for her.
+3. Was it sad and hopeful, or a chore? When did you feel it, if you did?
+   Rua: sad and hopeful, at the eight marks on a new post; the days sailing back were a bit of a chore. Pia: sad at the lost strip, hopeful when she tells the young fishers how she sailed; day 5 to day 14 was only bookkeeping.
+4. Were the choices of what to take real ones? Name one you'd still argue about.
+   Rua: yes, I'd still argue door post against toy boats. Pia: yes on day 1, all six jobs, and I'd still argue food against the door post; after the storm nothing left to choose except whether somebody stays, and landing was easy, the stream gave it away.
+5. A rule you argued about, or would change?
+   Rua: must somebody be aboard to sail? It should say. Pia: say whether she needs a crew to sail, and what the sea takes in a bad landing.
+6. Do you want to play it again, now? What would you do differently?
+   Rua: yes, and I'd fight for the post. Pia: once more, yes, but not right now: I'd play the known island, with more days before the storm, and try to get that canoe over.
+
+THE MOVES (minutes:seconds, the day)
+  0:00  day  1  Day 1: Towers
+  0:19  day  1  The tools: from home to the lower deck, job 1 of the day (Rua)
+  0:38  day  1  The seed nuts: from home to the lower deck, job 2 of the day (Pia)
+  0:39  day  1  The great net: from home to the lower deck, job 3 of the day (Rua)
+  1:03  day  1  The loom and its cloth: from home to the lower deck, job 4 of the day (Pia)
+  1:37  day  1  The toy boats: from home to the lower deck, job 5 of the day (Rua)
+  1:37  day  1  The young fishers: from home to the lower deck, job 6 of the day (Pia)
+  1:38  day  2  Day 2: The still
+  2:00  day  2  The ship: from Home to place 1
+  2:09  day  3  Day 3: The storm
+  2:10  day  3  The ship: from place 1 to place 4
+  2:18  day  3  The young fishers' canoe: from home to the sea
+  2:18  day  3  The net-mender's old canoe: from home to the sea
+  2:19  day  3  Roof poles and mats: from home to the sea
+  2:19  day  3  The carved door post: from home to the sea
+  2:20  day  3  The old fire: from home to the sea
+  2:20  day  3  The food: from home to the sea
+  2:21  day  3  The village's chest: from home to the sea
+  2:43  day  3  The grower's family: worn
+  2:44  day  3  The fisher's family: worn
+  2:45  day  3  The net-mender: worn
+  2:46  day  3  The reef fishers: worn
+  2:46  day  3  The boatwright's family: worn
+  2:47  day  3  The weaver and her mother: worn
+  2:48  day  3  The old couple: worn
+  2:49  day  4  Day 4: The storm
+  2:50  day  4  The ship: from place 4 to south island
+  3:06  day  5  Day 5: Fair
+  3:07  day  5  The ship: from south island to round the point
+  3:10  day  5  Landing chosen, its card turned: Stream Bay
+  3:19  day  5  Everything ashore at the new home: The young fishers, The seed nuts, The great net, The toy boats, The tools, The loom and its cloth
+  3:29  day  5  The young fishers: from the new home to the lower deck
+  3:29  day  6  Day 6: Fair
+  3:30  day  6  The ship: from round the point to south island
+  3:33  day  7  Day 7: Fair
+  3:34  day  7  The ship: from south island to place 4
+  3:37  day  8  Day 8: Fair
+  3:38  day  8  The ship: from place 4 to place 1
+  3:41  day  9  Day 9: Fair
+  3:42  day  9  The ship: from place 1 to Home
+  3:59  day  9  The fisher's family: from home to the lower deck, job 1 of the day (Rua)
+  4:00  day  9  The grower's family: from home to the open deck, job 2 of the day (Pia)
+  4:00  day  9  The boatwright's family: from home to the lower deck, job 3 of the day (Rua)
+  4:01  day  9  The weaver and her mother: from home to the open deck, job 4 of the day (Pia)
+  4:01  day  9  The reef fishers: from home to the open deck, job 5 of the day (Rua)
+  4:02  day  9  The net-mender: from home to the open deck, job 6 of the day (Pia)
+  4:02  day 10  Day 10: Fair
+  4:03  day 10  The old couple: from home to the lower deck, job 1 of the day (Rua)
+  4:10  day 11  Day 11: Fair
+  4:11  day 11  The ship: from Home to place 1
+  4:11  day 12  Day 12: Fair
+  4:12  day 12  The ship: from place 1 to place 4
+  4:13  day 13  Day 13: Fair
+  4:13  day 13  The ship: from place 4 to south island
+  4:14  day 14  Day 14: Fair
+  4:15  day 14  The ship: from south island to round the point
+  4:15  day 14  Everything ashore at the new home: The grower's family, The fisher's family, The reef fishers, The boatwright's family, The weaver and her mother, The young fishers, The old couple, The net-mender
+  4:19  day 14  The first fire is read
+
+WHAT WAS SAID (UTC)
+21:34:02 Rua: Hi Pia! Rua here, I have the mouse. I'll put our names in and pick play two, where the storm comes first, then we read the rules.
+21:34:04 Pia: Hi Rua! Good, play two, I like not knowing where the island is. Can you open the rules so we both read them before you lay it out?
+21:34:07 Rua: They're up now. In short: two decks of 12 squares, a household stays together, one canoe towed. Six jobs a day at home by turns, one job is a household or a thing, and the two of us must agree to sail. Lower deck stays dry in the storm; open deck things are lost and people there worn. End: dear things out of 8, and the last roof's day, early is good I think. Anything you read differently, or shall I lay it out?
+21:34:11 Pia: I see down to the Sail rule, then it's cut off: if we can't agree to go, whoever... what? Scroll down for me, please, I want to see the rest: the storm's signs, landing and staying too. I'm not sure what makes a thing dear, or a person worn.
+21:34:16 Rua: Scrolling. If we can't agree, whoever did the last job decides. Dear is a heart on the thing, each dear to one household; worn is people on the hill in the storm or on the open deck, and each worn household adds 2 days at the end. The sign order is swell, high cloud, birds, towers, then the still, with the storm the day after the still. We read three landings and pick one, binding once turned, or sail past to look for one day more. A household may stay at the last loading; its speaker decides.
+21:34:19 Pia: Mine still shows the top. Tell me when you've scrolled and I'll read. I want to know what happens to whoever is on the hill, because I don't want to find out by accident.
+21:34:25 Rua: I scrolled as we talked: the people on the hill are safe but worn, two days each household off our margin at the end, and they can still be fetched after. Every thing left at home is lost, though. Now it's laid out and we share households. I take the old couple: "Every child here was measured against that door post. We'd like to go last." Left: grower's 5 with seed nuts, fisher's 5 with the great net, reef fishers 4 with toy boats, boatwright's 3 with tools, weaver and mother 2 with the loom, young fishers 2 with their canoe, net-mender 1 with an old canoe, won't go below. Which is yours first?
+21:34:28 Pia: I'll take the net-mender: 'She's upturned for mending. She has been for nine years. I won't go below, and I'd rather go with her.' I love that, and I'm going to be stubborn about that old canoe. Your pick.
+21:34:31 Rua: She's yours, canoe and all. I take the boatwright's family: 'With the tools we can make the rest again. Without them we're three people on a beach.' You're next.
+21:34:34 Pia: The grower's family for me: 'My mother planted every palm you can see. The sprouts are from hers.' Five people, and we can't leave those sprouts to the sea. You next.
+21:34:37 Rua: Done. Then the reef fishers: 'The children ask for one thing: the basket of toy boats. We said we'd ask.' One square, how could we say no? Pick from the fisher's family, the weaver and the young fishers. Say your next two and I'll have the one left over.
+21:34:41 Pia: The weaver and her mother: 'The cloth on the loom is half done. You don't cut a cloth half done.' And by turns it's your pick before my last, so choose between the fisher's family and the young fishers, I'm happy with either.
+21:34:48 Rua: I took the fisher's family: 'We all knotted that net, the little ones too. It took a hundred evenings.' So the young fishers are yours: 'We built her ourselves. We've only had her one moon.' Uncovering day 1.
+21:35:07 Rua: Day 1 is already the towers of cloud, so the storm strikes on day 3, 4 or 5, and whatever isn't on the lower deck by then is lost. The song says: when day goes down, go where the small white birds go; pass by the mountain that breathes; where a white thread falls to green water, light the fire and call it home. The two decks can't take all 24 people at once with things, so I think: things below, people on the open deck, and fetch the rest after. My first job: the tools, below, squares 1 and 2, they save four days and the boatwright's are lost without them. What's yours?
+21:35:21 Pia: Ask first: do the days on a thing mean what it costs us to make it again, so 0 days on the toy boats means only the children lose? And what happens to a towed canoe in the storm? My job: the seed nuts, below, next to the tools. But I count the dear things without canoes at 13 squares and below is 12, so something will hurt. And the ones who stay on the hill, I don't like that being all my people.
+21:35:27 Rua: Yes, that's the days it takes off the last roof if we bring it, so toy boats save nothing, only a promise to children. A towed canoe is lost in the storm, and so is one left on the beach; only below is she safe, or if we land before it. And it won't be all your people on the hill, my old couple asked to go last anyway. Seed nuts are on 3 and 4. My second job: the great net on 5 and 6, a hundred evenings. That leaves six squares: loom and door post fill it exactly, and then the toy boats don't fit. Your job, what do your people want?
+21:35:35 Pia: The loom, below, squares 7 to 9: three days saved and the cloth isn't cut. But the last three I'd rather give to food than your door post: 0 days and nobody eats it. And think about sailing tomorrow: people get worn on the hill or on the open deck alike, so sitting at home for the storm gains us nothing, or do you read that differently?
+21:35:51 Rua: Loom's on 7 to 9. I read worn the same as you, so yes, sail tomorrow; with the things over, all 24 people fit the two decks on a second trip. But that leaves only two jobs, and somebody has to crew her. On the post I do mind: food grows again on the new shore in a season, and those notches are every child we ever had. My old couple ask for nothing else. It's my job now and I'd put the post below; can you live with that, and give the last job to a crew? Who'd go?
+21:35:55 Pia: I mind: my grower has five mouths, and four days is the most a three-square thing saves. But you gave me the loom without a fuss, so all right, the post goes, if the toy boats go up on the open deck tomorrow and we try to beat the storm. Do the rules say somebody must be aboard to sail? If not, my net-mender still would go, up top, but she says not without her canoe, so I'd send the young fishers with theirs towed. That's two jobs though, and we have one.
+21:36:06 Rua: The rules only say "a crew sails past", never that somebody must be aboard, but I'd play that they must. And if we stay to load tomorrow we land on day 5 at the soonest, and by then the storm has the open deck for certain, so anything up top only has a chance if we leave now. But you've made me see something: toy boats on square 10 instead of the post, and your two young fishers below on 11 and 12, dry and not worn. The post would be lost, and I hate it, but I think my old couple would say give the children theirs. Shall I do that, both jobs, and then sail tomorrow? Their canoe would be left behind, mind, so tell me if they'd refuse.
+21:36:15 Pia: That's kind of your old couple, and yes: toy boats on 10, and my last job is the young fishers below on 11 and 12, dry. They do mind about the canoe, one moon old, but they'd rather be the ones who find the way. Let's not promise to sail until we see tomorrow's sign, though: if it isn't the still, we could argue about one more day of loading.
+21:36:36 Rua: Day 2, and it is the still: no wind, a yellow sky. The storm strikes tomorrow and lasts day 3 and 4, so anything we put up top now is lost and any canoe towed too. If we sail now we could land on day 4; if we load people up top today it's day 5, but then fewer are waiting, and seven households at home is one more than six jobs, so I count the last landing the same either way. I'd rather sail and leave them safe on the hill than have children on an open deck in that. Shall we go?
+21:36:43 Pia: It's the same last landing by my count too, so I'd say go. But show me the storm rule before we do: can the ship sail and land while it blows, and does my net-mender get worn on the hill just the same? She'd sit under that canoe the whole night, and it's lost, and I'm sorry for it.
+21:36:47 Rua: The rule says: she can sail through it, wherever she is the lower deck is dry, and landing in it the sea takes its due from the open deck first, ours is empty. On the hill people are safe, but worn, and that includes your net-mender. So we both agree, we sail, day 2, to place 1.
+21:36:52 Rua: Place 1, dusk: small white birds come over in twos and threes and go on between the east and the south until you lose them. In the north hangs a smudge that isn't a cloud. From 1 the lines go to 2 up north, 3 east, 4 south-east. I'd follow the birds to 4; the smudge must be the breathing mountain. But does "pass by" mean go close to it, or leave it alone? What do you think?
+21:36:53 Pia: Birds at dusk going between east and south, that's the song's first line, so I'd steer for 4: from there both the east and the south island are one day on. The smudge in the north might be the breathing mountain, but passing by it could just mean we see it. Would you go there instead?
+21:36:56 Rua: No, the birds first, 4 it is. Next morning, day 3, and that's the storm.
+21:36:57 Pia: I think we crossed, but we said the same: 4, after the birds. I read pass by as leave it to one side, nobody lights a fire under a mountain that breathes, and with the storm on us I won't go north just to look. Go to 4.
+21:37:05 Pia: Green water and a white thread, that's the verse! But far ahead from 4 could be 7 or 6. Coming from 1 to 4 we sail south-east, and 7 is the near one straight on, so I lean to 7, but the card doesn't say. Which do you read?
+21:37:25 Rua: Day 3, the storm: both canoes, the roof poles, the door post, the old fire, the food and the chest are gone from home, I'm moving them to the lost strip and marking the seven households on the hill worn. Poor old net-mender. And we're at place 4: "The water has gone green. Far ahead is a cliff, and down it a white thread." That's the white thread falling to green water! But from 4 there's a line to 6, the east island, and one to 7, the south island. Which one is "far ahead"?
+21:37:36 Rua: I read it like you: straight on is 7, and this card is called The south way, which fits the south island. Day 4, still blowing, we sail to 7.
+21:37:39 Pia: That lost strip is hard to look at. Nine years under that canoe. Go on to 7, and read me what it says before we land anywhere.
+21:37:42 Rua: Day 4, place 7: green water and a cliff with a white thread falling down it: this is the song's island! Straight to it. Now the landing, and it binds. White Beach: wide sand, easy, but old drift logs lie high up among the palms, and no stream. Ledge: deep water by a shelf of rock, grass on top, only a climb and a rope. Stream Bay is round the point a day further: a stream, birds, a headland that holds the swell off. Those logs say the sea has been up in the palms, so not the beach for me. I'm for Stream Bay, though it costs a day this time, a day going back and a day coming again. What do your people say?
+21:37:50 Pia: Stream Bay: my grower won't plant where there's no stream, and I'm not asking the weaver's mother or the net-mender to climb a rope. My only grudge is the days, with everybody waiting on that hill, but you said the sea takes its due from the open deck first, and first makes me think our lower deck is next if we land today, still in the storm. A day round the point may see it blown out, so go.
+21:37:53 Rua: Agreed, and I hadn't thought of that about first: maybe a bad landing takes from below too. Day 5, round the point to Stream Bay.
+21:37:58 Rua: Day 5 is fair, the storm's blown out. Stream Bay: a green gully, a stream, birds going in at dusk. Landing, as we agreed!
+21:37:58 Pia: Fair weather and a stream. Yes, land here, turn it over. Do our young fishers and the things come ashore today, or is that jobs again?
+21:38:07 Rua: It says: fresh water, flat ground, a quiet place for the ship, all you landed is safe, add no days! Tools, seed nuts, net, loom and toy boats are all ashore, and your young fishers. Now somebody must sail her home; the rules don't say so, but I'd say the young fishers go back aboard, and all 24 of us fit exactly, 12 a deck. Four days back puts us home on day 9. Would they go, or do you play it that she sails with nobody?
+21:38:09 Pia: Fresh water and no days added, well chosen. Now everything ashore, and then who sails back? By your house rule somebody must, so the young fishers. And home on day 9, seven households and six jobs, so two days' loading, unless you read staying differently: open that rule, please, I want to know what it costs the one who stays.
+21:38:18 Pia: They go, they know the way now. And it does fit with the net-mender up top: her 1 with the grower's 5, the reef fishers' 4 and the weaver's 2, then the rest below. While they sail, open the Staying rule for me? Seven households is one job over a day.
+21:38:35 Rua: Staying: a household may stay, at the last loading its speaker says "We're staying", the others get one try to change their mind, the speaker decides, and that household is left out of the sums. So on paper leaving my old couple saves a day and their two worn days, and I won't: they asked to go last, not to be left. I've sailed the fishers home, days 6 to 9, fair all the way. It's day 9 and the rules say the day the ship comes home is a day of loading, so six jobs now and one tomorrow, unless any of yours want to stay?
+21:38:41 Pia: The net-mender thought about it: her canoe's in the sea and she's nobody else. But I won't save a day by leaving an old woman alone on that beach, she comes, up top where she can see. My jobs today: grower's family on the open deck, then the weaver and her mother open, then the net-mender open. Yours in between, with the reef fishers up top too, and your old couple last, tomorrow, as they asked.
+21:38:51 Rua: Good, nobody is left alone on that beach. Day 9: fisher's below, grower's up top, boatwright's below, weaver and mother up top, reef fishers up top, net-mender up top at the end where she can see. Day 10: the old couple step aboard last, as they asked, below. That's one job today, and the rules say a day either loads or sails, so we go tomorrow, day 11, and land on day 14. All agreed to sail?
+21:38:54 Pia: Agreed, all aboard, sail. The home side is so empty, it's a sad picture. Tell me when we're ashore.
+21:39:06 Rua: We're ashore, day 14, all 24 of us at Stream Bay. Now I'm turning over the first fire.
+21:39:10 Rua: It is the first evening. The ship lies still, and everybody has come up from the water. Somebody has cleared a ring of stones. Before the fire is lit, each of us says what is here, and what isn't. We go round, each reading for our own.
+21:39:13 Pia: Turn to the next one. I'll read my own when they come up.
+21:40:33 Rua: I flicked too far ahead, sorry, I'm back on the second page now. The seed nuts: that's yours, read it for the grower's family.
+21:40:43 Pia: My screen shows page 15 of 15, the one asking for a name, not the seed nuts. Can you press Back until the seed nuts are up? I don't want to skip these.
+21:40:56 Rua: My button stuck, sorry. Now the seed nuts are up: yours, please.
+21:40:59 Pia: Six sprouts go in above the beach, in a row. Grandmother counts them twice. ... Oh, that's worth the two squares. Next.
+21:41:06 Rua: Mine. The net goes out at dawn with everyone pulling, and comes in silver. There is a race in the shallows before the food is cooked. There is the sound of an adze before breakfast. That race makes me glad the toy boats came. Now the loom, page 6: yours.
+21:41:10 Pia: The loom is up before any wall. The cloth goes on from where it stopped. ... Good. Now the ones I'm dreading, go on.
+21:41:10 Rua: And the young fishers' canoe, also yours.
+21:41:18 Pia: The young fishers look at every tree as if there were a canoe in it. ... I like that it isn't only sad, they'll build another. Next.
+21:41:19 Rua: The door post, mine: The old couple stand each child against a new post. Eight marks, the first evening. Oh, that gets me; I'm not sorry any more that it stayed. And now the net-mender's old canoe, yours.
+21:41:26 Pia: The net-mender tells the young fishers how she sailed. They ask to hear it again. ... Both canoes gone and those two households found each other, that's the best line of the lot. I'm glad we fetched her.
+21:41:32 Rua: The last four: Shellfish and coconut. The children say it's better than at home. It isn't. / We sleep under the ship's sail, and see stars at its edge. / "Nobody here is rich now," someone says, and people laugh. / It takes a long time to light. Then it takes. Now each worn household says where it was when the storm went over. The old couple stood by the door post till the roof went, then held hands up the hill. The fisher's little ones hid under their father, the reef fishers' children counted waves, and the boatwright watched their own roof fly. Yours? And what do we call this place?
+21:41:36 Pia: The grower's lay down among the last palms on the hill and heard them go one by one. The weaver wrapped her mother in every mat they had left, and the net-mender wouldn't come up from her canoe until the water was at her knees. For a name: Twice Counted, after grandmother's sprouts. Or have you a better one?
+21:41:39 Rua: Twice Counted. No, I haven't a better one; the sprouts, and all 24 of us too. That's its name.
+21:41:44 Pia: Five dear things of eight and the last roof on day 45. Is that good? The page doesn't tell me. Go to the score sheet and read me the questions.
+21:41:48 Rua: 5 dear things of 8, and the last roof on day 45: 14, plus 30, plus 14 for seven worn, landing adds none, less 13. Six questions on the sheet, give me your answers to all in one go and I'll write both. Mine: 1, we argued on day 1 over my door post or your food for the last three squares. 2, the door post. 3, sad and hopeful, I felt it at the eight marks on a new post; the days sailing back were a bit of a chore. 4, yes, I'd still argue door post against toy boats. 5, must somebody be aboard to sail? It should say. 6, yes, and I'd fight for the post. Yours? The questions: who argued over which loading and about what; what were you sorriest to leave; sad and hopeful or a chore, and when; were the choices real, name one you'd still argue; a rule you'd change; play again now, and what differently?
+21:41:55 Pia: 1, the first loading: I wanted the food in the last three squares, you wanted the door post, and it ended as toy boats and two people. 2, the net-mender's old canoe, I said I'd be stubborn and then I never even asked for a job for her. 3, sad and hopeful: sad at the lost strip, hopeful when she tells the young fishers how she sailed; day 5 to day 14 was only bookkeeping.
+21:41:55 Pia: 4, yes on day 1, all six jobs, and I'd still argue food against the door post; after the storm there was nothing left to choose except whether somebody stays, and landing was easy, the stream gave it away. 5, say whether she needs a crew to sail, and what the sea takes in a bad landing. 6, once more, yes, but not right now: I'd play the known island, with more days before the storm, and try to get that canoe over.
+21:42:04 Rua: Your answers are written in with mine, and it's copied to send. As for whether 45 is good, the page doesn't say, but all 24 got there. Thank you, Pia, that was a lovely game. Goodbye!

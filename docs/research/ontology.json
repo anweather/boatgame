@@ -1077,6 +1077,17 @@
       "land-2026-12-20-short-hike-tiny-open-world.md"
      ],
      "checked": "read"
+    },
+    {
+     "id": "blown-sand",
+     "name": "Sand that runs in the wind",
+     "what": "Dry sand running ankle-deep over a beach in a strong wind, more of it in each gust, none where it is wet or in shelter (RunningSand, RunningSand.hlsl).",
+     "level": 2,
+     "why": "From stills of bare sand alone two strangers read the wind's way and its strength, and saw a gust a second or two before it came; the grass tufts beside it stand still, and what it takes on a card is not told.",
+     "evidence": [
+      "#1731"
+     ],
+     "checked": "built"
     }
    ]
   },

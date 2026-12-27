@@ -31,7 +31,8 @@ After the arch was basalt, the cliffs beside it were still boxes. Now the whole 
   foot; the mass's lines short, bent and fading; pits, chipped edges and a wet dark skin a step away.
 - **Right angles** (`tools/measure/rock-edges.py`, now with `--faces` for the edges inside the rock): in the cliffs beside the arch 17 to 22 in a hundred (22 at the left of the 330 m view, over the fifth asked), photographs 19 to 21,
   before 15 to 26; in the outline from a kilometre 11, before 25. A tenth to a fifth is what chance gives, so this sum hardly tells boxes from basalt inside a face: the eye does.
-- `make` takes about 35 minutes on 4 cores, most of it asking the skin again for what has no hold; `draft` is a quick look.
+- `make` takes about 35 minutes on 4 cores (10 on the PC's 16), most of it asking the skin again for what has no hold; `draft` is a quick look.
+- **Squares are joined to the nearest border point within 3 cm** (`DoorLight.Met`, #1754): two neighbours work out the same point up to 2 cm apart, and a point left alone is a crack that the coarse finenesses open to metres. `DoorWholeTests` looks for such windows from sixteen places at sea.
 
 ## The arch in real basalt (2026-12-23, `arch-1` to `arch-8`)
 

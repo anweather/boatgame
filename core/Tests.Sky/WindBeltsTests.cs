@@ -180,4 +180,21 @@ public class WindBeltsTests
         Assert.Greater(held, 20);
         Assert.Greater(moved, 5, "the shift moves the ice wind's level");
     }
+
+    [Test]
+    public void WhatTheTreesHaveGrownByIsTheWindThatBlows()
+    {
+        for (int seed = 1; seed <= 20; seed++)
+        {
+            var belts = new WindBelts(seed);
+            foreach (var at in Places())
+            {
+                var blows = belts.Wind(at);
+                if (blows.magnitude < 0.5f) continue;
+                var from = PrevailingWind.From(seed, at);
+                Assert.Less(Vector2.Angle(-blows, from), 25f, $"seed {seed} at {at}");
+                Assert.That(from.magnitude, Is.InRange(PrevailingWind.Slackest - 1e-3f, 1.001f));
+            }
+        }
+    }
 }

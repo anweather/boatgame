@@ -112,8 +112,7 @@ public partial class Sailor
         bool seated = Rest.Seated(Pose);
         steadyEyes = seated ? Rest.Steady(steadyEyes, eyes.y, GameClock.FrameTookSeconds) : eyes.y;
         eyes.y = steadyEyes;
-        var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, boat.transform.up), seated ? Rest.TiltShare(rideShare, GameClock.Multiplier) : rideShare);
-        var turn = tilt * Quaternion.Euler(pitch, heading + yaw, 0f);
+        var turn = LooksAboard(seated);
         view.transform.SetPositionAndRotation(eyes + LeanedAhead(), turn);
         view.fieldOfView = AboardSums.Widened(view.fieldOfView, restFov, root.Body.linearVelocity, widenBy, dt);
 
@@ -130,11 +129,11 @@ public partial class Sailor
             if (h != null && h.carried)
             {
                 float dip = boat.Rowing.BailDip(Bailing);
-                var carry = AboardSums.Carried(ShoulderOf(eyes, body, i), body, i, dip);
+                var carry = SeesOwnHands ? OwnHands.Carried(eyes, body, i, dip) : AboardSums.Carried(ShoulderOf(eyes, body, i), body, i, dip);
                 h.transform.position = carry;
-                at[i] = carry + Vector3.up * Grips.CarryOver;
+                at[i] = OwnReach(i, eyes, body, carry + Vector3.up * Grips.CarryOver);
             }
-            else if (h != null) h.Aim = at[i] = h.HandAt(ShoulderOf(eyes, body, i), ArmReach(i), false, true);
+            else if (h != null) h.Aim = at[i] = HandOn(i, h, ShoulderOf(eyes, body, i));
             else if (HeldOn(i, eyes, body) is Vector3 on)
             {
                 at[i] = on;
@@ -156,7 +155,7 @@ public partial class Sailor
             robot.DeckFloor = FloorHere(boat.design);
             for (int i = 0; i < 2; i++)
                 if (Holding[i] != null) robot.GraspsHandle(i, Holding[i], body * Vector3.right);
-                else if (looseAboard[i]) robot.GraspsLoose(i, LooseThings.Me, LooseGrips.From(ShoulderOf(eyes, body, i), body), at[i]);
+                else if (looseAboard[i]) robot.GraspsLoose(i, LooseThings.Me, TakesFrom(i, eyes, body), at[i]);
             robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - EyesAboard + lowered, false, pitch, HandAboard(0, eyes, heading), HandAboard(1, eyes, heading), null, Pose, OnEdge);
         }
     }

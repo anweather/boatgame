@@ -23,6 +23,13 @@ public struct SurfBed
         return math.lerp(math.lerp(cells[k], cells[k + 1], f.x), math.lerp(cells[k + n], cells[k + n + 1], f.x), f.y);
     }
 
+    public (float offshore, UnityEngine.Vector2 shoreward) ShoreAt(UnityEngine.Vector2 world)
+    {
+        var at = new float2(world.x, world.y);
+        var way = WayAt(at);
+        return (At(at).w, new UnityEngine.Vector2(way.x, way.y));
+    }
+
     public float2 WayAt(float2 world)
     {
         if (!present) return 0f;

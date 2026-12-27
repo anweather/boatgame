@@ -27,6 +27,7 @@ public sealed class PlantedIsland
     public string biome = "";
     public int seed;
     public Vector2 weatherFrom = Vector2.up;
+    public Vector2 wind;
     public float peak = 1f;
     public Vector2? view, landing;
     public readonly List<Round> built = new();

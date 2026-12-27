@@ -1,0 +1,20 @@
+among HomesPeople
+fly on
+at w:35534,60,-35955
+wait 45
+folk
+hour 23
+wait 8
+folk
+shot ras23-over
+fly off
+by 0 1.6 20
+shot ras23-0
+by 2 1.6 20
+shot ras23-2
+by 4 1.6 20
+shot ras23-4
+by 7 1.6 20
+shot ras23-7
+by 10 1.6 20
+shot ras23-10

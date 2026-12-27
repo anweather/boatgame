@@ -39,6 +39,7 @@ Shader "Boat/Sky"
             #include "StarField.hlsl"
             #include "SkyOver.hlsl"
             #include "InTheGrey.hlsl"
+            #include "SunSeen.hlsl"
 
             TEXTURE2D(_CloudsTex); SAMPLER(sampler_CloudsTex);
             TEXTURE2D(_CloudRaysTex); SAMPLER(sampler_CloudRaysTex);
@@ -209,7 +210,7 @@ Shader "Boat/Sky"
                 float3 sun = normalize(_SunDirection);
                 [branch] if (_FogDrifts * _FogLook.x > 0.0) haze = (half3)(haze * lerp(1.0, FogLit(d, sun) / FogLit(normalize(float3(d.x, 0.0, d.z)), sun),
                     smoothstep(FogOneWithTheLine, FogItsOwnFrom, d.y)));
-                SkyAir a = SkyAirAt(d, sun, _SunDisc);
+                SkyAir a = SkyAirAt(d, sun);
                 float4 c;
                 float bands = 1.0;
                 if (CloudsFromPass)
@@ -231,7 +232,9 @@ Shader "Boat/Sky"
                 }
                 float3 night = 0.0;
                 float curtains = 1.0;
-                [branch] if (c.a > 0.0) night = Night(d, a.air, 1.0, c.a);
+                float3 behind = a.air;
+                [branch] if (_SunDisc > 0.0 && dot(d, sun) > SunSeenFrom) behind = WithTheSun(behind, d, sun, c);
+                [branch] if (c.a > 0.0) night = Night(d, behind, 1.0, c.a);
                 [branch] if (a.near > 0.0) curtains = RainCurtains(d);
                 half3 seen = SkySeen(a, d, sun, night, c, bands, haze, curtains);
                 float within = EyeWithinBelt();

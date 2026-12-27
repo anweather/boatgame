@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Flying, a debug way of getting about (B243, B317): turned on and off by the Debug page's row or both sticks clicked together, left where you are; over open sea the pace builds the longer the move is held (Flight), the right hand's trigger boosts and the left's brakes, the view widening and banking into a turn (#1530), and the body is laid out in the air (RobotBody's flying pose).
+// Flying, a debug way of getting about (B243, B317): turned on and off by the Debug page's row or both sticks clicked together, left where you are, or, over land this machine has not raised yet, held in the air until it stands (Alighting: let go at once one fell through the island into the sea under it); well above the sea or the ground the pace builds the longer the move is held (Flight), the right hand's trigger boosts and the left's brakes, the view widening and banking into a turn (#1530), and the body is laid out in the air (RobotBody's flying pose).
 public partial class Sailor
 {
     public bool Flying { get; private set; }
@@ -12,8 +12,17 @@ public partial class Sailor
     public float BrakePulled { get; private set; }
 
     float flyBoost, flyBank, flyYawWas;
+    float flyOver;
     float flyHeld, flyLandAhead = float.MaxValue, flyLookedAt = -1f;
     static readonly List<IslandPlan> flyNear = new();
+
+    readonly Alighting alighting = new();
+
+    public void FlyOrAlight()
+    {
+        if (Flying) alighting.Ask();
+        else Fly(true);
+    }
 
     public void Fly(bool on)
     {
@@ -21,6 +30,7 @@ public partial class Sailor
         if (on && boat != null) Leave(Vector3.up, 0.3f);
         else if (on) at = transform.position;
         Flying = on;
+        alighting.Over();
         HangingOn = null;
         Diving = false;
         Climb = 0f;
@@ -30,7 +40,7 @@ public partial class Sailor
         InAir = true;
         rise = 0f;
         fly = Vector3.zero;
-        flyHeld = 0f;
+        flyHeld = flyOver = 0f;
         flyBoost = flyBank = 0f;
         flyYawWas = yaw;
         flyLookedAt = -1f;
@@ -45,14 +55,14 @@ public partial class Sailor
         if (boat != null) Leave(Vector3.up, 0.3f);
         var way = Flight.Way(yaw, pitch, move, up, down);
         flyHeld = SailorDeeds.Held(flyHeld, move, dt);
-        float overSea = at.y - theSea.HeightAt(at);
-        if (SailorDeeds.FlyLooksAgain(GameClock.Time, flyLookedAt))
+                if (SailorDeeds.FlyLooksAgain(GameClock.Time, flyLookedAt))
         {
             flyLookedAt = GameClock.Time;
-            flyLandAhead = LandAhead(new Vector2(way.x, way.z));
+            flyLandAhead = LandAhead(new Vector2(way.x, way.z), way.y);
         }
+        flyOver = Flight.OverEased(flyOver, Flight.Over(at.y, theSea.HeightAt(at), Highest(new Vector2(at.x, at.z))), dt);
         flyBoost = Flight.Toward(flyBoost, BoostPulled, dt, Flight.Eases);
-        FlightSpeed = Flight.Pace(FlightSpeed, flyHeld, Running, flyLandAhead, overSea, flyBoost, BrakePulled, dt);
+        FlightSpeed = Flight.Pace(FlightSpeed, flyHeld, Running, flyLandAhead, flyOver, flyBoost, BrakePulled, dt);
         float turning = SailorDeeds.Turning(flyYawWas, yaw, dt);
         flyYawWas = yaw;
         flyBank = Flight.Toward(flyBank, MenuRows.Open ? 0f : Flight.Bank(turning), dt, Flight.BankEases);
@@ -67,7 +77,7 @@ public partial class Sailor
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
     }
 
-    float LandAhead(Vector2 heading)
+    float LandAhead(Vector2 heading, float up)
     {
         var islands = Islands.Instance;
         int seed = islands != null ? islands.seed : 1;
@@ -75,7 +85,7 @@ public partial class Sailor
         float far = Flight.Top * Flight.ClearAhead;
         IslandPlan.Near(seed, here, far, flyNear);
         if (flyNear.Count == 0) return far;
-        return Flight.LandAhead(Highest, here, heading, far);
+        return Flight.LandAhead(Highest, here, heading, far, at.y, up / Mathf.Max(heading.magnitude, 0.01f));
     }
 
     static float Highest(Vector2 p)
@@ -93,6 +103,16 @@ public partial class Sailor
         public override bool Takes(Sailor s, in Frame f)
         {
             if (!s.Flying) return false;
+            if (s.alighting.Asked)
+            {
+                if (!s.alighting.Comes(HeldAshore.NoLandYet(s.at, s.alighting.Waited), GameClock.FrameTookSeconds))
+                {
+                    s.FlyAbout(Vector2.zero, false, false);
+                    return true;
+                }
+                s.Fly(false);
+                return false;
+            }
             s.FlyAbout(f.move, f.up, f.down);
             return true;
         }

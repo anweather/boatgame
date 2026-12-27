@@ -41,6 +41,7 @@ public sealed class HomeVillageLamps : MonoBehaviour
             light.range = Reach;
             light.shadows = LightShadows.None;
             light.enabled = false;
+            GroundLampsLit.Hang(light);
             made.lights[i] = light;
         }
         return made;

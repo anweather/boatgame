@@ -29,14 +29,14 @@ float2 ShallowBend(half3 n, half3 soft, float here, float over)
     return seen * min(BendBy * over / max(here, 0.5), BendMost);
 }
 
-half3 ShallowSeen(half3 open, half3 bed, float along, float under, float water, half3 lit, half3 absorbed, float rain, float stirred)
+half3 ShallowSeen(half3 open, half3 bed, float under, float water, half3 lit, half3 absorbed, float rain, float stirred, float deep)
 {
     half3 clear = exp(-absorbed * ShallowClearer * water) * (1.0 - 0.75 * rain);
     half3 color = lerp(open, bed, clear);
     float pale = saturate(dot(bed, half3(0.3, 0.59, 0.11)) / max(dot(lit, half3(0.3, 0.59, 0.11)), 1e-3) * 2.2);
     color += ShallowGlow * lit * (pale * (1.0 - exp(-0.9 * under)) * exp(-0.22 * under));
     half3 milky = lit * lerp(half3(0.05, 0.06, 0.06), half3(0.25, 0.33, 0.27), pale);
-    return lerp(color, milky, 1.0 - exp(-along * 0.9 * stirred));
+    return lerp(color, milky, 1.0 - exp(-deep * 0.9 * stirred));
 }
 
 static const float LaceStrays = 0.36, LaceWidest = 1.25;

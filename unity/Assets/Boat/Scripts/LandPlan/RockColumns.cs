@@ -1,4 +1,4 @@
-// The basalt of the Evening Door as lines through the stone (#1660), after Akun Island, Fingal's Cave and Staffa's south face, flow by flow (LavaFlows): slender columns, five and six sided, side by side. Three sets of them: the arch's legs stand and spread towards the water like a fan; each flow's columns stand on its red soil, in bays, each with a lean of its own, parted by faults; and over them its mass of thin crooked stone lies in sheaves that turn every way. Says of any place which set, which column of it and how far from its middle; what is broken off is DoorBody's. Shaders/RockColumns.hlsl paints from the same sums, number for number (RockColumnsTests holds them together).
+// The basalt of the Evening Door as lines through the stone (#1660), after Akun Island, Fingal's Cave and Staffa's south face, flow by flow (LavaFlows): slender columns, five and six sided, side by side. Three sets of them: the arch's legs stand upright and spread a little towards the water; each flow's columns stand on its red soil, in bays, each with a lean of its own, parted by faults; and over them its mass of thin crooked stone lies in sheaves that turn every way. Says of any place which set, which column of it and how far from its middle; what is broken off is DoorBody's. Shaders/RockColumns.hlsl paints from the same sums, number for number (RockColumnsTests holds them together).
 using System;
 using UnityEngine;
 
@@ -42,7 +42,7 @@ public readonly struct ColumnFrame
 
 public static class RockColumns
 {
-    public const float North = -10f, Wide = 1.16f, ThinWide = 0.95f, Uneven = 0.8f, Row = 0.866f, Clump = 8f, BayWide = 54f;
+    public const float North = -10f, Wide = 1.16f, ThinWide = 0.95f, Uneven = 0.52f, Row = 0.866f, Clump = 8f, BayWide = 54f;
 
     public static uint Hash(int i, int j, int k)
     {
@@ -101,8 +101,8 @@ public static class RockColumns
     static ColumnFrame Coasted(uint own, Vector2 middle, int flow)
     {
         own = own * 0x9E3779B1u + (uint)flow * 0x27D4EB2Fu;
-        float turn = 6.2832f * Low(own * 0x85EBCA77u), lean = (flow < 2 ? 0.4f : 0.13f) * High(own * 0x85EBCA77u);
-        float fan = (flow < 2 ? 0.5f : 0f) * Mathf.Clamp01((230f - Mathf.Abs(middle.y)) / 90f) * Mathf.Clamp01((-170f - middle.x) / 40f);
+        float turn = 6.2832f * Low(own * 0x85EBCA77u), lean = (flow < 2 ? 0.17f : 0.09f) * High(own * 0x85EBCA77u);
+        float fan = (flow < 2 ? 0.08f : 0f) * Mathf.Clamp01((230f - Mathf.Abs(middle.y)) / 90f) * Mathf.Clamp01((-170f - middle.x) / 40f);
         var along = new Vector3(lean * Mathf.Cos(turn), 1f, lean * Mathf.Sin(turn) - (middle.y > 0f ? fan : -fan)).normalized;
         var across = new Vector3(along.y, -along.x, 0f).normalized;
         return new ColumnFrame(ColumnSet.Coast, (int)(own >> 8 & 0xffffu), 1f, Vector3.zero, across, along, Vector3.Cross(across, along));
@@ -143,9 +143,9 @@ public static class RockColumns
         return Coasted(Bay(p, out var middle, out _), middle, flow.flow);
     }
 
-    static float Fanned(float side) => side > 0f ? 0.0075f : 0.0055f;
+    static float Fanned(float side) => side > 0f ? 0.0014f : 0.0011f;
 
-    static float Leant(float side) => side > 0f ? 0.24f : 0.3f;
+    static float Leant(float side) => side > 0f ? 0.05f : 0.06f;
 
     public static Vector3 Laid(in ColumnFrame f, Vector3 world)
     {

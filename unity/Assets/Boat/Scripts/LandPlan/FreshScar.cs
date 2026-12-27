@@ -12,6 +12,7 @@ public sealed class FreshScar
     public readonly Vector3 middle, foot, outward;
     public readonly float wide, tall, deep;
     internal int Rests { get; set; }
+    public bool Smooth { get; internal set; }
     readonly int mx, my, mz, ox, oz, apart, high;
 
     public FreshScar(int key, Vector3 middle, Vector3 foot, Vector3 outward, float wide, float tall, float deep)
@@ -58,6 +59,7 @@ public sealed class FreshScar
     {
         block = 0;
         if (!Near(x, y, z)) return 0;
+        if (Smooth) return Shell(x, y, z, out block);
         Laid(x, y, z, out int along, out int up);
         int i = Cut(along, apart, 0, 1), j = Cut(up + (int)(Own(i, 0, 2) * high), high, i, 3);
         float a = (i + 1f) * apart / (0.5f * wide * Unit), u = ((j + 1f) * high - Own(i, 0, 2) * high) / (0.5f * tall * Unit), off = a * a + u * u + 0.55f * (Own(i, j, 4) - 0.5f);
@@ -65,6 +67,27 @@ public sealed class FreshScar
         block = (i + 512) * 1024 + j + 512;
         float into = Mathf.Min(1f, 0.52f + 1.3f * (1f - off)) * (0.62f + 0.38f * Own(i, j, 5)) * (1f + 0.22f * Mathf.Clamp(u, -1f, 1f));
         return (int)(into * deep * Unit);
+    }
+
+    const float ShellWaves = 6.5f, ShellRagged = 0.34f, ShellDown = 0.95f, ShellSharp = 1.7f;
+
+    int Shell(int x, int y, int z, out int block)
+    {
+        block = 0;
+        float a = ((x - mx) / 1024f * -oz + (z - mz) / 1024f * ox) / Unit, u = (y - my) / (float)Unit, wave = BrokenCliffs.Noise(a / ShellWaves + (key & 63), u / ShellWaves, 42) + 0.4f * BrokenCliffs.Noise(a / (0.4f * ShellWaves), u / (0.4f * ShellWaves) + (key & 63), 43);
+        float narrow = 0.5f * wide * (1f - 0.3f * Mathf.Clamp(u / (0.5f * tall), 0f, 1f)), high = (u > 0f ? 0.5f : ShellDown) * tall, off = a * a / (narrow * narrow) + u * u / (high * high) + ShellRagged * wave;
+        if (off >= 1f) return 0;
+        block = 1;
+        float into = 1f - off;
+        return (int)(into * (ShellSharp - (ShellSharp - 1f) * into) * deep * Unit);
+    }
+
+    const float MeltsBy = 3.5f;
+
+    public int Melts(int bite)
+    {
+        float thin = 1f - Mathf.Clamp01(bite / (deep * Unit));
+        return (int)(MeltsBy * thin * thin * Unit);
     }
 
     public Vector3 Between(int block, int other, Vector3 way)
@@ -93,7 +116,9 @@ public sealed class FreshScar
 
     public float HeapOut => 7f + 0.45f * wide;
 
-    public float HeapTall => Mathf.Clamp(1.6f + 0.17f * wide, 2.5f, 7f);
+    public float HeapTall => Mathf.Clamp(1.6f + 0.17f * wide, 2.5f, 7f) * (Smooth ? ChalkFan : 1f);
+
+    const float ChalkFan = 1.5f;
 
     public bool Strewn(float x, float z, out float far)
     {

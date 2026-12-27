@@ -15,6 +15,9 @@ the lighter clouds on weaker machines?": "Yea do that"). What it left off, D66 t
     lets some slow cards through, so a card that takes over 16 ms of its own a picture for 20 seconds with the full clouds goes
     over to the light ones by itself, once, and keeps them (`CloudsWatched`). The menu is over both: low detail is always light,
     high always full.
+  - **Changed 2026-12-25 (the curator's ruling, easy to turn back; the user's RTX 4080 SUPER had gone over to the light clouds for good
+    while flying at 3840x2160):** a card that stays over 16 ms gives up the picture first, down the same ladder, and the clouds only after
+    the smallest; both for that session alone, tried anew at the next start. What is set in the menu stands.
   - **Under the light clouds a second net** (2026-12-24, #1647): a card that still takes over 22 ms of its own a picture for 15 seconds
     first gives up the four samples a pixel for URP's edge filter (a weak card, every Apple one, begins there: in a built game on the
     M2 Pro the samples cost 7 ms at sunset), then draws a smaller picture, 85, 75, then 67 in the hundred of each side, spread and sharpened by URP (`PictureStepped`). The menu's

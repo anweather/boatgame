@@ -52,7 +52,7 @@ public sealed class SurfStep : RaisingStep
     public override void Make(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        (g.shore, g.shoreWays) = ShoreField.Make(island.heights, island.n, island.step, island.plan.reefAt > 0f || island.plan.laid is { Reefed: true });
+        (g.shore, g.shoreWays) = ShoreField.Make(BrokenCliffsStep.Shoals(island), island.n, island.step, island.plan.reefAt > 0f || island.plan.laid is { Reefed: true });
     }
 
     public override IEnumerable RaiseInParts(RaisedIsland island)

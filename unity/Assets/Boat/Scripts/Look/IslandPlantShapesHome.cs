@@ -128,13 +128,14 @@ public static partial class IslandPlantShapes
         var fork = Trunk(b, level, high * 0.42f, 0.36f, 0.5f, shape * 1.7f, NutBark, NutBark * 1.15f);
         var leaves = new Leafage { deep = NutDeep, lit = NutLit, length = 0.62f, wide = 0.42f, flat = 0.6f, whole = 110, low = 34, spray = LeafSpray.Candlenut, sprays = 9, fork = fork, reach = high * 0.44f };
         if (level == Level.Far) return FarTree(new PlantBrush(39000 + shape * 7), high, high * 0.44f, leaves, NutBark);
+        int blooms = CutHere(leaves, level) ? 0 : By(level, 5, 0, 0);
         for (int k = 0; k < 6; k++)
         {
             float a = k * 2.39996f + shape * 0.9f, t = k / 5f, reach = high * Mathf.Lerp(0.29f, 0.06f, t) * b.U(0.9f, 1.12f), r = high * b.U(0.15f, 0.19f);
             var at = V(fork.x + Mathf.Sin(a) * reach, high * Mathf.Lerp(0.6f, 0.9f, t), fork.z + Mathf.Cos(a) * reach);
             Limb(b, level, fork, at, 0.17f, NutBark);
             Crown(b, at, r, leaves, level, 0.62f);
-            for (int i = 0; i < By(level, 5, 0, 0); i++)
+            for (int i = 0; i < blooms; i++)
             {
                 var w = PlantBrush.Way(i * 2.4f + k, b.U(0.4f, 1.2f));
                 b.Fan(at + Vector3.Scale(w, V(r, r * 0.6f, r)) * 1.06f, w, 0.2f, 6, NutBloom, NutBloom, 0.2f);
@@ -263,13 +264,13 @@ public static partial class IslandPlantShapes
         int props = By(level, 8, 5, 3);
         for (int k = 0; k < props; k++)
         {
-            float a = k * 2f * Mathf.PI / props + 0.3f, out2 = b.U(0.5f, 0.85f);
-            Vector3 from = V(0f, high * b.U(0.22f, 0.36f), 0f), to = V(Mathf.Sin(a) * out2, -0.15f, Mathf.Cos(a) * out2);
-            if (level == Level.Whole) b.Tube(new[] { from, to }, new[] { 0.05f, 0.045f }, 4, PropRoot, PropRoot * 0.85f);
+            float a = k * 2f * Mathf.PI / props + 0.3f, out2 = b.U(0.24f, 0.42f);
+            Vector3 from = V(Mathf.Sin(a) * 0.08f, high * b.U(0.1f, 0.24f), Mathf.Cos(a) * 0.08f), to = V(Mathf.Sin(a) * out2, -0.15f, Mathf.Cos(a) * out2);
+            if (level == Level.Whole) b.Tube(new[] { from, Vector3.Lerp(from, to, 0.5f) + V(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 0.05f, to }, new[] { 0.05f, 0.05f, 0.055f }, 4, PropRoot, PropRoot * 0.85f);
             else b.Stem(to, from, By(level, 0, 55, 80) * 0.001f, PropRoot);
         }
         if (level == Level.Far) b.Stem(V(0f, 0f, 0f), fork, 0.13f, PropBark);
-        else b.Tube(new[] { V(0f, 0.2f, 0f), V(0.05f, high * 0.4f, 0f), fork }, new[] { 0.13f, 0.12f, 0.11f }, By(level, 7, 4, 3), PropBark * 0.85f, PropBark, 0.15f);
+        else b.Tube(new[] { V(0f, -0.2f, 0f), V(0.05f, high * 0.4f, 0f), fork }, new[] { 0.15f, 0.12f, 0.11f }, By(level, 7, 4, 3), PropBark * 0.85f, PropBark, 0.15f);
         int heads = shape == 0 ? 4 : 3;
         for (int h = 0; h < heads; h++)
         {

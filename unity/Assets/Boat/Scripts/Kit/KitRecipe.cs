@@ -208,6 +208,8 @@ public sealed class KitRecipe
     public readonly int seed;
     public KitVariant variant;
     public float floor;
+    public bool dressed;
+    public int tone;
     public string sign = "";
     public float waterline = -1f;
     public bool nearOnly, soft;
@@ -464,7 +466,7 @@ public sealed class KitRecipe
         placedAt.Add((piece.type, to + by * new Vector3(piece.frontage * 0.5f, 0f, 0f), by * Vector3.back));
     }
 
-    void Grow(GrownSkin piece, Quaternion by, Vector3 to)
+    public void Grow(GrownSkin piece, Quaternion by, Vector3 to)
     {
         var g = grown.Find(k => k.look == piece.look && k.shown == piece.shown && k.within == (into == within || piece.within));
         if (g == null) grown.Add(g = new GrownSkin(piece.look, piece.shown, into == within || piece.within));
@@ -477,7 +479,7 @@ public sealed class KitRecipe
 
     public KitRecipe Restyled(System.Func<string, string> look)
     {
-        var r = new KitRecipe(city, type, role, open, frontage, depth, seed, variant) { floor = floor, sign = sign, waterline = waterline, hinge = hinge, nearOnly = nearOnly, shipLo = shipLo, shipHi = shipHi };
+        var r = new KitRecipe(city, type, role, open, frontage, depth, seed, variant) { dressed = dressed, tone = tone, floor = floor, sign = sign, waterline = waterline, hinge = hinge, nearOnly = nearOnly, shipLo = shipLo, shipHi = shipHi };
         r.parts.AddRange(parts);
         foreach (var l in partLooks) r.partLooks.Add(look(l));
         foreach (var s in near) r.near.Add(s.Looked(look(s.look)));
@@ -526,7 +528,7 @@ public sealed class KitRecipe
         foreach (var c in canopies) r.canopies.Add(new KitCanopy(c.at + by, c.reach));
         foreach (var s in storeys) r.storeys.Add(s.Moved(by));
         foreach (var (foot, head, w) in ladders) r.ladders.Add((foot + by, head + by, w));
-        foreach (var c in climbs) r.climbs.Add(new KitClimb(c.what, c.treads.ConvertAll(t => t + by)));
+        foreach (var c in climbs) r.climbs.Add(new KitClimb(c.what, c.treads.ConvertAll(t => t + by), c.crawled));
         foreach (var k in rooms) r.rooms.Add(k.Moved(by));
         foreach (var k in thresholds) r.thresholds.Add(k.Moved(by));
         foreach (var d in doors) r.doors.Add(new KitDoor(d.at + by, d.wide, d.high));

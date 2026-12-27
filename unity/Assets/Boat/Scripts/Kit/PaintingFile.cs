@@ -20,7 +20,9 @@ public readonly struct PaintingFile
         this.mean = mean;
     }
 
-    public static string NameOf(KitPainting p) => p.name + "-" + p.width + "x" + p.height + Extension;
+    public static string NameOf(KitPainting p) => NameOf(p.name, p.width, p.height);
+
+    public static string NameOf(string name, int width, int height) => name + "-" + width + "x" + height + Extension;
 
     public void Write(Stream to, byte[] picture)
     {
@@ -30,7 +32,9 @@ public readonly struct PaintingFile
         w.Write(picture);
     }
 
-    public static bool Head(Stream from, KitPainting p, out PaintingFile file)
+    public static bool Head(Stream from, KitPainting p, out PaintingFile file) => Head(from, p.width, p.height, out file);
+
+    public static bool Head(Stream from, int wide, int high, out PaintingFile file)
     {
         file = default;
         if (from.Length < HeadBytes) return false;
@@ -38,6 +42,6 @@ public readonly struct PaintingFile
         if (r.ReadInt32() != Magic || r.ReadInt32() != Version) return false;
         int width = r.ReadInt32(), height = r.ReadInt32(), format = r.ReadInt32(), bytes = r.ReadInt32();
         file = new PaintingFile(width, height, format, bytes, new Color(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), 1f));
-        return width == p.width && height == p.height && bytes > 0 && from.Length == HeadBytes + (long)bytes;
+        return width == wide && height == high && bytes > 0 && from.Length == HeadBytes + (long)bytes;
     }
 }

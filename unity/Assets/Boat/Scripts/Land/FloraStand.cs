@@ -12,6 +12,7 @@ public sealed partial class FloraStand
         public GraphicsBuffer buffer;
         public MaterialPropertyBlock block;
         public bool fades;
+        public Bounds box;
     }
 
     sealed class Slot
@@ -102,9 +103,9 @@ public sealed partial class FloraStand
                 bySquare[key] = patch;
                 patches.Add(patch);
             }
-            float reach = Mathf.Max(p.size.x, p.size.z) * 1.5f + 1f;
+            float reach = Mathf.Max(p.size.x, p.size.z) * 1.5f + 1f + 2f * p.lean.magnitude * p.size.y;
             patch.bounds.Encapsulate(new Bounds(at + Vector3.up * p.size.y * 0.5f, new Vector3(reach, p.size.y + 1f, reach)));
-            patch.slots[slot].Add(Matrix4x4.TRS(at, Quaternion.Euler(0f, p.turn, 0f), p.size));
+            patch.slots[slot].Add(p.Stood(at));
             extent.Encapsulate(patch.bounds);
             Counts[slot]++;
             placed.Add((p.kind, at, p.size));
@@ -145,8 +146,8 @@ public sealed partial class FloraStand
             for (int t = 0; t < 2; t++)
             {
                 bool tree = t == 1;
-                float s = TreeLevels.Toward(shownBy[i][t], away < (tree ? TreeFarTo : StandIns.To(ShrubFarTo, low)), at);
-                float w = TreeLevels.Toward(wholeBy[i][t], away < StandIns.To(tree ? TreeWholeTo : ShrubWholeTo, low), at);
+                float s = TreeLevels.Within(shownBy[i][t], away, tree ? TreeFarTo : StandIns.To(ShrubFarTo, low), at);
+                float w = TreeLevels.Within(wholeBy[i][t], away, StandIns.To(tree ? TreeWholeTo : ShrubWholeTo, low), at);
                 if (s != shownBy[i][t] || w != wholeBy[i][t]) stale = true;
                 shownBy[i][t] = s;
                 wholeBy[i][t] = w;
@@ -171,8 +172,8 @@ public sealed partial class FloraStand
                     var list = patches[i].slots[k];
                     if (list.Count == 0) continue;
                     int t = IsTree(slots[k].kind) ? 1 : 0;
-                    ForestStand.Add(slots[k].whole.drawn, list, TreeLevels.Whole(shownBy[i][t], wholeBy[i][t]));
-                    ForestStand.Add(slots[k].plain.drawn, list, TreeLevels.Plain(shownBy[i][t], wholeBy[i][t]));
+                    TreeLevels.Add(slots[k].whole.drawn, list, TreeLevels.Form.Whole, shownBy[i][t], wholeBy[i][t]);
+                    TreeLevels.Add(slots[k].plain.drawn, list, TreeLevels.Form.Plain, shownBy[i][t], wholeBy[i][t]);
                 }
             }
         }
@@ -198,6 +199,7 @@ public sealed partial class FloraStand
         {
             level.buffer.SetData(list);
             level.fades = TreeLevels.AnyFades(list);
+            level.box = CutLeavesStood.Box(list, level.mesh);
             ForestStand.UploadedBytes += list.Count * 64L;
         }
         var block = level.block ??= new MaterialPropertyBlock();
@@ -209,7 +211,7 @@ public sealed partial class FloraStand
         block.SetVector(LeafFlashId, PlantStand.Flash);
         LeafGrowthShown.Put(block, shapes[SlotOf(slot.kind, slot.shape)].whole, LeafGrowth.Of(slot.kind));
         var shadows = slot.shades && IsTree(slot.kind) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-        var rp = new RenderParams(StandInFades.Of(material, level.fades)) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        var rp = new RenderParams(StandInFades.Of(material, level.fades)) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = shadows == UnityEngine.Rendering.ShadowCastingMode.On ? level.box : extent, matProps = block };
         var (_, _, whole, plain) = shapes[SlotOf(slot.kind, slot.shape)];
         CutLeavesStood.Draw("flora", rp, level.mesh, level == slot.whole ? whole : plain, list.Count);
     }

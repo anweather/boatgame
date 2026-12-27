@@ -50,6 +50,8 @@ public class NetWordsTests
         Assert.AreEqual("player 2", NetWords.Talker(1));
         StringAssert.DoesNotContain("placed", NetWords.Voices(false, new[] { "the host" }));
         StringAssert.Contains("Talking: the host.", NetWords.Voices(false, new[] { "the host" }));
+        StringAssert.Contains("Your microphone is open: M mutes you.", NetWords.Voices(false, null));
+        StringAssert.Contains("muted", NetWords.Voices(true, null));
     }
 
     [Test]

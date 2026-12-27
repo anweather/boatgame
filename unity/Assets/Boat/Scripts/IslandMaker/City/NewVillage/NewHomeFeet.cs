@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using System.Linq;
 using UnityEngine;
 
 // How somebody walks in the new village (#1631, 206): round whatever stands or will stand there and rather on the worn ways than on the grass, which is what wears them. A half-metre grid over the village and its shore, blocked where a body cannot be (the homes, the pieces, the shore's things, what comes later: NewHomeLife), and the shortest way over it with a metre of grass dearer than a metre of path, pulled straight where nothing is in between. Made once a plan; a way once found is kept. The same on every machine.
@@ -15,6 +16,7 @@ public sealed class NewHomeFeet
     readonly Vector2 from;
     readonly float[] cost, high;
     readonly ConcurrentDictionary<(int, int), List<Vector2>> found = new();
+    readonly Lazy<(int[] of, int[] cells, int widest)> grounds;
 
     static readonly ConditionalWeakTable<HomeVillagePlan, NewHomeFeet> known = new();
 
@@ -29,6 +31,7 @@ public sealed class NewHomeFeet
     NewHomeFeet(HomeVillagePlan plan, NewHomeLife life, NewCamp camp)
     {
         this.plan = plan;
+        grounds = new Lazy<(int[] of, int[] cells, int widest)>(Grounds);
         Vector2 lo = plan.site.middle, hi = lo;
         void Take(Vector2 p) => (lo, hi) = (Vector2.Min(lo, p), Vector2.Max(hi, p));
         foreach (var h in plan.huts) Take(h.at);
@@ -143,9 +146,54 @@ public sealed class NewHomeFeet
 
     public bool Free(Vector2 p) => !float.IsInfinity(cost[Of(p)]);
 
-    int Freed(int k)
+    public bool Reached(Vector2 p) => Free(p) && grounds.Value.of[Of(p)] == grounds.Value.widest;
+
+    (int[] of, int[] cells, int widest) Grounds()
     {
-        if (!float.IsInfinity(cost[k])) return k;
+        var of = new int[cost.Length];
+        Array.Fill(of, -1);
+        var cells = new List<int>();
+        for (int k = 0; k < cost.Length; k++)
+            if (of[k] < 0 && !float.IsInfinity(cost[k])) cells.Add(Spread(k, cells.Count, of));
+        return (of, cells.ToArray(), cells.IndexOf(cells.Max()));
+    }
+
+    int Spread(int from, int ground, int[] of)
+    {
+        of[from] = ground;
+        var cells = new List<int> { from };
+        for (int i = 0; i < cells.Count; i++)
+            foreach (var step in next)
+            {
+                if (!Steps(cells[i], step, out int o, out _) || of[o] >= 0) continue;
+                of[o] = ground;
+                cells.Add(o);
+            }
+        return cells.Count;
+    }
+
+    bool Steps(int k, (int x, int y, float far) step, out int o, out float rise)
+    {
+        int x = k % across, y = k / across, i = x + step.x, j = y + step.y;
+        (o, rise) = (j * across + i, 0f);
+        if (i < 0 || j < 0 || i >= across || j >= up || float.IsInfinity(cost[o])) return false;
+        if (step.x != 0 && step.y != 0 && (float.IsInfinity(cost[y * across + i]) || float.IsInfinity(cost[j * across + x]))) return false;
+        rise = Mathf.Abs(high[o] - high[k]) / (step.far * Cell);
+        return rise <= Steepest;
+    }
+
+    (int s, int t) OnOneGround(int s, int t)
+    {
+        if (float.IsInfinity(cost[s]) || float.IsInfinity(cost[t])) return (s, t);
+        var (of, cells, _) = grounds.Value;
+        if (of[s] == of[t]) return (s, t);
+        return cells[of[s]] >= cells[of[t]] ? (s, Freed(t, of[s])) : (Freed(s, of[t]), t);
+    }
+
+    int Freed(int k, int ground = -1)
+    {
+        bool Taken(int o) => float.IsInfinity(cost[o]) || ground >= 0 && grounds.Value.of[o] != ground;
+        if (!Taken(k)) return k;
         for (float r = Cell; r < 9f; r += Cell)
         {
             int best = -1;
@@ -155,7 +203,7 @@ public sealed class NewHomeFeet
                 var p = At(k) + HomeVillageSite.Compass(a * 15f) * r;
                 int o = Of(p);
                 float far = (At(o) - At(k)).sqrMagnitude;
-                if (float.IsInfinity(cost[o]) || far >= least) continue;
+                if (Taken(o) || far >= least) continue;
                 (best, least) = (o, far);
             }
             if (best >= 0) return best;
@@ -187,7 +235,7 @@ public sealed class NewHomeFeet
 
     public List<Vector2> Way(Vector2 a, Vector2 b)
     {
-        int s = Freed(Of(a)), t = Freed(Of(b));
+        var (s, t) = OnOneGround(Freed(Of(a)), Freed(Of(b)));
         var middle = found.GetOrAdd((s, t), _ => Found(s, t));
         var line = new List<Vector2> { a };
         for (int i = 0; i < middle.Count; i++)
@@ -215,17 +263,10 @@ public sealed class NewHomeFeet
             open.Remove(open.Min);
             if (k == t) break;
             if (!done.Add(k)) continue;
-            int x = k % across, y = k / across;
-            foreach (var (dx, dy, l) in next)
+            foreach (var step in next)
             {
-                int i = x + dx, j = y + dy;
-                if (i < 0 || j < 0 || i >= across || j >= up) continue;
-                int o = j * across + i;
-                if (float.IsInfinity(cost[o]) || done.Contains(o)) continue;
-                if (dx != 0 && dy != 0 && (float.IsInfinity(cost[y * across + i]) || float.IsInfinity(cost[j * across + x]))) continue;
-                float rise = Mathf.Abs(high[o] - high[k]) / (l * Cell);
-                if (rise > Steepest) continue;
-                float d = far[k] + l * Cell * 0.5f * (cost[k] + cost[o]) * (1f + rise);
+                if (!Steps(k, step, out int o, out float rise) || done.Contains(o)) continue;
+                float d = far[k] + step.far * Cell * 0.5f * (cost[k] + cost[o]) * (1f + rise);
                 if (far.TryGetValue(o, out float before) && before <= d) continue;
                 far[o] = d;
                 was[o] = k;

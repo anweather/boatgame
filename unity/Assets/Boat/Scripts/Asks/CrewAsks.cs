@@ -14,6 +14,7 @@ public sealed class CrewAsks
     public readonly Journal journal = new();
     public readonly CrewHoards hoards;
     public readonly HandAsks hands;
+    public readonly SlipPay bench;
     public readonly HomeStall stall;
     public readonly Shipyard yard;
     public readonly SortedDictionary<int, IStall> stalls = new();
@@ -49,6 +50,7 @@ public sealed class CrewAsks
         hoards = new CrewHoards(economy);
         hands = new HandAsks(this);
         shore = new NextShore(this);
+        bench = new SlipPay(this);
         stalls[HomeSea.Home] = stall = new HomeStall(this);
         economy.Add(Settlement.Home(worldSeed, HomeSea.Home, sea.GoodsOf(HomeSea.Home), sea.FishOf(HomeSea.Home)));
         if (city != null)

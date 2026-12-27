@@ -11,9 +11,13 @@ public class MenuHoldTests
         public bool Hosting => listening;
         public int Count => listening ? 2 : 1;
         public void TakeBoatsBack() { }
+        public void TakeBoatBack(Transform boat) { }
         public void LetBoatsGo() { }
         public string Status => "";
         public string Voice => "";
+        public MicIs Mic => MicIs.Off;
+        public bool Muted => false;
+        public void ToggleMute() { }
         public string StartsLike => null;
         public string JoiningTo => null;
         public void Host() => listening = true;

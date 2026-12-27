@@ -553,4 +553,62 @@ public class AshoreLifeTests
         Assert.Less(Heard(21f, frogs.home).Count, alone, "fewer round whoever stands there");
         Assert.Greater(Heard(21f, null).Select(h => h.pitch).Distinct().Count(), 10, "each its own voice");
     }
+
+    [Test]
+    public void GullsPutUpByTheCrewCircleOnBeatingWings()
+    {
+        var life = Life("birdmount");
+        int herd = life.herds.FindIndex(h => h.kind == AshoreKind.Gull), count = life.herds[herd].count, flying = 0, still = 0;
+        var crew = new AshoreTrack();
+        var low = new float[count];
+        var high = new float[count];
+        var stood = new bool[count];
+        long was = -1;
+        double begins = 10 * Hour;
+        for (int f = 0; f < 30 * 60; f++)
+        {
+            double clock = begins + f / 30.0;
+            long tick = AshoreTrack.TickOf(clock);
+            if (tick != was)
+            {
+                was = tick;
+                crew.Begin(tick);
+                crew.Put(tick, 0, life.herds[herd].home);
+            }
+            life.Step(At(clock), crew);
+            bool ends = f % 90 == 0;
+            for (int k = 0; k < count; k++)
+            {
+                var pose = life.Pose(herd, k, At(clock), crew);
+                if (ends && f > 300 && !stood[k])
+                {
+                    flying++;
+                    if (high[k] - low[k] < 1.5f) still++;
+                }
+                if (ends) (low[k], high[k], stood[k]) = (9f, -9f, false);
+                stood[k] |= pose.wings < 0.95f;
+                float lift = pose.go * Mathf.Sin(pose.beat);
+                (low[k], high[k]) = (Mathf.Min(low[k], lift), Mathf.Max(high[k], lift));
+            }
+        }
+        TestContext.Out.WriteLine($"{flying} stretches of three seconds circling over the crew, {still} on wings that hardly move");
+        Assert.Greater(flying, 30);
+        Assert.Less(still, flying / 10);
+    }
+
+    [Test]
+    public void NoBirdOfAColonyHangsOnStiffWingsForLong()
+    {
+        foreach (var kind in BirdKind.All)
+            for (int bird = 0; bird < 9; bird++)
+            {
+                float stiff = 0f, longest = 0f;
+                for (float t = 0f; t < 60f; t += 0.1f)
+                {
+                    stiff = BirdWings.Depth(kind, BirdDoing.Soaring, false, false, bird, t) < 0.5f ? stiff + 0.1f : 0f;
+                    longest = Mathf.Max(longest, stiff);
+                }
+                Assert.Less(longest, 6f, kind.name);
+            }
+    }
 }

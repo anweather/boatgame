@@ -80,12 +80,24 @@ public sealed class CapTownLaid : MonoBehaviour
         }
     }
 
-    public void At(CapHour hour)
+    bool shownBefore;
+
+    public void At(CapHour hour, float clock, Transform eye)
     {
-        if (hour == Hour) return;
-        Hour = hour;
-        foreach (var (h, shown) in folk) shown.gameObject.SetActive(h == hour);
+        if (hour != Hour)
+        {
+            Hour = hour;
+            foreach (var (h, shown) in folk) shown.gameObject.SetActive(h == hour);
+            shownBefore = false;
+        }
+        if (!folk.TryGetValue(hour, out var now) || !Done) return;
+        now.At(clock, eye, !shownBefore);
+        shownBefore = true;
+        if (sleepers == null && CapSleepersShown.Near(clock)) sleepers = CapSleepersShown.In(transform);
+        if (sleepers != null) sleepers.At(clock, eye);
     }
+
+    CapSleepersShown sleepers;
 
     void Look()
     {

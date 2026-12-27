@@ -65,6 +65,28 @@ public class NewHomeLivesTests
 
     static double Comes(LifeNow n, RisingDeeds d) => (n.done - d.FirstLanding) / Day;
 
+    static NewHomeAlive OnDay(int day, double world, float hour)
+    {
+        double landed = world - (day + 0.18) * Day;
+        var asked = new RisingDeeds().Land(landed);
+        for (int k = 0; k < 6; k++) asked.Bring(landed + (k + 1) * Day, 4);
+        Assert.IsTrue(RisingDeeds.TryRead(asked.Text, out var read));
+        return new NewHomeAlive(laid.Plan, read, world - hour * Hour, EveningDoorPlace.Centre, rows, frames, Hour);
+    }
+
+    static List<string> Outdoors(NewHomeAlive home, float hour) => home.life.people.Where(p => home.Now(p.index, hour * Hour).seen).Select(p => p.name).ToList();
+
+    [TestCase(9, 0.0, 18.75f), TestCase(9, 0.0, 19f), TestCase(14, 0.0, 12f), TestCase(9, 60.0 * Day, 19f)]
+    public void AskedForByItsDayTheVillageHasItsPeople(int day, double world, float hour) => Assert.AreEqual(HomeCast.Count, Outdoors(OnDay(day, world, hour), hour).Count);
+
+    [Test]
+    public void AnEveningAtTheOldHomeIsDeepNightAtTheNewOneAndEverybodyIsIndoors()
+    {
+        float there = Warmth.LocalHour(18.75f, EveningDoorPlace.Centre.x);
+        TestContext.Out?.WriteLine($"18.75 h at the old home is {there:0.00} h at the new one; 19 h there is {Warmth.LocalHour(19f, -EveningDoorPlace.Centre.x):0.00} h at the old");
+        Assert.IsEmpty(Outdoors(OnDay(9, 0.0, there), there));
+    }
+
     [Test]
     public void SomethingNewEverySecondDayAndEachByOneWhoLivesThere()
     {

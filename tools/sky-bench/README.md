@@ -74,7 +74,13 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
   before it); `--turns`, `--tips` (degrees a second) and `--flies x,y,z` (metres a second) move it through the last frames at 60 a second, and
   `--film <n>` keeps those n frames as `<out>-000.png` on. The sky's inputs stay the first place's.
 - `--count` draws no picture: one frame's trace, and for each of its rays the steps of the march, how many of them looked at the cloud's density, and the texture reads (`countedMarch` and `countedTrace` in `lib.mjs` put the counters into a copy of the shader), as JSON: mean, 99th percentile and worst.
+- `--ends` draws why each look's march ended instead of the sky (blue the end of the layer, white full, orange out of looks, red out of turns), beside it `<out>.far.png`, how far it came (white 120 km), and prints the counts as JSON. `far-cloud.test.mjs` holds the march by it.
+- The bench's driver filters a texture far more finely than a graphics card: a sample at a texel's middle may bring a hair of the next one. What must be one texel is read by `LOAD_TEXTURE2D` (`no-boxes.test.mjs`, `docs/research/looks/no-boxes-on-the-clouds/README.md`).
+- `--traces` with `--run` keeps every frame's trace (`traced<n>.f32`, and `raysTraced<n>.f32` with each dot's distance in km in its second number) in the run's folder: the gathering can then be tried again on them in seconds. `soft-edges.test.mjs` holds the gathering's edges (`docs/research/looks/soft-edges-on-far-clouds/README.md`).
+- `--mask` is upside down and half the picture's size, as the clouds are kept. `no-scissor.test.mjs` holds by it how wide a shower's rim is (`docs/research/looks/no-scissor-clouds/README.md`).
+- `out-of-a-cloud.test.mjs` holds the sky's grain while the eye flies out of a cloud, into one, or is set down in thin mist (`docs/research/looks/out-of-a-cloud/README.md`).
 - `--sums` draws no picture: for each pass of the sky (the skybox over the line, the trace, the resolve, a low sun's rays, the clouds' shade, the haze's ring) the sums and texture reads of a dot by the branches truly taken (`tools/ashore-bench/counting.mjs`), the dots it draws for one dot of a 1920x1080 screen, and so what each costs a dot of the screen, as JSON. Give it `--frames 3`, so that there is a picture kept, and a small `--size`.
+  The peak's cap (`cap`) is counted since 471; the bench asks every dot of the picture whether the cap's box is there (some 210 sums), the game only those in the box. `fluff-cost.test.mjs` holds the trace's counts near a storm and off home's island.
 - `--line` draws no picture: the far haze's ring (`CloudPass.shader`'s Line pass), the colour of its 256 bearings as JSON, their marches averaged as `FarHaze` does. Every picture draws that ring first and hazes by it, as the game does; `--flat-haze` hazes by the air's mean colour alone.
 - `--light` draws the clouds as `CloudsLight.cs` asks (`-clouds-light`); give it `--frames 128`, it gathers slower. `light.mjs take <folder> -- --light --frames 128` does so for every view.
 - The shaders are read by the language's rules of 2018, as Unity reads them: both sides of `a ? b : f()` are worked out (until 2026-12-23 the bench read them by newer rules, which leave one out).
@@ -106,6 +112,10 @@ over broken floors (`floors`), and against a stand-in mountain with cloud pourin
 the flashes by the game's own rule; `--each <file>` gives a `--film` its own globals for every frame.
 `sea` is six views from the sea: `same <before> <after>` says whether a change for the eye above has touched them. `_BenchSea` 1 stands a plain sea in the floor's holes.
 
+## Where the clouds' trace spends it (`where.mjs`, #1647)
+
+`node tools/sky-bench/where.mjs [--lines] [--top 40] <a view as draw takes it>` prints the sums and texture reads of a mean traced dot by function, or by line, dearest first, by the branches truly taken. It needs `spirv-as` and `spirv-dis` (`apt-get install spirv-tools`), some 10 s a view by function and 30 by line.
+
 ## Does it flicker as one turns (`flicker.mjs`, #1518)
 
 `node tools/sky-bench/flicker.mjs <film.png> [--patch 8] [--to 0.68]` after `draw --film 90 --turns 6 --frames 122 --out <film.png>`: each frame laid on the one before and after by the
@@ -119,6 +129,18 @@ read them as more or less. `cost.mjs variants` counts how many variants each pas
 
 The bench compiles every mix of the sky's parts (`SkyParts.hlsl`) and draws with the one the game would (`partsIn`, by `SkyParts.cs`' own numbers); `SKY_BENCH_PARTS=all` draws with rays and lightning in whatever the sky,
 and `SEA_BENCH_KEYWORD=SEA_ALL` the sea with every look in, to hold the variants to one picture.
+
+## On Windows, and what one still picture hides (#1647)
+
+`SKY_BENCH_VULKAN=<a Vulkan SDK's folder>` (LunarG's, installed with `copy_only=1`: dxc, spirv-cross, the headers and the loader's library) and `SKY_BENCH_CC="<python>|-m|ziglang|cc"` (any C compiler, its
+arguments parted by `|`) are all it takes: it draws on the machine's own graphics card, 240 frames at 2560x1440 in half a minute. Run it from Git Bash.
+
+- `--as-kept` keeps the clouds in 16-bit pictures as the game does; `--watch` says of every frame how many dots, traced and kept, are no number, and the greatest. `flight.test.mjs` flies by them.
+- `--film 240 --every 30` keeps one frame in thirty: a film's frames all lie on the card until the end (59 MB each at 2560x1440).
+- `--moving <n>` moves the eye through the last n frames, film or no film, and `--holds <n>` lets it stand n frames more where the flight ends: that picture is what the flight's last frame ought to
+  have been, so the two set side by side are what a fast eye smears.
+- `SKY_BENCH_FAIR=30` begins the world fair, as a player's does (`FairStart`), with its one storm far off; without it the bench draws the golden views' weather, which has none.
+- A dot is a light cloud's only with `--light`: a player's game may have gone over to them by itself (`CLOUDS light from now on` in its log).
 
 ## A dump from a running game (`dumper/`)
 

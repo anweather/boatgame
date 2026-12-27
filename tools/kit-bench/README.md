@@ -17,6 +17,7 @@ What it can and cannot judge, held against Unity: `docs/research/kit-bench/READM
 | `bench.mjs beside <ours.png> <kept picture> <out.png> [--part l,t,r,b] [--kept-part l,t,r,b]` | a kept picture, ours, and ours half laid over it |
 | `dotnet run --project tools/kit-bench/Bodies -- <out.png> <pixels> <columns> "<kind> field=number ...\|from,high,metres" ...` | the animals' bodies alone, any pose from any side, in a second, no driver |
 | `raft.mjs <views.json> <folder> [names] [--fine 1]` | the crew's raft on her sea |
+| `levels.mjs <home \| bone \| city=kind,kind:form \| city=all \| bone=street> <folder> [--line] [--only "round house 0,..."]` | how alike a building's levels are whole, plain and block at their lines, half and twice as far: outline, each side's colour, a sheet a building (`levels.py`; `home-before`, `bone-before` as they were; `levels.py <now> --beside <before> <out.png> 2` lays all three side by side) |
 | `kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` | one kind's pictures on one sheet for the user |
 | `painted_sheet.py <views.json> <out folder> "<title>=<folder>" ... [--pair <view>-<light>]` | a view on one sheet, before beside after, a row a light; with `--pair` two folders' picture of one light at full size |
 | `places_sheet.py <views.json> <folder of its pictures> <out.jpg>` | a list's pictures with their titles on one sheet: every place's |
@@ -63,6 +64,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 - `--beasts 1` with `--hour`: the home village's animals too (#99), with `sail`, `known`, `rain<hour>`, `wind<hour>`, `fish:u:v`, `hold`, `pet<hands>` or `alone` joined by `+`.
 - `--brought rack:156.8/4.04/93.1/180:3+hands:156.5/4.04/91.5/0:fish,fish` what a crew brought to a far town and a player's own two hands with a thing in each, at x/up/z/turn in the place's own height
   (`core/Islands/FarTowns/BroughtPictured.cs`; the dark bench takes the same words as a view's `brought`, the deep bench a file named by `BENCH_BROUGHT`).
+- `BENCH_COLD=1` lays a blanket over every sleeper of the home village (after 19:00 and before 6:00 its people go in to bed, as `HomeNights` has it).
 - `--figure x,z[,up[,turn[,pose]]]`, as often as wanted, one more; the
   poses are `poses` in `bench.mjs` (a sitter's `up` is the deck's).
 - `--time seconds` the place at that moment of its own clock, where it moves by itself; the eye rides what moves, unless `--hovers`.
@@ -83,6 +85,8 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 **Lamps, fires and shade**
 
 - `--lit 1` the lamps' light on what stands round them (the 160 nearest), and what glows. `--lamps 1` the flames themselves, with a bloom.
+- `--set _BenchPlayAt=x,y,z,range,...`, `--set _BenchPlayOf=r,g,b,0,...` (linear, times the brightness) and `--set _BenchPlayHow=<how many, to 8>,1,0,0`: fires as the
+  game's own point lights light the kit (no shadows of theirs; y is from the sea); 0 for the 1: without `LampHeld`, as they burnt before (459). Then `--lit 0 --lamps 0`.
 - `--skies 48[,gain[,metres[,share]]]` the sky cut into that many lights, each with its own shadows (`skylight.hlsl`): a court, a narrow lane or a
   doorway is as dark as it is; the share is what of it reaches into rooms, none without. `--bounce r,g,b,share` what the ground throws back, and
   its share where no sky is seen. For a white city. The game has nothing like it: judge shapes and shade by it, and how play will look without it.
@@ -141,6 +145,7 @@ Nothing shared may name a place: `PlaceListTests` reads the grounds, the kinds a
 | the chalk city's harbour | `city-from-ground/quarters/chalk/views.json` |
 | the salt city | `city-from-ground/quarters/salt/views.json` |
 | the bone city | `city-from-ground/quarters/bone/views.json` |
+| three streets of any great city as the game lays it (`city-<theme>-<1 to 3>`, or `far` or `sea` for the whole town from 600 m or 1.8 km off; `-home` after it for its home ground), and a wall of each substance over its swatch (`city-walls`): both choose their own eye | `../../research/looks/city-walls-true-colours/views.json` |
 | the ordinary islands' farmsteads, hamlets and villages | `island-homes/views.json`, written by `islands homes-laid views`; `BENCH_CAST=<folder of .cast files>` gives their people their clothes |
 | the crew's ship | `ship-made/views.json` (keys `ship-...`: `Meshes/ShipScene.cs`) |
 | the village's people aboard the ship | `everybody-aboard/views.json` (a ship's key with `aboard` and a moment: `Meshes/AboardScene.cs`; its films by its own `film.mjs`) |

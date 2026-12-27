@@ -119,7 +119,7 @@ public class ValleyIsleDressTests
         Assert.That(valley.made, Is.SameAs(world.ValleyGround));
         Assert.That(handed.places.Select(p => (p.Id, p.at)), Is.EqualTo(Dress().places.Select(p => (p.Id, p.at))), "its five places as dressed");
         Assert.That(handed.places.Count(p => p.site != null && p.site.tier == SiteTier.Major), Is.EqualTo(ValleyIsleDress.Circles.Length), "a major site in each circle");
-        var ground = Dress().Ground;
+        var ground = ValleyIsleDress.Of(IsleFileGroundTests.Isle().Eased()).Ground;
         foreach (var at in new[] { new Vector2(-900f, 0f), new Vector2(0f, 0f), new Vector2(385f, -380f), new Vector2(-729f, -498f) })
         {
             Assert.That(valley.made.LookAt(at), Is.EqualTo(ground.LookAt(at)), $"the dressed look at {at}");

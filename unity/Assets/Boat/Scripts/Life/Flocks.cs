@@ -305,7 +305,7 @@ public sealed class Flocks
                 var look = Quaternion.LookRotation(ahead, Vector3.up) * Quaternion.Euler(0f, 0f, bank * Mathf.Rad2Deg);
                 f.facing[i] = Quaternion.Slerp(f.facing[i], look, turned);
             }
-            f.beat[i] += dt * (kind.pirate ? 3f : kind.hunter ? 9f : kind == BirdKind.Booby ? 17f : 26f) * (0.85f + 0.3f * ((i * 37 % 10) / 10f));
+            f.beat[i] += dt * BirdWings.Rate(kind) * (0.85f + 0.3f * ((i * 37 % 10) / 10f));
         }
     }
 

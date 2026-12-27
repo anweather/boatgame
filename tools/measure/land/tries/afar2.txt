@@ -1,0 +1,97 @@
+fly on
+at w:1183,2,2727
+head 206 -2
+wait 12
+shot a26-2700
+at w:1095,2,2548
+head 206 -2
+wait 4
+shot a26-2500
+at w:1051,2,2458
+head 206 -2
+wait 4
+shot a26-2400
+at w:1007,2,2368
+head 206 -2
+wait 4
+shot a26-2300
+at w:964,2,2278
+head 206 -2
+wait 4
+shot a26-2200
+at w:920,2,2188
+head 206 -2
+wait 4
+shot a26-2100
+at w:876,2,2098
+head 206 -2
+wait 4
+shot a26-2000
+at w:832,2,2008
+head 206 -2
+wait 4
+shot a26-1900
+at w:788,2,1918
+head 206 -2
+wait 4
+shot a26-1800
+at w:701,2,1738
+head 206 -2
+wait 4
+shot a26-1600
+at w:613,2,1559
+head 206 -2
+wait 4
+shot a26-1400
+at w:526,2,1379
+head 206 -2
+wait 4
+shot a26-1200
+at w:2700,2,300
+head 270 -2
+wait 12
+shot a90-2700
+at w:2500,2,300
+head 270 -2
+wait 4
+shot a90-2500
+at w:2400,2,300
+head 270 -2
+wait 4
+shot a90-2400
+at w:2300,2,300
+head 270 -2
+wait 4
+shot a90-2300
+at w:2200,2,300
+head 270 -2
+wait 4
+shot a90-2200
+at w:2100,2,300
+head 270 -2
+wait 4
+shot a90-2100
+at w:2000,2,300
+head 270 -2
+wait 4
+shot a90-2000
+at w:1900,2,300
+head 270 -2
+wait 4
+shot a90-1900
+at w:1800,2,300
+head 270 -2
+wait 4
+shot a90-1800
+at w:1600,2,300
+head 270 -2
+wait 4
+shot a90-1600
+at w:1400,2,300
+head 270 -2
+wait 4
+shot a90-1400
+at w:1200,2,300
+head 270 -2
+wait 4
+shot a90-1200

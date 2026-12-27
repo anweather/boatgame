@@ -79,6 +79,7 @@ public sealed class NewVillageScene : ITestGround
         WholeWay Told(double begins, double until, bool keeps)
         {
             var w = new WholeWay(5, door.Value.laid, rows, frames, begins, Vector2.one * EveningDoorPlace.Half) { keeps = keeps };
+            if (Environment.GetEnvironmentVariable("BENCH_POT") == "1") w.told.pot = new PotAboard();
             w.AboardAlready(WholeWay.AtSea + WholeWay.ThroughTheArch - 1.0);
             while (keeps ? w.world < until : double.IsInfinity(w.HandedAt)) w.Step(0.1);
             return w;

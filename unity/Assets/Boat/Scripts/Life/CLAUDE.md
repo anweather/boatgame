@@ -48,6 +48,7 @@ from its needs and is fixed by the seed, the hour and the clock.
   hunts lies more than 100 m from there (the grown home, 427 m), over that roost, half as wide, and by the highest
   ground under its circle, not the island's peak (`Colony.PatrolBy`). `core/Tests.Life/HawkOverTheRoostTests.cs` flies its
   body as `Birds` does: on 20 seeds it comes within 10 m of the grown home's roost at every stoop (407 m off before).
+- **A colony frightened:** `World/Frights` (a place and a moment on the world's clock, told by a great wave's cast) sends the birds up as a hunter does, the same `alarm`; `FrightsTests`.
 - **A colony hushed (K43):** `Colony.Now(..., hush)` with a `ColonyHush` (three moments on the world's clock: silent, flat,
   rises) has every bird that was within reach of its place come down (`BirdDoing.Silent`), lie there (`Flat`) and rise again;
   one far out over the fish goes on. It beats the hunter's alarm, a storm's shelter beats it. Nothing in play hands one in
@@ -60,6 +61,10 @@ from its needs and is fixed by the seed, the hour and the clock.
   only the bodies go over. `core/Tests.Life/RoostAtNightTests.cs` flies seeds 1 to 5 from 17:30 to 6:00; the picture:
   `docs/research/terns-on-their-perches/`.
 - Their cries: `../Sound/CLAUDE.md`.
+- **As large as they are (#1745, `-true-size`, off):** `TrueSize` (`../World/`) has the numbers. No bird grows with distance (`Birds.Scale`, `SeaBirds.Larger`);
+  one under 4 dots across is a soft dot as dark as the share of it the bird covers (`BirdDots`, by `Boat/Far Specks`), one under 2% is not drawn. A sign that true size takes
+  away comes back by number: the lines going home are longer, and closer together for small birds (`SeaBirds.Home`), 96 gulls work a shoal in place of 38, a colony has five times the
+  birds (`Colony.loose`, no murmur). `BirdStartle`: a boat within 130 m, somebody on foot within 26 or a swimmer's call within 160 sends a roost up for a minute.
 
 Check:
 `unity command script eval --result-only -- --code 'return BirdTests.Report();'`

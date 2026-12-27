@@ -86,7 +86,7 @@ public static class NearSolids
     static void Home(List<Box> all, HomeVillagePlan plan, SettlementBuilding b)
     {
         var h = plan.huts[b.seed];
-        var recipe = NearVillageKit.Make(b, CottageDress.Below(b, plan.Ground));
+        var recipe = NearVillageKit.Make(b, plan, CottageDress.Below(b, plan.Ground));
         var at = CottageDress.Corner(b);
         var corner = new Vector3(at.x, b.floor, at.y);
         var way = Quaternion.Euler(0f, b.Turn, 0f);

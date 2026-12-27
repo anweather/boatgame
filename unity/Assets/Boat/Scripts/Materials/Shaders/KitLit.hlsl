@@ -1,9 +1,12 @@
 // The kit's surface lit as URP lights it (UniversalFragmentPBR, term by term, by its own functions), but no light's shadow is read nor its share
 // worked out where it gives none (#1647): a lamp a wall is turned from or that does not reach it, a sun that is black in a night with no moon.
 // A light's share is its colour by its reach and its facing, so what is stepped over is nought and the picture is the same. Where URP's lights
-// are not in clusters, or it draws its debug pictures, it is URP's own call.
+// are not in clusters, or it draws its debug pictures, it is URP's own call. A lamp's or a fire's light close by is held (LampHeld.hlsl), so nothing
+// beside one is burnt to white. The people, the palms and the city's ground are lit by it too.
 #ifndef BOAT_KIT_LIT_INCLUDED
 #define BOAT_KIT_LIT_INCLUDED
+
+#include "../../World/Shaders/LampHeld.hlsl"
 
 #if USE_CLUSTER_LIGHT_LOOP && defined(_ADDITIONAL_LIGHTS) && !defined(DEBUG_DISPLAY)
 half4 KitLit(InputData inputData, SurfaceData surfaceData, bool leaf)
@@ -53,6 +56,7 @@ half4 KitLit(InputData inputData, SurfaceData surfaceData, bool leaf)
         [branch] if (reaches)
         {
             light = GetAdditionalLight(lightIndex, inputData, shadowMask, aoFactor);
+            light.distanceAttenuation *= LampHeldShare(light.color * light.distanceAttenuation);
             lit.additionalLightsColor += LightingPhysicallyBased(brdfData, coat, light, inputData.normalWS, inputData.viewDirectionWS, surfaceData.clearCoatMask, specularOff);
         }
     LIGHT_LOOP_END

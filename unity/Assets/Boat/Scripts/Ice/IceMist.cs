@@ -30,6 +30,10 @@ public static class IceMist
 
     public static int MistColumns => Mathf.RoundToInt(2f * IceStrip.Span / MistEach) + 1;
 
+    public static float Foremost => MistLayers[^1];
+
+    public static float Highest => MistHeights[^1];
+
     public static int MistLayerCount => MistLayers.Length;
 
     public static int MistRows => MistHeights.Length;

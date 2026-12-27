@@ -52,6 +52,17 @@ public class LadderWalkTests
     }
 
     [Test]
+    public void WhereNobodyCanStandAtItsHeadOneStaysOnItsRungsUntilOneGoesDown()
+    {
+        var shelf = new ClimbLine(House.foot, House.head, House.faces, House.wide, House.before, House.head);
+        var w = Taken(shelf, shelf.before, Vector3.forward);
+        for (int i = 0; i < 600; i++) Assert.AreEqual(LadderWalk.Left.No, w.Climbs(1f, 0f, 0, false, Dt));
+        Assert.AreEqual(shelf.FeetAt(shelf.Length), w.Onto(LadderWalk.Left.No));
+        Assert.AreEqual(LadderWalk.Left.AtFoot, Until(w, -1f, 0f, 0, out _));
+        Assert.AreEqual(shelf.before, w.Onto(LadderWalk.Left.AtFoot));
+    }
+
+    [Test]
     public void StoppedOnTheWayDownForwardIsUpAgain()
     {
         var w = Taken(House, House.past, Vector3.back);

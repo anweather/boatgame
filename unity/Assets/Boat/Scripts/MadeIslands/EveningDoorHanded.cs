@@ -41,5 +41,5 @@ public static class EveningDoorHanded
 
     public static NewHome EndOf(IslandWorld world, int worldSeed, EveningDoorIsle isle) => isle != null ? isle.Home(worldSeed) : NewHome.Of(worldSeed, world.HandMade(worldSeed));
 
-    public static IslandGrowth Growth(EveningDoorIsle isle, int worldSeed, MadeGround ground = null) => IslandGrowth.For(isle.shape, null, worldSeed, WorldSites.WeatherFrom(worldSeed), ground ?? Ground(isle));
+    public static IslandGrowth Growth(EveningDoorIsle isle, int worldSeed, MadeGround ground = null) => IslandGrowth.For(isle.shape, null, worldSeed, WorldSites.WeatherFrom(worldSeed), ground ?? Ground(isle), PrevailingWind.From(worldSeed, EveningDoorPlace.Centre));
 }

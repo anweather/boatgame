@@ -1,0 +1,14 @@
+fly on
+at w:-15500,130,8962
+head 90 0
+wait 8
+trace on valley
+move 0 1 run
+film valley 24 2
+move 0 0
+trace off
+shot valley-end
+wait 1
+at w:3500,60,-2000
+head 0 0
+wait 3

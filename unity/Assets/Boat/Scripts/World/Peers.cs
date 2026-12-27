@@ -5,13 +5,19 @@ public interface IPeers
     bool Hosting { get; }
     int Count { get; }
     void TakeBoatsBack();
+    void TakeBoatBack(UnityEngine.Transform boat);
     void LetBoatsGo();
 }
+
+public enum MicIs { Off, Open, Muted }
 
 public interface IPlayTogether
 {
     string Status { get; }
     string Voice { get; }
+    MicIs Mic { get; }
+    bool Muted { get; }
+    void ToggleMute();
     string StartsLike { get; }
     string JoiningTo { get; }
     void Host();
@@ -29,6 +35,7 @@ public static class Peers
         public bool Hosting => false;
         public int Count => 1;
         public void TakeBoatsBack() { }
+        public void TakeBoatBack(UnityEngine.Transform boat) { }
         public void LetBoatsGo() { }
     }
 

@@ -68,7 +68,7 @@ public sealed class IslandCliffs : IBrokenRock
         if (cliffs.scars.Heaped(at.x, at.z) || cliffs.scars.Cut(at)) return false;
         if (!cliffs.InHole(at.x, at.z)) return true;
         float up = cliffs.TopAt(at.x, at.z), by = up - cliffs.Drawn(at.x, at.z);
-        if (Mathf.Abs(by) < BrokenCliffs.ChangedBy) return true;
+        if (Mathf.Abs(by) < BrokenCliffs.ChangedBy) return !cliffs.Slender(at.x, at.z);
         for (int k = 0; k < 4; k++)
             if (Mathf.Abs(cliffs.TopAt(at.x + (k == 0 ? FlatEnough : k == 1 ? -FlatEnough : 0f), at.z + (k == 2 ? FlatEnough : k == 3 ? -FlatEnough : 0f)) - up) > Rough) return false;
         at.y += by;

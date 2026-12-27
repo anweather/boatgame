@@ -89,7 +89,7 @@ export function judgeCore({ code, out }) {
 }
 
 const run = (cwd, cmd, args) => {
-  const r = spawnSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 });
+  const r = spawnSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, env: { ...process.env, NODE_NO_WARNINGS: '1' } });
   if (r.error) return { code: -1, out: String(r.error.message), stdout: '', stderr: '' };
   return { code: r.status, out: `${r.stdout ?? ''}\n${r.stderr ?? ''}`, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 };

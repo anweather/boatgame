@@ -38,6 +38,8 @@ public class NextShoreTests
         return asks;
     }
 
+    static void TakesAParcel(CrewAsks asks) => Assert.IsTrue(asks.Take(asks.board.First(Parcels.Is), Ann, At(asks.day)));
+
     [Test]
     public void NothingIsAskedOverTheWaterUntilAJobIsDoneAtHome([NUnit.Framework.Range(1, 5)] int seed)
     {
@@ -76,13 +78,61 @@ public class NextShoreTests
     public void TheFirstJobToAShoreWithNobodyOnItPaysTheWayThereAndBack([NUnit.Framework.Range(1, 5)] int seed)
     {
         var asks = Later(seed);
-        asks.shore.Been(Near);
+        TakesAParcel(asks);
         asks.Advance(At(2));
         int shore = asks.shore.today, way = asks.pace.Pays(asks.sea.KmBetween(Home, shore));
         Assert.AreNotEqual(Near, shore);
         Assert.Greater(Far(asks).Single().reward.coins, NextShore.ThereAndBack * way);
         asks.shore.Been(shore);
-        Assert.AreEqual((1, 1), (asks.shore.Ways(shore), asks.shore.Ways(Near)));
+        Assert.AreEqual((1, NextShore.ThereAndBack), (asks.shore.Ways(shore), asks.shore.Ways(Near)));
+    }
+
+    [Test]
+    public void AParcelPaysTheWayThereAndBackEveryTime([NUnit.Framework.Range(1, 5)] int seed)
+    {
+        var asks = Later(seed);
+        int there = asks.pace.Pays(asks.sea.KmBetween(Home, Near));
+        for (int day = 1, carried = 0; carried < 3; day++)
+        {
+            Assert.Less(day, 40);
+            asks.Advance(At(day));
+            if (asks.board.Find(Parcels.Is) is not { } parcel) { foreach (var a in Far(asks)) Does(asks, a, day); continue; }
+            Assert.Greater(parcel.reward.coins, there, $"day {day}");
+            Does(asks, parcel, day);
+            carried++;
+            asks.Purse(Ann).MoveCoins(asks.Home.chest, asks.Purse(Ann).coins);
+        }
+    }
+
+    [Test]
+    public void ACallAtTheVillageToSellDoesNotTakeItsTurn()
+    {
+        var asks = Later(1);
+        asks.shore.Been(AskPlaces.Forest);
+        asks.shore.Been(Near);
+        CollectionAssert.AreEqual(new[] { AskPlaces.Forest }, asks.shore.sent.Keys);
+        asks.Advance(At(2));
+        Assert.AreEqual(Near, asks.shore.today);
+        Assert.IsTrue(asks.board.Exists(Parcels.Is), "the parcel hangs until somebody takes it");
+        TakesAParcel(asks);
+        asks.Advance(At(3));
+        Assert.AreNotEqual(Near, asks.shore.today);
+    }
+
+    [Test]
+    public void AHomeShortOfCoinsPaysForWhatLiesOverTheWaterOutOfItsReserve([NUnit.Framework.Range(1, 5)] int seed)
+    {
+        var asks = Later(seed);
+        int reserve = asks.economy.Reserve(asks.Home);
+        asks.Home.chest.MoveCoins(new Hoard(HoardKind.Purse), asks.Home.chest.coins - reserve);
+        Assert.AreEqual(0, asks.economy.Spare(asks.Home));
+        asks.HomesAsks.day = -1;
+        Assert.IsTrue(asks.HomesAsks.Turns(asks.day));
+        CollectionAssert.IsNotEmpty(asks.board);
+        Assert.IsTrue(asks.board.All(a => asks.shore.OverTheWater(What(a))), "its own shore's jobs wait");
+        Assert.LessOrEqual(asks.board.Sum(a => a.reward.coins), reserve, "it promises no more than it has");
+        Assert.AreEqual(CrewAsks.ReserveMilli, asks.economy.reserveMilli);
+        Assert.AreEqual(0, asks.Unpromised);
     }
 
     [Test]
@@ -119,7 +169,7 @@ public class NextShoreTests
         Assert.AreEqual(Near, asks.shore.today);
         CollectionAssert.AreEquivalent(new[] { AskPlaces.FlaxGood, Parcels.Good }, Far(asks).Select(What).Distinct(), "a thing from there and a parcel to there: one way for two");
         Assert.IsFalse(asks.NotFromAHand().Contains(AskPlaces.FlaxGood), "and somebody may ask for more of it from a hand");
-        asks.shore.Been(Near);
+        TakesAParcel(asks);
         asks.Advance(At(3));
         int nearest = asks.shore.today, farther = asks.sea.Near(Home, 99).First(p => p != nearest && p != Near && asks.sea.GoodsOf(p).Length > 0);
         asks.shore.Told = () => farther;
@@ -140,6 +190,7 @@ public class NextShoreTests
     {
         var asks = Later(1);
         foreach (int shore in asks.sea.Near(Home, 99)) asks.shore.Been(shore);
+        Does(asks, asks.board.First(Parcels.Is), 1);
         asks.shore.sent[AskPlaces.Forest]++;
         foreach (string good in new[] { AskPlaces.FlaxGood, AskPlaces.ResinGood }) asks.Home.chest.Add(good, 60);
         asks.Advance(At(3));

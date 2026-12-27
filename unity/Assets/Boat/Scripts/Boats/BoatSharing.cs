@@ -44,6 +44,12 @@ public sealed class BoatSharing
         return true;
     }
 
+    public void Deed(StoryDeed deed)
+    {
+        if (boat.remote && Shared is { IsSpawned: true } hers) hers.AskStory((int)deed);
+        else if (Story is { } story && story.Do(deed)) Debug.Log("SHIP her story: " + deed);
+    }
+
     public void ShowStory(string text)
     {
         storySent = null;

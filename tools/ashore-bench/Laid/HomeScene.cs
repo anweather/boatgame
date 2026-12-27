@@ -46,18 +46,23 @@ public static class HomeScene
             step.Make(island);
         }
         var stands = Stands.Today(island);
-        foreach (var kind in (trees ?? new List<ForestTrees.Tree>()).GroupBy(t => t.kind))
+        wood = trees;
+        Trees(stands, trees ?? new List<ForestTrees.Tree>());
+        return stands;
+    }
+
+    static void Trees(List<Stand> stands, List<ForestTrees.Tree> trees)
+    {
+        foreach (var kind in trees.GroupBy(t => (t.kind, t.roofed)))
         {
-            bool low = ForestTrees.Low(kind.Key);
-            var stand = new Stand("Forest " + kind.Key, (ForestShapes.Of(kind.Key, true), low ? TreeLevels.ShrubWholeTo : TreeLevels.ForestWholeTo), (ForestShapes.Of(kind.Key, false), low ? TreeLevels.LowGrowthTo : 1e9f)) { shadow = !low, foot = 0.75f, by = StandBy.Forest };
-            foreach (var t in kind)
-            {
-                ForestShapes.Stand(t, Vector2.zero, out var at, out var turn, out var size);
-                stand.places.Add(Matrix4x4.TRS(at, turn, size));
-            }
+            var (one, roofed) = kind.Key;
+            bool low = ForestTrees.Low(one);
+            ForestShapes.Shape Of(bool whole) => roofed ? ForestShapes.Roofed(one, whole) : ForestShapes.Of(one, whole);
+            var leafed = !roofed && CutLeaves.On && Stands.Sheet == LeafSheet.Forest ? ForestLeafed.Of(one) : null;
+            var stand = new Stand("Forest " + one + (roofed ? " closed" : ""), (leafed ?? Of(true), one == ForestTrees.Kind.Bush ? TreeLevels.ShrubWholeTo : low ? TreeLevels.LowGrowthTo : TreeLevels.ForestWholeTo), (Of(false), low ? TreeLevels.LowGrowthTo : 1e9f)) { shadow = !low, foot = 0.75f, by = StandBy.Forest, leafed = leafed != null };
+            foreach (var t in kind) stand.places.Add(ForestShapes.Placed(t, Vector2.zero));
             stands.Add(stand);
         }
-        return stands;
     }
 
     public static void Write(string folder, int seed, string place, string[] asked, View view, bool plants)
@@ -186,10 +191,35 @@ public static class HomeScene
         stands.Add(leaves);
     }
 
+    static List<ForestTrees.Tree> wood;
+
+    static float Room(ForestTrees.Tree t, bool same) => wood.Where(o => ForestTrees.Standing(o.kind) && (!same || o.kind == t.kind)).Select(o => (o.Local - t.Local).magnitude).OrderBy(d => d).ElementAt(same ? 6 : 1);
+
+    static (Vector3, Vector3) InTheWood(string name, Func<Vector2, float, Vector3> on)
+    {
+        var w = name.Split(':');
+        var kind = Enum.Parse<ForestTrees.Kind>(w[1]);
+        float N(int i, float given) => w.Length > i ? float.Parse(w[i], CultureInfo.InvariantCulture) : given;
+        var ranked = wood.Where(t => t.kind == kind).OrderBy(t => w[0] == "one" ? -Room(t, false) : Room(t, true)).ToList();
+        var tree = ranked[(int)N(4, 0f)];
+        float off = N(2, 10f), a = N(3, 0f) * Mathf.Deg2Rad;
+        var stood = tree.Local + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * off;
+        return (on(stood, N(6, Eyes.Up)), w[0] == "under" ? on(tree.Local, N(5, 2.5f)) : on(tree.Local, tree.height * N(5, 0.45f)));
+    }
+
     static (Vector3, Vector3) Eye(string name, IslandPlan plan, RaisedIsland island)
     {
         float H(Vector2 p) => BeachPlants.GroundAt(island.heights, island.n, island.step, plan.half, p);
         Vector3 On(Vector2 p, float up = Eyes.Up) => new(p.x, Mathf.Max(H(p), 0f) + up, p.y);
+        if (name.StartsWith("one:", StringComparison.Ordinal) || name.StartsWith("stand:", StringComparison.Ordinal) || name.StartsWith("under:", StringComparison.Ordinal)) return InTheWood(name, On);
+        if (name == "forestfalls")
+        {
+            var fall = plan.tall;
+            var way = (fall.streamMouth - fall.waterfallFoot).normalized;
+            var side = new Vector2(way.y, -way.x);
+            var foot = fall.waterfallFoot - plan.centre;
+            return (On(foot + way * 34f + side * 12f), On(foot, 4f));
+        }
         if (name.Contains('>'))
         {
             var v = name.Split('>').Select(s => s.Split(':').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray()).ToArray();

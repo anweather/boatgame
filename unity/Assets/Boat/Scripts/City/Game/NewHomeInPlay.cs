@@ -29,6 +29,12 @@ public sealed class NewHomeInPlay : MonoBehaviour
     ParticleSystem smoke;
     bool smokeAtCamp;
 
+    public static double FirstLanding => Instance != null ? Instance.Deeds.FirstLanding : double.PositiveInfinity;
+
+    public static FireBy By => Instance != null ? Instance.Deeds.fireBy : FireBy.Nobody;
+
+    public static double LitAt => Instance != null ? Instance.Deeds.fireAt : double.NaN;
+
     public static bool HasLeft(int hut) => Instance != null && Instance.Rising != null && Instance.Deeds.LandedAt(hut) <= GameClock.World;
 
     public static bool AllHaveLeft
@@ -93,6 +99,15 @@ public sealed class NewHomeInPlay : MonoBehaviour
         KeepSoon.Ask("the village come to its new home");
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NEW HOME households {0} ashore at {1:0} s of the world's clock", households, world));
     }
+
+    public void Lit(double world, FireBy by)
+    {
+        if (!Shared.Keeper) return;
+        Deeds.Lights(world, by);
+        changed = true;
+    }
+
+    public Vector3 Hearth => InTheWorld(Laid.Plan.camp.fire, Laid.Plan.village.Ground(Laid.Plan.camp.fire));
 
     void TakesBack(int mast)
     {

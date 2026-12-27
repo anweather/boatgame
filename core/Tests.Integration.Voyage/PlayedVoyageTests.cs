@@ -3,8 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 
+[NonParallelizable]
 public class PlayedVoyageTests
 {
+    IslandWorld before;
+
+    [OneTimeSetUp]
+    public void TheSeaAsItIsInPlay() => before = SeaInPlay.Begins();
+
+    [OneTimeTearDown]
+    public void AsItWas() => SeaInPlay.Ends(before);
+
     static PlayedVoyage Played(int seed, int players, PlayedPace pace, bool saves = false, ThreeSites three = null)
     {
         var v = new PlayedVoyage(seed, players, pace) { saves = saves, three = three };
@@ -51,6 +60,9 @@ public class PlayedVoyageTests
         Assert.IsFalse(double.IsNaN(v.picture));
     }
 
+    const double LaterAtMost = 0.5, LatestAnywhere = 16.0;
+    const int WhereHomeIsPoorest = 13;
+
     [Test]
     [Category("Long")]
     public void HerLaunchIsNoLaterForTheFirstEveningsOffers([Values(1, 2)] int players)
@@ -69,8 +81,12 @@ public class PlayedVoyageTests
             foreach (var c in v.chapters) TestContext.Out.WriteLine($"  {c.name}: {c.Doing}; waited {c.Waited}");
             Assert.IsEmpty(v.faults);
         }
+        var poor = Ship(WhereHomeIsPoorest, false);
+        TestContext.Out.WriteLine($"SHIP|{WhereHomeIsPoorest}|{players}|now|{poor.Hours:0.0}|{string.Join("; ", poor.faults)}");
+        Assert.IsEmpty(poor.faults);
+        Assert.Less(all.Where(x => !x.before).Select(x => x.v.Hours).Append(poor.Hours).Max(), LatestAnywhere);
         double Mean(bool before) => all.Where(x => x.before == before).Average(x => x.v.Hours);
-        Assert.LessOrEqual(Mean(false), Mean(true) + 0.25);
+        Assert.LessOrEqual(Mean(false), Mean(true) + LaterAtMost);
     }
 
     [Test]

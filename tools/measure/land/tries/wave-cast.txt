@@ -1,0 +1,13 @@
+at s:-13,31
+stare s:-13,60,0
+wait 2
+shot wave-0
+cast wave s:-13,90
+trace on wave-feet
+film wave 62 2
+wait 1
+at s:-26,16
+stare s:-24.9,9.8,0.4
+shot wave-canoes-a
+film pulled 100 0.5
+folk

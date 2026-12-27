@@ -17,7 +17,8 @@ public static class HomeVillageKit
     public const string Round = "round house", Long = "long house", Shed = "canoe shed", Sails = "sail house";
     public static readonly string[] Kinds = { Round, Long, Shed, Sails };
     public const float PostsFrom = 0.95f, SailsPost = 0.22f;
-    public const float DoorWide = 1.05f, DoorHigh = 1.86f, Corner = 1.15f, Overhang = 0.95f, SailsWide = 8.6f, SailsDeep = 5f, SailsFloor = 0.28f;
+    public const float DoorWide = 1.05f, DoorHigh = 1.86f, Corner = 1.15f, Overhang = 0.95f, SailsWide = 8.6f, SailsDeep = 5f, SailsFloor = 0.28f, SailsTop = 2.75f;
+    public const int SailsPosts = 14, SailsSeed = 91;
 
     public static bool Has(string kit) => Array.IndexOf(Kinds, kit) >= 0;
 
@@ -140,7 +141,7 @@ public static class HomeVillageKit
         else if (broken == null || broken.Furnished) Curtain(r, rim, style.curtain(trade), seed);
         if (h.raise == HomeRaise.Stilts) Stilts(r, plan, h, rim, under, seed, broken);
         else Stones(r, h, rim, under, seed);
-        Within(r, h, rim, roof, seed, broken);
+        Within(r, plan, h, rim, roof, seed, broken);
         if (broken == null || broken.Furnished) style.inside(r, plan, h, rim);
         if (broken == null || broken.Furnished) Finial(r, roof, trade, seed);
         Entry(r, h, rim);
@@ -277,7 +278,9 @@ public static class HomeVillageKit
         _ = run;
     }
 
-    public static void Within(KitRecipe r, HomeHut h, HomeRim rim, HomeRoof roof, int seed, HomeBroken broken = null)
+    static float BeamsTo(HomeHut h) => h.Round ? 0.47f : 0.5f;
+
+    public static void Within(KitRecipe r, HomeVillagePlan plan, HomeHut h, HomeRim rim, HomeRoof roof, int seed, HomeBroken broken = null)
     {
         r.Within = true;
         r.Begin(KitPart.Floor, CityLooks.OldPlait);
@@ -292,7 +295,7 @@ public static class HomeVillageKit
             return;
         }
         r.Begin(KitPart.Beam, CityLooks.DarkWood);
-        foreach (float z in new[] { -h.deep * 0.2f, h.deep * 0.2f }) HomeParts.Bar(r, CityLooks.DarkWood, new Vector3(-h.wide * 0.47f, y, z), new Vector3(h.wide * 0.47f, y, z), 0.13f);
+        foreach (float z in new[] { -h.deep * 0.2f, h.deep * 0.2f }) HomeParts.Bar(r, CityLooks.DarkWood, new Vector3(-h.wide * BeamsTo(h), y, z), new Vector3(h.wide * BeamsTo(h), y, z), 0.13f);
         if (h.Round) foreach (float x in new[] { -beam, beam }) HomeParts.Bar(r, CityLooks.DarkWood, new Vector3(x, y + 0.12f, -h.deep * 0.4f), new Vector3(x, y + 0.12f, h.deep * 0.4f), 0.11f);
         if (h.HasHearth) HomeParts.Fire(r, new Vector3(0f, 0.01f, 0f), 0.72f, seed, broken == null, 0.5f);
         if (broken is { Framed: true }) return;
@@ -300,10 +303,7 @@ public static class HomeVillageKit
         if (!h.Round)
         {
             HomeParts.Lamp(r, new Vector3(-h.wide * 0.28f, y, h.deep * 0.2f), 0.4f, seed + 1, 1f);
-            var mat = new Vector3(h.wide * 0.24f, 0.02f, h.deep * 0.06f);
-            new Grown(r).Leaf(3, 2, (i, j) => mat + new Vector3(-0.75f + 0.5f * i, 0.01f * ((i + j) % 2), -0.5f + 0.5f * j), h.household.trade == HomeTrade.Fisher && h.household.children > 0 ? CityLooks.Saffron : CityLooks.Indigo);
-            for (int k = 0; k < h.household.People + 1; k++) r.Add(SolidShape.Dome, k == 0 ? CityLooks.GourdSkin : CityLooks.DarkWood, mat + (k == 0 ? Vector3.zero : HomeParts.Way(360f * k / h.household.People) * 0.42f) + Vector3.up * 0.07f, new Vector3(k == 0 ? 0.42f : 0.24f, k == 0 ? 0.18f : 0.11f, k == 0 ? 0.42f : 0.24f), Quaternion.Euler(180f, 0f, 0f));
-            r.Add(SolidShape.Dome, CityLooks.Coral, mat + Vector3.up * 0.13f, new Vector3(0.32f, 0.16f, 0.32f), Quaternion.identity);
+            if (HomeHouseholds.Eats(plan, h) is { } eats) Meal(r, h, new Vector3(eats.x, 0.02f, eats.y));
         }
         r.Begin(KitPart.Tub, CityLooks.GourdSkin);
         for (int k = 0; k < 3; k++)
@@ -313,6 +313,13 @@ public static class HomeVillageKit
             r.Add(SolidShape.Dome, CityLooks.GourdSkin, hang + Vector3.down * (0.42f + 0.1f * k), new Vector3(0.22f, 0.26f, 0.22f), Quaternion.Euler(180f, 0f, 0f));
             r.Add(SolidShape.Cone, CityLooks.GourdSkin, hang + Vector3.down * (0.36f + 0.1f * k), new Vector3(0.14f, 0.18f, 0.14f), Quaternion.identity);
         }
+    }
+
+    static void Meal(KitRecipe r, HomeHut h, Vector3 mat)
+    {
+        new Grown(r).Leaf(3, 2, (i, j) => mat + new Vector3(-0.75f + 0.5f * i, 0.01f * ((i + j) % 2), -0.5f + 0.5f * j), h.household.trade == HomeTrade.Fisher && h.household.children > 0 ? CityLooks.Saffron : CityLooks.Indigo);
+        for (int k = 0; k < h.household.People + 1; k++) r.Add(SolidShape.Dome, k == 0 ? CityLooks.GourdSkin : CityLooks.DarkWood, mat + (k == 0 ? Vector3.zero : HomeParts.Way(360f * k / h.household.People) * 0.42f) + Vector3.up * 0.07f, new Vector3(k == 0 ? 0.42f : 0.24f, k == 0 ? 0.18f : 0.11f, k == 0 ? 0.42f : 0.24f), Quaternion.Euler(180f, 0f, 0f));
+        r.Add(SolidShape.Dome, CityLooks.Coral, mat + Vector3.up * 0.13f, new Vector3(0.32f, 0.16f, 0.32f), Quaternion.identity);
     }
 
     public static void Finial(KitRecipe r, HomeRoof roof, HomeTrade trade, int seed)
@@ -334,12 +341,22 @@ public static class HomeVillageKit
         _ = seed;
     }
 
+    public static float ShedTop(HomeHut h) => HomeVillage.ShedEaves(h) - h.floor + 0.35f;
+
+    static HomeRim ShedRim(HomeHut h) => new(h.deep * 0.5f, h.wide * 0.5f, Mathf.Min(0.9f, h.wide * 0.5f));
+
+    public static HomeRoof ShedRoof(HomeHut h) => RoofOver(ShedRim(h), ShedTop(h), 0.8f, 1.05f, 0.45f, 0f, 0.62f, 41);
+
+    public static HomeRim SailsRim => new(SailsWide * 0.5f, SailsDeep * 0.5f, SailsDeep * 0.45f);
+
+    public static HomeRoof SailsRoof() => RoofOver(SailsRim, SailsTop, 1.05f, 0.82f, 1.15f, 0.35f, 0.12f, SailsSeed);
+
     public static void ShedOf(KitRecipe r, HomeVillagePlan plan, HomeHut h, Func<Vector2, float> under, HomeBroken broken = null)
     {
-        float w = h.wide * 0.5f, d = h.deep * 0.5f, top = HomeVillage.ShedEaves(h) - h.floor + 0.35f;
-        var rim = new HomeRim(d, w, Mathf.Min(0.9f, w));
+        float w = h.wide * 0.5f, d = h.deep * 0.5f, top = ShedTop(h);
+        var rim = ShedRim(h);
         var c = new KitRecipe("plain", "hull roof", BuildingRole.Works, true, 0f, 0f, r.seed);
-        var roof = RoofOver(rim, top, 0.8f, 1.05f, 0.45f, 0f, 0.62f, 41);
+        var roof = ShedRoof(h);
         roof.broken = broken;
         roof.Lay(c);
         if (broken is { Down: true })
@@ -391,16 +408,16 @@ public static class HomeVillageKit
 
     static void SailHouse(KitRecipe r, Func<Vector2, float> under, HomeBroken broken = null)
     {
-        const int seed = 91;
-        const float top = 2.75f;
+        const int seed = SailsSeed;
+        const float top = SailsTop;
         float w = SailsWide * 0.5f, d = SailsDeep * 0.5f;
-        var rim = new HomeRim(w, d, d * 0.9f);
-        var roof = RoofOver(rim, top, 1.05f, 0.82f, 1.15f, 0.35f, 0.12f, seed);
+        var rim = SailsRim;
+        var roof = SailsRoof();
         roof.broken = broken;
         roof.Lay(r);
         if (broken == null || broken.Furnished) Finial(r, roof, HomeTrade.Weaver, seed);
         if (broken == null) Weighted(r, roof, HomeVillageMade.Storm.Put(HomeStorm.Roof(HomeStorm.SailHouse)), under, seed);
-        int n = 14;
+        const int n = SailsPosts;
         for (int k = 0; k < n; k++)
         {
             float s = rim.length * (k + PostsFrom) / n;
@@ -435,6 +452,7 @@ public static class HomeVillageKit
         for (int k = 0; k < 22; k++) HomeParts.Bar(r, CityLooks.Linen, new Vector3(-0.73f + 0.0695f * k, 1.3f, 0.01f), new Vector3(-0.73f + 0.0695f * k, 1.84f, 0.01f), 0.012f, SolidShape.Box);
         HomeParts.Sail(r, new Vector3(-3.5f, top - 0.15f, -d * 0.55f), new Vector3(-1.4f, top - 0.15f, -d * 0.75f), new Vector3(-2.5f, 0.5f, -d * 0.62f), 0.05f, CityLooks.Pandanus, CityLooks.Saffron, 3);
         for (int k = 0; k < 4; k++) HomeParts.Bar(r, k == 2 ? CityLooks.Saffron : CityLooks.Pandanus, new Vector3(2f, 0.13f + 0.2f * (k / 2), -d * 0.62f + 0.24f * (k % 2)), new Vector3(3.4f, 0.13f + 0.2f * (k / 2), -d * 0.5f + 0.24f * (k % 2)), 0.21f);
+        HomeParts.Bar(r, CityLooks.DarkWood, new Vector3(-0.1f, top - 0.08f, -d * 0.2f), new Vector3(3.3f, top - 0.08f, -d * 0.2f), 0.06f);
         for (int k = 0; k < 5; k++) StiltParts.Hung(r, new Vector3(1.2f + 0.42f * k, top - 0.08f, -d * 0.2f), new Vector3(1.2f + 0.42f * k + 0.3f, top - 0.08f, -d * 0.2f), 0.55f + 0.2f * U(seed, k, 8041), k % 2 == 0 ? CityLooks.LeafLight : CityLooks.HomeStraw, seed + k, 0.02f, 4);
         HomeParts.Basket(r, new Vector3(-1.7f, 0f, 0.4f), 0.5f, 0.36f, CityLooks.LeafLight, 5);
         HomeParts.Basket(r, new Vector3(1.75f, 0f, 0.7f), 0.42f, 0.32f, CityLooks.Saffron, 6);

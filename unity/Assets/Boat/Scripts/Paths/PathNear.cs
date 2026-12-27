@@ -77,6 +77,16 @@ public sealed class PathNear
         return cells[c] < 255 && cells[c] / 255f * Range < cells[c + 2] / 255f * MostHalfWide + room;
     }
 
+    public bool Any(Vector2 lo, Vector2 hi)
+    {
+        int i0 = Mathf.Max(0, Mathf.FloorToInt((lo.x - corner.x) / cell) - 1), i1 = Mathf.Min(wide - 1, Mathf.FloorToInt((hi.x - corner.x) / cell) + 1);
+        int j0 = Mathf.Max(0, Mathf.FloorToInt((lo.y - corner.y) / cell) - 1), j1 = Mathf.Min(deep - 1, Mathf.FloorToInt((hi.y - corner.y) / cell) + 1);
+        for (int j = j0; j <= j1; j++)
+            for (int i = i0; i <= i1; i++)
+                if (cells[(j * wide + i) * 4] < 255) return true;
+        return false;
+    }
+
     void Near(Vector2 lo, Vector2 a, Vector2 b, float wideA, float wideB, float wearA, float wearB, int n, float[] from, float[] edge, int[] who, float[] width, float[] wear)
     {
         float reach = Range + Mathf.Max(wideA, wideB);

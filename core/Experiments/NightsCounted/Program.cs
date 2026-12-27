@@ -24,7 +24,7 @@ public static class Program
     public static PaceSettings Paced(float moon, float nights)
     {
         var pace = PaceSettings.Default;
-        (pace[SunPace.Slow], pace[StormsAtHome.On], pace[MoonStart.Days], pace[SunPace.Nights]) = (SlowSun.Asked, 1f, moon, nights);
+        (pace[SunPace.Slow], pace[StormsAtHome.On], pace[MoonStart.Days], pace[SunPace.NightPace]) = (SlowSun.Asked, 1f, moon, nights);
         return pace;
     }
 

@@ -1,0 +1,30 @@
+at w:541,1.5,872
+wait 8
+head 200 60
+wait 1
+shot shadow-60
+head 250 60
+wait 1
+shot shadow-250
+head 100 60
+wait 1
+shot shadow-100
+head 300 60
+wait 1
+shot shadow-300
+head 100 -2
+wait 1
+shot isle-100
+head 190 -2
+wait 1
+shot isle-190
+head 280 -2
+wait 1
+shot isle-280
+head 10 -2
+wait 1
+shot isle-10
+run w:556,1,890
+film gulls 4 8
+head 60 -25
+film gulls-up 5 8

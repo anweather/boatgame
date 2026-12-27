@@ -16,7 +16,7 @@ public static class Stands
         Stand Plant(PlantStand.Kind k, ForestShapes.Shape s)
         {
             var flora = PlantStand.Flora(k);
-            var stand = new Stand(k.ToString(), (s, PlantStand.Small(k) ? PlantStand.Low : PlantStand.High)) { tint = FloraPalette.ShaderTint(flora), undersides = flora != null ? 1f : 0f, leaves = flora is { } leafy ? LeafGrowth.Of(leafy) : default, foot = PlantStand.UnderOpenSky(k) ? 1f : 0.35f, shadow = !PlantStand.Shadowless(k), by = StandBy.Plants };
+            var stand = new Stand(k.ToString(), PlantStand.InMiddle(k) ? new[] { (s, PlantStand.WholeTo), (PlantStand.Middle(s), PlantStand.MiddleTo), (PlantStand.Afar(k, s), PlantStand.AfarTo) } : PlantStand.SeenAfar(k) ? new[] { (s, PlantStand.WholeTo), (PlantStand.Afar(k, s), PlantStand.AfarTo) } : new[] { (s, PlantStand.Small(k) ? PlantStand.Low : PlantStand.High) }) { tint = FloraPalette.ShaderTint(flora), undersides = flora != null ? 1f : 0f, leaves = flora is { } leafy ? LeafGrowth.Of(leafy) : default, foot = PlantStand.UnderOpenSky(k) ? 1f : 0.35f, shadow = !PlantStand.Shadowless(k), by = StandBy.Plants };
             all.Add(stand);
             return stand;
         }
@@ -30,8 +30,8 @@ public static class Stands
         foreach (var byKind in (g.flora ?? new List<FloraPiece>()).GroupBy(p => (p.kind, p.shape)))
         {
             var k = byKind.Key.kind;
-            var stand = new Stand(k + " " + byKind.Key.shape, (FloraStand.Make(k, byKind.Key.shape, true), FloraStand.WholeTo(k)), (FloraStand.Make(k, byKind.Key.shape, false), FloraStand.FarTo(k))) { tint = FloraPalette.ShaderTint(k), undersides = 1f, alike = true, foot = FloraStand.FootLight(k), leaves = LeafGrowth.Of(k), shadow = FloraStand.IsTree(k), by = StandBy.Flora };
-            foreach (var p in byKind) stand.places.Add(Matrix4x4.TRS(p.at + Vector3.down * 0.05f, Quaternion.Euler(0f, p.turn, 0f), p.size));
+            var stand = new Stand(k + " " + byKind.Key.shape, (FloraStand.Make(k, byKind.Key.shape, true), FloraStand.WholeTo(k)), (FloraStand.Make(k, byKind.Key.shape, false), TreeLevels.Off && FloraStand.IsTree(k) ? 1500f : FloraStand.FarTo(k))) { tint = FloraPalette.ShaderTint(k), undersides = 1f, alike = true, foot = FloraStand.FootLight(k), leaves = LeafGrowth.Of(k), shadow = FloraStand.IsTree(k), by = StandBy.Flora };
+            foreach (var p in byKind) stand.places.Add(p.Stood(p.at + Vector3.down * 0.05f));
             all.Add(stand);
         }
         Own(all, island);
@@ -72,7 +72,7 @@ public static class Stands
         }
     }
 
-    static ForestShapes.Shape ShapeOf(PlantStand.Kind k) => k switch
+    public static ForestShapes.Shape ShapeOf(PlantStand.Kind k) => k switch
     {
         PlantStand.Kind.Vine when CutLeaves.On => IslandPlantShapes.CutGlory(true),
         PlantStand.Kind.SeaGrass when CutLeaves.On => IslandPlantShapes.CutSeaTuft(),

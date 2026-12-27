@@ -262,7 +262,12 @@ public sealed class VillageRain : VillageLaying
         new[] { "hands on the hips", "listening", "shading the eyes", "nodding" }, new[] { "listening", "pointing up", "shrugging", "hands on the hips" }, new[] { "shading the eyes", "listening", "hands on the hips", "a hand to the ear" },
     };
 
-    LivePost Talks(Vector2 at, Vector2 out_, int spell, int roof) => Stands(at, out_, $"under roof {roof} {spell}", $"under roof {roof} {spell}", 0f, ways[Mathf.Abs(Mathf.RoundToInt(at.x * 7f + at.y * 13f)) % ways.Length]);
+    LivePost Talks(Vector2 at, Vector2 out_, int spell, int roof)
+    {
+        var post = Stands(at, out_, $"under roof {roof} {spell}", $"under roof {roof} {spell}", 0f, ways[Mathf.Abs(Mathf.RoundToInt(at.x * 7f + at.y * 13f)) % ways.Length]);
+        if (roof >= 0) post.keepsWithin = (new Vector2(roofs[roof].at.x, roofs[roof].at.z), roofs[roof].reach * 0.98f);
+        return post;
+    }
 
     void Shelters(Running r, float over, string carries)
     {

@@ -27,6 +27,8 @@ public sealed class NewHomePeople : VillagePeople
 
     public LiveNow Guest(int who) => laid == null ? default : laid.Now(who, time);
 
+    protected override Vector2 Middle => EveningDoorPlace.Centre;
+
     protected override bool Weathers => false;
 
     protected override bool Wanted => play != null && CommandLine.Has(PeoplePicked.Flag);

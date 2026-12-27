@@ -5,7 +5,7 @@ public static class SunPace
 {
     public static readonly WeatherSetting Slow = new("slowSun", SlowSun.Even, SlowSun.Even, SlowSun.Slowest, "how many times slower the sun goes within 7.5 degrees of the horizon, the day as long as before (1: not at all; 3 when no number is given)", "slow sun {0:0.#}", 1f, bare: SlowSun.Asked);
 
-    public static readonly WeatherSetting Nights = new("shortNights", SlowSun.Even, SlowSun.Even, SlowSun.NightsQuickest, "how many times as fast the deep night goes as the deep day, the whole day as long as before (1: just as fast; 1.6 when no number is given)", "short nights {0:0.#}", 0.2f, bare: SlowSun.NightsQuicker);
+    public static readonly WeatherSetting NightPace = new("shortNights", SlowSun.Even, SlowSun.Even, SlowSun.NightsQuickest, "how many times as fast the deep night goes as the deep day, the whole day as long as before (1: just as fast; 1.6 when no number is given)", "short nights {0:0.#}", 0.2f, bare: SlowSun.NightsQuicker);
 
     public sealed class Dial : WeatherKind
     {
@@ -26,9 +26,9 @@ public static class SunPace
 
         public override int Order => 97;
 
-        public override WeatherSetting[] Settings => new[] { Nights };
+        public override WeatherSetting[] Settings => new[] { NightPace };
 
-        public override string Say(PaceSettings p) => p[Nights] > SlowSun.Even ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "the deep night {0:0.#} times as fast as the day", p[Nights]) : null;
+        public override string Say(PaceSettings p) => p[NightPace] > SlowSun.Even ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "the deep night {0:0.#} times as fast as the day", p[NightPace]) : null;
 
         public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) => 0f;
     }

@@ -304,7 +304,7 @@ public sealed class CapTownInWorld : MonoBehaviour
         nextLit = GameClock.Next(LitEvery);
         float hour = theSky.Here ? theSky.Hour : 12f;
         var burns = CapTownHours.At(hour);
-        laid.At(CapTownHours.FolkAt(hour));
+        laid.At(CapTownHours.FolkAt(hour), hour, Camera.main != null ? Camera.main.transform : null);
         var day = Daylight();
         CanopyLight.Burn(burns.lamps, burns.small, day * burns.windows, burns.bounce);
         CapTownShown.Near(at, burns.fire, burns.lamp);

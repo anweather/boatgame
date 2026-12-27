@@ -17,6 +17,7 @@ Shader "Hidden/Boat/Wake"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "SeaWaves.hlsl"
+        #include "WakeLaid.hlsl"
 
         float4 _WakeRect;
 
@@ -130,11 +131,14 @@ Shader "Hidden/Boat/Wake"
             float _WakeChurn;
             float _WakeBody;
             float _WakeLasts;
+            float4 _WakeHull;
+            float4 _WakeHullWay;
 
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float below : TEXCOORD0;
+                float2 fromHull : TEXCOORD1;
             };
 
             Varyings Vert(float3 positionOS : POSITION)
@@ -145,6 +149,7 @@ Shader "Hidden/Boat/Wake"
                 float jacobian;
                 SeaDisplace(world.xz - _SeaOrigin.xy, 1.0, offset, n, jacobian);
                 o.below = _SeaLevel + offset.y - world.y;
+                o.fromHull = world.xz - _WakeHull.xy;
                 o.positionCS = Clip((world.xz - _WakeRect.xy) * _WakeRect.z);
                 return o;
             }
@@ -152,7 +157,10 @@ Shader "Hidden/Boat/Wake"
             float4 Frag(Varyings input) : SV_Target
             {
                 float under = saturate(input.below * 6.0);
-                return float4(under * _WakeBody, 0, under * _WakeChurn, under * _WakeLasts);
+                float churned = 0.0;
+                [branch] if (_WakeChurn > 0.0)
+                    churned = under * _WakeChurn * WakeLaid(dot(input.fromHull, float2(_WakeHullWay.y, -_WakeHullWay.x)), dot(input.fromHull, _WakeHullWay.xy) + _WakeHull.w, _WakeHull.z);
+                return float4(under * _WakeBody, 0, churned, under * _WakeLasts);
             }
             ENDHLSL
         }

@@ -47,6 +47,9 @@ public class NetSession : MonoBehaviour, IPlayTogether
     bool wasJoined;
     string reportFile;
     string injectWav;
+    public const float PennantsEvery = 0.25f;
+
+    public float ReportsEvery { get; set; } = 1f;
     float nextReport;
     double reportedHalf = double.NaN;
     int statusAboard = -1;
@@ -72,6 +75,18 @@ public class NetSession : MonoBehaviour, IPlayTogether
     }
 
     public string Voice => NetVoice.Instance != null ? NetVoice.Instance.Status : null;
+
+    bool mutedFirst;
+
+    public bool Muted => NetVoice.Instance != null ? NetVoice.Instance.Muted : mutedFirst;
+
+    public MicIs Mic => NetVoice.Instance == null || !NetVoice.Instance.Hears ? MicIs.Off : NetVoice.Instance.Muted ? MicIs.Muted : MicIs.Open;
+
+    public void ToggleMute()
+    {
+        if (NetVoice.Instance != null) NetVoice.Instance.ToggleMute();
+        else mutedFirst = !mutedFirst;
+    }
 
     void IPlayTogether.HostOnline() => _ = HostOnline();
 
@@ -264,7 +279,9 @@ public class NetSession : MonoBehaviour, IPlayTogether
 
     async Task StartVoice()
     {
-        var voice = NetVoice.Instance != null ? NetVoice.Instance : gameObject.AddComponent<NetVoice>();
+        bool first = NetVoice.Instance == null;
+        var voice = first ? gameObject.AddComponent<NetVoice>() : NetVoice.Instance;
+        if (first && mutedFirst) voice.ToggleMute();
         for (int i = 0; i < 100 && session != null && (Net == null || Net.LocalClient == null || Net.LocalClient.PlayerObject == null); i++) await Task.Delay(100);
         if (session != null) await voice.Join(session.Id);
         if (injectWav != null && voice.Channel != null)
@@ -340,7 +357,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
         }
         if (reportFile != null && (GameClock.RealSeconds >= nextReport || GameClock.Multiplier > 1f && Math.Floor(GameClock.Now * 2.0) != reportedHalf))
         {
-            nextReport = GameClock.RealSeconds + 1f;
+            nextReport = GameClock.RealSeconds + ReportsEvery;
             reportedHalf = Math.Floor(GameClock.Now * 2.0);
             NetReport.Write(reportFile, Net, theSky, theSea);
         }

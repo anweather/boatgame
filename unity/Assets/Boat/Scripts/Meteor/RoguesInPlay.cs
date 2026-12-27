@@ -40,12 +40,21 @@ public sealed class RoguesInPlay
         }
         var wave = RogueWave.Of(cast, play.Rules, play.Spell.TicksPerSecond);
         var r = play.Rules;
-        SeaHeightSources.Add(new RingInSea(new RingRise(wave), r.RogueShallowShare, Deck(r)));
+        var ring = new RingInSea(new RingRise(wave), r.RogueShallowShare, Deck(r));
+        SeaHeightSources.Add(ring);
+        FloodInSea.Of(ring);
+        Called(new Vector2((float)cast.FromX, (float)cast.FromZ), wave, cast.Tick / (double)play.Spell.TicksPerSecond);
         Raised.Add(wave);
         raisedBy[wave] = (new Vector3((float)cast.FromX, 0f, (float)cast.FromZ), new Vector3((float)cast.AimX, 0f, (float)cast.AimZ), cast.Tick, Meteors.CastSent, 0UL);
         SeaDangers.Put(wave, new SeaDangers.Danger(SeaDangers.Kind.Wave, new Vector2((float)wave.X, (float)wave.Z), (float)wave.DangerReach, wave.EndSeconds));
         Debug.Log($"ROGUE raised at tick {cast.Tick} from ({cast.FromX:0.0}, {cast.FromZ:0.0}): its focus ({wave.X:0.0}, {wave.Z:0.0}){(isShort ? ", short" : "")}, rising {wave.StartRadius:0} m beyond it {wave.Height * 2:0.00} m trough to crest, peaking at tick {wave.PeakTick:0} ({wave.PeakSeconds:0.0} s), over at tick {wave.EndTick}");
         return wave;
+    }
+
+    static void Called(Vector2 from, WaveGroup wave, double world)
+    {
+        Frights.Tell(from, world);
+        Sounds.Once(CharmRest.Calls, new Vector3((float)wave.X, 0f, (float)wave.Z), 1f, 1f, 160f, 900f);
     }
 
     public WaveGroup RaiseStorm(Vector3 from, Vector3 way, long risesAt, FreakFate? fate = null)

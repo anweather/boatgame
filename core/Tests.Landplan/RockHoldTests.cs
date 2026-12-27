@@ -80,6 +80,18 @@ public sealed class RockHoldTests
         Assert.That(Fallen(rock), Is.Empty);
     }
 
+    [Test]
+    public void AWallCutOffBelowTheBoxHoldsNothing()
+    {
+        static bool Slab(int x, int y, int z) => x >= 30 && x < 34 && z >= 20 && z < 24;
+        Assert.That(new RockHold(N, Tall, N).Fall(Rock((x, y, z) => Wall(x, y, z) || Slab(x, y, z)), 1f), Is.Zero, "to the box's floor it stands");
+        var hangs = new bool[N * N];
+        for (int c = 0; c < hangs.Length; c++) hangs[c] = Slab(c % N, 0, c / N);
+        var hold = new RockHold(N, Tall, N);
+        hold.Fall(Rock((x, y, z) => Wall(x, y, z) || Slab(x, y, z)), 1f, 1f, hangs);
+        Assert.That(hold.fell.Sum(f => f.cubes), Is.EqualTo(4 * 4 * Tall), "told that it hangs, it falls whole");
+    }
+
     [TestCase(0f)]
     [TestCase(0.5f)]
     [TestCase(-1f)]

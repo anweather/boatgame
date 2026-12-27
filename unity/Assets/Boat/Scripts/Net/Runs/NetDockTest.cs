@@ -1,4 +1,4 @@
-// A test of the berth at the village dock's end with three players (B246, B255; tools/make/net.mjs <folder> 75 local dock --three), on every copy (-net-test-dock; NetSession adds it). All begin aboard the raft off the village. At 12 s the first joiner stands by the dock's bell and strikes it: a raft comes to the berth; at 16 s the second joiner strikes it while the berth is taken (flat, nothing comes) and at 22 s boards the raft at the berth and casts it off, making it theirs; at 42 s (by its own clock: the joiners came in 6 and 10 s after it) the host tows it 30 m off the dock's head and sails it on a beam reach; at 44 s the first joiner strikes again, the berth empty, and at 50 s boards the second raft and casts it off. At 58 s each says how often it heard the bell rung and flat. Every frame each copy keeps where it has each own raft; twice a second of the shared clock it logs a NET DOCK line for each: where, whether stowed, its post, resting and kinematic, its owner, and over that half second how far it went frame to frame against how far it ended from where it began, its largest step in one frame and how often it turned back (a flicker turns back often). With -net-film each copy pictures the dock at 26 s and films it, 40 pictures 0.1 s apart.
+// A test of the berth at the village dock's end with three players (B246, B255; tools/make/net.mjs <folder> 75 local dock --three), on every copy (-net-test-dock; NetSession adds it). All begin aboard the raft off the village. Each step follows on what its player sees, not on an hour of its copy's own clock, for the copies start as late as the machine lets them. They stay aboard together for 12 s from when the first joiner sees all three, so that their pennants can be set side by side in one wind; then it stands by the dock's bell and strikes it: a raft comes to the berth. The second joiner, having seen it there for 4 s, strikes while the berth is taken (flat, nothing comes), and 6 s later boards the raft and casts it off, making it theirs. The host, having seen it taken for 10 s, tows it 30 m off the dock's head and sails it on a beam reach. Once the first joiner has seen it over 20 m off for 2 s it strikes again, the berth empty, and 6 s later boards the second raft and casts it off. When a copy has seen both rafts taken for 8 s it says how often it heard the bell rung and flat, and 3 s after that the run is over. Every frame each copy keeps where it has each own raft; twice a second of the shared clock it logs a NET DOCK line for each: where, whether stowed, its post, resting and kinematic, its owner, and over that half second how far it went frame to frame against how far it ended from where it began, its largest step in one frame and how often it turned back (a flicker turns back often). With -net-film each copy pictures the dock once a raft has lain at the berth for 1 s and films it, 40 pictures 0.1 s apart.
 using System.Globalization;
 using System.Text;
 using UnityEngine;
@@ -12,11 +12,13 @@ public class NetDockTest : NetRun
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun() => NetSession.RunWhenAsked("-net-test-dock", go => go.AddComponent<NetDockTest>());
 
-    public const float FirstStrike = 12f, SecondStrike = 16f, Boards = 22f, Tows = 42f, Pictured = 26f, StrikesAgain = 44f, BoardsAgain = 50f, Counted = 58f;
+    public const float FirstStrike = 12f, SecondStrike = 4f, Boards = 6f, Tows = 10f, Pictured = 1f, StrikesAgain = 2f, Counted = 8f, Over = 3f, TowedOff = 20f;
+
+    public const int Players = 3;
 
     double nextLog;
-    bool counted;
-    int step;
+    int step, ending;
+    float seenSince = -1f, berthSince = -1f, bothSince = -1f, didAt;
     bool pictured;
     Vector3[] last, lastStep, began;
     float[] path, most;
@@ -28,7 +30,7 @@ public class NetDockTest : NetRun
         var s = Sailor.Mine;
         var own = OwnRafts.Instance;
         if (!InSession || s == null || own == null || own.rafts.Length < 3) return;
-        if (Net.IsServer && Net.ConnectedClientsIds.Count < 3) return;
+        if (Net.IsServer && Net.ConnectedClientsIds.Count < Players) return;
         Track(own.rafts);
         bool host = Net.IsServer;
         ulong me = Net.LocalClientId;
@@ -38,70 +40,111 @@ public class NetDockTest : NetRun
             Log(who, own);
         }
         Snap(s);
-        if (!pictured && GameClock.Time > Pictured)
+        if (SeenFor(ref berthSince, own.AtBerth() != null, Pictured) && !pictured)
         {
             pictured = true;
             Picture(who, s);
         }
-        Steps(s, own, host, me, who);
+        if (host)
+        {
+            NetSession.Instance.ReportsEvery = NetSession.PennantsEvery;
+            HostTows(own);
+        }
+        else if (me == 1) FirstJoiner(s, own);
+        else if (me == 2) SecondJoiner(s, own);
+        Ends(own, who);
     }
 
-    void Steps(Sailor s, OwnRafts own, bool host, ulong me, string who)
+    static bool SeenFor(ref float since, bool seen, float seconds)
     {
-        if (!host && me == 1 && step == 0 && GameClock.Time > FirstStrike)
+        if (!seen) since = -1f;
+        else if (since < 0f) since = GameClock.Time;
+        return seen && GameClock.Time - since >= seconds;
+    }
+
+    void Did()
+    {
+        step++;
+        didAt = GameClock.Time;
+        seenSince = -1f;
+    }
+
+    bool SinceThen(float seconds) => GameClock.Time - didAt >= seconds;
+
+    static void Strikes(Sailor s, string what)
+    {
+        AtTheBell(s);
+        DockBell.Instance?.Strike();
+        Debug.Log("NET DOCK " + what);
+    }
+
+    void FirstJoiner(Sailor s, OwnRafts own)
+    {
+        if (step == 0 && SeenFor(ref seenSince, NetSailor.All.Count >= Players, FirstStrike))
         {
-            step = 1;
-            AtTheBell(s);
-            DockBell.Instance?.Strike();
-            Debug.Log("NET DOCK joiner1 strikes the bell");
+            Did();
+            Strikes(s, "joiner1 strikes the bell");
         }
-        if (!host && me == 2 && step == 0 && GameClock.Time > SecondStrike)
+        else if (step == 1 && SeenFor(ref seenSince, own.AtBerth() == null && AnyTowedOff(own), StrikesAgain))
         {
-            step = 1;
-            AtTheBell(s);
-            DockBell.Instance?.Strike();
-            Debug.Log("NET DOCK joiner2 strikes the bell while the berth is taken");
+            Did();
+            Strikes(s, "joiner1 strikes the bell again, the berth empty");
         }
-        if (!host && me == 2 && step == 1 && GameClock.Time > Boards)
+        else if (step == 2 && SinceThen(Boards))
         {
-            step = 2;
-            TakeFromTheBerth(s, own, "joiner2");
-        }
-        if (!host && me == 1 && step == 1 && GameClock.Time > StrikesAgain)
-        {
-            step = 2;
-            AtTheBell(s);
-            DockBell.Instance?.Strike();
-            Debug.Log("NET DOCK joiner1 strikes the bell again, the berth empty");
-        }
-        if (!host && me == 1 && step == 2 && GameClock.Time > BoardsAgain)
-        {
-            step = 3;
+            Did();
             TakeFromTheBerth(s, own, "joiner1");
         }
-        if (host && step == 0 && GameClock.Time > Tows)
+    }
+
+    void SecondJoiner(Sailor s, OwnRafts own)
+    {
+        if (step == 0 && SeenFor(ref seenSince, own.AtBerth() != null, SecondStrike))
         {
-            step = 1;
-            if (!TowOne(own)) return;
+            Did();
+            Strikes(s, "joiner2 strikes the bell while the berth is taken");
         }
-        if (host && step == 1 && GameClock.Time > Counted)
+        else if (step == 1 && SinceThen(Boards))
         {
-            step = 2;
-            var bell = DockBell.Instance;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET DOCK the host heard the bell rung {0} times and flat {1}; at the berth: {2}", bell != null ? bell.Rung : -1, bell != null ? bell.Flat : -1, own.AtBerth() != null ? own.AtBerth().name : "none"));
+            Did();
+            TakeFromTheBerth(s, own, "joiner2");
         }
-        if (!host && step >= 2 && !counted && GameClock.Time > Counted)
+    }
+
+    void HostTows(OwnRafts own)
+    {
+        if (step != 0 || !SeenFor(ref seenSince, TakenFromTheBerth(own) >= 0, Tows)) return;
+        Did();
+        TowOne(own);
+    }
+
+    void Ends(OwnRafts own, string who)
+    {
+        bool both = System.Array.FindAll(own.rafts, CastOff).Length >= 2;
+        if (ending == 0 && SeenFor(ref bothSince, both, Counted))
         {
-            counted = true;
+            ending = 1;
             var bell = DockBell.Instance;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET DOCK {0} heard the bell rung {1} times and flat {2}", who, bell != null ? bell.Rung : -1, bell != null ? bell.Flat : -1));
         }
+        else if (ending == 1 && SeenFor(ref bothSince, both, Counted + Over))
+        {
+            ending = 2;
+            Debug.Log("NET DOCK over");
+        }
     }
 
-    bool TowOne(OwnRafts own)
+    static bool CastOff(Boat raft) => raft != null && !raft.Stowed && raft.Afloat.TiedTo == null && raft.Crew.Count > 0;
+
+    static bool AnyTowedOff(OwnRafts own)
+    {
+        var village = Village.Instance;
+        return village != null && System.Array.Exists(own.rafts, r => CastOff(r) && Vector3.Distance(r.transform.position, village.DockHead) > TowedOff);
+    }
+
+    void TowOne(OwnRafts own)
     {
         int i = TakenFromTheBerth(own);
-        if (i < 0) { Debug.Log("NET DOCK the host: no raft taken from the berth to tow"); return false; }
         var village = Village.Instance;
         var way = RunPlaces.Seaward(village.seed);
         var raft = own.rafts[i];
@@ -110,7 +153,6 @@ public class NetDockTest : NetRun
         RunBoats.Steer(raft, 90f);
         if (raft.Sail != null) raft.Sail.set = 1f;
         Debug.Log("NET DOCK the host tows " + raft.name + " 30 m off the dock's head and sails it on a beam reach, owner " + (own.Book.OwnerOf(i) ?? "none") + ", " + raft.Crew.Count + " aboard");
-        return true;
     }
 
     static void AtTheBell(Sailor s)
@@ -140,8 +182,7 @@ public class NetDockTest : NetRun
     {
         for (int i = 0; i < own.rafts.Length; i++)
         {
-            var r = own.rafts[i];
-            if (r != null && !r.Stowed && r.Afloat.TiedTo == null && r.Crew.Count > 0 && own.Book.OwnerOf(i) != null && own.Book.OwnerOf(i) != OwnRafts.MyKey) return i;
+            if (CastOff(own.rafts[i]) && own.Book.OwnerOf(i) != null && own.Book.OwnerOf(i) != OwnRafts.MyKey) return i;
         }
         return -1;
     }

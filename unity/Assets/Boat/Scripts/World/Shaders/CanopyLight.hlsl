@@ -5,6 +5,8 @@
 #ifndef BOAT_CANOPY_LIGHT_INCLUDED
 #define BOAT_CANOPY_LIGHT_INCLUDED
 
+#include "LampHeld.hlsl"
+
 #define CANOPIES_MOST 72
 #define CANOPY_ROOMS 16
 
@@ -77,7 +79,8 @@ half3 CanopyLamps(float3 positionWS, half3 normalWS, float room)
         float back = daylit ? 0.1 : bounced;
         half facing = max(saturate(dot(normalWS, to / sqrt(max(d2, 1e-4))) * (1.0 - back) + back), daylit ? 0.04 : least);
         half3 strength = kind < 0.5 ? _CanopyBurns.xxx : kind < 1.5 ? _CanopyDay.rgb : _CanopyBurns.yyy;
-        sum += burns.rgb * strength * (facing * edge * edge / (daylit ? 1.2 * d2 + 1.6 : room > 0.5 ? 1.5 * d2 + 0.8 : d2 + 0.35));
+        float3 near = burns.rgb * strength * (edge * edge / (daylit ? 1.2 * d2 + 1.6 : room > 0.5 ? 1.5 * d2 + 0.8 : d2 + 0.35));
+        sum += near * (facing * LampHeldShare(near));
     }
     return sum;
 }

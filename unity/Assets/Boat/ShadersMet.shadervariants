@@ -1,0 +1,569 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!200 &20000000
+ShaderVariantCollection:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ShadersMet
+  m_Shaders:
+  - first: {fileID: 15104, guid: 0000000000000000f000000000000000, type: 0}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 15105, guid: 0000000000000000f000000000000000, type: 0}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 15106, guid: 0000000000000000f000000000000000, type: 0}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 66, guid: 0000000000000000f000000000000000, type: 0}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 9000, guid: 0000000000000000f000000000000000, type: 0}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 9001, guid: 0000000000000000f000000000000000, type: 0}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 9002, guid: 0000000000000000f000000000000000, type: 0}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 9003, guid: 0000000000000000f000000000000000, type: 0}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 9004, guid: 0000000000000000f000000000000000, type: 0}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 9007, guid: 0000000000000000f000000000000000, type: 0}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 9100, guid: 0000000000000000f000000000000000, type: 0}
+    second:
+      variants:
+      - keywords: _UIE_FORCE_GAMMA
+        passType: 0
+  - first: {fileID: 9101, guid: 0000000000000000f000000000000000, type: 0}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 19011, guid: 0000000000000000f000000000000000, type: 0}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: d6dae50ee9e1bfa4db75f19f99355220, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+      - keywords: _DEPTH_MSAA_4
+        passType: 0
+  - first: {fileID: 4800000, guid: 65df88701913c224d95fc554db28381a, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: e7857e9d0c934dc4f83f270f8447b006, type: 3}
+    second:
+      variants:
+      - keywords: _BLOOM_LQ
+        passType: 0
+  - first: {fileID: 4800000, guid: 5f1864addb451f54bae8c86d230f736e, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: e6e9a19c3678ded42a3bc431ebef7dbd, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: 93446b5c5339d4f00b85c159e1159b7c, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+      - keywords: BLIT_DECODE_HDR
+        passType: 0
+  - first: {fileID: 4800000, guid: 12dc59547ea167a4ab435097dd0f9add, type: 3}
+    second:
+      variants:
+      - keywords: DISABLE_TEXTURE2D_X_ARRAY
+        passType: 0
+  - first: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 8
+      - keywords: FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS
+          _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING
+          _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT
+        passType: 13
+  - first: {fileID: 4800000, guid: 0849e84e3d62649e8882e9d6f056a017, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+      - keywords: _INTERLEAVED_GRADIENT _SAMPLE_COUNT_LOW _SOURCE_DEPTH_LOW
+        passType: 0
+      - keywords: _INTERLEAVED_GRADIENT _SAMPLE_COUNT_MEDIUM _SOURCE_DEPTH_NORMALS
+        passType: 0
+  - first: {fileID: 4800000, guid: 36e335017ad71d54fbb10842863188ae, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: 0add667bb9502f0469d0b4779e0e0d3e, type: 3}
+    second:
+      variants:
+      - keywords: SEA_ALL_STARS SEA_FROM_HIGH SEA_LEE SEA_MET _CLUSTER_LIGHT_LOOP
+          _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION
+        passType: 13
+      - keywords: SEA_ALL_STARS SEA_FROM_HIGH SEA_LEE SEA_MET _CLUSTER_LIGHT_LOOP
+          _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION
+        passType: 13
+      - keywords: SEA_ALL_STARS SEA_FROM_HIGH SEA_LEE _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS
+          _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION
+        passType: 13
+      - keywords: SEA_ALL_STARS SEA_FROM_HIGH SEA_LEE _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS_CASCADE
+          _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION
+        passType: 13
+      - keywords: SEA_ALL_STARS SEA_LEE SEA_MET _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS_CASCADE
+          _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION
+        passType: 13
+      - keywords: SEA_ALL_STARS SEA_LEE _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_BLENDING
+          _REFLECTION_PROBE_BOX_PROJECTION
+        passType: 13
+      - keywords: SEA_ALL_STARS SEA_LEE _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS_CASCADE
+          _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION
+        passType: 13
+      - keywords: SEA_LEE SEA_MET _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS
+        passType: 13
+  - first: {fileID: 4800000, guid: 3e5789963bc05de48a2d4ec55010e580, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 13
+  - first: {fileID: 4800000, guid: 988cd50ae9a03064a875aa8cd211ae48, type: 3}
+    second:
+      variants:
+      - keywords: SKY_ALL
+        passType: 0
+      - keywords: SKY_ALL SKY_KEPT_RAYS_STARS
+        passType: 0
+      - keywords: SKY_ALL SKY_KEPT_STARS
+        passType: 0
+  - first: {fileID: 4800000, guid: 7986cfbe1d185c4489b216c5d76c1066, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+      - keywords: SKY_ALL
+        passType: 0
+      - keywords: SKY_ALL SKY_FLASH
+        passType: 0
+      - keywords: SKY_RAYS
+        passType: 0
+  - first: {fileID: 4800000, guid: 1d3cb417bb9dec94c826b95fc25fd3ce, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
+    second:
+      variants:
+      - keywords: AIR_LOOKS
+        passType: 13
+      - keywords: AIR_LOOKS _CLOUD
+        passType: 13
+      - keywords: AIR_LOOKS _FALLING
+        passType: 13
+      - keywords: AIR_LOOKS _TORN
+        passType: 13
+  - first: {fileID: 4800000, guid: cc6ed9d366a9741459e58045a4f0f87c, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 8
+      - keywords: LOD_FADE_CROSSFADE
+        passType: 8
+      - keywords: _SAND_OVERLAY
+        passType: 8
+      - keywords: _SAND_PATCH
+        passType: 8
+      - keywords: 
+        passType: 13
+      - keywords: AIR_LOOKS GROUND_NEW LOD_FADE_CROSSFADE _ADDITIONAL_LIGHT_SHADOWS
+          _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS _SCREEN_SPACE_OCCLUSION
+        passType: 13
+      - keywords: AIR_LOOKS GROUND_NEW LOD_FADE_CROSSFADE _ADDITIONAL_LIGHT_SHADOWS
+          _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS_CASCADE _SCREEN_SPACE_OCCLUSION
+          _SHADOWS_SOFT
+        passType: 13
+      - keywords: AIR_LOOKS GROUND_NEW _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _MAIN_LIGHT_SHADOWS _SAND_OVERLAY _SAND_PATCH _SCREEN_SPACE_OCCLUSION
+        passType: 13
+      - keywords: AIR_LOOKS GROUND_NEW _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _MAIN_LIGHT_SHADOWS _SAND_PATCH _SCREEN_SPACE_OCCLUSION
+        passType: 13
+      - keywords: AIR_LOOKS GROUND_NEW _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _MAIN_LIGHT_SHADOWS _SCREEN_SPACE_OCCLUSION
+        passType: 13
+      - keywords: AIR_LOOKS GROUND_NEW _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _MAIN_LIGHT_SHADOWS_CASCADE _SAND_OVERLAY _SAND_PATCH _SCREEN_SPACE_OCCLUSION
+          _SHADOWS_SOFT
+        passType: 13
+      - keywords: AIR_LOOKS GROUND_NEW _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _MAIN_LIGHT_SHADOWS_CASCADE _SAND_PATCH _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT
+        passType: 13
+      - keywords: AIR_LOOKS GROUND_NEW _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _MAIN_LIGHT_SHADOWS_CASCADE _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT
+        passType: 13
+      - keywords: LOD_FADE_CROSSFADE _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS _SAND_OVERLAY _SAND_PATCH
+        passType: 13
+      - keywords: _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS _SAND_PATCH
+        passType: 13
+      - keywords: _SAND_OVERLAY _SAND_PATCH
+        passType: 13
+      - keywords: _SAND_PATCH
+        passType: 13
+  - first: {fileID: 4800000, guid: 8d86381bc477a4a4eb37adab5326c71b, type: 3}
+    second:
+      variants:
+      - keywords: GREAT_SHADOW INSTANCING_ON
+        passType: 13
+      - keywords: INSTANCING_ON
+        passType: 13
+  - first: {fileID: 4800000, guid: 2d8c7ab430bf4584bb0b0e59656ab086, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: e3801ddc63f696f459028de8ed473dfa, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: 56af421e9f922e849b19706491a2ef70, type: 3}
+    second:
+      variants:
+      - keywords: INSTANCING_ON
+        passType: 13
+  - first: {fileID: 4800000, guid: 8217da0054cf85545a2e53efca29baa4, type: 3}
+    second:
+      variants:
+      - keywords: AIR_LOOKS
+        passType: 13
+  - first: {fileID: 4800000, guid: 74917223aab61dc4395548bdeef426b7, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 13
+      - keywords: 
+        passType: 14
+  - first: {fileID: 4800000, guid: b3fcaadc2490287428bc433a19daa517, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: 0780d6146a27c484dbc24c449150fd11, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 8
+      - keywords: AIR_LOOKS FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING
+          _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT
+        passType: 13
+  - first: {fileID: 4800000, guid: c5e97ce204550bb41bd79d81aceca18e, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: b3c516ce65bc43e479ad2745907ae367, type: 3}
+    second:
+      variants:
+      - keywords: AIR_LOOKS GROUND_NEW _MAIN_LIGHT_SHADOWS_CASCADE _SCREEN_SPACE_OCCLUSION
+        passType: 13
+  - first: {fileID: 4800000, guid: 6b00427b3c43677e7a1a498c4d4f3ed9, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 13
+      - keywords: AIR_LOOKS
+        passType: 13
+      - keywords: AIR_LOOKS LOD_FADE_CROSSFADE
+        passType: 13
+      - keywords: LOD_FADE_CROSSFADE
+        passType: 13
+  - first: {fileID: 4800000, guid: 3506bad313def158768690392eb67940, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 8
+      - keywords: STAND_IN_FADES
+        passType: 8
+      - keywords: 
+        passType: 13
+      - keywords: AIR_LOOKS GROUND_NEW STAND_IN_FADES _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: AIR_LOOKS GROUND_NEW STAND_IN_FADES _MAIN_LIGHT_SHADOWS_CASCADE
+          _SHADOWS_SOFT
+        passType: 13
+      - keywords: AIR_LOOKS GROUND_NEW _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: AIR_LOOKS GROUND_NEW _MAIN_LIGHT_SHADOWS_CASCADE _SHADOWS_SOFT
+        passType: 13
+      - keywords: STAND_IN_FADES
+        passType: 13
+      - keywords: _MAIN_LIGHT_SHADOWS
+        passType: 13
+  - first: {fileID: 4800000, guid: f51f8fb1e6e9a4db9bf29763178676ca, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 8
+      - keywords: INSTANCING_ON
+        passType: 8
+      - keywords: LOD_FADE_CROSSFADE
+        passType: 8
+      - keywords: 
+        passType: 13
+      - keywords: AIR_LOOKS FOG_EXP2 INSTANCING_ON _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING
+          _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION
+        passType: 13
+      - keywords: AIR_LOOKS FOG_EXP2 INSTANCING_ON _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING
+          _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT
+        passType: 13
+      - keywords: AIR_LOOKS FOG_EXP2 KIT_WET _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING
+          _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT
+        passType: 13
+      - keywords: AIR_LOOKS FOG_EXP2 LOD_FADE_CROSSFADE _ADDITIONAL_LIGHT_SHADOWS
+          _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS
+          _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION
+        passType: 13
+      - keywords: AIR_LOOKS FOG_EXP2 LOD_FADE_CROSSFADE _ADDITIONAL_LIGHT_SHADOWS
+          _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS
+          _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION
+          _SHADOWS_SOFT
+        passType: 13
+      - keywords: AIR_LOOKS FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING
+          _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION
+        passType: 13
+      - keywords: AIR_LOOKS FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING
+          _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT
+        passType: 13
+      - keywords: FOG_EXP2 INSTANCING_ON _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: FOG_EXP2 LOD_FADE_CROSSFADE _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: FOG_EXP2 _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: FOG_EXP2 _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE
+        passType: 13
+      - keywords: INSTANCING_ON
+        passType: 13
+  - first: {fileID: 4800000, guid: 47ae141ef92514bd382b5fc3e8cedce9, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: d312a5bbbc7484890803441dfcb01adc, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 8
+      - keywords: STAND_IN_FADES
+        passType: 8
+      - keywords: 
+        passType: 13
+      - keywords: FOG_EXP2 STAND_IN_FADES _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING
+          _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT
+        passType: 13
+      - keywords: FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS
+          _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING
+          _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION
+        passType: 13
+      - keywords: FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS
+          _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING
+          _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT
+        passType: 13
+      - keywords: FOG_EXP2 _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS
+        passType: 13
+  - first: {fileID: 4800000, guid: ccb891b688120497ea6ca33739176d38, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: d3276f2c93cf7411d944e26e11120e04, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: 37cefaa099cdd40489f342dc2703e15a, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 8
+      - keywords: AIR_LOOKS LOD_FADE_CROSSFADE _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: AIR_LOOKS _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: AIR_LOOKS _MAIN_LIGHT_SHADOWS_CASCADE _SHADOWS_SOFT
+        passType: 13
+      - keywords: LOD_FADE_CROSSFADE _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: _MAIN_LIGHT_SHADOWS_CASCADE
+        passType: 13
+  - first: {fileID: 4800000, guid: bdadd4ab698f4b95b42ee58624ea6073, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: 642a61d1f95d31c42bd63920042b1ae3, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 13
+  - first: {fileID: 4800000, guid: 2fc41e819cc6bb8408522d369983893f, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: 24dcb565f365a8a4485132f4dfe83c49, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: 0c7b1e2b29d23eb4b82ff88c0fd63594, type: 3}
+    second:
+      variants:
+      - keywords: SKY_ALL
+        passType: 13
+  - first: {fileID: 4800000, guid: 39f6eff04a765d4eda603067f0cd3269, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 8
+      - keywords: INSTANCING_ON
+        passType: 8
+      - keywords: AIR_LOOKS FOG_EXP2 INSTANCING_ON _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING
+          _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION
+        passType: 13
+      - keywords: AIR_LOOKS FOG_EXP2 INSTANCING_ON _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING
+          _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT
+        passType: 13
+      - keywords: FOG_EXP2 INSTANCING_ON _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: FOG_EXP2 INSTANCING_ON _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE
+        passType: 13
+      - keywords: INSTANCING_ON
+        passType: 13
+  - first: {fileID: 4800000, guid: 49129fe0e143410c917609b8ec4fc03f, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 8
+      - keywords: INSTANCING_ON
+        passType: 8
+      - keywords: INSTANCING_ON STAND_IN_FADES
+        passType: 8
+      - keywords: 
+        passType: 13
+      - keywords: AIR_LOOKS INSTANCING_ON STAND_IN_FADES _ADDITIONAL_LIGHT_SHADOWS
+          _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS_CASCADE _ROCK_COLUMNS _SCREEN_SPACE_OCCLUSION
+          _SHADOWS_SOFT
+        passType: 13
+      - keywords: AIR_LOOKS INSTANCING_ON STAND_IN_FADES _ADDITIONAL_LIGHT_SHADOWS
+          _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS_CASCADE _SCREEN_SPACE_OCCLUSION
+          _SHADOWS_SOFT
+        passType: 13
+      - keywords: AIR_LOOKS INSTANCING_ON _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _MAIN_LIGHT_SHADOWS _ROCK_COLUMNS _SCREEN_SPACE_OCCLUSION
+        passType: 13
+      - keywords: AIR_LOOKS INSTANCING_ON _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP
+          _MAIN_LIGHT_SHADOWS_CASCADE _ROCK_COLUMNS _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT
+        passType: 13
+      - keywords: AIR_LOOKS _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS
+          _ROCK_COLUMNS _SCREEN_SPACE_OCCLUSION
+        passType: 13
+      - keywords: AIR_LOOKS _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS
+          _SCREEN_SPACE_OCCLUSION
+        passType: 13
+      - keywords: AIR_LOOKS _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS_CASCADE
+          _ROCK_COLUMNS _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT
+        passType: 13
+      - keywords: AIR_LOOKS _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS_CASCADE
+          _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT
+        passType: 13
+      - keywords: INSTANCING_ON _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS _ROCK_COLUMNS
+        passType: 13
+      - keywords: _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS
+        passType: 13
+      - keywords: _CLUSTER_LIGHT_LOOP _MAIN_LIGHT_SHADOWS _ROCK_COLUMNS
+        passType: 13
+  - first: {fileID: 4800000, guid: 303e61581ad85da4119786eb10f217e0, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 13
+  - first: {fileID: 4800000, guid: 0efd21dbc9bd4d6c904615017c1f8481, type: 3}
+    second:
+      variants:
+      - keywords: AIR_LOOKS
+        passType: 13
+      - keywords: AIR_LOOKS _MIST
+        passType: 13
+      - keywords: AIR_LOOKS _POOL
+        passType: 13
+  - first: {fileID: 4800000, guid: 6efa18e2426c44bebe13add5cd4bb884, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 8
+  - first: {fileID: 4800000, guid: 7edff2d136eb4669b31d3f322418b15b, type: 3}
+    second:
+      variants:
+      - keywords: AIR_LOOKS
+        passType: 13
+  - first: {fileID: 4800000, guid: fa3752762ce2480b9123ffd1628e5d53, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 13

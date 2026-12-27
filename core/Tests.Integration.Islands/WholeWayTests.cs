@@ -148,6 +148,47 @@ public class WholeWayTests
         return w;
     }
 
+    [TestCase("hers", FireBy.Embers, 80f)]
+    [TestCase("ours", FireBy.Embers, 130f)]
+    [TestCase("out", FireBy.Sticks, 80f)]
+    public void WithTheFireInItsPotEverybodyComesAshoreAndItIsWokenSlowly(string whose, FireBy by, float after)
+    {
+        var w = AtTheBay(2, 19f);
+        w.told.pot = new PotAboard();
+        if (whose == "out") w.told.pot.embers = default;
+        if (whose == "ours")
+        {
+            w.told.PotTo(-1, w.world);
+            w.told.pot.crew = 1;
+        }
+        w.crewDoes = (way, s) =>
+        {
+            double landed = way.deeds.FirstLanding;
+            if (whose == "ours" && !(way.world > landed + 160.0)) s.crew.Add(new PotHand { id = 1, both = true, close = true, atTheHearth = way.world > landed + after });
+        };
+        var watched = new Watched();
+        bool breathed = false, watchedIt = false;
+        int upAgain = 0;
+        for (double end = w.world + 900.0; w.world < end && !(w.world > w.deeds.FirstLanding + 330.0);)
+        {
+            w.Step(0.2);
+            watched.Look(w, 0.2);
+            if (w.Rising is not { FireLit: true } r || r.Fire.step == FireStep.Whole) continue;
+            var nel = w.Now(HomeCast.Nel);
+            breathed |= nel.act.name.StartsWith("breathing on the embers");
+            if (r.Fire.step <= FireStep.Finger && nel.act.posture != Posture.Squat) upAgain++;
+            watchedIt |= Enumerable.Range(0, 24).Count(i => w.Now(i).looks is { } at && Off(at, laid.Plan.camp.fire) < 0.1f) >= 5;
+        }
+        Assert.IsEmpty(watched.bad, string.Join("\n", watched.bad.Take(20)));
+        Assert.AreEqual(by, w.deeds.fireBy);
+        Assert.AreEqual(after, w.deeds.fireAt - w.deeds.FirstLanding, 1.0);
+        Assert.IsTrue(breathed, "Nel breathes on it");
+        Assert.AreEqual(0, upAgain, "and stays down until it burns");
+        Assert.IsTrue(watchedIt, "five and more look into it");
+        Assert.AreEqual(whose == "hers", watched.acts.Contains("carrying the fire, going"));
+        Assert.AreEqual(FireStep.Whole, w.Rising.Fire.step);
+    }
+
     [Test]
     public void ACrewThatSavesInTheMiddleOfItAndAFriendWhoJoinsSeeTheSame()
     {

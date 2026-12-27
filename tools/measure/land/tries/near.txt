@@ -1,0 +1,12 @@
+among NearPeople
+fly on
+at w:-5000,120,-6300
+wait 12
+folk
+at w:-724,140,-5400
+wait 12
+folk
+at w:-6000,140,-6324
+wait 12
+folk
+isles 3000

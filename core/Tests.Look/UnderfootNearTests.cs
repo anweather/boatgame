@@ -48,4 +48,15 @@ public class UnderfootNearTests
         Assert.That(land, Does.Not.Match(@"#pragma \w+ [^\n]*GROUND_UNDERFOOT"));
         Assert.That(Script("Land/Raising/UnderfootStep.cs"), Does.Contain("\"LAND_UNDERFOOT\""));
     }
+
+    [Test]
+    public void SandTooLowForMudOrShellsIsBareSand()
+    {
+        string land = Script("Land/Shaders/Land.shader");
+        Assert.That(land, Does.Contain("smoothstep(MudFrom, "));
+        Assert.That(land, Does.Contain("smoothstep(RubbleFrom, "));
+        Assert.That(land, Does.Match(@"bool floorStrewn = \(_FloorOpen\.y > 0\.0 && p\.y - _SeaLevel > MudFrom\) \|\| \(_FloorOpen\.z > 0\.0 && p\.y - _SeaLevel > RubbleFrom\);"));
+        Assert.That(land, Does.Match(@"bool bareSandHere = [^;]*!floorStrewn"));
+        Assert.That(land, Does.Match(@"bool floorOnSand = [^;]*\|\| floorStrewn;"));
+    }
 }

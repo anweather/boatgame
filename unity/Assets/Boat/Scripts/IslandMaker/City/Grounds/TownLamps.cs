@@ -34,7 +34,7 @@ public sealed class TownLamps
         foreach (var b in place.Plan.buildings.Where(b => b.kit != null))
         {
             var (corner, turn) = place.stands(b, 0f);
-            var r = SettlementKinds.Make(b, CottageDress.Below(b, ground.Height));
+            var r = place.Plan.Make(b, CottageDress.Below(b, ground.Height));
             Take(r, corner, turn, b.mirrored);
             if (!b.household.lived || r.glows.Count > 0 || r.doors.Count == 0) continue;
             var d = r.doors[0].at;

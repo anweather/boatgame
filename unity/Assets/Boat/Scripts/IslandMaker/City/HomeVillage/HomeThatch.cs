@@ -288,6 +288,9 @@ public enum HomeBay { Shut, Rolled, Propped, Open, Gone, Torn }
 
 public static class HomeWall
 {
+    public const float LowKnee = 0.32f;
+
+
     public static void Lay(KitRecipe r, HomeRim rim, float from, float top, float doorWide, float doorHigh, Func<int, int, HomeBay> bay, string band, int seed, HomeBroken broken = null)
     {
         float left = rim.length - doorWide, half = doorWide * 0.5f;
@@ -332,7 +335,7 @@ public static class HomeWall
                 if (kind == HomeBay.Torn) Rag(r, rim, s, each, from, top, broken, k, Weave(k));
                 continue;
             }
-            float knee = kind == HomeBay.Shut ? top - 0.02f : from + (kind == HomeBay.Open ? 0.32f : 0.78f);
+            float knee = kind == HomeBay.Shut ? top - 0.02f : from + (kind == HomeBay.Open ? LowKnee : 0.78f);
             Panel(a, b, from, knee, Weave);
             Slab(r, rim, a, b, from + 0.05f, 0.1f, CityLooks.DarkWood);
             Slab(r, rim, a, b, Mathf.Min(knee, top - 0.45f), 0.07f, CityLooks.Drift);

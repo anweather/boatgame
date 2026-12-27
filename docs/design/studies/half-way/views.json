@@ -42,48 +42,6 @@
   }
  },
  {
-  "name": "cloud-12km",
-  "hour": 12,
-  "weather": "wind=2",
-  "yaw": 75,
-  "pitch": 2,
-  "fov": 60,
-  "size": "1280x720",
-  "world": 2400,
-  "crossing": {
-   "crossing": "a still cloud",
-   "metres": 12000
-  }
- },
- {
-  "name": "cloud-8km",
-  "hour": 12,
-  "weather": "wind=2",
-  "yaw": 75,
-  "pitch": 2,
-  "fov": 60,
-  "size": "1280x720",
-  "world": 2400,
-  "crossing": {
-   "crossing": "a still cloud",
-   "metres": 8000
-  }
- },
- {
-  "name": "cloud-4km",
-  "hour": 12,
-  "weather": "wind=2",
-  "yaw": 75,
-  "pitch": 2,
-  "fov": 60,
-  "size": "1280x720",
-  "world": 2400,
-  "crossing": {
-   "crossing": "a still cloud",
-   "metres": 4000
-  }
- },
- {
   "name": "dust-12km",
   "hour": 12,
   "weather": "wind=3.5",

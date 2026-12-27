@@ -412,6 +412,11 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     [Rpc(SendTo.Owner)]
     void SpareGoneRpc() => Boat.Gear.Spare(false);
 
+    public void AskStory(int deed) => StoryRpc(deed);
+
+    [Rpc(SendTo.Owner)]
+    void StoryRpc(int deed) => Boat.Sharing.Deed((StoryDeed)deed);
+
     public void AskBreakMast() => BreakMastRpc();
 
     [Rpc(SendTo.Owner)]

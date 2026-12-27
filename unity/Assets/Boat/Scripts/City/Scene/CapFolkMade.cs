@@ -15,6 +15,7 @@ public sealed class CapFolkMade
 
     public readonly CapFolkLaid still;
     public readonly List<CapFolk> standing = new();
+    public readonly List<(List<CapFolk> folk, CapFolkLaid laid)> parties = new();
     public readonly List<CapFolkWalker> walkers = new();
 
     public CapFolkMade(CapFolkLaid still, IEnumerable<CapFolk> standing, IEnumerable<CapFolkWalker> walkers)
@@ -22,6 +23,7 @@ public sealed class CapFolkMade
         this.still = still;
         this.standing.AddRange(standing);
         this.walkers.AddRange(walkers);
+        Part();
     }
 
     public CapFolkMade(IEnumerable<CapFolk> folk, IReadOnlyList<Vector4> eyes = null)
@@ -40,5 +42,14 @@ public sealed class CapFolkMade
             walkers[i / Phases].steps[k] = new CapFolkLaid(new[] { new CapFolk(Vector3.zero, 0f, f.pose, f.child, f.number) }, 2f * Mathf.PI * k / Phases);
         });
         still = new CapFolkLaid(standing, float.NaN);
+        Part();
+    }
+
+    void Part()
+    {
+        var all = CapNights.PartiesOf(standing);
+        var laid = new CapFolkLaid[all.Count];
+        LowWork.For(0, laid.Length, i => laid[i] = new CapFolkLaid(all[i], float.NaN));
+        for (int i = 0; i < laid.Length; i++) parties.Add((all[i], laid[i]));
     }
 }

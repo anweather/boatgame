@@ -11,7 +11,7 @@ public class ValleyIsleTests
     static IslandWorld WithTheValley()
     {
         var world = new IslandWorld();
-        world.ValleyGround = IsleFileGroundTests.Isle();
+        world.ValleyGround = IsleFileGroundTests.Isle().Eased();
         return world;
     }
 

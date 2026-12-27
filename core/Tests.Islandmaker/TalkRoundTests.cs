@@ -1,4 +1,4 @@
-// The talks of a whole place (#1567, TalkRound): which of three standing close a raised hand is meant for, one hand one person and one person one hand, a talk open while the hand is up and ended once the line is out when it is lowered, a lowered hand held out still asking the way, nobody answering while they run from the rain and a talk broken off by it, a sleeper only stirring, a child and somebody laden soon done, one voice calling out at a time, and the few numbers sent making the same words on another machine.
+// The talks of a whole place (#1567, TalkRound): which of three standing close a raised hand is meant for, one hand one person and one person one hand, a talk open while the hand is up and ended once the line is out when it is lowered, a lowered hand held out still asking the way, nobody talking while they run from the rain, only a nod, and a talk broken off by it, a wave from further off hailed back and opening the talk once one is near, a sleeper only stirring, a child and somebody laden soon done, one voice calling out at a time, and the few numbers sent making the same words on another machine.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -117,10 +117,10 @@ public class TalkRoundTests
     }
 
     [Test]
-    public void NobodyAnswersWhileRunningFromTheRainAndATalkIsBrokenOffByIt()
+    public void WhoRunsFromTheRainOnlyNodsAndATalkIsBrokenOffByIt()
     {
         Stand(4, 0f, 3f, TalkMood.Hurrying);
-        Assert.IsEmpty(Run(5.0, Me()));
+        CollectionAssert.AreEqual(new[] { (int)TalkKind.Nod }, Run(5.0, Me()).Select(s => s.kind), "they saw it");
         Stand(4, 0f, 3f);
         Assert.AreEqual(4, Opened(Run(1.0, Me(up: false)).Concat(Run(2.0, Me()))));
         Stand(4, 0f, 3f, TalkMood.Hurrying);
@@ -136,6 +136,42 @@ public class TalkRoundTests
         Run(0.4, Me(up: false));
         Stand(5, 0.8f, 4f);
         Assert.AreEqual(5, Opened(Run(1.0, Me())));
+    }
+
+    [Test]
+    public void AWaveFromFurtherOffIsHailedBackAndOpensTheTalkOnceNear()
+    {
+        Stand(4, 0f, 11f);
+        var far = Run(6.0, Me());
+        CollectionAssert.AreEqual(new[] { (4, (int)TalkKind.Greeting) }, far.Select(s => (s.person, s.kind)), "hailed back once, no talk yet");
+        Assert.AreEqual(4, Opened(Run(1.0, Me(y: 7f))), "the hand still up, one walks up to them");
+        Run(8.0, Me(up: false, y: 7f));
+        CollectionAssert.IsEmpty(Run(6.0, Me(y: -30f)), "nobody near, nobody answers");
+    }
+
+    [Test]
+    public void AHandAskewIsStillMeantForWhoIsNear()
+    {
+        Stand(4, 0f, 3f);
+        Assert.AreEqual(4, Opened(Run(1.0, Me(toward: 35f))));
+    }
+
+    [Test]
+    public void SomebodyInAnothersTalkNodsToASecondHand()
+    {
+        Stand(4, 0f, 3f);
+        Run(1.0, Me());
+        var sent = Run(1.0, Me(), Me(1, x: 0.4f));
+        CollectionAssert.AreEqual(new[] { (4, (int)TalkKind.Nod) }, sent.Where(s => s.to == 1).Select(s => (s.person, s.kind)));
+    }
+
+    [TestCase(TalkMood.Working)]
+    [TestCase(TalkMood.Laden)]
+    [TestCase(TalkMood.Child)]
+    public void WhoHasTheirHandsFullAnswersToo(TalkMood mood)
+    {
+        Stand(4, 0f, 3f, mood);
+        Assert.AreEqual((int)TalkKind.Greeting, Run(1.0, Me()).First(s => s.IsLine).kind);
     }
 
     [TestCase(TalkMood.Child, 2)]

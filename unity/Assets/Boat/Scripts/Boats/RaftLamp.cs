@@ -101,7 +101,9 @@ public sealed class RaftLamp : MonoBehaviour
         float away = Away(eye);
         if (nearest[0] == null || away < nearest[0].Away(eye)) nearest[0] = this;
         bool mine = nearest[0] == this;
-        light.shadows = mine && LampLight.Shadowed(Settings.Detail) ? LightShadows.Soft : LightShadows.None;
+        float shade = mine && LampLight.Shadowed(Settings.Detail) ? LampLight.ShadowAt(away) : 0f;
+        light.shadows = shade > 0f ? LightShadows.Soft : LightShadows.None;
+        light.shadowStrength = shade;
         if (mine)
         {
             if (away < SeaLamp.Seen && LampLight.Shadowed(Settings.Detail)) SeaLamp.Hold(light.transform.position, light.intensity);

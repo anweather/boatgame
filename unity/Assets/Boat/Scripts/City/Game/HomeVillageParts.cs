@@ -15,7 +15,7 @@ public sealed class HomeVillageParts
         public long sum;
     }
 
-    public static readonly HashSet<string> KeptByTheVillage = new() { "dock", "round the fire", "canoe yard" };
+    public static readonly HashSet<string> KeptByTheVillage = new() { "dock", "round the fire", "canoe yard", HomeVillageWorks.NetFloats };
     public static readonly HashSet<string> Stopping = new() { "flame tree", "canoe gate", "sail walk" };
 
     public static readonly HashSet<string> TakenIn = new() { HomeStorm.Fire, HomeStorm.Mats, HomeStorm.Washing, HomeStorm.FlaxHung, HomeStorm.FishRacks };
@@ -40,6 +40,7 @@ public sealed class HomeVillageParts
                 if (!calm.ContainsKey(key)) changes.Add(key);
             if (!states[i].Any) showers.UnionWith(changes);
         }
+        Loose();
     }
 
     HomeVillageParts(HomeVillagePlan plan, string[] changes, string[] showers)
@@ -47,6 +48,20 @@ public sealed class HomeVillageParts
         this.plan = plan;
         this.changes.UnionWith(changes);
         this.showers.UnionWith(showers);
+        Loose();
+    }
+
+    public static IEnumerable<HomeShore> Canoes(HomeVillagePlan plan) => plan.shore.Where(s => s.kind == HomeShoreKind.Canoe && s.hut != HomeVillageData.Boatwright);
+
+    public static string CanoeKey(string name) => name + " 0";
+
+    void Loose()
+    {
+        foreach (var s in Canoes(plan))
+        {
+            changes.Add(CanoeKey(s.name));
+            showers.Add(CanoeKey(s.name));
+        }
     }
 
     public static HomeVillageParts Kept(HomeVillagePlan plan, IslandPlan island)
@@ -85,7 +100,7 @@ public sealed class HomeVillageParts
         {
             string key = "house " + b.seed;
             if (only != null && !only.Contains(key)) continue;
-            var recipe = SettlementKinds.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))));
+            var recipe = HomeVillageKit.Make(b, plan, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))), null);
             var at = CottageDress.Corner(b);
             all.Add(new Part { key = key, recipe = recipe, corner = new Vector3(at.x, b.floor, at.y), turn = Quaternion.Euler(0f, b.Turn, 0f), mirrored = b.mirrored, stops = b.kit == HomeVillageKit.Sails, sum = Sum(recipe) });
         }

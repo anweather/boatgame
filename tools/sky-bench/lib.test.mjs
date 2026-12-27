@@ -7,13 +7,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { inflateSync } from 'node:zlib';
-import { camera, cameraPush, capOnScreen, countedMarch, countedTrace, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, partsName, passProgram, png, pngRead, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toHalf, toneNumbers, uniformBlock, seenWidely } from './lib.mjs';
+import { camera, cameraPush, capOnScreen, countedMarch, endedMarch, endedTrace, countedTrace, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, partsName, passProgram, png, pngRead, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toHalf, toneNumbers, uniformBlock, seenWidely } from './lib.mjs';
 import { aPicture } from './bench.mjs';
 import { variantsOf } from './cost.mjs';
 import { halved, within } from './halves.mjs';
 import { dumpCode } from './dumper/dump.mjs';
 import { wayMoved } from './bench.mjs';
 import { byAway } from './flicker.mjs';
+import { byPlace, functionsOf } from './where.mjs';
 
 const shaders = new URL('../../unity/Assets/Boat/Scripts/Sky/Shaders/', import.meta.url);
 
@@ -40,6 +41,13 @@ test('the counters find the march, its look at the cloud and the trace in the sh
   assert.match(march, /if \(onRay\) BenchLooks\+\+; \[branch\] if \(!above\) met = Density\(/);
   assert.match(countedTrace(readFileSync(new URL('CloudTraced.hlsl', shaders), 'utf8')), /float benchClouds = BenchReads - benchBefore;/);
   assert.notEqual(within(text, '            float od = floorHere', '            castSeen = max(castSeen, cast);'), text);
+});
+
+test('the painter of why a march ended finds its end and the trace in the shaders as they are', () => {
+  const march = endedMarch(readFileSync(new URL('SkyCommon.hlsl', shaders), 'utf8'));
+  assert.match(march, /BenchEnded = float4\([^;]+; CastKnown = false;/);
+  assert.match(march, /transmit = within \? 0\.0 : transmit; looked = 1\.0e6;/);
+  assert.match(endedTrace(readFileSync(new URL('CloudTraced.hlsl', shaders), 'utf8')), /return BenchEnded;/);
 });
 
 test('the camera looks along its yaw from north and its pitch up, right and up square to it', () => {
@@ -249,4 +257,14 @@ test('a pass counts for the dots it draws of a whole screen, the shade every sec
   assert.equal(seen.sky.share, 0.6);
   assert.equal(seen.sky.sumsADot, 60);
   assert.ok(Math.abs(seen.shadow.sumsADot - (10 * 65536) / (1920 * 1080) / 2) < 1e-9);
+});
+
+test('where.mjs lays each sum and read at the function its line stands in', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'where-')), file = join(folder, 'sky.hlsl');
+  writeFileSync(file, 'float Thick(float x)\n{\n    return x * x;\n}\n\nfloat Lit(float x)\n{\n    float a = Thick(x);\n    return a + 1.0;\n}\n');
+  assert.deepEqual(functionsOf(readFileSync(file, 'utf8')).slice(0, 9).map((l) => l.inside), ['Thick', 'Thick', 'Thick', 'Thick', 'Thick', 'Lit', 'Lit', 'Lit', 'Lit']);
+  const { counters, blocks } = byPlace([`%1 = OpString "${file}"`, '%2 = OpTypeFloat 32', '%3 = OpTypeVector %2 4', '%4 = OpFunction %2 None %5', '%6 = OpLabel', 'OpLine %1 3 12', '%7 = OpFMul %2 %8 %8', 'OpLine %1 9 12', '%9 = OpFAdd %3 %10 %11', '%12 = OpImageSampleExplicitLod %3 %13 %14 Lod %15'].join('\n'), false);
+  assert.deepEqual(counters, [{ kind: 'sums', place: 'Thick' }, { kind: 'sums', place: 'Lit' }, { kind: 'reads', place: 'Lit' }]);
+  assert.deepEqual([...blocks.get(4)], [[0, 1], [1, 4], [2, 1]]);
+  rmSync(folder, { recursive: true });
 });

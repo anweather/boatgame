@@ -16,6 +16,8 @@ public sealed class JoinedRock : IBrokenRock
 
     public static GorgeRock GorgeIn(IBrokenRock rock) => rock as GorgeRock ?? (rock as JoinedRock)?.gorge;
 
+    public static StoneLayers LayersIn(IBrokenRock rock) => ((rock as JoinedRock)?.cliffs ?? rock) is IslandCliffs island ? island.cliffs.layers : null;
+
     public RockChunks Chunks { get; }
 
     public LooseStones Stones => null;

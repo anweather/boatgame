@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The forest island's trees in the scene (B150, B213: every kind, the growth under them drawn only within LowDrawn of the eye): ForestTrees' trees in squares of the island, each square's turns, places and sizes worked out once (ForestShapes.Stand), drawn many at a time with Boat/Forest Tree from a buffer of their places (no instancing variants: a build strips those no material asks for); whole within Whole of the eye (and casting the canopy's shadows within ShadowReach, as the palms', B409), plain past it, none in a square out of the view unless it is near enough to shade it; a square crossing Whole, LowDrawn or ShrubWhole cross-fades its trees between their levels, or thins its low growth away, over TreeLevels.FadeSeconds (F49), each place carrying its dither band (TreeLevels.Banded), and one out of the view takes its levels at once. Islands makes it with the forest island and draws it while the island itself is shown (past that, ForestBeacon's far shape carries the canopy).
+// The forest island's trees in the scene (B150, B213: every kind, the growth under them drawn only within LowDrawn of the eye): ForestTrees' trees in squares of the island, each square's turns, places and sizes worked out once (ForestShapes.Stand), drawn many at a time with Boat/Forest Tree from a buffer of their places (no instancing variants: a build strips those no material asks for); whole within Whole of the eye (the canopy's shadows within ShadowReach thrown apart from what is seen, by ShadeSquares, #1647), plain past it, none in a square out of the view; a square crossing Whole, LowDrawn or ShrubWhole cross-fades its trees between their levels, or thins its low growth away, over TreeLevels.FadeSeconds (F49), each place carrying its dither band (TreeLevels.Banded), and one out of the view takes its levels at once. Islands makes it with the forest island and draws it while the island itself is shown (past that, ForestBeacon's far shape carries the canopy).
 public sealed partial class ForestStand
 {
-    static readonly int TreesId = Shader.PropertyToID("_Trees");
+    static readonly int TreesId = Shader.PropertyToID("_Trees"), LitAlikeId = Shader.PropertyToID("_LitAlike");
 
     internal sealed class Patch
     {
@@ -12,22 +12,26 @@ public sealed partial class ForestStand
         public readonly List<Matrix4x4>[] kinds = Lists();
     }
 
-    static Mesh[] wholeMeshes, plainMeshes;
+    static Levels<Mesh> meshes;
+    Material leaves;
+    int[] nearestFirst = new int[0];
     readonly List<Patch> patches = new();
     readonly Material material;
-    readonly List<Matrix4x4>[] near = Lists(), quiet = Lists(), far = Lists();
+    readonly List<Matrix4x4>[] near = Lists(), far = Lists();
     readonly Plane[] planes = new Plane[6];
     readonly BoxesSeen looked = new();
-    readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Kinds * 3];
-    readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Kinds * 3];
-    readonly bool[] fades = new bool[Kinds * 3];
+    readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Slots * 2];
+    readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Slots * 2];
+    readonly bool[] fades = new bool[Slots * 2];
     readonly HiddenBoxes hidden = new();
     public HillsSeen hills;
+    readonly ShadeSquares shade;
+    readonly Dictionary<ShadeSquares.One, (GraphicsBuffer places, MaterialPropertyBlock block)> thrown = new();
 
     static List<Matrix4x4>[] Lists()
     {
-        var lists = new List<Matrix4x4>[Kinds];
-        for (int k = 0; k < Kinds; k++) lists[k] = new List<Matrix4x4>();
+        var lists = new List<Matrix4x4>[Slots];
+        for (int k = 0; k < Slots; k++) lists[k] = new List<Matrix4x4>();
         return lists;
     }
 
@@ -40,6 +44,7 @@ public sealed partial class ForestStand
     {
         internal readonly List<Patch> patches = new();
         internal readonly int[] counts = new int[Kinds];
+        internal readonly ShadeSquares shade = new();
         internal Bounds extent;
         internal int count;
     }
@@ -52,6 +57,7 @@ public sealed partial class ForestStand
         Shapes();
         patches.AddRange(laid.patches);
         extent = laid.extent;
+        shade = laid.shade;
         Count = laid.count;
         System.Array.Copy(laid.counts, Counts, Kinds);
     }
@@ -64,7 +70,7 @@ public sealed partial class ForestStand
         var bySquare = new Dictionary<long, Patch>();
         foreach (var t in trees)
         {
-            ForestShapes.Stand(t, plan.centre, out var at, out var turn, out var size);
+            ForestShapes.Stand(t, plan.centre, out var at, out _, out _);
             long key = ((long)Mathf.FloorToInt(at.x / Square) << 32) ^ (uint)Mathf.FloorToInt(at.z / Square);
             if (!bySquare.TryGetValue(key, out var p))
             {
@@ -72,9 +78,13 @@ public sealed partial class ForestStand
                 bySquare[key] = p;
                 patches.Add(p);
             }
-            float reach = t.kind == ForestTrees.Kind.Windfall ? t.height : t.height * 0.45f;
-            p.bounds.Encapsulate(new Bounds((at + new Vector3(t.tip.x - t.foot.x, t.tip.y - t.foot.y, t.tip.z - t.foot.z) * 0.5f), Vector3.one * (reach * 2f + 4f)));
-            p.kinds[(int)t.kind].Add(Matrix4x4.TRS(at, turn, size));
+            float reach = t.kind == ForestTrees.Kind.Windfall ? t.height : Mathf.Max(t.height * 0.45f, WindCushion.Reach(t));
+            var box = new Bounds(at + new Vector3(t.tip.x - t.foot.x, t.tip.y - t.foot.y, t.tip.z - t.foot.z) * 0.5f, Vector3.one * (reach * 2f + 4f));
+            var place = ForestShapes.Placed(t, plan.centre);
+            p.bounds.Encapsulate(box);
+            int slot = SlotOf(t);
+            p.kinds[slot].Add(place);
+            if (Shades(KindOf(slot))) laid.shade.Add(slot, place, box.min, box.max);
             extent.Encapsulate(p.bounds);
             laid.count++;
             laid.counts[(int)t.kind]++;
@@ -124,16 +134,20 @@ public sealed partial class ForestStand
 
     static void Shapes()
     {
-        if (wholeMeshes != null && wholeMeshes[0] != null) return;
+        if (meshes != null && meshes.whole[0] != null) return;
         Prepare();
-        wholeMeshes = new Mesh[Kinds];
-        plainMeshes = new Mesh[Kinds];
-        for (int k = 0; k < Kinds; k++)
+        Mesh[] Every(System.Func<int, string, Mesh> of)
         {
-            var kind = (ForestTrees.Kind)k;
-            wholeMeshes[k] = Make(wholeShapes[k], kind.ToString());
-            plainMeshes[k] = Make(plainShapes[k], kind + ", far");
+            var all = new Mesh[Slots];
+            for (int k = 0; k < Slots; k++) all[k] = of(k, k > Kinds ? KindOf(k) + ", closed" : KindOf(k).ToString());
+            return all;
         }
+        meshes = new Levels<Mesh>
+        {
+            whole = Every((k, kind) => Make(shapes.whole[k], kind)),
+            plain = Every((k, kind) => Make(shapes.plain[k], kind + ", far")),
+            leafed = shapes.leafed == null ? null : Every((k, kind) => PlantStand.Make(shapes.leafed[k], kind + ", leafed")),
+        };
     }
 
     static Mesh Make(ForestShapes.Shape s, string name)
@@ -154,11 +168,11 @@ public sealed partial class ForestStand
         Shapes();
         GeometryUtility.CalculateFrustumPlanes(cam, planes);
         var eye = cam.transform.position;
+        AskLeaves(eye);
         if (seen.Length != patches.Count)
         {
             seen = new bool[patches.Count];
             whole = new float[patches.Count];
-            shades = new bool[patches.Count];
             low = new float[patches.Count];
             shrub = new float[patches.Count];
             stale = true;
@@ -171,45 +185,102 @@ public sealed partial class ForestStand
         {
             var p = patches[i];
             float away = looked.Away[i];
-            bool inView = away <= StandIns.To(ShadeNear, less) || !hidden[i] && looked.InPicture[i];
+            bool inView = !hidden[i] && looked.InPicture[i];
             float at = inView && seen[i] ? step : -1f;
-            float w = TreeLevels.Toward(whole[i], away < StandIns.To(Whole, less), at), l = TreeLevels.Toward(low[i], away < StandIns.To(LowDrawn, less), at), b = TreeLevels.Toward(shrub[i], away < StandIns.To(ShrubWhole, less), at);
-            bool shade = away < StandIns.To(ShadowReach, less);
-            if (inView != seen[i] || w != whole[i] || l != low[i] || b != shrub[i] || shade != shades[i]) stale = true;
+            float w = TreeLevels.Within(whole[i], away, StandIns.To(Whole, less), at), l = TreeLevels.Within(low[i], away, StandIns.To(LowDrawn, less), at), b = TreeLevels.Within(shrub[i], away, StandIns.To(ShrubWhole, less), at);
+            if (inView != seen[i] || w != whole[i] || l != low[i] || b != shrub[i]) stale = true;
             seen[i] = inView;
-            shades[i] = shade;
             whole[i] = w;
             low[i] = l;
             shrub[i] = b;
         }
+        Picture(cam, less);
+        Span();
         bool upload = stale;
         if (stale)
         {
             stale = false;
-            for (int k = 0; k < Kinds; k++)
+            Gather();
+        }
+        for (int k = 0; k < Slots; k++)
+        {
+            Drawn(k, leaves != null ? meshes.leafed[k] : meshes.whole[k], near[k], upload);
+            Drawn(Slots + k, meshes.plain[k], far[k], upload);
+        }
+        Shaded(eye, StandIns.To(ShadowReach, less));
+    }
+
+    void AskLeaves(Vector3 eye)
+    {
+        if (meshes.leafed == null || patches.Count == 0) return;
+        float away = Vector3.Distance(eye, extent.ClosestPoint(eye));
+        var got = away < LeavesAsked ? IslandLeavesDrawn.For(LeafSheet.Forest, away) : null;
+        if (got != leaves) stale = true;
+        leaves = got;
+    }
+
+    void Gather()
+    {
+        for (int k = 0; k < Slots; k++)
+        {
+            near[k].Clear();
+            far[k].Clear();
+        }
+        NearestFirst();
+        foreach (int i in nearestFirst)
+        {
+            if (!seen[i]) continue;
+            var p = patches[i];
+            for (int k = 0; k < Slots; k++)
             {
-                near[k].Clear();
-                quiet[k].Clear();
-                far[k].Clear();
-            }
-            for (int i = 0; i < patches.Count; i++)
-            {
-                if (!seen[i]) continue;
-                var p = patches[i];
-                for (int k = 0; k < Kinds; k++)
-                {
-                    var kind = (ForestTrees.Kind)k;
-                    float shown = ForestTrees.Low(kind) ? low[i] : 1f, w = kind == ForestTrees.Kind.Bush ? shrub[i] : whole[i];
-                    Add(shades[i] ? near[k] : quiet[k], p.kinds[k], TreeLevels.Whole(shown, w));
-                    Add(far[k], p.kinds[k], TreeLevels.Plain(shown, w));
-                }
+                if (GatherPictured(i, k, p.kinds[k])) continue;
+                var kind = KindOf(k);
+                float shown = ForestTrees.Low(kind) ? low[i] : 1f, w = kind == ForestTrees.Kind.Bush ? shrub[i] : whole[i];
+                TreeLevels.Add(near[k], p.kinds[k], TreeLevels.Form.Whole, shown, w);
+                TreeLevels.Add(far[k], p.kinds[k], TreeLevels.Form.Plain, shown, w);
             }
         }
-        for (int k = 0; k < Kinds; k++)
+    }
+
+    void NearestFirst()
+    {
+        if (nearestFirst.Length != patches.Count)
         {
-            Drawn(k, wholeMeshes[k], near[k], ForestTrees.Low((ForestTrees.Kind)k) && k != (int)ForestTrees.Kind.Sapling ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On, upload);
-            Drawn(Kinds + k, plainMeshes[k], far[k], UnityEngine.Rendering.ShadowCastingMode.Off, upload);
-            Drawn(Kinds * 2 + k, wholeMeshes[k], quiet[k], UnityEngine.Rendering.ShadowCastingMode.Off, upload);
+            nearestFirst = new int[patches.Count];
+            for (int i = 0; i < nearestFirst.Length; i++) nearestFirst[i] = i;
+        }
+        if (leaves == null) return;
+        for (int i = 1; i < nearestFirst.Length; i++)
+        {
+            int one = nearestFirst[i], j = i;
+            for (; j > 0 && looked.Away[nearestFirst[j - 1]] > looked.Away[one]; j--) nearestFirst[j] = nearestFirst[j - 1];
+            nearestFirst[j] = one;
+        }
+    }
+
+    void Shaded(Vector3 eye, float reach)
+    {
+        shade.Look(eye, reach);
+        foreach (var one in shade.Near)
+        {
+            if (!thrown.TryGetValue(one, out var made))
+            {
+                made = (new GraphicsBuffer(GraphicsBuffer.Target.Structured, one.places.Count, 64), new MaterialPropertyBlock());
+                made.places.SetData(one.places);
+                made.block.SetBuffer(TreesId, made.places);
+                LeafGrowthShown.Put(made.block, shapes.whole[one.kind], LeafGrowth.Of(KindOf(one.kind)));
+                thrown[one] = made;
+            }
+            var box = new Bounds();
+            box.SetMinMax(one.lo, one.hi);
+            var rp = new RenderParams(StandInFades.Of(material, false)) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly, receiveShadows = false, worldBounds = box, matProps = made.block };
+            if (leaves != null)
+            {
+                CutLeavesStood.Draw("the forest's shade", rp, meshes.leafed[one.kind], shapes.leafed[one.kind], leaves, one.places.Count);
+                continue;
+            }
+            DrawsTold.Tell("the forest's shade", rp, meshes.whole[one.kind], 0, one.places.Count);
+            Graphics.RenderMeshPrimitives(rp, meshes.whole[one.kind], 0, one.places.Count);
         }
     }
 
@@ -219,25 +290,13 @@ public sealed partial class ForestStand
         boxes.Seen(into, eye);
     }
 
-    internal static void Add(List<Matrix4x4> into, List<Matrix4x4> places, Vector2 band)
-    {
-        if (places.Count == 0 || !TreeLevels.Drawn(band)) return;
-        if (TreeLevels.Full(band))
-        {
-            into.AddRange(places);
-            return;
-        }
-        foreach (var m in places) into.Add(TreeLevels.Banded(m, band));
-    }
-
     bool[] seen = new bool[0];
-    bool[] shades = new bool[0];
     float[] whole = new float[0], low = new float[0], shrub = new float[0];
     bool stale = true;
 
     public static long DrawnBytes, UploadedBytes;
 
-    void Drawn(int slot, Mesh mesh, List<Matrix4x4> list, UnityEngine.Rendering.ShadowCastingMode shadows, bool upload)
+    void Drawn(int slot, Mesh mesh, List<Matrix4x4> list, bool upload)
     {
         if (list.Count == 0) return;
         var buffer = buffers[slot];
@@ -256,14 +315,23 @@ public sealed partial class ForestStand
         }
         var block = blocks[slot] ??= new MaterialPropertyBlock();
         block.SetBuffer(TreesId, buffer);
-        LeafGrowthShown.Put(block, wholeShapes[slot % Kinds], LeafGrowth.Of((ForestTrees.Kind)(slot % Kinds)));
-        var rp = new RenderParams(StandInFades.Of(material, fades[slot])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        block.SetFloat(LitAlikeId, slot < Slots ? 0f : 1f);
+        LeafGrowthShown.Put(block, shapes.whole[slot % Slots], LeafGrowth.Of(KindOf(slot % Slots)));
+        var rp = new RenderParams(StandInFades.Of(material, fades[slot] || pictures[slot % Slots] != null)) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = true, worldBounds = extent, matProps = block };
+        if (DrawnPictured(slot, rp, list.Count)) return;
+        if (leaves != null && slot < Slots)
+        {
+            CutLeavesStood.Draw("forest", rp, mesh, shapes.leafed[slot], leaves, list.Count);
+            return;
+        }
         DrawsTold.Tell("forest", rp, mesh, 0, list.Count);
         Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
     }
 
     public void Release()
     {
+        foreach (var (places, _) in thrown.Values) places.Release();
+        thrown.Clear();
         for (int i = 0; i < buffers.Length; i++)
         {
             buffers[i]?.Release();

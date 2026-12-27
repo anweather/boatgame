@@ -208,12 +208,12 @@ public sealed class DoorHold
         return hurt.Keys.Where(tiles.Contains).OrderBy(t => t).ToList();
     }
 
-    public List<(int i, int j)> Loosed(IEnumerable<(int cubes, Vector3 at)> hanging)
+    public List<(int i, int j)> Loosed(IEnumerable<(int cubes, Vector3 at)> hanging, float wider = 1f)
     {
         var hurt = new HashSet<(int i, int j)>();
         foreach (var (cubes, at) in hanging.Where(h => h.cubes is >= Crumb and <= MostSeen))
         {
-            float round = 1.5f + 0.7f * Mathf.Pow(cubes, 0.3333f);
+            float round = wider * (1.5f + 0.7f * Mathf.Pow(cubes, 0.3333f));
             int far = Mathf.CeilToInt(round), tall = Mathf.Max(far, Mathf.Min(LipOver, Mathf.CeilToInt(1.4f * cubes)));
             for (int z = -far; z <= far; z++)
                 for (int y = -tall; y <= tall; y++)

@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { cacheOf, filesIn, islesIn, paintingsIn, paintingsOf, shipIslandFiles, shipPaintings, shippedIn } from './island-files.mjs';
+import { cacheOf, filesIn, homeStands, islesIn, paintingsIn, paintingsOf, shipIslandFiles, shipPaintings, shippedIn } from './island-files.mjs';
 
 const standIn = `
 const fs = require('fs'), path = require('path');
@@ -98,3 +98,25 @@ for (const [kind, why] of [['crashes', /ended by itself/], ['paints nothing', /n
     assert.equal(existsSync(shipped), false);
     assert.equal(existsSync(kept), false);
   });
+
+const slowHome = `
+const fs = require('fs'), path = require('path');
+const [cache, shipped, log] = process.argv.slice(1);
+const kept = (name) => {
+  if (fs.existsSync(path.join(shipped, name))) return;
+  fs.mkdirSync(cache, { recursive: true });
+  fs.writeFileSync(path.join(cache, name), name);
+};
+kept('cay.rock');
+setTimeout(() => { fs.writeFileSync(log, 'ISLAND RAISED High (grown home): made in 22 s'); kept('home.rock'); }, 1200);
+setInterval(() => {}, 1000);
+`;
+
+test('the quiet after the cay stands is not taken for the end: home, made long after it, is in the build too', async (t) => {
+  const folder = mkdtempSync(path.join(tmpdir(), 'island-files-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const cache = cacheOf(folder, 'win32'), shipped = shippedIn(folder, 'win32'), log = path.join(folder, 'game.log');
+  const start = () => { rmSync(log, { force: true }); return spawn(process.execPath, ['-e', slowHome, cache, shipped, log], { stdio: 'ignore' }); };
+  const { files } = await shipIslandFiles({ start, cache, shipped, stands: () => homeStands(log), quietMs: 400, mostMs: 4000 });
+  assert.deepEqual(files.map((f) => f.name), ['cay.rock', 'home.rock']);
+});

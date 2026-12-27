@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Flying (B243, B317), in Play mode in the open Editor: from the village's dock head to the forest island with a gamepad made by the Input System (both sticks clicked together to fly, B317; the left stick ahead, the stick pressed to go fast, south held to rise), "Stop flying" over the island to drop onto it (the flight ends within 25 m of a mark 40 m inland of the landing, Inland: aimed at the landing, on the shore's edge, it ended in the shallows, C174); flying turned on from its beach with both sticks and how far that moved you (0), and off again; then back toward the village with a keyboard made by the Input System (W, Shift, Space held to rise, C held to sink under the sea), "Stop flying" over the sea to drop in and swim; then flying again from the swim with the gamepad, the look level and sunk to within 1.5 m of the sea so it stays low, the right trigger's boost low over the sea against the plain pace (2.5 to 3.3 times), the left trigger's brake to a hover within 0.7 s with the stick still ahead, held still with south held, and rising again let go (#1530). A line for each leg: how far, how long (game seconds), the top speed, the highest and lowest the feet went, the wind in the ears' loudness (its mean, its most and its largest jump from one read to the next), where it came down. With --film <folder>: an MP4 from one's eyes (every third frame).
+// Flying (B243, B317), in Play mode in the open Editor: from the village's dock head to the forest island with a gamepad made by the Input System (both sticks clicked together to fly, B317; the left stick ahead, the stick pressed to go fast, south held to rise), "Stop flying" over the island to drop onto it (the flight ends within 25 m of a mark 40 m inland of the landing, Inland: aimed at the landing, on the shore's edge, it ended in the shallows, C174); flying turned on from its beach with both sticks and how far that moved you (0), and off again; then back toward the village with a keyboard made by the Input System (W, Shift, Space held to rise, C held to sink under the sea), "Stop flying" over the sea to drop in and swim; then flying again from the swim with the gamepad, the look level and sunk to within 1.5 m of the sea so it stays low, the right trigger's boost low over the sea against the plain pace (2.5 to 3.3 times), the left trigger's brake to a hover within 0.7 s with the stick still ahead, held still with south held, and rising again let go (#1530). The flying in a leg is steered and stopped inside the game, frame by frame (at 350 m/s a stop asked for from outside came some hundreds of metres late: past the island and on over the sea, or down on the reef by the village). A line for each leg: how far, how long (game seconds), the top speed, the highest and lowest the feet went, the wind in the ears' loudness (its mean, its most and its largest jump from one read to the next), where it came down. With --film <folder>: an MP4 from one's eyes (every third frame).
 import { mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -75,8 +75,25 @@ async function debugRow(label) {
 
 const where = async () => (await ev('var p = s.transform.position; var ss = UnityEngine.Object.FindFirstObjectByType<SeaSound>(); var w = ss != null ? (Voice)typeof(SeaSound).GetField("wind", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(ss) : null; return string.Format(inv, "{0:0.00} {1:0.00} {2:0.00} {3} {4} {5} {6:0.00} {7:0.000} {8:0.00}", p.x, p.y, p.z, s.Flying ? 1 : 0, s.Swimming ? 1 : 0, s.InAir ? 1 : 0, SeaInScene.Handed.InScene.HeightAt(p), w != null ? w.source.volume : -1f, GameClock.Time);')).split(' ').map(Number);
 
-async function leg(name, to, hold, near, most) {
+let steering = 0;
+const steers = async ({ picks, there }) => {
+  steering++;
+  await ev(`void Send(UnityEngine.InputSystem.LowLevel.GamepadState st) => UnityEngine.InputSystem.InputSystem.QueueStateEvent(Pad(), st);
+void Hold(params UnityEngine.InputSystem.Key[] held) => UnityEngine.InputSystem.InputSystem.QueueStateEvent(Keys(), new UnityEngine.InputSystem.LowLevel.KeyboardState(held));
+System.Collections.IEnumerator Run() { while (${steering}.Equals(System.AppDomain.CurrentDomain.GetData("fly.steering"))) { var p = s.transform.position; if (${there}) { Send(new UnityEngine.InputSystem.LowLevel.GamepadState()); Hold(); System.AppDomain.CurrentDomain.SetData("fly.steering", 0); yield break; } ${picks} yield return null; } }
+System.AppDomain.CurrentDomain.SetData("fly.steering", ${steering}); UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); return 1;`);
+};
+const steered = async () => editor.yes(await ev('return 0.Equals(System.AppDomain.CurrentDomain.GetData("fly.steering"));'));
+const letGo = async () => {
+  await ev('System.AppDomain.CurrentDomain.SetData("fly.steering", 0); return 1;');
+  await pad();
+  await keys([]);
+};
+
+async function leg(name, to, picks, near, most) {
   const start = await where();
+  const left = `new UnityEngine.Vector2(p.x - (${to[0]}f), p.z - (${to[1]}f)).magnitude`;
+  await steers({ picks, there: `${left} < ${near}f` });
   const t0 = Date.now();
   let low = start[1], high = start[1], p = start, top = 0, last = start, loud = [], jump = 0;
   while ((Date.now() - t0) / 1000 < most) {
@@ -87,11 +104,11 @@ async function leg(name, to, hold, near, most) {
     if (loud.length) jump = Math.max(jump, Math.abs(p[7] - loud.at(-1)));
     loud.push(p[7]);
     last = p;
-    const left = Math.hypot(to[0] - p[0], to[1] - p[2]);
-    if (left < near) break;
-    await hold(p, left);
+    if (await steered()) break;
     await wait(100);
   }
+  await letGo();
+  p = await where();
   const went = Math.hypot(p[0] - start[0], p[2] - start[2]);
   const secs = p[8] - start[8];
   const mean = loud.reduce((a, b) => a + b, 0) / Math.max(1, loud.length);
@@ -121,7 +138,7 @@ try {
   const [vx, vz, fx, fz] = (await ev(`var v = Village.Instance; var fp = IslandPlan.Forest(v.seed); var f = fp.tall.landing + (fp.centre - fp.tall.landing).normalized * ${Inland}f; var d = v.DockHead; var face = UnityEngine.Mathf.Atan2(f.x - d.x, f.y - d.z) * UnityEngine.Mathf.Rad2Deg;
 SkyInScene.Handed.InScene.SetHour(10f); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
 s.Strand(new UnityEngine.Vector3(d.x, d.y + 1.2f, d.z), face);
-var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("FlyPad"); ${editor.padsAside('p')} var k = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>("FlyKeys"); k.MakeCurrent();
+${editor.madeGone('FlyPad')} var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("FlyPad"); ${editor.padsAside('p')} ${editor.madeGone('FlyKeys')} var k = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>("FlyKeys"); k.MakeCurrent();
 return string.Format(inv, "{0:0.0} {1:0.0} {2:0.0} {3:0.0}", d.x, d.z, f.x, f.y);`)).split(' ').map(Number);
   console.log(`     the village's dock head at (${vx}, ${vz}), a mark ${Inland} m inland of the forest island's landing at (${fx}, ${fz}), ${Math.hypot(fx - vx, fz - vz).toFixed(0)} m apart`);
   if (third) thirdWas = await ev('var was = Settings.ThirdPerson; Settings.ThirdPerson = true; return was ? "1" : "0";');
@@ -149,7 +166,7 @@ UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); re
   await pad(['South', 'LeftStick'], [0, 1]);
   await editor.frames(3);
   await pad(['South'], [0, 1]);
-  const pads = await leg('the gamepad, to the forest island', [fx, fz], async (q, left) => pad(q[1] < 30 ? ['South'] : [], [0, left < 250 ? 0.25 : 1]), 25, 150);
+  const pads = await leg('the gamepad, to the forest island', [fx, fz], 'var st = new UnityEngine.InputSystem.LowLevel.GamepadState { leftStick = new UnityEngine.Vector2(0f, 1f) }; Send(p.y < 30f ? st.WithButton(UnityEngine.InputSystem.LowLevel.GamepadButton.South) : st);', 25, 150);
   await pad();
   check(pads.went > 0.8 * Math.hypot(fx - vx, fz - vz) && pads.high > 20, `the gamepad flew ${pads.went.toFixed(0)} m and rose to ${pads.high.toFixed(1)} m`);
   st = await debugRow('Stop flying');
@@ -180,7 +197,7 @@ UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); re
   await keys(['Space']);
   await wait(2000);
   const back = Math.hypot(vx - p[0], vz - p[2]);
-  const kb = await leg('the keyboard, back toward the village', [vx, vz], async (q) => keys(q[1] < 25 ? ['W', 'LeftShift', 'Space'] : ['W', 'LeftShift']), 300, 150);
+  const kb = await leg('the keyboard, back toward the village', [vx, vz], 'if (p.y < 25f) Hold(UnityEngine.InputSystem.Key.W, UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Space); else Hold(UnityEngine.InputSystem.Key.W, UnityEngine.InputSystem.Key.LeftShift);', 300, 150);
   await keys([]);
   check(kb.went > 0.7 * back, `the keyboard flew ${kb.went.toFixed(0)} m of ${back.toFixed(0)}`);
   await keys(['C']);
@@ -207,7 +224,7 @@ UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); re
 
   st = await debugRow('Fly');
   await pad();
-  await ev('typeof(Sailor).GetField("pitch", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(s, 0f); return 1;');
+  await ev('s.TestFacing(s.Yaw, 0f); return 1;');
   await wait(1000);
   const padPulled = async (buttons, stick, brake, boost) => ev(`var st = ${padState(buttons)}; st.leftStick = new UnityEngine.Vector2(${stick[0]}f, ${stick[1]}f); st.leftTrigger = ${brake}f; st.rightTrigger = ${boost}f; UnityEngine.InputSystem.InputSystem.QueueStateEvent(Pad(), st); return 1;`);
   const pace = async (ms) => {
@@ -218,12 +235,9 @@ UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); re
     return { over: b[1] - b[6], flat: Math.hypot(b[0] - a[0], b[2] - a[2]) / secs, up: (b[1] - a[1]) / secs, speed: Number(await ev('return s.FlightSpeed.ToString(inv);')) };
   };
   const sunk = Date.now();
-  await padPulled(['East'], [0, 0], 0, 0);
-  while ((Date.now() - sunk) / 1000 < 10) {
-    const q = await where();
-    if (q[1] - q[6] < 1.5) break;
-    await wait(50);
-  }
+  await steers({ picks: 'Send(new UnityEngine.InputSystem.LowLevel.GamepadState().WithButton(UnityEngine.InputSystem.LowLevel.GamepadButton.East));', there: 'p.y - SeaInScene.Handed.InScene.HeightAt(p) < 1.5f' });
+  while ((Date.now() - sunk) / 1000 < 30 && !(await steered())) await wait(50);
+  await letGo();
   await padPulled([], [0, 1], 0, 0);
   await wait(1500);
   const plain = await pace(1500);
@@ -250,11 +264,11 @@ UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); re
   const { ours } = await editor.gameErrors();
   check(ours.length === 0, `errors in the console: ${ours.length}${ours.length ? ` (${String(ours[0]).slice(0, 160)})` : ''}`);
 } catch (e) {
-  editor.fail(e);
+  editor.failed(e);
   ok = false;
 } finally {
   if (filming) await editor.evaluate('var f = UnityEngine.GameObject.Find("FlyFilm"); if (f != null) UnityEngine.Object.Destroy(f); return 1;').catch(() => { });
-  await editor.evaluate(`${pre} var p = Pad(); if (p != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(p); ${editor.padsBack} var k = Keys(); if (k != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(k); return 1;`).catch(() => { });
+  await editor.evaluate(`${editor.madeGone('FlyPad')} ${editor.madeGone('FlyKeys')} ${editor.padsBack} return 1;`).catch(() => { });
   if (third) await editor.evaluate(`Settings.ThirdPerson = ${thirdWas === '1'}; return 1;`).catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });

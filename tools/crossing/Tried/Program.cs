@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 // Turns every plain file of the game (those core/World compiles) into JavaScript, all together (Still.cs), and says which cannot and where; for each that can, thinks up what to hand its public functions, asks .NET, and writes the same questions in one JavaScript file with .NET's answers beside them, for tools/crossing/crossing.mjs to hold together. Usage: tried <repository> <folder> [file ...], a file as Life/Schooling.cs; with none, every one.
 string root = Path.GetFullPath(args[0]), to = Path.GetFullPath(args[1]);
-var wanted = args.Skip(2).ToHashSet();
+var wanted = (args.Length == 3 && args[2] == "-" ? Console.In.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(f => f.Trim()) : args.Skip(2)).ToHashSet();
 var clock = Stopwatch.StartNew();
 string scripts = Path.GetFullPath(Path.Combine(root, "unity/Assets/Boat/Scripts/")), core = Path.GetFullPath(Path.Combine(root, "core/"));
 var files = Regex.Matches(File.ReadAllText(Path.Combine(core, "GameModules.props")), "Include=\"\\$\\((Game|MSBuildThisFileDirectory)\\)([^\"]+)\"")

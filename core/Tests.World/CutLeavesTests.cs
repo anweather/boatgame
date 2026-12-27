@@ -1,6 +1,8 @@
-// The cut leaves' corners and the soft flames' sum (#1709): a corner's two numbers give back its place on the sheet, its share of the sky and its looseness; both are off unless asked for, and on in everything new; and a hearth is the same fire for the same second, its cards born and gone at nothing, its smoke over its flames, its glow about one.
+// The cut leaves' corners and the soft flames' sum (#1709): a corner's two numbers give back its place on the sheet, its share of the sky and its looseness; both are off unless asked for, and on in everything new; and a hearth is the same fire for the same second, its cards born and gone at nothing, its smoke over its flames, its glow about one, and each flame's own look made with the fire's pictures, which a plain copy of a material loses.
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -108,5 +110,20 @@ public class CutLeavesTests
             float smoke = cards.Where(c => c.kind == HearthFlames.Kind.Smoke).Min(c => c.foot.y), body = cards.Where(c => c.kind == HearthFlames.Kind.Body).Max(c => c.foot.y + 0.5f * c.high);
             Assert.Greater(smoke, body);
         }
+    }
+
+    static string Scripts()
+    {
+        var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        while (d != null && !File.Exists(Path.Combine(d.FullName, "CLAUDE.md"))) d = d.Parent;
+        return Path.Combine(d!.FullName, "unity", "Assets", "Boat", "Scripts");
+    }
+
+    [Test]
+    public void NoPlainCopyIsMadeOfAFiresLook()
+    {
+        var plain = new Regex(@"new Material\([^;{]*FireOption\.(For|LicksFor)\(");
+        var plainly = Directory.EnumerateFiles(Scripts(), "*.cs", SearchOption.AllDirectories).Where(f => plain.IsMatch(File.ReadAllText(f))).Select(Path.GetFileName);
+        CollectionAssert.IsEmpty(plainly, "a plain copy loses the fire's pictures, which Flame.shader names in no property, and burns as an orange rectangle: FireOption.CopyOf");
     }
 }

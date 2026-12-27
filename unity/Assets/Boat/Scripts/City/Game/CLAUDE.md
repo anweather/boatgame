@@ -5,7 +5,7 @@ raised, the sail-in jump), the city's boats (`CityBoats`), its doors and rooms s
 lit windows (`CityWindowsShown`), its people's face (`CityPeopleFace`), the talk's towns (`TalkTowns`), where the views stand
 in its scene (`CityViews`), the one file where the city's faces are filled (`CityFacesFilled`), and the starting village laid and drawn on the home island (C149:
 `HomeVillageLaid`, `HomeVillageDrawn`, `HomeVillageLetGo`; #1556: `TalkTowns.Home`, `TalkTownsHome.cs`, the village as the talk's town with its 24 people;
-#149: the 24 alive, `HomeCast` who is who, `HomePosts` a row a place, `HomeVillageAlive` their day joined; #1153: `HomeStormFolk` the 24 through the hour before a storm and the hours after, `HomeStormComes` which storm; `CapCast` the town in the caps; drawn behind `-people` by
+#149: the 24 alive, `HomeCast` who is who, `HomePosts` a row a place, `HomeVillageAlive` their day joined; `HomeEvenings` who stays up late, `HomeNights` each one's bed and the way there (`HomeIndoors`), laid last (`LiveVillage.NightLaid`), a sleeper drawn by `CrowdCost.Abed`: `VillageNightTests`; `Nights` is that rule for any place (a bed each, together or not, who stays up and until when), used by the home village, the near village (`NearVillageAlive.NightLaid`) and the ordinary islands (`HomesNights`): `OtherVillagesNightTests`; #1153: `HomeStormFolk` the 24 through the hour before a storm and the hours after, `HomeStormComes` which storm; `CapCast` the town in the caps; drawn behind `-people` by
 `VillagePeople`, `VillagerShown` and `VillageCrowd`, and only where the made village stands: `docs/design/studies/149-villages-alive/README.md`; the home village made again,
 behind `-home-village-made`: `HomeVillageMadeShown` draws it from its recipes over the old houses' unseen walls and floors, `HomeVillageLamps` its gourd lamps, `HomeVillageLaid.Made` which plan is laid: `docs/design/studies/home-village-made/README.md`;
 #1571: the near isle and its village in play behind `-near-isle`: `NearIsleInWorld`, `NearIsleMade`, `NearVillageShown`, `NearPeople`,
@@ -14,6 +14,10 @@ behind `-home-village-made`: `HomeVillageMadeShown` draws it from its recipes ov
 the ordinary islands' homes in play behind `-island-homes`: `HomesInWorld`, `SmallPlaceShown` (any small place drawn and stood on), `SmallPlaceSmokes`,
 `HomesPeople` living `HomesAlive` with `HomesCast`, `HomesTalk` what they say: `unity/docs/islands-and-land.md`, "The ordinary islands' homes in play"). Not its look (`../Look/`),
 its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Measure/`: `CityWalk`, `CityVisit`, `CityChecks`, `PassageHelm`, in `Boat.Measure`).
+
+A great wave and the canoes on the beach: `BoatsLeftAshore` (plain: lifted, turned, carried and left where the water ends, by `Sea/SeaFlood`; then
+somebody grown of the canoe's own house, awake, pulls it home step by step, `CanoeHands`), drawn by `BoatsAshoreShown` for the home village and the near one. The boats at the
+dock and the ordinary islands' boats are not in it. `BoatsLeftAshoreTests`.
 
 The great storm over home (S10, behind `-storm-over-home`): `StormOverHome` its plain state by the clock (what stands, the fire, the wind on a body, the sea), `HomeStormLife` its
 people from the hour of gong and shutters, which is any storm's (`HomeStormFolk`, `HomeStormDue.ruins`) and goes over into the way up the hill, to the evening after, `HomeStormInPlay` the one that joins them to the game (the hooks in `RuinKept`, the Debug rows, the text sent), `HomeStormShown` the
@@ -52,11 +56,23 @@ The city in the cave behind `-hollow` (`Hollow/`): `HollowInWorld` the switch, `
 - **The crew's ship at the cities:** `ShipAtCities` (`-ship-made`): the keepsake of a city she lies still at, and the pieces of her paid for on its yard's
   slip (`../../Boats/CLAUDE.md`, "The ship made as a home").
 - **The ship on the slip** (`-ship-on-the-slip`, off): `SlipInPlay` lays the yard in every city that builds ships (the kit's own yard is cleared,
-  `KitBuildings.YardCleared`), grows her by the crew's book and the world's clock (`Goals/SlipDays`), takes the keeper's coins on the bench (`Asks/SlipPay`), launches her when a hand is raised near her, and
+  `KitBuildings.YardCleared`), grows her by the crew's book and the world's clock (`Goals/SlipDays`), shows the coins any player lays on the bench (`CrewAsks.bench`, the trade's deeds), launches her when a hand is raised near her, and
   holds out the wedge (a `WorldSwitch`); `LaunchRing` is the wave in the sea, `SlipWords` what the wright says. Tests: `core/Tests.Integration.Islands/SlipDaysTests`.
 - **Prove a change:** the lint, `node tools/make/compile.mjs build`, `node tools/measure/city/visit.mjs <folder> --sail-in
   bone:13`, `node tools/measure/city/city.mjs`.
 - **Doc:** `../CLAUDE.md`.
+
+## Whoever is there looks, the host writes (`PlaceWords`, `World/PlacesSeen`)
+
+The host decides every big moment, wherever it stands: it knows where all players are, whose hand is up, where every boat and loose thing lies and the hour anywhere. What it lacks
+kilometres off is only what the place is like, so the machine a city or shore stands on tells that (`Shared.TellPlace`: under a key with the seed, at once when new, once a second at most,
+again every 10 s) and the host keeps it (`Shared.Places`).
+
+- **`QuayTold`:** where a singer sits and by which gangway. `SingersShown` (the host's) picks the quay with somebody there (`Which`) and sees by it (`Seen`). Dusk is the quay's own, not home's.
+- **`SlipTold`:** how the ship lies on the slip, and from it her launch, her rest and the bench. `SlipInPlay.FromAfar` is the host's when the city is not laid there. Whoever runs her (`NetDomains`) carries her down and
+  makes her fast. Her story is written by the machine that runs her: `BoatSharing.Deed` (the wedge, the last night) goes to it.
+- **`LandingTold`:** the shore under the ship and everybody's place on it, for `AboardInPlay`.
+- **A new moment at a place:** tell the place, never a verdict; let the host decide with the same code as when it is there. `core/Tests.Integration.Islands/WhoeverIsThereTests` plays all three with two machines.
 
 ## A shore told of (`-somebody-knows`, on since D66; `../../Crossing/`)
 
@@ -155,6 +171,16 @@ it is, shows it and says what is not proved.
 - **The old song's singers** who live with the village are 24 and up (`CarryPlan.Guest`, `PeopleCarried.Of`): they do what the lore keeper's household does, a few steps after her; `SingersShown` draws them.
 - **Tests:** `CarryPlanTests`, `CarryingTests`, `WholeWayTests` (beach to first morning, five worlds, by `core/Islands/WholeWay.cs`), `ShipWithEverybodyTests` (its sailing long), `core/Tests.Integration.Islands`. **Pictures and films without
   Unity:** a ship's key with the word `aboard` and a moment (`tools/kit-bench/Meshes/AboardScene.cs`); `node docs/design/studies/everybody-aboard/film.mjs <folder> [name]`.
+
+## The fire in its pot (#1744, behind `-fire-in-a-pot` with `-everybody-aboard`, off; compiled, never seen in Unity)
+
+- **The rules:** `Land/EmberPot` (what embers do), `Land/TwoSticks`, `World/FirstFire` (a fire that takes its time), `PotAboard` (whose hands; `PotTold` is what is told of it and the words). It lives in
+  `PeopleCarried.pot`, null without the switch, and goes with its text (`;pot:`), so the save and a friend have it. `fire` is -1 while a player has it: ask `PeopleCarried.Bears`, never `fire ==`.
+- **In play:** `PotInPlay` sees the crew (both arms held out are the hands round it; how near the eyes and how still, on her deck), draws the pot, its light and the words. Seconds of the embers are the player's
+  own (`PotSeen.seconds`), not the hurried world's.
+- **The first fire:** `RisingDeeds.fireAt` and `fireBy` (embers, sticks, or awaited while a player carries it up the beach), set once by `PotAboard.Kindles`; `VillageRising.Fire` is how far it is. No roof waits for it (`FirePlannedAt`).
+- **Prove a change:** `core/Tests.Land/EmberPotTests`, `core/Tests.Integration.Islands/PotAboardTests`; `dotnet run --project core/Experiments/E1744 -c Release` (crews of 1, 2 and 4); seen by the ship key's word
+  `pot` and by `BENCH_POT=1` with `new-village:landing:...` on the kit bench. `docs/design/studies/fire-in-a-pot/README.md`.
 
 ## The new home rising (behind `-new-home` with `-evening-door-rock`, off; #1631)
 

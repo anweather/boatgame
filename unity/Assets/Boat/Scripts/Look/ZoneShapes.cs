@@ -398,14 +398,9 @@ public static class ZoneShapes
         int leaves = s.verts.Count;
         for (int c = 0; c < 7; c++)
         {
-            float a = c * 2.39996f, r = c == 0 ? 0f : 2.6f;
-            var at = new Vector3(Mathf.Cos(a) * r, 2.6f + 0.6f * S(5412, c), Mathf.Sin(a) * r);
-            for (int x = 0; x < 2; x++)
-            {
-                float b = a + x * Mathf.PI * 0.5f;
-                var d = new Vector3(Mathf.Cos(b), 0f, Mathf.Sin(b)) * 1.9f;
-                s.Quad(at - d - Vector3.up * 1.3f, at - d + Vector3.up * 1.3f, at + d + Vector3.up * 1.3f, at + d - Vector3.up * 1.3f, new Vector3(-d.z, 0.4f, d.x).normalized, C(p.Leaf(0.35f + 0.1f * c)));
-            }
+            float a = c * 2.39996f, r = c == 0 ? 0f : 2.6f, wide = Mathf.Lerp(1.6f, 2.2f, S(5414, c));
+            var at = new Vector3(Mathf.Cos(a) * r, (c == 0 ? 3.2f : 2.5f) + 0.6f * S(5412, c), Mathf.Sin(a) * r);
+            GardenShapes.Lump(s, at, new Vector3(wide, wide * 0.55f, wide), C(p.Leaf(0.55f + 0.06f * c)), C(p.Leaf(0.25f)));
         }
         s.UnderFrom(leaves, C(p.underside));
         Sway(s, leaves, SwayPlan.ForestStiff);

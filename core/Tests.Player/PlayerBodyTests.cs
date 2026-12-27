@@ -65,6 +65,81 @@ public class PlayerBodyTests
         }
     }
 
+    const float Arm = 0.527f, OnTheGrip = 0.03f;
+
+    static readonly Vector3 OwnShoulderAtRest = new(0.17f, 0.556f, 0.036f);
+
+    static Vector3 GripAt(int side, float swept)
+    {
+        var (inner, _) = RaftParts.OarHeld(side, RaftParts.RaftLoom);
+        return new Vector3(side * BoatDesign.Raft.beam * 0.5f, 0.05f, 0f) + Quaternion.Euler(0f, -side * swept, 0f) * inner;
+    }
+
+    static (float before, float after) OffTheGripThroughAStroke(float stoodBehind, Vector3 seaMoves)
+    {
+        float before = 0f, after = 0f;
+        for (float swept = -30f; swept <= 30f; swept += 2f)
+        {
+            Vector3 left = GripAt(-1, swept), right = GripAt(1, swept);
+            var moved = seaMoves + Vector3.forward * ((right.z - GripAt(1, 0f).z) * Grips.Sway + BodyPose.OwnBehind - stoodBehind);
+            Vector3 l = Vector3.Scale(OwnShoulderAtRest, new Vector3(-1f, 1f, 1f)) + moved, r = OwnShoulderAtRest + moved;
+            before = Mathf.Max(before, (left - l).magnitude - Arm, (right - r).magnitude - Arm);
+            var slid = BodyPose.SlidToReach(l, left, Arm, r, right, Arm);
+            Assert.LessOrEqual(slid.magnitude, BodyPose.MostSlide + 1e-4f);
+            after = Mathf.Max(after, (left - l - slid).magnitude - Arm, (right - r - slid).magnitude - Arm);
+        }
+        return (before, after);
+    }
+
+    [Test]
+    public void AnotherRowersArmsReachTheOarsThroughTheWholeStroke()
+    {
+        Assert.Less(OffTheGripThroughAStroke(BodyPose.Behind(false, 1f), Vector3.zero).before, OnTheGrip, "sat where their own shoulders were measured");
+        Assert.Greater(OffTheGripThroughAStroke(BodyPose.Behind(false, 0f), Vector3.zero).before, 2f * OnTheGrip, "sat as far forward as one who does not row, the arm falls short at the end of the pull");
+        Assert.AreEqual(BodyPose.OwnBehind, BodyPose.Behind(true, 0f), "one's own body stays where it is");
+        Assert.AreEqual(BodyPose.OwnBehind, BodyPose.Behind(true, 1f));
+    }
+
+    [TestCase(0f, 0.08f)]
+    [TestCase(-0.05f, 0.08f)]
+    [TestCase(0.05f, 0.08f)]
+    [TestCase(-0.05f, -0.08f)]
+    [TestCase(0.05f, -0.08f)]
+    public void ARowerSlidesAfterTheOarsWhereTheSeaHasMovedTheGrip(float aside, float along)
+    {
+        var (before, after) = OffTheGripThroughAStroke(BodyPose.Behind(false, 1f), new Vector3(aside, 0.02f, along));
+        Assert.Greater(before, OnTheGrip, "out of reach but for the slide");
+        Assert.Less(after, 0.01f);
+    }
+
+    [Test]
+    public void AnotherRobotStandsBackToTheSheetAsOnItsOwnMachineAndReachesIt()
+    {
+        Vector3 cleat = new(0.6f, 0.02f, -1f), held = new(0.862f, 0.134f, -0.546f), seen = new(0.715f, 0.534f, -0.137f);
+        float Short(Vector3 shoulder) => (Grips.Nearest(cleat, held, shoulder) - shoulder).magnitude - Arm;
+        float back = BodyPose.StandsBackTo(Grip.Sheet, false, false) ? 1f : 0f;
+        Assert.Greater(Short(seen), 0.05f, "as one run had it");
+        Assert.Less(Short(seen + Vector3.forward * (BodyPose.SeenBehind - BodyPose.Behind(false, back))), 0f);
+        Assert.IsFalse(BodyPose.StandsBackTo(Grip.Bucket, true, false), "a carried thing is stepped to by nobody");
+        Assert.IsFalse(BodyPose.StandsBackTo(Grip.Sheet, false, true), "a person is laid from the eyes as it is");
+        Assert.IsTrue(BodyPose.StandsBackTo(Grip.Oar, false, true));
+    }
+
+    [Test]
+    public void NobodySlidesWithinReach()
+    {
+        Assert.AreEqual(Vector3.zero, BodyPose.SlidToReach(Vector3.left * 0.2f, new Vector3(-0.3f, -0.2f, 0.2f), 0.5f, Vector3.right * 0.2f, null, 0.5f));
+    }
+
+    [Test]
+    public void ABodySitsBackToTheOarsInHalfASecondAndNotAtOnce()
+    {
+        float rows = BodyPose.ToTheOars(0f, true, 0.1f);
+        Assert.That(rows, Is.InRange(0.1f, 0.4f));
+        Assert.AreEqual(1f, BodyPose.ToTheOars(rows, true, 0.5f));
+        Assert.AreEqual(0f, BodyPose.ToTheOars(1f, false, 0.5f));
+    }
+
     [Test]
     public void NotANumberIsNotFinite()
     {

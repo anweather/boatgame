@@ -23,6 +23,7 @@ Sealed: only `Scripts/City/` and the Editor may name it (the lint).
   `CapTownLaid` lays it, a few milliseconds a frame. Everything is in the test ground's own metres from `CapTownIsle.Corner`.
 - **`town.bin` is not in git and goes stale:** after any change to the town's plan, kits, people or lamps run
   `node tools/make/cap-town.mjs file` (15 s), or the build shows the old town. A changed layout of the file: raise `CapTownKept.Format`.
+- **By night:** `CapNights` says when each of the dusk crowd goes home and who stays up; somebody comes or goes only while unseen; whoever is home lies in their own bed (`CapSleepersShown`, drawn within 16 m). `OtherVillagesNightTests`.
 - **Draws:** `CapTownLot` merges a cell's looks by sheen (matt, shell, wet) and by indoor shade, coloured from one palette; a
   look with a picture of its own (`Plait`) stays apart, and what glows (`_KitGlow`). 2,600 draws became about 320.
 - **Solids:** the drawn triangles but moss and the small growth under a great cap (`KitMesh.Skin.soft`: a recipe with a canopy, `GrownShown.Whole`), up to 14.5 m.

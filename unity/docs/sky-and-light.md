@@ -83,15 +83,15 @@ shaders in each one's `Shaders/`. The day and the night: D15,
   for the sky's seed and sets `_PoleStar` and `_StarPointer0` to `2` (each a place on the stars' sphere
   and its peak); `StarField.hlsl`'s `FigureStars` draws them in `Sky.shader` as the sheets' stars are drawn (their
   width `StarFigureWidth`, 1.3, the coarse sheet's), and the glass sea finds all four in its mirror (`Sea.shader`).
-  The low sun's disc (`SkyCommon.hlsl`, `Atmosphere`): below `SunLowFrom` (the sun 0.1 of the way up, about 6
-  degrees) its edge sharpens to `SunLowEdge` and it is drawn up to `SunLowBright` (6) times brighter, so it reads as
-  a disc above the glare round it. As it sinks (B235; B238, the user: "less circle") it is drawn as `SinkingSun`,
-  from the sun 0.1 up to fully at 0.04: brighter than the glare it sits in (`LowSunCore` times the glare's
-  brightness), a pale-gold middle (`LowSunHot`) going to orange-red at the edge (`LowSunRim`), a soft edge blooming
-  into the glare (`LowSunBloom`), squashed by the air to `LowSunSquashedMost` (a third wider than tall) at the
-  horizon and round again by `LowSunRoundFrom` (6 degrees), its lower part redder and dimmer (`LowSunUnderDims`), and
-  cut off by the sea's horizon (`SeaCutsTheSun`). The glare round a low sun is itself near the screen's limit in red
-  and green, so a disc brighter than it reads pale gold, not deep orange. The sea's glitter under a low sun keeps the
+  **The sun** (`SunSeen.hlsl`, #466) is drawn by the skybox alone and behind everything: it is added to the sky before
+  the high sheets, the deck and the clouds are laid over it, so each takes its share. Never put it back in
+  `Atmosphere`: that colour is also the haze in front of the clouds, and the disc in it was painted, flat and pale, on
+  the face of any cloud before the sun, however thick. It has no drawn edge: a white-hot middle (`SunHeart`) falling
+  off into its own glow (`SunHalo`, to 10 degrees out), gold and orange near the line, dimmer as it touches it
+  (`SunHeartOnTheLine`), squashed by the air to `LowSunSquashedMost` at the horizon and round again by
+  `LowSunRoundFrom`, and cut off by the sea's horizon (`SeaCutsTheSun`). A thin cloud before it glows round it
+  (`GlowsInCloud`, nothing where the cloud is thick or where there is none). From `SunHighFrom` to `SunHighWhole` (17
+  to 41 degrees up) it goes over to the plain small disc of the high day. The sea's glitter under a low sun keeps the
   sun's colour instead of going silver (`lowSun` in `Sea.shader`); the glare near it and the sun's light (and so the sea's sun path) take the same warmth (`LowSunWarmth`, in the
   shader and in `Sky.SunWarmth`, `SkyFigures.cs`). Pictures and the check: `node tools/views/sky.mjs <folder> tools/views/sky/sun-pole-views.txt`
   (sunrise, sunset, the north at night, and one night every half hour: stacked, the stars turn round the pole star).
@@ -143,6 +143,9 @@ shaders in each one's `Shaders/`. The day and the night: D15,
     against 0 at 1,000 m, 2 against 0 under the storm 70 km off and 2 against 0 under the one 30 km off (each before's
     worst an island's tower, 64 to 83); the sky's raggedness 3.16 against 2.68 at 400 m and 3.32 against 2.81 at 100 m
     at the film's tenth second, where the same sky still is 1.46 and 1.56 (flying still softens and roughens it some).
+  - **Which islands have a cloud, and how big** (`LandCloud`, `LandCloudsTests`): only one over 150 m high or 600 m round (`LandCloud.Stands`; the user, 2026-12-25: a cloud over a small
+    island looks weird), sized by its island, no two alike, by its seed; every other has none and takes no place among the four nearest. The cream ovals low
+    over small islands were never these: they were the shore signs' cards (`../Assets/Boat/Scripts/Crossing/`), and are gone. Before, every island had one, the least 840 m out and 0.6 of the greatest's height.
   - **No dashes over the horizon, no combed edges (B389, the user, watching T154's zoomed pans: "little wavy guys").**
     Three faults, each seen still and panning 6 degrees a second in a 15-degree view from 10 and 20 m: (1) the trace's
     start offset was Jimenez's interleaved gradient noise moved 5.6 pixels a frame, read on the kept picture's pixels
@@ -316,7 +319,9 @@ shaders in each one's `Shaders/`. The day and the night: D15,
   picture's 1 / width, 1 / height, width, height; `_CloudSparse` which pixel of each block is traced this frame and
   the block's side (1: every pixel); `_CloudShadowRect` corner x, z and 1 over the side. The regional weather's
   textures: r damp, g tops, b storm, a overcast; and the sheets, r the high veil, g the middle veil, b the rain
-  sheet, a stratus.
+  sheet, a stratus. The maps follow the eye by whole steps of 8 texels (`WeatherMapBake.Corner`), so their averaged copies keep
+  the squares they had and the clouds do not change at once (#1762); `_CloudRegionEye` is the eye's place in the map (x, z of 0 to 1),
+  from which the far sky fades to the map's mean.
 
 ## A storm's tower (B122)
 
@@ -904,6 +909,12 @@ clears it again before a build, so a build does not rewrite
 no frames. `tools/views/editview.mjs` fails now and then on its first run after a
 recompile (blocky clouds, the sea without its sky): run it again.
 
+In play the probe takes a new picture of the sky every 2 s, and what the water mirrors and the ambient light go over to it in 1.4 s
+(`SkyMirrored`, the kernel `GoOver` of `SkyAmbient.compute`; `SkyAmbient.Onward`): taken over at once, the sea grew a sixth darker in one frame
+under an eye flying fast through clouds. A second probe does the showing: a texture of ours
+handed to the probe that takes the pictures is destroyed under us, and a cube map is written by way of a six-slice array, for a compute shader
+cannot write to a cube.
+
 ## The sun's shadows near (C150)
 
 - **The PC's pipeline** (`Assets/Settings/PC_RPAsset.asset`): the sun's shadow map 4096 (2048 before), four cascades
@@ -1294,3 +1305,23 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
   `node tools/measure/meteor/ice-bite.mjs [--film <folder>]` (the canoe 100 m before the face, a meteor
   cast at it: the bite, the face's solid moved back, its chunks drawn, saved and loaded, then the clock run on until
   it fills back; then a meteor on the nearest berg); `node tools/make/net.mjs <folder> 120 local ice`.
+
+## What the older compiler refuses (24 December 2026, #1647)
+
+Unity gives every shader to Microsoft's older compiler (`d3dcompiler_47.dll`), for Windows and, on the way to Metal, for the
+Mac. It refuses what the newer one, which `unity-compile --shaders` asks everywhere, lets by. Ask it by name, on any
+machine: `node tools/check/unity-compile.mjs --shaders CloudPass --older-only --entry Trace --words SKY_ALL`, then `Line`,
+then `Sky.shader`'s `Frag`; two to four minutes a form under Wine. After every merge into the sky's shaders, before going on:
+twice two branches that each compiled did not together.
+
+- **X8000, "source component 3 in temp r98 not initialized":** a number, or worse a struct, kept in a `static` from call to call
+  and written under a `[branch]` inside the march's loop. The compiler loses count of what was written. A first value does not
+  help, nor does a uniform in its place. Write it at every step (`RoundIs(CastKnown ? ... : 0.0)`), or work the thing out anew
+  each time (`StormBody.hlsl` once kept a storm's measures in a static). A `return` from the middle of a long function called in the
+  loop does it too: ask the question before the call (`NothingStands`, before `HeapsDensity`).
+- **It comes back with other text:** what passes alone may fail once more is joined to it, so a pass says nothing of the next
+  merge. Where it is refused, look first at the statics the loop writes: `FairFound` and `PlainAir`, `BodyAskedAt`, `WildHigh`.
+- **X3524:** a `[branch]` inside another with a texture read that finds its own slopes. Read with a level or with slopes given
+  (`_LOD`, `_GRAD`), or take the outer `[branch]` off.
+- **In a browser's shaders** the same compiler stands behind Windows' drawing: keep what a function gives in a variable before it
+  is used, above all one that may discard.

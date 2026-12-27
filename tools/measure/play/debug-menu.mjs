@@ -54,7 +54,7 @@ try {
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip && Islands.Instance.Ready;', { seconds: 120, what: 'begun wrecked, the jumps ready' });
   await editor.command('console clear');
-  await ev(`SkyInScene.Handed.InScene.SetHour(10f); var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("DebugMenuPad"); ${editor.padsAside('p')} hud.show = false; return 1;`);
+  await ev(`SkyInScene.Handed.InScene.SetHour(10f); ${editor.madeGone('DebugMenuPad')} var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("DebugMenuPad"); ${editor.padsAside('p')} hud.show = false; return 1;`);
   check(editor.yes(await ev('return UnityEngine.InputSystem.Gamepad.current != null && UnityEngine.InputSystem.Gamepad.current.name.StartsWith("DebugMenuPad");')), 'a gamepad made by the Input System is the current pad');
   if (filmTo) {
     rmSync(framesDir, { recursive: true, force: true });
@@ -146,11 +146,11 @@ fm.StartCoroutine(Run()); return 1;`);
   const { ours } = await editor.gameErrors();
   check(ours.length === 0, `errors in the console: ${ours.length}${ours.length ? ` (${String(ours[0]).slice(0, 160)})` : ''}`);
 } catch (e) {
-  editor.fail(e);
+  editor.failed(e);
   ok = false;
 } finally {
   if (filming) await editor.evaluate('var f = UnityEngine.GameObject.Find("DebugMenuFilm"); if (f != null) UnityEngine.Object.Destroy(f); return 1;').catch(() => { });
-  await editor.evaluate(`${pre} var p = Pad(); if (p != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(p); ${editor.padsBack} return 1;`).catch(() => { });
+  await editor.evaluate(`${editor.madeGone('DebugMenuPad')} ${editor.padsBack} return 1;`).catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });
 }

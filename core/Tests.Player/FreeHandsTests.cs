@@ -29,12 +29,31 @@ public class FreeHandsTests
     }
 
     [Test]
-    public void OnlyWithEmptyHandsAndNothingAimedAt()
+    public void OnlyAnEmptyHandIsHeldUpWhateverTheOtherHolds()
     {
         var up = ArmPoses.Both(FreePose.Above);
-        Assert.AreEqual(up, FreeHands.Open(up, true, false));
-        Assert.IsFalse(FreeHands.Open(up, false, false).Any);
-        Assert.IsFalse(FreeHands.Open(up, true, true).Any);
+        Assert.AreEqual(up, FreeHands.Open(up, true, true, false));
+        Assert.IsFalse(FreeHands.Open(up, false, false, false).Any);
+        Assert.AreEqual(new ArmPoses(FreePose.None, FreePose.Above), FreeHands.Open(up, false, true, false), "a torch in the left hand, a wave with the right");
+        Assert.AreEqual(new ArmPoses(FreePose.Above, FreePose.None), FreeHands.Open(up, true, false, false));
+    }
+
+    [Test]
+    public void AimedAtSomethingTheTriggerTakesItButAWaveIsStillAWave()
+    {
+        Assert.IsTrue(FreeHands.Open(ArmPoses.Both(FreePose.Above), true, true, true).Raised, "something to take lies beside every villager");
+        Assert.IsFalse(FreeHands.Open(ArmPoses.Both(FreePose.Ahead), true, true, true).Any);
+        Assert.IsFalse(FreeHands.Open(ArmPoses.Both(FreePose.Aside), true, true, true).Any);
+    }
+
+    [TestCase(FreePose.Above, true)]
+    [TestCase(FreePose.Aside, true)]
+    [TestCase(FreePose.Ahead, false)]
+    [TestCase(FreePose.None, false)]
+    public void AHandAboveTheHeadOrOutToTheSideIsAWaveByEitherHand(FreePose pose, bool wave)
+    {
+        Assert.AreEqual(wave, new ArmPoses(pose, FreePose.None).Raised);
+        Assert.AreEqual(wave, new ArmPoses(FreePose.None, pose).Raised);
     }
 
     [Test]

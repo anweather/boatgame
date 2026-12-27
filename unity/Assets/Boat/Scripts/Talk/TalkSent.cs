@@ -1,6 +1,17 @@
 using UnityEngine;
 
-// One thing told of a talk as a few numbers (#1567, TalkRound), from which any machine makes the same line (Said): who, to whom, what kind of line and what it is about; or that a talk opens or ends, that somebody stirs in their sleep, that a hand is held out to a stranger or taken back.
+// What goes into a place's talks (TalkRound) and what comes out: where one of its people stands and how they are (TalkStand), and what one line, one beginning or one end of a talk comes to as a few numbers (TalkSent), from which every machine makes the same words.
+public struct TalkStand
+{
+    public Vector2 at;
+    public float high;
+    public TalkMood mood;
+    public string reason;
+    public int part;
+    public bool handsBusy;
+    public bool byFire;
+}
+
 public readonly struct TalkSent
 {
     public const int Opens = 100, Ends = 101, Stirs = 102, HandOut = 103, HandBack = 104, AtOnce = 1;

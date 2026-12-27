@@ -99,7 +99,7 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     was drawn 0.9 white across the line's whole width, broad soft smears near
     the eye and flat pale bands further off).
   - **Far foam (B136):** from 20 m off to 80 m the kept foam, the foam
-    beyond the square and the wake's foam turn from the near look (bubbles cut
+    beyond the square turn from the near look (bubbles cut
     by a hard edge) into soft coverage: as much as the foam there, broken by
     the lumps, at most 0.9 (`farOff`, `broken` in `Sea.shader`), so a far
     breaking crest is a soft broken patch, not a flat floe with a hard rim. The far sea's white (Monahan's
@@ -142,6 +142,7 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   - The scene keeps a serialized copy of these numbers; a new default needs
     the scene rebuilt, or (as B124 did with `foldAt`) a new field name.
   - The sea's looks (`-sea-blue`, `-foam-torn`, `-sea-glow`, `-under-clear`) are the game's own with the sky's ("The looks are the game's own" in `sky-and-light.md`, D65).
+  - **A pattern in any shader is asked with the thing's own place, never the world's** (it breaks from 40 km out): the sea's by `SeaNear` (`World/Shaders/NearCorner.hlsl`); `../../docs/research/far-from-the-middle/README.md`.
   - **The foam torn from the waves (`-foam-torn [s]`, on since D65; `FoamTorn.cs`, plain, `core/Tests.Sea/FoamTornTests.cs`):**
     `SeaFoam` lays its square by the kernel `StepTorn` instead of `Step`, in `ARGBHalf` (16 MB for the two, from 8): r the foam lying
     there (a third left after 3 s), g how fresh it is (1.5 s), b the bubbles stirred under it (2.6 s, spreading round), a what breaks
@@ -149,8 +150,8 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     a sum of all the waves in which short ones count 2.6 and long ones 0.35 and short ones only as far as they run with the wind, so
     caps are many and lie across it, as thick 250 m off as near; within 110 m a crest that breaks by the hull's own measure
     (`Breakers`) lays foam too, so water that comes aboard has its white (D2). `Shaders/FoamTorn.hlsl` draws it in one block of
-    `Sea.shader`, after the plain foam: a ragged white top, grey-white streaks along the wind, old rags, a turquoise stain, in a storm
-    combed threads on `FoamStreaks`' lines. Its patterns lie still in the water along `_SeaStreakA/B`'s two ways and turn to soft cover
+    `Sea.shader`, after the plain foam: a torn white top spilling over its front, patches of fine bubbles, strands along the wind, a turquoise stain, all cut from
+    noise of many sizes (`FoamFroth.hlsl`, #478) and in a storm combed threads on `FoamStreaks`' lines. A gale's patterns lie still in the water along `_SeaStreakA/B`'s two ways and turn to soft cover
     as a pixel outgrows them. Past 60 m (25 m from a deck) and past the square, small caps from the world's cells, each living 6 s, more
     with the wind. Laid (thin or more) at winds 2 to 6: 1.2, 3.3, 9.8, 19.8, 17.2%; plain, on the same bench: 1.2, 2.7, 9.6, 18.4, 16.6%.
     Rounds: `docs/research/looks/look-foam-torn/`.
@@ -181,6 +182,12 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   (B140: before, all of it lasted 7 s, and a raft slamming in a gale left a
   lacy white patch about 9 m across round it; now a trail about 5 m wide
   behind it.)
+  **Its foam is torn as it is laid (#473):** `WakeLaid.hlsl` (under a hull only) gives strands along her way, patches and soft sides, `WakeChurn` (plain, in the core) how white: none still, more
+  with speed and in a chop. The square lets it fade evenly and `WakeFoam.hlsl` reads what is left as an age: milk and bubbles, torn patches, last strands, then only a smoother lane. It has its own small
+  bubbles (cells of 3 to 25 cm); it no longer asks for the lace's holes (`foams`), whose cells of metres were a net over the wake. `WakeWhiteLasts` and `WakeSlickLasts` say how long each stays.
+  `node tools/sea-bench/wake-views.mjs <folder>` draws it, `wake-film.mjs` moves it.
+  **The surf past the beach's own lace (#475)** is `SurfFoam.hlsl`: how thick it lies read as an age, torn patches and strands along the shore, carried up and back with the run. It asks for no holes of the lace either;
+  `foams` is left for the whales, the whirlpools and the sea without `-foam-torn`. `node tools/sea-bench/foam-views.mjs <folder>` draws the surf, the great wave and the whitecaps from high up, and films them with `--film`.
   Its ripples all run at 1 m/s; the sums for a real wake (a V as wide at every speed, waves across the track) are in
   `WakeWaves` (#1605), for the shader to take in #1606.
 - `WindLines`: pale lines in the air round the view that ride the wind, more
@@ -193,7 +200,10 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
 - **The torn foam is drawn where foam can be seen (#1647, `TornLies`, `TornWhitens`):** four dots in five of a fair sea held a trace of old bubbles too thin for one step of 255. The far caps
   (`FoamCaps.hlsl`) ask a cell first for its own number against the most it could need, and for the clumps' noises only if it may hold a cap, then whether the cap can
   reach the dot, is gone by its age, or is dimmer than one found already; the specks only from where they are drawn.
-- **What the torn foam replaces is not worked out (#1647).** With `_FoamTorn` whole, the older foam and the slow detail under it (`oldFoam`, `detailed` in `Sea.shader`'s Frag) are skipped, and the lace's holes are asked for only where surf, a wash, a wake,
+- **A whitecap is froth, not a net (#478, `FoamFroth.hlsl`):** near the eye the wash's bubble net (`FoamNet.hlsl`, now the wader's alone) and from 100 m up the patterns combed along the wind cut every whitecap, into cells or into rows of teeth. The far caps
+  (`FoamCaps.hlsl`), not the square's half-metre texels, were the blocks: with the square off they stay, with the caps off they go. `FrothMoved` carries the square a little down the wind in tongues, so no texel's side shows. `FrothValue` is a value noise at two thirds of `GustNoise`'s sums.
+- **The great wave is blue until it breaks (#478, `SeaRingFoam.hlsl`):** its lip hangs in tongues from the crest, more as it steepens, and the white comes down the face only as its group passes its aim (`RingBrokenFrom`, `RingBrokenWhole`, metres before and past it).
+- **What the torn foam replaces is not worked out (#1647).** With `_FoamTorn` whole, the older foam and the slow detail under it (`oldFoam`, `detailed` in `Sea.shader`'s Frag) are skipped, and the lace's holes are asked for only where surf, a wash,
   a whale or a whirlpool wants them (`foams`): a dot of fair sea reads 35 textures for 57. A texture read inside such a branch is given its slopes (`_GRAD`), taken outside it. Counted with `tools/sea-bench/bench.mjs draw ... --count`.
   Timed in a build at low detail, 2560x1440, a look left out at a time (RTX 4080 SUPER, 2026-12-24): of 4.4 to 5.3 ms of the card's the torn foam takes 0.8 to 1.4, on a sea with hardly any foam too, and is the first place to look; the beach 0.1 to 0.5, clear water
   0 to 0.3, and the truer blue saves up to 1.5 (its mirror is the cheaper one). How often a texture may be read at a slant (16, 4, 2 or 1 times) makes no difference.
@@ -240,6 +250,9 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   with bubbles and specks. It follows the camera drawn (T09, `Underwater.UnderFor`): the player's own depth
   while the camera is within 2.5 m of them, else the camera's own depth under the sea (a filming camera on the
   hill is never drawn under water while the player swims).
+- **The wash's thin edge and a wave over the eye:** the sea fades to what is behind it where its sheet is thinner than some centimetres, over a bed under 1.2 m deep. How thick it is comes
+  from the screen's depth and how steeply one looks down (`SheetDeep`, `SeaNear.hlsl`), which is nothing for a look level or up: there the water's height over the bed's map says it, less a
+  hand's breadth the map may stray. Without that a great wave at the beach was glass over the horizon (`core/Tests.Sea/WaveOverTheEyeTests.cs`).
 - **Under water, clear (experiment #1493, off by default; `-under-clear`, `UnderwaterClear.cs`):** set by `Underwater.cs`, which writes every `_Under*` number.
   - **One sum for the water** (`Shaders/UnderClear.hlsl`): what is left of a thing after its way through the water (`way.lost`, red first) and the light the
     water sends back along that way (`UnderAlong`), used by the ball round the eye, the land, the cliffs, the reef and the sea's underside, so all fade into
@@ -253,6 +266,11 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   - **The line:** it stands on a lens 0.2 m before the eye (`UnderwaterClear.Lens`), where the drawn sea is (the height less `UndrawnHeight`), so crossing takes as long as the lens is tall. `_SeaUnder`
     is 0 over, 1 under, 2 while the line cuts the view: then the sea, the land, the cliffs and the reef ask for each pixel which side it is seen through (`UnderHere`). The sheet
     (`UnderLine.hlsl`, `Waterline.shader`) draws the line, makes what is under it up to 13% larger from the screen's picture, and the drops after.
+    The sea as drawn stands a few centimetres off the line's own height near the eye, more in a great wave, so rays just over the line may meet no water: `Waterline.shader`'s first pass
+    (`UnderSkin`) draws the bed there as seen through water, only where the sea's stencil bit (1; the hull's lid has 8) says the sea has drawn nothing. It was a flat grey laid over the sea too.
+    **The line lies on the water that is drawn, and the sea's triangles say which side of it one sees.** On the sand the drawn wash has tongues the plain sheet (`Surf.Sheet`, what everything floats on) has not, and a great
+    wave's run up the beach stands on them: `WashTongues.More` gives the line that difference (9 to 15 cm, without it). Which face of the sea is seen is `SV_IsFrontFace`, never the drawn normal, which leaves out the surf's
+    slope and has a great wave's only along the way straight out from where it lands: by it the sea a hand before the eye was taken for its underside, a flat slab of sand and green for four pictures in sixty as the eye went under.
     What fades by the air alone (boats, people) takes the air's fade while the view is cut and the water's (`IEyeInWater.Fades`) once it is all under.
   - **Its cost**, texture reads and sums a pixel, counted from the compiled shaders with the switch's branches settled: above water none, the same count to the sum (the sea 121 and 8,493,
     the land 25 and 6,356, the reef 4 and 137). Under, before and after: the water with nothing in it 0 and 313, now 3 and 127; the sea from below 2 and 381, now 22 and 627; the reef 6 and 425, now 4 and 335; the land 27 and 6,076,
@@ -415,6 +433,9 @@ sea's: at winds 1, 2.5 and 4 the swell within 4.1 degrees and 6%, the wind sea w
 second train of three waves across the wind's (drawn from the height alone, ridden by nothing), a chop out of the detail's four reads by patches so its tile does not show, and the
 gusts as long dark patches; all of it is gone by 4.5 km. Under 9 m the keyword is off: the raft's sea is the same to the byte. How striped a picture is:
 `python3 tools/sea-bench/corduroy.py <picture.png>` lays its water flat and says how much of the pattern one wave and one way make.
+**The air under a high eye is blue** (`HighAired`, 455): the haze's colour is the line's, a hundred kilometres of air and so pale; laid before water
+straight below it made the sea a flat grey from 1 km up. From `HighAirFrom` (100 m) to `HighAirWhole` (900 m) up it is turned blue (`HighAirBlue`) the more
+steeply one looks down; at the line, in fog and under a shut sky it stays as it was, and under a low sun a third is left. Nothing of it is compiled in at sea level.
 
 The far sea at midnight is not black: from 250 and 500 m it reads as the near sea does (27 to 30 of 255 at the guard's
 size). What the `black` rule caught there is a far island (13 to 14 km off) against it: clear air (`ClearReach` 60 km)
@@ -687,6 +708,8 @@ calm (`Calm`, B59; `weather-and-storms.md`) does to the drawn water.
   water is (the calm, 0 to 1). The calm's share is scaled as `Sky.CalmHere`
   has it (a storm near or a strong wind keeps a calm off); none under the
   forced storm, a bench view's held weather or the starting wind (B35).
+- What is shown goes over to each new one in a few seconds (`CalmShown`, `GoesOver`): an eye in flight is kilometres on
+  after 10 s, and laid at once the whole sea went from glass to ruffled in one frame.
 - `Sea.shader` (`CalmAt`) lays that along the wind: water upwind is where the
   view will be `FrontSpeed` (5 m/s) later, water downwind where it was. So a
   calm spreads across the water from upwind, and the wind comes back as a
@@ -871,7 +894,9 @@ From those, the breaking waves:
 `Shaders/SeaShallows.hlsl`, called where `_BeachLook.x > 0`; from what `Sea.shader` has read already, no texture read more at a pixel.
 `ShallowSeen` (from `SeaNear.hlsl`'s `SeenThrough`, in place of its own colour): the bottom through water that keeps its blue and green, and the
 light pale sand sends back into the water, growing with depth, so a thin sheet stays clear. `SeaStirred`: sand in the water where waves break,
-from wind level 2 (`StirFrom`), whole at 4.4. `WashLace`: the surf's and the wash's foam as bubbles' round holes at three sizes, denser at the front,
+from wind level 2 (`StirFrom`), whole at 4.4. It thickens over the way
+the light takes, bent down into the water's own depth, never the straight look from the eye: at a flat look that is tens of metres, and a tan band lay
+over the reef's crest in any moderate wind. `WashLace`: the surf's and the wash's foam as bubbles' round holes at three sizes, denser at the front,
 carried up and back with the wash, within `LaceReach` (60 m); a bright bead at the sheet's edge while it rises (`washEdge`).
 The land's half and the pictures: `islands-and-land.md`, "The beach's own look".
 
@@ -894,17 +919,21 @@ The user, playtesting: the water met the sand in a clean cut line. Now, for look
 the still water):
 
 - **Tongues.** There (`ashore`, from 0.15 m under the still water) the drawn wash (`SeaWaves.hlsl`'s
-  `SurfSheet`) runs up `WashReach` times as far: 1 plus `WashLobes` (1.1) times a noise of lobes
-  `WashLobeSpan` (3.5 m) across and two finer octaves (1.5 and 0.7 m), at least 0.1, so it tongues further up in
-  some places and is held back in others. Each wash draws its own lobes: the noise is seeded by the wash's number
-  (`_SeaSurfWash`, `Surf.WashCount`: whole surf periods on the shared clock, kept under 4,096 so a float holds
-  it; `SurfWashTests`), which changes as one wash ends and the next begins, when the sheet is down. The noises
-  are measured from the island's bed corner (`_SeaBedRect`), so they stay fine far from the world's middle. The
-  wet sand (`WetSand.compute` reads the same `SeaSurface`) follows the tongues.
+  `SurfSheet`) runs up `WashReach` times as far: 1 plus `WashLobes` (2.2) times a noise of lobes
+  `WashLobeSpan` (6 m) across and a finer octave (2.6 m), at least 0.15. **How far is asked at the wash's foot**
+  (`WashFoot`: the place on the shore below, by the bed's way to the shore and its distance), not where the water
+  stands: one answer for a whole line up the beach, so the front hangs together with the sea (455; before, a low spot far up
+  was wet with dry sand before it). `WashTonguesTests` says the same sums in plain code and asks of every wet place a wet
+  way to the sea, on flat and steep sand, in a bay, round an islet and stones; change the two together. Each
+  wash draws its own lobes: the noise is seeded by the wash's number (`_SeaSurfWash`, `Surf.WashCount`: whole surf
+  periods on the shared clock, kept under 4,096 so a float holds it; `SurfWashTests`), each of the two periods with its own
+  rush, so a new number comes only when its own sheet is down. The noises are measured from the island's bed corner
+  (`_SeaBedRect`), so they stay fine far from the world's middle. The wet sand (`WetSand.compute` reads the same
+  `SeaSurface`) follows the tongues, and dries from the top.
 - **Thinning, fingers and notches.** `Sea.shader` measures the water's depth at each pixel from the depth behind
   it (`sheetDeep`) and, near a shore, shows the sand alone (the scene behind) where the water is under a ragged
-  threshold (0.3 to 6.8 cm, `edgeAt`) from `WashFringe`: three octaves from `WashFringeSpan` (0.7 m) down to
-  9 cm, drifting with the shared clock (`WashFringeDrift`), so the edge's fingers and notches change through
+  threshold (0.3 to 6.8 cm, `edgeAt`) from `WashFringe` (asked 0.85 of the way to the foot; the finest octave is faint, or
+  a flat beach's front is a comb of spikes): three octaves from `WashFringeSpan` (0.7 m) down to 9 cm, drifting with the shared clock (`WashFringeDrift`), so the edge's fingers and notches change through
   each wash. The water thins to a film and is gone, never a clipped edge.
 - **The front's foam.** A line of foam rides the wash's front (`frontLine`, thicker as it runs up, thinner and
   fainter as it draws back, broken by the fringe noise and the foam's holes); the old even white strip where the
@@ -952,14 +981,29 @@ height and its water's motion at a place and a moment of the world's clock, and 
 adds every source's to each sample, so every hull floats on it. A source that is over leaves
 (`SeaHeightSources.DropOver`); one drawn as a ring hands the sea's shader its ring (`SeaHeightSources.Draw`,
 `Scripts/Sea/Shaders/SeaRingWaves.hlsl`, at most 4, the height and the normal's tilt added in `Sea.shader`'s `Vert`; with none
-it returns at once; its depth, a rogue's sector and the white along a rogue's crests too, the white lowering the
-foam's Jacobian). The first is a meteor's ring wave, the second a charm's rogue wave (X23,
+it returns at once; its depth and a rogue's sector too; the white of a rogue, and of the water it sends ashore, is worked out at every dot by
+`SeaRingFoam.hlsl` (#475): at the mesh's corners its triangles stretched it into small squares). The first is a meteor's ring wave, the second a charm's rogue wave (X23,
 `../Assets/Boat/Scripts/Meteor/CLAUDE.md`); whoever adds sources calls `DropOver` and `Draw` each frame. Where
 sources meet their heights add. A source says how steep it stands and what steepness it breaks over:
 `SeaHeightSources.BreakingAt` adds their steepness and breaks past the least of theirs, and the sea adds that to its
 own breaking crests (`Sea.BreakingAt`, `BreakingMany`, `SeaAhead`), with a gale's inflow while one that can break is
 about, so the water a rogue pours aboard is the boats' as a storm crest's is (B286). A resting boat's guard
 (`BoatAfloat.SeaRisesAtMost`) leaves the sources' rise out.
+
+## A great wave's run up the beach (`SeaFlood`)
+
+A wave group dies out to nothing over water shallower than a share of its length, so none of it reached a beach. Where a
+rogue wave called by a charm or a meteor's ring first meets land (`SeaLandfall`) its crest there makes one **flood**
+(`SeaFlood`, plain): up quickly at the line, in over the sand 4.5 m/s later the farther in, lower as it goes, slowly back.
+Under 0.23 m of crest there is none; 3.5 m at the line at most, so the home village's houses stay dry. `FloodInSea` adds it
+to the sea for whatever floats or wades; `SeaFloodDrawn` hands the one nearest the eye to `Sea.shader` (`SeaFlood.hlsl`, at
+the corners alone, nothing while none runs; the numbers are held together by a test); `SeaFloods` tells whoever has boats
+lying there. Before a called wave the sea draws back from the line, up to 0.9 m within 26 m of it, until the wave comes.
+A storm's own rogues make none. `core/Tests.Integration.Islands/BoatsLeftAshoreTests`. Nobody has seen it in Unity.
+  The wave and its running up are one thing (459): where the shallows begin to take the wave down (`SeaFlood.breaks` metres off the line)
+  the flood takes its highest crest over and rolls it in at `rolls` as a white wall, never lower than what is left of the wave there
+  (`HeightAt`'s `wave`; `SeaFloodOver`); `BoatsLeftAshoreTests.TheWaveComesBreaksAndRunsUpAsOneThing` holds it, `islands great-wave` gives
+  the sea bench a moment of it.
 
 ## A great storm's rogue waves (B163)
 

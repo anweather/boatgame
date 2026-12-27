@@ -20,6 +20,10 @@ public sealed class BrokenCliffsIsle
 
     static readonly object making = new();
 
+    public LayerPage Page => shape == null ? null : CliffsKept.PageOf(biome.id);
+
+    public BrokenCliffs Broken(string walls, bool inLayers) => new(heights, n, step, half, RockSeed, WallSets.Of(walls, Rock), kept, default, inLayers ? Page : null, inLayers && shape != null && biome.wetness > CliffsKept.WetFrom);
+
     public int RockSeed => shape != null ? shape.recipe.seed : 1660;
 
     public string Rock => name.Contains("home") ? "chalk" : CliffsKept.RockOf(biome.id);

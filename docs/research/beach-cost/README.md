@@ -65,14 +65,33 @@ The Mac at 2560x1440, the whole picture, looking straight down: 66.9 ms, and 31.
 |---|---|---|
 | looking down on dry sand | 4,156 (45.0) | **3,428 (41.3)** |
 | walking by the wash | 4,217 (42.3) | **3,825 (40.7)** |
-| `beach-down` itself, a dot of the screen | 4,669 (40.1) | **3,971 (38.1)** |
+| `beach-down` itself, a dot of the screen | 4,669 (40.1) | **3,839 (38.1)** |
+| the water over it, a dot of the screen at 1920x1080 | 3,805 (38.1) | **3,554 (37.6)** |
+| the wash close by, a dot of water (`--beach coral`) | 6,307 (66.5) | **5,682 (65.2)** |
 
-**`beach-down` looks at the sea.** The bench's eye stands at the village's water line and looks out: `--beach village --along -24.3 --inland -47.1 --up 3.5 --face 159 --pitch -45` is its very picture. More than half of it is shallows, whose every dot is paid twice, the bed by the ground's shader and the water over it (6,880 sums and 67 reads a dot, 3,850 a dot of the screen). The counts of the round before were of sand alone.
+**`beach-down` looks at the sea.** The bench's eye stands at the village's water line and looks out: `--beach village --along -24.3 --inland -47.1 --up 3.5 --face 159 --pitch -45` is its very picture. More than half of it is shallows, whose every dot is paid twice, the bed by the ground's shader and the water over it. The counts of the round before were of sand alone.
 
 1. **The wet sand's ragged edge only where sand is wet.** `WetSand.compute` lays beside its square a coarse one, a dot for each 1.2 m, that says whether any sand within a dot of it was wet in the longest it can take to dry (101 s). A dot of sand reads it once; only near wet sand does it work out the six noises and the smoothed map. The bed under the water asks for none of it: the beach's look draws it drenched whatever the map says. And a bed with some reef in it no longer works out the older sand and throws it away. The same picture to the bit in all three views.
 2. **No clouds where no sky is.** With every corner of the picture under the sea's line the clouds' trace and their resolve, each half the screen's side, are not drawn; and the sea of cloud's pass over the whole screen, whose every dot was thrown away by an eye under the clouds, is added only over their base, so every picture from the ground is rid of it. Little is saved looking down: 73 sums and 3.3 texture reads a dot of the screen (counted by the sky bench, `--sums`), and one whole-screen pass that shades nothing.
 3. **The village behind the eye.** Each of its merged meshes is left out while none of its 12 m squares is in the picture: looking down 343 thousand triangles fewer in the picture and as many in the drawing of depth before it.
 4. **The sun's farthest ring of shadow.** While every look ends on the ground within 22 m (`PictureEnds`, by the hills' heights) the fourth of the four squares, 25 to 50 m off, is not drawn (`ShadeRings`). Looking down with one's back to the sea 405 of 796 thousand triangles into the sun's squares are gone; looking down at the water nothing is, for the sea's floor drops away past where one can say.
+5. **The water and its bed work out less that comes to nothing.** The wash's lace is asked for over all the shallows and is nothing where hardly any foam lies: it stops as soon as that is known. The foam's fine net is read only where some foam is, the wash's fringe only where the water is thinner than a hand, the bed's rough ground, sea grass and coral heads only where they can be.
+
+Of what is left at `beach-down`, 7,400 sums a dot of the screen: the lace that does show some 430, the sun's soft shadow (16 looks, for the bed and again for the water) 1,180, the sun's nets on the bed 210. The rest is spread thin over some thirty small things. The old game's own count for this view is not known.
+
+## Under the forest (`forest-under`)
+
+60.3 ms and 40.0 in 0.0.13. Counted at the bench's own eye (`ashorelaid.dll forest-trees 1 "-3.1:206.9:1.65>28.06:168.4:-17.8"`, `bench.mjs draw 1 forest ... --count land|tree`). Its three dearest:
+
+| | before | now |
+|---|---|---|
+| the trees into the sun's four squares of shadow, thousand triangles | 1,544 | **275** |
+| the trees into the picture, and as many again into the drawing of depth before it | 1,137 twice | **775 twice** |
+| the ground and the trees' own dots, sums a dot | 2,291 and 506 | as before |
+
+Every tree within 80 m went whole into all four of the squares, and every tree within 120 m into the picture though it stood behind the eye. Now what throws the shade is handed over apart (`ShadeSquares`, 24 m squares of each kind, each with a box of its own), so a square of shadow gets only the trees that reach it: 126 small draws in place of at most 28 large ones. No dot is changed by it, and none was drawn: no Unity was here.
 
 ## Left
 
+- The drawing of depth before the picture, for the soft shade in corners, hands over every tree a second time: 775 thousand triangles under the forest. It goes if that shade goes.
+- The picture is copied whole before the water is drawn (`_CameraOpaqueTexture`) in every frame, also where no water is in it.

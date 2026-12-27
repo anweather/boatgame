@@ -58,7 +58,8 @@ until the made islands are turned on (D56)
     shader (pale water, white water on the reef).
   - **A cloud standing over land** (2026-11-15; `Sky.LandClouds`, and
     `Density` in `SkyCommon.hlsl`): by day a tower of cloud builds over each
-    of the four islands nearest the view, from mid-morning, gone after dusk,
+    of the four high or wide islands nearest the view (none over a small one
+    since 2026-12-25), from mid-morning, gone after dusk,
     the bigger the island the bigger the cloud. It stands still while the
     other clouds drift, and stands taller than they do: seen from 5 km, past
     the haze. (The islands go to the cloud shader by themselves: the clouds

@@ -93,6 +93,30 @@ public class HomeVillageAliveTests
     }
 
     [Test]
+    public void WhoSitsOnALogByTheFireSitsOnItFacingTheFire()
+    {
+        var fire = alive.plan.site.middle;
+        var logs = alive.plan.pieces.Where(p => p.kind == HomePieceKind.Seat).ToList();
+        var sat = new HashSet<string>();
+        for (float hour = 10f; hour < 21f; hour += 0.1f)
+        {
+            var here = new List<Vector2>();
+            foreach (var p in alive.life.people)
+            {
+                var n = alive.life.Now(p, At(hour));
+                var at = new Vector2(n.at.x, n.at.z);
+                if (!n.seen || n.walks || n.share < 1f || n.act.posture != Posture.Seat || (at - fire).magnitude > 4f) continue;
+                Assert.Less(logs.Min(l => l.Outside(at)), 0.01f, $"{p.index} at {hour:0.0}: on a log");
+                Assert.Less(Vector2.Angle(fire - at, HomeVillageSite.Compass(n.turn)), 45f, $"{p.index} at {hour:0.0}: facing the fire");
+                foreach (var o in here) Assert.Greater((o - at).magnitude, 0.6f, $"{p.index} at {hour:0.0}: beside another, not in them");
+                here.Add(at);
+                sat.Add(p.index.ToString());
+            }
+        }
+        Assert.GreaterOrEqual(sat.Count, 7);
+    }
+
+    [Test]
     public void NoTwoAtAPlaceDoTheSameAtTheSameMoment()
     {
         var same = new List<string>();

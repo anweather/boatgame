@@ -1,7 +1,8 @@
 // The sea as it lies under an eye on a cliff (SeaFromHigh.cs, compiled in by SEA_FROM_HIGH alone, with -sea-blue and the eye well over a deck): the waves FarWaves.cs picks,
 // each cut into groups of its own and its crests bent, so no crest runs from edge to edge and no two lie evenly apart; a second train across them; the wind's gusts lying
 // dark on the water in long patches; and all of it gone into the haze and the glitter by five kilometres. What the mesh carries of a wave is taken out of the slope as much
-// as it was laid in, so near the foot too the light falls on the broken sea.
+// as it was laid in, so near the foot too the light falls on the broken sea. The air under an eye hundreds of metres up is blue, for little of it lies before the water,
+// where at the line it is the pale of a hundred kilometres (455).
 #ifndef BOAT_SEA_FROM_HIGH_INCLUDED
 #define BOAT_SEA_FROM_HIGH_INCLUDED
 
@@ -9,7 +10,9 @@
 float4 _SeaFromHigh;
 static const float HighLong = 50.0, HighBentWide = 1.7, HighBent = 1.7, HighGroupAlong = 1.3, HighGroupAcross = 1.7, HighLeast = 0.0, HighMost = 1.7;
 static const float HighGoneFrom = 900.0, HighGoneBy = 4500.0, HighChop = 0.15, HighChopNear = 0.35, HighChopFrom = 40.0, HighChopWhole = 300.0, HighGustDark = 0.14, HighVeins = 0.35,
-    HighSwellShown = 0.4, HighLanesFrom = 1500.0, HighLanesWhole = 6000.0, HighLanesDark = 2.0, HighNearSky = 0.16, HighFarDark = 0.22, HighLineKept = 0.6, HighLineWarm = 0.55, HighLineFalls = 14.0;
+    HighSwellShown = 0.4, HighLanesFrom = 1500.0, HighLanesWhole = 6000.0, HighLanesDark = 2.0, HighNearSky = 0.16, HighFarDark = 0.22, HighLineKept = 0.6, HighLineWarm = 0.55, HighLineFalls = 14.0,
+    HighAirFrom = 100.0, HighAirWhole = 900.0, HighAirLine = 0.02, HighAirDown = 0.3, HighAirLowSun = 0.35;
+static const half3 HighAirBlue = half3(0.16, 0.36, 0.62);
 
 float HighSeen(float away)
 {
@@ -22,7 +25,7 @@ float2 HighWaves(float2 rest, float2 dx, float2 dy, float3 look, float lowered, 
     swelling = 0.0;
     float2 slope = 0.0;
     int count = (int)_SeaFarWaves.x;
-    float spacing = SeaSpacing(rest), seen = HighSeen(away);
+    float spacing = SeaSpacing(rest), seen = lerp(1.0, HighSeen(away), share);
     float2 at = rest + _SeaOrigin.xy, dxk = float2(dx.x, dy.x), dyk = float2(dx.y, dy.y);
     for (int j = 0; j < count; j++)
     {
@@ -31,6 +34,7 @@ float2 HighWaves(float2 rest, float2 dx, float2 dy, float3 look, float lowered, 
         float resolved = saturate((B.y * rsqrt(max(dot(along, along), 1e-6)) - _SeaFarPixels.x) * _SeaFarPixels.y) * seen;
         float carried = B.z > 1.5 ? 0.0 : saturate((B.y / spacing - 2.0) * 0.5);
         if (max(resolved, carried) <= 0.0) continue;
+        float taken = lerp(min(carried, resolved), carried, share);
         float a = A.w * (B.z < 0.5 ? lowered : B.z < 1.5 ? look.z : 1.0) * (B.z > 1.5 ? share : 1.0);
         float f = A.z * dot(A.xy, rest) - B.x;
         float bend = GustNoise(at / (HighBentWide * B.y) + j * 7.77 + 3.3) - 0.5;
@@ -45,9 +49,10 @@ float2 HighWaves(float2 rest, float2 dx, float2 dy, float3 look, float lowered, 
         }
         group = lerp(1.0, group, share);
         float ak = a * A.z;
-        slope += A.xy * (ak * (resolved * group * cBent - carried * c));
-        crest += a * (resolved * group * sBent - carried * s);
-        drawnSlopes += 0.5 * ak * ak * saturate(resolved * group * group - carried);
+        slope += A.xy * (ak * (resolved * group * cBent - taken * c));
+        crest += a * (resolved * group * sBent - taken * s);
+        float left = saturate(resolved * group * group - carried);
+        drawnSlopes += 0.5 * ak * ak * left * lerp(left, 1.0, share);
         if (B.y >= HighLong) swelling += A.xy * (ak * group * cBent * resolved);
     }
     crest *= look.x;
@@ -78,6 +83,14 @@ half3 HighByLowSun(half3 color, half3 sky, half3 atTheLine, float turned, float 
 {
     color = lerp(color, atTheLine * HighLineKept, HighLineWarm * shown * behind * (1.0 - _Night.x) * exp2(-HighLineFalls * up));
     return lerp(color, sky, HighNearSky * shown * max(turned, 0.0)) * (1.0 + HighFarDark * shown * min(turned, 0.0));
+}
+
+half3 HighAired(half3 color, float3 trueWS, float down, float shut, float sunUp)
+{
+    float3 toward = trueWS - _WorldSpaceCameraPos;
+    float clear = (1.0 - shut) * (1.0 - saturate(_FogLook.x)) * lerp(HighAirLowSun, 1.0, smoothstep(0.1, 0.6, sunUp));
+    float blue = clear * smoothstep(HighAirFrom, HighAirWhole, EyeOver(_SeaLevel)) * sqrt(smoothstep(HighAirLine, HighAirDown, down));
+    return lerp(HazeBehind(toward) * lerp(half3(1.0, 1.0, 1.0), HighAirBlue, blue), color, AirSeen(length(toward)));
 }
 #endif
 

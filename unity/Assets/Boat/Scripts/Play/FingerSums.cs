@@ -31,9 +31,13 @@ public static class FingerSums
         public Vector3 centre;
     }
 
+    public static float Adds(Hand h, Shut s) => Mathf.Max(0f, Vector3.Dot(s.centre, h.fingers));
+
     public static Vector3 Tip(Vector3 middle, Vector3 last) => last + (last - middle) * 0.85f;
 
     public static Quaternion Turned(Hand h, Vector3 fingers, Vector3 palm) => Quaternion.LookRotation(fingers, palm) * Quaternion.Inverse(Quaternion.LookRotation(h.fingers, h.palm));
+
+    public static Quaternion Straight(Hand h, int finger, int joint) => finger == 0 ? Quaternion.identity : Quaternion.FromToRotation(h.at[finger, joint + 1] - h.at[finger, joint], h.fingers + (h.at[finger, 0] - h.at[2, 0]).normalized * 0.12f);
 
     public static Quaternion OnBar(Hand h, Vector3 forearm, Vector3 bar, Vector3 palmToward)
     {

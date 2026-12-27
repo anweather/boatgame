@@ -1,4 +1,4 @@
-// An island's palms drawn many at a time (F49, D53), the half the core holds: the stand's shader, how near its palms shade the ground and cast shadows, its levels and parts, and which side of each level's line a square of palms lies; drawing them is PalmStand.cs.
+// An island's palms drawn many at a time (F49, D53), the half the core holds: the stand's shader, how near its palms shade the ground and cast shadows, its levels and parts, and which side of each level's line a square of palms lies (the last line is each palm's own, TreeLevels.PalmFar, so no ring of them changes together); drawing them is PalmStand.cs.
 public sealed partial class PalmStand
 {
     public const string ShaderName = "Boat/Palm Stand";
@@ -26,7 +26,7 @@ public sealed partial class PalmStand
         int side = 0;
         for (int k = 0; k < Lines.Length; k++)
         {
-            if (farthest < Lines[k]) continue;
+            if (farthest < (k == Lines.Length - 1 ? TreeLevels.PalmFar(1f) : Lines[k])) continue;
             if (nearest <= Lines[k]) return -1;
             side |= 1 << k;
         }

@@ -111,7 +111,8 @@ public sealed class CitySums
         paving.MarketFloor(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep, ground);
         Took(Market);
         Begin();
-        paving.DoorPaths(plan, blocks.Doors(), ground);
+        paving.DoorPaths(plan, blocks.Doors(undressed: true), ground);
+        paving.DoorPaths(plan, blocks, ground);
         Took(DoorPaths);
         Begin();
         if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) Pave();
@@ -135,9 +136,10 @@ public sealed class CitySums
         Took(Farmsteads);
         Begin();
         stairs = CityStairs.Lay(plan, blocks, ground);
+        blocks.DressPieces();
         Took(Stairs);
         Begin();
-        houses = CityHouses.TilesOf(blocks);
+        houses = CityHouses.TilesOf(blocks, KitBuildings.Grained(CityThemes.KitOf(plan.theme).id));
         Took(Tiles);
         Begin();
         signs = CityHouses.SignSpots(plan, ground);

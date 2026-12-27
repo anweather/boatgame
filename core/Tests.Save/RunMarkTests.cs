@@ -38,6 +38,26 @@ public class RunMarkTests
     }
 
     [Test]
+    public void ASecondCopyIsKnownFromOneThatIsOnlyJustClosing()
+    {
+        var store = new MemorySaveStore();
+        bool open = true;
+        bool Runs(int id, string mark) => open && id == 12 && mark == First;
+        Assert.IsNull(RunMark.Another(store, Second, Runs));
+        RunMark.Begin(store, First);
+        Assert.IsNull(RunMark.Another(store, First, Runs), "itself");
+        string other = RunMark.Another(store, Second, Runs);
+        Assert.AreEqual(First, other);
+        RunMark.Begin(store, Second);
+        Assert.IsTrue(RunMark.StillThere(other, Runs), "twenty seconds later both are open");
+        open = false;
+        Assert.IsFalse(RunMark.StillThere(other, Runs), "the one before had only started this one");
+        Assert.IsNull(RunMark.Another(store, First, Runs), "a mark left by one that crashed is no second copy");
+        store.Put(RunMark.Name, "");
+        Assert.IsNull(RunMark.Another(store, First, Runs));
+    }
+
+    [Test]
     public void TheLineSaysWhereItGoesOnFrom()
     {
         Assert.AreEqual("Boat stopped by itself last time. It goes on from 14:32.", RunMark.Says(new DateTime(2026, 12, 24, 14, 32, 5), Now));

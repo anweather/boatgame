@@ -46,8 +46,7 @@ public static class FireOption
         if (shared == null) return shared;
         if (dressed.TryGetValue((shared, sheet), out var m) && m != null) return m;
         m = new Material(shared) { hideFlags = HideFlags.DontSave, name = shared.name + " " + sheet, renderQueue = shared.renderQueue };
-        m.SetTexture(SheetId, Resources.Load<Texture2D>("Fire/Fire " + Baked(sheet)));
-        m.SetTexture(MotionId, Resources.Load<Texture2D>("Fire/Fire " + Baked(sheet) + " motion"));
+        Pictured(m, sheet);
         m.SetFloat(FpsId, 64f / LoopSeconds(sheet) * PlaysFaster);
         m.SetFloat(CoverId, BigCover);
         var (hot, cools, soot) = Colours(sheet);
@@ -63,6 +62,19 @@ public static class FireOption
         }
         if (sheet == "meadow" || sheet == "blaze") m.SetFloat(FogThroughId, MeadowFogThrough);
         dressed[(shared, sheet)] = m;
+        return m;
+    }
+
+    static void Pictured(Material m, string sheet)
+    {
+        m.SetTexture(SheetId, Resources.Load<Texture2D>("Fire/Fire " + Baked(sheet)));
+        m.SetTexture(MotionId, Resources.Load<Texture2D>("Fire/Fire " + Baked(sheet) + " motion"));
+    }
+
+    public static Material CopyOf(Material shared, string sheet)
+    {
+        var m = new Material(For(shared, sheet));
+        Pictured(m, sheet);
         return m;
     }
 

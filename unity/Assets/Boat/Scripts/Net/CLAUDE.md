@@ -106,6 +106,9 @@ GameObjects, one player hosting.
   on one boat fades out at 40 m (`DeckVoice.Between`, from the two `NetSailor`s' boat and place). The settings for
   the curve are those numbers, `Steep` and `LoudDb`; `tools/measure/sound/sound.mjs voice`
   prints what they give (`../Sound/CLAUDE.md`).
+- **The microphone:** `NetSession.Mic` and `ToggleMute` (`IPlayTogether`), muted before the session too; `../Menu/MicShell` is its sign.
+- **What a player wears** (colour, face) is `IShared.Look`, given by the host by who they are (`../BoatPlan/CrewLooks`, kept with the host's settings), never the client number.
+- **`Shared.TellPlace`:** what a place is like, to a host who is not there: `../City/Game/CLAUDE.md`, "Whoever is there looks".
 - `VoiceMeter` (its own file): on each voice's tap: who, speaking, the
   horn, the level arriving (before `LoudDb`), for `make/net.mjs online`.
 - The project is linked to Unity Cloud, with Relay and Vivox on.
@@ -266,10 +269,12 @@ stops only this clone's build, by its path, never another clone's.
   joiner's files `client2.txt`, `client2.log`, `client2film` (`--three` works with any mode: a second joiner with
   the joiner's flags, compared with the host as the first is). The first joiner strikes the dock's bell (a raft comes
   to the berth); the second strikes it while the berth is taken (flat), then boards that raft and casts it off; the
-  host sails it off; the first strikes again and boards the second raft (`Net/Runs/NetDockTest`). Each machine logs every
+  host sails it off; the first strikes again and boards the second raft (`Net/Runs/NetDockTest`). Each step waits for what its player sees, not for an hour of
+  its copy's clock (a copy that started late once struck last and the host towed nothing); the run stays until the story is
+  over, and one not played whole fails (`reports.dockStory`). Each machine logs every
   own raft twice a second: where, tied, resting, kinematic, owner, and over the half second its path frame to frame,
   its largest step and how often it turned back (`reports.dock`: a flicker is 4 or more turns with a step over 5
-  cm), how often it heard the bell rung and flat, and films the dock (40 pictures 0.1 s apart from 26 s). A raft of
+  cm), how often it heard the bell rung and flat, and films the dock (40 pictures 0.1 s apart from when a raft lies at the berth). A raft of
   one's own asked for is laid clear of the dock and of every other boat (`OwnRaftPlan.ClearOfDock`,
   `ClearOfBoats`): before B246 one asked for on the dock was laid on a moored raft.
 - `ship` (400, B247, B329): the host lays the ship alongside her pier and boards her; each machine logs its posts (how

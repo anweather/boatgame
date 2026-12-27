@@ -89,7 +89,7 @@ public class FallingWaterTests
     [Test]
     public void TheRockIsWetWhereTheWaterFalls()
     {
-        string said = System.IO.File.ReadAllText(System.IO.Path.Combine(Shaders, "RockColumns.hlsl"));
+        string said = System.IO.File.ReadAllText(System.IO.Path.Combine(Shaders, "RockBesideFall.hlsl"));
         float[] Of(string name) => System.Text.RegularExpressions.Regex.Match(said, name + @" = (?:float\d?\()?([-0-9., ]+)").Groups[1].Value.Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
         Assert.That(Of("FallEdge"), Is.EqualTo(new[] { DoorFall.Edge.x, DoorFall.Edge.y, DoorFall.Edge.z }));
         Assert.That(Of("FallOut")[0], Is.EqualTo(DoorFall.Out.x).Within(1e-3f));

@@ -143,7 +143,64 @@ public class PictureSteppedTests
     public void AScreenOfThirtyASecondDoesNotMakeTheCardSlow() => Assert.That(new Player().Play(120f, 1f / 30f, 0.013f).Step, Is.EqualTo(0));
 
     [Test]
-    public void ACardThatDoesNotSayItsTimeIsLeftAlone() => Assert.That(new Player { Step = 1 }.Play(300f, 0.05f, 0f).Step, Is.EqualTo(1));
+    public void ACardThatDoesNotSayItsTimeIsLeftAloneWhileNobodyKnowsWhoIsSlow() => Assert.That(new Player { Step = 1 }.Play(300f, 0.05f, 0f, 0f).Step, Is.EqualTo(1));
+
+    [Test]
+    public void ACardThatDoesNotSayItsTimeIsJudgedByThePictureWhereTheProcessorOnlyWaited()
+    {
+        Assert.That(new Player { Step = 1 }.Play(20f, 0.05f, 0f, 0.008f).Step, Is.EqualTo(2), "20 pictures a second and the processor idle");
+        Assert.That(new Player { Step = 1 }.Play(300f, 0.05f, 0f, 0.04f).Step, Is.EqualTo(1), "it is the processor that is slow");
+        Assert.That(new Player { Step = 1 }.Play(300f, 0.0167f, 0f, 0.004f).Step, Is.EqualTo(1), "held to sixty a second is not slow");
+    }
+
+    [Test]
+    public void AStrongCardGivesUpItsPictureRungByRungAndItsCloudsLast()
+    {
+        var (gone, full) = Played(fixedPart: 0.012f, byPixel: 0.02f, seconds: 300f);
+        Assert.That(full, Is.False, "nothing was enough: the clouds went too");
+        Assert.That(gone, Is.EqualTo(new[] { "1", "2", "3", "4", "clouds" }));
+    }
+
+    [Test]
+    public void ACardThatOnlyASmallerPictureMendsKeepsItsClouds()
+    {
+        var (gone, full) = Played(fixedPart: 0.003f, byPixel: 0.016f, seconds: 1800f);
+        Assert.That(full, Is.True);
+        Assert.That(gone, Is.EqualTo(new[] { "1", "2" }));
+    }
+
+    static (string[] gone, bool full) Played(float fixedPart, float byPixel, float seconds)
+    {
+        var picture = new PictureStepped();
+        var clouds = new SlowPictures();
+        var gone = new List<string>();
+        int rung = 0;
+        bool full = true;
+        for (float clock = 0f; clock < seconds;)
+        {
+            float card = Card(rung, fixedPart, byPixel, 0.004f);
+            clock += card;
+            int now = picture.Took(card, card, 0.004f, rung, 0, PictureRungs.Last, full ? SlowPictures.CardSlow : PictureStepped.CardSlow);
+            if (now != rung) gone.Add(now.ToString());
+            rung = now;
+            if (!full || !PictureRungs.CloudsNext(rung, PictureRungs.Last)) clouds.Forget();
+            else if (clouds.Took(card, card))
+            {
+                full = false;
+                gone.Add("clouds");
+            }
+        }
+        return (gone.ToArray(), full);
+    }
+
+    [Test]
+    public void TheCloudsWaitForThePictureOnEveryCardWhosePictureCanGiveWay()
+    {
+        Assert.That(PictureStepped.TheCards(0.05f, 0.03f, 0.04f), Is.EqualTo(0.03f), "its own word");
+        Assert.That(PictureStepped.TheCards(0.05f, 0f, 0.008f), Is.EqualTo(0.05f), "silent, and the processor waited for it");
+        Assert.That(PictureStepped.TheCards(0.05f, 0f, 0.04f), Is.EqualTo(0f), "silent, and the processor was busy");
+        Assert.That(PictureStepped.TheCards(0.05f, 0f, 0f), Is.EqualTo(0f), "nothing told at all");
+    }
 
     [Test]
     public void OneLongHitchIsNotFifteenSeconds() => Assert.That(new Player().Play(1f, 20f, 19f).Step, Is.EqualTo(0));

@@ -3,7 +3,7 @@ using UnityEngine;
 // The city of lashed hulks' hulls and what goes with every one: her lines at nine stations, her strakes drawn between them, her deck and landing, gangplanks, lanterns and shores, and a hull afloat at her mooring.
 public static class HulkCityHulls
 {
-    public const string Worn = CityLooks.WornPlank, Tar = CityLooks.Tarred, Fresh = CityLooks.FreshPlank, Rope = CityLooks.Rope, Canvas = CityLooks.SailLook, Cloth = CityLooks.Cloth, Stone = CityLooks.Stone;
+    public const string Worn = CityLooks.WornPlank, Tar = CityLooks.HullTar, Fresh = CityLooks.FreshPlank, Rope = CityLooks.Rope, Canvas = CityLooks.OldSail, Cloth = CityLooks.Cloth, Stone = CityLooks.Stone;
     public const int Strakes = 5;
     public const float PlankThick = 0.08f, Bulwark = 0.9f, StreetAbove = 0.5f, WaterShare = 0.55f, LandingDeep = 0.6f, SternAt = 1.2f;
 

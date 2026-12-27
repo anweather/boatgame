@@ -33,6 +33,8 @@ public sealed class CityLook
     public AgedTint? FineTint { get; private set; }
     public WetStuff Stuff { get; private set; }
     public KitStuff Grain { get; private set; }
+    public string DrawnWith { get; private set; }
+    public bool KeptRound { get; private set; }
     Swatch? swatch;
 
     public CityLook(string city, string name, string biome, LookSource source, string entry, string paint, SubstanceKind kind = null, TintRatio? layer = null)
@@ -79,6 +81,18 @@ public sealed class CityLook
         return this;
     }
 
+    public CityLook With(string look)
+    {
+        DrawnWith = city + "." + look;
+        return this;
+    }
+
+    public CityLook RoundFromAfar()
+    {
+        KeptRound = true;
+        return this;
+    }
+
     public CityLook Fine(AgedTint tint)
     {
         FineTint = tint;
@@ -108,6 +122,7 @@ public static class CityLooks
     public const string GillSkin = "kit.gillskin", TuffCourses = "kit.tuffcourses", ScaleSkin = "kit.scaleskin", WovenWeed = "kit.wovenweed", WovenGreen = "kit.wovengreen", LaidRope = "kit.laidrope", ShelfBoards = "kit.shelfboards", WhiteBlocks = "kit.whiteblocks", Flagstones = "kit.flagstones", BirdRock = "kit.birdrock", CliffRock = "kit.cliffrock", WetRock = "kit.wetrock";
     public const string HomeStrands = "kit.homestrands", HomeBands = "kit.homebands", DriftBoards = "kit.driftboards", WreckPlank = "kit.wreckplank", DeadCoral = "kit.deadcoral", HomeFire = "kit.homefire", HomeSpring = "kit.homespring";
     public const string LaidLine = "kit.laidline", RaftLog = "kit.raftlog", RaftLogWet = "kit.raftlogwet", RaftPole = "kit.raftpole", RoofLeaf = "kit.roofleaf", RoofHem = "kit.roofhem", RoofThatch = "kit.roofthatch", RoofUnder = "kit.roofunder", SplitFish = "kit.splitfish", RaftMat = "kit.raftmat", RaftMatWorn = "kit.raftmatworn", ThrownClay = "kit.thrownclay", SackCloth = "kit.sackcloth", WrapRed = "kit.wrapred", WrapBlue = "kit.wrapblue", WaterCask = "kit.watercask", DeckWood = "kit.deckwood", DeckWoodTrod = "kit.deckwoodtrod";
+    public const string Knapped = "kit.knapped", KnappedDark = "kit.knappeddark", KnappedPale = "kit.knappedpale", ChalkBlocks = "kit.chalkblocks", SarsenFoot = "kit.sarsenfoot", CombedNew = "kit.combednew", Combed = "kit.combed", CombedOld = "kit.combedold", RidgeStraw = "kit.ridgestraw", LeadedPane = "kit.leadedpane", AgedOak = "kit.agedoak", RoughOak = "kit.roughoak";
     public const string QuayStone = "kit.quaystone", MarketBoards = "kit.marketboards";
     public const string CrownTop = "kit.crowntop", CrownUnder = "kit.crownunder", CutSpray = "kit.cutspray", CutGreen = "kit.cutgreen", CutShore = "kit.cutshore", CutPalms = "kit.cutpalms";
     public static readonly string[] CutSheets = { CutSpray, CutGreen, CutShore, CutPalms };
@@ -115,7 +130,7 @@ public static class CityLooks
     public const string OldChalk = "kit.oldchalk", GreyChalk = "kit.greychalk", ChalkCut = "kit.chalkcut", LipTurf = "kit.lipturf";
     public const string FlaxBlue = "kit.flaxblue", PanClay = "kit.panclay", PanSky = "kit.pansky", PanPale = "kit.panpale", PanMilk = "kit.panmilk";
     public const string CoinGold = "kit.coingold", CoinSilver = "kit.coinsilver", CoinBronze = "kit.coinbronze", FlaxLeaf = "kit.flaxleaf", ResinLump = "kit.resinlump", FishSkin = "kit.fishskin";
-    public static readonly string[] Shared = HollowLookPaint.Beside(new[] { Opening, HomeFire, HomeSpring, LaidLine, RaftLog, RaftLogWet, RaftPole, RoofLeaf, RoofHem, RoofThatch, RoofUnder, SplitFish, RaftMat, RaftMatWorn, ThrownClay, SackCloth, WrapRed, WrapBlue, WaterCask, DeckWood, DeckWoodTrod, CrownTop, CrownUnder, CutSpray, CutGreen, CutShore, CutPalms, QuayStone, MarketBoards, HomeStrands, HomeBands, DriftBoards, WreckPlank, DeadCoral, GillSkin, TuffCourses, ScaleSkin, WovenWeed, WovenGreen, LaidRope, ShelfBoards, WhiteBlocks, Flagstones, BirdRock, CliffRock, WetRock, LappedWhite, LappedRed, LappedOchre, LappedTar, LappedWorn, StoodRed, StoodTar, StoodWorn, StoodOld, StoodWhite, StoodOchre, LogWallFresh, LogWallOld, LogWallGrey, SlateRoof, DryStone, QuayBoards, LogEnds, StiltBoards, StiltBoardsPale, StiltLeaf, StiltPost, StiltLime, StiltLimeFresh, StiltMudWall, StiltPlait, HullSkinTar, HullSkinOldTar, HullSkinBrown, HullSkinBleached, DeckSkin, StreetSkin, CaskSkin, CaskSkinDark, RopeSkin, LampPanes, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, FreshWater, GreyLog, FarTurf, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh, Tidepool, HullTar, HullOldTar, HullBleached, HullBrown, HullWeed, OldRed, Gilding, OiledLamp, OldSail, TanSail, OldRope, TroddenPlank, Grass, Leafage, Hide, HideDark, HidePale, Dulse, PearlLit, OldScale, ScaleEdge, ScaleInner, GreatRope, RopeLay, DriedWeed, OldWeed, Bleached, DulseWeave, CliffStreak, CliffBare, CliffDeep, CliffTurf, CliffWorn, Yolk, LampFlame, OilPane, WetLog, SeaWeed, Barnacle, MarkRed, MarkBlack, WornMat, DeckMat, PalmLeaf, DryLeaf, LampGlass, BlackGlass, OldBone, Bronze, SaltWhite, Clay, ShipTar, ShipOak, ShipOakDark, ShipOakPale, ShipGrey, ShipGreyDark, ShipCream, BillOrange, ShipBeam, ShipBoard, ShipTrodden, ShipCanvas, ShipCanvasOld, SunMark, Moss, Herb, SaltLamp, FireGlass, GrownLamp, WarmPane, Copper, FireLight, Russet, ScalePearl, ScaleGrey, BarkCord, HoneyWax, EggShell, WhiteFeather, LavaSheen, LavaRust, AshStone, PumiceWarm, Travertine, BreadCrust, GlassBlue, GlassGreen, GlassAmber, GlassRuby, GlassClear, SpringWater, BoneIvory, BoneHoney, BoneGrey, BoneMoss, Ochre, OldOchre, BoneHide, DarkHide, PaleHide, GutPane, OilFlame, BoneTurf, KelpThatch, DarkKelp, Fur, FlaxBlue, PanClay, PanSky, PanPale, PanMilk, CoinGold, CoinSilver, CoinBronze, FlaxLeaf, ResinLump, FishSkin, StoodBlue, StoodGreen, BlueBoard, GreenBoard, RustBoard, GoldBoard, OldChalk, GreyChalk, ChalkCut, LipTurf });
+    public static readonly string[] Shared = HollowLookPaint.Beside(new[] { Opening, Knapped, KnappedDark, KnappedPale, ChalkBlocks, SarsenFoot, CombedNew, Combed, CombedOld, RidgeStraw, LeadedPane, AgedOak, RoughOak, HomeFire, HomeSpring, LaidLine, RaftLog, RaftLogWet, RaftPole, RoofLeaf, RoofHem, RoofThatch, RoofUnder, SplitFish, RaftMat, RaftMatWorn, ThrownClay, SackCloth, WrapRed, WrapBlue, WaterCask, DeckWood, DeckWoodTrod, CrownTop, CrownUnder, CutSpray, CutGreen, CutShore, CutPalms, QuayStone, MarketBoards, HomeStrands, HomeBands, DriftBoards, WreckPlank, DeadCoral, GillSkin, TuffCourses, ScaleSkin, WovenWeed, WovenGreen, LaidRope, ShelfBoards, WhiteBlocks, Flagstones, BirdRock, CliffRock, WetRock, LappedWhite, LappedRed, LappedOchre, LappedTar, LappedWorn, StoodRed, StoodTar, StoodWorn, StoodOld, StoodWhite, StoodOchre, LogWallFresh, LogWallOld, LogWallGrey, SlateRoof, DryStone, QuayBoards, LogEnds, StiltBoards, StiltBoardsPale, StiltLeaf, StiltPost, StiltLime, StiltLimeFresh, StiltMudWall, StiltPlait, HullSkinTar, HullSkinOldTar, HullSkinBrown, HullSkinBleached, DeckSkin, StreetSkin, CaskSkin, CaskSkinDark, RopeSkin, LampPanes, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, FreshWater, GreyLog, FarTurf, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh, Tidepool, HullTar, HullOldTar, HullBleached, HullBrown, HullWeed, OldRed, Gilding, OiledLamp, OldSail, TanSail, OldRope, TroddenPlank, Grass, Leafage, Hide, HideDark, HidePale, Dulse, PearlLit, OldScale, ScaleEdge, ScaleInner, GreatRope, RopeLay, DriedWeed, OldWeed, Bleached, DulseWeave, CliffStreak, CliffBare, CliffDeep, CliffTurf, CliffWorn, Yolk, LampFlame, OilPane, WetLog, SeaWeed, Barnacle, MarkRed, MarkBlack, WornMat, DeckMat, PalmLeaf, DryLeaf, LampGlass, BlackGlass, OldBone, Bronze, SaltWhite, Clay, ShipTar, ShipOak, ShipOakDark, ShipOakPale, ShipGrey, ShipGreyDark, ShipCream, BillOrange, ShipBeam, ShipBoard, ShipTrodden, ShipCanvas, ShipCanvasOld, SunMark, Moss, Herb, SaltLamp, FireGlass, GrownLamp, WarmPane, Copper, FireLight, Russet, ScalePearl, ScaleGrey, BarkCord, HoneyWax, EggShell, WhiteFeather, LavaSheen, LavaRust, AshStone, PumiceWarm, Travertine, BreadCrust, GlassBlue, GlassGreen, GlassAmber, GlassRuby, GlassClear, SpringWater, BoneIvory, BoneHoney, BoneGrey, BoneMoss, Ochre, OldOchre, BoneHide, DarkHide, PaleHide, GutPane, OilFlame, BoneTurf, KelpThatch, DarkKelp, Fur, FlaxBlue, PanClay, PanSky, PanPale, PanMilk, CoinGold, CoinSilver, CoinBronze, FlaxLeaf, ResinLump, FishSkin, StoodBlue, StoodGreen, BlueBoard, GreenBoard, RustBoard, GoldBoard, OldChalk, GreyChalk, ChalkCut, LipTurf });
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = HollowLookPaint.Beside(new Dictionary<string, (KitLook paint, TintRatio layer)>
     {
@@ -143,6 +158,18 @@ public static class CityLooks
         { Turf, (KitLook.Thatch, T(0.36, 0.4, 0.24)) },
         { Limewash, (KitLook.Stone, T(1.78, 1.74, 1.62)) },
         { OldLimewash, (KitLook.Stone, T(1.46, 1.42, 1.3)) },
+        { Knapped, (KitLook.Stone, T(1.16, 1.16, 1.2)) },
+        { KnappedDark, (KitLook.Stone, T(0.95, 0.96, 1.03)) },
+        { KnappedPale, (KitLook.Stone, T(1.37, 1.365, 1.37)) },
+        { ChalkBlocks, (KitLook.Stone, T(2.26, 2.3, 2.26)) },
+        { SarsenFoot, (KitLook.Stone, T(1.42, 1.405, 1.34)) },
+        { AgedOak, (KitLook.Stone, T(1.5, 1.3, 1.06)) },
+        { RoughOak, (KitLook.Stone, T(1.16, 0.89, 0.63)) },
+        { LeadedPane, (KitLook.Stone, T(0.71, 0.81, 0.91)) },
+        { CombedNew, (KitLook.Thatch, T(1.05, 1.03, 1.0)) },
+        { Combed, (KitLook.Thatch, T(0.865, 0.87, 1.0)) },
+        { CombedOld, (KitLook.Thatch, T(0.7, 0.735, 0.97)) },
+        { RidgeStraw, (KitLook.Thatch, T(0.81, 0.79, 0.89)) },
         { Cob, (KitLook.Stone, T(1.45, 1.28, 1.02)) },
         { OldThatch, (KitLook.Thatch, T(0.44, 0.41, 0.35)) },
         { Ember, (KitLook.Cloth, T(2.6, 1.1, 0.35)) },
@@ -164,8 +191,8 @@ public static class CityLooks
         { GreenBoard, (KitLook.FreshPlank, T(0.72, 1.06, 0.98)) },
         { RustBoard, (KitLook.FreshPlank, T(1.04, 0.52, 0.46)) },
         { GoldBoard, (KitLook.FreshPlank, T(1.4, 1.22, 0.7)) },
-        { StoodBlue, (KitLook.FreshPlank, T(0.62, 1.06, 1.56)) },
-        { StoodGreen, (KitLook.FreshPlank, T(0.72, 1.06, 0.98)) },
+        { StoodBlue, (KitLook.FreshPlank, T(0.365, 0.643, 0.955)) },
+        { StoodGreen, (KitLook.FreshPlank, T(0.43, 0.643, 0.577)) },
         { Stockfish, (KitLook.Stone, T(1.72, 1.45, 1.02)) },
         { CapSkin, (KitLook.Shell, T(0.61, 0.3, 0.235)) },
         { CapCrown, (KitLook.Shell, T(0.46, 0.205, 0.17)) },
@@ -234,10 +261,10 @@ public static class CityLooks
         { WovenGreen, (KitLook.Stone, T(0.83, 0.891, 0.716)) },
         { LaidRope, (KitLook.Stone, T(1.079, 0.958, 0.698)) },
         { ShelfBoards, (KitLook.Stone, T(0.783, 0.639, 0.496)) },
-        { WhiteBlocks, (KitLook.Stone, T(2.079, 2.08, 1.993)) },
+        { WhiteBlocks, (KitLook.Stone, T(1.678, 1.683, 1.642)) },
         { Flagstones, (KitLook.Stone, T(0.899, 0.871, 0.835)) },
         { BirdRock, (KitLook.Stone, T(1.3, 1.24, 1.14)) },
-        { CliffRock, (KitLook.Stone, T(1.3, 1.24, 1.14)) },
+        { CliffRock, (KitLook.Stone, T(1.325, 1.323, 1.326)) },
         { WetRock, (KitLook.Stone, T(0.78, 0.8, 0.8)) },
         { HomeStrands, (KitLook.Stone, T(1.782, 1.503, 0.86)) },
         { HomeBands, (KitLook.Stone, T(1.432, 1.216, 0.81)) },
@@ -422,6 +449,7 @@ public static class CityLooks
         L("chalk", "oak", "downs", Pl, "oak", "FreshPlank", Oak).Grained(GrainPaint.Timber),
         L("chalk", "ash", "downs", Pl, "ash", "Pole", Ash, T(0.9090909, 0.9545454, 1)).Grained(GrainPaint.Timber),
         L("chalk", "straw", "downs", Gr, "wheat", "Thatch", null, T(1.0810811, 1.0967742, 0.9444444)).Grained(GrainPaint.Straw),
+        L("chalk", "roofstraw", "downs", Md, "weathered wheat thatch", "Thatch", null, T(0.9324, 0.9435, 0.8111)).Grained(GrainPaint.Straw),
         L("chalk", "wool", "downs", Gd, "wool", "Cloth", Wool),
         L("chalk", "hedge", "downs", Gr, "meadow", "Thatch", null, T(0.54054054, 0.9354838, 0.6111111)),
         L("chalk", "greens", "downs", Gr, "green crop", "Thatch", null, T(0.4864865, 0.8709678, 0.55555554)),
@@ -485,6 +513,9 @@ public static class CityLooks
         L("stilt", "wax", "mangrove", Gd, "honey", "Resin", null, T(1.1153847, 1.4444444, 3.125)),
 
         L("cap", "capflesh", "fungus", Pl, "giant cap", "Earth", null, T(1.3333333, 1.4, 1.611111)).Wets(WetStuff.CapFlesh).Grained(GrainPaint.Fungus),
+        L("cap", "capskin", "fungus", Md, "giant cap skin", "Earth", null, T(0.733333, 0.55, 0.569444)).Wets(WetStuff.CapFlesh).Grained(GrainPaint.Fungus).With("capflesh").RoundFromAfar(),
+        L("cap", "youngskin", "fungus", Md, "young cap skin", "Earth", null, T(0.633333, 0.46, 0.472222)).Wets(WetStuff.CapFlesh).Grained(GrainPaint.Fungus).With("capflesh").RoundFromAfar(),
+        L("cap", "oldskin", "fungus", Md, "old cap skin", "Earth", null, T(0.816667, 0.65, 0.694444)).Wets(WetStuff.CapFlesh).Grained(GrainPaint.Fungus).With("capflesh").RoundFromAfar(),
         L("cap", "shelf", "fungus", Pl, "shelf fungus", "FreshPlank", null, T(1.26, 1.0714286, 0.84375005)).Wets(WetStuff.CapFlesh),
         L("cap", "puffball", "fungus", Pl, "puffball", "Cloth", null, T(0.9139785, 0.908046, 0.9054054)).Wets(WetStuff.CapFlesh),
         L("cap", "glowmoss", "fungus", Pl, "glow moss", "Mat", null, T(0.9333333, 1.72, 1.8484848)).Wets(WetStuff.Leaf),

@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class GullShore : AshoreHerd
 {
     readonly Vector2 seaward;
-    const float FlyFor = 13f, Drawn = 55f, Comes = 5f;
+    const float FlyFor = 13f, Drawn = 55f, Comes = 5f, Glides = 0.12f, BeatsFor = 0.65f;
 
     GullShore(AshoreGround g, int salt, int count, Vector2 home) : base(g, AshoreKind.Gull, salt, count)
     {
@@ -115,7 +115,7 @@ public sealed class GullShore : AshoreHerd
         }
         pose.facing = Turned(stands, Toward(going), Mathf.Max(S(1f, 3f, speed), 0f));
         float hour = now.HourAt(now.clock), night = Hours(hour, 19.8f, 5f, 0.3f);
-        pose.go = air > 0.5f ? Mathf.Clamp01(0.35f + 0.5f * S(0f, 1.5f, going.y) + 0.35f * Now_(k, 40, now.clock, 2.3f, 0.5f)) : speed > 0.08f ? Mathf.Clamp01(speed / 0.3f) : 0f;
+        pose.go = air > 0.5f ? Mathf.Lerp(Glides, 1f, Mathf.Max(Now_(k, 40, now.clock, 2.3f, BeatsFor), Mathf.Max(S(0f, 1.5f, going.y), S(0f, 0.4f, gone)))) : speed > 0.08f ? Mathf.Clamp01(speed / 0.3f) : 0f;
         pose.beat = (float)((now.clock * 15.5 + U(k, 32) * 60.0) % 6283.1853);
         pose.stride = (here.x + here.y) / AshoreShapes.StrideOf(kind, false);
         pose.rest = night * (1f - air);

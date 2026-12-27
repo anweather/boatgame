@@ -1,0 +1,6 @@
+at w:541,1.5,872
+wait 6
+head 190 -2
+film band190 24 1
+head 280 -2
+film band280 12 1

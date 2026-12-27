@@ -5,6 +5,7 @@
 #define UNITY_SPACE_TRANSFORMS_INCLUDED
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+#include "../../../../../../unity/Assets/Boat/Scripts/World/Shaders/LampHeld.hlsl"
 
 #define SAMPLE_TEXTURE2D_SHADOW(tex, smp, at) tex.SampleCmpLevelZero(smp, (at).xy, (at).z)
 #define UNITY_SETUP_INSTANCE_ID(input)
@@ -49,6 +50,9 @@ float4 _BenchRoomAt[BENCH_ROOMS];
 float4 _BenchRoomSize[BENCH_ROOMS];
 float _BenchRooms;
 float4 _BenchCounts;
+float4 _BenchPlayAt[8];
+float4 _BenchPlayOf[8];
+float4 _BenchPlayHow;
 float4 _BenchHaze;
 float4 _BenchHigh;
 float4 _BenchLow;
@@ -348,6 +352,21 @@ float3 BenchLampLight(float3 at, float3 n, float3 albedo)
     return sum * albedo;
 }
 
+float3 BenchPlayLight(BRDFData b, float3 at, float3 n, float3 toEye)
+{
+    float3 sum = 0.0;
+    for (int k = 0; k < (int)_BenchPlayHow.x; k++)
+    {
+        float3 to = _BenchPlayAt[k].xyz - at;
+        float d2 = max(dot(to, to), 6.1e-5), r2 = _BenchPlayAt[k].w * _BenchPlayAt[k].w, edge = saturate(1.0 - d2 * d2 / (r2 * r2));
+        float3 light = _BenchPlayOf[k].rgb * (edge * edge / d2);
+        if (_BenchPlayHow.y > 0.5) light *= LampHeldShare(light);
+        float3 way = to * rsqrt(d2);
+        sum += light * saturate(dot(n, way)) * (b.diffuse + b.specular * DirectBRDFSpecular(b, n, way, toEye));
+    }
+    return sum;
+}
+
 float BenchHash(float2 p)
 {
     return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
@@ -507,6 +526,7 @@ half4 UniversalFragmentPBR(InputData i, SurfaceData s)
     }
     if (IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) color += LightingPhysicallyBased(b, b, sun, i.normalWS, i.viewDirectionWS, 0.0, false);
     color += BenchLampLight(i.positionWS, i.normalWS, b.diffuse) * ao.directAmbientOcclusion;
+    color += BenchPlayLight(b, i.positionWS, i.normalWS, i.viewDirectionWS) * ao.directAmbientOcclusion;
     if (_BenchWater.z > 0.5) return half4(BenchThroughWater(color, length(i.positionWS - _WorldSpaceCameraPos), -i.viewDirectionWS) + BenchShafts(i.positionWS, i.positionCS.xy), s.alpha);
     return half4(BenchHazed(color, i.positionWS), s.alpha);
 }

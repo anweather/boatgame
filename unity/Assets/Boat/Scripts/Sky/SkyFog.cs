@@ -8,7 +8,7 @@ public partial class Sky
 
     public const float Told = 1.7308f, SunLowest = 0.05f, SkyDepthInFog = 3f, ShapeOfLook = 1.5f, CatchUp = 0.5f, WallLow = -4f, WallHigh = 80f, WallBright = 0.72f, WallHazed = 0.5f, GlowReach = 2.5f, GlowWide = 0.08f, GlowLeast = 3f;
     public const float ComingEvery = 1f;
-    const int WallWays = 32, WallWaysAFrame = 2;
+    const int WallWays = 32, WallWaysAFrame = 2, WallPoints = WallWays * FogWallLook.Between;
     static readonly float[] WallSteps = { 80f, 160f, 250f, 350f, 470f, 600f, 750f, 900f, 1050f, 1200f, 1500f, 1900f, 2400f, 3000f, 3700f, Fog.BankSeenFrom };
 
     public Fog.Amounts BankHere { get; private set; }
@@ -76,6 +76,7 @@ public partial class Sky
     Vector3[] wallPoints;
     Color[] wallColors;
     readonly float[] wallFar = new float[WallWays], wallThick = new float[WallWays], wallFarShown = new float[WallWays], wallThickShown = new float[WallWays];
+    readonly float[] wallHigh = new float[WallWays], wallRagged = new float[WallWays], wallSeen = new float[WallWays], wallReach = new float[WallWays];
     int wallNext;
     bool wallAny, fogComing;
     float nextComing;
@@ -182,15 +183,15 @@ public partial class Sky
         {
             wallMesh = new Mesh { name = "Fog wall", hideFlags = HideFlags.DontSave };
             wallMesh.MarkDynamic();
-            wallPoints = new Vector3[(WallWays + 1) * 2];
+            wallPoints = new Vector3[(WallPoints + 1) * 2];
             wallColors = new Color[wallPoints.Length];
             var uv = new Vector2[wallPoints.Length];
-            var tris = new int[WallWays * 6];
-            for (int k = 0; k <= WallWays; k++)
+            var tris = new int[WallPoints * 6];
+            for (int k = 0; k <= WallPoints; k++)
             {
-                uv[k * 2] = new Vector2((float)k / WallWays, 0f);
-                uv[k * 2 + 1] = new Vector2((float)k / WallWays, 1f);
-                if (k == WallWays) continue;
+                uv[k * 2] = new Vector2((float)k / WallPoints, 0f);
+                uv[k * 2 + 1] = new Vector2((float)k / WallPoints, 1f);
+                if (k == WallPoints) continue;
                 int b = k * 2, t = k * 6;
                 tris[t] = b; tris[t + 1] = b + 1; tris[t + 2] = b + 2;
                 tris[t + 3] = b + 2; tris[t + 4] = b + 1; tris[t + 5] = b + 3;
@@ -201,18 +202,23 @@ public partial class Sky
             wallMaterial = new Material(fogWall) { hideFlags = HideFlags.DontSave };
         }
         float level = SkyFaces.SeaLevel;
-        for (int i = 0; i <= WallWays; i++)
+        for (int k = 0; k < WallWays; k++)
         {
-            int k = i % WallWays;
-            float a = k * Mathf.PI * 2f / WallWays, r = Mathf.Max(wallFarShown[k], 30f), thick = wallThickShown[k];
-            var p = new Vector3(eye.x + Mathf.Sin(a) * r, level - WorldShapes.Now.Drop(r, 0f), eye.z + Mathf.Cos(a) * r);
+            float a = k * Mathf.PI * 2f / WallWays, r = wallReach[k] = Mathf.Max(wallFarShown[k], 30f), thick = wallThickShown[k];
             float tall = WallHigh * FogWallLook.Tall(r);
             float rolling = tall * (0.6f + 0.4f * Mathf.Clamp01(thick)) * (1f + 0.18f * Mathf.Sin(a * 3f + seed) + 0.1f * Mathf.Sin(a * 7f + seed * 0.37f));
-            float ragged = FogWallLook.Ragged(wallFarShown[k], eye.y - level, rolling);
-            float high = Mathf.Lerp(tall, rolling, ragged);
+            float ragged = wallRagged[k] = FogWallLook.Ragged(wallFarShown[k], eye.y - level, rolling);
+            wallHigh[k] = Mathf.Lerp(tall, rolling, ragged);
+            wallSeen[k] = SideFaded(wallThickShown, wallFarShown, k) * (1f - FogLook);
+        }
+        for (int i = 0; i <= WallPoints; i++)
+        {
+            int k = i % WallPoints;
+            float a = k * Mathf.PI * 2f / WallPoints, r = FogWallLook.Round(wallReach, k), high = FogWallLook.Round(wallHigh, k);
+            var p = new Vector3(eye.x + Mathf.Sin(a) * r, level - WorldShapes.Now.Drop(r, 0f), eye.z + Mathf.Cos(a) * r);
             wallPoints[i * 2] = p + Vector3.up * WallLow;
             wallPoints[i * 2 + 1] = p + Vector3.up * high;
-            var c = new Color(ragged, 1f, 1f, SideFaded(wallThickShown, wallFarShown, k) * (1f - FogLook));
+            var c = new Color(FogWallLook.Round(wallRagged, k), FogWallLook.FootSoft(eye.y - level, high), 1f, FogWallLook.Round(wallSeen, k) * FogWallLook.FromAloft(eye.y - level, high));
             wallColors[i * 2] = c;
             wallColors[i * 2 + 1] = c;
         }

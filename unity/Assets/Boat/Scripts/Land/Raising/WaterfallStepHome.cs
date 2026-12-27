@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Home's waterfall made again in Unity (#1709, -home-fall; its shape HomeFallShape.cs): the wall of wet rock, the water and its spray, each a mesh made once and moved by its shader on the world's clock, thinner when it has not rained there; past HomeWallTo the wall's plainer shape, past HomeWaterTo no streams, and where the island itself gives way to its far shape the falling thread alone. Its looks are asked for (Resources/HomeFall) only when the switch is on.
+// Home's waterfall made again in Unity (#1709, -home-fall; its shape HomeFallShape.cs): the wall of wet rock, the water and its spray, each a mesh made once and moved by its shader on the world's clock, thinner when it has not rained there in the last minutes, by the clock and the weather alone (FlowPast), so two friends see the same water; past HomeWallTo the wall's plainer shape, past HomeWaterTo no streams, and where the island itself gives way to its far shape the falling thread alone. Its looks are asked for (Resources/HomeFall) only when the switch is on.
 public sealed partial class WaterfallStep
 {
     public sealed partial class Made
@@ -8,12 +8,15 @@ public sealed partial class WaterfallStep
         internal Mesh wall, wallFar, green, steps, bed;
     }
 
-    public const float HomeWallTo = 260f, HomeStepsTo = 160f, HomeBedTo = 170f, HomeWaterTo = 1400f, HomeSprayTo = 1800f, HomeThreadTo = 6500f, FlowASecond = 1f / 240f;
+    public const float HomeWallTo = 260f, HomeStepsTo = 160f, HomeBedTo = 170f, HomeWaterTo = 1400f, HomeSprayTo = 1800f, HomeThreadTo = 6500f;
 
     static readonly int FlowId = Shader.PropertyToID("_FallFlow");
 
     Material homeFalls, homeWater, homeSpray, homeRock, homeBed;
     float flow = -1f;
+    FlowPast past;
+    WeatherThen then;
+    System.Threading.Tasks.Task<float> asked;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void AsTheDetailAllows() => HomeFall.On = HomeFall.Chosen(HomeFall.On, Settings.DetailAsked(CommandLine.Given).detail);
@@ -83,15 +86,24 @@ public sealed partial class WaterfallStep
         return false;
     }
 
+    static float Asked(WeatherCells.Local air) => HomeFallShape.Flow(air.humidity, air.Rain);
+
     void Flows(Vector3 foot)
     {
-        float asked = 1f;
         if (SkyInScene.Handed is { Here: true } sky)
         {
-            var weather = sky.WeatherAt(World.Of(new Vector2(foot.x, foot.z)));
-            asked = HomeFallShape.Flow(weather.humidity, weather.Rain);
+            var place = World.Of(new Vector2(foot.x, foot.z));
+            double now = GameClock.World;
+            if (sky.InScene.Held) flow = Asked(sky.WeatherAt(place));
+            else if (asked is null || asked.IsCompleted)
+            {
+                if (asked is { IsCompletedSuccessfully: true }) flow = asked.Result;
+                if (then == null || !then.Holds(sky.Seed, Pace.Settings, sky.HourShift)) (then, past) = (new WeatherThen(sky.Seed, Pace.Settings, sky.HourShift), new FlowPast());
+                asked = LowWork.Run(() => past.At(now, t => Asked(then.At(place, t))));
+            }
+            if (flow < 0f) flow = Asked(sky.WeatherAt(place));
         }
-        flow = flow < 0f ? asked : Mathf.MoveTowards(flow, asked, GameClock.Step * FlowASecond);
+        else flow = 1f;
         homeFalls.SetFloat(FlowId, flow);
         homeSpray.SetFloat(FlowId, flow);
         homeRock.SetFloat(FlowId, flow);

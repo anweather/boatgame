@@ -26,7 +26,7 @@ public static class LavaFlows
     public const float DipEast = 0.014f, DipNorth = 0.047f, ArchEast = -310f;
 
     static readonly float[] tops = { -4f, 50f, 73f, 90f, 131f, 146f, 167f, 185f, 217f, 234f, 268f, 288f, 330f, 400f };
-    static readonly float[] standing = { 0.8f, 0.88f, 0.48f, 0.42f, 0.62f, 0.1f, 0.46f, 0.15f, 0.55f, 0.12f, 0.52f, 0.3f, 0.5f, 0.5f };
+    static readonly float[] standing = { 0.8f, 0.88f, 0.72f, 0.64f, 0.66f, 0.1f, 0.46f, 0.15f, 0.55f, 0.12f, 0.52f, 0.3f, 0.5f, 0.5f };
     static readonly float[] soils = { 0f, 1.6f, 2.2f, 1.2f, 2.6f, 1.4f, 1.9f, 1.1f, 2.4f, 1.3f, 2.5f, 1.2f, 2f, 2f };
 
     public static int Count => tops.Length;

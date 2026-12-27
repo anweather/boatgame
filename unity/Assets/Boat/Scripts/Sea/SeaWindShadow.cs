@@ -6,7 +6,7 @@ public partial class Sea
     [System.NonSerialized] public bool windShadowOn = WindShadow.Switched;
     [System.NonSerialized] public WindRound windRound;
     readonly WindShadow windShadow = new();
-    float shadowedShare = 1f;
+    float shadowedShare = 1f, shareShown = 1f;
 
     static readonly int LeeId = Shader.PropertyToID("_SeaWindLee"), LeeWayId = Shader.PropertyToID("_SeaWindLeeWay"), LeeHillsId = Shader.PropertyToID("_SeaWindLeeHills");
     readonly Vector4[] leeShown = new Vector4[WindShadow.MostShown * WindShadow.NumbersPerHill];
@@ -25,9 +25,11 @@ public partial class Sea
         waves.windShadow = Shadowed ? windShadow : null;
     }
 
+    SeaWeather Drawn => shownKnown ? shown : weather;
+
     void BlowWindShadow(double now)
     {
-        if (Shadowed) windShadow.Blow(weather.windToward, weather.windStrength, shadowedShare, now);
+        if (Shadowed) windShadow.Blow(Drawn.windToward, Drawn.windStrength, shareShown, now);
     }
 
     Vector3 ShadowedWind(Vector3 at)

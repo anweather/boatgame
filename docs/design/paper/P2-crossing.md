@@ -121,6 +121,10 @@ it?
 **Players:** a crew in one canoe (one player, or two deciding together) and a chart holder. About 15 minutes to cut the
 pieces out, 5 to learn, 20 to play.
 
+**Or in a call, with nothing printed:** the same pieces lie on a table in the browser (`tools/paper-table/`, the page
+`sun-board.html` on the branch `pages/a-paper-table`). The crew share their side; the chart holder opens the true chart on
+their own screen and doesn't share it.
+
 **You need:** `print/P2-sun-board.html`, opened in a browser and printed at 100% on A4 or US Letter. Its four sheets are
 the pieces, the true chart with the day's numbers and the cloud cards, the crew's chart, and the score sheet. Also
 scissors, a pencil, a pin, some thick card to push it into, and a book stood up as the chart holder's screen.

@@ -1,28 +1,11 @@
-// The sun as it sinks and the air round it (its numbers are SkyCommon's): the flattened disc, its rim and bloom, the green flash, the sea's cut, the sky's colour held, deepened and tinted.
+// The sun as it sinks and the air round it (its numbers are SkyCommon's): the green flash, the sea's cut, the sky's colour held, deepened and tinted.
 #ifndef BOAT_SUN_SINKING
 #define BOAT_SUN_SINKING
 
 static const float SunLowFrom = 0.1, SunLowEdge = 0.99962, SunLowBright = 6.0;
 static const float3 LowSunWarmth = float3(1.0, 0.62, 0.36);
 static const float LowSunRadius = 0.0272, LowSunSquashedMost = 1.33, LowSunRoundFrom = 0.1045;
-static const float LowSunCore = 1.3, LowSunBloom = 0.45, LowSunBloomFalls = 3.0, LowSunUnderDims = 0.3;
-static const float3 LowSunHot = float3(1.0, 0.86, 0.56), LowSunRim = float3(1.0, 0.42, 0.12);
-
-float3 SinkingSun(float3 d, float3 sun, float3 glare, float3 glareUnheld)
-{
-    float3 right = normalize(cross(float3(0.0, 1.0, 0.0), sun) + float3(1e-5, 0.0, 0.0));
-    float3 upward = cross(sun, right);
-    float squash = lerp(LowSunSquashedMost, 1.0, saturate(sun.y / LowSunRoundFrom));
-    float2 off = float2(dot(d, right) / squash, dot(d, upward)) / LowSunRadius;
-    float r = length(off);
-    float body = 1.0 - smoothstep(0.72, 1.1, r);
-    float bloom = exp(-max(r - 0.85, 0.0) * LowSunBloomFalls) * (1.0 - body);
-    float under = saturate(-off.y);
-    float3 tint = lerp(LowSunHot, LowSunRim, saturate(smoothstep(0.2, 1.05, r) + under * 0.35));
-    float bright = max(dot(glareUnheld, float3(0.2126, 0.7152, 0.0722)), 1e-5);
-    float3 disc = tint * bright * LowSunCore * (1.0 - LowSunUnderDims * under);
-    return lerp(glare, disc, body) + tint * bright * LowSunBloom * bloom;
-}
+static const float LowSunCore = 1.3;
 
 float4 _GreenFlash;
 static const float3 FlashGreen = float3(0.3, 0.85, 0.45);
@@ -65,6 +48,11 @@ float3 GreenFlashed(float3 d, float3 sun, float3 col, float3 unheld)
     float spot = (exp(-2.0 * lensSq) + FlashHaloShare * exp(-2.0 * lensSq / (FlashHaloWide * FlashHaloWide))) * step(topOver, 0.0);
     float3 lit = FlashGreen * (min(dot(seen, Lum) * SpotLift, bright * FlashKept) / dot(FlashGreen, Lum));
     return lerp(seen, lit, saturate(spot * flash * clear));
+}
+
+float OverTheSeasLine(float3 d)
+{
+    return asin(clamp(d.y, -1.0, 1.0)) + SeaDip();
 }
 
 float SeaCutsTheSun(float3 d)

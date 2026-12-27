@@ -4,7 +4,9 @@ public partial class Sailor
 {
     void SwimStep(Vector2 move, float dt, float water, float depth, Vector3 flow, Vector3 steady, Vector3 step)
     {
+        var was = own.at;
         OwnSwim.Drifts(Numbers, own, flow, steady, dt);
+        CarriedBy = dt > 1e-5f ? CurrentFelt.Eased(CarriedBy, (own.at - was) / dt, true, dt) : CarriedBy;
         var skull = at + Vector3.up * standHeight;
         int near = Physics.OverlapSphereNonAlloc(skull, OwnSwim.HullClear, overlaps, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < near; i++)
@@ -19,6 +21,8 @@ public partial class Sailor
         }
         OwnSwim.Settles(Numbers, own, step, pitch, move.y, dt);
     }
+
+    public Vector3 CarriedBy { get; private set; }
 
     readonly Vector3[] feetSwimming = new Vector3[2];
 

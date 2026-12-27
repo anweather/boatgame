@@ -38,6 +38,8 @@ public class CharmGlow : MonoBehaviour
         Sounds.Ready(Swell);
         Sounds.Ready(Chime);
         Sounds.Ready(Fizz);
+        Sounds.Ready(CharmRest.Dead);
+        if (kind == "wave") Sounds.Ready(CharmRest.Calls);
         return made;
     }
 

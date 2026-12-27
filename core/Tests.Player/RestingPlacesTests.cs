@@ -52,6 +52,7 @@ public class RestingPlacesTests
                     Assert.AreEqual(plan.villageLevel + VillageLayout.LogUp + VillageLayout.LogThick * 0.5f, p.at.y, 1e-4f, "on the log's top");
                     for (int k = 0; k < p.takes; k++)
                         Assert.That(Flat(p.Spot(k) - middle), Is.GreaterThan(1.2f), "clear of the fire's stones");
+                    Assert.That(Vector3.Dot(p.Way, (middle - p.at).normalized), Is.GreaterThan(0.75f), "one sits facing the fire");
                 }
                 if (p.kind == RestingPlaces.Kind.Bench) Assert.That(Vector3.Dot(p.Way, middle - p.at), Is.GreaterThan(0f), "the bench faces the fire");
                 if (p.kind == RestingPlaces.Kind.DockEdge || p.kind == RestingPlaces.Kind.DockHead)

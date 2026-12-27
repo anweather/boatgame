@@ -76,9 +76,11 @@ public sealed class RaftRound
         return true;
     }
 
-    public static RaftRound From(IslandPlan plan, Vector2 raft, Vector2 stream, float level = 0f, System.Func<Vector2, bool> taken = null)
+    public static RaftRound From(IslandPlan plan, Vector2 raft, Vector2 stream, float level = 0f, System.Func<Vector2, bool> taken = null) =>
+        From(plan, ShoreOf(plan, level), raft, stream, level, taken);
+
+    public static RaftRound From(IslandPlan plan, Shore[] shore, Vector2 raft, Vector2 stream, float level = 0f, System.Func<Vector2, bool> taken = null)
     {
-        var shore = ShoreOf(plan, level);
         int from = 0;
         for (int k = 1; k < Bearings; k++)
             if (shore[k].way != Vector2.zero && (shore[k].edge - raft).sqrMagnitude < (shore[from].edge - raft).sqrMagnitude) from = k;

@@ -36,7 +36,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   (beds and cracks as a tree of cuts, each leaf a convex block), `WornRock`, `RockFalls`, `RockBreaking`, `RockSettling`, `RockSkin`
   (the drawn skin, scars flat, over any `IRockBody`), `RockColumns` (#1660: standing, fanned or rayed basalt columns in drums), `ConvexRock`, `RockClearance`, `RockNoise`; `docs/research/experiments/1661-cliffs-that-break/`.
 - **Broken cliffs** (#1660, behind `-broken-cliffs`, off; raised and drawn by `../Land/Raising/BrokenCliffsStep`): `BrokenCliffs` (from an island's drawn
-  grid, a set of walls and the kept rounds: the grid's `hole`, rock or air at any place, `Top`), `BrokenSkin` (the skin a chunk at a
+  grid, a set of walls and the kept rounds: the grid's `hole`, rock or air at any place, `Top`), `BrokenSkin` (with `BrokenSkinRim`, how it fills the squares left out to their very edge: `GroundWholeTests`, and `islands ground-whole` over any seeds, 451; the skin a chunk at a
   time at any grid, `FlatFaces` merging it), `CliffStones`, `WallPiece` and `WallSets` (`StreamingAssets/Cliffs/<rock>.walls`),
   `WallMaking` (makes a wall by the falling), `BrokenCliffsSwitch`. The height map never moves. **Gotchas:** the sums that decide rock or
   air use only + - x / and square roots, so every machine agrees; keep sines out of them. A change to them changes `KeptDigest` in
@@ -72,8 +72,14 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   `CliffStones` (an island's stones sunk till their middle stands between the corners that touch), `SkinBed` (the first top under a place).
   **Gotchas:** `BrokenCliffs.At` is the rock before anything fell: ask `Top`, `Hold(cell).Stands` or the skin. A way or site over a hollow is
   propped (`KeptRound.propped`); a tree over one lets go, and `CliffTrees.Now` says it stands lower or is `Gone`. One fineness asks the next, so
-  nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (seed 1
-  plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
+  nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. `NoHeap` is a mark, not a height: never blend it (`LaidBetween`).
+  Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (two headlands
+  and seed 1 plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
+- **Cliffs in layers** (#1660, `-cliffs-in-layers` beside `-broken-cliffs`, both on for everybody, D66; `CliffLayersSwitch.On`): `StoneLayers` (which layer a place lies in, which column, block or plate, how far its
+  front stands back) by a `LayerPage`, one a kind of rock; `BrokenCliffs` asks it in place of the walls made beforehand when handed a page (`Laid`, `Front`, `LayerSlope`; only ever cuts
+  back, never past the old ground). Which island has which page: `../MadeIslands/CliffsKept.PageOf`; no page keeps the blocks. **Gotchas:** `../Land/Shaders/RockLayers.hlsl`
+  counts by the same sums: change both. `LayerBreak.Buttresses` (sandstone) has its joints through every layer (`ButtressAt`, clefts and geos only across the face, `BrokenCliffs.IntoTheFace`; soft beds and narrow clefts left out of the broad rock and painted there): what is thinner than `ThinnestFin` beside a cleft goes with it, or it hangs. What decides whether a whole block stands must not change within the block, or its overhang breaks into a comb. A page with a `growth` (the geode) grows that on one ledge in five, not the island's own ground, and keeps its brow bare (`BrokenCliffs.OnTheBrow`, `RimTurf`). Proof `core/Tests.Landplan/StoneLayersTests`;
+  tool `core/Experiments/E1660Flows`; pages and pictures `docs/research/experiments/1660-every-cliff-in-flows/`.
 - **The way in to the city in the cave** (brief 314; in the game behind `-hollow-ways`, below): `Hollow/`, a cave as a net of passages worn into rock (`PassageNet`, `PassageRock`, `HollowWayIn`), a simple body in it (`PassageBody`); its page runs the same files.
   Keep them turnable (`docs/work/one-set-of-rules.md`). `../../../../../docs/design/studies/hollow-way-in/README.md`.
 - **The black river** (brief 333; in the game behind `-hollow-ways`, below): `Hollow/BlackRiver` lays a river into the way in's rock; `RiverRun` is its current, `RiverRaft` the raft on it, `RiverCrew` the hands, `RiverPilot` a crew that knows the way. **Gotchas:** a passage with `flow` is
@@ -94,6 +100,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   `core/Experiments/E1660Door`), `DoorCliffs` (the hole, the ground tucked under, tops, ledges, feet), `LooseStones`, `DoorRockHanded`, `DoorRockSwitch`. All its rock is one basalt in lava flows, `LavaFlows` (which flow a
   place lies in, how far up it, how far it has weathered back), their columns `RockColumns` (the arch's legs, each flow's bays, the mass's sheaves),
   painted by the same sums in `Land/Shaders/RockColumns.hlsl`: change both, and make `rock.bin` again. `LedgePlants.On(DoorRock)`: what grows on its steps.
+  What moves before it (`CliffBirds`, `BlownFalls`, drawn by `../Land/Raising/CliffAirStep`) and the bed the surf reads at its foot (`RockShoals`) are made from `rock.bin` as it is.
   **Gotcha:** `StandsAt` under the arch is the sea's bed; `TopAt` there without a height to ask from is the arch's top.
   **Gotcha:** an undercut wall lies far below its own column's ground, so a chunk's list looks at the lowest ground within the cut's reach.
 - **Falling water** (#1707): `FallingWater`, `FallPlace`, `FallingHanded`; `../../../../docs/islands-and-land.md`, "Falling water in strands".

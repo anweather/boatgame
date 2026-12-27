@@ -1,6 +1,7 @@
-// The ambient light's nine numbers a colour (spherical harmonics, order 2), from the sky's reflection probe (Sky.cs): its cube projected on the graphics card, read back later; the haze under the horizon taken at _Below of its light (the ground under a shaded wall is not as bright as the horizon), its own sum kept apart so the reader can give the whole its old strength.
+// The ambient light's nine numbers a colour (spherical harmonics, order 2), from the sky's reflection probe (Sky.cs): its cube projected on the graphics card, read back later; the haze under the horizon taken at _Below of its light (the ground under a shaded wall is not as bright as the horizon), its own sum kept apart so the reader can give the whole its old strength. And the mirrored sky going over from one picture of it to the next (GoOver, SkyMirrored.cs).
 #pragma use_dxc metal
 #pragma kernel Project
+#pragma kernel GoOver
 
 TextureCube<float4> _Sky;
 SamplerState sampler_LinearClamp;
@@ -89,4 +90,18 @@ void Project(uint i : SV_GroupIndex)
         GroupMemoryBarrierWithGroupSync();
     }
     if (i == 0) _Harmonics[9] = float4(partial[0], 0.0);
+}
+
+TextureCube<float4> _SkyBefore;
+TextureCube<float4> _SkyTaken;
+RWTexture2DArray<float4> _SkyShown;
+uint _ShownSide, _ShownLevel;
+float _ShownShare;
+
+[numthreads(8, 8, 6)]
+void GoOver(uint3 at : SV_DispatchThreadID)
+{
+    if (max(at.x, at.y) >= _ShownSide) return;
+    float3 d = normalize(FaceDirection(at.z, (float2(at.xy) + 0.5) / _ShownSide * 2.0 - 1.0));
+    _SkyShown[at] = lerp(_SkyBefore.SampleLevel(sampler_LinearClamp, d, _ShownLevel), _SkyTaken.SampleLevel(sampler_LinearClamp, d, _ShownLevel), _ShownShare);
 }

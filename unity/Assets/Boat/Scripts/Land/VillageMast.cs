@@ -54,7 +54,7 @@ public class VillageMast : MonoBehaviour
 
     public void CarryMine(Vector3 eyes, float yaw)
     {
-        if (mine) Carry(eyes, yaw);
+        if (mine) Carry(eyes, yaw, !Settings.ThirdPerson);
     }
 
     public void CarryFor(int who, Vector3 eyes, float yaw)
@@ -330,10 +330,10 @@ public class VillageMast : MonoBehaviour
         }
     }
 
-    void Carry(Vector3 eyes, float yaw)
+    void Carry(Vector3 eyes, float yaw, bool own = false)
     {
         var flat = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-        var at = eyes + Quaternion.Euler(0f, yaw, 0f) * LooseThings.PartCarried;
+        var at = eyes + Quaternion.Euler(0f, yaw, 0f) * (own ? CarriedInSight.MastAcross : LooseThings.PartCarried);
         transform.SetPositionAndRotation(at, Quaternion.LookRotation(Vector3.Cross(Vector3.up, flat), Vector3.up));
     }
 }

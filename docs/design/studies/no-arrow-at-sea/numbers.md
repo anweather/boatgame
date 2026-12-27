@@ -119,3 +119,17 @@ The ship by the sun and stars with nobody in the crow's nest (eyes 6.7 m up at t
 | 80 | damp | 86% / 1.9% / 1.1 | 89% / 1.5% / 1.1 |
 | 120 | common | 80% / 7.8% / 1.7 | 81% / 5.2% / 1.7 |
 | 120 | damp | 79% / 11.8% / 1.7 | 80% / 9.9% / 1.7 |
+
+## With a cloud over fewer islands (2026-12-25)
+
+The user wants no cloud over a small island. The same passages, by the sun and stars in common air, 150 a seed (`dotnet run -c Release --project core/Experiments/E1670 -- <folder> clouds`).
+
+| clouds stand over | every island, as the study counted | over 25 m high or 220 m round, until now | over 150 m high or 600 m round |
+|---|---|---|---|
+| islands with one, seeds 1 to 3 | 318 of 318, 323 of 323, 317 of 317 | 248 of 318, 252 of 323, 234 of 317 | 62 of 318, 78 of 323, 70 of 317 |
+| raft, 2 m, 14:00, common air: no island standing out and no cloud | 2% | 3% | 9% |
+| ship's wheel, 6.7 m, 14:00, common air: no island standing out and no cloud | 2% | 2% | 7% |
+| Raft, 80 km: longest with nothing to try, play min (nine in ten / most / over 10) | 0.6 / 10 / 0.0% | 0.6 / 10 / 0.0% | 0.8 / 31 / 3.3% |
+| Ship, 80 km: longest with nothing to try, play min (nine in ten / most / over 10) | 0.0 / 4 / 0.0% | 0.0 / 4 / 0.0% | 0.0 / 10 / 0.0% |
+| Raft, 120 km: longest with nothing to try, play min (nine in ten / most / over 10) | 1.8 / 22 / 2.2% | 1.8 / 39 / 3.6% | 19.8 / 63 / 17.8% |
+| Ship, 120 km: longest with nothing to try, play min (nine in ten / most / over 10) | 1.7 / 9 / 0.0% | 1.7 / 11 / 0.4% | 4.3 / 23 / 2.0% |

@@ -48,6 +48,12 @@ public class NetSailor : NetworkBehaviour, IMate
     public float ReachShownAt { get; private set; } = float.NegativeInfinity;
     bool touchSeen;
 
+    readonly NetworkVariable<int> wears = new(-1);
+    const string LooksKept = "crew.looks";
+    int shownAs = -1;
+
+    public int Look => wears.Value >= 0 ? wears.Value : (int)OwnerClientId;
+
     public int LastingNumber => lasting.Value;
 
     public string SignInId => signIn.Value.ToString();
@@ -155,8 +161,9 @@ public class NetSailor : NetworkBehaviour, IMate
     public Boat OnBoat => On;
 
     public int Who => (int)OwnerClientId;
-    public bool HandRaised => FreeHands.FromBits(hands.Value).Has(FreePose.Above);
+    public bool HandRaised => FreeHands.FromBits(hands.Value).Raised;
     public bool HandHeldOut => FreeHands.FromBits(hands.Value).Has(FreePose.Ahead);
+    public bool BothHeldOut => FreeHands.FromBits(hands.Value).BothAre(FreePose.Ahead);
 
     public int PurseHand => FreeHands.PurseIn(hands.Value);
 
@@ -259,7 +266,6 @@ public class NetSailor : NetworkBehaviour, IMate
         if (IsOwner)
         {
             var me = Sailor.Mine;
-            if (me != null) me.BodyIs((int)OwnerClientId);
             if (!IsServer && me != null && me.boat != null)
                 me.Board(me.boat, me.boat.transform.TransformPoint(me.Feet + new Vector3(0.55f * (OwnerClientId % 2 == 0 ? -1f : 1f), 0f, 1.1f + 0.5f * (OwnerClientId / 2))));
             var cast = Castaway.Instance;
@@ -267,7 +273,8 @@ public class NetSailor : NetworkBehaviour, IMate
                 me.Strand(cast.Camp + Quaternion.Euler(0f, me.Yaw, 0f) * Vector3.right * (1.3f * OwnerClientId), me.Yaw);
             return;
         }
-        robot = RobotBody.Make("Crew mate " + OwnerClientId, false, (int)OwnerClientId);
+        shownAs = Look;
+        robot = RobotBody.Make("Crew mate " + OwnerClientId, false, shownAs);
         if (robot != null) robot.Voice = () => VoiceAnchor.childCount > 0 && VoiceAnchor.GetComponentInChildren<VoiceMeter>() is { Speaking: true } heard ? heard.Quick : 0f;
         if (robot != null) return;
         var go = new GameObject("Crew mate " + OwnerClientId);
@@ -302,6 +309,8 @@ public class NetSailor : NetworkBehaviour, IMate
     {
         using var cost = Cost.Of("NetSailor.Update");
         if (!IsSpawned) return;
+        if (IsServer && wears.Value < 0 && LastingNumber != 0) wears.Value = LookKept();
+        if (shownAs != Look && (wears.Value >= 0 || shownAs < 0)) Dress();
         if (IsOwner)
         {
             Tell();
@@ -315,6 +324,36 @@ public class NetSailor : NetworkBehaviour, IMate
             if (heaves.Value) pushed.Boat.OnSand.Take(this, new Vector2(shoveForce.Value.x, shoveForce.Value.z));
             else pushed.Boat.Afloat.Shove(this, shoveForce.Value, pushed.Boat.transform.TransformPoint(shoveAt.Value));
         }
+    }
+
+    int LookKept()
+    {
+        var looksKept = CrewLooks.Read(GameFolder.GetString(LooksKept, ""));
+        var worn = new System.Collections.Generic.List<int>();
+        foreach (var o in All)
+            if (o != null && o != this && o.IsSpawned) worn.Add(o.Look);
+        int look = looksKept.Of(Key, worn);
+        GameFolder.SetString(LooksKept, looksKept.Text());
+        GameFolder.SaveSettings();
+        Debug.Log($"NET LOOK {Key} wears {look}");
+        return look;
+    }
+
+    void Dress()
+    {
+        shownAs = Look;
+        if (IsOwner)
+        {
+            if (Sailor.Mine != null) Sailor.Mine.BodyIs(shownAs);
+            else shownAs = -1;
+            return;
+        }
+        if (robot == null) return;
+        var was = robot;
+        robot = RobotBody.Make("Crew mate " + OwnerClientId, false, shownAs);
+        robot.Voice = was.Voice;
+        robot.gameObject.SetActive(was.gameObject.activeSelf);
+        Destroy(was.gameObject);
     }
 
     public bool ChartUp => chartUp.Value;
@@ -546,7 +585,7 @@ public class NetSailor : NetworkBehaviour, IMate
             bool callsNow = swims && !hangs && under < 0.05f && WaterCalls.ArmUp(WaterCalls.Calling.Contains((int)OwnerClientId), theSea.Here ? theSea.HeightAt(eyes) - theSea.Level : 0f);
             Vector3? Held(int i)
             {
-                if (digging) return sandAt[i];
+                if (digging) return robot.DigsAt(i, sandAt[i], Quaternion.Euler(0f, bodyYaw, 0f), sandClosed[i]);
                 float since = GameClock.Time - touchHeard;
                 if (i == (int)touch.Value.w && since >= 0f && since <= touchKey.Value.y)
                 {
@@ -558,7 +597,7 @@ public class NetSailor : NetworkBehaviour, IMate
                 int index = (hands.Value >> (i * 8) & 0xFF) - 1;
                 var h = on != null && index >= 0 && index < on.Handles.Count ? on.Handles[index] : null;
                 if (h != null) robot.GraspsHandle(i, h, Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.right);
-                if (h != null && !h.carried) return h.HandAt(robot.Shoulder(i, eyes, Quaternion.Euler(0f, bodyYaw, 0f)), robot.ArmLength(i) * 0.95f);
+                if (h != null && !h.carried) return robot.HandOn(i, h, robot.Shoulder(i, eyes, Quaternion.Euler(0f, bodyYaw, 0f)), false);
                 if (h != null && h.HeldBy == null)
                 {
                     var bodyTurn = Quaternion.Euler(0f, bodyYaw, 0f);
@@ -573,6 +612,7 @@ public class NetSailor : NetworkBehaviour, IMate
                     return OpenPalm.Wrist(i, eyes, turnedBody, pitch);
                 }
                 if (i == 1 && callsNow) return FreeHands.Hand(FreePose.Above, i, robot.Shoulder(i, eyes, turnedBody), turnedBody, turnedBody, robot.ArmLength(i) * 0.95f);
+                robot.Gestures(i, FreeHands.FromBits(hands.Value).Of(i), turnedBody, Quaternion.Euler(pitch, yaw, 0f), false);
                 return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, Quaternion.Euler(pitch, yaw, 0f), robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;

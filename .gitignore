@@ -32,6 +32,7 @@ __pycache__/
 tools/atlas/out/
 tools/loop/out/
 tools/nature/out/
+tools/paper-table/out/
 
 # the backlog's copy of the issues (tools/work/backlog.mjs fetch, T72)
 .cache/

@@ -4,9 +4,9 @@
 #ifndef BOAT_STORM_SHADE
 #define BOAT_STORM_SHADE
 
-static const int StormsAfarMost = 4;
-float4 _StormAfar[4];
-float4 _StormAfarLife[4];
+static const int StormsAfarMost = 6;
+float4 _StormAfar[6];
+float4 _StormAfarLife[6];
 float4 _StormAfarWay;
 
 static const float AfarShowerHigh = 0.4, AfarYoungHigh = 0.45, AfarShowerWide = 1900.0, AfarTowerWide = 3000.0;

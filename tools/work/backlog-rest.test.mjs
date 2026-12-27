@@ -50,7 +50,7 @@ if (one) { process.stdout.write(JSON.stringify(issues['type:task'].find((i) => i
 const page = Number(path.match(/[?&]page=(\\d+)/)?.[1] ?? 1);
 process.stdout.write(JSON.stringify(page === 1 ? issues[label] ?? [] : []));
 `);
-  const run = (...args) => spawnSync(process.execPath, [backlogTool, ...args], { encoding: 'utf8', env: { ...process.env, BACKLOG_GH: gh, BACKLOG_CACHE: join(dir, 'backlog.json') } });
+  const run = (...args) => spawnSync(process.execPath, [backlogTool, ...args], { encoding: 'utf8', env: { ...process.env, NODE_NO_WARNINGS: '1', BACKLOG_GH: gh, BACKLOG_CACHE: join(dir, 'backlog.json') } });
   return { dir, run, calls: () => readFileSync(join(dir, 'calls.txt'), 'utf8').trim().split('\n') };
 }
 

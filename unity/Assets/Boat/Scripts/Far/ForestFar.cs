@@ -13,8 +13,11 @@ public static class ForestFar
         public float step;
         public Vector3[] verts, normals;
         public Color[] colors;
+        public Vector2[] lets;
+        public float[] ground, rock;
         public int[] tris, things;
         public int standing;
+        public int[] crownOf;
         public float highest;
         public Vector4[] was;
         public Vector3[] wasNormals;
@@ -44,6 +47,11 @@ public static class ForestFar
                 s.normals[k] = normals[kept[k]];
                 s.colors[k] = colors[kept[k]];
             }
+            if (lets != null)
+            {
+                s.lets = new Vector2[kept.Count];
+                for (int k = 0; k < kept.Count; k++) s.lets[k] = lets[kept[k]];
+            }
             if (was == null) return s;
             s.changesFor = changesFor;
             s.was = new Vector4[kept.Count];
@@ -71,8 +79,9 @@ public static class ForestFar
         var tops = new List<Top>(trees.Count);
         foreach (var t in trees)
         {
-            if (!t.standing) continue;
-            tops.Add(new Top { tip = t.tip, crown = t.resin ? CrownResin : CrownTimber, dip = CrownDip });
+            if (!t.standing || TrueSize.On && TrueSize.Dead(t.tip.x, t.tip.z)) continue;
+            float left = t.blown > 0f ? t.kept : 1f;
+            tops.Add(new Top { tip = t.tip, crown = (t.resin ? CrownResin : CrownTimber) * (t.broad > 0f ? Mathf.Sqrt(left) * t.broad : Mathf.Sqrt(left)), dip = CrownDip * left });
         }
         return Lay(plan, Step, tops, ColourAt);
     }
@@ -118,7 +127,7 @@ public static class ForestFar
                 }
         }
 
-        var s = new Shape { n = n, step = step, verts = new Vector3[n * n], normals = new Vector3[n * n], colors = new Color[n * n] };
+        var s = new Shape { n = n, step = step, ground = ground, rock = rock, verts = new Vector3[n * n], normals = new Vector3[n * n], colors = new Color[n * n] };
         var heights = new float[n * n];
         for (int k = 0; k < n * n; k++) heights[k] = Mathf.Max(Mathf.Max(ground[k], top[k]), Under);
         for (int j = 0; j < n; j++)

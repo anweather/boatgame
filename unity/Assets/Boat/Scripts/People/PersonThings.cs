@@ -20,6 +20,13 @@ public sealed class HeldShape
         }
     }
 
+    public void Smooth(Vector3 a, Vector3 b, Vector3 c, Vector3 na, Vector3 nb, Vector3 nc, Color32 colour)
+    {
+        points.AddRange(new[] { a, b, c });
+        normals.AddRange(new[] { na, nb, nc });
+        colours.AddRange(new[] { colour, colour, colour });
+    }
+
     public HeldShape Tube(Vector3 a, Vector3 b, float ra, float rb, int sides, Color32 colour, bool capA = true, bool capB = true, bool inside = false)
     {
         var way = (b - a).normalized;
@@ -101,6 +108,8 @@ public static class PersonThings
                 s.Tube(up * -0.02f, up * -0.13f, 0.004f, 0.004f, 5, dark);
                 s.Bowl(up * -0.3f, 0.05f, 0.062f, 0.13f, 8, glow, glow, glow, 0.95f);
                 return s.Tube(up * -0.17f, up * -0.13f, 0.068f, 0.02f, 8, dark);
+            case PersonThing.Blanket: return Blanket(s, onTheBack);
+            case PersonThing.BlanketOnTheSide: return Blanket(s, onTheSide);
             case PersonThing.Cup: return s.Bowl(up * -0.06f, 0.038f, 0.048f, 0.135f, 8, straw, dark, water, 0.8f);
             case PersonThing.Plate: return s.Tube(up * 0.008f, up * 0.014f, 0.115f, 0.125f, 8, leaf).Ball(new Vector3(0.02f, 0.025f, 0f), new Vector3(0.05f, 0.022f, 0.035f), food).Ball(new Vector3(-0.045f, 0.022f, 0.025f), new Vector3(0.03f, 0.018f, 0.03f), shell);
             case PersonThing.Basket:
@@ -280,6 +289,73 @@ public static class PersonThings
                 return (Palm(p, side, 0.013f), InFist(p, side));
             }
         }
+    }
+
+    public static PersonThing BlanketOver(PersonAct a) => a.hands == HandJob.None ? PersonThing.Blanket : PersonThing.BlanketOnTheSide;
+
+    public const float BlanketFrom = -0.36f;
+
+    static readonly (float along, float left, float right, float[] high)[] onTheBack =
+    {
+        (-0.36f, -0.39f, 0.38f, new[] { 0.24f, 0.26f, 0.31f, 0.32f, 0.32f, 0.27f, 0.12f }),
+        (-0.21f, -0.34f, 0.35f, new[] { 0.17f, 0.26f, 0.33f, 0.37f, 0.34f, 0.30f, 0.27f }),
+        (-0.07f, -0.35f, 0.32f, new[] { 0.13f, 0.26f, 0.32f, 0.35f, 0.33f, 0.26f, 0.18f }),
+        (0.08f, -0.35f, 0.33f, new[] { 0.16f, 0.27f, 0.34f, 0.37f, 0.30f, 0.30f, 0.16f }),
+        (0.22f, -0.32f, 0.30f, new[] { 0.21f, 0.28f, 0.32f, 0.33f, 0.28f, 0.28f, 0.21f }),
+        (0.37f, -0.28f, 0.24f, new[] { 0.24f, 0.36f, 0.37f, 0.36f, 0.31f, 0.32f, 0.19f }),
+        (0.52f, -0.28f, 0.23f, new[] { 0.24f, 0.29f, 0.35f, 0.35f, 0.29f, 0.26f, 0.12f }),
+        (0.66f, -0.27f, 0.23f, new[] { 0.22f, 0.29f, 0.39f, 0.40f, 0.31f, 0.27f, 0.12f }),
+        (0.81f, -0.28f, 0.22f, new[] { 0.21f, 0.27f, 0.30f, 0.27f, 0.24f, 0.24f, 0.13f }),
+        (0.95f, -0.29f, 0.20f, new[] { 0.27f, 0.32f, 0.25f, 0.20f, 0.22f, 0.29f, 0.21f }),
+        (1.10f, -0.28f, 0.20f, new[] { 0.13f, 0.31f, 0.22f, 0.19f, 0.21f, 0.24f, 0.10f }),
+        (1.19f, -0.28f, 0.20f, new[] { 0.01f, 0.01f, 0.01f, 0.01f, 0.01f, 0.01f, 0.01f }),
+    };
+
+    static readonly (float along, float left, float right, float[] high)[] onTheSide =
+    {
+        (-0.36f, -0.44f, 0.36f, new[] { 0.22f, 0.28f, 0.41f, 0.44f, 0.44f, 0.41f, 0.28f }),
+        (-0.24f, -0.44f, 0.33f, new[] { 0.13f, 0.31f, 0.37f, 0.45f, 0.42f, 0.37f, 0.36f }),
+        (-0.12f, -0.28f, 0.32f, new[] { 0.12f, 0.29f, 0.41f, 0.40f, 0.41f, 0.29f, 0.22f }),
+        (-0.00f, -0.36f, 0.31f, new[] { 0.09f, 0.23f, 0.44f, 0.40f, 0.40f, 0.29f, 0.15f }),
+        (0.12f, -0.47f, 0.29f, new[] { 0.12f, 0.20f, 0.31f, 0.38f, 0.45f, 0.35f, 0.15f }),
+        (0.24f, -0.49f, 0.14f, new[] { 0.13f, 0.22f, 0.26f, 0.31f, 0.33f, 0.25f, 0.10f }),
+        (0.35f, -0.47f, 0.02f, new[] { 0.08f, 0.21f, 0.21f, 0.28f, 0.29f, 0.21f, 0.08f }),
+        (0.47f, -0.40f, 0.02f, new[] { 0.08f, 0.20f, 0.21f, 0.23f, 0.32f, 0.24f, 0.10f }),
+        (0.59f, -0.39f, 0.03f, new[] { 0.08f, 0.20f, 0.23f, 0.24f, 0.31f, 0.23f, 0.14f }),
+        (0.71f, -0.40f, -0.02f, new[] { 0.16f, 0.26f, 0.27f, 0.28f, 0.24f, 0.21f, 0.09f }),
+        (0.83f, -0.32f, -0.02f, new[] { 0.12f, 0.29f, 0.32f, 0.28f, 0.23f, 0.18f, 0.07f }),
+        (0.92f, -0.32f, -0.02f, new[] { 0.01f, 0.01f, 0.01f, 0.01f, 0.01f, 0.01f, 0.01f }),
+    };
+
+    const float HemOut = 0.09f, HemHigh = 0.012f;
+
+    static HeldShape Blanket(HeldShape s, (float along, float left, float right, float[] high)[] rows)
+    {
+        int across = rows[0].high.Length + 2;
+        var on = new Vector3[rows.Length, across];
+        var faces = new Vector3[rows.Length, across];
+        for (int i = 0; i < rows.Length; i++)
+            for (int j = 0; j < across; j++)
+            {
+                var (along, left, right, high) = rows[i];
+                bool hem = j == 0 || j == across - 1;
+                float wide = HemOut + 0.025f * Mathf.Sin(i * 1.9f + j * 2.3f);
+                on[i, j] = hem ? new Vector3(j == 0 ? left - wide : right + wide, HemHigh, along) : new Vector3(Mathf.Lerp(left, right, (j - 1f) / (across - 3f)), high[j - 1], along);
+            }
+        for (int i = 0; i < rows.Length; i++)
+            for (int j = 0; j < across; j++)
+            {
+                Vector3 way = on[Mathf.Min(i + 1, rows.Length - 1), j] - on[Mathf.Max(i - 1, 0), j], aside = on[i, Mathf.Min(j + 1, across - 1)] - on[i, Mathf.Max(j - 1, 0)];
+                faces[i, j] = Vector3.Cross(way, aside).normalized;
+            }
+        for (int i = 0; i + 1 < rows.Length; i++)
+            for (int j = 0; j + 1 < across; j++)
+            {
+                var colour = i == 0 ? sail : i % 3 == 0 ? clay : hemp;
+                s.Smooth(on[i, j], on[i + 1, j], on[i + 1, j + 1], faces[i, j], faces[i + 1, j], faces[i + 1, j + 1], colour);
+                s.Smooth(on[i, j], on[i + 1, j + 1], on[i, j + 1], faces[i, j], faces[i + 1, j + 1], faces[i, j + 1], colour);
+            }
+        return s;
     }
 
     public static HeldShape NetOver(PersonPose p)

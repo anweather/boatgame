@@ -1,11 +1,11 @@
-// A beach of the game's own islands in the sea bench's picture (--beach home|coral|black|cay): the land made by Inputs/BeachLand.cs and kept by what made it, the eye stood by the beach's own frame (metres along it, inland of the still water's line, over the ground or the sea), Land.shader compiled as it stands for the ground, its rocks and the soft sand, Footprint.shader for the prints, WetSand.compute for how long ago the sea left each place, and two shadow maps of all that stands there.
+// A beach of the game's own islands in the sea bench's picture (--beach home|coral|black|valley|cay): the land made by Inputs/BeachLand.cs and kept by what made it, the eye stood by the beach's own frame (metres along it, inland of the still water's line, over the ground or the sea), Land.shader compiled as it stands for the ground, its rocks and the soft sand, Footprint.shader for the prints, WetSand.compute for how long ago the sea left each place, and two shadow maps of all that stands there.
 import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { passProgram } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
 
-export const beaches = ['home', 'village', 'coral', 'black', 'cay'];
+export const beaches = ['home', 'village', 'coral', 'black', 'valley', 'cay'];
 const ShadowSide = 2048, NearSpan = 22, FarSpan = 170, WetSide = 512, WetTexel = 0.3, WetLongest = 1000;
 const Dries = 75, ShineLasts = 5, DryBy = Dries * 1.35, CellTexels = 4, WetCells = WetSide / CellTexels;
 
@@ -64,7 +64,7 @@ export function compileBeach({ dxc, reflect, out, here, scripts, seaShaders, ref
   made('prints', `float4 _MainLightPosition;\n${prints.text}\n#define BENCH_PRINTS\n${hands}`, 'BenchVert', 'BenchFrag', [], land);
   const under = readFileSync(join(here, 'under.hlsl'), 'utf8');
   for (const [name, file, define] of [['ball', join(seaShaders, 'Underwater.shader'), 'BENCH_BALL'], ['line', join(seaShaders, 'Waterline.shader'), 'BENCH_LINE'], ['reef', join(scripts, 'Life/Shaders/Reef.shader'), 'BENCH_REEF']]) {
-    const pass = passProgram(readFileSync(file, 'utf8'), 0);
+    const pass = passProgram(readFileSync(file, 'utf8'), name === 'line' ? 1 : 0);
     made(`${name}`.replace('line', 'waterline'), `${pass.text}\n#define ${define}\n${under}`, 'BenchVert', pass.fragment, name === 'reef' ? ['AIR_LOOKS'] : [], dirname(file));
   }
   const own = join(here, 'beach.hlsl');

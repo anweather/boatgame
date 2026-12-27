@@ -53,6 +53,17 @@ public class LiveVillage
 
     public virtual void WeatherLaid() { }
 
+    public virtual void NightLaid() { }
+
+    protected bool WetBetween(float from, float to)
+    {
+        for (float h = from; weather != null && h < to; h += 0.5f)
+            if (weather.sky.Wet(SecondsAt(h))) return true;
+        return false;
+    }
+
+    protected bool WetEvening => WetBetween(Nights.LateFrom, 23.9f);
+
     public virtual HomeStormDue Due => null;
 
     public const string SaysIt = "talking", Shows = "pointing the way";

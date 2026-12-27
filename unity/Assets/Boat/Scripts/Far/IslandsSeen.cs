@@ -17,6 +17,7 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     {
         public Vector3 tip;
         public bool standing, resin;
+        public float blown, kept, broad;
     }
 
     public struct Palm
@@ -89,6 +90,8 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public Color[] GroundColours(int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step) => Plan.GroundColours(this, worldSeed, heights, rock, cover, n, step);
 
     public List<Roof> Roofs() => Plan.Roofs(this);
+
+    public ForestFar.Shape Kept(int worldSeed, System.Func<ForestFar.Shape> worked) => Plan.Kept(this, worldSeed, worked);
 
     public List<Tree> Trees() => Plan.Trees(this);
 
@@ -186,6 +189,7 @@ public interface IIslandsSeen
     bool OwnGround(IslandSeen island);
     Color[] GroundColours(IslandSeen island, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step);
     List<IslandSeen.Roof> Roofs(IslandSeen island);
+    ForestFar.Shape Kept(IslandSeen island, int worldSeed, System.Func<ForestFar.Shape> worked);
     List<IslandSeen.Tree> Trees(IslandSeen island);
     List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed);
 }

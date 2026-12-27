@@ -92,18 +92,28 @@ Shader "Hidden/Boat/Cloud Pass"
             float _CloudHistoryValid;
             float3 _CloudMoved;
             float _CloudFreshSoft;
-            static const float UntracedShareOfBlend = 0.33, HeldWhenSparse = 0.1;
+            static const float UntracedShareOfBlend = 0.33, HeldWhenSparse = 0.1, FliesWhole = 4.0, FliesUnfelt = 0.25;
             static const float FreshReach = 0.7, FreshOwnDepth = 4.0;
+            static const float RoomRoundTheTrace = 0.5, DriftWhole = 0.015625, DriftUnfelt = 0.05;
 
-            float SeenAt(float2 uv)
+            float SeenOrNowhere(float seen)
             {
-                float seen = SAMPLE_TEXTURE2D_LOD(_CloudRaysTraced, sampler_CloudRaysTraced, uv, 0).g;
                 return seen <= 0.0 && _CloudFreshSoft > 0.0 ? CloudSeenNowhere * 0.001 : seen;
             }
 
-            float2 Before(float2 uv, float2 block, float2 size, out bool inside)
+            float SeenAt(float2 uv)
             {
-                float seen = SeenAt((block + 0.5) / size) * 1000.0;
+                return SeenOrNowhere(SAMPLE_TEXTURE2D_LOD(_CloudRaysTraced, sampler_CloudRaysTraced, uv, 0).g);
+            }
+
+            float SeenIn(float2 block)
+            {
+                return SeenOrNowhere(LOAD_TEXTURE2D(_CloudRaysTraced, int2(block)).g);
+            }
+
+            float2 Before(float2 uv, float2 block, out bool inside)
+            {
+                float seen = SeenIn(block) * 1000.0;
                 float3 d = ViewDirection(uv);
                 float3 was = seen < CloudSeenNowhere * 0.5 ? d * seen + _CloudMoved : d;
                 return ViewUV(normalize(was), _PrevViewRight, _PrevViewUp, _PrevViewForward, _PrevViewTan, inside);
@@ -146,6 +156,21 @@ Shader "Hidden/Boat/Cloud Pass"
                 return sum / weight;
             }
 
+            void BoundsAcross(float4 near[9], float2 within, inout float4 lo, inout float4 hi, float share)
+            {
+                float4 least = 0.0, most = 0.0;
+                [unroll] for (int k = 0; k < 4; k++)
+                {
+                    int x = k % 2, y = k / 2, at = y * 3 + x;
+                    float w = (x == 0 ? 1.0 - within.x : within.x) * (y == 0 ? 1.0 - within.y : within.y);
+                    least += w * min(min(near[at], near[at + 1]), min(near[at + 3], near[at + 4]));
+                    most += w * max(max(near[at], near[at + 1]), max(near[at + 3], near[at + 4]));
+                }
+                float4 room = (most - least) * RoomRoundTheTrace;
+                lo = lerp(lo, least - room, share);
+                hi = lerp(hi, most + room, share);
+            }
+
             Resolved Resolve(Varyings i)
             {
                 Resolved o;
@@ -157,28 +182,39 @@ Shader "Hidden/Boat/Cloud Pass"
                 float4 now = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, (block + 0.5) / size, 0);
                 float4 rough = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, smooth / size, 0);
                 float rays = RaysNow(smooth, size);
-                o.clouds = rough;
+                o.clouds = Sound(rough);
                 o.rays = rays;
                 bool inside = false;
                 float2 before = 0.0;
-                [branch] if (_CloudHistoryValid > 0.5) before = Before(i.uv, block, size, inside);
+                [branch] if (_CloudHistoryValid > 0.5) before = Before(i.uv, block, inside);
                 [branch] if (!inside)
                 {
-                    [branch] if (_CloudFreshSoft > 0.0) o.clouds = Fresh(smooth, size);
+                    [branch] if (_CloudFreshSoft > 0.0) o.clouds = Sound(Fresh(smooth, size));
                     return o;
                 }
-                float4 lo = now, hi = now;
+                float4 lo = now, hi = now, near[9];
                 [unroll] for (int y = -1; y <= 1; y++)
                 [unroll] for (int x = -1; x <= 1; x++)
                 {
                     float4 n = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, (block + 0.5 + float2(x, y)) / size, 0);
+                    near[(y + 1) * 3 + x + 1] = n;
                     lo = min(lo, n);
                     hi = max(hi, n);
                 }
+                rough = clamp(rough, lo, hi);
+                float drift = saturate(length((before - i.uv) * _CloudTexel.zw) / DriftWhole - DriftUnfelt);
+                float held = HeldWhenSparse;
+                [branch] if (_CloudSparse.w > 0.0)
+                {
+                    float flies = saturate(length(_CloudMoved) / FliesWhole - FliesUnfelt);
+                    drift = max(drift, flies);
+                    held = lerp(HeldWhenSparse, 1.0, flies);
+                }
+                [branch] if (drift > 0.0) BoundsAcross(near, (pixel - block * _CloudSparse.z + 0.5) / _CloudSparse.z, lo, hi, drift);
                 float4 was = SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0), kept = clamp(was, lo, hi);
-                [branch] if (_CloudSparse.w > 0.0) kept = lerp(was, kept, HeldWhenSparse);
+                [branch] if (_CloudSparse.w > 0.0) kept = lerp(was, kept, held);
                 float keptRays = SAMPLE_TEXTURE2D_LOD(_CloudRaysHistory, sampler_CloudRaysHistory, before, 0).r;
-                o.clouds = lerp(kept, traced ? now : clamp(rough, lo, hi), traced ? _CloudBlend : _CloudBlend * (_CloudSparse.w > 0.0 ? _CloudSparse.w : UntracedShareOfBlend));
+                o.clouds = Sound(lerp(kept, traced ? now : rough, traced ? _CloudBlend : _CloudBlend * (_CloudSparse.w > 0.0 ? _CloudSparse.w : UntracedShareOfBlend)));
                 o.rays = !RaysInIt ? 1.0 : traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays;
                 return o;
             }
@@ -232,7 +268,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 float way = floor(i.uv.x * _HazeLine.x) * (2.0 * PI / _HazeLine.x);
                 float3 d = JustOverTheLine(way, _HazeLine.y);
                 float3 sun = normalize(_SunDirection);
-                SkyAir a = SkyAirAt(d, sun, 0.0);
+                SkyAir a = SkyAirAt(d, sun);
                 float3 night = SilverSky(d, sun, a.air + (_Night.x > 0.001 ? NightGlowAt(d) : 0.0));
                 float look = floor(i.positionCS.y);
                 float4 c = CloudsAndRain(d, sun, float2(i.positionCS.x, look), (look + 0.5) / _HazeLine.z, a.air, a.deck, a.breaks);

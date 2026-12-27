@@ -466,6 +466,9 @@ public static class Taught
         var added = new Dictionary<string, float> { ["a"] = 1f };
         all.Add((added.TryAdd("a", 2f) ? 1 : 0) + (added.TryAdd("b", 3f) ? 10 : 0) + added["a"] * 100f + added["b"] * 1000f + added.GetValueOrDefault("c") + added.GetValueOrDefault("d", 0.5f));
         rest.TrimExcess();
+        var also = new List<int>(rest);
+        rest.Capacity = also.Capacity = rest.Count + 40;
+        all.Add(rest.Count * 10 + also[^1]);
         var pair = new KeyValuePair<string, int>("rope", 3);
         all.Add(pair.Key.Length * 10 + pair.Value);
         string held = "a";

@@ -45,6 +45,7 @@ public static class CliffTrees
             up = new Vector3(outward.x * 4f, Mathf.Clamp(below - y, -3f, 1f), outward.z * 4f).normalized;
             return TreeNow.Fell;
         }
+        if (of.Slender(foot.x, foot.z)) return TreeNow.Gone;
         float top = of.Top(foot.x, foot.z, seen);
         bool lower = Mathf.Abs(top - foot.y) > BrokenCliffs.ChangedBy * 2f && Mathf.Abs(top - of.Drawn(foot.x, foot.z)) > BrokenCliffs.ChangedBy * 2f;
         if (lower)

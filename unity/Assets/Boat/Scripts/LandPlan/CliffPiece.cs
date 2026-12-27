@@ -51,6 +51,7 @@ public sealed class CliffPiece
         var tris = skin.tris.ToArray();
         var at = skin.at.ToArray();
         var edge = Edge(tris, at.Length);
+        if (of.layers != null && of.layers.page.turfToTheRim) RimTurf.EndAtTheRim(of, skin.at, skin.tris, skin.faces, 0.25f + 0.15f * key.Cell);
         for (int f = 0; f < skin.faces.Count; f++)
         {
             if (!Turf(skin.faces[f], Way(at, tris, f).normalized)) continue;
@@ -61,6 +62,7 @@ public sealed class CliffPiece
         var (some, own) = light.Now(out var from);
         var faces = new StoneFace[from.Length];
         for (int k = 0; k < from.Length; k++) faces[k] = skin.faces[from[k]];
+        if (of.layers != null && of.layers.page.turfToTheRim) RimTurf.EndAtTheRim(of, some, own, faces, 0.25f + 0.15f * key.Cell);
         return (some, own, faces);
     }
 
@@ -77,7 +79,7 @@ public sealed class CliffPiece
         return edge;
     }
 
-    static Dictionary<(int, int), int> Open(int[] tris)
+    internal static Dictionary<(int, int), int> Open(int[] tris)
     {
         var open = new Dictionary<(int, int), int>();
         for (int k = 0; k < tris.Length; k++)
@@ -183,8 +185,9 @@ public sealed class CliffPiece
             outward[a] += past;
             outward[b] += past;
         }
+        bool hidden = of.layers != null && of.layers.page.turfToTheRim;
         foreach (var ((a, b), c) in edges)
-            parts[turfs[c / 3] ? 1 : 0].Hang(of, seen, place[c], place[c - c % 3 + (c + 1) % 3], outward[a].normalized, outward[b].normalized, key.Cell);
+            parts[turfs[c / 3] ? 1 : 0].Hang(of, seen, place[c], place[c - c % 3 + (c + 1) % 3], outward[a].normalized, outward[b].normalized, key.Cell, hidden);
         foreach (var c in parts[0].corners)
         {
             piece.lo = Vector3.Min(piece.lo, c.at);
@@ -296,27 +299,34 @@ public sealed class CliffPiece
         readonly Dictionary<int, int> under = new();
         public int curtain;
 
-        int Under(BrokenCliffs of, BrokenCliffs.Seen seen, int k, Vector3 outward, float cell)
+        int Under(BrokenCliffs of, BrokenCliffs.Seen seen, int k, Vector3 outward, float cell, bool hidden)
         {
             if (under.TryGetValue(k, out int known)) return known;
             var c = corners[k];
             var way = Way(k);
-            var to = c.at - way * (0.3f * cell);
+            var to = c.at - way * ((hidden ? 0.15f : 0.3f) * cell);
             foreach (var (past, deep) in Hung)
             {
                 var end = c.at + outward * (past * cell) - way * (deep * cell);
                 if (of.At(end, seen, out _) == RockSide.Air) continue;
+                if (hidden && (NearAir(Vector3.Lerp(c.at, end, 0.5f)) || NearAir(end))) continue;
                 to = end;
                 break;
             }
             c.at = to;
+            bool NearAir(Vector3 p)
+            {
+                float round = 0.6f * cell;
+                return Open(p + Vector3.right * round) || Open(p - Vector3.right * round) || Open(p + Vector3.forward * round) || Open(p - Vector3.forward * round);
+            }
+            bool Open(Vector3 p) => of.At(p, seen, out _) == RockSide.Air;
             corners.Add(c);
             return under[k] = corners.Count - 1;
         }
 
-        public void Hang(BrokenCliffs of, BrokenCliffs.Seen seen, int a, int b, Vector3 pastA, Vector3 pastB, float cell)
+        public void Hang(BrokenCliffs of, BrokenCliffs.Seen seen, int a, int b, Vector3 pastA, Vector3 pastB, float cell, bool hidden)
         {
-            int c = Under(of, seen, a, pastA, cell), d = Under(of, seen, b, pastB, cell);
+            int c = Under(of, seen, a, pastA, cell, hidden), d = Under(of, seen, b, pastB, cell, hidden);
             var toward = Way(a) + Way(b) + pastA + pastB;
             Outward(b, a, c, toward);
             Outward(b, c, d, toward);

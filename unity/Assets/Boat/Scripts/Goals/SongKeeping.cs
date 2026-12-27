@@ -7,6 +7,7 @@ public struct SongSeen
 {
     public double world;
     public float hour;
+    public float? quayHour;
     public int day, evening, atTheFire, quay, listener, raisedTo, raisedBy;
     public bool ashoreAtHome, byTheVillage, farFromHome, wet, atTheDoor, inEar;
     public BundleIs bundle;
@@ -100,7 +101,7 @@ public sealed class SongKeeping
             }
             return false;
         }
-        if (Story.Heard.KeeperAt(s.quay) is not { } k || Story.LivesAtHome(s.quay) || !QuaySong.At(s.hour)) return false;
+        if (Story.Heard.KeeperAt(s.quay) is not { } k || Story.LivesAtHome(s.quay) || !QuaySong.At(s.quayHour ?? s.hour)) return false;
         if (!told.moments.TryGetValue(s.quay, out var began) || began.does != SingerDoes.SingsOnTheQuay || s.world - began.at > 3600.0)
         {
             Does(s.quay, SingerDoes.SingsOnTheQuay, s.world);

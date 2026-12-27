@@ -7,7 +7,7 @@ float _CloudFrame;
 float4 _CloudTexel;
 float4 _CloudSparse;
 
-static const float JitterStep = 0.618034, CloudsUnderTheHorizon = 0.02, CloudsLeftLeast = 0.004;
+static const float JitterStep = 0.618034, CloudsUnderTheHorizon = 0.02, CloudsLeftLeast = 0.004, MistNear = 250.0, MistFar = 500.0, MistThick = 0.2, MistThin = 0.8;
 
 float2 TracedSize() { return ceil(_CloudTexel.zw / _CloudSparse.z); }
 
@@ -19,12 +19,25 @@ float Scattered(float2 at)
     return ((w >> 22u) ^ w) * (1.0 / 4294967296.0);
 }
 
+static const float4 BrightestKept = float4(1000.0, 1000.0, 1000.0, 1.0);
+
+float4 Sound(float4 c)
+{
+    return any((asuint(c) & 0x7f800000u) == 0x7f800000u) ? float4(0.0, 0.0, 0.0, 1.0) : clamp(c, 0.0, BrightestKept);
+}
+
 float3 TracedRay(float2 block, out float2 whole, out float jitter)
 {
     whole = block * _CloudSparse.z + _CloudSparse.xy;
-    jitter = frac(Scattered(block) + _CloudFrame * JitterStep);
+    jitter = frac(Scattered(whole) + floor(_CloudFrame / (_CloudSparse.z * _CloudSparse.z)) * JitterStep);
     SkyPixelSpread = 2.0 * _CloudViewTan.y * _CloudTexel.y;
     return ViewDirection((whole + 0.5) * _CloudTexel.xy);
+}
+
+float SeenThroughMist(float seenAt, float through)
+{
+    float mist = seenAt < MistFar ? smoothstep(MistThick, MistThin, through) * (1.0 - smoothstep(MistNear, MistFar, seenAt)) : 0.0;
+    return min(seenAt / max(1.0 - mist, 1e-6), CloudSeenNowhere);
 }
 
 float4 CloudsTraced(float2 block, out float seen)
@@ -54,8 +67,8 @@ float4 CloudsTraced(float2 block, out float seen)
         clouds = SeaOfCloudSeen() ? float4(clouds.rgb + clouds.a * rain.rgb, rain.a * clouds.a) : float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
         clouds = BeforeStormsAfar(clouds, d, sun, air, over.deck);
     }
-    seen = CloudSeenAt * 0.001;
-    return clouds;
+    seen = SeenThroughMist(CloudSeenAt, clouds.a) * 0.001;
+    return Sound(clouds);
 }
 
 float LowSunRaysTraced(float2 block)

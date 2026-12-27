@@ -25,7 +25,9 @@ public static class ForestTrees
     {
         public Kind kind;
         public Vector3 foot, tip;
-        public float turn, height, girth, lean, leanTurn;
+        public float turn, height, girth, lean, leanTurn, blown, kept, sunk, broad;
+        public Vector2 tilt;
+        public bool roofed;
 
         public Vector2 Local => new Vector2(foot.x, foot.z);
         public Vector3 Middle => (foot + tip) * 0.5f;

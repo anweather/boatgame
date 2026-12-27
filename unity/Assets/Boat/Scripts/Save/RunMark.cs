@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.IO;
 
-// The mark a run of the game leaves while it lasts (#1730): written as it starts, taken away as it ends however it is left, so one still there at the next start is of a game that stopped by itself (a crash, a power cut). It holds which run made it (its process, when that began and its name), so a game started again by the one before never takes the other's away nor is taken for its crash, and one whose game still runs is no crash either. With it the log of the run that stopped, copied beside the playtest notes for the player to send.
+// The mark a run of the game leaves while it lasts (#1730): written as it starts, taken away as it ends however it is left, so one still there at the next start is of a game that stopped by itself (a crash, a power cut). It holds which run made it (its process, when that began and its name), so a game started again by the one before never takes the other's away nor is taken for its crash, and one whose game still runs is no crash either, but a second copy, which is said (Twice) once it is clear that the first is not only just closing. With it the log of the run that stopped, copied beside the playtest notes for the player to send.
 public static class RunMark
 {
     public const string Name = "running.txt", LogNow = "Player.log", LogBefore = "Player-prev.log";
@@ -17,6 +17,19 @@ public static class RunMark
         var parts = mark.Split(new[] { ' ' }, 3);
         return parts.Length < 3 || !int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int process) || !runs(process, mark);
     }
+
+    public const string Twice = "Boat is open twice on this computer, and both keep the same evening. Please close one.";
+    public const float GoesWithin = 20f;
+
+    public static string Another(ISaveStore store, string mine, System.Func<int, string, bool> runs)
+    {
+        if (!store.Has(Name)) return null;
+        string mark = store.Text(Name).Trim();
+        return mark != mine && StillThere(mark, runs) ? mark : null;
+    }
+
+    public static bool StillThere(string mark, System.Func<int, string, bool> runs) =>
+        int.TryParse(mark.Split(' ')[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int process) && runs(process, mark);
 
     public static void Begin(ISaveStore store, string mine) => store.Put(Name, mine);
 

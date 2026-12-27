@@ -9,12 +9,27 @@ public partial class Sky
     public ForestCap.Cap Cap { get; private set; }
     public ForestCap.Cap HomeCap { get; private set; }
 
+    static Vector2 Nearest(Vector2 top, Vector2 at) => new(top.x + Mathf.Round((at.x - top.x) / World.Around) * World.Around, top.y);
+
+    Vector2 ForestTop(Vector2 at)
+    {
+        var forest = IslandsSeen.Forest(seed);
+        return Nearest(forest.Tall ? forest.TallTop : forest.centre, at);
+    }
+
+    Vector2[] CapsNear(Vector2 at)
+    {
+        const float before = 5000f;
+        var home = IslandsSeen.Home(seed);
+        Vector2 forest = ForestTop(at), own = home.Grown ? Nearest(home.GrownHighestAt, at) : at;
+        return new[] { (forest - at).magnitude < capSeenTo + before ? forest : at, (own - at).magnitude < capSeenTo + before ? own : at };
+    }
+
     void ForestCapNear(Vector2 at)
     {
         HomeCapNear(at);
         var forest = IslandsSeen.Forest(seed);
-        var top = forest.Tall ? forest.TallTop : forest.centre;
-        top.x += Mathf.Round((at.x - top.x) / World.Around) * World.Around;
+        var top = ForestTop(at);
         if ((top - at).magnitude > capSeenTo)
         {
             Cap = default;
@@ -34,8 +49,7 @@ public partial class Sky
             HomeCap = default;
             return;
         }
-        var top = home.GrownHighestAt;
-        top.x += Mathf.Round((at.x - top.x) / World.Around) * World.Around;
+        var top = Nearest(home.GrownHighestAt, at);
         if ((top - at).magnitude > capSeenTo)
         {
             HomeCap = default;

@@ -160,7 +160,7 @@ public sealed class VillageCrowd : System.IDisposable
 
     public void Things(LiveNow n, PersonPose pose)
     {
-        if (n.share < 0.5f) return;
+        if (n.share < 0.5f && !n.KeepsHold) return;
         for (int k = 0; k < 2; k++)
         {
             var t = k == 1 ? n.act.other : n.act.thing;

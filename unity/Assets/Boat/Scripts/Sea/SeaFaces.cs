@@ -59,6 +59,7 @@ public interface ISwimmer
     Transform transform { get; }
     float Under { get; }
     bool Aboard { get; }
+    Vector3 CarriedBy { get; }
 }
 
 public interface ISeaHulls

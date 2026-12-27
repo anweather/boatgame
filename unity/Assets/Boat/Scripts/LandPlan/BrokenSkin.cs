@@ -1,4 +1,4 @@
-// The drawn skin of an island's broken cliffs (#1660), a chunk at a time: a point in every cell of a grid the stone's surface passes through, put where the flat planes found on the cell's edges meet (dual contouring, Ju 2002), so a scar is flat and its edges sharp whatever the grid. A grid edge belongs to one chunk, so chunks laid side by side join; places are snapped to 1/256 m. What has no hold (CliffHold) is left out, asked a tile at a time so that both chunks it lies in say the same, and the break is flat where a crack ran. Each triangle keeps what it is made of.
+// The drawn skin of an island's broken cliffs (#1660), a chunk at a time: a point in every cell of a grid the stone's surface passes through, put where the flat planes found on the cell's edges meet (dual contouring, Ju 2002), so a scar is flat and its edges sharp whatever the grid. A grid edge belongs to one chunk, so chunks laid side by side join; places are snapped to 1/256 m. What has no hold (CliffHold) is left out, asked a tile at a time so that both chunks it lies in say the same, and the break is flat where a crack ran. Where stone is thinner than Behind cubes no point of the skin comes nearer than Covered to the middle of a cube that stands, so neither a bitten edge nor a sharp corner cuts through a neck that something hangs on. Each triangle keeps what it is made of. How the skin fills the squares left out of the ground to their very edge is BrokenSkinRim.cs.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,7 +10,7 @@ public struct StoneFace
     public bool soft, scar, column, fresh;
 }
 
-public sealed class BrokenSkin
+public sealed partial class BrokenSkin
 {
     public const int Cells = 32;
 
@@ -49,6 +49,7 @@ public sealed class BrokenSkin
                 int o = (j + c / 2) * of.n + i + c % 2;
                 hi = Mathf.Max(hi, Mathf.Max(of.heights[o], of.heap[o]));
             }
+            hi = Mathf.Max(hi, of.FanOver(i, j));
             int x0 = Mathf.FloorToInt((i * of.step - of.half - cell) / size), x1 = Mathf.FloorToInt(((i + 1) * of.step - of.half + cell) / size), z0 = Mathf.FloorToInt((j * of.step - of.half - cell) / size), z1 = Mathf.FloorToInt(((j + 1) * of.step - of.half + cell) / size);
             for (int z = z0; z <= z1; z++)
                 for (int x = x0; x <= x1; x++) spans[(x, z)] = spans.TryGetValue((x, z), out var had) ? (Mathf.Min(had.lo, lo), Mathf.Max(had.hi, hi)) : (lo, hi);
@@ -99,7 +100,7 @@ public sealed class BrokenSkin
         var skin = new BrokenSkin(of, cell);
         skin.Make(cx * Cells - 1, cy * Cells - 1, cz * Cells - 1);
         skin.LetGo();
-        if (merged) FlatFaces.Merge(skin.at, skin.tris, skin.faces, skin.sides, Slack * (0.5f + 0.5f * cell));
+        if (merged) FlatFaces.Merge(skin.at, skin.tris, skin.faces, skin.Fixed(), Slack * (0.5f + 0.5f * cell));
         return skin;
     }
 
@@ -128,13 +129,18 @@ public sealed class BrokenSkin
             for (int x = 0; x + 1 < S; x++)
                 for (int y = 0; y + 1 < S; y++)
                 {
-                    int me = (z * S + x) * S + y, sum = 0;
+                    int me = (z * S + x) * S + y, sum = 0, stands = 0;
                     index[me] = -1;
                     for (int c = 0; c < 8; c++)
-                        if (solid[me + (c & 1) + (c >> 1 & 1) * S + (c >> 2) * S * S]) sum++;
+                        if (solid[me + (c & 1) + (c >> 1 & 1) * S + (c >> 2) * S * S])
+                        {
+                            sum++;
+                            stands |= 1 << c;
+                        }
                     if (sum == 0 || sum == 8) continue;
                     float mx = (ox + x + 0.5f) * cell, mz = (oz + z + 0.5f) * cell;
-                    if (!of.InHole(mx, mz) && !of.InHole(mx - cell, mz) && !of.InHole(mx + cell, mz) && !of.InHole(mx, mz - cell) && !of.InHole(mx, mz + cell)) continue;
+                    bool about = of.InHole(mx, mz) || of.InHole(mx - cell, mz) || of.InHole(mx + cell, mz) || of.InHole(mx, mz - cell) || of.InHole(mx, mz + cell);
+                    if (!about && !of.HoleWithin(mx - 1.5f * cell, mz - 1.5f * cell, mx + 1.5f * cell, mz + 1.5f * cell)) continue;
                     var corner = new Vector3(ox + x, oy + y, oz + z) * cell;
                     int count = 0;
                     for (int axis = 0; axis < 3; axis++)
@@ -153,11 +159,14 @@ public sealed class BrokenSkin
                             (hits[count], slopes[count], _) = crossings[known];
                             count++;
                         }
-                    var met = Meet(hits, slopes, count, corner, cell);
-                    if (cell <= 1f && sum < 4) met -= Bitten(met, slopes, count);
-                    index[me] = at.Count;
-                    sides.Add(x == 0 || y == 0 || z == 0 || x == S - 2 || y == S - 2 || z == S - 2);
-                    at.Add(new Vector3(Snap(met.x), Snap(met.y), Snap(met.z)));
+                    bool side = x == 0 || y == 0 || z == 0 || x == S - 2 || y == S - 2 || z == S - 2;
+                    var met = OnTheRim(hits, count, corner, Meet(hits, slopes, count, corner, cell), out bool rim);
+                    if (!rim && cell <= 1f)
+                    {
+                        if (sum < 4 && !Soft) met -= Bitten(met, slopes, count);
+                        if (Bares(met, corner, stands, out var covers) && !Thick(ox + x, oy + y, oz + z, stands)) met = covers;
+                    }
+                    index[me] = Point(new Vector3(Snap(met.x), Snap(met.y), Snap(met.z)), side, rim, !about);
                 }
         for (int z = 1; z + 1 < S; z++)
             for (int x = 1; x + 1 < S; x++)
@@ -171,7 +180,9 @@ public sealed class BrokenSkin
                 }
     }
 
-    const float BiteDeep = 0.42f, BiteWide = 1.15f, BiteFrom = 0f, SharpEdge = 0.6f;
+    bool Soft => of.layers != null && of.layers.page.smoothScars;
+
+    const float BiteDeep = 0.42f, BiteWide = 1.15f, BiteFrom = 0f, Covered = 0.15f, SharpEdge = 0.6f;
 
     static Vector3 Bitten(Vector3 p, Span<Vector3> slopes, int count)
     {
@@ -185,6 +196,46 @@ public sealed class BrokenSkin
         if (least > SharpEdge) return Vector3.zero;
         float gone = BrokenCliffs.Noise((p.x + 0.7f * p.y) / BiteWide, (p.z - 0.6f * p.y) / BiteWide, 51) - BiteFrom;
         return gone > 0f ? outward.normalized * (BiteDeep * Mathf.Min(1f, 1.6f * gone)) : Vector3.zero;
+    }
+
+    const int Behind = 3, Up = 0, Along = 1, Across = 2;
+
+    static int Into(int stands, int c, int axis) => (stands >> (c ^ 1 << axis) & 1) != 0 ? 0 : (c >> axis & 1) == 0 ? -1 : 1;
+
+    bool Bares(Vector3 p, Vector3 corner, int stands, out Vector3 covers)
+    {
+        float Kept(float v, float lo, int axis)
+        {
+            float least = lo, most = lo + cell;
+            for (int c = 0; c < 8; c++)
+            {
+                if ((stands >> c & 1) == 0) continue;
+                int into = Into(stands, c, axis);
+                if (into < 0) least = lo + Covered;
+                else if (into > 0) most = lo + cell - Covered;
+            }
+            return Mathf.Clamp(v, least, most);
+        }
+        covers = new Vector3(Kept(p.x, corner.x, Along), Kept(p.y, corner.y, Up), Kept(p.z, corner.z, Across));
+        return covers != p;
+    }
+
+    bool Thick(int x, int y, int z, int stands)
+    {
+        for (int c = 0; c < 8; c++)
+            if ((stands >> c & 1) != 0 && !Solid(x + (c >> 1 & 1), y + (c & 1), z + (c >> 2), Into(stands, c, Along), Into(stands, c, Up), Into(stands, c, Across))) return false;
+        return true;
+    }
+
+    bool Solid(int x, int y, int z, int along, int up, int across)
+    {
+        for (int k = 1; k < Behind * Behind * Behind; k++)
+        {
+            int i = k % Behind, j = k / Behind % Behind, l = k / (Behind * Behind);
+            if (along == 0 && i > 0 || up == 0 && j > 0 || across == 0 && l > 0) continue;
+            if (!hold.Stands(x + i * along, y + j * up, z + l * across, seen)) return false;
+        }
+        return true;
     }
 
     const int Rim = 2, W = Cells + 2 * Rim;
@@ -231,43 +282,15 @@ public sealed class BrokenSkin
         return any;
     }
 
-    void LetGo()
-    {
-        int n = at.Count;
-        var up = new int[n];
-        for (int k = 0; k < n; k++) up[k] = k;
-        int Root(int k)
-        {
-            while (up[k] != k) k = up[k] = up[up[k]];
-            return k;
-        }
-        for (int k = 0; k < tris.Count; k += 3)
-        {
-            int a = Root(tris[k]);
-            up[Root(tris[k + 1])] = a;
-            up[Root(tris[k + 2])] = a;
-        }
-        var held = new bool[n];
-        bool all = true;
-        for (int k = 0; k < n; k++) held[Root(k)] |= sides[k];
-        for (int k = 0; k < tris.Count && all; k += 3) all = held[Root(tris[k])];
-        if (all) return;
-        int kept = 0;
-        for (int f = 0; f < faces.Count; f++)
-        {
-            if (!held[Root(tris[3 * f])]) continue;
-            for (int c = 0; c < 3; c++) tris[3 * kept + c] = tris[3 * f + c];
-            faces[kept++] = faces[f];
-        }
-        tris.RemoveRange(3 * kept, tris.Count - 3 * kept);
-        faces.RemoveRange(kept, faces.Count - kept);
-    }
-
     static float Snap(float v) => Mathf.Floor(v * 256f + 0.5f) / 256f;
 
     void Quad(bool here, int a, int b, int c, int d, int edge)
     {
-        if (a < 0 || b < 0 || c < 0 || d < 0) return;
+        if (a < 0 || b < 0 || c < 0 || d < 0 || BesideTheHole(a, b, c, d))
+        {
+            LeaveOff(a, b, c, d);
+            return;
+        }
         var face = crossings[crossed[edge]].face;
         if (!here) (b, d) = (d, b);
         if ((at[a] - at[c]).sqrMagnitude <= (at[b] - at[d]).sqrMagnitude) (a, b, c, d) = (b, c, d, a);
@@ -277,7 +300,7 @@ public sealed class BrokenSkin
 
     void Three(int a, int b, int c, StoneFace face)
     {
-        if (Vector3.Cross(at[b] - at[a], at[c] - at[a]).sqrMagnitude < 1e-8f) return;
+        if (a == b || b == c || c == a || !(rims[a] && rims[b] && rims[c]) && Vector3.Cross(at[b] - at[a], at[c] - at[a]).sqrMagnitude < 1e-8f) return;
         tris.Add(a);
         tris.Add(b);
         tris.Add(c);
@@ -326,10 +349,41 @@ public sealed class BrokenSkin
             return;
         }
         if (outside.bite > 0) face.scar = face.fresh = true;
+        if (outside.bite > 0 && !broke && outside.scar.Smooth)
+        {
+            n = of.ShellSlope(outside.scar, hit, seen);
+            return;
+        }
         if (outside.bite > 0 && !broke && (inside.piece == null || outside.piece == null))
         {
             var into = of.Inward(Mathf.RoundToInt(hit.x * BrokenCliffs.Unit), Mathf.RoundToInt(hit.y * BrokenCliffs.Unit), Mathf.RoundToInt(hit.z * BrokenCliffs.Unit), seen);
             n = inside.block == outside.block ? -into : outside.scar.Between(inside.block, outside.block, air - rock);
+            return;
+        }
+        if (of.layers != null && of.layers.page.turfToTheRim && !broke && inside.side != RockSide.Heap)
+        {
+            bool eaten = outside.layered || outside.bite > 0;
+            if (eaten) face.side = RockSide.Wall;
+            else
+            {
+                n = of.DrawnSlope(hit.x, hit.z);
+                face.side = RockSide.Ground;
+                return;
+            }
+        }
+        if (inside.layered)
+        {
+            var part = inside.here.Part;
+            face.soft = part == LayerPart.Soft;
+            face.column = part == LayerPart.Stone && of.Columned;
+            face.tone = (byte)(hit.y > of.Ground(hit.x, hit.z) - RimDeep && !of.layers.page.turfToTheRim ? 7 : 0);
+            face.scar = broke;
+            n = broke && !parted ? way : outside.layered ? of.LayerSlope(inside, outside, hit, air - rock, of.Ground(hit.x, hit.z), sr, seen) : of.DrawnSlope(hit.x, hit.z);
+            return;
+        }
+        if (outside.layered)
+        {
+            n = -of.Inward(Mathf.RoundToInt(hit.x * BrokenCliffs.Unit), Mathf.RoundToInt(hit.y * BrokenCliffs.Unit), Mathf.RoundToInt(hit.z * BrokenCliffs.Unit), seen);
             return;
         }
         if (outside.piece == null)
@@ -393,8 +447,11 @@ public sealed class BrokenSkin
         n = of.WornSlope(inside, inward);
     }
 
+    const float RimDeep = 1.8f;
+
     static bool Parted(in BrokenCliffs.Place a, in BrokenCliffs.Place b)
     {
+        if (a.layered && b.layered) return a.here.layer != b.here.layer || !a.joint.Same(b.joint);
         if (a.piece == null || b.piece == null) return false;
         if (a.drum.high > 0 && b.drum.high > 0) return !a.drum.OneColumn(b.drum) || a.drum.k != b.drum.k;
         return a.cell != b.cell || a.leaf != b.leaf;

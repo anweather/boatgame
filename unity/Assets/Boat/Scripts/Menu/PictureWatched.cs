@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Watches how long the graphics card takes a picture once the clouds are light and goes a rung down the ladder when it stays too slow (PictureStepped, PictureRungs, #1647): first the four samples a pixel for an edge filter, then a smaller picture. Keeps the rung with the card's name and saying each step once in the log. Not in the first minute, while an island or a save is being made or the menu is open, in a game in the background, where the player chose both the size and the smoothing or a detail was given, nor in any run with fixed frames or a folder of its own, as every tool's is. On a machine that has never chosen it begins at two thirds of each side and lets the picture grow within seconds to what the card carries (PictureGrows); -picture-grows lets a tool's run do so too.
+// Watches how long the graphics card takes a picture and goes a rung down the ladder when it stays too slow (PictureStepped, PictureRungs, #1647): first the four samples a pixel for an edge filter, then a smaller picture, and only after the smallest do the clouds give way (CloudsWatched). A rung it goes down or up by itself is for this session and is written nowhere (Settings.RungThisSession); each step is said once in the log. Not in the first minute, while an island or a save is being made or the menu is open, in a game in the background, where the player chose both the size and the smoothing or a detail was given, nor in any run with fixed frames or a folder of its own, as every tool's is. On a machine that has never chosen it begins at two thirds of each side and lets the picture grow within seconds to what the card carries (PictureGrows); -picture-grows lets a tool's run do so too.
 public sealed class PictureWatched : MonoBehaviour
 {
     public const string GrowsFlag = "-picture-grows";
@@ -22,7 +22,7 @@ public sealed class PictureWatched : MonoBehaviour
         watch.AddComponent<PictureWatched>();
     }
 
-    static bool ByItself => !Settings.DetailGiven && Settings.Detail < 2 && CloudsLight.On;
+    static bool ByItself => !Settings.DetailGiven && Settings.Detail < 2;
 
     static bool ChoosesASize => !Settings.DetailGiven && Settings.Detail < 2 && Settings.PictureSize == PictureSizes.ByItself;
 
@@ -64,13 +64,16 @@ public sealed class PictureWatched : MonoBehaviour
         float processor = told ? (float)(timing[0].cpuMainThreadFrameTime - timing[0].cpuMainThreadPresentWaitTime) * 0.001f : 0f;
         int was = SettingsApplied.Rung;
         var (first, last) = PictureRungs.Range(Settings.Smoothing, Settings.PictureSize, Settings.Detail);
-        int rung = pictures.Took(GameClock.FrameTookSeconds, card, processor, was, first, last);
+        int rung = pictures.Took(GameClock.FrameTookSeconds, card, processor, was, first, last, SlowOver);
         if (rung == was) return;
-        Draw(rung, "the graphics card stayed " + (rung > was
-            ? $"over {PictureStepped.CardSlow * 1000f:0} ms a picture for {PictureStepped.SlowFor:0} s"
-            : $"under {PictureStepped.QuickEnoughFrom(was) * 1000f:0.#} ms a picture for {PictureStepped.QuickFor:0} s"));
-        Settings.Save();
+        float slowOver = SlowOver;
+        Settings.RungThisSession = rung;
+        Drawn("the graphics card stayed " + (rung > was
+            ? $"over {slowOver * 1000f:0} ms a picture for {PictureStepped.SlowFor:0} s"
+            : $"under {PictureStepped.QuickEnoughFrom(was) * 1000f:0.#} ms a picture for {PictureStepped.QuickFor:0} s") + ", for this session");
     }
+
+    static float SlowOver => CloudsLight.On ? PictureStepped.CardSlow : SlowPictures.CardSlow;
 
     void Grow()
     {
@@ -118,6 +121,11 @@ public sealed class PictureWatched : MonoBehaviour
     {
         Settings.PictureRung = rung;
         Settings.PictureKeptFor = SystemInfo.graphicsDeviceName;
+        Drawn(why);
+    }
+
+    static void Drawn(string why)
+    {
         SettingsApplied.Picture();
         var drawn = SettingsApplied.PictureNow;
         string edges = drawn.samples > 1 ? $"{drawn.samples} samples a pixel" : drawn.filter ? "the edge filter" : "nothing";

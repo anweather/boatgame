@@ -1,20 +1,20 @@
-// A storm as one solid body, near and far (-cloud-fluff, StormsAfar.cs), and how it is drawn from some 15 to 76 km off: walked to its skin and not marched, for out there the weather map's
+// A storm as one solid body, near and far (-cloud-fluff, StormsAfar.cs), and how it is drawn from some 24 to 76 km off: walked to its skin and not marched, for out there the weather map's
 // texel is a tenth of a tower and a step of the march a third of one. The shape is four columns run together and leaning downwind under a lens of ice, lumped by two sizes of head (the clouds'
 // fine noise); each look is walked to its skin in a few strides, bare of the noise till it is near, and the light asked by how the skin stands toward the sun a little way and a long way on. So
 // folds hide and shade one another as a real tower's do, from every side. It has no floor and no foot: low down it goes soft into the air and into one grey veil of rain, which is gone at the
 // sea's line. The air before it is the sky's own colour there, thickest low. It is drawn in the clouds' own pass (BeforeStormsAfar in SkyCommon.hlsl), behind every marched cloud: a part of the
-// pixels a frame, kept with theirs, so it is as soft as they are and costs a part of what it would in the skybox. The march draws the same body near by (StormBody.hlsl) and comes in before
-// this from 22 to 17 km; this goes from 17 to 15.
+// pixels a frame, kept with theirs, so it is as soft as they are and costs a part of what it would in the skybox. The march draws the same body near by (StormBody.hlsl), on a dark base with its
+// rain under it, and comes in before this from 31 to 26 km; this goes from 26 to 24. (Until 25 December 2026 from 22 and 17: the first storm a new world shows stands 22 km off, and had no foot.)
 // By day (AfarDay; the Day numbers) it is a white top over a slate foot with its rain down to the line, seen to 90 km; under a low sun and by night none of that is in it.
 #ifndef BOAT_STORM_AFAR
 #define BOAT_STORM_AFAR
 
 #include "StormShade.hlsl"
 
-static const float AfarFrom = 15000.0;
-static const float AfarWhole = 17000.0;
-static const float AfarMarchGoes = 17000.0;
-static const float AfarMarchGone = 22000.0;
+static const float AfarFrom = 24000.0;
+static const float AfarWhole = 26000.0;
+static const float AfarMarchGoes = 26000.0;
+static const float AfarMarchGone = 31000.0;
 static const float AfarFullFrom = 34000.0;
 static const float AfarFullWhole = 21000.0;
 static const float AfarFullLeast = 0.1;

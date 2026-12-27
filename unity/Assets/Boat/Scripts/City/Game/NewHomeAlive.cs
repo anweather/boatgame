@@ -128,6 +128,7 @@ public sealed class NewHomeAlive : LiveVillage
         var n = life.Now(life.people[who], t);
         if (Lands(who) && world < came.handed[who] + StillArriving) CrossingFaces.Lay(ref n, who, CrossingPart.FirstEvening);
         n.wet = Lands(who) && landfall.Wet(who, world);
+        if (Lands(who)) landfall.Watches(ref n, world);
         return n;
     }
 
@@ -346,8 +347,8 @@ public sealed class NewHomeAlive : LiveVillage
         for (int k = 0; k < 12; k++)
         {
             var off = HomeVillageSite.Compass(k * 30f) * 0.75f;
-            if (!feet.Free(lamp + off)) continue;
-            if (k == 0 || Vector2.Dot(off.normalized, (plan.site.middle - lamp).normalized) > Vector2.Dot(way.normalized, (plan.site.middle - lamp).normalized) || !feet.Free(lamp + way.normalized * 0.75f)) way = off.normalized;
+            if (!feet.Reached(lamp + off)) continue;
+            if (k == 0 || Vector2.Dot(off.normalized, (plan.site.middle - lamp).normalized) > Vector2.Dot(way.normalized, (plan.site.middle - lamp).normalized) || !feet.Reached(lamp + way.normalized * 0.75f)) way = off.normalized;
         }
         return Post("the lamp", lamp + way * 0.75f, lamp, Posture.Stand, 1f, "picking fruit");
     }

@@ -27,6 +27,8 @@ public class NetVoice : MonoBehaviour
 
     public string Channel { get; private set; }
     public bool Muted { get; private set; }
+    public bool Hears => Channel != null || joining;
+    bool joining;
     public string Problem { get; private set; }
     public int Others { get; private set; }
     public int Placed { get; private set; }
@@ -109,6 +111,8 @@ public class NetVoice : MonoBehaviour
             VivoxService.Instance.ParticipantRemovedFromChannel -= Removed;
             VivoxService.Instance.ParticipantRemovedFromChannel += Removed;
             string channel = "boat-" + sessionId;
+            if (Muted) VivoxService.Instance.MuteInputDevice();
+            joining = true;
             await VivoxService.Instance.JoinGroupChannelAsync(channel, ChatCapability.AudioOnly);
             Channel = channel;
             if (Muted) VivoxService.Instance.MuteInputDevice();
@@ -121,7 +125,7 @@ public class NetVoice : MonoBehaviour
         }
         finally
         {
-            busy = false;
+            busy = joining = false;
         }
     }
 

@@ -6,12 +6,21 @@ using UnityEngine;
 
 public class WaysThroughWallsTests
 {
+    [OneTimeSetUp]
+    public void EveryPlaceHasItsGround()
+    {
+        IslandHomesHanded.Fill();
+        HomeIslandGround.Fill();
+        NearIsleGround.Fill();
+    }
+
     static IEnumerable<SettlementPlan> Settlements() => TestGroundVillages.Keys.Select(TestGroundVillages.Plan);
 
     static List<WallCrossing> Of(SettlementPlan v)
     {
+        var retaining = TestGrounds.Of(v.key) is WorkedGround g ? WaysThroughWalls.Retaining(g) : Enumerable.Empty<(Vector2 a, Vector2 b, string what)>();
         var ways = v.ways.Select(w => w.line).ToList();
-        return WaysThroughWalls.Crossings(v.key, ways, WaysThroughWalls.Bounds(v).Concat(TestGrounds.Of(v.key) is WorkedGround g ? WaysThroughWalls.Retaining(g) : System.Array.Empty<(Vector2, Vector2, string)>()));
+        return WaysThroughWalls.Crossings(v.key, ways, WaysThroughWalls.Bounds(v).Concat(retaining));
     }
 
     [Test]

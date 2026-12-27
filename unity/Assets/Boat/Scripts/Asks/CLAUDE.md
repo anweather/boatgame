@@ -33,8 +33,8 @@
   goods, fish and yard's offer, read by the game off the seed's islands. With it the city is in the crew's economy and
   `CrewAsks.yard` builds the ship: `Quote(player, count)`, `PayTheYard(player, now, count)`, and `yard.LayByTheSlip`, `Standing`,
   `Rising` for the slip. **Hand in the same city for a load:** a text with a yard in it will not read against none or another.
-- **`SlipPay(asks)`** (#1655): paying the wright by hand: `Lay(player, coins, now)` on the bench, `TakeBack` until the knife begins, `Step(now)` says `Cut` when the
-  tally is through and the piece is paid, `Cutting(now)` for the drawing, `GiveBack()` before a save. `City/Game/SlipInPlay` calls it on the keeper's machine.
+- **`SlipPay`** (`CrewAsks.bench`, #1655): paying the wright by hand: `Lay(player, coins, now)` on the bench, `TakeBack` until the knife begins, `Step(now)` says `Cut` when the
+  tally is through and the piece is paid, `Cutting(now)` for the drawing, `GiveBack()` when nobody is there; a save has the coins in their purses. Any player's: `TradeAct.Bench` (an empty hand), `BenchFromPalm` (an open palm), stepped by `Drawn/TradeInPlay` on the host, wherever it is; a friend is told what lies there.
 - **`CrewBook.Here`**: the crew's one `CrewAsks` in play, whoever keeps it: `Drawn/TradeInPlay` with `-trade`, `City/Game/CrewBookInPlay` when only the ship is made
   (`-ship-made`). **What draws or sells a thing the crew has paid for asks here** and keeps no count of its own; nobody makes a second `CrewAsks`. `Yard` is the
   nearest great city's whose yard builds ships (`City`, found on a worker); `PayAPieceByHand` is the Debug page's: no coin moves.
@@ -66,8 +66,9 @@
 - **`IStall`**, one way for every stall: `Place`, `Mat` (`StallMat`), `ForSale`, `Buy`, `Answers`, `Sell`. A new place's stall is a class with these.
 - **`NextShore`** (`CrewAsks.shore`, on with `eachToAnotherShore`, which play always sets; why and the numbers: `docs/design/studies/first-evenings-jobs/`): **the day's shore**,
   the one everything asked over the water lies on. None until the first pay at home, which hangs a job over the water that same moment (`Paid`); then a village never been to, then the shore
-  told of (`Told`, handed in by play from `KnownHere`), then the nearest never been to; once all have been, the village every second time and between them the one longest ago; never the last one. `Been(place)` is any landing, `sent` the days, saved.
-  `Ways`: the first job to a shore with nobody on it pays the way there and back. `NotFromAHand()` is what `Errands` may not ask for. Off (the tests' default), the board is as it was.
+  told of (`Told`, handed in by play from `KnownHere`), then the nearest never been to; once all have been, the village every second time and between them the one longest ago; never the last one. `Been(place)` is any landing on a shore with nobody on it, `sent` the days, saved; a village's turn is
+  taken only by a job there (`Took`), or a crew that calls to sell loses the parcel by it (`docs/research/checks/her-launch-in-time.md`). `Ways`: the first job to a shore with nobody on it pays the way there and back, a parcel does every time.
+  What lies over the water home pays out of its reserve too (`VillageAsks.FromTheReserve`), never more than its chest holds. `NotFromAHand()` is what `Errands` may not ask for. Off (the tests' default), the board is as it was.
 - **`TradeRound.Do(asks, deed, player, now)`**: what a hand closed on (`TradeDeed`: a token, a thing for sale, an answer, fallen coins), done or not at all.
 - **`TradePlaces`, `TradeFrame`, `TradeMat`**: where everything lies, in the board's or the stall's own frame. **`TradeThings`**: the same as kit recipes,
   drawn alike by the game and the picture bench (`--trade`).

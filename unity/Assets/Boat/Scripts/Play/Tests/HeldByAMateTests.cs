@@ -18,11 +18,13 @@ public class HeldByAMateTests
         public int RestCode => 0;
         public string Key => "mate";
         public int Who => who;
+        public int Look => 0;
         public bool InWater => false;
         public Vector3 Eyes => Vector3.up * 1.6f;
         public float LookYaw => 0f;
         public bool HandRaised => false;
         public bool HandHeldOut => false;
+        public bool BothHeldOut => false;
         public int PurseHand => -1;
         public Vector4? Wing => null;
         public Vector3 Palm(int hand, out Vector3 facing)

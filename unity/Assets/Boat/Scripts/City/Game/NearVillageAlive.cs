@@ -11,6 +11,9 @@ public sealed class NearVillageAlive : LiveVillage
     readonly Vector2 at;
     readonly LivePost meets;
     readonly List<LiveStay> marusDay;
+    readonly int day;
+    readonly Dictionary<int, HomeBed> beds = new();
+    bool cool;
     readonly Dictionary<HomePost, LivePost> posts = new();
     readonly Folk folk;
     readonly DaySky sky;
@@ -87,7 +90,6 @@ public sealed class NearVillageAlive : LiveVillage
 
     public override WayGround WaysGround()
     {
-        NearVillageMade.Handed(plan);
         var lines = new List<(Vector2[] line, float half)>();
         foreach (var w in plan.ways) lines.Add((System.Array.ConvertAll(w.line, p => p + at), 1f));
         return TownWayGround.Of(NearVillageMade.Settlement(plan), plan.Ground, lines, (x, z) => plan.Ground(new Vector2(x, z) - at), 0f, at);
@@ -151,6 +153,41 @@ public sealed class NearVillageAlive : LiveVillage
         marusDay.Clear();
         marusDay.AddRange(Maru.stays);
     }
+
+    public IReadOnlyDictionary<int, HomeBed> Beds => beds;
+
+    public const int UpLate = 2;
+
+    static bool Child(int who) => NearCast.All[who].mother >= 0;
+
+    public override void NightLaid()
+    {
+        bool wet = WetEvening;
+        cool = wet || Nights.Cool(plan.site.seed, day);
+        if (!wet) Nights.StayUp(life.people, life.people.FindAll(p => !Child(p.index) && p.stays.Count > 1 && p.stays[^2].post is { place: "fire" }).ConvertAll(p => p.index), UpLate, plan.site.seed, day, secondsAnHour);
+        WeatherLaid();
+        var laid = new List<HomeBed>();
+        foreach (var hut in plan.huts)
+        {
+            var own = new List<int>();
+            for (int i = 0; i < NearVillageFolk.People.Length; i++) if (NearVillageFolk.People[i].hut == hut.index) own.Add(i);
+            var here = new List<HomeBed>();
+            HomeNights.Lay(plan, hut.index, Nights.Together(own, Child, Old), here);
+            var ways = new HomeIndoors(plan, hut, here, plan.Ground);
+            foreach (var bed in here) bed.toTheDoor = ways.ToTheDoor(bed);
+            laid.AddRange(here);
+        }
+        var shift = new Vector3(at.x, 0f, at.y);
+        foreach (var bed in laid)
+        {
+            bed.at += shift;
+            bed.toTheDoor = bed.toTheDoor.ConvertAll(p => p + shift);
+            beds[bed.who] = bed;
+            life.Instead(life.people[bed.who], Slept(bed.who, life.people[bed.who].stays));
+        }
+    }
+
+    List<LiveStay> Slept(int who, IReadOnlyList<LiveStay> stays) => beds.TryGetValue(who, out var bed) ? Nights.With(stays, bed, Nights.Cool(plan.site.seed, day - 1), cool, (a, b) => Way(a - at, b - at, 0f, Ambles).path, secondsAnHour) : new List<LiveStay>(stays);
 
     Vector3 Put(Vector2 p, float up) => new(p.x + at.x, up, p.y + at.y);
 
@@ -310,12 +347,12 @@ public sealed class NearVillageAlive : LiveVillage
             stays.Add(new LiveStay { from = back.to, to = s.to, post = s.post });
             foreach (var later in marusDay)
                 if (later.from >= s.to - 0.01f) stays.Add(later);
-            life.Instead(Maru, stays);
+            life.Instead(Maru, Slept(NearVillageFolk.Maru, stays));
             return true;
         }
         var home = Way(Foot(meets) - at, plan.huts[NearVillageFolk.People[NearVillageFolk.Maru].hut].DoorOut, until, Ambles);
         stays.Add(home);
-        life.Instead(Maru, stays);
+        life.Instead(Maru, Slept(NearVillageFolk.Maru, stays));
         return true;
     }
 

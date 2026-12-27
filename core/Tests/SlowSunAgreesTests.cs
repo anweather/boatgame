@@ -10,7 +10,7 @@ public sealed class SlowSunAgreesTests
     static PaceSettings Paced(float times, float nights = SlowSun.Even)
     {
         var pace = PaceSettings.Default;
-        (pace[SunPace.Slow], pace[SunPace.Nights]) = (times, nights);
+        (pace[SunPace.Slow], pace[SunPace.NightPace]) = (times, nights);
         return pace;
     }
 
@@ -129,8 +129,8 @@ public sealed class SlowSunAgreesTests
         Assert.AreEqual(3f, Of("Boat.exe", "-slow-sun", "-aboard")[SunPace.Slow]);
         Assert.AreEqual(2f, Of("Boat.exe", "-slow-sun", "2")[SunPace.Slow]);
         Assert.AreEqual(1f, Of("Boat.exe", "-aboard")[SunPace.Slow]);
-        Assert.AreEqual(SlowSun.NightsQuicker, Of("Boat.exe", "-slow-sun", "-short-nights")[SunPace.Nights]);
-        Assert.AreEqual(1f, Of("Boat.exe", "-slow-sun")[SunPace.Nights], "off unless asked for");
+        Assert.AreEqual(SlowSun.NightsQuicker, Of("Boat.exe", "-slow-sun", "-short-nights")[SunPace.NightPace]);
+        Assert.AreEqual(1f, Of("Boat.exe", "-slow-sun")[SunPace.NightPace], "off unless asked for");
         var mine = Of("Boat.exe", "-slow-sun");
         Assert.AreEqual(1f, PaceSettings.Default.FilledFrom(mine)[SunPace.Slow], "the host's even sun is the crew's");
         var older = PaceSettings.Default;

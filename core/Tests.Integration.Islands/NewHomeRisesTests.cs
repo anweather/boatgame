@@ -231,6 +231,8 @@ public class NewHomeRisesTests
             {
                 for (int i = 1; i < p.stays.Count; i++)
                     if (p.stays[i].from < p.stays[i - 1].to - 0.02f) bad.Add($"day {day} {p.name}: two places at {p.stays[i].from / Hour:0.0}");
+                foreach (var s in p.stays.Where(s => s.Walks))
+                    if (Enumerable.Range(0, (s.path.Length - 1) * 4).Select(k => Vector3.Lerp(s.path[k / 4], s.path[k / 4 + 1], k % 4 * 0.25f)).Any(q => boxes.Exists(b => b.Holds(q + Vector3.up * 0.9f)))) bad.Add($"day {day} {p.name}: walks through a wall from {s.from / Hour:0.0} to {s.to / Hour:0.0}");
                 LiveNow? was = null;
                 for (float t = 0f; t < 24f * Hour; t += 0.5f)
                 {

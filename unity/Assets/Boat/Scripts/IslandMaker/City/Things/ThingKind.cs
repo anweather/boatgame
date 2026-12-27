@@ -34,7 +34,7 @@ public static class ThingKinds
         var words = new System.Text.StringBuilder();
         for (int i = 0; i < name.Length; i++)
         {
-            if (i > 0 && char.IsUpper(name[i])) words.Append(' ');
+            if (i > 0 && name[i] is >= 'A' and <= 'Z') words.Append(' ');
             words.Append(char.ToLowerInvariant(name[i]));
         }
         return words.ToString();

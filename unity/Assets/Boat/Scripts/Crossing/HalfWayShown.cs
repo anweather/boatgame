@@ -19,13 +19,13 @@ public sealed class HalfWayShown : MonoBehaviour
         public Quaternion turn;
         public bool laid;
         public double heardTo = double.PositiveInfinity;
-        public readonly double[] fell = new double[SeaBirds.Workers];
+        public readonly double[] fell = new double[SeaBirds.WorkersNow];
     }
 
     readonly Dictionary<int, Shown> shown = new();
     readonly List<int> gone = new();
-    readonly Matrix4x4[] matrices = new Matrix4x4[Fishes];
-    readonly Vector4[] beats = new Vector4[Fishes];
+    readonly Matrix4x4[] matrices = new Matrix4x4[SeaBirds.TrulyWorkers];
+    readonly Vector4[] beats = new Vector4[SeaBirds.TrulyWorkers];
     MaterialPropertyBlock block;
     readonly SeaCompany gulls = new();
     Material fishes;
@@ -279,7 +279,7 @@ public sealed class HalfWayShown : MonoBehaviour
     {
         if (gulls.Ready())
         {
-            for (int b = 0; b < SeaBirds.Workers; b++)
+            for (int b = 0; b < SeaBirds.WorkersNow; b++)
             {
                 var one = SeaBirds.Working(seed, b, now);
                 gulls.Winged(b, one, at, now, away);
@@ -287,7 +287,7 @@ public sealed class HalfWayShown : MonoBehaviour
                 s.fell[b] = now;
                 Wake.Splash(at + new Vector3(one.at.x, 0f, one.at.z), 0.5f, 0.08f);
             }
-            gulls.Draw(SeaBirds.Workers);
+            gulls.Draw(SeaBirds.WorkersNow);
         }
         if (away > FishTo || Fish.Instance == null || Fish.Instance.material == null) return;
         if (fishes == null)

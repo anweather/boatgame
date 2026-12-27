@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The sailor knocked down (D24, B296): a knock (a lightning charm's, a throw against an iceberg, a blow) lays the body down and opens both hands, which hold nothing until up; a crew mate's hand held on the lying body helps it up in about 2 s (sent from the helper's machine, heard here), alone it comes to after 30 s, and down in the water with no boat near it washes ashore as when a boat is lost (KnockedDown, HelpUp).
+// The sailor knocked down (D24, B296): a knock (a lightning charm's, a throw against an iceberg, a blow) lays the body down and opens both hands, which hold nothing until up; a crew mate's hand held on the lying body helps it up in about 2 s (sent from the helper's machine, heard here), alone it comes to after 8 s, its eyes clearing and a hand lifted before them, and down in the water with no boat near it washes ashore as when a boat is lost (KnockedDown, HelpUp).
 public partial class Sailor
 {
     public const float HelpSentEvery = 0.1f;

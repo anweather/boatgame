@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A player's rigged body posed as plain sums (out of RobotBody, R47): how its standing, walking and running blend with its pace, where it lies laid out head first, the breaststroke's and the treading's reach of each arm and kick of each leg, how far its hips let down and its back leans over a reach or a crouch, a palm's facing, and the cloth's tube (a belt, a band, the hat) as numbers; RobotBody turns its bones and makes its meshes from these.
+// A player's rigged body posed as plain sums (out of RobotBody, R47): how its standing, walking and running blend with its pace, how far behind its eyes it stands (one's own further than another's, but at the oars both the same, and the robot's at every grip it steps to: where one stands to a grip is measured off one's own shoulders, and no arm has reach to spare; a person kneeling to a low grip is laid from the eyes alike on every machine), how far a rower slides after the oars where the sea has moved the grip out of reach, where it lies laid out head first, the breaststroke's and the treading's reach of each arm and kick of each leg, how far its hips let down and its back leans over a reach or a crouch, a palm's facing, and the cloth's tube (a belt, a band, the hat) as numbers; RobotBody turns its bones and makes its meshes from these.
 public static class BodyPose
 {
     public const float StrokeSeconds = 1.3f, TreadSeconds = 2.2f, ReachOut = 0.55f, Sweep = 0.45f, Kick = 0.4f, Lean = 58f, Lift = 0.3f;
@@ -14,6 +14,31 @@ public static class BodyPose
     }
 
     public static float WalkSpeed(float pace, float shows) => Mathf.Clamp(pace / 1.6f, 0.6f, 1.6f) * shows;
+
+    public const float OwnBehind = 0.26f, SeenBehind = 0.1f, SitsBackIn = 0.45f;
+
+    public const float ShoulderGives = 0.12f, ReachUsed = 0.98f;
+
+    public static float GripReach(float arm, float palm) => arm * ReachUsed + palm;
+
+    public static Vector3 ShoulderGiven(Vector3 given, Vector3 short_) => Vector3.ClampMagnitude(given + short_, ShoulderGives);
+
+    public static bool StandsBackTo(Grip g, bool carried, bool person) => g == Grip.Oar || !person && !carried;
+
+    public static float ToTheOars(float rows, bool rowing, float dt) => Mathf.MoveTowards(rows, rowing ? 1f : 0f, dt / SitsBackIn);
+
+    public static float Behind(bool own, float rows) => own ? OwnBehind : Mathf.Lerp(SeenBehind, OwnBehind, rows);
+
+    public const float MostSlide = 0.12f;
+
+    public static Vector3 SlidToReach(Vector3 left, Vector3? leftTo, float leftArm, Vector3 right, Vector3? rightTo, float rightArm)
+    {
+        var slid = Vector3.zero;
+        for (int k = 0; k < 8; k++) slid += (Short(left + slid, leftTo, leftArm) + Short(right + slid, rightTo, rightArm)) * 0.7f;
+        return Vector3.ClampMagnitude(slid, MostSlide);
+    }
+
+    static Vector3 Short(Vector3 shoulder, Vector3? to, float arm) => to.HasValue ? Grips.Step(shoulder, to.Value, arm) : Vector3.zero;
 
     public static Vector3 Stood(Vector3 eyes, float eyeHeight, bool swimming, float crouch, Quaternion facing, float back) => eyes - Vector3.up * (eyeHeight - (swimming ? 0f : crouch)) - facing * new Vector3(0f, 0f, back);
 

@@ -31,9 +31,11 @@ public static class NearVillageKit
         inside = NearInsides.Lay,
     };
 
-    public static KitRecipe Make(SettlementBuilding b, Func<Vector2, float> below = null)
+    public static KitRecipe Make(SettlementBuilding b, Func<Vector2, float> below = null) => Make(b, NearVillageMade.Plan, below);
+
+    public static KitRecipe Make(SettlementBuilding b, HomeVillagePlan plan, Func<Vector2, float> below)
     {
-        if (b.kit != Hammocks) return HomeVillageKit.House(b, NearVillageMade.Plan, Style, below);
+        if (b.kit != Hammocks) return HomeVillageKit.House(b, plan, Style, below);
         var c = new KitRecipe("plain", b.kit, BuildingRole.Works, true, 0f, 0f, 17) { floor = 0f };
         HammockHouse(c, p => below?.Invoke(new Vector2(b.wide * 0.5f - p.x, b.deep * 0.5f - p.y)) ?? 0f);
         return HomeVillageKit.Turned(c, b.wide, b.deep);

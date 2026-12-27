@@ -13,6 +13,7 @@ public sealed class TownLadder
     public Vector3 foot, head, faces, before, past;
     public float wide;
     public bool water;
+    public Vector3? shelf;
     public string stopped;
 
     public bool Climbed => stopped == null;

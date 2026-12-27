@@ -7,7 +7,7 @@ using UnityEngine;
 public sealed class DoorField
 {
     public const float Cell = 2f, Most = 28f, Low = -28f, Top = 356f;
-    const float Unit = 1f / 1024f;
+    const float Unit = 1f / 1024f, SoftDeeper = 4.6f;
     static readonly int nx = 561, ny = (int)((Top - Low) / Cell) + 1, nz = 561;
     static readonly Vector3 lo = new(-568f, Low, -560f);
 
@@ -52,11 +52,12 @@ public sealed class DoorField
                 for (int a = -1; a <= 1; a++)
                     for (int b = -1; b <= 1; b++) most = Mathf.Max(most, Mathf.Abs(big.Height(x + 2f * a, z + 2f * b) - h) / (2f * Mathf.Sqrt(Mathf.Max(1, a * a + b * b))));
                 float share = 1f / Mathf.Sqrt(1f + most * most), sea = Mathf.Clamp01((most - 1.2f) / 1.5f) * Shaping.Between(4f, -30f, x);
+                float soft = DoorBig.SoftAtTheSea(new Vector2(x, z)) * Mathf.Clamp01((Mathf.Abs(z - DoorIsland.DoorNorth) - 58f) / 20f);
                 for (int j = 0; j < ny; j++)
                 {
                     var p = new Vector3(x, lo.y + j * Cell, z);
-                    float worn = Mathf.Clamp01(1f - Mathf.Abs(p.y - 1.4f) / 3.6f);
-                    f[(k * ny + j) * nx + i] = Opened(p, (p.y - h) * share + sea * worn * (2.6f + 1.8f * Shaping.Noise(x / 17f, z / 17f, 1680)));
+                    float worn = Mathf.Clamp01(1f - Mathf.Abs(p.y - Mathf.Lerp(1.4f, 2.4f, soft)) / Mathf.Lerp(3.6f, 5f, soft));
+                    f[(k * ny + j) * nx + i] = Opened(p, (p.y - h) * share + sea * worn * (2.6f + 1.8f * Shaping.Noise(x / 17f, z / 17f, 1680) + SoftDeeper * soft));
                 }
             }
         });

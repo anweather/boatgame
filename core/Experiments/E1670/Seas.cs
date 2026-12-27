@@ -13,14 +13,21 @@ public sealed class Seas
     public readonly SeaCurrents streams;
     public readonly WindBelts belts;
     readonly float[] over;
+    public readonly bool[] everyCloud, cloudsBefore, clouds;
 
     public Seas(int seed)
     {
         this.seed = seed;
-        spots = Horizon.Spots(IslandLayout.All(seed, Horizon.Avoid(seed)));
+        var placed = IslandLayout.All(seed, Horizon.Avoid(seed));
+        spots = Horizon.Spots(placed);
         var home = IslandPlan.Home(seed);
         var e = home.Extent;
         spots.Insert(0, new Horizon.Spot { at = home.centre, top = e.peak + Horizon.Trees, width = 2f * e.radius * Mathf.Sqrt(e.stretch) });
+        var plans = placed.Select(p => MadeIslands.Outline(p)).ToArray();
+        bool[] With(System.Func<IslandPlan, bool> cloud) => plans.Select(cloud).Prepend(true).ToArray();
+        everyCloud = With(_ => true);
+        cloudsBefore = With(p => p.peak * Mathf.InverseLerp(60f, 150f, Mathf.Max(p.radius, p.half * 0.6f)) >= 25f || Mathf.Max(p.radius, p.half * 0.6f) >= 220f);
+        clouds = With(p => LandCloud.Stands(p.radius, p.peak));
         over = spots.Select(s => Mathf.Sqrt(2f * Horizon.WorldRadius * s.top)).ToArray();
         belts = new WindBelts(seed);
         streams = new SeaCurrents(belts, spots.Select(s => (s.at, s.width * 0.5f)));

@@ -42,6 +42,7 @@ public static class AsksSaved
 
     public static string Write(CrewAsks asks, bool toAFriend = false)
     {
+        if (!toAFriend && asks.bench.Laid > 0) return asks.bench.AsIfGivenBack(() => Write(asks));
         var sb = new StringBuilder();
         Into(asks, sb, toAFriend);
         return sb.ToString();
@@ -94,6 +95,7 @@ public static class AsksSaved
             Held(sb, asks.yard.slip);
             if (asks.yard.owed > 0) Line(sb, "owed").And(asks.yard.owed).Append('\n');
             foreach (double at in asks.yard.paidAt) Line(sb, "piece").And(D(at)).Append('\n');
+            if (toAFriend && asks.bench.Laid > 0) Line(sb, "bench").And(asks.bench.Laid).And(asks.bench.Bargained ? 1 : 0).Append('\n');
         }
         foreach (var h in asks.economy.lying)
         {
@@ -195,6 +197,9 @@ public static class AsksSaved
                         break;
                     case "piece":
                         asks.yard.paidAt.Add(D(w[1]));
+                        break;
+                    case "bench":
+                        asks.bench.Show(I(w[1]), w[2] == "1");
                         break;
                     case "jobs":
                         asks.jobs = I(w[1]);

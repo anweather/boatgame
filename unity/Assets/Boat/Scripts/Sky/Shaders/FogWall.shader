@@ -17,6 +17,7 @@ Shader "Boat/Fog Wall"
             #include "../../Air/Shaders/Air.hlsl"
 
             float _FogWallHazed, _FogWallBright;
+            static const float FootSoftTo = 0.55;
             static const half3 FogWallTint = half3(0.98, 1.0, 1.02);
 
             struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
@@ -41,7 +42,7 @@ Shader "Boat/Fog Wall"
             half4 Frag(Varyings i) : SV_Target
             {
                 float y = i.uvFog.y, top = 0.75 + 0.25 * lerp(0.5, Ragged(i.uvFog.x), i.color.r);
-                float a = smoothstep(0.0, 1.0, saturate(i.color.a * 1.25)) * (1.0 - smoothstep(top * 0.35, top, y));
+                float a = smoothstep(0.0, 1.0, saturate(i.color.a * 1.25)) * (1.0 - smoothstep(top * 0.35, top, y)) * lerp(1.0, smoothstep(0.0, FootSoftTo, y), i.color.g);
                 half3 haze = FarHaze(i.toward);
                 half3 wall = dot(haze, half3(0.2126, 0.7152, 0.0722)) * FogWallTint * _FogWallBright;
                 return half4(lerp(haze, wall, AirSeen(i.uvFog.z * _FogWallHazed)), a);

@@ -69,7 +69,8 @@ internal static class NaturesOfWarmSeas
             })
             .Tone("oak", 0.46f, 0.34f, 0.2f)
             .Tone("ash", 0.72f, 0.63f, 0.48f)
-            .Good("wool", 0.88f, 0.85f, 0.76f);
+            .Good("wool", 0.88f, 0.85f, 0.76f)
+            .Made("weathered wheat thatch", 0.68997604f, 0.58497f, 0.291996f);
 
     public static Nature Jungle() =>
         Life("jungle",

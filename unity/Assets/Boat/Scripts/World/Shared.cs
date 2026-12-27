@@ -79,6 +79,7 @@ public interface ISharedWorld
     void BasketHand(int basket, int hands);
     void DeepBellSaid(float[] told);
     void DeepBellPulled();
+    void PlaceText(string key, string text);
 }
 
 public interface ISharedDoors
@@ -157,6 +158,7 @@ public sealed class Alone : ISharedWorld
     public void ShoreDeed(int thing, string boat, Vector3 at) { }
     public void ClothTaken(string player) { }
     public void SailTaken(int mast) { }
+    public void PlaceText(string key, string text) { }
     public void BasketSaid(float[] told) { }
     public void BasketHand(int basket, int hands) { }
     public void DeepBellSaid(float[] told) { }
@@ -206,6 +208,14 @@ public static class Shared
     public static ISharedDoors Doors;
 
     public static readonly KeptDoors DoorsKept = new();
+
+    public static readonly PlacesSeen Places = new();
+
+    public static void TellPlace(string key, string text)
+    {
+        Places.Hear(key, text);
+        if (Crew && Places.ToTell(key, text, GameClock.RealSeconds)) Send.PlaceText(key, text);
+    }
 
     public static void DoorAsked(Vector2 city, int doorway, bool open, int under)
     {

@@ -88,7 +88,9 @@ public class HomeVillageTalksTests
         var eyes = alive.life.Now(alive.life.people[who], t).at + new Vector3(2f, 1.6f, 1f);
         var n = shown.Now(who, t + 1f, eyes, 0.02f);
         Assert.IsTrue(n.act.atWork);
-        Assert.AreEqual(eyes, n.looks);
+        Assert.AreEqual(new Vector2(eyes.x, eyes.z), new Vector2(n.looks.Value.x, n.looks.Value.z));
+        Assert.Less(n.looks.Value.y, eyes.y - 0.05f, "a nod with the hands still at it");
+        Assert.AreEqual(eyes, shown.Now(who, t + 3f, eyes, 0.02f).looks);
         var does = n.act;
         for (float s = 1f; s < 25f; s += 0.5f) Assert.AreEqual(does, shown.Now(who, t + s, eyes, 0.5f).act, "the same work the whole talk");
     }
@@ -106,6 +108,36 @@ public class HomeVillageTalksTests
         Assert.IsEmpty(shown.Words(0, t + 0.9f));
         Assert.IsEmpty(shown.Begun());
         Assert.AreEqual(alive.life.Now(alive.life.people[who], t + 3.5f).act, shown.Now(who, t + 3.5f, null).act);
+    }
+
+    [Test]
+    public void SomebodyWavedAtFromFurtherOffStopsTurnsHailsBackAndGoesOn()
+    {
+        var (who, t) = Walker();
+        var shown = new TalkShown(alive, acting);
+        shown.Heard(Sent(who, (int)TalkKind.Greeting, 0.0, read: false), t);
+        var from = alive.life.Now(alive.life.people[who], t);
+        var eyes = from.at + Quaternion.Euler(0f, from.turn + 90f, 0f) * Vector3.forward * 10f + Vector3.up * 1.6f;
+        LiveNow n = default;
+        for (float s = 0f; s < 1.6f; s += 0.02f) n = shown.Now(who, t + s, eyes, 0.02f);
+        Assert.AreEqual("hailing", VillageLife.Does(n.act));
+        Assert.IsFalse(n.walks);
+        Assert.Less(Mathf.Abs(Mathf.DeltaAngle(n.turn, Mathf.Atan2(eyes.x - n.at.x, eyes.z - n.at.z) * Mathf.Rad2Deg)), 20f);
+        Assert.IsEmpty(shown.Words(0, t + 1f), "a hail over the lane is no words in the air");
+        Assert.Less((shown.Now(who, t + 40f, null).at - alive.life.Now(alive.life.people[who], t + 40f).at).magnitude, 0.02f, "and on their way");
+    }
+
+    [Test]
+    public void TheHandIsRaisedInAnswerThoughTheBodyIsAskedForInTheVeryFrameItWasSaid()
+    {
+        var (who, t) = Walker();
+        var shown = new TalkShown(alive, acting);
+        shown.Heard(Sent(who, TalkSent.Opens, 0.0), t);
+        shown.Heard(Sent(who, (int)TalkKind.Greeting, 0.0), t);
+        var eyes = alive.life.Now(alive.life.people[who], t).at + new Vector3(2f, 1.6f, 1f);
+        shown.Now(who, t, eyes, 0.02f);
+        shown.Now(who, t + 0.02f, eyes, 0.02f);
+        Assert.AreEqual("greeting", VillageLife.Does(shown.Now(who, t + 0.8f, eyes, 0.02f).act));
     }
 
     [Test]

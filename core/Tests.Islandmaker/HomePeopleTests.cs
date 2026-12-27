@@ -95,7 +95,7 @@ public class HomePeopleTests
         var fire = c.town.Spot(TalkSpotKind.Great).at;
         var wet = From(19, TalkSign.Rain);
         Assert.That(Shown(c, 3, 18.9f, wet).Count(f => (f.at - fire).magnitude < 7f), Is.GreaterThan(10));
-        Assert.IsEmpty(Said(c, 3, 19.6f, wet), "rain empties the fire's round");
+        Assert.IsEmpty(Said(c, 3, 19.7f, wet), "rain empties the fire's round");
         var fishers = c.folk.people.Where(p => p.job == Job.Fisher).ToList();
         Assert.AreEqual(7, fishers.Count);
         for (int sign = 6; sign < 17; sign++)

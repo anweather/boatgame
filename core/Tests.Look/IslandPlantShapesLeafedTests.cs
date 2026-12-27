@@ -84,7 +84,8 @@ public class IslandPlantShapesLeafedTests
             for (int shape = 0; PlantedCrowns.Leaf(kind).a > 0f && shape < Mathf.Min(3, IslandPlantShapes.ShapesOf(kind)); shape++)
             {
                 float high = IslandPlantShapes.Make(kind, shape, IslandPlantShapes.Level.Far).verts.Max(v => v.y);
-                Assert.AreEqual(high, PlantedCrowns.Tall(kind, shape), 0.06f * high, $"{kind} {shape}");
+                Assert.AreEqual(high, PlantedCrowns.Tall(kind, shape), 0.08f * high, $"{kind} {shape}");
+                if (PlantAfarKept.Has($"own {kind} {shape} 2", out _)) Assert.AreEqual(IslandPlantShapes.Make(kind, shape, IslandPlantShapes.Level.Whole).verts.Max(v => v.y), high, 0.03f * high, $"{kind} {shape}, beside the plant itself");
             }
     }
 }

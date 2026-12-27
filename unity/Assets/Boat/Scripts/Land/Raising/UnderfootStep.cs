@@ -14,7 +14,7 @@ public sealed partial class UnderfootStep : RaisingStep
         public Vector2 layingAt;
         public GraphicsBuffer place;
         public MaterialPropertyBlock block;
-        public bool cut, solid, asked;
+        public bool cut, solid, asked, wet;
         public Vector3 looked = Vector3.one * float.MaxValue;
         public readonly List<Piece> pieces = new();
         public readonly HashSet<Renderer> known = new();
@@ -61,12 +61,13 @@ public sealed partial class UnderfootStep : RaisingStep
 
     static void Look(RaisedIsland island, Made g, Vector3 eye, bool shows)
     {
-        if (g.asked == shows && (!shows || (eye - g.looked).sqrMagnitude < UnderfootNear.LooksPast * UnderfootNear.LooksPast)) return;
-        (g.asked, g.looked) = (shows, eye);
+        bool wet = TroddenLook.Shown && TroddenLook.Wet.x > 0f;
+        if (g.asked == shows && g.wet == wet && (!shows || (eye - g.looked).sqrMagnitude < UnderfootNear.LooksPast * UnderfootNear.LooksPast)) return;
+        (g.asked, g.looked, g.wet) = (shows, eye, wet);
         var land = island.owner.material;
         g.pieces.RemoveAll(p => p.drawn == null && g.known.Remove(p.drawn));
         foreach (var p in g.pieces)
-            if (p.cells != null) ByCells(p, eye - island.root.transform.position, shows, land);
+            if (p.cells != null) ByCells(p, eye - island.root.transform.position, shows, wet, land);
             else Whole(p, eye, shows, land);
     }
 
@@ -81,9 +82,9 @@ public sealed partial class UnderfootStep : RaisingStep
 
     static readonly List<Material> looks = new();
 
-    static void ByCells(Piece p, Vector3 eye, bool shows, Material land)
+    static void ByCells(Piece p, Vector3 eye, bool shows, bool wet, Material land)
     {
-        if (!p.cells.Look(eye, shows)) return;
+        if (!p.cells.Look(eye, shows, wet)) return;
         const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
         var bounds = p.mesh.bounds;
         int corners = p.mesh.vertexCount;

@@ -17,23 +17,35 @@ public sealed class CapFolkLaid
 
     public CapFolkLaid() { }
 
+    public static CapFolkLaid Abed(IEnumerable<CapSleeper> sleepers)
+    {
+        var all = new CapFolkLaid();
+        foreach (var s in sleepers)
+        {
+            var (at, turn) = CapNights.Lying(s);
+            all.Add(new CapFolk(Vector3.zero, 0f, CapPose.Stand, s.child, s.number), float.NaN, at, turn);
+        }
+        return all;
+    }
+
     public CapFolkLaid(IEnumerable<CapFolk> folk, float step)
     {
-        foreach (var f in folk)
+        foreach (var f in folk) Add(f, step, f.at, Quaternion.Euler(0f, f.turn, 0f));
+    }
+
+    void Add(CapFolk f, float step, Vector3 at, Quaternion turn)
+    {
+        foreach (var g in CapPerson.Of(f, step).grown)
         {
-            var turn = Quaternion.Euler(0f, f.turn, 0f);
-            foreach (var g in CapPerson.Of(f, step).grown)
+            int first = vertices.Count;
+            var u = new Vector2((Array.IndexOf(Looks, g.look) + 0.5f) / Looks.Length, 0.5f);
+            foreach (var p in g.vertices)
             {
-                int first = vertices.Count;
-                var u = new Vector2((Array.IndexOf(Looks, g.look) + 0.5f) / Looks.Length, 0.5f);
-                foreach (var p in g.vertices)
-                {
-                    vertices.Add(f.at + turn * p);
-                    uvs.Add(u);
-                }
-                foreach (var p in g.normals) normals.Add(turn * p);
-                foreach (int i in g.triangles) triangles.Add(first + i);
+                vertices.Add(at + turn * p);
+                uvs.Add(u);
             }
+            foreach (var p in g.normals) normals.Add(turn * p);
+            foreach (int i in g.triangles) triangles.Add(first + i);
         }
     }
 

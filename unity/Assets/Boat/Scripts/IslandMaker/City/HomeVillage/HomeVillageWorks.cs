@@ -187,6 +187,7 @@ public sealed class HomeVillageWorks : VillageLayer
         foreach (float x in new[] { -1f, 1f })
             foreach (float z in new[] { -1.35f, 1.35f }) HomeParts.Bar(r, CityLooks.Drift, at + new Vector3(x, H(StallAt.x + x, StallAt.y + z) - at.y - 0.3f, z), at + new Vector3(x, 2.25f, z), 0.14f);
         for (int k = 0; k < 4; k++) StiltParts.Slat(r, CityLooks.Drift, at + new Vector3(-0.95f + 0.2f * k, 0.8f, -1.5f), at + new Vector3(-0.95f + 0.2f * k, 0.8f, 1.5f), 0.19f, 0.06f, Vector3.up);
+        HomeParts.Bar(r, CityLooks.Drift, at + new Vector3(-1f, 2.2f, -1.4f), at + new Vector3(-1f, 2.2f, 1.4f), 0.07f);
         LittleRoof(r, at + Vector3.up * 2.3f, 90f, 1.95f, 1.5f, 1.25f, 6);
         if (!Traded)
         {
@@ -198,7 +199,7 @@ public sealed class HomeVillageWorks : VillageLayer
         }
         if (Out(HomeStorm.StallGoods, 5, 12)) HomeParts.Jar(r, at + new Vector3(0.5f, 0f, -0.9f), 0.5f, 0.7f, CityLooks.OldPlait, 6);
         for (int k = 0; k < 4; k += Traded ? 3 : 1) if (Out(HomeStorm.StallGoods, 2 * k + 1, 12)) StiltParts.Hung(r, at + new Vector3(-0.98f, 2.15f, -1.2f + 0.62f * k), at + new Vector3(-0.98f, 2.15f, -0.75f + 0.62f * k), 0.42f, k % 2 == 0 ? CityLooks.Indigo : CityLooks.Saffron, k, 0.02f, 3);
-        if (Out(HomeStorm.Lamps, lamps++, LampsOut)) HomeParts.Lamp(r, at + new Vector3(-0.8f, 2.3f, 0f), 0.35f, 8, 1.1f);
+        if (Out(HomeStorm.Lamps, lamps++, LampsOut)) HomeParts.Lamp(r, at + new Vector3(-0.96f, 2.17f, 0f), 0.38f, 8, 1.1f);
     }
 
     void Pieces()
@@ -637,7 +638,30 @@ public sealed class HomeVillageWorks : VillageLayer
         StiltParts.Line(r, new Vector3(-1.3f, 1.3f, 47.2f), new Vector3(-4.4f, 0.75f, 47.4f), 0.2f, 0.04f);
         StiltParts.Line(r, new Vector3(1.3f, 1.3f, 44.8f), new Vector3(3.2f, 0.6f, 45f), 0.15f, 0.04f);
         HomeParts.Basket(r, new Vector3(-4.7f, 0.05f, 45.2f), 0.45f, 0.34f, CityLooks.Stockfish, 33);
-        for (int k = 0; k < 7; k++) r.Add(SolidShape.Dome, k % 2 == 0 ? CityLooks.Drift : CityLooks.Saffron, new Vector3(-9f - 1.3f * k, 0.02f, 41f + 0.5f * Mathf.Sin(k * 1.3f)), new Vector3(0.24f, 0.2f, 0.24f), Quaternion.identity);
+        var net = New(NetFloats);
+        for (int k = 0; k < NetFloatsSet; k++) NetFloat(net, k, NetFloatAt(k));
+    }
+
+    public const string NetFloats = "net floats";
+    public const int NetFloatsSet = 7;
+
+    static Vector3 NetFloatAt(int k) => new(-9f - 1.3f * k, 0.02f, 41f + 0.5f * Mathf.Sin(k * 1.3f));
+
+    static void NetFloat(KitRecipe r, int k, Vector3 at) => r.Add(SolidShape.Dome, k % 2 == 0 ? CityLooks.Drift : CityLooks.Saffron, at, new Vector3(0.24f, 0.2f, 0.24f), Quaternion.identity);
+
+    public static List<(KitRecipe recipe, Vector3 rest)> NetFloatsApart(HomeVillagePlan plan)
+    {
+        var w = new HomeVillageWorks(plan, null);
+        w.New(NetFloats);
+        var (_, corner, turn) = w.all[^1];
+        var apart = new List<(KitRecipe, Vector3)>();
+        for (int k = 0; k < NetFloatsSet; k++)
+        {
+            var one = w.New(NetFloats);
+            NetFloat(one, k, Vector3.zero);
+            apart.Add((one, corner + Quaternion.Euler(0f, turn, 0f) * NetFloatAt(k)));
+        }
+        return apart;
     }
 
     void Rests()

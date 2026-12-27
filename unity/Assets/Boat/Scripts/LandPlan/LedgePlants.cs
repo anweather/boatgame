@@ -58,7 +58,7 @@ public static class LedgePlants
         if (!of.InHole(x, z) || !of.Wall(x, z) || of.Drawn(x, z) < Lowest) return null;
         var slope = of.DrawnSlope(x, z);
         float shaded = 0.5f + 0.5f * slope.z, patch = BrokenCliffs.Noise(x / 23f, z / 23f, 51);
-        if (U(2) > Share * (0.55f + 0.9f * shaded) * Mathf.Clamp01(0.7f + 1.1f * patch)) return null;
+        if (U(2) > Share * (of.layers?.page.plants ?? 1f) * (0.55f + 0.9f * shaded) * Mathf.Clamp01(0.7f + 1.1f * patch)) return null;
         float up = of.TopAt(x, z);
         if (up < Lowest || of.scars.Heaped(x, z) || of.scars.Cut(new Vector3(x, up + 0.5f, z))) return null;
         for (int k = 0; k < 4; k++)

@@ -33,6 +33,8 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/lamp-with-a-lid/` | A lamp with a lid to talk by at night: how far it is seen, what it costs, what two who could only wink came up with: `-a-lamp-with-a-lid` |
 | `design/studies/streets-furnished/` | What seven great cities' streets had no pieces for, counted over ten seeds, and the pieces they have now, beside the bone city's |
 | `design/studies/no-arrow-at-sea/` | The boat off the chart out of sight of known land (#1670): what tells a crew the way, sign by sign, and how often crews miss, are lost and find land: `-no-arrow-at-sea` |
+| `design/studies/village-by-night/` | The home village asleep, and the screwpines before and after, the sleepers' blankets before and after: pictures from the core, no Unity |
+| `research/looks/hands-one-can-see/` | What one sees of one's own hands: every gesture and carried thing before and after with its share of the picture, the hands at the sand, a swimmer in a current (453) |
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |
 | `design/studies/what-gives-it-away/` | Eight things on the first two islands that gave the game away (#1700): why each looked so, the mend at its root, before and after |
 | `design/studies/the-first-rafts-lamp/` | The lamp at the camp on the first island, carried to the raft: `-first-lamp`, on since the user said yes; four strangers, one would go on |
@@ -57,6 +59,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/the-whole-voyage.md` | The whole story played by a program from the first morning to the last lamp: the chapters, their hours, what one sees first in each, the three dullest stretches, what stood in the way |
 | `design/studies/home-from-afar/` | Home and the other islands from the sea, near shape and far shape from the same eye (#1709): a number for the same island, before and after in three lights, the hand-over, what is left |
 | `design/studies/homes-fall-and-palms/` | Home's waterfall over its ledges, its pool and stream, the palms and the thin plants (#1709): before and after in four lights, what it costs by count, what strangers said |
+| `design/studies/after-the-rain/` | A high island after rain (#1748, `-after-the-rain`): thin falls, brown streams, the stain in the bay; the rule, pictures, what strangers said |
 | `design/studies/leaves-at-home/` | Every plant of home cut from sheets of leaves with a drawn edge (#1709): before and after in four lights, what it costs by count, what strangers said |
 | `design/studies/hollow-in-the-game/` | The city in the cave by the game's own code and shaders beside its web page: what is lost and won, what it costs, what the game has none of: `-hollow` |
 | `design/studies/dark-places/` | A cave, a home and the ship's hold as dark as they are, a torch's shadow, and the hollow with its lamps and beam: `-dark-places` |
@@ -73,10 +76,13 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/how-one-hears-of-the-cities/` | How a crew first hears of the three cities nobody has seen: three signs each, worked out from where the city stands, the words, nine pictures, what one meets on the long sail out, what strangers said, and 120 crews that play it: `-hear-of-the-cities` |
 | `design/studies/what-one-finds/` | What lies on Maru's raft and where any view pointed, who it is for, and the lamps of homes seen to 14 km after dark |
 | `design/studies/land-at-half/` | Where the land's, the plants' and the shadows' triangles were and what was cut (#1647), counted without Unity; what the Mac is to time |
-| `research/before-the-friends/` | What could go wrong for a friend on 24 December, looked for by reading and trying: saves (`saves.md`), two in one world (`two-friends-one-world.md`), the machine it runs on (`a-strange-pc.md`) |
+| `research/before-the-friends/` | What could go wrong for a friend on 24 December, looked for by reading and trying: saves (`saves.md`), two in one world (`two-friends-one-world.md`), the machine it runs on (`a-strange-pc.md`), and what was mended of it after (`whoever-is-there.md`) |
+| `research/far-from-the-middle/` | What breaks 40 and 120 km from the world's middle, pictured at home and far off: the foam and the low sun's shade mended, what is left, the rule for the next shader |
 | `research/what-every-frame-pays-for/` | Everything of ours that runs each frame or physics step with everything new on, what it costs, what was mended on 24 December and what is next |
 | `research/weather/storm-shape/` | The great storm's shape with its still eye (#1648): minute by minute, from the side for a painter, the island at seven moments |
-| `research/sky-cost/` | What the sky costs a weak graphics card (#1647): each pass and each look by its sums, what was mended with the same picture, and what light detail could leave out |
+| `research/checks/` | Checks that failed, gone through one by one: the long tests of the night of 26 December 2026 (`the-long-reds.md`), which were faults and which old numbers; why her launch had come later, and what mended it (`her-launch-in-time.md`) |
+| `research/sky-cost/` | What the sky costs a weak graphics card (#1647): each pass and each look by its sums, what was mended with the same picture, and what light detail could leave out; `clouds-that-do-not-wait.md`: the march that asks several places at once, timed on the Mac and closed |
+| `research/storm-near-cost/` | What a storm near costs a weak graphics card (#1647): each pass by its sums, what was mended with the same picture, and which clouds the Mac has to time |
 | `design/studies/all-by-ear/` | One sound out of seven (`-ears`): ten places now and new to listen to, what is heard first at each, the numbers |
 | `research/sound/ears.md` | The machine that says what it hears in a sound, where it may be trusted, and the bench to listen on; `before/` is every sound and place before the work of 23 December |
 | `research/sound/223.md` | What hands, feet, oars and hulls sound like from real recordings (`-ears`), the rounds and the numbers |
@@ -96,6 +102,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `work/two-friends-in-the-cities.md` | Two friends in the three great cities: who decides each thing, what a joiner, a leaver and a save see of it, and ten minutes for two copies on the PC |
 | `work/in-play-list.md` | Everything new in one game (`-all-new`): one round for a builder with Unity, what to look for at each place, what it costs, then two players |
 | `work/test-projects.md` | The core's tests as a project a module (T104): how they are put together, the ring by project, side by side |
+| `work/after-the-evening.md` | The seven finished pieces joined after the evening's round (25 December 2026): what is in, what is off and by which switch, what was mended, the tests; its pictures `research/looks/after-the-evening/` |
 | `work/test-costs.md` | What a landing's checks cost, before and after the core's tests were picked by module (T97) |
 | `work/ROADMAP.md` | The milestones and the questions still open |
 | `work/RULINGS.md` | The curator's rulings and the user's answers that belong to no task |

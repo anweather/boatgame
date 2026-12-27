@@ -19,9 +19,55 @@ public sealed class AboardScene
     readonly SortedList<double, DeckSway> swayed = new();
     readonly double last;
 
+    public readonly List<(Vector3 at, float much, int frame)> embers = new();
+
+    const float Main = ShipPlan.MainDeck;
+    static readonly Vector3[] friends = { new(-1.5f, Main, 3f), new(-1.52f, Main, 2.16f) };
+    static readonly float[] faces = { 88f, 52f };
+    readonly double[] takes = { double.PositiveInfinity, double.PositiveInfinity }, lets = { double.PositiveInfinity, double.PositiveInfinity };
+
+    LiveNow Friend(int k, double t)
+    {
+        var c = Told(t);
+        PersonAct Of(string name) => VillageLife.ActFor(name, Posture.KneesUp);
+        var n = new LiveNow { seen = true, share = 1f, at = friends[k], turn = faces[k], seat = PersonActing.SeatHigh, actTime = (float)(t - Begins) + 3f * k, act = Of("arms round the knees") };
+        void To(string name, double from)
+        {
+            if (t < from) return;
+            (n.was, n.wasTime, n.wasSeat, n.share) = (n.act, n.actTime, n.seat, Mathf.Clamp01((float)(t - from) / 0.6f));
+            n.act = Of(name);
+        }
+        double took = takes[k], let = lets[k];
+        if (t < let + 0.5)
+        {
+            To("reaching to the left", took - 1.5);
+            To("holding the fire", took);
+            if (c.pot.crew == k + 1 && c.pot.embers.held > 0f) To("breathing on the fire", t - c.pot.embers.held);
+            if (c.pot.crew == k + 1 && c.pot.embers.held == 0f && c.pot.embers.sinceBreath < 0.7f)
+            {
+                n.act = Of("breathing on the fire");
+                To("holding the fire", t - c.pot.embers.sinceBreath);
+            }
+            To("handing on the fire to the right", let - 1.2);
+        }
+        else To("arms round the knees", let + 0.5);
+        if (c.pot.Where(c) is { } at) n.looks = at + Vector3.up * AboardAlive.PotOver;
+        return n;
+    }
+
+    Vector3 PotAt(double t)
+    {
+        var c = Told(t);
+        var held = c.pot.WithTheCrew ? friends[c.pot.crew - 1] : CarryPlan.SeatOf(c.fire, c.now).at;
+        float turn = c.pot.WithTheCrew ? faces[c.pot.crew - 1] : CarryPlan.SeatOf(c.fire, c.now).turn;
+        return held + Quaternion.Euler(0f, turn, 0f) * new Vector3(0f, c.pot.embers.held > 0f ? 0.62f : 0.5f, 0.42f);
+    }
+
+    static PotHand Arms(int k, bool both, bool close) => new() { id = k + 1, at = friends[k], aboard = true, both = both, close = close };
+
     public string Said { get; }
 
-    public static string Moment(List<string> words) => words.Contains("aboard") ? words.Find(w => w is "boarding" or "deck" or "evening" or "night" or "under" or "fresh" or "landing") ?? "deck" : null;
+    public static string Moment(List<string> words) => words.Contains("aboard") ? words.Find(w => w is "boarding" or "deck" or "evening" or "night" or "under" or "fresh" or "landing" or "pot") ?? "deck" : null;
 
     ShipNow Ship(double world)
     {
@@ -74,7 +120,14 @@ public sealed class AboardScene
             for (int i = 0; i < CarryPlan.People; i++)
                 if (alive.Lies(i, Told(Begins + t), Ship(Begins + t), ground, Begins + t, out var thing, out var at, out var turn)) laid.Lies(f, thing, at, turn);
             if (alive.SailSpread(Told(Begins + t), Ship(Begins + t), Begins + t, out var spread, out var lies)) laid.Lies(f, PersonThing.SailSpread, spread, lies);
+            if (moment == "pot") embers.Add((PotAt(Begins + t) + Vector3.up * 0.1f, 0.12f + 1.1f * EmberPot.Glow(Told(Begins + t).pot.embers), f));
             f++;
+        }
+        if (moment == "pot")
+        {
+            var rows = HomeCast.Rows(FolkLaid.Rows);
+            var two = new VillageLife(5, new List<LivePerson> { new() { index = 0, name = "a friend", row = rows[HomeCast.Zenogok], frame = FolkLaid.Frames[rows[HomeCast.Zenogok].model] }, new() { index = 1, name = "another", row = rows[HomeCast.Niloth], frame = FolkLaid.Frames[rows[HomeCast.Niloth].model] } });
+            laid.Lay(two, 0f, seconds, Rides(eye), _ => false, (p, t) => Friend(p.index, Begins + t), (p, t) => null);
         }
         var c = Told(last);
         Said = string.Format(CultureInfo.InvariantCulture, "\naboard: {0} at {1:0.0} s, {2:0.00} o'clock: {3} ashore, {4} on their way, {5} aboard, {6} landing, {7} landed; the fire with {8}", moment, seconds[0], Hour(last), c.Count(CarriedAt.Ashore), c.Count(CarriedAt.Boarding), c.Count(CarriedAt.Aboard), c.Count(CarriedAt.Landing), c.Count(CarriedAt.Landed), c.fire);
@@ -112,6 +165,11 @@ public sealed class AboardScene
         c.gathered = Begins - 2000.0;
         c.lively = moment == "fresh";
         if (moment == "deck") (c.sight, c.sightAt) = (new Vector2(60000f, 21000f), Begins + 2.0);
+        if (moment == "pot")
+        {
+            c.pot = new PotAboard { embers = new PotEmbers { life = 0.42f, sinceBreath = 100f } };
+            c.PotTo(CarryPlan.BringsTheFire, Begins - 600.0);
+        }
         c.fire = moment == "landing" ? CarryPlan.BringsTheFire : c.fire;
         var sway = new DeckSway();
         for (double t = Begins - Warm - 6.0; t <= to; t += Tick)
@@ -140,8 +198,23 @@ public sealed class AboardScene
                 Hand(12f, HomeCast.Sano);
                 Hand(40f, HomeCast.Zenogok);
             }
+            if (moment == "pot")
+            {
+                s.pot = new PotSeen { world = t, seconds = Tick, hour = Hour(t) };
+                if (into > 3f) s.pot.crew.Add(Arms(0, into < 12.4f, into is > 6f and < 9.4f));
+                if (into > 11f) s.pot.crew.Add(Arms(1, true, into > 15f));
+            }
             if (moment is not ("night" or "under" or "evening")) c.Step(s);
             if (!PeopleCarried.TryRead(c.Text(), out var kept)) throw new Exception("not read back: " + c.Text());
+            if (c.pot != null)
+            {
+                kept.pot.embers = c.pot.embers;
+                for (int k = 0; k < 2; k++)
+                {
+                    if (c.pot.crew == k + 1 && double.IsInfinity(takes[k])) takes[k] = t;
+                    if (c.pot.crew != k + 1 && takes[k] < t && double.IsInfinity(lets[k])) lets[k] = t;
+                }
+            }
             told[t] = kept;
             sway.Step(Ship(t).turn, Tick);
             swayed[t] = sway.Kept();

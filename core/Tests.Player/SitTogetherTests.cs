@@ -54,6 +54,20 @@ public class SitTogetherTests
     }
 
     [Test]
+    public void ASailThatWasThereAlreadyDoesNotWakeTheSleeperAndOneThatComesDoes()
+    {
+        var a = new SittingAsks();
+        for (int k = 0; k < 40; k++) a.Step(true, true, 0f, 0f, 0.1f);
+        Assert.IsTrue(a.Asks);
+        Assert.IsFalse(a.SailComes(80f), "it lay there as one lay down");
+        Assert.IsFalse(a.SailComes(90f));
+        Assert.IsFalse(a.SailComes(400f));
+        Assert.IsTrue(a.SailComes(150f), "one that comes");
+        a.Step(false, false, 0f, 0f, 0.1f);
+        Assert.IsFalse(a.SailComes(150f), "the next time one lies down it is there already");
+    }
+
+    [Test]
     public void SomethingThatComesRousesOneUntilOneSitsDownAgain()
     {
         var a = new SittingAsks();

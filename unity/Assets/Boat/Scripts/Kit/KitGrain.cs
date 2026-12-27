@@ -3,19 +3,22 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The grain of the kit's plain looks (#1709): which shared looks are wood, cut stone, plaster, bone, straw, turf, cloth or hide (a town's own look says it in the catalogue, CityLook.Grained), and how a town's finished shapes are laid with that stuff's painting (GrainPaint), each evened to the colour its look is seen in, so nothing changes its colour. It is laid last, on shapes already thinned, so it asks for no triangle: triangles that share corners and face one way are one patch, laid by the metre in the patch's own plane, wood and bone along its length, straw and turf down its slope, plaster by where it stands so it runs on from wall to wall, a cut stone from a place of its own on the painting, a flame from its foot to its tip. A corner two patches share is parted. What stands farther off keeps the plain colour (Plain names it), but a cliff's beds, which a crowded view would else bring near without them.
-public enum GrainWay { Along, Down, Standing, Own, Rising }
+// The grain of the kit's plain looks (#1709): which shared looks are wood, cut stone, plaster, bone, straw, turf, cloth or hide (a town's own look says it in the catalogue, CityLook.Grained), and how a town's finished shapes are laid with that stuff's painting (GrainPaint), each evened to the colour its look is seen in, so nothing changes its colour. It is laid last, on shapes already thinned, so it asks for no triangle: triangles that share corners and face one way are one patch, laid by the metre in the patch's own plane, wood and bone along its length, straw and turf down its slope, plaster by where it stands so it runs on from wall to wall, a cut stone from a place of its own on the painting, a flame from its foot to its tip, dressed blocks, a ridge's straw and a window's panes fitted whole to the face they are on (Fitted, so many a metre). A corner two patches share is parted. What stands farther off keeps the plain colour (Plain names it), but a cliff's beds, which a crowded view would else bring near without them.
+public enum GrainWay { Along, Down, Standing, Own, Rising, Fitted }
 
 public sealed class KitStuff
 {
     public readonly string name;
     public readonly GrainWay way;
     public readonly float across, up;
-    public readonly int rows, width, height;
+    public readonly int rows, columns, width, height;
+    public readonly bool runsOn;
     readonly Lazy<Color[]> tones;
 
-    public KitStuff(string name, GrainWay way, float across, float up, int rows, int width, int height, Func<float, float, Color> tone)
+    public KitStuff(string name, GrainWay way, float across, float up, int rows, int width, int height, Func<float, float, Color> tone, int columns = 0, bool runsOn = false)
     {
+        this.runsOn = runsOn;
+        this.columns = columns;
         this.name = name;
         this.way = way;
         this.across = across;
@@ -50,9 +53,15 @@ public static class KitGrain
         {
             foreach (string l in looks) all[l] = stuff;
         }
-        Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.BlueBoard, CityLooks.GreenBoard, CityLooks.RustBoard, CityLooks.GoldBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank);
+        Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.BlueBoard, CityLooks.GreenBoard, CityLooks.RustBoard, CityLooks.GoldBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank, CityLooks.AgedOak, CityLooks.RoughOak);
         Are(GrainPaint.Bark, CityLooks.OldLog, CityLooks.GreyLog, CityLooks.Log);
         Are(GrainPaint.Stone, CityLooks.CliffDeep, CityLooks.CliffBare, CityLooks.CliffStreak, CityLooks.AshStone, CityLooks.Dulled, CityLooks.Rubble);
+        Are(TownWallPaint.Knapped, CityLooks.Knapped, CityLooks.KnappedDark, CityLooks.KnappedPale);
+        Are(TownWallPaint.Blocks, CityLooks.ChalkBlocks);
+        Are(TownWallPaint.Boulders, CityLooks.SarsenFoot);
+        Are(TownWallPaint.Combed, CityLooks.CombedNew, CityLooks.Combed, CityLooks.CombedOld);
+        Are(TownWallPaint.Ridge, CityLooks.RidgeStraw);
+        Are(TownWallPaint.Panes, CityLooks.LeadedPane);
         Are(GrainPaint.Lava, CityLooks.LavaSheen, CityLooks.LavaRust);
         Are(GrainPaint.Plaster, CityLooks.OldLimewash, CityLooks.Limewash, CityLooks.Cob, CityLooks.PumiceWarm, CityLooks.Lining, CityLooks.EarthFloor);
         Are(GrainPaint.Bone, CityLooks.BoneGrey, CityLooks.BoneIvory, CityLooks.BoneHoney, CityLooks.BoneMoss);
@@ -242,7 +251,7 @@ public static class KitGrain
     static Func<Vector3, Vector2> Placed(KitMesh.Skin k, List<int> patch, Vector3[] way, KitStuff stuff)
     {
         var n = Vector3.zero;
-        foreach (int f in patch) n += way[f];
+        foreach (int f in patch) n += stuff.runsOn ? k.normals[k.triangles[3 * f]] : way[f];
         n = n.sqrMagnitude > 1e-16f ? n.normalized : Vector3.up;
         var level = new Vector3(-n.z, 0f, n.x);
         bool flat = Mathf.Abs(n.y) > 0.92f;
@@ -261,7 +270,7 @@ public static class KitGrain
         }
         if (stuff.way == GrainWay.Standing) return p => new Vector2(Vector3.Dot(p, x) / stuff.across, (flat ? Vector3.Dot(p, y) : p.y) / stuff.up);
         if (stuff.way == GrainWay.Down && !flat) (x, y) = (y, x);
-        else if (stuff.way != GrainWay.Own)
+        else if (stuff.way != GrainWay.Own && (stuff.way != GrainWay.Fitted || flat))
         {
             var axis = Longest(k, patch, x, y);
             (x, y) = (axis, Vector3.Cross(n, axis));
@@ -276,6 +285,7 @@ public static class KitGrain
                 v1 = Mathf.Max(v1, Vector3.Dot(p, y));
             }
         int seed = Whole(u0) * 7 + Whole(v0) * 31;
+        if (stuff.way == GrainWay.Fitted) return y.y < 0f ? Fitted(k, patch, x, -y, new Vector2(u0, -v1), -v0, stuff, seed) : Fitted(k, patch, x, y, new Vector2(u0, v0), v1, stuff, seed);
         float room = Mathf.Max(0f, stuff.up - (v1 - v0)), from = room * Hash(seed, 1);
         if (stuff.rows > 0)
         {
@@ -285,6 +295,21 @@ public static class KitGrain
         if (stuff.way == GrainWay.Down) return p => new Vector2(Vector3.Dot(p, x) / stuff.across, (Vector3.Dot(p, y) - v0 + from) / stuff.up);
         float shift = Hash(seed, 2);
         return p => new Vector2((Vector3.Dot(p, x) - u0) / stuff.across + shift, (Vector3.Dot(p, y) - v0 + from) / stuff.up);
+    }
+
+    static Func<Vector3, Vector2> Fitted(KitMesh.Skin k, List<int> patch, Vector3 x, Vector3 y, Vector2 from, float top, KitStuff stuff, int seed)
+    {
+        float right = float.MinValue;
+        foreach (int f in patch)
+            for (int c = 0; c < 3; c++) right = Mathf.Max(right, Vector3.Dot(k.vertices[k.triangles[3 * f + c]], x));
+        float wide = Mathf.Max(1e-3f, right - from.x), high = Mathf.Max(1e-3f, top - from.y), one = stuff.across / stuff.columns, tall = stuff.up / stuff.rows;
+        int across = Mathf.Max(1, Mathf.RoundToInt(wide / one)), up = Mathf.Max(1, Mathf.RoundToInt(high / tall)), column = (int)(stuff.columns * Hash(seed, 1)), row = (int)(stuff.rows * Hash(seed, 3));
+        return p => new Vector2(((Vector3.Dot(p, x) - from.x) / wide * across + column) / stuff.columns, ((Vector3.Dot(p, y) - from.y) / high * up + row) / stuff.rows);
+    }
+
+    public static void LaidAll(KitMesh mesh)
+    {
+        for (int i = 0; i < mesh.skins.Count; i++) mesh.skins[i] = Laid(mesh.skins[i]);
     }
 
     static float Hash(int seed, int salt) => Mathf.Min(0.999f, 0.5f + 0.5f * KitNoise.Hash(seed, salt, 9991));

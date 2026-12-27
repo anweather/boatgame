@@ -1,0 +1,5 @@
+# The cuts of the film of flying, in its order: take, from, to (seconds of the take)
+home 5.5 58.5
+home 68.5 106.4
+forest 2 19
+door 7 49

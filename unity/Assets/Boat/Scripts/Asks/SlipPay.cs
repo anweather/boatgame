@@ -3,7 +3,7 @@ using System;
 // Paying the wright for the next piece of the ship with the hands (-ship-on-the-slip with -trade, #1655): coins laid on the bench beside the tallies, a hand at a time, by whoever has them; nothing is taken until the whole of the piece's price lies there and the crew stands well enough; then the wright's hand comes down on it (Takes), the tally is cut (Cuts), and only when the knife is through is the piece paid for (Shipyard.Pay), what lay over given back. A crew its village has given to (VillageGift) that cannot pay has the next piece begun on its word (OnTheirWord, or all it has laid down and it is not enough): its coins go back to it, and what is owed is what the bench asks for next, paid the same way (Settled) before any other piece. Taken back before the knife begins, the bargain is off. No words here: Answer says what happened, and the wright's lines are the city's. Kept by the host, as the coins are; what lies on the bench goes back into the purses it came from when the crew sails (GiveBack) and is written so by a save, though it lies there still (AsIfGivenBack), so no coin is ever only on a bench.
 public sealed class SlipPay
 {
-    public enum Answer { None, NotYet, StandingLow, Building, Taken, Cut, Refused, OnYourWord, Settled }
+    public enum Answer { None, NotYet, StandingLow, Building, Taken, Cut, Refused, GivenBack, OnYourWord, Settled }
 
     public const float Takes = 1.4f, Cuts = 2.6f;
 
@@ -55,6 +55,19 @@ public sealed class SlipPay
         GiveBack();
         return asks.BeginOnTheirWord(player, now) > 0;
     }
+
+    public Answer Pour(string player, double now) => Lay(player, Price - Laid, now);
+
+    public Answer Hand(string player, double now)
+    {
+        if (Laid == 0 && asks.Purse(player).coins == 0 && OnTheirWord(player, now)) return Answer.OnYourWord;
+        if (Price > Laid && asks.Purse(player).coins > 0) return Pour(player, now);
+        return TakeBack(player, now) > 0 ? Answer.GivenBack : Answer.Refused;
+    }
+
+    public bool StandingLow => asks.yard is { owed: 0, Left: > 0 } && asks.yard.Stands(asks.journal) < asks.yard.Next.standing;
+
+    public void Show(int laid, bool bargained) => (bench.coins, begun) = (laid, bargained ? 0.0 : double.NaN);
 
     public int TakeBack(string player, double now)
     {

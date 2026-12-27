@@ -171,4 +171,19 @@ public class ZoneFloraTests
         Assert.That(kept.Count, Is.EqualTo(1));
         Assert.That(kept[0].at.x, Is.EqualTo(8f));
     }
+
+    [Test]
+    public void TheHauSeenFromFarHasARoundedCrownOfGreenAndNoUprightSlabs()
+    {
+        var s = ZoneShapes.Make(FloraKind.BeachHibiscus, 0, false);
+        for (int t = 0; t < s.tris.Count; t += 3)
+        {
+            Vector3 a = s.verts[s.tris[t]], b = s.verts[s.tris[t + 1]], c = s.verts[s.tris[t + 2]];
+            var n = Vector3.Cross(b - a, c - a);
+            if (Mathf.Min(a.y, b.y, c.y) < 0.3f || n.magnitude < 0.01f) continue;
+            Assert.That(Mathf.Abs(n.normalized.y), Is.GreaterThan(0.2f), $"the face at {(a + b + c) / 3f}");
+            var leaf = s.colors[s.tris[t]];
+            Assert.That(leaf.g, Is.GreaterThan(leaf.r * 1.1f).And.GreaterThan(leaf.b * 1.2f));
+        }
+    }
 }

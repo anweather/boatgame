@@ -19,6 +19,7 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `cave-page/` | the test ground of a body in a cave, a page of its own on the branch `pages/body`: its rock, what a hand can hold there, and the game's rules of it (`docs/design/studies/a-body-in-a-cave/README.md`) |
 | `kit-bench/` | a building's pictures without Unity: its recipe drawn by the kit's own shader on a software Vulkan driver, four sides, a corner and its variations |
 | `atlas/` | the world's chart in a browser |
+| `paper-table/` | a paper prototype on a table in the browser, for friends who play in a call: P16, a new home, and P2's sun board |
 | `loop/` | the loop prototype, played by the computer and by hand |
 | `nature/` | the field guide's page |
 | `city/` | a great city's paper map: its island exported (`city/plan-export.mjs`, C131), the planner (`city/planner.html`, C132) and its pictures |

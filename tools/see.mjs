@@ -50,6 +50,8 @@ export const doors = [
     needs: [Net], run: (more) => [node('tools/check/sailing.mjs', ...more)] },
   { name: 'world', say: 'world [seed]', shows: 'a seed\'s whole world as a chart, with every island, a minute (then open tools/atlas/index.html, served)', not: 'an island close by: island <seed> <key>',
     needs: [Net], run: ([seed = '1', ...more]) => [['dotnet', 'run', '--project', 'core/Islands', '-c', 'Release', '--', 'atlas', seed, 'tools/atlas/out', ...more]] },
+  { name: 'lamp', say: 'lamp', shows: 'two rafts a kilometre apart at night, a lamp with a lid in each: its lid, its winks and how far they are seen by the game\'s own files', not: 'the game\'s own sea, sky, boats and hands: those are the page\'s stand-ins',
+    needs: [Net], run: (more) => ({ also: 'the page is made in tools/lamp-page/out; open its index.html in two tabs, one a raft:', runs: [node('tools/lamp-page/make.mjs', ...more)] }) },
 ];
 
 const Cannot = ['how a controller feels in the hand, and the weight of one\'s own body', 'Unity\'s own physics: joints, the character controller, a thing knocked over', 'the frame rate, memory and loading of the real game (tools/measure/bench.mjs, on a build)', 'two real players, their voices and the network', 'the sound\'s mix as one plays'];

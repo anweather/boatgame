@@ -15,7 +15,9 @@ public static class EarWants
         return RoomMade.Turn(flat / far, ahead);
     }
 
-    public static EarWant Placed(EarPlace place, Vector3 ear, Vector2 ahead, Vector3 at, float fall, float longer, bool walled)
+    public static EarWant Placed(EarPlace place, Vector3 ear, Vector2 ahead, Vector3 at, float fall, float longer, bool walled) => Placed(place, ear, ahead, at, fall, longer, walled ? WayRound.Wall : 0f);
+
+    public static EarWant Placed(EarPlace place, Vector3 ear, Vector2 ahead, Vector3 at, float fall, float longer, float round)
     {
         var to = at - ear;
         float far = to.magnitude;
@@ -23,12 +25,11 @@ public static class EarWants
         gain *= 1f - LeavesTake * place.leafy * Mathf.InverseLerp(30f, 90f, far);
         var toward = Turned(to, ahead);
         float smear = Farness.Smear(far), room = Mathf.Clamp(far / RoomNear, 1f, Mathf.Lerp(RoomShut, RoomOpen, place.open));
-        float shut = walled ? place.inside : 0f;
-        if (walled && shut < 1f)
+        float shut = WayRound.Share(round) * place.inside;
+        if (round > 0f && shut < 1f)
         {
-            float outside = Farness.ShadowDb(0.8f, 500f) * (1f - shut);
-            gain *= Mathf.Pow(10f, -outside / 20f);
-            hz = Farness.Both(hz, Mathf.Lerp(1500f, Farness.OpenHz, shut));
+            gain *= Mathf.Pow(WayRound.Gain(round), 1f - shut);
+            hz = Farness.Both(hz, Mathf.Lerp(WayRound.Hz(round), Farness.OpenHz, shut));
         }
         if (shut <= 0f) return EarWant.From(toward, gain, hz, smear, room);
         var door = RoomMade.Turn(place.door, ahead) * place.doorSharp;

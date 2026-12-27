@@ -100,7 +100,23 @@ public static class PalmGroves
     {
         if (plan.laid?.Palms(worldSeed) is { } planted) return new List<Palm>(planted);
         if (plan.cay != null) return OnTheCay(plan, worldSeed);
-        return plan.Grown == null || !plan.Finished || plan.Original != plan ? Stood(plan, worldSeed) : new List<Palm>(HomesPalms.Of(plan, worldSeed));
+        return Combed(plan, worldSeed, plan.Grown == null || !plan.Finished || plan.Original != plan ? Stood(plan, worldSeed) : new List<Palm>(HomesPalms.Of(plan, worldSeed)));
+    }
+
+    static List<Palm> Combed(IslandPlan plan, int worldSeed, List<Palm> palms)
+    {
+        if (!WindPruned.On || plan.wind.sqrMagnitude < 1e-6f) return palms;
+        float lee = Mathf.Atan2(-plan.wind.x, -plan.wind.y) * Mathf.Rad2Deg;
+        for (int k = 0; k < palms.Count; k++)
+        {
+            var palm = palms[k];
+            float blown = WindPruned.Blown(p => plan.Height(plan.centre + p), palm.Foot, plan.wind);
+            if (blown <= WindPruned.Unfelt) continue;
+            palm.leanTurn = Mathf.Repeat(Mathf.LerpAngle(palm.leanTurn, lee, 0.85f * PlantFields.Step(WindPruned.Unfelt, 0.45f, blown)), 360f);
+            Drawn(ref palm, worldSeed);
+            palms[k] = palm;
+        }
+        return palms;
     }
 
     internal static List<Palm> Stood(IslandPlan plan, int worldSeed)

@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed class HomeVillageLetGo : MonoBehaviour
 {
     public Texture2D stain;
+    public Material afar;
     public TownHeard heard;
     readonly List<Mesh> meshes = new();
 
@@ -12,6 +13,8 @@ public sealed class HomeVillageLetGo : MonoBehaviour
     {
         foreach (var f in drawn.GetComponentsInChildren<MeshFilter>(true))
             if (f.sharedMesh != null && !meshes.Contains(f.sharedMesh)) meshes.Add(f.sharedMesh);
+        foreach (var c in drawn.GetComponentsInChildren<MeshCollider>(true))
+            if (c.sharedMesh != null && !meshes.Contains(c.sharedMesh)) meshes.Add(c.sharedMesh);
     }
 
     public int Kept => meshes.Count;
@@ -21,6 +24,11 @@ public sealed class HomeVillageLetGo : MonoBehaviour
         if (heard != null && TownHeard.Here == heard) TownHeard.Here = null;
         foreach (var m in meshes) Gone(m);
         meshes.Clear();
+        if (afar != null)
+        {
+            Gone(afar.mainTexture);
+            Gone(afar);
+        }
         if (stain == null) return;
         KitGroundStain.Hide();
         Gone(stain);

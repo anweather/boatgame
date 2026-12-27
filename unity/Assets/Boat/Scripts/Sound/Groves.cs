@@ -136,7 +136,7 @@ public sealed class Groves
             chosen.Add(s);
         }
         for (int i = 0; i < held.Length; i++)
-            if (held[i].stand != null && !chosen.Remove(held[i].stand)) held[i].loud = -1f;
+            if (held[i].stand != null) held[i].loud = chosen.Remove(held[i].stand) ? 0f : -1f;
         foreach (var s in chosen)
             for (int i = 0; i < held.Length; i++)
                 if (held[i].stand == null)
@@ -144,6 +144,18 @@ public sealed class Groves
                     held[i] = new Heard { stand = s };
                     break;
                 }
+    }
+
+    public static bool Leaves(Heard[] held)
+    {
+        bool any = false;
+        for (int i = 0; i < held.Length; i++)
+        {
+            if (held[i].stand == null) continue;
+            held[i].loud = -1f;
+            any = true;
+        }
+        return any;
     }
 
     public static void Blow(Heard[] held, System.Func<Vector2, float> windAt, float dt)

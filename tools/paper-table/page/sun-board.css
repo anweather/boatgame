@@ -1,0 +1,46 @@
+/* The sun board's own sheets on the paper table: the deck and the board that turns on it, the two strips, the cloud cards, and the charts one pencils on. */
+.printed text { fill: #000; }
+.printed .n { font-family: Arial, Helvetica, sans-serif; }
+.printed .halo { paint-order: stroke; stroke: #fdf9ee; stroke-width: .9; stroke-linejoin: round; }
+.printed path, .printed circle, .printed rect { fill: none; stroke: #000; stroke-linecap: round; stroke-linejoin: round; }
+.printed .hair { stroke-width: .1; } .printed .thin { stroke-width: .18; } .printed .fine { stroke-width: .25; }
+.printed .whitefine { stroke-width: .24; fill: #fdf9ee; } .printed .bold { stroke-width: .45; }
+.printed .day { stroke-width: .35; stroke-linecap: butt; } .printed .shade { stroke-width: .8; stroke-linecap: butt; }
+.printed .cut { stroke-width: .5; } .printed .cutwhite { stroke-width: .5; fill: #f7f1e1; } .printed .stripcut { stroke-width: .2; fill: #fffaf0; }
+.printed .pic { stroke-width: .5; } .printed .picwhite { stroke-width: .5; fill: #fdf9ee; }
+.printed .solid { fill: #000; stroke: none; } .printed .black { fill: #000; stroke-width: .25; } .printed .sun { fill: #fdf9ee; stroke-width: .25; }
+.printed .dots { stroke-width: .22; stroke-dasharray: .1 1; } .printed .high { stroke-width: .5; fill: url(#high); } .printed .low { stroke-width: .5; fill: url(#low); }
+.printed g[font-size="1.7"] text { font-size: 2.5px; fill: #6d6252; transform: translateY(.9px); }
+#sunbar { left: 12px; top: 8px; width: 1896px; height: 42px; display: flex; gap: 10px; align-items: center; }
+#sunbar .day { color: #fff6df; font-size: 30px; font-weight: 700; text-shadow: 0 2px 3px #0008; margin-right: 12px; }
+#sunbar .gap { flex: 1; }
+#deck { left: 12px; top: 56px; width: 794px; height: 850px; touch-action: none; overflow: visible; filter: drop-shadow(0 3px 0 var(--edge)) drop-shadow(0 7px 8px rgba(30, 15, 5, .45)); }
+#deck .turns { cursor: grab; }
+#deck .turns.held { cursor: grabbing; }
+#deck #board .cut { fill: #ead9b2; }
+#deck .strip { filter: drop-shadow(0 .5px .6px rgba(30, 15, 5, .5)); }
+#deck .strip .n { font-size: 2.8px; }
+#deck .notch { fill: #f7f1e1; stroke: #000; stroke-width: .4; }
+#knife { left: 12px; top: 914px; width: 794px; display: flex; gap: 12px; align-items: center; color: #fff6df; text-shadow: 0 1px 2px #0009; }
+#knife button { color: var(--ink); text-shadow: none; }
+#crewchart { left: 820px; top: 56px; width: 797px; height: 632px; }
+#crewchart svg, #truechart svg { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.pencil-line { fill: none !important; stroke: #45505c !important; stroke-width: .8 !important; }
+.dot { fill: #9c3322 !important; stroke: #fff !important; stroke-width: .3 !important; }
+.disc { cursor: grab; }
+.disc circle.back { fill: rgba(255, 250, 238, .5); stroke: #000; stroke-width: .5; }
+#eachhour { left: 820px; top: 698px; width: 797px; height: 264px; padding: 7px 14px; font-size: 18.5px; line-height: 1.15; }
+#eachhour ol { margin: 4px 0; padding-left: 24px; } #eachhour p { margin: 0 0 4px; }
+#clouds { left: 1629px; top: 56px; width: 279px; height: 730px; padding: 6px 0; }
+.cloud { position: absolute; left: 6px; width: 267px; height: 64px; border: 1.5px solid var(--ink); display: flex; align-items: center; font-size: 17.5px; line-height: 1.08; padding: 0 4px; gap: 3px; }
+.cloud b { font-size: 25px; width: 29px; text-align: center; } .cloud svg { flex: none; } .cloud .sky { width: 42px; height: 40px; } .cloud .shadow { width: 46px; height: 38px; }
+.cloud span { flex: 1; } .cloud.now { background: #f0dba6; }
+#cover { position: absolute; left: 2px; width: 275px; font-size: 22px; font-weight: 700; background: linear-gradient(#efe4c8, #e3d4b0); display: flex; align-items: center; justify-content: center; padding: 0 16px; }
+#rest { left: 1629px; top: 796px; width: 279px; height: 166px; color: #fff6df; font-size: 19px; text-shadow: 0 1px 2px #0009; }
+#truechart { left: 8px; top: 8px; width: 1290px; height: 954px; }
+#truechart input { position: absolute; font: 700 22px Arial, sans-serif; text-align: center; border: 0; background: transparent; width: 92px; height: 29px; }
+#truechart input:hover, #truechart input:focus { background: #fff; }
+#holder { left: 1310px; top: 8px; width: 602px; height: 954px; padding: 12px 18px; overflow: auto; font-size: 20.5px; line-height: 1.25; }
+#holder h3 { margin: 10px 0 4px; } #holder p { margin: 0 0 8px; } #holder ol, #holder ul { margin: 0 0 8px; padding-left: 24px; }
+#holder .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+blockquote { margin: 0 0 8px; padding: 6px 14px; font-style: italic; border-left: 4px solid var(--red); }

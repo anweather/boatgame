@@ -42,9 +42,9 @@ float4 SkyFrag(Seen i) : SV_Target { return float4(SkyToward(normalize(i.at)), 1
 Seen SeaVert(float3 p : POSITION, float deep : TEXCOORD0)
 {
     Seen o;
-    o.at = p;
+    o.at = TransformObjectToWorld(p);
     o.deep = deep;
-    o.positionCS = TransformWorldToHClip(WorldBent(p));
+    o.positionCS = TransformWorldToHClip(WorldBent(o.at));
     return o;
 }
 
@@ -90,10 +90,10 @@ struct Thing
 Thing ThingVert(float3 p : POSITION, float3 n : NORMAL, float4 c : COLOR)
 {
     Thing o;
-    o.at = p;
+    o.at = TransformObjectToWorld(p);
     o.normal = n;
     o.colour = c;
-    o.positionCS = TransformWorldToHClip(WorldBent(p));
+    o.positionCS = TransformWorldToHClip(WorldBent(o.at));
     return o;
 }
 

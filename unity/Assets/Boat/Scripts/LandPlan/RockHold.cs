@@ -1,4 +1,4 @@
-// Which stone of a broken cliff is held and which must fall (#1660), asked of a box of cubes that are rock or air. Held outright is what has rock under it all the way down, and the heart of the mass, some metres in from any air, that runs down to such rock or on out of the box. Everything else juts out, and is followed from its tip inward: at each section what lies beyond weighs on it, and the section carries that by the faces it truly shares, by how tall it is, and by how far out the weight lies; where it cannot, it breaks there and all beyond it falls and weighs no more. What no face joins to anything held falls too. Asked again of what is left, nothing more falls.
+// Which stone of a broken cliff is held and which must fall (#1660), asked of a box of cubes that are rock or air. Held outright is what has rock under it all the way down (to the box's floor, and below it unless the asker says that column hangs), and the heart of the mass, some metres in from any air, that runs down to such rock or on out of the box. Everything else juts out, and is followed from its tip inward: at each section what lies beyond weighs on it, and the section carries that by the faces it truly shares, by how tall it is, and by how far out the weight lies; where it cannot, it breaks there and all beyond it falls and weighs no more. What no face joins to anything held falls too. Asked again of what is left, nothing more falls.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -17,6 +17,7 @@ public sealed class RockHold
     Load[] loads = new Load[1024];
     ulong[] rock;
     float cell, bears;
+    bool[] hangs;
     int heart;
     public readonly List<(int cubes, Vector3 middle)> fell = new();
     public readonly List<int> went = new();
@@ -75,7 +76,7 @@ public sealed class RockHold
     {
         for (int c = 0; c < nx * nz; c++)
         {
-            bool whole = true;
+            bool whole = hangs == null || !hangs[c];
             for (int w = 0; w < words; w++)
             {
                 ulong r = rock[c * words + w];
@@ -211,9 +212,10 @@ public sealed class RockHold
 
     Vector3 At(int k) => new(k / tall % nx, k % tall, k / (tall * nx));
 
-    public int Fall(ulong[] rock, float cell, float share = 1f)
+    public int Fall(ulong[] rock, float cell, float share = 1f, bool[] hangs = null)
     {
         bears = share;
+        this.hangs = hangs;
         (this.rock, this.cell, heart) = (rock, cell, Mathf.Max(1, Mathf.RoundToInt(Heart / cell)));
         fell.Clear();
         went.Clear();

@@ -12,6 +12,8 @@ float NearWaterShare(float seenFrom)
     return 1.0 - smoothstep(NearWaterReach - NearWaterFade, NearWaterReach, seenFrom);
 }
 
+static const float WakeFoamFades = 3.5;
+
 float2 Wake(float2 xz, out float foam)
 {
     foam = 0.0;
@@ -23,7 +25,7 @@ float2 Wake(float2 xz, out float foam)
     float t = _WakeTexel.x;
     float dx = SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv + float2(t, 0)).r - SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv - float2(t, 0)).r;
     float dz = SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv + float2(0, t)).r - SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv - float2(0, t)).r;
-    foam = saturate(SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv).b + SAMPLE_TEXTURE2D(_WakeBurst, sampler_LinearClamp, uv).r) * edge;
+    foam = saturate(SAMPLE_TEXTURE2D(_WakeTex, sampler_LinearClamp, uv).b + SAMPLE_TEXTURE2D(_WakeBurst, sampler_LinearClamp, uv).r) * smoothstep(0.0, 1.0, min(e.x, e.y) * WakeFoamFades);
     return float2(dx, dz) / (2.0 * _WakeTexel.y) * edge;
 }
 
@@ -200,7 +202,8 @@ half3 StarsInWater(float3 ray, float3 rayDx, float3 rayDy, bool flip, float pixe
 #endif
 }
 
-half3 SeenThrough(half3 color, float2 screen, float here, float3 v, half3 n, Light light, float shade, half3 absorbed, float rain, float squeeze, float stirred, half3 soft, out float along)
+half3 SeenThrough(half3 color, float2 screen, float here, float3 v, half3 n, Light light, float shade, half3 absorbed, float rain,
+    float squeeze, float stirred, float deep, half3 soft, out float along)
 {
     float behind = LinearEyeDepth(SampleSceneDepth(screen), _ZBufferParams);
     float facing = max(dot(-v, -UNITY_MATRIX_V[2].xyz), 0.2), down = sqrt(1.0 - (1.0 - v.y * v.y) / 1.78);
@@ -216,11 +219,18 @@ half3 SeenThrough(half3 color, float2 screen, float here, float3 v, half3 n, Lig
     [branch] if (_BeachLook.x > 0.0)
     {
         half3 lit = SampleSH(half3(0, 1, 0)) * sqrt(shade) + light.color * (light.shadowAttenuation * shade * max(light.direction.y, 0.0));
-        return ShallowSeen(color, SampleSceneColor(bent), along, under, water, lit, absorbed, rain, stirred);
+        return ShallowSeen(color, SampleSceneColor(bent), under, water, lit, absorbed, rain, stirred, min(along * abs(v.y), deep) / down);
     }
     float gathered = saturate(1.0 + squeeze * 2.2 * saturate(under / 0.7) * exp(-under / 5.0)) ;
     half3 bed = SampleSceneColor(bent) * lerp(1.0, gathered * gathered * 1.15, saturate(light.shadowAttenuation * shade) * 0.8);
     return lerp(color, bed, through);
+}
+
+static const float SheetStrays = 0.15, SheetGrazes = 0.05;
+
+float SheetDeep(float along, float up, float stands)
+{
+    return max(along * saturate(up), (stands - SheetStrays) * (1.0 - smoothstep(0.0, SheetGrazes, up)));
 }
 
 half3 WetEdge(float2 screen, half3 drawn, float wetShown, float nearWater)

@@ -42,7 +42,8 @@ public static class FarSights
 
     public const int Puffs = 96, FewestKnots = 50, MostKnots = 180;
     public const float SmokeLeast = 60f, SmokeWide = 0.22f, SmokeLives = 3.8f, SmokeClimbs = 45f, SmokeRises = 9f, SmokeThick = 0.5f, WindCarries = 0.8f, FootLit = 0.05f;
-    public const float BirdsLowest = 18f, BirdsHigh = 0.9f, BirdsHighest = 160f, BirdsHighLeast = 70f, RingShare = 0.5f, RingLeast = 90f, RingMost = 320f, TurnSeconds = 48f, KnotRadius = 4.5f, KnotThick = 0.75f;
+    public const float BirdsLowest = 18f, BirdsHigh = 0.9f, BirdsHighest = 160f, BirdsHighLeast = 70f, RingShare = 0.5f, RingLeast = 90f, RingMost = 320f, TurnSeconds = 48f, KnotRadius = 4.5f, KnotThick = 0.75f, GrainRadius = 16f, GrainThick = 0.06f, BirdWide = 1.8f;
+    public const int Singles = 420;
     public const float TopShare = 0.85f, LeastWind = 1.5f, BirdsStormHides = 0.45f;
     public static readonly Color Ash = new(0.13f, 0.11f, 0.095f), Fire = new(1f, 0.3f, 0.07f), Bird = new(0.05f, 0.05f, 0.055f);
 
@@ -91,11 +92,11 @@ public static class FarSights
 
     public static float Lives(FarSight sight) => Climbs(sight) * SmokeLives;
 
-    public static float Top(FarSight sight) => sight.kind == FarSightKind.None ? 0f : sight.at.y + sight.high + (sight.kind == FarSightKind.Smoke ? sight.wide : KnotRadius);
+    public static float Top(FarSight sight) => sight.kind == FarSightKind.None ? 0f : sight.at.y + sight.high + (sight.kind == FarSightKind.Smoke ? sight.wide : TrueSize.On ? GrainRadius : KnotRadius);
 
     public static float Reaches(FarSight sight, Vector2 wind) => sight.kind == FarSightKind.Smoke ? wind.magnitude * WindCarries * Lives(sight) + sight.wide * 3f : sight.wide * 1.2f;
 
-    public static int Most(FarSight sight) => sight.kind == FarSightKind.Smoke ? Puffs + 1 : sight.kind == FarSightKind.Birds ? MostKnots : 0;
+    public static int Most(FarSight sight) => sight.kind == FarSightKind.Smoke ? Puffs + 1 : sight.kind == FarSightKind.Birds ? TrueSize.On ? MostKnots + Singles : MostKnots : 0;
 
     public static void At(FarSight sight, double time, Vector2 wind, float day, List<FarSpeck> into)
     {
@@ -131,14 +132,15 @@ public static class FarSights
     {
         if (day <= 0f) return;
         int knots = Mathf.RoundToInt(Mathf.Lerp(FewestKnots, MostKnots, Mathf.InverseLerp(RingLeast, RingMost, s.wide)));
-        for (int k = 0; k < knots; k++)
+        for (int k = 0; k < knots + (TrueSize.On ? Singles : 0); k++)
         {
             float ring = Mathf.Lerp(0.25f, 1f, Mathf.Sqrt(Seeded.Unit(s.seed, k, 11))), level = Seeded.Unit(s.seed, k, 12);
             double turns = time / (TurnSeconds * (0.7f + 0.6f * ring)) + Seeded.Unit(s.seed, k, 13);
             float a = (float)(turns - System.Math.Floor(turns)) * Mathf.PI * 2f;
             float up = BirdsLowest + (s.high - BirdsLowest) * level * (1.1f - 0.85f * ring * ring) + Mathf.Sin(a * 2f + level * 9f) * 6f;
             var at = s.at + new Vector3(Mathf.Cos(a) * ring * s.wide, Mathf.Max(BirdsLowest * 0.5f, up), Mathf.Sin(a) * ring * s.wide);
-            into.Add(new FarSpeck { at = at, radius = KnotRadius * (0.6f + 0.8f * Seeded.Unit(s.seed, k, 14)), opacity = KnotThick * day, colour = Bird });
+            if (k >= knots) into.Add(new FarSpeck { at = at, radius = BirdWide * TrueSize.DotRadius, opacity = day, colour = Bird });
+            else into.Add(new FarSpeck { at = at, radius = (TrueSize.On ? GrainRadius : KnotRadius) * (0.6f + 0.8f * Seeded.Unit(s.seed, k, 14)), opacity = (TrueSize.On ? GrainThick : KnotThick) * day, colour = Bird });
         }
     }
 }

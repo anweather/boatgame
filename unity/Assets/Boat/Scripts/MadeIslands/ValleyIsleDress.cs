@@ -106,7 +106,7 @@ public sealed class ValleyIsleDress
 
     public static ValleyIsleDress HandIn(IslandWorld world, string folder)
     {
-        var dress = Of(IsleFileGround.Read(folder));
+        var dress = Of(IsleFileGround.Read(folder).Eased());
         world.ValleyGround = dress.Ground;
         return dress;
     }

@@ -30,7 +30,7 @@ public static class NearVillage
         for (int i = 0; i < 4; i++)
         {
             float a = f + HomeVillageSite.LogsTurn + i * 90f;
-            list.Add(new HomePiece(HomePieceKind.Seat, "a log seat", site.middle + HomeVillageSite.Compass(a) * HomeVillageSite.LogOut, new Vector2(0.2f, HomeVillageSite.LogHalf), a, 0.6f));
+            list.Add(new HomePiece(HomePieceKind.Seat, "a log seat", site.middle + HomeVillageSite.Compass(a) * HomeVillageSite.LogOut, new Vector2(0.2f, HomeVillageSite.LogHalf), HomeVillageSite.LogLies(a), 0.6f));
         }
         list.Add(new HomePiece(HomePieceKind.Landing, "the landing", site.dockFrom, new Vector2(1.5f, 1.5f), f, 0f));
         list.Add(new HomePiece(HomePieceKind.AskBoard, "the ask board", site.At(-4.5f, 12f), new Vector2(0.8f, 0.15f), f, 0.8f));

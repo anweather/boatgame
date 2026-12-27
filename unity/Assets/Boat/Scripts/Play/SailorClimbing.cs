@@ -72,8 +72,7 @@ public partial class Sailor
         var eyes = ClimbEyes();
         var facing = ShipClimb.Facing(i);
         float bodyYaw = Heading(boat) + SailorDeeds.Faced(facing);
-        var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, boat.transform.up), rideShare);
-        var turn = tilt * Quaternion.Euler(pitch, Heading(boat) + yaw, 0f);
+        var turn = LooksAboard(false);
         view.transform.SetPositionAndRotation(eyes, turn);
         var body = Quaternion.Euler(0f, bodyYaw, 0f);
         var at = HandsOnRungs;

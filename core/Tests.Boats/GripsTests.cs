@@ -66,4 +66,19 @@ public class GripsTests
         var within = Grips.Hand(Grips.Kind.Line, new Vector3(0f, 0f, 0.3f), b, shoulder, 0f, 0.5f, true);
         Assert.AreEqual(0f, (Grips.Nearest(new Vector3(0f, 0f, 0.3f), b, within) - within).magnitude, 1e-5f, "a rope within reach is taken on the rope");
     }
+
+    [TestCase(0.53f)]
+    [TestCase(0.6f)]
+    public void ARowersBodySwingsHalfAsFarAsTheLoomAndTheArmsDoTheRest(float arm)
+    {
+        const float low = 0.3f, swept = 30f;
+        var (inner, _) = RaftParts.OarHeld(1, RaftParts.RaftLoom);
+        float loom = Mathf.Abs(inner.x), goes = loom * Mathf.Sin(swept * Mathf.Deg2Rad), sways = goes * Grips.Sway;
+        Assert.That(2f * sways, Is.InRange(0.3f, 0.45f), "the head's whole way fore and aft, 0.8 m before");
+        float reach = Grips.AtRest(Grip.Oar, arm * 0.95f), ahead = Mathf.Sqrt(reach * reach - low * low);
+        float furthest = new Vector2(ahead + goes - sways, low).magnitude, nearest = ahead - (goes - sways);
+        Assert.Less(furthest, arm + 0.12f, "a little of the shoulders for the last of it, and the hand stays on the oar");
+        Assert.Greater(nearest, 0.08f, "drawn to the chest, not through it");
+        Assert.AreEqual(arm, Grips.AtRest(Grip.Tiller, arm), "only at an oar");
+    }
 }
