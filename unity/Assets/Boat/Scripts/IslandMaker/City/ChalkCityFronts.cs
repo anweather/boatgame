@@ -96,15 +96,88 @@ public static class ChalkCityFronts
         r.Rest(new Vector3(0.4f, 0.45f, 0.3f), 90f, false);
     }
 
+    const float PierHalf = 0.21f, PierOver = 0.1f, Fallen = 0.13f, Open = 0.05f;
+    const int PierEvery = 3, BlockEvery = 8, FieldSalt = 9800;
+
+    static float Between(System.Collections.Generic.IReadOnlyList<float> rise, float at)
+    {
+        int k = Mathf.Clamp(Mathf.FloorToInt(at - 0.5f), 0, Mathf.Max(0, rise.Count - 2));
+        return rise.Count == 1 ? rise[0] : Mathf.LerpUnclamped(rise[k], rise[k + 1], at - 0.5f - k);
+    }
+
+    static float StandsAt(int seed, int k) => Seeded.Unit(seed, FieldSalt + 400 + k) is var u && u < Open ? 0f : u < Open + Fallen ? 0.22f : FieldHigh * Mathf.Lerp(0.88f, 1.08f, Seeded.Unit(seed, FieldSalt + k));
+
+    static void Leaning(KitRecipe r, string look, float x0, float y0, float x1, float y1, float high, float wide, bool block = false)
+    {
+        Vector3 a = new(x0, y0, FieldWide * 0.5f), b = new(x1, y1, FieldWide * 0.5f), mid = (a + b) * 0.5f + Vector3.up * ((high - FieldSunk) * 0.5f);
+        var turn = Quaternion.Euler(0f, 0f, Mathf.Atan2(y1 - y0, x1 - x0) * Mathf.Rad2Deg);
+        var size = new Vector3((b - a).magnitude + 0.06f, high + FieldSunk, wide);
+        if (block) r.block.Add(new KitSolid(SolidShape.Box, look, -1, mid, size, turn, KitCost.Block(SolidShape.Box)));
+        else r.Add(SolidShape.Box, look, mid, size, turn);
+    }
+
+    static void Rounded(GrownSkin cap, float x0, float y0, float x1, float y1, float high)
+    {
+        float[] across = { -0.5f, -0.3f, 0.3f, 0.5f }, up = { -0.03f, 0.12f, 0.12f, -0.03f };
+        for (int k = 0; k < 3; k++)
+        {
+            Vector3 P(float x, float y, int i) => new(x, y + high + up[i], FieldWide * (0.5f + across[i] * 0.94f));
+            EarthworkFace.Quad(cap, P(x0, y0, k), P(x0, y0, k + 1), P(x1, y1, k + 1), P(x1, y1, k));
+        }
+    }
+
+    public const float YardLong = 2f, YardHigh = 1.12f;
+
+    public static KitRecipe YardWallAlong(float fallsBefore, float fallsAfter, int seed)
+    {
+        var r = new KitRecipe(Id, YardWallName, BuildingRole.Furniture, true, YardLong, FieldWide, seed);
+        r.Begin(KitPart.Wall, Flint);
+        float own = Seeded.Unit(seed, FieldSalt + 1), h = own < Fallen ? YardHigh * 0.5f : YardHigh * Mathf.Lerp(0.95f, 1.04f, own);
+        var cap = new GrownSkin(Flint, GrownShown.Always, false);
+        Leaning(r, Flint, 0f, fallsBefore, YardLong, fallsAfter, h, FieldWide * 0.92f);
+        Rounded(cap, -0.02f, fallsBefore, YardLong + 0.02f, fallsAfter, h);
+        cap.uvs.Clear();
+        r.grown.Add(cap);
+        if (h > YardHigh * 0.9f && Seeded.Unit(seed, FieldSalt + 2) < 0.4f) r.Box(Chalk, new Vector3(0f, fallsBefore - FieldSunk, -0.03f), new Vector3(PierHalf * 2f, fallsBefore + h + PierOver, FieldWide + 0.03f));
+        r.Shut("a flint wall between yards: walked along, not entered");
+        return r;
+    }
+
     public static KitRecipe FieldWall(System.Collections.Generic.IReadOnlyList<float> rise, int seed)
     {
         var r = new KitRecipe(Id, FieldWallName, BuildingRole.Furniture, true, rise.Count * FieldStep, FieldWide, seed);
         r.Begin(KitPart.Wall, Flint);
+        var cap = new GrownSkin(Flint, GrownShown.Always, false);
         for (int k = 0; k < rise.Count; k++)
         {
-            float h = FieldHigh * Mathf.Lerp(0.85f, 1.1f, Seeded.Unit(seed, 9800 + k));
-            r.Add(SolidShape.Box, Flint, new Vector3((k + 0.5f) * FieldStep, rise[k] + (h - FieldSunk) * 0.5f, FieldWide * 0.5f), new Vector3(FieldStep + 0.04f, h + FieldSunk, FieldWide), Quaternion.identity);
-            r.Add(SolidShape.Prism, Chalk, new Vector3((k + 0.5f) * FieldStep, rise[k] + h + 0.06f, FieldWide * 0.5f), new Vector3(FieldWide * 0.8f, 0.14f, FieldStep - 0.06f), Quaternion.Euler(0f, 90f, 0f));
+            float h = StandsAt(seed, k), y0 = Between(rise, k), y1 = Between(rise, k + 1);
+            if (h > 0f)
+            {
+                Leaning(r, Flint, k * FieldStep, y0, (k + 1) * FieldStep, y1, h, FieldWide * 0.92f);
+                Rounded(cap, k * FieldStep - 0.02f, y0, (k + 1) * FieldStep + 0.02f, y1, h);
+            }
+            r.Fine();
+            if (h < FieldHigh * 0.8f)
+                for (int i = 0; i < 2; i++)
+                {
+                    float at = k + 0.25f + 0.5f * i, size = Mathf.Lerp(0.2f, 0.34f, Seeded.Unit(seed, FieldSalt + 700 + k * 2 + i));
+                    r.Add(SolidShape.Box, Flint, new Vector3(at * FieldStep, Between(rise, at) + size * 0.2f, i == 0 ? -0.22f : FieldWide + 0.18f), Vector3.one * size, Quaternion.Euler(24f, 70f * Seeded.Unit(seed, FieldSalt + 900 + k * 2 + i), 17f));
+                }
+            if (k % PierEvery == 0 && h > FieldHigh * 0.8f || k == rise.Count - 1 && h > FieldHigh * 0.8f)
+            {
+                float at = k == rise.Count - 1 && k % PierEvery != 0 ? (k + 1) * FieldStep - PierHalf : k * FieldStep + PierHalf, y = Between(rise, at / FieldStep);
+                Vector3 lo = new(at - PierHalf, y - FieldSunk, -0.03f), hi = new(at + PierHalf, y + h + PierOver, FieldWide + 0.03f);
+                r.Box(Chalk, lo, hi);
+                r.PlainBox(Chalk, lo, hi);
+            }
+            r.FineTo();
+        }
+        cap.uvs.Clear();
+        r.grown.Add(cap);
+        for (int k = 0; k < rise.Count; k += BlockEvery)
+        {
+            int to = Mathf.Min(rise.Count, k + BlockEvery);
+            Leaning(r, Flint, k * FieldStep, Between(rise, k), to * FieldStep, Between(rise, to), FieldHigh, FieldWide, true);
         }
         r.Shut("a low flint wall in the open between fields: walked along or stepped over, not entered");
         return r;

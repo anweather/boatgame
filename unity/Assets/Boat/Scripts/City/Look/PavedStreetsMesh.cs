@@ -151,28 +151,39 @@ public sealed partial class PavedStreets
         return sets;
     }
 
+    const float TuckedFrom = 0.06f, TuckedBy = 0.3f;
+    const int TuckedOver = 2;
+
+    float Beside(Piece p, int k, Vector2 side, float hand)
+    {
+        float sum = 0f;
+        int n = 0;
+        for (int j = Mathf.Max(0, k - TuckedOver); j <= Mathf.Min(p.line.Length - 1, k + TuckedOver); j++, n++) sum += ground(p.line[j] + side * (hand * (p.half + Ledge))) - p.level[j];
+        return p.level[k] + sum / n;
+    }
+
     Set Laid(Block b, int k, Vector2 side, float t)
     {
         var p = b.piece;
         float out_ = Mathf.Abs(t) - p.half;
         bool foot = out_ > Ledge + 0.01f;
         var q = p.line[k] + side * t;
-        float own = ground(q), y;
+        float own = ground(q), y, tucked = 0f;
         if (p.level == null) y = foot ? own + Sunk : Clear(q) + Over;
         else if (out_ <= 0.01f) y = p.level[k] + Over;
-        else if (own < p.level[k] - 0.2f)
+        else
         {
-            q = p.line[k] + side * (Mathf.Sign(t) * (p.half + 0.02f));
-            y = p.level[k] + Over - (foot ? 0.1f : 0.002f);
+            tucked = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(TuckedFrom, TuckedBy, p.level[k] - Beside(p, k, side, Mathf.Sign(t))));
+            q = p.line[k] + side * Mathf.Lerp(t, Mathf.Sign(t) * (p.half + 0.02f), tucked);
+            y = Mathf.Lerp(foot ? own + Sunk : Mathf.Max(p.level[k] + Over, own + Over * 0.5f), p.level[k] + Over - (foot ? 0.1f : 0.002f), tucked);
         }
-        else y = foot ? own + Sunk : Mathf.Max(p.level[k] + Over, own + Over * 0.5f);
         if (p.level != null && !foot)
         {
             var over = Above(p, q, p.along[k]);
             float apart = over.piece == null ? 9f : Topped(over, q) + Over - y;
             if (Mathf.Abs(apart) < Passes) y += apart * Mathf.Clamp01(1f + over.edge / Mouths);
         }
-        return Put(p, q, p.along[k], y, b.from + new Vector2(t, p.along[k]), side);
+        return Put(p, q, p.along[k], y, b.from + new Vector2(Mathf.Lerp(t, Mathf.Sign(t) * (p.half + (foot ? 0.1f : 0.02f)), tucked), p.along[k]), side);
     }
 
     Set[,] SquareSets(Block b)
@@ -188,7 +199,9 @@ public sealed partial class PavedStreets
                 var off = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * away;
                 var q = p.line[0] + off;
                 float own = ground(q), y = r > rings + 1 ? own + Sunk : Mathf.Max(Clear(q) + SquareOver, p.top) + Over;
-                sets[r, j] = Put(p, q, 0f, y, b.from + new Vector2(Vector2.Dot(off, row), Vector2.Dot(off, p.way[0])), row);
+                float drop = r > rings + 1 ? Mathf.Max(p.top, Clear(q)) - own : 0f;
+                var lies = drop > TuckedBy ? off * ((p.half + Ledge - Mathf.Min(drop, p.half)) / away) : off;
+                sets[r, j] = Put(p, q, 0f, y, b.from + new Vector2(Vector2.Dot(lies, row), Vector2.Dot(lies, p.way[0])), row);
             }
         return sets;
     }

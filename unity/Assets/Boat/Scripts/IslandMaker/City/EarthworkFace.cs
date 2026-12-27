@@ -5,7 +5,7 @@ using UnityEngine;
 public static class EarthworkFace
 {
     public const string Name = "cut face";
-    public const float Proud = 0.22f, LipBack = 0.9f, LipOver = 0.16f;
+    public const float Proud = 0.22f, LipBack = 0.9f, LipOver = 0.16f, LipSteepest = 0.9f;
 
     static float U(int seed, int k) => Seeded.Unit(seed, 49100 + k);
 
@@ -96,8 +96,7 @@ public static class EarthworkFace
         Strip(Band(looks.rock), -0.2f, highest, 0f);
         var foot = Band(looks.rockOld);
         Quad(foot, new Vector3(0f, -0.06f, -0.7f - Proud), new Vector3(0f, Mathf.Min(h0, 0.35f), 0f), new Vector3(length, Mathf.Min(h1, 0.35f), 0f), new Vector3(length, -0.06f, -0.7f - Proud));
-        var turf = Band(looks.turf);
-        Quad(turf, new Vector3(0f, h0 - 0.2f, h0 * SquareShelf.Lean - Proud - LipOver), new Vector3(0f, h0 + 0.04f, h0 * SquareShelf.Lean + 0.4f), new Vector3(length, h1 + 0.04f, h1 * SquareShelf.Lean + 0.4f), new Vector3(length, h1 - 0.2f, h1 * SquareShelf.Lean - Proud - LipOver));
+        if (Mathf.Abs(h1 - h0) <= LipSteepest * length) Quad(Band(looks.turf), new Vector3(0f, h0 - 0.2f, h0 * SquareShelf.Lean - Proud - LipOver), new Vector3(0f, h0 + 0.04f, h0 * SquareShelf.Lean + 0.4f), new Vector3(length, h1 + 0.04f, h1 * SquareShelf.Lean + 0.4f), new Vector3(length, h1 - 0.2f, h1 * SquareShelf.Lean - Proud - LipOver));
         if (looks.nodule == null) return;
         var flint = Band(looks.nodule);
         for (int b = Mathf.FloorToInt((ground - 0.4f) / BedEvery) - 1; BedFoot(b) - ground < highest; b++)
@@ -148,6 +147,7 @@ public static class EarthworkFace
         for (int k = 0; k < n; k++)
         {
             float x0 = length * k / n, x1 = length * (k + 1) / n;
+            if (Mathf.Abs(EarthworkWall.At(heights, x1, length) - EarthworkWall.At(heights, x0, length)) > LipSteepest * (x1 - x0)) continue;
             Vector3 Edge(float x, float hang) => new(x, EarthworkWall.At(heights, x, length) + 0.05f - hang, EarthworkWall.At(heights, x, length) * SquareShelf.Lean - Proud - LipOver * (0.35f + 0.9f * Ragged(from + x)) + hang * 0.25f);
             Vector3 Back(float x) => new(x, EarthworkWall.At(heights, x, length) + 0.03f, EarthworkWall.At(heights, x, length) * SquareShelf.Lean + LipBack - 0.25f);
             float d0 = 0.05f + 0.17f * Ragged((from + x0) * 1.7f + 40f), d1 = 0.05f + 0.17f * Ragged((from + x1) * 1.7f + 40f);

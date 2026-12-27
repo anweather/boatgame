@@ -30,8 +30,10 @@ public sealed class CityLaid
         var clock = System.Diagnostics.Stopwatch.StartNew();
         float sea = 0f, line = (plan.reach > float.NegativeInfinity ? plan.reach : sea) + CityShore.Margin - 0.3f;
         foreach (var s in plan.streets) today.Street(s, ground, line);
+        bool bare = !(view.city == "paved" && PavedStreets.PavingOf(plan) != null);
         foreach (var a in plan.areas)
-            if (a.kind == "market") today.Earth(a, ground, CityPaving.Reach(plan, a, ground, sea));
+            if (a.kind == "market" && bare) today.Earth(a, ground, CityPaving.Reach(plan, a, ground, sea));
+            else if (a.kind == "market") continue;
             else if (CityJoins.IsJoint(a)) today.Joint(a, ground);
             else today.Square(a, ground);
         foreach (var e in plan.waterfront) today.DoorQuay(e, ground);
@@ -65,7 +67,12 @@ public sealed class CityLaid
         if (paved == null) Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s", plan.name, today.streets, today.metres, laid));
         else Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s; paved in {4:0.0} s: {5} pieces, {6} kerbs, {7:0} m, a map of {8} by {9}, {10} triangles; forsaken {11}; today's {12} triangles", plan.name, today.streets, today.metres, laid, clock.Elapsed.TotalSeconds - laid, paved.pieces, paved.kerbs, paved.kerbMetres, paved.laid.wide, paved.laid.deep, paved.Triangles, string.Join(" ", paved.upkeep.forsaken), today.skins.Where(k => k.Key is not (CityPaving.Surface.Wall or CityPaving.Surface.Bare or CityPaving.Surface.Green)).Sum(k => k.Value.triangles.Count / 3)));
         if (view.city == "map") Map(Path.Combine(folder, "city.txt"));
-        of.eyes = e => Eye(e, of.own.Of);
+        of.eyes = e =>
+        {
+            var (from, to) = Eye(e, of.own.Of);
+            Console.WriteLine(string.Format(Inv, "eye {0}: {1:0.0}:{2:0.0}:{3:0.0} to {4:0.0}:{5:0.0}:{6:0.0}", e, from.x, from.z, from.y, to.x, to.z, to.y));
+            return (from, to);
+        };
         var eyes = asked.Select(a => of.eyes(a).eye).ToList();
         if (pave) paved.Replaces(today);
         foreach (var skin in today.skins.Values)

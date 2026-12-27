@@ -45,6 +45,8 @@ public static class GiantKit
     {
         earthwork = new("giant.barnacle", CityLooks.CliffWorn, CityLooks.Mossed, "giant.scale", "giant.barnacle", "giant.barnacle", CityLooks.Dulled, "giant.barnacle", CityLooks.CliffWorn, CityLooks.CliffBare, CityLooks.CliffDeep, "giant.scale", "giant.weed"),
         braced = true,
+        dress = (r, street, house) => SevenCitiesDress.Giant.Of(r, street, house),
+        streetWall = CityLooks.AshCourse,
         underFloor = "giant.thicket",
         waiting = new[] { "girth house", "flank hut", "brow house", "barnacle market", "scale smith", "blowhole well-house", "scale-curing racks", "goat pen", "floating pontoon", "scale seller", "pearl seller", "rope maker", "pontoon store", "sea-burial stair" },
     });

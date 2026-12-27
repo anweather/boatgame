@@ -40,6 +40,13 @@ public static class CityAsked
             Console.WriteLine($"round {name}: houses {Triangles(blocks.kits.Take(houses), eye, false)}, walls and cuts {Triangles(blocks.kits.Skip(houses).Take(walls - houses), eye, true)}, steps {Triangles(blocks.kits.Skip(walls), eye, true)}");
         }
         steps.Ramps(city, drawn);
+        foreach (var o in city.open)
+        {
+            Vector2 f = o.front.normalized, side = new(f.y, -f.x);
+            var hs = new[] { o.at, o.at + f * o.depth * 0.5f, o.at - f * o.depth * 0.5f, o.at + side * o.width * 0.5f, o.at - side * o.width * 0.5f }.Select(drawn).ToList();
+            if (hs.Max() - hs.Min() > 1.5f) Console.WriteLine(string.Format(Inv, "open plots on a slope: {0} at {1:0},{2:0}, {3:0} by {4:0}, falls {5:0.0}", o.type?.name, o.at.x, o.at.y, o.width, o.depth, hs.Max() - hs.Min()));
+        }
+        Console.WriteLine($"{city.open.Count} open plots");
         foreach (var s in city.streets.Where(s => s.level))
             for (int k = 1; k < s.way.points.Count; k++)
                 if (Mathf.Abs(s.way.points[k].y - s.way.points[k - 1].y) is var rise && rise > 0.4f && rise > 1.5f * new Vector2(s.way.points[k].x - s.way.points[k - 1].x, s.way.points[k].z - s.way.points[k - 1].z).magnitude)

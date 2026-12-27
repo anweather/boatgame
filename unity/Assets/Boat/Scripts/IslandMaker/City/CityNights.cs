@@ -15,8 +15,10 @@ public static class CityNights
     static readonly NightMove Torch = new(0.45f, 1.5f, apart: true), Fire = new(0.6f, 2.4f, apart: true), Embers = new(0.7f, 8f, apart: true),
         Swings = new(0.3f, 3f, ripple: 0.031f), Breath = new(0.75f, 25f), Swell = new(0.25f, 8f, ripple: 0.014f, lift: 1.1f), Climbs = new(0f, 60f, climbs: true);
 
-    static NightLook Look(string kind, Color lamp, float window, params NightRow[] rows) =>
-        new(kind, window: lamp, flame: lamp, light: lamp, farLamp: lamp, farFire: lamp, wisp: Times(lamp, 0.8f), Array.ConvertAll(rows, Dimmed)) { farWindows = window * Unburnt };
+    static NightLook Look(string kind, Color lamp, float window, params NightRow[] rows) => Paned(kind, lamp, lamp, window, rows);
+
+    static NightLook Paned(string kind, Color lamp, Color pane, float window, params NightRow[] rows) =>
+        new(kind, window: pane, flame: lamp, light: lamp, farLamp: lamp, farFire: lamp, wisp: Times(lamp, 0.8f), Array.ConvertAll(rows, Dimmed)) { farWindows = window * Unburnt };
 
     static NightRow Dimmed(NightRow r)
     {
@@ -29,12 +31,12 @@ public static class CityNights
 
     static Color Times(Color c, float by) => new(c.r * by, c.g * by, c.b * by, 1f);
 
-    static readonly Color Tallow = new(1f, 0.93f, 0.84f), Torchlight = new(1f, 0.2f, 0.04f), Amber = new(1f, 0.4f, 0.04f), WhaleOil = new(1f, 0.7f, 0.33f), Pearl = new(0.5f, 0.76f, 1.15f),
+    static readonly Color Tallow = new(1f, 0.93f, 0.84f), ThroughHorn = new(1f, 0.66f, 0.32f), Torchlight = new(1f, 0.2f, 0.04f), Amber = new(1f, 0.4f, 0.04f), WhaleOil = new(1f, 0.7f, 0.33f), Pearl = new(0.5f, 0.76f, 1.15f),
         Honey = new(1f, 0.62f, 0.12f), Moss = new(0.2f, 1f, 0.34f), BirdOil = new(1f, 0.86f, 0.06f), MastLantern = new(0.95f, 0.34f, 0.25f), Red = new(1f, 0.08f, 0.05f);
 
     public static readonly NightLook[] Own =
     {
-        Look("chalk", Tallow, 0.3f,
+        Paned("chalk", Tallow, ThroughHorn, 0.3f,
             new NightRow { name = "the line of lamps up the one street and across it", from = NightFrom.Ways, of = new[] { nameof(CityStreetKind.Main) }, every = 13f, over = 2.1f, colour = Times(Tallow, 1.2f), most = 130 },
             new NightRow { name = "the wool hall's tall lit windows", from = NightFrom.Great, along = 5, over = 7f, size = 1.3f, colour = Times(Tallow, 1.3f), outFrom = 0.45f, outTo = 0.45f },
             new NightRow { name = "the shipyard's shed, lit late", onlyHere = true, from = NightFrom.Buildings, of = new[] { "shipyard slip" }, along = 6, over = 5f, size = 1.7f, colour = Times(Tallow, 1.6f) }),

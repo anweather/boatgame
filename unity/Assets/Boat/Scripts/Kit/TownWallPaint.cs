@@ -3,17 +3,17 @@ using UnityEngine;
 // What a great city's walls and roofs look like close to, as tones about one (KitGrain lays them on a look's own colour): flint knapped square on one face and set in pale lime, each stone its own dark, its broken face catching the light and some with their white skin left on; dressed chalk, one block to each part of its picture with its joint round it; the boulders of a wall's foot; combed straw in courses down a roof; the ridge's straw held by crossed spars over a cut edge; a window's small panes in lead, each with its own share of the sky. The first two and the boulders repeat by the metre, the blocks, the ridge and the panes are fitted whole to the face they are on (GrainWay.Fitted).
 public static class TownWallPaint
 {
-    static float U(int a, int b, int salt) => 0.5f + 0.5f * KitNoise.Hash(a, b, salt);
+    internal static float U(int a, int b, int salt) => 0.5f + 0.5f * KitNoise.Hash(a, b, salt);
 
-    static float Ease(float from, float to, float x) => HullPaint.Ease(from, to, x);
+    internal static float Ease(float from, float to, float x) => HullPaint.Ease(from, to, x);
 
-    static float W(float u, float v, int around, int up, int salt) => HullPaint.Woven(u * around, v * up, around, up, salt);
+    internal static float W(float u, float v, int around, int up, int salt) => HullPaint.Woven(u * around, v * up, around, up, salt);
 
-    static Color Tone(float by, float warm = 0f) => new(by * (1f + warm), by, by * (1f - warm), 1f);
+    internal static Color Tone(float by, float warm = 0f) => new(by * (1f + warm), by, by * (1f - warm), 1f);
 
-    static int Round(int i, int n) => ((i % n) + n) % n;
+    internal static int Round(int i, int n) => ((i % n) + n) % n;
 
-    readonly struct Stone
+    internal readonly struct Stone
     {
         public readonly float edge, dx, dy;
         public readonly int a, b;
@@ -21,7 +21,7 @@ public static class TownWallPaint
         public Stone(float edge, float dx, float dy, int a, int b) => (this.edge, this.dx, this.dy, this.a, this.b) = (edge, dx, dy, a, b);
     }
 
-    static Stone StoneAt(float x, float y, int around, int up, int salt, float strays)
+    internal static Stone StoneAt(float x, float y, int around, int up, int salt, float strays)
     {
         int iy = Mathf.FloorToInt(y);
         float near = 9f, next = 9f, nx = 0f, ny = 0f;
@@ -42,19 +42,39 @@ public static class TownWallPaint
         return new Stone(next - near, nx, ny, na, nb);
     }
 
+    static readonly Color Broken = new(0.5f, 0.47f, 0.45f, 1f), Dull = new(0.86f, 0.83f, 0.78f, 1f), Stained = new(0.98f, 0.84f, 0.67f, 1f), Rind = new(1.62f, 1.55f, 1.38f, 1f), Glassy = new(0.68f, 0.69f, 0.71f, 1f);
+
+    static Color FlintOf(float kind, float black, float honey, float rind) => kind < black ? Broken : kind < black + honey ? Stained : kind < black + honey + rind ? Rind : kind > 0.94f ? Glassy : Dull;
+
+    static Color Limed(Color stone, float set, float grain, float broad)
+    {
+        float lime = (1.62f + 0.3f * (grain - 0.5f)) * (0.86f + 0.26f * broad);
+        return Color.Lerp(new Color(lime * 1.03f, lime, lime * 0.9f, 1f), stone, set);
+    }
+
     public static readonly KitStuff Knapped = new("knapped", GrainWay.Standing, 3.84f, 1.92f, 0, 1024, 512, (u, v) =>
     {
         const int across = 26, up = 16;
         float x = u * across + 0.35f * (W(u, v, across * 2, up * 2, 9601) - 0.5f), y = v * up + 0.35f * (W(u, v, across * 2, up * 2, 9602) - 0.5f);
         var s = StoneAt(x, y, across, up, 9603, 0.5f);
-        float grain = W(u, v, 256, 160, 9606), broad = W(u, v, 5, 3, 9607), stone = Ease(0.03f, 0.15f, s.edge + 0.13f * (W(u, v, across * 4, up * 4, 9608) - 0.5f) + 0.13f * (U(s.a, s.b, 9615) - 0.45f));
+        float grain = W(u, v, 256, 160, 9606), broad = W(u, v, 5, 3, 9607), set = Ease(0.1f, 0.19f, s.edge + 0.13f * (W(u, v, across * 4, up * 4, 9608) - 0.5f) + 0.13f * (U(s.a, s.b, 9615) - 0.5f));
         float own = U(s.a, s.b, 9609), tilt = 6.28f * U(s.a, s.b, 9610), facet = (s.dx * Mathf.Cos(tilt) + s.dy * Mathf.Sin(tilt)) * 1.6f + 0.55f * (W(u, v, across * 3, up * 3, 9611) - 0.5f);
-        float dark = 0.36f + 0.62f * own * own + 0.4f * Ease(-0.1f, 0.12f, facet) + 0.12f * (grain - 0.5f);
-        dark += 0.95f * Ease(0.8f, 0.94f, W(u, v, across * 3, up * 3, 9612)) * Ease(0.35f, 0.75f, own);
-        float skin = U(s.a, s.b, 9613) < 0.17f ? Ease(0.42f, 0.2f, s.edge) : 0.25f * Ease(0.3f, 0.14f, s.edge);
-        float warm = 0.16f * (U(s.a, s.b, 9614) - 0.55f), lime = (1.68f + 0.4f * (grain - 0.5f)) * (0.8f + 0.36f * broad);
-        var face = Color.Lerp(new Color(dark * (1f + warm), dark, dark * (1.04f - warm), 1f), new Color(1.75f, 1.68f, 1.52f, 1f), 0.8f * skin);
-        return Color.Lerp(new Color(lime * 1.04f, lime, lime * 0.9f, 1f), face, stone);
+        float light = 0.74f + 0.34f * own + 0.3f * Ease(-0.1f, 0.12f, facet) + 0.12f * (grain - 0.5f) + 0.5f * Ease(0.82f, 0.94f, W(u, v, across * 3, up * 3, 9612)) * Ease(0.35f, 0.75f, own);
+        float skin = U(s.a, s.b, 9613) < 0.24f ? Ease(0.42f, 0.2f, s.edge) : 0.25f * Ease(0.3f, 0.14f, s.edge);
+        var face = Color.Lerp(FlintOf(U(s.a, s.b, 9614), 0.38f, 0.15f, 0.08f) * light, Rind, 0.75f * skin);
+        return Limed(face, set, grain, broad);
+    }, runsOn: true);
+
+    public static readonly KitStuff FieldFlint = new("field flint", GrainWay.Standing, 3.84f, 1.92f, 0, 1024, 512, (u, v) =>
+    {
+        const int across = 22, up = 14;
+        float x = u * across + 0.6f * (W(u, v, across, up, 9651) - 0.5f), y = v * up + 0.5f * (W(u, v, across, up, 9652) - 0.5f);
+        var s = StoneAt(x, y, across, up, 9653, 0.75f);
+        float grain = W(u, v, 256, 160, 9656), broad = W(u, v, 5, 3, 9657), size = 0.16f * U(s.a, s.b, 9655), set = Ease(0.1f + size, 0.18f + size, s.edge), own = U(s.a, s.b, 9659);
+        float round = 0.72f + 0.4f * Ease(0.12f, 0.6f, s.edge) + 0.22f * s.dy, knob = W(u, v, across * 3, up * 3, 9658);
+        var skin = FlintOf(U(s.a, s.b, 9654), 0.18f, 0.2f, 0.27f) * (round * (0.8f + 0.34f * own + 0.24f * (knob - 0.5f) + 0.1f * (grain - 0.5f)));
+        float chip = Ease(0.7f, 0.76f, knob + 0.22f * (own - 0.5f));
+        return Limed(Color.Lerp(skin, Broken * (0.8f + 0.5f * grain), 0.8f * chip), set, grain, broad);
     }, runsOn: true);
 
     public static readonly KitStuff Boulders = new("boulders", GrainWay.Standing, 3.84f, 1.92f, 0, 1024, 512, (u, v) =>

@@ -5,10 +5,11 @@ using static ChalkCityParts;
 public static class ChalkKit
 {
     public const string Id = "chalk";
-    public const string FieldWallName = "field wall";
-    public const float FieldStep = 2f, FieldWide = 0.6f, FieldHigh = 0.7f, FieldSunk = 0.25f;
+    public const string FieldWallName = "field wall", YardWallName = "flint yard wall";
+    public const float FieldStep = 2f, FieldWide = 0.6f, FieldHigh = 0.7f, FieldSunk = 0.45f;
 
     static readonly KitCloth[] Greys = { new(Wool), new(Wool, 0.7f), new(Wool, 0.45f) }, Undyed = { new(Wool, 1f, new Color(0.84f, 0.78f, 0.65f)), new(Wool) };
+    static readonly KitCloth[] Dyed = { Undyed[0], Undyed[1], new(Wool, 1f, new Color(0.43f, 0.35f, 0.28f)), new(Wool, 1f, new Color(0.57f, 0.37f, 0.31f)), new(Wool, 1f, new Color(0.66f, 0.57f, 0.35f)), new(Wool, 1f, new Color(0.36f, 0.43f, 0.5f)) };
 
     public static readonly KitCity City = new KitCity(Id, "downs", "city", "the chalk city", "letters cut into a chalk block, the cuts filled with flint so they read black",
         new[]
@@ -100,8 +101,11 @@ public static class ChalkKit
         doorLamp = "chalk cresset",
         dress = ChalkCityDress.Of,
         streetWall = CityLooks.KnappedDark,
+        bareGround = CityLooks.GreyChalk,
+        sides = ChalkCitySides.Lay,
+        following = new System.Collections.Generic.Dictionary<string, System.Func<float, float, int, KitRecipe>> { [YardWallName] = ChalkCityFronts.YardWallAlong },
         waiting = new[] { "flint house", "lean-to cottage", "shipyard slip", "tithe barn", "loom hall", "tannery", "tar shed", "bakery", "chandlery", "smithy", "cider house", "warehouse", "burial ground" },
-        people = new KitPeople(Ash, CommandLine.Has(KitBuildings.WaitingFlag) ? Undyed : Greys, Flint, Chalk),
+        people = CommandLine.Has(KitBuildings.WaitingFlag) ? new KitPeople(Ash, Dyed, Flint, Chalk, 3) : new KitPeople(Ash, Greys, Flint, Chalk),
         streetPieces = new System.Collections.Generic.Dictionary<string, string>
         {
             ["well-head"] = "well-head",

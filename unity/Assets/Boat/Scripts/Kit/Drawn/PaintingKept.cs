@@ -7,7 +7,7 @@ using UnityEngine;
 
 // The kit's paintings as textures (#1708). Painting one from its numbers and pressing it small holds a frame for a tenth of a second to a whole one, and painting all of them as the game woke took 34 s of every start: so the
 // build carries them finished (StreamingAssets/Paintings) and one is read when the first wall that wears it is drawn. The wall has the painting's mean at once; the picture is read off the main thread and handed to the graphics
-// card one a frame. A painting there is no file of is painted there and then, as ever, and kept beside the game under the print of the code that painted it. -paint-files paints every one of them into that folder, for the tool. The four sheets the cut leaves of home are cut from (LeafSheet) are kept the same way: painting them on every core took every start three seconds.
+// card one a frame. A painting there is no file of is painted and pressed on a worker (PaintingPacked), the wall in the mean until it is there, and kept beside the game under the print of the code that painted it. -paint-files paints every one of them into that folder, for the tool. The four sheets the cut leaves of home are cut from (LeafSheet) are kept the same way: painting them on every core took every start three seconds.
 public static class PaintingKept
 {
     public const string Flag = "-paint-files", CacheOff = "-no-island-cache";
@@ -91,9 +91,24 @@ public static class PaintingKept
     public static Texture2D Of(KitPainting p, int side)
     {
         if (FileOf(p) is { } path && Opened(path, p.width, p.height, out var file)) return Read(p, path, file, side);
+        if (Application.isPlaying) return Later(p, side);
         var made = Painted(p, side, out byte[] picture, out var kept);
         if (places.Value.own is { } own) Task.Run(() => Write(Path.Combine(own, PaintingFile.NameOf(p)), kept, picture));
         return made;
+    }
+
+    static Texture2D Later(KitPainting p, int side)
+    {
+        string own = places.Value.own;
+        var file = new PaintingFile(p.width, p.height, (int)TextureFormat.DXT1, BlockPacked.Bytes(p.width, p.height, PaintingPacked.Levels(p.width, p.height), true), PaintingPacked.Mean);
+        var picture = Plain(p, file, side);
+        Fill(picture, file, LowWork.Run(() =>
+        {
+            var body = PaintingPacked.Of(p);
+            if (own != null) Write(Path.Combine(own, PaintingFile.NameOf(p)), file, body);
+            return body;
+        }));
+        return picture;
     }
 
     static bool Opened(string path, int width, int height, out PaintingFile file)
@@ -110,21 +125,27 @@ public static class PaintingKept
         }
     }
 
-    static Texture2D Read(KitPainting p, string path, PaintingFile file, int side)
+    static Texture2D Plain(KitPainting p, PaintingFile file, int side)
     {
-        const int Plain = 4;
-        var picture = new Texture2D(Plain, Plain, TextureFormat.RGB24, false) { name = p.name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 8 };
-        picture.SetPixels(Enumerable.Repeat(file.mean.gamma, Plain * Plain).ToArray());
+        const int Wide = 4;
+        var picture = new Texture2D(Wide, Wide, TextureFormat.RGB24, false) { name = p.name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 8 };
+        picture.SetPixels(Enumerable.Repeat(file.mean.gamma, Wide * Wide).ToArray());
         picture.Apply(false);
         StandInLooks.Known(picture, side, file.mean);
-        if (Application.isPlaying) Fill(picture, path, file);
+        return picture;
+    }
+
+    static Texture2D Read(KitPainting p, string path, PaintingFile file, int side)
+    {
+        var picture = Plain(p, file, side);
+        if (Application.isPlaying) Fill(picture, file, Task.Run(() => Body(path, file)));
         else Filled(picture, file, Body(path, file));
         return picture;
     }
 
-    static async void Fill(Texture2D picture, string path, PaintingFile file)
+    static async void Fill(Texture2D picture, PaintingFile file, Task<byte[]> coming)
     {
-        byte[] body = await Task.Run(() => Body(path, file));
+        byte[] body = await coming;
         while (places.Value.filled == GameClock.Frame) await Task.Yield();
         if (picture == null || body == null) return;
         places.Value.filled = GameClock.Frame;

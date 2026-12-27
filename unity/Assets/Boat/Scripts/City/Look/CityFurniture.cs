@@ -124,6 +124,7 @@ public sealed class CityFurniture
         var ways = new CityWaysClear(plan, laidDoors);
         var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
         if (squares != null) LampsOf(squares, ground);
+        bool followed = city != null && city.following.Count > 0 && KitBuildings.Grained(city.id);
         foreach (var asked in Asked(plan))
         {
             if (stallsHeld && asked.kind == "stall")
@@ -140,8 +141,8 @@ public sealed class CityFurniture
             if (!Spotted(ref p, plan, ways, kept)) continue;
             float y = p.kind == "bollard" && OnTheQuay(plan, p.at) ? Mathf.Max(ground(p.at), deck) : ground(p.at);
             if (p.kind == "bollard" && !BollardServes(y)) continue;
-            var mesh = Shaped(p, y, city, FootingOf(plan.theme.id));
-            if (mesh == null) continue;
+            var mesh = followed && city.following.TryGetValue(p.piece ?? "", out var along) ? Following(p, y, ground, along) : Shaped(p, y, city, FootingOf(plan.theme.id));
+            if (mesh == null || mesh.skins.Count == 0) continue;
             Into(mesh, TileOf(p.at, SmallLevels.ClassOf(SizeOf(mesh))));
             var flame = KitBuildings.FlameOf(city, p.piece);
             placed.Add(flame == null ? p : new Placed(p.kind, p.piece, p.at, p.facing, Turned(p.facing) * flame.Value));
@@ -149,6 +150,27 @@ public sealed class CityFurniture
             if (p.kind != "jaw gate" && ways.OnAStreet(p.at)) onWay++;
             if (ways.NearADoor(p.at)) atDoor++;
         }
+        if (!followed) return;
+        foreach (var tile in tiles.Values)
+            for (int i = 0; i < tile.skins.Count; i++)
+                if (surfaces.Contains(tile.skins[i].look)) tile.skins[i] = KitGrain.Laid(tile.skins[i]);
+    }
+
+    const float SteepestWall = 0.4f;
+    readonly HashSet<string> surfaces = new();
+
+    KitMesh Following(Placed p, float y, System.Func<Vector2, float> ground, System.Func<float, float, int, KitRecipe> along)
+    {
+        var turn = Turned(p.facing);
+        var recipe = along(0f, 0f, SeedAt(p.at));
+        var half = turn * new Vector3(recipe.frontage * 0.5f, 0f, 0f);
+        float At(float hand) => ground(p.at + new Vector2(half.x, half.z) * hand) - y;
+        if (Mathf.Abs(At(1f) - At(-1f)) > SteepestWall * recipe.frontage) return new KitMesh();
+        recipe = KitBuildings.Dressed(along(At(-1f), At(1f), SeedAt(p.at)), SeedAt(new Vector2(Mathf.Floor(p.at.x / Tile), Mathf.Floor(p.at.y / Tile))), SeedAt(p.at));
+        var mesh = new KitMesh();
+        mesh.Add(recipe, new Vector3(p.at.x, y, p.at.y) - turn * new Vector3(recipe.frontage * 0.5f, 0f, recipe.depth * 0.5f), turn);
+        foreach (var k in mesh.skins) surfaces.Add(k.look);
+        return mesh;
     }
 
     void LampsOf(SquaresLaid lived, System.Func<Vector2, float> ground)

@@ -1,4 +1,6 @@
-// The far islands' smoke and birds (#1672, FarSightsDrawn): soft quads turned to the eye, never under a pixel, aired, bent and cut off behind the sea as the far island is.
+// The far islands' smoke and birds (#1672, FarSightsDrawn): soft quads turned to the eye, never under a pixel, aired, bent and cut off behind the sea as
+// the far island is. A puff of cooking smoke (look.w over 0) is frayed by noise of its own and lets the sun through: it glows where the eye looks toward
+// the sun.
 Shader "Boat/Far Specks"
 {
     Properties
@@ -31,7 +33,21 @@ Shader "Boat/Far Specks"
             float _Left;
             half4 _Glow;
 
-            static const float LeastPixels = 0.7, GlowBright = 0.8;
+            static const float LeastPixels = 0.7, GlowBright = 0.8, SunThrough = 1.5, FrayedBy = 1.5;
+
+            float SpeckHash(float2 cell)
+            {
+                float3 p = frac(cell.xyx * 0.1031);
+                p += dot(p, p.yzx + 33.33);
+                return frac((p.x + p.y) * p.z);
+            }
+
+            float SpeckNoise(float2 x)
+            {
+                float2 i = floor(x), f = frac(x);
+                f = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(SpeckHash(i), SpeckHash(i + float2(1, 0)), f.x), lerp(SpeckHash(i + float2(0, 1)), SpeckHash(i + 1.0), f.x), f.y);
+            }
 
             struct Attributes
             {
@@ -47,7 +63,7 @@ Shader "Boat/Far Specks"
                 half4 color : COLOR;
                 float2 corner : TEXCOORD0;
                 float3 trueWS : TEXCOORD1;
-                half2 look : TEXCOORD2;
+                half4 look : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input)
@@ -65,7 +81,12 @@ Shader "Boat/Far Specks"
                 o.trueWS = w + float3(0.0, input.corner.y * input.look.x, 0.0);
                 o.color = input.color;
                 o.corner = input.corner;
-                o.look = half2(input.look.y, input.look.z) * thin * _Left;
+                o.look = half4(half2(input.look.y, input.look.z) * thin * _Left, input.look.w, 0.0);
+                [branch] if (input.look.w > 0.0)
+                {
+                    float toward = saturate(dot(normalize(w - _WorldSpaceCameraPos), GetMainLight().direction) * 0.5 + 0.5);
+                    o.look.w = SunThrough * pow(toward, 12.0);
+                }
                 return o;
             }
 
@@ -76,8 +97,14 @@ Shader "Boat/Far Specks"
                 float met = SeaMetBy(below, EyeOver(0.0));
                 clip(met > 0.0 && met < away ? -1.0 : 1.0);
                 float soft = saturate(1.0 - dot(input.corner, input.corner));
+                [branch] if (input.look.z > 0.0)
+                {
+                    float2 own = input.look.z * float2(57.0, 91.0);
+                    float torn = 0.65 * SpeckNoise(input.corner * 1.6 + own + 20.0) + 0.35 * SpeckNoise(input.corner * 3.7 + own + 60.0);
+                    soft *= saturate(soft * 1.5 + (torn - 0.5) * FrayedBy - 0.25);
+                }
                 Light light = GetMainLight();
-                half3 lit = light.color * saturate(light.direction.y) + SampleSH(half3(0.0, 1.0, 0.0));
+                half3 lit = light.color * (saturate(light.direction.y) + input.look.w) + SampleSH(half3(0.0, 1.0, 0.0));
                 half3 colour = AiredToward(input.color.rgb * lit, input.trueWS);
                 half shown = soft * input.look.x;
                 half3 glow = _Glow.rgb * (GlowBright * soft * soft * input.look.y * AirSeenAt(input.trueWS));

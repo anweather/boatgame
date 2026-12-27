@@ -25,6 +25,10 @@ It is not the city's plan (`../../IslandMaker/City/`), its scene (`../Scene/`) o
   street lifted to it on a causeway, steps down from a door), `CityAfloat` (hulls at their waterline, jetties at their bank, the hulks' walkways) and what stands in an open
   building drawn (`SeenInto`). A kit with `braced` has its loose parts held (`../../IslandMaker/City/KitBraces`). Count what stands wrong:
   `core/Islands houses-counted <city> 10 worst`; one kit's recipes: `houses-counted kinds <city>`. `CityHousesWholeTests`; `docs/research/looks/seven-cities-houses/`.
+  Its stuff and its shut doors are put on last, by `DressPieces` (`../../IslandMaker/City/CityDress`, `SevenCitiesDress`: every kit look to its painted one, by street and age). Under the switch a stilt poor plot is
+  a raft hut only within `TideLine` of the sea, a market moves off a raised street, and `CityAfloat` bends the hulks' walkways and moors empty hulls (`MooredShare`). `SevenCitiesDressTests`.
+- **Up close (#1785, brief 502):** a floor rises toward a street beside it (`../../IslandMaker/CityBeside`, `CityPlot.beside`, `lifted`), a chalk house's long walls are furnished where a street sees them (`CityPlot.seen`, `ChalkCitySides`), field and
+  yard walls follow the ground (`ChalkCityFronts`, `KitCity.following`). A `GrownSkin` that shares a look with a painted wall carries no uvs, or the whole look loses its picture. `CityUpCloseTests`; `docs/research/looks/cities-joined/`.
 - **May reference:** `Boat.World`, `Boat.Materials`, `Boat.LandPlan`, `Boat.IslandMaker`, `Boat.CityKindFaces`, the building kit (`Boat.Kit`) and its drawer (`Boat.KitDrawn`, C164: `KitDrawn` and `KitLevels` were here, now `../../Kit/Drawn/`; the kit's paints and each look's material are the drawer's, through `MaterialFaces`).
 - **Shaders:** none of its own; the kit's `Kit.shader` is the material library's (`../../Materials/Shaders/`), the city's own shaders are the game
   side's (`../Game/Shaders/`, R21). **Tests:** in the island maker's project (`core/Tests.Islandmaker/`:

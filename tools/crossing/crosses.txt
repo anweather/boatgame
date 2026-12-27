@@ -380,6 +380,7 @@ IslandMaker/City/ChalkCityDress.cs
 IslandMaker/City/ChalkCityFronts.cs
 IslandMaker/City/ChalkCityParts.cs
 IslandMaker/City/ChalkCityPieces.cs
+IslandMaker/City/ChalkCitySides.cs
 IslandMaker/City/ChalkQuarter/ChalkBank.cs
 IslandMaker/City/ChalkQuarter/ChalkFloor.cs
 IslandMaker/City/ChalkQuarter/ChalkFloors.cs
@@ -400,6 +401,8 @@ IslandMaker/City/ChalkSquareHouses.cs
 IslandMaker/City/ChalkSquareTrades.cs
 IslandMaker/City/ChalkSquares.cs
 IslandMaker/City/CityColours.cs
+IslandMaker/City/CityDress.cs
+IslandMaker/City/CityDressParts.cs
 IslandMaker/City/CityLookSources.cs
 IslandMaker/City/CityNight.cs
 IslandMaker/City/CityNightLights.cs
@@ -552,6 +555,7 @@ IslandMaker/City/HomeVillage/HomeVillageWalks.cs
 IslandMaker/City/HomeVillage/VillageLayer.cs
 IslandMaker/City/HulkCityHulls.cs
 IslandMaker/City/HulkCityPieces.cs
+IslandMaker/City/HulkCityRigs.cs
 IslandMaker/City/HulkCraft.cs
 IslandMaker/City/HulkDailyWork.cs
 IslandMaker/City/HulkHall.cs
@@ -653,6 +657,7 @@ IslandMaker/City/SaltWallLaid.cs
 IslandMaker/City/SaltWalls.cs
 IslandMaker/City/SaltWorkhouses.cs
 IslandMaker/City/SaltYard.cs
+IslandMaker/City/SevenCitiesDress.cs
 IslandMaker/City/ShipBerth.cs
 IslandMaker/City/SquareForms.cs
 IslandMaker/City/StiltCraftTrades.cs
@@ -757,6 +762,7 @@ IslandMaker/City/Villages/WayField.cs
 IslandMaker/City/Villages/WornNet.cs
 IslandMaker/City/Villages/WornStretch.cs
 IslandMaker/City/WayUpLooks.cs
+IslandMaker/CityBeside.cs
 IslandMaker/CityClear.cs
 IslandMaker/CityEdge.cs
 IslandMaker/CityExtent.cs
@@ -971,6 +977,7 @@ Kit/KitEven.cs
 Kit/KitGrain.cs
 Kit/KitGrown.cs
 Kit/KitHidden.cs
+Kit/KitHole.cs
 Kit/KitHome.cs
 Kit/KitLeaf.cs
 Kit/KitLeaves.cs
@@ -997,6 +1004,7 @@ Kit/StreetPaint.cs
 Kit/TidePaint.cs
 Kit/TimberPaint.cs
 Kit/Tones.cs
+Kit/TownStuffPaint.cs
 Kit/TownWallPaint.cs
 Kit/WetGround.cs
 Kit/WreckPaint.cs

@@ -10,9 +10,9 @@ public static class GrainPaint
 
     static float W(float u, float v, int around, int up, int salt) => HullPaint.Woven(u * around, v * up, around, up, salt);
 
-    static float Mottle(float u, float v, int around, int up, int salt) => 0.5f * W(u, v, around, up, salt) + 0.3f * W(u, v, around * 2 + 1, up * 2 + 1, salt + 1) + 0.2f * W(u, v, around * 5, up * 5, salt + 2);
+    internal static float Mottle(float u, float v, int around, int up, int salt) => 0.5f * W(u, v, around, up, salt) + 0.3f * W(u, v, around * 2 + 1, up * 2 + 1, salt + 1) + 0.2f * W(u, v, around * 5, up * 5, salt + 2);
 
-    static float Crack(float u, float v, int around, int up, int salt, float thin)
+    internal static float Crack(float u, float v, int around, int up, int salt, float thin)
     {
         float shown = Ease(0.66f, 0.8f, W(u, v, around + 2, up + 1, salt + 2));
         if (shown <= 0f) return 0f;
@@ -30,7 +30,7 @@ public static class GrainPaint
         return shown * Ease(thin, 0.2f * thin, next - near);
     }
 
-    static float Spots(float u, float v, int around, int up, int salt, float share, float least, float most, float soft)
+    internal static float Spots(float u, float v, int around, int up, int salt, float share, float least, float most, float soft)
     {
         float x = u * around, y = v * up, deep = 0f, bent = 0.35f * (W(u, v, around * 3, up * 3, salt + 1) - 0.5f);
         int ix = Mathf.FloorToInt(x), iy = Mathf.FloorToInt(y);

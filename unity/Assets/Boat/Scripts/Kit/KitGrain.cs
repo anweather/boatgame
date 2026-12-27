@@ -29,7 +29,7 @@ public sealed class KitStuff
         tones = new Lazy<Color[]>(() =>
         {
             var all = new Color[width * height];
-            System.Threading.Tasks.Parallel.For(0, height, y =>
+            LowWork.For(0, height, y =>
             {
                 for (int x = 0; x < width; x++) all[y * width + x] = tone((x + 0.5f) / width, (y + 0.5f) / height);
             });
@@ -56,12 +56,38 @@ public static class KitGrain
         Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.BlueBoard, CityLooks.GreenBoard, CityLooks.RustBoard, CityLooks.GoldBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank, CityLooks.AgedOak, CityLooks.RoughOak);
         Are(GrainPaint.Bark, CityLooks.OldLog, CityLooks.GreyLog, CityLooks.Log);
         Are(GrainPaint.Stone, CityLooks.CliffDeep, CityLooks.CliffBare, CityLooks.CliffStreak, CityLooks.AshStone, CityLooks.Dulled, CityLooks.Rubble);
-        Are(TownWallPaint.Knapped, CityLooks.Knapped, CityLooks.KnappedDark, CityLooks.KnappedPale);
+        Are(TownWallPaint.Knapped, CityLooks.Knapped, CityLooks.KnappedDark);
+        Are(TownWallPaint.FieldFlint, CityLooks.KnappedPale);
         Are(TownWallPaint.Blocks, CityLooks.ChalkBlocks);
         Are(TownWallPaint.Boulders, CityLooks.SarsenFoot);
         Are(TownWallPaint.Combed, CityLooks.CombedNew, CityLooks.Combed, CityLooks.CombedOld);
         Are(TownWallPaint.Ridge, CityLooks.RidgeStraw);
         Are(TownWallPaint.Panes, CityLooks.LeadedPane);
+        Are(GrainPaint.Cloth, CityLooks.DyedCloth);
+        Are(TownWallPaint.Combed, CityLooks.BushMat);
+        Are(TownStuffPaint.StalkDaub, CityLooks.DaubWarm, CityLooks.Daub, CityLooks.DaubPale);
+        Are(TownStuffPaint.CapRind, CityLooks.RindYoung, CityLooks.Rind, CityLooks.RindOld);
+        Are(TownStuffPaint.SoftCourses, CityLooks.TuffCourse, CityLooks.PumiceCourse);
+        Are(TownStuffPaint.ShelfBoards, CityLooks.ShelfBoard, CityLooks.ShelfDark);
+        Are(TownStuffPaint.Trodden, CityLooks.SporeEarth, CityLooks.SaltFloor);
+        Are(GrainPaint.Fungus, CityLooks.PuffSkin);
+        Are(TownStuffPaint.BlackCourses, CityLooks.BlackCourse, CityLooks.RustCourse, CityLooks.AshCourse);
+        Are(TownWallPaint.Blocks, CityLooks.ClinkerBlocks, CityLooks.BasaltBlocks, CityLooks.SaltPillar);
+        Are(TownWallPaint.Combed, CityLooks.FernNew, CityLooks.FernOld, CityLooks.FernGrey, CityLooks.TussockNew, CityLooks.TussockOld);
+        Are(TownStuffPaint.LimedRubble, CityLooks.LimedWhite, CityLooks.LimedCream, CityLooks.LimedGrey);
+        Are(TownStuffPaint.SewnHide, CityLooks.HideBrown, CityLooks.HideGrey, CityLooks.HideGreen);
+        Are(TownStuffPaint.ShellLaps, CityLooks.ShellNew, CityLooks.ShellOld);
+        Are(TownStuffPaint.Cord, CityLooks.HempCord);
+        Are(TownStuffPaint.SplitPalm, CityLooks.PalmTan, CityLooks.PalmRed, CityLooks.PalmGrey);
+        Are(TownStuffPaint.LeafRows, CityLooks.LeafNew, CityLooks.LeafGrey, CityLooks.LeafOld);
+        Are(GrainPaint.Timber, CityLooks.RedPost, CityLooks.BareGrey, CityLooks.BareWarm, CityLooks.BarePale);
+        Are(GrainPaint.Plaster, CityLooks.ShellLime);
+        Are(TownStuffPaint.SaltCourses, CityLooks.SaltCourse, CityLooks.SaltRose, CityLooks.SaltGrey);
+        Are(TownStuffPaint.SaltPlaster, CityLooks.SaltPlastered);
+        Are(TownStuffPaint.TarredStrakes, CityLooks.TarBlack, CityLooks.TarBrown);
+        Are(TownStuffPaint.PatchedSail, CityLooks.SailPatched, CityLooks.SailRed);
+        Are(TownStuffPaint.Plaited, CityLooks.DoorMat);
+        Are(TownStuffPaint.SkinPane, CityLooks.ScrapedSkin);
         Are(GrainPaint.Lava, CityLooks.LavaSheen, CityLooks.LavaRust);
         Are(GrainPaint.Plaster, CityLooks.OldLimewash, CityLooks.Limewash, CityLooks.Cob, CityLooks.PumiceWarm, CityLooks.Lining, CityLooks.EarthFloor);
         Are(GrainPaint.Bone, CityLooks.BoneGrey, CityLooks.BoneIvory, CityLooks.BoneHoney, CityLooks.BoneMoss);
