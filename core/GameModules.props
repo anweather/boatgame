@@ -63,15 +63,6 @@
     <GameModuleFile Include="$(Game)World/HomeFall.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Hums.cs"                                        Module="world" />
     <GameModuleFile Include="$(Game)World/HurryStretch.cs"                                Module="world" />
-    <GameModuleFile Include="$(Game)World/IceBay.cs"                                      Module="world" />
-    <GameModuleFile Include="$(Game)World/IceBody.cs"                                     Module="world" />
-    <GameModuleFile Include="$(Game)World/IceKeeps.cs"                                    Module="world" />
-    <GameModuleFile Include="$(Game)World/IceLump.cs"                                     Module="world" />
-    <GameModuleFile Include="$(Game)World/IceMelt.cs"                                     Module="world" />
-    <GameModuleFile Include="$(Game)World/IceSaved.cs"                                    Module="world" />
-    <GameModuleFile Include="$(Game)World/IceSigns.cs"                                    Module="world" />
-    <GameModuleFile Include="$(Game)World/IceStack.cs"                                    Module="world" />
-    <GameModuleFile Include="$(Game)World/IceWeather.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/IslandLeaves.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/IslandsSent.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/KeepSoon.cs"                                    Module="world" />
@@ -98,9 +89,7 @@
     <GameModuleFile Include="$(Game)World/PlacesTold.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/PlantFields.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/PlayerHarm.cs"                                  Module="world" />
-    <GameModuleFile Include="$(Game)World/PrevailingWind.cs"                              Module="world" />
     <GameModuleFile Include="$(Game)World/RuinKept.cs"                                    Module="world" />
-    <GameModuleFile Include="$(Game)World/RuinSaved.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/SameWorld.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/ScarHeard.cs"                                   Module="world" />
@@ -111,14 +100,12 @@
     <GameModuleFile Include="$(Game)World/ShadeThrown.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Sleepers.cs"                                    Module="world" />
-    <GameModuleFile Include="$(Game)World/SlowSun.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SmokeOrder.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/SolidFolk.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/SongKept.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Sounds.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/StandIns.cs"                                    Module="world" />
-    <GameModuleFile Include="$(Game)World/StormShape.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/SungHere.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/ThinShade.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                    Module="world" />
@@ -128,12 +115,25 @@
     <GameModuleFile Include="$(Game)World/UnderfootLook.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/Uneven.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/VoiceRoom.cs"                                   Module="world" />
-    <GameModuleFile Include="$(Game)World/Warmth.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/WaterFaces.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/WhaleHeard.cs"                                  Module="world" />
-    <GameModuleFile Include="$(Game)World/WindBands.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/WordsKept.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/World.cs"                                       Module="world" />
+    <GameModuleFile Include="$(Game)Climate/IceBay.cs"                                    Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/IceBody.cs"                                   Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/IceKeeps.cs"                                  Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/IceLump.cs"                                   Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/IceMelt.cs"                                   Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/IceSaved.cs"                                  Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/IceSigns.cs"                                  Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/IceStack.cs"                                  Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/IceWeather.cs"                                Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/PrevailingWind.cs"                            Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/RuinSaved.cs"                                 Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/SlowSun.cs"                                   Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/StormShape.cs"                                Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/Warmth.cs"                                    Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/WindBands.cs"                                 Module="climate" />
     <GameModuleFile Include="$(Game)Strike/LightningStrike.cs"                            Module="strike" />
     <GameModuleFile Include="$(Game)Strike/MeteorStrike.cs"                               Module="strike" />
     <GameModuleFile Include="$(Game)Strike/RogueWave.cs"                                  Module="strike" />

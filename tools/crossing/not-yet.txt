@@ -126,6 +126,9 @@ City/Scene/TownPacked.cs
 City/Scene/TownScatterKept.cs
 City/Scene/TownWords.cs
 CityKinds/CityKinds.cs
+Climate/IceStack.cs
+Climate/RuinSaved.cs
+Climate/StormShape.cs
 Crossing/KnownIsles.cs
 Far/IslandsSeen.cs
 Far/Reach.cs
@@ -635,10 +638,7 @@ ValleyChem/ValleyWind.cs
 World/CityNames.cs
 World/Cost.cs
 World/DrawsByKind.cs
-World/IceStack.cs
 World/PaceRecord.cs
-World/RuinSaved.cs
 World/SameWorld.cs
 World/SaveFolder.cs
-World/StormShape.cs
 World/TurnsAhead.cs

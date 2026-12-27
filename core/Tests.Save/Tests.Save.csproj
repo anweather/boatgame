@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="world;save" />
+    <BoatModule Include="climate" />
     <Compile Include="$(Game)Land/Tests/EverySaveField.cs" Link="Tests/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>

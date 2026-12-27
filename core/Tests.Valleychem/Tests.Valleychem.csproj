@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="world;landplan;valleychem" />
+    <BoatModule Include="climate" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Chemistry/Chemistry.csproj" />

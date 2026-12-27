@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="citykind;citykindfaces;world;islandmaker;talk;goals" />
+    <BoatModule Include="climate" Why="islandmaker's HomeVillageRuin.cs uses StormShape.cs" />
     <BoatModule Include="landplan" Why="islandmaker's Growth.cs uses ForestTrees.cs" />
     <BoatModule Include="materials" Why="islandmaker's CityLooks.cs uses SubstanceKind.cs" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />

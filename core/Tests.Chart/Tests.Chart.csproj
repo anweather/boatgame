@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="chart;world" />
+    <BoatModule Include="climate" Why="landplan's HomePlanted.cs uses PrevailingWind.cs" />
     <BoatModule Include="landplan" />
     <BoatModule Include="goals" />
     <BoatModule Include="net" Why="the chart as it is packed for a friend, TextPacked.cs" />

@@ -1,4 +1,4 @@
-// The short nights' sums (World/SlowSun.cs, -short-nights): of a day of twenty minutes six are dark and the day is as long as before, noon and midnight where they were, the sun up earlier by the clock and down later by as much, dusk and dawn as long as with the slow sun alone, no jump in pace, and the clock and the sky turned into each other and back.
+// The short nights' sums (Climate/SlowSun.cs, -short-nights): of a day of twenty minutes six are dark and the day is as long as before, noon and midnight where they were, the sun up earlier by the clock and down later by as much, dusk and dawn as long as with the slow sun alone, no jump in pace, and the clock and the sky turned into each other and back.
 using System;
 using NUnit.Framework;
 using UnityEngine;

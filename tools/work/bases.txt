@@ -1,0 +1,149 @@
+# What stands under many modules, fenced (#1788; tools/work/rules/bases.mjs, the lint). "base <module> <folder> lines <most> [users <fewest>]
+# [handed]" names one: its files are those listed here and no other, together under <most> lines; with users, a type that fewer modules use
+# fails (what another file of the base names counts by who uses that one); with handed, a static field that can change or fills up is named on
+# its file's row, for a face keeps only what is handed in. "<module> <File.cs> [handed:<field>,...] <reason>" is a file; waits:<module> one that
+# is still to go there. A new row or a
+# higher limit is the curator's. Where a thing goes instead: docs/work/reviews/base-2026-12-27.md.
+
+base world World/ lines 7981 users 3
+world AboardKept.cs waits:faces the text of the people carried over the sea, for the save and friends
+world AfloatHeard.cs waits:crossing when an empty canoe and a floating cask knock and roll
+world AfterTheRain.cs waits:land the switch for an island running with water after rain
+world AirLooks.cs waits:sea whether the air has its two looks, the drifting fog and the clear water
+world AllLooks.cs the looks' list beside the command line: the strength each is drawn at
+world AllNew.cs the new parts' list beside the command line
+world AllNewSaid.cs waits:menu the log's line on which parts and looks are on
+world AsksKept.cs waits:faces the text of the asks and coins, for the save
+world BoatPace.cs a number seven modules reckon with: each kind of boat's fair-weather pace
+world CanopyLamps.cs waits:light a cap town's lamps on their grid
+world CanopyLight.cs waits:light the light under great caps handed to the shaders
+world ChafeSaved.cs waits:save a chafed line's record
+world ChanceBag.cs waits:chances the odds raised after each harmless sign
+world ChanceBook.cs waits:chances the one chance moment waiting, begun and settled
+world ChanceMoment.cs waits:chances a chance moment as it travels between players
+world ChancesInPlay.cs waits:chances the game's one book of chances
+world CityNames.cs waits:citykindfaces names of cities, streets and shops from the world's syllables
+world ClimbLine.cs waits:faces a ladder as a body climbs it: the word LaddersLaid and TownWalk speak in
+world CommandLine.cs every switch, and the one reader of the command line
+world Cost.cs the cost lines every Update opens with
+world Crews.cs waits:faces who is here and who is shared
+world CutLeaves.cs waits:leaves leaves with a drawn edge: the switch and the flat pieces
+world CutPieces.cs waits:leaves the faces a cut leaf's picture is laid on
+world DrawsByKind.cs waits:frame what a frame hands the card, by kind
+world DrawsTold.cs waits:frame a many-drawn thing telling DrawsByKind what it draws
+world EdgeSmoothing.cs a setting's values
+world EffectClock.cs the clock the effects' shaders step by, wrapped
+world EffectClockShown.cs that clock's one writer to the shaders
+world EveningDoorPlace.cs a place fixed in every world, which the sky and the land both keep clear of
+world EveningLight.cs waits:light the evening's light on the land, its sums
+world Every.cs every live thing of a kind, without a search of the scene
+world FacesNear.cs waits:faces where people's faces are near this eye
+world Finds.cs waits:landplan what one finds where a view pointed
+world FireHeat.cs waits:fire a fire's colour and brightness from its heat
+world FireLights.cs waits:light the fires' and lamps' slots in the ground's shaders
+world FireLooks.cs waits:fire the flame's and smoke's shaders, handed in by the land
+world FireOption.cs waits:fire the game's one fire: its cards, sizes and pace
+world FireSong.cs waits:goals one evening's singing at the fire, second by second
+world FirstDayWaits.cs waits:sky the first day's sun waiting for the crew
+world FirstFire.cs waits:fire a fire that takes its time to catch
+world FlameLife.cs waits:fire a flame's birth, height and end
+world FolkManners.cs waits:people how people meet somebody in their way
+world FrameShare.cs the one budget a frame that all who bring things in share
+world FrameTurn.cs waits:frame a share of a frame for work cut in parts
+world FreakWaves.cs waits:chances the freak wave at a boat in a great storm
+world Frights.cs waits:faces what sends an island's birds up, told to them
+world GameClock.cs the one clock
+world GameDay.cs the game day in minutes of play
+world GameFolder.cs the run's own folder
+world GrassByStones.cs waits:islandmaker the grass kept off a village's small stones
+world GreatBacks.cs waits:faces whether a harpoon struck a whale, asked of life
+world GroundCells.cs waits:faces the chemistry's cells written to the ground's shaders
+world GroundLamps.cs waits:light how a lamp's light falls on the ground
+world GroundLampsLit.cs waits:light which lamps have the ground's slots
+world GroundShade.cs waits:light the ground's occlusion switched on
+world HandedOver.cs waits:frame how much one step may hand to the card
+world HeardFrom.cs waits:faces where a sound with a worked-out loudness is heard from
+world HeardHere.cs waits:faces small things' sounds asked for by name
+world HearthFlames.cs waits:fire a hearth's flames as one sum of the moment
+world HeldGlow.cs waits:chances the mast's glow as one held sign
+world HomeFall.cs waits:landplan the switch for home's new waterfall
+world HostRules.cs waits:faces what the host decides for all
+world Hums.cs waits:faces a person's murmur, handed to the sound
+world HurryStretch.cs waits:sea how long foam and wind lines last in a hurry
+world IndoorLight.cs waits:light the light of the rooms near the view
+world IslandLeaves.cs waits:leaves which leaf pictures each kind of island uses
+world IslandsSent.cs waits:faces the host's islands packed for a friend
+world KeepSoon.cs waits:faces asking the keeper of the game to save soon
+world KeptDoors.cs waits:faces city doors swung while no city is laid here
+world KeptGround.cs waits:landplan a mask of ground kept clear
+world LadderPace.cs waits:player how fast one climbs
+world LadderWalk.cs waits:player how a body takes and leaves a ladder
+world LaddersLaid.cs waits:faces the ladders standing near, told by who draws them
+world LampHeld.cs waits:light how a lamp's light is held close by
+world LaneFaces.cs waits:faces the nearest great city, asked by the plan
+world LeafLight.cs waits:light the light through a leaf, its sums
+world LeafLightShown.cs waits:light that light handed to the shaders by the sky
+world LeafSheetsHeld.cs waits:leaves which two leaf sheets are kept on the card
+world Living.cs waits:faces a place's people and things as an ear needs them
+world LooksCompiled.cs waits:sky which looks the shaders have compiled in
+world LowSunLight.cs waits:light the low sun's light handed to the shaders
+world LowWork.cs work that may wait, on its own threads
+world MadeApart.cs waits:frame a place's things made one by one, a fault leaving out one
+world MenuRows.cs waits:faces a module's rows on the Debug page
+world MeshCopies.cs waits:frame meshes' main-memory copies let go
+world NewHomeKept.cs waits:faces the text of the new home's deeds
+world NewSounds.cs the switches of the newer sounds, read by six modules
+world OldSong.cs waits:goals the old song's notes and syllables
+world OpenPalm.cs waits:people how a hand holds a purse open
+world Overhead.cs waits:faces what hangs low where the player walks
+world PaceRecord.cs waits:save the world's pace as a save keeps it
+world PeakCloudShown.cs waits:air the nearest peak's cloud handed to the shaders
+world Peers.cs waits:faces the session, and the menu's ways to host and join
+world PeopleShapes.cs waits:people the city's people as shapes
+world PictureDrawn.cs waits:faces the share of the screen the picture is drawn at
+world PicturePace.cs a setting's values
+world PlacesSeen.cs waits:faces what a place is like, told to the host
+world PlacesTold.cs waits:faces what an island is called and what was told of it
+world PlantFields.cs waits:leaves the drifts plants and ground colours share
+world PlayerHarm.cs waits:boatplan whether one player's harm reaches another
+world RuinKept.cs waits:faces the text of what the great storm left
+world SameWorld.cs the list of which switches two friends must share
+world SaveFolder.cs the folder a tool gave this run
+world ScarHeard.cs waits:faces a fresh scar's sounds, and who last struck a gong
+world SeatStone.cs waits:landplan a flat stone to sit on
+world SeatsLaid.cs waits:faces the benches and beds standing near
+world Seeded.cs the one seeded hash
+world SeenFrame.cs waits:frame what one camera takes in
+world Settings.cs what a player sets
+world ShadeThrown.cs waits:frame whether a thing's shade can fall in sight
+world Shared.cs waits:faces the shared world as the game sees it
+world SharedRoles.cs waits:faces who this machine plays as
+world ShoresKept.cs waits:faces the text of the shores told of
+world Sleepers.cs waits:faces where people lie asleep near this eye
+world SmallLevels.cs waits:frame the small things' drawing distances
+world SmallStandIns.cs waits:frame small things kept to those distances
+world SmokeOrder.cs waits:fire where near smoke hands over to far
+world SolidFolk.cs waits:people people solid to the player on foot
+world SongKept.cs waits:faces the text of what a crew knows of the song
+world Sounds.cs waits:faces a sound asked for by name
+world StandIns.cs waits:frame the distances of every stand-in
+world StartPlace.cs waits:faces where a game that opens away from home opens
+world SungHere.cs waits:faces a sung line handed to the sound
+world ThinShade.cs waits:frame whether a thin shade is seen
+world ThinShades.cs waits:frame renderers whose shade is dropped far off
+world Throwing.cs waits:boatplan the throw: its wind-up and flight
+world TownHeard.cs waits:faces a town's own sounds, handed over
+world TownWalk.cs waits:faces where one walks as in a town
+world TrueSize.cs waits:frame birds and trees as large as they are
+world TurnsAhead.cs waits:frame frame work cut in named steps
+world UnderfootLook.cs waits:land the switch for the ground near the eye
+world Uneven.cs the hash as moments that come unevenly
+world ViewSeats.cs waits:faces the seats at the views
+world VoiceRoom.cs waits:sound which voice plays the next short sound
+world Walkers.cs waits:faces whose feet may be heard
+world WaterFaces.cs waits:faces the water a hull floats in
+world WhaleHeard.cs waits:faces a whale's sounds by name
+world WindOverLand.cs waits:faces the wind over the land
+world WordsKept.cs waits:faces the text of what was said to the crew
+world WordsUnder.cs waits:faces words said, written under the picture
+world World.cs the world's size and wrap

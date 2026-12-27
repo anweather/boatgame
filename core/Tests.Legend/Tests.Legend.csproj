@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="legend;world;sky;islandmaker" />
+    <BoatModule Include="climate" />
     <BoatModule Include="air;far" Why="the sky's own sums stand on the air's and the far view's" />
     <BoatModule Include="landplan" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />

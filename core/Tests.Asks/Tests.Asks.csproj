@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="asks;world" />
+    <BoatModule Include="climate" Why="goals's Goods.cs uses IceStack.cs" />
     <BoatModule Include="landplan" />
     <BoatModule Include="goals" />
     <BoatModule Include="chart" />
