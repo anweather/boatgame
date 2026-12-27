@@ -69,7 +69,8 @@ public sealed class CityStreetScene : IScene
 
     public CityStreetScene(string key)
     {
-        var asked = key.Substring(Prefix.Length).Split('-');
+        var said_at = key.Split('@');
+        var asked = said_at[0].Substring(Prefix.Length).Split('-');
         var (_, made, sites, _) = CityTool.Settled(asked.FirstOrDefault(a => a.Length > 1 && a[0] == 's' && a.Skip(1).All(char.IsDigit)) is { } said_ ? int.Parse(said_.Substring(1)) : SeedWith(asked[0], asked.Contains("home")), asked[0]);
         shape = made;
         var plan = sites.city;
@@ -89,6 +90,13 @@ public sealed class CityStreetScene : IScene
         paving.DoorPaths(plan, blocks, Ground);
         new CityFronts().Lay(plan, blocks, Ground, sea, paving.paths);
         CityStairs.Lay(plan, blocks, Ground);
+        if (asked.Contains("fields"))
+        {
+            var hinterland = shape.hinterland ?? Hinterland.Plan(shape, new IslandSites { city = plan });
+            int from = blocks.kits.Count;
+            System.Console.WriteLine(CityFieldWalls.Lay(plan, hinterland, blocks, Ground, shape.ways));
+            foreach (var k in blocks.kits.Skip(from).OrderByDescending(k => k.recipe.frontage).Take(6)) System.Console.WriteLine($"a field wall at {k.corner} of {k.recipe.frontage} m, along {k.turn * Vector3.right}");
+        }
         blocks.DressPieces();
         if (asked[1] == "market")
         {
@@ -112,6 +120,17 @@ public sealed class CityStreetScene : IScene
             Afar(blocks, asked[1] == "300");
             Water(sea);
             said = $"{plan.name}, {plan.theme.id} on {plan.materials.biome}, {plan.materials.Line()}: from {off:0} m off its market";
+        }
+        else if (asked[1] == "eye")
+        {
+            var stood = said_at[1].Split('>').Select(x => x.Split(':').Select(y => float.Parse(y, System.Globalization.CultureInfo.InvariantCulture)).ToArray()).ToArray();
+            Vector3 On(float[] w) => new(w[0], Mathf.Max(Mathf.Max(Ground(new Vector2(w[0], w[1])), Pathed(paving, new Vector2(w[0], w[1]))), sea) + w[2], w[1]);
+            (eye, at) = (On(stood[0]), On(stood[1]));
+            seen = (eye, 90f);
+            Whole(blocks);
+            Lit(blocks, eye, asked.Contains("lit"));
+            Water(sea);
+            said = $"{plan.name} from {eye} to {at}";
         }
         else if (asked[1] == "at")
         {

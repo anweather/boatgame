@@ -6,7 +6,7 @@ public static class ChalkKit
 {
     public const string Id = "chalk";
     public const string FieldWallName = "field wall";
-    public const float FieldStep = 2f, FieldWide = 0.6f, FieldHigh = 0.7f, FieldSunk = 0.25f;
+    public const float FieldStep = 2f, FieldWide = 0.6f, FieldHigh = 0.7f, FieldSunk = 0.45f;
 
     static readonly KitCloth[] Greys = { new(Wool), new(Wool, 0.7f), new(Wool, 0.45f) }, Undyed = { new(Wool, 1f, new Color(0.84f, 0.78f, 0.65f)), new(Wool) };
 
@@ -100,6 +100,7 @@ public static class ChalkKit
         doorLamp = "chalk cresset",
         dress = ChalkCityDress.Of,
         streetWall = CityLooks.KnappedDark,
+        sides = ChalkCitySides.Lay,
         waiting = new[] { "flint house", "lean-to cottage", "shipyard slip", "tithe barn", "loom hall", "tannery", "tar shed", "bakery", "chandlery", "smithy", "cider house", "warehouse", "burial ground" },
         people = new KitPeople(Ash, CommandLine.Has(KitBuildings.WaitingFlag) ? Undyed : Greys, Flint, Chalk),
         streetPieces = new System.Collections.Generic.Dictionary<string, string>

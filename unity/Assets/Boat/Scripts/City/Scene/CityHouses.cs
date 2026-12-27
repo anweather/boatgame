@@ -50,6 +50,8 @@ public static class CityHouses
 
     static bool NearOnly(KitRecipe r) => r.role == BuildingRole.Furniture && BoneWall.Part(r.type) == null && r.type != BoneFieldWall.Name;
 
+    static bool OwnShape(KitRecipe r) => r.type == BoneFieldWall.Name && r.block.Count > 0;
+
     public static Tiled TilesOf(CityBlocks blocks, bool grained = false)
     {
         var made = new Tiled();
@@ -67,11 +69,11 @@ public static class CityHouses
                 made.tiles.Add(t);
                 kitsOf.Add(new List<(CityBlocks.Laid, int)>());
             }
-            bool nearOnly = works || NearOnly(k.recipe);
+            bool nearOnly = works || OwnShape(k.recipe) || NearOnly(k.recipe);
             kitsOf[made.tiles.IndexOf(t)].Add((k, nearOnly ? -1 : asked.Count));
             t.at += k.corner;
             t.kits++;
-            if (nearOnly) made.thinned += works ? 0 : k.recipe.near.Count;
+            if (nearOnly) made.thinned += works || OwnShape(k.recipe) ? 0 : k.recipe.near.Count;
             else asked.Add(new CityAfar.Asked(k.recipe, k.plot != null || k.recipe.type == BoneFieldWall.Name));
         }
         made.afar = CityAfarKept.Laid(asked, AfarWorn.Folder);
@@ -82,7 +84,7 @@ public static class CityHouses
             {
                 if (k.WalkedInto) t.walkedInto.Add(k.recipe, k.corner, k.turn, k.mirrored);
                 t.whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
-                if (t.works)
+                if (t.works || OwnShape(k.recipe))
                 {
                     t.plain.Add(k.recipe, k.corner, k.turn, k.mirrored);
                     t.block.AddBlock(k.recipe, k.corner, k.turn, k.mirrored);

@@ -56,7 +56,8 @@ public static class KitGrain
         Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.BlueBoard, CityLooks.GreenBoard, CityLooks.RustBoard, CityLooks.GoldBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank, CityLooks.AgedOak, CityLooks.RoughOak);
         Are(GrainPaint.Bark, CityLooks.OldLog, CityLooks.GreyLog, CityLooks.Log);
         Are(GrainPaint.Stone, CityLooks.CliffDeep, CityLooks.CliffBare, CityLooks.CliffStreak, CityLooks.AshStone, CityLooks.Dulled, CityLooks.Rubble);
-        Are(TownWallPaint.Knapped, CityLooks.Knapped, CityLooks.KnappedDark, CityLooks.KnappedPale);
+        Are(TownWallPaint.Knapped, CityLooks.Knapped, CityLooks.KnappedDark);
+        Are(TownWallPaint.FieldFlint, CityLooks.KnappedPale);
         Are(TownWallPaint.Blocks, CityLooks.ChalkBlocks);
         Are(TownWallPaint.Boulders, CityLooks.SarsenFoot);
         Are(TownWallPaint.Combed, CityLooks.CombedNew, CityLooks.Combed, CityLooks.CombedOld);

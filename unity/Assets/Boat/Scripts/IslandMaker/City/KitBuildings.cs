@@ -92,6 +92,7 @@ public sealed class KitCity : IKit
     public bool Lashed => walkway != null;
 
     public System.Func<KitRecipe, int, int, KitRecipe> dress;
+    public System.Action<KitRecipe, PlotSides, bool, bool, int> sides;
     public string streetWall;
     public KitGlow glow;
     public KitRooms rooms;

@@ -311,10 +311,21 @@ public sealed class CityBlocks
         return Mathf.RoundToInt(from.x * 4f) * 7919 + Mathf.RoundToInt(from.z * 4f);
     }
 
-    KitRecipe Dressed(CityPlot p, KitRecipe r, Vector2 mid)
+    KitRecipe Dressed(CityPlot p, KitRecipe r, Vector2 mid, bool mirrored, System.Func<Vector2, float> ground)
     {
         if (r == null || Braced(r.city) || !Whole(r.city)) return r;
-        return KitBuildings.Dressed(r, StreetSeed(p, mid), Mathf.RoundToInt(mid.x * 4f) * 7919 + Mathf.RoundToInt(mid.y * 4f));
+        int house = Mathf.RoundToInt(mid.x * 4f) * 7919 + Mathf.RoundToInt(mid.y * 4f);
+        KitBuildings.City(r.city).sides?.Invoke(r, p.seen, mirrored, Slopes(new Site(p), ground), house);
+        return KitBuildings.Dressed(r, StreetSeed(p, mid), house);
+    }
+
+    const float Level = 0.35f;
+
+    static bool Slopes(Site s, System.Func<Vector2, float> ground)
+    {
+        float low = float.MaxValue, high = float.MinValue;
+        foreach (var c in CityBlockSkin.Corners(s.mid, s.side, s.front, s.w, s.d)) (low, high) = (Mathf.Min(low, ground(c)), Mathf.Max(high, ground(c)));
+        return high - low > Level;
     }
 
     static bool Braced(string city) => KitBuildings.City(city) is { braced: true };
@@ -449,8 +460,11 @@ public sealed class CityBlocks
         }
         float floorAt = Mathf.Max(low, p.floor);
         if (Drawn(p.type))
-            floorAt = Mathf.Max(low, Mathf.Min(floorAt, ground(s.mid + s.front * (s.d * 0.5f)) + KitFloorOverStreet));
-        var recipe = Dressed(p, Recipe(p, s.w, s.d, s.mid, out bool mirrored), s.mid);
+        {
+            float before = ground(s.mid + s.front * (s.d * 0.5f));
+            floorAt = CityBeside.Raised(p, Mathf.Max(low, Mathf.Min(floorAt, before + KitFloorOverStreet)), before, Whole(p.type.kitCity) && KitBuildings.City(p.type.kitCity).dress != null);
+        }
+        var recipe = Dressed(p, Recipe(p, s.w, s.d, s.mid, out bool mirrored), s.mid, mirrored, ground);
         if (recipe is { dressed: true, Walled: false }) floorAt = Sill(s, recipe, mirrored, floorAt, ground);
         if (recipe != null) FromKit(s, recipe, mirrored, low - FootSink, floorAt, ground);
         else Plain(s, low - FootSink, floorAt, ground);
@@ -458,7 +472,7 @@ public sealed class CityBlocks
 
     bool Wading(Site s, float at, System.Func<Vector2, float> ground)
     {
-        var recipe = Dressed(s.plot, Recipe(s.plot, s.w, s.d, s.mid, out bool mirrored), s.mid);
+        var recipe = Dressed(s.plot, Recipe(s.plot, s.w, s.d, s.mid, out bool mirrored), s.mid, mirrored, ground);
         if (recipe == null) return false;
         kits.Add(new Laid(recipe, s.Corner(at), Facing(s.front), mirrored, s.plot));
         Made(recipe, s.Corner(at), s.front, mirrored);
@@ -648,7 +662,7 @@ public sealed class CityBlocks
         shedTop = slip.headHeight + CradleHigh + ShipBerth.Needs.y + ShedOver;
         open++;
         overWater++;
-        var yard = Dressed(s.plot, Recipe(s.plot, s.w, s.d, s.mid, out bool mirrored), s.mid);
+        var yard = Dressed(s.plot, Recipe(s.plot, s.w, s.d, s.mid, out bool mirrored), s.mid, mirrored, ground);
         if (yard != null) SlipFromKit(s, slip, yard, mirrored, ground);
         else
         {

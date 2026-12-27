@@ -375,6 +375,7 @@ IslandMaker/City/ChalkCityDress.cs
 IslandMaker/City/ChalkCityFronts.cs
 IslandMaker/City/ChalkCityParts.cs
 IslandMaker/City/ChalkCityPieces.cs
+IslandMaker/City/ChalkCitySides.cs
 IslandMaker/City/ChalkQuarter/ChalkBank.cs
 IslandMaker/City/ChalkQuarter/ChalkFloor.cs
 IslandMaker/City/ChalkQuarter/ChalkFloors.cs
@@ -746,6 +747,7 @@ IslandMaker/City/Villages/WayField.cs
 IslandMaker/City/Villages/WornNet.cs
 IslandMaker/City/Villages/WornStretch.cs
 IslandMaker/City/WayUpLooks.cs
+IslandMaker/CityBeside.cs
 IslandMaker/CityClear.cs
 IslandMaker/CityEdge.cs
 IslandMaker/CityExtent.cs

@@ -692,7 +692,7 @@ export function sceneOptions(args) {
   const flames = taken('flames');
   if (flames !== undefined && !/^(soft|game),[\d.]+$/.test(flames)) throw new Error(`--flames is soft,<seconds> or game,<seconds>\n${usage}`);
   if (flames) asked.flames = flames;
-  const behind = taken('behind'), trade = taken('trade');
+  const at = rest.indexOf('--behind'), behind = at >= 0 && !/^[-\d.,]+$/.test(rest[at + 1]) ? taken('behind') : undefined, trade = taken('trade');
   if (trade) asked.trade = trade;
   const brought = taken('brought');
   if (brought) asked.brought = brought;

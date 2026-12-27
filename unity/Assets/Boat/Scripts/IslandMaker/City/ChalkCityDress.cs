@@ -90,9 +90,7 @@ public static class ChalkCityDress
     static void Ring(KitRecipe r, KitHole h, float a, float y, float front)
     {
         Box(r, CityLooks.Soot, h, a - 0.035f, a + 0.035f, y - 0.05f, y + 0.07f, front, front + 0.02f);
-        Box(r, CityLooks.Soot, h, a - 0.055f, a + 0.055f, y - 0.09f, y - 0.07f, front + 0.02f, front + 0.04f);
-        Box(r, CityLooks.Soot, h, a - 0.055f, a - 0.037f, y - 0.07f, y + 0.03f, front + 0.02f, front + 0.04f);
-        Box(r, CityLooks.Soot, h, a + 0.037f, a + 0.055f, y - 0.07f, y + 0.03f, front + 0.02f, front + 0.04f);
+        Box(r, CityLooks.Soot, h, a - 0.05f, a + 0.05f, y - 0.09f, y + 0.02f, front + 0.02f, front + 0.035f);
     }
 
     static void Loft(KitRecipe r, KitHole h, string boards)
