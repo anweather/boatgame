@@ -5,6 +5,7 @@ using UnityEngine;
 public static class CityOnTheBeds
 {
     public const int SetDownRounds = 4;
+    public const float FootMoves = 1f;
 
     internal static void StairsOnTheGroundAsLaid(CityWork w)
     {
@@ -13,7 +14,12 @@ public static class CityOnTheBeds
         {
             var end = t.street.way.points[t.street.way.points.Count - 1];
             if (t.square != null) t.foot = new Vector3(t.foot.x, end.y, t.foot.z);
-            else t.top = new Vector3(t.top.x, end.y, t.top.z);
+            else
+            {
+                t.top = new Vector3(t.top.x, end.y, t.top.z);
+                float under = w.shape.Height(new Vector2(t.foot.x, t.foot.z));
+                if (Mathf.Abs(under - t.foot.y) < FootMoves) t.foot = new Vector3(t.foot.x, under, t.foot.z);
+            }
         }
         foreach (var t in TerraceStairFit.Unfit(plan, w.shape.Height))
         {

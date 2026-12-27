@@ -6,7 +6,7 @@ public sealed class StreetBedLaying
 {
     public const float MeetWithin = 2f, MeetMost = 3f, EndMeetMost = 16f, MeetLeast = 0.01f, RampLeast = 6f;
     public const int SmoothPasses = 8;
-    public const float StairSteepest = 0.55f, PastTheFoot = 16f, LandingOn = 0.5f, BankStairOn = 8f;
+    public const float StairSteepest = 0.55f, PastTheFoot = 16f, LandingOn = 0.5f, QuayClear = 6f, BankStairOn = 8f;
 
     public static bool Beds(CityPlan plan, CityStreet s) => !plan.theme.afloat && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway && s.way.points.Count > 1;
 
@@ -35,6 +35,7 @@ public sealed class StreetBedLaying
         plan.squareStairs = plan.Rules.squareRise > 0f ? new SquareStairs.Said() : null;
         if (refused != null) plan.squareStairs?.refused.AddRange(refused);
         LevelPlaces.Forget(plan);
+        shape.beds.OpenToTheQuay(plan.quay, QuayClear);
         float shore = CityShore.Line(shape, plan);
         foreach (var a in LevelPlaces.All(plan))
         {

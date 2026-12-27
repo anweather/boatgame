@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's open places lying level (#1769, brief 489: the chalk city's flags climbed a mound in its market): the market, every square, well and yard where streets meet and every small square at a crossing (All, the greater first) has one height, its top, for every kind of city but one afloat. Found chooses it for the market and the squares: of the heights of the streets that reach it, the middle of its ground and the ground's own most level height, the one that asks least of the ground and of those streets, dearer past DeepWork. A place that overlaps one before it takes that one's height; a small square does where that is within StreetBedLaying.MeetMost of its own, else that of the greatest street through it (Joined). A market of a city that paves only its hall's floor (no Squares in its plan rules), laid on ground that spans over FloorSpan, is levelled over the most level disc of FloorRadius in it alone (Floored: floorAt, floor). The streets come to a place's height: level to HoldPast beyond its edge, so the ground's grid can carry it, then ramped back to their own (StreetBedLaying.Meet). StreetBeds cuts and fills the ground.
+// A city's open places lying level (#1769, brief 489: the chalk city's flags climbed a mound in its market): the market, every square, well and yard where streets meet and every small square at a crossing (All, the greater first) has one height, its top, for every kind of city but one afloat. Found chooses it for the market and the squares: of the heights of the streets that reach it, the middle of its ground and the ground's own most level height, the one that asks least of the ground and of those streets, dearer past DeepWork; one that holds the quay no more than QuayOver over its deck, for a boat to be landed at. A place that overlaps one before it takes that one's height; a small square does where that is within StreetBedLaying.MeetMost of its own, else that of the greatest street through it (Joined). A market of a city that paves only its hall's floor (no Squares in its plan rules), laid on ground that spans over FloorSpan, is levelled over the most level disc of FloorRadius in it alone (Floored: floorAt, floor). The streets come to a place's height: level to HoldPast beyond its edge, so the ground's grid can carry it, then ramped back to their own (StreetBedLaying.Meet). StreetBeds cuts and fills the ground.
 public static class LevelPlaces
 {
-    public const float HoldPast = 6f, JointHoldPast = 1f, DeepWork = 6f, SampleEvery = 2f, PointEvery = 2f, FloorSpan = 12f, FloorRadius = 18f, FloorStep = 3f, FloorOff = 0.05f;
+    public const float HoldPast = 6f, JointHoldPast = 1f, DeepWork = 6f, SampleEvery = 2f, PointEvery = 2f, FloorSpan = 12f, FloorRadius = 18f, FloorStep = 3f, FloorOff = 0.05f, QuayOver = 0.5f;
 
     public static bool Is(CityArea a) => a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a));
 
@@ -106,8 +106,10 @@ public static class LevelPlaces
             float cost = Mean(ground, y) + Mean(met, y) + Mathf.Max(0f, Mathf.Max(ground[ground.Count - 1] - y, y - ground[0]) - DeepWork);
             if (cost < least - 1e-4f) (best, least) = (Mathf.Max(y, line), cost);
         }
-        return best;
+        return HoldsTheQuay(plan, a) ? Mathf.Max(line, Mathf.Min(best, CityPlans.Freeboard + QuayOver)) : best;
     }
+
+    static bool HoldsTheQuay(CityPlan plan, CityArea a) => (plan.quay - Middle(a)).magnitude <= Round(a) + StreetBedLaying.MeetWithin;
 
     static float Mean(List<float> heights, float y)
     {

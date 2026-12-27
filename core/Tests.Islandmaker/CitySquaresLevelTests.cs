@@ -1,4 +1,4 @@
-// A city's open places lie level and its streets come to them (#1769, brief 489: the chalk city's flags climbed a mound in the market, and a raised street's kerb folded across a small square): on a made hillside a place's disc is cut and filled to one height, its edge banked to the hill no steeper than StreetBeds.Bank, and a street over the bank is not undercut; and in thirteen cities of eight kinds the plan's ground lies at each market's, square's, well's and yard's one height all over it, the ground as drawn falls under Falls over it and nearly all of it lies within Near of that plane, every street in a place or at a small square where streets meet is at that place's height, and no more than EndsOver of the streets' ends stand more than EndStep over or under the street they run into but by a stair (a lane of a few metres between two heights; the cliff city's galleries lie over one another and are left out). The city of hulks floats: it has no ground to level.
+// A city's open places lie level and its streets come to them (#1769, brief 489: the chalk city's flags climbed a mound in the market, and a raised street's kerb folded across a small square): on a made hillside a place's disc is cut and filled to one height, its edge banked to the hill no steeper than StreetBeds.Bank, and a street over the bank is not undercut; and in thirteen cities of eight kinds the plan's ground lies at each market's, square's, well's and yard's one height all over it but by the quay, the ground as drawn falls under Falls over it and nearly all of it lies within Near of that plane, every street in a place or at a small square where streets meet is at that place's height, and no more than EndsOver of the streets' ends stand more than EndStep over or under the street they run into but by a stair (a lane of a few metres between two heights; the cliff city's galleries lie over one another and are left out). The city of hulks floats: it has no ground to level.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,8 +45,8 @@ public class CitySquaresLevelTests
                 var p = new Vector2(x, z);
                 if (StreetBeds.FromAround(p, grid, Vector2.zero, Vector2.zero) <= 12f) Assert.AreEqual(20f - StreetBeds.DrawnUnder, beds.Drawn(p, beds.Apply(p, Hill(p)), grid), 1e-4f, $"the grid's point {p}");
             }
-        Assert.AreEqual(-3f, Square(2f).Apply(Vector2.zero, -3f));
-        Assert.AreEqual(2f, Square(2f, true).Apply(Vector2.zero, -3f));
+        Assert.AreEqual(-0.5f, Square(2f).Apply(Vector2.zero, -0.5f));
+        Assert.AreEqual(2f, Square(2f, true).Apply(Vector2.zero, -0.5f));
     }
 
     [Test]
@@ -76,17 +76,17 @@ public class CitySquaresLevelCityTests
         return p => Mathf.Max(drawn.Shape(p, out _, out _, out _), shape.banks.Masonry(p));
     }
 
-    static IEnumerable<Vector2> Over(CityArea a)
+    static IEnumerable<Vector2> Over(CityPlan plan, CityArea a)
     {
         float r = LevelPlaces.Round(a);
         for (float z = -r; z <= r; z += 1f)
             for (float x = -r; x <= r; x += 1f)
-                if (x * x + z * z <= r * r) yield return LevelPlaces.Middle(a) + new Vector2(x, z);
+                if (x * x + z * z <= r * r && (LevelPlaces.Middle(a) + new Vector2(x, z) - plan.quay).magnitude > StreetBedLaying.QuayClear + StreetBeds.KeptFade) yield return LevelPlaces.Middle(a) + new Vector2(x, z);
     }
 
-    static (float fall, float share) Plane(Func<Vector2, float> ground, CityArea a)
+    static (float fall, float share) Plane(CityPlan plan, Func<Vector2, float> ground, CityArea a)
     {
-        var at = Over(a).Select(p => new Vector3(p.x, ground(p), p.y)).ToList();
+        var at = Over(plan, a).Select(p => new Vector3(p.x, ground(p), p.y)).ToList();
         var mid = new Vector3(at.Average(p => p.x), at.OrderBy(p => p.y).ElementAt(at.Count / 2).y, at.Average(p => p.z));
         var kept = at.Where(p => Mathf.Abs(p.y - mid.y) <= Near + Falls * a.radius).Select(p => p - mid).ToList();
         float xx = kept.Sum(p => p.x * p.x), zz = kept.Sum(p => p.z * p.z), xz = kept.Sum(p => p.x * p.z), xy = kept.Sum(p => p.x * p.y), zy = kept.Sum(p => p.z * p.y), d = xx * zz - xz * xz;
@@ -116,9 +116,9 @@ public class CitySquaresLevelCityTests
                 }
             if (LevelPlaces.Small(a)) continue;
             places++;
-            foreach (var p in Over(a))
+            foreach (var p in Over(plan, a))
                 if (!shape.beds.OnTheSlip(p) && !plan.areas.Exists(o => o != a && LevelPlaces.Set(o) && o.top != a.top && (LevelPlaces.Middle(o) - p).magnitude <= LevelPlaces.Round(o)) && (shape.Height(p) > 0f || !CityShore.Boards(plan))) Assert.AreEqual(a.top, shape.Height(p), 0.01f, $"{a.kind} {a.name} at {p}");
-            var (fall, off) = Plane(ground, a);
+            var (fall, off) = Plane(plan, ground, a);
             sum += off;
             steepest = Mathf.Max(steepest, fall);
             if (off > worst) worst = off;

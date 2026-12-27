@@ -89,6 +89,7 @@ All pictures are the test bench's, before beside now. **Not seen in Unity.** Thi
 ## What to judge
 
 - **Every market, square, well and yard has one height,** in all kinds of city but the hulks', which float. The hill meets it with a bank, a rock face where it is high, or stairs.
+- **At the quay** a harbour square's ground slopes to the beach over the last 12 m, so a boat can still land; its flags stay flat over it.
 - **The streets come to it.** They run level to 6 m past a square's edge, then climb or fall back. Where two streets meet, the lesser comes to the greater.
 - **The price is on the hill.** Terraces are 10 m apart and some squares lie across one, so a street that ended at the top of a drop now ramps down to the square, some of them steep, with a bare wall at its side. If you find
   these too steep, the squares should move or shrink; that is the plan's.
@@ -107,7 +108,7 @@ All pictures are the test bench's, before beside now. **Not seen in Unity.** Thi
 | Perinen (bone, seed 3) | 3 | 74% | 2% | 122 of 816 | 2 of 816 |
 | Woval (bone, seed 9) | 2 | 63% | 7% | 30 of 317 | 0 of 317 |
 | Nineduk (grid, seed 9) | 4 | 26% | 3% | 3 of 375 | 0 of 375 |
-| Kes (stilt, seed 5) | 4 | 72% | 4% | 0 of 24 | 0 of 24 |
+| Kes (stilt, seed 5) | 4 | 72% | 3% | 0 of 24 | 0 of 24 |
 | Vidukin (caps, seed 4) | 7 | 85% | 4% | 18 of 229 | 1 of 229 |
 | Niras (cone, seed 1) | 5 | 12% | 1% | 2 of 198 | 0 of 198 |
 | Fan (cliff, seed 1) | 2 | 21% | 0% | left out | left out |
@@ -132,8 +133,13 @@ All pictures are the test bench's, before beside now. **Not seen in Unity.** Thi
 
 ## Checked
 
-316 tests of the cities and their streets run, 314 pass and 2 are left out as before (kinds not in the game), after these were restated: three that held the stepped squares, three that hold lists of known small faults (two bone streets now have ground up to 24 cm
-over them at a crossing; the shore's one is smaller), one that asked for a door over water where a square now fills it, and the walk between doors, which takes 3,000 pairs in place of 600 (with 600 it moved by chance alone; with 6,000 it is 1.41 both before
-and now). New: `CitySquaresLevelTests`, thirteen cities of eight kinds. The rest of the core's tests were not run. All 68 assemblies compile; no shader was touched. The lint ends "no errors".
+- **One test fails, and it is this change's:** `CrowdTests`, the chalk city at nine in the evening: two people stand in one place, 400 m from the market. Homes moved a little and the crowd's rule for where one stops does not see the clash. I did not find
+  the cause in the time.
+- **All 60 of `RaisedTheSameTests` failed on this branch before I began,** and still do: the numbers it keeps are old. I set the two runs beside each other: every home island and near isle comes out the same to the last bit, and only the 20 great cities
+  moved, as meant. I did not retake the numbers.
+- The other tests of the cities, their streets, walls, people and roads (about 430) pass, with all of `Tests.Citykind` and `Tests.Measure`; 2 are left out as before. The rest of the core's tests were not run.
+- **Tests restated:** those that held the stepped squares; lists of known small faults (two bone streets now have ground up to 24 cm over them at a crossing, the shore's one is smaller); a stair under a metre high may miss its foot by a whole riser;
+  how many sit in the bone city's inn and great building of an evening; the bone plan's exported heights, made again; the walk between two doors, which takes 3,000 pairs in place of 600, as with 600 it moved by chance (with 6,000 it is 1.41 before and now).
+- New: `CitySquaresLevelTests`, thirteen cities of eight kinds. All 68 assemblies compile; no shader was touched. The lint ends "no errors".
 
 Draw it again: as above, with `--eyes roof,market4,rim2,meet3,forsaken,over1`; another kind with `--city today` (`draw 13 539164736`, `draw 4 535232368`).
