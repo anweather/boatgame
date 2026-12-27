@@ -6,7 +6,7 @@ import { problems, orderAfter, doneWhenLines } from '../work/backlog.mjs';
 
 const row = { id: 'B07', name: 'The storm looks like a storm (the user)', group: 'M1', size: 'M', status: 'blocked', who: 'builder', lane: 'pc', by: 'pc2', needs: ['B05', 'B06'], waits: 'a picture', spec: 'docs/backlog/B07-the-storm-looks-it.md', order: 120 };
 const writeup = '## Goal\n\nA storm.\n\n## Done when\n\n- one\n- two\n\n## Not in this task\n\n- three';
-const issue = (t, w = writeup, extra = {}) => ({ number: 9, state: t.status === 'done' ? 'CLOSED' : 'OPEN', title: titleOf(t), body: bodyOf(t, { numberOf: (id) => ({ B05: 3, B06: 4 })[id], writeup: w, pictures: '**Pictures:** a link' }), labels: [...labelsOf(t), 'theme:sea-sky'], milestone: { title: 'M1. The demo holds up' }, parent: { number: 2 }, ...extra });
+const issue = (t, w = writeup, extra = {}) => ({ number: 9, state: t.status === 'done' ? 'CLOSED' : 'OPEN', title: titleOf(t), body: bodyOf(t, { numberOf: (id) => ({ B05: 3, B06: 4 })[id], writeup: w, pictures: '**Pictures:** a link' }), labels: [...labelsOf(t), 'theme:sea-sky'], milestone: { title: 'M1. A solid evening' }, parent: { number: 2 }, ...extra });
 
 test('every field of a row comes back from its issue', () => {
   const t = taskOfIssue(issue(row));
