@@ -161,14 +161,14 @@ public sealed class CityPaving
         if (!CityJoins.IsJoint(area) || area.radius <= 0f) return;
         var k = Of(area.kind == CityJoins.LaneJoint ? Surface.Trodden : Surface.Paved);
         int first = k.Count, rings = Mathf.Max(1, Mathf.CeilToInt(area.radius / JointRing));
-        k.vertices.Add(new Vector3(area.at.x, ground(area.at) + Above + JointLift, area.at.y));
+        k.vertices.Add(new Vector3(area.at.x, Mathf.Max(ground(area.at), area.top) + Above + JointLift, area.at.y));
         k.uvs.Add(Tiled(area.at));
         for (int r = 1; r <= rings; r++)
             for (int j = 0; j < JointSpokes; j++)
             {
                 float t = j * Mathf.PI * 2f / JointSpokes;
                 var p = area.at + new Vector2(Mathf.Cos(t), Mathf.Sin(t)) * (area.radius * r / rings);
-                k.vertices.Add(new Vector3(p.x, ground(p) + Above + JointLift, p.y));
+                k.vertices.Add(new Vector3(p.x, Mathf.Max(ground(p), LevelPlaces.TopAt(area, p)) + Above + JointLift, p.y));
                 k.uvs.Add(Tiled(p));
             }
         for (int j = 0; j < JointSpokes; j++)
@@ -451,7 +451,7 @@ public sealed class CityPaving
                         continue;
                     }
                 }
-                k.vertices.Add(new Vector3(p.x, Mathf.Max(ground(p), area.top) + over, p.y));
+                k.vertices.Add(new Vector3(p.x, Mathf.Max(ground(p), LevelPlaces.TopAt(area, p)) + over, p.y));
                 k.uvs.Add(Tiled(p));
             }
         for (int z = 0; z < nz; z++)

@@ -1477,6 +1477,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/KeptLand.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandSigns.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LegendSwitch.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LevelPlaces.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LineBox.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/MadeIslandsSwitch.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Nature.cs"                                Module="islandmaker" />
@@ -1542,6 +1543,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/Stem/StemPlaces.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Stem/StemShaft.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Stem/StemSwitch.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/StreetBed.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/StreetBedLaying.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/StreetBeds.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/TerraceAlong.cs"                          Module="islandmaker" />

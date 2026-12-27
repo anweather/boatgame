@@ -896,7 +896,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **One network of named streets (C35):** `CityNetwork(plan)` is a plan's streets as a person walks them (a point every
   2 m, streets joined where they meet within their half widths and `JoinWithin`, every street at the market joined across
   it; the island's own paths count where they come within `ReachShare` 1.5 of the radius): its `PiecesApart`, `Gap`,
-  `HomesApart`, `Walk` and `DoorRatios` (600 pairs of dwelling doors 30 m or more apart, by the streets over the
+  `HomesApart`, `Walk` and `DoorRatios` (3,000 pairs of dwelling doors 30 m or more apart, by the streets over the
   straight line; `Middle`, `Share`). `CityKnits.Rungs` lays **cross lanes** where the walk round from a street to the
   next beside it is over `RungDetour` (1.6) times the line across (plus `RungSlack`), each `RungApart` (35 m since C37, 45 before) or more
   from the last between the same two streets: on open ground after `JoinEnds` and in each round of `Infill` (only from

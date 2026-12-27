@@ -6,7 +6,7 @@ public sealed class HinterlandMaker
 {
     const float Step = Hinterland.Step, CityMargin = 16f, SteepestField = 0.3f, SteepestPasture = 0.5f, LowestPan = 3f, WrackFromSea = 60f, RingRag = 90f, RagScale = 110f;
     const float VillageLand = 800000f, FarmsteadLand = 150000f, HamletLand = 600000f;
-    const float VillageFromCity = 450f, VillagesApart = 500f, FarmsteadsApart = 160f, HamletFromCity = 400f, HamletsApart = 500f, RockFromCity = 150f;
+    const float VillageFromCity = 450f, VillagesApart = 500f, FarmsteadsApart = 160f, HamletFromCity = 400f, HamletsApart = 500f, RockFromCity = 150f, TowerPast = 2.5f;
 
     readonly IslandShape shape;
     readonly CityPlan plan;
@@ -265,10 +265,18 @@ public sealed class HinterlandMaker
             }
     }
 
+    float OffTheTowers(Vector2 p)
+    {
+        if (plan.wall != null)
+            foreach (var t in plan.wall.towers)
+                if ((t.at - p).magnitude < t.wide * 0.5f + CityWallCliffTops.CliffBack + TowerPast) return -1f;
+        return shape.Height(p);
+    }
+
     Way RoadTo(Vector2 at, List<Vector2> from, WayKind kind)
     {
         foreach (var e in from)
-            if (WayFinder.Find(shape.Height, e, at, kind) is { } way) return way;
+            if (WayFinder.Find(OffTheTowers, e, at, kind) is { } way) return way;
         return null;
     }
 

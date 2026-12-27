@@ -832,6 +832,7 @@ IslandMaker/JoinedGroups.cs
 IslandMaker/KeptLand.cs
 IslandMaker/LandSigns.cs
 IslandMaker/LegendSwitch.cs
+IslandMaker/LevelPlaces.cs
 IslandMaker/LineBox.cs
 IslandMaker/MadeIslandsSwitch.cs
 IslandMaker/Nature.cs
@@ -884,6 +885,7 @@ IslandMaker/Stem/StemIsle.cs
 IslandMaker/Stem/StemPlaces.cs
 IslandMaker/Stem/StemShaft.cs
 IslandMaker/Stem/StemSwitch.cs
+IslandMaker/StreetBed.cs
 IslandMaker/TrailsToViews.cs
 IslandMaker/Way.cs
 Kit/AboardPaint.cs

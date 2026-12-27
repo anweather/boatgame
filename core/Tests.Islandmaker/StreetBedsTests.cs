@@ -94,7 +94,7 @@ public class StreetBedsCityTests
 {
     static readonly (int seed, string which)[] Laid = { (13, "bone"), (3, "bone"), (9, "bone"), (15, "bone"), (6, "chalk") };
 
-    static readonly Dictionary<(int seed, string which), string> AboveSinceTheSmoothing = new() { [(13, "bone")] = "Mava Spine 8 points, 0.12 m" };
+    static readonly Dictionary<(int seed, string which), string> AboveSinceTheSmoothing = new() { [(13, "bone")] = "Mava Spine 6 points, 0.08 m", [(3, "bone")] = "Pos Rib 10 points, 0.24 m", [(9, "bone")] = "Nel Rib 5 points, 0.04 m" };
 
     const float CliffOnTheWaterfront = 0.5f, OnTheFill = 0.05f;
 

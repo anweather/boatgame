@@ -20,6 +20,7 @@ public static class CityLandings
             {
                 foreach (var b in own) plan.furniture.Remove(b);
                 plan.quayLandings.RemoveAt(k);
+                w.shape.beds.LandingGone(k);
                 if (k < plan.landingBollards.Count) plan.landingBollards.RemoveAt(k);
                 plan.landingsOff.Add((end, to));
                 continue;

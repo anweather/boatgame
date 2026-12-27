@@ -5,8 +5,8 @@ using UnityEngine;
 public sealed class CityArea
 {
     public string kind;
-    public Vector2 at, front = Vector2.up;
-    public float width, depth, radius, top = float.NegativeInfinity;
+    public Vector2 at, front = Vector2.up, floorAt;
+    public float width, depth, radius, floor, top = float.NegativeInfinity;
     public int plots;
     public bool whole;
     public string quarter, name, use;

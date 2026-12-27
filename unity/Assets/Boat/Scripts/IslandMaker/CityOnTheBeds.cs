@@ -64,12 +64,15 @@ public static class CityOnTheBeds
                 plan.gave.Add($"a {p.type.name} taken off a street bed's cut face");
             }
         CityRehoused.FrontsBuiltAgain(w, was);
+        if (plan.Rules.Squares) CityStandings.PoorAgain(w);
         foreach (var p in plan.plots)
             if (!was.Contains(p) && !p.type.floating && OverItsDoor(shape, plan, p) && DoorHeight(shape, plan, p, out float door))
             {
                 shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, door);
                 plan.doorsSetDown++;
             }
+        foreach (var p in plan.plots)
+            if (!p.type.floating && !p.type.water && shape.beds.NearALevel(p.Building, LevelGround.BankReach)) p.floor = HighestUnder(shape, p, line);
         foreach (var p in plan.plots)
             if (!p.type.floating) p.floor = Mathf.Max(p.floor, line);
         DoorsRaised(shape, plan, line);
@@ -147,7 +150,7 @@ public static class CityOnTheBeds
                 if (off < best) { best = off; y = at; }
             }
         foreach (var a in plan.areas)
-            if (CitySquares.IsSquare(a) && !float.IsNegativeInfinity(a.top) && (face - a.at).magnitude - a.radius < best)
+            if (LevelPlaces.Set(a) && (face - a.at).magnitude - a.radius < best)
             {
                 best = (face - a.at).magnitude - a.radius;
                 y = a.top;

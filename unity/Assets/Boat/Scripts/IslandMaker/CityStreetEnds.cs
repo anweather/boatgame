@@ -101,6 +101,7 @@ public static class CityStreetEnds
     {
         if ((e - plan.market).magnitude < plan.marketRadius + CityRoads.JoinWithin + plan.Rules.HalfOf(s.rank)) return true;
         if (CitySquares.OnADisc(plan, e, CityRoads.JoinWithin + plan.Rules.HalfOf(s.rank))) return true;
+        if (SquareStairs.EndsAtOne(plan, s, e)) return true;
         foreach (var o in plan.streets)
         {
             if (o == s) continue;

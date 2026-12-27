@@ -141,7 +141,7 @@ public sealed partial class PavedStreets
     void Square(CityArea a)
     {
         var front = a.front.sqrMagnitude > 1e-6f ? a.front.normalized : Vector2.up;
-        var p = new Piece { square = true, kerbed = true, half = a.radius, top = a.kind == CityYard.Square ? a.top : float.NegativeInfinity, order = Mathf.RoundToInt(99999f - a.radius * 100f), line = new[] { a.at }, way = new[] { front }, kept = at => upkeep.Square(a, at) };
+        var p = new Piece { square = true, kerbed = true, half = a.radius, top = a.top, order = Mathf.RoundToInt(99999f - a.radius * 100f), line = new[] { a.at }, way = new[] { front }, kept = at => upkeep.Square(a, at) };
         all.Add(p);
         Put(near, a.at - Vector2.one * (a.radius + Reach), a.at + Vector2.one * (a.radius + Reach), (p, 0));
     }
