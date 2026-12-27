@@ -12,11 +12,12 @@ public static class ChalkCityHouses
         var v = r.variant;
         float w = r.frontage - Inset * 2f, bd = Mathf.Min(r.depth - Inset * 2f, v.extra == 1 ? 9f : 10.5f);
         float high = v.tall == 1 ? KitBuildings.Storey * 2f : KitBuildings.Storey + 0.9f;
-        float door = v.DoorAt(0f, w, KitBuildings.DoorWide);
+        float door = Beside(v.DoorAt(0f, w, KitBuildings.DoorWide), w);
         var front = KitBuildings.Front(r, w, door, 2, 0.9f, v.tall == 1 ? KitBuildings.Storey + 0.7f : -1f);
         KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, Inset, w, bd, high, Thick, Plinth, front);
         r.Door(Inset + door, KitBuildings.DoorWide, KitBuildings.DoorHigh, Inset);
         if (v.tall == 1) KitParts.Beam(r, Oak, new Vector3(Inset + 0.1f, KitBuildings.Storey, Inset + 0.15f), new Vector3(Inset + w - 0.1f, KitBuildings.Storey, Inset + 0.15f), 0.25f, false);
+        KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(Inset - BandProud, high - BandHigh * 0.5f, Inset - BandProud), new Vector3(Inset + w + BandProud, high + BandHigh * 0.5f, Inset + 0.1f));
         float rise = w * (0.75f + 0.08f * v.age);
         StrawRoof(r, Flint, new Vector3(Inset - 0.2f, high, Inset - 0.2f), w + 0.4f, bd + 0.4f, rise, true, 0.2f, 0.2f);
         float chimney = Inset + (v.door == 2 ? 0.6f : w - 0.6f);
@@ -73,6 +74,8 @@ public static class ChalkCityHouses
         r.Block(SolidShape.Box, Flint, new Vector3(Inset, 0f, Inset), new Vector3(Inset + w, high, Inset + d));
         r.Block(SolidShape.Prism, RoofStraw, new Vector3(Inset - 0.2f, high, Inset - 0.2f), new Vector3(Inset + w + 0.2f, high + rise, Inset + d + 0.2f));
     }
+
+    static float Beside(float door, float wall) => Mathf.Clamp(door, KitParts.CornerLong + KitBuildings.DoorWide * 0.5f + 0.06f, wall - KitParts.CornerLong - KitBuildings.DoorWide * 0.5f - 0.06f);
 
     static void ChalkBands(KitRecipe r, Vector3 lo, bool alongX, float length, float high, KitOpening[] openings, float outward)
     {
@@ -143,7 +146,7 @@ public static class ChalkCityHouses
     {
         var v = r.variant;
         float w = r.frontage - Inset * 2f, d = (r.depth - Inset * 2f) * 0.72f, high = 2.3f;
-        float door = v.DoorAt(0f, w, KitBuildings.DoorWide);
+        float door = Beside(v.DoorAt(0f, w, KitBuildings.DoorWide), w);
         var front = KitBuildings.Front(r, w, door, 1, 0.8f);
         KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, Inset, w, d, high, 0.4f, 0.3f, front);
         r.Door(Inset + door, KitBuildings.DoorWide, KitBuildings.DoorHigh, Inset);

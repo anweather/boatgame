@@ -5,7 +5,7 @@ using static ChalkCityParts;
 // The chalk city's buildings dressed for the great city (#1785): a wall's flint as knapped flint in its lime, darker or paler by street and a little by house, its corners and chimneys as dressed blocks, its foot as boulders, its roof's straw honey when new and grey-brown when old by the house's own age; and every opening of a recipe closed: a doorway with a boarded door shut in its frame, its straps, its ring and a stone sill, a window with its panes behind a cross of oak, its sill, its lintel and often its shutters. What it adds is fine (KitRecipe.Fine), left out past the near line, where the opening's own box still shows the door's or the pane's colour.
 public static class ChalkCityDress
 {
-    public const float SillHigh = 0.07f, SillOut = 0.24f, Frame = 0.09f, Leaf = 1.15f, ShutterThick = 0.04f, LoftWide = 1.15f, LoftOver = 2f, DoorLeast = 1.2f, FootTo = 0.12f, Proud = 0.02f;
+    public const float SillHigh = 0.07f, SillOut = 0.24f, Frame = 0.09f, Leaf = 1.15f, ShutterThick = 0.04f, LoftWide = 1.15f, LoftOver = 1.7f, DoorLeast = 0.8f, FootTo = 0.12f, Proud = 0.02f;
     const float Reveal = 0.05f, Bar = 0.045f, BarOut = 0.03f, Clear = 0.05f, OneShut = 0.16f, Shuttered = 0.62f;
     const int StreetSalt = 6101, HouseSalt = 6102, WindowSalt = 6103;
 
@@ -29,6 +29,7 @@ public static class ChalkCityDress
             Chalk => CityLooks.ChalkBlocks,
             Sarsen => CityLooks.SarsenFoot,
             RoofStraw => roof,
+            Oak => CityLooks.RoughOak,
             _ => look,
         });
         r.dressed = true;
@@ -36,8 +37,8 @@ public static class ChalkCityDress
         var holes = new List<Hole>();
         for (int i = 0; i < r.near.Count; i++)
             if (r.near[i].look == CityLooks.Opening && Hole.Of(r, i) is { } h) holes.Add(h);
-        string boards = Seeded.Unit(house, HouseSalt + 1) < 0.5f ? Oak : CityLooks.OldPlank;
-        r.Begin(KitPart.Panel, Oak);
+        string boards = Seeded.Unit(house, HouseSalt + 1) < 0.5f ? CityLooks.RoughOak : CityLooks.AgedOak;
+        r.Begin(KitPart.Panel, CityLooks.RoughOak);
         r.Fine();
         foreach (var h in holes)
             if (h.door) Door(r, h, boards);
@@ -107,12 +108,29 @@ public static class ChalkCityDress
         r.PlainBox(look, lo, hi);
     }
 
+    static int Leaves(Hole h) => Mathf.Max(1, Mathf.RoundToInt((h.wide - Frame * 2f) / Leaf));
+
+    static void Leaved(KitRecipe r, Hole h, string look, float from)
+    {
+        int leaves = Leaves(h);
+        Filled(r, h, look, from);
+        if (leaves == 1) return;
+        var s = r.near[h.solid];
+        float each = h.wide / leaves;
+        for (int i = 0; i < leaves; i++)
+        {
+            Vector3 at = s.at + h.along * (each * (i + 0.5f) - h.wide * 0.5f), size = s.size - h.along * (h.wide - each);
+            if (i == 0) r.near[h.solid] = new KitSolid(s.shape, look, s.part, at, size, s.turn, s.tris, s.course, s.bone);
+            else r.Box(look, at - size * 0.5f, at + size * 0.5f);
+        }
+    }
+
     static float Depth(Hole h) => Vector3.Dot(h.outward, h.outward.x + h.outward.z > 0f ? h.hi : h.lo) - h.face;
 
     static void Door(KitRecipe r, Hole h, string boards)
     {
         float high = h.hi.y - h.lo.y, from = h.lo.y < FootTo ? SillHigh : 0f, front = Depth(h);
-        Filled(r, h, boards, from);
+        Leaved(r, h, boards, from);
         if (from > 0f)
         {
             Vector3 p = h.At(-0.1f, 0f, front - 0.1f), q = h.At(h.wide + 0.1f, SillHigh, h.faced ? SillOut : 0f);
@@ -120,21 +138,21 @@ public static class ChalkCityDress
             r.PlainBox(CityLooks.SarsenFoot, Vector3.Min(p, q), Vector3.Max(p, q));
         }
         if (!h.faced) return;
-        Box(r, Oak, h, 0f, Frame, from, high - Frame, front, -Reveal);
-        Box(r, Oak, h, h.wide - Frame, h.wide, from, high - Frame, front, -Reveal);
-        Box(r, Oak, h, 0f, h.wide, high - Frame, high, front, -Reveal);
+        Box(r, CityLooks.RoughOak, h, 0f, Frame, from, high - Frame, front, -Reveal);
+        Box(r, CityLooks.RoughOak, h, h.wide - Frame, h.wide, from, high - Frame, front, -Reveal);
+        Box(r, CityLooks.RoughOak, h, 0f, h.wide, high - Frame, high, front, -Reveal);
         Boarded(r, h, from, high - Frame, front);
     }
 
     static void Boarded(KitRecipe r, Hole h, float from, float to, float front)
     {
-        int leaves = Mathf.Max(1, Mathf.RoundToInt((h.wide - Frame * 2f) / Leaf));
+        int leaves = Leaves(h);
         float each = (h.wide - Frame * 2f) / leaves, tall = to - from;
         for (int i = 0; i < leaves; i++)
         {
             float a = Frame + each * i, hinge = i % 2 == 0 ? a + 0.02f : a + each * 0.22f, reach = each * 0.76f;
             foreach (float at in new[] { 0.16f, 0.8f }) Box(r, CityLooks.Soot, h, hinge, hinge + reach, from + tall * at, from + tall * at + 0.06f, front, front + 0.016f);
-            if (i > 0) Box(r, CityLooks.DarkWood, h, a - 0.02f, a + 0.02f, from, to, front, front + 0.02f);
+            if (i > 0) Box(r, CityLooks.RoughOak, h, a - 0.02f, a + 0.02f, from, to, front, front + 0.02f);
         }
         float ring = leaves == 1 ? Frame + each * 0.84f : Frame + each * 0.88f, y = from + Mathf.Min(1.02f, tall * 0.55f);
         Ring(r, h, ring, y, front);
@@ -152,9 +170,9 @@ public static class ChalkCityDress
     static void Loft(KitRecipe r, Hole h, string boards)
     {
         float high = h.hi.y - h.lo.y, front = Depth(h);
-        Filled(r, h, boards, 0f);
+        Leaved(r, h, boards, 0f);
         if (!h.faced) return;
-        Box(r, Oak, h, -0.08f, h.wide + 0.08f, high, high + 0.16f, front, Proud);
+        Box(r, CityLooks.RoughOak, h, -0.08f, h.wide + 0.08f, high, high + 0.16f, front, Proud);
         Boarded(r, h, 0f, high, front);
     }
 
@@ -164,10 +182,10 @@ public static class ChalkCityDress
         Filled(r, h, CityLooks.LeadedPane, 0f);
         if (!h.faced) return;
         int bars = Mathf.Max(1, Mathf.RoundToInt(h.wide / 0.5f) - 1);
-        for (int i = 1; i <= bars; i++) Box(r, Oak, h, h.wide * i / (bars + 1) - Bar * 0.5f, h.wide * i / (bars + 1) + Bar * 0.5f, 0f, high, front, front + BarOut);
-        Box(r, Oak, h, 0f, h.wide, high * 0.55f - Bar * 0.5f, high * 0.55f + Bar * 0.5f, front, front + BarOut);
+        for (int i = 1; i <= bars; i++) Box(r, CityLooks.RoughOak, h, h.wide * i / (bars + 1) - Bar * 0.5f, h.wide * i / (bars + 1) + Bar * 0.5f, 0f, high, front, front + BarOut);
+        Box(r, CityLooks.RoughOak, h, 0f, h.wide, high * 0.55f - Bar * 0.5f, high * 0.55f + Bar * 0.5f, front, front + BarOut);
         Box(r, CityLooks.ChalkBlocks, h, -0.08f, h.wide + 0.08f, -0.1f, 0f, front, Proud * 3f);
-        Box(r, Oak, h, -0.12f, h.wide + 0.12f, high, high + 0.15f, front, Proud);
+        Box(r, CityLooks.RoughOak, h, -0.12f, h.wide + 0.12f, high, high + 0.15f, front, Proud);
         int own = Mathf.RoundToInt(h.From * 20f) * 7 + Mathf.RoundToInt(h.lo.y * 20f) * 31 + house;
         if (h.wide > LoftWide || Seeded.Unit(house, WindowSalt) > Shuttered) return;
         float leaf = h.wide * 0.5f;
@@ -182,7 +200,7 @@ public static class ChalkCityDress
             float a0 = hand < 0 ? -leaf - 0.01f : h.wide + 0.01f, a1 = a0 + leaf;
             if (!Free(h, all, a0, a1)) continue;
             Box(r, boards, h, a0, a1, 0f, high, Proud * 0.5f, Proud * 0.5f + ShutterThick);
-            foreach (float at in new[] { 0.14f, 0.8f }) Box(r, CityLooks.DarkWood, h, a0 + 0.03f, a1 - 0.03f, high * at, high * at + 0.07f, Proud * 0.5f + ShutterThick, Proud * 0.5f + ShutterThick + 0.018f);
+            foreach (float at in new[] { 0.14f, 0.8f }) Box(r, CityLooks.RoughOak, h, a0 + 0.03f, a1 - 0.03f, high * at, high * at + 0.07f, Proud * 0.5f + ShutterThick, Proud * 0.5f + ShutterThick + 0.018f);
         }
     }
 

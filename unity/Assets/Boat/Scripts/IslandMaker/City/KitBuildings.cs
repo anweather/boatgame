@@ -82,6 +82,7 @@ public sealed class KitCity : IKit
     public KitPeople people;
     public string[] waiting = System.Array.Empty<string>();
     public System.Func<KitRecipe, int, int, KitRecipe> dress;
+    public string streetWall;
     public KitGlow glow;
     public KitRooms rooms;
     public System.Func<KitRecipe, string> doorStuff;
@@ -212,6 +213,8 @@ public static class KitBuildings
     public static KitRecipe Dressed(KitRecipe r, int street, int house) => r != null && City(r.city)?.dress is { } dress ? dress(r, street, house) : r;
 
     public static bool Grained(string city) => WaitingLaid && City(city)?.dress != null;
+
+    public static string StreetWall(string city) => WaitingLaid ? City(city)?.streetWall : null;
 
     public static KitPeople People(string city) => Own(city, c => c.people, c => PeopleFor(Undrawn.Marked));
 

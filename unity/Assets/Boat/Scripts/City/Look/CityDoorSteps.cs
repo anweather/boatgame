@@ -4,7 +4,7 @@ using UnityEngine;
 // The way from a door down or up to its street (#1785): a paved slope where the ground lies no steeper than a path can (PathMost), and flights of steps where it is, never over the door's sill: the door's floor is raised first to where such a way can start from it (Floor). A way is a list of pieces from the door out, each level or sloping, laid as closed stone down into the ground, and its flights as boxes a foot climbs.
 public static class CityDoorSteps
 {
-    public const float PathMost = 0.22f, Riser = 0.18f, RiserMost = 0.24f, Tread = 0.3f, Steepest = Riser / Tread, Slope = 0.6f, Look = 3f, Every = 0.3f, Wide = 1.3f, Sink = 0.25f, Lift = CityPaving.Above + CityPaving.WornLift, Under = 0.01f, Off = 0.02f;
+    public const float PathMost = 0.22f, Riser = 0.18f, RiserMost = 0.24f, Tread = 0.3f, Steepest = Riser / Tread, Slope = 0.6f, Look = 3f, LookFar = 8f, Fine = 0.1f, Climb = RiserMost / Tread * 0.9f, Wide = 1.3f, Sink = 0.25f, Lift = CityPaving.Above + CityPaving.WornLift, Under = 0.01f, Off = 0.02f;
 
     public readonly struct Piece
     {
@@ -31,8 +31,15 @@ public static class CityDoorSteps
 
     public static float Floor(Vector2 door, Vector2 front, float floor, System.Func<Vector2, float> ground)
     {
-        for (float t = 0f; t <= Look; t += Every) floor = Mathf.Max(floor, Highest(door, front, t, ground) - Steepest * Mathf.Max(0f, t - Every));
+        for (float t = 0f; t <= LookFar; t += Fine) floor = Mathf.Max(floor, Highest(door, front, t, ground) - Steepest * Mathf.Min(Look, Mathf.Max(0f, t - Tread - Fine)) - Climb * Mathf.Max(0f, t - Look));
         return floor;
+    }
+
+    static float Wanted(Vector2 door, Vector2 front, float t, float length, System.Func<Vector2, float> ground)
+    {
+        float most = Highest(door, front, t, ground);
+        for (float s = t + Fine; s <= Mathf.Min(length, t + Look); s += Fine) most = Mathf.Max(most, Highest(door, front, s, ground) - Climb * (s - t));
+        return most;
     }
 
     public static List<Piece> Way(Vector2 door, Vector2 front, float floor, float length, System.Func<Vector2, float> ground)
@@ -41,15 +48,15 @@ public static class CityDoorSteps
         float t = Off, y = floor, riser = Mathf.Clamp(Mathf.Abs(floor - Highest(door, front, length, ground)) / Mathf.Max(Tread, length) * Tread * 1.1f, Riser, RiserMost);
         while (t < length - 0.01f)
         {
-            float far = Mathf.Min(length, t + Slope), aim = Highest(door, front, far, ground);
+            float far = Mathf.Min(length, t + Slope), aim = Wanted(door, front, far, length, ground);
             if (Mathf.Abs(aim - y) <= PathMost * (far - t) && Clear(door, front, t, far, y, aim, ground))
             {
                 way.Add(new Piece(t, far, y, aim));
                 (t, y) = (far, aim);
                 continue;
             }
-            float to = Mathf.Min(length, t + Tread), here = Mathf.Max(Highest(door, front, t, ground), Highest(door, front, to, ground));
-            y += Mathf.Clamp(here - y, -riser, riser);
+            float to = Mathf.Min(length, t + Tread), here = Mathf.Max(Highest(door, front, t, ground), Wanted(door, front, to, length, ground));
+            y += Mathf.Clamp(here - y, -riser, here - y > riser * 1.5f ? RiserMost : riser);
             y = Mathf.Max(y, here - riser);
             way.Add(new Piece(t, to, y, y));
             t = to;

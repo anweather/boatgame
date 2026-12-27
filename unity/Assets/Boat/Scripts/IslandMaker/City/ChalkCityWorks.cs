@@ -17,6 +17,7 @@ public static class ChalkCityWorks
         float bay = (d + 0.4f) / bays, rise = bay * 0.6f;
         for (int i = 0; i < bays; i++)
             StrawRoof(r, Flint, new Vector3(Inset - 0.2f, high, Inset - 0.2f + i * bay), w + 0.4f, bay, rise, false, 0f, 0.2f);
+        foreach (float z in new[] { Inset, Inset + d - GableThick }) KitBuildings.Slab(r, KitPart.Wall, Flint, new Vector3(Inset, high, z), new Vector3(Inset + w, high + 0.24f, z + GableThick));
         KitBuildings.Sign(r, Oak, Chalk, CityLooks.Cloth, new Vector3(Inset + 0.3f, 2.9f, 0.2f), 1f, SolidShape.Box, new Vector3(0.45f, 0.6f, 0.04f));
         r.sign = "a length of woven cloth";
         KitBuildings.Inner(r, Chalk, Chalk, Inset, Inset, w, d, Thick, high);

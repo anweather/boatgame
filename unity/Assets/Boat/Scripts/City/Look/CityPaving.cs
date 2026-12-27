@@ -279,7 +279,7 @@ public sealed class CityPaving
         }
     }
 
-    static float PathFor(CityPlan plan, Vector2 door, Vector2 front)
+    public static float PathFor(CityPlan plan, Vector2 door, Vector2 front)
     {
         for (float t = 0f; t <= PathLongest; t += PathStep)
             foreach (var st in plan.streets)

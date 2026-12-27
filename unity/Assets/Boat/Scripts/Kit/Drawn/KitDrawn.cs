@@ -346,6 +346,8 @@ public static class KitDrawn
 
     static readonly Dictionary<string, Material> grained = new();
 
+    public static Material Stuffed(string look) => Grained(look, KitGrain.Of(look));
+
     static Material Grained(string look, KitPainting grain)
     {
         look = KitMesh.Outdoors(look);

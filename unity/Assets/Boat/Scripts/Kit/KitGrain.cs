@@ -51,7 +51,7 @@ public static class KitGrain
         {
             foreach (string l in looks) all[l] = stuff;
         }
-        Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.BlueBoard, CityLooks.GreenBoard, CityLooks.RustBoard, CityLooks.GoldBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank);
+        Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.BlueBoard, CityLooks.GreenBoard, CityLooks.RustBoard, CityLooks.GoldBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank, CityLooks.AgedOak, CityLooks.RoughOak);
         Are(GrainPaint.Bark, CityLooks.OldLog, CityLooks.GreyLog, CityLooks.Log);
         Are(GrainPaint.Stone, CityLooks.CliffDeep, CityLooks.CliffBare, CityLooks.CliffStreak, CityLooks.AshStone, CityLooks.Dulled, CityLooks.Rubble);
         Are(TownWallPaint.Knapped, CityLooks.Knapped, CityLooks.KnappedDark, CityLooks.KnappedPale);
@@ -264,7 +264,7 @@ public static class KitGrain
         }
         if (stuff.way == GrainWay.Standing) return p => new Vector2(Vector3.Dot(p, x) / stuff.across, (flat ? Vector3.Dot(p, y) : p.y) / stuff.up);
         if (stuff.way == GrainWay.Down && !flat) (x, y) = (y, x);
-        else if (stuff.way != GrainWay.Own && stuff.way != GrainWay.Fitted)
+        else if (stuff.way != GrainWay.Own && (stuff.way != GrainWay.Fitted || flat))
         {
             var axis = Longest(k, patch, x, y);
             (x, y) = (axis, Vector3.Cross(n, axis));

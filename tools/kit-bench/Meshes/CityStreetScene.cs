@@ -106,13 +106,14 @@ public sealed class CityStreetScene : IScene
             var stood = house[2] switch
             {
                 "front" => door + front * CloseBy,
+                "far" => door + front * CloseBy * 1.8f + side * 2.5f,
                 "corner" => Edge(k, front, -1f) + (front - side).normalized * CloseBy,
                 _ => door + front * 2.2f + side * 0.9f,
             };
             float floor = k.corner.y;
             eye = new Vector3(stood.x, Mathf.Max(Ground(stood), Pathed(paving, stood)) + EyeHigh, stood.y);
             var to = house[2] == "door" ? door : (door + Edge(k, front, -1f)) * 0.5f;
-            if (house[2] == "front") to = door;
+            if (house[2] is "front" or "far") to = door;
             at = new Vector3(to.x, floor + (house[2] == "door" ? 1f : 2.9f), to.y);
             seen = (eye, 40f);
             foreach (var each in blocks.kits)
@@ -160,7 +161,7 @@ public sealed class CityStreetScene : IScene
         return high;
     }
 
-    CityBlocks.Laid House(CityBlocks blocks, string kind, string where, Vector2 market)
+    CityBlocks.Laid House(CityBlocks blocks, string kind, string where, Vector2 market, bool anywhere = false)
     {
         CityBlocks.Laid best = default;
         float least = float.MaxValue;
@@ -170,11 +171,12 @@ public sealed class CityStreetScene : IScene
             var door = Door(k, out var front);
             var side = new Vector2(front.y, -front.x);
             var stands = new[] { door + front * CloseBy, Edge(k, front, -1f) + (front - side).normalized * CloseBy, door + front * 2f, Edge(k, front, -1f) + (front - side).normalized * 2f };
-            if (stands.Any(p => blocks.blocks.Any(b => Mathf.Abs(Vector2.Dot(p - Flat(b.centre), new Vector2(Mathf.Cos(b.yaw * Mathf.Deg2Rad), -Mathf.Sin(b.yaw * Mathf.Deg2Rad)))) < b.size.x * 0.5f + 0.6f && Mathf.Abs(Vector2.Dot(p - Flat(b.centre), new Vector2(Mathf.Sin(b.yaw * Mathf.Deg2Rad), Mathf.Cos(b.yaw * Mathf.Deg2Rad)))) < b.size.z * 0.5f + 0.6f))) continue;
+            if (!anywhere && stands.Any(p => blocks.blocks.Any(b => Mathf.Abs(Vector2.Dot(p - Flat(b.centre), new Vector2(Mathf.Cos(b.yaw * Mathf.Deg2Rad), -Mathf.Sin(b.yaw * Mathf.Deg2Rad)))) < b.size.x * 0.5f + 0.6f && Mathf.Abs(Vector2.Dot(p - Flat(b.centre), new Vector2(Mathf.Sin(b.yaw * Mathf.Deg2Rad), Mathf.Cos(b.yaw * Mathf.Deg2Rad)))) < b.size.z * 0.5f + 0.6f))) continue;
+            if (where == "steep" && (Ground(door + front * CloseBy) > k.corner.y + 1.6f || Ground(door + front * CloseBy) < k.corner.y - 3.2f)) continue;
             float worth = where == "steep" ? -Mathf.Abs(Ground(door + front * 3f) - Ground(door)) : where == "uphill" ? Ground(door) - Ground(door + front * 3f) : (door - market).magnitude;
             if (worth < least) (least, best) = (worth, k);
         }
-        return best;
+        return best.recipe == null && !anywhere ? House(blocks, kind, where, market, true) : best;
     }
 
     void Lit(CityBlocks blocks, Vector3 eye, bool night)
@@ -183,7 +185,7 @@ public sealed class CityStreetScene : IScene
         foreach (var k in blocks.kits)
         {
             if (k.recipe.windows.Count == 0 || (k.corner - eye).magnitude > LitTo || Seeded.Unit(CityWindows.SeedOf(Flat(k.corner)), CityWindows.Salt) > LitShare) continue;
-            foreach (var w in k.recipe.windows) whole.Add(w, k.corner, k.turn, k.mirrored ? k.recipe.frontage : float.NaN);
+            foreach (var w in k.recipe.windows) whole.Add(w.Looked(CityLooks.WarmPane), k.corner, k.turn, k.mirrored ? k.recipe.frontage : float.NaN);
         }
     }
 
@@ -253,6 +255,17 @@ public sealed class CityStreetScene : IScene
                 CityPaving.Surface.Wall => looks?.wall,
                 _ => looks?.paved,
             };
+            if (skin.surface == CityPaving.Surface.Wall && KitBuildings.StreetWall(plan.theme.id) is { } own)
+            {
+                var wall = new Scene.Plain();
+                Lay(wall, skin.vertices, skin.triangles, eye);
+                var laid = new KitMesh.Skin(own);
+                laid.vertices.AddRange(wall.vertices);
+                laid.normals.AddRange(wall.normals);
+                laid.triangles.AddRange(wall.triangles);
+                whole.skins.Add(KitGrain.Laid(laid));
+                continue;
+            }
             var into = Of("street, " + skin.surface, "", look != null ? KitMesh.ColourOf(look) : KitPalette.SwatchOf(skin.surface == CityPaving.Surface.Trodden ? KitLook.Earth : KitLook.Stone).colour);
             Lay(into, skin.vertices, skin.triangles, eye);
         }
