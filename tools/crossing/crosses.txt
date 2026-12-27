@@ -1249,6 +1249,7 @@ Measure/PadPilot.cs
 Measure/PadWay.cs
 Measure/PassageHelm.cs
 Measure/WalkerReach.cs
+Measure/WorkersQuiet.cs
 Menu/HandsLearnt.cs
 Menu/HelmShown.cs
 Menu/MicShell.cs

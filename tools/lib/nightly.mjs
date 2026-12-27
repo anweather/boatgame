@@ -4,6 +4,7 @@ import path from 'node:path';
 import { exceptions } from '../check/guards/errors.mjs';
 import { compare as compareGuards } from './guard.mjs';
 import { developBranch, retiredBranches } from './branches.mjs';
+import { waitedIn } from './benchlines.mjs';
 import { refusal, wasStopped } from './nightstages.mjs';
 import { secondsFor } from './netlengths.mjs';
 
@@ -98,8 +99,9 @@ export function nightData({ out, before, night, tip, steps, minutes, lines = nul
   const cut = step && (step.notRun || step.code !== 0);
   const golden = readJson(path.join(out, 'golden', 'compare', 'compare.json'), { results: [] }).results;
   const stops = readJson(path.join(out, 'films', 'stops.json'), []);
-  const bench = benchRows(read(path.join(out, 'bench.csv')));
-  const lastBench = before ? benchRows(read(path.join(before, 'bench.csv'))) : {};
+  const benchText = read(path.join(out, 'bench.csv')), lastText = before ? read(path.join(before, 'bench.csv')) : '';
+  const bench = benchRows(benchText), lastBench = before ? benchRows(lastText) : {};
+  const oldWay = Boolean(waitedIn(benchText)) && !(lines ? lines.waited : waitedIn(lastText));
   const benchRan = steps.bench && !steps.bench.notRun;
   const errorLogs = logs(out).filter((f) => path.dirname(f) !== out || /^game-/.test(path.basename(f))).map((f) => ({ file: f, found: exceptions(read(f)) })).filter((x) => x.found.length);
   const net = Object.fromEntries(Object.entries(steps).filter(([k]) => k.startsWith('net-')).map(([k, v]) => [k.slice(4), v.notRun ? 'did not run' : v.code]));
@@ -110,7 +112,7 @@ export function nightData({ out, before, night, tip, steps, minutes, lines = nul
     golden,
     stops: stops.map((s) => (refusal(s.error) ? { ...s, notRun: true } : s)),
     net,
-    bench, lastBench, lines: lines?.views ?? null, drops: lines ? lineDrops(bench, lines) : benchDrops(bench, lastBench),
+    bench, lastBench, lines: lines?.views ?? null, oldWay, drops: oldWay ? [] : lines ? lineDrops(bench, lines) : benchDrops(bench, lastBench),
     unmeasured: lines && benchRan ? Object.keys(lines.views).filter((v) => bench[v] === undefined) : [],
     errors: errorLogs,
     steps: Object.fromEntries(Object.entries(steps).map(([k, v]) => [k, { code: v.code, minutes: Math.round(v.minutes * 10) / 10, ...(v.notRun ? { notRun: v.notRun } : { signs: signsOf(k, v) }), ...(wasStopped(v.text) ? { stopped: true } : {}) }])),
@@ -261,6 +263,7 @@ function rateHeadline(n, c) {
   if (n.drops.length) return `down in ${n.drops.map((d) => d.view).join(', ')}`;
   if ((n.unmeasured ?? []).length) return `NOT measured in ${n.unmeasured.length} views`;
   if (r?.state === 'failed') return 'NOT held: the bench failed';
+  if (n.oldWay) return 'not judged: what it is held to was timed the old way, while the world still loaded (tools/measure/bench.mjs lines)';
   return n.lines ? 'held to its lines' : 'held against last night (no kept lines)';
 }
 

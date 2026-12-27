@@ -52,10 +52,24 @@ public sealed class BenchRun
         yield return GameClock.WaitReal(3f);
         if (shots != null) Directory.CreateDirectory(shots);
         var views = Asked();
+        if (views.Count > 0 && forms == null) yield return Loaded(views[0]);
         for (int n = 0; n < views.Count; n++)
             for (var view = View(views[n], n == views.Count - 1); view.MoveNext();) yield return view.Current;
         if (forms != null) forms.End();
         Application.Quit();
+    }
+
+    IEnumerator Loaded(BenchView first)
+    {
+        BenchScene.Set(first, ownWeather);
+        var workers = new WorkersQuiet(System.Environment.ProcessorCount);
+        while (!workers.Over)
+        {
+            using (var game = System.Diagnostics.Process.GetCurrentProcess()) workers.Told(GameClock.RealSeconds, game.TotalProcessorTime.TotalSeconds);
+            yield return GameClock.WaitReal(1f);
+        }
+        table.AppendLine(workers.Said);
+        Debug.Log("BENCH " + workers.Said.Substring(2));
     }
 
     List<BenchView> Asked()
