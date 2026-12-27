@@ -1,15 +1,22 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where a made island's ground has been worked more sharply than its grid can draw (#1783: a square's shelf with its walls and cuts, a raised street): a cell of the grid near a city's beds whose drawn face lies more than Rough off the ground as it was cut and filled (RoughByAStreet along a street away from the squares) is worked (asked once a cell, as it is first read), its height is then the worked ground's own (Finely, the streets carried on a grid of FineGround.Step), and Fine gives those cells to the ground's fine skin, which draws them, holds the feet on them and grows grass there.
+// Where a made island's ground has been worked more sharply than its grid can draw (#1783: a square's shelf with its walls and cuts, a street held up or cut in): the cells of the grid a wall or a cut runs through or by (EarthRuns, StreetBeds.Works) are drawn on FineGround's half-metre skin (Fine) and answered from the ground as it was cut and filled. The corners of those cells are drawn that finely too (Node), or as low as the wide grid must lie to stay under a street, so the two grids meet at one height and no splinter stands by a wall. Only where the grid itself is no wider than CoarsestWorked.
 public sealed partial class MadeGround : IWorkedLand
 {
-    public const float Rough = 0.3f, RoughByAStreet = 0.6f, CoarsestWorked = 6f;
-    public const int LooksAcross = 5;
+    public const float CoarsestWorked = 6f;
     byte[] workedCells;
     int cellsWide;
 
-    float Finely(Vector2 p) => shape.beds.Drawn(p, shape.banks.Drawn(p, shape.Height(p), FineGround.Step), FineGround.Step, shape.banks.ByAWall(p, FineGround.Step));
+    float Finely(Vector2 p) => Drawn(p, shape.Height(p), FineGround.Step);
+
+    float Node(Vector2 p, float h)
+    {
+        float wide = Drawn(p, h, cell);
+        return cell <= CoarsestWorked && shape.beds.OnASeam(p, cell) ? Mathf.Min(wide, Drawn(p, h, FineGround.Step)) : wide;
+    }
+
+    float Drawn(Vector2 p, float h, float grid) => shape.beds.Drawn(p, shape.banks.Drawn(p, h, grid), grid, shape.banks.ByAWall(p, grid));
 
     bool Worked(int i, int j)
     {
@@ -27,23 +34,13 @@ public sealed partial class MadeGround : IWorkedLand
 
     bool Looked(int i, int j)
     {
-        var low = new Vector2(i * cell - reach, j * cell - reach);
-        if (!shape.beds.Works(low, cell, out bool shelf)) return false;
-        float rough = shelf ? Rough : RoughByAStreet;
+        if (!shape.beds.Works(new Vector2(i * cell - reach, j * cell - reach), cell)) return false;
         float At(int x, int y)
         {
             var tile = TileAt(x, y, out int k);
             return tile.heights[k];
         }
-        float a = At(i, j), b = At(i + 1, j), c = At(i, j + 1), d = At(i + 1, j + 1);
-        if (Mathf.Max(Mathf.Max(a, b), Mathf.Max(c, d)) <= 0f) return false;
-        for (int y = 0; y < LooksAcross; y++)
-            for (int x = 0; x < LooksAcross; x++)
-            {
-                float u = (x + 0.5f) / LooksAcross, v = (y + 0.5f) / LooksAcross;
-                if (Mathf.Abs(Finely(low + new Vector2(u, v) * cell) - IslandPlan.Between(a, b, c, d, u, v)) > rough) return true;
-            }
-        return false;
+        return Mathf.Max(Mathf.Max(At(i, j), At(i + 1, j)), Mathf.Max(At(i, j + 1), At(i + 1, j + 1))) > 0f;
     }
 
     public List<FineArea> Fine(Vector2 centre)

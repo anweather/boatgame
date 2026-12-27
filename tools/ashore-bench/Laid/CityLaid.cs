@@ -8,7 +8,7 @@ using UnityEngine;
 
 public sealed class CityLaid
 {
-    const float Near = 150f, Middle = 400f;
+    public const float Near = 150f, Middle = 400f, WorksNear = EarthworksLaid.WholeTo, WorksMiddle = EarthworksLaid.PaintedTo;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     readonly CityPlan plan;
     readonly CityBlocks blocks = new();
@@ -25,6 +25,7 @@ public sealed class CityLaid
         plan = sites.city ?? throw new Exception("no great city on that island");
         ground = p => Mathf.Max(of.plan.made.Shape(p, out _, out _, out _), shape.banks.Masonry(p));
         var clock = System.Diagnostics.Stopwatch.StartNew();
+        Console.WriteLine($"plots {plan.plots.Count}, taken off the beds {plan.offTheBeds}, by a square {plan.plots.Count(p => plan.areas.Any(a => a.shelf != null && a.shelf.Off(p.Building) <= 4f))}");
         float sea = 0f, line = (plan.reach > float.NegativeInfinity ? plan.reach : sea) + CityShore.Margin - 0.3f;
         foreach (var s in plan.streets) today.Street(s, ground, line);
         foreach (var a in plan.areas)
@@ -40,7 +41,7 @@ public sealed class CityLaid
         today.DoorPaths(plan, blocks.Doors(undressed: true), ground);
         today.DoorPaths(plan, blocks, ground);
         var buildings = blocks.made.ToList();
-        works = EarthworksLaid.Lay(plan, blocks, ground);
+        works = EarthworksLaid.Lay(plan, blocks, shape.beds.runs, ground);
         Console.WriteLine(works.Said());
         var steps = StreetSteps.Lay(plan, blocks);
         Console.WriteLine(string.Format(Inv, "steps: {0} in {1} flights, {2:0} m, the steepest {3:0.00}", steps.steps, steps.flights, steps.metres, steps.steepest));
@@ -81,8 +82,9 @@ public sealed class CityLaid
         foreach (var k in blocks.kits)
         {
             float away = eyes.Min(e => (e - k.corner).magnitude);
-            if (away < Near) whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
-            else if (away < Middle && k.recipe.role != BuildingRole.Furniture) plain.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            bool work = EarthworksLaid.Is(k.recipe);
+            if (away < (work ? WorksNear : Near)) whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            else if (away < (work ? WorksMiddle : Middle) && k.recipe.role != BuildingRole.Furniture) plain.Add(k.recipe, k.corner, k.turn, k.mirrored);
             else if (k.recipe.role != BuildingRole.Furniture) block.AddBlock(k.recipe, k.corner, k.turn, k.mirrored);
         }
         yield return ("City", whole);

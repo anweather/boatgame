@@ -20,6 +20,7 @@ public enum CityStreetKind
 
 public sealed class CityStreet
 {
+    public readonly List<(Vector2 from, Vector2 to, List<Vector2> line)> aside = new();
     public string name;
     public CityStreetKind kind;
     public RoadRank rank;

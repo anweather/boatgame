@@ -57,7 +57,7 @@ public class CitySquaresLevelTests
         bed.path.Add(new Vector3(-40f, 27f, 17f));
         bed.path.Add(new Vector3(40f, 27f, 17f));
         beds.Add(bed);
-        Assert.AreEqual(Hill(new Vector2(0f, 17f)), beds.Apply(new Vector2(0f, 17f), Hill(new Vector2(0f, 17f))), 1e-3f);
+        Assert.AreEqual(27f, beds.Apply(new Vector2(0f, 17f), Hill(new Vector2(0f, 17f))), 1e-3f);
     }
 }
 
@@ -94,6 +94,17 @@ public class CitySquaresLevelCityTests
         return (Mathf.Sqrt(gx * gx + gz * gz), at.Count(p => Mathf.Abs(p.y - mid.y - gx * (p.x - mid.x) - gz * (p.z - mid.z)) > Near) / (float)at.Count);
     }
 
+    static bool LeavesHere(IslandShape shape, Vector2 p, float top)
+    {
+        foreach (var bed in shape.beds.All)
+            for (int k = 0; k < bed.Segments; k++)
+            {
+                bed.Nearest(k, p, out float off, out float y);
+                if (off <= 0f && y < top - 0.01f) return true;
+            }
+        return false;
+    }
+
     static bool ByAStair(CityPlan plan, CityStreet s, Vector3 p) => plan.stairs.Exists(t => t.street == s && Mathf.Min((new Vector2(t.top.x - p.x, t.top.z - p.z)).magnitude, (new Vector2(t.foot.x - p.x, t.foot.z - p.z)).magnitude) < 3f);
 
     [Test]
@@ -117,7 +128,7 @@ public class CitySquaresLevelCityTests
             if (LevelPlaces.Small(a)) continue;
             places++;
             foreach (var p in Over(plan, a))
-                if (!shape.beds.OnTheSlip(p) && !plan.areas.Exists(o => o != a && LevelPlaces.Set(o) && o.top != a.top && (LevelPlaces.Middle(o) - p).magnitude <= LevelPlaces.Round(o)) && (shape.Height(p) > 0f || !CityShore.Boards(plan))) Assert.AreEqual(a.top, shape.Height(p), 0.01f, $"{a.kind} {a.name} at {p}");
+                if (!shape.beds.OnTheSlip(p) && !LeavesHere(shape, p, a.top) && !plan.areas.Exists(o => o != a && LevelPlaces.Set(o) && o.top != a.top && (LevelPlaces.Middle(o) - p).magnitude <= LevelPlaces.Round(o)) && (shape.Height(p) > 0f || !CityShore.Boards(plan))) Assert.AreEqual(a.top, shape.Height(p), 0.01f, $"{a.kind} {a.name} at {p}");
             var (fall, off) = Plane(plan, ground, a);
             sum += off;
             steepest = Mathf.Max(steepest, fall);

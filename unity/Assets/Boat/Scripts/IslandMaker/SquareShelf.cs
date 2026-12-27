@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The shelf a city's square stands on (#1783, brief 491; the user, 2026-12-27: "If we are flattening a square we should really be flattening the earth around it ... raising with retaining walls or terraces ... cutting it into the earth"): the ground round an open place level with it out to Reach on each of Bearings bearings, at least Least past its rim (a way round it) and out to Most (a row of houses) as far as the hill lies within WallHigh of its height, so its edge follows the hill's line; it takes in whole any house that stands across its edge, stops short of a street at another height that does not come to it, and halves the room between two squares; where the hill falls away more than CliffUnder at the rim it is drawn in, and the square loses that side of its round (to LeastOfIt of it). Past its edge the ground is a stair both ways: down in walls of WallHigh with a terrace of TerraceWide between them (Lowest), up in faces of FaceHigh leaning back by Lean with a bench of BenchWide over each (Highest), wherever the hill stands over or under them; a difference under BankUnder is a bank and no wall. Found works a shelf out; StreetBeds cuts and fills the ground to it, and City/Look/EarthworksLaid stands the walls and faces on its lines.
+// The shelf a city's square stands on (#1783, brief 491; the user, 2026-12-27: "If we are flattening a square we should really be flattening the earth around it ... raising with retaining walls or terraces ... cutting it into the earth"): the ground round an open place level with it out to Reach on each of Bearings bearings, at least Least past its rim (a way round it) and out to Most (a row of houses) as far as the hill lies within WallHigh of its height, so its edge follows the hill's line; it takes in whole any house that stands across its edge, stops short of a street at another height that does not come to it, and halves the room between two squares; where the hill falls away more than CliffUnder at the rim it is drawn in, and the square loses that side of its round (to LeastOfIt of it). Past its edge the ground is a bank of turf (TurfBank) up or down to the hill, but where EarthRuns found a drop worth a wall (walled, a ring of it for each terrace, and cut; 1 whole, 0 none, by bearing): there it falls a wall of WallHigh with a terrace of TerraceWide under it, up to Terraces of them, or rises in one clean face of FaceHigh leaning back by Lean with a bank over it. Found works a shelf out; StreetBeds cuts and fills the ground to it, and City/Look/EarthworksLaid stands the walls and faces on the runs.
 public sealed class SquareShelf
 {
     public const int Bearings = 96, SmoothPasses = 4;
-    public const float Least = 4.5f, Most = 11f, WallHigh = 2.6f, TerraceWide = 3.8f, FaceHigh = 3.8f, Lean = 0.3f, BenchWide = 1.8f, BankUnder = 0.7f, BankSlope = 0.45f, Leftover = 0.6f, HouseRoom = 1.8f, StreetOff = 1.2f, OnLand = 0.5f, LeastOfIt = 0.55f, CliffUnder = 7f, Between = 1f, Period = FaceHigh * Lean + BenchWide;
-    public const int Terraces = 4, Faces = 7;
-    public static readonly float Beyond = Mathf.Max(Terraces * TerraceWide, Faces * Period);
+    public const float Least = 4.5f, Most = 11f, WallHigh = 2.6f, TerraceWide = 3.8f, FaceHigh = 3.8f, Lean = 0.3f, BankUnder = 0.7f, HouseRoom = 1.8f, StreetOff = 1.2f, OnLand = 0.5f, LeastOfIt = 0.55f, CliffUnder = 7f, Between = 1f;
+    public const int Terraces = 3;
+    public const float Beyond = 26f;
 
     public Vector2 at;
     public float y, rim, widest;
@@ -34,30 +34,43 @@ public sealed class SquareShelf
         return m > widest + Beyond ? m - widest : m - Reach(d);
     }
 
-    public float Shaped(float off, float hill)
+    public readonly float[][] walled = Weights(Terraces), cut = Weights(1);
+
+    static float[][] Weights(int rings)
+    {
+        var w = new float[rings][];
+        for (int k = 0; k < rings; k++) w[k] = new float[Bearings];
+        return w;
+    }
+
+    public static float On(float[] round, Vector2 d)
+    {
+        float t = Mathf.Repeat(Mathf.Atan2(d.y, d.x) / (Mathf.PI * 2f), 1f) * Bearings;
+        int k = Mathf.FloorToInt(t);
+        return Mathf.Lerp(round[k % Bearings], round[(k + 1) % Bearings], t - k);
+    }
+
+    public float Shaped(Vector2 p, float off, float hill)
     {
         if (off <= 0f) return y;
-        float over = hill - y;
-        if (Mathf.Abs(over) <= BankUnder) return y + Mathf.Clamp(over, -off * BankSlope, off * BankSlope);
-        return over < 0f ? Filled(off, hill) : Cut(off, hill);
+        return hill < y ? Mathf.Max(hill, y - Filled(p - at, off)) : Mathf.Min(hill, y + Cut(off, On(cut[0], p - at)));
     }
 
-    float Filled(float off, float hill)
+    float Filled(Vector2 d, float off)
     {
-        int k = Mathf.FloorToInt(off / TerraceWide) + 1;
-        if (k > Terraces) return hill;
-        float terrace = y - k * WallHigh;
-        return terrace - hill < Leftover ? hill : terrace;
+        float down = TurfBank.Past(off);
+        for (int k = 0; k < Terraces && off > k * TerraceWide; k++)
+        {
+            float past = off - k * TerraceWide;
+            down += Mathf.Lerp(Mathf.Min(WallHigh, past * TurfBank.Slope), WallHigh, On(walled[k], d));
+        }
+        return down;
     }
 
-    float Cut(float off, float hill)
+    public static float Cut(float off, float walled)
     {
-        int n = Mathf.FloorToInt(off / Period);
-        if (n >= Faces) return hill;
-        float foot = y + n * FaceHigh, up = (off - n * Period) / Lean;
-        if (n > 0 && hill - foot < Leftover) return hill;
-        if (hill - foot - FaceHigh < Leftover) return Mathf.Min(hill, foot + up);
-        return foot + Mathf.Min(FaceHigh, up);
+        float turf = off * TurfBank.Slope + TurfBank.Past(off);
+        return walled <= 0f ? turf : Mathf.Lerp(turf, Mathf.Min(FaceHigh, off / Lean) + Mathf.Max(0f, off - FaceHigh * Lean) * TurfBank.Slope + TurfBank.Past(off), walled);
     }
 
     public static SquareShelf Found(System.Func<Vector2, float> hill, CityPlan plan, CityArea a, IReadOnlyList<CityStreet> streets, IReadOnlyList<SquareShelf> before)
@@ -87,7 +100,7 @@ public sealed class SquareShelf
         foreach (var o in plan.areas)
         {
             if (o == a || LevelPlaces.Small(o) || !LevelPlaces.Is(o)) continue;
-            float top = LevelPlaces.Set(o) ? o.top : hill(o.at), apart = Mathf.Ceil(Mathf.Abs(top - y) / FaceHigh) * Period;
+            float top = LevelPlaces.Set(o) ? o.top : hill(o.at), apart = Mathf.Abs(top - y) * (top > y ? 1f : TerraceWide / WallHigh);
             for (float r = rim; r < most; r += 0.5f)
             {
                 float theirs = (at + way * r - LevelPlaces.Middle(o)).magnitude - LevelPlaces.Round(o);
@@ -98,7 +111,7 @@ public sealed class SquareShelf
         }
         foreach (var o in before)
             for (float r = rim; r < most; r += 0.5f)
-                if (o.Off(at + way * r) <= Between && Mathf.Abs(o.y - y) > BankUnder)
+                if (Mathf.Abs(o.y - y) > BankUnder && o.Off(at + way * r) <= Between + Mathf.Abs(o.y - y) / StreetTurns.EndsAt)
                 {
                     most = Mathf.Max(rim, r - Between);
                     break;

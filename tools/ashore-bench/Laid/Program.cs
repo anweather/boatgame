@@ -75,6 +75,11 @@ public static class Program
             FloraFound(int.Parse(args[1]), int.Parse(args[2]));
             return 0;
         }
+        if (args[0] == "city")
+        {
+            CityAsked.Said(int.Parse(args[1]), int.Parse(args[2]), args.Skip(3).Where(a => a.Contains('>')));
+            return 0;
+        }
         if (args[0] == "cities")
         {
             FarScene.Cities(int.Parse(args[1]));

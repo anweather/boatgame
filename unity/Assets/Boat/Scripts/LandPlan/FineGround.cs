@@ -29,7 +29,7 @@ public readonly struct FineArea
 
 public sealed class FineGround
 {
-    public const float Step = 0.5f, Margin = 3f, Blend = 1.5f, EarthFrom = 0.86f, EarthAll = 0.74f, LipShare = 0.5f, LipGrass = 0.6f, StonesAVertex = 1.1f, RootShare = 0.45f, RootLongest = 0.45f, RootThickest = 0.025f;
+    public const float Step = 0.5f, Margin = 3f, Blend = 1.5f, EarthFrom = 0.86f, EarthAll = 0.74f, LipShare = 0.5f, LipGrass = 0.6f, StonesAVertex = 1.1f, RootShare = 0.45f, RootLongest = 0.45f, RootThickest = 0.025f, SheerFrom = 0.78f, SheerWithin = 0.1f;
     const int Salt = 7411;
 
     public delegate float Truth(Vector2 xz, out float coral, out float rock);
@@ -162,7 +162,7 @@ public sealed class FineGround
             float on = 0f;
             var world = centre + new Vector2(verts[m].x, verts[m].z);
             foreach (var a in floors) on = Mathf.Max(on, Mathf.Clamp01(-a.Outside(world) / Step));
-            grassless[m] = Mathf.Max(earth[m] * (1f - LipGrass * Lip(m)), on);
+            grassless[m] = Mathf.Max(turfed ? Mathf.Clamp01((SheerFrom - normals[m].y) / SheerWithin) : earth[m] * (1f - LipGrass * Lip(m)), on);
         }
     }
 

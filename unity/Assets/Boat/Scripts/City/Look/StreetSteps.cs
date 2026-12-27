@@ -5,7 +5,8 @@ using UnityEngine;
 public sealed class StreetSteps
 {
     public const string Name = "street steps";
-    public const float Riser = 0.16f, TallestRiser = 0.24f, LeastTread = 0.2f, Stretch = 3f, Shortest = 1.2f, Thick = 0.34f, Over = 0.04f, SlabWide = 1.3f, Inside = 0.06f;
+    public const float Riser = 0.16f, TallestRiser = 0.24f, LeastTread = 0.2f, Stretch = 3f, Shortest = 1.2f, Thick = 0.34f, Over = 0.04f, SlabWide = 1.3f, Inside = 0.06f, Under = 0.02f, Solid = 0.5f;
+    public const int PaintedEvery = 3;
     public const int SeedFrom = 492;
 
     public int steps, flights;
@@ -72,6 +73,7 @@ public sealed class StreetSteps
             var side = new Vector2(up.y, -up.x);
             var corner = a - side * (wide * 0.5f);
             blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, run, rise, count, wear, seed), new Vector3(corner.x, line[k - 1].y + CityPaving.Above, corner.y), CityBlocks.Facing(-up), false));
+            blocks.held[blocks.kits.Count - 1] = Underfoot(wide, run, rise, count);
             steps += count;
         }
     }
@@ -81,22 +83,45 @@ public sealed class StreetSteps
         var r = new KitRecipe(kit, Name, BuildingRole.Street, false, wide, run, seed) { Bones = BoneForm.Plain };
         r.Begin(KitPart.Stair, looks.coping);
         float tread = run / count, up = rise / count;
-        r.block.Add(new KitSolid(SolidShape.Box, looks.coping, -1, new Vector3(wide * 0.5f, rise * 0.5f - 0.1f, run * 0.5f), new Vector3(wide, 0.2f, Mathf.Sqrt(run * run + rise * rise)), Quaternion.Euler(-Mathf.Atan2(rise, run) * Mathf.Rad2Deg, 0f, 0f), 0));
+        r.block.Add(new KitSolid(SolidShape.Box, looks.coping, -1, new Vector3(wide * 0.5f, rise * 0.5f - 0.1f, run * 0.5f), new Vector3(wide, 0.2f, Mathf.Sqrt(run * run + rise * rise)), Quaternion.Euler(-Mathf.Atan2(rise, run) * Mathf.Rad2Deg, 0f, 0f), 0, 0f, BoneForm.Plain));
+        var skins = new Dictionary<string, GrownSkin>();
+        GrownSkin Skin(string look, GrownShown shown)
+        {
+            if (skins.TryGetValue(look + shown, out var g)) return g;
+            r.grown.Add(g = new GrownSkin(look, shown, false));
+            return skins[look + shown] = g;
+        }
         for (int k = 0; k < count; k++)
         {
-            float x = 0f, top = up * (k + 1) + Over;
+            float x = 0f, top = up * (k + 1) + Over, front = tread * k, back = tread * (k + 1) + Under;
             int slabs = Mathf.Max(1, Mathf.RoundToInt(wide / SlabWide));
             for (int j = 0; j < slabs; j++)
             {
                 int salt = 49300 + k * 17 + j * 3;
-                float to = j == slabs - 1 ? wide : wide * (j + 1 + (Seeded.Unit(seed, salt) - 0.5f) * 0.5f) / slabs;
-                float sinks = (1f - wear.upkeep) * 0.05f * Seeded.Unit(seed, salt + 1);
+                float to = j == slabs - 1 ? wide : wide * (j + 1 + (Seeded.Unit(seed, salt) - 0.5f) * 0.5f) / slabs, y = top - (1f - wear.upkeep) * 0.05f * Seeded.Unit(seed, salt + 1), end = to - (j == slabs - 1 ? 0f : 0.015f);
                 string look = Seeded.Unit(seed, salt + 2) < wear.Green * 0.4f ? looks.mossed : Seeded.Unit(seed, salt + 2) > 0.75f ? looks.stone : looks.coping;
-                r.Add(SolidShape.Box, look, new Vector3((x + to) * 0.5f, top - sinks - Thick * 0.5f, tread * (k + 0.5f)), new Vector3(to - x - 0.015f, Thick, tread + 0.03f), Quaternion.identity);
+                var g = Skin(look, GrownShown.Whole);
+                EarthworkFace.Quad(g, new Vector3(x, y - Thick, front), new Vector3(x, y, front), new Vector3(end, y, front), new Vector3(end, y - Thick, front));
+                EarthworkFace.Quad(g, new Vector3(x, y, front), new Vector3(x, y, back), new Vector3(end, y, back), new Vector3(end, y, front));
+                if (j == 0) EarthworkFace.Quad(g, new Vector3(0f, y - Thick, back), new Vector3(0f, y, back), new Vector3(0f, y, front), new Vector3(0f, y - Thick, front));
+                if (j == slabs - 1) EarthworkFace.Quad(g, new Vector3(end, y - Thick, front), new Vector3(end, y, front), new Vector3(end, y, back), new Vector3(end, y - Thick, back));
                 x = to;
             }
+            if (k % PaintedEvery != 0) continue;
+            int next = Mathf.Min(count, k + PaintedEvery);
+            float high = up * next + Over, low = up * k + Over, deep = tread * next;
+            EarthworkFace.Quad(Skin(looks.old, GrownShown.Plain), new Vector3(0f, low - 0.05f, front), new Vector3(0f, high, front), new Vector3(wide, high, front), new Vector3(wide, low - 0.05f, front));
+            EarthworkFace.Quad(Skin(looks.coping, GrownShown.Plain), new Vector3(0f, high, front), new Vector3(0f, high, deep), new Vector3(wide, high, deep), new Vector3(wide, high, front));
         }
         r.Shut("steps up a street: walked on, not entered");
         return r;
+    }
+
+    public static List<(Vector3 centre, Vector3 size, Quaternion turn)> Underfoot(float wide, float run, float rise, int count)
+    {
+        var solid = new List<(Vector3, Vector3, Quaternion)>();
+        float tread = run / count, up = rise / count;
+        for (int k = 0; k < count; k++) solid.Add((new Vector3(wide * 0.5f, up * (k + 1) + Over - Solid * 0.5f, tread * (k + 0.5f)), new Vector3(wide, Solid, tread), Quaternion.identity));
+        return solid;
     }
 }

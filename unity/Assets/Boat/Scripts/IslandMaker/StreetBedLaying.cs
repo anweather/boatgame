@@ -34,21 +34,7 @@ public sealed class StreetBedLaying
         var refused = plan.squareStairs?.refused;
         plan.squareStairs = plan.Rules.squareRise > 0f ? new SquareStairs.Said() : null;
         if (refused != null) plan.squareStairs?.refused.AddRange(refused);
-        LevelPlaces.Forget(plan);
-        shape.beds.OpenToTheQuay(plan.quay, QuayClear);
-        float shore = CityShore.Line(shape, plan);
-        var shelves = new List<SquareShelf>();
-        foreach (var a in LevelPlaces.All(plan))
-        {
-            if (LevelPlaces.Small(a)) continue;
-            a.top = LevelPlaces.Found(shape.Height, plan, a, bedded, shore);
-            a.whole = true;
-            var shelf = SquareShelf.Found(shape.Height, plan, a, bedded, shelves);
-            shelves.Add(shelf);
-            a.shelf = shelf;
-            shape.beds.Level(LevelPlaces.Middle(a), LevelPlaces.Round(a), a.top, !CityShore.Boards(plan), false, shelf);
-            plan.levelled++;
-        }
+        float shore = Levelled(shape, plan, bedded);
         float line = shore;
         shape.beds.line = line;
         Meet(plan, bedded, shape.beds, shape.Hill);
@@ -64,10 +50,32 @@ public sealed class StreetBedLaying
             var b = new StreetBed { half = s.way.halfWidth, street = s, steps = steps[i] };
             b.path.AddRange(s.way.points);
             b.before.AddRange(before[i]);
+            b.stands = b.path.ConvertAll(q => q.y - shape.Hill(new Vector2(q.x, q.z))).ToArray();
             shape.beds.Add(b);
             s.level = true;
         }
         Kept(shape, plan);
+        EarthRuns.Round(shape, plan);
+    }
+
+    static float Levelled(IslandShape shape, CityPlan plan, List<CityStreet> bedded)
+    {
+        LevelPlaces.Forget(plan);
+        shape.beds.OpenToTheQuay(plan.quay, QuayClear);
+        float shore = CityShore.Line(shape, plan);
+        var shelves = new List<SquareShelf>();
+        foreach (var a in LevelPlaces.All(plan))
+        {
+            if (LevelPlaces.Small(a)) continue;
+            a.top = LevelPlaces.Found(shape.Height, plan, a, bedded, shore);
+            a.whole = true;
+            var shelf = SquareShelf.Found(shape.Height, plan, a, bedded, shelves);
+            shelves.Add(shelf);
+            a.shelf = shelf;
+            shape.beds.Level(LevelPlaces.Middle(a), LevelPlaces.Round(a), a.top, !CityShore.Boards(plan), false, shelf);
+            plan.levelled++;
+        }
+        return shore;
     }
 
     static void Kept(IslandShape shape, CityPlan plan)
@@ -281,6 +289,7 @@ public sealed class StreetBedLaying
             if (LevelPlaces.Joined(plan, s, beds)) Ramp(s, set, plan, held, stays, hill, beds.line);
             set.Add(s);
         }
+        foreach (var s in order) StreetTurns.Ends(plan, s, order, LetGo);
         return moved;
     }
 
@@ -330,6 +339,7 @@ public sealed class StreetBedLaying
     static bool Ramp(CityStreet s, List<CityStreet> set, CityPlan plan, bool held, bool stays, System.Func<Vector2, float> hill, float line)
     {
         if (!s.island) StreetGrades.Pointed(s.way.points);
+        if (!s.island && !held && !stays) StreetTurns.Turned(plan, s, at => Met(set, s, at, plan, false, EndMeetMost), p => Met(set, s, p, plan, false, MeetMost));
         var pts = s.way.points;
         int n = pts.Count;
         var kept = Kept(plan, s);

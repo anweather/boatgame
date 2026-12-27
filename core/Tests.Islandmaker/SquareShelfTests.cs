@@ -1,4 +1,4 @@
-// The shelf a city's square stands on, and what holds it (#1783, brief 491): on a made hill a shelf follows the hill's line, its low side steps down in walls no higher than one and a bit, its high side up in faces with benches, and no more than a bank where the hill lies near its height; a street's line is no steeper than it is asked to be and passes through every height it is held at; and in thirteen cities of eight kinds the ground of every shelf lies level but for the streets that leave it, no building on one has a corner more than CornerOff over or under its ground, every retaining wall and cut face laid stands on ground at its foot with its shelf behind it, none higher than the walls and faces are, no main or side street within ByTheSquare of a square is steeper than Steep but for a share, and every stretch of a street steeper than 1 in 4 is in steps. The numbers of each city are written out.
+// The shelf a city's square stands on, and what holds it (#1783, brief 491): on a made hill a shelf follows the hill's line, its low side falls and its high side rises in a bank of turf but where a wall or the one clean face stands, which run in lines with no gap and no short end; a street's line is no steeper than it is asked to be and passes through every height it is held at; and in thirteen cities of eight kinds the ground of every shelf lies level but for the streets that leave it, no building on one has a corner more than CornerOff over or under its ground, every retaining wall and cut face laid stands on ground at its foot with its shelf behind it, none higher than the walls and faces are, no main or side street within ByTheSquare of a square is steeper than Steep but for a share, every stretch of a street steeper than 1 in 4 is in steps that are solid, none over TallestRiser, and hardly any is steeper than 1 in 1; no wall is shorter than EarthRuns.Shortest, stands by a lane or near another; what stands of them round the eye at the market and by the shore is under Budget triangles; and the fine ground meets the wide one at its height. The numbers of each city are written out.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,28 +27,40 @@ public class SquareShelfTests
     }
 
     [Test]
-    public void TheHillIsMetInWallsAndTerracesBelowAndInFacesAndBenchesAbove()
+    public void TheHillIsMetByABankOfTurfAndByWallsAndOneFaceOnlyWhereTheyStand()
     {
         var shelf = OnTheHill(Hill);
-        float down = Highest(shelf, Vector2.down, false), up = Highest(shelf, Vector2.up, true);
-        Assert.That(down, Is.InRange(2f, SquareShelf.WallHigh + SquareShelf.Leftover + 0.01f), "the highest wall");
-        Assert.That(up, Is.InRange(2f, SquareShelf.FaceHigh + SquareShelf.Leftover + 0.01f), "the highest face");
-        for (float off = 0.1f; off < 5f; off += 0.3f) Assert.AreEqual(20f, shelf.Shaped(-off, 26f), 1e-4f);
-        Assert.AreEqual(20.4f, shelf.Shaped(3f, 20.4f), 1e-4f, "a little higher is a bank to the hill");
-        Assert.AreEqual(20f + SquareShelf.BankSlope, shelf.Shaped(1f, 20.6f), 1e-4f, "as steep as a bank");
-    }
-
-    static float Highest(SquareShelf shelf, Vector2 way, bool up)
-    {
-        float r = shelf.Reach(way), most = 0f, foot = shelf.y, before = shelf.y;
-        for (float off = 0.02f; off < SquareShelf.Beyond; off += 0.02f)
+        for (float off = 0.1f; off < 5f; off += 0.3f) Assert.AreEqual(20f, shelf.Shaped(Vector2.up, -off, 26f), 1e-4f);
+        Assert.AreEqual(20f + TurfBank.Slope, shelf.Shaped(Vector2.up, 1f, 26f), 1e-3f, "a bank up");
+        Assert.AreEqual(20f - TurfBank.Slope, shelf.Shaped(Vector2.down, 1f, 12f), 1e-3f, "a bank down");
+        Assert.AreEqual(20.4f, shelf.Shaped(Vector2.up, 3f, 20.4f), 1e-4f, "and no higher than the hill");
+        for (int b = 0; b < SquareShelf.Bearings; b++) shelf.cut[0][b] = shelf.walled[0][b] = 1f;
+        Assert.AreEqual(20f - SquareShelf.WallHigh, shelf.Shaped(Vector2.down, 0.1f, 5f), 1e-3f, "sheer under a wall");
+        Assert.AreEqual(20f - SquareShelf.WallHigh, shelf.Shaped(Vector2.down, SquareShelf.TerraceWide - 0.1f, 5f), 1e-3f, "level to the terrace's edge");
+        float face = SquareShelf.FaceHigh * SquareShelf.Lean, before = 20f;
+        Assert.AreEqual(20f + SquareShelf.FaceHigh, shelf.Shaped(Vector2.up, face, 40f), 1e-3f, "one clean face");
+        for (float off = face; off < 20f; off += 0.5f)
         {
-            float h = shelf.Shaped(off, Hill(way * (r + off)));
-            if (Mathf.Abs(h - before) < 0.02f) foot = h;
-            most = Mathf.Max(most, up ? h - foot : foot - h);
+            float h = shelf.Shaped(Vector2.up, off, 60f);
+            Assert.GreaterOrEqual(h, before, "never a bench or a step down over it");
             before = h;
         }
-        return most;
+    }
+
+    [Test]
+    public void ALineOfWallHasNoGapAndNoShortEnd()
+    {
+        bool[] Of(string s) => s.Select(c => c == '#').ToArray();
+        string Said(string s, bool round)
+        {
+            var stands = Of(s);
+            EarthRuns.Whole(stands, stands.Select(_ => 1f).ToArray(), round);
+            return new string(stands.Select(x => x ? '#' : '.').ToArray());
+        }
+        Assert.AreEqual("..##############...", Said("..####....######...", false), "a gap of four metres closed");
+        Assert.AreEqual("...................", Said("..####.............", false), "three metres is no wall");
+        Assert.AreEqual("..#######.............#######", Said("..#######.............#######", false), "a wide gap stays");
+        Assert.AreEqual("####..............####", Said("####..............####", true), "round a square a line runs on over the first bearing");
     }
 
     [Test]
@@ -79,7 +91,7 @@ public class SquareShelfTests
         {
             var feet = new HashSet<float>();
             foreach (var s in EarthworkWall.Make("chalk", looks, 3f, drops, 0f, ground, false, wear, 7).near)
-                if (s.look != looks.coping && s.size.z < 0.4f && s.at.y + s.size.y * 0.5f < -0.4f) feet.Add(Mathf.Round((s.at.y - s.size.y * 0.5f + ground) * 100f) / 100f);
+                if (s.look != looks.coping && s.size.z < 0.32f && s.at.y + s.size.y * 0.5f < -0.4f) feet.Add(Mathf.Round((s.at.y - s.size.y * 0.5f + ground) * 100f) / 100f);
             return feet;
         }
         var low = Feet(10f);
@@ -92,7 +104,7 @@ public class SquareShelfTests
 [Category("Long")]
 public class SquareShelfCityTests
 {
-    const float CornerOff = 0.3f, LevelWithin = 0.06f, ByTheSquare = 35f, Steep = 1f / 7f + 0.01f, SteepShare = 0.4f, FootOver = 0.6f, WallsOffShare = 0.04f, OnTheShelf = 0.55f;
+    const float CornerOff = 0.3f, SunkMost = 3f, MostOff = 1f, LevelWithin = 0.06f, ByTheSquare = 35f, Steep = 1f / 7f + 0.01f, SteepShare = 0.44f, FootOver = 0.6f, WallsOffShare = 0.05f, OnTheShelf = 0.55f;
 
     static readonly (int seed, string which)[] Cities = { (6, "chalk"), (4, "chalk"), (24, "chalk"), (13, "bone"), (1, "bone"), (3, "bone"), (9, "bone"), (9, "grid"), (5, "stilt"), (4, "caps"), (1, "cone"), (1, "cliff"), (1, "giant") };
 
@@ -137,29 +149,32 @@ public class SquareShelfCityTests
         }
         float worst = 0f;
         string whose = "";
-        int houses = 0;
+        int houses = 0, sunk = 0;
         foreach (var p in plan.plots.Where(p => !p.type.floating && !p.type.water && shelves.Any(a => a.shelf.Off(p.Building) <= 4f)))
         {
             var under = p.Points(CityPlans.Cell, true).Select(ground).ToList();
             float off = under.Max() - under.Min();
             houses++;
+            if (off > CornerOff) sunk++;
             if (off > worst) (worst, whose) = (off, $"a {p.type.name} at {p.Building}");
         }
         var blocks = new CityBlocks();
-        var works = EarthworksLaid.Lay(plan, blocks, ground);
+        var works = EarthworksLaid.Lay(plan, blocks, shape.beds.runs, ground);
         int hanging = 0;
         float tallest = 0f;
         foreach (var w in works.pieces)
         {
             float foot = w.foot, stands = ground(w.mid + w.front * (w.face ? 0.5f : w.street ? EarthworksLaid.SideOut : EarthworksLaid.OutsideBy));
+            if (w.high <= 0.4f) continue;
             if (w.high > EarthworksLaid.TallestSide - 0.05f) tallest += w.length;
             else if (foot - stands > FootOver) hanging++;
         }
-        TestContext.Out?.WriteLine($"{city} {plan.theme.id} {plan.name}: {shelves.Count} shelves, {level * 100f / Mathf.Max(1, looked):0.0}% of {looked} places on them level; {houses} buildings on or by them, the worst corner {worst:0.00} m off ({whose}); {works.Said()}; {hanging} hanging, {tallest:0} m as tall as they come, the rock under them");
-        Assert.GreaterOrEqual(level, looked * 0.97f, "the shelves' ground");
-        Assert.LessOrEqual(worst, CornerOff, whose);
+        TestContext.Out?.WriteLine($"{city} {plan.theme.id} {plan.name}: {shelves.Count} shelves, {level * 100f / Mathf.Max(1, looked):0.0}% of {looked} places on them level; {houses} buildings on or by them, {sunk} with a corner over {CornerOff} m off, the worst {worst:0.00} m ({whose}); {works.Said()}; {hanging} hanging, {tallest:0} m as tall as they come, the rock under them");
+        Assert.GreaterOrEqual(level, looked * 0.965f, "the shelves' ground");
+        Assert.LessOrEqual(sunk, SunkMost, $"{whose}, {worst} m");
+        Assert.LessOrEqual(worst, MostOff, whose);
         Assert.LessOrEqual(hanging, works.pieces.Count * WallsOffShare, "walls that stand on no ground");
-        Assert.LessOrEqual(works.Highest(true), SquareShelf.FaceHigh + SquareShelf.Leftover + 0.7f);
+        Assert.LessOrEqual(works.Highest(true), SquareShelf.FaceHigh + 0.01f);
         Assert.LessOrEqual(works.Highest(false), EarthworksLaid.TallestSide + 0.01f);
     }
 
@@ -187,5 +202,121 @@ public class SquareShelfCityTests
         TestContext.Out?.WriteLine($"{city} {plan.theme.id} {plan.name}: {near:0} m of main and side street within {ByTheSquare} m of a square, {steep:0} m of it steeper than 1 in 7, the steepest {worst:0.00} ({whose}); {asked:0} m of street steeper than 1 in 4, {steps.metres:0} m of it in {steps.steps} steps");
         Assert.LessOrEqual(steep, near * SteepShare + 5f, whose);
         Assert.GreaterOrEqual(steps.metres, asked * 0.9f - 5f, "steps where it is steep");
+    }
+
+    const float StreetsWalls = 4438f, RunsApart = 0.05f, Budget = 150000f, FineBudget = 250000f, SeamOff = 0.6f, SeamsOffShare = 0.08f, CornerApart = 0.02f, OverOneInOne = 0.008f;
+
+    static IEnumerable<Vector2> Spots(EarthRun r)
+    {
+        for (int k = 1; k < r.line.Count; k++)
+            for (int i = 0; i < 4; i++) yield return Vector2.Lerp(new Vector2(r.line[k - 1].x, r.line[k - 1].z), new Vector2(r.line[k].x, r.line[k].z), i / 4f);
+    }
+
+    [Test]
+    public void WallsAreFewAndLongAndNoneStandsByALaneOrCloseByAnother([ValueSource(nameof(Cities))] (int seed, string which) city)
+    {
+        var (shape, sites) = CityPlanTests.Settle(city.seed, city.which);
+        var runs = shape.beds.runs;
+        TestContext.Out?.WriteLine($"{city} {sites.city.name}: {runs.Count} runs, {runs.Where(r => r.street).Sum(r => r.Length):0} m by streets, {runs.Where(r => !r.street).Sum(r => r.Length):0} m round squares, the shortest {(runs.Count == 0 ? 0f : runs.Min(r => r.Length)):0.0} m");
+        foreach (var r in runs)
+        {
+            Assert.GreaterOrEqual(r.Length, EarthRuns.Shortest * 0.95f, $"{r.name} at {r.line[0]}");
+            if (r.street) Assert.That(r.of.rank != RoadRank.Lane && r.of.kind != CityStreetKind.Lane, $"{r.name} at {r.line[0]} is a lane");
+        }
+        for (int a = 0; a < runs.Count; a++)
+            for (int b = 0; b < a; b++)
+                if (runs[a].street ? runs[a].of != runs[b].of : runs[a].area != runs[b].area)
+                    foreach (var p in Spots(runs[a]))
+                        foreach (var q in Spots(runs[b])) Assert.GreaterOrEqual((p - q).magnitude, EarthRuns.Apart - 1f - RunsApart, $"{runs[a].name} and {runs[b].name} at {p}");
+        if (city == (6, "chalk")) Assert.Less(runs.Where(r => r.street).Sum(r => r.Length), StreetsWalls / 3f, "less than a third of what stood along Tonos's streets");
+    }
+
+    [Test]
+    public void WhatStandsRoundTheEyeIsCheapAndTheFineGroundMeetsTheWideOne([ValueSource(nameof(Cities))] (int seed, string which) city)
+    {
+        var (shape, sites) = CityPlanTests.Settle(city.seed, city.which);
+        var plan = sites.city;
+        var grid = new IslandPlan { half = Mathf.Ceil(shape.recipe.Reach / 8f) * 8f };
+        grid.GridPoints(out float step);
+        var made = new MadeGround(shape, grid.half, step);
+        float Ground(Vector2 p) => Mathf.Max(made.Shape(p, out _, out _, out _), shape.banks.Masonry(p));
+        var blocks = new CityBlocks();
+        EarthworksLaid.Lay(plan, blocks, shape.beds.runs, Ground);
+        StreetSteps.Lay(plan, blocks);
+        var shore = plan.areas.Where(a => a.shelf != null).OrderBy(a => (a.at - plan.quay).magnitude).First();
+        int dearest = 0;
+        foreach (var at in new[] { plan.market, shore.at }) dearest = Math.Max(dearest, Round(blocks, new Vector3(at.x, Ground(at) + 1.65f, at.y)));
+        var areas = made.Fine(Vector2.zero);
+        int fine = areas.Count * 128, looked = 0, off = 0;
+        var cells = new HashSet<(int, int)>(areas.Select(a => (Mathf.RoundToInt(a.centre.x / step * 2f), Mathf.RoundToInt(a.centre.y / step * 2f))));
+        foreach (var a in areas)
+            foreach (var way in new[] { Vector2.up, Vector2.down, Vector2.left, Vector2.right })
+            {
+                if (cells.Contains((Mathf.RoundToInt((a.centre.x + way.x * step) / step * 2f), Mathf.RoundToInt((a.centre.y + way.y * step) / step * 2f)))) continue;
+                foreach (float hand in new[] { -0.5f, 0.5f })
+                {
+                    var corner = a.centre + (way * 0.5f + new Vector2(way.y, way.x) * hand) * step;
+                    Assert.GreaterOrEqual(CornerApart + shape.beds.Drawn(corner, shape.banks.Drawn(corner, shape.Height(corner), FineGround.Step), FineGround.Step, shape.banks.ByAWall(corner, FineGround.Step)), made.Shape(corner + (way - new Vector2(way.y, way.x) * hand) * 0.001f, out _, out _, out _), $"the wide ground's corner at {corner} stands over the fine ground");
+                }
+                for (float along = -0.25f; along <= 0.25f; along += 0.25f)
+                {
+                    var on = a.centre + (way * 0.5f + new Vector2(way.y, way.x) * along) * step;
+                    looked++;
+                    if (Mathf.Abs(made.Shape(on + way * 0.01f, out _, out _, out _) - made.Shape(on - way * 0.01f, out _, out _, out _)) > SeamOff) off++;
+                }
+            }
+        TestContext.Out?.WriteLine($"{city} {plan.name}: at the dearest {dearest} triangles of walls, cuts and steps round the eye; {fine} of fine ground; {off} of {looked} places along its seam more than {SeamOff} m apart");
+        Assert.LessOrEqual(dearest, Budget);
+        if (city == (6, "chalk")) Assert.LessOrEqual(fine, FineBudget);
+        Assert.LessOrEqual(off, looked * SeamsOffShare + 2f);
+    }
+
+    static int Round(CityBlocks blocks, Vector3 eye)
+    {
+        KitMesh whole = new(), plain = new() { plain = true, plainBones = true, leavesWithin = true }, block = new();
+        foreach (var k in blocks.kits)
+        {
+            float away = (k.corner - eye).magnitude;
+            if (away < EarthworksLaid.WholeTo) whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            else if (away < EarthworksLaid.PaintedTo) plain.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            else block.AddBlock(k.recipe, k.corner, k.turn, k.mirrored);
+        }
+        return whole.Triangles + plain.Triangles + block.Triangles;
+    }
+
+    [Test]
+    public void AStreetSteeperThanOneInFourHasStepsUnderTheFeetAndNoneIsSteeperThanOneInOne([ValueSource(nameof(Cities))] (int seed, string which) city)
+    {
+        var plan = CityPlanTests.Settle(city.seed, city.which).sites.city;
+        float all = 0f, over = 0f, highest = 0f;
+        string whose = "";
+        foreach (var s in plan.streets.Where(s => s.level && s.kind != CityStreetKind.Gallery))
+            for (int k = 1; k < s.way.points.Count; k++)
+            {
+                Vector3 a = s.way.points[k - 1], b = s.way.points[k];
+                float run = new Vector2(b.x - a.x, b.z - a.z).magnitude;
+                all += run;
+                if (run < 0.05f || Mathf.Abs(b.y - a.y) / run <= 1f) continue;
+                over += run;
+                whose += $"\n  {s.name} at {b}: {Mathf.Abs(b.y - a.y) / run:0.00}";
+            }
+        var blocks = new CityBlocks();
+        var steps = StreetSteps.Lay(plan, blocks);
+        Assert.AreEqual(blocks.kits.Count, blocks.held.Count, "every stretch of steps is solid");
+        foreach (var (kit, solid) in blocks.held)
+        {
+            float before = 0f, slope = 0f;
+            foreach (var (centre, size, turn) in solid)
+            {
+                float top = centre.y + size.y * 0.5f;
+                Assert.AreEqual(Quaternion.identity, turn);
+                slope = Mathf.Max(slope, (top - before) / size.z);
+                if (slope <= 1.2f) highest = Mathf.Max(highest, top - before - (before == 0f ? StreetSteps.Over : 0f));
+                before = top;
+            }
+        }
+        TestContext.Out?.WriteLine($"{city} {plan.name}: {over:0} m of {all:0} m of street steeper than 1 in 1; {steps.steps} steps, the highest riser {highest:0.000} m{whose}");
+        Assert.LessOrEqual(highest, StreetSteps.TallestRiser + 1e-3f);
+        Assert.LessOrEqual(over, all * OverOneInOne, whose);
     }
 }

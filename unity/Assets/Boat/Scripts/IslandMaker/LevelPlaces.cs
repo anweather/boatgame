@@ -123,7 +123,7 @@ public static class LevelPlaces
             if (o == a || o.shelf == null) continue;
             float room = float.MaxValue;
             foreach (var s in streets)
-                if (Reaches(s, a) && Reaches(s, o)) room = Mathf.Min(room, Mathf.Max(0f, s.Length - 2f * SquareShelf.Least) * Mathf.Min(StreetGrades.StepsFrom, StreetGrades.SteepestOf(s)));
+                if (Reaches(s, a) && Reaches(s, o)) room = Mathf.Min(room, Mathf.Max(0f, s.Length - 2f * SquareShelf.Least) * StreetGrades.StepsClimb);
             if (Off(o, Middle(a)) - Round(a) < SquareShelf.Most && Mathf.Abs(o.top - y) < OneHeight) room = 0f;
             if (room < float.MaxValue) tied.Add((o.top, room < OneHeight ? 0f : room));
         }

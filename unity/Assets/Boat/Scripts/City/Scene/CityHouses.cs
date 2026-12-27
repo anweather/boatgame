@@ -38,6 +38,7 @@ public static class CityHouses
         public Vector3 at;
         public readonly KitMesh whole = new() { leavesApart = true }, plain = new() { plain = true, plainBones = true, leavesWithin = true, leavesApart = true }, block = new() { plain = true, plainBones = true, leavesWithin = true, leavesApart = true }, walkedInto = new() { plainBones = true, leavesApart = true };
         public int kits;
+        public bool works;
     }
 
     public sealed class Tiled
@@ -52,23 +53,25 @@ public static class CityHouses
     public static Tiled TilesOf(CityBlocks blocks, bool grained = false)
     {
         var made = new Tiled();
-        var tiles = new Dictionary<long, HouseTile>();
+        var tiles = new Dictionary<(bool, int, int), HouseTile>();
         var kitsOf = new List<List<(CityBlocks.Laid laid, int afar)>>();
         var asked = new List<CityAfar.Asked>();
         foreach (var k in blocks.kits)
         {
-            long key = ((long)Mathf.FloorToInt(k.corner.x / BonesTile) << 32) ^ (uint)Mathf.FloorToInt(k.corner.z / BonesTile);
+            bool works = EarthworksLaid.Is(k.recipe);
+            float wide = works ? EarthworksLaid.Tile : BonesTile;
+            var key = (works, Mathf.FloorToInt(k.corner.x / wide), Mathf.FloorToInt(k.corner.z / wide));
             if (!tiles.TryGetValue(key, out var t))
             {
-                tiles[key] = t = new HouseTile();
+                tiles[key] = t = new HouseTile { works = works };
                 made.tiles.Add(t);
                 kitsOf.Add(new List<(CityBlocks.Laid, int)>());
             }
-            bool nearOnly = NearOnly(k.recipe);
+            bool nearOnly = works || NearOnly(k.recipe);
             kitsOf[made.tiles.IndexOf(t)].Add((k, nearOnly ? -1 : asked.Count));
             t.at += k.corner;
             t.kits++;
-            if (nearOnly) made.thinned += k.recipe.near.Count;
+            if (nearOnly) made.thinned += works ? 0 : k.recipe.near.Count;
             else asked.Add(new CityAfar.Asked(k.recipe, k.plot != null));
         }
         made.afar = CityAfarKept.Laid(asked, AfarWorn.Folder);
@@ -79,6 +82,11 @@ public static class CityHouses
             {
                 if (k.WalkedInto) t.walkedInto.Add(k.recipe, k.corner, k.turn, k.mirrored);
                 t.whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
+                if (t.works)
+                {
+                    t.plain.Add(k.recipe, k.corner, k.turn, k.mirrored);
+                    t.block.AddBlock(k.recipe, k.corner, k.turn, k.mirrored);
+                }
                 if (afar < 0) continue;
                 made.afar.Plain(afar, t.plain, k.corner, k.turn, k.mirrored);
                 made.afar.Lay(afar, t.block, k.corner, k.turn, k.mirrored);
@@ -113,11 +121,11 @@ public static class CityHouses
 
     public static Renderer[] One(Renderer r) => r == null ? null : new[] { r };
 
-    public static void Lods(Transform tile, Renderer[] whole, Renderer[] plain, Renderer[] block)
+    public static void Lods(Transform tile, Renderer[] whole, Renderer[] plain, Renderer[] block, bool works = false)
     {
         var lod = tile.GetComponent<LODGroup>();
         if (lod == null) lod = tile.gameObject.AddComponent<LODGroup>();
-        KitLevels.Set(lod, new[] { whole, plain, block }, new[] { StandIns.CityWhole, StandIns.CityPlain, StandIns.CityBlockTo });
+        KitLevels.Set(lod, new[] { whole, plain, block }, works ? new[] { EarthworksLaid.WholeTo, EarthworksLaid.PaintedTo, StandIns.CityBlockTo } : new[] { StandIns.CityWhole, StandIns.CityPlain, StandIns.CityBlockTo });
     }
 
     public static Transform Solids(Transform houses) => Child(houses, "Buildings, solid");

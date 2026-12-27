@@ -813,6 +813,7 @@ IslandMaker/CloudPeak/LampRounds.cs
 IslandMaker/CloudPeak/PeakPitches.cs
 IslandMaker/CloudPeak/WayUpAir.cs
 IslandMaker/DinosaurSwitch.cs
+IslandMaker/EarthRuns.cs
 IslandMaker/Earthwork.cs
 IslandMaker/Embankment.cs
 IslandMaker/EveningDoor/DoorFall.cs
@@ -904,7 +905,9 @@ IslandMaker/Stem/StemShaft.cs
 IslandMaker/Stem/StemSwitch.cs
 IslandMaker/StreetBed.cs
 IslandMaker/StreetGrades.cs
+IslandMaker/StreetTurns.cs
 IslandMaker/TrailsToViews.cs
+IslandMaker/TurfBank.cs
 IslandMaker/Way.cs
 Kit/AboardPaint.cs
 Kit/AfarFitted.cs

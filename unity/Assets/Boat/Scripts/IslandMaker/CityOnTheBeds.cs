@@ -72,7 +72,8 @@ public static class CityOnTheBeds
         CityRehoused.FrontsBuiltAgain(w, was);
         if (plan.Rules.Squares) CityStandings.PoorAgain(w);
         foreach (var p in plan.plots)
-            if (!was.Contains(p) && !p.type.floating && OverItsDoor(shape, plan, p) && DoorHeight(shape, plan, p, out float door))
+            if (!was.Contains(p) && !p.type.floating && !p.type.water && OnAShelf(plan, p, out float top)) shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, top, true);
+            else if (!was.Contains(p) && !p.type.floating && OverItsDoor(shape, plan, p) && DoorHeight(shape, plan, p, out float door))
             {
                 shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, door);
                 plan.doorsSetDown++;
@@ -82,6 +83,14 @@ public static class CityOnTheBeds
         foreach (var p in plan.plots)
             if (!p.type.floating) p.floor = Mathf.Max(p.floor, line);
         DoorsRaised(shape, plan, line);
+        EarthRuns.Along(shape, plan);
+        foreach (var p in plan.plots.ToArray())
+            if (!p.type.floating && CityPlotRules.OffItsGround(shape, p))
+            {
+                w.Unplace(p);
+                plan.offTheBeds++;
+                plan.gave.Add($"a {p.type.name} taken off a street's bank");
+            }
     }
 
     static void SetDown(IslandShape shape, CityPlan plan, float line)

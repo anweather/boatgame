@@ -23,7 +23,7 @@ public static class EarthworkWall
         return Mathf.Lerp(along[k], along[k + 1], t - k);
     }
 
-    public static KitRecipe Make(string kit, EarthworkLooks looks, float length, IReadOnlyList<float> drops, float climbs, float ground, bool parapet, EarthworkWear wear, int seed)
+    public static KitRecipe Make(string kit, EarthworkLooks looks, float length, IReadOnlyList<float> drops, float climbs, float ground, bool parapet, EarthworkWear wear, int seed, Vector2 ends = default)
     {
         var r = new KitRecipe(kit, Name, BuildingRole.Street, true, length, WallThick, seed) { Bones = BoneForm.Plain };
         r.Begin(KitPart.Wall, looks.stone);
@@ -40,12 +40,13 @@ public static class EarthworkWall
         }
         float deepest = Under;
         foreach (float d in drops) deepest = Mathf.Max(deepest, d + Under);
-        r.Plain(SolidShape.Box, looks.old, new Vector3(length * 0.5f, Top(length * 0.5f) - deepest * 0.5f, 0.35f - WallLean * deepest * 0.5f), new Vector3(length * Mathf.Sqrt(1f + climbs * climbs), deepest, 0.7f), Quaternion.Euler(Mathf.Atan(WallLean) * Mathf.Rad2Deg, 0f, Mathf.Atan(climbs) * Mathf.Rad2Deg));
-        r.block.Add(new KitSolid(SolidShape.Box, looks.old, -1, new Vector3(length * 0.5f, (lowest + highest) * 0.5f, 0.3f), new Vector3(length, highest - lowest, 0.7f), Quaternion.identity, 0));
+        float left = Mathf.Min(0f, -WallThick * ends.x), right = Mathf.Max(0f, -WallThick * ends.y);
+        Painted(r, looks, length, drops, climbs, ground, parapet, lowest, highest, left, right);
+        r.block.Add(new KitSolid(SolidShape.Box, looks.old, -1, new Vector3(length * 0.5f, (lowest + highest) * 0.5f, 0.3f), new Vector3(length, highest - lowest, 0.7f), Quaternion.identity, 0, 0f, BoneForm.Plain));
         r.Fine();
         for (int c = Mathf.FloorToInt((ground + lowest) / CourseEvery) - 1; CourseFoot(c) - ground < highest; c++)
         {
-            float bottom = CourseFoot(c) - ground, top = CourseFoot(c + 1) - ground, x = Toothed(c), end = length + x;
+            float bottom = CourseFoot(c) - ground, top = CourseFoot(c + 1) - ground, x = Toothed(c) + left, end = length + Toothed(c) + right;
             bool band = looks.band != null && c % BandEvery == 0;
             int salt = (c & 1023) * 211;
             while (x < end - 0.05f)
@@ -64,16 +65,37 @@ public static class EarthworkWall
                 r.Add(SolidShape.Box, look, new Vector3(mid, y, 0.15f - WallLean * (Top(mid) - y) - juts), new Vector3(wide - Joint, tall - Joint, 0.3f), Quaternion.Euler(Mathf.Atan(WallLean) * Mathf.Rad2Deg, (U(seed, salt + 5) - 0.5f) * 40f * slip, (U(seed, salt + 6) - 0.5f) * 60f * slip));
             }
         }
+        if (parapet) Parapet(r, looks, length, climbs, wear, seed, left, right);
+        else Coping(r, looks, length, climbs, 0f, WallThick, 0f, wear, seed, left, right);
         r.FineTo();
-        if (parapet) Parapet(r, looks, length, climbs, wear, seed);
-        else Coping(r, looks, length, climbs, 0f, WallThick, 0f, wear, seed);
+        EarthworkFace.Mitre(r, length, WallThick, ends);
         r.Shut("a wall holding the ground behind it: walked along, not entered");
         return r;
     }
 
-    static void Coping(KitRecipe r, EarthworkLooks looks, float length, float climbs, float z0, float z1, float y, EarthworkWear wear, int seed)
+    static void Painted(KitRecipe r, EarthworkLooks looks, float length, IReadOnlyList<float> drops, float climbs, float ground, bool parapet, float lowest, float highest, float left, float right)
     {
-        float x = -Overlap;
+        float deepest = Under, top = climbs * length * 0.5f, over = parapet ? ParapetHigh : 0f, slant = (length + right - left) * Mathf.Sqrt(1f + climbs * climbs), mid = (length + left + right) * 0.5f, least = float.MaxValue;
+        foreach (float d in drops) (deepest, least) = (Mathf.Max(deepest, d + Under), Mathf.Min(least, d));
+        var leans = Quaternion.Euler(Mathf.Atan(WallLean) * Mathf.Rad2Deg, 0f, Mathf.Atan(climbs) * Mathf.Rad2Deg);
+        var climbing = Quaternion.Euler(0f, 0f, Mathf.Atan(climbs) * Mathf.Rad2Deg);
+        r.Plain(SolidShape.Box, looks.stone, new Vector3(mid, top - deepest * 0.5f, 0.35f - WallLean * deepest * 0.5f), new Vector3(slant, deepest, 0.7f), leans);
+        float thick = parapet ? ParapetThick : WallThick;
+        if (parapet) r.Plain(SolidShape.Box, looks.stone, new Vector3(mid, top + over * 0.5f, thick * 0.5f), new Vector3(slant, over, thick), climbing);
+        r.Plain(SolidShape.Box, looks.coping, new Vector3(mid, top + over + CopingHigh * 0.5f, (thick - CopingOver) * 0.5f), new Vector3(slant, CopingHigh, thick + CopingOver), climbing);
+        if (looks.band == null) return;
+        for (int c = Mathf.CeilToInt((ground + lowest) / CourseEvery / BandEvery) * BandEvery; CourseFoot(c) - ground < highest; c += BandEvery)
+        {
+            float y0 = CourseFoot(c) - ground, y1 = CourseFoot(c + 1) - ground, y = (y0 + y1) * 0.5f;
+            if (y0 < Mathf.Max(0f, climbs * length) - least || y1 > Mathf.Min(0f, climbs * length)) continue;
+            r.Plain(SolidShape.Box, looks.band, new Vector3(mid, y, 0.13f - WallLean * (top - y)), new Vector3(length + right - left, y1 - y0, 0.3f), Quaternion.Euler(Mathf.Atan(WallLean) * Mathf.Rad2Deg, 0f, 0f));
+        }
+    }
+
+    static void Coping(KitRecipe r, EarthworkLooks looks, float length, float climbs, float z0, float z1, float y, EarthworkWear wear, int seed, float left, float right)
+    {
+        length += right;
+        float x = left - Overlap;
         for (int k = 0; x < length; k++)
         {
             float wide = Mathf.Lerp(0.6f, 1.1f, U(seed, 900 + k * 3));
@@ -86,19 +108,17 @@ public static class EarthworkWall
         }
     }
 
-    static void Parapet(KitRecipe r, EarthworkLooks looks, float length, float climbs, EarthworkWear wear, int seed)
+    static void Parapet(KitRecipe r, EarthworkLooks looks, float length, float climbs, EarthworkWear wear, int seed, float left, float right)
     {
         r.Add(SolidShape.Box, looks.old, new Vector3(length * 0.5f, climbs * length * 0.5f + 0.03f, WallThick * 0.5f + 0.1f), new Vector3(length, 0.07f, WallThick - 0.2f), Quaternion.Euler(0f, 0f, Mathf.Atan(climbs) * Mathf.Rad2Deg));
-        r.Plain(SolidShape.Box, looks.stone, new Vector3(length * 0.5f, climbs * length * 0.5f + ParapetHigh * 0.5f, ParapetThick * 0.5f), new Vector3(length, ParapetHigh, ParapetThick - 0.03f), Quaternion.Euler(0f, 0f, Mathf.Atan(climbs) * Mathf.Rad2Deg));
-        r.Fine();
         for (int c = 0; c < 2; c++)
         {
-            float x = -Overlap;
-            for (int k = 0; x < length; k++)
+            float x = left - Overlap, end = length + right;
+            for (int k = 0; x < end; k++)
             {
                 int salt = 1200 + c * 300 + k * 4;
                 float wide = Mathf.Lerp(0.45f, 0.9f, U(seed, salt));
-                if (length + Overlap - x - wide < 0.3f) wide = length + Overlap - x;
+                if (end + Overlap - x - wide < 0.3f) wide = end + Overlap - x;
                 float mid = x + wide * 0.5f, tall = ParapetHigh * 0.5f;
                 x += wide;
                 if (wear.Forsaken && c == 1 && U(seed, salt + 1) < 0.35f) continue;
@@ -106,7 +126,6 @@ public static class EarthworkWall
                 r.Add(SolidShape.Box, look, new Vector3(mid, climbs * mid + tall * (c + 0.5f), ParapetThick * 0.5f + (U(seed, salt + 2) - 0.5f) * 0.02f), new Vector3(wide - Joint, tall - Joint, ParapetThick), Quaternion.Euler(0f, 0f, Mathf.Atan(climbs) * Mathf.Rad2Deg));
             }
         }
-        r.FineTo();
-        Coping(r, looks, length, climbs, -0.03f, ParapetThick + 0.05f, ParapetHigh, wear, seed + 1);
+        Coping(r, looks, length, climbs, -0.03f, ParapetThick + 0.05f, ParapetHigh, wear, seed + 1, left, right);
     }
 }

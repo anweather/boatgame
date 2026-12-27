@@ -356,6 +356,8 @@ IslandMaker/Spires/SpireSwitch.cs
 IslandMaker/SquareStairs.cs
 IslandMaker/StairBed.cs
 IslandMaker/StreetBedLaying.cs
+IslandMaker/StreetBedRuns.cs
+IslandMaker/StreetBedShaped.cs
 IslandMaker/StreetBeds.cs
 IslandMaker/TerraceAlong.cs
 IslandMaker/TerraceStairFit.cs

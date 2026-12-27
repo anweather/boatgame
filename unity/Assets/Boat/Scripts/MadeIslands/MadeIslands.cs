@@ -320,12 +320,12 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar
                 bool inside = x >= 0 && y >= 0 && x < Tile && y < Tile;
                 if (!inside)
                 {
-                    heights[(y + 1) * Wide + x + 1] = shape.beds.Drawn(p, shape.banks.Drawn(p, shape.Height(p), cell), cell, shape.banks.ByAWall(p, cell));
+                    heights[(y + 1) * Wide + x + 1] = Node(p, shape.Height(p));
                     continue;
                 }
                 int k = y * Tile + x;
                 float h = shape.Height(p, out float inland, out lakes[y * Tile + x]);
-                h = shape.beds.Drawn(p, shape.banks.Drawn(p, h, cell), cell, shape.banks.ByAWall(p, cell));
+                h = Node(p, h);
                 heights[(y + 1) * Wide + x + 1] = h;
                 made.heights[k] = h;
                 made.inlands[k] = inland;
