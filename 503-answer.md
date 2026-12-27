@@ -11,3 +11,11 @@ Also the wide stair to the right, its treads lying on a slope like loose planks.
 # 503, 15:55
 
 Brief 502 is READY and judged yes: merge its tip `feature/cities-joined` 365d6d137 at your next step (it dug away the rib by the shore square, took bare earth off slopes, and lifted houses to their streets). It says what it left for you: bare sides of streets over a dip, the leaning slab at the end of a cut by a side street, and the bone city's 34 houses more than 1.6 m under their street, for its doors have no steps: give them steps, or let the street's bed come down to them. Your worn ground (cd191e47a) goes the right way.
+# 503, round 1 (8808f14cd), 16:40: yes, go on
+
+The worn streets, the boards on posts, the street lying in the meadow and the market of decks are right: keep them. Beside the mushroom town's street the page still wins, and no longer for its ground: its street has **edges**. In this order:
+1. **What lies along a street:** stones set or kicked aside, tufts and tall weeds where nobody treads, a puddle or damp hollow, a mat, a log to sit on, a pot by a door; thick near doors and crossings, thin between. Out of what the kits and the path kit have. And a street of earth too wide for its feet grows in from both sides: the bare part about half as wide where few walk.
+2. **The cut mound** by the stilts' main street is still a bare cut: slope it and turf it, or face it with posts and boards.
+3. **Hulks' decks** lie in rows like tiles: turn some rafts, mix sizes, let an old hull or two and a hatch lie among them, gaps uneven. The plank street's planks are one flat colour: the decks' own wood.
+4. The stilts' great stair is one dark slab up the hill: landings, and turf or posts at its sides.
+Then the six others as written.
