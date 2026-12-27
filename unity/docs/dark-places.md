@@ -15,7 +15,7 @@ How the game gets dark indoors, how lamps that stand still light a hall, what a 
 |---|---|---|
 | How much sky | `World/LaidLight`, `RayTree` | one number a place, 0 to 1, from the triangles of the rock, the house or the hull, straight and after two bounces; worked out once on a worker, never by a ray while the game draws. Doors, windows and holes are named (`LaidHole`) and reckoned exactly |
 | Lamps that stand still | the same | each with the shadows of rock and house, two bounces, in its group (1 to 127) |
-| On a corner | `World/LaidCorner` | 16 bytes in TEXCOORD4 to 7: two lots of lamplight, each with its group, the sky's share, the way the light comes, and what the beam throws back at four moments. For rock and a town's houses |
+| On a corner | `World/LaidCorner` | 16 bytes in TEXCOORD4 to 7: two lots of lamplight, each with its group, the sky's share, the way the light comes, and what the beam throws back at four moments. For rock and a town's houses. A mesh without them is lit from the box; on Windows such a mesh is given its first texture coordinates in their stead, not zeros (the green people, 2026-12-26), told apart by the fourth number of the way: a group is never over 127 |
 | For what moves | `World/DarkBox` | a box of cells, 12 bytes a cell: people, things, hands, and today's small places whole |
 | In the shaders | `Air/Shaders/DarkPlaces.hlsl` | by the sky's share the sky's light, the sun and the haze go down to nothing |
 | The eye | `World/EyeOpens`, `ToneCurve.shader` | opens over some 9 s, up to 8 times; closes in 1 s, so one is dazzled stepping out. Out of doors it is always 1, by day and by night. A place may hold it back and sink its darks (`DarkPlace.opensTo`, `lampsWeigh`, `blackness`; the city in the cave does) |
