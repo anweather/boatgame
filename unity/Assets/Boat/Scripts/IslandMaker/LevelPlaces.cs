@@ -4,7 +4,7 @@ using UnityEngine;
 // A city's open places lying level (#1769, brief 489: the chalk city's flags climbed a mound in its market): the market, every square, well and yard where streets meet and every small square at a crossing (All, the greater first) has one height, its top, for every kind of city but one afloat. Found chooses it for the market and the squares: of the heights of the streets that reach it, the middle of its ground and the ground's own most level height, the one that asks least of the ground and of those streets, dearer past DeepWork; one that holds the quay no more than QuayOver over its deck, for a boat to be landed at. A place that overlaps one before it takes that one's height; a small square does where that is within StreetBedLaying.MeetMost of its own, else that of the greatest street through it (Joined). A market of a city that paves only its hall's floor (no Squares in its plan rules), laid on ground that spans over FloorSpan, is levelled over the most level disc of FloorRadius in it alone (Floored: floorAt, floor). The streets come to a place's height: level to HoldPast beyond its edge, so the ground's grid can carry it, then ramped back to their own (StreetBedLaying.Meet). StreetBeds cuts and fills the ground.
 public static class LevelPlaces
 {
-    public const float HoldPast = 6f, JointHoldPast = 1f, DeepWork = 6f, SampleEvery = 2f, PointEvery = 2f, FloorSpan = 12f, FloorRadius = 18f, FloorStep = 3f, FloorOff = 0.05f, QuayOver = 0.5f;
+    public const float HoldPast = 6f, JointHoldPast = 1f, ShelfHoldPast = 1f, RoundItCounts = 6f, StreetsCount = 0.35f, DeepWork = 6f, SampleEvery = 2f, PointEvery = 2f, FloorSpan = 12f, FloorRadius = 18f, FloorStep = 3f, FloorOff = 0.05f, QuayOver = 0.5f;
 
     public static bool Is(CityArea a) => a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a));
 
@@ -12,7 +12,11 @@ public static class LevelPlaces
 
     public static bool Set(CityArea a) => Is(a) && !float.IsNegativeInfinity(a.top);
 
-    public static float Past(CityArea a) => Small(a) ? JointHoldPast : HoldPast;
+    public static float Past(CityArea a) => a.shelf != null ? ShelfHoldPast : Small(a) ? JointHoldPast : HoldPast;
+
+    public static float Off(CityArea a, Vector2 p) => a.shelf != null ? a.shelf.Off(p) : (p - Middle(a)).magnitude - Round(a);
+
+    static float Widest(CityArea a) => a.shelf != null ? a.shelf.widest : Round(a);
 
     public static List<CityArea> All(CityPlan plan)
     {
@@ -28,7 +32,7 @@ public static class LevelPlaces
     {
         if (plan.theme.afloat) return;
         foreach (var a in plan.areas)
-            if (Is(a)) (a.top, a.whole, a.floor) = (float.NegativeInfinity, false, 0f);
+            if (Is(a)) (a.top, a.whole, a.floor, a.shelf) = (float.NegativeInfinity, false, 0f, null);
     }
 
     public static Vector2 Middle(CityArea a) => a.floor > 0f ? a.floorAt : a.at;
@@ -49,7 +53,7 @@ public static class LevelPlaces
         top = own;
         CityArea greatest = null;
         foreach (var o in plan.areas)
-            if (o != a && Set(o) && (Middle(o) - a.at).magnitude < Round(o) + a.radius && Mathf.Abs(o.top - own) <= within && (greatest == null || Small(greatest) && !Small(o) || Small(greatest) == Small(o) && Round(o) > Round(greatest))) greatest = o;
+            if (o != a && Set(o) && Off(o, a.at) < (o.shelf != null && Small(a) ? ShelfHoldPast : a.radius) && Mathf.Abs(o.top - own) <= (o.shelf != null ? float.MaxValue : within) && (greatest == null || Small(greatest) && !Small(o) || Small(greatest) == Small(o) && Round(o) > Round(greatest))) greatest = o;
         if (greatest != null) top = greatest.top;
         return greatest != null;
     }
@@ -92,9 +96,10 @@ public static class LevelPlaces
         var middle = Middle(a);
         float round = Round(a);
         var ground = new List<float>();
-        for (float z = -round; z <= round + 1e-3f; z += SampleEvery)
-            for (float x = -round; x <= round + 1e-3f; x += SampleEvery)
-                if (x * x + z * z <= round * round) ground.Add(Mathf.Max(line, height(middle + new Vector2(x, z))));
+        float about = round + RoundItCounts;
+        for (float z = -about; z <= about + 1e-3f; z += SampleEvery)
+            for (float x = -about; x <= about + 1e-3f; x += SampleEvery)
+                if (x * x + z * z <= about * about) ground.Add(Mathf.Max(line, height(middle + new Vector2(x, z))));
         ground.Sort();
         var met = new List<float>();
         foreach (var s in streets)
@@ -103,10 +108,27 @@ public static class LevelPlaces
         float best = line, least = float.MaxValue;
         foreach (float y in tops)
         {
-            float cost = Mean(ground, y) + Mean(met, y) + Mathf.Max(0f, Mathf.Max(ground[ground.Count - 1] - y, y - ground[0]) - DeepWork);
+            float cost = Mean(ground, y) + StreetsCount * Mean(met, y) + Mathf.Max(0f, Mathf.Max(ground[ground.Count - 1] - y, y - ground[0]) - DeepWork);
             if (cost < least - 1e-4f) (best, least) = (Mathf.Max(y, line), cost);
         }
-        return HoldsTheQuay(plan, a) ? Mathf.Max(line, Mathf.Min(best, CityPlans.Freeboard + QuayOver)) : best;
+        if (HoldsTheQuay(plan, a)) return Mathf.Max(line, Mathf.Min(best, CityPlans.Freeboard + QuayOver));
+        return Mathf.Max(line, WithinItsStreets(plan, a, streets, best));
+    }
+
+    static float WithinItsStreets(CityPlan plan, CityArea a, List<CityStreet> streets, float y)
+    {
+        var tied = new List<(float top, float room)>();
+        foreach (var o in plan.areas)
+        {
+            if (o == a || o.shelf == null) continue;
+            float room = float.MaxValue;
+            foreach (var s in streets)
+                if (Reaches(s, a) && Reaches(s, o)) room = Mathf.Min(room, Mathf.Max(0f, s.Length - 2f * SquareShelf.Least) * Mathf.Min(StreetGrades.StepsFrom, StreetGrades.SteepestOf(s)));
+            if (room < float.MaxValue) tied.Add((o.top, room));
+        }
+        tied.Sort((p, q) => q.room.CompareTo(p.room));
+        foreach (var (top, room) in tied) y = Mathf.Clamp(y, top - room, top + room);
+        return y;
     }
 
     static bool HoldsTheQuay(CityPlan plan, CityArea a) => (plan.quay - Middle(a)).magnitude <= Round(a) + StreetBedLaying.MeetWithin;
@@ -146,7 +168,7 @@ public static class LevelPlaces
         foreach (var a in plan.areas)
         {
             if (!Is(a) || !Reaches(s, a)) continue;
-            float reach = Round(a) + Past(a) + PointEvery;
+            float reach = Widest(a) + Past(a) + PointEvery;
             for (int k = pts.Count - 1; k >= 1; k--)
             {
                 Vector2 p = new(pts[k - 1].x, pts[k - 1].z), q = new(pts[k].x, pts[k].z);
@@ -164,7 +186,12 @@ public static class LevelPlaces
         foreach (var a in plan.areas)
         {
             if (!Set(a)) continue;
-            float d = (p - Middle(a)).magnitude - Round(a);
+            float d = Off(a, p);
+            if (a.shelf != null && d <= 0f)
+            {
+                top = a.top;
+                return true;
+            }
             if (d > Past(a) || d >= best || !Reaches(s, a)) continue;
             best = d;
             top = a.top;

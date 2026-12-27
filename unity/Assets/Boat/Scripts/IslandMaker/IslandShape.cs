@@ -354,7 +354,9 @@ public sealed class IslandShape
         return mark == null || lake ? h : mark.Apply(p, h);
     }
 
-    float WorkedHeight(Vector2 p, out float inland, out bool lake)
+    public float Hill(Vector2 p) => WorkedHeight(p, out _, out _, false);
+
+    float WorkedHeight(Vector2 p, out float inland, out bool lake, bool bedded = true)
     {
         float h = Natural(p, out inland, out lake);
         if (works.Count == 0 && ways.Count == 0 && rivers.Count == 0 && banks.Count == 0 && beds.Count == 0) return h;
@@ -368,7 +370,7 @@ public sealed class IslandShape
         foreach (var r in rivers) h = r.Apply(p, h);
         h = banks.Apply(p, h);
         foreach (var w in ways) h = w.Apply(p, h);
-        h = beds.Apply(p, h);
+        if (bedded) h = beds.Apply(p, h);
         if (water != null) h = water.Banked(p, own, h);
         if (h >= LandFloor) lake = false;
         return h;

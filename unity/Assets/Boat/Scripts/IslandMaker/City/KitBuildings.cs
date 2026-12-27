@@ -72,6 +72,7 @@ public sealed class KitCity : IKit
     public KitType[] furniture;
     public BuildingRole[] must = System.Array.Empty<BuildingRole>();
     public PavingSubstance paving;
+    public EarthworkLooks earthwork = EarthworkLooks.Plain;
     public Dictionary<string, string> streetPieces = new();
     public Dictionary<string, Vector3> flames = new();
     public KitPlaceThing[] placeThings = System.Array.Empty<KitPlaceThing>();

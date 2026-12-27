@@ -9,6 +9,7 @@ public sealed class CityArea
     public float width, depth, radius, floor, top = float.NegativeInfinity;
     public int plots;
     public bool whole;
+    public SquareShelf shelf;
     public string quarter, name, use;
     public readonly List<CityThing> things = new();
 }

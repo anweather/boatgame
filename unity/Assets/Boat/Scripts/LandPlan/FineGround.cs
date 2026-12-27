@@ -6,9 +6,11 @@ public readonly struct FineArea
 {
     public readonly Vector2 centre;
     public readonly float wide, deep, turn;
+    public readonly bool grassy;
 
-    public FineArea(Vector2 centre, float wide, float deep, float turn)
+    public FineArea(Vector2 centre, float wide, float deep, float turn, bool grassy = false)
     {
+        this.grassy = grassy;
         this.centre = centre;
         this.wide = wide;
         this.deep = deep;
@@ -42,6 +44,7 @@ public sealed class FineGround
     readonly Dictionary<long, int> index = new();
     int side;
     float s;
+    bool turfed;
 
     FineGround(int n, float step, float half)
     {
@@ -62,17 +65,16 @@ public sealed class FineGround
         var g = new FineGround(n, step, half);
         if (areas == null || areas.Count == 0) return g;
         float corner = step * 0.70711f;
-        for (int j = 0; j < n - 1; j++)
-            for (int i = 0; i < n - 1; i++)
-            {
-                var mid = centre + new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step);
-                foreach (var a in areas)
-                    if (a.Outside(mid) - corner <= Margin)
-                    {
-                        g.cells.Add(j * n + i);
-                        break;
-                    }
-            }
+        foreach (var a in areas)
+        {
+            float margin = a.grassy ? 0f : Margin, inside = a.grassy ? 0f : corner, round = new Vector2(a.wide, a.deep).magnitude * 0.5f + margin + corner;
+            var low = a.centre - centre + new Vector2(half - round, half - round);
+            for (int j = Mathf.Max(0, Mathf.FloorToInt(low.y / step) - 1); j < n - 1 && j <= (low.y + 2f * round) / step + 1f; j++)
+                for (int i = Mathf.Max(0, Mathf.FloorToInt(low.x / step) - 1); i < n - 1 && i <= (low.x + 2f * round) / step + 1f; i++)
+                    if (!g.cells.Contains(j * n + i) && a.Outside(centre + new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step)) - inside <= margin) g.cells.Add(j * n + i);
+        }
+        g.turfed = true;
+        foreach (var a in areas) g.turfed &= a.grassy;
         g.Make(heights, coarse, centre, truth);
         g.Grassless(areas, centre);
         return g;
@@ -143,7 +145,7 @@ public sealed class FineGround
         for (int m = 0; m < normals.Length; m++)
         {
             var own = normals[m].normalized;
-            earth[m] = worked[m] * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((EarthFrom - own.y) / (EarthFrom - EarthAll)));
+            earth[m] = turfed ? 0f : worked[m] * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((EarthFrom - own.y) / (EarthFrom - EarthAll)));
             normals[m] = Vector3.Lerp(cn[m], own, worked[m]).normalized;
             colors[m].b = Mathf.Max(colors[m].b, earth[m]);
         }
@@ -152,11 +154,14 @@ public sealed class FineGround
     void Grassless(IReadOnlyList<FineArea> areas, Vector2 centre)
     {
         grassless = new float[verts.Length];
+        var floors = new List<FineArea>();
+        foreach (var a in areas)
+            if (!a.grassy) floors.Add(a);
         for (int m = 0; m < verts.Length; m++)
         {
             float on = 0f;
             var world = centre + new Vector2(verts[m].x, verts[m].z);
-            foreach (var a in areas) on = Mathf.Max(on, Mathf.Clamp01(-a.Outside(world) / Step));
+            foreach (var a in floors) on = Mathf.Max(on, Mathf.Clamp01(-a.Outside(world) / Step));
             grassless[m] = Mathf.Max(earth[m] * (1f - LipGrass * Lip(m)), on);
         }
     }

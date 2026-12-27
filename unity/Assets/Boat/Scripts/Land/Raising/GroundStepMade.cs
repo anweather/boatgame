@@ -18,7 +18,7 @@ public sealed partial class GroundStep : RaisingStep
         public FineGround skin;
         public UnderfootCells cells, skinCells;
         public GroundPoints points { get; set; }
-        internal Vector4[] skinLooks, skinOvers;
+        public Vector4[] skinLooks, skinOvers;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -95,7 +95,7 @@ public sealed partial class GroundStep : RaisingStep
         island.normals = new Vector3[n * n];
         island.colors = new Color[n * n];
         var made = plan.made;
-        System.Func<IslandPlan, List<FineArea>> areasOf = plan.laid is IWorkedLand worked ? p => worked.Fine(p.centre) : IslandPlan.FineAreasOf;
+        System.Func<IslandPlan, List<FineArea>> areasOf = WorkedOf(plan) is { } worked ? p => worked.Fine(p.centre) : IslandPlan.FineAreasOf;
         var laying = areasOf == null ? null : LowWork.Run(() => areasOf(plan));
         BrokenCliffsStep.Ahead(island);
         island.looks = made != null ? new Vector4[n * n] : null;
@@ -147,6 +147,8 @@ public sealed partial class GroundStep : RaisingStep
         Far(island, g, new GroundPoints(island, null), brokenHole);
     }
 
+    static IWorkedLand WorkedOf(IslandPlan plan) => plan.laid as IWorkedLand ?? plan.made as IWorkedLand;
+
     public static bool Big(IslandPlan plan) => plan.planted is { bySquares: true };
 
     static void MakeBig(RaisedIsland island)
@@ -155,7 +157,7 @@ public sealed partial class GroundStep : RaisingStep
         int n = island.n;
         float step = island.step;
         island.colorBytes = new Color32[n * n];
-        var laying = plan.laid is IWorkedLand worked ? worked.Fine(plan.centre) : IslandPlan.FineAreasOf?.Invoke(plan);
+        var laying = WorkedOf(plan) is { } worked ? worked.Fine(plan.centre) : IslandPlan.FineAreasOf?.Invoke(plan);
         BrokenCliffsStep.Ahead(island);
         GridRows.Each(n, j =>
         {

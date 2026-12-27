@@ -4,7 +4,7 @@ using UnityEngine;
 // A city's streets set into the island's ground (C85, the user at the bone city: "the road should run on flat ground when they're running horizontally"): each street on land has a bed, the plan's ground (IslandShape.Height) cut down level across its width at its line's height and Shoulder beside it, never heaped (a heap's edge read as a cliff to the plots beside it), with a bank up into the hill on its high side at Bank (0.6 m a metre, so two banks meeting at a corner stay under the 0.9 that IslandShape.LandAt calls a cliff) until it meets the island's own ground, but not within PlotRoom of a plot's building or a wall's tower or turret (Keep: a bank cut up beside a steep street read as a cliff under the houses there), where the hill stands at the street's edge; on its low side the ground is left as it lies (heaped banks reached over plots and cliff tops) and only the drawn grid (Drawn) is raised to the street, play drawing its side down to the ground, the low wall; a street up a hill climbs with its line and stays level side to side. Before the beds are laid each street's climb is smoothed along it (Smooth, SmoothPasses of a quarter, a half and a quarter; its ends, its stretches on the waterfront's fills, Kept, and the island's own ways as they are), so a step where its grade could not be kept in the ground before is a steeper stretch and not a stair the ground's grid cannot follow, then each is brought to the height of the streets laid before it wherever it meets or crosses one (Meet: a point of its line within MeetWithin of another's edge and no more than MeetMost above or below it), ramped back along it at half its grade, the island's own ways and the streets on the waterfront's fills as they are, then by rank and length, so the beds of two streets that meet agree; after it none is left under the sea's line where it or the ground at its middle or either edge stood at it or over it (a lane on a neighbour's quay fill), and a stretch left steeper than its grade is counted with its steps (Dry). Where beds of two heights overlap the lower wins, so no ground stands above a street. StreetBeds holds an island's beds over a grid of Cell, applied last in IslandShape.Height; the ground's drawn grid carries them (Drawn): a grid point any of whose six triangles of the ground mesh reaches under a street (FromAround: the street's line within its half width of the hexagon they make) takes that street's height there, carried on along each piece of its line that reaches it (at most CarriedSlope a metre, and up only CarriedPast beyond the piece's end, down as far as its triangles reach: C107, Nerarin Lane's low end, where a point 2.5 m past it held 2 m down tipped its triangle 2.2 mm over the street), less DrawnUnder (the lowest, under several; never more than LineUnder under the sea's line where the ground stood at it), so no triangle under a street stands above it (a point in the sea too, under a street at the shore, but beside a walled quay, whose wall stands at the water: Banks.ByAWall) and the triangles under it lie level at its height and not on its bank. Play lays a street with a bed (CityStreet.level) level across at its line's height (CityPaving.Street). A street whose waterfront stretch drops off a terrace to the quay steeper than StairSteepest, with no more than PastTheFoot past the drop, ends at the terrace's edge with a terrace stair down (AtTheTerraceEdge, C88; not one that ends on a square's edge, which it reaches by its own steps, C114), and a plot a bed's cut leaves on a cliff is set down to its street on a plot bed of its own (SetDown, C89), the island's own way whose city street a square cut in pieces held raised with its pieces until Undo puts it back (Hold, C115), cut level under its building and PlotRoom round it and banked beyond as a street's bed; where the plan rules give a door step (C114, chalk's), a home whose ground stands more than it over the street at its door is set down so too. A city's open places (LevelPlaces) lie level at their tops (Level, LevelGround): over a place's disc the ground is cut and filled to it, over the sea too where it says so, and beyond its edge banked up or down to the hill at Bank, steeper past SteepFrom; the bank undercuts no street that runs over it, and by the quay the place slopes to the shore as it lay (OpenToTheQuay), so a boat still lands there. The drawn grid carries a place's height to every point whose triangles reach it, but for a lower street's outside it.
 public sealed class StreetBeds
 {
-    public const float Cell = 16f, Shoulder = 0.5f, Bank = 0.6f, Deepest = 8f, PlotRoom = 2.5f, KeptFade = 6f;
+    public const float Cell = 16f, Shoulder = 0.5f, Bank = 0.6f, CutBank = 1f / SquareShelf.Lean, ShelfReaches = 16f, Deepest = 8f, PlotRoom = 2.5f, KeptFade = 6f;
     public const float CarriedSlope = 1f, CarriedPast = 4f, DrawnUnder = 0.05f, LineUnder = 0.09f;
     public const float Reach = Shoulder + Deepest / Bank + 2f;
     readonly List<StreetBed> all = new();
@@ -101,11 +101,11 @@ public sealed class StreetBeds
 
     public int PlotBeds { get; private set; }
 
-    public void Level(Vector2 at, float radius, float y, bool fillsTheSea, bool small = false)
+    public void Level(Vector2 at, float radius, float y, bool fillsTheSea, bool small = false, SquareShelf shelf = null)
     {
-        var l = new LevelGround { at = at, radius = radius, y = y, fillsTheSea = fillsTheSea, small = small };
+        var l = new LevelGround { at = at, radius = radius, y = y, fillsTheSea = fillsTheSea, small = small, shelf = shelf };
         levels.Add(l);
-        float r = radius + LevelGround.BankReach;
+        float r = shelf != null ? shelf.widest + SquareShelf.Beyond : radius + LevelGround.BankReach;
         for (int j = Mathf.FloorToInt((at.y - r) / Cell); j <= Mathf.FloorToInt((at.y + r) / Cell); j++)
             for (int i = Mathf.FloorToInt((at.x - r) / Cell); i <= Mathf.FloorToInt((at.x + r) / Cell); i++)
             {
@@ -125,7 +125,7 @@ public sealed class StreetBeds
             {
                 float off = l.Off(p);
                 if (off <= 0f) return l;
-                if (off <= Shoulder && !l.small && by == null) by = l;
+                if (off <= Shoulder && !l.small && l.shelf == null && by == null) by = l;
             }
         return by;
     }
@@ -134,7 +134,7 @@ public sealed class StreetBeds
 
     public void KeepOff(Vector2 at, float round) => keptOff.Add((at, round));
 
-    bool Fills(LevelGround l, Vector2 p) => l.fillsTheSea && OffWhatIsKept(p) >= 1f;
+    bool Fills(LevelGround l, Vector2 p) => l.fillsTheSea && (p - l.at).magnitude <= l.radius && OffWhatIsKept(p) >= 1f;
 
     Vector2 quay;
     float quayRound = -1f;
@@ -152,6 +152,22 @@ public sealed class StreetBeds
         float share = 1f;
         foreach (var (at, round) in keptOff) share = Mathf.Min(share, Mathf.Clamp01(((p - at).magnitude - round) / KeptFade));
         return share;
+    }
+
+    public bool Works(Vector2 low, float across, out bool shelf)
+    {
+        shelf = false;
+        var mid = low + new Vector2(across, across) * 0.5f;
+        if (levelCells.TryGetValue(Key(mid), out var about))
+            foreach (var l in about)
+                if (l.shelf != null && l.shelf.Off(mid) is > -8f and <= 26f) return shelf = true;
+        if (!cells.TryGetValue(Key(mid), out var list)) return false;
+        foreach (var (bed, k) in list)
+        {
+            bed.Nearest(k, mid, out float off, out _);
+            if (Mathf.Abs(off) <= across) return true;
+        }
+        return false;
     }
 
     public bool NearALevel(Vector2 p, float within)
@@ -245,7 +261,7 @@ public sealed class StreetBeds
         LevelGround by = null;
         if (about != null)
             foreach (var l in about)
-                if ((h > 0f || Fills(l, p)) && l.Off(p) < grid * 1.5f && FromAround(p, grid, l.at, l.at) <= l.radius && (by == null || l.Off(p) < by.Off(p))) by = l;
+                if (l.shelf == null && (h > 0f || Fills(l, p)) && l.Off(p) < grid * 1.5f && FromAround(p, grid, l.at, l.at) <= l.radius && (by == null || l.Off(p) < by.Off(p))) by = l;
         if (!cells.TryGetValue(Key(p), out var list)) return by != null ? by.y - DrawnUnder : h <= 0f ? h : Shaped(p, h);
         float top = float.MaxValue;
         foreach (var (b, k) in list)
@@ -323,18 +339,16 @@ public sealed class StreetBeds
         if (h <= 0f) return h;
         float natural = h;
         if (level != null) natural = h = level.y;
-        else if (about != null)
-        {
-            foreach (var l in about) h = l.Banked(l.Off(p), h);
-            if (h != natural) h = Mathf.Lerp(natural, h, OffWhatIsKept(p));
-        }
+        else if (about != null && LevelGround.Round(about, p, h) is var round && round != h) h = Mathf.Lerp(natural, round, OffWhatIsKept(p));
+        bool worked = about != null && LevelGround.ByAShelf(about, p);
+        float side = worked ? CutBank : Bank, drop = worked ? CutBank : 1f;
         bool streets = cells.TryGetValue(Key(p), out var list), plots = plotBeds.TryGetValue(Key(p), out var under);
         if (!streets && !plots) return h;
         if (streets && h < natural)
             foreach (var (bed, k) in list)
             {
                 bed.Nearest(k, p, out float off, out float y);
-                h = Mathf.Max(h, Mathf.Min(natural, y - Mathf.Max(0f, off - Shoulder)));
+                h = Mathf.Max(h, Mathf.Min(natural, y - Mathf.Max(0f, off - Shoulder) * drop));
             }
         bool plot = kept.Count > 0 && Kept(p);
         float hi = float.MaxValue, on = float.MaxValue, nearest = float.MaxValue, height = 0f;
@@ -350,8 +364,8 @@ public sealed class StreetBeds
                 }
                 bed.Nearest(k, p, out float off, out float y);
                 if (off < nearest) { nearest = off; height = y; }
-                float bank = Mathf.Max(0f, off - Shoulder) * Bank;
-                if (bank > Deepest) continue;
+                if (off - Shoulder > Deepest / Bank) continue;
+                float bank = Mathf.Max(0f, off - Shoulder) * side;
                 if (!plot) hi = Mathf.Min(hi, y + bank);
             }
         if (nearest <= Shoulder) on = Mathf.Min(on, height);

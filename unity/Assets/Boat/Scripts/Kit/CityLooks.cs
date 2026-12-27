@@ -413,6 +413,9 @@ public static class CityLooks
     {
         L("chalk", "flint", "downs", St, "flint nodules", "Stone", Flint).Grained(GrainPaint.Flint),
         L("chalk", "chalk", "downs", St, "chalk", "Stone", Chalk).Grained(GrainPaint.Chalk),
+        L("chalk", "oldchalk", "downs", Md, "weathered chalk", "Stone", Chalk, T(0.8, 0.79, 0.72)).Grained(GrainPaint.Chalk),
+        L("chalk", "greychalk", "downs", Md, "old chalk under lichen", "Stone", Chalk, T(0.66, 0.665, 0.58)).Grained(GrainPaint.Chalk),
+        L("chalk", "chalkcut", "downs", Md, "a pick's mark in chalk", "Stone", Chalk, T(0.52, 0.5, 0.45)),
         L("chalk", "sarsen", "downs", St, "sarsen stones", "Stone", Sarsen).Grained(GrainPaint.Stone),
         L("chalk", "oak", "downs", Pl, "oak", "FreshPlank", Oak).Grained(GrainPaint.Timber),
         L("chalk", "ash", "downs", Pl, "ash", "Pole", Ash, T(0.9090909, 0.9545454, 1)).Grained(GrainPaint.Timber),

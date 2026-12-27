@@ -48,7 +48,10 @@ public static class CapKit
             KitType.Piece(FurnitureKind.Sign, "sign", 0.7f, 0.5f, CapFurniture.SignPiece, "a little cap on its stalk with a round glow-lettered board ringing the stalk, a loaf hung under the cap's edge"),
             KitType.Piece("", "spore sieve", 1.2f, 1f, CapFurniture.SporeSieve, "a dyed cloth stretched on a shelf-fungus frame on four legs over a tuff basin: a cap's gills are shaken over it and the spores sift through for flour",
                 "in the bakehouse and under the great cap's gills in the market", "hold a cut gill over it in both hands and shake; scoop the flour from the basin with a hand"),
-        }));
+        })
+    {
+        earthwork = new("cap.tuff", CityLooks.CliffWorn, CityLooks.Mossed, null, CityLooks.CliffBare, "cap.tuff", CityLooks.CliffDeep, "cap.tuff", CityLooks.CliffWorn, CityLooks.CliffBare, CityLooks.CliffDeep, "cap.lilac", "cap.glowmoss"),
+    });
 
     internal static KitRecipe Piece(string name) => KitBuildings.Furniture(Id, name);
 

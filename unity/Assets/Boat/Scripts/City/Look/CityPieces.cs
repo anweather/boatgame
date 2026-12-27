@@ -31,6 +31,7 @@ public sealed class CityPieces
         {
             var fwd = k.turn * Vector3.forward;
             var front = new Vector2(-fwd.x, -fwd.z);
+            if (k.recipe.type is EarthworkWall.Name or EarthworkFace.Name) taken.Put((KitOnGround.Placed(k.recipe, k.corner, front, false, k.recipe.frontage * 0.5f, k.recipe.depth * 0.5f), front, k.recipe.frontage, k.recipe.depth));
             foreach (var d in k.recipe.doors)
             {
                 var door = KitOnGround.Placed(k.recipe, k.corner, front, k.mirrored, d.at.x, d.at.z);

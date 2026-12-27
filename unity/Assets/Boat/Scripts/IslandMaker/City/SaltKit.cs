@@ -45,5 +45,8 @@ public static class SaltKit
                 "in the market square and the salting house's court", "read the hour on the gypsum by the crust's line; at dawn lift the full lowest pan with both hands and pour it into the top one"),
             KitType.Piece("", "salt-cone rack", 1.8f, 0.6f, SaltCityPieces.ConeRack, "a palm lattice of three shelves of moulded salt cones drying in the wind",
                 "on the salt store's terraces and along the dikes by the boiler", "take a cone in a hand to buy or carry; set a wet one on a shelf to dry"),
-        }));
+        })
+    {
+        earthwork = new("salt.saltblock", "salt.oldblock", CityLooks.CliffWorn, "salt.roseblock", "salt.oldblock", "salt.saltblock", CityLooks.CliffBare, "salt.oldblock", "salt.saltblock", CityLooks.CliffStreak, CityLooks.CliffBare, "salt.roseblock", "salt.saltsand"),
+    });
 }

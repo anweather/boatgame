@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D33; the great sites and the five cities, D29), makes each island the first time it is asked for (from as far as it can be seen its own shape on FarPoints points a side, for the far view alone, #1672: IslandPlan.own; then shaped, its sites planned and its ground worked, D28 to D30, D34; a great city's island shaped and its city planned with its coarse shape, within MakeWithin, and the two kept until it is let go, so its skyline is drawn from far off, F46) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
-public sealed class MadeGround : IMadeGround, IDarkFromAfar
+public sealed partial class MadeGround : IMadeGround, IDarkFromAfar
 {
     public const int Tile = 32, TileBytes = Tile * Tile * (5 * 4 + 2);
 
@@ -287,6 +287,7 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
         float fx = (local.x + reach) / cell, fy = (local.y + reach) / cell;
         int i = (int)fx, j = (int)fy;
         float u = fx - i, v = fy - j;
+        bool worked = Worked(i, j);
         var ta = TileAt(i, j, out int ka);
         var tb = TileAt(i + 1, j, out int kb);
         var tc = TileAt(i, j + 1, out int kc);
@@ -294,7 +295,7 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
         coral = IslandPlan.Between(ta.corals[ka], tb.corals[kb], tc.corals[kc], td.corals[kd], u, v);
         rock = IslandPlan.Between(ta.rocks[ka], tb.rocks[kb], tc.rocks[kc], td.rocks[kd], u, v);
         ashore = IslandPlan.Between(ta.inlands[ka], tb.inlands[kb], tc.inlands[kc], td.inlands[kd], u, v);
-        return IslandPlan.Between(ta.heights[ka], tb.heights[kb], tc.heights[kc], td.heights[kd], u, v);
+        return worked ? Finely(local) : IslandPlan.Between(ta.heights[ka], tb.heights[kb], tc.heights[kc], td.heights[kd], u, v);
     }
 
     TileMade TileAt(int i, int j, out int at)

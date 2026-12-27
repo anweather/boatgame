@@ -14,6 +14,7 @@ public sealed class CitySums
     public StreetWeeds weeds;
     public CityBlocks blocks;
     public CityFronts fronts;
+    public EarthworksLaid earthworks;
     public IslandShape shape;
     public Hinterland hinterland;
     public CityFarmsteads.Said farmsteads = new();
@@ -31,7 +32,7 @@ public sealed class CitySums
     public readonly List<(string part, double ms)> took = new();
     public double cobblesAlongside;
 
-    public const string Flags = "paved streets", Streets = "streets", Plots = "plots", Market = "market", DoorPaths = "door paths", Fronts = "fronts", Tiles = "buildings' tiles", Signs = "signs' spots", Furniture = "furniture", Cobbles = "cobbles", Cut = "the ground cut into tiles", Farmsteads = "the hinterland's farmsteads and hamlets";
+    public const string Earthworks = "the squares' walls and cuts", Flags = "paved streets", Streets = "streets", Plots = "plots", Market = "market", DoorPaths = "door paths", Fronts = "fronts", Tiles = "buildings' tiles", Signs = "signs' spots", Furniture = "furniture", Cobbles = "cobbles", Cut = "the ground cut into tiles", Farmsteads = "the hinterland's farmsteads and hamlets";
     public const string Stairs = "the terrace stairs";
 
     public CitySums(CityPlan plan, System.Func<Vector2, float> ground, float line, float sea, HashSet<CityPaving.Surface> cobbledAlready)
@@ -113,6 +114,9 @@ public sealed class CitySums
         Took(DoorPaths);
         Begin();
         if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) Pave();
+        earthworks = EarthworksLaid.Lay(plan, blocks, ground, shape != null ? shape.Hill : null);
+        Took(Earthworks);
+        Begin();
         fronts = new CityFronts();
         fronts.Lay(plan, blocks, ground, sea, paving.paths);
         frontsSaid = fronts.Said();

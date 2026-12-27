@@ -91,6 +91,14 @@ public static class Scene
                 foreach (int t in square.levels[l].tris) tris.Add(square.levels[l].corners[t]);
             }
         else tris.AddRange(island.Of<GroundStep.Made>().tris);
+        if (island.Of<GroundStep.Made>().skin is { } skin)
+        {
+            int began = corners.Count / 22;
+            var g = island.Of<GroundStep.Made>();
+            for (int k = 0; k < skin.verts.Length; k++) Corner(corners, skin.verts[k], skin.normals[k], skin.colors[k], g.skinLooks != null ? g.skinLooks[k] : Vector4.zero, g.skinOvers != null ? g.skinOvers[k] : Vector4.zero, Vector4.zero);
+            foreach (int t in skin.tris) tris.Add(began + t);
+            Console.WriteLine($"the ground's fine skin: {skin.tris.Length / 3} triangles");
+        }
         int groundTris = tris.Count / 3;
         int nearCount = NearFirst(tris, island, asked.Select(a => of.eyes(a.Split('~')[0]).eye).ToList());
         Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);

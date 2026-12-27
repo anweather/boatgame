@@ -14,6 +14,7 @@ public sealed class CityLaid
     readonly CityBlocks blocks = new();
     readonly CityPaving today = new();
     readonly PavedStreets paved;
+    readonly EarthworksLaid works;
     readonly Func<Vector2, float> ground;
     readonly string said = "[]";
 
@@ -22,7 +23,7 @@ public sealed class CityLaid
     public CityLaid(string folder, Scene.Subject of, IslandShape shape, IslandSites sites, View view, string[] asked)
     {
         plan = sites.city ?? throw new Exception("no great city on that island");
-        ground = p => Mathf.Max(BeachPlants.GroundAt(of.island.heights, of.island.n, of.island.step, of.plan.half, p), shape.banks.Masonry(p));
+        ground = p => Mathf.Max(of.plan.made.Shape(p, out _, out _, out _), shape.banks.Masonry(p));
         var clock = System.Diagnostics.Stopwatch.StartNew();
         float sea = 0f, line = (plan.reach > float.NegativeInfinity ? plan.reach : sea) + CityShore.Margin - 0.3f;
         foreach (var s in plan.streets) today.Street(s, ground, line);
@@ -37,6 +38,8 @@ public sealed class CityLaid
         today.MarketFloor(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep, ground);
         today.DoorPaths(plan, blocks.Doors(), ground);
         var buildings = blocks.made.ToList();
+        works = EarthworksLaid.Lay(plan, blocks, ground, shape.Hill);
+        Console.WriteLine(works.Said());
         var fronts = new CityFronts();
         fronts.Lay(plan, blocks, ground, sea, today.paths);
         CityStairs.Lay(plan, blocks, ground);
@@ -56,7 +59,7 @@ public sealed class CityLaid
         {
             bool kept = skin.surface is CityPaving.Surface.Wall or CityPaving.Surface.Bare or CityPaving.Surface.Green;
             if (pave && !kept || skin.Count == 0) continue;
-            of.stands.Add(Flat("Street " + skin.surface, skin, skin.surface is CityPaving.Surface.Trodden or CityPaving.Surface.Bare ? KitPalette.SwatchOf(KitLook.Earth).colour : KitPalette.SwatchOf(KitLook.Stone).colour));
+            of.stands.Add(Flat("Street " + skin.surface, skin, skin.surface is CityPaving.Surface.Trodden or CityPaving.Surface.Bare ? KitPalette.SwatchOf(KitLook.Earth).colour : skin.surface == CityPaving.Surface.Wall ? KitMesh.ColourOf((CityThemes.KitOf(plan.theme)?.earthwork ?? EarthworkLooks.Plain).old) : KitPalette.SwatchOf(KitLook.Stone).colour));
         }
         foreach (var (name, mesh) in Built(eyes, furniture)) of.stands.Add(PlaceScene.Kit(name, mesh, eyes, false));
         for (int k = of.stands.Count - 1; k >= 0; k--)
@@ -69,7 +72,7 @@ public sealed class CityLaid
 
     IEnumerable<(string, KitMesh)> Built(List<Vector3> eyes, CityFurniture furniture)
     {
-        KitMesh whole = KitMesh.Made(), plain = new() { plain = true }, block = new();
+        KitMesh whole = KitMesh.Made(), plain = new() { plain = true, plainBones = true, leavesWithin = true, leavesApart = true }, block = new();
         foreach (var k in blocks.kits)
         {
             float away = eyes.Min(e => (e - k.corner).magnitude);
@@ -191,7 +194,16 @@ public sealed class CityLaid
             case "roof":
                 var at = plan.market + (plan.market - plan.quay).normalized * (plan.marketRadius + 8f);
                 return (new Vector3(at.x, ground(at) + 13f, at.y), new Vector3(plan.market.x, ground(plan.market), plan.market.y));
-            default: return others(name);
+            case "wall":
+            case "cut":
+                var piece = works.pieces.Where(p => p.face == (word == "cut") && !p.street && p.length > 2f).OrderByDescending(p => Mathf.Min(p.high, word == "cut" ? 3.8f : 2.6f) - 0.02f * (p.mid - plan.market).magnitude).ElementAt(n * 9);
+                var before = piece.mid + (word == "cut" ? piece.front : piece.front) * 5f + new Vector2(piece.front.y, -piece.front.x) * 1.5f;
+                return (new Vector3(before.x, ground(before) + 1.65f, before.y), new Vector3(piece.mid.x, word == "cut" ? piece.y + 1.5f : piece.y - 0.9f, piece.mid.y));
+            default:
+                if (!name.Contains('>')) return others(name);
+                var v = name.Split('>').Select(x => x.Split(':').Select(y => float.Parse(y, Inv)).ToArray()).ToArray();
+                Vector3 On(float[] w) => new(w[0], Mathf.Max(0f, ground(new Vector2(w[0], w[1]))) + w[2], w[1]);
+                return (On(v[0]), On(v[1]));
         }
     }
 

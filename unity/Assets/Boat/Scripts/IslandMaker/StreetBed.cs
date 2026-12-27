@@ -39,8 +39,9 @@ public sealed class LevelGround
     public Vector2 at;
     public float radius, y;
     public bool fillsTheSea, small;
+    public SquareShelf shelf;
 
-    public float Off(Vector2 p) => (p - at).magnitude - radius;
+    public float Off(Vector2 p) => shelf != null ? shelf.Off(p) : (p - at).magnitude - radius;
 
     public static float Bank(float off)
     {
@@ -50,8 +51,38 @@ public sealed class LevelGround
 
     public float Banked(float off, float h)
     {
+        if (shelf != null) return shelf.Shaped(off, h);
         if (off >= BankReach) return h;
         float bank = Bank(Mathf.Max(0f, off - StreetBeds.Shoulder));
         return Mathf.Clamp(h, y - bank, y + bank);
+    }
+
+    public static float Round(List<LevelGround> about, Vector2 p, float h)
+    {
+        foreach (var l in about)
+            if (l.shelf == null) h = l.Banked(l.Off(p), h);
+        return Shelved(about, p, h);
+    }
+
+    static float Shelved(List<LevelGround> about, Vector2 p, float h)
+    {
+        float past = float.MaxValue;
+        while (true)
+        {
+            LevelGround next = null;
+            float off = float.MinValue;
+            foreach (var l in about)
+                if (l.shelf != null && l.Off(p) is var o && o < past && o > off) (next, off) = (l, o);
+            if (next == null) return h;
+            h = next.Banked(off, h);
+            past = off;
+        }
+    }
+
+    public static bool ByAShelf(List<LevelGround> about, Vector2 p)
+    {
+        foreach (var l in about)
+            if (l.shelf != null && l.shelf.Off(p) <= StreetBeds.ShelfReaches) return true;
+        return false;
     }
 }

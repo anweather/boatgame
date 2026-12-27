@@ -405,6 +405,9 @@ IslandMaker/City/Cone/ConeWallForm.cs
 IslandMaker/City/Cone/ConeWorkKit.cs
 IslandMaker/City/Cone/ConeWorkrooms.cs
 IslandMaker/City/ConeStreetKit.cs
+IslandMaker/City/EarthworkFace.cs
+IslandMaker/City/EarthworkLooks.cs
+IslandMaker/City/EarthworkWall.cs
 IslandMaker/City/FindPieces.cs
 IslandMaker/City/FjordBarnKit.cs
 IslandMaker/City/FjordByreKit.cs
@@ -881,11 +884,13 @@ IslandMaker/Spires/SpireRope.cs
 IslandMaker/Spires/SpireSearch.cs
 IslandMaker/Spires/SpireSizes.cs
 IslandMaker/Spires/SpireWay.cs
+IslandMaker/SquareShelf.cs
 IslandMaker/Stem/StemIsle.cs
 IslandMaker/Stem/StemPlaces.cs
 IslandMaker/Stem/StemShaft.cs
 IslandMaker/Stem/StemSwitch.cs
 IslandMaker/StreetBed.cs
+IslandMaker/StreetGrades.cs
 IslandMaker/TrailsToViews.cs
 IslandMaker/Way.cs
 Kit/AboardPaint.cs
@@ -1342,6 +1347,7 @@ MadeIslands/CutIsles/IChasm.cs
 MadeIslands/DoorFallWater.cs
 MadeIslands/HillCave.cs
 MadeIslands/HomeLaneFilled.cs
+MadeIslands/MadeGroundWorked.cs
 MadeIslands/PlannedSettlementGround.cs
 MadeIslands/StemAir.cs
 MadeIslands/TownIsle.cs

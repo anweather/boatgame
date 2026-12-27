@@ -1,0 +1,160 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The shelf a city's square stands on (#1783, brief 491; the user, 2026-12-27: "If we are flattening a square we should really be flattening the earth around it ... raising with retaining walls or terraces ... cutting it into the earth"): the ground round an open place level with it out to Reach on each of Bearings bearings, at least Least past its rim (a way round it) and out to Most (a row of houses) as far as the hill lies within WallHigh of its height, so its edge follows the hill's line; it takes in whole any house that stands across its edge, stops short of a street at another height that does not come to it, and halves the room between two squares. Past its edge the ground is a stair both ways: down in walls of WallHigh with a terrace of TerraceWide between them (Lowest), up in faces of FaceHigh leaning back by Lean with a bench of BenchWide over each (Highest), wherever the hill stands over or under them; a difference under BankUnder is a bank and no wall. Found works a shelf out; StreetBeds cuts and fills the ground to it, and City/Look/EarthworksLaid stands the walls and faces on its lines.
+public sealed class SquareShelf
+{
+    public const int Bearings = 96, SmoothPasses = 4;
+    public const float Least = 4.5f, Most = 11f, WallHigh = 2.6f, TerraceWide = 3.8f, FaceHigh = 3.8f, Lean = 0.3f, BenchWide = 1.8f, BankUnder = 0.7f, BankSlope = 0.45f, Leftover = 0.6f, HouseRoom = 1.8f, StreetOff = 1.2f, OnLand = 0.5f, Between = 1f, Period = FaceHigh * Lean + BenchWide;
+    public const int Terraces = 4, Faces = 7;
+    public static readonly float Beyond = Mathf.Max(Terraces * TerraceWide, Faces * Period);
+
+    public Vector2 at;
+    public float y, rim, widest;
+    public readonly float[] reach = new float[Bearings];
+
+    public static Vector2 Way(float bearing)
+    {
+        float a = bearing * Mathf.PI * 2f / Bearings;
+        return new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+    }
+
+    public float Reach(Vector2 d)
+    {
+        if (d.sqrMagnitude < 1e-6f) return reach[0];
+        float t = Mathf.Repeat(Mathf.Atan2(d.y, d.x) / (Mathf.PI * 2f), 1f) * Bearings;
+        int k = Mathf.FloorToInt(t);
+        return Mathf.Lerp(reach[k % Bearings], reach[(k + 1) % Bearings], t - k);
+    }
+
+    public float Off(Vector2 p)
+    {
+        var d = p - at;
+        float m = d.magnitude;
+        return m > widest + Beyond ? m - widest : m - Reach(d);
+    }
+
+    public float Shaped(float off, float hill)
+    {
+        if (off <= 0f) return y;
+        float over = hill - y;
+        if (Mathf.Abs(over) <= BankUnder) return y + Mathf.Clamp(over, -off * BankSlope, off * BankSlope);
+        return over < 0f ? Filled(off, hill) : Cut(off, hill);
+    }
+
+    float Filled(float off, float hill)
+    {
+        int k = Mathf.FloorToInt(off / TerraceWide) + 1;
+        if (k > Terraces) return hill;
+        float terrace = y - k * WallHigh;
+        return terrace - hill < Leftover ? hill : terrace;
+    }
+
+    float Cut(float off, float hill)
+    {
+        int n = Mathf.FloorToInt(off / Period);
+        if (n >= Faces) return hill;
+        float foot = y + n * FaceHigh, up = (off - n * Period) / Lean;
+        if (n > 0 && hill - foot < Leftover) return hill;
+        if (hill - foot - FaceHigh < Leftover) return Mathf.Min(hill, foot + up);
+        return foot + Mathf.Min(FaceHigh, up);
+    }
+
+    public static SquareShelf Found(System.Func<Vector2, float> hill, CityPlan plan, CityArea a, IReadOnlyList<CityStreet> streets, IReadOnlyList<SquareShelf> before)
+    {
+        var s = new SquareShelf { at = LevelPlaces.Middle(a), y = a.top, rim = LevelPlaces.Round(a) };
+        var most = new float[Bearings];
+        var least = new float[Bearings];
+        for (int k = 0; k < Bearings; k++)
+        {
+            most[k] = s.Furthest(hill, plan, a, streets, before, Way(k), out least[k]);
+            s.reach[k] = s.Laid(hill, Way(k), least[k], most[k]);
+        }
+        foreach (var p in plan.plots) s.Houses(p, most, least);
+        for (int pass = 0; pass < SmoothPasses; pass++)
+        {
+            var was = (float[])s.reach.Clone();
+            for (int k = 0; k < Bearings; k++) s.reach[k] = Mathf.Clamp((was[(k + Bearings - 1) % Bearings] + 2f * was[k] + was[(k + 1) % Bearings]) * 0.25f, least[k], Mathf.Max(least[k], most[k]));
+        }
+        foreach (float r in s.reach) s.widest = Mathf.Max(s.widest, r);
+        return s;
+    }
+
+    float Furthest(System.Func<Vector2, float> hill, CityPlan plan, CityArea a, IReadOnlyList<CityStreet> streets, IReadOnlyList<SquareShelf> before, Vector2 way, out float least)
+    {
+        float most = rim + Most;
+        least = rim + Least;
+        foreach (var o in plan.areas)
+        {
+            if (o == a || LevelPlaces.Small(o) || !LevelPlaces.Is(o)) continue;
+            float top = LevelPlaces.Set(o) ? o.top : hill(o.at), apart = Mathf.Ceil(Mathf.Abs(top - y) / FaceHigh) * Period;
+            for (float r = rim; r < most; r += 0.5f)
+            {
+                float theirs = (at + way * r - LevelPlaces.Middle(o)).magnitude - LevelPlaces.Round(o);
+                if (theirs - apart > r - rim) continue;
+                most = Mathf.Max(rim + Between, r);
+                break;
+            }
+        }
+        foreach (var o in before)
+            for (float r = rim; r < most; r += 0.5f)
+                if (o.Off(at + way * r) <= Between && Mathf.Abs(o.y - y) > BankUnder)
+                {
+                    most = Mathf.Max(rim, r - Between);
+                    break;
+                }
+        foreach (var s in streets)
+        {
+            if (LevelPlaces.Reaches(s, a) || !s.way.Near(at)) continue;
+            for (float r = rim + 1f; r < most; r += 0.5f)
+            {
+                if (s.way.Nearest(at + way * r, out float high) > s.way.halfWidth + StreetOff || Mathf.Abs(high - y) < BankUnder) continue;
+                most = Mathf.Max(rim + Between, r);
+                break;
+            }
+        }
+        for (float r = rim + 1f; r < most; r += 0.5f)
+            if (hill(at + way * r) < OnLand)
+            {
+                most = Mathf.Max(rim, r - 1f);
+                break;
+            }
+        least = Mathf.Min(least, most);
+        return most;
+    }
+
+    float Laid(System.Func<Vector2, float> hill, Vector2 way, float least, float most)
+    {
+        float r = least;
+        while (r + 0.5f <= most && Mathf.Abs(hill(at + way * (r + 0.5f)) - y) <= WallHigh) r += 0.5f;
+        return r;
+    }
+
+    void Houses(CityPlot p, float[] most, float[] least)
+    {
+        if (p.type.floating || (p.Building - at).magnitude > rim + Most + p.BuildingWidth + p.BuildingDepth) return;
+        var f = p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up;
+        var side = new Vector2(f.y, -f.x);
+        float w = p.BuildingWidth * 0.5f + HouseRoom, d = p.BuildingDepth * 0.5f + HouseRoom, nearest = float.MaxValue, farthest = 0f;
+        var spots = new List<Vector2>();
+        for (int i = -4; i <= 4; i++)
+            for (int j = -4; j <= 4; j++) spots.Add(p.Building + side * (w * i / 4f) + f * (d * j / 4f) - at);
+        foreach (var q in spots) (nearest, farthest) = (Mathf.Min(nearest, q.magnitude), Mathf.Max(farthest, q.magnitude));
+        bool room = nearest <= rim + Least;
+        var with = new float[Bearings];
+        foreach (var q in spots)
+            for (int k = -1; k <= 2; k++)
+            {
+                int b = (Mathf.FloorToInt(Mathf.Repeat(Mathf.Atan2(q.y, q.x) / (Mathf.PI * 2f), 1f) * Bearings) + k + Bearings) % Bearings;
+                with[b] = Mathf.Max(with[b], q.magnitude);
+                if (with[b] > most[b] + 0.5f) room = false;
+            }
+        for (int b = 0; b < Bearings; b++)
+        {
+            if (with[b] <= 0f) continue;
+            if (room) least[b] = reach[b] = Mathf.Max(reach[b], with[b]);
+            else if (nearest > rim) most[b] = reach[b] = Mathf.Max(rim, Mathf.Min(reach[b], nearest - 0.5f));
+            least[b] = Mathf.Min(least[b], Mathf.Max(reach[b], rim));
+        }
+    }
+}

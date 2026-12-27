@@ -77,6 +77,7 @@ public static class ChalkKit
         })
     {
         paving = new PavingSubstance(SubstanceKind.Chalk, PavingLaying.Flags),
+        earthwork = new("chalk.chalk", "chalk.oldchalk", "chalk.greychalk", "chalk.flint", "chalk.sarsen", "chalk.oldchalk", "chalk.chalkcut", "chalk.chalk", "chalk.oldchalk", "chalk.greychalk", "chalk.chalkcut", "chalk.flint", "chalk.hedge"),
         settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string>
         {
             [SettlementRole.Landing] = "fish landing",
