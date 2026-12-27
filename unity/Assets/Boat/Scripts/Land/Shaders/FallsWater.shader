@@ -19,6 +19,7 @@ Shader "Boat/Falls Water"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #define PEAK_CLOUD
             #include "../../Air/Shaders/Air.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 uv : TEXCOORD0; float4 more : TEXCOORD1; };
@@ -92,7 +93,7 @@ Shader "Boat/Falls Water"
                     half3 albedo = lerp(half3(0.42, 0.47, 0.47), half3(0.9, 0.93, 0.94), lerp(0.75, white, seen));
                     half3 c = Lit(albedo, normalize(i.normal)) + _MainLightColor.rgb * through * (0.25 + 0.5 * (1.0 - body));
                     float a = i.color.a * thick;
-                    return half4(AiredBy(c, far), a);
+                    return half4(AiredBy((half3)PeakClouded(c, i.world), far), a);
                 }
                 float facing = saturate(-view.y);
                 float glance = pow(1.0 - facing, 4.0);
@@ -133,7 +134,7 @@ Shader "Boat/Falls Water"
                 water += _MainLightColor.rgb * pow(saturate(dot(bounced, sun)), 180.0) * 1.5;
                 half3 c = lerp(water, Lit(half3(0.9, 0.93, 0.94), float3(0, 1, 0)), foam);
                 float a = i.color.a * lerp(0.9 + 0.08 * glance, 0.97, foam);
-                return half4(AiredBy(c, far), a);
+                return half4(AiredBy((half3)PeakClouded(c, i.world), far), a);
             }
             ENDHLSL
         }

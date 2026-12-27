@@ -17,6 +17,7 @@ Shader "Boat/Gorge Things"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
         #include "../../World/Shaders/LowSun.hlsl"
+        #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
 
         float4 _BridgeFrom, _BridgeWay, _BridgeGive, _BridgeSwing, _CaveAt;

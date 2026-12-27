@@ -31,6 +31,8 @@ public class CityAfarTests
         return m;
     }
 
+    static readonly string[] Open = { "rib hall", "spine slip" };
+
     [Test]
     public void EveryKindKeepsItsPriceAndItsRoom()
     {
@@ -43,12 +45,23 @@ public class CityAfarTests
             city.Plain(i, plain, Vector3.zero, Quaternion.identity, false);
             Assert.That(plain.Triangles, Is.LessThanOrEqualTo(Parts(recipes[i]).Triangles), name);
             var far = Laid(city, i);
-            Assert.That(far.Triangles, Is.InRange(5, AfarFitted.Most), name);
+            Assert.That(far.Triangles, Open.Contains(name) ? Is.InRange(AfarFitted.Most + 1, AfarFitted.OpenMost) : Is.InRange(5, AfarFitted.Most), name);
             var whole = CityAfar.Whole(recipes[i]);
             foreach (var p in far.skins[0].vertices)
                 for (int c = 0; c < 3; c++) Assert.That(p[c], Is.InRange(whole.lo[c] - 0.6f, whole.hi[c] + 0.6f), name);
             foreach (var uv in far.skins[0].uvs) Assert.That(uv.x is > 0f and < 1f && uv.y is > 0f and < 1f, name);
         }
+    }
+
+    [TestCase(1f)]
+    [TestCase(1.45f)]
+    public void TheRibHallKeepsEveryRibHoweverLongItIs(float longer)
+    {
+        var t = Array.Find(bone.types, k => k.name == "rib hall");
+        var r = KitBuildings.Make(bone.id, t.name, t.frontage, t.depth * longer, 13, 0);
+        var far = AfarFitted.Of(r, CityAfar.Whole(r));
+        for (float z = 4f; z < r.depth - 4f; z += 5f)
+            Assert.That(far.faces.Exists(f => f.at.All(p => p.y is > 3f and < 14f && Mathf.Abs(p.z - z) < 3.5f)), $"a rib within reach of {z:0} m in");
     }
 
     [TestCase("rib house", 0, 0.95f)]
