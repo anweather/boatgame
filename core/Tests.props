@@ -550,6 +550,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Sailing/SeaCurrentDriftTests.cs" Project="integration.sailing" Why="the raft and the ship (boats) carried by the sea's currents (sea, sky)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Sailing/MateRescueTests.cs" Project="integration.sailing" Why="a mate in the water (land's WashUpPlan, player) and the ship worked for them (boats, player's QuickRun) on the core's sea (sea, sky), #1693" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Sailing/AdriftTogetherTests.cs" Project="integration.sailing" Why="a swimmer (player), an empty raft (boats) and loose things (land) going with the sea's current (sea, sky)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Sailing/OneRaftOnTwoScreensTests.cs" Project="integration.sailing" Why="the raft (boats) on the sea (sea, sky) as a friend's machine shows her (net's HostClockFollow), #1772" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/StormSightTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/StormLineTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/WeatherAsFeltTests.cs" Project="sky" />

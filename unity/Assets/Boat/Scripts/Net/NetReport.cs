@@ -25,9 +25,9 @@ public static class NetReport
     static void Add(StringBuilder line, string format, params object[] values) => line.Append(string.Format(CultureInfo.InvariantCulture, format, values));
 
     static void Clock(StringBuilder line, NetworkManager net, ISky sky) =>
-        Add(line, "t={0:0.0} {1} listening={2} clients={3} clock={4:0.00} world={5:0.00} hour={6:0.000} times={7:0.0} jumps={8} here={9:0.000}",
+        Add(line, "t={0:0.0} {1} listening={2} clients={3} clock={4:0.00} world={5:0.00} hour={6:0.000} times={7:0.0} jumps={8} here={9:0.000} took={10:0.000}",
             GameClock.RealSeconds, net.IsServer ? "host" : net.IsClient ? "client" : "alone", net.IsListening, net.IsServer ? net.ConnectedClientsIds.Count : -1,
-            GameClock.Now, GameClock.World, sky.Here ? sky.HourAt(GameClock.World) : -1f, GameClock.Multiplier, Castaway.Instance != null ? Castaway.Instance.Jumps : -1, sky.Here ? sky.Hour : -1f);
+            GameClock.Now, GameClock.World, sky.Here ? sky.HourAt(GameClock.World) : -1f, GameClock.Multiplier, Castaway.Instance != null ? Castaway.Instance.Jumps : -1, sky.Here ? sky.Hour : -1f, GameClock.FrameTookSeconds);
 
     static void Boats(StringBuilder line, ISea sea)
     {
