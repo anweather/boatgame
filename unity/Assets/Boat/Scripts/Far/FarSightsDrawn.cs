@@ -62,7 +62,7 @@ public sealed class FarSightsDrawn
         if (GameClock.Reached(s.next) || s.next > GameClock.Time + EverySeconds * 2f)
         {
             s.next = GameClock.Time + EverySeconds;
-            FarSights.At(sight, GameClock.World, wind, day, specks);
+            FarSights.At(sight, GameClock.World, wind, day, specks, (centre + new Vector2(sight.at.x, sight.at.z) - new Vector2(eye.x, eye.z)).magnitude);
             Hand(s);
         }
         s.block.SetFloat(LeftId, left);
@@ -132,7 +132,7 @@ public sealed class FarSightsDrawn
             bool any = n < specks.Count;
             var p = any ? specks[n] : default;
             s.at[k] = p.at;
-            s.look[k] = new Vector4(p.radius, p.opacity, p.glow, 0f);
+            s.look[k] = new Vector4(p.radius, p.opacity, p.glow, p.frays);
             s.colours[k] = p.colour;
         }
         s.mesh.SetVertices(s.at);
