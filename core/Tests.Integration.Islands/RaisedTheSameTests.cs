@@ -1,4 +1,4 @@
-// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit; all 60 on stack/1224-next as they stood at abf210f8d, where the plans had new fields and the cliffs fresh scars: taken as they were, not proved island by island): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit. All were taken once more on the play stack at 25a75dd0 when the drawing's own cuts were left out of them (#1647, OnlyHowItIsCut: how the ground, the rocks and the path's stones are parted into squares for drawing; the ground, the rocks and every face of the stones are still in). All 60 were taken again on stack/1224-evening: two merges of 24 December had moved them on purpose and kept no new ones, the ten more mends of the first three hours (50636c3e9: bushes with stems, split logs, landings, grass that thins out) and the last things on the ground (6437af6f3: the dry reef, landings, hillsides), found by making home and the near isle of seed 1 at each merge; the evening's own joins, the hanging stones' among them, moved neither of those two. The cities and the other seeds were taken as they stood, not traced one by one. The home island's twenty were taken again when the logs round its fire were laid across and its brooms and paddles leaned with their heads at the wall's face; with those two put back all but the seeds whose walk-in hut's broom moved were as before. The home island's twenty were taken once more where those two branches met (batch/faults-on-develop): both had moved home.
+// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit; all 60 on stack/1224-next as they stood at abf210f8d, where the plans had new fields and the cliffs fresh scars: taken as they were, not proved island by island): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit. All were taken once more on the play stack at 25a75dd0 when the drawing's own cuts were left out of them (#1647, OnlyHowItIsCut: how the ground, the rocks and the path's stones are parted into squares for drawing; the ground, the rocks and every face of the stones are still in). All 60 were taken again on stack/1224-evening: two merges of 24 December had moved them on purpose and kept no new ones, the ten more mends of the first three hours (50636c3e9: bushes with stems, split logs, landings, grass that thins out) and the last things on the ground (6437af6f3: the dry reef, landings, hillsides), found by making home and the near isle of seed 1 at each merge; the evening's own joins, the hanging stones' among them, moved neither of those two. The cities and the other seeds were taken as they stood, not traced one by one. The home island's twenty were taken again when the logs round its fire were laid across and its brooms and paddles leaned with their heads at the wall's face; with those two put back all but the seeds whose walk-in hut's broom moved were as before. The home island's twenty were taken once more where those two branches met (batch/faults-on-develop): both had moved home. On 27 December the home island's twenty were taken again for the cooking smoke (0a2fa6c06): the village's ground says where the great tree's crown is (VillageGroundMap.crown), and with that one field left out all twenty were as before. The cities' twenty were taken again for the cities' own colours (acfd9fce2): their materials name the ground they come from (CityMaterials.biome) and two roofs have looks of their own; with those put back all twenty were as before.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -14,26 +14,26 @@ public class RaisedTheSameTests
 {
     static readonly string[] Homes =
     {
-        "9f0b158c646452b8",
-        "388369079100b25c",
-        "316375a7f5aec69f",
-        "8f52f70109b05328",
-        "b2872db49221a5e5",
-        "689aa7133a0e51f6",
-        "3f07b246595b56ac",
-        "61df2e8db915636c",
-        "d762c1c51afe3af0",
-        "45b09a67678ebb70",
-        "5eb3945d19715115",
-        "70e3cedeaaa2c1c2",
-        "e6ae56bd14de834d",
-        "156789fe432a3854",
-        "ea5a4fec02da7104",
-        "3dc4a6e6bea73d3a",
-        "2e1d21a0ef444980",
-        "9f441a8dd5d99f24",
-        "0eb8b830462aea41",
-        "d80798ecfa9545b0"
+        "380db00dbc77953d",
+        "3883d14a8ea1a23e",
+        "0d9451251aeeb2fb",
+        "98c9279cab7d20ef",
+        "20c522a0fe6f32cd",
+        "f607960146954109",
+        "124d375efaa33596",
+        "40f4db65ebdb686e",
+        "a8715a4635bb2feb",
+        "33b12a66d1ada13b",
+        "b82a883adbd29bd8",
+        "0058c093c6ce7528",
+        "527c90601dd8d53b",
+        "717e538f2ae30de5",
+        "8b886b4a2f95e67b",
+        "a001d6bab1ccbcd6",
+        "f04fa655bd926840",
+        "b418cd2d0408647a",
+        "3c2b232cd2a72f16",
+        "3f05af09983f5006"
     };
 
     static readonly string[] Isles =
@@ -62,26 +62,26 @@ public class RaisedTheSameTests
 
     static readonly string[] Cities =
     {
-        "f960572265e74873",
-        "8942036852c7a5d0",
-        "286670f745fddc7a",
-        "80afae032938c797",
-        "e722a8a869b10b2d",
-        "9dedd3b3c4716095",
-        "f88b8e803144f8e9",
-        "439c05e264d9ce1e",
-        "43b655241ec7a530",
-        "f4216aa0d5012241",
-        "08d8302bca60a9cf",
-        "56d7ddf37b524add",
-        "7d883316c08466db",
-        "85ede91c81d29fe9",
-        "4ce7efdad7e05de6",
-        "35f9c3b3b310a327",
-        "b2e573f8ddbd1bc5",
-        "b41d72c332776612",
-        "a37abc8e9b96fcb8",
-        "d468d90979189c9b"
+        "97fa91dd52af2b04",
+        "d93d3ea52999c7a9",
+        "2832a6ddc1a6ef76",
+        "d1d150d909bdf387",
+        "b1f5bada90b23c10",
+        "a3628010f82e3362",
+        "78ea225152011af0",
+        "0ac0d982e21ed21c",
+        "51dbc781855e2935",
+        "5b9f63bccb765ebe",
+        "ba8e68854e3e2850",
+        "377780e7f792cab1",
+        "239f792d845a6ab1",
+        "31a2623a0ebcf0d4",
+        "2d864f61e1fc9dc9",
+        "70782d8e0dc15738",
+        "84bbe92c340ef76b",
+        "2a6113094d7a9e65",
+        "6199cba5acf34703",
+        "3076cf112cb705e5"
     };
 
     IslandWorld before;
