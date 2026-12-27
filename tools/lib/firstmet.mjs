@@ -75,6 +75,25 @@ export function stopsIn(log) {
   return { stops, count: stops.length, all: stops.reduce((n, s) => n + s.ms, 0), longest: Math.max(0, ...stops.map((s) => s.ms)) };
 }
 
+export function saidWhen(said) {
+  return [...said.matchAll(/^([\d.]+) s, [^:]*?: (.*)$/gm)].map((m) => ({ at: Number(m[1]), words: m[2] }));
+}
+
+export function visitIn(log, { marks = /^(?:PASSAGE|CITY VISIT SAIL IN|CITY SAIL IN) (.*)$/, said = [] } = {}) {
+  const stops = [];
+  let moves = null, mark = '';
+  for (const line of log.split(/\r?\n/)) {
+    if (moves === null && startIn(line) !== null) moves = startIn(line);
+    const at = marks.exec(line);
+    if (at) mark = at[1];
+    const m = /^STOP (\d+) ms, (\d+) s after the start, at \(([^)]*)\).*?\{([^}]*)\}; (.*)$/.exec(line);
+    if (!m) continue;
+    const when = Number(m[2]), told = said.filter((s) => s.at <= when).at(-1)?.words;
+    stops.push({ ms: Number(m[1]), at: when, where: m[3], render: Number(/render:([\d.]+)/.exec(m[4])?.[1] ?? 0), did: m[4], fresh: m[5], during: said.length ? told ?? 'before it began' : mark || 'before it began', one: moves !== null });
+  }
+  return { moves, stops };
+}
+
 export const startIn = (log) => { const m = /START one can move ([\d.]+) s after the click/.exec(log); return m ? Number(m[1]) : null; };
 
 export const metaFor = (file) => `fileFormatVersion: 2\nguid: ${createHash('md5').update(file).digest('hex')}\n${/\.[a-z]+$/.test(file) ? '' : 'folderAsset: yes\n'}${file.endsWith('.txt') ? 'TextScriptImporter' : 'DefaultImporter'}:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n`;

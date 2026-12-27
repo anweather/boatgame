@@ -142,7 +142,7 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 - `docs/weather-and-storms.md`: wind, storms, the pace's settings and flags.
 - `docs/sky-and-light.md`: clouds, the day, the Editor's view, shaders.
 - `docs/shader-compilers.md`: when a build waits for shaders, before writing a new one, or when one will not compile.
-- `docs/first-met.md`: a stop when a thing is first drawn: the shaders recorded and made ready ahead, the `STOP` lines.
+- `docs/first-met.md`: a stop when a thing is first drawn: the shaders recorded and made ready ahead, the `STOP` lines; `docs/first-visits.md`: what one player feels on a first visit, measured.
 - `docs/islands-and-land.md`: the islands and the village.
 - `Assets/Boat/Scripts/Land/CLAUDE.md`: the start, the starting wind, the
   gust, washing up; carrying things, flax, the woven sail.

@@ -35,13 +35,15 @@ the vertex layout, the targets and the blending it is drawn with (Unity: a pipel
   was found that says when Direct3D 11's is thrown away.
 - **Two faults of Unity's.** On Metal the passes of depth alone (shadows, the depth pass) are **not recorded**, open for
   6.3 ([UUM-145635](https://issuetracker.unity.com/issues/22655/graphicsstate-for-depth-only-passes-is-not-recorded-when-using-graphicsstatecollection)).
+  In a trial on 6000.3.27f1 (2026-12-27, a walk to the dock) they were: 103 forms and 129 states kept, shadow passes among them, none heard and not kept.
   Listing a collection that had just traced crashed 6000.0.23
   ([IN-87175](https://discussions.unity.com/t/in-87175-graphicsstatecollection-tracing-causes-crash/1540747)), so ours is
   saved and read back before it is listed.
 
 ## What the game did before
 
-Nothing was made ready: no collection, `m_PreloadedShaders` empty. `KitDrawn.WarmLooks` still stands and is still called
+On 2026-12-24 nothing was made ready: no collection, `m_PreloadedShaders` empty. **Since 2026-12-25** the PC's list `ShadersMet` is preloaded there (161 forms, no
+states): on a Mac with no kept shaders it takes 51 s before the first scene (`first-visits.md`, which also has what one player feels on a first visit). `KitDrawn.WarmLooks` still stands and is still called
 (`CitiesInWorld.Awake`, `CityScene`), but it reads the paintings' colours and touches no shader. The dark screen
 (`StartHold`) waits for the ground alone.
 
@@ -91,7 +93,7 @@ guesses but for the measured ones above.
 3. Commit `unity/Assets/StreamingAssets/FirstMet`, then `node tools/make/build.mjs` (no release takes a development build).
 4. `node tools/check/first-met.mjs`: seconds. **Right when** it exits 0. Read what is in no list.
 5. `node tools/measure/play/forms.mjs stops --fresh` on the Mac, some 15 minutes: the same way toward a city without and with
-   `-warm-ahead`, the driver's cache put aside before each. If it says `nothing to put aside`, the cache is elsewhere and the
+   `-warm-ahead`, the driver's cache put aside before each and put back at the end (after a kill: `forms.mjs put-back`). If it says `nothing to put aside`, the cache is elsewhere and the
    run proves nothing. On the PC clear the game's files in the driver's cache by hand before each of the two (they are the
    user's to clear) and compare the logs in `unity/Builds/forms`. **It is proved by** no `STOP` as the skyline comes in sight,
    and `WARM AHEAD done` with the longest batch at most 4 ms.

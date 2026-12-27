@@ -1,7 +1,7 @@
 // The recorded shaders' forms against what a scene can ask for, and a run's log read (tools/lib/firstmet.mjs).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { askedBy, compared, metaFor, readForms, startIn, stopsIn, told } from './firstmet.mjs';
+import { askedBy, compared, metaFor, readForms, saidWhen, startIn, stopsIn, told, visitIn } from './firstmet.mjs';
 
 const forms = readForms('# WindowsPlayer-Direct3D11, 01-home\nBoat/Land | FORWARDLIT | A B | kept\nBoat/Land | FORWARDLIT | - | kept\nBoat/Land | SHADOWCASTER | - | heard\nBoat/Land | FORWARDLIT | GONE | kept\n');
 const v = (pass, on) => ({ pass, on, declared: ['A', 'B', 'C'], whole: true });
@@ -34,4 +34,15 @@ test('a kept file has a guid of its own that stays', () => {
   assert.match(metaFor('a/b.graphicsstate'), /^fileFormatVersion: 2\nguid: [0-9a-f]{32}\nDefaultImporter:/);
   assert.match(metaFor('a/b'), /folderAsset: yes/);
   assert.notEqual(metaFor('a/b.forms.txt'), metaFor('a/c.forms.txt'));
+});
+
+test('each stop of a visit is told with what was being done, where, and how much of it was drawing', () => {
+  const stop = (ms, at, render) => `STOP ${ms} ms, ${at} s after the start, at (1, 2, 3) at hour 6.5 {before:${ms}.1_steps:8_render:${render}[Hull.FixedUpdate:9.0]}; not looked at what was new`;
+  const log = ['START one can move 79.2 s after the click: the engine 54.2', stop(300, 20, 210.5), 'PASSAGE jumped to (1, 2)', stop(1500, 40, 1400.0)].join('\n');
+  const v = visitIn(log);
+  assert.equal(v.moves, 79.2);
+  assert.deepEqual(v.stops.map((s) => [s.ms, s.at, s.where, s.render, s.during]), [[300, 20, '1, 2, 3', 210.5, 'before it began'], [1500, 40, '1, 2, 3', 1400, 'jumped to (1, 2)']]);
+  const said = saidWhen('38.7 s, 546.00 1.60 877.36: begins\n39.0 s, 1.00 1.60 2.00 swimming: go d:0,-14\n');
+  assert.deepEqual(said, [{ at: 38.7, words: 'begins' }, { at: 39, words: 'go d:0,-14' }]);
+  assert.deepEqual(visitIn(log, { said }).stops.map((s) => s.during), ['before it began', 'go d:0,-14']);
 });
