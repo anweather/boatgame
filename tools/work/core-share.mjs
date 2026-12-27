@@ -25,9 +25,10 @@ export function coreFiles(projectText, paths) {
   for (const m of projectText.matchAll(/<Compile\s+Include="\$\(Game\)([^"]+)"/g)) included.push(m[1]);
   const removed = [];
   for (const m of projectText.matchAll(/<Compile\s+Remove="\$\(Game\)([^"]+)"/g)) removed.push(m[1]);
-  const re = (g) => new RegExp('^' + scripts.replace(/[.]/g, '\\.') + g.split('').map((c) => (c === '*' ? '[^/]*' : c.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))).join('') + '$');
-  const ins = included.map(re), outs = removed.map(re);
-  return new Set(paths.filter((p) => ins.some((r) => r.test(p)) && !outs.some((r) => r.test(p))));
+  const wide = (list) => list.filter((g) => g.includes('*')).map((g) => new RegExp('^' + scripts.replace(/[.]/g, '\\.') + g.split('').map((c) => (c === '*' ? '[^/]*' : c.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))).join('') + '$'));
+  const holds = (list) => { const exact = new Set(list.map((g) => scripts + g)), patterns = wide(list); return (p) => exact.has(p) || patterns.some((r) => r.test(p)); };
+  const ins = holds(included), outs = holds(removed);
+  return new Set(paths.filter((p) => ins(p) && !outs(p)));
 }
 
 export const lineCount = (text) => (text.endsWith('\n') ? text.slice(0, -1) : text).split('\n').length;

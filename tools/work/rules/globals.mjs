@@ -55,6 +55,7 @@ function forwarded(code, at, arg, ids, arrays) {
 }
 
 export function writes(path, text) {
+  if (!text.includes('.SetGlobal')) return [];
   const code = blank(text);
   const ids = new Map(), arrays = new Map();
   for (const m of code.matchAll(/(\w+)\s*=\s*Shader\.PropertyToID\(\s*"(\w+)"\s*\)/g)) ids.set(m[1], m[2]);

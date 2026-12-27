@@ -1,5 +1,5 @@
 // The inside of the modules (#1699): module by module the files over 400 lines, the methods over 60 lines or four levels deep, the static fields that can change and the names nobody says twice, held against tools/work/inside-known.txt, whose numbers may only fall.
-import { scanned } from './csharp.mjs';
+import { once, scanned } from './csharp.mjs';
 import { boat, moduleOf } from './modules.mjs';
 
 export const KnownFile = 'tools/work/inside-known.txt';
@@ -71,7 +71,15 @@ function equalsAt(statement) {
   return -1;
 }
 
-export function membersOf(text) {
+export const membersOf = once(membersRead);
+
+const handing = /\b(?:Action|Func|Predicate|event|I[A-Z]\w*)\b(?=\s*[<?\s])/;
+
+const settled = /^[^;]*?=\s*!?\s*CommandLine\./;
+
+export const isLong = (member) => member.method && (member.lines > LongMethod || member.deep >= DeepMethod);
+
+function membersRead(text) {
   const code = scanned(text).code.replace(/^[ \t]*#.*$/gm, (s) => ' '.repeat(s.length));
   const lineStarts = [0];
   for (let i = 0; i < code.length; i++) if (code[i] === '\n') lineStarts.push(i + 1);
@@ -136,7 +144,7 @@ export function membersOf(text) {
         const field = body < 0 && !method && !arrow;
         const state = field || (!method && body >= 0 && /(?:^|[{;\s])(?:set|add)\s*;/.test(bodyText));
         const asked = skipped > headText.length - headText.trimStart().length || /\boverride\b/.test(left);
-        for (const n of field ? fieldNames(head) : [name]) members.push({ type, name: n, line, last, lines: last - line + 1, method: !field, deep: field ? 0 : deepest(body >= 0 ? body + 1 : at + Math.max(eq, 0), end), changes: changes && state, asked });
+        for (const n of field ? fieldNames(head) : [name]) members.push({ type, name: n, line, last, lines: last - line + 1, method: !field, deep: field ? 0 : deepest(body >= 0 ? body + 1 : at + Math.max(eq, 0), end), changes: changes && state, open: changes && state && /\b(?:public|internal)\b/.test(left) && !/\b(?:private|protected)\s+set\b/.test(bodyText) && !handing.test(left) && !settled.test(field ? head : code.slice(end + 1, end + 60)), asked });
         if (body >= 0 && !method) { const tail = /^\s*=/.exec(code.slice(end + 1)); if (tail) { i = memberEnd(end + 1).end + 1; continue; } }
       }
       i = end + 1;
@@ -174,9 +182,9 @@ export function spokenOf(files) {
   return { said: spoken, saidByTests, guids };
 }
 
-export function insideOf(files, map, only = null) {
+export function insideOf(files, map, only = null, unnamed = true) {
   const found = [], lines = new Map();
-  const times = wordsSaid(files);
+  const times = unnamed ? wordsSaid(files) : new Map();
   for (const [path, text] of files) {
     if (!isInside(path) || (only && !only.has(path))) continue;
     const module = moduleOf(path, map);
@@ -188,7 +196,7 @@ export function insideOf(files, map, only = null) {
     const { members } = membersOf(text);
     for (const m of members) {
       const name = `${m.type}.${m.name}`;
-      if (m.method && (m.lines > LongMethod || m.deep >= DeepMethod)) add('methods', name, m.line, m.lines, `${m.lines} lines, ${m.deep} deep`);
+      if (isLong(m)) add('methods', name, m.line, m.lines, `${m.lines} lines, ${m.deep} deep`);
       if (m.changes) add('statics', name, m.line, 1, 'a static that can change');
       if (m.name && !m.asked && times.get(m.name) === 1 && !calledByUnity.has(m.name)) add('unnamed', name, m.line, m.lines, 'its name is said nowhere else');
     }

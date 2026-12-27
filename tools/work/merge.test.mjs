@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { judgeCore, judgeLint, judgeTests, mergeAndPush, messageFor, parseArgs, trailersEnv } from './merge.mjs';
@@ -188,4 +188,27 @@ test("the gates' judges read each tool's own last words", () => {
   const c = judgeCore({ code: 1, out: 'Passed!  - Failed: 0 - A.dll\n  Failed Boat.X.Rides [12 ms]\nFailed!  - Failed:     1, Passed: 9 - B.dll\n' });
   assert.deepEqual(c.lines, ['  Failed Boat.X.Rides [12 ms]', 'Failed!  - Failed:     1, Passed: 9 - B.dll']);
   assert.equal(judgeCore({ code: 1, out: 'Build FAILED.\n' }).ok, false);
+});
+
+test('the modules\' health is kept after the merge in a commit of its own, and one that cannot be kept pushes nothing', () => {
+  const w = world();
+  try {
+    const tool = (ends) => `import { appendFileSync } from 'node:fs';\nappendFileSync('tools/work/health-known.txt', 'module a\\n');\nappendFileSync('tools/work/health-scores.txt', process.argv[3] + '\\n');\nprocess.exit(${ends});\n`;
+    mkdirSync(path.join(w.seed, 'tools/work'), { recursive: true });
+    commit(w.seed, 'tools/work/health.mjs', tool(0), 'the tool');
+    git(w.seed, 'push', '--quiet', 'origin', 'develop');
+    const merges = [{ branch: 'feature/T1-one', message: 'the first' }], before = w.tip();
+    const r = mergeAndPush({ cwd: w.clone, trailers, log: quiet, gates: [passing()], merges });
+    assert.equal(r.ok, true);
+    assert.equal(git(w.clone, 'show', '-s', '--format=%s', 'HEAD'), "The modules' health kept after feature/T1-one");
+    assert.equal(git(w.clone, 'show', 'HEAD:tools/work/health-scores.txt'), 'feature/T1-one');
+    assert.equal(git(w.clone, 'rev-parse', 'HEAD^1^1'), before);
+    commit(w.seed, 'tools/work/health.mjs', tool(1), 'the tool fails');
+    git(w.seed, 'fetch', '--quiet', 'origin');
+    git(w.seed, 'rebase', '--quiet', 'origin/develop');
+    git(w.seed, 'push', '--quiet', 'origin', 'develop');
+    const held = w.tip(), s = mergeAndPush({ cwd: w.clone, trailers, log: quiet, gates: [passing()], merges: [{ branch: 'chore/T2-two', message: 'the second' }] });
+    assert.equal(s.gate, 'health');
+    assert.equal(w.tip(), held);
+  } finally { w.done(); }
 });

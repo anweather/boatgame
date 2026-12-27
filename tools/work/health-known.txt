@@ -1,0 +1,106 @@
+# The health of the modules (#1789, tools/work/rules/health.mjs), what a change may not make worse. Written by node tools/work/health.mjs --write
+# after a merge (tools/work/merge.mjs does it), never raising the score's or the base's line; --accept is the curator's, and takes today's numbers.
+#   module <name> <score> <files> <lines> <the modules it uses>
+#   pair <from>><to> <.Instance and .Mine of the other's objects> <changing statics of the other's>
+module air 9.4 18 1071
+module asks 9.0 28 2937 chart goals kit landplan materials world
+module boatplan 9.1 28 3435 far world
+module boats 3.9 164 24335 boatplan far ice kit land landplan materials patches save sea sky world
+module chart 8.7 22 2634 goals landplan world
+module city 3.5 273 43507 asks boatplan boats citykind citykindfaces far goals islandmaker kit land landplan look materials patches paths people sea sky talk world
+module citykind 9.5 1 57 citykindfaces goals islandmaker talk
+module citykindfaces 10.0 6 290
+module crossing 7.6 11 1672 boatplan boats chart far goals islandmaker kit land landplan life look player sea sky talk world
+module dinosaurs 8.7 3 760 islandmaker land landplan legend sky world
+module far 8.4 24 2473 air world
+module games 9.4 15 2215 world
+module goals 9.2 42 5692 world
+module ice 9.0 27 4459 far world
+module islandmaker 5.0 778 157280 citykindfaces kit landplan materials paths world
+module kit 7.8 80 15018 citykindfaces materials world
+module land 1.9 229 31803 air boatplan far games kit landplan look materials patches paths save sea sky world
+module landplan 5.6 206 32245 paths world
+module legend 7.3 38 5392 air islandmaker landplan sky world
+module legendshown 8.6 6 812 air islandmaker land landplan legend life look sky world
+module life 6.9 61 8434 land landplan look sea sky world
+module look 7.8 106 19770 far landplan materials sky world
+module materials 9.5 38 2973
+module menu 6.6 36 3503 boatplan boats city ice land landplan life look patches player save sea sky world
+module meteor 6.8 47 6530 boatplan boats far ice land landplan materials patches sea sky strike world
+module net 6.8 20 3173 boatplan boats ice land meteor patches people player save sea ship sky sound world
+module patches 9.3 18 2234 world
+module paths 8.9 14 1778 world
+module people 9.1 42 6144 world
+module planfaces 9.4 1 198 far landplan sky world
+module player 4.1 124 12195 air boatplan boats chart dinosaurs far ice land landplan life materials people planfaces sea ship sky world
+module save 9.8 22 1700 world
+module sea 7.0 121 13984 far sky world
+module ship 9.5 1 135 boatplan boats far world
+module sky 6.1 158 20460 air far world
+module sound 6.8 109 13277 boatplan boats land landplan life player sea sky world
+module strike 9.8 7 1133
+module talk 7.9 39 9141 goals world
+module trade 7.9 9 1565 asks boats city goals islandmaker kit land landplan materials sky talk world
+module valleychem 9.2 14 2225 landplan world
+module world 4.7 167 9166
+pair boats>land 27 0
+pair boats>world 0 16
+pair city>boats 38 0
+pair city>far 0 1
+pair city>islandmaker 0 4
+pair city>land 158 17
+pair city>landplan 0 1
+pair city>paths 0 2
+pair city>world 0 40
+pair crossing>land 8 0
+pair crossing>life 12 0
+pair crossing>player 2 0
+pair crossing>world 0 3
+pair dinosaurs>islandmaker 0 1
+pair dinosaurs>land 2 0
+pair dinosaurs>legend 0 3
+pair islandmaker>landplan 0 2
+pair land>far 0 1
+pair land>landplan 0 7
+pair land>look 0 3
+pair land>paths 0 4
+pair land>sea 0 2
+pair land>world 0 14
+pair legendshown>land 4 0
+pair life>land 8 0
+pair life>sea 1 1
+pair menu>boats 29 0
+pair menu>city 5 0
+pair menu>land 52 0
+pair menu>life 2 0
+pair menu>look 0 1
+pair menu>player 13 0
+pair menu>sky 0 1
+pair menu>world 0 11
+pair meteor>boats 3 0
+pair meteor>land 26 1
+pair meteor>world 0 1
+pair net>boats 7 0
+pair net>land 58 0
+pair net>player 26 0
+pair net>sky 1 0
+pair net>world 0 1
+pair planfaces>landplan 0 1
+pair player>boats 3 0
+pair player>dinosaurs 2 0
+pair player>land 70 0
+pair player>landplan 0 2
+pair player>life 1 0
+pair player>world 0 8
+pair sea>sky 0 2
+pair sea>world 0 2
+pair sky>far 0 1
+pair sky>world 0 4
+pair sound>land 19 1
+pair sound>life 4 0
+pair sound>player 5 0
+pair sound>world 0 39
+pair trade>city 5 1
+pair trade>land 19 0
+pair trade>world 0 4
+pair valleychem>world 0 5

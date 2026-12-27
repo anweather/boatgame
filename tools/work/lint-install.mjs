@@ -12,7 +12,7 @@ const hooks = path.resolve(root, common, 'hooks');
 const hook = path.join(hooks, 'pre-commit');
 mkdirSync(hooks, { recursive: true });
 writeFileSync(hook, `#!/bin/sh
-# The code's rules on every commit (tools/work/lint-install.mjs wrote this).
+# The code's rules and the modules' health on every commit, the fast mode (tools/work/lint-install.mjs wrote this).
 top="$(git rev-parse --show-toplevel)"
 for lint in "$top/tools/work/lint.mjs" "$top/tools/lint.mjs"; do
   [ -f "$lint" ] && exec node "$lint" --staged >/dev/null
