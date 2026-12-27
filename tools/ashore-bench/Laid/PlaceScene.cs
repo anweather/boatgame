@@ -50,7 +50,7 @@ public static class PlaceScene
         Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = eyes, kind = place }, asked, view, clock, made);
     }
 
-    static Stand Kit(string name, KitMesh mesh, List<Vector3> eyes, bool painted)
+    public static Stand Kit(string name, KitMesh mesh, List<Vector3> eyes, bool painted)
     {
         var s = new ForestShapes.Shape();
         void Corner(Vector3 p, Vector3 n, Color c)

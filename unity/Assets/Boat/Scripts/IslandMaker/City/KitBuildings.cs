@@ -71,6 +71,7 @@ public sealed class KitCity : IKit
     public readonly KitType[] types;
     public KitType[] furniture;
     public BuildingRole[] must = System.Array.Empty<BuildingRole>();
+    public PavingSubstance paving;
     public Dictionary<string, string> streetPieces = new();
     public Dictionary<string, Vector3> flames = new();
     public KitPlaceThing[] placeThings = System.Array.Empty<KitPlaceThing>();

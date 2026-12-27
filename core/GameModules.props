@@ -484,12 +484,13 @@
     <GameModuleFile Include="$(Game)Materials/IslandPlantPalette.cs"                      Module="materials" />
     <GameModuleFile Include="$(Game)Materials/IslandPlantPaletteHome.cs"                  Module="materials" />
     <GameModuleFile Include="$(Game)Materials/KitPalette.cs"                              Module="materials" />
-    <GameModuleFile Include="$(Game)Materials/PavingSubstance.cs"                           Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PavingAt.cs"                                Module="materials" />
-    <GameModuleFile Include="$(Game)Materials/PavingGrowth.cs"                              Module="materials" />
-    <GameModuleFile Include="$(Game)Materials/PavingLaid.cs"                                Module="materials" />
-    <GameModuleFile Include="$(Game)Materials/PavingLaying.cs"                              Module="materials" />
-    <GameModuleFile Include="$(Game)Materials/PavingPattern.cs"                             Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PavingGrowth.cs"                            Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PavingLaid.cs"                              Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PavingLaying.cs"                            Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PavingPattern.cs"                           Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PavingSubstance.cs"                         Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PavingWeeds.cs"                             Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PersonPart.cs"                              Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PlankStrips.cs"                             Module="materials" />
     <GameModuleFile Include="$(Game)Materials/ReefPalette.cs"                             Module="materials" />
@@ -2416,6 +2417,11 @@
     <GameModuleFile Include="$(Game)City/Look/CityMarketPlace.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityPaving.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/KitOnGround.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/PavedStreets.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/PavedStreetsMesh.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/PavedStreetsPacked.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/StreetUpkeep.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/StreetWeeds.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapFolkAside.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapFolkLaid.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapFolkMade.cs"                            Module="city" />

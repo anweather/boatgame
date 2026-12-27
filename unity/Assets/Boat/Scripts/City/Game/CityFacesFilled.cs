@@ -19,6 +19,14 @@ public static class CityFacesFilled
         CityFaces.Nights = new NightsFace();
         CityScene.Ready -= CityIndoorsShown.Begin;
         CityScene.Ready += CityIndoorsShown.Begin;
+        CityScene.Ready -= StreetWeedsShown.Begin;
+        CityScene.Ready += StreetWeedsShown.Begin;
+    }
+
+    public static (Color worn, Color lush) GroundOf(IMadeGround made)
+    {
+        var ground = made != null ? GroundPalette.Of(made) : GroundPalette.Home;
+        return (ground.worn, ground.lush);
     }
 
     sealed class NightsFace : ICityNights
@@ -110,6 +118,7 @@ public static class CityFacesFilled
         public float Height(Vector2 world) => island != null ? island.Height(world) : 0f;
 
         public IslandShape Shape => island != null && island.made is MadeGround m ? m.shape : null;
+        public (Color worn, Color lush) Ground => GroundOf(island?.made);
 
         public int Key => placed != null ? placed.key : -1;
     }

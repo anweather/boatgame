@@ -53,6 +53,7 @@ public class CityScene : MonoBehaviour
     public bool Placed { get; private set; }
     public bool Arrived { get; private set; }
     public CityPaving Paving { get; private set; }
+    public StreetWeeds Weeds { get; private set; }
     public int LaidFrames { get; private set; }
     public CityBlocks Blocks { get; private set; }
     public int SignsLaid { get; private set; }
@@ -256,6 +257,7 @@ public class CityScene : MonoBehaviour
         }
         Paving = sums.paving;
         Blocks = sums.blocks;
+        Weeds = sums.weeds;
         Fronts = sums.fronts;
         Furniture = sums.furniture;
         CityHouses.SignsMoved = sums.signsMoved;
@@ -276,7 +278,7 @@ public class CityScene : MonoBehaviour
         root.SetParent(transform, false);
         root.position = new Vector3(Centre.x, 0f, Centre.y);
         jobs.Begin(EyeLocal());
-        var laying = new CityLaying(jobs, sums, Plan, root, GroundLocal, letters);
+        var laying = new CityLaying(jobs, sums, Plan, root, GroundLocal, letters, Isles.Ground);
         laying.Queue();
         jobs.Add(2, Vector3.zero, LayFurniture, () =>
         {

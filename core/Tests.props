@@ -526,6 +526,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Materials/NewerCompilerTests.cs" Project="materials" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Materials/MaterialRulesTests.cs" Project="materials" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Materials/PavingTests.cs" Project="materials" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Materials/PavingWeedsTests.cs" Project="materials" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Air/FarHazeTests.cs" Project="air" />
     <BoatTest Include="$(Game)Sky/Tests/ForestCapTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/ForestFarTests.cs" Project="far" />
@@ -1122,6 +1123,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/SplitMastsTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityBlocksTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityPavingTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PavedStreetsTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CloudPeakLiftTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/ShadeOfThePeopleTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/BasketRideTests.cs" Project="islandmaker" />

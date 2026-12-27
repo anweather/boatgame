@@ -1,0 +1,192 @@
+// A great city laid on its made island for the ashore bench (#1769), in the order the game lays one (CitySums): its streets as they are today in the building kit's plain looks or paved (--city today|paved), its buildings, what stands between them, its stairs and its furniture from their recipes in their looks' own colours: whole within Near of an eye, plain within Middle, a block past that. Eyes in the city's plan: market, main, side, lane, meet, forsaken, quay, roof, each with a number after it for the nth such place (lane2); or x:z:up>x:z:up.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+public sealed class CityLaid
+{
+    const float Near = 60f, Middle = 220f;
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+    readonly CityPlan plan;
+    readonly CityBlocks blocks = new();
+    readonly CityPaving today = new();
+    readonly PavedStreets paved;
+    readonly Func<Vector2, float> ground;
+    readonly string said = "[]";
+
+    public string Said => said;
+
+    public CityLaid(string folder, Scene.Subject of, IslandShape shape, IslandSites sites, View view, string[] asked)
+    {
+        plan = sites.city ?? throw new Exception("no great city on that island");
+        ground = p => Mathf.Max(BeachPlants.GroundAt(of.island.heights, of.island.n, of.island.step, of.plan.half, p), shape.banks.Masonry(p));
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        float sea = 0f, line = (plan.reach > float.NegativeInfinity ? plan.reach : sea) + CityShore.Margin - 0.3f;
+        foreach (var s in plan.streets) today.Street(s, ground, line);
+        foreach (var a in plan.areas)
+            if (a.kind == "market") today.Earth(a, ground, CityPaving.Reach(plan, a, ground, sea));
+            else if (CityJoins.IsJoint(a)) today.Joint(a, ground);
+            else today.Square(a, ground);
+        foreach (var e in plan.waterfront) today.DoorQuay(e, ground);
+        today.Open(plan, ground);
+        foreach (var p in plan.plots) blocks.Add(p, ground, sea, plan.slip);
+        blocks.Market(plan, ground);
+        today.MarketFloor(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep, ground);
+        today.DoorPaths(plan, blocks.Doors(), ground);
+        var buildings = blocks.made.ToList();
+        var fronts = new CityFronts();
+        fronts.Lay(plan, blocks, ground, sea, today.paths);
+        CityStairs.Lay(plan, blocks, ground);
+        var furniture = new CityFurniture();
+        furniture.Lay(plan, ground, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
+        double laid = clock.Elapsed.TotalSeconds;
+        bool pave = view.city == "paved";
+        paved = new PavedStreets(plan, ground, buildings, today.paths);
+        Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s; paved in {4:0.0} s: {5} pieces, {6} kerbs, {7:0} m, a map of {8} by {9}, {10} triangles; forsaken {11}; today's {12} triangles", plan.name, today.streets, today.metres, laid, clock.Elapsed.TotalSeconds - laid, paved.pieces, paved.kerbs, paved.kerbMetres, paved.laid.wide, paved.laid.deep, paved.Triangles, string.Join(" ", paved.upkeep.forsaken), today.skins.Where(k => k.Key is not (CityPaving.Surface.Wall or CityPaving.Surface.Bare or CityPaving.Surface.Green)).Sum(k => k.Value.triangles.Count / 3)));
+        if (view.city == "map") Map(Path.Combine(folder, "city.txt"));
+        of.eyes = e => Eye(e, of.own.Of);
+        var eyes = asked.Select(a => of.eyes(a).eye).ToList();
+        if (pave) paved.Replaces(today);
+        foreach (var skin in today.skins.Values)
+        {
+            bool kept = skin.surface is CityPaving.Surface.Wall or CityPaving.Surface.Bare or CityPaving.Surface.Green;
+            if (pave && !kept || skin.Count == 0) continue;
+            of.stands.Add(Flat("Street " + skin.surface, skin, skin.surface is CityPaving.Surface.Trodden or CityPaving.Surface.Bare ? KitPalette.SwatchOf(KitLook.Earth).colour : KitPalette.SwatchOf(KitLook.Stone).colour));
+        }
+        foreach (var (name, mesh) in Built(eyes, furniture)) of.stands.Add(PlaceScene.Kit(name, mesh, eyes, false));
+        for (int k = of.stands.Count - 1; k >= 0; k--)
+            if (of.stands[k].by != StandBy.Own && of.stands[k].places.Count > 1) of.stands[k].places.RemoveAll(m => plan.streets.Any(s => s.way.Nearest(new Vector2(m.m03, m.m23), out _) < s.way.halfWidth + 0.5f));
+        if (!pave) return;
+        said = Paved(folder, of);
+        var weeds = new StreetWeeds(paved.Growths());
+        for (int k = 0; k < eyes.Count; k++) PavingScene.Weeds(of, weeds, k, eyes[k], PavingWeeds.DotOf(view.fov, 1080f));
+    }
+
+    IEnumerable<(string, KitMesh)> Built(List<Vector3> eyes, CityFurniture furniture)
+    {
+        KitMesh whole = KitMesh.Made(), plain = new() { plain = true }, block = new();
+        foreach (var k in blocks.kits)
+        {
+            float away = eyes.Min(e => (e - k.corner).magnitude);
+            if (away < Near) whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            else if (away < Middle && k.recipe.role != BuildingRole.Furniture) plain.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            else if (k.recipe.role != BuildingRole.Furniture) block.AddBlock(k.recipe, k.corner, k.turn, k.mirrored);
+        }
+        yield return ("City", whole);
+        yield return ("Plain", plain);
+        yield return ("Block", block);
+        int n = 0;
+        foreach (var kv in furniture.tiles)
+            if (eyes.Min(e => (new Vector2(e.x, e.z) - new Vector2(CityFurniture.MiddleOf(kv.Key.tile).x, CityFurniture.MiddleOf(kv.Key.tile).z)).magnitude) < 110f) yield return ("Furniture " + n++, kv.Value);
+    }
+
+    static Stand Flat(string name, CityPaving.Skin skin, Color colour)
+    {
+        var s = new ForestShapes.Shape();
+        var normals = new Vector3[skin.Count];
+        for (int t = 0; t < skin.triangles.Count; t += 3)
+        {
+            var n = Vector3.Cross(skin.vertices[skin.triangles[t + 1]] - skin.vertices[skin.triangles[t]], skin.vertices[skin.triangles[t + 2]] - skin.vertices[skin.triangles[t]]);
+            for (int k = 0; k < 3; k++) normals[skin.triangles[t + k]] += n;
+        }
+        var c = colour.linear;
+        c.a = 0f;
+        for (int k = 0; k < skin.Count; k++)
+        {
+            s.verts.Add(skin.vertices[k]);
+            s.normals.Add(normals[k].sqrMagnitude > 1e-12f ? normals[k].normalized : Vector3.up);
+            s.colors.Add(c);
+            s.sway.Add(Vector4.zero);
+        }
+        s.tris.AddRange(skin.triangles);
+        var stand = new Stand(name, (s, 1e9f)) { shadow = false, foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f), by = StandBy.Own };
+        stand.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
+        return stand;
+    }
+
+    string Paved(string folder, Scene.Subject of)
+    {
+        var corners = new List<float>();
+        var tris = new List<int>();
+        foreach (var cut in paved.cuts)
+        {
+            int from = corners.Count / 14;
+            foreach (var c in cut.corners) corners.AddRange(new[] { c.at.x, c.at.y, c.at.z, c.normal.x, c.normal.y, c.normal.z, c.lies.x, c.lies.y, c.lies.z, c.lies.w, c.way.x, c.way.y, c.way.z, c.way.w });
+            foreach (int t in cut.triangles) tris.Add(from + t);
+        }
+        Bytes.Write(Path.Combine(folder, "paving-0.bin"), corners);
+        Bytes.Write(Path.Combine(folder, "paving-0-tris.bin"), tris);
+        Bytes.Write(Path.Combine(folder, "paving-0.map"), paved.laid.cells.Select(x => x / 255f).ToArray());
+        var palette = GroundPalette.Of(of.plan.made);
+        string V(Vector4 v) => string.Format(Inv, "[{0},{1},{2},{3}]", v.x, v.y, v.z, v.w);
+        return $"[{{\"id\":0,\"cut\":true,\"count\":{tris.Count},\"map\":[{paved.laid.wide},{paved.laid.deep}],\"numbers\":{{{string.Join(",", paved.laid.Numbers(palette.worn.linear * 0.9f, palette.lush.linear * 0.85f).Select(n => $"\"{n.name}\":{V(n.value)}"))}}}}}]";
+    }
+
+    static Vector2 At(CityStreet s, float share, out Vector2 way)
+    {
+        float want = s.Length * share, gone = 0f;
+        var pts = s.way.points;
+        for (int k = 1; k < pts.Count; k++)
+        {
+            Vector2 a = new(pts[k - 1].x, pts[k - 1].z), b = new(pts[k].x, pts[k].z);
+            float len = (b - a).magnitude;
+            if (gone + len >= want || k == pts.Count - 1)
+            {
+                way = (b - a).normalized;
+                return Vector2.Lerp(a, b, Mathf.Clamp01((want - gone) / Mathf.Max(len, 1e-4f)));
+            }
+            gone += len;
+        }
+        way = Vector2.up;
+        return new Vector2(pts[0].x, pts[0].z);
+    }
+
+    (Vector3 eye, Vector3 at) Eye(string name, Func<string, (Vector3, Vector3)> others)
+    {
+        string word = name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+        int n = word.Length < name.Length && !name.Contains(':') ? int.Parse(name.Substring(word.Length), Inv) : 0;
+        (Vector3, Vector3) Stood(Vector2 p, Vector2 to, float up = 1.65f, float down = 0.75f) => (new Vector3(p.x, ground(p) + up, p.y), new Vector3(to.x, ground(to) + down, to.y));
+        (Vector3, Vector3) Along(IEnumerable<CityStreet> of, float share = 0.3f)
+        {
+            var s = of.ElementAt(n);
+            var p = At(s, share, out var way);
+            return Stood(p, p + way * 12f);
+        }
+        float Off(CityStreet s) => (At(s, 0.5f, out _) - plan.market).magnitude;
+        switch (word)
+        {
+            case "market":
+                float a = n * 1.05f;
+                var from = plan.market + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * (plan.marketRadius - 3f);
+                return Stood(from, plan.market);
+            case "main": return Along(plan.streets.Where(s => s.main && s.Length > 40f).OrderBy(Off));
+            case "side": return Along(plan.streets.Where(s => !StreetUpkeep.Lane(s) && s.rank == RoadRank.Minor && s.Length > 40f).OrderBy(Off));
+            case "lane": return Along(plan.streets.Where(s => StreetUpkeep.Lane(s) && s.Length > 30f && Off(s) > 120f).OrderBy(Off));
+            case "forsaken":
+                var f = paved.upkeep.forsaken[n];
+                var by = plan.streets.OrderBy(s => s.way.Nearest(f, out _)).First();
+                var way2 = new Vector2(by.way.points[^1].x - by.way.points[0].x, by.way.points[^1].z - by.way.points[0].z).normalized;
+                return Stood(f - way2 * 9f, f + way2 * 2f);
+            case "meet":
+                var lanes = plan.streets.Where(s => StreetUpkeep.Lane(s) && s.Length > 14f && Off(s) > 60f).SelectMany(s => new[] { (s, at: At(s, 0f, out var w0), way: w0), (s, at: At(s, 1f, out var w1), way: -w1) }).Where(m => plan.streets.Any(o => o.rank == RoadRank.Minor && !StreetUpkeep.Lane(o) && o.way.Nearest(m.at, out _) < o.way.halfWidth + 0.5f)).OrderBy(m => Off(m.s)).ToList();
+                var here = lanes[n % lanes.Count];
+                return Stood(here.at + here.way * 7f + new Vector2(here.way.y, -here.way.x) * 0.5f, here.at - here.way * 1f, 1.65f, 0f);
+            case "quay": return Stood(plan.quay - plan.seaward * 14f, plan.quay - plan.seaward * 40f);
+            case "roof":
+                var at = plan.market + (plan.market - plan.quay).normalized * (plan.marketRadius + 8f);
+                return (new Vector3(at.x, ground(at) + 13f, at.y), new Vector3(plan.market.x, ground(plan.market), plan.market.y));
+            default: return others(name);
+        }
+    }
+
+    void Map(string file)
+    {
+        using var into = new StreamWriter(file);
+        foreach (var s in plan.streets) into.WriteLine($"street\t{s.name}\t{s.rank}\t{s.kind}\t{s.main}\t{s.level}\t{s.way.halfWidth}\t{string.Join(" ", s.way.points.Select(p => string.Format(Inv, "{0:0.0},{1:0.0},{2:0.0}", p.x, p.y, p.z)))}");
+        foreach (var a in plan.areas) into.WriteLine($"area\t{a.kind}\t{a.at.x:0.0},{a.at.y:0.0}\t{a.radius}\t{a.width}\t{a.depth}\t{a.top}");
+        foreach (var b in blocks.made) into.WriteLine($"made\t{b.mid.x:0.0},{b.mid.y:0.0}\t{b.wide}\t{b.deep}");
+    }
+}

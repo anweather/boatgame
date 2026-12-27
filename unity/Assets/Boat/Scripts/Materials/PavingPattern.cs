@@ -19,6 +19,8 @@ public static class PavingPattern
         return new Vector2((left + right) * 0.5f, (low + high) * 0.5f);
     }
 
+    public static (Vector2 min, Vector2 max) Bounds(PavingLaying how, Vector2Int own) => (new Vector2(End(how, own.x, own.y), Row(how, own.y)), new Vector2(End(how, own.x + 1, own.y), Row(how, own.y + 1)));
+
     public static Vector2Int SquareOf(PavingLaying how, Vector2 p)
     {
         if (how.coursed) return At(how, p).own;

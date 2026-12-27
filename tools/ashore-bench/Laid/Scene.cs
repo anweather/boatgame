@@ -23,6 +23,8 @@ public static class Scene
         public Eyes own;
         public FallsShape falls;
         public string kind;
+        public IslandShape shape;
+        public IslandSites sites;
     }
 
     public static void Write(string folder, int seed, PlacedIsland placed, string[] asked, View view, bool plants, Film film = null)
@@ -53,7 +55,7 @@ public static class Scene
         var stands = Stands.Today(island);
         var eyes = new Eyes(plan, growth, island, stands, view.sunWay);
         film?.Begin(seed, placed, ground.shape, sites, island, view);
-        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = eyes.Of, own = eyes, kind = ground.shape.recipe.biome.id }, asked, view, clock, made, film);
+        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = eyes.Of, own = eyes, kind = ground.shape.recipe.biome.id, shape = ground.shape, sites = sites }, asked, view, clock, made, film);
     }
 
     public static void Written(string folder, int seed, Subject of, string[] asked, View view, System.Diagnostics.Stopwatch clock, double made, Film film = null)
@@ -61,8 +63,9 @@ public static class Scene
         var plan = of.plan;
         var island = of.island;
         var stands = of.stands;
-        var roads = view.paving != null ? PavingScene.Laid(folder, of, view, asked.Length) : null;
+        var roads = view.paving != null ? PavingScene.Laid(folder, of, view, asked) : null;
         if (roads != null) of.eyes = roads.Eye;
+        var city = view.city != null ? new CityLaid(folder, of, of.shape, of.sites, view, asked) : null;
         if (island.Of<UnderfootStep.Made>().bits is { } bits)
             foreach (var where in asked.Select(a => of.eyes(a.Split('~')[0]).eye).Select(e => new Vector2(e.x, e.z)).Distinct())
             {
@@ -305,6 +308,7 @@ public static class Scene
             Field("falls", $"{{\"sheet\":{falls.sheet.tris.Count},\"pool\":{falls.pool.tris.Count},\"stream\":{falls.stream.tris.Count},\"foot\":{N(falls.strikes.x, falls.strikes.z, FallsShape.WhiteWater, falls.strikes.y)}}}");
         }
         if (roads != null) Field("paving", roads.Said);
+        if (city != null) Field("paving", city.Said);
         Field("biome", $"\"{of.kind}\"");
         Field("made", made.ToString("0.0", Inv));
         Field("seconds", clock.Elapsed.TotalSeconds.ToString("0.0", Inv));

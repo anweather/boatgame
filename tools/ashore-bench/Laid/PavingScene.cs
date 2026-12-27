@@ -14,6 +14,8 @@ public sealed class PavingScene
     readonly List<string> said = new();
     readonly float half, Long = 30f;
     Vector2 from, way;
+    string[] eyes;
+    float dot;
 
     public string Said => "[" + string.Join(",", said) + "]";
 
@@ -74,13 +76,13 @@ public sealed class PavingScene
         said.Clear();
     }
 
-    public static PavingScene Laid(string folder, Scene.Subject of, View view, int eyes)
+    public static PavingScene Laid(string folder, Scene.Subject of, View view, string[] names)
     {
         var asked = view.paving.Split(':');
         var paving = new PavingSubstance(SubstanceKind.Named(asked[1].Replace('_', ' ')), PavingLaying.All.First(l => l.name.EndsWith(asked[0], StringComparison.OrdinalIgnoreCase) || l.name.StartsWith(asked[0], StringComparison.OrdinalIgnoreCase)));
-        var s = new PavingScene(of, asked);
+        var s = new PavingScene(of, asked) { eyes = names, dot = PavingWeeds.DotOf(view.fov, 1080f) };
         var dials = view.dials.Split(',').Select(d => d.Split('>').Select(x => x.Split('/').Select(N).ToArray()).ToArray()).ToArray();
-        for (int k = 0; k < Math.Min(dials.Length, eyes); k++) s.One(folder, k, paving, dials[k][0], dials[k][^1]);
+        for (int k = 0; k < Math.Min(dials.Length, names.Length); k++) s.One(folder, k, paving, dials[k][0], dials[k][^1]);
         for (int k = of.stands.Count - 1; k >= 0; k--)
             if (of.stands[k].eye == null) of.stands[k].places.RemoveAll(m => s.On(new Vector2(m.m03, m.m23)));
         return s;
@@ -142,7 +144,7 @@ public sealed class PavingScene
         }
         var map = PathNear.Of(of.plan.WornPaths().Append(worn).ToList(), of.plan.centre);
         Bytes.Write(Path.Combine(folder, $"paving-{id}-near.map"), map.cells.Select(x => x / 255f).ToArray());
-        Grown(laid, id);
+        Grown(laid, id, Eye(eyes[id]).eye);
         var ground = GroundPalette.Of(of.plan.made);
         string V(Vector4 v) => string.Format(Inv, "[{0},{1},{2},{3}]", v.x, v.y, v.z, v.w);
         int held = 0, gone = 0;
@@ -156,30 +158,27 @@ public sealed class PavingScene
         said.Add($"{{\"id\":{id},\"cut\":{(paving.laying.coursed ? "true" : "false")},\"count\":{tris.Count},\"map\":[{laid.wide},{laid.deep}],\"near\":[{map.wide},{map.deep}],\"nearRect\":{V(map.Rect)},\"numbers\":{{{string.Join(",", laid.Numbers(ground.worn.linear * 0.9f, ground.lush.linear * 0.85f).Select(n => $"\"{n.name}\":{V(n.value)}"))}}}}}");
     }
 
-    static readonly Dictionary<PavingGrowth.Kind, (IslandPlant plant, float size)[]> Plants = new()
-    {
-        [PavingGrowth.Kind.Tuft] = new[] { (IslandPlant.Marram, 0.3f), (IslandPlant.MeadowGrass, 0.6f), (IslandPlant.Marram, 0.42f) },
-        [PavingGrowth.Kind.Weed] = new[] { (IslandPlant.Bracken, 0.3f), (IslandPlant.ScurvyGrass, 0.7f), (IslandPlant.Bracken, 0.2f) },
-        [PavingGrowth.Kind.Flower] = new[] { (IslandPlant.Daisy, 0.6f), (IslandPlant.Poppy, 0.5f), (IslandPlant.Daisy, 0.5f) },
-    };
+    void Grown(PavingLaid laid, int id, Vector3 eye) => Weeds(of, new StreetWeeds(laid.Growths().Select(g => (g, new Vector3(g.at.x, Ground(g.at) + Lift - laid.DropAt(g.at) - 0.005f, g.at.y)))), id, eye, dot);
 
-    void Grown(PavingLaid laid, int id)
+    public static void Weeds(Scene.Subject of, StreetWeeds weeds, int id, Vector3 eye, float dot)
     {
-        var by = new Dictionary<int, Stand>();
-        foreach (var g in laid.Growths())
+        var by = new Dictionary<(int, int), Stand>();
+        int seen = 0, triangles = 0, bare = Environment.GetEnvironmentVariable("BENCH_WEEDS_ALL") == "1" ? 1 : 0;
+        weeds.Near(eye, bare == 1 ? 1e-6f : dot, (w, level, place) =>
         {
-            var (plant, size) = Plants[g.kind][(int)(g.turn * 7.3f) % 3];
-            int slot = IslandPlantStand.Slot(plant, (int)(g.turn * 3.1f) % Mathf.Max(1, IslandPlantShapes.ShapesOf(plant)));
-            if (!by.TryGetValue(slot, out var stand))
+            int slot = IslandPlantStand.Slot(w.plant, w.shape % Mathf.Max(1, IslandPlantShapes.ShapesOf(w.plant)));
+            if (bare == 1) level = 0;
+            if (!by.TryGetValue((slot, level), out var stand))
             {
-                var to = IslandPlantShapes.LevelsOf(plant);
-                var leafed = Stands.Sheet is { } sheet ? IslandPlantStand.LeafedOf(slot, sheet) : null;
-                var shapes = leafed ?? IslandPlantStand.ShapesOf(slot);
-                by[slot] = stand = new Stand("Growth " + plant, (shapes[0], to.whole), (shapes[1], to.low), (shapes[2], to.far)) { tint = IslandPlantStand.Tint, foot = IslandPlantStand.FootLight, shadow = true, alike = true, by = StandBy.Own, leaves = LeafGrowth.Of(plant), leafed = leafed != null, eye = id };
+                var shape = IslandPlantStand.ShapesOf(slot)[level];
+                by[(slot, level)] = stand = new Stand("Growth " + w.plant, (shape, 1e9f)) { tint = IslandPlantStand.Tint, foot = IslandPlantStand.FootLight, shadow = level == 0, alike = true, by = StandBy.Own, leaves = LeafGrowth.Of(w.plant), eye = id };
                 of.stands.Add(stand);
             }
-            stand.places.Add(Matrix4x4.TRS(new Vector3(g.at.x, Ground(g.at) + Lift - laid.DropAt(g.at) - 0.005f, g.at.y), Quaternion.Euler(0f, g.turn, 0f), Vector3.one * (g.size * size)));
-        }
+            stand.places.Add(place);
+            seen++;
+            triangles += stand.levels[0].shape.Tris;
+        });
+        Console.WriteLine($"weeds round eye {id}: {seen} of {weeds.Count}, {triangles} triangles");
     }
 
     public (Vector3 eye, Vector3 at) Eye(string name)

@@ -12,14 +12,15 @@ public sealed class CityLaying
     readonly Transform root;
     readonly System.Func<Vector2, float> ground;
     readonly Material letters;
+    readonly (Color worn, Color lush) earth;
     Transform houses, all, solid, signs, street;
 
     public string Waterfront { get; private set; } = "";
 
-    public CityLaying(CityJobs jobs, CitySums sums, CityPlan plan, Transform root, System.Func<Vector2, float> ground, Material letters)
+    public CityLaying(CityJobs jobs, CitySums sums, CityPlan plan, Transform root, System.Func<Vector2, float> ground, Material letters, (Color worn, Color lush) earth)
     {
         (this.jobs, this.sums, this.plan) = (jobs, sums, plan);
-        (this.root, this.ground, this.letters) = (root, ground, letters);
+        (this.root, this.ground, this.letters, this.earth) = (root, ground, letters, earth);
     }
 
     public void Queue()
@@ -39,6 +40,12 @@ public sealed class CityLaying
     void Ground()
     {
         string theme = plan.theme.id;
+        if (sums.paved != null)
+        {
+            var paving = new CityPaved(root, sums.paved, earth);
+            jobs.First(CityScene.LayGround, paving.Look, "the paving's stones");
+            foreach (var cut in sums.paved.cuts) jobs.Add(0, cut.middle, CityScene.LayGround, () => paving.Draw(cut), "a tile of paving");
+        }
         foreach (var cut in sums.cuts) jobs.Add(0, cut.middle, CityScene.LayGround, () => CityGround.Draw(root, cut, theme));
         var (qf, qt) = CityPaving.QuayLine(plan);
         var quayAt = new Vector3((qf.x + qt.x) * 0.5f, 0f, (qf.y + qt.y) * 0.5f);

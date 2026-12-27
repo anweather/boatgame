@@ -16,6 +16,7 @@ public interface ICityIslands
     bool Raised { get; }
     float Height(Vector2 world);
     IslandShape Shape { get; }
+    (Color worn, Color lush) Ground { get; }
     int Key { get; }
 }
 

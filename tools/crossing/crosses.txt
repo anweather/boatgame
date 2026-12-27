@@ -209,6 +209,8 @@ City/Game/YardTold.cs
 City/Look/CityBlockSkin.cs
 City/Look/CityMarketPlace.cs
 City/Look/KitOnGround.cs
+City/Look/StreetUpkeep.cs
+City/Look/StreetWeeds.cs
 City/Scene/CapFolkAside.cs
 City/Scene/CapFolkLaid.cs
 City/Scene/CapFolkMade.cs
@@ -1355,6 +1357,7 @@ Materials/PavingLaid.cs
 Materials/PavingLaying.cs
 Materials/PavingPattern.cs
 Materials/PavingSubstance.cs
+Materials/PavingWeeds.cs
 Materials/PersonPart.cs
 Materials/PlankStrips.cs
 Materials/ReefPalette.cs

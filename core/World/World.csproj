@@ -22,6 +22,11 @@
     <Compile Include="$(Game)City/Look/KitOnGround.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/CityFronted.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/CityPaving.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/StreetWeeds.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/StreetUpkeep.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/PavedStreets.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/PavedStreetsPacked.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/PavedStreetsMesh.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Breakers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Seeded.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SolidFolk.cs" Link="Game/%(Filename)%(Extension)" />
@@ -886,6 +891,7 @@
     <Compile Include="$(Game)Materials/PavingSubstance.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/PavingAt.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/PavingGrowth.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Materials/PavingWeeds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/PavingLaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/PavingLaying.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/PavingPattern.cs" Link="Game/%(Filename)%(Extension)" />

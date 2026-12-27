@@ -10,6 +10,8 @@ public sealed class CitySums
     readonly HashSet<CityPaving.Surface> cobbledAlready;
 
     public CityPaving paving;
+    public PavedStreets paved;
+    public StreetWeeds weeds;
     public CityBlocks blocks;
     public CityFronts fronts;
     public IslandShape shape;
@@ -29,7 +31,7 @@ public sealed class CitySums
     public readonly List<(string part, double ms)> took = new();
     public double cobblesAlongside;
 
-    public const string Streets = "streets", Plots = "plots", Market = "market", DoorPaths = "door paths", Fronts = "fronts", Tiles = "buildings' tiles", Signs = "signs' spots", Furniture = "furniture", Cobbles = "cobbles", Cut = "the ground cut into tiles", Farmsteads = "the hinterland's farmsteads and hamlets";
+    public const string Flags = "paved streets", Streets = "streets", Plots = "plots", Market = "market", DoorPaths = "door paths", Fronts = "fronts", Tiles = "buildings' tiles", Signs = "signs' spots", Furniture = "furniture", Cobbles = "cobbles", Cut = "the ground cut into tiles", Farmsteads = "the hinterland's farmsteads and hamlets";
     public const string Stairs = "the terrace stairs";
 
     public CitySums(CityPlan plan, System.Func<Vector2, float> ground, float line, float sea, HashSet<CityPaving.Surface> cobbledAlready)
@@ -62,6 +64,15 @@ public sealed class CitySums
         var parts = new List<string>();
         foreach (var (part, ms) in took) parts.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1:0} ms", part, ms));
         return string.Join(", ", parts) + string.Format(System.Globalization.CultureInfo.InvariantCulture, " (the cobbles {0:0} ms alongside the rest, the tiles side by side)", cobblesAlongside);
+    }
+
+    void Pave()
+    {
+        paved = new PavedStreets(plan, ground, blocks.made, paving.paths);
+        paved.Replaces(paving);
+        weeds = new StreetWeeds(paved.Growths());
+        Took(Flags);
+        Begin();
     }
 
     public void Sum()
@@ -101,6 +112,7 @@ public sealed class CitySums
         paving.DoorPaths(plan, blocks.Doors(), ground);
         Took(DoorPaths);
         Begin();
+        if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) Pave();
         fronts = new CityFronts();
         fronts.Lay(plan, blocks, ground, sea, paving.paths);
         frontsSaid = fronts.Said();

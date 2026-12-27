@@ -76,6 +76,7 @@ public static class ChalkKit
             KitType.Piece("", "oak seesaw", 3f, 0.6f, ChalkCityFronts.OakSeesaw, "an oak plank over a sarsen, a child at each end; sit"),
         })
     {
+        paving = new PavingSubstance(SubstanceKind.Chalk, PavingLaying.Flags),
         settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string>
         {
             [SettlementRole.Landing] = "fish landing",
