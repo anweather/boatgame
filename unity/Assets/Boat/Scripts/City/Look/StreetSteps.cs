@@ -21,7 +21,7 @@ public sealed class StreetSteps
         var upkeep = new StreetUpkeep(plan);
         var looks = city?.earthwork ?? EarthworkLooks.Plain;
         laid.worn = CityFloors.Earthen(plan);
-        if (laid.worn) looks = looks.Lipless();
+        if (laid.worn) looks = looks.OnEarth();
         foreach (var s in plan.streets)
             if (s.level && s.way.points.Count > 1 && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway) laid.Along(s, blocks, city?.id, looks, upkeep);
         return laid;
@@ -146,7 +146,7 @@ public sealed class StreetSteps
             {
                 int salt = 49300 + k * 17 + j * 3;
                 float to = j == slabs - 1 ? wide : wide * (j + 1 + (Seeded.Unit(seed, salt) - 0.5f) * 0.5f) / slabs, y = top - (1f - wear.upkeep) * 0.05f * Seeded.Unit(seed, salt + 1), end = to - (j == slabs - 1 ? 0f : 0.015f);
-                string look = !looks.lipless && Seeded.Unit(seed, salt + 2) < wear.Green * 0.4f ? looks.mossed : Seeded.Unit(seed, salt + 2) > 0.75f ? looks.lipless ? looks.old : looks.stone : looks.coping;
+                string look = !looks.onEarth && Seeded.Unit(seed, salt + 2) < wear.Green * 0.4f ? looks.mossed : Seeded.Unit(seed, salt + 2) > 0.75f ? looks.onEarth ? looks.old : looks.stone : looks.coping;
                 var g = Skin(look, GrownShown.Whole);
                 EarthworkFace.Quad(g, new Vector3(x, y - Thick, front), new Vector3(x, y, front), new Vector3(end, y, front), new Vector3(end, y - Thick, front));
                 EarthworkFace.Quad(g, new Vector3(x, y, front), new Vector3(x, y, back), new Vector3(end, y, back), new Vector3(end, y, front));

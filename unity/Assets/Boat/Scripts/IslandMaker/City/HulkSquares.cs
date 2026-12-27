@@ -39,7 +39,7 @@ public static class HulkSquares
             ChalkParts.Bar(r, k % 2 == 0 ? Worn : CityLooks.OldPlank, foot, heads[k] + Vector3.up * 0.25f, 0.15f);
             ChalkParts.Bar(r, Rope, heads[k], foot + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 0.3f + Vector3.up * 0.03f, 0.03f);
         }
-        Canvased(r, heads[0], heads[1], heads[2], heads[3], 1.05f, Canvas, seed);
+        Canvased(r, heads[0], heads[1], heads[2], heads[3], 1.05f, HulkCityHulls.Canvas, seed);
         Turned(r, m, 14, (i, j) => j is 2 or 5 ? CityLooks.OldRope : i % 3 == 0 ? Tar : Worn, (0f, 0.05f), (0f, 0.84f), (0.34f, 0.93f), (0.44f, 0.96f), (0.85f, 1f), (1.24f, 0.96f), (1.34f, 0.94f), (1.62f, 0.86f), (1.64f, 0.76f), (1.5f, 0.05f));
         p.Pool(m + Vector3.up * 1.56f, 1.4f, 1.4f, true);
         for (int k = 0; k < 4; k++)
@@ -86,7 +86,7 @@ public static class HulkSquares
             heads[k] = m + new Vector3(Mathf.Cos(a) * 1.9f, 2.45f, Mathf.Sin(a) * 1.9f);
             ChalkParts.Bar(r, Worn, m + new Vector3(Mathf.Cos(a) * 1.72f, 0f, Mathf.Sin(a) * 1.72f), heads[k], 0.08f);
         }
-        Canvased(r, heads[0], heads[1], heads[2], heads[3], -0.8f, seed % 2 == 0 ? Canvas : "kit.rustboard", seed);
+        Canvased(r, heads[0], heads[1], heads[2], heads[3], -0.8f, seed % 2 == 0 ? HulkCityHulls.Canvas : "kit.rustboard", seed);
         SquareStuff.Shade(p, 1.35f, 0.47f);
     }
 
@@ -123,6 +123,6 @@ public static class HulkSquares
             ChalkParts.Bar(r, Worn, new Vector3(x, 0f, 0.1f), new Vector3(x, high, 0.05f), 0.08f);
             ChalkParts.Bar(r, Worn, new Vector3(x, 0f, 1.75f), new Vector3(x, high + 0.45f, 1.75f), 0.08f);
         }
-        Canvased(r, new Vector3(-0.2f, high, -0.3f), new Vector3(w + 0.2f, high, -0.3f), new Vector3(w + 0.2f, high + 0.5f, 1.9f), new Vector3(-0.2f, high + 0.5f, 1.9f), 0.2f, seed % 3 == 0 ? "kit.rustboard" : seed % 3 == 1 ? Canvas : CityLooks.Linen, seed);
+        Canvased(r, new Vector3(-0.2f, high, -0.3f), new Vector3(w + 0.2f, high, -0.3f), new Vector3(w + 0.2f, high + 0.5f, 1.9f), new Vector3(-0.2f, high + 0.5f, 1.9f), 0.2f, seed % 3 == 0 ? "kit.rustboard" : seed % 3 == 1 ? HulkCityHulls.Canvas : CityLooks.Linen, seed);
     }
 }

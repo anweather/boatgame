@@ -73,6 +73,7 @@ public sealed class StreetBedLaying
             var shelf = SquareShelf.Found(shape.Height, plan, a, bedded, shelves);
             shelves.Add(shelf);
             a.shelf = shelf;
+            shelf.behind = shape.beds.byTheMetre ? SquareShelf.BehindTheFace : 0f;
             shape.beds.Level(LevelPlaces.Middle(a), LevelPlaces.Round(a), a.top, !CityShore.Boards(plan), false, shelf);
             plan.levelled++;
         }

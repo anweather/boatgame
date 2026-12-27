@@ -119,7 +119,7 @@ public sealed class TroddenMap
 
     public Vector2 Bent(Vector2 p) => p + new Vector2(Noise(p, 4.3f, 11), Noise(p, 4.3f, 12)) * Bend;
 
-    public const float StreetFull = 0.8f, StreetGone = 1.22f, StreetStrays = 1.1f, RutOf = 0.62f;
+    public const float StreetFull = 0.8f, StreetGone = 1.22f, StreetStrays = 1.1f, RutOf = 0.7f;
 
     void Way(TroddenWay w)
     {
@@ -160,6 +160,7 @@ public sealed class TroddenMap
                     float round = Mathf.Max(0.17f, texel * 0.9f), rut = Fall(d, round * 0.3f, round * 1.5f) * Mathf.Clamp01(0.75f + 0.8f * Noise(p, 6.5f, 16));
                     hollow[c] = Mathf.Max(hollow[c], RutOf * rut);
                     tread[c] = Mathf.Max(tread[c], w.wear * rut);
+                    tone[c] = Mathf.Lerp(tone[c], -0.34f, rut);
                     return;
                 }
                 float edge = 0.5f * Noise(p, 3.4f, 13) + 0.25f * Noise(p, 1.2f, 17), bare = Fall(d, w.half * StreetFull + edge, w.half * StreetGone + 0.3f + edge);

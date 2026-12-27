@@ -50,7 +50,19 @@ public static class EarthRuns
                 stands[b] &= s.shaved[b] == 0f;
             }
             Ring(shape, plan, a, stands, s.cut[0], 0, true);
+            if (s.behind > 0f) Eased(s.cut[0]);
         }
+    }
+
+    public const int EasedOver = 4;
+
+    static void Eased(float[] weights)
+    {
+        var stood = (float[])weights.Clone();
+        int n = weights.Length;
+        for (int b = 0; b < n; b++)
+            for (int d = 1; d < EasedOver && stood[b] < 1f; d++)
+                weights[b] = Mathf.Max(weights[b], Mathf.Max(stood[(b + d) % n], stood[(b - d + n) % n]) * (1f - d / (float)EasedOver));
     }
 
     static bool Falls(IslandShape shape, CityPlan plan, CityArea a, int b, int terrace)

@@ -5,7 +5,7 @@ using UnityEngine;
 public static class EarthworkFace
 {
     public const string Name = "cut face";
-    public const float Proud = 0.22f, LipBack = 0.9f, LipOver = 0.16f, LipSteepest = 0.9f, PaintedProud = 0.3f;
+    public const float Proud = 0.22f, LipBack = 0.9f, LipOver = 0.16f, LipSteepest = 0.9f;
 
     static float U(int seed, int k) => Seeded.Unit(seed, 49100 + k);
 
@@ -23,7 +23,7 @@ public static class EarthworkFace
             return skins[look] = g;
         }
         Beds(Skin, looks, length, heights, highest, ground, from, wear, seed);
-        if (!looks.lipless) Lip(Skin(looks.turf), length, heights, from);
+        Lip(Skin(looks.turf), length, heights, from);
         Talus(r, Skin(looks.rockOld), looks, length, heights, from, wear, seed);
         Painted(r, looks, length, heights, highest, ground);
         Mitre(r, length, 0f, ends);
@@ -59,7 +59,7 @@ public static class EarthworkFace
                 Vector3 a = P(x0, y0, h0, 0f), e = P(x0, y1, h0, 0.05f), c = P(x1, y1, h1, 0.05f), d = P(x1, y0, h1, 0f);
                 Quad(skin(look), a, e, c, d);
                 if (y1 < Mathf.Min(h0, h1)) Quad(skin(looks.rockOld), e, new Vector3(x0, y1, y1 * SquareShelf.Lean + 0.1f), new Vector3(x1, y1, y1 * SquareShelf.Lean + 0.1f), c);
-                if (!looks.lipless && wear.Green > 0.12f && U(seed, 60 + b * 13 + k) < wear.Green * 0.5f && y1 < Mathf.Min(h0, h1) - 0.2f) Tuft(skin(looks.turf), (e + c) * 0.5f, 0.6f, seed, b * 13 + k);
+                if (!looks.onEarth && wear.Green > 0.12f && U(seed, 60 + b * 13 + k) < wear.Green * 0.5f && y1 < Mathf.Min(h0, h1) - 0.2f) Tuft(skin(looks.turf), (e + c) * 0.5f, 0.6f, seed, b * 13 + k);
                 Marks(skin(looks.mark), a, d, c, e, wear, seed, b * 13 + k);
             }
             if (looks.nodule == null || !Flinted(b) || y0 < 0.3f) continue;
@@ -93,10 +93,10 @@ public static class EarthworkFace
             Vector3 P(float x, float y, float h) => new(x, Mathf.Min(y, h), Mathf.Min(y, h) * SquareShelf.Lean - Proud - proud);
             Quad(g, P(0f, y0, h0), P(0f, y1, h0), P(length, y1, h1), P(length, y0, h1));
         }
-        Strip(Band(looks.rock), -0.2f, highest, looks.lipless ? PaintedProud : 0f);
+        Strip(Band(looks.rock), -0.2f, highest, 0f);
         var foot = Band(looks.rockOld);
         Quad(foot, new Vector3(0f, -0.06f, -0.7f - Proud), new Vector3(0f, Mathf.Min(h0, 0.35f), 0f), new Vector3(length, Mathf.Min(h1, 0.35f), 0f), new Vector3(length, -0.06f, -0.7f - Proud));
-        if (!looks.lipless && Mathf.Abs(h1 - h0) <= LipSteepest * length) Quad(Band(looks.turf), new Vector3(0f, h0 - 0.2f, h0 * SquareShelf.Lean - Proud - LipOver), new Vector3(0f, h0 + 0.04f, h0 * SquareShelf.Lean + 0.4f), new Vector3(length, h1 + 0.04f, h1 * SquareShelf.Lean + 0.4f), new Vector3(length, h1 - 0.2f, h1 * SquareShelf.Lean - Proud - LipOver));
+        if (Mathf.Abs(h1 - h0) <= LipSteepest * length) Quad(Band(looks.turf), new Vector3(0f, h0 - 0.2f, h0 * SquareShelf.Lean - Proud - LipOver), new Vector3(0f, h0 + 0.04f, h0 * SquareShelf.Lean + 0.4f), new Vector3(length, h1 + 0.04f, h1 * SquareShelf.Lean + 0.4f), new Vector3(length, h1 - 0.2f, h1 * SquareShelf.Lean - Proud - LipOver));
         if (looks.nodule == null) return;
         var flint = Band(looks.nodule);
         for (int b = Mathf.FloorToInt((ground - 0.4f) / BedEvery) - 1; BedFoot(b) - ground < highest; b++)
