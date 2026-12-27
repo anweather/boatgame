@@ -486,7 +486,9 @@ shows what changed.
   reads as 6%; then the hottest, what held the card back, what else was busy, and a WARNING when the card's clock fell.
   `node tools/measure/watched.mjs <results.csv> ...` says it again of kept runs; `--unwatched` leaves it out. The
   processor's temperature is not there: Windows gives it only to a driver with administrator rights, and its clock tells
-  the same. The first view is timed while the game's own workers still load the world.
+  the same. Before the first view the bench waits until
+  the game's workers are quiet (`Measure/WorkersQuiet.cs`: the game under 45% of all threads for three seconds, 60 s at
+  most) and writes how long into the table (`# waited`); lines and nights timed before that are named and not compared.
 - **Each view draws the weather it names (T06):** `Scripts/Measure/BenchViews.cs`
   gives each view its weather beside its place and clock (the wind, the cloud,
   a storm overhead or one in sight at a distance and bearing, the swell), set

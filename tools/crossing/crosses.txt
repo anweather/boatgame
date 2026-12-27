@@ -1130,7 +1130,6 @@ Look/AshoreShapesYard.cs
 Look/BeachSands.cs
 Look/BirdKind.cs
 Look/CalmBand.cs
-Look/PlantBox.cs
 Look/DriftwoodShape.cs
 Look/FallenPalms.cs
 Look/FireFlow.cs
@@ -1178,6 +1177,7 @@ Look/PlantAfarKept.cs
 Look/PlantAfarPieces.cs
 Look/PlantAfarSeen.cs
 Look/PlantAfarWood.cs
+Look/PlantBox.cs
 Look/PlantBrush.cs
 Look/PlantBrushTurned.cs
 Look/PlantKit.cs
@@ -1226,6 +1226,7 @@ Measure/PadPilot.cs
 Measure/PadWay.cs
 Measure/PassageHelm.cs
 Measure/WalkerReach.cs
+Measure/WorkersQuiet.cs
 Menu/HandsLearnt.cs
 Menu/HelmShown.cs
 Menu/MicShell.cs
