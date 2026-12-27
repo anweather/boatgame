@@ -28,17 +28,25 @@ public static class KitOnGround
         return most;
     }
 
+    public const float PileThick = 0.5f, PileHigh = 0.6f;
+
+    static bool IsPile(Vector3 lo, Vector3 hi) => hi.x - lo.x <= PileThick && hi.z - lo.z <= PileThick && hi.y - lo.y >= PileHigh;
+
+    public const float FloorWide = 2.5f, FloorThin = 0.6f;
+
+    static bool IsFloor(Vector3 lo, Vector3 hi) => hi.x - lo.x >= FloorWide && hi.z - lo.z >= FloorWide && hi.y - lo.y <= FloorThin;
+
     public const float CarriedUnder = 0.3f, CarriedFrom = 0.004f;
     public const int CarriedCourses = 4;
     public const string Threshold = "kit.opening";
 
-    public static int CarryDown(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground)
+    public static int CarryDown(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground, bool pilesOnly = false, string footing = null)
     {
         var under = new List<KitSolid>();
         foreach (var s in r.near)
         {
             s.Bounds(out var lo, out var hi);
-            if (lo.y > OnTheGround) continue;
+            if (lo.y > OnTheGround || pilesOnly && !IsPile(lo, hi)) continue;
             float low = float.MaxValue;
             for (int i = 0; i < 5; i++)
             {
@@ -65,7 +73,7 @@ public static class KitOnGround
                     under.Add(new KitSolid(SolidShape.Box, CityBlocks.CarriedLook, s.part, new Vector3(mid.x, to - each * (k + 0.5f), mid.z), new Vector3(size.x, each, size.z), Quaternion.identity, 0, 0f, BoneForm.AlongY));
                 continue;
             }
-            under.Add(new KitSolid(round ? SolidShape.Round : SolidShape.Box, s.look, s.part, new Vector3(mid.x, (from + to) * 0.5f, mid.z), new Vector3(size.x, to - from, size.z), Quaternion.identity, 0, 0f, BoneForm.Plain));
+            under.Add(new KitSolid(round ? SolidShape.Round : SolidShape.Box, footing != null && !round && IsFloor(lo, hi) ? footing : s.look, s.part, new Vector3(mid.x, (from + to) * 0.5f, mid.z), new Vector3(size.x, to - from, size.z), Quaternion.identity, 0, 0f, BoneForm.Plain));
         }
         r.near.AddRange(under);
         return under.Count;

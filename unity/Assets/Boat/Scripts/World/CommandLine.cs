@@ -72,6 +72,7 @@ public static class CommandLine
         new("-chance-bag", "world", "off: each sign of a chance moment at its own odds, whatever came before", "#1341"),
         new("-cirrus-combed", "sky", "on (D66); -not cirrus-combed: the cirrus as a sheet"),
         new("-city", "city", "off"),
+        new("-city-houses-whole", "city", "off: in the stilt, cap, cone, cliff, giant, hulk and salt cities most buildings are plain blocks (on: every kind in its own shape, KitBuildings.Waits; the chalk city has -chalk-houses)"),
         new("-city-above", "measure", "off"),
         new("-city-above-at", "measure", "unset: the market"),
         new("-city-above-the-clouds", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning in its lift"),
@@ -414,17 +415,4 @@ public static class CommandLine
         new("-whales", "life", "on (D66); -not whales: no whale is met on a crossing"),
         new("-<weather setting>", "sky", "unset: pace.json, else the setting's own (WeatherSetting), one a setting each kind of weather declares", "W01"),
     };
-}
-
-public readonly struct CommandSwitch
-{
-    public readonly string name, owner, byDefault, issue;
-
-    public CommandSwitch(string name, string owner, string byDefault, string issue = "")
-    {
-        this.name = name;
-        this.owner = owner;
-        this.byDefault = byDefault;
-        this.issue = issue;
-    }
 }

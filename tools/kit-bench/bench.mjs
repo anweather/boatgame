@@ -52,6 +52,8 @@ const leafLight = (up) => {
 };
 const cutHere = (program) => ({ ...program, text: '#define LEAF_LIT\n' + said(sampledCut(program.text.replace('#include "CutLight.hlsl"', () => readFileSync(join(lookShaders, 'CutLight.hlsl'), 'utf8'))), [['Aired(lit, p)', 'BenchHazed(lit, p)'], ['SampleSH(n)', '(SampleSH(n) * BenchSkyOpen(p, n))']]) });
 
+const withoutThePeaksCloud = (program) => ({ ...program, text: said(program.text, [['TEXTURE3D(_CloudShape); SAMPLER(sampler_CloudShape);', ''], ['#include "PeakCapForm.hlsl"', 'float4 _PeakCapAt;\nfloat CapBefore(float3 p) { return 0.0; }']]) });
+
 export function compiled(t) {
   const out = join(build, 'spv'), stamp = join(out, 'reflects.json');
   const read = [kitShaders, lookShaders, join(boat, 'Scripts/Land/Shaders'), join(boat, 'Scripts/Land/Shaders'), join(here, '../ashore-bench/include'), join(boat, 'Scripts/World/Shaders'), join(boat, 'Scripts/Air/Shaders'), join(boat, 'Scripts/Sky/Shaders'), join(here, 'include'), join(here, '../sky-bench/include')];
@@ -62,7 +64,7 @@ export function compiled(t) {
   const words = ['_MAIN_LIGHT_SHADOWS', 'MAIN_LIGHT_CALCULATE_SHADOWS', '_SHADOWS_SOFT', '_LIGHT_LAYERS', 'KIT_WET', '_ADDITIONAL_LIGHTS'].flatMap((w) => ['-D', w]);
   const dxc = (src, stage, entry, name, more = []) => run(t.dxc, [...more, '-HV', '2018', '-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-T', `${stage}_6_0`, '-E', entry, ...words, ...more, ...includes, src, '-Fo', join(out, name)], t.env);
   const kit = readFileSync(join(kitShaders, 'Kit.shader'), 'utf8').replaceAll('#include_with_pragmas', '#include');
-  const programs = { kit: passProgram(kit, 0), shadow: passProgram(kit, 1), tone: passProgram(readFileSync(join(boat, 'Scripts/Sky/Shaders/ToneCurve.shader'), 'utf8'), 0), mirror: passProgram(readFileSync(join(kitShaders, 'WetMirror.shader'), 'utf8'), 0) };
+  const programs = { kit: passProgram(kit, 0), shadow: passProgram(kit, 1), tone: withoutThePeaksCloud(passProgram(readFileSync(join(boat, 'Scripts/Sky/Shaders/ToneCurve.shader'), 'utf8'), 0)), mirror: passProgram(readFileSync(join(kitShaders, 'WetMirror.shader'), 'utf8'), 0) };
   const flame = passProgram(readFileSync(join(boat, 'Scripts/Land/Shaders/Flame.shader'), 'utf8'), 1), smoke = passProgram(readFileSync(join(boat, 'Scripts/Land/Shaders/Smoke.shader'), 'utf8'), 0);
   Object.assign(programs, { flame: benchBlown(flame, 'c.rgb, 1.0 - c.a'), smoke: benchBlown(smoke, 'c.rgb * c.a, 1.0 - c.a') });
   const cutShader = readFileSync(join(lookShaders, 'CutLeaf.shader'), 'utf8');

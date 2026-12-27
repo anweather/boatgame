@@ -15,6 +15,11 @@ It is not the city's plan (`../../IslandMaker/City/`), its scene (`../Scene/`) o
 - **Walls and cuts** (#1783, every city, no switch): `EarthworksLaid` stands the kit's retaining walls and cut faces round every square's shelf and along street sides, each carried down to the drawn ground;
   `StreetSteps` lays steps down a street where it is steeper than 1 in 4 (drawn only, no collider: the feet walk the ramp). Both run in `CitySums`, are drawn with the buildings and so have the three levels.
   The ground at their feet is drawn on the half-metre skin (`MadeIslands/MadeGroundWorked`), as the 4 m grid cannot hold a step. Pictures: the bench's eyes `wall` and `cut`.
+- **Seven cities' houses (`-city-houses-whole`, off; #1785):** `KitCity.waiting` names the kinds a kit has but a city does not lay without its switch (`KitBuildings.FlagOf`:
+  chalk has its own). With it `CityBlocks` lays them by three rules bone and chalk do not have: `KitDoorstep` (the floor clear of the ground, a house under its own raised
+  street lifted to it on a causeway, steps down from a door), `CityAfloat` (hulls at their waterline, jetties at their bank, the hulks' walkways) and what stands in an open
+  building drawn (`SeenInto`). A kit with `braced` has its loose parts held (`../../IslandMaker/City/KitBraces`). Count what stands wrong:
+  `core/Islands houses-counted <city> 10 worst`; one kit's recipes: `houses-counted kinds <city>`. `CityHousesWholeTests`; `docs/research/looks/seven-cities-houses/`.
 - **May reference:** `Boat.World`, `Boat.Materials`, `Boat.LandPlan`, `Boat.IslandMaker`, `Boat.CityKindFaces`, the building kit (`Boat.Kit`) and its drawer (`Boat.KitDrawn`, C164: `KitDrawn` and `KitLevels` were here, now `../../Kit/Drawn/`; the kit's paints and each look's material are the drawer's, through `MaterialFaces`).
 - **Shaders:** none of its own; the kit's `Kit.shader` is the material library's (`../../Materials/Shaders/`), the city's own shaders are the game
   side's (`../Game/Shaders/`, R21). **Tests:** in the island maker's project (`core/Tests.Islandmaker/`:

@@ -48,7 +48,12 @@ public static class StiltKit
                 "under one stilt house in two, in the water market, in the smokehouse and in the crab seller's pen", "haul a pot up by its rope with both hands, take the crabs out, drop it back"),
             KitType.Piece("", "hive log", 1.4f, 0.6f, StiltFurniture.HiveLog, "a hollow mangrove log hung level from a post's arm, the bees' door at one end, sealed with wax at the other: honey and wax for the candles",
                 "in the canoe yards, beside the honey store and on the tide temple's eaves", "hold a smoking torch to its door in one hand and lift the wax plug with the other to take a comb"),
-        }));
+        })
+    {
+        braced = true,
+        underFloor = Mud,
+        waiting = new[] { "stilt house", "raft hut", "tide temple", "water market", "canoe yards", "smokehouse", "bark tannery", "honey store", "crab seller", "tanner", "honey seller", "burial island", "stilt store", "spoke bell" },
+    });
 
     internal static void Stilts(KitRecipe r, float x0, float z0, float w, float d, float deck, float every)
     {

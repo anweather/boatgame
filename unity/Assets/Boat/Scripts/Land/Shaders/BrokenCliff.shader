@@ -329,7 +329,6 @@ Shader "Boat/Broken Cliff"
                 float away = length(toward);
                 return half4(lerp(HazeToward(toward), colour, AirSeen(away) * ColumnUnsprayed(at.y, away)), 1.0);
                 #else
-                #else
                 return half4(Aired(colour, p), 1.0);
                 #endif
                 #endif

@@ -48,5 +48,8 @@ public static class SaltKit
         })
     {
         earthwork = new("salt.saltblock", "salt.oldblock", CityLooks.CliffWorn, "salt.roseblock", "salt.oldblock", "salt.saltblock", CityLooks.CliffBare, "salt.oldblock", "salt.saltblock", CityLooks.CliffStreak, CityLooks.CliffBare, "salt.roseblock", "salt.saltsand"),
+        braced = true,
+        underFloor = "salt.saltblock",
+        waiting = new[] { "courtyard house", "pan-worker's row house", "salt store", "dike market", "salting house", "brine boiler", "glass kiln", "mending slip", "salter", "dyer", "glassblower", "date seller", "salt barn", "burial ground", "cistern tower" },
     });
 }

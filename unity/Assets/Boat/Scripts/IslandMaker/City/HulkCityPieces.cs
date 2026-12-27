@@ -12,6 +12,22 @@ public static class HulkCityPieces
         r.Block(SolidShape.Box, Worn, new Vector3(0.2f, y - 0.1f, 0.2f), new Vector3(r.frontage - 0.2f, y, r.depth - 0.2f));
     }
 
+    public static KitRecipe Span(float frontage, float depth, float high)
+    {
+        const float thick = 0.08f, plank = 0.75f;
+        var r = KitRecipe.Made(HulkKit.Id, "boardwalk", frontage, depth);
+        int planks = Mathf.Max(1, Mathf.RoundToInt(frontage / plank));
+        float each = frontage / planks;
+        r.Begin(KitPart.Decking, Worn);
+        for (int k = 0; k < planks; k++) r.Box(Worn, new Vector3(k * each + 0.02f, high - thick, 0f), new Vector3((k + 1) * each - 0.02f, high, depth));
+        r.Begin(KitPart.Beam, Worn);
+        foreach (float z in new[] { depth * 0.18f, depth * 0.82f }) r.Box(Worn, new Vector3(0f, high - thick - 0.18f, z - 0.08f), new Vector3(frontage, high - thick, z + 0.08f));
+        r.Begin(KitPart.Tub, Tar);
+        r.Add(SolidShape.Box, Tar, new Vector3(frontage * 0.5f, (high - thick - 0.18f - 0.4f) * 0.5f, depth * 0.5f), new Vector3(1.2f, high - thick - 0.18f + 0.4f, depth * 0.9f), Quaternion.identity);
+        r.Block(SolidShape.Box, Worn, new Vector3(0f, high - 0.3f, 0f), new Vector3(frontage, high, depth));
+        return r;
+    }
+
     public static void Gangway(KitRecipe r)
     {
         float top = Longship.depth + 0.6f, foot = 0.4f;

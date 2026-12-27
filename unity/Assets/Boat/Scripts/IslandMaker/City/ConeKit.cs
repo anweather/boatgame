@@ -55,6 +55,9 @@ public static class ConeKit
         })
     {
         earthwork = new("cone.lava", "cone.clinker", CityLooks.Mossed, "cone.pumice", "cone.lava", "cone.clinker", "cone.obsidian", "cone.clinker", "cone.lava", CityLooks.CliffDeep, "cone.obsidian", "cone.pumice", "cone.fern"),
+        braced = true,
+        underFloor = Lava,
+        waiting = new[] { "terrace house", "fern hut", "fire temple", "black-sand slip", "obsidian market", "forge", "bath house", "plume watchtower", "obsidian works", "knapper", "sulphur seller", "bakery", "pumice store", "ash field" },
     });
 
     static void House(KitRecipe r)

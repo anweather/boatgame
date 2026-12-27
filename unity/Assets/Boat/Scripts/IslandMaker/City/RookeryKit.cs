@@ -53,12 +53,16 @@ public static class RookeryKit
         })
     {
         earthwork = new("rookery.basalt", CityLooks.CliffBare, CityLooks.Mossed, "rookery.guano", "rookery.basalt", "rookery.basalt", CityLooks.CliffDeep, "rookery.basalt", CityLooks.CliffBare, CityLooks.CliffDeep, CityLooks.CliffDeep, "rookery.guano", "rookery.tussock"),
+        braced = true,
+        underFloor = Basalt,
+        waiting = new[] { "gallery house", "nest-ledge hut", "gannet hall", "egg market", "guano store", "rope lift house", "egg cellar", "net loft", "cave slip", "egg seller", "feather seller", "guano trader", "rock store", "sky burial ledge" },
     });
 
     internal static void Cave(KitRecipe r, float x0, float z0, float w, float d, float high)
     {
         KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(x0, 0f, z0 + d - 0.4f), new Vector3(x0 + w, high + 1.5f, z0 + d));
         KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(x0, high, z0), new Vector3(x0 + w, high + 1.5f, z0 + d - 0.4f));
+        Rock(r, x0, z0 + 0.5f, w, d - 0.9f, high);
     }
 
     internal static void Rock(KitRecipe r, float x0, float z0, float w, float d, float high)

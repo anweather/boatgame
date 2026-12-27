@@ -34,9 +34,11 @@ public sealed class CityLaid
         foreach (var e in plan.waterfront) today.DoorQuay(e, ground);
         today.Open(plan, ground);
         foreach (var p in plan.plots) blocks.Add(p, ground, sea, plan.slip);
+        blocks.Walkways(plan, ground, sea);
         blocks.Market(plan, ground);
         today.MarketFloor(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep, ground);
-        today.DoorPaths(plan, blocks.Doors(), ground);
+        today.DoorPaths(plan, blocks.Doors(undressed: true), ground);
+        today.DoorPaths(plan, blocks, ground);
         var buildings = blocks.made.ToList();
         works = EarthworksLaid.Lay(plan, blocks, ground);
         Console.WriteLine(works.Said());
@@ -45,6 +47,7 @@ public sealed class CityLaid
         var fronts = new CityFronts();
         fronts.Lay(plan, blocks, ground, sea, today.paths);
         CityStairs.Lay(plan, blocks, ground);
+        blocks.DressPieces();
         var furniture = new CityFurniture();
         furniture.Lay(plan, ground, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
         double laid = clock.Elapsed.TotalSeconds;

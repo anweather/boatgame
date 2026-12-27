@@ -51,6 +51,9 @@ public static class CapKit
         })
     {
         earthwork = new("cap.tuff", CityLooks.CliffWorn, CityLooks.Mossed, null, CityLooks.CliffBare, "cap.tuff", CityLooks.CliffDeep, "cap.tuff", CityLooks.CliffWorn, CityLooks.CliffBare, CityLooks.CliffDeep, "cap.lilac", CityLooks.Moss),
+        braced = true,
+        underFloor = Tuff,
+        waiting = new[] { "cap house", "root hut", "queen cap hall", "spore market", "spore mill", "dye house", "lantern works", "root slip", "lantern seller", "dyer", "flour seller", "eel seller", "spore store", "rot garden", "cap tower" },
     });
 
     internal static string SkinOf(KitRecipe r) => r.variant.age switch { 0 => YoungSkin, KitVariant.Ages - 1 => OldSkin, _ => Skin };
