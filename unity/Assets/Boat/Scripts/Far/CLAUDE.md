@@ -21,7 +21,7 @@ The far field (R19): the world's shape and bend (`IWorldShape`), the far islands
   maker's `LandSigns` says (handed over as `FarSmoke`), and the birds over a bird mountain: `FarSights`' specks (on
   `ForestFar.Shape.smoke` and `.birds`), drawn by `FarSightsDrawn` and `FarSpecks.shader`. `FarFaces.HourAt` (null:
   noon) tells day from night, `StormAt` what a storm hides. The far shaders are in a build only by the chain of `Fallback`s from the forest's trees.
-- **May reference:** `Boat.World`, `Boat.Air`.
+- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.Fire`, `Boat.Air`.
 - **Shaders:** `Shaders/FarIsland.shader` (an island seen from afar), `Shaders/FarSpecks.shader`, `Shaders/FarCap.shader` and `Shaders/FarRain.shader`
   (the forest island's cap and rain, laid by the sky's `ForestBeacon`). **Tests:** `core/Tests.Far/` (`HorizonDipTests`, `GrownHomeReachTests`, and
   `ForestFarTests`, `IslandFarTests`, `ReachTests`, `WorldShapeTests`, the Editor's too until #1548); none in Unity.

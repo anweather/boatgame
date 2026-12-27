@@ -131,7 +131,7 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   `Watched` place as its characters. After each step the changed chunks are sent (24 a frame at most) into one texture
   of the whole isle, 1728 x 1728 RGBA32 (12 MB on the graphics card), each chunk a 64 x 64 upload copied into its place
   (`Graphics.CopyTexture`); `GroundCells` (`Scripts/World/`) sets it and its place for the drawing, and the ground
-  (`Land.shader`) and its grass (`Grass.shader`) read it (`Scripts/World/Shaders/ValleyCells.hlsl`): burning ground
+  (`Land.shader`) and its grass (`Grass.shader`) read it (`Scripts/Faces/Shaders/ValleyCells.hlsl`): burning ground
   aglow and flickering, scorched charred black with grey ash, wet darker and, where water stands, dark and glossy, the
   grass gone where the ground burnt and darker where wet; nothing changes where the texture is 0, and nothing at all
   until the chemistry is made. A sleeping chunk keeps what it last showed, so a frozen fire still glows. Every 0.1 s up
@@ -192,9 +192,9 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
 - **Is:** `Boat.ValleyChem`, the module `valleychem` (`uses world landplan chemistry`): the first game assembly that
   names the chemistry's assemblies (`Chemistry`, `Chem.Land`).
 - **Faces:** `ValleyChemShown.Instance` (its `Valley`, `Look`, `Watched`, `Held`, `Make`, `Step`, `RunAhead`, `Deed`,
-  `Steps`, `Characters`, `Said`), named by the measurers and the two-player run (`Net/Runs/NetValleyTest`) only. **May reference:** `Boat.World`, `Boat.LandPlan`, `Chemistry`, `Chem.Land` and
+  `Steps`, `Characters`, `Said`), named by the measurers and the two-player run (`Net/Runs/NetValleyTest`) only. **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Light`, `Boat.Fire`, `Boat.Climate`, `Boat.LandPlan`, `Chemistry`, `Chem.Land` and
   `Boat.Analyzers`; it reaches the drawing through the world's faces (`GroundCells`, `FireLooks`) and the wind through `WindOverLand`.
-- **Shaders:** none of its own (the cells' include is the world's, `Scripts/World/Shaders/ValleyCells.hlsl`, so the land and
+- **Shaders:** none of its own (the cells' include is the world's, `Scripts/Faces/Shaders/ValleyCells.hlsl`, so the land and
   the look may read it). **Tests:** `core/Tests.Valleychem/ValleyChemistryTests.cs`, `ValleyCellLookTests.cs`, `ValleyWarmthTests.cs`, `UphillFireTests.cs` and `GrassWaterTests.cs` (the
   project `Tests.Valleychem`, which references `core/Chemistry`); no Unity tests. `core/World/World.csproj` compiles its
   plain files by name (`ValleyCells`, `ValleyChemistry`, `ValleyWind`, `ValleyCellLook`, `CellWarmth`, `UphillFire`, `GrassWater`, `GrassByHour`; not `ValleyChemShown`) and so references

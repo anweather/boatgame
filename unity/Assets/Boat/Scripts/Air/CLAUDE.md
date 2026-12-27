@@ -30,7 +30,7 @@ weather: the sky writes the air's inputs, every shader reads the air through `Ai
   the picture's edge, as over the view.
 - **The cloud on home's peak, on what stands in it (`PeakCloud.hlsl`, `PeakShape.hlsl`):** a shader that says
   `#define PEAK_CLOUD` before `Air.hlsl` puts the cloud between the eye and the thing on the thing's own colour, by 12
-  steps through the cloud's shape in the world; the sky hands its place, noise and light to `World/PeakCloudShown`, their one
+  steps through the cloud's shape in the world; the sky hands its place, noise and light to `Air/PeakCloudShown`, their one
   writer. `PeakCap.shader` draws the cloud only over what is beyond its box, so a new thing on the peak that does not
   say `PEAK_CLOUD` is drawn without any cloud before it. Look at both on the sky bench
   (`tools/sky-bench/cap.hlsl`). Its colour is the cloud's own in that direction:

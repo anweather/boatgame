@@ -9,7 +9,7 @@ The giant bird's shadow (#1633) and the unicorn's tracks (#1635) shown on the is
   from the island raised), `GroundMarks` (prints, rings, the lay, the streak as `PrintQuads`), `TreadSquare`, `LegendHeard`.
   Not when or where a creature is (the legend's), nor how birds hush (life's `ColonyHush`).
 - **Faces:** none of its own; it fills `MadeIslands.Planted` (the bare ledge), `Hushes.Answer` and `Colony.Crowds` (life's).
-- **May reference:** the world, the land's plan, the sky, the air, the island maker and its islands in play, the legend,
+- **May reference:** the world, the faces, the land's plan, the sky, the air, the island maker and its islands in play, the legend,
   the look, the land, life; URP (the sun's cookie).
 - **Shaders:** `Shaders/GroundMarks.shader`. Read by others' shaders: `Air/Shaders/GreatShadow.hlsl` (`GreatShadowShown`),
   `Look/Shaders/Tread.hlsl` and the rush in `GrassWind.hlsl` (`TreadShown`).
@@ -22,7 +22,7 @@ The giant bird's shadow (#1633) and the unicorn's tracks (#1635) shown on the is
 
 One sum of a place (`GreatShadow.hlsl`, the same as `RocPassing.Shade`) in our own lit shaders, times the cloud's shade; it
 reads one small picture of the outline. No pass; it is compiled in only while a shadow passes or tracks glow, by the words of
-`World/LooksCompiled.cs`, which other looks share so that the variants do not multiply. What URP lights itself (the kit's decks and hulls, palms, the sailors' bodies and hands) has the same sum laid on
+`Sky/LooksCompiled.cs`, which other looks share so that the variants do not multiply. What URP lights itself (the kit's decks and hulls, palms, the sailors' bodies and hands) has the same sum laid on
 the sun's **cookie**, 128 texels a side, filled on the CPU while it passes: those shaders already have the cookie's keyword.
 A square of its own round the view would be a pass a frame and still need reading; a cookie alone would double the variants
 of nine shaders of ours.

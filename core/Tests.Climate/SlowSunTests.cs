@@ -1,4 +1,4 @@
-// The slow sun's sums (World/SlowSun.cs): a day as long as before, noon, midnight, sunrise and sunset where they were, a third of the pace within 7.5 degrees of the horizon at home, no jump in pace anywhere, the clock and the sky turned into each other and back, and the even sun giving back what it is given to the bit.
+// The slow sun's sums (Climate/SlowSun.cs): a day as long as before, noon, midnight, sunrise and sunset where they were, a third of the pace within 7.5 degrees of the horizon at home, no jump in pace anywhere, the clock and the sky turned into each other and back, and the even sun giving back what it is given to the bit.
 using System;
 using NUnit.Framework;
 using UnityEngine;

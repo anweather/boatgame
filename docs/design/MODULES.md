@@ -43,7 +43,7 @@ From the architecture review of 2026-12-16 (`docs/work/reviews/architecture-2026
 | Sky stops pushing weather into everyone | In (R04): the sea, the birds and the thunder read the sky's weather here and now |
 | An assembly per module | Done (R17 to R24, and the kits since: `Boat.Paths` C172, `Boat.Kit` and `Boat.KitDrawn` C164): nothing of ours in `Assembly-CSharp` or `Assembly-CSharp-Editor`; the compiler holds the map, 13 layers from `Boat.World`, `Boat.Materials` and `Boat.Strike` up to the network. Four sealed (the city's look, scene and faces, and the network: 107 types, named 0 times from outside) |
 | Free for another game | Not yet: the air and the paths could go today; the sky still names this game's home (`HomeLane`, `GrownHome`), the fire at the eye and the warmth; the sea needs the sky (16 of its types) and its shader reads 7 of the land's globals; the far view names the islands' plan's trees (the ice wall a module of its own above the sea since R38); the materials and the kit after a small move each; the save is this game's by nature (review, "Could another game take a module?") |
-| `Boat.World`, the floor | Grown into a catch-all: 46 files, 3,118 lines (41% in a week), with game features that had no home: the fire's looks and light, the warmth and ice, the player-harm and host's rules, the harpoon's throw, the freak waves, the ground shade. To be emptied of them and fenced (the review's first fix) |
+| `Boat.World`, the floor | Emptied and fenced (#1788, 27 December 2026): 23 files, 2,369 lines, where it had grown to 156 and 8,796. What only joins two modules is `Boat.Faces`; the fire, the lights, the leaves, the climate and its ice, the chance moments and what a frame may do are small modules of their own just above it. `tools/work/bases.txt` lists its files and the lint holds it (`docs/work/reviews/base-2026-12-27.md`) |
 | Handed faces | The sea and the sky are handed (`Sea.Instance`, `Sky.Instance` 0 times outside their roots). The land is not: `Islands`, `Castaway`, `LooseThings`, `Village` and the boats' `OwnRafts` are found by `.Instance` 217 times from other modules |
 | The faces' size | Grown since 10 December: `FarFaces` 5 to 10 members (the ice wall and drifting ice needed the sea), back to 5 since R38 (the ice's own `IceFaces`, 6, and `SkyFaces.MistSee`); `LandFaces`' boat face 8 drawing asks (C176, B237: the boats draw the land's carried things); `Shared` 50 to 55; `SeaFaces`, `MaterialFaces`, `Peers` unchanged |
 | The faces' lifecycle | In (R31): the sea's, the sky's, the far view's and the land's faces reset as each play session begins and filled once the game's assemblies load, before any scene; read unfilled, a face whose emptiness would be a wrong world throws naming its filler, one whose emptiness is real answers empty (each module's `CLAUDE.md`, "Faces' rules"); `Play/Tests/FacesLifecycleTests` |
@@ -74,7 +74,14 @@ less for it.
 
 | Assembly | Folder | What it holds | References | Cut by |
 |---|---|---|---|---|
-| `Boat.World` | `Scripts/World/` | the world's size and wrap, the seeded hash, the clock, the cost lines, the player's settings and the game's folders, the crew's face (`Crews`, `Shared`), the hull's water and the home lane's city as faces (`WaterFaces`, `LaneFaces`), sounds by name, chance moments, city names, the menu's rows | none | T111, R17 (12 files in) |
+| `Boat.World` | `Scripts/World/` | the world's size and wrap, the seeded hash, the clock, the cost lines, work that may wait, the player's settings and the game's folders, the command line and its lists; nothing else (fenced, `tools/work/bases.txt`) | none | T111, R17, emptied in #1788 |
+| `Boat.Faces` | `Scripts/Faces/` | the faces that let two modules speak: who is here and who is shared (`Crews`, `Shared`, `Peers`), the hull's water, sounds by name, the texts a save keeps, the menu's rows; keeps only what is handed in (fenced) | World | #1788 |
+| `Boat.Climate` | `Scripts/Climate/` | the warmth, the slow sun, the wind belts, the great storm's shape, ice and its melting | World | #1788 |
+| `Boat.Fire` | `Scripts/Fire/` | a fire's colour, flames, looks and beginning | World | #1788 |
+| `Boat.Light` | `Scripts/Light/` | lamps, rooms, great caps, light through leaves and from a low sun, the ground's shade, with their shader includes | World | #1788 |
+| `Boat.Leaves` | `Scripts/Leaves/` | leaves with a drawn edge, the drifts plants stand in | World | #1788 |
+| `Boat.Chances` | `Scripts/Chances/` | the chance moments, the freak wave | World | #1788 |
+| `Boat.Frame` | `Scripts/Frame/` | what one frame may do and draws: the drawing distances, dropped shades, work in steps | World | #1788 |
 | `Boat.Games` | `Scripts/Games/` | the games played with friends | World | R17 |
 | `Boat.Goals` | `Scripts/Goals/` | deeds, asks, the board, coins, stalls, hirelings | World | R17 |
 | `Boat.Patches` | `Scripts/Patches/` | wet, heat and fire in small squares | World | R17 |

@@ -9,7 +9,7 @@ kinds (`BirdKind`, `FishKind`), the palm's own paintings (`PalmPaint`; the plank
 islands' plan) or what they do (life, the land): only how they are drawn. The players' body is the player's (`Play/`).
 
 - **Faces:** none; the land, life and the boats call its builders.
-- **May reference:** `Boat.World`, `Boat.Materials`, `Boat.LandPlan`, `Boat.Sky`.
+- **May reference:** `Boat.World`, `Boat.Frame`, `Boat.Leaves`, `Boat.Materials`, `Boat.LandPlan`, `Boat.Sky`.
 - **Shaders:** `Shaders/`: `Palm.shader`, `PalmStand.shader` and `.hlsl`, `PalmSway.hlsl`, `Sway.hlsl` (includes the sea's `SeaGust.hlsl`),
   `StandIn.hlsl`, `ForestTree.shader`, `Grass.shader`, `GrassWind.hlsl`, `GroundLayers.hlsl` (the land's `Land.shader` includes
   both), `Bird.shader`, `Fish.shader`. **Tests:** `core/Tests.Look/` (21 files; the palms, the grass, the ground's layers and palette, the sway, the forest's
@@ -55,7 +55,7 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
   into `Assets/Resources/Fire/Fire <name>.png` and `Fire <name> motion.png` (the torch and the bonfire 4096 px, 512 a
   frame, for drawing near on two to four big cards; the meadow and the ship 2048 px, 256 a frame; linear, clamped, the
   motion at high quality and taken into the game at half its size, #1726, `docs/design/studies/fires-packing/`; their `.meta` rewritten each bake, guid from the name); `--preview` writes
-  `unity/Builds/pictures/X37/preview-<name>.png` (the sheet and four frames coloured by `World/FireHeat`'s ramp as the
+  `unity/Builds/pictures/X37/preview-<name>.png` (the sheet and four frames coloured by `Fire/FireHeat`'s ramp as the
   flipbook's shader does, clipped onto black) and, with ffmpeg on the path, a GIF and an MP4 of the loop. X41 made the
   bodies bolder: a heat `Contrast` (an S-curve about the middle) so a body reads near-solid with crisp edges, hotter
   and faster flows, six steps a frame where a fast flow would otherwise leave ripples, and a cooling floor on the
@@ -70,14 +70,14 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
 - **How a plant lets light through (#1122):** `LeafGrowth`: a new kind gets its line there (`lets`, `wax`; the default is a tree's leaf). Its crown is measured from the vertices the wind moves by themselves (`sway.y`
   over 0), so a shape's wood must keep `sway.y` 0. Tree-sized crowns (`LeafStands`, by the size as it stands, for home's shapes are a metre wide and scaled) let some sun by their own lumps and have gaps in their
   shadow (`LeafGap`), so the sun lies in spots under them and the spots sway with the tree. `core/Tests.Land/LeafGrowthTests`.
-- **Leaves with a drawn edge** (#1709, `-cut-leaves`, on in `-all-new`; low detail keeps the plants as they were): `World/CutLeaves.cs` (the switch, the pictures' names, eight to a sheet, which stand alone, a corner's two
-  packed numbers), `World/CutPieces.cs` (the faces: `Spray`, `Strip`, `Hanging`, `Patch`), the sheets `Kit/SprayPaint*.cs`, the shader `Shaders/CutLeaf.shader`, its materials `Kit/Drawn/CutLeavesDrawn.cs`. A plant:
+- **Leaves with a drawn edge** (#1709, `-cut-leaves`, on in `-all-new`; low detail keeps the plants as they were): `Leaves/CutLeaves.cs` (the switch, the pictures' names, eight to a sheet, which stand alone, a corner's two
+  packed numbers), `Leaves/CutPieces.cs` (the faces: `Spray`, `Strip`, `Hanging`, `Patch`), the sheets `Kit/SprayPaint*.cs`, the shader `Shaders/CutLeaf.shader`, its materials `Kit/Drawn/CutLeavesDrawn.cs`. A plant:
   `b.cut.Spray(...)` then `b.Lay(picture, tint, looseness)`; stems and trunks are stroked as ever, `Done` puts the leaves' faces last (`Shape.CutFrom`) and `Land/CutLeavesStood` draws the two parts with their two
   materials. All of one shape's leaves come from **one** sheet. Home's are in `IslandPlantShapesCrowns.cs` (`Head`, `FarCrown`, ferns) and `IslandPlantShapesGarden.cs` (bushes, canes, the flora's kinds).
 - **The palms cut from the sheet** (#1709): `PalmCut` (trunk, nuts, feathers; `Shape.grew` says which way a frond grew), drawn by `PalmStand.Shapes.OfCut` with the trees' material and `CutLeaf.shader` under `CUT_PALM`; the lilies, orchids, creepers and the beach's own in
   `IslandPlantShapesPetals`; the fourth sheet, `Kit/SprayPaintPalms.cs`, stands alone from its first picture.
 - **The other islands' plants with a drawn edge** (#1709, `-cut-leaves`): `IslandPlantShapes.Leafed(kind, shape, level, sheet)` (`IslandPlantShapesLeafed*.cs`, made with `LeafBrush`'s cards, pads, clumps and barked trunks), all of one
-  look; `Make` stays the plain plant every rule, animal and save reads. The pictures are named in `World/IslandLeaves.cs` (a sheet a kind of island), painted by `Kit/IslandSprayPaint.cs`, held two at a time by
+  look; `Make` stays the plain plant every rule, animal and save reads. The pictures are named in `Leaves/IslandLeaves.cs` (a sheet a kind of island), painted by `Kit/IslandSprayPaint.cs`, held two at a time by
   `Kit/Drawn/IslandLeavesDrawn.cs`. A new plant: its picture in `Needs`, its shape in `LeafedOf`; a low one that stands for several, its share in `StandsFor`. Tests `IslandPlantShapesLeafedTests`, `IslandSprayPaintTests`, `IslandLeavesTests`.
   `docs/design/studies/leaves-elsewhere/README.md`.
 - **The forest island's near trees with a drawn edge** (474, `-cut-leaves`): `ForestLeafed.Of(kind)`, each the size of the `ForestShapes` tree it stands for, off the `LeafSheet.Forest` sheet (`Kit/IslandSprayForest.cs`); the spruce is `LeafBrush.Ridged` boughs. Drawn by

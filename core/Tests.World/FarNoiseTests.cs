@@ -74,7 +74,7 @@ public class FarNoiseTests
         var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
         while (!Directory.Exists(Path.Combine(d.FullName, "unity", "Assets", "Boat", "Scripts"))) d = d.Parent;
         string Shader(string file) => File.ReadAllText(Path.Combine(d.FullName, "unity", "Assets", "Boat", "Scripts", file));
-        StringAssert.Contains("NearStep = 16384.0", Shader("World/Shaders/NearCorner.hlsl"));
+        StringAssert.Contains("NearStep = 16384.0", Shader("Sea/Shaders/NearCorner.hlsl"));
         StringAssert.Contains("float2 still = SeaNear(input.local.zw);", Shader("Sea/Shaders/Sea.shader"));
         StringAssert.DoesNotContain("FoamStreaks(world", Shader("Sea/Shaders/SeaFoam.compute"));
         StringAssert.Contains("RockAt(input.near,", Shader("Land/Shaders/CliffRock.shader"));

@@ -160,7 +160,7 @@ test('the repository: each miss experiment #1497 found is picked', () => {
 });
 
 test('the repository: the broad files that ran the ship\'s hours of tests, none of which run them, no longer do', () => {
-  for (const x of ['World/KeptDoors.cs', 'World/ChanceBook.cs', 'Land/Tow.cs', 'Boats/MastLightning.cs', 'Boats/Ramming.cs']) assert.ok(!picked(real, game + x).includes('ShipSailsTests'), x);
+  for (const x of ['Faces/KeptDoors.cs', 'Chances/ChanceBook.cs', 'Land/Tow.cs', 'Boats/MastLightning.cs', 'Boats/Ramming.cs']) assert.ok(!picked(real, game + x).includes('ShipSailsTests'), x);
 });
 
 test('the repository: an experiment kept in core/Experiments runs no test, its own project file too, but for a file a test project compiles, which runs that project', () => {

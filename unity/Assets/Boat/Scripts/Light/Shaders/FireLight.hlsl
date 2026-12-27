@@ -4,7 +4,7 @@
 #ifndef BOAT_FIRE_LIGHT
 #define BOAT_FIRE_LIGHT
 
-#include "EffectClock.hlsl"
+#include "../../World/Shaders/EffectClock.hlsl"
 #include "LampHeld.hlsl"
 
 float4 _FireLightAt[8];

@@ -4,7 +4,7 @@
 #define BOAT_SEA_WAVES_INCLUDED
 
 #include "SeaLee.hlsl"
-#include "../../World/Shaders/NearCorner.hlsl"
+#include "NearCorner.hlsl"
 
 #define SEA_MAX_WAVES 64
 float4 _SeaWaveSetA[SEA_MAX_WAVES];

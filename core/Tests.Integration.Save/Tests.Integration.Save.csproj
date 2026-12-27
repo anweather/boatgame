@@ -5,6 +5,13 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="world;landplan;goals;citykindfaces;islandmaker;chart;save;air;far;sky;boatplan;materials" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="frame" />
+    <BoatModule Include="chances" />
+    <BoatModule Include="leaves" />
+    <BoatModule Include="light" />
+    <BoatModule Include="fire" />
+    <BoatModule Include="climate" />
     <BoatModule Include="paths" />
     <BoatModule Include="kit" />
     <BoatModule Include="planfaces" />

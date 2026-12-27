@@ -22,8 +22,8 @@ Shader "Boat/Far Island"
         #include "../../Air/Shaders/CloudShadow.hlsl"
         #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
-        #include "../../World/Shaders/LowSun.hlsl"
-        #include "../../World/Shaders/LeafLight.hlsl"
+        #include "../../Light/Shaders/LowSun.hlsl"
+        #include "../../Light/Shaders/LeafLight.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
 
         float _SeaLevel;

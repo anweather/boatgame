@@ -1,7 +1,7 @@
 // The cloud on home's peak as it lies before a thing that stands in it: land, trees and falling water put it on themselves,
 // out of the cloud's own shape in the world and never the screen's depth (D20); the cloud (Sky/Shaders/PeakCap.shader) is
 // drawn only over what is beyond it. Its light is the cloud's own, looked up by
-// direction (_PeakLights), so what is lost in the thick of it cannot be told from it; both come from World/PeakCloudShown.cs. Asked for by PEAK_CLOUD before Air.hlsl.
+// direction (_PeakLights), so what is lost in the thick of it cannot be told from it; both come from Air/PeakCloudShown.cs. Asked for by PEAK_CLOUD before Air.hlsl.
 #ifndef BOAT_PEAK_CLOUD
 #define BOAT_PEAK_CLOUD
 

@@ -12,7 +12,7 @@ point below.
   its own so another game can take the sums with the chemistry's piece without the casting). Above the boats (a cast
   holes them), below the network (`NetWorld` sends a cast): nothing in the game names it.
 - **Faces:** the sea's added heights (`RingRise` through the sea's extension point) and the shared world's sends.
-  **May reference:** `Boat.Materials`, `World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Ice`, `Look`, `Land`, `Boats`,
+  **May reference:** `Boat.Materials`, `World`, `Faces`, `Chances`, `Climate`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Ice`, `Look`, `Land`, `Boats`,
   `Patches`, `BoatPlan`, `Strike`; URP's core and the Input System.
 - **The ice wall's calving (W05):** `IceCalvings` plays the far view's `IceCalving` plan near the eye: its cracks, trickles, the slab's fall, splash, cloud and ring wave (`../../../../docs/sky-and-light.md`, "Drifting ice and the wall calving"); laid on the sea by `Editor/IceCalvingsPart`; its looks `MeteorLooks.Chips`, `IceBurst`, `Dome` and `IceCloud` (W06: the slab leaning out and breaking into blocks, `IceCalving.PoseOf`; each block's white burst, the dome of churned water, the brash spreading, `IceBrashDrawn.Calved`).
 - **A meteor on the ice (W07):** `IceStrikes.Landed` (from `Meteors.Show`, a strike on the sea, on every peer) bites the
@@ -26,7 +26,7 @@ point below.
 - **What comes down from a fresh scar (#1661):** `ScarWatch` (plain: what is heard, where each stone is, which block lands; `core/Tests/ScarWatchTests.cs`)
   played by `ScarsInPlay`, made as the game starts only with `-broken-cliffs` or `-evening-door-rock`: `Cliff: crack` 6 s and 1.4 s before a block, pebbles rattling between,
   `Shocked.DownFor` for a player it meets, up to 14 patches or 1.2 L/s for a boat (the host's to say). Drawn by `../Land/Raising/ScarStones`. A gong or
-  a bell tells `World/ScarHeard.Struck`. `SCAR` lines in the log.
+  a bell tells `Faces/ScarHeard.Struck`. `SCAR` lines in the log.
 - **On the sea's list of dangers (R46):** a cast iceberg while afloat (`Icebergs`, put again each frame where it drifts,
   `Iceberg.DangerReach` half its length, until `GoneSeconds`) and a charm's rogue wave while it runs (`Meteors`, at its
   focus, `WaveGroup.DangerReach`, until `EndSeconds`) are put on `SeaDangers`, so a hurried passage eases off before

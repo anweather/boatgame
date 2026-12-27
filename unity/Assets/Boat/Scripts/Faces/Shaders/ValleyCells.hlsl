@@ -11,7 +11,7 @@
 #ifndef BOAT_VALLEY_CELLS
 #define BOAT_VALLEY_CELLS
 
-#include "EffectClock.hlsl"
+#include "../../World/Shaders/EffectClock.hlsl"
 
 TEXTURE2D(_ValleyCells);
 float4 _ValleyCellsRect;

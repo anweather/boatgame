@@ -16,7 +16,7 @@ Shader "Boat/Gorge Things"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
-        #include "../../World/Shaders/LowSun.hlsl"
+        #include "../../Light/Shaders/LowSun.hlsl"
         #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
 

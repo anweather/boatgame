@@ -83,7 +83,7 @@ public class GroundLampsTests
     [Test]
     public void TheShadersSumsAreThese()
     {
-        string shader = Code("World/Shaders/FireLight.hlsl");
+        string shader = Code("Light/Shaders/FireLight.hlsl");
         StringAssert.Contains("edge * edge * edge / (d2 + max(_FireLightSoft[i], 1.0))", shader);
         StringAssert.Contains("float edge = 1.0 - d2 / r2;", shader);
         StringAssert.Contains("FireLightShadowedOn(p, n, 0.25,", Code("Land/Shaders/Land.shader"));
@@ -96,8 +96,8 @@ public class GroundLampsTests
         Assert.AreEqual(2, Code("City/Scene/CityLamps.cs").Split("GroundLampsLit.Hang(light, fit);").Length - 1, "a street's posts and an inn's lamps, fitted to the paving");
         StringAssert.Contains("GroundLampsLit.Hang(light);", Code("City/Game/HomeVillageLamps.cs"));
         StringAssert.Contains("GroundLampsLit.Hang(s.light, lampFit);", Code("City/Game/CityIndoorsShown.cs"));
-        StringAssert.Contains("* fit.bright *", Code("World/GroundLampsLit.cs"));
-        StringAssert.Contains("* fit.reaches)", Code("World/GroundLampsLit.cs"));
+        StringAssert.Contains("* fit.bright *", Code("Light/GroundLampsLit.cs"));
+        StringAssert.Contains("* fit.reaches)", Code("Light/GroundLampsLit.cs"));
     }
 
     static string Code(string file, [CallerFilePath] string here = "") => File.ReadAllText(Path.Combine(Path.GetDirectoryName(here), "../../unity/Assets/Boat/Scripts", file));

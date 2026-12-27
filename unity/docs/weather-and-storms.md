@@ -299,7 +299,7 @@ higher one, so no other setting moves).
 
 ## By heat (W23, D57)
 
-The breezes, the calms and the fog read the world's warmth (`World/Warmth`), outside home's waters only: within
+The breezes, the calms and the fog read the world's warmth (`Climate/Warmth`), outside home's waters only: within
 `Fog.HomeWatersFrom` (6 km) of home's latitude all three are exactly as before, fading in by `HomeWatersTo` (12 km).
 
 - **Breezes:** `LandAndSeaBreeze.Heat(xz, cloud)` scales the sea and land breeze by how much an island's day warms it

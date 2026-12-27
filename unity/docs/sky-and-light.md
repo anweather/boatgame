@@ -979,7 +979,7 @@ Pictures: `unity/Builds/pictures/shade/` (r1-before, r2-after, `for-user.jpg`).
 ## The ground's shade (X46, experiment #1145)
 
 The island's ground (`Land.shader`) and its grass (`Grass.shader`) take the screen's ambient occlusion on their sky
-light, as the kit's walls, the sails and the palms already did (`World/GroundShade.cs`, `World/Shaders/GroundShade.hlsl`:
+light, as the kit's walls, the sails and the palms already did (`Light/GroundShade.cs`, `Light/Shaders/GroundShade.hlsl`:
 `GroundShadeAt`; the sun's light is untouched, its shadow already darkens there). On by default; `-no-ground-shade`
 leaves it off to measure it. The renderer's occlusion radius is 0.8 m (`PC_Renderer.asset`, 0.3 m before), for every
 shader that takes it: at 0.3 m the ground's shade was a crease a plank thick, at 0.8 m a soft pool round the foot of

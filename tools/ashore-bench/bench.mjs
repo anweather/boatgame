@@ -17,7 +17,7 @@ const scripts = process.env.ASHORE_BENCH_SCRIPTS ?? join(root, 'unity/Assets/Boa
 const build = process.env.ASHORE_BENCH_BUILD ?? join(here, 'build');
 const Fine = 2, ShadowSize = 4096, ShadowFrom = 42, ShadowTo = 50, FaceSize = 1280, EyesAtOnce = 10;
 const Beast = { _BonesEach: 41, _BarColour: [0.3, 0.29, 0.27, 1], _FleckColour: [1.75, 1.65, 1.35, 1] };
-const shaderFolders = ['Look', 'Land', 'Far', 'Air', 'World', 'Paths', 'Sea', 'Sky', 'Legend/Drawn', 'Legend/Shown'].map((m) => join(scripts, m, 'Shaders'));
+const shaderFolders = ['Look', 'Land', 'Far', 'Air', 'World', 'Light', 'Faces', 'Paths', 'Sea', 'Sky', 'Legend/Drawn', 'Legend/Shown'].map((m) => join(scripts, m, 'Shaders'));
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
   if (['bin', 'obj', 'build'].includes(f.name)) return most;

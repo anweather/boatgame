@@ -6,5 +6,7 @@
   <ItemGroup>
     <Compile Include="PeopleFiles.cs" />
     <BoatModule Include="people;world" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="frame" />
   </ItemGroup>
 </Project>

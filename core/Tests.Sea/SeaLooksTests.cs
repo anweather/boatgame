@@ -103,7 +103,7 @@ public class SeaLooksTests
         Assert.That(sea, Does.Contain("[branch] if (_SeaChalkMilk.w > 0.0) milk = SeaChalkMilk("));
         Assert.That(without, Does.Not.Contain("SeaChalkMilk(").And.Not.Contain("milk"));
         Assert.That(Boat("Sea/Shaders/SeaChalkMilk.hlsl"), Does.Match(@"#ifdef SEA_MET\r?\nfloat4 _SeaChalkMilk;"));
-        Assert.That(Boat("World/LooksCompiled.cs"), Does.Match(@"SetKeyword\(SeaMet, Any\([^)]*Word\.Milk"));
+        Assert.That(Boat("Sky/LooksCompiled.cs"), Does.Match(@"SetKeyword\(SeaMet, Any\([^)]*Word\.Milk"));
         Assert.That(Boat("Sea/SeaMilk.cs"), Does.Contain("LooksCompiled.Milk(middleReachThick.w > 0f)"));
     }
 
@@ -115,7 +115,7 @@ public class SeaLooksTests
         Assert.That(Regex.Matches(sea, @"\bFanAt\(|\bFanOver\(").Count, Is.EqualTo(2), "nowhere else, for elsewhere it would be paid for with no stain about");
         Assert.That(sea, Does.Contain("!hidden && muddied < 1.0)"));
         Assert.That(without, Does.Not.Contain("Fan"));
-        Assert.That(Boat("World/LooksCompiled.cs"), Does.Match(@"SetKeyword\(SeaMet, Any\([^)]*Word\.RunOff"));
+        Assert.That(Boat("Sky/LooksCompiled.cs"), Does.Match(@"SetKeyword\(SeaMet, Any\([^)]*Word\.RunOff"));
         Assert.That(handed, Does.Match(@"None\(\)\s*\{\s*System\.Array\.Clear\(fans, 0, Most\);\s*Shader\.SetGlobalVectorArray\(FansId, fans\);"));
     }
 

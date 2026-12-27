@@ -5,6 +5,12 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="legend;world;sky;islandmaker" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="frame" Why="landplan's WindCushion.cs uses TrueSize.cs" />
+    <BoatModule Include="leaves" />
+    <BoatModule Include="light" Why="islandmaker's TownLamps.cs uses CanopyLamps.cs" />
+    <BoatModule Include="fire" Why="islandmaker's HomeParts.cs uses HearthFlames.cs" />
+    <BoatModule Include="climate" />
     <BoatModule Include="air;far" Why="the sky's own sums stand on the air's and the far view's" />
     <BoatModule Include="landplan" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />

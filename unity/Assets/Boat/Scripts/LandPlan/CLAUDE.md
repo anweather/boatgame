@@ -3,7 +3,7 @@
 ## As a module (R25)
 
 - **Is:** `Boat.LandPlan` (R18), below.
-- **Faces:** `IIslandSource` (`IslandSource`: the island maker's islands handed in), `HomeLane`. **May reference:** `Boat.World`, `Boat.Paths` (C172: the worn paths' lines; its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Faces:** `IIslandSource` (`IslandSource`: the island maker's islands handed in), `HomeLane`. **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.Leaves`, `Boat.Climate`, `Boat.Paths` (C172: the worn paths' lines; its `.asmdef`, held to `tools/work/modules.txt` by the lint).
 - **Shaders:** none (the ground's layers are drawn by the look's `GroundLayers.hlsl`). **Tests:** `core/Tests.Landplan/` (`GroundLayersTests`, `MadeLooksTests`, `HomeLanePlaceTests` and `ForestLandingWayTests` hold plain rules on made-up ground; `MadeIslandsOutlineSeenTests`, `MadeLookTests`, `ForestIslandTests`, `InlandPlantTests` and `StrewnTests` in `core/Tests.Integration.Islands/`, T141), with `SeededIslands` (a seed's islands, `core/Tests/SeededIslands.cs`, T141); `BeachPlantTests`, `FallsShapeTests`, `ForestIslandTests`, `ForestTreeTests`, `InlandPlantTests`, `IslandTests`, `MadeIslandsBackgroundTests`, `OldShrineTests`, `PathEverySeedTests` and `StrewnTests` were the Editor's too until #1548; none in Unity. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; the quick scripted run's hash when an island moves. The rest of this file is its detail and its gotchas.
 
@@ -190,7 +190,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - `WeatherSteering`: the way the world's weather drifts (`WeatherCells.Steering` calls it), so an island's weather side
   is the sky's.
 - `HomeLane`: the calmer lane from home to the nearest great city (K17). The city is found by an `INearestCity` (the
-  world's face, `World/LaneFaces.cs`, R35) handed to `HomeLane.FoundBy` as the game and the Editor load
+  world's face, `Faces/LaneFaces.cs`, R35) handed to `HomeLane.FoundBy` as the game and the Editor load
   (`MadeIslands/HomeLaneFilled.cs`, which hands `NearestCity`); with none handed there is no lane. Nothing here names the
   island maker: a core test project that weighs storms hands it in (`core/Tests.Sky/HomeLaneTests.cs`' `HomeLaneHanded`). `MadeIslands/Tests/HomeLaneFoundTests.cs` holds that seed 1 has it.
 - `ForestCliffs` (C184): the forest island's sea cliffs and the rock behind its fall cut once by the sea, falling rock,

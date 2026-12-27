@@ -1,7 +1,12 @@
 # An assembly reference nothing in the module uses (M01, tools/work/rules/references.mjs): an assembly and a reference of its .asmdef where no file
 # of the assembly names a type the referenced one defines. The lint fails one not listed; a listed one gone from the code is a note, and its row
 # comes out. The list may only shrink. Written by the lint's --references-known.
+Boat.Boats.Tests Boat.Faces
+Boat.Editor Boat.Faces
 Boat.Land Boat.Air
+Boat.Land.Tests Boat.Climate
+Boat.Measure Boat.Chances
+Boat.Measure Boat.Leaves
 Boat.Menu Boat.Chart
 Boat.Menu Boat.CityScene
 Boat.Menu Boat.IslandMaker

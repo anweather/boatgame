@@ -5,7 +5,7 @@
 #define UNITY_SPACE_TRANSFORMS_INCLUDED
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
-#include "../../../../../../unity/Assets/Boat/Scripts/World/Shaders/LampHeld.hlsl"
+#include "../../../../../../unity/Assets/Boat/Scripts/Light/Shaders/LampHeld.hlsl"
 
 #define SAMPLE_TEXTURE2D_SHADOW(tex, smp, at) tex.SampleCmpLevelZero(smp, (at).xy, (at).z)
 #define UNITY_SETUP_INSTANCE_ID(input)

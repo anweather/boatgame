@@ -69,6 +69,7 @@ export function withoutEnumBodies(code) {
 export function membersIn(code) {
   const names = new Set();
   for (const m of code.matchAll(/([\w>\])?]+)\s+([A-Z]\w*)\s*(?=[;={(]|=>)/g)) if (!keywords.has(m[1])) names.add(m[2]);
+  for (const m of code.matchAll(/\bconst\s+[\w.]+\s+([^;{}]*);/g)) for (const n of m[1].matchAll(/(?:^|,)\s*([A-Z]\w*)\s*=(?!=)/g)) names.add(n[1]);
   return names;
 }
 

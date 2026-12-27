@@ -1,7 +1,7 @@
 {
     "name": "Boat.MadeIslands",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.LandPlan", "Boat.Paths", "Boat.IslandMaker", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.Faces", "Boat.Leaves", "Boat.Fire", "Boat.Climate", "Boat.LandPlan", "Boat.Paths", "Boat.IslandMaker", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

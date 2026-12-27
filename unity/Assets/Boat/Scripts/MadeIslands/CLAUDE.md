@@ -19,7 +19,7 @@ loads, R35); the valley isle's dress (`ValleyIsleDress`, I23: its biome, nature,
   whose biome has a `dark` look (the white ones) is darkened at its foot and in patches from afar (`Darkened`).
 - **Faces:** none of its own; it fills the islands' plan's `IIslandSource` and the world's `INearestCity` (`HomeLaneFilled`).
 - **Trade ships** (#1558): `MadeIslands.TradersNear(seed, at, within, time, into)`; the ways are laid as a seed's world is.
-- **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Paths`, `Boat.IslandMaker`.
+- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Leaves`, `Boat.Fire`, `Boat.Climate`, `Boat.LandPlan`, `Boat.Paths`, `Boat.IslandMaker`.
 - **Shaders:** none. **Tests:** the islands' plan's and the island maker's projects (`core/Tests.Landplan/MadeIslands*Tests`, `core/Tests.Integration.Islands/MadeIslandsOutlineSeenTests`,
   `core/Tests.Islandmaker/`); its Unity tests in `Tests/`, its own test assembly `Boat.MadeIslands.Tests` (R26): `HomeLaneFoundTests`.
 - **Prove a change:** `picked.mjs --run`, the lint, `compile.mjs`, the quick scripted run's hash.

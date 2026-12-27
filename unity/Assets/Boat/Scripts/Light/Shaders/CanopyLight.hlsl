@@ -1,4 +1,4 @@
-// The light of a town under great caps (the town in the caps), handed on by World/CanopyLight.cs and all nothing until a town is shown:
+// The light of a town under great caps (the town in the caps), handed on by Light/CanopyLight.cs and all nothing until a town is shown:
 // how much of the sky the caps over a place leave open (each cap a round lid, its share of the sky the view of a lid from a level
 // ground), the lamps near it from a grid of cells so a place reads only the few that reach it, and, in a room, that room's own small
 // lights and windows and no other's. Lifted from the kit bench's stand-in light (tools/kit-bench), so the game looks as its pictures do.

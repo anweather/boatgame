@@ -31,7 +31,7 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
   (`../IslandMaker/City/Grounds/`, `Villages/`), where a look comes from in its biome (`CityLookSources`, the island
   maker's), the ship's berth (`ShipBerth`), the land's older kit (`../Land/BuildingKit`).
 - **Faces:** `KitRecipe` handed in; `KitMesh` and its skins handed out; `KitDrawn.Draw`, `Skin`, `Paletted` and
-  `KitLevels.Set` for Unity. **May reference:** `Boat.World`, `Boat.Materials` (the paints and swatches),
+  `KitLevels.Set` for Unity. **May reference:** `Boat.World`, `Boat.Leaves`, `Boat.Materials` (the paints and swatches),
   `Boat.CityKindFaces` (`BuildingRole`); the drawer also `Boat.Kit`. Referenced by `Boat.IslandMaker`, the city's
   assemblies (`Boat.CityLook`, `Boat.CityScene`, `Boat.City`), `Boat.Land` and `Boat.Boats` (R41), `Boat.Measure`, `Boat.NetRuns`.
 - **Shaders:** none of its own; `Kit.shader` is the material library's (`../Materials/Shaders/`). **Tests:**

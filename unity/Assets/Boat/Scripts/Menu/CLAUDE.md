@@ -23,13 +23,13 @@ does, by the way the boat goes.
 
 - **Is:** `Boat.Menu` (R22): the menu, the Debug page, the debug panel, the marks and the settings applied. Not the
   network (`../Net/`), the measurers (`../Measure/`) or the player (`../Play/`).
-- **Faces:** it reaches the network only through the session's face, `Peers` (`World/Peers.cs`: `Peers.Net`, whether
+- **Faces:** it reaches the network only through the session's face, `Peers` (`Faces/Peers.cs`: `Peers.Net`, whether
   this machine plays together, hosts and with how many; `Peers.Session`, the status, the voice's line and host, join and
   leave, null with no session in the scene), filled by `Net/NetPeers` and `NetSession`; another machine's player through
   `IMate` (`Play/IMate.cs`, kept in `Crews.Shared`), a boat's network side through `BoatSharing.Shared` (`ISharedBoat`). It sets
   `MenuRows.Open` (World), which the player reads to keep its hands off the game while the menu is open; a module adds
   a row to the Debug page through `MenuRows.Debug` and to its Advanced page through `MenuRows.Advanced` (the frame meter,
-  `Measure/FrameMeter`), never named here. **May reference:** `Boat.World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`,
+  `Measure/FrameMeter`), never named here. **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Chances`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`,
   `Sea`, `Ice`, `Look`, `Land`, `Life`, `Boats`, `Player`, `Sound`, `Patches`, `Chart`, `IslandMaker`, `City`, `CityScene`,
   `BoatPlan`; the Input System and URP (`SettingsApplied`); never `Boat.Net` (the map turned at the network in R23: the
   network uses the menu).

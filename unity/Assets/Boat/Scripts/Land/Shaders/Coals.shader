@@ -21,7 +21,7 @@ Shader "Boat/Coals"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            #include "../../World/Shaders/FireLight.hlsl"
+            #include "../../Light/Shaders/FireLight.hlsl"
 
             float _Bed;
             float _Burning;

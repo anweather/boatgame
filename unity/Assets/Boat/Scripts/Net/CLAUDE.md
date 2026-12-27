@@ -10,7 +10,7 @@ GameObjects, one player hosting.
   (`VoiceMeter`, which makes a crew mate's voice louder as it plays: the game's, not a measurer). Sealed: only the
   two-player runs (`Runs/`, `Boat.NetRuns`), the measurers, the Editor and its tests may name it
   (`tools/work/rules/assemblies.mjs`); the game never does. Not the tests it runs (`Runs/`) nor the measurers.
-- **Faces:** it fills the game's: the session (`World/Peers.cs`: `Peers.Net` by `NetPeers`, `Peers.Session` by
+- **Faces:** it fills the game's: the session (`Faces/Peers.cs`: `Peers.Net` by `NetPeers`, `Peers.Session` by
   `NetSession`), the shared world (`Shared`, `NetWorld`), another machine's player (`IMate`, worn by `NetSailor`,
   in `Crews.Shared`) and a boat's (`ISharedBoat`, `NetBoat`). The map is turned here (R23): the network uses the
   menu (`PauseMenu` for the save test), never the other way. A two-player run registers itself by its flag
@@ -27,7 +27,7 @@ GameObjects, one player hosting.
 
 ## What is where
 
-- **The network's port** (B171, `../World/Shared.cs`, the world's module): `Shared.Keeper` (alone, or the host: the
+- **The network's port** (B171, `../Faces/Shared.cs`, the faces' module): `Shared.Keeper` (alone, or the host: the
   one who decides), `Shared.Me` (this player's number, 0 alone), `Shared.Joined`, `Shared.Together`, `Shared.Crew`
   (in a session and not the host; together and crew only once joined, `SharedRoles`, #1385: a machine still "Joining...",
   its client listening for up to a minute before the shared world is spawned here, plays as alone and sends nothing), and `Shared.Send`, the sends the land makes (take, drop, lay, hang, stand, fit,

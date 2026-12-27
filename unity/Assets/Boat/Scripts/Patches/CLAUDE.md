@@ -3,7 +3,7 @@
 ## As a module (R25)
 
 - **Is:** `Boat.Patches` (R17), below.
-- **Faces:** `PatchShare` (what the network sends of a thing's patches). **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Faces:** `PatchShare` (what the network sends of a thing's patches). **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint), `Boat.Climate`.
 - **Shaders:** none (`PatchCells.compute`, which draws them on the kit, is the land's). **Tests:** `core/Tests.Patches/` (`PatchesTests`, `PatchDeedsTests`, `WaterFireAndFeetTests`, `PatchesSentTests` and `PatchCostTests`: the rules alone); the patches on the real boats, huts and weather in `core/Tests.Integration.Patches/` (T141: `PatchCutTests`, `PatchFireTests`, `PatchPackTests`, `PatchRulesTests`, `PatchWeatherTests`, `HutFireTests`, `VillageKeptTests`, and `PatchPackCostTests`); `PatchCostTests` and `PatchPackCostTests` were the Editor's too until #1548; none in Unity. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`. The rest of this file is its detail and its gotchas.
 

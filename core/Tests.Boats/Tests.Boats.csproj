@@ -7,6 +7,13 @@
   <ItemGroup>
     <BoatModule Include="boatplan" />
     <BoatModule Include="boats;world;landplan;far;sky;sea;look;land;air" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="save" />
+    <BoatModule Include="frame" />
+    <BoatModule Include="chances" />
+    <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />
+    <BoatModule Include="fire" />
+    <BoatModule Include="climate" />
     <BoatModule Include="player" Why="the test file HullWindTests.cs uses QuickRun.cs" />
     <BoatModule Include="patches" />
     <BoatModule Include="strike" Why="the test file MeteorHolesTests.cs strikes the ship's real patches with StrikeRules.cs" />

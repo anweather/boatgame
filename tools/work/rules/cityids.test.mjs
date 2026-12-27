@@ -45,7 +45,7 @@ test('the catalog, the city\'s own kit, data rows, words, comments, tests and an
     [B + 'IslandMaker/City/BoneWall.cs', 'class BoneWall { bool B(string s) => s == "bone"; }'],
     [B + 'IslandMaker/City/CapKit.cs', 'class CapKit { bool B(string s) => s == "cap" || s == "caps"; }'],
     [B + 'IslandMaker/City/CityLooks.cs', 'class CityLooks { static L[] All = { L("bone", "rib", "whalefall") }; }'],
-    [B + 'World/PeopleShapes.cs', 'class PeopleShapes { bool B(string t) => t.Contains("bone"); }'],
+    [B + 'People/Shapes/PeopleShapes.cs', 'class PeopleShapes { bool B(string t) => t.Contains("bone"); }'],
     [B + 'Talk/Folk.cs', '// if (s == "bone")\nclass Folk { string s = "say \\"bone\\" here"; }'],
     [B + 'IslandMaker/Tests/CityTests.cs', 'class CityTests { bool B(string s) => s == "bone"; }'],
     [B + 'IslandMaker/WorldSites.cs', 'class WorldSites { public const string GiantBiome = "giant"; }'],

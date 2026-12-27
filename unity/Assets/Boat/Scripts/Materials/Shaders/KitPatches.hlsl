@@ -2,13 +2,13 @@
 #ifndef BOAT_KIT_PATCHES_INCLUDED
 #define BOAT_KIT_PATCHES_INCLUDED
 
-#include "../../World/Shaders/KitIndoors.hlsl"
-#include "../../World/Shaders/CanopyLight.hlsl"
+#include "../../Light/Shaders/KitIndoors.hlsl"
+#include "../../Light/Shaders/CanopyLight.hlsl"
 #include "../../World/Shaders/EffectClock.hlsl"
 #include "KitSunShadow.hlsl"
 #include "KitLit.hlsl"
 #include "../../Air/Shaders/AiredLit.hlsl"
-#include "../../World/Shaders/LeafLight.hlsl"
+#include "../../Light/Shaders/LeafLight.hlsl"
 
 #define KitLeafLets (_DetailNormalMapScale - 1.0)
 

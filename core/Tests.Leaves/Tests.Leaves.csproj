@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>leaves</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="leaves;world" />
+    <BoatModule Include="fire" Why="the test file CutLeavesTests.cs uses HearthFlames.cs" />
+  </ItemGroup>
+</Project>
