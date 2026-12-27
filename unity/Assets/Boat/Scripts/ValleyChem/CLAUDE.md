@@ -192,7 +192,7 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
 - **Is:** `Boat.ValleyChem`, the module `valleychem` (`uses world landplan chemistry`): the first game assembly that
   names the chemistry's assemblies (`Chemistry`, `Chem.Land`).
 - **Faces:** `ValleyChemShown.Instance` (its `Valley`, `Look`, `Watched`, `Held`, `Make`, `Step`, `RunAhead`, `Deed`,
-  `Steps`, `Characters`, `Said`), named by the measurers and the two-player run (`Net/Runs/NetValleyTest`) only. **May reference:** `Boat.World`, `Boat.LandPlan`, `Chemistry`, `Chem.Land` and
+  `Steps`, `Characters`, `Said`), named by the measurers and the two-player run (`Net/Runs/NetValleyTest`) only. **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Light`, `Boat.Fire`, `Boat.Climate`, `Boat.LandPlan`, `Chemistry`, `Chem.Land` and
   `Boat.Analyzers`; it reaches the drawing through the world's faces (`GroundCells`, `FireLooks`) and the wind through `WindOverLand`.
 - **Shaders:** none of its own (the cells' include is the world's, `Scripts/Faces/Shaders/ValleyCells.hlsl`, so the land and
   the look may read it). **Tests:** `core/Tests.Valleychem/ValleyChemistryTests.cs`, `ValleyCellLookTests.cs`, `ValleyWarmthTests.cs`, `UphillFireTests.cs` and `GrassWaterTests.cs` (the

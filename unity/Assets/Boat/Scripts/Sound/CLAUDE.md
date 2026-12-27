@@ -182,7 +182,7 @@ into one of 26 clips that go round (`TouchSounds`; 3.4 MB, and the bank 11 MB as
   meter (`../Measure/SoundMeter.cs`, the measurers'): it puts itself on the listener when `SeaSound` finds the ears
   (`SeaSound.EarFound`), after the dulling under water.
 - **Faces:** sounds are asked for by name (`Sounds`, World); it names nothing of the game's assembly. **May reference:**
-  `Boat.World`, `LandPlan`, `Sky`, `Air`, `Far`, `Sea`, `Look` (the birds' kinds), `Land`, `Life`, `Boats`, `Player`,
+  `Boat.World`, `Boat.Faces`, `Boat.Goals`, `Boat.Climate`, `LandPlan`, `Sky`, `Air`, `Far`, `Sea`, `Look` (the birds' kinds), `Land`, `Life`, `Boats`, `Player`,
   `Patches`, `BoatPlan`; `Unity.Mathematics`.
 - **Shaders:** none. **Tests:** `core/Tests.Sound/` (`RecipesTests`, `LoopPitchTests`, `NewSoundsTests`, ..., with `MuffleTests` and `SurfHeardTests`, the Editor's too until #1548); its Unity tests in `Tests/`,
   `Boat.Sound.Tests` (R26): `AskedSoundsTests`, `SoundTests`. **Scene parts:** `Editor/`: `SeaSoundPart`, `SoundPart`, in `Boat.Parts` by

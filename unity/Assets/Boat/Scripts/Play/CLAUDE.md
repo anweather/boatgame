@@ -9,7 +9,7 @@
   which the network's sailor wears and keeps in `Crews.Shared`; the session is `Peers.Net` (`Faces/Peers.cs`: together,
   hosting, how many); the menu being open is `MenuRows.Open`. `PlanFacesFilled.cs` (R40, its own module `planfaces` in this
   assembly) hands the islands' plan to the far view's, the sky's and the sea's faces (`IslandsSeen`, `SkyFaces.Plan`). It names nothing of the game's assembly (0 upward
-  crossings). **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Ice`, `Look`, `Land`, `Life`,
+  crossings). **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Save`, `Boat.Frame`, `Boat.Chances`, `Boat.Fire`, `Boat.Climate`, `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Ice`, `Look`, `Land`, `Life`,
   `Boats`, `Patches`, `Chart`, `BoatPlan`; the Input System, and the render pipelines' core (`DeviceIntent` turns its
   debug keys off).
 - **Shaders:** `Shaders/ChartSheet.shader` (the building kit carries it so a build has it). **Tests:** `core/Tests.Player/` (`FlightTests`, `FootingTests`, `FreeHandsTests`, `HurryTests`, `RestTests`,
@@ -35,7 +35,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the frame to (`SailorWays.cs`: a `WayOfBeing` says by its `Order` and `Takes` whether this frame is its, and by
   `Places` whether it places the eyes and the body; the ways are found by reflection, so a new one is a new file):
   `SailorFlying.cs` (0), `SailorDiving.cs` the dive (10), `SailorHanging.cs` hanging on to a boat's side and hauling
-  aboard (20), `SailorTown.cs` in a town (`TownWalk`, the rules plain in `TownStride`: `City/Scene/CLAUDE.md`) and `SailorTownLadder.cs` on its ladders (`Play/LadderWalk`, `-town-hands`), `SailorFeet.cs` on its own feet (30: the ground and the water under it, then `SailorWalking.cs` walking,
+  aboard (20), `SailorTown.cs` in a town (`TownWalk`, the rules plain in `TownStride`: `City/Scene/CLAUDE.md`) and `SailorTownLadder.cs` on its ladders (`People/LadderWalk`, `-town-hands`), `SailorFeet.cs` on its own feet (30: the ground and the water under it, then `SailorWalking.cs` walking,
   wading and jumping or `SailorSwimming.cs` swimming, by the water's depth, each with its pose of the arms and legs),
   `SailorAboard.cs` aboard and at a hold (40). `SailorResting.cs` crouching, sitting and lying, which a way settles
   into; `SailorView.cs` the view apart from moving: kept out of the hulls, the head's lean, first and third person;
@@ -44,7 +44,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `SailorSand.cs` (below). One class (`partial`). What
   reaches another module (the network's crew mates, the settings, the menu) stays in `Sailor.cs`.
 - **One's own body is plain rules** (`docs/work/one-set-of-rules.md`): each way it goes is a file with no Unity in it, `OwnWalk`, `TownStride`,
-  `OwnRungs` (and `Play/LadderWalk`), `OwnSwim`, `OwnDive`, `OwnFall`, `OwnRest`, `OwnDeck`, `OwnHang`, over one `BodyState` (`Sailor`'s `own`; its
+  `OwnRungs` (and `People/LadderWalk`), `OwnSwim`, `OwnDive`, `OwnFall`, `OwnRest`, `OwnDeck`, `OwnHang`, over one `BodyState` (`Sailor`'s `own`; its
   `at`, `rise`, `yaw` and the rest are doors on to it) by the numbers of `BodyNumbers`; `-one-body` (off) plays `BodyFelt`'s in their place. A part of
   the Sailor reads the ground, the walls, the water and moves the transform; a new sum goes in the rule, a new number at nothing in `BodyNumbers`.
   `OwnBodyAsItWasTests` holds each to the sums it came from, to the bit.

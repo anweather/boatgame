@@ -9,7 +9,7 @@ The giant bird's shadow (#1633) and the unicorn's tracks (#1635) shown on the is
   from the island raised), `GroundMarks` (prints, rings, the lay, the streak as `PrintQuads`), `TreadSquare`, `LegendHeard`.
   Not when or where a creature is (the legend's), nor how birds hush (life's `ColonyHush`).
 - **Faces:** none of its own; it fills `MadeIslands.Planted` (the bare ledge), `Hushes.Answer` and `Colony.Crowds` (life's).
-- **May reference:** the world, the land's plan, the sky, the air, the island maker and its islands in play, the legend,
+- **May reference:** the world, the faces, the land's plan, the sky, the air, the island maker and its islands in play, the legend,
   the look, the land, life; URP (the sun's cookie).
 - **Shaders:** `Shaders/GroundMarks.shader`. Read by others' shaders: `Air/Shaders/GreatShadow.hlsl` (`GreatShadowShown`),
   `Look/Shaders/Tread.hlsl` and the rush in `GrassWind.hlsl` (`TreadShown`).

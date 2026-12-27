@@ -1,28 +1,19 @@
 # The world (`Boat.World`)
 
-The floor every other module stands on (T111, R17): the world's size and wrap, the one seeded hash (`Seeded`), the clock
-(`GameClock`) and the cost lines (`Cost`), the player's settings and the game's folders, the crew's face (`Crews`,
-`Shared`), the sounds asked for by name (`Sounds`), the chance moments, the city names, the menu's rows (`MenuRows`).
-It is not the weather, the sea or anything drawn: only what everything may use.
+The floor every other module stands on (T111, R17), and only what everything may use (#1788): the world's size and wrap, the one seeded
+hash (`Seeded`), the clock (`GameClock`, `GameDay`, the shaders' `EffectClock`) and the cost lines (`Cost`), work that may wait and the one budget a
+frame (`LowWork`, `FrameShare`), the player's settings and the game's folders, the command line and its lists. It is not the weather, the sea or
+anything drawn, and no feature's home.
 
-- **Faces:** `Crews` and `Shared` (who is here, who is shared; the player fills them), `Hums` (a person's murmur, answered by the sound), `PlacesTold` (what an island is called, filled by the chart), `Sounds` (a sound by name, the sound
-  module answers), `MenuRows` (a module adds its row, the menu reads them), the hull's water contract (`WaterFaces.cs`, R29: `IWaterSurface`,
-  `IBreakingWater`, a gale's `BreakingWater`; the sea answers it, `HullWater` asks it), the home lane's city (`LaneFaces.cs`, R35:
-  `INearestCity`; the made islands' `NearestCity` answers it, `HomeLane` asks it), the fire's looks (`FireLooks`, I26b: the
-  flame's and smoke's shaders, the village hands them in, the valley isle's chemistry asks), the chemistry's cells on the
-  ground (`GroundCells`, I26b: the one writer of the cells' texture and its place into the drawing; the valley isle's
-  chemistry shows them, the ground and the grass read them), the wind over the land (`WindOverLand`, I33: the sea's wind,
-  filled by `SeaFacesFilled`; the valley isle's chemistry asks, its fire running downwind), the rogue waves
-  running (`FreakWaves.Running` and `RaiseAgain`, #1582: the meteors' module fills them, the menu saves and loads through them).
+- **The fence:** its files are those of `tools/work/bases.txt`, each with its reason, under a limit of lines; a new file, a line over, or a type
+  only one or two modules use fails the lint (`tools/work/rules/bases.mjs`). What two modules need and neither may name the other for is a face
+  (`../Faces/`); what has an owner goes to the lowest module of its own; a family of several gets a small module, as `../Climate/`, `../Fire/`,
+  `../Light/`, `../Leaves/`, `../Chances/` and `../Frame/` did. Who had what: `docs/work/reviews/base-2026-12-27.md`.
 - **May reference:** nothing but `Boat.Analyzers`. Everything references it, so a change to its public face recompiles every
   assembly.
-- **Shaders:** `Shaders/KitIndoors.hlsl` (the rooms' light, which the material library's `Kit.shader` and the boats' `Sail.shader` reach by
-  a relative include); `Shaders/ValleyCells.hlsl` (I26b: the valley isle's cells as `Land.shader` and `Grass.shader` draw
-  them, from what `GroundCells` sets; nothing where they are 0 or none are set); `Shaders/LampHeld.hlsl` (459, `LampHeld`: a fire's or a lamp's light close by rises
-  only slowly past a strength, so nothing beside one is burnt to white; every shader that adds a lamp asks it); `Shaders/FireLight.hlsl` (X32, `FireLights`: up
-  to `Slots` (8) fires' light on the ground, its grass and the smoke); the ground reads no light of Unity's, so whoever hangs a lamp names it once, `GroundLampsLit.Hang(light)`, and the nearest have the slots no fire near needs, as strong as the paving beside is lit (`GroundLamps`; in a city hung with `GroundLamps.FittedTo`, so a lawn is seen no brighter than a dark paving beside it); `Shaders/GroundShade.hlsl` (X46, `GroundShade`: the
-  screen's ambient occlusion on the ground's and the grass's sky light); `Shaders/EffectClock.hlsl` (X49: the effects' clock,
-  wrapped before it becomes a float); `Shaders/SkyOpen.hlsl` (#1536: how open the ground is to the sky). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `CostTests`, `WarmthTests`, `IceMeltTests`, `FireHeatTests`, `HomePlaceTests`, `SharedRolesTests` (who a machine plays as, #1385), the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
+- **Shaders:** `Shaders/EffectClock.hlsl` (X49: the effects' clock, wrapped before it becomes a float).
+- **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `CostTests`, `HomePlaceTests`, `SameWorldTests`, `CommandLineTests`, the save folder, `LowWorkTests`, `FrameShareTests`); its Unity
+  tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run` (a world change picks most projects), the lint, `node
   tools/make/compile.mjs`; the quick scripted run (`node tools/check/tour.mjs quick`) when the clock, the hash or the wrap moves.
 - **Everything new is the game (`AllNew`, D66):** a player's build starts as if `-all-new` were typed (`AllNew.Started`, `TheNormalGame`); `-not <part>` leaves one out, `-nothing-new` gives the game of before. The Editor and the core have the game of before unless `-all-new` is typed. A new part: its line in `AllNew.Parts`, its switch in `CommandLine.Switches` ("on (D66); -not ...") and its place in `SameWorld`.

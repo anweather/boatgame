@@ -1651,6 +1651,8 @@ and the sailing word follows once in brackets.
 
 **Module**
 : One system of the game that can be changed and checked alone (D22): its folder, its face to the others, its plan in the core, its own small scene and checks. `tools/work/modules.txt` is the map.
+  The **base** (`Scripts/World/`) is the one all the others stand on, and holds only what everything needs; the **faces** (`Scripts/Faces/`) are
+  the files that let two modules speak which may not name each other, and keep only what is handed in. Both are fenced (`tools/work/bases.txt`).
 
 **Handed** (the sea, the sky) and a **made sea**
 : How a thing that uses the sea or the sky gets it (R27): it holds the sea's face (`ISea`) or the sky's (`ISky`) in a

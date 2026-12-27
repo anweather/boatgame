@@ -34,9 +34,9 @@ meteor 31.1
 net 9.7
 patches 100.0
 paths 100.0
-people 95.2
+people 95.3
 planfaces 100.0
-player 38.6
+player 38.0
 save 96.6
 sea 51.6
 ship 100.0

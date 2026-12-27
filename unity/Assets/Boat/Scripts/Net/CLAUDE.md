@@ -27,7 +27,7 @@ GameObjects, one player hosting.
 
 ## What is where
 
-- **The network's port** (B171, `../Faces/Shared.cs`, the world's module): `Shared.Keeper` (alone, or the host: the
+- **The network's port** (B171, `../Faces/Shared.cs`, the faces' module): `Shared.Keeper` (alone, or the host: the
   one who decides), `Shared.Me` (this player's number, 0 alone), `Shared.Joined`, `Shared.Together`, `Shared.Crew`
   (in a session and not the host; together and crew only once joined, `SharedRoles`, #1385: a machine still "Joining...",
   its client listening for up to a minute before the shared world is spawned here, plays as alone and sends nothing), and `Shared.Send`, the sends the land makes (take, drop, lay, hang, stand, fit,

@@ -9,7 +9,7 @@ kinds (`BirdKind`, `FishKind`), the palm's own paintings (`PalmPaint`; the plank
 islands' plan) or what they do (life, the land): only how they are drawn. The players' body is the player's (`Play/`).
 
 - **Faces:** none; the land, life and the boats call its builders.
-- **May reference:** `Boat.World`, `Boat.Materials`, `Boat.LandPlan`, `Boat.Sky`.
+- **May reference:** `Boat.World`, `Boat.Frame`, `Boat.Leaves`, `Boat.Materials`, `Boat.LandPlan`, `Boat.Sky`.
 - **Shaders:** `Shaders/`: `Palm.shader`, `PalmStand.shader` and `.hlsl`, `PalmSway.hlsl`, `Sway.hlsl` (includes the sea's `SeaGust.hlsl`),
   `StandIn.hlsl`, `ForestTree.shader`, `Grass.shader`, `GrassWind.hlsl`, `GroundLayers.hlsl` (the land's `Land.shader` includes
   both), `Bird.shader`, `Fish.shader`. **Tests:** `core/Tests.Look/` (21 files; the palms, the grass, the ground's layers and palette, the sway, the forest's

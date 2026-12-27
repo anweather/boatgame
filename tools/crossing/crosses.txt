@@ -1383,6 +1383,8 @@ People/CrowdMesh.cs
 People/CrowdPacked.cs
 People/FolkManners.cs
 People/HandsAboard.cs
+People/LadderPace.cs
+People/LadderWalk.cs
 People/LiveWay.cs
 People/MovePlayer.cs
 People/OpenPalm.cs
@@ -1428,8 +1430,6 @@ Play/HurryAshore.cs
 Play/HurryDangers.cs
 Play/HurryLines.cs
 Play/KnockedDown.cs
-Play/LadderPace.cs
-Play/LadderWalk.cs
 Play/LowGrip.cs
 Play/OarsInHand.cs
 Play/OneBody.cs

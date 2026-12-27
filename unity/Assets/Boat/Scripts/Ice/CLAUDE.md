@@ -19,7 +19,7 @@ body holds (the world's `IceBody`, `IceMelt`), nor the far view's islands.
   (`IceMist.See`), filled there too, so the sky names no ice.
 - **Faces' rules (R31):** `IceFaces.Reset` (`SubsystemRegistration`) begins each play session unfilled and clears the
   broken ice (`IceBreaks.Clear`); `SeaFacesFilled.Fill` (`AfterAssembliesLoaded`, and as the Editor loads) fills it.
-- **May reference:** `Boat.World`, `Boat.Far` (the map lets it use the sky, the air and the sea too).
+- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Climate`, `Boat.Far` (the map lets it use the sky, the air and the sea too).
   Used by the boats (`BoatAfloat`: a hull striking the ice is holed as on rock, `IceWallDrawn.IsIce`), the meteor
   (`IceCalvings`, `IceStrikes`), the player (the hurry's dangers, `HurryDangers`; the faces filled), the menu and the
   network (the broken ice saved, loaded and sent to a joiner), the Editor's parts (`SeaPart`) and the measurers.

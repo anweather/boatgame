@@ -11,7 +11,7 @@ thing the plan places), `PlaceThings` (what it stands at a city's places by its 
 `People` (skin, cloth, dark, pale looks), `Glow` (how high its walls glow at night)), in plain numbers and names, never a
 mesh; and `BuildingRole` (C103) and `CityZone` with `CityZones.ByRole` (C104), moved here from the plan's `CityThemes`. It holds no code that does anything.
 
-- **May reference:** `Boat.World` (its `.asmdef`, `tools/work/modules.txt`'s `citykindfaces` row). Referenced by the
+- **May reference:** `Boat.World` (its `.asmdef`, `tools/work/modules.txt`'s `citykindfaces` row), . Referenced by the
   catalog, `Boat.CityKinds` (`../`), its tests, the building kit (`Boat.Kit`, C164), and since C103 the island maker (each kit's `KitCity` is an `IKit`; the
   bone kit fills it in `IslandMaker/City/BoneFace.cs`), the city's look, scene and game side, the measurers and the
   two-player runs (they name `BuildingRole`).

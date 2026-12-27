@@ -10,7 +10,7 @@ sounds or sends: the dinosaurs are drawn by `Drawn/` (`Boat.LegendDrawn`), the s
 - **Is:** `Boat.Legend`: plain C#, in the core. Not which island is the dinosaurs' (the island maker's `DinosaurIsland`,
   `WorldSites.dinosaurKey`, `SiteGrant.Wild`), nor the birds' hush (life's `ColonyHush`).
 - **Faces:** none; what it needs comes in as arguments (a ground, solids, the pace, the hour's shift, the storm).
-- **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Sky`, `Boat.Air` (the outline), `Boat.IslandMaker` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Leaves`, `Boat.Climate`, `Boat.LandPlan`, `Boat.Sky`, `Boat.Air` (the outline), `Boat.IslandMaker` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
 - **Shaders:** none (the dinosaurs' in `Drawn/`). **Tests:** `core/Tests.Legend/` (`RocTests`, `UnicornTests`, `DinosaurTests`,
   `PackRushTests`, `DinosaurIsleTests` on the island as raised, `BeastBodyTests`, `PackToldTests`; the
   sixty worlds' is long); none in Unity. **Scene parts:** `Drawn/Editor/DinosaurPart.cs`, `Editor/LegendPart.cs`.

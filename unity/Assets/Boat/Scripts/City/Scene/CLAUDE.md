@@ -7,7 +7,7 @@ shapes are laid by `TestGroundStones`, `TestGroundTufts`, `TestGroundTrees` and 
 Sealed: only `Scripts/City/` and the Editor may name it (the lint).
 
 - **Faces:** it reads the city's (`../Faces/`).
-- **May reference:** `Boat.World`, `Boat.IslandMaker`, `Boat.CityLook`, `Boat.CityFaces`, `Boat.CityKindFaces`, the building kit (`Boat.Kit`, `Boat.KitDrawn`), `Boat.Materials` (M03: people's skin and bone, `Swatches`; M04: people's hair and darker skin, the kit's paints and the city's walls and roofs through `MaterialFaces`).
+- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.People`, `Boat.Light`, `Boat.IslandMaker`, `Boat.CityLook`, `Boat.CityFaces`, `Boat.CityKindFaces`, the building kit (`Boat.Kit`, `Boat.KitDrawn`), `Boat.Materials` (M03: people's skin and bone, `Swatches`; M04: people's hair and darker skin, the kit's paints and the city's walls and roofs through `MaterialFaces`).
 - **Shaders:** none of its own (the city's, the test ground's too, are in `../Game/Shaders/`, R21). **Tests:** the island maker's
   project (`core/Tests.Islandmaker/`), the look's `CityBlocksTests` and `CityPavingTests` there too (#1548). **Scene part:** the city's,
   `../Editor/CityPart.cs` and `CitiesPart.cs`, and the test ground's, `../Editor/TestGroundPart.cs`, in `Boat.Parts` by `../Editor/Boat.Parts.asmref`.
@@ -48,7 +48,7 @@ Sealed: only `Scripts/City/` and the Editor may name it (the lint).
 - **What hands can do** (`-town-hands`, off): the ladders, door leaves, seats, bells and small goods come from the recipes a town is drawn from
   (`KitRecipe.Ladder`, `Rest`, `Handled`, `TownHandsMade`), are tried by the core (`town-hands <folder> <place ...>`, `together`, `map`) and kept in the
   town's file (`TownHandsKept`). In play `TownLeaves` lifts each leaf and good out of the drawn cells as the file is read; the rules are plain:
-  `TownDoorsHeld`, `TownStruck`, `TownGoodsTaken` (`../Game/`), `Play/LadderWalk`; Unity's half is `../Game/TownHandsInWorld` and `Play/SailorTownLadder`.
+  `TownDoorsHeld`, `TownStruck`, `TownGoodsTaken` (`../Game/`), `People/LadderWalk`; Unity's half is `../Game/TownHandsInWorld` and `Play/SailorTownLadder`.
   Tests: `TownHandsTests`, `TownHandsHeldTests`, `LadderWalkTests`. The count and what fails: `docs/design/studies/town-hands/README.md`.
 - **A new place** needs its line in `PlaceList` and one in `TownSpots`; `TownSpotsTests` and `TownKeptTests` then hold it.
 - **Prove a change:** those two (the long set makes and walks every place), then in a build `-town <place> -town-start -town-try <folder>`: eight eyes, frame times, pictures.

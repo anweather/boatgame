@@ -3,7 +3,7 @@
 ## As a module (R25)
 
 - **Is:** `Boat.Life` (R20): birds, fish, the reef, fishing. Not their shapes (`../Look/`).
-- **Faces:** `FishingGrounds`; the swimmer found by the crew's face (`Crews.Here`). **May reference:** `Boat.World`, `LandPlan`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Patches`, `BoatPlan` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Faces:** `FishingGrounds`; the swimmer found by the crew's face (`Crews.Here`). **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.Chances`, `Boat.Leaves`, `Boat.Climate`, `LandPlan`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Patches`, `BoatPlan` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
 - **Shaders:** `Shaders/Reef.shader` (the birds' and fish's are the look's). **Tests:** `core/Tests.Life/` (`BirdTests`, `CryTests` and `FishTests` among them, the Editor's too until #1548); none in Unity. **Scene part:** `Editor/LifePart.cs`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the golden views. The rest of this file is its detail and its gotchas.
 
@@ -61,7 +61,7 @@ from its needs and is fixed by the seed, the hour and the clock.
   only the bodies go over. `core/Tests.Life/RoostAtNightTests.cs` flies seeds 1 to 5 from 17:30 to 6:00; the picture:
   `docs/research/terns-on-their-perches/`.
 - Their cries: `../Sound/CLAUDE.md`.
-- **As large as they are (#1745, `-true-size`, off):** `TrueSize` (`../World/`) has the numbers. No bird grows with distance (`Birds.Scale`, `SeaBirds.Larger`);
+- **As large as they are (#1745, `-true-size`, off):** `TrueSize` (`../Frame/`) has the numbers. No bird grows with distance (`Birds.Scale`, `SeaBirds.Larger`);
   one under 4 dots across is a soft dot as dark as the share of it the bird covers (`BirdDots`, by `Boat/Far Specks`), one under 2% is not drawn. A sign that true size takes
   away comes back by number: the lines going home are longer, and closer together for small birds (`SeaBirds.Home`), 96 gulls work a shoal in place of 38, a colony has five times the
   birds (`Colony.loose`, no murmur). `BirdStartle`: a boat within 130 m, somebody on foot within 26 or a swimmer's call within 160 sends a roost up for a minute.

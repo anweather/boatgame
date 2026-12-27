@@ -440,6 +440,8 @@
     <GameModuleFile Include="$(Game)People/CrowdPacked.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/FolkManners.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/HandsAboard.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/LadderPace.cs"                                 Module="people" />
+    <GameModuleFile Include="$(Game)People/LadderWalk.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/LiveBody.cs"                                   Module="people" />
     <GameModuleFile Include="$(Game)People/LivePause.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/LiveWay.cs"                                    Module="people" />
@@ -2236,8 +2238,6 @@
     <GameModuleFile Include="$(Game)Play/HurryLines.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/HurryWatch.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/KnockedDown.cs"                                  Module="player" />
-    <GameModuleFile Include="$(Game)Play/LadderPace.cs"                                   Module="player" />
-    <GameModuleFile Include="$(Game)Play/LadderWalk.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/LongestFrame.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/LowGrip.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OarsInHand.cs"                                   Module="player" />

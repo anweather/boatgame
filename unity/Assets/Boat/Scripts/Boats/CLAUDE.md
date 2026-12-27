@@ -14,7 +14,7 @@ The boats' plain plans (`BoatDesign`, `HullPlan`, `HullShape`, `HullWater`, `Fin
   bilge, the lashing, the own rafts, the ship's parts, walk, climb, oars and look. Not their plain plans (`../BoatPlan/`), the
   land (`../Land/`, which meets every boat through `LandFaces`) or the player (the boats ask the crew's face, below).
 - **Faces:** it wears the land's (`ILandBoat`); its own for the crew are `ICrew`, `ICrewMember`, `IBoards`, and `Crews` in
-  `Boat.World`. It names nothing of the game's assembly (0 upward crossings, R20). **May reference:** `Boat.World`,
+  `Boat.World`. It names nothing of the game's assembly (0 upward crossings, R20). **May reference:** `Boat.World`, `Boat.Faces`, `Boat.People`, `Boat.Frame`, `Boat.Chances`, `Boat.Light`, `Boat.Fire`, `Boat.Climate`,
   `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Ice`, `Look`, `Land`, `Patches`, `BoatPlan`, `Kit` and `KitDrawn` (the parts every boat is drawn from: `BuiltParts`, `PartsMesh`, `PartsDrawn`, R41); no package (its `.asmdef`, held to
   `tools/work/modules.txt` by the lint).
 - **Shaders:** `Shaders/`: `Sail.shader` with `SailSeeThrough.hlsl` and `SailCloth.hlsl` (the cloth's panels, C180; it includes the material library's `KitPatches.hlsl`),
@@ -33,7 +33,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 
 - `ICrew` (each physics step's hands) and `ICrewMember` (`Seated`), in `ICrew.cs`: a boat's `Crew` list; a boat
   hurries its hands' work only when every member is seated (`BoatRowing.CrewSeated`).
-- `Crews` (`Scripts/Faces/Crews.cs`, the world's module, so the land may ask it too): `Crews.Here`, the player on
+- `Crews` (`Scripts/Faces/Crews.cs`, the faces' module, so the land may ask it too): `Crews.Here`, the player on
   this machine (`IHere`: where its body is, aboard, hanging on, diving, swimming, in the air, the hand closed, the
   hands empty, its reach, what it points at as `LooseAt`), set with `Sailor.Mine`; `Crews.Shared`, every player's
   networked sailor in the session (`IShared`: spawned, owned, the host's, its feet, its key for its own raft, asking

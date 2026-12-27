@@ -13,7 +13,7 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   level 0 over a sea elsewhere would be wrong, not empty. `SkyInScene.Handed` is never missing: with no sky in the scene
   it answers the sky's defaults, and what only a drawn sky answers (the weather here and at a place, the first breeze,
   the hour at a time, the storm at a place) throws, naming it.
-- **May reference:** `Boat.World`, `Boat.Air`, `Boat.Far`; URP and the render pipelines' core.
+- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Save`, `Boat.Light`, `Boat.Climate`, `Boat.Air`, `Boat.Far`; URP and the render pipelines' core.
 - **Shaders:** `Shaders/`: `Sky.shader`, `SkyCommon.hlsl`, `SkyOver.hlsl`, `StarField.hlsl` (the sea includes it), `SkyTufts.hlsl`, `CloudPass.shader`
   (the clouds' own render pass, `CloudFeature`), `FogWall.shader`, `Bolt.shader`, `SkyAmbient.compute`, `SkyTable.shader`, `ToneCurve.shader`, `StormGrade.shader`
   (a storm's grade, `StormGradeFeature`). **Tests:**
@@ -187,8 +187,8 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
 - **The storm that ruins the village (S06, never begun by itself):** `RuiningStorm`, one great disc (`WeatherCells.Systems.ruin`)
   read by `Storms.Add`, `StormAt`, `Raising` (its swell) and `Lightning`, over the home waters whatever `homeShare` says. It is begun by the pace:
   `pace = RuiningStorm.Begin(pace, world)` sets `ruinDay` (0 never), so whoever holds the pace (the save, a friend, `WeatherAhead`) has it;
-  `ruinSignDays` its signs' length. `StageAt`, `ComesAt(sign)`, `SignAt`, `BirdsHome`; `Saved`/`Restored` with `RuinSaved` (`../World/`), one line of text.
-  Its shape (#1648) is `StormShape` (`../World/`): wall, rise, height in pushes, still eye, the wind back, second height, tail; its lengths are settings
+  `ruinSignDays` its signs' length. `StageAt`, `ComesAt(sign)`, `SignAt`, `BirdsHome`; `Saved`/`Restored` with `RuinSaved` (`../Climate/`), one line of text.
+  Its shape (#1648) is `StormShape` (`../Climate/`): wall, rise, height in pushes, still eye, the wind back, second height, tail; its lengths are settings
   (`ruinRise` ... `ruinLull`, `ShapeOf(pace)`). It lies on the disc in rings, so `HereAt(place, now)` gives each place its own hour, wind (`blow`, `way`),
   `rain`, `open` (sky over the eye) and `roar` (leads every rise of the wind); `WallAt` where the wall stands. Read these to draw or sound it;
   `l.storm` is 0 in the eye, so ask `Holds`, not the storm, whether it is still here. `core/Tests.Sky/StormShapeTests.cs`.

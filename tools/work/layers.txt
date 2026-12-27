@@ -416,8 +416,8 @@ Scripts/Sea/AirLooks.cs          shared
 Scripts/Menu/AllNewSaid.cs       shared
 Scripts/Sky/FirstDayWaits.cs     shared
 Scripts/Sea/HurryStretch.cs      shared
-Scripts/Play/LadderPace.cs       shared
-Scripts/Play/LadderWalk.cs       shared
+Scripts/People/LadderPace.cs       shared
+Scripts/People/LadderWalk.cs       shared
 Scripts/Sky/LooksCompiled.cs     shared
 Scripts/Air/PeakCloudShown.cs    shared
 Scripts/Land/UnderfootLook.cs    shared

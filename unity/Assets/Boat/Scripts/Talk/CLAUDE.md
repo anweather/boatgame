@@ -3,7 +3,7 @@
 ## As a module (R25)
 
 - **Is:** `Boat.Talk` (R17): people who speak and their days, as plain C#. Not the people drawn in the city (`City/Scene/CityPeople.cs`).
-- **Faces:** none. **May reference:** `Boat.World`, `Boat.Goals` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Faces:** none. **May reference:** `Boat.World`, `Boat.CityKindFaces`, `Boat.Climate`, `Boat.Goals` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
 - **Shaders:** none. **Tests:** in the island maker's project (`core/Tests.Islandmaker/`: `TalkTests`, `PeopleTests`, `CrowdTests`, ...), as they run beside the cities' plans. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- talk|people <seed>`. The rest of this file is its detail and its gotchas.
 

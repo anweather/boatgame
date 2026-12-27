@@ -3,7 +3,7 @@
 ## As a module (R25)
 
 - **Is:** `Boat.Save` (R17): the save as plain values, its stores, the loose things' and the flax's records. Not what is saved from play (the player's `Play/`).
-- **Faces:** `ISaveFormat`, `ISaveStore`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Faces:** `ISaveFormat`, `ISaveStore`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint), `Boat.Chances`, `Boat.Climate`.
 - **Shaders:** none. **Tests:** `core/Tests.Save/` (`ChanceTests`, `StartNoticeTests`, `SaveWordsTests`, `SaveFieldsTests`: every field of a save of today's version (`Land/Tests/EverySaveField`, filled by reflection) written and read back by the core, and every field the core writes one Unity's `JsonUtility` writes too, B470; `SaveCompareTests`, B472; `SavesFoundAgainTests`: what a player finds again from an older or odd save; `KeepsItselfTests`, a played hour ended by force at every minute and every half-written file; `KeptSavesTests`; `RunMarkTests`) and `core/Tests.Integration.Save/` (`SaveGameTests`, `OldSavesOnTheGrownHomeTests`); its Unity tests in `Tests/`, its own test assembly `Boat.Save.Tests` (R26): `OldSavesTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; never touch the kept saves (`unity/Builds/saves-kept-0304/`) or the player's own. The rest of this file is its detail and its gotchas.
 
@@ -101,7 +101,7 @@ puts the world back from it.
 - **The bites that came to nothing (#1341, version 31):** `chance.bitesHarmless`, the fishing line's count since the last
   bite that took, which the bite's bag (`-chance-bag`, off) raises its odds by; shared with the crew in the chance
   message; an older save's is 0. `ChanceBagTests.TheBitesCountTravelsToTheCrewAndComesBackFromASave`.
-- **The chafed sheets (B512, version 32):** `chafedLines`, a `ChafeSaved` (in `../World/`, as `FreakWaves.Met`) for each
+- **The chafed sheets (B512, version 32):** `chafedLines`, a `ChafeSaved` (here) for each
   worn sheet: the boat's name, the mast, its wear (1 frayed), whether it has parted and its knots (`ChafeKept`); an older
   save's are all whole. `SaveGameTests.TheChafedSheetsAreKeptAndAnOlderSavesAreAllWhole`.
 - **The freak wave seen coming (B490, version 33):** `chance.waiting.settles`, when a moment settles at a time of its
