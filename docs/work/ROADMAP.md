@@ -1,96 +1,35 @@
-# Roadmap (2026-11-15)
+# Roadmap (26 December 2026)
 
 Where the game is going, in the order that gets two friends playing something
 whole soonest. The tracker of single tasks is GitHub's issues, one a task
 with its write-up (`node tools/work/backlog.mjs next`, T72). Where the work stands day to day is
 `docs/work/HANDOFF.md`.
 
-## Where we are: Alpha 0.0.5
+## Where we are: 26 December 2026
 
-Three days in. What exists is **the beginning and the sea**:
-
-- **A beginning with no words** (D16): wrecked on a cay, a raft's frame in
-  the shallows, four logs and a mast to find and carry, the village's smoke
-  on the horizon to sail to.
-- **A sea worth crossing:** waves from the weather, weather from pressure
-  systems, a sky with real clouds, day and night, a storm that throws a raft
-  fifteen metres, islands from the seed with reefs, fish and birds.
-- **A boat you work with two hands:** tiller, oars, the sail ropes, anchor,
-  bucket; you can fall off it, hang on to it, be pulled aboard, dive off it.
-- **Two players** through a join code, with voices placed in the world.
-- **A village to arrive at:** huts, a fire at night, a dock. Nobody lives
-  there and nothing happens there.
-- **The means to work fast:** a menu, save and load, four skip points,
-  a ten-minute scripted run that prints numbers, F10 playtest notes.
-
-What does not exist: **anything to do after arriving.** The loop in
-`docs/design/IDEAS.md` (home, build, cross, chart, return) has its crossing and
-nothing else.
-
-And almost none of it has been played by a person for more than a few
-minutes. Every "works" in the handoff means "a script did it".
+Friends have 0.0.13. 0.0.14 is finished and held back by the user's word; `develop` is well ahead of it. The sea, the
+weather, the raft and the ship, the village with its people, ten towns, the story from the wreck to the new home and the
+chart are in. What is missing is not things to build: hardly anybody but the user has played it, and why a crew would
+want one more evening is not known yet (the user: "We need a reason to play still. And I think we'll uncover some of it
+organically").
 
 ## The milestones
 
-### M1. The demo holds up (next)
+Set anew with the user on 26 December 2026; those of 15 November are closed on GitHub with what they held. In this
+order; the first is finished before anything new is begun in the last two.
 
-*Two friends can play the three places for half an hour without hitting
-something broken or baffling.* No new systems: what is there, made sound.
+| Milestone | Done when |
+|---|---|
+| **M1. A solid evening** | Two people have played for an hour on two machines, and their notes name nothing that stopped play. On the PC 120 frames a second, no standing still, nothing in two places on two screens. |
+| **M2. A reason to play** | Friends come back for a third evening by themselves, and one crew has played from the wreck to the new home without help. |
+| **M3. Finding your way by sky and sea** | A crew reaches an island out of sight and gets home by what is in the game: sun, stars, swell, wind, chart, and late a compass. |
+| **M4. Far places worth the trip** | The three cities and the islands one knows from afar are in the main version, and two friends can visit each together. |
+| **M5. A living land** | The land shows what water, weather, time and people do to it: erosion, water after rain, roads that age, and a sea and sky that agree. |
 
-- The first crossing takes about six minutes, not 26 (B01, B22).
-- Two players can build the raft together and it is seen to work (B02).
-- You can get back aboard after falling off, in fair weather and foul (B04).
-- The raft can be tied up at the dock (B03).
-- The view never goes inside your own body or anything else (B19).
-- Two on a deck: weight that heels the boat, no standing in each other (B27).
-- A hand knows what it is about to take: the aim ring says tiller from oar (B08).
-- The storm looks like a storm (B07); the surf is real waves (B06).
-- It sounds like something (B05).
-- Settings, a pad in the menus, saves you can trust (B14, B15, B16).
-- Frame rate measured again with everything in it (B17).
-
-**Done when:** a playtest of thirty minutes by two people on two machines
-produces playtest notes with nothing in them that stops play.
-
-### M2. A reason to go and a reason to come back
-
-*The loop, once, at its smallest* (the old backlog's items 3 to 5 and 7).
-
-- Something to find on another island and carry home (B09).
-- The village makes something of it while you are away (B10; D6).
-- That something makes the raft a better boat you can feel (B10).
-- Losing the boat is a setback, not the end: washed up, the wreck stays
-  where it sank (B11).
-
-**Done when:** one crossing out and back changes what boat you have.
-
-### M3. Finding your way
-
-*The ladder of D16, steps 2 to 4.*
-
-- Smoke means a village, and nothing else smokes (decided): an empty island
-  is found by birds, the land cloud and the sky. Perhaps a volcano's plume
-  as a landmark (B13, B31).
-- A mark to hold a heading by the sun and the pole star (B12).
-- The first chart, however crude (P3 on paper first).
-- A compass, late.
-
-**Done when:** a crew can reach the west island, 5.9 km off with nothing in
-sight for the middle third, and get home, without the debug panel.
-
-### M4. A game around it
-
-- A start screen, continue, a world per save.
-- The updater (D1: Velopack), so friends always have the newest build.
-- Quality settings; the frame rate on an RTX 4070 and on one weak machine.
-- A figure of our own in place of the dressed robot (B18).
-
-### Later
-
-Villagers: adults and children, men and women, pets, life (B32). The village
-in depth (jobs, research, villagers arriving), better boats
-(U3: pitch, keel, clinker, lateen; the longship and a crew), charting in
-depth, food and water, tides and seasons, the song and the myth islands.
+**How M2 is found.** As Big Walk's makers found theirs (Polygon's video of 2026, from 13:12; Kotaku's interview): first
+an island to be on together, then friends, then people who were not friends, for whom "the magic wasn't there", and only
+then challenges, some fifteen in a week and half of them thrown away. So: three evenings with friends, one pair new to
+the game, and a list of what they did unasked; then fifteen small challenges for two on a page or on paper.
 
 ## Decisions
 
