@@ -663,7 +663,7 @@ public class VillageBeastsTests
         Assert.IsEmpty(bad, string.Join("\n", bad.Take(12)));
     }
 
-    [Test, Explicit("red until #could not add label: 'type:bug' not found is mended")]
+    [Test, Explicit("red until #1784 is mended")]
     public void EveryWorldsVillageHasItsPeopleAndItsAnimals([NUnit.Framework.Range(1, 40)] int seed)
     {
         var there = HomeVillageLaid.PlanOf(IslandPlan.Home(seed));
