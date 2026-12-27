@@ -21,6 +21,7 @@ public class CityPeople : MonoBehaviour
     public string lastSaid = "";
 
     CityScene scene;
+    HeightsKept ground;
     readonly List<CityFigure> figures = new();
     readonly Dictionary<int, CityFigure> last = new();
     public IReadOnlyList<CityFigure> Figures => figures;
@@ -83,6 +84,7 @@ public class CityPeople : MonoBehaviour
     public void Begin(CityScene city)
     {
         scene = city;
+        ground = null;
         var plan = city.Plan;
         CityFaces.People?.Prepare(plan, city.seed, city.Isles != null ? city.Isles.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors, city.Isles?.Shape, city.Centre);
         Materials(KitBuildings.People(plan?.theme?.kit));
@@ -154,7 +156,7 @@ public class CityPeople : MonoBehaviour
         int n = 0;
         foreach (var f in figures)
         {
-            var w = scene.World(new Vector3(f.at.x, scene.GroundLocal(f.at) + f.tall * 0.6f, f.at.y));
+            var w = scene.World(new Vector3(f.at.x, GroundAt(f.at) + f.tall * 0.6f, f.at.y));
             var v = cam.WorldToViewportPoint(w);
             if (v.z > 0f && v.x >= 0f && v.x <= 1f && v.y >= 0f && v.y <= 1f) n++;
         }
@@ -319,14 +321,20 @@ public class CityPeople : MonoBehaviour
         }
     }
 
+    float GroundAt(Vector2 at)
+    {
+        if (scene.Isles == null || !scene.Isles.Made) return scene.GroundLocal(at);
+        return (ground ??= new HeightsKept(scene.GroundLocal)).At(at);
+    }
+
     float FootAt(Vector2 at)
     {
-        float ground = scene.GroundLocal(at);
+        float foot = GroundAt(at);
         var (from, to) = CityPaving.QuayLine(scene.Plan);
         var along = to - from;
         float t = Mathf.Clamp01(Vector2.Dot(at - from, along) / Mathf.Max(1e-4f, along.sqrMagnitude));
-        if ((from + along * t - at).sqrMagnitude > CityPaving.QuayWide * CityPaving.QuayWide * 0.25f) return ground;
-        return Mathf.Max(ground, CityPaving.QuayDeck(CityFaces.SeaLevel));
+        if ((from + along * t - at).sqrMagnitude > CityPaving.QuayWide * CityPaving.QuayWide * 0.25f) return foot;
+        return Mathf.Max(foot, CityPaving.QuayDeck(CityFaces.SeaLevel));
     }
 
     void Add(Mesh mesh, int variant, int band, Matrix4x4 m)

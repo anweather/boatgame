@@ -1,4 +1,4 @@
-// The reef's rock under the city of the deep, painted (DeepRock.shader, brief 361): the stone's grain, cracks and joints are the broken cliffs' own (BrokenRock.hlsl); its colours, the
+// The reef's rock under the city of the deep, painted (DeepRock.shader, brief 361): the stone's grain and cracks are the broken cliffs' own (BrokenRock.hlsl); its joints, colours, the
 // crust that grows on it and the light laid in its corners are the reef's (DeepRockMade.cs); its sand lies in small ripples.
 #ifndef BOAT_DEEP_ROCK
 #define BOAT_DEEP_ROCK
@@ -37,9 +37,18 @@ Varyings Vert(Attributes input)
     return o;
 }
 
+float DeepJoints(float3 p, float footprint)
+{
+    float3 leant = p + 2.2 * float3(RockNoise(p / 13.0), RockNoise(p / 17.0 + 5.0), RockNoise(p / 13.0 + 9.0));
+    float wide = 0.02 + footprint * 0.09;
+    float upright = 1.0 - saturate(abs(RockNoise(leant / float3(6.5, 21.0, 6.5) + 3.0)) / wide);
+    float level = 1.0 - saturate(abs(RockNoise(leant / float3(26.0, 4.6, 26.0) + 13.0)) / wide);
+    return max(upright, level) * RockSeen(3.5, footprint) * saturate(0.55 + 1.3 * RockNoise(p / 15.0 + 31.0));
+}
+
 float3 DeepStone(float3 p, float3 n, float3 base, float footprint, out float3 bent)
 {
-    float grain = RockGrain(p, footprint), crack = RockCracks(p, footprint) * 0.5, joint = RockJoints(p, footprint) * 0.35, near = RockSeen(0.31, footprint);
+    float grain = RockGrain(p, footprint), crack = RockCracks(p, footprint) * 0.5, joint = DeepJoints(p, footprint) * 0.35, near = RockSeen(0.31, footprint);
     float4 broad = DeepNoise(p / 1.3), cups = 0.0;
     [branch] if (near > 0.0) cups = DeepCups(p * 9.0) * DeepFades(footprint, 9.0);
     float crust = smoothstep(0.52, 0.68, DeepNoise(p / 0.62 + 7.0).w) * near;

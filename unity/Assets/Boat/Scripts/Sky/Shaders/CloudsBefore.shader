@@ -92,7 +92,7 @@ Shader "Hidden/Boat/Clouds Before"
                 LandStop = km * 1000.0;
                 float4 clouds = Clouds(d, sun, whole + 0.5, jitter, air, over.deck, over.breaks);
                 float upto = d.y > 0.001 ? min(max(_CloudBase - _WorldSpaceCameraPos.y, 0.0) / d.y, LandStop) : LandStop;
-                float4 rain = RainWithin(d, jitter, upto, RainBefore, air), belts = MountainRain(d, jitter, LandStop, air);
+                float4 rain = RainWithin(d, jitter, 0.0, upto, RainBefore, air), belts = MountainRain(d, jitter, LandStop, air);
                 rain = float4(belts.rgb + belts.a * rain.rgb, belts.a * rain.a);
                 bool under = _WorldSpaceCameraPos.y < _CloudBase;
                 o.clouds = float4(under ? rain.rgb + rain.a * clouds.rgb : clouds.rgb + clouds.a * rain.rgb, rain.a * clouds.a);
