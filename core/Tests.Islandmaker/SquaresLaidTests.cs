@@ -1,0 +1,208 @@
+// A great city's squares lived in (SquaresLaid, #1790, -squares-lived-in): the feet's ways are kept free whatever a square is used for, its things are off every path and out of one another, a market is closed by houses and its stalls differ, every city makes what it does not say it goes without in few enough triangles, water falls down, and the people who are asked for come, each once.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+public class SquaresLaidTests
+{
+    static readonly string[] Cities = { "chalk", "bone", "cap", "cone", "giant", "rookery", "salt", "stilt" };
+
+    static SquareKit Kit(string city) => KitBuildings.City(city).squares;
+
+    static SquareSite Site(string use, float radius, float[] ways, SquareKit kit, float half = 3f)
+    {
+        var s = new SquareSite { name = "Test Stone", use = use, trade = "bread", radius = radius, at = new Vector2(40f, -12f), seed = Mathf.RoundToInt(radius * 7f) + ways.Length, rows = kit.rows, without = kit.without };
+        s.stones.Add((s.at, 0.8f));
+        for (int k = 0; k < ways.Length; k++)
+        {
+            float a = ways[k] * Mathf.Deg2Rad;
+            var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            s.mouths.Add(new SquareMouth(s.at + way * radius, -way, k == ways.Length - 1 && ways.Length > 3 ? 1.2f : half, k != ways.Length - 1 || ways.Length <= 3));
+        }
+        return s;
+    }
+
+    static readonly float[][] Ways = { new[] { 10f, 190f }, new[] { 20f, 140f, 260f }, new[] { 0f, 80f, 170f, 250f, 310f }, new[] { 15f, 70f, 130f, 200f, 260f, 330f } };
+
+    static IEnumerable<SquareLaid> All(SquareKit kit)
+    {
+        foreach (string use in SquareUse.All)
+            foreach (float radius in use == SquareUse.Market ? new[] { 24f, 30f } : new[] { 6f, 8f, 10f, 12f, 16f, 20f, 24f })
+                foreach (var ways in Ways) yield return SquareLaying.Lay(Site(use, radius, ways, kit));
+    }
+
+    [Test]
+    public void ABodyWalksFromEveryWayInToEveryOtherAndToEveryCounter([ValueSource(nameof(Cities))] string city)
+    {
+        var kit = Kit(city);
+        foreach (var l in All(kit))
+        {
+            var feet = new SquareFeet(l, l.things.Select(t => (t, piece: kit.make(t))).Where(x => x.piece != null).SelectMany(x => SquareFeet.Boxes(x.t, x.piece)));
+            Assert.IsEmpty(feet.blocked, $"{l.site.use} of {l.site.radius} m with {l.site.mouths.Count} ways in");
+            Assert.Greater(feet.asked, 0);
+        }
+    }
+
+    [Test]
+    public void EveryThingIsOffTheFeetsWaysAndOutOfTheOthers()
+    {
+        foreach (var l in All(Kit("chalk")))
+            for (int i = 0; i < l.things.Count; i++)
+            {
+                var t = l.things[i];
+                if (t.kind is SquareKind.Row or SquareKind.Arch) continue;
+                Assert.Greater(l.Still(t.on.mid), 0f, $"{t.kind} stands in the way, {l.site.use} {l.site.radius}");
+                bool underTheWalk = t.kind == SquareKind.WallBench;
+                foreach (var o in l.things.Skip(i + 1).Where(o => !underTheWalk || o.kind != SquareKind.Row)) Assert.IsFalse(t.on.Meets(o.on, -0.05f) && !(o.kind == SquareKind.WallBench && t.kind == SquareKind.Row), $"{t.kind} in {o.kind}, {l.site.use} {l.site.radius}");
+            }
+    }
+
+    [Test]
+    public void AMarketIsARoomOfHousesWithItsMiddleFree()
+    {
+        var l = SquareLaying.Lay(Site(SquareUse.Market, 30f, Ways[2], Kit("chalk"), 4.5f));
+        Assert.GreaterOrEqual(l.Count(SquareKind.Row), 14, "houses round it");
+        Assert.AreEqual(1, l.Count(SquareKind.Fountain));
+        Assert.AreEqual(1, l.Count(SquareKind.Hall), "the largest has its hall");
+        Assert.GreaterOrEqual(l.Count(SquareKind.ClothStall), 8);
+        Assert.AreEqual(3, l.Count(SquareKind.Kiosk));
+        Assert.IsTrue(l.things.TrueForAll(t => t.on.Off(l.site.at) > 1.3f), "the stone's place is free");
+        Assert.Greater((l.things.Find(t => t.kind == SquareKind.Fountain).on.mid - l.site.at).magnitude, 5f, "the fountain stands off the middle");
+        foreach (var house in l.things.Where(t => t.kind == SquareKind.Row)) Assert.Greater(Vector2.Dot(house.on.front, (l.site.at - house.on.mid).normalized), 0.7f, "a house looks into the square");
+    }
+
+    [Test]
+    public void NoTwoStallsBesideOneAnotherSellTheSameInTheSameColours()
+    {
+        var kit = Kit("chalk");
+        var l = SquareLaying.Lay(Site(SquareUse.Market, 30f, Ways[1], kit));
+        var stalls = l.things.Where(t => t.kind == SquareKind.ClothStall).ToList();
+        Assert.IsTrue(stalls.Any(t => t.shut) && stalls.Any(t => !t.shut), "some are shut");
+        for (int k = 1; k < stalls.Count; k++) Assert.AreNotEqual(stalls[k - 1].word, stalls[k].word);
+        Assert.Greater(stalls.Select(t => string.Join(",", KitMesh.Of(kit.make(t).recipe).skins.Select(s => s.look + s.vertices.Count))).Distinct().Count(), stalls.Count - 1);
+    }
+
+    [Test]
+    public void TheSameSquareIsLaidTheSame()
+    {
+        string Told(SquareLaid l) => string.Join(";", l.things.Select(t => $"{t.kind} {t.on.mid} {t.on.front} {t.word} {t.shut} {t.seed}"));
+        foreach (string use in SquareUse.All) Assert.AreEqual(Told(SquareLaying.Lay(Site(use, 20f, Ways[2], Kit("chalk")))), Told(SquareLaying.Lay(Site(use, 20f, Ways[2], Kit("chalk")))));
+    }
+
+    static SquareThing Thing(string kind, int seed, string word)
+    {
+        var size = kind == SquareKind.Row ? new Vector2(5.3f, SquareRows.Deep) : kind == SquareKind.Arch ? new Vector2(5f, SquareRows.ArchDeep) : kind == SquareKind.Pipe ? new Vector2(0.42f, 1.6f) : SquareSizes.Of(kind);
+        return new SquareThing(kind, new SquareOblong(Vector2.zero, Vector2.up, size.x, size.y), seed, word);
+    }
+
+    [Test]
+    public void EveryCityMakesWhatItDoesNotGoWithoutInFewTriangles([ValueSource(nameof(Cities))] string city)
+    {
+        var kit = Kit(city);
+        var must = new[] { SquareKind.Fountain, SquareKind.WallFountain, SquareKind.Kiosk, SquareKind.ClothStall, SquareKind.TreeBench, SquareKind.Tree, SquareKind.WallBench, SquareKind.Notices, SquareKind.GoodsBeside };
+        foreach (string kind in SquareKind.All)
+            for (int seed = 1; seed < 5; seed++)
+            {
+                var piece = kit.make(Thing(kind, seed * 71, kind == SquareKind.Kiosk ? SquareLaying.KioskTrades[seed % 3] : SquareLaying.Trades[seed * 2 % 8]));
+                if (piece == null)
+                {
+                    CollectionAssert.DoesNotContain(must, kind, city);
+                    continue;
+                }
+                var mesh = KitMesh.Of(piece.recipe);
+                Assert.Greater(mesh.Triangles, 0, $"{city}'s {kind}");
+                Assert.Less(mesh.Triangles, 4500, $"{city}'s {kind}");
+                foreach (var k in mesh.skins)
+                {
+                    Assert.AreNotEqual(CityLooks.Missing, k.look, $"{city}'s {kind} is not drawn");
+                    foreach (var v in k.vertices) Assert.IsFalse(float.IsNaN(v.x + v.y + v.z), $"{city}'s {kind} in {k.look}");
+                    foreach (var n in k.normals) Assert.IsFalse(float.IsNaN(n.x + n.y + n.z), $"{city}'s {kind} in {k.look}");
+                }
+            }
+    }
+
+    [Test]
+    public void WaterFallsDownIntoWater([ValueSource(nameof(Cities))] string city)
+    {
+        foreach (string kind in new[] { SquareKind.Fountain, SquareKind.WallFountain })
+        {
+            var piece = Kit(city).make(Thing(kind, 71, null));
+            Assert.IsNotEmpty(piece.falls, kind);
+            foreach (var f in piece.falls)
+            {
+                Assert.Less(f.foot.y, f.lip.y - 0.1f, kind);
+                Assert.IsTrue(piece.falls.Any(o => (o.lip - f.foot).magnitude < 0.6f) || piece.pools.Any(p => Mathf.Abs(p.middle.y - f.foot.y) < 0.08f && Mathf.Abs(p.middle.x - f.foot.x) < p.wide * 0.5f + 0.05f && Mathf.Abs(p.middle.z - f.foot.z) < p.deep * 0.5f + 0.05f), $"{city}'s {kind}: a fall ends at {f.foot} in no water");
+            }
+            var water = new SquareWater();
+            foreach (var p in piece.pools) water.Still(p, Vector3.zero, Quaternion.identity);
+            foreach (var f in piece.falls) water.Falls(f, Vector3.zero, Quaternion.identity);
+            foreach (var part in new[] { water.still, water.falling })
+            {
+                Assert.AreEqual(part.at.Count, part.uv.Count);
+                Assert.AreEqual(part.at.Count, part.more.Count);
+                Assert.AreEqual(part.at.Count, part.tint.Count);
+                Assert.IsTrue(part.tris.TrueForAll(t => t >= 0 && t < part.at.Count));
+            }
+            for (int k = 0; k < water.still.tris.Count; k += 3)
+            {
+                Vector3 a = water.still.at[water.still.tris[k]], b = water.still.at[water.still.tris[k + 1]], c = water.still.at[water.still.tris[k + 2]];
+                Assert.GreaterOrEqual(Vector3.Cross(b - a, c - a).y, -1e-6f, "still water is seen from above");
+            }
+        }
+    }
+
+    [Test]
+    public void ThePlansOwnThingsGiveWayOnlyWithinASquare()
+    {
+        var known = new SquaresKnown();
+        known.squares.Add(new SquareLaid(Site(SquareUse.Quiet, 10f, Ways[0], Kit("chalk"))));
+        var middle = known.squares[0].site.at;
+        Assert.IsTrue(known.Holds("stall", middle + Vector2.right * 8f));
+        Assert.IsFalse(known.Holds("stall", middle + Vector2.right * 20f));
+        Assert.IsFalse(known.Holds("bollard", middle), "a bollard stays");
+        Assert.IsFalse(known.Holds(CitySquares.Stone, middle), "the old stones stay");
+    }
+
+    static TalkTown Town(int homes)
+    {
+        var t = new TalkTown { seed = 3, place = 5, name = "Test", voice = "chalk", kind = SettlementKind.City, people = homes * 2, ground = new TownGround() };
+        t.spots.Add(new TalkSpot { kind = TalkSpotKind.Market, zone = TalkZone.Market, name = "the market", at = new Vector2(40f, -12f) });
+        var street = new TalkStreet { name = "Test Street", half = 3f };
+        for (int k = -6; k <= 6; k++) street.points.Add(new Vector2(40f + k * 12f, 25f));
+        t.streets.Add(street);
+        for (int k = 0; k < homes; k++) t.homes.Add(new TalkHome { at = new Vector2(-20f + 6f * (k % 20), 32f + 9f * (k / 20)), door = new Vector2(-20f + 6f * (k % 20), 28f + 9f * (k / 20)), front = Vector2.down, dwellers = 2, street = "Test Street" });
+        return t;
+    }
+
+    [Test]
+    public void TheSquaresPeopleComeEachOnceAndTheCountersAreKeptAtNoon()
+    {
+        var town = Town(60);
+        int before = new Folk(Town(60)).people.Count;
+        var known = new SquaresKnown();
+        known.squares.Add(SquareLaying.Lay(Site(SquareUse.Market, 30f, Ways[2], Kit("chalk"))));
+        SquaresTold.To(town, known);
+        var folk = new Folk(town);
+        Assert.AreEqual(before, folk.people.Count, "nobody is added");
+        var calls = folk.people.Select(folk.CallOf).Where(c => c != null).ToList();
+        Assert.AreEqual(calls.Count, calls.Distinct().Count(), "no call is answered twice");
+        var crowd = new CityCrowd(folk);
+        var noon = crowd.Everyone(2, 12.25f);
+        int counters = known.squares[0].things.Count(t => t.kind == SquareKind.Kiosk || t.kind == SquareKind.ClothStall && !t.shut);
+        var kept = calls.Where(c => c.keeps).ToList();
+        Assert.AreEqual(counters, kept.Count, "a keeper asked for each open counter");
+        foreach (var c in kept) Assert.IsTrue(noon.Exists(f => f.pose == CrowdPose.Keeping && (f.at - c.stand).magnitude < 0.01f), "and behind it at noon");
+        Assert.GreaterOrEqual(noon.Count(f => f.pose == CrowdPose.Buying), 4, "buyers");
+        Assert.IsTrue(noon.Any(f => f.pose == CrowdPose.Sitting && (f.at - known.squares[0].site.at).magnitude < 30f), "somebody sits");
+    }
+
+    [Test]
+    public void ATownNothingIsAskedOfLivesAsItDid()
+    {
+        var folk = new Folk(Town(30));
+        Assert.AreEqual(0, folk.Answered);
+        Assert.IsTrue(folk.people.TrueForAll(p => folk.CallOf(p) == null));
+    }
+}

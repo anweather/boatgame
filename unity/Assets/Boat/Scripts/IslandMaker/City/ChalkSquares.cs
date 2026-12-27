@@ -1,15 +1,12 @@
 using System;
 using UnityEngine;
+using static SquareForms;
 
 // What stands in the chalk city's squares (#1790), made of its own flint, chalk, sarsen, oak and straw: the fountain and the spout in a wall, three kiosks, stalls under dyed wool with goods on them, seats, trees in a ring of stone, the trough, the notice post, and the houses over a covered walk that close the market. No two in a row alike: each reads its own seed.
 public static partial class ChalkSquares
 {
     const string White = ChalkParts.White, Flint = ChalkParts.Flint, Sarsen = ChalkParts.Sarsen, Oak = ChalkParts.Oak, Dark = ChalkParts.DarkOak, Grey = ChalkParts.GreyOak, Ash = ChalkParts.Ash, Iron = ChalkParts.Iron, Wool = ChalkParts.Wool, Straw = ChalkParts.Straw, Rope = ChalkParts.Rope, OldChalk = CityLooks.OldChalk, Wet = CityLooks.GreyChalk;
     static readonly string[] Dyes = { ChalkParts.Blue, ChalkParts.Gold, ChalkParts.Rose, ChalkParts.Linen, ChalkParts.PaleBlue, Wool };
-
-    static float U(int seed, int k) => Seeded.Unit(seed, k, 1790);
-
-    static int Of(int seed, int k, int many) => Mathf.Min(many - 1, Mathf.FloorToInt(U(seed, k) * many));
 
     public static SquarePiece Make(in SquareThing t)
     {
@@ -22,33 +19,22 @@ public static partial class ChalkSquares
             case SquareKind.Fountain: Fountain(p, t.seed); break;
             case SquareKind.WallFountain: WallFountain(p, t.seed); break;
             case SquareKind.Kiosk: Kiosk(p, t.word, t.seed); break;
-            case SquareKind.Stall: Stall(p, t.word, t.shut, t.seed); break;
+            case SquareKind.ClothStall: ClothStall(p, t.word, t.shut, t.seed); break;
             case SquareKind.TreeBench: TreeBench(p, t.seed); break;
             case SquareKind.WallBench: WallBench(p, t.seed); break;
             case SquareKind.Tree: Tree(p, t.seed); break;
-            case SquareKind.Trough: Trough(p, t.seed); break;
+            case SquareKind.Trough: Trough(p); break;
             case SquareKind.Notices: Notices(p, t.seed); break;
             case SquareKind.Lamp: Lamp(p); break;
-            case SquareKind.Goods: Goods(p, t.word, t.seed); break;
+            case SquareKind.GoodsBeside: GoodsBeside(p, t.word, t.seed); break;
             case SquareKind.Row: Row(p, t.word != null, t.seed); break;
-            case SquareKind.Arch: Arch(p, t.seed); break;
+            case SquareKind.Arch: Arch(p); break;
             case SquareKind.Hall: Hall(p, t.seed); break;
             case SquareKind.Pipe: Pipe(p); break;
             case SquareKind.Pen: Pen(p, t.seed); break;
             default: return null;
         }
         return p.Restyled(look => look == Straw || look == CityLooks.HomeStraw ? ChalkCityParts.RoofStraw : look == CityLooks.OldThatch ? CityLooks.HomeThatch : look);
-    }
-
-    static void Ring(KitRecipe r, Vector3 middle, float round, float thick, float low, float high, int sides, Func<int, string> look, float turn = 0f)
-    {
-        float each = 2f * (round + thick * 0.5f) * Mathf.Tan(Mathf.PI / sides);
-        for (int k = 0; k < sides; k++)
-        {
-            float a = turn + k * 360f / sides;
-            var by = Quaternion.Euler(0f, a, 0f);
-            r.Add(SolidShape.Box, look(k), middle + by * new Vector3(0f, (low + high) * 0.5f + 0.004f * (k % 2), round), new Vector3(each, high - low, thick), by);
-        }
     }
 
     static void Fountain(SquarePiece p, int seed)
@@ -80,17 +66,9 @@ public static partial class ChalkSquares
         }
         p.Pool(m + Vector3.up * 0.5f, 3.72f, 3.72f, true);
         p.Pool(m + Vector3.up * 1.74f, 1.5f, 1.5f, true);
-        Bucket(r, m + new Vector3(2.5f, 0.12f, 0.7f), 0.36f, 12f);
-        Bucket(r, m + Quaternion.Euler(0f, 214f + 20f * U(seed, 1), 0f) * new Vector3(0f, 0.72f, 2.02f), 0.32f, -20f);
+        Bucket(r, m + new Vector3(2.5f, 0.12f, 0.7f), 0.36f, 12f, Oak, Iron);
+        Bucket(r, m + Quaternion.Euler(0f, 214f + 20f * U(seed, 1), 0f) * new Vector3(0f, 0.72f, 2.02f), 0.32f, -20f, Oak, Iron);
         p.Solid(m.x - 2.25f, 0f, m.z - 0.95f, m.x + 2.25f, 0.72f, m.z + 0.95f).Solid(m.x - 0.95f, 0f, m.z - 2.25f, m.x + 0.95f, 0.72f, m.z + 2.25f).Solid(m.x - 1.65f, 0f, m.z - 1.65f, m.x + 1.65f, 0.72f, m.z + 1.65f).Solid(m.x - 0.45f, 0f, m.z - 0.45f, m.x + 0.45f, 2.4f, m.z + 0.45f);
-    }
-
-    static void Bucket(KitRecipe r, Vector3 at, float wide, float turn)
-    {
-        SmallThings.Barrel(new Grown(r) { shown = GrownShown.Whole }, at, wide, wide * 1.02f, Oak, Iron, CityLooks.Opening);
-        var by = Quaternion.Euler(0f, turn, 0f);
-        Vector3 On(float x, float y) => at + by * new Vector3(x * wide * 0.44f, y * wide, 0f);
-        new Grown(r) { shown = GrownShown.Whole }.Tube(new[] { On(-1f, 0.95f), On(-0.75f, 1.35f), On(0f, 1.52f), On(0.75f, 1.35f), On(1f, 0.95f) }, _ => 0.014f, 4, (_, _) => Rope);
     }
 
     static void WallFountain(SquarePiece p, int seed)
@@ -108,7 +86,7 @@ public static partial class ChalkSquares
         foreach (float a in new[] { 0.1f, w - 0.25f }) r.Box(Sarsen, new Vector3(a, -0.2f, 0.13f), new Vector3(a + 0.15f, 0.6f, 0.66f));
         r.Box(Wet, new Vector3(0.25f, 0f, 0.13f), new Vector3(w - 0.25f, 0.16f, 0.66f));
         p.Pool(new Vector3(x, 0.5f, 0.4f), w - 0.5f, 0.54f).Fall(new Vector3(x, 1.05f, 0.41f), new Vector3(x, 0.5f, 0.34f), 0.07f);
-        Bucket(r, new Vector3(U(seed, 1) < 0.5f ? 0.3f : w - 0.3f, 0f, -0.3f), 0.34f, 30f * U(seed, 2));
+        Bucket(r, new Vector3(U(seed, 1) < 0.5f ? 0.3f : w - 0.3f, 0f, -0.3f), 0.34f, 30f * U(seed, 2), Oak, Iron);
         p.Solid(0f, 0f, 0f, w, 0.6f, 0.66f).Solid(0f, 0f, 0.66f, w, 2f, 1.46f);
     }
 
@@ -125,26 +103,6 @@ public static partial class ChalkSquares
             float big = reach * (k == 6 ? 0.4f : 0.3f + 0.08f * U(seed, 40 + k));
             if (k < 6) g.Tube(new[] { Vector3.Lerp(foot, head, 0.6f), Vector3.Lerp(head, at, 0.6f), at }, t => Mathf.Lerp(0.08f, 0.03f, t), 5, (_, _) => CityLooks.TreeBark);
             Leafy(r, at, big, seed + k * 11);
-        }
-    }
-
-    static void Leafy(KitRecipe r, Vector3 at, float big, int seed)
-    {
-        const int around = 7, up = 5;
-        new Grown(r).Sheet(around, up, (i, j) =>
-        {
-            float a = Mathf.PI * 2f * (i % around + 0.5f * (j % 2)) / around, t = Mathf.PI * j / up, ring = Mathf.Sin(t), lump = 0.8f + 0.3f * U(seed, 50 + i % around * 7 + j);
-            return at + new Vector3(Mathf.Cos(a) * ring * lump, -Mathf.Cos(t) * 0.78f * (j == 0 || j == up ? 0.9f : lump), Mathf.Sin(a) * ring * lump) * big;
-        }, (i, j) => j == 0 ? CityLooks.LeafDeep : j >= 3 && (i + j) % 3 == 0 ? CityLooks.Leaf : CityLooks.Leafage, true);
-        int leaves = Mathf.RoundToInt(52f * big + 26f);
-        for (int k = 0; k < leaves; k++)
-        {
-            float a = Mathf.PI * 2f * U(seed, 100 + k), y = 2f * U(seed, 200 + k) - 1f, ring = Mathf.Sqrt(1f - y * y), size = 0.1f + 0.09f * U(seed, 300 + k);
-            var way = new Vector3(Mathf.Cos(a) * ring, y * 0.8f, Mathf.Sin(a) * ring);
-            Vector3 p = at + way * (big * (0.94f + 0.16f * U(seed, 400 + k))), n = (way + new Vector3(U(seed, 500 + k) - 0.5f, 0.4f, U(seed, 600 + k) - 0.5f)).normalized;
-            var side = Vector3.Cross(n, Mathf.Abs(n.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
-            var along = Vector3.Cross(n, side);
-            ChalkParts.Quad(r, y > 0.25f && k % 2 == 0 ? CityLooks.LeafLight : k % 3 == 0 ? CityLooks.Leafage : CityLooks.Leaf, p - side * size, p + along * (size * 0.6f), p + side * size, p - along * (size * 0.6f), n, GrownShown.Whole);
         }
     }
 
@@ -192,7 +150,7 @@ public static partial class ChalkSquares
         p.Solid(0f, 0f, 0f, w, 0.47f, d);
     }
 
-    static void Trough(SquarePiece p, int seed)
+    static void Trough(SquarePiece p)
     {
         var r = p.recipe;
         float w = r.frontage, d = r.depth;
@@ -245,5 +203,4 @@ public static partial class ChalkSquares
         r.Box(Wet, new Vector3(0.13f, -0.1f, 0f), new Vector3(w - 0.13f, 0.022f, d));
         p.Pool(new Vector3(w * 0.5f, 0.036f, d * 0.5f), w - 0.26f, d);
     }
-
 }

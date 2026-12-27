@@ -32,6 +32,7 @@
     <Compile Include="$(Game)IslandMaker/Squares/SquareSizes.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/SquaresKnown.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/SquareLaying.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)IslandMaker/Squares/SquareFilling.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/SquareRows.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/SquarePiece.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/CitySquareSites.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />

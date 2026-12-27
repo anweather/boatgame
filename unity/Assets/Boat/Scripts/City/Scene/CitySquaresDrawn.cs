@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's squares lived in handed to Unity (#1790, SquaresLaid): each square a job a skin, its things and its houses each whole near by, plain past that in one draw, the houses a block far off, all gone where they are a dot; its water drawn by the falls' own shader from the material kept in Resources, so that a build has it; and the boxes a body meets.
+// A great city's squares lived in handed to Unity (#1790, SquaresLaid): each square's things and its houses each whole near by and plain past that, all in the one table of the looks' colours and so a draw each (a city's own painted piece keeps its picture), the houses a block far off, all gone where they are a dot; its water drawn by the falls' own shader from the material kept in Resources, so that a build has it; and the boxes a body meets.
 public sealed class CitySquaresDrawn
 {
     public const string Kept = "Square water";
@@ -51,29 +51,21 @@ public sealed class CitySquaresDrawn
         jobs.Add(1, q.Middle, CityScene.LayFurniture, () =>
         {
             tile = CityHouses.Child(all, name + " of " + q.laid.site.name);
-            plainly = CityHouses.One(KitDrawn.Paletted(tile, CityHouses.PlainLevel, plain));
-            far = block == null ? null : CityHouses.One(KitDrawn.Paletted(tile, CityHouses.BlockLevel, block));
+            plainly = Drawn(tile, CityHouses.PlainLevel, plain);
+            far = block == null ? null : Drawn(tile, CityHouses.BlockLevel, block);
             KitLevels.Set(tile.gameObject.AddComponent<LODGroup>(), new[] { null, plainly, far }, new[] { q.Whole, plainTo, StandIns.CityBlockTo });
         }, "a square's " + name + ", plain");
-        var skins = KitTogether.Shared(whole.skins);
-        var shown = new List<Renderer>();
-        for (int s = 0; s < skins.Count; s++)
+        jobs.Add(1, q.Middle, CityScene.LayFurniture, () =>
         {
-            var one = skins[s];
-            bool last = s == skins.Count - 1;
-            jobs.Add(1, q.Middle, CityScene.LayFurniture, () =>
-            {
-                var r = EvenDrawn.Skins(tile, CityHouses.WholeLevel, one);
-                if (r != null)
-                {
-                    r.enabled = false;
-                    shown.Add(r);
-                }
-                if (!last) return;
-                foreach (var n in shown) n.enabled = true;
-                KitLevels.Set(tile.GetComponent<LODGroup>(), new[] { shown.ToArray(), plainly, far }, new[] { q.Whole, plainTo, StandIns.CityBlockTo });
-            }, "a square's " + name + ", a whole skin");
-        }
+            KitLevels.Set(tile.GetComponent<LODGroup>(), new[] { Drawn(tile, CityHouses.WholeLevel, whole), plainly, far }, new[] { q.Whole, plainTo, StandIns.CityBlockTo });
+        }, "a square's " + name + ", whole");
+    }
+
+    static Renderer[] Drawn(Transform tile, string level, KitMesh mesh)
+    {
+        var root = CityHouses.Child(tile, level);
+        KitDrawn.Paletted(root, level, mesh, false, true);
+        return root.GetComponentsInChildren<Renderer>();
     }
 
     void Water()

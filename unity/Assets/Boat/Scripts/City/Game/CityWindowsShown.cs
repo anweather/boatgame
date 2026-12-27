@@ -91,6 +91,9 @@ public class CityWindowsShown : MonoBehaviour
         foreach (var d in made.doorways)
             if (!firstDoorway.ContainsKey(d.kit)) firstDoorway[d.kit] = d.index;
         for (int k = 0; k < made.kits.Count; k++) Building(on, made.kits[k], firstDoorway.TryGetValue(k, out int doorway) ? doorway : -1);
+        if (city.Squares != null)
+            foreach (var q in city.Squares.squares)
+                foreach (var p in q.placed) Building(on, new CityIndoors.Kit(p.piece.recipe, p.corner, p.turn, false, null), -1);
         Panes = on.pane.Triangles / 12;
         sidesAt = on.pane.vertices.Count;
         int holesAt = sidesAt + on.sides.vertices.Count;

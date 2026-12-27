@@ -260,12 +260,13 @@ public static class KitDrawn
 
     static bool Apart(string look) => KitPaintings.Of(look) != null || CutLeavesDrawn.Is(look);
 
-    public static MeshRenderer Paletted(Transform parent, string name, KitMesh mesh, bool asSeen = false)
+    public static MeshRenderer Paletted(Transform parent, string name, KitMesh mesh, bool asSeen = false, bool even = false)
     {
         int count = 0, indices = 0;
-        var plain = mesh.skins.FindAll(k => !Apart(k.look));
+        bool Alone(KitMesh.Skin k) => Apart(k.look) && !(even && KitEven.Is(k));
+        var plain = mesh.skins.FindAll(k => !Alone(k));
         foreach (var k in mesh.skins)
-            if (Apart(k.look)) Skin(parent, name, k, false);
+            if (Alone(k)) Skin(parent, name, k, false);
         foreach (var k in plain)
         {
             count += k.vertices.Count;

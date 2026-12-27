@@ -58,7 +58,7 @@ public sealed class CityLaid
         var furniture = new CityFurniture { squares = squares };
         furniture.Lay(plan, ground, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
         double laid = clock.Elapsed.TotalSeconds;
-        bool lived = view.city == "lived", pave = lived || view.city == "paved";
+        bool lived = view.city == "lived", pave = lived && PavedStreets.PavingOf(plan) != null || view.city == "paved";
         if (PavedStreets.PavingOf(plan) != null) paved = new PavedStreets(plan, ground, buildings, today.paths);
         else if (pave) throw new Exception($"{plan.name} has no paving of its own: --city today");
         if (paved == null) Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s", plan.name, today.streets, today.metres, laid));
@@ -232,6 +232,17 @@ public sealed class CityLaid
         float Off(CityStreet s) => (At(s, 0.5f, out _) - plan.market).magnitude;
         switch (word)
         {
+            case "above":
+            case "water":
+            case "counter":
+            case "shade":
+                var lit = squares.squares.OrderByDescending(q => q.laid.site.use == SquareUse.Market ? 99f : q.laid.site.radius).ElementAt(n % 10);
+                var site = lit.laid.site;
+                if (word == "above") return (new Vector3(site.at.x, lit.y + site.radius * 1.35f, site.at.y - site.radius * 0.85f), new Vector3(site.at.x, lit.y, site.at.y - 1f));
+                string[] kinds = word == "water" ? new[] { SquareKind.Fountain, SquareKind.WallFountain } : word == "counter" ? new[] { SquareKind.Kiosk, SquareKind.ClothStall } : new[] { SquareKind.TreeBench, SquareKind.Tree };
+                var seen = kinds.SelectMany(k => lit.laid.things.Where(t => t.kind == k)).Skip(n / 10).First().on;
+                var stood = seen.mid + seen.front * (seen.deep * 0.5f + 4.2f) + seen.Side * 2f;
+                return Stood(stood, seen.mid, 1.65f, 1.2f);
             case "market":
                 float a = n * 1.05f;
                 var from = plan.market + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * (plan.marketRadius - 3f);

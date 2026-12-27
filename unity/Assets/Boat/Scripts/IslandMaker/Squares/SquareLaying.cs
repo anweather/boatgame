@@ -23,11 +23,11 @@ public sealed class SquareLaid
     public int Count(string kind) => things.FindAll(t => t.kind == kind).Count;
 }
 
-public static class SquareLaying
+public static partial class SquareLaying
 {
     public const float GreatHalf = 1.5f, LesserHalf = 0.9f, DoorHalf = 0.7f, DoorOut = 2.2f, RoundStone = 1.4f, Body = 0.45f, Rim = 0.5f, FromTheRow = 2.4f;
     public const float LargeFrom = 25f, SmallTo = 9f, StallEvery = 3.3f, BetweenThePosts = 0.3f, SeatsApart = 7f, StallLane = 3.4f, BackToBack = 0.32f, RoundLarge = 1.12f, RoundSmall = 1.32f, MiddleFree = 0.16f, StepOfSearch = 0.75f;
-    public const int MostStalls = 16;
+    public const int MostStalls = 16, MostGoods = 5;
 
     public static readonly string[] Trades = { "fish", "bread", "wool", "crocks", "apples", "cheese", "cloth", "herbs" };
     public static readonly string[] KioskTrades = { "bread", "fish", "rope" };
@@ -112,6 +112,7 @@ public static class SquareLaying
     public static bool Fits(SquareLaid l, string kind, SquareOblong on, bool edge = false)
     {
         var site = l.site;
+        if (Array.IndexOf(site.without, kind) >= 0) return false;
         float round = SquareSizes.Round(kind);
         for (float a = -1f; a <= 1f; a += 0.5f)
             for (float f = -1f; f <= 1f; f += 0.5f)
@@ -192,7 +193,7 @@ public static class SquareLaying
         if (!Best(l, kind, p => wall ? (l.site.at - p).normalized : ToTheFeet(l, p), p => (p - busy).magnitude + (OffMiddle(l, p) < 0.2f ? 20f : 0f) + (wall ? Mathf.Max(0f, 0.78f - OffMiddle(l, p)) * 60f : 0f), out var on)) return;
         Put(l, kind, on);
         var end = l.site.at + l.site.uphill * (l.site.radius - 0.4f);
-        if ((end - on.mid).magnitude < on.deep) return;
+        if ((end - on.mid).magnitude < on.deep || Array.IndexOf(l.site.without, SquareKind.Pipe) >= 0) return;
         l.pipe = (on.mid, end);
         l.room.Add(new SquareOblong((on.mid + end) * 0.5f, end - on.mid, 0.5f, (end - on.mid).magnitude - on.deep));
     }
@@ -227,71 +228,74 @@ public static class SquareLaying
     static void Hall(SquareLaid l, Vector2 along)
     {
         var size = SquareSizes.Of(SquareKind.Hall);
-        float r = Room(l), least = float.MaxValue;
+        int reach = Mathf.FloorToInt(Room(l)), wide = reach * 2 + 1;
+        float least = float.MaxValue;
         SquareOblong best = default;
-        for (int turn = 0; turn < 12; turn++)
+        for (int k = 0; k < 12 * wide * wide; k++)
         {
-            var front = Quaternion.Euler(0f, 0f, turn * 15f) * new Vector3(along.x, along.y, 0f);
-            for (float x = -r; x <= r; x += 1f)
-                for (float z = -r; z <= r; z += 1f)
-                {
-                    var on = new SquareOblong(l.site.at + new Vector2(x, z), new Vector2(front.x, front.y), size.x, size.y);
-                    float s = OffMiddle(l, on.mid);
-                    if (s >= least || !Fits(l, SquareKind.Hall, on)) continue;
-                    least = s;
-                    best = on;
-                }
+            var front = Quaternion.Euler(0f, 0f, k / (wide * wide) * 15f) * new Vector3(along.x, along.y, 0f);
+            var on = new SquareOblong(l.site.at + new Vector2(k / wide % wide - reach, k % wide - reach), new Vector2(front.x, front.y), size.x, size.y);
+            float s = OffMiddle(l, on.mid);
+            if (s >= least || !Fits(l, SquareKind.Hall, on)) continue;
+            least = s;
+            best = on;
         }
         if (least < float.MaxValue) Put(l, SquareKind.Hall, best);
     }
 
     static void Stalls(SquareLaid l)
     {
-        var size = SquareSizes.Of(SquareKind.Stall);
-        float r = Room(l);
-        List<SquareOblong> best = null;
-        for (int turn = 0; turn < 12; turn++)
-            for (int shift = 0; shift < 4; shift++)
-            {
-                float a = turn * Mathf.PI / 12f, deep = size.y * 2f + StallLane + 0.5f;
-                Vector2 way = new(Mathf.Cos(a), Mathf.Sin(a)), up = new(-way.y, way.x);
-                var row = new List<SquareOblong>();
-                for (float v = -r + deep * shift * 0.25f; v <= r; v += deep)
-                    foreach (int hand in new[] { -1, 1 })
-                        for (float u = -r; u <= r; u += StallEvery)
-                        {
-                            var mid = l.site.at + way * u + up * (v + hand * (size.y * 0.5f + BackToBack));
-                            var on = new SquareOblong(mid, up * hand, size.x, size.y);
-                            if (OffMiddle(l, mid) < MiddleFree || !Fits(l, SquareKind.Stall, on)) continue;
-                            if (row.TrueForAll(o => !o.Meets(on, 0.15f) && !Standing(o, 1.3f).Meets(on, 0f) && !Standing(on, 1.3f).Meets(o, 0f))) row.Add(on);
-                        }
-                row.RemoveAll(o => row.FindAll(q => (q.mid - o.mid).magnitude < StallEvery * 1.6f).Count < 2);
-                if (best == null || row.Count > best.Count) best = row;
-            }
-        if (best == null) return;
-        best.Sort((p, q) => (p.mid - l.site.at).sqrMagnitude.CompareTo((q.mid - l.site.at).sqrMagnitude));
-        for (int k = 0; k < best.Count && k < MostStalls; k++)
+        var best = new List<SquareOblong>();
+        for (int k = 0; k < 48; k++)
         {
-            float lean = (Seeded.Unit(l.site.seed, k, 41) - 0.5f) * 10f, along = (Seeded.Unit(l.site.seed, k, 42) - 0.5f) * 0.3f;
-            var turned = Quaternion.Euler(0f, 0f, lean) * new Vector3(best[k].front.x, best[k].front.y, 0f);
-            var used = new SquareOblong(best[k].mid + best[k].Side * along, new Vector2(turned.x, turned.y), size.x, size.y);
-            bool leans = used.At(0f, 0f) != best[k].mid && Fits(l, SquareKind.Stall, used);
-            Put(l, SquareKind.Stall, leans ? used : best[k], Trades[k % Trades.Length], k % 5 == 3);
+            var row = StallRows(l, k / 4 * Mathf.PI / 12f, k % 4 * 0.25f);
+            if (row.Count > best.Count) best = row;
         }
+        best.Sort((p, q) => (p.mid - l.site.at).sqrMagnitude.CompareTo((q.mid - l.site.at).sqrMagnitude));
+        for (int k = 0; k < best.Count && k < MostStalls; k++) Put(l, SquareKind.ClothStall, Leaned(l, best[k], k), Trades[k % Trades.Length], k % 5 == 3);
         int left = 0;
         foreach (var t in l.things.ToArray())
+            if (t.kind == SquareKind.ClothStall && !t.shut && left < MostGoods && Seeded.Unit(t.seed, 43) <= 0.55f && Beside(l, t)) left++;
+    }
+
+    static List<SquareOblong> StallRows(SquareLaid l, float a, float shift)
+    {
+        var size = SquareSizes.Of(SquareKind.ClothStall);
+        float r = Room(l), deep = size.y * 2f + StallLane + 0.5f;
+        Vector2 way = new(Mathf.Cos(a), Mathf.Sin(a)), up = new(-way.y, way.x);
+        var row = new List<SquareOblong>();
+        for (float v = -r + deep * shift; v <= r; v += deep)
+            foreach (int hand in new[] { -1, 1 })
+                for (float u = -r; u <= r; u += StallEvery) Try(l, row, new SquareOblong(l.site.at + way * u + up * (v + hand * (size.y * 0.5f + BackToBack)), up * hand, size.x, size.y));
+        row.RemoveAll(o => row.FindAll(q => (q.mid - o.mid).magnitude < StallEvery * 1.6f).Count < 2);
+        return row;
+    }
+
+    static void Try(SquareLaid l, List<SquareOblong> row, SquareOblong on)
+    {
+        if (OffMiddle(l, on.mid) < MiddleFree || !Fits(l, SquareKind.ClothStall, on)) return;
+        if (row.TrueForAll(o => !o.Meets(on, 0.15f) && !Standing(o, 1.3f).Meets(on, 0f) && !Standing(on, 1.3f).Meets(o, 0f))) row.Add(on);
+    }
+
+    static SquareOblong Leaned(SquareLaid l, in SquareOblong on, int k)
+    {
+        float lean = (Seeded.Unit(l.site.seed, k, 41) - 0.5f) * 10f, along = (Seeded.Unit(l.site.seed, k, 42) - 0.5f) * 0.3f;
+        var turned = Quaternion.Euler(0f, 0f, lean) * new Vector3(on.front.x, on.front.y, 0f);
+        var used = new SquareOblong(on.mid + on.Side * along, new Vector2(turned.x, turned.y), on.wide, on.deep);
+        return Fits(l, SquareKind.ClothStall, used) ? used : on;
+    }
+
+    static bool Beside(SquareLaid l, in SquareThing t)
+    {
+        var goods = SquareSizes.Of(SquareKind.GoodsBeside);
+        foreach (float hand in new[] { 1f, -1f })
         {
-            if (t.kind != SquareKind.Stall || t.shut || left >= 5 || Seeded.Unit(t.seed, 43) > 0.55f) continue;
-            var goods = SquareSizes.Of(SquareKind.Goods);
-            foreach (float hand in new[] { 1f, -1f })
-            {
-                var by = new SquareOblong(t.on.mid + t.on.Side * (hand * (size.x * 0.5f + goods.x * 0.5f + 0.2f)) - t.on.front * 0.3f, t.on.front, goods.x, goods.y);
-                if (!Fits(l, SquareKind.Goods, by)) continue;
-                Put(l, SquareKind.Goods, by, t.word);
-                left++;
-                break;
-            }
+            var by = new SquareOblong(t.on.mid + t.on.Side * (hand * ((t.on.wide + goods.x) * 0.5f + 0.2f)) - t.on.front * 0.3f, t.on.front, goods.x, goods.y);
+            if (!Fits(l, SquareKind.GoodsBeside, by)) continue;
+            Put(l, SquareKind.GoodsBeside, by, t.word);
+            return true;
         }
+        return false;
     }
 
     static bool Kiosk(SquareLaid l, string trade)
@@ -306,135 +310,5 @@ public static class SquareLaying
         }, out var on);
         if (found) Put(l, SquareKind.Kiosk, on, trade);
         return found;
-    }
-
-    static void Trees(SquareLaid l, int most)
-    {
-        for (int k = 0; k < most; k++)
-        {
-            bool ring = Best(l, SquareKind.TreeBench, _ => l.site.uphill, p => Shade(l, p), out var on);
-            if (ring) Put(l, SquareKind.TreeBench, on);
-            else if (Best(l, SquareKind.Tree, _ => l.site.uphill, p => Shade(l, p), out on)) Put(l, SquareKind.Tree, on);
-        }
-    }
-
-    static float Clearance(SquareLaid l, Vector2 p)
-    {
-        float best = 99f;
-        foreach (var t in l.things) best = Mathf.Min(best, t.on.Off(p));
-        return best;
-    }
-
-    static float Shade(SquareLaid l, Vector2 p)
-    {
-        float s = Mathf.Abs(OffMiddle(l, p) - 0.7f) * 6f;
-        foreach (var t in l.things)
-            if (t.kind == SquareKind.TreeBench || t.kind == SquareKind.Tree) s += Mathf.Max(0f, l.site.radius * 0.8f - (t.on.mid - p).magnitude);
-        return s;
-    }
-
-    static void Small(SquareLaid l)
-    {
-        var site = l.site;
-        bool small = site.radius < SmallTo;
-        if (!small && site.use == SquareUse.Crossing) Water(l, SquareKind.Fountain);
-        if (l.Count(SquareKind.Fountain) == 0) Water(l, SquareKind.WallFountain);
-        if (site.use == SquareUse.Crossing || site.use == SquareUse.Quay || site.use == SquareUse.Gate)
-        {
-            int first = Array.IndexOf(KioskTrades, site.trade), many = site.radius >= 14f ? 3 : small ? 1 : 2;
-            for (int k = 0; k < many; k++) Kiosk(l, KioskTrades[(Mathf.Max(0, first) + k) % KioskTrades.Length]);
-        }
-        Trees(l, small ? 1 : site.use == SquareUse.Quiet || site.use == SquareUse.Forecourt ? 3 : 1);
-        if (site.use == SquareUse.Quiet || site.use == SquareUse.Quay) Few(l, small ? 1 : 2);
-    }
-
-    static void Few(SquareLaid l, int stalls)
-    {
-        for (int k = 0; k < stalls; k++)
-        {
-            if (!Best(l, SquareKind.Stall, p => ToTheFeet(l, p), p =>
-            {
-                float beside = 0f;
-                foreach (var t in l.things)
-                    if (t.kind == SquareKind.Stall) beside = Mathf.Abs((t.on.mid - p).magnitude - StallEvery) * 2f;
-                return Mathf.Abs(OffMiddle(l, p) - 0.55f) * 8f + beside;
-            }, out var on)) return;
-            Put(l, SquareKind.Stall, on, l.site.trade ?? Trades[l.site.seed % Trades.Length], k == 1);
-        }
-    }
-
-    static void ByTheMouths(SquareLaid l)
-    {
-        bool notices = false, trough = false;
-        foreach (var m in l.site.mouths)
-        {
-            var side = new Vector2(m.inward.y, -m.inward.x);
-            foreach (float hand in new[] { 1f, -1f })
-            {
-                bool Try(string kind, float in_, float out_, Vector2 facing, string word = null)
-                {
-                    var size = SquareSizes.Of(kind);
-                    for (float past = 0f; past < 3f; past += 0.5f)
-                    {
-                        var on = new SquareOblong(m.at + m.inward * (in_ + past) + side * (hand * (m.half + out_ + past * 0.6f)), facing, size.x, size.y);
-                        if (!Fits(l, kind, on)) continue;
-                        Put(l, kind, on, word);
-                        return true;
-                    }
-                    return false;
-                }
-                if (m.great && hand > 0f) Try(SquareKind.Lamp, 1.2f, 0.7f, -side);
-                else if (m.great && !notices) notices = Try(SquareKind.Notices, 2f, 1f, side);
-                else if (!trough && l.site.use != SquareUse.Quiet && l.site.use != SquareUse.Forecourt) trough = Try(SquareKind.Trough, 2.2f, 1.8f, side * -hand);
-            }
-        }
-    }
-
-    static void AlongTheEdge(SquareLaid l)
-    {
-        var size = SquareSizes.Of(SquareKind.WallBench);
-        int most = Mathf.Clamp(Mathf.RoundToInt(l.site.radius * 0.3f), 2, 8), put = 0;
-        foreach (var t in l.things.ToArray())
-        {
-            if (put >= most || t.kind != SquareKind.Row || t.word == null || t.seed % 3 != 0) continue;
-            var on = new SquareOblong(t.on.At(t.seed % 2 == 0 ? 0.5f : -0.5f, 1f) - t.on.front * BetweenThePosts, t.on.front, size.x, size.y);
-            Put(l, SquareKind.WallBench, on);
-            put++;
-        }
-        float last = -99f;
-        for (int k = 0; k < 72 && put < most; k++)
-        {
-            float a = k * Mathf.PI / 36f;
-            if ((a - last) * l.site.radius < SeatsApart) continue;
-            var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            for (float r = l.site.radius - size.y * 0.5f - 0.15f; r > l.site.radius * 0.35f; r -= 0.4f)
-            {
-                var on = new SquareOblong(l.site.at + way * r, -way, size.x, size.y);
-                if (!Backed(l, on) || !Fits(l, SquareKind.WallBench, on, true)) continue;
-                Put(l, SquareKind.WallBench, on);
-                last = a;
-                put++;
-                var tree = SquareSizes.Of(SquareKind.Tree);
-                foreach (float hand in new[] { 1f, -1f })
-                {
-                    var shade = new SquareOblong(l.site.at + way * (r - 0.5f) + on.Side * (hand * (size.x * 0.5f + tree.x * 0.5f + 0.55f)), -way, tree.x, tree.y);
-                    if (!Fits(l, SquareKind.Tree, shade)) continue;
-                    Put(l, SquareKind.Tree, shade);
-                    break;
-                }
-                break;
-            }
-        }
-    }
-
-    static bool Backed(SquareLaid l, in SquareOblong on)
-    {
-        var behind = on.At(0f, -1f) - on.front * 0.7f;
-        if ((behind - l.site.at).magnitude > l.site.radius) return true;
-        foreach (var t in l.things)
-            if ((t.kind == SquareKind.Row && t.word != null || t.kind == SquareKind.Tree || t.kind == SquareKind.WallFountain) && t.on.Off(behind) < 0.4f) return true;
-        foreach (var o in l.site.stands)
-            if (o.Off(behind) < 0.4f) return true;
-        return false;
     }
 }

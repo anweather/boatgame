@@ -1,4 +1,4 @@
-// The people of a great city at one hour for the ashore bench (#1790): the city's own town and crowd (TalkTowns, CityCrowd), told of its squares as play tells them, each person within Reach of an eye drawn as play draws one near (PeopleShapes) in the kit's own plain colours.
+// The people of a great city at one hour for the ashore bench (#1790): the city's own town and crowd (TalkTowns, CityCrowd), told of its squares as play tells them, each person within Reach of an eye drawn as play draws one near (PeopleShapes) in the kit's own plain colours (a city whose clothes are not drawn yet, magenta in play, in a dun stand-in).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,6 +7,7 @@ using UnityEngine;
 public static class CityFolkStood
 {
     public const float Reach = 120f;
+    static readonly Color Undrawn = new(0.62f, 0.58f, 0.5f);
 
     public static CityCrowd Crowd(int seed, int key, CityPlan plan, IslandShape shape, SquaresLaid squares, CityBlocks blocks)
     {
@@ -46,7 +47,7 @@ public static class CityFolkStood
             var heading = f.heading.sqrMagnitude > 1e-6f ? f.heading : Vector2.up;
             var at = Matrix4x4.TRS(new Vector3(f.at.x, ground(f.at) + 0.04f, f.at.y), Quaternion.LookRotation(new Vector3(heading.x, 0f, heading.y)), new Vector3(tall * broad, tall, tall * broad));
             var cloth = looks.clothes[Mathf.Min(looks.clothes.Count - 1, Mathf.FloorToInt(p.U(904) * looks.clothes.Count))];
-            Color[] colours = { Swatches.Of(p.U(903) < 0.5f ? Substance.Skin : Substance.Skin).colour, cloth.dyed ?? KitMesh.ColourOf(cloth.look) * cloth.shade, Swatches.Of(Substance.Hair).colour, Swatches.Of(Substance.Bone).colour };
+            Color[] colours = { Swatches.Of(p.U(903) < 0.5f ? Substance.Skin : Substance.Skin).colour, cloth.dyed ?? (cloth.look == CityLooks.Missing ? Undrawn : KitMesh.ColourOf(cloth.look) * cloth.shade), Swatches.Of(Substance.Hair).colour, Swatches.Of(Substance.Bone).colour };
             foreach (var part in mesh.triangles)
             {
                 var c = colours[Mathf.Clamp(part.Key, 0, 3)].linear;

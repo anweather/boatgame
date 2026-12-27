@@ -86,7 +86,7 @@ public sealed class KitCity : IKit
     public System.Func<KitRecipe, int, int, KitRecipe> dress;
     public string streetWall;
     public bool braced;
-    public SquareMaker squares;
+    public SquareKit squares;
     public string underFloor;
     public System.Func<float, float, float, KitRecipe> walkway;
 
@@ -131,6 +131,12 @@ public sealed class KitCity : IKit
         foreach (var t in types)
             if (t.role == role) return t;
         return null;
+    }
+
+    public KitCity WithSquares(SquareStuff stuff)
+    {
+        squares = stuff.Kit;
+        return this;
     }
 
     public KitCity InTheStreet(KitType[] pieces, Dictionary<string, string> named, Dictionary<string, Vector3> flames)
@@ -185,7 +191,8 @@ public static class KitBuildings
 
     public static readonly KitCity[] All =
     {
-        ChalkKit.City, ConeKit.City, SaltKit.City, BoneKit.City, GiantKit.City, StiltKit.City, CapKit.City, RookeryKit.City, HulkKit.City,
+        ChalkKit.City, ConeKit.City.WithSquares(ConeSquares.Stuff), SaltKit.City.WithSquares(SaltSquares.Stuff), BoneKit.City.WithSquares(BoneSquares.Stuff), GiantKit.City.WithSquares(GiantSquares.Stuff),
+        StiltKit.City.WithSquares(StiltSquares.Stuff), CapKit.City.WithSquares(CapSquares.Stuff), RookeryKit.City.WithSquares(RookerySquares.Stuff), HulkKit.City,
     };
 
     public static KitCity City(string name)

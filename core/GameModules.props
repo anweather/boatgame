@@ -834,10 +834,20 @@
     <GameModuleFile Include="$(Game)IslandMaker/Squares/SquareSizes.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Squares/SquaresKnown.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Squares/SquareLaying.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Squares/SquareFilling.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Squares/SquareRows.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Squares/SquarePiece.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Squares/CitySquareSites.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SquareForms.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SquareStuff.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CapSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ConeSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/GiantSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/RookerySquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/StiltSquares.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkSquareHouses.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkSquareTrades.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapThings.cs"                        Module="islandmaker" />

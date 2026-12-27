@@ -1,10 +1,11 @@
 using System;
 using UnityEngine;
+using static SquareForms;
 
 // What closes the chalk city's squares into rooms (#1790): the row houses, a market's over a covered walk on oak posts, the arch over a lane between two rows, and the market hall.
 public static partial class ChalkSquares
 {
-    static void Arch(SquarePiece p, int seed)
+    static void Arch(SquarePiece p)
     {
         var r = p.recipe;
         float w = r.frontage, d = r.depth, open = w - 1.7f, x0 = (w - open) * 0.5f, x1 = w - x0;
@@ -130,6 +131,7 @@ public static partial class ChalkSquares
         r.Box(Dark, new Vector3(door - 0.7f, 2f, z - 0.06f), new Vector3(door + 0.7f, 2.16f, z + 0.1f));
         r.Box(Iron, new Vector3(door + side * 0.36f - 0.03f, 1f, z + 0.09f), new Vector3(door + side * 0.36f + 0.03f, 1.14f, z + 0.12f));
         r.Box(CityLooks.Opening, new Vector3(x0, sill, z + 0.24f), new Vector3(x1, head, z + 0.27f));
+        r.Glow(SolidShape.Box, CityLooks.Glow, new Vector3((x0 + x1) * 0.5f, (sill + head) * 0.5f, z + 0.225f), new Vector3(x1 - x0, head - sill, 0.02f), Quaternion.identity);
         r.Box(Oak, new Vector3(x0 - 0.08f, sill - 0.08f, z - 0.42f), new Vector3(x1 + 0.08f, sill, z + 0.2f));
         r.Box(paint, new Vector3(x0 - 0.05f, head + 0.02f, z - 0.05f), new Vector3(x1 + 0.05f, head + 0.12f, z + 0.08f));
         foreach (float t in new[] { 0.33f, 0.66f }) r.Box(Dark, new Vector3(Mathf.Lerp(x0, x1, t) - 0.035f, sill, z + 0.12f), new Vector3(Mathf.Lerp(x0, x1, t) + 0.035f, head, z + 0.19f));

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using static SquareForms;
 
 // What is sold in the chalk city's squares (#1790): the three kiosks, the stalls open and shut under their dyed cloths, the wares on their boards and the goods stood by them.
 public static partial class ChalkSquares
@@ -93,80 +94,54 @@ public static partial class ChalkSquares
         }
     }
 
-    static void Fish(KitRecipe r, Vector3 at, float length, float turn, bool hung = false)
+    public static void Wares(KitRecipe r, string trade, float x0, float x1, float y, float z, int seed)
     {
-        var by = hung ? Quaternion.Euler(90f, turn, 0f) : Quaternion.Euler(0f, turn, 0f);
-        var g = new Grown(r) { shown = GrownShown.Whole };
-        g.Sheet(6, 5, (i, j) =>
-        {
-            float a = Mathf.PI * 2f * i / 6f, w = new[] { 0f, 0.13f, 0.17f, 0.11f, 0.035f, 0.14f }[j], x = new[] { 0.5f, 0.32f, 0.08f, -0.22f, -0.4f, -0.52f }[j];
-            return at + by * (new Vector3(Mathf.Cos(a) * w * (j == 5 ? 0.25f : 0.6f), Mathf.Sin(a) * w + 0.13f, x) * length);
-        }, (i, _) => i is 1 or 2 ? CityLooks.Slate : CityLooks.FishSkin, true);
+        float step = trade switch { "fish" => 0.17f, "bread" => 0.3f, "crocks" => 0.34f, "apples" => 0.56f, "wool" => 0.46f, "cloth" => 0.4f, _ => 0f };
+        if (step <= 0f) ChalkThings.Wares(r, trade == "cheese" ? "cheesemonger" : "herb woman", x0, x1, y, z, seed);
+        else
+            for (float x = x0 + step * 0.5f; x < x1 - step * 0.3f; x += step) Ware(r, trade, new Vector3(x, y, z), seed, Mathf.RoundToInt(x * 40f));
     }
 
-    public static void Wares(KitRecipe r, string trade, float x0, float x1, float y, float z, int seed)
+    static void Ware(KitRecipe r, string trade, Vector3 at, int seed, int k)
     {
         switch (trade)
         {
-            case "fish":
-                for (float x = x0 + 0.1f; x < x1; x += 0.17f)
-                {
-                    int k = Mathf.RoundToInt(x * 40f);
-                    if (U(seed, k) > 0.16f) Fish(r, new Vector3(x, y, z + 0.05f * (U(seed, k + 1) - 0.5f)), 0.34f + 0.12f * U(seed, k + 2), 14f * (U(seed, k + 3) - 0.5f) + (k % 5 == 0 ? 180f : 0f));
-                }
-                break;
-            case "bread":
-                for (float x = x0 + 0.14f; x < x1 - 0.1f; x += 0.3f)
-                    for (int row = 0; row < 2; row++)
-                    {
-                        int k = Mathf.RoundToInt(x * 40f) + row * 500;
-                        if (U(seed, k) < 0.15f) continue;
-                        bool longOne = k % 3 == 0;
-                        SmallThings.Loaf(new Grown(r) { shown = GrownShown.Whole }, new Vector3(x, y, z - 0.13f + 0.26f * row), longOne ? new Vector3(0.18f, 0.12f, 0.34f) : new Vector3(0.27f, 0.14f, 0.27f), k % 2 == 0 ? CityLooks.BreadCrust : CityLooks.OchreBoard, 40f * U(seed, k + 1), CityLooks.Linen);
-                    }
-                break;
-            case "crocks":
-                for (float x = x0 + 0.16f; x < x1 - 0.1f; x += 0.34f)
-                {
-                    int k = Mathf.RoundToInt(x * 40f);
-                    float high = 0.2f + 0.24f * U(seed, k);
-                    SmallThings.Jar(new Grown(r) { shown = GrownShown.Whole }, new Vector3(x, y, z + 0.12f * (U(seed, k + 1) - 0.5f)), 0.2f + 0.1f * U(seed, k + 2), high, new[] { CityLooks.ThrownClay, White, CityLooks.Cob }[k % 3], k % 4 == 0 ? Oak : null, k % 3 == 0 ? CityLooks.Woad : null);
-                }
-                break;
-            case "apples":
-                for (float x = x0 + 0.24f; x < x1 - 0.1f; x += 0.5f)
-                {
-                    int k = Mathf.RoundToInt(x * 40f);
-                    string colour = k % 3 == 0 ? CityLooks.LeafLight : k % 3 == 1 ? CityLooks.FlameDeep : ChalkParts.Gold;
-                    ChalkParts.Basket(r, new Vector3(x, y, z), 0.42f, 0.16f, CityLooks.Smoked);
-                    for (int a = 0; a < 11; a++)
-                    {
-                        float turn = a * 2.4f, out_ = 0.05f * Mathf.Sqrt(a) * 1.05f;
-                        r.Add(SolidShape.Dome, colour, new Vector3(x + Mathf.Cos(turn) * out_, y + 0.27f - out_ * 0.3f, z + Mathf.Sin(turn) * out_), new Vector3(0.1f, 0.09f, 0.1f), Quaternion.identity);
-                    }
-                }
-                break;
+            case "fish": if (U(seed, k) > 0.16f) Fish(r, at + Vector3.forward * (0.05f * (U(seed, k + 1) - 0.5f)), 0.34f + 0.12f * U(seed, k + 2), 14f * (U(seed, k + 3) - 0.5f) + (k % 5 == 0 ? 180f : 0f)); break;
+            case "bread": Loaves(r, at, seed, k); break;
+            case "crocks": SmallThings.Jar(new Grown(r) { shown = GrownShown.Whole }, at + Vector3.forward * (0.12f * (U(seed, k + 1) - 0.5f)), 0.2f + 0.1f * U(seed, k + 2), 0.2f + 0.24f * U(seed, k), new[] { CityLooks.ThrownClay, White, CityLooks.Cob }[k % 3], k % 4 == 0 ? Oak : null, k % 3 == 0 ? CityLooks.Woad : null); break;
+            case "apples": Apples(r, at, k); break;
             case "wool":
-                for (float x = x0 + 0.24f; x < x1 - 0.12f; x += 0.46f)
-                {
-                    int k = Mathf.RoundToInt(x * 40f);
-                    float high = 0.16f + 0.14f * U(seed, k);
-                    r.Add(SolidShape.Dome, k % 4 == 0 ? Grey : k % 4 == 1 ? ChalkParts.Linen : Wool, new Vector3(x, y + high * 0.5f, z), new Vector3(0.44f, high, 0.4f), Quaternion.Euler(0f, 50f * U(seed, k + 1), 0f));
-                }
+                float high = 0.16f + 0.14f * U(seed, k);
+                r.Add(SolidShape.Dome, k % 4 == 0 ? Grey : k % 4 == 1 ? ChalkParts.Linen : Wool, at + Vector3.up * (high * 0.5f), new Vector3(0.44f, high, 0.4f), Quaternion.Euler(0f, 50f * U(seed, k + 1), 0f));
                 break;
-            case "cloth":
-                for (float x = x0 + 0.2f; x < x1 - 0.1f; x += 0.4f)
-                {
-                    int k = Mathf.RoundToInt(x * 40f), folds = 1 + Of(seed, k, 3);
-                    for (int f = 0; f < folds; f++) r.Add(SolidShape.Box, Dyes[(k + f * 2 + seed) % Dyes.Length], new Vector3(x, y + 0.045f + 0.085f * f, z), new Vector3(0.34f, 0.08f, 0.42f), Quaternion.Euler(0f, 8f * (U(seed, k + f) - 0.5f), 0f));
-                }
+            default:
+                for (int f = 0; f < 1 + Of(seed, k, 3); f++) r.Add(SolidShape.Box, Dyes[(k + f * 2 + seed) % Dyes.Length], at + Vector3.up * (0.045f + 0.085f * f), new Vector3(0.34f, 0.08f, 0.42f), Quaternion.Euler(0f, 8f * (U(seed, k + f) - 0.5f), 0f));
                 break;
-            case "cheese": ChalkThings.Wares(r, "cheesemonger", x0, x1, y, z, seed); break;
-            default: ChalkThings.Wares(r, "herb woman", x0, x1, y, z, seed); break;
         }
     }
 
-    static void Stall(SquarePiece p, string trade, bool shut, int seed)
+    static void Loaves(KitRecipe r, Vector3 at, int seed, int k)
+    {
+        for (int row = 0; row < 2; row++)
+        {
+            int n = k + row * 500;
+            if (U(seed, n) < 0.15f) continue;
+            SmallThings.Loaf(new Grown(r) { shown = GrownShown.Whole }, at + Vector3.forward * (0.26f * row - 0.13f), n % 3 == 0 ? new Vector3(0.18f, 0.12f, 0.34f) : new Vector3(0.27f, 0.14f, 0.27f), n % 2 == 0 ? CityLooks.BreadCrust : CityLooks.OchreBoard, 40f * U(seed, n + 1), CityLooks.Linen);
+        }
+    }
+
+    static void Apples(KitRecipe r, Vector3 at, int k)
+    {
+        string colour = k % 3 == 0 ? CityLooks.LeafLight : k % 3 == 1 ? CityLooks.FlameDeep : ChalkParts.Gold;
+        ChalkParts.Basket(r, at, 0.42f, 0.16f, CityLooks.Smoked);
+        for (int a = 0; a < 6; a++)
+        {
+            float turn = a * 2.4f, out_ = 0.062f * Mathf.Sqrt(a);
+            r.Add(SolidShape.Dome, colour, at + new Vector3(Mathf.Cos(turn) * out_, 0.27f - out_ * 0.3f, Mathf.Sin(turn) * out_), new Vector3(0.125f, 0.115f, 0.125f), Quaternion.identity);
+        }
+    }
+
+    static void ClothStall(SquarePiece p, string trade, bool shut, int seed)
     {
         var r = p.recipe;
         float w = r.frontage;
@@ -235,7 +210,7 @@ public static partial class ChalkSquares
         g.Sheet(across, along, (i, j) => point(i, j) + Vector3.down * 0.03f, look, false, true);
     }
 
-    static void Goods(SquarePiece p, string trade, int seed)
+    static void GoodsBeside(SquarePiece p, string trade, int seed)
     {
         var r = p.recipe;
         switch (trade)

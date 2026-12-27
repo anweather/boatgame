@@ -5,10 +5,10 @@ using UnityEngine;
 // A great city's squares as sites for SquareLaying (#1790), read from its plan and from what is built: the market and each place where its streets meet, each with a use out of what lies by it (the quay, the great house, a gate, how many great streets meet there), a trade its nearest neighbour does not have, its ways in where its streets cross its round, the buildings and doors by it, and the ground that is level with its middle. No city's name is in it.
 public static class CitySquareSites
 {
-    public const float QuayWithin = 60f, GreatWithin = 60f, GateWithin = 34f, Across = 1.6f, LevelBy = 0.3f, Near = 24f, StoneRound = 0.8f, GreatHalf = 2.6f;
+    public const float QuayWithin = 60f, GreatWithin = 60f, GateWithin = 34f, Across = 1.6f, LevelBy = 0.3f, Near = 24f, StoneRound = 0.8f, GreatHalf = 2.6f, OnLand = 0.3f;
     public const int CrossingArms = 3;
 
-    public static List<SquareSite> Of(CityPlan plan, Func<Vector2, float> ground, IReadOnlyList<(Vector2 mid, Vector2 front, float wide, float deep)> buildings, IEnumerable<(Vector2 door, Vector2 front)> doors, bool rows)
+    public static List<SquareSite> Of(CityPlan plan, Func<Vector2, float> ground, IReadOnlyList<(Vector2 mid, Vector2 front, float wide, float deep)> buildings, IEnumerable<(Vector2 door, Vector2 front)> doors, SquareKit kit)
     {
         var sites = new List<SquareSite>();
         var opening = new List<(Vector2 door, Vector2 front)>(doors);
@@ -17,8 +17,8 @@ public static class CitySquareSites
             bool market = a.kind == "market";
             if (!market && !CityPlaces.IsPlace(a)) continue;
             float radius = market && a.radius <= 0f ? plan.marketRadius : a.radius;
-            if (radius < 4f) continue;
-            var s = new SquareSite { name = a.name ?? "the market", at = a.at, radius = radius, rows = rows, seed = Seed(a.at), level = Level(a, ground), uphill = Uphill(a.at, radius, ground) };
+            if (radius < 4f || ground(a.at) < OnLand) continue;
+            var s = new SquareSite { name = a.name ?? "the market", at = a.at, radius = radius, rows = kit.rows, without = kit.without, seed = Seed(a.at), level = Level(a, ground), uphill = Uphill(a.at, radius, ground) };
             if (market || CitySquares.IsSquare(a)) s.stones.Add((a.at, StoneRound));
             Mouths(plan, s);
             foreach (var b in buildings)
@@ -65,32 +65,37 @@ public static class CitySquareSites
         foreach (var street in plan.streets)
         {
             if (!street.way.Near(s.at) && street.way.Nearest(s.at, out _) > s.radius + 6f) continue;
-            var pts = street.way.points;
-            var line = new List<Vector2>();
-            foreach (var p in pts) line.Add(new Vector2(p.x, p.z));
-            bool crossed = false;
-            for (int k = 1; k < line.Count; k++)
-            {
-                Vector2 a = line[k - 1], b = line[k];
-                bool inA = (a - s.at).magnitude < s.radius, inB = (b - s.at).magnitude < s.radius;
-                if (inA == inB) continue;
-                float lo = 0f, hi = 1f;
-                for (int n = 0; n < 16; n++)
-                {
-                    float mid = (lo + hi) * 0.5f;
-                    if ((Vector2.Lerp(a, b, mid) - s.at).magnitude < s.radius == inA) lo = mid;
-                    else hi = mid;
-                }
-                Mouth(s, street, Vector2.Lerp(a, b, lo), (inB ? b - a : a - b).normalized);
-                crossed = true;
-            }
-            if (crossed || line.Count < 2) continue;
-            foreach (bool first in new[] { true, false })
-            {
-                Vector2 end = first ? line[0] : line[line.Count - 1], next = first ? line[1] : line[line.Count - 2];
-                if (Mathf.Abs((end - s.at).magnitude - s.radius) < Across && (end - next).sqrMagnitude > 1e-6f) Mouth(s, street, s.at + (end - s.at).normalized * s.radius, (end - next).normalized);
-            }
+            var line = street.way.points.ConvertAll(p => new Vector2(p.x, p.z));
+            if (line.Count < 2 || Crossed(s, street, line)) continue;
+            EndsOn(s, street, line[0], line[1]);
+            EndsOn(s, street, line[line.Count - 1], line[line.Count - 2]);
         }
+    }
+
+    static bool Crossed(SquareSite s, CityStreet street, List<Vector2> line)
+    {
+        bool crossed = false;
+        for (int k = 1; k < line.Count; k++)
+        {
+            Vector2 a = line[k - 1], b = line[k];
+            bool inA = (a - s.at).magnitude < s.radius, inB = (b - s.at).magnitude < s.radius;
+            if (inA == inB) continue;
+            float lo = 0f, hi = 1f;
+            for (int n = 0; n < 16; n++)
+            {
+                float mid = (lo + hi) * 0.5f;
+                bool before = (Vector2.Lerp(a, b, mid) - s.at).magnitude < s.radius == inA;
+                (lo, hi) = before ? (mid, hi) : (lo, mid);
+            }
+            Mouth(s, street, Vector2.Lerp(a, b, lo), (inB ? b - a : a - b).normalized);
+            crossed = true;
+        }
+        return crossed;
+    }
+
+    static void EndsOn(SquareSite s, CityStreet street, Vector2 end, Vector2 next)
+    {
+        if (Mathf.Abs((end - s.at).magnitude - s.radius) < Across && (end - next).sqrMagnitude > 1e-6f) Mouth(s, street, s.at + (end - s.at).normalized * s.radius, (end - next).normalized);
     }
 
     static void Mouth(SquareSite s, CityStreet street, Vector2 at, Vector2 inward)

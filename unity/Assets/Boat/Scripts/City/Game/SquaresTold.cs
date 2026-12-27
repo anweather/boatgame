@@ -25,7 +25,7 @@ public static class SquaresTold
         var on = t.on;
         switch (t.kind)
         {
-            case SquareKind.Stall when market && !t.shut:
+            case SquareKind.ClothStall when market && !t.shut:
                 g.stalls.Add(new TalkThing { at = on.mid + on.front * CounterIn, facing = on.front, what = t.kind });
                 break;
             case SquareKind.WallBench:

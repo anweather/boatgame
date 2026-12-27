@@ -12,6 +12,10 @@ It is not the city's plan (`../../IslandMaker/City/`), its scene (`../Scene/`) o
 - **Paved streets** (#1769, `-paved-streets`, off): a city whose kit names a `paving` (chalk's) has its streets laid by `PavedStreets` (its pieces and who runs through where they meet; `PavedStreetsPacked` the kerbs and
   the one map of stones; `PavedStreetsMesh` the tiles, and `Replaces`, which takes `CityPaving`'s plain skins away). `StreetUpkeep` says how old and how kept a place is, from the plan; `StreetWeeds` which weeds are near an eye.
   Drawn by `../Scene/CityPaved` and `../Game/StreetWeedsShown`. The report and its pictures: `docs/research/looks/paved-streets/`; the bench: `tools/ashore-bench`, `--city paved`.
+- **Squares lived in** (#1790, `-squares-lived-in`, off): `../../IslandMaker/Squares/` is the rule (`CitySquareSites` reads a site from the plan, `SquareLaying` and `SquareRows` lay it; no city's name in it, a village can hand it a
+  `SquareSite` too), each city's pieces are `KitCity.squares` (`../../IslandMaker/City/ChalkSquares*`, `<City>Squares` over `SquareStuff` and `SquareForms`); `SquaresLaid` makes the meshes, the boxes and the water (`SquareWater`), and must be laid before the
+  fronts and the furniture, which give way to it. Drawn by `../Scene/CitySquaresDrawn`; the people told by `../Game/SquaresTold` and `SquareCalls`. Tests `SquaresLaidTests`, its walker `SquareFeet`. Bench: `tools/ashore-bench`, `--city lived`;
+  `ashorelaid.dll squares <seed> <key> <file>` says each square, its feet and its people in 20 s. The report: `docs/research/looks/squares-lived-in/`.
 - **Walls and cuts** (#1783, every city, no switch): `EarthworksLaid` stands one unbroken wall or cut face on each of the plan's earth runs (`../../IslandMaker/EarthRuns`), its ends turned into the hill.
   `StreetSteps` lays steps down a street where it is steeper than 1 in 4, and the same steps as plain solids (`Underfoot`), so the feet step on them. Both run in `CitySums`; they have tiles of 16 m of their own, whole to
   40 m, their courses only painted to 150 m, a plain ribbon past it (`CityHouses`).

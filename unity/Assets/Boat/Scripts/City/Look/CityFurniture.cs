@@ -123,6 +123,7 @@ public sealed class CityFurniture
         outOfReach = 0;
         var ways = new CityWaysClear(plan, laidDoors);
         var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
+        if (squares != null) LampsOf(squares);
         foreach (var asked in Asked(plan))
         {
             if (stallsHeld && asked.kind == "stall")
@@ -148,6 +149,13 @@ public sealed class CityFurniture
             if (p.kind != "jaw gate" && ways.OnAStreet(p.at)) onWay++;
             if (ways.NearADoor(p.at)) atDoor++;
         }
+    }
+
+    void LampsOf(SquaresLaid lived)
+    {
+        foreach (var q in lived.squares)
+            foreach (var p in q.placed)
+                if (p.thing.kind == SquareKind.Lamp) placed.Add(new Placed("lamp post", null, p.thing.on.mid, p.thing.on.front));
     }
 
     static List<Placed> Asked(CityPlan plan)

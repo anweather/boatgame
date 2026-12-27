@@ -521,6 +521,15 @@ and the sailing word follows once in brackets.
   is **dredged**. The giant's floating pontoon and the hulks' breaking yard hold her afloat. Not a **berth** (a hulk's
   place in the city of hulks).
 
+**Square lived in**
+: A great city's square laid by what it is used for (#1790, `-squares-lived-in`, `SquareLaying`; old Madrid the teacher, for layout and not for size). Its **use** is one of market, crossing, forecourt, gate,
+  quiet or quay. Its **streams** are the ways feet take between its ways in, found first and kept free; a **still place** is one off every stream, and only there does a thing stand. A **call**
+  (`TownCall`) is what a square asks of the city's people: a keeper behind a counter, a buyer before it, somebody at the water or on a seat, answered by whoever lives nearest.
+
+**Row house**, **covered walk** and **kiosk**
+: What closes and serves a square lived in: **row houses** stand shoulder to shoulder on its edge, a market's over a **covered walk** behind posts; a **kiosk** is a small roofed booth with one window and a counter, open at the
+  back. Not a **stall** (a board under a cloth, packed away) nor a **market house** or **market hall** (the open roof on posts).
+
 **Square** (a city's)
 : An open place in a great city where people gather, laid by its plan and paved in play as one (C42, a `CityArea`
   of kind `market`): each city's design says how many it promises (its `plan.md`, "Squares promised"); today every

@@ -16,7 +16,7 @@ public static class SquaresAsked
 
     public static void Pieces(string city)
     {
-        var make = KitBuildings.City(city).squares;
+        var make = KitBuildings.City(city).squares.make;
         foreach (string kind in SquareKind.All)
             for (int seed = 1; seed <= 6; seed++)
             {
@@ -47,6 +47,11 @@ public static class SquaresAsked
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var lived = SquaresLaid.Lay(plan, blocks, ground);
         Console.WriteLine($"{lived.Said()}; laid in {clock.Elapsed.TotalSeconds:0.00} s");
+        var feet = lived.squares.Select(q => (q, feet: new SquareFeet(q.laid, q.placed.SelectMany(p => SquareFeet.Boxes(p.thing, p.piece))))).ToList();
+        Console.WriteLine($"feet: {feet.Sum(x => x.feet.asked)} ways asked, {feet.Sum(x => x.feet.blocked.Count)} blocked, {feet.Sum(x => x.feet.already.Count)} shut already by a building of the plan");
+        var great = lived.squares.FirstOrDefault(q => q.laid.site.use == SquareUse.Market);
+        if (great != null) Console.WriteLine($"the market: whole {great.things.Triangles} triangles of things in {1 + great.things.skins.Count(k => !KitEven.Is(k))} draws and {great.houses.Triangles} of houses in {1 + great.houses.skins.Count(k => !KitEven.Is(k))}; plain {great.thingsPlain.Triangles} and {great.housesPlain.Triangles}, a draw each; water {(great.water.still.tris.Count + great.water.falling.tris.Count) / 3} in 2");
+        foreach (var (q, walked) in feet.Where(x => x.feet.blocked.Count > 0)) Console.WriteLine($"  blocked in {q.laid.site.name}: {string.Join("; ", walked.blocked)}");
         clock.Restart();
         var crowd = CityFolkStood.Crowd(seed, key, plan, shape.shape, lived, blocks);
         foreach (float hour in new[] { 10f, 12.2f, 13f, 18.8f }) Console.WriteLine(CityFolkStood.Counted(crowd, lived, 3, hour));

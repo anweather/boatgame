@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A square's thing as a city makes it (#1790): its recipe of kit parts, the boxes a body meets of it, and its water: still water by its middle, size and height, falling water from a lip to where it strikes. A city hands SquareLaid's things a maker of these (KitCity.squares); what it does not make is not laid.
+// A square's thing as a city makes it (#1790): its recipe of kit parts, the boxes a body meets of it, and its water: still water by its middle, size and height, falling water from a lip to where it strikes. A city hands SquareLaid's things a maker of these (KitCity.squares) and says what it goes without, which is then not laid.
 public sealed class SquarePiece
 {
     public readonly KitRecipe recipe;
@@ -69,3 +69,12 @@ public readonly struct SquareFall
 }
 
 public delegate SquarePiece SquareMaker(in SquareThing thing);
+
+public sealed class SquareKit
+{
+    public readonly SquareMaker make;
+    public bool rows = true;
+    public string[] without = Array.Empty<string>();
+
+    public SquareKit(SquareMaker make) => this.make = make;
+}

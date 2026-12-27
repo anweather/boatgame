@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class SquaresLaid
 {
     public const string Flag = "-squares-lived-in";
-    public const float WholeTo = 60f, ThingsTo = 240f, Over = 0.015f, HeadHigh = 1.6f, SteppedOver = 0.3f;
+    public const float WholeTo = 60f, ThingsTo = 240f, Over = 0.015f, HeadHigh = 1.6f, SteppedOver = 0.3f, NearAHouse = 0.3f;
 
     public readonly struct Placed
     {
@@ -50,12 +50,14 @@ public sealed class SquaresLaid
 
     public static bool Made(CityPlan plan) => KitBuildings.City(CityThemes.KitOf(plan.theme)?.id)?.squares != null;
 
-    public static SquaresLaid Lay(CityPlan plan, CityBlocks blocks, Func<Vector2, float> ground, bool rows = true)
+    public static SquaresLaid Lay(CityPlan plan, CityBlocks blocks, Func<Vector2, float> ground)
     {
         var l = new SquaresLaid();
-        var make = KitBuildings.City(CityThemes.KitOf(plan.theme)?.id)?.squares;
-        if (make == null) return l;
-        foreach (var site in CitySquareSites.Of(plan, ground, blocks.made, blocks.Doors(), rows)) l.squares.Add(l.Laid(site, make, ground));
+        var kit = KitBuildings.City(CityThemes.KitOf(plan.theme)?.id)?.squares;
+        if (kit == null) return l;
+        var stands = new List<(Vector2 mid, Vector2 front, float wide, float deep)>(blocks.made);
+        stands.AddRange(blocks.kept);
+        foreach (var site in CitySquareSites.Of(plan, ground, stands, blocks.Doors(), kit)) l.squares.Add(l.Laid(site, kit.make, ground));
         foreach (var q in l.squares)
             foreach (var p in q.placed)
                 if (House(p.thing.kind)) blocks.made.Add((p.thing.on.mid, p.thing.on.front, p.thing.on.wide, p.thing.on.deep));
@@ -116,6 +118,7 @@ public sealed class SquaresLaid
         var taken = new List<SquareOblong>();
         foreach (var t in q.laid.things)
             if (t.kind != SquareKind.Fountain && t.kind != SquareKind.WallFountain) taken.Add(t.on);
+        taken.AddRange(q.laid.site.stands);
         float length = (to - from).magnitude, each = 1.6f;
         for (float at = start; at + each <= length; at += each)
         {
@@ -125,13 +128,7 @@ public sealed class SquaresLaid
         }
     }
 
-    public bool InAHouse(Vector2 at, float by = 0.3f)
-    {
-        foreach (var q in squares)
-            foreach (var p in q.placed)
-                if (House(p.thing.kind) && p.thing.kind != SquareKind.Hall && p.thing.on.Off(at) < by) return true;
-        return false;
-    }
+    public bool InAHouse(Vector2 at) => squares.Exists(q => q.placed.Exists(p => House(p.thing.kind) && p.thing.kind != SquareKind.Hall && p.thing.on.Off(at) < NearAHouse));
 
     public string Said()
     {

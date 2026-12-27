@@ -11,8 +11,8 @@ public static class SquareUse
 
 public static class SquareKind
 {
-    public const string Fountain = "fountain", WallFountain = "wall fountain", Kiosk = "kiosk", Stall = "stall", TreeBench = "tree bench", WallBench = "wall bench", Tree = "tree", Trough = "trough", Notices = "notice post", Lamp = "lamp", Row = "row house", Arch = "arch", Hall = "market hall", Pipe = "water pipe", Goods = "goods", Pen = "pen";
-    public static readonly string[] All = { Fountain, WallFountain, Kiosk, Stall, TreeBench, WallBench, Tree, Trough, Notices, Lamp, Row, Arch, Hall, Pipe, Goods, Pen };
+    public const string Fountain = "fountain", WallFountain = "wall fountain", Kiosk = "kiosk", ClothStall = "stall", TreeBench = "tree bench", WallBench = "wall bench", Tree = "tree", Trough = "trough", Notices = "notice post", Lamp = "lamp", Row = "row house", Arch = "arch", Hall = "market hall", Pipe = "water pipe", GoodsBeside = "goods", Pen = "pen";
+    public static readonly string[] All = { Fountain, WallFountain, Kiosk, ClothStall, TreeBench, WallBench, Tree, Trough, Notices, Lamp, Row, Arch, Hall, Pipe, GoodsBeside, Pen };
 }
 
 public readonly struct SquareMouth
@@ -72,6 +72,7 @@ public sealed class SquareSite
     public float radius;
     public int seed;
     public bool rows = true;
+    public string[] without = Array.Empty<string>();
     public Func<Vector2, bool> level = _ => true;
     public readonly List<SquareMouth> mouths = new();
     public readonly List<SquareOblong> stands = new();

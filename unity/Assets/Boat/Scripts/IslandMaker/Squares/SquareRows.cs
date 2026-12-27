@@ -63,30 +63,24 @@ public static class SquareRows
         }
     }
 
-    static bool Stands(SquareLaid l, in SquareOblong on)
+    static bool Stands(SquareLaid l, SquareOblong on)
     {
-        for (float a = -1f; a <= 1f; a += 0.25f)
-            for (float f = -1f; f <= 1f; f += 0.25f)
-            {
-                var p = on.At(a, f);
-                if (!l.site.level(p)) return false;
-                foreach (var s in l.streams)
-                    if (s.half <= SquareLaying.DoorHalf && s.Off(p) < 0.3f) return false;
-            }
-        foreach (var m in l.site.mouths)
+        var doorways = l.streams.FindAll(s => s.half <= SquareLaying.DoorHalf);
+        for (int k = 0; k < 81; k++)
         {
-            var way = new SquareStream(m.at - m.inward * 14f, m.at + m.inward * (l.site.radius * 0.45f), m.half);
-            foreach (float x in new[] { -1f, 0f, 1f })
-                foreach (float z in new[] { -1f, 0f, 1f })
-                    if (way.Off(on.At(x, z)) < 0.4f) return false;
+            var p = on.At(k % 9 * 0.25f - 1f, k / 9 * 0.25f - 1f);
+            if (!l.site.level(p) || doorways.Exists(s => s.Off(p) < 0.3f)) return false;
         }
-        foreach (var o in l.site.stands)
-            if (on.Meets(o, Behind)) return false;
-        foreach (var (stone, round) in l.site.stones)
-            if (on.Off(stone) < round + 2f) return false;
-        foreach (var t in l.things)
-            if (t.kind == SquareKind.Row && on.Meets(t.on, -0.6f)) return false;
-        return true;
+        if (l.site.mouths.Exists(m => InTheWay(l.site, m, on)) || l.site.stands.Exists(o => on.Meets(o, Behind))) return false;
+        return !l.site.stones.Exists(s => on.Off(s.at) < s.round + 2f) && !l.things.Exists(t => t.kind == SquareKind.Row && on.Meets(t.on, -0.6f));
+    }
+
+    static bool InTheWay(SquareSite site, in SquareMouth m, in SquareOblong on)
+    {
+        var way = new SquareStream(m.at - m.inward * 14f, m.at + m.inward * (site.radius * 0.45f), m.half);
+        for (int k = 0; k < 9; k++)
+            if (way.Off(on.At(k % 3 - 1f, k / 3 - 1f)) < 0.4f) return true;
+        return false;
     }
 
     static void Arch(SquareLaid l, SquareMouth m)
