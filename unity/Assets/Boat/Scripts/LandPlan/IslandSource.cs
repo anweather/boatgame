@@ -50,8 +50,9 @@ public readonly struct IslandSmoke
     public readonly float foot, top, wide, stormHides;
     public readonly bool burns;
     public readonly Vector3[] lamps;
+    public readonly bool atHearth;
 
-    public IslandSmoke(Vector2 at, float foot, float top, float wide, float stormHides, bool burns, Vector3[] lamps = null)
+    public IslandSmoke(Vector2 at, float foot, float top, float wide, float stormHides, bool burns, Vector3[] lamps = null, bool atHearth = false)
     {
         this.at = at;
         this.foot = foot;
@@ -60,6 +61,7 @@ public readonly struct IslandSmoke
         this.stormHides = stormHides;
         this.burns = burns;
         this.lamps = lamps;
+        this.atHearth = atHearth;
     }
 
     public bool Any => top > 0f;
