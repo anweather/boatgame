@@ -2221,6 +2221,7 @@
     <GameModuleFile Include="$(Game)Play/ChafedSheetsShown.cs"                            Module="player" />
     <GameModuleFile Include="$(Game)Play/ChartSheetPlan.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/CrewChartFeed.cs"                                Module="player" />
+    <GameModuleFile Include="$(Game)Play/DriverTexts.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/FingerSums.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/Flight.cs"                                       Module="player" />
     <GameModuleFile Include="$(Game)Play/Footing.cs"                                      Module="player" />
