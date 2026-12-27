@@ -127,13 +127,14 @@ public sealed class CityStreetScene : IScene
                 _ => door + front * 2.2f + side * 0.9f,
             };
             float floor = k.corner.y;
-            eye = new Vector3(stood.x, Mathf.Max(Ground(stood), Pathed(paving, stood)) + EyeHigh, stood.y);
+            eye = new Vector3(stood.x, Mathf.Max(Mathf.Max(Ground(stood), Pathed(paving, stood)), Ground(stood) < sea ? sea + CityPlans.Freeboard : sea) + EyeHigh, stood.y);
             var to = house[2] == "door" ? door : (door + Edge(k, front, -1f)) * 0.5f;
             if (house[2] is "front" or "far") to = door;
             at = new Vector3(to.x, floor + (house[2] == "door" ? 1f : 2.9f), to.y);
             seen = (eye, 40f);
             foreach (var each in blocks.kits)
                 if ((each.corner - eye).magnitude < Reach) whole.Add(each.recipe, each.corner, each.turn, each.mirrored);
+            if (Ground(stood) < sea) Water(sea);
             Lit(blocks, eye, asked.Contains("lit"));
             said = $"{plan.name}: a {k.recipe.type} at {door.x:0},{door.y:0}, floor {floor:0.00}, ground at its door {Ground(door + front * 0.1f):0.00}, 5 m before it {Ground(door + front * 5f):0.00}";
         }

@@ -92,10 +92,10 @@ public sealed class CitySums
         Begin();
         blocks = new CityBlocks();
         foreach (var p in plan.plots) blocks.Add(p, ground, sea, plan.slip);
-        blocks.Walkways(plan, ground, sea);
         Took(Plots);
         Begin();
         blocks.Market(plan, ground);
+        blocks.Walkways(plan, ground, sea);
         paving.MarketFloor(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep, ground);
         Took(Market);
         Begin();

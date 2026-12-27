@@ -606,7 +606,7 @@
   },
   {
    "name": "hulks-house-noon",
-   "key": "city-hulks-at-middling_hull-market-front-s1-whole",
+   "key": "city-hulks-at-middlinghull-market-front-s1-whole",
    "eye": [
     0,
     0,
@@ -622,7 +622,7 @@
   },
   {
    "name": "hulks-house-night",
-   "key": "city-hulks-at-middling_hull-market-front-s1-whole-lit",
+   "key": "city-hulks-at-middlinghull-market-front-s1-whole-lit",
    "eye": [
     0,
     0,
@@ -638,7 +638,7 @@
   },
   {
    "name": "hulks-corner-noon",
-   "key": "city-hulks-at-middling_hull-market-corner-s1-whole",
+   "key": "city-hulks-at-middlinghull-market-corner-s1-whole",
    "eye": [
     0,
     0,
@@ -654,7 +654,7 @@
   },
   {
    "name": "hulks-street-noon",
-   "key": "city-hulks-1-s1-whole",
+   "key": "city-hulks-2-s1-whole",
    "eye": [
     0,
     0,

@@ -84,6 +84,8 @@ public sealed class KitCity : IKit
     public bool braced;
     public string underFloor;
     public System.Func<float, float, float, KitRecipe> walkway;
+    public System.Func<int, KitRecipe> moored;
+    public System.Func<float, float, int, KitRecipe> ashore;
 
     public bool Lashed => walkway != null;
 
