@@ -20,24 +20,26 @@ float3 CapFlowed(float3 q)
 
 float CapEnvelope(float3 q, out float local)
 {
-    local = 1.0;
     float wide = _PeakCapWay.z, tall = _PeakCapWay.w, tail = saturate(q.z / _PeakCapAt.w);
-    if (q.z < -wide || q.z > _PeakCapAt.w) return 0.0;
     float before = min(q.z, 0.0) / wide, poured = q.y + tall * (CapPours * smoothstep(0.0, CapPouredBy, tail) + 0.45 * before * before);
-    if (abs(q.x) > wide * (1.0 + CapTailWide * tail) || poured > tall * CapHighest || poured < -CapUnder * tall) return 0.0;
-    float2 flowed = CapFlowed(q).xz;
-    float bend = (CapBroad(flowed, 2600.0, 0.31) - 0.5);
-    float across = (q.x - bend * wide * tail) / (wide * lerp(1.0, CapTailWide, tail));
-    float round = saturate(1.0 - across * across - before * before);
-    if (round <= 0.0) return 0.0;
-    round = sqrt(round);
-    float lumps = CapBroad(flowed, 520.0, 0.13), torn = CapBroad(flowed + q.y * 0.6, 300.0, 0.57);
-    float top = tall * (0.25 + 0.75 * round) * (0.75 + 0.6 * lumps) * lerp(1.0, 0.45, smoothstep(0.0, 0.6, tail));
-    float h = poured / top;
-    if (h >= 1.0) return 0.0;
-    local = saturate(h);
-    float whole = round * (1.0 - local * local) * smoothstep(-CapUnder * tall, 0.1 * tall, poured);
-    return saturate(whole * lerp(0.8, 1.15, _PeakCap.x) - (torn * 0.6 + lumps * 0.4) * lerp(CapTorn, CapTornLee, smoothstep(0.05, 0.75, tail)) + CapWhole * (1.0 - tail) * whole);
+    bool within = q.z >= -wide && q.z <= _PeakCapAt.w && abs(q.x) <= wide * (1.0 + CapTailWide * tail) && poured <= tall * CapHighest && poured >= -CapUnder * tall;
+    local = 1.0;
+    float thick = 0.0;
+    [branch] if (within)
+    {
+        float2 flowed = CapFlowed(q).xz;
+        float bend = CapBroad(flowed, 2600.0, 0.31) - 0.5, lumps = CapBroad(flowed, 520.0, 0.13), torn = CapBroad(flowed + q.y * 0.6, 300.0, 0.57);
+        float across = (q.x - bend * wide * tail) / (wide * lerp(1.0, CapTailWide, tail));
+        float round = sqrt(saturate(1.0 - across * across - before * before));
+        float top = tall * (0.25 + 0.75 * round) * (0.75 + 0.6 * lumps) * lerp(1.0, 0.45, smoothstep(0.0, 0.6, tail));
+        float h = poured / top;
+        bool under = round > 0.0 && h < 1.0;
+        local = under ? saturate(h) : 1.0;
+        float whole = round * (1.0 - local * local) * smoothstep(-CapUnder * tall, 0.1 * tall, poured);
+        float eaten = (torn * 0.6 + lumps * 0.4) * lerp(CapTorn, CapTornLee, smoothstep(0.05, 0.75, tail));
+        thick = under ? saturate(whole * lerp(0.8, 1.15, _PeakCap.x) - eaten + CapWhole * (1.0 - tail) * whole) : 0.0;
+    }
+    return thick;
 }
 
 #endif
