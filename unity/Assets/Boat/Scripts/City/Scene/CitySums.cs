@@ -24,6 +24,7 @@ public sealed class CitySums
     public CityFieldWalls.Said fieldWalls = new();
     public List<TerraceFlights.Way> stairs = new();
     public CityFurniture furniture;
+    public SquaresLaid squares;
     public CityHouses.Tiled houses;
     public List<CityHouses.SignAt> signs;
     public int signsMoved, signsLeftOut;
@@ -34,7 +35,7 @@ public sealed class CitySums
     public double cobblesAlongside;
 
     public const string Earthworks = "the squares' walls and cuts", Flags = "paved streets", Streets = "streets", Plots = "plots", Market = "market", DoorPaths = "door paths", Fronts = "fronts", Tiles = "buildings' tiles", Signs = "signs' spots", Furniture = "furniture", Cobbles = "cobbles", Cut = "the ground cut into tiles", Farmsteads = "the hinterland's farmsteads and hamlets";
-    public const string Stairs = "the terrace stairs";
+    public const string Stairs = "the terrace stairs", Lived = "the squares lived in";
 
     public CitySums(CityPlan plan, System.Func<Vector2, float> ground, float line, float sea, HashSet<CityPaving.Surface> cobbledAlready)
     {
@@ -122,6 +123,13 @@ public sealed class CitySums
         steps.Ramps(plan, ground);
         Took(Earthworks);
         Begin();
+        if (CommandLine.Has(SquaresLaid.Flag))
+        {
+            squares = SquaresLaid.Lay(plan, blocks, ground);
+            squares.Uncovers(paving);
+            Took(Lived);
+            Begin();
+        }
         fronts = new CityFronts();
         fronts.Lay(plan, blocks, ground, sea, paving.paths);
         frontsSaid = fronts.Said();
@@ -149,7 +157,7 @@ public sealed class CitySums
         signsLeftOut = CityHouses.SignsLeftOut;
         Took(Signs);
         Begin();
-        furniture = new CityFurniture();
+        furniture = new CityFurniture { squares = squares };
         furniture.Lay(plan, ground, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
         Took(Furniture);
         Begin();

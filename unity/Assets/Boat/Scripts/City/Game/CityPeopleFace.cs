@@ -29,7 +29,7 @@ public sealed class CityPeopleFace : ICityPeople
     public double World => GameClock.World;
     public float Hour => HourAt(GameClock.World);
 
-    public void Prepare(CityPlan plan, int seed, int key, IReadOnlyList<(Vector2 at, Vector2 facing)> stalls = null, IReadOnlyList<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)> floors = null, IslandShape island = null, Vector2 islandAt = default)
+    public void Prepare(CityPlan plan, int seed, int key, IReadOnlyList<(Vector2 at, Vector2 facing)> stalls = null, IReadOnlyList<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)> floors = null, IslandShape island = null, Vector2 islandAt = default, SquaresKnown squares = null)
     {
         var drawn = stalls != null ? new List<(Vector2 at, Vector2 facing)>(stalls) : null;
         var rooms = floors != null ? new List<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)>(floors) : null;
@@ -47,6 +47,7 @@ public sealed class CityPeopleFace : ICityPeople
                 town.ground.stalls.Clear();
                 foreach (var (at, facing) in drawn) town.ground.stalls.Add(new TalkThing { at = at, facing = facing });
             }
+            SquaresTold.To(town, squares);
             if (rooms != null && town.ground != null) Indoors(town.ground, rooms);
             var folk = new Folk(town);
             var made = new CityCrowd(folk);

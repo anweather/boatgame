@@ -203,6 +203,8 @@ City/Game/ShoreLine.cs
 City/Game/ShowsTheWay.cs
 City/Game/SlipWords.cs
 City/Game/SpecialMoments.cs
+City/Game/SquareCalls.cs
+City/Game/SquaresTold.cs
 City/Game/StormTakes.cs
 City/Game/TalkHum.cs
 City/Game/TalkNods.cs
@@ -218,6 +220,7 @@ City/Look/CityDoorSteps.cs
 City/Look/CityMarketPlace.cs
 City/Look/KitDoorstep.cs
 City/Look/KitOnGround.cs
+City/Look/SquareWater.cs
 City/Look/StreetUpkeep.cs
 City/Look/StreetWeeds.cs
 City/Scene/CapFolkAside.cs
@@ -348,6 +351,7 @@ IslandMaker/City/BoneFurnitureHome.cs
 IslandMaker/City/BoneFurnitureParts.cs
 IslandMaker/City/BoneFurnitureTrades.cs
 IslandMaker/City/BonePlay.cs
+IslandMaker/City/BoneSquares.cs
 IslandMaker/City/BoneWall.cs
 IslandMaker/City/CapClothTrades.cs
 IslandMaker/City/CapCraft.cs
@@ -365,6 +369,7 @@ IslandMaker/City/CapOwnTradeThings.cs
 IslandMaker/City/CapQueenHall.cs
 IslandMaker/City/CapRoomPlan.cs
 IslandMaker/City/CapShops.cs
+IslandMaker/City/CapSquares.cs
 IslandMaker/City/CapStemStair.cs
 IslandMaker/City/CapStreetKit.cs
 IslandMaker/City/CapThings.cs
@@ -390,6 +395,10 @@ IslandMaker/City/ChalkQuarter/ChalkShip.cs
 IslandMaker/City/ChalkQuarter/ChalkThings.cs
 IslandMaker/City/ChalkQuarter/ChalkTown.cs
 IslandMaker/City/ChalkQuarter/ChalkWays.cs
+IslandMaker/City/ChalkSquareBacks.cs
+IslandMaker/City/ChalkSquareHouses.cs
+IslandMaker/City/ChalkSquareTrades.cs
+IslandMaker/City/ChalkSquares.cs
 IslandMaker/City/CityColours.cs
 IslandMaker/City/CityDress.cs
 IslandMaker/City/CityDressParts.cs
@@ -417,6 +426,7 @@ IslandMaker/City/Cone/ConeTempleKit.cs
 IslandMaker/City/Cone/ConeWallForm.cs
 IslandMaker/City/Cone/ConeWorkKit.cs
 IslandMaker/City/Cone/ConeWorkrooms.cs
+IslandMaker/City/ConeSquares.cs
 IslandMaker/City/ConeStreetKit.cs
 IslandMaker/City/EarthworkFace.cs
 IslandMaker/City/EarthworkLooks.cs
@@ -448,6 +458,7 @@ IslandMaker/City/GiantLandingTown.cs
 IslandMaker/City/GiantLandingWorks.cs
 IslandMaker/City/GiantLandingYards.cs
 IslandMaker/City/GiantOwnThings.cs
+IslandMaker/City/GiantSquares.cs
 IslandMaker/City/GiantStreetKit.cs
 IslandMaker/City/GiantThings.cs
 IslandMaker/City/GiantWorkThings.cs
@@ -618,6 +629,7 @@ IslandMaker/City/RookeryParts.cs
 IslandMaker/City/RookeryRooms.cs
 IslandMaker/City/RookeryShopKit.cs
 IslandMaker/City/RookeryShops.cs
+IslandMaker/City/RookerySquares.cs
 IslandMaker/City/RookeryStreetKit.cs
 IslandMaker/City/RookeryWalls.cs
 IslandMaker/City/RookeryWorkBuildings.cs
@@ -634,6 +646,7 @@ IslandMaker/City/SaltParts.cs
 IslandMaker/City/SaltQuay.cs
 IslandMaker/City/SaltRoom.cs
 IslandMaker/City/SaltRooms.cs
+IslandMaker/City/SaltSquares.cs
 IslandMaker/City/SaltStore.cs
 IslandMaker/City/SaltStreetKit.cs
 IslandMaker/City/SaltStreets.cs
@@ -645,12 +658,14 @@ IslandMaker/City/SaltWorkhouses.cs
 IslandMaker/City/SaltYard.cs
 IslandMaker/City/SevenCitiesDress.cs
 IslandMaker/City/ShipBerth.cs
+IslandMaker/City/SquareForms.cs
 IslandMaker/City/StiltCraftTrades.cs
 IslandMaker/City/StiltFurniture.cs
 IslandMaker/City/StiltOwnThings.cs
 IslandMaker/City/StiltParts.cs
 IslandMaker/City/StiltQuarterWorks.cs
 IslandMaker/City/StiltShops.cs
+IslandMaker/City/StiltSquares.cs
 IslandMaker/City/StiltStreetKit.cs
 IslandMaker/City/StiltThings.cs
 IslandMaker/City/StiltThingsForSale.cs
@@ -904,6 +919,15 @@ IslandMaker/Spires/SpireSearch.cs
 IslandMaker/Spires/SpireSizes.cs
 IslandMaker/Spires/SpireWay.cs
 IslandMaker/SquareShelf.cs
+IslandMaker/Squares/CitySquareSites.cs
+IslandMaker/Squares/SquareFilling.cs
+IslandMaker/Squares/SquareLaying.cs
+IslandMaker/Squares/SquarePiece.cs
+IslandMaker/Squares/SquareGrounds.cs
+IslandMaker/Squares/SquareRows.cs
+IslandMaker/Squares/SquareSite.cs
+IslandMaker/Squares/SquareSizes.cs
+IslandMaker/Squares/SquaresKnown.cs
 IslandMaker/Stem/StemIsle.cs
 IslandMaker/Stem/StemPlaces.cs
 IslandMaker/Stem/StemShaft.cs
@@ -1807,6 +1831,7 @@ Talk/SpokenAsk.cs
 Talk/TaleWords.cs
 Talk/TalkSettings.cs
 Talk/TalkTown.cs
+Talk/TownCall.cs
 Talk/TownGround.cs
 Talk/WalkedTime.cs
 Talk/WayCalls.cs

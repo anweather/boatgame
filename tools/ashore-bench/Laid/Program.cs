@@ -80,6 +80,16 @@ public static class Program
             CityAsked.Said(int.Parse(args[1]), int.Parse(args[2]), args.Skip(3).Where(a => a.Contains('>')));
             return 0;
         }
+        if (args[0] == "square-pieces")
+        {
+            SquaresAsked.Pieces(args[1]);
+            return 0;
+        }
+        if (args[0] == "squares")
+        {
+            SquaresAsked.Said(int.Parse(args[1]), int.Parse(args[2]), args[3]);
+            return 0;
+        }
         if (args[0] == "cities")
         {
             FarScene.Cities(int.Parse(args[1]));
@@ -109,7 +119,7 @@ public static class Program
         Directory.CreateDirectory(folder);
         int seed = int.Parse(args[2]);
         var asked = args[4].Split(',');
-        var view = new View { fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f), hour = Number(args, "hour", 10f), day = (long)Number(args, "day", 4f), rate = Number(args, "rate", 10f), film = (int)Number(args, "film", 1f), animals = Word(args, "animals"), beasts = Word(args, "beasts"), look = Word(args, "look"), paving = Word(args, "paving"), dials = Word(args, "dials"), city = Word(args, "city"), crew = Word(args, "crew"), leaf = Number(args, "leaf", 0f), sunUp = Number(args, "sun-up", 1f), sunWay = new Vector3(Number(args, "sun-x", -1f), Number(args, "sun-up", 1f), Number(args, "sun-z", 0f)) };
+        var view = new View { seed = seed, key = int.TryParse(args[3], out int numbered) ? numbered : 0, fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f), hour = Number(args, "hour", 10f), day = (long)Number(args, "day", 4f), rate = Number(args, "rate", 10f), film = (int)Number(args, "film", 1f), animals = Word(args, "animals"), beasts = Word(args, "beasts"), look = Word(args, "look"), paving = Word(args, "paving"), dials = Word(args, "dials"), city = Word(args, "city"), crew = Word(args, "crew"), leaf = Number(args, "leaf", 0f), sunUp = Number(args, "sun-up", 1f), sunWay = new Vector3(Number(args, "sun-x", -1f), Number(args, "sun-up", 1f), Number(args, "sun-z", 0f)) };
         if (args[0] == "far")
         {
             FarScene.Again(folder, seed, args[3], args.Contains("--plants"));
@@ -200,6 +210,7 @@ public sealed class View
     public long day = 4;
     public float rate = 10f;
     public string animals, beasts, look, crew, paving, dials, city;
+    public int seed, key;
     public Vector3 sunWay;
 }
 

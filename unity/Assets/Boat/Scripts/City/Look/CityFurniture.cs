@@ -74,7 +74,8 @@ public sealed class CityFurniture
     }
 
     public const float BesideKept = 2.5f;
-    public int heldBy;
+    public int heldBy, givenWay;
+    public SquaresLaid squares;
 
     public const float BollardOverSea = 0.1f, BollardHighest = 2f, BollardIn = 0.35f, BollardFirst = 1.5f, BollardEndRoom = 0.5f, BollardOffEnd = 0.3f, QuayEndBeyond = 2f;
 
@@ -122,11 +123,17 @@ public sealed class CityFurniture
         outOfReach = 0;
         var ways = new CityWaysClear(plan, laidDoors);
         var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
+        if (squares != null) LampsOf(squares, ground);
         foreach (var asked in Asked(plan))
         {
             if (stallsHeld && asked.kind == "stall")
             {
                 heldBy++;
+                continue;
+            }
+            if (squares != null && squares.known.Holds(asked.kind, asked.at))
+            {
+                givenWay++;
                 continue;
             }
             var p = asked;
@@ -142,6 +149,13 @@ public sealed class CityFurniture
             if (p.kind != "jaw gate" && ways.OnAStreet(p.at)) onWay++;
             if (ways.NearADoor(p.at)) atDoor++;
         }
+    }
+
+    void LampsOf(SquaresLaid lived, System.Func<Vector2, float> ground)
+    {
+        foreach (var q in lived.squares)
+            foreach (var p in q.placed)
+                foreach (var flame in p.piece.lamps) placed.Add(new Placed("lamp post", null, p.Flat(flame), p.thing.on.front, Vector3.up * (p.On(flame).y - ground(p.Flat(flame)))));
     }
 
     static List<Placed> Asked(CityPlan plan)
@@ -165,6 +179,11 @@ public sealed class CityFurniture
         if (kept != null && p.kind != "jaw gate" && CityBlocks.InKept(kept, p.at))
         {
             underBuildings++;
+            return false;
+        }
+        if (squares != null && squares.InAHouse(p.at))
+        {
+            givenWay++;
             return false;
         }
         if (ways.ByATower(p.at))

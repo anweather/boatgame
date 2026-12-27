@@ -733,6 +733,16 @@ public sealed class CityCrowd
             AddClaim(post.stand, begins, until);
             return piece;
         }
+        if (folk.CallOf(p) is { } call && part.doing == call.doing && (part.at - call.stand).sqrMagnitude < 1e-6f)
+        {
+            piece.pose = call.pose;
+            piece.thing = null;
+            piece.stand = call.stand;
+            piece.heading = call.heading;
+            piece.toward = call.stand + call.heading;
+            AddClaim(call.stand, begins, until);
+            return piece;
+        }
         if (!CrowdFigure.Out(piece.pose))
         {
             piece.stand = HiddenAt(p, part, k);

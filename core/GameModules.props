@@ -690,6 +690,7 @@
     <GameModuleFile Include="$(Game)Talk/TalkWords.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Talker.cs"                                       Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownGround.cs"                                   Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/TownCall.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownRoutes.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Townsfolk.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/WalkedTime.cs"                                   Module="talk" />
@@ -831,6 +832,28 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/CapShops.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapStemStair.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapStreetKit.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Squares/SquareSite.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Squares/SquareSizes.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Squares/SquaresKnown.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Squares/SquareLaying.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Squares/SquareFilling.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Squares/SquareGrounds.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Squares/SquareRows.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Squares/SquarePiece.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Squares/CitySquareSites.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SquareForms.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SquareStuff.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CapSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ConeSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/GiantSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/RookerySquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/StiltSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkSquareBacks.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkSquareHouses.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkSquareTrades.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapThings.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapTrades.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapWaterTrades.cs"                   Module="islandmaker" />
@@ -2552,6 +2575,10 @@
     <GameModuleFile Include="$(Game)City/Look/KitDoorstep.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/KitOnGround.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/PavedStreets.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/SquaresLaid.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/SquareWater.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/SquareCalls.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/SquaresTold.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/PavedStreetsMesh.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Look/PavedStreetsPacked.cs"                      Module="city" />
     <GameModuleFile Include="$(Game)City/Look/StreetSteps.cs"                             Module="city" />

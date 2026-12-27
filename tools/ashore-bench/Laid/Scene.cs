@@ -321,6 +321,7 @@ public static class Scene
         }
         if (roads != null) Field("paving", roads.Said);
         if (city != null) Field("paving", city.Said);
+        if (city?.Lamps != null) Field("lamps", city.Lamps);
         if (Rained > 0f) Field("runoff", RunOffLaid.Write(folder, plan, Rained, RainedSide));
         Field("biome", $"\"{of.kind}\"");
         Field("made", made.ToString("0.0", Inv));
