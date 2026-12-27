@@ -4,7 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync,
 import path from 'node:path';
 import { bundleId, here, normalGame, playing, root, runGame, startGame, stopGames } from '../../lib/machine.mjs';
 import { keptFolder, metaFor, startIn, stopsIn } from '../../lib/firstmet.mjs';
-import { driverStore, driverStoreOf, putBackLeft } from '../../lib/driver-store.mjs';
+import { driverStore, driverStoreOf, restoreLeft } from '../../lib/driver-store.mjs';
 import { median } from '../../lib/frames.mjs';
 import { readStamp } from '../../lib/release-guards.mjs';
 import { take } from '../../lib/lock.mjs';
@@ -21,7 +21,7 @@ const rounds = Number(has('--rounds') ? args[args.indexOf('--rounds') + 1] : wha
 if (!['record', 'stops', 'start', 'put-back'].includes(what) || !(rounds >= 1)) { console.log(usage); process.exit(1); }
 if (has('--fresh') && process.platform !== 'darwin') { console.log(usage); process.exit(1); }
 const kept = () => driverStoreOf(bundleId(readFileSync(path.join(root, 'unity/ProjectSettings/ProjectSettings.asset'), 'utf8')));
-if (what === 'put-back') { console.log(putBackLeft(kept())); process.exit(0); }
+if (what === 'put-back') { console.log(restoreLeft(kept())); process.exit(0); }
 const out = path.join(root, 'unity', 'Builds', 'forms'), size = ['-screen-width', '1920', '-screen-height', '1080', '-screen-fullscreen', '0'];
 mkdirSync(out, { recursive: true });
 await take('forms.mjs');

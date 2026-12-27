@@ -77,6 +77,6 @@ either: it looks for new shaders 5 s apart at most, skips a material it has seen
 
 Since 2026-12-25 (9e5002916) the project preloads `Assets/Boat/ShadersMet.shadervariants`, 161 forms gathered on the PC in the Editor. The stack
 in the 51 s before the first scene is `WarmupPreloadedShaders`, one form at a time on the main thread. It knows no pipeline states, and Unity says
-that on Metal it can make the wrong ones. It was made before `SAND_RUNS`, `GROUND_UNDERFOOT`, `KIT_WET` on instanced houses, the waterfall at home and the ice, so
+that on Metal it can make the wrong ones. It lacks `SAND_RUNS`, `GROUND_UNDERFOOT`, `KIT_WET` on instanced houses, the waterfall at home and the ice, so
 the land, the grass and the sky are compiled again behind the game's own dark screen (17 s by Unity's word). Whether its 51 s save anything later on the Mac was
 not measured: that takes a build without it.

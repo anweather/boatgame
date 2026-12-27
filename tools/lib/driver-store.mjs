@@ -12,7 +12,7 @@ export function driverStoreOf(id, caches = execFileSync('getconf', ['DARWIN_USER
 export function driverStore(kept, { atEnd = (f) => process.on('exit', f), say = console.log } = {}) {
   const aside = asideName(kept);
   let taken = false;
-  const putBack = () => {
+  const restore = () => {
     if (!taken) return false;
     if (existsSync(kept)) rmSync(kept, { recursive: true, force: true });
     renameSync(aside, kept);
@@ -26,13 +26,13 @@ export function driverStore(kept, { atEnd = (f) => process.on('exit', f), say = 
     if (!existsSync(kept)) { say(`nothing to put aside at ${kept}`); return false; }
     renameSync(kept, aside);
     taken = true;
-    atEnd(putBack);
+    atEnd(restore);
     return true;
   };
-  return { empty, putBack };
+  return { empty, restore };
 }
 
-export function putBackLeft(kept) {
+export function restoreLeft(kept) {
   const aside = asideName(kept);
   if (!existsSync(aside)) return 'none is aside';
   if (existsSync(kept)) {

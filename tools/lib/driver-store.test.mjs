@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { driverStore, driverStoreOf, putBackLeft } from './driver-store.mjs';
+import { driverStore, driverStoreOf, restoreLeft } from './driver-store.mjs';
 
 const made = (t, words = 'the player\'s') => {
   const dir = mkdtempSync(path.join(tmpdir(), 'driver-store-')), kept = driverStoreOf('a.b.c', dir);
@@ -25,10 +25,10 @@ test('three fresh runs each start with none, and the player\'s own comes back', 
     assert.equal(existsSync(kept), false);
     run(kept, r);
   }
-  assert.equal(store.putBack(), true);
+  assert.equal(store.restore(), true);
   assert.equal(lies(kept), 'the player\'s');
   assert.equal(existsSync(`${kept}.aside`), false);
-  assert.equal(store.putBack(), false);
+  assert.equal(store.restore(), false);
 });
 
 test('with an older one aside nothing is begun, and it is put back by hand beside what was made since', (t) => {
@@ -37,10 +37,10 @@ test('with an older one aside nothing is begun, and it is put back by hand besid
   run(kept, 'made since');
   assert.throws(() => driverStore(kept, quiet).empty(), /still aside/);
   assert.equal(lies(`${kept}.aside`), 'the player\'s');
-  assert.match(putBackLeft(kept), /made since/);
+  assert.match(restoreLeft(kept), /made since/);
   assert.equal(lies(kept), 'the player\'s');
   assert.equal(lies(`${kept}.made-since`), 'made since');
-  assert.equal(putBackLeft(kept), 'none is aside');
+  assert.equal(restoreLeft(kept), 'none is aside');
 });
 
 test('a tool that falls over or is told to stop puts it back', (t) => {
