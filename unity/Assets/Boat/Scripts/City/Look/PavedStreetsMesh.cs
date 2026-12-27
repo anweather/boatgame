@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The meshes of a great city's paved streets: a ribbon laid over the ground or at its street's own level, close-set by whatever it meets and round a bend and every two metres elsewhere, its verge sunk into the ground; a square in rings; a kerb a finger's breadth over both. What lies under another piece sinks under it, and is left out where nothing of it could be seen. The plain streets it takes the place of are taken away, and the worn earth and the walls under it brought down so that nothing shows through (Replaces).
+// The meshes of a great city's paved streets: a ribbon laid over the ground or at its street's own level, close-set by whatever it meets and round a bend and every two metres elsewhere, its verge sunk into the ground; a square in rings; a kerb a finger's breadth over both. What lies under another piece sinks under it, and is left out where nothing of it could be seen. The plain streets it takes the place of are taken away, and the walls of its raised sides laid again along its own rounded line, and the worn earth and the walls under it brought down so that nothing shows through (Replaces).
 public sealed partial class PavedStreets
 {
     float Height(Piece p, Vector2 at, float along)
@@ -69,7 +69,20 @@ public sealed partial class PavedStreets
     public void Replaces(CityPaving paving)
     {
         foreach (var s in Paves) paving.skins.Remove(s);
+        if (paving.skins.Remove(CityPaving.Surface.Wall)) Walls(paving);
         foreach (var skin in paving.skins.Values) LieUnder(skin);
+    }
+
+    void Walls(CityPaving paving)
+    {
+        paving.walled = 0f;
+        foreach (var p in all.Where(p => p.level != null))
+        {
+            var line = p.rows.ConvertAll(k => p.line[k]);
+            var level = p.rows.ConvertAll(k => p.level[k]);
+            paving.Side(line, level, ground, -p.half, CityPaving.Surface.Wall, 0f);
+            paving.Side(line, level, ground, p.half, CityPaving.Surface.Wall, 0f);
+        }
     }
 
     void LieUnder(CityPaving.Skin skin)

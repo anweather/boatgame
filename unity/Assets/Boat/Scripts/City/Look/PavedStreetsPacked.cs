@@ -179,6 +179,8 @@ public sealed partial class PavedStreets
         return new Vector3(p.x, found ? ground(p) + Over : 0f, p.y);
     }
 
+    bool Falls(Piece p, Vector2 at, float along) => p.level != null && ground(at) < Height(p, at, along) - 0.2f;
+
     public IEnumerable<(PavingGrowth growth, Vector3 at)> Growths()
     {
         foreach (var g in laid.Growths())
@@ -190,7 +192,7 @@ public sealed partial class PavedStreets
             var p = new Vector2(b.x, b.z);
             if (block.kerb != null || FromWalls(p) < 0.05f) continue;
             float along = block.piece.square ? 0f : g.at.y - block.from.y;
-            if (Under(block.piece, p, along, About(p)) > 0f || At(p).edge < -0.3f) continue;
+            if (Under(block.piece, p, along, About(p)) > 0f || At(p).edge < (Falls(block.piece, p, along) ? 0.08f : -0.2f)) continue;
             yield return (g, new Vector3(p.x, Height(block.piece, p, along) + Over - laid.DropAt(g.at) - 0.005f, p.y));
         }
     }

@@ -32,7 +32,7 @@ public sealed class StreetUpkeep
         if (s.main || s.way.points.Count == 0) return (age, upkeep);
         var p = s.way.points[s.way.points.Count / 2];
         int x = Mathf.RoundToInt(p.x), z = Mathf.RoundToInt(p.z);
-        return (Mathf.Clamp01(age + 0.24f * (Seeded.Unit(SeedFrom, x, z, 1) - 0.5f)), Mathf.Clamp01(upkeep + 0.26f * (Seeded.Unit(SeedFrom, x, z, 2) - 0.5f)));
+        return (Mathf.Clamp01(age + 0.3f * (Seeded.Unit(SeedFrom, x, z, 1) - 0.5f)), Mathf.Clamp01(upkeep + (Lane(s) ? 0.42f : 0.24f) * (Seeded.Unit(SeedFrom, x, z, 2) - 0.5f)));
     }
 
     float Busy(Vector2 at)
