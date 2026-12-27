@@ -71,7 +71,7 @@ public sealed class TroddenMap
                 float edge = Mathf.Clamp01(Mathf.Min(Mathf.Min(i, wide - 1 - i), Mathf.Min(j, deep - 1 - j)) / 6f);
                 rgba[k * 4] = Byte(tread[k] * edge);
                 rgba[k * 4 + 1] = Byte(Plain + 0.5f * Mathf.Clamp(tone[k], -1f, 1f) * edge);
-                rgba[k * 4 + 2] = Byte(litter[k] * edge);
+                rgba[k * 4 + 2] = Byte(Mathf.Min(litter[k], site.litterMost) * edge);
                 rgba[k * 4 + 3] = Byte(hollow[k] * edge);
             }
         });

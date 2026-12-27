@@ -69,6 +69,7 @@ public sealed class TroddenSite
     public readonly List<TroddenWall> walls = new();
     public Vector2 windFrom = new(0f, 1f);
     public int seed, most = TroddenMap.MostCells;
+    public float litterMost = 1f;
 
     public void Mark(TroddenWork work, Vector2 at, Vector2 along, float across, float lng) => marks.Add(new TroddenMark(work, at, along, new Vector2(across, lng), seed + 31 * marks.Count));
 
@@ -86,7 +87,7 @@ public sealed class TroddenSite
 
     public TroddenSite Moved(Vector2 by)
     {
-        var s = new TroddenSite { windFrom = windFrom, seed = seed, most = most };
+        var s = new TroddenSite { windFrom = windFrom, seed = seed, most = most, litterMost = litterMost };
         foreach (var m in marks) s.marks.Add(new TroddenMark(m.work, m.at + by, m.along, m.half, m.seed));
         foreach (var w in ways) s.ways.Add(new TroddenWay(System.Array.ConvertAll(w.line, p => p + by), w.half, w.wear, w.barrow, w.street));
         foreach (var w in walls) s.walls.Add(new TroddenWall(w.from + by, w.to + by, w.outward, w.house));

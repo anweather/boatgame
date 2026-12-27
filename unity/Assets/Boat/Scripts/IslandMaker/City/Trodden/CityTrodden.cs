@@ -4,12 +4,13 @@ using UnityEngine;
 // A great city's ground as its people have worn it (#1790, brief 503), for every street and place CityFloors gives no paving: the villages' own small map (TroddenSite, TroddenMap) laid over the whole city: each street bare in its middle with wheel ruts down it and its edges given over to grass, the more so the less it is kept; the market, the squares and the crossings trodden all over; a path from each door to its street and the wet ground at the step; earth worn a little past boards and laid stones too. Grass is what its blades keep off (KeptGround), ragged at the same edge. In the plan's own frame; nothing is rolled.
 public static class CityTrodden
 {
+    public const float LitterMost = 0.42f;
     public const int Finest = 2048, Salt = 5030;
     public const float DoorHalf = 0.5f, DoorLongest = 14f, DoorWear = 0.85f, RutsFrom = 1.9f, RutsApart = 0.72f, RutWanders = 0.35f, RutEvery = 5f, PlaceShare = 0.86f, Beside = 0.7f, GrassTo = 0.98f, GrassFrom = 1.22f, WalkedHalf = 1.1f;
 
     public static TroddenSite Of(CityPlan plan, System.Func<Vector2, float> ground)
     {
-        var site = new TroddenSite { seed = Salt + Mathf.RoundToInt(plan.market.x * 7f + plan.market.y * 13f), windFrom = plan.wind, most = Finest };
+        var site = new TroddenSite { seed = Salt + Mathf.RoundToInt(plan.market.x * 7f + plan.market.y * 13f), windFrom = plan.wind, most = Finest, litterMost = LitterMost };
         var upkeep = new StreetUpkeep(plan);
         foreach (var s in plan.streets)
         {

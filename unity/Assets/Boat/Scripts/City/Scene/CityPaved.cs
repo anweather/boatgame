@@ -63,5 +63,6 @@ public sealed class CityPaved
         var r = go.AddComponent<MeshRenderer>();
         r.sharedMaterial = material;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        go.AddComponent<MeshCollider>().sharedMesh = mesh;
     }
 }

@@ -10,6 +10,7 @@ public sealed class StreetSteps
 
     public int steps, flights;
     bool worn;
+    CityPlan plan;
     public float metres, steepest;
     public readonly List<(Vector3 centre, Vector3 size, Quaternion turn)> ramps = new();
 
@@ -21,6 +22,7 @@ public sealed class StreetSteps
         var upkeep = new StreetUpkeep(plan);
         var looks = city?.earthwork ?? EarthworkLooks.Plain;
         laid.worn = CityFloors.Earthen(plan);
+        laid.plan = plan;
         if (laid.worn) looks = looks.OnEarth();
         foreach (var s in plan.streets)
             if (s.level && s.way.points.Count > 1 && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway) laid.Along(s, blocks, city?.id, looks, upkeep);
@@ -119,7 +121,7 @@ public sealed class StreetSteps
             int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(a.x * 4f), Mathf.RoundToInt(a.y * 4f)) * 1e6f);
             var side = new Vector2(up.y, -up.x);
             var corner = a - side * (wide * 0.5f);
-            blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, run, rise, count, wear, seed), new Vector3(corner.x, line[k - 1].y + (worn ? -StreetBeds.DrawnUnder : CityPaving.Above), corner.y), CityBlocks.Facing(-up), false));
+            blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, run, rise, count, wear, seed), new Vector3(corner.x, line[k - 1].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder : CityPaving.Above), corner.y), CityBlocks.Facing(-up), false));
             blocks.held[blocks.kits.Count - 1] = Underfoot(wide, run, rise, count);
             steps += count;
         }

@@ -37,6 +37,10 @@ public sealed class CityUnderfoot
 
     public int Count { get; private set; }
 
+    PavedStreets paved;
+
+    public void Paved(PavedStreets with) => paved = with;
+
     public void Add(Vector2 from, Vector2 to, float half, float y) => Add(from, to, half, y, y);
 
     public void Add(Vector2 from, Vector2 to, float half, float y, float yTo)
@@ -56,7 +60,8 @@ public sealed class CityUnderfoot
     public bool On(Vector2 p, out float top)
     {
         top = float.MinValue;
-        if (!cells.TryGetValue((Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell)), out var list)) return false;
+        if (paved != null && paved.Top(p, out float flags)) top = flags;
+        if (!cells.TryGetValue((Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell)), out var list)) return top > float.MinValue;
         foreach (var d in list)
             if (d.Holds(p, out float y)) top = Mathf.Max(top, y);
         return top > float.MinValue;

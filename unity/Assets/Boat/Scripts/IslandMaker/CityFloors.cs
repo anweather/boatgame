@@ -7,18 +7,19 @@ public enum CityFloor { Worn, Boards, Decks, Stones, Flags }
 public sealed class KitFloors
 {
     public const float Dry = 100f;
-    public readonly CityFloor street, lane, low;
+    public readonly CityFloor main, street, lane, low;
     public readonly float lowUnder;
 
-    public KitFloors(CityFloor street, CityFloor lane, CityFloor low = CityFloor.Worn, float lowUnder = float.NegativeInfinity)
+    public KitFloors(CityFloor street, CityFloor lane, CityFloor low = CityFloor.Worn, float lowUnder = float.NegativeInfinity, CityFloor? main = null)
     {
+        this.main = main ?? street;
         this.street = street;
         this.lane = lane;
         this.low = low;
         this.lowUnder = lowUnder;
     }
 
-    public static readonly KitFloors Earth = new(CityFloor.Worn, CityFloor.Worn);
+    public static readonly KitFloors Earth = new(CityFloor.Worn, CityFloor.Worn), AllFlags = new(CityFloor.Flags, CityFloor.Flags), FlaggedMain = new(CityFloor.Worn, CityFloor.Worn, main: CityFloor.Flags);
 
     public CityFloor Of(bool isLane, float overTheSea) => overTheSea < lowUnder ? low : isLane ? lane : street;
 }
@@ -42,18 +43,23 @@ public static class CityFloors
 
     public static bool On => CommandLine.Has(Flag);
 
-    public static bool Earthen(CityPlan plan) => On && plan?.theme != null && CityThemes.KitOf(plan.theme) is { paving: null };
+    public static bool Earthen(CityPlan plan) => On && plan?.theme != null && FloorsOf(plan) != KitFloors.AllFlags;
+
+    static KitFloors FloorsOf(CityPlan plan) => CityThemes.KitOf(plan.theme)?.floors ?? KitFloors.Earth;
+
+    public static bool Flagged(CityPlan plan, CityStreet s) => Of(plan, s, KitFloors.Dry) == CityFloor.Flags;
+
+    static bool Main(CityPlan plan, CityStreet s) => s.main || s.kind == CityStreetKind.Main || s == plan.Main;
 
     public static CityFloor Of(CityPlan plan, CityStreet s, float overTheSea)
     {
-        var kit = CityThemes.KitOf(plan.theme);
-        return kit?.paving != null ? CityFloor.Flags : (kit?.floors ?? KitFloors.Earth).Of(StreetUpkeep.Lane(s), overTheSea);
+        var floors = FloorsOf(plan);
+        return Main(plan, s) && overTheSea >= floors.lowUnder ? floors.main : floors.Of(StreetUpkeep.Lane(s), overTheSea);
     }
 
     public static CityFloor Of(CityPlan plan, CityArea a)
     {
-        var kit = CityThemes.KitOf(plan.theme);
-        return kit?.paving != null ? CityFloor.Flags : (kit?.floors ?? KitFloors.Earth).Of(a.kind == CityJoins.LaneJoint, a.radius > 0f && a.top > float.MinValue ? Mathf.Max(a.top, KitFloors.Dry) : KitFloors.Dry);
+        return FloorsOf(plan).Of(a.kind == CityJoins.LaneJoint, a.radius > 0f && a.top > float.MinValue ? Mathf.Max(a.top, KitFloors.Dry) : KitFloors.Dry);
     }
 
     public static float Wear(float upkeep) => Mathf.Lerp(LeftWear, KeptWear, upkeep);

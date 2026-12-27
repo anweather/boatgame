@@ -31,7 +31,7 @@ public sealed class CityLaid
         var clock = System.Diagnostics.Stopwatch.StartNew();
         float sea = 0f, line = (plan.reach > float.NegativeInfinity ? plan.reach : sea) + CityShore.Margin - 0.3f;
         foreach (var s in plan.streets) today.Street(s, ground, line);
-        bool bare = !(view.city == "paved" && PavedStreets.PavingOf(plan) != null);
+        bool bare = !(view.city == "paved" && PavedStreets.PavingOf(plan) != null && !CityFloors.Earthen(plan));
         foreach (var a in plan.areas)
             if (a.kind == "market" && bare) today.Earth(a, ground, CityPaving.Reach(plan, a, ground, sea));
             else if (a.kind == "market") continue;
@@ -48,6 +48,7 @@ public sealed class CityLaid
         today.DoorPaths(plan, blocks.Doors(undressed: true), ground);
         today.DoorPaths(plan, blocks, ground);
         var buildings = blocks.made.ToList();
+        if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) underfoot.Paved(paved = new PavedStreets(plan, ground, buildings, today.paths));
         works = EarthworksLaid.Lay(plan, blocks, shape.beds.runs, ground);
         Console.WriteLine(works.Said());
         var steps = StreetSteps.Lay(plan, blocks);
@@ -66,7 +67,7 @@ public sealed class CityLaid
         furniture.Lay(plan, underfoot.At, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
         double laid = clock.Elapsed.TotalSeconds;
         bool lived = view.city == "lived", pave = lived && PavedStreets.PavingOf(plan) != null || view.city == "paved";
-        if (PavedStreets.PavingOf(plan) != null) paved = new PavedStreets(plan, ground, buildings, today.paths);
+        if (PavedStreets.PavingOf(plan) != null) paved ??= new PavedStreets(plan, ground, buildings, today.paths);
         else if (pave) throw new Exception($"{plan.name} has no paving of its own: --city today");
         if (paved == null) Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s", plan.name, today.streets, today.metres, laid));
         else Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s; paved in {4:0.0} s: {5} pieces, {6} kerbs, {7:0} m, a map of {8} by {9}, {10} triangles; forsaken {11}; today's {12} triangles", plan.name, today.streets, today.metres, laid, clock.Elapsed.TotalSeconds - laid, paved.pieces, paved.kerbs, paved.kerbMetres, paved.laid.wide, paved.laid.deep, paved.Triangles, string.Join(" ", paved.upkeep.forsaken), today.skins.Where(k => k.Key is not (CityPaving.Surface.Wall or CityPaving.Surface.Bare or CityPaving.Surface.Green)).Sum(k => k.Value.triangles.Count / 3)));
@@ -82,7 +83,7 @@ public sealed class CityLaid
         foreach (var skin in today.skins.Values)
         {
             bool kept = skin.surface is CityPaving.Surface.Wall or CityPaving.Surface.Bare or CityPaving.Surface.Green;
-            if (pave && !kept || skin.Count == 0) continue;
+            if (pave && !kept && !CityFloors.Earthen(plan) || skin.Count == 0) continue;
             of.stands.Add(Flat("Street " + skin.surface, skin, skin.surface is CityPaving.Surface.Trodden or CityPaving.Surface.Bare ? KitPalette.SwatchOf(KitLook.Earth).colour : skin.surface == CityPaving.Surface.Wall ? KitMesh.ColourOf((CityThemes.KitOf(plan.theme)?.earthwork ?? EarthworkLooks.Plain).old) : KitPalette.SwatchOf(KitLook.Stone).colour));
         }
         of.stands.Add(Flat("Quay deck", Boards(plan), new Color(0.46f, 0.39f, 0.3f)));
@@ -100,7 +101,7 @@ public sealed class CityLaid
         {
             var crowd = CityFolkStood.Crowd(view.seed, view.key, plan, shape, squares, blocks);
             Console.WriteLine(CityFolkStood.Counted(crowd, squares, 3, view.hour));
-            var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, ground, KitBuildings.People(plan.theme.kit));
+            var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, underfoot.At, KitBuildings.People(plan.theme.kit));
             if (people != null) of.stands.Add(people);
         }
         if (lived) Lamps = CityLampsLaid.Write(folder, plan, blocks, squares, furniture, ground, view.hour);
@@ -238,7 +239,9 @@ public sealed class CityLaid
         (Vector3, Vector3) Stood(Vector2 p, Vector2 to, float up = 1.65f, float down = 0.75f) => (new Vector3(p.x, Mathf.Max(Mathf.Max(ground(p), plan.theme.afloat ? 1.2f : -99f), plan.streets.Where(o => (o.level || plan.theme.afloat) && o.way.Nearest(p, out _) < o.way.halfWidth).Select(o => o.way.points.OrderBy(q => (new Vector2(q.x, q.z) - p).sqrMagnitude).First().y).DefaultIfEmpty(-99f).Max()) + up, p.y), new Vector3(to.x, Mathf.Max(ground(to), plan.theme.afloat ? 1.2f : -99f) + down, to.y));
         (Vector3, Vector3) Along(IEnumerable<CityStreet> of, float share = 0.3f)
         {
-            var s = of.ElementAt(n);
+            var listed = of.ToList();
+            if (listed.Count == 0) listed = plan.streets.Where(o => o.Length > 30f).OrderBy(Off).ToList();
+            var s = listed[n % listed.Count];
             var p = At(s, share, out var way);
             return Stood(p, p + way * 12f);
         }

@@ -54,6 +54,8 @@ public static class ConeKit
                 "in the bath house's court and on the terraces where a vent breaks through", "push the lever down with one hand to lift the lid, lower a bundle of food in with the other, let the lid fall"),
         })
     {
+        paving = new PavingSubstance(SubstanceKind.Lava, PavingLaying.Flags),
+        floors = KitFloors.FlaggedMain,
         earthwork = new("cone.lava", "cone.clinker", CityLooks.Mossed, "cone.pumice", "cone.lava", "cone.clinker", "cone.obsidian", "cone.clinker", "cone.lava", CityLooks.CliffDeep, "cone.obsidian", "cone.pumice", "cone.fern"),
         braced = true,
         dress = (r, street, house) => SevenCitiesDress.Cone.Of(r, street, house),

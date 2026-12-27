@@ -327,7 +327,8 @@ public class CityPeople : MonoBehaviour
     float GroundAt(Vector2 at)
     {
         if (scene.Isles == null || !scene.Isles.Made) return scene.GroundLocal(at);
-        return (ground ??= new HeightsKept(scene.GroundLocal)).At(at);
+        float bare = (ground ??= new HeightsKept(scene.GroundLocal)).At(at);
+        return scene.Underfoot != null && scene.Underfoot.On(at, out float boards) ? Mathf.Max(bare, boards) : bare;
     }
 
     float FootAt(Vector2 at)

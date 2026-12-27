@@ -47,6 +47,8 @@ public static class SaltKit
                 "on the salt store's terraces and along the dikes by the boiler", "take a cone in a hand to buy or carry; set a wet one on a shelf to dry"),
         })
     {
+        paving = new PavingSubstance(SubstanceKind.SaltCrust, PavingLaying.Flags),
+        floors = KitFloors.FlaggedMain,
         earthwork = new("salt.saltblock", "salt.oldblock", CityLooks.CliffWorn, "salt.roseblock", "salt.oldblock", "salt.saltblock", CityLooks.CliffBare, "salt.oldblock", "salt.saltblock", CityLooks.CliffStreak, CityLooks.CliffBare, "salt.roseblock", "salt.saltsand"),
         braced = true,
         dress = (r, street, house) => SevenCitiesDress.Salt.Of(r, street, house),

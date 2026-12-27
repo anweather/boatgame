@@ -76,6 +76,7 @@ public sealed class CitySums
     {
         paved = new PavedStreets(plan, ground, blocks.made, paving.paths);
         paved.Replaces(paving);
+        underfoot.Paved(paved);
         weeds = new StreetWeeds(paved.Growths());
         Took(Flags);
         Begin();
@@ -99,7 +100,7 @@ public sealed class CitySums
         Begin();
         paving = new CityPaving(plan);
         foreach (var s in plan.streets) paving.Street(s, ground, line);
-        bool bare = !(CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null);
+        bool bare = !(CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null && !CityFloors.Earthen(plan));
         foreach (var a in plan.areas)
             if (a.kind == "market" && bare) paving.Earth(a, ground, CityPaving.Reach(plan, a, ground, sea));
             else if (a.kind == "market") continue;
