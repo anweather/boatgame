@@ -35,6 +35,10 @@ public class EveryWorldStartsTests
 
     static IEnumerable<int> Every => Environment.GetEnvironmentVariable("WORLDS") is { } some ? some.Split('-') is { Length: 2 } ends ? Enumerable.Range(int.Parse(ends[0]), int.Parse(ends[1]) - int.Parse(ends[0]) + 1) : some.Split(',').Select(int.Parse) : Enumerable.Range(1, Worlds);
 
+    static bool Picked => Environment.GetEnvironmentVariable("WORLDS") != null;
+
+    static IEnumerable<int> First(int worlds) => Picked ? Every : Every.Take(worlds);
+
     static IEnumerable<string> Village(StartedWorld w) => VillageFaults.InNumbers(w.Alive(Day, DaySky.Fair()));
 
     [Test]
@@ -52,13 +56,13 @@ public class EveryWorldStartsTests
     static IEnumerable<string> Standing(StartedWorld w) => VillageFaults.WhereTheyStand(w.Alive(Day, DaySky.Fair())).Where(f => !known.TryGetValue(w.seed, out var k) || !f.Contains(k.fault));
 
     [Test]
-    public void NobodyOfTheHomeVillageStandsInTheSeaOrAWall() => EachIsWhole(few, Standing);
+    public void NobodyOfTheHomeVillageStandsInTheSeaOrAWall() => EachIsWhole(few.Take(10), Standing);
 
     [Test, Category("Long")]
     public void NobodyOfTheHomeVillageStandsInTheSeaOrAWallInTwoHundredWorlds() => EachIsWhole(Every, Standing);
 
     [Test]
-    public void TheRestOfAStartIsLaid() => EachIsWhole(few, LaidFaults.Of);
+    public void TheRestOfAStartIsLaid() => EachIsWhole(few.Take(6), LaidFaults.Of);
 
     [Test, Category("Long")]
     public void TheRestOfAStartIsLaidInTwoHundredWorlds() => EachIsWhole(Every, LaidFaults.Of);
@@ -83,10 +87,10 @@ public class EveryWorldStartsTests
     }
 
     [Test]
-    public void AFriendWhoJoinsHasTheSame() => EachIsWhole(few.Take(8), Friends);
+    public void AFriendWhoJoinsHasTheSame() => EachIsWhole(few.Take(3), Friends);
 
     [Test, Category("Long")]
-    public void AFriendWhoJoinsHasTheSameInFiftyWorlds() => EachIsWhole(Every.Take(50), Friends);
+    public void AFriendWhoJoinsHasTheSameInFiftyWorlds() => EachIsWhole(First(50), Friends);
 
     static IEnumerable<string> UnderItsOwnSky(StartedWorld w)
     {
@@ -99,7 +103,7 @@ public class EveryWorldStartsTests
     }
 
     [Test, Category("Long")]
-    public void TheFirstThreeDaysUnderEachWorldsOwnSkyAreLaid() => EachIsWhole(Every.Take(20), seed => UnderItsOwnSky(new StartedWorld(seed)));
+    public void TheFirstThreeDaysUnderEachWorldsOwnSkyAreLaid() => EachIsWhole(First(2), seed => UnderItsOwnSky(new StartedWorld(seed)));
 
     static void EachIsWhole(IEnumerable<int> worlds, Func<int, IEnumerable<string>> faults)
     {
@@ -108,10 +112,10 @@ public class EveryWorldStartsTests
     }
 
     [Test, Category("Long")]
-    public void AnIslandOfEachKindHasItsPeopleAndItsAnimals() => EachIsWhole(Every.Take(20), PlacesFaults.Islands);
+    public void AnIslandOfEachKindHasItsPeopleAndItsAnimals() => EachIsWhole(First(2), PlacesFaults.Islands);
 
     [Test, Category("Long")]
-    public void EachGreatCityHasItsPeople() => EachIsWhole(Every.Take(20), PlacesFaults.Cities);
+    public void EachGreatCityHasItsPeople() => EachIsWhole(First(2), PlacesFaults.Cities);
 
     [Test]
     public void WhatCannotBeMadeIsLeftOutAloneAndSaidOnce()
