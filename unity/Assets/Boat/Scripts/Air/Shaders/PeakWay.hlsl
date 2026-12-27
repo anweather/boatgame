@@ -3,7 +3,7 @@
 #ifndef BOAT_PEAK_WAY
 #define BOAT_PEAK_WAY
 
-static const float PeakWayTexels = 256.0;
+static const float PeakWayTexels = 768.0;
 
 float2 PeakWayFolded(float2 p)
 {

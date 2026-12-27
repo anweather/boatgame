@@ -16,7 +16,7 @@ float _PeakDensity;
 
 float4 PeakLights(float3 d)
 {
-    const float apart = 0.75 / PeakWayTexels;
+    const float apart = 0.5 / PeakWayTexels;
     float2 uv = PeakWayTo(d);
     return 0.25 * (SAMPLE_TEXTURE2D_LOD(_PeakLights, sampler_LinearClamp, uv + float2(-apart, -apart), 0.0)
         + SAMPLE_TEXTURE2D_LOD(_PeakLights, sampler_LinearClamp, uv + float2(apart, -apart), 0.0)

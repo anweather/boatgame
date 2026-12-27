@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 // The light of the nearest peak's cloud by direction from the eye, drawn anew each frame into a small picture (PeakCap.shader's second pass) and handed to all that stands in the cloud (PeakCloudShown), which so has the cloud's own colour.
 public sealed class PeakLights
 {
-    public const int Texels = 256;
+    public const int Texels = 768;
     public const string PassName = "By direction";
 
     static readonly int EyeId = Shader.PropertyToID("_PeakEye");
