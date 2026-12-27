@@ -454,6 +454,10 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   reads both wrists. Holding, rowing, climbing and steering were already a hand to each trigger; the bumpers do nothing there. The bumpers
   still trim the sail at the helm (`Helm`), where the hands are full.
 
+- **Another rower's hands on the oars (`BodyPose.Behind`, `SlidToReach`; `RobotBody.SlideToTheOars`; `PlayerBodyTests`):** where a rower sits is measured off
+  their own body, 0.26 m behind the eyes; every other machine drew that body 0.1 m behind them, so its shoulders were 0.16 m too far forward for that seat. With
+  the smaller swing (`Grips.Sway`) the arm then fell short at the end of each pull, up to 0.14 m off the grip. At the oars another's body now sits as far back as their own, and its hips
+  slide at most 0.12 m, the feet staying, where the sea has moved the grip out of reach. One's own body does neither: it moves the raft's weight, and the scripted run's number.
 - **One's own hands in one's own picture (453, `OwnHands`, plain; `RobotBodyGestures`; `OwnHandsTests`):** the body stands 0.26 m behind the eyes, so an
   arm held out from it ended under the picture. In first person alone the shoulder is brought forward (at most about 0.6 m, out of the picture): the pointing arm lies along the
   look beside and under the middle, a raised hand at the side, one held out aside at the edge; `FreeHands.Hand` is still what others see. For all eyes the pointing

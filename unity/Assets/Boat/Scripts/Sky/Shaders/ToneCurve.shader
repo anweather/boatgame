@@ -1,4 +1,4 @@
-// The tone curve of our own (#1113, ToneCurve): after the glow, the brightest channel held under white by a soft shoulder from ToneCurve.Knee with the colour scaled with it, so a hue is kept and nothing clips; past white the colour eases toward a cream white of the same height (ToneCurve.WhiteSpread), so a fire's core rolls white and its rim stays orange. The low sun's deepened darks (SunsetBlue) fall on the sky and the sea, not on what stands over the water near by (OnTheLand, by the scene's depth): the land has its own shade.
+// The tone curve of our own (#1113, ToneCurve): after the glow, the brightest channel held under white by a soft shoulder from ToneCurve.Knee with the colour scaled with it, so a hue is kept and nothing clips; past white the colour eases toward a cream white of the same height (ToneCurve.WhiteSpread), so a fire's core rolls white and its rim stays orange. The low sun's deepened darks (SunsetBlue) fall on the sky and the sea, not on what stands over the water near by (OnTheLand, by the scene's depth): the land has its own shade. Land behind the cloud on its own peak counts as the sky behind that cloud, by as much as the cloud hides it (CapBefore, asked only while the sun is low and only where land stands in the cloud's box).
 Shader "Hidden/Boat/Tone Curve"
 {
     SubShader
@@ -16,6 +16,10 @@ Shader "Hidden/Boat/Tone Curve"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
+
+            TEXTURE3D(_CloudShape); SAMPLER(sampler_CloudShape);
+            float _CloudDensity;
+            #include "PeakCapForm.hlsl"
 
             float _ToneKnee;
             float _ToneWhiteSpread;
@@ -50,8 +54,10 @@ Shader "Hidden/Boat/Tone Curve"
                 depth = lerp(UNITY_NEAR_CLIP_VALUE, 1.0, depth);
 #endif
                 float3 from = ComputeWorldSpacePosition(uv, depth, UNITY_MATRIX_I_VP) - _WorldSpaceCameraPos;
-                float up = _WorldSpaceCameraPos.y + from.y + WorldDrop(length(from.xz)) - _LandOver;
-                return smoothstep(-WaterLine, WaterLine, up) * (1.0 - smoothstep(LandTill, LandGone, length(from)));
+                float3 unbent = float3(from.x, from.y + WorldDrop(length(from.xz)), from.z);
+                float land = smoothstep(-WaterLine, WaterLine, _WorldSpaceCameraPos.y + unbent.y - _LandOver) * (1.0 - smoothstep(LandTill, LandGone, length(from)));
+                [branch] if (land > 0.0 && _PeakCapAt.w > 0.0) land *= 1.0 - CapBefore(unbent);
+                return land;
             }
 
             half4 Frag(Varyings input) : SV_Target

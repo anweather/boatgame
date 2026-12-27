@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The cloud on home's peak handed to what stands in it (PeakCloud.hlsl, D20): the one writer of where it lies, of the noise it is made of and of the light on it. The sky fills it; land, trees, falling water and the far islands read it.
+// The nearest peak's cloud handed to what stands in it (PeakCloud.hlsl, D20) and to the tone curve (PeakCapForm.hlsl): the one writer of where it lies, of the noise it is made of and of the light on it. The sky fills it; land, trees, falling water and the far islands read it.
 public static class PeakCloudShown
 {
     public static readonly int CapId = Shader.PropertyToID("_PeakCap"), AtId = Shader.PropertyToID("_PeakCapAt"), WayId = Shader.PropertyToID("_PeakCapWay"), ReachId = Shader.PropertyToID("_PeakCapReach");
@@ -14,7 +14,7 @@ public static class PeakCloudShown
         Shader.SetGlobalVector(ReachId, reach);
     }
 
-    public static void None() => Shader.SetGlobalVector(CapId, Vector4.zero);
+    public static void None() => Lies(Vector4.zero, Vector4.zero, Vector4.zero, Vector4.zero);
 
     public static void Stuff(Texture noise) => Shader.SetGlobalTexture(StuffId, noise);
 

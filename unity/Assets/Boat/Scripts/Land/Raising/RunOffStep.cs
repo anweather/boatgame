@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// An island that runs with water after rain (#1748, -after-the-rain) in Unity: every high island within SeenWithin has its gullies found once and what runs in them worked out from the world's clock and the weather's past, both off the main thread; one mesh an island, made the first time it runs, is drawn before the island itself or its far shape alike, and not at all while it is dry. The nearest mouths' brown fans are handed to the sea (SeaRunOff) and the loud streams to the ear (RunOffHeard). Its look is a file (Resources/Run off), so a build has its shader.
+// An island that runs with water after rain (#1748, -after-the-rain) in Unity: every high island within SeenWithin has its gullies found once and what runs in them worked out from the world's clock and the weather's past, both off the main thread; one mesh an island, made the first time it runs, is drawn before the island itself or its far shape alike, and not at all while it is dry. The nearest mouths' brown fans are handed to the sea (SeaRunOff), but only those the eye has in its picture and is near enough to tell, for the sea's pixels cost more while there is one, and the loud streams to the ear (RunOffHeard). Its look is a file (Resources/Run off), so a build has its shader.
 public sealed class RunOffStep : RaisingStep
 {
     sealed class Running
@@ -22,7 +22,7 @@ public sealed class RunOffStep : RaisingStep
         public float nextWork;
     }
 
-    public const float SeenWithin = 9000f, LooksEvery = 3f, WorksEvery = 1f, LeastPeak = 40f, FanWithin = 5000f;
+    public const float SeenWithin = 9000f, LooksEvery = 3f, WorksEvery = 1f, LeastPeak = 40f, FanHigh = 40f;
     const string Look = "Run off";
 
     static readonly int RowsId = Shader.PropertyToID("_RunOff"), WindId = Shader.PropertyToID("_RunOffWind"), SpanId = Shader.PropertyToID("_RunOffSpan");
@@ -70,6 +70,7 @@ public sealed class RunOffStep : RaisingStep
             Works(r, sky);
             if (r.runs) Drawn(r, eye, from);
         }
+        GeometryUtility.CalculateFrustumPlanes(eye, seen);
         Fans(new Vector2(from.x, from.z), sky);
     }
 
@@ -184,6 +185,8 @@ public sealed class RunOffStep : RaisingStep
         Graphics.DrawMesh(r.mesh, Matrix4x4.Translate(middle), look, 0, eye, 0, r.block, false, false);
     }
 
+    bool InPicture(Vector2 mouth, float reach) => GeometryUtility.TestPlanesAABB(seen, new Bounds(new Vector3(mouth.x, 0f, mouth.y), new Vector3(4f * reach, 2f * FanHigh, 4f * reach)));
+
     void Fans(Vector2 at, ISky sky)
     {
         mouths.Clear();
@@ -195,7 +198,8 @@ public sealed class RunOffStep : RaisingStep
                 if (r.fans[k].strength <= 0f) continue;
                 var mouth = r.plan.centre + r.ground.streams[k].mouth;
                 float off = (mouth - at).magnitude - r.fans[k].reach;
-                if (off < FanWithin) mouths.Add((off, mouth, r.ground.streams[k].seaward, r.fans[k]));
+                float plain = RunOff.FanSeen(off);
+                if (plain > 0f && InPicture(mouth, r.fans[k].reach)) mouths.Add((off, mouth, r.ground.streams[k].seaward, new Fan(r.fans[k].reach, r.fans[k].strength * plain, r.fans[k].drifted)));
             }
         }
         if (mouths.Count == 0)

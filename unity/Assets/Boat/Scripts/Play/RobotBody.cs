@@ -35,7 +35,8 @@ public partial class RobotBody : MonoBehaviour
     readonly Transform[] upperArm = new Transform[2], lowerArm = new Transform[2], hand = new Transform[2];
     readonly Transform[] middle = new Transform[2], index = new Transform[2], little = new Transform[2];
     readonly Transform[] upperLeg = new Transform[2], lowerLeg = new Transform[2], foot = new Transform[2];
-    float pace, stride, back;
+    float pace, stride, back, rows;
+    bool mine, holdsAnOar;
 
     public static RobotBody Make(string name, bool own, int which = 0)
     {
@@ -127,7 +128,8 @@ public partial class RobotBody : MonoBehaviour
         }
         if (own && head != null) head.localScale = Vector3.one * 0.001f;
         if (own) ownHead = head;
-        back = own ? 0.26f : 0.1f;
+        mine = own;
+        back = BodyPose.Behind(own, 0f);
         foreach (var r in GetComponentsInChildren<Renderer>())
         {
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
@@ -293,6 +295,9 @@ public partial class RobotBody : MonoBehaviour
         run.SetSpeed(shows);
         walk.SetSpeed(BodyPose.WalkSpeed(pace, shows));
 
+        rows = BodyPose.ToTheOars(rows, holdsAnOar, dt);
+        holdsAnOar = false;
+        back = BodyPose.Behind(mine, rows);
         var facing = Quaternion.Euler(0f, yaw, 0f);
         transform.SetPositionAndRotation(BodyPose.Stood(eyes, swimming ? Tall : EyeHeight, swimming, crouch, facing, Behind(r)), facing);
         if (Rest.Seated(resting)) KeepOnDeck();
@@ -418,6 +423,7 @@ public partial class RobotBody : MonoBehaviour
             if (AsPerson) GetDown();
         }
         KeepShoulders();
+        if (!mine && rows > 0f) SlideToTheOars();
         for (int i = 0; i < 2; i++)
         {
             var to = Eased(i) ?? OnTheKnee(i) ?? (resting == Rest.Pose.Sitting && lowerLeg[i] != null ? lowerLeg[i].position + Vector3.up * 0.1f + transform.right * (i == 0 ? -0.04f : 0.04f) : (Vector3?)null);
@@ -432,7 +438,29 @@ public partial class RobotBody : MonoBehaviour
                 Reach(upperArm[i], lowerArm[i], hand[i], to.Value, transform.right * side + transform.up * 0.3f - transform.forward * 0.3f);
         }
         if (AsPerson) CloseFingers();
+        if (!mine && rows > 0f) LayAtTheOars();
+        else LayPerson();
+    }
+
+    readonly Vector3[] laidOn = new Vector3[2];
+
+    void LayAtTheOars()
+    {
+        Vector3 left = UpperArmAt(0), right = UpperArmAt(1);
         LayPerson();
+        var back = Quaternion.Inverse(posedFacing);
+        for (int i = 0; i < 2; i++) laidOn[i] = back * (UpperArmAt(i) - (i == 0 ? left : right) + GripAt(i) - HandAt(i));
+    }
+
+    void SlideToTheOars()
+    {
+        if (upperArm[0] == null || upperArm[1] == null || foot[0] == null || foot[1] == null) return;
+        var slid = BodyPose.SlidToReach(upperArm[0].position + posedFacing * laidOn[0], hands[0], ArmLength(0) * ReachUsed, upperArm[1].position + posedFacing * laidOn[1], hands[1], ArmLength(1) * ReachUsed) * rows;
+        if (slid.sqrMagnitude < 1e-8f) return;
+        var stood = stoodAt;
+        for (int i = 0; i < 2; i++) stood[i] = foot[i].position;
+        hips.position += slid;
+        for (int i = 0; i < 2; i++) Reach(upperLeg[i], lowerLeg[i], foot[i], stood[i], lowerLeg[i].position - upperLeg[i].position);
     }
 
     void Swim()

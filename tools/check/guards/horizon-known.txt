@@ -14,7 +14,7 @@ under-30m flat one flat colour, no water to be seen (T60)
 under-0.5m flat a swimmer under the surface: water with no seabed or fish to give it texture; the underwater look is F19, not the horizon
 under-0.5m haze @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has
 under-30m block noisy a swimmer at 25 m: near black, no seabed (F19); on the Mac 1.64, then 0.13 (gate 19), 1.77 (gate 20) and 3.59 (gate 22) against 0.2, too far apart for a limit of its own (the curator, 2026-12-25)
-hz-0618-fair black @mac 0.0054 of the sea is black against 0.002 (0.0014 in gates 19 and 20): the hollows between the glints under a sun that glows since bugfix/a-sun-that-glows; the cause is by eye, one picture with the glow off is to show it, and if the hollows stay dark this line goes and an issue is opened (the curator, 2026-12-26)
+hz-0618-fair black @mac 0.0050 of the sea is black against 0.002 (0.0014 in gates 19 and 20), in the game of before alone: the sun that glows makes the larger part, 0.0024 with its halo off, the rest is not named (#1768; the curator, 2026-12-26)
 hz-0618-storm haze @pc a low sun under a storm: the rain's grey under the line before the foam begins, 1.2 degrees (develop on the Mac 1.17, B389); passes on the Mac since the new sky and sea (D65)
 flat-500m-noon haze the flat world from 500 m: the haze's pale band at the line stands a degree over the sea (develop on the Mac 1.00, B389)
 flat-500m-sunset haze @pc noisy passes on the Mac since the sea from aloft (#1712; the curator, 2026-12-24); the PC has not looked yet, so either way there until it has

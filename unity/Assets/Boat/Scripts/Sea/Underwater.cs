@@ -221,18 +221,24 @@ public class Underwater : MonoBehaviour, IEyeInWater
         var water = UnderwaterClear.Round(off =>
         {
             var at = eye + new Vector3(off.x, 0f, off.y);
-            return sea.HeightAt(at) - (sea.InScene != null ? sea.InScene.UndrawnHeight(at) * OpenShare(sea.InScene, at) : 0f);
+            return sea.HeightAt(at) + (sea.InScene != null ? DrawnMore(sea.InScene, at) : 0f);
         }, eye.y);
         var turned = cam.transform;
         return (water, UnderwaterClear.Seen(water, turned.forward, turned.right, turned.up, Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), cam.aspect));
     }
 
-    static float OpenShare(Sea sea, Vector3 at)
+    static float DrawnMore(Sea sea, Vector3 at)
     {
         var islands = SeaFaces.Islands;
         var bed = islands.Here ? islands.BedAt(new Vector2(at.x, at.z)) : default;
         var surf = sea.Waves.SurfNow(sea.level);
-        return bed.present && surf.on ? Surf.OpenSeaHere(bed, new Unity.Mathematics.float2(at.x, at.z), surf.level, Surf.Height0(surf.hs, sea.Rough(at)), surf.toward) : 1f;
+        var world = new Unity.Mathematics.float2(at.x, at.z);
+        float undrawn = sea.UndrawnHeight(at);
+        if (!bed.present || !surf.on) return -undrawn;
+        float open = Surf.Height0(surf.hs, sea.Rough(at)), more = -undrawn * Surf.OpenSeaHere(bed, world, surf.level, open, surf.toward);
+        if (!WashTongues.On(bed, world, surf)) return more;
+        float stands = sea.HeightAt(at) - sea.level - SeaHeightSources.HeightAt(at, GameClock.World);
+        return more + WashTongues.More(bed, world, Surf.Height0Here(bed, world, open, surf.toward), surf, stands);
     }
 
     void Clear(Camera cam)

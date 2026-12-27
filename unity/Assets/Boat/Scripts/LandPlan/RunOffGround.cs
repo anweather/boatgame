@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where the rain comes down an island (#1748), found once from its ground: the thin falls of its cliffs' gullies, each with the ground that drains to its foot, and its streams from their heads to their mouths. Made by whoever knows the island's ground (IRunOffSource, the source of the islands), read by the rule (RunOff) and by the shapes drawn of it (RunOffShape).
+// Where the rain comes down an island (#1748), found once from its ground: the thin falls of its cliffs' gullies, each with the ground that drains to its foot, and its streams from their heads to their mouths, a stream with no bed of its own seen only where it crosses the sand (seenFrom). Made by whoever knows the island's ground (IRunOffSource, the source of the islands), read by the rule (RunOff) and by the shapes drawn of it (RunOffShape).
 public sealed class GullyFall
 {
     public readonly List<Vector3> at = new();
@@ -18,6 +18,10 @@ public sealed class GullyStream
     public Catchment drains;
     public Vector2 mouth, seaward;
     public float slope;
+    public int seenFrom;
+    public bool bedless;
+
+    public bool Seen => seenFrom < at.Count - 1;
 }
 
 public sealed class RunOffGround

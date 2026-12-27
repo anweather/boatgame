@@ -22,7 +22,7 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   a relative include); `Shaders/ValleyCells.hlsl` (I26b: the valley isle's cells as `Land.shader` and `Grass.shader` draw
   them, from what `GroundCells` sets; nothing where they are 0 or none are set); `Shaders/LampHeld.hlsl` (459, `LampHeld`: a fire's or a lamp's light close by rises
   only slowly past a strength, so nothing beside one is burnt to white; every shader that adds a lamp asks it); `Shaders/FireLight.hlsl` (X32, `FireLights`: up
-  to `Slots` (8) fires' light on the ground, its grass and the smoke); `Shaders/GroundShade.hlsl` (X46, `GroundShade`: the
+  to `Slots` (8) fires' light on the ground, its grass and the smoke); the ground reads no light of Unity's, so whoever hangs a lamp names it once, `GroundLampsLit.Hang(light)`, and the nearest have the slots no fire near needs, as strong as the paving beside is lit (`GroundLamps`); `Shaders/GroundShade.hlsl` (X46, `GroundShade`: the
   screen's ambient occlusion on the ground's and the grass's sky light); `Shaders/EffectClock.hlsl` (X49: the effects' clock,
   wrapped before it becomes a float); `Shaders/SkyOpen.hlsl` (#1536: how open the ground is to the sky). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `CostTests`, `WarmthTests`, `IceMeltTests`, `FireHeatTests`, `HomePlaceTests`, `SharedRolesTests` (who a machine plays as, #1385), the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run` (a world change picks most projects), the lint, `node

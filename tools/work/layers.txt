@@ -306,6 +306,7 @@ Scripts/Land/Shaders/PatchCells.compute       middle
 Scripts/Sky/Shaders/Bolt.shader              sky
 Scripts/Sky/Shaders/CloudPass.shader         sky
 Scripts/Sky/Shaders/PeakCap.shader           far
+Scripts/Sky/Shaders/PeakCapForm.hlsl         far
 Scripts/Air/Shaders/CloudShadow.hlsl         sky
 Scripts/Air/Shaders/GreatShadow.hlsl             near middle
 Scripts/Far/Shaders/FarCap.shader            far

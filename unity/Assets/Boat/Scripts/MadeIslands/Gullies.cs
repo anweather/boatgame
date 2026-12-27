@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The gullies of an island's own ground (#1748): water is led down by the priority flood (Flood); where LeastDrains or more has drained together and the way down is steeper than Steep over LeastDrop metres a thin fall hangs after rain, one joining another where their gullies meet, the MostFalls that show the most kept; and where MouthDrains or more comes to the sea a stream ends. How late each patch's water is comes from the length and steepness of its way down.
+// The gullies of an island's own ground (#1748): water is led down by the priority flood (Flood); where LeastDrains or more has drained together and the way down is steeper than Steep over LeastDrop metres a thin fall hangs after rain, one joining another where their gullies meet, the MostFalls that show the most kept; and where MouthDrains or more comes to the sea a stream ends. A river's stream is seen in its whole bed; one with no bed is seen on the beach alone (OnTheSand), a shallow rill that wanders from the edge of the wood to the water, and not at all where it comes to the sea over grass or rock. How late each patch's water is comes from the length and steepness of its way down.
 public static class Gullies
 {
     public const float LeastDrains = 500f, MouthDrains = 40000f, Steep = 0.8f, RimUnder = 0.45f, LeastDrop = 12f, Channel = 0.9f, Fastest = 3f, PointEvery = 7f, DropEvery = 14f;
+    public const float SandFrom = 0.5f, LeastSand = 4f, MostSand = 70f, RillEvery = 1.5f, RillWanders = 1.5f, RillFrom = 0.6f, RillTo = 1.5f, RillUnder = 0.4f, MostPast = 15f;
     public const int Gap = 2, MostParts = 6, MostLate = 60;
 
-    public static RunOffGround Of(float reach, System.Func<Vector2, float> height, IReadOnlyList<GorgePlan> rivers = null)
+    public static RunOffGround Of(float reach, System.Func<Vector2, float> height, IReadOnlyList<GorgePlan> rivers = null, System.Func<Vector2, float> sand = null)
     {
         var flood = new Flood(reach, height);
         int n = flood.ground.Length;
@@ -24,6 +25,8 @@ public static class Gullies
         foreach (float h in flood.ground) ground.highest = Mathf.Max(ground.highest, h);
         Falls(ground, flood, height, takes, feeds, next);
         Streams(ground, flood, height, takes, feeds, next, rivers);
+        foreach (var s in ground.streams)
+            if (s.bedless) OnTheSand(s, height, sand ?? (p => LandLook.SandAt(p, height(p), 1f)));
         return ground;
     }
 
@@ -183,12 +186,57 @@ public static class Gullies
             }
             return;
         }
+        s.bedless = true;
         var way = new List<Vector2> { s.mouth };
         for (int c = mouth; c >= 0 && f.drains[c] >= MouthDrains * 0.35f; c = Fullest(f, feeds[c], next)) way.Add(f.At(c));
         way.Reverse();
         Laid(s.at, way, height);
         for (int k = 0; k < s.at.Count; k++) s.half.Add(IslandValleys.StreamLeastHalf * 0.6f);
     }
+
+    static void OnTheSand(GullyStream s, System.Func<Vector2, float> height, System.Func<Vector2, float> sand)
+    {
+        var way = s.at.ConvertAll(p => new Vector2(p.x, p.z));
+        var back = new List<Vector2>();
+        for (float on = RillEvery; on <= MostPast && height(s.mouth + s.seaward * (on - RillEvery)) > -RillUnder; on += RillEvery) back.Insert(0, s.mouth + s.seaward * on);
+        float into = 0f;
+        int from = way.Count - 1, dry = 0;
+        for (; from > 0 && dry * RillEvery < MostSand; from--)
+        {
+            float part = (way[from - 1] - way[from]).magnitude;
+            bool ended = false;
+            for (; into <= part && !ended; into += RillEvery)
+            {
+                var p = Vector2.Lerp(way[from], way[from - 1], into / Mathf.Max(part, 0.01f));
+                ended = height(p) > LandLook.NeverGreenUnder && sand(p) < SandFrom;
+                if (ended || height(p) <= -RillUnder) continue;
+                back.Add(p);
+                if (height(p) > LandLook.NeverGreenUnder) dry++;
+            }
+            if (ended) break;
+            into -= part;
+        }
+        if (dry * RillEvery < LeastSand)
+        {
+            s.seenFrom = s.at.Count;
+            return;
+        }
+        back.Reverse();
+        int kept = Mathf.Max(from, 0);
+        s.at.RemoveRange(kept, s.at.Count - kept);
+        s.half.RemoveRange(kept, s.half.Count - kept);
+        s.seenFrom = kept;
+        for (int k = 0; k < back.Count; k++)
+        {
+            Vector2 ahead = back[Mathf.Min(k + 2, back.Count - 1)] - back[Mathf.Max(k - 2, 0)];
+            float along = k * RillEvery, share = k / (back.Count - 1f);
+            var p = back[k] + new Vector2(-ahead.y, ahead.x).normalized * (RillWanders * Mathf.Min(1f, along / 6f) * Wandering(back[0], along));
+            s.at.Add(new Vector3(p.x, height(p), p.y));
+            s.half.Add(Mathf.Lerp(RillFrom, RillTo, share));
+        }
+    }
+
+    static float Wandering(Vector2 of, float along) => Mathf.Sin(along / 3.7f + 0.13f * of.x) * 0.6f + Mathf.Sin(along / 1.9f + 0.17f * of.y) * 0.4f;
 
     static int Fullest(Flood f, int first, int[] next)
     {

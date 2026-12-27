@@ -1598,6 +1598,7 @@ World/Frights.cs
 World/GameDay.cs
 World/GrassByStones.cs
 World/GreatBacks.cs
+World/GroundLamps.cs
 World/HandedOver.cs
 World/HeardFrom.cs
 World/HeardHere.cs

@@ -95,6 +95,7 @@ public class CityLamps : MonoBehaviour
             light.intensity = PostLightBright;
             light.shadows = LightShadows.None;
             light.enabled = false;
+            GroundLampsLit.Hang(light);
             postLights[i] = light;
         }
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY lamp posts: {0} lit at night ({1} flame triangles, {2} far points with the inns' lamps and fires), {3} real lights at most", posts.Count, skin.Triangles, at.Count / 4, PostLights));
@@ -194,6 +195,7 @@ public class CityLamps : MonoBehaviour
             r.sharedMaterial = glow;
             r.shadowCastingMode = ShadowCastingMode.Off;
             flame.SetActive(false);
+            GroundLampsLit.Hang(light);
             lamps.Add((light, flame, fire ? FireBright : table ? TableBright : LampBright));
         }
         Debug.Log("CITY inn lights: " + lamps.Count);

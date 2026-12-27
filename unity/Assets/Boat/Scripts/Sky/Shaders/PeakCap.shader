@@ -26,19 +26,14 @@ Shader "Boat/Peak Cap"
             #pragma multi_compile _ SKY_FLUFF SKY_HEAPS SKY_ALL SKY_MIXED
             #include "SkyCommon.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Random.hlsl"
-            #define PEAK_STUFF _CloudShape
-            #define PEAK_SAMPLER sampler_CloudShape
-            #include "../../Air/Shaders/PeakShape.hlsl"
+            #include "PeakCapForm.hlsl"
 
-            static const float CapScale = 7.0, CapNear = 4.0, CapDense = 0.95, CapTailThin = 0.9, CapEnds = 0.02;
-            static const float CapFine = 18.0, CapFineFar = 0.0015, CapStride = 3.0, CapSunFirst = 18.0, CapSunGrows = 2.4, CapLightLeast = 0.03, CapMeetsGround = 18.0;
+            static const float CapNear = 4.0, CapEnds = 0.02;
+            static const float CapFine = 18.0, CapFineFar = 0.0015, CapStride = 3.0, CapSunFirst = 18.0, CapSunGrows = 2.4, CapLightLeast = 0.03;
             static const float CapSkyKept = 0.85, CapDeepens = 0.8, CapSeeps = 0.4, CapFootShade = 0.62,  CapPulled = 0.998;
             static const float3 CapGrey = float3(0.84, 0.98, 1.2);
             static const float CapGreyFoot = 0.52, CapGreyCrown = 0.95;
             static const int CapSteps = 64, CapSunSteps = 3;
-
-            TEXTURE2D(_PeakCapGround); SAMPLER(sampler_PeakCapGround);
-            float4 _PeakCapGroundAt;
 
             struct Varyings
             {
@@ -60,19 +55,6 @@ Shader "Boat/Peak Cap"
                 o.positionCS = TransformWorldToHClip(EarthBent(o.trueWS));
                 o.cast = CapUnderCast();
                 return o;
-            }
-
-            float CapStuff(float tail)
-            {
-                return CapDense * _CloudDensity * (1.0 - CapTailThin * tail);
-            }
-
-            float CapGround(float3 q, float3 aside, float3 along)
-            {
-                if (_PeakCapGroundAt.z <= 0.0) return 1.0;
-                float2 xz = _PeakCapAt.xz + aside.xz * q.x + along.xz * q.z;
-                float ground = SAMPLE_TEXTURE2D_LOD(_PeakCapGround, sampler_PeakCapGround, (xz - _PeakCapGroundAt.xy) / (2.0 * _PeakCapGroundAt.z) + 0.5, 0).r;
-                return saturate((q.y + _PeakCapAt.y - ground) / CapMeetsGround);
             }
 
             float CapToSun(float3 q, float3 toSun)
@@ -125,15 +107,12 @@ Shader "Boat/Peak Cap"
                 depth = i.positionCS.z;
                 Silver = _MoonSilver;
                 float3 d = normalize(i.trueWS - _WorldSpaceCameraPos), sun = normalize(_SunDirection);
-                float3 along = float3(_PeakCapWay.x, 0.0, _PeakCapWay.y), aside = float3(along.z, 0.0, -along.x), from = _WorldSpaceCameraPos - _PeakCapAt.xyz;
-                float3 o = float3(dot(from, aside), from.y, dot(from, along)), l = float3(dot(d, aside), d.y, dot(d, along));
-                float3 lightFrom = _Afterglow.x > 0.0 ? GlowWay(sun, false) : sun, toSun = float3(dot(lightFrom, aside), lightFrom.y, dot(lightFrom, along));
-                float3 inverse = 1.0 / (abs(l) < 1e-5 ? 1e-5 : l), a = (float3(-_PeakCapReach.x, -_PeakCapReach.y, -_PeakCapReach.z) - o) * inverse,
-                    b = (float3(_PeakCapReach.x, _PeakCapReach.w, _PeakCapAt.w) - o) * inverse;
-                float3 near = min(a, b), far = max(a, b);
-                float start = max(max(near.x, max(near.y, near.z)), 0.0);
-                float end = min(far.x, min(far.y, far.z)), begins = end;
+                float3 along, aside, o, l;
+                float start, end;
+                CapAlong(d, along, aside, o, l, start, end);
+                float begins = end;
                 if (end <= start) return 0.0;
+                float3 lightFrom = _Afterglow.x > 0.0 ? GlowWay(sun, false) : sun, toSun = float3(dot(lightFrom, aside), lightFrom.y, dot(lightFrom, along));
                 float fine = max(CapFine + start * CapFineFar, (end - start) / (CapSteps * 1.8)), t = start + fine * InterleavedGradientNoise(i.positionCS.xy, 0), transmit = 1.0, mu = dot(d, sun);
                 float3 light = 0.0, last = 0.0;
                 bool lit = false;
@@ -178,7 +157,7 @@ Shader "Boat/Peak Cap"
                 float4 front = TransformWorldToHClip(_WorldSpaceCameraPos + (EarthBent(_WorldSpaceCameraPos + d * begins) - _WorldSpaceCameraPos) * CapPulled);
                 depth = front.z / front.w;
                 float shown = saturate((1.0 - transmit) / (1.0 - CapEnds)), dist = length(i.trueWS - _WorldSpaceCameraPos);
-                float kept = (0.4 + 0.6 * AirSeen(dist)) * (_PeakCap.z > 0.0 ? smoothstep(_PeakCap.z * 0.5, _PeakCap.z * 2.0, distance(_PeakCapAt.xyz, _WorldSpaceCameraPos)) : 1.0);
+                float kept = CapKept(dist);
                 float through = HighSunThrough(saturate((transmit - CapEnds) / (1.0 - CapEnds)), lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45)) * HighSunBeside(mu, sun);
                 light += dot(SunAt(_PeakCapAt.y + _PeakCapAt.w, sun), Luminance709) * _CloudLight * through * (1.0 - i.cast);
                 float3 seen = AiredToward(light / max(1.0 - transmit, 1e-4), i.trueWS);
