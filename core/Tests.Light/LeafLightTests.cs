@@ -114,7 +114,7 @@ public class LeafLightTests
     [TestCase("SEA_MET", "Sea/Shaders/Sea.shader")]
     public void WhatIsOffIsNotCompiledIn(string words, params string[] shaders)
     {
-        foreach (string word in words.Split(' ')) Assert.That(Script("World/LooksCompiled.cs"), Does.Contain($"\"{word}\""));
+        foreach (string word in words.Split(' ')) Assert.That(Script("Sky/LooksCompiled.cs"), Does.Contain($"\"{word}\""));
         foreach (string shader in shaders) Assert.That(Script(shader), Does.Match($@"#pragma multi_compile\w* _ {words}\r?\n"), shader);
     }
 

@@ -5,14 +5,10 @@
 # is still to go there. A new row or a
 # higher limit is the curator's. Where a thing goes instead: docs/work/reviews/base-2026-12-27.md.
 
-base world World/ lines 4203 users 3
+base world World/ lines 3866 users 3
 world AboardKept.cs waits:faces the text of the people carried over the sea, for the save and friends
-world AfloatHeard.cs waits:crossing when an empty canoe and a floating cask knock and roll
-world AfterTheRain.cs waits:land the switch for an island running with water after rain
-world AirLooks.cs waits:sea whether the air has its two looks, the drifting fog and the clear water
 world AllLooks.cs the looks' list beside the command line: the strength each is drawn at
 world AllNew.cs the new parts' list beside the command line
-world AllNewSaid.cs waits:menu the log's line on which parts and looks are on
 world AsksKept.cs waits:faces the text of the asks and coins, for the save
 world BoatPace.cs a number seven modules reckon with: each kind of boat's fair-weather pace
 world ClimbLine.cs waits:faces a ladder as a body climbs it: the word LaddersLaid and TownWalk speak in
@@ -25,7 +21,6 @@ world EffectClockShown.cs that clock's one writer to the shaders
 world EveningDoorPlace.cs a place fixed in every world, which the sky and the land both keep clear of
 world Every.cs every live thing of a kind, without a search of the scene
 world FacesNear.cs waits:faces where people's faces are near this eye
-world FirstDayWaits.cs waits:sky the first day's sun waiting for the crew
 world FrameShare.cs the one budget a frame that all who bring things in share
 world Frights.cs waits:faces what sends an island's birds up, told to them
 world GameClock.cs the one clock
@@ -37,22 +32,17 @@ world HeardFrom.cs waits:faces where a sound with a worked-out loudness is heard
 world HeardHere.cs waits:faces small things' sounds asked for by name
 world HostRules.cs waits:faces what the host decides for all
 world Hums.cs waits:faces a person's murmur, handed to the sound
-world HurryStretch.cs waits:sea how long foam and wind lines last in a hurry
 world IslandsSent.cs waits:faces the host's islands packed for a friend
 world KeepSoon.cs waits:faces asking the keeper of the game to save soon
 world KeptDoors.cs waits:faces city doors swung while no city is laid here
-world LadderPace.cs waits:player how fast one climbs
-world LadderWalk.cs waits:player how a body takes and leaves a ladder
 world LaddersLaid.cs waits:faces the ladders standing near, told by who draws them
 world LaneFaces.cs waits:faces the nearest great city, asked by the plan
 world Living.cs waits:faces a place's people and things as an ear needs them
-world LooksCompiled.cs waits:sky which looks the shaders have compiled in
 world LowWork.cs work that may wait, on its own threads
 world MenuRows.cs waits:faces a module's rows on the Debug page
 world NewHomeKept.cs waits:faces the text of the new home's deeds
 world NewSounds.cs the switches of the newer sounds, read by six modules
 world Overhead.cs waits:faces what hangs low where the player walks
-world PeakCloudShown.cs waits:air the nearest peak's cloud handed to the shaders
 world Peers.cs waits:faces the session, and the menu's ways to host and join
 world PictureDrawn.cs waits:faces the share of the screen the picture is drawn at
 world PicturePace.cs a setting's values
@@ -75,10 +65,8 @@ world StartPlace.cs waits:faces where a game that opens away from home opens
 world SungHere.cs waits:faces a sung line handed to the sound
 world TownHeard.cs waits:faces a town's own sounds, handed over
 world TownWalk.cs waits:faces where one walks as in a town
-world UnderfootLook.cs waits:land the switch for the ground near the eye
 world Uneven.cs the hash as moments that come unevenly
 world ViewSeats.cs waits:faces the seats at the views
-world VoiceRoom.cs waits:sound which voice plays the next short sound
 world Walkers.cs waits:faces whose feet may be heard
 world WaterFaces.cs waits:faces the water a hull floats in
 world WhaleHeard.cs waits:faces a whale's sounds by name

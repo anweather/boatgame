@@ -409,3 +409,15 @@ Scripts/BoatPlan/PlayerHarm.cs   shared
 Scripts/LandPlan/SeatStone.cs    shared
 Scripts/People/SolidFolk.cs      shared
 Scripts/BoatPlan/Throwing.cs     shared
+Scripts/Crossing/AfloatHeard.cs  shared
+Scripts/Land/AfterTheRain.cs     shared
+Scripts/Sea/AirLooks.cs          shared
+Scripts/Menu/AllNewSaid.cs       shared
+Scripts/Sky/FirstDayWaits.cs     shared
+Scripts/Sea/HurryStretch.cs      shared
+Scripts/Play/LadderPace.cs       shared
+Scripts/Play/LadderWalk.cs       shared
+Scripts/Sky/LooksCompiled.cs     shared
+Scripts/Air/PeakCloudShown.cs    shared
+Scripts/Land/UnderfootLook.cs    shared
+Scripts/Sea/Shaders/NearCorner.hlsl shared

@@ -22,7 +22,7 @@ Shader "Boat/Cliff Rock"
         #include "../../Air/Shaders/CloudShadow.hlsl"
         #include "../../Air/Shaders/GreatShadow.hlsl"
         #include "../../Light/Shaders/LowSun.hlsl"
-        #include "../../World/Shaders/NearCorner.hlsl"
+        #include "../../Sea/Shaders/NearCorner.hlsl"
         #include "../../Sea/Shaders/Underwater.hlsl"
         #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"

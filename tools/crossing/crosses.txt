@@ -219,6 +219,7 @@ Climate/PrevailingWind.cs
 Climate/SlowSun.cs
 Climate/Warmth.cs
 Climate/WindBands.cs
+Crossing/AfloatHeard.cs
 Crossing/HalfWayShapes.cs
 Crossing/SeaBirds.cs
 Crossing/SealsAt.cs
@@ -896,6 +897,7 @@ Kit/Tones.cs
 Kit/WetGround.cs
 Kit/WreckPaint.cs
 Kit/WreckParts.cs
+Land/AfterTheRain.cs
 Land/BeachFire.cs
 Land/BuildingPatches.cs
 Land/CanoeBuild.cs
@@ -953,6 +955,7 @@ Land/Torches.cs
 Land/TowLine.cs
 Land/TubShape.cs
 Land/TwoSticks.cs
+Land/UnderfootLook.cs
 Land/VillageHomes.cs
 Land/VillageLayout.cs
 Land/VillageLevels.cs
@@ -1395,6 +1398,8 @@ Play/HurryAshore.cs
 Play/HurryDangers.cs
 Play/HurryLines.cs
 Play/KnockedDown.cs
+Play/LadderPace.cs
+Play/LadderWalk.cs
 Play/LowGrip.cs
 Play/OarsInHand.cs
 Play/OneBody.cs
@@ -1442,11 +1447,13 @@ Save/LooseSaved.cs
 Save/MemorySaveStore.cs
 Save/UpdateLine.cs
 Save/WorldToSave.cs
+Sea/AirLooks.cs
 Sea/BeachLook.cs
 Sea/Breakers.cs
 Sea/CalmShown.cs
 Sea/CurrentFelt.cs
 Sea/FoamTorn.cs
+Sea/HurryStretch.cs
 Sea/OverTheSeas.cs
 Sea/SeaApart.cs
 Sea/SeaBlue.cs
@@ -1490,6 +1497,7 @@ Sky/CloudSea.cs
 Sky/CloudWilds.cs
 Sky/DarkNights.cs
 Sky/EveningStar.cs
+Sky/FirstDayWaits.cs
 Sky/FlashSeen.cs
 Sky/FogAloft.cs
 Sky/FogDrifts.cs
@@ -1586,6 +1594,7 @@ Sound/TouchLevels.cs
 Sound/TouchPieces.cs
 Sound/Touches.cs
 Sound/TownOrLiving.cs
+Sound/VoiceRoom.cs
 Sound/WalkersHeard.cs
 Sound/WayRound.cs
 Sound/WhaleRecipes.cs
@@ -1618,9 +1627,6 @@ Talk/WayCalls.cs
 ValleyChem/CellWarp.cs
 ValleyChem/GrassWater.cs
 World/AboardKept.cs
-World/AfloatHeard.cs
-World/AfterTheRain.cs
-World/AirLooks.cs
 World/AllLooks.cs
 World/AllNew.cs
 World/BoatPace.cs
@@ -1630,7 +1636,6 @@ World/EdgeSmoothing.cs
 World/EffectClock.cs
 World/EveningDoorPlace.cs
 World/FacesNear.cs
-World/FirstDayWaits.cs
 World/FrameShare.cs
 World/Frights.cs
 World/GameDay.cs
@@ -1638,12 +1643,9 @@ World/GreatBacks.cs
 World/HeardFrom.cs
 World/HeardHere.cs
 World/Hums.cs
-World/HurryStretch.cs
 World/IslandsSent.cs
 World/KeepSoon.cs
 World/KeptDoors.cs
-World/LadderPace.cs
-World/LadderWalk.cs
 World/LaddersLaid.cs
 World/LaneFaces.cs
 World/Living.cs
@@ -1664,9 +1666,7 @@ World/SongKept.cs
 World/Sounds.cs
 World/SungHere.cs
 World/TownHeard.cs
-World/UnderfootLook.cs
 World/Uneven.cs
-World/VoiceRoom.cs
 World/WaterFaces.cs
 World/WhaleHeard.cs
 World/WordsKept.cs

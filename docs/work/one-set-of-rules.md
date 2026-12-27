@@ -74,7 +74,7 @@ before. It asks no numbers; `node --test tools/crossing/*.test.mjs` does. Not in
 | where on their way somebody is | `People/WalkedLine.cs` | `life.js` |
 | one's own body, each way it goes: walking, running, the jump, the head's nod | `Play/OwnWalk.cs` | `body.js` |
 | slopes, steps, stairs, ledges, hauling out | `Play/TownStride.cs` | `body.js` |
-| ladders | `World/LadderWalk.cs`, `LadderPace.cs` (the ship's rungs by hand, `Play/OwnRungs.cs`, in the game only) | `body.js` |
+| ladders | `Play/LadderWalk.cs`, `LadderPace.cs` (the ship's rungs by hand, `Play/OwnRungs.cs`, in the game only) | `body.js` |
 | wading, swimming, diving | `Play/OwnSwim.cs`, `OwnDive.cs` | `body.js` |
 | knocked over, sitting, lying down | `Play/OwnFall.cs`, `OwnRest.cs`, `KnockedDown.cs` | `body.js` |
 | a deck that tips, hanging on to a boat | `Play/OwnDeck.cs`, `OwnHang.cs` | `body.js`, `raft.js` (in the yard) |
