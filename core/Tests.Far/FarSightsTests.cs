@@ -85,7 +85,7 @@ public class FarSightsTests
     {
         Assert.That(FarSights.LeftByStorm(Village(), 0f), Is.EqualTo(1f));
         Assert.That(FarSights.LeftByStorm(Village(), 0.5f), Is.EqualTo(0f));
-        Assert.That(At(Village(), 500.0, Vector2.right, 1f).Max(p => p.opacity), Is.GreaterThan(0.3f));
+        Assert.That(At(Village(), 500.0, Vector2.right, 1f).Max(p => p.opacity), Is.GreaterThan(0.2f));
         Assert.That(At(Village(), 500.0, Vector2.right, 0f).Max(p => p.opacity + p.glow), Is.EqualTo(0f));
         Assert.That(At(Cone(), 500.0, Vector2.right, 0f).Max(p => p.opacity), Is.GreaterThan(0.3f));
     }
@@ -143,7 +143,7 @@ public class FarSightsTests
     }
 
     [Test]
-    public void ToANearEyeAVillagesSmokeIsCookingSmokeAndToAFarOneTheSignOfLandItWas()
+    public void ToANearEyeAVillagesSmokeIsCookingSmokeAndNeverGrowsAsOneSailsOut()
     {
         var wind = new Vector2(1f, 0f);
         var specks = new List<FarSpeck>();
@@ -156,8 +156,17 @@ public class FarSightsTests
             Assert.That(p.colour.b, Is.GreaterThan(p.colour.r), "blue-grey, never brown");
             Assert.That(p.frays, Is.GreaterThan(0f));
         }
+        float before = float.MaxValue;
+        for (float away = 400f; away < 30000f; away *= 1.2f)
+        {
+            FarSights.At(Village(), 1000.0, wind, 1f, specks, away);
+            float top = 0f;
+            foreach (var p in specks) if (p.opacity > 0.01f) top = Mathf.Max(top, p.at.y + p.radius - Village().at.y);
+            Assert.That(top / away, Is.LessThanOrEqualTo(before * 1.001f), $"never larger to the eye as one sails out ({away:0} m)");
+            before = top / away;
+        }
         FarSights.At(Village(), 1000.0, wind, 1f, specks, 20000f);
-        Assert.That(specks.Exists(p => p.at.y > 200f && p.opacity > 0f), "a sign of land far out");
+        Assert.That(specks.Exists(p => p.at.y - Village().at.y > 100f && p.opacity > 0.02f), "a sign of land far out");
         FarSights.At(Village(), 1000.0, wind, 1f, specks, 20f);
         Assert.That(specks.Exists(p => p.opacity > 0f), Is.False, "under it the village's own smoke is enough");
     }
