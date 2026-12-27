@@ -124,6 +124,14 @@ public sealed class CapTownTried : MonoBehaviour
                 yield return GameClock.WaitReal(0.1f);
                 s.TestLook(null);
                 break;
+            case "crouch":
+                s.TestMove(new Vector2(0f, 0.3f));
+                s.TestRest();
+                yield return GameClock.WaitReal(0.15f);
+                s.TestMove(Vector2.zero);
+                yield return GameClock.WaitReal(1f);
+                Say(line);
+                break;
             case "jump":
                 s.TestJump();
                 yield return GameClock.WaitReal(w.Length > 1 ? N(w[1]) : 0f);
