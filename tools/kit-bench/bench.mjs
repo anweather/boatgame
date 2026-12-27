@@ -101,7 +101,7 @@ export function compiled(t) {
   const land = join(boat, 'Scripts/Land/Shaders'), rock = passProgram(readFileSync(join(land, 'BrokenCliff.shader'), 'utf8'), 0), rocks = join(out, 'rock.hlsl');
   writeFileSync(rocks, ['_MAIN_LIGHT_SHADOWS', '_ROCK_PEAK'].map((w) => `#define ${w}\n`).join('') + rock.text);
   for (const [stage, entry, name] of [['vs', rock.vertex, 'rock.vert.spv'], ['ps', rock.fragment, 'rock.frag.spv']])
-    run(t.dxc, ['-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-fvk-auto-shift-bindings', '-T', `${stage}_6_0`, '-E', entry, ...[join(here, '../ashore-bench/include'), land, join(here, '../sky-bench/include')].flatMap((i) => ['-I', i]), rocks, '-Fo', join(out, name)], t.env);
+    run(t.dxc, ['-HV', '2018', '-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-fvk-auto-shift-bindings', '-T', `${stage}_6_0`, '-E', entry, ...[join(here, '../ashore-bench/include'), land, join(here, '../sky-bench/include')].flatMap((i) => ['-I', i]), rocks, '-Fo', join(out, name)], t.env);
   for (const name of ['rock', 'flame', 'smoke', 'cut', 'cutshadow', 'placed', 'skyadded', 'kit', 'kitlamp', 'darkkit', 'darktone', 'ground', 'sea', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'bloom', 'mirror', 'falling', 'drip']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
   reflects.shadow = JSON.parse(run(t.cross, [join(out, 'shadow.vert.spv'), '--reflect'], t.env));
   reflects.cutshadow.ubos = JSON.parse(run(t.cross, [join(out, 'cutshadow.vert.spv'), '--reflect'], t.env)).ubos;

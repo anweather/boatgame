@@ -14,7 +14,7 @@ float3 PlainSea(float3 d, float3 seen)
     float3 sun = normalize(_SunDirection);
     float2 at = _WorldSpaceCameraPos.xz + d.xz * away;
     float slant = pow(1.0 - saturate(-d.y), 5.0), least = 0.02 + 0.98 * slant * 0.5;
-    float3 up = normalize(float3(d.x, max(-d.y, 0.12), d.z)), half_ = normalize(sun - d), sky = Atmosphere(up, sun, 0.0);
+    float3 up = normalize(float3(d.x, max(-d.y, 0.12), d.z)), half_ = normalize(sun - d), sky = Atmosphere(up, sun);
     float glitter = exp(-dot(half_.xz, half_.xz) / (SeaRough * max(half_.y * half_.y, 1e-3))) * smoothstep(-0.02, 0.05, sun.y);
     float shade = 1.0, cast = 0.0;
     float2 toSun = at + sun.xz / max(sun.y, 0.12) * (_CloudBase + 200.0);

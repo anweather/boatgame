@@ -23,7 +23,7 @@ export function compiled(t, passes = cityPasses) {
     const p = passProgram(readFileSync(join(scripts, file), 'utf8').replaceAll('#include_with_pragmas', '#include'), which ?? 0), src = join(out, `${name}.hlsl`);
     writeFileSync(src, words.map((w) => `#define ${w} 1\n`).join('') + p.text.replace('half3 under = ', 'clip(RippleReach(i.positionCS.xy / _ScreenParams.xy, -view, -UNITY_MATRIX_V[2].xyz) - length(i.positionWS - _WorldSpaceCameraPos) + 0.01);\n half3 under = '));
     const dxc = (stage, entry, to) => {
-      run(t.dxc, ['-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-fvk-auto-shift-bindings', '-T', `${stage}_6_0`, '-E', entry, ...[...include, dirname(join(scripts, file))].flatMap((i) => ['-I', i]), src, '-Fo', join(out, to)], t.env);
+      run(t.dxc, ['-HV', '2018', '-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-fvk-auto-shift-bindings', '-T', `${stage}_6_0`, '-E', entry, ...[...include, dirname(join(scripts, file))].flatMap((i) => ['-I', i]), src, '-Fo', join(out, to)], t.env);
       return JSON.parse(run(t.cross, [join(out, to), '--reflect'], t.env));
     };
     reflects[name] = { rippled: p.text.includes('RippleReach('), vert: dxc('vs', p.vertex, `${name}.vert.spv`), frag: dxc('ps', p.fragment, `${name}.frag.spv`) };

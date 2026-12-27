@@ -27,7 +27,7 @@ function program(root, name, file, words, include, mesh) {
   const p = passProgram(readFileSync(join(scripts, file), 'utf8').replaceAll('#include_with_pragmas', '#include'), 0), src = join(out, 'p.hlsl');
   writeFileSync(src, words.map((w) => `#define ${w} 1\n`).join('') + p.text);
   for (const [stage, entry, to] of [['vs', p.vertex, 'p.vert.spv'], ['ps', p.fragment, 'p.frag.spv']])
-    run(t.dxc, ['-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', ...(include[0].includes('kit-bench') ? [] : ['-fvk-auto-shift-bindings']), '-T', `${stage}_6_0`, '-E', entry, ...[...include, folder].flatMap((i) => ['-I', i]), src, '-Fo', join(out, to)], t.env);
+    run(t.dxc, ['-HV', '2018', '-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', ...(include[0].includes('kit-bench') ? [] : ['-fvk-auto-shift-bindings']), '-T', `${stage}_6_0`, '-E', entry, ...[...include, folder].flatMap((i) => ['-I', i]), src, '-Fo', join(out, to)], t.env);
   const same = ['p.vert.spv', 'p.frag.spv'].map((f) => readFileSync(join(out, f)).toString('base64')).join();
   return { same, ...measured(t, out, 'p.frag.spv', 'p.vert.spv', 1, mesh) };
 }
