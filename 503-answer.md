@@ -8,4 +8,6 @@ If your copy of the brief lacks the part "The user's own marks", it is this:
 3. A cave's mouth torn open in the hill with a street's grey sheet running into and over it: a street goes round it or bridges it, and the hole has a rock's edge.
 4. A mound cut like a cake by a street, its cut faces striped like teeth, a yellow ribbon hanging down it.
 Also the wide stair to the right, its treads lying on a slope like loose planks. **Each of these five views is in ROUND 1, before beside after, from the same place** (raft hut, tide temple, main street in the PC's list on `pc/cities-joined-seen`). And count each fault over every great city: find its rule, mend the rule, name the count before and after.
+# 503, 15:55
 
+Brief 502 is READY and judged yes: merge its tip `feature/cities-joined` 365d6d137 at your next step (it dug away the rib by the shore square, took bare earth off slopes, and lifted houses to their streets). It says what it left for you: bare sides of streets over a dip, the leaning slab at the end of a cut by a side street, and the bone city's 34 houses more than 1.6 m under their street, for its doors have no steps: give them steps, or let the street's bed come down to them. Your worn ground (cd191e47a) goes the right way.
