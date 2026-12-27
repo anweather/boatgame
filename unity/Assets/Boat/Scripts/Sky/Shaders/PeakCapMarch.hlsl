@@ -10,6 +10,7 @@ static const float CapSkyKept = 0.85, CapDeepens = 2.5, CapSeeps = 0.4, CapFootS
 static const float3 CapGrey = float3(0.84, 0.98, 1.2);
 static const float CapGreyFoot = 0.52, CapGreyCrown = 0.95;
 static const int CapSteps = 64, CapSunSteps = 3;
+static const float CapSunLow = 0.45, CapSunLowWhole = 0.25;
 
 float CapUnderCast()
 {
@@ -20,13 +21,14 @@ float CapUnderCast()
 float CapToSun(float3 q, float3 toSun, float3 aside, float3 along, float rock)
 {
     float depth = 0.0, step = CapSunFirst, t = 0.0;
-    [loop] for (int j = 0; j < CapSunSteps; j++)
+    int steps = toSun.y < CapSunLow ? CapSunSteps + 1 : CapSunSteps;
+    [loop] for (int j = 0; j < steps; j++)
     {
-        float local;
+        float local, whole = j < CapSunSteps ? 1.0 : smoothstep(CapSunLow, CapSunLowWhole, toSun.y);
         float3 at = q + toSun * (t + step * 0.5);
         float envelope = CapEnvelope(at, local);
-        if (envelope >= CapLeast) depth += HeapStuff(envelope, local, CapFlowed(at) * CapScale, -1.0) * step * CapStuff(saturate(at.z / _PeakCapAt.w));
-        [branch] if (rock > 0.0) depth += (1.0 - CapGround(at, aside, along)) * step * CapRockShade * rock;
+        if (envelope >= CapLeast) depth += HeapStuff(envelope, local, CapFlowed(at) * CapScale, -1.0) * step * CapStuff(saturate(at.z / _PeakCapAt.w)) * whole;
+        [branch] if (rock > 0.0) depth += (1.0 - CapGround(at, aside, along)) * step * CapRockShade * rock * whole;
         t += step;
         step *= CapSunGrows;
     }
@@ -73,6 +75,7 @@ float CapMarched(float3 d, float3 sun, float turn, float cast, bool grounded, ou
     float3 lightFrom = _Afterglow.x > 0.0 ? GlowWay(sun, false) : sun, toSun = float3(dot(lightFrom, aside), lightFrom.y, dot(lightFrom, along));
     float fine = max(CapFine + start * CapFineFar, (end - start) / (CapSteps * 1.8)), t = start + fine * turn, mu = dot(d, sun);
     float3 last = 0.0;
+    float unlit = 0.0;
     bool lit = false;
     float first = t;
     int close = 0;
@@ -101,8 +104,10 @@ float CapMarched(float3 d, float3 sun, float turn, float cast, bool grounded, ou
         [branch] if (dens > 0.001)
         {
             float tr = exp(-dens * CapStuff(saturate(q.z / _PeakCapAt.w)) * fine), share = transmit * (1.0 - tr);
-            [branch] if (!lit || share >= CapLightLeast)
+            unlit += share;
+            [branch] if (!lit || unlit >= CapLightLeast)
             {
+                unlit = 0.0;
                 float y = q.y + _PeakCapAt.y, rock = smoothstep(0.2, 0.9, mu) * RaysShown(sun) * CapGround(q, aside, along), od = CapToSun(q, toSun, aside, along, rock);
                 last = CapLateLit(CapLit(y, d, sun, mu, od, local, cast), y, d, sun, mu, t, od, local, dens, 1.0 - cast);
                 lit = true;
