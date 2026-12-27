@@ -662,4 +662,12 @@ public class VillageBeastsTests
         TestContext.Out.WriteLine($"day {day}: {v.chases.Count} chases, {v.docks.Count} times on the dock, the head {(float.IsNaN(v.headGiven) ? "not given" : "given")}");
         Assert.IsEmpty(bad, string.Join("\n", bad.Take(12)));
     }
+
+    [Test, Category("Long")]
+    public void EveryWorldsVillageHasItsPeopleAndItsAnimals([NUnit.Framework.Range(1, 40)] int seed)
+    {
+        var there = HomeVillageLaid.PlanOf(IslandPlan.Home(seed));
+        var alive = HomeVillageAlive.Of(there, HomeVillageAlive.Crowd(TalkTowns.Home(there, null), there), rows, frames, 3, DaySky.Fair());
+        Assert.IsEmpty(alive.apart.left.Concat(new VillageBeasts(alive).apart.left), "nothing of the village is left out");
+    }
 }

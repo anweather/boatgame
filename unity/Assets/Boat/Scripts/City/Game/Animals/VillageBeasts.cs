@@ -8,7 +8,8 @@ public sealed partial class VillageBeasts : Beasts
     public const int Salt = 9900;
 
     public readonly HomeVillageAlive alive;
-    public readonly Beast dog, cat, pig, cock;
+    public readonly MadeApart apart = new();
+    public Beast dog, cat, pig, cock;
     public readonly List<Beast> hens = new(), goats = new();
     public readonly Vector2 flowers, taro;
     public Vector3 dogLies, dogEnd;
@@ -46,22 +47,43 @@ public sealed partial class VillageBeasts : Beasts
         flowers = Flowers(out var stake);
         taro = big.Nearest(At(6.9f, -21.2f));
 
-        dog = Dog();
-        dogsWay = Way(dogLies, dogEnd);
-        outMost = BeastMoves.Rises(AshoreKind.Dog) + (dogsWay.to - dogsWay.from) + SitsIn;
-        cock = Flock();
-        pig = Pig();
-        cat = Cat();
-        Goats(stake);
+        Alone("the old dog", () => dog = Dog());
+        if (dog == null)
+        {
+            docks.Clear();
+            begs.Clear();
+            headGiven = float.NaN;
+        }
+        else dogsWay = Way(dogLies, dogEnd);
+        outMost = BeastMoves.Rises(AshoreKind.Dog) + (dogsWay == null ? 0f : dogsWay.to - dogsWay.from + SitsIn);
+        Flock();
+        Alone("the pig", () => pig = Pig());
+        Alone("the cat", () => cat = Cat());
+        Alone("the goats", () => Goats(stake));
         foreach (var b in all) b.day.Until(24f * hour, BeastDoes.Sleep);
+    }
+
+    void Alone(string what, System.Action makes)
+    {
+        int had = all.Count;
+        if (apart.Try(what, makes)) return;
+        for (int k = all.Count - 1; k >= had; k--)
+        {
+            var half = all[k];
+            hens.Remove(half);
+            goats.Remove(half);
+            chases.RemoveAll(c => c.hen == half);
+            all.RemoveAt(k);
+        }
     }
 
     BeastStay Way(Vector3 from, Vector3 to)
     {
         var d = new BeastDay(big, from, 0f);
-        d.Go(new Vector2(to.x, to.z), DogPace);
-        return d.stays[d.stays.Count - 1];
+        return d.Go(new Vector2(to.x, to.z), DogPace) && d.stays.Count > 0 ? d.stays[d.stays.Count - 1] : null;
     }
+
+    public bool DogGoesOut => dogsWay != null;
 
     float Clock(float skyHour) => WalkedTime.Clock(skyHour) * hour;
 
@@ -87,7 +109,7 @@ public sealed partial class VillageBeasts : Beasts
 
     public float DogOut => dogOut;
 
-    public bool DogLiesThere(float t) => LeavesDock(t) > t && !dog.Away(t);
+    public bool DogLiesThere(float t) => dog != null && LeavesDock(t) > t && !dog.Away(t);
 
     float LeavesDock(float t)
     {
@@ -96,19 +118,20 @@ public sealed partial class VillageBeasts : Beasts
         return float.MinValue;
     }
 
-    public bool DogAtTheEnd => dogOut >= outMost - 0.3f;
+    public bool DogAtTheEnd => DogGoesOut && dogOut >= outMost - 0.3f;
 
     protected override void Once(float t, IReadOnlyList<Vector3> others, bool first)
     {
         Trace();
         base.Once(t, others, first);
+        if (dog == null) return;
         dogWas = dogOut;
         dogWayWas = dogWay;
         gladWas = gladness;
         float want = 0f, rises = BeastMoves.Rises(AshoreKind.Dog);
         float leaves = LeavesDock(t);
         bool there = DogLiesThere(t), greets = false;
-        if (there && sail && t < leaves - outMost - 6f) want = outMost;
+        if (there && sail && DogGoesOut && t < leaves - outMost - 6f) want = outMost;
         else if (there)
         {
             float least = KnowsWithin;
@@ -127,7 +150,7 @@ public sealed partial class VillageBeasts : Beasts
         Under(t, first);
         if (dog.Away(t)) return;
         if (there && fond > 0f && dogOut <= rises + 0.2f) want = 0f;
-        else if (there && lands > 0f && dogOut > rises) want = outMost - SitsIn;
+        else if (there && lands > 0f && DogGoesOut && dogOut > rises) want = outMost - SitsIn;
         if (!there)
         {
             dogOut = dogWas = 0f;
@@ -180,7 +203,7 @@ public sealed partial class VillageBeasts : Beasts
 
     AshorePose OnTheDock(AshorePose p, float t)
     {
-        float out_ = Mathf.Lerp(dogWas, dogOut, Part), rises = BeastMoves.Rises(AshoreKind.Dog), walks = dogsWay.to - dogsWay.from, way = Mathf.Lerp(dogWayWas, dogWay, Part);
+        float out_ = Mathf.Lerp(dogWas, dogOut, Part), rises = BeastMoves.Rises(AshoreKind.Dog), walks = DogGoesOut ? dogsWay.to - dogsWay.from : 0f, way = Mathf.Lerp(dogWayWas, dogWay, Part);
         if (out_ <= 0.001f)
         {
             Hearing(ref p, t);
@@ -195,13 +218,12 @@ public sealed partial class VillageBeasts : Beasts
             BeastMoves.Rising(ref p, out_, true);
             p.facing = lies;
         }
-        var toEnd = dogsWay.path[1] - dogsWay.path[0];
-        float walked = Mathf.Clamp(out_ - rises, 0f, walks), ahead = Mathf.Atan2(toEnd.x, toEnd.z);
-        if (out_ >= rises)
+        if (out_ >= rises && DogGoesOut)
         {
+            float walked = Mathf.Clamp(out_ - rises, 0f, walks);
             var on = Walk(dogsWay, walked, out var going, out float gone, out float speed);
             p.at = on;
-            ahead = Mathf.Atan2(going.x, going.z);
+            float ahead = Mathf.Atan2(going.x, going.z);
             p.go = Mathf.Clamp01(speed / 0.5f);
             p.stride = gone / AshoreShapes.StrideOf(AshoreKind.Dog, false);
             float turned = Mathf.Clamp01((1f - way) * 0.5f);
@@ -284,7 +306,7 @@ public sealed partial class VillageBeasts : Beasts
                 Stick(body, new Vector3(e.x, foot, e.z), e + Vector3.up * 0.08f, 0.026f);
             }
         }
-        if (float.IsNaN(headGiven) || t < headGiven - 1.2f || t > headGiven + 10f || dog.Away(t)) return;
+        if (dog == null || float.IsNaN(headGiven) || t < headGiven - 1.2f || t > headGiven + 10f || dog.Away(t)) return;
         var p = Pose(all.IndexOf(dog), t);
         var mouth = p.at + p.Ahead * 0.62f - origin;
         float falls = BeastMoves.S(headGiven - 0.6f, headGiven, t);

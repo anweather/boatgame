@@ -306,7 +306,7 @@ public sealed partial class VillageBeasts
         float least = float.MaxValue;
         foreach (var (b, reach) in new[] { (dog, DogSmells), (cat, CatSmells), (pig, PigHears) })
         {
-            if (b.Away(t) || b == dog && DogLiesThere(t) && dogOut > 0.2f) continue;
+            if (b == null || b.Away(t) || b == dog && DogLiesThere(t) && dogOut > 0.2f) continue;
             var n = b.day.At(t);
             if (n.stay.Goes || !BeastMoves.Down(n.stay.does) || n.left < BeastMoves.Rises(b.kind) + 45f || n.into < BeastMoves.LiesDown(b.kind) + 1.6f && n.was != null) continue;
             float d = (Flat(n.at) - at).magnitude;
@@ -384,20 +384,24 @@ public sealed partial class VillageBeasts
         if (now <= was || now - was > 5f) return;
         bool In(float at) => at > was && at <= now;
         foreach (float c in crows)
-            if (In(c + 0.35f)) heard(BeastSounds.Crow, Pose(all.IndexOf(cock), now).at, 1f);
+            if (cock != null && In(c + 0.35f)) heard(BeastSounds.Crow, Pose(all.IndexOf(cock), now).at, 1f);
         foreach (var (from, _, _, hen) in chases)
             if (In(from + 1.6f)) heard(BeastSounds.Squawk, Pose(all.IndexOf(hen), now).at, 1f);
         foreach (var g in grips)
             if (g.beast.low && In(g.since + 0.15f)) heard(BeastSounds.Squawk, Pose(all.IndexOf(g.beast), now).at, 1f);
         int talk = Mathf.FloorToInt(now / 4.5f);
-        if (talk != Mathf.FloorToInt(was / 4.5f))
+        if (hens.Count > 0 && talk != Mathf.FloorToInt(was / 4.5f))
         {
             var hen = hens[(int)(U(talk, 61) * hens.Count * 0.999f)];
             if (U(talk, 62) < 0.55f && At(hen, now).stay.does == BeastDoes.Feed) heard(BeastSounds.HenTalk, Pose(all.IndexOf(hen), now).at, 0.6f + 0.4f * U(talk, 63));
         }
-        Claws(was, now, heard);
-        Dogs(was, now, In, heard);
-        PigAndCat(was, now, In, heard);
+        if (dog != null)
+        {
+            Claws(was, now, heard);
+            Dogs(was, now, In, heard);
+        }
+        if (pig != null) Pigs(was, now, heard);
+        if (cat != null) Cats(now, In, heard);
         for (int g = 0; g < goats.Count; g++) Bleats(goats[g], g, was, now, heard);
     }
 
@@ -417,11 +421,15 @@ public sealed partial class VillageBeasts
         if (belly > 0.6f && bellyWas <= 0.6f && Reached(was, now, 1f / PerSecond, 0f)) heard(BeastSounds.Sigh, at, 0.9f);
     }
 
-    void PigAndCat(float was, float now, System.Func<float, bool> In, System.Action<string, Vector3, float> heard)
+    void Pigs(float was, float now, System.Action<string, Vector3, float> heard)
     {
         var p = At(pig, now);
         if (p.stay.does is BeastDoes.Beg or BeastDoes.Eat && Reached(was, now, BeastSounds.GruntsEvery, 0f) && U(Mathf.FloorToInt(now / BeastSounds.GruntsEvery), 70) < 0.55f) heard(BeastSounds.Grunt, p.at, 0.55f + 0.4f * U(Mathf.FloorToInt(now / BeastSounds.GruntsEvery), 71));
         if (BeastMoves.Down(p.stay.does) && p.into > 12f && U(Mathf.FloorToInt(now / 30f), 72) < 0.5f && Reached(was, now, 5.1f, 0f)) heard(BeastSounds.PigAsleep, p.at, 0.55f + 0.3f * U(Mathf.FloorToInt(now / 5.1f), 73));
+    }
+
+    void Cats(float now, System.Func<float, bool> In, System.Action<string, Vector3, float> heard)
+    {
         var c = At(cat, now);
         if (c.stay.does == BeastDoes.Eat && In(now - c.into + 0.4f)) heard(BeastSounds.Mew, c.at, 0.7f + 0.3f * U(Mathf.FloorToInt(now), 74));
     }
