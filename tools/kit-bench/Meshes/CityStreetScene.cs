@@ -8,7 +8,7 @@ public sealed class CityStreetScene : IScene
 {
     public const string Prefix = "city-";
     const int Seeds = 60;
-    const float EyeHigh = 1.7f, LooksAhead = 24f, Reach = 150f, Every = 6f, Apart = 50f, Beside = 22f, FarOff = 600f, FarHigh = 60f, SeaOff = 1800f, DeckHigh = 5f, FarReach = 1400f, Outskirts = 60f, NearerOff = 300f, NearerHigh = 25f, OutOff = 1500f, BeforeMarket = 12f, sea = 0f;
+    const float EyeHigh = 1.7f, LooksAhead = 24f, Reach = 150f, Every = 6f, Apart = 50f, Beside = 22f, FarOff = 600f, FarHigh = 60f, SeaOff = 1800f, DeckHigh = 5f, FarReach = 1400f, Outskirts = 60f, NearerOff = 300f, NearerHigh = 25f, OutOff = 1500f, BeforeMarket = 12f, CloseBy = 5f, LitTo = 90f, LitShare = 0.75f, sea = 0f;
 
     readonly Dictionary<string, Scene.Plain> plain = new();
     readonly IslandShape shape;
@@ -85,8 +85,11 @@ public sealed class CityStreetScene : IScene
         var blocks = Built(everyKind);
         var paving = new CityPaving();
         foreach (var s in plan.streets) paving.Street(s, Ground, (plan.reach > float.NegativeInfinity ? plan.reach : sea) + CityShore.Margin);
+        paving.DoorPaths(plan, blocks.Doors(undressed: true), Ground);
+        paving.DoorPaths(plan, blocks, Ground);
         new CityFronts().Lay(plan, blocks, Ground, sea, paving.paths);
         CityStairs.Lay(plan, blocks, Ground);
+        blocks.DressPieces();
         if (asked[1] == "market")
         {
             var stands = Built(true);
@@ -106,15 +109,33 @@ public sealed class CityStreetScene : IScene
             at = new Vector3(middle.x, Ground(middle) + 4f, middle.y);
             (reach, groundStep) = (off + FarReach, 12f);
             seen = (new Vector3(middle.x, 0f, middle.y), plan.plots.Max(p => (p.at - middle).magnitude) + Outskirts);
-            if (asked[1] == "300")
-            {
-                whole.plain = true;
-                foreach (var k in blocks.kits)
-                    if (k.recipe.role != BuildingRole.Furniture) whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
-            }
-            else Afar(blocks);
+            Afar(blocks, asked[1] == "300");
             Water(sea);
             said = $"{plan.name}, {plan.theme.id} on {plan.materials.biome}, {plan.materials.Line()}: from {off:0} m off its market";
+        }
+        else if (asked[1] == "at")
+        {
+            var house = asked.Skip(2).Take(3).ToArray();
+            var k = House(blocks, house[0], house[1], plan.market);
+            var door = Door(k, out var front);
+            var side = new Vector2(front.y, -front.x);
+            var stood = house[2] switch
+            {
+                "front" => door + front * CloseBy,
+                "far" => door + front * CloseBy * 1.8f + side * 2.5f,
+                "corner" => Edge(k, front, -1f) + (front - side).normalized * CloseBy,
+                _ => door + front * 2.2f + side * 0.9f,
+            };
+            float floor = k.corner.y;
+            eye = new Vector3(stood.x, Mathf.Max(Ground(stood), Pathed(paving, stood)) + EyeHigh, stood.y);
+            var to = house[2] == "door" ? door : (door + Edge(k, front, -1f)) * 0.5f;
+            if (house[2] is "front" or "far") to = door;
+            at = new Vector3(to.x, floor + (house[2] == "door" ? 1f : 2.9f), to.y);
+            seen = (eye, 40f);
+            foreach (var each in blocks.kits)
+                if ((each.corner - eye).magnitude < Reach) whole.Add(each.recipe, each.corner, each.turn, each.mirrored);
+            Lit(blocks, eye, asked.Contains("lit"));
+            said = $"{plan.name}: a {k.recipe.type} at {door.x:0},{door.y:0}, floor {floor:0.00}, ground at its door {Ground(door + front * 0.1f):0.00}, 5 m before it {Ground(door + front * 5f):0.00}";
         }
         else
         {
@@ -124,9 +145,11 @@ public sealed class CityStreetScene : IScene
             at = new Vector3(to.x, Floor(street, to) + EyeHigh + 0.8f, to.y);
             seen = (eye, 90f);
             Whole(blocks);
+            Lit(blocks, eye, asked.Contains("lit"));
             Water(sea);
             said = $"{plan.name}, {plan.theme.id} on {plan.materials.biome}, {plan.materials.Line()}: {street.name ?? "a lane"} ({street.rank}) at {from.x:0},{from.y:0}; {blocks.kits.Count} from recipes, {blocks.walls.triangles.Count / 3} triangles of plain walls";
         }
+        if (KitBuildings.Grained(CityThemes.KitOf(plan.theme).id) && asked[1] is not ("far" or "sea" or "300")) KitGrain.LaidAll(whole);
         Lay(Of("plain walls", "Stone", CityColours.Wall(plan)), blocks.walls.vertices, blocks.walls.triangles, eye);
         Lay(Of("plain roofs", "Thatch", CityColours.Roof(plan)), blocks.roofs.vertices, blocks.roofs.triangles, eye);
         Lay(Of("plain doors", "Opening", KitMesh.ColourOf(CityLooks.Opening)), blocks.doors.vertices, blocks.doors.triangles, eye);
@@ -159,12 +182,60 @@ public sealed class CityStreetScene : IScene
         return (new Vector3(best.from.x, Mathf.Max(Ground(best.from), 0f) + EyeHigh, best.from.y), new Vector3(blocks.marketAt.x, Mathf.Max(Ground(blocks.marketAt), 0f) + 2f, blocks.marketAt.y));
     }
 
-    void Afar(CityBlocks blocks)
+    static Vector2 Door(CityBlocks.Laid k, out Vector2 front)
+    {
+        var back = k.turn * Vector3.forward;
+        front = new Vector2(-back.x, -back.z);
+        return KitOnGround.Placed(k.recipe, k.corner, front, k.mirrored, k.recipe.doors[0].at.x, k.recipe.doors[0].at.z);
+    }
+
+    static Vector2 Edge(CityBlocks.Laid k, Vector2 front, float hand) => KitOnGround.Placed(k.recipe, k.corner, front, false, hand < 0f ? k.recipe.frontage : 0f, 0.3f);
+
+    static float Pathed(CityPaving paving, Vector2 p)
+    {
+        float high = float.MinValue;
+        foreach (var skin in paving.skins.Values)
+            foreach (var v in skin.vertices)
+                if ((Flat(v) - p).sqrMagnitude < 0.5f) high = Mathf.Max(high, v.y);
+        return high;
+    }
+
+    CityBlocks.Laid House(CityBlocks blocks, string kind, string where, Vector2 market, bool anywhere = false)
+    {
+        CityBlocks.Laid best = default;
+        float least = float.MaxValue;
+        foreach (var k in blocks.kits)
+        {
+            if (!k.recipe.type.Replace(" ", "").Contains(kind) || k.recipe.doors.Count == 0 || k.plot == null) continue;
+            var door = Door(k, out var front);
+            var side = new Vector2(front.y, -front.x);
+            var stands = new[] { door + front * CloseBy, Edge(k, front, -1f) + (front - side).normalized * CloseBy, door + front * 2f, Edge(k, front, -1f) + (front - side).normalized * 2f };
+            if (!anywhere && stands.Any(p => blocks.blocks.Any(b => Mathf.Abs(Vector2.Dot(p - Flat(b.centre), new Vector2(Mathf.Cos(b.yaw * Mathf.Deg2Rad), -Mathf.Sin(b.yaw * Mathf.Deg2Rad)))) < b.size.x * 0.5f + 0.6f && Mathf.Abs(Vector2.Dot(p - Flat(b.centre), new Vector2(Mathf.Sin(b.yaw * Mathf.Deg2Rad), Mathf.Cos(b.yaw * Mathf.Deg2Rad)))) < b.size.z * 0.5f + 0.6f))) continue;
+            if (where == "steep" && (Ground(door + front * CloseBy) > k.corner.y + 1.6f || Ground(door + front * CloseBy) < k.corner.y - 3.2f)) continue;
+            float worth = where == "steep" ? -Mathf.Abs(Ground(door + front * 3f) - Ground(door)) : where == "uphill" ? Ground(door) - Ground(door + front * 3f) : (door - market).magnitude;
+            if (worth < least) (least, best) = (worth, k);
+        }
+        return best.recipe == null && !anywhere ? House(blocks, kind, where, market, true) : best;
+    }
+
+    void Lit(CityBlocks blocks, Vector3 eye, bool night)
+    {
+        if (!night) return;
+        foreach (var k in blocks.kits)
+        {
+            if (k.recipe.windows.Count == 0 || (k.corner - eye).magnitude > LitTo || Seeded.Unit(CityWindows.SeedOf(Flat(k.corner)), CityWindows.Salt) > LitShare) continue;
+            foreach (var w in k.recipe.windows) whole.Add(w.Looked(CityLooks.WarmPane), k.corner, k.turn, k.mirrored ? k.recipe.frontage : float.NaN);
+        }
+    }
+
+    void Afar(CityBlocks blocks, bool plainly)
     {
         var laid = blocks.kits.Where(k => k.recipe.role != BuildingRole.Furniture).ToList();
         var afar = new CityAfar(laid.ConvertAll(k => new CityAfar.Asked(k.recipe, k.plot != null))).Worked();
         Program.sheet = afar.sheet;
-        for (int i = 0; i < laid.Count; i++) afar.Lay(i, whole, laid[i].corner, laid[i].turn, laid[i].mirrored);
+        for (int i = 0; i < laid.Count; i++)
+            if (plainly) afar.Plain(i, whole, laid[i].corner, laid[i].turn, laid[i].mirrored);
+            else afar.Lay(i, whole, laid[i].corner, laid[i].turn, laid[i].mirrored);
     }
 
     void Water(float sea)
@@ -223,6 +294,17 @@ public sealed class CityStreetScene : IScene
                 CityPaving.Surface.Wall => looks?.wall,
                 _ => looks?.paved,
             };
+            if (skin.surface == CityPaving.Surface.Wall && KitBuildings.StreetWall(plan.theme.id) is { } own)
+            {
+                var wall = new Scene.Plain();
+                Lay(wall, skin.vertices, skin.triangles, eye);
+                var laid = new KitMesh.Skin(own);
+                laid.vertices.AddRange(wall.vertices);
+                laid.normals.AddRange(wall.normals);
+                laid.triangles.AddRange(wall.triangles);
+                whole.skins.Add(KitGrain.Laid(laid));
+                continue;
+            }
             var into = Of("street, " + skin.surface, "", look != null ? KitMesh.ColourOf(look) : KitPalette.SwatchOf(skin.surface == CityPaving.Surface.Trodden ? KitLook.Earth : KitLook.Stone).colour);
             Lay(into, skin.vertices, skin.triangles, eye);
         }

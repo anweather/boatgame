@@ -22,6 +22,7 @@
     <Compile Include="$(Game)City/Look/KitDoorstep.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/CityAfloat.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/CityFronted.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/CityDoorSteps.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/CityPaving.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Breakers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Seeded.cs" Link="Game/%(Filename)%(Extension)" />

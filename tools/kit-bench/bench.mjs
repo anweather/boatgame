@@ -60,7 +60,7 @@ export function compiled(t) {
   const since = Math.max(...read.map(newest), statSync(join(here, 'occlusion.hlsl')).mtimeMs, statSync(join(here, 'water.hlsl')).mtimeMs, statSync(join(here, 'sea.hlsl')).mtimeMs, statSync(join(here, 'skylight.hlsl')).mtimeMs, statSync(join(here, 'rain.hlsl')).mtimeMs, statSync(join(here, 'ground.hlsl')).mtimeMs, newest(join(boat, 'Scripts/Paths/Shaders')), statSync(fileURLToPath(import.meta.url)).mtimeMs);
   if (existsSync(stamp) && statSync(stamp).mtimeMs > since) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
-  const includes = [join(here, 'include'), join(here, '../sky-bench/include'), kitShaders, lookShaders, join(boat, 'Scripts/Land/Shaders'), here].flatMap((i) => ['-I', i]);
+  const includes = [join(here, 'include'), join(here, '../sky-bench/include'), kitShaders, lookShaders, join(boat, 'Scripts/Land/Shaders'), join(boat, 'Scripts/Sky/Shaders'), here].flatMap((i) => ['-I', i]);
   const words = ['_MAIN_LIGHT_SHADOWS', 'MAIN_LIGHT_CALCULATE_SHADOWS', '_SHADOWS_SOFT', '_LIGHT_LAYERS', 'KIT_WET', '_ADDITIONAL_LIGHTS'].flatMap((w) => ['-D', w]);
   const dxc = (src, stage, entry, name, more = []) => run(t.dxc, [...more, '-HV', '2018', '-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-T', `${stage}_6_0`, '-E', entry, ...words, ...includes, src, '-Fo', join(out, name)], t.env);
   const kit = readFileSync(join(kitShaders, 'Kit.shader'), 'utf8').replaceAll('#include_with_pragmas', '#include');
@@ -118,6 +118,7 @@ const gameFire = [['Body', bonfire], ['Tongue', { ...bonfire, _FireLayer: 1, _Fi
 const softFire = [['Body', { ...bonfire, _FireHot: 0.76, _DayCools: 0.86, _DayTear: 0.35, _TowardEye: 0.3 }], ['Tongue', { ...bonfire, sheet: 'torch', _FireFps: 51.2, _FireHot: 0.88, _FireCools: 0.65, _Soot: 0.1, _DayCools: 0.86, _DayTear: 0.7, _TowardEye: 0.32 }], ['Smoke', {}], ['Spark', { _Round: 1, _TowardEye: 0.34 }]];
 const calm = { _SwayFlap: [0.05, 0.03, 0, 0], _SwayPhase: [1, 2, 0.7, 2.1], _SwayBend: [0, 0, 0, 0] };
 const KeptScenes = 24;
+const switches = (process.env.BENCH_SWITCHES ?? '').split(' ').filter(Boolean);
 
 function keptScene(t, dll, folder, asked) {
   const name = createHash('sha1').update(JSON.stringify([asked, statSync(dll).mtimeMs])).digest('hex').slice(0, 16), kept = join(build, 'scenes', name);
@@ -155,12 +156,12 @@ export function rainOf(o, scene, light, sun, glows, wet) {
 function meshesOf(t, o, folder) {
   const dll = meshesBuilt(t);
   if (o.meshes) return void readdirSync(o.meshes).forEach((f) => linkSync(join(o.meshes, f), join(folder, f)));
-  if (o.scene) return void keptScene(t, dll, folder, [`scene:${o.place}`, `eye=${o.eye.join(',')}`, `at=${o.at.join(',')}`, `reach=${o.reach}`, ...Object.entries(o.asked).map(([k, v]) => `${k}=${v}`), ...o.figures.map((f) => `figure=${f}`)]);
-  run(t.dotnet, [dll, folder, o.place, o.kind, o.furniture ? 'furniture' : 'type', o.seed, o.count, o.variants ?? '-'], t.env);
+  if (o.scene) return void keptScene(t, dll, folder, [`scene:${o.place}`, `eye=${o.eye.join(',')}`, `at=${o.at.join(',')}`, `reach=${o.reach}`, ...Object.entries(o.asked).map(([k, v]) => `${k}=${v}`), ...o.figures.map((f) => `figure=${f}`), ...switches]);
+  run(t.dotnet, [dll, folder, o.place, o.kind, o.furniture ? 'furniture' : 'type', o.seed, o.count, o.variants ?? '-', ...switches], t.env);
 }
 
 const Samplers = {
-  sampler_BaseMap: 'repeat linear', sampler_FireRamp: 'clamp linear', sampler_FireSheet: 'clamp linear', sampler_FireMotion: 'clamp linear', sampler_CloudShadowTex: 'repeat linear', sampler_CutSheet: 'clamp linear slanted', sampler_PointClamp: 'clamp nearest', sampler_point_clamp: 'clamp nearest',
+  sampler_BaseMap: 'repeat linear', sampler_FireRamp: 'clamp linear', sampler_FireSheet: 'clamp linear', sampler_FireMotion: 'clamp linear', sampler_CloudShadowTex: 'repeat linear', sampler_CloudShape: 'repeat linear', sampler_PeakCapGround: 'clamp linear', sampler_CutSheet: 'clamp linear slanted', sampler_PointClamp: 'clamp nearest', sampler_point_clamp: 'clamp nearest',
   sampler_LinearClamp: 'clamp linear', sampler_linear_clamp: 'clamp linear', sampler_LinearClampCompare: 'clamp linear compare',
 };
 

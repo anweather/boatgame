@@ -51,7 +51,9 @@ public sealed class CityBlocks
     public static readonly HashSet<string> FromRecipe = new() { "rib house", "kelp hut", "workshop", "rib hall", "rib bay market", "spine slip", "try-works", "baleen screen-house", "oil store", "kelp drying racks", "bone carver", "oil seller", "baleen maker", "fishmonger", "inn", "bone store", "bone garden", "fish landing", "wool hall", "windmill" };
     public bool? waitingLaid;
 
-    bool Drawn(string city, string kind) => kind != null && (FromRecipe.Contains(kind) || KitBuildings.Waits(city, kind) && (waitingLaid ?? CommandLine.Has(KitBuildings.FlagOf(city))));
+    bool Whole(string city) => city != null && KitBuildings.City(city) != null && (waitingLaid ?? CommandLine.Has(KitBuildings.FlagOf(city)));
+
+    bool Drawn(string city, string kind) => kind != null && (FromRecipe.Contains(kind) || KitBuildings.Waits(city, kind) && Whole(city));
 
     bool Drawn(BuildingType t) => Drawn(t.kitCity, t.kit);
 
@@ -59,7 +61,7 @@ public sealed class CityBlocks
 
     public int doorsteps, causeways;
 
-    bool Settled(BuildingType t) => t.kit != null && t.kitCity != null && KitBuildings.City(t.kitCity) is { braced: true } && (waitingLaid ?? CommandLine.Has(KitBuildings.FlagOf(t.kitCity)));
+    bool Settled(BuildingType t) => t.kit != null && t.kitCity != null && KitBuildings.City(t.kitCity) is { braced: true } && Whole(t.kitCity);
 
     public const float MarketClear = 1f, KitFloorOverStreet = 0.3f;
     public const int PlotSeedFrom = 83, MirroredFrom = 87;
@@ -124,6 +126,7 @@ public sealed class CityBlocks
         }
         if (recipe == null) return;
         if (city.braced) SeenInto(recipe);
+        if (Whole(city.id)) recipe = KitBuildings.Dressed(recipe, seed, seed);
         marketStalls = StallsIn(recipe);
         stallsHeld = marketStalls >= stalls;
         var middle = CityMarketPlace.MarketPlace(plan, wide, type.depth, ground, out marketFall, out marketFallAtPlan);
@@ -277,11 +280,50 @@ public sealed class CityBlocks
 
     public string FrontedSaid(CityPlan plan) => CityFronted.Said(made, plan);
 
-    public IEnumerable<(Vector2 door, Vector2 front)> Doors()
+    KitRecipe Dressed(CityPlot p, KitRecipe r, Vector2 mid)
+    {
+        if (r == null || !Whole(r.city)) return r;
+        var from = p.street is { way: { points: { Count: > 0 } points } } ? points[0] : new Vector3(Mathf.Floor(mid.x / 60f), 0f, Mathf.Floor(mid.y / 60f));
+        return KitBuildings.Dressed(r, Mathf.RoundToInt(from.x * 4f) * 7919 + Mathf.RoundToInt(from.z * 4f), Mathf.RoundToInt(mid.x * 4f) * 7919 + Mathf.RoundToInt(mid.y * 4f));
+    }
+
+    static bool Stepped(Laid k) => k.recipe.dressed && !k.recipe.Walled && k.plot != null && !HoldsWater(k.plot);
+
+    public void DressPieces()
+    {
+        for (int i = 0; i < kits.Count; i++)
+        {
+            var k = kits[i];
+            if (k.recipe.dressed || k.recipe.role != BuildingRole.Furniture || !Whole(k.recipe.city)) continue;
+            int seed = Mathf.RoundToInt(k.corner.x * 4f) * 7919 + Mathf.RoundToInt(k.corner.z * 4f);
+            kits[i] = new Laid(KitBuildings.Dressed(k.recipe, seed, seed), k.corner, k.turn, k.mirrored, k.plot);
+        }
+    }
+
+    static float Sill(Site s, KitRecipe r, bool mirrored, float floorAt, System.Func<Vector2, float> ground)
+    {
+        foreach (var d in r.doors)
+            if (d.at.y < 0.3f) floorAt = Mathf.Max(floorAt, CityDoorSteps.Floor(KitOnGround.Placed(r, s.Corner(0f), s.front, mirrored, d.at.x, d.at.z), s.front, floorAt, ground));
+        return floorAt;
+    }
+
+    public IEnumerable<(int kit, Vector2 door, Vector2 front, float floor)> Sills()
+    {
+        for (int i = 0; i < kits.Count; i++)
+        {
+            var k = kits[i];
+            if (!Stepped(k)) continue;
+            var fwd = k.turn * Vector3.forward;
+            var front = new Vector2(-fwd.x, -fwd.z);
+            foreach (var d in k.recipe.doors) yield return (i, KitOnGround.Placed(k.recipe, k.corner, front, k.mirrored, d.at.x, d.at.z), front, k.corner.y + Mathf.Min(d.at.y, 0.3f));
+        }
+    }
+
+    public IEnumerable<(Vector2 door, Vector2 front)> Doors(bool undressed = false)
     {
         foreach (var k in kits)
         {
-            if (k.recipe.role == BuildingRole.Furniture) continue;
+            if (k.recipe.role == BuildingRole.Furniture || undressed && Stepped(k)) continue;
             var fwd = k.turn * Vector3.forward;
             var front = new Vector2(-fwd.x, -fwd.z);
             foreach (var d in k.recipe.doors) yield return (KitOnGround.Placed(k.recipe, k.corner, front, k.mirrored, d.at.x, d.at.z), front);
@@ -375,14 +417,15 @@ public sealed class CityBlocks
         float floorAt = Mathf.Max(low, p.floor);
         if (Drawn(p.type))
             floorAt = Mathf.Max(low, Mathf.Min(floorAt, ground(s.mid + s.front * (s.d * 0.5f)) + KitFloorOverStreet));
-        var recipe = Recipe(p, s.w, s.d, s.mid, out bool mirrored);
+        var recipe = Dressed(p, Recipe(p, s.w, s.d, s.mid, out bool mirrored), s.mid);
+        if (recipe is { dressed: true, Walled: false }) floorAt = Sill(s, recipe, mirrored, floorAt, ground);
         if (recipe != null) FromKit(s, recipe, mirrored, low - FootSink, floorAt, ground);
         else Plain(s, low - FootSink, floorAt, ground);
     }
 
     bool Wading(Site s, float at, System.Func<Vector2, float> ground)
     {
-        var recipe = Recipe(s.plot, s.w, s.d, s.mid, out bool mirrored);
+        var recipe = Dressed(s.plot, Recipe(s.plot, s.w, s.d, s.mid, out bool mirrored), s.mid);
         if (recipe == null) return false;
         kits.Add(new Laid(recipe, s.Corner(at), Facing(s.front), mirrored, s.plot));
         Made(recipe, s.Corner(at), s.front, mirrored);
@@ -570,7 +613,7 @@ public sealed class CityBlocks
         shedTop = slip.headHeight + CradleHigh + ShipBerth.Needs.y + ShedOver;
         open++;
         overWater++;
-        var yard = Recipe(s.plot, s.w, s.d, s.mid, out bool mirrored);
+        var yard = Dressed(s.plot, Recipe(s.plot, s.w, s.d, s.mid, out bool mirrored), s.mid);
         if (yard != null) SlipFromKit(s, slip, yard, mirrored, ground);
         else
         {

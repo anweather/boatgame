@@ -1,0 +1,575 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "noon": {
+   "sun": "38,205",
+   "sun-strength": 1.7,
+   "behind": "0.80,0.86,0.90",
+   "haze": "2400,25",
+   "shade": 0.5,
+   "sea": "0.36,0.56,0.58,0.05,0.16,0.24,3",
+   "lit": 0.4,
+   "high": "0.34,0.52,0.72"
+  },
+  "evening": {
+   "sun": "12,250",
+   "sun-strength": 1.0,
+   "sun-colour": "1,0.72,0.45",
+   "behind": "0.78,0.72,0.70",
+   "haze": "3500,25",
+   "sky": "0.36,0.42,0.62",
+   "side": "0.33,0.32,0.43",
+   "ground": "0.19,0.18,0.22",
+   "lamps": 0,
+   "lit": 0,
+   "shade": 0.5,
+   "sea": "0.14,0.26,0.32,0.03,0.08,0.16,3",
+   "high": "0.24,0.36,0.58"
+  },
+  "night": {
+   "sun": "3,285",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.5,0.32",
+   "behind": "0.50,0.45,0.54",
+   "haze": "3500,25",
+   "sky": "0.26,0.32,0.5",
+   "side": "0.22,0.24,0.34",
+   "ground": "0.19,0.18,0.22",
+   "lamps": 14,
+   "lit": 2.3,
+   "shade": 0.5,
+   "sea": "0.14,0.26,0.32,0.03,0.08,0.16,3",
+   "high": "0.05,0.10,0.25"
+  }
+ },
+ "views": [
+  {
+   "name": "flint-market-front-noon",
+   "key": "city-chalk-at-flint-market-front",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "noon"
+  },
+  {
+   "name": "flint-market-front-evening",
+   "key": "city-chalk-at-flint-market-front",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "evening"
+  },
+  {
+   "name": "flint-market-front-night",
+   "key": "city-chalk-at-flint-market-front-lit",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "night"
+  },
+  {
+   "name": "flint-market-corner-noon",
+   "key": "city-chalk-at-flint-market-corner",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "noon"
+  },
+  {
+   "name": "flint-market-corner-evening",
+   "key": "city-chalk-at-flint-market-corner",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "evening"
+  },
+  {
+   "name": "flint-market-corner-night",
+   "key": "city-chalk-at-flint-market-corner-lit",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "night"
+  },
+  {
+   "name": "flint-steep-front-noon",
+   "key": "city-chalk-at-flint-steep-front",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "noon"
+  },
+  {
+   "name": "flint-steep-front-evening",
+   "key": "city-chalk-at-flint-steep-front",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "evening"
+  },
+  {
+   "name": "flint-steep-front-night",
+   "key": "city-chalk-at-flint-steep-front-lit",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "night"
+  },
+  {
+   "name": "flint-steep-corner-noon",
+   "key": "city-chalk-at-flint-steep-corner",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "noon"
+  },
+  {
+   "name": "flint-steep-corner-evening",
+   "key": "city-chalk-at-flint-steep-corner",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "evening"
+  },
+  {
+   "name": "flint-steep-corner-night",
+   "key": "city-chalk-at-flint-steep-corner-lit",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "night"
+  },
+  {
+   "name": "flint-steep-door-noon",
+   "key": "city-chalk-at-flint-steep-door",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "cottage-market-front-noon",
+   "key": "city-chalk-at-cottage-market-front",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "noon"
+  },
+  {
+   "name": "cottage-market-front-evening",
+   "key": "city-chalk-at-cottage-market-front",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "evening"
+  },
+  {
+   "name": "cottage-market-front-night",
+   "key": "city-chalk-at-cottage-market-front-lit",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "night"
+  },
+  {
+   "name": "cottage-market-corner-noon",
+   "key": "city-chalk-at-cottage-market-corner",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "noon"
+  },
+  {
+   "name": "cottage-market-corner-evening",
+   "key": "city-chalk-at-cottage-market-corner",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "evening"
+  },
+  {
+   "name": "cottage-market-corner-night",
+   "key": "city-chalk-at-cottage-market-corner-lit",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "night"
+  },
+  {
+   "name": "cottage-steep-front-noon",
+   "key": "city-chalk-at-cottage-steep-front",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "noon"
+  },
+  {
+   "name": "cottage-steep-front-evening",
+   "key": "city-chalk-at-cottage-steep-front",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "evening"
+  },
+  {
+   "name": "cottage-steep-front-night",
+   "key": "city-chalk-at-cottage-steep-front-lit",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "night"
+  },
+  {
+   "name": "cottage-steep-corner-noon",
+   "key": "city-chalk-at-cottage-steep-corner",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "noon"
+  },
+  {
+   "name": "cottage-steep-corner-evening",
+   "key": "city-chalk-at-cottage-steep-corner",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "evening"
+  },
+  {
+   "name": "cottage-steep-corner-night",
+   "key": "city-chalk-at-cottage-steep-corner-lit",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 70,
+   "light": "night"
+  },
+  {
+   "name": "cottage-steep-door-noon",
+   "key": "city-chalk-at-cottage-steep-door",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "street-noon",
+   "key": "city-chalk-1",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 62,
+   "light": "noon"
+  },
+  {
+   "name": "street-evening",
+   "key": "city-chalk-1",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 62,
+   "light": "evening"
+  },
+  {
+   "name": "street-night",
+   "key": "city-chalk-1-lit",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 62,
+   "light": "night"
+  },
+  {
+   "name": "street-side-noon",
+   "key": "city-chalk-2",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 62,
+   "light": "noon"
+  },
+  {
+   "name": "from-300-noon",
+   "key": "city-chalk-300",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 40,
+   "light": "noon"
+  },
+  {
+   "name": "from-300-evening",
+   "key": "city-chalk-300",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 40,
+   "light": "evening"
+  },
+  {
+   "name": "from-300-night",
+   "key": "city-chalk-300-lit",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 40,
+   "light": "night"
+  }
+ ]
+}
