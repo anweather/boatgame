@@ -1,9 +1,10 @@
 // The cloud that stands on an island's peak (B148, #1689; drawn by ForestBeacon with the sky's looks, FarCap's solid heaps without them): one thin cloud
 // born on the weather slope, whole over the summit and poured down the lee side, where it tears and is gone. It is the stuff of the sky's own heaps
 // (HeapStuff) read at a seventh of their size, a real cloud's thickness (CapDense), lit by the sky's sums at a sample, against a low sun as the clouds
-// near by are, at any distance, and under an overcast the overcast's own grey. It is marched through a box of its own, so no other pixel pays for it, and ends softly
-// at the ground (_PeakCapGround, the peak's heights); it hides behind whatever stands before its box's far side, and what
-// stands within the box puts the cloud before it on itself (Air/Shaders/PeakCloud.hlsl; no read of the screen, D20).
+// near by are, at any distance, and under an overcast the overcast's own grey. It is marched through a box of its own, so no other pixel pays for it,
+// and ends softly at the ground (_PeakCapGround, the peak's heights); it hides behind whatever stands before its box's far side, and what stands within
+// the box puts the cloud before it on itself (Air/Shaders/PeakCloud.hlsl; no read of the screen, D20). Four pixels side by side begin their march a
+// quarter of a stride apart and share what they find (OfFour), so no grain is left where a low sun lights it hard.
 Shader "Boat/Peak Cap"
 {
     SubShader
@@ -20,7 +21,7 @@ Shader "Boat/Peak Cap"
             Cull Front
 
             HLSLPROGRAM
-            #pragma target 3.5
+            #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ SKY_FLUFF SKY_HEAPS SKY_ALL SKY_MIXED
@@ -45,17 +46,36 @@ Shader "Boat/Peak Cap"
                 return o;
             }
 
+            static const float4 CapTurns = float4(0.0, 0.5, 0.75, 0.25);
+
+            float CapTurn(float2 pixel)
+            {
+                uint2 lane = (uint2)pixel & 1;
+                return (InterleavedGradientNoise(floor(pixel * 0.5), 0) + CapTurns[lane.x + 2 * lane.y] * 4.0) * 0.25;
+            }
+
+            float4 OfFour(float4 own, float2 pixel)
+            {
+                float2 toward = 0.5 - (float2)((uint2)pixel & 1);
+                own += toward.x * ddx_fine(own);
+                return own + toward.y * ddy_fine(own);
+            }
+
             half4 Frag(Varyings i, out float depth : SV_Depth) : SV_Target
             {
                 depth = i.positionCS.z;
                 Silver = _MoonSilver;
                 float3 d = normalize(i.trueWS - _WorldSpaceCameraPos), sun = normalize(_SunDirection), light;
-                float begins, transmit = CapMarched(d, sun, InterleavedGradientNoise(i.positionCS.xy, 0), i.cast, true, light, begins);
-                if (transmit >= 1.0) return 0.0;
-                float4 front = TransformWorldToHClip(_WorldSpaceCameraPos + (EarthBent(_WorldSpaceCameraPos + d * begins) - _WorldSpaceCameraPos) * CapPulled);
-                depth = front.z / front.w;
-                float3 seen = CapByNight(AiredToward(light / max(1.0 - transmit, 1e-4), i.trueWS), d, sun);
-                return half4(seen, 1.0) * CapCovers(transmit) * CapKept(length(i.trueWS - _WorldSpaceCameraPos));
+                float begins, transmit = CapMarched(d, sun, CapTurn(i.positionCS.xy), i.cast, true, light, begins);
+                float4 own = 0.0;
+                [branch] if (transmit < 1.0)
+                {
+                    float4 front = TransformWorldToHClip(_WorldSpaceCameraPos + (EarthBent(_WorldSpaceCameraPos + d * begins) - _WorldSpaceCameraPos) * CapPulled);
+                    depth = front.z / front.w;
+                    float3 seen = CapByNight(AiredToward(light / max(1.0 - transmit, 1e-4), i.trueWS), d, sun);
+                    own = float4(seen, 1.0) * CapCovers(transmit) * CapKept(length(i.trueWS - _WorldSpaceCameraPos));
+                }
+                return OfFour(own, i.positionCS.xy);
             }
             ENDHLSL
         }
