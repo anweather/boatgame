@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -70,9 +72,45 @@ public class KitAfarTests
             Assert.That(uv.x is > 0f and < 1f && uv.y is > 0f and < 1f);
             for (int level = 0; level < 2; level++)
             {
-                int wide = AfarSheet.Wide >> level, high = sheet.High >> level;
+                int wide = sheet.Wide >> level, high = sheet.High >> level;
                 Near(Light(KitMesh.ColourOf(Wall)), Light(sheet.Mips[level][(int)(uv.y * high) * wide + (int)(uv.x * wide)]), 0.06f, "a dot at size " + level);
             }
+        }
+    }
+
+    static AfarSheet Crowded(int charts, out List<KitMesh.Skin> skins)
+    {
+        var sheet = new AfarSheet();
+        skins = new List<KitMesh.Skin>();
+        for (int k = 0; k < charts; k++)
+        {
+            int wide = 24 + k % 90, high = 24 + k % 70;
+            var skin = new KitMesh.Skin(AfarSheet.Look);
+            skin.uvs.Add(new Vector2(wide * 0.5f, high * 0.5f));
+            sheet.Take(skin, 0, 1, wide, high, Enumerable.Repeat(ColourOf(k), wide * high).ToArray());
+            skins.Add(skin);
+        }
+        sheet.Pack();
+        return sheet;
+    }
+
+    static Color32 ColourOf(int k) => new((byte)(k % 251), (byte)(k / 251 % 251), 90, 255);
+
+    [TestCase(40, 0)]
+    [TestCase(3300, 0)]
+    [TestCase(6600, 1)]
+    [TestCase(30000, 2)]
+    public void NoCityBringsMoreHousesThanACardTakes(int charts, int halvings)
+    {
+        var sheet = Crowded(charts, out var skins);
+        Assert.That(sheet.Wide, Is.LessThanOrEqualTo(AfarSheet.Most));
+        Assert.That(sheet.High, Is.LessThanOrEqualTo(AfarSheet.Most));
+        Assert.That(sheet.Pixels.Length, Is.EqualTo(sheet.Wide * sheet.High));
+        Assert.That(sheet.Halvings, Is.EqualTo(halvings));
+        for (int k = 0; k < charts; k++)
+        {
+            var dot = sheet.Pixels[(int)(skins[k].uvs[0].y * sheet.High) * sheet.Wide + (int)(skins[k].uvs[0].x * sheet.Wide)];
+            Assert.That(dot, Is.EqualTo(ColourOf(k)), $"chart {k}");
         }
     }
 
