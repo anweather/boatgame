@@ -247,11 +247,37 @@ public sealed class CityBlocks
 
     public string FrontedSaid(CityPlan plan) => CityFronted.Said(made, plan);
 
-    public IEnumerable<(Vector2 door, Vector2 front)> Doors()
+    KitRecipe Dressed(CityPlot p, KitRecipe r, Vector2 mid)
+    {
+        if (r == null || !waitingLaid) return r;
+        var from = p.street is { way: { points: { Count: > 0 } points } } ? points[0] : new Vector3(Mathf.Floor(mid.x / 60f), 0f, Mathf.Floor(mid.y / 60f));
+        return KitBuildings.Dressed(r, Mathf.RoundToInt(from.x * 4f) * 7919 + Mathf.RoundToInt(from.z * 4f), Mathf.RoundToInt(mid.x * 4f) * 7919 + Mathf.RoundToInt(mid.y * 4f));
+    }
+
+    static float Sill(Site s, KitRecipe r, bool mirrored, float floorAt, System.Func<Vector2, float> ground)
+    {
+        foreach (var d in r.doors)
+            if (d.at.y < 0.3f) floorAt = Mathf.Max(floorAt, CityDoorSteps.Floor(KitOnGround.Placed(r, s.Corner(0f), s.front, mirrored, d.at.x, d.at.z), s.front, floorAt, ground));
+        return floorAt;
+    }
+
+    public IEnumerable<(int kit, Vector2 door, Vector2 front, float floor)> Sills()
+    {
+        for (int i = 0; i < kits.Count; i++)
+        {
+            var k = kits[i];
+            if (!k.recipe.dressed || k.recipe.Walled || k.recipe.role == BuildingRole.Furniture) continue;
+            var fwd = k.turn * Vector3.forward;
+            var front = new Vector2(-fwd.x, -fwd.z);
+            foreach (var d in k.recipe.doors) yield return (i, KitOnGround.Placed(k.recipe, k.corner, front, k.mirrored, d.at.x, d.at.z), front, k.corner.y + Mathf.Min(d.at.y, 0.3f));
+        }
+    }
+
+    public IEnumerable<(Vector2 door, Vector2 front)> Doors(bool undressed = false)
     {
         foreach (var k in kits)
         {
-            if (k.recipe.role == BuildingRole.Furniture) continue;
+            if (k.recipe.role == BuildingRole.Furniture || undressed && k.recipe.dressed && !k.recipe.Walled) continue;
             var fwd = k.turn * Vector3.forward;
             var front = new Vector2(-fwd.x, -fwd.z);
             foreach (var d in k.recipe.doors) yield return (KitOnGround.Placed(k.recipe, k.corner, front, k.mirrored, d.at.x, d.at.z), front);
@@ -338,7 +364,8 @@ public sealed class CityBlocks
         float floorAt = Mathf.Max(low, p.floor);
         if (Drawn(p.type))
             floorAt = Mathf.Max(low, Mathf.Min(floorAt, ground(s.mid + s.front * (s.d * 0.5f)) + KitFloorOverStreet));
-        var recipe = Recipe(p, s.w, s.d, s.mid, out bool mirrored);
+        var recipe = Dressed(p, Recipe(p, s.w, s.d, s.mid, out bool mirrored), s.mid);
+        if (recipe is { dressed: true, Walled: false }) floorAt = Sill(s, recipe, mirrored, floorAt, ground);
         if (recipe != null) FromKit(s, recipe, mirrored, low - FootSink, floorAt, ground);
         else Plain(s, low - FootSink, floorAt, ground);
     }

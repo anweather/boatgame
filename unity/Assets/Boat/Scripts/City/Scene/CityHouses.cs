@@ -49,7 +49,7 @@ public static class CityHouses
 
     static bool NearOnly(KitRecipe r) => r.role == BuildingRole.Furniture && BoneWall.Part(r.type) == null && r.type != BoneFieldWall.Name;
 
-    public static Tiled TilesOf(CityBlocks blocks)
+    public static Tiled TilesOf(CityBlocks blocks, bool grained = false)
     {
         var made = new Tiled();
         var tiles = new Dictionary<long, HouseTile>();
@@ -84,6 +84,9 @@ public static class CityHouses
                 made.afar.Lay(afar, t.block, k.corner, k.turn, k.mirrored);
             }
             t.at /= Mathf.Max(1, t.kits);
+            if (!grained) return;
+            KitGrain.LaidAll(t.whole);
+            KitGrain.LaidAll(t.walkedInto);
         });
         return made;
     }

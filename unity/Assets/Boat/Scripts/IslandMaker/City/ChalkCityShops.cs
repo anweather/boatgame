@@ -17,8 +17,8 @@ public static class ChalkCityShops
         KitParts.Wall(r, Flint, null, Sarsen, new Vector3(wx + ww - Thick, 0f, wz), false, wd - Thick, low, Thick, Plinth);
         KitParts.Wall(r, Flint, Chalk, Sarsen, new Vector3(wx, 0f, wz + wd - Thick), true, ww, low, Thick, Plinth, new KitOpening(ww * 0.5f - 0.45f, 0.9f, 0.8f, 0.9f));
         float rise = d * 0.6f, wrise = ww * 0.5f;
-        KitParts.ShingleRoof(r, RoofStraw, Flint, new Vector3(Inset - 0.2f, high, Inset - 0.2f), w + 0.4f, d + 0.4f, rise, false);
-        KitParts.ShingleRoof(r, RoofStraw, Flint, new Vector3(wx - 0.2f, low, wz), ww + 0.4f, wd + 0.2f, wrise, true);
+        StrawRoof(r, Flint, new Vector3(Inset - 0.2f, high, Inset - 0.2f), w + 0.4f, d + 0.4f, rise, false, 0.2f, 0.2f);
+        StrawRoof(r, Flint, new Vector3(wx - 0.2f, low, wz), ww + 0.4f, wd + 0.2f, wrise, true, 0.2f, 0.2f);
         float zb = wz + wd, ob = Mathf.Min(2.8f, r.depth - zb - 0.3f);
         KitBuildings.Slab(r, KitPart.Footing, Flint, new Vector3(ox - 1.4f, 0f, zb), new Vector3(ox + 1.4f, 0.8f, zb + ob));
         r.Begin(KitPart.Wall, Chalk);
@@ -58,7 +58,7 @@ public static class ChalkCityShops
         KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, fz, w, d, high, Thick, Plinth, front);
         r.Door(cx, 1.6f, 2.4f, fz);
         float rise = w * 0.62f, hy = high + 1.1f;
-        KitParts.ShingleRoof(r, RoofStraw, Flint, new Vector3(Inset - 0.2f, high, fz - 0.2f), w + 0.4f, d + 0.4f, rise, true);
+        StrawRoof(r, Flint, new Vector3(Inset - 0.2f, high, fz - 0.2f), w + 0.4f, d + 0.4f, rise, true, 0.2f, 0.2f);
         KitParts.Beam(r, Oak, new Vector3(cx, hy, fz + 0.8f), new Vector3(cx, hy, 0.15f), 0.25f, false);
         KitParts.Lashing(r, new Vector3(cx, hy - 0.15f, 0.35f), 0.08f);
         KitParts.Beam(r, CityLooks.Rope, new Vector3(cx, hy - 0.2f, 0.35f), new Vector3(cx, 2.6f, 0.35f), 0.04f);
@@ -99,7 +99,7 @@ public static class ChalkCityShops
         }
         KitParts.Beam(r, Oak, new Vector3(Inset, high, Inset + 0.2f), new Vector3(Inset + w, high, Inset + 0.2f), 0.25f, false);
         float rise = w * 0.5f;
-        KitParts.ShingleRoof(r, RoofStraw, Oak, new Vector3(Inset - 0.25f, high, Inset - 0.3f), w + 0.5f, d + 0.6f, rise, true);
+        StrawRoof(r, Oak, new Vector3(Inset - 0.25f, high, Inset - 0.3f), w + 0.5f, d + 0.6f, rise, true, 0.25f, 0.3f);
         KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(cx - 1f, 0f, back - 1.2f), new Vector3(cx + 1f, 0.8f, back));
         r.Begin(KitPart.Wall, Chalk);
         r.Add(SolidShape.Pyramid, Chalk, new Vector3(cx, 2.55f, back - 0.6f), new Vector3(2f, 1.1f, 1.2f), Quaternion.identity);
@@ -129,7 +129,7 @@ public static class ChalkCityShops
         KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, z0, w, d, high, Thick, 0.4f, front);
         r.Door(Inset + door + KitBuildings.DoorWide * 0.5f, KitBuildings.DoorWide, KitBuildings.DoorHigh, z0);
         float rise = d * 0.45f;
-        KitParts.ShingleRoof(r, RoofStraw, Flint, new Vector3(Inset - 0.2f, high, z0 - 0.2f), w + 0.4f, d + 0.4f, rise, false);
+        StrawRoof(r, Flint, new Vector3(Inset - 0.2f, high, z0 - 0.2f), w + 0.4f, d + 0.4f, rise, false, 0.2f, 0.2f);
         float sx0 = Inset + 0.3f, sx1 = Inset + door - 0.3f;
         foreach (float x in new[] { sx0, sx1 }) KitParts.Post(r, Ash, new Vector3(x, 0f, 0.35f), 2f, 0.12f);
         Slope(r, RoofStraw, sx0 - 0.2f, sx1 + 0.2f, 2.45f, z0, 2f, 0.2f);

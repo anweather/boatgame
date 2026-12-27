@@ -96,6 +96,7 @@ public static class ChalkKit
         fieldWall = ChalkCityFronts.FieldWall,
         villagePlay = "oak seesaw",
         doorLamp = "chalk cresset",
+        dress = ChalkCityDress.Of,
         waiting = new[] { "flint house", "lean-to cottage", "shipyard slip", "tithe barn", "loom hall", "tannery", "tar shed", "bakery", "chandlery", "smithy", "cider house", "warehouse", "burial ground" },
         people = new KitPeople(Ash, CommandLine.Has(KitBuildings.WaitingFlag) ? Undyed : Greys, Flint, Chalk),
         streetPieces = new System.Collections.Generic.Dictionary<string, string>

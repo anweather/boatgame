@@ -262,6 +262,31 @@ public sealed class CityPaving
     public readonly List<(Vector2 from, Vector2 to)> paths = new();
     public float pathMetres;
 
+    public void DoorPaths(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> ground)
+    {
+        foreach (var (kit, door, front, floor) in blocks.Sills())
+        {
+            float length = PathFor(plan, door, front);
+            if (length <= 0f) continue;
+            paths.Add((door, door + front * length));
+            pathMetres += length;
+            var way = CityDoorSteps.Way(door, front, floor, length, ground);
+            CityDoorSteps.Lay(Of(Surface.Path), way, door, front, ground);
+            var laid = blocks.kits[kit];
+            var solid = CityDoorSteps.Solid(way, door, front, laid.corner, laid.turn);
+            if (blocks.held.TryGetValue(kit, out var known)) known.AddRange(solid);
+            else blocks.held[kit] = solid;
+        }
+    }
+
+    static float PathFor(CityPlan plan, Vector2 door, Vector2 front)
+    {
+        for (float t = 0f; t <= PathLongest; t += PathStep)
+            foreach (var st in plan.streets)
+                if (st.way.Nearest(door + front * t, out _) < st.way.halfWidth - PathIn) return t;
+        return 0f;
+    }
+
     public void DoorPaths(CityPlan plan, IEnumerable<(Vector2 door, Vector2 front)> doors, System.Func<Vector2, float> ground)
     {
         foreach (var (door, front) in doors)

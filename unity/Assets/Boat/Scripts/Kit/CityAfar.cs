@@ -67,7 +67,7 @@ public sealed class CityAfar
         {
             var r = all[i].recipe;
             string kind = $"{r.city}|{r.type}|{Mathf.RoundToInt(r.frontage * 100f)}|{Mathf.RoundToInt(r.depth * 100f)}|";
-            string form = kind + (all[i].shared ? $"{r.variant.tall}{r.variant.extra}" : $"={prints[i]}"), key = all[i].shared ? $"{form}{r.variant.door}{r.variant.age}" : form;
+            string form = kind + (all[i].shared ? $"{r.variant.tall}{r.variant.extra}" : $"={prints[i]}"), key = all[i].shared ? $"{form}{r.variant.door}{r.variant.age}{(r.dressed ? $"t{r.tone}" : "")}" : form;
             if (!known.TryGetValue(key, out madeOf[i]))
             {
                 if (!forms.TryGetValue(form, out var f)) shapes.Add(forms[form] = f = new Form { recipe = r });

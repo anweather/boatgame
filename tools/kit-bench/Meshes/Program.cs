@@ -110,7 +110,7 @@ public static class Program
         Write(folder, new List<Thing> { new() { what = "near", mesh = whole, door = "", bare = true } }, scene, new
         {
             eye = A(eye), at = A(at), water = 0f, lo = A(middle - half), hi = A(middle + half), canopies = Array.Empty<float[]>(), smokes = Array.Empty<float[]>(), rooms = Array.Empty<object>(), lamps = LampsOf(lamps), row = false, cut = false,
-        });
+        }, new PlaceGlow[] { new(CityLooks.Window, 0.6f) });
         Console.WriteLine(said);
         return 0;
     }
