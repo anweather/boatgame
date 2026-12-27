@@ -64,11 +64,11 @@ Shader "Boat/Falls Water"
                 return o;
             }
 
-            half3 Lit(half3 albedo, float3 n, half3 light)
+            half3 Lit(half3 albedo, float3 n)
             {
                 float3 sun = normalize(_SunDirection.xyz);
                 half3 sky = SampleSH(half3(0, 1, 0));
-                return albedo * (sky * 1.1 + light * (0.35 + 0.4 * saturate(abs(dot(n, sun)))));
+                return albedo * (sky * 1.1 + _MainLightColor.rgb * (0.35 + 0.4 * saturate(abs(dot(n, sun)))));
             }
 
             half4 Frag(Varyings i) : SV_Target
@@ -77,7 +77,6 @@ Shader "Boat/Falls Water"
                 float far = length(i.world - _WorldSpaceCameraPos);
                 float3 view = (i.world - _WorldSpaceCameraPos) / max(far, 1e-3);
                 float3 sun = normalize(_SunDirection.xyz);
-                half3 cloud = (half3)PeakClouded(0.0, i.world), through = (half3)PeakClouded(1.0, i.world) - cloud, light = _MainLightColor.rgb * through;
                 if (_Kind < 0.5)
                 {
                     float run = i.uv.y - clock * 7.0;
@@ -90,16 +89,16 @@ Shader "Boat/Falls Water"
                     float veil = lerp(0.14, 0.24, s);
                     float thick = lerp(0.7, saturate(veil + body * 0.8), seen);
                     float white = saturate(0.3 + 0.5 * (fine - 0.35) * body + 0.4 * s * body);
-                    float shining = pow(saturate(dot(view, sun)), 6.0) * saturate(sun.y * 4.0 + 0.2);
+                    float through = pow(saturate(dot(view, sun)), 6.0) * saturate(sun.y * 4.0 + 0.2);
                     half3 albedo = lerp(half3(0.42, 0.47, 0.47), half3(0.9, 0.93, 0.94), lerp(0.75, white, seen));
-                    half3 c = Lit(albedo, normalize(i.normal), light) + light * shining * (0.25 + 0.5 * (1.0 - body));
+                    half3 c = Lit(albedo, normalize(i.normal)) + _MainLightColor.rgb * through * (0.25 + 0.5 * (1.0 - body));
                     float a = i.color.a * thick;
-                    return half4(AiredBy(cloud + through * c, far), a);
+                    return half4(AiredBy((half3)PeakClouded(c, i.world), far), a);
                 }
                 float facing = saturate(-view.y);
                 float glance = pow(1.0 - facing, 4.0);
                 half3 sky = SampleSH(half3(0, 1, 0)) * 1.15;
-                half3 deep = half3(0.012, 0.022, 0.02) * (sky + light * 0.3);
+                half3 deep = half3(0.012, 0.022, 0.02) * (sky + _MainLightColor.rgb * 0.3);
                 float foam;
                 float3 n = float3(0, 1, 0);
                 if (_Kind < 1.5)
@@ -132,10 +131,10 @@ Shader "Boat/Falls Water"
                 float3 bounced = reflect(view, n);
                 float fresnel = 0.03 + 0.97 * pow(1.0 - saturate(dot(-view, n)), 5.0);
                 half3 water = lerp(deep, SampleSH(bounced) * 0.7, saturate(fresnel * 0.8));
-                water += light * pow(saturate(dot(bounced, sun)), 180.0) * 1.5;
-                half3 c = lerp(water, Lit(half3(0.9, 0.93, 0.94), float3(0, 1, 0), light), foam);
+                water += _MainLightColor.rgb * pow(saturate(dot(bounced, sun)), 180.0) * 1.5;
+                half3 c = lerp(water, Lit(half3(0.9, 0.93, 0.94), float3(0, 1, 0)), foam);
                 float a = i.color.a * lerp(0.9 + 0.08 * glance, 0.97, foam);
-                return half4(AiredBy(cloud + through * c, far), a);
+                return half4(AiredBy((half3)PeakClouded(c, i.world), far), a);
             }
             ENDHLSL
         }

@@ -142,7 +142,8 @@ Shader "Boat/Gorge Water"
                 half3 c = lerp(body * hides, mirrored, saturate(fresnel)) / max(a, 1e-3) + light.color * gleam;
                 c = lerp(c, foam, white);
                 a = lerp(a, 1.0, white * 0.95) * smoothstep(-0.03, 0.05, deep);
-                return half4(AiredBy((half3)PeakClouded(c, i.world), far), a);
+                half3 cloud = (half3)PeakClouded(0.0, i.world), clear = (half3)PeakClouded(1.0, i.world) - cloud;
+                return half4(AiredBy(cloud + clear * clear * c, far), a);
             }
             ENDHLSL
         }

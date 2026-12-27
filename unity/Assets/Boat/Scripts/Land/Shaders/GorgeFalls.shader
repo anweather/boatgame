@@ -126,7 +126,8 @@ Shader "Boat/Gorge Falls"
                 #if defined(_HOME_FALL)
                 a *= i.broke.y * lerp(sqrt(i.broke.z), 1.6, 0.8 * i.broke.w);
                 #endif
-                return half4(AiredBy((half3)PeakClouded(c, i.world), far), saturate(a));
+                half3 cloud = (half3)PeakClouded(0.0, i.world), clear = (half3)PeakClouded(1.0, i.world) - cloud;
+                return half4(AiredBy(cloud + clear * clear * c, far), saturate(a));
             }
             ENDHLSL
         }
