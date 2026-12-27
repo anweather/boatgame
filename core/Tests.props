@@ -24,7 +24,7 @@
 
   <ItemGroup>
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Light/EveningLightTests.cs" Project="light" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/GrassByStonesTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/GrassByStonesTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Light/LowSunThinTests.cs" Project="light" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/FarNoiseTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Light/LeafLightTests.cs" Project="light" />
@@ -33,8 +33,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Leaves/IslandLeavesTests.cs" Project="leaves" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SaveFolderTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SeededTests.cs" Project="world" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SolidFolkTests.cs" Project="world" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/FolkMannersTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/SolidFolkTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/FolkMannersTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/HeardFromTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/LowWorkTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/FrameTurnTests.cs" Project="frame" />
@@ -54,7 +54,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Fire/FireHeatTests.cs" Project="fire" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Climate/IceMeltTests.cs" Project="climate" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Climate/IceStackTests.cs" Project="climate" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/PlayerHarmTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/PlayerHarmTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Chances/ChanceMomentsInPlayTests.cs" Project="chances" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SharedRolesTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/PicturePaceTests.cs" Project="world" />
@@ -62,8 +62,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/CommandLineTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/HurryStretchTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/GameDayTests.cs" Project="world" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/PaceRecordTests.cs" Project="world" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/KeptGroundTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/PaceRecordTests.cs" Project="save" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/KeptGroundTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Chances/ChancesInPlayTests.cs" Project="chances" />
     <BoatTest Include="$(CoreTests)ChemistryTests.cs" Project="chemistry" />
     <BoatTest Include="$(CoreTests)MeteorStrikeTests.cs" Project="chemistry" Why="the strike is proved on the piece's own meteor: its numbers from the chemistry rules, its cells handed to the core's cast" />

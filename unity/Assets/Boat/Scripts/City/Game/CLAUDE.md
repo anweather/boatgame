@@ -207,7 +207,7 @@ it is, shows it and says what is not proved.
 - **Faces:** whoever draws people that talk says where their faces are (`World/FacesNear`); `VillagePeople` does. Friends' come from `Crews.Shared`.
 - **Letters:** `Assets/Resources/Lettering/<a voice's id>.ttf`, made by `tools/words/letters.py`; `CREDITS.md` and each licence beside them.
 - **The player's settings:** `Settings.WordsSize`, `WordsGlow`, `WordsUnder` (drawn by the menu's `WordsUnderShown`).
-- **An arm's length:** `World/SolidFolk` bends the player's step (75 cm from a face with room, 46 from middle to middle with none, through at the last);
+- **An arm's length:** `People/SolidFolk` bends the player's step (75 cm from a face with room, 46 from middle to middle with none, through at the last);
   `Scene/FolkSolid` tells it a kept town's people; `VillagerShown` leaves out a head the eye is in. The kept towns' people cannot step back: one mesh.
 - **Prove a change:** `WordsInAirTests`, `WalkedUpToTests` (`core/Tests.Integration.Islands`), `SolidFolkTests` (`core/Tests.World`).
 

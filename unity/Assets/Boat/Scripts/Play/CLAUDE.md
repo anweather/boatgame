@@ -171,7 +171,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   (`IShared.Struck`, `NetSailor.StruckRpc`), where `Sailor.TakeBlow` pushes the body always (`Stagger`, eased over
   `StaggerFor`, walking ashore or on deck) and knocks it down only when the host lets players hurt players and the
   blow is `HeldPole.KnocksFrom` or more. The one rule is `PlayerHarm.Hurts(by, struck, setting)` (World,
-  `core/Tests.World/PlayerHarmTests`, B492): another player's harm only with the setting on, one's own always, the
+  `core/Tests.Boats/PlayerHarmTests`, B492): another player's harm only with the setting on, one's own always, the
   world's always; the hand blow (its sender's client id, `StruckRpc`'s `RpcParams`) and the lightning charm ask it. Boats harm no player either way. `PlayerBlowsTests`; two players:
   `node tools/make/net.mjs <folder> 70 local strike` (`Net/Runs/NetStrikeTest`, the host chopping an oar through the
   joiner's body off and then on, through `PolesHeld.TestSwing`).
@@ -815,5 +815,5 @@ lines first; open a picture only where a line doesn't say enough.
 
 ## The hand with the purse (#1563)
 
-`Sailor.PurseHand` (-1 none) and `PurseReach` are the trade's to set: that hand is laid by `World/OpenPalm` (`RobotBody.OpensPalm`), is no arm held up (`FreeHands.Without`)
+`Sailor.PurseHand` (-1 none) and `PurseReach` are the trade's to set: that hand is laid by `People/OpenPalm` (`RobotBody.OpensPalm`), is no arm held up (`FreeHands.Without`)
 and takes hold of no handle. `Hips` and `Palm` say where a body's hip and palm are, for this player (`IHere`) and a friend (`IShared`).

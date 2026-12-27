@@ -245,7 +245,7 @@ Scripts/Sea/Breakers.cs          shared
 Scripts/Sea/BreakersForJobs.cs   shared
 Scripts/Sky/Pace.cs              shared
 Scripts/Sky/PaceSettings.cs      shared
-Scripts/World/PaceRecord.cs        shared
+Scripts/Save/PaceRecord.cs        shared
 Scripts/Sea/SeaSampler.cs        shared
 Scripts/Sea/SeaCurrents.cs       shared
 Scripts/Sea/SeaCurrentWaters.cs  shared
@@ -398,3 +398,14 @@ Scripts/Sea/Shaders/Wake.shader              near
 Scripts/Sea/Shaders/WetSand.compute          middle
 Scripts/Sea/Shaders/WindLine.shader          near
 Scripts/People/Shapes/PeopleShapes.cs   shared
+Scripts/CityKinds/Faces/CityNames.cs shared
+Scripts/LandPlan/Finds.cs        shared
+Scripts/People/FolkManners.cs    shared
+Scripts/IslandMaker/GrassByStones.cs shared
+Scripts/LandPlan/HomeFall.cs     shared
+Scripts/LandPlan/KeptGround.cs   shared
+Scripts/People/OpenPalm.cs       shared
+Scripts/BoatPlan/PlayerHarm.cs   shared
+Scripts/LandPlan/SeatStone.cs    shared
+Scripts/People/SolidFolk.cs      shared
+Scripts/BoatPlan/Throwing.cs     shared

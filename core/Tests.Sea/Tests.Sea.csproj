@@ -11,6 +11,7 @@
     <Compile Include="../../unity/Assets/Boat/Scripts/Sea/WashTongues.cs" Link="Game/WashTongues.cs" />
     <BoatModule Include="boatplan" Why="the test file WhirlpoolTests.cs uses BoatWeight.cs" />
     <BoatModule Include="sea;world;far;sky;air" />
+    <BoatModule Include="save" Why="sky's PaceSettings.cs uses PaceRecord.cs" />
     <BoatModule Include="frame" />
     <BoatModule Include="chances" Why="player's TrailedLinePlan.cs uses ChanceMoment.cs" />
     <BoatModule Include="leaves" Why="islandmaker's HomeFallen.cs uses CutLeaves.cs" />

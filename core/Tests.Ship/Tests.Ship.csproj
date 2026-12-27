@@ -7,6 +7,7 @@
     <Compile Include="../Tests/SideBySide.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="boatplan" />
     <BoatModule Include="ship;world;landplan;far;sky;sea;look;land;boats;air" />
+    <BoatModule Include="save" />
     <BoatModule Include="frame" Why="far's FarSights.cs uses TrueSize.cs" />
     <BoatModule Include="chances" Why="boats's ChafedLines.cs uses ChanceBook.cs" />
     <BoatModule Include="leaves" Why="kit's IslandSprayCanvas.cs uses CutLeaves.cs" />

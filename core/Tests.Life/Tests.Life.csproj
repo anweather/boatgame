@@ -6,6 +6,7 @@
   <ItemGroup>
     <BoatModule Include="look" />
     <BoatModule Include="life;world;landplan;far;sky;air;sea" />
+    <BoatModule Include="save" Why="sky's PaceSettings.cs uses PaceRecord.cs" />
     <BoatModule Include="frame" />
     <BoatModule Include="chances" />
     <BoatModule Include="leaves" />

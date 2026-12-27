@@ -6,6 +6,7 @@
   <ItemGroup>
     <BoatModule Include="boatplan" />
     <BoatModule Include="measure;world;landplan;far;sky;sea;look;land;boats;editor;air" />
+    <BoatModule Include="save" />
     <BoatModule Include="frame" />
     <BoatModule Include="chances" />
     <BoatModule Include="leaves" />

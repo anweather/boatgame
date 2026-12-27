@@ -92,12 +92,12 @@ module strike   uses
 module paths    uses world
 module landplan uses world frame leaves climate paths
 module valleychem uses world light fire climate landplan chemistry
-module patches  uses world
+module patches  uses world save
 module materials uses world light air
 module goals    uses world climate
 module people   uses world frame
 module games    uses world
-module talk     uses world climate goals
+module talk     uses world citykindfaces climate goals
 module citykindfaces uses world
 module kit      uses world frame leaves light materials citykindfaces
 module islandmaker uses world leaves light fire climate landplan paths citykindfaces materials kit
@@ -110,7 +110,7 @@ module asks     uses world landplan goals chart kit materials
 module save     uses world chances climate
 module air      uses world
 module far      uses world frame light fire air
-module sky      uses world light climate air far
+module sky      uses world save light climate air far
 module sea      uses world frame light sky air far
 module planfaces uses world fire landplan air far sky
 module ice      uses world climate sky air far sea
@@ -123,8 +123,8 @@ module ship     uses world landplan save sky air far sea look land boats patches
 module meteor   uses world chances climate landplan save sky air far sea ice look land boats patches strike boatplan materials
 module city     uses world frame light fire climate landplan paths save sky air far sea look land islandmaker boats talk goals asks people boatplan citykindfaces citykind materials kit patches
 module player   uses world frame chances climate people landplan dinosaurs save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
-module trade    uses world landplan goals asks sky land islandmaker boats talk city materials kit
-module sound    uses world climate landplan sky air far sea land life boats ship player patches boatplan
+module trade    uses world people landplan goals asks sky land islandmaker boats talk city materials kit
+module sound    uses world goals climate landplan sky air far sea land life boats ship player patches boatplan
 module net      uses world chances landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu
 module menu     uses world chances landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan
 module measure  uses *

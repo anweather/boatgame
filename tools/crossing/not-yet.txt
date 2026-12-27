@@ -126,6 +126,7 @@ City/Scene/TownPacked.cs
 City/Scene/TownScatterKept.cs
 City/Scene/TownWords.cs
 CityKinds/CityKinds.cs
+CityKinds/Faces/CityNames.cs
 Climate/IceStack.cs
 Climate/RuinSaved.cs
 Climate/StormShape.cs
@@ -545,6 +546,7 @@ Play/StormArrivalLog.cs
 Play/TrailedLinePlan.cs
 Save/FileSaveStore.cs
 Save/Grisu.cs
+Save/PaceRecord.cs
 Save/SaveCompare.cs
 Save/SaveGame.cs
 Save/SaveJson.cs
@@ -637,8 +639,6 @@ ValleyChem/ValleyCellLook.cs
 ValleyChem/ValleyCells.cs
 ValleyChem/ValleyChemistry.cs
 ValleyChem/ValleyWind.cs
-World/CityNames.cs
 World/Cost.cs
-World/PaceRecord.cs
 World/SameWorld.cs
 World/SaveFolder.cs

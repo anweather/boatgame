@@ -3054,7 +3054,7 @@ and the sailing word follows once in brackets.
   cuts the line; held while empty, the gun is wound and loaded again in about 10 s.
 
 **Throw**
-: A thing in one hand thrown along the look (G10, `World/Throwing`, shared with the harpoon of D24 and the
+: A thing in one hand thrown along the look (G10, `BoatPlan/Throwing`, shared with the harpoon of D24 and the
   harpoon gun's flight): the other, empty hand closed winds it up while the aim ring fills over a second, and
   opening the holding hand throws it as hard as the ring filled, at most 14 m/s for a 1.5 kg thing. The same wind-up and look give the same throw; letting
   go with no wind-up is the plain drop.

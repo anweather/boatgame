@@ -854,7 +854,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   bright while the door is unlocked (`FireEvening`, the lamp lit too), low asleep behind a shut door (`FireAsleep`),
   banked with nobody in (`FireBanked`); a small flame over a burning hearth or a lit lamp. Cost: a loop over 16 boxes
   for every pixel of a kit material, the rest only inside a box; the arrays 16 vectors a few times a second.
-- **No grass through a floor:** `CityBare.built` (a `World/KeptGround` at 0.4 m) marks every building's footprint,
+- **No grass through a floor:** `CityBare.built` (a `LandPlan/KeptGround` at 0.4 m) marks every building's footprint,
   `BuiltRound` round it and `BuiltStep` more before its front; the island's plan carries it (`IslandPlan.built`),
   the grass's shader cuts its blades by a texture of it (`GrassShells`, `_GrassOff`), and no plant or rock stands there.
   Why: the grass's shells are drawn on the ground's 4 m grid, its clear blended between the grid's points, so marking
