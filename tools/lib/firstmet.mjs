@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 export const keptFolder = 'unity/Assets/StreamingAssets/FirstMet';
 export const kinds = { Windows: 'WindowsPlayer-Direct3D11', Mac: 'OSXPlayer-Metal' };
 
+const passOf = (said) => said.toUpperCase().replace(/^<UNNAMED PASS (\d+)>$/, (_, n) => `PASS ${Number(n) + 1}`);
 const keyOf = (shader, pass, keywords) => `${shader} | ${pass.toUpperCase()} | ${[...new Set(keywords)].sort().join(' ') || '-'}`;
 
 export function readForms(text) {
@@ -13,7 +14,7 @@ export function readForms(text) {
     const [shader, pass, keywords, how] = line.split(' | ');
     if (how === undefined) throw new Error(`not a form: ${line}`);
     const on = keywords === '-' ? [] : keywords.split(' ');
-    forms.push({ shader, pass: pass.toUpperCase(), on, kept: how.trim() === 'kept', key: keyOf(shader, pass, on) });
+    forms.push({ shader, pass: passOf(pass), on, kept: how.trim() === 'kept', key: keyOf(shader, passOf(pass), on) });
   }
   return forms;
 }
@@ -36,7 +37,7 @@ export function askedBy(start, { text, byGuid, shaderNames }) {
 
 export const neverDrawn = new Set(['META', 'GBUFFER', 'UNIVERSAL2D', 'SCENESELECTIONPASS', 'PICKING']);
 
-export function compared(shader, variants, forms) {
+export function compared(shader, variants, forms, words = new Set(variants.flatMap((v) => v.declared))) {
   const mine = forms.filter((f) => f.shader === shader), passes = new Map();
   for (const v of variants) {
     const pass = v.pass.toUpperCase();
@@ -47,7 +48,8 @@ export function compared(shader, variants, forms) {
     p.whole &&= v.whole;
     p.asked.set(keyOf(shader, pass, v.on), v.on);
   }
-  const lacking = [], stale = mine.filter((f) => !passes.has(f.pass) || f.on.some((w) => !passes.get(f.pass).declared.has(w)));
+  const sure = (f) => passes.size > 0 && !/^PASS \d+$/.test(f.pass);
+  const lacking = [], stale = mine.filter((f) => (sure(f) && !passes.has(f.pass)) || f.on.some((w) => !words.has(w)));
   for (const [pass, p] of passes) {
     const here = mine.filter((f) => f.pass === pass), kept = here.filter((f) => f.kept), known = new Set(kept.map((f) => f.key)), on = new Set(kept.flatMap((f) => f.on));
     const heard = here.filter((f) => !f.kept).length;

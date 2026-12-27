@@ -17,6 +17,14 @@ test('a form in no list, a keyword never on, a pass Unity did not keep and a for
   assert.match(told(compared('Boat/Sea', [v('Sea', [])], forms))[0], /Boat\/Sea: in no list \(1 forms/);
 });
 
+test('a form is not gone for a word another shader declares, for a pass with no name or for a shader of no program at all', () => {
+  const said = readForms('Boat/Sky | <UNNAMED PASS 0> | A | kept\nBoat/Sky | <UNNAMED PASS 4> | ELSEWHERE | kept\nBoat/Mask | MASK | - | kept\nBoat/Sky | <UNNAMED PASS 0> | GONE | kept\n'), words = new Set(['A', 'ELSEWHERE']);
+  const sky = compared('Boat/Sky', [{ pass: 'pass 1', on: ['A'], declared: ['A'], whole: true }], said, words);
+  assert.deepEqual(sky.stale.map((s) => s.on), [['GONE']]);
+  assert.deepEqual(sky.lacking, []);
+  assert.deepEqual(compared('Boat/Mask', [], said, words).stale, []);
+});
+
 test('a scene asks for the shaders its materials wear, through prefabs, and those the code names', () => {
   const g = (n) => String(n).repeat(32), files = { 'a.unity': `guid: ${g(1)}\nguid: ${g(9)}`, 'b.prefab': `guid: ${g(2)}`, 'c.mat': `m_Shader: {guid: ${g(3)}}` };
   const byGuid = new Map([[g(1), 'b.prefab'], [g(2), 'c.mat'], [g(3), 'Land.shader'], [g(4), 'Unasked.shader']]);
