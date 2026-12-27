@@ -4,7 +4,7 @@
 bench only (the game's own kit shader, no Unity); the code compiles as Unity compiles it. **No build has been seen or timed.** The chalk city is brief 493's and keeps
 its own switch.
 
-One sheet a city, before beside now: `stilt.jpg`, `caps.jpg`, `cone.jpg`, `cliff.jpg`, `giant.jpg`, `hulks.jpg`. Taken again by `node tools/kit-bench/scenes.mjs docs/research/looks/seven-cities-houses/views.json <folder>`, then
+One sheet a city, before beside now: `stilt.jpg`, `caps.jpg`, `cone.jpg`, `cliff.jpg`, `giant.jpg`, `hulks.jpg`, `grid.jpg`. Taken again by `node tools/kit-bench/scenes.mjs docs/research/looks/seven-cities-houses/views.json <folder>`, then
 `python3 tools/kit-bench/cities_sheet.py`. The bench's ground is plain colours; people, stalls of the street, trees and signs are left out.
 
 ## What was done for all seven
@@ -30,6 +30,7 @@ One sheet a city, before beside now: `stilt.jpg`, `caps.jpg`, `cone.jpg`, `cliff
 | cliff | 2107 | 1912 | 379 (24 ground through the floor, 31 door in the ground, 96 door over the ground, 228 street over the door) | 23 (2 door in the ground, 21 street over the door) | 21 houses under streets more than 3.5 m over them, 2 doors sunk 20 to 50 cm |
 | giant | 2612 | 2329 | 1060 (10 posts only, 971 door over the ground, 79 street over the door) | 0 |  |
 | hulks | 1995 | 1995 | 1995 (1995 posts only) | 0 |  |
+| salt (white grid) | 956 | 766 | 74 (19 door in the ground, 35 door over the ground, 20 street over the door) | 5 (2 ground through the floor, 3 door in the ground) | 2 salting houses with up to 40 cm of ground through the floor and 3 doors sunk 20 to 45 cm |
 
 A fault is one of: a plain box or a bare roof on posts, a foot more than 5 cm off the ground, ground more than 15 cm through a floor, a door more than 20 cm in the ground
 or with a step of more than 40 cm on the way out of it (most of the "door over the ground": the floor stood 30 cm over the street, on top of its own sill), its own street more than 60 cm over its door, a building in its neighbour, over a street or in the sea. Apart from these, about 2 in 100 doors have no street straight before them within 20 m;
@@ -37,7 +38,7 @@ that is the plan's, the same with plain boxes, and is left. Rope bridges of the 
 
 ## Weight, one whole city each, beside the bone city's
 
-| City (seed) | kits | corners near | middle (150 m) | far (600 m) | materials near |
+| City (seed) | kits | corners near | middle (150 m) | far, plain blocks (600 m) | materials near |
 |---|---|---|---|---|---|
 | **bone, Rik (1)** | 256 | 2,448,058 | 794,026 | 8,280 | 32 |
 | stilt, Kes (5) | 245 | 640,272 | 414,928 | 14,384 | 10 |
@@ -46,6 +47,7 @@ that is the plan's, the same with plain boxes, and is left. Rope bridges of the 
 | cliff, Fan (1) | 253 | 552,460 | 278,284 | 21,540 | 13 |
 | giant, Per (1) | 340 | 768,028 | 267,892 | 52,672 | 8 |
 | hulks, Magoth (1) | 2,885 | 1,129,984 | 1,005,752 | 76,372 | 8 |
+| salt (white grid), Magoth (8) | 27 | 86,348 | 60,596 | 1,394 | 11 |
 
 ## City by city, as a stranger sees it
 
@@ -61,12 +63,21 @@ that is the plan's, the same with plain boxes, and is left. Rope bridges of the 
 
 **The city of lashed hulks** (`hulks.jpg`). Best: you walk on planks from ship to ship, and the market lies under the flagship's masts; before, it was bare roofs on posts in the open sea. Worst: the walkways are wide, straight and all alike and there is a lot of empty water between the hulls, so from 300 m one sees docks before ships.
 
+**The white grid of the salt pans** (`grid.jpg`). Best: white walls, white towers and pink awnings, with the stepped salt store over all of it even from 1.5 km. Worst: in the shade the white goes flat grey, and the town is spread so thin that the street has gaps of bare ground between its houses.
+
 ## More than twice the bone city's
 
 - **Near and in the middle: nothing.** The hulks come closest: 1.13 million corners near, of which the walkways are 430,000; 1.01 million in the middle against 0.79.
 - **Past 600 m:** the hulks 9 times, the giant's 6 times, the caps 3.6 times and the cliff city 2.6 times hers. All are under 80,000 corners, in one draw a tile; the hulks'
   are the walkways' pieces, one box each.
 - **Materials: nothing;** at most 15 near against her 32.
+
+## Not known
+
+- How long a city takes to lay, and what a frame costs: neither can be measured without a build. The walkways can be stood on by their shape's own collider, but nobody has
+  walked a city: walk the hulks first.
+- The hulks' street furniture (lamps, benches, signs) asks the ground where it stands, which there is the sea bed; it was so before and is not mended here.
+- The giant's market stands on the ground while a street's bank crosses it; every market is laid at its plan's place, and only the bench has shown them.
 
 ## Found on the way
 
