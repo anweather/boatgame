@@ -77,6 +77,8 @@ public sealed class HomeVillageAlive : LiveVillage
 
     public override bool WetAt(float hour) => base.WetAt(hour) || sky != null && sky.At(hour) is TalkSign.Rain or TalkSign.Storm;
 
+    public MadeApart apart = new();
+
     HomeVillageAlive(HomeVillagePlan plan, CityCrowd crowd, VillageLife life, int day)
     {
         this.plan = plan;
@@ -99,7 +101,7 @@ public sealed class HomeVillageAlive : LiveVillage
     public static CityCrowd Crowd(TalkTown town, HomeVillagePlan plan)
     {
         town.habits.strollShare = StrollShare;
-        town.standing.posted = (p, part) => PostOf(p.index, part) is { } h ? new CrowdPost(plan.site.At(h.u, h.v) + Ahead(plan, h) * Before(h), Ahead(plan, h), h.posture is Posture.Stand ? CrowdPose.AtWork : CrowdPose.Sitting) : null;
+        town.standing.posted = (p, part) => PostOf(p.index, part) is { } h ? new CrowdPost(HomePosts.At(plan.site, h) + Ahead(plan, h) * Before(h), Ahead(plan, h), h.posture is Posture.Stand ? CrowdPose.AtWork : CrowdPose.Sitting) : null;
         return new CityCrowd(new Folk(town), town.standing);
     }
 
@@ -131,9 +133,13 @@ public sealed class HomeVillageAlive : LiveVillage
         var cast = HomeCast.Rows(rows);
         var people = new List<LivePerson>();
         var posts = new Dictionary<HomePost, LivePost>();
-        foreach (var p in crowd.folk.people)
+        var apart = new MadeApart();
+        void Alone(LivePerson one, System.Action lays)
         {
-            var one = new LivePerson { index = p.index, name = p.name, row = cast[p.index], frame = frames[cast[p.index].model] };
+            if (!apart.Try(one.name, lays)) one.stays.Clear();
+        }
+        void Days(Person p, LivePerson one)
+        {
             CrowdStay? last = null;
             foreach (var s in crowd.Stays(p, day, sky))
             {
@@ -153,16 +159,24 @@ public sealed class HomeVillageAlive : LiveVillage
                 if (one.stays.Count > 0 && one.stays[one.stays.Count - 1].post == post) one.stays[one.stays.Count - 1].to = s.to * hour;
                 else one.stays.Add(new LiveStay { from = s.from * hour, to = s.to * hour, post = post });
             }
-            people.Add(one);
         }
-        HomeEvenings.Late(plan, crowd.folk, people, day, sky, hour);
+        foreach (var p in crowd.folk.people)
+        {
+            var one = new LivePerson { index = p.index, name = p.name, row = cast[p.index], frame = frames[cast[p.index].model] };
+            people.Add(one);
+            Alone(one, () => Days(p, one));
+        }
+        apart.Try("who stays out late", () => HomeEvenings.Late(plan, crowd.folk, people, day, sky, hour));
         foreach (var one in people)
         {
             var door = crowd.folk.people[one.index].home.door;
-            if (sky != null) Rained(plan, crowd, one, door, sky, hour);
-            folk?.Ready(one, door);
+            Alone(one, () =>
+            {
+                if (sky != null) Rained(plan, crowd, one, door, sky, hour);
+                folk?.Ready(one, door);
+            });
         }
-        return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day) { sky = sky, due = due, late = folk?.late ?? new List<string>() };
+        return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day) { sky = sky, due = due, late = folk?.late ?? new List<string>(), apart = apart };
     }
 
     public static float Ground(HomeVillagePlan plan, Vector2 p)
@@ -182,7 +196,7 @@ public sealed class HomeVillageAlive : LiveVillage
 
     static LivePost Live(HomeVillagePlan plan, HomePost h)
     {
-        var at = plan.site.At(h.u, h.v);
+        var at = HomePosts.At(plan.site, h);
         float ground = h.up > 0f ? plan.Ground(at) + h.up : Ground(plan, at);
         var post = new LivePost { at = new Vector3(at.x, ground, at.y), heading = Ahead(plan, h), seat = h.seat, steady = h.steady, posture = h.posture, acts = h.acts, place = h.place, circle = h.circle, speaks = !h.quiet, teller = h.teller, firstActWith = h.firstActWith, stool = h.stool, roofed = h.up == HomePosts.SailFloor };
         if (!h.ring) return post;

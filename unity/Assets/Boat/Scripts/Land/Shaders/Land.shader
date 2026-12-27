@@ -93,6 +93,7 @@ Shader "Boat/Land"
         #include "../../Paths/Shaders/TroddenGround.hlsl"
         float4 _TroddenWet;
         #include "../../Look/Shaders/Underfoot.hlsl"
+        #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
         #include "SandPatch.hlsl"
         #include "../../World/Shaders/ValleyCells.hlsl"

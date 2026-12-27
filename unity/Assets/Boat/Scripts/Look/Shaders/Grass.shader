@@ -58,6 +58,7 @@ Shader "Boat/Grass"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #define PEAK_CLOUD
             #include "../../Air/Shaders/Air.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"
             #define GREAT_SHADOW 1

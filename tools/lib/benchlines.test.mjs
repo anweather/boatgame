@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { readLines, judgeLines, linesFile, linesFrom, sayLine } from './benchlines.mjs';
+import { waitedIn, readLines, judgeLines, linesFile, linesFrom, sayLine } from './benchlines.mjs';
 
 const kept = readLines('# the frame rate lines\n# size 2560x1440\naboard-fair 236\nfair-sea   191\n');
 
@@ -55,4 +55,11 @@ test('each machine judges against its own kept lines: the Mac its bench-lines.ma
   assert.equal(path.basename(linesFile('/repo', 'darwin')), 'bench-lines.mac.txt');
   assert.equal(path.basename(linesFile('/repo', 'win32')), 'bench-lines.txt');
   assert.equal(path.dirname(linesFile('/repo', 'darwin')), path.join('/repo', 'tools', 'measure'));
+});
+
+test('a table says whether it waited until the game was done with loading, and kept lines say so too', () => {
+  assert.equal(waitedIn("# a card\n# waited 23 s before the first view, until the game's workers were quiet\nview,fps\n"), "waited 23 s before the first view, until the game's workers were quiet");
+  assert.equal(waitedIn('# a card\nview,fps\n'), null);
+  assert.equal(readLines('# size 2560x1440\nisland 200').waited, false);
+  assert.equal(readLines('# size 2560x1440\n# waited: timed once the game was done with loading\nisland 200').waited, true);
 });

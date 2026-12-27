@@ -28,6 +28,7 @@ Shader "Boat/Cut Leaf"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
         #include "../../Air/Shaders/GreatShadow.hlsl"
+        #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
         #include "../../Look/Shaders/Sway.hlsl"
         #include "../../Look/Shaders/StandIn.hlsl"

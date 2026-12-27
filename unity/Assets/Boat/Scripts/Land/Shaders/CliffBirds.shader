@@ -16,6 +16,7 @@ Shader "Boat/Cliff Birds"
             #define AIR_LOOKS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #define PEAK_CLOUD
             #include "../../Air/Shaders/Air.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 corner : TEXCOORD0; float4 ring : TEXCOORD1; };

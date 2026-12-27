@@ -1249,6 +1249,7 @@ Measure/PadPilot.cs
 Measure/PadWay.cs
 Measure/PassageHelm.cs
 Measure/WalkerReach.cs
+Measure/WorkersQuiet.cs
 Menu/HandsLearnt.cs
 Menu/HelmShown.cs
 Menu/MicShell.cs
@@ -1578,6 +1579,7 @@ World/ChanceMoment.cs
 World/ChancesInPlay.cs
 World/ClimbLine.cs
 World/CommandLine.cs
+World/CommandSwitch.cs
 World/CutLeaves.cs
 World/CutPieces.cs
 World/EdgeSmoothing.cs
@@ -1651,6 +1653,7 @@ World/SharedRoles.cs
 World/Sleepers.cs
 World/SlowSun.cs
 World/SmallLevels.cs
+World/SmokeOrder.cs
 World/SolidFolk.cs
 World/SongKept.cs
 World/Sounds.cs

@@ -27,6 +27,14 @@ public static class HomeVillageLaid
         IslandPlan.VillageRoofsOf = Made ? Roofs : null;
     }
 
+    public const float CrownReach = HomeFlameTree.Spread * 1.3f + 6f, CrownUnder = 8f;
+
+    static Vector4 Crown(HomeVillagePlan plan)
+    {
+        var tree = plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y);
+        return new Vector4(tree.x, tree.y, CrownReach, plan.Ground(tree) + CrownUnder);
+    }
+
     public const float ReachEaves = 1.5f, PlantsOff = 0.7f, TreeRoom = 8f;
 
     static bool StandsOn(IslandPlan island, Vector2 xz)
@@ -146,7 +154,7 @@ public static class HomeVillageLaid
         if (!Ready(island)) return null;
         var plan = PlanOf(island);
         var map = HomeVillageGround.Of(plan);
-        var g = new VillageGroundMap { corner = map.corner - island.centre, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba };
+        var g = new VillageGroundMap { corner = map.corner - island.centre, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba, crown = Made ? Crown(plan) : default };
         g.bare = GrassByStones.Laid(VillageGroundMap.Trodden(g.corner, g.texel, g.width, g.height, g.rgba), HomeVillageWorks.StonesInGrass(plan).ConvertAll(k => k.From(island.centre)));
         foreach (WornPath path in map.paths) g.paths.Add(path);
         TroddenGiven.To(g, plan, island.centre);

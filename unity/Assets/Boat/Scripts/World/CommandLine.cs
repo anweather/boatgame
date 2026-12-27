@@ -44,6 +44,7 @@ public static class CommandLine
         new("-bench-heap", "measure", "off"),
         new("-bench-memory", "measure", "off", "#1277"),
         new("-bench-own-weather", "measure", "off"),
+        new("-bench-peak-bare", "measure", "off: what stands in a peak's cloud wears it"),
         new("-bench-profile", "measure", "unset: no profile"),
         new("-bench-profile-frames", "measure", "300"),
         new("-bench-profile-from", "measure", "unset: from the settle's end (begin: from the view's start; a number: that many seconds into the view)"),
@@ -384,17 +385,4 @@ public static class CommandLine
         new("-whales", "life", "on (D66); -not whales: no whale is met on a crossing"),
         new("-<weather setting>", "sky", "unset: pace.json, else the setting's own (WeatherSetting), one a setting each kind of weather declares", "W01"),
     };
-}
-
-public readonly struct CommandSwitch
-{
-    public readonly string name, owner, byDefault, issue;
-
-    public CommandSwitch(string name, string owner, string byDefault, string issue = "")
-    {
-        this.name = name;
-        this.owner = owner;
-        this.byDefault = byDefault;
-        this.issue = issue;
-    }
 }

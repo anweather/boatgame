@@ -27,6 +27,7 @@ Shader "Boat/Forest Tree"
         #include "../../Air/Shaders/CloudShadow.hlsl"
         #define GREAT_SHADOW 1
         #include "../../Air/Shaders/GreatShadow.hlsl"
+        #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
         #include "Sway.hlsl"
         #include "StandIn.hlsl"

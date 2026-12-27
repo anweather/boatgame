@@ -71,6 +71,8 @@ public static class BenchViews
         new() { name = "cast-berg",     clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 8f, cast = "iceberg", weather = Fair },
         new() { name = "ice-wall",      clock = 4200, hour = 15.5f, at = new Vector3(0f, 3f, 55200f), yaw = 0f, pitch = 8f, named = true, weather = Fair },
         new() { name = "ice-close",     clock = 4200, hour = 15.5f, at = new Vector3(0f, 3f, 55880f), yaw = 0f, pitch = 24f, named = true, weather = Fair },
+        new() { name = "mouth-wet",     clock = 99288, hour = 10.5f, at = new Vector3(-535.2f, 8f, -359.4f), yaw = 315f, pitch = -5f, named = true, ownSky = true, weather = Fair },
+        new() { name = "mouth-dry",     clock = 2400, hour = 10.5f, at = new Vector3(-535.2f, 8f, -359.4f), yaw = 315f, pitch = -5f, named = true, weather = Fair },
         new() { name = "home-noon",     clock = 2400, hour = 12f,   at = new Vector3(851f, 3f, 435f), yaw = 261f, pitch = 2f, named = true, weather = Fair },
         new() { name = "beach-walk",    clock = 2400, hour = 12f,   at = new Vector3(155.8f, 3f, 290.3f), yaw = 358f, pitch = -10f, named = true, weather = Fair },
         new() { name = "beach-down",    clock = 2400, hour = 12f,   at = new Vector3(156.6f, 2.6f, 300.2f), yaw = 60f, pitch = -45f, named = true, weather = Fair },

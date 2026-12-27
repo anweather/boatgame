@@ -24,6 +24,7 @@ Shader "Boat/Cliff Rock"
         #include "../../World/Shaders/LowSun.hlsl"
         #include "../../World/Shaders/NearCorner.hlsl"
         #include "../../Sea/Shaders/Underwater.hlsl"
+        #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
 
         CBUFFER_START(UnityPerMaterial)

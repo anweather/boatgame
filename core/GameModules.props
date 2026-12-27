@@ -32,6 +32,7 @@
     <GameModuleFile Include="$(Game)World/CityNames.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/ClimbLine.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/CommandLine.cs"                                 Module="world" />
+    <GameModuleFile Include="$(Game)World/CommandSwitch.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/Cost.cs"                                        Module="world" />
     <GameModuleFile Include="$(Game)World/CutLeaves.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/CutPieces.cs"                                   Module="world" />
@@ -86,6 +87,7 @@
     <GameModuleFile Include="$(Game)World/LeafSheetsHeld.cs"                              Module="world" />
     <GameModuleFile Include="$(Game)World/Living.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/LowWork.cs"                                     Module="world" />
+    <GameModuleFile Include="$(Game)World/MadeApart.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/NewHomeKept.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/NewSounds.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/OldSong.cs"                                     Module="world" />
@@ -112,6 +114,7 @@
     <GameModuleFile Include="$(Game)World/Sleepers.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/SlowSun.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                 Module="world" />
+    <GameModuleFile Include="$(Game)World/SmokeOrder.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/SolidFolk.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/SongKept.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Sounds.cs"                                      Module="world" />
@@ -2391,6 +2394,7 @@
     <GameModuleFile Include="$(Game)Measure/PassageHelm.cs"                               Module="measure" />
     <GameModuleFile Include="$(Game)Measure/ViewList.cs"                                  Module="measure" />
     <GameModuleFile Include="$(Game)Measure/WalkerReach.cs"                               Module="measure" />
+    <GameModuleFile Include="$(Game)Measure/WorkersQuiet.cs"                              Module="measure" />
     <GameModuleFile Include="$(Game)Crossing/HalfWayShapes.cs"                            Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/KnownIsles.cs"                               Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/SeaBirds.cs"                                 Module="crossing" />

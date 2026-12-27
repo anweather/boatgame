@@ -1279,3 +1279,17 @@ test('the menuhost run fails a host whose world stays held with the joiner in, a
   const notAlone = reports.menuHost({ host: ['NET MENUHOST the host opens the menu in a session: the world held False', row(43, 'False', 2, 5), row(46, 'False', 2, 8)].join('\n') });
   assert.ok(notAlone[0].includes('FAIL'), notAlone[0]);
 });
+
+test("the raft frame by frame: a stop of 1 s of the joiner's sets her metres off as she stood before the frame, not as drawn, and the report says how long the frame took (#1772)", () => {
+  const at = (c) => 2.5 * c;
+  const row = (c, took, x, was) => `RAFT real=${c.toFixed(3)} frame=1 took=${took.toFixed(3)} fixed=1 clock=${c.toFixed(3)} server=1 local=1 joiner at (${x.toFixed(3)},0.200,0.000) heading=0.00 speed=2.500 kinematic=True resting=False heardago=0.010 was=(${was.toFixed(3)},0.200,0.000)`;
+  const ticks = Array.from({ length: 300 }, (_, k) => 5 + k / 30);
+  const host = ticks.map((c) => row(c, 0.033, at(c), at(c))).join('\n');
+  const joiner = ticks.filter((c) => c < 9 || c >= 10).map((c, i, a) => row(c, i ? c - a[i - 1] : 0.033, at(c - 0.1), at((i ? a[i - 1] : c) - 0.1))).join('\n');
+  const said = reports.raftDrawn(host, joiner);
+  assert.match(said, /as drawn at most 0\.00 m apart.*, over 2 m for 0\.00 s in all; .* at most 2\.\d\d m apart \(at 10\.0 s, in a frame that took 1\.0\d s\)/);
+  assert.match(reports.raftDrawn(host, ''), /no moment in both/);
+  const timed = (c, x) => raftRow(c, x, 0, 0).replace(' hour=', ' took=1.020 hour=');
+  const seconds = Array.from({ length: 12 }, (_, k) => 5 + k);
+  assert.match(reports.agree(seconds.map((c) => raftRow(c, at(c), 0, 0)).join('\n'), seconds.map((c) => timed(c, at(c - 1.5))).join('\n')).lines[0], /boats at most 3\.\d+ m \(Log raft at [\d.]+ s, in a frame of the joiner's that took 1\.02 s\)/);
+});
