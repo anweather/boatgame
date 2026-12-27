@@ -6,11 +6,11 @@ using Unity.Jobs.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 
-// The shaders' forms made ready before they are first drawn (-warm-ahead): the recordings kept with the build for this machine's kind of drawing (StreamingAssets/FirstMet, made by FormsRecorded), a file a chapter, in the order of their names: as many as can be behind the dark screen, the rest a few a frame while one plays, as WarmPace allows. On the Mac the shaders' texts are given to the driver first, on threads of their own (DriverTextsFed), and a chapter waits for its own; then the states are made on Unity's workers. On Direct3D 11 Unity makes the shaders alone, on the frame. With -take-texts every chapter is made ready at once and what the driver was given is written down. unity/docs/first-met.md.
+// The shaders' forms made ready before they are first drawn (-warm-ahead): the recordings kept with the build for this machine's kind of drawing (StreamingAssets/FirstMet, made by FormsRecorded), a file a chapter, in the order of their names: home's first two behind the dark screen, each whole, the rest a few a frame, as WarmPace allows, for the step of the bodies waits for whatever Unity's workers are in the middle of (1.4 s, once, with a whole chapter in hand as the dark ended). On the Mac the shaders' texts are given to the driver first, on threads of their own (DriverTextsFed), and a chapter waits for its own; then the states are made on Unity's workers. On Direct3D 11 Unity makes the shaders alone, on the frame. With -take-texts every chapter is made ready at once and what the driver was given is written down. unity/docs/first-met.md.
 public sealed class WarmAhead : MonoBehaviour
 {
     public const string Flag = "-warm-ahead", Folder = "FirstMet";
-    const int MostAtOnce = 4;
+    const int MostAtOnce = 4, WholeInTheDark = 2;
     const float TakesFor = 15f;
 
     sealed class Chapter
@@ -26,7 +26,7 @@ public sealed class WarmAhead : MonoBehaviour
     readonly Queue<Chapter> chapters = new();
     readonly WarmPace pace = new();
     JobHandle making;
-    int batch;
+    int batch, finished;
     double held, beyond, readMs, longestInTheDark;
     bool darkBatch;
     float playedFrom = float.NaN;
@@ -118,7 +118,11 @@ public sealed class WarmAhead : MonoBehaviour
 
     void Next()
     {
-        while (chapters.Count > 0 && (chapters.Peek().forms.isWarmedUp || chapters.Peek().asked >= chapters.Peek().all)) Finished(chapters.Dequeue());
+        while (chapters.Count > 0 && (chapters.Peek().forms.isWarmedUp || chapters.Peek().asked >= chapters.Peek().all))
+        {
+            Finished(chapters.Dequeue());
+            finished++;
+        }
         if (chapters.Count == 0)
         {
             if (unread.Count > 0) return;
@@ -129,7 +133,8 @@ public sealed class WarmAhead : MonoBehaviour
         var chapter = chapters.Peek();
         if (!DriverTextsFed.Now.Ready(chapter.name)) return;
         darkBatch = Dark;
-        batch = darkBatch ? chapter.all - chapter.asked : pace.Next(WarmPace.FrameMs, InStates ? Mathf.Clamp(JobsUtility.JobWorkerCount / 4, 1, MostAtOnce) : MostAtOnce);
+        bool whole = darkBatch && finished < WholeInTheDark;
+        batch = whole ? chapter.all - chapter.asked : pace.Next(WarmPace.FrameMs, InStates ? Mathf.Clamp(JobsUtility.JobWorkerCount / 4, 1, MostAtOnce) : MostAtOnce);
         if (batch > 0) Make(chapter);
     }
 
