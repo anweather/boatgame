@@ -78,5 +78,21 @@ either: it looks for new shaders 5 s apart at most, skips a material it has seen
 Since 2026-12-25 (9e5002916) the project preloads `Assets/Boat/ShadersMet.shadervariants`, 161 forms gathered on the PC in the Editor. The stack
 in the 51 s before the first scene is `WarmupPreloadedShaders`, one form at a time on the main thread. It knows no pipeline states, and Unity says
 that on Metal it can make the wrong ones. It lacks `SAND_RUNS`, `GROUND_UNDERFOOT`, `KIT_WET` on instanced houses, the waterfall at home and the ice, so
-the land, the grass and the sky are compiled again behind the game's own dark screen (17 s by Unity's word). Whether its 51 s save anything later on the Mac was
-not measured: that takes a build without it.
+the land, the grass and the sky are compiled again behind the game's own dark screen (17 s by Unity's word). What its 51 s save later: below.
+
+### The same without that list
+
+A trial build (`number/without-the-pcs-list`, one line of GraphicsSettings, never to merge), 2026-12-27, measured the same way. Stops that are mostly drawing:
+
+| empty store | with the PC's list | without |
+|---|---|---|
+| one can move, after the click (dock) | 77 s | **34.4, 33.8 s** |
+| of that, before the first scene | 51 to 52 s | 1.6, 0.6 s |
+| dock | 2.8, 2.9 s in all, longest 1.3 s | 4.8, 5.0 s, longest 2.1 s |
+| trip | 9.0, 7.2 s, longest 3.0 s | **24.4**, 11.7 s, longest **9.0**, 2.9 s |
+| city | 4.7, 4.7, 4.9 s, longest 1.6 s | 8.4, 7.4 s, longest 3.2 s |
+
+With the store kept: 12.9 s to moving; no drawing stop at the dock or the city; 4 on the trip (3.3 s, longest 1.7), of forms its store had not met.
+
+So the list does save something: some 2 s at the dock, 3 to 4 at the city, 3 to 17 on the trip. It costs 43 s before that. The two trips differ because they are not
+sailed the same and meet other weather. The city runs' time to moving (66 s) is not a player's: the tool begins them its own way.
