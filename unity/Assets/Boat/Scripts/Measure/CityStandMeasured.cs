@@ -9,7 +9,7 @@ public static class CityStandMeasured
 {
     public const string Flag = "-city-stand";
     const string HourFlag = "-city-stand-hour", ShotsFlag = "-city-stand-shots";
-    const float StandFor = 20f, Settles = 5f, ShotSettles = 15f, RaisedMost = 12f, ReadyWithin = 120f, OffTheQuay = 300f, EyesAt = 1.7f, OverTheSea = 4f;
+    const float StandFor = 20f, Settles = 5f, FartherOff = 1200f, ShotSettles = 8f, RaisedMost = 12f, ReadyWithin = 120f, OffTheQuay = 300f, EyesAt = 1.7f, OverTheSea = 4f;
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -52,7 +52,7 @@ public static class CityStandMeasured
     {
         System.IO.Directory.CreateDirectory(folder);
         CityAbove.HoldFair(SkyInScene.Handed.InScene);
-        foreach (var place in CityStreetEyes.Of(c.Plan))
+        foreach (var place in CityStreetEyes.Of(c.Plan, c.GroundLocal))
         {
             if (Sailor.Mine == null) yield break;
             FlyTo(Standing(c, place.eye) + Vector3.up * place.up, Standing(c, place.at) + Vector3.up * place.down);
@@ -83,6 +83,7 @@ public static class CityStandMeasured
         {
             ("main street", Over(new Vector2(here.x, here.z), EyesAt), Over(new Vector2(ahead.x, ahead.z), EyesAt)),
             ("the sea 300 m off", c.World(new Vector3(offshore.x, sea + OverTheSea, offshore.y)), c.World(new Vector3(p.centre.x, sea + 10f, p.centre.y))),
+            ("the sea 1500 m off", c.World(new Vector3(offshore.x, sea + OverTheSea, offshore.y) + new Vector3(p.seaward.x, 0f, p.seaward.y) * FartherOff), c.World(new Vector3(p.centre.x, sea + 10f, p.centre.y))),
             ("the market", Over(marketSide, EyesAt), Over(p.market, 1.2f)),
         };
     }
