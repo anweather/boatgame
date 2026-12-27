@@ -163,12 +163,46 @@ public class PavedStreetsTests
         var grown = paved.Growths().ToList();
         Assert.Greater(grown.Count, 200);
         Assert.IsFalse(grown.Any(g => new Vector2(g.at.x, g.at.z).magnitude < 15f));
-        foreach (var (g, at) in grown) Assert.That(at.y - Hill(new Vector2(at.x, at.z)), Is.InRange(-0.1f, 0.12f));
+        foreach (var (g, at, _) in grown) Assert.That(at.y - Hill(new Vector2(at.x, at.z)), Is.InRange(-0.13f, 0.12f));
         var weeds = new StreetWeeds(grown);
         var f = paved.upkeep.forsaken[0];
         int seen = 0;
         weeds.Near(new Vector3(f.x, Hill(f) + 1.65f, f.y), PavingWeeds.DotOf(60f, 1080f), (w, level, place) => seen++);
         Assert.That(seen, Is.InRange(10, 400));
+    }
+
+    [Test]
+    public void WaysThatCrossAtTwoHeightsAreLaidToMeetAtOne()
+    {
+        var crossed = Plan();
+        var (side, lane) = (crossed.streets[1], crossed.streets[2]);
+        foreach (var (s, high) in new[] { (side, 5.2f), (lane, 5.65f) })
+        {
+            s.level = true;
+            for (int k = 0; k < s.way.points.Count; k++) s.way.points[k] = new Vector3(s.way.points[k].x, high, s.way.points[k].z);
+        }
+        var meetings = new PavedStreets(crossed, Hill, new[] { House }, new (Vector2, Vector2)[0]).Meetings().ToList();
+        Assert.Greater(meetings.Count, 0);
+        foreach (var (at, apart) in meetings) Assert.Less(Mathf.Abs(apart), 0.08f, $"at {at}");
+    }
+
+    [Test]
+    public void AWeedStandsOnTheStonesOnItsOwnStemHoweverFar()
+    {
+        var slope = new Vector2(0.4f, 0f);
+        var weeds = new StreetWeeds(new[] { (new PavingGrowth(PavingGrowth.Kind.Flower, Vector2.zero, 1f, 40f, true, 1f), new Vector3(0f, 2f, 0f), slope) });
+        int seen = 0;
+        for (float away = 1f; away < 30f; away += 1f)
+            weeds.Near(new Vector3(away, 3f, 0f), PavingWeeds.DotOf(60f, 2160f), (w, level, place) =>
+            {
+                seen++;
+                Assert.Less(level, 2, "the far form has petals and no stem");
+                var foot = place.MultiplyPoint3x4(new Vector3(0.5f, 0f, 0.3f));
+                Assert.AreEqual(2f + slope.x * foot.x, foot.y, 1e-3f, "its feet follow the street");
+                Assert.AreEqual(place.m13 + place.m11, place.MultiplyPoint3x4(Vector3.up).y, 1e-3f);
+            });
+        Assert.Greater(seen, 5);
+        Assert.IsFalse(StreetWeeds.Plants.Contains(IslandPlant.ScurvyGrass), "its leaves and flowers are drawn without stems, for thick turf");
     }
 
     [Test]

@@ -21,9 +21,9 @@ public readonly struct PavingGrowth
         this.rank = rank;
     }
 
-    internal static IEnumerable<PavingGrowth> On(PavingLaid laid)
+    internal static IEnumerable<PavingGrowth> On(PavingLaid laid, int from, int to)
     {
-        for (int k = 0; k < laid.Count; k++)
+        for (int k = from; k < to; k++)
         {
             if (laid.Lies(k).edge < -0.35f) continue;
             foreach (var g in laid[k].held ? InJoint(laid, k) : InHollow(laid, k)) yield return g;

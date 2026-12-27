@@ -1,16 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The steps of a street too steep to walk as a slope (#1783, brief 491: "a lane gets a stair where it would be steeper than 1 in 4"): where a street's line climbs more than StreetGrades.StepsFrom over Shortest metres or more it is laid in steps across its whole width, each a Riser high and as deep as the climb makes it, of slabs of the city's own coping stone (EarthworkLooks), worn as the paving there. Their tops follow the line, so the ground under them stays the slope the feet walk on (they have no collider of their own). Drawn as kit recipes of about Stretch metres.
+// The steps of a street too steep to walk as a slope (#1783, brief 491: "a lane gets a stair where it would be steeper than 1 in 4"): where a street's line climbs more than StreetGrades.StepsFrom over Shortest metres or more it is laid in steps across its whole width, each a Riser high and as deep as the climb makes it, of slabs of the city's own coping stone (EarthworkLooks), worn as the paving there. Their tops follow the line, and the same steps are held as plain solids (Underfoot), so the feet climb what is drawn. Where a street with no steps lies over ground too coarse to follow it, a plain sloping solid carries the feet at its line (Ramps). Drawn as kit recipes of about Stretch metres.
 public sealed class StreetSteps
 {
     public const string Name = "street steps";
-    public const float Riser = 0.16f, TallestRiser = 0.24f, LeastTread = 0.2f, Stretch = 3f, Shortest = 1.2f, Thick = 0.34f, Over = 0.04f, SlabWide = 1.3f, Inside = 0.06f, Under = 0.02f, Solid = 0.5f;
+    public const float Riser = 0.16f, TallestRiser = 0.24f, LeastTread = 0.2f, Stretch = 3f, Shortest = 1.2f, Thick = 0.34f, Over = 0.04f, SlabWide = 1.3f, Inside = 0.06f, Under = 0.02f, Solid = 0.5f, Hangs = 0.12f, RampMost = 14f, RampTurns = 0.9995f, RampLaps = 0.15f;
     public const int PaintedEvery = 3;
     public const int SeedFrom = 492;
 
     public int steps, flights;
     public float metres, steepest;
+    public readonly List<(Vector3 centre, Vector3 size, Quaternion turn)> ramps = new();
 
     public static StreetSteps Lay(CityPlan plan, CityBlocks blocks)
     {
@@ -21,6 +22,49 @@ public sealed class StreetSteps
         foreach (var s in plan.streets)
             if (s.level && s.way.points.Count > 1 && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway) laid.Along(s, blocks, city?.id, city?.earthwork ?? EarthworkLooks.Plain, upkeep);
         return laid;
+    }
+
+    public void Ramps(CityPlan plan, System.Func<Vector2, float> ground)
+    {
+        if (plan.theme.afloat) return;
+        foreach (var s in plan.streets)
+        {
+            if (!s.level || s.kind == CityStreetKind.Bridge || s.kind == CityStreetKind.Walkway) continue;
+            var pts = s.way.points;
+            for (int k = 1; k < pts.Count; k++)
+            {
+                if (Climbs(pts, k) != 0 || !Hung(pts[k - 1], pts[k], s.way.halfWidth, ground)) continue;
+                int from = k - 1;
+                while (k + 1 < pts.Count && Climbs(pts, k + 1) == 0 && Straight(pts, from, k + 1) && Hung(pts[k], pts[k + 1], s.way.halfWidth, ground)) k++;
+                Ramp(pts[from], pts[k], s.way.halfWidth);
+            }
+        }
+    }
+
+    static bool Straight(List<Vector3> pts, int from, int to)
+    {
+        var way = (pts[to] - pts[from]).normalized;
+        return (pts[to] - pts[from]).magnitude < RampMost && Vector3.Dot((pts[from + 1] - pts[from]).normalized, way) > RampTurns && Vector3.Dot((pts[to] - pts[to - 1]).normalized, way) > RampTurns;
+    }
+
+    static bool Hung(Vector3 a, Vector3 b, float half, System.Func<Vector2, float> ground)
+    {
+        var side = new Vector2(b.z - a.z, a.x - b.x).normalized * (half * 0.8f);
+        for (float t = 0f; t <= 1f; t += 0.5f)
+        {
+            var on = Vector3.Lerp(a, b, t);
+            var p = new Vector2(on.x, on.z);
+            if (on.y - Mathf.Min(ground(p), Mathf.Min(ground(p + side), ground(p - side))) > Hangs) return true;
+        }
+        return false;
+    }
+
+    void Ramp(Vector3 a, Vector3 b, float half)
+    {
+        var way = b - a;
+        if (new Vector2(way.x, way.z).sqrMagnitude < 1e-4f) return;
+        var turn = Quaternion.LookRotation(way);
+        ramps.Add(((a + b) * 0.5f - turn * Vector3.up * (Solid * 0.5f), new Vector3(half * 2f, Solid, way.magnitude + 2f * RampLaps), turn));
     }
 
     void Along(CityStreet s, CityBlocks blocks, string kit, EarthworkLooks looks, StreetUpkeep upkeep)

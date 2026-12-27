@@ -6,7 +6,14 @@ using UnityEngine;
 // The kerbs of a great city's paved streets (Kerb: which side of which piece has one, and across which mouths), and every piece and kerb given a place of its own in the one map of stones (Pack), a kerb a single course whose first and last stones end where it does (Seated); a place in that map is turned back into a place in the city (World), so that each stone, and each weed, knows where it lies.
 public sealed partial class PavedStreets
 {
-    void Kerb(Piece p)
+    void Kept(Block b)
+    {
+        blocks.Add(b);
+        kerbs++;
+        kerbMetres += b.kerbAlong[b.kerbAlong.Length - 1];
+    }
+
+    void Kerb(Piece p, List<Block> into)
     {
         if (p.square)
         {
@@ -20,7 +27,7 @@ public sealed partial class PavedStreets
                 at.Add(q);
                 on.Add(Kerbed(p, q, 0f));
             }
-            Runs(p, at, on, null);
+            Runs(p, at, on, null, into);
             return;
         }
         foreach (float sign in new[] { -1f, 1f })
@@ -34,7 +41,7 @@ public sealed partial class PavedStreets
                 on.Add(p.kerbed && Kerbed(p, q, p.along[k]) || Mouth(p, p.line[k] + p.Side(k) * (sign * (p.half + 0.4f)), q, p.along[k]));
             }
             if (!p.kerbed) Widened(on, 2);
-            Runs(p, at, on, p.rows);
+            Runs(p, at, on, p.rows, into);
         }
         for (int end = 0; end < 2; end++)
         {
@@ -49,7 +56,7 @@ public sealed partial class PavedStreets
                 at.Add(q);
                 on.Add(Mouth(p, q + ahead * (KerbWide * 0.5f + 0.4f), q, p.along[k]));
             }
-            Runs(p, at, on, null);
+            Runs(p, at, on, null, into);
         }
     }
 
@@ -71,7 +78,7 @@ public sealed partial class PavedStreets
         return false;
     }
 
-    void Runs(Piece p, List<Vector2> at, List<bool> on, List<int> rows)
+    void Runs(Piece p, List<Vector2> at, List<bool> on, List<int> rows, List<Block> into)
     {
         for (int k = 0; k < at.Count;)
         {
@@ -94,9 +101,7 @@ public sealed partial class PavedStreets
             for (int i = 1; i < run.Count; i++) b.kerbAlong[i] = b.kerbAlong[i - 1] + (run[i] - run[i - 1]).magnitude;
             for (int i = 0; i < run.Count; i++) b.kerbWay[i] = (run[Mathf.Min(i + 1, run.Count - 1)] - run[Mathf.Max(i - 1, 0)]).normalized;
             b.wide = Mathf.Max(1, Mathf.RoundToInt(length / how.wide)) + 4;
-            blocks.Add(b);
-            kerbs++;
-            kerbMetres += length;
+            into.Add(b);
         }
     }
 
@@ -169,8 +174,9 @@ public sealed partial class PavedStreets
     {
         var p = World(local, out bool found, out bool kerb);
         if (!found) return new PavingAt(-9f, 1f, 0f, 1f);
-        var here = At(p);
-        return kerb ? new PavingAt(FromWalls(p) < WallClear ? -1f : Mathf.Max(here.edge, 0.3f), 0.6f, here.age, Mathf.Max(here.upkeep, 0.45f + 0.5f * here.upkeep), here.damp) : here;
+        float walls = FromWalls(p);
+        var here = At(p, About(p), walls);
+        return kerb ? new PavingAt(walls < WallClear ? -1f : Mathf.Max(here.edge, 0.3f), 0.6f, here.age, Mathf.Max(here.upkeep, 0.45f + 0.5f * here.upkeep), here.damp) : here;
     }
 
     public Vector3 On(Vector2 local, out bool found)
@@ -181,19 +187,29 @@ public sealed partial class PavedStreets
 
     bool Falls(Piece p, Vector2 at, float along) => p.level != null && ground(at) < Height(p, at, along) - 0.2f;
 
-    public IEnumerable<(PavingGrowth growth, Vector3 at)> Growths()
+    public IEnumerable<(PavingGrowth growth, Vector3 at, Vector2 slope)> Growths()
     {
-        foreach (var g in laid.Growths())
+        var rows = new List<(PavingGrowth, Vector3, Vector2)>[laid.deep];
+        LowWork.For(0, laid.deep, j => rows[j] = GrowthsOf(j));
+        return rows.SelectMany(r => r);
+    }
+
+    List<(PavingGrowth, Vector3, Vector2)> GrowthsOf(int row)
+    {
+        var grown = new List<(PavingGrowth, Vector3, Vector2)>();
+        foreach (var g in laid.GrowthsOf(row))
         {
-            var b = On(g.at, out bool found);
-            if (!found) continue;
-            int i = Mathf.FloorToInt(g.at.x / how.wide), j = Mathf.FloorToInt(g.at.y / how.deep);
-            var block = owner[j * packedWide + i];
-            var p = new Vector2(b.x, b.z);
-            if (block.kerb != null || FromWalls(p) < 0.05f) continue;
+            var p = World(g.at, out bool found, out bool kerb);
+            if (!found || kerb) continue;
+            float walls = FromWalls(p);
+            if (walls < 0.05f) continue;
+            var block = owner[Mathf.FloorToInt(g.at.y / how.deep) * packedWide + Mathf.FloorToInt(g.at.x / how.wide)];
             float along = block.piece.square ? 0f : g.at.y - block.from.y;
-            if (Under(block.piece, p, along, About(p)) > 0f || At(p).edge < (Falls(block.piece, p, along) ? 0.08f : -0.2f)) continue;
-            yield return (g, new Vector3(p.x, Height(block.piece, p, along) + Over - laid.DropAt(g.at) - 0.005f, p.y));
+            var about = About(p);
+            if (Under(block.piece, p, along, about) > 0f || At(p, about, walls).edge < (Falls(block.piece, p, along) ? 0.35f * g.size : -0.2f)) continue;
+            float high = Drawn(block, g.at - block.from, out var slope);
+            grown.Add((g, new Vector3(p.x, high - laid.DropAt(g.at) - Rooted, p.y), slope));
         }
+        return grown;
     }
 }

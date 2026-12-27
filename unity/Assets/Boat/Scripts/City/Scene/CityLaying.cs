@@ -128,6 +128,11 @@ public sealed class CityLaying
             var held = boxes;
             jobs.Add(2, sums.blocks.kits[at].corner, CityScene.LayBuildings, () => CityHouses.Shell(solid, sums.blocks, at, held), "a shell's boxes");
         }
+        for (int r = 0; r < sums.steps.ramps.Count; r += BlocksAJob)
+        {
+            int from = r;
+            jobs.Add(2, sums.steps.ramps[from].centre, CityScene.LayBuildings, () => CityHouses.Ramps(solid, sums.steps.ramps, from, BlocksAJob), BlocksAJob + " street ramps");
+        }
         for (int b = 0; b < sums.blocks.blocks.Count; b += BlocksAJob)
         {
             int from = b;

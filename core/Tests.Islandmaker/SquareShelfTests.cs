@@ -221,6 +221,7 @@ public class SquareShelfCityTests
         foreach (var r in runs)
         {
             Assert.GreaterOrEqual(r.Length, EarthRuns.Shortest * 0.95f, $"{r.name} at {r.line[0]}");
+            foreach (var p in Spots(r)) Assert.IsFalse(CityLines.Segment(p, sites.city.quay, sites.city.quayEnd) < 4f, $"{r.name} stands across the quay at {p}");
             if (r.street) Assert.That(r.of.rank != RoadRank.Lane && r.of.kind != CityStreetKind.Lane, $"{r.name} at {r.line[0]} is a lane");
         }
         for (int a = 0; a < runs.Count; a++)
@@ -229,6 +230,26 @@ public class SquareShelfCityTests
                     foreach (var p in Spots(runs[a]))
                         foreach (var q in Spots(runs[b])) Assert.GreaterOrEqual((p - q).magnitude, EarthRuns.Apart - 1f - RunsApart, $"{runs[a].name} and {runs[b].name} at {p}");
         if (city == (6, "chalk")) Assert.Less(runs.Where(r => r.street).Sum(r => r.Length), StreetsWalls / 3f, "less than a third of what stood along Tonos's streets");
+    }
+
+    [Test]
+    public void TheChalkCitysPavedStreetsMeetAtOneHeightAndNoGroundLiesOverItsQuay()
+    {
+        var (shape, sites) = CityPlanTests.Settle(6, "chalk");
+        var plan = sites.city;
+        var grid = new IslandPlan { half = Mathf.Ceil(shape.recipe.Reach / 8f) * 8f };
+        grid.GridPoints(out float step);
+        var made = new MadeGround(shape, grid.half, step);
+        float Ground(Vector2 p) => Mathf.Max(made.Shape(p, out _, out _, out _), shape.banks.Masonry(p));
+        var meetings = new PavedStreets(plan, Ground, new (Vector2, Vector2, float, float)[0], new (Vector2, Vector2)[0]).Meetings().ToList();
+        int apart = meetings.Count(m => Mathf.Abs(m.apart) > 0.15f);
+        TestContext.Out?.WriteLine($"{meetings.Count} meetings, {apart} over 15 cm apart");
+        Assert.LessOrEqual(apart, meetings.Count / 50, string.Join(" ", meetings.OrderByDescending(m => Mathf.Abs(m.apart)).Take(9)));
+        var (from, to) = CityPaving.QuayLine(plan);
+        var side = new Vector2(plan.seaward.y, -plan.seaward.x);
+        for (float t = 0f; t <= 1f; t += 0.02f)
+            for (float x = -4f; x <= 4f; x += 0.5f)
+                Assert.Less(Ground(Vector2.Lerp(from, to, t) + side * x), CityPaving.QuayDeck(0f), $"sand over the quay's boards {t:0.00} along, {x} across");
     }
 
     [Test]
@@ -269,6 +290,45 @@ public class SquareShelfCityTests
         Assert.LessOrEqual(dearest, Budget);
         if (city == (6, "chalk")) Assert.LessOrEqual(fine, FineBudget);
         Assert.LessOrEqual(off, looked * SeamsOffShare + 2f);
+    }
+
+    [Test]
+    public void NobodyWalksInsideAStreet([Values(6, 24)] int seed)
+    {
+        var (shape, sites) = CityPlanTests.Settle(seed, "chalk");
+        var plan = sites.city;
+        var grid = new IslandPlan { half = Mathf.Ceil(shape.recipe.Reach / 8f) * 8f };
+        grid.GridPoints(out float step);
+        var made = new MadeGround(shape, grid.half, step);
+        float Ground(Vector2 p) => Mathf.Max(made.Shape(p, out _, out _, out _), shape.banks.Masonry(p));
+        var blocks = new CityBlocks();
+        var steps = StreetSteps.Lay(plan, blocks);
+        steps.Ramps(plan, Ground);
+        var solid = new List<(Vector3 centre, Vector3 size, Quaternion turn)>(steps.ramps);
+        foreach (var (k, boxes) in blocks.held)
+            foreach (var (centre, size, turn) in boxes) solid.Add((blocks.kits[k].corner + blocks.kits[k].turn * centre, size, blocks.kits[k].turn * turn));
+        var about = solid.ToLookup(b => (Mathf.FloorToInt(b.centre.x / 16f), Mathf.FloorToInt(b.centre.z / 16f)));
+        int looked = 0, inside = 0;
+        foreach (var s in plan.streets.Where(s => s.level && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway))
+            for (int k = 1; k < s.way.points.Count; k++)
+            {
+                var on = (s.way.points[k - 1] + s.way.points[k]) * 0.5f;
+                float foot = Ground(new Vector2(on.x, on.z));
+                int x = Mathf.FloorToInt(on.x / 16f), z = Mathf.FloorToInt(on.z / 16f);
+                for (int i = -1; i <= 1; i++)
+                    for (int j = -1; j <= 1; j++)
+                        foreach (var (centre, size, turn) in about[(x + i, z + j)])
+                        {
+                            var up = turn * Vector3.up;
+                            float top = centre.y + (size.y * 0.5f - up.x * (on.x - centre.x) - up.z * (on.z - centre.z)) / up.y;
+                            var off = Quaternion.Inverse(turn) * (new Vector3(on.x, top, on.z) - centre);
+                            if (Mathf.Abs(off.x) <= size.x * 0.5f && Mathf.Abs(off.z) <= size.z * 0.5f + 0.01f) foot = Mathf.Max(foot, top);
+                        }
+                looked++;
+                if (foot < on.y - 0.3f) inside++;
+            }
+        TestContext.Out?.WriteLine($"{plan.name}: {inside} of {looked} places where the feet are over 30 cm under the street");
+        Assert.LessOrEqual(inside, looked / 200);
     }
 
     static int Round(CityBlocks blocks, Vector3 eye)

@@ -158,7 +158,7 @@ public sealed class PavingScene
         said.Add($"{{\"id\":{id},\"cut\":{(paving.laying.coursed ? "true" : "false")},\"count\":{tris.Count},\"map\":[{laid.wide},{laid.deep}],\"near\":[{map.wide},{map.deep}],\"nearRect\":{V(map.Rect)},\"numbers\":{{{string.Join(",", laid.Numbers(ground.worn.linear * 0.9f, ground.lush.linear * 0.85f).Select(n => $"\"{n.name}\":{V(n.value)}"))}}}}}");
     }
 
-    void Grown(PavingLaid laid, int id, Vector3 eye) => Weeds(of, new StreetWeeds(laid.Growths().Select(g => (g, new Vector3(g.at.x, Ground(g.at) + Lift - laid.DropAt(g.at) - 0.005f, g.at.y)))), id, eye, dot);
+    void Grown(PavingLaid laid, int id, Vector3 eye) => Weeds(of, new StreetWeeds(laid.Growths().Select(g => (g, new Vector3(g.at.x, Ground(g.at) + Lift - laid.DropAt(g.at) - 0.005f, g.at.y), Vector2.zero))), id, eye, dot);
 
     public static void Weeds(Scene.Subject of, StreetWeeds weeds, int id, Vector3 eye, float dot)
     {

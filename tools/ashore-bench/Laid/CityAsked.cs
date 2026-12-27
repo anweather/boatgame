@@ -39,6 +39,8 @@ public static class CityAsked
             foreach (var g in blocks.kits.Skip(houses).GroupBy(k => (k.recipe.type, (k.corner - eye).magnitude < EarthworksLaid.WholeTo ? "near" : (k.corner - eye).magnitude < EarthworksLaid.PaintedTo ? "painted" : "far"))) Console.WriteLine($"  {g.Key}: {g.Count()} pieces, {Triangles(g, eye, true)}");
             Console.WriteLine($"round {name}: houses {Triangles(blocks.kits.Take(houses), eye, false)}, walls and cuts {Triangles(blocks.kits.Skip(houses).Take(walls - houses), eye, true)}, steps {Triangles(blocks.kits.Skip(walls), eye, true)}");
         }
+        steps.Ramps(city, drawn);
+        Console.WriteLine($"ramps under the feet: {steps.ramps.Count}, {steps.ramps.Sum(r => r.size.z):0} m");
         Steepest(city);
         foreach (var o in city.streets.Where(s => s.level).SelectMany(s => Across(s, drawn)).Where(o => o.over > 0.05f).GroupBy(o => (o.name, Mathf.RoundToInt(o.at.x / 12f), Mathf.RoundToInt(o.at.y / 12f))).Select(g => (g.OrderByDescending(o => o.over).First(), n: g.Count())).OrderByDescending(o => o.Item1.over).Take(12))
             Console.WriteLine(string.Format(Inv, "  ground over {0} by {1:0.00} m at {2:0},{3:0} ({4} places), worked {5:0.00}", o.Item1.name, o.Item1.over, o.Item1.at.x, o.Item1.at.y, o.n, ground.shape.Height(o.Item1.at)));

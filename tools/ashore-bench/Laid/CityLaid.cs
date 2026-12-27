@@ -13,6 +13,7 @@ public sealed class CityLaid
     readonly CityPlan plan;
     readonly CityBlocks blocks = new();
     readonly CityPaving today = new();
+    const float Plank = 0.42f;
     readonly PavedStreets paved;
     readonly EarthworksLaid works;
     readonly Func<Vector2, float> ground;
@@ -25,7 +26,6 @@ public sealed class CityLaid
         plan = sites.city ?? throw new Exception("no great city on that island");
         ground = p => Mathf.Max(of.plan.made.Shape(p, out _, out _, out _), shape.banks.Masonry(p));
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        Console.WriteLine($"plots {plan.plots.Count}, taken off the beds {plan.offTheBeds}, by a square {plan.plots.Count(p => plan.areas.Any(a => a.shelf != null && a.shelf.Off(p.Building) <= 4f))}");
         float sea = 0f, line = (plan.reach > float.NegativeInfinity ? plan.reach : sea) + CityShore.Margin - 0.3f;
         foreach (var s in plan.streets) today.Street(s, ground, line);
         foreach (var a in plan.areas)
@@ -67,6 +67,7 @@ public sealed class CityLaid
             if (pave && !kept || skin.Count == 0) continue;
             of.stands.Add(Flat("Street " + skin.surface, skin, skin.surface is CityPaving.Surface.Trodden or CityPaving.Surface.Bare ? KitPalette.SwatchOf(KitLook.Earth).colour : skin.surface == CityPaving.Surface.Wall ? KitMesh.ColourOf((CityThemes.KitOf(plan.theme)?.earthwork ?? EarthworkLooks.Plain).old) : KitPalette.SwatchOf(KitLook.Stone).colour));
         }
+        of.stands.Add(Flat("Quay deck", Boards(plan), new Color(0.46f, 0.39f, 0.3f)));
         foreach (var (name, mesh) in Built(eyes, furniture)) of.stands.Add(PlaceScene.Kit(name, mesh, eyes, false));
         for (int k = of.stands.Count - 1; k >= 0; k--)
             if (of.stands[k].by != StandBy.Own && of.stands[k].places.Count > 1) of.stands[k].places.RemoveAll(m => plan.streets.Any(s => s.way.Nearest(new Vector2(m.m03, m.m23), out _) < s.way.halfWidth + 0.5f));
@@ -93,6 +94,31 @@ public sealed class CityLaid
         int n = 0;
         foreach (var kv in furniture.tiles)
             if (eyes.Min(e => (new Vector2(e.x, e.z) - new Vector2(CityFurniture.MiddleOf(kv.Key.tile).x, CityFurniture.MiddleOf(kv.Key.tile).z)).magnitude) < 110f) yield return ("Furniture " + n++, kv.Value);
+    }
+
+    static CityPaving.Skin Boards(CityPlan plan)
+    {
+        var skin = new CityPaving.Skin { surface = CityPaving.Surface.Smooth };
+        var (from, to) = CityPaving.QuayLine(plan);
+        float deck = CityPaving.QuayDeck(0f), len = (to - from).magnitude;
+        Vector2 dir = (to - from) / len, side = new(dir.y, -dir.x);
+        for (float s = 0f; s < len; s += Plank)
+        {
+            Vector3 At(float along, float across, float y) => new(from.x + dir.x * along + side.x * across, y, from.y + dir.y * along + side.y * across);
+            float a = s + 0.02f, b = Mathf.Min(len, s + Plank) - 0.02f, half = CityPaving.QuayWide * 0.5f, low = deck - CityPaving.QuayThick;
+            Quad(skin, At(a, -half, deck), At(b, -half, deck), At(b, half, deck), At(a, half, deck));
+            Quad(skin, At(a, half, low), At(a, half, deck), At(b, half, deck), At(b, half, low));
+            Quad(skin, At(b, -half, low), At(b, -half, deck), At(a, -half, deck), At(a, -half, low));
+            Quad(skin, At(a, -half, low), At(a, -half, deck), At(a, half, deck), At(a, half, low));
+        }
+        return skin;
+    }
+
+    static void Quad(CityPaving.Skin skin, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+    {
+        int k = skin.vertices.Count;
+        skin.vertices.AddRange(new[] { a, b, c, d });
+        skin.triangles.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
     }
 
     static Stand Flat(string name, CityPaving.Skin skin, Color colour)
@@ -160,7 +186,7 @@ public sealed class CityLaid
     {
         string word = name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
         int n = word.Length < name.Length && !name.Contains(':') ? int.Parse(name.Substring(word.Length), Inv) : 0;
-        (Vector3, Vector3) Stood(Vector2 p, Vector2 to, float up = 1.65f, float down = 0.75f) => (new Vector3(p.x, ground(p) + up, p.y), new Vector3(to.x, ground(to) + down, to.y));
+        (Vector3, Vector3) Stood(Vector2 p, Vector2 to, float up = 1.65f, float down = 0.75f) => (new Vector3(p.x, Mathf.Max(ground(p), plan.streets.Where(o => o.level && o.way.Nearest(p, out _) < o.way.halfWidth).Select(o => o.way.points.OrderBy(q => (new Vector2(q.x, q.z) - p).sqrMagnitude).First().y).DefaultIfEmpty(-99f).Max()) + up, p.y), new Vector3(to.x, ground(to) + down, to.y));
         (Vector3, Vector3) Along(IEnumerable<CityStreet> of, float share = 0.3f)
         {
             var s = of.ElementAt(n);
@@ -208,6 +234,7 @@ public sealed class CityLaid
                 bool Clear(EarthworksLaid.Piece p) => Mathf.Abs(ground(Before(p)) - p.foot) < 1f && works.pieces.All(o => (o.mid - Before(p)).magnitude > 3.8f);
                 var piece = works.pieces.Where(p => p.face == cut && !p.street && p.length > 2f && Clear(p)).OrderByDescending(p => Mathf.Min(p.high, cut ? 3.8f : 2.6f) - 0.02f * (p.mid - plan.market).magnitude).ElementAt(n * 9);
                 var before = Before(piece);
+                Console.WriteLine($"EYE {word} {before.x:0.0}:{before.y:0.0}>{piece.mid.x:0.0}:{piece.mid.y:0.0}");
                 return (new Vector3(before.x, ground(before) + 1.65f, before.y), new Vector3(piece.mid.x, cut ? piece.y + 1.5f : piece.y - 0.9f, piece.mid.y));
             default:
                 if (!name.Contains('>')) return others(name);

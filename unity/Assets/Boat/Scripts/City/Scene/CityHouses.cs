@@ -154,6 +154,18 @@ public static class CityHouses
         }
     }
 
+    public static void Ramps(Transform solid, List<(Vector3 centre, Vector3 size, Quaternion turn)> ramps, int from, int count)
+    {
+        for (int k = from; k < Mathf.Min(from + count, ramps.Count); k++)
+        {
+            var go = new GameObject("Street, solid");
+            go.transform.SetParent(solid, false);
+            go.transform.localPosition = ramps[k].centre;
+            go.transform.localRotation = ramps[k].turn;
+            go.AddComponent<BoxCollider>().size = ramps[k].size;
+        }
+    }
+
     public static void Block(Transform solid, CityBlocks.Block b)
     {
         if (b.open) return;

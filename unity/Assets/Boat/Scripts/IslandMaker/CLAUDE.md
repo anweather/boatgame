@@ -1125,12 +1125,17 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   one part in twenty), for ground never stands over a street; the paving is laid at the top regardless. `CitySquaresLevelTests`.
 - **Squares dug in and built out (brief 491, #1783):** each open place stands on a **shelf** (`SquareShelf`, `CityArea.shelf`): 96 bearings
   round it, each 4.5 to 11 m past its edge, drawn in where the hill is steep; its height the one whose cut and fill weigh about even. Down the
-  hill the ground steps in terraces `WallHigh` (2.6 m) high and `TerraceWide` (3.8 m) deep, up the hill in benches `FaceHigh` (3.8 m) high; `Hill(p)`
-  (`IslandShape`) is the ground before any of it. `StreetGrades` eases the streets: main and side streets toward 1 in 7.2, lanes toward 1 in 2, each
-  held to so much cut and fill (`MainFill`, `MostCut` ...), so where the hill is steeper than that allows a street stays steep. Rim houses stand on
-  pads at the shelf's height (`CityOnTheBeds`). The walls and faces are the city's look's (`../City/Look/EarthworksLaid`), of its kit's stuff
-  (`KitCity.earthwork`, recipes "retaining wall" and "cut face"). `SquareShelfTests`; `SquareShelfCityTests` (long).
-  **Gotcha:** a wall is no taller than 5.2 m, so over a cliff (Lor's) the face goes on bare under its foot.
+  hill the ground steps in terraces `WallHigh` high and `TerraceWide` deep where a wall stands, up the hill in one face where a cut does; `Hill(p)`
+  (`IslandShape`) is the ground before any of it. `StreetGrades` eases the streets, and none is left steeper than about 1 in 1 but for a few metres:
+  `StreetTurns` leads one that would be aside along the hill, and brings each street's end to the height of what it meets. Rim houses stand on
+  pads at the shelf's height (`CityOnTheBeds`).
+- **Fewer walls, and longer (brief 495):** a bank of turf (`TurfBank`, 1 in 1.5) meets the hill everywhere but on an **earth run** (`EarthRuns`, `EarthRun`:
+  one line of wall or cut): round a shelf and along a main or side street, where the drop is over `Drop` (1.2 m) and a bank has no room; never by a lane,
+  never under `Shortest` (6 m), never within `Apart` (4 m) of another, never across the way onto the quay (`OnTheQuay`). `EarthRuns.Round` comes last in
+  `StreetBedLaying.Lay`, `Along` last in `CityOnTheBeds`; the ground (`StreetBedShaped`), the fine ground's cells (`StreetBeds.Works`) and what is drawn
+  (`../City/Look/EarthworksLaid`, kit recipes "retaining wall" and "cut face") all read the same runs. `SquareShelfTests`; `SquareShelfCityTests` (long).
+  **Gotcha:** the ground is `../MadeIslands/MadeGroundWorked`'s half-metre grid only in the cells a run goes through; where they meet the 4 m grid both take
+  the lower height at the seam (`OnASeam`), or splinters of the old ground stand up beside a cut.
 - **Squares that read as squares, lanes as corridors (C114, the user after C112's stills; chalk's, by its plan
   rules, so bone's plans are unchanged to the byte):** `CitySquareFronts.Trade` (after `Front`, and again after the last
   `Squared`) makes every home still on a square's edge (`Fronting`) the kit's workshop (`edgeTrades`); the homes lost are

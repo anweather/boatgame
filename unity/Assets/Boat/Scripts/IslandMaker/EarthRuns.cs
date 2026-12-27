@@ -27,7 +27,7 @@ public sealed class EarthRun
 
 public static class EarthRuns
 {
-    public const float Every = 1f, Drop = 1.2f, Shortest = 6f, Bridges = 8f, Eases = 2.5f, Apart = 4f, Sheer = 1.05f, LooksTo = 5f, StreetClear = 0.6f, FromTheEdge = 0.6f, Dry = 0.4f;
+    public const float Every = 1f, Drop = 1.2f, Shortest = 6f, Bridges = 8f, Eases = 2.5f, Apart = 4f, Sheer = 1.05f, LooksTo = 5f, StreetClear = 0.6f, FromTheEdge = 0.6f, Dry = 0.4f, QuayHalf = 4.6f, QuayBehind = 5f;
 
     public static void Round(IslandShape shape, CityPlan plan)
     {
@@ -83,8 +83,11 @@ public static class EarthRuns
             if (StreetBedLaying.Beds(plan, s) && s.way.Near(at) && s.way.Nearest(at, out _) < s.way.halfWidth + StreetClear) return false;
         foreach (var o in plan.areas)
             if (o != a && o.shelf != null && o.shelf.Off(at) < 0.5f) return false;
-        return true;
+        return !OnTheQuay(plan, at);
     }
+
+    public static bool OnTheQuay(CityPlan plan, Vector2 at) =>
+        plan.seaward.sqrMagnitude > 0.5f && CityLines.Segment(at, plan.quay - plan.seaward * (QuayBehind - QuayHalf), plan.quayEnd) < QuayHalf;
 
     static void Ring(IslandShape shape, CityPlan plan, CityArea a, bool[] stands, float[] weights, int terrace, bool face)
     {
@@ -222,7 +225,7 @@ public static class EarthRuns
     {
         int n = d.stands.Length;
         var gaps = new float[n];
-                float edge = d.face ? d.bed.half + StreetBeds.Shoulder : d.bed.half;
+        float edge = d.face ? d.bed.half + StreetBeds.Shoulder : d.bed.half;
         var at = new Vector3[n];
         var outward = new Vector2[n];
         for (int i = 0; i < n; i++)

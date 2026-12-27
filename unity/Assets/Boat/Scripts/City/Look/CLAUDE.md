@@ -12,9 +12,10 @@ It is not the city's plan (`../../IslandMaker/City/`), its scene (`../Scene/`) o
 - **Paved streets** (#1769, `-paved-streets`, off): a city whose kit names a `paving` (chalk's) has its streets laid by `PavedStreets` (its pieces and who runs through where they meet; `PavedStreetsPacked` the kerbs and
   the one map of stones; `PavedStreetsMesh` the tiles, and `Replaces`, which takes `CityPaving`'s plain skins away). `StreetUpkeep` says how old and how kept a place is, from the plan; `StreetWeeds` which weeds are near an eye.
   Drawn by `../Scene/CityPaved` and `../Game/StreetWeedsShown`. The report and its pictures: `docs/research/looks/paved-streets/`; the bench: `tools/ashore-bench`, `--city paved`.
-- **Walls and cuts** (#1783, every city, no switch): `EarthworksLaid` stands the kit's retaining walls and cut faces round every square's shelf and along street sides, each carried down to the drawn ground;
-  `StreetSteps` lays steps down a street where it is steeper than 1 in 4 (drawn only, no collider: the feet walk the ramp). Both run in `CitySums`, are drawn with the buildings and so have the three levels.
-  The ground at their feet is drawn on the half-metre skin (`MadeIslands/MadeGroundWorked`), as the 4 m grid cannot hold a step. Pictures: the bench's eyes `wall` and `cut`.
+- **Walls and cuts** (#1783, every city, no switch): `EarthworksLaid` stands one unbroken wall or cut face on each of the plan's earth runs (`../../IslandMaker/EarthRuns`), its ends turned into the hill.
+  `StreetSteps` lays steps down a street where it is steeper than 1 in 4, and the same steps as plain solids (`Underfoot`), so the feet step on them. Both run in `CitySums`; they have tiles of 16 m of their own, whole to
+  40 m, their courses only painted to 150 m, a plain ribbon past it (`CityHouses`).
+- **Where two paved ways meet** (`PavedStreets.Meets`): the lesser is brought to the greater's height along its line and at its mouth; `Meetings` lists what is still apart, for the tests. A weed stands on the paving as it is drawn (`Drawn`).
 - **Seven cities' houses (`-city-houses-whole`, off; #1785):** `KitCity.waiting` names the kinds a kit has but a city does not lay without its switch (`KitBuildings.FlagOf`:
   chalk has its own). With it `CityBlocks` lays them by three rules bone and chalk do not have: `KitDoorstep` (the floor clear of the ground, a house under its own raised
   street lifted to it on a causeway, steps down from a door), `CityAfloat` (hulls at their waterline, jetties at their bank, the hulks' walkways) and what stands in an open

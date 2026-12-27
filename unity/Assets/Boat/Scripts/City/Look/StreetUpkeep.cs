@@ -51,6 +51,12 @@ public sealed class StreetUpkeep
 
     public (float age, float upkeep) At(CityStreet s, Vector2 at) => Placed(Own(s), at);
 
+    public System.Func<Vector2, (float age, float upkeep)> Along(CityStreet s)
+    {
+        var own = Own(s);
+        return at => Placed(own, at);
+    }
+
     public (float age, float upkeep) Square(CityArea a, Vector2 at) => Placed(a.kind == CityYard.Square ? (0.56f, 0.97f) : a.kind == CityJoins.LaneJoint ? (0.75f, 0.42f) : (0.58f, 0.82f), at);
 
     public (float age, float upkeep) Door(Vector2 at) => Placed((0.6f, 0.62f + 0.3f * (Seeded.Unit(SeedFrom, Mathf.RoundToInt(at.x), Mathf.RoundToInt(at.y), 3) - 0.5f)), at);

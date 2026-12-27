@@ -182,7 +182,7 @@ public static class EarthworkFace
         for (int k = 0; k < stones; k++)
         {
             float x = 0.1f + (length - 0.2f) * U(seed, 8200 + k), size = Mathf.Lerp(0.09f, slipped ? 0.55f : 0.34f, Mathf.Pow(U(seed, 8300 + k), 2.2f)), t = Tall(x), v = U(seed, 8400 + k);
-            float z = -Proud - (0.35f + t * 1.15f) * v * 1.15f, y = Mathf.Max(0f, t * (1f - v)) + size * 0.25f;
+            float z = -Proud - (0.35f + t * 1.15f) * v * 1.15f, y = Mathf.Lerp(t, -0.06f, Mathf.Min(1f, v * 1.15f)) - 0.04f + size * 0.12f;
             string look = U(seed, 8500 + k) < 0.55f ? looks.rock : looks.nodule != null && U(seed, 8500 + k) > 0.92f ? looks.nodule : looks.rockOld;
             r.Add(SolidShape.Box, look, new Vector3(x, y, z), new Vector3(size, size * 0.7f, size * 0.85f), Quaternion.Euler(360f * U(seed, 8600 + k), 360f * U(seed, 8700 + k), 50f * U(seed, 8800 + k)));
         }

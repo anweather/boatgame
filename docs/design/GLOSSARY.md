@@ -573,10 +573,13 @@ and the sailing word follows once in brackets.
   it is several walls with terraces between.
 
 **Cut face** (a great city's)
-: Where a shelf or a street is dug into the hill: the hill's own rock with its layers, tool marks, broken stone at its foot and a lip of turf; a high one steps back in **benches**.
+: Where a shelf or a street is dug into the hill: the hill's own rock with its layers, tool marks, broken stone at its foot and a lip of turf; one over 3 m steps back once, in a **bench**.
+
+**Earth run** (a great city's)
+: One line of **retaining wall** or **cut face** the plan lays, 6 m or longer, only where a bank of turf has no room (`EarthRuns`). Not an **earthwork** (the digging itself).
 
 **Street steps** (a great city's)
-: Steps across a street where it climbs more than one in four (`StreetSteps`). Not a **terrace stair** (a switchback down a terrace's face).
+: Steps across a street where it climbs more than one in four (`StreetSteps`), drawn and stood on alike. Not a **terrace stair** (a switchback down a terrace's face).
 
 **Plot bed** (a city plot's)
 : The ground under a great city's building cut level at the height of the street before its door, with a bank up into

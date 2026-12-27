@@ -24,7 +24,7 @@ public sealed class PavingLaid
     readonly Vector2[] middles;
     readonly Vector2 row;
 
-    public PavingLaid(PavingSubstance paving, int seed, Vector2 low, Vector2 high, Func<Vector2, PavingAt> lies, float turn = 0f)
+    public PavingLaid(PavingSubstance paving, int seed, Vector2 low, Vector2 high, Func<Vector2, PavingAt> lies, float turn = 0f, Action<int, int, Action<int>> share = null)
     {
         this.paving = paving;
         this.seed = seed;
@@ -45,16 +45,30 @@ public sealed class PavingLaid
         stones = new Stone[wide * deep];
         at = new PavingAt[stones.Length];
         middles = new Vector2[stones.Length];
-        for (int k = 0; k < stones.Length; k++)
-        {
-            var own = OwnOf(k);
-            var middle = PavingPattern.MiddleOf(how, own);
-            middles[k] = Back(middle);
-            at[k] = lies(middles[k]);
-            stones[k] = Of(own, middle, at[k]);
-        }
         cells = new byte[stones.Length * 4];
-        for (int k = 0; k < stones.Length; k++) Keep(k);
+        share ??= InTurn;
+        share(0, deep, j =>
+        {
+            for (int k = j * wide; k < (j + 1) * wide; k++) Lay(k, lies);
+        });
+        share(0, deep, j =>
+        {
+            for (int k = j * wide; k < (j + 1) * wide; k++) Keep(k);
+        });
+    }
+
+    static void InTurn(int from, int to, Action<int> body)
+    {
+        for (int k = from; k < to; k++) body(k);
+    }
+
+    void Lay(int k, Func<Vector2, PavingAt> lies)
+    {
+        var own = OwnOf(k);
+        var middle = PavingPattern.MiddleOf(paving.laying, own);
+        middles[k] = Back(middle);
+        at[k] = lies(middles[k]);
+        stones[k] = Of(own, middle, at[k]);
     }
 
     Vector2Int OwnOf(int k) => new(from.x + k % wide, from.y + k / wide);
@@ -165,7 +179,8 @@ public sealed class PavingLaid
         return (Mathf.Clamp01(Mathf.Max(GoneShare(here, 0.5f), buried)), GreenShare(here, 0.5f), here.age);
     }
 
-    public IEnumerable<PavingGrowth> Growths() => PavingGrowth.On(this);
+    public IEnumerable<PavingGrowth> Growths() => PavingGrowth.On(this, 0, Count);
+    public IEnumerable<PavingGrowth> GrowthsOf(int row) => PavingGrowth.On(this, row * wide, (row + 1) * wide);
 
     internal bool Neighbour(int k, int b, out int other) => Find(OwnOf(k) + About[b], out other);
     internal float Unit(int k, int n) => Seeded.Unit(seed, OwnOf(k).x, OwnOf(k).y, n);

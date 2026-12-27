@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// A great city's streets laid with the material library's paving (#1769; -paved-streets), as plain sums: every street, square, quay's way and path from a door one piece of it, its flags in rows across the way that go round a bend with it, a square's in its own rows. Where pieces meet, one lies through (Wins: a square before a street, a greater street before a lesser, and never a street's end over the side of the one it runs into) and a kerb of long flags runs along its edge over the other's cut stones; the great and the side streets have that kerb on both sides, a lane only across what comes into it. How old and how kept a place is comes from StreetUpkeep and passes from one piece into the next over Mingles metres. No flag lies half under a wall: a building's foot ends the paving as a street's edge does. All the stones are one map (PavingLaid) of the pieces laid side by side in the stones' own metres (Packed), so the whole city is one material; the mesh is cut into square tiles, its corners carrying the place, the light's way, the distance to the paving's edge with the far look's mean, and the place in the stones' metres with the way a row runs (Corner's fields in the order Unity lays them). Growths are the weeds in it.
+// A great city's streets laid with the material library's paving (#1769; -paved-streets), as plain sums: every street, square, quay's way and path from a door one piece of it, its flags in rows across the way that go round a bend with it, a square's in its own rows. Where pieces meet, one lies through (Wins: a square before a street, a greater street before a lesser, and never a street's end over the side of the one it runs into) and a kerb of long flags runs along its edge over the other's cut stones; the great and the side streets have that kerb on both sides, a lane only across what comes into it. Where two at different heights meet, the lesser is brought to the greater's (Meets). How old and how kept a place is comes from StreetUpkeep and passes from one piece into the next over Mingles metres. No flag lies half under a wall: a building's foot ends the paving as a street's edge does. All the stones are one map (PavingLaid) of the pieces laid side by side in the stones' own metres (Packed), so the whole city is one material; the mesh is cut into square tiles, its corners carrying the place, the light's way, the distance to the paving's edge with the far look's mean, and the place in the stones' metres with the way a row runs (Corner's fields in the order Unity lays them). Growths are the weeds in it.
 public sealed partial class PavedStreets
 {
-    public const float Tile = 64f, Mingles = 5f, Over = CityPaving.Above, KerbWide = 0.44f, KerbOver = 0.018f, SquareOver = 0.035f, Ledge = 0.24f, Skirt = 0.62f, Sunk = -0.07f, Hidden = 0.12f, Fine = 0.5f, FineWithin = 0.8f, Coarse = 2f, WallClear = 0.27f, WallUnder = 0.16f, DoorHalf = 0.55f, Reach = 7f, EarthUnderFrom = 1.5f, ShelfEdge = 0.15f;
+    public const float Tile = 64f, Mingles = 5f, Over = CityPaving.Above, KerbWide = 0.44f, KerbOver = 0.018f, SquareOver = 0.035f, Ledge = 0.24f, Skirt = 0.62f, Sunk = -0.07f, Hidden = 0.12f, Fine = 0.5f, FineWithin = 0.8f, Coarse = 2f, WallClear = 0.27f, WallUnder = 0.16f, DoorHalf = 0.55f, Reach = 7f, EarthUnderFrom = 1.5f, ShelfEdge = 0.15f, Rooted = 0.012f, Eases = 8f, EasesLeast = 3f, Passes = 1.2f, Mouths = 1.6f;
     public const string Flag = "-paved-streets";
     public const int KerbStones = 200, Seed = 488;
     const float Cell = 8f;
+    const int Stride = 6;
 
     public struct Corner
     {
@@ -50,8 +51,8 @@ public sealed partial class PavedStreets
         public float[] kerbAlong;
         public List<int> rows;
         public float scale = 1f;
+        public Set[,] sets;
     }
-
 
     public static PavingSubstance PavingOf(CityPlan plan) => plan?.theme != null ? CityThemes.KitOf(plan.theme)?.paving : null;
 
@@ -67,7 +68,7 @@ public sealed partial class PavedStreets
     readonly Func<Vector2, float> ground;
     readonly List<Piece> all = new();
     readonly List<Block> blocks = new();
-    readonly Dictionary<(int, int), List<(Piece piece, int seg)>> near = new();
+    readonly Dictionary<(int, int), List<(Piece piece, int from, int to)>> near = new();
     readonly Dictionary<(int, int), List<(Vector2 mid, Vector2 front, float wide, float deep)>> walls = new();
     readonly Dictionary<(int, int), Cut> tiles = new();
     Block[] owner;
@@ -85,17 +86,21 @@ public sealed partial class PavedStreets
         foreach (var a in plan.areas)
             if (a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a))) Square(a);
         foreach (var s in plan.streets)
-            if (s.way.points.Count > 1) Ribbon(s.way.points, Mathf.Max(0.6f, s.way.halfWidth), s.level, (s.main ? 2 : StreetUpkeep.Lane(s) ? 5 : s.rank == RoadRank.Major ? 3 : 4) * 100000, !StreetUpkeep.Lane(s), p => upkeep.At(s, p));
+            if (s.way.points.Count > 1) Ribbon(s.way.points, Mathf.Max(0.6f, s.way.halfWidth), s.level, (s.main ? 2 : StreetUpkeep.Lane(s) ? 5 : s.rank == RoadRank.Major ? 3 : 4) * 100000, !StreetUpkeep.Lane(s), upkeep.Along(s));
         foreach (var e in plan.waterfront)
             if (e.door && e.kind == CityEdgeKind.Quay && e.line.Count > 1) Ribbon(e.line.Select(p => new Vector3(p.x, 0f, p.y)).ToList(), Mathf.Max(0.6f, e.half), false, 600000, false, upkeep.Quay);
         foreach (var (from, to) in doors) Ribbon(new List<Vector3> { new(from.x, 0f, from.y), new(to.x, 0f, to.y) }, DoorHalf, false, 700000, false, upkeep.Door);
         pieces = all.Count;
         Yield();
-        foreach (var p in all) Rows(p);
-        foreach (var p in all) Kerb(p);
+        foreach (var p in all.Where(p => p.level != null).OrderBy(p => p.order)) Meets(p);
+        LowWork.For(0, all.Count, i => Rows(all[i]));
+        var kerbed = new List<Block>[all.Count];
+        LowWork.For(0, all.Count, i => Kerb(all[i], kerbed[i] = new List<Block>()));
+        foreach (var b in kerbed.SelectMany(k => k)) Kept(b);
         Pack();
-        laid = new PavingLaid(paving, Seed, new Vector2(0.01f, 0.01f), new Vector2(packedWide * how.wide - 0.01f, packedDeep * how.deep - 0.01f), Lies);
-        foreach (var b in blocks) Mesh(b);
+        laid = new PavingLaid(paving, Seed, new Vector2(0.01f, 0.01f), new Vector2(packedWide * how.wide - 0.01f, packedDeep * how.deep - 0.01f), Lies, share: LowWork.For);
+        LowWork.For(0, blocks.Count, i => blocks[i].sets = Sets(blocks[i]));
+        foreach (var b in blocks) Grid(b.sets);
         foreach (var c in tiles.Values.Where(c => c.triangles.Count > 0))
         {
             var sum = Vector3.zero;
@@ -144,7 +149,7 @@ public sealed partial class PavedStreets
         var front = a.front.sqrMagnitude > 1e-6f ? a.front.normalized : Vector2.up;
         var p = new Piece { square = true, kerbed = true, half = a.radius, top = a.top, shelf = a.shelf, order = Mathf.RoundToInt(99999f - a.radius * 100f), line = new[] { a.at }, way = new[] { front }, kept = at => upkeep.Square(a, at) };
         all.Add(p);
-        Put(near, a.at - Vector2.one * (a.radius + Reach), a.at + Vector2.one * (a.radius + Reach), (p, 0));
+        Put(near, a.at - Vector2.one * (a.radius + Reach), a.at + Vector2.one * (a.radius + Reach), (p, 0, 0));
     }
 
     void Ribbon(IReadOnlyList<Vector3> points, float half, bool level, int order, bool kerbed, Func<Vector2, (float, float)> kept)
@@ -187,7 +192,21 @@ public sealed partial class PavedStreets
         p.order = order + 50000 - Mathf.Min(49000, Mathf.RoundToInt(p.Length * 20f));
         all.Add(p);
         var reach = Vector2.one * (half + Reach);
-        for (int i = 1; i < count; i++) Put(near, Vector2.Min(smooth[i - 1], smooth[i]) - reach, Vector2.Max(smooth[i - 1], smooth[i]) + reach, (p, i));
+        for (int i = 1; i < count; i++) Near(Vector2.Min(smooth[i - 1], smooth[i]) - reach, Vector2.Max(smooth[i - 1], smooth[i]) + reach, p, i);
+    }
+
+    void Near(Vector2 low, Vector2 high, Piece p, int seg)
+    {
+        var (x0, y0) = CellOf(low);
+        var (x1, y1) = CellOf(high);
+        for (int x = x0; x <= x1; x++)
+            for (int y = y0; y <= y1; y++)
+            {
+                if (!near.TryGetValue((x, y), out var list)) near[(x, y)] = list = new List<(Piece, int, int)>();
+                int last = list.Count - 1;
+                if (last >= 0 && list[last].piece == p && list[last].to == seg - 1) list[last] = (p, list[last].from, seg);
+                else list.Add((p, seg, seg));
+            }
     }
 
     struct Hit
@@ -203,30 +222,54 @@ public sealed partial class PavedStreets
         var found = hits ??= new List<Hit>();
         found.Clear();
         if (!near.TryGetValue(CellOf(p), out var list)) return found;
-        foreach (var (piece, k) in list)
+        foreach (var (piece, from, to) in list)
         {
-            float edge, along = 0f;
-            if (piece.square) edge = Mathf.Min(piece.half - (p - piece.line[0]).magnitude, piece.shelf != null ? -piece.shelf.Off(p) - ShelfEdge : 9f);
-            else
-            {
-                Vector2 a = piece.line[k - 1], ab = piece.line[k] - a;
-                float raw = Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-9f), t = Mathf.Clamp01(raw);
-                along = Mathf.Lerp(piece.along[k - 1], piece.along[k], t);
-                bool before = k == 1 && raw < 0f, past = k == piece.line.Length - 1 && raw > 1f;
-                float off = (p - (a + ab * t)).magnitude;
-                if (before || past)
-                {
-                    float out_ = (before ? -raw : raw - 1f) * ab.magnitude, across = Mathf.Sqrt(Mathf.Max(0f, off * off - out_ * out_));
-                    edge = across > piece.half ? -Mathf.Sqrt((across - piece.half) * (across - piece.half) + out_ * out_) : -out_;
-                }
-                else edge = piece.half - off;
-            }
-            if (edge < -Reach) continue;
-            int at = found.FindIndex(h => h.piece == piece);
-            if (at < 0) found.Add(new Hit { piece = piece, edge = edge, along = along });
-            else if (found[at].edge < edge) found[at] = new Hit { piece = piece, edge = edge, along = along };
+            var hit = piece.square ? new Hit { piece = piece, edge = Mathf.Min(piece.half - (p - piece.line[0]).magnitude, piece.shelf != null ? -piece.shelf.Off(p) - ShelfEdge : 9f) } : Nearest(piece, from, to, p);
+            if (hit.edge < -Reach) continue;
+            int at = Of(found, piece);
+            if (at < 0) found.Add(hit);
+            else if (found[at].edge < hit.edge) found[at] = hit;
         }
         return found;
+    }
+
+    static int Of(List<Hit> found, Piece piece)
+    {
+        for (int k = 0; k < found.Count; k++)
+            if (found[k].piece == piece) return k;
+        return -1;
+    }
+
+    static Hit Nearest(Piece piece, int from, int to, Vector2 p)
+    {
+        int last = piece.line.Length - 1, first = Mathf.Max(from, 2), until = Mathf.Min(to, last - 1);
+        var best = new Hit { piece = piece, edge = float.NegativeInfinity };
+        if (from == 1) Segment(piece, 1, p, ref best);
+        if (to == last && last > 1) Segment(piece, last, p, ref best);
+        if (first > until) return best;
+        float least = piece.half + Reach;
+        for (int k = first; k <= until; k += Stride) least = Mathf.Min(least, (piece.line[k] - p).magnitude + 1e-3f);
+        for (int k = first; k <= until;)
+        {
+            float off = Segment(piece, k, p, ref best);
+            least = Mathf.Min(least, off);
+            k += off > least ? Mathf.Max(1, (int)((off - least) / Fine)) : 1;
+        }
+        return best;
+    }
+
+    static float Segment(Piece piece, int k, Vector2 p, ref Hit best)
+    {
+        Vector2 a = piece.line[k - 1], ab = piece.line[k] - a;
+        float raw = Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-9f), t = Mathf.Clamp01(raw), off = (p - (a + ab * t)).magnitude, edge = piece.half - off;
+        bool before = k == 1 && raw < 0f, past = k == piece.line.Length - 1 && raw > 1f;
+        if (before || past)
+        {
+            float beyond = (before ? -raw : raw - 1f) * ab.magnitude, across = Mathf.Sqrt(Mathf.Max(0f, off * off - beyond * beyond));
+            edge = across > piece.half ? -Mathf.Sqrt((across - piece.half) * (across - piece.half) + beyond * beyond) : -beyond;
+        }
+        if (edge > best.edge) best = new Hit { piece = piece, edge = edge, along = Mathf.Lerp(piece.along[k - 1], piece.along[k], t) };
+        return off;
     }
 
     static bool AtEnd(in Hit h, Piece other, int end) => !h.piece.square && (end == 0 ? h.along : h.piece.Length - h.along) < 2f * (h.piece.half + (other.square ? 2f : other.half)) + 1f;
@@ -269,10 +312,12 @@ public sealed partial class PavedStreets
         return deepest;
     }
 
-    public PavingAt At(Vector2 p)
+    public PavingAt At(Vector2 p) => At(p, About(p), FromWalls(p));
+
+    static PavingAt At(Vector2 p, List<Hit> found, float walls)
     {
         float edge = -9f, half = 1f, age = 0f, upkeep = 0f, sum = 0f;
-        foreach (var h in About(p))
+        foreach (var h in found)
         {
             if (h.edge > edge)
             {
@@ -287,7 +332,7 @@ public sealed partial class PavedStreets
             upkeep += u * by;
             sum += by;
         }
-        edge = Mathf.Min(edge, FromWalls(p) - WallClear);
+        edge = Mathf.Min(edge, walls - WallClear);
         return sum > 0f ? new PavingAt(edge, half, age / sum, upkeep / sum, 0.35f) : new PavingAt(edge, half, 0.7f, 0.5f, 0.35f);
     }
 }
