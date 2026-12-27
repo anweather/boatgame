@@ -53,6 +53,17 @@ public class CityAfarTests
         }
     }
 
+    [TestCase(1f)]
+    [TestCase(1.45f)]
+    public void TheRibHallKeepsEveryRibHoweverLongItIs(float longer)
+    {
+        var t = Array.Find(bone.types, k => k.name == "rib hall");
+        var r = KitBuildings.Make(bone.id, t.name, t.frontage, t.depth * longer, 13, 0);
+        var far = AfarFitted.Of(r, CityAfar.Whole(r));
+        for (float z = 4f; z < r.depth - 4f; z += 5f)
+            Assert.That(far.faces.Exists(f => f.at.All(p => p.y is > 3f and < 14f && Mathf.Abs(p.z - z) < 3.5f)), $"a rib within reach of {z:0} m in");
+    }
+
     [TestCase("rib house", 0, 0.95f)]
     [TestCase("rib house", 2, 0.85f)]
     [TestCase("rib house", 3, 0.86f)]
