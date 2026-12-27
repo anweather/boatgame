@@ -193,12 +193,12 @@ City/Game/NetFloatsRide.cs
 City/Game/NewHomeApart.cs
 City/Game/NewHomePosts.cs
 City/Game/Nights.cs
-City/Game/PotTold.cs
 City/Game/Peak/PeakTold.cs
 City/Game/Peak/RopeGround.cs
 City/Game/Peak/RopeLines.cs
 City/Game/Peak/RopeShapes.cs
 City/Game/Peak/RopeSpeaks.cs
+City/Game/PotTold.cs
 City/Game/ShoreLine.cs
 City/Game/ShowsTheWay.cs
 City/Game/SlipWords.cs
@@ -828,6 +828,7 @@ IslandMaker/FjordValley.cs
 IslandMaker/FjordValleys.cs
 IslandMaker/Flood.cs
 IslandMaker/Gorge.cs
+IslandMaker/HeightsKept.cs
 IslandMaker/HillLake.cs
 IslandMaker/Hinterland.cs
 IslandMaker/HinterlandFields.cs
@@ -1073,7 +1074,6 @@ LandPlan/CliffPlatform.cs
 LandPlan/CliffTide.cs
 LandPlan/CliffsHanded.cs
 LandPlan/ConvexRock.cs
-LandPlan/DoorRockHanded.cs
 LandPlan/Deep/DeepAirward.cs
 LandPlan/Deep/DeepBreath.cs
 LandPlan/Deep/DeepCurrents.cs
@@ -1110,6 +1110,7 @@ LandPlan/Deep/ThirdHum.cs
 LandPlan/Deep/ThirdNote.cs
 LandPlan/Deep/ThirdNoteLeft.cs
 LandPlan/Deep/ThirdSung.cs
+LandPlan/DoorRockHanded.cs
 LandPlan/DoorRockSwitch.cs
 LandPlan/DrawnGround.cs
 LandPlan/FallsShape.cs
@@ -1254,8 +1255,8 @@ LandPlan/SkinBed.cs
 LandPlan/SortedLevels.cs
 LandPlan/SpireStood.cs
 LandPlan/SquaresBoxed.cs
-LandPlan/StoneLayers.cs
 LandPlan/StandingIsle.cs
+LandPlan/StoneLayers.cs
 LandPlan/StoneRest.cs
 LandPlan/ThinGround.cs
 LandPlan/ThreeCities/ThreeNumbers.cs
@@ -1667,8 +1668,8 @@ Sky/FogWallLook.cs
 Sky/FrontSqualls.cs
 Sky/FrontWind.cs
 Sky/GlowLook.cs
-Sky/LandCloud.cs
 Sky/KiteFlown.cs
+Sky/LandCloud.cs
 Sky/ManyStars.cs
 Sky/MoonSilver.cs
 Sky/MountainCloud.cs
@@ -1878,10 +1879,10 @@ World/KeptGround.cs
 World/LadderPace.cs
 World/LadderWalk.cs
 World/LaddersLaid.cs
-World/LampHeld.cs
 World/LaidCorner.cs
 World/LaidLight.cs
 World/LaidSum.cs
+World/LampHeld.cs
 World/LandOverhead.cs
 World/LaneFaces.cs
 World/LeafLight.cs
@@ -1892,10 +1893,10 @@ World/NewHomeKept.cs
 World/NewSounds.cs
 World/OldSong.cs
 World/OpenPalm.cs
+World/OverTheEdge.cs
 World/Overhead.cs
 World/PicturePace.cs
 World/PlacesSeen.cs
-World/OverTheEdge.cs
 World/PlacesTold.cs
 World/PlantFields.cs
 World/PlayerHarm.cs
@@ -1910,8 +1911,8 @@ World/SeenFrame.cs
 World/SetFree.cs
 World/ShadeThrown.cs
 World/SharedRoles.cs
-World/Sleepers.cs
 World/ShutIn.cs
+World/Sleepers.cs
 World/SlowSun.cs
 World/SmallLevels.cs
 World/SolidFolk.cs
