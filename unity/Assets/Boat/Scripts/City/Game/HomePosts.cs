@@ -66,7 +66,38 @@ public static class HomePosts
         return along >= DrawnLong ? from + site.dockLength + along - DrawnLong : from + along * site.dockLength / DrawnLong;
     }
 
-    public static Vector2 At(HomeVillageSite site, HomePost h) => site.At(h.u, h.place is "dock" or "dockhead" ? AlongTheDock(site, h.v) : h.v);
+    public const float DryShod = 0.45f, Inland = 0.25f, MostInland = 30f;
+
+    public static Vector2 At(HomeVillagePlan plan, HomePost h)
+    {
+        if (h.place is "dock" or "dockhead") return plan.site.At(h.u, AlongTheDock(plan.site, h.v));
+        if (h.up > 0f) return plan.site.At(h.u, h.v);
+        var off = h.place switch { "shed" => MovedBy(plan, HomeVillageData.Shed), "wright" => MovedBy(plan, HomeVillageData.Boatwright), _ => Vector2.zero };
+        return OnDryLand(plan, h.u + off.x, h.v + off.y);
+    }
+
+    public static Vector2 MovedBy(HomeVillagePlan plan, int hut)
+    {
+        var drawn = plan.layout.huts[hut];
+        var off = plan.site.Local(plan.huts[hut].at) - new Vector2(drawn.u, drawn.v);
+        return off.magnitude < 0.01f ? Vector2.zero : off;
+    }
+
+    static bool InAHouse(HomeVillagePlan plan, Vector2 p)
+    {
+        foreach (var h in plan.huts)
+            if (h.Outside(p) < 0.6f) return true;
+        return false;
+    }
+
+    public static Vector2 OnDryLand(HomeVillagePlan plan, float u, float v)
+    {
+        var drawn = plan.site.At(u, v);
+        if (plan.Ground(drawn) >= DryShod) return drawn;
+        for (float back = Inland; back < MostInland; back += Inland)
+            if (plan.site.At(u, v - back) is var p && plan.Ground(p) >= DryShod && !InAHouse(plan, p)) return p;
+        return drawn;
+    }
 
     static readonly List<HomePost> all = new();
 

@@ -109,6 +109,7 @@ public sealed partial class VillageBeasts
             foreach (var p in goes.path)
                 if (plan.site.Local(Flat(p)).y < liesAt - 1.2f && (path.Count > 0 || (p - d.Place).magnitude > 1f)) path.Add(big.On(big.Nearest(Flat(p), 1.2f)));
             path.Add(dogLies);
+            path = RoundWhatIsShut(d.Place, path);
             d.Along(path, Mathf.Clamp(goes.Pace, 0.9f, 1.45f), why: "down to the canoes behind Rar and Niloth");
             while (d.Clock < evening - 30f)
             {
@@ -135,6 +136,29 @@ public sealed partial class VillageBeasts
         }
         Evening(d, night, Toward(night, night + house.Front), evening);
         return b;
+    }
+
+    const float Brushes = 0.2f;
+
+    bool Shut(Vector2 from, Vector2 to)
+    {
+        int parts = Mathf.CeilToInt((to - from).magnitude / YardGround.Cell);
+        for (int k = 1; k < parts; k++)
+            if (Vector2.Lerp(from, to, k / (float)parts) is var p && (big.Nearest(p) - p).magnitude > Brushes) return true;
+        return false;
+    }
+
+    List<Vector3> RoundWhatIsShut(Vector3 from, List<Vector3> path)
+    {
+        var round = new List<Vector3>();
+        var last = from;
+        foreach (var p in path)
+        {
+            if (!Shut(Flat(last), Flat(p)) || big.Way(Flat(last), Flat(p)) is not { } way) round.Add(p);
+            else round.AddRange(BeastDay.Laid(big, way));
+            last = p;
+        }
+        return round;
     }
 
     public static int LiesBy(float skyHour) => skyHour switch
@@ -300,7 +324,8 @@ public sealed partial class VillageBeasts
 
     void Flock()
     {
-        Yard lane = apart.Try("the fishers' hen yard", () => YardOf(HomeVillageData.FisherFamily, At(-18.6f, 6f), 4.6f, PoleHolds)), yard = apart.Try("the boatwrights' hen yard", () => YardOf(HomeVillageData.Boatwright, At(17f, 22.8f), 4.6f, 3));
+        var moved = HomePosts.MovedBy(plan, HomeVillageData.Boatwright);
+        Yard lane = apart.Try("the fishers' hen yard", () => YardOf(HomeVillageData.FisherFamily, At(-18.6f, 6f), 4.6f, PoleHolds)), yard = apart.Try("the boatwrights' hen yard", () => YardOf(HomeVillageData.Boatwright, At(17f + moved.x, 22.8f + moved.y), 4.6f, 3));
         if (lane != null) Hens(lane, 4, LongHouse, HomeCast.Sugon);
         if (yard != null) Hens(yard, 3, "Sukir and Loth, the boatwrights", HomeCast.Kemu);
         if (lane != null) Alone("the cock", () => cock = Cock(lane));

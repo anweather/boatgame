@@ -5,7 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <Compile Include="../Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
-    <Compile Include="AsAPlayerStarts.cs;StartedWorld.cs;VillageFaults.cs" />
+    <Compile Include="AsAPlayerStarts.cs;StartedWorld.cs;VillageFaults.cs;LaidFaults.cs;PlacesFaults.cs" />
     <BoatModule Include="world;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sky;sea;look;boatplan;land;boats;city;talk;goals" />
     <BoatModule Include="materials" />
     <BoatModule Include="paths" />
@@ -13,6 +13,6 @@
     <BoatModule Include="planfaces" />
     <BoatModule Include="chart" />
     <BoatModule Include="asks" />
-    <BoatModule Include="people" />
+    <BoatModule Include="people;trade;life;legend" />
   </ItemGroup>
 </Project>
