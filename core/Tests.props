@@ -822,6 +822,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitThinTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitSheetTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitAfarTests.cs" Project="kit" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/PaintingPackedTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitGrainTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitEvenTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/HomeGrainTests.cs" Project="kit" />
@@ -1051,6 +1052,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityJoinsTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityPlacesTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CitySquaresTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityUpCloseTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/ChalkHousesTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityCorridorsTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityQuartersTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />

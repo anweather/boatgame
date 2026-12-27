@@ -319,13 +319,14 @@ public sealed class CityBlocks
         return KitBuildings.Dressed(r, StreetSeed(p, mid), house);
     }
 
-    const float Level = 0.35f;
+    const float Level = 0.35f, FloorOver = 0.5f;
 
     static bool Slopes(Site s, System.Func<Vector2, float> ground)
     {
         float low = float.MaxValue, high = float.MinValue;
         foreach (var c in CityBlockSkin.Corners(s.mid, s.side, s.front, s.w, s.d)) (low, high) = (Mathf.Min(low, ground(c)), Mathf.Max(high, ground(c)));
-        return high - low > Level;
+        float before = ground(s.mid + s.front * (s.d * 0.5f));
+        return high - low > Level || CityBeside.Raised(s.plot, Mathf.Max(low, Mathf.Min(s.plot.floor, before + KitFloorOverStreet)), before, true) - low > FloorOver;
     }
 
     static bool Braced(string city) => KitBuildings.City(city) is { braced: true };

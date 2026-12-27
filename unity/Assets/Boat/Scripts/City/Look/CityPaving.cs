@@ -140,13 +140,15 @@ public sealed class CityPaving
         int first = k.Count;
         float along = 0f;
         bool right = at > 0f;
+        var before = Vector2.zero;
         for (int i = 0; i < line.Count; i++)
         {
             var dir = (i + 1 < line.Count ? line[i + 1] : line[i]) - (i > 0 ? line[i - 1] : line[i]);
             if (dir.sqrMagnitude < 1e-6f) dir = Vector2.up;
             dir.Normalize();
             var p = line[i] + new Vector2(dir.y, -dir.x) * at;
-            if (i > 0) along += (line[i] - line[i - 1]).magnitude;
+            if (i > 0) along += (p - before).magnitude;
+            before = p;
             float top = level[i] + Above + lift, foot = Mathf.Min(ground(p), top) - SideUnder;
             if (i > 0 && top - foot - SideUnder > WalledOver) walled += (line[i] - line[i - 1]).magnitude;
             var high = new Vector3(p.x, top, p.y);
@@ -379,10 +381,19 @@ public sealed class CityPaving
         }
         foreach (var p in plan.open)
         {
+            if (Steep(p, ground)) continue;
             Rect(p.at, p.front, p.width, p.depth, ground, Surface.Bare, OpenLift, SoftBand);
             openPlots++;
             openArea += p.width * p.depth;
         }
+    }
+
+    public const float SteepestYard = 0.12f;
+
+    static bool Steep(CityPlot p, System.Func<Vector2, float> ground)
+    {
+        Vector2 on = p.front.normalized * (p.depth * 0.5f), side = new Vector2(p.front.y, -p.front.x).normalized * (p.width * 0.5f);
+        return Mathf.Abs(ground(p.at + on) - ground(p.at - on)) > SteepestYard * p.depth || Mathf.Abs(ground(p.at + side) - ground(p.at - side)) > SteepestYard * 2f * p.width;
     }
 
     public static float Noise(Vector2 p)

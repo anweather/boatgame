@@ -30,6 +30,8 @@ public class CityPeople : MonoBehaviour
     readonly Dictionary<PeopleShapes.Thing, Mesh> things = new();
     Material[][] skins;
     Material[] cloths;
+    KitPeople worn;
+    const int ClothSalt = 5021;
     Material dark, bone, darkOld;
     readonly Dictionary<(Mesh, int, int), List<Matrix4x4>> batches = new();
     readonly Dictionary<(Material, int), Material> fades = new();
@@ -111,6 +113,7 @@ public class CityPeople : MonoBehaviour
 
     void Materials(KitPeople looks)
     {
+        worn = looks;
         if (looks == null)
         {
             skins = null;
@@ -304,7 +307,7 @@ public class CityPeople : MonoBehaviour
         float s = f.tall;
         var where = scene.World(new Vector3(at.x, y + hop, at.y));
         var m = Matrix4x4.TRS(where, turn, new Vector3(s * f.broad, s, s * f.broad));
-        int variant = f.skin * 2 + f.cloth + (old ? 4 : 0);
+        int variant = (worn != null && worn.everyday < worn.clothes.Count ? worn.ClothOf(Seeded.Unit(f.who, ClothSalt)) : f.cloth) * 4 + f.skin * 2 + (old ? 1 : 0);
         if (Drawn(plain))
         {
             Add(farMesh, variant, plain, m);
@@ -360,8 +363,8 @@ public class CityPeople : MonoBehaviour
 
     Material MaterialOf(int part, int variant)
     {
-        bool old = variant >= 4;
-        int skin = (variant & 3) / 2, cloth = variant & 1;
+        bool old = (variant & 1) == 1;
+        int skin = (variant >> 1) & 1, cloth = variant >> 2;
         return part switch
         {
             PeopleShapes.Skin => skins[skin][0],

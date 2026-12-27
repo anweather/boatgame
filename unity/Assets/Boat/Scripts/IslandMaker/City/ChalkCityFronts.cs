@@ -126,6 +126,23 @@ public static class ChalkCityFronts
         }
     }
 
+    public const float YardLong = 2f, YardHigh = 1.12f;
+
+    public static KitRecipe YardWallAlong(float fallsBefore, float fallsAfter, int seed)
+    {
+        var r = new KitRecipe(Id, YardWallName, BuildingRole.Furniture, true, YardLong, FieldWide, seed);
+        r.Begin(KitPart.Wall, Flint);
+        float own = Seeded.Unit(seed, FieldSalt + 1), h = own < Fallen ? YardHigh * 0.5f : YardHigh * Mathf.Lerp(0.95f, 1.04f, own);
+        var cap = new GrownSkin(Flint, GrownShown.Always, false);
+        Leaning(r, Flint, 0f, fallsBefore, YardLong, fallsAfter, h, FieldWide * 0.92f);
+        Rounded(cap, -0.02f, fallsBefore, YardLong + 0.02f, fallsAfter, h);
+        cap.uvs.Clear();
+        r.grown.Add(cap);
+        if (h > YardHigh * 0.9f && Seeded.Unit(seed, FieldSalt + 2) < 0.4f) r.Box(Chalk, new Vector3(0f, fallsBefore - FieldSunk, -0.03f), new Vector3(PierHalf * 2f, fallsBefore + h + PierOver, FieldWide + 0.03f));
+        r.Shut("a flint wall between yards: walked along, not entered");
+        return r;
+    }
+
     public static KitRecipe FieldWall(System.Collections.Generic.IReadOnlyList<float> rise, int seed)
     {
         var r = new KitRecipe(Id, FieldWallName, BuildingRole.Furniture, true, rise.Count * FieldStep, FieldWide, seed);
@@ -139,6 +156,7 @@ public static class ChalkCityFronts
                 Leaning(r, Flint, k * FieldStep, y0, (k + 1) * FieldStep, y1, h, FieldWide * 0.92f);
                 Rounded(cap, k * FieldStep - 0.02f, y0, (k + 1) * FieldStep + 0.02f, y1, h);
             }
+            r.Fine();
             if (h < FieldHigh * 0.8f)
                 for (int i = 0; i < 2; i++)
                 {
@@ -148,8 +166,11 @@ public static class ChalkCityFronts
             if (k % PierEvery == 0 && h > FieldHigh * 0.8f || k == rise.Count - 1 && h > FieldHigh * 0.8f)
             {
                 float at = k == rise.Count - 1 && k % PierEvery != 0 ? (k + 1) * FieldStep - PierHalf : k * FieldStep + PierHalf, y = Between(rise, at / FieldStep);
-                r.Box(Chalk, new Vector3(at - PierHalf, y - FieldSunk, -0.03f), new Vector3(at + PierHalf, y + h + PierOver, FieldWide + 0.03f));
+                Vector3 lo = new(at - PierHalf, y - FieldSunk, -0.03f), hi = new(at + PierHalf, y + h + PierOver, FieldWide + 0.03f);
+                r.Box(Chalk, lo, hi);
+                r.PlainBox(Chalk, lo, hi);
             }
+            r.FineTo();
         }
         cap.uvs.Clear();
         r.grown.Add(cap);

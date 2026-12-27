@@ -31,8 +31,10 @@ public sealed class CityLaid
         var clock = System.Diagnostics.Stopwatch.StartNew();
         float sea = 0f, line = (plan.reach > float.NegativeInfinity ? plan.reach : sea) + CityShore.Margin - 0.3f;
         foreach (var s in plan.streets) today.Street(s, ground, line);
+        bool bare = !(view.city == "paved" && PavedStreets.PavingOf(plan) != null);
         foreach (var a in plan.areas)
-            if (a.kind == "market") today.Earth(a, ground, CityPaving.Reach(plan, a, ground, sea));
+            if (a.kind == "market" && bare) today.Earth(a, ground, CityPaving.Reach(plan, a, ground, sea));
+            else if (a.kind == "market") continue;
             else if (CityJoins.IsJoint(a)) today.Joint(a, ground);
             else today.Square(a, ground);
         foreach (var e in plan.waterfront) today.DoorQuay(e, ground);

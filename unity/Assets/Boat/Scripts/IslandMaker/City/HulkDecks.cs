@@ -4,14 +4,14 @@ using static HulkCityHulls;
 // The decks the hulk city's market and the crossings of its planks are made of (#1790, brief 503), each a kit recipe whose top lies at a height asked: a raft of tarred logs planked over, a hatch cover off a great ship on casks, an old hull cut down to its beams and decked; with the rope that lashes one to the next and the fenders hung in the gap between. x runs along the planks' bearers, z across.
 public static class HulkDecks
 {
-    public const string Raft = "lashed raft", Hatch = "hatch cover", Hull = "decked hull", Lashing = "lashing";
+    public const string Raft = "lashed raft", Hatch = "hatch cover", OldHull = "decked hull", Lashing = "lashing";
     public const float Plank = 0.3f, Thick = 0.07f, Solid = 0.3f;
 
     static float U(int seed, int k) => Seeded.Unit(seed, 50400 + k);
 
     public static KitRecipe Make(int kind, float wide, float deep, float high, int seed)
     {
-        var r = new KitRecipe(HulkKit.Id, kind == 0 ? Raft : kind == 1 ? Hatch : Hull, BuildingRole.Street, true, wide, deep, seed) { Bones = BoneForm.Plain };
+        var r = new KitRecipe(HulkKit.Id, kind == 0 ? Raft : kind == 1 ? Hatch : OldHull, BuildingRole.Street, true, wide, deep, seed) { Bones = BoneForm.Plain };
         r.Begin(KitPart.Decking, Worn);
         r.Plain(SolidShape.Box, Worn, new Vector3(wide * 0.5f, high - Thick * 0.5f, deep * 0.5f), new Vector3(wide, Thick, deep), Quaternion.identity);
         r.block.Add(new KitSolid(SolidShape.Box, Worn, -1, new Vector3(wide * 0.5f, high - 0.2f, deep * 0.5f), new Vector3(wide, 0.4f, deep), Quaternion.identity, 0, 0f, BoneForm.Plain));

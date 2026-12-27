@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A house and the streets that run beside it (#1785): a levelled street lies on a bank of its own, up to some metres over the land, and a house used to ask only the land under its front wall, so one beside a high lane stood sunk to its eaves. The plan tells each plot the highest street by its walls (CityPlot.beside), one farther off counted lower as its bank falls; the floor is raised toward it as far as steps can lead down from the door (Raised), and a house that would still stand sunk is taken off (Lay). It tells each plot of a city that dresses its houses' long walls, too, which of them somebody on a street sees (CityPlot.seen).
+// A house and the streets that run beside it (#1785): a levelled street lies on a bank of its own, up to some metres over the land, and a house used to ask only the land under its front wall, so one beside a high lane stood sunk to its eaves. The plan tells each plot the highest street by its walls (CityPlot.beside), one farther off counted lower as its bank falls; the floor is raised toward it as far as steps can lead down from the door (Raised), and a house that would still stand sunk is taken off where the city has homes to spare, else lifted by a longer flight (Lay). It tells each plot of a city that dresses its houses' long walls, too, which of them somebody on a street sees (CityPlot.seen).
 [System.Flags]
 public enum PlotSides
 {
@@ -13,24 +13,44 @@ public enum PlotSides
 
 public static class CityBeside
 {
-    public const float Within = 6f, Falls = 0.4f, Over = 0.7f, Up = 1.9f, UpWithoutSteps = 0.3f, Buried = 1.6f, Every = 0.5f, SightEvery = 4f, SightTo = 45f, SightOff = 0.4f;
+    public const float Within = 6f, Falls = 0.25f, Over = 0.7f, Up = 1.9f, UpLifted = 3.6f, UpWithoutSteps = 0.3f, Buried = 1.6f, Every = 0.5f, SightEvery = 4f, SightTo = 45f, SightOff = 0.4f;
 
-    public static float Raised(CityPlot p, float floor, float before, bool steps) => Mathf.Max(floor, Mathf.Min(Mathf.Max(p.beside, p.floor) - Over, before + (steps ? Up : UpWithoutSteps)));
+    public static float Raised(CityPlot p, float floor, float before, bool steps) => Mathf.Max(floor, Mathf.Min(Mathf.Max(p.beside, p.floor) - Over, before + (!steps ? UpWithoutSteps : p.lifted ? UpLifted : Up)));
 
     internal static void Lay(CityWork w)
     {
         var plan = w.plan;
         bool steps = KitBuildings.City(CityThemes.KitOf(plan.theme)?.id)?.dress != null;
-        foreach (var p in plan.plots.ToArray())
+        var sunk = new List<(CityPlot plot, float by)>();
+        foreach (var p in plan.plots)
         {
             p.beside = Highest(plan, p);
-            if (p.type.floating || p.type.water || plan.theme.Needed(p.type)) continue;
+            if (!steps || p.type.floating || p.type.water) continue;
+            float before = w.shape.Height(p.Building + p.front.normalized * (p.BuildingDepth * 0.5f)), by = p.beside - Raised(p, before, before, steps);
+            if (by > Over + Buried) sunk.Add((p, by));
+        }
+        sunk.Sort((a, b) => b.by.CompareTo(a.by));
+        foreach (var (p, _) in sunk)
+        {
             float before = w.shape.Height(p.Building + p.front.normalized * (p.BuildingDepth * 0.5f));
-            if (p.beside - Raised(p, before, before, steps) <= Over + Buried) continue;
+            bool deep = steps && p.beside - before > UpLifted + Over + Buried && plan.Houses > plan.housesWanted && !plan.theme.Needed(p.type);
+            if (!deep && !Spared(plan, p))
+            {
+                p.lifted = true;
+                continue;
+            }
+            if (p.type.role == BuildingRole.PoorHouse) plan.poorWanted--;
             w.Unplace(p);
             plan.gave.Add($"a {p.type.name} taken off from under a street");
         }
         if (KitBuildings.City(CityThemes.KitOf(plan.theme)?.id)?.sides != null) Seen(plan);
+    }
+
+    static bool Spared(CityPlan plan, CityPlot p)
+    {
+        if (plan.theme.Needed(p.type) || p.type.role == BuildingRole.PoorHouse || p.street is { main: true }) return false;
+        if (!CityPlans.Home(p)) return true;
+        return plan.Rules.mostHouseholds <= 1 && plan.Houses > plan.housesWanted;
     }
 
     public static PlotSides Mirrored(PlotSides s) => (s & PlotSides.Back) | ((s & PlotSides.Left) != 0 ? PlotSides.Right : PlotSides.None) | ((s & PlotSides.Right) != 0 ? PlotSides.Left : PlotSides.None);
