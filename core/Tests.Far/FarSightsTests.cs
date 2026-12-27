@@ -86,7 +86,7 @@ public class FarSightsTests
         Assert.That(FarSights.LeftByStorm(Village(), 0f), Is.EqualTo(1f));
         Assert.That(FarSights.LeftByStorm(Village(), 0.5f), Is.EqualTo(0f));
         Assert.That(At(Village(), 500.0, Vector2.right, 1f).Max(p => p.opacity), Is.GreaterThan(0.2f));
-        Assert.That(At(Village(), 500.0, Vector2.right, 0f).Max(p => p.opacity + p.glow), Is.EqualTo(0f));
+        Assert.That(At(Village(), 500.0, Vector2.right, 0f).Sum(p => p.opacity + p.glow), Is.EqualTo(0f));
         Assert.That(At(Cone(), 500.0, Vector2.right, 0f).Max(p => p.opacity), Is.GreaterThan(0.3f));
     }
 
@@ -155,6 +155,7 @@ public class FarSightsTests
             Assert.That(p.at.y + p.radius, Is.LessThan(Village().at.y + 70f), "gone within some 60 m");
             Assert.That(p.colour.b, Is.GreaterThan(p.colour.r), "blue-grey, never brown");
             Assert.That(p.frays, Is.GreaterThan(0f));
+            Assert.That(p.radius, Is.LessThan(p.at.y - Village().at.y < 5f ? 3f : 14f), "thin where it leaves the roofs");
         }
         float before = float.MaxValue;
         for (float away = 400f; away < 30000f; away *= 1.2f)

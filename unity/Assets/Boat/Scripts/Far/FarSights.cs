@@ -42,7 +42,7 @@ public static class FarSights
 
     public const int Puffs = 96, FewestKnots = 50, MostKnots = 180;
     public const float SmokeLeast = 60f, SmokeWide = 0.22f, SmokeLives = 3.8f, SmokeClimbs = 45f, SmokeRises = 9f, SmokeThick = 0.5f, WindCarries = 0.8f, FootLit = 0.05f;
-    public const float CookedHigh = 50f, CookedClimbs = 13f, CookedLives = 34f, CookedFoot = 0.06f, CookedSpreads = 9f, CookedThick = 0.4f, CookedAsSeen = 2500f, SignShare = 0.6f, UnderFrom = 120f, UnderWhole = 300f;
+    public const float CookedHigh = 50f, CookedClimbs = 13f, CookedLives = 34f, CookedFoot = 1.3f, CookedSpreads = 9f, CookedThick = 0.4f, CookedAsSeen = 2500f, SignShare = 0.6f, UnderFrom = 120f, UnderWhole = 300f;
     public const float BirdsLowest = 18f, BirdsHigh = 0.9f, BirdsHighest = 160f, BirdsHighLeast = 70f, RingShare = 0.5f, RingLeast = 90f, RingMost = 320f, TurnSeconds = 48f, KnotRadius = 4.5f, KnotThick = 0.75f, GrainRadius = 16f, GrainThick = 0.06f, BirdWide = 1.8f;
     public const int Singles = 420;
     public const float TopShare = 0.85f, LeastWind = 1.5f, BirdsStormHides = 0.45f;
@@ -117,7 +117,7 @@ public static class FarSights
         wind = Blown(wind);
         const double every = CookedLives / Puffs;
         long born = (long)System.Math.Floor(time / every);
-        float since = (float)(time / every - born), foot = s.wide * CookedFoot * larger, high = Mathf.Min(s.high, CookedHigh) * larger;
+        float since = (float)(time / every - born), foot = CookedFoot * larger, high = Mathf.Min(s.high, CookedHigh) * larger;
         for (int k = Puffs - 1; k >= 0; k--)
         {
             int which = (int)((born - k) & 0xFFFFFF);
