@@ -8,7 +8,7 @@ public sealed class AfarFitted
     public const int Most = 66, OpenMost = 3000;
     public const float DotsAMetre = 2.5f;
     const int Dots = 44, QuickStarts = 3, SlowStarts = 16, Solids = 28, LeastDots = 3, Swaps = 3;
-    const float Enough = 0.9f, Open = 0.8f, LeastArea = 0.02f, Post = 0.3f, PostRound = 1.15f, Longest = 1.2f, OpenLongest = 0.9f, Dear = 0.35f;
+    const float Enough = 0.9f, Open = 0.8f, OpenLong = 25f, LeastArea = 0.02f, Post = 0.3f, PostRound = 1.15f, Longest = 1.2f, OpenLongest = 0.9f, Dear = 0.35f;
 
     static readonly (float round, float up, int counts)[] looks = { (0f, 1f, 3), (90f, 1f, 3), (45f, 1f, 2), (135f, 1f, 2), (30f, 35f, 1), (300f, 35f, 1) };
     static readonly int[] quick = { 5, 8, 10, 12, 15 }, slow = { 3, 4, 6, 7, 9, 11, 13, 14, 16, 17 };
@@ -53,7 +53,8 @@ public sealed class AfarFitted
     {
         var f = new AfarFitted(recipe, whole, most);
         var shape = f.Fitted();
-        if (f.kept >= Open) return shape;
+        var room = whole.hi - whole.lo;
+        if (f.kept >= Open || Mathf.Max(room.x, Mathf.Max(room.y, room.z)) < OpenLong) return shape;
         var every = new AfarShape(DotsAMetre);
         foreach (var s in recipe.near)
             if (Longer(s, OpenLongest)) every.Take(Own(s));
