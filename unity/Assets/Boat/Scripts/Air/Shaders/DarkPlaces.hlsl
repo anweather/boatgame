@@ -52,9 +52,13 @@ float3 DarkFrom(float2 packed)
 
 half DarkBright(half3 light) { return dot(light, half3(1.0, 1.0, 1.0)); }
 
+static const float DarkLastGroup = 0.5;
+
+bool DarkNoneLaid(float4 way) { return way.x < 0.002 || way.w > DarkLastGroup; }
+
 void DarkLaid(float4 first, float4 second, float4 way, float4 thrown, half3 sun, out half4 light, out half4 from)
 {
-    if (way.x < 0.002)
+    if (DarkNoneLaid(way))
     {
         light = half4(0.0, 0.0, 0.0, 0.0);
         from = half4(0.0, 0.0, 0.0, -1.0);

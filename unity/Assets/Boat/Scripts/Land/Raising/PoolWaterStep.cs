@@ -16,7 +16,10 @@ public sealed partial class PoolWaterStep
 
     static readonly VertexAttributeDescriptor[] Layout = { new(VertexAttribute.Position, VertexAttributeFormat.Float32, 3), new(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 4) };
 
-    static readonly PoolWaterStep step = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<PoolWaterStep>(All));
+    static class WhenAsked
+    {
+        internal static readonly PoolWaterStep step = System.Linq.Enumerable.First(System.Linq.Enumerable.OfType<PoolWaterStep>(All));
+    }
 
     RaisedIsland near;
     Material look, mist;
@@ -66,7 +69,7 @@ public sealed partial class PoolWaterStep
         }
     }
 
-    public static bool Water(Vector3 at, out float level) => step.WaterNear(at, out level);
+    public static bool Water(Vector3 at, out float level) => WhenAsked.step.WaterNear(at, out level);
 
     bool WaterNear(Vector3 at, out float level)
     {
