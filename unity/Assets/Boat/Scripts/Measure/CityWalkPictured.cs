@@ -4,7 +4,7 @@ using System.Globalization;
 using System.IO;
 using UnityEngine;
 
-// A walk through a great city's first streets on the player's own feet (-city-walk-shots <folder>): from the quay to the square by the shore, up the main street to the market, a picture ahead and one down at the feet every dozen metres, and how high the feet stand over the flags as drawn, every half second.
+// A walk through a great city's first streets on the player's own feet (-city-walk-shots <folder>): from the quay to the square by the shore, up the main street to the market, up the steepest street within reach, a picture ahead and one down at the feet every dozen metres, and how high the feet stand over the flags as drawn, every half second.
 public static class CityWalkPictured
 {
     public const string Flag = "-city-walk-shots";
@@ -76,7 +76,7 @@ public static class CityWalkPictured
             for (var wait = MeasurerWait.Game(Sample); wait.MoveNext();) yield return wait.Current;
         }
         if (walk.Stuck) Debug.Log("CITY WALK STUCK: before point " + walk.next + " of " + walk.way.Count + ": " + CityWalk.Ahead(s, walk.way[walk.next]));
-        Debug.Log(string.Format(Inv, "CITY STAND walk: {0}, {1:0} m in {2:0} s, {3} half-seconds on flags, {4} off them; the feet from {5:0.0} to {6:0.0} cm over them, {7} times over {8:0} cm above, {9} times as far below; {10} in the water", walk.Done ? "reached the market" : "STUCK", walk.walked, walk.seconds, on, off, lowest * 100f, highest * 100f, over, Floats * 100f, under, walk.wet));
+        Debug.Log(string.Format(Inv, "CITY STAND walk: {0}, {1:0} m in {2:0} s, {3} half-seconds on flags, {4} off them; the feet from {5:0.0} to {6:0.0} cm over them, {7} times over {8:0} cm above, {9} times as far below; {10} in the water", walk.Done ? "reached the end" : "STUCK", walk.walked, walk.seconds, on, off, lowest * 100f, highest * 100f, over, Floats * 100f, under, walk.wet));
         Debug.Log("CITY STAND done");
     }
 
@@ -86,15 +86,37 @@ public static class CityWalkPictured
         var net = new CityNetwork(p);
         var main = (p.Main ?? p.streets[0]).way.points;
         var middle = main[main.Count / 2];
-        var stops = new[] { p.quay, CityStreetEyes.ShoreSquare(p).at, new Vector2(middle.x, middle.z), p.market };
         var (first, _) = CityPaving.QuayLine(p);
-        var way = new List<Vector2> { first };
+        var steep = Steepest(c, net);
+        var stops = new[] { p.quay, CityStreetEyes.ShoreSquare(p).at, new Vector2(middle.x, middle.z), p.market, steep.low, steep.high };
+        var way = new List<Vector2> { p.quayEnd - p.seaward * 2f, first };
         for (int k = 1; k < stops.Length; k++) way.AddRange(net.Route(net.Nearest(stops[k - 1]), net.Nearest(stops[k])));
         return way.ConvertAll(at => c.World(new Vector3(at.x, c.GroundLocal(at), at.y)));
     }
 
+    static (Vector2 low, Vector2 high) Steepest(CityScene c, CityNetwork net)
+    {
+        (Vector2 low, Vector2 high) ends = (c.Plan.market, c.Plan.market);
+        float most = 0f;
+        foreach (var street in c.Plan.streets)
+        {
+            var points = street.way.points;
+            Vector2 a = new(points[0].x, points[0].z), b = new(points[points.Count - 1].x, points[points.Count - 1].z);
+            float up = c.GroundLocal(b) - c.GroundLocal(a), slope = Mathf.Abs(up) / Mathf.Max(1f, street.Length);
+            if (street.Length < 25f || (a - c.Plan.market).magnitude > 260f || !net.Joined(net.Nearest(a)) || !net.Joined(net.Nearest(b)) || slope <= most) continue;
+            most = slope;
+            ends = up > 0f ? (a, b) : (b, a);
+        }
+        Debug.Log(string.Format(Inv, "CITY WALK: its steepest street within reach climbs {0:0.00} in 1", most));
+        return ends;
+    }
+
     static List<Laid> Flags()
     {
+        var names = new SortedDictionary<string, int>();
+        foreach (var f in Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (f.name.Contains("round") || f.name.Contains("flags")) names[f.name + (f.sharedMesh == null ? " (no mesh)" : f.sharedMesh.isReadable ? "" : " (closed)")] = names.GetValueOrDefault(f.name + (f.sharedMesh == null ? " (no mesh)" : f.sharedMesh.isReadable ? "" : " (closed)")) + 1;
+        foreach (var pair in names) Debug.Log("CITY WALK: " + pair.Value + " of " + pair.Key);
         var all = new List<Laid>();
         foreach (var f in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
             if (f.name == "City ground, flags" && f.sharedMesh != null && f.sharedMesh.isReadable)

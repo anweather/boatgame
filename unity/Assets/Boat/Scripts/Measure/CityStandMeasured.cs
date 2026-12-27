@@ -36,7 +36,8 @@ public static class CityStandMeasured
         while (GameClock.Time < until && (CityFaces.People == null || !CityFaces.People.Ready)) yield return null;
         while (GameClock.Time < until && (CityIndoorsShown.Instance == null || !CityIndoorsShown.Instance.Ready)) yield return null;
         if (CityScene.Weighs) Debug.Log("CITY WEIGHED with its people, doors and rooms, " + c.Plan.name + "'s meshes: " + CityWeighed.Of(c.transform) + "; " + CityWeighed.Memory());
-        foreach (var (name, eye, at) in Places(c, sea))
+        bool pictures = SwitchValue.After(ShotsFlag) != null;
+        foreach (var (name, eye, at) in pictures ? System.Array.Empty<(string, Vector3, Vector3)>() : Places(c, sea))
         {
             if (Sailor.Mine == null) yield break;
             FlyTo(eye, at);
