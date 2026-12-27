@@ -103,6 +103,16 @@ public class CityAfarTests
         }
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void AThingWithNoBodyHasNoShapeFromAfar(bool shared)
+    {
+        var city = new CityAfar(new List<CityAfar.Asked> { new(new KitRecipe("chalk", "nothing", BuildingRole.House, false, 4f, 4f, 1), shared), new(House("rib house", 0), false) }).Worked();
+        Assert.That(Laid(city, 0).skins.Sum(s => s.vertices.Count), Is.Zero);
+        Assert.That(Laid(city, 1).Triangles, Is.GreaterThan(0));
+        Assert.That(city.made.All(m => m.skin.vertices.All(v => float.IsFinite(v.x + v.y + v.z))));
+    }
+
     [Test]
     public void AMirroredHouseFacesOutwardStill()
     {

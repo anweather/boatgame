@@ -137,7 +137,7 @@ public sealed class CityAfar
     static AfarShape Box(AfarWhole whole)
     {
         var box = new AfarShape(WallDots);
-        box.Upright(whole.lo, whole.hi);
+        if (whole.hi.x >= whole.lo.x) box.Upright(whole.lo, whole.hi);
         return box;
     }
 
@@ -201,6 +201,7 @@ public sealed class CityAfar
     public void Lay(int which, KitMesh into, Vector3 corner, Quaternion turn, bool mirrored)
     {
         var (r, m) = (all[which].recipe, made[madeOf[which]]);
+        if (m.skin.vertices.Count == 0) return;
         if (Boxed(which))
         {
             Room(m.skin.vertices, out var from, out var size);
