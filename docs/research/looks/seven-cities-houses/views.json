@@ -1,0 +1,913 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "noon": {
+   "sun": "38,205",
+   "sun-strength": 1.7,
+   "behind": "0.80,0.86,0.90",
+   "haze": "2400,25",
+   "shade": 0.5,
+   "sea": "0.36,0.56,0.58,0.05,0.16,0.24,3",
+   "lit": 0.4,
+   "high": "0.34,0.52,0.72"
+  }
+ },
+ "views": [
+  {
+   "name": "stilt-1-before",
+   "key": "city-stilt-1",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "stilt-1-now",
+   "key": "city-stilt-1-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "stilt-market-before",
+   "key": "city-stilt-market",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 65,
+   "light": "noon"
+  },
+  {
+   "name": "stilt-market-now",
+   "key": "city-stilt-market-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 65,
+   "light": "noon"
+  },
+  {
+   "name": "stilt-300-before",
+   "key": "city-stilt-300",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 30,
+   "light": "noon"
+  },
+  {
+   "name": "stilt-300-now",
+   "key": "city-stilt-300-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 30,
+   "light": "noon"
+  },
+  {
+   "name": "stilt-1500-before",
+   "key": "city-stilt-1500",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 13,
+   "light": "noon"
+  },
+  {
+   "name": "stilt-1500-now",
+   "key": "city-stilt-1500-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 13,
+   "light": "noon"
+  },
+  {
+   "name": "caps-1-before",
+   "key": "city-caps-1",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "caps-1-now",
+   "key": "city-caps-1-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "caps-market-before",
+   "key": "city-caps-market",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 65,
+   "light": "noon"
+  },
+  {
+   "name": "caps-market-now",
+   "key": "city-caps-market-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 65,
+   "light": "noon"
+  },
+  {
+   "name": "caps-300-before",
+   "key": "city-caps-300",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 30,
+   "light": "noon"
+  },
+  {
+   "name": "caps-300-now",
+   "key": "city-caps-300-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 30,
+   "light": "noon"
+  },
+  {
+   "name": "caps-1500-before",
+   "key": "city-caps-1500",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 13,
+   "light": "noon"
+  },
+  {
+   "name": "caps-1500-now",
+   "key": "city-caps-1500-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 13,
+   "light": "noon"
+  },
+  {
+   "name": "cone-1-before",
+   "key": "city-cone-1",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "cone-1-now",
+   "key": "city-cone-1-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "cone-market-before",
+   "key": "city-cone-market",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 65,
+   "light": "noon"
+  },
+  {
+   "name": "cone-market-now",
+   "key": "city-cone-market-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 65,
+   "light": "noon"
+  },
+  {
+   "name": "cone-300-before",
+   "key": "city-cone-300",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 30,
+   "light": "noon"
+  },
+  {
+   "name": "cone-300-now",
+   "key": "city-cone-300-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 30,
+   "light": "noon"
+  },
+  {
+   "name": "cone-1500-before",
+   "key": "city-cone-1500",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 13,
+   "light": "noon"
+  },
+  {
+   "name": "cone-1500-now",
+   "key": "city-cone-1500-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 13,
+   "light": "noon"
+  },
+  {
+   "name": "cliff-1-before",
+   "key": "city-cliff-1",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "cliff-1-now",
+   "key": "city-cliff-1-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "cliff-market-before",
+   "key": "city-cliff-market",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 65,
+   "light": "noon"
+  },
+  {
+   "name": "cliff-market-now",
+   "key": "city-cliff-market-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 65,
+   "light": "noon"
+  },
+  {
+   "name": "cliff-300-before",
+   "key": "city-cliff-300",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 30,
+   "light": "noon"
+  },
+  {
+   "name": "cliff-300-now",
+   "key": "city-cliff-300-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 30,
+   "light": "noon"
+  },
+  {
+   "name": "cliff-1500-before",
+   "key": "city-cliff-1500",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 13,
+   "light": "noon"
+  },
+  {
+   "name": "cliff-1500-now",
+   "key": "city-cliff-1500-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 13,
+   "light": "noon"
+  },
+  {
+   "name": "giant-1-before",
+   "key": "city-giant-1",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "giant-1-now",
+   "key": "city-giant-1-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "giant-market-before",
+   "key": "city-giant-market",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 65,
+   "light": "noon"
+  },
+  {
+   "name": "giant-market-now",
+   "key": "city-giant-market-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 65,
+   "light": "noon"
+  },
+  {
+   "name": "giant-300-before",
+   "key": "city-giant-300",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 30,
+   "light": "noon"
+  },
+  {
+   "name": "giant-300-now",
+   "key": "city-giant-300-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 30,
+   "light": "noon"
+  },
+  {
+   "name": "giant-1500-before",
+   "key": "city-giant-1500",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 13,
+   "light": "noon"
+  },
+  {
+   "name": "giant-1500-now",
+   "key": "city-giant-1500-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 13,
+   "light": "noon"
+  },
+  {
+   "name": "hulks-1-before",
+   "key": "city-hulks-1",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "hulks-1-now",
+   "key": "city-hulks-1-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "hulks-market-before",
+   "key": "city-hulks-market",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 65,
+   "light": "noon"
+  },
+  {
+   "name": "hulks-market-now",
+   "key": "city-hulks-market-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 65,
+   "light": "noon"
+  },
+  {
+   "name": "hulks-300-before",
+   "key": "city-hulks-300",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 30,
+   "light": "noon"
+  },
+  {
+   "name": "hulks-300-now",
+   "key": "city-hulks-300-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 30,
+   "light": "noon"
+  },
+  {
+   "name": "hulks-1500-before",
+   "key": "city-hulks-1500",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 13,
+   "light": "noon"
+  },
+  {
+   "name": "hulks-1500-now",
+   "key": "city-hulks-1500-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 13,
+   "light": "noon"
+  },
+  {
+   "name": "grid-1-before",
+   "key": "city-grid-1",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "grid-1-now",
+   "key": "city-grid-1-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 60,
+   "light": "noon"
+  },
+  {
+   "name": "grid-market-before",
+   "key": "city-grid-market",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 65,
+   "light": "noon"
+  },
+  {
+   "name": "grid-market-now",
+   "key": "city-grid-market-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 65,
+   "light": "noon"
+  },
+  {
+   "name": "grid-300-before",
+   "key": "city-grid-300",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 30,
+   "light": "noon"
+  },
+  {
+   "name": "grid-300-now",
+   "key": "city-grid-300-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 30,
+   "light": "noon"
+  },
+  {
+   "name": "grid-1500-before",
+   "key": "city-grid-1500",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 13,
+   "light": "noon"
+  },
+  {
+   "name": "grid-1500-now",
+   "key": "city-grid-1500-whole",
+   "eye": [
+    0,
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0,
+    1
+   ],
+   "fov": 13,
+   "light": "noon"
+  }
+ ]
+}

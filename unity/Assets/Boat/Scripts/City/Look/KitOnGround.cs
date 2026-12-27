@@ -28,17 +28,21 @@ public static class KitOnGround
         return most;
     }
 
+    public const float PileThick = 0.5f, PileHigh = 0.6f;
+
+    static bool IsPile(Vector3 lo, Vector3 hi) => hi.x - lo.x <= PileThick && hi.z - lo.z <= PileThick && hi.y - lo.y >= PileHigh;
+
     public const float CarriedUnder = 0.3f, CarriedFrom = 0.004f;
     public const int CarriedCourses = 4;
     public const string Threshold = "kit.opening";
 
-    public static int CarryDown(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground)
+    public static int CarryDown(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground, bool pilesOnly = false)
     {
         var under = new List<KitSolid>();
         foreach (var s in r.near)
         {
             s.Bounds(out var lo, out var hi);
-            if (lo.y > OnTheGround) continue;
+            if (lo.y > OnTheGround || pilesOnly && !IsPile(lo, hi)) continue;
             float low = float.MaxValue;
             for (int i = 0; i < 5; i++)
             {

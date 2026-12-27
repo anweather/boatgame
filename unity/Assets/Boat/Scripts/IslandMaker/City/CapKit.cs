@@ -48,7 +48,11 @@ public static class CapKit
             KitType.Piece(FurnitureKind.Sign, "sign", 0.7f, 0.5f, CapFurniture.SignPiece, "a little cap on its stalk with a round glow-lettered board ringing the stalk, a loaf hung under the cap's edge"),
             KitType.Piece("", "spore sieve", 1.2f, 1f, CapFurniture.SporeSieve, "a dyed cloth stretched on a shelf-fungus frame on four legs over a tuff basin: a cap's gills are shaken over it and the spores sift through for flour",
                 "in the bakehouse and under the great cap's gills in the market", "hold a cut gill over it in both hands and shake; scoop the flour from the basin with a hand"),
-        }));
+        })
+    {
+        braced = true,
+        waiting = new[] { "cap house", "root hut", "queen cap hall", "spore market", "spore mill", "dye house", "lantern works", "root slip", "lantern seller", "dyer", "flour seller", "eel seller", "spore store", "rot garden", "cap tower" },
+    });
 
     internal static string SkinOf(KitRecipe r) => r.variant.age switch { 0 => YoungSkin, KitVariant.Ages - 1 => OldSkin, _ => Skin };
 

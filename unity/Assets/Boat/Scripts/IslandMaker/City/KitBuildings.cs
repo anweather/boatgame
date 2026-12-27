@@ -81,6 +81,11 @@ public sealed class KitCity : IKit
     public string[] solidIndoors = System.Array.Empty<string>();
     public KitPeople people;
     public string[] waiting = System.Array.Empty<string>();
+    public bool braced;
+    public System.Func<float, float, float, KitRecipe> walkway;
+
+    public bool Lashed => walkway != null;
+
     public KitGlow glow;
     public KitRooms rooms;
     public System.Func<KitRecipe, string> doorStuff;
@@ -202,9 +207,11 @@ public static class KitBuildings
 
     public static readonly KitPeople MissingPeople = new(CityLooks.Missing, new[] { new KitCloth(CityLooks.Missing) }, CityLooks.Missing, CityLooks.Missing);
 
-    public const string WaitingFlag = "-chalk-houses";
+    public const string WaitingFlag = "-chalk-houses", WholeFlag = "-city-houses-whole";
 
     public static bool WaitingLaid => CommandLine.Has(WaitingFlag);
+
+    public static string FlagOf(string city) => City(city) == ChalkKit.City ? WaitingFlag : WholeFlag;
 
     public static bool Waits(string city, string kind) => kind != null && System.Array.IndexOf(City(city)?.waiting ?? System.Array.Empty<string>(), kind) >= 0;
 
@@ -324,6 +331,7 @@ public static class KitBuildings
         var v = new KitVariant(variant >= 0 ? variant : Mathf.FloorToInt(Seeded.Unit(seed, 71) * KitVariant.Count));
         var r = new KitRecipe(c.id, t.name, t.role, t.open, frontage, depth, seed, v);
         t.make(r);
+        if (c.braced) KitBraces.Hold(r);
         return YardCleared && t.role == BuildingRole.Shipyard && !t.floating && System.Array.Exists(CityThemes.All, x => x.kit == c.id && x.buildsShips) ? Cleared(r, t.role) : r;
     }
 

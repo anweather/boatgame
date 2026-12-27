@@ -41,7 +41,7 @@ public static class LevelsScene
             }
             var far = new KitMesh();
             var clock = System.Diagnostics.Stopwatch.StartNew();
-            var seen = HomeAfar.Seen(b, plan, r, sheet);
+            var seen = KitAfar.Pictured(new AfarWhole(KitMesh.Of(r)), HomeAfar.Of(b, plan, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z)))), sheet);
             laid.Add(() => far.Of(AfarSheet.Look).Lay(seen, p => corner + p));
             Console.WriteLine($"{b.kit} {b.seed}: {seen.Triangles} triangles from afar, made in {clock.ElapsedMilliseconds} ms");
             return Levels($"{b.kit} {b.seed}", r, whole, far, far, false);

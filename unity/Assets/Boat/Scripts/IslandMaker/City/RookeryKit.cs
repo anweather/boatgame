@@ -50,7 +50,11 @@ public static class RookeryKit
             KitType.Piece("", "nest ledge", 2f, 0.5f, RookeryFurniture.NestLedge, "a face of basalt cut with rows of little ledges and holes where the birds are let nest within a fowler's reach",
                 "on the gallery houses' fronts and at the nest-ledge huts", "reach into a ledge with one hand and take an egg, or leave it; a marked ledge is someone's"),
             KitType.Piece(FurnitureKind.Sign, "sign", 0.9f, 0.5f, RookeryFurniture.SignPiece, "a pecked basalt slab stood leaning against the rock on a step, a guano-whitened egg in a cup on its top"),
-        }));
+        })
+    {
+        braced = true,
+        waiting = new[] { "gallery house", "nest-ledge hut", "gannet hall", "egg market", "guano store", "rope lift house", "egg cellar", "net loft", "cave slip", "egg seller", "feather seller", "guano trader", "rock store", "sky burial ledge" },
+    });
 
     internal static void Cave(KitRecipe r, float x0, float z0, float w, float d, float high)
     {

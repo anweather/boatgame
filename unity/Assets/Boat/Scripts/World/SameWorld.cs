@@ -26,6 +26,7 @@ public static class SameWorld
         new("talk", "the people's talk"),
         new("home-village-made", "the new home village"),
         new("chalk-houses", "the chalk city's houses in their own shape"),
+        new("city-houses-whole", "seven cities' houses in their own shape"),
         new("home-planted", "home's own woods"),
         new("trade", "the asks and the stall"),
         new("near-isle", "the near isle and its village"),
