@@ -96,3 +96,23 @@ With the store kept: 12.9 s to moving; no drawing stop at the dock or the city; 
 
 So the list does save something: some 2 s at the dock, 3 to 4 at the city, 3 to 17 on the trip. It costs 43 s before that. The two trips differ because they are not
 sailed the same and meet other weather. The city runs' time to moving (66 s) is not a player's: the tool begins them its own way.
+
+## What was tried to end it: trials only, the finished build not yet measured
+
+2026-12-27, a trial piece put into the build without the PC's list, an empty store, the walk to the dock, **one run each**. The recording was one
+walk's (116 forms, 135 states) by a development build. These are trials of the way, not the result: the game's own code for it is written and has not run.
+
+| | one can move | stops over 100 ms |
+|---|---|---|
+| nothing made ready (no list) | 33.6, 33.8, 33.9 s | 11 to 14, 5.2 to 5.3 s in all, longest 2.1 to 2.2 s |
+| the recorded forms made ready one at a time while one plays, as `-warm-ahead` was | 34.6 s | 24, 9.3 s in all, longest 2.1 s: **worse** |
+| all of them at once before the scene, or just after it | 43.5, 44.6 s | 5 and 6; longest 1.2 s |
+| the shaders' texts given to the driver first by 12 threads of our own, then all at once before the scene | 25.0, 28.0 s | 4; 1.1 to 1.2 s in all, longest 0.5 and 0.6 s |
+| the same, with their functions too, the threads beside the scene's loading, all at once after it | **20.0 s** | 3; 0.8 s in all, longest 0.36 s |
+
+- **Why one at a time made it worse:** Unity makes the pipeline states on its workers, but the shader's text is compiled while the frame waits, up to 1.4 s for one form.
+- **Why the threads help:** the driver keeps what it compiled by the text and its settings, whoever asked. 188 texts took 20.7 s one after another as Unity asks
+  for them, and 3.2 to 5.0 s on 12 threads with the driver told to compile many at once. When Unity then asks for a text it is answered at once.
+- Each text's functions are made a second time with numbers set in them: another 4.7 s held in one run, the most for one 0.5 s. They can be given ahead too.
+- With a kept store all the texts Unity asked for took 49 ms.
+- **Not known yet:** the finished build's numbers, ten minutes at home, the trip by its fixed way, the frame rate and the start with a kept store, how many forms no list held.
