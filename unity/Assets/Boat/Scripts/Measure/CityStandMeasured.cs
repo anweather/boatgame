@@ -9,7 +9,7 @@ public static class CityStandMeasured
 {
     public const string Flag = "-city-stand";
     const string HourFlag = "-city-stand-hour", ShotsFlag = "-city-stand-shots";
-    const float StandFor = 20f, Settles = 5f, FartherOff = 1200f, ShotSettles = 8f, RaisedMost = 12f, ReadyWithin = 120f, OffTheQuay = 300f, EyesAt = 1.7f, OverTheSea = 4f;
+    const float StandFor = 20f, Settles = 5f, FartherOff = 1200f, ShotSettles = 8f, ReadyWithin = 120f, OffTheQuay = 300f, EyesAt = 1.7f, OverTheSea = 4f;
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -64,11 +64,7 @@ public static class CityStandMeasured
         }
     }
 
-    static Vector3 Standing(CityScene c, Vector2 at)
-    {
-        var ground = c.World(new Vector3(at.x, c.GroundLocal(at), at.y));
-        return Physics.Raycast(ground + Vector3.up * RaisedMost, Vector3.down, out var hit, RaisedMost, ~0, QueryTriggerInteraction.Ignore) ? hit.point : ground;
-    }
+    static Vector3 Standing(CityScene c, Vector2 at) => c.World(new Vector3(at.x, c.GroundLocal(at), at.y));
 
     static (string name, Vector3 eye, Vector3 at)[] Places(CityScene c, float sea)
     {
