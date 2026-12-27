@@ -52,10 +52,10 @@ public class SquaresLaidTests
             for (int i = 0; i < l.things.Count; i++)
             {
                 var t = l.things[i];
-                if (t.kind is SquareKind.Row or SquareKind.Arch) continue;
+                if (t.kind is SquareKind.Row or SquareKind.Arch or SquareKind.BackYard) continue;
                 Assert.Greater(l.Still(t.on.mid), 0f, $"{t.kind} stands in the way, {l.site.use} {l.site.radius}");
                 bool underTheWalk = t.kind == SquareKind.WallBench;
-                foreach (var o in l.things.Skip(i + 1).Where(o => !underTheWalk || o.kind != SquareKind.Row)) Assert.IsFalse(t.on.Meets(o.on, -0.05f) && !(o.kind == SquareKind.WallBench && t.kind == SquareKind.Row), $"{t.kind} in {o.kind}, {l.site.use} {l.site.radius}");
+                foreach (var o in l.things.Skip(i + 1).Where(o => t.kind != SquareKind.GardenWall || o.kind != SquareKind.GardenWall).Where(o => !underTheWalk || o.kind != SquareKind.Row)) Assert.IsFalse(t.on.Meets(o.on, -0.05f) && !(o.kind == SquareKind.WallBench && t.kind == SquareKind.Row), $"{t.kind} in {o.kind}, {l.site.use} {l.site.radius}");
             }
     }
 
@@ -71,6 +71,35 @@ public class SquaresLaidTests
         Assert.IsTrue(l.things.TrueForAll(t => t.on.Off(l.site.at) > 1.3f), "the stone's place is free");
         Assert.Greater((l.things.Find(t => t.kind == SquareKind.Fountain).on.mid - l.site.at).magnitude, 5f, "the fountain stands off the middle");
         foreach (var house in l.things.Where(t => t.kind == SquareKind.Row)) Assert.Greater(Vector2.Dot(house.on.front, (l.site.at - house.on.mid).normalized), 0.7f, "a house looks into the square");
+    }
+
+    [Test]
+    public void AfterDarkASquareHasLampsLitWindowsAndOneKioskOpen()
+    {
+        var kit = Kit("chalk");
+        var l = SquareLaying.Lay(Site(SquareUse.Market, 30f, Ways[2], kit, 4.5f));
+        var made = l.things.Select(t => (t, piece: kit.make(t))).Where(x => x.piece != null).ToList();
+        Assert.AreEqual(1, made.Count(x => x.t.kind == SquareKind.Kiosk && x.piece.lamps.Count > 0), "one kiosk's lamp burns");
+        Assert.AreEqual(1, l.things.Count(t => t.late));
+        Assert.GreaterOrEqual(made.Count(x => x.t.kind == SquareKind.Row && x.piece.lamps.Count > 0), 4, "lamps on the walk");
+        Assert.GreaterOrEqual(made.Count(x => x.t.kind == SquareKind.Row && x.piece.recipe.windows.Count > 0), 10, "panes to light");
+        var water = l.things.Find(t => t.kind == SquareKind.Fountain);
+        Assert.IsTrue(made.Any(x => x.t.kind == SquareKind.Lamp && x.piece.lamps.Count > 0 && (x.t.on.mid - water.on.mid).magnitude < 8f), "a lamp by the fountain");
+    }
+
+    [Test]
+    public void ASquareHasSeatsFacingItsWaterAndNoOpenEdgeOrBareBack()
+    {
+        foreach (float radius in new[] { 12f, 16f, 20f, 24f })
+        {
+            var l = SquareLaying.Lay(Site(SquareUse.Crossing, radius, Ways[0], Kit("chalk")));
+            var water = l.things.Find(t => t.kind == SquareKind.Fountain);
+            Assert.IsTrue(l.things.Any(t => t.kind == SquareKind.WallBench && Vector2.Dot(t.on.front, (water.on.mid - t.on.mid).normalized) > 0.9f && (t.on.mid - water.on.mid).magnitude < 7f), $"a seat facing the fountain, {radius}");
+            Assert.GreaterOrEqual(l.Count(SquareKind.BackYard), l.Count(SquareKind.Row) / 2, $"a yard behind most houses, {radius}");
+            Assert.GreaterOrEqual(l.Count(SquareKind.WallBench), radius < 14f ? 2 : 4, $"seats, {radius}");
+        }
+        var open = Site(SquareUse.Quiet, 8f, Ways[0], Kit("chalk"));
+        Assert.GreaterOrEqual(SquareLaying.Lay(open).Count(SquareKind.GardenWall), 6, "a small square with no houses is closed by a wall");
     }
 
     [Test]
@@ -93,7 +122,7 @@ public class SquaresLaidTests
 
     static SquareThing Thing(string kind, int seed, string word)
     {
-        var size = kind == SquareKind.Row ? new Vector2(5.3f, SquareRows.Deep) : kind == SquareKind.Arch ? new Vector2(5f, SquareRows.ArchDeep) : kind == SquareKind.Pipe ? new Vector2(0.42f, 1.6f) : SquareSizes.Of(kind);
+        var size = kind == SquareKind.Row ? new Vector2(5.3f, SquareRows.Deep) : kind == SquareKind.Arch ? new Vector2(5f, SquareRows.ArchDeep) : kind == SquareKind.Pipe ? new Vector2(0.42f, 1.6f) : kind == SquareKind.GardenWall ? new Vector2(2.6f, 0.42f) : kind == SquareKind.BackYard ? new Vector2(5.3f, 4.4f) : SquareSizes.Of(kind);
         return new SquareThing(kind, new SquareOblong(Vector2.zero, Vector2.up, size.x, size.y), seed, word);
     }
 
@@ -192,8 +221,8 @@ public class SquaresLaidTests
         var noon = crowd.Everyone(2, 12.25f);
         int counters = known.squares[0].things.Count(t => t.kind == SquareKind.Kiosk || t.kind == SquareKind.ClothStall && !t.shut);
         var kept = calls.Where(c => c.keeps).ToList();
-        Assert.AreEqual(counters, kept.Count, "a keeper asked for each open counter");
-        foreach (var c in kept) Assert.IsTrue(noon.Exists(f => f.pose == CrowdPose.Keeping && (f.at - c.stand).magnitude < 0.01f), "and behind it at noon");
+        Assert.AreEqual(counters + 1, kept.Count, "a keeper asked for each open counter, and one for the evening");
+        foreach (var c in kept.Where(c => c.from < 12f)) Assert.IsTrue(noon.Exists(f => f.pose == CrowdPose.Keeping && (f.at - c.stand).magnitude < 0.01f), "and behind it at noon");
         Assert.GreaterOrEqual(noon.Count(f => f.pose == CrowdPose.Buying), 4, "buyers");
         Assert.IsTrue(noon.Any(f => f.pose == CrowdPose.Sitting && (f.at - known.squares[0].site.at).magnitude < 30f), "somebody sits");
     }

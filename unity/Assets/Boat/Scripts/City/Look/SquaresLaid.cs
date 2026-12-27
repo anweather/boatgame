@@ -130,6 +130,22 @@ public sealed class SquaresLaid
 
     public bool InAHouse(Vector2 at) => squares.Exists(q => q.placed.Exists(p => House(p.thing.kind) && p.thing.kind != SquareKind.Hall && p.thing.on.Off(at) < NearAHouse));
 
+    public int Uncovers(CityPaving paving)
+    {
+        if (!paving.skins.TryGetValue(CityPaving.Surface.Bare, out var bare)) return 0;
+        var housed = squares.FindAll(q => q.laid.Count(SquareKind.Row) > 0);
+        var kept = new List<int>();
+        for (int t = 0; t < bare.triangles.Count; t += 3)
+        {
+            var mid = (bare.vertices[bare.triangles[t]] + bare.vertices[bare.triangles[t + 1]] + bare.vertices[bare.triangles[t + 2]]) / 3f;
+            if (!housed.Exists(q => (new Vector2(mid.x, mid.z) - q.laid.site.at).magnitude is var off && off > q.laid.site.radius - 1f && off < q.laid.site.radius + CitySquareSites.Near)) kept.AddRange(bare.triangles.GetRange(t, 3));
+        }
+        int gone = (bare.triangles.Count - kept.Count) / 3;
+        bare.triangles.Clear();
+        bare.triangles.AddRange(kept);
+        return gone;
+    }
+
     public string Said()
     {
         var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);

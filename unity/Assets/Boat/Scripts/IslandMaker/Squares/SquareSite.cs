@@ -11,8 +11,8 @@ public static class SquareUse
 
 public static class SquareKind
 {
-    public const string Fountain = "fountain", WallFountain = "wall fountain", Kiosk = "kiosk", ClothStall = "stall", TreeBench = "tree bench", WallBench = "wall bench", Tree = "tree", Trough = "trough", Notices = "notice post", Lamp = "lamp", Row = "row house", Arch = "arch", Hall = "market hall", Pipe = "water pipe", GoodsBeside = "goods", Pen = "pen";
-    public static readonly string[] All = { Fountain, WallFountain, Kiosk, ClothStall, TreeBench, WallBench, Tree, Trough, Notices, Lamp, Row, Arch, Hall, Pipe, GoodsBeside, Pen };
+    public const string Fountain = "fountain", WallFountain = "wall fountain", Kiosk = "kiosk", ClothStall = "stall", TreeBench = "tree bench", WallBench = "wall bench", Tree = "tree", Trough = "trough", Notices = "notice post", Lamp = "lamp", Row = "row house", Arch = "arch", Hall = "market hall", Pipe = "water pipe", GoodsBeside = "goods", Pen = "pen", GardenWall = "garden wall", BackYard = "back yard", HandCart = "handcart";
+    public static readonly string[] All = { Fountain, WallFountain, Kiosk, ClothStall, TreeBench, WallBench, Tree, Trough, Notices, Lamp, Row, Arch, Hall, Pipe, GoodsBeside, Pen, GardenWall, BackYard, HandCart };
 }
 
 public readonly struct SquareMouth
@@ -105,14 +105,15 @@ public readonly struct SquareThing
     public readonly string kind, word;
     public readonly SquareOblong on;
     public readonly int seed;
-    public readonly bool shut;
+    public readonly bool shut, late;
 
-    public SquareThing(string kind, SquareOblong on, int seed, string word = null, bool shut = false)
+    public SquareThing(string kind, SquareOblong on, int seed, string word = null, bool shut = false, bool late = false)
     {
         this.kind = kind;
         this.on = on;
         this.seed = seed;
         this.word = word;
         this.shut = shut;
+        this.late = late;
     }
 }

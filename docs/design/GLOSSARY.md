@@ -529,6 +529,7 @@ and the sailing word follows once in brackets.
 **Row house**, **covered walk** and **kiosk**
 : What closes and serves a square lived in: **row houses** stand shoulder to shoulder on its edge, a market's over a **covered walk** behind posts; a **kiosk** is a small roofed booth with one window and a counter, open at the
   back. Not a **stall** (a board under a cloth, packed away) nor a **market house** or **market hall** (the open roof on posts).
+  Where the ground behind a row house is level it has a **back yard**; an edge where no house can stand has a **garden wall** (`SquareGrounds`). One kiosk a square is open **late**, its lamp lit after dark.
 
 **Square** (a city's)
 : An open place in a great city where people gather, laid by its plan and paved in play as one (C42, a `CityArea`

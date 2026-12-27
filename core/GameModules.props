@@ -835,6 +835,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/Squares/SquaresKnown.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Squares/SquareLaying.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Squares/SquareFilling.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Squares/SquareGrounds.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Squares/SquareRows.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Squares/SquarePiece.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Squares/CitySquareSites.cs"               Module="islandmaker" />
@@ -848,6 +849,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/RookerySquares.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltSquares.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkSquareBacks.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkSquareHouses.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkSquareTrades.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapThings.cs"                        Module="islandmaker" />

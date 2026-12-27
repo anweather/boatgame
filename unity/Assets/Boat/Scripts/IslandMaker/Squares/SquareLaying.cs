@@ -26,7 +26,7 @@ public sealed class SquareLaid
 public static partial class SquareLaying
 {
     public const float GreatHalf = 1.5f, LesserHalf = 0.9f, DoorHalf = 0.7f, DoorOut = 2.2f, RoundStone = 1.4f, Body = 0.45f, Rim = 0.5f, FromTheRow = 2.4f;
-    public const float LargeFrom = 25f, SmallTo = 9f, StallEvery = 3.3f, BetweenThePosts = 0.3f, SeatsApart = 7f, StallLane = 3.4f, BackToBack = 0.32f, RoundLarge = 1.12f, RoundSmall = 1.32f, MiddleFree = 0.16f, StepOfSearch = 0.75f;
+    public const float LargeFrom = 25f, SmallTo = 9f, StallEvery = 3.3f, BetweenThePosts = 0.3f, SeatsApart = 7f, StallLane = 3.4f, BackToBack = 0.32f, RoundLarge = 1.12f, RoundSmall = 1.46f, NarrowerWhenSmall = 0.72f, MiddleFree = 0.16f, StepOfSearch = 0.75f;
     public const int MostStalls = 16, MostGoods = 5;
 
     public static readonly string[] Trades = { "fish", "bread", "wool", "crocks", "apples", "cheese", "cloth", "herbs" };
@@ -37,6 +37,7 @@ public static partial class SquareLaying
         var l = new SquareLaid(site);
         Streams(l);
         SquareRows.Lay(l);
+        SquareGrounds.Lay(l);
         if (site.use == SquareUse.Market) Market(l);
         else Small(l);
         ByTheMouths(l);
@@ -56,11 +57,12 @@ public static partial class SquareLaying
         var walked = new float[mouths.Count, mouths.Count];
         for (int i = 0; i < mouths.Count; i++)
             for (int j = 0; j < mouths.Count; j++) walked[i, j] = i == j ? 0f : float.PositiveInfinity;
-        float round = site.radius >= LargeFrom ? RoundLarge : RoundSmall;
+        bool large = site.radius >= LargeFrom;
+        float round = large ? RoundLarge : RoundSmall, great = large ? GreatHalf : GreatHalf * NarrowerWhenSmall;
         foreach (var (far, i, j) in pairs)
         {
             if (walked[i, j] <= far * round) continue;
-            Path(l, mouths[i].at, mouths[j].at, mouths[i].great && mouths[j].great ? GreatHalf : LesserHalf);
+            Path(l, mouths[i].at, mouths[j].at, mouths[i].great && mouths[j].great ? great : LesserHalf);
             for (int a = 0; a < mouths.Count; a++)
                 for (int b = 0; b < mouths.Count; b++) walked[a, b] = Mathf.Min(walked[a, b], Mathf.Min(walked[a, i] + far + walked[j, b], walked[a, j] + far + walked[i, b]));
         }
@@ -141,9 +143,9 @@ public static partial class SquareLaying
 
     static SquareOblong Standing(in SquareOblong on, float before) => new(on.mid + on.front * (on.deep * 0.5f + before * 0.5f), on.front, on.wide * 0.8f, before);
 
-    public static void Put(SquareLaid l, string kind, SquareOblong on, string word = null, bool shut = false)
+    public static void Put(SquareLaid l, string kind, SquareOblong on, string word = null, bool shut = false, bool late = false)
     {
-        l.things.Add(new SquareThing(kind, on, l.site.seed * 97 + l.things.Count * 13 + 5, word, shut));
+        l.things.Add(new SquareThing(kind, on, l.site.seed * 97 + l.things.Count * 13 + 5, word, shut, late));
         float before = SquareSizes.Before(kind);
         if (before > 0f) l.room.Add(Standing(on, before));
     }
@@ -201,13 +203,11 @@ public static partial class SquareLaying
     static void Market(SquareLaid l)
     {
         Water(l, SquareKind.Fountain);
-        if (l.site.radius >= LargeFrom)
-        {
-            var along = Along(l);
-            Hall(l, along);
-        }
+        if (l.site.radius >= LargeFrom) Hall(l, Along(l));
+        ByTheWater(l, 3);
         Stalls(l);
-        for (int k = 0; k < 3; k++) Kiosk(l, KioskTrades[k]);
+        for (int k = 0; k < 3; k++) Kiosk(l, KioskTrades[k], k == 0);
+        Carts(l, 2);
         if (Best(l, SquareKind.Pen, p => ToTheFeet(l, p), p => Mathf.Abs(OffMiddle(l, p) - 0.8f) * 10f - Mathf.Min(6f, Clearance(l, p)), out var pen)) Put(l, SquareKind.Pen, pen);
         Trees(l, l.site.radius >= LargeFrom ? 4 : 2);
     }
@@ -217,7 +217,7 @@ public static partial class SquareLaying
         var best = Vector2.up;
         float most = -1f;
         foreach (var s in l.streams)
-            if (s.half >= GreatHalf && (s.to - s.from).magnitude > most)
+            if (s.half > LesserHalf && (s.to - s.from).magnitude > most)
             {
                 most = (s.to - s.from).magnitude;
                 best = (s.to - s.from).normalized;
@@ -298,7 +298,7 @@ public static partial class SquareLaying
         return false;
     }
 
-    static bool Kiosk(SquareLaid l, string trade)
+    static bool Kiosk(SquareLaid l, string trade, bool late)
     {
         float r = Room(l);
         bool found = Best(l, SquareKind.Kiosk, p => ToTheFeet(l, p), p =>
@@ -308,7 +308,7 @@ public static partial class SquareLaying
                 if (t.kind == SquareKind.Kiosk) others += Mathf.Max(0f, r * 0.9f - (t.on.mid - p).magnitude) * 1.5f;
             return Mathf.Abs(l.Still(p) - 2f) * 1.5f + Mathf.Abs(OffMiddle(l, p) - 0.6f) * 8f + others;
         }, out var on);
-        if (found) Put(l, SquareKind.Kiosk, on, trade);
+        if (found) Put(l, SquareKind.Kiosk, on, trade, false, late);
         return found;
     }
 }

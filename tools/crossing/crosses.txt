@@ -395,6 +395,7 @@ IslandMaker/City/ChalkQuarter/ChalkShip.cs
 IslandMaker/City/ChalkQuarter/ChalkThings.cs
 IslandMaker/City/ChalkQuarter/ChalkTown.cs
 IslandMaker/City/ChalkQuarter/ChalkWays.cs
+IslandMaker/City/ChalkSquareBacks.cs
 IslandMaker/City/ChalkSquareHouses.cs
 IslandMaker/City/ChalkSquareTrades.cs
 IslandMaker/City/ChalkSquares.cs
@@ -918,6 +919,7 @@ IslandMaker/Squares/CitySquareSites.cs
 IslandMaker/Squares/SquareFilling.cs
 IslandMaker/Squares/SquareLaying.cs
 IslandMaker/Squares/SquarePiece.cs
+IslandMaker/Squares/SquareGrounds.cs
 IslandMaker/Squares/SquareRows.cs
 IslandMaker/Squares/SquareSite.cs
 IslandMaker/Squares/SquareSizes.cs

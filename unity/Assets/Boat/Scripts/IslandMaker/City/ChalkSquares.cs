@@ -18,10 +18,10 @@ public static partial class ChalkSquares
         {
             case SquareKind.Fountain: Fountain(p, t.seed); break;
             case SquareKind.WallFountain: WallFountain(p, t.seed); break;
-            case SquareKind.Kiosk: Kiosk(p, t.word, t.seed); break;
+            case SquareKind.Kiosk: Kiosk(p, t.word, t.late, t.seed); break;
             case SquareKind.ClothStall: ClothStall(p, t.word, t.shut, t.seed); break;
             case SquareKind.TreeBench: TreeBench(p, t.seed); break;
-            case SquareKind.WallBench: WallBench(p, t.seed); break;
+            case SquareKind.WallBench: WallBench(p, t.word == SquareLaying.Backrest, t.seed); break;
             case SquareKind.Tree: Tree(p, t.seed); break;
             case SquareKind.Trough: Trough(p); break;
             case SquareKind.Notices: Notices(p, t.seed); break;
@@ -32,6 +32,9 @@ public static partial class ChalkSquares
             case SquareKind.Hall: Hall(p, t.seed); break;
             case SquareKind.Pipe: Pipe(p); break;
             case SquareKind.Pen: Pen(p, t.seed); break;
+            case SquareKind.GardenWall: GardenWall(p, t.word == SquareGrounds.High, t.seed); break;
+            case SquareKind.BackYard: BackYard(p, t.word, t.seed); break;
+            case SquareKind.HandCart: HandCart(p, t.word, t.seed); break;
             default: return null;
         }
         return p.Restyled(look => look == Straw || look == CityLooks.HomeStraw ? ChalkCityParts.RoofStraw : look == CityLooks.OldThatch ? CityLooks.HomeThatch : look);
@@ -133,11 +136,18 @@ public static partial class ChalkSquares
         p.Solid(m.x - 0.85f, 0f, m.z - 0.85f, m.x + 0.85f, 0.25f, m.z + 0.85f).Solid(m.x - 0.18f, 0f, m.z - 0.18f, m.x + 0.18f, 3f, m.z + 0.18f);
     }
 
-    static void WallBench(SquarePiece p, int seed)
+    static void WallBench(SquarePiece p, bool back, int seed)
     {
         var r = p.recipe;
         float w = r.frontage, d = r.depth;
-        if (U(seed, 1) < 0.5f)
+        if (back)
+        {
+            SmallThings.Bench(r, new Vector3(w * 0.5f, 0f, d * 0.4f), 0f, w, Oak, Dark, Oak, 0.46f, 0.44f);
+            r.Box(Oak, new Vector3(0f, 0.55f, d * 0.4f + 0.25f), new Vector3(w, 0.66f, d * 0.4f + 0.29f));
+            foreach (float x in new[] { 0.04f, w - 0.12f }) r.Box(Dark, new Vector3(x, 0.44f, d * 0.4f - 0.2f), new Vector3(x + 0.08f, 0.7f, d * 0.4f - 0.12f));
+            foreach (float x in new[] { 0.03f, w - 0.13f }) r.Box(Oak, new Vector3(x, 0.68f, d * 0.4f - 0.22f), new Vector3(x + 0.1f, 0.73f, d * 0.4f + 0.26f));
+        }
+        else if (U(seed, 1) < 0.5f)
         {
             SmallThings.Bench(r, new Vector3(w * 0.5f, 0f, d * 0.4f), 0f, w, Oak, Dark, U(seed, 2) < 0.5f ? Oak : Grey, 0.46f);
         }
@@ -181,7 +191,7 @@ public static partial class ChalkSquares
     static void Lamp(SquarePiece p)
     {
         ChalkCityPieces.CressetPost(p.recipe);
-        p.Solid(0.15f, 0f, 0.1f, 0.65f, 2f, 0.5f);
+        p.Lamp(new Vector3(0.4f, 0.98f, 0.3f)).Solid(0.15f, 0f, 0.1f, 0.65f, 2f, 0.5f);
     }
 
     static void Pen(SquarePiece p, int seed)

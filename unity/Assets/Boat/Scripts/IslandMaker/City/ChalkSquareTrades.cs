@@ -5,7 +5,7 @@ using static SquareForms;
 // What is sold in the chalk city's squares (#1790): the three kiosks, the stalls open and shut under their dyed cloths, the wares on their boards and the goods stood by them.
 public static partial class ChalkSquares
 {
-    static void Kiosk(SquarePiece p, string trade, int seed)
+    static void Kiosk(SquarePiece p, string trade, bool late, int seed)
     {
         var r = p.recipe;
         float w = r.frontage, d = r.depth;
@@ -45,6 +45,12 @@ public static partial class ChalkSquares
         foreach (float x in new[] { x0 + 0.16f, x1 - 0.16f }) ChalkParts.Bar(r, Ash, new Vector3(x, sill + 0.1f, z0 - 0.16f), new Vector3(x, top + 0.08f, z0 - 0.92f), 0.045f);
         KioskRoof(r, trade, w, d, top, seed);
         KioskWares(r, trade, x0, x1, sill + 0.07f, z0, z1, seed);
+        KioskBack(r, trade, trim, x0, x1 - WayIn, z0, z1, seed);
+        if (late)
+        {
+            p.Lamp(ChalkParts.Lamp(r, new Vector3(w * 0.5f, top - 0.02f, z0 + 0.45f), 0.3f, 1f));
+            r.Window(new Vector3(x0 + 0.1f, sill + 0.1f, z1 - 0.09f), new Vector3(x1 - WayIn - 0.05f, top - 0.2f, z1 - 0.075f));
+        }
         ChalkThings.Sign(r, new Vector3(x1 - 0.1f, top - 0.05f, z0 - 0.02f), trade == "bread" ? "baker" : trade == "fish" ? "fish" : "chandler", 0.62f);
         p.Solid(x0 - 0.1f, 0f, z0 - 0.35f, x1 + 0.1f, 1.05f, z0 + 0.3f).Solid(x0 - 0.05f, 0f, z0 + 0.3f, x0 + 0.06f, 2.2f, z1).Solid(x1 - 0.06f, 0f, z0 + 0.3f, x1 + 0.05f, 2.2f, z1).Solid(x0, 0f, z1 - 0.06f, x1 - WayIn, 2.2f, z1 + 0.04f);
     }
@@ -67,7 +73,7 @@ public static partial class ChalkSquares
         }
         var t = new ChalkParts.Thatch { alongZ = false, a0 = 0.2f, a1 = d - 0.1f, l0 = 0.15f, l1 = w - 0.15f, y = top, rise = trade == "bread" ? 1.5f : 1.15f, over = 0.36f, before = 0.36f, after = 0.36f, hipBefore = 0.85f, hipAfter = 0.85f, hipRun = 1f, thick = 0.24f, sag = 0.03f, age = trade == "bread" ? 0.12f : 0.5f };
         t.Lay(r, seed, false, 0.45f);
-        if (trade == "bread") ChalkParts.Stack(r, new Vector3(w - 0.85f, 0f, d - 0.12f), 0.55f, 0.5f, 3.75f, seed);
+        if (trade == "bread") ChalkParts.Stack(r, new Vector3(0.55f, 2.35f, d - 1.15f), 0.55f, 0.5f, 3.95f, seed);
     }
 
     static void KioskWares(KitRecipe r, string trade, float x0, float x1, float y, float z0, float z1, int seed)

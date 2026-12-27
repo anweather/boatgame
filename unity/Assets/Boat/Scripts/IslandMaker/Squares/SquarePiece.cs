@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A square's thing as a city makes it (#1790): its recipe of kit parts, the boxes a body meets of it, and its water: still water by its middle, size and height, falling water from a lip to where it strikes. A city hands SquareLaid's things a maker of these (KitCity.squares) and says what it goes without, which is then not laid.
+// A square's thing as a city makes it (#1790): its recipe of kit parts, the boxes a body meets of it, and its water: still water by its middle, size and height, falling water from a lip to where it strikes, and where its lamps burn after dark. A city hands SquareLaid's things a maker of these (KitCity.squares) and says what it goes without, which is then not laid.
 public sealed class SquarePiece
 {
     public readonly KitRecipe recipe;
     public readonly List<(Vector3 lo, Vector3 hi)> solid = new();
     public readonly List<SquarePool> pools = new();
     public readonly List<SquareFall> falls = new();
+    public readonly List<Vector3> lamps = new();
 
     public SquarePiece(KitRecipe recipe) => this.recipe = recipe;
 
@@ -18,12 +19,19 @@ public sealed class SquarePiece
         other.solid.AddRange(solid);
         other.pools.AddRange(pools);
         other.falls.AddRange(falls);
+        other.lamps.AddRange(lamps);
         return other;
     }
 
     public SquarePiece Solid(float x0, float y0, float z0, float x1, float y1, float z1)
     {
         solid.Add((new Vector3(x0, y0, z0), new Vector3(x1, y1, z1)));
+        return this;
+    }
+
+    public SquarePiece Lamp(Vector3 flame)
+    {
+        lamps.Add(flame);
         return this;
     }
 

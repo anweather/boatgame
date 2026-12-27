@@ -20,7 +20,7 @@ public static class SquaresAsked
         foreach (string kind in SquareKind.All)
             for (int seed = 1; seed <= 6; seed++)
             {
-                var size = kind == SquareKind.Row ? new Vector2(5.3f, seed % 3 == 0 ? 4.6f : 7.4f) : kind == SquareKind.Arch ? new Vector2(5f, 1.1f) : kind == SquareKind.Pipe ? new Vector2(0.42f, 1.6f) : SquareSizes.Of(kind);
+                var size = kind == SquareKind.Row ? new Vector2(5.3f, seed % 3 == 0 ? 4.6f : 7.4f) : kind == SquareKind.Arch ? new Vector2(5f, 1.1f) : kind == SquareKind.Pipe ? new Vector2(0.42f, 1.6f) : kind == SquareKind.GardenWall ? new Vector2(2.6f, 0.42f) : kind == SquareKind.BackYard ? new Vector2(5.3f, 4.4f) : SquareSizes.Of(kind);
                 string word = kind == SquareKind.Kiosk ? SquareLaying.KioskTrades[seed % 3] : kind == SquareKind.Row ? "walk" : SquareLaying.Trades[seed % 8];
                 var piece = make(new SquareThing(kind, new SquareOblong(Vector2.zero, Vector2.up, size.x, size.y), seed * 71, word, seed == 6));
                 if (piece == null) continue;

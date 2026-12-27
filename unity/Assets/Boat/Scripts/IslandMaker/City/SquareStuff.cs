@@ -13,7 +13,7 @@ public sealed class SquareStuff
 
     public bool piped;
 
-    public SquareKit Kit => new(Make) { rows = false, without = piped ? new[] { SquareKind.Hall, SquareKind.Pen } : new[] { SquareKind.Hall, SquareKind.Pen, SquareKind.Pipe } };
+    public SquareKit Kit => new(Make) { rows = false, without = piped ? new[] { SquareKind.Hall, SquareKind.Pen, SquareKind.HandCart } : new[] { SquareKind.Hall, SquareKind.Pen, SquareKind.HandCart, SquareKind.Pipe } };
 
     string Sold(string word, string[] of)
     {
@@ -30,19 +30,34 @@ public sealed class SquareStuff
         {
             case SquareKind.Fountain: fountain(p, t.seed); break;
             case SquareKind.WallFountain: wallFountain(p, t.seed); break;
-            case SquareKind.Kiosk: kiosk(p, Sold(t.word, kiosks), t.seed); break;
+            case SquareKind.Kiosk:
+                kiosk(p, Sold(t.word, kiosks), t.seed);
+                if (t.late) Lantern(p);
+                break;
             case SquareKind.Tree: tree(p, t.seed); break;
             case SquareKind.TreeBench: treeBench(p, t.seed); break;
             case SquareKind.ClothStall: ClothStall(p, Sold(t.word, trades), t.shut, t.seed); break;
             case SquareKind.WallBench: Own(p, bench, 0.5f); break;
             case SquareKind.Trough when trough != null: Own(p, trough, 0.6f); break;
-            case SquareKind.Lamp when lamp != null: Own(p, lamp, 1.8f); break;
+            case SquareKind.Lamp when lamp != null:
+                Own(p, lamp, 1.8f);
+                p.Lamp(new Vector3(r.frontage * 0.5f, 0f, r.depth * 0.5f) + (KitBuildings.FlameOf(KitBuildings.City(city), lamp) ?? Vector3.up));
+                break;
             case SquareKind.Notices: Notices(p, t.seed); break;
             case SquareKind.GoodsBeside: GoodsBeside(p, t.seed); break;
             case SquareKind.Pipe: Pipe(p); break;
             default: return null;
         }
         return p;
+    }
+
+    static void Lantern(SquarePiece p)
+    {
+        var r = p.recipe;
+        var at = new Vector3(r.frontage * 0.5f, 1.72f, 0.75f);
+        ChalkParts.Bar(r, CityLooks.Rope, at + Vector3.up * 0.4f, at + Vector3.up * 0.12f, 0.02f);
+        r.Add(SolidShape.Round, CityLooks.OiledLamp, at, new Vector3(0.2f, 0.22f, 0.2f), Quaternion.identity);
+        p.Lamp(at);
     }
 
     KitRecipe Own(SquarePiece p, string piece, float solid)

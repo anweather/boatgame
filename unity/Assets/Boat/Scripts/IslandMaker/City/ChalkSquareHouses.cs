@@ -98,7 +98,15 @@ public static partial class ChalkSquares
             r.Box(Dark, new Vector3(0f, up - 0.24f, 0.08f), new Vector3(w, up + 0.02f, 0.48f));
             for (int k = 0; k < 5; k++) r.Box(Oak, new Vector3(w * (k + 0.5f) / 5f - 0.06f, up - 0.14f, 0.48f), new Vector3(w * (k + 0.5f) / 5f + 0.06f, up, shop + 0.05f));
             r.Box(Grey, new Vector3(0f, up, 0.1f), new Vector3(w, up + 0.06f, shop + 0.1f));
+            if (seed % 2 == 0) p.Lamp(ChalkParts.Lamp(r, new Vector3(w * 0.5f, up - 0.24f, 0.28f), 0.36f, 0.9f));
         }
+        else if (seed % 2 == 0)
+        {
+            float x = DoorX(w, seed) < w * 0.5f ? 0.3f : w - 0.3f;
+            ChalkParts.Slat(r, Iron, new Vector3(x, 2.5f, 0.02f), new Vector3(x, 2.5f, -0.5f), 0.05f, 0.05f, Vector3.up);
+            p.Lamp(ChalkParts.Lamp(r, new Vector3(x, 2.5f, -0.46f), 0.3f, 0.9f));
+        }
+        BackDoor(r, w, d, seed);
         float face = walk ? (jettied ? -0.18f : 0.12f) : 0f, from = walk ? up + 0.02f : up;
         Upstairs(r, w, face, from, eaves, skin, trim, seed);
         foreach (float x in new[] { 0f, w - thick }) r.Box(skin, new Vector3(x + 0.004f, from, face + thick), new Vector3(x + thick - 0.004f, eaves, shop + thick));
@@ -132,6 +140,7 @@ public static partial class ChalkSquares
         r.Box(Iron, new Vector3(door + side * 0.36f - 0.03f, 1f, z + 0.09f), new Vector3(door + side * 0.36f + 0.03f, 1.14f, z + 0.12f));
         r.Box(CityLooks.Opening, new Vector3(x0, sill, z + 0.24f), new Vector3(x1, head, z + 0.27f));
         r.Glow(SolidShape.Box, CityLooks.Glow, new Vector3((x0 + x1) * 0.5f, (sill + head) * 0.5f, z + 0.225f), new Vector3(x1 - x0, head - sill, 0.02f), Quaternion.identity);
+        if (U(seed, 12) < 0.55f) r.Window(new Vector3(x0, sill, z + 0.2f), new Vector3(x1, head, z + 0.215f));
         r.Box(Oak, new Vector3(x0 - 0.08f, sill - 0.08f, z - 0.42f), new Vector3(x1 + 0.08f, sill, z + 0.2f));
         r.Box(paint, new Vector3(x0 - 0.05f, head + 0.02f, z - 0.05f), new Vector3(x1 + 0.05f, head + 0.12f, z + 0.08f));
         foreach (float t in new[] { 0.33f, 0.66f }) r.Box(Dark, new Vector3(Mathf.Lerp(x0, x1, t) - 0.035f, sill, z + 0.12f), new Vector3(Mathf.Lerp(x0, x1, t) + 0.035f, head, z + 0.19f));
@@ -157,6 +166,7 @@ public static partial class ChalkSquares
             r.Box(skin, new Vector3(mid - wide * 0.5f, head, z), new Vector3(mid + wide * 0.5f, y1, z + thick));
             r.Box(CityLooks.LeadedPane, new Vector3(mid - wide * 0.5f, sill, z + 0.2f), new Vector3(mid + wide * 0.5f, head, z + 0.23f));
             ChalkParts.Window(r, f, new ChalkHole(mid, sill, wide, head - sill), seed + k, shutter, true, 0.26f);
+            if (U(seed, 24 + k) < 0.6f) r.Window(new Vector3(mid - wide * 0.5f, sill, z + 0.18f), new Vector3(mid + wide * 0.5f, head, z + 0.195f));
             if (U(seed, 30 + k) < 0.35f)
             {
                 r.Box(Oak, new Vector3(mid - 0.42f, sill - 0.3f, z - 0.26f), new Vector3(mid + 0.42f, sill - 0.1f, z - 0.03f));
@@ -186,6 +196,20 @@ public static partial class ChalkSquares
         r.Box(CityLooks.Opening, new Vector3(w * 0.5f - 0.32f, eaves + 0.5f, z - 0.02f), new Vector3(w * 0.5f + 0.32f, eaves + 1.2f, z + 0.03f));
         r.Box(Oak, new Vector3(w * 0.5f - 0.4f, eaves + 0.42f, z - 0.06f), new Vector3(w * 0.5f + 0.4f, eaves + 0.5f, z + 0.05f));
         r.Box(Oak, new Vector3(w * 0.5f - 0.03f, eaves + 0.5f, z - 0.04f), new Vector3(w * 0.5f + 0.03f, eaves + 1.2f, z));
+    }
+
+    static void BackDoor(KitRecipe r, float w, float d, int seed)
+    {
+        float x = U(seed, 50) < 0.5f ? w * 0.3f : w * 0.7f, other = w - x;
+        r.Box(Dark, new Vector3(x - 0.55f, 0.02f, d - 0.05f), new Vector3(x + 0.55f, 2.12f, d + 0.03f));
+        r.Box(U(seed, 51) < 0.5f ? CityLooks.GreenBoard : Oak, new Vector3(x - 0.45f, 0.02f, d), new Vector3(x + 0.45f, 2.02f, d + 0.05f));
+        r.Box(Sarsen, new Vector3(x - 0.6f, -0.2f, d), new Vector3(x + 0.6f, 0.1f, d + 0.35f));
+        foreach (var (at, sill) in new[] { (other, 1.05f), (x, 3.1f), (other, 3.1f) })
+        {
+            r.Box(White, new Vector3(at - 0.5f, sill - 0.12f, d - 0.05f), new Vector3(at + 0.5f, sill + 0.98f, d + 0.04f));
+            r.Box(CityLooks.LeadedPane, new Vector3(at - 0.36f, sill, d), new Vector3(at + 0.36f, sill + 0.86f, d + 0.05f));
+            r.Box(Oak, new Vector3(at - 0.03f, sill, d), new Vector3(at + 0.03f, sill + 0.86f, d + 0.07f));
+        }
     }
 
     static float DoorX(float w, int seed) => U(seed, 7) < 0.5f ? 0.95f : w - 0.95f;

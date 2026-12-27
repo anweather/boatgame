@@ -21,6 +21,7 @@ public sealed class CityLaid
     readonly string said = "[]";
 
     public string Said => said;
+    public string Lamps { get; }
 
     public CityLaid(string folder, Scene.Subject of, IslandShape shape, IslandSites sites, View view, string[] asked)
     {
@@ -49,7 +50,7 @@ public sealed class CityLaid
         if (view.city == "lived")
         {
             squares = SquaresLaid.Lay(plan, blocks, ground);
-            Console.WriteLine(squares.Said());
+            Console.WriteLine(squares.Said() + "; " + squares.Uncovers(today) + " triangles of bare earth taken up");
         }
         var fronts = new CityFronts();
         fronts.Lay(plan, blocks, ground, sea, today.paths);
@@ -91,6 +92,7 @@ public sealed class CityLaid
             var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, ground, KitBuildings.People(plan.theme.kit));
             if (people != null) of.stands.Add(people);
         }
+        if (lived) Lamps = CityLampsLaid.Write(folder, plan, blocks, squares, furniture, ground, view.hour);
         for (int k = of.stands.Count - 1; k >= 0; k--)
             if (of.stands[k].by != StandBy.Own && of.stands[k].places.Count > 1) of.stands[k].places.RemoveAll(m => plan.streets.Any(s => s.way.Nearest(new Vector2(m.m03, m.m23), out _) < s.way.halfWidth + 0.5f));
         if (!pave) return;

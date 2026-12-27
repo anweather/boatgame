@@ -18,6 +18,7 @@ public static class SquareSizes
         SquareKind.Hall => new Vector2(12f, 8f),
         SquareKind.GoodsBeside => new Vector2(1.5f, 1.3f),
         SquareKind.Pen => new Vector2(3.6f, 2.8f),
+        SquareKind.HandCart => new Vector2(1.5f, 2.7f),
         _ => new Vector2(1f, 1f),
     };
 
@@ -34,7 +35,7 @@ public static class SquareSizes
         SquareKind.TreeBench or SquareKind.Hall => 1f,
         SquareKind.Kiosk => 0.9f,
         SquareKind.Pen => 0.9f,
-        SquareKind.GoodsBeside => 0.15f,
+        SquareKind.GoodsBeside or SquareKind.GardenWall => 0.15f,
         SquareKind.ClothStall => 0.25f,
         _ => 0.5f,
     };

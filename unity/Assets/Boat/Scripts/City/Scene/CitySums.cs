@@ -126,6 +126,7 @@ public sealed class CitySums
         if (CommandLine.Has(SquaresLaid.Flag))
         {
             squares = SquaresLaid.Lay(plan, blocks, ground);
+            squares.Uncovers(paving);
             Took(Lived);
             Begin();
         }

@@ -22,7 +22,7 @@ public static class SquareRows
             if (m.half <= ArchTo) Arch(l, m);
     }
 
-    static IEnumerable<(float from, float to)> Between(SquareSite site, float front)
+    public static IEnumerable<(float from, float to)> Between(SquareSite site, float front)
     {
         var shut = new List<(float at, float half)>();
         foreach (var m in site.mouths)
@@ -75,7 +75,7 @@ public static class SquareRows
         return !l.site.stones.Exists(s => on.Off(s.at) < s.round + 2f) && !l.things.Exists(t => t.kind == SquareKind.Row && on.Meets(t.on, -0.6f));
     }
 
-    static bool InTheWay(SquareSite site, in SquareMouth m, in SquareOblong on)
+    public static bool InTheWay(SquareSite site, in SquareMouth m, in SquareOblong on)
     {
         var way = new SquareStream(m.at - m.inward * 14f, m.at + m.inward * (site.radius * 0.45f), m.half);
         for (int k = 0; k < 9; k++)

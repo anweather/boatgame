@@ -2,33 +2,85 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a square is filled with past its market (#1790, SquareLaying): a small square's water, kiosks and few stalls by its use, shade, what stands by a way in, and the seats along its edge with a wall or a tree behind them.
+// What a square is filled with past its market (#1790, SquareLaying): a small square's water with a lamp and seats that face it, kiosks and few stalls by its use, a handcart stood by, shade, what stands by a way in, and the seats along its edge with a wall or a tree behind them.
 public static partial class SquareLaying
 {
+    public const string Backrest = "backrest";
+    public const float UnderTheSill = 0.06f;
+
     static void Small(SquareLaid l)
     {
         var site = l.site;
-        bool small = site.radius < SmallTo;
+        bool small = site.radius < SmallTo, still = site.use == SquareUse.Quiet || site.use == SquareUse.Forecourt;
         if (!small && site.use == SquareUse.Crossing) Water(l, SquareKind.Fountain);
         if (l.Count(SquareKind.Fountain) == 0) Water(l, SquareKind.WallFountain);
-        if (site.use == SquareUse.Crossing || site.use == SquareUse.Quay || site.use == SquareUse.Gate)
-        {
-            int first = Array.IndexOf(KioskTrades, site.trade), many = site.radius >= 14f ? 3 : small ? 1 : 2;
-            for (int k = 0; k < many; k++) Kiosk(l, KioskTrades[(Mathf.Max(0, first) + k) % KioskTrades.Length]);
-        }
-        Trees(l, small ? 1 : site.use == SquareUse.Quiet || site.use == SquareUse.Forecourt ? 3 : 1);
-        if (site.use == SquareUse.Quiet || site.use == SquareUse.Quay) Few(l, small ? 1 : 2);
+        ByTheWater(l, small ? 1 : 3);
+        int first = Mathf.Max(0, Array.IndexOf(KioskTrades, site.trade)), many = small || still ? 1 : site.radius >= 14f ? 3 : 2;
+        if (!small || !still)
+            for (int k = 0; k < many; k++) Kiosk(l, KioskTrades[(first + k) % KioskTrades.Length], k == 0);
+        Trees(l, small ? 1 : Mathf.Clamp(Mathf.RoundToInt(site.radius / 6f), 2, 5));
+        Few(l, small ? still ? 0 : 1 : Mathf.Clamp(Mathf.RoundToInt(site.radius / 5f) - 1, 1, 5));
+        if (!small) Carts(l, site.radius >= 16f ? 2 : 1);
     }
 
     static void Few(SquareLaid l, int stalls)
     {
+        SquareThing first = default;
         for (int k = 0; k < stalls; k++)
         {
-            var other = l.things.Find(t => t.kind == SquareKind.ClothStall);
-            bool alone = other.kind == null;
-            if (!Best(l, SquareKind.ClothStall, p => ToTheFeet(l, p), p => Mathf.Abs(OffMiddle(l, p) - 0.55f) * 8f + (alone ? 0f : Mathf.Abs((other.on.mid - p).magnitude - StallEvery) * 2f), out var on)) return;
-            Put(l, SquareKind.ClothStall, on, l.site.trade ?? Trades[l.site.seed % Trades.Length], k == 1);
+            bool alone = first.kind == null;
+            float beside = StallEvery * ((k + 1) / 2);
+            if (!Best(l, SquareKind.ClothStall, p => alone ? ToTheFeet(l, p) : first.on.front, p => alone ? Mathf.Abs(OffMiddle(l, p) - 0.55f) * 8f : (first.on.mid + first.on.Side * (k % 2 == 0 ? beside : -beside) - p).magnitude, out var on)) return;
+            Put(l, SquareKind.ClothStall, on, k == 0 && Array.IndexOf(Trades, l.site.trade) >= 0 ? l.site.trade : Trades[(l.site.seed + k * 3) % Trades.Length], k % 3 == 1);
+            if (alone) first = l.things[l.things.Count - 1];
         }
+    }
+
+    static void ByTheWater(SquareLaid l, int seats)
+    {
+        var water = l.things.Find(t => t.kind == SquareKind.Fountain || t.kind == SquareKind.WallFountain);
+        if (water.kind != null) LampBy(l, water.on.mid, water.kind == SquareKind.Fountain ? 4.6f : 2.6f);
+        SeatsBefore(l, seats);
+    }
+
+    static void LampBy(SquareLaid l, Vector2 water, float off)
+    {
+        if (Best(l, SquareKind.Lamp, p => (water - p).normalized, p => Mathf.Abs((p - water).magnitude - off) * 3f + OffMiddle(l, p) * 2f, out var on)) Put(l, SquareKind.Lamp, on);
+    }
+
+    static void Carts(SquareLaid l, int most)
+    {
+        for (int k = 0; k < most; k++)
+        {
+            int hand = k;
+            if (!Best(l, SquareKind.HandCart, p => Aslant(ToTheFeet(l, p), hand == 0 ? 60f : -75f), p => Mathf.Abs(OffMiddle(l, p) - 0.62f) * 10f + Mathf.Abs(Clearance(l, p) - 2.2f) * 1.5f, out var on)) return;
+            Put(l, SquareKind.HandCart, on, k == 0 ? "sacks" : "crocks");
+        }
+    }
+
+    static Vector2 Aslant(Vector2 way, float degrees)
+    {
+        var turned = Quaternion.Euler(0f, 0f, degrees) * new Vector3(way.x, way.y, 0f);
+        return new Vector2(turned.x, turned.y);
+    }
+
+    static void SeatsBefore(SquareLaid l, int most)
+    {
+        var size = SquareSizes.Of(SquareKind.WallBench);
+        var water = l.things.Find(t => t.kind == SquareKind.Fountain);
+        var seen = new List<(Vector2 at, float off)>();
+        if (water.kind != null) seen.Add((water.on.mid, water.on.deep * 0.5f + 1.9f));
+        foreach (var (stone, round) in l.site.stones) seen.Add((stone, round + 2.3f));
+        int put = 0;
+        foreach (var (at, off) in seen)
+            for (int k = 0; k < 24 && put < most; k++)
+            {
+                var way = Aslant(l.site.uphill, k * 15f);
+                var on = new SquareOblong(at + way * (off + 0.8f * (k % 2)), -way, size.x, size.y);
+                if (l.things.Exists(t => t.kind == SquareKind.WallBench && (t.on.mid - on.mid).magnitude < 3.2f) || !Fits(l, SquareKind.WallBench, on)) continue;
+                Put(l, SquareKind.WallBench, on, Backrest);
+                put++;
+            }
     }
 
     static void ByTheMouths(SquareLaid l)
@@ -61,27 +113,33 @@ public static partial class SquareLaying
     static void AlongTheEdge(SquareLaid l)
     {
         var size = SquareSizes.Of(SquareKind.WallBench);
-        int most = Mathf.Clamp(Mathf.RoundToInt(l.site.radius * 0.3f), 2, 8), put = 0;
+        int most = Mathf.Clamp(Mathf.RoundToInt(l.site.radius * 0.45f), 3, 12), put = 0;
         foreach (var t in l.things.ToArray())
         {
-            if (put >= most || t.kind != SquareKind.Row || t.word == null || t.seed % 3 != 0) continue;
+            if (put >= most || t.kind != SquareKind.Row || t.seed % 3 != 0) continue;
+            if (t.word == null)
+            {
+                var under = new SquareOblong(t.on.At(0f, 1f) + t.on.front * (size.y * 0.5f + UnderTheSill), t.on.front, size.x, size.y);
+                if (l.Still(under.mid) < Body || l.things.Exists(o => o.kind != SquareKind.Row && o.on.Meets(under, 0.3f))) continue;
+                Put(l, SquareKind.WallBench, under);
+                put++;
+                continue;
+            }
             var on = new SquareOblong(t.on.At(t.seed % 2 == 0 ? 0.5f : -0.5f, 1f) - t.on.front * BetweenThePosts, t.on.front, size.x, size.y);
             if (l.Still(on.mid) < Body) continue;
             Put(l, SquareKind.WallBench, on);
             put++;
         }
-        float last = -99f;
         for (int k = 0; k < 72 && put < most; k++)
         {
-            float a = k * Mathf.PI / 36f;
-            if ((a - last) * l.site.radius < SeatsApart) continue;
+            float a = Mathf.PI * (0.5f + (k % 2 == 0 ? k / 2 : -(k + 1) / 2) / 36f);
             var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            if (l.things.Exists(t => t.kind == SquareKind.WallBench && (t.on.mid - l.site.at - way * l.site.radius).magnitude < SeatsApart)) continue;
             for (float r = l.site.radius - size.y * 0.5f - 0.15f; r > l.site.radius * 0.35f; r -= 0.4f)
             {
                 var on = new SquareOblong(l.site.at + way * r, -way, size.x, size.y);
                 if (!Backed(l, on) || !Fits(l, SquareKind.WallBench, on, true)) continue;
                 Put(l, SquareKind.WallBench, on);
-                last = a;
                 put++;
                 var tree = SquareSizes.Of(SquareKind.Tree);
                 foreach (float hand in new[] { 1f, -1f })
@@ -101,7 +159,7 @@ public static partial class SquareLaying
         var behind = on.At(0f, -1f) - on.front * 0.7f;
         if ((behind - l.site.at).magnitude > l.site.radius) return true;
         foreach (var t in l.things)
-            if ((t.kind == SquareKind.Row && t.word != null || t.kind == SquareKind.Tree || t.kind == SquareKind.WallFountain) && t.on.Off(behind) < 0.4f) return true;
+            if ((t.kind == SquareKind.Row && t.word != null || t.kind == SquareKind.Tree || t.kind == SquareKind.WallFountain || t.kind == SquareKind.GardenWall) && t.on.Off(behind) < 0.4f) return true;
         foreach (var o in l.site.stands)
             if (o.Off(behind) < 0.4f) return true;
         return false;
