@@ -218,7 +218,7 @@ As in 489: the great cities' ground, streets and some houses move again. Friends
 - The island maker's quick tests: 2,118 pass, 3 fail. The three (`ALooksColourIsItsPaintingsMean`, `NoMakerOfAVillageOrAQuarterNamesAGroundsType`, `APlaceIsOneLineInOneFile`) fail on 489 as well.
 - Its long tests of cities pass, those I ran: about 20 classes, not every one. `Tests.Landplan`: 577 of 579; the two that fail do so on 489 too. All of `Tests.Materials`, `Kit`, `World`, `Citykind`, `People`, `Land` and `Measure` passed, before the last small changes.
 - **Not run:** `Tests.Integration.Islands` (its `RaisedTheSameTests` failed before 489), and the rest of the core.
-- **Tests restated:** the levels test leaves out ground past a shelf and allows 3.5 cm; one shore test allows one patch of 3 m; how many sit in the bone city's inn of an evening; the known small slivers at street meetings; the bone plan's exported heights, made again.
+- **Tests restated:** the levels test leaves out ground past a shelf and allows 3.5 cm; the shore test lets a wet stretch of up to 3 m be (Mawas has one of 2 m, 5 cm under at its corner); a house may stand where the ground counts as cliff if the ground under it is level within 30 cm, as beside a cut; how many sit in the bone city's inn of an evening; the known small slivers at street meetings; the bone plan's exported heights, made again.
 - All 68 assemblies compile; no shader was touched. The lint ends "no errors".
 
 Draw it again: as above, with `--eyes wall,cut,roof,market4` or a place, `"495:-315:22>455:-275:0"`; `-city -city-at chalk:6` in a build.
