@@ -22,7 +22,7 @@ public class ForestBeacon : MonoBehaviour
 
     public static ForestBeacon Instance { get; private set; }
 
-    public static readonly int FarRainId = Shader.PropertyToID("_FarRain"), FarCapId = Shader.PropertyToID("_FarCap"), SoftId = Shader.PropertyToID("_PeakCap"), SoftAtId = Shader.PropertyToID("_PeakCapAt"), SoftWayId = Shader.PropertyToID("_PeakCapWay"), SoftReachId = Shader.PropertyToID("_PeakCapReach"), GroundId = Shader.PropertyToID("_PeakCapGround"), GroundAtId = Shader.PropertyToID("_PeakCapGroundAt");
+    public static readonly int FarRainId = Shader.PropertyToID("_FarRain"), FarCapId = Shader.PropertyToID("_FarCap"), GroundId = Shader.PropertyToID("_PeakCapGround"), GroundAtId = Shader.PropertyToID("_PeakCapGroundAt");
 
     int madeFor = int.MinValue;
     [System.NonSerialized] Mesh curtain, heap, homeHeap, box;
@@ -96,6 +96,7 @@ public class ForestBeacon : MonoBehaviour
     void OnDisable()
     {
         if (Instance == this) Instance = null;
+        PeakCloudShown.None();
         Free(ref curtain);
         Free(ref heap);
         Free(ref homeHeap);
@@ -138,7 +139,11 @@ public class ForestBeacon : MonoBehaviour
         if (CloudFluff.Strength > 0f) Soft(cam, sky.Cap, drift, highest + capOver, ref softBlock, 1f, 0f, under, IslandsSeen.Forest(madeFor));
         else Heaps(cam, sky.Cap, drift, highest + capOver, ref heapBlocks, madeFor, 0f);
         var home = IslandsSeen.Home(madeFor);
-        if (!home.Grown || sky.HomeCap.amount <= 0.01f) return;
+        if (!home.Grown || sky.HomeCap.amount <= 0.01f)
+        {
+            PeakCloudShown.None();
+            return;
+        }
         float homeBase = ForestCap.HomeBase(home);
         Rain(cam, sky.HomeCap, drift, homeBase, ref homeRainBlock);
         if (CloudFluff.Strength > 0f) Soft(cam, sky.HomeCap, drift, homeBase, ref homeSoftBlock, 2f, homeCapNear, homeUnder, home);
@@ -152,10 +157,11 @@ public class ForestBeacon : MonoBehaviour
         block ??= new MaterialPropertyBlock();
         ground.Lay(isle, isle.Grown ? isle.GrownHighestAt : isle.Tall ? isle.TallTop : isle.centre);
         var laid = new ForestCap.Soft(c, World.InScene(c.over), capBase, drift, near, which);
-        block.SetVector(SoftId, laid.cap);
-        block.SetVector(SoftAtId, laid.at);
-        block.SetVector(SoftWayId, laid.way);
-        block.SetVector(SoftReachId, laid.reach);
+        block.SetVector(PeakCloudShown.CapId, laid.cap);
+        block.SetVector(PeakCloudShown.AtId, laid.at);
+        block.SetVector(PeakCloudShown.WayId, laid.way);
+        block.SetVector(PeakCloudShown.ReachId, laid.reach);
+        if (near > 0f) PeakCloudShown.Lies(laid.cap, laid.at, laid.way, laid.reach);
         block.SetVector(GroundAtId, new Vector4(laid.at.x, laid.at.z, ground.Whole ? ForestCap.GroundHalf : 0f, 0f));
         if (ground.Whole) block.SetTexture(GroundId, ground.Heights);
         Vector3 size = laid.Size, middle = laid.Middle;

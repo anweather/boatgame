@@ -1,4 +1,6 @@
-// The foam a hull leaves on the water as it is laid (Wake.shader's Body pass and the sea bench's stand-in for it): torn already, in strands drawn out along her way and patches between them, thin at her sides. It takes the metres across from her keel, the metres along her way standing in the water, and half her width, and gives a share, 0 to 1, of the whitest she can lay; it is asked only under a hull.
+// The foam a hull leaves on the water as it is laid (Wake.shader's Body pass and the sea bench's stand-in for it): torn already, in strands drawn out
+// along her way and patches between them, thin at her sides. It takes the metres across from her keel, the metres along her way standing in the
+// water, and half her width, and gives a share, 0 to 1, of the whitest she can lay; it is asked only under a hull.
 #ifndef BOAT_WAKE_LAID_INCLUDED
 #define BOAT_WAKE_LAID_INCLUDED
 

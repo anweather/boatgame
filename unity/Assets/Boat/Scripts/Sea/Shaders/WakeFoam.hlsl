@@ -1,8 +1,11 @@
-// How a wake's foam is seen (-foam-torn or not): what the wake's square keeps of it (Wake.shader) fades evenly, and here that is read as an age, so the band behind the logs is milk and bubbles, then torn patches, then the last strands, then only a smooth lane. Its shape is the square's own; the lace gives it no more than its bubbles, of an arm's length and under, which run together into their mean where a pixel holds many.
+// How a wake's foam is seen (-foam-torn or not): what the wake's square keeps of it (Wake.shader) fades evenly, and here that is read as an age, so
+// the band behind the logs is milk and bubbles, then torn patches, then the last strands, then only a smooth lane. Its shape is the square's own; the
+// lace gives it no more than its bubbles, of an arm's length and under, which run together into their mean where a pixel holds many.
 #ifndef BOAT_WAKE_FOAM_INCLUDED
 #define BOAT_WAKE_FOAM_INCLUDED
 
-static const float WakeWide = 2.3, WakeFine = 0.71, WakeWhiteLasts = 0.31, WakeSlickLasts = 0.17, WakeSlick = 0.3, WakeMilk = 0.16, WakeTears = 0.38, WakeSoft = 0.13, WakeThinWhite = 0.45, WakeHollow = 0.75;
+static const float WakeWide = 2.3, WakeFine = 0.71, WakeWhiteLasts = 0.31, WakeSlickLasts = 0.17, WakeSlick = 0.3, WakeMilk = 0.16, WakeTears = 0.38,
+    WakeSoft = 0.13, WakeThinWhite = 0.45, WakeHollow = 0.75;
 static const half3 WakeStain = half3(0.15, 0.6, 0.5);
 
 float WakeThick(float kept)

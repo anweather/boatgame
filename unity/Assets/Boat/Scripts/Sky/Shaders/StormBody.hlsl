@@ -1,7 +1,9 @@
 // A storm near enough to be marched (-cloud-fluff): the same solid body it is drawn as far off (StormAfar.hlsl), asked how thick it is at a place. So sailing up to one changes how finely it is
 // drawn and never what stands there, and the weather map, a texel of which is a sixth of a tower, no longer gives it square shoulders and a cut front; the map's own tower and
 // heaps leave the place to it
-// (StormKept). Its skin is no wall: it thickens inward over some hundred metres, so that its rim thins out against the sky (BodyRim*). Under it a base that hangs lowest over the rain, torn, with scraps below it, and ahead of it a shelf in layers rolled out the way the storm goes. HeapsDensity.hlsl asks it.
+// (StormKept). Its skin is no wall: it thickens inward over some hundred metres, so that its rim thins out against the sky (BodyRim*). Under it a
+// base that hangs lowest over the rain, torn, with scraps below it, and ahead of it a shelf in layers rolled out the way the storm goes.
+// HeapsDensity.hlsl asks it.
 #ifndef BOAT_STORM_BODY
 #define BOAT_STORM_BODY
 
@@ -12,7 +14,8 @@ static const float ShelfOut = 1.17, ShelfWide = 0.3, ShelfLow = 420.0, ShelfThic
 static const float ScrapsHigh = 420.0, ScrapsWide = 2600.0, ScrapsThick = 0.3, ScrapsFrom = 0.5, UnderBaseThick = 0.12;
 static const float StormyMost = 0.88, StormyLeast = 0.36, StormyLow = 250.0, StormyTill = 1900.0, StormFlashThick = 5.0;
 
-static const float BodyRimWide = 340.0, BodyRimAway = 0.019, BodyRimWidest = 1000.0, BodyRimOut = 0.14, BodyHeart = 30.0, BaseFirm = 3.0, BaseHighest = 1050.0, RainedTill = 1.3, ScrapsTill = 16000.0, BodyLightLeast = 0.15, BodyLightWhole = 500.0, BodyLumpsHighest = 1170.0;
+static const float BodyRimWide = 340.0, BodyRimAway = 0.019, BodyRimWidest = 1000.0, BodyRimOut = 0.14, BodyHeart = 30.0, BaseFirm = 3.0,
+    BaseHighest = 1050.0, RainedTill = 1.3, ScrapsTill = 16000.0, BodyLightLeast = 0.15, BodyLightWhole = 500.0, BodyLumpsHighest = 1170.0;
 static float StormFolds = 1.0;
 static bool InBody = false;
 static const float BodySteepest = 4.0, BodyNowhere = 1.0e6, ShelfGoneBy = 1800.0, FootTill = 1.5, BaseTill = 1.8, TrunksWithin = 1.5, UnderAnvil = 1400.0;

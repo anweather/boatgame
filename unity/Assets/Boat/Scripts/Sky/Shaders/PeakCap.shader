@@ -2,7 +2,8 @@
 // born on the weather slope, whole over the summit and poured down the lee side, where it tears and is gone. It is the stuff of the sky's own heaps
 // (HeapStuff) read at a seventh of their size, a real cloud's thickness (CapDense), lit by the sky's sums at a sample, against a low sun as the clouds
 // near by are, at any distance, and under an overcast the overcast's own grey. It is marched through a box of its own, so no other pixel pays for it, and ends softly
-// at the ground (_PeakCapGround, the peak's heights); nearer land hides it by the depth test (no read of the screen, D20).
+// at the ground (_PeakCapGround, the peak's heights); it hides behind whatever stands before its box's far side, and what
+// stands within the box puts the cloud before it on itself (Air/Shaders/PeakCloud.hlsl; no read of the screen, D20).
 Shader "Boat/Peak Cap"
 {
     SubShader
@@ -25,11 +26,11 @@ Shader "Boat/Peak Cap"
             #pragma multi_compile _ SKY_FLUFF SKY_HEAPS SKY_ALL SKY_MIXED
             #include "SkyCommon.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Random.hlsl"
+            #define PEAK_STUFF _CloudShape
+            #define PEAK_SAMPLER sampler_CloudShape
+            #include "../../Air/Shaders/PeakShape.hlsl"
 
-            float4 _PeakCap, _PeakCapAt, _PeakCapWay, _PeakCapReach;
-
-            static const float CapScale = 7.0, CapNear = 4.0, CapDense = 0.95, CapTailThin = 0.9, CapEnds = 0.02, CapUnder = 0.6, CapHighest = 1.2, CapFound = 0.985;
-            static const float CapTailWide = 1.3, CapPours = 0.55, CapPouredBy = 0.4, CapTorn = 0.34, CapTornLee = 1.0, CapLeast = 0.03, CapWhole = 0.4;
+            static const float CapScale = 7.0, CapNear = 4.0, CapDense = 0.95, CapTailThin = 0.9, CapEnds = 0.02;
             static const float CapFine = 18.0, CapFineFar = 0.0015, CapStride = 3.0, CapSunFirst = 18.0, CapSunGrows = 2.4, CapLightLeast = 0.03, CapMeetsGround = 18.0;
             static const float CapSkyKept = 0.85, CapDeepens = 0.8, CapSeeps = 0.4, CapFootShade = 0.62,  CapPulled = 0.998;
             static const float3 CapGrey = float3(0.84, 0.98, 1.2);
@@ -59,38 +60,6 @@ Shader "Boat/Peak Cap"
                 o.positionCS = TransformWorldToHClip(EarthBent(o.trueWS));
                 o.cast = CapUnderCast();
                 return o;
-            }
-
-            float CapBroad(float2 xz, float size, float slice)
-            {
-                return SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(xz.x / size, slice, xz.y / size), 1.0).r;
-            }
-
-            float3 CapFlowed(float3 q)
-            {
-                return float3(q.x + _PeakCap.w * 977.0, q.y, q.z - _PeakCap.y);
-            }
-
-            float CapEnvelope(float3 q, out float local)
-            {
-                local = 1.0;
-                float wide = _PeakCapWay.z, tall = _PeakCapWay.w, tail = saturate(q.z / _PeakCapAt.w);
-                if (q.z < -wide || q.z > _PeakCapAt.w) return 0.0;
-                float before = min(q.z, 0.0) / wide, poured = q.y + tall * (CapPours * smoothstep(0.0, CapPouredBy, tail) + 0.45 * before * before);
-                if (abs(q.x) > wide * (1.0 + CapTailWide * tail) || poured > tall * CapHighest || poured < -CapUnder * tall) return 0.0;
-                float2 flowed = CapFlowed(q).xz;
-                float bend = (CapBroad(flowed, 2600.0, 0.31) - 0.5);
-                float across = (q.x - bend * wide * tail) / (wide * lerp(1.0, CapTailWide, tail));
-                float round = saturate(1.0 - across * across - before * before);
-                if (round <= 0.0) return 0.0;
-                round = sqrt(round);
-                float lumps = CapBroad(flowed, 520.0, 0.13), torn = CapBroad(flowed + q.y * 0.6, 300.0, 0.57);
-                float top = tall * (0.25 + 0.75 * round) * (0.75 + 0.6 * lumps) * lerp(1.0, 0.45, smoothstep(0.0, 0.6, tail));
-                float h = poured / top;
-                if (h >= 1.0) return 0.0;
-                local = saturate(h);
-                float whole = round * (1.0 - local * local) * smoothstep(-CapUnder * tall, 0.1 * tall, poured);
-                return saturate(whole * lerp(0.8, 1.15, _PeakCap.x) - (torn * 0.6 + lumps * 0.4) * lerp(CapTorn, CapTornLee, smoothstep(0.05, 0.75, tail)) + CapWhole * (1.0 - tail) * whole);
             }
 
             float CapStuff(float tail)
@@ -163,7 +132,7 @@ Shader "Boat/Peak Cap"
                     b = (float3(_PeakCapReach.x, _PeakCapReach.w, _PeakCapAt.w) - o) * inverse;
                 float3 near = min(a, b), far = max(a, b);
                 float start = max(max(near.x, max(near.y, near.z)), 0.0);
-                float end = min(far.x, min(far.y, far.z)), begins = -1.0;
+                float end = min(far.x, min(far.y, far.z)), begins = end;
                 if (end <= start) return 0.0;
                 float fine = max(CapFine + start * CapFineFar, (end - start) / (CapSteps * 1.8)), t = start + fine * InterleavedGradientNoise(i.positionCS.xy, 0), transmit = 1.0, mu = dot(d, sun);
                 float3 light = 0.0, last = 0.0;
@@ -203,11 +172,10 @@ Shader "Boat/Peak Cap"
                         }
                         light += share * last;
                         transmit *= tr;
-                        if (begins < 0.0 && transmit < CapFound) begins = t;
                     }
                     t += fine;
                 }
-                float4 front = TransformWorldToHClip(_WorldSpaceCameraPos + (EarthBent(_WorldSpaceCameraPos + d * (begins > 0.0 ? begins : end)) - _WorldSpaceCameraPos) * CapPulled);
+                float4 front = TransformWorldToHClip(_WorldSpaceCameraPos + (EarthBent(_WorldSpaceCameraPos + d * begins) - _WorldSpaceCameraPos) * CapPulled);
                 depth = front.z / front.w;
                 float shown = saturate((1.0 - transmit) / (1.0 - CapEnds)), dist = length(i.trueWS - _WorldSpaceCameraPos);
                 float kept = (0.4 + 0.6 * AirSeen(dist)) * (_PeakCap.z > 0.0 ? smoothstep(_PeakCap.z * 0.5, _PeakCap.z * 2.0, distance(_PeakCapAt.xyz, _WorldSpaceCameraPos)) : 1.0);

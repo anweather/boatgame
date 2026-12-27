@@ -31,6 +31,8 @@ public class CityAfarTests
         return m;
     }
 
+    static readonly string[] Open = { "rib hall", "spine slip" };
+
     [Test]
     public void EveryKindKeepsItsPriceAndItsRoom()
     {
@@ -43,7 +45,7 @@ public class CityAfarTests
             city.Plain(i, plain, Vector3.zero, Quaternion.identity, false);
             Assert.That(plain.Triangles, Is.LessThanOrEqualTo(Parts(recipes[i]).Triangles), name);
             var far = Laid(city, i);
-            Assert.That(far.Triangles, Is.InRange(5, AfarFitted.Most), name);
+            Assert.That(far.Triangles, Open.Contains(name) ? Is.InRange(AfarFitted.Most + 1, AfarFitted.OpenMost) : Is.InRange(5, AfarFitted.Most), name);
             var whole = CityAfar.Whole(recipes[i]);
             foreach (var p in far.skins[0].vertices)
                 for (int c = 0; c < 3; c++) Assert.That(p[c], Is.InRange(whole.lo[c] - 0.6f, whole.hi[c] + 0.6f), name);

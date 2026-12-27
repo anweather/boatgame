@@ -1,4 +1,8 @@
-// The surf's foam off a beach, past the wash's own lace (SeaShallows.hlsl), which is drawn only where one can wade, as the wake's is seen (WakeFoam.hlsl): how thick the surf lays it (0 to 1, thinning behind each breaker) is read as an age. Thick it is whole white with a torn rim (SurfFoamTear moves a breaker's front and back a metre or two here and there); thinner it parts into strands drawn along the shore and patches between them, of many sizes and with no cell of their own; at the last it is a soft film. It lies in the water, and is carried up and back a metre or two with the run of each wave. What is smaller than a pixel goes to its mean, so it is soft far off and does not flicker.
+// The surf's foam off a beach, past the wash's own lace (SeaShallows.hlsl), which is drawn only where one can wade, as the wake's is seen
+// (WakeFoam.hlsl): how thick the surf lays it (0 to 1, thinning behind each breaker) is read as an age. Thick it is whole white with a torn rim
+// (SurfFoamTear moves a breaker's front and back a metre or two here and there); thinner it parts into strands drawn along the shore and patches
+// between them, of many sizes and with no cell of their own; at the last it is a soft film. It lies in the water, and is carried up and back a metre
+// or two with the run of each wave. What is smaller than a pixel goes to its mean, so it is soft far off and does not flicker.
 #ifndef BOAT_SURF_FOAM_INCLUDED
 #define BOAT_SURF_FOAM_INCLUDED
 

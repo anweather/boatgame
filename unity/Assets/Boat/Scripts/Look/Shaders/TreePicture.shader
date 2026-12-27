@@ -1,4 +1,8 @@
-// A whole tree far off as one card (#1766, Land/TreePictures.cs): the near tree drawn once from twelve sides at four heights of the eye into three sheets (its colour with its cover; its normal and how deep it lies; how open it is to the sky), and the card shown out of the nearest, the next taking over within a tenth of the way between them. The card hangs on the stem, and its dots are moved by the crown's broad depth alone (each leaf's own tore the crown), so the tree turns as one walks round it, and is lit as its leaves are near by (CutLight.hlsl), by the hour's own sun, sky, shade and haze. The colours are kept times their cover, so nothing of the empty sheet bleeds into an edge.
+// A whole tree far off as one card (#1766, Land/TreePictures.cs): the near tree drawn once from twelve sides at four heights of the eye into three
+// sheets (its colour with its cover; its normal and how deep it lies; how open it is to the sky), and the card shown out of the nearest, the next
+// taking over within a tenth of the way between them. The card hangs on the stem, and its dots are moved by the crown's broad depth alone (each
+// leaf's own tore the crown), so the tree turns as one walks round it, and is lit as its leaves are near by (CutLight.hlsl), by the hour's own sun,
+// sky, shade and haze. The colours are kept times their cover, so nothing of the empty sheet bleeds into an edge.
 Shader "Boat/Tree Picture"
 {
     Properties
@@ -21,6 +25,7 @@ Shader "Boat/Tree Picture"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
         #include "../../Air/Shaders/GreatShadow.hlsl"
+        #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
         #include "StandIn.hlsl"
 
