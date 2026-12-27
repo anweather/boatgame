@@ -5,6 +5,8 @@ public static class CityDoorLamp
 {
     const float High = 0.92f, Range = 4.5f, Bright = 1.4f;
 
+    public static LampFit Fit(string theme) => GroundLamps.FittedTo(High, Range, Bright, GroundLamps.Seen(CityGround.PavedColour(theme)));
+
     public static GameObject Like(CityScene city, Transform root)
     {
         var piece = KitBuildings.DoorLamp(city.Plan?.theme?.kit);

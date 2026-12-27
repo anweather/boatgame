@@ -885,8 +885,8 @@ Shader "Boat/Sea"
                         input.surf.z)), deepest = max(length(stillDx), length(stillDy)),
                         specks = smoothstep(TornSpecksFrom, TornSpecksWhole, deepest * lerp(1.0, 1.0 / TornSpecksLow, low));
                     afar = StormRaised(afar, storm.caps);
-                    float caps = afar * _FoamTorn.y * blows.more * FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)) *
-                        max(saturate(OnFarCrests(farCrest)), TornOffCrests) * (1.0 - glass) * (hidden ? 0.0 : 1.0);
+                    float caps = afar * _FoamTorn.y * blows.more * FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y))
+                        * max(saturate(OnFarCrests(farCrest)), TornOffCrests) * (1.0 - glass) * (hidden ? 0.0 : 1.0);
                     [branch] if (caps > 0.0 && specks < 1.0) laidThere = max(laidThere, TornCaps(still, stillDx, stillDy, caps) * (1.0 - specks));
                     foam *= 1.0 - _FoamTorn.x;
                     float onlyMany = smoothstep(TornAfarFrom, TornAfarGone, deepest);

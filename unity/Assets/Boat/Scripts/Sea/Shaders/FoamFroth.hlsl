@@ -1,8 +1,7 @@
-// The froth of a whitecap (FoamTorn.hlsl draws with it what the square of foam and the far caps lay): no cells and no net, but noise of many sizes,
-// from a car's length to bubbles of a few centimetres, that a thickness is held against. Thick, it closes to white with a torn rim; thinner it is
-// patches of fine bubbles; old, it is strands along the wind. What is smaller than a pixel goes to its mean, so it is soft far off and does not
-// flicker. FrothMoved carries the square's half-metre texels a little to and fro and down the wind, in tongues, so a crest spills over its front and
-// no texel's side is seen.
+// The froth of a whitecap (FoamTorn.hlsl draws with it what the square of foam and the far caps lay): no cells and no net, but noise of many sizes, from a car's length to bubbles of a few
+// centimetres, that a thickness is held against. Thick, it closes to white with a torn rim; thinner it is patches of fine bubbles; old, it is strands along the wind. What is smaller than
+// a pixel goes to its mean, so it is soft far off and does not flicker. FrothMoved carries the square's half-metre texels a little to and fro and down the wind, in tongues, so a crest
+// spills over its front and no texel's side is seen.
 #ifndef BOAT_FOAM_FROTH_INCLUDED
 #define BOAT_FOAM_FROTH_INCLUDED
 
@@ -49,8 +48,8 @@ float2 FrothMoved(float2 still, float pixel)
 Froth FrothRead(float2 still, float pixel, bool stringy)
 {
     float2 turned = float2(still.x * 0.8 - still.y * 0.6, still.x * 0.6 + still.y * 0.8), way = FrothWay();
-    float broad = FrothNoise(still, 3.7, pixel, 3.0), torn = FrothNoise(turned, 1.3, pixel, 41.0), crumbs = FrothNoise(float2(still.x * 0.28 +
-        still.y * 0.96, still.y * 0.28 - still.x * 0.96), 0.43, pixel, 77.0), specks = FrothNoise(turned, 0.13, pixel, 131.0);
+    float broad = FrothNoise(still, 3.7, pixel, 3.0), torn = FrothNoise(turned, 1.3, pixel, 41.0);
+    float crumbs = FrothNoise(float2(still.x * 0.28 + still.y * 0.96, still.y * 0.28 - still.x * 0.96), 0.43, pixel, 77.0), specks = FrothNoise(turned, 0.13, pixel, 131.0);
     [branch] if (pixel < FrothBubbles) specks = lerp(specks, FrothNoise(still, FrothBubbles, pixel, 7.0), 0.45);
     Froth o;
     o.patches = 0.5 + FrothGain * (0.2 * broad + 0.26 * torn + 0.29 * crumbs + 0.25 * specks - 0.5);

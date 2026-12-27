@@ -1,5 +1,5 @@
-// How a leaf cut from a sheet is lit (#1709), for Boat/Cut Leaf and for the picture of a whole tree that stands in for it far off (Boat/Tree Picture,
-// #1766): the one sum both use, so a tree keeps its light as it changes.
+// How a leaf cut from a sheet is lit (#1709), for Boat/Cut Leaf and for the picture of a whole tree that stands in for it far off (Boat/Tree Picture, #1766): the one sum both use, so a
+// tree keeps its light as it changes.
 #ifndef BOAT_CUT_LIGHT
 #define BOAT_CUT_LIGHT
 

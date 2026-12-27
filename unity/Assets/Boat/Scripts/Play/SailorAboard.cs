@@ -133,7 +133,7 @@ public partial class Sailor
                 h.transform.position = carry;
                 at[i] = OwnReach(i, eyes, body, carry + Vector3.up * Grips.CarryOver);
             }
-            else if (h != null) h.Aim = at[i] = h.HandAt(ShoulderOf(eyes, body, i), ArmReach(i), false, true);
+            else if (h != null) h.Aim = at[i] = HandOn(i, h, ShoulderOf(eyes, body, i));
             else if (HeldOn(i, eyes, body) is Vector3 on)
             {
                 at[i] = on;

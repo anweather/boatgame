@@ -158,4 +158,21 @@ public class FlightTests
         Assert.AreEqual(900f, Flight.LandAhead(hill, new Vector2(1501f, 0f), Vector2.right, 900f, 80f, 0.3f), "climbing over it");
         Assert.Less(Flight.LandAhead(hill, new Vector2(0f, 0f), Vector2.right, 900f, 80f, -0.3f), 260f, "diving at the ground");
     }
+
+    [Test]
+    public void LetGoOverLandNotYetRaisedOneIsHeldUntilItStands()
+    {
+        var alighting = new Alighting();
+        Assert.IsFalse(alighting.Comes(false, 0.1f), "nobody asked");
+        alighting.Ask();
+        Assert.IsFalse(alighting.Comes(true, 0.5f), "let go now one falls through the island into the sea under it");
+        Assert.IsFalse(alighting.Comes(true, 0.5f));
+        Assert.AreEqual(1f, alighting.Waited, 1e-5f);
+        Assert.IsTrue(alighting.Comes(false, 0.5f));
+        alighting.Over();
+        Assert.IsFalse(alighting.Asked);
+        Assert.AreEqual(0f, alighting.Waited);
+        alighting.Ask();
+        Assert.IsTrue(alighting.Comes(false, 0.1f), "over land that stands, or the sea, one drops at once");
+    }
 }

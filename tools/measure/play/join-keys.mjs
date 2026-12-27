@@ -58,7 +58,7 @@ try {
   await editor.openScene();
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Sailor.Mine != null && Islands.Instance != null && Islands.Instance.Ready' });
   await editor.command('console clear');
-  await ev('var k = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>("JoinKeys"); k.MakeCurrent(); if (NetVoice.Instance == null) menu.gameObject.AddComponent<NetVoice>(); sky.driveSea = true; return 1;');
+  await ev(`${editor.madeGone('JoinKeys')} var k = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>("JoinKeys"); k.MakeCurrent(); if (NetVoice.Instance == null) menu.gameObject.AddComponent<NetVoice>(); sky.driveSea = true; return 1;`);
   await editor.frames(3);
   check(editor.yes(await ev('return UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.name.StartsWith("JoinKeys") && helm != null && helm.Boat != null && NetVoice.Instance != null;')), 'a keyboard made by the Input System is the current one, the helm has its boat, the voice is there');
 
@@ -100,10 +100,10 @@ try {
   const { ours } = await editor.gameErrors();
   check(ours.length === 0, `errors in the console: ${ours.length}${ours.length ? ` (${String(ours[0]).slice(0, 160)})` : ''}`);
 } catch (e) {
-  editor.fail(e);
+  editor.failed(e);
   ok = false;
 } finally {
-  await editor.evaluate(`${pre} var k = Keys(); if (k != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(k); return 1;`).catch(() => { });
+  await editor.evaluate(`${editor.madeGone('JoinKeys')} return 1;`).catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });
 }

@@ -11,8 +11,36 @@ public static class HomeAfar
     const float Finial = 1.08f, BoatFinial = 1.55f, Collar = 0.3f, StoneLow = 0.33f;
     static readonly float[] Courses = { 0f, 0.2f, 0.46f, 0.76f, 1f };
 
-    public static KitMesh.Skin Seen(SettlementBuilding b, HomeVillagePlan plan, KitRecipe recipe, AfarSheet sheet) =>
-        KitAfar.Pictured(new AfarWhole(KitMesh.Of(recipe)), Of(b, plan, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z)))), sheet);
+    public static (CityAfar village, Action painted) Together(IReadOnlyList<(SettlementBuilding house, KitRecipe recipe)> houses, HomeVillagePlan plan)
+    {
+        var shapes = new AfarShape[houses.Count];
+        long print = houses.Count;
+        for (int i = 0; i < shapes.Length; i++)
+        {
+            var b = houses[i].house;
+            shapes[i] = Of(b, plan, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))));
+            print = KitPrint.With(print, KitPrint.Of(houses[i].recipe));
+            foreach (var face in shapes[i].faces)
+                foreach (var p in face.at) print = KitPrint.With(print, p);
+        }
+        var village = new CityAfar(print, shapes.Length);
+        return (village, () => Painted(village, houses, shapes));
+    }
+
+    static void Painted(CityAfar village, IReadOnlyList<(SettlementBuilding house, KitRecipe recipe)> houses, AfarShape[] shapes)
+    {
+        var skins = new KitMesh.Skin[shapes.Length];
+        var sheets = new AfarSheet[shapes.Length];
+        LowWork.For(0, shapes.Length, i => skins[i] = KitAfar.Pictured(new AfarWhole(KitMesh.Of(houses[i].recipe)), shapes[i], sheets[i] = new AfarSheet()));
+        village.made.Clear();
+        for (int i = 0; i < skins.Length; i++)
+        {
+            village.madeOf[i] = i;
+            village.made.Add(new CityAfar.Made { skin = skins[i] });
+            village.sheet.Take(sheets[i]);
+        }
+        village.sheet.Pack();
+    }
 
     public static AfarShape Of(SettlementBuilding b, HomeVillagePlan plan, Func<Vector2, float> below)
     {

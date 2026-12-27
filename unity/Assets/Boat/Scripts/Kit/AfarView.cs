@@ -142,6 +142,7 @@ public sealed class AfarView
             for (int y = from; y <= to; y++)
             {
                 var (left, right) = Crossed(p, q, y + 0.5f, Crossed(q, r, y + 0.5f, Crossed(r, p, y + 0.5f, (float.MaxValue, float.MinValue))));
+                if (left > right) continue;
                 int row = first + y * wide;
                 Marked(row + Mathf.Max(0, Mathf.CeilToInt(left - 0.5f)), row + Mathf.Min(wide - 1, Mathf.FloorToInt(right - 0.5f)), marks, mark, into);
             }

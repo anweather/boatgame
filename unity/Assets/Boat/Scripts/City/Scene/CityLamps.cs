@@ -29,7 +29,7 @@ public class CityLamps : MonoBehaviour
     public bool Lit { get; private set; }
     public CityNight Night { get; private set; } = CityNights.Unlit;
 
-    public void LayPosts(Transform root, IEnumerable<CityFurniture.Placed> placed, System.Func<Vector2, float> ground, Shader windows, Shader farLights)
+    public void LayPosts(Transform root, IEnumerable<CityFurniture.Placed> placed, System.Func<Vector2, float> ground, Shader windows, Shader farLights, float paving)
     {
         if (windows == null) return;
         postsRoot = new GameObject("Lamp posts lit").transform;
@@ -39,6 +39,7 @@ public class CityLamps : MonoBehaviour
         var colours = new List<Color>();
         var corners = new List<Vector2>();
         var tris = new List<int>();
+        float headHigh = PostHigh;
         foreach (var p in placed)
         {
             bool post = p.kind == LampPost;
@@ -48,6 +49,7 @@ public class CityLamps : MonoBehaviour
             {
                 var head = new Vector3(p.at.x, y, p.at.y) + (p.flame ?? Vector3.up * PostHigh);
                 posts.Add(head);
+                headHigh = head.y - y;
                 mesh.Add(new KitSolid(SolidShape.Round, CityLooks.Window, -1, head, new Vector3(PostFlame, PostFlameHigh, PostFlame), Quaternion.identity, 0, 0f, BoneForm.Plain), Vector3.zero, Quaternion.identity);
             }
             int first = at.Count;
@@ -84,6 +86,7 @@ public class CityLamps : MonoBehaviour
             pointMaterial.SetFloat(NearToId, GoneBy);
             pointsDrawn = Drawn("Points", points, pointMaterial);
         }
+        var fit = GroundLamps.FittedTo(headHigh, PostRange, PostLightBright, paving);
         for (int i = 0; i < PostLights; i++)
         {
             var go = new GameObject("Lamp post's light");
@@ -95,7 +98,7 @@ public class CityLamps : MonoBehaviour
             light.intensity = PostLightBright;
             light.shadows = LightShadows.None;
             light.enabled = false;
-            GroundLampsLit.Hang(light);
+            GroundLampsLit.Hang(light, fit);
             postLights[i] = light;
         }
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY lamp posts: {0} lit at night ({1} flame triangles, {2} far points with the inns' lamps and fires), {3} real lights at most", posts.Count, skin.Triangles, at.Count / 4, PostLights));
@@ -167,10 +170,11 @@ public class CityLamps : MonoBehaviour
         PostLightsOn = on;
     }
 
-    public void Lay(Transform root, IEnumerable<CityFurniture.Placed> placed, System.Func<Vector2, float> ground, Material glow, CityNight night)
+    public void Lay(Transform root, IEnumerable<CityFurniture.Placed> placed, System.Func<Vector2, float> ground, Material glow, CityNight night, float paving)
     {
         Night = night ?? CityNights.Unlit;
         var lit = new List<Vector2>();
+        var fits = new Dictionary<(float high, float range, float bright), LampFit>();
         foreach (var p in placed)
             if (p.kind == "inn fire" || p.kind == "inn lamp") lit.Add(p.at);
         foreach (var p in placed)
@@ -195,8 +199,11 @@ public class CityLamps : MonoBehaviour
             r.sharedMaterial = glow;
             r.shadowCastingMode = ShadowCastingMode.Off;
             flame.SetActive(false);
-            GroundLampsLit.Hang(light);
-            lamps.Add((light, flame, fire ? FireBright : table ? TableBright : LampBright));
+            float bright = fire ? FireBright : table ? TableBright : LampBright;
+            float high = Mathf.Round((go.transform.localPosition.y - ground(p.at)) * 100f) * 0.01f;
+            if (!fits.TryGetValue((high, light.range, bright), out var fit)) fits[(high, light.range, bright)] = fit = GroundLamps.FittedTo(high, light.range, bright, paving);
+            GroundLampsLit.Hang(light, fit);
+            lamps.Add((light, flame, bright));
         }
         Debug.Log("CITY inn lights: " + lamps.Count);
     }

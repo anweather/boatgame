@@ -72,6 +72,14 @@ public static class Grips
         return a + dir * s;
     }
 
+    public static Vector3 HandOf(Kind kind, Vector3 a, Vector3 b, Vector3 shoulder, float worked, float reach, float gives)
+    {
+        var at = Nearest(a, b, shoulder);
+        if (kind != Kind.Line || (at - shoulder).magnitude <= reach) return Hand(kind, a, b, shoulder, worked, reach);
+        float most = reach + gives;
+        return (at - shoulder).magnitude <= most ? at : Hand(kind, a, b, shoulder, worked, most, true);
+    }
+
     public static Vector3 Step(Vector3 shoulder, Vector3 hand, float reach = Reach)
     {
         var d = hand - shoulder;

@@ -55,7 +55,7 @@ test('the thirty-second run: two players, the rudder hard over, the blade drawn 
     'host sees 2 players, client sees 2',
     "the host's rudder with the joiner at the tiller: 35 degrees (35 is hard over)",
     "the raft's blade as drawn (+ trailing edge to starboard): the host's 35.0 deg at rudder 35, the joiner's copy 35.0 deg at rudder 35 (B36)",
-    "the two copies at 21 moments, 42 boat and 41 player comparisons (the boats, and 31 of the players moving steadily, held within 0.25 s of the host's way): boats at most 0.11 m (Motor canoe at 22.8 s), headings 1.0 degrees (Motor canoe at 24.8 s), rudders 0 degrees, players 0.09 m (player 0 at 9.6 s), the hour 0.000 h; agree (limits 2 m, 10 and 10 degrees, 0.05 h); 1 report(s) of the joiner's within 1 s after its own game stopped over 1.5 s, left out",
+    "the two copies at 21 moments, 42 boat and 41 player comparisons (the boats, and 31 of the players moving steadily, held within 0.25 s of the host's way): boats at most 0.11 m (Motor canoe at 22.8 s), headings 1.0 degrees (Motor canoe at 24.8 s), rudders 0 degrees, players 0.09 m (player 0 at 9.6 s), the hour 0.000 h; agree (limits 2 m, 10 and 10 degrees, 0.05 h); 1 report(s) of the joiner's within 1 s after its own game stopped over 1.5 s, left out; 0 from before the joiner's clock was set to the host's left out",
   ]);
   assert.equal(reports.compare(host, client).ok, true);
 });
@@ -397,6 +397,33 @@ test('the own-raft check holds both rafts on the two machines against each other
   ]);
 });
 
+test("a joiner's first report, from before its clock is set to the host's, is not held against the host; the same gap later in the run still is", () => {
+  const row = (who, own, clock, x) => `t=${own.toFixed(1)} ${who} listening=True clients=2 clock=${clock.toFixed(2)} world=${clock.toFixed(2)} hour=1 times=1.0 | Log raft at (${x.toFixed(2)},0.00,2.00) water=0.00 heading=10 rudder=0 roll=0.0 blade=0.0 pennant=0.0/0.0 | wind toward 150.00 at 3.000 breeze none | player 0 at (1.00,1.00,0.00) on Log raft | player 1 at (1.00,1.00,0.00) on Log raft`;
+  const at = (clock) => 1.5 * clock;
+  const host = Array.from({ length: 30 }, (_, k) => row('host', 100 + k, k + 0.1, at(k + 0.1))).join('\n');
+  const joiner = (from) => [[132.9, from, at(from) + 14], ...Array.from({ length: 12 }, (_, k) => [133.9 + k, from + 5.56 + k, at(from + 5.56 + k)])].map((r) => row('client', ...r)).join('\n');
+  const first = reports.agree(host, joiner(0.74));
+  assert.ok(first.ok, first.lines[0]);
+  assert.match(first.lines[0], /1 from before the joiner's clock was set to the host's left out/);
+  assert.equal(reports.agree(host, joiner(8.74)).ok, false);
+  const again = `${joiner(0.74)}\n${[[145.9, 18.3, at(18.3) + 14], [146.9, 23.9, at(23.9)], [147.9, 24.9, at(24.9)]].map((r) => row('client', ...r)).join('\n')}`;
+  const second = reports.agree(host, again);
+  assert.equal(second.ok, false, 'a second leap in the same run');
+  assert.match(second.lines[0], /; 1 from before the joiner's clock/);
+  assert.match(reports.agree(host, joiner(0.74).split('\n').slice(1).join('\n')).lines[0], /; 0 from before the joiner's clock/);
+});
+
+test("the three-player run of 2026-12-26 whose first joiner was set to the host's clock at 0.74 s holds, and fails with the same reports a while later", () => {
+  const [host, client] = ['host', 'client'].map((who) => readFileSync(new URL(`fixtures/joined-not-in-time.${who}.txt`, import.meta.url), 'utf8'));
+  const r = reports.agree(host, client);
+  assert.ok(r.ok, r.lines[0]);
+  assert.match(r.lines[0], /; [12] from before the joiner's clock/);
+  const later = (text) => text.replace(/clock=([\d.]+)/g, (_, c) => `clock=${(Number(c) + 5).toFixed(2)}`);
+  const late = reports.agree(later(host), later(client));
+  assert.equal(late.ok, false);
+  assert.ok(late.worst.boat.v > 14, late.lines[0]);
+});
+
 test('dock: a raft turning back and forth in a frame is a flicker, a still one is not (B246)', () => {
   const line = (clock, who, path, most, turns) => `NET DOCK clock=${clock} ${who} on=Log_raft | raft1 at=(1.00,0.10,2.00) stowed=1 post=-1 resting=0 kinematic=1 remote=1 crew=0 owner=none path=0.000 net=0.000 most=0.000 turns=0 | raft2 at=(10.00,0.10,20.00) stowed=0 post=3 resting=0 kinematic=1 remote=1 crew=0 owner=none path=${path} net=0.010 most=${most} turns=${turns}`;
   const shaking = { host: [line('10.0', 'host', '0.010', '0.001', '0'), line('10.5', 'host', '0.010', '0.001', '0')].join('\n'), client: [line('10.0', 'joiner1', '4.000', '0.400', '20'), line('10.5', 'joiner1', '4.000', '0.400', '20')].join('\n') };
@@ -404,6 +431,21 @@ test('dock: a raft turning back and forth in a frame is a flicker, a still one i
   assert.match(out, /joiner1 \(client\): own raft 2 out 2 half-seconds, 2 of them tied at the dock; flickering .* in 2 from clock 10/);
   assert.match(out, /host \(host\): own raft 2 out 2 half-seconds, 2 of them tied at the dock; flickering .* in 0;/);
   assert.equal(reports.dockRows(shaking.client)[0].rafts.length, 2);
+});
+
+test('dock: a run whose story was not played whole fails and says what was missed', () => {
+  const heard = (who, rung = 2, flat = 1) => `NET DOCK ${who} heard the bell rung ${rung} times and flat ${flat}`;
+  const whole = {
+    host: ["NET DOCK the host tows Own raft 1 30 m off the dock's head and sails it on a beam reach, owner player 1, 1 aboard", heard('host0')].join('\n'),
+    client: ['NET DOCK joiner1 strikes the bell', 'NET DOCK joiner1 strikes the bell again, the berth empty', 'NET DOCK joiner1 boards Own raft 2 at the berth and casts it off', heard('joiner1')].join('\n'),
+    client2: ['NET DOCK joiner2 strikes the bell while the berth is taken', 'NET DOCK joiner2 boards Own raft 1 at the berth and casts it off', heard('joiner2')].join('\n'),
+  };
+  assert.equal(reports.failing(reports.dockStory(whole)), false);
+  const untowed = reports.dockStory({ ...whole, host: ['NET DOCK the host: no raft taken from the berth to tow', heard('host0', 1, 2)].join('\n') });
+  assert.ok(reports.failing(untowed));
+  assert.match(untowed, /not done: the host tows it off; the bell not heard rung twice and flat once on host$/);
+  assert.match(reports.dockStory({ ...whole, client: heard('joiner1') }), /not done: the first joiner strikes the bell, the first strikes again, the first takes the second raft/);
+  assert.match(reports.dock({ host: `NET DOCK clock=10.0 host0 on=Log_raft | raft1 at=(1.00,0.10,2.00) stowed=1 post=-1 resting=0 kinematic=1 remote=1 crew=0 owner=none path=0.000 net=0.000 most=0.000 turns=0` }).join('\n'), /dock: FAIL, the story was not played whole/);
 });
 
 test('pennant: the joiner pennant against the host one, by the shared clock, in a breeze and a calm (B91)', () => {
@@ -456,6 +498,18 @@ test('pennant: the moments held to what lies between two rows are counted, and m
   assert.match(once.lines[0], /; 1 where the host's own pennant turned over 10 degrees between two of its rows held to what lies between them/);
   assert.equal(often.ok, false);
   assert.match(often.lines[0], /; 7 where .*\(FAIL, more than one in 10\)/);
+});
+
+test('pennant: a raft that turns under a steady wind is no swing of her pennant, which is held to the moment over the world, and one that is wrong there still fails', () => {
+  const row = (who, clock, heading, way) => `t=1.0 ${who} listening=True clients=2 clock=${clock} world=1 hour=1 times=1.0 | Log raft at (1.00,0.00,2.00) water=0.00 heading=${heading} rudder=0 roll=0.0 blade=0.0 pennant=${(way - heading).toFixed(1)}/0.0 | wind toward 150.00 at 3.000 breeze none`;
+  const clocks = Array.from({ length: 30 }, (_, k) => 10 + k), turning = (c) => 100 + 15 * ((c - 10) % 5);
+  const host = clocks.map((c) => row('host', c.toFixed(2), turning(c), 150)).join('\n');
+  const joiner = (way) => clocks.map((c) => row('client', (c + 0.4).toFixed(2), turning(c) + 6, way)).join('\n');
+  const r = reports.pennant(host, joiner(151));
+  assert.ok(r.ok, r.lines[0]);
+  assert.equal(r.swung, 0);
+  assert.ok(r.n > 20 && r.worst < 1.1, r.lines[0]);
+  assert.equal(reports.pennant(host, joiner(165)).ok, false, 'a pennant 15 degrees off over the world, on a raft that turns 15 degrees a second');
 });
 
 test('pennant: moments with the two players far apart are left out, each feeling the wind at its own place (T160)', () => {
@@ -829,6 +883,7 @@ test("the hands run fails a friend's hands off their grip, a hold never worked, 
   const fails = (logs) => reports.hands(logs, reports.handsRun).some(reports.failing);
   assert.deepEqual(reports.handsRun.holds, shown);
   assert.equal(fails(make()), false, reports.hands(make(), reports.handsRun).join(' | '));
+  assert.ok(reports.hands(make(), reports.handsRun, 'everything new').every((l) => l.startsWith('hands, everything new: ')), 'each line says which game it is of');
   assert.equal(fails(make((who, held) => (who === 'host' && held === 'oar+oar' ? 1.0 : 0.03))), true, "the host sees the friend's hands a metre off the oars");
   assert.equal(fails(make((who, held) => (who === 'joiner' && held === 'tiller' ? 0.2 : 0.03))), true, "the joiner's own hands off the tiller");
   assert.equal(fails(make(undefined, 'horn')), true, 'the horn never worked');
@@ -938,7 +993,7 @@ test('the pull, city, sail-in, land, stand-ins and games runs each give a verdic
   assert.ok(fails(reports.gamesPlayed(games(steps, 0, 0))), 'the bell never tolled for the race (B523: a race strike tolls, it does not ring for a raft)');
 });
 
-test("the host's view of a friend's hands has 2 s to catch up after taking hold, the friend's own 1 s (#1420, the curator's ruling)", () => {
+test("the host's view of a friend's hands has 2 s to catch up after taking hold; the friend's own hands are judged from when they reach the grip, 2 s after at the latest, and how long that took is said (#1420, the curator's rulings)", () => {
   const row = (clock, who, gap) => `NET HANDS clock=${clock.toFixed(1)} ${who} has the joiner holding sheet: its hands ${gap.toFixed(2)} and - m from their grips, going 0.10 and 0.00 m a second`;
   const logs = (who, late) => {
     const rows = [row(50, who, 0.6), row(50.5, who, 0.3), row(51.5, who, late), row(52, who, 0.03), row(53, who, 0.02)];
@@ -948,7 +1003,13 @@ test("the host's view of a friend's hands has 2 s to catch up after taking hold,
   };
   const fails = (l) => reports.hands(l, { most: reports.handsRun.most }).some(reports.failing);
   assert.equal(fails(logs('host', 0.09)), false, "the friend's body still stepping in 1.5 s after the host saw the hold");
-  assert.equal(fails(logs('joiner', 0.09)), true, "one's own hands 1.5 s after taking hold");
+  assert.equal(fails(logs('joiner', 0.12)), false, 'the friend still walking to the grip 1.5 s after taking hold');
+  const own = (...gaps) => ({ host: row(50, 'host', 0.02), client: gaps.map((g, i) => row(50 + i * 0.5, 'joiner', g)).join('\n') });
+  assert.equal(fails(own(1.61, 0.79, 0.12, 0.01, 0.01, 0.01)), false, 'a walk of 1.6 m');
+  assert.match(reports.hands(own(1.61, 0.79, 0.12, 0.01, 0.01, 0.01), reports.handsRun).join(' | '), /own body: at most 0\.01 m from the grip over 3 moments .*on the grip 1\.5 s after/);
+  assert.equal(fails(own(0.6, 0.02, 0.09, 0.02, 0.02)), true, 'off the grip again once it was reached');
+  assert.equal(fails(own(1.6, 1.2, 0.8, 0.4, 0.09, 0.02)), true, 'not there 2 s after taking hold');
+  assert.match(reports.hands(own(1.6, 1.2, 0.8, 0.4, 0.3), reports.handsRun).join(' | '), /the grip never reached/);
   assert.equal(fails({ host: [row(50, 'host', 0.6), row(52, 'host', 0.09)].join('\n'), client: row(50, 'joiner', 0.02) }), true, 'the host still sees them off 2 s after');
 });
 

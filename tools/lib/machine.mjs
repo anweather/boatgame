@@ -145,6 +145,11 @@ const gameArgs = () => (process.env.BOAT_GAME_ARGS ?? '').split(/\s+/).filter(Bo
 
 export const saysWhichGame = (args) => args.includes(oldGame) || args.includes(normalGame);
 
+export const gamePlayed = (args, more = gameArgs()) => {
+  const all = [...args, ...more], rest = all.filter((a) => a !== normalGame && a !== oldGame);
+  return [all.includes(normalGame) ? 'everything new' : 'the game of before', ...rest.length ? ['with', ...rest] : []].join(' ');
+};
+
 export const playing = (which, args, more = gameArgs()) => (saysWhichGame([...args, ...more]) ? args : [which, ...args]);
 
 export function startGame(args, { game = here.game, saves } = {}) {

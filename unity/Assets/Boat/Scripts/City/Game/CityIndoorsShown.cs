@@ -54,6 +54,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
     CityRoomsLit lit;
     readonly Dictionary<Collider, int> leafOf = new();
     GameObject lampLike;
+    LampFit lampFit;
     Transform root;
     CityScene city;
     float nextStep;
@@ -110,6 +111,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         rooms = new CityRoomsFurnished(Indoors, root, Building, OpenAt);
         lit = new CityRoomsLit(Indoors, rooms, transform, city.glow, OpenAt, Burning);
         lampLike = CityDoorLamp.Like(city, root);
+        if (lampLike != null) lampFit = CityDoorLamp.Fit(city.Plan.theme.id);
         int n = 0, leafAt = 0;
         foreach (var d in Indoors.doorways)
         {
@@ -195,7 +197,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
             s.lamp.name = "Lamp by the door";
             s.lamp.transform.localPosition = new Vector3(Mx(d.middle + half + LampBeside), d.leaves.Count > 0 ? d.leaves[0].hinge.y : 0f, d.face - LampOut);
             s.light = s.lamp.GetComponentInChildren<Light>();
-            GroundLampsLit.Hang(s.light);
+            GroundLampsLit.Hang(s.light, lampFit);
             s.lamp.SetActive(false);
         }
         s.building.gameObject.SetActive(false);

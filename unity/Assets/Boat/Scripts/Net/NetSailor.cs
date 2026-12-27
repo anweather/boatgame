@@ -577,7 +577,7 @@ public class NetSailor : NetworkBehaviour, IMate
                 int index = (hands.Value >> (i * 8) & 0xFF) - 1;
                 var h = on != null && index >= 0 && index < on.Handles.Count ? on.Handles[index] : null;
                 if (h != null) robot.GraspsHandle(i, h, Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.right);
-                if (h != null && !h.carried) return h.HandAt(robot.Shoulder(i, eyes, Quaternion.Euler(0f, bodyYaw, 0f)), robot.ArmLength(i) * 0.95f);
+                if (h != null && !h.carried) return robot.HandOn(i, h, robot.Shoulder(i, eyes, Quaternion.Euler(0f, bodyYaw, 0f)), false);
                 if (h != null && h.HeldBy == null)
                 {
                     var bodyTurn = Quaternion.Euler(0f, bodyYaw, 0f);

@@ -35,7 +35,10 @@ internal static class NaturesOfStrangeIslands
             .Tone("puffball", 0.85f, 0.79f, 0.67f)
             .Tone("glow moss", 0.56f, 0.86f, 0.61f)
             .Good("dye", 0.47f, 0.25f, 0.53f)
-            .Good("lantern cap", 0.93f, 0.71f, 0.37f);
+            .Good("lantern cap", 0.93f, 0.71f, 0.37f)
+            .Made("giant cap skin", 0.43999982f, 0.275f, 0.20499985f)
+            .Made("young cap skin", 0.37999982f, 0.23f, 0.16999993f)
+            .Made("old cap skin", 0.49000022f, 0.325f, 0.24999985f);
 
     public static Nature Salt() =>
         Life("salt",

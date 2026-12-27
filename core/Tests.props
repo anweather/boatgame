@@ -442,6 +442,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/IslandMakerTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/MadeIslandStepsCostTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Citykind/CityKindsTests.cs" Project="citykind" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Citykind/CapSkinsTests.cs" Project="citykind" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Citykind/CityColoursTests.cs" Project="citykind" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Citykind/CityNightLightsTests.cs" Project="citykind" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Citykind/UndrawnTests.cs" Project="citykind" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/MadeIslandsSwitchTests.cs" Project="islandmaker" />
@@ -587,6 +589,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaRulesTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/OpenSeaCalmedTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WaveOverTheEyeTests.cs" Project="sea" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WakeChurnTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WavesFeltTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WaterlinePlanTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WakeWavesTests.cs" Project="sea" />

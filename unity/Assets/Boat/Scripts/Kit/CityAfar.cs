@@ -50,6 +50,14 @@ public sealed class CityAfar
         for (int i = 0; i < all.Count; i++) print = KitPrint.With(print, all[i].shared ? ~prints[i] : prints[i]);
     }
 
+    public CityAfar(long print, int count)
+    {
+        this.print = print;
+        madeOf = new int[count];
+        tones = new KitAfar.Toning[count][];
+        Array.Fill(tones, Array.Empty<KitAfar.Toning>());
+    }
+
     public CityAfar Worked()
     {
         var known = new Dictionary<string, int>();

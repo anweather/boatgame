@@ -33,7 +33,7 @@ public static class CapWorkBuildings
         foreach (float x in new[] { 0.5f, w - 0.5f })
             foreach (float z in new[] { 1.6f, shed - 0.4f })
                 KitParts.Post(r, Flesh, new Vector3(x, 0f, z), posts, 0.35f);
-        KitParts.Tower(r, Flesh, Flesh, new Vector3(cx, posts, (shed + 0.6f) * 0.5f), w - 0.4f, shed - 0.6f, 2.2f, TowerHead.Dome, 2.2f);
+        KitParts.Tower(r, Flesh, SkinOf(r), new Vector3(cx, posts, (shed + 0.6f) * 0.5f), w - 0.4f, shed - 0.6f, 2.2f, TowerHead.Dome, 2.2f);
         float stack = cx - 3.2f;
         for (int k = 0; k < 4; k++)
             KitParts.Plank(r, Shelf, new Vector3(0.9f, 0.1f + k * 0.22f, 3.2f), new Vector3(stack, 0.28f + k * 0.22f, shed - 1.2f));
@@ -45,7 +45,7 @@ public static class CapWorkBuildings
         r.Door(cx, 3f, 3f, 0.2f);
         r.ShipOn(new Vector3(cx - half, keel, z0), new Vector3(cx + half, top, z1));
         r.Block(SolidShape.Box, Tuff, new Vector3(cx - 2.6f, 0f, 1.2f), new Vector3(cx + 2.6f, keel, d - 0.05f));
-        r.Block(SolidShape.Dome, Flesh, new Vector3(0.2f, posts, 0.6f), new Vector3(w - 0.2f, posts + 2.2f, shed));
+        r.Block(SolidShape.Dome, SkinOf(r), new Vector3(0.2f, posts, 0.6f), new Vector3(w - 0.2f, posts + 2.2f, shed));
         r.Block(SolidShape.Box, Flesh, new Vector3(cx - legs - 0.2f, 0f, zl - 0.2f), new Vector3(cx + legs + 0.2f, legHigh, zl + 0.2f));
     }
 
@@ -56,7 +56,7 @@ public static class CapWorkBuildings
         r.Door(x0 + w * 0.5f, KitBuildings.DoorWide, KitBuildings.DoorHigh, z0);
         KitParts.FlatRoof(r, Shelf, Shelf, new Vector3(x0 - 0.2f, high, z0 - 0.2f), w + 0.4f, d + 0.2f, 0.18f, 0.25f, 0.15f);
         float tz = z0 + d + (r.depth - z0 - d - Inset) * 0.5f, tw = Mathf.Min(r.frontage * 0.55f, (r.depth - z0 - d - Inset) / 1.2f);
-        KitParts.Tower(r, Tuff, Flesh, new Vector3(r.frontage * 0.4f, 0f, tz), tw, tw, 7.6f, TowerHead.Cap, 1.8f, 1.15f);
+        KitParts.Tower(r, Tuff, SkinOf(r), new Vector3(r.frontage * 0.4f, 0f, tz), tw, tw, 7.6f, TowerHead.Cap, 1.8f, 1.15f);
         KitParts.Beam(r, Shelf, new Vector3(r.frontage * 0.4f, 5.4f, tz - tw * 0.5f), new Vector3(r.frontage * 0.4f, 5.4f, tz - tw * 0.5f - 1.2f), 0.14f, false);
         KitParts.Beam(r, CityLooks.Rope, new Vector3(r.frontage * 0.4f, 5.3f, tz - tw * 0.5f - 1.1f), new Vector3(r.frontage * 0.4f, high + 0.6f, tz - tw * 0.5f - 1.1f), 0.03f);
         KitParts.Screen(r, Shelf, Dye, new Vector3(r.frontage - 1.9f, 0f, z0 + 0.6f), false, d - 0.8f, 2.2f, 3, 2, 0.12f);
@@ -64,7 +64,7 @@ public static class CapWorkBuildings
         r.Place(CapKit.Piece("spore sieve"), r.frontage - 0.75f, z0 + d + 1f, 90f);
         r.Block(SolidShape.Box, Flesh, new Vector3(x0, 0f, z0), new Vector3(x0 + w, high + 0.4f, z0 + d));
         r.Block(SolidShape.Box, Tuff, new Vector3(r.frontage * 0.4f - tw * 0.5f, 0f, tz - tw * 0.5f), new Vector3(r.frontage * 0.4f + tw * 0.5f, 5.8f, tz + tw * 0.5f));
-        r.Block(SolidShape.Pyramid, Flesh, new Vector3(r.frontage * 0.4f - tw * 0.58f, 5.8f, tz - tw * 0.58f), new Vector3(r.frontage * 0.4f + tw * 0.58f, 7.6f, tz + tw * 0.58f));
+        r.Block(SolidShape.Pyramid, SkinOf(r), new Vector3(r.frontage * 0.4f - tw * 0.58f, 5.8f, tz - tw * 0.58f), new Vector3(r.frontage * 0.4f + tw * 0.58f, 7.6f, tz + tw * 0.58f));
     }
 
     internal static void DyeHouse(KitRecipe r)
@@ -86,10 +86,10 @@ public static class CapWorkBuildings
         KitParts.Panel(r, CityLooks.Cloth, new Vector3(x0 + w * 0.5f + 0.2f, 2.6f, line - 0.02f), new Vector3(x0 + w - 0.9f, pole - 0.15f, line + 0.02f));
         float back = z0 + yard, bd = d - yard;
         KitBuildings.Shell(r, Tuff, null, null, x0, back, w, bd, 2.4f, 0.4f, 0f, new[] { new KitOpening(w * 0.5f - 1.2f, 2.4f, 2f) });
-        KitParts.Tower(r, Flesh, Flesh, new Vector3(x0 + w * 0.5f, 2.4f, back + bd * 0.5f), w + 0.4f, bd + 0.4f, 1.3f, TowerHead.Dome, 1.3f);
+        KitParts.Tower(r, Flesh, SkinOf(r), new Vector3(x0 + w * 0.5f, 2.4f, back + bd * 0.5f), w + 0.4f, bd + 0.4f, 1.3f, TowerHead.Dome, 1.3f);
         KitParts.Tower(r, Tuff, null, new Vector3(x0 + w - 0.7f, 0f, back + bd - 0.7f), 0.8f, 0.8f, 5.6f, TowerHead.None, 0f);
         r.Block(SolidShape.Box, Tuff, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 1.1f, back));
-        r.Block(SolidShape.Dome, Flesh, new Vector3(x0 - 0.2f, 0f, back - 0.2f), new Vector3(x0 + w + 0.2f, 3.7f, back + bd + 0.2f));
+        r.Block(SolidShape.Dome, SkinOf(r), new Vector3(x0 - 0.2f, 0f, back - 0.2f), new Vector3(x0 + w + 0.2f, 3.7f, back + bd + 0.2f));
         r.Block(SolidShape.Box, Tuff, new Vector3(x0 + w - 1.1f, 0f, back + bd - 1.1f), new Vector3(x0 + w - 0.3f, 5.6f, back + bd - 0.3f));
     }
 

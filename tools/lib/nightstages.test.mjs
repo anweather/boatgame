@@ -18,6 +18,8 @@ for (const [name, list] of lists) {
   test(`${name}: the two-player tool itself takes every two-player stage's seconds`, () => {
     const stages = list.filter((s) => s.step === 'net');
     assert.ok(stages.some((s) => s.key === 'net-hands'));
+    const both = stages.find((s) => s.key === 'net-hands-everything-new');
+    assert.deepEqual(both.args.slice(1), [String(secondsFor('hands')), 'local', 'hands', '--game', '-all-new'], 'the hands are looked at in the game players have too');
     for (const s of stages) {
       const r = spawnSync(process.execPath, [net, ...s.args, '--args'], { encoding: 'utf8', timeout: 30000 });
       assert.equal(r.status, 0, `${s.key}: ${r.stdout}${r.stderr}`);

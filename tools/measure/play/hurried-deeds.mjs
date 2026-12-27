@@ -21,8 +21,8 @@ async function hurried() {
 }
 
 async function racing() {
-  await ev(`var paced = typeof(Boat).GetField("paced", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); UnityEditor.EditorApplication.CallbackFunction f = null;
-f = () => { if (!UnityEngine.Application.isPlaying) { UnityEditor.EditorApplication.update -= f; return; } foreach (var boat in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) paced.SetValue(boat, false); };
+  await ev(`var paced = typeof(BoatRowing).GetField("paced", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); UnityEditor.EditorApplication.CallbackFunction f = null;
+f = () => { if (!UnityEngine.Application.isPlaying) { UnityEditor.EditorApplication.update -= f; return; } foreach (var boat in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) paced.SetValue(boat.Rowing, false); };
 UnityEditor.EditorApplication.update += f; return 1;`);
 }
 

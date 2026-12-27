@@ -101,14 +101,15 @@ public static class Program
         return 0;
     }
 
-    static int Bare(string folder, IScene scene, KitMesh whole, Vector3 eye, Vector3 at, List<(Vector3 at, float size, string look, float much)> lamps, string said)
+    static int Bare(string folder, IScene scene, KitMesh whole, Vector3 eye, Vector3 at, List<(Vector3 at, float size, string look, float much)> lamps, string said, (Vector3 middle, float half)? shaded = null)
     {
         float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
         Directory.CreateDirectory(folder);
-        var half = new Vector3(90f, 45f, 90f);
+        var (middle, wide) = shaded ?? (eye, 90f);
+        var half = new Vector3(wide, 45f, wide);
         Write(folder, new List<Thing> { new() { what = "near", mesh = whole, door = "", bare = true } }, scene, new
         {
-            eye = A(eye), at = A(at), water = 0f, lo = A(eye - half), hi = A(eye + half), canopies = Array.Empty<float[]>(), smokes = Array.Empty<float[]>(), rooms = Array.Empty<object>(), lamps = LampsOf(lamps), row = false, cut = false,
+            eye = A(eye), at = A(at), water = 0f, lo = A(middle - half), hi = A(middle + half), canopies = Array.Empty<float[]>(), smokes = Array.Empty<float[]>(), rooms = Array.Empty<object>(), lamps = LampsOf(lamps), row = false, cut = false,
         });
         Console.WriteLine(said);
         return 0;
@@ -160,7 +161,7 @@ public static class Program
         if (SlipScene.Has(key)) return Slipped(folder, key, Point(set["eye"].First()), Point(set["at"].First()), set["time"].FirstOrDefault() is { } since ? Number(since) : null);
         if (ShipScene.Has(key)) return Shipped(folder, key, Point(set["eye"].First()), Point(set["at"].First()), set["hour"].FirstOrDefault() is { } clock ? Number(clock) : 12f, set["film"].FirstOrDefault()?.Split(',').Select(Number).ToArray() is { } many ? Enumerable.Range(0, (int)many[0]).Select(i => many[2] + i / many[1]).ToArray() : new[] { set["time"].FirstOrDefault() is { } when ? Number(when) : 0f });
         if (key == CityWallsScene.Key && new CityWallsScene() is var walls) return Bare(folder, walls, walls.whole, walls.eye, walls.at, new(), "a city's wall in each substance, over its swatch");
-        if (CityStreetScene.Has(key) && new CityStreetScene(key) is var city) return Bare(folder, city, city.whole, city.eye, city.at, city.lamps, city.said);
+        if (CityStreetScene.Has(key) && new CityStreetScene(key) is var city) return Bare(folder, city, city.whole, city.eye, city.at, city.lamps, city.said, city.seen);
         var newVillage = key.StartsWith(NewVillageScene.Prefix) ? NewVillageScene.Of(key) : null;
         if (newVillage == null && Handed(key) == null)
         {

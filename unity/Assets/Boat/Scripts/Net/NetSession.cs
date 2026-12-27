@@ -47,6 +47,9 @@ public class NetSession : MonoBehaviour, IPlayTogether
     bool wasJoined;
     string reportFile;
     string injectWav;
+    public const float PennantsEvery = 0.25f;
+
+    public float ReportsEvery { get; set; } = 1f;
     float nextReport;
     double reportedHalf = double.NaN;
     int statusAboard = -1;
@@ -354,7 +357,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
         }
         if (reportFile != null && (GameClock.RealSeconds >= nextReport || GameClock.Multiplier > 1f && Math.Floor(GameClock.Now * 2.0) != reportedHalf))
         {
-            nextReport = GameClock.RealSeconds + 1f;
+            nextReport = GameClock.RealSeconds + ReportsEvery;
             reportedHalf = Math.Floor(GameClock.Now * 2.0);
             NetReport.Write(reportFile, Net, theSky, theSea);
         }

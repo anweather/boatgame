@@ -51,8 +51,8 @@ A told shore is stood on at minute 85, not 60: the village over the water comes 
 1. Until the first pay, only home's own jobs. At that pay a job over the water is hung at once, and the first grown one near says which shore they know of.
 2. All that is asked over the water in a day, on the board and from hands, lies on **one** shore. So two or three jobs are one way there and back.
 3. First the village over the water; then the shore they were told of; then the nearest they have not been to; when all have been seen, the village every second time.
-4. Never the shore they were on last, whatever took them there.
-5. The first job to an empty shore pays the way there and back. Home does not ask for what it has a week of.
+4. Never the shore they were on last, whatever took them there. (Since 26 December a call at the village to sell does not count, only a job taken there: `docs/research/checks/her-launch-in-time.md`.)
+5. The first job to an empty shore pays the way there and back; a parcel does every time, since the same day. Home does not ask for what it has a week of.
 6. When resin or flax has been brought, somebody says that it is enough (Viri at the stall, Loth, Nek).
 
 No chance in any of it, no new picture on a token, nothing for a player to learn.

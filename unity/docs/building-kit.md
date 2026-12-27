@@ -379,6 +379,8 @@ picture (`AfarSheet`, `KitDrawn.Afar`), `Toned` gives each face a tone of one ta
 - **A city's near walls have no places on their paint's picture**, so they are drawn with none, in the look's own colour (`KitEven`, `EvenDrawn`, #480); the plain houses' walls and roofs too
   (`CityHouses.Painted`). Drawn with the picture, its first dot stood for all of it: half a mat's colour, a thirtieth of tarred wood's. `node tools/kit-bench/scenes.mjs
   docs/research/looks/city-walls-true-colours/views.json <folder>` pictures each substance over its swatch and three streets of each city.
+- **A look of a town that would cost its tiles one more draw** says which look it is drawn with (`CityLook.With`, #483: the cap town's red-brown roofs with its pale walls): the two go into one mesh,
+  a corner naming its colour in a small table (`KitTogether.Shared`, `EvenDrawn.Skins`). Both must have one paint and one wetness (`CapSkinsTests`).
 - **Prove a change** with `node tools/kit-bench/levels.mjs home|bone <folder>` (its table and sheets; `bone=all`, `bone=rib house:2` a form, `bone=street` twenty houses at the lines), and what it was before with `home-before`, `bone-before`.
   What was found: `docs/research/looks/far-houses-as-near/README.md`, `docs/research/looks/far-city-houses/README.md`.
 

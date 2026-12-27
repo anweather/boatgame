@@ -165,6 +165,8 @@ public partial class Sailor
         if (VillageMast.Instance != null) VillageMast.Instance.CarryMine(eyes, look.eulerAngles.y);
     }
 
+    Vector3 HandOn(int i, Handle h, Vector3 shoulder) => robot != null ? robot.HandOn(i, h, shoulder, true) : h.HandAt(shoulder, ArmReach(i), false, true);
+
     float ArmReach(int i) => robot != null ? robot.ArmLength(i) * 0.95f : Grips.Reach;
 
     Vector3 Swayed()

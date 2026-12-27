@@ -41,6 +41,8 @@ public static class CityGround
 
     public static Looks? LooksOf(string theme) => KitBuildings.Face(theme)?.Ground is { } g ? new Looks(g.paved, g.trodden, g.kerb, g.worn, g.square, g.deck, g.pier, g.wall) : null;
 
+    public static Color PavedColour(string theme) => LooksOf(theme) is { } looks ? KitMesh.ColourOf(looks.paved) : KitPalette.SwatchOf(KitLook.Stone).colour;
+
     static bool Cobbles(string theme) => KitBuildings.Face(theme)?.Ground is { cobbled: true };
 
     static Material MaterialOf(Looks? looks, CityPaving.Surface s, string theme) => looks is { } l ? (Cobbles(theme) && CobblesOf(s) is { } rough ? Cobbled(KitDrawn.Material(l.Of(s)), s, rough) : KitDrawn.Material(l.Of(s))) : Material(LookOf(s));

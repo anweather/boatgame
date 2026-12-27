@@ -16,8 +16,13 @@ public static class CityAfarKept
     public static CityAfar Laid(IReadOnlyList<CityAfar.Asked> all, string folder)
     {
         var city = new CityAfar(all);
+        return Laid(city, () => city.Worked(), folder);
+    }
+
+    public static CityAfar Laid(CityAfar city, Action worked, string folder)
+    {
         if (folder != null && Read(folder, city)) return city;
-        city.Worked();
+        worked();
         if (folder != null) Write(folder, city);
         return city;
     }

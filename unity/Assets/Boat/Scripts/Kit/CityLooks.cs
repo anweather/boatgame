@@ -33,6 +33,8 @@ public sealed class CityLook
     public AgedTint? FineTint { get; private set; }
     public WetStuff Stuff { get; private set; }
     public KitStuff Grain { get; private set; }
+    public string DrawnWith { get; private set; }
+    public bool KeptRound { get; private set; }
     Swatch? swatch;
 
     public CityLook(string city, string name, string biome, LookSource source, string entry, string paint, SubstanceKind kind = null, TintRatio? layer = null)
@@ -76,6 +78,18 @@ public sealed class CityLook
     public CityLook Grained(KitStuff grain)
     {
         Grain = grain;
+        return this;
+    }
+
+    public CityLook With(string look)
+    {
+        DrawnWith = city + "." + look;
+        return this;
+    }
+
+    public CityLook RoundFromAfar()
+    {
+        KeptRound = true;
         return this;
     }
 
@@ -480,6 +494,9 @@ public static class CityLooks
         L("stilt", "wax", "mangrove", Gd, "honey", "Resin", null, T(1.1153847, 1.4444444, 3.125)),
 
         L("cap", "capflesh", "fungus", Pl, "giant cap", "Earth", null, T(1.3333333, 1.4, 1.611111)).Wets(WetStuff.CapFlesh).Grained(GrainPaint.Fungus),
+        L("cap", "capskin", "fungus", Md, "giant cap skin", "Earth", null, T(0.733333, 0.55, 0.569444)).Wets(WetStuff.CapFlesh).Grained(GrainPaint.Fungus).With("capflesh").RoundFromAfar(),
+        L("cap", "youngskin", "fungus", Md, "young cap skin", "Earth", null, T(0.633333, 0.46, 0.472222)).Wets(WetStuff.CapFlesh).Grained(GrainPaint.Fungus).With("capflesh").RoundFromAfar(),
+        L("cap", "oldskin", "fungus", Md, "old cap skin", "Earth", null, T(0.816667, 0.65, 0.694444)).Wets(WetStuff.CapFlesh).Grained(GrainPaint.Fungus).With("capflesh").RoundFromAfar(),
         L("cap", "shelf", "fungus", Pl, "shelf fungus", "FreshPlank", null, T(1.26, 1.0714286, 0.84375005)).Wets(WetStuff.CapFlesh),
         L("cap", "puffball", "fungus", Pl, "puffball", "Cloth", null, T(0.9139785, 0.908046, 0.9054054)).Wets(WetStuff.CapFlesh),
         L("cap", "glowmoss", "fungus", Pl, "glow moss", "Mat", null, T(0.9333333, 1.72, 1.8484848)).Wets(WetStuff.Leaf),

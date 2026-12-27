@@ -57,6 +57,13 @@ public class Handle : MonoBehaviour
         return Grips.Hand(Grips.Of(grip), a, b, shoulder, worked, reach, ropeToTheHand);
     }
 
+    public Vector3 HandOf(Vector3 shoulder, float reach, float gives)
+    {
+        if (Boat == null || grip == Grip.Tiller && Boat.design.wheel) return HandAt(shoulder, reach);
+        var (a, b, worked) = Boat.Gear.GripLine(this);
+        return Grips.HandOf(Grips.Of(grip), a, b, shoulder, worked, reach, gives);
+    }
+
     public Vector3 Along
     {
         get
