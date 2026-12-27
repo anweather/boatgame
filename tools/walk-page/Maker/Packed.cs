@@ -46,8 +46,28 @@ public sealed class Packed
             Count(heads, g.Key.Item2);
             Count(heads, (uint)of.Count);
             Count(heads, (uint)(order.Count / 3));
-            Laid(order, of.Select(v => s.corners[v]).ToList(), step, (g.Key.Item2 & Soup.Painted) != 0 ? of.Select(v => s.places[v]).ToList() : null);
+            Laid(order, of.Select(v => s.corners[v]).ToList(), step, (g.Key.Item2 & Soup.Painted) != 0 ? Nearby(order, of.Select(v => s.places[v]).ToList()) : null);
         }
+    }
+
+    static List<Vector2> Nearby(List<int> order, List<Vector2> places)
+    {
+        var piece = Enumerable.Range(0, places.Count).ToArray();
+        int First(int v)
+        {
+            while (piece[v] != v) v = piece[v] = piece[piece[v]];
+            return v;
+        }
+        for (int t = 0; t < order.Count; t += 3)
+            for (int k = 1; k < 3; k++) piece[First(order[t + k])] = First(order[t]);
+        var ends = new Dictionary<int, (Vector2 lo, Vector2 hi)>();
+        for (int v = 0; v < places.Count; v++) ends[First(v)] = ends.TryGetValue(First(v), out var was) ? (Vector2.Min(was.lo, places[v]), Vector2.Max(was.hi, places[v])) : (places[v], places[v]);
+        return places.Select((p, v) =>
+        {
+            var (lo, hi) = ends[First(v)];
+            if (Mathf.Max(hi.x - lo.x, hi.y - lo.y) > 60f) throw new InvalidOperationException($"a piece runs over {hi - lo} repeats of its painting, and the page holds 60");
+            return p - new Vector2(Mathf.Round((lo.x + hi.x) * 0.5f), Mathf.Round((lo.y + hi.y) * 0.5f));
+        }).ToList();
     }
 
     static (List<int> order, List<int> of) Ordered(Soup s, List<int> tris)
@@ -123,8 +143,8 @@ public sealed class Packed
                 for (int c = 0; c < many; c++)
                 {
                     int guess = opposite >= 0 ? p[order[t], c] + p[order[t + 1], c] - p[opposite, c] : k > 0 ? p[order[t + k - 1], c] : v > 0 ? p[v - 1, c] : 0;
-                    uint off = Folded(p[v, c] - guess);
-                    if (off > 65535) throw new InvalidOperationException("a corner lies too far from the last");
+                    uint off = Folded(c < 3 ? p[v, c] - guess : (short)(p[v, c] - guess));
+                    if (off > 65535) throw new InvalidOperationException($"a corner lies too far from the last: {(c < 3 ? "xyz"[c].ToString() : "place " + (c - 3))} goes {(p[v, c] - guess) * (c < 3 ? step : 1f / Soup.PlaceStep)} at {at[v]}, step {step}");
                     low[c].WriteByte((byte)off);
                     high[c].WriteByte((byte)(off >> 8));
                 }
