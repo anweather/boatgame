@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class CitySkyline
 {
     public const float From = 12000f, FadesOver = 2000f, LandmarkHigh = KitCityCost.LandmarkHigh, FootUnder = 2f, StoreyHigh = 3f, RoofRise = 0.275f, LightOver = 2f, FireOver = 1.5f, FireOut = 0.6f, WallsKept = 0.6f;
-    public const int MostTriangles = KitCityCost.FarTrisBar, RoofTriangles = 2, CrossedTriangles = 4, RecipeSalt = 4611;
+    public const int MostTriangles = KitCityCost.FarTrisBar, CrossedTriangles = 4, RecipeSalt = 4611;
     public const string InnLamp = "inn lamp", InnFire = "inn fire", LampPost = "lamp post";
 
     public readonly List<Vector3> vertices = new(), normals = new();

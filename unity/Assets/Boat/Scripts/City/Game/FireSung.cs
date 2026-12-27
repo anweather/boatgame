@@ -4,7 +4,7 @@ using UnityEngine;
 // The home village's people while the old song is sung at their fire (behind -song-in-pieces), as one machine shows them from nothing but which song it is and when it began (FireSong): whoever is at the fire puts down what they do, the lore keeper hushes them, the children stop running, and nobody gets up to go till it is over (each has their own time held, LivePause, and a little late afterwards goes on where they were going); breath is drawn, the lines they have are sung and every mouth moves with its own; where a line is lacking the eyes go down, one after another, and nobody sings or hums, and past the middle of it the oldest looks up at the crew. Then the next breath. When it is over everybody goes on with what they did. A guest sings the line they brought alone on its first night, and all look at them.
 public sealed class FireSung
 {
-    public const float LetsGo = 1.4f, Apart = 2f, EyesDownWithin = 1.1f, FlamesUp = 0.45f, Before = 0.55f, HushAt = 0.7f, HushFor = 2.6f, GlanceEvery = 3.4f, GlanceShare = 0.3f, TurnsIn = 1.3f;
+    public const float LetsGo = 1.4f, Apart = 2f, EyesDownWithin = 1.1f, FlamesUp = 0.45f, Before = 0.55f, HushAt = 0.7f, HushFor = 2.6f, GlanceEvery = 3.4f, GlanceShare = 0.3f;
     const int Salt = 16281;
 
     public static readonly int[] Eldest = { HomeCast.Neth, HomeCast.Riramu, HomeCast.Zer, HomeCast.Ratasen };

@@ -623,7 +623,7 @@ public static class HomeVillageDrawn
         mesh.Add(r, new Vector3(s.at.x, ground, s.at.y), turn);
     }
 
-    public const float RackPost = HomeVillageSolids.RackPost, RackHigh = HomeVillageSolids.RackHigh;
+    public const float RackHigh = HomeVillageSolids.RackHigh;
 
     static void Solids(Transform homes, HomeVillagePlan plan)
     {

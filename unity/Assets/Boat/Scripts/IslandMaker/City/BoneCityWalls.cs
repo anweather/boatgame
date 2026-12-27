@@ -133,7 +133,7 @@ public static class BoneCityWalls
     const float OpeningIn = 0.04f;
     const int ParapetFrom = 120, QuoinFrom = 121, DrumFrom = 122;
     const float DrumApart = 0.47f;
-    const float QuoinIn = 0.18f, CourseHigh = 0.43f, CourseLong = 0.62f, CourseJoint = 0.09f, CourseProud = 0.1f, CourseBed = 0.2f;
+    const float QuoinIn = 0.18f, CourseHigh = 0.43f, CourseJoint = 0.09f, CourseProud = 0.1f, CourseBed = 0.2f;
     const float GableRail = 0.4f, GableRailWide = 0.68f;
 
     public static void PlateWall(KitRecipe r, Vector3 lo, bool alongX, float length, float y0, float high, float outward, float gapFrom, float gapTo, float plateGap = PlateGap, float matTo = float.NaN)

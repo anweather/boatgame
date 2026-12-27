@@ -11,7 +11,7 @@ public sealed class HomeDeed
     public HomeOrder order;
     public string id, does, carries = "walking";
     public float from, to, u, v, turn;
-    public bool sits, leads, takesHome = true, aloft, after;
+    public bool sits, leads, aloft, after;
 
     public float Lasts => Mathf.Abs(to - from);
 
@@ -115,8 +115,6 @@ public sealed class HomeStorm
     public float Raised => !Any || since > -SailDownBy ? 0f : Before > SailDownFrom ? Mathf.Clamp01((WordAt - Before) / (WordAt - SailUpBy)) : Mathf.Clamp01((Before - SailDownBy) / (SailDownFrom - SailDownBy));
 
     public bool Smokes(int hut) => Any && Before <= HearthsFrom - 9f * hut && since < 0f || After > 120f + 11f * hut && After < BackBy;
-
-    public float SmokesFor(int hut) => since < 0f ? HearthsFrom - 9f * hut - Before : After - 120f - 11f * hut;
 
     public float Fallen => After < 0f || After >= BackBy ? 0f : 1f;
 }

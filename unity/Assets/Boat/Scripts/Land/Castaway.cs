@@ -119,7 +119,7 @@ public class Castaway : MonoBehaviour
         Wake.Splash(Site, 0.5f, 0.2f);
     }
 
-    public const float LogsLaidWithin = CastawayPlaces.LogsLaidWithin, MastSteppedWithin = CastawayPlaces.MastSteppedWithin, LooksWithin = CastawayPlaces.LooksWithin, PlacesShownWithin = 25f, CrossingOff = CastawayPlaces.CrossingOff;
+    public const float LogsLaidWithin = CastawayPlaces.LogsLaidWithin, PlacesShownWithin = 25f;
 
     public static readonly bool HandShown = CommandLine.Has("-hand-shown");
 

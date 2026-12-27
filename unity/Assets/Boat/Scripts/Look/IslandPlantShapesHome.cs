@@ -94,7 +94,7 @@ public static partial class IslandPlantShapes
         }
     }
 
-    static ForestShapes.Shape TallBreadfruit(int shape, Level level)
+    static ForestShapes.Shape TallBreadfruit(Level level)
     {
         var b = new PlantBrush(31500);
         const float high = 23.4f;
@@ -187,7 +187,7 @@ public static partial class IslandPlantShapes
         return b.Done(0.15f);
     }
 
-    static ForestShapes.Shape UncutTree(int shape, Level level)
+    static ForestShapes.Shape UncutTree(Level level)
     {
         var b = new PlantBrush(33100);
         const float high = 18.5f;
@@ -242,7 +242,7 @@ public static partial class IslandPlantShapes
             var size = V(r * 0.95f, r * 0.5f, r * 1.5f);
             if (CutLeaves.On && level != Level.Far)
             {
-                Tuft(b, at, r * 1.15f, By(level, 6, 3, 0), level);
+                Tuft(b, at, r * 1.15f, By(level, 6, 3, 0));
                 continue;
             }
             b.Lump(at, size * (level == Level.Far ? 1.35f : 0.6f), 5, 2, IronDeep * (level == Level.Far ? 1.05f : 0.8f), Color.Lerp(IronDeep, IronLit, level == Level.Far ? 0.6f : 0.2f), 0.4f, 0.4f, 0.4f);
@@ -321,7 +321,7 @@ public static partial class IslandPlantShapes
                 for (int i = 0; i < By(level, 5, 3, 0); i++)
                 {
                     float t = Mathf.Lerp(0.26f, 0.98f, (i + b.U(0.05f, 0.95f)) / By(level, 5, 3, 1)), way = a + b.U(-1.6f, 1.6f);
-                    CaneLeaves(b, Up(t), V(Mathf.Sin(way), 0f, Mathf.Cos(way)), b.U(1.3f, 1.9f) * By(level, 100, 125, 0) * 0.01f, level, 0.25f + 0.5f * t);
+                    CaneLeaves(b, Up(t), V(Mathf.Sin(way), 0f, Mathf.Cos(way)), b.U(1.3f, 1.9f) * By(level, 100, 125, 0) * 0.01f, 0.25f + 0.5f * t);
                 }
                 continue;
             }

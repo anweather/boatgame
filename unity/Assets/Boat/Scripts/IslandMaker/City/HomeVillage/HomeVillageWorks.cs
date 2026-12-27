@@ -6,7 +6,7 @@ using UnityEngine;
 // What stands between the home village's houses, as recipes in the village's own frame (x across, z to the sea from the fire, y the height over the sea): the dock with its bell and lamps and the boats at it; the gate at its foot, the village's first canoe across two carved posts; the sail walk, worn-out sails strung over the way up on leaning poles; the board, the stall and the racks; the fire and its seats, the gong, the posts and the torch rack; Net Lane's nets overhead; the shore's canoes and drying fish; the gardens and what grows at the wall feet; the flame tree; the coral stones along the way. Every place is a named number here or the plan's own. Where the village trades (Traded, -trade) the board, the stall and its counter stand bare for the real tokens and things (Asks/TradeThings), a lamp hangs over the board, two of the sail walk's stays lead aside from the mats, and the cloths that hid the keeper's face are left off.
 public sealed class HomeVillageWorks : VillageLayer
 {
-    public const float GateAt = 30.4f, GateHalf = 2.35f, GateHigh = 4.7f, WalkHalf = 2.75f, SailLow = 3.1f, Clear = 2.3f;
+    public const float GateAt = 30.4f, GateHalf = 2.35f, GateHigh = 4.7f, WalkHalf = 2.75f, Clear = 2.3f;
     public static readonly Vector2 Tree = new(-8.6f, -13f), Board = new(-3.75f, 27.2f), StallAt = new(5.4f, 22f), OldBench = new(15.1f, -20f), SpringAt = new(0.5f, -15.2f), GreenAt = new(-10.2f, -2.6f), Cook = new(11.1f, 8.8f);
     public static readonly float[] WalkPoles = { 26.4f, 21.6f, 16.6f, 11.4f };
 

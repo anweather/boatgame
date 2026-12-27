@@ -4,7 +4,7 @@ using UnityEngine;
 public static class DoorFall
 {
     public static readonly Vector3 Head = EveningDoorIsle.FallLip, Edge = new(134.5f, 71f, 217f);
-    public const float PoolLevel = 7.1f, Floor = 8.5f, StreamWide = 3.4f, Lands = 9.5f, HollowHalf = 13f, HollowDeep = 7f, HollowHigh = 12f, PoolNear = 7.5f, PoolFar = 13.5f, WayHalf = 1.6f;
+    public const float PoolLevel = 7.1f, Floor = 8.5f, StreamWide = 3.4f, Lands = 9.5f, HollowHalf = 13f, HollowDeep = 7f, HollowHigh = 12f, PoolNear = 7.5f, PoolFar = 13.5f;
 
     public static readonly Vector2 Out = (new Vector2(Edge.x, Edge.z) - new Vector2(Head.x, Head.z)).normalized, Across = new(-Out.y, Out.x);
 

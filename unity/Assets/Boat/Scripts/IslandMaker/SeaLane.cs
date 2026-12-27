@@ -21,10 +21,6 @@ public readonly struct TraderPlace
         from = outward ? lane.fromKey : lane.toKey;
         to = outward ? lane.toKey : lane.fromKey;
     }
-
-    public int SailedOnDay => (int)System.Math.Floor(GameDay.Of(sailed));
-
-    public string[] GoodsFrom => from == lane.fromKey ? lane.fromGoods : lane.toGoods;
 }
 
 public sealed class SeaLane

@@ -6,9 +6,9 @@ using UnityEngine;
 // What stands between the cap landing's houses, as building kit recipes placed on the plan's ground: the giant caps themselves (stem, skirt, moss, gills, the small ones crowding at the foot), the landings and stairs round their stems and the rope bridges between, the quay and the cap boats, the market's stalls under their young caps, the moss lamps, the milky pool and its brook, and what the people make, dry, mend, sell and leave lying, each by a plain rule that keeps it off every way and doorway.
 public static class CapLandingWorks
 {
-    const string Flesh = CapGrowth.Flesh, Shelf = CapGrowth.Shelf, Puff = CapGrowth.Puff, Moss = CapGrowth.Moss, Tuff = CapGrowth.Tuff, Lilac = CapGrowth.Lilac, Dye = CapGrowth.Dye, Lantern = CapGrowth.Lantern;
+    const string Flesh = CapGrowth.Flesh, Shelf = CapGrowth.Shelf, Puff = CapGrowth.Puff, Moss = CapGrowth.Moss, Tuff = CapGrowth.Tuff, Dye = CapGrowth.Dye, Lantern = CapGrowth.Lantern;
     const float Round = 2f * Mathf.PI;
-    public const float LampOff = 0.45f, ThingOff = 0.35f, PoolReach = 13.5f;
+    public const float LampOff = 0.45f, PoolReach = 13.5f;
 
     static float U(int k, int n, int salt) => CapGrowth.U(k, n, salt);
 

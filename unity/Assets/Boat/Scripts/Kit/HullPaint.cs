@@ -4,7 +4,7 @@ using UnityEngine;
 // A ship's planks as paintings (docs/design/studies/city-from-ground/quarters/hulks/light/): her side in one tone (tarred, old tar, brown, bleached), a row a strake, each row's planks butted where they fall, every plank its own age, the shadow of the strake above it, the caulk in its seams, the iron in its frames with the rust under it, tar worn off in patches, weed below the water and creeping over it; and her deck, planks end to end with pitch between. Laid by where along the ship and how many strakes up a point is (Along, Up), so a skin of any few faces shows every plank. The rows run from Under below the water to Rows; both ways a painting meets itself, but its top row is never laid beside its lowest.
 public static class HullPaint
 {
-    public const int Rows = 20, Under = 2, Strakes = Rows - Under, Butts = 2;
+    public const int Rows = 20, Under = 2, Butts = 2;
     public const float Long = 14f, Strake = 0.35f;
     public const int DeckRows = 16;
     public const float DeckLong = 8f, DeckPlank = 0.27f;

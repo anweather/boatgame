@@ -7,7 +7,7 @@ using UnityEngine;
 public static class HomeVillageHeard
 {
     public const string Town = "home-village";
-    public const float Level = 0.62f, EarHigh = 1.4f;
+    public const float Level = 0.62f;
 
     static string N(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
 

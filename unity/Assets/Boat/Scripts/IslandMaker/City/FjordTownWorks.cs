@@ -4,7 +4,7 @@ using UnityEngine;
 // The fjord town's works that are no building (#1028), each a building kit recipe with the place it is laid at, from the town's plan and its ground: the wharf's quay (a plank deck on a crib of logs filled with stone, piles and mooring posts at the river's edge), a crane at each store row, the timber bridges on their trestles with their rails, the market's well under its little roof, and the mill's race, a trough on posts from the stream to the wheel.
 public static class FjordTownWorks
 {
-    public const float PlankWide = 0.26f, CribLog = 0.32f, CribFoot = -2.6f, RailHigh = 1.05f, TrestleEvery = 4.5f;
+    public const float CribLog = 0.32f, CribFoot = -2.6f, RailHigh = 1.05f, TrestleEvery = 4.5f;
 
     static float U(int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(k, 77, salt);
 

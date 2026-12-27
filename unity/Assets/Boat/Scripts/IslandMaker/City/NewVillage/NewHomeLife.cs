@@ -67,7 +67,7 @@ public sealed class LifeNow
 
 public sealed class NewHomeLife
 {
-    public const float From = 8f, AfterTheLast = 1f, EachDays = 2f, NoTimberDays = 1f, FullHands = 11f, WideWay = 0.55f;
+    public const float From = 8f, AfterTheLast = 1f, EachDays = 2f, NoTimberDays = 1f, FullHands = 11f;
     public const int TimberEnough = 10, Palms = 7, Stumps = 6, GreensMost = 110;
     public const float LampsApart = 3f;
     public const float RoofYoung = -0.3f, RoofHoney = 0.42f, RoofOld = 1.02f, HoneyBy = 16f, OldBy = 36f, RoofSteps = 3f, MossFrom = 48f, MossBy = 110f, SootBy = 34f;

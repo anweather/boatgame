@@ -50,7 +50,7 @@ public readonly struct ChalkFace
 public static class ChalkParts
 {
     public const string Flint = "chalk.flint", White = "chalk.chalk", Sarsen = "chalk.sarsen", Oak = "chalk.oak", Ash = "chalk.ash", Straw = "chalk.straw", Wool = "chalk.wool", Hedge = "chalk.hedge", Greens = "chalk.greens";
-    public const string DarkOak = CityLooks.DarkWood, GreyOak = CityLooks.OldPlank, Worn = CityLooks.WornPlank, Lime = CityLooks.Limewash, OldLime = CityLooks.OldLimewash, OldStraw = CityLooks.HomeThatch, GreyStraw = CityLooks.HomeGrey, DeepStraw = CityLooks.OldThatch, Blue = CityLooks.Indigo, PaleBlue = CityLooks.Woad, Red = CityLooks.FlameDeep, Rose = CityLooks.Madder, Gold = CityLooks.Saffron, Linen = CityLooks.Linen, Iron = CityLooks.Tarred, Rope = CityLooks.Rope, Spring = CityLooks.Tidepool;
+    public const string DarkOak = CityLooks.DarkWood, GreyOak = CityLooks.OldPlank, Worn = CityLooks.WornPlank, Lime = CityLooks.Limewash, OldLime = CityLooks.OldLimewash, OldStraw = CityLooks.HomeThatch, DeepStraw = CityLooks.OldThatch, Blue = CityLooks.Indigo, PaleBlue = CityLooks.Woad, Red = CityLooks.FlameDeep, Rose = CityLooks.Madder, Gold = CityLooks.Saffron, Linen = CityLooks.Linen, Iron = CityLooks.Tarred, Rope = CityLooks.Rope, Spring = CityLooks.Tidepool;
     public const float Leaf = 0.26f, Lining = 0.1f, Thick = Leaf + Lining;
 
     public static float U(int seed, int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(seed, k, salt);

@@ -122,7 +122,7 @@ public sealed class HomeVillageRuin
     public const float TornFrom = 1f, BareFrom = 1.22f, DownFrom = 1.5f, WetBare = 0.2f, WetDown = 0.9f, WetStrains = 0.25f;
     public const float PalmsWithin = 70f, BoardLong = 1.2f, RefugeFrom = 60f, RefugeTo = 800f, RefugeOverSea = 6f, RefugeSlope = 0.35f, InBefore = 600f, Apart = 1.2f, GrownWalk = 1.2f, SlowWalk = 0.8f, HouseholdsApart = 45f, DownApart = 8f;
     public const float DownAtOnce = 2f, TiredTakes = 0.35f, TornKeeps = 0.45f, BareKeeps = 0.3f, RackedFalls = 0.1f, WearFrom = 0.7f, PalmStands = 0.83f;
-    public const float AcrossFrom = 0.6f, AcrossMost = 100f, WaitsInTheEye = 10f, Runs = 5.6f, GetsUp = 20f, Spare = 4f, Creeps = 0.35f, BackHides = 0.5f, BackBorne = 0.68f, BackBorneSitting = 0.85f, CrestGives = 1.6f, CrestMost = 1.6f, WetGrip = 0.4f, SlopeCounts = 0.15f, ArmHelps = 1.5f, TooShort = 12f, OldSlowest = 0.6f, OldQuickest = 1f, NearestLate = 50f;
+    public const float AcrossMost = 100f, WaitsInTheEye = 10f, Runs = 5.6f, GetsUp = 20f, Spare = 4f, Creeps = 0.35f, BackHides = 0.5f, BackBorne = 0.68f, BackBorneSitting = 0.85f, CrestGives = 1.6f, CrestMost = 1.6f, WetGrip = 0.4f, SlopeCounts = 0.15f, ArmHelps = 1.5f, TooShort = 12f, OldSlowest = 0.6f, OldQuickest = 1f, NearestLate = 50f;
     public const int Salt = 15260;
     const string First = "v1:";
 

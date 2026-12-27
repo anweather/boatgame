@@ -8,7 +8,7 @@ public static class HulkLandingKit
 {
     public const string Id = "hulk-landing", Broadside = "broadside house", HighStern = "high stern", HalfSunk = "low half hull", Loft = "turned loft", CutHull = "cut hull works", Flagship = "moored flagship";
     public static readonly string[] Kinds = { Broadside, HighStern, HalfSunk, Loft, CutHull, Flagship };
-    public const float DoorHigh = 2.05f, Ceiling = 2.3f, CastleHigh = 4.95f, TopHigh = 13f, StairReach = 1.75f, Quarter = 2.75f, Poop = 5.3f, CabinAt = 33f, MainAt = 22f;
+    public const float DoorHigh = 2.05f, Ceiling = 2.3f, TopHigh = 13f, StairReach = 1.75f, Quarter = 2.75f, Poop = 5.3f, CabinAt = 33f, MainAt = 22f;
     const string Tar = RigShapes.Tar, OldTar = RigShapes.OldTar, Brown = RigShapes.Brown, Bleached = RigShapes.Bleached, Weed = RigShapes.Weed, Red = RigShapes.Red, Lamp = RigShapes.Lamp, Plank = RigShapes.Plank, OldPlank = RigShapes.OldPlank, Fresh = RigShapes.Fresh, Rope = RigShapes.Rope, Iron = RigShapes.Iron, Gilt = RigShapes.Gilt;
 
     static float U(int seed, int k, int salt) => RigShapes.U(seed, k, salt);

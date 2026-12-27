@@ -48,14 +48,14 @@ public static partial class IslandPlantShapes
         return b.Done(0.2f);
     }
 
-    static void CaneLeaves(PlantBrush b, Vector3 at, Vector3 out_, float length, Level level, float open)
+    static void CaneLeaves(PlantBrush b, Vector3 at, Vector3 out_, float length, float open)
     {
         var way = out_ + V(b.U(-0.5f, 0.5f), b.U(-0.9f, 0.1f), b.U(-0.5f, 0.5f));
         b.cut.Spray(LeafSpray.CaneLeaf, at, way, Vector3.Cross(out_, Vector3.up) * b.U(-1.4f, 1.4f) + Vector3.up * 0.6f + out_ * 0.5f, length, length * 0.95f, -0.08f, 0.9f, p => ((out_ * 0.6f + Vector3.up * 0.7f).normalized, Mathf.Clamp01(open + 0.35f * (p - at).magnitude / length)), b.U() < 0.5f);
         b.Lay(LeafSpray.CaneLeaf, Toned(b, new Color(0.66f, 0.8f, 0.66f)), 0.6f);
     }
 
-    static void Tuft(PlantBrush b, Vector3 at, float r, int count, Level level)
+    static void Tuft(PlantBrush b, Vector3 at, float r, int count)
     {
         (Vector3, float) Lit(Vector3 p) => (((p - at) / r * 0.6f + Vector3.up * 0.6f).normalized, Mathf.Clamp01(0.4f + 0.4f * (p.y - at.y) / r + 0.35f * (p - at).magnitude / r));
         for (int k = 0; k < count; k++)

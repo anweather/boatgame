@@ -41,7 +41,6 @@ public static partial class FjordGround
     static readonly object making = new();
 
     public static Vector2[] RiverLine => riverLine;
-    public static Vector2[] OldChannel => oldLine;
     public static Vector2[] HangingStream => hangingLine;
 
     public static FjordCone[] Cones

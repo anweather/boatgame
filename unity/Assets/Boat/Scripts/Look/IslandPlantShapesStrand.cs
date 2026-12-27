@@ -216,7 +216,7 @@ public static partial class IslandPlantShapes
         return b.Done(0f);
     }
 
-    static ForestShapes.Shape Hearth(int shape, Level level)
+    static ForestShapes.Shape Hearth(Level level)
     {
         var b = new PlantBrush(63300);
         int stones = By(level, 10, 8, 5);
@@ -230,7 +230,7 @@ public static partial class IslandPlantShapes
         return b.Done(0f);
     }
 
-    static ForestShapes.Shape WindWall(int shape, Level level)
+    static ForestShapes.Shape WindWall(Level level)
     {
         var b = new PlantBrush(63700);
         int courses = By(level, 6, 4, 2), along = By(level, 11, 8, 6);

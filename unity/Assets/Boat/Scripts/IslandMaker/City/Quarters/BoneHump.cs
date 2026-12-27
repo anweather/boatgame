@@ -43,12 +43,4 @@ public readonly struct BoneGap
 {
     public readonly float from, to, high;
     public readonly int side;
-
-    public BoneGap(int side, float from, float to, float high)
-    {
-        this.side = side;
-        this.from = from;
-        this.to = to;
-        this.high = high;
-    }
 }

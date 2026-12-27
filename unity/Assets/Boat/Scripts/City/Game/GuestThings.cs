@@ -5,7 +5,7 @@ using UnityEngine;
 public static class GuestThings
 {
     public const int Hens = 6, EggsFrom = 2, MostRibs = 7;
-    public const float BellHigh = 1.55f, HenHigh = 0.34f, HensRoam = 2.1f, EggsGone = 13f, FogRingsEvery = 9f;
+    public const float BellHigh = 1.55f, HensRoam = 2.1f, EggsGone = 13f, FogRingsEvery = 9f;
 
     static float U(int k, int salt) => Seeded.Unit(1628, k, salt);
 
@@ -153,11 +153,4 @@ public static class GuestThings
 
     public static bool FogRings(GuestPlace bell, LivePerson founder, DaySky sky, float t, float hour) =>
         sky != null && sky.At(hour) == TalkSign.Fog && founder.StayAt(t) is { Walks: false } s && s.post.place == HomeGuests.PlaceOf(bell);
-
-    public static List<(int hut, HomeAge age)> InTheStorm(IEnumerable<GuestPlace> places)
-    {
-        var all = new List<(int, HomeAge)>();
-        foreach (var g in places) all.Add((g.hut, Singers.Of(g.kind).age switch { AgeBand.Child => HomeAge.Child, AgeBand.Old => HomeAge.Old, _ => HomeAge.Grown }));
-        return all;
-    }
 }

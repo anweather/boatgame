@@ -163,7 +163,7 @@ public static partial class IslandPlantShapes
         return b.Done(0.12f);
     }
 
-    static ForestShapes.Shape WarmPools(int shape, Level level)
+    static ForestShapes.Shape WarmPools(Level level)
     {
         var b = new PlantBrush(40700);
         int pools = By(level, 7, 6, 4);
@@ -240,7 +240,7 @@ public static partial class IslandPlantShapes
         return b.Done(0f);
     }
 
-    static ForestShapes.Shape NailStone(int shape, Level level)
+    static ForestShapes.Shape NailStone(Level level)
     {
         var b = new PlantBrush(42700) { Gloss = 0.35f };
         b.Stone(V(0f, 1f, 0f), V(1.45f, 1.7f, 1.25f), By(level, 10, 8, 6), By(level, 6, 5, 3), LodeLow, LodeHigh, 0.3f);

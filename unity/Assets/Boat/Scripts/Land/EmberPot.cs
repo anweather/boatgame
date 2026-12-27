@@ -30,7 +30,7 @@ public static class EmberPot
 
     public const float AloneFor = 600f, RainTakes = 80f, SprayTakes = 400f, SeaOver = 0.45f, InTheLee = 0.4f;
     public const float BreathGives = 0.4f, DrawnIn = 1.4f, BlowsFor = 1.6f, StillUnder = 0.35f, TurnsUnder = 30f;
-    public const float Dull = 0.5f, Grey = 0.3f, Failing = 0.22f, GroundReach = 3.2f;
+    public const float Dull = 0.5f, Grey = 0.3f, Failing = 0.22f;
 
     public static float Loses(in EmberAir air)
     {

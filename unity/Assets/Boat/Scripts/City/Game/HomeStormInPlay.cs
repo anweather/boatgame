@@ -7,7 +7,7 @@ using UnityEngine;
 public sealed class HomeStormInPlay : MonoBehaviour
 {
     public const int MorningRow = 418, BeginsRow = 419;
-    public const float TellsEvery = 5f, FoundWithin = 60f, LooksEvery = 5f, JustBegun = 8f, ComeDownIn = 170f;
+    public const float TellsEvery = 5f, LooksEvery = 5f, JustBegun = 8f, ComeDownIn = 170f;
 
     public static HomeStormInPlay Instance { get; private set; }
 

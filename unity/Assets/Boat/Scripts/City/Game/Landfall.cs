@@ -472,8 +472,6 @@ public sealed class Landfall
         return new LiveNow { seen = true, walks = true, share = 1f, pace = pace, act = a, actTime = metres / ((pace > 1.6f ? VillageLife.RunMetres : VillageLife.StrideMetres * a.stride) * frames(who).share) * a.seconds, at = at, turn = turn, seat = PersonActing.SeatHigh };
     }
 
-    public double PutAt(int who) => came.handed[who] + put[who];
-
     public bool Lies(int who, double world, out PersonThing thing, out Vector3 at, out Quaternion turn)
     {
         thing = Thing(who);

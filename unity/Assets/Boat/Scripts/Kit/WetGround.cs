@@ -159,8 +159,6 @@ public sealed class WetGround
 
     public float DeepAt(float x, float z) => At(deep, x, z);
 
-    public float RunAt(float x, float z) => At(run, x, z);
-
     float At(float[] of, float x, float z)
     {
         int i = Mathf.FloorToInt((x - from.x) / cell), j = Mathf.FloorToInt((z - from.y) / cell);

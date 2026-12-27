@@ -126,7 +126,7 @@ public static partial class IslandPlantShapes
         return b.Done(0f);
     }
 
-    static ForestShapes.Shape JawGate(int shape, Level level)
+    static ForestShapes.Shape JawGate(Level level)
     {
         var b = new PlantBrush(45100);
         foreach (float side in new[] { -1f, 1f })
@@ -218,7 +218,7 @@ public static partial class IslandPlantShapes
         return b.Done(0.15f);
     }
 
-    static ForestShapes.Shape ShutEye(int shape, Level level)
+    static ForestShapes.Shape ShutEye(Level level)
     {
         var b = new PlantBrush(47900) { Gloss = 0.08f };
         b.Lump(V(0f, 0.05f, -0.4f), V(3.3f, 1.55f, 2.1f), By(level, 20, 14, 9), By(level, 8, 6, 4), HideDark, HidePale, 0.05f, 0f, 0.2f);
