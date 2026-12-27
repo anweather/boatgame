@@ -80,6 +80,7 @@ public sealed class KitCity : IKit
     public bool wallOfPieces;
     public string[] solidIndoors = System.Array.Empty<string>();
     public KitPeople people;
+    public string[] waiting = System.Array.Empty<string>();
     public KitGlow glow;
     public KitRooms rooms;
     public System.Func<KitRecipe, string> doorStuff;
@@ -200,6 +201,12 @@ public static class KitBuildings
     public static bool DrawsPlain(KitCity c, string kind) => System.Array.IndexOf(c != null ? c.plain : KitCity.PlainKinds, kind) >= 0;
 
     public static readonly KitPeople MissingPeople = new(CityLooks.Missing, new[] { new KitCloth(CityLooks.Missing) }, CityLooks.Missing, CityLooks.Missing);
+
+    public const string WaitingFlag = "-chalk-houses";
+
+    public static bool WaitingLaid => CommandLine.Has(WaitingFlag);
+
+    public static bool Waits(string city, string kind) => kind != null && System.Array.IndexOf(City(city)?.waiting ?? System.Array.Empty<string>(), kind) >= 0;
 
     public static KitPeople People(string city) => Own(city, c => c.people, c => PeopleFor(Undrawn.Marked));
 
