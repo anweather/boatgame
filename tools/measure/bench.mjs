@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Runs the build's benchmark (FrameMeter's views, BenchViews: each in its own weather, the same every run) and prints the table of frame times and the weather each view drew. Build first (node tools/make/build.mjs). A window opens for about five minutes a round.
+// Runs the build's benchmark (FrameMeter's views, BenchViews: each in its own weather, the same every run) and prints the table of frame times and the weather each view drew. Build first (node tools/make/build.mjs). A window opens for about twenty-five minutes a round.
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { here, root, runGame, oldGame, playing } from '../lib/machine.mjs';

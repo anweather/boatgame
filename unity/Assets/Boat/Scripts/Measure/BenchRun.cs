@@ -23,7 +23,7 @@ public sealed class BenchRun
     readonly FrameTally tally;
     readonly System.Text.StringBuilder table = new();
     readonly string only = SwitchValue.After(ViewsFlag), shots = SwitchValue.After(ShotsFlag);
-    readonly float settle = SwitchValue.Number(SettleFlag, 6f), seconds = SwitchValue.Number(SecondsFlag, 10f);
+    readonly float settle = SwitchValue.Number(SettleFlag, 40f), seconds = SwitchValue.Number(SecondsFlag, 10f);
     readonly bool ownWeather = CommandLine.Has(OwnWeatherFlag), skylined = !CommandLine.Has(CitiesInWorld.SkylineOffFlag);
 
     public BenchRun(FrameMeter meter, string file)
