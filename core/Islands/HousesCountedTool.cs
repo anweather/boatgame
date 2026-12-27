@@ -188,6 +188,17 @@ public static class HousesCountedTool
 
     static string Water(Found f) => string.Join(", ", f.blocks.kits.GroupBy(k => k.recipe.type).Select(g => $"{g.Key} {g.First().corner.y:0.00} (waterline {g.First().recipe.waterline:0.00})")) + "; streets " + string.Join(", ", f.plan.streets.GroupBy(s => s.kind).Select(g => $"{g.Count()} {g.Key} {g.Min(s => s.way.points.Min(p => p.y)):0.0} to {g.Max(s => s.way.points.Max(p => p.y)):0.0} level {g.Count(s => s.level)}"));
 
+    static int Homes()
+    {
+        foreach (var line in Enumerable.Range(1, Seeds).AsParallel().AsOrdered().SelectMany(seed =>
+        {
+            var placed = IslandLayout.All(seed, Horizon.Avoid(seed));
+            var sites = WorldSites.Make(seed, placed);
+            return sites.cityKeys.Select(k => (theme: sites.ThemeOf(k), biome: placed.First(p => p.key == k).recipe.biome.id)).Where(c => c.theme.home == c.biome).Select(c => (c.theme.id, seed)).ToList();
+        }).GroupBy(c => c.id)) Console.WriteLine($"{line.Key}: {string.Join(",", line.Select(c => c.seed).Distinct().Take(8))}");
+        return 0;
+    }
+
     static int Kinds(string city)
     {
         var kit = KitBuildings.City(city);
@@ -226,6 +237,7 @@ public static class HousesCountedTool
     public static int Run(string[] args)
     {
         if (args[1] == "kinds") return Kinds(args[2]);
+        if (args[1] == "homes") return Homes();
         string theme = args[1];
         int many = args.Length > 2 && int.TryParse(args[2], out int n) ? n : 10;
         var seeds = args.Length > 2 && args[2].Contains(',') ? args[2].Split(',').Select(int.Parse).ToList() : null;

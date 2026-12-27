@@ -82,6 +82,7 @@ public sealed class KitCity : IKit
     public KitPeople people;
     public string[] waiting = System.Array.Empty<string>();
     public bool braced;
+    public string underFloor;
     public System.Func<float, float, float, KitRecipe> walkway;
 
     public bool Lashed => walkway != null;

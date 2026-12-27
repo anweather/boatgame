@@ -48,6 +48,7 @@ public static class SaltKit
         })
     {
         braced = true,
+        underFloor = "salt.saltblock",
         waiting = new[] { "courtyard house", "pan-worker's row house", "salt store", "dike market", "salting house", "brine boiler", "glass kiln", "mending slip", "salter", "dyer", "glassblower", "date seller", "salt barn", "burial ground", "cistern tower" },
     });
 }

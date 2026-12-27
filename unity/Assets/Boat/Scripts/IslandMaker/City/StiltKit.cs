@@ -51,6 +51,7 @@ public static class StiltKit
         })
     {
         braced = true,
+        underFloor = Mud,
         waiting = new[] { "stilt house", "raft hut", "tide temple", "water market", "canoe yards", "smokehouse", "bark tannery", "honey store", "crab seller", "tanner", "honey seller", "burial island", "stilt store", "spoke bell" },
     });
 

@@ -149,7 +149,7 @@ public sealed class CityBlocks
         {
             if (city.braced) at.y = Mathf.Max(at.y, KitDoorstep.Clears(recipe, new Vector3(at.x, 0f, at.z), front, false, ground));
             if (city.braced) doorsteps += KitDoorstep.Steps(recipe, at, front, false, ground);
-            Footed(recipe, at, front, false, ground);
+            Footed(recipe, at, front, false, ground, city.underFloor);
         }
         kits.Add(new Laid(recipe, at, Facing(front), false));
         kept.Add((middle, front, wide + MarketClear * 2f, type.depth + MarketClear * 2f));
@@ -451,7 +451,7 @@ public sealed class CityBlocks
         var at = s.Corner(floorAt);
         kits.Add(new Laid(recipe, at, Facing(s.front), mirrored, s.plot));
         if (settled && !recipe.Walled) doorsteps += KitDoorstep.Steps(recipe, at, s.front, mirrored, ground);
-        Footed(recipe, at, s.front, mirrored, ground);
+        Footed(recipe, at, s.front, mirrored, ground, settled ? KitBuildings.City(s.plot.type.kitCity).underFloor : null);
         float top = floorAt + KitOnGround.HighOf(recipe);
         if (recipe.Walled)
         {
@@ -472,11 +472,11 @@ public sealed class CityBlocks
         carried += KitOnGround.CarryDown(recipe, at, front, false, ground);
     }
 
-    void Footed(KitRecipe recipe, Vector3 at, Vector2 front, bool mirrored, System.Func<Vector2, float> ground)
+    void Footed(KitRecipe recipe, Vector3 at, Vector2 front, bool mirrored, System.Func<Vector2, float> ground, string footing = null)
     {
         Made(recipe, at, front, mirrored);
         footOver = Mathf.Max(footOver, KitOnGround.Over(recipe, at, front, mirrored, ground));
-        carried += KitOnGround.CarryDown(recipe, at, front, mirrored, ground);
+        carried += KitOnGround.CarryDown(recipe, at, front, mirrored, ground, false, footing);
         footGap = Mathf.Max(footGap, KitOnGround.Gap(recipe, at, front, mirrored, ground));
     }
 

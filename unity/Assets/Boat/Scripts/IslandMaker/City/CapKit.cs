@@ -51,6 +51,7 @@ public static class CapKit
         })
     {
         braced = true,
+        underFloor = Tuff,
         waiting = new[] { "cap house", "root hut", "queen cap hall", "spore market", "spore mill", "dye house", "lantern works", "root slip", "lantern seller", "dyer", "flour seller", "eel seller", "spore store", "rot garden", "cap tower" },
     });
 

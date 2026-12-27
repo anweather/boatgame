@@ -50,6 +50,7 @@ public static class HulkKit
         })
     {
         braced = true,
+        underFloor = HulkCityHulls.Tar,
         walkway = HulkCityPieces.Span,
         waiting = new[] { "middling hull", "half-sunk hull", "small hull", "flagship", "breaking yard", "great hull", "tar boiler", "smokehouse", "net loft", "drowned bell", "fish market", "chandler", "salvage seller", "rope maker" },
     });

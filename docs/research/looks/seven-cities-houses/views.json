@@ -15,7 +15,7 @@
  "views": [
   {
    "name": "stilt-1-before",
-   "key": "city-stilt-1",
+   "key": "city-stilt-1-s5",
    "eye": [
     0,
     0,
@@ -31,7 +31,7 @@
   },
   {
    "name": "stilt-1-now",
-   "key": "city-stilt-1-whole",
+   "key": "city-stilt-1-s5-whole",
    "eye": [
     0,
     0,
@@ -47,7 +47,7 @@
   },
   {
    "name": "stilt-market-before",
-   "key": "city-stilt-market",
+   "key": "city-stilt-market-s5",
    "eye": [
     0,
     0,
@@ -63,7 +63,7 @@
   },
   {
    "name": "stilt-market-now",
-   "key": "city-stilt-market-whole",
+   "key": "city-stilt-market-s5-whole",
    "eye": [
     0,
     0,
@@ -79,7 +79,7 @@
   },
   {
    "name": "stilt-300-before",
-   "key": "city-stilt-300",
+   "key": "city-stilt-300-s5",
    "eye": [
     0,
     0,
@@ -95,7 +95,7 @@
   },
   {
    "name": "stilt-300-now",
-   "key": "city-stilt-300-whole",
+   "key": "city-stilt-300-s5-whole",
    "eye": [
     0,
     0,
@@ -111,7 +111,7 @@
   },
   {
    "name": "stilt-1500-before",
-   "key": "city-stilt-1500",
+   "key": "city-stilt-1500-s5",
    "eye": [
     0,
     0,
@@ -127,7 +127,7 @@
   },
   {
    "name": "stilt-1500-now",
-   "key": "city-stilt-1500-whole",
+   "key": "city-stilt-1500-s5-whole",
    "eye": [
     0,
     0,
@@ -143,7 +143,7 @@
   },
   {
    "name": "caps-1-before",
-   "key": "city-caps-1",
+   "key": "city-caps-1-s4",
    "eye": [
     0,
     0,
@@ -159,7 +159,7 @@
   },
   {
    "name": "caps-1-now",
-   "key": "city-caps-1-whole",
+   "key": "city-caps-1-s4-whole",
    "eye": [
     0,
     0,
@@ -175,7 +175,7 @@
   },
   {
    "name": "caps-market-before",
-   "key": "city-caps-market",
+   "key": "city-caps-market-s4",
    "eye": [
     0,
     0,
@@ -191,7 +191,7 @@
   },
   {
    "name": "caps-market-now",
-   "key": "city-caps-market-whole",
+   "key": "city-caps-market-s4-whole",
    "eye": [
     0,
     0,
@@ -207,7 +207,7 @@
   },
   {
    "name": "caps-300-before",
-   "key": "city-caps-300",
+   "key": "city-caps-300-s4",
    "eye": [
     0,
     0,
@@ -223,7 +223,7 @@
   },
   {
    "name": "caps-300-now",
-   "key": "city-caps-300-whole",
+   "key": "city-caps-300-s4-whole",
    "eye": [
     0,
     0,
@@ -239,7 +239,7 @@
   },
   {
    "name": "caps-1500-before",
-   "key": "city-caps-1500",
+   "key": "city-caps-1500-s4",
    "eye": [
     0,
     0,
@@ -255,7 +255,7 @@
   },
   {
    "name": "caps-1500-now",
-   "key": "city-caps-1500-whole",
+   "key": "city-caps-1500-s4-whole",
    "eye": [
     0,
     0,
@@ -271,7 +271,7 @@
   },
   {
    "name": "cone-1-before",
-   "key": "city-cone-1",
+   "key": "city-cone-1-s4",
    "eye": [
     0,
     0,
@@ -287,7 +287,7 @@
   },
   {
    "name": "cone-1-now",
-   "key": "city-cone-1-whole",
+   "key": "city-cone-1-s4-whole",
    "eye": [
     0,
     0,
@@ -303,7 +303,7 @@
   },
   {
    "name": "cone-market-before",
-   "key": "city-cone-market",
+   "key": "city-cone-market-s4",
    "eye": [
     0,
     0,
@@ -319,7 +319,7 @@
   },
   {
    "name": "cone-market-now",
-   "key": "city-cone-market-whole",
+   "key": "city-cone-market-s4-whole",
    "eye": [
     0,
     0,
@@ -335,7 +335,7 @@
   },
   {
    "name": "cone-300-before",
-   "key": "city-cone-300",
+   "key": "city-cone-300-s4",
    "eye": [
     0,
     0,
@@ -351,7 +351,7 @@
   },
   {
    "name": "cone-300-now",
-   "key": "city-cone-300-whole",
+   "key": "city-cone-300-s4-whole",
    "eye": [
     0,
     0,
@@ -367,7 +367,7 @@
   },
   {
    "name": "cone-1500-before",
-   "key": "city-cone-1500",
+   "key": "city-cone-1500-s4",
    "eye": [
     0,
     0,
@@ -383,7 +383,7 @@
   },
   {
    "name": "cone-1500-now",
-   "key": "city-cone-1500-whole",
+   "key": "city-cone-1500-s4-whole",
    "eye": [
     0,
     0,
@@ -399,7 +399,7 @@
   },
   {
    "name": "cliff-1-before",
-   "key": "city-cliff-1",
+   "key": "city-cliff-1-s9",
    "eye": [
     0,
     0,
@@ -415,7 +415,7 @@
   },
   {
    "name": "cliff-1-now",
-   "key": "city-cliff-1-whole",
+   "key": "city-cliff-1-s9-whole",
    "eye": [
     0,
     0,
@@ -431,7 +431,7 @@
   },
   {
    "name": "cliff-market-before",
-   "key": "city-cliff-market",
+   "key": "city-cliff-market-s9",
    "eye": [
     0,
     0,
@@ -447,7 +447,7 @@
   },
   {
    "name": "cliff-market-now",
-   "key": "city-cliff-market-whole",
+   "key": "city-cliff-market-s9-whole",
    "eye": [
     0,
     0,
@@ -463,7 +463,7 @@
   },
   {
    "name": "cliff-300-before",
-   "key": "city-cliff-300",
+   "key": "city-cliff-300-s9",
    "eye": [
     0,
     0,
@@ -479,7 +479,7 @@
   },
   {
    "name": "cliff-300-now",
-   "key": "city-cliff-300-whole",
+   "key": "city-cliff-300-s9-whole",
    "eye": [
     0,
     0,
@@ -495,7 +495,7 @@
   },
   {
    "name": "cliff-1500-before",
-   "key": "city-cliff-1500",
+   "key": "city-cliff-1500-s9",
    "eye": [
     0,
     0,
@@ -511,7 +511,7 @@
   },
   {
    "name": "cliff-1500-now",
-   "key": "city-cliff-1500-whole",
+   "key": "city-cliff-1500-s9-whole",
    "eye": [
     0,
     0,
@@ -527,7 +527,7 @@
   },
   {
    "name": "giant-1-before",
-   "key": "city-giant-1",
+   "key": "city-giant-1-s1",
    "eye": [
     0,
     0,
@@ -543,7 +543,7 @@
   },
   {
    "name": "giant-1-now",
-   "key": "city-giant-1-whole",
+   "key": "city-giant-1-s1-whole",
    "eye": [
     0,
     0,
@@ -559,7 +559,7 @@
   },
   {
    "name": "giant-market-before",
-   "key": "city-giant-market",
+   "key": "city-giant-market-s1",
    "eye": [
     0,
     0,
@@ -575,7 +575,7 @@
   },
   {
    "name": "giant-market-now",
-   "key": "city-giant-market-whole",
+   "key": "city-giant-market-s1-whole",
    "eye": [
     0,
     0,
@@ -591,7 +591,7 @@
   },
   {
    "name": "giant-300-before",
-   "key": "city-giant-300",
+   "key": "city-giant-300-s1",
    "eye": [
     0,
     0,
@@ -607,7 +607,7 @@
   },
   {
    "name": "giant-300-now",
-   "key": "city-giant-300-whole",
+   "key": "city-giant-300-s1-whole",
    "eye": [
     0,
     0,
@@ -623,7 +623,7 @@
   },
   {
    "name": "giant-1500-before",
-   "key": "city-giant-1500",
+   "key": "city-giant-1500-s1",
    "eye": [
     0,
     0,
@@ -639,7 +639,7 @@
   },
   {
    "name": "giant-1500-now",
-   "key": "city-giant-1500-whole",
+   "key": "city-giant-1500-s1-whole",
    "eye": [
     0,
     0,
@@ -655,7 +655,7 @@
   },
   {
    "name": "hulks-1-before",
-   "key": "city-hulks-1",
+   "key": "city-hulks-1-s1",
    "eye": [
     0,
     0,
@@ -671,7 +671,7 @@
   },
   {
    "name": "hulks-1-now",
-   "key": "city-hulks-1-whole",
+   "key": "city-hulks-1-s1-whole",
    "eye": [
     0,
     0,
@@ -687,7 +687,7 @@
   },
   {
    "name": "hulks-market-before",
-   "key": "city-hulks-market",
+   "key": "city-hulks-market-s1",
    "eye": [
     0,
     0,
@@ -703,7 +703,7 @@
   },
   {
    "name": "hulks-market-now",
-   "key": "city-hulks-market-whole",
+   "key": "city-hulks-market-s1-whole",
    "eye": [
     0,
     0,
@@ -719,7 +719,7 @@
   },
   {
    "name": "hulks-300-before",
-   "key": "city-hulks-300",
+   "key": "city-hulks-300-s1",
    "eye": [
     0,
     0,
@@ -735,7 +735,7 @@
   },
   {
    "name": "hulks-300-now",
-   "key": "city-hulks-300-whole",
+   "key": "city-hulks-300-s1-whole",
    "eye": [
     0,
     0,
@@ -751,7 +751,7 @@
   },
   {
    "name": "hulks-1500-before",
-   "key": "city-hulks-1500",
+   "key": "city-hulks-1500-s1",
    "eye": [
     0,
     0,
@@ -767,7 +767,7 @@
   },
   {
    "name": "hulks-1500-now",
-   "key": "city-hulks-1500-whole",
+   "key": "city-hulks-1500-s1-whole",
    "eye": [
     0,
     0,
@@ -783,7 +783,7 @@
   },
   {
    "name": "grid-1-before",
-   "key": "city-grid-1",
+   "key": "city-grid-1-s9",
    "eye": [
     0,
     0,
@@ -799,7 +799,7 @@
   },
   {
    "name": "grid-1-now",
-   "key": "city-grid-1-whole",
+   "key": "city-grid-1-s9-whole",
    "eye": [
     0,
     0,
@@ -815,7 +815,7 @@
   },
   {
    "name": "grid-market-before",
-   "key": "city-grid-market",
+   "key": "city-grid-market-s9",
    "eye": [
     0,
     0,
@@ -831,7 +831,7 @@
   },
   {
    "name": "grid-market-now",
-   "key": "city-grid-market-whole",
+   "key": "city-grid-market-s9-whole",
    "eye": [
     0,
     0,
@@ -847,7 +847,7 @@
   },
   {
    "name": "grid-300-before",
-   "key": "city-grid-300",
+   "key": "city-grid-300-s9",
    "eye": [
     0,
     0,
@@ -863,7 +863,7 @@
   },
   {
    "name": "grid-300-now",
-   "key": "city-grid-300-whole",
+   "key": "city-grid-300-s9-whole",
    "eye": [
     0,
     0,
@@ -879,7 +879,7 @@
   },
   {
    "name": "grid-1500-before",
-   "key": "city-grid-1500",
+   "key": "city-grid-1500-s9",
    "eye": [
     0,
     0,
@@ -895,7 +895,7 @@
   },
   {
    "name": "grid-1500-now",
-   "key": "city-grid-1500-whole",
+   "key": "city-grid-1500-s9-whole",
    "eye": [
     0,
     0,

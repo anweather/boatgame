@@ -1,4 +1,4 @@
-// Three streets of a great city as the game lays it (city-<theme>-<1 to 3>, the theme a city kind's id; with -home after it, in a world where the city lies on its home ground): the city's own plan on its own island, its buildings from their recipes whole, the pieces between them, and the plain houses of the kinds without recipes, seen by a walker on the main street, a side street and a lane, each where most different buildings stand ahead. With market in place of the number, the market from before it at eye height; with 300, the town in its middle shapes from 300 m short of its nearest house; with 1500, as past 600 m from 1.5 km out to sea. With -whole last, every kind that waits for a switch is in its own shape (KitBuildings.Waits), from the same eye. With far or sea in place of the number, the whole town as the game draws it past 600 m, seen from 600 m short of its nearest house and from 1.8 km out to sea. The ground is plain colours, and people, stalls and trees are left out.
+// Three streets of a great city as the game lays it (city-<theme>-<1 to 3>, the theme a city kind's id; with -home after it, in a world where the city lies on its home ground): the city's own plan on its own island, its buildings from their recipes whole, the pieces between them, and the plain houses of the kinds without recipes, seen by a walker on the main street, a side street and a lane, each where most different buildings stand ahead. With market in place of the number, the market from before it at eye height; with 300, the town in its middle shapes from 300 m short of its nearest house; with 1500, as past 600 m from 1.5 km out to sea. With -s and a number, that seed's world. With -whole last, every kind that waits for a switch is in its own shape (KitBuildings.Waits), from the same eye. With far or sea in place of the number, the whole town as the game draws it past 600 m, seen from 600 m short of its nearest house and from 1.8 km out to sea. The ground is plain colours, and people, stalls and trees are left out.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -70,7 +70,7 @@ public sealed class CityStreetScene : IScene
     public CityStreetScene(string key)
     {
         var asked = key.Substring(Prefix.Length).Split('-');
-        var (_, made, sites, _) = CityTool.Settled(SeedWith(asked[0], asked.Contains("home")), asked[0]);
+        var (_, made, sites, _) = CityTool.Settled(asked.FirstOrDefault(a => a.Length > 1 && a[0] == 's' && a.Skip(1).All(char.IsDigit)) is { } said_ ? int.Parse(said_.Substring(1)) : SeedWith(asked[0], asked.Contains("home")), asked[0]);
         shape = made;
         var plan = sites.city;
         CityBlocks Built(bool all)

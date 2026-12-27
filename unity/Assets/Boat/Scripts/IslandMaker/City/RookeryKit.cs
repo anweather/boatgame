@@ -53,6 +53,7 @@ public static class RookeryKit
         })
     {
         braced = true,
+        underFloor = Basalt,
         waiting = new[] { "gallery house", "nest-ledge hut", "gannet hall", "egg market", "guano store", "rope lift house", "egg cellar", "net loft", "cave slip", "egg seller", "feather seller", "guano trader", "rock store", "sky burial ledge" },
     });
 
