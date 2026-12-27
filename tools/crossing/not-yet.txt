@@ -132,6 +132,8 @@ Climate/StormShape.cs
 Crossing/KnownIsles.cs
 Far/IslandsSeen.cs
 Far/Reach.cs
+Frame/DrawsByKind.cs
+Frame/TurnsAhead.cs
 Games/Casino.cs
 Goals/Ask.cs
 Goals/Deed.cs
@@ -637,8 +639,6 @@ ValleyChem/ValleyChemistry.cs
 ValleyChem/ValleyWind.cs
 World/CityNames.cs
 World/Cost.cs
-World/DrawsByKind.cs
 World/PaceRecord.cs
 World/SameWorld.cs
 World/SaveFolder.cs
-World/TurnsAhead.cs

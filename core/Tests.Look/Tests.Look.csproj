@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="look;world;landplan;far;sky;air;materials" />
+    <BoatModule Include="frame" />
     <BoatModule Include="leaves" />
     <BoatModule Include="fire" Why="far's FarSights.cs uses SmokeOrder.cs" />
     <BoatModule Include="climate" Why="landplan's HomePlanted.cs uses PrevailingWind.cs" />

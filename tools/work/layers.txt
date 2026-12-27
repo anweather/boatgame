@@ -92,13 +92,14 @@ Scripts/World/SaveFolder.cs       shared
 Scripts/Save/                    shared
 Scripts/Sound/                   shared
 Scripts/World/                   shared
+Scripts/Frame/                   shared
 Scripts/Chances/                 shared
 Scripts/Leaves/                  shared
 Scripts/Light/                   shared
 Scripts/Fire/                    shared
 Scripts/Climate/                 shared
-Scripts/World/SmallLevels.cs     middle
-Scripts/World/SmallStandIns.cs   middle
+Scripts/Frame/SmallLevels.cs     middle
+Scripts/Frame/SmallStandIns.cs   middle
 Analyzers/                       shared
 
 Scripts/Air/Air.cs               far
@@ -396,3 +397,4 @@ Scripts/Sea/Shaders/Waterline.shader         near
 Scripts/Sea/Shaders/Wake.shader              near
 Scripts/Sea/Shaders/WetSand.compute          middle
 Scripts/Sea/Shaders/WindLine.shader          near
+Scripts/People/Shapes/PeopleShapes.cs   shared

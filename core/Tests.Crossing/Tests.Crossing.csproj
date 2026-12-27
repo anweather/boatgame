@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="crossing;world;landplan;far;sky;air;sea;look;land;islandmaker;life;talk;chart;boatplan;goals;materials;kit" />
+    <BoatModule Include="frame" />
     <BoatModule Include="chances" Why="life's FishFight.cs uses ChanceMoment.cs" />
     <BoatModule Include="leaves" Why="life's AshoreHeld.cs uses PlantFields.cs" />
     <BoatModule Include="light" Why="islandmaker's TownLamps.cs uses CanopyLamps.cs" />

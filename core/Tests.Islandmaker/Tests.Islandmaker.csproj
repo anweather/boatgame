@@ -8,6 +8,7 @@
     <BoatModule Include="chart" Why="asks's AskPlaces.cs uses Chart.cs" />
     <BoatModule Include="boatplan" Why="the test file CityBuildingsTests.cs uses BoatDesign.cs" />
     <BoatModule Include="islandmaker;world;landplan" />
+    <BoatModule Include="frame" Why="the test file EveningDoorTests.cs uses TrueSize.cs" />
     <BoatModule Include="chances" Why="boats's ChafedLines.cs uses ChanceBook.cs" />
     <BoatModule Include="leaves" />
     <BoatModule Include="light" />

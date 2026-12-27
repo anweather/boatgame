@@ -13,6 +13,7 @@ climate 63.3
 crossing 79.0
 far 74.1
 fire 100.0
+frame 58.8
 games 83.2
 goals 49.6
 ice 79.7
@@ -33,7 +34,7 @@ meteor 62.3
 net 52.0
 patches 27.5
 paths 100.0
-people 55.9
+people 56.9
 planfaces 100.0
 player 71.1
 save 14.0
@@ -45,4 +46,4 @@ strike 14.2
 talk 42.0
 trade 47.5
 valleychem 6.1
-world 82.6
+world 85.3

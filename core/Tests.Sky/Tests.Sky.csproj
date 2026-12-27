@@ -6,6 +6,7 @@
   <ItemGroup>
     <Compile Include="$(Game)Sky/Tests/GreatStormSeas.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="world;air;far;sky" />
+    <BoatModule Include="frame" Why="far's FarSights.cs uses TrueSize.cs" />
     <BoatModule Include="chances" Why="save's SaveGame.cs uses ChanceMoment.cs" />
     <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />
     <BoatModule Include="light" />

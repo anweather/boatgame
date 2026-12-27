@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="world;air;far;sky;sea" />
+    <BoatModule Include="frame" />
     <BoatModule Include="light" />
     <BoatModule Include="fire" />
     <BoatModule Include="climate" />

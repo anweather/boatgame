@@ -6,6 +6,7 @@
   <ItemGroup>
     <BoatModule Include="look" />
     <BoatModule Include="life;world;landplan;far;sky;air;sea" />
+    <BoatModule Include="frame" />
     <BoatModule Include="chances" />
     <BoatModule Include="leaves" />
     <BoatModule Include="light" Why="islandmaker's TownLamps.cs uses CanopyLamps.cs" />

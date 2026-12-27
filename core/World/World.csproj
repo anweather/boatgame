@@ -23,7 +23,7 @@
     <Compile Include="$(Game)City/Look/CityPaving.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Breakers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Seeded.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/MadeApart.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/MadeApart.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SolidFolk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Sleepers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Overhead.cs" Link="Game/%(Filename)%(Extension)" />
@@ -34,15 +34,15 @@
     <Compile Include="$(Game)Sky/SunPace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SunsDisc.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LowWork.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/HandedOver.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/FrameTurn.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/TurnsAhead.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/HandedOver.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/FrameTurn.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/TurnsAhead.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Light/LampHeld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Light/GroundLamps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/EffectClock.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/IslandsSent.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Throwing.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/StandIns.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/StandIns.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/GrassByStones.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/KeptGround.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/KeptDoors.cs" Link="Game/%(Filename)%(Extension)" />
@@ -65,7 +65,7 @@
     <Compile Include="$(Game)World/SharedRoles.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/PlacesSeen.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/PicturePace.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/SmallLevels.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/SmallLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/CommandLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/AllLooks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/AirLooks.cs" Link="Game/%(Filename)%(Extension)" />
@@ -227,10 +227,10 @@
     <Compile Include="$(Game)LandPlan/HillsSeen.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LandLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/JoinedPieces.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/ShadeThrown.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/SeenFrame.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/ThinShade.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/DrawsByKind.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/ShadeThrown.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/SeenFrame.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/ThinShade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/DrawsByKind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LooseParts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/ShadeCells.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/SquaresBoxed.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1121,7 +1121,7 @@
     <Compile Include="$(Game)Land/PrintQuads.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Hushes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/BirdStartle.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/TrueSize.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/TrueSize.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Climate/WindBands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Climate/PrevailingWind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/WindPruned.cs" Link="Game/%(Filename)%(Extension)" />
