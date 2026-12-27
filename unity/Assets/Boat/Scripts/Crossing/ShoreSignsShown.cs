@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// Each shore's sign seen from the sea (-somebody-knows; ShoreSigns, ShoreSignCards, ShoreSign.shader): of the islands within SeesFrom, the nearest Most that give a sign at this hour have it drawn over them, a mesh of cards each that never changes, moved by the world's clock alone; and to the nearest two whose sign is birds, lines of birds fly home (SeaBirds) past the boat. Smoke stands only where somebody lives, which is asked on a low worker. A made object of the scene's (CrossingPart), for its shader.
+// Each shore's sign seen from the sea (-somebody-knows; ShoreSigns, ShoreSignCards, ShoreSign.shader): of the islands within SeesFrom, the nearest Most that give a sign at this hour have it drawn over them, a mesh of cards each that never changes, moved by the world's clock alone; and to the nearest two whose sign is birds, lines of birds fly home (SeaBirds) past the boat. Smoke stands only where somebody lives, which is asked on a low worker, and only while the far view draws no smoke of its own over the village itself (FarSights). A made object of the scene's (CrossingPart), for its shader.
 public sealed class ShoreSignsShown : MonoBehaviour
 {
     public const float LooksEvery = 2f, SeesFrom = 17500f, WindOver = 6f;
@@ -96,7 +96,7 @@ public sealed class ShoreSignsShown : MonoBehaviour
                     birds.Add(isle);
                     given_[isle] = sign;
                 }
-                if (!ShoreSignCards.Drawn(sign.look)) continue;
+                if (!ShoreSignCards.Drawn(sign.look) || sign.look == ShoreLook.Smoke && FarSights.SmokeShown) continue;
                 float share = ShoreSignCards.Share(sign, hour, away);
                 if (share <= 0.01f) continue;
                 Draw(isle, sign, share, eye, here, pixel, now);
