@@ -113,6 +113,7 @@
     <GameModuleFile Include="$(Game)World/Sleepers.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/SlowSun.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                 Module="world" />
+    <GameModuleFile Include="$(Game)World/SmokeOrder.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/SolidFolk.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/SongKept.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Sounds.cs"                                      Module="world" />
@@ -1519,7 +1520,6 @@
     <GameModuleFile Include="$(Game)Air/RocSquare.cs"                                     Module="air" />
     <GameModuleFile Include="$(Game)Far/FarGrown.cs"                                      Module="far" />
     <GameModuleFile Include="$(Game)Far/FarKeys.cs"                                       Module="far" />
-    <GameModuleFile Include="$(Game)World/SmokeOrder.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)Far/FarSightRules.cs"                                 Module="far" />
     <GameModuleFile Include="$(Game)Far/FarSights.cs"                                     Module="far" />
     <GameModuleFile Include="$(Game)Far/FarSkyline.cs"                                    Module="far" />
