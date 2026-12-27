@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The places on a great city's streets that a standing measurement is given besides its own (-city-stand-shots <folder>: a picture at each, CityStandMeasured): its market from two sides, its main street, side streets, back lanes, where a lane meets a street, its other squares, the square by the shore from within and from above, and the market from a roof, at a grown person's eyes; the same places by the same rules as the streets' test bench has them (tools/ashore-bench/Laid/CityLaid.cs).
+// The places on a great city's streets that a standing measurement is given besides its own (-city-stand-shots <folder>: a picture at each, CityStandMeasured): its market from two sides, its main street, side streets, back lanes, where a lane meets a street, its other squares, the square by the shore from within and from above, the market from a roof, and a house and a cottage near the market and on the steepest ground, at a grown person's eyes; the same places by the same rules as the streets' test bench has them (tools/ashore-bench/Laid/CityLaid.cs).
 public static class CityStreetEyes
 {
-    public const float Up = 1.65f, Down = 0.75f, Ahead = 12f, RoofUp = 13f, ShoreUp = 24f;
+    public const float Up = 1.65f, Down = 0.75f, Ahead = 12f, RoofUp = 13f, ShoreUp = 24f, HouseOff = 5f, HouseLook = 2.2f, AtTheDoor = 1.2f;
 
     public readonly struct Place
     {
@@ -42,7 +42,7 @@ public static class CityStreetEyes
         return new Vector2(pts[0].x, pts[0].z);
     }
 
-    public static List<Place> Of(CityPlan p)
+    public static List<Place> Of(CityPlan p, System.Func<Vector2, float> ground)
     {
         var places = new List<Place>();
         float Off(CityStreet s) => (On(s, 0.5f, out _) - p.market).magnitude;
@@ -70,6 +70,21 @@ public static class CityStreetEyes
         places.Add(new Place("shore-from-above", shore.at - over, shore.at, ShoreUp, 0f));
         places.Add(new Place("shore-from-the-side", shore.at + new Vector2(inland.y, -inland.x) * (shore.radius + 16f), shore.at, ShoreUp, 0f));
         places.Add(new Place("roof", p.market + (p.market - p.quay).normalized * (p.marketRadius + 8f), p.market, RoofUp, 0f));
+        float Slope(CityPlot h) => Mathf.Abs(ground(h.Building + h.Side * h.BuildingWidth * 0.5f) - ground(h.Building - h.Side * h.BuildingWidth * 0.5f));
+        void House(string name, CityPlot h)
+        {
+            Vector2 door = h.Building + h.front * (h.BuildingDepth * 0.5f), corner = door + h.Side * (h.BuildingWidth * 0.5f);
+            places.Add(new Place(name + " front", door + h.front * HouseOff, door, Up, HouseLook));
+            places.Add(new Place(name + " corner", corner + (h.front + h.Side).normalized * HouseOff, corner, Up, Down));
+            places.Add(new Place(name + " door", door + h.front * AtTheDoor, door - h.front * 3f, Up, 1.2f));
+        }
+        foreach (var (kind, name) in new[] { ("flint house", "house"), ("lean-to cottage", "cottage") })
+        {
+            var all = p.plots.Where(h => h.type.kit == kind).ToList();
+            if (all.Count == 0) continue;
+            House(name, all.OrderBy(h => (h.at - p.market).magnitude).First());
+            House(name + " steep", all.OrderByDescending(Slope).First());
+        }
         return places;
     }
 }
