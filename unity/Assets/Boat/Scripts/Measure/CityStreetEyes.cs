@@ -42,6 +42,8 @@ public static class CityStreetEyes
         return new Vector2(pts[0].x, pts[0].z);
     }
 
+    public static CityArea ShoreSquare(CityPlan p) => p.areas.Where(CityPlaces.IsPlace).OrderBy(a => (a.at - p.quay).magnitude).First();
+
     public static List<Place> Of(CityPlan p, System.Func<Vector2, float> ground)
     {
         var places = new List<Place>();
@@ -63,7 +65,7 @@ public static class CityStreetEyes
         Along("lane", p.streets.Where(s => StreetUpkeep.Lane(s) && s.Length > 30f && Off(s) > 120f), 3, 16);
         foreach (var square in p.areas.Where(CityPlaces.IsPlace).OrderByDescending(a => a.radius).Skip(1).Take(2))
             places.Add(new Place("square" + places.Count, square.at + (p.market - square.at).normalized * (square.radius - 1.5f), square.at));
-        var shore = p.areas.Where(CityPlaces.IsPlace).OrderBy(a => (a.at - p.quay).magnitude).First();
+        var shore = ShoreSquare(p);
         Vector2 inland = (p.market - p.quay).normalized, within = inland * (shore.radius - 2f), over = inland * (shore.radius + 16f);
         places.Add(new Place("shore-to-the-sea", shore.at + within, shore.at - inland * shore.radius));
         places.Add(new Place("shore-to-the-city", shore.at - within, shore.at + inland * shore.radius));
