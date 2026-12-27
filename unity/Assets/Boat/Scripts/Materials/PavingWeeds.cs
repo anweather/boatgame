@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// How near the weeds in paving (PavingGrowth) are drawn (#1769): each has a distance of its own at which it is gone, never farther than where it is FewDots dots tall on the screen nor than Farthest, and for most a good deal nearer by its rank, so that they grow fewer all the way out and end at no line; over the last Sinks of its way each shrinks into its joint instead of going out at once. Dot is the angle one dot of the screen takes, in radians.
+// How near the weeds in paving (PavingGrowth) are drawn (#1769): each has a distance of its own at which it is gone, never farther than where it is FewDots dots tall on the screen nor than Farthest, and for most a good deal nearer by its rank, so that they grow fewer all the way out and end at no line; over the last Sinks of its way each shrinks into its joint instead of going out at once. LevelAt is which of its plant's shapes it wears, the whole one only while it is near for its size. Dot is the angle one dot of the screen takes, in radians.
 public static class PavingWeeds
 {
-    public const float FewDots = 9f, Farthest = 38f, SoonestShare = 0.16f, Sinks = 0.3f, WholeTo = 2.5f, LowTo = 16f, Tall = 0.32f, Moved = 0.4f;
+    public const float FewDots = 9f, Farthest = 38f, SoonestShare = 0.16f, Sinks = 0.3f, WholeTo = 5f, LowTo = 22f, Tall = 0.32f, Moved = 0.4f;
 
     public static float DotOf(float fieldOfView, float dotsHigh) => 2f * Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(1f, dotsHigh);
 
@@ -15,5 +15,5 @@ public static class PavingWeeds
         return t * (2f - t);
     }
 
-    public static int LevelAt(float away) => away < WholeTo ? 0 : away < LowTo ? 1 : 2;
+    public static int LevelAt(float size, float away) => away < WholeTo * size ? 0 : away < LowTo * size ? 1 : 2;
 }

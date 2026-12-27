@@ -41,7 +41,7 @@ ruled away, and every line is read on eye-height stills (C121).
   5. *Stairs*: where a way is steeper than its rank allows, and up the 10 m terraces' banks (C100, C107); a square's
      other terrace reaches it by a stair (C119; ruled, not built).
   - What sets the ranks apart: width, grade, signs and, since C123, the floor (the main street flint set in chalk,
-    the other streets packed chalk, the lanes a chalk track) and what fronts it (shops and works on the main street);
+    the other streets packed chalk, the lanes a chalk track; with `-paved-streets` (#1769, off until seen in a build) all of them flat flags of chalk, told apart by how well they are kept) and what fronts it (shops and works on the main street);
     every home's front within 2 m of its street's edge (C114), and in the core houses wall to wall along the lane (C118).
 - **Edges:**
   - *The bank and ditch* round the land side, with a gate where each road leaves (C52), every gate on a major road

@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The weeds of a great city's paved streets round an eye (#1769): which of the chalk downs' plants stands for each growth of the paving (Kinds: a tuft, a weed, a flower), and, kept in squares, those near enough to be drawn (Near), each with its place, its plant's shape and its level by its distance, as PavingWeeds thins them. The places are the city's own.
+// The weeds of a great city's paved streets round an eye (#1769): which of the chalk downs' plants stands for each growth of the paving (Kinds: a tuft, a weed, a flower), and, kept in squares, those near enough to be drawn (Near), each with its place, its plant's shape and its level by its distance, as PavingWeeds thins them, sooner where they crowd (more than Roomy in a square). The places are the city's own.
 public sealed class StreetWeeds
 {
     public const float Square = 8f;
+    public const int Roomy = 90;
 
     public readonly struct Weed
     {
@@ -60,10 +61,11 @@ public sealed class StreetWeeds
 
     static void Near(List<Weed> list, Vector3 eye, float dot, System.Action<Weed, int, Matrix4x4> found)
     {
+        float room = Mathf.Min(1f, Mathf.Sqrt(Roomy / (float)list.Count));
         foreach (var w in list)
         {
-            float away = (w.at - eye).magnitude, shown = PavingWeeds.Shown(w.tall, w.rank, away, dot);
-            if (shown > 0.02f) found(w, PavingWeeds.LevelAt(away), Matrix4x4.TRS(w.at, Quaternion.Euler(0f, w.turn, 0f), Vector3.one * (w.size * shown)));
+            float away = (w.at - eye).magnitude / room, shown = PavingWeeds.Shown(w.tall, w.rank, away, dot);
+            if (shown > 0.02f) found(w, PavingWeeds.LevelAt(w.tall, away * room), Matrix4x4.TRS(w.at, Quaternion.Euler(0f, w.turn, 0f), Vector3.one * (w.size * shown)));
         }
     }
 }

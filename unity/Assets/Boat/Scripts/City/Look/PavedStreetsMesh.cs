@@ -152,7 +152,7 @@ public sealed partial class PavedStreets
                 float away = r <= rings ? p.half * r / rings : p.half + (r == rings + 1 ? Ledge : Skirt), a = 2f * Mathf.PI * (j % spokes) / spokes;
                 var off = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * away;
                 var q = p.line[0] + off;
-                float own = ground(q), y = r > rings + 1 ? own + Sunk : Mathf.Max(Clear(q), p.top) + Over;
+                float own = ground(q), y = r > rings + 1 ? own + Sunk : Mathf.Max(Clear(q) + SquareOver, p.top) + Over;
                 sets[r, j] = Put(p, q, 0f, y, b.from + new Vector2(Vector2.Dot(off, row), Vector2.Dot(off, p.way[0])), row);
             }
         Grid(sets, true);
@@ -174,7 +174,7 @@ public sealed partial class PavedStreets
             {
                 float t = c == 0 ? -half - 0.02f : c == 1 ? -half : c == 2 ? half : half + 0.02f;
                 var q = b.kerb[k] + side * t;
-                float y = (p.level == null ? Mathf.Max(Clear(q), p.top) : Height(p, q, hit.piece == null ? 0f : hit.along)) + Over + (c is 0 or 3 ? -0.05f : KerbOver);
+                float y = (p.level == null ? Mathf.Max(Clear(q) + (p.square ? SquareOver : 0f), p.top) : Height(p, q, hit.piece == null ? 0f : hit.along)) + Over + (c is 0 or 3 ? -0.05f : KerbOver);
                 var local = b.from + new Vector2(b.kerbAlong[k] * b.scale, (half - Mathf.Clamp(t, -half, half)) / KerbWide * deep);
                 var set = Put(p, q, hit.along, y, local, b.kerbWay[k], false);
                 set.hidden = false;

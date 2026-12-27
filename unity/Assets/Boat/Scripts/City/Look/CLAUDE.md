@@ -9,7 +9,10 @@ It is not the city's plan (`../../IslandMaker/City/`), its scene (`../Scene/`) o
   `CityFronted` what counts as a fronted street). `CityFronts` runs the pieces laid between and before them, each a class over the one shared `CityPieces`
   (what is taken, the doorways, the tally): `CityOpenGround`, `CityWallLaid` (in `CityFronts.cs`), `CityPlants`, `CityStreetSides`. The order they run in is the look:
   each finds what the ones before it took. `CityWaysClear` says where furniture may stand and what lies on a way.
-- **May reference:** `Boat.World`, `Boat.IslandMaker`, `Boat.CityKindFaces`, the building kit (`Boat.Kit`) and its drawer (`Boat.KitDrawn`, C164: `KitDrawn` and `KitLevels` were here, now `../../Kit/Drawn/`; the kit's paints and each look's material are the drawer's, through `MaterialFaces`).
+- **Paved streets** (#1769, `-paved-streets`, off): a city whose kit names a `paving` (chalk's) has its streets laid by `PavedStreets` (its pieces and who runs through where they meet; `PavedStreetsPacked` the kerbs and
+  the one map of stones; `PavedStreetsMesh` the tiles, and `Replaces`, which takes `CityPaving`'s plain skins away). `StreetUpkeep` says how old and how kept a place is, from the plan; `StreetWeeds` which weeds are near an eye.
+  Drawn by `../Scene/CityPaved` and `../Game/StreetWeedsShown`. The report and its pictures: `docs/research/looks/paved-streets/`; the bench: `tools/ashore-bench`, `--city paved`.
+- **May reference:** `Boat.World`, `Boat.Materials`, `Boat.LandPlan`, `Boat.IslandMaker`, `Boat.CityKindFaces`, the building kit (`Boat.Kit`) and its drawer (`Boat.KitDrawn`, C164: `KitDrawn` and `KitLevels` were here, now `../../Kit/Drawn/`; the kit's paints and each look's material are the drawer's, through `MaterialFaces`).
 - **Shaders:** none of its own; the kit's `Kit.shader` is the material library's (`../../Materials/Shaders/`), the city's own shaders are the game
   side's (`../Game/Shaders/`, R21). **Tests:** in the island maker's project (`core/Tests.Islandmaker/`:
   `KitMeshTests`, `CityBuildingsTests`, `KindPictureTests`, and `CityBlocksTests` and `CityPavingTests`, its Unity tests until #1548); none in Unity.
