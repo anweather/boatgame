@@ -458,6 +458,7 @@ before saying it passed; a plain run's count leaves the long ones out, and its l
 | Always | Takes |
 |---|---|
 | lint, compile, the Editor's tests (`check/tests.mjs`), the tools' tests | about 3 min |
+| the slow mode of health, `node tools/work/health.mjs --slow` (#1789; it runs the full lint itself): what only the compiler and the history know, the ten findings that matter most first; it fails when a kind it holds has grown, and says at the top of `health.mjs` which module has stood under 5 for a month | about 2 min |
 | `dotnet test core` (not its long set; the whole set, not the picked) | about 2.5 min |
 | the quick scripted run (`check/tour.mjs quick`) | under 2 min |
 | the islands' kept fingerprints, the long seeds test (`dotnet test core/Tests.Landplan --filter "FullyQualifiedName~IslandSeedsTests"`: seeds 1 to 20; T149, the waterfall and the shrine moved seeds 2 to 20 and only seed 1, in the plain set, was retaken, so it sat failing unseen; too slow for the plain set, every batch runs it whatever it touches) | about 2 min on 4 cores |

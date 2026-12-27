@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The health of the modules (#1789): each one's score from 1 to 10 and what costs it most, held against tools/work/health-known.txt at every commit (the lint) and kept a line a merge in tools/work/health-scores.txt.
+// The health of the modules (#1789): each one's score from 1 to 10 and what costs it most, held against tools/work/health-known.txt at every commit (the lint) and kept a line a merge in tools/work/health-scores.txt; --slow asks the compiler for what the text cannot tell (tools/work/health-slow.mjs).
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -12,6 +12,7 @@ const usage = `node tools/work/health.mjs                 each module's score an
 node tools/work/health.mjs --check         fails on what this change makes worse (the lint asks the same at every commit)
 node tools/work/health.mjs --write <name>  keeps today's numbers where they are no worse, and adds the merge's line to ${ScoresFile}
 node tools/work/health.mjs --accept <why>  the curator's: takes today's numbers as they are, worse ones too
+node tools/work/health.mjs --slow          the slow mode, by the compiler: minutes, no Unity Editor, no graphics card
 node tools/work/health.mjs --replay <day>  the merges since a day played again: which would have been stopped`;
 
 export const formula = 'score = 10 - uses/8 - 0.5 log2(1 + reached in/10) - 0.2 log2(1 + reaches out/10) - 0.5 log2(1 + statics/10) - 300 long/max(lines, 2000) - 0.4 log2(1 + lines x used by/50000), from 1 to 10';
@@ -33,6 +34,7 @@ function table({ modules }) {
 
 async function main(args) {
   if (args.includes('--help') || args.includes('-h')) { console.log(usage); return 0; }
+  if (args[0] === '--slow') return (await import('./health-slow.mjs')).main(args.slice(1));
   if (args[0] === '--replay') return (await import('./rules/health-replay.mjs')).main(args[1] ?? '2026-12-16');
   const paths = git('ls-files', '--cached', '--others', '--exclude-standard').split('\n').filter(Boolean), texts = new Map();
   for (const p of paths) if (isGame(p)) try { texts.set(p, read(p)); } catch { }
