@@ -791,42 +791,44 @@ float Density(float3 p, float dist, out float local, out float storm)
     [branch] if (HeapsClear && sheets <= 0.0)
     {
         local = 1.0;
-        return 0.0;
     }
-    bool castAlone = cast >= 1.0;
-    [branch] if (_CloudFluff > 0.0 && !castAlone) HeapWander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, placed.xz / WanderSpan, 0);
-    [branch] if (!castAlone && cast >= CastAlone) castAlone = CastClearsAll(p.xz - leant, CastClears * smoothstep(0.4, 1.0, cast), dist < 0.0, storm);
-    FairFound = false;
-    local = castAlone && cast < 1.0 ? 1.0 : 0.0;
-    [branch] if (!castAlone)
+    else
     {
-        [branch] if (_CloudFluff > 0.0 && layer >= 0.0 && layer <= 1.0) HeapField = PlainField(layer, placed, HeapWander);
-        [branch] if (!PlainHere) heaps = HeapsDensity(p, dist, sheets, local, storm);
-        float2 bodyIs = float2(local, storm);
-        float bodyThick = heaps;
-        [branch] if (PlainHere || FairFound) heaps = PlainHeaps(p, dist, sheets, local, storm);
-        [flatten] if (FairFound && bodyThick > heaps)
+        bool castAlone = cast >= 1.0;
+        [branch] if (_CloudFluff > 0.0 && !castAlone) HeapWander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, placed.xz / WanderSpan, 0);
+        [branch] if (!castAlone && cast >= CastAlone) castAlone = CastClearsAll(p.xz - leant, CastClears * smoothstep(0.4, 1.0, cast), dist < 0.0, storm);
+        FairFound = false;
+        local = castAlone && cast < 1.0 ? 1.0 : 0.0;
+        [branch] if (!castAlone)
         {
-            heaps = bodyThick;
-            local = bodyIs.x;
-            storm = bodyIs.y;
+            [branch] if (_CloudFluff > 0.0 && layer >= 0.0 && layer <= 1.0) HeapField = PlainField(layer, placed, HeapWander);
+            [branch] if (!PlainHere) heaps = HeapsDensity(p, dist, sheets, local, storm);
+            float2 bodyIs = float2(local, storm);
+            float bodyThick = heaps;
+            [branch] if (PlainHere || FairFound) heaps = PlainHeaps(p, dist, sheets, local, storm);
+            [flatten] if (FairFound && bodyThick > heaps)
+            {
+                heaps = bodyThick;
+                local = bodyIs.x;
+                storm = bodyIs.y;
+            }
+            heaps = max(heaps - CastClears * smoothstep(0.4, 1.0, cast), 0.0);
         }
-        heaps = max(heaps - CastClears * smoothstep(0.4, 1.0, cast), 0.0);
-    }
 #ifdef SKY_STORM_ALOFT
-    [flatten] if (tower.thick > heaps)
-    {
-        heaps = tower.thick;
-        local = tower.local;
-        storm = tower.storm;
-    }
+        [flatten] if (tower.thick > heaps)
+        {
+            heaps = tower.thick;
+            local = tower.local;
+            storm = tower.storm;
+        }
 #endif
-    [branch] if (cast > 0.0 && p.y > _CloudBase)
-    {
-        float castLocal, sheet = CastDensity(p, placed, dist, whole - CastGathers * (1.0 - cast), castLocal);
-        CastHere = sheet > 0.0 ? sheet / (sheet + heaps) : 0.0;
-        local = heaps + sheet > 0.0 ? lerp(local, castLocal, CastHere) : cast < 1.0 ? min(local, castLocal) : castLocal;
-        return heaps + sheet;
+        [branch] if (cast > 0.0 && p.y > _CloudBase)
+        {
+            float castLocal = 1.0, sheet = CastDensity(p, placed, dist, whole - CastGathers * (1.0 - cast), castLocal);
+            CastHere = sheet > 0.0 ? sheet / (sheet + heaps) : 0.0;
+            local = heaps + sheet > 0.0 ? lerp(local, castLocal, CastHere) : cast < 1.0 ? min(local, castLocal) : castLocal;
+            heaps += sheet;
+        }
     }
     return heaps;
 }
