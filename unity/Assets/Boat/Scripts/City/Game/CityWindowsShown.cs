@@ -10,7 +10,7 @@ public class CityWindowsShown : MonoBehaviour
     public const int WispsMost = 600;
     public static readonly Color WispDark = new(0.07f, 0.065f, 0.06f);
 
-    static readonly int GlowId = Shader.PropertyToID("_Glow"), LitId = Shader.PropertyToID("_Lit"), NearFromId = Shader.PropertyToID("_NearFrom"), NearToId = Shader.PropertyToID("_NearTo"), FadeId = Shader.PropertyToID("_Fade");
+    static readonly int GlowId = Shader.PropertyToID("_Glow"), LitId = Shader.PropertyToID("_Lit"), NearFromId = Shader.PropertyToID("_NearFrom"), NearToId = Shader.PropertyToID("_NearTo"), LeadedId = Shader.PropertyToID("_Leaded"), FadeId = Shader.PropertyToID("_Fade");
 
     public static bool Off => CommandLine.Has(OffFlag);
 
@@ -108,6 +108,7 @@ public class CityWindowsShown : MonoBehaviour
         MakeMeshes(on, holesAt);
         paneMaterial = new Material(city.windows) { name = "City windows", hideFlags = HideFlags.DontSave };
         paneMaterial.SetVector(FadeId, new Vector4(PanesFadeFrom, PanesGoneBy, 0f, 0f));
+        paneMaterial.SetFloat(LeadedId, city.Plan != null && KitBuildings.City(city.Plan.theme.kit) is { leaded: true } ? 1f : 0f);
         Drawn("Panes", panes, paneMaterial);
         if (city.farLights != null)
         {

@@ -11,7 +11,7 @@ public static partial class ChalkSquares
     public static SquarePiece Make(in SquareThing t)
     {
         float w = t.on.wide, d = t.on.deep;
-        var r = new KitRecipe(ChalkKit.Id, t.kind, BuildingRole.Furniture, true, w, d, t.seed);
+        var r = new KitRecipe(ChalkKit.Id, t.kind, BuildingRole.Furniture, true, w, d, t.seed, new KitVariant(t.seed));
         r.Begin(KitPart.Footing, Sarsen);
         var p = new SquarePiece(r);
         switch (t.kind)
@@ -38,6 +38,25 @@ public static partial class ChalkSquares
             default: return null;
         }
         return p.Restyled(look => look == Straw || look == CityLooks.HomeStraw ? ChalkCityParts.RoofStraw : look == CityLooks.OldThatch ? CityLooks.HomeThatch : look);
+    }
+
+    static readonly string[] Built = { SquareKind.Row, SquareKind.Arch, SquareKind.GardenWall, SquareKind.BackYard };
+
+    public static KitRecipe Dressed(KitRecipe r, int square, int own)
+    {
+        bool built = Array.IndexOf(Built, r.type) >= 0;
+        int roof = r.type == SquareKind.Row ? own : square;
+        string straw = ChalkCityDress.RoofOf(roof), wall = ChalkCityDress.WallLook(square, built ? own : square);
+        return r.Restyled(look => look switch
+        {
+            Flint => wall,
+            White => CityLooks.ChalkBlocks,
+            Sarsen when built => CityLooks.SarsenFoot,
+            ChalkCityParts.RoofStraw or CityLooks.HomeThatch or CityLooks.HomeStraw => straw,
+            Oak => CityLooks.RoughOak,
+            CityLooks.TreeBark => CityLooks.OldLog,
+            _ => look,
+        });
     }
 
     static void Fountain(SquarePiece p, int seed)

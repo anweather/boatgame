@@ -94,7 +94,7 @@ public static class SquareForms
         {
             s.Bounds(out var lo, out var hi);
             float wide = hi.x - lo.x, deep = hi.z - lo.z;
-            if (hi.y < 0.35f || hi.y > 1.15f || hi.y - lo.y > 0.3f || wide * Mathf.Min(deep, 1f) <= best || deep < 0.25f) continue;
+            if (hi.y < 0.25f || hi.y > 1.15f || wide * Mathf.Min(deep, 1f) <= best || deep < 0.25f) continue;
             best = wide * Mathf.Min(deep, 1f);
             (high, x0, x1, z) = (hi.y, lo.x + 0.08f, hi.x - 0.08f, lo.z + Mathf.Min(0.3f, deep * 0.5f));
         }

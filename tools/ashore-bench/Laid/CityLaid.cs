@@ -22,6 +22,7 @@ public sealed class CityLaid
 
     public string Said => said;
     public string Lamps { get; }
+    public string Stuffs { get; }
 
     public CityLaid(string folder, Scene.Subject of, IslandShape shape, IslandSites sites, View view, string[] asked)
     {
@@ -82,14 +83,15 @@ public sealed class CityLaid
             of.stands.Add(Flat("Street " + skin.surface, skin, skin.surface is CityPaving.Surface.Trodden or CityPaving.Surface.Bare ? KitPalette.SwatchOf(KitLook.Earth).colour : skin.surface == CityPaving.Surface.Wall ? KitMesh.ColourOf((CityThemes.KitOf(plan.theme)?.earthwork ?? EarthworkLooks.Plain).old) : KitPalette.SwatchOf(KitLook.Stone).colour));
         }
         of.stands.Add(Flat("Quay deck", Boards(plan), new Color(0.46f, 0.39f, 0.3f)));
-        foreach (var (name, mesh) in Built(eyes, furniture)) of.stands.Add(PlaceScene.Kit(name, mesh, eyes, false));
+        var stuffs = new StuffsLaid();
+        foreach (var (name, mesh) in Built(eyes, furniture)) of.stands.Add(PlaceScene.Kit(name, stuffs.Taken(mesh), eyes, false));
         if (squares != null)
             foreach (var q in squares.squares)
             {
                 float away = eyes.Min(e => (e - q.Middle).magnitude);
                 bool whole = away < q.Whole;
                 foreach (var (what, mesh) in new[] { ("Houses of ", whole ? q.houses : away < 600f ? q.housesPlain : q.housesBlock), ("Things of ", away > SquaresLaid.ThingsTo ? new KitMesh() : whole ? q.things : q.thingsPlain) })
-                    if (mesh.Triangles > 0) of.stands.Add(PlaceScene.Kit(what + q.laid.site.name, mesh, eyes, whole));
+                    if (mesh.Triangles > 0) of.stands.Add(PlaceScene.Kit(what + q.laid.site.name, stuffs.Taken(mesh), eyes, false));
                 if (away < SquaresLaid.ThingsTo) Water(of, q.water);
             }
         if (squares != null)
@@ -99,6 +101,7 @@ public sealed class CityLaid
             var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, ground, KitBuildings.People(plan.theme.kit));
             if (people != null) of.stands.Add(people);
         }
+        Stuffs = stuffs.Write(folder, "tools/ashore-bench/build/stuffs");
         if (lived) Lamps = CityLampsLaid.Write(folder, plan, blocks, squares, furniture, ground, view.hour);
         for (int k = of.stands.Count - 1; k >= 0; k--)
             if (of.stands[k].by != StandBy.Own && of.stands[k].places.Count > 1) of.stands[k].places.RemoveAll(m => plan.streets.Any(s => s.way.Nearest(new Vector2(m.m03, m.m23), out _) < s.way.halfWidth + 0.5f));
@@ -133,6 +136,7 @@ public sealed class CityLaid
             else if (away < (work ? WorksMiddle : Middle) && k.recipe.role != BuildingRole.Furniture) plain.Add(k.recipe, k.corner, k.turn, k.mirrored);
             else if (k.recipe.role != BuildingRole.Furniture) block.AddBlock(k.recipe, k.corner, k.turn, k.mirrored);
         }
+        if (KitBuildings.Grained(plan.theme.kit)) KitGrain.LaidAll(whole);
         yield return ("City", whole);
         yield return ("Plain", plain);
         yield return ("Block", block);

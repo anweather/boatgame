@@ -87,7 +87,7 @@ public static class CapSquares
         foreach (bool inner in new[] { false, true })
             new Grown(r).Sheet(sides, 4, (i, j) => At(i, new[] { -0.1f, 0.98f, 1.95f, 2.2f, 2.5f }[j], round * new[] { 1.12f, 1f, 0.95f, 0.98f, 1.06f }[j] - (inner ? 0.1f : 0f)), (i, j) => (i * 3 + j) % 7 == 0 ? CityLooks.CapFoot : Flesh, true, inner, (i, j) => j == 1 && Window(i) || j < 2 && Door(i));
         r.Box(Shelf, new Vector3(m.x - 0.95f, 0.96f, 0.02f), new Vector3(m.x + 0.95f, 1.05f, 0.62f));
-        Stuff.Wares(r, trade, m.x - 0.88f, m.x + 0.88f, 1.05f, 0.3f, seed);
+        Stuff.Wares(p, trade, m.x - 0.88f, m.x + 0.88f, 1.05f, 0.3f, seed);
         Turned(r, m, 18, (i, j) => j == 0 ? CityLooks.CapGill : j == 1 ? CityLooks.CapRim : seed % 2 == 0 ? Skin : Old, (2.45f, 0.9f), (2.28f, 1.85f), (2.36f, 1.92f), (2.8f, 1.66f), (3.2f, 1f), (3.38f, 0.02f));
         p.Solid(m.x - 1f, 0f, 0f, m.x + 1f, 1.05f, 0.62f).Solid(m.x - 1.25f, 0f, 0.6f, m.x - 1.05f, 2.2f, 2.1f).Solid(m.x + 1.05f, 0f, 0.6f, m.x + 1.25f, 2.2f, 2.1f);
     }

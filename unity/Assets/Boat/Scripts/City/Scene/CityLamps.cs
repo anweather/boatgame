@@ -7,8 +7,8 @@ public class CityLamps : MonoBehaviour
 {
     public const float LampHigh = 0.92f, FireHigh = 0.5f, LampRange = 12f, FireRange = 16f, LampBright = 2.6f, FireBright = 4f, FlameSize = 0.11f, TableFrom = 14f, TableHigh = 0.86f, TableRange = 5f, TableBright = 1.4f;
     public const string NightOffFlag = "-no-night-lights", LampPost = "lamp post";
-    public const float ComesOnOver = 0.25f, FadesFrom = 300f, GoneBy = 500f, PostHigh = 0.92f, PostFlame = 0.12f, PostFlameHigh = 0.2f, PostBright = 2.4f, PostRange = 11f, PostLightBright = 2.2f, PostLightWithin = 45f, PostsEvery = 0.25f;
-    public const int PostLights = 4;
+    public const float ComesOnOver = PostFlame.ComesOnOver, FadesFrom = 300f, GoneBy = 500f, PostHigh = 0.92f, PostBright = PostFlame.Bright, PostRange = PostFlame.LightReach, PostLightBright = PostFlame.LightBright, PostLightWithin = PostFlame.LightWithin, PostsEvery = 0.25f;
+    public const int PostLights = PostFlame.Lights;
 
     public static bool NightShown = !CommandLine.Has(NightOffFlag);
 
@@ -35,6 +35,8 @@ public class CityLamps : MonoBehaviour
         postsRoot = new GameObject("Lamp posts lit").transform;
         postsRoot.SetParent(root, false);
         var mesh = new KitMesh { plainBones = true };
+        var skin = mesh.Of(CityLooks.Window);
+        var flameColours = new List<Color>();
         var at = new List<Vector3>();
         var colours = new List<Color>();
         var corners = new List<Vector2>();
@@ -50,7 +52,8 @@ public class CityLamps : MonoBehaviour
                 var head = new Vector3(p.at.x, y, p.at.y) + (p.flame ?? Vector3.up * PostHigh);
                 posts.Add(head);
                 headHigh = head.y - y;
-                mesh.Add(new KitSolid(SolidShape.Round, CityLooks.Window, -1, head, new Vector3(PostFlame, PostFlameHigh, PostFlame), Quaternion.identity, 0, 0f, BoneForm.Plain), Vector3.zero, Quaternion.identity);
+                mesh.Add(PostFlame.Shape(head), Vector3.zero, Quaternion.identity);
+                for (int i = flameColours.Count; i < skin.vertices.Count; i++) flameColours.Add(PostFlame.At(Night.look.flame, PostFlame.Up(head, skin.vertices[i])));
             }
             int first = at.Count;
             foreach (var c in new[] { new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(1f, 1f), new Vector2(-1f, 1f) })
@@ -61,9 +64,6 @@ public class CityLamps : MonoBehaviour
             }
             tris.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
         }
-        var skin = mesh.Of(CityLooks.Window);
-        var flameColours = new Color[skin.vertices.Count];
-        for (int i = 0; i < flameColours.Length; i++) flameColours[i] = Night.look.flame;
         flames = new Mesh { name = "Lamp posts' flames", hideFlags = HideFlags.DontSave };
         flames.SetVertices(skin.vertices);
         flames.SetNormals(skin.normals);

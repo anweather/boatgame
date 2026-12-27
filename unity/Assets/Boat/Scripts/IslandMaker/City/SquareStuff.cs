@@ -23,7 +23,7 @@ public sealed class SquareStuff
 
     SquarePiece Make(in SquareThing t)
     {
-        var r = new KitRecipe(city, t.kind, BuildingRole.Furniture, true, t.on.wide, t.on.deep, t.seed);
+        var r = new KitRecipe(city, t.kind, BuildingRole.Furniture, true, t.on.wide, t.on.deep, t.seed, new KitVariant(t.seed));
         r.Begin(KitPart.Footing, stone);
         var p = new SquarePiece(r);
         switch (t.kind)
@@ -80,7 +80,7 @@ public sealed class SquareStuff
         p.Solid(dx + 0.1f, 0f, dz + 0.05f, dx + own.frontage - 0.1f, Mathf.Max(0.5f, high), dz + Mathf.Min(own.depth, 1.1f));
         awning?.Invoke(r, seed);
         if (shut) Covered(r, dx + x0, dx + x1, high, dz + z, seed);
-        else Wares(r, trade, dx + x0, dx + x1, high, dz + z, seed);
+        else Wares(p, trade, dx + x0, dx + x1, high, dz + z, seed);
     }
 
     void Covered(KitRecipe r, float x0, float x1, float y, float z, int seed) => new Grown(r).Sheet(7, 4, (i, j) =>
@@ -89,7 +89,9 @@ public sealed class SquareStuff
         return new Vector3(Mathf.Lerp(x0 - 0.05f, x1 + 0.05f, i / 7f), j is 0 or 4 ? y - 0.22f : y + (j == 2 ? lump : 0.04f), z + new[] { -0.4f, -0.36f, 0f, 0.36f, 0.4f }[j]);
     }, (_, _) => CityLooks.SackCloth, false, true);
 
-    public void Wares(KitRecipe r, string trade, float x0, float x1, float y, float z, int seed)
+    public void Wares(SquarePiece p, string trade, float x0, float x1, float y, float z, int seed) => p.Goods(y, () => Laid(p.recipe, trade, x0, x1, y, z, seed));
+
+    void Laid(KitRecipe r, string trade, float x0, float x1, float y, float z, int seed)
     {
         var g = new Grown(r) { shown = GrownShown.Whole };
         float step = trade switch { "fish" => 0.18f, "eggs" => 0.44f, "cloth" => 0.38f, "blades" => 0.2f, _ => 0.33f };
@@ -111,9 +113,9 @@ public sealed class SquareStuff
                     break;
                 case "jars": SmallThings.Jar(g, at, 0.2f + 0.08f * u, 0.22f + 0.2f * u, k % 2 == 0 ? clay : pale, k % 3 == 0 ? board : null, k % 3 == 1 ? dyes[0] : null); break;
                 case "blades":
-                    r.Add(SolidShape.Pyramid, stone, at + Vector3.up * 0.03f, new Vector3(0.09f, 0.3f + 0.1f * u, 0.03f), Quaternion.Euler(90f, 20f * (u - 0.5f), 0f));
+                    r.Add(SolidShape.Pyramid, stone, at + Vector3.up * 0.015f, new Vector3(0.09f, 0.3f + 0.1f * u, 0.03f), Quaternion.Euler(90f, 20f * (u - 0.5f), 0f));
                     break;
-                case "heaps": r.Add(SolidShape.Cone, k % 3 == 1 ? dyes[0] : pale, at + Vector3.up * 0.11f, new Vector3(0.34f, 0.22f + 0.06f * u, 0.34f), Quaternion.identity); break;
+                case "heaps": r.Add(SolidShape.Cone, k % 3 == 1 ? dyes[0] : pale, at + Vector3.up * (0.11f + 0.03f * u), new Vector3(0.34f, 0.22f + 0.06f * u, 0.34f), Quaternion.identity); break;
                 case "bundles":
                     r.Add(SolidShape.Round, weave, at + Vector3.up * 0.09f, new Vector3(0.18f, 0.46f, 0.18f), Quaternion.Euler(90f, 12f * (u - 0.5f), 0f));
                     r.Add(SolidShape.Round, CityLooks.Rope, at + Vector3.up * 0.09f, new Vector3(0.2f, 0.05f, 0.2f), Quaternion.Euler(90f, 12f * (u - 0.5f), 0f));
@@ -174,7 +176,7 @@ public sealed class SquareStuff
         wall(new Vector3(x0, y, z0 - 0.04f), new Vector3(x1, sill, z0 + 0.05f), true);
         r.Box(board, new Vector3(x0 - 0.06f, sill, z0 - 0.38f), new Vector3(x1 + 0.06f, sill + 0.07f, z0 + 0.3f));
         ChalkParts.Bar(r, post, new Vector3(x0, top - 0.08f, z0), new Vector3(x1, top - 0.08f, z0), 0.12f);
-        Wares(r, trade, x0 + 0.08f, x1 - 0.08f, sill + 0.07f, z0 - 0.05f, seed);
+        Wares(p, trade, x0 + 0.08f, x1 - 0.08f, sill + 0.07f, z0 - 0.05f, seed);
         if (trade == "fish") for (int k = 0; k < 6; k++) Fish(r, new Vector3(x0 + 0.35f + 0.38f * k, top - 0.3f, z0 + 0.2f), 0.3f, 90f, true);
         p.Solid(x0 - 0.1f, 0f, z0 - 0.35f, x1 + 0.1f, 1.05f, z0 + 0.3f).Solid(x0 - 0.05f, 0f, z0 + 0.3f, x0 + 0.06f, 2.1f, z1).Solid(x1 - 0.06f, 0f, z0 + 0.3f, x1 + 0.05f, 2.1f, z1).Solid(x0, 0f, z1 - 0.06f, x1 - way, 2.1f, z1 + 0.04f);
     }

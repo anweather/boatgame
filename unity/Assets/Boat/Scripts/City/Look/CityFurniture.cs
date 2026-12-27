@@ -143,6 +143,8 @@ public sealed class CityFurniture
             if (p.kind == "bollard" && !BollardServes(y)) continue;
             var mesh = followed && city.following.TryGetValue(p.piece ?? "", out var along) ? Following(p, y, ground, along) : Shaped(p, y, city, FootingOf(plan.theme.id));
             if (mesh == null || mesh.skins.Count == 0) continue;
+            if (p.kind == CitySquares.Stone && city != null && KitBuildings.Grained(city.id))
+                foreach (var k in mesh.skins) surfaces.Add(k.look);
             Into(mesh, TileOf(p.at, SmallLevels.ClassOf(SizeOf(mesh))));
             var flame = KitBuildings.FlameOf(city, p.piece);
             placed.Add(flame == null ? p : new Placed(p.kind, p.piece, p.at, p.facing, Turned(p.facing) * flame.Value));
@@ -150,7 +152,7 @@ public sealed class CityFurniture
             if (p.kind != "jaw gate" && ways.OnAStreet(p.at)) onWay++;
             if (ways.NearADoor(p.at)) atDoor++;
         }
-        if (!followed) return;
+        if (surfaces.Count == 0) return;
         foreach (var tile in tiles.Values)
             for (int i = 0; i < tile.skins.Count; i++)
                 if (surfaces.Contains(tile.skins[i].look)) tile.skins[i] = KitGrain.Laid(tile.skins[i]);

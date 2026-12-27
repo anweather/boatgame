@@ -263,7 +263,7 @@ public static class KitDrawn
     public static MeshRenderer Paletted(Transform parent, string name, KitMesh mesh, bool asSeen = false, bool even = false)
     {
         int count = 0, indices = 0;
-        bool Alone(KitMesh.Skin k) => Apart(k.look) && !(even && KitEven.Is(k));
+        bool Alone(KitMesh.Skin k) => k.Painted && k.grain != null || Apart(k.look) && !(even && KitEven.Is(k));
         var plain = mesh.skins.FindAll(k => !Alone(k));
         foreach (var k in mesh.skins)
             if (Alone(k)) Skin(parent, name, k, false);

@@ -168,6 +168,63 @@ public class SquaresLaidTests
         }
     }
 
+    static readonly string[] Sold = SquareLaying.Trades.Concat(SquareLaying.KioskTrades).Distinct().ToArray();
+
+    [Test]
+    public void EveryGoodRestsOnItsBoard([ValueSource(nameof(Cities))] string city)
+    {
+        var wrong = new SortedSet<string>();
+        int asked = 0;
+        foreach (string kind in new[] { SquareKind.ClothStall, SquareKind.Kiosk, SquareKind.Row, SquareKind.Hall })
+            foreach (string trade in Sold)
+                for (int seed = 1; seed < 6; seed++)
+                {
+                    var piece = Kit(city).make(Thing(kind, seed * 37, trade));
+                    if (piece == null) continue;
+                    foreach (var g in piece.goods) asked += Rested(piece.recipe, g, $"{kind}, {trade}", wrong);
+                }
+        Assert.Greater(asked, 100, "goods were found");
+        Assert.IsEmpty(wrong, $"{city}: {string.Join("; ", wrong.Take(12))}");
+    }
+
+    static IEnumerable<List<Vector3>> Grown(GrownSkin skin, int from, int to)
+    {
+        var root = new Dictionary<int, int>();
+        int Root(int v)
+        {
+            while (root.TryGetValue(v, out int up) && up != v) v = up;
+            return v;
+        }
+        for (int t = from; t < to; t++)
+        {
+            int v = skin.triangles[t], first = skin.triangles[t - t % 3];
+            if (!root.ContainsKey(v)) root[v] = v;
+            root[Root(v)] = Root(first);
+        }
+        return root.Keys.ToList().GroupBy(Root).Select(g => g.Select(v => skin.vertices[v]).ToList());
+    }
+
+    static int Rested(KitRecipe r, SquareGoods g, string said, ISet<string> wrong)
+    {
+        List<Vector3> Solid(KitSolid s)
+        {
+            var m = new KitMesh { plainBones = true };
+            m.Add(s, Vector3.zero, Quaternion.identity);
+            return m.skins.SelectMany(k => k.vertices).ToList();
+        }
+        var goods = Enumerable.Range(g.solidsFrom, g.solidsTo - g.solidsFrom).Select(i => Solid(r.near[i])).Concat(Enumerable.Range(0, g.grownTo.Count).SelectMany(i => Grown(r.grown[i], g.GrownFrom(i), g.grownTo[i]))).Where(v => v.Count > 0).Select(v => (lo: v.Aggregate(Vector3.Min), hi: v.Aggregate(Vector3.Max))).ToList();
+        var boards = Enumerable.Range(0, r.near.Count).Where(i => i < g.solidsFrom || i >= g.solidsTo).Select(i => Solid(r.near[i])).Select(v => (lo: v.Aggregate(Vector3.Min), hi: v.Aggregate(Vector3.Max))).ToList();
+        bool Over((Vector3 lo, Vector3 hi) a, (Vector3 lo, Vector3 hi) b) => a.lo.x < b.hi.x - 0.01f && a.hi.x > b.lo.x + 0.01f && a.lo.z < b.hi.z - 0.01f && a.hi.z > b.lo.z + 0.01f;
+        foreach (var one in goods)
+        {
+            bool onAnother = goods.Any(o => !o.Equals(one) && Over(one, o) && o.lo.y < one.lo.y && o.hi.y > one.lo.y - 0.01f);
+            if (onAnother) continue;
+            float least = boards.Where(b => Over(one, b)).Select(b => one.lo.y - b.hi.y).DefaultIfEmpty(9f).OrderBy(Mathf.Abs).First();
+            if (Mathf.Abs(least) > 0.0101f) wrong.Add($"{said} hangs {least * 100f:0} cm over its board (at {g.board:0.00}; {one.lo} to {one.hi})");
+        }
+        return goods.Count;
+    }
+
     [Test]
     public void WaterFallsDownIntoWater([ValueSource(nameof(Cities))] string city)
     {

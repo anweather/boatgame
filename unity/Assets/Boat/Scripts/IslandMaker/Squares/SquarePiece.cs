@@ -10,22 +10,35 @@ public sealed class SquarePiece
     public readonly List<SquarePool> pools = new();
     public readonly List<SquareFall> falls = new();
     public readonly List<Vector3> lamps = new();
+    public readonly List<SquareGoods> goods = new();
 
     public SquarePiece(KitRecipe recipe) => this.recipe = recipe;
 
-    public SquarePiece Restyled(Func<string, string> look)
+    public SquarePiece Restyled(Func<string, string> look) => As(recipe.Restyled(look));
+
+    public SquarePiece As(KitRecipe own)
     {
-        var other = new SquarePiece(recipe.Restyled(look));
+        var other = new SquarePiece(own);
         other.solid.AddRange(solid);
         other.pools.AddRange(pools);
         other.falls.AddRange(falls);
         other.lamps.AddRange(lamps);
+        other.goods.AddRange(goods);
         return other;
     }
 
     public SquarePiece Solid(float x0, float y0, float z0, float x1, float y1, float z1)
     {
         solid.Add((new Vector3(x0, y0, z0), new Vector3(x1, y1, z1)));
+        return this;
+    }
+
+    public SquarePiece Goods(float board, Action lay)
+    {
+        int solids = recipe.near.Count;
+        var grown = recipe.grown.ConvertAll(g => g.triangles.Count);
+        lay();
+        goods.Add(new SquareGoods(board, solids, recipe.near.Count, grown, recipe.grown.ConvertAll(g => g.triangles.Count)));
         return this;
     }
 
@@ -46,6 +59,24 @@ public sealed class SquarePiece
         falls.Add(new SquareFall(lip, foot, wide));
         return this;
     }
+}
+
+public readonly struct SquareGoods
+{
+    public readonly float board;
+    public readonly int solidsFrom, solidsTo;
+    public readonly List<int> grownFrom, grownTo;
+
+    public SquareGoods(float board, int solidsFrom, int solidsTo, List<int> grownFrom, List<int> grownTo)
+    {
+        this.board = board;
+        this.solidsFrom = solidsFrom;
+        this.solidsTo = solidsTo;
+        this.grownFrom = grownFrom;
+        this.grownTo = grownTo;
+    }
+
+    public int GrownFrom(int skin) => skin < grownFrom.Count ? grownFrom[skin] : 0;
 }
 
 public readonly struct SquarePool
@@ -81,6 +112,7 @@ public delegate SquarePiece SquareMaker(in SquareThing thing);
 public sealed class SquareKit
 {
     public readonly SquareMaker make;
+    public Func<KitRecipe, int, int, KitRecipe> dress;
     public bool rows = true;
     public string[] without = Array.Empty<string>();
 

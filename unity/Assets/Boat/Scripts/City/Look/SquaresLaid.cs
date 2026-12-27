@@ -52,8 +52,9 @@ public sealed class SquaresLaid
 
     public static SquaresLaid Lay(CityPlan plan, CityBlocks blocks, Func<Vector2, float> ground)
     {
-        var l = new SquaresLaid();
-        var kit = KitBuildings.City(CityThemes.KitOf(plan.theme)?.id)?.squares;
+        string city = CityThemes.KitOf(plan.theme)?.id;
+        var l = new SquaresLaid { dressed = KitBuildings.Grained(city) ? city : null };
+        var kit = KitBuildings.City(city)?.squares;
         if (kit == null) return l;
         var stands = new List<(Vector2 mid, Vector2 front, float wide, float deep)>(blocks.made);
         stands.AddRange(blocks.kept);
@@ -64,14 +65,18 @@ public sealed class SquaresLaid
         return l;
     }
 
+    const float PaintedLeast = 0.002f;
+    const int PaintedMost = 20;
+    string dressed;
+
     Square Laid(SquareSite site, SquareMaker make, Func<Vector2, float> ground)
     {
         var q = new Square { laid = SquareLaying.Lay(site), y = ground(site.at) };
         known.squares.Add(q.laid);
         foreach (var t in q.laid.things) Stand(q, t, make, ground);
         if (q.laid.pipe is { } pipe) Pipe(q, pipe.from, pipe.to, make, ground);
-        q.things = Gathered(q, false, KitMesh.Made());
-        q.houses = Gathered(q, true, KitMesh.Made());
+        q.things = Painted(Gathered(q, false, KitMesh.Made()));
+        q.houses = Painted(Gathered(q, true, KitMesh.Made()));
         q.thingsPlain = Gathered(q, false, Plain());
         q.housesPlain = Gathered(q, true, Plain());
         q.housesBlock = new KitMesh();
@@ -90,6 +95,12 @@ public sealed class SquaresLaid
         return q;
     }
 
+    KitMesh Painted(KitMesh mesh)
+    {
+        if (dressed != null) GrainWidest.Laid(mesh.skins, PaintedLeast, PaintedMost);
+        return mesh;
+    }
+
     static KitMesh Plain() => new() { plain = true, plainBones = true, leavesWithin = true, leavesApart = true };
 
     public static bool House(string kind) => kind == SquareKind.Row || kind == SquareKind.Arch || kind == SquareKind.Hall;
@@ -101,17 +112,18 @@ public sealed class SquaresLaid
         return into;
     }
 
-    static void Stand(Square q, in SquareThing t, SquareMaker make, Func<Vector2, float> ground)
+    void Stand(Square q, in SquareThing t, SquareMaker make, Func<Vector2, float> ground)
     {
         var piece = make(t);
         if (piece == null) return;
+        if (dressed != null) piece = piece.As((KitBuildings.City(dressed).squares.dress ?? KitBuildings.Dressed)(piece.recipe, q.laid.site.seed, t.seed));
         var front = t.on.front;
         var turn = Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y), Vector3.up);
         var foot = new Vector3(t.on.mid.x, ground(t.on.mid) + Over, t.on.mid.y);
         q.placed.Add(new Placed(t, piece, foot - turn * new Vector3(piece.recipe.frontage * 0.5f, 0f, piece.recipe.depth * 0.5f), turn));
     }
 
-    static void Pipe(Square q, Vector2 from, Vector2 to, SquareMaker make, Func<Vector2, float> ground)
+    void Pipe(Square q, Vector2 from, Vector2 to, SquareMaker make, Func<Vector2, float> ground)
     {
         var way = (to - from).normalized;
         float start = SquareSizes.Of(q.laid.things.Find(t => t.kind == SquareKind.Fountain || t.kind == SquareKind.WallFountain).kind).y * 0.5f;

@@ -130,23 +130,7 @@ public sealed class TownMade
     public const int GrainedMost = 9;
     public const float GrainedLeast = 0.004f;
 
-    public static void Grained(List<KitMesh.Skin> skins)
-    {
-        var wide = skins.Select(Area).ToArray();
-        float all = wide.Sum();
-        foreach (int i in Enumerable.Range(0, skins.Count).Where(i => wide[i] >= GrainedLeast * all && KitGrain.StuffOf(skins[i].look) != null).OrderByDescending(i => wide[i]).Take(GrainedMost).ToList()) skins[i] = KitGrain.Laid(skins[i]);
-    }
-
-    static float Area(KitMesh.Skin k)
-    {
-        float sum = 0f;
-        for (int t = 0; t + 2 < k.triangles.Count; t += 3)
-        {
-            var a = k.vertices[k.triangles[t]];
-            sum += 0.5f * Vector3.Cross(k.vertices[k.triangles[t + 1]] - a, k.vertices[k.triangles[t + 2]] - a).magnitude;
-        }
-        return sum;
-    }
+    public static void Grained(List<KitMesh.Skin> skins) => GrainWidest.Laid(skins, GrainedLeast, GrainedMost);
 
     static IEnumerable<KitMesh.Skin> Rocky(IEnumerable<(Vector3[] at, int[] tris)> rock)
     {

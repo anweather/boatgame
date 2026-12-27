@@ -596,6 +596,7 @@ IslandMaker/City/NewVillage/NewLifeThings.cs
 IslandMaker/City/NewVillage/RisingHome.cs
 IslandMaker/City/NewVillage/SpotFinder.cs
 IslandMaker/City/PeakColours.cs
+IslandMaker/City/PostFlame.cs
 IslandMaker/City/Quarters/BoneFolk.cs
 IslandMaker/City/Quarters/BoneGreat.cs
 IslandMaker/City/Quarters/BoneHomeThings.cs
@@ -923,9 +924,9 @@ IslandMaker/Spires/SpireWay.cs
 IslandMaker/SquareShelf.cs
 IslandMaker/Squares/CitySquareSites.cs
 IslandMaker/Squares/SquareFilling.cs
+IslandMaker/Squares/SquareGrounds.cs
 IslandMaker/Squares/SquareLaying.cs
 IslandMaker/Squares/SquarePiece.cs
-IslandMaker/Squares/SquareGrounds.cs
 IslandMaker/Squares/SquareRows.cs
 IslandMaker/Squares/SquareSite.cs
 IslandMaker/Squares/SquareSizes.cs
@@ -961,6 +962,7 @@ Kit/CloverKnot.cs
 Kit/FlamePaint.cs
 Kit/GabledThatch.cs
 Kit/GrainPaint.cs
+Kit/GrainWidest.cs
 Kit/GrownPaint.cs
 Kit/HollowLook.cs
 Kit/HomeGrain.cs

@@ -19,6 +19,10 @@ public static class ChalkCityDress
         return Mathf.Clamp(by + (own < 0.18f ? -1 : own > 0.82f ? 1 : 0), 0, Walls.Length - 1);
     }
 
+    public static string WallLook(int street, int house) => Walls[WallOf(street, house)];
+
+    public static string RoofOf(int house) => Roofs[Mathf.FloorToInt(Seeded.Unit(house, HouseSalt + 2) * Roofs.Length) % Roofs.Length];
+
     public static KitRecipe Of(KitRecipe from, int street, int house)
     {
         int wall = WallOf(street, house);

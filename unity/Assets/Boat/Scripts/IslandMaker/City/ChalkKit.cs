@@ -100,6 +100,7 @@ public static class ChalkKit
         villagePlay = "oak seesaw",
         doorLamp = "chalk cresset",
         dress = ChalkCityDress.Of,
+        leaded = true,
         streetWall = CityLooks.KnappedDark,
         bareGround = CityLooks.GreyChalk,
         sides = ChalkCitySides.Lay,
@@ -132,7 +133,7 @@ public static class ChalkKit
             ["chalk step"] = "chalk step",
         },
         stair = KitStair.Stone(Flint, Chalk, Chalk),
-        squares = new SquareKit(ChalkSquares.Make),
+        squares = new SquareKit(ChalkSquares.Make) { dress = ChalkSquares.Dressed },
     };
 
     static KitType Sized(KitType t)
