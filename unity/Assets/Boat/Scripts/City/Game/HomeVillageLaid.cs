@@ -27,7 +27,7 @@ public static class HomeVillageLaid
         IslandPlan.VillageRoofsOf = Made ? Roofs : null;
     }
 
-    public const float CrownReach = HomeFlameTree.Spread * 1.2f + 2f, CrownUnder = 8f;
+    public const float CrownReach = HomeFlameTree.Spread * 1.3f + 6f, CrownUnder = 8f;
 
     static Vector4 Crown(HomeVillagePlan plan)
     {
