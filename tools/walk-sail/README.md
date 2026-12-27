@@ -34,7 +34,7 @@ place's data is at most 960,000 bytes, and its text a multiple of four long, as 
 |---|---|
 | `Rules/` | C# run by .NET and the page alike: `Afloat` (boat, wind, ground, posts, painter), `Alike` (keeping two pages the same), `HerWord` (what is told of her), `Crew` (who has oar and rope), `Which` (which raft is one's own), `Deck` (feet, hands, water, looking past the sail), `Lull` (the wind that turns), `SailSeen`, `Aboard`; `Trial`, `TwoTrial` |
 | `Rules/FirstSquall.cs`, `Begins/` | the squall that takes the first mast; the beach's parts in one's hands and the first hand raised, turned into `begins.js` |
-| `Told/`, `kept/` | .NET tells the crossing, the raft's faces and the beach's parts; what it told, kept, with the cay without the raft's parts (`kept/the-cay`) |
+| `Told/`, `kept/` | .NET tells the crossing, the raft's faces and the beach's parts; what it told, kept, with the cay without the raft's parts (`kept/the-cay`: `caytold <build>/cay-told 1 bare`, `walk-page/make.mjs --only the-cay --again`, its two files copied here; again when home or the cay has changed) |
 | `page/` | `voyage.js` joins it to the walk (`walk-page/page/main.js` asks for it at the cay, or when a raft is heard of at home); `mates.js` the others aboard; `worker.js` sails her; `water.js`, `raft.js`, `farisle.js` draw; `morning.js` is the first ten minutes, with `ring.js` (the marks), `day.js` (the light), `beachseen.js` (the parts, the ghosts), `watched.js` (the strip) |
 
 Keys: click (or E) takes hold and lets go; A D the oar, W S the sheet; C sits, F points.

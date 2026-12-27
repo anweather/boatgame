@@ -7,7 +7,7 @@ const Colours = { cap: '#e4ffe9', bone: '#fbf3df', chalk: '#ffffff', cone: '#ffe
 const Said = 0.955, Pad = 0.85, Fades = 0.45, Comes = 0.16, Larger = 0.09, Far = 8;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
-const Laid = {
+export const Laid = {
   vert: `layout(location=0) in vec4 at; layout(location=1) in vec2 how; uniform vec2 wide; out vec2 uv; out vec2 is;
 void main() { uv = at.zw; is = how; gl_Position = vec4(at.x / wide.x, at.y / wide.y, 0.0, 1.0); }`,
   frag: `in vec2 uv; in vec2 is; uniform sampler2D letters, behind; uniform vec4 from; uniform vec3 colour; uniform float glows, most; out vec4 seen_;

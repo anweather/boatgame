@@ -19,7 +19,7 @@ float sailShade(vec3 p) {
   float in_ = smoothstep(clothSize.x + soft, clothSize.x - soft, abs(along)) * smoothstep(clothSize.y - soft, clothSize.y + soft, hit.y) * smoothstep(clothSize.z + soft, clothSize.z - soft, hit.y);
   return mix(1.0, 0.3, in_);
 }`;
-const solid = {
+export const solid = {
   vert: `
 uniform mat4 seen, body, own;
 layout(location=0) in vec4 corner;
@@ -47,7 +47,7 @@ void main() {
   colour = toned(hazed(surfaced(own_, mix(0.12, 0.55, wet), at, m, open_, vec3(0.0), sailShade(local)), at));
 }`,
 };
-const cloth = {
+export const cloth = {
   vert: `
 uniform mat4 seen, body;
 layout(location=0) in vec3 place;

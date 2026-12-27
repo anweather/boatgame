@@ -52,6 +52,8 @@ public static class GorgeTold
 
     static float[] P(Vector4 v) => new[] { v.x, v.y, v.z };
 
+    static float[] All(Vector4 v) => new[] { v.x, v.y, v.z, v.w };
+
     static void Add(Packed into, CliffKey key, List<Corner> corners, List<int> tris, Vector3 shift)
     {
         float unit = key.Cell / Steps;
@@ -160,7 +162,8 @@ public static class GorgeTold
             }
         });
         File.WriteAllBytes(Path.Combine(folder, "gorge-level.bin"), level_);
-        var look = made.look;
+        CliffLook look = made.look, worn = made.gorgeLook;
+        var layers = JoinedRock.LayersIn(whole);
         var given = line.given;
         object Along(float s, float n_, float up) => P(new Vector3(line.Place(s, n_, 0f).x, line.Water(s) + up, line.Place(s, n_, 0f).z) + shift);
         File.WriteAllText(Path.Combine(folder, "gorge.json"), JsonSerializer.Serialize(new
@@ -169,7 +172,8 @@ public static class GorgeTold
             pieces = new { stream = Said(water.stream), sheet = Said(water.sheet), mist = Said(water.mist), things = Said(things.shape) },
             hole = new { wide = n, island.step, x = R(shift.x - island.plan.half), z = R(shift.z - island.plan.half) },
             level = new { wide, deep, x = R(lo.x + shift.x), z = R(lo.y + shift.z) },
-            stone = new { old = P(look.old), dark = P(look.dark), pale = P(look.fresh), rust = P(look.soft), turf = P(look.turf) },
+            stone = new { old = P(look.old), dark = P(look.dark), pale = P(look.fresh), rust = P(look.soft), turf = P(look.turf), gorgeOld = P(worn.old), gorgeDark = P(worn.dark) },
+            layers = layers == null ? null : new { laid = All(layers.Laid), bedded = All(layers.Bedded), parted = All(layers.Parted), lined = All(layers.Lined), watered = All(layers.Watered) },
             bridge = new { a = P(bridge.a + shift), b = P(bridge.b + shift), given.seed, bridge.gone, bridge.planks },
             foot = P(water.foot + shift), white = FallsShape.WhiteWater, lip = P(water.lip + shift), slab = P(things.slab + shift), caveDeep = GorgeLine.CaveDeep - 2f,
             line = line.steps.Where((_, k) => k % 4 == 0).Select((s, k) => new[] { R(s.at.x + shift.x), R(s.water), R(s.at.y + shift.z), R(s.channel + s.half), R(s.wideA), R(s.wideB), R(line.Across(k * 4).x), R(line.Across(k * 4).y) }).ToArray(),

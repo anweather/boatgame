@@ -97,7 +97,7 @@ public static class Program
         Coloured("wide.bin", 0f, 0f, ww, ww, Wide);
         int faces = 0;
         using (var w = new BinaryWriter(File.Create(Path.Combine(folder, "rocks.bin"))))
-            foreach (var cut in island.Of<RocksStep.Made>().cut ?? new List<RocksStep.Cut>())
+            foreach (var cut in (island.Of<RocksStep.Made>().cut ?? new List<RocksStep.Cut>()).Where(c => c.levels.Count > 0).Select(c => c.levels[0]))
                 for (int k = 0; k + 2 < cut.tris.Length; k += 3)
                 {
                     var at = Enumerable.Range(0, 3).Select(c => cut.verts[cut.tris[k + c]] + corner).ToArray();
