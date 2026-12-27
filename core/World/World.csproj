@@ -23,6 +23,7 @@
     <Compile Include="$(Game)City/Look/CityPaving.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Breakers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Seeded.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/MadeApart.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SolidFolk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Sleepers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Overhead.cs" Link="Game/%(Filename)%(Extension)" />

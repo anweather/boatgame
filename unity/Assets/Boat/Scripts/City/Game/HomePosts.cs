@@ -58,6 +58,16 @@ public static class HomePosts
 {
     public const float Log = 0.4f, Bench = 0.45f, Stool = 0.38f, RingRadius = 4.35f, SailFloor = HomeVillageKit.SailsFloor;
 
+    const float DrawnFrom = 36f, DrawnLong = 16.5f;
+
+    public static float AlongTheDock(HomeVillageSite site, float drawn)
+    {
+        float from = site.Local(site.dockFrom).y, along = drawn - DrawnFrom;
+        return along >= DrawnLong ? from + site.dockLength + along - DrawnLong : from + along * site.dockLength / DrawnLong;
+    }
+
+    public static Vector2 At(HomeVillageSite site, HomePost h) => site.At(h.u, h.place is "dock" or "dockhead" ? AlongTheDock(site, h.v) : h.v);
+
     static readonly List<HomePost> all = new();
 
     public static IReadOnlyList<HomePost> All => all;

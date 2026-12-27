@@ -663,11 +663,11 @@ public class VillageBeastsTests
         Assert.IsEmpty(bad, string.Join("\n", bad.Take(12)));
     }
 
-    [Test, Explicit("red until #1784 is mended")]
+    [Test, Category("Long")]
     public void EveryWorldsVillageHasItsPeopleAndItsAnimals([NUnit.Framework.Range(1, 40)] int seed)
     {
         var there = HomeVillageLaid.PlanOf(IslandPlan.Home(seed));
         var alive = HomeVillageAlive.Of(there, HomeVillageAlive.Crowd(TalkTowns.Home(there, null), there), rows, frames, 3, DaySky.Fair());
-        Assert.DoesNotThrow(() => new VillageBeasts(alive), "the people are made with the animals: with none, there is nobody in the village");
+        Assert.IsEmpty(alive.apart.left.Concat(new VillageBeasts(alive).apart.left), "nothing of the village is left out");
     }
 }

@@ -86,6 +86,7 @@
     <GameModuleFile Include="$(Game)World/LeafSheetsHeld.cs"                              Module="world" />
     <GameModuleFile Include="$(Game)World/Living.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/LowWork.cs"                                     Module="world" />
+    <GameModuleFile Include="$(Game)World/MadeApart.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/NewHomeKept.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/NewSounds.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/OldSong.cs"                                     Module="world" />
