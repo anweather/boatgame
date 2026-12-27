@@ -1,0 +1,11 @@
+# 503, before round 1
+
+If your copy of the brief lacks the part "The user's own marks", it is this:
+
+**The user's own marks on the stilt town, 15:15** ("let's get the great cities roads as good as the villages. Here's a pic for reference of some bad stuff"): `git show origin/chore/cloud-briefs:503-circled.jpg > /tmp/circled.jpg` and look at it. What is circled:
+1. The boardwalk is a yellow ribbon draped over the hill, twisting with every bump, and the ground beside it is torn into grey strips and splinters with loose stones in the air. A boardwalk is level from post to post, in short flights with steps between, its planks across the way.
+2. A street stands on a sharp wall of dark brick straight out of the meadow, for no reason. Where the drop is small: a turf bank. Where a wall is needed: the town's own (posts and boards, piled stone), with an end and a foot.
+3. A cave's mouth torn open in the hill with a street's grey sheet running into and over it: a street goes round it or bridges it, and the hole has a rock's edge.
+4. A mound cut like a cake by a street, its cut faces striped like teeth, a yellow ribbon hanging down it.
+Also the wide stair to the right, its treads lying on a slope like loose planks. **Each of these five views is in ROUND 1, before beside after, from the same place** (raft hut, tide temple, main street in the PC's list on `pc/cities-joined-seen`). And count each fault over every great city: find its rule, mend the rule, name the count before and after.
+
