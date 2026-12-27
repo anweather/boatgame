@@ -8,7 +8,7 @@ using UnityEngine.Profiling;
 public static class CityStandMeasured
 {
     public const string Flag = "-city-stand";
-    const string HourFlag = "-city-stand-hour", ShotsFlag = "-city-stand-shots";
+    const string HourFlag = "-city-stand-hour", ShotsFlag = "-city-stand-shots", OnlyFlag = "-city-stand-only";
     const float StandFor = 20f, Settles = 40f, FartherOff = 1200f, ShotSettles = 8f, ReadyWithin = 120f, OffTheQuay = 300f, EyesAt = 1.7f, OverTheSea = 4f, DeckUnder = 5f, OverWater = 1f;
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -39,6 +39,7 @@ public static class CityStandMeasured
         bool pictures = SwitchValue.After(ShotsFlag) != null;
         foreach (var (name, eye, at) in pictures ? System.Array.Empty<(string, Vector3, Vector3)>() : Places(c, sea))
         {
+            if (!Asked(name)) continue;
             if (Sailor.Mine == null) yield break;
             FlyTo(eye, at);
             for (var settle = MeasurerWait.Game(Settles); settle.MoveNext();) yield return settle.Current;
@@ -49,12 +50,19 @@ public static class CityStandMeasured
         Debug.Log("CITY STAND done");
     }
 
+    static bool Asked(string name)
+    {
+        string only = SwitchValue.After(OnlyFlag);
+        return only == null || System.Array.Exists(only.Split(','), name.StartsWith);
+    }
+
     static IEnumerator Shots(CityScene c, string folder)
     {
         System.IO.Directory.CreateDirectory(folder);
         CityAbove.HoldFair(SkyInScene.Handed.InScene);
-        foreach (var place in CityStreetEyes.Of(c.Plan, c.GroundLocal))
+        foreach (var place in System.Linq.Enumerable.Concat(CityStreetEyes.Squares(c.Plan, c.Squares), CityStreetEyes.Of(c.Plan, c.GroundLocal)))
         {
+            if (!Asked(place.name)) continue;
             if (Sailor.Mine == null) yield break;
             FlyTo(Standing(c, place.eye) + Vector3.up * place.up, Standing(c, place.at) + Vector3.up * place.down);
             ToTheHour(ShotSettles);
@@ -65,6 +73,7 @@ public static class CityStandMeasured
         }
         foreach (var (name, eye, at) in Places(c, SeaInScene.Handed.Level))
         {
+            if (!Asked(name)) continue;
             FlyTo(eye, at);
             ToTheHour(ShotSettles);
             for (var settle = MeasurerWait.Game(ShotSettles); settle.MoveNext();) yield return settle.Current;
@@ -92,6 +101,7 @@ public static class CityStandMeasured
         var marketSide = p.market - (p.market - p.quay).normalized * p.marketRadius * 0.8f;
         var shore = CityStreetEyes.ShoreSquare(p);
         var inland = (p.market - p.quay).normalized;
+        var haho = CityStreetEyes.HahoStone(p);
         Vector3 Over(Vector2 at, float high) => c.World(new Vector3(at.x, c.GroundLocal(at) + high, at.y));
         return new[]
         {
@@ -100,6 +110,7 @@ public static class CityStandMeasured
             ("the sea 1500 m off", c.World(new Vector3(offshore.x, sea + OverTheSea, offshore.y) + new Vector3(p.seaward.x, 0f, p.seaward.y) * FartherOff), c.World(new Vector3(p.centre.x, sea + 10f, p.centre.y))),
             ("the market", Over(marketSide, EyesAt), Over(p.market, 1.2f)),
             ("the shore square", Over(shore.at - inland * (shore.radius - 2f), EyesAt), Over(shore.at + inland * shore.radius, EyesAt)),
+            ("Haho Stone", Over(haho.at + (p.market - haho.at).normalized * (haho.radius - 1f), EyesAt), Over(haho.at, 1.2f)),
         };
     }
 

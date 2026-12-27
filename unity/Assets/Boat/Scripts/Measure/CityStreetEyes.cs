@@ -44,6 +44,36 @@ public static class CityStreetEyes
 
     public static CityArea ShoreSquare(CityPlan p) => p.areas.Where(CityPlaces.IsPlace).OrderBy(a => (a.at - p.quay).magnitude).First();
 
+    public static CityArea HahoStone(CityPlan p) => p.areas.FirstOrDefault(a => a.name != null && a.name.Contains("Haho")) ?? p.areas.Where(CityPlaces.IsPlace).OrderBy(a => a.radius).First();
+
+    public static IEnumerable<Place> Squares(CityPlan p, SquaresLaid lived)
+    {
+        var haho = HahoStone(p);
+        Vector2 toMarket = (p.market - haho.at).normalized, aside = new(toMarket.y, -toMarket.x);
+        yield return new Place("haho", haho.at + toMarket * (haho.radius - 1f), haho.at, Up, 1.2f);
+        yield return new Place("haho-across", haho.at - (toMarket + aside).normalized * (haho.radius - 1f), haho.at, Up, 1.2f);
+        if (lived == null) yield break;
+        foreach (var (name, about) in new[] { ("market", p.market), ("haho", haho.at) })
+        {
+            var square = lived.squares.OrderBy(q => (q.laid.site.at - about).magnitude).First().laid;
+            foreach (var t in square.things.Where(t => t.kind == SquareKind.Fountain || t.kind == SquareKind.WallFountain).Take(1))
+            {
+                var off = t.kind == SquareKind.WallFountain ? t.on.front : (t.on.mid - about).sqrMagnitude > 4f ? (about - t.on.mid).normalized : (p.quay - about).normalized;
+                yield return new Place(name + " fountain", t.on.mid + off * 6.5f, t.on.mid, Up, 1f);
+                yield return new Place(name + " water", t.on.mid + off * 2.6f, t.on.mid, Up, 0.6f);
+            }
+            foreach (var t in square.things.Where(t => t.kind == SquareKind.ClothStall).OrderBy(t => (t.on.mid - about).magnitude).Take(1))
+                yield return new Place(name + " stalls", t.on.mid + t.on.front * 4.5f + t.on.Side * 3.5f, t.on.mid, Up, 1.2f);
+            foreach (var t in square.things.Where(t => t.kind == SquareKind.Kiosk).OrderBy(t => (t.on.mid - about).magnitude).Take(1))
+                yield return new Place(name + " kiosk", t.on.mid + t.on.front * 5f + t.on.Side * 2f, t.on.mid, Up, 1.4f);
+            foreach (var t in square.things.Where(t => t.kind == SquareKind.Row && t.word == "walk").Skip(1).Take(1))
+            {
+                var under = t.on.mid + t.on.front * (t.on.deep * 0.5f - 1.2f);
+                yield return new Place(name + " under the walk", under, under + t.on.Side * Ahead, Up, 1.5f);
+            }
+        }
+    }
+
     public static List<Place> Of(CityPlan p, System.Func<Vector2, float> ground)
     {
         var places = new List<Place>();

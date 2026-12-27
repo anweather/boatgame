@@ -89,6 +89,7 @@ public static class CommandLine
         new("-city-hour", "measure", "unset: the rounds at CityDoorsTwo.StartsAt, whatever the city's hour"),
         new("-city-sail", "measure", "off"),
         new("-city-stand", "measure", "off"),
+        new("-city-stand-only", "measure", "unset: every place"),
         new("-city-stand-hour", "measure", "12 (CityWalk.StandHour)"),
         new("-city-stand-shots", "measure", "none (a folder: the streets at eye height, CityStreetEyes)"),
         new("-city-visit", "measure", "off"),
