@@ -42,6 +42,12 @@ public class HomeAfarTests
         return made.buildings.Select(b => (b, made.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z)))))).ToList();
     }
 
+    static CityAfar Kept(List<(SettlementBuilding house, KitRecipe recipe)> houses, HomeVillagePlan plan, string folder)
+    {
+        var (village, painted) = HomeAfar.Together(houses, plan);
+        return CityAfarKept.Laid(village, painted, folder);
+    }
+
     [Test]
     public void TheVillageAfarIsWorkedOutOnceAndThenReadAsItWas()
     {
@@ -51,8 +57,8 @@ public class HomeAfarTests
         string folder = Path.Combine(Path.GetTempPath(), "home-afar-" + System.Guid.NewGuid().ToString("N"));
         try
         {
-            var first = HomeAfar.Together(houses, plan, folder);
-            var again = HomeAfar.Together(houses, plan, folder);
+            var first = Kept(houses, plan, folder);
+            var again = Kept(houses, plan, folder);
             Assert.That(Directory.GetFiles(folder), Has.Length.EqualTo(1));
             Assert.That(again.made, Has.Count.EqualTo(houses.Count));
             for (int i = 0; i < houses.Count; i++)
@@ -64,7 +70,7 @@ public class HomeAfarTests
             }
             Assert.That(again.sheet.Pixels, Is.EqualTo(first.sheet.Pixels));
             Assert.That(again.sheet.High, Is.EqualTo(first.sheet.High));
-            var fewer = HomeAfar.Together(houses.Take(3).ToList(), plan, folder);
+            var fewer = Kept(houses.Take(3).ToList(), plan, folder);
             Assert.That(fewer.made, Has.Count.EqualTo(3), "another village is not given this one's picture");
             Assert.That(fewer.print, Is.Not.EqualTo(first.print));
         }

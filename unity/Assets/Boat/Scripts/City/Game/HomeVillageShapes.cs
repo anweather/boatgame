@@ -85,7 +85,8 @@ public sealed class HomeVillageShapes
 
     void Afar(List<(SettlementBuilding house, KitRecipe recipe, Vector3 corner, Quaternion way)> houses)
     {
-        var village = HomeAfar.Together(houses.ConvertAll(h => (h.house, h.recipe)), plan, kept);
+        var (village, painted) = HomeAfar.Together(houses.ConvertAll(h => (h.house, h.recipe)), plan);
+        CityAfarKept.Laid(village, painted, kept);
         farSheet = village.sheet;
         for (int i = 0; i < village.made.Count; i++)
         {

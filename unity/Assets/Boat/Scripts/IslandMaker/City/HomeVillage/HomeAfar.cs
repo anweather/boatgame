@@ -11,7 +11,7 @@ public static class HomeAfar
     const float Finial = 1.08f, BoatFinial = 1.55f, Collar = 0.3f, StoneLow = 0.33f;
     static readonly float[] Courses = { 0f, 0.2f, 0.46f, 0.76f, 1f };
 
-    public static CityAfar Together(IReadOnlyList<(SettlementBuilding house, KitRecipe recipe)> houses, HomeVillagePlan plan, string folder)
+    public static (CityAfar village, Action painted) Together(IReadOnlyList<(SettlementBuilding house, KitRecipe recipe)> houses, HomeVillagePlan plan)
     {
         var shapes = new AfarShape[houses.Count];
         long print = houses.Count;
@@ -24,10 +24,7 @@ public static class HomeAfar
                 foreach (var p in face.at) print = KitPrint.With(print, p);
         }
         var village = new CityAfar(print, shapes.Length);
-        if (folder != null && CityAfarKept.Read(folder, village)) return village;
-        Painted(village, houses, shapes);
-        if (folder != null) CityAfarKept.Write(folder, village);
-        return village;
+        return (village, () => Painted(village, houses, shapes));
     }
 
     static void Painted(CityAfar village, IReadOnlyList<(SettlementBuilding house, KitRecipe recipe)> houses, AfarShape[] shapes)
