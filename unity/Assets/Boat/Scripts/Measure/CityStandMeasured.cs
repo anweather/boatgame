@@ -62,6 +62,14 @@ public static class CityStandMeasured
             for (int k = 0; k < 5; k++) yield return null;
             Debug.Log(string.Format(Inv, "CITY STAND SHOT {0}: the eye at {1:0.0},{2:0.0}, {3:0.0} m up", place.name, place.eye.x, place.eye.y, place.up));
         }
+        foreach (var (name, eye, at) in Places(c, SeaInScene.Handed.Level))
+        {
+            FlyTo(eye, at);
+            ToTheHour(ShotSettles);
+            for (var settle = MeasurerWait.Game(ShotSettles); settle.MoveNext();) yield return settle.Current;
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder, name + ".png"));
+            for (int k = 0; k < 5; k++) yield return null;
+        }
     }
 
     static Vector3 Standing(CityScene c, Vector2 at) => c.World(new Vector3(at.x, c.GroundLocal(at), at.y));
@@ -74,6 +82,8 @@ public static class CityStandMeasured
         var ahead = main[Mathf.Min(main.Count - 1, main.Count / 2 + 3)];
         var offshore = p.quayEnd + p.seaward * OffTheQuay;
         var marketSide = p.market - (p.market - p.quay).normalized * p.marketRadius * 0.8f;
+        var shore = CityStreetEyes.ShoreSquare(p);
+        var inland = (p.market - p.quay).normalized;
         Vector3 Over(Vector2 at, float high) => c.World(new Vector3(at.x, c.GroundLocal(at) + high, at.y));
         return new[]
         {
@@ -81,6 +91,7 @@ public static class CityStandMeasured
             ("the sea 300 m off", c.World(new Vector3(offshore.x, sea + OverTheSea, offshore.y)), c.World(new Vector3(p.centre.x, sea + 10f, p.centre.y))),
             ("the sea 1500 m off", c.World(new Vector3(offshore.x, sea + OverTheSea, offshore.y) + new Vector3(p.seaward.x, 0f, p.seaward.y) * FartherOff), c.World(new Vector3(p.centre.x, sea + 10f, p.centre.y))),
             ("the market", Over(marketSide, EyesAt), Over(p.market, 1.2f)),
+            ("the shore square", Over(shore.at - inland * (shore.radius - 2f), EyesAt), Over(shore.at + inland * shore.radius, EyesAt)),
         };
     }
 
