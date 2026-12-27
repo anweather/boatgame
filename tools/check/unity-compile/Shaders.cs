@@ -23,6 +23,7 @@ static unsafe class Shaders
         public string[] defines { get; set; }
         public string[] options { get; set; }
         public string older { get; set; }
+        public bool alone { get; set; }
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -227,12 +228,19 @@ static unsafe class Shaders
         return thread.Join(TimeSpan.FromSeconds(longest)) ? (true, got.fine, got.said) : (false, false, "");
     }
 
+    static void Forget(string key)
+    {
+        Compiled.TryRemove(key, out _);
+        File.Delete(Path.Combine(kept, key + ".txt"));
+    }
+
     static (string[] errors, double seconds) Compile(Asked asked)
     {
         string[] shape = new[] { "-T", asked.profile, "-E", asked.entry }.Concat(asked.options).ToArray();
         var expanded = Run(asked.text, new[] { asked.file }.Concat(shape).Concat(asked.defines.SelectMany(d => new[] { "-D", d })).Concat(new[] { "-P", "-Fi", "expanded.hlsl" }), true);
         if (!expanded.fine) return (ErrorsIn(expanded.said, false), 0.0);
         string key = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(made + "\0" + string.Join("\0", shape) + "\0" + asked.older + "\0" + expanded.made)));
+        if (asked.alone) Forget(key);
         return Compiled.GetOrAdd(key, _ => new Lazy<(string[], double)>(() =>
         {
             string file = Path.Combine(kept, key + ".txt");
