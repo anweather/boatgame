@@ -9,7 +9,11 @@ public static class SeaFloods
 
     public static void Told(SeaFlood flood) => running.Add(flood);
 
-    public static void Drop(double world) => running.RemoveAll(f => f.Over(world));
+    public static void Drop(double world)
+    {
+        for (int i = running.Count - 1; i >= 0; i--)
+            if (running[i].Over(world)) running.RemoveAt(i);
+    }
 
     public static void Clear() => running.Clear();
 }
