@@ -44,6 +44,8 @@ public static class GiantKit
         })
     {
         braced = true,
+        dress = (r, street, house) => SevenCitiesDress.Giant.Of(r, street, house),
+        streetWall = CityLooks.AshCourse,
         underFloor = "giant.thicket",
         waiting = new[] { "girth house", "flank hut", "brow house", "barnacle market", "scale smith", "blowhole well-house", "scale-curing racks", "goat pen", "floating pontoon", "scale seller", "pearl seller", "rope maker", "pontoon store", "sea-burial stair" },
     });
