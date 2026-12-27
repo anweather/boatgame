@@ -16,6 +16,7 @@ public sealed class CityLaid
     const float Plank = 0.42f;
     readonly PavedStreets paved;
     readonly EarthworksLaid works;
+    readonly SquaresLaid squares;
     readonly Func<Vector2, float> ground;
     readonly string said = "[]";
 
@@ -45,14 +46,19 @@ public sealed class CityLaid
         Console.WriteLine(works.Said());
         var steps = StreetSteps.Lay(plan, blocks);
         Console.WriteLine(string.Format(Inv, "steps: {0} in {1} flights, {2:0} m, the steepest {3:0.00}", steps.steps, steps.flights, steps.metres, steps.steepest));
+        if (view.city == "lived")
+        {
+            squares = SquaresLaid.Lay(plan, blocks, ground);
+            Console.WriteLine(squares.Said());
+        }
         var fronts = new CityFronts();
         fronts.Lay(plan, blocks, ground, sea, today.paths);
         CityStairs.Lay(plan, blocks, ground);
         blocks.DressPieces();
-        var furniture = new CityFurniture();
+        var furniture = new CityFurniture { squares = squares };
         furniture.Lay(plan, ground, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
         double laid = clock.Elapsed.TotalSeconds;
-        bool pave = view.city == "paved";
+        bool lived = view.city == "lived", pave = lived || view.city == "paved";
         if (PavedStreets.PavingOf(plan) != null) paved = new PavedStreets(plan, ground, buildings, today.paths);
         else if (pave) throw new Exception($"{plan.name} has no paving of its own: --city today");
         if (paved == null) Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s", plan.name, today.streets, today.metres, laid));
@@ -69,12 +75,42 @@ public sealed class CityLaid
         }
         of.stands.Add(Flat("Quay deck", Boards(plan), new Color(0.46f, 0.39f, 0.3f)));
         foreach (var (name, mesh) in Built(eyes, furniture)) of.stands.Add(PlaceScene.Kit(name, mesh, eyes, false));
+        if (squares != null)
+            foreach (var q in squares.squares)
+            {
+                float away = eyes.Min(e => (e - q.Middle).magnitude);
+                bool whole = away < q.Whole;
+                foreach (var (what, mesh) in new[] { ("Houses of ", whole ? q.houses : away < 600f ? q.housesPlain : q.housesBlock), ("Things of ", away > SquaresLaid.ThingsTo ? new KitMesh() : whole ? q.things : q.thingsPlain) })
+                    if (mesh.Triangles > 0) of.stands.Add(PlaceScene.Kit(what + q.laid.site.name, mesh, eyes, whole));
+                if (away < SquaresLaid.ThingsTo) Water(of, q.water);
+            }
+        if (squares != null)
+        {
+            var crowd = CityFolkStood.Crowd(view.seed, view.key, plan, shape, squares, blocks);
+            Console.WriteLine(CityFolkStood.Counted(crowd, squares, 3, view.hour));
+            var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, ground, KitBuildings.People(plan.theme.kit));
+            if (people != null) of.stands.Add(people);
+        }
         for (int k = of.stands.Count - 1; k >= 0; k--)
             if (of.stands[k].by != StandBy.Own && of.stands[k].places.Count > 1) of.stands[k].places.RemoveAll(m => plan.streets.Any(s => s.way.Nearest(new Vector2(m.m03, m.m23), out _) < s.way.halfWidth + 0.5f));
         if (!pave) return;
         said = Paved(folder, of);
         var weeds = new StreetWeeds(paved.Growths());
         for (int k = 0; k < eyes.Count; k++) PavingScene.Weeds(of, weeds, k, eyes[k], PavingWeeds.DotOf(view.fov, 1080f));
+    }
+
+    static void Water(Scene.Subject of, SquareWater water)
+    {
+        of.falls ??= new FallsShape();
+        foreach (var (from, to) in new[] { (water.still, of.falls.stream), (water.falling, of.falls.sheet) })
+        {
+            int first = to.at.Count;
+            to.at.AddRange(from.at);
+            to.uv.AddRange(from.uv);
+            to.more.AddRange(from.more);
+            to.tint.AddRange(from.tint);
+            foreach (int t in from.tris) to.tris.Add(first + t);
+        }
     }
 
     IEnumerable<(string, KitMesh)> Built(List<Vector3> eyes, CityFurniture furniture)

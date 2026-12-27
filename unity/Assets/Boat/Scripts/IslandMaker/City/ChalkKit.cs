@@ -128,6 +128,7 @@ public static class ChalkKit
             ["chalk step"] = "chalk step",
         },
         stair = KitStair.Stone(Flint, Chalk, Chalk),
+        squares = ChalkSquares.Make,
     };
 
     static KitType Sized(KitType t)

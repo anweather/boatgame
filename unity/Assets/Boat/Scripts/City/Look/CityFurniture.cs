@@ -74,7 +74,8 @@ public sealed class CityFurniture
     }
 
     public const float BesideKept = 2.5f;
-    public int heldBy;
+    public int heldBy, givenWay;
+    public SquaresLaid squares;
 
     public const float BollardOverSea = 0.1f, BollardHighest = 2f, BollardIn = 0.35f, BollardFirst = 1.5f, BollardEndRoom = 0.5f, BollardOffEnd = 0.3f, QuayEndBeyond = 2f;
 
@@ -129,6 +130,11 @@ public sealed class CityFurniture
                 heldBy++;
                 continue;
             }
+            if (squares != null && squares.known.Holds(asked.kind, asked.at))
+            {
+                givenWay++;
+                continue;
+            }
             var p = asked;
             if (!Spotted(ref p, plan, ways, kept)) continue;
             float y = p.kind == "bollard" && OnTheQuay(plan, p.at) ? Mathf.Max(ground(p.at), deck) : ground(p.at);
@@ -165,6 +171,11 @@ public sealed class CityFurniture
         if (kept != null && p.kind != "jaw gate" && CityBlocks.InKept(kept, p.at))
         {
             underBuildings++;
+            return false;
+        }
+        if (squares != null && squares.InAHouse(p.at))
+        {
+            givenWay++;
             return false;
         }
         if (ways.ByATower(p.at))

@@ -36,6 +36,7 @@ public sealed class CityLaying
         Boxes();
         Signs();
         Furniture();
+        if (sums.squares != null) new CitySquaresDrawn(jobs, sums.squares, root).Queue();
     }
 
     void Ground()

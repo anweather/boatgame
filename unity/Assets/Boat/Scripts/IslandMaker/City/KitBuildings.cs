@@ -86,6 +86,7 @@ public sealed class KitCity : IKit
     public System.Func<KitRecipe, int, int, KitRecipe> dress;
     public string streetWall;
     public bool braced;
+    public SquareMaker squares;
     public string underFloor;
     public System.Func<float, float, float, KitRecipe> walkway;
 
