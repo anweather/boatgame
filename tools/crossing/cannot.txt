@@ -40,7 +40,6 @@ LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and 
 LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home's ground through Span<float>
 LandPlan/RockHanded.cs is handed in on one thread and asked on the workers that raise the islands (Volatile), and a page has one thread
 LandPlan/RockKept.cs keeps what was worked out in files beside the game, and a page has no files of its own
-LandPlan/StoneLayers.cs comes whole from the layered cliffs' branch (#1660) and is kept as it is there but for two names nothing here asks: it looks a page up by its name (Array.Find), which is not turned yet
 LandPlan/WorkKept.cs names those files by the game's own assemblies, read through reflection
 MadeIslands/LitHomes.cs asks the island maker's whole ground and its sites (LINQ over them), which has not crossed
 Net/TextPacked.cs packs a text with .NET's DeflateStream, which is no plain sum the turner could take over, and a page joins nobody
@@ -82,7 +81,6 @@ BoatPlan/CrewLooks.cs is kept as text with the host's own settings and asked by 
 Save/StepsGuarded.cs catches the mistake of a work done a frame at a time as Unity's coroutines are, and a page has no coroutine and turns no try
 LandPlan/RimTurf.cs works on the skin of the broken cliffs (BrokenCliffs, CliffPiece), which have not crossed; it was part of CliffPiece
 City/Game/PotAboard.cs asks where everybody sits and which deck is free to stand on (CarryPlan, DeckWays, ShipWalk), and the turner stops at the ship's own lists (KitShipDecks' sort)
-Talk/TalkSent.cs was the first part of TalkRound, which has not crossed: it makes a line again by the whole town's speech (Speech, Folk, SpokenLine reads a trade's name with Enum.TryParse), on which the turner stops
 City/Look/CityAfloat.cs lays what CityBlocks lays (not-yet.txt) and asks the great cities' kits (KitBuildings, BoneKit), whose statics wait for each other, on which the turner stops
 IslandMaker/City/PeakPiecesAtTheRope.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 World/DarkPlaces.cs has each dark place's light laid by a worker in the background (LowWork, Task) and looks every frame whether it is done, and a page has one thread
@@ -137,7 +135,6 @@ IslandMaker/City/PeakLandingWorks.cs grows kit recipes (Grown, KitRecipe), on wh
 IslandMaker/City/Grounds/PeakStairMet.cs asks the stair for its line (PeakStair), which keeps the way it finds until it is asked again (Lazy)
 IslandMaker/Stem/StemLand.cs makes the isle's grounds by IslandShape, whose recipe is copied by MemberwiseClone and whose shore is kept in cloned arrays, which a page has not; the page asks StemIsle itself
 Land/Raising/StemAirStepMade.cs is a step of raising an island on its worker (RaisingStep), and a page has one thread; the page asks StemAir itself
-LandPlan/CliffBirds.cs goes over the Evening Door's ledges as its rock hands them one by one (IEnumerable), from a file a page has not
 MadeIslands/StemCliffs.cs cuts the rock in chunks on every worker at once (LowWork), and a page has one thread; the page skins the same solid (StemIsle.Rock) beforehand
 MadeIslands/StemFar.cs skins the far shape on every worker at once (LowWork), and a page has one thread
 MadeIslands/StemIslesHanded.cs makes the isles once behind a lock, asked by many workers (Lazy, lock), and a page has one thread
