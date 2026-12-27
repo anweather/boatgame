@@ -2,6 +2,8 @@
 
 Drawn without Unity by the test bench. **Not seen in Unity, and no time on a graphics card was measured.** Off until a build has been seen: `-paved-streets`.
 
+**Start it (brief 495's join; the houses are off of themselves too):** `-city -city-at chalk:6 -paved-streets -chalk-houses` for the chalk city; `-city -city-at caps:4 -city-houses-whole` for the town in the caps, `-city -city-at bone:13` for the bone city. The walls and cuts have no switch.
+
 - [streets.jpg](streets.jpg): the market, a side street, a back lane, before beside now.
 - [meeting-roof-corner.jpg](meeting-roof-corner.jpg): a lane meeting a street, the market from a roof, a forsaken corner, before beside now.
 - [road-far-off.jpg](road-far-off.jpg): one road of 80 m in all three layings, standing and from 4 m up, before beside now.
