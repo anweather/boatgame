@@ -108,6 +108,9 @@ again every 10 s) and the host keeps it (`Shared.Places`).
   may put a hen under a house or a goat down by day (`VillageBeastsTests`).
 - **Sent:** a hand's taking and letting go, and how often somebody has visited the dog (`ISharedWorld.AnimalHand` with `BeastsDrawn.Place`, heard by `Shared.AnimalSaid`).
   Visits are kept a player and a world (`GameFolder`, `dog.visits.<seed>`).
+- **In every world** (#1784; `docs/research/every-world-starts/`): the village was drawn on world 1's shore. A place on the dock is `HomePosts.AlongTheDock`, a person's is `HomePosts.At(plan, post)` (up the beach
+  when it is under water), a building in the sea is moved (`HomeVillage.Ashore`), and what goes with it asks `HomePosts.MovedBy`: never `site.At(u, v)` alone near the shore. Any animal may be null: what cannot be made is left out alone
+  (`World/MadeApart`), said once as `LEFT OUT in world ...`. Prove with `dotnet test core/Tests.Integration.Starts` (20 worlds; the long tests 200, `WORLDS=1-50` picks).
 - **Drawn:** `BeastsDrawn`, one mesh a place on `LowWork`, `Look/AshoreShapesYard` and the wild animals' shader; the scene part must be laid again once for `VillagePeople.beastLook`.
 - **Seen without Unity:** the kit bench's `--beasts`; `docs/design/studies/99-village-animals/`.
 - **Heard:** `Crossed` says who is heard and when, `BeastSounds.Heard` how loud and how far, `Sound/BeastTakes` in which recording. Nothing is read before somebody is near, nor asked for beyond its reach. The cat mews once, at a fish.

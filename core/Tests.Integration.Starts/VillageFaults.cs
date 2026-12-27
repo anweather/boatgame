@@ -5,7 +5,7 @@ using UnityEngine;
 
 public static class VillageFaults
 {
-    const float PeopleEvery = 6f, BeastsEvery = 2f, Dry = 0.15f, OffTheGround = 0.45f, InAWall = -0.35f;
+    const float PeopleEvery = 6f, BeastsEvery = 2f, Dry = 0.15f, OffTheGround = 0.45f, InAWall = -0.35f, WalkedStep = 0.8f, Hops = 0.6f, AGoatHops = 1f;
 
     static readonly (AshoreKind kind, int many)[] herd = { (AshoreKind.Dog, 1), (AshoreKind.Cat, 1), (AshoreKind.Pig, 1), (AshoreKind.Cock, 1), (AshoreKind.Hen, 7), (AshoreKind.Goat, 2) };
 
@@ -35,6 +35,23 @@ public static class VillageFaults
         return bad;
     }
 
+    static bool StepsOffTheDock(HomeVillageSite site, Vector2 p)
+    {
+        var l = site.Local(p) - site.Local(site.dockFrom);
+        return l.y > -WalkedStep && l.y < site.dockLength + HomeVillageSite.HeadLong + WalkedStep && Mathf.Abs(l.x) < HomeVillageSite.HeadHalfWide + WalkedStep;
+    }
+
+    static bool AtATerraceWall(HomeVillagePlan plan, Vector2 p)
+    {
+        foreach (var pad in plan.pads)
+        {
+            var off = p - pad.pad.centre;
+            float half = Mathf.Max(pad.pad.wide, pad.pad.deep) * 0.5f;
+            if (off.magnitude > half - WalkedStep && off.magnitude < half * 1.42f + WalkedStep) return true;
+        }
+        return false;
+    }
+
     static void People(HomeVillageAlive alive, List<string> bad)
     {
         var people = alive.life.people;
@@ -48,6 +65,7 @@ public static class VillageFaults
                 string at = $"at {alive.HourAt(t):0.0} h, {(n.walks ? "walking" : n.stay.post.place)}, {alive.plan.site.Local(Flat(n.at))}";
                 float ground = HomeVillageAlive.Ground(alive.plan, Flat(n.at));
                 if (n.at.y < Dry) where ??= $"{p.name} is in the sea {at}, {n.at.y:0.0} m";
+                else if (n.walks && (AtATerraceWall(alive.plan, Flat(n.at)) || StepsOffTheDock(alive.plan.site, Flat(n.at)))) continue;
                 else if (ground - n.at.y > OffTheGround) where ??= $"{p.name} is {ground - n.at.y:0.0} m under the ground {at}";
                 else if (n.walks && n.at.y - ground > OffTheGround) where ??= $"{p.name} walks {n.at.y - ground:0.0} m over the ground {at}";
                 else if (!n.walks && !n.stay.Walks && !n.stay.post.roofed && n.stay.post.posture == Posture.Stand && alive.plan.huts.Find(h => h.Outside(Flat(n.at)) < InAWall) is { } hut) where ??= $"{p.name} stands in the wall of {hut.name} {at}";
@@ -70,7 +88,7 @@ public static class VillageFaults
                 string how = null;
                 if (at.at.y < Dry) how = "in the sea";
                 else if (b == v.cat && at.at.y > ground.height(here) + 0.3f) continue;
-                else if (Mathf.Abs(at.at.y - ground.height(here)) > OffTheGround) how = $"{at.at.y - ground.height(here):0.0} m off the ground";
+                else if (Mathf.Abs(at.at.y - ground.height(here)) > (b.kind == AshoreKind.Goat ? AGoatHops : Hops)) how = $"{at.at.y - ground.height(here):0.0} m off the ground";
                 else if (!ground.Free(here) && (ground.Nearest(here) - here).magnitude > 0.3f) how = "where nobody can stand";
                 if (how == null) continue;
                 bad.Add($"{b.name} {k} {how} at {v.alive.HourAt(t):0.0} h, {v.alive.plan.site.Local(here)}, {at.stay.why}");

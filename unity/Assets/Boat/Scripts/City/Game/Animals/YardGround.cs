@@ -5,7 +5,7 @@ using UnityEngine;
 // The ground a place's animals go about on (#99): a grid of what is shut to a body of a size (a wall, a fire, the sea, a thing standing there, somebody's own place), the way from one spot to another round all of it, and free spots near a place.
 public sealed class YardGround
 {
-    public const float Cell = 0.25f;
+    public const float Cell = 0.25f, Ledge = 0.4f;
 
     public readonly Vector2 low;
     public readonly int wide, deep;
@@ -54,9 +54,13 @@ public sealed class YardGround
 
     public bool Clear(Vector2 a, Vector2 b)
     {
-        int n = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / (Cell * 0.5f)));
+        int n = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / (Cell * 0.5f))), was = -1;
         for (int k = 0; k <= n; k++)
-            if (!Free(Vector2.Lerp(a, b, k / (float)n))) return false;
+        {
+            int at = At(Vector2.Lerp(a, b, k / (float)n));
+            if (at < 0 || shut[at] || was >= 0 && Mathf.Abs(heights[at] - heights[was]) > Ledge) return false;
+            was = at;
+        }
         return true;
     }
 
@@ -121,7 +125,7 @@ public sealed class YardGround
                 int o = y * wide + x;
                 if (shut[o] || done.Contains(o) || k > 3 && (shut[cy * wide + x] || shut[y * wide + cx])) continue;
                 float step = k > 3 ? Cell * 1.41421f : Cell, climb = Mathf.Abs(heights[o] - up);
-                if (climb > step * 1.3f) continue;
+                if (climb > step * 1.3f || k > 3 && (Mathf.Abs(heights[cy * wide + x] - up) > Ledge || Mathf.Abs(heights[y * wide + cx] - up) > Ledge)) continue;
                 float now = here + step + climb;
                 if (cost.TryGetValue(o, out float had) && had <= now) continue;
                 cost[o] = now;
