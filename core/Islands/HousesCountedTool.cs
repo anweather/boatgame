@@ -9,9 +9,9 @@ using UnityEngine;
 public static class HousesCountedTool
 {
     public const int Seeds = 60;
-    public const float Hangs = 0.05f, Pokes = 0.15f, DoorSunk = 0.2f, DoorOver = 0.4f, StreetWithin = 20f, InNeighbour = 0.3f, StreetBeside = 6f, StreetOver = 0.6f, OnStreet = 0.3f, Step = 0.5f;
+    public const float Hangs = 0.05f, Pokes = 0.15f, DoorSunk = 0.2f, DoorOver = 0.4f, StreetWithin = 20f, InNeighbour = 0.3f, StreetBeside = 6f, StreetOver = 0.6f, OnStreet = 0.3f, Step = 0.5f, SunkBeside = 3f, SunkBy = 1f;
 
-    public static readonly string[] Faults = { "plain", "posts only", "foot in the air", "ground through the floor", "door in the ground", "door over the ground", "no street at the door", "street over the door", "in a neighbour", "over a street", "in the sea" };
+    public static readonly string[] Faults = { "plain", "posts only", "foot in the air", "ground through the floor", "door in the ground", "door over the ground", "no street at the door", "street over the door", "sunk beside a street", "in a neighbour", "over a street", "in the sea" };
 
     public sealed class Found
     {
@@ -56,7 +56,7 @@ public static class HousesCountedTool
                 continue;
             }
             Judge(found, found.blocks.kits[^1], kind);
-stood.Add((kind, p.Building, p.front.normalized, p.BuildingWidth, p.BuildingDepth));
+            stood.Add((kind, p.Building, p.front.normalized, p.BuildingWidth, p.BuildingDepth));
         }
         for (int i = 0; i < stood.Count; i++)
             for (int j = i + 1; j < stood.Count; j++)
@@ -96,6 +96,24 @@ stood.Add((kind, p.Building, p.front.normalized, p.BuildingWidth, p.BuildingDept
         return best.high;
     }
 
+
+    static float Over(CityStreet s, CityBlocks.Laid k, Vector2 front)
+    {
+        float most = 0f, reach = s.way.halfWidth + SunkBeside, halfWide = k.recipe.frontage * 0.5f, halfDeep = k.recipe.depth * 0.5f;
+        Vector2 side = new(front.y, -front.x), mid = k.plot.Building;
+        for (int i = 1; s.level && i < s.way.points.Count; i++)
+        {
+            Vector3 a = s.way.points[i - 1], b = s.way.points[i];
+            for (float t = 0f; t <= 1f; t += Step / Mathf.Max(Step, (b - a).magnitude))
+            {
+                var p = Vector3.Lerp(a, b, t);
+                var to = new Vector2(p.x, p.z) - mid;
+                float x = Mathf.Max(0f, Mathf.Abs(Vector2.Dot(to, side)) - halfWide), z = Mathf.Max(0f, Mathf.Abs(Vector2.Dot(to, front)) - halfDeep);
+                if (x * x + z * z < reach * reach) most = Mathf.Max(most, p.y - k.corner.y);
+            }
+        }
+        return most;
+    }
 
     static Vector2 Ends(CityStreet s, Vector2 at)
     {
@@ -150,6 +168,8 @@ stood.Add((kind, p.Building, p.front.normalized, p.BuildingWidth, p.BuildingDept
             Fault("over a street", street, k.plot.Building);
             if (Said) Console.WriteLine($"  {found.seed} {kind}: {street:0.00} over {(most == k.plot.street ? "its own" : "another")} {most.kind} {most.rank} {most.way.halfWidth * 2f:0.0} wide, its middle {Vector2.Dot(Ends(most, k.plot.Building) - k.plot.Building, front):0.0} before it, plot {k.plot.width:0.0} x {k.plot.depth:0.0}, building {k.plot.BuildingDepth:0.0} deep");
         }
+        float sunk = afloat ? 0f : streets.Where(s => s.kind != CityStreetKind.Bridge).Select(s => Over(s, k, front)).DefaultIfEmpty(0f).Max();
+        if (sunk > SunkBy) Fault("sunk beside a street", sunk, k.plot.Building);
         if (wet > 0.1f && !legs) Fault("in the sea", wet, k.plot.Building);
         foreach (var d in r.doors.Take(1))
         {
@@ -311,7 +331,7 @@ stood.Add((kind, p.Building, p.front.normalized, p.BuildingWidth, p.BuildingDept
 
     static void Weighed(Found f)
     {
-        foreach (var (level, mesh) in new[] { ("near", new KitMesh { leavesApart = true }), ("plain", new KitMesh { plain = true, leavesApart = true }), ("block", new KitMesh()) })
+        foreach (var (level, mesh) in new[] { ("near", new KitMesh { leavesApart = true }), ("plain", new KitMesh { plain = true, plainBones = true, leavesWithin = true, leavesApart = true, slim = true }), ("block", new KitMesh()) })
         {
             foreach (var k in f.blocks.kits)
                 if (level == "block") mesh.AddBlock(k.recipe, k.corner, k.turn, k.mirrored);

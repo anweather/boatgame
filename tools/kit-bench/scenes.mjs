@@ -52,7 +52,7 @@ async function main() {
     try {
       await run('node', [join(here, 'bench.mjs'), 'scene', s.key, s.name, work, ...s.args, ...more]);
       const jpg = join(folder, `${s.name}.jpg`);
-      await run('python3', ['-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], quality=88, optimize=True)', join(work, `${s.key}-${s.name}-given.png`.toLowerCase()), jpg]);
+      await run('python3', ['-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], quality=88, optimize=True)', join(work, `${s.key}-${s.name}-given.png`.replace(/[^a-z0-9.]+/gi, '-').replace(/\.(?!png$)/g, '-').toLowerCase()), jpg]);
       console.log(`scenes: ${jpg}, ${((Date.now() - began) / 1000).toFixed(0)} s`);
     } catch (e) {
       failed++;

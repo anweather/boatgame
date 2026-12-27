@@ -35,6 +35,7 @@ public sealed class SquareShelf
     }
 
     public readonly float[][] walled = Weights(Terraces), cut = Weights(1);
+    public readonly float[] shaved = new float[Bearings];
 
     static float[][] Weights(int rings)
     {
@@ -53,7 +54,7 @@ public sealed class SquareShelf
     public float Shaped(Vector2 p, float off, float hill)
     {
         if (off <= 0f) return y;
-        return hill < y ? Mathf.Max(hill, y - Filled(p - at, off)) : Mathf.Min(hill, y + Cut(off, On(cut[0], p - at)));
+        return hill < y ? Mathf.Max(hill, y - Filled(p - at, off)) : Mathf.Min(hill, y + Cut(Mathf.Max(0f, off - On(shaved, p - at)), On(cut[0], p - at)));
     }
 
     float Filled(Vector2 d, float off)

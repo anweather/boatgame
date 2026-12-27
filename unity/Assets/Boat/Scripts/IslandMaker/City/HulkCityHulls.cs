@@ -77,7 +77,7 @@ public static class HulkCityHulls
         return deck;
     }
 
-    static void Plank(KitRecipe r, string look, Vector3 a, Vector3 b, float high)
+    internal static void Plank(KitRecipe r, string look, Vector3 a, Vector3 b, float high)
     {
         var d = b - a;
         float run = Mathf.Sqrt(d.x * d.x + d.z * d.z);

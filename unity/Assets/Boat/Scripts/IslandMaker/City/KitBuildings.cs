@@ -83,15 +83,18 @@ public sealed class KitCity : IKit
     public string[] solidIndoors = System.Array.Empty<string>();
     public KitPeople people;
     public string[] waiting = System.Array.Empty<string>();
-    public System.Func<KitRecipe, int, int, KitRecipe> dress;
-    public string streetWall;
     public bool braced;
     public SquareKit squares;
     public string underFloor;
     public System.Func<float, float, float, KitRecipe> walkway;
+    public System.Func<int, KitRecipe> moored;
+    public System.Func<float, float, int, KitRecipe> ashore;
 
     public bool Lashed => walkway != null;
 
+    public System.Func<KitRecipe, int, int, KitRecipe> dress;
+    public System.Action<KitRecipe, PlotSides, bool, bool, int> sides;
+    public string streetWall;
     public KitGlow glow;
     public KitRooms rooms;
     public System.Func<KitRecipe, string> doorStuff;
@@ -230,9 +233,9 @@ public static class KitBuildings
 
     public static KitRecipe Dressed(KitRecipe r, int street, int house) => r != null && City(r.city)?.dress is { } dress ? dress(r, street, house) : r;
 
-    public static bool Grained(string city) => WaitingLaid && City(city)?.dress != null;
+    public static bool Grained(string city) => City(city)?.dress != null && CommandLine.Has(FlagOf(city));
 
-    public static string StreetWall(string city) => WaitingLaid ? City(city)?.streetWall : null;
+    public static string StreetWall(string city) => Grained(city) ? City(city).streetWall : null;
 
     public static KitPeople People(string city) => Own(city, c => c.people, c => PeopleFor(Undrawn.Marked));
 

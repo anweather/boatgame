@@ -9,6 +9,8 @@ public sealed class CityPlot
     public Standing standing;
     public Vector2 at, front;
     public float width, depth, floor;
+    public float beside = float.MinValue;
+    public PlotSides seen;
     public string quarter, name, sign;
     public int form = -1, side, dwellers, storeys;
     public int[] households;

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where a city's worked ground needs a wall or a cut and where a bank of turf will do (#1783, brief 495: "fewer walls, and longer ones"): decided once, when the beds are laid, as whole lines (EarthRun), so that the ground (StreetBeds, SquareShelf) falls sheer along them and nowhere else, and City/Look/EarthworksLaid stands one unbroken wall on each. Round a square's shelf (Round) a wall stands wherever the ground falls or rises over Drop past its edge; along a main or a side street (Along), never a lane, only where the drop is over Drop and a bank of 1 in 1.5 has no room for it before a house or another street: the banks are laid first and looked at, and where one comes out steeper than Sheer it had none. Gaps under Bridges are closed, what is then shorter than Shortest is no wall but a bank, and none stands within Apart of one before it but a square's own terraces. A line's ends run out over Eases metres, the ground beside it rising to its head, and turn into the hill (EarthworksLaid).
+// Where a city's worked ground needs a wall or a cut and where a bank of turf will do (#1783, brief 495: "fewer walls, and longer ones"): decided once, when the beds are laid, as whole lines (EarthRun), so that the ground (StreetBeds, SquareShelf) falls sheer along them and nowhere else, and City/Look/EarthworksLaid stands one unbroken wall on each. Round a square's shelf (Round) a wall stands wherever the ground falls or rises over Drop past its edge; along a main or a side street (Along), never a lane, only where the drop is over Drop and a bank of 1 in 1.5 has no room for it before a house or another street: the banks are laid first and looked at, and where one comes out steeper than Sheer it had none. Gaps under Bridges are closed, what is then shorter than Shortest is no wall but a bank, and none stands within Apart of one before it but a square's own terraces. A line's ends run out over Eases metres, the ground beside it rising to its head, and turn into the hill (EarthworksLaid). Where a square's cut would leave only a thin rib of hill before the next low ground (Thin), the rib is dug away with it.
 public sealed class EarthRun
 {
     public const float Skirt = 1.8f;
@@ -43,7 +43,12 @@ public static class EarthRuns
                 Ring(shape, plan, a, stands, s.walled[k], k, false);
                 for (int b = 0; b < stands.Length; b++) stands[b] = s.walled[k][b] > 0.5f;
             }
-            for (int b = 0; b < stands.Length; b++) stands[b] = Rises(shape, plan, a, b);
+            for (int b = 0; b < stands.Length; b++)
+            {
+                stands[b] = Rises(shape, plan, a, b);
+                s.shaved[b] = stands[b] ? Thin(shape, plan, a, b) : 0f;
+                stands[b] &= s.shaved[b] == 0f;
+            }
             Ring(shape, plan, a, stands, s.cut[0], 0, true);
         }
     }
@@ -60,6 +65,27 @@ public static class EarthRuns
         var way = SquareShelf.Way(b);
         float r = a.shelf.reach[b];
         return Beside(shape, plan, a, a.shelf.at + way * (r + 2.5f)) - a.shelf.y > Drop && Open(plan, a, a.shelf.at + way * r);
+    }
+
+    public const float ThinFrom = 2.5f, ThinTo = 18f, ThinStep = 0.5f, ThinOver = 0.9f, ThinToAStreet = 2.4f;
+
+    static float Thin(IslandShape shape, CityPlan plan, CityArea a, int b)
+    {
+        var way = SquareShelf.Way(b);
+        for (float t = ThinFrom; t <= ThinTo; t += ThinStep)
+        {
+            var p = a.shelf.at + way * (a.shelf.reach[b] + t);
+            if (plan.plots.Exists(o => (o.Building - p).magnitude < (o.BuildingWidth + o.BuildingDepth) * 0.35f + 1f)) return 0f;
+            if (Beside(shape, plan, a, p) - a.shelf.y < ThinOver || OnALowStreet(plan, p, a.shelf.y + ThinToAStreet)) return t;
+        }
+        return 0f;
+    }
+
+    static bool OnALowStreet(CityPlan plan, Vector2 p, float under)
+    {
+        foreach (var s in plan.streets)
+            if (s.level && s.way.Near(p) && s.way.Nearest(p, out float y) < s.way.halfWidth && y < under) return true;
+        return false;
     }
 
     static float Beside(IslandShape shape, CityPlan plan, CityArea a, Vector2 p)
