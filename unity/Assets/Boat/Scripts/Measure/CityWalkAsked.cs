@@ -10,7 +10,7 @@ public static class CityWalkAsked
     const string WalkFlag = "-city-walk", StreetFlag = "-city-walk-street", SailFlag = "-city-sail";
     const float StreetMetres = 300f, SaysEvery = 2f;
 
-    static readonly string[] Flags = { WalkFlag, CityStandMeasured.Flag, SailFlag, StreetFlag, CityAbove.Flag };
+    static readonly string[] Flags = { WalkFlag, CityStandMeasured.Flag, SailFlag, StreetFlag, CityAbove.Flag, CityWalkPictured.Flag };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Listen()
@@ -23,7 +23,8 @@ public static class CityWalkAsked
     static void OnReady(CityScene city)
     {
         if (!city.Arrived || CityWalk.Current != null) return;
-        if (CommandLine.Has(SailFlag)) Hosted(CitySailRound.Sail(city));
+        if (CommandLine.Has(CityWalkPictured.Flag)) Hosted(CityWalkPictured.All(city));
+        else if (CommandLine.Has(SailFlag)) Hosted(CitySailRound.Sail(city));
         else if (CommandLine.Has(CityAbove.Flag)) Hosted(CityAbove.Pictures(city, SwitchValue.After(CityAbove.Flag) ?? CityAbove.OwnFolder));
         else if (CommandLine.Has(CityStandMeasured.Flag)) Hosted(CityStandMeasured.All(city));
         else if (CommandLine.Has(StreetFlag))

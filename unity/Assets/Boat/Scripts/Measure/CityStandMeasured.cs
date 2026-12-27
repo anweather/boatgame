@@ -9,7 +9,7 @@ public static class CityStandMeasured
 {
     public const string Flag = "-city-stand";
     const string HourFlag = "-city-stand-hour", ShotsFlag = "-city-stand-shots";
-    const float StandFor = 20f, Settles = 5f, FartherOff = 1200f, ShotSettles = 8f, ReadyWithin = 120f, OffTheQuay = 300f, EyesAt = 1.7f, OverTheSea = 4f;
+    const float StandFor = 20f, Settles = 40f, FartherOff = 1200f, ShotSettles = 8f, ReadyWithin = 120f, OffTheQuay = 300f, EyesAt = 1.7f, OverTheSea = 4f;
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 

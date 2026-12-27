@@ -95,6 +95,7 @@ public static class CommandLine
         new("-city-visit-at", "measure", "unset: the visit's own city"),
         new("-city-visit-night", "measure", "off"),
         new("-city-walk", "measure", "off"),
+        new("-city-walk-shots", "measure", "unset"),
         new("-city-walk-street", "measure", "off"),
         new("-city-weigh", "city", "off"),
         new("-cliffs-in-layers", "landplan", "on (D66); -not cliffs-in-layers: with -broken-cliffs, every cliff's broken rock is blocks of no order (on: basalt flows, chalk with flint lines, sandstone ledges, granite, organ pipes, geodes)"),
