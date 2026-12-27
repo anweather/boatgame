@@ -90,6 +90,7 @@ public static class CommandLine
         new("-city-sail", "measure", "off"),
         new("-city-stand", "measure", "off"),
         new("-city-stand-hour", "measure", "12 (CityWalk.StandHour)"),
+        new("-city-stand-shots", "measure", "none (a folder: the streets at eye height, CityStreetEyes)"),
         new("-city-visit", "measure", "off"),
         new("-city-visit-at", "measure", "unset: the visit's own city"),
         new("-city-visit-night", "measure", "off"),

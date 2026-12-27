@@ -8,7 +8,7 @@ using UnityEngine.Profiling;
 public static class CityStandMeasured
 {
     public const string Flag = "-city-stand";
-    const string HourFlag = "-city-stand-hour";
+    const string HourFlag = "-city-stand-hour", ShotsFlag = "-city-stand-shots";
     const float StandFor = 20f, Settles = 5f, ReadyWithin = 120f, OffTheQuay = 300f, EyesAt = 1.7f, OverTheSea = 4f;
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -43,7 +43,26 @@ public static class CityStandMeasured
             for (var settle = MeasurerWait.Game(Settles); settle.MoveNext();) yield return settle.Current;
             for (var stand = Stand(c, name); stand.MoveNext();) yield return stand.Current;
         }
+        if (SwitchValue.After(ShotsFlag) is { } folder)
+            for (var shots = Shots(c, folder); shots.MoveNext();) yield return shots.Current;
         Debug.Log("CITY STAND done");
+    }
+
+    static IEnumerator Shots(CityScene c, string folder)
+    {
+        System.IO.Directory.CreateDirectory(folder);
+        CityAbove.HoldFair(SkyInScene.Handed.InScene);
+        foreach (var place in CityStreetEyes.Of(c.Plan))
+        {
+            if (Sailor.Mine == null) yield break;
+            Vector3 Over(Vector2 at, float high) => c.World(new Vector3(at.x, c.GroundLocal(at) + high, at.y));
+            FlyTo(Over(place.eye, place.up), Over(place.at, place.down));
+            ToTheHour(Settles);
+            for (var settle = MeasurerWait.Game(Settles); settle.MoveNext();) yield return settle.Current;
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder, place.name + ".png"));
+            for (int k = 0; k < 5; k++) yield return null;
+            Debug.Log(string.Format(Inv, "CITY STAND SHOT {0}: the eye at {1:0.0},{2:0.0}, {3:0.0} m up", place.name, place.eye.x, place.eye.y, place.up));
+        }
     }
 
     static (string name, Vector3 eye, Vector3 at)[] Places(CityScene c, float sea)
