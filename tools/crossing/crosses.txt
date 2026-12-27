@@ -114,6 +114,12 @@ Boats/SmallBoatParts.cs
 Boats/SoftShapes.cs
 Boats/SplitMasts.cs
 Boats/WheelOrders.cs
+Chances/ChanceBag.cs
+Chances/ChanceBook.cs
+Chances/ChanceMoment.cs
+Chances/ChancesInPlay.cs
+Chances/FreakWaves.cs
+Chances/HeldGlow.cs
 Chart/ChartCanvas.cs
 Chart/ChartCloth.cs
 Chart/ChartFarSigns.cs
@@ -1598,10 +1604,6 @@ World/AllLooks.cs
 World/AllNew.cs
 World/BoatPace.cs
 World/ChafeSaved.cs
-World/ChanceBag.cs
-World/ChanceBook.cs
-World/ChanceMoment.cs
-World/ChancesInPlay.cs
 World/ClimbLine.cs
 World/CommandLine.cs
 World/EdgeSmoothing.cs
@@ -1614,7 +1616,6 @@ World/FirstDayWaits.cs
 World/FolkManners.cs
 World/FrameShare.cs
 World/FrameTurn.cs
-World/FreakWaves.cs
 World/Frights.cs
 World/GameDay.cs
 World/GrassByStones.cs
@@ -1622,7 +1623,6 @@ World/GreatBacks.cs
 World/HandedOver.cs
 World/HeardFrom.cs
 World/HeardHere.cs
-World/HeldGlow.cs
 World/HomeFall.cs
 World/Hums.cs
 World/HurryStretch.cs

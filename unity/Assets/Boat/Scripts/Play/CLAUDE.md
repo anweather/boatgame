@@ -685,7 +685,7 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     <folder> 80 online crewsave`, then `... 80 online crewload` (`Net/Runs/NetCrewTest`, each copy keeping its folder).
   - 20: the game's version that wrote it (B337, `game`, `Application.version`), for the line a refused newer save shows at the start ("Your save is from Boat 0.0.13, newer than this one (0.0.12)"); a save that will not read is set aside as `save.newer.json` or `save.unread.json`, never deleted (`../Save/CLAUDE.md`). At the start, once the island is ready, the menu opens with that line (`PauseMenu.Notice`); `-notice-picture <file>` pictures it 4 s later.
   - 21: the chance moment waiting and the budget's quiet (B289, `chance`: `ChanceShared`); an older save loads
-    with none waiting. In play a trailed line's bite is one (B293, `World/ChancesInPlay`, `../Life/CLAUDE.md`).
+    with none waiting. In play a trailed line's bite is one (B293, `Chances/ChancesInPlay`, `../Life/CLAUDE.md`).
   - 22: each boat's and building's patches (X17, `SaveGame.patches`: a thing's name, `PatchPack.SaveText` of its
     patches and its dials, `Patches.DialsRecord`); an older save, or a thing with none, loads all dry and unburnt
     (`PatchPack.Load` with no text; `../Patches/CLAUDE.md`).

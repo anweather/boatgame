@@ -10,6 +10,7 @@
 #   fire     a fire (#1788): its colour, its flames, its looks handed in, how it is lit, where its smoke hands over; using only world
 #   light    the light on the land (#1788): the fires' and lamps' slots on the ground, rooms, the light under great caps, through leaves and from a low sun, the ground's shade; using only world
 #   leaves   leaves with a drawn edge and the drifts plants stand in (#1788); using only world
+#   chances  the chance moments (D23, #1788): the one book, the bag, the held glow, the freak wave; using only world
 #   materials the material library (M01, docs/design/studies/materials/): every substance (wood, stone, cloth, rope, straw ...) defined
 #            once as a swatch, its kinds, forms and variants as layers over it, the kit's looks and the paintings; a leaf: only a module that names a library type uses it (the trim, M01)
 #   patches  the patches' rules (D38): wet, heat and fire on a thing's surface in small squares of a material, knowing nothing of what they cover
@@ -83,6 +84,7 @@ module climate  uses world
 module fire     uses world
 module light    uses world
 module leaves   uses world
+module chances  uses world
 module chemistry uses
 module strike   uses
 module paths    uses world
@@ -103,7 +105,7 @@ module legendshown uses world landplan sky air islandmaker legend land life look
 module citykind uses world citykindfaces islandmaker talk goals
 module chart    uses world landplan goals
 module asks     uses world landplan goals chart kit materials
-module save     uses world climate
+module save     uses world chances climate
 module air      uses world
 module far      uses world light fire air
 module sky      uses world light climate air far
@@ -113,16 +115,16 @@ module ice      uses world climate sky air far sea
 module look     uses world leaves light landplan paths sky air far sea materials
 module boatplan uses world climate landplan sky air far
 module land     uses world leaves light fire climate landplan paths save sky air far sea look patches games boatplan materials kit
-module life     uses world leaves climate landplan sky air far sea look land patches boatplan
-module boats    uses world light fire climate landplan save sky air far sea ice look land patches boatplan materials kit
+module life     uses world chances leaves climate landplan sky air far sea look land patches boatplan
+module boats    uses world chances light fire climate landplan save sky air far sea ice look land patches boatplan materials kit
 module ship     uses world landplan save sky air far sea look land boats patches boatplan kit
-module meteor   uses world climate landplan save sky air far sea ice look land boats patches strike boatplan materials
+module meteor   uses world chances climate landplan save sky air far sea ice look land boats patches strike boatplan materials
 module city     uses world light fire climate landplan paths save sky air far sea look land islandmaker boats talk goals asks people boatplan citykindfaces citykind materials kit patches
-module player   uses world climate people landplan dinosaurs save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
+module player   uses world chances climate people landplan dinosaurs save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
 module trade    uses world landplan goals asks sky land islandmaker boats talk city materials kit
 module sound    uses world climate landplan sky air far sea land life boats ship player patches boatplan
-module net      uses world landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu
-module menu     uses world landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan
+module net      uses world chances landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu
+module menu     uses world chances landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan
 module measure  uses *
 module crossing uses world landplan sky air far sea look land islandmaker boats boatplan talk goals chart player life materials kit
 module editor   uses *
@@ -138,6 +140,7 @@ assembly Boat.Climate      Scripts/Climate/       climate
 assembly Boat.Fire         Scripts/Fire/          fire
 assembly Boat.Light        Scripts/Light/         light
 assembly Boat.Leaves       Scripts/Leaves/        leaves
+assembly Boat.Chances      Scripts/Chances/       chances
 assembly Boat.CityKindFaces Scripts/CityKinds/Faces/ citykindfaces
 assembly Chem.Land        -
 assembly Chemistry        -                     chemistry +Chem.Land
@@ -289,6 +292,7 @@ Scripts/ValleyChem/                valleychem
 Scripts/BoatPlan/                  boatplan
 Scripts/MadeIslands/               islandmaker
 Scripts/World/                     world
+Scripts/Chances/                   chances
 Scripts/Leaves/                    leaves
 Scripts/Light/                     light
 Scripts/Fire/                      fire

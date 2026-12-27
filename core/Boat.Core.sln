@@ -77,6 +77,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Light", "Tests.Light\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Leaves", "Tests.Leaves\Tests.Leaves.csproj", "{02FC3CD2-BADF-A534-21AE-F84A3693DC36}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Chances", "Tests.Chances\Tests.Chances.csproj", "{0F73907B-4B6B-D78B-77D0-FAB54AA9AE37}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Chart", "Tests.Chart\Tests.Chart.csproj", "{224359AA-BECF-4F27-8C59-C2339E031027}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Asks", "Tests.Asks\Tests.Asks.csproj", "{C0E1A6C5-C41D-49A6-B348-29E669FC689A}"
@@ -266,6 +268,10 @@ Global
 		{02FC3CD2-BADF-A534-21AE-F84A3693DC36}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{02FC3CD2-BADF-A534-21AE-F84A3693DC36}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{02FC3CD2-BADF-A534-21AE-F84A3693DC36}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0F73907B-4B6B-D78B-77D0-FAB54AA9AE37}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0F73907B-4B6B-D78B-77D0-FAB54AA9AE37}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0F73907B-4B6B-D78B-77D0-FAB54AA9AE37}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0F73907B-4B6B-D78B-77D0-FAB54AA9AE37}.Release|Any CPU.Build.0 = Release|Any CPU
 		{224359AA-BECF-4F27-8C59-C2339E031027}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{224359AA-BECF-4F27-8C59-C2339E031027}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{224359AA-BECF-4F27-8C59-C2339E031027}.Release|Any CPU.ActiveCfg = Release|Any CPU

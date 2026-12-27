@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="world" Why="every test project builds on world (Tests.props); the piece itself uses no game code" />
+    <BoatModule Include="chances" Why="the test file FreakWaveTests.cs uses FreakWaves.cs" />
     <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />
     <BoatModule Include="fire" Why="far's FarSights.cs uses SmokeOrder.cs" />
     <BoatModule Include="climate" Why="boatplan's Stowage.cs uses IceBay.cs" />

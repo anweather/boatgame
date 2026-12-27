@@ -4,6 +4,7 @@ air 100.0
 asks 63.2
 boatplan 56.9
 boats 50.1
+chances 100.0
 chart 48.4
 city 25.1
 citykind 0.0
@@ -44,4 +45,4 @@ strike 14.2
 talk 42.0
 trade 47.5
 valleychem 6.1
-world 84.4
+world 82.6

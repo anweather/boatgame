@@ -7,6 +7,7 @@
   <ItemGroup>
     <BoatModule Include="boatplan" />
     <BoatModule Include="boats;world;landplan;far;sky;sea;look;land;air" />
+    <BoatModule Include="chances" />
     <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />
     <BoatModule Include="light" />
     <BoatModule Include="fire" />

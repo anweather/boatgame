@@ -85,6 +85,6 @@ switch-test unity/Assets/Boat/Scripts/Measure/FrameWatch.cs 1
 switch-test unity/Assets/Boat/Scripts/Net/Runs/NetCityLateTest.cs 1
 switch-test unity/Assets/Boat/Scripts/Net/Runs/NetTowOwnTest.cs 1
 switch-test unity/Assets/Boat/Scripts/Sky/GreenFlash.cs 1
-switch-test unity/Assets/Boat/Scripts/World/ChanceBag.cs 1
+switch-test unity/Assets/Boat/Scripts/Chances/ChanceBag.cs 1
 switch-test unity/Assets/Boat/Scripts/Light/GroundShade.cs 1
-switch-test unity/Assets/Boat/Scripts/World/HeldGlow.cs 1
+switch-test unity/Assets/Boat/Scripts/Chances/HeldGlow.cs 1

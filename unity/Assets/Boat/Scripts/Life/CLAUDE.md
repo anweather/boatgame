@@ -208,7 +208,7 @@ hook; `Bait` baits it again. In play (`Play/TrailedLines`): a coil at the stern 
 aboard; an empty hand looking at it and closing throws the baited line out (its float `Trails` 14 m astern on the
 sea) or hauls it in: a fish laid on the deck (`LooseKind.Fish`, a made thing every player gets, the kit's shell look
 until a fish has a swatch of its own) or a bare hook. The keeper steps each line against the game's one chance book
-(`World/ChancesInPlay`, shared with the others and saved, `SaveGame.chance`), so every player sees the same float bob;
+(`Chances/ChancesInPlay`, shared with the others and saved, `SaveGame.chance`), so every player sees the same float bob;
 another player's haul goes to the keeper (`Shared.Send.HaulLine`). The keeper tells each line's state (out, baited) when
 it changes and again every 5 s (`ToldAgainEvery`, B442), so a friend who joins with a line out sees it within seconds;
 `make/net.mjs <folder> 110 local linelate` (`Net/Runs/NetLineTest`) has the host throw it out alone, the joiner come 40 s

@@ -5,7 +5,7 @@
 # is still to go there. A new row or a
 # higher limit is the curator's. Where a thing goes instead: docs/work/reviews/base-2026-12-27.md.
 
-base world World/ lines 6558 users 3
+base world World/ lines 6068 users 3
 world AboardKept.cs waits:faces the text of the people carried over the sea, for the save and friends
 world AfloatHeard.cs waits:crossing when an empty canoe and a floating cask knock and roll
 world AfterTheRain.cs waits:land the switch for an island running with water after rain
@@ -16,10 +16,6 @@ world AllNewSaid.cs waits:menu the log's line on which parts and looks are on
 world AsksKept.cs waits:faces the text of the asks and coins, for the save
 world BoatPace.cs a number seven modules reckon with: each kind of boat's fair-weather pace
 world ChafeSaved.cs waits:save a chafed line's record
-world ChanceBag.cs waits:chances the odds raised after each harmless sign
-world ChanceBook.cs waits:chances the one chance moment waiting, begun and settled
-world ChanceMoment.cs waits:chances a chance moment as it travels between players
-world ChancesInPlay.cs waits:chances the game's one book of chances
 world CityNames.cs waits:citykindfaces names of cities, streets and shops from the world's syllables
 world ClimbLine.cs waits:faces a ladder as a body climbs it: the word LaddersLaid and TownWalk speak in
 world CommandLine.cs every switch, and the one reader of the command line
@@ -39,7 +35,6 @@ world FirstDayWaits.cs waits:sky the first day's sun waiting for the crew
 world FolkManners.cs waits:people how people meet somebody in their way
 world FrameShare.cs the one budget a frame that all who bring things in share
 world FrameTurn.cs waits:frame a share of a frame for work cut in parts
-world FreakWaves.cs waits:chances the freak wave at a boat in a great storm
 world Frights.cs waits:faces what sends an island's birds up, told to them
 world GameClock.cs the one clock
 world GameDay.cs the game day in minutes of play
@@ -50,7 +45,6 @@ world GroundCells.cs waits:faces the chemistry's cells written to the ground's s
 world HandedOver.cs waits:frame how much one step may hand to the card
 world HeardFrom.cs waits:faces where a sound with a worked-out loudness is heard from
 world HeardHere.cs waits:faces small things' sounds asked for by name
-world HeldGlow.cs waits:chances the mast's glow as one held sign
 world HomeFall.cs waits:landplan the switch for home's new waterfall
 world HostRules.cs waits:faces what the host decides for all
 world Hums.cs waits:faces a person's murmur, handed to the sound

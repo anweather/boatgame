@@ -92,6 +92,7 @@ Scripts/World/SaveFolder.cs       shared
 Scripts/Save/                    shared
 Scripts/Sound/                   shared
 Scripts/World/                   shared
+Scripts/Chances/                 shared
 Scripts/Leaves/                  shared
 Scripts/Light/                   shared
 Scripts/Fire/                    shared
@@ -111,8 +112,8 @@ Scripts/Air/RocOutline.cs                        near middle
 Scripts/Air/RocSquare.cs                         near middle
 Scripts/Air/Atmosphere.cs        sky
 Scripts/Air/AtmosphereTables.cs  sky
-Scripts/World/ChanceBook.cs        shared
-Scripts/World/ChanceMoment.cs      shared
+Scripts/Chances/ChanceBook.cs        shared
+Scripts/Chances/ChanceMoment.cs      shared
 Scripts/Sky/CloudFeature.cs      sky
 Scripts/Sky/CirrusCombed.cs       sky
 Scripts/Sky/CirrusGrid.cs        sky

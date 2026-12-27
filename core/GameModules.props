@@ -24,10 +24,6 @@
     <GameModuleFile Include="$(Game)World/AllNew.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/BoatPace.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/ChafeSaved.cs"                                  Module="world" />
-    <GameModuleFile Include="$(Game)World/ChanceBag.cs"                                   Module="world" />
-    <GameModuleFile Include="$(Game)World/ChanceBook.cs"                                  Module="world" />
-    <GameModuleFile Include="$(Game)World/ChanceMoment.cs"                                Module="world" />
-    <GameModuleFile Include="$(Game)World/ChancesInPlay.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/CityNames.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/ClimbLine.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/CommandLine.cs"                                 Module="world" />
@@ -43,7 +39,6 @@
     <GameModuleFile Include="$(Game)World/FolkManners.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/FrameShare.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/FrameTurn.cs"                                   Module="world" />
-    <GameModuleFile Include="$(Game)World/FreakWaves.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/Frights.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/GameDay.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/GrassByStones.cs"                               Module="world" />
@@ -51,7 +46,6 @@
     <GameModuleFile Include="$(Game)World/HandedOver.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/HeardFrom.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/HeardHere.cs"                                   Module="world" />
-    <GameModuleFile Include="$(Game)World/HeldGlow.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/HomeFall.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Hums.cs"                                        Module="world" />
     <GameModuleFile Include="$(Game)World/HurryStretch.cs"                                Module="world" />
@@ -134,6 +128,12 @@
     <GameModuleFile Include="$(Game)Leaves/IslandLeaves.cs"                               Module="leaves" />
     <GameModuleFile Include="$(Game)Leaves/LeafSheetsHeld.cs"                             Module="leaves" />
     <GameModuleFile Include="$(Game)Leaves/PlantFields.cs"                                Module="leaves" />
+    <GameModuleFile Include="$(Game)Chances/ChanceBag.cs"                                 Module="chances" />
+    <GameModuleFile Include="$(Game)Chances/ChanceBook.cs"                                Module="chances" />
+    <GameModuleFile Include="$(Game)Chances/ChanceMoment.cs"                              Module="chances" />
+    <GameModuleFile Include="$(Game)Chances/ChancesInPlay.cs"                             Module="chances" />
+    <GameModuleFile Include="$(Game)Chances/FreakWaves.cs"                                Module="chances" />
+    <GameModuleFile Include="$(Game)Chances/HeldGlow.cs"                                  Module="chances" />
     <GameModuleFile Include="$(Game)Strike/LightningStrike.cs"                            Module="strike" />
     <GameModuleFile Include="$(Game)Strike/MeteorStrike.cs"                               Module="strike" />
     <GameModuleFile Include="$(Game)Strike/RogueWave.cs"                                  Module="strike" />
