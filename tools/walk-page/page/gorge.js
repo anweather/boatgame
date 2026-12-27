@@ -222,6 +222,8 @@ void main() {
   frag: 'void main() {}',
 };
 
+export const shadersOf = (small) => ({ rocky: rockShader(small), casts_: rockCast, flows: flowing(paint.water, small), falls: flowing(paint.falls, small), spray: mistShader, wood: thingsShader, woodCast: thingsCast });
+
 const nameOf = (level, x, y, z) => `${level} ${x} ${y} ${z}`;
 
 export class GorgeKept {
@@ -362,7 +364,7 @@ const columns = [['place', 3], ['uv', 2], ['more', 4], ['tint', 4]];
 export class Gorge {
   constructor(gl, town, small) {
     const kept = town.gorge, g = kept.said;
-    Object.assign(this, { gl, kept, small, reach: small ? Few : Within, buffers: [], made: new Map(), rocky: linked(gl, program(gl, rockShader(small))), casts_: linked(gl, program(gl, rockCast)), flows: linked(gl, program(gl, flowing(paint.water, small))), falls: linked(gl, program(gl, flowing(paint.falls, small))), spray: linked(gl, program(gl, mistShader)), wood: linked(gl, program(gl, thingsShader)), woodCast: linked(gl, program(gl, thingsCast)) });
+    Object.assign(this, { gl, kept, small, reach: small ? Few : Within, buffers: [], made: new Map(), ...Object.fromEntries(Object.entries(shadersOf(small)).map(([name, own]) => [name, linked(gl, program(gl, own))])) });
     for (const name of ['stream', 'sheet', 'mist', 'things']) this[name] = this.piece(town.section(`gorge-${name}`), g.pieces[name]);
     const c = (v) => [...v, 1];
     this.own = { _RockOld: c(g.stone.old), _RockDark: c(g.stone.dark), _RockFresh: c(g.stone.pale), _RockSoft: c(g.stone.rust), _RockTurf: c(g.stone.turf), _GorgeOld: c(g.stone.gorgeOld ?? g.stone.old), _GorgeDark: c(g.stone.gorgeDark ?? g.stone.dark), _FallsFoot: [g.foot[0], g.foot[2], g.white, g.foot[1]], _CaveAt: [...g.slab, g.caveDeep] };
