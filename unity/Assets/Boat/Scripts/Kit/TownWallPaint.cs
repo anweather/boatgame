@@ -55,7 +55,7 @@ public static class TownWallPaint
         float warm = 0.16f * (U(s.a, s.b, 9614) - 0.55f), lime = (1.68f + 0.4f * (grain - 0.5f)) * (0.8f + 0.36f * broad);
         var face = Color.Lerp(new Color(dark * (1f + warm), dark, dark * (1.04f - warm), 1f), new Color(1.75f, 1.68f, 1.52f, 1f), 0.8f * skin);
         return Color.Lerp(new Color(lime * 1.04f, lime, lime * 0.9f, 1f), face, stone);
-    });
+    }, runsOn: true);
 
     public static readonly KitStuff Boulders = new("boulders", GrainWay.Standing, 3.84f, 1.92f, 0, 1024, 512, (u, v) =>
     {
@@ -68,7 +68,7 @@ public static class TownWallPaint
         var stone = new Color(c * (1.02f - 0.08f * moss), c * (1f + 0.06f * moss), c * (0.98f - 0.22f * moss), 1f);
         float gap = 0.42f + 0.2f * fine;
         return Color.Lerp(Tone(gap, 0.04f), stone, Ease(0.03f, 0.12f, s.edge));
-    });
+    }, runsOn: true);
 
     public static readonly KitStuff Blocks = new("chalk blocks", GrainWay.Fitted, 2.4f, 1.2f, 4, 1024, 512, (u, v) =>
     {

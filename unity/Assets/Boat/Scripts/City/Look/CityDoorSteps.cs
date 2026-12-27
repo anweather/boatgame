@@ -117,7 +117,7 @@ public static class CityDoorSteps
         {
             int j = i;
             bool steps = way[i].Step;
-            while (j + 1 < way.Count && way[j + 1].Step == steps && (steps || Mathf.Abs(Grade(way[j + 1]) - Grade(way[i])) < 0.04f)) j++;
+            while (j + 1 < way.Count && way[j + 1].Step == steps && (steps ? Along(way, i, j + 1) : Mathf.Abs(Grade(way[j + 1]) - Grade(way[i])) < 0.04f)) j++;
             float from = way[i].from, to = way[j].to, y0 = way[i].y0, y1 = way[j].y1, run = to - from, fall = y0 - y1, long_ = Mathf.Sqrt(run * run + fall * fall), thick = 0.2f;
             float down = Mathf.Atan2(fall, run);
             var middle = door + front * ((from + to) * 0.5f);
@@ -126,6 +126,14 @@ public static class CityDoorSteps
             i = j + 1;
         }
         return solid;
+    }
+
+    static bool Along(List<Piece> way, int first, int last)
+    {
+        float from = way[first].from, run = way[last].to - from, y0 = way[first].y0, y1 = way[last].y1;
+        for (int i = first; i <= last; i++)
+            if (Mathf.Abs(Mathf.Lerp(y0, y1, ((way[i].from + way[i].to) * 0.5f - from) / run) - way[i].y0) > Riser * 0.6f) return false;
+        return true;
     }
 
     static float Grade(Piece p) => (p.y1 - p.y0) / Mathf.Max(0.01f, p.to - p.from);

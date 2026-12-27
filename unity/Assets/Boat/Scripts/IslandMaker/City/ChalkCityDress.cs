@@ -184,7 +184,7 @@ public static class ChalkCityDress
         int bars = Mathf.Max(1, Mathf.RoundToInt(h.wide / 0.5f) - 1);
         for (int i = 1; i <= bars; i++) Box(r, CityLooks.RoughOak, h, h.wide * i / (bars + 1) - Bar * 0.5f, h.wide * i / (bars + 1) + Bar * 0.5f, 0f, high, front, front + BarOut);
         Box(r, CityLooks.RoughOak, h, 0f, h.wide, high * 0.55f - Bar * 0.5f, high * 0.55f + Bar * 0.5f, front, front + BarOut);
-        Box(r, CityLooks.ChalkBlocks, h, -0.08f, h.wide + 0.08f, -0.1f, 0f, front, Proud * 3f);
+        Box(r, CityLooks.ChalkBlocks, h, -0.08f, h.wide + 0.08f, -0.1f, 0.02f, front, Proud * 3f);
         Box(r, CityLooks.RoughOak, h, -0.12f, h.wide + 0.12f, high, high + 0.15f, front, Proud);
         int own = Mathf.RoundToInt(h.From * 20f) * 7 + Mathf.RoundToInt(h.lo.y * 20f) * 31 + house;
         if (h.wide > LoftWide || Seeded.Unit(house, WindowSalt) > Shuttered) return;

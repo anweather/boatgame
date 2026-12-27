@@ -89,6 +89,14 @@ public class ChalkHousesTests
                 if (p.Step) steps++;
                 y = p.y1;
             }
+            var laid = blocks.kits[kit];
+            foreach (var (centre, size, turn) in CityDoorSteps.Solid(way, door, front, laid.corner, laid.turn))
+            {
+                var top = laid.corner + laid.turn * (centre + turn * new Vector3(0f, size.y * 0.5f, 0f));
+                float out_ = Vector2.Dot(new Vector2(top.x, top.z) - door, front);
+                var on = way.First(p => out_ <= p.to + 0.01f);
+                Assert.Less(Mathf.Abs(top.y - Mathf.Lerp(on.y0, on.y1, (out_ - on.from) / (on.to - on.from))), CityDoorSteps.RiserMost, $"{which}: what holds a foot is not where the step is drawn");
+            }
         }
         Assert.Greater(doors, 200);
         TestContext.Out?.WriteLine($"{doors} doors, {steps} steps, {blocks.kits.Where(k => k.recipe.dressed && k.plot != null).Average(k => k.corner.y - k.plot.floor):0.00} m the floors are raised on the mean, {blocks.kits.Where(k => k.recipe.dressed && k.plot != null).Max(k => k.corner.y - k.plot.floor):0.00} at most");

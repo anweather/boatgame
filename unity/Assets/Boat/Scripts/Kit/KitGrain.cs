@@ -12,10 +12,12 @@ public sealed class KitStuff
     public readonly GrainWay way;
     public readonly float across, up;
     public readonly int rows, columns, width, height;
+    public readonly bool runsOn;
     readonly Lazy<Color[]> tones;
 
-    public KitStuff(string name, GrainWay way, float across, float up, int rows, int width, int height, Func<float, float, Color> tone, int columns = 0)
+    public KitStuff(string name, GrainWay way, float across, float up, int rows, int width, int height, Func<float, float, Color> tone, int columns = 0, bool runsOn = false)
     {
+        this.runsOn = runsOn;
         this.columns = columns;
         this.name = name;
         this.way = way;
@@ -245,7 +247,7 @@ public static class KitGrain
     static Func<Vector3, Vector2> Placed(KitMesh.Skin k, List<int> patch, Vector3[] way, KitStuff stuff)
     {
         var n = Vector3.zero;
-        foreach (int f in patch) n += way[f];
+        foreach (int f in patch) n += stuff.runsOn ? k.normals[k.triangles[3 * f]] : way[f];
         n = n.sqrMagnitude > 1e-16f ? n.normalized : Vector3.up;
         var level = new Vector3(-n.z, 0f, n.x);
         bool flat = Mathf.Abs(n.y) > 0.92f;

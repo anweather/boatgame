@@ -147,7 +147,8 @@ public static class ChalkCityHouses
         var v = r.variant;
         float w = r.frontage - Inset * 2f, d = (r.depth - Inset * 2f) * 0.72f, high = 2.3f;
         float door = Beside(v.DoorAt(0f, w, KitBuildings.DoorWide), w);
-        var front = KitBuildings.Front(r, w, door, 1, 0.8f);
+        float jamb = KitBuildings.DoorWide * 0.5f, before = door - jamb, after = w - door - jamb, window = after >= before ? (door + jamb + w) * 0.5f - 0.16f : (door - jamb) * 0.5f + 0.16f;
+        var front = new[] { new KitOpening(door - jamb, KitBuildings.DoorWide, KitBuildings.DoorHigh), new KitOpening(window - KitBuildings.WindowWide * 0.5f, KitBuildings.WindowWide, KitBuildings.WindowHigh, 0.8f) };
         KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, Inset, w, d, high, 0.4f, 0.3f, front);
         r.Door(Inset + door, KitBuildings.DoorWide, KitBuildings.DoorHigh, Inset);
         float rise = d * 0.5f;
