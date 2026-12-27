@@ -25,9 +25,9 @@ public sealed class PavingLaying
         this.afar = afar;
     }
 
-    public static readonly PavingLaying Sunk = new("sunk stones", false, 0.31f, 0.31f, 0.72f, 0.16f, 0f, (0.005f, 0.022f), (0.007f, 0.033f), (0.012f, 0.04f), 0.075f, 0.035f, 0.88f);
-    public static readonly PavingLaying Cobbles = new("rounded cobbles", false, 0.15f, 0.15f, 0.5f, 0.2f, 1f, (0.003f, 0.009f), (0.01f, 0.021f), (0.012f, 0.026f), 0.055f, 0.022f, 0.77f);
-    public static readonly PavingLaying Flags = new("flat flags", true, 0.62f, 0.44f, 0.5f, 0.03f, 0f, (0.003f, 0.013f), (0.004f, 0.022f), (0.007f, 0.028f), 0.06f, 0.03f, 0.67f);
+    public static readonly PavingLaying Sunk = new("sunk stones", false, 0.31f, 0.31f, 0.72f, 0.16f, 0f, (0.005f, 0.022f), (0.007f, 0.033f), (0.012f, 0.04f), 0.075f, 0.035f, 0.82f);
+    public static readonly PavingLaying Cobbles = new("rounded cobbles", false, 0.15f, 0.15f, 0.5f, 0.2f, 1f, (0.003f, 0.009f), (0.01f, 0.021f), (0.012f, 0.026f), 0.055f, 0.022f, 0.82f);
+    public static readonly PavingLaying Flags = new("flat flags", true, 0.62f, 0.44f, 0.5f, 0.03f, 0f, (0.003f, 0.013f), (0.004f, 0.022f), (0.007f, 0.028f), 0.06f, 0.03f, 0.805f);
 
     public static readonly PavingLaying[] All = { Sunk, Cobbles, Flags };
 

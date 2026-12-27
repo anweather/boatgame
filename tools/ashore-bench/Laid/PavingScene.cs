@@ -1,4 +1,4 @@
-// A paved way of the material library's (Paving, #1769) laid over an island's own ground for the ashore bench, once for each eye with that eye's age and upkeep: its mesh, the map of its stones, the grass brought to its edge by the path kit's near map, and what grows in it as plants the island has. --paving <laying>:<kind of stone>:<half its width>[:<x>:<z>:<degrees>] (the flattest open grass when no place is said), --dials <age>/<upkeep>[><age>/<upkeep>],... one an eye, the second where the way ends. Eyes: p<metres along>:<aside>:<up>>...
+// A paved way of the material library's (Paving, #1769) laid over an island's own ground for the ashore bench, once for each eye with that eye's age and upkeep: its mesh, the map of its stones, the grass brought to its edge by the path kit's near map, and what grows in it as plants the island has. --paving <laying>:<kind of stone>:<half its width>[~<how long, 30 m>][:<x>:<z>:<degrees>] (the flattest open grass when no place is said), --dials <age>/<upkeep>[><age>/<upkeep>],... one an eye, the second where the way ends. Eyes: p<metres along>:<aside>:<up>>...
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,11 +8,11 @@ using UnityEngine;
 
 public sealed class PavingScene
 {
-    const float Long = 30f, Lift = 0.05f, Side = 0.7f;
+    const float Lift = 0.05f, Side = 0.7f;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     readonly Scene.Subject of;
     readonly List<string> said = new();
-    readonly float half;
+    readonly float half, Long = 30f;
     Vector2 from, way;
 
     public string Said => "[" + string.Join(",", said) + "]";
@@ -26,7 +26,9 @@ public sealed class PavingScene
     PavingScene(Scene.Subject of, string[] asked)
     {
         this.of = of;
-        half = N(asked[2]);
+        var wide = asked[2].Split('~');
+        half = N(wide[0]);
+        if (wide.Length > 1) Long = N(wide[1]);
         if (asked.Length > 3)
         {
             from = new Vector2(N(asked[3]), N(asked[4]));
@@ -121,7 +123,8 @@ public sealed class PavingScene
                 if (n.y < 0f) n = -n;
                 var here = Lies(new Vector2(p.x, p.z));
                 var mean = PavingLaid.Mean(here);
-                corners.AddRange(new[] { p.x, p.y, p.z, n.x, n.y, n.z, here.edge, mean.earth, mean.green, mean.age });
+                var row = laid.Way(new Vector2(p.x, p.z));
+                corners.AddRange(new[] { p.x, p.y, p.z, n.x, n.y, n.z, here.edge, mean.earth, mean.green, mean.age, row.x, row.y, row.z, row.w });
                 if (i == across || j == long_) continue;
                 int at = j * (across + 1) + i;
                 tris.AddRange(new[] { at, at + across + 1, at + 1, at + 1, at + across + 1, at + across + 2 });

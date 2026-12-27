@@ -246,7 +246,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   if (farCount.count) seq.lines.push('mesh far far.bin far-tris.bin 3,3,4,4,3');
   if (scene.falls) for (const name of ['sheet', 'pool', 'stream']) seq.lines.push(`mesh falls-${name} falls-${name}.bin falls-${name}-tris.bin 3,3,4,2,4`);
   for (const r of scene.paving ?? []) {
-    seq.lines.push(`mesh paving${r.id} paving-${r.id}.bin paving-${r.id}-tris.bin 3,3,4`);
+    seq.lines.push(`mesh paving${r.id} paving-${r.id}.bin paving-${r.id}-tris.bin 3,3,4,4`);
     texture(`paving${r.id}`, r.map[0], r.map[1], 'nearest', { path: join(folder, `paving-${r.id}.map`) });
     texture(`paving${r.id}near`, r.near[0], r.near[1], 'linear', { path: join(folder, `paving-${r.id}-near.map`) });
   }

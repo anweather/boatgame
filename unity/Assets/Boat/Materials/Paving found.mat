@@ -37,6 +37,5 @@ Material:
     - _PavingRim: {r: 0.007, g: 0.033, b: 0.012, a: 0.04}
     - _PavingShape: {r: 0.31, g: 0.72, b: 0.16, a: 0}
     - _PavingStone: {r: 0.41, g: 0.38, b: 0.33, a: 1}
-    - _PavingTurn: {r: 1, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -1,6 +1,7 @@
 // Paving as a street, a yard, a quay or a floor wears it (the material library, #1769): a mesh of its own laid a few centimetres over the ground, its corners carrying
-// how far inside the paving's edge they lie in metres and the far look's mean (PavingLaid.Mean), its sides sunk into the ground so that earth meets earth with no dot
-// thrown away. Painted by PavingAged.hlsl from the small map of its stones, in the mesh's own metres; lit by the sun with shadows, the sky, the clouds' shade and the
+// how far inside the paving's edge they lie in metres and the far look's mean (PavingLaid.Mean), then their place in the stones' own metres and which way a row of them runs
+// there (PavingLaid.Way, or a street's own: across it and along it, so that its rows go round a bend with it), its sides sunk into the ground so that earth meets earth with no dot
+// thrown away. Painted by PavingAged.hlsl from the small map of its stones, in those metres; lit by the sun with shadows, the sky, the clouds' shade and the
 // fires near it, and through the air as the ground is. _PAVING_COURSED: cut stones in rows. _PAVING_DEEP: joints and hollows that move with the eye, near by. A material
 // kept as a file asks for each, or a build leaves it out.
 Shader "Boat/Paving"
@@ -15,7 +16,6 @@ Shader "Boat/Paving"
         _PavingRim ("Rim new, rim old, open new, open old", Vector) = (0.007, 0.033, 0.012, 0.04)
         _PavingDeep ("Hollow, sinks, light afar", Vector) = (0.075, 0.035, 0.87, 0)
         _PavingMap ("The map's first square and its size", Vector) = (0, 0, 1, 1)
-        _PavingTurn ("The rows' way", Vector) = (1, 0, 0, 0)
         [NoScaleOffset] _PavingStones ("The stones", 2D) = "white" {}
         [Toggle(_PAVING_COURSED)] _Coursed ("Cut stones in rows", Float) = 0
         [Toggle(_PAVING_DEEP)] _Deep ("Joints with depth, near by", Float) = 0
@@ -36,7 +36,7 @@ Shader "Boat/Paving"
         #include "../../World/Shaders/FireLight.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
-        float4 _PavingStone, _PavingEarth, _PavingGreen, _PavingShape, _PavingJoint, _PavingRim, _PavingDeep, _PavingMap, _PavingTurn;
+        float4 _PavingStone, _PavingEarth, _PavingGreen, _PavingShape, _PavingJoint, _PavingRim, _PavingDeep, _PavingMap;
         CBUFFER_END
 
         float4 PavedToClip(float3 positionOS)
@@ -71,6 +71,7 @@ Shader "Boat/Paving"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 float4 lies : TEXCOORD0;
+                float4 way : TEXCOORD1;
             };
 
             struct Varyings
@@ -78,18 +79,18 @@ Shader "Boat/Paving"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
-                float2 local : TEXCOORD2;
+                float4 way : TEXCOORD2;
                 float4 lies : TEXCOORD3;
             };
 
-            float2 Turned(float2 v)
+            float2 Turned(float2 v, float2 row)
             {
-                return float2(v.x * _PavingTurn.x + v.y * _PavingTurn.y, v.y * _PavingTurn.x - v.x * _PavingTurn.y);
+                return float2(v.x * row.x + v.y * row.y, v.y * row.x - v.x * row.y);
             }
 
-            float3 TurnedBack(float3 v)
+            float3 TurnedBack(float3 v, float2 row)
             {
-                return float3(v.x * _PavingTurn.x - v.z * _PavingTurn.y, v.y, v.z * _PavingTurn.x + v.x * _PavingTurn.y);
+                return float3(v.x * row.x - v.z * row.y, v.y, v.z * row.x + v.x * row.y);
             }
 
             Varyings Vert(Attributes input)
@@ -98,7 +99,7 @@ Shader "Boat/Paving"
                 o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.positionCS = PavedToClip(input.positionOS.xyz);
-                o.local = Turned(input.positionOS.xz);
+                o.way = float4(input.way.xy, TransformObjectToWorldNormal(float3(input.way.z, 0.0, input.way.w)).xz);
                 o.lies = input.lies;
                 return o;
             }
@@ -106,15 +107,15 @@ Shader "Boat/Paving"
             half4 Frag(Varyings input) : SV_Target
             {
                 float3 p = input.positionWS, n = normalize(input.normalWS);
-                float footprint = max(length(ddx(input.local)), length(ddy(input.local)));
+                float2 local = input.way.xy, row = normalize(input.way.zw), across = ddx(local), down = ddy(local);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                float2 sight = 0.0, sunward = Turned(light.direction.xz);
+                float2 sight = 0.0, sunward = Turned(light.direction.xz, row);
                 #ifdef PAVING_DEEP
-                sight = Turned(PavedSight(p, n));
+                sight = Turned(PavedSight(p, n), row);
                 #endif
                 float lit = 1.0;
-                PavingDot paved = PavingAgedOf(input.local, footprint, input.lies.x, input.lies.yzw, sight, float3(sunward.x, light.direction.y, sunward.y), lit);
-                float3 bump = TurnedBack(paved.bump), bent = normalize(n - (bump - n * dot(bump, n)));
+                PavingDot paved = PavingAgedOf(local, across, down, input.lies.x, input.lies.yzw, sight, float3(sunward.x, light.direction.y, sunward.y), lit);
+                float3 bump = TurnedBack(paved.bump, row), bent = normalize(n - (bump - n * dot(bump, n)));
                 float sunHere = CloudShadow(p.xz) * light.shadowAttenuation * lit;
                 float facing = (saturate(dot(bent, light.direction)) + LowSunGrazing(bent, light.direction)) * saturate(dot(n, light.direction) * 6.0 + 0.3);
                 half3 sum = light.color * (facing * sunHere) + SampleSH(bent) * GroundShadeAt(input.positionCS);

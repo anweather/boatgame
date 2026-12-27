@@ -10,6 +10,7 @@
 #include "Paving.hlsl"
 
 Texture2D<float4> _PavingStones;
+static const float StoneShows = 0.12, StoneGone = 1.0;
 
 struct Stood
 {
@@ -164,11 +165,17 @@ float PavedMet(Slab slab, Worn worn, float2 sight, float most)
 }
 #endif
 
-PavingDot PavingAgedOf(float2 at, float footprint, float edge, float3 mean, float2 sight, float3 sun, out float lit)
+float PavingGoes(float2 across, float2 down)
+{
+    float footprint = max(length(across), length(down)), gone = saturate((footprint / _PavingShape.x - StoneShows) / (StoneGone - StoneShows));
+    return (1.0 - gone) * (1.0 - gone);
+}
+
+PavingDot PavingAgedOf(float2 at, float2 across, float2 down, float edge, float3 mean, float2 sight, float3 sun, out float lit)
 {
     PavingDot r;
     float3 p = float3(at.x, 0.0, at.y);
-    float patch = PavingNoise(p / 1.1 + 9.0), seen = PavingSeen(0.5 * _PavingShape.x, footprint);
+    float footprint = max(length(across), length(down)), patch = PavingNoise(p / 1.1 + 9.0), seen = PavingGoes(across, down);
     half3 farEarth = lerp(_PavingEarth.rgb * 0.66, _PavingGreen.rgb, saturate(mean.y * 0.8)) * (1.0 + 0.3 * patch);
     half3 far = lerp(_PavingStone.rgb * half3(1.0, 1.0, 0.95) * (_PavingDeep.z * (0.98 + 0.14 * patch) * lerp(1.14, 0.8, mean.z)), farEarth, saturate(mean.x + 0.3 * mean.y));
     r.colour = far;
@@ -191,9 +198,10 @@ PavingDot PavingAgedOf(float2 at, float footprint, float edge, float3 mean, floa
     #endif
     Stood s = slab.stood;
     float own = PavingHash(float3(slab.own.x + 5.3, slab.own.y + 5.3, slab.own.x + 5.3)), mine = own * seen;
-    float rim = worn.rim + footprint, foot = worn.apart - 0.45 * footprint;
+    float blurs = max(abs(dot(slab.toward, across)), abs(dot(slab.toward, down)));
+    float rim = worn.rim + blurs, foot = worn.apart - 0.33 * blurs;
     float bare = 1.0 - smoothstep(0.35, 0.85, s.sunk), joint = JointAt(slab.inside, foot, rim) * bare, deep = s.held > 0.5 ? joint : 1.0, wall = exp(-max(slab.inside, 0.0) / 0.035);
-    float soft = 0.12 + footprint / max(worn.rim, 0.012), loose = 1.0 - 0.75 * s.sunk;
+    float soft = min(0.12 + blurs / max(worn.rim, 0.012), 0.5), loose = 1.0 - 0.75 * s.sunk;
     float over = s.sunk * (0.3 + 0.75 * s.sunk) + 0.42 * some + (0.16 * fine + 0.12 * close) * loose;
     over += 0.25 * patch * s.sunk + 0.5 * s.sunk * JointAt(slab.inside, 0.0, 0.45 * _PavingShape.x);
     float earthy = smoothstep(0.5 - soft, 0.5 + soft, deep + over * lerp(0.35, 1.0, max(s.age, s.sunk)));

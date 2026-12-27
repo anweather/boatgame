@@ -38,7 +38,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `--laid <folder>` keeps the island laid between runs, so a round on a shader alone takes seconds; empty it when the C# changes.
 - `--gorge`: with `-worn-gorges`, and the eyes `g<along>:<aside>:<up>>...` (docs/design/studies/worn-gorge); `--cliffs`: with `-broken-cliffs`, drawn only where a gorge is.
 - `--underfoot`: with `-ground-underfoot`; `--trodden`: with `-trodden-ground`'s map (its loose bits are not drawn). Any eye with `~feet`, `~3` or `~15` after it looks down at the ground so many metres ahead. After rain: `--set _TroddenWet=1,0.7,0,1`.
-- `--paving <sunk|cobbles|flags>:<kind of stone>:<half its width>[:<x>:<z>:<degrees>] --dials <age>/<upkeep>[><age>/<upkeep>],...` (#1769, `Laid/PavingScene.cs`): a paved way over open grass, one pair of dials an eye;
+- `--paving <sunk|cobbles|flags>:<kind of stone>:<half its width>[~<how long, 30 m>][:<x>:<z>:<degrees>] --dials <age>/<upkeep>[><age>/<upkeep>],...` (#1769, `Laid/PavingScene.cs`): a paved way over open grass, one pair of dials an eye;
   the eyes `p<along>:<aside>:<up>>...`; `--shallow` without the near depth; `--count paving` (`pavingcut` for flags). With `--plants`.
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
 - `--animals life` (#246): the island's animals too, stepped by the clock with the eye for its crew; add `fish`, `hush`, `coming` (weather),

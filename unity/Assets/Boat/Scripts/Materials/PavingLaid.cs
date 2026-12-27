@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Paving laid over a place (#1769): every stone of it worked out once from the seed, the stone's own square and what the paving is at its middle (PavingAt), so that the picture, the plants and a foot all speak of the same stones. Age wears a stone's rim round, sinks and tips it and opens the joints; want of upkeep takes stones away, first at the sides and in patches, lets earth creep in from the edge and grass into the joints, the middle of the way staying clearest. A lower upkeep takes further stones and never brings one back; age takes none. Cells is what the shader reads, four bytes a square: how high the stone stands (nought: none), its lean both ways (none: which of the eight about it stand over it, a bit each, and how deep the hollow is), and how green its joints are over how old it is, half a byte each. The paving's rows may be turned to go with a way (turn, in degrees); every place asked of it or handed out is in the mesh's own metres. DropAt is how far under the way's own level the ground lies at a place. Numbers is what a material is given, the earth and the green of the place among them, as light. Mean is what the mesh's corners carry for the far look: the share of bare earth, of green, and the age.
+// Paving laid over a place (#1769): every stone of it worked out once from the seed, the stone's own square and what the paving is at its middle (PavingAt), so that the picture, the plants and a foot all speak of the same stones. Age wears a stone's rim round, sinks and tips it and opens the joints; want of upkeep takes stones away, first at the sides and in patches, lets earth creep in from the edge and grass into the joints, the middle of the way staying clearest. A lower upkeep takes further stones and never brings one back; age takes none. Cells is what the shader reads, four bytes a square: how high the stone stands (nought: none), its lean both ways (none: which of the eight about it stand over it, a bit each, and how deep the hollow is), and how green its joints are over how old it is, half a byte each. The paving's rows may be turned to go with a way (turn, in degrees); every place asked of it or handed out is in the mesh's own metres. DropAt is how far under the way's own level the ground lies at a place. Numbers is what a material is given, the earth and the green of the place among them, as light. Way is a corner's place in the stones' own metres and which way their rows run. Mean is what the mesh's corners carry for the far look: the share of bare earth, of green, and the age.
 public sealed class PavingLaid
 {
     public const float Creeps = 0.75f;
@@ -62,6 +62,12 @@ public sealed class PavingLaid
     Vector2 Turned(Vector2 p) => new(p.x * row.x + p.y * row.y, p.y * row.x - p.x * row.y);
     Vector2 Back(Vector2 p) => new(p.x * row.x - p.y * row.y, p.y * row.x + p.x * row.y);
 
+    public Vector4 Way(Vector2 p)
+    {
+        var there = Turned(p);
+        return new Vector4(there.x, there.y, row.x, row.y);
+    }
+
     public PavingPattern.Stone Drawn(Vector2 p) => PavingPattern.At(paving.laying, Turned(p));
 
     public IEnumerable<(string name, Vector4 value)> Numbers(Color earth, Color green)
@@ -75,7 +81,6 @@ public sealed class PavingLaid
         yield return ("_PavingRim", new Vector4(how.rimNew, how.rimOld, how.openNew, how.openOld));
         yield return ("_PavingDeep", new Vector4(how.hollow, how.sinks, how.afar, 0f));
         yield return ("_PavingMap", new Vector4(from.x, from.y, wide, deep));
-        yield return ("_PavingTurn", new Vector4(row.x, row.y, 0f, 0f));
     }
 
     static float Eased(float low, float high, float v)
