@@ -4,7 +4,7 @@ using UnityEngine;
 // Whom a city's squares call for and when (#1790): a keeper behind every open counter through the morning and noon, buyers before the market's in turns so that some stand there at any hour of it, somebody at each fountain now and then from morning to evening, somebody on a seat at noon and at dusk, and at the one kiosk open late a keeper and two at its counter till the evening is old. Buyers stand loosely, some nearer, some turned aside, and none in a rank. TownCalls finds who goes.
 public static class SquareCalls
 {
-    public const float OpenFrom = 9.5f, OpenTo = 14f, KeeperBehind = 1.05f, BuyerBefore = 1.2f, KioskIn = 0.95f, BuyerStays = 2.75f, AtTheSpout = 1.25f, LateFrom = 17f, LateTo = 21.5f, LooseBack = 0.95f, LooseTurn = 38f, ClearOfThings = 0.35f;
+    public const float OpenFrom = 9.5f, OpenTo = 14f, KeeperBehind = 1.05f, BuyerBefore = 1.2f, KioskIn = 0.95f, BuyerStays = 2.75f, AtTheSpout = 1.25f, LateFrom = 17f, LateTo = 21.5f, LooseBack = 0.95f, LooseTurn = 38f, ClearOfThings = 0.35f, UnderTheWalk = 1.45f, BeforeTheLamp = 1.3f, Apart = 0.42f, TalksFor = 1.75f;
 
     public static Vector2 AtTheWater(in SquareThing t, float turn)
     {
@@ -21,6 +21,9 @@ public static class SquareCalls
         if (market0 > 0) (order[0], order[market0]) = (order[market0], order[0]);
         foreach (var q in order)
         {
+            foreach (var t in q.things)
+                if (t.kind == SquareKind.Table) AtTheTable(t, calls);
+            Talking(q, calls);
             Counters(q, town, calls);
             foreach (var t in q.things)
                 if (t.kind == SquareKind.Fountain || t.kind == SquareKind.WallFountain) Water(t, calls);
@@ -63,17 +66,42 @@ public static class SquareCalls
 
     static void Water(in SquareThing t, List<TownCall> calls)
     {
-        foreach (var (from, turn) in new[] { (11.5f, 0.35f), (8f, -0.6f), (16.75f, 1.3f) })
+        foreach (var (from, turn) in new[] { (11.5f, 0.35f), (8f, -0.6f), (16.75f, 1.3f), (18.3f, -1.1f) })
         {
             var at = AtTheWater(t, turn);
             calls.Add(new TownCall { stand = at, heading = (t.on.mid - at).normalized, from = from, to = from + AtTheSpout, doing = Doing.Errand, pose = CrowdPose.AtWork, why = "errand" });
         }
     }
 
+    static void AtTheTable(in SquareThing t, List<TownCall> calls)
+    {
+        foreach (var (side, from, to) in new[] { (1f, 17.5f, 20.6f), (-1f, 18.1f, 19.6f), (1f, 11.5f, 13f) })
+        {
+            var way = t.on.front * side;
+            calls.Add(new TownCall { stand = t.on.mid + way * SquareLaying.SitsOut, heading = -way, from = from, to = to, doing = Doing.Linger, pose = CrowdPose.Sitting, seated = true, why = "rest" });
+        }
+    }
+
+    static void Talking(SquareLaid q, List<TownCall> calls)
+    {
+        int pairs = 0, most = q.site.radius >= SquareLaying.LargeFrom ? 3 : 1;
+        foreach (var t in q.things)
+        {
+            bool walk = t.kind == SquareKind.Row && t.word != null && t.seed % 2 == 0;
+            if (pairs == most || !walk && (t.kind != SquareKind.Lamp || q.Count(SquareKind.Row) > 0 && most > 1)) continue;
+            var middle = walk ? t.on.At(0f, 1f) - t.on.front * UnderTheWalk : t.on.mid + t.on.front * BeforeTheLamp;
+            Vector2 one = middle + t.on.Side * Apart, other = middle - t.on.Side * Apart;
+            if (!walk && q.Still(middle) < 0f || q.things.Exists(o => o.kind != SquareKind.Row && (o.on.Off(one) < ClearOfThings || o.on.Off(other) < ClearOfThings))) continue;
+            float from = 17.75f + 0.5f * pairs++;
+            foreach (var (stand, to) in new[] { (one, other), (other, one) }) calls.Add(new TownCall { stand = stand, heading = (to - stand).normalized, from = from, to = from + TalksFor, doing = Doing.Linger, pose = CrowdPose.Standing, why = "rest" });
+        }
+    }
+
     static void Seat(in SquareThing t, int k, List<TownCall> calls)
     {
         bool tree = t.kind == SquareKind.TreeBench;
-        foreach (var (from, hand) in k % 3 == 0 ? new[] { (11.25f, -1f), (11.4f, 1f), (17.25f, 1f) } : new[] { (11.25f, -1f), (17.25f, 1f) })
+        float dusk = 17.25f + 0.55f * (k % 4);
+        foreach (var (from, hand) in k % 3 == 0 ? new[] { (11.25f, -1f), (11.4f, 1f), (dusk, 1f) } : new[] { (11.25f, -1f), (dusk, 1f) })
         {
             var way = tree && hand > 0f ? t.on.Side : t.on.front;
             var seat = tree ? t.on.mid + way * 1.36f : t.on.mid + t.on.Side * (hand * 0.42f) + way * 0.12f;

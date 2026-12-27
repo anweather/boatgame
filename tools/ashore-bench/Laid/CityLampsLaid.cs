@@ -10,7 +10,7 @@ public static class CityLampsLaid
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    public static string Write(string folder, CityPlan plan, CityBlocks blocks, SquaresLaid squares, CityFurniture furniture, Func<Vector2, float> ground, float hour)
+    public static string Write(string folder, CityPlan plan, CityBlocks blocks, SquaresLaid squares, CityFurniture furniture, List<Vector3> carried, Func<Vector2, float> ground, float hour)
     {
         var night = CityKinds.NightOf(CityKinds.Find(plan.theme.id));
         float lit = night.LitBy(hour, PostFlame.ComesOnOver);
@@ -36,9 +36,8 @@ public static class CityLampsLaid
         var burns = burning[1].mesh.Of(CityLooks.Window);
         var flames = new List<Color>();
         var lamps = new List<Vector3>();
-        foreach (var p in furniture.placed.Where(p => p.kind == CitySkyline.LampPost))
+        foreach (var head in furniture.placed.Where(p => p.kind == CitySkyline.LampPost).Select(p => new Vector3(p.at.x, ground(p.at), p.at.y) + (p.flame ?? Vector3.up * 0.92f)).Concat(carried))
         {
-            var head = new Vector3(p.at.x, ground(p.at), p.at.y) + (p.flame ?? Vector3.up * 0.92f);
             lamps.Add(head);
             burning[1].mesh.Add(PostFlame.Shape(head), Vector3.zero, Quaternion.identity);
             for (int k = flames.Count; k < burns.vertices.Count; k++) flames.Add(PostFlame.At(night.look.flame, PostFlame.Up(head, burns.vertices[k])));

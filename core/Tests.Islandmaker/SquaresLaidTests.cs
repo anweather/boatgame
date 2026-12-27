@@ -130,7 +130,7 @@ public class SquaresLaidTests
     public void EveryCityMakesWhatItDoesNotGoWithoutInFewTriangles([ValueSource(nameof(Cities))] string city)
     {
         var kit = Kit(city);
-        var must = new[] { SquareKind.Fountain, SquareKind.WallFountain, SquareKind.Kiosk, SquareKind.ClothStall, SquareKind.TreeBench, SquareKind.Tree, SquareKind.WallBench, SquareKind.Notices, SquareKind.GoodsBeside };
+        var must = new[] { SquareKind.Fountain, SquareKind.WallFountain, SquareKind.Kiosk, SquareKind.ClothStall, SquareKind.TreeBench, SquareKind.Tree, SquareKind.WallBench, SquareKind.Notices, SquareKind.GoodsBeside, SquareKind.Table };
         foreach (string kind in SquareKind.All)
             for (int seed = 1; seed < 5; seed++)
             {
@@ -175,7 +175,7 @@ public class SquaresLaidTests
     {
         var wrong = new SortedSet<string>();
         int asked = 0;
-        foreach (string kind in new[] { SquareKind.ClothStall, SquareKind.Kiosk, SquareKind.Row, SquareKind.Hall })
+        foreach (string kind in new[] { SquareKind.ClothStall, SquareKind.Kiosk, SquareKind.Row, SquareKind.Hall, SquareKind.Table })
             foreach (string trade in Sold)
                 for (int seed = 1; seed < 6; seed++)
                 {
@@ -291,7 +291,7 @@ public class SquaresLaidTests
         SquaresTold.To(town, known);
         var folk = new Folk(town);
         Assert.AreEqual(before, folk.people.Count, "nobody is added");
-        var calls = folk.people.Select(folk.CallOf).Where(c => c != null).ToList();
+        var calls = folk.people.SelectMany(folk.CallsOf).ToList();
         Assert.AreEqual(calls.Count, calls.Distinct().Count(), "no call is answered twice");
         var crowd = new CityCrowd(folk);
         var noon = crowd.Everyone(2, 12.25f);
@@ -304,10 +304,55 @@ public class SquaresLaidTests
     }
 
     [Test]
+    public void AtSevenInTheEveningAFewAreStillAbout()
+    {
+        var town = Town(90);
+        var known = new SquaresKnown();
+        known.squares.Add(SquareLaying.Lay(Site(SquareUse.Market, 30f, Ways[2], Kit("chalk"), 4.5f)));
+        SquaresTold.To(town, known);
+        var folk = new Folk(town);
+        var crowd = new CityCrowd(folk);
+        foreach (float hour in new[] { 18.5f, 19f, 19.4f })
+        {
+            var about = crowd.Everyone(2, hour).Where(f => f.Shown && folk.CallsOf(f.who).Any(c => c.from <= hour && c.to > hour && (f.at - c.stand).magnitude < 0.01f)).ToList();
+            Assert.GreaterOrEqual(about.Count(f => f.pose == CrowdPose.Sitting), 2, $"sitting at {hour}");
+            var standing = about.Where(f => f.pose == CrowdPose.Standing).ToList();
+            Assert.IsTrue(standing.Any(a => standing.Any(b => a.who != b.who && (a.at - b.at).magnitude < 1.2f && Vector2.Dot(a.heading, b.heading) < -0.9f)), $"two talking at {hour}");
+        }
+        var lamps = Enumerable.Range(0, 60).Sum(k => crowd.Everyone(2, 18f + k * 0.05f).Count(f => f.pose == CrowdPose.Carrying && f.thing == TownCalls.CarriedLamp));
+        Assert.Greater(lamps, 0, "somebody goes home with a lamp");
+        Assert.AreEqual(0, crowd.Everyone(2, 14.2f).Count(f => f.thing == TownCalls.CarriedLamp), "and nobody by day");
+    }
+
+    [Test]
+    public void ASmallSquaresThingsAreDrawnInToItsStone()
+    {
+        foreach (float radius in new[] { 10f, 12f, 16f })
+        {
+            var l = SquareLaying.Lay(Site(SquareUse.Crossing, radius, Ways[1], Kit("chalk")));
+            int near = l.things.Count(t => (t.kind is SquareKind.WallBench or SquareKind.HandCart or SquareKind.ClothStall or SquareKind.Table or SquareKind.Kiosk) && t.on.Off(l.site.at) < radius * 0.5f);
+            Assert.GreaterOrEqual(near, 3, $"{radius} m: {string.Join(", ", l.things.Select(t => $"{t.kind} {t.on.Off(l.site.at):0.0}"))}");
+        }
+    }
+
+    [Test]
+    public void RingsLieWhereWaterFallsAndNowhereElse()
+    {
+        var piece = Kit("chalk").make(Thing(SquareKind.Fountain, 71, null));
+        var water = new SquareWater();
+        foreach (var p in piece.pools) water.Still(p, Vector3.zero, Quaternion.identity);
+        Assert.IsTrue(water.still.more.TrueForAll(m => m.y == 0f), "still where nothing falls");
+        foreach (var f in piece.falls) water.Falls(f, Vector3.zero, Quaternion.identity);
+        for (int k = 0; k < water.still.at.Count; k++)
+            if (water.still.more[k].y > 0.5f) Assert.IsTrue(piece.falls.Any(f => (f.foot - water.still.at[k]).magnitude < SquareWater.RingsWithin + 0.05f));
+        Assert.AreEqual(piece.falls.Count, Enumerable.Range(0, water.still.at.Count).Count(k => water.still.more[k].y > 0.5f && water.still.uv[k] == Vector2.zero));
+    }
+
+    [Test]
     public void ATownNothingIsAskedOfLivesAsItDid()
     {
         var folk = new Folk(Town(30));
         Assert.AreEqual(0, folk.Answered);
-        Assert.IsTrue(folk.people.TrueForAll(p => folk.CallOf(p) == null));
+        Assert.IsTrue(folk.people.TrueForAll(p => folk.CallsOf(p).Count == 0));
     }
 }

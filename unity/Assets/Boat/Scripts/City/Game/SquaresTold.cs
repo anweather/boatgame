@@ -31,6 +31,9 @@ public static class SquaresTold
             case SquareKind.WallBench:
                 g.benches.Add(new TalkThing { at = on.mid, facing = on.front, what = t.kind });
                 break;
+            case SquareKind.Table:
+                foreach (float side in new[] { 1f, -1f }) g.benches.Add(new TalkThing { at = on.mid + on.front * (side * SquareLaying.SitsOut), facing = -on.front * side, what = t.kind });
+                break;
             case SquareKind.TreeBench:
                 foreach (var way in new[] { on.front, -on.front, on.Side, -on.Side }) g.benches.Add(new TalkThing { at = on.mid + way * TreeSeatOut, facing = way, what = t.kind });
                 g.things.Add(new TalkBox { at = on.mid, front = on.front, width = TreeRound, depth = TreeRound, what = t.kind });

@@ -37,9 +37,10 @@ public sealed class Folk
             if (p.household >= 0) households[p.household].Add(p);
     }
 
-    readonly Dictionary<int, TownCall> answered;
+    static readonly List<TownCall> Uncalled = new();
+    readonly Dictionary<int, List<TownCall>> answered;
 
-    public TownCall CallOf(Person p) => answered.TryGetValue(p.index, out var call) ? call : null;
+    public IReadOnlyList<TownCall> CallsOf(Person p) => answered.TryGetValue(p.index, out var calls) ? calls : Uncalled;
 
     public int Answered => answered.Count;
 

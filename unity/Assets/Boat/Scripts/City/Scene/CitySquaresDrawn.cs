@@ -76,7 +76,7 @@ public sealed class CitySquaresDrawn
             Debug.LogError("CITY no material " + Kept + " in Resources: the squares' fountains stay dry");
             return;
         }
-        still = Kind(kept, 2f);
+        still = Kind(kept, SquareWater.StillKind);
         falling = Kind(kept, 0f);
         water = all.gameObject.AddComponent<SquareWaterKept>();
         water.Keep(still, falling);

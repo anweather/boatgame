@@ -43,6 +43,7 @@ public sealed class SquareStuff
                 Own(p, lamp, 1.8f);
                 p.Lamp(new Vector3(r.frontage * 0.5f, 0f, r.depth * 0.5f) + (KitBuildings.FlameOf(KitBuildings.City(city), lamp) ?? Vector3.up));
                 break;
+            case SquareKind.Table: Table(p, new[] { board, post }, post, stone, clay, pale, t.seed); break;
             case SquareKind.Notices: Notices(p, t.seed); break;
             case SquareKind.GoodsBeside: GoodsBeside(p, t.seed); break;
             case SquareKind.Pipe: Pipe(p); break;

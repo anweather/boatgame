@@ -733,7 +733,7 @@ public sealed class CityCrowd
             AddClaim(post.stand, begins, until);
             return piece;
         }
-        if (folk.CallOf(p) is { } call && part.doing == call.doing && (part.at - call.stand).sqrMagnitude < 1e-6f)
+        if (CallAt(p, part) is { } call)
         {
             piece.pose = call.pose;
             piece.thing = null;
@@ -932,7 +932,26 @@ public sealed class CityCrowd
             piece.pose = CrowdPose.Carrying;
             piece.thing = p.trade;
         }
+        if (HomeWithALamp(p, piece.from))
+        {
+            piece.pose = CrowdPose.Carrying;
+            piece.thing = TownCalls.CarriedLamp;
+        }
         return piece;
+    }
+
+    TownCall CallAt(Person p, DayPart part)
+    {
+        foreach (var call in folk.CallsOf(p))
+            if (part.doing == call.doing && (part.at - call.stand).sqrMagnitude < 1e-6f) return call;
+        return null;
+    }
+
+    bool HomeWithALamp(Person p, float hour)
+    {
+        foreach (var call in folk.CallsOf(p))
+            if (TownCalls.HomeWithALamp(call, hour)) return true;
+        return false;
     }
 
     void Pace(Piece piece)

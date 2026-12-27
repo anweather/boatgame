@@ -88,7 +88,7 @@ public sealed class SquaresLaid
             foreach (var (lo, hi) in p.piece.solid)
             {
                 solid.Add((p.On((lo + hi) * 0.5f), hi - lo, p.turn));
-                if (lo.y > HeadHigh || hi.y < SteppedOver || p.thing.kind == SquareKind.WallBench || p.thing.kind == SquareKind.TreeBench) continue;
+                if (lo.y > HeadHigh || hi.y < SteppedOver || p.thing.kind == SquareKind.WallBench || p.thing.kind == SquareKind.TreeBench || p.thing.kind == SquareKind.Table && hi.y < 0.6f) continue;
                 known.inTheWay.Add((p.thing.kind, new SquareOblong(p.Flat((lo + hi) * 0.5f), p.thing.on.front, hi.x - lo.x, hi.z - lo.z)));
             }
         }

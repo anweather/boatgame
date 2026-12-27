@@ -24,6 +24,7 @@ public static partial class ChalkSquares
             case SquareKind.WallBench: WallBench(p, t.word == SquareLaying.Backrest, t.seed); break;
             case SquareKind.Tree: Tree(p, t.seed); break;
             case SquareKind.Trough: Trough(p); break;
+            case SquareKind.Table: Table(p, new[] { Oak, CityLooks.WornPlank }, Dark, Sarsen, CityLooks.ThrownClay, CityLooks.Cob, t.seed); break;
             case SquareKind.Notices: Notices(p, t.seed); break;
             case SquareKind.Lamp: Lamp(p); break;
             case SquareKind.GoodsBeside: GoodsBeside(p, t.word, t.seed); break;

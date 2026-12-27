@@ -391,7 +391,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (e.things) seq.step('thing', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}things`, count: e.things } });
     if (scene.marksCount) seq.step('marks', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', over: true, draw: { mesh: 'marks', count: scene.marksCount } });
     if (scene.falls && !e.far) ['sheet', 'pool', 'stream'].forEach((name, kind) => {
-      const running = { ...eye, _FallsClock: o.clock, _SunDirection: [...sky.sun, 0], _FallsFoot: scene.falls.foot, _Kind: kind };
+      const running = { ...eye, _FallsClock: o.clock, _SunDirection: [...sky.sun, 0], _FallsFoot: scene.falls.foot, _Kind: kind === 2 && scene.stuffs ? 3 : kind };
       seq.step('fallswater', reflects, { globals: running, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: `falls-${name}`, count: scene.falls[name] } });
     });
     if (scene.gorge && !e.far) {

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The water of a square's fountains and troughs (#1790) as meshes for the game's own stream and fall drawing (Boat/Falls Water): still water a flat sheet drawn as a stream (kind 2) that hardly runs, white where a fall strikes it; falling water a narrow ribbon thrown from its lip, drawn as a fall (kind 0), two crossed so that it has a body from any side. The coordinates are that shader's: across and along the run in metres, how white in the first of the second set, how thick in the colour's alpha.
+// The water of a square's fountains and troughs (#1790) as meshes for the game's own stream and fall drawing (Boat/Falls Water): still water a flat sheet drawn as a basin's (kind 3): clear over its floor, the sky in it at a glance, white where a fall strikes it; falling water a narrow ribbon thrown from its lip, drawn as a fall (kind 0), two crossed so that it has a body from any side. The coordinates are that shader's: across and along the run in metres, how white in the first of the second set, how thick in the colour's alpha.
 public sealed class SquareWater
 {
     public sealed class Piece
@@ -14,18 +14,18 @@ public sealed class SquareWater
     }
 
     public const int Round = 20, FallRows = 7;
-    public const float RunsSlow = 0.35f, WhiteWithin = 0.42f;
+    public const float RunsSlow = 0.35f, RingsWithin = 0.85f, StillKind = 3f;
 
     public readonly Piece still = new(), falling = new();
 
     public bool Any => still.tris.Count > 0;
 
-    static int Corner(Piece p, Vector3 at, Vector3 normal, Vector2 uv, float white, float thick)
+    static int Corner(Piece p, Vector3 at, Vector3 normal, Vector2 uv, float white, float thick, float ringed = 0f)
     {
         p.at.Add(at);
         p.normals.Add(normal);
         p.uv.Add(uv);
-        p.more.Add(new Vector4(white, 0f, 0f, 0f));
+        p.more.Add(new Vector4(white, ringed, 0f, 0f));
         p.tint.Add(new Color(1f, 1f, 1f, thick));
         return p.at.Count - 1;
     }
@@ -81,18 +81,18 @@ public sealed class SquareWater
                 Tri(falling, k + 2, k + 1, k + 3);
             }
         }
-        Splash(foot);
+        Splash(foot, Mathf.Clamp(fall.wide * 6f, 0.16f, RingsWithin));
     }
 
-    void Splash(Vector3 at)
+    void Splash(Vector3 at, float within)
     {
-        int middle = Corner(still, at + Vector3.up * 0.012f, Vector3.up, Vector2.zero, 1f, 0.75f);
-        const int sides = 8;
+        int middle = Corner(still, at + Vector3.up * 0.012f, Vector3.up, Vector2.zero, 1f, 1f, 1f);
+        const int sides = 10;
         for (int k = 0; k < sides; k++)
         {
             float a = Mathf.PI * 2f * k / sides;
-            var o = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * WhiteWithin;
-            Corner(still, at + o + Vector3.up * 0.012f, Vector3.up, new Vector2(o.x * 2f, o.z * 2f), 0f, 0f);
+            var o = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * within;
+            Corner(still, at + o + Vector3.up * 0.012f, Vector3.up, new Vector2(o.x, o.z) / within, 0f, 1f, 1f);
         }
         for (int k = 0; k < sides; k++) Tri(still, middle, middle + 1 + (k + 1) % sides, middle + 1 + k);
     }

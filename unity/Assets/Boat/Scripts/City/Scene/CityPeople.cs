@@ -90,6 +90,7 @@ public class CityPeople : MonoBehaviour
         var plan = city.Plan;
         CityFaces.People?.Prepare(plan, city.seed, city.Isles != null ? city.Isles.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors, city.Isles?.Shape, city.Centre, city.Squares?.known);
         Materials(KitBuildings.People(plan?.theme?.kit));
+        if (lamps == null && city.glow != null) lamps = new LampsCarried(transform, city.glow, city.Night.look.light);
         farMesh = PeopleShapes.Far("Person far");
     }
 
@@ -195,6 +196,7 @@ public class CityPeople : MonoBehaviour
         bool jumped = double.IsNaN(lastWorld) || System.Math.Abs(world - lastWorld) > JumpSeconds;
         lastWorld = world;
         Fades(time, jumped);
+        lamps?.Begin();
         foreach (var f in figures) Place(f, Mathf.Clamp01((time - since[f.who]) / FadeSeconds), eye, player, time);
         foreach (var g in going.Values)
         {
@@ -203,6 +205,7 @@ public class CityPeople : MonoBehaviour
             if (f.pose == CityPose.Walking || f.pose == CityPose.Carrying) f.at += f.heading.normalized * (f.pace * (time - g.gone));
             Place(f, 1f - gone, eye, player, time);
         }
+        lamps?.End();
         LetGoWhole();
         Draw();
     }
@@ -256,6 +259,8 @@ public class CityPeople : MonoBehaviour
     }
 
     static bool Drawn(int band) => band % (FadeSteps + 1) > band / (FadeSteps + 1);
+
+    LampsCarried lamps;
 
     void Place(CityFigure f, float shownBy, Vector2 eye, Vector2 player, float now)
     {
@@ -321,6 +326,7 @@ public class CityPeople : MonoBehaviour
         {
             var hand = PeopleShapes.HandOf(frame, (float)step / PeopleShapes.WalkFrames, old);
             Add(ThingOf(thing), variant, near, m * Matrix4x4.Translate(hand));
+            if (thing == PeopleShapes.Thing.Lamp) lamps?.Put(m.MultiplyPoint3x4(hand + PeopleShapes.LampFlame), dist);
         }
     }
 

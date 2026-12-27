@@ -207,6 +207,7 @@ public static partial class SquareLaying
         ByTheWater(l, 3);
         Stalls(l);
         for (int k = 0; k < 3; k++) Kiosk(l, KioskTrades[k], k == 0);
+        Tables(l, 2);
         Carts(l, 2);
         if (Best(l, SquareKind.Pen, p => ToTheFeet(l, p), p => Mathf.Abs(OffMiddle(l, p) - 0.8f) * 10f - Mathf.Min(6f, Clearance(l, p)), out var pen)) Put(l, SquareKind.Pen, pen);
         Trees(l, l.site.radius >= LargeFrom ? 4 : 2);
@@ -306,7 +307,7 @@ public static partial class SquareLaying
             float others = 0f;
             foreach (var t in l.things)
                 if (t.kind == SquareKind.Kiosk) others += Mathf.Max(0f, r * 0.9f - (t.on.mid - p).magnitude) * 1.5f;
-            return Mathf.Abs(l.Still(p) - 2f) * 1.5f + Mathf.Abs(OffMiddle(l, p) - 0.6f) * 8f + others;
+            return Mathf.Abs(l.Still(p) - 2f) * 1.5f + Mathf.Abs(OffMiddle(l, p) - (l.site.use == SquareUse.Market ? 0.6f : 0.48f)) * 8f + others;
         }, out var on);
         if (found) Put(l, SquareKind.Kiosk, on, trade, false, late);
         return found;

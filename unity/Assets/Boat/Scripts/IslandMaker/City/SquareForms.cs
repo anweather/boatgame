@@ -34,6 +34,34 @@ public static class SquareForms
     public static void Turned(KitRecipe r, Vector3 foot, int sides, Func<int, int, string> look, params (float y, float w)[] rings) =>
         new Grown(r).Sheet(sides, rings.Length - 1, (i, j) => foot + new Vector3(Mathf.Cos(Round * i / sides) * rings[j].w, rings[j].y, Mathf.Sin(Round * i / sides) * rings[j].w), look, true);
 
+    public static void Table(SquarePiece p, string[] boards, string leg, string foot, string clay, string dish, int seed)
+    {
+        const float high = 0.74f, wide = 0.96f, seat = 0.44f;
+        var r = p.recipe;
+        var m = Middle(r);
+        for (int k = 0; k < 4; k++) r.Box(boards[k % boards.Length], m + new Vector3(-wide * 0.5f + wide * 0.25f * k + 0.005f, high - 0.05f, -0.43f + 0.02f * (k % 2)), m + new Vector3(-wide * 0.5f + wide * 0.25f * (k + 1) - 0.005f, high, 0.43f - 0.02f * ((k + 1) % 2)));
+        foreach (float x in new[] { -0.3f, 0.3f })
+        {
+            r.Box(leg, m + new Vector3(x - 0.05f, 0.08f, -0.05f), m + new Vector3(x + 0.05f, high - 0.05f, 0.05f));
+            r.Box(leg, m + new Vector3(x - 0.05f, 0f, -0.32f), m + new Vector3(x + 0.05f, 0.09f, 0.32f));
+        }
+        foreach (int s in new[] { -1, 1 })
+        {
+            float z = s * SquareLaying.SitsOut;
+            r.Box(boards[0], m + new Vector3(-0.55f, seat - 0.05f, z - 0.15f), m + new Vector3(0.55f, seat, z + 0.15f));
+            foreach (float x in new[] { -0.42f, 0.42f }) r.Box(foot, m + new Vector3(x - 0.07f, 0f, z - 0.12f), m + new Vector3(x + 0.07f, seat - 0.05f, z + 0.12f));
+            r.Rest(m + new Vector3(0f, seat, z), s > 0 ? 0f : 180f, RestPose.Seat, 1);
+        }
+        p.Goods(high, () =>
+        {
+            r.Add(SolidShape.Round, dish, m + new Vector3(0.05f, high + 0.02f, 0f), new Vector3(0.18f, 0.04f, 0.18f), Quaternion.identity);
+            SmallThings.Jar(new Grown(r) { shown = GrownShown.Whole }, m + new Vector3(-0.28f, high, 0.12f), 0.15f, 0.2f + 0.05f * U(seed, 1), clay);
+            foreach (int s in new[] { -1, 1 }) r.Add(SolidShape.Round, clay, m + new Vector3(0.24f * s, high + 0.05f, 0.24f * s), new Vector3(0.09f, 0.1f, 0.09f), Quaternion.identity);
+        });
+        p.Lamp(m + new Vector3(0.05f, high + 0.14f, 0f)).Solid(m.x - wide * 0.5f, 0f, m.z - 0.43f, m.x + wide * 0.5f, high, m.z + 0.43f);
+        foreach (int s in new[] { -1, 1 }) p.Solid(m.x - 0.55f, 0f, m.z + s * SquareLaying.SitsOut - 0.15f, m.x + 0.55f, seat, m.z + s * SquareLaying.SitsOut + 0.15f);
+    }
+
     public static void Bucket(KitRecipe r, Vector3 at, float wide, float turn, string staves, string hoops)
     {
         SmallThings.Barrel(new Grown(r) { shown = GrownShown.Whole }, at, wide, wide * 1.02f, staves, hoops, CityLooks.Opening);

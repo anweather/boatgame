@@ -71,6 +71,33 @@ Shader "Boat/Falls Water"
                 return albedo * (sky * 1.1 + _MainLightColor.rgb * (0.35 + 0.4 * saturate(abs(dot(n, sun)))));
             }
 
+            half4 Basin(Varyings i, float3 view, float3 sun, float clock)
+            {
+                float2 p = i.world.xz;
+                float ringed = i.more.y, off = length(i.uv), ring = 0.0;
+                float2 e = float2(0.05, 0.0);
+                float h = Noise(p * 5.0 + clock * 0.7), hx = Noise((p + e.xy) * 5.0 + clock * 0.7), hz = Noise((p + e.yx) * 5.0 + clock * 0.7);
+                float2 slope = float2(h - hx, h - hz) * 0.5;
+                if (ringed > 0.5)
+                {
+                    float dies = saturate(1.0 - off) * smoothstep(0.02, 0.2, off);
+                    ring = cos(off * 26.0 - clock * 9.0) * dies * dies;
+                    slope += i.uv / max(off, 1e-3) * ring * 0.45;
+                }
+                float3 n = normalize(float3(slope.x, 1.0, slope.y)), bounced = reflect(view, n);
+                float fresnel = 0.03 + 0.97 * pow(1.0 - saturate(dot(-view, n)), 5.0);
+                half3 sky = SampleSH(half3(0, 1, 0)), mirrored = SampleSH(bounced) * 0.95;
+                half3 through = half3(0.05, 0.12, 0.11) * (sky + _MainLightColor.rgb * 0.4);
+                float net = Lace(p * 2.6 + slope * 0.8 + float2(clock * 0.11, -clock * 0.07));
+                through += _MainLightColor.rgb * saturate(sun.y) * net * 0.12;
+                half3 c = lerp(through, mirrored, fresnel) + _MainLightColor.rgb * pow(saturate(dot(bounced, sun)), 160.0) * 1.2;
+                float white = ringed > 0.5 ? smoothstep(0.2, 0.02, off) * (0.5 + 0.5 * Noise(p * 23.0 + clock * 6.0)) : 0.0;
+                c = lerp(c, Lit(half3(0.88, 0.92, 0.93), float3(0, 1, 0)), white);
+                float a = lerp(0.3 + 0.12 * net, 0.94, fresnel);
+                a = ringed > 0.5 ? max(abs(ring) * 0.55, white) : a;
+                return half4(AiredByAt(c, i.world), a * i.color.a);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float clock = _FallsClock;
@@ -95,6 +122,7 @@ Shader "Boat/Falls Water"
                     float a = i.color.a * thick;
                     return half4(AiredByAt(c, i.world), a);
                 }
+                if (_Kind > 2.5) return Basin(i, view, sun, clock);
                 float facing = saturate(-view.y);
                 float glance = pow(1.0 - facing, 4.0);
                 half3 sky = SampleSH(half3(0, 1, 0)) * 1.15;

@@ -84,25 +84,30 @@ public sealed class CityLaid
         }
         of.stands.Add(Flat("Quay deck", Boards(plan), new Color(0.46f, 0.39f, 0.3f)));
         var stuffs = new StuffsLaid();
-        foreach (var (name, mesh) in Built(eyes, furniture)) of.stands.Add(PlaceScene.Kit(name, stuffs.Taken(mesh), eyes, false));
+        void Plainly(string name, KitMesh left)
+        {
+            if (left.Triangles > 0) of.stands.Add(PlaceScene.Kit(name, left, eyes, false));
+        }
+        foreach (var (name, mesh) in Built(eyes, furniture)) Plainly(name, stuffs.Taken(mesh));
         if (squares != null)
             foreach (var q in squares.squares)
             {
                 float away = eyes.Min(e => (e - q.Middle).magnitude);
                 bool whole = away < q.Whole;
                 foreach (var (what, mesh) in new[] { ("Houses of ", whole ? q.houses : away < 600f ? q.housesPlain : q.housesBlock), ("Things of ", away > SquaresLaid.ThingsTo ? new KitMesh() : whole ? q.things : q.thingsPlain) })
-                    if (mesh.Triangles > 0) of.stands.Add(PlaceScene.Kit(what + q.laid.site.name, stuffs.Taken(mesh), eyes, false));
+                    Plainly(what + q.laid.site.name, stuffs.Taken(mesh));
                 if (away < SquaresLaid.ThingsTo) Water(of, q.water);
             }
+        var carried = new List<Vector3>();
         if (squares != null)
         {
             var crowd = CityFolkStood.Crowd(view.seed, view.key, plan, shape, squares, blocks);
             Console.WriteLine(CityFolkStood.Counted(crowd, squares, 3, view.hour));
-            var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, ground, KitBuildings.People(plan.theme.kit));
+            var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, ground, KitBuildings.People(plan.theme.kit), carried);
             if (people != null) of.stands.Add(people);
         }
         Stuffs = stuffs.Write(folder, "tools/ashore-bench/build/stuffs");
-        if (lived) Lamps = CityLampsLaid.Write(folder, plan, blocks, squares, furniture, ground, view.hour);
+        if (lived) Lamps = CityLampsLaid.Write(folder, plan, blocks, squares, furniture, carried, ground, view.hour);
         for (int k = of.stands.Count - 1; k >= 0; k--)
             if (of.stands[k].by != StandBy.Own && of.stands[k].places.Count > 1) of.stands[k].places.RemoveAll(m => plan.streets.Any(s => s.way.Nearest(new Vector2(m.m03, m.m23), out _) < s.way.halfWidth + 0.5f));
         if (!pave) return;

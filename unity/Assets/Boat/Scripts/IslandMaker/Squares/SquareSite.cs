@@ -11,8 +11,8 @@ public static class SquareUse
 
 public static class SquareKind
 {
-    public const string Fountain = "fountain", WallFountain = "wall fountain", Kiosk = "kiosk", ClothStall = "stall", TreeBench = "tree bench", WallBench = "wall bench", Tree = "tree", Trough = "trough", Notices = "notice post", Lamp = "lamp", Row = "row house", Arch = "arch", Hall = "market hall", Pipe = "water pipe", GoodsBeside = "goods", Pen = "pen", GardenWall = "garden wall", BackYard = "back yard", HandCart = "handcart";
-    public static readonly string[] All = { Fountain, WallFountain, Kiosk, ClothStall, TreeBench, WallBench, Tree, Trough, Notices, Lamp, Row, Arch, Hall, Pipe, GoodsBeside, Pen, GardenWall, BackYard, HandCart };
+    public const string Fountain = "fountain", WallFountain = "wall fountain", Kiosk = "kiosk", ClothStall = "stall", TreeBench = "tree bench", WallBench = "wall bench", Tree = "tree", Trough = "trough", Notices = "notice post", Lamp = "lamp", Row = "row house", Arch = "arch", Hall = "market hall", Pipe = "water pipe", GoodsBeside = "goods", Pen = "pen", GardenWall = "garden wall", BackYard = "back yard", HandCart = "handcart", Table = "table";
+    public static readonly string[] All = { Fountain, WallFountain, Kiosk, ClothStall, TreeBench, WallBench, Tree, Trough, Notices, Lamp, Row, Arch, Hall, Pipe, GoodsBeside, Pen, GardenWall, BackYard, HandCart, Table };
 }
 
 public readonly struct SquareMouth

@@ -6,7 +6,7 @@ using UnityEngine;
 public static partial class SquareLaying
 {
     public const string Backrest = "backrest";
-    public const float UnderTheSill = 0.06f;
+    public const float UnderTheSill = 0.06f, DrawnIn = 0.3f;
 
     static void Small(SquareLaid l)
     {
@@ -15,9 +15,11 @@ public static partial class SquareLaying
         if (!small && site.use == SquareUse.Crossing) Water(l, SquareKind.Fountain);
         if (l.Count(SquareKind.Fountain) == 0) Water(l, SquareKind.WallFountain);
         ByTheWater(l, small ? 1 : 3);
+        SeatsByTheStones(l, 2);
         int first = Mathf.Max(0, Array.IndexOf(KioskTrades, site.trade)), many = small || still ? 1 : site.radius >= 14f ? 3 : 2;
         if (!small || !still)
             for (int k = 0; k < many; k++) Kiosk(l, KioskTrades[(first + k) % KioskTrades.Length], k == 0);
+        if (!small || !still) Tables(l, 1);
         Trees(l, small ? 1 : Mathf.Clamp(Mathf.RoundToInt(site.radius / 6f), 2, 5));
         Few(l, small ? still ? 0 : 1 : Mathf.Clamp(Mathf.RoundToInt(site.radius / 5f) - 1, 1, 5));
         if (!small) Carts(l, site.radius >= 16f ? 2 : 1);
@@ -30,7 +32,7 @@ public static partial class SquareLaying
         {
             bool alone = first.kind == null;
             float beside = StallEvery * ((k + 1) / 2);
-            if (!Best(l, SquareKind.ClothStall, p => alone ? ToTheFeet(l, p) : first.on.front, p => alone ? Mathf.Abs(OffMiddle(l, p) - 0.55f) * 8f : (first.on.mid + first.on.Side * (k % 2 == 0 ? beside : -beside) - p).magnitude, out var on)) return;
+            if (!Best(l, SquareKind.ClothStall, p => alone ? ToTheFeet(l, p) : first.on.front, p => alone ? Mathf.Abs(OffMiddle(l, p) - DrawnIn) * 8f : (first.on.mid + first.on.Side * (k % 2 == 0 ? beside : -beside) - p).magnitude, out var on)) return;
             Put(l, SquareKind.ClothStall, on, k == 0 && Array.IndexOf(Trades, l.site.trade) >= 0 ? l.site.trade : Trades[(l.site.seed + k * 3) % Trades.Length], k % 3 == 1);
             if (alone) first = l.things[l.things.Count - 1];
         }
@@ -53,7 +55,7 @@ public static partial class SquareLaying
         for (int k = 0; k < most; k++)
         {
             int hand = k;
-            if (!Best(l, SquareKind.HandCart, p => Aslant(ToTheFeet(l, p), hand == 0 ? 60f : -75f), p => Mathf.Abs(OffMiddle(l, p) - 0.62f) * 10f + Mathf.Abs(Clearance(l, p) - 2.2f) * 1.5f, out var on)) return;
+            if (!Best(l, SquareKind.HandCart, p => Aslant(ToTheFeet(l, p), hand == 0 ? 60f : -75f), p => Mathf.Abs(OffMiddle(l, p) - (l.site.use == SquareUse.Market ? 0.62f : DrawnIn)) * 10f + Mathf.Abs(Clearance(l, p) - 2.2f) * 1.5f, out var on)) return;
             Put(l, SquareKind.HandCart, on, k == 0 ? "sacks" : "crocks");
         }
     }
@@ -62,6 +64,38 @@ public static partial class SquareLaying
     {
         var turned = Quaternion.Euler(0f, 0f, degrees) * new Vector3(way.x, way.y, 0f);
         return new Vector2(turned.x, turned.y);
+    }
+
+    public const float SitsOut = 0.78f;
+
+    static void Tables(SquareLaid l, int most)
+    {
+        var late = l.things.Find(t => t.late);
+        var by = late.kind != null ? late.on.mid + late.on.front * 1.5f : l.site.at;
+        for (int k = 0; k < most; k++)
+        {
+            if (!Best(l, SquareKind.Table, p => Aslant(ToTheFeet(l, p), 90f), p => Mathf.Abs((p - by).magnitude - 3f), out var on)) return;
+            Put(l, SquareKind.Table, on);
+        }
+    }
+
+    static void SeatsByTheStones(SquareLaid l, int most)
+    {
+        int before = l.Count(SquareKind.WallBench);
+        foreach (var (stone, round) in l.site.stones)
+            for (int ring = 0; ring < 3; ring++) RoundIt(l, stone, round + 1.6f + 0.8f * ring, before + most);
+    }
+
+    static void RoundIt(SquareLaid l, Vector2 at, float off, int until)
+    {
+        var size = SquareSizes.Of(SquareKind.WallBench);
+        for (int k = 0; k < 24 && l.Count(SquareKind.WallBench) < until; k++)
+        {
+            var way = Aslant(l.site.uphill, k * 15f);
+            var on = new SquareOblong(at + way * off, -way, size.x, size.y);
+            if (l.things.Exists(t => t.kind == SquareKind.WallBench && (t.on.mid - on.mid).magnitude < 3.2f) || !Fits(l, SquareKind.WallBench, on)) continue;
+            Put(l, SquareKind.WallBench, on, Backrest);
+        }
     }
 
     static void SeatsBefore(SquareLaid l, int most)

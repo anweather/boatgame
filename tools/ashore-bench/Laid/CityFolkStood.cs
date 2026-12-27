@@ -29,7 +29,7 @@ public static class CityFolkStood
         return $"people out at {hour:0.0}: {all.Count}; {string.Join("; ", said)}";
     }
 
-    public static Stand Stood(CityCrowd crowd, int day, float hour, List<Vector3> eyes, Func<Vector2, float> ground, KitPeople looks)
+    public static Stand Stood(CityCrowd crowd, int day, float hour, List<Vector3> eyes, Func<Vector2, float> ground, KitPeople looks, List<Vector3> lamps)
     {
         var s = new ForestShapes.Shape();
         foreach (var f in crowd.Everyone(day, hour))
@@ -46,17 +46,20 @@ public static class CityFolkStood
             var mesh = PeopleShapes.Figure(frame, p.U(902), old, "person");
             var heading = f.heading.sqrMagnitude > 1e-6f ? f.heading : Vector2.up;
             var at = Matrix4x4.TRS(new Vector3(f.at.x, ground(f.at) + 0.04f, f.at.y), Quaternion.LookRotation(new Vector3(heading.x, 0f, heading.y)), new Vector3(tall * broad, tall, tall * broad));
-            var cloth = looks.clothes[Mathf.Min(looks.clothes.Count - 1, Mathf.FloorToInt(p.U(904) * looks.clothes.Count))];
+            var cloth = looks.clothes[looks.ClothOf(p.U(904))];
             Color[] colours = { Swatches.Of(p.U(903) < 0.5f ? Substance.Skin : Substance.Skin).colour, cloth.dyed ?? (cloth.look == CityLooks.Missing ? Undrawn : KitMesh.ColourOf(cloth.look) * cloth.shade), Swatches.Of(Substance.Hair).colour, Swatches.Of(Substance.Bone).colour };
-            foreach (var part in mesh.triangles)
+            var held = f.pose == CrowdPose.Carrying && f.thing == TownCalls.CarriedLamp ? PeopleShapes.HandOf(frame, p.U(902), old) : (Vector3?)null;
+            if (held is { } hand) lamps.Add(at.MultiplyPoint3x4(hand + PeopleShapes.LampFlame));
+            foreach (var (shape, moved) in held is { } h ? new[] { (mesh, Vector3.zero), (PeopleShapes.ThingMesh(PeopleShapes.Thing.Lamp), h) } : new[] { (mesh, Vector3.zero) })
+            foreach (var part in shape.triangles)
             {
                 var c = colours[Mathf.Clamp(part.Key, 0, 3)].linear;
                 c.a = 0f;
                 foreach (int k in part.Value)
                 {
                     s.tris.Add(s.verts.Count);
-                    s.verts.Add(at.MultiplyPoint3x4(mesh.vertices[k]));
-                    s.normals.Add(at.MultiplyVector(mesh.normals[k]).normalized);
+                    s.verts.Add(at.MultiplyPoint3x4(shape.vertices[k] + moved));
+                    s.normals.Add(at.MultiplyVector(shape.normals[k]).normalized);
                     s.colors.Add(c);
                     s.sway.Add(Vector4.zero);
                 }
