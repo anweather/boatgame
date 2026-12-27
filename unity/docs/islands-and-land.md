@@ -1286,7 +1286,7 @@ whalefall, sleeping giant, risen reef, mushroom wood, lantern moss, bamboo, geod
 as they were. Every copy of the game in a crew must start alike: the trunks are solid.
 
 - **The plan** (`Scripts/LandPlan/`): `IslandPlanting.Lay` reads what each place is like (`PlantPlace`: slope, shore, hollow, wet,
-  lee or weather side, shade, and three fields of drifts, 60, 22 and 7 m wide, `World/PlantFields`), then lays a kind's rules
+  lee or weather side, shade, and three fields of drifts, 60, 22 and 7 m wide, `Leaves/PlantFields`), then lays a kind's rules
   (`PlantRules*.cs`) in order. A rule is a grid, a share, a size, the room it keeps, a clump, and `where`, how well a place suits it.
   Tries run across the cores, each in its own slot, and are taken in order, so every machine has the same island. A new kind is a
   list there, its shapes in `Look/IslandPlantShapes*.cs`, its ground in `IslandMaker/IslandGroundCovers`, which reads the same fields, so

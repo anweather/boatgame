@@ -5,7 +5,7 @@
 # is still to go there. A new row or a
 # higher limit is the curator's. Where a thing goes instead: docs/work/reviews/base-2026-12-27.md.
 
-base world World/ lines 6893 users 3
+base world World/ lines 6558 users 3
 world AboardKept.cs waits:faces the text of the people carried over the sea, for the save and friends
 world AfloatHeard.cs waits:crossing when an empty canoe and a floating cask knock and roll
 world AfterTheRain.cs waits:land the switch for an island running with water after rain
@@ -25,8 +25,6 @@ world ClimbLine.cs waits:faces a ladder as a body climbs it: the word LaddersLai
 world CommandLine.cs every switch, and the one reader of the command line
 world Cost.cs the cost lines every Update opens with
 world Crews.cs waits:faces who is here and who is shared
-world CutLeaves.cs waits:leaves leaves with a drawn edge: the switch and the flat pieces
-world CutPieces.cs waits:leaves the faces a cut leaf's picture is laid on
 world DrawsByKind.cs waits:frame what a frame hands the card, by kind
 world DrawsTold.cs waits:frame a many-drawn thing telling DrawsByKind what it draws
 world EdgeSmoothing.cs a setting's values
@@ -57,7 +55,6 @@ world HomeFall.cs waits:landplan the switch for home's new waterfall
 world HostRules.cs waits:faces what the host decides for all
 world Hums.cs waits:faces a person's murmur, handed to the sound
 world HurryStretch.cs waits:sea how long foam and wind lines last in a hurry
-world IslandLeaves.cs waits:leaves which leaf pictures each kind of island uses
 world IslandsSent.cs waits:faces the host's islands packed for a friend
 world KeepSoon.cs waits:faces asking the keeper of the game to save soon
 world KeptDoors.cs waits:faces city doors swung while no city is laid here
@@ -66,7 +63,6 @@ world LadderPace.cs waits:player how fast one climbs
 world LadderWalk.cs waits:player how a body takes and leaves a ladder
 world LaddersLaid.cs waits:faces the ladders standing near, told by who draws them
 world LaneFaces.cs waits:faces the nearest great city, asked by the plan
-world LeafSheetsHeld.cs waits:leaves which two leaf sheets are kept on the card
 world Living.cs waits:faces a place's people and things as an ear needs them
 world LooksCompiled.cs waits:sky which looks the shaders have compiled in
 world LowWork.cs work that may wait, on its own threads
@@ -86,7 +82,6 @@ world PictureDrawn.cs waits:faces the share of the screen the picture is drawn a
 world PicturePace.cs a setting's values
 world PlacesSeen.cs waits:faces what a place is like, told to the host
 world PlacesTold.cs waits:faces what an island is called and what was told of it
-world PlantFields.cs waits:leaves the drifts plants and ground colours share
 world PlayerHarm.cs waits:boatplan whether one player's harm reaches another
 world RuinKept.cs waits:faces the text of what the great storm left
 world SameWorld.cs the list of which switches two friends must share

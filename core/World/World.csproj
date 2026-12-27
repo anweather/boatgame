@@ -249,7 +249,7 @@
     <Compile Include="$(Game)LandPlan/BeachPlants.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/IslandPlant.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlantedIsland.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/PlantFields.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Leaves/PlantFields.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlantRule.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/IslandPlanting.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/IslandPlantingRoofed.cs" Link="Game/%(Filename)%(Extension)" />
@@ -580,10 +580,10 @@
     <Compile Include="$(Game)Sky/Afterglow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/ShadeKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Light/LeafLight.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/CutLeaves.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/IslandLeaves.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/LeafSheetsHeld.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/CutPieces.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Leaves/CutLeaves.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Leaves/IslandLeaves.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Leaves/LeafSheetsHeld.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Leaves/CutPieces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/HomeFall.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/AfterTheRain.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Fire/HearthFlames.cs" Link="Game/%(Filename)%(Extension)" />

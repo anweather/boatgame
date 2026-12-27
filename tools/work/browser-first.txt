@@ -19,6 +19,7 @@ islandmaker 63.1
 kit 85.1
 land 68.5
 landplan 55.3
+leaves 100.0
 legend 54.9
 legendshown 52.8
 life 58.8
@@ -43,4 +44,4 @@ strike 14.2
 talk 42.0
 trade 47.5
 valleychem 6.1
-world 85.4
+world 84.4

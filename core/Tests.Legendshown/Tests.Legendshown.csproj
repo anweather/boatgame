@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="legendshown;legend;world;sky;islandmaker;land;look" />
+    <BoatModule Include="leaves" Why="legend's BeastProps.cs uses PlantFields.cs" />
     <BoatModule Include="light" Why="islandmaker's TownLamps.cs uses CanopyLamps.cs" />
     <BoatModule Include="fire" Why="islandmaker's HomeParts.cs uses HearthFlames.cs" />
     <BoatModule Include="climate" Why="legend's RocIsland.cs uses Warmth.cs" />

@@ -11,6 +11,7 @@
     <Compile Include="../../unity/Assets/Boat/Scripts/Sea/WashTongues.cs" Link="Game/WashTongues.cs" />
     <BoatModule Include="boatplan" Why="the test file WhirlpoolTests.cs uses BoatWeight.cs" />
     <BoatModule Include="sea;world;far;sky;air" />
+    <BoatModule Include="leaves" Why="islandmaker's HomeFallen.cs uses CutLeaves.cs" />
     <BoatModule Include="light" />
     <BoatModule Include="fire" Why="far's FarSights.cs uses SmokeOrder.cs" />
     <BoatModule Include="climate" Why="sky's AfternoonStorms.cs uses Warmth.cs" />

@@ -32,8 +32,6 @@
     <GameModuleFile Include="$(Game)World/ClimbLine.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/CommandLine.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Cost.cs"                                        Module="world" />
-    <GameModuleFile Include="$(Game)World/CutLeaves.cs"                                   Module="world" />
-    <GameModuleFile Include="$(Game)World/CutPieces.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/DrawsByKind.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/EdgeSmoothing.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/EffectClock.cs"                                 Module="world" />
@@ -57,7 +55,6 @@
     <GameModuleFile Include="$(Game)World/HomeFall.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Hums.cs"                                        Module="world" />
     <GameModuleFile Include="$(Game)World/HurryStretch.cs"                                Module="world" />
-    <GameModuleFile Include="$(Game)World/IslandLeaves.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/IslandsSent.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/KeepSoon.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/KeptDoors.cs"                                   Module="world" />
@@ -66,7 +63,6 @@
     <GameModuleFile Include="$(Game)World/LadderWalk.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LaddersLaid.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/LaneFaces.cs"                                   Module="world" />
-    <GameModuleFile Include="$(Game)World/LeafSheetsHeld.cs"                              Module="world" />
     <GameModuleFile Include="$(Game)World/Living.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/LowWork.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/MadeApart.cs"                                   Module="world" />
@@ -79,7 +75,6 @@
     <GameModuleFile Include="$(Game)World/PicturePace.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/PlacesSeen.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/PlacesTold.cs"                                  Module="world" />
-    <GameModuleFile Include="$(Game)World/PlantFields.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/PlayerHarm.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/RuinKept.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/SameWorld.cs"                                   Module="world" />
@@ -134,6 +129,11 @@
     <GameModuleFile Include="$(Game)Light/GroundLamps.cs"                                 Module="light" />
     <GameModuleFile Include="$(Game)Light/LampHeld.cs"                                    Module="light" />
     <GameModuleFile Include="$(Game)Light/LeafLight.cs"                                   Module="light" />
+    <GameModuleFile Include="$(Game)Leaves/CutLeaves.cs"                                  Module="leaves" />
+    <GameModuleFile Include="$(Game)Leaves/CutPieces.cs"                                  Module="leaves" />
+    <GameModuleFile Include="$(Game)Leaves/IslandLeaves.cs"                               Module="leaves" />
+    <GameModuleFile Include="$(Game)Leaves/LeafSheetsHeld.cs"                             Module="leaves" />
+    <GameModuleFile Include="$(Game)Leaves/PlantFields.cs"                                Module="leaves" />
     <GameModuleFile Include="$(Game)Strike/LightningStrike.cs"                            Module="strike" />
     <GameModuleFile Include="$(Game)Strike/MeteorStrike.cs"                               Module="strike" />
     <GameModuleFile Include="$(Game)Strike/RogueWave.cs"                                  Module="strike" />

@@ -9,6 +9,7 @@
 #   climate  the air's and the sea's warmth, the slow sun, the wind belts, the great storm's shape, ice and how it melts, is stowed and kept (#1788), as plain sums; using only world
 #   fire     a fire (#1788): its colour, its flames, its looks handed in, how it is lit, where its smoke hands over; using only world
 #   light    the light on the land (#1788): the fires' and lamps' slots on the ground, rooms, the light under great caps, through leaves and from a low sun, the ground's shade; using only world
+#   leaves   leaves with a drawn edge and the drifts plants stand in (#1788); using only world
 #   materials the material library (M01, docs/design/studies/materials/): every substance (wood, stone, cloth, rope, straw ...) defined
 #            once as a swatch, its kinds, forms and variants as layers over it, the kit's looks and the paintings; a leaf: only a module that names a library type uses it (the trim, M01)
 #   patches  the patches' rules (D38): wet, heat and fire on a thing's surface in small squares of a material, knowing nothing of what they cover
@@ -81,10 +82,11 @@ module world    uses
 module climate  uses world
 module fire     uses world
 module light    uses world
+module leaves   uses world
 module chemistry uses
 module strike   uses
 module paths    uses world
-module landplan uses world climate paths
+module landplan uses world leaves climate paths
 module valleychem uses world light fire climate landplan chemistry
 module patches  uses world
 module materials uses world light air
@@ -93,9 +95,9 @@ module people   uses world
 module games    uses world
 module talk     uses world climate goals
 module citykindfaces uses world
-module kit      uses world light materials citykindfaces
-module islandmaker uses world light fire climate landplan paths citykindfaces materials kit
-module legend   uses world climate landplan sky air islandmaker
+module kit      uses world leaves light materials citykindfaces
+module islandmaker uses world leaves light fire climate landplan paths citykindfaces materials kit
+module legend   uses world leaves climate landplan sky air islandmaker
 module dinosaurs uses world light landplan sky air islandmaker legend land
 module legendshown uses world landplan sky air islandmaker legend land life look
 module citykind uses world citykindfaces islandmaker talk goals
@@ -108,10 +110,10 @@ module sky      uses world light climate air far
 module sea      uses world light sky air far
 module planfaces uses world fire landplan air far sky
 module ice      uses world climate sky air far sea
-module look     uses world light landplan paths sky air far sea materials
+module look     uses world leaves light landplan paths sky air far sea materials
 module boatplan uses world climate landplan sky air far
-module land     uses world light fire climate landplan paths save sky air far sea look patches games boatplan materials kit
-module life     uses world climate landplan sky air far sea look land patches boatplan
+module land     uses world leaves light fire climate landplan paths save sky air far sea look patches games boatplan materials kit
+module life     uses world leaves climate landplan sky air far sea look land patches boatplan
 module boats    uses world light fire climate landplan save sky air far sea ice look land patches boatplan materials kit
 module ship     uses world landplan save sky air far sea look land boats patches boatplan kit
 module meteor   uses world climate landplan save sky air far sea ice look land boats patches strike boatplan materials
@@ -135,6 +137,7 @@ assembly Boat.World       Scripts/World/        world
 assembly Boat.Climate      Scripts/Climate/       climate
 assembly Boat.Fire         Scripts/Fire/          fire
 assembly Boat.Light        Scripts/Light/         light
+assembly Boat.Leaves       Scripts/Leaves/        leaves
 assembly Boat.CityKindFaces Scripts/CityKinds/Faces/ citykindfaces
 assembly Chem.Land        -
 assembly Chemistry        -                     chemistry +Chem.Land
@@ -150,7 +153,7 @@ assembly Boat.LandPlan    Scripts/LandPlan/     landplan
 assembly Boat.ValleyChem  Scripts/ValleyChem/   valleychem +Chemistry +Chem.Land
 assembly Boat.Talk        Scripts/Talk/         talk
 assembly Boat.Kit        Scripts/Kit/          kit
-assembly Boat.KitDrawn   Scripts/Kit/Drawn/    +Boat.World +Boat.Light +Boat.Materials +Boat.Kit
+assembly Boat.KitDrawn   Scripts/Kit/Drawn/    +Boat.World +Boat.Leaves +Boat.Light +Boat.Materials +Boat.Kit
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.CityKinds  Scripts/CityKinds/    citykind
 assembly Boat.Chart       Scripts/Chart/        chart
@@ -160,7 +163,7 @@ assembly Boat.Far        Scripts/Far/          far
 assembly Boat.Sky        Scripts/Sky/          sky +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.Sea        Scripts/Sea/          sea +Unity.Burst +Unity.Collections +Unity.Mathematics
 assembly Boat.Ice        Scripts/Ice/          ice
-assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.Fire +Boat.Climate +Boat.LandPlan +Boat.Paths +Boat.IslandMaker
+assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.Leaves +Boat.Fire +Boat.Climate +Boat.LandPlan +Boat.Paths +Boat.IslandMaker
 assembly Boat.Legend      Scripts/Legend/       legend
 assembly Boat.Look        Scripts/Look/         look
 assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan
@@ -286,6 +289,7 @@ Scripts/ValleyChem/                valleychem
 Scripts/BoatPlan/                  boatplan
 Scripts/MadeIslands/               islandmaker
 Scripts/World/                     world
+Scripts/Leaves/                    leaves
 Scripts/Light/                     light
 Scripts/Fire/                      fire
 Scripts/Climate/                   climate

@@ -19,6 +19,7 @@ islandmaker 99.8
 kit 90.8
 land 25.3
 landplan 100.0
+leaves 100.0
 life 59.3
 light 45.7
 look 92.1
@@ -39,4 +40,4 @@ sound 57.0
 strike 100.0
 talk 100.0
 valleychem 56.8
-world 73.7
+world 72.3

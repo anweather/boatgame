@@ -1096,6 +1096,11 @@ LandPlan/WithinReach.cs
 LandPlan/WoodVoices.cs
 LandPlan/WorkedLand.cs
 LandPlan/WornRock.cs
+Leaves/CutLeaves.cs
+Leaves/CutPieces.cs
+Leaves/IslandLeaves.cs
+Leaves/LeafSheetsHeld.cs
+Leaves/PlantFields.cs
 Legend/BeastBones.cs
 Legend/BeastFlesh.cs
 Legend/BeastLook.cs
@@ -1599,8 +1604,6 @@ World/ChanceMoment.cs
 World/ChancesInPlay.cs
 World/ClimbLine.cs
 World/CommandLine.cs
-World/CutLeaves.cs
-World/CutPieces.cs
 World/EdgeSmoothing.cs
 World/EffectClock.cs
 World/EveningDoorPlace.cs
@@ -1623,7 +1626,6 @@ World/HeldGlow.cs
 World/HomeFall.cs
 World/Hums.cs
 World/HurryStretch.cs
-World/IslandLeaves.cs
 World/IslandsSent.cs
 World/KeepSoon.cs
 World/KeptDoors.cs
@@ -1632,7 +1634,6 @@ World/LadderPace.cs
 World/LadderWalk.cs
 World/LaddersLaid.cs
 World/LaneFaces.cs
-World/LeafSheetsHeld.cs
 World/Living.cs
 World/LowWork.cs
 World/NewHomeKept.cs
@@ -1643,7 +1644,6 @@ World/Overhead.cs
 World/PicturePace.cs
 World/PlacesSeen.cs
 World/PlacesTold.cs
-World/PlantFields.cs
 World/PlayerHarm.cs
 World/RuinKept.cs
 World/ScarHeard.cs

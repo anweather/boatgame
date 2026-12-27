@@ -6,6 +6,7 @@
   <ItemGroup>
     <BoatModule Include="look" Why="the test file ForestFarTests.cs uses BirdKind.cs" />
     <BoatModule Include="far;world;air" />
+    <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />
     <BoatModule Include="fire" />
     <BoatModule Include="climate" Why="landplan's HomePlanted.cs uses PrevailingWind.cs" />
     <BoatModule Include="landplan" Why="the islands' plan, which the tests read and which fills the faces as the game loads (PlanFacesFilled, R40)" />

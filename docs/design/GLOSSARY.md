@@ -118,7 +118,7 @@ and the sailing word follows once in brackets.
   is many of them (`-cut-leaves`, #1709). Not the sea's spray.
 
 **Leaf sheet**
-: the eight pictures a kind of island's plants are cut from, bark among them; two are held at a time (`World/IslandLeaves.cs`, #1709).
+: the eight pictures a kind of island's plants are cut from, bark among them; two are held at a time (`Leaves/IslandLeaves.cs`, #1709).
 
 **Voice** (a people's)
 : How the people of one city speak (C34, a city's `voice.md` and `voice.json`): the rhythm of their sentences, their
