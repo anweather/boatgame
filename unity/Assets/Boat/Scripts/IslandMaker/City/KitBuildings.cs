@@ -93,7 +93,8 @@ public sealed class KitCity : IKit
 
     public System.Func<KitRecipe, int, int, KitRecipe> dress;
     public System.Action<KitRecipe, PlotSides, bool, bool, int> sides;
-    public string streetWall;
+    public Dictionary<string, System.Func<float, float, int, KitRecipe>> following = new();
+    public string streetWall, bareGround;
     public KitGlow glow;
     public KitRooms rooms;
     public System.Func<KitRecipe, string> doorStuff;
@@ -226,6 +227,8 @@ public static class KitBuildings
     public static KitRecipe Dressed(KitRecipe r, int street, int house) => r != null && City(r.city)?.dress is { } dress ? dress(r, street, house) : r;
 
     public static bool Grained(string city) => City(city)?.dress != null && CommandLine.Has(FlagOf(city));
+
+    public static string BareGround(string city) => Grained(city) ? City(city).bareGround : null;
 
     public static string StreetWall(string city) => Grained(city) ? City(city).streetWall : null;
 

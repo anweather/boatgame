@@ -108,7 +108,7 @@ public sealed class KitPainting
     Color[] Painted()
     {
         var pixels = new Color[width * height];
-        System.Threading.Tasks.Parallel.For(0, height, y =>
+        LowWork.For(0, height, y =>
         {
             for (int x = 0; x < width; x++) pixels[y * width + x] = Evened(at((x + 0.5f) / width, (y + 0.5f) / height));
         });

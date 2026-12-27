@@ -95,8 +95,10 @@ public sealed class CitySums
         Begin();
         paving = new CityPaving();
         foreach (var s in plan.streets) paving.Street(s, ground, line);
+        bool bare = !(CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null);
         foreach (var a in plan.areas)
-            if (a.kind == "market") paving.Earth(a, ground, CityPaving.Reach(plan, a, ground, sea));
+            if (a.kind == "market" && bare) paving.Earth(a, ground, CityPaving.Reach(plan, a, ground, sea));
+            else if (a.kind == "market") continue;
             else if (CityJoins.IsJoint(a)) paving.Joint(a, ground);
             else paving.Square(a, ground);
         foreach (var e in plan.waterfront) paving.DoorQuay(e, ground);

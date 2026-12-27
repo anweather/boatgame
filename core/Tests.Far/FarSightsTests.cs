@@ -141,4 +141,35 @@ public class FarSightsTests
         var s = Cone();
         Assert.That(At(s, 12345.6, new Vector2(3f, 5f), 0.5f), Is.EqualTo(At(s, 12345.6, new Vector2(3f, 5f), 0.5f)));
     }
+
+    [Test]
+    public void ToANearEyeAVillagesSmokeIsCookingSmokeAndToAFarOneTheSignOfLandItWas()
+    {
+        var wind = new Vector2(1f, 0f);
+        var specks = new List<FarSpeck>();
+        FarSights.At(Village(), 1000.0, wind, 1f, specks, 350f);
+        Assert.That(specks, Is.Not.Empty);
+        foreach (var p in specks)
+        {
+            if (p.opacity < 0.01f) continue;
+            Assert.That(p.at.y + p.radius, Is.LessThan(Village().at.y + 70f), "gone within some 60 m");
+            Assert.That(p.colour.b, Is.GreaterThan(p.colour.r), "blue-grey, never brown");
+            Assert.That(p.frays, Is.GreaterThan(0f));
+        }
+        FarSights.At(Village(), 1000.0, wind, 1f, specks, 20000f);
+        Assert.That(specks.Exists(p => p.at.y > 200f && p.opacity > 0f), "a sign of land far out");
+        FarSights.At(Village(), 1000.0, wind, 1f, specks, 20f);
+        Assert.That(specks.Exists(p => p.opacity > 0f), Is.False, "under it the village's own smoke is enough");
+    }
+
+    [Test]
+    public void AMountainThatBurnsSmokesTheSameNearAndFar()
+    {
+        var near = new List<FarSpeck>();
+        var far = new List<FarSpeck>();
+        FarSights.At(Cone(), 1000.0, Vector2.right * 5f, 1f, near, 350f);
+        FarSights.At(Cone(), 1000.0, Vector2.right * 5f, 1f, far, 20000f);
+        Assert.That(near, Is.EqualTo(far));
+        Assert.That(near.Count, Is.LessThanOrEqualTo(FarSights.Most(Cone())));
+    }
 }

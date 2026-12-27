@@ -169,6 +169,13 @@ public sealed class CityStreetScene : IScene
             Water(sea);
             said = $"{plan.name}, {plan.theme.id} on {plan.materials.biome}, {plan.materials.Line()}: {street.name ?? "a lane"} ({street.rank}) at {from.x:0},{from.y:0}; {blocks.kits.Count} from recipes, {blocks.walls.triangles.Count / 3} triangles of plain walls";
         }
+        if (asked.Contains("fields"))
+        {
+            var furniture = new CityFurniture();
+            furniture.Lay(plan, Ground, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
+            foreach (var kv in furniture.tiles)
+                if ((CityFurniture.MiddleOf(kv.Key.tile) - new Vector3(eye.x, 0f, eye.z)).magnitude < Reach) whole.skins.AddRange(kv.Value.skins);
+        }
         if (KitBuildings.Grained(CityThemes.KitOf(plan.theme).id) && asked[1] is not ("far" or "sea" or "300")) KitGrain.LaidAll(whole);
         Lay(Of("plain walls", "Stone", CityColours.Wall(plan)), blocks.walls.vertices, blocks.walls.triangles, eye);
         Lay(Of("plain roofs", "Thatch", CityColours.Roof(plan)), blocks.roofs.vertices, blocks.roofs.triangles, eye);

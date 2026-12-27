@@ -124,8 +124,18 @@ public sealed class KitPeople
     public readonly string skin, dark, pale;
     public readonly IReadOnlyList<KitCloth> clothes;
 
-    public KitPeople(string skin, IReadOnlyList<KitCloth> clothes, string dark, string pale)
+    public readonly int everyday;
+    public const float BestShare = 0.36f;
+
+    public int ClothOf(float u)
     {
+        int best = clothes.Count - everyday;
+        return best <= 0 ? Mathf.Min(clothes.Count - 1, Mathf.FloorToInt(u * clothes.Count)) : u < BestShare ? everyday + Mathf.Min(best - 1, Mathf.FloorToInt(u / BestShare * best)) : Mathf.Min(everyday - 1, Mathf.FloorToInt((u - BestShare) / (1f - BestShare) * everyday));
+    }
+
+    public KitPeople(string skin, IReadOnlyList<KitCloth> clothes, string dark, string pale, int everyday = 0)
+    {
+        this.everyday = everyday > 0 ? everyday : clothes.Count;
         this.skin = skin;
         this.clothes = clothes;
         this.dark = dark;

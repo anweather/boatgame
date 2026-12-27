@@ -29,7 +29,7 @@ public sealed class KitStuff
         tones = new Lazy<Color[]>(() =>
         {
             var all = new Color[width * height];
-            System.Threading.Tasks.Parallel.For(0, height, y =>
+            LowWork.For(0, height, y =>
             {
                 for (int x = 0; x < width; x++) all[y * width + x] = tone((x + 0.5f) / width, (y + 0.5f) / height);
             });

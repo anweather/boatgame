@@ -31,6 +31,7 @@ public class CityWindowsShown : MonoBehaviour
     Material paneMaterial, pointMaterial, wispMaterial;
     Color[] paneColours, pointColours;
     readonly List<float> sideWeights = new();
+    readonly List<Color> paneWeights = new();
     float nextStep;
     int sidesAt;
     ParticleSystem wisps;
@@ -128,7 +129,9 @@ public class CityWindowsShown : MonoBehaviour
         var front = l.windows ? kit.recipe.windows[0] : kit.recipe.glows[0];
         foreach (var w in kit.recipe.windows)
         {
+            int first = on.pane.vertices.Count;
             on.mesh.Add(w, kit.corner, kit.turn, mirror);
+            Lamplit(on.pane.vertices, first, l.seed, first == l.paneFrom);
             if (w.at.z < front.at.z) front = w;
         }
         foreach (var g in kit.recipe.glows)
@@ -151,6 +154,13 @@ public class CityWindowsShown : MonoBehaviour
         l.point = on.at.Count;
         Point(on, kit.corner + kit.turn * local);
         lit.Add(l);
+    }
+
+    void Lamplit(List<Vector3> vertices, int first, int seed, bool front)
+    {
+        float low = float.MaxValue, high = float.MinValue;
+        for (int i = first; i < vertices.Count; i++) (low, high) = (Mathf.Min(low, vertices[i].y), Mathf.Max(high, vertices[i].y));
+        for (int i = first; i < vertices.Count; i++) paneWeights.Add(CityWindows.Pane(seed, first, front, Mathf.InverseLerp(low, high, vertices[i].y)));
     }
 
     static void Point(Shapes on, Vector3 middle)
@@ -333,7 +343,7 @@ public class CityWindowsShown : MonoBehaviour
             l.now = now;
             l.glow = glow;
             changed = true;
-            Paint(paneColours, l.paneFrom, l.paneTo, now);
+            PaintPanes(l, now);
             PaintSides(l, glow * CityWindows.SidesBright);
             Paint(paneColours, l.holeFrom, l.holeTo, glow * CityWindows.HoleBright);
             Paint(pointColours, l.point, l.point + 4, l.windows ? now : glow * CityWindows.HoleBright);
@@ -347,6 +357,16 @@ public class CityWindowsShown : MonoBehaviour
         for (int i = l.sideFrom; i < l.sideTo; i++)
         {
             var c = night.look.window * (bright * sideWeights[i - sidesAt]);
+            c.a = 1f;
+            paneColours[i] = c;
+        }
+    }
+
+    void PaintPanes(Lit l, float bright)
+    {
+        for (int i = l.paneFrom; i < l.paneTo; i++)
+        {
+            var c = night.look.window * paneWeights[i] * bright;
             c.a = 1f;
             paneColours[i] = c;
         }
