@@ -6,7 +6,7 @@
 
 static const float CapNear = 4.0, CapEnds = 0.02;
 static const float CapFine = 18.0, CapFineFar = 0.0015, CapStride = 3.0, CapSunFirst = 18.0, CapSunGrows = 2.4, CapLightLeast = 0.03;
-static const float CapSkyKept = 0.85, CapDeepens = 0.8, CapSeeps = 0.4, CapFootShade = 0.62,  CapPulled = 0.998;
+static const float CapSkyKept = 0.85, CapDeepens = 2.5, CapSeeps = 0.4, CapFootShade = 0.62, CapRockShade = 0.02, CapPulled = 0.998;
 static const float3 CapGrey = float3(0.84, 0.98, 1.2);
 static const float CapGreyFoot = 0.52, CapGreyCrown = 0.95;
 static const int CapSteps = 64, CapSunSteps = 3;
@@ -17,7 +17,7 @@ float CapUnderCast()
     return CastShare(_PeakCapAt.xz, whole);
 }
 
-float CapToSun(float3 q, float3 toSun)
+float CapToSun(float3 q, float3 toSun, float3 aside, float3 along, float rock)
 {
     float depth = 0.0, step = CapSunFirst, t = 0.0;
     [loop] for (int j = 0; j < CapSunSteps; j++)
@@ -26,6 +26,7 @@ float CapToSun(float3 q, float3 toSun)
         float3 at = q + toSun * (t + step * 0.5);
         float envelope = CapEnvelope(at, local);
         if (envelope >= CapLeast) depth += HeapStuff(envelope, local, CapFlowed(at) * CapScale, -1.0) * step * CapStuff(saturate(at.z / _PeakCapAt.w));
+        [branch] if (rock > 0.0) depth += (1.0 - CapGround(at, aside, along)) * step * CapRockShade * rock;
         t += step;
         step *= CapSunGrows;
     }
@@ -102,7 +103,7 @@ float CapMarched(float3 d, float3 sun, float turn, float cast, bool grounded, ou
             float tr = exp(-dens * CapStuff(saturate(q.z / _PeakCapAt.w)) * fine), share = transmit * (1.0 - tr);
             [branch] if (!lit || share >= CapLightLeast)
             {
-                float y = q.y + _PeakCapAt.y, od = CapToSun(q, toSun);
+                float y = q.y + _PeakCapAt.y, rock = smoothstep(0.2, 0.9, mu) * RaysShown(sun) * CapGround(q, aside, along), od = CapToSun(q, toSun, aside, along, rock);
                 last = CapLateLit(CapLit(y, d, sun, mu, od, local, cast), y, d, sun, mu, t, od, local, dens, 1.0 - cast);
                 lit = true;
             }
