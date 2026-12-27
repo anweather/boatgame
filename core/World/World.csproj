@@ -26,7 +26,6 @@
     <Compile Include="$(Game)City/Look/CityDoorSteps.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/CityPaving.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/StreetWeeds.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)City/Look/StreetUpkeep.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/PavedStreets.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/SquareSite.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Squares/SquareSizes.cs" Link="Game/IslandMaker/Squares/%(Filename)%(Extension)" />

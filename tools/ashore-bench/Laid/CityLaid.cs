@@ -12,7 +12,7 @@ public sealed class CityLaid
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     readonly CityPlan plan;
     readonly CityBlocks blocks = new();
-    readonly CityPaving today = new();
+    readonly CityPaving today;
     const float Plank = 0.42f;
     readonly PavedStreets paved;
     readonly EarthworksLaid works;
@@ -27,6 +27,7 @@ public sealed class CityLaid
     {
         plan = sites.city ?? throw new Exception("no great city on that island");
         ground = p => Mathf.Max(of.plan.made.Shape(p, out _, out _, out _), shape.banks.Masonry(p));
+        today = new CityPaving(plan);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         float sea = 0f, line = (plan.reach > float.NegativeInfinity ? plan.reach : sea) + CityShore.Margin - 0.3f;
         foreach (var s in plan.streets) today.Street(s, ground, line);
@@ -227,8 +228,8 @@ public sealed class CityLaid
 
     (Vector3 eye, Vector3 at) Eye(string name, Func<string, (Vector3, Vector3)> others)
     {
-        string word = name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
-        int n = word.Length < name.Length && !name.Contains(':') ? int.Parse(name.Substring(word.Length), Inv) : 0;
+        string word = name.StartsWith("kit-") ? "kit" : name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+        int n = word.Length < name.Length && word != "kit" && !name.Contains(':') ? int.Parse(name.Substring(word.Length), Inv) : 0;
         (Vector3, Vector3) Stood(Vector2 p, Vector2 to, float up = 1.65f, float down = 0.75f) => (new Vector3(p.x, Mathf.Max(ground(p), plan.streets.Where(o => o.level && o.way.Nearest(p, out _) < o.way.halfWidth).Select(o => o.way.points.OrderBy(q => (new Vector2(q.x, q.z) - p).sqrMagnitude).First().y).DefaultIfEmpty(-99f).Max()) + up, p.y), new Vector3(to.x, ground(to) + down, to.y));
         (Vector3, Vector3) Along(IEnumerable<CityStreet> of, float share = 0.3f)
         {
@@ -255,6 +256,10 @@ public sealed class CityLaid
                 var from = plan.market + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * (plan.marketRadius - 3f);
                 return Stood(from, plan.market);
             case "main": return Along(plan.streets.Where(s => s.main && s.Length > 40f).OrderBy(Off));
+            case "middle":
+                var whole = (plan.Main ?? plan.streets[0]).way.points;
+                Vector3 here1 = whole[whole.Count / 2], ahead = whole[Math.Min(whole.Count - 1, whole.Count / 2 + 3)];
+                return Stood(new Vector2(here1.x, here1.z), new Vector2(ahead.x, ahead.z), 1.65f, 1.65f);
             case "side": return Along(plan.streets.Where(s => !StreetUpkeep.Lane(s) && s.rank == RoadRank.Minor && s.Length > 40f).OrderBy(Off));
             case "lane": return Along(plan.streets.Where(s => StreetUpkeep.Lane(s) && s.Length > 30f && Off(s) > 120f).OrderBy(Off));
             case "forsaken":
@@ -281,6 +286,10 @@ public sealed class CityLaid
             case "roof":
                 var at = plan.market + (plan.market - plan.quay).normalized * (plan.marketRadius + 8f);
                 return (new Vector3(at.x, ground(at) + 13f, at.y), new Vector3(plan.market.x, ground(plan.market), plan.market.y));
+            case "kit":
+                var home = plan.plots.Where(h => h.type.kit == name.Split('-', 2)[1].Replace('_', ' ')).OrderBy(h => (h.at - plan.market).magnitude).First();
+                Vector2 front = home.Building + home.front * (home.BuildingDepth * 0.5f), nook = front + home.Side * (home.BuildingWidth * 0.5f), off = nook + (home.front * 1.6f + home.Side).normalized * 9f;
+                return Stood(off, home.Building, 1.65f, 3f);
             case "wall":
             case "cut":
                 bool cut = word == "cut";

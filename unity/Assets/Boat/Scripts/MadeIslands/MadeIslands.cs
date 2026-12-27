@@ -287,7 +287,7 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar
         float fx = (local.x + reach) / cell, fy = (local.y + reach) / cell;
         int i = (int)fx, j = (int)fy;
         float u = fx - i, v = fy - j;
-        bool worked = Worked(i, j);
+        int how = How(i, j);
         var ta = TileAt(i, j, out int ka);
         var tb = TileAt(i + 1, j, out int kb);
         var tc = TileAt(i, j + 1, out int kc);
@@ -296,7 +296,8 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar
         rock = IslandPlan.Between(ta.rocks[ka], tb.rocks[kb], tc.rocks[kc], td.rocks[kd], u, v);
         ashore = IslandPlan.Between(ta.inlands[ka], tb.inlands[kb], tc.inlands[kc], td.inlands[kd], u, v);
         float wide = IslandPlan.Between(ta.heights[ka], tb.heights[kb], tc.heights[kc], td.heights[kd], u, v);
-        float into = worked ? FineShare(i, j, u, v) : 0f;
+        if (how == Metres) return ByTheMetre(i, j, u, v, ta.heights[ka], tb.heights[kb], tc.heights[kc], td.heights[kd]);
+        float into = how == Halves ? FineShare(i, j, u, v) : 0f;
         return into > 0f ? Mathf.Lerp(wide, Finely(local), into) : wide;
     }
 
@@ -1113,6 +1114,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         var ground = new MadeGround(shape, plan.half, step);
         if (background) ground.Warm();
         plan.made = ground;
+        if (CityFloors.Earthen(sites.city)) plan.cityGround = TroddenGiven.City(sites.city, ground);
         var growth = IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground);
         if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
         if (TrailsToViews.On && growth != null)

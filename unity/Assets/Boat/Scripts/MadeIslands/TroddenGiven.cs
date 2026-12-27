@@ -22,6 +22,12 @@ public static class TroddenGiven
         return Give(map, TroddenPlaces.Of(plan, WorldSites.WeatherFrom(most.home.worldSeed), most.home.Seed * 31 + Salt), groundAt => TroddenPlaces.Closed(plan, groundAt, 0f), corner, ground);
     }
 
+    public static VillageGroundMap City(CityPlan plan, MadeGround ground)
+    {
+        var site = CityTrodden.Of(plan, p => ground.Shape(p, out _, out _, out _));
+        return new VillageGroundMap { corner = plan.market, texel = 1f, width = 1, height = 1, rgba = new byte[4], trodden = TroddenMap.Of(site) };
+    }
+
     static VillageGroundMap Give(VillageGroundMap map, TroddenSite place, System.Func<System.Func<Vector2, float>, System.Func<Vector2, bool>> closed, Vector2 by, IMadeGround ground)
     {
         var colours = TroddenPlaces.Dressed(new TroddenColours());

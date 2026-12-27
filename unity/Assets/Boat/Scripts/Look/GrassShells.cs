@@ -45,7 +45,7 @@ public sealed class GrassShells
         this.step = step;
         Fill(shells, shade);
         Fill(few, shade);
-        Kept(plan.built ?? plan.VillageGround?.bare, plan.built == null ? 1f : 0f);
+        Kept(plan.built ?? plan.VillageGround?.bare, plan.built == null || plan.cityGround != null ? 1f : 0f);
     }
 
     static void Fill(MaterialPropertyBlock[] blocks, System.Action<MaterialPropertyBlock> shade)

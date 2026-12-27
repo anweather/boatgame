@@ -102,7 +102,8 @@ public sealed class IslandPlan
     {
         get
         {
-            if (laid != null) return laid.Trodden;
+            if (laid?.Trodden is { } given) return given;
+            if (cityGround != null || laid != null) return cityGround;
             if (villageRound <= 0f || VillageGroundOf == null) return null;
             lock (villageGroundGate)
             {
@@ -118,6 +119,7 @@ public sealed class IslandPlan
         }
     }
     public KeptGround built;
+    public VillageGroundMap cityGround;
     public bool outline, coarse;
     public int farPoints { get; set; }
     public IslandSmoke smoke { get; set; }

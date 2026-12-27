@@ -94,7 +94,7 @@ public sealed class CitySums
             cobblesTook = (GameClock.WorkerSeconds - cobblesFrom) * 1000.0;
         });
         Begin();
-        paving = new CityPaving();
+        paving = new CityPaving(plan);
         foreach (var s in plan.streets) paving.Street(s, ground, line);
         foreach (var a in plan.areas)
             if (a.kind == "market") paving.Earth(a, ground, CityPaving.Reach(plan, a, ground, sea));
