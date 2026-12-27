@@ -1,41 +1,78 @@
-# What one player feels on a first visit after an update (#1771)
+# What one player feels on a first visit (#1771)
 
-Measured on the Mac (an M2 Pro, macOS 15.7), 2026-12-27, on the finished build of develop 3072302b7: one player alone,
-everything new on, 1920x1080, by `node tools/measure/play/first-visits.mjs <folder>`. **Fresh**: the driver's kept shaders put
-aside before the run. **Kept**: the same story once more with what the last fresh run left. Every run played its story to its
-end with the window in front. Nothing is mended yet.
+Measured on the Mac (an M2 Pro, macOS 15.7), 2026-12-27: one player alone, everything new on, 1920x1080, by
+`node tools/measure/play/first-visits.mjs <folder>`. **Empty**: the driver's kept shaders put aside before the run, as on a Mac that never had the
+game (whether an update of the game empties them is not known). **Kept**: the same once more with what the last empty run left.
 
 ## In short
 
-- One player alone is not stopped for 10 s. The longest stop once one can move is **1.3 s** on the way to the dock, **3.0 s** on
-  the first trip out, **1.6 s** on arriving at a great city. The 10 s belong to three copies of the game on one Mac.
-- The larger wait is the start: **77 s** from the click until one can move, against **13 to 14 s** with the store kept. 51 s of
-  it come before the first scene, with nothing of the game's own on the screen.
-- Every stop that is mostly drawing is the driver's. With the store kept there are none at the dock or the city; on the trip those left are
-  of forms its store had not met.
+- **Now** (this branch): one can move **25 s** after the click and not 78, and no stop at home, on the dock or on the way out is over **0.2 s**.
+- At a great city one stop is left, of **0.97 and 1.04 s**: the ice wall coming in sight, 3 km off, in no list yet. It is the next stage's.
+- With a kept store nothing is slower: starts of 11.8, 11.8, 11.2 s against develop's 11.7, 12.0, 11.8, and the same frame rates to 0.2 a second.
 
-| | fresh, runs | kept |
+## Every run
+
+All of develop as of dfb23a0da and this branch's tools. **develop**: with the PC's list (the branch built without the Mac's recording, so that the trip can be led the same way; code that is off is all it
+has over develop). **No list**: neither the list nor anything made ready (the branch's build, `-not warm-ahead`). **Now**: 0ee9ebbbc.
+Stops are all over 100 ms: how many, ms in all, *the longest*. Each number is one run.
+
+| build, store | moving after, s (dock; trip) | dock, 2 minutes | ten minutes at home | trip, 15 minutes | city |
+|---|---|---|---|---|---|
+| develop, empty | 78.6, 77.6; 77.7 | 8: 3394, *1544*; 9: 3537, *1528* | not run | 10: 5694, *1693*; the second ran aground | 14: 5841, *1577*; 15: 5824, *1466* |
+| no list, empty | 41.9, 34.9; 34.4, 34.9 | 11: 5337, *2365*; 14: 5655, *2380* | not run | 25: 10402, *3149*; 24: 11383, *3151* | 20: 9222, *3237*; 19: 8925, *2969* |
+| **now, empty** | 25.7, 25.0; 24.9, 24.6 (home 25.2, 24.7) | 1: 129, *129*; 1: 130, *130* | 4: 558, *172*; 4: 474, *135* | 3: 421, *170*; 3: 460, *194* | 8: 2515, *966*; 7: 2450, *1041* |
+| develop, kept | 14.3 | 3: 324, *109* | not run | not run | 9: 1503, *453* |
+| no list, kept | 12.9; 14.7 | 4: 581, *196* | not run | 4: 3439, *2130* | 11: 1777, *372* |
+| **now, kept** | 14.6; 12.9 (home 13.1) | 3: 383, *134* | 3: 381, *150* | 1: 128, *128* | 8: 1780, *515* |
+
+- **Of the stops now** with an empty store one a run is mostly drawing (127 to 172 ms at home, the dock and the trip; the ice wall at the city). The rest are the game's own work and are there with the
+  store kept too: at the city `CrewChart.Feed` 305 to 321 ms, `Fog.Plan` 142 to 302, `Islands.Update` 179.
+- develop's second trip was stopped by hand: the raft lay on the sand at (594, 873) after the rain began and was not led on. A row of one.
+- The two trips of one build are the same: at each turn of the way no more than 2 m and 3 s apart, in the same weathers, the hour within 0.2.
+- The game's window was behind another in these runs. An earlier run of the same build with it in front: 25.7 s; 3 stops, 402 ms, *165*.
+- One run before these fell over (a kept worker's code jumped to an address that was none, 45 s in). Two gate runs of 24 and 26 December fell over the same way, without this branch's code. Its cause is not known.
+
+**The bounds, empty store:** moving within 35 s: met. No stop over 0.5 s in ten minutes at home and on the dock: met, 0.17 s. None over 1 s on the way out: met on this way, 0.19 s. None over 1 s at a city: not met,
+one run of two by 41 ms.
+
+The stories: **dock**, one wakes on the starting island, is put by the village's fire, walks to the dock's head and stands there 40 s looking round. **Home**, `land/tries/home-ten.txt`: the starting island,
+the water, two houses, wind, calm, rain, a storm in sight, a torch, the evening and the first of the night. **Trip**, `first-trip.txt`: the raft led by the world's clock from 250 m off the dock, 3.4 km
+in fair wind, wind, rain, a storm in sight and the open sea at night, the player seated. **City**, Mawas (`bone:13`): the raft put 3 km off, then 510 m off the quay, sailed in. The city's time until one can move is not a player's.
+
+## A kept store, turn about
+
+This branch, develop, develop, this branch, ...: a start, then the bench's views, both builds with everything new, one store that both had filled before.
+
+| round | start, now | start, develop | fair sea | storm near | the village | the dock |
+|---|---|---|---|---|---|---|
+| 1 | 11.8 s | 11.7 s | 30.1, 30.0 | 26.0, 25.9 | 20.6, 20.5 | 27.6, 27.5 |
+| 2 | 11.8 | 12.0 | 29.9, 30.0 | 26.0, 26.0 | 20.7, 20.6 | 27.6, 27.6 |
+| 3 | 11.2 | 11.8 | 30.1, 29.9 | 25.9, 25.9 | 20.6, 20.5 | 27.6, 27.5 |
+
+Frames a second, now then develop. While the weather's forms are still being made ready, the 5 s after one can move, the frame rate was not measured by itself; no stop over 100 ms came of it.
+**So `-warm-ahead` is on by default** where a build has its machine's recording and, on the Mac, its texts.
+
+## Forms no list held
+
+The texts the driver was asked for that the build's own pack does not hold, one run each with an empty store (a form is two texts, a compute shader's part one):
+
+| | in no list, of all met | ms of the driver's |
 |---|---|---|
-| one can move, after the click (dock) | 77.0, 76.7, 77.2, 77.0 s | 14.2, 13.3 s |
-| of that, before the first scene | 51 to 52 s | 0.8 s |
-| **dock**: stops that are mostly drawing | 7, 7: 2.8, 2.9 s in all, longest 1316, 1335 ms | none |
-| other stops (the game's own work) | 4, 2: longest 232, 143 ms | 2: 116 ms |
-| **trip**: mostly drawing | 8, 5: 9.0, 7.2 s in all, longest 3033, 3024 ms | 6: 2.4 s, longest 935 ms |
-| other stops | 0, 4: longest 160 ms | 4: longest 128 ms |
-| **city**: mostly drawing | 9, 10, 9: 4.7, 4.7, 4.9 s in all, longest 1579, 1461, 1461 ms | none |
-| other stops | 6, 8, 6: longest 282, 313, 231 ms | 6: longest 378 ms |
+| the walk to the dock (what the guard `forms-met` plays) | 9 of 252 | 169 |
+| ten minutes at home | 13 of 256 | 234 |
+| the trip | 6 of 249 | 240 |
+| the city | 21 of 264 | 639 |
 
-The stories: **dock**, one wakes on the starting island, is put by the village's fire, walks to the dock's head and stands there 40 s looking
-round. **Trip**, the raft from 250 m off the dock, sailed by the tool toward the nearest great city, 8 minutes, the player seated.
-**City**, Mawas (`bone:13`): the raft put 3 km off, then 510 m off the quay, sailed in, the player ashore (in one of the three fresh runs the
-tool did not get up onto the quay; the arrival itself was played).
-The city's and the trip's times until one can move are not a player's: the tool begins them in its own way.
-The weather is the seed's own each time, but the trip is not sailed the same to the metre, so what it meets, and when, differs.
-The dock's stops are from its last three runs: in the first three the tool's own screenshots made stops of 105 to 170 ms, and it takes none now.
+By name, from the same stories traced in a development build: footprints on the sand (the dock and home), a coal's shadow as it fades and the plain Lit shader by a lamp's shadow (home), a whale (the trip). The rest
+of the counted texts no trace names; compute shaders are in no list, and that they are the rest is a guess. The city was not traced: of the ice's seven shaders none is in a list (`tools/check/first-met.mjs`).
 
-## Which stop is what
+**The guard's limit:** 12 was a guess; 9 was measured, twice (9 of 252 and 9 of 254). Proposed: it stays at 12, which leaves room for one new form and fails at the second.
 
-Times from the finished build; names from **one development build** (its times are not used), which writes what Unity gives the
+## Which stop was what, before
+
+Measured on develop 3072302b7, with the PC's list. Its trip was sailed by the tool and not led, so it is another way than the table's.
+
+Times from that finished build; names from **one development build** (its times are not used), which writes what Unity gives the
 driver, and from its call stacks. "In the list" is `ShadersMet` (below).
 
 | Where | ms, fresh | drawing | kept | What was new |
@@ -75,32 +112,14 @@ either: it looks for new shaders 5 s apart at most, skips a material it has seen
 
 ## The start: a list made on the PC
 
-Since 2026-12-25 (9e5002916) the project preloads `Assets/Boat/ShadersMet.shadervariants`, 161 forms gathered on the PC in the Editor. The stack
-in the 51 s before the first scene is `WarmupPreloadedShaders`, one form at a time on the main thread. It knows no pipeline states, and Unity says
-that on Metal it can make the wrong ones. It lacks `SAND_RUNS`, `GROUND_UNDERFOOT`, `KIT_WET` on instanced houses, the waterfall at home and the ice, so
-the land, the grass and the sky are compiled again behind the game's own dark screen (17 s by Unity's word). What its 51 s save later: below.
+From 2026-12-25 (9e5002916) the project preloaded `Assets/Boat/ShadersMet.shadervariants`, 161 forms gathered on the PC in the Editor. The stack in the 51 s before the first scene is
+`WarmupPreloadedShaders`, one form at a time on the main thread. It knows no pipeline states, and Unity says that on Metal it can make the wrong ones. It lacks `SAND_RUNS`, `GROUND_UNDERFOOT`, `KIT_WET`
+on instanced houses, the waterfall at home and the ice, so the land, the grass and the sky were compiled again behind the game's own dark screen. A Mac's build leaves it out now; the PC's still has it.
 
-### The same without that list
-
-A trial build (`number/without-the-pcs-list`, one line of GraphicsSettings, never to merge), 2026-12-27, measured the same way. Stops that are mostly drawing:
-
-| empty store | with the PC's list | without |
-|---|---|---|
-| one can move, after the click (dock) | 77 s | **34.4, 33.8 s** |
-| of that, before the first scene | 51 to 52 s | 1.6, 0.6 s |
-| dock | 2.8, 2.9 s in all, longest 1.3 s | 4.8, 5.0 s, longest 2.1 s |
-| trip | 9.0, 7.2 s, longest 3.0 s | **24.4**, 11.7 s, longest **9.0**, 2.9 s |
-| city | 4.7, 4.7, 4.9 s, longest 1.6 s | 8.4, 7.4 s, longest 3.2 s |
-
-With the store kept: 12.9 s to moving; no drawing stop at the dock or the city; 4 on the trip (3.3 s, longest 1.7), of forms its store had not met.
-
-So the list does save something: some 2 s at the dock, 3 to 4 at the city, 3 to 17 on the trip. It costs 43 s before that. The two trips differ because they are not
-sailed the same and meet other weather. The city runs' time to moving (66 s) is not a player's: the tool begins them its own way.
-
-## What was tried to end it: trials only, the finished build not yet measured
+## What was tried on the way
 
 2026-12-27, a trial piece put into the build without the PC's list, an empty store, the walk to the dock, **one run each**. The recording was one
-walk's (116 forms, 135 states) by a development build. These are trials of the way, not the result: the game's own code for it is written and has not run.
+walk's (116 forms, 135 states) by a development build.
 
 | | one can move | stops over 100 ms |
 |---|---|---|
@@ -115,4 +134,6 @@ walk's (116 forms, 135 states) by a development build. These are trials of the w
   for them, and 3.2 to 5.0 s on 12 threads with the driver told to compile many at once. When Unity then asks for a text it is answered at once.
 - Each text's functions are made a second time with numbers set in them: another 4.7 s held in one run, the most for one 0.5 s. They can be given ahead too.
 - With a kept store all the texts Unity asked for took 49 ms.
-- **Not known yet:** the finished build's numbers, ten minutes at home, the trip by its fixed way, the frame rate and the start with a kept store, how many forms no list held.
+- **In the finished build** 24 states at a time behind the dark left home's to be made while one played (stops to 0.23 s); every chapter whole held the first step of the bodies 1.4 s; home's two whole and the weather's a few a frame is what stands.
+- **A list older than the build**, tried: a copy with `SAND_RUNS` given a name no shader has, the land's shader another id and the waterfall's rock another name, 42 lines in the three files. The game started, said its chapters ready and threw nothing.
+- **What could still go wrong:** on a slower Mac the dark may end with home's chapter in a worker's hand, and then the game stands for what is left of it (it was done 1 to 2 s before the dark ended here). Not tried on another Mac.
