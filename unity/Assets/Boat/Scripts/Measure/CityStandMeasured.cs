@@ -9,7 +9,7 @@ public static class CityStandMeasured
 {
     public const string Flag = "-city-stand";
     const string HourFlag = "-city-stand-hour", ShotsFlag = "-city-stand-shots";
-    const float StandFor = 20f, Settles = 5f, ReadyWithin = 120f, OffTheQuay = 300f, EyesAt = 1.7f, OverTheSea = 4f;
+    const float StandFor = 20f, Settles = 5f, ShotSettles = 15f, RaisedMost = 12f, ReadyWithin = 120f, OffTheQuay = 300f, EyesAt = 1.7f, OverTheSea = 4f;
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -55,14 +55,19 @@ public static class CityStandMeasured
         foreach (var place in CityStreetEyes.Of(c.Plan))
         {
             if (Sailor.Mine == null) yield break;
-            Vector3 Over(Vector2 at, float high) => c.World(new Vector3(at.x, c.GroundLocal(at) + high, at.y));
-            FlyTo(Over(place.eye, place.up), Over(place.at, place.down));
-            ToTheHour(Settles);
-            for (var settle = MeasurerWait.Game(Settles); settle.MoveNext();) yield return settle.Current;
+            FlyTo(Standing(c, place.eye) + Vector3.up * place.up, Standing(c, place.at) + Vector3.up * place.down);
+            ToTheHour(ShotSettles);
+            for (var settle = MeasurerWait.Game(ShotSettles); settle.MoveNext();) yield return settle.Current;
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder, place.name + ".png"));
             for (int k = 0; k < 5; k++) yield return null;
             Debug.Log(string.Format(Inv, "CITY STAND SHOT {0}: the eye at {1:0.0},{2:0.0}, {3:0.0} m up", place.name, place.eye.x, place.eye.y, place.up));
         }
+    }
+
+    static Vector3 Standing(CityScene c, Vector2 at)
+    {
+        var ground = c.World(new Vector3(at.x, c.GroundLocal(at), at.y));
+        return Physics.Raycast(ground + Vector3.up * RaisedMost, Vector3.down, out var hit, RaisedMost, ~0, QueryTriggerInteraction.Ignore) ? hit.point : ground;
     }
 
     static (string name, Vector3 eye, Vector3 at)[] Places(CityScene c, float sea)
