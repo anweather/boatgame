@@ -16,7 +16,12 @@ float _PeakDensity;
 
 float4 PeakLights(float3 d)
 {
-    return SAMPLE_TEXTURE2D_LOD(_PeakLights, sampler_LinearClamp, PeakWayTo(d), 0.0);
+    const float apart = 0.75 / PeakWayTexels;
+    float2 uv = PeakWayTo(d);
+    return 0.25 * (SAMPLE_TEXTURE2D_LOD(_PeakLights, sampler_LinearClamp, uv + float2(-apart, -apart), 0.0)
+        + SAMPLE_TEXTURE2D_LOD(_PeakLights, sampler_LinearClamp, uv + float2(apart, -apart), 0.0)
+        + SAMPLE_TEXTURE2D_LOD(_PeakLights, sampler_LinearClamp, uv + float2(-apart, apart), 0.0)
+        + SAMPLE_TEXTURE2D_LOD(_PeakLights, sampler_LinearClamp, uv + float2(apart, apart), 0.0));
 }
 #endif
 #include "PeakShape.hlsl"
