@@ -96,7 +96,7 @@ Shader "Boat/Land"
         #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
         #include "SandPatch.hlsl"
-        #include "../../World/Shaders/ValleyCells.hlsl"
+        #include "../../Faces/Shaders/ValleyCells.hlsl"
         #include "../../Light/Shaders/FireLight.hlsl"
         #include "../../Light/Shaders/CanopyLight.hlsl"
         #include "../../Light/Shaders/LowSun.hlsl"

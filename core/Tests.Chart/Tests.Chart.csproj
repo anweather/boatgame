@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="chart;world" />
+    <BoatModule Include="faces" />
     <BoatModule Include="frame" Why="landplan's WindCushion.cs uses TrueSize.cs" />
     <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />
     <BoatModule Include="light" Why="islandmaker's TownLamps.cs uses CanopyLamps.cs" />

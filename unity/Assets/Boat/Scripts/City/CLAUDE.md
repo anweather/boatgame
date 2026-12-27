@@ -1043,7 +1043,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   at the quay is the host's: `CityBoats.LayRaft` lays it on the host alone and ends with the boat's jump, so a joiner's
   copy snaps with it (B423, `CityBoatsTests`).
   **Since C80** a push names its city too (`CityScene.Centre`, `Shared.Send.Door(city, ...)`): a machine whose doors
-  there are not made (its city not laid, or laid but its doors not yet made) keeps the swing (`World/KeptDoors`, plain:
+  there are not made (its city not laid, or laid but its doors not yet made) keeps the swing (`Faces/KeptDoors`, plain:
   the last swing of a doorway by its city, `KeptDoorsTests`; `Shared.DoorsKept`, `Shared.DoorAsked`, `DoorShown`), the
   host tells the other machines as it would, and once that city's doors are made there it takes them
   (`CityIndoorsShown.TakeKept`, `CITY DOOR n open, as swung while ...`), so a joiner's push reaches a host who is

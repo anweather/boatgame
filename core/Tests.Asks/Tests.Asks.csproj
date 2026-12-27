@@ -5,9 +5,9 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="asks;world" />
+    <BoatModule Include="faces" />
     <BoatModule Include="frame" Why="landplan's WindCushion.cs uses TrueSize.cs" />
     <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />
-    <BoatModule Include="light" Why="kit's CityLooks.cs uses LeafLight.cs" />
     <BoatModule Include="climate" Why="goals's Goods.cs uses IceStack.cs" />
     <BoatModule Include="landplan" />
     <BoatModule Include="goals" />

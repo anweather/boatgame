@@ -21,10 +21,10 @@ export function readBases(text) {
       continue;
     }
     const base = bases.get(words[0]);
-    if (!base || !words[1]?.endsWith('.cs')) throw new Error(`${BasesFile}: a row is "<module> <File.cs> [handed:<field>,... or waits:<module>] <reason>": ${l}`);
-    const handed = words[2]?.startsWith('handed:') ? words[2].slice(7).split(',') : [], waits = words[2]?.startsWith('waits:');
+    if (!base || !words[1]?.endsWith('.cs')) throw new Error(`${BasesFile}: a row is "<module> <File.cs> [handed:<field>,...] <reason>": ${l}`);
+    const handed = words[2]?.startsWith('handed:') ? words[2].slice(7).split(',') : [];
     if (base.files.has(words[1])) throw new Error(`${BasesFile}: ${words[1]} is listed twice`);
-    base.files.set(words[1], { handed, waits, why: words.slice(handed.length || waits ? 3 : 2).join(' ') });
+    base.files.set(words[1], { handed, why: words.slice(handed.length ? 3 : 2).join(' ') });
   }
   return bases;
 }
@@ -74,7 +74,6 @@ export function baseFindings(files, map, text) {
     for (const [p, t] of files) if (/\.(shader|hlsl|compute)$/.test(p) && p.startsWith(boat) && !p.startsWith(base.folder)) for (const m of t.matchAll(/#include\w*\s+"([^"]+)"/g)) { const cs = `${base.folder}${m[1].split('/').pop().replace(/\.hlsl$/, '')}`; for (const f of [`${cs}.cs`, `${cs}Shown.cs`]) if (inBase.has(f)) includes.push([f, p]); }
     const users = usersOf(base, inBase, refs, includes, map);
     for (const p of inBase.keys()) {
-      if (base.files.get(short(p))?.waits) continue;
       const by = [...users(p)].sort();
       if (by.length < base.fewest) errors.push(`${p}: base: ${by.length ? `only ${by.join(' and ')} use${by.length > 1 ? '' : 's'} it` : 'no module uses it'}: ${goes}`);
     }

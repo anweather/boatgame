@@ -16,7 +16,7 @@
 - **What a body stands on and what is over its head** (`Play/GroundUnder`, `SolidsFelt`; 24 December, a jump under the sail house put the user on its roof): the look down
   begins 3 m over the feet, and whatever is as high as the lowest underside over them is overhead and no ground: one walks under it where `Head` (1.6 m) fits, and a jump ends at it.
   A kerb or a stone up to `stepUp` (0.36 m) is stepped onto (`OwnWalk.LowThing`). A roof or a sail that is one sheet needs a face on both sides to be felt from below
-  (`HomeVillageSolids.Stopping`). The home village's walls, floors, decks and steps are plain boxes (`City/Game/HomeVillageSolids`), its ladder a `ClimbLine` (`World/LaddersLaid`), and
+  (`HomeVillageSolids.Stopping`). The home village's walls, floors, decks and steps are plain boxes (`City/Game/HomeVillageSolids`), its ladder a `ClimbLine` (`Faces/LaddersLaid`), and
   `core/Islands/HomeFeet` walks them all with the game's own feet and no game (`HomeFeetTests`): run it after moving anything one walks on at home.
 - **A floor over a head (`HighFloors`):** the player's look for its ground begins 3 m over its feet, so an upper floor's collider is listed
   here and counts only from its stair. A new room upstairs lists its floor (`SmallPlaceShown` does); a stair is a slope, for a body climbs no step.
@@ -50,7 +50,7 @@ where they meet the ground or a deck (the scene's depth, over 0.35 m), with a fa
 from afar and through fog, a torch's in fog, every meteor speck). Smoke (`Shaders/Smoke.shader`) is a billowing puff with its own slowly turning billows (from its
 middle, found the same way), darker underneath and soft on the ground; the valley's and the ship's start thick and dark
 at the root and grow paler and thinner as they rise, and the valley's drift with `WindOverLand`. The valley's burnt ground
-(`World/Shaders/ValleyCells.hlsl`, read by `Land.shader` and the grass) is read at a place warped at 7, 2.2 and 0.7 m and
+(`Faces/Shaders/ValleyCells.hlsl`, read by `Land.shader` and the grass) is read at a place warped at 7, 2.2 and 0.7 m and
 softened over four taps, so no cell's square or the fire's diamond shows: char with drifts of grey ash, singed tufts left
 near the edge and a singed band beyond it; the grass's edge is torn by the same noise.
 

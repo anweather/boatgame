@@ -11,6 +11,7 @@ citykind 0.0
 citykindfaces 86.3
 climate 63.3
 crossing 80.8
+faces 100.0
 far 74.1
 fire 100.0
 frame 58.8
@@ -46,4 +47,4 @@ strike 14.2
 talk 42.0
 trade 47.5
 valleychem 6.1
-world 83.0
+world 73.9

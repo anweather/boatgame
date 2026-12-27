@@ -12,6 +12,7 @@ citykind 100.0
 citykindfaces 100.0
 climate 100.0
 crossing 39.4
+faces 63.4
 far 52.0
 fire 47.1
 frame 62.2
@@ -44,4 +45,4 @@ sound 69.8
 strike 100.0
 talk 100.0
 valleychem 56.8
-world 70.8
+world 75.4

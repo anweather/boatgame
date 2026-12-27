@@ -6,11 +6,11 @@
   <ItemGroup>
     <BoatModule Include="boatplan" Why="land's LooseGrips.cs uses Grips.cs" />
     <BoatModule Include="games;world" />
+    <BoatModule Include="faces" Why="boatplan's HullWater.cs uses WaterFaces.cs" />
     <BoatModule Include="save" Why="patches's PatchPack.cs uses PaceRecord.cs" />
     <BoatModule Include="chances" Why="save's SaveGame.cs uses ChanceMoment.cs" />
     <BoatModule Include="frame" Why="land's ForestStandShapes.cs uses TrueSize.cs" />
     <BoatModule Include="leaves" Why="land's FloraStandShapes.cs uses CutLeaves.cs" />
-    <BoatModule Include="light" Why="kit's CityLooks.cs uses LeafLight.cs" />
     <BoatModule Include="fire" Why="land's EmberPot.cs uses FirstFire.cs" />
     <BoatModule Include="climate" Why="land's HomePlaceRecipes.cs uses Warmth.cs" />
     <BoatModule Include="landplan" Why="land's CanoeBuild.cs uses IslandPlan.cs" />

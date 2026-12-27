@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="sound;world;landplan" />
+    <BoatModule Include="faces" />
     <BoatModule Include="crossing" Why="the test file HereRecipesTests.cs uses AfloatHeard.cs" />
     <BoatModule Include="life" />
     <BoatModule Include="land" />

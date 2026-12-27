@@ -6,6 +6,7 @@
   <ItemGroup>
     <BoatModule Include="look" Why="the test file ForestFarTests.cs uses BirdKind.cs" />
     <BoatModule Include="far;world;air" />
+    <BoatModule Include="faces" />
     <BoatModule Include="frame" />
     <BoatModule Include="chances" Why="life's FishFight.cs uses ChanceMoment.cs" />
     <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />

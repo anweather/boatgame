@@ -6,7 +6,7 @@
   the hurry and passing time, the rest, the robot's body, the chart in the hand. Not the menu (`../Menu/`, `Boat.Menu`),
   the measurers (`../Measure/`: `Probe`, `TourRunner`, `ViewTaker`, `FrameMeter`, `BenchViews` ...) or the network.
 - **Faces:** another machine's player is an `IMate` (`IMate.cs`: on a boat, its save id, pulled aboard, put back),
-  which the network's sailor wears and keeps in `Crews.Shared`; the session is `Peers.Net` (`World/Peers.cs`: together,
+  which the network's sailor wears and keeps in `Crews.Shared`; the session is `Peers.Net` (`Faces/Peers.cs`: together,
   hosting, how many); the menu being open is `MenuRows.Open`. `PlanFacesFilled.cs` (R40, its own module `planfaces` in this
   assembly) hands the islands' plan to the far view's, the sky's and the sea's faces (`IslandsSeen`, `SkyFaces.Plan`). It names nothing of the game's assembly (0 upward
   crossings). **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Ice`, `Look`, `Land`, `Life`,
@@ -199,8 +199,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the lying pose taken and left, not yet a tumble of their own. Two players: `make/net.mjs <folder> 110 local knock`
   (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 8 s, the hands empty while down, a film); ashore:
   `make/net.mjs <folder> 110 local knockashore` (#1356).
-- **Ducking** (`OwnDuck`, pure; `HomeHeadRoomTests`): the eyes (1.6 m up, the head's top 1.72) go down by themselves under what `World/Overhead` says hangs low where one goes (at home the eaves, awnings and lamps, `City/Game/HomeHeadRoom`), no faster than the way there needs, and up again slowly a moment behind it, so a row of low things is one stoop.
-- **Asleep in a bed** (`SleepingEyes`, pure; `SleepingEyesTests`): the lids close in about 3 s, the sound goes soft and dull (`HelmHud.Hush`) and the light through the lids follows the hour (`WashUp.Draw`); getting up opens them, or the passing time stopping. A bed one of a place's people is in is not taken (`World/Sleepers`).
+- **Ducking** (`OwnDuck`, pure; `HomeHeadRoomTests`): the eyes (1.6 m up, the head's top 1.72) go down by themselves under what `Faces/Overhead` says hangs low where one goes (at home the eaves, awnings and lamps, `City/Game/HomeHeadRoom`), no faster than the way there needs, and up again slowly a moment behind it, so a row of low things is one stoop.
+- **Asleep in a bed** (`SleepingEyes`, pure; `SleepingEyesTests`): the lids close in about 3 s, the sound goes soft and dull (`HelmHud.Hush`) and the light through the lids follows the hour (`WashUp.Draw`); getting up opens them, or the passing time stopping. A bed one of a place's people is in is not taken (`Faces/Sleepers`).
 - **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; in play by
   `Hurrying` on the host, when no passage is hurried: it counts the players resting, those lying on a bed
   (`Sailor.InBed`, by where each lies against the village's beds, so nothing new is sent) and those aboard a boat not
@@ -355,7 +355,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   bits beside `Rest.Code` in `NetSailor`'s `rest`: asks, was asked, roused). In play: `SittingTogether` (one's own machine: asks, draws the
   line, takes C as the answer), `CrewSeated` (the host: counts everybody, looks after each boat under way by a `HurryBoat`, a storm
   where each one sits), `Hurrying` sets the pace it gives. `HurryBoat` is what `Hurrying` looked at round its one boat, moved out.
-  `World/SeatsLaid` holds the seats of the villages standing now. `core/Tests.Player/SitTogetherTests`,
+  `Faces/SeatsLaid` holds the seats of the villages standing now. `core/Tests.Player/SitTogetherTests`,
   `docs/research/experiments/1667-sit-together/README.md`.
 
 - **Down at the sand** (B216, `SailorSand`, a part of `Sailor`): crouched or sitting looking down at sand, the

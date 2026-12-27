@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="goals;world" />
+    <BoatModule Include="faces" />
     <BoatModule Include="save" Why="sky's PaceSettings.cs uses PaceRecord.cs" />
     <BoatModule Include="chances" Why="save's SaveGame.cs uses ChanceMoment.cs" />
     <BoatModule Include="frame" Why="landplan's WindCushion.cs uses TrueSize.cs" />

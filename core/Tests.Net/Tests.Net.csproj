@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="net;world" />
+    <BoatModule Include="faces" />
     <BoatModule Include="landplan" />
     <BoatModule Include="paths" Why="landplan's FineGround.cs uses PathStones.cs" />
     <BoatModule Include="frame" Why="landplan's WindCushion.cs uses TrueSize.cs" />

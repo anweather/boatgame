@@ -92,6 +92,7 @@ Scripts/World/SaveFolder.cs       shared
 Scripts/Save/                    shared
 Scripts/Sound/                   shared
 Scripts/World/                   shared
+Scripts/Faces/                   shared
 Scripts/Frame/                   shared
 Scripts/Chances/                 shared
 Scripts/Leaves/                  shared
@@ -235,8 +236,8 @@ Scripts/World/GameClock.cs       shared
 Scripts/World/Cost.cs            shared
 Scripts/World/Every.cs           shared
 Scripts/World/GameDay.cs           shared
-Scripts/World/WaterFaces.cs      shared
-Scripts/World/LaneFaces.cs       shared
+Scripts/Faces/WaterFaces.cs      shared
+Scripts/Faces/LaneFaces.cs       shared
 Scripts/Sky/LandAndSeaBreeze.cs  shared
 Scripts/Sky/AfternoonStorms.cs   shared
 Scripts/Sea/OpenSea.cs           shared
@@ -294,7 +295,7 @@ Scripts/World/World.cs           shared
 Scripts/Light/IndoorLight.cs     middle
 Scripts/Light/LowSunLight.cs     middle
 Scripts/Light/EveningLight.cs    middle
-Scripts/World/KeptDoors.cs       middle
+Scripts/Faces/KeptDoors.cs       middle
 Scripts/Sky/WindBelts.cs         shared
 
 Scripts/Air/Shaders/Air.hlsl                 far
@@ -306,7 +307,7 @@ Scripts/Materials/Shaders/KitPatches.hlsl     middle
 Scripts/Materials/Shaders/KitBent.hlsl        near middle far
 Scripts/Light/Shaders/KitIndoors.hlsl          middle
 Scripts/Light/Shaders/LowSun.hlsl              middle
-Scripts/World/Shaders/ValleyCells.hlsl         middle
+Scripts/Faces/Shaders/ValleyCells.hlsl         middle
 Scripts/City/Game/Shaders/CityWindows.shader middle
 Scripts/Land/Shaders/PatchCells.compute       middle
 Scripts/Sky/Shaders/Bolt.shader              sky

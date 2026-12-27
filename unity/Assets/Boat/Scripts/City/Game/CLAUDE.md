@@ -56,7 +56,7 @@ whoever stands by, `StormTakes` what the sea takes off the low sand and where it
   bone:13`, `node tools/measure/city/city.mjs`.
 - **Doc:** `../CLAUDE.md`.
 
-## Whoever is there looks, the host writes (`PlaceWords`, `World/PlacesSeen`)
+## Whoever is there looks, the host writes (`PlaceWords`, `Faces/PlacesSeen`)
 
 The host decides every big moment, wherever it stands: it knows where all players are, whose hand is up, where every boat and loose thing lies and the hour anywhere. What it lacks
 kilometres off is only what the place is like, so the machine a city or shore stands on tells that (`Shared.TellPlace`: under a key with the seed, at once when new, once a second at most,
@@ -119,7 +119,7 @@ again every 10 s) and the host keeps it (`Shared.Places`).
   gives `TalkSent`s: who, to whom, what kind, what about, read or not, when. Only those are sent (`Shared.Send.Talk`, `Net/TalkPacked`).
 - **What each machine shows** from them: `TalkShown` (who stands and turns, `People/LivePause`; what body and face do; the mouth by the murmur's
   beats; the words for this player alone), `WordsLaid`, `WordsRoom` and `WordsShown` (below), `TalkHum` (the line as notes and
-  the person's mouth, to `World/Hums`, heard by `Sound/HumsHeard`).
+  the person's mouth, to `Faces/Hums`, heard by `Sound/HumsHeard`).
 - **One talk for both villages (#1724):** `VillageTalking` is the plain half (the round, what is shown, the open talks; tests run it), `VillageTalk` the Unity half, one of each for a `LiveVillage` that has
   a `Folk`. What is told says which village (`LiveVillage.Number`, four bits of `TalkPacked`), and `VillageHands` is one a village. The book is one for the crew; what a village has *seen* of them
   (gone two days, no mast, a storm) is written under its own name (`CrewWatched.At`). A third village: a `Folk`, a number and a voice, and no new class.
@@ -154,7 +154,7 @@ it is, shows it and says what is not proved.
 - **The plan:** `CarryPlan` (who sits where by day, by night and below, in her frame; what each saves; what it weighs), `DeckWays`
   (the ways between, by the player's own walking, round `Lumber`), `AshoreWay` (the beach, the pier, where a ship can land them).
   Move something that lies on her decks in `Boats/ShipMade*.cs` and `CarryPlanTests` says who now sits in it.
-- **What is told:** `PeopleCarried`, one text, saved (`SaveGame.carried`, `World/AboardKept`) and sent (`Shared.Send.AboardText`). One machine decides
+- **What is told:** `PeopleCarried`, one text, saved (`SaveGame.carried`, `Faces/AboardKept`) and sent (`Shared.Send.AboardText`). One machine decides
   (`AboardInPlay`: raised hands, the gangway, `DeckFelt` for the sea, the land about her); every machine makes the same people of it
   (`AboardAlive`, `CrossingSong`, `CrossingFaces`, the rope `ShoreLine`), and `AboardShown` draws them with `VillagePeople`'s own bodies.
 - **A gate** is the moment somebody is at the gangway's foot (or over her side), given when their household is asked, two never the same: change a pace and the
@@ -204,7 +204,7 @@ it is, shows it and says what is not proved.
   the unrolling, the wind), `SpecialMoments` (the one place that says which moments are on a cloth: once in ten minutes, never two at once).
 - **Drawn over the finished picture:** `WordsShown` lays meshes in the eye's space into `Sky/OverPicture`, a pass after the post-processing that is put in only
   while something is said; it first makes two small pictures of the brightest that is behind, from which `Shaders/WordsInAir.shader` takes the glow.
-- **Faces:** whoever draws people that talk says where their faces are (`World/FacesNear`); `VillagePeople` does. Friends' come from `Crews.Shared`.
+- **Faces:** whoever draws people that talk says where their faces are (`Faces/FacesNear`); `VillagePeople` does. Friends' come from `Crews.Shared`.
 - **Letters:** `Assets/Resources/Lettering/<a voice's id>.ttf`, made by `tools/words/letters.py`; `CREDITS.md` and each licence beside them.
 - **The player's settings:** `Settings.WordsSize`, `WordsGlow`, `WordsUnder` (drawn by the menu's `WordsUnderShown`).
 - **An arm's length:** `People/SolidFolk` bends the player's step (75 cm from a face with room, 46 from middle to middle with none, through at the last);

@@ -6,11 +6,11 @@
   <ItemGroup>
     <BoatModule Include="boatplan" />
     <BoatModule Include="player;world;landplan;far;sky;sea;look;land;boats;air" />
+    <BoatModule Include="faces" />
     <BoatModule Include="save" />
     <BoatModule Include="frame" />
     <BoatModule Include="chances" />
     <BoatModule Include="leaves" Why="kit's IslandSprayCanvas.cs uses CutLeaves.cs" />
-    <BoatModule Include="light" Why="kit's CityLooks.cs uses LeafLight.cs" />
     <BoatModule Include="fire" Why="land's EmberPot.cs uses FirstFire.cs" />
     <BoatModule Include="climate" />
     <BoatModule Include="patches" />

@@ -3164,7 +3164,7 @@ and the sailing word follows once in brackets.
   water's edge (B94). For looks only.
 
 **Water contract** (the hull's water)
-: What a hull asks of the water it floats in, and all it asks (R29, `Scripts/World/WaterFaces.cs`): the surface's
+: What a hull asks of the water it floats in, and all it asks (R29, `Scripts/Faces/WaterFaces.cs`): the surface's
   height and the water's velocity under each of its corners, and where the water knows its **breaking crests**, how
   hard it breaks at a place, how fast its crests run, how high they reach over a gunwale, how fast they pour in, how
   hard they surge and how square a side must face them. The sea answers it; a test can hand a hull a made water.

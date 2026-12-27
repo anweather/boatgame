@@ -23,7 +23,7 @@ does, by the way the boat goes.
 
 - **Is:** `Boat.Menu` (R22): the menu, the Debug page, the debug panel, the marks and the settings applied. Not the
   network (`../Net/`), the measurers (`../Measure/`) or the player (`../Play/`).
-- **Faces:** it reaches the network only through the session's face, `Peers` (`World/Peers.cs`: `Peers.Net`, whether
+- **Faces:** it reaches the network only through the session's face, `Peers` (`Faces/Peers.cs`: `Peers.Net`, whether
   this machine plays together, hosts and with how many; `Peers.Session`, the status, the voice's line and host, join and
   leave, null with no session in the scene), filled by `Net/NetPeers` and `NetSession`; another machine's player through
   `IMate` (`Play/IMate.cs`, kept in `Crews.Shared`), a boat's network side through `BoatSharing.Shared` (`ISharedBoat`). It sets

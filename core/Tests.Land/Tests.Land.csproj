@@ -6,6 +6,7 @@
   <ItemGroup>
     <BoatModule Include="boatplan" />
     <BoatModule Include="land;world;landplan;far;sky;look;air" />
+    <BoatModule Include="faces" />
     <BoatModule Include="save" />
     <BoatModule Include="chances" Why="save's SaveGame.cs uses ChanceMoment.cs" />
     <BoatModule Include="frame" />

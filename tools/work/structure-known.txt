@@ -78,7 +78,7 @@ shader-line unity/Assets/Boat/Scripts/World/Shaders/EffectClock.hlsl 1
 shader-line unity/Assets/Boat/Scripts/Light/Shaders/FireLight.hlsl 2
 shader-line unity/Assets/Boat/Scripts/Light/Shaders/GroundShade.hlsl 1
 shader-line unity/Assets/Boat/Scripts/Light/Shaders/KitIndoors.hlsl 1
-shader-line unity/Assets/Boat/Scripts/World/Shaders/ValleyCells.hlsl 3
+shader-line unity/Assets/Boat/Scripts/Faces/Shaders/ValleyCells.hlsl 3
 switch-test unity/Assets/Boat/Scripts/Life/FishFlick.cs 1
 switch-test unity/Assets/Boat/Scripts/Measure/BenchMemory.cs 1
 switch-test unity/Assets/Boat/Scripts/Measure/FrameWatch.cs 1

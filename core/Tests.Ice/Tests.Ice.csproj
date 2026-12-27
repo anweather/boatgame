@@ -5,6 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="ice;world;air;far" />
+    <BoatModule Include="faces" />
     <BoatModule Include="save" Why="sky's PaceSettings.cs uses PaceRecord.cs" />
     <BoatModule Include="chances" Why="save's SaveGame.cs uses ChanceMoment.cs" />
     <BoatModule Include="frame" Why="the test file IceHandedOverTests.cs uses HandedOver.cs" />
