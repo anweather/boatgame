@@ -36,7 +36,7 @@ patches 100.0
 paths 100.0
 people 95.3
 planfaces 100.0
-player 38.0
+player 37.4
 save 96.5
 sea 51.6
 ship 100.0

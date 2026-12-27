@@ -1660,6 +1660,7 @@ World/AllLooks.cs
 World/AllNew.cs
 World/BoatPace.cs
 World/CommandLine.cs
+World/CommandSwitch.cs
 World/EdgeSmoothing.cs
 World/EffectClock.cs
 World/EveningDoorPlace.cs

@@ -303,7 +303,7 @@ public static class CommandLine
         new("-picture-grows", "menu", "on in the player's own folder alone: a machine that has never chosen its picture begins at two thirds of each side and lets it grow; with the switch a tool's run does so too"),
         new("-pso-started-again", "player", "off"),
         new("-quit-by-menu", "measure", "unset: no quit"),
-        new("-record-forms", "measure", "unset: no recording of the shaders' forms (the folder after it)"),
+        new("-record-forms", "measure", "unset: no recording of the shaders' forms (the folder after it, then the chapters of FormChapters, all when none are named)"),
         new("-running-sand", "land", "on (D66); -not running-sand: the sand of a beach lies still in any wind"),
         new("-sail-in", "city", "off"),
         new("-sail-in-film", "measure", "off"),
@@ -377,24 +377,12 @@ public static class CommandLine
         new("-views", "measure", "off"),
         new("-views-saved", "measure", "off"),
         new("-village-animals", "city", "on (D66); -not village-animals: nobody in the home village keeps an animal, and the farms' beasts stand still (it needs -people and -home-village-made, the farms -island-homes; #99)"),
-        new("-warm-ahead", "player", "off: a shader's form is made ready when it is first drawn, and the game stops for it"),
+        new("-take-texts", "player", "unset: the shaders' texts given to the Mac's driver are not written down (the file after it, or the word unlisted: only those the build's own pack lacks are counted)"),
+        new("-warm-ahead", "player", "on (D66), where the build has this machine's recording; -not warm-ahead: a shader's form is made ready when it is first drawn, and the game stops for it"),
         new("-weather-pace", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-weather-start", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-wind-shadow", "sky", "on (D66); -not wind-shadow: the wind behind a high island as on the open sea"),
         new("-whales", "life", "on (D66); -not whales: no whale is met on a crossing"),
         new("-<weather setting>", "sky", "unset: pace.json, else the setting's own (WeatherSetting), one a setting each kind of weather declares", "W01"),
     };
-}
-
-public readonly struct CommandSwitch
-{
-    public readonly string name, owner, byDefault, issue;
-
-    public CommandSwitch(string name, string owner, string byDefault, string issue = "")
-    {
-        this.name = name;
-        this.owner = owner;
-        this.byDefault = byDefault;
-        this.issue = issue;
-    }
 }

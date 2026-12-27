@@ -20,6 +20,7 @@
     <GameModuleFile Include="$(Game)World/AllNew.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/BoatPace.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/CommandLine.cs"                                 Module="world" />
+    <GameModuleFile Include="$(Game)World/CommandSwitch.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/Cost.cs"                                        Module="world" />
     <GameModuleFile Include="$(Game)World/EdgeSmoothing.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/EffectClock.cs"                                 Module="world" />
@@ -2221,6 +2222,7 @@
     <GameModuleFile Include="$(Game)Play/ChafedSheetsShown.cs"                            Module="player" />
     <GameModuleFile Include="$(Game)Play/ChartSheetPlan.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/CrewChartFeed.cs"                                Module="player" />
+    <GameModuleFile Include="$(Game)Play/DriverTexts.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/FingerSums.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/Flight.cs"                                       Module="player" />
     <GameModuleFile Include="$(Game)Play/Footing.cs"                                      Module="player" />

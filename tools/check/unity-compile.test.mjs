@@ -145,6 +145,10 @@ const shader = `Shader "A"
     }
 }`;
 
+test('what a stencil does as it passes is no new pass, and the pass keeps its name', () => {
+  assert.deepEqual(programsOf(shader.replace('Name "Lit"', 'Name "Lit"\n Stencil { Comp Always\n Pass Replace\n }')).map((p) => p.pass), ['Lit']);
+});
+
 test('a shader is read by its passes, with the lines they stand on', () => {
   const [program, ...rest] = programsOf(shader);
   assert.equal(rest.length, 0);

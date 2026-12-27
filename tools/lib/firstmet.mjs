@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 export const keptFolder = 'unity/Assets/StreamingAssets/FirstMet';
 export const kinds = { Windows: 'WindowsPlayer-Direct3D11', Mac: 'OSXPlayer-Metal' };
 
+const passOf = (said) => said.toUpperCase().replace(/^<UNNAMED PASS (\d+)>$/, (_, n) => `PASS ${Number(n) + 1}`);
 const keyOf = (shader, pass, keywords) => `${shader} | ${pass.toUpperCase()} | ${[...new Set(keywords)].sort().join(' ') || '-'}`;
 
 export function readForms(text) {
@@ -13,7 +14,7 @@ export function readForms(text) {
     const [shader, pass, keywords, how] = line.split(' | ');
     if (how === undefined) throw new Error(`not a form: ${line}`);
     const on = keywords === '-' ? [] : keywords.split(' ');
-    forms.push({ shader, pass: pass.toUpperCase(), on, kept: how.trim() === 'kept', key: keyOf(shader, pass, on) });
+    forms.push({ shader, pass: passOf(pass), on, kept: how.trim() === 'kept', key: keyOf(shader, passOf(pass), on) });
   }
   return forms;
 }
@@ -36,7 +37,7 @@ export function askedBy(start, { text, byGuid, shaderNames }) {
 
 export const neverDrawn = new Set(['META', 'GBUFFER', 'UNIVERSAL2D', 'SCENESELECTIONPASS', 'PICKING']);
 
-export function compared(shader, variants, forms) {
+export function compared(shader, variants, forms, words = new Set(variants.flatMap((v) => v.declared))) {
   const mine = forms.filter((f) => f.shader === shader), passes = new Map();
   for (const v of variants) {
     const pass = v.pass.toUpperCase();
@@ -47,7 +48,8 @@ export function compared(shader, variants, forms) {
     p.whole &&= v.whole;
     p.asked.set(keyOf(shader, pass, v.on), v.on);
   }
-  const lacking = [], stale = mine.filter((f) => !passes.has(f.pass) || f.on.some((w) => !passes.get(f.pass).declared.has(w)));
+  const sure = (f) => passes.size > 0 && !/^PASS \d+$/.test(f.pass);
+  const lacking = [], stale = mine.filter((f) => (sure(f) && !passes.has(f.pass)) || f.on.some((w) => !words.has(w)));
   for (const [pass, p] of passes) {
     const here = mine.filter((f) => f.pass === pass), kept = here.filter((f) => f.kept), known = new Set(kept.map((f) => f.key)), on = new Set(kept.flatMap((f) => f.on));
     const heard = here.filter((f) => !f.kept).length;
@@ -73,6 +75,25 @@ export function told(c, whole = false) {
 export function stopsIn(log) {
   const stops = [...log.matchAll(/^STOP (\d+) ms, (\d+) s after the start, (.*)$/gm)].map((m) => ({ ms: Number(m[1]), at: Number(m[2]), did: m[3] }));
   return { stops, count: stops.length, all: stops.reduce((n, s) => n + s.ms, 0), longest: Math.max(0, ...stops.map((s) => s.ms)) };
+}
+
+export function saidWhen(said) {
+  return [...said.matchAll(/^([\d.]+) s, [^:]*?: (.*)$/gm)].map((m) => ({ at: Number(m[1]), words: m[2] }));
+}
+
+export function visitIn(log, { marks = /^(?:PASSAGE|CITY VISIT SAIL IN|CITY SAIL IN) (.*)$/, said = [] } = {}) {
+  const stops = [];
+  let moves = null, mark = '';
+  for (const line of log.split(/\r?\n/)) {
+    if (moves === null && startIn(line) !== null) moves = startIn(line);
+    const at = marks.exec(line);
+    if (at) mark = at[1];
+    const m = /^STOP (\d+) ms, (\d+) s after the start, at \(([^)]*)\).*?\{([^}]*)\}; (.*)$/.exec(line);
+    if (!m) continue;
+    const when = Number(m[2]), told = said.filter((s) => s.at <= when).at(-1)?.words;
+    stops.push({ ms: Number(m[1]), at: when, where: m[3], render: Number(/render:([\d.]+)/.exec(m[4])?.[1] ?? 0), did: m[4], fresh: m[5], during: said.length ? told ?? 'before it began' : mark || 'before it began', one: moves !== null });
+  }
+  return { moves, stops };
 }
 
 export const startIn = (log) => { const m = /START one can move ([\d.]+) s after the click/.exec(log); return m ? Number(m[1]) : null; };

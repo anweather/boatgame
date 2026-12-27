@@ -63,6 +63,7 @@
     <Compile Include="$(Game)World/PicturePace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/SmallLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/CommandLine.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/CommandSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/AllLooks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/AirLooks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/AllNew.cs" Link="Game/%(Filename)%(Extension)" />
@@ -509,6 +510,7 @@
     <Compile Include="$(Game)Play/LongestFrame.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ShaderForm.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/WarmPace.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/DriverTexts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/StopLines.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ArmsAndLegs.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/BodyPose.cs" Link="Game/%(Filename)%(Extension)" />

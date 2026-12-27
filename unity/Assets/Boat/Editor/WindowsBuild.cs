@@ -56,6 +56,7 @@ public static class WindowsBuild
         };
         VariantsMet.Kept = VariantsMet.LeftOut = 0;
         VariantsTold.Begin();
+        using var list = new ShadersMetLeftOut(target);
         var report = BuildPipeline.BuildPlayer(options);
         var s = report.summary;
         string told = $"Builds/shader-forms-{machine.ToLowerInvariant()}.txt";

@@ -10,6 +10,7 @@ world AllLooks.cs the looks' list beside the command line: the strength each is 
 world AllNew.cs the new parts' list beside the command line
 world BoatPace.cs a number seven modules reckon with: each kind of boat's fair-weather pace
 world CommandLine.cs every switch, and the one reader of the command line
+world CommandSwitch.cs one switch as the command line lists it, beside it
 world Cost.cs the cost lines every Update opens with
 world EdgeSmoothing.cs a setting's values
 world EffectClock.cs the clock the effects' shaders step by, wrapped

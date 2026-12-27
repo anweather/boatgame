@@ -29,7 +29,7 @@ export function blanked(text) {
 export function programsOf(text) {
   const plain = blanked(text), programs = [], shared = [[]], lineAt = (at) => text.slice(0, at).split('\n').length;
   let name = null;
-  const tokens = /\b(HLSLPROGRAM|CGPROGRAM|HLSLINCLUDE|CGINCLUDE)\b([\s\S]*?)\b(ENDHLSL|ENDCG)\b|"[^"\n]*"|[{}]|\bName\s+"([^"]*)"|\bPass\b/g;
+  const tokens = /\b(HLSLPROGRAM|CGPROGRAM|HLSLINCLUDE|CGINCLUDE)\b([\s\S]*?)\b(ENDHLSL|ENDCG)\b|"[^"\n]*"|[{}]|\bName\s+"([^"]*)"|\bPass\b(?=\s*\{)/g;
   for (const m of plain.matchAll(tokens)) {
     if (m[0] === '{') shared.push([]);
     else if (m[0] === '}') { if (shared.length === 1) throw new Error(`:${lineAt(m.index)}: a } with no {`); shared.pop(); }

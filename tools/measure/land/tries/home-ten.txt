@@ -1,0 +1,119 @@
+say on the starting island
+head 0 3
+wait 8
+head 90 5
+wait 8
+head 180 3
+wait 8
+head 270 5
+wait 8
+keys 0 1 6
+head 45 20
+wait 6
+say in the water off it
+at w:420,-1,560
+wait 5
+head 300 0
+wait 5
+say at the village's fire
+at s:4,4
+wait 3
+stare s:0,0,0.6
+wait 6
+head 0 -10
+wait 5
+say round the houses
+go s:-4,8
+go s:-12,4
+wait 3
+at h3:0,5
+go h3:0,3.2
+go h3:0,1.2
+wait 3
+at h3:0,5
+at h8:0,5
+go h8:0,1.2
+wait 3
+at h8:0,5
+stare s:24.5,36,1
+wait 3
+say on the way to the dock, a wind gets up
+under wind
+at s:0.3,8
+go s:0.3,13
+go s:0,22
+wait 5
+at w:155.8,1.6,290.3
+head 358 10
+wait 8
+head 60 40
+wait 5
+head 240 0
+wait 5
+say the wind drops
+under still
+wait 10
+head 120 0
+wait 8
+say rain on the dock
+under rain
+at s:0,22
+go d:0,-14
+go d:0,-6
+go d:0,-1.2
+head 81 5
+wait 12
+head 261 5
+wait 12
+at s:4,4
+wait 8
+say a storm stands off
+under seen
+at d:0,-1.2
+head 335 -5
+wait 15
+head 171 5
+wait 8
+say the weather its own again
+under own
+at s:-3,38
+head 81 0
+hands open shut
+takes Torch 1
+wait 8
+hands open open
+at s:0,-14
+head 81 0
+wait 8
+head 261 0
+wait 8
+say the evening at the fire
+at s:4,4
+stare s:0,0,0.6
+hour 17.4
+wait 25
+head 265 -5
+wait 25
+at d:0,-1.2
+head 265 -3
+wait 30
+head 81 -10
+wait 15
+say the first of the night
+at s:4,4
+head 0 -15
+wait 20
+at h3:0,1.2
+wait 10
+at s:0,22
+head 81 -30
+wait 25
+head 261 0
+wait 20
+at w:155.8,1.6,290.3
+head 0 -10
+wait 25
+at d:0,-1.2
+head 171 -5
+wait 25
+say done
