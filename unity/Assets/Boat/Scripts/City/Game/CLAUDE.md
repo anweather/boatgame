@@ -11,7 +11,7 @@ behind `-home-village-made`: `HomeVillageMadeShown` draws it from its recipes ov
 #1571: the near isle and its village in play behind `-near-isle`: `NearIsleInWorld`, `NearIsleMade`, `NearVillageShown`, `NearPeople`,
 `NearVillageAlive`, `NearCast`, `NearDays`: `unity/docs/islands-and-land.md`, "The near isle in play"; `NearIsleGround` is the kit bench's; and making way for the players behind `-people-make-way`, never compiled either:
 `TownWayGround`, `CapTownAlive`, `CapFolkWay`, `WayPlayersNear`, `CapTownMakeWay`: `docs/design/studies/149-make-way/README.md`;
-the ordinary islands' homes in play behind `-island-homes`: `HomesInWorld`, `SmallPlaceShown` (any small place drawn and stood on), `SmallPlaceSmokes`,
+the ordinary islands' homes in play behind `-island-homes`: `HomesInWorld`, `SmallPlaceShown` (any small place drawn and stood on), `TownPieces` (which of a place's pieces are drawn to an eye, and made; the near village's too), `SmallPlaceSmokes`,
 `HomesPeople` living `HomesAlive` with `HomesCast`, `HomesTalk` what they say: `unity/docs/islands-and-land.md`, "The ordinary islands' homes in play"). Not its look (`../Look/`),
 its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Measure/`: `CityWalk`, `CityVisit`, `CityChecks`, `PassageHelm`, in `Boat.Measure`).
 

@@ -56,17 +56,7 @@ public sealed class TundraPad
     public float Cut => Highest - Floor;
     public float Fill => Floor - Lowest;
 
-    public Vector2 Downhill
-    {
-        get
-        {
-            Vector2 c = rect.centre;
-            float dx = ground.Height(c.x + 2f, c.y) - ground.Height(c.x - 2f, c.y);
-            float dz = ground.Height(c.x, c.y + 2f) - ground.Height(c.x, c.y - 2f);
-            var d = new Vector2(-dx, -dz);
-            return d.sqrMagnitude < 1e-6f ? Vector2.zero : d.normalized;
-        }
-    }
+    public Vector2 Downhill => VillagePadShape.Downhill(ground, rect.centre);
 
     public Vector2 Front
     {
@@ -82,36 +72,9 @@ public sealed class TundraPad
 
     public IEnumerable<(Vector2 from, Vector2 to, float high)> Scars(float least = 0.3f) => Edges(true, least);
 
-    IEnumerable<(Vector2 from, Vector2 to, float high)> Edges(bool cut, float least)
-    {
-        if (kind == TundraPadKind.Posts) yield break;
-        var c = rect.Corners;
-        float floor = Floor;
-        for (int k = 0; k < 4; k++)
-        {
-            Vector2 a = c[k], b = c[(k + 1) % 4];
-            float high = 0f, sum = 0f;
-            for (int s = 0; s <= 8; s++)
-            {
-                var p = Vector2.Lerp(a, b, s / 8f);
-                float over = ground.Height(p.x, p.y) - floor;
-                sum += over;
-                high = Mathf.Max(high, cut ? over : -over);
-            }
-            if ((sum > 0f) == cut && high >= least) yield return (a, b, high);
-        }
-    }
+    IEnumerable<(Vector2 from, Vector2 to, float high)> Edges(bool cut, float least) => kind == TundraPadKind.Posts ? System.Array.Empty<(Vector2, Vector2, float)>() : VillagePadShape.Edges(ground, rect, Floor, cut, least);
 
-    float Ground(bool lowest)
-    {
-        float best = lowest ? float.MaxValue : float.MinValue;
-        foreach (var p in rect.Points(1f))
-        {
-            float h = ground.Height(p.x, p.y);
-            best = lowest ? Mathf.Min(best, h) : Mathf.Max(best, h);
-        }
-        return best;
-    }
+    float Ground(bool lowest) => VillagePadShape.Extreme(ground, rect, lowest);
 }
 
 public sealed class TundraBuilding
@@ -164,31 +127,11 @@ public sealed class TundraLane
         this.points = points;
     }
 
-    public float Length
-    {
-        get
-        {
-            float l = 0f;
-            for (int i = 1; i < points.Length; i++) l += Vector2.Distance(points[i - 1], points[i]);
-            return l;
-        }
-    }
+    public float Length => VillageLengths.Length(points);
 
-    public IEnumerable<Vector2> Along(float step)
-    {
-        for (int i = 1; i < points.Length; i++)
-        {
-            int n = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(points[i - 1], points[i]) / step));
-            for (int k = i == 1 ? 0 : 1; k <= n; k++) yield return Vector2.Lerp(points[i - 1], points[i], k / (float)n);
-        }
-    }
+    public IEnumerable<Vector2> Along(float step) => VillageLengths.Along(points, step);
 
-    public float Distance(Vector2 p)
-    {
-        float best = float.MaxValue;
-        for (int i = 1; i < points.Length; i++) best = Mathf.Min(best, VillageShapes.ToSegment(p, points[i - 1], points[i]));
-        return best;
-    }
+    public float Distance(Vector2 p) => VillageLengths.Distance(points, p);
 }
 
 public sealed class TundraPlot
@@ -208,19 +151,7 @@ public sealed class TundraPlot
 
     public bool Holds(Vector2 p) => VillageShapes.Inside(boundary, p);
 
-    public float Area
-    {
-        get
-        {
-            float a = 0f;
-            for (int i = 0; i < boundary.Length; i++)
-            {
-                Vector2 p = boundary[i], q = boundary[(i + 1) % boundary.Length];
-                a += p.x * q.y - q.x * p.y;
-            }
-            return Mathf.Abs(a) * 0.5f;
-        }
-    }
+    public float Area => VillageLengths.Area(boundary);
 }
 
 public sealed class TundraYard
