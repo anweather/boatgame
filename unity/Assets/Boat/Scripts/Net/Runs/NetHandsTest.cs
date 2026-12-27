@@ -21,7 +21,7 @@ public class NetHandsTest : NetRun
 
     public const float DipsBy = 0.05f;
 
-    const float HoldFor = 8f, From = 20f, StoodStill = 0.5f, RunsFor = 3f, CatchesUpBy = 0.25f, PennantsEvery = 0.25f;
+    const float HoldFor = 8f, From = 20f, StoodStill = 0.5f, RunsFor = 3f, CatchesUpBy = 0.25f;
 
     double nextLog;
     bool laid, launched;
@@ -171,7 +171,7 @@ public class NetHandsTest : NetRun
         if (host && !laid && GameClock.Time > 12f && Village.Instance != null)
         {
             laid = true;
-            NetSession.Instance.ReportsEvery = PennantsEvery;
+            NetSession.Instance.ReportsEvery = NetSession.PennantsEvery;
             Lay(raft);
             s.Board(raft, raft.transform.TransformPoint(new Vector3(0f, 0f, 0.9f)));
         }

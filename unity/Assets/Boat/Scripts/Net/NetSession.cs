@@ -47,6 +47,8 @@ public class NetSession : MonoBehaviour, IPlayTogether
     bool wasJoined;
     string reportFile;
     string injectWav;
+    public const float PennantsEvery = 0.25f;
+
     public float ReportsEvery { get; set; } = 1f;
     float nextReport;
     double reportedHalf = double.NaN;

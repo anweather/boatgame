@@ -45,7 +45,11 @@ public class NetDockTest : NetRun
             pictured = true;
             Picture(who, s);
         }
-        if (host) HostTows(own);
+        if (host)
+        {
+            NetSession.Instance.ReportsEvery = NetSession.PennantsEvery;
+            HostTows(own);
+        }
         else if (me == 1) FirstJoiner(s, own);
         else if (me == 2) SecondJoiner(s, own);
         Ends(own, who);
