@@ -167,7 +167,8 @@ public sealed class CityPaving
             for (int j = 0; j < JointSpokes; j++)
             {
                 float t = j * Mathf.PI * 2f / JointSpokes;
-                var p = area.at + new Vector2(Mathf.Cos(t), Mathf.Sin(t)) * (area.radius * r / rings);
+                var spoke = new Vector2(Mathf.Cos(t), Mathf.Sin(t));
+                var p = area.at + spoke * ((area.shelf != null ? Mathf.Min(area.radius, area.shelf.Reach(spoke) - 0.1f) : area.radius) * r / rings);
                 k.vertices.Add(new Vector3(p.x, Mathf.Max(ground(p), LevelPlaces.TopAt(area, p)) + Above + JointLift, p.y));
                 k.uvs.Add(Tiled(p));
             }

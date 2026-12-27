@@ -4,7 +4,7 @@ using UnityEngine;
 // A city's open places lying level (#1769, brief 489: the chalk city's flags climbed a mound in its market): the market, every square, well and yard where streets meet and every small square at a crossing (All, the greater first) has one height, its top, for every kind of city but one afloat. Found chooses it for the market and the squares: of the heights of the streets that reach it, the middle of its ground and the ground's own most level height, the one that asks least of the ground and of those streets, dearer past DeepWork; one that holds the quay no more than QuayOver over its deck, for a boat to be landed at. A place that overlaps one before it takes that one's height; a small square does where that is within StreetBedLaying.MeetMost of its own, else that of the greatest street through it (Joined). A market of a city that paves only its hall's floor (no Squares in its plan rules), laid on ground that spans over FloorSpan, is levelled over the most level disc of FloorRadius in it alone (Floored: floorAt, floor). The streets come to a place's height: level to HoldPast beyond its edge, so the ground's grid can carry it, then ramped back to their own (StreetBedLaying.Meet). StreetBeds cuts and fills the ground.
 public static class LevelPlaces
 {
-    public const float HoldPast = 6f, JointHoldPast = 1f, ShelfHoldPast = 1f, RoundItCounts = 6f, StreetsCount = 0.35f, DeepWork = 6f, SampleEvery = 2f, PointEvery = 2f, FloorSpan = 12f, FloorRadius = 18f, FloorStep = 3f, FloorOff = 0.05f, QuayOver = 0.5f;
+    public const float HoldPast = 6f, JointHoldPast = 1f, ShelfHoldPast = 3f, JointsTouch = 1f, RoundItCounts = 6f, StreetsCount = 0.35f, OneHeight = 1.5f, DeepWork = 6f, SampleEvery = 2f, PointEvery = 2f, FloorSpan = 12f, FloorRadius = 18f, FloorStep = 3f, FloorOff = 0.05f, QuayOver = 0.5f;
 
     public static bool Is(CityArea a) => a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a));
 
@@ -39,7 +39,7 @@ public static class LevelPlaces
 
     public static float Round(CityArea a) => a.floor > 0f ? a.floor : a.radius;
 
-    public static float TopAt(CityArea a, Vector2 p) => Set(a) && (p - Middle(a)).magnitude <= Round(a) ? a.top : float.NegativeInfinity;
+    public static float TopAt(CityArea a, Vector2 p) => Set(a) && (p - Middle(a)).magnitude <= Round(a) && (a.shelf == null || a.shelf.Off(p) <= 0f) ? a.top : float.NegativeInfinity;
 
     public static bool Reaches(CityStreet s, CityArea a)
     {
@@ -53,7 +53,7 @@ public static class LevelPlaces
         top = own;
         CityArea greatest = null;
         foreach (var o in plan.areas)
-            if (o != a && Set(o) && Off(o, a.at) < (o.shelf != null && Small(a) ? ShelfHoldPast : a.radius) && Mathf.Abs(o.top - own) <= (o.shelf != null ? float.MaxValue : within) && (greatest == null || Small(greatest) && !Small(o) || Small(greatest) == Small(o) && Round(o) > Round(greatest))) greatest = o;
+            if (o != a && Set(o) && Off(o, a.at) < (o.shelf != null && Small(a) ? JointsTouch : a.radius) && Mathf.Abs(o.top - own) <= (o.shelf != null ? float.MaxValue : within) && (greatest == null || Small(greatest) && !Small(o) || Small(greatest) == Small(o) && Round(o) > Round(greatest))) greatest = o;
         if (greatest != null) top = greatest.top;
         return greatest != null;
     }
@@ -124,7 +124,8 @@ public static class LevelPlaces
             float room = float.MaxValue;
             foreach (var s in streets)
                 if (Reaches(s, a) && Reaches(s, o)) room = Mathf.Min(room, Mathf.Max(0f, s.Length - 2f * SquareShelf.Least) * Mathf.Min(StreetGrades.StepsFrom, StreetGrades.SteepestOf(s)));
-            if (room < float.MaxValue) tied.Add((o.top, room));
+            if (Off(o, Middle(a)) - Round(a) < SquareShelf.Most && Mathf.Abs(o.top - y) < OneHeight) room = 0f;
+            if (room < float.MaxValue) tied.Add((o.top, room < OneHeight ? 0f : room));
         }
         tied.Sort((p, q) => q.room.CompareTo(p.room));
         foreach (var (top, room) in tied) y = Mathf.Clamp(y, top - room, top + room);

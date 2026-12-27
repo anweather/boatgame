@@ -2429,6 +2429,7 @@
     <GameModuleFile Include="$(Game)City/Look/PavedStreets.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Look/PavedStreetsMesh.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Look/PavedStreetsPacked.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/StreetSteps.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/StreetUpkeep.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Look/StreetWeeds.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapFolkAside.cs"                           Module="city" />

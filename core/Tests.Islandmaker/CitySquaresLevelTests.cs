@@ -81,7 +81,7 @@ public class CitySquaresLevelCityTests
         float r = LevelPlaces.Round(a);
         for (float z = -r; z <= r; z += 1f)
             for (float x = -r; x <= r; x += 1f)
-                if (x * x + z * z <= r * r && (LevelPlaces.Middle(a) + new Vector2(x, z) - plan.quay).magnitude > StreetBedLaying.QuayClear + StreetBeds.KeptFade) yield return LevelPlaces.Middle(a) + new Vector2(x, z);
+                if (x * x + z * z <= r * r && (LevelPlaces.Middle(a) + new Vector2(x, z) - plan.quay).magnitude > StreetBedLaying.QuayClear + StreetBeds.KeptFade && (a.shelf == null || a.shelf.Off(LevelPlaces.Middle(a) + new Vector2(x, z)) <= 0f)) yield return LevelPlaces.Middle(a) + new Vector2(x, z);
     }
 
     static (float fall, float share) Plane(CityPlan plan, Func<Vector2, float> ground, CityArea a)

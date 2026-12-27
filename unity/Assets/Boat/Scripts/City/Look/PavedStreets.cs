@@ -6,7 +6,7 @@ using UnityEngine;
 // A great city's streets laid with the material library's paving (#1769; -paved-streets), as plain sums: every street, square, quay's way and path from a door one piece of it, its flags in rows across the way that go round a bend with it, a square's in its own rows. Where pieces meet, one lies through (Wins: a square before a street, a greater street before a lesser, and never a street's end over the side of the one it runs into) and a kerb of long flags runs along its edge over the other's cut stones; the great and the side streets have that kerb on both sides, a lane only across what comes into it. How old and how kept a place is comes from StreetUpkeep and passes from one piece into the next over Mingles metres. No flag lies half under a wall: a building's foot ends the paving as a street's edge does. All the stones are one map (PavingLaid) of the pieces laid side by side in the stones' own metres (Packed), so the whole city is one material; the mesh is cut into square tiles, its corners carrying the place, the light's way, the distance to the paving's edge with the far look's mean, and the place in the stones' metres with the way a row runs (Corner's fields in the order Unity lays them). Growths are the weeds in it.
 public sealed partial class PavedStreets
 {
-    public const float Tile = 64f, Mingles = 5f, Over = CityPaving.Above, KerbWide = 0.44f, KerbOver = 0.018f, SquareOver = 0.035f, Ledge = 0.24f, Skirt = 0.62f, Sunk = -0.07f, Hidden = 0.12f, Fine = 0.5f, FineWithin = 0.8f, Coarse = 2f, WallClear = 0.27f, WallUnder = 0.16f, DoorHalf = 0.55f, Reach = 7f, EarthUnderFrom = 1.5f;
+    public const float Tile = 64f, Mingles = 5f, Over = CityPaving.Above, KerbWide = 0.44f, KerbOver = 0.018f, SquareOver = 0.035f, Ledge = 0.24f, Skirt = 0.62f, Sunk = -0.07f, Hidden = 0.12f, Fine = 0.5f, FineWithin = 0.8f, Coarse = 2f, WallClear = 0.27f, WallUnder = 0.16f, DoorHalf = 0.55f, Reach = 7f, EarthUnderFrom = 1.5f, ShelfEdge = 0.15f;
     public const string Flag = "-paved-streets";
     public const int KerbStones = 200, Seed = 488;
     const float Cell = 8f;
@@ -35,6 +35,7 @@ public sealed partial class PavedStreets
         public Func<Vector2, (float age, float upkeep)> kept;
         public readonly List<Piece>[] yields = { new(), new() };
         public Vector2 from;
+        public SquareShelf shelf;
 
         public float Length => square ? 0f : along[along.Length - 1];
         public Vector2 Side(int k) => new(way[k].y, -way[k].x);
@@ -141,7 +142,7 @@ public sealed partial class PavedStreets
     void Square(CityArea a)
     {
         var front = a.front.sqrMagnitude > 1e-6f ? a.front.normalized : Vector2.up;
-        var p = new Piece { square = true, kerbed = true, half = a.radius, top = a.top, order = Mathf.RoundToInt(99999f - a.radius * 100f), line = new[] { a.at }, way = new[] { front }, kept = at => upkeep.Square(a, at) };
+        var p = new Piece { square = true, kerbed = true, half = a.radius, top = a.top, shelf = a.shelf, order = Mathf.RoundToInt(99999f - a.radius * 100f), line = new[] { a.at }, way = new[] { front }, kept = at => upkeep.Square(a, at) };
         all.Add(p);
         Put(near, a.at - Vector2.one * (a.radius + Reach), a.at + Vector2.one * (a.radius + Reach), (p, 0));
     }
@@ -205,7 +206,7 @@ public sealed partial class PavedStreets
         foreach (var (piece, k) in list)
         {
             float edge, along = 0f;
-            if (piece.square) edge = piece.half - (p - piece.line[0]).magnitude;
+            if (piece.square) edge = Mathf.Min(piece.half - (p - piece.line[0]).magnitude, piece.shelf != null ? -piece.shelf.Off(p) - ShelfEdge : 9f);
             else
             {
                 Vector2 a = piece.line[k - 1], ab = piece.line[k] - a;

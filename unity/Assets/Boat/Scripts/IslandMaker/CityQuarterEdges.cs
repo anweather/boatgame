@@ -45,7 +45,7 @@ public static class CityQuarterEdges
                 {
                     var p = mid + along * t;
                     var s = Sample(plan, shape, line, built, a, b, p, n, ref bank);
-                    if (has && last.ok && s.ok && Free(plan, (last.at + p) * 0.5f))
+                    if (has && last.ok && s.ok && Free(plan, (last.at + p) * 0.5f) && !shape.OnACliff((last.at + p) * 0.5f))
                     {
                         if (run.Count == 0 || (run[^1].at - (last.at + p) * 0.5f).magnitude >= Piece - 1e-3f)
                         {

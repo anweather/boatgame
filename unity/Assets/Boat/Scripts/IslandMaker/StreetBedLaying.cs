@@ -277,8 +277,8 @@ public sealed class StreetBedLaying
         {
             bool stays = SquareStairs.Holds(plan, s), held = Held(plan, s);
             LevelPlaces.Pointed(plan, s);
-            if (Ramp(s, set, plan, held, stays, hill)) moved++;
-            if (LevelPlaces.Joined(plan, s, beds)) Ramp(s, set, plan, held, stays, hill);
+            if (Ramp(s, set, plan, held, stays, hill, beds.line)) moved++;
+            if (LevelPlaces.Joined(plan, s, beds)) Ramp(s, set, plan, held, stays, hill, beds.line);
             set.Add(s);
         }
         return moved;
@@ -327,9 +327,9 @@ public sealed class StreetBedLaying
         return (p - plan.quay).magnitude > QuayHolds && plan.areas.Exists(a => a.shelf != null && a.shelf.y > at.y && a.shelf.Off(p) < (a.shelf.y - at.y) / StreetGrades.MainSteepest);
     }
 
-    static bool Ramp(CityStreet s, List<CityStreet> set, CityPlan plan, bool held, bool stays, System.Func<Vector2, float> hill)
+    static bool Ramp(CityStreet s, List<CityStreet> set, CityPlan plan, bool held, bool stays, System.Func<Vector2, float> hill, float line)
     {
-        if (!held) StreetGrades.Pointed(s.way.points);
+        if (!s.island) StreetGrades.Pointed(s.way.points);
         var pts = s.way.points;
         int n = pts.Count;
         var kept = Kept(plan, s);
@@ -348,8 +348,8 @@ public sealed class StreetBedLaying
         if (held && !any) return false;
         var under = new float[n];
         for (int k = 0; k < n; k++) under[k] = hill == null ? y[k] : hill(new Vector2(pts[k].x, pts[k].z));
-        StreetGrades.Graded(y, under, fast, run, StreetGrades.SteepestOf(s), !held, StreetGrades.FillOf(s), StreetGrades.MostCut);
-        for (int k = 0; k < n; k++) pts[k] = new Vector3(pts[k].x, y[k], pts[k].z);
+        StreetGrades.Graded(y, under, fast, run, StreetGrades.SteepestOf(s), !s.island, StreetGrades.FillOf(s), StreetGrades.MostCut);
+        for (int k = 0; k < n; k++) pts[k] = new Vector3(pts[k].x, Mathf.Max(y[k], Mathf.Min(pts[k].y, line)), pts[k].z);
         return true;
     }
 }

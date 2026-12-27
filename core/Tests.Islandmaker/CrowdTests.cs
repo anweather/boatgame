@@ -597,6 +597,16 @@ public class CrowdTests
     }
 
     [Test, Category("Long")]
+    public void NobodySitsDownWhereAnotherOnlyTurnedRoundAndSatAgain([Values("chalk", "bone")] string which)
+    {
+        int seed = which == "chalk" ? 6 : 13;
+        CityPlanTests.OnlyInPlay(seed, which);
+        var (c, _) = City(seed, which);
+        for (int day = 1; day <= 6; day++)
+            for (float h = 0f; h < 24f; h += 0.5f) Assert.AreEqual(0, StillPairs(c.Everyone(day, h)), $"two in one place on day {day} at {h}");
+    }
+
+    [Test, Category("Long")]
     [TestCase(13, "bone")]
     [TestCase(1, "bone")]
     [TestCase(6, "chalk")]

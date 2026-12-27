@@ -15,6 +15,7 @@ public sealed class CitySums
     public CityBlocks blocks;
     public CityFronts fronts;
     public EarthworksLaid earthworks;
+    public StreetSteps steps;
     public IslandShape shape;
     public Hinterland hinterland;
     public CityFarmsteads.Said farmsteads = new();
@@ -114,7 +115,8 @@ public sealed class CitySums
         Took(DoorPaths);
         Begin();
         if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) Pave();
-        earthworks = EarthworksLaid.Lay(plan, blocks, ground, shape != null ? shape.Hill : null);
+        earthworks = EarthworksLaid.Lay(plan, blocks, ground);
+        steps = StreetSteps.Lay(plan, blocks);
         Took(Earthworks);
         Begin();
         fronts = new CityFronts();

@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The shelf a city's square stands on (#1783, brief 491; the user, 2026-12-27: "If we are flattening a square we should really be flattening the earth around it ... raising with retaining walls or terraces ... cutting it into the earth"): the ground round an open place level with it out to Reach on each of Bearings bearings, at least Least past its rim (a way round it) and out to Most (a row of houses) as far as the hill lies within WallHigh of its height, so its edge follows the hill's line; it takes in whole any house that stands across its edge, stops short of a street at another height that does not come to it, and halves the room between two squares. Past its edge the ground is a stair both ways: down in walls of WallHigh with a terrace of TerraceWide between them (Lowest), up in faces of FaceHigh leaning back by Lean with a bench of BenchWide over each (Highest), wherever the hill stands over or under them; a difference under BankUnder is a bank and no wall. Found works a shelf out; StreetBeds cuts and fills the ground to it, and City/Look/EarthworksLaid stands the walls and faces on its lines.
+// The shelf a city's square stands on (#1783, brief 491; the user, 2026-12-27: "If we are flattening a square we should really be flattening the earth around it ... raising with retaining walls or terraces ... cutting it into the earth"): the ground round an open place level with it out to Reach on each of Bearings bearings, at least Least past its rim (a way round it) and out to Most (a row of houses) as far as the hill lies within WallHigh of its height, so its edge follows the hill's line; it takes in whole any house that stands across its edge, stops short of a street at another height that does not come to it, and halves the room between two squares; where the hill falls away more than CliffUnder at the rim it is drawn in, and the square loses that side of its round (to LeastOfIt of it). Past its edge the ground is a stair both ways: down in walls of WallHigh with a terrace of TerraceWide between them (Lowest), up in faces of FaceHigh leaning back by Lean with a bench of BenchWide over each (Highest), wherever the hill stands over or under them; a difference under BankUnder is a bank and no wall. Found works a shelf out; StreetBeds cuts and fills the ground to it, and City/Look/EarthworksLaid stands the walls and faces on its lines.
 public sealed class SquareShelf
 {
     public const int Bearings = 96, SmoothPasses = 4;
-    public const float Least = 4.5f, Most = 11f, WallHigh = 2.6f, TerraceWide = 3.8f, FaceHigh = 3.8f, Lean = 0.3f, BenchWide = 1.8f, BankUnder = 0.7f, BankSlope = 0.45f, Leftover = 0.6f, HouseRoom = 1.8f, StreetOff = 1.2f, OnLand = 0.5f, Between = 1f, Period = FaceHigh * Lean + BenchWide;
+    public const float Least = 4.5f, Most = 11f, WallHigh = 2.6f, TerraceWide = 3.8f, FaceHigh = 3.8f, Lean = 0.3f, BenchWide = 1.8f, BankUnder = 0.7f, BankSlope = 0.45f, Leftover = 0.6f, HouseRoom = 1.8f, StreetOff = 1.2f, OnLand = 0.5f, LeastOfIt = 0.55f, CliffUnder = 7f, Between = 1f, Period = FaceHigh * Lean + BenchWide;
     public const int Terraces = 4, Faces = 7;
     public static readonly float Beyond = Mathf.Max(Terraces * TerraceWide, Faces * Period);
 
@@ -120,7 +120,26 @@ public sealed class SquareShelf
                 break;
             }
         least = Mathf.Min(least, most);
+        if (StreetEnds(streets, a, way)) return most;
+        while (least > rim * LeastOfIt && y - hill(at + way * least) > CliffUnder) least -= 0.5f;
+        if (least < rim) most = least;
         return most;
+    }
+
+    bool StreetEnds(IReadOnlyList<CityStreet> streets, CityArea a, Vector2 way)
+    {
+        foreach (var s in streets)
+        {
+            if (!LevelPlaces.Reaches(s, a)) continue;
+            var pts = s.way.points;
+            for (int k = 0; k < pts.Count; k++)
+            {
+                var d = new Vector2(pts[k].x, pts[k].z) - at;
+                float along = Vector2.Dot(d, way);
+                if (along > rim * LeastOfIt && along < rim + Most && Mathf.Abs(d.x * way.y - d.y * way.x) < s.way.halfWidth + StreetOff) return true;
+            }
+        }
+        return false;
     }
 
     float Laid(System.Func<Vector2, float> hill, Vector2 way, float least, float most)

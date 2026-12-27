@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How steeply a city's street climbs (#1783, brief 491): its line on the hill, held at the heights it must meet (a square's shelf, a greater street), made no steeper than SteepestOf anywhere between them (Graded: the hill's line eased from under and from over, so what is cut and what is filled about even out, a little more cut than filled, CutsMore), and never standing more than FillOf over the hill nor lying MostCut under it but where it comes down from a shelf that does; only where those two ask too much is it steeper, a step of Steeper at a time. A stretch steeper than StepsFrom is laid in steps (City/Look/StreetSteps).
+// How steeply a city's street climbs (#1783, brief 491): its line on the hill, held at the heights it must meet (a square's shelf, a greater street), made no steeper than SteepestOf anywhere between them (Graded: the hill's line eased from under and from over, so what is cut and what is filled about even out, a little more cut than filled, CutsMore), and never standing more than FillOf over the hill nor lying MostCut under it but where it comes down from a shelf that does (to ShelfFill and ShelfCut); only where those two ask too much is it steeper, a step of Steeper at a time. A stretch steeper than StepsFrom is laid in steps (City/Look/StreetSteps).
 public static class StreetGrades
 {
-    public const float MainFill = 2.2f, LaneFill = 1.2f, MostCut = 5.5f, CutsMore = 0.7f, Steeper = 1.5f, SteepestOfAll = 1.7f;
+    public const float MainFill = 2.2f, LaneFill = 1.2f, MostCut = 5.5f, ShelfFill = 5f, ShelfCut = 9f, CutsMore = 0.7f, Steeper = 1.5f, SteepestOfAll = 1.7f;
     public const float PointsEvery = 3f, MainSteepest = 1f / 7.2f, LaneSteepest = 0.5f, StepsFrom = 0.25f;
 
     public static float SteepestOf(CityStreet s) => s.rank == RoadRank.Lane ? LaneSteepest : MainSteepest;
@@ -38,7 +38,7 @@ public static class StreetGrades
             bool over = false;
             for (int k = 0; k < y.Length; k++)
             {
-                float to = Mathf.Clamp(y[k], hill[k] + Mathf.Min(-cut, least[k]), hill[k] + Mathf.Max(fill, most[k]));
+                float to = Mathf.Clamp(y[k], hill[k] + Mathf.Min(-cut, Mathf.Max(-ShelfCut, least[k])), hill[k] + Mathf.Max(fill, Mathf.Min(ShelfFill, most[k])));
                 over |= Mathf.Abs(to - y[k]) > 0.1f;
                 y[k] = to;
             }

@@ -38,8 +38,10 @@ public sealed class CityLaid
         today.MarketFloor(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep, ground);
         today.DoorPaths(plan, blocks.Doors(), ground);
         var buildings = blocks.made.ToList();
-        works = EarthworksLaid.Lay(plan, blocks, ground, shape.Hill);
+        works = EarthworksLaid.Lay(plan, blocks, ground);
         Console.WriteLine(works.Said());
+        var steps = StreetSteps.Lay(plan, blocks);
+        Console.WriteLine(string.Format(Inv, "steps: {0} in {1} flights, {2:0} m, the steepest {3:0.00}", steps.steps, steps.flights, steps.metres, steps.steepest));
         var fronts = new CityFronts();
         fronts.Lay(plan, blocks, ground, sea, today.paths);
         CityStairs.Lay(plan, blocks, ground);

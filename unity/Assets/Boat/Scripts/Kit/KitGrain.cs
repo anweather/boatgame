@@ -57,7 +57,8 @@ public static class KitGrain
         Are(GrainPaint.Plaster, CityLooks.OldLimewash, CityLooks.Limewash, CityLooks.Cob, CityLooks.PumiceWarm, CityLooks.Lining, CityLooks.EarthFloor);
         Are(GrainPaint.Bone, CityLooks.BoneGrey, CityLooks.BoneIvory, CityLooks.BoneHoney, CityLooks.BoneMoss);
         Are(GrainPaint.Straw, CityLooks.OldThatch, CityLooks.HomeStraw, CityLooks.HomeThatch, CityLooks.KelpThatch, CityLooks.DarkKelp);
-        Are(GrainPaint.Turf, CityLooks.Turf, CityLooks.BoneTurf, CityLooks.CliffTurf);
+        Are(GrainPaint.Turf, CityLooks.Turf, CityLooks.BoneTurf, CityLooks.CliffTurf, CityLooks.LipTurf);
+        Are(GrainPaint.Chalk, CityLooks.OldChalk, CityLooks.GreyChalk);
         Are(GrainPaint.Cloth, CityLooks.Linen, CityLooks.OldSail, CityLooks.TanSail, CityLooks.SailLook, CityLooks.Bleached, CityLooks.Madder, CityLooks.Woad, CityLooks.Saffron, CityLooks.Indigo, CityLooks.Cloth, CityLooks.Dulse, CityLooks.Yolk);
         Are(GrainPaint.Hide, CityLooks.DarkHide, CityLooks.PaleHide, CityLooks.BoneHide);
         Are(GrainPaint.Foliage, CityLooks.Leaf, CityLooks.LeafDeep, CityLooks.LeafLight);

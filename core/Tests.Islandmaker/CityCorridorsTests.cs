@@ -88,7 +88,7 @@ public class CityCorridorsTests
                 for (float x = -a.radius; x <= a.radius; x += Every)
                 {
                     var q = a.at + new Vector2(x, z);
-                    if (x * x + z * z > a.radius * a.radius || (q - plan.quay).magnitude <= StreetBedLaying.QuayClear + StreetBeds.KeptFade || (squares.FirstOrDefault(o => (q - o.at).sqrMagnitude <= o.radius * o.radius) ?? a) != a || plan.streets.Exists(s => s.way.Near(q) && s.way.Nearest(q, out _) <= s.way.halfWidth + StreetBeds.Shoulder)) continue;
+                    if (x * x + z * z > a.radius * a.radius || a.shelf.Off(q) > 0f || (q - plan.quay).magnitude <= StreetBedLaying.QuayClear + StreetBeds.KeptFade || (squares.FirstOrDefault(o => (q - o.at).sqrMagnitude <= o.radius * o.radius) ?? a) != a || plan.streets.Exists(s => s.way.Near(q) && s.way.Nearest(q, out _) <= s.way.halfWidth + StreetBeds.Shoulder)) continue;
                     float h = shape.Height(q);
                     all++;
                     Assert.AreEqual(a.top, h, LevelWithin, $"{a.name} at {q - a.at}");
