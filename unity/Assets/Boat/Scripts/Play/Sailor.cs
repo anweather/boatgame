@@ -33,7 +33,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     static void PlaceRows() => MenuRows.Place(FlyRows, true, add =>
     {
         var me = Mine;
-        if (me != null) add(me.Flying ? "Stop flying" : "Fly", () => me.Fly(!me.Flying));
+        if (me != null) add(me.Flying ? "Stop flying" : "Fly", me.FlyOrAlight);
     });
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -524,7 +524,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         if (intent.flyToggled)
         {
             runOn = false;
-            Fly(!Flying);
+            FlyOrAlight();
         }
         if (intent.runToggled) runOn = !runOn;
         if (move.magnitude < 0.2f) runOn = false;
@@ -608,6 +608,12 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public void TestLookAndHold(System.Func<Vector3?> where) => scripted.LookAt(where, true);
 
     public void TestLook(System.Func<Vector3?> where) => scripted.LookAt(where, false);
+
+    public void TestFacing(float yawNow, float pitchNow)
+    {
+        yaw = yawNow;
+        pitch = pitchNow;
+    }
 
     public void TestClose(bool closed) => scripted.Close(closed);
 

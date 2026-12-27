@@ -505,7 +505,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - **Aboard, the test helm's keys are off (#1394):** Tab, the pad's Y, Backspace and the weather keys (`[ ] , . \ 9 0`)
   work only at the test helm (F1, `Helm.Aboard(false)`); aboard only F5 and F4 remain (`Helm.Hours`). In play Y threw
   the player onto the stowed canoe and Backspace undid a sinking or a split mast. Tab passes over a stowed boat.
-- **Flying** (B243, B317; the Debug page's "Fly", then "Stop flying", or both sticks clicked together, `SailorIntent.flyToggled`,
+- **Flying** (B243, B317; the Debug page's "Fly", then "Stop flying", or both sticks clicked together, `SailorIntent.flyToggled`; let go over land not raised yet, one is held in the air until it stands, `Alighting`, `HeldAshore.NoLandYet`,
   which never also toggles the run; `Sailor.Fly`, `Flight`): a debug way of getting about, never in the game proper. It starts
   where you stand (`at` taken from the body when not aboard; B317 measured 0 m moved on the dock, the wrecked island, the
   forest island's beach, aboard the canoe and aboard the ship, and found no way it put you at the village: the user's case

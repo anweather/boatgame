@@ -1,7 +1,7 @@
 // A guard that runs another tool (lib/guard.mjs wrapped, T44): it passes only when the tool exits 0 with none of its checks NOT met; a tool that falls over, is stopped at its deadline or prints a NOT fails, its last words said, and a measure's own pass does not excuse a failed exit unless it says so.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,6 +44,23 @@ test('a tool that falls over with no NOT line fails, its last line said', async 
   assert.equal(r.pass, false);
   assert.equal(r.value, 1);
   assert.equal(r.lines.at(-1), 'TypeError: x is undefined');
+});
+
+test('a tool that threw has its reason said, not the foot of the trace or its closing line', async () => {
+  const thrown = "console.error('failed: the Editor did not run the code: Object reference not set to an instance of an object\\n  at Eval.Run ()\\n  at Unity.Pipeline.Compilation.EvalCodeCompiler.Run ()');";
+  const none = await guarded(`${thrown} console.log('arms: NOT each side its own'); process.exit(1);`);
+  assert.deepEqual(none.lines, ['0 met, 0 not', 'failed: the Editor did not run the code: Object reference not set to an instance of an object', 'arms: NOT each side its own']);
+  const some = await guarded(`console.log('NOT  the raft comes: 40 m off'); ${thrown} process.exit(1);`);
+  assert.equal(some.value, 1);
+  assert.deepEqual(some.lines.slice(1), ['NOT  the raft comes: 40 m off', 'failed: the Editor did not run the code: Object reference not set to an instance of an object']);
+});
+
+test('what the tool said is kept whole in the guard\'s folder', async () => {
+  const folder = mkdtempSync(path.join(tmpdir(), 'said-')), s = standIn("console.log('ok   the bell rings'); console.log('     12 m off');");
+  try {
+    await wrapped({ name: 'stand-in', task: 'T0', what: 'a stand-in tool', tool: s.tool }).run({ folder });
+    assert.match(readFileSync(path.join(folder, 'tool.txt'), 'utf8'), /ok   the bell rings\r?\n     12 m off/);
+  } finally { s.done(); rmSync(folder, { recursive: true, force: true }); }
 });
 
 test("a measure's own pass does not excuse a tool that exited badly, unless the measure says to ignore the exit", async () => {

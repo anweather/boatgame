@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The measures' names (T149, T150): every game type the C# that tools/measure runs in the Editor names, and every member it names through a game type's name (Boat.Gear, or h.Boat.Gear through a property named for its type), is declared in the game's code; prints each that is not, or "measure names: all there".
+// The measures' names (T149, T150): every game type the C# that tools/measure runs in the Editor names, and every member it names through a game type's name (Boat.Gear, or h.Boat.Gear through a property named for its type), is declared in the game's code, and every field, property and method it reaches by its name in quotes (typeof(Boat).GetField("paced")) is declared as that very kind, since a field made a property gives null there and the tool falls over in the middle; prints each that is not, or "measure names: all there".
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -120,6 +120,23 @@ export function unknownNames(file, csharp, game, own = locals(csharp)) {
   return [...found];
 }
 
+const declaredAs = {
+  Field: (name) => new RegExp(`^(?: {4}|\\t)(?![\\s}])(?:(?!=>)[^(){}])*?\\b${name}\\b\\s*(?:;|,|=(?![>=]))`, 'm'),
+  Property: (name) => new RegExp(`^(?: {4}|\\t)(?![\\s}])[^(){};=]*?\\b${name}\\b\\s*(?:\\{|=>)`, 'm'),
+  Method: (name) => new RegExp(`^(?: {4}|\\t)(?![\\s}])[^{};=]*?\\b${name}\\s*(?:<[^>]*>)?\\(`, 'm'),
+};
+
+export function unknownQuoted(file, csharp, game) {
+  const found = new Set();
+  const held = new Map([...csharp.matchAll(/\bvar\s+(\w+)\s*=\s*typeof\((\w+)\)\s*;/g)].map((m) => [m[1], m[2]]));
+  for (const m of csharp.matchAll(/(?:typeof\((\w+)\)|\b(\w+))\s*\.\s*Get(Field|Property|Method)\(\s*"(\w+)"/g)) {
+    const type = m[1] ?? held.get(m[2]);
+    const t = game.types.get(type);
+    if (t && !t.texts.some((text) => declaredAs[m[3]](m[4]).test(text))) found.add(`${file}: ${type} has no ${m[3].toLowerCase()} ${m[4]}`);
+  }
+  return [...found];
+}
+
 export function missingHere() {
   const game = gameTypes(csFiles(gameRoot).map((f) => readFileSync(f, 'utf8')));
   const out = [];
@@ -131,9 +148,9 @@ export function missingHere() {
     if (name.endsWith('.mjs')) {
       const csharp = strings(text.replace(/^\s*\/\/.*$/gm, '')).filter((c) => !python.test(c));
       const own = locals(csharp.join('\n'));
-      for (const s of csharp) out.push(...unknownNames(file, s, game, own));
+      for (const s of csharp) out.push(...unknownNames(file, s, game, own), ...unknownQuoted(file, s, game));
     }
-    else if (name.endsWith('.cs')) out.push(...unknownNames(file, stripComments(text), game));
+    else if (name.endsWith('.cs')) out.push(...unknownNames(file, stripComments(text), game), ...unknownQuoted(file, stripComments(text), game));
   }
   return [...new Set(out)];
 }

@@ -1,6 +1,6 @@
 // What every guard shares (T44, tools/check/guards.mjs): a guard's verdict from its number and its limit, the line it prints, Play mode begun afresh for it, the C# it runs in the Editor, a short film from one's own eyes or from beside, another tool run as a guard, and the results read and compared.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from './editor.mjs';
 import { root } from './machine.mjs';
@@ -122,6 +122,7 @@ export function wrapped({ name, task, what, unit = 'checks not met', order = 60,
     name, task, what, unit, order, editor: editorTool, build,
     async run(ctx) {
       const r = await runTool(tool, typeof args === 'function' ? args(ctx) : args, { timeoutSeconds });
+      if (ctx.folder && existsSync(ctx.folder)) writeFileSync(path.join(ctx.folder, 'tool.txt'), r.out);
       const m = (measure ?? notMet)(r.out, r.code, ctx);
       return { lines: m.lines ?? [], ...m, pass: (m.pass ?? true) && (m.ignoreExit || r.code === 0) };
     },
@@ -133,9 +134,15 @@ export function wrapped({ name, task, what, unit = 'checks not met', order = 60,
   };
 }
 
+export function whyItFell(all) {
+  const from = all.findLastIndex((l) => /^(ok|NOT)\s/.test(l)) + 1;
+  return all.slice(from).find((l) => /^failed:|^the Editor |^no Editor |^waited \d|\w*(Error|Exception)\b/.test(l))?.trim();
+}
+
 export function notMet(out, code) {
   const { ok, not, all } = okLines(out);
   const last = all.filter((l) => l.trim()).at(-1) ?? '';
+  const why = code !== 0 ? whyItFell(all) : undefined;
   const fell = code !== 0 && !not.length, none = !fell && !ok && !not.length;
-  return { value: not.length + (fell || none ? 1 : 0), max: 0, lines: [`${ok} met, ${not.length} not`, ...not.map((l) => l.trim()), ...(fell ? [last.trim().slice(0, 240)] : []), ...(none ? ['no check met: the tool checked nothing'] : [])] };
+  return { value: not.length + (fell || none ? 1 : 0), max: 0, lines: [`${ok} met, ${not.length} not`, ...not.map((l) => l.trim()), ...(why && why !== last.trim() ? [why.slice(0, 240)] : []), ...(fell ? [last.trim().slice(0, 240)] : []), ...(none ? ['no check met: the tool checked nothing'] : [])] };
 }
