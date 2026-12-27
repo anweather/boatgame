@@ -9,7 +9,6 @@ public sealed class HomeVillageShapes
 
     public readonly KitMesh homes = KitMesh.Made(), between = KitMesh.Made(), stops = KitMesh.Made(), waits = KitMesh.Made(), waitsAndStops = KitMesh.Made();
     public readonly KitMesh far = new(), farTree = new() { plain = true };
-    public readonly AfarSheet farSheet = new();
     public readonly List<(Vector3 at, float wide)> lamps = new();
     public readonly List<LaidSeat> rests = new();
     public readonly List<ClimbLine> ladders = new();
@@ -20,13 +19,16 @@ public sealed class HomeVillageShapes
     public readonly List<(HomeVillageParts.Part part, KitMesh mesh)> apart = new();
 
     readonly HomeVillagePlan plan;
+    readonly string kept;
 
-    public static Task<HomeVillageShapes> Ahead(int worldSeed, bool weather, bool sounds) => LowWork.First(() =>
+    public AfarSheet farSheet { get; private set; } = new();
+
+    public static Task<HomeVillageShapes> Ahead(int worldSeed, bool weather, bool sounds, string kept = null) => LowWork.First(() =>
     {
         var island = IslandPlan.Home(worldSeed);
         if (island.villageRound <= 0f) return null;
         var plan = HomeVillageLaid.PlanOf(island);
-        return new HomeVillageShapes(plan, weather, sounds, island);
+        return new HomeVillageShapes(plan, weather, sounds, island, kept);
     });
 
     public static HomeVillageShapes Of(HomeVillagePlan plan, Task<HomeVillageShapes> ahead, bool weather, bool sounds)
@@ -35,9 +37,10 @@ public sealed class HomeVillageShapes
         return shapes != null && ReferenceEquals(shapes.plan, plan) ? shapes : new HomeVillageShapes(plan, weather, sounds);
     }
 
-    public HomeVillageShapes(HomeVillagePlan plan, bool weather, bool sounds, IslandPlan island = null)
+    public HomeVillageShapes(HomeVillagePlan plan, bool weather, bool sounds, IslandPlan island = null, string kept = null)
     {
         this.plan = plan;
+        this.kept = kept;
         var stones = LowWork.First(() => { HomeVillageStones.Of(plan); });
         if (!HomeVillageLaid.Made)
         {
@@ -82,15 +85,12 @@ public sealed class HomeVillageShapes
 
     void Afar(List<(SettlementBuilding house, KitRecipe recipe, Vector3 corner, Quaternion way)> houses)
     {
-        var skins = new KitMesh.Skin[houses.Count];
-        var sheets = new AfarSheet[houses.Count];
-        LowWork.For(0, houses.Count, i => skins[i] = HomeAfar.Seen(houses[i].house, plan, houses[i].recipe, sheets[i] = new AfarSheet()));
-        foreach (var s in sheets) farSheet.Take(s);
-        farSheet.Pack();
-        for (int i = 0; i < skins.Length; i++)
+        var village = HomeAfar.Together(houses.ConvertAll(h => (h.house, h.recipe)), plan, kept);
+        farSheet = village.sheet;
+        for (int i = 0; i < village.made.Count; i++)
         {
             var (_, _, corner, way) = houses[i];
-            far.Of(AfarSheet.Look).Lay(skins[i], p => corner + way * p, n => way * n);
+            far.Of(AfarSheet.Look).Lay(village.made[i].skin, p => corner + way * p, n => way * n);
         }
     }
 

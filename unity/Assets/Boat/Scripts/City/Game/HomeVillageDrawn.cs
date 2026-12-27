@@ -29,7 +29,7 @@ public static class HomeVillageDrawn
     {
         Task<HomeVillageShapes> ahead;
 
-        public void Ahead(int seed) => ahead = HomeVillageShapes.Ahead(seed, VillageDay.On, NewSounds.Town);
+        public void Ahead(int seed) => ahead = HomeVillageShapes.Ahead(seed, VillageDay.On, NewSounds.Town, AfarWorn.Folder);
 
         public HomeVillageShapes Shapes(HomeVillagePlan plan)
         {

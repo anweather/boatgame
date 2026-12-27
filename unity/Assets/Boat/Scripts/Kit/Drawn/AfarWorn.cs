@@ -4,12 +4,12 @@ using UnityEngine;
 // The picture a city's buildings wear from far off (#477), its texture and its material let go when what wears them is; and the folder beside the game where a city worked out once is kept (CityAfarKept), with the kept paintings, none under -no-island-cache.
 public sealed class AfarWorn : MonoBehaviour
 {
-    public static string Folder { get; private set; }
+    public static string Folder => PaintingKept.Own is { } own ? Path.Combine(own, "cities") : null;
 
     Material worn;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void Known() => Folder = PaintingKept.Own is { } own ? Path.Combine(own, "cities") : null;
+    static void Known() => _ = Folder;
 
     public static Material On(Transform wearer, AfarSheet sheet)
     {

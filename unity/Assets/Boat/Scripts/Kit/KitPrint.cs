@@ -9,7 +9,7 @@ public static class KitPrint
 
     static long With(long all, float next) => With(all, (long)Mathf.RoundToInt(next * Fine));
 
-    static long With(long all, Vector3 v) => With(With(With(all, v.x), v.y), v.z);
+    public static long With(long all, Vector3 v) => With(With(With(all, v.x), v.y), v.z);
 
     static long With(long all, string text)
     {
