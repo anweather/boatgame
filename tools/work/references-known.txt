@@ -4,6 +4,7 @@
 Boat.Boats.Tests Boat.Faces
 Boat.Editor Boat.Faces
 Boat.Land Boat.Air
+Boat.Land.Tests Boat.Climate
 Boat.Measure Boat.Chances
 Boat.Measure Boat.Leaves
 Boat.Menu Boat.Chart

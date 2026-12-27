@@ -128,6 +128,7 @@ City/Scene/TownWords.cs
 CityKinds/CityKinds.cs
 CityKinds/Faces/CityNames.cs
 Climate/IceStack.cs
+Climate/PaceRecord.cs
 Climate/RuinSaved.cs
 Climate/StormShape.cs
 Crossing/KnownIsles.cs
@@ -546,7 +547,6 @@ Play/StormArrivalLog.cs
 Play/TrailedLinePlan.cs
 Save/FileSaveStore.cs
 Save/Grisu.cs
-Save/PaceRecord.cs
 Save/SaveCompare.cs
 Save/SaveGame.cs
 Save/SaveJson.cs

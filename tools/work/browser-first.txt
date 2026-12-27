@@ -9,7 +9,7 @@ chart 48.4
 city 25.1
 citykind 0.0
 citykindfaces 86.3
-climate 63.3
+climate 59.7
 crossing 80.8
 faces 100.0
 far 74.1
@@ -38,7 +38,7 @@ paths 100.0
 people 59.0
 planfaces 100.0
 player 74.2
-save 15.4
+save 15.9
 sea 49.7
 ship 0.0
 sky 33.5

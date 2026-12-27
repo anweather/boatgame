@@ -5,8 +5,6 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="world;patches" />
-    <BoatModule Include="save" />
-    <BoatModule Include="chances" Why="save's SaveGame.cs uses ChanceMoment.cs" />
-    <BoatModule Include="climate" Why="save's SaveGame.cs uses IceSaved.cs" />
+    <BoatModule Include="climate" />
   </ItemGroup>
 </Project>

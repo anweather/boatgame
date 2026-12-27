@@ -94,7 +94,7 @@ module strike   uses
 module paths    uses world
 module landplan uses world faces frame leaves climate paths
 module valleychem uses world faces light fire climate landplan chemistry
-module patches  uses world save
+module patches  uses world climate
 module materials uses world light air
 module goals    uses world faces climate
 module people   uses world faces frame
@@ -112,7 +112,7 @@ module asks     uses world faces landplan goals chart kit materials
 module save     uses world chances climate
 module air      uses world
 module far      uses world faces frame light fire air
-module sky      uses world faces save light climate air far
+module sky      uses world faces light climate air far
 module sea      uses world faces frame light sky air far
 module planfaces uses world fire landplan air far sky
 module ice      uses world faces climate sky air far sea
@@ -128,7 +128,7 @@ module player   uses world faces frame chances climate people landplan dinosaurs
 module trade    uses world faces people landplan goals asks sky land islandmaker boats talk city materials kit
 module sound    uses world faces goals climate landplan sky air far sea land life boats ship player patches boatplan
 module net      uses world faces chances landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu
-module menu     uses world faces chances landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan
+module menu     uses world faces chances climate landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan
 module measure  uses *
 module crossing uses world faces frame landplan sky air far sea look land islandmaker boats boatplan talk goals chart player life materials kit
 module editor   uses *
@@ -204,7 +204,7 @@ assembly Boat.Save.Tests        Scripts/Save/Tests/ +Boat.World +Boat.Save +Boat
 assembly Boat.Air.Tests         Scripts/Air/Tests/ +Boat.Air +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Sky.Tests         Scripts/Sky/Tests/ +Boat.World +Boat.Light +Boat.Climate +Boat.Goals +Boat.Save +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.TestKit +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Sea.Tests         Scripts/Sea/Tests/ +Boat.World +Boat.Goals +Boat.LandPlan +Boat.IslandMaker +Boat.Far +Boat.Sky +Boat.Sea +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.Land.Tests        Scripts/Land/Tests/ +Boat.World +Boat.Frame +Boat.Materials +Boat.Goals +Boat.Patches +Boat.Save +Boat.LandPlan +Boat.IslandMaker +Boat.Far +Boat.Sky +Boat.Sea +Boat.Look +Boat.Land +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Land.Tests        Scripts/Land/Tests/ +Boat.World +Boat.Climate +Boat.Frame +Boat.Materials +Boat.Goals +Boat.Patches +Boat.Save +Boat.LandPlan +Boat.IslandMaker +Boat.Far +Boat.Sky +Boat.Sea +Boat.Look +Boat.Land +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Boats.Tests       Scripts/Boats/Tests/ +Boat.World +Boat.Faces +Boat.Goals +Boat.Save +Boat.Far +Boat.Sky +Boat.Sea +Boat.BoatPlan +Boat.Land +Boat.Boats +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.MadeIslands.Tests Scripts/MadeIslands/Tests/ +Boat.World +Boat.Faces +Boat.LandPlan +Boat.MadeIslands +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Player.Tests     Scripts/Play/Tests/ +Boat.World +Boat.Faces +Boat.LandPlan +Boat.Far +Boat.Sky +Boat.Sea +Boat.BoatPlan +Boat.Land +Boat.Boats +Boat.Player +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner

@@ -37,7 +37,7 @@ paths 100.0
 people 95.3
 planfaces 100.0
 player 38.0
-save 96.6
+save 96.5
 sea 51.6
 ship 100.0
 sky 70.4

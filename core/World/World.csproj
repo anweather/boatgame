@@ -143,7 +143,7 @@
     <Compile Include="$(Game)Far/WorldShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WorldRadius.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/PaceSettings.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Save/PaceRecord.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Climate/PaceRecord.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherKind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/IslandPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CayPlan.cs" Link="Game/%(Filename)%(Extension)" />

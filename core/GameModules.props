@@ -43,6 +43,7 @@
     <GameModuleFile Include="$(Game)Climate/IceSigns.cs"                                  Module="climate" />
     <GameModuleFile Include="$(Game)Climate/IceStack.cs"                                  Module="climate" />
     <GameModuleFile Include="$(Game)Climate/IceWeather.cs"                                Module="climate" />
+    <GameModuleFile Include="$(Game)Climate/PaceRecord.cs"                                Module="climate" />
     <GameModuleFile Include="$(Game)Climate/PrevailingWind.cs"                            Module="climate" />
     <GameModuleFile Include="$(Game)Climate/RuinSaved.cs"                                 Module="climate" />
     <GameModuleFile Include="$(Game)Climate/SlowSun.cs"                                   Module="climate" />
@@ -1494,7 +1495,6 @@
     <GameModuleFile Include="$(Game)Save/KeptWriting.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Save/LooseSaved.cs"                                   Module="save" />
     <GameModuleFile Include="$(Game)Save/MemorySaveStore.cs"                              Module="save" />
-    <GameModuleFile Include="$(Game)Save/PaceRecord.cs"                                   Module="save" />
     <GameModuleFile Include="$(Game)Save/RunMark.cs"                                      Module="save" />
     <GameModuleFile Include="$(Game)Save/SaveCompare.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Save/SaveGame.cs"                                     Module="save" />

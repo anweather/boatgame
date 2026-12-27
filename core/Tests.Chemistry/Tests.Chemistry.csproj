@@ -6,7 +6,6 @@
   <ItemGroup>
     <BoatModule Include="world" Why="every test project builds on world (Tests.props); the piece itself uses no game code" />
     <BoatModule Include="faces" Why="the test file ScarWatchTests.cs uses ScarHeard.cs" />
-    <BoatModule Include="save" Why="patches's PatchPack.cs uses PaceRecord.cs" />
     <BoatModule Include="frame" Why="landplan's WindCushion.cs uses TrueSize.cs" />
     <BoatModule Include="chances" Why="the test file FreakWaveTests.cs uses FreakWaves.cs" />
     <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />

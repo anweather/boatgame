@@ -13,7 +13,7 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   level 0 over a sea elsewhere would be wrong, not empty. `SkyInScene.Handed` is never missing: with no sky in the scene
   it answers the sky's defaults, and what only a drawn sky answers (the weather here and at a place, the first breeze,
   the hour at a time, the storm at a place) throws, naming it.
-- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Save`, `Boat.Light`, `Boat.Climate`, `Boat.Air`, `Boat.Far`; URP and the render pipelines' core.
+- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Light`, `Boat.Climate`, `Boat.Air`, `Boat.Far`; URP and the render pipelines' core.
 - **Shaders:** `Shaders/`: `Sky.shader`, `SkyCommon.hlsl`, `SkyOver.hlsl`, `StarField.hlsl` (the sea includes it), `SkyTufts.hlsl`, `CloudPass.shader`
   (the clouds' own render pass, `CloudFeature`), `FogWall.shader`, `Bolt.shader`, `SkyAmbient.compute`, `SkyTable.shader`, `ToneCurve.shader`, `StormGrade.shader`
   (a storm's grade, `StormGradeFeature`). **Tests:**
