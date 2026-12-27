@@ -31,19 +31,36 @@ public static class BenchScene
 
     static void SetWeather(BenchView v, bool ownWeather)
     {
+        if (SkyInScene.Handed.InScene is { } sky) sky.SetHour(v.hour);
+        Weather(v.weather, v.ownSky, ownWeather);
+    }
+
+    public static void Weather(ViewWeather weather, bool ownSky = false, bool ownWeather = false)
+    {
         var sky = SkyInScene.Handed.InScene;
         var sea = SeaInScene.Handed.InScene;
-        var weather = v.weather;
         if (sky != null)
         {
-            sky.SetHour(v.hour);
             sky.driveSea = false;
-            sky.force = weather.Overhead && !v.ownSky ? weather.sky : null;
-            sky.held = ownWeather || v.ownSky ? null : (at, into) => weather.Hold(sky.seed, at, into);
-            sky.heldFog = weather.fog > 0f && !v.ownSky ? new Fog.Amounts { fog = weather.fog } : null;
+            sky.force = weather.Overhead && !ownSky ? weather.sky : null;
+            sky.held = ownWeather || ownSky ? null : (at, into) => weather.Hold(sky.seed, at, into);
+            sky.heldFog = weather.fog > 0f && !ownSky ? new Fog.Amounts { fog = weather.fog } : null;
         }
         if (sea != null) sea.weather = weather.Sea;
         CalmWater.held = weather.glass > 0f ? weather.glass : -1f;
+        CalmWater.Again();
+    }
+
+    public static void ItsOwnWeather()
+    {
+        if (SkyInScene.Handed.InScene is { } sky)
+        {
+            sky.driveSea = true;
+            sky.force = null;
+            sky.held = null;
+            sky.heldFog = null;
+        }
+        CalmWater.held = -1f;
         CalmWater.Again();
     }
 

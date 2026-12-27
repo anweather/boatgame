@@ -1,0 +1,126 @@
+say the starting island by day
+wait 4
+head 60 5
+wait 3
+head 150 5
+wait 3
+head 240 5
+wait 3
+head 330 5
+wait 3
+head 0 50
+wait 3
+at w:300,-1,480
+wait 5
+head 90 0
+wait 3
+say the village
+at s:-12,22
+head 180 0
+wait 4
+head 0 0
+wait 4
+at s:4,-4
+stare s:0,0,0.6
+wait 4
+at s:21,42.5
+stare s:24.5,36,1
+wait 4
+at h0:0,1.2
+wait 3
+at h1:0,1.2
+wait 3
+at h2:0,1.2
+wait 3
+at h3:0,1.2
+wait 3
+at h4:0,1.2
+wait 3
+at h5:0,1.2
+wait 3
+at h6:0,1.2
+wait 3
+at h7:0,1.2
+wait 3
+at h8:0,1.2
+wait 3
+say things in the hand
+at s:-3,38
+head 81 0
+hands open shut
+takes Torch 1
+wait 4
+hands open open
+at w:540,1.5,869
+wait 4
+hands open shut
+takes RaftMat 1
+wait 4
+hands open open
+say the beach and the dock in each weather
+under wind
+at w:160,1.6,296
+head 90 10
+wait 4
+head 270 0
+wait 4
+at d:0,-14
+head 261 0
+wait 4
+head 81 0
+wait 4
+under still
+at w:160,1.6,296
+head 90 10
+wait 4
+head 270 0
+wait 4
+at d:0,-14
+head 261 0
+wait 4
+under rain
+wait 4
+at s:4,-4
+wait 4
+at w:160,1.6,296
+wait 4
+under storm
+wait 4
+at d:0,-14
+wait 5
+under fog
+wait 4
+at s:4,-4
+wait 4
+say the evening and the night
+under own
+hour 18
+at s:4,-4
+wait 5
+at d:0,-14
+head 265 -5
+wait 5
+under wind
+at w:160,1.6,296
+wait 5
+under own
+hour 19.5
+wait 5
+at s:4,-4
+head 0 -20
+wait 5
+hour 21.5
+wait 5
+at h3:0,1.2
+wait 3
+at d:0,-14
+head 81 -20
+wait 5
+at w:540,1.5,869
+head 0 -10
+wait 5
+hour 5.5
+wait 5
+at s:4,-4
+wait 5
+say done
