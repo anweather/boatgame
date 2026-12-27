@@ -338,7 +338,7 @@ public static class KitDrawn
     {
         var from = Paint(KitLook.Stone);
         if (from == null) return null;
-        var laid = new Texture2D(AfarSheet.Wide, sheet.High, TextureFormat.RGBA32, true) { name = "houses from afar", filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+        var laid = new Texture2D(sheet.Wide, sheet.High, TextureFormat.RGBA32, true) { name = "houses from afar", filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
         for (int level = 0; level < laid.mipmapCount; level++) laid.SetPixels32(sheet.Mips[level], level);
         laid.Apply(false, true);
         var material = StandInLooks.Paletted(from, laid, from.name + " (houses from afar)");

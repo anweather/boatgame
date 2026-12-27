@@ -501,7 +501,7 @@ public static class Program
         }
         Painted("plait", Paint.Plait());
         Painted("checker", Paint.Checker());
-        if (Program.sheet != null) Pixels("afarsheet", AfarSheet.Wide, Program.sheet.High, Array.ConvertAll(Program.sheet.Pixels, c => new Color(c.r / 255f, c.g / 255f, c.b / 255f)));
+        if (Program.sheet != null) Pixels("afarsheet", Program.sheet.Wide, Program.sheet.High, Array.ConvertAll(Program.sheet.Pixels, c => new Color(c.r / 255f, c.g / 255f, c.b / 255f)));
         if (things.Any(t => t.mesh.skins.Any(k => k.look == KitAfar.Look))) Pixels("tones", Tones.Wide, Tones.High, Array.ConvertAll(Tones.Pixels(), c => new Color(c.r / 255f, c.g / 255f, c.b / 255f)));
         if (sheet != null) Pixels("sheet", KitSheet.Width, sheet.height, sheet.Pixels());
         else foreach (var p in laidOn.Values) Pixels(p.name, p.width, p.height, p.Pixels());

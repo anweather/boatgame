@@ -72,7 +72,7 @@ public static class CityHouses
             t.at += k.corner;
             t.kits++;
             if (nearOnly) made.thinned += works ? 0 : k.recipe.near.Count;
-            else asked.Add(new CityAfar.Asked(k.recipe, k.plot != null));
+            else asked.Add(new CityAfar.Asked(k.recipe, k.plot != null || k.recipe.type == BoneFieldWall.Name));
         }
         made.afar = CityAfarKept.Laid(asked, AfarWorn.Folder);
         LowWork.For(0, made.tiles.Count, i =>
@@ -125,7 +125,7 @@ public static class CityHouses
     {
         var lod = tile.GetComponent<LODGroup>();
         if (lod == null) lod = tile.gameObject.AddComponent<LODGroup>();
-        KitLevels.Set(lod, new[] { whole, plain, block }, works ? new[] { EarthworksLaid.WholeTo, EarthworksLaid.PaintedTo, StandIns.CityBlockTo } : new[] { StandIns.CityWhole, StandIns.CityPlain, StandIns.CityBlockTo });
+        KitLevels.Set(lod, new[] { whole, plain, block }, works ? new[] { EarthworksLaid.WholeTo, EarthworksLaid.PaintedTo, StandIns.CityBlockTo } : new[] { StandIns.CityWhole, block == null ? StandIns.CityBlockTo : StandIns.CityPlain, StandIns.CityBlockTo });
     }
 
     public static Transform Solids(Transform houses) => Child(houses, "Buildings, solid");
