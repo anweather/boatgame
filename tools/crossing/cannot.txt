@@ -164,3 +164,6 @@ City/Look/CityBoardwalks.cs asks a city's kit what it is made of, and the kits' 
 City/Look/CityDecks.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
 IslandMaker/City/Trodden/CityTrodden.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
 IslandMaker/CityFloors.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
+FreshCity/FreshCity.cs holds the eight steps together, the last of which (FreshLife) hands the city to today's record and kits; the page is given the made shapes instead (tools/fresh-city-page)
+FreshCity/FreshIsland.cs asks the island maker for an island that fits, and its check keeps what it knows in a WeakReference (IslandCheck), which the browser has not got
+FreshCity/FreshLife.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)

@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A square of numbers over the land (#1792), one a cell, read between its cells: a height, a slope, how far a walk is. Every step of the fresh city reads and gives these, so each can be drawn alone.
-public sealed class Field
+public sealed class LandField
 {
     public readonly int wide;
     public readonly float cell;
     public readonly Vector2 from;
     public readonly float[] v;
 
-    public Field(int wide, float cell, Vector2 from)
+    public LandField(int wide, float cell, Vector2 from)
     {
         this.wide = wide;
         this.cell = cell;
@@ -18,11 +18,11 @@ public sealed class Field
         v = new float[wide * wide];
     }
 
-    public Field Like() => new(wide, cell, from);
+    public LandField Like() => new(wide, cell, from);
 
-    public static Field Of(int wide, float cell, Vector2 from, Func<Vector2, float> value)
+    public static LandField Of(int wide, float cell, Vector2 from, Func<Vector2, float> value)
     {
-        var f = new Field(wide, cell, from);
+        var f = new LandField(wide, cell, from);
         for (int c = 0; c < f.v.Length; c++) f.v[c] = value(f.At(c));
         return f;
     }
@@ -61,7 +61,7 @@ public sealed class Field
         return sum;
     }
 
-    public Field Blurred(float metres)
+    public LandField Blurred(float metres)
     {
         int r = Mathf.Max(1, Mathf.RoundToInt(metres / cell));
         var a = this;
@@ -69,7 +69,7 @@ public sealed class Field
         return a;
     }
 
-    Field Boxed(int r, int step)
+    LandField Boxed(int r, int step)
     {
         var to = Like();
         int across = step == 1 ? wide : 1;
@@ -89,11 +89,11 @@ public sealed class Field
 
     public static readonly int[] StepX = { 1, 0, -1, 0, 1, -1, -1, 1, 2, 1, -1, -2, -2, -1, 1, 2 }, StepY = { 0, 1, 0, -1, 1, 1, -1, -1, 1, 2, 2, 1, -1, -2, -2, -1 };
 
-    public Field Walked(IEnumerable<(int cell, float before)> starts, Func<int, int, float, float> cost, int[] came = null, float most = float.MaxValue, Func<int, bool> until = null)
+    public LandField Walked(IEnumerable<(int cell, float before)> starts, Func<int, int, float, float> cost, int[] came = null, float most = float.MaxValue, Func<int, bool> until = null)
     {
         var far = Like();
         Array.Fill(far.v, float.MaxValue);
-        var open = new Nearest(v.Length);
+        var open = new NearestFirst(v.Length);
         foreach (var (c, before) in starts)
         {
             if (before >= far.v[c]) continue;
@@ -122,14 +122,14 @@ public sealed class Field
     }
 }
 
-public sealed class Nearest
+public sealed class NearestFirst
 {
     float[] keys;
     int[] cells;
 
     public int Count { get; private set; }
 
-    public Nearest(int room)
+    public NearestFirst(int room)
     {
         keys = new float[Math.Max(16, room)];
         cells = new int[Math.Max(16, room)];

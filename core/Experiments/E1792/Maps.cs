@@ -14,7 +14,7 @@ public static class Maps
 
     public static string P(Vector2 p) => $"[{N(p.x)},{N(p.y)}]";
 
-    public static void Field(string file, Field f)
+    public static void Field(string file, LandField f)
     {
         using var to = new BinaryWriter(File.Create(file));
         foreach (float v in f.v) to.Write(v);
@@ -46,7 +46,7 @@ public static class Maps
 
     static string Ways(IEnumerable<FreshWay> ways) => "[" + string.Join(",", ways.Select(w => $"{{\"name\":\"{w.name}\",\"main\":{(w.main ? 1 : 0)},\"kind\":\"{w.kind}\",\"half\":{N(w.half)},\"y\":[{string.Join(",", w.line.Select(p => N(p.y)))}],\"line\":[{string.Join(",", w.line.Select(p => P(new Vector2(p.x, p.z))))}]}}")) + "]";
 
-    public static void Level(string folder, string step, Levelled l, SideStreets side = null, Plots plots = null)
+    public static void Level(string folder, string step, Levelled l, SideStreets side = null, FreshPlots plots = null)
     {
         Field(folder + $"/ground{step}.f32", l.ground);
         Field(folder + "/before.f32", l.before);

@@ -10,8 +10,17 @@ anything that lays today's plan.
 | 2 the land read | `LandRead` | slope, streams and what they flood, ridges, lee, ships' water, the best harbour |
 | 3 districts | `Districts` | the few places the rest hangs on, then rough shapes, each with its reason in one line |
 | 4 main ways | `MainWays` | the easiest ways between them, bridges |
+| 5 the ground levelled | `Levelled`, `FreshTerraces` | courts, terraces for rows of houses, a level strip beside each way as far as it is worth it, the walls |
+| 6 side streets | `SideStreets` | loose ends led on, lanes between rows, one piece, a reason at every corner and end |
+| 7 plots | `FreshPlots` | the works on the best front, greens, homes along the streets at their height |
+| 8 life | `FreshLife` | the whole told as a `CityPlan` for the paving, squares, houses and people; lamps, wells, goods; `Give` lays it on an `IslandShape` |
 
-- **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.IslandMaker`. No scene, no Unity component, any thread.
+`FreshCity` runs them all; `LandField` is a square of numbers over the land, `FreshLines` sums on lines.
+
+- **May reference:** `Boat.World`, `Boat.CityKindFaces`, `Boat.LandPlan`, `Boat.IslandMaker`. No scene, no Unity component, any thread.
 - **See it:** `dotnet run --project core/Experiments/E1792 -c Release -- map <folder> <seed>`, then
   `python3 core/Experiments/E1792/map.py <folder> <picture>`.
-- **Tests:** `core/Tests.Freshcity/`.
+- **At eye height:** `node tools/ashore-bench/bench.mjs draw 18 fresh <folder> --city lived --houses --plants --eyes f1,f2,f3`; its page: `tools/fresh-city-page/`.
+- **Tests:** `core/Tests.Freshcity/`, one promise a step on three islands.
+- **Gotchas:** an `EarthRun`'s stone stands to the right of its line's direction, so a line walked the other way builds the wall inside out. Pads are laid after the walls: give `Pad` what is taken.
+- **What it found:** `docs/research/looks/fresh-city/README.md`.

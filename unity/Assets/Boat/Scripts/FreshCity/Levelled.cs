@@ -9,7 +9,7 @@ public sealed class FreshCourt
     public float radius, y, ring;
 }
 
-public sealed class Strip
+public sealed class FreshStrip
 {
     public FreshWay way;
     public readonly float[][] deep = new float[2][];
@@ -17,16 +17,16 @@ public sealed class Strip
 
 public sealed class Levelled
 {
-    public const float WallHigh = 2.6f, Drop = 1f, WallsApart = 1.6f, BehindBy = 0.55f, HallWide = 14f, HeldFrom = 0.45f, WorthShare = 0.42f, HouseDeep = 13.5f, LeastDeep = 8.6f, Shoulder = 0.7f, CartGrade = 0.1f, SideGrade = 0.13f, TerraceGrade = 0.045f, Turf = 0.67f, Edge = 420f, OverSea = 2f, OverDeck = 1.55f, Look = 1f, Fine = 0.5f;
+    public const float WallHigh = 2.6f, Drop = 1f, WallsApart = 1.6f, BehindBy = 0.55f, HallWide = 14f, HeldFrom = 0.45f, WorthShare = 0.42f, HouseDeep = 13.5f, LeastDeep = 7.9f, Shoulder = 0.7f, CartGrade = 0.1f, SideGrade = 0.13f, TerraceGrade = 0.045f, Turf = 0.67f, Edge = 420f, OverSea = 2f, OverDeck = 1.55f, Look = 1f, Fine = 0.5f;
     public const float MarketRadius = 19f, QuayRadius = 14f, GreatRadius = 15f;
 
     public readonly MainWays main;
     public readonly LandRead read;
-    public readonly Field before;
-    public Field ground;
+    public readonly LandField before;
+    public LandField ground;
     public readonly List<FreshCourt> courts = new();
     public readonly List<FreshWay> ways = new();
-    public readonly List<Strip> strips = new();
+    public readonly List<FreshStrip> strips = new();
     public readonly List<EarthRun> runs = new();
     public int[] owner;
     public float cut, filled;
@@ -37,7 +37,7 @@ public sealed class Levelled
         var d = main.districts;
         read = d.read;
         var mid = Vector2.Lerp(d.quay, d.market, 0.75f);
-        before = Field.Of((int)(Edge * 2f / Fine) + 1, Fine, new Vector2(Mathf.Round(mid.x), Mathf.Round(mid.y)) - new Vector2(Edge, Edge), p => read.land.worn[p]);
+        before = LandField.Of((int)(Edge * 2f / Fine) + 1, Fine, new Vector2(Mathf.Round(mid.x), Mathf.Round(mid.y)) - new Vector2(Edge, Edge), p => read.land.worn[p]);
         Court("landing", "the landing", d.quay - d.seaward * 6f, QuayRadius, 3f);
         Court("market", "the market", d.market, MarketRadius, 9f);
         Court("great", "the hall's court", d.great, GreatRadius, 5f);
@@ -51,7 +51,7 @@ public sealed class Levelled
         }
         ways.Add(hard);
         HallGround();
-        foreach (var w in Terraces.Traced(this))
+        foreach (var w in FreshTerraces.Traced(this))
         {
             Graded(w, TerraceGrade);
             if (Share(Deepened(w)) > WorthShare) ways.Add(w);
@@ -145,7 +145,7 @@ public sealed class Levelled
         }
         foreach (var b in main.bridges)
             for (int k = 0; k < n; k++)
-                if (Lines.Off(w.Flat(k), b.from, b.to) < w.half + 1f && w.Nearest((b.from + b.to) * 0.5f, out _) < 4f) pins.Add((k, b.y));
+                if (FreshLines.Off(w.Flat(k), b.from, b.to) < w.half + 1f && w.Nearest((b.from + b.to) * 0.5f, out _) < 4f) pins.Add((k, b.y));
         for (int i = 1; i < pins.Count; i++)
             for (int j = 0; j < i; j++) grade = Mathf.Max(grade, Mathf.Abs(pins[i].y - pins[j].y) / Mathf.Max(2f, Mathf.Abs(along[pins[i].k] - along[pins[j].k])) * 1.02f);
         for (int k = 0; k < n; k++)
@@ -172,9 +172,9 @@ public sealed class Levelled
         return new Vector2(way.y, -way.x) * (side == 1 ? 1f : -1f);
     }
 
-    Strip Deepened(FreshWay w)
+    FreshStrip Deepened(FreshWay w)
     {
-        var s = new Strip { way = w };
+        var s = new FreshStrip { way = w };
         int n = w.line.Count;
         for (int side = 0; side < 2; side++)
         {
@@ -203,7 +203,7 @@ public sealed class Levelled
         return s;
     }
 
-    static float Share(Strip s)
+    static float Share(FreshStrip s)
     {
         int holds = 0;
         foreach (var side in s.deep)
@@ -214,7 +214,7 @@ public sealed class Levelled
 
     static bool Worth(FreshWay w) => w.kind != CityStreetKind.Lane;
 
-    bool Kept(Vector2 p, bool raised) => read.toStream[p] > 5f && (raised ? before[p] > 0.35f : read.Dry(p) && before[p] > LandRead.SeaFlood);
+    bool Kept(Vector2 p, bool raised) => read.toStream[p] > 5f && (raised ? before[p] > 0.35f : read.Dry(p) && before[p] > LandRead.WavesReach);
 
     void Shaped()
     {
@@ -288,16 +288,16 @@ public sealed class Levelled
             }
     }
 
-    bool CrossesABridge(Vector2 p) => read.toStream[p] < 1.5f && main.bridges.Exists(b => Lines.Off(p, b.from, b.to) < 9f);
+    bool CrossesABridge(Vector2 p) => read.toStream[p] < 1.5f && main.bridges.Exists(b => FreshLines.Off(p, b.from, b.to) < 9f);
 
-    public void Pad(Vector2 at, Vector2 front, float wide, float deep, float y, string name)
+    public void Pad(Vector2 at, Vector2 front, float wide, float deep, float y, string name, System.Func<Vector2, bool> taken)
     {
         var side = new Vector2(front.y, -front.x);
         int own = 2000 + pads++;
         foreach (int o in Round(at, (wide + deep) * 0.5f + 1f))
         {
             var d = ground.At(o) - at;
-            if (Mathf.Abs(Vector2.Dot(d, front)) > deep * 0.5f || Mathf.Abs(Vector2.Dot(d, side)) > wide * 0.5f || owner[o] >= 2000 && owner[o] != own || owner[o] >= 0 && owner[o] < 2000 && Mathf.Abs(ground.v[o] - y) < 0.3f || OnAWay(ground.At(o))) continue;
+            if (Mathf.Abs(Vector2.Dot(d, front)) > deep * 0.5f || Mathf.Abs(Vector2.Dot(d, side)) > wide * 0.5f || owner[o] >= 0 && owner[o] < 2000 && Mathf.Abs(ground.v[o] - y) < 0.3f || OnAWay(ground.At(o)) || taken(ground.At(o))) continue;
             ground.v[o] = y;
             owner[o] = own;
         }

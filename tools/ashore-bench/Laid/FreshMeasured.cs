@@ -248,7 +248,7 @@ public static class FreshMeasured
         public float[] From(IEnumerable<Vector2> to)
         {
             var far = Enumerable.Repeat(float.MaxValue, at.Count).ToArray();
-            var open = new Nearest(at.Count);
+            var open = new NearestFirst(at.Count);
             foreach (var p in to)
                 for (int k = 0; k < at.Count; k++)
                     if ((at[k] - p).magnitude is var d && d < 24f && d < far[k])

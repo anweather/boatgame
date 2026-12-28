@@ -80,6 +80,11 @@ public static class Program
             CityAsked.Said(int.Parse(args[1]), int.Parse(args[2]), args.Skip(3).Where(a => a.Contains('>')));
             return 0;
         }
+        if (args[0] == "fresh-page")
+        {
+            FreshPage.Write(int.Parse(args[1]), args[2]);
+            return 0;
+        }
         if (args[0] == "fresh-line")
         {
             var v = args[2].Split(':').Select(w => float.Parse(w, Inv)).ToArray();

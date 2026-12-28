@@ -42,7 +42,7 @@ public sealed class FreshWay
     public float Nearest(Vector2 p, out float y) => Nearest(p, out y, out _, out _);
 }
 
-public sealed class Bridge
+public sealed class FreshBridge
 {
     public Vector2 from, to;
     public float y;
@@ -51,12 +51,12 @@ public sealed class Bridge
 
 public sealed class MainWays
 {
-    public const float Trodden = 0.55f, StreamDear = 26f, Half = 3.6f, FieldHalf = 2.2f, Every = 4f, BridgeOver = 1.6f;
+    public const float Trodden = 0.55f, StreamDear = 26f, Half = 3.6f, Every = 4f, BridgeOver = 1.6f;
 
     public readonly Districts districts;
     public readonly List<FreshWay> all = new();
-    public readonly List<Bridge> bridges = new();
-    readonly Field trodden;
+    public readonly List<FreshBridge> bridges = new();
+    readonly LandField trodden;
 
     public MainWays(Districts d)
     {
@@ -96,14 +96,14 @@ public sealed class MainWays
         while (first < cells.Count - 1 && trodden.v[cells[first]] > 0.5f && trodden.v[cells[first + 1]] > 0.5f) first++;
         int last = cells.Count - 1;
         while (last > first && trodden.v[cells[last]] > 0.5f && trodden.v[cells[last - 1]] > 0.5f) last--;
-        if (last - first < 5) return;
+        if (last - first < 2) return;
         var line = cells.GetRange(first, last - first + 1).ConvertAll(c => h.At(c));
         if (first == 0) line[0] = from;
         else line[0] = OnAWay(line[0]);
         if (last == cells.Count - 1) line[line.Count - 1] = to;
         else line[line.Count - 1] = OnAWay(line[line.Count - 1]);
         var way = new FreshWay { name = name, why = why, main = main, rank = main ? RoadRank.Major : RoadRank.Minor, half = main ? Half : 2.7f };
-        foreach (var p in Lines.Even(Lines.Eased(line, 5), Every)) way.line.Add(new Vector3(p.x, h[p], p.y));
+        foreach (var p in FreshLines.Even(FreshLines.Eased(line, 5), Every)) way.line.Add(new Vector3(p.x, h[p], p.y));
         all.Add(way);
         foreach (var p in way.line)
             for (int dy = -1; dy <= 1; dy++)
@@ -134,7 +134,7 @@ public sealed class MainWays
                     var way = (w.Flat(Mathf.Min(k + 1, w.line.Count - 1)) - w.Flat(Mathf.Max(0, k - 2))).normalized;
                     var at = read.land.Station(s, j);
                     if (bridges.Exists(b => (Vector2.Lerp(b.from, b.to, 0.5f) - at).magnitude < 16f)) continue;
-                    bridges.Add(new Bridge { from = at - way * half, to = at + way * half, on = w, y = Mathf.Max(FreshLand.Bed(s, j) + BridgeOver, Mathf.Max(read.Height(at - way * half), read.Height(at + way * half))) });
+                    bridges.Add(new FreshBridge { from = at - way * half, to = at + way * half, on = w, y = Mathf.Max(FreshLand.Bed(s, j) + BridgeOver, Mathf.Max(read.Height(at - way * half), read.Height(at + way * half))) });
                 }
     }
 
@@ -143,6 +143,6 @@ public sealed class MainWays
         var land = districts.read.land;
         foreach (var s in land.streams.all)
             for (int k = 1; k < s.many; k++)
-                if (Lines.Cross(a, b, land.Station(s, k - 1), land.Station(s, k), out _)) yield return (s, k);
+                if (FreshLines.Cross(a, b, land.Station(s, k - 1), land.Station(s, k), out _)) yield return (s, k);
     }
 }

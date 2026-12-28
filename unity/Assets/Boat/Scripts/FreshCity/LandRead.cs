@@ -4,10 +4,10 @@ using UnityEngine;
 // Step 2 of a fresh city (#1792): what the worn land offers, a map of each and no plan yet: how steep it is, where the streams run and what they flood, where the ground is dry and level, the ridges, the shelter from the weather, where a ship finds deep water, and the best harbour of the whole shore with the reasons in numbers.
 public sealed class LandRead
 {
-    public const float ShipDeep = 4.5f, Gentle = 0.1f, Steep = 0.32f, FloodOver = 1.3f, SeaFlood = 1.7f, StreamSees = 70f, ShelterTo = 240f, HarbourEvery = 12f, Behind = 280f, MouthWithin = 230f, OpenTo = 900f, LongestDredge = 70f;
+    public const float ShipDeep = 4.5f, Gentle = 0.1f, Steep = 0.32f, FloodOver = 1.3f, WavesReach = 1.7f, StreamSees = 70f, ShelterTo = 240f, HarbourEvery = 12f, Behind = 280f, MouthWithin = 230f, OpenTo = 900f, LongestDredge = 70f;
 
     public readonly FreshLand land;
-    public readonly Field slope, toStream, overStream, flood, ridge, shelter, toDeep, smooth;
+    public readonly LandField slope, toStream, overStream, flood, ridge, shelter, toDeep, smooth;
     public readonly int[] streamAt;
     public readonly List<Vector2> springs = new();
     public Harbour harbour;
@@ -23,26 +23,26 @@ public sealed class LandRead
         this.land = land;
         var h = land.worn;
         smooth = h.Blurred(14f);
-        slope = Field.Of(h.wide, h.cell, h.from, p => h.Uphill(p, 6f).magnitude);
+        slope = LandField.Of(h.wide, h.cell, h.from, p => h.Uphill(p, 6f).magnitude);
         toStream = h.Like();
         overStream = h.Like();
         streamAt = new int[h.v.Length];
         Streams();
         flood = h.Like();
-        for (int c = 0; c < h.v.Length; c++) flood.v[c] = h.v[c] > 0f && (h.v[c] < SeaFlood || overStream.v[c] < FloodOver && toStream.v[c] < 40f) ? 1f : 0f;
+        for (int c = 0; c < h.v.Length; c++) flood.v[c] = h.v[c] > 0f && (h.v[c] < WavesReach || overStream.v[c] < FloodOver && toStream.v[c] < 40f) ? 1f : 0f;
         var broad = h.Blurred(60f);
         ridge = h.Like();
         for (int c = 0; c < h.v.Length; c++) ridge.v[c] = h.v[c] > 0f ? h.v[c] - broad.v[c] : 0f;
-        shelter = Field.Of(h.wide, h.cell, h.from, Sheltered);
+        shelter = LandField.Of(h.wide, h.cell, h.from, Sheltered);
         toDeep = Deep();
         harbour = BestHarbour();
     }
 
     public float Height(Vector2 p) => land.worn[p];
 
-    public bool Dry(Vector2 p) => land.worn[p] > SeaFlood && flood[p] < 0.5f;
+    public bool Dry(Vector2 p) => land.worn[p] > WavesReach && flood[p] < 0.5f;
 
-    public bool Builds(int c) => land.worn.v[c] > SeaFlood && flood.v[c] < 0.5f && slope.v[c] < Steep;
+    public bool Builds(int c) => land.worn.v[c] > WavesReach && flood.v[c] < 0.5f && slope.v[c] < Steep;
 
     void Streams()
     {
@@ -82,7 +82,7 @@ public sealed class LandRead
         return Mathf.Clamp01(most * 5f);
     }
 
-    Field Deep()
+    LandField Deep()
     {
         var h = land.worn;
         var open = h.Walked(new[] { (0, 0f) }, (a, b, step) => h.v[b] <= -ShipDeep ? step : float.MaxValue);
@@ -132,7 +132,7 @@ public sealed class LandRead
             for (float x = -Behind; x <= Behind; x += 14f)
             {
                 var p = at + new Vector2(x, y);
-                if (x * x + y * y > Behind * Behind || !h.Holds(p) || h[p] < SeaFlood || h[p] > 34f || !Dry(p)) continue;
+                if (x * x + y * y > Behind * Behind || !h.Holds(p) || h[p] < WavesReach || h[p] > 34f || !Dry(p)) continue;
                 ground += Mathf.Clamp01((Steep - slope[p]) / (Steep - Gentle)) * (1f - 0.5f * (x * x + y * y) / (Behind * Behind));
             }
         o.ground = ground / 600f;

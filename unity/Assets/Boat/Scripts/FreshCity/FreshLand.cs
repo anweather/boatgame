@@ -7,7 +7,7 @@ public sealed class FreshLand
     public const int Years = 25000;
 
     public readonly IslandShape shape;
-    public readonly Field hills, worn;
+    public readonly LandField hills, worn;
     public readonly StreamBeds streams;
     public readonly LongAges ages;
     public readonly Vector2 weatherFrom;
@@ -19,7 +19,7 @@ public sealed class FreshLand
         float reach = shape.recipe.OwnLandReach + Past;
         int wide = Mathf.CeilToInt(2f * reach / Cell / 8f) * 8 + 1;
         var from = -new Vector2(wide / 2, wide / 2) * Cell;
-        hills = Field.Of(wide, Cell, from, p => shape.Natural(p));
+        hills = LandField.Of(wide, Cell, from, p => shape.Natural(p));
         var a = new AgesAsked { seed = shape.recipe.seed, wide = wide, cell = Mathf.RoundToInt(Cell * 256f), years = years, ground = new int[wide * wide], holds = new int[wide * wide] };
         for (int c = 0; c < a.ground.Length; c++)
         {

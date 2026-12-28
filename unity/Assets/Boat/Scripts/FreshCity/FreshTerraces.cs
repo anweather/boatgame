@@ -2,14 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The terraces of a fresh city (#1792), part of step 5: streets drawn along the hill where people are to live, one over the other, as far apart as the slope lets a row of houses each side stand (34 m), or a row of shallower ones (30 m), and none where it is too steep. On level ground they run with the nearest main way instead. A line ends where it comes near another, on wet ground, at a court or at its district's edge.
-public static class Terraces
+public static class FreshTerraces
 {
     public const float Step = 3f, TwoRows = 34f, OneRow = 30f, TwoUnder = 0.115f, SteepestTerrace = 0.25f, LevelUnder = 0.05f, Least = 34f, Longest = 230f, Half = 2.6f, SeedEvery = 6f, Joins = 0.62f;
     static readonly string[] Names = { "Fleece", "Bell", "Thatch", "Hazel", "Lark", "Chalk", "Fold", "Crook", "Barley", "Loom", "Rope", "Net", "Apple", "Lamb", "Flint", "Honey", "Spindle", "Shepherd", "Wether", "Teasel", "Woad", "Madder", "Gull", "Candle" };
 
     public static string Name(int k, string word) => Names[k % Names.Length] + (k >= Names.Length ? " Upper" : "") + " " + word;
 
-    public static bool Lives(string kind) => kind is Districts.Core or Districts.Upper or Districts.Later or Districts.Poor or Districts.Works or Districts.Market or Districts.Quay or Districts.Great;
+    public static bool Lives(string kind) => kind is Districts.Core or Districts.Upper or Districts.Later or Districts.Poor or Districts.Works or Districts.MarketPlace or Districts.Quay or Districts.Great;
 
     static float Apart(float slope) => slope < TwoUnder ? TwoRows : OneRow;
 
@@ -39,7 +39,7 @@ public static class Terraces
     static FreshWay Way(Levelled l, List<Vector2> line, int k)
     {
         var w = new FreshWay { name = Name(k, "Row"), why = "along the hill, for a row of houses", rank = RoadRank.Minor, half = Half, terrace = true };
-        foreach (var p in Lines.Even(Lines.Eased(line, 3), MainWays.Every)) w.line.Add(new Vector3(p.x, l.before[p], p.y));
+        foreach (var p in FreshLines.Even(FreshLines.Eased(line, 3), MainWays.Every)) w.line.Add(new Vector3(p.x, l.before[p], p.y));
         return w;
     }
 

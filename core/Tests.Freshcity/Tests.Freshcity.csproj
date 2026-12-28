@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>freshcity</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="freshcity;world;landplan;islandmaker;citykindfaces;materials;paths;kit" />
+  </ItemGroup>
+</Project>

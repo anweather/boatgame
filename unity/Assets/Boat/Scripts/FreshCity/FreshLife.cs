@@ -3,22 +3,22 @@ using System.Linq;
 using UnityEngine;
 
 // Step 8 of a fresh city (#1792): work and life. What the planner found is told as the plain record every part of the game reads (CityPlan: streets, places, plots, what stands in the streets), with none of today's planner asked: the paving, the squares' rules, the houses, the walls and the people take it from there. Then what the days need: lamps where the next is always seen, a well, a trough, a tree or a bench at the corners given to them, nets and boats by the landing, wood and barrels in the lanes, fields and gardens on the good soil.
-public sealed class Life
+public sealed class FreshLife
 {
-    public const float LampMain = 15f, LampSide = 24f, CornerRound = 4.2f, PierPast = 14f, GardenRound = 42f, FieldRound = 95f, SquareSunk = 0.1f, Tucked = 1f;
+    public const float LampMain = 15f, LampSide = 24f, Carry = 85f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, CornerRound = 4.2f, PierPast = 14f, GardenRound = 42f, FieldRound = 95f, SquareSunk = 0.1f, Tucked = 1f;
 
-    public readonly Plots plots;
+    public readonly FreshPlots plots;
     public readonly Levelled level;
     public readonly CityPlan plan;
     readonly Districts districts;
 
-    public Life(Plots plots, string name, int seed)
+    public FreshLife(FreshPlots plots, string name, int seed)
     {
         this.plots = plots;
         level = plots.level;
         districts = plots.districts;
         var harbour = districts.read.harbour;
-        var theme = CityThemes.Find("chalk");
+        var theme = System.Array.Find(CityThemes.All, t => t.home == level.read.land.shape.recipe.biome.id);
         plan = new CityPlan
         {
             theme = theme, name = name, centre = districts.market, market = districts.market, marketRadius = Levelled.MarketRadius, radius = 260f, wind = districts.read.land.weatherFrom,
@@ -35,11 +35,12 @@ public sealed class Life
         plan.quayLandings.Add(plan.quay);
         Lamps();
         AtTheCorners();
+        WaterForAll();
         ByTheWater();
         ByTheHouses();
     }
 
-    static string QuarterOf(string kind) => kind switch { Districts.Market => "Market", Districts.Quay => "Quay", Districts.Works or Districts.Poor => "Yards", Districts.Great or Districts.Upper => "Hill", Districts.Gardens => "Fields", _ => "Rows" };
+    static string QuarterOf(string kind) => kind switch { Districts.MarketPlace => "Market", Districts.Quay => "Quay", Districts.Works or Districts.Poor => "Yards", Districts.Great or Districts.Upper => "Hill", Districts.Gardens => "Fields", _ => "Rows" };
 
     void Streets()
     {
@@ -170,6 +171,17 @@ public sealed class Life
         }
     }
 
+    void WaterForAll()
+    {
+        foreach (var p in plots.all)
+        {
+            if (!p.Home || plan.areas.Exists(a => a.kind != CityOpen.Green && (a.at - p.at).magnitude < Carry) || plan.furniture.Exists(f => f.kind == "well-head" && (f.at - p.at).magnitude < Carry)) continue;
+            var side = new Vector2(p.front.y, -p.front.x);
+            foreach (float along in new[] { 0f, 8f, -8f, 14f, -14f })
+                if (Put("well-head", p.at + p.front * (p.deep * 0.5f + p.on.half * 2f + 2.2f) + side * along, -p.front, side)) break;
+        }
+    }
+
     void ByTheWater()
     {
         var along = new Vector2(plan.seaward.y, -plan.seaward.x);
@@ -215,6 +227,9 @@ public sealed class Life
     {
         if (!level.ground.Holds(p)) return level.read.land.worn[p];
         float h = level.ground[p];
+        var off = p - plan.quay;
+        float along = Vector2.Dot(off, plan.seaward);
+        if (along > 0.4f && along < (plan.quayEnd - plan.quay).magnitude && Mathf.Abs(off.x * plan.seaward.y - off.y * plan.seaward.x) < QuayHalf) return Mathf.Min(h, UnderTheBoards);
         foreach (var c in level.courts)
             if ((p - c.at).sqrMagnitude < (c.radius - 0.2f) * (c.radius - 0.2f)) return h - SquareSunk;
         return h;

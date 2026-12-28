@@ -40,6 +40,9 @@ public static class FreshEyes
             return best;
         }
         float Ahead(Vector2 at, Vector2 way) => plan.plots.Count(p => (p.at - at).magnitude < 34f && Vector2.Dot((p.at - at).normalized, way) > 0.5f);
+        int Beside(Vector2 at, Vector2 way, float hand) => plan.plots.Count(p => (p.at - at).magnitude < 26f && Vector2.Dot(p.at - at, way) > 2f && Vector2.Dot(p.at - at, new Vector2(way.y, -way.x)) * hand > 0f);
+        float Held(Vector2 at, Vector2 way) => Mathf.Min(Beside(at, way, 1f), Beside(at, way, -1f)) * 1.5f - plan.areas.Count(a => a.kind == CityOpen.Green && (a.at - at).magnitude < 30f) * 6f;
+        (CityStreet s, int k, bool on) Families() => Best(s => !StreetUpkeep.Lane(s) && !s.main, (s, at, way) => Ahead(at, way) + Homes(s, at, 30f) * 0.2f + Held(at, way));
         var great = plan.great?.at ?? plan.market;
         switch (name[1])
         {
@@ -54,7 +57,7 @@ public static class FreshEyes
                 var l = Best(s => StreetUpkeep.Lane(s), (s, at, way) => Ahead(at, way) - s.way.halfWidth * 2f);
                 return Along(l.s, l.k, l.on);
             case '5':
-                var h = Best(s => !StreetUpkeep.Lane(s) && !s.main, (s, at, way) => Ahead(at, way) + Homes(s, at, 30f) * 0.2f);
+                var h = Families();
                 return Along(h.s, h.k, h.on);
             case '6':
                 var g = Best(_ => true, (s, at, way) => (great - at).magnitude is var d && d > 45f && d < 120f && Seen(ground, At(at, Up), At(great, 6f)) ? Vector2.Dot(way, (great - at).normalized) * 3f + (s.main ? 2f : 0f) - Mathf.Abs(d - 70f) * 0.02f : -9f);
@@ -63,7 +66,8 @@ public static class FreshEyes
                 var o = Best(_ => true, (s, at, way) => ground(at) * 0.4f + Vector2.Dot(way, (plan.quay - at).normalized) * 2f - Mathf.Max(0f, (at - plan.market).magnitude - 220f) * 0.1f);
                 return (Along(o.s, o.k, o.on).Item1 + Vector3.up * 1.5f, At(Vector2.Lerp(plan.market, plan.quay, 0.4f), 0f));
             default:
-                var w = Best(s => !StreetUpkeep.Lane(s), (s, at, way) => Mathf.Min(3f, Mathf.Abs(ground(at + new Vector2(way.y, -way.x) * 17f) - ground(at - new Vector2(way.y, -way.x) * 17f))) + Ahead(at, way) * 0.3f);
+                var other = Flat(Families() is var f ? f.s.way.points[f.k] : default);
+                var w = Best(s => !StreetUpkeep.Lane(s), (s, at, way) => ((at - other).magnitude < 60f ? -20f : 0f) + Held(at, way) * 0.6f + Mathf.Min(3f, Mathf.Abs(ground(at + new Vector2(way.y, -way.x) * 17f) - ground(at - new Vector2(way.y, -way.x) * 17f))) + Ahead(at, way) * 0.3f);
                 return Along(w.s, w.k, w.on);
         }
     }

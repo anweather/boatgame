@@ -1125,6 +1125,11 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         }
         if (plan.planted != null) Planted?.Invoke(this, w.seed, p, plan, shape);
         lock (took) parts[(w.seed, p.key)] = (t1 - t0, t2 - t1, t3 - t2, Clock() - t3);
+        return Kept(w, p, plan, shape, sites);
+    }
+
+    IslandPlan Kept(Laid w, PlacedIsland p, IslandPlan plan, IslandShape shape, IslandSites sites)
+    {
         lock (w)
         {
             if (w.made.TryGetValue(p.key, out var raced)) return raced;

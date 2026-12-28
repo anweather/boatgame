@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Plain sums on lines for the fresh city (#1792): eased, walked at an even step, crossed.
-public static class Lines
+public static class FreshLines
 {
     public static List<Vector2> Eased(List<Vector2> line, int passes)
     {

@@ -18,6 +18,13 @@ public static class Program
                 var o = new LandRead(new FreshLand(Island(s), GroundLayers.WeatherFrom(s))).harbour;
                 Console.WriteLine($"{s}: score {o.score:0.00} deep {o.deepOff:0} shut {o.sheltered:0.00} ground {o.ground:0.00} water {o.water:0.00} at {o.shore.x:0},{o.shore.y:0}");
             }
+        if (what == "near")
+        {
+            var city = new FreshCity(Island(int.Parse(args[2])), new Vector2(0.6f, 0.8f), "Wether", int.Parse(args[2]));
+            var at = new Vector2(float.Parse(args[3]), float.Parse(args[4]));
+            foreach (var p in city.plots.all.Where(p => (p.at - at).magnitude < 22f)) Console.WriteLine($"{p.type} {p.at} front {p.front} {p.wide} by {p.deep} at {p.y:0.00} on {p.on?.name}");
+            for (float y = 9f; y >= -9f; y -= 1f) Console.WriteLine(string.Join(" ", Enumerable.Range(-9, 19).Select(x => $"{city.level.ground[at + new Vector2(x, y)]:0.0}/{city.level.owner[city.level.ground.CellOf(at + new Vector2(x, y))]}".PadLeft(9))));
+        }
         if (what == "map") Map(folder, int.Parse(args[2]));
     }
 
@@ -75,17 +82,17 @@ public static class Program
         Console.WriteLine($"  {level.ways.Count} ways, {level.ways.Sum(w => w.Length):0} m; {side.corners.Count} corners: {string.Join(", ", side.corners.GroupBy(c => c.reason).Select(g => $"{g.Count()} {g.Key}"))}; ends: {string.Join(", ", side.ends.Select(e => e.reason))}; {side.Pieces().Distinct().Count()} pieces");
         Maps.Level(folder, "6", level, side);
         Said("(written)");
-        var plots = new Plots(side);
+        var plots = new FreshPlots(side);
         Said("7 the plots");
         Console.WriteLine($"  {plots.Houses} homes, {plots.all.Count - plots.Houses} others ({string.Join(", ", plots.all.Where(p => !p.Home).Select(p => p.type))}); without {string.Join(", ", plots.without)}; {string.Join(", ", plots.all.Where(p => p.Home).GroupBy(p => p.district.kind).Select(g => $"{g.Key} {g.Count()}"))}");
         Maps.Level(folder, "7", level, side, plots);
         Said("(written)");
-        var life = new Life(plots, "Wether", seed);
+        var life = new FreshLife(plots, "Wether", seed);
         Said("8 the life");
         Console.WriteLine($"  {life.plan.people} people, {string.Join(", ", life.plan.FurnitureByKind().Select(f => f.Value + " " + f.Key))}");
     }
 
-    public static Relief Shaded(Field f)
+    public static Relief Shaded(LandField f)
     {
         var r = new Relief(f.wide, f.wide, f.cell) { origin = f.from };
         Array.Copy(f.v, r.h, f.v.Length);

@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 // Step 6 of a fresh city (#1792): the side streets and lanes that tie the terraces to the main ways and to each other, so that a block can be walked round: first every loose end goes on to the next way if the hill lets it, then lanes climb between the rows where they lie far apart from another crossing, by steps where it is steep, then whatever is still apart is joined by the easiest walk. An end left over is kept only for a reason (a view, a yard) or cut back. Where ways meet there is a corner, and each corner is given its reason: water first, so that no door is far from it, then a tree to sit under, a shrine, a shop, a view of the great house.
-public sealed class Corner
+public sealed class FreshCorner
 {
     public Vector2 at;
     public float y;
@@ -17,7 +17,7 @@ public sealed class SideStreets
     public const float LaneHalf = 1.6f, CrossEvery = 46f, CrossApart = 30f, CrossMost = 62f, CrossLeast = 13f, Steepest = 0.62f, EndSees = 58f, WaterWithin = 75f, StairsFrom = 0.2f;
 
     public readonly Levelled level;
-    public readonly List<Corner> corners = new();
+    public readonly List<FreshCorner> corners = new();
     public readonly List<(Vector2 at, string reason)> ends = new();
     int lanes;
 
@@ -40,7 +40,7 @@ public sealed class SideStreets
         for (float t = 2f; t < far - 2f; t += 2f)
         {
             var p = Vector2.Lerp(a, b, t / far);
-            if (!level.read.Dry(p) || level.read.toStream[p] < 4f || level.before[p] < LandRead.SeaFlood) return false;
+            if (!level.read.Dry(p) || level.read.toStream[p] < 4f || level.before[p] < LandRead.WavesReach) return false;
             if (level.ByTheHall(p, LaneHalf + 1.5f)) return false;
             foreach (var w in level.ways)
                 if (System.Array.IndexOf(but, w) < 0 && w.Nearest(p, out _) < w.half + LaneHalf + 2f) return false;
@@ -53,7 +53,7 @@ public sealed class SideStreets
     {
         float far = (b - a).magnitude;
         bool steep = Mathf.Abs(ya - yb) / Mathf.Max(1f, far) > StairsFrom;
-        var w = new FreshWay { name = Terraces.Name(lanes++ * 5 + 2, steep ? "Steps" : "Lane"), why = why, rank = RoadRank.Lane, kind = CityStreetKind.Lane, half = LaneHalf };
+        var w = new FreshWay { name = FreshTerraces.Name(lanes++ * 5 + 2, steep ? "Steps" : "Lane"), why = why, rank = RoadRank.Lane, kind = CityStreetKind.Lane, half = LaneHalf };
         var line = new List<Vector2> { a };
         int n = Mathf.Max(2, Mathf.RoundToInt(far / 3f));
         var side = new Vector2((b - a).y, -(b - a).x) / Mathf.Max(far, 1f);
@@ -110,7 +110,7 @@ public sealed class SideStreets
             if (o == from) continue;
             for (int k = 1; k < o.line.Count; k++)
             {
-                if (!Lines.Cross(at + way * 1.5f, at + way * most, o.Flat(k - 1), o.Flat(k), out float t) || t >= best) continue;
+                if (!FreshLines.Cross(at + way * 1.5f, at + way * most, o.Flat(k - 1), o.Flat(k), out float t) || t >= best) continue;
                 best = t;
                 to = Vector2.Lerp(at + way * 1.5f, at + way * most, t);
                 o.Nearest(to, out y);
@@ -211,9 +211,9 @@ public sealed class SideStreets
         cells.Add(h.At(c));
         cells.Reverse();
         cells[0] = On(from, cells[0], out float ya);
-        cells[^1] = On(to, cells[^1], out float yb);
-        var link = new FreshWay { name = Terraces.Name(lanes++ * 5 + 2, "Lane"), why = "joins rows that lay apart", rank = RoadRank.Lane, kind = CityStreetKind.Lane, half = LaneHalf + 0.3f };
-        foreach (var p in Lines.Even(Lines.Eased(cells, 3), 3f)) link.line.Add(new Vector3(p.x, level.before[p], p.y));
+        cells[cells.Count - 1] = On(to, cells[cells.Count - 1], out float yb);
+        var link = new FreshWay { name = FreshTerraces.Name(lanes++ * 5 + 2, "Lane"), why = "joins rows that lay apart", rank = RoadRank.Lane, kind = CityStreetKind.Lane, half = LaneHalf + 0.3f };
+        foreach (var p in FreshLines.Even(FreshLines.Eased(cells, 3), 3f)) link.line.Add(new Vector3(p.x, level.before[p], p.y));
         level.Graded(link, 0.16f);
         return link;
     }
@@ -257,7 +257,7 @@ public sealed class SideStreets
                 var by = level.ways.Where(o => o != w && o.Nearest(p, out _) < o.half + 1.6f).ToList();
                 if (by.Count == 0) continue;
                 var c = corners.Find(o => (o.at - p).magnitude < 7f);
-                if (c == null) corners.Add(c = new Corner { at = p, y = w.line[k].y });
+                if (c == null) corners.Add(c = new FreshCorner { at = p, y = w.line[k].y });
                 if (!c.ways.Contains(w)) c.ways.Add(w);
                 foreach (var o in by)
                     if (!c.ways.Contains(o)) c.ways.Add(o);

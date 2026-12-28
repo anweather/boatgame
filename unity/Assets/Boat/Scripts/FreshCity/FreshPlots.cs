@@ -14,7 +14,7 @@ public sealed class FreshPlot
     public bool Home => role is BuildingRole.House or BuildingRole.PoorHouse;
 }
 
-public sealed class Plots
+public sealed class FreshPlots
 {
     public const float Off = 0.35f, OffLevel = 0.45f, GreenPad = 1.9f, CorePad = 2.5f;
     public const int Wanted = 122;
@@ -26,7 +26,7 @@ public sealed class Plots
     public readonly List<string> without = new();
     public readonly List<FreshPlot> greens = new();
 
-    public Plots(SideStreets streets)
+    public FreshPlots(SideStreets streets)
     {
         this.streets = streets;
         level = streets.level;
@@ -40,9 +40,9 @@ public sealed class Plots
 
     public static IEnumerable<(string type, string near, float wide, float deep, BuildingRole role)> Works()
     {
-        yield return ("inn", Districts.Market, 12f, 18f, BuildingRole.Shop);
-        yield return ("bakery", Districts.Market, 8f, 12f, BuildingRole.Shop);
-        yield return ("cider house", Districts.Market, 8f, 12f, BuildingRole.Shop);
+        yield return ("inn", Districts.MarketPlace, 12f, 18f, BuildingRole.Shop);
+        yield return ("bakery", Districts.MarketPlace, 8f, 12f, BuildingRole.Shop);
+        yield return ("cider house", Districts.MarketPlace, 8f, 12f, BuildingRole.Shop);
         yield return ("chandlery", Districts.Quay, 8f, 14f, BuildingRole.Shop);
         yield return ("fishmonger", Districts.Quay, 7f, 10f, BuildingRole.Shop);
         yield return ("warehouse", Districts.Quay, 10f, 13f, BuildingRole.Store);
@@ -92,14 +92,14 @@ public sealed class Plots
     {
         var d = districts.Kind(near);
         FreshPlot best = null;
-        float least = 90f;
+        float least = 130f;
         foreach (var w in level.ways)
             if (w.kind != CityStreetKind.Lane && !w.main)
                 for (int side = 0; side < 2; side++)
                     foreach (var (p, _) in Fronts(w, side, 13f, 11f, 2f))
                     {
-                        float cost = (p.at - d.at).magnitude;
-                        if (cost >= least || districts.At(p.at) != d || Uneven(p, p.y) > GreenPad || !Free(p, false)) continue;
+                        float cost = (p.at - d.at).magnitude + (districts.At(p.at) == d ? 0f : 40f);
+                        if (cost >= least || Uneven(p, p.y) > GreenPad || !Free(p, false)) continue;
                         (least, best) = (cost, p);
                     }
         if (best == null) without.Add("a green in the " + near);
@@ -111,7 +111,7 @@ public sealed class Plots
         }
     }
 
-    void Pad(FreshPlot p) => level.Pad(p.at, p.front, p.wide + 2f, p.deep + 2f, p.y, p.type);
+    void Pad(FreshPlot p) => level.Pad(p.at, p.front, p.wide + 2f, p.deep + 2f, p.y, p.type, q => all.Exists(o => o != p && new SquareOblong(o.at, o.front, o.wide, o.deep).Off(q) < 0.03f));
 
     static IEnumerable<Vector2> Within(FreshPlot p, float past)
     {
@@ -130,7 +130,7 @@ public sealed class Plots
     bool Free(FreshPlot p, bool levelled = true, float apart = 0.05f)
     {
         var box = new SquareOblong(p.at, p.front, p.wide, p.deep);
-        if (level.BeforeTheShips(p.at)) return false;
+        if (level.BeforeTheShips(p.at) || !level.ground.Holds(p.at + new Vector2(30f, 30f)) || !level.ground.Holds(p.at - new Vector2(30f, 30f))) return false;
         foreach (var g in greens)
             if (box.Meets(new SquareOblong(g.at, g.front, g.wide, g.deep), 0.3f)) return false;
         foreach (var o in all)
@@ -141,12 +141,17 @@ public sealed class Plots
             if (c.reason is "well" or "tree" or "shrine" && box.Off(c.at) < 4.4f) return false;
         foreach (var q in Within(p, 0f))
         {
-            if (level.before[q] < 0.4f || level.read.toStream[q] < 5f || level.read.flood[q] > 0.5f && level.before[q] > LandRead.SeaFlood) return false;
+            if (level.before[q] < 0.4f || level.read.toStream[q] < 5f || level.read.flood[q] > 0.5f && level.before[q] > LandRead.WavesReach) return false;
             if (levelled && Mathf.Abs(level.ground[q] - p.y) > OffLevel) return false;
         }
+        int across = Mathf.CeilToInt(p.wide / 3f), back = Mathf.CeilToInt(p.deep / 3f);
         foreach (var w in level.ways)
-            foreach (var q in new[] { box.At(-1f, 1f), box.At(0f, 1f), box.At(1f, 1f), box.At(-1f, 0f), box.At(1f, 0f), box.At(-1f, -1f), box.At(0f, -1f), box.At(1f, -1f), box.At(0f, 0f) })
-                if (w.Nearest(q, out _) < w.half + 0.15f) return false;
+        {
+            if (w.Nearest(p.at, out _) > (p.wide + p.deep) * 0.5f + w.half) continue;
+            for (int i = 0; i <= across; i++)
+                for (int j = 0; j <= back; j++)
+                    if (w.Nearest(box.At(i * 2f / across - 1f, j * 2f / back - 1f), out _) < w.half + (w == p.on || p.on == null ? 0.15f : Levelled.Shoulder + 0.2f)) return false;
+        }
         return true;
     }
 
@@ -170,7 +175,7 @@ public sealed class Plots
     void Placed(string type, string near, float wide, float deep, BuildingRole role)
     {
         var to = districts.Kind(near);
-        var court = level.courts.Find(c => near == Districts.Market && c.kind == "market" || near == Districts.Quay && c.kind == "landing");
+        var court = level.courts.Find(c => near == Districts.MarketPlace && c.kind == "market" || near == Districts.Quay && c.kind == "landing");
         FreshPlot best = null;
         float least = float.MaxValue;
         void Try(FreshPlot p, float more)
