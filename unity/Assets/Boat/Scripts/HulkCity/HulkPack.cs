@@ -36,6 +36,7 @@ public sealed class HulkPack
     public readonly List<Moored> moored = new();
     public readonly List<(string a, string b)> beside = new();
     public readonly List<(Vector2 at, float angle, float length)> through = new();
+    public readonly List<HulkYard> yards = new();
     public readonly int smoke, seed;
     public Vector2 basin, basinMouth, landing, berth;
     public float basinWide, basinDeep, quayAt;
@@ -53,9 +54,9 @@ public sealed class HulkPack
         var leeSide = new HulkLeeSide(this);
         Flagship();
         Rows(leeSide);
+        Outside();
         var berths = new HulkBerths(this);
         foreach (var t in tiers) berths.Fill(t);
-        Outside();
         leeSide.Burning();
         HulkLanding.Doors(plan);
         HulkHighWay.Lay(this);

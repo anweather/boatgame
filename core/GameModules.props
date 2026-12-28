@@ -1785,6 +1785,7 @@
     <GameModuleFile Include="$(Game)HulkCity/HulkThrough.cs"                              Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkWater.cs"                                Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkWorks.cs"                                Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkYards.cs"                                Module="hulkcity" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LegendGrounds.cs"           Module="legend" />
     <GameModuleFile Include="$(Game)Legend/BeastBones.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/BeastFlesh.cs"                                 Module="legend" />

@@ -19,11 +19,11 @@ public static class HulkThrough
         return (new Vector3(ship.at.x, rise, ship.at.y), Quaternion.LookRotation((aft + Vector3.up * slope).normalized, Vector3.up));
     }
 
-    public static float Apart((Vector2 at, float angle, float length) ship, HulkSwell swell)
+    public static float Apart((Vector2 at, float angle, float length) ship, HulkSwell swell, float from = -0.5f)
     {
         var (at, turn) = Stand(ship, swell);
         float most = 0f;
-        for (float z = -0.5f; z <= 0.51f; z += 0.1f)
+        for (float z = from; z <= 0.51f; z += 0.1f)
         {
             var on = at + turn * new Vector3(0f, 0f, z * ship.length);
             most = Mathf.Max(most, Mathf.Abs(on.y - swell.At(on.z)));

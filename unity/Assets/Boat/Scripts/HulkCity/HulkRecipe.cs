@@ -92,8 +92,17 @@ public sealed class HulkTierRecipe
     [Held("half its length; 0 the pack's own", 0, 160)] public float half;
     [Held("where the main street runs through it, metres to the side; far out for none", -60, 200)] public float street = 200f;
     [Held("the main street runs through a ship there, in at her stern and out at her bow")] public bool through;
+    [Held("the share of its ships that still carry a mast", 0, 1)] public float masts = 0.45f;
     [Held("homes in each ship", 1, 6)] public int homes = 2;
+    [Held("berths kept for everybody")] public HulkYardRecipe[] yards = Array.Empty<HulkYardRecipe>();
     [Held("why it lies there")] public string why;
+}
+
+public sealed class HulkYardRecipe
+{
+    [Held("its name")] public string name;
+    [Held("a green, a deck for play, or gardens")] public HulkYardKind kind;
+    [Held("how far along the row, from its one end at -1 to the other at 1", -1, 1)] public float at;
 }
 
 public sealed class HulkBasinRecipe

@@ -23,9 +23,10 @@ public static class HulkWorks
         Lashed(pack, swell, Put);
         Over(pack, swell, Put);
         foreach (var (at, turn, kind) in p.boats) Put(kind == HulkLeeSide.LivedIn ? HulkLandingTown.Moored(n++) : HulkLandingWorks.Boat(n++, kind), new Vector3(at.x, swell.At(at.y) - 0.1f, at.y), turn);
+        HulkYard.Pieces(pack, swell, Put);
         Lamps(p, swell, Put);
         Butts(p, swell, Put);
-        Things(p, swell, Put);
+        Things(pack, swell, Put);
         return all;
     }
 
@@ -235,10 +236,11 @@ public static class HulkWorks
         }
     }
 
-    static void Things(HulkLandingPlan p, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
+    static void Things(HulkPack pack, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
     {
+        var p = pack.plan;
         int n = 0;
-        foreach (var w in p.ways.Where(w => w.Afloat && w.half - w.clear > 0.4f && !w.name.StartsWith(HulkPack.Quay)))
+        foreach (var w in p.ways.Where(w => w.Afloat && w.half - w.clear > 0.4f && !w.name.StartsWith(HulkPack.Quay) && pack.yards.All(y => y.way != w)))
         {
             float length = HulkLanding.LengthOf(w.line), room = (w.half - w.clear) * 0.5f;
             for (float s = 1.4f; s < length - 1f; s += 1.7f)

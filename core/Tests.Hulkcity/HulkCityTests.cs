@@ -120,6 +120,30 @@ public class HulkCityTests
         Assert.Greater(kept.Value.Plan.boats.Count(b => b.kind == HulkLeeSide.LivedIn), 8);
     }
 
+    [Test]
+    public void EveryYardOfTheRecipeIsLaidWithRoomAndMetByItsRow()
+    {
+        var city = kept.Value;
+        CollectionAssert.AreEquivalent(city.recipe.tiers.SelectMany(t => t.yards).Select(y => y.name), city.pack.yards.Select(y => y.name));
+        foreach (var y in city.pack.yards)
+        {
+            float side = y.kind == HulkYardKind.Green ? 3.6f : y.way.half;
+            var way = (y.way.line[1] - y.way.line[0]).normalized;
+            foreach (float s in new[] { 1f, 5f, 9f })
+                foreach (float aside in new[] { -side, side })
+                    Assert.Greater(city.Plan.OffHulls(y.way.line[1] - way * s + new Vector2(way.y, -way.x) * aside), 0f, y.name);
+            Assert.IsTrue(city.Plan.ways.Any(w => w.kind == HulkWayKind.Row && w.Off(y.way.line[1]) < 0.4f), y.name);
+        }
+    }
+
+    [Test]
+    public void TheGreatShipStandsOverEveryOther()
+    {
+        var plan = kept.Value.Plan;
+        float flag = plan.Hull(HulkLanding.Flag).rise;
+        Assert.Less(plan.buildings.Where(b => b.household.name != HulkLanding.Flag).Max(b => b.rise), 0.65f * flag);
+    }
+
     [TestCase("{\n\"kind\": \"hulks\",\n\"pack\": { \"halve\": 60 }\n}", "line 3")]
     [TestCase("{\n\"pack\": { \"half\": 9000 }\n}", "line 2")]
     [TestCase("{\n\"tiers\": [ { \"name\": \"a\", \"row\": \"b\", \"ships\": \"golden\" } ]\n}", "fine, lived, halves, gutted")]

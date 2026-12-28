@@ -8,10 +8,10 @@
   "tiers": [
     { "name": "the Breakwater", "row": "Pump Lane", "ships": "gutted", "half": 58, "homes": 3, "why": "the oldest hulls, gutted, take the sea for all behind them; whoever can pay for no better lives in them" },
     { "name": "the half hulls", "row": "Pump Lane", "ships": "halves", "half": 58, "homes": 1, "why": "in the lee of the breakwater, low and wet" },
-    { "name": "the oakum rows", "row": "Figurehead Row", "ships": "lived", "half": 68, "street": -9, "why": "those who work for the works and the sails" },
-    { "name": "the forward rows", "row": "Sternlight Row", "ships": "lived", "street": 0, "why": "the first ships moored before the flagship" },
-    { "name": "the captains' sterns", "row": "the Captains' Row", "ships": "fine", "why": "round the flagship, the fine cabins high in the sterns" },
-    { "name": "the after rows", "row": "Lantern Row", "ships": "lived", "lee": true, "half": 74, "street": 0, "why": "between the flagship and the landing" },
+    { "name": "the oakum rows", "row": "Figurehead Row", "ships": "lived", "half": 68, "street": -9, "masts": 0.3, "yards": [ { "name": "the Grass Ship", "kind": "green", "at": 0.45 }, { "name": "the Kitchen Boats", "kind": "gardens", "at": -0.55 } ], "why": "those who work for the works and the sails" },
+    { "name": "the forward rows", "row": "Sternlight Row", "ships": "lived", "street": 0, "masts": 0.45, "yards": [ { "name": "the Regatta", "kind": "play", "at": -0.5 } ], "why": "the first ships moored before the flagship" },
+    { "name": "the captains' sterns", "row": "the Captains' Row", "ships": "fine", "masts": 0.55, "why": "round the flagship, the fine cabins high in the sterns" },
+    { "name": "the after rows", "row": "Lantern Row", "ships": "lived", "lee": true, "half": 74, "street": 0, "masts": 0.4, "yards": [ { "name": "the Old Lawn", "kind": "green", "at": -0.5 }, { "name": "the Bean Boats", "kind": "gardens", "at": 0.6 } ], "why": "between the flagship and the landing" },
     { "name": "the landing", "row": "the quay", "ships": "lived", "lee": true, "half": 64, "street": 9, "through": true, "why": "in the lee, where a ship comes alongside; the way into the city runs through a dead one" }
   ],
   "basin": { "wide": 30, "off": 13, "mouth": 3.6 },

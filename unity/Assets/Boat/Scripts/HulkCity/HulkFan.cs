@@ -15,6 +15,12 @@ public sealed class HulkFan
 
     public Vector2 At(float angle, float z) => new(mid.x + Round(z) * Mathf.Sin(angle), mid.y - reach + Round(z) * Mathf.Cos(angle));
 
+    public (float angle, float z) Of(Vector2 at)
+    {
+        var from = at - new Vector2(mid.x, mid.y - reach);
+        return (Mathf.Atan2(from.x, from.y), from.magnitude - reach + mid.y);
+    }
+
     public Vector2 Aft(float angle) => new(Mathf.Sin(angle), Mathf.Cos(angle));
 
     public Vector2 Side(float angle) => new(Mathf.Cos(angle), -Mathf.Sin(angle));

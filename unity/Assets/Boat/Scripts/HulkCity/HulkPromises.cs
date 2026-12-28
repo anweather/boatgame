@@ -215,6 +215,8 @@ public sealed class HulkPromises
         var p = Asked("no gangway torn at the swell the place gets");
         Torn(Seas(city.place.swell), p);
         float parted = city.pack.through.SelectMany(s => Seas(city.place.swell).Select(sea => HulkThrough.Apart(s, sea))).Append(0f).Max();
+        foreach (var y in city.pack.yards.Where(y => y.kind == HulkYardKind.Green))
+            if (Seas(city.place.swell).Max(sea => HulkThrough.Apart(y.Lies, sea, 0.5f)) is var step && step > HulkThrough.Mostly) p.wrong.Add(F("{0} and its row part by {1:0.00} m", y.name, step));
         if (parted > HulkThrough.Mostly) p.wrong.Add(F("the street and the ship it runs through part by {0:0.00} m", parted));
         float bears = city.place.swell;
         while (bears < 4f && Torn(Seas(bears + 0.1f), null) <= 1f) bears += 0.1f;

@@ -52,7 +52,7 @@ public static class HulkScene
             var r = HulkLandingKit.Make(b, p);
             ships[k] = new Thing { kind = b.kit, recipe = r, corner = city.World(stand.corner), turn = city.Turn * stand.turn, mirrored = b.mirrored, ship = true };
         });
-        var through = city.pack.through.Select(s => (recipe: HulkThrough.Make(s.length, city.recipe.pack.street, 7), stand: HulkThrough.Stand(s, swell))).Select(s => new Thing { kind = s.recipe.type, recipe = s.recipe, corner = city.World(s.stand.at), turn = city.Turn * s.stand.turn });
+        var through = city.pack.through.Select(s => (recipe: HulkThrough.Make(s.length, city.recipe.pack.street, 7), stand: HulkThrough.Stand(s, swell))).Concat(city.pack.yards.Where(y => y.kind == HulkYardKind.Green).Select(y => (recipe: HulkLandingTown.GrassShip(), stand: HulkThrough.Stand(y.Lies, swell)))).Select(s => new Thing { kind = s.recipe.type, recipe = s.recipe, corner = city.World(s.stand.at), turn = city.Turn * s.stand.turn });
         return ships.Concat(through).Concat(laid.Select(q => new Thing { kind = q.recipe.type, recipe = q.recipe, corner = city.World(q.corner), turn = city.Turn * Quaternion.Euler(0f, q.turn, 0f) })).ToList();
     }
 
@@ -74,7 +74,7 @@ public static class HulkScene
         {
             "f1" => (new Vector3(pack.berth.x + 70f, 2.4f, pack.berth.y + 285f), new Vector3(300f, 15f, 330f)),
             "f2" => (new Vector3(pack.landing.x + 1.1f, 2.75f, pack.landing.y + 3f), new Vector3(pack.landing.x - 0.5f, 6f, pack.landing.y - 34f)),
-            "f3" => (new Vector3(300.3f, 7.4f, 304.6f), new Vector3(300f, 8.1f, 330f)),
+            "f3" => (new Vector3(301.9f, 7.7f, 303.4f), new Vector3(299.2f, 7.9f, 330f)),
             "f4" => (On(lane, 0.04f), On(lane, 1f, 2.3f)),
             "f5" => Sterns(city, pack.tiers[2].of.row, 0.36f),
             "f6" => (On(streets.First(w => w.line.Any(q => Mathf.Abs(q.y - 356.3f) < 0.3f)), 1f, 1.65f), new Vector3(300f, 8.6f, 343f)),
@@ -82,6 +82,9 @@ public static class HulkScene
             "f8" => (new Vector3(pack.basin.x - side * (pack.basinWide * 0.5f + 1.4f), 2.85f, pack.basin.y - 13f), new Vector3(pack.basin.x + side * 5f, 1.6f, pack.basin.y + 3f)),
             "low" => (On(p.ways.First(w => w.kind == HulkWayKind.Low), 0.12f), On(p.ways.First(w => w.kind == HulkWayKind.Low), 0.6f, 2f)),
             "through" => (On(p.Way(HulkPack.Hawser), 0.97f), On(p.Way(HulkPack.Hawser), 0.1f, 1.8f)),
+            "green" => (On(pack.yards.First(y => y.kind == HulkYardKind.Green).way, 1.12f, 1.75f), On(pack.yards.First(y => y.kind == HulkYardKind.Green).way, 0.2f, 1.2f)),
+            "play" => (On(pack.yards.First(y => y.kind == HulkYardKind.Play).way, 1.2f, 1.85f, 1.5f), On(pack.yards.First(y => y.kind == HulkYardKind.Play).way, 0.2f, 0.4f)),
+            "gardens" => (On(pack.yards.First(y => y.kind == HulkYardKind.Gardens).way, 0.98f, 1.75f, 0.3f), On(pack.yards.First(y => y.kind == HulkYardKind.Gardens).way, 0.2f, 0.7f)),
             "gate" => (new Vector3(pack.landing.x, 2.9f, pack.quayAt + 9f), new Vector3(pack.landing.x, 4.2f, pack.quayAt - 12f)),
             "row" => (On(p.Way(pack.tiers[2].of.row), 0.2f), On(p.Way(pack.tiers[2].of.row), 0.7f, 2.6f)),
             "fire" => (On(p.Way("the fire plank"), 0.02f), On(p.Way("the fire plank"), 1f, 3f)),

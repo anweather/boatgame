@@ -31,10 +31,7 @@ public sealed class HulkBerths
     void Side(HulkPack.Tier t, float from, float side, bool plainStart)
     {
         var gutted = t.of.ships == HulkRank.Gutted;
-        float below = t.End(side);
-        foreach (var x in pack.tiers)
-            if (x != t && Mathf.Abs(x.rowAt + x.rowHalf - t.z0) < 2.5f) below = Mathf.Min(below, x.End(side));
-        float end = Mathf.Min(t.End(side), below + 5f) - pack.recipe.pack.walk * 2f - 0.4f, u = from, since = 0f, reach = pack.Round(t);
+        float reach = pack.Round(t), end = Walked(t, side, reach) - pack.recipe.pack.walk - 0.35f, u = from, since = 0f;
         bool faced = !plainStart && !gutted && !t.of.through;
         string last = null;
         int n = pack.tiers.IndexOf(t) * 100 + (side > 0f ? 50 : 0), ships = 0;
@@ -43,6 +40,14 @@ public sealed class HulkBerths
         {
             n++;
             float room = end - side * u;
+            if (!faced && Yard(t, side, end, u, reach) is { } yard)
+            {
+                float wide_ = HulkYard.Wide(yard.kind);
+                pack.yards.Add(HulkYard.Laid(pack, t, yard, (u + side * wide_ * 0.5f) / reach));
+                u += side * (wide_ + 0.2f);
+                last = null;
+                continue;
+            }
             if (faced)
             {
                 float beam = 6.6f + 0.5f * pack.U(n, 1);
@@ -81,6 +86,22 @@ public sealed class HulkBerths
         }
     }
 
+    float Walked(HulkPack.Tier t, float side, float reach)
+    {
+        var walk = pack.plan.Way(side == pack.smoke ? HulkPack.Leeward : HulkPack.Windward).line;
+        float least = t.End(side), length = HulkLanding.LengthOf(walk);
+        for (float s = 0f; s <= length; s += 1f)
+            if (pack.fan.Of(HulkLanding.Along(walk, s, out _)) is var on && on.z > t.z0 - 1f && on.z < t.z1 + 1f) least = Mathf.Min(least, side * on.angle * reach);
+        return least;
+    }
+
+    HulkYardRecipe Yard(HulkPack.Tier t, float side, float end, float u, float reach)
+    {
+        var y = System.Array.Find(t.of.yards, y => y.at * side > 0f && side * u >= Mathf.Abs(y.at) * end && pack.yards.All(o => o.name != y.name));
+        if (y == null || end - side * u < HulkYard.Wide(y.kind)) return null;
+        return Blocked(t, u, u + side * HulkYard.Wide(y.kind), reach) ? null : y;
+    }
+
     float SouthOf(HulkPack.Tier t) => t.of == pack.tiers[0].of && t == pack.tiers[0] ? HulkPack.FlagFore + 2f * pack.recipe.pack.row : t.of == pack.tiers[0].of ? HulkPack.FlagRowAt + 1.5f : t.z0;
 
     bool Blocked(HulkPack.Tier t, float u0, float u1, float reach)
@@ -114,7 +135,7 @@ public sealed class HulkBerths
         var centre = pack.fan.At(angle, at);
         var standing = gutted ? Standing.Low : fine && stern ? Standing.High : Standing.Middle;
         string name = Named(stern, t, u);
-        float mast = gutted ? 0f : pack.U(n, 13) is var m && m < 0.62f ? 17f + 11f * pack.U(n, 14) : m < 0.86f ? 4f + 2f * pack.U(n, 15) : 0f;
+        float mast = gutted ? 0f : pack.U(n, 13) is var m && m < t.of.masts ? 13f + 9f * pack.U(n, 14) : m < t.of.masts + 0.3f ? 4f + 2f * pack.U(n, 15) : 0f;
         string tone = gutted ? pack.U(n, 16) < 0.6f ? RigShapes.OldTar : RigShapes.Brown : Tones[(int)(5.99f * pack.U(n, 16))];
         bool house = !gutted && pack.U(n, 17) < 0.8f, pipe = pack.U(n, 18) < 0.8f;
         var front = stern ? pack.fan.Aft(angle) : pack.fan.Side(angle) * door;

@@ -54,9 +54,9 @@ public static class HulkFolk
             bool walks = U(4) < 0.35f;
             Put(market, at, HulkLandingWorks.Level(market, along), walks ? new Vector2(0.1f, U(5) < 0.5f ? 1f : -1f) : new Vector2(side, 0.4f * (U(5) - 0.5f)), walks ? U(6) < 0.4f ? HulkDoes.Carries : HulkDoes.Walks : HulkDoes.Buys);
         }
-        foreach (var w in p.ways.Where(w => w.Afloat))
+        foreach (var w in p.ways.Where(w => w.Afloat || pack.yards.Any(y => y.way == w)))
         {
-            float length = HulkLanding.LengthOf(w.line), every = Every(w, dusk);
+            float length = HulkLanding.LengthOf(w.line), every = pack.yards.Any(y => y.way == w) ? 3.2f : Every(w, dusk);
             for (float s = every * 0.4f; s < length - 0.5f; s += every * (0.6f + 0.8f * U(7)), n++)
             {
                 var on = HulkLanding.Along(w.line, s, out var way);
@@ -85,7 +85,7 @@ public static class HulkFolk
         foreach (var o in all)
         {
             Vector2 at = new(o.at.x, o.at.z);
-            if (o.at.y < 4f && pack.plan.OffDeck(at) > -0.1f) said.Add($"one on {o.on} at {Mathf.RoundToInt(at.x)}:{Mathf.RoundToInt(at.y)} stands in the water");
+            if (o.at.y < 4f && pack.plan.OffDeck(at, w => w.Afloat || pack.yards.Any(y => y.way == w)) > -0.1f) said.Add($"one on {o.on} at {Mathf.RoundToInt(at.x)}:{Mathf.RoundToInt(at.y)} stands in the water");
             else if (o.at.y < 4f && pack.plan.buildings.Any(b => HulkLanding.OffPlot(b, at) < 0f)) said.Add($"one on {o.on} at {Mathf.RoundToInt(at.x)}:{Mathf.RoundToInt(at.y)} stands in a ship's side");
             else if (lying.Any(q => Mathf.Abs(q.y - o.at.y) < 1f && (new Vector2(q.x, q.z) - at).magnitude < 0.32f)) said.Add($"one on {o.on} at {Mathf.RoundToInt(at.x)}:{Mathf.RoundToInt(at.y)} stands in what lies there");
         }
