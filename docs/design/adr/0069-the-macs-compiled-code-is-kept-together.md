@@ -14,7 +14,8 @@
   - macOS lets a library take another's place like this only when the main program itself is linked to it. So the main program is linked again
     from the source Unity gives with its player, six lines, and the app is signed (`tools/make/code-together.mjs`).
 - **How sure it is.** The game's own crash (three in four days in December) was never made to happen on purpose, with the library or without: 0 of 59
-  starts fell without it. The proof is beside the game:
+  starts fell without it. It was caught by chance on 28 December, on a build without the library, in a run made for another fault. The address it jumped to fits
+  this cause and does not prove it. The proof is beside the game:
 
   | | without | with |
   |---|---|---|
