@@ -150,6 +150,7 @@ public sealed class VillageShade : MonoBehaviour
     public void LetGo()
     {
         StopAllCoroutines();
+        Drop();
         if (root != null) DestroyImmediate(root.gameObject);
         DestroyImmediate(this);
     }
@@ -180,14 +181,18 @@ public sealed class VillageShade : MonoBehaviour
         sheets.Hand();
     }
 
-    void OnDestroy()
+    void OnDestroy() => Drop();
+
+    void Drop()
     {
         foreach (var one in stood)
             foreach (var mesh in one.meshes)
-                if (mesh != null) Destroy(mesh);
+                if (mesh != null) RaisedIsland.Destroy(mesh);
+        stood.Clear();
         tris.Drop();
         sheets.Drop();
-        if (materials == null) return;
-        foreach (var m in materials) Destroy(m);
+        if (materials != null)
+            foreach (var m in materials) RaisedIsland.Destroy(m);
+        materials = null;
     }
 }

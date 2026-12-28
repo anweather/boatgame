@@ -127,7 +127,11 @@ public class VillageStandIns : MonoBehaviour
         group.animateCrossFading = true;
         LODGroup.crossFadeAnimationDuration = VillageLevels.FadeSeconds;
         FollowTheView();
-        if (!Application.isPlaying) return;
+        if (Application.isPlaying) Shaded();
+    }
+
+    void Shaded()
+    {
         shade = VillageShade.Make(gameObject, whole);
         seen = VillageInPicture.Make(gameObject, whole);
     }
@@ -163,7 +167,7 @@ public class VillageStandIns : MonoBehaviour
         mesh.CombineMeshes(parts.ToArray(), true, true);
         mesh.RecalculateBounds();
         foreach (var p in parts)
-            if (p.mesh != null && p.mesh.name.StartsWith("Village, ")) Destroy(p.mesh);
+            if (p.mesh != null && p.mesh.name.StartsWith("Village, ")) RaisedIsland.Destroy(p.mesh);
         return mesh;
     }
 
@@ -194,7 +198,7 @@ public class VillageStandIns : MonoBehaviour
     {
         foreach (var list in new[] { whole, plain, block, apartDrawn })
             foreach (var r in list)
-                if (r != null && r.TryGetComponent<MeshFilter>(out var f) && f.sharedMesh != null) Destroy(f.sharedMesh);
+                if (r != null && r.TryGetComponent<MeshFilter>(out var f) && f.sharedMesh != null) RaisedIsland.Destroy(f.sharedMesh);
     }
 
     void LateUpdate()
