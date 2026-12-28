@@ -1021,6 +1021,7 @@ IslandMaker/Pools/PoolStone.cs
 IslandMaker/Pools/PoolSwitch.cs
 IslandMaker/Pools/PoolWay.cs
 IslandMaker/Pools/TurnsToStone.cs
+IslandMaker/SeaFace.cs
 IslandMaker/SeaLane.cs
 IslandMaker/SeaWay.cs
 IslandMaker/SeaWays.cs

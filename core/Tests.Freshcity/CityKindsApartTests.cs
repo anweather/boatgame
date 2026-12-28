@@ -8,6 +8,8 @@ public class CityKindsApartTests
 {
     static readonly Dictionary<string, FreshCity> made = new();
 
+    const float OnTheFoot = 0.3f;
+
     static FreshCity Of(string kind)
     {
         lock (made)
@@ -142,5 +144,25 @@ public class CityKindsApartTests
             Assert.That(city.Plan.furniture.Exists(f => things.Take(2).Contains(f.kind) && (f.at - w.stand.at).magnitude < 1.5f), $"a hut or a pump on the stand at {w.stand.at}");
             Assert.That(city.Plan.furniture.Count(f => things.Contains(f.kind) && (f.at - w.at).magnitude < w.length), Is.GreaterThan(1), $"what the pans need along the dike at {w.at}");
         }
+    }
+
+    [Test]
+    public void ACliffHouseStandsOnTheRocksSideOfItsGalleryAndTheDropHasARail()
+    {
+        var city = Of("cliff");
+        var smooth = city.read.smooth;
+        int under = 0, homes = 0;
+        foreach (var p in city.plots.all.Where(p => p.Home && p.on != null && p.on.terrace))
+        {
+            homes++;
+            var across = p.at + p.front * (p.deep * 0.5f + p.on.half * 2f + 2f);
+            float rises = (smooth[across] - smooth[p.at]) / (across - p.at).magnitude;
+            if (rises > OnTheFoot) under++;
+        }
+        Assert.That(homes, Is.GreaterThan(100));
+        Assert.That(under, Is.LessThan(homes / 40), "homes on the drop's side");
+        Assert.That(city.Plan.furniture.Count(f => f.kind == city.land.recipe.things.edge), Is.GreaterThan(150));
+        Assert.That(city.plots.all.Max(p => p.y) - city.plots.all.Min(p => p.y), Is.GreaterThan(30f));
+        Assert.That(city.level.walls, Is.Null);
     }
 }

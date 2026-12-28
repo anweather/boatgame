@@ -287,6 +287,7 @@ public sealed class CityLaid
     {
         if (name == "f3" && squares != null) return InTheMarket();
         if (name == "f8" && plan.pans.Count > 0) name = "pan";
+        if (name == "f8" && plan.rock) name = "drop";
         if (FreshEyes.Is(name)) return FreshEyes.Of(name, plan, ground);
         string word = name.StartsWith("kit-") ? "kit" : name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
         int n = word.Length < name.Length && word != "kit" && !name.Contains(':') ? int.Parse(name.Substring(word.Length), Inv) : 0;
@@ -299,6 +300,7 @@ public sealed class CityLaid
             var p = At(s, share, out var way);
             return Stood(p, p + way * 12f);
         }
+        Vector2 Flat(Vector3 q) => new(q.x, q.z);
         float Off(CityStreet s) => (At(s, 0.5f, out _) - plan.market).magnitude;
         switch (word)
         {
@@ -317,6 +319,9 @@ public sealed class CityLaid
                 float a = n * 1.05f;
                 var from = plan.market + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * (plan.marketRadius - 3f);
                 return Stood(from, plan.market);
+            case "drop":
+                var over = plan.streets.Where(o => !o.main && o.level && o.Length > 50f).SelectMany(o => Enumerable.Range(3, Math.Max(0, o.way.points.Count - 9)).Select(q => (o, q))).OrderByDescending(o => plan.furniture.Count(f => f.kind == "ledge rail" && (f.at - Flat(o.o.way.points[o.q + 3])).magnitude < 11f) * 10f + Mathf.Min(40f, o.o.way.points[o.q].y) * 0.5f + 4f * plan.plots.Count(h => (h.at - Flat(o.o.way.points[o.q + 3])).magnitude < 14f)).ElementAt(n);
+                return Stood(Flat(over.o.way.points[over.q]), Flat(over.o.way.points[over.q + 5]), 1.65f, 1.1f);
             case "pan":
                 var pump = plan.furniture.Where(f => f.kind == "windpump" && plan.pans.Any(o => o.Off(f.at) < 8f)).ElementAtOrDefault(n);
                 if (pump != null)

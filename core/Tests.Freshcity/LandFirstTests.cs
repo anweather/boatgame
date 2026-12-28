@@ -10,7 +10,7 @@ using NUnit.Framework;
 [TestFixture, NonParallelizable]
 public sealed class LandFirstTests
 {
-    public static readonly string[] Kinds = { "chalk", "cone", "stilt", "salt", "bone" };
+    public static readonly string[] Kinds = { "chalk", "cone", "stilt", "salt", "bone", "cliff" };
 
     static string Folder()
     {

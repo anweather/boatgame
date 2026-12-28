@@ -1620,6 +1620,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolSwitch.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolWay.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Pools/TurnsToStone.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/SeaFace.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SeaLane.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SeaWay.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SeaWays.cs"                               Module="islandmaker" />

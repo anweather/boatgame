@@ -1,6 +1,6 @@
 # How to make a city
 
-For somebody who has never done it. You write one file and look at pictures. You write no code, as long as the city stands on a sort of ground that is there already: hills (chalk), a steep mountain (cone), mud and tide (stilt), tidal flats people have diked (salt), or a shore where whales lie (bone).
+For somebody who has never done it. You write one file and look at pictures. You write no code, as long as the city stands on a sort of ground that is there already: hills (chalk), a steep mountain (cone), mud and tide (stilt), tidal flats people have diked (salt), a shore where whales lie (bone), or a steep face out of the sea (cliff).
 
 You need: a kit (its houses, squares and people) that exists, a machine set up as `tools/sky-bench/README.md` says, and a quarter of an hour.
 
@@ -29,6 +29,8 @@ Set these before the small numbers; they are what the grey plan shows.
 | `ground.rows` | rows along the slope or straight up it | cone |
 | `ground.by`: `dikes`, `boards` | `dikes`: a grid of raised dikes with a pan between every four; `boards`: decks over the mud | salt, stilt |
 | `land.whales`, a way `"by": "spine"` | whales on the shore before anybody comes, the main street under the greatest | bone |
+| `land.face`, `brow`, `foot` | the island goes up from the sea at one slope, how high, behind how broad a foot | cliff |
+| `ground.rock`, `things.edge` | what is behind a cut is living rock and not a wall; what is stood along a drop | cliff |
 
 ## What to change for what you see
 

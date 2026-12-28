@@ -6,9 +6,11 @@ public sealed class EarthworkLooks
     public readonly string stone, old, mossed, band, foot, coping, joint, rock, rockOld, rockGrey, mark, nodule, turf;
 
     public string boarded, face, step;
-    public bool onEarth;
+    public bool onEarth, living;
 
-    public EarthworkLooks OnEarth() => new(stone, old, mossed, band, foot, coping, joint, rock, rockOld, rockGrey, mark, nodule, CityLooks.LipTurf) { boarded = boarded, face = face, step = step, onEarth = true };
+    public EarthworkLooks OnEarth() => new(stone, old, mossed, band, foot, coping, joint, rock, rockOld, rockGrey, mark, nodule, CityLooks.LipTurf) { boarded = boarded, face = face, step = step, living = living, onEarth = true };
+
+    public EarthworkLooks Living(string cut) => cut == null ? this : new(stone, old, mossed, band, foot, coping, joint, rock, rockOld, rockGrey, mark, nodule, turf) { boarded = boarded, face = cut, step = step ?? stone, living = true, onEarth = onEarth };
 
     public EarthworkLooks(string stone, string old, string mossed, string band, string foot, string coping, string joint, string rock, string rockOld, string rockGrey, string mark, string nodule, string turf)
     {

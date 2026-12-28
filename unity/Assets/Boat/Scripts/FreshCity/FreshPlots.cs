@@ -153,7 +153,7 @@ public sealed class FreshPlots
         foreach (var q in Within(p, 0f))
         {
             if (level.before[q] < 0.4f || level.read.toStream[q] < 5f || level.read.flood[q] > 0.5f && level.before[q] > level.read.WavesReach) return false;
-            if (p.role != BuildingRole.Great && level.walls.OnALedge(q)) return false;
+            if (p.role != BuildingRole.Great && level.OnALedge(q)) return false;
             if (levelled && Mathf.Abs(level.ground[q] - p.y) > OffLevel) return false;
         }
         int across = Mathf.CeilToInt(p.wide / 3f), back = Mathf.CeilToInt(p.deep / 3f);
@@ -181,7 +181,8 @@ public sealed class FreshPlots
         for (int k = 1; k < w.line.Count; k++)
         {
             float far = (w.Flat(k) - w.Flat(k - 1)).magnitude;
-            for (float t = 0f; t < far; t += step)
+            bool drop = Recipe.ground.rock && Stairways.OnlyUphill(level, w, k, Levelled.Side(w, k, side));
+            for (float t = 0f; t < far && !drop; t += step)
             {
                 float share = t / far;
                 var way = Vector2.Lerp(Levelled.Side(w, k - 1, side), Levelled.Side(w, k, side), share).normalized;

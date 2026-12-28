@@ -64,6 +64,7 @@ public static class EarthworkWall
     static KitRecipe Faced(string kit, EarthworkLooks looks, float length, IReadOnlyList<float> drops, float climbs, bool parapet, EarthworkWear wear, int seed, Vector2 ends)
     {
         var r = new KitRecipe(kit, Name, BuildingRole.Street, true, length, WallThick, seed) { Bones = BoneForm.Plain, dressed = true };
+        if (looks.living) parapet = false;
         r.Begin(KitPart.Wall, looks.face);
         float deepest = Under, thick = parapet ? ParapetThick : WallThick, over = parapet ? ParapetHigh : 0f, slope = Mathf.Sqrt(1f + climbs * climbs), top = climbs * length * 0.5f;
         foreach (float d in drops) deepest = Mathf.Max(deepest, d + Under);
@@ -79,6 +80,11 @@ public static class EarthworkWall
         if (parapet) Both(looks.face, new Vector3(mid, top + over * 0.5f - 0.02f, thick * 0.5f + 0.01f), new Vector3(slant, over + 0.04f, thick - 0.02f), climbing);
         float least = Mathf.Min(0f, climbs * length), most = Mathf.Max(0f, climbs * length) + over;
         r.block.Add(new KitSolid(SolidShape.Box, looks.face, -1, new Vector3(length * 0.5f, (least - deepest + most) * 0.5f, 0.35f), new Vector3(length, most - least + deepest, 0.7f), Quaternion.identity, 0, 0f, BoneForm.Plain));
+        if (looks.living)
+        {
+            r.Shut("the living rock left when a ledge was cut: walked along, not entered");
+            return r;
+        }
         Both(looks.step ?? looks.face, new Vector3(mid, top + over + CopingHigh * 0.5f, (thick - CopingOver) * 0.5f), new Vector3(slant, CopingHigh, thick + CopingOver), climbing, false);
         r.Fine();
         Coping(r, looks, length, climbs, parapet ? -0.03f : 0f, thick + (parapet ? 0.05f : 0f), over, wear, seed, left, right);

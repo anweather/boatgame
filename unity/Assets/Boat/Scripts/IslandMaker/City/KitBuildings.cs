@@ -89,7 +89,7 @@ public sealed class KitCity : IKit
     public KitType[] play = System.Array.Empty<KitType>();
     public bool wallOfPieces;
     public string[] brine;
-    public string brineHeap, greatRib;
+    public string brineHeap, livingRock, greatRib;
     public string[] solidIndoors = System.Array.Empty<string>();
     public KitPeople people;
     public Color[] dyes;

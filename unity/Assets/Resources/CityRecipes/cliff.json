@@ -1,0 +1,179 @@
+{
+  "kind": "cliff",
+  "theme": "cliff",
+  "name": "Fulmar",
+  "seed": 7,
+  "land": {
+    "biome": "birdmount",
+    "form": "dome",
+    "scale": "large",
+    "leastPeak": 70,
+    "mostPeak": 110,
+    "leastRadius": 420,
+    "years": 700,
+    "leastStream": 60000,
+    "face": 0.92,
+    "brow": 72,
+    "foot": 28
+  },
+  "read": {
+    "steep": 0.95,
+    "gentle": 0.2,
+    "highest": 90,
+    "longestDredge": 60
+  },
+  "climb": {
+    "minds": 25,
+    "steepFrom": 0.3,
+    "steepMinds": 20
+  },
+  "landing": {
+    "shape": "oblong",
+    "length": 30,
+    "wide": 12
+  },
+  "market": {
+    "square": {
+      "shape": "oblong",
+      "length": 40,
+      "wide": 15
+    },
+    "hall": false,
+    "least": 34,
+    "most": 110,
+    "radius": 9,
+    "level": 20
+  },
+  "great": { "type": "gannet hall", "court": "the hall's ledge", "wide": 18, "deeps": [ 12 ], "radius": 9, "least": 90, "most": 260, "seen": 3, "ridge": 0.1, "height": 0.16, "heightMost": 60, "level": 0.5, "faces": 18, "near": 0.002 },
+  "ground": {
+    "rows": "uphill",
+    "wallHigh": 8,
+    "coreWallHigh": 8,
+    "corePad": 8,
+    "greenPad": 5,
+    "houseDeep": 5.2,
+    "leastDeep": 4,
+    "worth": 0.3,
+    "cartGrade": 0.16,
+    "sideGrade": 0.2,
+    "stairGrade": 0.62,
+    "terraceGrade": 0.03,
+    "rock": true,
+    "densePad": 8
+  },
+  "terraces": {
+    "twoRows": 12,
+    "oneRow": 9.2,
+    "coreRow": 8.8,
+    "twoUnder": 0.1,
+    "steepest": 1.2,
+    "coreSteepest": 1.2,
+    "least": 24,
+    "longest": 240,
+    "joins": 0.72,
+    "climbs": 5,
+    "word": "Gallery",
+    "why": "a ledge cut level along the face, its houses' rooms in the rock, its other side the drop"
+  },
+  "streets": {
+    "mainHalf": 1.9,
+    "sideHalf": 1.6,
+    "rowHalf": 1.6,
+    "laneHalf": 1.0,
+    "crossEvery": 40,
+    "crossApart": 28,
+    "crossMost": 30,
+    "crossLeast": 5,
+    "steepest": 0.75,
+    "waterWithin": 90
+  },
+  "districts": [
+    {
+      "kind": "quay",
+      "before": 0,
+      "reach": 40,
+      "wants": 2600,
+      "paint": [0.3, 0.42, 0.55],
+      "why": "at the foot of the face, ships' water {deep} m off, {shut} in 100 of the open sea shut out"
+    },
+    {
+      "kind": "market",
+      "before": 0,
+      "reach": 38,
+      "wants": 2600,
+      "paint": [0.93, 0.72, 0.3],
+      "why": "the longest ledge at the foot, {high} m over the sea, where the eggs come down"
+    },
+    { "kind": "old core", "homes": 70, "before": 4, "reach": 90, "wants": 12000, "paint": [ 0.75, 0.38, 0.28 ], "why": "the lowest galleries, cut first, over the landing and the market" },
+    {
+      "kind": "great house",
+      "before": 0,
+      "reach": 44,
+      "wants": 3600,
+      "paint": [0.85, 0.25, 0.12],
+      "why": "{over} m over the market, where the guano traders see every ship, seen from {seen}"
+    },
+    {
+      "kind": "works",
+      "homes": 8,
+      "before": 0,
+      "reach": 56,
+      "apart": 1.5,
+      "wants": 5200,
+      "paint": [0.45, 0.4, 0.42],
+      "why": "low and {wind}, for the guano stinks and burns the eyes"
+    },
+    { "kind": "poor rows", "homes": 26, "before": 14, "reach": 66, "apart": 0.5, "wants": 5200, "paint": [ 0.5, 0.48, 0.42 ], "why": "nest-ledge huts under the birds, where the droppings fall" },
+    { "kind": "upper town", "homes": 70, "before": 6, "reach": 130, "apart": 1.2, "wants": 22000, "paint": [ 0.86, 0.76, 0.7 ], "why": "the high galleries, over the smell, every door with the sea in it" },
+    { "kind": "new town", "homes": 24, "before": 20, "reach": 90, "apart": 1.5, "wants": 9000, "paint": [ 0.62, 0.55, 0.6 ], "why": "galleries cut later round the shoulder of the face" }
+  ],
+  "ways": [
+    { "name": "The Stair", "from": "quay", "to": "market", "main": true, "why": "from the landing along the foot to the market" },
+    { "name": "The Turns", "from": "market", "to": "great house", "main": true, "why": "back and forth up the face from ledge to ledge to the hall", "by": "stair" },
+    { "name": "Fowlers' Way", "from": "market", "to": "fields", "main": true, "why": "up over the brow to the turf, where the ropes are stretched" },
+    { "name": "Guano Road", "from": "works", "to": "quay", "why": "from the stores to the ships, not through the market", "whyByMarket": "from the stores to the market" }
+  ],
+  "trades": [
+    { "type": "guano store", "near": "works", "wide": 8, "deep": 6 },
+    { "type": "egg cellar", "near": "works", "wide": 6, "deep": 4 },
+    { "type": "net loft", "near": "works", "wide": 6, "deep": 4 },
+    { "type": "egg seller", "near": "market", "wide": 6, "deep": 4 },
+    { "type": "feather seller", "near": "market", "wide": 6, "deep": 4 },
+    { "type": "guano trader", "near": "market", "wide": 6, "deep": 4 },
+    { "type": "fishmonger", "near": "market", "wide": 6, "deep": 4 },
+    { "type": "inn", "near": "market", "wide": 8, "deep": 5 },
+    { "type": "sky burial ledge", "near": "new town", "wide": 20, "deep": 9 },
+    { "type": "fish landing", "near": "quay", "wide": 6, "deep": 12 },
+    { "type": "workshop", "near": "works", "wide": 6, "deep": 4 },
+    { "type": "rock store", "near": "quay", "wide": 10, "deep": 10 },
+    { "type": "rope lift house", "near": "old core", "wide": 4, "deep": 4 },
+    { "type": "rope lift house", "near": "upper town", "wide": 4, "deep": 4 },
+    { "type": "rope lift house", "near": "upper town", "wide": 4, "deep": 4 },
+    { "type": "rope lift house", "near": "new town", "wide": 4, "deep": 4 }
+  ],
+  "houses": {
+    "kinds": [
+      { "type": "gallery house", "wide": 6, "deep": 4 },
+      { "type": "nest-ledge hut", "wide": 4, "deep": 3.5, "poor": true }
+    ],
+    "poorIn": ["poor rows"],
+    "greens": [],
+    "gapEvery": 8
+  },
+  "things": {
+    "poor": ["egg basket", "cleit", "nest ledge"],
+    "doors": ["basalt seat", "egg basket", "basalt seat"],
+    "shore": ["bollard", "egg basket", "windlass", "bollard"],
+    "shrine": "nest ledge",
+    "garden": 0,
+    "field": 50,
+    "edge": "ledge rail",
+    "end": "windlass"
+  },
+  "evening": {
+    "lampMain": 9,
+    "lampSide": 17,
+    "hour": 18.2
+  },
+  "rowNames": ["Gannet", "Fulmar", "Puffin", "Skua", "Tern", "Kittiwake", "Auk", "Petrel", "Down", "Egg", "Feather", "Rope", "Basket", "Lantern", "Guano", "Ledge", "Wing", "Windlass", "Turf", "Spray", "Moult", "Nest", "Fowler", "Dusk"]
+}

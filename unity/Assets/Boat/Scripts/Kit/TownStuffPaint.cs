@@ -90,6 +90,21 @@ public static class TownStuffPaint
         return Color.Lerp(Lit(c, 1f - 0.42f * hole), new Color(1.9f, 1.8f, 1.7f, 1f), dust);
     }, runsOn: true);
 
+    public static readonly KitStuff LedgeRock = new("ledge rock", GrainWay.Standing, 7.68f, 7.68f, 0, 1024, 1024, (u, v) =>
+    {
+        const int beds = 6;
+        float broad = W(u, v, 3, 3, 9934), mid = W(u, v, 14, 12, 9935), fine = W(u, v, 70, 64, 9942), grain = W(u, v, 256, 256, 9933), up = Mathf.Repeat(v + 0.1f * (broad - 0.5f) + 0.035f * (mid - 0.5f) + 0.008f * (fine - 0.5f), 1f) * beds;
+        int bed = Mathf.Min((int)up, beds - 1);
+        float within = up - bed, own = U(bed, 1, 9936), side = u + 0.05f * (W(u, v, 5, 9, 9943) - 0.5f) + own;
+        int many = 5 + (int)(4f * U(bed, 2, 9944)), block = (int)Mathf.Floor(Mathf.Repeat(side, 1f) * many);
+        float across = Mathf.Repeat(side, 1f) * many - block, proud = U(bed * 17 + block, 3, 9945), open = Ease(0.35f, 0.6f, W(u, v, 11, 10, 9946));
+        float c = (0.66f + 0.34f * proud) * (0.62f + 0.2f * broad + 0.22f * mid + 0.16f * fine + 0.12f * grain);
+        c *= 1f - 0.55f * open * Ease(0.09f, 0.015f, within) - 0.4f * open * Ease(0.045f, 0.01f, Mathf.Min(across, 1f - across));
+        c *= 1f + 0.2f * Ease(0.8f, 0.97f, within) - 0.16f * Ease(0.35f, 0.05f, within);
+        float sat = Ease(0.36f, 0.62f, W(u, v, 9, 7, 9941)), spilt = Ease(0.5f, 0.8f, W(u, v, 48, 5, 9939)) * Ease(0f, 0.85f, within), white = sat * Mathf.Clamp01(0.85f * Ease(0.8f, 0.96f, within) + 0.75f * spilt) * (0.6f + 0.5f * fine);
+        return Color.Lerp(Toned(c, 0.04f * (0.5f - broad)), new Color(1.85f, 1.82f, 1.72f, 1f), 0.85f * white);
+    }, runsOn: true);
+
     public static readonly KitStuff SoftCourses = new("soft courses", GrainWay.Standing, 3.84f, 1.92f, 0, 1024, 512, (u, v) =>
     {
         float bentU = u + 0.007f * (W(u, v, 24, 12, 9861) - 0.5f), bentV = v + 0.018f * (W(u, v, 18, 10, 9862) - 0.5f), grain = W(u, v, 180, 90, 9863), hole = GrainPaint.Spots(u, v, 70, 35, 9864, 0.5f, 0.08f, 0.4f, 0.55f);
