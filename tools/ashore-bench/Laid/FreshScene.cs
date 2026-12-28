@@ -26,12 +26,12 @@ public static class FreshScene
             return (shape, sites, city);
         }
         var land = new FreshLand(shape, from, recipe);
-        shape.given = p => land.worn[p];
+        if (land.flats == null) shape.given = p => land.worn[p];
         var read = new LandRead(land);
         var plan = SitePlanner.Plan(shape, SiteGrant.City);
         var order = new CityOrder { theme = CityRecipes.ThemeOf(recipe), name = "Tonos", weatherFrom = from, key = shape.recipe.seed, houses = recipe.Homes };
         plan.order = order;
-        if (plan.sites.Find(s => s.type.work == SiteWork.City) is { } site) site.at = ByTheHarbour(read, site.type.radius);
+        if (land.flats == null && plan.sites.Find(s => s.type.work == SiteWork.City) is { } site) site.at = ByTheHarbour(read, site.type.radius);
         IslandMaker.Shape(shape, plan);
         return (shape, plan, null);
     }

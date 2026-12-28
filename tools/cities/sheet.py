@@ -14,7 +14,8 @@ xs=[q[0] for q in pts]+[c['quay'][0]];ys=[q[1] for q in pts]+[c['quay'][1]]
 mx,my=(min(xs)+max(xs))/2,(min(ys)+max(ys))/2;H=min(260,max(max(xs)-min(xs),max(ys)-min(ys))/2+25);W=1500;S=W/(2*H)
 gy,gx=np.gradient(g,.5);k=np.array([-.5,.75,.45]);k/=np.linalg.norm(k);sh=np.clip((-gx*k[0]*1.3+k[1]-gy*k[2]*1.3)/np.sqrt(1+1.7*gx*gx+1.7*gy*gy),0,1)[...,None]
 def ground(land,sea):
-    rgb=np.where(g[...,None]>0,np.array(land)*(.4+.72*sh),np.array(sea)*np.clip(1+g[...,None]/14,.6,1));lv=np.floor(g/2);e=(lv!=np.roll(lv,1,0))|(lv!=np.roll(lv,1,1));rgb[e&(g>0)]*=.92
+    rgb=np.where(g[...,None]>0,np.array(land)*(.4+.72*sh),np.array(sea)*np.clip(1+g[...,None]/14,.6,1))
+    if c.get('creeks'):rgb=np.where((g[...,None]<=0)&(g[...,None]>-1.05),np.array([.8,.8,.8] if sea[0]==sea[2] else [.66,.68,.58])*(.55+.45*sh),rgb);lv=np.floor(np.maximum(g,-1)/2);e=(lv!=np.roll(lv,1,0))|(lv!=np.roll(lv,1,1));rgb[e&(g>0)]*=.92
     im=Image.fromarray((np.clip(rgb[::-1],0,1)*255).astype('uint8'))
     return im.transform((W,W),Image.AFFINE,(2/S,0,2*(mx-H-fx),0,2/S,2*((fy+(n-1)/2)-(my+H))),Image.BICUBIC)
 def drawn(grey):

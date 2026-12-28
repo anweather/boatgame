@@ -89,6 +89,7 @@ public sealed class CityBlocks
         var city = KitBuildings.City(p.type.kitCity);
         if (city.ashore == null || !Whole(city.id) || p.type.role is not (BuildingRole.House or BuildingRole.PoorHouse)) return KitBuildings.Make(p.type.kitCity, p.type.kit, w, d, seed);
         string poor = city.OfRole(BuildingRole.PoorHouse).name;
+        if (p.onBoards) return KitBuildings.Make(city.id, p.type.kit, w, d, seed);
         if (under <= TideLine)
         {
             tideHomes++;

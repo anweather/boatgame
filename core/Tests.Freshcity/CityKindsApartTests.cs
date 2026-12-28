@@ -1,0 +1,95 @@
+// The kinds made from recipes are cities of their own and not one city in other clothes (#1794): the cone climbs by stairs between level terraces with houses on their uphill side alone, the stilt city stands in the tide on boards with channels between its rows and its mud unmoved, the chalk city does neither; each told from its plan alone.
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+public class CityKindsApartTests
+{
+    static readonly Dictionary<string, FreshCity> made = new();
+
+    static FreshCity Of(string kind)
+    {
+        lock (made)
+        {
+            if (made.TryGetValue(kind, out var known)) return known;
+            var r = CityRecipes.Kept(kind);
+            return made[kind] = new FreshCity(FreshIsland.Shape(r.land, r.seed), GroundLayers.WeatherFrom(r.seed), r.seed, r);
+        }
+    }
+
+    static float Steps(FreshCity city)
+    {
+        float steps = 0f, all = 0f;
+        foreach (var w in city.level.ways)
+            for (int k = 1; k < w.line.Count; k++)
+            {
+                float run = (w.Flat(k) - w.Flat(k - 1)).magnitude;
+                all += run;
+                if (Mathf.Abs(w.line[k].y - w.line[k - 1].y) > run * StreetGrades.StepsFrom) steps += run;
+            }
+        return steps / all;
+    }
+
+    static float OverWater(FreshCity city) => city.plots.all.Count(p => p.Home && city.land.bed[p.at] < 0f) / (float)city.plots.Houses;
+
+    static float Climbs(FreshCity city) => city.level.ways.SelectMany(w => w.line).Max(p => p.y) - city.level.ways.SelectMany(w => w.line).Min(p => p.y);
+
+    [Test]
+    public void OnlyTheStiltCityStandsInTheTide()
+    {
+        Assert.That(OverWater(Of("stilt")), Is.GreaterThan(0.8f));
+        Assert.That(OverWater(Of("cone")), Is.Zero);
+        Assert.That(OverWater(Of("chalk")), Is.Zero);
+    }
+
+    [Test]
+    public void OnlyTheConeClimbsAMountainByStairs()
+    {
+        Assert.That(Steps(Of("cone")), Is.GreaterThan(0.08f));
+        Assert.That(Steps(Of("chalk")), Is.LessThan(Steps(Of("cone"))));
+        Assert.That(Steps(Of("stilt")), Is.Zero);
+        Assert.That(Climbs(Of("cone")), Is.GreaterThan(2f * Climbs(Of("chalk"))));
+    }
+
+    [Test]
+    public void NineInTenOfTheConesHousesBackOntoTheHill()
+    {
+        var city = Of("cone");
+        var rows = city.plots.all.Where(p => p.Home && p.on is { terrace: true }).ToList();
+        float falls = rows.Count(p => city.read.smooth[p.at] < city.read.smooth[p.at + p.front * (p.deep * 0.5f + p.on.half)] - 1f) / (float)rows.Count;
+        Assert.That(rows.Count, Is.GreaterThan(80));
+        Assert.That(falls, Is.LessThan(0.1f));
+    }
+
+    [Test]
+    public void TheMudUnderTheBoardsIsNeverMovedAndItsCreeksReachTheDeep()
+    {
+        var city = Of("stilt");
+        foreach (var p in city.plots.all) Assert.That(city.life.Ground(p.at), Is.EqualTo(city.land.bed[p.at]));
+        Assert.That(city.level.runs, Is.Empty);
+        Assert.That(city.land.flats.creeks.Count, Is.GreaterThan(8));
+        Assert.That(city.land.flats.creeks.Count(c => city.land.bed[c.line[0]] < -city.read.ShipDeep * 0.4f), Is.GreaterThan(4));
+    }
+
+    [Test]
+    public void RaftsComeToTheStiltCitysMarket()
+    {
+        var city = Of("stilt");
+        Assert.That(city.read.toStream[city.districts.market], Is.LessThan(city.level.MarketRadius + 12f));
+        Assert.That(city.Plan.furniture.Count(f => f.kind == city.land.recipe.things.afloat && (f.at - city.districts.market).magnitude < 45f), Is.GreaterThan(2));
+        Assert.That(city.Plan.boarded, Is.True);
+    }
+
+    [TestCase("cone")]
+    [TestCase("stilt")]
+    public void TheSameRecipeAndSeedGiveTheSameCityToTheBit(string kind)
+    {
+        FreshCity a = Of(kind);
+        var r = CityRecipes.Kept(kind);
+        var b = new FreshCity(FreshIsland.Shape(r.land, r.seed), GroundLayers.WeatherFrom(r.seed), r.seed, r);
+        Assert.That(b.land.bed.v, Is.EqualTo(a.land.bed.v));
+        Assert.That(b.level.ground.v, Is.EqualTo(a.level.ground.v));
+        Assert.That(b.plots.all.ConvertAll(p => (p.type, p.at, p.front, p.y)), Is.EqualTo(a.plots.all.ConvertAll(p => (p.type, p.at, p.front, p.y))));
+    }
+}

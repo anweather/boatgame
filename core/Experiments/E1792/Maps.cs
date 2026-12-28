@@ -38,6 +38,7 @@ public static class Maps
         o.Append($"{{\"seed\":{seed},\"wide\":{h.wide},\"cell\":{N(h.cell)},\"from\":{P(h.from)},\"wind\":{P(read.land.weatherFrom)},\"quay\":{P(d.quay)},\"seaward\":{P(d.seaward)},\"market\":{P(d.market)},\"great\":{P(d.great)},\"ford\":{P(d.ford)},\"works\":{P(d.works)},\"fields\":{P(d.fields)}");
         o.Append(",\"springs\":[" + string.Join(",", read.springs.Select(P)) + "]");
         o.Append(",\"streams\":[" + string.Join(",", read.land.streams.all.Select(s => $"{{\"half\":{N(FreshLand.Half(s, s.many - 1))},\"line\":[{string.Join(",", Enumerable.Range(0, s.many).Where(k => k % 3 == 0 || k == s.many - 1).Select(k => P(read.land.Station(s, k))))}]}}")) + "]");
+        o.Append(",\"creeks\":[" + (read.land.flats == null ? "" : string.Join(",", read.land.flats.creeks.Select(s => $"{{\"half\":[{string.Join(",", s.half.Select(N))}],\"line\":[{string.Join(",", s.line.Select(P))}]}}"))) + "]");
         o.Append(",\"districts\":[" + string.Join(",", d.all.Select(x => $"{{\"kind\":\"{x.kind}\",\"why\":\"{x.why}\",\"at\":{P(x.at)},\"paint\":[{N(x.paint.r)},{N(x.paint.g)},{N(x.paint.b)}],\"cells\":{x.cells}}}")) + "]");
         o.Append(",\"ways\":[" + string.Join(",", ways.all.Select(w => $"{{\"name\":\"{w.name}\",\"why\":\"{w.why}\",\"main\":{(w.main ? 1 : 0)},\"half\":{N(w.half)},\"line\":[{string.Join(",", w.line.Select(p => P(new Vector2(p.x, p.z))))}]}}")) + "]");
         o.Append(",\"bridges\":[" + string.Join(",", ways.bridges.Select(b => $"[{P(b.from)},{P(b.to)}]")) + "]}");
@@ -48,7 +49,7 @@ public static class Maps
 
     public static void Level(string folder, string step, Levelled l, SideStreets side = null, FreshPlots plots = null)
     {
-        Field(folder + $"/ground{step}.f32", l.ground);
+        Field(folder + $"/ground{step}.f32", l.OnBoards ? LandField.Of(l.ground.wide, l.ground.cell, l.ground.from, p => l.read.land.bed[p]) : l.ground);
         Field(folder + "/before.f32", l.before);
         var o = new StringBuilder($"{{\"wide\":{l.ground.wide},\"from\":{P(l.ground.from)},\"ways\":{Ways(l.ways)}");
         o.Append(",\"runs\":[" + string.Join(",", l.runs.Select(r => $"{{\"face\":{(r.face ? 1 : 0)},\"line\":[{string.Join(",", r.line.Select(p => P(new Vector2(p.x, p.z))))}]}}")) + "]");

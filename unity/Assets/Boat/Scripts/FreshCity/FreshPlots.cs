@@ -218,7 +218,7 @@ public sealed class FreshPlots
                 float a = along / c.radius;
                 var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
                 var d = districts.At(c.at + way * (c.radius + 5f)) ?? districts.At(c.at);
-                if (!Levelled.Dense(d) || Full(d)) continue;
+                if (!Levelled.Dense(d) || Alone(d) || Full(d)) continue;
                 var home = Facing(c, way, d);
                 if (home == null) continue;
                 all.Add(home);
@@ -259,7 +259,7 @@ public sealed class FreshPlots
                 {
                     if (along < free) continue;
                     var d = districts.At(tried.at) ?? districts.At(tried.at + tried.front * 8f);
-                    if (d == null || d.kind is Districts.Gardens || Levelled.Dense(d) != dense || Full(d)) continue;
+                    if (d == null || d.kind is Districts.Gardens || Alone(d) || Levelled.Dense(d) != dense || Full(d)) continue;
                     var home = Sized(tried, d);
                     if (home == null) continue;
                     all.Add(home);
@@ -288,6 +288,8 @@ public sealed class FreshPlots
         }
         return null;
     }
+
+    bool Alone(District d) => Recipe.great.alone && d.kind == Districts.Great;
 
     bool Full(District d) => all.Count(p => p.Home && FreshTerraces.Shared(p.district.kind) == FreshTerraces.Shared(d.kind)) >= Recipe.HomesIn(FreshTerraces.Shared(d.kind));
 

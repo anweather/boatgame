@@ -61,7 +61,7 @@ public static class FreshTerraces
     static bool May(Levelled l, Vector2 p)
     {
         var kind = l.main.districts.At(p)?.kind;
-        return kind != null && Lives(kind) && (l.read.Dry(p) || kind == Districts.Quay && l.before[p] > 0.7f) && l.read.toStream[p] > 9f && l.read.smooth.Uphill(p, 8f).magnitude < (Levelled.Dense(l.main.districts.At(p)) ? l.Recipe.terraces.coreSteepest : l.Recipe.terraces.steepest) && l.CourtAt(p, 5f) == null && !l.BeforeTheShips(p) && !l.ByTheHall(p, 7f);
+        return kind != null && Lives(kind) && !(l.Recipe.great.alone && kind == Districts.Great) && (l.read.Dry(p) || kind == Districts.Quay && l.before[p] > 0.7f) && l.read.toStream[p] > 9f && l.read.smooth.Uphill(p, 8f).magnitude < (Levelled.Dense(l.main.districts.At(p)) ? l.Recipe.terraces.coreSteepest : l.Recipe.terraces.steepest) && l.CourtAt(p, 5f) == null && !l.BeforeTheShips(p) && !l.ByTheHall(p, 7f);
     }
 
     static float Off(Levelled l, List<FreshWay> found, Vector2 p)
@@ -76,7 +76,8 @@ public static class FreshTerraces
 
     static Vector2 Along(Levelled l, Vector2 p, Vector2 before)
     {
-        var up = l.read.smooth.Uphill(p, 8f);
+        bool boards = l.Recipe.ground.by == LevelledBy.Boards;
+        var up = boards ? l.read.alongWater.Uphill(p, 8f) * LevelUnder : l.read.smooth.Uphill(p, 8f);
         float steep = Mathf.Clamp01((up.magnitude - LevelUnder * 0.4f) / LevelUnder);
         var level = up.sqrMagnitude > 1e-8f ? new Vector2(up.y, -up.x).normalized : Vector2.right;
         FreshWay by = null;

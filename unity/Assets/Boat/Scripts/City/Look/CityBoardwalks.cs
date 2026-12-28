@@ -25,7 +25,30 @@ public static class CityBoardwalks
         foreach (var s in plan.streets)
             foreach (var run in CityFloors.Runs(plan, s, ground))
                 if (run.floor == CityFloor.Boards) Walk(laid, kit, blocks, underfoot, run.line, Mathf.Min(WideMost, Mathf.Max(0.8f, s.way.halfWidth) * 2f), ground, sea);
+        if (plan.boarded)
+            foreach (var a in plan.areas) Place(laid, kit, blocks, underfoot, a, ground, sea);
         return laid;
+    }
+
+    public const float StripGap = 0.06f;
+
+    public static bool OnBoards(CityPlan plan, Vector2 p) => plan.areas.Exists(a => a.radius > 0f && (a.at - p).magnitude < a.radius) || plan.streets.Exists(s => s.way.Nearest(p, out _) < s.way.halfWidth);
+
+    static void Place(Laid laid, KitCity kit, CityBlocks blocks, CityUnderfoot underfoot, CityArea a, System.Func<Vector2, float> ground, float sea)
+    {
+        float round = a.radius > 0f ? a.radius : a.depth * 0.5f;
+        if (round < 1f || ground(a.at) > sea + OverTheSea) return;
+        var front = a.front.sqrMagnitude > 1e-6f ? a.front.normalized : Vector2.up;
+        var side = new Vector2(front.y, -front.x);
+        int strips = Mathf.CeilToInt(round * 2f / WideMost);
+        float wide = round * 2f / strips;
+        for (int k = 0; k < strips; k++)
+        {
+            float v = -round + wide * (k + 0.5f), half = a.radius > 0f ? Mathf.Sqrt(Mathf.Max(0f, round * round - v * v)) : a.width * 0.5f;
+            if (half < 1.2f) continue;
+            Vector2 from = a.at + front * v - side * half, to = a.at + front * v + side * half;
+            Walk(laid, kit, blocks, underfoot, new List<Vector3> { new(from.x, 0f, from.y), new(to.x, 0f, to.y) }, wide - StripGap, ground, sea);
+        }
     }
 
     static List<Vector2> Paced(List<Vector3> line)

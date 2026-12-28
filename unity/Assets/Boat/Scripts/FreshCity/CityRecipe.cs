@@ -71,6 +71,7 @@ public sealed class GreatRecipe
     [Held("its court's half width, m", 4f, 40f)] public float radius = 15f;
     [Held("the least from the market, m", 0f, 400f)] public float least = 105f;
     [Held("the most from the market, m", 20f, 500f)] public float most = 230f;
+    [Held("whether nobody lives beside it")] public bool alone;
     [Held("how much it wants to be seen", 0f, 20f)] public float seen = 2.2f;
     [Held("how much it wants a ridge", 0f, 10f)] public float ridge = 0.3f;
     [Held("how much it wants height, each metre over the market", 0f, 5f)] public float height = 0.11f;
@@ -107,7 +108,7 @@ public sealed class GroundRecipe
     [Held("the steepest a lesser street is made", 0.02f, 0.6f)] public float sideGrade = 0.13f;
     [Held("the steepest a street of stairs is made", 0.1f, 0.9f)] public float stairGrade = 0.55f;
     [Held("the steepest a terrace's street is made", 0f, 0.3f)] public float terraceGrade = 0.045f;
-    [Held("how high the boards lie over the sea, m; asked only of boards", 0.5f, 6f)] public float boardsHigh = 1.6f;
+    [Held("how high the boards lie over the sea, m; asked only of boards", 0.5f, 6f)] public float boardsHigh = 0.7f;
 }
 
 public sealed class TerraceRecipe
@@ -182,6 +183,7 @@ public sealed class ThingsRecipe
     [Held("what stands before the poor's doors")] public string[] poor = { "woodpile", "washing line", "water butt", "net rack", "handcart" };
     [Held("what stands before the others' doors")] public string[] doors = { "water butt", "bench", "woodpile", "handcart" };
     [Held("what lies along the shore")] public string[] shore = { "net rack", "boat drawn up", "fish rack", "boat drawn up", "net rack", "handcart" };
+    [Held("what lies in the channels, where a city has them")] public string afloat;
     [Held("what a shrine is")] public string shrine = "sarsen";
     [Held("the garden's half width, m; 0 for none", 0f, 200f)] public float garden = 42f;
     [Held("the fields' half width, m; 0 for none", 0f, 300f)] public float field = 95f;

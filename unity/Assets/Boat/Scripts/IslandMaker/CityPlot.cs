@@ -14,7 +14,7 @@ public sealed class CityPlot
     public string quarter, name, sign;
     public int form = -1, side, dwellers, storeys;
     public int[] households;
-    public bool mirrored, fallback, byYard, row, lifted;
+    public bool onBoards, mirrored, fallback, byYard, row, lifted;
     public CityStreet street;
     public string use;
 

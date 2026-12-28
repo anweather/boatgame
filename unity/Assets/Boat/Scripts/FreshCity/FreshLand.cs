@@ -7,7 +7,8 @@ public sealed class FreshLand
 
     public readonly CityRecipe recipe;
     public readonly IslandShape shape;
-    public readonly LandField hills, worn;
+    public readonly LandField hills, worn, bed;
+    public readonly TideFlats flats;
     public readonly StreamBeds streams;
     public readonly LongAges ages;
     public readonly Vector2 weatherFrom;
@@ -17,10 +18,11 @@ public sealed class FreshLand
         this.recipe = recipe;
         this.shape = shape;
         this.weatherFrom = weatherFrom.normalized;
-        float reach = shape.recipe.OwnLandReach + Past;
+        float reach = shape.recipe.OwnLandReach + Past + (recipe.land.flats > 0f ? recipe.land.flatsTo : 0f);
         int wide = Mathf.CeilToInt(2f * reach / Cell / 8f) * 8 + 1;
         var from = -new Vector2(wide / 2, wide / 2) * Cell;
         hills = LandField.Of(wide, Cell, from, p => shape.Natural(p));
+        if (recipe.land.flats > 0f) hills = (flats = new TideFlats(shape, recipe.land)).Laid(hills);
         var a = new AgesAsked { seed = shape.recipe.seed, wide = wide, cell = Mathf.RoundToInt(Cell * 256f), years = recipe.land.years, ground = new int[wide * wide], holds = new int[wide * wide] };
         for (int c = 0; c < a.ground.Length; c++)
         {
@@ -34,6 +36,8 @@ public sealed class FreshLand
         worn = hills.Like();
         var laid = streams.Whole();
         for (int c = 0; c < laid.Length; c++) worn.v[c] = hills.v[c] < -SeaBed ? hills.v[c] : laid[c] / (float)WaterCuts.One;
+        bed = worn;
+        if (recipe.ground.by == LevelledBy.Boards) worn = BoardedGround.Over(bed, recipe.land);
     }
 
     public Vector2 Station(StreamBed s, int k) => hills.from + new Vector2(s.x[k], s.y[k]) / 256f;

@@ -14,7 +14,7 @@ public sealed class LandRead
     public float LongestDredge => Recipe.read.longestDredge;
 
     public readonly FreshLand land;
-    public readonly LandField slope, toStream, overStream, flood, ridge, shelter, toDeep, smooth;
+    public readonly LandField slope, toStream, overStream, flood, ridge, shelter, toDeep, smooth, alongWater;
     public readonly int[] streamAt;
     public readonly List<Vector2> springs = new();
     public Harbour harbour;
@@ -35,6 +35,8 @@ public sealed class LandRead
         overStream = h.Like();
         streamAt = new int[h.v.Length];
         Streams();
+        if (land.flats != null) Creeks();
+        if (land.flats != null) alongWater = toStream.Blurred(10f);
         flood = h.Like();
         for (int c = 0; c < h.v.Length; c++) flood.v[c] = h.v[c] > 0f && (h.v[c] < WavesReach || overStream.v[c] < FloodOver && toStream.v[c] < 40f) ? 1f : 0f;
         var broad = h.Blurred(60f);
@@ -78,6 +80,25 @@ public sealed class LandRead
                     }
             }
         }
+    }
+
+    void Creeks()
+    {
+        foreach (var c in land.flats.creeks)
+            for (int k = 0; k < c.line.Count; k++) Wet(c.line[k], c.half[k]);
+    }
+
+    void Wet(Vector2 at, float half)
+    {
+        var h = land.worn;
+        int c = h.CellOf(at), r = Mathf.CeilToInt(StreamSees / h.cell), x = c % h.wide, y = c / h.wide;
+        for (int j = Mathf.Max(0, y - r); j <= Mathf.Min(h.wide - 1, y + r); j++)
+            for (int i = Mathf.Max(0, x - r); i <= Mathf.Min(h.wide - 1, x + r); i++)
+            {
+                int o = j * h.wide + i;
+                float d = Mathf.Max(0f, (h.At(o) - at).magnitude - half);
+                if (d < toStream.v[o]) (toStream.v[o], overStream.v[o]) = (d, BoardedGround.CreekOver);
+            }
     }
 
     float Sheltered(Vector2 p)

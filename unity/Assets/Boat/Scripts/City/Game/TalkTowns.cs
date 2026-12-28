@@ -103,6 +103,8 @@ public static partial class TalkTowns
             if (!p.Open) g.buildings.Add(new TalkBox { at = p.Building, front = p.front, width = p.BuildingWidth, depth = p.BuildingDepth, what = p.type.name });
         foreach (var p in plan.open) g.open.Add(new TalkBox { at = p.at, front = p.front, width = p.width, depth = p.depth, what = p.use ?? "open plot" });
         foreach (var a in plan.areas)
+            if (plan.boarded && a.radius > 0f) g.decks.Add((a.at, a.radius));
+        foreach (var a in plan.areas)
             if (a.kind == CityOpen.Green) g.greens.Add(new TalkBox { at = a.at, front = a.front, width = a.width, depth = a.depth, what = a.kind });
         if (plan.wall != null && plan.wall.Stands)
         {
@@ -128,8 +130,6 @@ public static partial class TalkTowns
         return g;
     }
 
-    const float OffAWall = 0.9f;
-
     public static void Land(TalkTown t, IslandShape shape, float pad = 80f)
     {
         var g = t.ground;
@@ -151,9 +151,10 @@ public static partial class TalkTowns
             for (int i = 0; i < g.across; i++)
             {
                 float h = shape.Height(g.Point(i, j), out _, out bool lake);
-                g.dry[j * g.across + i] = h >= 0f && !lake && !shape.beds.WallAt(g.Point(i, j), OffAWall);
+                g.dry[j * g.across + i] = h >= 0f && !lake;
             }
         WallsStand(g, shape);
+        DecksDry(g);
         StreetsDry(t, g);
     }
 
@@ -171,6 +172,13 @@ public static partial class TalkTowns
         for (int j = Mathf.Max(0, Mathf.FloorToInt(at.y) - reach); j <= Mathf.Min(g.up - 1, Mathf.CeilToInt(at.y) + reach); j++)
             for (int i = Mathf.Max(0, Mathf.FloorToInt(at.x) - reach); i <= Mathf.Min(g.across - 1, Mathf.CeilToInt(at.x) + reach); i++)
                 if ((new Vector2(i, j) - at).magnitude * TownGround.LatticeMetres <= WallStands) g.dry[j * g.across + i] = false;
+    }
+
+    static void DecksDry(TownGround g)
+    {
+        foreach (var (at, radius) in g.decks)
+            for (int c = 0; c < g.dry.Length; c++)
+                if ((g.Point(c % g.across, c / g.across) - at).magnitude < radius - TownGround.LatticeMetres * 0.5f) g.dry[c] = true;
     }
 
     static void StreetsDry(TalkTown t, TownGround g, System.Predicate<TalkStreet> which = null)

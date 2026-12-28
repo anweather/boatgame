@@ -59,14 +59,6 @@ public sealed partial class StreetBeds
         return false;
     }
 
-    public bool WallAt(Vector2 p, float within)
-    {
-        if (!runCells.TryGetValue(Key(p), out var list)) return false;
-        foreach (var (at, _) in list)
-            if ((at - p).sqrMagnitude < within * within) return true;
-        return false;
-    }
-
     static bool AnyBy(List<(Vector2 at, float round)> list, Vector2 low, float across)
     {
         foreach (var (at, round) in list)

@@ -21,6 +21,7 @@ public sealed class Levelled
     public const float QuayRadius = 14f, WallThick = 0.3f;
 
     public CityRecipe Recipe => read.Recipe;
+    public bool OnBoards => Recipe.ground.by == LevelledBy.Boards;
     public float WallHigh => Recipe.ground.wallHigh;
     public float CoreWallHigh => Recipe.ground.coreWallHigh;
     public float HallWide => Recipe.great.wide;

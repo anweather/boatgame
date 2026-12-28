@@ -147,7 +147,7 @@ public static class RecipeRead
             foreach (string type in r.TypesNamed().Distinct())
                 if (theme.buildings.All(b => b.name != type)) wrong.Add($"the kit of \"{r.theme}\" has no building called \"{type}\"{Near(type ?? "", theme.buildings.Select(b => b.name))}");
         if (theme != null)
-            foreach (string kind in r.things.poor.Concat(r.things.doors).Concat(r.things.shore).Append(r.things.shrine).Distinct())
+            foreach (string kind in r.things.poor.Concat(r.things.doors).Concat(r.things.shore).Append(r.things.shrine).Append(r.things.afloat ?? r.things.shrine).Distinct())
                 if (!CityRecipes.HasThing(theme, kind)) wrong.Add($"\"things\": the kit of \"{r.theme}\" has no \"{kind}\"; it has {string.Join(", ", CityThemes.KitOf(theme).furniture.Select(f => f.name))}");
         foreach (var d in r.districts)
         {
@@ -162,6 +162,8 @@ public static class RecipeRead
         foreach (var w in r.ways)
             foreach (string place in new[] { w.from, w.to })
                 if (!MainWays.Places.Contains(place)) wrong.Add($"\"ways\": {w.name} goes by \"{place}\"{Near(place ?? "", MainWays.Places)}");
+        if (r.land.flats > 0f && r.things.afloat == null) wrong.Add("\"things.afloat\" is not said: what lies in the channels between the flats");
+        if (r.ground.by == LevelledBy.Boards && r.land.flats <= 0f) wrong.Add("\"ground.by\" says boards, and \"land.flats\" says there is no water to lay them over");
         if (r.Homes == 0) wrong.Add("\"districts\": none says how many homes it has");
         if (!SideStreets.CornerReasons.Contains(r.streets.unevenCorner)) wrong.Add($"\"streets.unevenCorner\": nothing called \"{r.streets.unevenCorner}\" can stand at a corner");
         if (r.great.deeps.Length == 0) wrong.Add("\"great.deeps\": the great building has no depth");

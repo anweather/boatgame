@@ -259,6 +259,7 @@ Far/IslandFar.cs
 Far/SphereWorld.cs
 Far/ViewSums.cs
 Far/WorldShapes.cs
+FreshCity/BoardedGround.cs
 FreshCity/CityRecipe.cs
 FreshCity/CityWalked.cs
 FreshCity/Districts.cs
@@ -272,6 +273,7 @@ FreshCity/Levelled.cs
 FreshCity/MainWays.cs
 FreshCity/SideStreets.cs
 FreshCity/Stairways.cs
+FreshCity/TideFlats.cs
 Games/BellRace.cs
 Games/Cards.cs
 Games/CoconutShy.cs

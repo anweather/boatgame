@@ -112,6 +112,7 @@ public sealed class CityFurniture
         return laid;
     }
 
+    const float Draught = 0.12f;
     float deck, sea;
     public int underSea, outOfReach;
 
@@ -141,6 +142,7 @@ public sealed class CityFurniture
             if (!Spotted(ref p, plan, ways, kept)) continue;
             float y = p.kind == "bollard" && OnTheQuay(plan, p.at) ? Mathf.Max(ground(p.at), deck) : ground(p.at);
             if (p.kind == "bollard" && !BollardServes(y)) continue;
+            if (plan.boarded && y < sea && !CityBoardwalks.OnBoards(plan, p.at)) y = sea - Draught;
             if (y < sea && CityDecks.Afloat(plan))
             {
                 underSea++;
