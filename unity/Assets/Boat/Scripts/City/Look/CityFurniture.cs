@@ -302,7 +302,7 @@ public sealed class CityFurniture
         if (recipe == null && KitBuildings.DrawsPlain(city, p.kind) && Plain(mesh, p.kind, foot, turn, footing)) return mesh;
         recipe ??= city != null ? KitBuildings.Missing(city.id, p.kind) : null;
         if (recipe == null) return null;
-        mesh.Add(recipe, foot - turn * new Vector3(recipe.frontage * 0.5f, 0f, recipe.depth * 0.5f), turn);
+        mesh.Add(recipe, foot - Vector3.up * recipe.sunk - turn * new Vector3(recipe.frontage * 0.5f, 0f, recipe.depth * 0.5f), turn);
         return mesh;
     }
 
