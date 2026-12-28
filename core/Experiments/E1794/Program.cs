@@ -41,7 +41,7 @@ public static class Program
             var shape = FreshIsland.Shape(recipe.land, seed);
             var city = new FreshCity(shape, new Vector2(Mathf.Cos(a), Mathf.Sin(a)), seed, recipe);
             var said = new CityPromises(city);
-            rows[n] = $"{kind} {seed} wind {w}: wrong {said.Wrong}, homes {city.plots.Houses}, full {said.full:0.00}, seen {said.seen:0.00}, land {CityIslands.LandOf(shape.recipe, shape) / 1e6f:0.00} km2, reach {shape.recipe.Reach:0}; {string.Join("; ", said.all.Where(p => !p.Kept).Select(p => $"{p.name} {p.wrong.Count}"))}";
+            rows[n] = $"{kind} {seed} wind {w}: dry pier {LandFirstCities.DryPier(p => city.land.bed[p], city.Plan):0} m of {(city.Plan.quayEnd - city.Plan.quay).magnitude:0}, wrong {said.Wrong}, homes {city.plots.Houses}, full {said.full:0.00}, seen {said.seen:0.00}, land {CityIslands.LandOf(shape.recipe, shape) / 1e6f:0.00} km2, reach {shape.recipe.Reach:0}; {string.Join("; ", said.all.Where(p => !p.Kept).Select(p => $"{p.name} {p.wrong.Count}"))}";
         });
         foreach (var r in rows) Console.WriteLine(r);
     }

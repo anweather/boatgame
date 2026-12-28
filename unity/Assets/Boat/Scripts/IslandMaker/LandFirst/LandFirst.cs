@@ -9,6 +9,7 @@ public sealed class LaidFirst
     public CityPlan plan;
     public FirstGround ground;
     public StreetBeds beds;
+    public List<Earthwork> works;
 }
 
 public interface ILandFirst

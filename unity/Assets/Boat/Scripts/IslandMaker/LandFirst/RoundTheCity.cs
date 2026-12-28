@@ -17,8 +17,7 @@ public static class RoundTheCity
         sites.order = order;
         sites.sites.RemoveAll(s => s.type.work != SiteWork.City && In(city, s.at, s.type.radius));
         IslandMaker.Work(shape, sites);
-        FittedOut.Finish(shape, city, order.key);
-        shape.worn.bank = BankAndDitch.Of(shape, city);
+        shape.works.AddRange(first.works);
         var streets = city.streets.ConvertAll(s => s.way);
         shape.ways.AddRange(streets);
         IslandMaker.Trodden(shape, sites);

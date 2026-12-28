@@ -4,7 +4,7 @@ using UnityEngine;
 // What a city planned land first still wants before anybody lives in it (#1794), laid on its ground as it lies: the slip and the yard where the ship is ordered, with a lane to it and water out; the quay's wall on both sides of the pier; yards and gardens in the gaps between houses; the names on its signs; how far the sea reaches; how many places it has.
 public static class FittedOut
 {
-    public const float LaneGrade = 0.3f, LaneSteepest = 0.45f, LaneLowest = 0.15f, LaneDry = 0.9f, LaneMost = 260f, PierClear = 9f, YardWithin = 340f, ShoreEvery = 4f, ShoreRound = 16f, YardAtStreet = 4f, QuayHalf = 24f, QuayEvery = 3f, QuayWide = 5f, QuayTop = 1.35f, QuayPast = 1.2f, QuayBack = 9f;
+    public const float LaneGrade = 0.3f, LaneSteepest = 0.45f, LaneLowest = 0.15f, LaneDry = 0.9f, LaneMost = 260f, PierClear = 9f, YardWithin = 340f, ShoreEvery = 4f, ShoreRound = 16f, YardAtStreet = 4f, MudLowest = -1.3f, MudBeside = 0.2f, QuayHalf = 24f, QuayEvery = 3f, QuayWide = 5f, QuayTop = 1.35f, QuayPast = 1.2f, QuayBack = 9f;
     public const float GapEvery = 2f, GapWithin = 18f, GapShare = 0.35f;
     static readonly float[] YardTurns = { 0f, 20f, -20f, 40f, -40f }, YardAfloat = { 0.45f, 0.3f, 0.15f, 0f };
     static readonly Vector2[] Round = { Vector2.up, Vector2.right, Vector2.down, Vector2.left, new(0.7f, 0.7f), new(0.7f, -0.7f), new(-0.7f, 0.7f), new(-0.7f, -0.7f) };
@@ -19,6 +19,7 @@ public static class FittedOut
         Gardens(w);
         CityWords.Sign(w);
         if (plan.wall != null && plan.wall.Stands) CityWords.GateSigns(w);
+        shape.worn.bank = BankAndDitch.Of(shape, plan);
         plan.reach = CityShore.Reach(shape, plan);
         plan.places = new CityPlaces.Said { places = plan.areas.FindAll(a => a.kind == CityPlaces.Kind || a.kind == CityYard.Square).Count };
     }
@@ -62,7 +63,7 @@ public static class FittedOut
             for (float y = -YardWithin; y <= YardWithin; y += ShoreEvery)
             {
                 var p = quay + new Vector2(x, y);
-                if (w.H(p) < 0f || x * x + y * y > YardWithin * YardWithin || !Seaward(w, p, out var to)) continue;
+                if (w.H(p) < Lowest(w) || x * x + y * y > YardWithin * YardWithin || !Seaward(w, p, out var to)) continue;
                 spots.Add((new Vector2(x, y).magnitude, p, to));
             }
         spots.Sort((a, b) => a.far != b.far ? a.far.CompareTo(b.far) : a.at.x != b.at.x ? a.at.x.CompareTo(b.at.x) : a.at.y.CompareTo(b.at.y));
@@ -80,10 +81,21 @@ public static class FittedOut
                 var to = new Vector2(seaward.x * Mathf.Cos(a) - seaward.y * Mathf.Sin(a), seaward.x * Mathf.Sin(a) + seaward.y * Mathf.Cos(a));
                 var put = w.Put(type, shore + to * (deep * (afloat - 0.5f)), -to, wide, deep);
                 if (put == null) continue;
-                if (CityYard.Slips(w, put) && Lane(w, put)) return put;
+                if ((w.plan.boarded ? SlipsOverMud(w, put) : CityYard.Slips(w, put)) && Lane(w, put)) return put;
                 w.Unplace(put);
             }
         return null;
+    }
+
+    static float Lowest(CityWork w) => w.plan.boarded ? MudLowest : 0f;
+
+    static bool SlipsOverMud(CityWork w, CityPlot p)
+    {
+        float run = CityYard.Run(CityPlans.Freeboard, p.depth), half = p.BuildingWidth * 0.5f;
+        for (float t = p.depth + CityPlans.Cell * 1.5f; t <= run + CityYard.Beyond; t += CityPlans.Cell)
+            foreach (float s in new[] { -1f, 0f, 1f })
+                if (w.State(CityYard.Head(p) - p.front * t + p.Side * (s * half)) != CityWork.Free) return false;
+        return w.H(CityYard.Head(p) - p.front * (run + CityYard.Beyond)) < MudLowest;
     }
 
     static bool Seaward(CityWork w, Vector2 p, out Vector2 to)
@@ -92,8 +104,8 @@ public static class FittedOut
         bool wet = false;
         foreach (var d in Round)
         {
-            wet |= w.H(p + d * ShoreEvery, out bool near) < 0f && !near;
-            if (w.H(p + d * ShoreRound, out bool lake) < 0f && !lake) to += d;
+            wet |= w.H(p + d * ShoreEvery, out bool near) < Lowest(w) && !near;
+            if (w.H(p + d * ShoreRound, out bool lake) < Lowest(w) && !lake) to += d;
         }
         if (!wet || to.sqrMagnitude < 1f) return false;
         to = to.normalized;
@@ -103,13 +115,13 @@ public static class FittedOut
     static bool Lane(CityWork w, CityPlot yard)
     {
         var head = CityYard.Head(yard);
-        yard.street = w.plan.streets.Find(s => s.kind != CityStreetKind.Bridge && s.way.Nearest(head, out float y) < s.way.halfWidth + YardAtStreet && Mathf.Abs(y - w.H(head)) < 1f);
+        yard.street = w.plan.streets.Find(s => s.kind != CityStreetKind.Bridge && s.way.Nearest(head, out float y) < s.way.halfWidth + YardAtStreet && (w.plan.boarded || Mathf.Abs(y - w.H(head)) < 1f));
         if (yard.street != null) return true;
         var from = head + yard.front * (w.Rules.HalfOf(RoadRank.Minor) + 1f);
         float clear = w.Rules.HalfOf(RoadRank.Minor) + CityPlans.Cell * 0.5f;
         bool Pass(Vector2 p)
         {
-            if (w.H(p, out bool lake) < LaneLowest || lake) return false;
+            if (w.H(p, out bool lake) < (w.plan.boarded ? MudLowest : LaneLowest) || lake) return false;
             foreach (var d in Round)
                 if (w.State(p + d * clear) == CityWork.Plot || Mathf.Abs(w.H(p + d * CityPlans.Cell) - w.H(p - d * CityPlans.Cell)) > LaneGrade * CityPlans.Cell * 2f) return false;
             return w.State(p) != CityWork.Plot;
@@ -125,15 +137,24 @@ public static class FittedOut
         var line = Eased(w, route);
         var laid = w.Lay(line, CityStreetKind.Street, RoadRank.Minor, w.Name(1794, "Slip"));
         if (laid == null) return false;
-        if (Steepest(laid.way) > LaneSteepest)
+        if (!w.plan.boarded && Steepest(laid.way) > LaneSteepest)
         {
             w.Take(laid);
             return false;
         }
-        Dry(laid.way);
-        Bed(w.shape, laid);
+        if (w.plan.boarded) OnBoards(w, laid.way);
+        else Dry(laid.way);
+        if (!w.plan.boarded) Bed(w.shape, laid);
         yard.street = laid;
         return true;
+    }
+
+    static void OnBoards(CityWork w, Way way)
+    {
+        float deck = way.points[^1].y;
+        w.plan.streets.FindAll(s => s.way != way && s.kind != CityStreetKind.Bridge).ForEach(s => deck = s.way.Nearest(Flat(way.points[^1]), out float y) < s.way.halfWidth + 1f ? y : deck);
+        for (int k = 0; k < way.points.Count; k++) way.points[k] = new Vector3(way.points[k].x, Mathf.Max(w.H(Flat(way.points[k])) + MudBeside, Mathf.Lerp(CityPlans.Freeboard, deck, k * 0.25f)), way.points[k].z);
+        way.Seal();
     }
 
     static void Dry(Way way)

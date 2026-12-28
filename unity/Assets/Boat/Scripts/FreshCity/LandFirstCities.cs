@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The recipes kept in the game answered to the island maker (#1794, -land-first): which islands a kind's city may stand on, always in the same order, and a city planned on one, told as its plan, its ground and its streets' beds with nothing left of the planner. An island takes a city when what its people cannot do without is promised (CityPromises).
+// The recipes kept in the game answered to the island maker (#1794, -land-first): which islands a kind's city may stand on, always in the same order, and a city planned on one, told as its plan, its ground and its streets' beds with nothing left of the planner. An island takes a city when what its people cannot do without is promised (CityPromises), and its pier stands in the sea and not on a beach.
 public sealed class LandFirstCities : ILandFirst
 {
     public const string Chosen = "chosen";
     public const int Islands = 40;
+    public const float DryMost = 24f;
 
     public static readonly string[] CannotDoWithout = { "homes", "houses at their street", "streets no steeper than who goes there can take", "one whole net of streets", "doors walked to from the landing" };
 
@@ -43,10 +44,20 @@ public sealed class LandFirstCities : ILandFirst
         var said = new CityPromises(city);
         foreach (var p in said.all)
             if (!p.Kept && System.Array.IndexOf(CannotDoWithout, p.name) >= 0) return null;
+        if (DryPier(p => city.land.bed[p], city.Plan) > DryMost) return null;
         city.Plan.name = order.name;
         var on = new IslandShape(shape.recipe);
         city.life.Give(on);
-        return new LaidFirst { plan = city.Plan, ground = GroundOf(city), beds = on.beds };
+        var ground = GroundOf(city);
+        return new LaidFirst { plan = city.Plan, ground = ground, beds = city.level.OnBoards ? BedsOnLand.Of(on.beds, ground) : on.beds };
+    }
+
+    public static float DryPier(System.Func<Vector2, float> land, CityPlan plan)
+    {
+        float dry = 0f, end = (plan.quayEnd - plan.quay).magnitude;
+        for (float along = 0f; along < end; along += 1f)
+            if (land(plan.quay + plan.seaward * along) > 0f) dry += 1f;
+        return dry;
     }
 
     public static FirstGround GroundOf(FreshCity city)

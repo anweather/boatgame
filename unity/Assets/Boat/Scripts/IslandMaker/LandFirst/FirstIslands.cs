@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Which island a great city made land first stands on (#1794): its recipe says what the land is like, and a fixed list of seeds is gone through in the same order for every player until one has room among its neighbours and takes a city; then the land that feeds it is grown behind it as behind every other city (CityIslands). What was planned to find that out is kept for whoever settles the island. No seed of the list takes one: null, and the city is today's.
+// Which island a great city made land first stands on (#1794): its recipe says what the land is like, and a fixed list of seeds is gone through in the same order for every player until one has room among its neighbours and takes a city with a slip for the ship; then the land that feeds it is grown behind it as behind every other city (CityIslands). What was planned to find that out is kept for whoever settles the island. No seed of the list takes one: null, and the city is today's.
 public sealed class FirstTried
 {
     public bool takes;
@@ -24,13 +24,23 @@ public static class FirstIslands
     static FirstTried Try(CityOrder order, int worldSeed, int turn)
     {
         var recipe = LandFirst.By.Island(order.theme, worldSeed, order.key, turn);
-        var laid = LandFirst.By.Lay(new IslandShape(recipe), order);
+        var laid = Whole(new IslandShape(recipe), order);
         if (laid == null) return new FirstTried();
         LandFirst.Memory.ready[PrintOf(order, recipe)] = laid;
         return new FirstTried { takes = true, shore = laid.plan.quay, seaward = laid.plan.seaward };
     }
 
-    public static LaidFirst Laid(IslandShape bare, CityOrder order) => LandFirst.Memory.ready.TryRemove(PrintOf(order, bare.recipe), out var laid) ? laid : LandFirst.By.Lay(bare, order);
+    public static LaidFirst Laid(IslandShape bare, CityOrder order) => LandFirst.Memory.ready.TryRemove(PrintOf(order, bare.recipe), out var laid) ? laid : Whole(new IslandShape(bare.recipe), order);
+
+    static LaidFirst Whole(IslandShape shape, CityOrder order)
+    {
+        var laid = LandFirst.By.Lay(shape, order);
+        if (laid == null) return null;
+        var on = new IslandShape(shape.recipe) { worn = laid.ground, beds = laid.beds };
+        FittedOut.Finish(on, laid.plan, order.key);
+        laid.works = new List<Earthwork>(on.works);
+        return order.theme.shipyard && laid.plan.slip is not { Holds: true } ? null : laid;
+    }
 
     public static void Ahead(List<CityOrder> cities, int worldSeed)
     {

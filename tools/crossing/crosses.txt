@@ -975,6 +975,7 @@ IslandMaker/JoinedGroups.cs
 IslandMaker/KeptLand.cs
 IslandMaker/LandField.cs
 IslandMaker/LandFirst/BankAndDitch.cs
+IslandMaker/LandFirst/BedsOnLand.cs
 IslandMaker/LandFirst/FirstGround.cs
 IslandMaker/LandFirst/LandFirst.cs
 IslandMaker/LandFirst/LevelledTiles.cs
