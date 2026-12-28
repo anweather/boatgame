@@ -44,11 +44,7 @@ public sealed class FreshPlots
 
     IEnumerable<(string type, string near, float wide, float deep, BuildingRole role)> Works()
     {
-        foreach (var t in Recipe.trades)
-        {
-            var kit = Array.Find(Recipe.Theme.buildings, b => b.name == t.type);
-            yield return (t.type, t.near, t.wide > 0f ? t.wide : kit.width, t.deep > 0f ? t.deep : kit.depth, kit.role);
-        }
+        foreach (var t in Recipe.trades) yield return (t.type, t.near, t.wide, t.deep, t.Role);
     }
 
     void Hall()

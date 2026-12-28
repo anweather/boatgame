@@ -25,6 +25,7 @@
   <ItemGroup>
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/FreshCityTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/CityRecipeTests.cs" Project="freshcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/CityPromisesTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/EveningLightTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/LowSunThinTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/GrassByStonesTests.cs" Project="world" />

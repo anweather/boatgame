@@ -2,20 +2,6 @@ using System;
 using System.Collections.Generic;
 
 // A city's recipe (#1794): all that makes one kind of city itself, as plain data the planner reads at every step. Each value has a default and says in plain words what it is and between what it may lie; a recipe's file (Resources/CityRecipes/<kind>.json) says only what differs. How a file is read and what is said of a mistake in it: RecipeRead.
-[AttributeUsage(AttributeTargets.Field)]
-public sealed class HeldAttribute : Attribute
-{
-    public readonly string what;
-    public readonly float least, most;
-
-    public HeldAttribute(string what, float least = float.MinValue, float most = float.MaxValue)
-    {
-        this.what = what;
-        this.least = least;
-        this.most = most;
-    }
-}
-
 public enum LevelledBy { Earth, Boards }
 
 public enum RowsOn { Both, Uphill }
@@ -154,6 +140,8 @@ public sealed class TradeRecipe
     [Held("its width, m; 0 takes the kit's", 0f, 60f)] public float wide;
     [Held("its depth, m; 0 takes the kit's", 0f, 60f)] public float deep;
     [Held("whether it stands with its feet in the water")] public bool wades;
+
+    public BuildingRole Role { get; set; }
 }
 
 public sealed class HighRecipe
@@ -220,8 +208,6 @@ public sealed class CityRecipe
     [Held("what lies and stands about")] public ThingsRecipe things = new();
     [Held("its evening")] public EveningRecipe evening = new();
     [Held("the names its rows and lanes take in turn")] public string[] rowNames = Array.Empty<string>();
-
-    public CityTheme Theme => CityThemes.Find(theme);
 
     public DistrictRecipe District(string of) => Array.Find(districts, d => d.kind == of);
 

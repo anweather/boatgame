@@ -19,7 +19,7 @@ public sealed class FreshLife
         level = plots.level;
         districts = plots.districts;
         var harbour = districts.read.harbour;
-        var theme = Recipe.Theme;
+        var theme = CityRecipes.ThemeOf(Recipe);
         plan = new CityPlan
         {
             theme = theme, name = name, centre = districts.market, market = districts.market, marketRadius = level.MarketRadius, radius = 260f, wind = districts.read.land.weatherFrom,
@@ -124,7 +124,7 @@ public sealed class FreshLife
 
     bool Put(string kind, Vector2 at, Vector2 facing, Vector2 along)
     {
-        if (!CityClear.Stand(plan, at, along, out var stood) || level.ground[stood] < 0.6f) return false;
+        if (!CityClear.Stand(plan, at, along, out var stood) || level.ground[stood] < 0.6f || level.InAWall(stood, Levelled.WallThick)) return false;
         plan.furniture.Add(new CityThing { kind = kind, at = stood, facing = facing });
         return true;
     }

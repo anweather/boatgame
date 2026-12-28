@@ -18,7 +18,7 @@ public sealed class FreshStrip
 public sealed class Levelled
 {
     public const float Drop = 1f, WallsApart = 1.6f, BehindBy = 0.55f, HeldFrom = 0.45f, Shoulder = 0.7f, Turf = 0.67f, Edge = 420f, OverSea = 2f, OverDeck = 1.55f, Look = 1f, Fine = 0.5f;
-    public const float QuayRadius = 14f;
+    public const float QuayRadius = 14f, WallThick = 0.3f;
 
     public CityRecipe Recipe => read.Recipe;
     public float WallHigh => Recipe.ground.wallHigh;
@@ -462,6 +462,14 @@ public sealed class Levelled
     }
 
     public readonly HashSet<EarthRun> held = new();
+
+    public bool InAWall(Vector2 p, float past)
+    {
+        foreach (var r in runs)
+            for (int k = 1; k < r.line.Count; k++)
+                if (FreshLines.Off(p, new Vector2(r.line[k - 1].x, r.line[k - 1].z), new Vector2(r.line[k].x, r.line[k].z)) < past) return true;
+        return false;
+    }
 
     bool ClearOfWalls(Vector2 p) => runs.TrueForAll(r => r.line.TrueForAll(q => new Vector2(q.x - p.x, q.z - p.y).sqrMagnitude > WallsApart * WallsApart));
 

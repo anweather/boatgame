@@ -18,7 +18,9 @@ public class FreshCityTests
         }
     }
 
-    static FreshCity Made(int seed) => new(FreshIsland.Shape(seed), new Vector2(0.6f, 0.8f), "Wether", seed);
+    static FreshCity Made(int seed) => new(FreshIsland.Shape(Chalk.land, seed), new Vector2(0.6f, 0.8f), seed, Chalk);
+
+    static CityRecipe Chalk => CityRecipes.Kept("chalk");
 
     [TestCaseSource(nameof(Seeds))]
     public void EveryStreamRunsDownToTheSeaOrToAnother(int seed)

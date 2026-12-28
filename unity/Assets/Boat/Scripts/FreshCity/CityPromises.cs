@@ -14,19 +14,21 @@ public sealed class CityPromise
 
 public sealed class CityPromises
 {
-    public const float DoorGap = 1.2f, DoorStep = 0.8f, SeenWithin = 9f, Foot = 0.5f, StepUp = 0.45f, DoorWithin = 1.6f, WallThick = 0.3f, CartMost = 0.2f, HomesLeast = 0.75f, FrontEvery = 3f;
+    public const float DoorGap = 1.2f, DoorStep = 0.8f, SeenWithin = 9f, CartMost = 0.2f, HomesLeast = 0.75f, FrontEvery = 3f;
 
     public readonly FreshCity city;
     public readonly List<CityPromise> all = new();
     public readonly float full;
     readonly Levelled level;
     readonly CityPlan plan;
+    readonly CityTheme theme;
 
     public CityPromises(FreshCity city)
     {
         this.city = city;
         level = city.level;
         plan = city.Plan;
+        theme = plan.theme;
         Homes();
         AtTheirStreets();
         NotTooSteep();
@@ -141,7 +143,7 @@ public sealed class CityPromises
         foreach (var h in city.plots.all)
         {
             if ((h.at - p).sqrMagnitude > (h.wide + h.deep) * (h.wide + h.deep)) continue;
-            var type = level.Recipe.Theme.buildings.First(b => b.name == h.type);
+            var type = theme.buildings.First(b => b.name == h.type);
             if (type.role == BuildingRole.Sacred || type.wades) continue;
             float wide = Mathf.Min(type.width, h.wide), deep = Mathf.Min(type.depth, h.deep);
             var off = p - (h.at + h.front * (h.deep - deep) * 0.5f);
@@ -150,15 +152,7 @@ public sealed class CityPromises
         return false;
     }
 
-    bool InAWall(Vector2 p, float past)
-    {
-        foreach (var r in level.runs)
-            for (int k = 1; k < r.line.Count; k++)
-                if (FreshLines.Off(p, new Vector2(r.line[k - 1].x, r.line[k - 1].z), new Vector2(r.line[k].x, r.line[k].z)) < past) return true;
-        return false;
-    }
-
-    public bool Inside(Vector2 p) => InAHouse(p, -0.1f) || InAWall(p, WallThick);
+    public bool Inside(Vector2 p) => InAHouse(p, -0.1f) || level.InAWall(p, Levelled.WallThick);
 
     void NothingInAWall()
     {
@@ -171,62 +165,10 @@ public sealed class CityPromises
     void DoorsReached()
     {
         var p = Add("doors walked to from the landing");
-        var g = level.ground;
-        int step = Mathf.Max(1, Mathf.RoundToInt(Foot / g.cell));
-        var high = new float[g.v.Length];
-        Array.Fill(high, float.NaN);
-        foreach (var w in level.ways)
-            for (int k = 1; k < w.line.Count; k++)
-            {
-                Vector2 a = w.Flat(k - 1), b = w.Flat(k);
-                foreach (int c in Box(g, a, b, w.half + 0.2f))
-                {
-                    var at = g.At(c);
-                    if (FreshLines.Off(at, a, b) > w.half + 0.2f) continue;
-                    float share = Mathf.Clamp01(Vector2.Dot(at - a, b - a) / Mathf.Max(1e-4f, (b - a).sqrMagnitude)), y = Mathf.Lerp(w.line[k - 1].y, w.line[k].y, share);
-                    if (float.IsNaN(high[c]) || Mathf.Abs(y - g.v[c]) < Mathf.Abs(high[c] - g.v[c])) high[c] = y;
-                }
-            }
-        for (int c = 0; c < high.Length; c++)
-            if (float.IsNaN(high[c])) high[c] = g.v[c] > 0.3f ? g.v[c] : float.NaN;
+        var walked = new CityWalked(level, city.plots);
         foreach (var h in city.plots.all)
-            foreach (int c in Box(g, h.at, h.at, Mathf.Max(h.wide, h.deep) * 0.5f))
-                if (new SquareOblong(h.at, h.front, h.wide - 0.4f, h.deep - 0.4f).Off(g.At(c)) <= 0f) high[c] = float.NaN;
-        var reached = new bool[high.Length];
-        var open = new Queue<int>();
-        foreach (int c in Box(g, level.courts[0].at, level.courts[0].at, 2f))
-            if (!float.IsNaN(high[c]))
-            {
-                reached[c] = true;
-                open.Enqueue(c);
-            }
-        while (open.Count > 0)
-        {
-            int c = open.Dequeue(), x = c % g.wide, y = c / g.wide;
-            foreach (var (i, j) in new[] { (x + step, y), (x - step, y), (x, y + step), (x, y - step) })
-            {
-                if (i < 0 || j < 0 || i >= g.wide || j >= g.wide) continue;
-                int o = j * g.wide + i;
-                if (reached[o] || float.IsNaN(high[o]) || Mathf.Abs(high[o] - high[c]) > StepUp) continue;
-                reached[o] = true;
-                open.Enqueue(o);
-            }
-        }
-        int doors = 0;
-        foreach (var h in city.plots.all)
-        {
-            doors++;
-            var door = h.at + h.front * (h.deep * 0.5f + 0.4f);
-            if (!Box(g, door, door, DoorWithin).Any(c => reached[c] && (g.At(c) - door).magnitude < DoorWithin && Mathf.Abs(high[c] - h.y) < DoorStep)) p.wrong.Add($"nobody gets to the door of a {h.type} {Where(h.at)}");
-        }
-        p.found = $"{doors - p.wrong.Count} of {doors}";
-    }
-
-    static IEnumerable<int> Box(LandField g, Vector2 a, Vector2 b, float past)
-    {
-        int low = g.CellOf(Vector2.Min(a, b) - new Vector2(past, past)), high = g.CellOf(Vector2.Max(a, b) + new Vector2(past, past));
-        for (int j = low / g.wide; j <= high / g.wide; j++)
-            for (int i = low % g.wide; i <= high % g.wide; i++) yield return j * g.wide + i;
+            if (!walked.ToTheDoor(h)) p.wrong.Add($"nobody gets to the door of a {h.type} {Where(h.at)}");
+        p.found = $"{city.plots.all.Count - p.wrong.Count} of {city.plots.all.Count}";
     }
 
     float Full()

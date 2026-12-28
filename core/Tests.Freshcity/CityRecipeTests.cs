@@ -25,7 +25,7 @@ public class CityRecipeTests
     static string Wrong(string text) => Assert.Throws<RecipeMistake>(() => RecipeRead.Of(text)).Message;
 
     [TestCaseSource(nameof(Kept))]
-    public void EveryKeptRecipeIsReadAndIsCalledByItsFile(string kind) => Assert.That(CityRecipes.Find(kind).kind, Is.EqualTo(kind));
+    public void EveryKeptRecipeIsReadAndIsCalledByItsFile(string kind) => Assert.That(CityRecipes.Kept(kind).kind, Is.EqualTo(kind));
 
     [Test]
     public void EveryValueOfARecipeSaysWhatItIs()

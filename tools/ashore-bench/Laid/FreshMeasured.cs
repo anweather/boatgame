@@ -33,7 +33,7 @@ public static class FreshMeasured
         var plan = sites.city;
         void Row(string what, string value) => Console.WriteLine($"{word}\t{what}\t{value}");
         string F(float v, string form = "0") => v.ToString(form, Inv);
-        var land = fresh?.land ?? new FreshLand(FreshIsland.Shape(seed), GroundLayers.WeatherFrom(seed));
+        var land = fresh?.land ?? new FreshLand(FreshIsland.Shape(FreshScene.RecipeOf(null).land, seed), GroundLayers.WeatherFrom(seed), FreshScene.RecipeOf(null));
         var walked = plan.streets.Where(s => s.way.points.Count > 1 && s.kind != CityStreetKind.Bridge && InTown(plan, s)).ToList();
         var homes = plan.plots.Where(CityPlans.Home).ToList();
         Row("quay from the harbour of the land read, m", F((plan.quay - new LandRead(land).harbour.shore).magnitude));

@@ -1740,6 +1740,7 @@
     <GameModuleFile Include="$(Game)FreshCity/CityPromises.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/CityRecipe.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/CityRecipes.cs"                             Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/CityWalked.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Districts.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshCity.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshIsland.cs"                             Module="freshcity" />
@@ -1748,6 +1749,7 @@
     <GameModuleFile Include="$(Game)FreshCity/FreshLines.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshPlots.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshTerraces.cs"                           Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/HeldAttribute.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LandField.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LandRead.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Levelled.cs"                                Module="freshcity" />

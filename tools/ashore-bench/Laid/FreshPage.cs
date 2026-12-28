@@ -114,8 +114,9 @@ public static class FreshPage
     {
         Directory.CreateDirectory(folder);
         IslandPlantsSwitch.On = true;
-        var shape = FreshIsland.Shape(seed);
-        var land = new FreshLand(shape, GroundLayers.WeatherFrom(seed));
+        var recipe = FreshScene.RecipeOf(null);
+        var shape = FreshIsland.Shape(recipe.land, seed);
+        var land = new FreshLand(shape, GroundLayers.WeatherFrom(seed), recipe);
         var read = new LandRead(land);
         var d = new Districts(read);
         var main = new MainWays(d);

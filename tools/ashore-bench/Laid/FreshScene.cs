@@ -11,7 +11,7 @@ public static class FreshScene
 
     public static bool Is(string word) => word is "fresh" or "freshtoday";
 
-    public static CityRecipe RecipeOf(string file) => file == null ? CityRecipes.Find(CityRecipes.Chalk) : RecipeRead.Of(System.IO.File.ReadAllText(file), System.IO.Path.GetFileName(file));
+    public static CityRecipe RecipeOf(string file) => file == null ? CityRecipes.Kept("chalk") : RecipeRead.Of(System.IO.File.ReadAllText(file), System.IO.Path.GetFileName(file));
 
     public static (IslandShape shape, IslandSites sites, FreshCity fresh) Laid(int seed, string word, CityRecipe recipe = null)
     {
@@ -20,7 +20,7 @@ public static class FreshScene
         var from = GroundLayers.WeatherFrom(seed);
         if (word == "fresh")
         {
-            var city = new FreshCity(shape, from, recipe.name, seed, recipe);
+            var city = new FreshCity(shape, from, seed, recipe);
             city.life.Give(shape);
             var sites = new IslandSites { city = city.Plan, grant = SiteGrant.City };
             return (shape, sites, city);
@@ -29,7 +29,7 @@ public static class FreshScene
         shape.given = p => land.worn[p];
         var read = new LandRead(land);
         var plan = SitePlanner.Plan(shape, SiteGrant.City);
-        var order = new CityOrder { theme = recipe.Theme, name = "Tonos", weatherFrom = from, key = shape.recipe.seed, houses = recipe.homes.wanted > 122 ? recipe.homes.wanted : Homes };
+        var order = new CityOrder { theme = CityRecipes.ThemeOf(recipe), name = "Tonos", weatherFrom = from, key = shape.recipe.seed, houses = recipe.homes.wanted > 122 ? recipe.homes.wanted : Homes };
         plan.order = order;
         if (plan.sites.Find(s => s.type.work == SiteWork.City) is { } site) site.at = ByTheHarbour(read, site.type.radius);
         IslandMaker.Shape(shape, plan);

@@ -15,12 +15,12 @@ public static class Program
         if (what == "harbours")
             foreach (int s in args.Skip(2).Select(int.Parse))
             {
-                var o = new LandRead(new FreshLand(Island(s), GroundLayers.WeatherFrom(s))).harbour;
+                var o = new LandRead(new FreshLand(Island(s), GroundLayers.WeatherFrom(s), Chalk)).harbour;
                 Console.WriteLine($"{s}: score {o.score:0.00} deep {o.deepOff:0} shut {o.sheltered:0.00} ground {o.ground:0.00} water {o.water:0.00} at {o.shore.x:0},{o.shore.y:0}");
             }
         if (what == "near")
         {
-            var city = new FreshCity(Island(int.Parse(args[2])), new Vector2(0.6f, 0.8f), "Wether", int.Parse(args[2]));
+            var city = new FreshCity(Island(int.Parse(args[2])), new Vector2(0.6f, 0.8f), int.Parse(args[2]), Chalk);
             var at = new Vector2(float.Parse(args[3]), float.Parse(args[4]));
             foreach (var p in city.plots.all.Where(p => (p.at - at).magnitude < 22f)) Console.WriteLine($"{p.type} {p.at} front {p.front} {p.wide} by {p.deep} at {p.y:0.00} on {p.on?.name}");
             for (float y = 9f; y >= -9f; y -= 1f) Console.WriteLine(string.Join(" ", Enumerable.Range(-9, 19).Select(x => $"{city.level.ground[at + new Vector2(x, y)]:0.0}/{city.level.owner[city.level.ground.CellOf(at + new Vector2(x, y))]}".PadLeft(9))));
@@ -32,7 +32,9 @@ public static class Program
 
     static double Seconds(double since) => Spent() - since;
 
-    public static IslandShape Island(int seed) => FreshIsland.Shape(seed);
+    public static IslandShape Island(int seed) => FreshIsland.Shape(Chalk.land, seed);
+
+    static CityRecipe Chalk => CityRecipes.Kept("chalk");
 
     static void Lands(string folder, IEnumerable<int> seeds)
     {
@@ -41,7 +43,7 @@ public static class Program
         {
             double began = Spent();
             var shape = Island(s);
-            var land = new FreshLand(shape, GroundLayers.WeatherFrom(s));
+            var land = new FreshLand(shape, GroundLayers.WeatherFrom(s), Chalk);
             Console.WriteLine($"{s}: {shape.recipe.Line()} {land.worn.wide} wide, peak {land.hills.v.Max():0} to {land.worn.v.Max():0}, {land.streams.all.Count} streams, the longest {land.streams.all.Select(b => b.many * 2).DefaultIfEmpty().Max()} m; {Seconds(began):0.0} s");
             row.Add(Shaded(land.worn).Hillshade(520, 1.5f));
         }
@@ -59,7 +61,7 @@ public static class Program
         }
         var shape = Island(seed);
         Said("the island");
-        var land = new FreshLand(shape, GroundLayers.WeatherFrom(seed));
+        var land = new FreshLand(shape, GroundLayers.WeatherFrom(seed), Chalk);
         Said("1 the land");
         var read = new LandRead(land);
         Said("2 the land read");
@@ -87,7 +89,7 @@ public static class Program
         Console.WriteLine($"  {plots.Houses} homes, {plots.all.Count - plots.Houses} others ({string.Join(", ", plots.all.Where(p => !p.Home).Select(p => p.type))}); without {string.Join(", ", plots.without)}; {string.Join(", ", plots.all.Where(p => p.Home).GroupBy(p => p.district.kind).Select(g => $"{g.Key} {g.Count()}"))}");
         Maps.Level(folder, "7", level, side, plots);
         Said("(written)");
-        var life = new FreshLife(plots, "Wether", seed);
+        var life = new FreshLife(plots, Chalk.name, seed);
         Said("8 the life");
         Console.WriteLine($"  {life.plan.people} people, {string.Join(", ", life.plan.FurnitureByKind().Select(f => f.Value + " " + f.Key))}");
     }

@@ -32,6 +32,7 @@ public static class RecipeRead
             wrong.Add(broken.Message);
         }
         if (wrong.Count == 0) Checked(recipe, wrong);
+        if (wrong.Count == 0) Sized(recipe);
         return wrong.Count == 0 ? recipe : throw new RecipeMistake(file, wrong);
     }
 
@@ -113,6 +114,17 @@ public static class RecipeRead
         return row[b.Length];
     }
 
+    static void Sized(CityRecipe r)
+    {
+        foreach (var t in r.trades)
+        {
+            var type = CityRecipes.ThemeOf(r).buildings.First(b => b.name == t.type);
+            t.Role = type.role;
+            if (t.wide <= 0f) t.wide = type.width;
+            if (t.deep <= 0f) t.deep = type.depth;
+        }
+    }
+
     static void Checked(CityRecipe r, List<string> wrong)
     {
         void Must(string name, object value, string what)
@@ -129,10 +141,11 @@ public static class RecipeRead
         if (wrong.Count > 0) return;
         if (Biomes.All.All(b => b.id != r.land.biome)) wrong.Add($"\"land.biome\": no kind of island is called \"{r.land.biome}\"{Near(r.land.biome, Biomes.All.Select(b => b.id))}");
         if (r.land.leastPeak > r.land.mostPeak) wrong.Add($"\"land\": its highest hill is to be at least {r.land.leastPeak.ToString(Inv)} m and at most {r.land.mostPeak.ToString(Inv)} m");
-        if (r.Theme == null) wrong.Add($"\"theme\": no city theme is called \"{r.theme}\"{Near(r.theme, CityThemes.All.Select(t => t.id))}");
+        var theme = CityThemes.Find(r.theme);
+        if (theme == null) wrong.Add($"\"theme\": no city theme is called \"{r.theme}\"{Near(r.theme, CityThemes.All.Select(t => t.id))}");
         else
             foreach (string type in r.TypesNamed().Distinct())
-                if (r.Theme.buildings.All(b => b.name != type)) wrong.Add($"the kit of \"{r.theme}\" has no building called \"{type}\"{Near(type ?? "", r.Theme.buildings.Select(b => b.name))}");
+                if (theme.buildings.All(b => b.name != type)) wrong.Add($"the kit of \"{r.theme}\" has no building called \"{type}\"{Near(type ?? "", theme.buildings.Select(b => b.name))}");
         foreach (var d in r.districts)
         {
             if (!Districts.Kinds.Contains(d.kind)) wrong.Add($"\"districts\": no part of a city is called \"{d.kind}\"{Near(d.kind ?? "", Districts.Kinds)}");

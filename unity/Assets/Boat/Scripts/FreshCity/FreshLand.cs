@@ -12,9 +12,9 @@ public sealed class FreshLand
     public readonly LongAges ages;
     public readonly Vector2 weatherFrom;
 
-    public FreshLand(IslandShape shape, Vector2 weatherFrom, CityRecipe recipe = null)
+    public FreshLand(IslandShape shape, Vector2 weatherFrom, CityRecipe recipe)
     {
-        this.recipe = recipe ??= CityRecipes.Find(CityRecipes.Chalk);
+        this.recipe = recipe;
         this.shape = shape;
         this.weatherFrom = weatherFrom.normalized;
         float reach = shape.recipe.OwnLandReach + Past;

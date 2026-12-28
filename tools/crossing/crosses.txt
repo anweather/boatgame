@@ -259,6 +259,8 @@ Far/IslandFar.cs
 Far/SphereWorld.cs
 Far/ViewSums.cs
 Far/WorldShapes.cs
+FreshCity/CityRecipe.cs
+FreshCity/CityWalked.cs
 FreshCity/Districts.cs
 FreshCity/FreshLand.cs
 FreshCity/FreshLines.cs

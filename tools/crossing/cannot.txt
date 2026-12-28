@@ -164,6 +164,11 @@ City/Look/CityBoardwalks.cs asks a city's kit what it is made of, and the kits' 
 City/Look/CityDecks.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
 IslandMaker/City/Trodden/CityTrodden.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
 IslandMaker/CityFloors.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
+FreshCity/CityPromises.cs asks a whole FreshCity, which cannot run there itself, and its kit how wide each building is
+FreshCity/CityRecipes.cs finds a recipe's file on the disk and its theme among the kits; a page is handed the recipe's text by its tool
 FreshCity/FreshCity.cs holds the eight steps together, the last of which (FreshLife) hands the city to today's record and kits; the page is given the made shapes instead (tools/fresh-city-page)
 FreshCity/FreshIsland.cs asks the island maker for an island that fits, and its check keeps what it knows in a WeakReference (IslandCheck), which the browser has not got
 FreshCity/FreshLife.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
+FreshCity/HeldAttribute.cs is a mark on a recipe's values, read by their names (reflection) and only by RecipeRead
+FreshCity/RecipeRead.cs lays a file's values on a recipe by their names (reflection), which the turner has not got; a page is given the recipe already read
+FreshCity/RecipeText.cs throws what is wrong with a file as an exception with its line, which the turner does not keep; only RecipeRead asks it
