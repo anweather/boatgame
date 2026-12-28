@@ -11,10 +11,13 @@ public sealed class StreetSteps
     public int steps, flights;
     bool worn;
     CityPlan plan;
+    System.Func<Vector2, float> stands;
+    public int footSteps;
+    public const float FootTread = 0.32f, FootRise = 0.2f, FootLooks = 0.3f, FootMost = 2f;
     public float metres, steepest;
     public readonly List<(Vector3 centre, Vector3 size, Quaternion turn)> ramps = new();
 
-    public static StreetSteps Lay(CityPlan plan, CityBlocks blocks)
+    public static StreetSteps Lay(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> stands = null)
     {
         var laid = new StreetSteps();
         if (plan.theme.afloat) return laid;
@@ -23,6 +26,7 @@ public sealed class StreetSteps
         var looks = city?.earthwork ?? EarthworkLooks.Plain;
         laid.worn = CityFloors.Earthen(plan);
         laid.plan = plan;
+        laid.stands = CityFloors.On ? stands : null;
         if (laid.worn) looks = looks.OnEarth();
         foreach (var s in plan.streets)
             if (s.level && s.way.points.Count > 1 && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway) laid.Along(s, blocks, city?.id, looks, upkeep);
@@ -31,7 +35,7 @@ public sealed class StreetSteps
 
     public void Ramps(CityPlan plan, System.Func<Vector2, float> ground)
     {
-        if (plan.theme.afloat) return;
+        if (plan.theme.afloat || CityFloors.On) return;
         foreach (var s in plan.streets)
         {
             if (!s.level || s.kind == CityStreetKind.Bridge || s.kind == CityStreetKind.Walkway) continue;
@@ -121,10 +125,32 @@ public sealed class StreetSteps
             int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(a.x * 4f), Mathf.RoundToInt(a.y * 4f)) * 1e6f);
             var side = new Vector2(up.y, -up.x);
             var corner = a - side * (wide * 0.5f);
-            blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, run, rise, count, wear, seed), new Vector3(corner.x, line[k - 1].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder : CityPaving.Above), corner.y), CityBlocks.Facing(-up), false));
+            blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, run, rise, count, wear, seed), new Vector3(corner.x, line[k - 1].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above), corner.y), CityBlocks.Facing(-up), false));
             blocks.held[blocks.kits.Count - 1] = Underfoot(wide, run, rise, count);
             steps += count;
+            if (k == 1 && stands != null) Foot(blocks, kit, looks, wear, a, up, side, wide, line[0].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above) + rise / count + Over, seed);
         }
+    }
+
+    void Foot(CityBlocks blocks, string kit, EarthworkLooks looks, EarthworkWear wear, Vector2 at, Vector2 up, Vector2 side, float wide, float top, int seed)
+    {
+        float Under(float back) => Mathf.Min(stands(at - up * back), Mathf.Min(stands(at - up * back + side * (wide * 0.3f)), stands(at - up * back - side * (wide * 0.3f))));
+        float drop = top - Under(FootLooks);
+        int count = 0;
+        for (int again = 0; again < 3; again++)
+        {
+            if (drop > FootMost) return;
+            int wanted = Mathf.CeilToInt(drop / FootRise) - 1;
+            if (wanted <= count) break;
+            count = wanted;
+            drop = top - Under(FootLooks + count * FootTread);
+        }
+        if (count < 1) return;
+        float each = drop / (count + 1), run = count * FootTread;
+        var from = at - up * run - side * (wide * 0.5f);
+        blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, run, count * each, count, wear, seed + 7), new Vector3(from.x, top - (count + 1) * each - Over, from.y), CityBlocks.Facing(-up), false));
+        blocks.held[blocks.kits.Count - 1] = Underfoot(wide, run, count * each, count);
+        footSteps += count;
     }
 
     static KitRecipe Made(string kit, EarthworkLooks looks, float wide, float run, float rise, int count, EarthworkWear wear, int seed)

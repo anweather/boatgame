@@ -2174,6 +2174,7 @@
     <GameModuleFile Include="$(Game)Land/PrintQuads.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/RaftBuilding.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/BrokenCliffsStepMade.cs"                 Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/StreetsOverRock.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CayStepMade.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffAirStepMade.cs"                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffRockStepMade.cs"                    Module="land" />

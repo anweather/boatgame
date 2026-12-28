@@ -51,7 +51,7 @@ public sealed class CityLaid
         if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) underfoot.Paved(paved = new PavedStreets(plan, ground, buildings, today.paths));
         works = EarthworksLaid.Lay(plan, blocks, shape.beds.runs, ground);
         Console.WriteLine(works.Said());
-        var steps = StreetSteps.Lay(plan, blocks);
+        var steps = StreetSteps.Lay(plan, blocks, underfoot.At);
         Console.WriteLine(string.Format(Inv, "steps: {0} in {1} flights, {2:0} m, the steepest {3:0.00}", steps.steps, steps.flights, steps.metres, steps.steepest));
         Console.WriteLine(CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea).Said() + "; " + today.leftOut + " paths from doors left out for standing too high");
         if (view.city == "lived")
@@ -71,6 +71,12 @@ public sealed class CityLaid
         else if (pave) throw new Exception($"{plan.name} has no paving of its own: --city today");
         if (paved == null) Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s", plan.name, today.streets, today.metres, laid));
         else Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s; paved in {4:0.0} s: {5} pieces, {6} kerbs, {7:0} m, a map of {8} by {9}, {10} triangles; forsaken {11}; today's {12} triangles", plan.name, today.streets, today.metres, laid, clock.Elapsed.TotalSeconds - laid, paved.pieces, paved.kerbs, paved.kerbMetres, paved.laid.wide, paved.laid.deep, paved.Triangles, string.Join(" ", paved.upkeep.forsaken), today.skins.Where(k => k.Key is not (CityPaving.Surface.Wall or CityPaving.Surface.Bare or CityPaving.Surface.Green)).Sum(k => k.Value.triangles.Count / 3)));
+        if (Environment.GetEnvironmentVariable("BENCH_CITY_FAULTS") != null)
+        {
+            steps.Ramps(plan, ground);
+            Console.WriteLine(CityFaults.Of(plan, of, blocks, today, !pave || CityFloors.Earthen(plan), pave ? paved : null, true, works, steps, underfoot.OnBoards, underfoot.At));
+            Environment.Exit(0);
+        }
         if (view.city == "map" || Environment.GetEnvironmentVariable("BENCH_CITY_MAP") != null) Map(Path.Combine(folder, "city.txt"));
         of.eyes = e =>
         {

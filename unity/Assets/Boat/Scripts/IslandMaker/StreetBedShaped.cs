@@ -42,6 +42,7 @@ public sealed partial class StreetBeds
             h = Mathf.Lerp(to, h, held);
         }
         else if (streets && level == null && natural > FillsFrom && !OnTheSlip(p)) h = Mathf.Lerp(h, Mathf.Max(h, on), Mathf.Clamp01((natural - FillsFrom) / (FillsWhole - FillsFrom)) * OffWhatIsKept(p));
+        if (byTheMetre && onStreet && natural > FillsWhole && !OnTheSlip(p)) return Mathf.Lerp(Mathf.Min(h, on), on, OffWhatIsKept(p));
         return Mathf.Min(plots ? Padded(under, p, h, held, onStreet) : h, on);
     }
 

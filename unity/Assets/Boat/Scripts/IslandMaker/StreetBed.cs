@@ -7,6 +7,7 @@ public sealed class StreetBed
     public float half;
     public int steps;
     public bool carried;
+    public float under = StreetBeds.DrawnUnder;
     public CityStreet street;
     public readonly List<Vector3> path = new(), before = new();
 

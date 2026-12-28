@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class StreetBeds
 {
     public const float Cell = 16f, Shoulder = 0.5f, Bank = TurfBank.Slope, WallBank = 6f, WallFrom = 0.6f, Deepest = 8f, PadBank = 1f, Wades = 1.5f, YieldsWithin = 6f, FillsFrom = 0.3f, FillsWhole = 1.6f, FillsTwice = 2f, FillsOver = 0.3f, KeptEases = 1.7f, PlotRoom = 2.5f, KeptFade = 6f;
-    public const float CarriedSlope = 1f, CarriedPast = 4f, DrawnUnder = 0.05f, LineUnder = 0.09f;
+    public const float CarriedSlope = 1f, CarriedPast = 4f, DrawnUnder = 0.05f, LineUnder = 0.09f, UnderFlags = 0.26f;
     public const float Reach = Shoulder + Deepest / Bank + 2f;
     readonly List<StreetBed> all = new();
     internal readonly List<CityEdge> taken = new();
@@ -251,7 +251,8 @@ public sealed partial class StreetBeds
             foreach (var l in about)
                 if (l.shelf == null && (h > 0f || Fills(l, p)) && l.Off(p) < grid * 1.5f && FromAround(p, grid, l.at, l.at) <= l.radius && (by == null || l.Off(p) < by.Off(p))) by = l;
         if (!cells.TryGetValue(Key(p), out var list)) return by != null ? by.y - DrawnUnder : h <= 0f ? h : Shaped(p, h);
-        float top = float.MaxValue;
+        if (byTheMetre && grid <= FineGrid) return h <= 0f ? h : Shaped(p, h) - Sunk(list, p);
+        float top = float.MaxValue, under = DrawnUnder;
         foreach (var (b, k) in list)
         {
             var a3 = b.path[Mathf.Min(k, b.path.Count - 1)];
@@ -259,6 +260,7 @@ public sealed partial class StreetBeds
             var a = new Vector2(a3.x, a3.z);
             var ab = new Vector2(b3.x, b3.z) - a;
             if (FromAround(p, grid, a, a + ab) > b.half) continue;
+            under = Mathf.Max(under, b.under);
             float t = Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f), on = Mathf.Clamp01(t), run = ab.magnitude;
             float slope = Mathf.Clamp((b3.y - a3.y) / Mathf.Max(run, 1e-3f), -CarriedSlope, CarriedSlope);
             float past = (t - on) * run, carried = slope * past;
@@ -270,10 +272,24 @@ public sealed partial class StreetBeds
         if (by != null) top = Mathf.Min(top, by.small ? by.y - DrawnUnder : by.y);
         if (top < float.MaxValue)
         {
-            float drawn = Mathf.Max(top - DrawnUnder, Mathf.Min(h, line) - LineUnder);
+            float drawn = Mathf.Max(top - under, Mathf.Min(h, line) - Mathf.Max(LineUnder, under));
             return h > 0f && kept.Count > 0 && HeldFor(p) > 0f ? Mathf.Min(drawn, Shaped(p, h)) : drawn;
         }
         return h <= 0f ? h : Shaped(p, h);
+    }
+
+    public const float FineGrid = 1f;
+
+    static float Sunk(List<(StreetBed bed, int segment)> list, Vector2 p)
+    {
+        float most = 0f;
+        foreach (var (bed, k) in list)
+        {
+            if (bed.under <= most) continue;
+            bed.Nearest(k, p, out float off, out _);
+            if (off <= 0f) most = bed.under;
+        }
+        return most;
     }
 
     float HeldAtItsFoot(Vector2 p, float grid, StreetBed b, Vector3 inner, Vector3 end)

@@ -13,8 +13,9 @@ public sealed partial class MadeGround : IWorkedLand
 
     float Node(Vector2 p, float h)
     {
+        if (cell <= CoarsestWorked && Streeted(p)) return Drawn(p, h, FineGround.Step);
         float wide = Drawn(p, h, cell);
-        return cell <= CoarsestWorked && shape.beds.OnASeam(p, cell) || Streeted(p) ? Mathf.Min(wide, Drawn(p, h, FineGround.Step)) : wide;
+        return cell <= CoarsestWorked && shape.beds.OnASeam(p, cell) ? Mathf.Min(wide, Drawn(p, h, FineGround.Step)) : wide;
     }
 
     float Drawn(Vector2 p, float h, float grid) => shape.beds.Drawn(p, shape.banks.Drawn(p, h, grid), grid, shape.banks.ByAWall(p, grid));
@@ -72,9 +73,24 @@ public sealed partial class MadeGround : IWorkedLand
         if (!shape.beds.StreetNear(low + Vector2.one * (cell * 0.5f), cell * 0.75f)) return false;
         float a = Finely(low), b = Finely(low + new Vector2(cell, 0f)), c = Finely(low + new Vector2(0f, cell)), d = Finely(low + new Vector2(cell, cell));
         if (Mathf.Max(Mathf.Max(a, b), Mathf.Max(c, d)) <= 0f) return false;
+        if (ByRock(low)) return true;
         for (int y = 0; y <= 4; y++)
             for (int x = 0; x <= 4; x++)
                 if (Mathf.Abs(Finely(low + new Vector2(x, y) * (cell * 0.25f)) - IslandPlan.Between(a, b, c, d, x * 0.25f, y * 0.25f)) > Departs) return true;
+        return false;
+    }
+
+    public const float RockSlope = 0.75f;
+
+    bool ByRock(Vector2 low)
+    {
+        for (int y = -1; y <= 1; y++)
+            for (int x = -1; x <= 1; x++)
+            {
+                var p = low + new Vector2(x + 0.5f, y + 0.5f) * cell;
+                float a = Finely(p), slope = Mathf.Max(Mathf.Abs(Finely(p + new Vector2(cell, 0f)) - a), Mathf.Abs(Finely(p + new Vector2(0f, cell)) - a)) / cell;
+                if (slope > RockSlope) return true;
+            }
         return false;
     }
 

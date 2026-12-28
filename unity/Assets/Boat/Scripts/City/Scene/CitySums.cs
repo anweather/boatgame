@@ -127,7 +127,7 @@ public sealed class CitySums
         Begin();
         if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) Pave();
         earthworks = EarthworksLaid.Lay(plan, blocks, shape != null ? shape.beds.runs : System.Array.Empty<EarthRun>(), ground);
-        steps = StreetSteps.Lay(plan, blocks);
+        steps = StreetSteps.Lay(plan, blocks, underfoot.At);
         boardwalks = CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea);
         steps.Ramps(plan, ground);
         Took(Earthworks);

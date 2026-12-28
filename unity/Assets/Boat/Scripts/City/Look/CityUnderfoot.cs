@@ -67,5 +67,14 @@ public sealed class CityUnderfoot
         return top > float.MinValue;
     }
 
+    public float? OnBoards(Vector2 p)
+    {
+        float top = float.MinValue;
+        if (cells.TryGetValue((Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell)), out var list))
+            foreach (var d in list)
+                if (d.Holds(p, out float y)) top = Mathf.Max(top, y);
+        return top > float.MinValue ? top : null;
+    }
+
     public float At(Vector2 p) => On(p, out float top) ? Mathf.Max(top, ground(p)) : ground(p);
 }

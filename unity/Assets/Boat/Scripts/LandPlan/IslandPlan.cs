@@ -120,6 +120,7 @@ public sealed class IslandPlan
     }
     public KeptGround built;
     public VillageGroundMap cityGround;
+    public bool streetsByTheMetre;
     public bool outline, coarse;
     public int farPoints { get; set; }
     public IslandSmoke smoke { get; set; }
