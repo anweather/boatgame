@@ -47,7 +47,7 @@ visibly in the hand, release fires.
   alight with a chime and a rumble. A hand closed on a dark stone gets a dead knock and one weak flicker (wait); one
   closed where the spell takes no cast, a fizz (aim elsewhere).
 - **The great wave answers at once:** a low sound from out where it will rise, the birds within 350 m go up
-  (`World/Frights`), and the sea draws back from the shore it will strike and stays back until it comes
+  (`Faces/Frights`), and the sea draws back from the shore it will strike and stays back until it comes
   (`docs/sea-and-waves.md`, `SeaFlood`). Every player's machine does the same from the cast alone.
 - No gather starts while the last cast is not ready yet (a meteor still falling and
   half a second more, a wave not yet peaked, a bolt not yet struck, a berg not yet

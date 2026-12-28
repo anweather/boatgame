@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The player under a wing of sailcloth (brief 412): the flight is World/WingFlight's, begun by the wings of the town (City/Game/WingsInPlay) and read from WingHeld; here the move keys are the bar and the lean, the look leans a little, one hand closed is that hand off the bar, the feet and the eyes go with the wing, and one's own two hands hold its bar, on foot too. Coming down, the feet are given back in the air, a little over what they came to, so that landing, falling in and swimming are the player's own as ever.
+// The player under a wing of sailcloth (brief 412): the flight is Wing/WingFlight's, begun by the wings of the town (City/Game/WingsInPlay) and read from WingHeld; here the move keys are the bar and the lean, the look leans a little, one hand closed is that hand off the bar, the feet and the eyes go with the wing, and one's own two hands hold its bar, on foot too. Coming down, the feet are given back in the air, a little over what they came to, so that landing, falling in and swimming are the player's own as ever.
 public partial class Sailor
 {
     bool wasUnderTheWing;

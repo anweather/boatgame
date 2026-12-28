@@ -6,6 +6,14 @@
   <ItemGroup>
     <BoatModule Include="boatplan" />
     <BoatModule Include="editor;world;landplan;far;sky;sea;look;land;boats;measure;air" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="save" />
+    <BoatModule Include="frame" />
+    <BoatModule Include="chances" />
+    <BoatModule Include="leaves" />
+    <BoatModule Include="light" />
+    <BoatModule Include="fire" />
+    <BoatModule Include="climate" />
     <BoatModule Include="patches" />
     <BoatModule Include="islandmaker" />
     <BoatModule Include="player" Why="measure's Passage.cs uses Hurry.cs and QuickRun.cs" />
@@ -16,5 +24,7 @@
     <BoatModule Include="ice" />
     <BoatModule Include="planfaces" />
     <BoatModule Include="people" />
+    <BoatModule Include="wing" />
+    <BoatModule Include="dark" />
   </ItemGroup>
 </Project>

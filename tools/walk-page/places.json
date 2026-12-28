@@ -206,7 +206,7 @@
    "lights": {"low": "low-sun", "dusk": {"of": "dusk", "sky": "0.36,0.38,0.58", "side": "0.3,0.28,0.38", "ground": "0.2,0.17,0.2", "lit": 2.2}},
    "eye": [280.5, null, 75.5],
    "look": [241, 6.6, 97],
-   "borrows": {"salt\\.(saltblock|oldblock|roseblock)": "whiteblocks,5.12,1.44,0.3,walls", "salt\\.pillar": "bedsbare,20.48,10.24,0.4"},
+   "borrows": {"salt\\.(saltblock|oldblock|roseblock)": "whiteblocks,5.12,1.44,0.3,walls", "salt\\.pillar": "cliffrock,20.48,5.12,0.4"},
    "made": {"paint": 1, "thin": 0.9, "small": 1, "rooms": 0.8},
    "picture": "02-the-landing-low-sun"
   },

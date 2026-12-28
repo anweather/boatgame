@@ -227,6 +227,7 @@ public sealed class StreetSteps
         {
             float x = 0f, top = up * (k + 1) + Over, back = front + treads[k] + Under;
             int slabs = Mathf.Max(1, Mathf.RoundToInt(wide / SlabWide));
+            r.Fine();
             for (int j = 0; j < slabs; j++)
             {
                 int salt = 49300 + k * 17 + j * 3;
@@ -247,6 +248,7 @@ public sealed class StreetSteps
                 if (j == slabs - 1) EarthworkFace.Quad(g, new Vector3(end, y - skirt, front), new Vector3(end, y, front), new Vector3(end, y, back), new Vector3(end, y - skirt, back));
                 x = to;
             }
+            r.FineTo();
             float high = up * (k + 1) + Over, low = up * k + Over, deep = front + treads[k];
             if (looks.step != null) r.Plain(SolidShape.Box, looks.step, new Vector3(wide * 0.5f, high - Thick * 0.5f, (front + deep) * 0.5f), new Vector3(wide, Thick, treads[k] + Under), Quaternion.identity);
             else

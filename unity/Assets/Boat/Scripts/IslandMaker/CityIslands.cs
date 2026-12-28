@@ -19,12 +19,26 @@ public static class CityIslands
 
     public static void Grow(WorldSites ws, List<PlacedIsland> placed)
     {
+        if (LandFirst.By != null) FirstIslands.Ahead(placed.FindAll(p => ws.cityKeys.Contains(p.key) && LandFirst.Takes(ws.ThemeOf(p.key))).ConvertAll(ws.OrderOf), ws.worldSeed);
         foreach (var p in placed)
         {
-            if (!ws.cityKeys.Contains(p.key) || !Grows(ws.ThemeOf(p.key))) continue;
+            if (!ws.cityKeys.Contains(p.key)) continue;
+            if (LandFirst.Takes(ws.ThemeOf(p.key)) && MadeFirst(ws, p, placed)) continue;
+            if (!Grows(ws.ThemeOf(p.key))) continue;
             p.asPlaced ??= p.recipe;
             p.recipe = GrownOf(p, placed);
         }
+    }
+
+    static bool MadeFirst(WorldSites ws, PlacedIsland p, List<PlacedIsland> placed)
+    {
+        var room = Room(p, placed);
+        var recipe = FirstIslands.For(ws.OrderOf(p), ws.worldSeed, p.centre, new Vector2Int(p.i, p.j), room, KeyOf(p, room));
+        if (recipe == null) return false;
+        p.asPlaced ??= p.recipe;
+        (recipe.warmth, recipe.wetness, recipe.strangeness) = (p.asPlaced.warmth, p.asPlaced.wetness, p.asPlaced.strangeness);
+        p.recipe = recipe;
+        return true;
     }
 
     public static void AsPlaced(List<PlacedIsland> placed)
@@ -92,11 +106,15 @@ public static class CityIslands
     public static IslandRecipe Make(IslandRecipe asPlaced, Vector2 centre, Vector2Int square, List<Vector3> room)
     {
         var shape = IslandMaker.Fitted(asPlaced, out _);
-        var bare = shape.recipe;
+        if (LandOf(shape.recipe, null) >= LandWanted) return shape.recipe;
+        var (shore, toCity) = Harbour(shape, SitePlanner.Plan(shape, SiteGrant.City).sites[0].at);
+        return Outward(shape.recipe, shore, toCity, centre, square, room);
+    }
+
+    public static IslandRecipe Outward(IslandRecipe bare, Vector2 shore, Vector2 toCity, Vector2 centre, Vector2Int square, List<Vector3> room)
+    {
         float own = LandOf(bare, null);
         if (own >= LandWanted) return bare;
-        var site = SitePlanner.Plan(shape, SiteGrant.City).sites[0].at;
-        var (shore, toCity) = Harbour(shape, site);
         float coast = Vector2.Dot(shore, toCity);
         var anchor = shore - toCity * RimInside;
         IslandRecipe best = null;

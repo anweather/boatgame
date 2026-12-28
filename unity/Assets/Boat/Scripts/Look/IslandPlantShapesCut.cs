@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The taro of the gardens behind home's village with a drawn edge (#1709, -cut-leaves): the same plant from the same numbers as IslandPlantShapes.Taro, each leaf a few faces cut from the sheet's picture of one (World/CutLeaves.cs), the stalks from the strip beside it; far off, a leaf is two faces.
+// The taro of the gardens behind home's village with a drawn edge (#1709, -cut-leaves): the same plant from the same numbers as IslandPlantShapes.Taro, each leaf a few faces cut from the sheet's picture of one (Leaves/CutLeaves.cs), the stalks from the strip beside it; far off, a leaf is two faces.
 public static partial class IslandPlantShapes
 {
     public static ForestShapes.Shape CutTaro(int shape, Level level)

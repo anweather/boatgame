@@ -21,6 +21,9 @@ public sealed class LandRecipe
     [Held("how deep the water stands over the flats before its shore, m; 0 leaves the shore as made", 0f, 4f)] public float flats;
     [Held("how many great whales lay dead on its shores before the people", 0f, 12f)] public int whales;
     [Held("how far out those flats reach, m", 0f, 600f)] public float flatsTo = 260f;
+    [Held("how steep the island goes up from the sea on every side, rise over run; 0 leaves its hills as made", 0f, 1.2f)] public float face;
+    [Held("how high that face goes, m", 10f, 200f)] public float brow = 60f;
+    [Held("how broad the ground is at its foot, m", 5f, 120f)] public float foot = 32f;
 }
 
 public sealed class ReadRecipe
@@ -110,6 +113,7 @@ public sealed class WayRecipe
 public sealed class GroundRecipe
 {
     [Held("what people level with: earth and walls, boards on posts, or dikes raised on the flats")] public LevelledBy by = LevelledBy.Earth;
+    [Held("whether what stands behind a cut is the living rock, which needs no wall and no ledges")] public bool rock;
     [Held("on which side of a terrace's street its houses stand")] public RowsOn rows = RowsOn.Both;
     [Held("the highest wall or cut they build, m", 0.5f, 8f)] public float wallHigh = 2.6f;
     [Held("the highest in the old core, where ground is dear, m", 0.5f, 8f)] public float coreWallHigh = 4f;
@@ -200,6 +204,10 @@ public sealed class ThingsRecipe
     [Held("what stands before the others' doors")] public string[] doors = { "water butt", "bench", "woodpile", "handcart" };
     [Held("what lies along the shore")] public string[] shore = { "net rack", "boat drawn up", "fish rack", "boat drawn up", "net rack", "handcart" };
     [Held("what lies in the channels, where a city has them")] public string afloat;
+    [Held("what lies empty among it")] public string empty;
+    [Held("what stands on a dike nobody lives on: first the two for its stand, then what lies along it")] public string[] pans = { };
+    [Held("what is stood along a drop, piece by piece")] public string edge;
+    [Held("what stands at the end of a terrace over the drop")] public string end;
     [Held("what a shrine is")] public string shrine = "sarsen";
     [Held("the garden's half width, m; 0 for none", 0f, 200f)] public float garden = 42f;
     [Held("the fields' half width, m; 0 for none", 0f, 300f)] public float field = 95f;

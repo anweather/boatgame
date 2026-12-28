@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// The files that make a player's first start as quick as the second (#1708): starts the fresh build in a new game as a player does, waits until it has written what it worked out of home (IslandCache/rock) and of the islands near it (IslandCache/<the code's print>), puts that in the build (StreamingAssets/IslandCache), and starts it again with an empty folder, as often as a start still works something out, so that a player's first works out nothing. Run after build.mjs and before release.mjs, on each platform for its own build: the files are named by the build's own code, so another build's are not found and are worked out as before.
+// The files that make a player's first start as quick as the second (#1708): starts the fresh build in a new game as a player does, waits until it has written what it worked out of home (IslandCache/rock) and of the islands near it (IslandCache/<the code's print>), puts that in the build (StreamingAssets/IslandCache), and starts it again with an empty folder, as often as a start still works something out, so that a player's first works out nothing. Run after build.mjs and before release.mjs, on each platform for its own build (on the Mac with the shaders' texts for its driver, driver-texts.mjs): the files are named by the build's own code, so another build's are not found and are worked out as before.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { here, normalGame, playing, startGame } from '../lib/machine.mjs';
+import { shippedSaid, shipTexts } from './driver-texts.mjs';
 
 const usage = `node tools/make/island-files.mjs [--build <folder>] [--cache <folder>] [--paintings | --islands]
   --build <folder>  the built game's folder (default this machine's build)
@@ -142,6 +143,7 @@ async function main(args) {
   const start = () => { rmSync(log, { force: true }); return startGame(playing(normalGame, ['-logFile', log]), { game: exe }); };
   const { files, tookMs } = await shipIslandFiles({ start, cache, shipped, stands: () => homeStands(log) });
   rmSync(log, { force: true });
+  if (process.platform === 'darwin') console.log(shippedSaid(await shipTexts(build)));
   if (process.platform === 'darwin') execFileSync('codesign', ['--force', '--deep', '--sign', '-', path.join(build, 'Boat.app')], { stdio: 'inherit' });
   console.log(`${files.length} files, ${sizeOf(files)} MB, in ${shipped}; written ${Math.round(tookMs / 1000)} s after the click, and none again on the last start`);
 }

@@ -82,7 +82,7 @@ public sealed class Levelled
         foreach (var w in ways) strips.Add(Deepened(w));
         Shaped();
         Walls();
-        walls = new SteppedWalls(this, ForHouses);
+        walls = Recipe.ground.rock ? null : new SteppedWalls(this, ForHouses);
     }
 
     bool ForHouses(Vector2 p)
@@ -352,7 +352,7 @@ public sealed class Levelled
         foreach (int o in Round(at, (wide + deep) * 0.5f + 1f))
         {
             var d = ground.At(o) - at;
-            if (Mathf.Abs(Vector2.Dot(d, front)) > deep * 0.5f || Mathf.Abs(Vector2.Dot(d, side)) > wide * 0.5f || owner[o] >= 0 && owner[o] < 2000 && Mathf.Abs(ground.v[o] - y) < 0.3f || OnAWay(ground.At(o)) || walls.OnALedge(ground.At(o)) || taken(ground.At(o))) continue;
+            if (Mathf.Abs(Vector2.Dot(d, front)) > deep * 0.5f || Mathf.Abs(Vector2.Dot(d, side)) > wide * 0.5f || owner[o] >= 0 && owner[o] < 2000 && Mathf.Abs(ground.v[o] - y) < 0.3f || OnAWay(ground.At(o)) || OnALedge(ground.At(o)) || taken(ground.At(o))) continue;
             ground.v[o] = y;
             owner[o] = own;
         }
@@ -374,6 +374,8 @@ public sealed class Levelled
 
     int pads;
     public SteppedWalls walls;
+
+    public bool OnALedge(Vector2 p) => walls != null && walls.OnALedge(p);
 
     public int NextPad() => 2000 + pads++;
 
@@ -491,7 +493,7 @@ public sealed class Levelled
         runs.Clear();
         foreach (var run in before) Showing(run, banked);
         Eased(banked, built);
-        walls = new SteppedWalls(this, built, walls);
+        walls = Recipe.ground.rock ? null : new SteppedWalls(this, built, walls);
         before = runs.ToArray();
         runs.Clear();
         foreach (var run in before) Showing(run, banked);
@@ -521,12 +523,14 @@ public sealed class Levelled
         var cells = new HashSet<int>();
         foreach (var p in banked)
             foreach (int o in Round(p, BankRound))
-                if (owner[o] is < 1000 or >= 2000 && !OnAWay(ground.At(o)) && !built(ground.At(o))) cells.Add(o);
+                if (Inside(o) && (owner[o] is < 1000 or >= 2000 && !OnAWay(ground.At(o)) && !built(ground.At(o)))) cells.Add(o);
         var order = new List<int>(cells);
         order.Sort();
         for (int pass = 0; pass < BankPasses; pass++)
             foreach (int o in order) ground.v[o] = (ground.v[o] * 2f + ground.v[o - 1] + ground.v[o + 1] + ground.v[o - before.wide] + ground.v[o + before.wide]) / 6f;
     }
+
+    bool Inside(int o) => o % before.wide is var x && o / before.wide is var y && x > 0 && y > 0 && x < before.wide - 1 && y < before.wide - 1;
 
     float Shown(EarthRun run, int at)
     {

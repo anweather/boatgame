@@ -43,7 +43,7 @@ At the sea; in the thinner air at 2,250 m everything is an eighth faster.
 
 ## The rule
 
-`unity/Assets/Boat/Scripts/World/ClothWing.cs` (the wing) and `WingAir.cs` (its air), plain C#, 23 tests in `core/Tests.World/ClothWingTests.cs`. The page runs the same two files
+`unity/Assets/Boat/Scripts/Wing/ClothWing.cs` (the wing) and `WingAir.cs` (its air), plain C#, 23 tests in `core/Tests.Wing/ClothWingTests.cs`. The page runs the same two files
 (`tools/walk-code/make.mjs`).
 
 - **It never kills.** Too slow is a mush at 5 to 6 m/s into water or trees; one is wet and has no wing. Flown into the mountain above the cloud, the nets hold.

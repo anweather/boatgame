@@ -30,7 +30,7 @@ public class CloudFeature : ScriptableRendererFeature
     public static bool Still;
     const int TracesInEditor = 32;
     const float MovedTooFar = 2000f, ReflectedStepScale = 0.35f;
-    const int LinePass = 3, OverPassIndex = 4, RaysPass = 9;
+    const int LinePass = 3, OverPassIndex = 4, RaysPass = 9, OpenPass = 11;
     public Shader shader, beforeLand;
 
     Material material, before;
@@ -75,6 +75,8 @@ public class CloudFeature : ScriptableRendererFeature
             pass.raysBlend = raysBlend;
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;
             pass.quarter = quarter && !FullDetail;
+            pass.leavesOut = CloudsBehindLand.LeftOut(SystemInfo.graphicsDeviceType, pass.light, Application.isPlaying) && !(CloudSea.Strength > 0f && FromAbove(renderingData.cameraData.camera, theSky));
+            pass.renderPassEvent = pass.leavesOut ? RenderPassEvent.AfterRenderingPrePasses : RenderPassEvent.BeforeRenderingPrePasses;
             renderer.EnqueuePass(pass);
             if (round) BeforeLand(renderer, renderingData.cameraData.camera);
             if (CloudSea.Strength > 0f && FromAbove(renderingData.cameraData.camera, theSky))
@@ -198,7 +200,7 @@ public class CloudFeature : ScriptableRendererFeature
         static readonly string[] CloudsKept = { "Clouds kept 0", "Clouds kept 1" }, RaysKept = { "Rays kept 0", "Rays kept 1" };
         public Material material;
         public float scale, blend, raysBlend, untraced;
-        public bool quarter, light, round, aloft;
+        public bool quarter, light, leavesOut, round, aloft;
         public int traces = 1;
         public ISky theSky;
         static readonly Vector2[] Turns = { new(0f, 0f), new(1f, 1f), new(1f, 0f), new(0f, 1f) };
@@ -309,6 +311,7 @@ public class CloudFeature : ScriptableRendererFeature
             jobsAsked = true;
             bool computed = jobs != null && !round && !aloft && CloudsComputed.Holds(SkyLooks.Shown);
             tracedDesc.enableRandomWrite = raysTracedDesc.enableRandomWrite = computed;
+            var open = Open(renderGraph, frameData.Get<UniversalResourceData>(), tracedDesc, w, h, step);
             for (int t = 0; t < traces; t++)
             {
                 Sized(write, desc, raysDesc);
@@ -329,6 +332,7 @@ public class CloudFeature : ScriptableRendererFeature
                     Asked(data, everyMix && t == 0, t, view, sparse, w, h);
                     builder.SetRenderAttachment(traced, 0, AccessFlags.Write);
                     builder.SetRenderAttachment(raysTraced, 1, AccessFlags.Write);
+                    if (open.IsValid()) builder.UseTexture(open, AccessFlags.Read);
                     builder.AllowGlobalStateModification(true);
                     builder.SetRenderFunc((TraceData d, RasterGraphContext ctx) =>
                     {
@@ -358,6 +362,7 @@ public class CloudFeature : ScriptableRendererFeature
                     builder.UseTexture(kept, AccessFlags.Read);
                     builder.UseTexture(raysTraced, AccessFlags.Read);
                     builder.UseTexture(raysKept, AccessFlags.Read);
+                    if (open.IsValid()) builder.UseTexture(open, AccessFlags.Read);
                     builder.SetRenderAttachment(next, 0, AccessFlags.Write);
                     builder.SetRenderAttachment(raysNext, 1, AccessFlags.Write);
                     builder.AllowGlobalStateModification(true);
@@ -387,6 +392,42 @@ public class CloudFeature : ScriptableRendererFeature
                 write = 1 - write;
                 valid = true;
             }
+        }
+
+        class OpenData
+        {
+            public Material material;
+            public TextureHandle solid;
+            public Vector4 size;
+        }
+
+        static readonly int OpenId = Shader.PropertyToID("_CloudOpen"), OpenAskedId = Shader.PropertyToID("_CloudOpenAsked"), SolidId = Shader.PropertyToID("_CloudSolid"), SolidSizeId = Shader.PropertyToID("_CloudSolidSize");
+        static readonly MaterialPropertyBlock OpenInputs = new();
+
+        TextureHandle Open(RenderGraph renderGraph, UniversalResourceData resources, RenderTextureDescriptor traced, int w, int h, int step)
+        {
+            bool asked = leavesOut && resources.cameraDepthTexture.IsValid() && resources.cameraNormalsTexture.IsValid();
+            Shader.SetGlobalFloat(OpenAskedId, asked ? 1f : 0f);
+            if (!asked) return TextureHandle.nullHandle;
+            var solid = resources.cameraDepthTexture.GetDescriptor(renderGraph);
+            var tiles = new RenderTextureDescriptor(CloudsBehindLand.Tiles(traced.width), CloudsBehindLand.Tiles(traced.height), GraphicsFormat.R8_UNorm, GraphicsFormat.None);
+            var open = UniversalRenderer.CreateRenderGraphTexture(renderGraph, tiles, "Clouds: where the sky is open", false);
+            using var builder = renderGraph.AddRasterRenderPass<OpenData>("Clouds: where the sky is open", out var data, file: nameof(CloudFeature));
+            data.material = material;
+            data.solid = resources.cameraDepthTexture;
+            data.size = new Vector4(solid.width, solid.height, CloudsBehindLand.Tile * step * (float)solid.width / w, CloudsBehindLand.Tile * step * (float)solid.height / h);
+            builder.UseTexture(data.solid, AccessFlags.Read);
+            builder.SetRenderAttachment(open, 0, AccessFlags.Write);
+            builder.SetGlobalTextureAfterPass(open, OpenId);
+            builder.SetRenderFunc((OpenData d, RasterGraphContext ctx) =>
+            {
+                var own = OpenInputs;
+                own.Clear();
+                own.SetTexture(SolidId, (Texture)(RTHandle)d.solid);
+                own.SetVector(SolidSizeId, d.size);
+                ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, OpenPass, MeshTopology.Triangles, 3, 1, own);
+            });
+            return open;
         }
 
         void Asked(TraceData data, bool everyMix, int t, in View view, Vector4 sparse, int w, int h)

@@ -14,7 +14,7 @@ const refusal = 'HTTP 403: GitHub GraphQL is not available from Claude Code sess
 const task = (t, number, parent) => ({
   number, id: 9000 + number, node_id: `I_${number}`, title: titleOf(t), state: t.status === 'done' ? 'closed' : 'open',
   body: bodyOf(t, { writeup: `## Goal\n\n${t.name}, read by REST.\n\n## Done when\n\n- it reads` }),
-  labels: labelsOf(t).map((name) => ({ name })), milestone: { title: 'M1. The demo holds up' },
+  labels: labelsOf(t).map((name) => ({ name })), milestone: { title: 'M1. A solid evening' },
   parent_issue_url: `https://api.github.com/repos/o/r/issues/${parent}`,
 });
 const base = { group: 'M1', size: 'S', who: 'builder', needs: [], order: 10 };

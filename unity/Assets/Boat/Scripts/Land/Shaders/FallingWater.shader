@@ -25,6 +25,7 @@ Shader "Boat/Falling Water"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #define PEAK_CLOUD
             #include "../../Air/Shaders/Air.hlsl"
             #include "FallingWater.hlsl"
 

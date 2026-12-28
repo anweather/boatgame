@@ -56,7 +56,7 @@ const withoutThePeaksCloud = (program) => ({ ...program, text: said(program.text
 
 export function compiled(t) {
   const out = join(build, 'spv'), stamp = join(out, 'reflects.json');
-  const read = [kitShaders, lookShaders, join(boat, 'Scripts/Land/Shaders'), join(boat, 'Scripts/Land/Shaders'), join(here, '../ashore-bench/include'), join(boat, 'Scripts/World/Shaders'), join(boat, 'Scripts/Air/Shaders'), join(boat, 'Scripts/Sky/Shaders'), join(here, 'include'), join(here, '../sky-bench/include')];
+  const read = [kitShaders, lookShaders, join(boat, 'Scripts/Land/Shaders'), join(here, '../ashore-bench/include'), join(boat, 'Scripts/World/Shaders'), join(boat, 'Scripts/Light/Shaders'), join(boat, 'Scripts/Faces/Shaders'), join(boat, 'Scripts/Air/Shaders'), join(boat, 'Scripts/Sky/Shaders'), join(here, 'include'), join(here, '../sky-bench/include')];
   const since = Math.max(...read.map(newest), statSync(join(here, 'occlusion.hlsl')).mtimeMs, statSync(join(here, 'water.hlsl')).mtimeMs, statSync(join(here, 'sea.hlsl')).mtimeMs, statSync(join(here, 'skylight.hlsl')).mtimeMs, statSync(join(here, 'rain.hlsl')).mtimeMs, statSync(join(here, 'ground.hlsl')).mtimeMs, newest(join(boat, 'Scripts/Paths/Shaders')), statSync(fileURLToPath(import.meta.url)).mtimeMs);
   if (existsSync(stamp) && statSync(stamp).mtimeMs > since) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });

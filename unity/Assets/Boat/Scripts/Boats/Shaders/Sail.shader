@@ -76,7 +76,7 @@ Shader "Boat/Sail"
             #pragma dynamic_branch _ FOG_EXP FOG_EXP2
             #pragma multi_compile_instancing
 
-            #include "../../World/Shaders/LeafShadow.hlsl"
+            #include "../../Light/Shaders/LeafShadow.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "../../Materials/Shaders/KitBent.hlsl"

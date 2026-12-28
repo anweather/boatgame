@@ -18,6 +18,7 @@ Shader "Boat/Ashore"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
+        #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
@@ -34,7 +35,7 @@ Shader "Boat/Ashore"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ LOW_HAZE
-            #include "../../World/Shaders/FireLight.hlsl"
+            #include "../../Light/Shaders/FireLight.hlsl"
 
             struct Attributes
             {

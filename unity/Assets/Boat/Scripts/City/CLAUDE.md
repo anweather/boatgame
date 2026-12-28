@@ -688,7 +688,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   plan's own centre is in its island's frame, and before #1400 Mawas, 100 km east, kept the home island's hours; the
   doors' `CITY DOORS` line reads that same hour) (so the pictures' `ShiftHour` moves them), each with a height, build, skin and cloth from its person
   by the seed (`Person.U`, salts from `CityPeopleFace.Salt`). The city module uses talk and goals for it.
-- **Drawn** (`Scene/CityPeople`, shapes `../World/PeopleShapes`, in the world's assembly since B368 so the ship's hands are drawn by them too): instanced (`Graphics.RenderMeshInstanced`), a mesh a pose
+- **Drawn** (`Scene/CityPeople`, shapes `../People/Shapes/PeopleShapes`, in the world's assembly since B368 so the ship's hands are drawn by them too): instanced (`Graphics.RenderMeshInstanced`), a mesh a pose
   frame in four parts (skin; kelp cloth, two shades; baleen dark; bone), about 700 triangles near, a far shape of about
   40 past `PeopleShapes.FarFrom` (45 m, no shadow), none past `CityPeople.Reach` (150 m), both lines from
   `SmallLevels` (F51): across 45 m a figure's whole and far shapes cross-fade over 0.5 s, each kept in its part of
@@ -843,10 +843,10 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
 
 - **Lit from within, no Unity lights:** a face the kit draws indoors keeps its own colour; `KitDrawn` puts its shade
   (near, far or farthest from a doorway, `KitMesh.ShadeOf`) in its renderer's rendering layers (`IndoorLayer`, bits 8
-  to 10), and the kit's shader (`Scripts/World/Shaders/KitIndoors.hlsl`, from `KitPatches.hlsl`) multiplies only the sky's light on it
+  to 10), and the kit's shader (`Scripts/Light/Shaders/KitIndoors.hlsl`, from `KitPatches.hlsl`) multiplies only the sky's light on it
   (the material's occlusion) by that shade. Every `StepEvery` `CityRoomsLit.Light` hands up to
   `IndoorLight.Rooms` (16) rooms near the view (`LitReach` 32 m; the one the eye is in, or one seen through an open
-  doorway, nearest first) to the shader through `World/IndoorLight`: a box a room (its walled rooms and thresholds and
+  doorway, nearest first) to the shader through `Light/IndoorLight`: a box a room (its walled rooms and thresholds and
   `BoxOut` round), its doorways, its hearth and its first lamp. Inside a box the sky's light falls off from the nearest
   doorway (`KitDrawn.DoorReach`, to `DeepestSky` deep in), the sky's light through the doorway lights what faces it
   (`DoorLight`), and the hearth and the lamp light what is round them, warm, falling off (`FireReach`, `LampReach`), no
@@ -854,7 +854,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   bright while the door is unlocked (`FireEvening`, the lamp lit too), low asleep behind a shut door (`FireAsleep`),
   banked with nobody in (`FireBanked`); a small flame over a burning hearth or a lit lamp. Cost: a loop over 16 boxes
   for every pixel of a kit material, the rest only inside a box; the arrays 16 vectors a few times a second.
-- **No grass through a floor:** `CityBare.built` (a `World/KeptGround` at 0.4 m) marks every building's footprint,
+- **No grass through a floor:** `CityBare.built` (a `LandPlan/KeptGround` at 0.4 m) marks every building's footprint,
   `BuiltRound` round it and `BuiltStep` more before its front; the island's plan carries it (`IslandPlan.built`),
   the grass's shader cuts its blades by a texture of it (`GrassShells`, `_GrassOff`), and no plant or rock stands there.
   Why: the grass's shells are drawn on the ground's 4 m grid, its clear blended between the grid's points, so marking
@@ -1043,7 +1043,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   at the quay is the host's: `CityBoats.LayRaft` lays it on the host alone and ends with the boat's jump, so a joiner's
   copy snaps with it (B423, `CityBoatsTests`).
   **Since C80** a push names its city too (`CityScene.Centre`, `Shared.Send.Door(city, ...)`): a machine whose doors
-  there are not made (its city not laid, or laid but its doors not yet made) keeps the swing (`World/KeptDoors`, plain:
+  there are not made (its city not laid, or laid but its doors not yet made) keeps the swing (`Faces/KeptDoors`, plain:
   the last swing of a doorway by its city, `KeptDoorsTests`; `Shared.DoorsKept`, `Shared.DoorAsked`, `DoorShown`), the
   host tells the other machines as it would, and once that city's doors are made there it takes them
   (`CityIndoorsShown.TakeKept`, `CITY DOOR n open, as swung while ...`), so a joiner's push reaches a host who is

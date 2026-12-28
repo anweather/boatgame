@@ -29,6 +29,7 @@ Shader "Boat/Far Specks"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
+            #include "../../Air/Shaders/BesideCrown.hlsl"
 
             float _Left;
             half4 _Glow;
@@ -77,7 +78,7 @@ Shader "Boat/Far Specks"
                 float thin = pixels * pixels / (drawn * drawn);
                 float2 up = float2(input.corner.x, input.corner.y * _ProjectionParams.x);
                 clip.xy += up * drawn * 2.0 / _ScreenParams.xy * clip.w;
-                o.positionCS = clip;
+                o.positionCS = LaidBesideCrown(clip, w, frac(input.look.w * 7.0));
                 o.trueWS = w + float3(0.0, input.corner.y * input.look.x, 0.0);
                 o.color = input.color;
                 o.corner = input.corner;

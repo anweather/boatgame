@@ -81,6 +81,8 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `research/far-from-the-middle/` | What breaks 40 and 120 km from the world's middle, pictured at home and far off: the foam and the low sun's shade mended, what is left, the rule for the next shader |
 | `research/what-every-frame-pays-for/` | Everything of ours that runs each frame or physics step with everything new on, what it costs, what was mended on 24 December and what is next |
 | `research/weather/storm-shape/` | The great storm's shape with its still eye (#1648): minute by minute, from the side for a painter, the island at seven moments |
+| `research/one-raft-on-two-screens/` | Why two friends' raft read 3 to 4 m apart at the dock (#1772): the report set this frame's clock beside the last frame's raft; the model of two machines and a wire, the mend, what the Mac runs |
+| `research/every-world-starts/` | Whether every world starts whole (#1784): worlds 1 to 200 made in plain code with every new part on, the empty home villages and the sheds in the sea mended, each kind of made island and great city, and what is left |
 | `research/checks/` | Checks that failed, gone through one by one: the long tests of the night of 26 December 2026 (`the-long-reds.md`), which were faults and which old numbers; why her launch had come later, and what mended it (`her-launch-in-time.md`) |
 | `research/sky-cost/` | What the sky costs a weak graphics card (#1647): each pass and each look by its sums, what was mended with the same picture, and what light detail could leave out; `clouds-that-do-not-wait.md`: the march that asks several places at once, timed on the Mac and closed |
 | `research/storm-near-cost/` | What a storm near costs a weak graphics card (#1647): each pass by its sums, what was mended with the same picture, and which clouds the Mac has to time |
@@ -109,7 +111,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `work/ROADMAP.md` | The milestones and the questions still open |
 | `work/RULINGS.md` | The curator's rulings and the user's answers that belong to no task |
 | `work/kickoff.md` | The first unattended run's prompt (2026-11-15), kept as it was |
-| `work/reviews/` | Reviews of the whole: the architecture in December 2026 (are the modules still apart, `architecture-2026-12.md`); the rule against components that decide, tried on 2,400 commits (`components-that-decide-2026-12-23.md`); and the modules' inside, with the first review's list brought up to date (`inside-2026-12-23.md`) |
+| `work/reviews/` | Reviews of the whole: the architecture in December 2026 (are the modules still apart, `architecture-2026-12.md`); the rule against components that decide, tried on 2,400 commits (`components-that-decide-2026-12-23.md`); the shared base sorted, emptied and fenced (`base-2026-12-27.md`); and the modules' inside, with the first review's list brought up to date (`inside-2026-12-23.md`) |
 
 ## `play/`: what playing found
 

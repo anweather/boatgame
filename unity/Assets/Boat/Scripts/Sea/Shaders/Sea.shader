@@ -64,7 +64,7 @@ Shader "Boat/Sea"
             #include "../../Sky/Shaders/SilverCurve.hlsl"
             #include "FoamStreaks.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
-            #include "../../World/Shaders/LowSun.hlsl"
+            #include "../../Light/Shaders/LowSun.hlsl"
             #include "SeaKeptOut.hlsl"
             #include "SeaWalls.hlsl"
 
@@ -632,15 +632,18 @@ Shader "Boat/Sea"
                     color = FanOver(color, fan, fanLight, absorbed);
                 }
                 half3 muddy = color;
+                float muddied = FanHides(fan, depth);
+                #else
+                const float muddied = 0.0;
                 #endif
                 float2 screen = GetNormalizedScreenSpaceUV(input.positionCS);
                 float nearWater = NearWaterShare(input.surf.z);
                 float along = FarWaterAlong;
                 float stirred = _BeachLook.x > 0.0 ? SeaStirred(surfPresence, surfBroken, depth, local) : 0.0;
-                [branch] if (nearWater > 0.0 && !hidden)
+                [branch] if (nearWater > 0.0 && !hidden && muddied < 1.0)
                     color = lerp(color, SeenThrough(color, screen, input.positionCS.w, v, n, light, shade, absorbed, rain, squeeze, stirred, max(depth, 0.0), soft, along), SeaBedHandedOver(p.xz));
                 #ifdef SEA_MET
-                [branch] if (fan.x > 0.0) color = FanHides(color, muddy, fan, depth);
+                color = lerp(color, muddy, muddied);
                 #endif
 
                 float faceSteep = length(input.normalWS.xz);

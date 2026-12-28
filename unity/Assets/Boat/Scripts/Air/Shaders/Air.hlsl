@@ -129,8 +129,15 @@ half3 SkyLightBy(half3 byDay, half byNight, float3 trueWS, float night)
     return lerp(byDay, HazeToward(trueWS - _WorldSpaceCameraPos) * byNight, (half)saturate(night));
 }
 
+#ifdef PEAK_CLOUD
+#include "PeakCloud.hlsl"
+#endif
+
 half3 AiredToward(half3 color, float3 trueWS)
 {
+#ifdef PEAK_CLOUD
+    color = (half3)PeakClouded(color, trueWS);
+#endif
     float3 toward = trueWS - _WorldSpaceCameraPos;
     return lerp(HazeBehind(toward), color, AirSeenToward(toward));
 }

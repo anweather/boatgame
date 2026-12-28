@@ -76,7 +76,7 @@ The city is drawn only while an eye in the ways can see out to it: 48 of 976 pla
 | Rock seen by a torch an arm away | `CaveRock.shader`: wet stone that shines, beds, hollows, mud, dripstone | **built** |
 | Water that runs in the dark | `BlackWater.shader` | **built** |
 | A body that crawls, squeezes and dives | the page's `PassageBody` as one more way of being for the sailor (`Play/SailorCave.cs`) | built |
-| A river for a boat | the sea answers with it (`World/CavesHere.cs`): no second way | built |
+| A river for a boat | the sea answers with it (`Faces/CavesHere.cs`): no second way | built |
 | Hands on the roof and the wall | a free hand pressed on rock pushes the raft off (`RiverHands`) | built |
 | A mast that is laid down | two free hands on it for 5 s; until it has a look of its own it leans as a broken one does | stand-in |
 | A pole, a lamp that hangs, an ember | things to hold: the oars and a torch do for now | not built |

@@ -6,7 +6,7 @@ import { hung, soft, viewOf } from './words.js';
 export const Weaves = { home: { ground: '#1f2c49', thread: '#2b3b5e', bands: ['#a84030', '#c08a2e', '#d8cbae', '#5f6e3c'], letters: '#fbf3df', sung: '#ffffff' } };
 const Hem = 1.5, Fringe = 0.5, Rows = 1.42, Turns = 700;
 
-const Woven = {
+export const Woven = {
   vert: `layout(location=0) in vec2 at; uniform vec4 box; uniform float half_, seconds, open; out vec2 uv; out float slope;
 void main() {
   uv = at;

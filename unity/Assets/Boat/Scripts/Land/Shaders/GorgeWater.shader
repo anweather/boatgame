@@ -22,6 +22,7 @@ Shader "Boat/Gorge Water"
             #pragma multi_compile_local _ _HOME_FALL
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #define PEAK_CLOUD
             #include "../../Air/Shaders/Air.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 uv : TEXCOORD0; float4 more : TEXCOORD1; };
@@ -142,7 +143,8 @@ Shader "Boat/Gorge Water"
                 half3 c = lerp(body * hides, mirrored, saturate(fresnel)) / max(a, 1e-3) + light.color * gleam;
                 c = lerp(c, foam, white);
                 a = lerp(a, 1.0, white * 0.95) * smoothstep(-0.03, 0.05, deep);
-                return half4(AiredByAt(c, i.world), a);
+                half3 cloud = (half3)PeakClouded(0.0, i.world), clear = (half3)PeakClouded(1.0, i.world) - cloud;
+                return half4(AiredByAt(cloud + clear * clear * c, i.world), a);
             }
             ENDHLSL
         }

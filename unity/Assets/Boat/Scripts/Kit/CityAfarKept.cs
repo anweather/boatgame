@@ -8,7 +8,7 @@ using UnityEngine;
 public static class CityAfarKept
 {
     public const int Most = 12;
-    const int Mark = 0x46413033;
+    const int Mark = 0x46413035;
     const string Prefix = "afar-", Ending = ".bin";
 
     public static string PathOf(string folder, long city) => Path.Combine(folder, Prefix + city.ToString("x16") + Ending);

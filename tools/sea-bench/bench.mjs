@@ -47,7 +47,7 @@ export const compiled = (t, keyword) => oneAtATime(`${spvOf(keyword)}.lock`, () 
 function compiledAlone(t, keyword) {
   const out = spvOf(keyword), stamp = join(out, 'reflects.json'), skyStamp = join(out, 'sky-reflects.json');
   const sinceOf = (folders) => Math.max(...folders.map((f) => newest(f, shaderFile)));
-  const skySince = sinceOf([skyShaders, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), here, join(here, '../sky-bench')]);
+  const skySince = sinceOf([skyShaders, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), join(scripts, 'Light/Shaders'), here, join(here, '../sky-bench')]);
   const landSince = sinceOf(['Land', 'Life', 'Look', 'Paths', 'Crossing'].map((m) => join(scripts, m, 'Shaders')));
   const fresh = (file, since) => existsSync(file) && statSync(file).mtimeMs > since;
   if (fresh(stamp, Math.max(skySince, landSince, sinceOf([seaShaders])))) return JSON.parse(readFileSync(stamp, 'utf8'));
@@ -315,7 +315,7 @@ export function torchIn(cam, eye, [aside, up, ahead]) {
   const fires = readFileSync(join(scripts, 'Land/VillageFires.cs'), 'utf8'), number = (text, name) => Number(new RegExp(`\\b${name} = ([\\d.]+)f`).exec(text)[1]);
   const night = process.env.BENCH_NIGHT_EYE === '1', glare = night ? number(fires, 'NightGlare') : 1, soft = night ? number(fires, 'NightWide') ** 2 : 1, reach = number(fires, night ? 'NightReach' : 'TorchReach');
   const colour = /TorchLight = new\(([^)]+)\)/.exec(fires)[1].split(',').map((x) => parseFloat(x) * number(fires, night ? 'NightBright' : 'TorchBright'));
-  const far = Math.hypot(...at.map((x, i) => x - eye[i])), felt = reach * number(readFileSync(join(scripts, 'World/FireLights.cs'), 'utf8'), 'EyeReach');
+  const far = Math.hypot(...at.map((x, i) => x - eye[i])), felt = reach * number(readFileSync(join(scripts, 'Light/FireLights.cs'), 'utf8'), 'EyeReach');
   const bright = 0.2126 * colour[0] + 0.7152 * colour[1] + 0.0722 * colour[2], atEye = far < felt ? (glare * bright * (1 - (far / felt) ** 2) ** 3) / (far ** 2 + soft) : 0;
   return { dim: 1 / (1 + number(readFileSync(join(scripts, 'Sky/Sky.cs'), 'utf8'), 'FireTakesTheEye') * Math.sqrt(atEye)), globals: { _FireLightAt: [...at, reach], _FireLightOf: [...colour, 1], _FireLightSoft: [soft] } };
 }

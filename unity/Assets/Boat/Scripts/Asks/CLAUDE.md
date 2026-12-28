@@ -6,7 +6,7 @@
   trade lies and looks, as plain C#. Not the rules themselves (`../Goals/`), not the hands in Unity (#1560, `Drawn/`, a module of its
   own, `trade`), not who gives an ask (`../Talk/`).
 - **Faces:** none filled by the game; the land hands in where flax grows (`AskPlaces.Of`'s function). **May reference:**
-  `Boat.World`, `Boat.LandPlan` (where the islands are), `Boat.Goals`, `Boat.Chart` (what is sighted), `Boat.Kit` (the
+  `Boat.World`, `Boat.Faces`, `Boat.LandPlan` (where the islands are), `Boat.Goals`, `Boat.Chart` (what is sighted), `Boat.Kit` (the
   token's parts), `Boat.Materials` (`KitLook`, the parts' looks).
 - **Shaders:** none. **Tests:** `core/Tests.Asks/` (14 files). **Scene part:** none.
 - **Prove a change:** `dotnet test core/Tests.Asks core/Tests.Goals`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`;

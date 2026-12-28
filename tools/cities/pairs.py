@@ -3,8 +3,9 @@ import sys
 from PIL import Image,ImageDraw,ImageFont
 folder,out=sys.argv[1:3];W,H=800,450
 names=['from a boat 300 m out','on the landing','the market','the narrowest lane','where families live','first sight of the great house','out over it, from the highest street','a street along the slope']
-told=__import__('json').load(open(f'{folder}/table.json'));afloat='swell' in told
-if told.get('pans'):names[7]='a pan between four dikes'
+t=__import__('json').load(open(f'{folder}/table.json'));afloat='swell' in t
+if t.get('pans'):names[7]='a pan between four dikes'
+if t.get('rock'):names[7]='a gallery over the drop'
 if afloat:names[2:]=['the market','the narrowest lane','where families live','first sight of the great ship','out over it','a street (today), the basin (now)']
 try:f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',20)
 except OSError:f=ImageFont.load_default(20)

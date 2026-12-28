@@ -58,6 +58,7 @@
     "shore": ["mooring post", "crab pot", "mooring post", "canoe stall"],
     "shrine": "mooring post",
     "afloat": "canoe stall",
+    "empty": "dugout",
     "garden": 0,
     "field": 40
   },

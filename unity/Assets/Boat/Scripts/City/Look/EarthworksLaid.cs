@@ -53,6 +53,7 @@ public sealed class EarthworksLaid
         upkeep = new StreetUpkeep(plan);
         var city = CityThemes.KitOf(plan.theme);
         (kit, looks) = (city?.id, city?.earthwork ?? EarthworkLooks.Plain);
+        if (plan.rock) looks = looks.Living(city?.livingRock);
         if (CityFloors.Earthen(plan)) looks = looks.OnEarth();
     }
 

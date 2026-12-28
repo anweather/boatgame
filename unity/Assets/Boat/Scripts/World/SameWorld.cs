@@ -69,6 +69,7 @@ public static class SameWorld
         new("hold-the-rope", "the rope in the city above the clouds"),
         new("hollow-ways", "the two ways to the city in the cave"),
         new("the-third-note", "the third note of the city under the sea"),
+        new("land-first", "the great cities made land first, and their islands"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
         new("paved-streets", "the ground of the great cities' streets"),
@@ -114,14 +115,14 @@ public static class SameWorld
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
         "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
-        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "paved-streets", "squares-lived-in", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
+        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "squares-lived-in", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
     };
 
     public static readonly string[] MyOwn =
     {
-        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "nobody-set-back", "cap-town-start", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "door-start", "town-stand", "spire-start", "stem-start", "pool-start", "sail-in", "sail-in-ship", "new-game", "in-the-air", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
-        "gc-slice", "pso-started-again", "no-island-cache", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead",
+        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "sail-in", "sail-in-ship", "new-game", "in-the-air", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
+        "gc-slice", "pso-started-again", "no-island-cache", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "pool-start",
     };
 
     public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" };

@@ -150,14 +150,22 @@ public partial class Village
         return (light, ps);
     }
 
-    void AddSmoke(Vector3 at)
+    void AddSmoke(Vector3 at, Vector4 crown)
     {
         smokes = Smoke("Smoke", at, SmokePuffs, 5);
+        var r = smokes.GetComponent<ParticleSystemRenderer>();
+        r.SetActiveVertexStreams(new List<ParticleSystemVertexStream> { ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Color, ParticleSystemVertexStream.UV, ParticleSystemVertexStream.StableRandomX });
+        var beside = new MaterialPropertyBlock();
+        SmokeLaid.Lay(beside, crown, at, FarSights.SmokeShown);
+        r.SetPropertyBlock(beside);
         var fade = smokes.colorOverLifetime;
         var g = fade.color.gradient;
-        g.SetKeys(new[] { new GradientColorKey(SmokeSooty, 0f), new GradientColorKey(new Color(0.5f, 0.48f, 0.46f), 0.12f), new GradientColorKey(SmokePale, 0.4f), new GradientColorKey(SmokePale, 1f) }, g.alphaKeys);
+        g.SetKeys(new[] { new GradientColorKey(SmokeCooked, 0f), new GradientColorKey(new Color(0.66f, 0.7f, 0.76f), 0.12f), new GradientColorKey(SmokePale, 0.4f), new GradientColorKey(SmokePale, 1f) }, System.Array.ConvertAll(g.alphaKeys, k => new GradientAlphaKey(k.alpha * CookedThins, k.time)));
         fade.color = g;
     }
+
+    public const float CookedThins = 0.7f;
+    static readonly Color SmokeCooked = new(0.42f, 0.47f, 0.55f);
 
     public const int BuildingSmokeMost = 900;
 
@@ -175,7 +183,7 @@ public partial class Village
         return ps;
     }
 
-    public const float SmokeFromTips = 1.9f;
+    public const float SmokeFromTips = SmokeOrder.FireTips;
     static readonly Color SmokeSooty = new(0.22f, 0.2f, 0.19f);
 
     ParticleSystem Smoke(string name, Vector3 at, float puffs, int salt)

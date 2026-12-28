@@ -1,0 +1,66 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The ground a city levelled, told only where it differs from the land it was levelled out of (#1794): tiles of Side cells, one kept when any of its cells was touched; everywhere else the land itself is asked, at the same cells the planner read it at, so what is answered is the planner's own field to the bit in a tenth of the room.
+public sealed class LevelledTiles
+{
+    public const int Side = 32;
+
+    readonly LandField land;
+    readonly int wide, across;
+    readonly float cell;
+    readonly Vector2 from;
+    readonly int[] tiles;
+    readonly float[] v;
+
+    public LevelledTiles(LandField whole, LandField land)
+    {
+        this.land = land;
+        (wide, cell, from) = (whole.wide, whole.cell, whole.from);
+        across = (wide + Side - 1) / Side;
+        tiles = new int[across * across];
+        var kept = new List<float>();
+        for (int t = 0; t < tiles.Length; t++)
+        {
+            tiles[t] = -1;
+            if (!Touched(whole, t)) continue;
+            tiles[t] = kept.Count;
+            for (int k = 0; k < Side * Side; k++) kept.Add(CellIn(t, k, out int c) ? whole.v[c] : 0f);
+        }
+        v = kept.ToArray();
+    }
+
+    public int Kept => v.Length;
+
+    bool CellIn(int tile, int k, out int c)
+    {
+        int x = tile % across * Side + k % Side, y = tile / across * Side + k / Side;
+        c = y * wide + x;
+        return x < wide && y < wide;
+    }
+
+    bool Touched(LandField whole, int tile)
+    {
+        for (int k = 0; k < Side * Side; k++)
+            if (CellIn(tile, k, out int c) && whole.v[c] != land[whole.At(c)]) return true;
+        return false;
+    }
+
+    public bool Holds(Vector2 p) => p.x >= from.x && p.y >= from.y && p.x <= from.x + (wide - 1) * cell && p.y <= from.y + (wide - 1) * cell;
+
+    float At(int i, int j)
+    {
+        int at = tiles[j / Side * across + i / Side];
+        return at >= 0 ? v[at + j % Side * Side + i % Side] : land[from + new Vector2(i, j) * cell];
+    }
+
+    public float this[Vector2 p]
+    {
+        get
+        {
+            float x = Mathf.Clamp((p.x - from.x) / cell, 0f, wide - 1.001f), y = Mathf.Clamp((p.y - from.y) / cell, 0f, wide - 1.001f);
+            int i = (int)x, j = (int)y;
+            return Mathf.Lerp(Mathf.Lerp(At(i, j), At(i + 1, j), x - i), Mathf.Lerp(At(i, j + 1), At(i + 1, j + 1), x - i), y - j);
+        }
+    }
+}

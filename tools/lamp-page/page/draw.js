@@ -23,7 +23,7 @@ s+=mix(vec3(1.,.82,.62),vec3(.72,.84,1.),h1(c+1.7))*(.05+.95*mag)*(k==0?.85:k==1
 return s*2.3*smoothstep(-.01,.14,d.y)*(.32+.68*dark)*(1.-dawn)*(1.-dawn);}
 vec3 shown(vec3 c){c*=1.;c=c/(1.+c*.55);return pow(c,vec3(1./2.2));}`;
 
-const Wide = {
+export const Wide = {
   vert: `out vec2 at;void main(){at=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(at,1.,1.);}`,
   frag: `in vec2 at;out vec4 o;uniform mat4 back;uniform vec3 eye;uniform float fine;uniform vec4 lamps[3];uniform vec3 lampCol[3];${Sky}
 vec2 wave(vec2 p,float far){vec2 g=vec2(0);float t=now;
@@ -39,7 +39,7 @@ float haze=1.-exp(-far/5200.);sea=mix(sea,air(vec3(d.x,.01,d.z)),haze);c=mix(c,s
 float grain=(h1(vec3(gl_FragCoord.xy,fract(now)*91.))-.5)*.011;o=vec4(shown(c)+grain,1.);}`,
 };
 
-const Solid = {
+export const Solid = {
   vert: `layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in float g;uniform mat4 seen,place;out vec3 w,m,col;out float glow;
 void main(){vec4 q=place*vec4(p,1.);w=q.xyz;m=mat3(place)*n;col=c;glow=g;gl_Position=seen*q;}`,
   frag: `in vec3 w,m,col;in float glow;out vec4 o;uniform vec3 eye;uniform vec4 lamps[3];uniform vec3 lampCol[3];uniform float cut,burns,fill,own;${Sky}
@@ -51,7 +51,7 @@ if(glow>.5){float f=pow(max(dot(n,-d),0.),.8);c=vec3(.03,.017,.008)*(.2+dawn*6.)
 c=mix(air(vec3(d.x,.01,d.z)),c,exp(-far/5200.));o=vec4(shown(c),1.);}`,
 };
 
-const Point = {
+export const Point = {
   vert: `uniform mat4 seen;uniform vec3 at;uniform float size;void main(){gl_Position=seen*vec4(at,1.);gl_PointSize=size;}`,
   frag: `out vec4 o;uniform vec4 col;uniform float soft;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float a=soft>.5?pow(1.-sqrt(r),2.6):smoothstep(1.,.25,r);o=vec4(col.rgb*a*col.a,a*col.a);}`,
 };

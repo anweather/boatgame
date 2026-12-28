@@ -1,5 +1,11 @@
 // The sky bench's stand-in for how PeakCap.shader is put on the screen: its box as one triangle over the whole picture, each corner far along its own look, the overcast's shade asked at each pixel, and the cap laid over the drawn sky as its blend state does, hidden where the bare island under it (the game's own heights, one plain colour) stands nearer than the cap begins, as the depth test hides it.
 #include "SkyCommon.hlsl"
+#define PEAK_STUFF _CloudShape
+#define PEAK_SAMPLER sampler_CloudShape
+#define _PeakDensity _CloudDensity
+static float4 benchLights;
+float4 PeakLights(float3 d) { return benchLights; }
+#include "../../Air/Shaders/PeakCloud.hlsl"
 
 TEXTURE2D(_BenchSky); SAMPLER(sampler_BenchSky);
 TEXTURE2D(_BenchCap); SAMPLER(sampler_BenchCap);
@@ -47,6 +53,7 @@ float LandMet(float3 d)
 float4 BenchCapOver(float4 at : SV_POSITION, float3 direction : TEXCOORD0) : SV_Target
 {
     float4 cap = _BenchCap.Load(int3(at.xy, 0)), sky = _BenchSky.Load(int3(at.xy, 0));
+    benchLights = cap;
     float begins = _BenchCapBegins.Load(int3(at.xy, 0)).r;
     float3 d = normalize(direction), seen = sky.rgb;
     float met = _PeakCapGroundAt.z > 0.0 ? LandMet(d) : -1.0;
@@ -55,7 +62,7 @@ float4 BenchCapOver(float4 at : SV_POSITION, float3 direction : TEXCOORD0) : SV_
         float3 p = _WorldSpaceCameraPos + d * met, sun = normalize(_SunDirection);
         float e = 6.0;
         float3 n = normalize(float3(LandUp(p.xz - float2(e, 0)) - LandUp(p.xz + float2(e, 0)), 2.0 * e, LandUp(p.xz - float2(0, e)) - LandUp(p.xz + float2(0, e))));
-        seen = AiredToward(LandGreen * (SunAt(p.y, sun) * saturate(dot(n, sun)) * _SunDim + _AmbientTop * (0.6 + 0.4 * n.y)), p);
+        seen = AiredToward(PeakClouded(LandGreen * (SunAt(p.y, sun) * saturate(dot(n, sun)) * _SunDim + _AmbientTop * (0.6 + 0.4 * n.y)), p), p);
         if (p.y < 0.0) seen = sky.rgb;
         else if (begins > met) cap = 0.0;
         if (SeaOfCloudSeen() && d.y < 0.0 && FloorMet(d) < met) seen = sky.rgb;

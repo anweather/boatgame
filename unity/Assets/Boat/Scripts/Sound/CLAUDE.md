@@ -170,7 +170,7 @@ into one of 26 clips that go round (`TouchSounds`; 3.4 MB, and the bank 11 MB as
   an old asked name a line in `HandStuffs.Asked`; never a new recipe.
 - `RowingHeard` (a stroke; `Apart`: two rowers come together over about seven strokes), `HullsHeard` (a hull on sand, rock,
   dock or hull, told by `Boats/HullTouched`), `BodyHeard` (breath only when spent, a shiver in cold rain, a cloak in wind),
-  `WalkersHeard` (crew mates and whoever says `World/Walkers.Is`: the two nearest step by step, the rest one shuffle).
+  `WalkersHeard` (crew mates and whoever says `Faces/Walkers.Is`: the two nearest step by step, the rest one shuffle).
 - `TouchLevels`: how loud each. Voice groups: `Steps`, `Hands`, `Oars`, `Hulls`, `Body`, `Others`.
 
 `soundrender hands-and-feet <folder> <banks> [bare]` writes nine places three ways; the rounds and the numbers are in
@@ -193,7 +193,7 @@ levels, sides, clips and memory: `node --test tools/sound/in-play/in-play.test.m
   meter (`../Measure/SoundMeter.cs`, the measurers'): it puts itself on the listener when `SeaSound` finds the ears
   (`SeaSound.EarFound`), after the dulling under water.
 - **Faces:** sounds are asked for by name (`Sounds`, World); it names nothing of the game's assembly. **May reference:**
-  `Boat.World`, `LandPlan`, `Sky`, `Air`, `Far`, `Sea`, `Look` (the birds' kinds), `Land`, `Life`, `Boats`, `Player`,
+  `Boat.World`, `Boat.Faces`, `Boat.Goals`, `Boat.Climate`, `LandPlan`, `Sky`, `Air`, `Far`, `Sea`, `Look` (the birds' kinds), `Land`, `Life`, `Boats`, `Player`,
   `Patches`, `BoatPlan`; `Unity.Mathematics`.
 - **Shaders:** none. **Tests:** `core/Tests.Sound/` (`RecipesTests`, `LoopPitchTests`, `NewSoundsTests`, ..., with `MuffleTests` and `SurfHeardTests`, the Editor's too until #1548); its Unity tests in `Tests/`,
   `Boat.Sound.Tests` (R26): `AskedSoundsTests`, `SoundTests`. **Scene parts:** `Editor/`: `SeaSoundPart`, `SoundPart`, in `Boat.Parts` by
@@ -231,7 +231,7 @@ levels, sides, clips and memory: `node --test tools/sound/in-play/in-play.test.m
 - Thunder (`Lightning`, the sky's) is asked for by name too (R04): `Thunder: rumble` and `Thunder: crack`, their
   recipes `ThunderSound.RumbleSamples` and `ThunderSound.CrackSamples`, in the `Thunder` group.
 - **A sound whose owner works out its loudness** (thunder, the whirlpool's roar) still has its place: `HeardFrom` (World,
-  plain, `core/Tests.World/HeardFromTests`) puts it on the ear's side of the seam, with a near and a far so wide that
+  plain, `core/Tests.Faces/HeardFromTests`) puts it on the ear's side of the seam, with a near and a far so wide that
   `Voices.Fall` takes nothing off. `degreesWide` says how broad a piece of sky or sea it comes from (`HeardFrom.Lean`, as
   the source's `spatialBlend`): thunder a point under 1 km and 150 degrees from 8 km (`ThunderSound.DegreesWide`), from
   the middle of its bolt; the whirlpool as wide as its core looks, all round inside it.
@@ -361,7 +361,7 @@ On the listener (put there by `SeaSound` with the dulling under water).
   a person to listen to, each with its level and spectrum
   (`SoundCheck.BandsOfWav`).
 
-**The murmur of people talking (#1567):** `HumMade` (plain, `core/Tests.Sound/HumMadeTests`) hums a line (`World/Hums`: its notes, its mouth) from numbers:
+**The murmur of people talking (#1567):** `HumMade` (plain, `core/Tests.Sound/HumMadeTests`) hums a line (`Faces/Hums`: its notes, its mouth) from numbers:
 folds that open and shut with jitter, five throat resonances sliding from vowel to vowel, a nose, half-shut lips, breath. The pitch leans on one word a
 sentence, sinks through it and drops at its end, or climbs for a question. About 10 ms a line, on a worker. `HumsHeard` plays it from the speaker's mouth,
 1.55 to 14 m (`HumRoom`), dulled behind something solid; for the one talked to (`Hums.TalkedTo`) the surf, wash, wind and leaves go 3 dB down; a next line cuts the last. Held by number to four real readers (pitch spread, pitch movement, share voiced, noise,
@@ -369,7 +369,7 @@ bands); no ear has judged it but the user's. `soundrender murmurs <folder>` writ
 
 ## Home and the towns lived in (`-ears`, brief 225; off by default, the user's ear decides)
 
-What people are drawn doing is what is heard. Whoever draws a village or a city hands it over as an `ILivingPlace` (`World/Living.cs`; `City/Game/LivingVillage`,
+What people are drawn doing is what is heard. Whoever draws a village or a city hands it over as an `ILivingPlace` (`Faces/Living.cs`; `City/Game/LivingVillage`,
 `LivingCity`): who is near, where, what their hands are at (the act's name, or a town's trade), who has the word, and the place's things (a pot, a well, a quay, each home).
 
 - **The rules** (`LivingHeard`, plain): the four loudest pairs of hands stroke by stroke, in bouts and rests; everybody else's work and all talk too far to follow as two beds, as loud
@@ -395,22 +395,22 @@ what grows within 40 m and the wind there make it, from where most of it stands.
 **The legends' (#1633, #1635):** `LegendRecipes`: the hush, the rush, the first bird, a drip, a breath, asked for by name
 (`Legend: hush` and so on) at the moments of `LegendHeard`. Nobody has judged them by ear.
 
-**What was new and silent (what one hears):** `HereRecipes` (four takes of each, none twice running), asked for by `World/HeardHere`: names, loudness, how
+**What was new and silent (what one hears):** `HereRecipes` (four takes of each, none twice running), asked for by `Faces/HeardHere`: names, loudness, how
 far each is heard, how late (a tread by the rock, all else by the air), and how much it matters when all 40 voices are busy (`VoiceRoom`: the least goes
 first; a sound not named there matters as `Usual`, so nothing changed for the rest). When each is heard is plain and lies by what makes it:
 `Legend/DinosaurVoices`, `Life/BirdsMurmur` (the birds' murmur, `WorldSound.Rookery`; it stops at the hush, the wind goes on), `Life/Ashore/AshoreHeard`,
-`World/AfloatHeard`, `IslandMaker/City/HomeVillage/HomeRuinHeard`, `City/Game/AboardHeard`, `People/ActsHeard`; `World/Uneven` gives moments never evenly
+`Crossing/AfloatHeard`, `IslandMaker/City/HomeVillage/HomeRuinHeard`, `City/Game/AboardHeard`, `People/ActsHeard`; `World/Uneven` gives moments never evenly
 apart. `soundrender heard <folder> [levels] [-sound-2]` writes the page's sounds or how far each is heard; the page:
 `../../../../../docs/design/studies/what-one-hears/listen.html`. Nobody has judged them by ear.
 ## A fresh scar (#1661)
 
-`CliffRecipes`: `Cliff: crack`, `Cliff: pebble`, `Cliff: block` (names in `World/ScarHeard`), asked for by `Meteor/ScarsInPlay`. The crack is the warning and must stay
+`CliffRecipes`: `Cliff: crack`, `Cliff: pebble`, `Cliff: block` (names in `Faces/ScarHeard`), asked for by `Meteor/ScarsInPlay`. The crack is the warning and must stay
 unlike anything else on a shore. Nobody has judged them by ear.
 
 ## The whale (#1502)
 
 `WhaleRecipes`: the blow, the breath drawn, the tail's water, the old one's song and the same song as a raft's logs give it back. Asked for by name; names, loudness and
-how late a sound comes are `World/WhaleHeard`. Nobody has judged them by ear. `soundrender` writes them (`whale-*.wav`), the blow at four distances.
+how late a sound comes are `Faces/WhaleHeard`. Nobody has judged them by ear. `soundrender` writes them (`whale-*.wav`), the blow at four distances.
 
 ## The sea by ear (`-ears`, brief 222)
 

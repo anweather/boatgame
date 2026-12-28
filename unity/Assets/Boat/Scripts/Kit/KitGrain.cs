@@ -71,6 +71,7 @@ public static class KitGrain
         Are(TownStuffPaint.ShelfBoards, CityLooks.ShelfBoard, CityLooks.ShelfDark);
         Are(TownStuffPaint.Trodden, CityLooks.SporeEarth, CityLooks.SaltFloor);
         Are(GrainPaint.Fungus, CityLooks.PuffSkin);
+        Are(TownStuffPaint.LedgeRock, CityLooks.LedgeRock);
         Are(TownStuffPaint.BlackCourses, CityLooks.BlackCourse, CityLooks.RustCourse, CityLooks.AshCourse);
         Are(TownWallPaint.Blocks, CityLooks.ClinkerBlocks, CityLooks.BasaltBlocks, CityLooks.SaltPillar);
         Are(TownWallPaint.Combed, CityLooks.FernNew, CityLooks.FernOld, CityLooks.FernGrey, CityLooks.TussockNew, CityLooks.TussockOld);

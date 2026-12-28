@@ -5,5 +5,17 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="air;world" />
+    <BoatModule Include="faces" Why="sea's Breakers.cs uses WaterFaces.cs" />
+    <BoatModule Include="planfaces" Why="sky's SkyFaces.cs uses PlanFacesFilled.cs" />
+    <BoatModule Include="sea" Why="the test file AirLooksTests.cs uses AirLooks.cs" />
+    <BoatModule Include="sky" Why="sea's StormSea.cs uses SeaWeather.cs" />
+    <BoatModule Include="far" Why="sea's SeaCliffs.cs uses IslandsSeen.cs" />
+    <BoatModule Include="landplan" Why="planfaces's PlanFacesFilled.cs uses IslandPlan.cs" />
+    <BoatModule Include="paths" Why="landplan's FineGround.cs uses PathStones.cs" />
+    <BoatModule Include="frame" Why="far's FarSights.cs uses TrueSize.cs" />
+    <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />
+    <BoatModule Include="fire" Why="far's FarSights.cs uses SmokeOrder.cs" />
+    <BoatModule Include="climate" Why="sky's AfternoonStorms.cs uses Warmth.cs" />
+    <BoatModule Include="dark" Why="landplan's GorgeDark.cs uses LaidLight.cs" />
   </ItemGroup>
 </Project>

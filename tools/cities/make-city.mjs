@@ -50,7 +50,7 @@ async function main() {
   const dll = await timed('the planner built', () => dllOf(t));
   await timed('the city laid and asked', () => {
     const r = spawnSync(t.dotnet, [dll, afloat ? 'hulks-made' : 'city-made', file, out, ...(o.seed ? ['--seed', o.seed] : []), '--seeds', o.seeds].map(String), { cwd: root, env: t.env, encoding: 'utf8' });
-    if (r.status === 2) throw new Error(`the recipe has mistakes:\n${r.stdout.trim()}`);
+    if (r.status === 2) throw new Error(`no city can be laid by this recipe:\n${r.stdout.trim()}`);
     if (r.status) throw new Error((r.stdout + r.stderr).slice(-3000));
     console.log(r.stdout.trim());
   });

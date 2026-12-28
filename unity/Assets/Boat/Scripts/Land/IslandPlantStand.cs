@@ -353,17 +353,17 @@ public sealed partial class IslandPlantStand
         bool pictured = which == Far && slot.picture != null && forced != Forced.OldFar;
         block.SetVector(LineId, slot.picture == null || which == Whole || forced != Forced.No || HeldNear ? Vector4.zero : TreeLevels.OwnLine(slot.line, which != Far, spread));
         var shadows = shades ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-        var rp = new RenderParams(StandInFades.Of(material, slot.fades[which] || slot.picture != null && which != Whole)) { shadowCastingMode = shadows, receiveShadows = forced != Forced.Unshaded, worldBounds = shades ? slot.boxes[which] : extent, matProps = block };
+        bool own = leaves != null && slot.leafed != null;
+        var wears = pictured ? TreePictures.Drawn : own ? leaves : StandInFades.Of(material, slot.fades[which] || slot.picture != null && which != Whole);
+        var rp = new RenderParams(wears) { shadowCastingMode = shadows, receiveShadows = forced != Forced.Unshaded, worldBounds = shades ? slot.boxes[which] : extent, matProps = block };
         if (pictured)
         {
             TreePictures.Dress(block, slot.picture);
-            rp.material = TreePictures.Drawn;
             CutLeavesStood.Part("far trees", rp, TreePictures.Card, 0, list.Count);
             return;
         }
-        if (leaves != null && slot.leafed != null)
+        if (own)
         {
-            rp.material = leaves;
             CutLeavesStood.Part("island plants", rp, mesh, 1, list.Count);
             return;
         }

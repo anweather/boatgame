@@ -449,6 +449,8 @@ so from its heart the low deck ends 15 to 20 degrees up and the fair sky beyond 
 
 **The frame's passes and the samples (#1647).** Every step that draws somewhere else between two that draw the picture makes the card store and load all samples of colour and depth, which is dear on Apple's. So the clouds' trace, resolve and haze line run before anything solid (`BeforeRenderingPrePasses`: they read nothing of the picture), and the storm grade and the tone curve write one sample a pixel. What is left with four samples: solid things and sky in one, the copy of colour the sea reads, then the sea and all see-through things with the clouds over them.
 
+**No clouds behind land (#1779).** Off Metal and with the full clouds, the trace waits for the depth the solid things leave before they are drawn (the shade in the corners asks for it) and leaves out every dot with no sky in its tile of 4 by 4 dots or the eight round it (`CloudsBehindLand`, `CloudPass.shader` pass Open). What is kept there is marked, and made afresh when the land moves aside; the ring of tiles sees to it that this is before it is seen. Measured on the PC on 27 December 2026 at 2560x1440, frames a second with all of them worked out and without those behind land: the gorge's pool 90 and 127 to 141, home's stream mouth after rain 80 and 121. `-clouds-everywhere` works them all out.
+
 The glow is the game's only URP post-processing (B420), so a storm's grade is a screen pass of its own: `StormGradeFeature` (`Sky/`, on each URP
 renderer, laid by `CloudsPart`), its shader `Hidden/Boat/Storm Grade` (`Sky/Shaders/StormGrade.shader`). It runs on the game
 camera only, before URP's post step, and is not added at all while `Sky.GradeNow` is under 1/255, so a fair day's picture is
@@ -999,7 +1001,7 @@ Pictures: `unity/Builds/pictures/shade/` (r1-before, r2-after, `for-user.jpg`).
 ## The ground's shade (X46, experiment #1145)
 
 The island's ground (`Land.shader`) and its grass (`Grass.shader`) take the screen's ambient occlusion on their sky
-light, as the kit's walls, the sails and the palms already did (`World/GroundShade.cs`, `World/Shaders/GroundShade.hlsl`:
+light, as the kit's walls, the sails and the palms already did (`Light/GroundShade.cs`, `Light/Shaders/GroundShade.hlsl`:
 `GroundShadeAt`; the sun's light is untouched, its shadow already darkens there). On by default; `-no-ground-shade`
 leaves it off to measure it. The renderer's occlusion radius is 0.8 m (`PC_Renderer.asset`, 0.3 m before), for every
 shader that takes it: at 0.3 m the ground's shade was a crease a plank thick, at 0.8 m a soft pool round the foot of

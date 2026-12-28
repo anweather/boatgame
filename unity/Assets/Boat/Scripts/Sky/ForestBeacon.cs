@@ -19,10 +19,13 @@ public class ForestBeacon : MonoBehaviour
     public const string SoftShader = "Boat/Peak Cap";
     public const float CanopyOver = 30f;
     public const int GroundRowsAFrame = 2;
+    public const string BareFlag = "-bench-peak-bare";
+
+    static readonly bool bare = CommandLine.Has(BareFlag);
 
     public static ForestBeacon Instance { get; private set; }
 
-    public static readonly int FarRainId = Shader.PropertyToID("_FarRain"), FarCapId = Shader.PropertyToID("_FarCap"), SoftId = Shader.PropertyToID("_PeakCap"), SoftAtId = Shader.PropertyToID("_PeakCapAt"), SoftWayId = Shader.PropertyToID("_PeakCapWay"), SoftReachId = Shader.PropertyToID("_PeakCapReach"), GroundId = Shader.PropertyToID("_PeakCapGround"), GroundAtId = Shader.PropertyToID("_PeakCapGroundAt");
+    public static readonly int FarRainId = Shader.PropertyToID("_FarRain"), FarCapId = Shader.PropertyToID("_FarCap"), GroundId = Shader.PropertyToID("_PeakCapGround"), GroundAtId = Shader.PropertyToID("_PeakCapGroundAt");
 
     int madeFor = int.MinValue;
     [System.NonSerialized] Mesh curtain, heap, homeHeap, box;
@@ -31,7 +34,9 @@ public class ForestBeacon : MonoBehaviour
     [System.NonSerialized] MaterialPropertyBlock[] heapBlocks, homeBlocks;
     [System.NonSerialized] MaterialPropertyBlock homeRainBlock, softBlock, homeSoftBlock;
     readonly Ground under = new(), homeUnder = new();
+    readonly PeakLights lights = new();
     float highest, night, nearest;
+    MaterialPropertyBlock nearestBlock;
 
     sealed class Ground
     {
@@ -96,13 +101,14 @@ public class ForestBeacon : MonoBehaviour
     void OnDisable()
     {
         if (Instance == this) Instance = null;
-        Shader.SetGlobalVector(SoftAtId, Vector4.zero);
+        PeakCloudShown.None();
         Free(ref curtain);
         Free(ref heap);
         Free(ref homeHeap);
         Free(ref box);
         under.Drop();
         homeUnder.Drop();
+        lights.Drop();
         foreach (var m in new[] { rain, cap, soft })
             if (m != null)
             {
@@ -126,7 +132,8 @@ public class ForestBeacon : MonoBehaviour
         using var cost = Cost.Of("ForestBeacon.Update");
         nearest = float.MaxValue;
         Drawn();
-        if (nearest == float.MaxValue) Shader.SetGlobalVector(SoftAtId, Vector4.zero);
+        if (nearest == float.MaxValue || bare) PeakCloudShown.None();
+        else lights.Draw(soft, nearestBlock, Camera.main.transform.position);
     }
 
     void Drawn()
@@ -160,27 +167,25 @@ public class ForestBeacon : MonoBehaviour
         block ??= new MaterialPropertyBlock();
         ground.Lay(isle, isle.Grown ? isle.GrownHighestAt : isle.Tall ? isle.TallTop : isle.centre);
         var laid = new ForestCap.Soft(c, World.InScene(c.over), capBase, drift, near, which);
-        block.SetVector(SoftId, laid.cap);
-        block.SetVector(SoftAtId, laid.at);
-        block.SetVector(SoftWayId, laid.way);
-        block.SetVector(SoftReachId, laid.reach);
+        block.SetVector(PeakCloudShown.CapId, laid.cap);
+        block.SetVector(PeakCloudShown.AtId, laid.at);
+        block.SetVector(PeakCloudShown.WayId, laid.way);
+        block.SetVector(PeakCloudShown.ReachId, laid.reach);
         block.SetVector(GroundAtId, new Vector4(laid.at.x, laid.at.z, ground.Whole ? ForestCap.GroundHalf : 0f, 0f));
         if (ground.Whole) block.SetTexture(GroundId, ground.Heights);
-        ToTheToneCurve(laid, cam.transform.position, ground);
+        OnWhatStandsInIt(laid, cam.transform.position, ground, block);
         Vector3 size = laid.Size, middle = laid.Middle;
         var rp = new RenderParams(soft) { worldBounds = FarShapes.Bounds(cam.transform.position, middle - Vector3.up * size.y, size.magnitude, size.y * 2f), matProps = block, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
         Graphics.RenderMesh(rp, box, 0, Matrix4x4.TRS(middle, Quaternion.LookRotation(new Vector3(laid.way.x, 0f, laid.way.y)), size));
     }
 
-    void ToTheToneCurve(ForestCap.Soft laid, Vector3 eye, Ground ground)
+    void OnWhatStandsInIt(ForestCap.Soft laid, Vector3 eye, Ground ground, MaterialPropertyBlock block)
     {
         float away = laid.Away(eye);
         if (away >= nearest) return;
         nearest = away;
-        Shader.SetGlobalVector(SoftId, laid.cap);
-        Shader.SetGlobalVector(SoftAtId, laid.at);
-        Shader.SetGlobalVector(SoftWayId, laid.way);
-        Shader.SetGlobalVector(SoftReachId, laid.reach);
+        nearestBlock = block;
+        PeakCloudShown.Lies(laid.cap, laid.at, laid.way, laid.reach);
         Shader.SetGlobalVector(GroundAtId, new Vector4(laid.at.x, laid.at.z, ground.Whole ? ForestCap.GroundHalf : 0f, 0f));
         if (ground.Whole) Shader.SetGlobalTexture(GroundId, ground.Heights);
     }

@@ -9,7 +9,7 @@ public static class TownWallPaint
 
     internal static float W(float u, float v, int around, int up, int salt) => HullPaint.Woven(u * around, v * up, around, up, salt);
 
-    internal static Color Tone(float by, float warm = 0f) => new(by * (1f + warm), by, by * (1f - warm), 1f);
+    internal static Color Toned(float by, float warm = 0f) => new(by * (1f + warm), by, by * (1f - warm), 1f);
 
     internal static int Round(int i, int n) => ((i % n) + n) % n;
 
@@ -87,7 +87,7 @@ public static class TownWallPaint
         c *= 1f + 0.18f * Ease(0f, 0.4f, s.dy);
         var stone = new Color(c * (1.02f - 0.08f * moss), c * (1f + 0.06f * moss), c * (0.98f - 0.22f * moss), 1f);
         float gap = 0.42f + 0.2f * fine;
-        return Color.Lerp(Tone(gap, 0.04f), stone, Ease(0.03f, 0.12f, s.edge));
+        return Color.Lerp(Toned(gap, 0.04f), stone, Ease(0.03f, 0.12f, s.edge));
     }, runsOn: true);
 
     public static readonly KitStuff Blocks = new("chalk blocks", GrainWay.Fitted, 2.4f, 1.2f, 4, 1024, 512, (u, v) =>
@@ -101,7 +101,7 @@ public static class TownWallPaint
         c *= 1f - 0.24f * Ease(0.8f, 0.92f, W(u, v, 60, 36, 9646));
         c *= 1f + 0.06f * Ease(0.028f, 0.018f, off);
         c *= 1f - 0.52f * Ease(0.016f, 0.006f, off);
-        return Tone(c, 0.05f * (U(a, b, 9647) - 0.4f));
+        return Toned(c, 0.05f * (U(a, b, 9647) - 0.4f));
     }, 4);
 
     public static readonly KitStuff Combed = new("combed straw", GrainWay.Down, 2.8f, 2.8f, 0, 1024, 1024, (u, v) =>
@@ -116,7 +116,7 @@ public static class TownWallPaint
         c *= 1f + 0.1f * Ease(0.7f, 0.96f, f);
         c *= 1f - 0.3f * Ease(0.24f, 0.1f, thin) * Ease(0.6f, 0.3f, strand);
         c *= 1f - 0.12f * damp;
-        return Tone(c, 0.16f * (patch - 0.5f) + 0.12f * (strand - 0.5f));
+        return Toned(c, 0.16f * (patch - 0.5f) + 0.12f * (strand - 0.5f));
     });
 
     static float Spar(float across, float along, float thick) => Ease(thick, thick * 0.6f, Mathf.Abs(across)) * (0.92f + 0.16f * along);
@@ -126,14 +126,14 @@ public static class TownWallPaint
         const int bays = 8;
         float bay = Mathf.Repeat(u * bays, 1f), across = Mathf.Abs(bay - 0.5f), strand = W(u, v, 340, 5, 9681), clump = W(u, v, 60, 3, 9682);
         float hem = 0.2f - 0.17f * Mathf.Cos((bay - 0.5f) * Mathf.PI) + 0.02f * (strand - 0.5f), c = 0.66f + 0.4f * strand + 0.2f * clump;
-        if (v < hem) return Tone(0.62f * c * (0.5f + 0.5f * Ease(hem, hem - 0.13f, v)), -0.03f);
+        if (v < hem) return Toned(0.62f * c * (0.5f + 0.5f * Ease(hem, hem - 0.13f, v)), -0.03f);
         c *= 1f + 0.2f * Ease(hem + 0.05f, hem + 0.01f, v);
         float inside = Mathf.InverseLerp(0.36f, 0.86f, v), cross = Mathf.Min(Mathf.Abs(across * 2f - inside), Mathf.Abs(across * 2f - (1f - inside)));
         float spar = Mathf.Max(Spar(v - 0.36f, clump, 0.028f), Spar(v - 0.86f, clump, 0.028f));
         if (v > 0.36f && v < 0.86f) spar = Mathf.Max(spar, Ease(0.075f, 0.045f, cross));
         float shade = Mathf.Max(Ease(0.05f, 0.02f, Mathf.Abs(v - 0.315f)), Ease(0.05f, 0.02f, Mathf.Abs(v - 0.815f)));
         c *= 1f - 0.3f * shade;
-        return Color.Lerp(Tone(c, 0.05f * (clump - 0.5f)), new Color(0.62f, 0.44f, 0.3f, 1f), spar);
+        return Color.Lerp(Toned(c, 0.05f * (clump - 0.5f)), new Color(0.62f, 0.44f, 0.3f, 1f), spar);
     }, 4);
 
     public static readonly KitStuff Panes = new("leaded panes", GrainWay.Fitted, 3.2f, 1f, 1, 1024, 256, (u, v) =>

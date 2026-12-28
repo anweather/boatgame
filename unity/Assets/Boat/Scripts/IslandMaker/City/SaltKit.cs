@@ -11,7 +11,7 @@ public static class SaltKit
             new KitType("courtyard house", BuildingRole.House, false, 12f, 12f, SaltCityBuildings.House, "one floor of salt block round a court, a flat roof, a slatted windcatcher turned to the wind, gypsum windows"),
             new KitType("pan-worker's row house", BuildingRole.PoorHouse, false, 6f, 8f, SaltCityBuildings.RowHouse, "one low room of plain salt block in a row at the pans' edge, no court and no tower, a saltbush mat on palm poles shading the step where the family sits"),
             new KitType("salt store", BuildingRole.Great, true, 30f, 30f, SaltCityBuildings.Store, "the great building: a white mass stepped like a ziggurat for loading, the city's landmark, its hall of salt inside"),
-            new KitType("dike market", BuildingRole.Market, true, 16f, 16f, SaltCityBuildings.Market, "the square where the great dikes cross: saltbush shade mats on palm posts over the stalls"),
+            new KitType("dike market", BuildingRole.Market, true, 16f, 16f, HeapMarket.Make, "the square where the great dikes cross: the salt heaped in the middle, and round it cloths and saltbush mats on palm posts over goods on the ground"),
             new KitType("salting house", BuildingRole.Works, true, 10f, 30f, SaltCityBuildings.SaltingHouse, "a long shed on the water where the catch is packed in salt: barrels, tables, a counter at the door") { zone = CityZone.Waterfront, trade = "salter", water = true },
             new KitType("brine boiler", BuildingRole.Works, false, 8f, 10f, SaltCityBuildings.Boiler, "a fire under a shallow pan on salt-block walls, smoking under a palm frame") { trade = "salter", smoky = true },
             new KitType("glass kiln", BuildingRole.Works, true, 8f, 8f, SaltCityBuildings.Kiln, "a dome of salt block burning glasswort, the glassblower's bench before it") { trade = "glassmaker", smoky = true },
@@ -47,6 +47,11 @@ public static class SaltKit
                 "in the market square and the salting house's court", "read the hour on the gypsum by the crust's line; at dawn lift the full lowest pan with both hands and pour it into the top one"),
             KitType.Piece("", "salt-cone rack", 1.8f, 0.6f, SaltCityPieces.ConeRack, "a palm lattice of three shelves of moulded salt cones drying in the wind",
                 "on the salt store's terraces and along the dikes by the boiler", "take a cone in a hand to buy or carry; set a wet one on a shelf to dry"),
+            KitType.Street("raker's hut", 2.8f, 2.4f, SaltPanThings.Hut, "three low walls of salt block under a sloped saltbush roof, open toward the pan, a bench and a water jar in it, the rakes against its side", "on a dike where nobody lives"),
+            KitType.Street("windpump", 2.4f, 2.4f, SaltPanThings.Windpump, "a wheel of six cloth sails on a palm tower, lifting the tide into the first bed", "on a dike where nobody lives"),
+            KitType.Street("sluice", 1.5f, 0.8f, SaltPanThings.Sluice, "a board between two blocks of salt, lifted by its handle to let brine from one pan to the next", "in the edge of a dike"),
+            KitType.Street("rake rail", 2.2f, 0.7f, SaltPanThings.RakeRail, "long wooden rakes stood along a palm rail", "along the dikes"),
+            KitType.Street("raked salt", 2.4f, 1.4f, SaltPanThings.Heap, "the day's salt in two heaps, the board that smooths them stuck beside", "along the dikes"),
         })
     {
         paving = new PavingSubstance(SubstanceKind.SaltCrust, PavingLaying.Flags),

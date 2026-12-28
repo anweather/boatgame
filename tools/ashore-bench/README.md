@@ -48,6 +48,8 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   Its other eyes: `middle` (the main street), `kit-<type>` with `_` or a space for the kind of building, `roof`. `BENCH_CITY_FAULTS=1` prints the faults of the streets (`Laid/CityFaults.cs`) and draws nothing; `BENCH_RIBBONS=1` leaves `-paved-streets` out; `BENCH_CITY_MAP=1` writes the city's map (#1790).
   `ashorelaid.dll squares <seed> <key> <file.json>` lays them and says what stands, whether feet get through and who is there; `ashorelaid.dll square-pieces <city>` a city's pieces in triangles.
 - With `--recipe` the bench also says what the game would draw of the city (`Laid/CityWeighed.cs`: its tiles, distances and what is in the picture) at each eye and at the worst place on its streets; `BENCH_MADE_OF="kelp hut,rib house"` what those kinds are made of. `ashorelaid.dll kinds-weighed <city> [type]` weighs a kit's houses alone.
+- `--land-first` (#1794): with `-land-first`, so a city's island is the one made for it: `draw 1 536674352 out --city lived --houses --plants --trodden --land-first --eyes "-680:-40:2.6>-470:-30:12"` is world 1's chalk city from the sea.
+  `ashorelaid.dll land-first <world> <theme or all> [-land-first]` lays the world's cities, says what each has and where, and times it.
 - `--without plants` or `--without plants+ground`: the same view with nothing standing, or no land at all; set beside the whole picture they say which dots are leaf (#1745).
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
 - `--animals life` (#246): the island's animals too, stepped by the clock with the eye for its crew; add `fish`, `hush`, `coming` (weather),

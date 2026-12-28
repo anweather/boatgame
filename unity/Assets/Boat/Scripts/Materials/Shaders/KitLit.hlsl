@@ -6,7 +6,7 @@
 #ifndef BOAT_KIT_LIT_INCLUDED
 #define BOAT_KIT_LIT_INCLUDED
 
-#include "../../World/Shaders/LampHeld.hlsl"
+#include "../../Light/Shaders/LampHeld.hlsl"
 
 #if USE_CLUSTER_LIGHT_LOOP && defined(_ADDITIONAL_LIGHTS) && !defined(DEBUG_DISPLAY)
 half4 KitLit(InputData inputData, SurfaceData surfaceData, bool leaf)

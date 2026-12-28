@@ -149,7 +149,7 @@ public static class RecipeRead
             foreach (string type in r.TypesNamed().Distinct())
                 if (theme.buildings.All(b => b.name != type)) wrong.Add($"the kit of \"{r.theme}\" has no building called \"{type}\"{Near(type ?? "", theme.buildings.Select(b => b.name))}");
         if (theme != null)
-            foreach (string kind in r.things.poor.Concat(r.things.doors).Concat(r.things.shore).Append(r.things.shrine).Append(r.things.afloat ?? r.things.shrine).Distinct())
+            foreach (string kind in r.things.poor.Concat(r.things.doors).Concat(r.things.shore).Concat(r.things.pans).Append(r.things.shrine).Append(r.things.afloat ?? r.things.shrine).Append(r.things.empty ?? r.things.shrine).Append(r.things.edge ?? r.things.shrine).Append(r.things.end ?? r.things.shrine).Distinct())
                 if (!CityRecipes.HasThing(theme, kind)) wrong.Add($"\"things\": the kit of \"{r.theme}\" has no \"{kind}\"; it has {string.Join(", ", CityThemes.KitOf(theme).furniture.Select(f => f.name))}");
         foreach (var d in r.districts)
         {

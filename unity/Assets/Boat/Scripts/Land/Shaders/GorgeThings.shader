@@ -16,7 +16,8 @@ Shader "Boat/Gorge Things"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
-        #include "../../World/Shaders/LowSun.hlsl"
+        #include "../../Light/Shaders/LowSun.hlsl"
+        #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
 
         float4 _BridgeFrom, _BridgeWay, _BridgeGive, _BridgeSwing, _CaveAt;
@@ -51,9 +52,9 @@ Shader "Boat/Gorge Things"
             #pragma multi_compile_fragment _ DARK_PLACES
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-            #include "../../World/Shaders/FireLight.hlsl"
+            #include "../../Light/Shaders/FireLight.hlsl"
             #define DARK_HAND_SHADOW FireLightShadow
-            #include "../../Air/Shaders/DarkPlaces.hlsl"
+            #include "../../Dark/Shaders/DarkPlaces.hlsl"
 
             struct Varyings { float4 positionCS : SV_POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; float2 kind : TEXCOORD1; float3 world : TEXCOORD2; };
 

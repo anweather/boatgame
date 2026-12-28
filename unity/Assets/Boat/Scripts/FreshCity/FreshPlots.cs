@@ -31,6 +31,9 @@ public sealed class FreshPlots
     public readonly List<string> without = new();
     public readonly List<FreshPlot> greens = new();
     public readonly List<SquareOblong> pans = new();
+    public readonly FreshPlot hard;
+    public readonly List<PanWork> panWork = new();
+    readonly FreshPlot lane;
 
     public FreshPlots(SideStreets streets)
     {
@@ -38,6 +41,8 @@ public sealed class FreshPlots
         level = streets.level;
         districts = level.main.districts;
         Hall();
+        hard = BoatHard.Of(level);
+        lane = hard == null ? null : BoatHard.LaneTo(level, hard);
         foreach (var (type, near, wide, deep, role) in Works()) Placed(type, near, wide, deep, role);
         Mill();
         foreach (var near in Recipe.houses.greens) Green(near);
@@ -46,7 +51,9 @@ public sealed class FreshPlots
         Homes(false);
         level.Bared(q => all.Exists(o => (o.at - q).sqrMagnitude < 900f && new SquareOblong(o.at, o.front, o.wide, o.deep).Off(q) < Keeps));
         _ = new FreshBanks(level, all.Concat(greens).ToList());
-        if (DikeGrid.Of(Recipe)) pans.AddRange(new DikesAndPans(level, all.Concat(greens).ToList()).pans);
+        if (!DikeGrid.Of(Recipe)) return;
+        panWork = PanWork.Of(level, all.Concat(greens).ToList(), hard, lane);
+        pans.AddRange(new DikesAndPans(level, all.Concat(greens).Concat(panWork.Select(p => p.stand)).Concat(new[] { hard, lane }.Where(p => p != null)).ToList()).pans);
     }
 
     IEnumerable<(string type, string near, float wide, float deep, BuildingRole role)> Works()
@@ -134,6 +141,7 @@ public sealed class FreshPlots
         foreach (var w in level.read.land.whales)
             foreach (var r in w.ribs)
                 if (box.Off(r.Foot(1)) < GreatWhale.FootRound || box.Off(r.Foot(-1)) < GreatWhale.FootRound) return false;
+        if (hard != null && BoatHard.Keeps(hard, lane, box)) return false;
         foreach (var g in greens)
             if (box.Meets(new SquareOblong(g.at, g.front, g.wide, g.deep), 0.3f)) return false;
         foreach (var o in all)
@@ -145,7 +153,7 @@ public sealed class FreshPlots
         foreach (var q in Within(p, 0f))
         {
             if (level.before[q] < 0.4f || level.read.toStream[q] < 5f || level.read.flood[q] > 0.5f && level.before[q] > level.read.WavesReach) return false;
-            if (p.role != BuildingRole.Great && level.walls.OnALedge(q)) return false;
+            if (p.role != BuildingRole.Great && level.OnALedge(q)) return false;
             if (levelled && Mathf.Abs(level.ground[q] - p.y) > OffLevel) return false;
         }
         int across = Mathf.CeilToInt(p.wide / 3f), back = Mathf.CeilToInt(p.deep / 3f);
@@ -173,7 +181,8 @@ public sealed class FreshPlots
         for (int k = 1; k < w.line.Count; k++)
         {
             float far = (w.Flat(k) - w.Flat(k - 1)).magnitude;
-            for (float t = 0f; t < far; t += step)
+            bool drop = Recipe.ground.rock && Stairways.OnlyUphill(level, w, k, Levelled.Side(w, k, side));
+            for (float t = 0f; t < far && !drop; t += step)
             {
                 float share = t / far;
                 var way = Vector2.Lerp(Levelled.Side(w, k - 1, side), Levelled.Side(w, k, side), share).normalized;

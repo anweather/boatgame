@@ -44,7 +44,7 @@ public static class TownStuffPaint
         daub *= 1f - 0.24f * GrainPaint.Crack(u, v, 7, 7, 9810, 0.012f) - 0.16f * GrainPaint.Spots(u, v, 60, 60, 9811, 0.3f, 0.05f, 0.28f, 0.7f);
         float edge = Ease(0f, 0.5f, bare) * Ease(1f, 0.5f, bare);
         var under = new Color(stalk * 0.98f, stalk * 0.86f, stalk * 0.66f, 1f);
-        return Color.Lerp(Lit(Tone(daub, 0.05f * (0.5f - broad)), 1f - 0.3f * edge), under, bare);
+        return Color.Lerp(Lit(Toned(daub, 0.05f * (0.5f - broad)), 1f - 0.3f * edge), under, bare);
     });
 
     public static readonly KitStuff CapRind = new("cap rind", GrainWay.Down, 3.84f, 3.84f, 0, 1024, 1024, (u, v) =>
@@ -67,7 +67,7 @@ public static class TownStuffPaint
         float ring = W(u, bent, 2, 34, 9832), fine = W(u, bent, 6, 110, 9833), nap = W(u, v, 200, 100, 9834), broad = W(u, v, 5, 4, 9835);
         float c = (0.86f + 0.26f * U(r, 1, 9836)) * (0.6f + 0.42f * Ease(0.25f, 0.75f, ring) + 0.18f * fine + 0.1f * nap + 0.14f * broad);
         c *= 1f - 0.6f * Ease(0.008f, 0.002f, off);
-        return Tone(c, 0.1f * (0.5f - ring));
+        return Toned(c, 0.1f * (0.5f - ring));
     });
 
     static Color Rock(float u, float v, Block s, float grain, int salt, float own, float joint, float deep, float round, Color warm)
@@ -78,7 +78,7 @@ public static class TownStuffPaint
         c *= 1f - 0.22f * Ease(0.62f, 0.86f, W(u, v, 26, 5, salt + 15)) * broad;
         float rust = U(s.a, s.b, salt + 16) * U(s.a, s.b, salt + 16);
         var stone = new Color(c * Mathf.Lerp(1f, warm.r, rust), c * Mathf.Lerp(1f, warm.g, rust), c * Mathf.Lerp(1f, warm.b, rust), 1f);
-        return Color.Lerp(Tone(deep * (0.8f + 0.4f * grain)), stone, face);
+        return Color.Lerp(Toned(deep * (0.8f + 0.4f * grain)), stone, face);
     }
 
     public static readonly KitStuff BlackCourses = new("black courses", GrainWay.Standing, 3.84f, 1.92f, 0, 1024, 512, (u, v) =>
@@ -88,6 +88,21 @@ public static class TownStuffPaint
         var c = Rock(u, v, s, grain, 9850, 0.62f, 0.009f, 0.46f, 0.16f, new Color(1.22f, 0.99f, 0.88f, 1f));
         float dust = 0.45f * Ease(0.64f, 0.8f, W(u, v, 24, 14, 9846)) * Ease(0.3f, 0.6f, grain);
         return Color.Lerp(Lit(c, 1f - 0.42f * hole), new Color(1.9f, 1.8f, 1.7f, 1f), dust);
+    }, runsOn: true);
+
+    public static readonly KitStuff LedgeRock = new("ledge rock", GrainWay.Standing, 7.68f, 7.68f, 0, 1024, 1024, (u, v) =>
+    {
+        const int beds = 6;
+        float broad = W(u, v, 3, 3, 9934), mid = W(u, v, 14, 12, 9935), fine = W(u, v, 70, 64, 9942), grain = W(u, v, 256, 256, 9933), up = Mathf.Repeat(v + 0.1f * (broad - 0.5f) + 0.035f * (mid - 0.5f) + 0.008f * (fine - 0.5f), 1f) * beds;
+        int bed = Mathf.Min((int)up, beds - 1);
+        float within = up - bed, own = U(bed, 1, 9936), side = u + 0.05f * (W(u, v, 5, 9, 9943) - 0.5f) + own;
+        int many = 5 + (int)(4f * U(bed, 2, 9944)), block = (int)Mathf.Floor(Mathf.Repeat(side, 1f) * many);
+        float across = Mathf.Repeat(side, 1f) * many - block, proud = U(bed * 17 + block, 3, 9945), open = Ease(0.35f, 0.6f, W(u, v, 11, 10, 9946));
+        float c = (0.66f + 0.34f * proud) * (0.62f + 0.2f * broad + 0.22f * mid + 0.16f * fine + 0.12f * grain);
+        c *= 1f - 0.55f * open * Ease(0.09f, 0.015f, within) - 0.4f * open * Ease(0.045f, 0.01f, Mathf.Min(across, 1f - across));
+        c *= 1f + 0.2f * Ease(0.8f, 0.97f, within) - 0.16f * Ease(0.35f, 0.05f, within);
+        float sat = Ease(0.36f, 0.62f, W(u, v, 9, 7, 9941)), spilt = Ease(0.5f, 0.8f, W(u, v, 48, 5, 9939)) * Ease(0f, 0.85f, within), white = sat * Mathf.Clamp01(0.85f * Ease(0.8f, 0.96f, within) + 0.75f * spilt) * (0.6f + 0.5f * fine);
+        return Color.Lerp(Toned(c, 0.04f * (0.5f - broad)), new Color(1.85f, 1.82f, 1.72f, 1f), 0.85f * white);
     }, runsOn: true);
 
     public static readonly KitStuff SoftCourses = new("soft courses", GrainWay.Standing, 3.84f, 1.92f, 0, 1024, 512, (u, v) =>
@@ -118,7 +133,7 @@ public static class TownStuffPaint
         float c = 0.86f + 0.13f * broad + 0.07f * mid + 0.1f * hand + 0.05f * grain;
         c *= 1f - 0.12f * drip * broad - 0.3f * GrainPaint.Crack(u, v, 6, 4, 9908, 0.007f);
         float under = (0.76f + 0.16f * U(s.a, s.b, 9909) + 0.16f * grain) * (0.62f + 0.38f * Ease(0.004f, 0.02f, s.off));
-        return Lit(Color.Lerp(Tone(c, 0.03f * (0.5f - broad)), new Color(under * 1.03f, under * 0.93f, under * 0.93f, 1f), off), 1f - 0.22f * rim);
+        return Lit(Color.Lerp(Toned(c, 0.03f * (0.5f - broad)), new Color(under * 1.03f, under * 0.93f, under * 0.93f, 1f), off), 1f - 0.22f * rim);
     }, runsOn: true);
 
     public static readonly KitStuff LimedRubble = new("limed rubble", GrainWay.Standing, 3.84f, 1.92f, 0, 1024, 512, (u, v) =>
@@ -132,7 +147,7 @@ public static class TownStuffPaint
         lime *= 1f - 0.14f * Ease(0.62f, 0.88f, W(u, v, 48, 3, 9928));
         float worn = Ease(0.7f, 0.77f, 0.5f * U(s.a, s.b, 9929) + 0.35f * W(u, v, 9, 6, 9930) + 0.15f * mid) * Ease(0.03f, 0.16f, s.edge + 0.1f * (mid - 0.5f));
         float bare = (0.46f + 0.2f * U(s.a, s.b, 9931)) * (0.75f + 0.3f * grain + 0.25f * mid) * (1f + 0.35f * s.dy);
-        return Color.Lerp(Tone(lime, 0.04f * (0.6f - broad)), new Color(bare, bare * 0.99f, bare * 1.02f, 1f), 0.92f * worn);
+        return Color.Lerp(Toned(lime, 0.04f * (0.6f - broad)), new Color(bare, bare * 0.99f, bare * 1.02f, 1f), 0.92f * worn);
     }, runsOn: true);
 
     public static readonly KitStuff SewnHide = new("sewn hide", GrainWay.Standing, 3.84f, 3.84f, 0, 1024, 1024, (u, v) =>
@@ -147,7 +162,7 @@ public static class TownStuffPaint
         float along = (up ? v : u) * 3.84f / 0.06f, tick = Mathf.Abs(along - Mathf.Floor(along) - 0.5f);
         float seam = Ease(0.012f, 0.005f, s.off), stitch = Ease(0.3f, 0.2f, tick) * Ease(0.036f, 0.03f, s.off);
         var hide = new Color(c * (1.05f + 0.1f * (own - 0.5f)), c, c * (0.94f - 0.12f * (own - 0.5f)), 1f);
-        return Color.Lerp(Color.Lerp(hide, Tone(0.28f), seam), new Color(1.7f, 1.5f, 1.2f, 1f), 0.85f * stitch);
+        return Color.Lerp(Color.Lerp(hide, Toned(0.28f), seam), new Color(1.7f, 1.5f, 1.2f, 1f), 0.85f * stitch);
     }, runsOn: true);
 
     public static readonly KitStuff ShellLaps = new("shell laps", GrainWay.Down, 2.56f, 2.56f, 0, 1024, 1024, (u, v) =>
@@ -168,13 +183,13 @@ public static class TownStuffPaint
             float hue = U(a, b, 9964) - 0.5f;
             return new Color(c * (1f + 0.16f * hue), c * (1f - 0.04f * hue), c * (1f - 0.12f * hue), 1f);
         }
-        return Tone(0.3f);
+        return Toned(0.3f);
     });
 
     public static readonly KitStuff Cord = new("laid cord", GrainWay.Along, 0.64f, 0.32f, 0, 256, 128, (u, v) =>
     {
         float turn = u * 12f + v * 4f, f = turn - Mathf.Floor(turn), strand = Mathf.Sqrt(Mathf.Max(0f, 1f - (2f * f - 1f) * (2f * f - 1f)));
-        return Tone((0.4f + 0.72f * strand) * (0.8f + 0.36f * W(u, v, 70, 60, 9971)), 0.05f * (strand - 0.5f));
+        return Toned((0.4f + 0.72f * strand) * (0.8f + 0.36f * W(u, v, 70, 60, 9971)), 0.05f * (strand - 0.5f));
     });
 
     public static readonly KitStuff SplitPalm = new("split palm", GrainWay.Standing, 2.56f, 2.56f, 0, 1024, 1024, (u, v) =>
@@ -186,7 +201,7 @@ public static class TownStuffPaint
         float c = (0.8f + 0.36f * U(s, 1, 9986)) * (0.6f + 0.32f * round + 0.22f * fibre + 0.1f * ring) * (1f - 0.3f * fleck);
         c *= 1f - 0.3f * Ease(0.6f, 0.85f, W(u, v, 9, 4, 9987));
         float hue = 0.14f * (U(s, 2, 9986) - 0.5f);
-        var board = Color.Lerp(new Color(c * (1f + hue), c, c * (1f - 1.4f * hue), 1f), Tone(0.26f), 0.85f * gap);
+        var board = Color.Lerp(new Color(c * (1f + hue), c, c * (1f - 1.4f * hue), 1f), Toned(0.26f), 0.85f * gap);
         float y = v * bands + 0.02f * (W(u, v, 9, 4, 9988) - 0.5f), at = Mathf.Abs(y - Mathf.Floor(y) - 0.5f) * 2.56f / bands, withy = Ease(0.026f, 0.021f, at), under = Ease(0.05f, 0.026f, at);
         float cross = Mathf.Abs(f - 0.5f), tie = s % 3 == 0 ? Ease(0.32f, 0.22f, cross) * Ease(0.045f, 0.038f, at) : 0f, w = (0.55f + 0.4f * Ease(0.026f, 0.004f, at)) * (0.85f + 0.3f * W(u, v, 40, 90, 9989));
         board = Lit(board, 1f - 0.35f * under);
@@ -209,9 +224,9 @@ public static class TownStuffPaint
             float c = (0.62f + 0.55f * own) * (0.72f + 0.32f * vein) * (0.84f + 0.3f * patch) * (1f - 0.35f * Ease(0.7f, 1f, fx));
             c *= 1f + 0.22f * Ease(0.16f, 0.02f, up);
             c *= 1f - 0.55f * Ease(0.6f, 1.05f, up);
-            return Tone(c, 0.12f * (U(a, b, 9996) - 0.5f) + 0.08f * (patch - 0.5f));
+            return Toned(c, 0.12f * (U(a, b, 9996) - 0.5f) + 0.08f * (patch - 0.5f));
         }
-        return Tone(0.3f);
+        return Toned(0.3f);
     });
 
     public static readonly KitStuff TarredStrakes = new("tarred strakes", GrainWay.Along, 3.84f, 1.28f, 5, 1024, 512, (u, v) =>
@@ -221,7 +236,7 @@ public static class TownStuffPaint
         float f = v * rows - r, off = Mathf.Min(f, 1f - f) * 1.28f / rows, ring = W(u, v, 5, 60, 10001), fine = W(u, v, 16, 190, 10002), broad = W(u, v, 5, 5, 10003), run = W(u, v, 90, 7, 10004), gloss = Ease(0.62f, 0.86f, W(u, v, 12, 30, 10005));
         float c = (0.78f + 0.4f * U(r, 1, 10006)) * (0.62f + 0.3f * ring + 0.22f * fine + 0.24f * broad) + 0.5f * gloss * Ease(0.35f, 0.7f, run);
         float worn = Ease(0.6f, 0.72f, 0.5f * W(u, v, 8, 9, 10007) + 0.3f * ring + 0.2f * fine), butt = Mathf.Abs(Mathf.Repeat(u * 2f + U(r, 2, 10006), 1f) - 0.5f) * 1.92f;
-        var plank = Color.Lerp(Tone(c, -0.02f), new Color(2.9f, 2.35f, 1.8f, 1f), 0.62f * worn * (0.6f + 0.6f * fine));
+        var plank = Color.Lerp(Toned(c, -0.02f), new Color(2.9f, 2.35f, 1.8f, 1f), 0.62f * worn * (0.6f + 0.6f * fine));
         float nail = Mathf.Sqrt(Mathf.Pow((Mathf.Repeat(u * 16f, 1f) - 0.5f) * 0.24f, 2f) + Mathf.Pow((Mathf.Min(f, 1f - f) - 0.16f) * 0.256f, 2f));
         plank = Color.Lerp(plank, new Color(1.9f, 1.2f, 0.75f, 1f), 0.8f * Ease(0.011f, 0.006f, nail));
         return Lit(plank, (1f - 0.72f * Ease(0.012f, 0.004f, off)) * (1f + 0.35f * Ease(0.024f, 0.013f, off)) * (1f - 0.6f * Ease(0.009f, 0.004f, butt)));
@@ -235,9 +250,9 @@ public static class TownStuffPaint
         float dx = Mathf.Abs(s.fx - 0.5f), dy = Mathf.Abs(s.fy - 0.5f), inX = (0.18f + 0.18f * U(s.a, s.b, 10026) - dx) * 0.64f, inY = (0.2f + 0.16f * U(s.a, s.b, 10027) - dy) * 0.51f, inside = Mathf.Min(inX, inY);
         bool patched = U(s.a, s.b, 10028) < 0.42f && inside > 0f;
         float c = (0.8f + 0.2f * weave) * (0.72f + 0.26f * fold + 0.22f * broad) * (1f - 0.4f * Ease(0.007f, 0.003f, seam)) * (1f - 0.22f * Ease(0.6f, 0.8f, W(u, v, 9, 6, 10029)));
-        if (!patched) return Tone(c, 0.06f * (broad - 0.4f));
+        if (!patched) return Toned(c, 0.06f * (broad - 0.4f));
         float own = 0.72f + 0.6f * U(s.a, s.b, 10030), hue = 0.24f * (U(s.a, s.b, 10031) - 0.5f), tick = Mathf.Repeat((inX < inY ? v : u) * 2.56f / 0.035f, 1f), sewn = Ease(0.024f, 0.02f, inside) * Ease(0.008f, 0.012f, inside) * (tick < 0.5f ? 1f : 0f);
-        return Lit(Tone(c * own, hue), (1f - 0.5f * Ease(0.006f, 0.001f, inside)) * (1f - 0.45f * sewn));
+        return Lit(Toned(c * own, hue), (1f - 0.5f * Ease(0.006f, 0.001f, inside)) * (1f - 0.45f * sewn));
     });
 
     public static readonly KitStuff Trodden = new("trodden floor", GrainWay.Standing, 3.84f, 3.84f, 0, 1024, 1024, (u, v) =>
@@ -246,7 +261,7 @@ public static class TownStuffPaint
         float c = 0.66f + 0.3f * broad + 0.2f * mid + 0.16f * grain + 0.12f * scuff;
         c *= 1f + 0.35f * stone * (W(u, v, 46, 46, 10046) - 0.35f);
         c *= 1f - 0.2f * GrainPaint.Crack(u, v, 9, 9, 10047, 0.014f);
-        return Tone(c, 0.08f * (0.5f - broad));
+        return Toned(c, 0.08f * (0.5f - broad));
     });
 
     public static readonly KitStuff Plaited = new("plaited mat", GrainWay.Fitted, 2.4f, 1.8f, 1, 1024, 768, (u, v) =>
@@ -259,7 +274,7 @@ public static class TownStuffPaint
         float c = (0.86f + 0.22f * (over ? U(i, j / 2, 10061) : U(i / 2, j, 10062))) * (0.7f + 0.3f * Ease(0f, 0.3f, edge) + 0.14f * W(u, v, 240, 180, 10063)) * (0.72f + 0.28f * Ease(0f, 0.35f, Mathf.Min(end, 1f - end)));
         int panel = (int)(u * 3f);
         float side = Mathf.Repeat(u * 3f, 1f), rim = Mathf.Min(Mathf.Min(side, 1f - side) * 0.8f, Mathf.Min(v, 1f - v) * 1.8f), dye = Ease(0.03f, 0.024f, Mathf.Abs(rim - 0.13f)) * (U(panel, 1, 10064) < 0.7f ? 1f : 0f);
-        return Lit(Color.Lerp(Tone(c, 0.05f), new Color(0.62f * c, 0.4f * c, 0.34f * c, 1f), 0.8f * dye), 1f - 0.4f * Ease(0.03f, 0.01f, rim));
+        return Lit(Color.Lerp(Toned(c, 0.05f), new Color(0.62f * c, 0.4f * c, 0.34f * c, 1f), 0.8f * dye), 1f - 0.4f * Ease(0.03f, 0.01f, rim));
     }, 3);
 
     public static readonly KitStuff SkinPane = new("skin pane", GrainWay.Fitted, 3.2f, 1f, 1, 1024, 256, (u, v) =>
@@ -270,6 +285,6 @@ public static class TownStuffPaint
         float rim = Mathf.Min(Mathf.Min(x, 1f - x) * 0.8f, Mathf.Min(v, 1f - v)), thong = Mathf.Repeat((Mathf.Min(x, 1f - x) * 0.8f < Mathf.Min(v, 1f - v) ? v : x * 0.8f) * 11f, 1f);
         float c = 0.76f + 0.3f * broad + 0.12f * grain + 0.24f * Ease(0f, 0.3f, rim) - 0.26f * vein;
         c *= 1f - 0.55f * Ease(0.045f, 0.03f, rim) * Ease(0.2f, 0.12f, Mathf.Abs(thong - 0.5f));
-        return Tone(c, 0.12f * (0.6f - broad));
+        return Toned(c, 0.12f * (0.6f - broad));
     }, 4);
 }

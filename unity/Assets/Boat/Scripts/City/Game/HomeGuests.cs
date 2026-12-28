@@ -66,7 +66,7 @@ public static class HomeGuests
         foreach (var (at, round) in made)
             if ((plan.site.At(at.x, at.y) - p).magnitude < round + r) return false;
         foreach (var h in HomePosts.All)
-            if (!h.ring && (plan.site.At(h.u, h.v) - p).magnitude < (byTheFire ? SitsApart : r + 0.4f)) return false;
+            if (!h.ring && (HomePosts.At(plan, h) - p).magnitude < (byTheFire ? SitsApart : r + 0.4f)) return false;
         foreach (var (at, round) in taken)
             if ((at - p).magnitude < round + r) return false;
         if (byTheFire && Mathf.Abs((p - plan.site.middle).magnitude - HomePosts.RingRadius) < 0.6f) return false;

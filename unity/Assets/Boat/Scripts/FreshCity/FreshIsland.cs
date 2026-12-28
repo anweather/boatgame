@@ -11,6 +11,7 @@ public static class FreshIsland
         r.peak = Mathf.Clamp(r.peak, land.leastPeak, land.mostPeak);
         r.radius = Mathf.Max(r.radius, land.leastRadius);
         r.beachesInBays = true;
+        if (land.face > 0f) (r.face, r.brow, r.foot) = (land.face, land.brow, land.foot);
         return IslandMaker.Fitted(r, out _);
     }
 }

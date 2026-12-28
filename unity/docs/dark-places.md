@@ -13,17 +13,17 @@ How the game gets dark indoors, how lamps that stand still light a hall, what a 
 
 | | Where | What it does |
 |---|---|---|
-| How much sky | `World/LaidLight`, `RayTree` | one number a place, 0 to 1, from the triangles of the rock, the house or the hull, straight and after two bounces; worked out once on a worker, never by a ray while the game draws. Doors, windows and holes are named (`LaidHole`) and reckoned exactly |
+| How much sky | `Dark/LaidLight`, `RayTree` | one number a place, 0 to 1, from the triangles of the rock, the house or the hull, straight and after two bounces; worked out once on a worker, never by a ray while the game draws. Doors, windows and holes are named (`LaidHole`) and reckoned exactly |
 | Lamps that stand still | the same | each with the shadows of rock and house, two bounces, in its group (1 to 127) |
-| On a corner | `World/LaidCorner` | 16 bytes in TEXCOORD4 to 7: two lots of lamplight, each with its group, the sky's share, the way the light comes, and what the beam throws back at four moments. For rock and a town's houses. A mesh without them is lit from the box; on Windows such a mesh is given its first texture coordinates in their stead, not zeros (the green people, 2026-12-26), told apart by the fourth number of the way: a group is never over 127 |
-| For what moves | `World/DarkBox` | a box of cells, 12 bytes a cell: people, things, hands, and today's small places whole |
-| In the shaders | `Air/Shaders/DarkPlaces.hlsl` | by the sky's share the sky's light, the sun and the haze go down to nothing |
-| The eye | `World/EyeOpens`, `ToneCurve.shader` | opens over some 9 s, up to 8 times; closes in 1 s, so one is dazzled stepping out. Out of doors it is always 1, by day and by night. A place may hold it back and sink its darks (`DarkPlace.opensTo`, `lampsWeigh`, `blackness`; the city in the cave does) |
-| Torches | `World/HandLamps` | by the square of the distance, eight at most; the nearest alone has a shadow, kept until another is a quarter nearer |
-| The beam | `World/SunBeam`, `Air/Shaders/DarkBeam.shader` | which places it lights, its soft edge, and the dust in it worked out at once along each line of sight, not marched |
-| Handing over | `World/DarkPlaces`, `DarkPlacesShown` | the nearest place within 25 m of the eye; one at a time |
+| On a corner | `Dark/LaidCorner` | 16 bytes in TEXCOORD4 to 7: two lots of lamplight, each with its group, the sky's share, the way the light comes, and what the beam throws back at four moments. For rock and a town's houses. A mesh without them is lit from the box; on Windows such a mesh is given its first texture coordinates in their stead, not zeros (the green people, 2026-12-26), told apart by the fourth number of the way: a group is never over 127 |
+| For what moves | `Dark/DarkBox` | a box of cells, 12 bytes a cell: people, things, hands, and today's small places whole |
+| In the shaders | `Dark/Shaders/DarkPlaces.hlsl` | by the sky's share the sky's light, the sun and the haze go down to nothing |
+| The eye | `Dark/EyeOpens`, `ToneCurve.shader` | opens over some 9 s, up to 8 times; closes in 1 s, so one is dazzled stepping out. Out of doors it is always 1, by day and by night. A place may hold it back and sink its darks (`DarkPlace.opensTo`, `lampsWeigh`, `blackness`; the city in the cave does) |
+| Torches | `Dark/HandLamps` | by the square of the distance, eight at most; the nearest alone has a shadow, kept until another is a quarter nearer |
+| The beam | `Dark/SunBeam`, `Dark/Shaders/DarkBeam.shader` | which places it lights, its soft edge, and the dust in it worked out at once along each line of sight, not marched |
+| Handing over | `Dark/DarkPlaces`, `DarkPlacesShown` | the nearest place within 25 m of the eye; one at a time |
 
-Four places give themselves: the city in the cave (`City/Game/Hollow/HollowInWorld`), the gorge's cave (`LandPlan/Gorge/GorgeDark`), the home village's rooms (`World/DarkRoom`, from each room's plan) and the ship made as a home (`Boats/ShipMadeDark`, in her own frame, so the dark sails with her).
+Four places give themselves: the city in the cave (`City/Game/Hollow/HollowInWorld`), the gorge's cave (`LandPlan/Gorge/GorgeDark`), the home village's rooms (`Dark/DarkRoom`, from each room's plan) and the ship made as a home (`Boats/ShipMadeDark`, in her own frame, so the dark sails with her).
 
 ### A new dark place
 
@@ -93,7 +93,7 @@ The way in on foot and the black river, standing round the city in the cave, whi
 | What is drawn | only what the eye's place can see (`WaysSeen`); black behind it all, so nothing missing is ever sky |
 | Rock and water | `City/Game/Shaders/CaveRock.shader`, `CaveStone.hlsl`, `BlackWater.shader`; patterns made by `CavePatterns` as the game starts |
 | The body | `Play/SailorCave.cs`: the page's rules on the game's shapes |
-| The raft | the sea answers with the river (`World/CavesHere`), the hull asks as ever |
+| The raft | the sea answers with the river (`Faces/CavesHere`), the hull asks as ever |
 
 ### For the builder with Unity
 

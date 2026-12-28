@@ -7,7 +7,7 @@ shapes are laid by `TestGroundStones`, `TestGroundTufts`, `TestGroundTrees` and 
 Sealed: only `Scripts/City/` and the Editor may name it (the lint).
 
 - **Faces:** it reads the city's (`../Faces/`).
-- **May reference:** `Boat.World`, `Boat.IslandMaker`, `Boat.CityLook`, `Boat.CityFaces`, `Boat.CityKindFaces`, the building kit (`Boat.Kit`, `Boat.KitDrawn`), `Boat.Materials` (M03: people's skin and bone, `Swatches`; M04: people's hair and darker skin, the kit's paints and the city's walls and roofs through `MaterialFaces`).
+- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.People`, `Boat.Light`, `Boat.IslandMaker`, `Boat.CityLook`, `Boat.CityFaces`, `Boat.CityKindFaces`, the building kit (`Boat.Kit`, `Boat.KitDrawn`), `Boat.Materials` (M03: people's skin and bone, `Swatches`; M04: people's hair and darker skin, the kit's paints and the city's walls and roofs through `MaterialFaces`).
 - **Shaders:** none of its own (the city's, the test ground's too, are in `../Game/Shaders/`, R21). **Tests:** the island maker's
   project (`core/Tests.Islandmaker/`), the look's `CityBlocksTests` and `CityPavingTests` there too (#1548). **Scene part:** the city's,
   `../Editor/CityPart.cs` and `CitiesPart.cs`, and the test ground's, `../Editor/TestGroundPart.cs`, in `Boat.Parts` by `../Editor/Boat.Parts.asmref`.
@@ -48,12 +48,12 @@ Sealed: only `Scripts/City/` and the Editor may name it (the lint).
 - **What hands can do** (`-town-hands`, off): the ladders, door leaves, seats, bells and small goods come from the recipes a town is drawn from
   (`KitRecipe.Ladder`, `Rest`, `Handled`, `TownHandsMade`), are tried by the core (`town-hands <folder> <place ...>`, `together`, `map`) and kept in the
   town's file (`TownHandsKept`). In play `TownLeaves` lifts each leaf and good out of the drawn cells as the file is read; the rules are plain:
-  `TownDoorsHeld`, `TownStruck`, `TownGoodsTaken` (`../Game/`), `World/LadderWalk`; Unity's half is `../Game/TownHandsInWorld` and `Play/SailorTownLadder`.
+  `TownDoorsHeld`, `TownStruck`, `TownGoodsTaken` (`../Game/`), `People/LadderWalk`; Unity's half is `../Game/TownHandsInWorld` and `Play/SailorTownLadder`.
   Tests: `TownHandsTests`, `TownHandsHeldTests`, `LadderWalkTests`. The count and what fails: `docs/design/studies/town-hands/README.md`.
 - **A new place** needs its line in `PlaceList` and one in `TownSpots`; `TownSpotsTests` and `TownKeptTests` then hold it.
 - **Prove a change:** those two (the long set makes and walks every place), then in a build `-town <place> -town-start -town-try <folder>`: eight eyes, frame times, pictures.
 - **A place with rock of its own** (`-town peak-hanging`, 2,225 m up): `MadeIslands/PlaceRocks` hands its rock to the raising as an `IBrokenRock` (`RockHanded`) and what a foot meets of it to the town's file; its line in the
-  list says the isle under it (`isle`), where one begins (`begins`), the height nobody comes back from (`lostUnder`, `World/OverTheEdge`), its lift (`lift`, `../Game/TownLift`) and the eyes it is tried from (`eyes`). The page for
+  list says the isle under it (`isle`), where one begins (`begins`), the height nobody comes back from (`lostUnder`, `People/OverTheEdge`), its lift (`lift`, `../Game/TownLift`) and the eyes it is tried from (`eyes`). The page for
   whoever opens it: `docs/design/studies/city-from-ground/quarters/peak/in-the-game/README.md`.
 - **Shared with the city in the cave** (`../Game/Hollow/`, `unity/docs/hollow.md`): `TownFile` (the file's container), `TownDrawn` (a cell's meshes and materials; with laid light, a second vertex stream), `LaidKept` (that light packed).
 - **A town upon a town** (the crown over the hanging side): a row in `TownSpots.Upon` (on, key, off), a file of its own beside the first, `../Game/TownUpon` to lay it, light it and catch who falls. A place whose

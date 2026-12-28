@@ -1,0 +1,21 @@
+under fair
+raft 406 364 -32
+say under way
+led 600 640 3
+say the wind gets up
+under wind
+led 700 760 3
+say the wind drops
+under fair
+led 540 900 3
+say into rain
+under rain
+led 0 1080 3
+say a storm in sight, and the evening
+under seen
+led -160 1150 3
+led -700 2000 4
+say the open sea at night
+under fair
+led -1200 2800 4
+say done

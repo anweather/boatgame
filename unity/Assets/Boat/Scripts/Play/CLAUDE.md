@@ -6,10 +6,10 @@
   the hurry and passing time, the rest, the robot's body, the chart in the hand. Not the menu (`../Menu/`, `Boat.Menu`),
   the measurers (`../Measure/`: `Probe`, `TourRunner`, `ViewTaker`, `FrameMeter`, `BenchViews` ...) or the network.
 - **Faces:** another machine's player is an `IMate` (`IMate.cs`: on a boat, its save id, pulled aboard, put back),
-  which the network's sailor wears and keeps in `Crews.Shared`; the session is `Peers.Net` (`World/Peers.cs`: together,
+  which the network's sailor wears and keeps in `Crews.Shared`; the session is `Peers.Net` (`Faces/Peers.cs`: together,
   hosting, how many); the menu being open is `MenuRows.Open`. `PlanFacesFilled.cs` (R40, its own module `planfaces` in this
   assembly) hands the islands' plan to the far view's, the sky's and the sea's faces (`IslandsSeen`, `SkyFaces.Plan`). It names nothing of the game's assembly (0 upward
-  crossings). **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Ice`, `Look`, `Land`, `Life`,
+  crossings). **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Save`, `Boat.Frame`, `Boat.Chances`, `Boat.Fire`, `Boat.Climate`, `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Ice`, `Look`, `Land`, `Life`,
   `Boats`, `Patches`, `Chart`, `BoatPlan`; the Input System, and the render pipelines' core (`DeviceIntent` turns its
   debug keys off).
 - **Shaders:** `Shaders/ChartSheet.shader` (the building kit carries it so a build has it). **Tests:** `core/Tests.Player/` (`FlightTests`, `FootingTests`, `FreeHandsTests`, `HurryTests`, `RestTests`,
@@ -35,17 +35,17 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the frame to (`SailorWays.cs`: a `WayOfBeing` says by its `Order` and `Takes` whether this frame is its, and by
   `Places` whether it places the eyes and the body; the ways are found by reflection, so a new one is a new file):
   `SailorFlying.cs` (0), `SailorDiving.cs` the dive (10), `SailorHanging.cs` hanging on to a boat's side and hauling
-  aboard (20), `SailorTown.cs` in a town (`TownWalk`, the rules plain in `TownStride`: `City/Scene/CLAUDE.md`) and `SailorTownLadder.cs` on its ladders (`World/LadderWalk`, `-town-hands`), `SailorFeet.cs` on its own feet (30: the ground and the water under it, then `SailorWalking.cs` walking,
+  aboard (20), `SailorTown.cs` in a town (`TownWalk`, the rules plain in `TownStride`: `City/Scene/CLAUDE.md`) and `SailorTownLadder.cs` on its ladders (`People/LadderWalk`, `-town-hands`), `SailorFeet.cs` on its own feet (30: the ground and the water under it, then `SailorWalking.cs` walking,
   wading and jumping or `SailorSwimming.cs` swimming, by the water's depth, each with its pose of the arms and legs),
   `SailorAboard.cs` aboard and at a hold (40). `SailorResting.cs` crouching, sitting and lying, which a way settles
   into; `SailorView.cs` the view apart from moving: kept out of the hulls, the head's lean, first and third person;
   `SailorHands.cs` keeping room, what the held things do, taking hold and letting go; `SailorClimbing.cs` the ship's
   rope ladders (B264), `SailorEase.cs` the view eased over a step that would snap it (B312), `SailorKnocked.cs` and
-  `SailorSand.cs` (below); `SailorHeldFast.cs` whoever is held fast set free by `World/SetFree`, everywhere on foot and on decks (`-nobody-set-back` turns it off; a new way
+  `SailorSand.cs` (below); `SailorHeldFast.cs` whoever is held fast set free by `People/SetFree`, everywhere on foot and on decks (`-nobody-set-back` turns it off; a new way
   of holding somebody on purpose goes in its `Busy` lists). One class (`partial`). What
   reaches another module (the network's crew mates, the settings, the menu) stays in `Sailor.cs`.
 - **One's own body is plain rules** (`docs/work/one-set-of-rules.md`): each way it goes is a file with no Unity in it, `OwnWalk`, `TownStride`,
-  `OwnRungs` (and `World/LadderWalk`), `OwnSwim`, `OwnDive`, `OwnFall`, `OwnRest`, `OwnDeck`, `OwnHang`, over one `BodyState` (`Sailor`'s `own`; its
+  `OwnRungs` (and `People/LadderWalk`), `OwnSwim`, `OwnDive`, `OwnFall`, `OwnRest`, `OwnDeck`, `OwnHang`, over one `BodyState` (`Sailor`'s `own`; its
   `at`, `rise`, `yaw` and the rest are doors on to it) by the numbers of `BodyNumbers`; `-one-body` (off) plays `BodyFelt`'s in their place. A part of
   the Sailor reads the ground, the walls, the water and moves the transform; a new sum goes in the rule, a new number at nothing in `BodyNumbers`.
   `OwnBodyAsItWasTests` holds each to the sums it came from, to the bit.
@@ -172,7 +172,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   (`IShared.Struck`, `NetSailor.StruckRpc`), where `Sailor.TakeBlow` pushes the body always (`Stagger`, eased over
   `StaggerFor`, walking ashore or on deck) and knocks it down only when the host lets players hurt players and the
   blow is `HeldPole.KnocksFrom` or more. The one rule is `PlayerHarm.Hurts(by, struck, setting)` (World,
-  `core/Tests.World/PlayerHarmTests`, B492): another player's harm only with the setting on, one's own always, the
+  `core/Tests.Boats/PlayerHarmTests`, B492): another player's harm only with the setting on, one's own always, the
   world's always; the hand blow (its sender's client id, `StruckRpc`'s `RpcParams`) and the lightning charm ask it. Boats harm no player either way. `PlayerBlowsTests`; two players:
   `node tools/make/net.mjs <folder> 70 local strike` (`Net/Runs/NetStrikeTest`, the host chopping an oar through the
   joiner's body off and then on, through `PolesHeld.TestSwing`).
@@ -200,8 +200,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the lying pose taken and left, not yet a tumble of their own. Two players: `make/net.mjs <folder> 110 local knock`
   (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 8 s, the hands empty while down, a film); ashore:
   `make/net.mjs <folder> 110 local knockashore` (#1356).
-- **Ducking** (`OwnDuck`, pure; `HomeHeadRoomTests`): the eyes (1.6 m up, the head's top 1.72) go down by themselves under what `World/Overhead` says hangs low where one goes (at home the eaves, awnings and lamps, `City/Game/HomeHeadRoom`), no faster than the way there needs, and up again slowly a moment behind it, so a row of low things is one stoop.
-- **Asleep in a bed** (`SleepingEyes`, pure; `SleepingEyesTests`): the lids close in about 3 s, the sound goes soft and dull (`HelmHud.Hush`) and the light through the lids follows the hour (`WashUp.Draw`); getting up opens them, or the passing time stopping. A bed one of a place's people is in is not taken (`World/Sleepers`).
+- **Ducking** (`OwnDuck`, pure; `HomeHeadRoomTests`): the eyes (1.6 m up, the head's top 1.72) go down by themselves under what `Faces/Overhead` says hangs low where one goes (at home the eaves, awnings and lamps, `City/Game/HomeHeadRoom`), no faster than the way there needs, and up again slowly a moment behind it, so a row of low things is one stoop.
+- **Asleep in a bed** (`SleepingEyes`, pure; `SleepingEyesTests`): the lids close in about 3 s, the sound goes soft and dull (`HelmHud.Hush`) and the light through the lids follows the hour (`WashUp.Draw`); getting up opens them, or the passing time stopping. A bed one of a place's people is in is not taken (`Faces/Sleepers`).
 - **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; in play by
   `Hurrying` on the host, when no passage is hurried: it counts the players resting, those lying on a bed
   (`Sailor.InBed`, by where each lies against the village's beds, so nothing new is sent) and those aboard a boat not
@@ -356,7 +356,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   bits beside `Rest.Code` in `NetSailor`'s `rest`: asks, was asked, roused). In play: `SittingTogether` (one's own machine: asks, draws the
   line, takes C as the answer), `CrewSeated` (the host: counts everybody, looks after each boat under way by a `HurryBoat`, a storm
   where each one sits), `Hurrying` sets the pace it gives. `HurryBoat` is what `Hurrying` looked at round its one boat, moved out.
-  `World/SeatsLaid` holds the seats of the villages standing now. `core/Tests.Player/SitTogetherTests`,
+  `Faces/SeatsLaid` holds the seats of the villages standing now. `core/Tests.Player/SitTogetherTests`,
   `docs/research/experiments/1667-sit-together/README.md`.
 
 - **Down at the sand** (B216, `SailorSand`, a part of `Sailor`): crouched or sitting looking down at sand, the
@@ -686,7 +686,7 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     <folder> 80 online crewsave`, then `... 80 online crewload` (`Net/Runs/NetCrewTest`, each copy keeping its folder).
   - 20: the game's version that wrote it (B337, `game`, `Application.version`), for the line a refused newer save shows at the start ("Your save is from Boat 0.0.13, newer than this one (0.0.12)"); a save that will not read is set aside as `save.newer.json` or `save.unread.json`, never deleted (`../Save/CLAUDE.md`). At the start, once the island is ready, the menu opens with that line (`PauseMenu.Notice`); `-notice-picture <file>` pictures it 4 s later.
   - 21: the chance moment waiting and the budget's quiet (B289, `chance`: `ChanceShared`); an older save loads
-    with none waiting. In play a trailed line's bite is one (B293, `World/ChancesInPlay`, `../Life/CLAUDE.md`).
+    with none waiting. In play a trailed line's bite is one (B293, `Chances/ChancesInPlay`, `../Life/CLAUDE.md`).
   - 22: each boat's and building's patches (X17, `SaveGame.patches`: a thing's name, `PatchPack.SaveText` of its
     patches and its dials, `Patches.DialsRecord`); an older save, or a thing with none, loads all dry and unburnt
     (`PatchPack.Load` with no text; `../Patches/CLAUDE.md`).
@@ -816,10 +816,10 @@ lines first; open a picture only where a line doesn't say enough.
 
 ## The hand with the purse (#1563)
 
-`Sailor.PurseHand` (-1 none) and `PurseReach` are the trade's to set: that hand is laid by `World/OpenPalm` (`RobotBody.OpensPalm`), is no arm held up (`FreeHands.Without`)
+`Sailor.PurseHand` (-1 none) and `PurseReach` are the trade's to set: that hand is laid by `People/OpenPalm` (`RobotBody.OpensPalm`), is no arm held up (`FreeHands.Without`)
 and takes hold of no handle. `Hips` and `Palm` say where a body's hip and palm are, for this player (`IHere`) and a friend (`IShared`).
 
 ## Under a wing of sailcloth (brief 412)
 
-`SailorWing.cs`, a way of being (5): `World/WingHeld.Mine` is the flight; the move keys are the bar and the lean, the look leans a little, one hand closed is off the bar. The eyes are the flight's (`WingFlight.Eyes`: they lean with
+`SailorWing.cs`, a way of being (5): `Wing/WingHeld.Mine` is the flight; the move keys are the bar and the lean, the look leans a little, one hand closed is off the bar. The eyes are the flight's (`WingFlight.Eyes`: they lean with
 it, and wholly within a cloud), one's own body hangs `WingSeen.BodyAhead` before them so that the arms reach the bar. `SailorStates.UnderAWing` (5) tells friends. With a wing carried (`WingHeld.Carries`) both hands are full.

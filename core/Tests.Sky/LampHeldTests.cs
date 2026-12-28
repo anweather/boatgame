@@ -76,7 +76,7 @@ public class LampHeldTests
     [Test]
     public void TheShadersSayTheSame()
     {
-        string known = File.ReadAllText(Path.Combine(Path.GetDirectoryName(Here()), "../../unity/Assets/Boat/Scripts/World/Shaders/LampHeld.hlsl"));
+        string known = File.ReadAllText(Path.Combine(Path.GetDirectoryName(Here()), "../../unity/Assets/Boat/Scripts/Light/Shaders/LampHeld.hlsl"));
         float Number(string name) => float.Parse(Regex.Match(known, name + @" = ([\d.]+);").Groups[1].Value, CultureInfo.InvariantCulture);
         Assert.AreEqual(LampHeld.From, Number("LampHeldFrom"));
         Assert.AreEqual(LampHeld.Gains, Number("LampHeldGains"));

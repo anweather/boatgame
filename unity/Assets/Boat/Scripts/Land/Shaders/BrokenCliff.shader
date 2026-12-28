@@ -43,14 +43,15 @@ Shader "Boat/Broken Cliff"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
-        #include "../../World/Shaders/LowSun.hlsl"
+        #include "../../Light/Shaders/LowSun.hlsl"
         #include "../../Sea/Shaders/Underwater.hlsl"
+        #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
-        #include "../../World/Shaders/FireLight.hlsl"
+        #include "../../Light/Shaders/FireLight.hlsl"
         #include "../../Look/Shaders/StandIn.hlsl"
         #ifdef _ROCK_PEAK
         #define _ROCK_GORGE
-        #include "../../World/Shaders/CanopyLight.hlsl"
+        #include "../../Light/Shaders/CanopyLight.hlsl"
         #include "PeakRock.hlsl"
         #endif
         #include "BrokenRock.hlsl"
@@ -139,9 +140,9 @@ Shader "Boat/Broken Cliff"
             #ifdef _ROCK_STEM
             #include "SeaThrown.hlsl"
             #endif
-            #include "../../World/Shaders/GroundShade.hlsl"
+            #include "../../Light/Shaders/GroundShade.hlsl"
             #define DARK_HAND_SHADOW FireLightShadow
-            #include "../../Air/Shaders/DarkPlaces.hlsl"
+            #include "../../Dark/Shaders/DarkPlaces.hlsl"
 
             struct Attributes
             {

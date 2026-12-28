@@ -6,7 +6,7 @@ public sealed class HillClothShown : MonoBehaviour
 {
     public const float SeenTo = 60000f, Least = 0.01f;
 
-    static readonly int CapId = ForestBeacon.SoftId, AtId = ForestBeacon.SoftAtId, WayId = ForestBeacon.SoftWayId, ReachId = ForestBeacon.SoftReachId, GroundId = ForestBeacon.GroundId, GroundAtId = ForestBeacon.GroundAtId;
+    static readonly int CapId = PeakCloudShown.CapId, AtId = PeakCloudShown.AtId, WayId = PeakCloudShown.WayId, ReachId = PeakCloudShown.ReachId, GroundId = ForestBeacon.GroundId, GroundAtId = ForestBeacon.GroundAtId;
 
     public Vector2 centre;
     public SleepingHill hill;

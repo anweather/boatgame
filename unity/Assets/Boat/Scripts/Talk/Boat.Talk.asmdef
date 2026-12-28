@@ -1,7 +1,7 @@
 {
     "name": "Boat.Talk",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.Goals", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.CityKindFaces", "Boat.Climate", "Boat.Goals", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

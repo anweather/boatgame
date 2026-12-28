@@ -5,7 +5,7 @@ using UnityEngine;
 public static class GreatBones
 {
     public const string Name = "great ribs", Jaw = "great jaw";
-    const int Bends = 12, Sides = 8, Vertebrae = 6;
+    const int Bends = 12, Sides = 8, Vertebrae = 6, PlainEvery = 2, FarEvery = 4;
     const float Sunk = 1.2f, Thick = 1f, Tip = 0.42f, Between = 2.17f;
 
     public static int Lay(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> ground)
@@ -29,19 +29,21 @@ public static class GreatBones
     {
         var r = new KitRecipe(kit.id, jaw ? Jaw : Name, BuildingRole.Street, true, half * 2f, 1f, seed) { Bones = BoneForm.Plain, dressed = true };
         r.Begin(KitPart.Arch, kit.greatRib);
-        foreach (var shown in new[] { GrownShown.Whole, GrownShown.Plain })
-            foreach (int hand in new[] { -1, 1 })
+        foreach (int hand in new[] { -1, 1 })
+        {
+            float foot = hand < 0 ? left : right, lean = (Seeded.Unit(seed, hand, 1830) - 0.5f) * 1.2f;
+            var line = new Vector3[Bends + 1];
+            for (int k = 0; k <= Bends; k++)
             {
-                float foot = hand < 0 ? left : right, lean = (Seeded.Unit(seed, hand, 1830) - 0.5f) * 1.2f;
-                var line = new Vector3[Bends + 1];
-                for (int k = 0; k <= Bends; k++)
-                {
-                    float t = k / (float)Bends, turn = t * Mathf.PI * 0.5f;
-                    float outBy = jaw ? half * (1f - t * t) : half * (Mathf.Cos(turn) + 0.16f * Mathf.Sin(turn * 2f)), up = jaw ? high * t : high * Mathf.Pow(Mathf.Sin(turn), 0.9f);
-                    line[k] = new Vector3(half + hand * outBy, Mathf.Lerp(foot - Sunk, high, up / high), lean * Mathf.Sin(t * Mathf.PI) + (jaw ? 1.6f * t : 0f));
-                }
-                new Grown(r) { shown = shown }.Tube(line, t => Mathf.Lerp(Thick, Tip, t) * (jaw ? 0.72f : 0.62f), shown == GrownShown.Whole ? Sides : 5, (_, _) => kit.greatRib);
+                float t = k / (float)Bends, turn = t * Mathf.PI * 0.5f;
+                float outBy = jaw ? half * (1f - t * t) : half * (Mathf.Cos(turn) + 0.16f * Mathf.Sin(turn * 2f)), up = jaw ? high * t : high * Mathf.Pow(Mathf.Sin(turn), 0.9f);
+                line[k] = new Vector3(half + hand * outBy, Mathf.Lerp(foot - Sunk, high, up / high), lean * Mathf.Sin(t * Mathf.PI) + (jaw ? 1.6f * t : 0f));
             }
+            float Round(float t) => Mathf.Lerp(Thick, Tip, t) * (jaw ? 0.72f : 0.62f);
+            new Grown(r).Tube(line, Round, Sides, (_, _) => kit.greatRib);
+            for (int k = 0; k < Bends; k += PlainEvery) r.plain.Add(Straight(kit.greatRib, line[k], line[k + PlainEvery], Round((k + 1f) / Bends) * 1.7f));
+            for (int k = 0; k < Bends; k += FarEvery) r.block.Add(Straight(kit.greatRib, line[k], line[k + FarEvery], Round((k + 2f) / Bends) * 1.8f));
+        }
         if (!jaw)
         {
             for (int k = 0; k < Vertebrae; k++)
@@ -54,8 +56,10 @@ public static class GreatBones
                 r.Plain(SolidShape.Round, kit.footing, at, new Vector3(big, Between * 0.74f, big), Quaternion.Euler(90f, 0f, 0f));
             }
         }
-        foreach (int hand in new[] { -1, 1 }) r.block.Add(new KitSolid(SolidShape.Box, kit.greatRib, -1, new Vector3(half + hand * half * 0.86f, high * 0.4f, 0f), new Vector3(1f, high * 0.8f, 1f), Quaternion.Euler(0f, 0f, hand * 14f), 0, 0f, BoneForm.Plain));
+        if (!jaw) r.block.Add(new KitSolid(SolidShape.Box, kit.footing, -1, new Vector3(half, high + 0.5f, 0f), new Vector3(1.4f, 1.4f, Vertebrae * Between), Quaternion.identity, 0, 0f, BoneForm.Plain));
         r.Shut("the bones of a whale: walked under, not entered");
         return r;
     }
+
+    static KitSolid Straight(string look, Vector3 a, Vector3 b, float thick) => new(SolidShape.Box, look, -1, (a + b) * 0.5f, new Vector3(thick, (b - a).magnitude + thick * 0.4f, thick), Quaternion.FromToRotation(Vector3.up, b - a), 0, 0f, BoneForm.Plain);
 }

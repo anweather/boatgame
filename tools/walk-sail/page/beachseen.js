@@ -3,7 +3,7 @@ import { linked, program, told } from './gl.js';
 import { shared } from './shaders.js';
 
 const Up = 4, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, Up, 0, 1]);
-const under = {
+export const under = {
   vert: `
 uniform mat4 seen;
 uniform vec4 lies;
@@ -25,7 +25,7 @@ void main() {
 }`,
 };
 
-const pale = {
+export const pale = {
   vert: `
 uniform mat4 seen, body;
 uniform vec3 eye;

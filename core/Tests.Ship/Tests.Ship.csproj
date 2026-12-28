@@ -7,6 +7,13 @@
     <Compile Include="../Tests/SideBySide.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="boatplan" />
     <BoatModule Include="ship;world;landplan;far;sky;sea;look;land;boats;air" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="save" />
+    <BoatModule Include="frame" Why="far's FarSights.cs uses TrueSize.cs" />
+    <BoatModule Include="chances" Why="boats's ChafedLines.cs uses ChanceBook.cs" />
+    <BoatModule Include="leaves" Why="kit's IslandSprayCanvas.cs uses CutLeaves.cs" />
+    <BoatModule Include="fire" Why="far's FarSights.cs uses SmokeOrder.cs" />
+    <BoatModule Include="climate" Why="boats's IceAboard.cs uses IceStack.cs" />
     <BoatModule Include="patches" />
     <BoatModule Include="player" Why="the test file ShipInAStormTests.cs uses QuickRun.cs" />
     <BoatModule Include="kit" />
@@ -16,5 +23,6 @@
     <BoatModule Include="ice" Why="player's HurryDangers.cs uses IceDrift.cs" />
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
     <BoatModule Include="people" Why="the players' bodies are people: PlayerFigures.cs uses PeopleRows.cs (#149)" />
+    <BoatModule Include="dark" Why="boats's ShipMadeDark.cs uses LaidLight.cs" />
   </ItemGroup>
 </Project>

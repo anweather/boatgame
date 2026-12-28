@@ -66,6 +66,7 @@ public static class WindowsBuild
         };
         VariantsMet.Kept = VariantsMet.LeftOut = 0;
         VariantsTold.Begin();
+        using var list = new ShadersMetLeftOut(target);
         var apis = PlayerSettings.GetGraphicsAPIs(target);
         if (newer) PlayerSettings.SetGraphicsAPIs(target, new[] { UnityEngine.Rendering.GraphicsDeviceType.Direct3D12 });
         UnityEditor.Build.Reporting.BuildReport report;

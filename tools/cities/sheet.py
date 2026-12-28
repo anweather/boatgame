@@ -70,6 +70,7 @@ if not pictures:
     im=Image.new('RGB',(wide,W),'#fffbe8');im.paste(plan,(0,0));im.paste(text,(W+20,0));im.save(folder+'/sheet.jpg',quality=85);sys.exit()
 names={'f1':'from a boat 300 m out','f2':'on the landing','f3':'the market','f4':'the narrowest lane','f5':'where families live','f6':'first sight of the great house','f7':'out over it, from the highest street','f8':'a street along the slope'}
 if t.get('pans'):names['f8']='a pan between four dikes'
+if t.get('rock'):names['f8']='a gallery over the drop'
 cells=[('noon',f'f{k}') for k in range(1,9)]+[('dusk',e) for e in ('f2','f3','f5','f7')];cw=(wide-20)//3;ch=cw*9//16
 im=Image.new('RGB',(wide,W+20+(ch+10)*4),'#fffbe8');im.paste(plan,(0,0));im.paste(text,(W+20,0));d=ImageDraw.Draw(im)
 for i,(when,e) in enumerate(cells):

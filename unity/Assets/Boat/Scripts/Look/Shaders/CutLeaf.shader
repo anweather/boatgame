@@ -1,4 +1,4 @@
-// Leaves with a drawn edge (#1709, -cut-leaves, World/CutLeaves.cs): a few flat pieces, each a spray of many leaves cut from one sheet (_CutSheet, Kit/SprayPaint.cs) and lit as one crown by
+// Leaves with a drawn edge (#1709, -cut-leaves, Leaves/CutLeaves.cs): a few flat pieces, each a spray of many leaves cut from one sheet (_CutSheet, Kit/SprayPaint.cs) and lit as one crown by
 // the normals its shape gives it, with the light that comes through a leaf, the lamps' and the fires'. The outline is a half in the sheet's fourth channel, sharpened to a pixel's width and
 // handed to the picture's samples (AlphaToMask); where a picture takes no samples it is a plain cut at the half. A spray seen edge on thins away, but for a taro leaf, which stands alone. The
 // wind moves a bough with all that hangs on it (one slow wave through the crown), then each spray by its own looseness, then shivers the leaves within it. CUT_STOOD draws many plants from a
@@ -28,6 +28,7 @@ Shader "Boat/Cut Leaf"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
         #include "../../Air/Shaders/GreatShadow.hlsl"
+        #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
         #include "../../Look/Shaders/Sway.hlsl"
         #include "../../Look/Shaders/StandIn.hlsl"
@@ -167,8 +168,8 @@ Shader "Boat/Cut Leaf"
             #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile_local _ CUT_STOOD CUT_PALM
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-            #include "../../World/Shaders/FireLight.hlsl"
-            #include "../../World/Shaders/LeafLight.hlsl"
+            #include "../../Light/Shaders/FireLight.hlsl"
+            #include "../../Light/Shaders/LeafLight.hlsl"
             #if defined(CUT_STOOD) && !defined(CUT_PALM)
             #define CUT_CROWNED
             #endif

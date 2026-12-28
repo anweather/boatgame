@@ -11,6 +11,13 @@
     <Compile Include="../../unity/Assets/Boat/Scripts/Sea/WashTongues.cs" Link="Game/WashTongues.cs" />
     <BoatModule Include="boatplan" Why="the test file WhirlpoolTests.cs uses BoatWeight.cs" />
     <BoatModule Include="sea;world;far;sky;air" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="save" Why="boats's ChafedLines.cs uses ChafeSaved.cs" />
+    <BoatModule Include="frame" />
+    <BoatModule Include="chances" Why="player's TrailedLinePlan.cs uses ChanceMoment.cs" />
+    <BoatModule Include="leaves" Why="islandmaker's HomeFallen.cs uses CutLeaves.cs" />
+    <BoatModule Include="fire" Why="far's FarSights.cs uses SmokeOrder.cs" />
+    <BoatModule Include="climate" Why="sky's AfternoonStorms.cs uses Warmth.cs" />
     <BoatModule Include="landplan" Why="the islands' plan, which the tests read and which fills the faces as the game loads (PlanFacesFilled, R40)" />
     <BoatModule Include="look" Why="far's IslandFar.cs uses PalmGroves.cs" />
     <BoatModule Include="land" Why="landplan's BeachPlants.cs uses FootprintBook.cs" />
@@ -18,7 +25,6 @@
     <BoatModule Include="player" Why="the test file BreakingCrestsTests.cs uses QuickRun.cs" />
     <BoatModule Include="editor" Why="the test file StormSwellTests.cs uses WeatherTables.cs" />
     <BoatModule Include="patches" Why="player's QuickRunSeas.cs uses Patches.cs" />
-    <BoatModule Include="islandmaker" Why="the test file SeaRingsTests.cs uses Growth.cs" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
     <BoatModule Include="materials" Why="boats's BoatLevels.cs uses KitPalette.cs" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
@@ -26,5 +32,6 @@
     <BoatModule Include="ice" Why="player's HurryDangers.cs uses IceDrift.cs" />
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
     <BoatModule Include="people" Why="the players' bodies are people: PlayerFigures.cs uses PeopleRows.cs (#149)" />
+    <BoatModule Include="dark" Why="landplan's GorgeDark.cs uses LaidLight.cs" />
   </ItemGroup>
 </Project>

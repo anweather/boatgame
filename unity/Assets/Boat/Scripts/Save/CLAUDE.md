@@ -3,7 +3,7 @@
 ## As a module (R25)
 
 - **Is:** `Boat.Save` (R17): the save as plain values, its stores, the loose things' and the flax's records. Not what is saved from play (the player's `Play/`).
-- **Faces:** `ISaveFormat`, `ISaveStore`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Faces:** `ISaveFormat`, `ISaveStore`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint), `Boat.Chances`, `Boat.Climate`.
 - **Shaders:** none. **Tests:** `core/Tests.Save/` (`ChanceTests`, `StartNoticeTests`, `SaveWordsTests`, `SaveFieldsTests`: every field of a save of today's version (`Land/Tests/EverySaveField`, filled by reflection) written and read back by the core, and every field the core writes one Unity's `JsonUtility` writes too, B470; `SaveCompareTests`, B472; `SavesFoundAgainTests`: what a player finds again from an older or odd save; `KeepsItselfTests`, a played hour ended by force at every minute and every half-written file; `KeptSavesTests`; `RunMarkTests`) and `core/Tests.Integration.Save/` (`SaveGameTests`, `OldSavesOnTheGrownHomeTests`); its Unity tests in `Tests/`, its own test assembly `Boat.Save.Tests` (R26): `OldSavesTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; never touch the kept saves (`unity/Builds/saves-kept-0304/`) or the player's own. The rest of this file is its detail and its gotchas.
 
@@ -34,7 +34,7 @@ puts the world back from it.
   read (`Broken`), never past a newer one; `Saved` is whether there is one to load.
 - **The game keeps itself (#1730, `-keeps-itself`, on in a player's build):** `KeepingTime` says when (every five
   minutes of play at a quiet moment, `QuietMoment`; at the latest after eight; at once, within a minute, after
-  `World/KeepSoon.Ask`, which whoever pays a job or a piece of the ship, sleeps a night, lands on a new shore or
+  `Faces/KeepSoon.Ask`, which whoever pays a job or a piece of the ship, sleeps a night, lands on a new shore or
   turns a chapter calls; never twice in a minute). `KeptSaves` keeps three (`kept.json`, `kept.2.json`, `kept.3.json`)
   beside the player's `save.json`, never over it, and is what the start and Load read: **the newest of all by its
   `when`**, one that will not read passed over (`Broken` said), one from a newer game never read past, and set aside
@@ -101,7 +101,7 @@ puts the world back from it.
 - **The bites that came to nothing (#1341, version 31):** `chance.bitesHarmless`, the fishing line's count since the last
   bite that took, which the bite's bag (`-chance-bag`, off) raises its odds by; shared with the crew in the chance
   message; an older save's is 0. `ChanceBagTests.TheBitesCountTravelsToTheCrewAndComesBackFromASave`.
-- **The chafed sheets (B512, version 32):** `chafedLines`, a `ChafeSaved` (in `../World/`, as `FreakWaves.Met`) for each
+- **The chafed sheets (B512, version 32):** `chafedLines`, a `ChafeSaved` (here) for each
   worn sheet: the boat's name, the mast, its wear (1 frayed), whether it has parted and its knots (`ChafeKept`); an older
   save's are all whole. `SaveGameTests.TheChafedSheetsAreKeptAndAnOlderSavesAreAllWhole`.
 - **The freak wave seen coming (B490, version 33):** `chance.waiting.settles`, when a moment settles at a time of its
@@ -110,31 +110,31 @@ puts the world back from it.
 - **The ice aboard (W24, version 34):** `iceAboard`, an `IceSaved` for each bay of a boat with ice, straw, sawdust or a cover in it, by her
   name, and `iceTaken`, the drifting pieces blocks were cut from (`IceTakenSaved`); an older save has none (`IceAboardKept`). The menu does not
   fill them yet. `SaveGameTests.TheIceAboardIsKeptAndAnOlderSaveHasNone`.
-- **The wings of the city above the clouds (version 46):** `wings`, `WingKeeping.Saved` through `World/WingHeld`; empty while both hang on their rack. A wing carried or in the air is saved on the rack and whoever flew it where they leapt.
+- **The wings of the city above the clouds (version 46):** `wings`, `WingKeeping.Saved` through `Wing/WingHeld`; empty while both hang on their rack. A wing carried or in the air is saved on the rack and whoever flew it where they leapt.
 - **The shores told of (version 44):** `shores`, `KnownShores.Text` (`-somebody-knows`: what was told, what lies half way, what was met). An older save has none.
 - **Two kinds of version 46:** on 24 December 2026 one line's 46 kept a wet parcel (`LooseSaved.wet`), the other's the first day still waiting (`firstDayWaits`). 47 keeps both; either 46 is read, what it lacks a dry parcel or a day that does not wait (`TwoKindsOf46Tests`).
-- **The asks, the coins and what is earned (#1560, version 38):** `asks`, `AsksSaved`'s text with a version of its own (4: the ship's pieces paid for, `yard.paidAt`, beside the rest), through `World/AsksKept` as the spoken lines go; a game without `-trade` hands it on untouched; an older save's is empty, a new start. With it `LooseSaved.gotAt`, when a thing was got, by which a fish spoils.
+- **The asks, the coins and what is earned (#1560, version 38):** `asks`, `AsksSaved`'s text with a version of its own (4: the ship's pieces paid for, `yard.paidAt`, beside the rest), through `Faces/AsksKept` as the spoken lines go; a game without `-trade` hands it on untouched; an older save's is empty, a new start. With it `LooseSaved.gotAt`, when a thing was got, by which a fish spoils.
 - **The crew's ship's story (#1655, version 36):** `shipStory`, `ShipStory.Text` (her name, keepsakes and last night), written
   whether or not she is laid; an older save's is a new ship. `ShipStory` reads its own text, so a new field there needs no new version here.
 - **What the crew has and has paid for (#1560, #1655, version 38):** `asks`, `AsksSaved`'s text with a version of its own (the board, the coins, what is earned of the raft, the
-  yard's `paidAt`), through `World/AsksKept` as the spoken lines go; with neither `-trade` nor `-ship-made` it is handed on untouched. With it `LooseSaved.gotAt`, when a thing
+  yard's `paidAt`), through `Faces/AsksKept` as the spoken lines go; with neither `-trade` nor `-ship-made` it is handed on untouched. With it `LooseSaved.gotAt`, when a thing
   was got, by which a fish spoils.
 - **The hands learnt (version 37):** `handsLearnt`, `HandsLearnt.Bits` (1 the left, 2 the right); `HandsKnown` gives an older save both once a third log is laid, and none before.
 - **The freak wave coming (#1582, version 35):** `freakWaves[].sign`, the sign a boat's waiting wave was foretold by (without
   it the book settled the moment "Passed" at the first step after a load), and `rogues`, the rogue waves running in the
   water (`Meteors.Running`'s text, as a friend who joins hears it; through `FreakWaves.Running` and `RaiseAgain`, since
   the menu may not name the meteors); an older save's are none, its waiting wave passes. `FreakWaveSavedTests`.
-- **The village's people carried (`-everybody-aboard`, version 42):** `carried`, `PeopleCarried.Text`, through `World/AboardKept`; empty without the switch, and then
+- **The village's people carried (`-everybody-aboard`, version 42):** `carried`, `PeopleCarried.Text`, through `Faces/AboardKept`; empty without the switch, and then
   no line of it, as the song's.
-- **The new home (`-new-home`, version 41):** `newHome`, `RisingDeeds.Text` (who came ashore when, the timber brought), through `World/NewHomeKept`; left out while empty, as the song is.
-- **The old song (`-song-in-pieces`, version 40):** `song`, `SongStory.Text`, through `World/SongKept`. Empty without the switch, and then no line of
+- **The new home (`-new-home`, version 41):** `newHome`, `RisingDeeds.Text` (who came ashore when, the timber brought), through `Faces/NewHomeKept`; left out while empty, as the song is.
+- **The old song (`-song-in-pieces`, version 40):** `song`, `SongStory.Text`, through `Faces/SongKept`. Empty without the switch, and then no line of
   the save's text at all (`SaveGame.WithNoSong`), so a crew with none of it has the save it had before.
-- **What was brought to the three far towns (no version of its own):** `farTowns`, `CityBookText`, through `World/FarTownsKept`; no line at all while nothing was.
-- **What the great storm left of home (`-storm-over-home`, no version of its own):** `ruin`, `HomeVillageRuin.Text`, through `World/RuinKept`; no line at all
+- **What was brought to the three far towns (no version of its own):** `farTowns`, `CityBookText`, through `Faces/FarTownsKept`; no line at all while nothing was.
+- **What the great storm left of home (`-storm-over-home`, no version of its own):** `ruin`, `HomeVillageRuin.Text`, through `Faces/RuinKept`; no line at all
   while no storm has come (`SaveGame.WithNoRuin`).
 - **What the villagers have said (#1567, version 39):** `spoken`, the text of the village's `SpokenBook` (its own version, 1; `../Talk/`): which lines
   were said and when, on how many days each person was talked to, what the crew has done as they know it. Written and read through
-  `World/WordsKept`, since the menu may not name the talk; an older save's is empty (`SpokenKept`). `OwnWordsTests.TheBookIsKeptByTheSaveAsText`.
+  `Faces/WordsKept`, since the menu may not name the talk; an older save's is empty (`SpokenKept`). `OwnWordsTests.TheBookIsKeptByTheSaveAsText`.
 - `LooseSaved` (`Save/LooseSaved.cs`) and `FlaxPull` (`Save/FlaxPull.cs`) are in the core too.
 - **An assembly of its own, `Boat.Save` (R17):** on `Boat.World` only. `LooseSaved`, `FlaxPull` (from `Land/`) and
   `OldSaves` (from `Play/`) moved in. `FlaxPull` carries no Netcode marker: the network keeps its list as

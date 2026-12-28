@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>integration.starts</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <Compile Include="../Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
+    <Compile Include="AsAPlayerStarts.cs;StartedWorld.cs;VillageFaults.cs;LaidFaults.cs;PlacesFaults.cs" />
+    <BoatModule Include="world;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sky;sea;look;boatplan;land;boats;city;talk;goals" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="save" />
+    <BoatModule Include="frame" />
+    <BoatModule Include="chances" />
+    <BoatModule Include="leaves" />
+    <BoatModule Include="light" />
+    <BoatModule Include="fire" />
+    <BoatModule Include="climate" />
+    <BoatModule Include="materials" />
+    <BoatModule Include="paths" />
+    <BoatModule Include="kit" />
+    <BoatModule Include="planfaces" />
+    <BoatModule Include="chart" />
+    <BoatModule Include="asks" />
+    <BoatModule Include="people;trade;life;legend" />
+    <BoatModule Include="wing" />
+    <BoatModule Include="dark" />
+    <BoatModule Include="games" />
+  </ItemGroup>
+</Project>

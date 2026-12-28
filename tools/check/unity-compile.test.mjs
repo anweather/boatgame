@@ -11,7 +11,7 @@ import { installedEditors, partOf, wantedOfEditor } from './unity-compile/editor
 import { metaFaults } from './unity-compile/metas.mjs';
 import { olderCompiler, olderUnderWine } from './unity-compile/older.mjs';
 import { askedDefines, errorsIn, gathered } from './unity-compile/scripts.mjs';
-import { choicesOf, errorOf, machines, machinesAsked, namedKeywords, narrowed, olderModel, pipelineKeywords, pragmasOf, programsOf, rowsOf, setsOf, slowestOf, variantsOf } from './unity-compile/shaders.mjs';
+import { choicesOf, errorOf, machines, machinesAsked, namedKeywords, narrowed, olderModel, pipelineKeywords, pragmasOf, programsOf, rowsOf, seenByOlder, setsOf, slowestOf, slowestOfEach, variantsOf } from './unity-compile/shaders.mjs';
 
 function folder(files, use) {
   const at = mkdtempSync(path.join(tmpdir(), 'unity-compile-'));
@@ -145,6 +145,10 @@ const shader = `Shader "A"
     }
 }`;
 
+test('what a stencil does as it passes is no new pass, and the pass keeps its name', () => {
+  assert.deepEqual(programsOf(shader.replace('Name "Lit"', 'Name "Lit"\n Stencil { Comp Always\n Pass Replace\n }')).map((p) => p.pass), ['Lit']);
+});
+
 test('a shader is read by its passes, with the lines they stand on', () => {
   const [program, ...rest] = programsOf(shader);
   assert.equal(rest.length, 0);
@@ -234,4 +238,17 @@ test("without being asked for it runs on Windows alone, by the shader model Unit
   folder({ 'System32/d3dcompiler_47.dll': '' }, (at) => assert.equal(olderCompiler('/nowhere', 'win32', { SystemRoot: at }), path.join(at, 'System32', 'd3dcompiler_47.dll')));
   assert.equal(olderModel('ps_6_0', 35), 'ps_4_0');
   assert.equal(olderModel('cs_6_0', 50), 'cs_5_0');
+});
+
+test('the older compiler is not asked for the words a shader hands to the newer one', () => {
+  const said = (line) => pragmasOf(line, 1, 'a.shader', () => null);
+  assert.equal(seenByOlder(said('#pragma use_dxc metal'), ['SHADER_API_METAL']), false);
+  assert.equal(seenByOlder(said('#pragma use_dxc metal'), ['SHADER_API_D3D11']), true);
+  assert.equal(seenByOlder(said('#pragma use_dxc'), ['SHADER_API_D3D11']), false);
+  assert.equal(seenByOlder(said('#pragma target 3.5'), ['SHADER_API_METAL']), true);
+});
+
+test('of each group of forms over the limit, the slowest is the one timed again alone', () => {
+  const times = [['a', 70], ['a', 90], ['a', 20], ['b', 59], ['c', 61]].map(([group, seconds]) => ({ group, seconds }));
+  assert.deepEqual(slowestOfEach(times, 60).map((t) => [t.group, t.seconds]), [['a', 90], ['c', 61]]);
 });

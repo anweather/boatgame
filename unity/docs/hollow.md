@@ -56,11 +56,11 @@ The game begins in the dark, at the end of the way in. **Walk ahead, a few steps
 |---|---|
 | What stands where: the only source of its shapes, the web page's too | `core/Islands/Hollow/HollowTown`, `HollowHouse`, `HollowThings`; the rock `LandPlan/Hollow/` |
 | Gathered into cells, rock into cubes, people, lamps | `HollowMade`, `HollowRockMade`, `HollowFolk` |
-| Its light, laid once | `HollowLit` over `World/LaidLight`; far from any lamp evened by `World/LaidSoft` |
+| Its light, laid once | `HollowLit` over `Dark/LaidLight`; far from any lamp evened by `Dark/LaidSoft` |
 | The file: read on workers | `City/Game/Hollow/HollowKept`, over `City/Scene/TownFile`, `LaidKept` |
 | Laid a few ms a frame | `HollowLaid`, over `TownDrawn`, which hands the light as a mesh's second stream |
 | The switch, the hour, where one begins | `HollowInWorld`, `HollowLaying` |
-| The lake | `HollowLaid.Lake`, `Air/Shaders/StillWater.shader`; from where it is seen, `LakeSeen` |
+| The lake | `HollowLaid.Lake`, `Dark/Shaders/StillWater.shader`; from where it is seen, `LakeSeen` |
 | What it wears | `Kit/HollowLook`, `HollowLookPaint`; the flags the material library's (`Materials/Shaders/Paving.hlsl`, by `Land/Shaders/PavedRock.hlsl`), asked for by `Resources/Hollow rock.mat` alone |
 | Who throws a shade | `HollowLaying.SunShades` (houses) and `FolkShade` (people): near the sun's spot; people also in reach of the one torch with a shadow |
 | What its people wear and do | `HollowWardrobe`: the cities' figures and moves, carried in the kept file; `HollowFolk` says who does which act |

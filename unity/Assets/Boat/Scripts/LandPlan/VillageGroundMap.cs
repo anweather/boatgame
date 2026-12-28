@@ -8,6 +8,7 @@ public sealed class VillageGroundMap
     public float texel;
     public int width, height;
     public byte[] rgba;
+    public Vector4 crown;
     public KeptGround bare;
     public TroddenMap trodden;
     public System.Func<System.Func<Vector2, float>, TroddenBits> loose;

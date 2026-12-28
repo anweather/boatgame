@@ -35,7 +35,8 @@ for (const [i, name] of Object.keys(kinds).entries()) {
   const folder = path.join(root, keptFolder, kinds[name]), lists = existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith('.forms.txt')).sort() : [];
   if (!lists.length) { console.log(`${name}: nothing is recorded (${keptFolder}/${kinds[name]}): every form of the ${asked.length} shaders ${path.basename(scene)} can ask for is met first in play. node tools/measure/play/forms.mjs record`); continue; }
   const forms = lists.flatMap((f) => readForms(readFileSync(path.join(folder, f), 'utf8')));
-  const all = asked.map((f) => compared(names.get(f), variantsOf(`unity/${f}`, text(f), { place, world, most: 64, macros: machines[i].macros }).variants.filter((v) => v.entry && v.profile.startsWith('ps')), forms));
+  const wanted = asked.map((f) => [names.get(f), variantsOf(`unity/${f}`, text(f), { place, world, most: 64, macros: machines[i].macros }).variants.filter((v) => v.entry && v.profile.startsWith('ps'))]);
+  const words = new Set([...world.pipeline.keys(), ...wanted.flatMap(([, variants]) => variants.flatMap((v) => v.declared))]), all = wanted.map(([shader, variants]) => compared(shader, variants, forms, words));
   for (const line of all.flatMap((c) => told(c, args.includes('--all')))) console.log(line);
   const gone = all.reduce((n, c) => n + c.stale.length, 0);
   stale += gone;

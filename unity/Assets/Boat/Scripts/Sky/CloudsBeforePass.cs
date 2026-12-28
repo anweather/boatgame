@@ -145,7 +145,7 @@ public class CloudsBeforePass : ScriptableRenderPass
 
     void Traced(RenderGraph graph, TextureHandle traced, TextureHandle tracedMet, TextureHandle depth, Eye eye, Sizes sizes, Vector4 sparse)
     {
-        using (var builder = graph.AddRasterRenderPass<TraceData>("Clouds before land: trace", out var data))
+        using (var builder = graph.AddRasterRenderPass<TraceData>("Clouds before land: trace", out var data, file: nameof(CloudsBeforePass)))
         {
             data.material = material;
             data.depth = depth;
@@ -173,7 +173,7 @@ public class CloudsBeforePass : ScriptableRenderPass
     void Resolved(RenderGraph graph, TextureHandle traced, TextureHandle tracedMet, TextureHandle next, TextureHandle nextMet, TextureHandle depth, Eye eye, Sizes sizes, Vector4 sparse)
     {
         TextureHandle was = graph.ImportTexture(clouds[1 - write]), wasMet = graph.ImportTexture(met[1 - write]);
-        using (var builder = graph.AddRasterRenderPass<ResolveData>("Clouds before land: resolve", out var data))
+        using (var builder = graph.AddRasterRenderPass<ResolveData>("Clouds before land: resolve", out var data, file: nameof(CloudsBeforePass)))
         {
             data.material = material;
             data.traced = traced;
@@ -212,7 +212,7 @@ public class CloudsBeforePass : ScriptableRenderPass
 
     void Laid(RenderGraph graph, UniversalResourceData resources, TextureHandle next, TextureHandle nextMet, TextureHandle depth, Eye eye, Sizes sizes)
     {
-        using (var builder = graph.AddRasterRenderPass<LayData>("Clouds before land: laid", out var data))
+        using (var builder = graph.AddRasterRenderPass<LayData>("Clouds before land: laid", out var data, file: nameof(CloudsBeforePass)))
         {
             data.material = material;
             data.clouds = next;

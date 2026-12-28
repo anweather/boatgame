@@ -40,6 +40,11 @@ public static class CityMade
                 made[k] = (seed + k, null, e.Message, clock.Elapsed.TotalSeconds);
             }
         });
+        if (made.All(m => m.said == null))
+        {
+            foreach (var m in made) Console.WriteLine($"seed {m.seed}: no city can be laid: {m.broke}");
+            return 2;
+        }
         var best = made.Where(m => m.said != null).OrderBy(m => Badness(m.said)).First();
         foreach (var m in made)
             Console.WriteLine(m.said == null ? $"seed {m.seed}: no city can be laid: {m.broke}" : string.Format(Inv, "seed {0}: {1} homes, {2} wrong, the core {3:0} in 100 full, {6:0} in 100 seen from the sea over {7:0} m; laid in {4:0.0} s{5}", m.seed, m.said.city.plots.Houses, m.said.Wrong, m.said.full * 100f, m.took, seeds > 1 && m.seed == best.seed ? "   <- the best" : "", m.said.seen * 100f, m.said.climbs));
@@ -47,7 +52,7 @@ public static class CityMade
         Maps.Write(folder, best.seed, city.ways);
         Maps.Level(folder, "7", city.level, city.streets, city.plots);
         string S(string s) => "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
-        var o = new StringBuilder($"{{\"seed\":{best.seed},\"kind\":{S(recipe.kind)},\"name\":{S(recipe.name)},\"theme\":{S(recipe.theme)},\"hour\":{recipe.evening.hour.ToString(Inv)},\"pans\":{city.plots.pans.Count},\"wrong\":{best.said.Wrong},\"full\":{best.said.full.ToString("0.000", Inv)},\"promises\":[");
+        var o = new StringBuilder($"{{\"seed\":{best.seed},\"kind\":{S(recipe.kind)},\"name\":{S(recipe.name)},\"theme\":{S(recipe.theme)},\"hour\":{recipe.evening.hour.ToString(Inv)},\"pans\":{city.plots.pans.Count},\"rock\":{(recipe.ground.rock ? 1 : 0)},\"wrong\":{best.said.Wrong},\"full\":{best.said.full.ToString("0.000", Inv)},\"promises\":[");
         o.Append(string.Join(",", best.said.all.Select(p => $"{{\"name\":{S(p.name)},\"found\":{S(p.found ?? "")},\"wrong\":[{string.Join(",", p.wrong.Select(S))}]}}")));
         File.WriteAllText(Path.Combine(folder, "table.json"), o.Append("]}").ToString());
         return 0;

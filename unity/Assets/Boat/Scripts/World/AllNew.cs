@@ -78,6 +78,7 @@ public static class AllNew
         new("many-stars", "the night's stars as unlike as real ones, and the evening star"),
         new("no-arrow-at-sea", "no arrow on the chart out of sight of the land it knows"),
         new("keeps-itself", "the game kept every few minutes by itself, and a start after a crash that says so"),
+        new("warm-ahead", "the shaders' forms made ready before they are first drawn, where the build has this machine's recording"),
         new("song-in-pieces", "the old song, kept by people in five cities, and the fire that falls silent"),
     };
 

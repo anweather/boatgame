@@ -3,7 +3,7 @@
 ## As a module (R25)
 
 - **Is:** `Boat.Life` (R20): birds, fish, the reef, fishing. Not their shapes (`../Look/`).
-- **Faces:** `FishingGrounds`; the swimmer found by the crew's face (`Crews.Here`). **May reference:** `Boat.World`, `LandPlan`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Patches`, `BoatPlan` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Faces:** `FishingGrounds`; the swimmer found by the crew's face (`Crews.Here`). **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.Chances`, `Boat.Leaves`, `Boat.Climate`, `LandPlan`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Patches`, `BoatPlan` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
 - **Shaders:** `Shaders/Reef.shader` (the birds' and fish's are the look's). **Tests:** `core/Tests.Life/` (`BirdTests`, `CryTests` and `FishTests` among them, the Editor's too until #1548); none in Unity. **Scene part:** `Editor/LifePart.cs`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the golden views. The rest of this file is its detail and its gotchas.
 
@@ -48,7 +48,7 @@ from its needs and is fixed by the seed, the hour and the clock.
   hunts lies more than 100 m from there (the grown home, 427 m), over that roost, half as wide, and by the highest
   ground under its circle, not the island's peak (`Colony.PatrolBy`). `core/Tests.Life/HawkOverTheRoostTests.cs` flies its
   body as `Birds` does: on 20 seeds it comes within 10 m of the grown home's roost at every stoop (407 m off before).
-- **A colony frightened:** `World/Frights` (a place and a moment on the world's clock, told by a great wave's cast) sends the birds up as a hunter does, the same `alarm`; `FrightsTests`.
+- **A colony frightened:** `Faces/Frights` (a place and a moment on the world's clock, told by a great wave's cast) sends the birds up as a hunter does, the same `alarm`; `FrightsTests`.
 - **A colony hushed (K43):** `Colony.Now(..., hush)` with a `ColonyHush` (three moments on the world's clock: silent, flat,
   rises) has every bird that was within reach of its place come down (`BirdDoing.Silent`), lie there (`Flat`) and rise again;
   one far out over the fish goes on. It beats the hunter's alarm, a storm's shelter beats it. Nothing in play hands one in
@@ -61,7 +61,7 @@ from its needs and is fixed by the seed, the hour and the clock.
   only the bodies go over. `core/Tests.Life/RoostAtNightTests.cs` flies seeds 1 to 5 from 17:30 to 6:00; the picture:
   `docs/research/terns-on-their-perches/`.
 - Their cries: `../Sound/CLAUDE.md`.
-- **As large as they are (#1745, `-true-size`, off):** `TrueSize` (`../World/`) has the numbers. No bird grows with distance (`Birds.Scale`, `SeaBirds.Larger`);
+- **As large as they are (#1745, `-true-size`, off):** `TrueSize` (`../Frame/`) has the numbers. No bird grows with distance (`Birds.Scale`, `SeaBirds.Larger`);
   one under 4 dots across is a soft dot as dark as the share of it the bird covers (`BirdDots`, by `Boat/Far Specks`), one under 2% is not drawn. A sign that true size takes
   away comes back by number: the lines going home are longer, and closer together for small birds (`SeaBirds.Home`), 96 gulls work a shoal in place of 38, a colony has five times the
   birds (`Colony.loose`, no murmur). `BirdStartle`: a boat within 130 m, somebody on foot within 26 or a swimmer's call within 160 sends a roost up for a minute.
@@ -208,7 +208,7 @@ hook; `Bait` baits it again. In play (`Play/TrailedLines`): a coil at the stern 
 aboard; an empty hand looking at it and closing throws the baited line out (its float `Trails` 14 m astern on the
 sea) or hauls it in: a fish laid on the deck (`LooseKind.Fish`, a made thing every player gets, the kit's shell look
 until a fish has a swatch of its own) or a bare hook. The keeper steps each line against the game's one chance book
-(`World/ChancesInPlay`, shared with the others and saved, `SaveGame.chance`), so every player sees the same float bob;
+(`Chances/ChancesInPlay`, shared with the others and saved, `SaveGame.chance`), so every player sees the same float bob;
 another player's haul goes to the keeper (`Shared.Send.HaulLine`). The keeper tells each line's state (out, baited) when
 it changes and again every 5 s (`ToldAgainEvery`, B442), so a friend who joins with a line out sees it within seconds;
 `make/net.mjs <folder> 110 local linelate` (`Net/Runs/NetLineTest`) has the host throw it out alone, the joiner come 40 s

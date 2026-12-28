@@ -1,7 +1,7 @@
 {
     "name": "Boat.People",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.Faces", "Boat.Frame", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

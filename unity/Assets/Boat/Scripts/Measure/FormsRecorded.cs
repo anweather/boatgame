@@ -3,10 +3,19 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 
-// The recording of the shaders' forms the game draws with (-record-forms <folder>, tools/measure/play/forms.mjs): in a development build, from before the scene to the end, a file a chapter (FormChapters) of the forms and their pipeline states as Unity traces them, and beside each a list in plain names. With the bench it goes through the chapters' views; without it whatever is played is one chapter. What Unity says it gave the driver and did not trace (on Metal the passes of depth alone, UUM-145635) is named in the list as heard; where there are no states to trace (Direct3D 11) it is put in the file by its name. A file is read back before it is listed, for listing a collection that has just traced has crashed Unity (IN-87175).
+// The recording of the shaders' forms the game draws with (-record-forms <folder>, tools/measure/play/forms.mjs): in a development build, from before the scene to the end, a file a chapter (FormChapters) of the forms and their pipeline states as Unity traces them, and beside each a list in plain names. With the bench it goes through the chapters' views, those named after the folder or all; without it whatever is played is one chapter, the one named. The weather's chapter is made larger by the weather's words over the chapters before it (FormsCrossed). What Unity says it gave the driver and did not trace (on Metal the passes of depth alone, UUM-145635) is named in the list as heard; where there are no states to trace (Direct3D 11) it is put in the file by its name. A file is read back before it is listed, for listing a collection that has just traced has crashed Unity (IN-87175).
 public sealed class FormsRecorded : MonoBehaviour
 {
     public const string Flag = "-record-forms";
+
+    static string Chapters
+    {
+        get
+        {
+            int at = System.Array.IndexOf(CommandLine.Given, Flag) + 2;
+            return at < CommandLine.Given.Length && !CommandLine.Given[at].StartsWith("-") ? CommandLine.Given[at] : null;
+        }
+    }
 
     readonly List<HeardForm> heard = new();
     GraphicsStateCollection tracing;
@@ -25,7 +34,7 @@ public sealed class FormsRecorded : MonoBehaviour
         }
         var go = new GameObject("The forms recorded");
         DontDestroyOnLoad(go);
-        go.AddComponent<FormsRecorded>().From(asked, CommandLine.Has("-bench") ? 0 : -1);
+        go.AddComponent<FormsRecorded>().From(asked, CommandLine.Has("-bench") ? FormChapters.Of(FormChapters.Views(Chapters)[0]) : FormChapters.Named(Chapters));
     }
 
     void From(string asked, int first)
@@ -88,8 +97,25 @@ public sealed class FormsRecorded : MonoBehaviour
             }
             if (put > 0) saved = kept.SaveToFile(file);
         }
+        if (saved && chapter >= 0 && FormChapters.All[chapter].name == FormChapters.Weather) saved = Crosses(kept, file, ref held);
         List(held, missing);
         Debug.Log($"FORMS {FormChapters.FileOf(chapter)}: {(saved ? "kept" : "NOT KEPT, the file would not save or read back")}, {held.Count} forms ({put} by their names), {kept.totalGraphicsStateCount} states, {missing.Count} heard and not kept");
+    }
+
+    bool Crosses(GraphicsStateCollection kept, string file, ref List<ShaderForm> held)
+    {
+        var home = new List<GraphicsStateCollection> { kept };
+        for (int i = 0; i < chapter; i++)
+        {
+            string before = Path.Combine(folder, FormChapters.FileOf(i) + ".graphicsstate");
+            var c = new GraphicsStateCollection();
+            if (File.Exists(before) && c.LoadFromFile(before)) home.Add(c);
+        }
+        int made = FormsCrossed.Into(kept, home);
+        bool saved = kept.SaveToFile(file);
+        held = FormsHeard.Held(kept);
+        Debug.Log($"FORMS {FormChapters.FileOf(chapter)}: {made} more by the weather's words over {home.Count - 1} chapters before it");
+        return saved;
     }
 
     void List(List<ShaderForm> held, List<HeardForm> missing)
@@ -120,8 +146,15 @@ public sealed class FormsRecorded : MonoBehaviour
     public static List<BenchView> Views()
     {
         var views = new List<BenchView>();
-        foreach (string name in FormChapters.Views())
+        foreach (string name in FormChapters.Views(Chapters))
         {
+            if (FormChapters.InWeather(name, out string place, out string weather, out float then))
+            {
+                var v = System.Array.Find(BenchViews.All, b => b.name == place);
+                (v.name, v.weather, v.hour, v.ownSky) = (name, WeathersNamed.All[weather], then, false);
+                views.Add(v);
+                continue;
+            }
             int at = System.Array.FindIndex(BenchViews.All, v => v.name == name);
             if (at >= 0) views.Add(BenchViews.All[at]);
             else if (CityAt(name, out float off, out float hour)) views.Add(BenchViews.CityView(name, off, hour));

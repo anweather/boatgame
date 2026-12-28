@@ -12,7 +12,7 @@ everybody in a crew the same). What is where, when, and in what pose are the pla
   asks for the sounds (`DinosaurVoices`); moves the view with the shake; runs or follows the pack's hunt (`PackHunt`, `PackWatch`).
 - **Is not:** what a knock does to a sailor, or who holds a torch: the player's `Play/PackAtHand.cs`, through
   `Dinosaurs.Knocked`, `Tells`, `HoldsATorch`, `TorchHere`. The message is `ISharedWorld.Pack`.
-- **May reference:** `Boat.World`, `LandPlan`, `Sky`, `Air` (its shader's includes), `IslandMaker`, `MadeIslands`, `Legend`, `Land`.
+- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `LandPlan`, `Sky`, `Air` (its shader's includes), `IslandMaker`, `MadeIslands`, `Legend`, `Land`.
 - **Shaders:** `Shaders/Beast.shader` with `BeastHide.hlsl`. **Scene part:** `Editor/DinosaurPart.cs` (the material `Beast`).
 - **Tests:** none in Unity; the plain half's in `core/Tests.Legend/`.
 - **Prove a change:** `dotnet test core/Tests.Legend`, `node tools/check/unity-compile.mjs --shaders Beast` (where the branch has

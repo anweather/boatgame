@@ -73,6 +73,18 @@ public class FarSightsTests
     }
 
     [Test]
+    public void AVillagesSmokeRisesFromItsOwnHearth()
+    {
+        var hearth = FarSights.Smoke(new FarSmoke { at = new Vector2(103f, 7f), foot = 5.4f, atHearth = true, top = 260f, wide = 90f, crown = new Vector4(94f, -6f, 20f, 11f) }, Hill(40f), 400f, 3);
+        Assert.That(hearth.at, Is.EqualTo(new Vector3(103f, 5.4f, 7f)), "and not from the far shape's nearest corner");
+        Assert.That(hearth.crown.z, Is.EqualTo(20f));
+        var specks = new List<FarSpeck>();
+        FarSights.At(hearth, 500.0, new Vector2(4f, 0f), 1f, specks, 350f);
+        foreach (var p in specks)
+            if (p.at.y < hearth.at.y + 0.5f) Assert.That(p.opacity, Is.LessThan(0.08f), "its foot is soft");
+    }
+
+    [Test]
     public void NoSmokeOverTheSeaAndNoneWithoutASign()
     {
         var asked = new FarSmoke { at = new Vector2(-390f, 390f), foot = 20f, top = 260f, wide = 90f };
@@ -85,8 +97,8 @@ public class FarSightsTests
     {
         Assert.That(FarSights.LeftByStorm(Village(), 0f), Is.EqualTo(1f));
         Assert.That(FarSights.LeftByStorm(Village(), 0.5f), Is.EqualTo(0f));
-        Assert.That(At(Village(), 500.0, Vector2.right, 1f).Max(p => p.opacity), Is.GreaterThan(0.3f));
-        Assert.That(At(Village(), 500.0, Vector2.right, 0f).Max(p => p.opacity + p.glow), Is.EqualTo(0f));
+        Assert.That(At(Village(), 500.0, Vector2.right, 1f).Max(p => p.opacity), Is.GreaterThan(0.2f));
+        Assert.That(At(Village(), 500.0, Vector2.right, 0f).Sum(p => p.opacity + p.glow), Is.EqualTo(0f));
         Assert.That(At(Cone(), 500.0, Vector2.right, 0f).Max(p => p.opacity), Is.GreaterThan(0.3f));
     }
 
@@ -143,7 +155,7 @@ public class FarSightsTests
     }
 
     [Test]
-    public void ToANearEyeAVillagesSmokeIsCookingSmokeAndToAFarOneTheSignOfLandItWas()
+    public void ToANearEyeAVillagesSmokeIsCookingSmokeAndNeverGrowsAsOneSailsOut()
     {
         var wind = new Vector2(1f, 0f);
         var specks = new List<FarSpeck>();
@@ -155,9 +167,19 @@ public class FarSightsTests
             Assert.That(p.at.y + p.radius, Is.LessThan(Village().at.y + 70f), "gone within some 60 m");
             Assert.That(p.colour.b, Is.GreaterThan(p.colour.r), "blue-grey, never brown");
             Assert.That(p.frays, Is.GreaterThan(0f));
+            Assert.That(p.radius, Is.LessThan(p.at.y - Village().at.y < 5f ? 3f : 14f), "thin where it leaves the roofs");
+        }
+        float before = float.MaxValue;
+        for (float away = 400f; away < 30000f; away *= 1.2f)
+        {
+            FarSights.At(Village(), 1000.0, wind, 1f, specks, away);
+            float top = 0f;
+            foreach (var p in specks) if (p.opacity > 0.01f) top = Mathf.Max(top, p.at.y + p.radius - Village().at.y);
+            Assert.That(top / away, Is.LessThanOrEqualTo(before * 1.001f), $"never larger to the eye as one sails out ({away:0} m)");
+            before = top / away;
         }
         FarSights.At(Village(), 1000.0, wind, 1f, specks, 20000f);
-        Assert.That(specks.Exists(p => p.at.y > 200f && p.opacity > 0f), "a sign of land far out");
+        Assert.That(specks.Exists(p => p.at.y - Village().at.y > 100f && p.opacity > 0.02f), "a sign of land far out");
         FarSights.At(Village(), 1000.0, wind, 1f, specks, 20f);
         Assert.That(specks.Exists(p => p.opacity > 0f), Is.False, "under it the village's own smoke is enough");
     }

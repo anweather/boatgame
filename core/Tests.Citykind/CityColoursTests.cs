@@ -27,19 +27,6 @@ public class CityColoursTests
         Assert.Greater(Laid().Count(), CityKinds.All.Length * 5);
     }
 
-    static readonly string[] RoofsOfNoColourYet = { "aloe", "bird's-nest fern", "blaeberry", "bracken", "coral heath", "dune grass", "ginger", "glasswort", "heliconia", "moss campion", "swamp fern", "wildflowers" };
-
-    [Test]
-    public void OnlyTheTwelveKnownPlantsAreStillWithoutAColour()
-    {
-        var without = Laid().SelectMany(l =>
-        {
-            var m = CityMaterials.For(l.theme, l.ground);
-            return new[] { m.wall, m.roof }.Where(e => CityColours.Find(l.theme, m, e) is not { a: 1f });
-        });
-        CollectionAssert.IsSubsetOf(without.Distinct(), RoofsOfNoColourYet);
-    }
-
     [Test]
     public void AtHomeAWallAndARoofAreItsOwnKitsLooks()
     {

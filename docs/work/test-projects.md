@@ -32,7 +32,7 @@ threads (below).
 - **A type found by reflection is a use** (found merging the integration line (now `develop`)): a file that looks up the
   implementations of an interface (`typeof(I).IsAssignableFrom`) uses every game file that implements it
   (`tools/lib/picked.mjs`, `foundByReflection`), and so does a file that registers itself on load (`registersItself`).
-  Since R35 the home lane's city is handed in, not registered: `INearestCity` is the world's face (`World/LaneFaces.cs`),
+  Since R35 the home lane's city is handed in, not registered: `INearestCity` is the world's face (`Faces/LaneFaces.cs`),
   `MadeIslands/HomeLaneFilled.cs` hands the island maker's `NearestCity` to `HomeLane` as the game loads, and a project
   without the island maker builds with no lane. The sky's tests weigh the game's own weather, so `HomeLaneTests.cs`
   hands it in for the whole project (`HomeLaneHanded`, a set-up fixture): without it `StormTests` counts 303 storms where

@@ -225,10 +225,11 @@ export function twinRows(text) {
     const hour = /hour=([\d.]+)/.exec(line);
     const world = /world=([\d.]+)/.exec(line);
     const own = /^t=([\d.]+)/.exec(line);
+    const took = / took=([\d.]+)/.exec(line);
     const boats = {}, players = {};
     for (const b of line.matchAll(/\| ([^|]+?) at \(([-\d.]+),([-\d.]+),([-\d.]+)\) water=[-\d.]+ heading=(\d+) rudder=(-?\d+)(?: roll=(-?[\d.]+))?/g)) boats[b[1]] = { at: [Number(b[2]), Number(b[3]), Number(b[4])], heading: Number(b[5]), rudder: Number(b[6]), roll: b[7] === undefined ? 0 : Number(b[7]) };
     for (const p of line.matchAll(/\| player (\d+)(?: \(me\))? at \(([-\d.]+),([-\d.]+),([-\d.]+)\)/g)) players[p[1]] = [Number(p[2]), Number(p[3]), Number(p[4])];
-    out.push({ clock: parseFloat(m[1]), world: world ? parseFloat(world[1]) : NaN, own: own ? parseFloat(own[1]) : NaN, hour: hour ? parseFloat(hour[1]) : NaN, boats, players });
+    out.push({ clock: parseFloat(m[1]), world: world ? parseFloat(world[1]) : NaN, own: own ? parseFloat(own[1]) : NaN, took: took ? parseFloat(took[1]) : NaN, hour: hour ? parseFloat(hour[1]) : NaN, boats, players });
   }
   return out;
 }
@@ -251,7 +252,7 @@ export function agree(hostText, clientText, limits = Agree) {
   const host = twinRows(hostText), client = twinRows(clientText);
   const rafts = [raftRows(hostText), raftRows(clientText)];
   const worst = { boat: { v: 0 }, heading: { v: 0 }, rudder: { v: 0 }, player: { v: 0 }, hour: { v: 0 } };
-  const note = (k, v, what, clock) => { if (v > worst[k].v) worst[k] = { v, what, clock }; };
+  const note = (k, v, what, clock, took) => { if (v > worst[k].v) worst[k] = { v, what, clock, took }; };
   let n = 0;
   const shared = { boats: 0, players: 0, steady: 0 };
   const leapt = (rows, k, pick) => [k - 1, k + 1].some((j) => {
@@ -289,7 +290,7 @@ export function agree(hostText, clientText, limits = Agree) {
       const beside = boatBeside(host, name, c.clock, mine, limits);
       if (!Number.isFinite(beside.apart)) continue;
       shared.boats++;
-      note('boat', beside.apart, name, c.clock);
+      note('boat', beside.apart, name, c.clock, c.took);
       note('heading', beside.heading, name, c.clock);
       note('rudder', Math.max(0, Math.min(was.rudder, then.rudder) - mine.rudder, mine.rudder - Math.max(was.rudder, then.rudder)), name, c.clock);
     }
@@ -311,13 +312,47 @@ export function agree(hostText, clientText, limits = Agree) {
   const over = [
     ['boat', limits.metres, 'm'], ['heading', limits.degrees, 'degrees'], ['rudder', limits.rudder, 'degrees'], ['player', limits.metres, 'm'], ['hour', limits.hours, 'h'],
   ].filter(([k, lim]) => worst[k].v > lim);
-  const say = (k, unit, d) => `${f(worst[k].v, d)} ${unit}${worst[k].what ? ` (${worst[k].what} at ${f(worst[k].clock, 1)} s)` : ''}`;
+  const say = (k, unit, d) => `${f(worst[k].v, d)} ${unit}${worst[k].what ? ` (${worst[k].what} at ${f(worst[k].clock, 1)} s${Number.isFinite(worst[k].took) ? `, in a frame of the joiner's that took ${f(worst[k].took, 2)} s` : ''})` : ''}`;
   const none = [shared.boats ? null : 'no boat', shared.players ? null : 'no player'].filter(Boolean);
   const ok = n > 0 && over.length === 0 && none.length === 0;
   return {
     ok, n, worst, shared,
     lines: [`the two copies at ${n} moments, ${shared.boats} boat and ${shared.players} player comparisons (the boats, and ${shared.steady} of the players moving steadily, held within ${limits.lag ?? Agree.lag} s of the host's way): boats at most ${say('boat', 'm', 2)}, headings ${say('heading', 'degrees', 1)}, rudders ${say('rudder', 'degrees', 0)}, players ${say('player', 'm', 2)}, the hour ${say('hour', 'h', 3)}; ${ok ? 'agree' : n === 0 ? 'NOT compared: no moment in both' : none.length ? `NOT compared: ${none.join(' and ')} in both copies` : `NOT agreeing: ${over.map(([k, lim, unit]) => `${k} over ${lim} ${unit}`).join(', ')}`} (limits ${limits.metres} m, ${limits.degrees} and ${limits.rudder} degrees, ${limits.hours} h)${held ? `; ${held} report(s) of the joiner's with its shared clock held, or in the 2 s after it ran on, left out` : ''}${stalled ? `; ${stalled} report(s) of the joiner's within ${StallSettles} s after its own game stopped over ${StallSeconds} s, left out` : ''}; ${untimed} from before the joiner's clock was set to the host's left out${worldLeaps ? `; ${worldLeaps} report(s) across a leap of the world's clock left out` : ''}`],
   };
+}
+
+export function raftTicks(text) {
+  const out = [];
+  for (const line of linesOf(text)) {
+    const m = /^RAFT real=([\d.]+) .*?took=([\d.]+) .*?clock=([\d.]+) .*? at \(([-\d.]+),([-\d.]+),([-\d.]+)\) .*?was=\(([-\d.]+),([-\d.]+),([-\d.]+)\)/.exec(line);
+    if (!m) continue;
+    const n = m.slice(1).map(Number);
+    out.push({ real: n[0], took: n[1], clock: n[2], at: n.slice(3, 6), was: n.slice(6, 9) });
+  }
+  return out;
+}
+
+export function raftDrawn(hostText, clientText, limit = Agree.metres) {
+  const client = raftTicks(clientText);
+  const host = raftTicks(hostText).filter((r, i, a) => i === 0 || r.clock > a[i - 1].clock).map((r) => ({ clock: r.clock, boats: { raft: { at: r.at, heading: 0, roll: 0 } } }));
+  const most = { at: { apart: 0 }, was: { apart: 0 } };
+  let from = 0, n = 0, over = 0;
+  for (const [k, c] of client.entries()) {
+    if (c.clock <= 0 || !host.length || c.clock - Agree.lag < host[0].clock || c.clock + Agree.lag > host.at(-1).clock) continue;
+    if (k > 0 && c.clock < client[k - 1].clock) from = 0;
+    while (from + 1 < host.length && host[from + 1].clock < c.clock - 1) from++;
+    let to = from;
+    while (to < host.length && host[to].clock < c.clock + 1) to++;
+    const near = host.slice(from, to + 1);
+    const apart = Object.fromEntries(['at', 'was'].map((w) => [w, boatBeside(near, 'raft', c.clock, { at: c[w], heading: 0 }).apart]));
+    if (!Number.isFinite(apart.at)) continue;
+    n++;
+    for (const w of ['at', 'was']) if (apart[w] > most[w].apart) most[w] = { apart: apart[w], clock: c.clock, took: c.took };
+    if (apart.at > limit && k > 0) over += Math.min(c.took, 0.1);
+  }
+  if (!n) return "the raft frame by frame: no moment in both copies' raft logs";
+  const say = (w) => `${f(most[w].apart, 2)} m apart${most[w].apart > 0 ? ` (at ${f(most[w].clock, 1)} s, in a frame that took ${f(most[w].took, 2)} s)` : ''}`;
+  return `the raft frame by frame, ${n} frames of the joiner's: as drawn at most ${say('at')}, over ${limit} m for ${f(over, 2)} s in all; as she stood in each frame before it moved her, where a report read her until #1772, at most ${say('was')}`;
 }
 
 export const RaftJoins = 2, ClockOffReal = 2;

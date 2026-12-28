@@ -19,6 +19,7 @@ public static class HomeVillage
         var plan = new HomeVillagePlan { site = site, layout = layout, hearth = site.middle };
         plan.pieces.AddRange(layout.pieces(site));
         for (int i = 0; i < layout.huts.Length; i++) plan.huts.Add(Hut(site, layout.huts[i], i, layout.kept));
+        if (layout.kept >= 0) Ashore(plan);
         Pads(plan);
         foreach (var h in plan.huts) Raised(plan, h);
         foreach (var s in layout.shore) plan.shore.Add(Shore(plan, s));
@@ -73,6 +74,51 @@ public static class HomeVillage
             h.peak = h.wall + Mathf.Min(h.wide, h.deep) * 0.6f;
         }
         return h;
+    }
+
+    public const float DryFoot = 0.4f, FromAHouse = 2.4f, CloseToAHouse = 1.4f, FromAPiece = 0.4f, IntoTheYard = 2.5f, FarthestMoved = 45f;
+
+    static readonly (Vector2 at, float round)[] stands = { (HomeVillageWorks.Tree, 2f), (HomeVillageWorks.Board, 1.8f), (HomeVillageWorks.StallAt, 3f), (HomeVillageWorks.SpringAt, 2.4f), (HomeVillageWorks.Cook, 1.6f) };
+
+    static void Ashore(HomeVillagePlan plan)
+    {
+        foreach (var h in plan.huts)
+            if (!h.kept && !Dry(plan, h) && !MovedAshore(plan, h, FromAHouse)) MovedAshore(plan, h, CloseToAHouse);
+    }
+
+    static bool MovedAshore(HomeVillagePlan plan, HomeHut h, float room)
+    {
+        var drawn = h.at;
+        for (float r = 0.5f; r <= FarthestMoved; r += 0.5f)
+            for (int k = 0; k < 24; k++)
+            {
+                float a = 7.5f * (k % 2 == 0 ? k : -k - 1);
+                h.at = drawn + HomeVillageSite.Compass(plan.site.Facing + 180f + a) * r;
+                if (Dry(plan, h) && HasRoom(plan, h, room)) return true;
+            }
+        h.at = drawn;
+        return false;
+    }
+
+    static bool Dry(HomeVillagePlan plan, HomeHut h)
+    {
+        foreach (var p in h.Footprint())
+            if (plan.site.Ground(p) < DryFoot) return false;
+        return true;
+    }
+
+    static bool HasRoom(HomeVillagePlan plan, HomeHut h, float room)
+    {
+        foreach (var p in h.Footprint())
+        {
+            foreach (var o in plan.huts)
+                if (o != h && o.Outside(p) < room) return false;
+            foreach (var o in plan.pieces)
+                if (o.Outside(p) < (o.kind == HomePieceKind.CanoeYard ? -IntoTheYard : FromAPiece)) return false;
+            foreach (var (at, round) in stands)
+                if ((plan.site.At(at.x, at.y) - p).magnitude < round) return false;
+        }
+        return true;
     }
 
     static void Measure(HomeVillagePlan plan, HomeHut h, Func<Vector2, float> ground)
@@ -206,7 +252,7 @@ public static class HomeVillage
         }
         else
         {
-            for (int k = 0; k < 24 && !OffWashUp(site, s); k++) s.at -= down * 0.25f;
+            for (int k = 0; k < 60 && (k < 24 && !OffWashUp(site, s) || plan.layout.kept >= 0 && plan.Ground(s.at) < DryFoot); k++) s.at -= down * 0.25f;
         }
         s.ground = plan.Ground(s.at);
         return s;

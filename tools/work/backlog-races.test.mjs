@@ -53,7 +53,7 @@ if (method === 'GET' && path.startsWith('issues?')) {
   answer = state.milestones;
 } else if (method === 'POST' && path === 'issues') {
   const n = state.next++;
-  const made = { number: n, id: 9000 + n, node_id: 'I_' + n, title: body.title, body: body.body, state: 'open', labels: [], milestone: { title: 'M1. The demo holds up' }, parent_issue_url: null, html_url: 'https://github.com/o/r/issues/' + n };
+  const made = { number: n, id: 9000 + n, node_id: 'I_' + n, title: body.title, body: body.body, state: 'open', labels: [], milestone: { title: 'M1. A solid evening' }, parent_issue_url: null, html_url: 'https://github.com/o/r/issues/' + n };
   state.issues.push(made);
   for (const l of body.labels) labelled(made, l);
   answer = made;
@@ -91,7 +91,7 @@ out(answer);
 const issueOf = (t, number, parent = 3) => ({
   number, id: 9000 + number, node_id: `I_${number}`, title: titleOf(t), state: t.status === 'done' ? 'closed' : 'open',
   body: bodyOf(t, { writeup: `## Goal\n\n${t.name}.\n\n## Done when\n\n- it is done` }),
-  labels: labelsOf(t).map((name) => ({ name })), milestone: { title: 'M1. The demo holds up' },
+  labels: labelsOf(t).map((name) => ({ name })), milestone: { title: 'M1. A solid evening' },
   parent_issue_url: parent ? `https://api.github.com/repos/o/r/issues/${parent}` : null,
 });
 const tree = [

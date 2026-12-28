@@ -92,8 +92,17 @@ Scripts/World/SaveFolder.cs       shared
 Scripts/Save/                    shared
 Scripts/Sound/                   shared
 Scripts/World/                   shared
-Scripts/World/SmallLevels.cs     middle
-Scripts/World/SmallStandIns.cs   middle
+Scripts/Faces/                   shared
+Scripts/Frame/                   shared
+Scripts/Chances/                 shared
+Scripts/Leaves/                  shared
+Scripts/Light/                   shared
+Scripts/Fire/                    shared
+Scripts/Wing/                    shared
+Scripts/Dark/                    shared
+Scripts/Climate/                 shared
+Scripts/Frame/SmallLevels.cs     middle
+Scripts/Frame/SmallStandIns.cs   middle
 Analyzers/                       shared
 
 Scripts/Air/Air.cs               far
@@ -108,9 +117,10 @@ Scripts/Air/RocOutline.cs                        near middle
 Scripts/Air/RocSquare.cs                         near middle
 Scripts/Air/Atmosphere.cs        sky
 Scripts/Air/AtmosphereTables.cs  sky
-Scripts/World/ChanceBook.cs        shared
-Scripts/World/ChanceMoment.cs      shared
+Scripts/Chances/ChanceBook.cs        shared
+Scripts/Chances/ChanceMoment.cs      shared
 Scripts/Sky/CloudFeature.cs      sky
+Scripts/Sky/CloudsBehindLand.cs  sky
 Scripts/Sky/CirrusCombed.cs       sky
 Scripts/Sky/CirrusGrid.cs        sky
 Scripts/Sky/CirrusWisps.cs       sky
@@ -230,8 +240,8 @@ Scripts/World/GameClock.cs       shared
 Scripts/World/Cost.cs            shared
 Scripts/World/Every.cs           shared
 Scripts/World/GameDay.cs           shared
-Scripts/World/WaterFaces.cs      shared
-Scripts/World/LaneFaces.cs       shared
+Scripts/Faces/WaterFaces.cs      shared
+Scripts/Faces/LaneFaces.cs       shared
 Scripts/Sky/LandAndSeaBreeze.cs  shared
 Scripts/Sky/AfternoonStorms.cs   shared
 Scripts/Sea/OpenSea.cs           shared
@@ -240,7 +250,7 @@ Scripts/Sea/Breakers.cs          shared
 Scripts/Sea/BreakersForJobs.cs   shared
 Scripts/Sky/Pace.cs              shared
 Scripts/Sky/PaceSettings.cs      shared
-Scripts/World/PaceRecord.cs        shared
+Scripts/Climate/PaceRecord.cs        shared
 Scripts/Sea/SeaSampler.cs        shared
 Scripts/Sea/SeaCurrents.cs       shared
 Scripts/Sea/SeaCurrentWaters.cs  shared
@@ -286,10 +296,10 @@ Scripts/Sky/WeatherMapBake.cs    shared
 Scripts/Sky/WeatherMapBlend.cs   shared
 Scripts/Sky/WindGusts.cs         shared
 Scripts/World/World.cs           shared
-Scripts/World/IndoorLight.cs     middle
-Scripts/World/LowSunLight.cs     middle
-Scripts/World/EveningLight.cs    middle
-Scripts/World/KeptDoors.cs       middle
+Scripts/Light/IndoorLight.cs     middle
+Scripts/Light/LowSunLight.cs     middle
+Scripts/Light/EveningLight.cs    middle
+Scripts/Faces/KeptDoors.cs       middle
 Scripts/Sky/WindBelts.cs         shared
 
 Scripts/Air/Shaders/Air.hlsl                 far
@@ -299,9 +309,9 @@ Scripts/Play/Shaders/ChartSheet.shader near
 Scripts/Materials/Shaders/Kit.shader          middle
 Scripts/Materials/Shaders/KitPatches.hlsl     middle
 Scripts/Materials/Shaders/KitBent.hlsl        near middle far
-Scripts/World/Shaders/KitIndoors.hlsl          middle
-Scripts/World/Shaders/LowSun.hlsl              middle
-Scripts/World/Shaders/ValleyCells.hlsl         middle
+Scripts/Light/Shaders/KitIndoors.hlsl          middle
+Scripts/Light/Shaders/LowSun.hlsl              middle
+Scripts/Faces/Shaders/ValleyCells.hlsl         middle
 Scripts/City/Game/Shaders/CityWindows.shader middle
 Scripts/Land/Shaders/PatchCells.compute       middle
 Scripts/Sky/Shaders/Bolt.shader              sky
@@ -392,3 +402,27 @@ Scripts/Sea/Shaders/Waterline.shader         near
 Scripts/Sea/Shaders/Wake.shader              near
 Scripts/Sea/Shaders/WetSand.compute          middle
 Scripts/Sea/Shaders/WindLine.shader          near
+Scripts/People/Shapes/PeopleShapes.cs   shared
+Scripts/CityKinds/Faces/CityNames.cs shared
+Scripts/LandPlan/Finds.cs        shared
+Scripts/People/FolkManners.cs    shared
+Scripts/IslandMaker/GrassByStones.cs shared
+Scripts/LandPlan/HomeFall.cs     shared
+Scripts/LandPlan/KeptGround.cs   shared
+Scripts/People/OpenPalm.cs       shared
+Scripts/BoatPlan/PlayerHarm.cs   shared
+Scripts/LandPlan/SeatStone.cs    shared
+Scripts/People/SolidFolk.cs      shared
+Scripts/BoatPlan/Throwing.cs     shared
+Scripts/Crossing/AfloatHeard.cs  shared
+Scripts/Land/AfterTheRain.cs     shared
+Scripts/Sea/AirLooks.cs          shared
+Scripts/Menu/AllNewSaid.cs       shared
+Scripts/Sky/FirstDayWaits.cs     shared
+Scripts/Sea/HurryStretch.cs      shared
+Scripts/People/LadderPace.cs       shared
+Scripts/People/LadderWalk.cs       shared
+Scripts/Sky/LooksCompiled.cs     shared
+Scripts/Air/PeakCloudShown.cs    shared
+Scripts/Land/UnderfootLook.cs    shared
+Scripts/Sea/Shaders/NearCorner.hlsl shared
