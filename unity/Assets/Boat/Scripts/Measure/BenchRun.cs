@@ -47,7 +47,7 @@ public sealed class BenchRun
         Application.targetFrameRate = -1;
         var hud = Object.FindFirstObjectByType<HelmHud>();
         if (hud != null) hud.enabled = false;
-        table.AppendLine($"# {SystemInfo.graphicsDeviceName}, {SystemInfo.processorType}, {Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceType}, {Application.unityVersion}");
+        table.AppendLine($"# {SystemInfo.graphicsDeviceName}, {SystemInfo.processorType}, {Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceType}, {Application.unityVersion}, {AllNew.GameOf(CommandLine.Given)}");
         table.AppendLine("view,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,over_16.6_pct,hitches (when:ms over 16.6)");
         yield return GameClock.WaitReal(3f);
         if (shots != null) Directory.CreateDirectory(shots);

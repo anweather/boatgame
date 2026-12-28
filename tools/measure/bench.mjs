@@ -2,16 +2,17 @@
 // Runs the build's benchmark (FrameMeter's views, BenchViews: each in its own weather, the same every run) and prints the table of frame times and the weather each view drew. Build first (node tools/make/build.mjs). A window opens for about twenty-five minutes a round.
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { here, root, runGame, oldGame, playing } from '../lib/machine.mjs';
+import { here, root, runGame, normalGame, playing } from '../lib/machine.mjs';
 import { columns } from '../lib/frames.mjs';
 import { take } from '../lib/lock.mjs';
 import { waitForEditors } from '../lib/beside.mjs';
 import { benchRows } from '../lib/nightly.mjs';
 import { readWatched, saidOf, viewsHeld, watchPc } from '../lib/watch.mjs';
-import { expectedViews, judgeLines, linesFile, linesFrom, loadLines, roundFiles, roundsAsked, sayLine, waitedIn } from '../lib/benchlines.mjs';
+import { expectedViews, gameTimed, judgeLines, linesFile, linesFrom, loadLines, roundFiles, roundsAsked, sayLine, waitedIn } from '../lib/benchlines.mjs';
 
 const usage = `node tools/measure/bench.mjs [width height] [out.csv] [more arguments for the game] [--rounds n]     (default 2560 1440)
   e.g. node tools/measure/bench.mjs 2560 1440 "" -bench-views fair-sea,island -bench-seconds 20
+  -nothing-new         the game of before, to compare; without it the game as everybody plays it. The table's first line says which
   -bench-own-weather   the sky from the seed's weather (storms, home waters, pace) as before T06, to compare
   --rounds 3           the game run that many times (out-1.csv, out-2.csv, ...), each view judged by its median of the rounds (T62)
   --unwatched          without the watch on the PC's load, heat and clocks beside it (tools/lib/watch.mjs, <out>.pc.csv)
@@ -26,7 +27,9 @@ if (args[0] === 'lines') {
   const runs = args.slice(1).map((f) => benchRows(readFileSync(f, 'utf8')));
   const head = readFileSync(args[1], 'utf8').split(/\r?\n/)[0];
   const size = /, (\d+x\d+),/.exec(head)?.[1] ?? '?';
-  console.log(`# The frame rate's lines (T55, tools/lib/benchlines.mjs): a view more than 7% under its line fails. Moved only by the curator's commit.\n# size ${size}${args.slice(1).every((f) => waitedIn(readFileSync(f, 'utf8'))) ? '\n# waited: timed once the game was done with loading' : ''}\n# from ${runs.length} runs: ${args.slice(1).map((f) => path.basename(f)).join(', ')}`);
+  const games = [...new Set(args.slice(1).map((f) => gameTimed(readFileSync(f, 'utf8')) ?? 'an unnamed game'))];
+  if (games.length > 1) { console.log(`these runs are not of one game: ${games.join('; ')}`); process.exit(1); }
+  console.log(`# The frame rate's lines (T55, tools/lib/benchlines.mjs): a view more than 7% under its line fails. Moved only by the curator's commit.\n# size ${size}\n# game: ${games[0]}${args.slice(1).every((f) => waitedIn(readFileSync(f, 'utf8'))) ? '\n# waited: timed once the game was done with loading' : ''}\n# from ${runs.length} runs: ${args.slice(1).map((f) => path.basename(f)).join(', ')}`);
   for (const [v, fps] of Object.entries(linesFrom(runs))) console.log(`${v.padEnd(16)} ${fps.toFixed(0)}`);
   process.exit(0);
 }
@@ -45,7 +48,7 @@ for (const [i, file] of outs.entries()) {
   rmSync(drew, { force: true });
   if (outs.length > 1) console.log(`\nround ${i + 1} of ${outs.length}: ${file}`);
   const unwatch = asked.unwatched ? null : watchPc(file);
-  const code = await runGame(playing(oldGame, ['-screen-width', w, '-screen-height', h, ...(more.includes('-screen-fullscreen') ? [] : ['-screen-fullscreen', '0']), '-bench', file, '-logFile', log, ...more]));
+  const code = await runGame(playing(normalGame, ['-screen-width', w, '-screen-height', h, ...(more.includes('-screen-fullscreen') ? [] : ['-screen-fullscreen', '0']), '-bench', file, '-logFile', log, ...more]));
   const watched = unwatch?.();
   if (!existsSync(file)) { console.log(`no table: the game wrote nothing to ${file} (see ${log})`); process.exit(1); }
   if (code !== 0) { console.log(`the game ended with ${code} (see ${log})`); ended = code; }
@@ -62,9 +65,11 @@ for (const [i, file] of outs.entries()) {
 const measured = linesFrom(outs.map((f) => benchRows(readFileSync(f, 'utf8'))));
 const linesPath = linesFile(root);
 const lines = loadLines(linesPath);
+const timed = [...new Set(outs.map((f) => gameTimed(readFileSync(f, 'utf8')) ?? 'an unnamed game'))].join('; ');
 const linesName = path.relative(root, linesPath).split(path.sep).join('/');
 if (!lines) console.log(`\nno kept lines (${linesName}): nothing judged`);
 else if (lines.size !== `${w}x${h}`) console.log(`\nthe kept lines are at ${lines.size}, this run at ${w}x${h}: nothing judged`);
+else if (timed !== lines.game) console.log(`\nthe kept lines (${linesName}) are of ${lines.game}, this run of ${timed}: nothing judged`);
 else if (!lines.waited && outs.some((f) => waitedIn(readFileSync(f, 'utf8')))) console.log(`\nthe kept lines (${linesName}) are of the old way, their first view timed while the world still loaded: nothing judged until they are taken again (three runs, then: node tools/measure/bench.mjs lines <a.csv> <b.csv> <c.csv>)`);
 else {
   const j = judgeLines(measured, lines, undefined, expectedViews(lines, more));
