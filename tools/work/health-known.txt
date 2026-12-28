@@ -1,0 +1,128 @@
+# The health of the modules (#1789, tools/work/rules/health.mjs), what a change may not make worse. Written by node tools/work/health.mjs --write
+# after a merge (tools/work/merge.mjs does it), never raising the score's or the base's line; --accept is the curator's, and takes today's numbers.
+#   module <name> <score> <files> <lines> <the modules it uses>
+#   pair <from>><to> <.Instance and .Mine of the other's objects> <changing statics of the other's>
+module air 9.4 20 1218
+module asks 8.9 30 3287 chart faces goals kit landplan materials world
+module boatplan 9.1 30 3499 climate faces
+module boats 2.9 165 24341 boatplan chances climate dark faces far fire frame ice kit land landplan light materials patches people save sea sky world
+module chances 9.3 6 490 world
+module chart 8.6 22 2634 faces goals landplan world
+module city 2.1 424 62963 air asks boatplan boats citykind citykindfaces climate dark faces far fire frame games goals islandmaker kit land landplan light look materials patches paths people sea sky talk wing world
+module citykind 9.5 1 57 citykindfaces goals islandmaker talk
+module citykindfaces 9.9 7 349 world
+module climate 9.6 17 888 world
+module crossing 7.2 21 2771 air boatplan boats chart faces far frame goals islandmaker kit land landplan life look player sea sky talk world
+module dark 9.8 17 1992 world
+module dinosaurs 8.4 3 761 faces frame islandmaker land landplan legend sky world
+module faces 6.1 51 1877 world
+module far 8.1 25 2501 air faces fire frame world
+module fire 8.6 7 481
+module frame 9.3 15 703 world
+module freshcity 8.3 24 3607 citykindfaces islandmaker landplan world
+module games 9.5 21 3380 world
+module goals 8.9 54 6838 climate faces world
+module ice 8.7 27 4465 climate faces far world
+module islandmaker 4.2 960 181641 citykindfaces climate faces fire kit landplan leaves light materials paths wing world
+module kit 7.5 87 16037 citykindfaces frame leaves light materials world
+module land 1.0 250 33117 air boatplan climate dark faces far fire frame games kit landplan leaves light look materials patches paths save sea sky world
+module landplan 4.9 310 45146 climate dark faces frame leaves paths world
+module leaves 9.8 5 335 world
+module legend 7.0 38 5392 air climate faces islandmaker landplan leaves sky world
+module legendshown 8.5 6 813 air faces islandmaker land landplan legend life look sky world
+module life 6.3 61 8439 chances climate faces frame land landplan leaves look sea sky world
+module light 9.1 21 1152 world
+module look 7.7 106 19785 frame landplan leaves materials sky world
+module materials 9.3 48 4120 world
+module menu 6.1 37 3522 boatplan boats chances city climate faces ice land landplan life look patches player save sea sky wing world
+module meteor 6.5 47 6531 boatplan boats chances climate faces far ice land landplan materials patches sea sky strike world
+module net 6.3 21 3266 boatplan boats chances faces ice land landplan meteor patches people player save sea ship sky sound wing world
+module patches 9.3 18 2234 climate
+module paths 8.9 14 1835 world
+module people 8.7 52 7034 faces frame world
+module planfaces 9.3 1 205 far fire landplan sky world
+module player 3.3 143 14898 air boatplan boats chances chart climate dinosaurs faces far frame ice land landplan life materials people planfaces save sea ship sky wing world
+module save 9.5 23 1710 chances climate world
+module sea 6.6 127 14201 faces far frame sky world
+module ship 9.6 1 135 boatplan boats faces
+module sky 5.5 181 23161 air climate dark faces far light world
+module sound 6.2 127 14987 boatplan boats climate faces far goals land landplan life player sea sky wing world
+module strike 9.8 7 1133
+module talk 7.8 41 10207 citykindfaces climate goals world
+module trade 7.6 9 1565 asks boats city faces goals islandmaker kit land landplan materials people sky talk world
+module valleychem 8.7 14 2225 climate faces fire landplan light world
+module wing 9.1 10 656
+module world 6.9 25 2117
+pair boats>fire 0 16
+pair boats>land 27 0
+pair city>boats 41 0
+pair city>faces 0 57
+pair city>far 0 1
+pair city>fire 0 4
+pair city>islandmaker 0 4
+pair city>land 255 17
+pair city>landplan 0 1
+pair city>paths 0 2
+pair city>sea 2 1
+pair city>wing 13 0
+pair crossing>faces 0 3
+pair crossing>land 10 0
+pair crossing>life 12 0
+pair crossing>player 2 0
+pair dinosaurs>islandmaker 0 1
+pair dinosaurs>land 2 0
+pair dinosaurs>legend 0 3
+pair far>faces 0 1
+pair islandmaker>landplan 0 2
+pair land>faces 0 7
+pair land>far 0 1
+pair land>fire 0 7
+pair land>landplan 0 7
+pair land>light 0 1
+pair land>look 0 3
+pair land>paths 0 4
+pair land>sea 0 2
+pair land>world 0 1
+pair legendshown>land 4 0
+pair life>land 8 0
+pair life>sea 1 1
+pair menu>boats 29 0
+pair menu>city 5 0
+pair menu>faces 0 12
+pair menu>land 52 0
+pair menu>life 2 0
+pair menu>look 0 1
+pair menu>player 13 0
+pair menu>sky 0 1
+pair meteor>boats 3 0
+pair meteor>faces 0 1
+pair meteor>land 26 1
+pair net>boats 7 0
+pair net>faces 0 1
+pair net>land 58 0
+pair net>player 26 0
+pair net>sky 1 0
+pair net>wing 3 0
+pair planfaces>landplan 0 1
+pair player>boats 3 0
+pair player>dinosaurs 2 0
+pair player>faces 0 9
+pair player>land 72 0
+pair player>landplan 0 2
+pair player>life 1 0
+pair player>wing 3 0
+pair sea>faces 0 4
+pair sea>sky 0 2
+pair sky>faces 0 2
+pair sky>far 0 1
+pair sky>world 0 2
+pair sound>faces 0 4
+pair sound>land 19 1
+pair sound>life 4 0
+pair sound>player 6 0
+pair sound>wing 3 0
+pair sound>world 0 36
+pair trade>city 5 1
+pair trade>faces 0 4
+pair trade>land 19 0
+pair valleychem>fire 0 5

@@ -412,6 +412,7 @@
     <Compile Include="$(Game)LandPlan/MilkyFall.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RimTurf.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RockSkin.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/SkinCorner.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RockBreaking.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RockSettling.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RockClearance.cs" Link="Game/%(Filename)%(Extension)" />

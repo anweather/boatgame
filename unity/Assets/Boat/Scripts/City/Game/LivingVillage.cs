@@ -4,7 +4,7 @@ using UnityEngine;
 // A village's people and things as an ear needs them (-ears; Living, LivingHeard): who stands where and what their hands are at, exactly as they are drawn at this moment (LiveNow), and the place's pot, wells, homes and quay from its own plan; and the small talk between them, a line for whoever a ring's beat has given the word to, in the town's own murmur, with a short hum of yes from somebody beside them.
 public sealed class LivingVillage : ILivingPlace
 {
-    public const float Mouth = 1.35f, Doorstep = 0.8f;
+    public const float Mouth = 1.35f;
 
     public readonly LiveVillage village;
     readonly List<LiveNow> now = new();

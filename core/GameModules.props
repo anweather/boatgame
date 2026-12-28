@@ -440,6 +440,7 @@
     <GameModuleFile Include="$(Game)LandPlan/ShadeSquares.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ShrinePictures.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinBed.cs"                                  Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/SkinCorner.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SpireStood.cs"                               Module="landplan" />
@@ -1405,7 +1406,9 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/TundraVillageLayout.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/TundraVillageParts.cs"      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/VillageLandings.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/VillageLengths.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/VillageMaker.cs"            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/VillagePadShape.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/VillageRect.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/VillageRound.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/VillageWalk.cs"             Module="islandmaker" />

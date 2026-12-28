@@ -42,7 +42,7 @@
 ## How fire looks (X31)
 
 The game's fire is B, the baked flipbook (X38 and after, below; `Fire/FireOption`), and since X39 the only one: the
-village's hearths and its burning buildings (`VillagePatches`, a few big masses on the ship's sheet, as the ship's fire)
+village's hearths and its burning buildings (`VillagePatches`, a few big masses on the ship's sheet, as the ship's fire; how their particle systems begin is `FireParticles`, the raft's and the ship's too)
 moved onto it, and X31's noise-torn tongues (`_FireMode` 0, `FlameLocal`) taken out of `Shaders/Flame.shader`; what this
 section says of the tongues is their history. Every fire's flames are particles drawn by `Shaders/Flame.shader`, soft
 where they meet the ground or a deck (the scene's depth, over 0.35 m), with a faint shimmer of the air over them within

@@ -93,8 +93,6 @@ public class CitiesInWorld : MonoBehaviour
     float[] showingAway = new float[0];
     int showingNext;
 
-    public int ShowingLeft => showing.Count - showingNext;
-
     void NearestFirst(Camera eye)
     {
         if (eye == null) return;

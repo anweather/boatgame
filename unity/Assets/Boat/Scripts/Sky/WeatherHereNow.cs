@@ -53,7 +53,7 @@ public struct WeatherHereNow
 
     public struct SkyLight
     {
-        public Vector3 horizon, ambientTop, ambientBottom, moonWay;
+        public Vector3 horizon;
         public Vector4 sunLight, nightGlow;
         public float adapt, exposure, moonLit;
     }

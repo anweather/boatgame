@@ -184,8 +184,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         return moonlit ? MoonDirection : sunDir;
     }
 
-    const int MapTexels = 512;
-
     static Texture3D shape, detail;
     static Texture2D footprints;
     ReflectionProbe probe;

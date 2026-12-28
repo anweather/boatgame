@@ -12,7 +12,7 @@ export const Sealed = [
   { assembly: 'Boat.Net', folder: 'unity/Assets/Boat/Scripts/Net/', allowed: ['unity/Assets/Boat/Editor/', ...Measurers], how: "the session's face (Faces/Peers) or another machine's player's (Play/IMate)" },
 ];
 
-export function sealedFindings(files, sealed = Sealed) {
+export function sealedFindings(files, sealed = Sealed, only = null) {
   const errors = [];
   let types = 0;
   for (const row of sealed) {
@@ -26,7 +26,7 @@ export function sealedFindings(files, sealed = Sealed) {
       }
     }
     for (const [path, text] of files) {
-      if (!path.endsWith('.cs') || !path.startsWith('unity/Assets/Boat/') || path.startsWith(row.folder) || row.allowed.some((a) => path.startsWith(a))) continue;
+      if ((only && !only.has(path)) || !path.endsWith('.cs') || !path.startsWith('unity/Assets/Boat/') || path.startsWith(row.folder) || row.allowed.some((a) => path.startsWith(a))) continue;
       const named = namedTypes(text, where, path);
       if (named.size === 0) continue;
       const names = [...where].filter(([, at]) => [...at].some((f) => named.has(f))).map(([t]) => t).filter((t) => new RegExp(`\\b${t}\\b`).test(text));
@@ -42,7 +42,7 @@ export const Analyzers = 'Boat.Analyzers';
 export function cutFindings(files, asmdefs, mapText) {
   const map = readMap(mapText);
   const plan = readPlan(mapText, map);
-  const report = planReport(new Map([...files].filter(([p]) => p.endsWith('.cs'))), map, plan);
+  const report = planReport(new Map([...files].filter(([p]) => p.endsWith('.cs'))), map, plan, false);
   const errors = [];
   const cut = [];
   for (const a of plan.assemblies) {
