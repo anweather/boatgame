@@ -5,7 +5,7 @@ using UnityEngine;
 // The places on a great city's streets that a standing measurement is given besides its own (-city-stand-shots <folder>: a picture at each, CityStandMeasured): its market from two sides, its main street, side streets, back lanes, where a lane meets a street, its other squares and the market from a roof, at a grown person's eyes; the same places by the same rules as the streets' test bench has them (tools/ashore-bench/Laid/CityLaid.cs).
 public static class CityStreetEyes
 {
-    public const float Up = 1.65f, Down = 0.75f, Ahead = 12f, RoofUp = 13f;
+    public const float Up = 1.65f, Down = 0.75f, Ahead = 12f, RoofUp = 13f, StairBack = 5f;
 
     public readonly struct Place
     {
@@ -22,6 +22,8 @@ public static class CityStreetEyes
             this.down = down;
         }
     }
+
+    static Vector2 Flat(Vector3 at) => new(at.x, at.z);
 
     public static Vector2 On(CityStreet s, float share, out Vector2 way)
     {
@@ -56,13 +58,18 @@ public static class CityStreetEyes
                 places.Add(new Place(name + n, at, at + way * Ahead));
             }
         }
-        foreach (int n in new[] { 1, 4 })
+        foreach (int n in new[] { 1, 3, 5 })
             places.Add(new Place("market" + n, p.market + new Vector2(Mathf.Sin(n * 1.05f), Mathf.Cos(n * 1.05f)) * (p.marketRadius - 3f), p.market));
         Along("main", p.streets.Where(s => s.main && s.Length > 40f), 0);
         Along("side", p.streets.Where(s => !StreetUpkeep.Lane(s) && s.rank == RoadRank.Minor && s.Length > 40f), 2, 5);
         Along("lane", p.streets.Where(s => StreetUpkeep.Lane(s) && s.Length > 30f && Off(s) > 120f), 3, 16);
-        foreach (var square in p.areas.Where(CityPlaces.IsPlace).OrderByDescending(a => a.radius).Skip(1).Take(2))
+        foreach (var square in p.areas.Where(CityPlaces.IsPlace).OrderByDescending(a => a.radius).Skip(1).Take(3))
             places.Add(new Place("square" + places.Count, square.at + (p.market - square.at).normalized * (square.radius - 1.5f), square.at));
+        foreach (var (stair, n) in p.stairs.OrderBy(s => (Flat(s.foot) - p.market).magnitude).Take(2).Select((s, n) => (s, n)))
+        {
+            Vector2 foot = Flat(stair.foot), up = (Flat(stair.top) - foot).normalized;
+            places.Add(new Place("stair" + n, foot - up * StairBack, Flat(stair.top), Up, Up));
+        }
         places.Add(new Place("roof", p.market + (p.market - p.quay).normalized * (p.marketRadius + 8f), p.market, RoofUp, 0f));
         return places;
     }
