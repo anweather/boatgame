@@ -252,7 +252,7 @@ public class HollowCityTests
         var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
         while (!Directory.Exists(Path.Combine(d.FullName, "unity", "Assets", "Resources"))) d = d.Parent;
         string assets = Path.Combine(d.FullName, "unity", "Assets"), scripts = Path.Combine(assets, "Boat", "Scripts");
-        foreach (var (kept, shader, word) in new[] { ("Hollow rock", "Land/Shaders/BrokenCliff.shader", "_ROCK_PAVED"), ("Hollow rock", "Land/Shaders/BrokenCliff.shader", "_ROCK_PAVED_DEEP"), ("Still water", "Air/Shaders/StillWater.shader", ""), ("Dark beam", "Air/Shaders/DarkBeam.shader", "") })
+        foreach (var (kept, shader, word) in new[] { ("Hollow rock", "Land/Shaders/BrokenCliff.shader", "_ROCK_PAVED"), ("Hollow rock", "Land/Shaders/BrokenCliff.shader", "_ROCK_PAVED_DEEP"), ("Still water", "Dark/Shaders/StillWater.shader", ""), ("Dark beam", "Dark/Shaders/DarkBeam.shader", "") })
         {
             string file = File.ReadAllText(Path.Combine(assets, "Resources", kept + ".mat")), guid = File.ReadLines(Path.Combine(scripts, shader + ".meta")).First(l => l.StartsWith("guid: ")).Substring(6);
             Assert.IsTrue(file.Contains(guid), $"{kept} wears {shader}");
@@ -296,7 +296,7 @@ public class HollowCityTests
     [Test]
     public void ABoxOfLightIsKeptAsItWasLaid()
     {
-        var cells = Enumerable.Range(0, 2 * 3 * 4).Select(i => LaidCorner.Of(new Laid { first = new Vector3(0.1f * i, 0.2f, 0.05f), way = new Vector3(0.6f, 0.2f, -0.3f), firstGroup = i, sky = 0.02f * i })).ToArray();
+        var cells = Enumerable.Range(0, 2 * 3 * 4).Select(i => LaidCorner.Of(new LaidOne { first = new Vector3(0.1f * i, 0.2f, 0.05f), way = new Vector3(0.6f, 0.2f, -0.3f), firstGroup = i, sky = 0.02f * i })).ToArray();
         var box = new DarkBox(Vector3.zero, new Vector3(2f, 3f, 4f), 2, 3, 4, cells);
         var again = new DarkBox(box.low, box.size, box.across, box.up, box.deep, box.Cells());
         for (int i = 0; i < cells.Length; i++)

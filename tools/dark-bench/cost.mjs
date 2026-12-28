@@ -15,10 +15,10 @@ const shaders = [
   ['the tone curve (every pixel once)', 'Sky/Shaders/ToneCurve.shader', [], [sky], false],
   ["the city in the cave's rock", 'Land/Shaders/BrokenCliff.shader', ['_MAIN_LIGHT_SHADOWS'], ashore, true, ['_ROCK_PAVED']],
   ["the city in the cave's rock, its joints deep", 'Land/Shaders/BrokenCliff.shader', ['_MAIN_LIGHT_SHADOWS'], ashore, true, ['_ROCK_PAVED', '_ROCK_PAVED_DEEP']],
-  ['the lake (its own pixels alone)', 'Air/Shaders/StillWater.shader', [], ashore, true],
+  ['the lake (its own pixels alone)', 'Dark/Shaders/StillWater.shader', [], ashore, true],
   ['the rock of the two ways', 'City/Game/Shaders/CaveRock.shader', ['BENCH_NO_LAMP_SHADOW'], ashore, true],
   ['the water of the two ways', 'City/Game/Shaders/BlackWater.shader', [], ashore, true],
-  ['the beam (its own pixels alone)', 'Air/Shaders/DarkBeam.shader', [], ashore, true],
+  ['the beam (its own pixels alone)', 'Dark/Shaders/DarkBeam.shader', [], ashore, true],
 ];
 
 function program(root, name, file, words, include, mesh) {

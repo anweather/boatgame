@@ -46,9 +46,9 @@ public sealed class LaidSum
         return best;
     }
 
-    public Laid Two()
+    public LaidOne Two()
     {
-        var laid = new Laid();
+        var laid = new LaidOne();
         if (count == 0) return laid;
         int one = Brightest(-1), two = Brightest(one);
         var all = Vector3.zero;

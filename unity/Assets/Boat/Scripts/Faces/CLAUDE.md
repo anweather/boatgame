@@ -3,11 +3,11 @@
 Each file lets two modules speak that may not name each other (#1788, out of the base): one fills it or tells it, the other asks. It holds nothing of
 its own but what was handed in; the lint (`tools/work/bases.txt`, `handed:`) fails a field that keeps anything else.
 
-- **Answered by the player (who is here, where they walk, sit and look):** `Crews`, `Overhead`, `Sleepers`, `FacesNear`, `SeatsLaid`, `ViewSeats`, `LaddersLaid`, `ClimbLine`, `TownWalk`, `StartPlace`, `WordsUnder`.
+- **Answered by the player (who is here, where they walk, sit and look):** `Crews`, `Overhead`, `Sleepers`, `FacesNear`, `SeatsLaid`, `ViewSeats`, `LaddersLaid`, `ClimbLine`, `TownWalk`, `StartPlace`, `HillSwitch`, `WordsUnder`.
 - **Answered by the network (who plays together, and what is told to friends):** `Shared`, `SharedRoles`, `Peers`, `HostRules`, `IslandsSent`, `KeptDoors`, `PlacesSeen`.
-- **Answered by the save (texts kept by whoever has them, written by whoever saves):** `AboardKept`, `AsksKept`, `NewHomeKept`, `RuinKept`, `ShoresKept`, `SongKept`, `WordsKept`, `KeepSoon`.
+- **Answered by the save (texts kept by whoever has them, written by whoever saves):** `AboardKept`, `AsksKept`, `FarTownsKept`, `NewHomeKept`, `RuinKept`, `ShoresKept`, `SongKept`, `WordsKept`, `KeepSoon`.
 - **Answered by the sound (what is asked for by name or handed over to be heard):** `Sounds`, `HeardHere`, `HeardFrom`, `WhaleHeard`, `ScarHeard`, `Hums`, `SungHere`, `Living`, `TownHeard`, `Walkers`.
-- **Answered by the sea and the sky (the water under a hull, the wind over the land):** `WaterFaces`, `WindOverLand`.
+- **Answered by the sea and the sky (the water under a hull, the wind over the land):** `WaterFaces`, `WindOverLand`; given by who holds the rock and asked by them: `CavesHere` (a cave with its own water), `ShutIn` (nothing outside is seen), `LandOverhead` (rain does not get there).
 - **Answered by the island maker and the chart (where the nearest city is, what an island is called):** `LaneFaces`, `PlacesTold`.
 - **Answered by life (whether a whale was struck, what sends the birds up):** `GreatBacks`, `Frights`.
 - **Answered by the menu and the screen (the Debug page's rows, the share of the screen drawn):** `MenuRows`, `PictureDrawn`.

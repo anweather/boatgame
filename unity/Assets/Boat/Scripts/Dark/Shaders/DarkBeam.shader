@@ -1,4 +1,4 @@
-// The sun's beam through the hole in a dark place's roof, seen in the dust it lights (World/SunBeam.cs, World/DarkPlacesShown.cs): the far side of the
+// The sun's beam through the hole in a dark place's roof, seen in the dust it lights (Dark/SunBeam.cs, Dark/DarkPlacesShown.cs): the far side of the
 // beam's own cylinder is drawn and nothing else, and how far a line of sight runs through it is worked out at once (SunBeam.Through), not marched;
 // the dust hangs in it in slow drifts, brighter toward the sun. Drawn only while a beam falls.
 Shader "Boat/Dark Beam"
@@ -22,7 +22,7 @@ Shader "Boat/Dark Beam"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
-            #include "Air.hlsl"
+            #include "../../Air/Shaders/Air.hlsl"
             #include "DarkBeam.hlsl"
 
             struct Varyings

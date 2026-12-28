@@ -1,14 +1,14 @@
-// The dark of a cave, a hold and a shut room (-dark-places, World/DarkPlaces.cs), compiled in only while the eye is in one or near one (the keyword
-// DARK_PLACES): how much of the sky a place sees and the lamps' light laid there once (World/LaidLight.cs), read from a corner's own sixteen bytes
-// where it has them (World/LaidCorner.cs, TEXCOORD4 to 7) and from the box of cells round the place where it has none (World/DarkBox.cs: people,
-// things, hands); by that share the sky's light, the sun and the haze go down to nothing; the sun through the hole in the roof (World/SunBeam.cs);
-// and the lamps in hands, by the square of the distance, one of them with a shadow (World/HandLamps.cs).
+// The dark of a cave, a hold and a shut room (-dark-places, Dark/DarkPlaces.cs), compiled in only while the eye is in one or near one (the keyword
+// DARK_PLACES): how much of the sky a place sees and the lamps' light laid there once (Dark/LaidLight.cs), read from a corner's own sixteen bytes
+// where it has them (Dark/LaidCorner.cs, TEXCOORD4 to 7) and from the box of cells round the place where it has none (Dark/DarkBox.cs: people,
+// things, hands); by that share the sky's light, the sun and the haze go down to nothing; the sun through the hole in the roof (Dark/SunBeam.cs);
+// and the lamps in hands, by the square of the distance, one of them with a shadow (Dark/HandLamps.cs).
 #ifndef BOAT_DARK_PLACES
 #define BOAT_DARK_PLACES
 
 #if defined(DARK_PLACES)
 
-#include "Air.hlsl"
+#include "../../Air/Shaders/Air.hlsl"
 
 static const float DarkBrightest = 6.0, DarkBrightestThrown = 0.25, DarkSunFrom = 0.03, DarkSunInHall = 0.35, DarkHandWide2 = 0.0144, DarkHandWrap = 0.12;
 

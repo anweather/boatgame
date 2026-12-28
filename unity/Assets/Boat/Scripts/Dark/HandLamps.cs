@@ -1,4 +1,4 @@
-// The lamps and torches in hands in a dark place: each falls by the square of the distance and is gone at its reach, and one of them alone throws a shadow round about, the nearest to the eye, kept until another is clearly nearer so that the shadow does not leap from one friend to the next. The shader's sum is the same (Air/Shaders/DarkPlaces.hlsl, HandLampOne).
+// The lamps and torches in hands in a dark place: each falls by the square of the distance and is gone at its reach, and one of them alone throws a shadow round about, the nearest to the eye, kept until another is clearly nearer so that the shadow does not leap from one friend to the next. The shader's sum is the same (Dark/Shaders/DarkPlaces.hlsl, HandLampOne).
 using System.Collections.Generic;
 using UnityEngine;
 

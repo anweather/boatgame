@@ -7,7 +7,7 @@ public static class StartPlace
 
     public static bool OnTheHillsBeach => HillSwitch.OnTheBeach;
 
-    public static bool Away => CommandLine.Has(CapTownFlag) || CommandLine.Has(TownFlag) || CommandLine.Has(DarkPlaces.HollowFlag) || CommandLine.Has(DarkPlaces.WaysFlag) || OnTheHillsBeach;
+    public static bool Away => CommandLine.Has(CapTownFlag) || CommandLine.Has(TownFlag) || CommandLine.Has(CitySwitches.Hollow) || CommandLine.Has(CitySwitches.HollowWays) || OnTheHillsBeach;
 
     public static bool AnotherIsle => CommandLine.Has(Caps) || CommandLine.Has(Town);
 

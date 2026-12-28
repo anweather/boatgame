@@ -3,7 +3,7 @@ public static class FarTownsKept
 {
     public const string PeakTown = "peak-hanging";
 
-    public static bool Asked => CommandLine.Has(DarkPlaces.HollowFlag) || CommandLine.Has(StartPlace.Deep) || CommandLine.After(StartPlace.Town) == PeakTown;
+    public static bool Asked => CommandLine.Has(CitySwitches.Hollow) || CommandLine.Has(StartPlace.Deep) || CommandLine.After(StartPlace.Town) == PeakTown;
 
     public static System.Func<string> Text;
     public static string Loaded;

@@ -1,4 +1,4 @@
-// Fifty clumsy visitors through each of the three cities (brief 436, core/Islands/Visitors): along walls, backwards, hopping, off every edge, into corners, each by its own seed, on what the game's body meets there; red when one is held fast, goes through something or comes where there is no way on or back. And the three traps they found first, each by itself; and who is wedged where nothing was mended is set free by the one rule (World/SetFree).
+// Fifty clumsy visitors through each of the three cities (brief 436, core/Islands/Visitors): along walls, backwards, hopping, off every edge, into corners, each by its own seed, on what the game's body meets there; red when one is held fast, goes through something or comes where there is no way on or back. And the three traps they found first, each by itself; and who is wedged where nothing was mended is set free by the one rule (People/SetFree).
 using System;
 using System.Collections.Generic;
 using System.IO;

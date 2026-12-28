@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Whether somebody on foot is held fast, whatever they stand on: for TriesFor seconds of their own trying they have pushed in Ways clearly different directions and got nowhere in any, jumped Jumps times, and not come FreeFrom from where they were. Whoever stands still is not trying; whoever is apart (swims, climbs, sits, rides, pushes a boat, holds something heavy, stands in the surf, is held on purpose) begins again. Asked once a frame (SetFree).
-public struct Tries
+public struct HeldTries
 {
     public Vector3 at, wished;
     public bool jumps, rests, apart;
@@ -29,7 +29,7 @@ public sealed class HeldFast
 
     static float Flat(Vector3 by) => new Vector2(by.x, by.z).magnitude;
 
-    public static bool Away(in Tries t, Vector3 from) => Flat(t.at - from) > FreeFrom || t.rests && Mathf.Abs(t.at.y - from.y) > FreeFrom;
+    public static bool Away(in HeldTries t, Vector3 from) => Flat(t.at - from) > FreeFrom || t.rests && Mathf.Abs(t.at.y - from.y) > FreeFrom;
 
     public static float Share(Vector3 gone, Vector3 wished)
     {
@@ -37,7 +37,7 @@ public sealed class HeldFast
         return far < Pushes ? 0f : (gone.x * wished.x + gone.z * wished.z) / (far * far);
     }
 
-    public bool Step(in Tries t, float dt)
+    public bool Step(in HeldTries t, float dt)
     {
         var gone = t.at - last;
         last = t.at;

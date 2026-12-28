@@ -27,5 +27,7 @@
     <BoatModule Include="asks" />
     <BoatModule Include="people" />
     <BoatModule Include="crossing;life;trade" />
+    <BoatModule Include="wing" />
+    <BoatModule Include="dark" />
   </ItemGroup>
 </Project>

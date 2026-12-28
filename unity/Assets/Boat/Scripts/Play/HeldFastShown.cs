@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The grey that closes over the eyes while whoever was held fast is set back (World/SetFree): the same grey as over the edge of the city above the clouds; it is there only while it closes and lifts.
+// The grey that closes over the eyes while whoever was held fast is set back (People/SetFree): the same grey as over the edge of the city above the clouds; it is there only while it closes and lifts.
 public sealed class HeldFastShown : MonoBehaviour
 {
     const float Grey = 0.62f;

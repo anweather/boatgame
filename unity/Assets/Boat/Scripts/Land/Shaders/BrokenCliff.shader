@@ -142,7 +142,7 @@ Shader "Boat/Broken Cliff"
             #endif
             #include "../../Light/Shaders/GroundShade.hlsl"
             #define DARK_HAND_SHADOW FireLightShadow
-            #include "../../Air/Shaders/DarkPlaces.hlsl"
+            #include "../../Dark/Shaders/DarkPlaces.hlsl"
 
             struct Attributes
             {

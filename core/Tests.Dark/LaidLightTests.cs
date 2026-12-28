@@ -48,13 +48,13 @@ public class LaidLightTests
     [Test]
     public void FarFromTheLampsAHardShadowIsEvenedAndNearThemItStays()
     {
-        Laid[] Lit(int softened, float high)
+        LaidOne[] Lit(int softened, float high)
         {
             var place = new Room().Wall(new Vector3(-10f, 0f, -10f), new Vector3(0f, 0f, 20f), new Vector3(20f, 0f, 0f), 20).Wall(new Vector3(0f, high * 0.5f, -10f), new Vector3(10f, 0f, 0f), new Vector3(0f, 0f, 20f), 1).Place();
             (place.lamps, place.softened) = (new[] { Lamp(new Vector3(0f, high, 0f), 3, 400f) }, softened);
             return new LaidLight(place).OfSolid();
         }
-        float Step(Laid[] l) => Enumerable.Range(1, 19).Max(i => Mathf.Abs(LaidLight.Bright(l[10 + 21 * i].Lamps) - LaidLight.Bright(l[10 + 21 * (i - 1)].Lamps)));
+        float Step(LaidOne[] l) => Enumerable.Range(1, 19).Max(i => Mathf.Abs(LaidLight.Bright(l[10 + 21 * i].Lamps) - LaidLight.Bright(l[10 + 21 * (i - 1)].Lamps)));
         Assert.Less(Step(Lit(7, 14f)), Step(Lit(0, 14f)) * 0.5f);
         Assert.AreEqual(Step(Lit(0, 2f)), Step(Lit(7, 2f)), Step(Lit(0, 2f)) * 0.01f);
         Assert.IsTrue(Lit(7, 14f).Where(l => LaidLight.Bright(l.first) > 0f).All(l => l.firstGroup == 3));
@@ -167,7 +167,7 @@ public class LaidLightTests
         for (int i = 0; i < fields.Length; i++) Assert.AreEqual(i * 4, (int)Marshal.OffsetOf<LaidCorner>(fields[i]), fields[i]);
         foreach (var way in new[] { Vector3.up, Vector3.down, Vector3.left, new Vector3(0.3f, -0.8f, 0.5f).normalized, new Vector3(-0.6f, 0.1f, -0.7f).normalized })
         {
-            var laid = new Laid { first = new Vector3(0.002f, 0.4f, 5f), second = new Vector3(0.01f, 0f, 0.3f), sky = 0.0031f, way = way * 0.7f, firstGroup = 7, secondGroup = 90, thrown = new Vector4(0f, 0.001f, 0.02f, 0.2f) };
+            var laid = new LaidOne { first = new Vector3(0.002f, 0.4f, 5f), second = new Vector3(0.01f, 0f, 0.3f), sky = 0.0031f, way = way * 0.7f, firstGroup = 7, secondGroup = 90, thrown = new Vector4(0f, 0.001f, 0.02f, 0.2f) };
             var corner = LaidCorner.Of(laid);
             Assert.AreNotEqual(0, corner.way.r);
             var back = corner.Read();
@@ -184,7 +184,7 @@ public class LaidLightTests
     public void ACornerNothingWasLaidOnIsToldFromABlackOne()
     {
         Assert.AreEqual(0, default(LaidCorner).way.r);
-        Assert.Greater(LaidCorner.Of(new Laid()).way.r, 0);
+        Assert.Greater(LaidCorner.Of(new LaidOne()).way.r, 0);
     }
 
     [Test]

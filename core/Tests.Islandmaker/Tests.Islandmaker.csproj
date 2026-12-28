@@ -26,6 +26,7 @@
     <BoatModule Include="chart;asks" Why="where the ship is built, as home's people say it (city), names the crew's asks" />
     <BoatModule Include="city" Why="the test file PeopleCityTests.cs uses TalkTowns.cs" />
     <BoatModule Include="games" Why="city's RopeGround.cs uses RopeKeeping.cs" />
+    <Compile Include="SquareFeet.cs" Link="Tests/%(Filename)%(Extension)" />
     <Compile Include="../Islands/KindPicture.cs;../Islands/DoorPicture.cs;../Islands/KitRaster.cs;../Islands/Png.cs;../Islands/FarTowns/BroughtPictured.cs;../Islands/PlanExport.cs;../Islands/BaysTool.cs;../Islands/TownWalk.cs;../Islands/TownWalked.cs;../Islands/TownTried.cs;../Islands/TownWalkMaker.cs;../Islands/TownWalkTool.cs;../Islands/TownRoute.cs;../Islands/PlaceTool.cs;../Islands/TownFeet.cs;../Islands/TownWalkedKept.cs;../Islands/TownKeepTool.cs;../Islands/TownHandsTried.cs;../Islands/TownHandsTool.cs;../Islands/TownHandsJson.cs;../Islands/TownHandsMap.cs;../Islands/Hollow/*.cs;../Islands/HollowWays/*.cs;../Islands/DeepTool.cs;../Islands/DeepTriangles.cs" Link="Tools/%(Filename)%(Extension)" />
     <BoatModule Include="air" Why="far's Reach.cs uses Air.cs" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
@@ -36,5 +37,7 @@
     <BoatModule Include="people" Why="the city's game side gives the home village's people their bodies (HomeCast.cs, #149)" />
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
     <BoatModule Include="citykind" Why="city's WordsCloth.cs uses CityKinds.cs" />
+    <BoatModule Include="wing" />
+    <BoatModule Include="dark" Why="the test file HollowCityTests.cs uses LaidCorner.cs" />
   </ItemGroup>
 </Project>

@@ -8,7 +8,7 @@ public sealed class DarkBox
 
     public readonly Vector3 low, size;
     public readonly int across, up, deep;
-    readonly Laid[] cells;
+    readonly LaidOne[] cells;
     readonly bool[] within;
     readonly bool shell;
 
@@ -42,11 +42,11 @@ public sealed class DarkBox
 
     public LaidCorner[] Cells() => shell ? throw new InvalidOperationException("the box of a house or a ship is not kept, for which of its cells lie within would be lost") : LaidCorner.Of(cells);
 
-    Laid[] Asked(Vector3[] at, LaidLight from)
+    LaidOne[] Asked(Vector3[] at, LaidLight from)
     {
         var asked = Array.FindAll(at, p => within[CellOf(p)]);
         var laid = from.Of(asked);
-        var all = new Laid[at.Length];
+        var all = new LaidOne[at.Length];
         for (int i = 0, k = 0; i < all.Length; i++)
             if (within[i]) all[i] = laid[k++];
         return all;
@@ -70,7 +70,7 @@ public sealed class DarkBox
 
     bool Beside(int i, int[] steps, bool[] rock)
     {
-        var sum = new Laid();
+        var sum = new LaidOne();
         int many = 0;
         foreach (int step in steps)
         {
@@ -125,10 +125,10 @@ public sealed class DarkBox
         return (Cell(p.z, low.z, size.z, deep) * up + Cell(p.y, low.y, size.y, up)) * across + Cell(p.x, low.x, size.x, across);
     }
 
-    public Laid At(Vector3 p)
+    public LaidOne At(Vector3 p)
     {
         int cell = CellOf(p);
-        return shell && !within[cell] ? new Laid { sky = 1f } : cells[cell];
+        return shell && !within[cell] ? new LaidOne { sky = 1f } : cells[cell];
     }
 
     public bool Holds(Vector3 p) => p.x >= low.x && p.y >= low.y && p.z >= low.z && p.x <= low.x + size.x && p.y <= low.y + size.y && p.z <= low.z + size.z;

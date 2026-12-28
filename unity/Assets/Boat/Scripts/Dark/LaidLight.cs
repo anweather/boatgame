@@ -55,7 +55,7 @@ public sealed class LaidShapes
     public LaidPlace Place(int rays, float reach) => new() { at = at.ToArray(), way = way.ToArray(), white = white.ToArray(), tris = tris.ToArray(), rays = rays, reach = reach };
 }
 
-public struct Laid
+public struct LaidOne
 {
     public Vector3 first, second, way;
     public int firstGroup, secondGroup;
@@ -85,7 +85,7 @@ public sealed class LaidLight
 
     public readonly RayTree tree;
     readonly LaidPlace place;
-    readonly Laid[] straight, bounced;
+    readonly LaidOne[] straight, bounced;
     readonly Vector3[] starts;
     readonly Heap[] heaps;
     readonly Vector3[] ways;
@@ -99,10 +99,10 @@ public sealed class LaidLight
         heaps = Heaped(place.lamps);
         thrown = Spots();
         starts = Inward();
-        straight = new Laid[place.at.Length];
-        bounced = new Laid[place.at.Length];
+        straight = new LaidOne[place.at.Length];
+        bounced = new LaidOne[place.at.Length];
         Each(place.at.Length, (i, sum) => straight[i] = Straight(starts[i], place.way[i], sum));
-        var once = new Laid[place.at.Length];
+        var once = new LaidOne[place.at.Length];
         Each(place.at.Length, (i, sum) => once[i] = Gathered(starts[i], place.way[i], i, sum));
         Even(once);
         bounced = once;
@@ -124,9 +124,9 @@ public sealed class LaidLight
         return sum;
     }
 
-    public Laid[] OfSolid()
+    public LaidOne[] OfSolid()
     {
-        var twice = new Laid[place.at.Length];
+        var twice = new LaidOne[place.at.Length];
         Each(twice.Length, (i, sum) => twice[i] = Gathered(starts[i], place.way[i], i, sum));
         Even(twice);
         Each(twice.Length, (i, sum) => twice[i] = Both(straight[i], twice[i], sum));
@@ -134,9 +134,9 @@ public sealed class LaidLight
         return twice;
     }
 
-    public Laid[] Of(Vector3[] at, Vector3[] way = null, int[] tris = null)
+    public LaidOne[] Of(Vector3[] at, Vector3[] way = null, int[] tris = null)
     {
-        var all = new Laid[at.Length];
+        var all = new LaidOne[at.Length];
         Vector3 Way(int i) => way == null ? Vector3.zero : way[i];
         Each(all.Length, (i, sum) => all[i] = Straight(at[i], Way(i), sum));
         Each(all.Length, (i, sum) => all[i] = Both(all[i], Gathered(at[i], Way(i), i, sum), sum));
@@ -222,7 +222,7 @@ public sealed class LaidLight
         return all;
     }
 
-    Laid Straight(Vector3 at, Vector3 way, LaidSum sum)
+    LaidOne Straight(Vector3 at, Vector3 way, LaidSum sum)
     {
         bool round = way == Vector3.zero;
         var from = at + way * Off;
@@ -286,7 +286,7 @@ public sealed class LaidLight
         return all;
     }
 
-    Laid Gathered(Vector3 at, Vector3 way, int number, LaidSum sum)
+    LaidOne Gathered(Vector3 at, Vector3 way, int number, LaidSum sum)
     {
         bool round = way == Vector3.zero;
         var from = at + way * Off;
@@ -313,7 +313,7 @@ public sealed class LaidLight
             {
                 int corner = place.tris[met * 3 + k];
                 float share = (k == 0 ? 1f - u - v : k == 1 ? u : v) * faces;
-                Laid a = straight[corner], b = bounced[corner];
+                LaidOne a = straight[corner], b = bounced[corner];
                 var white = place.white[corner];
                 sum.Add(a.firstGroup, Held(a.first, white) * share);
                 sum.Add(a.secondGroup, Held(a.second, white) * share);
@@ -347,7 +347,7 @@ public sealed class LaidLight
         return (x >> 8) * (Mathf.PI * 2f / 16777216f);
     }
 
-    static Laid Both(Laid a, Laid b, LaidSum sum)
+    static LaidOne Both(LaidOne a, LaidOne b, LaidSum sum)
     {
         sum.Clear();
         sum.Add(a.firstGroup, a.first);
@@ -362,7 +362,7 @@ public sealed class LaidLight
         return laid;
     }
 
-    void Even(Laid[] all)
+    void Even(LaidOne[] all)
     {
         for (int round = 0; round < place.evened; round++)
         {

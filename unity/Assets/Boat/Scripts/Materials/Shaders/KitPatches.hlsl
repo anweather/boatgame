@@ -9,7 +9,7 @@
 #include "KitLit.hlsl"
 #include "../../Air/Shaders/AiredLit.hlsl"
 #include "../../Light/Shaders/LeafLight.hlsl"
-#include "../../Air/Shaders/DarkPlaces.hlsl"
+#include "../../Dark/Shaders/DarkPlaces.hlsl"
 
 #if defined(DARK_PLACES) && defined(KIT_DARK_CORNERS)
 struct KitDarkVaryings

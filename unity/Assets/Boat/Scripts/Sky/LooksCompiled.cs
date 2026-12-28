@@ -7,7 +7,7 @@ public static class LooksCompiled
     public const int ReadyFrames = 3;
     public const string Runs = "SAND_RUNS", Floor = "GROUND_UNDERFOOT";
 
-    static readonly GlobalKeyword HouseWet = GlobalKeyword.Create("KIT_WET"), HouseCut = GlobalKeyword.Create("KIT_CUT"), GreatShadow = GlobalKeyword.Create("GREAT_SHADOW"), SeaMet = GlobalKeyword.Create("SEA_MET"), SandRuns = GlobalKeyword.Create(Runs), GroundUnderfoot = GlobalKeyword.Create(Floor), DarkPlace = GlobalKeyword.Create("DARK_PLACES");
+    static readonly GlobalKeyword HouseWet = GlobalKeyword.Create("KIT_WET"), HouseCut = GlobalKeyword.Create("KIT_CUT"), GreatShadow = GlobalKeyword.Create("GREAT_SHADOW"), SeaMet = GlobalKeyword.Create("SEA_MET"), SandRuns = GlobalKeyword.Create(Runs), GroundUnderfoot = GlobalKeyword.Create(Floor);
 
     public static void Sand(bool runs)
     {
@@ -44,7 +44,7 @@ public static class LooksCompiled
 
     public static void Squall(bool on) => Said(Word.Squall, on);
 
-    public static void Dark(bool on) => Shader.SetKeyword(DarkPlace, on);
+
     public static void Milk(bool on) => Said(Word.Milk, on);
 
     public static void RunOff(bool on) => Said(Word.RunOff, on);

@@ -37,7 +37,11 @@ Its fires are points in `Land/LidLampsFar.Others`. A flame in the bell burns bec
 
 The city in the cave behind `-hollow` (`Hollow/`): `HollowInWorld` the switch, `HollowLaid` what draws and holds it, `HollowKept` its file: `unity/docs/hollow.md`.
 
-- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.Light`, `Boat.Fire`, `Boat.Climate`, `Materials`, `LandPlan`, `Paths`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Games`, `Land`, `IslandMaker`, `Boats`,
+**Whoever is saved where nothing will be (`FairPlace`):** a place that is not there when the save is opened (a basket on its way, a beam, the bell) says where they stand instead: `FairPlace.Knows`, asked by the save for everybody ashore;
+`Loaded` says a save was opened. **What friends see together goes by `GameClock.Now`** (the host's), never `GameClock.Time` (this game's own since it began): alone they are the same number, so only two machines show the fault.
+`ComesAndGoes` says when a far city is made and given back, `ReadWhileNear` reads its file while somebody is near.
+
+- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.Light`, `Boat.Fire`, `Boat.Climate`, `Materials`, `LandPlan`, `Paths`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Games`, `Wing`, `Land`, `IslandMaker`, `Boats`,
   `Talk`, `Goals`, `BoatPlan`, `CityKindFaces`, `CityKinds`, `CityLook`, `CityFaces`, `CityScene`, `MadeIslands`, `Kit`, `KitDrawn`, `People`; no package (its `.asmdef`, held to
   `tools/work/modules.txt` by the lint). It names nothing of the game's assembly (0 upward crossings).
 - **People ahead (#1647):** a village's worker also packs its crowd (`CrowdPacked`) and near bodies (`VillagerMeshes.Pack`); `VillagePeople.HandOver` hands a piece at a time to the card, 1 ms a frame. Until then its people are the plain figures, or the crowd's; one new near body a frame. A scripted run does it at once.
@@ -286,7 +290,7 @@ one's and the chair's. `Land/CarriedElse` holds the hands, pulls the feet and pu
 ## The wings of sailcloth (brief 412, `-town peak-hanging`)
 
 `WingsInPlay` (on the town's object when its place has `MadePlace.wings`): the hands at the rack, the leap, the ground, rock, trees, sea and sky asked for the flight, who has which wing (the keeper's word, told as
-text through `World/WingHeld`), the nets. `WingsDrawn` draws both wings by how each lies, one's own, a friend's (`IShared.Wing`) and the rack, from `IslandMaker/City/Peak/WingMade`. `WingWhite` is the white of the
+text through `Wing/WingHeld`), the nets. `WingsDrawn` draws both wings by how each lies, one's own, a friend's (`IShared.Wing`) and the rack, from `IslandMaker/City/Peak/WingMade`. `WingWhite` is the white of the
 cloud (`Resources/Wing white.mat`): off outside a cloud; while it hides everything `Sky.eyeInTheWhite` stops the clouds' march.
 
 - **The rules are plain** (`World/`): `ClothWing` and `WingAir` the flight and its air, `WingFlight` one person's way down, `WingDay` the game's day as that air, `WingCarry` the hands, `WingKeeping` who has which, `WingSeen` bar,
@@ -298,13 +302,13 @@ cloud (`Resources/Wing white.mat`): off outside a cloud; while it hides everythi
 
 The three far cities (`TownInWorld` with `TownUpon`, `HollowInWorld` with `WaysInWorld`, `DeepInWorld`) are read on the
 workers and laid once somebody is within 3 km, and given back once everybody has been past 4.5 km for 20 s
-(`World/ComesAndGoes.cs`; whom it is for: `CityNear`, one's own eye, and on the keeper's machine every friend). So:
+(`City/Game/ComesAndGoes.cs`; whom it is for: `CityNear`, one's own eye, and on the keeper's machine every friend). So:
 
 - What a city makes hangs under its own transform or is given back in `GivesBack`; `node tools/check/given-back.mjs`
   lists whatever has no line that gives it back, and its test holds the three to none.
 - What the rules must remember while nobody is there is kept as the text the host tells (`chairTold`, `ropeKept`, `thirdTold`).
 - A hull on the black river waits where she lies while the river is not laid (`CavesHere.Await`, `BoatAfloat.Waits`), on whichever machine runs her, and a load lays her where she lay.
-- The way up's towns are read whole within 3 km and kept light (`TownKept.WithoutItsShapes`) once the town is let go (`World/ReadWhileNear.cs`).
+- The way up's towns are read whole within 3 km and kept light (`TownKept.WithoutItsShapes`) once the town is let go (`City/Game/ReadWhileNear.cs`).
 - A thing at rest there stays where it lies; whatever asks for the city must bear that it is not laid (`Laid`).
 - The log says `HOLLOW let go`, `HOLLOW WAYS let go`, `DEEP let go`, `TOWN let go`, `WAY UP let go`; of the raft, `BOAT ... lies still` and `floats again`.
 

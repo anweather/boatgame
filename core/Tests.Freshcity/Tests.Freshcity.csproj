@@ -5,5 +5,13 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="freshcity;world;landplan;islandmaker;citykindfaces;materials;paths;kit" />
+    <BoatModule Include="climate" Why="islandmaker's HomeVillageRuin.cs uses StormShape.cs" />
+    <BoatModule Include="fire" Why="islandmaker's HomeParts.cs uses HearthFlames.cs" />
+    <BoatModule Include="light" Why="islandmaker's TownLamps.cs uses CanopyLamps.cs" />
+    <BoatModule Include="leaves" Why="islandmaker's HomeFallen.cs uses CutLeaves.cs" />
+    <BoatModule Include="frame" Why="landplan's WindCushion.cs uses TrueSize.cs" />
+    <BoatModule Include="faces" Why="islandmaker's SmallPlace.cs uses SeatsLaid.cs" />
+    <BoatModule Include="wing" Why="islandmaker's WingMade.cs uses WingSeen.cs" />
+    <BoatModule Include="dark" Why="landplan's GorgeDark.cs uses LaidLight.cs" />
   </ItemGroup>
 </Project>

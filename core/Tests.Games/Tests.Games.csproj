@@ -25,5 +25,6 @@
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
     <BoatModule Include="kit" Why="the land's HomePlaceRecipes.cs lays the home island's places in the building kit's shapes (#1555)" />
     <BoatModule Include="citykindfaces" Why="the kit's KitRecipe.cs names BuildingRole" />
+    <BoatModule Include="dark" Why="landplan's GorgeDark.cs uses LaidLight.cs" />
   </ItemGroup>
 </Project>

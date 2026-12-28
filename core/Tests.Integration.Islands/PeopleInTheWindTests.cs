@@ -20,8 +20,8 @@ public class PeopleInTheWindTests
         var island = grown.Home(1);
         var palms = PalmGroves.Place(island, 1).Select(p => (island.centre + p.Foot, p.height)).ToList();
         var plan = HomeInTheStorm.Village(island, 1);
-        ours = new HomeInTheStorm(island, plan, palms, new StormHours(1));
-        eyed = new HomeInTheStorm(island, plan, palms, new StormHours(1, 45f));
+        ours = new HomeInTheStorm(island, plan, palms, new HoursOfStorm(1));
+        eyed = new HomeInTheStorm(island, plan, palms, new HoursOfStorm(1, 45f));
     }
 
     [Test]

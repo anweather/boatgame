@@ -29,7 +29,7 @@ Visitors with simple wills (along walls, to the farthest thing seen, somewhere a
 
 ## Whoever is held fast gets free again (brief 446)
 
-One rule ends the traps in the list and the next ones, on foot anywhere and on decks (`World/HeldFast`, `FirmPlaces`, `SetFree`; `Play/SailorHeldFast`; `-nobody-set-back` turns it off): ten seconds of one's own trying, four clearly different ways, two jumps, not half a metre: the grey closes and one stands where one last walked freely, a few metres off, with what the hands held. Whoever comes free while the grey closes stays where they are.
+One rule ends the traps in the list and the next ones, on foot anywhere and on decks (`People/HeldFast`, `FirmPlaces`, `SetFree`; `Play/SailorHeldFast`; `-nobody-set-back` turns it off): ten seconds of one's own trying, four clearly different ways, two jumps, not half a metre: the grey closes and one stands where one last walked freely, a few metres off, with what the hands held. Whoever comes free while the grey closes stays where they are.
 
 **The list above, gone to again by seed and second.** Nine of the ten places above the clouds and all seven in the cave: free 12.7 to 14.4 s after they last came half a metre (`VisitorsTests` holds fifteen of them). They stand 3 to 8 m off, or on the ledge they fell from (14 and 42 m). Left as they were:
 

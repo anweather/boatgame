@@ -29,7 +29,7 @@ public static class Program
         island = IslandPlan.Home(Seed);
         palms = PalmGroves.Place(island, Seed).Select(p => (island.centre + p.Foot, p.height)).ToList();
         plan = HomeInTheStorm.Village(island, Seed);
-        var storms = Strengths.AsParallel().AsOrdered().WithDegreeOfParallelism(4).Select(c => new HomeInTheStorm(island, plan, palms, new StormHours(Seed, c))).ToList();
+        var storms = Strengths.AsParallel().AsOrdered().WithDegreeOfParallelism(4).Select(c => new HomeInTheStorm(island, plan, palms, new HoursOfStorm(Seed, c))).ToList();
         var ours = storms[0];
         var text = new StringBuilder("# The numbers\n\nWritten by `core/Experiments/PeopleInTheWind`; seed 1, the wind in m/s. The same every time.\n");
         Body(text);

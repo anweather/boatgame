@@ -8,13 +8,13 @@ public static class LaidSoft
     public const float SharpWithin = 5f, SoftOver = 8f, Share = 0.7f;
     const int Part = 512;
 
-    public static void Even(Vector3[] at, Vector3[] way, int[] tris, LaidLamp[] lamps, int rounds, Laid[] light)
+    public static void Even(Vector3[] at, Vector3[] way, int[] tris, LaidLamp[] lamps, int rounds, LaidOne[] light)
     {
         if (rounds == 0 || lamps.Length == 0 || light.Length == 0) return;
         var (own, first) = Welded(at, way);
         var (from, to) = Joined(own, first.Length, tris);
         var soft = new float[first.Length];
-        var now = new Laid[first.Length];
+        var now = new LaidOne[first.Length];
         for (int i = 0; i < first.Length; i++) now[i] = light[first[i]];
         LowWork.For(0, Parts(first.Length), part =>
         {
@@ -68,9 +68,9 @@ public static class LaidSoft
         return (from, to);
     }
 
-    static Laid[] Once(Laid[] was, int[] from, int[] to, float[] soft)
+    static LaidOne[] Once(LaidOne[] was, int[] from, int[] to, float[] soft)
     {
-        var now = new Laid[was.Length];
+        var now = new LaidOne[was.Length];
         LowWork.For(0, Parts(was.Length), part =>
         {
             var sum = new LaidSum();
@@ -79,14 +79,14 @@ public static class LaidSoft
         return now;
     }
 
-    static Laid Between(Laid[] was, int i, int[] from, int[] to, float soft, LaidSum sum)
+    static LaidOne Between(LaidOne[] was, int i, int[] from, int[] to, float soft, LaidSum sum)
     {
         int many = from[i + 1] - from[i];
         if (soft <= 0f || many == 0) return was[i];
         sum.Clear();
         float sky = 0f, each = soft / many;
         var thrown = Vector4.zero;
-        void Take(Laid l, float share)
+        void Take(LaidOne l, float share)
         {
             sum.Add(l.firstGroup, l.first * share);
             sum.Add(l.secondGroup, l.second * share);

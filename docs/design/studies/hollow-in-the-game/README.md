@@ -1,6 +1,6 @@
 # The city in the cave, raised by the game
 
-**The lake, for whoever ends a dark way at it:** the hall is drawn a second time upside down under the sheet, and `Air/Shaders/StillWater.shader` reads that from the picture and depth URP has already copied; every dot is bent by six slow sines of a few millimetres (`StillRipple.hlsl`), by how far what it mirrors stands beyond the water.
+**The lake, for whoever ends a dark way at it:** the hall is drawn a second time upside down under the sheet, and `Dark/Shaders/StillWater.shader` reads that from the picture and depth URP has already copied; every dot is bent by six slow sines of a few millimetres (`StillRipple.hlsl`), by how far what it mirrors stands beyond the water.
 Ripples finer than a dot are not drawn but spread it along the line of sight in eight readings, so a lamp runs down in a longer streak the farther it is; use `Resources/Still water.mat` on any flat sheet, with what it should mirror drawn at a scale of -1 in height under it.
 
 Briefs 360 and 401, 24 December 2026. The city of `docs/design/cities/hollow/`, so far a web page, now laid by the game's own code from a kept file, drawn by the game's own shaders, and walked on the shapes a body meets in the game. Behind `-hollow`, off. **Nobody has seen it in Unity;** opening it, the ten eyes and the stand-ins are in `unity/docs/hollow.md`.

@@ -1,4 +1,4 @@
-// The dark place nearest the eye handed to the shaders (-dark-places, DarkPlaces, Air/Shaders/DarkPlaces.hlsl): its box of light as three small textures, sent when it is reached and when a group of its lamps is dimmed, its way into the world every frame, the sun's beam through its roof and the dust in it, the lamps in hands with their one shadow, and how far the eye has opened. Out of doors, with no such place near, the shaders are the ones without it and this asks one distance a place a frame.
+// The dark place nearest the eye handed to the shaders (-dark-places, DarkPlaces, Dark/Shaders/DarkPlaces.hlsl): its box of light as three small textures, sent when it is reached and when a group of its lamps is dimmed, its way into the world every frame, the sun's beam through its roof and the dust in it, the lamps in hands with their one shadow, and how far the eye has opened. Out of doors, with no such place near, the shaders are the ones without it and this asks one distance a place a frame.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,7 +6,14 @@ public class DarkPlacesShown : MonoBehaviour
 {
     public const float DustThick = 0.0032f, DustDrifts = 0.5f, DriftRate = 0.02f, BeamLong = 220f, SumsApart = 0.2f, PushedBy = 0.8f;
     const string DustLook = "Dark beam";
-    const int Around = 32;
+    const int Around = 32, ReadyFrames = 3;
+
+    static class Compiled
+    {
+        static readonly UnityEngine.Rendering.GlobalKeyword word = UnityEngine.Rendering.GlobalKeyword.Create("DARK_PLACES");
+
+        public static void In(bool on) => Shader.SetKeyword(word, on);
+    }
 
     static readonly int ToBoxId = Shader.PropertyToID("_DarkToBox"), CellId = Shader.PropertyToID("_DarkCell"), MomentsId = Shader.PropertyToID("_DarkMoments"), HazeId = Shader.PropertyToID("_DarkHaze"), EyeId = Shader.PropertyToID("_DarkEye"),
         MouthId = Shader.PropertyToID("_DarkMouth"), ToSunId = Shader.PropertyToID("_DarkToSun"), GroupsId = Shader.PropertyToID("_DarkGroups"), LightId = Shader.PropertyToID("_DarkLight"), WayId = Shader.PropertyToID("_DarkWay"), ThrownId = Shader.PropertyToID("_DarkThrown"),
@@ -21,7 +28,7 @@ public class DarkPlacesShown : MonoBehaviour
     Mesh cylinder;
     Material dust;
     bool compiled;
-    int summed, readying = LooksCompiled.ReadyFrames;
+    int summed, readying = ReadyFrames;
     float sumAgain;
     Vector3 air;
 
@@ -36,7 +43,7 @@ public class DarkPlacesShown : MonoBehaviour
 
     void OnDisable()
     {
-        LooksCompiled.Dark(compiled = false);
+        Compiled.In(compiled = false);
         DarkPlaces.Now.here = false;
         DarkPlaces.Now.shadowed = -1;
     }
@@ -96,7 +103,7 @@ public class DarkPlacesShown : MonoBehaviour
         DarkPlaces.Now.shadowed = near ? hands.Shadowed : -1;
         DarkPlaces.Now.torch = hands.ShadowedAt;
         bool wanted = near || eye.Open || readying-- > 0;
-        if (wanted != compiled) LooksCompiled.Dark(compiled = wanted);
+        if (wanted != compiled) Compiled.In(compiled = wanted);
         Shader.SetGlobalFloat(OpensId, eye.Gain);
         Shader.SetGlobalFloat(BlackId, eye.Blackness(shown?.blackness ?? 0f, most));
         Shader.SetGlobalVector(EyeId, new Vector4(sky, 0f, 0f, 0f));

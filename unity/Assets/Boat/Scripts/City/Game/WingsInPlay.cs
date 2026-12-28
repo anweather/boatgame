@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Linq;
 using UnityEngine;
 
-// The wings of sailcloth of the city above the clouds in play (brief 412; -town peak-hanging, PlaceWings): taken off their rack with both hands, carried, folded where there is no room and open on the boards of the Lip, hung back, or leapt with. The rules are plain (World/WingCarry, WingFlight, WingDay, WingKeeping); here the hands, the ground, the rock and the trees, the sea and the sky are asked, the machine that keeps the world decides who has which wing and tells the others, and whoever is caught in the nets is set back by the rack. Drawn by WingsDrawn, the white of a cloud by WingWhite.
+// The wings of sailcloth of the city above the clouds in play (brief 412; -town peak-hanging, PlaceWings): taken off their rack with both hands, carried, folded where there is no room and open on the boards of the Lip, hung back, or leapt with. The rules are plain (Wing/WingCarry, WingFlight, WingDay, WingKeeping); here the hands, the ground, the rock and the trees, the sea and the sky are asked, the machine that keeps the world decides who has which wing and tells the others, and whoever is caught in the nets is set back by the rack. Drawn by WingsDrawn, the white of a cloud by WingWhite.
 public sealed class WingsInPlay : MonoBehaviour
 {
     public const float LooksEvery = 0.5f, TellsEvery = 5f, RockRound = 0.9f, RockFrom = 0.6f, TreeRound = 1.6f, FlapsEvery = 0.55f, Beyond = 40f;

@@ -1,7 +1,8 @@
-// The form of the cloud on an island's peak: its place, its envelope (Air/Shaders/PeakShape.hlsl; a table's cloth and a pour over a saddle have their own here), how thick it is and how it meets the ground, asked by the two shaders that must
-// agree on it: PeakCap.shader, which draws it, and ToneCurve.shader, which takes land that stands behind it for the sky behind it (CapBefore), or the
-// peak shows through its cloud as a pale dome at a low sun. ForestBeacon.cs hands the numbers to both, to the tone curve those of the nearest peak's
-// cloud. Included after Air.hlsl and wherever _CloudShape and _CloudDensity are declared.
+// The form of the cloud on an island's peak: its place, its envelope (Air/Shaders/PeakShape.hlsl; a table's cloth and a pour over a saddle have their
+// own here), how thick it is and how it meets the ground, asked by the two shaders that must agree on it: PeakCap.shader, which draws it, and
+// ToneCurve.shader, which takes land that stands behind it for the sky behind it (CapBefore), or the peak shows through its cloud as a pale dome at a
+// low sun. ForestBeacon.cs hands the numbers to both, to the tone curve those of the nearest peak's cloud. Included after Air.hlsl and wherever
+// _CloudShape and _CloudDensity are declared.
 #ifndef BOAT_PEAK_CAP_FORM
 #define BOAT_PEAK_CAP_FORM
 

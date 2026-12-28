@@ -103,7 +103,7 @@ public static class FarSights
 
     public static float Reaches(FarSight sight, Vector2 wind) => sight.kind == FarSightKind.Smoke ? wind.magnitude * WindCarries * Lives(sight) + sight.wide * 3f : sight.wide * 1.2f;
 
-    public static int Most(FarSight sight) => sight.kind == FarSightKind.Smoke ? (sight.burns ? Puffs : 2 * Puffs) + 1 : sight.kind == FarSightKind.Birds ? TrueSize.On ? MostKnots + Singles : MostKnots : 0;
+    public static int Most(FarSight sight) => sight.kind == FarSightKind.Smoke ? Puffs + 1 : sight.kind == FarSightKind.Birds ? TrueSize.On ? MostKnots + Singles : MostKnots : 0;
 
     public static float CookedLarger(FarSight sight, float away) => Mathf.Clamp(away / CookedAsSeen, 1f, Mathf.Max(1f, sight.high * SignShare / CookedHigh));
 
@@ -158,7 +158,7 @@ public static class FarSights
             var at = s.at + new Vector3(drift.x + a * r, s.high * climbed + b * r * 0.7f, drift.y + c * r);
             float opacity = thick * Mathf.Clamp01(t * 30f) * Mathf.Pow(1f - t, 1.3f);
             float foot = s.burns ? Mathf.Clamp01(1f - t / FootLit) : 0f;
-            into.Add(new FarSpeck { at = at, radius = r, opacity = opacity, colour = s.burns ? Ash : Haze, glow = foot * (1f - day) });
+            into.Add(new FarSpeck { at = at, radius = r, opacity = opacity, colour = Ash, glow = foot * (1f - day) });
         }
         into.Add(new FarSpeck { at = s.at, radius = s.wide * 0.35f, opacity = 0f, colour = Ash, glow = s.burns ? 1f - day : 0f });
     }

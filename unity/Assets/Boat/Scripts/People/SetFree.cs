@@ -18,7 +18,7 @@ public sealed class SetFree
         firm.Forget();
     }
 
-    public bool Step(in Tries t, Func<Vector3, bool> stands, float dt, out Vector3 to)
+    public bool Step(in HeldTries t, Func<Vector3, bool> stands, float dt, out Vector3 to)
     {
         to = t.at;
         if (edge.Falls)

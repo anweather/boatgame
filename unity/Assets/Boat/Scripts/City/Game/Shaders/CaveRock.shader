@@ -52,9 +52,9 @@ Shader "Boat/Cave Rock"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma shader_feature_local _CAVE_MIRRORED
             #define DARK_PLACES
-            #include "../../../World/Shaders/FireLight.hlsl"
+            #include "../../../Light/Shaders/FireLight.hlsl"
             #define DARK_HAND_SHADOW FireLightShadow
-            #include "../../../Air/Shaders/DarkPlaces.hlsl"
+            #include "../../../Dark/Shaders/DarkPlaces.hlsl"
             #include "CaveStone.hlsl"
 
             struct Attributes

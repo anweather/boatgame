@@ -25,7 +25,7 @@ public sealed class FirmPlaces
 
     static float Flat(Vector3 by) => new Vector2(by.x, by.z).magnitude;
 
-    public void Step(in Tries t)
+    public void Step(in HeldTries t)
     {
         var gone = t.at - last;
         bool from = seen && !t.apart && gone.magnitude < Carried;

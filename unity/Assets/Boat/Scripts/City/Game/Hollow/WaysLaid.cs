@@ -164,7 +164,7 @@ public sealed class WaysLaid : MonoBehaviour
     MeshRenderer Behind((Vector3[] at, int[] tris) black)
     {
         var (at, tris) = black;
-        var dark = LaidCorner.Of(new Laid { way = Vector3.up });
+        var dark = LaidCorner.Of(new LaidOne { way = Vector3.up });
         var mesh = TownDrawn.Lit("Behind the ways", RockCorner, at.Select(p => new WaysCorner { at = p, way = new Color32(127, 255, 127, 255) }).ToArray(), tris, at.Select(_ => dark).ToArray());
         own.Add(mesh);
         var r = Shown("Behind", Vector3.zero, mesh, Resources.Load<Material>(RockLook));

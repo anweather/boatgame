@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The light laid into the two ways once, when they are kept (WaysKept, `hollow-ways-keep`): the day as far as it gets in at the sea cave, down the slit and into the cove, its glimmer in the water one dives through, and where the ways come out the glow of the city's lamps, each with two bounces off the rock (World/LaidLight); nothing else in there gives light. On every corner near and far, on what lies about, and in the box for what moves. And what can be seen from where (WaysSeen), by the same rays.
+// The light laid into the two ways once, when they are kept (WaysKept, `hollow-ways-keep`): the day as far as it gets in at the sea cave, down the slit and into the cove, its glimmer in the water one dives through, and where the ways come out the glow of the city's lamps, each with two bounces off the rock (Dark/LaidLight); nothing else in there gives light. On every corner near and far, on what lies about, and in the box for what moves. And what can be seen from where (WaysSeen), by the same rays.
 public static class WaysLit
 {
     public const int Rays = 24, BoxMost = 260000, Looks = 12000, Walls = 2;

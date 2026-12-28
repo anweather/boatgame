@@ -27,7 +27,7 @@ Shader "Boat/Still Water"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
             #define AIR_LOOKS
-            #include "Air.hlsl"
+            #include "../../Air/Shaders/Air.hlsl"
             #include "DarkPlaces.hlsl"
             #include "StillRipple.hlsl"
 

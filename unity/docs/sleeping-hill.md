@@ -45,7 +45,7 @@ In play the menu's Debug page goes to the beach, the cove, the hole in the hill 
 | **Where they stand: a line each** | `SleepingHillPlace.All`: a bearing and a distance from home. Change the line and nothing else |
 | An island of the world, its ground made when somebody is near | `LandPlan/StandingIsle.cs`, `GroundWhenAsked.cs`; handed in by `MadeIslands/HillsHanded.cs` |
 | Openings in a ground that has one height a spot | `LandPlan/GroundPatch.cs` (whole squares of the grid left out, finer ground laid in them, cut where the cave's air is), raised by `Land/Raising/GroundOpeningsStep.cs` |
-| Who sees what from where | `LandPlan/Hollow/HollowOutside.cs`; `World/ShutIn.cs` asked by `Islands`, `FarShapes` and `Sea` |
+| Who sees what from where | `LandPlan/Hollow/HollowOutside.cs`; `Faces/ShutIn.cs` asked by `Islands`, `FarShapes` and `Sea` |
 | The city's rock without its seaward wall | `HollowSeaward`, `CityOpened.UnderAHill` |
 | The signs (nothing draws them yet but the smoke) | `HillSigns.cs` |
 | The cloth of cloud before a hard wind | `Sky/TableCloth.cs`, drawn by `City/Game/Hollow/HillClothShown.cs`. Look at its cost a frame (`HillClothShown.Update` says the main thread's; the card's is not known) |

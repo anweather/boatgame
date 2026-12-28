@@ -98,6 +98,8 @@ Scripts/Chances/                 shared
 Scripts/Leaves/                  shared
 Scripts/Light/                   shared
 Scripts/Fire/                    shared
+Scripts/Wing/                    shared
+Scripts/Dark/                    shared
 Scripts/Climate/                 shared
 Scripts/Frame/SmallLevels.cs     middle
 Scripts/Frame/SmallStandIns.cs   middle

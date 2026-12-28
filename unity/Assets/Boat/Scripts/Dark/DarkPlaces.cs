@@ -49,7 +49,7 @@ public sealed class DarkNow
 
 public static class DarkPlaces
 {
-    public const string Flag = "-dark-places", HollowFlag = "-hollow", WaysFlag = "-hollow-ways";
+    public const string Flag = "-dark-places", HollowFlag = CitySwitches.Hollow, WaysFlag = CitySwitches.HollowWays;
     public const float Within = 25f, KeptWithin = 30f, HandShare = 0.5f;
 
     public static readonly bool On = CommandLine.Has(Flag) || CommandLine.Has(HollowFlag) || CommandLine.Has(WaysFlag);

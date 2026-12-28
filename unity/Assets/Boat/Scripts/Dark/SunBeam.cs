@@ -1,4 +1,4 @@
-// The sun through one hole in a dark place's roof: which places its beam lights at the sun's true height and bearing, where its spot lies, how long a line of sight runs through it, and which of the few moments whose thrown-back light was laid beforehand (LaidLight) count now, and how much. The shader's own sums are the same (Air/Shaders/DarkBeam.hlsl).
+// The sun through one hole in a dark place's roof: which places its beam lights at the sun's true height and bearing, where its spot lies, how long a line of sight runs through it, and which of the few moments whose thrown-back light was laid beforehand (LaidLight) count now, and how much. The shader's own sums are the same (Dark/Shaders/DarkBeam.hlsl).
 using UnityEngine;
 
 public struct SunThrown

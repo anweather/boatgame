@@ -18,7 +18,7 @@ public struct LaidCorner
 
     static float SignedBack(byte b) => (b - 128) / 127f;
 
-    public static LaidCorner Of(in Laid laid)
+    public static LaidCorner Of(in LaidOne laid)
     {
         float sure = Mathf.Min(1f, laid.way.magnitude);
         var way = sure > 1e-4f ? laid.way / sure : Vector3.up;
@@ -35,11 +35,11 @@ public struct LaidCorner
         };
     }
 
-    public Laid Read()
+    public LaidOne Read()
     {
         float x = SignedBack(way.r), z = SignedBack(way.g), y = 1f - Mathf.Abs(x) - Mathf.Abs(z);
         if (y < 0f) (x, z) = ((1f - Mathf.Abs(z)) * (x < 0f ? -1f : 1f), (1f - Mathf.Abs(x)) * (z < 0f ? -1f : 1f));
-        return new Laid
+        return new LaidOne
         {
             first = new Vector3(Back(first.r), Back(first.g), Back(first.b)) * Brightest,
             second = new Vector3(Back(second.r), Back(second.g), Back(second.b)) * Brightest,
@@ -51,7 +51,7 @@ public struct LaidCorner
         };
     }
 
-    public static LaidCorner[] Of(Laid[] all)
+    public static LaidCorner[] Of(LaidOne[] all)
     {
         var corners = new LaidCorner[all.Length];
         for (int i = 0; i < all.Length; i++) corners[i] = Of(all[i]);

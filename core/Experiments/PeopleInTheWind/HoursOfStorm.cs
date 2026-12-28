@@ -12,7 +12,7 @@ public struct StormMoment
     public readonly float Lull => 1f - WindGusts.Capped(gusts);
 }
 
-public sealed class StormHours
+public sealed class HoursOfStorm
 {
     public const float From = -4200f, To = 3600f, Every = 5f, WetFrom = 60f, OurStrongest = 37f, OurTop = 36.1f;
 
@@ -23,7 +23,7 @@ public sealed class StormHours
     public readonly StormShape shape;
     readonly StormMoment[] at;
 
-    public StormHours(int seed, float strongest = OurStrongest)
+    public HoursOfStorm(int seed, float strongest = OurStrongest)
     {
         this.seed = seed;
         this.strongest = strongest;
