@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
+import { rowChosen } from '../../lib/menu-rows.mjs';
 
 const usage = `node tools/measure/play/debug-menu.mjs [--film <folder>]
     a line for each press and check, then "debug menu: as meant" or "debug menu: NOT as meant"`;
@@ -36,14 +37,7 @@ async function press(button) {
   await wait(250);
 }
 
-async function downTo(label, most = 40) {
-  for (let i = 0; i < most; i++) {
-    const s = await state();
-    if (s.chosen.startsWith(label)) return s;
-    await press('DpadDown');
-  }
-  return state();
-}
+const downTo = (label) => rowChosen(label, { state, down: () => press('DpadDown'), starts: true });
 
 try {
   if (filmTo) await take('debug-menu.mjs');
