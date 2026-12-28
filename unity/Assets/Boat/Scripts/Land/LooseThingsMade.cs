@@ -83,9 +83,9 @@ public partial class LooseThings
 
     public Loose MakeNew(LooseKind kind, Vector3 at, Quaternion turn) => MakeThing(kind, nextId++, at, turn);
 
-    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Lamp ? MakeLamp(id, at, turn) : kind == LooseKind.LidLamp ? MakeLidLamp(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Cloth ? MakeCloth(id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : kind == LooseKind.GuestsBundle ? MakeGuestsBundle(id, at, turn) : kind == LooseKind.Parcel ? MakeParcel(id, at, turn) : FoundThings.Is(kind) ? MakeFound(kind, id, at, turn) : MakeSail(kind, id, at, turn);
+    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Lamp ? MakeLamp(id, at, turn) : kind == LooseKind.LidLamp ? MakeLidLamp(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Cloth ? MakeCloth(id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : kind == LooseKind.GuestsBundle ? MakeGuestsBundle(id, at, turn) : kind == LooseKind.Parcel ? MakeParcel(id, at, turn) : kind is LooseKind.BlueKite or LooseKind.SaltCake ? MakeGiven(kind, id, at, turn) : FoundThings.Is(kind) ? MakeFound(kind, id, at, turn) : MakeSail(kind, id, at, turn);
 
-    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.Lamp;
+    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.Lamp || kind is (int)LooseKind.BlueKite or (int)LooseKind.SaltCake;
 
     static Material Wood()
     {
@@ -253,6 +253,19 @@ public partial class LooseThings
         go.AddComponent<SphereCollider>().radius = CarriedParts.NutSize * 0.44f;
         PartsDrawn.Draw(go.transform, "Nut", CarriedParts.Coconut(CarriedParts.NutSize), BuildingKit.Of(KitLook.Log));
         var x = Add(go.transform, LooseKind.Coconut, Haul.NutMass, CarriedParts.NutSize * 0.44f, id);
+        x.Moved = true;
+        nextId = Mathf.Max(nextId, id + 1);
+        return x;
+    }
+
+    public Loose MakeGiven(LooseKind kind, int id, Vector3 at, Quaternion turn)
+    {
+        bool kite = kind == LooseKind.BlueKite;
+        var go = new GameObject(kite ? "Reel of the blue kite" : "Cake of salt");
+        go.transform.SetPositionAndRotation(at, turn);
+        go.AddComponent<BoxCollider>().size = kite ? new Vector3(CarriedParts.ReelWide, CarriedParts.ReelThick, CarriedParts.ReelThick) : new Vector3(CarriedParts.SaltWide, CarriedParts.SaltHigh, CarriedParts.SaltWide);
+        PartsDrawn.Draw(go.transform, "Given", kite ? CarriedParts.KiteReel() : CarriedParts.SaltCake(), BuildingKit.Of(KitLook.Cloth));
+        var x = Add(go.transform, kind, kite ? 0.6f : 3f, (kite ? CarriedParts.ReelThick : CarriedParts.SaltHigh) * 0.5f, id);
         x.Moved = true;
         nextId = Mathf.Max(nextId, id + 1);
         return x;

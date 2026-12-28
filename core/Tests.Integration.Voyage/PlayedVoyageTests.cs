@@ -14,9 +14,9 @@ public class PlayedVoyageTests
     [OneTimeTearDown]
     public void AsItWas() => SeaInPlay.Ends(before);
 
-    static PlayedVoyage Played(int seed, int players, PlayedPace pace, bool saves = false)
+    static PlayedVoyage Played(int seed, int players, PlayedPace pace, bool saves = false, ThreeSites three = null)
     {
-        var v = new PlayedVoyage(seed, players, pace) { saves = saves };
+        var v = new PlayedVoyage(seed, players, pace) { saves = saves, three = three };
         v.Wakes();
         v.EarnsTheShip();
         v.SailsForTheSong();
@@ -114,6 +114,17 @@ public class PlayedVoyageTests
         var v = Played(world, players, pace == "slow" ? PlayedPace.Slow : PlayedPace.Ordinary);
         Assert.IsEmpty(v.faults, string.Join("\n", v.faults));
         Assert.IsFalse(double.IsNaN(v.picture), "the last picture");
+    }
+
+    [Test]
+    [Category("Long")]
+    public void WithTheThreeCitiesOnTheWayItStillComesToTheLastPicture([Values(1, 2, 3, 4)] int world, [Values(1, 2)] int players, [Values("without", "near", "far")] string peak)
+    {
+        var v = Played(world, players, PlayedPace.Ordinary, three: peak == "without" ? null : ThreeCitiesPlaced.Of(world, peak == ThreeSites.Far));
+        TestContext.Out.WriteLine(v.Counted());
+        Assert.IsEmpty(v.faults, string.Join("\n", v.faults));
+        Assert.IsFalse(double.IsNaN(v.picture), "the last picture");
+        Assert.AreEqual(peak == "without" ? 0 : 3, v.stoodAt.Count, "each of the three stood in once");
     }
 
     [Test]

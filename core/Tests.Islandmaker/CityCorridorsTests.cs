@@ -1,4 +1,4 @@
-// Chalk's squares read as squares and its lanes as corridors (C114, the user after C112's stills: the squares hardly read as squares, the paving patchy on the slope with grass through it, the three-floor houses standing back behind grass banks): on Tonos every plot on a square's edge is a shop or a works, the homes lost made up by two households to a home so it still houses its 239 households; its flint houses mix two and three floors, two on a shallow plot and for the poor, and (C125) by its quarter's look where it names floors (three on the hill, two at most in the poor quarter); every home's front stands within the building line of a street's or a square's edge with its floor within a door step of the street there; every square's ground is levelled at its top, or where it stood farther off stepped a step at a time (where two squares overlap, the first laid's ground; C115: the island's main street from the landing too ends on a square's edge); and a city whose rules ask for none of this lays its homes as before.
+// Chalk's squares read as squares and its lanes as corridors (C114, the user after C112's stills: the squares hardly read as squares, the paving patchy on the slope with grass through it, the three-floor houses standing back behind grass banks): on Tonos every plot on a square's edge is a shop or a works, the homes lost made up by two households to a home so it still houses its 239 households; its flint houses mix two and three floors, two on a shallow plot and for the poor, and (C125) by its quarter's look where it names floors (three on the hill, two at most in the poor quarter); every home's front stands within the building line of a street's or a square's edge with its floor within a door step of the street there; every square's ground is levelled at its top (where two squares overlap, the first laid's ground; C115: the island's main street from the landing too ends on a square's edge); and a city whose rules ask for none of this lays its homes as before.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -74,47 +74,30 @@ public class CityCorridorsTests
     }
 
     [Test]
-    public void EverySquaresGroundIsLevelledAtItsTopOrStepped()
+    public void EverySquaresGroundIsLevelledAtItsTop()
     {
         var (shape, plan) = Tonos();
         var squares = plan.areas.Where(CitySquares.IsSquare).ToList();
-        Assert.AreEqual(squares.Count, plan.levelled);
+        Assert.AreEqual(plan.areas.Count(a => LevelPlaces.Is(a) && !LevelPlaces.Small(a)), plan.levelled);
         int whole = 0;
         foreach (var a in squares)
         {
             Assert.IsFalse(float.IsNegativeInfinity(a.top), $"{a.name} has no top");
-            int all = 0, level = 0, stepped = 0, banked = 0;
+            int all = 0, level = 0;
             for (float z = -a.radius; z <= a.radius; z += Every)
                 for (float x = -a.radius; x <= a.radius; x += Every)
                 {
                     var q = a.at + new Vector2(x, z);
-                    if (x * x + z * z > a.radius * a.radius || (squares.FirstOrDefault(o => (q - o.at).sqrMagnitude <= o.radius * o.radius) ?? a) != a || plan.streets.Exists(s => s.way.Near(q) && s.way.Nearest(q, out _) <= s.way.halfWidth + StreetBeds.Shoulder)) continue;
+                    if (x * x + z * z > a.radius * a.radius || a.shelf.Off(q) > 0f || (q - plan.quay).magnitude <= StreetBedLaying.QuayClear + StreetBeds.KeptFade || (squares.FirstOrDefault(o => (q - o.at).sqrMagnitude <= o.radius * o.radius) ?? a) != a || plan.streets.Exists(s => s.way.Near(q) && s.way.Nearest(q, out _) <= s.way.halfWidth + StreetBeds.Shoulder)) continue;
                     float h = shape.Height(q);
                     all++;
-                    float off = h - a.top, onStep = Mathf.Abs(off - Mathf.Round(off / plan.Rules.squareStep) * plan.Rules.squareStep);
-                    if (Mathf.Abs(off) <= LevelWithin) level++;
-                    else if (Mathf.Abs(off) > plan.Rules.squareRise && onStep <= LevelWithin) stepped++;
-                    else
-                    {
-                        Assert.IsTrue(Banked(plan, q, h), $"{a.name}: {h:0.00} m at {q - a.at}, its top {a.top:0.00} m, neither level with it, nor on a step, nor on a lower street's bank");
-                        banked++;
-                    }
+                    Assert.AreEqual(a.top, h, LevelWithin, $"{a.name} at {q - a.at}");
+                    level++;
                 }
             if (level == all) whole++;
-            TestContext.Out?.WriteLine($"{a.name}: {a.radius:0.0} m round, its top {a.top:0.0} m, {level} of {all} square metres level, {stepped} stepped {plan.Rules.squareStep:0.0} m a step, {banked} banked down to a lower street");
+            TestContext.Out?.WriteLine($"{a.name}: {a.radius:0.0} m round, its top {a.top:0.0} m, {level} of {all} square metres level");
         }
         TestContext.Out?.WriteLine($"{plan.name}: {whole} of {squares.Count} squares level whole");
-    }
-
-    static bool Banked(CityPlan plan, Vector2 q, float h)
-    {
-        foreach (var s in plan.streets)
-        {
-            if (!s.way.Near(q)) continue;
-            float off = s.way.Nearest(q, out float y) - s.way.halfWidth - StreetBeds.Shoulder;
-            if (h <= y + Mathf.Max(0f, off) * StreetBeds.Bank + LevelWithin) return true;
-        }
-        return false;
     }
 
     [Test]
@@ -123,6 +106,6 @@ public class CityCorridorsTests
         CityPlanTests.OnlyInPlay(seed, "bone");
         var plan = CityPlanTests.Settle(seed, "bone").sites.city;
         Assert.IsFalse(plan.Rules.edgeTrades || plan.Rules.FrontsAtTheLine || plan.Rules.squareRise > 0f || plan.Rules.mostHouseholds > 1);
-        Assert.AreEqual(0, plan.offTheLine + plan.doorsSetDown + plan.doorsRaised + plan.levelled, $"seed {seed}");
+        Assert.AreEqual(0, plan.offTheLine + plan.doorsSetDown + plan.doorsRaised, $"seed {seed}");
     }
 }

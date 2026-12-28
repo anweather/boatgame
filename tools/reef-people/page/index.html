@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The people of the reef</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<canvas id="sea" aria-label="People of the reef, hanging in blue water"></canvas>
+<div id="words" aria-live="polite"></div>
+<header>
+  <nav id="scenes">
+    <button data-scene="people" class="on">Eight of them</button>
+    <button data-scene="bell">The meeting</button>
+    <button data-scene="ideas">Four ideas</button>
+  </nav>
+  <p id="who"></p>
+</header>
+<footer>
+  <div id="asked" hidden><span id="question"></span></div>
+  <div class="row" id="feelings"></div>
+  <div class="row">
+    <button id="before" aria-label="The one before">&#8592;</button>
+    <button id="say">Listen</button>
+    <button id="move">Another move</button>
+    <button id="read">Can you read them?</button>
+    <button id="after" aria-label="The next one">&#8594;</button>
+  </div>
+</footer>
+<div id="trouble" hidden></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

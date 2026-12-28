@@ -1,0 +1,51 @@
+diff --git a/tools/hollow-page/make.mjs b/tools/hollow-page/make.mjs
+index d4ef2773..84ddffbd 100644
+--- a/tools/hollow-page/make.mjs
++++ b/tools/hollow-page/make.mjs
+@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
+ import { gzipSync } from 'node:zlib';
+ 
+ const here = dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), given = args.includes('--shapes') ? args[args.indexOf('--shapes') + 1] : null, out = join(here, 'out'), walk = join(here, '../walk-page'), made = given ?? join(tmpdir(), 'hollow-made');
+-mkdirSync(join(out, 'people/chalk'), { recursive: true });
++mkdirSync(join(out, 'people/hollow'), { recursive: true });
+ if (!args.includes('--page')) {
+   if (!given) {
+     const bin = join(tmpdir(), 'hollow-bin');
+@@ -27,7 +27,7 @@ for (const f of readdirSync(join(here, 'page'))) cpSync(join(here, 'page', f), j
+ for (const f of ['gl.js', 'people.js', 'manners.js', 'words.js', 'rules.js', 'shaders.js']) cpSync(join(walk, 'page', f), join(out, f));
+ writeFileSync(join(out, 'body.js'), readFileSync(join(walk, 'page/body.js'), 'utf8').replace("import { Stride, Unit } from './town.js';", 'const Stride = 16, Unit = 0.002;'));
+ const folk = {};
+-for (const who of ['', 'chalk']) {
++for (const who of ['', 'hollow']) {
+   const from = join(walk, 'people', who), whole = Buffer.concat(readdirSync(from).filter((f) => f.endsWith('.json')).sort().map((f) => Buffer.from(JSON.parse(readFileSync(join(from, f), 'utf8')), 'base64'))), each = 660000;
+   folk[who || 'all'] = Math.ceil(whole.length / each);
+   for (let i = 0; i * each < whole.length; i++) writeFileSync(join(out, 'people', who, `${i}.json`), JSON.stringify(whole.subarray(i * each, (i + 1) * each).toString('base64')));
+diff --git a/tools/hollow-page/page/life.js b/tools/hollow-page/page/life.js
+index 958d34f2..c1ef0d30 100644
+--- a/tools/hollow-page/page/life.js
++++ b/tools/hollow-page/page/life.js
+@@ -29,8 +29,9 @@ export class Life {
+ 
+   person(builds, salt) {
+     const n = ++this.n, child = builds === Young, grownOwn = this.own.filter((l) => !l.child && !l.old), pick = hashed(n * 3 + salt);
+-    if (!child && builds === Grown && grownOwn.length && pick < 0.5) {
+-      const l = grownOwn[Math.floor(hashed(n * 7) * grownOwn.length)];
++    const theirs = child ? this.own.filter((l) => l.child) : builds === Old ? this.own.filter((l) => l.old) : grownOwn;
++    if (theirs.length) {
++      const l = theirs[Math.floor(hashed(n * 7) * theirs.length)];
+       return new Figure(this.folk, l.build, l.wears, { size: 0.95 + 0.1 * hashed(n * 5) });
+     }
+     const build = builds[Math.floor(hashed(n * 13 + salt) * builds.length)], some = this.looks.filter((l) => l.build === build), base = (some.length ? some : this.looks)[Math.floor(hashed(n * 29) * (some.length || this.looks.length))];
+diff --git a/tools/hollow-page/page/main.js b/tools/hollow-page/page/main.js
+index 5eef736c..f93cd14e 100644
+--- a/tools/hollow-page/page/main.js
++++ b/tools/hollow-page/page/main.js
+@@ -27,7 +27,7 @@ async function begin() {
+   const canvas = $('view'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+   if (!gl) return void ($('says').textContent = 'This needs WebGL 2, and this browser has none.');
+   const [town, folk] = await Promise.all([sent((n) => ($('bar').style.width = `${n * 100}%`)), fetch('folk.json').then((r) => r.json()).then(async (many) => {
+-    const all = await Folk.fetched(many.all), looks = all.looks, own = await all.joined('chalk', many.chalk);
++    const all = await Folk.fetched(many.all), looks = all.looks, own = await all.joined('hollow', many.hollow);
+     own.looks = [...looks, ...own.looks];
+     return own;
+   })]);

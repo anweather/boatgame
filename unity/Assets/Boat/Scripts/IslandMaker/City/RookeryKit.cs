@@ -50,12 +50,24 @@ public static class RookeryKit
             KitType.Piece("", "nest ledge", 2f, 0.5f, RookeryFurniture.NestLedge, "a face of basalt cut with rows of little ledges and holes where the birds are let nest within a fowler's reach",
                 "on the gallery houses' fronts and at the nest-ledge huts", "reach into a ledge with one hand and take an egg, or leave it; a marked ledge is someone's"),
             KitType.Piece(FurnitureKind.Sign, "sign", 0.9f, 0.5f, RookeryFurniture.SignPiece, "a pecked basalt slab stood leaning against the rock on a step, a guano-whitened egg in a cup on its top"),
-        }));
+        })
+    {
+        paving = new PavingSubstance(SubstanceKind.Basalt, PavingLaying.Flags),
+        floors = KitFloors.FlaggedMain,
+        earthwork = new("rookery.basalt", CityLooks.CliffBare, CityLooks.Mossed, "rookery.guano", "rookery.basalt", "rookery.basalt", CityLooks.CliffDeep, "rookery.basalt", CityLooks.CliffBare, CityLooks.CliffDeep, CityLooks.CliffDeep, "rookery.guano", "rookery.tussock"),
+        braced = true,
+        dyes = new Color[] { new(0.66f, 0.54f, 0.3f), new(0.43f, 0.46f, 0.48f), new(0.48f, 0.34f, 0.28f) },
+        dress = (r, street, house) => SevenCitiesDress.Cliff.Of(r, street, house),
+        streetWall = CityLooks.BlackCourse,
+        underFloor = Basalt,
+        waiting = new[] { "gallery house", "nest-ledge hut", "gannet hall", "egg market", "guano store", "rope lift house", "egg cellar", "net loft", "cave slip", "egg seller", "feather seller", "guano trader", "rock store", "sky burial ledge" },
+    });
 
     internal static void Cave(KitRecipe r, float x0, float z0, float w, float d, float high)
     {
         KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(x0, 0f, z0 + d - 0.4f), new Vector3(x0 + w, high + 1.5f, z0 + d));
         KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(x0, high, z0), new Vector3(x0 + w, high + 1.5f, z0 + d - 0.4f));
+        Rock(r, x0, z0 + 0.5f, w, d - 0.9f, high);
     }
 
     internal static void Rock(KitRecipe r, float x0, float z0, float w, float d, float high)

@@ -121,6 +121,7 @@ Shader "Boat/Forest Tree"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #include "../../Light/Shaders/FireLight.hlsl"
 

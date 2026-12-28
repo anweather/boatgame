@@ -11,11 +11,13 @@ public interface ITestGround
     float WaterAt(float x, float z);
     TestPalette Palette { get; }
     float Height(float x, float z);
+    float Stands(float x, float z) => Height(x, z);
     TestLook Look(float x, float z, float height, float slope, float hollow);
     float Folded(float v);
     float FoldBand => BiomeGrounds.FoldBand;
     TestGroundScatter Scatter();
     bool Granite => false;
+    bool WholeIsle => false;
     float Ragged => 0f;
     bool Rippled => false;
     bool Littered => false;

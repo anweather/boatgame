@@ -1,0 +1,32 @@
+# How to make a city
+
+For somebody who has never done it. You write one file and look at pictures. You write no code, as long as the city stands on a sort of ground that is there already: hills (chalk), a steep mountain (cone), or mud and tide (stilt).
+
+You need: a kit (its houses, squares and people) that exists, a machine set up as `tools/sky-bench/README.md` says, and a quarter of an hour.
+
+1. **Read the city's guide** in `docs/design/cities/<city>/`: who lives there, what they make, what is done only there. Say in one line how its people build on their ground. That line is the city.
+2. **Copy the nearest recipe** in `unity/Assets/Resources/CityRecipes/` to a new name there. Change `kind`, `theme` (whose kit it uses), `name` and `land` first. Leave out what you do not know: every value has a default, and `CityRecipe.cs` says in a line what each is and between what it may lie.
+3. **Say why.** Each district needs its reason, and each main way. If you cannot say why the market lies there, the planner cannot find the place. Words in braces are filled in from the land: `{deep}`, `{shut}`, `{high}`, `{over}`, `{seen}`, `{stream}`, `{wind}`, `{lee}`, `{wet}`.
+4. **Lay it on several islands, with no pictures** (half a minute):
+   `node tools/cities/make-city.mjs <kind> --no-pictures --seeds 6`
+   A mistake in the recipe is told with its line and what may stand there. The best island is named: put its number in the recipe as `seed`.
+5. **Make the sheet** (a minute): `node tools/cities/make-city.mjs <kind>`, then open `tools/cities/build/<kind>/sheet.jpg`.
+6. **Look at the pictures, not the plan.** Go through all twelve at full size and write down what is wrong in plain words. Then the table: whatever is not `ok` says what and where. Change the recipe, make the sheet again. Five rounds.
+7. **Hold the grey plan** (`plan.png`) beside the other kinds'. If a stranger could take it for one of them, it is not done: go back to the line of step 1.
+8. **Beside today's city:** add `--today`, then `python3 tools/cities/pairs.py tools/cities/build/<kind> <picture.jpg>`.
+9. **Before you push:** `dotnet test core/Tests.Freshcity` asks every recipe in the folder what it promises.
+
+## What to change for what you see
+
+| You see | Change |
+|---|---|
+| too few homes | `ground.wallHigh`, `terraces.steepest` up, or `terraces.oneRow` down |
+| terraces with nobody on them | `homes` of that district up |
+| houses far apart where it should be crowded | `apart` of the district down, `terraces.coreRow` down |
+| streets too broad | `streets.mainHalf`, `rowHalf`, `laneHalf` (half the width; people need 1.7 between houses on boards) |
+| a stair too steep | another seed, or `great.most` up so that the way is longer |
+| the great building hidden, or in the wrong place | `great.seen`, `great.height`, `great.faces` up |
+| the city hidden from the sea | another seed: the table says how much of it a boat sees |
+| a thing in purple blocks | the kit has not got it; the recipe's `things` should name what it has |
+
+**When it cannot be done by a recipe:** ground of a new sort needs a rule. Put it in a class of its own beside the planner's steps, as `Stairways` and `TideFlats` are, ask it by a value of the recipe, and give it a test. Which kinds need which: `docs/research/looks/city-recipes/the-rest.md`.

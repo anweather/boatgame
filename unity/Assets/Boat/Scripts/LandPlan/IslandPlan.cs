@@ -67,6 +67,8 @@ public sealed class IslandPlan
     public GrownHome Grown { get; private set; }
     public HomePlaces Places { get; private set; }
     public float GridStep { get; private set; }
+
+    public float Landmark { get; private set; }
     public IslandExtent Extent => Grown != null ? Grown.ExtentAt(centre) : new IslandExtent(centre, radius, stretch, turn, rough, reefAt, peak);
     public Vector2 AnchorShift { get; private set; }
     public Vector2 Anchor => centre + AnchorShift;
@@ -100,7 +102,8 @@ public sealed class IslandPlan
     {
         get
         {
-            if (laid != null) return laid.Trodden;
+            if (laid?.Trodden is { } given) return given;
+            if (cityGround != null || laid != null) return cityGround;
             if (villageRound <= 0f || VillageGroundOf == null) return null;
             lock (villageGroundGate)
             {
@@ -116,6 +119,8 @@ public sealed class IslandPlan
         }
     }
     public KeptGround built;
+    public VillageGroundMap cityGround;
+    public bool streetsByTheMetre;
     public bool outline, coarse;
     public int farPoints { get; set; }
     public IslandSmoke smoke { get; set; }
@@ -433,6 +438,31 @@ public sealed class IslandPlan
         return p;
     }
 
+    public static IslandPlan MakeSpireIsle(SpireStood stood, int worldSeed)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.High,
+            seed = worldSeed * 73 + stood.seed,
+            centre = stood.centre,
+            radius = stood.reach,
+            hills = 1,
+            peak = stood.peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
+            made = stood.ground,
+        };
+        p.Finish();
+        p.half = stood.half;
+        p.GridStep = stood.step;
+        p.Landmark = stood.seenTo;
+        p.planted = stood.planted;
+        if (stood.lamp is { } lamp) p.smoke = new IslandSmoke(Vector2.zero, 0f, 0f, 0f, 0f, false, new[] { lamp });
+        return p;
+    }
+
     public static bool CrowdsEveningDoor(IslandPlan p) => EveningDoorPlace.Crowded(p.centre, p.half);
 
     public static IslandPlan EveningDoor(int worldSeed) => IslandWorld.Current.EveningDoor(worldSeed);
@@ -490,6 +520,29 @@ public sealed class IslandPlan
         p.Finish();
         p.half = spot.Half;
         p.GridStep = spot.Step;
+        return p;
+    }
+
+    public static IslandPlan MakeStanding(StandingIsle isle)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.High,
+            seed = isle.seed,
+            centre = isle.centre,
+            radius = isle.reach,
+            hills = 1,
+            peak = isle.peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
+            made = new GroundWhenAsked(isle.ground, isle.openings),
+        };
+        p.Finish();
+        p.half = isle.half;
+        p.GridStep = isle.step;
+        p.smoke = isle.smoke;
         return p;
     }
 
@@ -721,7 +774,11 @@ public sealed class IslandPlan
 
     public int GridPoints(out float step)
     {
-        float want = GridStep > 0f ? GridStep : half <= 330f ? 2f : half <= 480f ? 3f : 4f;
+        return PointsOf(half, GridStep > 0f ? GridStep : half <= 330f ? 2f : half <= 480f ? 3f : 4f, out step);
+    }
+
+    public static int PointsOf(float half, float want, out float step)
+    {
         int n = Mathf.CeilToInt(half * 2f / want / 4f) * 4 + 1;
         step = half * 2f / (n - 1);
         return n;

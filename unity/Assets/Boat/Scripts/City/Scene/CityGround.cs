@@ -45,7 +45,20 @@ public static class CityGround
 
     static bool Cobbles(string theme) => KitBuildings.Face(theme)?.Ground is { cobbled: true };
 
-    static Material MaterialOf(Looks? looks, CityPaving.Surface s, string theme) => looks is { } l ? (Cobbles(theme) && CobblesOf(s) is { } rough ? Cobbled(KitDrawn.Material(l.Of(s)), s, rough) : KitDrawn.Material(l.Of(s))) : Material(LookOf(s));
+    static readonly Dictionary<string, Material> walls = new();
+
+    static Material Walled(string look)
+    {
+        if (walls.TryGetValue(look, out var walled) && walled != null) return walled;
+        var stuff = KitGrain.StuffOf(look);
+        var from = KitDrawn.Stuffed(look);
+        if (from == null) return null;
+        walled = new Material(from) { name = from.name + " (a street's wall)" };
+        walled.SetTextureScale("_BaseMap", new Vector2(CityPaving.TileMetres / stuff.across, CityPaving.TileMetres / stuff.up));
+        return walls[look] = walled;
+    }
+
+    static Material MaterialOf(Looks? looks, CityPaving.Surface s, string theme) => s == CityPaving.Surface.Wall && KitBuildings.StreetWall(theme) is { } own ? Walled(own) : s == CityPaving.Surface.Bare && KitBuildings.BareGround(theme) is { } bare ? KitDrawn.Material(bare) : looks is { } l ? (Cobbles(theme) && CobblesOf(s) is { } rough ? Cobbled(KitDrawn.Material(l.Of(s)), s, rough) : KitDrawn.Material(l.Of(s))) : Material(LookOf(s));
 
     public static BoneCobbles.Rough? CobblesOf(CityPaving.Surface s) => BoneCobbles.Of(s);
 

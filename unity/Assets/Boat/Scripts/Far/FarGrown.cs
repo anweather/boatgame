@@ -61,4 +61,6 @@ public static class FarGrown
     }
 
     public static float Moved(ForestFar.Shape changing, float half, float away, Vector2 toEye, IWorldShape world, float eye, float pixel) => FarSkyline.Moved(FarSkyline.Of(At(changing, 0f), half, away, toEye, world, eye, pixel), FarSkyline.Of(changing, half, away, toEye, world, eye, pixel));
+
+    public static float Over(float eyeHeight, float peak) => Mathf.Max(0f, eyeHeight - Mathf.Max(0f, peak));
 }

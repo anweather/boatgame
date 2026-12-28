@@ -7,6 +7,7 @@ export const Nights = {
   'bone-landing': { lamp: [1, 0.76, 0.46], pane: [1, 0.7, 0.4] },
   'stilt-quarter': { lamp: [1, 0.7, 0.24], pane: [1, 0.68, 0.3] },
   'chalk-quarter': { lamp: [1, 0.93, 0.82], pane: [1, 0.86, 0.68] },
+  'peak-hanging': { lamp: [1, 0.72, 0.36], pane: [1, 0.72, 0.4] },
   'rookery-landing': { lamp: [1, 0.88, 0.3], pane: [1, 0.82, 0.42] },
   'hulk-landing': { lamp: [1, 0.52, 0.42], pane: [1, 0.62, 0.42] },
 };

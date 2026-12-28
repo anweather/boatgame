@@ -49,6 +49,20 @@ public sealed class CityBlocks
     }
 
     public static readonly HashSet<string> FromRecipe = new() { "rib house", "kelp hut", "workshop", "rib hall", "rib bay market", "spine slip", "try-works", "baleen screen-house", "oil store", "kelp drying racks", "bone carver", "oil seller", "baleen maker", "fishmonger", "inn", "bone store", "bone garden", "fish landing", "wool hall", "windmill" };
+    public bool? waitingLaid;
+
+    bool Whole(string city) => city != null && KitBuildings.City(city) != null && (waitingLaid ?? CommandLine.Has(KitBuildings.FlagOf(city)));
+
+    bool Drawn(string city, string kind) => kind != null && (FromRecipe.Contains(kind) || KitBuildings.Waits(city, kind) && Whole(city));
+
+    bool Drawn(BuildingType t) => Drawn(t.kitCity, t.kit);
+
+    public const float OverTheSea = 0.15f;
+
+    public int doorsteps, causeways;
+
+    bool Settled(BuildingType t) => t.kit != null && t.kitCity != null && KitBuildings.City(t.kitCity) is { braced: true } && Whole(t.kitCity);
+
     public const float MarketClear = 1f, KitFloorOverStreet = 0.3f;
     public const int PlotSeedFrom = 83, MirroredFrom = 87;
 
@@ -56,15 +70,47 @@ public sealed class CityBlocks
 
     readonly List<(Vector2 at, string type, int laid)> laidBlueprints = new();
 
-    public KitRecipe Recipe(CityPlot p, float w, float d, Vector2 mid, out bool mirrored)
+    static KitRecipe SeenInto(KitRecipe r)
+    {
+        if (r == null || !r.open || r.Walled) return r;
+        r.near.AddRange(r.inside);
+        r.inside.Clear();
+        return r;
+    }
+
+    bool Steps(BuildingType t) => t.kit != null && t.kitCity != null && KitBuildings.City(t.kitCity) is { stepsLaid: true, Stepped: true } && Whole(t.kitCity);
+
+    public KitRecipe Recipe(CityPlot p, float w, float d, Vector2 mid, out bool mirrored) => Settled(p.type) ? SeenInto(Made(p, w, d, mid, out mirrored)) : Made(p, w, d, mid, out mirrored);
+
+    public const float TideLine = 1.7f;
+    public int tideHomes, dryHomes;
+    float under;
+
+    KitRecipe Homed(CityPlot p, float w, float d, int seed)
+    {
+        var city = KitBuildings.City(p.type.kitCity);
+        if (city.ashore == null || !Whole(city.id) || p.type.role is not (BuildingRole.House or BuildingRole.PoorHouse)) return KitBuildings.Make(p.type.kitCity, p.type.kit, w, d, seed);
+        string poor = city.OfRole(BuildingRole.PoorHouse).name;
+        if (p.onBoards) return KitBuildings.Make(city.id, p.type.kit, w, d, seed);
+        if (under <= TideLine)
+        {
+            tideHomes++;
+            return KitBuildings.Make(city.id, poor, Mathf.Min(w, 4.6f), Mathf.Min(d, 5.6f), seed);
+        }
+        if (p.type.kit != poor) return KitBuildings.Make(city.id, p.type.kit, w, d, seed);
+        dryHomes++;
+        return city.ashore(w, d, seed);
+    }
+
+    KitRecipe Made(CityPlot p, float w, float d, Vector2 mid, out bool mirrored)
     {
         mirrored = false;
-        if (p.type.kit == null || !FromRecipe.Contains(p.type.kit)) return null;
+        if (!Drawn(p.type)) return null;
         int seed = Mathf.FloorToInt(Seeded.Unit(PlotSeedFrom, Mathf.RoundToInt(mid.x * 4f), Mathf.RoundToInt(mid.y * 4f)) * 1e6f);
         if (!KitBlueprints.Has(p.type.kit))
         {
             mirrored = Seeded.Unit(seed, MirroredFrom) >= 0.5f;
-            return KitBuildings.Make(p.type.kitCity, p.type.kit, w, d, seed);
+            return Homed(p, w, d, seed);
         }
         if (p.form >= 0 && p.type.forms != null && p.form < p.type.forms.Length)
         {
@@ -83,40 +129,59 @@ public sealed class CityBlocks
 
     public readonly List<(Vector2 mid, Vector2 front, float wide, float deep)> kept = new();
 
-    public void Market(CityPlan plan, System.Func<Vector2, float> ground)
+    KitRecipe MarketMade(CityPlan plan, KitCity city, KitType type, int stalls, ref float wide)
     {
-        marketAt = plan.market;
-        var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
-        if (city == null || plan.marketRadius <= 0f) return;
-        var type = System.Array.Find(city.types, t => t.role == BuildingRole.Market);
-        if (type == null || !FromRecipe.Contains(type.name)) return;
         int seed = Mathf.FloorToInt(Seeded.Unit(PlotSeedFrom, Mathf.RoundToInt(plan.market.x * 4f), Mathf.RoundToInt(plan.market.y * 4f)) * 1e6f);
-        int stalls = 0;
-        foreach (var f in plan.furniture) if (f.kind == "stall") stalls++;
-        float wide = type.frontage;
         var recipe = KitBuildings.Make(city.id, type.name, wide, type.depth, seed);
         while (recipe != null && StallsIn(recipe) < stalls && wide < MarketWidest)
         {
             wide += 1f;
             recipe = KitBuildings.Make(city.id, type.name, wide, type.depth, seed);
         }
+        if (recipe == null) return null;
+        if (city.braced) SeenInto(recipe);
+        if (!city.braced && Whole(city.id)) recipe = KitBuildings.Dressed(recipe, seed, seed);
+        return recipe;
+    }
+
+    public void Market(CityPlan plan, System.Func<Vector2, float> ground)
+    {
+        marketAt = plan.market;
+        var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
+        if (city == null || plan.marketRadius <= 0f) return;
+        var type = System.Array.Find(city.types, t => t.role == BuildingRole.Market);
+        if (type == null || !Drawn(city.id, type.name)) return;
+        int stalls = plan.furniture.FindAll(f => f.kind == "stall").Count;
+        float wide = type.frontage;
+        var recipe = MarketMade(plan, city, type, stalls, ref wide);
         if (recipe == null) return;
         marketStalls = StallsIn(recipe);
         stallsHeld = marketStalls >= stalls;
-        var middle = CityMarketPlace.MarketPlace(plan, wide, type.depth, ground, out marketFall, out marketFallAtPlan);
+        var middle = CityMarketPlace.MarketPlace(plan, wide, type.depth, ground, out marketFall, out marketFallAtPlan, city.braced && !city.Lashed && Whole(city.id));
         marketAt = middle;
         var front = plan.quay - middle;
         front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
         var side = new Vector2(front.y, -front.x);
         var corner = middle + front * (type.depth * 0.5f) + side * (wide * 0.5f);
-        var at = new Vector3(corner.x, ground(middle), corner.y);
+        bool lashed = CityAfloat.Lashed(city.id, ground(middle), 0f);
+        var at = new Vector3(corner.x, lashed ? CityAfloat.Rides(recipe, 0f) : ground(middle), corner.y);
         foreach (var (kind, edge, faces) in recipe.placedAt)
         {
             if (!kind.Contains("stall")) continue;
             var facing = -side * faces.x - front * faces.z;
             stallsDrawn.Add((KitOnGround.Placed(recipe, at, front, false, edge.x, edge.z), facing.normalized));
         }
-        Footed(recipe, at, front, false, ground);
+        if (lashed)
+        {
+            Made(recipe, at, front, false);
+            carried += KitOnGround.CarryDown(recipe, at, front, false, ground, true);
+        }
+        else
+        {
+            if (city.braced) at.y = Mathf.Max(at.y, KitDoorstep.Clears(recipe, new Vector3(at.x, 0f, at.z), front, false, ground));
+            if (city.braced) doorsteps += KitDoorstep.Steps(recipe, at, front, false, ground);
+            Footed(recipe, at, front, false, ground, city.underFloor);
+        }
         kits.Add(new Laid(recipe, at, Facing(front), false));
         kept.Add((middle, front, wide + MarketClear * 2f, type.depth + MarketClear * 2f));
         marketFront = front;
@@ -243,11 +308,69 @@ public sealed class CityBlocks
 
     public string FrontedSaid(CityPlan plan) => CityFronted.Said(made, plan);
 
-    public IEnumerable<(Vector2 door, Vector2 front)> Doors()
+    static int StreetSeed(CityPlot p, Vector2 mid)
+    {
+        var from = p.street is { way: { points: { Count: > 0 } points } } ? points[0] : new Vector3(Mathf.Floor(mid.x / 60f), 0f, Mathf.Floor(mid.y / 60f));
+        return Mathf.RoundToInt(from.x * 4f) * 7919 + Mathf.RoundToInt(from.z * 4f);
+    }
+
+    KitRecipe Dressed(CityPlot p, KitRecipe r, Vector2 mid, bool mirrored, System.Func<Vector2, float> ground)
+    {
+        if (r == null || Braced(r.city) || !Whole(r.city)) return r;
+        int house = Mathf.RoundToInt(mid.x * 4f) * 7919 + Mathf.RoundToInt(mid.y * 4f);
+        KitBuildings.City(r.city).sides?.Invoke(r, p.seen, mirrored, Slopes(new Site(p), ground), house);
+        return KitBuildings.Dressed(r, StreetSeed(p, mid), house);
+    }
+
+    const float Level = 0.35f, FloorOver = 0.5f;
+
+    static bool Slopes(Site s, System.Func<Vector2, float> ground)
+    {
+        float low = float.MaxValue, high = float.MinValue;
+        foreach (var c in CityBlockSkin.Corners(s.mid, s.side, s.front, s.w, s.d)) (low, high) = (Mathf.Min(low, ground(c)), Mathf.Max(high, ground(c)));
+        float before = ground(s.mid + s.front * (s.d * 0.5f));
+        return high - low > Level || CityBeside.Raised(s.plot, Mathf.Max(low, Mathf.Min(s.plot.floor, before + KitFloorOverStreet)), before, true) - low > FloorOver;
+    }
+
+    static bool Braced(string city) => KitBuildings.City(city) is { braced: true };
+
+    static bool Stepped(Laid k) => k.recipe.dressed && !Braced(k.recipe.city) && !k.recipe.Walled && k.plot != null && !HoldsWater(k.plot);
+
+    public void DressPieces()
+    {
+        for (int i = 0; i < kits.Count; i++)
+        {
+            var k = kits[i];
+            if (k.recipe.dressed || k.recipe.role != BuildingRole.Furniture && !Braced(k.recipe.city) || !Whole(k.recipe.city)) continue;
+            int seed = Mathf.RoundToInt(k.corner.x * 4f) * 7919 + Mathf.RoundToInt(k.corner.z * 4f), street = k.plot != null ? StreetSeed(k.plot, new Vector2(k.corner.x, k.corner.z)) : seed;
+            kits[i] = new Laid(KitBuildings.Dressed(k.recipe, street, seed), k.corner, k.turn, k.mirrored, k.plot);
+        }
+    }
+
+    static float Sill(Site s, KitRecipe r, bool mirrored, float floorAt, System.Func<Vector2, float> ground)
+    {
+        foreach (var d in r.doors)
+            if (d.at.y < 0.3f) floorAt = Mathf.Max(floorAt, CityDoorSteps.Floor(KitOnGround.Placed(r, s.Corner(0f), s.front, mirrored, d.at.x, d.at.z), s.front, floorAt, ground));
+        return floorAt;
+    }
+
+    public IEnumerable<(int kit, Vector2 door, Vector2 front, float floor)> Sills()
+    {
+        for (int i = 0; i < kits.Count; i++)
+        {
+            var k = kits[i];
+            if (!Stepped(k)) continue;
+            var fwd = k.turn * Vector3.forward;
+            var front = new Vector2(-fwd.x, -fwd.z);
+            foreach (var d in k.recipe.doors) yield return (i, KitOnGround.Placed(k.recipe, k.corner, front, k.mirrored, d.at.x, d.at.z), front, k.corner.y + Mathf.Min(d.at.y, 0.3f));
+        }
+    }
+
+    public IEnumerable<(Vector2 door, Vector2 front)> Doors(bool undressed = false)
     {
         foreach (var k in kits)
         {
-            if (k.recipe.role == BuildingRole.Furniture) continue;
+            if (k.recipe.role == BuildingRole.Furniture || undressed && Stepped(k)) continue;
             var fwd = k.turn * Vector3.forward;
             var front = new Vector2(-fwd.x, -fwd.z);
             foreach (var d in k.recipe.doors) yield return (KitOnGround.Placed(k.recipe, k.corner, front, k.mirrored, d.at.x, d.at.z), front);
@@ -324,24 +447,36 @@ public sealed class CityBlocks
         float low = float.MaxValue;
         foreach (var c in CityBlockSkin.Corners(s.mid, s.side, s.front, s.w, s.d)) low = Mathf.Min(low, ground(c));
         low = Mathf.Min(low, ground(s.mid));
+        under = low;
+        bool lashed = Settled(p.type) && CityAfloat.Lashed(p.type.kitCity, low, seaLevel);
+        if (Settled(p.type) && !HoldsWater(p) && !lashed) low = Mathf.Max(low, seaLevel + OverTheSea);
         if (HoldsWater(p) || low < seaLevel)
         {
+            if (Settled(p.type))
+            {
+                OnTheWater(s, seaLevel, ground, lashed);
+                return;
+            }
             float waded = Mathf.Max(seaLevel, low);
             if (HoldsWater(p) && low >= seaLevel - WadesUnder && Wading(s, waded, ground)) return;
             OnPosts(s, Mathf.Max(low, seaLevel - 1f), Mathf.Max(waded + Mathf.Max(1, p.type.floors) * FloorHigh, seaLevel + OpenHigh));
             return;
         }
         float floorAt = Mathf.Max(low, p.floor);
-        if (p.type.kit != null && FromRecipe.Contains(p.type.kit))
-            floorAt = Mathf.Max(low, Mathf.Min(floorAt, ground(s.mid + s.front * (s.d * 0.5f)) + KitFloorOverStreet));
-        var recipe = Recipe(p, s.w, s.d, s.mid, out bool mirrored);
+        if (Drawn(p.type))
+        {
+            float before = ground(s.mid + s.front * (s.d * 0.5f));
+            floorAt = CityBeside.Raised(p, Mathf.Max(low, Mathf.Min(floorAt, before + KitFloorOverStreet)), before, Whole(p.type.kitCity) && KitBuildings.City(p.type.kitCity).Stepped);
+        }
+        var recipe = Dressed(p, Recipe(p, s.w, s.d, s.mid, out bool mirrored), s.mid, mirrored, ground);
+        if (recipe is { dressed: true, Walled: false }) floorAt = Sill(s, recipe, mirrored, floorAt, ground);
         if (recipe != null) FromKit(s, recipe, mirrored, low - FootSink, floorAt, ground);
         else Plain(s, low - FootSink, floorAt, ground);
     }
 
     bool Wading(Site s, float at, System.Func<Vector2, float> ground)
     {
-        var recipe = Recipe(s.plot, s.w, s.d, s.mid, out bool mirrored);
+        var recipe = Dressed(s.plot, Recipe(s.plot, s.w, s.d, s.mid, out bool mirrored), s.mid, mirrored, ground);
         if (recipe == null) return false;
         kits.Add(new Laid(recipe, s.Corner(at), Facing(s.front), mirrored, s.plot));
         Made(recipe, s.Corner(at), s.front, mirrored);
@@ -351,6 +486,38 @@ public sealed class CityBlocks
         float high = KitOnGround.HighOf(recipe);
         blocks.Add(new Block(new Vector3(s.mid.x, at + high * 0.5f, s.mid.y), new Vector3(s.w, high, s.d), s.Yaw, true));
         return true;
+    }
+
+    public int walkPieces;
+
+    public void Walkways(CityPlan plan, System.Func<Vector2, float> ground, float sea, CityUnderfoot underfoot = null)
+    {
+        var city = CityThemes.KitOf(plan.theme);
+        if (!city.Lashed || !(waitingLaid ?? CommandLine.Has(KitBuildings.FlagOf(city.id)))) return;
+        int before = kits.Count;
+        kits.AddRange(CityAfloat.Walkways(plan, ground, sea, underfoot));
+        kits.AddRange(CityAfloat.Boardings(plan, kits, ground, sea));
+        kits.AddRange(CityAfloat.Moored(plan, made, kept, ground, sea));
+        walkPieces = kits.Count - before;
+    }
+
+    void OnTheWater(Site s, float sea, System.Func<Vector2, float> ground, bool lashed)
+    {
+        var recipe = Recipe(s.plot, s.w, s.d, s.mid, out bool mirrored);
+        bool floats = lashed || s.plot.type.floating || recipe.Rides;
+        float at = CityAfloat.Rides(recipe, sea);
+        if (!floats)
+        {
+            at = CityAfloat.Jetty(recipe, sea, CityBlockSkin.Corners(s.mid, s.side, s.front, s.w, s.d), s.Corner(0f), s.front, mirrored, ground);
+            doorsteps += KitDoorstep.Steps(recipe, s.Corner(at), s.front, mirrored, p => Mathf.Max(sea, ground(p)));
+        }
+        kits.Add(new Laid(recipe, s.Corner(at), Facing(s.front), mirrored, s.plot));
+        Made(recipe, s.Corner(at), s.front, mirrored);
+        carried += KitOnGround.CarryDown(recipe, s.Corner(at), s.front, mirrored, ground, floats);
+        open++;
+        overWater++;
+        float high = KitOnGround.HighOf(recipe);
+        blocks.Add(new Block(new Vector3(s.mid.x, at + high * 0.5f, s.mid.y), new Vector3(s.w, high, s.d), s.Yaw, true));
     }
 
     void OnPosts(Site s, float foot, float top)
@@ -375,9 +542,18 @@ public sealed class CityBlocks
                 floorAt = under;
             }
         }
+        bool stepped = Steps(s.plot.type), settled = stepped || Settled(s.plot.type);
+        if (settled && !recipe.Rides) floorAt = Mathf.Max(floorAt, KitDoorstep.Clears(recipe, s.Corner(0f), s.front, mirrored, ground));
+        if (settled && recipe.doors.Count > 0 && KitDoorstep.StreetOver(s.plot, KitOnGround.Placed(recipe, s.Corner(0f), s.front, mirrored, recipe.doors[0].at.x, 0f), floorAt, out float street, out float away))
+        {
+            floorAt = street;
+            causeways++;
+            KitDoorstep.Causeway(recipe, recipe.doors[0].at.x, recipe.doors[0].wide, away, KitBuildings.City(s.plot.type.kitCity).underFloor ?? KitBuildings.City(s.plot.type.kitCity).earthwork.coping, KitBuildings.City(s.plot.type.kitCity).earthwork);
+        }
         var at = s.Corner(floorAt);
         kits.Add(new Laid(recipe, at, Facing(s.front), mirrored, s.plot));
-        Footed(recipe, at, s.front, mirrored, ground);
+        if (settled && (stepped || !recipe.Walled)) doorsteps += KitDoorstep.Steps(recipe, at, s.front, mirrored, KitDoorstep.WithItsStreet(s.plot, ground));
+        Footed(recipe, at, s.front, mirrored, ground, settled ? KitBuildings.City(s.plot.type.kitCity).underFloor : null);
         float top = floorAt + KitOnGround.HighOf(recipe);
         if (recipe.Walled)
         {
@@ -398,11 +574,11 @@ public sealed class CityBlocks
         carried += KitOnGround.CarryDown(recipe, at, front, false, ground);
     }
 
-    void Footed(KitRecipe recipe, Vector3 at, Vector2 front, bool mirrored, System.Func<Vector2, float> ground)
+    void Footed(KitRecipe recipe, Vector3 at, Vector2 front, bool mirrored, System.Func<Vector2, float> ground, string footing = null)
     {
         Made(recipe, at, front, mirrored);
         footOver = Mathf.Max(footOver, KitOnGround.Over(recipe, at, front, mirrored, ground));
-        carried += KitOnGround.CarryDown(recipe, at, front, mirrored, ground);
+        carried += KitOnGround.CarryDown(recipe, at, front, mirrored, ground, false, footing);
         footGap = Mathf.Max(footGap, KitOnGround.Gap(recipe, at, front, mirrored, ground));
     }
 
@@ -490,7 +666,7 @@ public sealed class CityBlocks
         shedTop = slip.headHeight + CradleHigh + ShipBerth.Needs.y + ShedOver;
         open++;
         overWater++;
-        var yard = Recipe(s.plot, s.w, s.d, s.mid, out bool mirrored);
+        var yard = Dressed(s.plot, Recipe(s.plot, s.w, s.d, s.mid, out bool mirrored), s.mid, mirrored, ground);
         if (yard != null) SlipFromKit(s, slip, yard, mirrored, ground);
         else
         {

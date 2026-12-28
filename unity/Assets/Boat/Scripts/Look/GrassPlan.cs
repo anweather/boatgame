@@ -78,7 +78,18 @@ public static class GrassPlan
         return clear;
     }
 
+    public const float CoarseFrom = 6f;
+
     public static Vector3 GroundNormal(float[] heights, int n, float step, int i, int j)
+    {
+        if (step < CoarseFrom) return NormalAt(heights, n, step, i, j);
+        var sum = Vector3.zero;
+        for (int b = Mathf.Max(j - 2, 0); b <= Mathf.Min(j + 2, n - 1); b++)
+            for (int a = Mathf.Max(i - 2, 0); a <= Mathf.Min(i + 2, n - 1); a++) sum += NormalAt(heights, n, step, a, b) / (1f + (a - i) * (a - i) + (b - j) * (b - j));
+        return sum.normalized;
+    }
+
+    static Vector3 NormalAt(float[] heights, int n, float step, int i, int j)
     {
         int l = Mathf.Max(i - 1, 0), r = Mathf.Min(i + 1, n - 1), d = Mathf.Max(j - 1, 0), u = Mathf.Min(j + 1, n - 1);
         float dx = (heights[j * n + r] - heights[j * n + l]) / ((r - l) * step), dz = (heights[u * n + i] - heights[d * n + i]) / ((u - d) * step);
@@ -155,17 +166,12 @@ public static class GrassPlan
 
         void Fine(FineGround fine, Vector2 local, float within)
         {
-            bool near = false;
-            foreach (var v in fine.verts)
-                if ((new Vector2(v.x, v.z) - local).sqrMagnitude < within * within)
-                {
-                    near = true;
-                    break;
-                }
-            if (!near) return;
-            int from = verts.Count;
-            for (int k = 0; k < fine.verts.Length; k++)
+            var kept = new Dictionary<int, int>();
+            bool Near(int k) => (new Vector2(fine.verts[k].x, fine.verts[k].z) - local).sqrMagnitude < within * within;
+            int Taken(int k)
             {
+                if (kept.TryGetValue(k, out int at)) return at;
+                kept[k] = at = verts.Count;
                 var v = fine.verts[k];
                 var world = plan.centre + new Vector2(v.x, v.z);
                 verts.Add(v);
@@ -174,8 +180,13 @@ public static class GrassPlan
                 colors.Add(new Color(c.r, c.g, 0f, v.y < Lowest ? 0f : Clear(plan, world, fine.step / fine.k) * (1f - fine.grassless[k])));
                 var m = plan.made == null ? Color.clear : MadeLooks.Drawn(plan.made, new Vector2(v.x, v.z), out _, out _);
                 looks.Add(new Vector4(m.r, m.g, m.b, m.a));
+                return at;
             }
-            foreach (int t in fine.tris) tris.Add(from + t);
+            for (int t = 0; t < fine.tris.Length; t += 3)
+            {
+                if (!Near(fine.tris[t])) continue;
+                for (int c = 0; c < 3; c++) tris.Add(Taken(fine.tris[t + c]));
+            }
         }
 
         void Grows(int a, int b, int c)

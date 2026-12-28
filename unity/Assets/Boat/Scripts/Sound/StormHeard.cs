@@ -236,9 +236,11 @@ public static class StormHeard
         return s[1] * 9f * hits + (s[3] - s[4]) * (0.8f * hits + 0.9f * spreads);
     }
 
+    public static float[] SomeoneCallsDry() => SungVoice.Sing(new Singer { home = 175f, size = 1.06f, breath = 2.2f, soft = 0.3f, tremble = 26f, trembleHz = 5.4f, slide = 0.06f, loose = 2.2f, words = 0.6f, age = 1f, seed = 971u }, Calls(), 11f);
+
     static SoundRecipe Calling() => new("Storm: someone calls", 11f, 971u, (ref Maker m) =>
     {
-        m.bank ??= Echoes.In(Echoes.Cliffs, SungVoice.Sing(new Singer { home = 175f, size = 1.06f, breath = 2.2f, soft = 0.3f, tremble = 26f, trembleHz = 5.4f, slide = 0.06f, loose = 2.2f, words = 0.6f, age = 1f, seed = 971u }, Calls(), 11f));
+        m.bank ??= Echoes.In(Echoes.Cliffs, SomeoneCallsDry());
         return m.bank[Mathf.Min(m.bank.Length - 1, Mathf.RoundToInt(m.t * Noise.Rate))];
     });
 

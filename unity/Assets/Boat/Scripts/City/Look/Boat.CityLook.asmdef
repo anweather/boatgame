@@ -1,7 +1,7 @@
 {
     "name": "Boat.CityLook",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.Frame", "Boat.CityKindFaces", "Boat.IslandMaker", "Boat.Kit", "Boat.KitDrawn", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.Frame", "Boat.CityKindFaces", "Boat.IslandMaker", "Boat.Kit", "Boat.KitDrawn", "Boat.Materials", "Boat.LandPlan", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

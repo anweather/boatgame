@@ -45,6 +45,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
 
     public Vector3 SteadyFlow(Vector3 at)
     {
+        if (CavesHere.Water(at, out _, out var carries)) return carries;
         currents.Around(seed, new Vector2(at.x, at.z));
         return currents.Flow(at);
     }
@@ -138,6 +139,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
 
     public float BreakingAt(Vector3 at)
     {
+        if (CavesHere.At(at) != null) return 0f;
         float added = SeaHeightSources.BreakingAt(at, GameClock.World);
         if (flat) return added;
         var sea = Waves;
@@ -149,6 +151,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         if (flat)
             for (int i = 0; i < n; i++) into[i] = 0f;
         else BreakersForJobs.Many(Waves, originX, originZ, weather.windStrength, at, n, into);
+        CavesHere.Unbroken(at, n, into);
         if (!SeaHeightSources.CanBreak) return;
         using var cost = Cost.Of("SeaHeightSources.Breaking");
         double world = GameClock.World;
@@ -274,15 +277,20 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         BlowWindShadow(now);
     }
 
-    public float Gust(Vector3 at)
+    float OpenGust(Vector3 at)
     {
         double now = GameClock.Now;
         if (now != gustsAt) Gusts(now);
-        float open = windGusts.At(at, weather.gusts);
-        return Shadowed ? windShadow.Gust(open, new Vector2(at.x, at.z)) : open;
+        return windGusts.At(at, weather.gusts);
     }
 
-    public Vector3 WindAt(Vector3 at) => Shadowed ? ShadowedWind(at) : weather.Wind * Gust(at);
+    public float Gust(Vector3 at)
+    {
+        float open = OpenGust(at);
+        return WindTurned.Share(at, weather.Wind, Shadowed ? windShadow.Gust(open, new Vector2(at.x, at.z)) : open);
+    }
+
+    public Vector3 WindAt(Vector3 at) => CavesHere.At(at) is { } cave ? cave.Air(at) : WindTurned.At(at, weather.Wind, Shadowed ? ShadowedWind(at) : weather.Wind * OpenGust(at));
 
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity) => SeaSampler.Sample(this, places, n, height, velocity);
 
@@ -541,6 +549,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         var centre = t.position + ahead * Mathf.Min(fineHalf * 0.4f, 20f);
         float snap = fineStep * 2f;
         surface.transform.position = new Vector3(Mathf.Round(centre.x / snap) * snap, level, Mathf.Round(centre.z / snap) * snap);
+        if (surfaceRenderer.forceRenderingOff != ShutIn.Now) surfaceRenderer.forceRenderingOff = ShutIn.Now;
         originX = surface.transform.position.x;
         originZ = surface.transform.position.z;
     }

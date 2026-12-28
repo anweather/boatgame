@@ -1,3 +1,5 @@
+using UnityEngine;
+
 // The city of lashed hulks (C31; the design's A.9): ships lashed side by side and lived in. This file is its catalog: every kind of building and piece of furniture, each with its size, what it is for and what it tells, and the method that makes it, which stands in the HulkCity file named for it.
 public static class HulkKit
 {
@@ -47,7 +49,20 @@ public static class HulkKit
                 "by every hulk's main hatch and amidships on the flagship", "take a handle with both hands while someone takes the other and rock it; a hulk lying low with water at her scuppers is the sign she needs it"),
             KitType.Piece("", "fender bitts", 1.6f, 0.6f, HulkCityPieces.FenderBitts, "two bitts at a hull's edge with a great rope fender hung between them on two lines, where two hulks grind together",
                 "at both ends of every boardwalk and along the flagship's sides", "haul a line with both hands to raise or lower the fender to where the hulls touch, and make it fast on its bitt"),
-        }));
+        })
+    {
+        braced = true,
+        dyes = new Color[] { new(0.52f, 0.29f, 0.26f), new(0.35f, 0.39f, 0.42f), new(0.58f, 0.5f, 0.34f) },
+        dress = (r, street, house) => SevenCitiesDress.Hulks.Of(r, street, house),
+        underFloor = HulkCityHulls.Tar,
+        walkway = HulkCityPieces.Span,
+        floors = new KitFloors(CityFloor.Worn, CityFloor.Worn, CityFloor.Decks, 0f),
+        moored = HulkCityRigs.Moored,
+        deck = HulkDecks.Make,
+        walked = HulkDecks.Walked,
+        lashing = (gap, high, seed) => HulkDecks.Lashed(gap, 0f, high, seed),
+        waiting = new[] { "middling hull", "half-sunk hull", "small hull", "flagship", "breaking yard", "great hull", "tar boiler", "smokehouse", "net loft", "drowned bell", "fish market", "chandler", "salvage seller", "rope maker" },
+    });
 
     public static readonly KitHullLines Ship = HulkCityHulls.Ship;
 }

@@ -102,4 +102,17 @@ public class FormsNeverMetTests
         Assert.That(skyless.Where(m => m.text.Contains("m_EnableInstancingVariants: 1")).Select(m => m.name), Is.Empty);
         Assert.That(Files("*.cs").Where(f => f.text.Contains('"' + FormsNeverMet.NoSky + '"')).Select(f => f.name), Is.EqualTo(new[] { "BoatsPart" }));
     }
+
+    [Test]
+    public void APavedFloorInRockIsOfOneKindAndOneMaterialAsksForIt()
+    {
+        var kinds = new[] { new string[0] }.Concat(new[] { "_ROCK_COLUMNS", "_ROCK_LAYERS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_POOLS" }.Select(k => new[] { k })).ToArray();
+        var rock = Mixes(new[] { new[] { FormsNeverMet.GameFog } }, kinds, OnOrOff("STAND_IN_FADES"), OnOrOff("DARK_PLACES"), OnOrOff(FormsNeverMet.Paved));
+        Assert.That(rock, Has.Length.EqualTo(64));
+        Assert.That(Kept(rock), Has.Length.EqualTo(34));
+        var asks = Directory.GetFiles(Path.Combine(Boat, ".."), "*.mat", SearchOption.AllDirectories).Where(f => File.ReadAllText(f).Contains(FormsNeverMet.Paved)).ToArray();
+        Assert.That(asks.Select(Path.GetFileName), Is.EqualTo(new[] { "Hollow rock.mat" }));
+        Assert.That(File.ReadAllText(asks[0]), Does.Not.Match("_ROCK_(COLUMNS|LAYERS|GORGE|PEAK|STEM|POOLS)|STAND_IN_FADES"));
+        Assert.That(Files("*.cs").Where(f => f.text.Contains('"' + FormsNeverMet.Paved)).Select(f => f.name), Is.Empty);
+    }
 }

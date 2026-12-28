@@ -1,4 +1,4 @@
-// The nine cities' peoples and home's as the game would be given them (People/Cities, written by docs/design/studies/149-figures/people/making/city_game.py): every outfit is a build the crowd can bake, everybody on the sheet wears one of their own city's, and what a town of a hundred and fifty of each city costs is counted and held.
+// The nine cities' peoples, home's, the peak's and the hollow's as the game would be given them (People/Cities, written by docs/design/studies/149-figures/people/making/city_game.py): every outfit is a build the crowd can bake, everybody on the sheet wears one of their own city's, and what a town of a hundred and fifty of each city costs is counted and held.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -7,7 +7,7 @@ using UnityEngine;
 
 public class CityPeoplesTests
 {
-    static readonly string[] cities = { "salt", "bone", "rookery", "hulks", "chalk", "cone", "giant", "stilt", "cap", "home" };
+    static readonly string[] cities = { "salt", "bone", "rookery", "hulks", "chalk", "cone", "giant", "stilt", "cap", "home", "peak", "hollow" };
 
     static readonly PeopleRows rows = new(File.ReadAllText(PeopleFiles.Shipped("Cities", "people.txt")), "");
     static readonly Dictionary<string, PersonFrame> frames = PersonFrame.Read(File.ReadAllText(PeopleFiles.Shipped("Cities", "bodies.txt")));
@@ -48,7 +48,7 @@ public class CityPeoplesTests
     [Test]
     public void ASkirtOrACloakLiftsWhenItsWearerSits()
     {
-        foreach (var name in new[] { "salt-weigher", "bone-listener", "chalk-elder", "cone-fire-keeper", "stilt-crab-seller", "cap-ring-keeper" })
+        foreach (var name in new[] { "salt-weigher", "bone-listener", "chalk-elder", "cone-fire-keeper", "stilt-crab-seller", "cap-ring-keeper", "peak-cloud-watcher", "hollow-elder" })
         {
             var shape = Shape(name);
             Assert.IsTrue(shape.shapes.ContainsKey(PersonShape.Seated), name);

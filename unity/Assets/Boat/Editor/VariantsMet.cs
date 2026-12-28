@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // The shader variants no player can meet are left out of a build before they are compiled: those that draw a single look of the sky or the sea, unless the build asks for them (SkyLooks and SeaLooks NeedSingleLooks, WindowsBuild.SingleLooks), and the land's impossible mixes (SandPatchPlan.EverDrawn). In the Editor nothing is left out. What was kept is counted for the build's line in the log. Last go the forms the game never draws (FormsNeverMet). Its version goes up with any rule: Unity keeps what was left out until the shader or this number changes.
-[BuildCallbackVersion(3)]
+[BuildCallbackVersion(4)]
 public class VariantsMet : IPreprocessShaders
 {
     static readonly HashSet<string> SingleLooks = new(SkyLooks.NeedSingleLooks.Concat(SeaLooks.NeedSingleLooks));
@@ -22,7 +22,7 @@ public class VariantsMet : IPreprocessShaders
         for (int i = variants.Count - 1; i >= 0; i--)
         {
             var on = variants[i].shaderKeywordSet.GetShaderKeywords().Select(k => k.name).ToArray();
-            bool met = (SkyLooks.MixedInThisBuild || !on.Contains(SkyLooks.Mixed)) && (WindowsBuild.SingleLooks || !on.Any(SingleLooks.Contains))
+            bool met = LowHaze.Built(on.Contains(LowHaze.Keyword), WindowsBuild.LowHaze) && CloudsBeforeLand.Built(shader.name, on.Contains(CloudsBeforeLand.Keyword), WindowsBuild.Mountain) && (SkyLooks.MixedInThisBuild || !on.Contains(SkyLooks.Mixed)) && (WindowsBuild.SingleLooks || !on.Any(SingleLooks.Contains))
                 && SandPatchPlan.EverDrawn(!patched || on.Contains(SandPatchPlan.PatchKeyword), on.Contains(SandPatchPlan.OverlayKeyword), on.Contains("LOD_FADE_CROSSFADE"), snippet.passType == PassType.ShadowCaster);
             if (met) continue;
             variants.RemoveAt(i);

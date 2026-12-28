@@ -102,6 +102,7 @@ Shader "Boat/Test ground"
 
             #pragma vertex KitForwardVertex
             #pragma fragment TestGroundPassFragment
+            #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
 
             #pragma shader_feature_local _NORMALMAP

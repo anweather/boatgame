@@ -1,0 +1,21 @@
+:root { --ink: #eaf6f4; --deep: rgba(4, 32, 48, 0.62); --edge: rgba(190, 232, 230, 0.28); --warm: #f0a45a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0a4a66; color: var(--ink); font: 16px/1.35 "Boat Home", system-ui, sans-serif; overflow: hidden; }
+#sea { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; cursor: grab; }
+header, footer { position: fixed; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; pointer-events: none; }
+header { top: env(safe-area-inset-top, 0); }
+footer { bottom: env(safe-area-inset-bottom, 0); }
+nav, .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+button { pointer-events: auto; font: inherit; font-size: 15px; color: var(--ink); background: var(--deep); border: 1px solid var(--edge); border-radius: 18px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+button:hover { background: rgba(8, 58, 80, 0.8); }
+button:focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; }
+button.on { background: #d9efe9; color: #07303f; border-color: transparent; }
+#who { margin: 0; text-align: center; text-shadow: 0 0 6px #03202c, 0 0 14px #03202c; min-height: 1.4em; }
+#asked { text-shadow: 0 0 6px #03202c, 0 0 14px #03202c; text-align: center; }
+#words { position: fixed; left: 0; top: 0; max-width: min(20em, 78vw); font-size: clamp(19px, 3.3vh, 34px); line-height: 1.18; color: #f4fbf3; pointer-events: none; text-align: center; will-change: transform; text-shadow: 0 0 4px rgba(3, 22, 32, 0.95), 0 0 10px rgba(3, 22, 32, 0.9), 0 0 22px rgba(3, 22, 32, 0.8); }
+#words span { opacity: 0; transition: opacity 0.22s; }
+#words span.on { opacity: 1; }
+#trouble { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 2em; background: #07384e; }
+[hidden] { display: none !important; }
+@media (max-width: 520px) { button { padding: 7px 10px; font-size: 14px; } header, footer { padding: 8px 6px; } }
+@media (prefers-reduced-motion: reduce) { #words span { transition: none; } }

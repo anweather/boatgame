@@ -27,9 +27,9 @@ public sealed class CityNetwork
     {
         this.plan = plan;
         market = Add(plan.market, null);
-        var squares = new List<(int node, Vector2 at, float radius)>();
+        var squares = new List<(int node, CityArea square)>();
         foreach (var a in plan.areas)
-            if (CitySquares.IsSquare(a)) squares.Add((Add(a.at, null), a.at, a.radius));
+            if (CitySquares.IsSquare(a)) squares.Add((Add(a.at, null), a));
         foreach (var s in plan.streets)
         {
             if (!Belongs(plan, s)) continue;
@@ -70,8 +70,8 @@ public sealed class CityNetwork
                     }
                 }
             if ((nodes[k] - plan.market).magnitude <= plan.marketRadius + s.way.halfWidth + CityRoads.JoinWithin) Link(k, market);
-            foreach (var (node, at, radius) in squares)
-                if ((nodes[k] - at).magnitude <= radius + s.way.halfWidth + CityRoads.JoinWithin) Link(k, node);
+            foreach (var (node, square) in squares)
+                if ((nodes[k] - square.at).magnitude <= square.radius + s.way.halfWidth + CityRoads.JoinWithin || SquareStairs.Serves(plan, s, square) && SquareStairs.EndsAtOne(plan, s, nodes[k])) Link(k, node);
         }
         Pieces();
     }

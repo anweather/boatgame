@@ -57,7 +57,7 @@ public static class PlaceScene
         return IslandWorld.Current.Valley(seed);
     }
 
-    static Stand Kit(string name, KitMesh mesh, List<Vector3> eyes, bool painted)
+    public static Stand Kit(string name, KitMesh mesh, List<Vector3> eyes, bool painted)
     {
         var s = new ForestShapes.Shape();
         void Corner(Vector3 p, Vector3 n, Color c)

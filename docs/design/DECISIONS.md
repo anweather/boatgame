@@ -59,4 +59,6 @@
 | D64 | [The story ends on the Evening Door, one island fixed from home in every world](adr/0064-the-story-ends-on-the-evening-door.md) | Accepted |
 | D65 | [The new sky and sea are the game's own, with light clouds on weaker machines](adr/0065-the-new-sky-and-sea-are-the-games-own.md) | Accepted |
 | D66 | [Everything new is the game, for everybody](adr/0066-everything-new-is-the-game.md) | Accepted |
+| D67 | [Three cities nobody has seen stand in every world, each on a way that was dull](adr/0067-three-cities-each-on-a-way-that-was-dull.md) | Proposed |
+| D68 | [A great city is made land first, from a recipe](adr/0068-a-city-is-made-land-first.md) | Accepted |
 | D69 | [The Mac's compiled code is kept together in memory, so that Mono cannot crash on a half-written address](adr/0069-the-macs-compiled-code-is-kept-together.md) | Accepted |

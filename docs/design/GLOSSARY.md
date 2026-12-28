@@ -43,6 +43,10 @@ and the sailing word follows once in brackets.
   **gather** on its own shore ("gather us six coconut from our own shore", paid the goods' worth and the minutes it
   takes), a feast's catch, a fetch or a carry near by. So the raft and the canoe have a paid job about every half hour.
 
+**Belt**, **banner** and **lid** (of a mountain in the clouds)
+: The **belt** is the cloud that hangs on a high mountain's slopes, thick to the weather side and poured over to the lee; the **banner** streams from its top in a wind; the **lid** is the dry air
+  over its waters that holds the fair clouds down under its top (`MountainCloud`, `CloudLid`). Not the village's **lid** on a jar. None is in the game until such a mountain is raised.
+
 **Berth**
 : A hull's place in the city of lashed hulks (C30): each plot afloat, riding the sea's own height and working against its
   neighbours; its `berth` names the boat whose lines its hull is (the ship's, the longship's or the motor canoe's, C36).
@@ -63,10 +67,18 @@ and the sailing word follows once in brackets.
   hinterland, people, night and voice, each part's data in its own module. Two kinds may share a plan or a ground, nothing
   else. A kind's id is its city theme's.
 
+**Kept bank**
+: A stretch of a stream's bank that people hold with stones, stakes and planted willows (`BankKept`, #1770), from kept to
+  **forsaken**; the weakest piece goes first, and a storm takes its bite there.
+
 **Land signs**
 : What an island gives of itself past where it can be seen (`LandSigns`, only the smoke drawn, behind `-far-sights`, off): the
   **standing cloud** over a high island while the others drift, the **lagoon's green** on a cloud's belly, and a lived-in or
   burning island's smoke by day and **glow** by night. Only ever over land; none proves nothing.
+
+**Long ages** (the)
+: The thousands of years of water that shape an island once, as it is made (`LongAges`, #1770): valleys, spurs, stream beds.
+  A storm works by the same rule, in minutes and in the soil only (`StormGround`).
 
 **Night look**
 : The colours a great city's night is lit in (C111, `NightLook`, its data in `CityNights`): its windows' light, its lamps'
@@ -161,6 +173,9 @@ and the sailing word follows once in brackets.
 **Short nights** (`-short-nights`, off, the user's to choose)
 : The deep night going 1.6 times as fast as the deep day (`SlowSun`), so that of a day's twenty minutes six are dark and not nearly eight; dusk and
   dawn as long as with the slow sun, noon and midnight where they were, the sun up earlier by the clock and down later.
+
+**Spire**
+: One of the tall needles of rock on the mountain of the city above the clouds (`PeakMountain.Spires`, brief 393): what is left between the upright joints of its granite, so they stand in rows, each with one or two lower horns at its side; the last ones stand in the sea. Not a **sea stack**, which the waves cut.
 
 **Stroll**
 : The pace a settlement's people walk at (K32): two thirds of the player's, 2.13 m/s, 107 m a game hour. A person's
@@ -400,6 +415,12 @@ and the sailing word follows once in brackets.
   substance by the library's one state shader. Not a Unity material, and not a patch's burn numbers
   (`PatchMaterial`) or the chemistry's material kind.
 
+**Paving**, its **laying**, **age** and **upkeep** (#1769; the user, 2026-12-26)
+: Stones laid close for feet: a street, a yard, a quay, a floor. A substance of the material library, made of one of its kinds
+  of stone in one **laying** (sunk stones, rounded cobbles, flat flags). Its **age** runs from newly laid through worn to old and
+  only wears it; its **upkeep** from kept through let go to **forsaken**, where stones are gone and weeds stand in the **hollows**
+  they left. Two dials: an old road may be well kept. Not the upkeep of the works, which is a cost.
+
 **Building type**
 : One kind of building a great city builds (C31, `KitType`): its house, its great building, its market, its shops,
   its workplaces and its street things (a gate, a stair, a bridge, a tower), each a **kit recipe** sized to the plot
@@ -448,6 +469,11 @@ and the sailing word follows once in brackets.
   household is; a **place at a piece** (`KitUse`) is where a person stands, sits, kneels or lies to use it and the floor
   point they walk to it from, kept reached from the door; the door's **keep** is the threshold and 1.1 m in from the
   doorway's face, the door's width, where nothing stands so a door's leaf can swing.
+
+**The chair in the Light**, **the day's line**, **the last seat**
+: The one thing to do that belongs to the city in the cave (brief 350, `HollowChair`, tried on its page): an old one is walked to where the
+  sun's spot, **the Light**, will be, their chair carried in two hands and set down there, and again when it has gone on. The **day's line** is the brass line in the market's
+  floor along the spot's way, a stud for every two minutes; it goes up the **last seat**, a hollowed white stone at its end, where there is room for one.
 
 **Hollow cottage**
 : Since furniture-brief.md part 4 a lived-in cottage of the fishing quarter and the villages is drawn open
@@ -503,6 +529,16 @@ and the sailing word follows once in brackets.
   is **dredged**. The giant's floating pontoon and the hulks' breaking yard hold her afloat. Not a **berth** (a hulk's
   place in the city of hulks).
 
+**Square lived in**
+: A great city's square laid by what it is used for (#1790, `-squares-lived-in`, `SquareLaying`; old Madrid the teacher, for layout and not for size). Its **use** is one of market, crossing, forecourt, gate,
+  quiet or quay. Its **streams** are the ways feet take between its ways in, found first and kept free; a **still place** is one off every stream, and only there does a thing stand. A **call**
+  (`TownCall`) is what a square asks of the city's people: a keeper behind a counter, a buyer before it, somebody at the water or on a seat, answered by whoever lives nearest.
+
+**Row house**, **covered walk** and **kiosk**
+: What closes and serves a square lived in: **row houses** stand shoulder to shoulder on its edge, a market's over a **covered walk** behind posts; a **kiosk** is a small roofed booth with one window and a counter, open at the
+  back. Not a **stall** (a board under a cloth, packed away) nor a **market house** or **market hall** (the open roof on posts).
+  Where the ground behind a row house is level it has a **back yard**; an edge where no house can stand has a **garden wall** (`SquareGrounds`). One kiosk a square is open **late**, its lamp lit after dark.
+
 **Square** (a city's)
 : An open place in a great city where people gather, laid by its plan and paved in play as one (C42, a `CityArea`
   of kind `market`): each city's design says how many it promises (its `plan.md`, "Squares promised"); today every
@@ -535,8 +571,8 @@ and the sailing word follows once in brackets.
   from the landing too); its frontage is shops and
   works where the city has them to give, and since C114 every home left on its edge is made a workshop. Since C114 it
   is no wider than keeps its ground within 2 m (`squareRise`, down to what its roads ask), and its ground is one level
-  surface at its **top**, stepped half a metre a step (`squareStep`) where it stood farther off,
-  banked down only to a lower street coming in. Not a **place** (where only main roads meet, with a well, stalls, a yard or a
+  surface at its **top**, the hill banked at its edge and every street brought to it (since brief 489 whole, and so in
+  every kind of city, its market and its places too: `LevelPlaces`). Not a **place** (where only main roads meet, with a well, stalls, a yard or a
   shrine), nor a **small square** (a disc of street surface with no use).
 
 **Street bed** (a city street's)
@@ -545,6 +581,23 @@ and the sailing word follows once in brackets.
   horizontally"): a street along a hill is a terrace cut into it, one up a hill climbs and stays level side to side. On
   its low side the ground as drawn is raised under the street and falls away past its edge, which play carries down to
   the ground as a low **side** in the kerb's stuff. Not an **embankment** (a street raised by the water).
+
+**Shelf** (a square's)
+: The level ground a great city's square stands on, wider than the square by room for its houses and a way round, following the
+  hill's line (brief 491, `SquareShelf`). Below it a **retaining wall**, above it a **cut face**. Not a **terrace** (each lower step under a high wall).
+
+**Retaining wall** (a great city's)
+: The wall of the city's own stone that holds a shelf or a street's side up: it leans in, with a coping and, at the top, a parapet; from about 3 m
+  it is several walls with terraces between.
+
+**Cut face** (a great city's)
+: Where a shelf or a street is dug into the hill: the hill's own rock with its layers, tool marks, broken stone at its foot and a lip of turf; one over 3 m steps back once, in a **bench**.
+
+**Earth run** (a great city's)
+: One line of **retaining wall** or **cut face** the plan lays, 6 m or longer, only where a bank of turf has no room (`EarthRuns`). Not an **earthwork** (the digging itself).
+
+**Street steps** (a great city's)
+: Steps across a street where it climbs more than one in four (`StreetSteps`), drawn and stood on alike. Not a **terrace stair** (a switchback down a terrace's face).
 
 **Plot bed** (a city plot's)
 : The ground under a great city's building cut level at the height of the street before its door, with a bank up into
@@ -871,6 +924,11 @@ and the sailing word follows once in brackets.
   Door), is pale and sharp, dust on its ledges, its **bare heap** grey below it and blocks flung out over the beach. It is the sign of a danger (D2): more
   comes down from it, so do not stand or anchor under it. A **facet** is the flat face one block left in it.
 
+**The deep**, its **currents** (the **Fall**, the **Lamps**, the **Breath**), **bell of air**, **ember lamp** and **deep street** (brief 316, proposed)
+: The city under the sea on a reef's edge. A **current** is a street one is carried along; the Fall goes over the edge and down, the Lamps along the **deep street** at 45 m, the
+  Breath up through the grotto's roof. A **bell of air** is a hollow under an overhang filled with air, with a bench for guests. An **ember lamp** is a slow animal that glows orange, the
+  only warm light there.
+
 **Broken cliffs**, **wall**, **fan** and **kept round** (#1660)
 : Steep ground drawn as rock that has fallen for centuries (`BrokenCliffs`, off by default). A **wall** is a piece of such a
   face, 64 m square, made beforehand by the falling itself, twelve a rock. A **fan** is the talus as laid by rule at a
@@ -1011,6 +1069,14 @@ and the sailing word follows once in brackets.
   hillside, the **way in** the passage behind the door, bent so that past the bend only a flame shows the walls. Two metres
   of rock or more lie over all of it but the door. The home island's is by the pool under the falls (`HomeCave`).
 
+**Passage net**: **passage**, **hall**, **hold**, **draught**
+: A cave as many ways joined (`PassageNet`, brief 314): each **passage** of a kind water makes (tube, canyon, keyhole, crawl, squeeze, rift, shaft),
+  **halls** where they meet, a **hold** a line the hands can climb by, the **draught** the air that leans a flame on the way that goes through.
+
+**Black river**: **arm**, **landing**, **horn**, **ember**
+: The way into the mountain on the raft (`BlackRiver`, brief 333): an **arm** a stretch of it with one water in it, a **landing** a shore one can step on to, a **horn** the rock there that takes a rope, the **ember** the pot on
+  deck the lamp is lit from again.
+
 **Cave mouth**: **cut**, **collar**, **throat**
 : Where a cave meets the ground with no gap (D29): the **cut** is the whole cells of the ground's grid taken out,
   the **collar** the one loop of the grid's own corners round the cut, at the ground's heights, and the **throat**
@@ -1122,6 +1188,9 @@ and the sailing word follows once in brackets.
   **cirrus** (thin streaks) and **cirrocumulus** (fine ripples).
   At a low sun the clouds' shadows in the air show as **rays** (crepuscular
   rays), fanning from the sun and meeting again at the point opposite it.
+
+**Cloud belt**
+: The flat sheet of cloud that lies against the flanks of a mountain higher than the clouds' floor (1,500 m; `MountainCloud`), many times wider than it is thick and torn away behind it, so the top stands over it. Not a **cloud cap**, which lies on a top.
 
 **Cloud cap**
 : The cloud that lies over the forest island's peak and streams off downwind (B148, `ForestCap`, drawn by `ForestBeacon`): damp air carried over its ridge rises and heaps there while other clouds drift by, so it marks the island when the island itself is lost in haze or under the horizon. None in dry air, none under a storm's own cloud; when it is thick, rain hangs on the island's weather side under it.
@@ -1267,6 +1336,10 @@ and the sailing word follows once in brackets.
 **Far field**
 : Everything beyond the middle band, in every direction: the far sea, the haze, far islands, storms and the sky's
   foot (D20). Owned by the air; drawn from the world, never from the picture already on the screen.
+
+**Low haze**
+: Haze that lies over the sea and thins with height (#1746, `LowHaze`, `-low-haze`): even up to 100 m, then half as much
+  for every 830 m, so a mountain's head stands clear over a foot lost in the air.
 
 **Far haze**
 : The colour of the air at the horizon on a bearing (F02, `FarHaze`, `Air.hlsl`'s `FarHaze`): the sky's own colour just
@@ -1793,6 +1866,12 @@ and the sailing word follows once in brackets.
   A shore's sign is what is seen of it from the sea at that hour: a smoke, a still cloud, birds going home (`ShoreSigns`).
   Half way is the one of six small things a crew meets in the middle of the crossing there, each once (`HalfWay`).
 
+**First sign**, **mark** (of a far city) and **low star** (`-hear-of-the-cities`; `docs/design/studies/how-one-hears-of-the-cities/`)
+: A first sign is the odd thing in home's waters that comes from a city nobody at home has seen: the **low star** (the fire on the mountain above the clouds, over the sea's edge until midnight),
+  a fish with no eyes, a net mended with a knot nobody ties. The mark stands on the islands half way: a seat before a stone with a hole in it, and whoever looks through it looks at the city. On the way out a thing **goes by itself** to the city: a kite, a raft with nobody on it, a line of fish
+  (`CitiesHeard`).
+  Not a shore's **sign** (`ShoreSigns`), which somebody promises, nor an island's **mark** on its skyline (`IslandMark`): nobody tells a crew what these are.
+
 **Village's gift** and **on their word** (`-trade` with `-somebody-knows`; `docs/design/studies/1655-the-village-gives/`)
 : The gift is a cloth with small coins in it, five from everybody, hung on home's ask board of an evening when a crew has gone long without paying
   for a piece of the ship; once in a game, twice at most (`VillageGift`). A crew the village has given to is vouched for: when it cannot pay, the
@@ -1802,6 +1881,10 @@ and the sailing word follows once in brackets.
 : A gorge is a river cut deep below its falls (D35); a rope bridge spans it rim to rim, and from its middle the
   falls' lip is above you and the river twice as far below; the rim walk is the trail along the gorge's edge to the
   bridge.
+
+**Heart of a flash**
+: Where in a storm a flash of lightning glows, seen from over the clouds: three to
+  a flash, low, middle and high, one stroke after another (`StormAloft.Strike`).
 
 **Gust front**
 : A storm's cold wind running out ahead of its rain (`GustFront`, experiment
@@ -2056,6 +2139,39 @@ and the sailing word follows once in brackets.
 : The island maker (D26, the `islandmaker` module) shapes an island from its **recipe**: biome, **landform** (dome,
   ridge, caldera, mesa, spires, twins, crescent, shelf, rolling, valleys), size, stretch, peak, beaches, cliffs and reef. It checks
   every island has a **landing** and shapes again until it does. `core/Islands` draws them.
+
+**Island on a stem**, **stem** and **brim**
+: A kind of island (brief 420, `StemIsle`, `-stem-isles`, off): a wooded land in the air, up to some 200 m high, on one pillar of old rock,
+  the **stem**, with sea under its edge, the **brim**. One sails in under it. In the stem are a crack a raft goes into and
+  a shaft with a ledge winding up it; near its mouth a hole goes through the land, straight over the raft.
+
+**Island of spires** and **spire**
+: A kind of island (brief 406, `SpireIsle`, `-spire-isles`, off): a broad mountain and out of it needles of rock in rows, the **spires**, each five to
+  ten times as high as it is thick, on the crests, in the wood at the foot and in the sea before the shore. Three sizes; the great one, one a world,
+  is the mountain the city above the clouds stands on.
+
+**Brow** (of an island of spires)
+: The place on the way up from which one looks down on one's own raft (brief 427, `SpireWay.Brow`).
+
+**Pointing stone**
+: A flat stone on an island of spires' saddle with an arrow and three strokes cut in it by somebody; it points the way the next island lies (`SpireFinds`, brief 427).
+
+**Rope over**
+: A rope across an open gap, gone hand over hand hanging under it by both hands, from either end (`ClimbLine.Over`, brief 427).
+
+**Gap** (in the wind)
+: The street of air between two needles (`WindRound.Gap`, brief 427): the wind runs along it, harder the narrower (`StreetWind`, a chasm's rule too), and it has a low note of its own, heard only when it blows.
+
+**Island cut in two**, **the cut** and **wedged stone**
+: A kind of island (brief 421, `CutIsle`, `-cut-isles`, off): a table of red rock whose layers dip to the east, split from top to sea by **the cut**, a bent
+  street of water a ship can sail when the wind blows along it (`CutWind`). High up a stone as big as a house, the **wedged stone**, hangs between its walls; a
+  ravine leads to it from the beach half way. Two a world. Not the **gorge**, which a stream wore and one walks through.
+
+**Island of pools**, **basin**, **rim** and **cleft**
+: A kind of island (brief 419, `PoolIsle`, `-pool-isles`, off): a wooded limestone hill with a **cleft** in it out of which warm water comes, and below it
+  a pale slope the water has built, in hundreds of **basins** (`PoolBasin`), each a half moon with a thin **rim**, no two at one height. A crew goes from
+  the beach to the cleft by wading through the basins and climbing over their rims. What hangs under the **drip** there (`PoolDrip`, a pole with pegs)
+  **turns to stone** in ten of the game's days (`TurnsToStone`).
 
 **Island scale**: **islet**, **small**, **medium**, **large**, **huge**, **broad**, **vast**
 : How big an island is (D30, D63), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island
@@ -2925,6 +3041,10 @@ and the sailing word follows once in brackets.
 : A lamp left hanging on a stick at the camp on the island one wakes on (`-first-lamp`, `LandPlan/FirstLamp`), a loose thing for one hand: cold while it hangs there, burning by night once somebody has taken it. Let go at the bare
   pole at the raft's stern, it is the raft's lamp. A crew that comes home without it is lent one, as before.
 
+**Handhold**, **palm** and **lowering over** (a body in a cave)
+: A handhold is a line a place lists as something a hand can close on: a ledge's lip, a rung, a root; a friend's held-out
+  hand is a palm. Lowering over is taking an edge at one's feet and letting oneself down to hang from it (`Play/Cave/CaveGrip`, `CaveHands`).
+
 **Torch**
 : A stick with a burning head, a loose thing for one hand (B83). Two stand
   on the village's dock head, lit from dusk to dawn while they stand there,
@@ -3429,3 +3549,51 @@ and the sailing word follows once in brackets.
   frames chalked on them in their true size.
 - **Tally:** one of the five split sticks on the wright's bench, a notch for a gold and a nick for a silver; paid, it is cut through.
 - **The launch:** her going down the slip, once. The **last wedge** is what held her; the wright gives it to the crew.
+
+**The Tied**, the **tell**, a **first line** (of the city above the clouds, proposed)
+: The people of the peak call themselves **the Tied**: everybody wears a harness and is tied to somebody. The **tell** is the strip of cloth at the crown of every cap, which shows
+  the wind. A **first line** is the blue one a child is tied by, kept for life; blue there is only for what must be found again. The dead were **let go**.
+
+**The Lip**, the **wing of sailcloth** (or **wing**), its **rack**, **bar** and **ribbon**, **the nets**, **the white** (of the city above the clouds, proposed)
+: **The Lip** is the ledge of boards off which one flies. A **wing of sailcloth** is cloth on two bent poles that one person hangs under and steers by their own weight; two lie folded on their **rack** behind the Lip,
+  lent to whoever comes. The **bar** is what the two hands hold, the **ribbon** the blue strip before one's eyes that streams to the high side of a turn. **The nets** catch whoever flies back into the rock over the cloud.
+  **The white** is the inside of the cloud, where one no longer knows level from leaning.
+
+**The shell**, **lids up** and **lids down**, a **wink** (of the town in the hollow, proposed)
+: The **shell** is the stiff white collar behind the head that throws the shoulder lamp's light on its wearer's face and brings a whisper to the ears. **Lids up** is evening, when the lamps
+  are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.
+
+**The peak**, **the hollow** and **the deep** (proposed, D67; `studies/three-cities-in-the-voyage.md`)
+: Three cities in every world beside the five great cities, and none of the song's: above the clouds, inside a mountain, under the sea.
+  Each has a **first proof**: the one small thing a hand can hold that turns what somebody said into a place. A **drowned bank** is a reef whose top never
+  comes near the air; the deep stands on one.
+  Where the peak stands has two settings: **near**, some 53 km from home, and **far**, some 112 km (`studies/three-cities-have-a-place/`).
+- **Tomorrow's kite:** the small kite the peak gives. Held in a hand it stands in the wind that will blow there one day later (`Sky/TomorrowsKite`;
+  `studies/tomorrows-kite/`). Its maker calls it **the blue one**, or says that she is **early**; the pale one beside it stands in the wind there is.
+- **Water gate:** the hollow's easy way in, a channel with a bend that shows only from inside.
+- **Brought by hand** (`studies/why-one-goes-back/`): what a crew lays down in one of the three, and what stands there from then on. There is no list of it: a place stands empty, and
+  somebody holds both hands out beside it. **The crew's book** (`CityBook`) keeps it, and the **marks** (`CityMarks`) are what one sees of it.
+- **The glass:** a small bell of glass over a flame, by which the people under the sea take it from the diving bell and keep it burning.
+- **Given back:** what the sea has taken from this crew, tied to the anchor's line in the morning with a bow. Nobody is seen doing it.
+
+  To **hum back** (brief 351, proposed) is a hand closed on nothing over one's own breastbone; two tones that nearly agree **beat**, and stand still when the note is in (`ThirdNote`).
+
+**People of the reef**, their **pattern**, **reef hum** (of the city under the sea, `deep`; brief 317)
+: The **people of the reef** live in the city under the sea: our height, two legs, long hands and feet with skin between, a crest. Their
+  **pattern** is their family's, on the skin, made from its seed; what they feel runs over it. The **reef hum** (`ReefHum`) is the other half of how they speak:
+  low beats on steps, near and wide. A **bell of air** is what they fill for us to breathe in; the diving bell is ours.
+  The **free note** (brief 336, proposed) is the third of a family's chord, which one leaves out and whoever answers puts in (`ReefSpeaks`).
+
+**Basket**, **barrel**, **pitch**, **landing** and **brake** (of the lift to the city above the clouds)
+: A **basket** goes up when water is let into the **barrel** at the other end of its rope, and down when it is let out. A **pitch** is one basket's rope, from its foot to its head; three lead from the harbour to the town. A **landing**
+  here is the shelf in the wall where one pitch ends and the next begins (not a quay landing). The **brake** is the lever in the basket: no hand lets it run, one slows it, both stop it (`BasketRide`).
+
+**Held fast**, **set free**, **firm place** (brief 446)
+: Somebody on foot is held fast when for ten seconds of their own trying they have pushed four clearly different ways, jumped twice and not come half a metre. They are set free: the grey closes for a breath, as over the
+  edge of the city above the clouds, and they stand on the last firm place, where they last walked freely, with what their hands held. A rope, a net or a cave's squeeze that holds one on purpose is not being held fast.
+
+**Sleeping hill**, its **back**, **tarn**, **holes**, a **blind valley**, the **bar** (brief 407, proposed)
+: A kind of island: a table of old limestone laid flat in thick beds, two to five kilometres wide and up to a thousand metres high, with great pale walls all round, a top that steps down toward a prow, and a lone tower before it. Rain takes the
+  lime away in the cracks, so it is hollow: a **hole** is a round pit where the rock has fallen in, a **blind valley** one that runs down into a hole and no farther, and what sinks there comes out
+  at the foot as a spring. The **back** is its flat top, the **tarn** the brown lake on it. The **bar** is the bank of shingle that keeps the river's cove four metres over the sea. The greatest
+  one holds the city in the cave; the others hold a cave and nobody.

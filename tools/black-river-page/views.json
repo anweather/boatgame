@@ -1,0 +1,340 @@
+{
+ "pictures": [
+  {
+   "name": "01-the-cove",
+   "raft": [
+    -106,
+    -98,
+    86
+   ],
+   "yaw": 86,
+   "pitch": 4,
+   "mast": 1
+  },
+  {
+   "name": "02-the-mouth-that-drinks",
+   "raft": [
+    -80,
+    -95,
+    88
+   ],
+   "yaw": 90,
+   "pitch": -2,
+   "mast": 1,
+   "on": [
+    0.3,
+    -1
+   ]
+  },
+  {
+   "name": "03-the-mast-comes-down",
+   "raft": [
+    -84,
+    -95,
+    90
+   ],
+   "yaw": 88,
+   "pitch": -8,
+   "mast": 0.45,
+   "on": [
+    0,
+    -0.2
+   ],
+   "works": 1
+  },
+  {
+   "name": "04-the-day-behind",
+   "raft": [
+    -36,
+    -95.5,
+    95
+   ],
+   "yaw": 268,
+   "pitch": 3,
+   "on": [
+    0,
+    0.6
+   ]
+  },
+  {
+   "name": "05-the-black-glass",
+   "raft": [
+    26,
+    -124.5,
+    60
+   ],
+   "yaw": 42,
+   "pitch": 1,
+   "held": [
+    0,
+    0
+   ],
+   "on": [
+    0,
+    -1
+   ]
+  },
+  {
+   "name": "06-the-roof-comes-down",
+   "raft": [
+    41,
+    -123.5,
+    70
+   ],
+   "yaw": 66,
+   "pitch": 1,
+   "on": [
+    0,
+    -1
+   ]
+  },
+  {
+   "name": "07-under-the-low-roof",
+   "raft": [
+    60,
+    -115.6,
+    75
+   ],
+   "yaw": 74,
+   "pitch": 6,
+   "high": 0.5,
+   "on": [
+    0,
+    -1.2
+   ],
+   "works": 1
+  },
+  {
+   "name": "08-the-wreck",
+   "raft": [
+    86,
+    -105,
+    60
+   ],
+   "yaw": 42,
+   "pitch": -16,
+   "feet": [
+    88.6,
+    3.85,
+    -102.4
+   ],
+   "held": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "09-the-fork",
+   "raft": [
+    124,
+    -89.6,
+    70
+   ],
+   "yaw": 66,
+   "pitch": 0,
+   "held": [
+    2,
+    2
+   ],
+   "on": [
+    0,
+    -1
+   ]
+  },
+  {
+   "name": "10-the-line",
+   "raft": [
+    146,
+    -75.5,
+    45
+   ],
+   "yaw": 40,
+   "pitch": 4,
+   "on": [
+    0,
+    -0.4
+   ]
+  },
+  {
+   "name": "11-the-lip",
+   "raft": [
+    157,
+    -59,
+    20
+   ],
+   "yaw": 16,
+   "pitch": -6,
+   "on": [
+    0,
+    -0.6
+   ]
+  },
+  {
+   "name": "12-the-race",
+   "raft": [
+    186,
+    -101.8,
+    100
+   ],
+   "yaw": 108,
+   "pitch": -7,
+   "held": [
+    2,
+    2
+   ],
+   "on": [
+    0,
+    -1.2
+   ],
+   "works": 1
+  },
+  {
+   "name": "13-the-dark",
+   "raft": [
+    232,
+    -87.4,
+    85
+   ],
+   "yaw": 70,
+   "pitch": -14,
+   "lit": 0,
+   "on": [
+    0,
+    -0.2
+   ]
+  },
+  {
+   "name": "14-the-hall-of-rain",
+   "raft": [
+    244,
+    -80,
+    80
+   ],
+   "yaw": 60,
+   "pitch": 12,
+   "held": [
+    0,
+    1
+   ],
+   "on": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "15-the-last-water",
+   "raft": [
+    300,
+    -54.6,
+    40
+   ],
+   "yaw": 52,
+   "pitch": 2,
+   "on": [
+    0,
+    -1
+   ]
+  },
+  {
+   "name": "16-behind-the-pillar",
+   "raft": [
+    322,
+    -41,
+    62
+   ],
+   "yaw": 62,
+   "pitch": 3,
+   "on": [
+    0,
+    -0.8
+   ],
+   "town": 1
+  },
+  {
+   "name": "17-the-town",
+   "raft": [
+    352,
+    -8,
+    45
+   ],
+   "yaw": 48,
+   "pitch": 7,
+   "on": [
+    0,
+    0.3
+   ],
+   "town": 1
+  },
+  {
+   "name": "18-the-pool-under-the-fall",
+   "raft": [
+    164,
+    -33,
+    30
+   ],
+   "y": -5,
+   "half": 1,
+   "yaw": 205,
+   "pitch": 8,
+   "feet": [
+    170,
+    -4,
+    -33
+   ],
+   "torch": 1
+  },
+  {
+   "name": "19-two-on-one-raft",
+   "raft": [
+    24,
+    -127,
+    92
+   ],
+   "yaw": 88,
+   "pitch": -3,
+   "on": [
+    0,
+    -1.3
+   ],
+   "friend": [
+    0.1,
+    1.1,
+    80,
+    1.72,
+    1,
+    0
+   ]
+  }
+ ],
+ "films": [
+  {
+   "name": "the-whole-way",
+   "seconds": 610
+  },
+  {
+   "name": "the-race-and-the-dark",
+   "seconds": 46,
+   "from": [
+    158,
+    -105.8,
+    95
+   ],
+   "leg": 3
+  },
+  {
+   "name": "out-to-the-town",
+   "seconds": 50,
+   "from": [
+    303,
+    -52.6,
+    55
+   ],
+   "leg": 6
+  },
+  {
+   "name": "into-the-mouth",
+   "seconds": 40,
+   "skip": 22
+  }
+ ]
+}

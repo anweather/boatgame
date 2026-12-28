@@ -20,6 +20,9 @@ public static class ChalkStores
                 r.Add(SolidShape.Cone, Sarsen, new Vector3(x, (foot + y0 - 0.3f) * 0.5f, z), new Vector3(0.8f, y0 - 0.3f - foot, 0.8f), Quaternion.identity);
                 r.Add(SolidShape.Round, Sarsen, new Vector3(x, y0 - 0.28f, z), new Vector3(0.9f, 0.16f, 0.9f), Quaternion.identity);
             }
+        const float within = 0.5f, thick = 0.24f;
+        foreach (float x in new[] { x0 + within, x1 - within - thick }) r.Box(Sarsen, new Vector3(x, foot, z0 + within), new Vector3(x + thick, y0 - 0.18f, zb - within));
+        foreach (float z in new[] { z0 + within, zb - within - thick }) r.Box(Sarsen, new Vector3(x0 + within, foot, z), new Vector3(x1 - within, y0 - 0.18f, z + thick));
         ChalkParts.Flight(r, new Vector3(mid, -0.16f, 0.1f), new Vector3(mid, y0, z0 - 0.05f), 3f, Sarsen, null, true);
         r.Begin(KitPart.Floor, Oak);
         r.Box(Oak, new Vector3(x0, y0 - 0.18f, z0 - 0.02f), new Vector3(x1, y0, zb));

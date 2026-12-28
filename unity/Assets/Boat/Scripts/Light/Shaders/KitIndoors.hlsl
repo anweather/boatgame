@@ -57,6 +57,10 @@ static const uint KitRoomed = 8192u;
 static const float KitRoomBand = 0.25;
 static const half3 KitDoorBounce = half3(0.30, 0.20, 0.11);
 
+#if defined(DARK_PLACES)
+static half3 kitRoomFires = half3(0.0, 0.0, 0.0);
+#endif
+
 half RoomLifted(half shade) { return min(shade * max(_KitRoomsLifted, 1.0), max(shade, 1.0)); }
 
 void KitRoomLit(int i, float3 p, half3 n, bool bounced, out half sky, out half3 lit)
@@ -90,6 +94,9 @@ void KitRoomLit(int i, float3 p, half3 n, bool bounced, out half sky, out half3 
         lit += SampleSH(toPane) * (_KitIndoorReach.w * min(pane.w, 1.0) * through * saturate(dot(n, toPane)));
     }
     lit *= max(_KitRoomsLifted, 1.0);
+    #if defined(DARK_PLACES)
+    kitRoomFires = KitWarm(p, n, _KitRoomFire[i], _KitIndoorReach.y, KitFireColour) + KitGlow(p, n, _KitRoomFire[i]) + KitWarm(p, n, _KitRoomLamp[i], _KitIndoorReach.z, KitLampColour);
+    #endif
     lit += KitWarm(p, n, _KitRoomFire[i], _KitIndoorReach.y, KitFireColour);
     lit += KitGlow(p, n, _KitRoomFire[i]);
     lit += KitWarm(p, n, _KitRoomLamp[i], _KitIndoorReach.z, KitLampColour);

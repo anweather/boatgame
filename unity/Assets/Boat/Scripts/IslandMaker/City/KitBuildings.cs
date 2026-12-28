@@ -71,6 +71,10 @@ public sealed class KitCity : IKit
     public readonly KitType[] types;
     public KitType[] furniture;
     public BuildingRole[] must = System.Array.Empty<BuildingRole>();
+    public PavingSubstance paving;
+    public EarthworkLooks earthwork = EarthworkLooks.Plain;
+    public KitFloors floors = KitFloors.Earth;
+    public System.Func<string, int, KitRecipe> beside;
     public Dictionary<string, string> streetPieces = new();
     public Dictionary<string, Vector3> flames = new();
     public KitPlaceThing[] placeThings = System.Array.Empty<KitPlaceThing>();
@@ -80,6 +84,26 @@ public sealed class KitCity : IKit
     public bool wallOfPieces;
     public string[] solidIndoors = System.Array.Empty<string>();
     public KitPeople people;
+    public Color[] dyes;
+    public string[] waiting = System.Array.Empty<string>();
+    public bool braced, leaded, stepsLaid;
+
+    public bool Stepped => dress != null || stepsLaid && CityFloors.On;
+    public SquareKit squares;
+    public string underFloor;
+    public System.Func<float, float, float, KitRecipe> walkway;
+    public System.Func<int, KitRecipe> moored;
+    public System.Func<int, float, float, float, int, KitRecipe> deck;
+    public System.Func<float, float, int, KitRecipe> lashing;
+    public System.Func<int, float, float, List<(float from, float to, float half)>> walked;
+    public System.Func<float, float, int, KitRecipe> ashore;
+
+    public bool Lashed => walkway != null;
+
+    public System.Func<KitRecipe, int, int, KitRecipe> dress;
+    public System.Action<KitRecipe, PlotSides, bool, bool, int> sides;
+    public Dictionary<string, System.Func<float, float, int, KitRecipe>> following = new();
+    public string streetWall, bareGround;
     public KitGlow glow;
     public KitRooms rooms;
     public System.Func<KitRecipe, string> doorStuff;
@@ -121,6 +145,13 @@ public sealed class KitCity : IKit
         return null;
     }
 
+    public KitCity WithSquares(SquareStuff stuff)
+    {
+        squares = stuff.Kit;
+        beside = (kind, seed) => StreetBeside.Make(stuff, kind, seed);
+        return this;
+    }
+
     public KitCity InTheStreet(KitType[] pieces, Dictionary<string, string> named, Dictionary<string, Vector3> flames)
     {
         var all = new List<KitType>(furniture);
@@ -141,7 +172,7 @@ public sealed class KitCity : IKit
 
     public IReadOnlyList<BuildingRole> Must => must;
 
-    public string StreetPiece(string kind) => streetPieces.TryGetValue(kind, out var piece) ? piece : null;
+    public string StreetPiece(string kind) => streetPieces.TryGetValue(kind, out var piece) ? piece : Piece(kind)?.name;
 
     public IReadOnlyList<KitPlaceThing> PlaceThings => placeThings;
 
@@ -173,7 +204,8 @@ public static class KitBuildings
 
     public static readonly KitCity[] All =
     {
-        ChalkKit.City, ConeKit.City, SaltKit.City, BoneKit.City, GiantKit.City, StiltKit.City, CapKit.City, RookeryKit.City, HulkKit.City,
+        ChalkKit.City, ConeKit.City.WithSquares(ConeSquares.Stuff), SaltKit.City.WithSquares(SaltSquares.Stuff), BoneKit.City.WithSquares(BoneSquares.Stuff), GiantKit.City.WithSquares(GiantSquares.Stuff),
+        StiltKit.City.WithSquares(StiltSquares.Stuff), CapKit.City.WithSquares(CapSquares.Stuff), RookeryKit.City.WithSquares(RookerySquares.Stuff), HulkKit.City.WithSquares(HulkSquares.Stuff),
     };
 
     public static KitCity City(string name)
@@ -201,7 +233,23 @@ public static class KitBuildings
 
     public static readonly KitPeople MissingPeople = new(CityLooks.Missing, new[] { new KitCloth(CityLooks.Missing) }, CityLooks.Missing, CityLooks.Missing);
 
-    public static KitPeople People(string city) => Own(city, c => c.people, c => PeopleFor(Undrawn.Marked));
+    public const string WaitingFlag = "-chalk-houses", WholeFlag = "-city-houses-whole";
+
+    public static bool WaitingLaid => CommandLine.Has(WaitingFlag);
+
+    public static string FlagOf(string city) => City(city) == ChalkKit.City ? WaitingFlag : WholeFlag;
+
+    public static bool Waits(string city, string kind) => kind != null && System.Array.IndexOf(City(city)?.waiting ?? System.Array.Empty<string>(), kind) >= 0;
+
+    public static KitRecipe Dressed(KitRecipe r, int street, int house) => r != null && City(r.city)?.dress is { } dress ? dress(r, street, house) : r;
+
+    public static bool Grained(string city) => City(city)?.dress != null && CommandLine.Has(FlagOf(city));
+
+    public static string BareGround(string city) => Grained(city) ? City(city).bareGround : null;
+
+    public static string StreetWall(string city) => Grained(city) ? City(city).streetWall : null;
+
+    public static KitPeople People(string city) => Own(city, c => c.people ?? (Grained(c.id) && c.dyes != null ? CityCloths.Of(c.dyes, PeopleFor(false)) : null), c => PeopleFor(Undrawn.Marked));
 
     public static KitPeople PeopleFor(bool marked) => marked ? MissingPeople : ChalkKit.City.people;
 
@@ -317,6 +365,7 @@ public static class KitBuildings
         var v = new KitVariant(variant >= 0 ? variant : Mathf.FloorToInt(Seeded.Unit(seed, 71) * KitVariant.Count));
         var r = new KitRecipe(c.id, t.name, t.role, t.open, frontage, depth, seed, v);
         t.make(r);
+        if (c.braced) KitBraces.Hold(r);
         return YardCleared && t.role == BuildingRole.Shipyard && !t.floating && System.Array.Exists(CityThemes.All, x => x.kit == c.id && x.buildsShips) ? Cleared(r, t.role) : r;
     }
 

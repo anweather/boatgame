@@ -235,7 +235,7 @@ public sealed class CityStreetSurface
             var (l, r) = CityStreetCrossings.Sides(lines[i], at, CityStreetCrossings.HalfOf(streets[i]));
             gap = Mathf.Max(gap, Mathf.Max(GapToThat(i, l, outward, met), GapToThat(i, r, outward, met)));
         }
-        if (gap > Touch) gaps.Add(new Gap { street = streets[i], at = p, metres = gap });
+        if (gap > Touch && !SquareStairs.EndsAtOne(plan, streets[i], p)) gaps.Add(new Gap { street = streets[i], at = p, metres = gap });
     }
 
     bool AtItsEnd(int i, Vector2 p, int other, List<Vector2> line)

@@ -13,7 +13,7 @@ public class TownKeptTests
     static readonly Dictionary<string, float> Doors = new() { ["tundra-village"] = 0.7f, ["mountain-village"] = 0.7f, ["coastal-village"] = 0.7f, ["hulk-landing"] = 0.6f };
     static readonly string[] Quick = { "stilt-quarter", "rookery-landing", "mountain-village" };
 
-    static IEnumerable<string> Places(bool quick) => PlaceList.All.Select(p => p.key).Where(k => k != HomeVillageMade.Key && k != HomeVillageAfter.Key && k != HomeVillageAfter.EyeKey && k != StiltQuarter.LowKey && k != HulkLanding.Crest && k != HulkLanding.Trough && Quick.Contains(k) == quick);
+    static IEnumerable<string> Places(bool quick) => PlaceList.All.Where(p => !p.aloft && p.key != PeakHanging.Key).Select(p => p.key).Where(k => k != HomeVillageMade.Key && k != HomeVillageAfter.Key && k != HomeVillageAfter.EyeKey && k != StiltQuarter.LowKey && k != HulkLanding.Crest && k != HulkLanding.Trough && Quick.Contains(k) == quick);
 
     static IEnumerable<string> QuickPlaces() => Places(true);
 
@@ -47,9 +47,13 @@ public class TownKeptTests
             Assert.IsTrue(walked.landed, $"the raft can come to no stand in {key}");
             var (tried, wrong) = walked.counted["door"];
             Assert.GreaterOrEqual(tried - wrong, (Doors.TryGetValue(key, out float share) ? share : 0.8f) * tried, $"{key}'s doors: {string.Join("; ", walked.faults.Where(f => f.kind == "door").Select(f => f.what))}");
-            Assert.AreEqual(TownStart.Eyes, again.start.eyes.Length);
+            Assert.AreEqual(PlaceList.Find(key).eyes?.Length ?? TownStart.Eyes, again.start.eyes.Length);
             Assert.IsTrue(again.folk.All(f => f.Count > 0), "somebody is about at every hour");
             Assert.Less(again.cells.Max(c => c.near.Length), 24, "looks of one sheen are laid together");
+            float stood = again.land.Height(again.start.stand.x, again.start.stand.z);
+            again.WithoutItsShapes();
+            Assert.IsTrue(again.cells.Count == 0 && again.ground.Count == 0, "at home a town keeps no shapes");
+            Assert.AreEqual(stood, again.land.Height(again.start.stand.x, again.start.stand.z), "but the sea still knows its ground");
         }
         finally { if (File.Exists(file)) File.Delete(file); }
     }

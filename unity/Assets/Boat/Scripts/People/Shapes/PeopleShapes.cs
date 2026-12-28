@@ -271,13 +271,17 @@ public static class PeopleShapes
         Plate,
         BoneStick,
         Cup,
+        Lamp,
     }
+
+    public static readonly Vector3 LampFlame = new(0f, -0.12f, 0.05f);
 
     public static Thing ThingOf(string thing)
     {
         if (string.IsNullOrEmpty(thing)) return Thing.None;
         string t = thing.ToLowerInvariant();
         if (t == "cup") return Thing.Cup;
+        if (t == "lamp") return Thing.Lamp;
         if (t.Contains("whal") || t.Contains("harpoon") || t.Contains("flens") || t.Contains("hunt") || t.Contains("spear") || t.Contains("watch")) return Thing.Pole;
         if (t.Contains("oil") || t.Contains("try") || t.Contains("ambergris")) return Thing.Pot;
         if (t.Contains("baleen")) return Thing.Plate;
@@ -305,6 +309,15 @@ public static class PeopleShapes
                 break;
             case Thing.Cup:
                 b.Tube(Bone, new Vector3(0f, -0.03f, 0.05f), new Vector3(0f, 0.06f, 0.05f), 0.035f, 0.045f, 6);
+                break;
+            case Thing.Lamp:
+                b.Tube(Dark, new Vector3(0f, -0.01f, 0.05f), new Vector3(0f, -0.06f, 0.05f), 0.008f, 0.04f, 4);
+                b.Tube(Dark, new Vector3(0f, -0.17f, 0.05f), new Vector3(0f, -0.19f, 0.05f), 0.045f, 0.045f, 6);
+                for (int k = 0; k < 4; k++)
+                {
+                    var post = Quaternion.Euler(0f, 90f * k, 0f) * new Vector3(0.036f, 0f, 0f) + new Vector3(0f, 0f, 0.05f);
+                    b.Tube(Dark, post + Vector3.down * 0.18f, post + Vector3.down * 0.06f, 0.005f, 0.005f, 3);
+                }
                 break;
             case Thing.BoneStick:
                 b.Tube(Bone, new Vector3(-0.12f, 0f, 0.04f), new Vector3(0.12f, 0.01f, 0.04f), 0.02f, 0.015f, 5);

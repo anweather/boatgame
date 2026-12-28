@@ -4,7 +4,7 @@
 #ifndef BOAT_PEAK_CAP_MARCH
 #define BOAT_PEAK_CAP_MARCH
 
-static const float CapNear = 4.0, CapEnds = 0.02;
+static const float CapNear = 4.0, CapEnds = 0.02, CapFound = 0.985;
 static const float CapFine = 18.0, CapFineFar = 0.0015, CapStride = 3.0, CapSunFirst = 18.0, CapSunGrows = 2.4, CapLightLeast = 0.03;
 static const float CapSkyKept = 0.85, CapDeepens = 2.5, CapSeeps = 0.4, CapFootShade = 0.62, CapRockShade = 0.02, CapPulled = 0.998;
 static const float3 CapGrey = float3(0.84, 0.98, 1.2);
@@ -12,13 +12,22 @@ static const float CapGreyFoot = 0.52, CapGreyCrown = 0.95;
 static const int CapSteps = 64, CapSunSteps = 3;
 static const float CapSunLow = 0.45, CapSunLowWhole = 0.25;
 
+bool CapOwnFront()
+{
+#ifdef SKY_POUR
+    return true;
+#else
+    return _PeakCap.w > ClothCap;
+#endif
+}
+
 float CapUnderCast()
 {
     float whole;
-    return CastShare(_PeakCapAt.xz, whole);
+    return SeaOfCloudSeen() ? 0.0 : CastShare(_PeakCapAt.xz, whole);
 }
 
-float CapToSun(float3 q, float3 toSun, float3 aside, float3 along, float rock)
+float CapToSun(float3 q, float3 toSun, float rock)
 {
     float depth = 0.0, step = CapSunFirst, t = 0.0;
     int steps = toSun.y < CapSunLow ? CapSunSteps + 1 : CapSunSteps;
@@ -26,9 +35,9 @@ float CapToSun(float3 q, float3 toSun, float3 aside, float3 along, float rock)
     {
         float local, whole = j < CapSunSteps ? 1.0 : smoothstep(CapSunLow, CapSunLowWhole, toSun.y);
         float3 at = q + toSun * (t + step * 0.5);
-        float envelope = CapEnvelope(at, local);
-        if (envelope >= CapLeast) depth += HeapStuff(envelope, local, CapFlowed(at) * CapScale, -1.0) * step * CapStuff(saturate(at.z / _PeakCapAt.w)) * whole;
-        [branch] if (rock > 0.0) depth += (1.0 - CapGround(at, aside, along)) * step * CapRockShade * rock * whole;
+        float envelope = CapFormed(at, local);
+        if (envelope >= CapLeast) depth += HeapStuff(envelope, local, CapFlowed(at) * CapGrain(), -1.0) * step * CapStuff(CapTail(at)) * whole;
+        [branch] if (rock > 0.0) depth += (1.0 - CapGround(at)) * step * CapRockShade * rock * whole;
         t += step;
         step *= CapSunGrows;
     }
@@ -37,7 +46,9 @@ float CapToSun(float3 q, float3 toSun, float3 aside, float3 along, float rock)
 
 float3 CapLateLit(float3 l, float y, float3 d, float3 sun, float mu, float dist, float od, float local, float dens, float kept)
 {
-    [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, GlowOnCloud(d, sun, float3(0.0, y, 0.0), dist, od, local, 0.0, false) * kept);
+    [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, (SeaOfCloudSeen()
+        ? GlowFromAbove(GlowAllRound(d, sun), d, sun, float3(0.0, y, 0.0), dist, exp(-od), local, 0.0)
+        : GlowOnCloud(d, sun, float3(0.0, y, 0.0), dist, od, local, 0.0)) * kept);
     [branch] if (Silver > 0.0) l = lerp(l, SilverCloud(mu, od, local, dens, SunAt(y, sun) * _CloudLight * kept), Silver);
     return l;
 }
@@ -65,18 +76,19 @@ float3 CapLit(float y, float3 d, float3 sun, float mu, float od, float local, fl
     return lerp(l, grey, cast);
 }
 
-float CapMarched(float3 d, float3 sun, float turn, float cast, bool grounded, out float3 light, out float end)
+float CapMarched(float3 d, float3 sun, float turn, float cast, bool grounded, out float3 light, out float begins)
 {
     float3 along, aside, o, l;
-    float start, transmit = 1.0;
+    float start, end, transmit = 1.0;
     light = 0.0;
     CapAlong(d, along, aside, o, l, start, end);
+    begins = end;
     if (end <= start) return 1.0;
     float3 lightFrom = _Afterglow.x > 0.0 ? GlowWay(sun, false) : sun, toSun = float3(dot(lightFrom, aside), lightFrom.y, dot(lightFrom, along));
-    float fine = max(CapFine + start * CapFineFar, (end - start) / (CapSteps * 1.8)), t = start + fine * turn, mu = dot(d, sun);
+    float fine = max(CapFine + start * CapFineFar, (end - start) / (CapSteps * (_PeakCap.w > ClothCap ? ClothFiner : 1.8))), t = start + fine * turn, mu = dot(d, sun);
     float3 last = 0.0;
     float unlit = 0.0;
-    bool lit = false;
+    bool lit = false, found = false;
     float first = t;
     int close = 0;
     [loop] for (int k = 0; k < CapSteps; k++)
@@ -84,7 +96,7 @@ float CapMarched(float3 d, float3 sun, float turn, float cast, bool grounded, ou
         if (t > end || transmit < CapEnds) break;
         float local;
         float3 q = o + l * t;
-        float envelope = CapEnvelope(q, local);
+        float envelope = CapFormed(q, local);
         [branch] if (envelope < CapLeast)
         {
             t += close > 0 ? fine : fine * CapStride;
@@ -98,22 +110,27 @@ float CapMarched(float3 d, float3 sun, float turn, float cast, bool grounded, ou
             continue;
         }
         close = (int)CapStride;
-        float ground = grounded ? CapGround(q, aside, along) : 1.0;
+        float ground = grounded ? CapGround(q) : 1.0;
         if (ground <= 0.0) break;
-        float dens = HeapStuff(envelope, local, CapFlowed(q) * CapScale, t * CapNear) * ground;
+        float dens = HeapStuff(envelope, local, CapFlowed(q) * CapGrain(), t * CapNear) * ground;
         [branch] if (dens > 0.001)
         {
-            float tr = exp(-dens * CapStuff(saturate(q.z / _PeakCapAt.w)) * fine), share = transmit * (1.0 - tr);
+            float tr = exp(-dens * CapStuff(CapTail(q)) * fine), share = transmit * (1.0 - tr);
             unlit += share;
             [branch] if (!lit || unlit >= CapLightLeast)
             {
                 unlit = 0.0;
-                float y = q.y + _PeakCapAt.y, rock = smoothstep(0.2, 0.9, mu) * RaysShown(sun) * CapGround(q, aside, along), od = CapToSun(q, toSun, aside, along, rock);
+                float y = q.y + _PeakCapAt.y, rock = smoothstep(0.2, 0.9, mu) * RaysShown(sun) * CapGround(q), od = CapToSun(q, toSun, rock);
                 last = CapLateLit(CapLit(y, d, sun, mu, od, local, cast), y, d, sun, mu, t, od, local, dens, 1.0 - cast);
                 lit = true;
             }
             light += share * last;
             transmit *= tr;
+            [branch] if (!found && transmit < CapFound)
+            {
+                begins = CapOwnFront() ? t : end;
+                found = true;
+            }
         }
         t += fine;
     }

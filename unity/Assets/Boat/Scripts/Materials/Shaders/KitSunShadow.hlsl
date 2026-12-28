@@ -76,6 +76,9 @@ half3 KitSunShadowMend(InputData inputData, SurfaceData surfaceData)
     half gone = GetMainLightShadowFade(inputData.positionWS);
     [branch] if (GetMainLightShadowParams().x <= 0.0 || gone >= half(1.0) || !any(sun.color > 0.0) || dot(inputData.normalWS, sun.direction) <= 0.0) return half3(0.0, 0.0, 0.0);
     half ours = MixRealtimeAndBakedShadows(KitSunRealtime(inputData.positionWS, inputData.normalWS, sun.direction, inputData.normalizedScreenSpaceUV * _ScaledScreenParams.xy), half(1.0), gone);
+    #if defined(DARK_PLACES)
+    ours *= darkSunKept;
+    #endif
     half change = ours - leafShadowKept;
     [branch] if (abs(change) < half(0.002)) return half3(0.0, 0.0, 0.0);
 #if defined(_LIGHT_COOKIES)

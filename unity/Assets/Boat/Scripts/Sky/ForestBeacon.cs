@@ -87,7 +87,7 @@ public class ForestBeacon : MonoBehaviour
         soft = Made(SoftShader);
     }
 
-    static Material Made(string name)
+    public static Material Made(string name)
     {
         var shader = Shader.Find(name);
         if (shader == null)
@@ -190,7 +190,7 @@ public class ForestBeacon : MonoBehaviour
         if (ground.Whole) Shader.SetGlobalTexture(GroundId, ground.Heights);
     }
 
-    static Mesh Box()
+    public static Mesh Box()
     {
         var verts = new Vector3[8];
         for (int i = 0; i < 8; i++) verts[i] = new Vector3((i & 1) - 0.5f, (i >> 1 & 1) - 0.5f, (i >> 2 & 1) - 0.5f);

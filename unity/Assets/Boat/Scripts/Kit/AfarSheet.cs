@@ -2,18 +2,20 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The one picture several buildings seen from afar wear (#1766): every chart of theirs with a margin round it, packed in rows (Pack), and its smaller sizes made by halving in linear light (Mips).
+// The one picture several buildings seen from afar wear (#1766): every chart of theirs with a margin round it, packed in rows (Pack), and its smaller sizes made by halving in linear light (Mips). It widens before it grows taller than Most, and where even Most by Most is too small every chart is halved (Halvings), so no card refuses it.
 public sealed class AfarSheet
 {
     public const string Look = "kit.afarsheet";
-    public const int Wide = 512, Gutter = 3;
+    public const int Narrowest = 512, Most = 4096, Gutter = 3;
 
     readonly List<(int wide, int high, Color32[] dots, KitMesh.Skin skin, int from, int to)> laid = new();
     public Color32[][] Mips { get; private set; }
 
     public Color32[] Pixels => Mips[0];
 
+    public int Wide { get; private set; } = Narrowest;
     public int High { get; private set; }
+    public int Halvings { get; private set; }
 
     public void Take(KitMesh.Skin skin, int from, int to, int wide, int high, Color32[] dots) => laid.Add((wide, high, dots, skin, from, to));
 
@@ -25,16 +27,15 @@ public sealed class AfarSheet
         for (int i = 0; i < laid.Count; i++) order.Add(i);
         order.Sort((a, b) => laid[b].high != laid[a].high ? laid[b].high.CompareTo(laid[a].high) : a.CompareTo(b));
         var at = new (int x, int y)[laid.Count];
-        int x = 0, y = 0, tall = 0;
-        foreach (int i in order)
+        int rows = Rows(order, at);
+        while (rows > Most)
         {
-            if (x + laid[i].wide > Wide) (x, y, tall) = (0, y + tall, 0);
-            at[i] = (x, y);
-            x += laid[i].wide;
-            tall = Mathf.Max(tall, laid[i].high);
+            if (Wide < Most) Wide *= 2;
+            else Halve();
+            rows = Rows(order, at);
         }
         High = 1;
-        while (High < y + tall) High *= 2;
+        while (High < rows) High *= 2;
         var pixels = new Color32[Wide * High];
         Array.Fill(pixels, new Color32(128, 110, 80, 255));
         for (int i = 0; i < laid.Count; i++)
@@ -46,9 +47,33 @@ public sealed class AfarSheet
         Mipped(pixels);
     }
 
-    public void Read(int high, Color32[] pixels)
+    int Rows(List<int> order, (int x, int y)[] at)
     {
-        High = high;
+        int x = 0, y = 0, tall = 0;
+        foreach (int i in order)
+        {
+            if (x + laid[i].wide > Wide) (x, y, tall) = (0, y + tall, 0);
+            at[i] = (x, y);
+            x += laid[i].wide;
+            tall = Mathf.Max(tall, laid[i].high);
+        }
+        return y + tall;
+    }
+
+    void Halve()
+    {
+        Halvings++;
+        for (int i = 0; i < laid.Count; i++)
+        {
+            var c = laid[i];
+            for (int v = c.from; v < c.to; v++) c.skin.uvs[v] *= 0.5f;
+            laid[i] = (Mathf.Max(1, c.wide / 2), Mathf.Max(1, c.high / 2), Halved(c.dots, c.wide, c.high), c.skin, c.from, c.to);
+        }
+    }
+
+    public void Read(int wide, int high, Color32[] pixels)
+    {
+        (Wide, High) = (wide, high);
         Mipped(pixels);
     }
 

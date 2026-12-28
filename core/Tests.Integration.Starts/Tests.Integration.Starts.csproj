@@ -22,5 +22,8 @@
     <BoatModule Include="chart" />
     <BoatModule Include="asks" />
     <BoatModule Include="people;trade;life;legend" />
+    <BoatModule Include="wing" />
+    <BoatModule Include="dark" />
+    <BoatModule Include="games" />
   </ItemGroup>
 </Project>

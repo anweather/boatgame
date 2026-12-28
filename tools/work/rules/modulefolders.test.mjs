@@ -89,7 +89,7 @@ test('a core row whose file is in another module\'s Tests/ fails', () => {
 
 test('the repository holds it', () => {
   const root = fileURLToPath(new URL('../../../', import.meta.url));
-  const paths = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const paths = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n').filter(Boolean);
   const texts = new Map(paths.filter((p) => p.startsWith(B) && p.endsWith('.cs')).map((p) => [p, readFileSync(root + p, 'utf8')]));
   const cut = paths.filter((p) => p.startsWith(B) && p.endsWith('.asmdef')).map((p) => p.split('/').pop().replace(/\.asmdef$/, ''));
   const r = folderFindings({ paths, texts, mapText: readFileSync(root + 'tools/work/modules.txt', 'utf8'), testsText: readFileSync(root + 'core/Tests.props', 'utf8'), cut });

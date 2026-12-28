@@ -208,6 +208,8 @@ public sealed class KitRecipe
     public readonly int seed;
     public KitVariant variant;
     public float floor;
+    public bool dressed;
+    public int tone;
     public string sign = "";
     public float waterline = -1f;
     public bool nearOnly, soft;
@@ -477,7 +479,7 @@ public sealed class KitRecipe
 
     public KitRecipe Restyled(System.Func<string, string> look)
     {
-        var r = new KitRecipe(city, type, role, open, frontage, depth, seed, variant) { floor = floor, sign = sign, waterline = waterline, hinge = hinge, nearOnly = nearOnly, shipLo = shipLo, shipHi = shipHi };
+        var r = new KitRecipe(city, type, role, open, frontage, depth, seed, variant) { dressed = dressed, tone = tone, floor = floor, sign = sign, waterline = waterline, hinge = hinge, nearOnly = nearOnly, shipLo = shipLo, shipHi = shipHi };
         r.parts.AddRange(parts);
         foreach (var l in partLooks) r.partLooks.Add(look(l));
         foreach (var s in near) r.near.Add(s.Looked(look(s.look)));

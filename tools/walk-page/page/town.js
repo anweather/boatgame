@@ -2,8 +2,12 @@
 import { Plants } from './flora.js';
 import { GorgeKept } from './gorge.js';
 
-const Curved = 1, Indoors = 2, Painted = 4, Rails = 3;
+const Curved = 1, Indoors = 2, Painted = 4, Ghost = 8, Rails = 3;
 const Band = 50, Large = 17, Small = 2.6, Bulges = 0.75, Bends = 0.985;
+const held = (cell) => {
+  cell.from[1] = Math.max(cell.from[1], Math.ceil(cell.hi[1]) - 2 * Reach + 1);
+  return cell;
+};
 export const Unit = 0.002, Reach = 65.5, Stride = 16, PlaceStep = 1024, Bare = -32768;
 
 const read = async (folder, names, told = () => {}) => {
@@ -42,6 +46,8 @@ export class Town {
     if (this.facts.flora) this.facts.cell = across ? 66 : 48;
     else if (across) this.facts.cell = across;
     this.shapes = this.facts.shapes.map((step) => ({ step }));
+    this.banded = !!(this.facts.coarse || this.facts.aloft);
+    this.stirs = new Map((this.facts.stirs ?? []).map((m) => [m.part, m]));
     this.lays = new Map((this.facts.paint?.looks ?? []).filter((l) => l.across).map((l) => [l.look, l]));
     this.gives = new Set(this.facts.gives ?? []);
     this.read((name) => this.section(name), this.shapes, this.facts.feet ? [0, 1, 2, Rails] : [0, 1, 2]);
@@ -186,13 +192,14 @@ export class Town {
       const s = this.boundsOf(this.shapes[p[0]]);
       if (s.lo[0] > s.hi[0]) return;
       const mid = placed(p, (s.lo[0] + s.hi[0]) / 2, (s.lo[1] + s.hi[1]) / 2, (s.lo[2] + s.hi[2]) / 2), hour = hourOf(i);
-      const x = Math.floor(mid[0] / across), z = Math.floor(mid[2] / across), wood = this.facts.lookNames[(this.shapes[p[0]].levels[0][0] ?? this.shapes[p[0]].levels[1][0] ?? this.shapes[p[0]].levels[2]?.[0] ?? { look: 0 }).look]?.startsWith('tree ') ? 'wood' : '', large = !hour && !wood && Math.hypot(s.hi[0] - s.lo[0], s.hi[2] - s.lo[2]) > Large, band = this.facts.coarse ? Math.floor(mid[1] / Band) : 0, key = large ? `large ${i}` : `${x},${z},${hour}${wood}${band || ''}`;
-      if (!by.has(key)) by.set(key, { x, z, hour, wood, from: large ? [mid[0] - Reach, mid[1] - Reach, mid[2] - Reach] : [(x + 0.5) * across - Reach, this.facts.coarse ? band * Band - 40 : Math.floor(this.heightAt(mid[0], mid[2])) - 40, (z + 0.5) * across - Reach], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
+      const x = Math.floor(mid[0] / across), z = Math.floor(mid[2] / across), wood = this.facts.lookNames[(this.shapes[p[0]].levels[0][0] ?? this.shapes[p[0]].levels[1][0] ?? this.shapes[p[0]].levels[2]?.[0] ?? { look: 0 }).look]?.startsWith('tree ') ? 'wood' : '', moves = movesOf(this.facts.peak, i), large = !hour && !wood && Math.hypot(s.hi[0] - s.lo[0], s.hi[2] - s.lo[2]) > Large, band = this.banded ? Math.floor(mid[1] / Band) : 0, key = moves >= 0 ? `moves ${i}` : large ? `large ${i}` : `${x},${z},${hour}${wood}${band || ''}`;
+      if (!by.has(key)) by.set(key, { x, z, hour, wood, from: large ? [mid[0] - Reach, mid[1] - Reach, mid[2] - Reach] : [(x + 0.5) * across - Reach, this.banded ? band * Band - 40 : Math.floor(this.heightAt(mid[0], mid[2])) - 40, (z + 0.5) * across - Reach], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
       const cell = by.get(key);
+      if (moves >= 0) cell.moves = moves ? 'barrel' : 'basket';
       cell.parts.push(i);
       this.reaches(cell, i);
     });
-    return [...by.values()];
+    return [...by.values()].map(held);
   }
 
   reaches(cell, i) {
@@ -210,9 +217,9 @@ export class Town {
   widened() {
     const across = 72, by = new Map();
     for (const c of this.cells) {
-      if (c.hour) continue;
-      const x = Math.floor((c.from[0] + Reach) / across), z = Math.floor((c.from[2] + Reach) / across), band = this.facts.coarse ? Math.floor((c.lo[1] + c.hi[1]) / 2 / Band) : 0, key = `${x},${z},${c.wood}${band || ''}`;
-      if (!by.has(key)) by.set(key, { wood: c.wood, from: [(x + 0.5) * across - Reach, this.facts.coarse ? band * Band - 40 : this.facts.water - 20, (z + 0.5) * across - Reach], cells: [], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
+      if (c.hour || c.moves) continue;
+      const x = Math.floor((c.from[0] + Reach) / across), z = Math.floor((c.from[2] + Reach) / across), band = this.banded ? Math.floor((c.lo[1] + c.hi[1]) / 2 / Band) : 0, key = `${x},${z},${c.wood}${band || ''}`;
+      if (!by.has(key)) by.set(key, { wood: c.wood, from: [(x + 0.5) * across - Reach, this.banded ? band * Band - 40 : this.facts.water - 20, (z + 0.5) * across - Reach], cells: [], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
       const w = by.get(key);
       w.cells.push(c);
       w.parts.push(...c.parts);
@@ -222,7 +229,7 @@ export class Town {
         w.hi[k] = Math.max(w.hi[k], c.hi[k]);
       }
     }
-    return [...by.values()];
+    return [...by.values()].map(held);
   }
 
   lay(cell, level, within = false, rounds = false) {
@@ -230,7 +237,7 @@ export class Town {
     const out = new Laid(cell.from);
     for (const i of cell.parts) {
       const roomed = i < this.facts.names.length, p = this.facts.parts[i];
-      if (within && !roomed) continue;
+      if ((within && !roomed) || this.stirs.has(i)) continue;
       const shape = this.shapes[p[0]], cut = this.cut(shape, level);
       out.part(p, rounds && !roomed ? this.rounded(shape, cut) : cut, within ? Indoors : 0, !roomed);
     }
@@ -239,9 +246,10 @@ export class Town {
 
   trodden(cell) {
     if (cell.flora || cell.rock) return null;
-    if (!this.facts.feet) return [this.lay(cell, 0), this.lay(cell, 0, true)];
+    if (!this.facts.feet && !this.facts.stirs) return [this.lay(cell, 0), this.lay(cell, 0, true)];
     const out = new Laid(cell.from, this.gives), within = new Laid(cell.from, this.gives);
     for (const i of cell.parts) {
+      if (this.stirs.has(i) && this.stirs.get(i).kind !== 'bridge') continue;
       const p = this.facts.parts[i], shape = this.shapes[p[0]], cut = this.cut(shape, 0), roomed = i < this.facts.names.length;
       out.part(p, cut, 0, !roomed);
       if (roomed) within.part(p, cut, Indoors, false);
@@ -253,6 +261,12 @@ export class Town {
   layOne(i, from) {
     const out = new Laid(from), p = this.facts.parts[i];
     out.part(p, this.cut(this.shapes[p[0]], 0), Indoors, false);
+    return out.done();
+  }
+
+  laidWhole(i, from) {
+    const out = new Laid(from), p = this.facts.parts[i];
+    out.part(p, this.cut(this.shapes[p[0]], 0), 0, true);
     return out.done();
   }
 
@@ -294,6 +308,15 @@ function byTheMetre(lays, x, y, z, nx, ny, nz) {
   return [(flat ? x : side ? z : x) / lays.across, (flat ? z : y / slope) / lays.up];
 }
 
+const Boards = 36, OneBoard = 0.46;
+
+function alongIt(lays, at, corners, n) {
+  const p = corners.map((q) => [at[q], at[q + 1], at[q + 2]]), sides = [[0, 1], [1, 2], [2, 0]].map(([i, j]) => p[j].map((v, c) => v - p[i][c])).sort((a, b) => Math.hypot(...b) - Math.hypot(...a)), far = Math.hypot(...sides[1]) || 1, turn = Math.sign(sides[1].find((v) => Math.abs(v) > far * 0.2) ?? 1), way = sides[1].map((v) => (turn * v) / far);
+  const side = [n[1] * way[2] - n[2] * way[1], n[2] * way[0] - n[0] * way[2], n[0] * way[1] - n[1] * way[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], over = p.map((q) => dot(q, side)), from = Math.min(...over), wide = Math.max(...over) - from;
+  const own = Math.sin(Math.round(from * 20) * 12.9898 + Math.round(dot(p[0], n) * 20) * 78.233) * 43758.5453, share = own - Math.floor(own), board = Math.floor(share * Boards);
+  return p.map((q, i) => [wide > OneBoard ? over[i] / lays.across : (board + (over[i] - from) / Math.max(wide, 1e-4)) / Boards, dot(q, way) / lays.up + share * 7]);
+}
+
 function cutOf(shape, level, lays) {
   const groups = shape.levels[level], step = shape.step;
   let corners = 0, count = 0;
@@ -301,7 +324,7 @@ function cutOf(shape, level, lays) {
     corners += g.at.length / 3;
     count += g.tri.length;
   }
-  const faces = count / 3, same = new Map(), first = [], at = new Float32Array(corners * 3), tri = new Uint32Array(count), look = new Uint16Array(faces), soft = new Uint8Array(faces), kinds = new Uint8Array(faces), painted = groups.some((g) => g.place || lays.has(g.look)), places = painted ? new Int16Array(count * 2) : null, seams = painted ? new Uint8Array(faces) : null;
+  const faces = count / 3, same = new Map(), first = [], at = new Float32Array(corners * 3), tri = new Uint32Array(count), look = new Uint16Array(faces), soft = new Uint8Array(faces), ghost = groups.some((g) => g.kind & Ghost) ? new Uint8Array(faces) : null, kinds = new Uint8Array(faces), painted = groups.some((g) => g.place || lays.has(g.look)), places = painted ? new Int16Array(count * 2) : null, seams = painted ? new Uint8Array(faces) : null;
   let v = 0, t = 0;
   for (const g of groups) {
     const from = v, inner = g.kind & Indoors ? 1 : 0;
@@ -318,6 +341,7 @@ function cutOf(shape, level, lays) {
     }
     look.fill(g.look, t / 3, (t + g.tri.length) / 3);
     soft.fill(g.kind & Curved, t / 3, (t + g.tri.length) / 3);
+    ghost?.fill(g.kind & Ghost, t / 3, (t + g.tri.length) / 3);
     kinds.fill(g.kind & Indoors, t / 3, (t + g.tri.length) / 3);
     t += g.tri.length;
   }
@@ -334,7 +358,7 @@ function cutOf(shape, level, lays) {
     const own = !seams || seams[f] ? null : lays.get(look[f]);
     if (!own) continue;
     seams[f] = 1;
-    const spots = [a, b, c].map((q) => byTheMetre(own, at[q], at[q + 1], at[q + 2], x / m, y / m, z / m)), whole = spots[0] && [0, 1].map((q) => Math.round((spots[0][q] + spots[1][q] + spots[2][q]) / 72) * 24);
+    const spots = own.along ? alongIt(own, at, [a, b, c], [x / m, y / m, z / m]) : [a, b, c].map((q) => byTheMetre(own, at[q], at[q + 1], at[q + 2], x / m, y / m, z / m)), whole = spots[0] && [0, 1].map((q) => Math.round((spots[0][q] + spots[1][q] + spots[2][q]) / 72) * 24);
     for (let k = 0; k < 3; k++) for (let q = 0; q < 2; q++) places[(f * 3 + k) * 2 + q] = !spots[k] ? Bare : Math.max(-32768, Math.min(32767, Math.round((spots[k][q] - whole[q]) * PlaceStep)));
   }
   for (let i = 2; i < start.length; i++) start[i] += start[i - 1];
@@ -375,7 +399,8 @@ function cutOf(shape, level, lays) {
       for (let c = 0; c < 3; c++) mid[o * 3 + c] += (at[tri[f * 3] * 3 + c] + at[tri[f * 3 + 1] * 3 + c] + at[tri[f * 3 + 2] * 3 + c]) / 3;
     }
   for (let k = 0; k < many; k++) for (let c = 0; c < 3; c++) mid[k * 3 + c] /= times[k] || 1;
-  return { corners: many, at: where, mid, facing: Int8Array.from(facing), look: Uint16Array.from(looks), tri: out, soft, kinds, place: painted ? Int16Array.from(lies) : null, kind: kinds[0] ?? 0, mixed: kinds.some((k) => k !== kinds[0]) };
+  const real = (list, each) => (ghost ? list.filter((_, i) => !ghost[(i / each) | 0]) : list);
+  return { corners: many, at: where, mid, facing: Int8Array.from(facing), look: Uint16Array.from(looks), tri: real(out, 3), soft: real(soft, 1), kinds: real(kinds, 1), place: painted ? Int16Array.from(lies) : null, kind: kinds[0] ?? 0, mixed: kinds.some((k) => k !== kinds[0]) };
 }
 
 export function roundedOf(cut) {
@@ -431,6 +456,8 @@ export function roundedOf(cut) {
   }
   return { ...cut, corners: look.length, at: Float32Array.from(at), facing: Int8Array.from(facing), look: Uint16Array.from(look), shade: Uint8Array.from(shade), place: place && Int16Array.from(place), tri: Uint32Array.from(tri), kinds: Uint8Array.from(kinds), soft: null };
 }
+
+export const movesOf = (peak, i) => (peak ? [peak.basket, peak.barrel].indexOf(i) : -1);
 
 export function placed(p, x, y, z) {
   const [, px, py, pz, a, b, c, w, size = 1] = p;

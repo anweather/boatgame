@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // The small things a kept town is written in (TownKept), each beside how it is read again: a place whole or to the centimetre, a word, a colour, a thousandth, and what may not be there.
-static class TownWords
+public static class TownWords
 {
     public static void V(TownPacked w, Vector3 v)
     {

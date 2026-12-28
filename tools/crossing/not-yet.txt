@@ -101,6 +101,7 @@ City/Game/TalkWeather.cs
 City/Game/TownGoodsTaken.cs
 City/Game/TownStruck.cs
 City/Game/TownWayGround.cs
+City/Game/Towns/TownTalking.cs
 City/Game/VillageDay.cs
 City/Game/VillageFog.cs
 City/Game/VillageRain.cs
@@ -358,9 +359,12 @@ IslandMaker/NewHome.cs
 IslandMaker/NewHomeSearch.cs
 IslandMaker/ShipAccess.cs
 IslandMaker/SitePlanner.cs
+IslandMaker/Spires/SpireSwitch.cs
 IslandMaker/SquareStairs.cs
 IslandMaker/StairBed.cs
 IslandMaker/StreetBedLaying.cs
+IslandMaker/StreetBedRuns.cs
+IslandMaker/StreetBedShaped.cs
 IslandMaker/StreetBeds.cs
 IslandMaker/TerraceAlong.cs
 IslandMaker/TerraceStairFit.cs
@@ -493,6 +497,9 @@ MadeIslands/NearestCity.cs
 MadeIslands/NewHomeLaid.cs
 MadeIslands/Outlook.cs
 MadeIslands/SongCities.cs
+MadeIslands/SpireCliffs.cs
+MadeIslands/SpireFar.cs
+MadeIslands/SpireIslesHanded.cs
 MadeIslands/TroddenGiven.cs
 MadeIslands/ValleyIsleDress.cs
 MadeIslands/ViewTrails.cs
@@ -580,6 +587,7 @@ Sky/Showers.cs
 Sky/StormLine.cs
 Sky/Storms.cs
 Sky/StormsAtHome.cs
+Sky/TableCloth.cs
 Sky/WeatherAhead.cs
 Sky/WeatherCells.cs
 Sky/WeatherGathered.cs
@@ -628,6 +636,7 @@ Talk/SpokenBook.cs
 Talk/SpokenLine.cs
 Talk/Tales.cs
 Talk/TalkRound.cs
+Talk/TalkSent.cs
 Talk/TalkWords.cs
 Talk/Talker.cs
 Talk/TownRoutes.cs

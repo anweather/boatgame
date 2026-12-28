@@ -17,6 +17,7 @@ public class PlacesSound : MonoBehaviour
     readonly Groves.Stand[] stoodAt = new Groves.Stand[Groves.Most];
     readonly Groves.Heard[] held = new Groves.Heard[Groves.Most];
     readonly RainOn rainOn = new();
+    readonly GapsHeard gaps = new();
     readonly List<SurfBed> beds = new();
     readonly Dictionary<RaisedIsland, Groves> planted = new();
     readonly List<RaisedIsland> gone = new();
@@ -39,6 +40,7 @@ public class PlacesSound : MonoBehaviour
         System.Array.Clear(stoodAt, 0, stoodAt.Length);
         System.Array.Clear(held, 0, held.Length);
         planted.Clear();
+        gaps.Forget();
         surfFar = -1f;
     }
 
@@ -53,6 +55,7 @@ public class PlacesSound : MonoBehaviour
         Surfing(ear, sea, isles);
         Woods(ear, sea, isles);
         Raining(sea);
+        gaps.Hear(ear, sea);
     }
 
     static void Loop(Voice voice, PartsPlan plan, int seed)
@@ -93,7 +96,7 @@ public class PlacesSound : MonoBehaviour
             }
             if (surfFar != far) Voices.Reaches(surf[i], SurfLine.Near, far);
             surf[i].source.transform.position = new Vector3(p.at.x, sea.level + 0.5f, p.at.y);
-            surf[i].source.volume = Mathf.Clamp01(p.share * landBetween[i] * SurfHeard.Volume(Crash(p.at, s), open) * EarLevels.Of("Surf"));
+            surf[i].source.volume = Mathf.Clamp01(p.share * landBetween[i] * EarsHeard.Reaches.sea * SurfHeard.Volume(Crash(p.at, s), open) * EarLevels.Of("Surf"));
             surf[i].source.pitch = RecordedParts.Pitch(SurfHeard.Pitch(open));
             lows[i].cutoffFrequency = SurfHeard.LowCut(open);
         }
@@ -215,7 +218,7 @@ public class PlacesSound : MonoBehaviour
         }
         for (int k = 0; k < RainOn.Count; k++)
         {
-            float loud = Mathf.Clamp01(rainOn.loud[k] * Truly.RainOnThings * EarLevels.Of("Rain"));
+            float loud = Mathf.Clamp01(rainOn.loud[k] * EarsHeard.Reaches.sky * Truly.RainOnThings * EarLevels.Of("Rain"));
             if (rains[k] == null)
             {
                 if (loud < 0.004f) continue;

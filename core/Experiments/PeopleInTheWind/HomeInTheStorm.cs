@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// One great storm over the home island for the study of people on foot: its hours (StormHours), the village's ruin under it, the palms and buildings that still stand at each moment, and so what a person could do at any place then. The village's own ruin (HomeVillageRuin) says what goes in the first half and what in the second; a palm out on the island goes under whichever wind first bears it down.
+// One great storm over the home island for the study of people on foot: its hours (HoursOfStorm), the village's ruin under it, the palms and buildings that still stand at each moment, and so what a person could do at any place then. The village's own ruin (HomeVillageRuin) says what goes in the first half and what in the second; a palm out on the island goes under whichever wind first bears it down.
 public sealed class HomeInTheStorm
 {
-    const float Ruins = RuiningStorm.WindSpeed / StormHours.OurStrongest;
+    const float Ruins = RuiningStorm.WindSpeed / HoursOfStorm.OurStrongest;
 
-    public readonly StormHours hours;
+    public readonly HoursOfStorm hours;
     public readonly WindOverHome home;
     public readonly HomeVillageRuin ruin;
     public readonly float[] palmsGo;
@@ -16,12 +16,12 @@ public sealed class HomeInTheStorm
 
     public static HomeVillagePlan Village(IslandPlan p, int seed) => HomeVillage.Lay(HomeVillageSite.Of(seed, p.village, p.villageWay, p.villageLevel, p.villageRound, p.dockFrom, p.dockLength, (x, z) => p.Height(new Vector2(x, z))));
 
-    public HomeInTheStorm(IslandPlan island, HomeVillagePlan plan, List<(Vector2 foot, float height)> palms, StormHours hours)
+    public HomeInTheStorm(IslandPlan island, HomeVillagePlan plan, List<(Vector2 foot, float height)> palms, HoursOfStorm hours)
     {
         this.hours = hours;
         ruin = HomeVillageRuin.Of(plan, new HomeRuinStorm { way = hours.stormWay, shape = hours.shape, wind = hours.strongest * Ruins }, palms);
         home = new WindOverHome(island, ruin, palms, new SailorInWind());
-        float top = hours.strongest * StormHours.OurTop / StormHours.OurStrongest;
+        float top = hours.strongest * HoursOfStorm.OurTop / HoursOfStorm.OurStrongest;
         palmsGo = home.PalmsGo(home.Felt(hours.stormWay, home.AllUp, _ => true), top, hours.EyeFrom - StormShape.Edge);
         var second = home.PalmsGo(home.Felt(-hours.stormWay, home.AllUp, _ => true), top, hours.shape.second);
         for (int k = 0; k < palmsGo.Length; k++) palmsGo[k] = Mathf.Min(palmsGo[k], hours.EyeTo + second[k]);

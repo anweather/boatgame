@@ -52,7 +52,18 @@ public static class ConeKit
                 "in the fire temple's court and at the end of every terrace", "look up at it: the streamer points where the ash will fall, the warning before a fall; a hand on its rope turns the yard to read a gust"),
             KitType.Piece("", "steam cooker", 1.4f, 1f, SteamCooker, "a clinker ring round a steaming vent with a lava lid on an ohia lever: food is cooked in the cone's own steam",
                 "in the bath house's court and on the terraces where a vent breaks through", "push the lever down with one hand to lift the lid, lower a bundle of food in with the other, let the lid fall"),
-        }));
+        })
+    {
+        paving = new PavingSubstance(SubstanceKind.Lava, PavingLaying.Flags),
+        floors = KitFloors.FlaggedMain,
+        earthwork = new("cone.lava", "cone.clinker", CityLooks.Mossed, "cone.pumice", "cone.lava", "cone.clinker", "cone.obsidian", "cone.clinker", "cone.lava", CityLooks.CliffDeep, "cone.obsidian", "cone.pumice", "cone.fern"),
+        braced = true,
+        dyes = new Color[] { new(0.55f, 0.32f, 0.25f), new(0.65f, 0.58f, 0.32f), new(0.27f, 0.26f, 0.27f) },
+        dress = (r, street, house) => SevenCitiesDress.Cone.Of(r, street, house),
+        streetWall = CityLooks.BlackCourse,
+        underFloor = Lava,
+        waiting = new[] { "terrace house", "fern hut", "fire temple", "black-sand slip", "obsidian market", "forge", "bath house", "plume watchtower", "obsidian works", "knapper", "sulphur seller", "bakery", "pumice store", "ash field" },
+    });
 
     static void House(KitRecipe r)
     {

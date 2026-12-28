@@ -8,6 +8,8 @@ public static class CityNights
 
     public static bool OwnNights = CommandLine.Has(OwnFlag);
 
+    public static readonly Color HomeLamp = new(1f, 0.68f, 0.36f);
+
     public static readonly NightLook Warm = new(WarmWindows, window: new Color(1f, 0.52f, 0.2f), flame: new Color(1f, 0.72f, 0.36f), light: new Color(1f, 0.62f, 0.3f), farLamp: new Color(1f, 0.72f, 0.36f), farFire: new Color(1.4f, 0.7f, 0.3f), wisp: new Color(0.95f, 0.5f, 0.22f));
 
     public static readonly NightLook[] All = { Warm };
@@ -15,8 +17,14 @@ public static class CityNights
     static readonly NightMove Torch = new(0.45f, 1.5f, apart: true), Fire = new(0.6f, 2.4f, apart: true), Embers = new(0.7f, 8f, apart: true),
         Swings = new(0.3f, 3f, ripple: 0.031f), Breath = new(0.75f, 25f), Swell = new(0.25f, 8f, ripple: 0.014f, lift: 1.1f), Climbs = new(0f, 60f, climbs: true);
 
-    static NightLook Look(string kind, Color lamp, float window, params NightRow[] rows) =>
-        new(kind, window: lamp, flame: lamp, light: lamp, farLamp: lamp, farFire: lamp, wisp: Times(lamp, 0.8f), Array.ConvertAll(rows, Dimmed)) { farWindows = window * Unburnt };
+    const float OwnNear = 0.3f;
+
+    static NightLook Look(string kind, Color lamp, float window, params NightRow[] rows) => Lit(kind, lamp, lamp, Color.Lerp(HomeLamp, lamp, OwnNear), window, rows);
+
+    static NightLook Paned(string kind, Color lamp, Color pane, float window, params NightRow[] rows) => Lit(kind, lamp, pane, lamp, window, rows);
+
+    static NightLook Lit(string kind, Color lamp, Color pane, Color near, float window, params NightRow[] rows) =>
+        new(kind, window: pane, flame: near, light: near, farLamp: lamp, farFire: lamp, wisp: Times(lamp, 0.8f), Array.ConvertAll(rows, Dimmed)) { farWindows = window * Unburnt };
 
     static NightRow Dimmed(NightRow r)
     {
@@ -29,12 +37,12 @@ public static class CityNights
 
     static Color Times(Color c, float by) => new(c.r * by, c.g * by, c.b * by, 1f);
 
-    static readonly Color Tallow = new(1f, 0.93f, 0.84f), Torchlight = new(1f, 0.2f, 0.04f), Amber = new(1f, 0.4f, 0.04f), WhaleOil = new(1f, 0.7f, 0.33f), Pearl = new(0.5f, 0.76f, 1.15f),
+    static readonly Color Tallow = new(1f, 0.93f, 0.84f), ThroughHorn = new(1f, 0.52f, 0.2f), Torchlight = new(1f, 0.2f, 0.04f), Amber = new(1f, 0.4f, 0.04f), WhaleOil = new(1f, 0.7f, 0.33f), Pearl = new(0.5f, 0.76f, 1.15f),
         Honey = new(1f, 0.62f, 0.12f), Moss = new(0.2f, 1f, 0.34f), BirdOil = new(1f, 0.86f, 0.06f), MastLantern = new(0.95f, 0.34f, 0.25f), Red = new(1f, 0.08f, 0.05f);
 
     public static readonly NightLook[] Own =
     {
-        Look("chalk", Tallow, 0.3f,
+        Lit("chalk", Tallow, ThroughHorn, HomeLamp, 0.3f,
             new NightRow { name = "the line of lamps up the one street and across it", from = NightFrom.Ways, of = new[] { nameof(CityStreetKind.Main) }, every = 13f, over = 2.1f, colour = Times(Tallow, 1.2f), most = 130 },
             new NightRow { name = "the wool hall's tall lit windows", from = NightFrom.Great, along = 5, over = 7f, size = 1.3f, colour = Times(Tallow, 1.3f), outFrom = 0.45f, outTo = 0.45f },
             new NightRow { name = "the shipyard's shed, lit late", onlyHere = true, from = NightFrom.Buildings, of = new[] { "shipyard slip" }, along = 6, over = 5f, size = 1.7f, colour = Times(Tallow, 1.6f) }),
@@ -48,13 +56,13 @@ public static class CityNights
         Look("bone", WhaleOil, 0.12f,
             new NightRow { name = "the rib hall, one great lantern", onlyHere = true, from = NightFrom.Great, along = 7, over = 9f, size = 1.7f, colour = Times(WhaleOil, 1.5f) },
             new NightRow { name = "the thread of oil lamps down the spine", from = NightFrom.Ways, of = new[] { nameof(CityStreetKind.Spine) }, every = 9f, over = 1.6f, size = 0.8f, colour = Times(WhaleOil, 0.9f) }),
-        Look("giant", Pearl, 0.15f,
+        Paned("giant", Pearl, Pearl, 0.15f,
             new NightRow { name = "the brow house's pearl, breathing as the giant does", onlyHere = true, from = NightFrom.Great, over = 9f, size = 2.4f, colour = Times(Pearl, 2.2f), move = Breath },
             new NightRow { name = "pearl lamps swinging along the girths", from = NightFrom.Ways, of = new[] { nameof(CityStreetKind.Girth) }, every = 23f, over = 2.4f, colour = Pearl, most = 270, move = Swings }),
         Look("stilt", Honey, 0.12f,
             new NightRow { name = "the tide temple's candles and their double", onlyHere = true, from = NightFrom.Great, along = 2, over = 5f, size = 2.4f, colour = Times(Honey, 1.8f), doubled = true },
             new NightRow { name = "every lamp of the boardwalks and its double in the channel", from = NightFrom.Ways, of = new[] { nameof(CityStreetKind.Walkway) }, every = 36f, over = 2f, colour = Honey, doubled = true, most = 130 }),
-        Look("caps", Moss, 0.55f,
+        Paned("caps", Moss, Moss, 0.55f,
             new NightRow { name = "the queen cap, glowing through", onlyHere = true, from = NightFrom.Great, along = 3, over = 8f, size = 2.4f, colour = Times(Moss, 1.3f) },
             new NightRow { name = "two lanterns at each end of every rope bridge", from = NightFrom.Things, of = new[] { "lantern" }, over = 1.6f, colour = Times(Honey, 0.9f), most = 90, outFrom = 0.55f, outTo = 0.55f },
             new NightRow { name = "the glow moss of the stems and the ring road", from = NightFrom.Ways, of = new[] { nameof(CityStreetKind.Lane), nameof(CityStreetKind.Bridge) }, every = 34f, over = 3f, size = 1.3f, colour = Times(Moss, 0.8f), most = 200 }),

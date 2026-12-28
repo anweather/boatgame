@@ -36,7 +36,7 @@ public class KitGrainTests
     [Test]
     public void ItLiesByTheMetreHoweverAThingIsTurned()
     {
-        foreach (string look in KitGrain.Looks.Where(l => KitGrain.StuffOf(l).way != GrainWay.Rising))
+        foreach (string look in KitGrain.Looks.Where(l => KitGrain.StuffOf(l).way is not (GrainWay.Rising or GrainWay.Fitted)))
         {
             var stuff = KitGrain.StuffOf(look);
             var k = KitGrain.Laid(Boxed(look, new Vector3(1.2f, 0.4f, 0.7f), 27f));
@@ -47,6 +47,22 @@ public class KitGrainTests
                 Assert.AreEqual(1f, 0.5f * Mathf.Abs(ab.x * ac.y - ab.y * ac.x) / Area(k, f), 0.02f, look);
             }
         }
+    }
+
+    [Test]
+    public void WhatIsFittedHasItsBlocksWholeOnEveryFace()
+    {
+        foreach (string look in KitGrain.Looks.Where(l => KitGrain.StuffOf(l).way == GrainWay.Fitted))
+            foreach (var size in new[] { new Vector3(0.6f, 0.58f, 0.45f), new Vector3(0.7f, 9f, 0.9f), new Vector3(6f, 0.3f, 0.6f) })
+            {
+                var stuff = KitGrain.StuffOf(look);
+                var k = KitGrain.Laid(Boxed(look, size, 0f));
+                foreach (var uv in k.uvs)
+                {
+                    Assert.AreEqual(Mathf.Round(uv.x * stuff.columns), uv.x * stuff.columns, 1e-3f, $"{look} {size}");
+                    Assert.AreEqual(Mathf.Round(uv.y * stuff.rows), uv.y * stuff.rows, 1e-3f, $"{look} {size}");
+                }
+            }
     }
 
     [Test]

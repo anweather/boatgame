@@ -31,6 +31,7 @@ public static class Program
         if (args.Length > 2 && args[1].StartsWith(ThinPrefix)) return ThinKept.Made(args[0], args[1].Substring(ThinPrefix.Length), args.Skip(2).Select(a => a.Split(':')).Select(a => (Point(a[0]), Point(a[1]))).ToList(), Handed(args[1].Substring(ThinPrefix.Length)));
         if (args.Length > 2 && args[1] == "wetting") return Wetting(args.Skip(2).Select(Number).ToArray());
         if (args.Length > 3 && args[1] == "wet") return Wetted(args.Skip(2).ToArray());
+        if (args.Length > 2 && args[1] == "dark") return DarkKept.Made(args[0], args.Skip(2).ToArray());
         if (args.Length == 3 && args[1] == "raft") return RaftScene.Made(args[0], args[2]);
         if (args.Length == 3 && args[1] == "levels") return LevelsScene.Made(args[0], args[2]);
         if (args.Length != 7)
@@ -75,6 +76,7 @@ public static class Program
     {
         TrailsToViews.On |= Environment.GetEnvironmentVariable("BENCH_TRAILS") == "1";
         if (key.StartsWith(TrailScene.Prefix) && PlaceList.Find(key) == null) return TrailScene.Of(key);
+        if (key == PeakWhole.Key) PlaceList.Hand(PeakWhole.Place());
         if (PlaceList.Find(key) == null) IslandHomesHanded.Fill();
         if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
         if (PlaceList.Find(key) == null) NearIsleGround.Fill();
@@ -110,7 +112,7 @@ public static class Program
         Write(folder, new List<Thing> { new() { what = "near", mesh = whole, door = "", bare = true } }, scene, new
         {
             eye = A(eye), at = A(at), water = 0f, lo = A(middle - half), hi = A(middle + half), canopies = Array.Empty<float[]>(), smokes = Array.Empty<float[]>(), rooms = Array.Empty<object>(), lamps = LampsOf(lamps), row = false, cut = false,
-        });
+        }, new PlaceGlow[] { new(CityLooks.WarmPane, 0.8f) });
         Console.WriteLine(said);
         return 0;
     }
@@ -200,6 +202,19 @@ public static class Program
         ask.shade = set["shade"].Any();
         ask.trodden = set["trodden"].Any();
         ask.trade = set["trade"].FirstOrDefault();
+        if (set["rope"].FirstOrDefault() is { } moment)
+        {
+            ask.rope = RopePictured.At(moment);
+            (ask.eye, ask.at) = (ask.rope.eye, ask.rope.look);
+            Console.Error.WriteLine($"rope {moment}: {ask.rope.said}");
+        }
+        if (set["brought"].FirstOrDefault() is { } brought)
+        {
+            ask.rope = new RopePictured.Drawn();
+            var laid = BroughtPictured.Of(brought, "PeakFolk");
+            ask.rope.things.AddRange(laid.things);
+            ask.rope.people.AddRange(laid.people);
+        }
         ask.beasts = set["beasts"].FirstOrDefault();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask, newVillage);
@@ -213,7 +228,7 @@ public static class Program
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
             lamps = LampsOf(scene.lamps), smokes = scene.smokes.Select(k => new[] { k.at.x, k.at.y, k.at.z, k.size }).ToArray(), row = scene.Row, cut = !float.IsNaN(ask.cut), column = scene.Column is { } m ? new[] { m.at.x, m.at.y, m.at.z, m.reach, m.rise, m.lean, m.pale, m.fire } : null, wetGround = scene.wet == null ? null : new { from = new[] { scene.wet.from.x, scene.wet.from.y }, across = scene.wet.Across, scene.wet.size },
             rooms = scene.storeys.GroupBy(r => r.building).Select(b => (storeys: b.ToList(), far: b.Min(r => Vector3.Distance(r.world((r.room.lo + r.room.hi) * 0.5f), eye)))).Where(b => scene.Row || b.far < LitTo).OrderBy(b => ask.rooms.Length > 0 && b.storeys[0].building == 1 ? -1f : b.far).SelectMany(b => b.storeys).Take(Rooms).Select(r => RoomSaid(r.room, r.world, r.turn)).ToArray(),
-            flames = flames == null ? null : FlamesSaid(folder, scene, eye, flames[0] == "soft", Number(flames[1])), gleams = scene.Gleams, trodden = scene.trodden == null ? null : TroddenSaid(folder, scene),
+            flames = flames == null ? null : FlamesSaid(folder, scene, eye, flames[0] == "soft", Number(flames[1])), rock = scene.rock == null ? null : RockSaid(folder, scene.rock, scene.Lights), gleams = scene.Gleams, trodden = scene.trodden == null ? null : TroddenSaid(folder, scene),
         }, scene.Shines, ask.thin && Environment.GetEnvironmentVariable("BENCH_SHEET") == "1");
         return 0;
     }
@@ -255,6 +270,15 @@ public static class Program
         using var ramp = new BinaryWriter(File.Create(Path.Combine(folder, "fireramp.f32")));
         foreach (var c in FireHeat.LightRamp()) foreach (float f in new[] { c.r, c.g, c.b, 1f }) ramp.Write(f);
         return new { soft, t, layers = said };
+    }
+
+    static object RockSaid(string folder, RockLaid rock, TownLamps lights)
+    {
+        float[] V(Vector4 v) => new[] { v.x, v.y, v.z, v.w };
+        var said = lights.lamps.SelectMany(l => new[] { l.at.x, l.at.y, l.at.z, l.reach }).Concat(lights.lamps.SelectMany(l => new[] { l.colour.x, l.colour.y, l.colour.z, l.Code })).ToArray();
+        int wide = lights.grid.across * CanopyLampGrid.PerCell;
+        Console.Error.WriteLine($"lamps {lights.lamps.Count}, cells crowded {lights.grid.crowded}");
+        return new { lamps = new { width = lights.lamps.Count, height = 2, data = said }, cells = new { width = wide, height = lights.grid.along, data = lights.grid.cells.SelectMany(c => new[] { c, 0f, 0f, 0f }).ToArray() }, grid = new[] { lights.grid.corner.x, lights.grid.corner.y, lights.grid.across, (float)lights.grid.along }, lampsPerCell = CanopyLampGrid.PerCell, count = rock.Write(folder), look = new Dictionary<string, float[]> { ["_RockOld"] = V(rock.look.old), ["_RockDark"] = V(rock.look.dark), ["_RockFresh"] = V(rock.look.fresh), ["_RockSoft"] = V(rock.look.soft), ["_RockTurf"] = V(rock.look.turf) } };
     }
 
     static object TroddenSaid(string folder, Scene scene)
@@ -477,7 +501,7 @@ public static class Program
         }
         Painted("plait", Paint.Plait());
         Painted("checker", Paint.Checker());
-        if (Program.sheet != null) Pixels("afarsheet", AfarSheet.Wide, Program.sheet.High, Array.ConvertAll(Program.sheet.Pixels, c => new Color(c.r / 255f, c.g / 255f, c.b / 255f)));
+        if (Program.sheet != null) Pixels("afarsheet", Program.sheet.Wide, Program.sheet.High, Array.ConvertAll(Program.sheet.Pixels, c => new Color(c.r / 255f, c.g / 255f, c.b / 255f)));
         if (things.Any(t => t.mesh.skins.Any(k => k.look == KitAfar.Look))) Pixels("tones", Tones.Wide, Tones.High, Array.ConvertAll(Tones.Pixels(), c => new Color(c.r / 255f, c.g / 255f, c.b / 255f)));
         if (sheet != null) Pixels("sheet", KitSheet.Width, sheet.height, sheet.Pixels());
         else foreach (var p in laidOn.Values) Pixels(p.name, p.width, p.height, p.Pixels());

@@ -16,5 +16,7 @@
     <BoatModule Include="kit" />
     <BoatModule Include="planfaces" />
     <BoatModule Include="asks;patches" Why="what a save costs the frame is measured with the crew's asks and the boats' patches in it (KeptCostTests)" />
+    <BoatModule Include="wing" />
+    <BoatModule Include="dark" />
   </ItemGroup>
 </Project>

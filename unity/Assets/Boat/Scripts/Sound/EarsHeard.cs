@@ -10,7 +10,18 @@ public class EarsHeard : MonoBehaviour
 
     public static EarPlace Now { get; private set; } = EarPlace.Outdoors;
 
+    static void Roofed()
+    {
+        var under = Now;
+        under.roofed = 1f;
+        Now = under;
+    }
+
     public static float Air { get; set; }
+
+    TownHeard.Reaching reaches = TownHeard.Reaching.All;
+
+    public static TownHeard.Reaching Reaches => Instance != null ? Instance.reaches : TownHeard.Reaching.All;
 
     public static bool On => Instance != null;
 
@@ -61,6 +72,7 @@ public class EarsHeard : MonoBehaviour
         Ahead = new Vector2(ahead.x, ahead.z).normalized;
         var wind = water.weather.Wind;
         if (wind.sqrMagnitude > 0.01f) WindFrom = new Vector2(-wind.x, -wind.z).normalized;
+        reaches = TownHeard.Outside(ear);
         Look(ear, water.level);
         Voiced(ear);
         Answered();
@@ -91,6 +103,7 @@ public class EarsHeard : MonoBehaviour
         var now = EarPlace.Of(hits, WindFrom, places.Leafy, lee, over, sea);
         Now = begun ? EarPlace.Eased(Now, now, EarPlace.Share(GameClock.Step)) : now;
         begun = true;
+        if (LandOverhead.Any && LandOverhead.Dry(ear, Vector3.down)) Roofed();
         if (!GameClock.Reached(nextRoom)) return;
         nextRoom = GameClock.Next(RoomEvery);
         var made = RoomMade.Of(hits).Turned(Ahead);
@@ -200,7 +213,7 @@ public class EarsHeard : MonoBehaviour
     {
         if (p.echoed) return p.echo;
         var bed = p.voice?.bed ?? p.bed;
-        if (bed != AllRound.None) return EarWants.Of(bed, Now, Ahead, Air);
+        if (bed != AllRound.None) return EarWants.Of(bed, Now, Ahead, Air).Times(bed is AllRound.Sea or AllRound.Wind ? 1f : Reaches.sky);
         if (p.voice != null && p.voice.onThings) return EarWants.OnThings(p.voice.from, Ahead, 1f, RainOn.Around, p.voice.topHz);
         if (p.far <= 0f) return EarWants.Own(1f);
         var at = p.source.transform.position;

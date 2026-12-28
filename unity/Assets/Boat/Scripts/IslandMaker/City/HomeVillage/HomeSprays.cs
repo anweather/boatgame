@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// The home village's leaves as sprays with a drawn edge (#1709, -cut-leaves): the flame tree's crown and its fallen petals, a bush, a taro plant, a fern, a banana and ti out of a few bent pieces each (World/CutLeaves.cs says how a corner names its place on the sheet), in place of a card a leaf. A piece is two four-sided faces folded across its middle, so it is never seen edge on all at once, cut close to its picture so little empty air is drawn; its corners are lit by the crown they are part of, not by the piece's own face, and say how much sky reaches them and how loosely they hang.
+// The home village's leaves as sprays with a drawn edge (#1709, -cut-leaves): the flame tree's crown and its fallen petals, a bush, a taro plant, a fern, a banana and ti out of a few bent pieces each (Leaves/CutLeaves.cs says how a corner names its place on the sheet), in place of a card a leaf. A piece is two four-sided faces folded across its middle, so it is never seen edge on all at once, cut close to its picture so little empty air is drawn; its corners are lit by the crown they are part of, not by the piece's own face, and say how much sky reaches them and how loosely they hang.
 public static class HomeSprays
 {
     public const int PerClump = 26, PerFarClump = 9, PerBush = 15, FarBush = 5;

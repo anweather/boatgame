@@ -8,7 +8,7 @@ they melt (#1788, out of the base). It is not the weather in play, which is the 
 - **Shaders:** none.
 - **Tests:** `core/Tests.Climate/`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, the lint, `node tools/make/compile.mjs`.
-- **The wind belts:** `WindBands` says which belt a place is in and how its wind comes; `PrevailingWind` (#1745) the wind that blows most there.
+- **The wind belts:** `WindBands` says which belt a place is in and how its wind comes; `PrevailingWind` (#1745) the wind that blows most there. `StreetWind` is a wind between two walls of rock (briefs 421, 427).
 - **The great storm:** `StormShape` (S06) is the ruining storm by its hour at a place; `RuinSaved` where it stands, as one line for the save.
 - **The world's warmth (`Warmth`, W09, D57):** the air's and the sea's temperature in degrees, a pure sum every module may
   read and nothing stores. `Warmth.At(place, homeHour, ground, cloud, height, declination)` gives both (`Air` and `Sea`

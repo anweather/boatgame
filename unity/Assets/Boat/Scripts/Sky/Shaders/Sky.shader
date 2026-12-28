@@ -38,6 +38,7 @@ Shader "Boat/Sky"
             #include "SkyCommon.hlsl"
             #include "StarField.hlsl"
             #include "SkyOver.hlsl"
+            #include "InTheGrey.hlsl"
             #include "SunSeen.hlsl"
 
             TEXTURE2D(_CloudsTex); SAMPLER(sampler_CloudsTex);
@@ -218,6 +219,7 @@ Shader "Boat/Sky"
                     float2 uv = saturate(ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside));
                     Silver = _MoonSilver;
                     c = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, uv, 0);
+                    [branch] if (c.a < 0.0) return half4(HazeToward(d), 1.0);
                     if (RaysInIt)
                     {
                         [branch] if (max(c.a, a.breaks) > 0.0) bands = RaysAgainstAround(d, SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r);
@@ -236,6 +238,8 @@ Shader "Boat/Sky"
                 [branch] if (c.a > 0.0) night = Night(d, behind, 1.0, c.a);
                 [branch] if (a.near > 0.0) curtains = RainCurtains(d);
                 half3 seen = SkySeen(a, d, sun, night, c, bands, haze, curtains);
+                float within = EyeWithinBelt();
+                [branch] if (within > 0.0) seen = (half3)lerp(seen, c.rgb, within * (1.0 - c.a));
                 [branch] if (_FogDrifts * _AirAloft.x > 0.0) seen = lerp(haze, seen, SkyThroughFog(d.y));
                 return half4(seen, 1.0);
             }

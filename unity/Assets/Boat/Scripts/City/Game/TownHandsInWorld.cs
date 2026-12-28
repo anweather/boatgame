@@ -25,6 +25,7 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
     TownWalk.Rest[] rests;
     readonly List<Object> made = new();
     readonly List<Vector3> bodies = new(), heading = new();
+    static readonly List<TownHandsInWorld> all = new();
     readonly List<ClimbLine> climbs = new();
     readonly List<TownWalk.Rest> seats = new();
     readonly int[] held = { -1, -1 };
@@ -60,7 +61,8 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
         var to = transform.position;
         ladders = town.hands.ladders.Where(l => l.Climbed).Select(l => l.Line.Moved(Quaternion.identity, to)).ToArray();
         rests = town.hands.seats.Where(s => s.Free).Select(s => new TownWalk.Rest(s.at + to, s.facing, s.Lying, s.takes)).ToArray();
-        TownWalk.Ladders = LaddersBy;
+        all.Add(this);
+        if (all.Count == 1) TownWalk.Ladders += LaddersBy;
         TownWalk.Rests = RestsBy;
         foreach (var k in Shared.DoorsKept.Take(Middle)) doors.Told(k.doorway, k.open, k.under);
         Debug.Log($"TOWN HANDS {ladders.Length} ladders, {leaves.Count(l => l != null)} doors, {rests.Length} seats and beds, {struck.sounds.Count} that sound, {goods.Count(g => g != null)} to take");
@@ -68,27 +70,35 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
 
     void OnDestroy()
     {
-        if (TownWalk.Ladders == LaddersBy) TownWalk.Ladders = null;
-        if (TownWalk.Rests == RestsBy) TownWalk.Rests = null;
+        all.Remove(this);
+        if (all.Count == 0) TownWalk.Ladders -= LaddersBy;
+        if (all.Count == 0 && TownWalk.Rests == RestsBy) TownWalk.Rests = null;
         if (Shared.Doors == (ISharedDoors)this) Shared.Doors = Alive(before) ? before : null;
         foreach (var m in made) Destroy(m);
+        foreach (var drawn in leaves.Concat(goods)) if (drawn != null) Destroy(drawn.gameObject);
     }
+
+    bool Heard(ISharedDoors d) => d is TownHandsInWorld t && t != null && (t == this || Heard(t.before));
 
     static bool Alive(ISharedDoors d) => d is Object o && o != null;
 
-    IReadOnlyList<ClimbLine> LaddersBy(Vector3 at)
+    static IReadOnlyList<ClimbLine> LaddersBy(Vector3 at)
     {
+        var climbs = all[0].climbs;
         climbs.Clear();
-        foreach (var l in ladders)
-            if (new Vector2(l.foot.x - at.x, l.foot.z - at.z).sqrMagnitude < Near * Near) climbs.Add(l);
+        foreach (var t in all)
+            foreach (var l in t.ladders)
+                if (new Vector2(l.foot.x - at.x, l.foot.z - at.z).sqrMagnitude < Near * Near) climbs.Add(l);
         return climbs;
     }
 
-    IReadOnlyList<TownWalk.Rest> RestsBy(Vector3 at)
+    static IReadOnlyList<TownWalk.Rest> RestsBy(Vector3 at)
     {
+        var seats = all[0].seats;
         seats.Clear();
-        foreach (var r in rests)
-            if ((r.at - at).sqrMagnitude < Near * Near) seats.Add(r);
+        foreach (var t in all)
+            foreach (var r in t.rests)
+                if ((r.at - at).sqrMagnitude < Near * Near) seats.Add(r);
         return seats;
     }
 
@@ -122,7 +132,7 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
     {
         using var cost = Cost.Of("TownHandsInWorld.Update");
         if (doors == null) return;
-        if (Shared.Doors != (ISharedDoors)this) (before, Shared.Doors) = (Shared.Doors, this);
+        if (!Heard(Shared.Doors)) (before, Shared.Doors) = (Shared.Doors, this);
         doors.At(Hour);
         Bodies();
         var s = LandCrew.Mine;

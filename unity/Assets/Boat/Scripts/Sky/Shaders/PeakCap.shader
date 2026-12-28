@@ -5,6 +5,9 @@
 // and ends softly at the ground (_PeakCapGround, the peak's heights); it hides behind whatever stands before its box's far side, and what stands within
 // the box puts the cloud before it on itself (Air/Shaders/PeakCloud.hlsl; no read of the screen, D20). Four pixels side by side begin their march a
 // quarter of a stride apart and share what they find (OfFour), so no grain is left where a low sun lights it hard.
+// Over a saddle it is the sea of cloud pouring down the lee side (CloudPour.cs, SKY_POUR). With _PeakCap.w at 3 it is a table's cloth (TableCloth,
+// brief 407): flat on the top, over the lee rim and down as far as _PeakCapReach.y, by the same heights. Those two lie on the land they hide, so each
+// begins at its own front and not at its box's far side (CapOwnFront).
 Shader "Boat/Peak Cap"
 {
     SubShader
@@ -24,7 +27,9 @@ Shader "Boat/Peak Cap"
             #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile _ SKY_FLUFF SKY_HEAPS SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_POUR
             #include "SkyCommon.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Random.hlsl"
             #include "PeakCapForm.hlsl"
@@ -73,7 +78,7 @@ Shader "Boat/Peak Cap"
                     float4 front = TransformWorldToHClip(_WorldSpaceCameraPos + (EarthBent(_WorldSpaceCameraPos + d * begins) - _WorldSpaceCameraPos) * CapPulled);
                     depth = front.z / front.w;
                     float3 seen = CapByNight(AiredToward(light / max(1.0 - transmit, 1e-4), i.trueWS), d, sun);
-                    own = float4(seen, 1.0) * CapCovers(transmit) * CapKept(length(i.trueWS - _WorldSpaceCameraPos));
+                    own = float4(seen, 1.0) * CapCovers(transmit) * CapKeptOf(AirSeenAt(i.trueWS));
                 }
                 return OfFour(own, i.positionCS.xy);
             }

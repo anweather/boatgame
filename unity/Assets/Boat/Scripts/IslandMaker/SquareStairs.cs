@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A square's streets from another terrace (C119, the user, 2026-12-05: "a street from another terrace stops at its own terrace's edge and runs along it to where a stair fits; a square is levelled whole only where every such street has its stair, otherwise it stays stepped"; and round 4: "a square gets its own stair from its edge down to a lower street's end; a lane ending on ground the cut removes is cut back to the stair's head"): a street ending on a square's edge whose own height, OwnBack along it from the edge, stands more than StreetBeds.MeetMost over the square's top is cut back to where it leaves its own terrace (OnItsOwn under that height), and a terrace stair runs from there down to the square's edge; one whose own height stands that much under the top is cut back to where it leaves its own terrace upward, and the square's own stair (CityStair.square) runs from its edge down to the street's new end; the cut is tried a point further back at a time up to OwnBack until the stair fits the ground (TerraceStairFit), and a stair down to the square that still does not is carried along its terrace's edge to where one does (TerraceAlong); a lane ending on the piece the cut takes away (an end off the square within StreetBeds.MeetWithin of it) is cut back to the stair's head (ToTheHead), and where another street but a lane ends there the cut is not made. Only where every such street of a square has its stair is the square levelled whole and its stairs kept; else every one of its streets and lanes is put back as it was and the square is stepped.
+// A square's streets from another terrace (C119, the user, 2026-12-05: "a street from another terrace stops at its own terrace's edge and runs along it to where a stair fits; ..."; and round 4: "a square gets its own stair from its edge down to a lower street's end; a lane ending on ground the cut removes is cut back to the stair's head"): a street ending on a square's edge whose own height, OwnBack along it from the edge, stands more than StreetBeds.MeetMost over the square's top is cut back to where it leaves its own terrace (OnItsOwn under that height), and a terrace stair runs from there down to the square's edge; one whose own height stands that much under the top is cut back to where it leaves its own terrace upward, and the square's own stair (CityStair.square) runs from its edge down to the street's new end; the cut is tried a point further back at a time up to OwnBack until the stair fits the ground (TerraceStairFit), and a stair down to the square that still does not is carried along its terrace's edge to where one does (TerraceAlong); a lane ending on the piece the cut takes away (an end off the square within StreetBeds.MeetWithin of it) is cut back to the stair's head (ToTheHead), and where another street but a lane ends there the cut is not made. A street shorter than LongEnough, one whose stair fits nowhere or one whose cut would leave a home standing back off the building line keeps its line and is ramped to the square instead (StreetBedLaying.Meet): the square is levelled whole either way (brief 489). Not laid since brief 491: a square stands on its shelf (SquareShelf), and a street steeper than StreetGrades.StepsFrom has steps down its length (StreetSteps).
 public static class SquareStairs
 {
-    public const float HeadPad = 1f, OwnBack = 20f, OnItsOwn = 0.5f, EdgeSlack = 0.5f, SignOn = 0.01f;
+    public const float HeadPad = 1f, OwnBack = 20f, OnItsOwn = 0.5f, EdgeSlack = 0.5f, OffTheEdge = 5f, LongEnough = 30f, SignOn = 0.01f;
 
     public sealed class Said
     {
@@ -48,11 +48,6 @@ public static class SquareStairs
             said.fromBelow += below;
             said.unfit += others - made.Count;
         }
-        if (made.Count < others)
-        {
-            foreach (var m in made) m.PutBack();
-            return false;
-        }
         Keep(shape, plan, made, said);
         if (said != null) Say(said, a, made);
         return true;
@@ -66,7 +61,14 @@ public static class SquareStairs
         if (atEnd == atStart) return false;
         if (atStart) line.Reverse();
         own = Back(line, OwnBack);
-        return Mathf.Abs(own - a.top) > StreetBedLaying.MeetMost;
+        return Mathf.Abs(own - a.top) > StreetBedLaying.MeetMost && Length(line) >= LongEnough;
+    }
+
+    static float Length(List<Vector3> line)
+    {
+        float sum = 0f;
+        for (int k = 1; k < line.Count; k++) sum += new Vector2(line[k].x - line[k - 1].x, line[k].z - line[k - 1].z).magnitude;
+        return sum;
     }
 
     static Served Serve(IslandShape shape, CityPlan plan, CityArea a, List<CityStreet> streets, CityStreet s, List<Vector3> line, float own)
@@ -78,6 +80,7 @@ public static class SquareStairs
         if (cut < 1 || (new Vector2(line[cut].x, line[cut].z) - a.at).magnitude < a.radius - EdgeSlack) return null;
         var stair = Chosen(shape, plan, a, streets, s, line, below, ref cut, out var cutBack);
         if (stair == null) return null;
+        var off = new HashSet<CityPlot>(plan.plots.FindAll(p => CityPlotRules.OffTheLine(plan, p)));
         var served = new Served { street = s, stair = stair, end = line[line.Count - 1] };
         served.before.Add((s, new List<Vector3>(s.way.points)));
         Put(s, line.GetRange(0, cut + 1));
@@ -85,6 +88,11 @@ public static class SquareStairs
         {
             served.before.Add((o, new List<Vector3>(o.way.points)));
             ToTheHead(o, line, cut, s.way.halfWidth, stair.top);
+        }
+        if (plan.plots.Exists(p => !off.Contains(p) && CityPlotRules.OffTheLine(plan, p)))
+        {
+            served.PutBack();
+            return null;
         }
         if (TerraceStairFit.Fits(plan, stair, shape.Height)) return served;
         var c = below ? null : TerraceAlong.Search(plan, stair, shape.Height, out _);
@@ -176,12 +184,14 @@ public static class SquareStairs
 
     public static bool Holds(CityPlan plan, CityStreet s) => plan.squareStairs != null && plan.squareStairs.held.Contains(s);
 
+    public static bool EndsAtOne(CityPlan plan, CityStreet s, Vector2 p) => Holds(plan, s) && StreetBedLaying.StairAt(plan, s, new Vector3(p.x, 0f, p.y));
+
     public static bool OnEdge(CityArea a, Vector3 p) => Mathf.Abs((new Vector2(p.x, p.z) - a.at).magnitude - a.radius) <= StreetBedLaying.MeetWithin;
 
     static CityStair StairAt(CityArea a, CityStreet s, Vector3 end, bool below)
     {
         var from = new Vector2(end.x, end.z);
-        if ((from - a.at).magnitude < a.radius - EdgeSlack) return null;
+        if ((from - a.at).magnitude < a.radius + OffTheEdge) return null;
         var edge = a.at + (from - a.at).normalized * a.radius;
         return below
             ? new CityStair { street = s, top = new Vector3(edge.x, a.top, edge.y), foot = end, square = a }

@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's street beds laid (C124): each street's line smoothed, held where it must be and met by those that join it, its bed cut or banked into the ground under it, dry over the high-water line, with the squares levelled on their streets; and all of it taken back again.
+// A city's street beds laid (C124): each street's line smoothed, held where it must be and met by those that join it, its bed cut or banked into the ground under it, dry over the high-water line, with the squares levelled on their shelves (SquareShelf) and the streets to them graded (StreetGrades); and all of it taken back again.
 public sealed class StreetBedLaying
 {
-    public const float MeetWithin = 2f, MeetMost = 3f, MeetLeast = 0.01f, RampLeast = 6f;
+    public const float MeetWithin = 2f, MeetMost = 3f, EndMeetMost = 16f, MeetLeast = 0.01f, RampLeast = 6f;
     public const int SmoothPasses = 8;
-    public const float StairSteepest = 0.55f, PastTheFoot = 16f, LandingOn = 0.5f, BankStairOn = 8f;
+    public const float StairSteepest = 0.55f, PastTheFoot = 16f, LandingOn = 0.5f, QuayClear = 6f, BankStairOn = 8f;
 
     public static bool Beds(CityPlan plan, CityStreet s) => !plan.theme.afloat && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway && s.way.points.Count > 1;
 
@@ -14,6 +14,7 @@ public sealed class StreetBedLaying
     {
         shape.beds.Clear();
         shape.beds.HoldSlip(plan.slip);
+        shape.beds.byTheMetre = CityFloors.On;
         foreach (var s in plan.streets) s.level = false;
         if (plan.theme.afloat) return;
         var bedded = plan.streets.FindAll(s => Beds(plan, s));
@@ -34,35 +35,66 @@ public sealed class StreetBedLaying
         var refused = plan.squareStairs?.refused;
         plan.squareStairs = plan.Rules.squareRise > 0f ? new SquareStairs.Said() : null;
         if (refused != null) plan.squareStairs?.refused.AddRange(refused);
-        if (plan.Rules.squareRise > 0f)
-            foreach (var a in plan.areas.ToArray())
-                if (CitySquares.IsSquare(a))
-                {
-                    a.top = Mathf.Max(Top(shape, plan, a, bedded), CityShore.Line(shape, plan));
-                    shape.beds.Level(a.at, a.radius, a.top, plan.Rules.squareRise, plan.Rules.squareStep, true);
-                    a.whole = SquareStairs.Lay(shape, plan, a, bedded, plan.squareStairs);
-                    if (!a.whole) shape.beds.KeepStepped(a.at);
-                    plan.levelled++;
-                }
-        Meet(plan, bedded);
-        float line = CityShore.Line(shape, plan);
+        float shore = Levelled(shape, plan, bedded);
+        float line = shore;
         shape.beds.line = line;
+        Meet(plan, bedded, shape.beds, shape.Hill);
         var steps = bedded.ConvertAll(s => s.way.steps);
         for (int i = 0; i < bedded.Count; i++)
+        {
             if (!bedded[i].island) Dry(shape, bedded[i], before[i], line);
+            Stepped(bedded[i]);
+        }
         for (int i = 0; i < bedded.Count; i++)
         {
             var s = bedded[i];
             var b = new StreetBed { half = s.way.halfWidth, street = s, steps = steps[i] };
+            if (shape.beds.byTheMetre && CityFloors.Flagged(plan, s)) b.under = StreetBeds.UnderFlags;
             b.path.AddRange(s.way.points);
             b.before.AddRange(before[i]);
+            b.stands = b.path.ConvertAll(q => q.y - shape.Hill(new Vector2(q.x, q.z))).ToArray();
             shape.beds.Add(b);
             s.level = true;
         }
+        Kept(shape, plan);
+        EarthRuns.Round(shape, plan);
+    }
+
+    static float Levelled(IslandShape shape, CityPlan plan, List<CityStreet> bedded)
+    {
+        LevelPlaces.Forget(plan);
+        shape.beds.OpenToTheQuay(plan.quay, QuayClear);
+        float shore = CityShore.Line(shape, plan);
+        var shelves = new List<SquareShelf>();
+        foreach (var a in LevelPlaces.All(plan))
+        {
+            if (LevelPlaces.Small(a)) continue;
+            a.top = LevelPlaces.Found(shape.Height, plan, a, bedded, shore);
+            a.whole = true;
+            var shelf = SquareShelf.Found(shape.Height, plan, a, bedded, shelves);
+            shelves.Add(shelf);
+            a.shelf = shelf;
+            shelf.behind = CityFloors.Earthen(plan) ? SquareShelf.BehindTheFace : 0f;
+            shape.beds.Level(LevelPlaces.Middle(a), LevelPlaces.Round(a), a.top, !CityShore.Boards(plan), false, shelf);
+            plan.levelled++;
+        }
+        return shore;
+    }
+
+    static void Kept(IslandShape shape, CityPlan plan)
+    {
         foreach (var p in plan.plots) shape.beds.Keep(p.Building, p.front, p.BuildingWidth, p.BuildingDepth);
         if (plan.wall == null) return;
-        foreach (var t in plan.wall.towers) shape.beds.Keep(t.at, t.facing, t.wide, t.wide);
-        foreach (var t in plan.wall.turrets) shape.beds.Keep(t.at, t.facing, t.wide, t.wide);
+        foreach (var t in plan.wall.towers)
+        {
+            shape.beds.Keep(t.at, t.facing, t.wide, t.wide);
+            shape.beds.KeepOff(t.at, t.wide * 0.5f + CityWallCliffTops.CliffBack + StreetBeds.Shoulder);
+        }
+        foreach (var t in plan.wall.turrets)
+        {
+            shape.beds.Keep(t.at, t.facing, t.wide, t.wide);
+            shape.beds.KeepOff(t.at, t.wide * 0.5f + CityWallCliffTops.CliffBack + StreetBeds.Shoulder);
+        }
     }
 
     static bool BankStairAt(CityStreet s, Vector3 top)
@@ -71,27 +103,18 @@ public sealed class StreetBedLaying
         return new Vector2(end.x - top.x, end.z - top.z).magnitude <= BankStairOn && Mathf.Abs(end.y - top.y) <= MeetMost;
     }
 
-    static float Top(IslandShape shape, CityPlan plan, CityArea a, List<CityStreet> streets)
+    static float HeightOn(List<Vector3> line, Vector2 p)
     {
-        var ends = new List<float>();
-        foreach (var s in streets)
-            foreach (var pt in new[] { s.way.points[0], s.way.points[s.way.points.Count - 1] })
-                if (Mathf.Abs((new Vector2(pt.x, pt.z) - a.at).magnitude - a.radius) <= MeetWithin) ends.Add(pt.y);
-        var ground = new List<float>();
-        float rise = plan.Rules.squareRise, step = CitySquareFit.SpreadEvery;
-        for (float z = -a.radius; z <= a.radius + 1e-3f; z += step)
-            for (float x = -a.radius; x <= a.radius + 1e-3f; x += step)
-                if (x * x + z * z <= a.radius * a.radius) ground.Add(shape.Height(a.at + new Vector2(x, z)));
-        var tops = new List<float>(ends) { CitySquareFit.Level(shape.Height, a.at, a.radius, rise) };
-        float best = tops[tops.Count - 1];
-        int bestScore = -1;
-        foreach (float y in tops)
+        float best = float.MaxValue, y = line[0].y;
+        for (int k = 1; k < line.Count; k++)
         {
-            int met = ends.FindAll(e => Mathf.Abs(e - y) <= MeetMost).Count, on = ground.FindAll(g => Mathf.Abs(g - y) <= rise).Count;
-            int score = met * ground.Count + on;
-            if (score > bestScore) (best, bestScore) = (y, score);
+            Vector2 a = new(line[k - 1].x, line[k - 1].z), ab = new Vector2(line[k].x, line[k].z) - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f)), off = (a + ab * t - p).sqrMagnitude;
+            if (off >= best) continue;
+            best = off;
+            y = Mathf.Lerp(line[k - 1].y, line[k].y, t);
         }
-        return best;
+        return y;
     }
 
     static void Dry(IslandShape shape, CityStreet s, List<Vector3> before, float line)
@@ -102,9 +125,14 @@ public sealed class StreetBedLaying
             var at = new Vector2(pts[k].x, pts[k].z);
             var dir = new Vector2(pts[Mathf.Min(k + 1, pts.Count - 1)].x - pts[Mathf.Max(k - 1, 0)].x, pts[Mathf.Min(k + 1, pts.Count - 1)].z - pts[Mathf.Max(k - 1, 0)].z);
             var side = dir.sqrMagnitude > 1e-6f ? new Vector2(dir.y, -dir.x).normalized * s.way.halfWidth : Vector2.zero;
-            float stood = Mathf.Max(before[k].y, Mathf.Max(shape.Height(at), Mathf.Max(shape.Height(at + side), shape.Height(at - side))));
+            float stood = Mathf.Max(HeightOn(before, at), Mathf.Max(shape.Height(at), Mathf.Max(shape.Height(at + side), shape.Height(at - side))));
             pts[k] = new Vector3(pts[k].x, Mathf.Max(pts[k].y, Mathf.Min(stood, line)), pts[k].z);
         }
+    }
+
+    static void Stepped(CityStreet s)
+    {
+        var pts = s.way.points;
         int over = 0;
         for (int k = 1; k < pts.Count; k++)
         {
@@ -140,6 +168,7 @@ public sealed class StreetBedLaying
             plan.stairs.Clear();
             plan.cutBack.Clear();
             SquareStairs.TakeUp(plan);
+            LevelPlaces.Forget(plan);
         }
         shape.beds.Clear();
     }
@@ -240,7 +269,7 @@ public sealed class StreetBedLaying
 
     public static bool Held(CityPlan plan, CityStreet s) => s.island || plan.waterfront.Exists(e => e.street == s);
 
-    public static int Meet(CityPlan plan, List<CityStreet> streets)
+    public static int Meet(CityPlan plan, List<CityStreet> streets, StreetBeds beds, System.Func<Vector2, float> hill = null)
     {
         var order = new List<CityStreet>(streets);
         var index = new Dictionary<CityStreet, int>();
@@ -257,71 +286,83 @@ public sealed class StreetBedLaying
         int moved = 0;
         foreach (var s in order)
         {
-            if (!Held(plan, s) && !SquareStairs.Holds(plan, s) && Ramp(s, set, plan)) moved++;
+            bool stays = SquareStairs.Holds(plan, s), held = Held(plan, s);
+            LevelPlaces.Pointed(plan, s);
+            if (Ramp(s, set, plan, held, stays, hill, beds.line)) moved++;
+            if (LevelPlaces.Joined(plan, s, beds)) Ramp(s, set, plan, held, stays, hill, beds.line);
             set.Add(s);
         }
+        foreach (var s in order) StreetTurns.Ends(plan, s, order, LetGo);
         return moved;
     }
 
-    static float Met(List<CityStreet> set, CityStreet s, Vector3 at, CityPlan plan)
+    static float Met(List<CityStreet> set, CityStreet s, Vector3 at, CityPlan plan, bool held, float most)
     {
         var e = new Vector2(at.x, at.z);
+        if (LevelPlaces.Held(plan, s, e, out float top)) return top;
         float best = float.MaxValue, height = float.NaN;
-        foreach (var a in plan.areas)
-        {
-            if (!CitySquares.IsSquare(a) || float.IsNegativeInfinity(a.top)) continue;
-            float d = (e - a.at).magnitude - a.radius;
-            if (d > MeetWithin || d >= best || Mathf.Abs(a.top - at.y) > MeetMost) continue;
-            best = d;
-            height = a.top;
-        }
-
+        if (held) return height;
         foreach (var o in set)
         {
             if (o == s || !o.way.Near(e)) continue;
             float d = o.way.Nearest(e, out float y) - o.way.halfWidth;
-            if (d > MeetWithin || d >= best || Mathf.Abs(y - at.y) > MeetMost) continue;
+            if (d > MeetWithin || d >= best || Mathf.Abs(y - at.y) > (most < EndMeetMost && EndsAt(plan, o, e, s.way.halfWidth + MeetWithin) ? EndMeetMost : most)) continue;
             best = d;
             height = y;
         }
         return height;
     }
 
-    static bool Ramp(CityStreet s, List<CityStreet> set, CityPlan plan)
+    public static bool StairAt(CityPlan plan, CityStreet s, Vector3 p)
     {
+        foreach (var t in plan.stairs)
+            if (t.street == s)
+            {
+                var end = t.square != null ? t.foot : t.top;
+                if ((new Vector2(end.x, end.z) - new Vector2(p.x, p.z)).magnitude <= LandingOn) return true;
+            }
+        return false;
+    }
+
+    static bool EndsAt(CityPlan plan, CityStreet o, Vector2 p, float within)
+    {
+        if (plan.stairs.Exists(t => t.street == o)) return false;
+        Vector3 a = o.way.points[0], b = o.way.points[o.way.points.Count - 1];
+        return Mathf.Min((new Vector2(a.x, a.z) - p).magnitude, (new Vector2(b.x, b.z) - p).magnitude) <= within;
+    }
+
+    public const float QuayHolds = 30f;
+
+    static bool LetGo(CityPlan plan, Vector3 at)
+    {
+        var p = new Vector2(at.x, at.z);
+        return (p - plan.quay).magnitude > QuayHolds && plan.areas.Exists(a => a.shelf != null && a.shelf.y > at.y && a.shelf.Off(p) < (a.shelf.y - at.y) / StreetGrades.MainSteepest);
+    }
+
+    static bool Ramp(CityStreet s, List<CityStreet> set, CityPlan plan, bool held, bool stays, System.Func<Vector2, float> hill, float line)
+    {
+        if (!s.island) StreetGrades.Pointed(s.way.points);
+        if (!s.island && !held && !stays) StreetTurns.Turned(plan, s, at => Met(set, s, at, plan, false, EndMeetMost), p => Met(set, s, p, plan, false, MeetMost));
         var pts = s.way.points;
         int n = pts.Count;
-        var along = new float[n];
-        var want = new float[n];
+        var kept = Kept(plan, s);
+        var fast = new float[n];
+        var run = new float[n];
+        var y = new float[n];
         bool any = false;
         for (int k = 0; k < n; k++)
         {
-            if (k > 0) along[k] = along[k - 1] + new Vector2(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z).magnitude;
-            float y = Met(set, s, pts[k], plan);
-            want[k] = float.IsNaN(y) ? float.NaN : y - pts[k].y;
-            if (!float.IsNaN(y) && Mathf.Abs(want[k]) >= MeetLeast) any = true;
+            if (k > 0) run[k] = Mathf.Max(1e-3f, new Vector2(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z).magnitude);
+            y[k] = pts[k].y;
+            fast[k] = stays && StairAt(plan, s, pts[k]) ? pts[k].y : Met(set, s, pts[k], plan, held || stays, (k == 0 || k == n - 1) && !plan.stairs.Exists(t => t.street == s) ? EndMeetMost : MeetMost);
+            if (!float.IsNaN(fast[k]) && Mathf.Abs(fast[k] - y[k]) >= MeetLeast) any = true;
+            else if (float.IsNaN(fast[k]) && (kept[k] && !LetGo(plan, pts[k]) || (k == 0 || k == n - 1) && plan.stairs.Exists(t => t.street == s))) fast[k] = y[k];
         }
-        if (!any) return false;
-        float grade = Mathf.Max(0.02f, s.way.grade * 0.5f);
-        float Fade(float d, float metres) => d * Mathf.Max(0f, 1f - metres / Mathf.Max(RampLeast, Mathf.Abs(d) / grade));
-        var shift = new float[n];
-        int left = -1;
-        for (int k = 0; k < n; k++)
-        {
-            if (!float.IsNaN(want[k])) { shift[k] = want[k]; left = k; continue; }
-            int right = k + 1;
-            while (right < n && float.IsNaN(want[right])) right++;
-            bool hasLeft = left >= 0, hasRight = right < n;
-            if (hasLeft && hasRight)
-            {
-                float reach = Mathf.Max(RampLeast, Mathf.Abs(want[left]) / grade) + Mathf.Max(RampLeast, Mathf.Abs(want[right]) / grade);
-                if (along[right] - along[left] <= reach) shift[k] = Mathf.Lerp(want[left], want[right], (along[k] - along[left]) / Mathf.Max(1e-4f, along[right] - along[left]));
-                else shift[k] = Fade(want[left], along[k] - along[left]) + Fade(want[right], along[right] - along[k]);
-            }
-            else if (hasLeft) shift[k] = Fade(want[left], along[k] - along[left]);
-            else if (hasRight) shift[k] = Fade(want[right], along[right] - along[k]);
-        }
-        for (int k = 0; k < n; k++) pts[k] = new Vector3(pts[k].x, pts[k].y + shift[k], pts[k].z);
+        if (held && !any) return false;
+        var under = new float[n];
+        for (int k = 0; k < n; k++) under[k] = hill == null ? y[k] : hill(new Vector2(pts[k].x, pts[k].z));
+        StreetGrades.Graded(y, under, fast, run, StreetGrades.SteepestOf(s), !s.island, StreetGrades.FillOf(s), StreetGrades.MostCut);
+        for (int k = 0; k < n; k++) pts[k] = new Vector3(pts[k].x, Mathf.Max(y[k], Mathf.Min(pts[k].y, line)), pts[k].z);
         return true;
     }
 }

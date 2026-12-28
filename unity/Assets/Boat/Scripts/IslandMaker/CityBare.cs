@@ -18,10 +18,12 @@ public sealed class CityBare
         this.half = half;
         n = Mathf.CeilToInt(half * 2f / Cell) + 1;
         mask = new bool[n * n];
+        bool worn = CityFloors.Earthen(plan);
+        float pad = worn ? 0f : Pad;
         foreach (var s in plan.streets)
         {
             var pts = s.way.points;
-            float r = Mathf.Max(0.6f, s.way.halfWidth) + Pad;
+            float r = Mathf.Max(0.6f, s.way.halfWidth) + pad;
             for (int i = 0; i < pts.Count; i++)
             {
                 var a = new Vector2(pts[i].x, pts[i].z);
@@ -33,11 +35,11 @@ public sealed class CityBare
         }
         Fills(plan);
         foreach (var a in plan.areas)
-            if (a.kind == CityYard.Square && a.radius > 0f) Mark(a.at, a.radius + SquareBeyond);
-            else if (CityJoins.IsJoint(a) && a.radius > 0f) Mark(a.at, a.radius + Pad);
+            if (a.kind == CityYard.Square && a.radius > 0f) Mark(a.at, a.radius + (worn ? 0f : SquareBeyond));
+            else if (CityJoins.IsJoint(a) && a.radius > 0f) Mark(a.at, a.radius + pad);
             else if (a.kind == CityOpen.Green) Green(plan, a);
         foreach (var p in plan.open) Rect(p.at, p.front, p.width, p.depth);
-        built = Built(plan);
+        built = worn ? CityTrodden.Grassless(plan, Built(plan), null) : Built(plan);
     }
 
     static KeptGround Built(CityPlan plan)

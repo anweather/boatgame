@@ -27,6 +27,7 @@ static float4 BenchEnded = 0.0;
 float3 _WorldSpaceCameraPos;
 float4 _Time;
 float4 _ScreenParams;
+float4 _ZBufferParams;
 float4 unity_FogColor;
 float4 _ScaledScreenParams;
 float4x4 unity_MatrixVP;

@@ -1,0 +1,67 @@
+// A city from its recipe in under three minutes (#1794): lays it land first, asks what it promises, pictures it from the eight views at eye height by noon and four at dusk, and puts plan, reasons, table and pictures on one sheet. Usage: node tools/cities/make-city.mjs <recipe.json, or a kind kept in Resources/CityRecipes> [--seed n] [--seeds 6] [--out folder] [--no-pictures] [--today] [--size 800x450]; docs/work/make-a-city.md.
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { tools } from '../sky-bench/bench.mjs';
+import { dllOf } from '../ashore-bench/bench.mjs';
+import { asked, minutes, peopleOf, tableOf, weightOf } from './lib.mjs';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const Views = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8'], Dusk = ['f2', 'f3', 'f5', 'f7'];
+const Bench = join(root, 'tools/ashore-bench/bench.mjs');
+
+function recipeFile(named) {
+  const kept = join(root, 'unity/Assets/Resources/CityRecipes', `${named}.json`), file = existsSync(named) && statSync(named).isFile() ? resolve(named) : kept;
+  if (!existsSync(file)) throw new Error(`no recipe ${named}, neither as a file nor in unity/Assets/Resources/CityRecipes`);
+  return file;
+}
+
+const drawn = (args) => new Promise((done, fail) => {
+  const p = spawn(process.execPath, [Bench, 'draw', ...args.map(String)], { cwd: root }), said = [];
+  p.stdout.on('data', (d) => said.push(d));
+  p.stderr.on('data', (d) => said.push(d));
+  p.on('close', (code) => (code ? fail(new Error(said.join('').slice(-3000))) : done(said.join(''))));
+});
+
+async function main() {
+  const o = asked(process.argv.slice(2)), file = recipeFile(o.recipe), out = resolve(o.out ?? join(root, 'tools/cities/build', basename(file, '.json')));
+  mkdirSync(out, { recursive: true });
+  const clock = [], began = Date.now();
+  const timed = async (name, what) => {
+    const from = Date.now(), r = await what();
+    clock.push([name, Date.now() - from]);
+    return r;
+  };
+  const t = tools();
+  const dll = await timed('the planner built', () => dllOf(t));
+  await timed('the city laid and asked', () => {
+    const r = spawnSync(t.dotnet, [dll, 'city-made', file, out, ...(o.seed ? ['--seed', o.seed] : []), '--seeds', o.seeds].map(String), { cwd: root, env: t.env, encoding: 'utf8' });
+    if (r.status === 2) throw new Error(`the recipe has mistakes:\n${r.stdout.trim()}`);
+    if (r.status) throw new Error((r.stdout + r.stderr).slice(-3000));
+    console.log(r.stdout.trim());
+  });
+  const told = JSON.parse(readFileSync(join(out, 'table.json'), 'utf8'));
+  if (o.pictures) {
+    const plain = ['--recipe', file, '--size', o.size, '--city', 'lived', '--houses', '--plants', '--trodden'];
+    const laid = (word, name, eyes, hour) => drawn([told.seed, word, join(out, name), '--name', name, '--eyes', eyes.join(','), '--hour', hour, ...plain]);
+    const [noon, dusk] = await timed('twelve pictures', () => Promise.all([laid('fresh', 'noon', Views, 11), laid('fresh', 'dusk', Dusk, told.hour)]));
+    if (o.today) await timed("today's way on the same island", () => laid('freshtoday', 'today', Views, 11));
+    writeFileSync(join(out, 'said.txt'), noon + dusk);
+    told.promises.push(peopleOf(noon, 'by day'), peopleOf(dusk, 'at dusk'), weightOf(noon));
+    told.wrong = told.promises.reduce((n, p) => n + p.wrong.length, 0);
+    writeFileSync(join(out, 'table.json'), JSON.stringify(told, null, 1));
+  }
+  await timed('the sheet', () => {
+    const r = spawnSync('python3', [join(root, 'tools/cities/sheet.py'), out, ...(o.pictures ? ['--pictures'] : [])], { encoding: 'utf8' });
+    if (r.status) throw new Error(r.stderr);
+  });
+  clock.push(['all of it', Date.now() - began]);
+  console.log(`\n${told.name}, a city of the kind "${told.kind}" from seed ${told.seed}\n${tableOf(told.promises)}\n\n${clock.map(([name, ms]) => `${name}: ${minutes(ms)}`).join('\n')}\n\n${join(out, 'sheet.jpg')}`);
+  writeFileSync(join(out, 'clock.json'), JSON.stringify(clock));
+}
+
+main().catch((e) => {
+  console.error(`make-city: ${e.message}`);
+  process.exit(1);
+});

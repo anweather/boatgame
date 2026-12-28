@@ -55,6 +55,7 @@ public sealed partial class UnderfootStep : RaisingStep
         if (!UnderfootLook.On || drawn == null) return;
         var g = island.Of<Made>();
         if (!g.known.Add(drawn)) return;
+        if (cells != null) MeshCopies.Rewritten(mesh);
         g.pieces.Add(new Piece { drawn = drawn, mesh = mesh, cells = cells });
         g.looked = Vector3.one * float.MaxValue;
     }
@@ -82,21 +83,25 @@ public sealed partial class UnderfootStep : RaisingStep
 
     static readonly List<Material> looks = new();
 
+    static readonly List<SubMeshDescriptor> cut = new();
+
+    public static void InRuns(Mesh mesh, IReadOnlyList<UnderfootCells.Run> runs)
+    {
+        const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
+        var bounds = mesh.bounds;
+        int corners = mesh.vertexCount;
+        cut.Clear();
+        foreach (var run in runs) cut.Add(new SubMeshDescriptor(run.first, run.count, MeshTopology.Triangles) { bounds = bounds, vertexCount = corners });
+        mesh.SetSubMeshes(cut, quick);
+        mesh.bounds = bounds;
+    }
+
     static void ByCells(Piece p, Vector3 eye, bool shows, bool wet, Material land)
     {
         if (!p.cells.Look(eye, shows, wet)) return;
-        const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
-        var bounds = p.mesh.bounds;
-        int corners = p.mesh.vertexCount;
         looks.Clear();
-        p.mesh.subMeshCount = p.cells.Runs.Count;
-        for (int r = 0; r < p.cells.Runs.Count; r++)
-        {
-            var run = p.cells.Runs[r];
-            p.mesh.SetSubMesh(r, new SubMeshDescriptor(run.first, run.count, MeshTopology.Triangles) { bounds = bounds, vertexCount = corners }, quick);
-            looks.Add(run.near ? NearOf(land) : land);
-        }
-        p.mesh.bounds = bounds;
+        foreach (var run in p.cells.Runs) looks.Add(run.near ? NearOf(land) : land);
+        InRuns(p.mesh, p.cells.Runs);
         p.drawn.SetSharedMaterials(looks);
     }
 
@@ -110,7 +115,7 @@ public sealed partial class UnderfootStep : RaisingStep
         var material = island.owner.forestTree;
         if (eye == null || !island.shown) return;
         bool shows = UnderfootLook.Drawn(Settings.Detail);
-        if (g.pieces.Count > 0) Look(island, g, eye.transform.position, shows);
+        if (g.pieces.Count > 0 && island.solid) Look(island, g, eye.transform.position, shows);
         if (g.bits == null || material == null || !shows) return;
         var origin = island.root.transform.position;
         var at = eye.transform.position - origin;

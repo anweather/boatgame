@@ -1,4 +1,4 @@
-// What a joiner sends with its connection and the host compares (B336, SameWorld): the game's version, since on another the two would share a world by places in lists that differ, and the switches that make its world, since with others the two would stand on different islands. A host refuses another version with a line naming both, and another world with one saying what differs and how to start the same. With no such switch the data is the version alone, as an older game sends it.
+// What a joiner sends with its connection and the host compares (B336, SameWorld): the game's version, since on another the two would share a world by places in lists that differ, and the switches that make its world, since with others the two would stand on different islands. A host refuses another version with a line naming both, and another world with one saying what differs and how to start the same. The version is said with the network's own number beside it (NetNumber). With no such switch the data is the version alone, as an older game sends it.
 public static class NetVersion
 {
     const char Then = '\n';

@@ -46,6 +46,16 @@ public static class CityWindows
         return night.Dark(hour) && since >= FarFrom(seed) && since < FarUntil(night, seed) ? 1f : 0f;
     }
 
+    public const float OthersLit = 0.46f, PaneDim = 0.45f, PaneTop = 0.62f, PaneReds = 0.55f;
+
+    public static Color Pane(int seed, int pane, bool front, float up)
+    {
+        int own = seed + pane * 7;
+        if (!front && Seeded.Unit(own, Salt + 5) > OthersLit) return Color.black;
+        float bright = Mathf.Lerp(PaneDim, 1f, Seeded.Unit(own, Salt + 6)) * Mathf.Lerp(1f, PaneTop, up), red = Mathf.Lerp(1f, PaneReds, Seeded.Unit(own, Salt + 7));
+        return new Color(bright, bright * Mathf.Lerp(1f, red, 0.35f), bright * red, 1f);
+    }
+
     public static bool Lived(BuildingRole role) => role == BuildingRole.House || role == BuildingRole.PoorHouse;
 
     public static int SeedOf(Vector2 at) => Mathf.FloorToInt(Seeded.Unit(Salt, Mathf.RoundToInt(at.x * 4f), Mathf.RoundToInt(at.y * 4f)) * 1e6f);

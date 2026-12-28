@@ -1,4 +1,4 @@
-// Chalk's squares whole (C119, the user after C115's stills: Towa, Fapath and Pegok ran together into one torn paved field at the landing): on Tonos no two squares overlap, nor any the market, two that would have overlapping merged into one with one sarsen and its ring of shops; and the quay opens straight into the landing's harbour square; and (C119, the user, 2026-12-05) a square is levelled whole only where every street reaching it from another terrace ends at its own terrace's edge with a stair, else it stays stepped.
+// Chalk's squares whole (C119, the user after C115's stills: Towa, Fapath and Pegok ran together into one torn paved field at the landing): on Tonos no two squares overlap, nor any the market, two that would have overlapping merged into one with one sarsen and its ring of shops; and the quay opens straight into the landing's harbour square; and (C119; brief 489, #1769) every square is levelled whole, and every street that reaches it from another terrace has its stair, or comes up or down to its height.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -47,21 +47,17 @@ public class CitySquaresWholeTests
     }
 
     [Test]
-    public void ASquareIsLevelledWholeOnlyWhereEveryStreetFromAnotherTerraceHasItsStair()
+    public void EverySquareIsLevelledWholeAndEveryStreetComesToItOrHasItsStair()
     {
         var (_, plan) = Tonos();
         var squares = plan.areas.Where(CitySquares.IsSquare).ToList();
-        foreach (var a in squares.Where(a => a.whole))
-            foreach (var s in plan.streets.Where(s => !s.island && s.way.points.Count >= 2))
-            {
-                var pts = s.way.points;
-                bool atEnd = SquareStairs.OnEdge(a, pts[pts.Count - 1]), atStart = SquareStairs.OnEdge(a, pts[0]);
-                if (atEnd == atStart) continue;
-                var line = pts.ToList();
-                if (atStart) line.Reverse();
-                float own = SquareStairs.Back(line, SquareStairs.OwnBack);
-                Assert.LessOrEqual(Mathf.Abs(own - a.top), StreetBedLaying.MeetMost, $"{a.name} is levelled whole at {a.top:0.0} m, but {s.name} reaches its edge from {own:0.0} m with no stair");
-            }
+        foreach (var a in squares)
+        {
+            Assert.IsTrue(a.whole, a.name);
+            foreach (var s in plan.streets.Where(s => s.way.points.Count >= 2))
+                foreach (var p in new[] { s.way.points[0], s.way.points[^1] })
+                    if (SquareStairs.OnEdge(a, p)) Assert.AreEqual(a.top, p.y, 0.02f, $"{s.name} reaches {a.name} off its height with no stair");
+        }
         var said = plan.squareStairs;
         Assert.IsNotNull(said);
         foreach (var s in said.held) Assert.IsTrue(plan.stairs.Exists(t => t.street == s), $"{s.name} lost its stair down to the square it reaches");

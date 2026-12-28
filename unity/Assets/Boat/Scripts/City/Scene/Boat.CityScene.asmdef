@@ -1,7 +1,7 @@
 {
     "name": "Boat.CityScene",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.Faces", "Boat.Frame", "Boat.People", "Boat.Light", "Boat.Materials", "Boat.CityKindFaces", "Boat.IslandMaker", "Boat.CityLook", "Boat.CityFaces", "Boat.Kit", "Boat.KitDrawn", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.Faces", "Boat.Frame", "Boat.People", "Boat.Light", "Boat.Materials", "Boat.CityKindFaces", "Boat.IslandMaker", "Boat.CityLook", "Boat.CityFaces", "Boat.Kit", "Boat.KitDrawn", "Boat.Dark", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

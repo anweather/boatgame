@@ -155,6 +155,9 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small), lerp(0.16, GatherTall * (1.0 - SplitLower * split) * (0.6 + 0.4 * heapCells.g), gather), type)
         * lerp(1.0, 0.015 + 0.985 * lerp(pow(heap, 1.35), 1.0 - pow(saturate(1.0 - heap), CottonDome), gather), type);
     [branch] if (towering > 0.0) low = min(low * (1.0 + max(mountain, -0.3) * towering * type), 0.95);
+#ifdef SKY_MOUNTAIN
+    low = Lidded(low);
+#endif
     float solid = foot * lerp(1.0, smoothstep(0.05, 0.24, foot), type);
     float dark = max(rg.b, wide.b), stormy = 0.0, deckRim = 0.0, towerRim = 0.0, top = low, inward = solid;
     [branch] if (tallHere)

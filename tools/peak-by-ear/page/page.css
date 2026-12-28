@@ -1,0 +1,30 @@
+/* The peak by ear: a page for shut eyes, so it is nearly nothing: the sky of the hour, the edge of the cloud, a name and a time, and it goes dark when nobody touches it. */
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: #0d1016; color: #ece7dc; font: 17px/1.5 Georgia, 'Times New Roman', serif; overflow: hidden; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
+#sky { position: fixed; inset: 0; background: linear-gradient(var(--high, #10141d), var(--low, #232936) 62%); transition: opacity 3s; }
+#cloud { position: absolute; left: 0; right: 0; bottom: 0; top: 62%; background: linear-gradient(var(--edge, #3a4150), var(--deep, #161a22) 70%); }
+body.dark #sky { opacity: 0; }
+main { position: fixed; inset: 0; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); display: flex; flex-direction: column; align-items: flex-start; max-width: 760px; margin: 0 auto; }
+#ask { justify-content: center; gap: 14px; }
+h1 { font-size: clamp(36px, 8vw, 60px); font-weight: 400; line-height: 1.05; letter-spacing: -0.02em; }
+#ask p { margin-bottom: 12px; }
+h2 { font-size: clamp(30px, 6.5vw, 50px); font-weight: 400; line-height: 1.1; text-wrap: balance; margin-top: 7vh; max-width: 15ch; }
+#when { font-size: 20px; margin-top: 10px; }
+#how { margin-top: 18px; max-width: 40ch; color: #d3ccbf; }
+button { font: inherit; color: inherit; background: #0b0e14b8; border: 1px solid #ece7dc4d; border-radius: 3px; padding: 10px 16px; min-height: 44px; cursor: pointer; text-align: left; }
+button:hover { border-color: #ece7dc; }
+button:focus-visible, input:focus-visible { outline: 2px solid #ece7dc; outline-offset: 3px; }
+button:disabled { opacity: 0.6; cursor: default; }
+button[aria-pressed=true], button[aria-current=true] { background: #ece7dc; color: #12151c; }
+#hand { position: fixed; inset: 0; touch-action: none; }
+#dial { margin-top: auto; width: 100%; position: relative; display: block; }
+#dial span { font-size: 15px; }
+#dial input { display: block; width: 100%; height: 36px; accent-color: #ece7dc; }
+#places, #more { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#places button, #more button { font-size: 15px; padding: 8px 12px; }
+#there > * { transition: opacity 3s; }
+body.dark #there > :not(#hand) { opacity: 0; }
+#trouble { min-height: 1.5em; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

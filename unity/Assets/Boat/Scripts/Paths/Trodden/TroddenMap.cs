@@ -40,10 +40,10 @@ public sealed class TroddenMap
         if (site.marks.Count + site.walls.Count == 0)
             foreach (var w in site.ways)
                 foreach (var p in w.line) Grow(p, w.half + 2f);
-        float across = Mathf.Max(hi.x - lo.x, hi.y - lo.y), texel = Mathf.Max(Finest, across / MostCells);
+        float across = Mathf.Max(hi.x - lo.x, hi.y - lo.y), texel = Mathf.Max(Finest, across / site.most);
         var map = new TroddenMap { corner = lo, texel = texel, wide = Mathf.CeilToInt((hi.x - lo.x) / texel), deep = Mathf.CeilToInt((hi.y - lo.y) / texel), seed = site.seed };
-        map.wide = Mathf.Clamp(map.wide, 1, MostCells);
-        map.deep = Mathf.Clamp(map.deep, 1, MostCells);
+        map.wide = Mathf.Clamp(map.wide, 1, site.most);
+        map.deep = Mathf.Clamp(map.deep, 1, site.most);
         map.Make(site);
         return map;
     }
@@ -71,7 +71,7 @@ public sealed class TroddenMap
                 float edge = Mathf.Clamp01(Mathf.Min(Mathf.Min(i, wide - 1 - i), Mathf.Min(j, deep - 1 - j)) / 6f);
                 rgba[k * 4] = Byte(tread[k] * edge);
                 rgba[k * 4 + 1] = Byte(Plain + 0.5f * Mathf.Clamp(tone[k], -1f, 1f) * edge);
-                rgba[k * 4 + 2] = Byte(litter[k] * edge);
+                rgba[k * 4 + 2] = Byte(Mathf.Min(litter[k], site.litterMost) * edge);
                 rgba[k * 4 + 3] = Byte(hollow[k] * edge);
             }
         });
@@ -119,8 +119,15 @@ public sealed class TroddenMap
 
     public Vector2 Bent(Vector2 p) => p + new Vector2(Noise(p, 4.3f, 11), Noise(p, 4.3f, 12)) * Bend;
 
+    public const float StreetFull = 0.8f, StreetGone = 1.22f, StreetStrays = 1.1f, RutOf = 0.7f;
+
     void Way(TroddenWay w)
     {
+        if (w.street)
+        {
+            Street(w);
+            return;
+        }
         float reach = w.half + Strayed, wear = w.half > Yard ? YardWear * w.wear : w.wear;
         float past = Mathf.Max(reach, 1.6f * w.half + 0.4f) + Bend * 1.5f;
         for (int k = 1; k < w.line.Length; k++)
@@ -134,6 +141,45 @@ public sealed class TroddenMap
                 tread[c] = Mathf.Max(tread[c], wear * Fall(d, half * 0.45f, half * 1.3f + 0.35f));
                 hollow[c] = Mathf.Max(hollow[c], 0.46f * wear * Fall(d, 0f, half * 0.9f) * Mathf.Clamp01(0.55f + 0.9f * Noise(p, 1.5f, 14)));
                 if (w.barrow) hollow[c] = Mathf.Max(hollow[c], 0.6f * Fall(d, 0.05f, 0.17f));
+            });
+        }
+    }
+
+    public const float GrowsEvery = 9f, GrowsFrom = 0.3f, GrowsTo = 0.7f;
+    const int GrowsSalt = 7717;
+
+    public static float Grown(Vector2 p, float least)
+    {
+        if (least >= 1f) return 1f;
+        Vector2 q = p / GrowsEvery;
+        int i = Mathf.FloorToInt(q.x), j = Mathf.FloorToInt(q.y);
+        float u = Mathf.SmoothStep(0f, 1f, q.x - i), v = Mathf.SmoothStep(0f, 1f, q.y - j);
+        float open = Mathf.Lerp(Mathf.Lerp(Seeded.Unit(GrowsSalt, i, j), Seeded.Unit(GrowsSalt, i + 1, j), u), Mathf.Lerp(Seeded.Unit(GrowsSalt, i, j + 1), Seeded.Unit(GrowsSalt, i + 1, j + 1), u), v);
+        return Mathf.Lerp(least, Mathf.Lerp(least, 1f, 0.6f), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(GrowsFrom, GrowsTo, open)));
+    }
+
+    void Street(TroddenWay w)
+    {
+        float reach = w.half * StreetGone + StreetStrays + Bend;
+        for (int k = 1; k < w.line.Length; k++)
+        {
+            Vector2 a = w.line[k - 1], b = w.line[k];
+            Each(Vector2.Min(a, b) - Vector2.one * reach, Vector2.Max(a, b) + Vector2.one * reach, (c, p) =>
+            {
+                if (Further(p, a, b, reach * reach)) return;
+                float d = Off(Bent(p), a, b);
+                if (w.barrow)
+                {
+                    float round = Mathf.Max(0.17f, texel * 0.9f), rut = Fall(d, round * 0.3f, round * 1.5f) * Mathf.Clamp01(0.75f + 0.8f * Noise(p, 6.5f, 16));
+                    hollow[c] = Mathf.Max(hollow[c], RutOf * rut);
+                    tread[c] = Mathf.Max(tread[c], w.wear * rut);
+                    tone[c] = Mathf.Lerp(tone[c], -0.34f, rut);
+                    return;
+                }
+                float edge = 0.5f * Noise(p, 3.4f, 13) + 0.25f * Noise(p, 1.2f, 17), half = w.half * Grown(p, w.least), bare = Fall(d, half * StreetFull + edge, half * StreetGone + 0.3f + edge);
+                tread[c] = Mathf.Max(tread[c], w.wear * bare * (0.84f + 0.16f * Noise(p, 5.2f, 18)));
+                hollow[c] = Mathf.Max(hollow[c], 0.5f * bare * Mathf.Clamp01(0.15f + 0.95f * Noise(p, 2.6f, 14)));
+                litter[c] = Mathf.Max(litter[c], 0.22f * bare * Mathf.Clamp01(Noise(p, 2.1f, 19)));
             });
         }
     }
@@ -181,6 +227,13 @@ public sealed class TroddenMap
                     float wet = Mathf.Max(mud * (0.72f + 0.35f * ragged), run);
                     Toned(0.95f * wet, -0.62f);
                     Hollow(0.95f * wet);
+                    break;
+                case TroddenWork.Puddle:
+                    float pool = Fall(d, -0.12f, 0.16f), wetted = Fall(d, 0f, 0.7f);
+                    Tread(0.1f, 0.8f);
+                    Toned(0.9f * wetted, -0.55f);
+                    Hollow(0.45f * wetted + 0.55f * pool);
+                    litter[c] *= 1f - pool;
                     break;
                 case TroddenWork.Fire:
                     Tread(1.8f, 3.4f);

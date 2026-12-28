@@ -3,7 +3,7 @@ import { linked, program, told } from './gl.js';
 import { WordsLaid$ } from './rules.js';
 import { Faces, darkest, faceIn, faceOf, lightOf, placed, soft, viewOf } from './words.js';
 
-const Colours = { cap: '#e4ffe9', bone: '#fbf3df', chalk: '#ffffff', cone: '#ffecd2', fjord: '#ffefdf', giant: '#e6f4ff', home: '#fff6e0', hulks: '#fff0d6', rookery: '#ffffff', salt: '#fff0f2', stilt: '#fff3cf' };
+const Colours = { cap: '#e4ffe9', bone: '#fbf3df', chalk: '#ffffff', cone: '#ffecd2', fjord: '#ffefdf', giant: '#e6f4ff', hollow: '#ffe9c4', home: '#fff6e0', hulks: '#fff0d6', peak: '#f2f7ff', rookery: '#ffffff', salt: '#fff0f2', stilt: '#fff3cf' };
 const Said = 0.955, Pad = 0.85, Fades = 0.45, Comes = 0.16, Larger = 0.09, Far = 8;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 

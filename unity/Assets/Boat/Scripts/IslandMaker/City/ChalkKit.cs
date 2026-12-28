@@ -1,11 +1,17 @@
+using UnityEngine;
 using static ChalkCityParts;
 
 // The chalk city on the downs (C31; the design's A.1): flint walls laced with chalk, oak and thatch, sarsens at the corners. This file is its catalog: every kind of building, piece of furniture and thing before a house, each with its size, what it is for and what it tells, and the method that makes it, which stands in the ChalkCity file named for it.
 public static class ChalkKit
 {
     public const string Id = "chalk";
-    public const string FieldWallName = "field wall";
-    public const float FieldStep = 2f, FieldWide = 0.6f, FieldHigh = 0.7f, FieldSunk = 0.25f;
+    public const string FieldWallName = "field wall", YardWallName = "flint yard wall";
+    public const float FieldStep = 2f, FieldWide = 0.6f, FieldHigh = 0.7f, FieldSunk = 0.45f;
+
+    static readonly KitCloth[] Greys = { new(Wool), new(Wool, 0.7f), new(Wool, 0.45f) }, Undyed = { new(Wool, 1f, new Color(0.84f, 0.78f, 0.65f)), new(Wool) };
+    static readonly KitCloth[] Dyed = { Undyed[0], Undyed[1], new(Wool, 1f, new Color(0.43f, 0.35f, 0.28f)), new(Wool, 1f, new Color(0.57f, 0.37f, 0.31f)), new(Wool, 1f, new Color(0.66f, 0.57f, 0.35f)), new(Wool, 1f, new Color(0.36f, 0.43f, 0.5f)) };
+
+    static readonly SquareStuff BesideTheStreet = new() { city = Id, post = CityLooks.RoughOak, board = CityLooks.AgedOak, stone = Flint, rock = CityLooks.SarsenFoot, pale = Chalk, clay = CityLooks.ThrownClay, weave = CityLooks.HomeStraw, rim = CityLooks.OldThatch };
 
     public static readonly KitCity City = new KitCity(Id, "downs", "city", "the chalk city", "letters cut into a chalk block, the cuts filled with flint so they read black",
         new[]
@@ -76,6 +82,10 @@ public static class ChalkKit
             KitType.Piece("", "oak seesaw", 3f, 0.6f, ChalkCityFronts.OakSeesaw, "an oak plank over a sarsen, a child at each end; sit"),
         })
     {
+        paving = new PavingSubstance(SubstanceKind.Chalk, PavingLaying.Flags),
+        floors = KitFloors.AllFlags,
+        beside = (kind, seed) => StreetBeside.Make(BesideTheStreet, kind, seed),
+        earthwork = new("chalk.chalk", CityLooks.OldChalk, CityLooks.GreyChalk, "chalk.flint", "chalk.sarsen", CityLooks.OldChalk, CityLooks.ChalkCut, "chalk.chalk", CityLooks.OldChalk, CityLooks.GreyChalk, CityLooks.ChalkCut, "chalk.flint", CityLooks.LipTurf),
         settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string>
         {
             [SettlementRole.Landing] = "fish landing",
@@ -93,7 +103,14 @@ public static class ChalkKit
         fieldWall = ChalkCityFronts.FieldWall,
         villagePlay = "oak seesaw",
         doorLamp = "chalk cresset",
-        people = new KitPeople(Ash, new[] { new KitCloth(Wool), new KitCloth(Wool, 0.7f), new KitCloth(Wool, 0.45f) }, Flint, Chalk),
+        dress = ChalkCityDress.Of,
+        leaded = true,
+        streetWall = CityLooks.KnappedDark,
+        bareGround = CityLooks.GreyChalk,
+        sides = ChalkCitySides.Lay,
+        following = new System.Collections.Generic.Dictionary<string, System.Func<float, float, int, KitRecipe>> { [YardWallName] = ChalkCityFronts.YardWallAlong },
+        waiting = new[] { "flint house", "lean-to cottage", "shipyard slip", "tithe barn", "loom hall", "tannery", "tar shed", "bakery", "chandlery", "smithy", "cider house", "warehouse", "burial ground" },
+        people = CommandLine.Has(KitBuildings.WaitingFlag) ? new KitPeople(Ash, Dyed, Flint, Chalk, 3) : new KitPeople(Ash, Greys, Flint, Chalk),
         streetPieces = new System.Collections.Generic.Dictionary<string, string>
         {
             ["well-head"] = "well-head",
@@ -120,6 +137,7 @@ public static class ChalkKit
             ["chalk step"] = "chalk step",
         },
         stair = KitStair.Stone(Flint, Chalk, Chalk),
+        squares = new SquareKit(ChalkSquares.Make) { dress = ChalkSquares.Dressed },
     };
 
     static KitType Sized(KitType t)

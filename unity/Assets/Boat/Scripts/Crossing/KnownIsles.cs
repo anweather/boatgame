@@ -60,6 +60,8 @@ public sealed class KnownIsles
         return best;
     }
 
+    public bool Great(Isle i) => sites.GrantOf(i.placed) == SiteGrant.City;
+
     public bool Lived(Isle i)
     {
         lock (i)

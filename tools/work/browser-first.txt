@@ -18,9 +18,9 @@ frame 58.8
 games 83.2
 goals 51.7
 ice 79.7
-islandmaker 63.2
+islandmaker 61.3
 kit 85.1
-land 69.5
+land 68.9
 landplan 57.1
 leaves 100.0
 legend 54.9
@@ -38,7 +38,7 @@ paths 100.0
 people 59.0
 planfaces 100.0
 player 72.2
-save 15.9
+save 15.8
 sea 49.7
 ship 0.0
 sky 33.5

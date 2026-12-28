@@ -350,6 +350,16 @@ public sealed class PersonBody
             case PlacePose.Give:
                 Hands(new(-0.12f, 1.12f, 0.46f), new(0.12f, 1.1f, 0.46f));
                 break;
+            case PlacePose.HandOut:
+                b.handRight = W(0.12f, 1.06f, 0.52f);
+                b.lean = 5f;
+                b.headPitch = 6f;
+                break;
+            case PlacePose.BothOut:
+                Hands(new(-0.17f, 1.05f, 0.48f), new(0.17f, 1.05f, 0.48f));
+                b.lean = 6f;
+                b.headPitch = 8f;
+                break;
             case PlacePose.Sleep:
                 b.hips = p.at;
                 b.asleep = true;

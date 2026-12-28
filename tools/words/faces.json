@@ -9,5 +9,7 @@
  "hulks": {"font": "Zilla Slab", "file": "zillaslab/ZillaSlab-Bold.ttf", "why": "Loud and in one long run, plank lashed to plank: square feet that hook into each other."},
  "rookery": {"font": "Barlow Semi Condensed", "file": "barlowsemicondensed/BarlowSemiCondensed-ExtraBold.ttf", "why": "One word, shouted over the birds: tall, narrow and heavy."},
  "salt": {"font": "Josefin Sans", "file": "josefinsans/JosefinSans[wght].ttf", "weight": 700, "why": "They count and measure all things: circles and straight lines of one width, level as a dike."},
- "stilt": {"font": "Laila", "file": "laila/Laila-Bold.ttf", "why": "Everything said in pairs: a face whose thick and thin strokes answer each other."}
+ "stilt": {"font": "Laila", "file": "laila/Laila-Bold.ttf", "why": "Everything said in pairs: a face whose thick and thin strokes answer each other."},
+ "peak": {"font": "Amaranth", "file": "amaranth/Amaranth-Bold.ttf", "why": "Short of breath and thrown up at the end: an upright face whose strokes all flick upward as they leave."},
+ "hollow": {"font": "Comfortaa", "file": "comfortaa/Comfortaa[wght].ttf", "weight": 700, "why": "Low, near and even, with nothing sharp to come back off the roof: round letters, like lamps."}
 }

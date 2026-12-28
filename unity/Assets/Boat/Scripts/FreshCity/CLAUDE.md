@@ -1,0 +1,31 @@
+# A fresh city, land first (`Boat.FreshCity`, #1792)
+
+A great city planned on worn land in the user's order (D68), each step a plain class whose result can be drawn alone. What makes a kind
+itself is its recipe (`Resources/CityRecipes/<kind>.json`); how to make one: `docs/work/make-a-city.md`. Nothing in the game asks for it yet. It is above the island maker and uses its parts; it does not use `CityLayouts`, `CityPatterns` or
+anything that lays today's plan.
+
+| Step | File | Gives |
+|---|---|---|
+| 1 the land | `FreshIsland`, `FreshLand` | an island's hills, then years of water over them (`LandPlan/Erosion`); `TideFlats`: mud and creeks for a city in the tide |
+| 2 the land read | `LandRead` | slope, streams and what they flood, ridges, lee, ships' water, the best harbour |
+| 3 districts | `Districts` | the few places the rest hangs on, then rough shapes, each with its reason in one line |
+| 4 main ways | `MainWays` | the easiest ways between them, bridges |
+| 5 the ground levelled | `Levelled`, `FreshTerraces` | courts, terraces for rows of houses, a level strip beside each way as far as it is worth it, the walls |
+| 6 side streets | `SideStreets` | loose ends led on, lanes between rows, one piece, a reason at every corner and end |
+| 7 plots | `FreshPlots` | the works on the best front, greens, homes round the squares and along the streets at their height, no more in a district than `FreshTerraces.Homes`; then `FreshBanks`: walls too low to matter taken out, steps without a wall spread into banks |
+| 8 life | `FreshLife` | the whole told as a `CityPlan` for the paving, squares, houses and people; lamps, wells, goods; `Give` lays it on an `IslandShape` |
+| the recipe | `CityRecipe`, `RecipeRead`, `RecipeText`, `CityRecipes` | every value with its default, what it is (`Held`) and its bounds; a mistake told with its line |
+| only where a recipe asks | `Stairways`, `BoardedGround` | ways of stairs and rows on the uphill side; boards over mud in place of levelled earth |
+| what it promises | `CityPromises`, `CityWalked` | homes, doors reached, steepness, corners, things in walls; how full and how much seen from the sea |
+
+`FreshCity` runs them all; `LandField` is a square of numbers over the land, `FreshLines` sums on lines.
+
+- **May reference:** `Boat.World`, `Boat.CityKindFaces`, `Boat.LandPlan`, `Boat.IslandMaker`. No scene, no Unity component, any thread.
+- **See it:** `dotnet run --project core/Experiments/E1792 -c Release -- map <folder> <seed>`, then
+  `python3 core/Experiments/E1792/map.py <folder> <picture>`.
+- **At eye height:** `node tools/ashore-bench/bench.mjs draw 18 fresh <folder> --city lived --houses --plants --eyes f1,f2,f3`; its page: `tools/fresh-city-page/`.
+- **Tests:** `core/Tests.Freshcity/`, one promise a step on three islands.
+- **Gotchas:** an `EarthRun`'s stone stands to the right of its line's direction, so a line walked the other way builds the wall inside out. Pads are laid after the walls: give `Pad` what is taken.
+- **A new value of a kind** goes in `CityRecipe` with its `Held` words, never a constant in a step. A change to a step is held against the city before by `node tools/cities/alike.mjs <commit>`.
+- **On boards** the planner's ground (`FreshLand.worn`) is the deck, one level over all the mud; the mud itself is `bed`, and only `bed` is drawn.
+- **What it found:** `docs/research/looks/city-recipes/README.md`, `docs/research/looks/fresh-city/README.md`.

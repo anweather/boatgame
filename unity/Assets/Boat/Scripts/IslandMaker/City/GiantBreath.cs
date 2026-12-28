@@ -9,7 +9,7 @@ public static class GiantBreath
     public const float In = 10f, Held = 2f, Out = 11f, Lull = 3f, Period = In + Held + Out + Lull, Rise = 0.8f;
     public const int SpoutEvery = 14;
     public const float SpoutAfter = In + 6f, SpoutLasts = 5f, DeepShare = 1.3f, WellSinks = 0.7f, SpoutHigh = 15f;
-    public const float Day = 1200f, EyeAt = Day * 13.5f / 24f, EyeStirs = 8f, EyeOpens = 7f, EyeLooks = 13f, EyeShuts = 10f, EyeWide = 0.85f;
+    public const float Day = 1200f, EyeAt = Day * 13.5f / 24f, EyeStirs = 8f, EyeOpensIn = 7f, EyeLooks = 13f, EyeShuts = 10f, EyeWide = 0.85f;
     const float Round = 2f * Mathf.PI, Falls = 9.8f;
 
     public static bool Spouts(float time) => Mathf.FloorToInt(time / Period) % SpoutEvery == SpoutEvery - 1;
@@ -91,10 +91,10 @@ public static class GiantBreath
     public static float EyeOpen(float time)
     {
         float t = Mathf.Repeat(time, Day) - EyeAt;
-        if (t < -EyeStirs || t > EyeOpens + EyeLooks + EyeShuts) return 0f;
+        if (t < -EyeStirs || t > EyeOpensIn + EyeLooks + EyeShuts) return 0f;
         if (t < 0f) return 0.035f * Mathf.Pow(Mathf.Sin(Mathf.PI * (t + EyeStirs) / 2.6f), 2f);
-        return EyeWide * (t < EyeOpens ? EasedShare.Smooth(t / EyeOpens) : t < EyeOpens + EyeLooks ? 1f : 1f - EasedShare.Smooth((t - EyeOpens - EyeLooks) / EyeShuts));
+        return EyeWide * (t < EyeOpensIn ? EasedShare.Smooth(t / EyeOpensIn) : t < EyeOpensIn + EyeLooks ? 1f : 1f - EasedShare.Smooth((t - EyeOpensIn - EyeLooks) / EyeShuts));
     }
 
-    public static float EyeLooksAt(float time) => Mathf.Lerp(-0.42f, 0.4f, EasedShare.Smooth((Mathf.Repeat(time, Day) - EyeAt - EyeOpens + 1f) / (EyeLooks - 3f)));
+    public static float EyeLooksAt(float time) => Mathf.Lerp(-0.42f, 0.4f, EasedShare.Smooth((Mathf.Repeat(time, Day) - EyeAt - EyeOpensIn + 1f) / (EyeLooks - 3f)));
 }

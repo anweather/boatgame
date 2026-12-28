@@ -17,7 +17,7 @@ public class TownSpotsTests
     [Test]
     public void EveryPlaceHasAnIsleOfItsOwnSize()
     {
-        foreach (var p in PlaceList.All.Where(p => p.key != HomeVillageMade.Key && p.key != HomeVillageAfter.Key && p.key != HomeVillageAfter.EyeKey && p.key != NearVillageMade.Key && !IslandHomePlaces.Places.Contains(p)))
+        foreach (var p in PlaceList.All.Where(p => p.standsOn == null && !p.aloft && p.key != PeakHanging.Key && p.key != HomeVillageMade.Key && p.key != HomeVillageAfter.Key && p.key != HomeVillageAfter.EyeKey && p.key != NearVillageMade.Key && !IslandHomePlaces.Places.Contains(p)))
         {
             Assert.IsNotNull(TownSpots.Of(p.key), $"{p.key} has no line in TownSpots");
             Assert.AreEqual(p.Ground.Size, TownSpots.Of(p.key).Value.size, p.key);
@@ -46,8 +46,18 @@ public class TownSpotsTests
     [Test]
     public void AShortSailLiesBetweenNeighbours()
     {
-        foreach (var a in TownSpots.All)
-            Assert.Less(TownSpots.All.Where(b => b.key != a.key).Min(b => Vector2.Distance(a.centre, b.centre)), 2500f, a.key);
+        foreach (var a in TownSpots.All.Where(a => !a.OverTheCloud))
+            Assert.Less(TownSpots.All.Where(b => b.key != a.key).Min(b => Vector2.Distance(a.centre, b.centre) - a.Half - b.Half), 3500f, a.key);
+    }
+
+    [Test]
+    public void TheCityAboveTheCloudsLiesFarEnoughNorthForItsNoonToReachUnderTheRockAndShortOfTheIce()
+    {
+        var at = TownSpots.All.Single(s => s.OverTheCloud).centre;
+        Assert.AreEqual(48f, Warmth.SunAtNoon(at.y), 2f, "the page it was made on has its noon 44 degrees high");
+        Assert.GreaterOrEqual(World.North - at.y, CloudPeakPlace.FromTheIce);
+        Assert.Greater(World.Distance(at, World.HomeCentre), 30000f);
+        Assert.Less(World.Distance(at, World.HomeCentre), 60000f);
     }
 
     sealed class Flat : IMadeGround

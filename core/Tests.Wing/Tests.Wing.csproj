@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>wing</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="wing;world" />
+    <BoatModule Include="climate" Why="city's TalkWeather.cs uses Warmth.cs" />
+    <BoatModule Include="fire" Why="city's Landfall.cs uses FirstFire.cs" />
+    <BoatModule Include="light" Why="city's CapTownKept.cs uses CanopyLamps.cs" />
+    <BoatModule Include="leaves" Why="islandmaker's HomeFallen.cs uses CutLeaves.cs" />
+    <BoatModule Include="chances" Why="boats's ChafedLines.cs uses ChanceBook.cs" />
+    <BoatModule Include="frame" Why="city's VillageBeasts.cs uses MadeApart.cs" />
+    <BoatModule Include="faces" Why="city's ArmWalks.cs uses FacesNear.cs" />
+    <BoatModule Include="dark" Why="city's HollowKept.cs uses LaidCorner.cs" />
+    <BoatModule Include="paths" Why="city's HomeVillageLaid.cs uses WornPath.cs" />
+    <BoatModule Include="landplan" Why="city's DeepEyes.cs uses DeepRock.cs" />
+    <BoatModule Include="patches" Why="city's VillageWet.cs uses PatchRules.cs" />
+    <BoatModule Include="materials" Why="city's VillageWet.cs uses WetWeather.cs" />
+    <BoatModule Include="goals" Why="city's CrewToldAtHome.cs uses SongStory.cs" />
+    <BoatModule Include="people" Why="city's ArmWalks.cs uses WayGround.cs" />
+    <BoatModule Include="games" Why="city's RopeFolk.cs uses RopeKeeping.cs" />
+    <BoatModule Include="talk" Why="city's AboardAlive.cs uses CityDays.cs" />
+    <BoatModule Include="citykindfaces" Why="city's CityIndoors.cs uses IKit.cs" />
+    <BoatModule Include="kit" Why="city's CityIndoors.cs uses KitRecipe.cs" />
+    <BoatModule Include="islandmaker" Why="city's MakeWayWalks.cs uses CapFolk.cs" />
+    <BoatModule Include="citykind" Why="city's ThreeCitiesPlaced.cs uses CityKinds.cs" />
+    <BoatModule Include="chart" Why="asks's AskPlaces.cs uses Chart.cs" />
+    <BoatModule Include="asks" Why="city's CrewToldAtHome.cs uses CrewBook.cs" />
+    <BoatModule Include="save" Why="boats's ChafedLines.cs uses ChafeSaved.cs" />
+    <BoatModule Include="air" Why="city's ThreeCitiesPlaced.cs uses Air.cs" />
+    <BoatModule Include="far" Why="city's StormTakes.cs uses Reach.cs" />
+    <BoatModule Include="sky" Why="city's VillageBeastsDays.cs uses SkyFigures.cs" />
+    <BoatModule Include="sea" Why="city's BoatsLeftAshore.cs uses SeaFlood.cs" />
+    <BoatModule Include="planfaces" Why="sky's SkyFaces.cs uses PlanFacesFilled.cs" />
+    <BoatModule Include="look" Why="city's BeastMoves.cs uses AshoreKind.cs" />
+    <BoatModule Include="boatplan" Why="city's AboardAlive.cs uses ShipPlan.cs" />
+    <BoatModule Include="land" Why="city's AboardCost.cs uses EmberPot.cs" />
+    <BoatModule Include="boats" Why="city's AboardAlive.cs uses ShipParts.cs" />
+    <BoatModule Include="city" Why="the test file WingKeepingTests.cs uses FairPlace.cs" />
+  </ItemGroup>
+</Project>

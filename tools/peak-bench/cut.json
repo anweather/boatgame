@@ -1,0 +1,10 @@
+{
+  "at": [-41000, -30000],
+  "seeds": { "a": { "seed": 421, "cut": 66 }, "b": { "seed": 77, "cut": 137 } },
+  "lights": {
+    "day": { "hour": 10.5, "weather": "humidity=0.55,wind=2" },
+    "evening": { "hour": 16.7, "weather": "humidity=0.55,wind=1.5" }
+  },
+  "inside": "humidity=0.55,wind=0.6",
+  "eyes": ["8", "3", "1", "through", "landing", "half", "gap", "spot", "back"]
+}

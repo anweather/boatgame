@@ -14,7 +14,17 @@ public sealed class AfarWorn : MonoBehaviour
     public static Material On(Transform wearer, AfarSheet sheet)
     {
         var kept = wearer.gameObject.AddComponent<AfarWorn>();
-        return kept.worn = KitDrawn.Afar(sheet);
+        string size = $"{sheet.Wide} by {sheet.High}" + (sheet.Halvings > 0 ? $", its charts halved {sheet.Halvings} times to fit" : "");
+        try
+        {
+            kept.worn = KitDrawn.Afar(sheet);
+            Debug.Log($"houses from afar: one picture of {size}");
+        }
+        catch (UnityException refused)
+        {
+            Debug.LogError($"houses from afar: the card refused a picture of {size}, so they stay in their plain shape all the way: {refused.Message}");
+        }
+        return kept.worn;
     }
 
     public static MeshRenderer Drawn(Transform parent, string name, KitMesh.Skin k, Material material)

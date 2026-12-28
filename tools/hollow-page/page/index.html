@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>The hollow</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="first">
+  <h1>The hollow</h1>
+  <p id="says">You have been in the dark for five minutes. Something is ahead.</p>
+  <div id="track"><div id="bar"></div></div>
+  <button id="go">Step out on the ledge</button>
+  <p id="keys"><span class="mouse">W A S D and the mouse. Shift to hurry, space to jump.</span><span class="thumbs">Left thumb walks, right thumb looks. A tap jumps.</span></p>
+</div>
+<details id="more">
+  <summary>Places</summary>
+  <div id="places"></div>
+  <label>The day <input id="hour" type="range" min="0" max="600" step="1"></label>
+  <button id="sound">Sound: on</button>
+  <button id="light">Just before the Light</button>
+</details>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A kept town's people by the hour (TownKept): who, where, how they stand and the way each walks, written and read again in the same order.
-static class TownFolkKept
+public static class TownFolkKept
 {
     public static void Write(TownPacked w, IReadOnlyList<TownPerson>[] folk)
     {

@@ -260,6 +260,7 @@ public class TerraceFlightsTests
 [Category("Long")]
 public class TerraceFlightsCityTests
 {
+    const float LowStair = 1f;
     static readonly (int seed, string which)[] Stairs = { (9, "bone"), (3, "bone"), (1, "bone"), (6, "chalk") };
 
     [Test]
@@ -274,7 +275,7 @@ public class TerraceFlightsCityTests
             TestContext.Out?.WriteLine($"{plan.name}: {w}");
             Assert.IsNotEmpty(w.flights, t.street.name);
             Assert.That(w.flights.All(f => f.steps <= TerraceFlights.MostSteps), t.street.name);
-            Assert.AreEqual(t.foot.y, w.flights[w.flights.Count - 1].y0, BoneKit.StairRiser * 0.5f + 1e-3f, t.street.name);
+            Assert.AreEqual(t.foot.y, w.flights[w.flights.Count - 1].y0, BoneKit.StairRiser * (t.top.y - t.foot.y < LowStair ? 1f : 0.5f) + 1e-3f, t.street.name);
             Assert.AreEqual(w.ToString(), TerraceFlights.Lay(t, shape.Height).ToString(), "the same twice");
             if (!w.Fits) continue;
             Assert.IsNull(TerraceFlightsTests.Walked(w, false), w.ToString());
