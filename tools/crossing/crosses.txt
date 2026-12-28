@@ -430,6 +430,7 @@ HulkCity/HulkHighWay.cs
 HulkCity/HulkLeeSide.cs
 HulkCity/HulkNetRounds.cs
 HulkCity/HulkPack.cs
+HulkCity/HulkShoreWalk.cs
 HulkCity/HulkThrough.cs
 HulkCity/HulkWater.cs
 HulkCity/HulkWorks.cs

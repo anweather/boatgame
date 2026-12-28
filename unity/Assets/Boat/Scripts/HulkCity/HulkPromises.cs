@@ -48,6 +48,7 @@ public sealed class HulkPromises
         Holds();
         Smoke();
         Berth();
+        Ashore();
     }
 
     void Homes()
@@ -79,6 +80,12 @@ public sealed class HulkPromises
             if (under < needs) p.wrong.Add(F("{0} has {1:0.0} m under her and wants {2:0.0}", b.household.name, under, needs));
         }
         p.found = F("the least is {0:0.0} m more than she needs; {1:0.0} m under the flagship", least, city.water.Under(city.place.at));
+    }
+
+    void Ashore()
+    {
+        var p = Asked("a way ashore on foot");
+        p.found = Plan.Way(HulkShoreWalk.Name) is { } w ? F("{0:0} m of walk on casks to the beach", HulkLanding.LengthOf(w.line)) : F("none, the shore is {0:0} m off: by boat", city.place.shore);
     }
 
     static Vector2 Head(SettlementBuilding b) => b.kit switch

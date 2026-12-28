@@ -144,6 +144,19 @@ public class HulkCityTests
         Assert.Less(plan.buildings.Where(b => b.household.name != HulkLanding.Flag).Max(b => b.rise), 0.65f * flag);
     }
 
+    [Test]
+    public void OneWalksAshoreFromTheLandingAndNoShipLiesOnTheWay()
+    {
+        var city = kept.Value;
+        var w = city.Plan.Way(HulkShoreWalk.Name);
+        Assert.Less(HulkLanding.LengthOf(w.line), HulkShoreWalk.Longest);
+        Assert.Less(city.water.Under(city.place.World(w.line[^1])), 0f, "its end lies on the sand");
+        Assert.Greater(Enumerable.Range(0, 40).Min(k => city.Plan.OffHulls(HulkLanding.Along(w.line, k * HulkLanding.LengthOf(w.line) / 40f, out _))), w.half);
+        var net = new HulkNet(city.Plan);
+        int from = net.Near(city.pack.landing, o => o.Afloat), to = net.Near(w.line[^1], o => o == w);
+        Assert.Less(net.From(from).far[to], 600f);
+    }
+
     [TestCase("{\n\"kind\": \"hulks\",\n\"pack\": { \"halve\": 60 }\n}", "line 3")]
     [TestCase("{\n\"pack\": { \"half\": 9000 }\n}", "line 2")]
     [TestCase("{\n\"tiers\": [ { \"name\": \"a\", \"row\": \"b\", \"ships\": \"golden\" } ]\n}", "fine, lived, halves, gutted")]

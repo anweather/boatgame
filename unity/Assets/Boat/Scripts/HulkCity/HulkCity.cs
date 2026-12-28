@@ -27,6 +27,7 @@ public sealed class HulkCity
         place = water.Best(low, high, p => Vector2.Distance(p, HulkLanding.FlagAt) < 26f ? recipe.water.deepest : recipe.water.deep);
         var carried = -land.weatherFrom;
         pack = Vector2.Dot(carried, place.east) >= 0f ? tried : new HulkPack(recipe, seed, -1);
+        HulkShoreWalk.Lay(pack, p => water.Under(place.World(p)));
     }
 
     public HulkSwell Swell(float phase) => new(place.swell * 0.5f, recipe.water.length, phase * recipe.water.length);

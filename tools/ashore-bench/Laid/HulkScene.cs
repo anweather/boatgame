@@ -85,6 +85,7 @@ public static class HulkScene
             "green" => (On(pack.yards.First(y => y.kind == HulkYardKind.Green).way, 1.12f, 1.75f), On(pack.yards.First(y => y.kind == HulkYardKind.Green).way, 0.2f, 1.2f)),
             "play" => (On(pack.yards.First(y => y.kind == HulkYardKind.Play).way, 1.2f, 1.85f, 1.5f), On(pack.yards.First(y => y.kind == HulkYardKind.Play).way, 0.2f, 0.4f)),
             "gardens" => (On(pack.yards.First(y => y.kind == HulkYardKind.Gardens).way, 0.98f, 1.75f, 0.3f), On(pack.yards.First(y => y.kind == HulkYardKind.Gardens).way, 0.2f, 0.7f)),
+            "shore" => (On(p.Way(HulkShoreWalk.Name), 0.98f), On(p.Way(HulkShoreWalk.Name), 0.1f, 4f)),
             "gate" => (new Vector3(pack.landing.x, 2.9f, pack.quayAt + 9f), new Vector3(pack.landing.x, 4.2f, pack.quayAt - 12f)),
             "row" => (On(p.Way(pack.tiers[2].of.row), 0.2f), On(p.Way(pack.tiers[2].of.row), 0.7f, 2.6f)),
             "fire" => (On(p.Way("the fire plank"), 0.02f), On(p.Way("the fire plank"), 1f, 3f)),

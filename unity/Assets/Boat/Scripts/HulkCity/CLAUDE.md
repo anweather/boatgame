@@ -15,6 +15,7 @@ the hulk landing (`../IslandMaker/City/Villages/HulkLanding`), a quarter laid by
 | 6 what stands between | `HulkWorks` | rafts, brows, planks, lashings, lamps, sails, water, goods, at a moment of the swell |
 | the ship over the street | `HulkThrough` | a dead hull sawn open at stern and bow, the main street and its stalls inside her; how she stands on the swell |
 | berths for everybody | `HulkYards` | a hulk grown over with grass, a deck for play, gardens in old boats, tubs of green along the rows; which and where the recipe's `yards` say |
+| the way ashore | `HulkShoreWalk` | a walk on casks to the nearest beach, if one is near enough |
 | who is out | `HulkFolk` | people by the hour |
 | what it promises | `HulkPromises`, `HulkNetRounds` | ships clear and with water under them, every door walked to by more than one way, nothing torn at sixteen moments of the swell |
 

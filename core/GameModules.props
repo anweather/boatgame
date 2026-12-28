@@ -1785,6 +1785,7 @@
     <GameModuleFile Include="$(Game)HulkCity/HulkPromises.cs"                             Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkRecipe.cs"                               Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkRecipeRead.cs"                           Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkShoreWalk.cs"                            Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkThrough.cs"                              Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkWater.cs"                                Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkWorks.cs"                                Module="hulkcity" />

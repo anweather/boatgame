@@ -66,6 +66,7 @@ public static class HulkMade
         o.Append($"\"tiers\":[{string.Join(",", recipe.tiers.Select(t => $"{{\"name\":{S(t.name)},\"row\":{S(t.row)},\"why\":{S(t.why)},\"ships\":{S(t.ships.ToString())}}}"))}],");
         o.Append($"\"ways\":[{string.Join(",", plan.ways.Select(w => $"{{\"name\":{S(w.name)},\"kind\":{S(w.kind.ToString())},\"half\":{N(w.half)},\"line\":[{string.Join(",", w.line.Select(P))}]}}"))}],");
         o.Append($"\"ships\":[{string.Join(",", plan.buildings.Select(b => $"{{\"name\":{S(b.household.name)},\"kit\":{S(b.kit)},\"tier\":{S(tierOf[b.household.name])},\"at\":{P(b.at)},\"front\":{P(b.front * 100f)},\"wide\":{N(b.wide)},\"deep\":{N(b.deep)},\"mast\":{N(b.rise)},\"side\":{(b.kit == HulkLandingKit.Broadside ? b.mirrored ? 1 : -1 : 0)},\"door\":{P(HulkLanding.DoorOf(b))}}}"))}],");
+        o.Append($"\"yards\":[{string.Join(",", city.pack.yards.Select(y => $"{{\"name\":{S(y.name)},\"kind\":{S(y.kind.ToString())},\"half\":{N(y.kind == HulkYardKind.Green ? 3.6f : y.way.half)},\"line\":[{P(y.kind == HulkYardKind.Green ? y.way.line[1] + (y.way.line[0] - y.way.line[1]) * 1.12f : y.way.line[0])},{P(y.way.line[1])}]}}"))}],");
         o.Append($"\"boats\":[{string.Join(",", plan.boats.Select(b => $"[{N(b.at.x)},{N(b.at.y)},{N(b.turn)}]"))}],");
         o.Append("\"depth\":[");
         const int across = 90, along = 110;

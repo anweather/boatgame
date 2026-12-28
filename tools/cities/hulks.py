@@ -34,6 +34,7 @@ def drawn(grey):
     way={'Quay':'#f0d79c','Street':'#fff3c8','Ring':'#f3c9b8','Row':'#e8e1cf','Squeeze':'#f3b264','Lane':'#ddd','Low':'#b9cfae','Fire':'#e08060'}
     for w in c['ways']:
         if w['kind'] in way:d.line([P(q) for q in w['line']],fill='#fff' if grey else way[w['kind']],width=max(2,int(2*w['half']*S)),joint='curve')
+    for w in c['yards']:d.line([P(q) for q in w['line']],fill='#fff' if grey else {'Green':'#6f9a3c','Play':'#d8b0d0','Gardens':'#9dbb58'}[w['kind']],width=int(2*w['half']*S))
     for x,z,turn in c['boats']:
         a=math.radians(turn);u=(math.sin(a)*2.4,math.cos(a)*2.4);v=(math.cos(a)*.8,-math.sin(a)*.8)
         d.polygon([P((x+u[0],z+u[1])),P((x+v[0],z+v[1])),P((x-u[0],z-u[1])),P((x-v[0],z-v[1]))],fill='#666' if grey else '#e9dcc0',outline='#333')
@@ -48,6 +49,7 @@ def drawn(grey):
         own=[s['at'] for s in c['ships'] if s['tier']==name]
         if not own:continue
         q=max(own,key=lambda p:p[0]);a,b=P((q[0]+9,sum(p[1] for p in own)/len(own)));d.text((min(a,W-230),b),name,font=font(20,True),fill=tone[name],anchor='lm',stroke_width=4,stroke_fill='#fffbe8')
+    for w in c['yards']:a,b=P([(p+q)/2 for p,q in zip(*w['line'])]);d.text((a,b),w['name'],font=font(16,True),fill='#fff',anchor='mm',stroke_width=3,stroke_fill='#3c5a1c')
     for word,at in (('THE BASIN',c['basin']),('A SHIP LIES HERE',(c['berth'][0],c['berth'][1]+4))):a,b=P(at);d.text((a,b),word,font=font(19,True),fill='#fff',anchor='mm',stroke_width=3,stroke_fill='#234')
     def arrow(at,way,col,word):
         l=math.hypot(*way);u=(way[0]/l,way[1]/l);a,b=at,(at[0]+u[0]*110,at[1]-u[1]*110);d.line([a,b],fill=col,width=9)
