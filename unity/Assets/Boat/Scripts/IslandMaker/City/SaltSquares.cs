@@ -8,7 +8,7 @@ public static class SaltSquares
 
     public static readonly SquareStuff Stuff = new()
     {
-        city = "salt", piped = true, stall = "pink stall", bench = "salt ledge", trough = "brine trough", lamp = "gypsum post", post = Palm, board = Palm, stone = Old, pale = Block, clay = Rose, weave = Bush, rim = Palm,
+        city = "salt", piped = true, stall = "pink stall", bench = "salt ledge", trough = "brine trough", lamp = "gypsum post", post = Palm, board = Palm, stone = Old, rock = Old, pale = Block, clay = Rose, weave = Bush, rim = Palm,
         dyes = new[] { Pink, Deep, Blue, CityLooks.Linen }, trades = new[] { "heaps", "cloth", "jars", "dates" }, kiosks = new[] { "bread", "heaps", "jars" },
         fountain = Fountain, wallFountain = Tap, tree = (p, s) => { Bed(p.recipe, Middle(p.recipe), 0.85f, 0.3f); DatePalm(p.recipe, Middle(p.recipe) + Vector3.up * 0.2f, 4.2f + 1.2f * U(s, 1), 1.9f, s); SquareStuff.Shade(p, 0.9f, 0.3f); },
         treeBench = (p, s) => { Bed(p.recipe, Middle(p.recipe), 1.35f, 0.46f); DatePalm(p.recipe, Middle(p.recipe) + new Vector3(-0.3f, 0.3f, 0f), 5.4f, 2.3f, s); DatePalm(p.recipe, Middle(p.recipe) + new Vector3(0.4f, 0.3f, 0.25f), 4f, 1.9f, s + 3); SquareStuff.Shade(p, 1.45f, 0.46f); }, kiosk = Kiosk,

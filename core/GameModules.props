@@ -929,6 +929,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/ConeKit.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ConeStreetKit.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/EarthworkFace.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/EarthworkFaceBoarded.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/EarthworkLooks.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/EarthworkWall.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FindPieces.cs"                       Module="islandmaker" />
@@ -1301,6 +1302,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltQuarterWorks.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltShops.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltStreetKit.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/StreetBeside.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltThings.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltThingsForSale.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltThingsToSleepIn.cs"             Module="islandmaker" />
@@ -1360,6 +1362,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/TimberParts.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TrailPieces.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Trodden/CityTrodden.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Trodden/CityHoused.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Trodden/HomeVillageTrodden.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Trodden/TroddenPlaces.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Undrawn.cs"                          Module="islandmaker" />
@@ -2593,6 +2596,7 @@
     <GameModuleFile Include="$(Game)City/Game/SquaresTold.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/PavedStreetsMesh.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Look/PavedStreetsPacked.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/StreetSides.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/StreetSteps.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/StreetWeeds.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapFolkAside.cs"                           Module="city" />

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // What is done on a place's ground (-trodden-ground): each well, fire, door, rack and landing as a mark, the ways feet took and the feet of the walls, handed to TroddenMap (the small map the ground's shader reads) and TroddenBits (what lies loose). Nothing here names a place, and nothing is rolled.
-public enum TroddenWork { Door, Step, Well, Fire, Tar, Chop, Straw, Peat, Fish, Kelp, Net, Loom, Wash, Landing, Boat, Pen, Fowl, Stall, Bench, Swing, Petals, Spill, Shells, Drips, Strewn }
+public enum TroddenWork { Door, Step, Well, Fire, Tar, Chop, Straw, Peat, Fish, Kelp, Net, Loom, Wash, Landing, Boat, Pen, Fowl, Stall, Bench, Swing, Petals, Spill, Shells, Drips, Strewn, Puddle }
 
 public readonly struct TroddenMark
 {
@@ -37,9 +37,11 @@ public readonly struct TroddenWay
     public readonly Vector2[] line;
     public readonly float half, wear;
     public readonly bool barrow, street;
+    public readonly float least;
 
-    public TroddenWay(Vector2[] line, float half, float wear = 1f, bool barrow = false, bool street = false)
+    public TroddenWay(Vector2[] line, float half, float wear = 1f, bool barrow = false, bool street = false, float least = 1f)
     {
+        this.least = least;
         this.street = street;
         this.line = line;
         this.half = half;
@@ -68,7 +70,7 @@ public sealed class TroddenSite
     public readonly List<TroddenWay> ways = new();
     public readonly List<TroddenWall> walls = new();
     public Vector2 windFrom = new(0f, 1f);
-    public int seed, most = TroddenMap.MostCells;
+    public int seed, most = TroddenMap.MostCells, bitsMost = TroddenBits.Most;
     public float litterMost = 1f;
 
     public void Mark(TroddenWork work, Vector2 at, Vector2 along, float across, float lng) => marks.Add(new TroddenMark(work, at, along, new Vector2(across, lng), seed + 31 * marks.Count));
@@ -87,9 +89,9 @@ public sealed class TroddenSite
 
     public TroddenSite Moved(Vector2 by)
     {
-        var s = new TroddenSite { windFrom = windFrom, seed = seed, most = most, litterMost = litterMost };
+        var s = new TroddenSite { windFrom = windFrom, seed = seed, most = most, bitsMost = bitsMost, litterMost = litterMost };
         foreach (var m in marks) s.marks.Add(new TroddenMark(m.work, m.at + by, m.along, m.half, m.seed));
-        foreach (var w in ways) s.ways.Add(new TroddenWay(System.Array.ConvertAll(w.line, p => p + by), w.half, w.wear, w.barrow, w.street));
+        foreach (var w in ways) s.ways.Add(new TroddenWay(System.Array.ConvertAll(w.line, p => p + by), w.half, w.wear, w.barrow, w.street, w.least));
         foreach (var w in walls) s.walls.Add(new TroddenWall(w.from + by, w.to + by, w.outward, w.house));
         return s;
     }

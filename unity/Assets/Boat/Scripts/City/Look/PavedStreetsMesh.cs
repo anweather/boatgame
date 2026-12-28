@@ -327,8 +327,14 @@ public sealed partial class PavedStreets
 
     static int SetAt(float[] along, float s)
     {
-        int k = Array.BinarySearch(along, s);
-        return Mathf.Clamp(k < 0 ? ~k : k, 1, along.Length - 1);
+        int low = 1, high = along.Length - 1;
+        while (low < high)
+        {
+            int mid = (low + high) / 2;
+            if (along[mid] < s) low = mid + 1;
+            else high = mid;
+        }
+        return low;
     }
 
     void Grid(Set[,] sets)

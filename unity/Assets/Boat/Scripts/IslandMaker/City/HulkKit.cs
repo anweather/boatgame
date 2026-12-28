@@ -56,6 +56,7 @@ public static class HulkKit
         floors = new KitFloors(CityFloor.Worn, CityFloor.Worn, CityFloor.Decks, 0f),
         moored = HulkCityRigs.Moored,
         deck = HulkDecks.Make,
+        walked = HulkDecks.Walked,
         lashing = (gap, high, seed) => HulkDecks.Lashed(gap, 0f, high, seed),
         waiting = new[] { "middling hull", "half-sunk hull", "small hull", "flagship", "breaking yard", "great hull", "tar boiler", "smokehouse", "net loft", "drowned bell", "fish market", "chandler", "salvage seller", "rope maker" },
     });

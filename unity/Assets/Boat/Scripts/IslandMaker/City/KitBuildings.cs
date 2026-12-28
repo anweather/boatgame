@@ -74,6 +74,7 @@ public sealed class KitCity : IKit
     public PavingSubstance paving;
     public EarthworkLooks earthwork = EarthworkLooks.Plain;
     public KitFloors floors = KitFloors.Earth;
+    public System.Func<string, int, KitRecipe> beside;
     public Dictionary<string, string> streetPieces = new();
     public Dictionary<string, Vector3> flames = new();
     public KitPlaceThing[] placeThings = System.Array.Empty<KitPlaceThing>();
@@ -91,6 +92,7 @@ public sealed class KitCity : IKit
     public System.Func<int, KitRecipe> moored;
     public System.Func<int, float, float, float, int, KitRecipe> deck;
     public System.Func<float, float, int, KitRecipe> lashing;
+    public System.Func<int, float, float, List<(float from, float to, float half)>> walked;
     public System.Func<float, float, int, KitRecipe> ashore;
 
     public bool Lashed => walkway != null;
@@ -143,6 +145,7 @@ public sealed class KitCity : IKit
     public KitCity WithSquares(SquareStuff stuff)
     {
         squares = stuff.Kit;
+        beside = (kind, seed) => StreetBeside.Make(stuff, kind, seed);
         return this;
     }
 

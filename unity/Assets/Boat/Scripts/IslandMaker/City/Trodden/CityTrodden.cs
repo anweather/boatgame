@@ -8,9 +8,39 @@ public static class CityTrodden
     public const int Finest = 2048, Salt = 5030;
     public const float DoorHalf = 0.5f, DoorLongest = 14f, DoorWear = 0.85f, RutsFrom = 1.9f, RutsApart = 0.72f, RutWanders = 0.35f, RutEvery = 5f, PlaceShare = 0.86f, Beside = 0.7f, GrassTo = 0.98f, GrassFrom = 1.22f, WalkedHalf = 1.1f;
 
+    public const float GrownInMost = 0.4f, GrownInLeast = 0.7f, MainLeast = 0.75f, PuddleEvery = 17f, PuddleChance = 0.5f, PuddleFlat = 0.05f;
+    public const int BitsMost = 30000;
+
+    public static float Least(CityStreet s, float upkeep) => Mathf.Max(s.main ? MainLeast : 0f, Mathf.Lerp(GrownInMost, GrownInLeast, upkeep * upkeep));
+
+    public static float Bare(StreetUpkeep upkeep, CityStreet s, Vector2 at) => Mathf.Max(0.6f, s.way.halfWidth) * TroddenMap.Grown(at, Least(s, upkeep.At(s, at).upkeep));
+
+    static void Puddles(TroddenSite site, CityStreet s, Vector2[] line, float half, System.Func<Vector2, float> ground)
+    {
+        float gone = PuddleEvery * Seeded.Unit(site.seed, Mathf.RoundToInt(line[0].x), Mathf.RoundToInt(line[0].y));
+        for (int k = 1; k < line.Length; k++)
+        {
+            Vector2 a = line[k - 1], way = line[k] - a;
+            float run = way.magnitude;
+            if (run < 1e-3f) continue;
+            way /= run;
+            Vector2 side = new(way.y, -way.x);
+            for (; gone < run; gone += PuddleEvery)
+            {
+                var at = a + way * gone;
+                int x = Mathf.RoundToInt(at.x * 4f), z = Mathf.RoundToInt(at.y * 4f);
+                if (Seeded.Unit(site.seed, x, z, 1) > PuddleChance) continue;
+                at += side * (half * 0.5f * (Seeded.Unit(site.seed, x, z, 2) * 2f - 1f));
+                if (Mathf.Abs(ground(at + way) - ground(at - way)) > PuddleFlat * 2f) continue;
+                site.Mark(TroddenWork.Puddle, at, way, 0.12f + 0.3f * Seeded.Unit(site.seed, x, z, 3), 0.2f + 0.6f * Seeded.Unit(site.seed, x, z, 4));
+            }
+            gone -= run;
+        }
+    }
+
     public static TroddenSite Of(CityPlan plan, System.Func<Vector2, float> ground)
     {
-        var site = new TroddenSite { seed = Salt + Mathf.RoundToInt(plan.market.x * 7f + plan.market.y * 13f), windFrom = plan.wind, most = Finest, litterMost = LitterMost };
+        var site = new TroddenSite { seed = Salt + Mathf.RoundToInt(plan.market.x * 7f + plan.market.y * 13f), windFrom = plan.wind, most = Finest, bitsMost = BitsMost, litterMost = LitterMost };
         var upkeep = new StreetUpkeep(plan);
         foreach (var s in plan.streets)
         {
@@ -21,13 +51,14 @@ public static class CityTrodden
                 if (run.floor == CityFloor.Decks) continue;
                 var line = Flat(run.line);
                 var middle = line[line.Length / 2];
-                float wear = CityFloors.Wear(upkeep.At(s, middle).upkeep);
+                float kept = upkeep.At(s, middle).upkeep, wear = CityFloors.Wear(kept);
                 if (run.floor != CityFloor.Worn)
                 {
                     site.ways.Add(new TroddenWay(line, half + Beside, 0.8f));
                     continue;
                 }
-                site.ways.Add(new TroddenWay(line, half, wear, false, true));
+                site.ways.Add(new TroddenWay(line, half, wear, false, true, Least(s, kept)));
+                Puddles(site, s, line, half, ground);
                 site.ways.Add(new TroddenWay(Wandered(line, 0f, Mathf.Min(0.5f, half * 0.3f), site.seed), Mathf.Min(WalkedHalf, half * 0.55f), wear, false, true));
                 if (half < RutsFrom) continue;
                 foreach (float side in new[] { -RutsApart, RutsApart }) site.ways.Add(new TroddenWay(Wandered(line, side, RutWanders, site.seed + 3), 0.3f, wear, true, true));
@@ -118,10 +149,11 @@ public static class CityTrodden
             Grow(buildings.from + new Vector2(buildings.wide, buildings.deep) * buildings.cell, 0f);
         }
         var kept = new KeptGround(lo, hi, CityBare.BuiltCell);
+        var upkeep = new StreetUpkeep(plan);
         foreach (var s in plan.streets)
         {
             float half = Mathf.Max(0.6f, s.way.halfWidth);
-            for (int k = 1; k < s.way.points.Count; k++) Along(kept, new Vector2(s.way.points[k - 1].x, s.way.points[k - 1].z), new Vector2(s.way.points[k].x, s.way.points[k].z), half);
+            for (int k = 1; k < s.way.points.Count; k++) Along(kept, new Vector2(s.way.points[k - 1].x, s.way.points[k - 1].z), new Vector2(s.way.points[k].x, s.way.points[k].z), half, Least(s, upkeep.At(s, new Vector2(s.way.points[k].x, s.way.points[k].z)).upkeep));
         }
         foreach (var a in plan.areas)
             if (a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a))) Along(kept, a.at, a.at, a.radius * PlaceShare);
@@ -140,7 +172,7 @@ public static class CityTrodden
         return kept;
     }
 
-    static void Along(KeptGround kept, Vector2 a, Vector2 b, float half)
+    static void Along(KeptGround kept, Vector2 a, Vector2 b, float half, float least = 1f)
     {
         float reach = half * GrassFrom + kept.cell;
         int i0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(a.x, b.x) - reach - kept.from.x) / kept.cell)), i1 = Mathf.Min(kept.wide - 1, Mathf.CeilToInt((Mathf.Max(a.x, b.x) + reach - kept.from.x) / kept.cell));
@@ -150,7 +182,7 @@ public static class CityTrodden
             for (int i = i0; i <= i1; i++)
             {
                 var p = kept.from + new Vector2(i, j) * kept.cell;
-                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f)), off = (a + ab * t - p).magnitude / half;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f)), off = (a + ab * t - p).magnitude / (half * TroddenMap.Grown(p, least));
                 byte to = (byte)Mathf.RoundToInt(255f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(GrassTo, GrassFrom, off))));
                 int k = j * kept.wide + i;
                 if (to > kept.cells[k]) kept.cells[k] = to;

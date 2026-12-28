@@ -65,6 +65,9 @@ public sealed class CityLaid
         blocks.DressPieces();
         var furniture = new CityFurniture { squares = squares };
         furniture.Lay(plan, underfoot.At, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
+        var sides = StreetSides.Lay(plan, blocks, underfoot, ground, sea);
+        furniture.Beside(plan, sides);
+        Console.WriteLine(sides.Said());
         double laid = clock.Elapsed.TotalSeconds;
         bool lived = view.city == "lived", pave = lived && PavedStreets.PavingOf(plan) != null || view.city == "paved";
         if (PavedStreets.PavingOf(plan) != null) paved ??= new PavedStreets(plan, ground, buildings, today.paths);
@@ -113,9 +116,8 @@ public sealed class CityLaid
         if (lived) Lamps = CityLampsLaid.Write(folder, plan, blocks, squares, furniture, ground, view.hour);
         for (int k = of.stands.Count - 1; k >= 0; k--)
             if (of.stands[k].by != StandBy.Own && of.stands[k].places.Count > 1) of.stands[k].places.RemoveAll(m => plan.streets.Any(s => s.way.Nearest(new Vector2(m.m03, m.m23), out _) < s.way.halfWidth + 0.5f));
-        if (!pave) return;
-        said = Paved(folder, of);
-        var weeds = new StreetWeeds(paved.Growths());
+        if (pave) said = Paved(folder, of);
+        var weeds = new StreetWeeds((pave ? paved.Growths() : Enumerable.Empty<(PavingGrowth growth, Vector3 at, Vector2 slope)>()).Concat(sides.growths));
         for (int k = 0; k < eyes.Count; k++) PavingScene.Weeds(of, weeds, k, eyes[k], PavingWeeds.DotOf(view.fov, 1080f));
     }
 

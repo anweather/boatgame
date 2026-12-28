@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using static HulkCityHulls;
 
@@ -18,12 +19,15 @@ public static class HulkDecks
         r.Fine();
         Planked(r, wide, deep, high, kind, seed);
         r.FineTo();
-        if (kind == 0) Logs(r, wide, deep, high, seed);
+        if (kind == 3) Hulled(r, wide, deep, high);
+        else if (kind == 0) Logs(r, wide, deep, high, seed);
         else if (kind == 1) Casks(r, wide, deep, high, seed);
         else Sides(r, wide, deep, high, seed);
         r.Shut("a deck over the water: walked on, not entered");
         return r;
     }
+
+    internal static string Toned(float tone) => tone < 0.03f ? Fresh : tone < 0.42f ? CityLooks.OldPlank : tone < 0.5f ? Tar : Worn;
 
     static void Planked(KitRecipe r, float wide, float deep, float high, int kind, int seed)
     {
@@ -32,17 +36,56 @@ public static class HulkDecks
         float each = (wide - rim * 2f) / n;
         for (int k = 0; k < n; k++)
         {
-            float past = kind == 0 ? 0.12f * U(seed, k) : 0f, back = kind == 0 ? 0.12f * U(seed, 40 + k) : 0f, z0 = rim - past, z1 = deep - rim + back, split = Mathf.Lerp(0.3f, 0.7f, U(seed, 80 + k)), at = Mathf.Lerp(z0, z1, split);
+            float past = kind == 0 ? 0.12f * U(seed, k) : 0f, back = kind == 0 ? 0.12f * U(seed, 40 + k) : 0f, into = kind == 3 ? deep * 0.5f - Half((rim + (k + 0.5f) * each) / wide, deep) : 0f, z0 = rim - past + into, z1 = deep - rim + back - into, split = Mathf.Lerp(0.3f, 0.7f, U(seed, 80 + k)), at = Mathf.Lerp(z0, z1, split);
             foreach (var (a, b, salt) in new[] { (z0, at, 0), (at, z1, 200) })
             {
-                float tone = U(seed, 120 + k + salt);
-                string look = tone < 0.03f ? Fresh : tone < 0.42f ? CityLooks.OldPlank : tone < 0.5f ? Tar : Worn;
+                string look = Toned(U(seed, 120 + k + salt));
                 r.Add(SolidShape.Box, look, new Vector3(rim + (k + 0.5f) * each, high - Thick * 0.5f - 0.012f * U(seed, 160 + k + salt), (a + b) * 0.5f), new Vector3(each - 0.02f, Thick, b - a - 0.014f), Quaternion.identity);
             }
         }
         if (rim <= 0f) return;
         foreach (float z in new[] { rim * 0.5f, deep - rim * 0.5f }) r.Box(Tar, new Vector3(0f, high - 0.2f, z - rim * 0.5f), new Vector3(wide, high + 0.015f, z + rim * 0.5f));
         foreach (float x in new[] { rim * 0.5f, wide - rim * 0.5f }) r.Box(Tar, new Vector3(x - rim * 0.5f, high - 0.2f, rim), new Vector3(x + rim * 0.5f, high + 0.015f, deep - rim));
+    }
+
+    public const float BowFrom = 0.3f, BowLeast = 0.3f, WalkedPast = 0.21f;
+    const int BowSteps = 4;
+
+    static float Half(float along, float deep)
+    {
+        float t = Mathf.Clamp01(Mathf.Min(along, 1f - along) / BowFrom);
+        return deep * 0.5f * Mathf.Lerp(BowLeast, 1f, Mathf.Sqrt(1f - (1f - t) * (1f - t)));
+    }
+
+    public static List<(float from, float to, float half)> Walked(int kind, float wide, float deep)
+    {
+        var strips = new List<(float, float, float)>();
+        if (kind != 3) strips.Add((-WalkedPast, wide + WalkedPast, deep * 0.5f + WalkedPast));
+        else
+        {
+            for (int k = 0; k < BowSteps; k++)
+            {
+                float a = BowFrom * k / BowSteps, b = BowFrom * (k + 1) / BowSteps, half = Half((a + b) * 0.5f, deep) + 0.05f;
+                strips.Add((a * wide, b * wide, half));
+                strips.Add((wide - b * wide, wide - a * wide, half));
+            }
+            strips.Add((BowFrom * wide, wide - BowFrom * wide, deep * 0.5f + WalkedPast));
+        }
+        return strips;
+    }
+
+    static void Hulled(KitRecipe r, float wide, float deep, float high)
+    {
+        const int around = 12, strakes = 4;
+        var g = new Grown(r);
+        foreach (float hand in new[] { -1f, 1f })
+            g.Sheet(around, strakes, (i, j) =>
+            {
+                float t = i / (float)around, down = j / (float)strakes, tuck = 1f - 0.35f * down * down;
+                return new Vector3(Mathf.Lerp(wide * 0.5f, wide * t, 1f - 0.12f * down), Mathf.Lerp(high + 0.12f, -0.45f, down), deep * 0.5f + hand * (Half(t, deep) * tuck + 0.05f));
+            }, (_, j) => j == 0 ? CityLooks.OldPlank : j % 2 == 0 ? Tar : Worn, false, hand > 0f);
+        foreach (float x in new[] { 0f, wide }) r.Box(Tar, new Vector3(x - 0.07f, -0.4f, deep * 0.5f - Half(0f, deep) - 0.08f), new Vector3(x + 0.07f, high + 0.16f, deep * 0.5f + Half(0f, deep) + 0.08f));
+        r.Box(Tar, new Vector3(wide * 0.5f - 0.7f, high - 0.1f, deep * 0.5f - 0.55f), new Vector3(wide * 0.5f + 0.7f, high + 0.02f, deep * 0.5f + 0.55f));
     }
 
     static void Logs(KitRecipe r, float wide, float deep, float high, int seed)

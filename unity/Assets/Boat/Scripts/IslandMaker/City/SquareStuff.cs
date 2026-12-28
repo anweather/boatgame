@@ -5,7 +5,7 @@ using static SquareForms;
 // What a city says of itself for its squares' things (#1790): the stuffs it builds in, the names of its own stall, seat, trough and lamp, what it sells, and how it makes its fountain, its spout, its kiosk and its shade. Make hands each thing to the right one: a city's own street piece where it has one, with goods laid on its board, else the city's own drawing.
 public sealed class SquareStuff
 {
-    public string city, stall, bench, trough, lamp, post, board, stone, pale, clay, weave, rim;
+    public string city, stall, bench, trough, lamp, post, board, stone, pale, clay, weave, rim, rock;
     public string[] dyes, trades, kiosks;
     public Action<SquarePiece, int> fountain, wallFountain, tree, treeBench;
     public Action<SquarePiece, string, int> kiosk;

@@ -430,6 +430,7 @@ IslandMaker/City/Cone/ConeWorkrooms.cs
 IslandMaker/City/ConeSquares.cs
 IslandMaker/City/ConeStreetKit.cs
 IslandMaker/City/EarthworkFace.cs
+IslandMaker/City/EarthworkFaceBoarded.cs
 IslandMaker/City/EarthworkLooks.cs
 IslandMaker/City/EarthworkWall.cs
 IslandMaker/City/FindPieces.cs
@@ -680,6 +681,7 @@ IslandMaker/City/StiltTownWorkshops.cs
 IslandMaker/City/StiltTrades.cs
 IslandMaker/City/StiltWaterTrades.cs
 IslandMaker/City/StiltWorkBuildings.cs
+IslandMaker/City/StreetBeside.cs
 IslandMaker/City/StreetParts.cs
 IslandMaker/City/TerraceFlights.cs
 IslandMaker/City/TestGround.cs
@@ -720,6 +722,7 @@ IslandMaker/City/Things/YardPlan.cs
 IslandMaker/City/Things/YardSizes.cs
 IslandMaker/City/TimberParts.cs
 IslandMaker/City/TrailPieces.cs
+IslandMaker/City/Trodden/CityHoused.cs
 IslandMaker/City/Trodden/HomeVillageTrodden.cs
 IslandMaker/City/Undrawn.cs
 IslandMaker/City/Villages/CapCompany.cs
@@ -1054,6 +1057,7 @@ Land/Pointing.cs
 Land/PrintQuads.cs
 Land/RaftBuilding.cs
 Land/Raising/GroundPoints.cs
+Land/Raising/StreetsOverRock.cs
 Land/RockFar.cs
 Land/RunningSand.cs
 Land/SandHands.cs
