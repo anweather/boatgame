@@ -40,10 +40,10 @@ public sealed class DriverTextsTaken
             Application.quitting += SayUnlisted;
         }
         var device = MetalCalls.Device();
-        library = MetalCalls.InPlaceOf(MetalCalls.KindOf(device), "newLibraryWithSource:options:error:", standsLibrary = Library);
+        library = MetalCalls.InPlaceOf(MetalCalls.KindOf(device), "newLibraryWithSource:options:error:", standsLibrary = AtLibrary);
         MetalCalls.OwnThread.Value = true;
         var probe = MetalCalls.Compiled(device, System.Text.Encoding.UTF8.GetBytes("kernel void nothing() {}"), MetalCalls.Settings(new DriverTexts()));
-        if (probe != IntPtr.Zero && Takes) function = MetalCalls.InPlaceOf(MetalCalls.KindOf(probe), "newFunctionWithName:constantValues:error:", standsFunction = Function);
+        if (probe != IntPtr.Zero && Takes) function = MetalCalls.InPlaceOf(MetalCalls.KindOf(probe), "newFunctionWithName:constantValues:error:", standsFunction = AtFunction);
         MetalCalls.OwnThread.Value = false;
         Debug.Log(library == null || Takes && function == null ? "TEXTS not heard: the driver has no such door" : "TEXTS heard at the driver's door");
     }
@@ -64,6 +64,12 @@ public sealed class DriverTextsTaken
         using var sum = SHA1.Create();
         return Convert.ToBase64String(sum.ComputeHash(text));
     }
+
+    [AOT.MonoPInvokeCallback(typeof(MetalCalls.Made))]
+    static IntPtr AtLibrary(IntPtr self, IntPtr selector, IntPtr source, IntPtr settings, IntPtr error) => Now.Library(self, selector, source, settings, error);
+
+    [AOT.MonoPInvokeCallback(typeof(MetalCalls.Made))]
+    static IntPtr AtFunction(IntPtr self, IntPtr selector, IntPtr name, IntPtr numbers, IntPtr error) => Now.Function(self, selector, name, numbers, error);
 
     IntPtr Library(IntPtr self, IntPtr selector, IntPtr source, IntPtr settings, IntPtr error)
     {
