@@ -152,7 +152,7 @@ ClearAir AskedOfTheHeaps(float3 p, ClearAir air, bool slab)
         air.from = overIce ? max(air.from, iceHigh) : air.from;
         air.room = inIce ? 0.0 : air.room;
         wild.x = inIce ? NothingKnown : wild.x;
-        HeapsClear = slab && air.room > 0.0 && CastShareNow <= 0.0;
+        HeapsClear = slab && air.room > 0.0 && CastNowhere;
         if (slab) air.room = 0.0;
         WildHigh = wild.x < 0.0 ? AnyHeight : wild.x + TopMargin;
         WildLies = wild.y;
@@ -173,10 +173,10 @@ ClearAir BetweenHeaps(float3 p, ClearAir air)
     air.at = ColumnOf(p);
     air.asked = true;
     air.to = p.y < SheetFrom ? SheetFrom : AnyHeight;
-    bool overCast = p.y > _CloudBase + CastDeep + CastSag, whole = CastShareNow >= 1.0 && overCast && !slab;
+    bool overCast = p.y > _CloudBase + CastDeep + CastSag, whole = CastEverywhere && overCast && !slab;
     air.from = whole ? max(_CloudBase + CastDeep + CastSag, p.y > SheetTo ? SheetTo : 0.0) : air.from;
     air.room = whole ? CastShareEvery : air.room;
-    [branch] if (!whole && _CloudNeedsLook.x > 0.0 && (CastShareNow <= 0.0 || overCast)) air = AskedOfTheHeaps(p, air, slab);
+    [branch] if (!whole && _CloudNeedsLook.x > 0.0 && (CastNowhere || overCast)) air = AskedOfTheHeaps(p, air, slab);
     return air;
 }
 
