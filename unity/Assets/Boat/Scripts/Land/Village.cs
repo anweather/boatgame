@@ -65,7 +65,7 @@ public partial class Village : MonoBehaviour
     Transform glow;
     Mesh glowMesh, torchGlowMesh;
     MaterialPropertyBlock glowTint;
-    public const float GlowHigh = VillageLights.GlowHigh, ClearGlowHigh = VillageLights.ClearGlowHigh, ClearGlowLeast = VillageLights.ClearGlowLeast, ClearGlowWide = VillageLights.ClearGlowWide, GlowLowInFog = VillageLights.GlowLowInFog, GlowRisesInFog = VillageLights.GlowRisesInFog, TorchGlow = 0.5f, TorchGlowWide = 0.6f;
+    public const float GlowHigh = VillageLights.GlowHigh, ClearGlowHigh = VillageLights.ClearGlowHigh, TorchGlow = 0.5f, TorchGlowWide = 0.6f;
     static readonly int TintId = Shader.PropertyToID("_Tint");
     readonly Color[] glowColors = new Color[4];
     readonly Vector4[] fireAt = new Vector4[4];

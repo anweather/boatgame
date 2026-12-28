@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The curator's merge (T163): finished branches merged onto the tip of develop with --no-ff, every gate run on the result, and develop pushed only when all pass and the tip has not moved; then the backlog's statuses.
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { developBranch, developTip, mainBranch, remote } from '../lib/branches.mjs';
@@ -17,6 +18,7 @@ const usage = `node tools/work/merge.mjs <branch> "<message>" [--more <branch> "
     tools-tests    node --test "tools/**/*.test.mjs" shows "# fail 0"
     core-tests     dotnet test core has no failed project
   Only if all pass and ${developTip} is still an ancestor of HEAD after a fresh fetch: git push ${remote} HEAD:${developBranch},
+  with the modules' health kept in a small commit of its own (node tools/work/health.mjs --write: the scores' line, #1789),
   then node tools/work/backlog.mjs set <id> <status> for each --set. A failure pushes nothing, names the gate with its
   failing lines and exits 1. --dry-run runs everything but the push and the statuses.
   The trailers come from --trailer (repeated) or ${trailersEnv} (one "Key: value" a line); there is no default.
@@ -119,7 +121,17 @@ export function setWithBacklog(cwd, id, status) {
   return { ok: r.code === 0, lines: tail(lines(r.out), 10) };
 }
 
-export function mergeAndPush({ cwd, merges, sets = [], trailers, dryRun = false, gates = defaultGates, setStatus = setWithBacklog, log = console.log, step = logStep }) {
+export function keptHealth(cwd, name, trailers) {
+  if (!existsSync(path.join(cwd, 'tools/work/health.mjs'))) return { ok: true, said: null };
+  const r = run(cwd, process.execPath, ['tools/work/health.mjs', '--write', name]);
+  if (r.code !== 0) return { ok: false, lines: tail(lines(r.out)) };
+  const files = ['tools/work/health-known.txt', 'tools/work/health-scores.txt'];
+  if (git(cwd, 'add', '--', ...files).code !== 0 || git(cwd, 'diff', '--cached', '--quiet').code === 0) return { ok: true, said: null };
+  const made = git(cwd, 'commit', '--quiet', '-m', `The modules' health kept after ${name}\n\n${trailers.join('\n')}\n`);
+  return made.code === 0 ? { ok: true, said: 'the modules\' health kept' } : { ok: false, lines: tail(lines(made.out)) };
+}
+
+export function mergeAndPush({ cwd, merges, sets = [], trailers, dryRun = false, gates = defaultGates, setStatus = setWithBacklog, keepHealth = keptHealth, log = console.log, step = logStep }) {
   const fail = (gate, failing) => {
     log(`FAILED at ${gate}; nothing pushed`);
     for (const l of failing ?? []) log(`  ${l}`);
@@ -158,11 +170,15 @@ export function mergeAndPush({ cwd, merges, sets = [], trailers, dryRun = false,
   if (again.code !== 0) return fail('fetch', tail(lines(again.out)));
   if (git(cwd, 'merge-base', '--is-ancestor', developTip, 'HEAD').code !== 0)
     return fail('develop moved', [`${developTip} has commits this merge does not hold; run it again on the new tip`]);
-  const head = git(cwd, 'rev-parse', 'HEAD').stdout.trim();
   if (dryRun) {
+    const head = git(cwd, 'rev-parse', 'HEAD').stdout.trim();
     log(`dry run: every gate passed at ${head.slice(0, 9)}; nothing pushed, no status set`);
     return { ok: true, pushed: false, head };
   }
+  const health = keepHealth(cwd, merges.map((m) => m.branch).join(', '), trailers);
+  if (!health.ok) return fail('health', health.lines);
+  if (health.said) log(health.said);
+  const head = git(cwd, 'rev-parse', 'HEAD').stdout.trim();
   const pushed = git(cwd, 'push', '--quiet', remote, `HEAD:refs/heads/${developBranch}`);
   if (pushed.code !== 0) return fail('push', tail(lines(pushed.out)));
   log(`pushed ${head.slice(0, 9)} to ${remote}/${developBranch}`);

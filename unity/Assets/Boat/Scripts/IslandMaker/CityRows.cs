@@ -34,8 +34,6 @@ public static class CityRows
         return (p - plan.market).magnitude <= plan.marketRadius + reach;
     }
 
-    public static bool CoreStreet(CityPlan plan, CityStreet s) => InPlay(plan) && CoreStreet(plan, s, plan.Rules.rowCore);
-
     public static bool CoreStreet(CityPlan plan, CityStreet s, float reach)
     {
         if (s.island || s.kind == CityStreetKind.Bridge || s.rank == RoadRank.Major || s.way.points.Count < 2) return false;

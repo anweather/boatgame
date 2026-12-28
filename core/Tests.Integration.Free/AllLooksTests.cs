@@ -237,4 +237,12 @@ public class AllLooksTests
 
     [Test]
     public void TheWeakerMachinesCloudsAreNoLook() => Assert.That(CloudsLight.Flag, Is.EqualTo("-clouds-light"));
+
+    [Test]
+    public void AResultSaysWhichGameItIsOf()
+    {
+        Assert.That(AllNew.GameOf(new[] { "boat", "-nothing-new" }), Is.EqualTo("the game of before"));
+        Assert.That(AllNew.GameOf(new[] { "boat", "-all-new" }), Is.EqualTo("the game as played"));
+        Assert.That(AllNew.GameOf(new[] { "boat", "-all-new", "-not", "people" }), Is.EqualTo("the game as played without -people"));
+    }
 }

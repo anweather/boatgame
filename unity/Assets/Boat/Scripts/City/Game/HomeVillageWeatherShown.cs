@@ -5,7 +5,7 @@ using UnityEngine;
 // The home village drawn as its weather leaves it (-village-weather): the parts that a shower or a storm changes (HomeVillageParts) each made again on a worker when its state has changed and swapped in when ready; the lid on the fire with its hiss, the lamps lit and the fire oily in fog; the six boats hauled and the great sail let down before a storm; the bell struck by hand in fog. It reads where the village's people are in their day (VillagePeople.Home) and changes nothing of it.
 public sealed class HomeVillageWeatherShown : MonoBehaviour
 {
-    public const float LooksEvery = 0.25f, MovesEvery = 0.5f, DripsLast = 150f, HissEvery = 2.6f, Near = 400f;
+    public const float LooksEvery = 0.25f, MovesEvery = 0.5f, HissEvery = 2.6f, Near = 400f;
 
     public HomeVillagePlan plan;
     public HomeVillageParts parts;

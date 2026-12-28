@@ -116,12 +116,12 @@ public sealed class CloudWilds
         float each = mapSize / n, square = mapSize / Cells;
         for (int c = 0; c < Cells; c++)
         {
-            var (first, last) = Span(c, n, square, each, least - wide, most + wide);
+            var (first, last) = Span(c, square, each, least - wide, most + wide);
             for (int j = 0; j < n; j++) across[j * Cells + c] = MostOf(from, j * n, 1, first, last, n, mean);
         }
         for (int c = 0; c < Cells; c++)
         {
-            var (first, last) = Span(c, n, square, each, least - wide, most + wide);
+            var (first, last) = Span(c, square, each, least - wide, most + wide);
             for (int i = 0; i < Cells; i++) into[c * Cells + i] = MostOf(across, i, Cells, first, last, n, mean);
         }
     }
@@ -134,7 +134,7 @@ public sealed class CloudWilds
         return s;
     }
 
-    static (int first, int last) Span(int square, int n, float wide, float each, float least, float most) =>
+    static (int first, int last) Span(int square, float wide, float each, float least, float most) =>
         (Mathf.CeilToInt((square * wide + least) / each - 0.5f - 0.001f), Mathf.FloorToInt(((square + 1) * wide + most) / each - 0.5f + 0.001f));
 
     static float Rise(float x)

@@ -23,7 +23,7 @@ public sealed class BenchRun
     readonly FrameTally tally;
     readonly System.Text.StringBuilder table = new();
     readonly string only = SwitchValue.After(ViewsFlag), shots = SwitchValue.After(ShotsFlag);
-    readonly float settle = SwitchValue.Number(SettleFlag, 6f), seconds = SwitchValue.Number(SecondsFlag, 10f);
+    readonly float settle = SwitchValue.Number(SettleFlag, 40f), seconds = SwitchValue.Number(SecondsFlag, 10f);
     readonly bool ownWeather = CommandLine.Has(OwnWeatherFlag), skylined = !CommandLine.Has(CitiesInWorld.SkylineOffFlag);
 
     public BenchRun(FrameMeter meter, string file)
@@ -47,7 +47,7 @@ public sealed class BenchRun
         Application.targetFrameRate = -1;
         var hud = Object.FindFirstObjectByType<HelmHud>();
         if (hud != null) hud.enabled = false;
-        table.AppendLine($"# {SystemInfo.graphicsDeviceName}, {SystemInfo.processorType}, {Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceType}, {Application.unityVersion}");
+        table.AppendLine($"# {SystemInfo.graphicsDeviceName}, {SystemInfo.processorType}, {Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceType}, {Application.unityVersion}, {AllNew.GameOf(CommandLine.Given)}");
         table.AppendLine("view,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,over_16.6_pct,hitches (when:ms over 16.6)");
         yield return GameClock.WaitReal(3f);
         if (shots != null) Directory.CreateDirectory(shots);
