@@ -1572,6 +1572,16 @@
     <GameModuleFile Include="$(Game)IslandMaker/KeptGraphReader.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/KeptGraphWriter.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/KeptLand.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandField.cs"                             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/BankAndDitch.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/ChoicesKept.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/FirstGround.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/FirstIslands.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/FittedOut.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/LandFirst.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/LevelledTiles.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/RoundTheCity.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/StreamCells.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandSigns.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LegendSwitch.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LevelPlaces.cs"                           Module="islandmaker" />
@@ -1742,7 +1752,7 @@
     <GameModuleFile Include="$(Game)FreshCity/FreshPlots.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshTerraces.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/HeldAttribute.cs"                           Module="freshcity" />
-    <GameModuleFile Include="$(Game)FreshCity/LandField.cs"                               Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LandFirstCities.cs"                         Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LandRead.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Levelled.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/MainWays.cs"                                Module="freshcity" />

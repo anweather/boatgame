@@ -175,3 +175,8 @@ FreshCity/FreshLife.cs asks a city's kit what it is made of, and the kits' stati
 FreshCity/HeldAttribute.cs is a mark on a recipe's values, read by their names (reflection) and only by RecipeRead
 FreshCity/RecipeRead.cs lays a file's values on a recipe by their names (reflection), which the turner has not got; a page is given the recipe already read
 FreshCity/RecipeText.cs throws what is wrong with a file as an exception with its line, which the turner does not keep; only RecipeRead asks it
+FreshCity/LandFirstCities.cs asks the island maker for an island that fits, whose check keeps what it knows in a WeakReference (IslandCheck), and tells its own code apart by its assembly's mark
+IslandMaker/LandFirst/ChoicesKept.cs keeps its choices in files beside the kept islands, by the mark of the code's assemblies (IslandsKept)
+IslandMaker/LandFirst/FirstIslands.cs plans several cities at once on every worker (LowWork), and a page has one thread
+IslandMaker/LandFirst/FittedOut.cs asks the city's theme for its yard and its open ground's uses, and the turner falls over the bone kit's statics, which wait for each other
+IslandMaker/LandFirst/RoundTheCity.cs goes through the island maker's own steps, which reach the bone kit's statics (as FittedOut)

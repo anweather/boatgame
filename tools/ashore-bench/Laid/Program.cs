@@ -18,6 +18,7 @@ public static class Program
         Scene.Shown = args.Contains("--shown");
         Scene.Whole = args.Contains("--whole");
         TreeLevels.Off = args.Contains("--was");
+        if (args.Contains(LandFirst.Flag)) LandFirst.By = CitiesFirst();
         if (args[0] == "find") return Find(args.Skip(1).Select(int.Parse));
         if (args[0] == "home")
         {
@@ -105,6 +106,11 @@ public static class Program
             FreshMeasured.Said(int.Parse(args[1]), args[2]);
             return 0;
         }
+        if (args[0] == "land-first")
+        {
+            LandFirstMeasured.Said(int.Parse(args[1]), args[2]);
+            return 0;
+        }
         if (args[0] == "square-pieces")
         {
             SquaresAsked.Pieces(args[1]);
@@ -174,6 +180,12 @@ public static class Program
         else if (args[3] is "home" or "forest") HomeScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
         else Scene.Write(folder, seed, IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])), asked, view, args.Contains("--plants"));
         return 0;
+    }
+
+    static LandFirstCities CitiesFirst()
+    {
+        string folder = Path.Combine("unity/Assets/Resources", CityRecipes.Folder), chosen = Path.Combine(folder, LandFirstCities.Chosen + ".txt");
+        return new LandFirstCities(Directory.GetFiles(folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))), File.ReadAllText(chosen));
     }
 
     static void SheetTo(string file, Color[][] mips)
