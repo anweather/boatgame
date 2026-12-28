@@ -1,0 +1,64 @@
+{
+  "kind": "salt",
+  "theme": "grid",
+  "name": "Niril",
+  "seed": 2,
+  "land": { "biome": "salt", "form": "shelf", "scale": "large", "leastPeak": 4, "mostPeak": 14, "leastRadius": 300, "years": 1000, "leastStream": 200000, "flats": 0.3, "flatsTo": 260 },
+  "read": { "shipDeep": 3.4, "longestDredge": 60, "seaFlood": 1.7 },
+  "landing": { "shape": "oblong", "length": 40, "wide": 15 },
+  "market": { "square": { "shape": "yard", "length": 36, "wide": 36 }, "least": 80, "most": 150, "level": 40, "dry": 60 },
+  "great": { "square": { "shape": "yard", "length": 22, "wide": 30 }, "type": "salt store", "court": "the store's yard", "alone": true, "wide": 30, "deeps": [30], "least": 90, "most": 230, "seen": 3, "ridge": 0, "height": 0.1, "level": 1, "near": 0.004, "faces": 9 },
+  "ground": { "by": "dikes", "rows": "both", "wallHigh": 1.8, "coreWallHigh": 1.8, "houseDeep": 13, "leastDeep": 7, "worth": 0.2, "cartGrade": 0.08, "sideGrade": 0.08 },
+  "terraces": { "twoRows": 56, "oneRow": 56, "coreRow": 56, "steepest": 0.3, "coreSteepest": 0.3, "word": "Dike", "why": "between two rows of pans, a house's back to its own brine and its door to the next one's" },
+  "streets": { "mainHalf": 3.2, "sideHalf": 2.4, "rowHalf": 2.2, "laneHalf": 1.4, "crossEvery": 200, "crossMost": 10, "waterWithin": 80 },
+  "districts": [
+    { "kind": "quay", "before": 0, "reach": 46, "wants": 3600, "paint": [0.45, 0.6, 0.75], "why": "where the flats end and ships' water begins, {deep} m off, {shut} in 100 of the open sea shut out" },
+    { "kind": "market", "before": 0, "reach": 46, "wants": 4600, "paint": [0.93, 0.72, 0.3], "why": "where the first dike from the ships and the first dike along the shore cross" },
+    { "kind": "old core", "homes": 62, "before": 4, "reach": 110, "wants": 24000, "paint": [0.86, 0.5, 0.55], "why": "the first pans dug, their dikes the widest, on both sides of the way from the ships to the market" },
+    { "kind": "great house", "before": 0, "reach": 40, "wants": 4200, "paint": [0.75, 0.75, 0.82], "why": "the store fills a pan of its own, dry on all sides, seen from {seen}" },
+    { "kind": "works", "homes": 6, "before": 0, "reach": 66, "apart": 1, "wants": 9000, "paint": [0.5, 0.42, 0.42], "why": "boilers and kilns where their smoke blows off the pans, {wind}" },
+    { "kind": "poor rows", "homes": 20, "before": 12, "reach": 80, "apart": 0.3, "wants": 9000, "paint": [0.62, 0.56, 0.5], "why": "the pan workers beside the boilers, at the pans' edge" },
+    { "kind": "upper town", "homes": 22, "before": 8, "reach": 90, "apart": 2, "wants": 16000, "paint": [0.72, 0.66, 0.86], "why": "wider pans and {lee}, for who owns the salt" },
+    { "kind": "new town", "homes": 14, "before": 18, "reach": 90, "apart": 2, "wants": 14000, "paint": [0.7, 0.7, 0.5], "why": "dikes raised later, on toward the dry land" }
+  ],
+  "ways": [
+    { "name": "The First Dike", "from": "quay", "to": "market", "main": true, "why": "straight in from the ships to the market" },
+    { "name": "Store Dike", "from": "market", "to": "great house", "main": true, "why": "from the market to the salt store" },
+    { "name": "Land Dike", "from": "market", "to": "fields", "main": true, "why": "from the market to dry land and sweet water" },
+    { "name": "Smoke Dike", "from": "works", "to": "market", "why": "from the boilers to the market" }
+  ],
+  "trades": [
+    { "type": "inn", "near": "market", "wide": 12, "deep": 12 },
+    { "type": "salter", "near": "market", "wide": 10, "deep": 10 },
+    { "type": "glassblower", "near": "market", "wide": 8, "deep": 8 },
+    { "type": "date seller", "near": "market", "wide": 8, "deep": 8 },
+    { "type": "dyer", "near": "old core", "wide": 10, "deep": 10 },
+    { "type": "salt barn", "near": "quay", "wide": 10, "deep": 12 },
+    { "type": "salt barn", "near": "quay", "wide": 10, "deep": 12 },
+    { "type": "brine boiler", "near": "works", "wide": 8, "deep": 10 },
+    { "type": "brine boiler", "near": "works", "wide": 8, "deep": 10 },
+    { "type": "glass kiln", "near": "works", "wide": 8, "deep": 8 },
+    { "type": "workshop", "near": "works", "wide": 12, "deep": 12 },
+    { "type": "workshop", "near": "new town", "wide": 12, "deep": 12 },
+    { "type": "burial ground", "near": "new town", "wide": 24, "deep": 24 }
+  ],
+  "houses": {
+    "kinds": [
+      { "type": "courtyard house", "wide": 12, "deep": 12 },
+      { "type": "pan-worker's row house", "wide": 6, "deep": 8, "poor": true }
+    ],
+    "poorIn": ["poor rows", "works"],
+    "greens": ["old core", "upper town"],
+    "gapEvery": 6
+  },
+  "things": {
+    "poor": ["salt crock", "barrel", "brine trough"],
+    "doors": ["salt crock", "bench", "barrel"],
+    "shore": ["bollard", "barrel", "bollard", "salt crock"],
+    "shrine": "brine clock",
+    "garden": 0,
+    "field": 40
+  },
+  "evening": { "lampMain": 11, "lampSide": 18, "hour": 18.2 },
+  "rowNames": ["Heron", "Crust", "Pink", "Lantern", "Rake", "Sweep", "Mullet", "Brine", "Cone", "Glass", "Date", "Well", "Stilt", "Flamingo", "Mirror", "Barrel", "Cotton", "Noon", "Lime", "Sieve", "Moon", "Slat", "Wind", "Tray"]
+}

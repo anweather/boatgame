@@ -92,4 +92,21 @@ public class CityKindsApartTests
         Assert.That(b.level.ground.v, Is.EqualTo(a.level.ground.v));
         Assert.That(b.plots.all.ConvertAll(p => (p.type, p.at, p.front, p.y)), Is.EqualTo(a.plots.all.ConvertAll(p => (p.type, p.at, p.front, p.y))));
     }
+
+    [Test]
+    public void TheSaltCitysDikesRunSquareAndShutInItsPans()
+    {
+        var city = Of("salt");
+        var along = city.districts.seaward;
+        foreach (var w in city.level.ways)
+            for (int k = 1; k < w.line.Count; k++)
+                Assert.That(Mathf.Abs(Vector2.Dot((w.Flat(k) - w.Flat(k - 1)).normalized, along)), Is.LessThan(0.02f).Or.GreaterThan(0.999f), w.name);
+        Assert.That(city.plots.pans.Count, Is.GreaterThan(8));
+        foreach (var pan in city.plots.pans)
+        {
+            Assert.That(city.level.ground[pan.mid], Is.EqualTo(DikesAndPans.Floor).Within(0.01f));
+            Assert.That(city.plots.all.Any(p => pan.Meets(new SquareOblong(p.at, p.front, p.wide, p.deep), 0f)), Is.False);
+        }
+        Assert.That(Of("chalk").plots.pans, Is.Empty);
+    }
 }

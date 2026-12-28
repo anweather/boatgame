@@ -49,6 +49,7 @@
     <Compile Include="$(Game)City/Look/StreetSides.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/StreetSteps.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/SquareEdges.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/BrinePans.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/SquareFlights.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/PavedStreetsPacked.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/PavedStreetsMesh.cs" Link="Game/City/Look/%(Filename)%(Extension)" />

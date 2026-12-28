@@ -3,6 +3,7 @@ import sys
 from PIL import Image,ImageDraw,ImageFont
 folder,out=sys.argv[1:3];W,H=800,450
 names=['from a boat 300 m out','on the landing','the market','the narrowest lane','where families live','first sight of the great house','out over it, from the highest street','a street along the slope']
+if __import__('json').load(open(f'{folder}/table.json')).get('pans'):names[7]='a pan between four dikes'
 try:f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',20)
 except OSError:f=ImageFont.load_default(20)
 im=Image.new('RGB',(W*2+8,(H+6)*8+34),'#fffbe8');d=ImageDraw.Draw(im);d.text((10,6),"Today's way",font=f,fill='#111');d.text((W+18,6),'Land first, from its recipe',font=f,fill='#111')

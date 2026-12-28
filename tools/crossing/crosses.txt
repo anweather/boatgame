@@ -263,6 +263,8 @@ FreshCity/BoardedGround.cs
 FreshCity/CityRecipe.cs
 FreshCity/CityWalked.cs
 FreshCity/CourtForms.cs
+FreshCity/DikeGrid.cs
+FreshCity/DikesAndPans.cs
 FreshCity/Districts.cs
 FreshCity/FreshBanks.cs
 FreshCity/FreshLand.cs

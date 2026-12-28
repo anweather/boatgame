@@ -134,6 +134,7 @@ public sealed class Levelled
             for (int k = 0; k < 48; k++)
             {
                 float a = k * Mathf.PI / 24f, low = c.y, high = c.y, wet = 0f;
+                if (DikeGrid.Of(Recipe) && !DikeGrid.Along(main.districts, new Vector2(Mathf.Cos(a), Mathf.Sin(a)))) continue;
                 Vector2 way = new(Mathf.Cos(a), Mathf.Sin(a)), side = new(way.y, -way.x), at = c.at + way * ((c.form != null ? c.form.Reach(way) : c.radius) + 1.5f + deep * 0.5f);
                 bool clear = true;
                 for (float y = -deep * 0.5f - 2f; y <= deep * 0.5f + 2f; y += 2f)
@@ -225,7 +226,7 @@ public sealed class Levelled
             {
                 var way = Side(w, k, side);
                 float y = w.line[k].y, t = Shoulder, high = HighestWall(w.Flat(k) + way * (w.half + LeastDeep * 0.5f));
-                if (Worth(w) && !Stairways.OnlyUphill(this, w, k, way))
+                if (Worth(w) && !Stairways.OnlyUphill(this, w, k, way) && !DikeGrid.HasAPan(this, w, k, way))
                     for (float r = 1f; r <= HouseDeep; r += 0.5f)
                     {
                         var p = w.Flat(k) + way * (w.half + r);

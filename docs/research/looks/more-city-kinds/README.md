@@ -26,3 +26,11 @@
 - **Landings** are long, along the shore, in all three.
 
 Laying them found a real fault: a cottage by a court could stand against a lane that runs 3 m higher. It keeps off now.
+
+## The salt city (round 3)
+
+[Its sheet](salt-sheet.jpg), [beside today's](salt-pairs.jpg).
+
+Its people make the ground: on flats the tide covers they raise dikes, straight in from the ships and square across, 56 m apart, and between every four lies a pan. That is why it is a grid. A house has its back to one pan and, across the street, the next one before it, for the two rows of a pan turn from each pan to the next. The store ends its own dike. Every line of its table says ok, on six islands of six.
+
+**The clock:** from the empty recipe to a sheet worth showing, 9 minutes, in them the two rules it needed: the grid of dikes, and the pans they shut in with their brine.

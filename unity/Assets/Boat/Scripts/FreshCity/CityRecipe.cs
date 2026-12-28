@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 // A city's recipe (#1794): all that makes one kind of city itself, as plain data the planner reads at every step. Each value has a default and says in plain words what it is and between what it may lie; a recipe's file (Resources/CityRecipes/<kind>.json) says only what differs. How a file is read and what is said of a mistake in it: RecipeRead.
-public enum LevelledBy { Earth, Boards }
+public enum LevelledBy { Earth, Boards, Dikes }
 
 public enum RowsOn { Both, Uphill }
 
@@ -108,7 +108,7 @@ public sealed class WayRecipe
 
 public sealed class GroundRecipe
 {
-    [Held("what people level with: earth and walls, or boards on posts")] public LevelledBy by = LevelledBy.Earth;
+    [Held("what people level with: earth and walls, boards on posts, or dikes raised on the flats")] public LevelledBy by = LevelledBy.Earth;
     [Held("on which side of a terrace's street its houses stand")] public RowsOn rows = RowsOn.Both;
     [Held("the highest wall or cut they build, m", 0.5f, 8f)] public float wallHigh = 2.6f;
     [Held("the highest in the old core, where ground is dear, m", 0.5f, 8f)] public float coreWallHigh = 4f;

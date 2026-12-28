@@ -17,7 +17,7 @@ public static class CourtForms
         for (int k = 0; k < Turns; k++)
         {
             float a = k * Mathf.PI * 2f / Turns;
-            var axis = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            var axis = DikeGrid.Of(l.Recipe) ? d.seaward : new Vector2(Mathf.Cos(a), Mathf.Sin(a));
             var one = Evened(l, asked.shape == SquareForm.WedgeShape ? SquareForm.Wedge(at, axis, 0f, asked.length, asked.wide, asked.narrow, Falls(l, at, axis, asked)) : SquareForm.Oblong(at, axis, 0f, asked.length, asked.wide, asked.shape));
             float cost = Earth(l, one) * EarthMinds;
             if (asked.shape == SquareForm.WedgeShape) cost -= Vector2.Dot(axis, (d.quay - at).normalized) * TowardTheShips;

@@ -28,6 +28,7 @@ public sealed class FreshLife
         plan.wornEdges = !Boarded;
         plan.boarded = Boarded;
         plan.hall = Recipe.market.hall;
+        plan.pans.AddRange(plots.pans);
         if (level.walls != null) plan.planted.AddRange(level.walls.planted);
         plan.anchorage = plan.quayEnd + harbour.seaward * 40f;
         plan.materials = theme.own;
@@ -43,7 +44,7 @@ public sealed class FreshLife
         WaterForAll();
         ByTheWater();
         ByTheHouses();
-        if (level.read.land.flats != null)
+        if (Boarded)
         {
             Moored();
             InTheChannels();
@@ -298,7 +299,7 @@ public sealed class FreshLife
     public float Ground(Vector2 p)
     {
         if (Boarded) return level.read.land.bed[p];
-        if (!level.ground.Holds(p)) return level.read.land.worn[p];
+        if (!level.ground.Holds(p)) return DikeGrid.Of(Recipe) ? level.read.land.bed[p] : level.read.land.worn[p];
         float h = level.ground[p];
         var off = p - plan.quay;
         float along = Vector2.Dot(off, plan.seaward);

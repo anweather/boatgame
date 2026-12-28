@@ -1747,6 +1747,8 @@
     <GameModuleFile Include="$(Game)FreshCity/CityRecipes.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/CityWalked.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/CourtForms.cs"                              Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/DikeGrid.cs"                                Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/DikesAndPans.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Districts.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshBanks.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshCity.cs"                               Module="freshcity" />
@@ -2617,6 +2619,7 @@
     <GameModuleFile Include="$(Game)City/Game/WordsLaid.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/WordsRoom.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/YardTold.cs"                                Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/BrinePans.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityAfloat.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityBlockSkin.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityBlocks.cs"                              Module="city" />

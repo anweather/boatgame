@@ -35,8 +35,8 @@ public sealed class LandRead
         overStream = h.Like();
         streamAt = new int[h.v.Length];
         Streams();
-        if (land.flats != null) Creeks();
-        if (land.flats != null) alongWater = toStream.Blurred(10f);
+        if (land.flats != null && Recipe.ground.by == LevelledBy.Boards) Creeks();
+        if (land.flats != null && Recipe.ground.by == LevelledBy.Boards) alongWater = toStream.Blurred(10f);
         flood = h.Like();
         for (int c = 0; c < h.v.Length; c++) flood.v[c] = h.v[c] > 0f && (h.v[c] < WavesReach || overStream.v[c] < FloodOver && toStream.v[c] < 40f) ? 1f : 0f;
         var broad = h.Blurred(60f);

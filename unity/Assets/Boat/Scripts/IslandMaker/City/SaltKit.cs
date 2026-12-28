@@ -57,6 +57,8 @@ public static class SaltKit
         dress = (r, street, house) => SevenCitiesDress.Salt.Of(r, street, house),
         streetWall = CityLooks.SaltCourse,
         underFloor = "salt.saltblock",
+        brine = SaltParts.Pans,
+        brineHeap = "salt.saltsand",
         waiting = new[] { "courtyard house", "pan-worker's row house", "salt store", "dike market", "salting house", "brine boiler", "glass kiln", "mending slip", "salter", "dyer", "glassblower", "date seller", "salt barn", "burial ground", "cistern tower" },
     });
 }

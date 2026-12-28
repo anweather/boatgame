@@ -22,7 +22,8 @@ public sealed class Districts
     public readonly LandRead read;
     public readonly List<District> all = new();
     public readonly int[] of;
-    public readonly LandField fromQuay, fromMarket;
+    public readonly LandField fromQuay;
+    public LandField fromMarket;
     public Vector2 quay, seaward, market, great, ford, inland, works, fields;
     public bool hasFord;
 
@@ -42,6 +43,11 @@ public sealed class Districts
         fromMarket = Walk(market);
         great = Best(p => InReach(fromMarket, market, p, g.least, g.most), p => -(Sees(p) * g.seen + Mathf.Clamp(read.ridge[p], -2f, 8f) * g.ridge + Mathf.Clamp(read.Height(p) - read.Height(market), 0f, g.heightMost) * g.height - Level(p, 24f) * g.level - fromMarket[p] * g.near - Flooded(p, 24f) * 5f));
         works = Best(p => InReach(fromMarket, market, p, 70f, 250f) && (p - great).magnitude > 110f, p => Downwind(p) * -1.3f + Mathf.Abs(read.toStream[p] - 14f) * 0.03f + (Downstream(p) ? 0f : 1.6f) + Level(p, 22f) * 1.2f + Flooded(p, 14f) * 2f + fromQuay[p] * 0.003f + Mathf.Max(0f, 55f - FreshLines.Off(p, quay, market)) * 0.06f);
+        if (DikeGrid.Of(Recipe))
+        {
+            DikeGrid.Moved(this);
+            fromMarket = Walk(market);
+        }
         inland = Along(fields);
         Named();
         of = Grown();

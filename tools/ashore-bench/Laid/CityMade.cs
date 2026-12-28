@@ -47,7 +47,7 @@ public static class CityMade
         Maps.Write(folder, best.seed, city.ways);
         Maps.Level(folder, "7", city.level, city.streets, city.plots);
         string S(string s) => "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
-        var o = new StringBuilder($"{{\"seed\":{best.seed},\"kind\":{S(recipe.kind)},\"name\":{S(recipe.name)},\"theme\":{S(recipe.theme)},\"hour\":{recipe.evening.hour.ToString(Inv)},\"wrong\":{best.said.Wrong},\"full\":{best.said.full.ToString("0.000", Inv)},\"promises\":[");
+        var o = new StringBuilder($"{{\"seed\":{best.seed},\"kind\":{S(recipe.kind)},\"name\":{S(recipe.name)},\"theme\":{S(recipe.theme)},\"hour\":{recipe.evening.hour.ToString(Inv)},\"pans\":{city.plots.pans.Count},\"wrong\":{best.said.Wrong},\"full\":{best.said.full.ToString("0.000", Inv)},\"promises\":[");
         o.Append(string.Join(",", best.said.all.Select(p => $"{{\"name\":{S(p.name)},\"found\":{S(p.found ?? "")},\"wrong\":[{string.Join(",", p.wrong.Select(S))}]}}")));
         File.WriteAllText(Path.Combine(folder, "table.json"), o.Append("]}").ToString());
         return 0;

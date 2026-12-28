@@ -37,7 +37,7 @@ public sealed class FreshLand
         var laid = streams.Whole();
         for (int c = 0; c < laid.Length; c++) worn.v[c] = hills.v[c] < -SeaBed ? hills.v[c] : laid[c] / (float)WaterCuts.One;
         bed = worn;
-        if (recipe.ground.by == LevelledBy.Boards) worn = BoardedGround.Over(bed, recipe.land);
+        if (recipe.ground.by != LevelledBy.Earth) worn = BoardedGround.Over(bed, recipe.land);
     }
 
     public Vector2 Station(StreamBed s, int k) => hills.from + new Vector2(s.x[k], s.y[k]) / 256f;

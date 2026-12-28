@@ -36,10 +36,11 @@ public sealed class SideStreets
     public SideStreets(Levelled level)
     {
         this.level = level;
-        LooseEnds();
-        Crossed();
+        bool grid = DikeGrid.Of(level.Recipe);
+        if (!grid) LooseEnds();
+        if (!grid) Crossed();
         JoinedUp();
-        LooseEnds();
+        if (!grid) LooseEnds();
         EndsHeld();
         Corners();
         Reasons();
