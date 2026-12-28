@@ -38,4 +38,16 @@ public class PaintingPackedTests
         CollectionAssert.AreEqual(new[] { 128, 32, 8, 2, 1 }, levels.Select(l => l.Length));
         Assert.AreEqual(PaintingPacked.Held, levels[^1][0].g, 0.001f);
     }
+
+    [TestCase(1024, 768), TestCase(512, 1536), TestCase(1024, 512)]
+    public void ThePictureHasEveryBlockTheCardAsksFor(int wide, int high)
+    {
+        int asked = 0;
+        for (int w = wide, h = high; ; w = System.Math.Max(1, w / 2), h = System.Math.Max(1, h / 2))
+        {
+            asked += (w + 3) / 4 * ((h + 3) / 4) * 8;
+            if (w == 1 && h == 1) break;
+        }
+        Assert.AreEqual(asked, BlockPacked.Bytes(wide, high, PaintingPacked.Levels(wide, high), true));
+    }
 }

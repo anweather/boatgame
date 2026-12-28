@@ -293,6 +293,13 @@ public sealed class CapTownLaid : MonoBehaviour
 
     void OnDestroy()
     {
+        foreach (var (_, _, cooked) in cooking) cooked.Wait();
+        foreach (var (mesh, cooked) in ahead.Values)
+        {
+            cooked.Wait();
+            Destroy(mesh);
+        }
+        ahead.Clear();
         CapTownShown.Hide();
         Shader.SetGlobalVector(PlaceId, Vector4.zero);
         Shader.SetGlobalFloat(TroddenId, 0f);

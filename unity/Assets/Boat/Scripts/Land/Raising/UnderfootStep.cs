@@ -55,6 +55,7 @@ public sealed partial class UnderfootStep : RaisingStep
         if (!UnderfootLook.On || drawn == null) return;
         var g = island.Of<Made>();
         if (!g.known.Add(drawn)) return;
+        if (cells != null) MeshCopies.Rewritten(mesh);
         g.pieces.Add(new Piece { drawn = drawn, mesh = mesh, cells = cells });
         g.looked = Vector3.one * float.MaxValue;
     }

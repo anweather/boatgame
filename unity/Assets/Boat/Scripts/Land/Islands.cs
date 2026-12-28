@@ -496,7 +496,11 @@ public partial class Islands : MonoBehaviour
                     if (mesh != null) ids.Add(mesh.GetEntityId());
             b.baking = LowWork.First(() =>
             {
-                foreach (var id in ids) Physics.BakeMesh(id, false);
+                foreach (var id in ids)
+                {
+                    if (b.letGo) return;
+                    Physics.BakeMesh(id, false);
+                }
             });
         }
     }
@@ -587,6 +591,8 @@ public partial class Islands : MonoBehaviour
 
     static void Drop(RaisedIsland b)
     {
+        b.letGo = true;
+        b.baking?.Wait();
         RaisedIsland.Destroy(b.root);
         b.raising = b.colliding = null;
         if (b.owner != null)

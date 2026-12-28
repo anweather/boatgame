@@ -243,6 +243,7 @@ public sealed partial class CliffRockStep : RaisingStep
 
     static void Forget(RaisedIsland island, Chunk c)
     {
+        c.baking?.Wait();
         if (c.solid != null) island.colliders.Remove(c.solid);
         if (c.part != null) RaisedIsland.Destroy(c.part.gameObject);
         RaisedIsland.Destroy(c.mesh);
