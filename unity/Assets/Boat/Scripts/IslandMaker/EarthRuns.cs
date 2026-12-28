@@ -27,7 +27,7 @@ public sealed class EarthRun
 
 public static class EarthRuns
 {
-    public const float Every = 1f, Drop = 1.2f, Shortest = 6f, Bridges = 8f, Eases = 2.5f, Apart = 4f, Sheer = 1.05f, LooksTo = 5f, StreetClear = 0.6f, FromTheEdge = 0.6f, Dry = 0.4f, QuayHalf = 4.6f, QuayBehind = 5f;
+    public const float Every = 1f, Drop = 1.2f, Shortest = 6f, ShortestCut = 14f, Bridges = 8f, Eases = 2.5f, Apart = 4f, Sheer = 1.05f, LooksTo = 5f, StreetClear = 0.6f, FromTheEdge = 0.6f, Dry = 0.4f, QuayHalf = 4.6f, QuayBehind = 5f;
 
     public static void Round(IslandShape shape, CityPlan plan)
     {
@@ -50,7 +50,7 @@ public static class EarthRuns
                 stands[b] &= s.shaved[b] == 0f;
             }
             Ring(shape, plan, a, stands, s.cut[0], 0, true);
-            if (s.behind > 0f) Eased(s.cut[0]);
+            if (s.behind > 0f || shape.beds.byTheMetre) Eased(s.cut[0]);
         }
     }
 
@@ -179,7 +179,7 @@ public static class EarthRuns
         return true;
     }
 
-    public static void Whole(bool[] stands, float[] gaps, bool round, System.Func<int, bool> may = null)
+    public static void Whole(bool[] stands, float[] gaps, bool round, System.Func<int, bool> may = null, float least = Shortest)
     {
         Runs(stands, gaps, round, false, (from, count, length) =>
         {
@@ -190,7 +190,7 @@ public static class EarthRuns
         });
         Runs(stands, gaps, round, true, (from, count, length) =>
         {
-            if (length >= Shortest) return;
+            if (length >= least) return;
             for (int i = 0; i < count; i++) stands[(from + i) % stands.Length] = false;
         });
     }
@@ -274,7 +274,7 @@ public static class EarthRuns
         for (int i = 0; i < n; i++) gaps[i] = i + 1 < n ? new Vector2(at[i + 1].x - at[i].x, at[i + 1].z - at[i].z).magnitude : 0f;
         bool May(int i) => Clear(shape.beds.runs, new Vector2(at[i].x, at[i].z), null) && !OnAnother(plan, d.bed.street, new Vector2(at[i].x, at[i].z) + outward[i] * 0.4f);
         for (int i = 0; i < n; i++) d.stands[i] &= May(i);
-        Whole(d.stands, gaps, false, May);
+        Whole(d.stands, gaps, false, May, d.face && shape.beds.byTheMetre ? ShortestCut : Shortest);
         var on = d.bed.walls[d.side] ??= new float[n];
         EarthRun run = null;
         for (int i = 0; i <= n; i++)

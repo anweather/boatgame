@@ -78,7 +78,10 @@ public sealed class CityLaid
         if (Environment.GetEnvironmentVariable("BENCH_CITY_FAULTS") != null)
         {
             steps.Ramps(plan, ground);
-            Console.WriteLine(CityFaults.Of(plan, of, blocks, today, !pave || CityFloors.Earthen(plan), pave ? paved : null, true, works, steps, underfoot.OnBoards, underfoot.At));
+            var found = CityFaults.Of(plan, of.island, blocks, today, !pave || CityFloors.Earthen(plan), pave ? paved : null, true, works, steps, underfoot.OnBoards, underfoot.At);
+            Console.WriteLine(found.Said);
+            foreach (var step in found.tooHigh) Console.WriteLine("first step " + step);
+            foreach (var house in found.low) Console.WriteLine("first step, no: low house " + house);
             Environment.Exit(0);
         }
         if (view.city == "map" || Environment.GetEnvironmentVariable("BENCH_CITY_MAP") != null) Map(Path.Combine(folder, "city.txt"));
