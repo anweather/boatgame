@@ -28,7 +28,7 @@ Opened in headless Chromium. "Windows": drawn once by Direct3D 11 and Microsoft'
 | the sea chart, the field guide, chart and purse, the city's paper map, the storm sea bench | open | open |
 | the two paper tables, the two prints, the two experiments' pages, the three to listen to, the book of words | open | open |
 
-[The other pages](other-pages.jpg). **Not looked at:** the sea's page of `walk-code/sea.mjs` (it wants a kept run of the sea bench). A rule's page has no rule on develop to show. `tools/sky-page/`, the
+[The other pages](other-pages.jpg). **Not looked at:** the sea's page of `walk-code/sea.mjs` (it wants a kept run of the sea bench). A rule's page has no rule on develop to show. The sky's page, the
 picture page and the story's play are not on develop. The kit, sea, sky and ashore benches make pictures, not pages.
 
 ## The test
@@ -59,7 +59,7 @@ fails by a hair at its 700 tries (2 of 653 step in water, 3 in 1,000 allowed) an
 `tools/walk-sail/out/` on the cloud machine that made them; it is not kept, and they are too big for git. About ten minutes with .NET 8, from this branch:
 
 ```sh
-B=tools/walk-page/build; T=$(mktemp -d); git fetch origin pages/walk:refs/remotes/origin/pages/walk
+B="tools/walk-page"/build; T=$(mktemp -d); git fetch origin pages/walk:refs/remotes/origin/pages/walk
 for t in Isle Hill; do dotnet build tools/walk-page/$t -c Release -p:Isles=$PWD -o $T/$t; done
 dotnet build tools/walk-page/Cay -c Release -p:Cay=$PWD -o $T/Cay; dotnet build tools/walk-page/Door -c Release -p:Door=$PWD -o $T/Door
 node tools/walk-page/isle.mjs $T/Isle/isletold.dll the-gorge,whale-bones,ash-garden,cap-wood
