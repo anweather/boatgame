@@ -38,6 +38,7 @@ public static class KitOnGround
 
     public const float CarriedUnder = 0.3f, CarriedFrom = 0.004f;
     public const int CarriedCourses = 4;
+    const float CarriedLeast = 0.5f;
     public const string Threshold = "kit.opening";
 
     public static int CarryDown(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground, bool pilesOnly = false, string footing = null)
@@ -67,13 +68,13 @@ public static class KitOnGround
             }
             if (bone != KitMesh.Bone.None)
             {
-                int n = Mathf.Clamp(Mathf.CeilToInt((to - from) / Mathf.Max(0.2f, Mathf.Min(size.x, size.z))), 1, CarriedCourses);
+                int n = Mathf.Clamp(Mathf.CeilToInt((to - from) / Mathf.Max(CarriedLeast, Mathf.Min(size.x, size.z))), 1, CarriedCourses);
                 float each = (to - from) / n;
                 for (int k = 0; k < n; k++)
                     under.Add(new KitSolid(SolidShape.Box, CityBlocks.CarriedLook, s.part, new Vector3(mid.x, to - each * (k + 0.5f), mid.z), new Vector3(size.x, each, size.z), Quaternion.identity, 0, 0f, BoneForm.AlongY));
                 continue;
             }
-            under.Add(new KitSolid(round ? SolidShape.Round : SolidShape.Box, footing != null && !round && IsFloor(lo, hi) ? footing : s.look, s.part, new Vector3(mid.x, (from + to) * 0.5f, mid.z), new Vector3(size.x, to - from, size.z), Quaternion.identity, 0, 0f, BoneForm.Plain));
+            under.Add(new KitSolid(round ? SolidShape.Round : SolidShape.Box, footing != null && !round && IsFloor(lo, hi) ? footing : s.look, s.part, new Vector3(mid.x, (from + to) * 0.5f, mid.z), new Vector3(size.x, to - from, size.z), Quaternion.identity, 0, 0f, round ? BoneForm.Plain : BoneForm.InTheGround));
         }
         r.near.AddRange(under);
         return under.Count;

@@ -96,7 +96,8 @@ public sealed class CityLaid
             Console.WriteLine(string.Format(Inv, "eye {0}: {1:0.0}:{2:0.0}:{3:0.0} to {4:0.0}:{5:0.0}:{6:0.0}", e, from.x, from.z, from.y, to.x, to.z, to.y));
             return (from, to);
         };
-        var eyes = asked.Select(a => of.eyes(a).eye).ToList();
+        var looks = asked.Select(of.eyes).ToList();
+        var eyes = looks.Select(l => l.eye).ToList();
         if (pave) paved.Replaces(today);
         foreach (var skin in today.skins.Values)
         {
@@ -121,14 +122,18 @@ public sealed class CityLaid
                 if (away < SquaresLaid.ThingsTo) Water(of, q.water);
             }
         var carried = new List<Vector3>();
+        var standing = new List<Vector3>();
         if (squares != null)
         {
             var crowd = CityFolkStood.Crowd(view.seed, view.key, plan, shape, squares, blocks);
+            standing.AddRange(crowd.Everyone(3, view.hour).Where(f => f.Shown).Select(f => new Vector3(f.at.x, underfoot.At(f.at), f.at.y)));
             Console.WriteLine(CityFolkStood.Counted(crowd, squares, 3, view.hour));
             Console.WriteLine(CityFolkFree.Said(crowd, plan, shape.beds.runs, 3, view.hour));
             var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, p => CityFolkStood.Feet(plan, p, underfoot.At(p)), KitBuildings.People(plan.theme.kit), carried);
             if (people != null) of.stands.Add(people);
         }
+        if (view.recipe != null) Console.WriteLine(new CityWeighed(blocks, furniture, squares, standing, view.sunWay).Said(asked.Zip(looks, (name, e) => (name, e.eye, e.at)), plan, underfoot.At) + "\n" + CityWeighed.Kinds(blocks));
+        foreach (var type in (Environment.GetEnvironmentVariable("BENCH_MADE_OF") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)) Console.WriteLine(CityWeighed.Made(blocks, type));
         Stuffs = stuffs.Write(folder, "tools/ashore-bench/build/stuffs");
         if (lived) Lamps = CityLampsLaid.Write(folder, plan, blocks, squares, furniture, carried, ground, view.hour);
         for (int k = of.stands.Count - 1; k >= 0; k--)

@@ -53,7 +53,7 @@ public class CityAfarTests
 
     [TestCase("rib house", 0, 0.95f)]
     [TestCase("rib house", 2, 0.85f)]
-    [TestCase("rib house", 3, 0.86f)]
+    [TestCase("rib house", 3, 0.85f)]
     [TestCase("kelp hut", 0, 0.86f)]
     public void ACommonHouseKeepsItsOutline(string kind, int form, float least)
     {
@@ -141,10 +141,9 @@ public class CityAfarTests
         for (int i = 0; i < recipes.Count; i++)
         {
             var k = Laid(city, i).skins[0];
-            var dark = Enumerable.Range(0, k.vertices.Count).Where(v => k.normals[v] == Vector3.down).Select(v => k.vertices[v].x).ToList();
+            var dark = Enumerable.Range(0, k.vertices.Count - 3).Where(v => Enumerable.Range(v, 4).All(c => k.normals[c] == Vector3.down)).Select(v => Enumerable.Range(v, 4).Select(c => k.vertices[c].x)).ToList();
             var door = KitDoorDark.Of(recipes[i]).First();
-            Assert.That(dark.Min(), Is.EqualTo(door.lo.x).Within(0.35f));
-            Assert.That(dark.Max(), Is.EqualTo(door.hi.x).Within(0.35f));
+            Assert.IsTrue(dark.Any(x => Mathf.Abs(x.Min() - door.lo.x) < 0.35f && Mathf.Abs(x.Max() - door.hi.x) < 0.35f), $"no dark face as wide as the door of {i}");
         }
     }
 

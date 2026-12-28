@@ -40,7 +40,19 @@ export function peopleOf(said, when) {
   return { name: `people ${when} stand free`, found, wrong };
 }
 
+const CityParts = /^(City|Walls|Plain|Block|People|Furniture \d+|Houses of .*|Things of .*)$/;
+
+function asTheGameDraws(said) {
+  const each = [...said.matchAll(/^weighed as the game draws it, (.+?): ([\d.]+) thousand: (.*)$/gm)].map((m) => ({ eye: m[1], thousand: Number(m[2]), by: m[3] }));
+  if (!each.length) return null;
+  const rest = Math.max(0, ...said.split('\n').filter((l) => /dots at \d+ lines: /.test(l)).map((l) => l.match(/dots at \d+ lines: (.*)$/)[1].split(', ').map((p) => p.match(/^(.*) ([\d.]+)\/([\d.]+)\/([\d.]+)$/)).filter((m) => m && !CityParts.test(m[1])).reduce((n, m) => n + Number(m[2]) + Number(m[3]) + Number(m[4]), 0)));
+  const most = each.reduce((a, b) => (b.thousand > a.thousand ? b : a)), all = most.thousand + rest;
+  return { name: 'thousand triangles the game draws in a view', found: `${all.toFixed(0)} the most (${most.eye}), ${rest.toFixed(0)} of them plants and ground things`, wrong: all > MostTriangles ? [`${all.toFixed(0)} thousand, more than ${MostTriangles}: ${most.by}`] : [] };
+}
+
 export function weightOf(said) {
+  const drawn = asTheGameDraws(said);
+  if (drawn) return drawn;
   const each = said.split('\n').filter((l) => /; triangles near \d/.test(l)).map((l) => {
     const by = l.match(/dots at \d+ lines: (.*)$/)?.[1] ?? '';
     const plants = [...l.matchAll(/(?:near|middle|far) (\d+)/g)].reduce((n, m) => n + Number(m[1]), 0) / 1000;

@@ -96,6 +96,7 @@ public static class Program
             CityPrint.Said(args.Skip(1).Select(int.Parse));
             return 0;
         }
+        if (args[0] == "kinds-weighed") return KindsWeighed.Said(args[1], args.Length > 2 && !args[2].StartsWith("-") ? args[2] : null);
         if (args[0] == "city-new") return CityStarted.Said(args[1], args[2], args[3], args[4]);
         if (args[0] == "city-stone") return CityStone.Said(args[1], (int)Number(args, "seed", 1f), (int)Number(args, "seeds", 10f));
         if (args[0] == "city-made")

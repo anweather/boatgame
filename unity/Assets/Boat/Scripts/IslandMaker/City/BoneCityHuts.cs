@@ -120,6 +120,8 @@ public static class BoneCityHuts
     static void HeapRing(KitRecipe r, float cx, float cz, float reach, float apex, float from, float to, float out_, int bands)
     {
         r.Begin(KitPart.Panel, Kelp);
+        var bones = r.Bones;
+        var laid = out_ > 0f ? BoneForm.OverARow : BoneForm.InARow;
         for (int b = 0; b < bands; b++)
         {
             float y0 = from + (to - from) * b / bands, y1 = from + (to - from) * (b + 1) / bands;
@@ -133,9 +135,12 @@ public static class BoneCityHuts
                 float a = -Mathf.PI * 0.5f + Mathf.PI * 2f * (i + 0.5f) / HutSectors;
                 var at = new Vector3(cx + Mathf.Cos(a) * rm, (y0 + y1) * 0.5f, cz + Mathf.Sin(a) * rm);
                 var turn = Quaternion.Euler(0f, 90f - a * Mathf.Rad2Deg, 0f) * Quaternion.Euler(-slope, 0f, 0f);
+                bool atTheDoor = y0 < HutDoorHigh + Lintel + HeapThick && fromDoor - arc < HutGapHalf;
+                r.Bones = atTheDoor ? BoneForm.Fitted : laid;
                 r.Add(SolidShape.Box, Kelp, at, new Vector3(arc * HeapOverlap, len, HeapThick * 2f), turn);
             }
         }
+        r.Bones = bones;
     }
 
     const int HutSectors = 12, HutBands = 2, HutStones = 9;
