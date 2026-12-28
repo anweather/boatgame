@@ -51,6 +51,7 @@ public sealed partial class PavedStreets
         public float[] kerbAlong;
         public List<int> rows;
         public float scale = 1f;
+        public bool inlaid;
         public Set[,] sets;
     }
 
@@ -62,7 +63,7 @@ public sealed partial class PavedStreets
     public readonly PavingLaid laid;
     public readonly List<Cut> cuts = new();
     public int pieces, kerbs;
-    public float kerbMetres;
+    public float kerbMetres, patternMetres;
 
     readonly PavingLaying how;
     readonly bool partly;

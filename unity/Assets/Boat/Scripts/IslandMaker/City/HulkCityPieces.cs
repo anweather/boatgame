@@ -14,16 +14,17 @@ public static class HulkCityPieces
 
     public static KitRecipe Span(float frontage, float depth, float high)
     {
-        const float thick = 0.08f, plank = 0.32f, float_ = 0.55f;
+        const float thick = 0.08f, float_ = 0.55f;
+        float plank = CityFloors.On ? 0.32f : 1.5f;
         var r = KitRecipe.Made(HulkKit.Id, "boardwalk", frontage, depth);
         int planks = Mathf.Max(1, Mathf.RoundToInt(frontage / plank));
         float each = frontage / planks;
         r.Begin(KitPart.Decking, Worn);
-        int seed = Mathf.RoundToInt(frontage * 37f + high * 113f);
+        int seed = CityFloors.On ? Mathf.RoundToInt(frontage * 37f + high * 113f) : 0;
         for (int k = 0; k < planks; k++)
         {
-            float before = 0.09f * Seeded.Unit(seed, k, 1), past = 0.09f * Seeded.Unit(seed, k, 2);
-            r.Box(HulkDecks.Toned(Seeded.Unit(seed, k, 3)), new Vector3(k * each + 0.012f, high - thick, -before), new Vector3((k + 1) * each - 0.012f, high - 0.012f * Seeded.Unit(seed, k, 4), depth + past));
+            float U(int j) => seed == 0 ? 0f : Seeded.Unit(seed, k, j);
+            r.Box(seed == 0 ? Worn : HulkDecks.Toned(U(3)), new Vector3(k * each + 0.02f, high - thick, -0.09f * U(1)), new Vector3((k + 1) * each - 0.02f, high - 0.012f * U(4), depth + 0.09f * U(2)));
         }
         r.Begin(KitPart.Beam, Worn);
         foreach (float z in new[] { depth * 0.18f, depth * 0.82f }) r.Box(Worn, new Vector3(0f, high - thick - 0.18f, z - 0.08f), new Vector3(frontage, high - thick, z + 0.08f));

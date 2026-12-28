@@ -20,7 +20,8 @@ public static class CityBeside
     internal static void Lay(CityWork w)
     {
         var plan = w.plan;
-        bool steps = KitBuildings.City(CityThemes.KitOf(plan.theme)?.id)?.dress != null;
+        var kit = KitBuildings.City(CityThemes.KitOf(plan.theme)?.id);
+        bool steps = kit is { Stepped: true };
         var sunk = new List<(CityPlot plot, float by)>();
         foreach (var p in plan.plots)
         {
@@ -34,7 +35,7 @@ public static class CityBeside
         {
             float before = w.shape.Height(p.Building + p.front.normalized * (p.BuildingDepth * 0.5f));
             bool deep = steps && p.beside - before > UpLifted + Over + Buried && plan.Houses > plan.housesWanted && !plan.theme.Needed(p.type);
-            if (!deep && !Spared(plan, p))
+            if (kit.dress == null || !deep && !Spared(plan, p))
             {
                 p.lifted = true;
                 continue;
@@ -43,7 +44,7 @@ public static class CityBeside
             w.Unplace(p);
             plan.gave.Add($"a {p.type.name} taken off from under a street");
         }
-        if (KitBuildings.City(CityThemes.KitOf(plan.theme)?.id)?.sides != null) Seen(plan);
+        if (kit?.sides != null) Seen(plan);
     }
 
     static bool Spared(CityPlan plan, CityPlot p)
