@@ -39,10 +39,10 @@ export function firstSaid(one, other) {
   return `the first number that differs is ${row[1]}, ${(at - row[0]) / 4} on: ${said(one)} and ${said(other)}`;
 }
 
-async function printsOf(build, folder, name, seeds, which, trace) {
+async function printsOf(build, folder, name, seeds, asPlayed, trace) {
   if (trace) mkdirSync(path.join(folder, name), { recursive: true });
   const log = path.join(folder, `${name}.log`), from = Date.now();
-  const game = startGame(playing(which, ['-world-prints', seeds, '-no-island-cache', ...(trace ? ['-world-prints-trace', path.join(folder, name)] : []), '-logFile', log, '-screen-width', '640', '-screen-height', '360', '-screen-fullscreen', '0']), { game: path.join(build, path.relative(here.folder, here.game)) });
+  const game = startGame(playing(oldGame, [...(asPlayed ? [normalGame] : []), '-world-prints', seeds, '-no-island-cache', ...(trace ? ['-world-prints-trace', path.join(folder, name)] : []), '-logFile', log, '-screen-width', '640', '-screen-height', '360', '-screen-fullscreen', '0']), { game: path.join(build, path.relative(here.folder, here.game)) });
   const text = () => (existsSync(log) ? readFileSync(log, 'utf8') : '');
   while (!/^WORLD PRINTS said/m.test(text()) && game.exitCode === null && game.signalCode === null && Date.now() - from < 1200000) await new Promise((r) => setTimeout(r, 500));
   stopGames([game]);
@@ -54,12 +54,12 @@ async function printsOf(build, folder, name, seeds, which, trace) {
 async function main(args) {
   const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   if (!args[0] || args[0].startsWith('-')) { console.log(usage); process.exit(args.length ? 0 : 1); }
-  const folder = path.resolve(args[0]), seeds = flag('--seeds') ?? '1,2,3,13', which = args.includes('--as-played') ? normalGame : oldGame, trace = args.includes('--trace');
+  const folder = path.resolve(args[0]), seeds = flag('--seeds') ?? '1,2,3,13', asPlayed = args.includes('--as-played'), trace = args.includes('--trace');
   mkdirSync(folder, { recursive: true });
-  const one = await printsOf(path.resolve(flag('--build') ?? here.folder), folder, 'one', seeds, which, trace);
+  const one = await printsOf(path.resolve(flag('--build') ?? here.folder), folder, 'one', seeds, asPlayed, trace);
   const all = [];
-  if (which === oldGame) all.push(['the build and the kept prints', differing(one, keptPrints(readFileSync(path.join(root, 'core', 'Tests.Integration.Islands', 'RaisedTheSameTests.cs'), 'utf8')))]);
-  if (flag('--beside')) all.push(['the two builds', differing(one, await printsOf(path.resolve(flag('--beside')), folder, 'other', seeds, which, trace))]);
+  if (!asPlayed) all.push(['the build and the kept prints', differing(one, keptPrints(readFileSync(path.join(root, 'core', 'Tests.Integration.Islands', 'RaisedTheSameTests.cs'), 'utf8')))]);
+  if (flag('--beside')) all.push(['the two builds', differing(one, await printsOf(path.resolve(flag('--beside')), folder, 'other', seeds, asPlayed, trace))]);
   for (const [names, d] of all) console.log(said(names, d));
   if (trace && flag('--beside')) for (const f of readdirSync(path.join(folder, 'one')).filter((f) => f.endsWith('.names'))) console.log(`  ${f.slice(0, -6)}: ${firstSaid(...['one', 'other'].map((n) => tracedIn(path.join(folder, n, f.slice(0, -6)))))}`);
   process.exit(all.every(([, d]) => d.compared > 0 && d.off.length === 0) ? 0 : 1);
