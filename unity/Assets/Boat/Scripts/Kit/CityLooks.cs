@@ -332,7 +332,7 @@ public static class CityLooks
         { Flagstones, (KitLook.Stone, T(0.899, 0.871, 0.835)) },
         { BirdRock, (KitLook.Stone, T(1.3, 1.24, 1.14)) },
         { CliffRock, (KitLook.Stone, T(1.325, 1.323, 1.326)) },
-        { WetRock, (KitLook.Stone, T(0.78, 0.8, 0.8)) },
+        { WetRock, (KitLook.Stone, T(0.778, 0.752, 0.724)) },
         { HomeStrands, (KitLook.Stone, T(1.782, 1.503, 0.86)) },
         { HomeBands, (KitLook.Stone, T(1.432, 1.216, 0.81)) },
         { DriftBoards, (KitLook.Stone, T(1.561, 1.449, 1.299)) },
