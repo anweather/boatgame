@@ -9,7 +9,7 @@ public sealed class FreshWay
     public RoadRank rank;
     public CityStreetKind kind = CityStreetKind.Street;
     public float half;
-    public bool main, bridge, terrace, outward, stair;
+    public bool main, bridge, terrace, outward, stair, ring;
     public readonly List<Vector3> line = new();
 
     public float Length
@@ -80,6 +80,7 @@ public sealed class MainWays
         if (own == float.MaxValue) return own;
         foreach (var w in read.land.whales)
             if (w.OnAFoot(read.land.worn.At(b), 3f)) own += step * StreamDear;
+        if (read.caps.Count > 0 && GreatCap.Off(read.caps, read.land.worn.At(b)) < GreatCap.KeepsWays) own += step * StreamDear;
         if (read.toStream.v[b] < 2f) own += step * StreamDear / 4f;
         return trodden.v[b] > 0.5f && trodden.v[a] > 0.5f ? own * Trodden : own;
     }

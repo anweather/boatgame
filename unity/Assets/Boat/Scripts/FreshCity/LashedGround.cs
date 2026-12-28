@@ -1,14 +1,18 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How a city stands where nothing may be cut and nothing raised (#1794): the planner measures its rows on the ground as it would level it, and when every house has its place the ground is given back as it lies, with no wall, no bank and no bed: a way follows it, a house stands on its posts over the highest of it under its floor.
+// How a city stands where nothing may be cut and nothing raised (#1794): the planner measures its rows on the ground as it would level it, and when every house has its place the ground is given back as it lies, with no wall, no bank and no bed: a way follows it, a house stands on its posts, or on stone footings of its own with steps to its door, over the highest of it under its floor.
 public static class LashedGround
 {
-    public const float Off = 0.12f, Round = 0.7f, Ladder = 2.1f, ToSpare = 0.1f, SetBack = 1.15f, SeatWithin = 1.1f;
+    public const float Off = 0.12f, Round = 0.7f, Ladder = 2.1f, Doorsteps = 1.3f, ToSpare = 0.1f, SetBack = 1.15f, SeatWithin = 1.1f;
 
-    public static bool Of(CityRecipe r) => r.ground.by == LevelledBy.Ropes;
+    public static bool Of(CityRecipe r) => r.ground.by is LevelledBy.Ropes or LevelledBy.Footings;
 
-    public static float StepOf(CityRecipe r, float step) => Of(r) ? Ladder : step;
+    public static bool Ropes(CityRecipe r) => r.ground.by == LevelledBy.Ropes;
+
+    static float LadderOf(CityRecipe r) => Ropes(r) ? Ladder : Doorsteps;
+
+    public static float StepOf(CityRecipe r, float step) => Of(r) ? LadderOf(r) : step;
 
     public static void GivenBack(Levelled l, IEnumerable<FreshPlot> plots)
     {
@@ -29,7 +33,7 @@ public static class LashedGround
     {
         if (!Of(l.Recipe) || p.on == null) return false;
         p.on.Nearest(p.at + p.front * (p.deep * 0.5f), out _, out int k, out float share);
-        return Mathf.Abs(Highest(l.before, p) + Off - Mathf.Lerp(l.before[p.on.Flat(k - 1)], l.before[p.on.Flat(k)], share)) > Ladder - ToSpare;
+        return Mathf.Abs(Highest(l.before, p) + Off - Mathf.Lerp(l.before[p.on.Flat(k - 1)], l.before[p.on.Flat(k)], share)) > LadderOf(l.Recipe) - ToSpare;
     }
 
     static float Highest(LandField ground, FreshPlot p)

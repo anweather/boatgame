@@ -1,0 +1,63 @@
+{
+  "kind": "caps",
+  "theme": "caps",
+  "name": "Vidukin",
+  "seed": 6,
+  "land": { "biome": "fungus", "form": "shelf", "scale": "large", "leastPeak": 16, "mostPeak": 30, "leastRadius": 430, "years": 9000, "leastStream": 22000, "caps": 400 },
+  "read": { "steep": 0.3, "gentle": 0.1 },
+  "climb": { "minds": 150, "steepFrom": 0.12, "steepMinds": 60 },
+  "landing": { "shape": "oblong", "length": 34, "wide": 14 },
+  "market": { "hall": false, "least": 70, "most": 170, "radius": 13, "level": 80 },
+  "great": { "type": "queen cap hall", "court": "the queen's yard", "alone": true, "wide": 20, "deeps": [20], "radius": 10, "least": 80, "most": 210, "seen": 2.4, "height": 0.13, "level": 1.6 },
+  "ground": { "by": "footings", "wallHigh": 1.5, "coreWallHigh": 1.5, "corePad": 1.5, "densePad": 1.5, "greenPad": 1.6, "houseDeep": 8, "leastDeep": 5, "worth": 0.2, "cartGrade": 0.3, "sideGrade": 0.35, "terraceGrade": 0.3, "stairGrade": 0.6 },
+  "above": { "least": 9.4, "most": 13, "wide": 2.7, "longest": 46, "stairWithin": 75, "rooms": 48, "roomsAStem": 5 },
+  "terraces": { "word": "Yard", "why": "round one stem, its houses facing in over the yard, one cap over all" },
+  "streets": { "mainHalf": 3, "sideHalf": 2, "rowHalf": 1.2, "laneHalf": 1.1, "waterWithin": 70, "corners": ["well", "bench", "tree"] },
+  "districts": [
+    { "kind": "quay", "before": 0, "apart": 1.2, "reach": 42, "wants": 3200, "paint": [0.4, 0.55, 0.7], "why": "lilac sand between the first caps, ships' water {deep} m off, {shut} in 100 of the open sea shut out" },
+    { "kind": "market", "before": 0, "apart": 1.2, "reach": 44, "wants": 4600, "paint": [0.93, 0.72, 0.3], "why": "a gap between great stems where the caps nearly close overhead: dry, and light enough to see what one buys" },
+    { "kind": "old core", "homes": 78, "before": 2, "apart": 1.1, "reach": 120, "wants": 42000, "paint": [0.78, 0.45, 0.35], "why": "the wettest, stillest ground grew the oldest caps close together, and the first people moved in under them" },
+    { "kind": "great house", "before": 0, "reach": 44, "wants": 5200, "paint": [0.6, 0.3, 0.45], "why": "the queen, the oldest cap in the wood, {over} m over the market, seen from {seen}; nothing is built beside her" },
+    { "kind": "works", "homes": 6, "before": 0, "reach": 64, "apart": 1.5, "wants": 7000, "paint": [0.4, 0.33, 0.5], "why": "the dye vats {wind} and {stream}, for the drip runs purple" },
+    { "kind": "poor rows", "homes": 24, "before": 10, "reach": 84, "apart": 0.8, "wants": 18000, "paint": [0.52, 0.52, 0.48], "why": "the Low Roots: tuff huts under the roots by the dye house, where the work is" },
+    { "kind": "upper town", "homes": 28, "before": 8, "reach": 90, "apart": 1.6, "wants": 22000, "paint": [0.8, 0.68, 0.6], "why": "under younger caps {lee}, reached dry-shod by the bridges" },
+    { "kind": "new town", "homes": 14, "before": 16, "reach": 90, "apart": 2.6, "wants": 18000, "paint": [0.68, 0.6, 0.42], "why": "the last caps on the way out to the puffball hills" }
+  ],
+  "ways": [
+    { "name": "Stem Street", "from": "quay", "to": "market", "main": true, "why": "from the ships between the first two stems to the market" },
+    { "name": "Queen's Way", "from": "market", "to": "great house", "main": true, "why": "from the market to the queen's door" },
+    { "name": "Picking Way", "from": "market", "to": "fields", "main": true, "why": "out to the puffball hills" },
+    { "name": "The Crawl", "from": "works", "to": "quay", "why": "from the vats to the boats by the shore, not through the market", "whyByMarket": "from the vats to the market" }
+  ],
+  "trades": [
+    { "type": "inn", "near": "market", "wide": 8, "deep": 8 },
+    { "type": "lantern seller", "near": "market", "wide": 6, "deep": 6 },
+    { "type": "dyer", "near": "market", "wide": 6, "deep": 6 },
+    { "type": "flour seller", "near": "market", "wide": 6, "deep": 6 },
+    { "type": "eel seller", "near": "quay", "wide": 6, "deep": 6 },
+    { "type": "fish landing", "near": "quay", "wide": 6, "deep": 12 },
+    { "type": "spore store", "near": "quay", "wide": 10, "deep": 16 },
+    { "type": "dye house", "near": "works", "wide": 8, "deep": 10 },
+    { "type": "spore mill", "near": "works", "wide": 8, "deep": 10 },
+    { "type": "lantern works", "near": "works", "wide": 6, "deep": 8 },
+    { "type": "workshop", "near": "works", "wide": 6, "deep": 6 },
+    { "type": "workshop", "near": "old core", "wide": 6, "deep": 6 },
+    { "type": "rot garden", "near": "new town", "wide": 24, "deep": 24 }
+  ],
+  "houses": {
+    "kinds": [ { "type": "cap house", "wide": 6.6, "deep": 6.6 }, { "type": "root hut", "wide": 4.6, "deep": 5.4, "poor": true } ],
+    "poorIn": ["poor rows", "works"],
+    "greens": ["old core", "poor rows", "upper town"],
+    "gapEvery": 4
+  },
+  "things": {
+    "poor": ["quern", "tuff basin", "shelf bench"],
+    "doors": ["puffball pouffe", "shelf bench", "quern", "tuff basin", "lantern cap"],
+    "shore": ["bollard", "shelf bench", "bollard", "tuff basin"],
+    "shrine": "cut stem",
+    "garden": 0,
+    "field": 55
+  },
+  "evening": { "lampMain": 9, "lampSide": 16, "hour": 18.4 },
+  "rowNames": ["Gill", "Puffball", "Lantern", "Snail", "Drip", "Moss", "Eel", "Quern", "Spore", "Lilac", "Moth", "Root", "Bell", "Thread", "Amber", "Ink", "Sieve", "Velvet", "Fern", "Honey", "Rust", "Hollow", "Midge", "Dusk", "Bracket", "Veil"]
+}

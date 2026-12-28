@@ -89,6 +89,7 @@ public sealed class CityBlocks
     KitRecipe Homed(CityPlot p, float w, float d, int seed)
     {
         var city = KitBuildings.City(p.type.kitCity);
+        if (p.underACap && city.grown?.Invoke(p.type.kit, w, d, seed) is { } grown) return grown;
         if (city.ashore == null || !Whole(city.id) || p.type.role is not (BuildingRole.House or BuildingRole.PoorHouse)) return KitBuildings.Make(p.type.kitCity, p.type.kit, w, d, seed);
         string poor = city.OfRole(BuildingRole.PoorHouse).name;
         if (p.onBoards) return KitBuildings.Make(city.id, p.type.kit, w, d, seed);
@@ -403,7 +404,7 @@ public sealed class CityBlocks
 
     public static bool HoldsWater(CityPlot p) => p.type.water || p.type.floating || p.type.wades || p.type.role == BuildingRole.Shipyard;
 
-    public static bool Drawn(CityPlot p) => p.type.role != BuildingRole.Street && p.type.role != BuildingRole.Furniture;
+    public static bool Drawn(CityPlot p) => !(p.underACap && p.type.role == BuildingRole.Great) && p.type.role != BuildingRole.Street && p.type.role != BuildingRole.Furniture;
 
     readonly struct Site
     {

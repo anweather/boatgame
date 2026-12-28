@@ -105,6 +105,7 @@ public sealed class KitCity : IKit
     public System.Func<float, float, int, KitRecipe> lashing;
     public System.Func<int, float, float, List<(float from, float to, float half)>> walked;
     public System.Func<float, float, int, KitRecipe> ashore;
+    public System.Func<string, float, float, int, KitRecipe> grown;
 
     public bool Lashed => walkway != null;
 

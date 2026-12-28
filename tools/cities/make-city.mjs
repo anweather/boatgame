@@ -9,7 +9,7 @@ import { dllOf } from '../ashore-bench/bench.mjs';
 import { asked, minutes, peopleOf, tableOf, weightOf } from './lib.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const Views = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8'], Dusk = ['f2', 'f3', 'f5', 'f7'], OfAFace = ['f9', 'f0'], FaceAtDusk = ['f1', 'f9'], HulkDusk = ['f2', 'f3', 'f6', 'f8'], TownViews = [...Views, 'f9'], TownDusk = ['f1', 'f3', 'f5'];
+const Views = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8'], Dusk = ['f2', 'f3', 'f5', 'f7'], OfAFace = ['f9', 'f0'], FaceAtDusk = ['f1', 'f9'], AboveAtDusk = ['f1', 'f9'], HulkDusk = ['f2', 'f3', 'f6', 'f8'], TownViews = [...Views, 'f9'], TownDusk = ['f1', 'f3', 'f5'];
 const TodaysHulks = { seed: 1, island: 537853872 };
 const Bench = join(root, 'tools/ashore-bench/bench.mjs');
 
@@ -63,7 +63,7 @@ async function main() {
       for (const e of o.town ? eyes : []) renameSync(join(out, name, `${name}-1${e}.png`), join(out, name, `${name}-${e}.png`));
       return said.replaceAll(`${name}-1f`, `${name}-f`);
     });
-    const [noon, dusk] = await timed('twelve pictures', () => Promise.all([laid(land, 'noon', o.town ? TownViews : told.rock ? [...Views, ...OfAFace] : Views, 11), laid(land, 'dusk', o.town ? TownDusk : afloat ? HulkDusk : told.rock ? [...Dusk, ...FaceAtDusk] : Dusk, told.hour)]));
+    const [noon, dusk] = await timed('twelve pictures', () => Promise.all([laid(land, 'noon', o.town ? TownViews : told.rock || told.above ? [...Views, ...OfAFace] : Views, 11), laid(land, 'dusk', o.town ? TownDusk : afloat ? HulkDusk : told.rock ? [...Dusk, ...FaceAtDusk] : told.above ? [...Dusk, ...AboveAtDusk] : Dusk, told.hour)]));
     const today = () => afloat ? drawn([TodaysHulks.seed, TodaysHulks.island, join(out, 'today'), '--name', 'today', '--eyes', Views.join(','), '--hour', 11, '--size', o.size, '--city', 'lived', '--houses', '--plants', '--trodden']) : laid('freshtoday', 'today', told.rock ? [...Views, 'f9'] : Views, 11);
     if (o.today) await timed(afloat ? "today's city of hulks at its own island" : "today's way on the same island", today);
     writeFileSync(join(out, 'said.txt'), noon + dusk);

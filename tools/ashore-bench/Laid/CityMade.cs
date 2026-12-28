@@ -65,11 +65,18 @@ public static class CityMade
         }
         Maps.Write(folder, best.seed, city.ways);
         Maps.Level(folder, "7", city.level, city.streets, city.plots);
+        if (city.Plan.above is { } above) File.WriteAllText(Path.Combine(folder, "above.json"), Above(above));
         string S(string s) => "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
-        var o = new StringBuilder($"{{\"seed\":{best.seed},\"kind\":{S(recipe.kind)},\"name\":{S(recipe.name)},\"theme\":{S(recipe.theme)},\"hour\":{recipe.evening.hour.ToString(Inv)},\"pans\":{city.plots.pans.Count},\"town\":{(town != null ? 1 : 0)},\"rock\":{(recipe.ground.rock ? 1 : 0)},\"wrong\":{best.said.Wrong},\"full\":{best.said.full.ToString("0.000", Inv)},\"promises\":[");
+        var o = new StringBuilder($"{{\"seed\":{best.seed},\"kind\":{S(recipe.kind)},\"name\":{S(recipe.name)},\"theme\":{S(recipe.theme)},\"hour\":{recipe.evening.hour.ToString(Inv)},\"pans\":{city.plots.pans.Count},\"town\":{(town != null ? 1 : 0)},\"rock\":{(recipe.ground.rock ? 1 : 0)},\"above\":{(city.Plan.above != null ? 1 : 0)},\"wrong\":{best.said.Wrong},\"full\":{best.said.full.ToString("0.000", Inv)},\"promises\":[");
         o.Append(string.Join(",", best.said.all.Select(p => $"{{\"name\":{S(p.name)},\"found\":{S(p.found ?? "")},\"wrong\":[{string.Join(",", p.wrong.Select(S))}]}}")));
         File.WriteAllText(Path.Combine(folder, "table.json"), o.Append("]}").ToString());
         return 0;
+    }
+
+    static string Above(CityAbove c)
+    {
+        string P(Vector3 p) => string.Format(Inv, "[{0:0.0},{1:0.0}]", p.x, p.z);
+        return "{\"decks\":[" + string.Join(",", c.Decks().Select(k => string.Format(Inv, "[{0},{1:0.0},{2},{3:0.0}]", P(c.Deck(k).at).Trim('[', ']'), c.Deck(k).round + c.wide, c.Stair(k) ? 1 : 0, c.DeckUp(k)))) + "],\"spans\":[" + string.Join(",", c.spans.Select(s => $"[{P(s.a)},{P(s.b)}]")) + "],\"rooms\":[" + string.Join(",", c.rooms.Select(r => P(r.at))) + $"],\"queen\":{P(new Vector3(c.queenAt.x, 0f, c.queenAt.y))},\"reach\":{CityAbove.HerReach.ToString(Inv)}}}";
     }
 
     static float Badness(CityPromises said) => said.Wrong - said.full - said.seen * 0.7f - (said.city.level.Recipe.terraces.climbs > 0f ? said.climbs * said.seen * 0.008f : 0f);

@@ -55,6 +55,7 @@ public static class CapKit
         dyes = new Color[] { new(0.5f, 0.45f, 0.5f), new(0.4f, 0.45f, 0.31f), new(0.56f, 0.36f, 0.26f) },
         dress = (r, street, house) => SevenCitiesDress.Caps.Of(r, street, house),
         streetWall = CityLooks.TuffCourse,
+        grown = CapCityKit.Of,
         underFloor = Tuff,
         waiting = new[] { "cap house", "root hut", "queen cap hall", "spore market", "spore mill", "dye house", "lantern works", "root slip", "lantern seller", "dyer", "flour seller", "eel seller", "spore store", "rot garden", "cap tower" },
     });

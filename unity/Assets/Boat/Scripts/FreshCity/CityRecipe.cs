@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 // A city's recipe (#1794): all that makes one kind of city itself, as plain data the planner reads at every step. Each value has a default and says in plain words what it is and between what it may lie; a recipe's file (Resources/CityRecipes/<kind>.json) says only what differs. How a file is read and what is said of a mistake in it: RecipeRead.
-public enum LevelledBy { Earth, Boards, Dikes, Ropes }
+public enum LevelledBy { Earth, Boards, Dikes, Ropes, Footings }
 
 public enum RowsOn { Both, Uphill }
 
@@ -20,6 +20,7 @@ public sealed class LandRecipe
     [Held("the ground a stream needs behind it, m2", 1000f, 1000000f)] public float leastStream = 14000f;
     [Held("how deep the water stands over the flats before its shore, m; 0 leaves the shore as made", 0f, 4f)] public float flats;
     [Held("how many great whales lay dead on its shores before the people", 0f, 12f)] public int whales;
+    [Held("how many great caps stood on it before the people at the most", 0f, 500f)] public int caps;
     [Held("how far out those flats reach, m", 0f, 600f)] public float flatsTo = 260f;
     [Held("how steep the island goes up from the sea on every side, rise over run; 0 leaves its hills as made", 0f, 3f)] public float face;
     [Held("how high that face goes, m", 10f, 200f)] public float brow = 60f;
@@ -115,7 +116,7 @@ public sealed class WayRecipe
 
 public sealed class GroundRecipe
 {
-    [Held("what people level with: earth and walls, boards on posts, dikes raised on the flats, or nothing at all, everything lashed to ropes over the ground as it lies")] public LevelledBy by = LevelledBy.Earth;
+    [Held("what people level with: earth and walls, boards on posts, dikes raised on the flats, or nothing at all: everything lashed to ropes over the ground as it lies, or each house on footings of its own")] public LevelledBy by = LevelledBy.Earth;
     [Held("whether what stands behind a cut is the living rock, which needs no wall and no ledges")] public bool rock;
     [Held("on which side of a terrace's street its houses stand")] public RowsOn rows = RowsOn.Both;
     [Held("the highest wall or cut they build, m", 0.5f, 16f)] public float wallHigh = 2.6f;
@@ -131,6 +132,17 @@ public sealed class GroundRecipe
     [Held("the steepest a street of stairs is made", 0.1f, 0.9f)] public float stairGrade = 0.55f;
     [Held("the steepest a terrace's street is made", 0f, 0.3f)] public float terraceGrade = 0.045f;
     [Held("how high the boards lie over the sea, m; asked only of boards", 0.5f, 6f)] public float boardsHigh = 0.7f;
+}
+
+public sealed class AboveRecipe
+{
+    [Held("how high over a stem's foot its deck lies at the least, m; 0 for no second level", 0f, 20f)] public float least;
+    [Held("how high at the most, m", 5f, 25f)] public float most = 13f;
+    [Held("how broad a deck is, m", 1.4f, 6f)] public float wide = 2.7f;
+    [Held("the longest bridge between two decks, m", 10f, 60f)] public float longest = 34f;
+    [Held("the farthest from any deck to a stair down, m of walk", 20f, 200f)] public float stairWithin = 75f;
+    [Held("how many rooms hang under the caps", 0f, 200f)] public int rooms = 40;
+    [Held("the most round one stem", 1f, 10f)] public int roomsAStem = 5;
 }
 
 public sealed class TerraceRecipe
@@ -252,6 +264,7 @@ public sealed class CityRecipe
     [Held("its districts, each with its reason")] public DistrictRecipe[] districts = Array.Empty<DistrictRecipe>();
     [Held("its main ways, the first trodden first")] public WayRecipe[] ways = Array.Empty<WayRecipe>();
     [Held("how they level the ground")] public GroundRecipe ground = new();
+    [Held("its second level: decks round the stems, bridges, stairs and rooms over the streets")] public AboveRecipe above = new();
     [Held("its terraces")] public TerraceRecipe terraces = new();
     [Held("its streets")] public StreetsRecipe streets = new();
     [Held("its trades, the first placed first")] public TradeRecipe[] trades = Array.Empty<TradeRecipe>();

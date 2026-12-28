@@ -45,11 +45,13 @@ public sealed class CityPlan
     public int fieldCells;
     public readonly List<Vector2> caps = new();
     public float radius, landShare, marketRadius;
-    public bool floatingQuay, spread, wornEdges, boarded, rock, lashed, hall = true;
+    public bool floatingQuay, spread, wornEdges, boarded, rock, lashed, uncut, hall = true;
     public readonly List<Vector3> planted = new();
     public SquareForm marketForm;
     public readonly List<SquareOblong> pans = new(), hards = new();
     public readonly List<(Vector2 at, Vector2 way, float half, float high, bool jaw)> bones = new();
+
+    public CityAbove above;
 
     public float OffTheMarket(Vector2 p) => marketForm != null ? marketForm.Off(p) : (p - market).magnitude - marketRadius;
     public CityPlot great, shipyard;

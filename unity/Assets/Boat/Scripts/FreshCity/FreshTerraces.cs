@@ -14,6 +14,7 @@ public static class FreshTerraces
     {
         if (DikeGrid.Of(l.Recipe)) return DikeGrid.Rows(l);
         if (l.main.districts.whale != null) return RibRows.Rows(l);
+        if (StemRows.Of(l)) return StemRows.Rows(l);
         if (l.main.districts.body is { } body) return body.Rows(l);
         var d = l.main.districts;
         List<FreshWay> found = new(), worth = new();
