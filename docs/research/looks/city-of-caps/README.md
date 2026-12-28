@@ -89,3 +89,10 @@ Behind `-land-first` (off). **World 12 has it as the city nearest home, 19 km ou
 **What else falls with the 22:** ten test files and eight text tools that ask the old planner by name (`core/Islands`: `CityTool`, `LevelTool`, `MainStreetTool`, `OpenSpaceTool`, `QuartersTool`, `ShoreTool`, `SightsTool`, `WorkTool`), and the "today" half of every pair of pictures.
 
 **Before it goes, three things must be true:** `-land-first` is on for everybody; a kind whose islands are all refused has another answer than the old city; and old saves in a city laid the old way are either moved or let go, for the streets will not be where they were.
+
+## Checked
+
+- **With the switch off nothing moves:** the home island, the isle near it and a great city of seeds 1 to 20 have the prints they had, all sixty, and the chalk city is the same to the bit.
+- **The city's own tests** (`core/Tests.Freshcity/CapsAboveTests.cs`): the stems are older than the streets, the ground is not cut, every deck and room is walked to, nobody falls, those above keep to the boards, the same city comes twice. Two faults are planted, a rail taken off a bridge and the steps of the queen's stair, and both are found.
+- **Three tests of `Tests.Islandmaker` are red and were red before this work,** on `batch/land-first` as it came: two on the salt city's pieces (`AnOpenBuildingsInsideIsWalked...`, `EveryPartLiesWithinItsPlot...`), one on the bone city's shore (`NoGroundDrawnOverTheSea...`).
+- Every assembly compiles for Unity. No shader was touched.

@@ -27,7 +27,7 @@ public static class CapStreetKit
         ["well-head"] = "tuff basin", ["inn table"] = "mushroom table", ["inn bench"] = "puffball pouffe",
     };
 
-    static readonly Dictionary<string, Vector3> Flames = new() { ["glow post"] = new Vector3(0.25f, 2.24f, 0.25f), ["lantern stalk"] = new Vector3(0.3f, 2.12f, -0.12f), ["lantern cap"] = new Vector3(0.2f, 1.46f, 0.22f), ["mushroom table"] = new Vector3(0.5f, 0.88f, 0.5f) };
+    static readonly Dictionary<string, Vector3> Flames = new() { ["glow post"] = new Vector3(0.25f, 2.24f, 0.25f), ["lantern stalk"] = new Vector3(0.3f, 2.2f, -0.12f), ["lantern cap"] = new Vector3(0.2f, 1.46f, 0.22f), ["mushroom table"] = new Vector3(0.5f, 0.88f, 0.5f) };
 
     public static KitCity Filled(KitCity c)
     {
@@ -41,6 +41,8 @@ public static class CapStreetKit
         g.Tube(new[] { new Vector3(0f, -0.15f, 0f), new Vector3(0.03f, 1.3f, 0.04f), new Vector3(0f, 2.3f, -0.06f), new Vector3(0f, 2.62f, -0.4f) }, t => 0.1f - 0.05f * t, 6, (_, k) => k < 2 ? CityLooks.CapFoot : Flesh);
         g.thrifty = false;
         CapCityBark.Lantern(r, new Grown(r), new Vector3(0.3f, 2.62f, -0.12f), 0.32f, 0.27f);
+        r.Begin(KitPart.Tub, CapGrowth.Lantern);
+        r.Add(SolidShape.Dome, CapGrowth.Lantern, new Vector3(0.3f, 2.24f, -0.12f), Vector3.one * 0.2f, Quaternion.identity);
     }
 
     static void Heap(KitRecipe r)
