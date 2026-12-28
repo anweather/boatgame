@@ -39,7 +39,7 @@ what colour, how it moves and when it goes out. The guide's line is its "By nigh
 | stilts | honey-gold candles, every one doubled in calm water | the tide temple's, doubled | |
 | caps | moss green all over; warm lanterns at the bridges' ends till past midnight | the queen cap, glowing through | |
 | cliff | small yellow lights in level rows, a row a gallery | the lift's lamp, up and down once a minute | the lift's lamp |
-| hulks | short rose-brown rows on the yards, rising and dipping | the flagship's red lantern | the red |
+| hulks | short red-gold rows on the yards (rose-brown until 28 December: close by it was pink, #1794), rising and dipping | the flagship's red lantern | the red |
 
 Homes' windows go out by midnight as today, one in twelve staying lit. They are dimmed from the sea, so the rows stand out.
 

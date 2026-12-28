@@ -19,6 +19,7 @@ TEXTURE2D(_ScreenSpaceOcclusionTexture);
 SAMPLER(sampler_PointClamp);
 SamplerComparisonState sampler_LinearClampCompare;
 SamplerState sampler_LinearClamp;
+SamplerState sampler_LinearRepeat;
 
 float4 _BaseMap_ST;
 float4 _BaseColor;

@@ -78,7 +78,7 @@ public static class StiltFurniture
             float own = Seeded.Unit(r.seed, k, 5201);
             if (own < 0.4f) SmallThings.Basket(g, at, 0.4f, 0.3f, Nipa, Mangrove, k % 2 == 0 ? CityLooks.Leaf : CityLooks.Saffron);
             else if (own < 0.7f) SmallThings.Jar(g, at, 0.34f, 0.42f, Shell, Mangrove);
-            else SmallThings.Sack(g, at, 0.42f, 0.36f, 0.4f, CityLooks.SackCloth, CityLooks.Rope, 40f * own, k);
+            else SmallThings.Sack(g, at, 0.42f, 0.36f, 0.4f, CityLooks.Cloth, CityLooks.HempCord, 40f * own, k);
         }
         SmallThings.Basket(g, new Vector3(1.75f, 0.54f, 0.45f), 0.36f, 0.16f, Nipa, Mangrove, CityLooks.Saffron);
         SmallThings.Basket(g, new Vector3(2.15f, 0.54f, 0.72f), 0.38f, 0.16f, Nipa, Mangrove, CityLooks.Leaf);

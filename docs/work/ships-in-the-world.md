@@ -107,6 +107,7 @@ The island keeps a mask of the water under her ships and ways (`IslandPlan.Taken
 ![from 300 m at night](../research/looks/ships-in-the-world/from-300-at-night.jpg)
 ![the landing](../research/looks/ships-in-the-world/landing-by-day.jpg)
 ![the landing at night](../research/looks/ships-in-the-world/landing-at-night.jpg)
+![the lanterns before, pink, and now](../research/looks/ships-in-the-world/lanterns-before-and-now.jpg)
 ![the market on the flagship](../research/looks/ships-in-the-world/market.jpg)
 ![over the rows](../research/looks/ships-in-the-world/over-the-rows.jpg)
 ![the street through a ship](../research/looks/ships-in-the-world/street-through-a-ship.jpg)

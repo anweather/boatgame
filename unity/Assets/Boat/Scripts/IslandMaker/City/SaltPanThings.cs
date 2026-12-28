@@ -8,21 +8,22 @@ public static class SaltPanThings
 
     public static void Hut(KitRecipe r)
     {
-        const float w = 2.8f, d = 2.4f, high = 1.95f, thick = 0.32f;
-        KitBuildings.Slab(r, KitPart.Footing, Block, new Vector3(0f, -0.15f, 0f), new Vector3(w, 0.1f, d));
-        KitParts.Wall(r, Block, null, null, new Vector3(0.1f, 0.1f, d - thick - 0.1f), true, w - 0.2f, high + 0.35f, thick, 0f);
-        foreach (float x in new[] { 0.1f, w - thick - 0.1f }) KitBuildings.Slab(r, KitPart.Wall, Block, new Vector3(x, 0.1f, 0.55f), new Vector3(x + thick, high + 0.1f, d - thick - 0.1f));
-        foreach (float x in new[] { 0.2f, w - 0.2f }) KitParts.Post(r, Palm, new Vector3(x, 0.1f, 0.18f), high - 0.15f, 0.12f);
+        const float w = 2.8f, d = 2.4f, high = 1.95f, thick = 0.32f, side = 0.16f, front = 0.25f;
+        Vector3 P(float x, float y, float z) => new(side + x, y, front + z);
+        KitBuildings.Slab(r, KitPart.Footing, Block, P(0f, 0f, 0f), P(w, 0.1f, d));
+        KitParts.Wall(r, Block, null, null, P(0.1f, 0.1f, d - thick - 0.1f), true, w - 0.2f, high + 0.35f, thick, 0f);
+        foreach (float x in new[] { 0.1f, w - thick - 0.1f }) KitBuildings.Slab(r, KitPart.Wall, Block, P(x, 0.1f, 0.55f), P(x + thick, high + 0.1f, d - thick - 0.1f));
+        foreach (float x in new[] { 0.2f, w - 0.2f }) KitParts.Post(r, Palm, P(x, 0.1f, 0.18f), high - 0.15f, 0.12f);
         r.Begin(KitPart.Panel, Bush);
-        r.Add(SolidShape.Box, Bush, new Vector3(w * 0.5f, high + 0.26f, d * 0.5f), new Vector3(w + 0.3f, 0.12f, d + 0.45f), Quaternion.Euler(-9f, 0f, 0f));
-        for (int k = 0; k < 4; k++) ChalkParts.Bar(r, Palm, new Vector3(0.25f + k * (w - 0.5f) / 3f, high + 0.02f, -0.12f), new Vector3(0.25f + k * (w - 0.5f) / 3f, high + 0.44f, d + 0.12f), 0.07f);
-        KitBuildings.Slab(r, KitPart.Panel, Palm, new Vector3(0.5f, 0.5f, d - thick - 0.55f), new Vector3(w - 0.5f, 0.56f, d - thick - 0.12f));
-        KitBuildings.Slab(r, KitPart.Footing, Block, new Vector3(0.7f, 0.1f, d - thick - 0.5f), new Vector3(w - 0.7f, 0.5f, d - thick - 0.16f));
+        r.Add(SolidShape.Box, Bush, P(w * 0.5f, high + 0.26f, d * 0.5f), new Vector3(w + 0.3f, 0.12f, d + 0.45f), Quaternion.Euler(-9f, 0f, 0f));
+        for (int k = 0; k < 4; k++) ChalkParts.Bar(r, Palm, P(0.25f + k * (w - 0.5f) / 3f, high + 0.02f, -0.12f), P(0.25f + k * (w - 0.5f) / 3f, high + 0.44f, d + 0.12f), 0.07f);
+        KitBuildings.Slab(r, KitPart.Panel, Palm, P(0.5f, 0.5f, d - thick - 0.55f), P(w - 0.5f, 0.56f, d - thick - 0.12f));
+        KitBuildings.Slab(r, KitPart.Footing, Block, P(0.7f, 0.1f, d - thick - 0.5f), P(w - 0.7f, 0.5f, d - thick - 0.16f));
         var g = new Grown(r) { shown = GrownShown.Whole };
-        SmallThings.Jar(g, new Vector3(0.62f, 0.1f, 0.85f), 0.34f, 0.5f, Pillar, Palm);
-        SmallThings.Basket(g, new Vector3(w - 0.68f, 0.1f, 0.9f), 0.44f, 0.3f, Bush, Palm, Sand);
-        Rake(r, new Vector3(w + 0.12f, 0f, 0.75f), new Vector3(w - 0.02f, 2.1f, 1.05f));
-        Rake(r, new Vector3(w + 0.16f, 0f, 1.35f), new Vector3(w - 0.02f, 2f, 1.45f));
+        SmallThings.Jar(g, P(0.62f, 0.1f, 0.85f), 0.34f, 0.5f, Pillar, Palm);
+        SmallThings.Basket(g, P(w - 0.68f, 0.1f, 0.9f), 0.44f, 0.3f, Bush, Palm, Sand);
+        Rake(r, P(w + 0.12f, 0f, 0.75f), P(w - 0.02f, 2.1f, 1.05f));
+        Rake(r, P(w + 0.16f, 0f, 1.35f), P(w - 0.02f, 2f, 1.45f));
     }
 
     static void Rake(KitRecipe r, Vector3 foot, Vector3 head)
@@ -36,7 +37,7 @@ public static class SaltPanThings
     public static void Windpump(KitRecipe r)
     {
         const float high = 4.3f, spread = 0.95f, top = 0.22f, reach = 1.55f, turn = 0.62f;
-        var mid = new Vector3(1.2f, 0f, 1.2f);
+        var mid = new Vector3(1.65f, 0f, 1.2f);
         r.Begin(KitPart.Post, Palm);
         for (int k = 0; k < 4; k++)
         {
@@ -63,15 +64,17 @@ public static class SaltPanThings
 
     public static void Sluice(KitRecipe r)
     {
+        const float dike = 0.4f;
+        r.sunk = dike;
         foreach (float x in new[] { 0.12f, 1.38f })
         {
-            KitBuildings.Slab(r, KitPart.Footing, Block, new Vector3(x - 0.12f, -0.4f, 0f), new Vector3(x + 0.12f, 0.55f, 0.8f));
-            KitParts.Post(r, Palm, new Vector3(x, 0f, 0.4f), 1.5f, 0.12f);
+            KitBuildings.Slab(r, KitPart.Footing, Block, new Vector3(x - 0.12f, 0f, 0f), new Vector3(x + 0.12f, dike + 0.55f, 0.8f));
+            KitParts.Post(r, Palm, new Vector3(x, dike, 0.4f), 1.5f, 0.12f);
         }
-        KitParts.Beam(r, Palm, new Vector3(0f, 1.5f, 0.4f), new Vector3(1.5f, 1.5f, 0.4f), 0.12f);
-        KitParts.Plank(r, Palm, new Vector3(0.24f, -0.3f, 0.36f), new Vector3(1.26f, 0.72f, 0.42f));
-        KitParts.Plank(r, Palm, new Vector3(0.68f, 0.6f, 0.36f), new Vector3(0.82f, 1.85f, 0.42f));
-        KitParts.Beam(r, Palm, new Vector3(0.5f, 1.8f, 0.39f), new Vector3(1f, 1.8f, 0.39f), 0.06f);
+        KitParts.Beam(r, Palm, new Vector3(0f, dike + 1.5f, 0.4f), new Vector3(1.5f, dike + 1.5f, 0.4f), 0.12f);
+        KitParts.Plank(r, Palm, new Vector3(0.24f, dike - 0.3f, 0.36f), new Vector3(1.26f, dike + 0.72f, 0.42f));
+        KitParts.Plank(r, Palm, new Vector3(0.68f, dike + 0.6f, 0.36f), new Vector3(0.82f, dike + 1.85f, 0.42f));
+        KitParts.Beam(r, Palm, new Vector3(0.5f, dike + 1.8f, 0.39f), new Vector3(1f, dike + 1.8f, 0.39f), 0.06f);
     }
 
     public static void RakeRail(KitRecipe r)
