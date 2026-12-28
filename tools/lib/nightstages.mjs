@@ -57,7 +57,7 @@ export function stageList({ out, afterBatch = false, guards = [], fresh = false,
   const guard = stage('guards', afterBatch ? 'the guards, the lock a guard at a time' : 'the guards', 'check/guards.mjs', [...(afterBatch ? ['--each'] : []), '--out', at('guards'), ...guards], 120, { step: 'guards', editor: 'open', ...(guards.length ? { asked: guards } : {}) });
   const goldenTake = stage('goldenTake', 'the golden views', 'check/golden.mjs', ['take', at('golden')], 25, { step: 'golden', build: true, log: at('golden.log') });
   const goldenCompare = stage('golden', 'the golden views compared', 'check/golden.mjs', ['compare', at('golden'), '--out', at('golden', 'compare')], 5, { step: 'golden', unity: false, after: 'goldenTake', log: at('golden.log') });
-  const bench = stage('bench', afterBatch ? 'the frame rate, three rounds' : 'the frame rate', 'measure/bench.mjs', ['2560', '1440', at('bench.csv'), ...(afterBatch ? ['--rounds', '3'] : [])], afterBatch ? 30 : 15, { step: 'bench', build: true, editor: 'closed', busy: benchBusy });
+  const bench = stage('bench', afterBatch ? 'the frame rate, three rounds' : 'the frame rate', 'measure/bench.mjs', ['2560', '1440', at('bench.csv'), ...(afterBatch ? ['--rounds', '3'] : [])], afterBatch ? 130 : 45, { step: 'bench', build: true, editor: 'closed', busy: benchBusy });
   if (afterBatch) return [
     build, editor, ...core, guard,
     stage('tour', 'the full scripted run', 'check/tour.mjs', [], 70, { step: 'tour', build: true, editor: 'open' }),

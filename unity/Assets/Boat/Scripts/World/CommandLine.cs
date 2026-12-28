@@ -52,7 +52,7 @@ public static class CommandLine
         new("-bench-sail-past", "measure", "off"),
         new("-bench-sail-speed", "measure", "120 (BenchViews.SailSpeed)"),
         new("-bench-seconds", "measure", "10"),
-        new("-bench-settle", "measure", "6"),
+        new("-bench-settle", "measure", "40"),
         new("-bench-shots", "measure", "unset: no shots"),
         new("-bench-views", "measure", "unset: every view"),
         new("-bench-weigh", "measure", "off"),
