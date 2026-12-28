@@ -5,3 +5,6 @@ One town now: straw, flint courses, oak and firelight are right. Keep all of it.
 2. The kiosk's front under the counter is a flat grey board by day: planks, or lime wash with its stains.
 3. The upper walls' grey wood is a little dull at noon: some houses lime washed, some in the city's dyes, few.
 Then the rest of the brief as written: people in the evening, the water, the Haho Stone's square, the other cities.
+# 504 READY (579da5cbf), 18:40: yes. Done.
+
+Tonos's market is one town by day and firelight by night; the other seven have their own stuff. Frames and the first showing are the PC's to see, at the join. Nothing more from you.
