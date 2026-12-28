@@ -1,4 +1,4 @@
-// The eight views a fresh city is judged by (#1792), fixed before it was drawn and found the same way in either plan, so the two ways can be set beside each other: f1 from a boat 300 m out, f2 on the landing, f3 the market, f4 the narrowest lane, f5 where families live, f6 the first sight of the great house, f7 out over it all from the highest street, f8 a street along the slope with its wall.
+// The eight views a fresh city is judged by (#1792), fixed before it was drawn and found the same way in either plan, so the two ways can be set beside each other: f1 from a boat 300 m out, f2 on the landing, f3 the market, f4 the narrowest lane, f5 where families live, f6 the first sight of the great house, f7 out over it all from the highest street, f8 a street along the slope with its wall; and fw and fs a corner with its well and one with its shrine, fa to fe the dead ends in turn from the market out.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +8,7 @@ public static class FreshEyes
 {
     public const float Up = 1.65f;
 
-    public static bool Is(string name) => name.Length == 2 && name[0] == 'f' && name[1] is >= '1' and <= '8';
+    public static bool Is(string name) => name.Length == 2 && name[0] == 'f' && name[1] is >= '1' and <= '8' or 'w' or 's' or >= 'a' and <= 'e';
 
     public static (Vector3, Vector3) Of(string name, CityPlan plan, Func<Vector2, float> ground)
     {
@@ -44,6 +44,22 @@ public static class FreshEyes
         float Held(Vector2 at, Vector2 way) => Mathf.Min(Beside(at, way, 1f), Beside(at, way, -1f)) * 1.5f - plan.areas.Count(a => a.kind == CityOpen.Green && (a.at - at).magnitude < 30f) * 6f;
         (CityStreet s, int k, bool on) Families() => Best(s => !StreetUpkeep.Lane(s) && !s.main, (s, at, way) => Ahead(at, way) + Homes(s, at, 30f) * 0.2f + Held(at, way));
         var great = plan.great?.at ?? plan.market;
+        (Vector3, Vector3) By(string kind)
+        {
+            var things = plan.furniture.Where(f => f.kind == kind && (f.at - great).magnitude > 40f && (f.at - plan.market).magnitude > 30f && plan.areas.Any(a => CityPlaces.IsPlace(a) && a.radius < 6f && (a.at - f.at).magnitude < a.radius)).ToList();
+            float most = float.MinValue;
+            (Vector3, Vector3) best = default;
+            foreach (var t in things)
+                foreach (var s in walked)
+                    foreach (var p in s.way.points)
+                    {
+                        float far = (Flat(p) - t.at).magnitude;
+                        if (far is < 8f or > 16f || Mathf.Abs(ground(t.at) - p.y) > 1.6f || plan.plots.Exists(o => new SquareOblong(o.at, o.front, o.width, o.depth) is var box && (box.Off(Flat(p)) < 1f || box.Off(Vector2.Lerp(Flat(p), t.at, 0.35f)) < 0.4f || box.Off(Vector2.Lerp(Flat(p), t.at, 0.7f)) < 0.4f))) continue;
+                        float v = Homes(s, t.at, 26f) - Mathf.Abs(far - 10f) * 0.5f;
+                        if (v > most) (most, best) = (v, (p + Vector3.up * Up, At(t.at, 0.9f)));
+                    }
+            return best;
+        }
         switch (name[1])
         {
             case '1':
@@ -65,6 +81,14 @@ public static class FreshEyes
             case '7':
                 var o = Best(_ => true, (s, at, way) => ground(at) * 0.4f + Vector2.Dot(way, (plan.quay - at).normalized) * 2f - Mathf.Max(0f, (at - plan.market).magnitude - 220f) * 0.1f);
                 return (Along(o.s, o.k, o.on).Item1 + Vector3.up * 1.5f, At(Vector2.Lerp(plan.market, plan.quay, 0.4f), 0f));
+            case 'w': return By("well-head");
+            case 's': return By(CitySquares.Stone);
+            case >= 'a' and <= 'e':
+                var (s0, first) = FreshMeasured.DeadEnds(plan, walked).OrderBy(e => (Flat(e.first ? e.of.way.points[0] : e.of.way.points[^1]) - plan.market).magnitude).ElementAt(name[1] - 'a');
+                var pts0 = s0.way.points;
+                int end = first ? 0 : pts0.Count - 1, back = end;
+                for (float gone = 0f; gone < 15f && (first ? back < pts0.Count - 1 : back > 0); back += first ? 1 : -1) gone = (Flat(pts0[back]) - Flat(pts0[end])).magnitude;
+                return (pts0[back] + Vector3.up * Up, pts0[end] + Vector3.up * 1.1f);
             default:
                 var other = Flat(Families() is var f ? f.s.way.points[f.k] : default);
                 var w = Best(s => !StreetUpkeep.Lane(s), (s, at, way) => ((at - other).magnitude < 60f ? -20f : 0f) + Held(at, way) * 0.6f + Mathf.Min(3f, Mathf.Abs(ground(at + new Vector2(way.y, -way.x) * 17f) - ground(at - new Vector2(way.y, -way.x) * 17f))) + Ahead(at, way) * 0.3f);

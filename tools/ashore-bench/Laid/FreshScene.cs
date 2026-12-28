@@ -6,7 +6,7 @@ using UnityEngine;
 
 public static class FreshScene
 {
-    public const int Homes = 120, Key = 1792;
+    public const int Key = 1792;
     public static readonly Vector2 Centre = new(24000f, 6000f);
 
     public static bool Is(string word) => word is "fresh" or "freshtoday";
@@ -29,7 +29,7 @@ public static class FreshScene
         shape.given = p => land.worn[p];
         var read = new LandRead(land);
         var plan = SitePlanner.Plan(shape, SiteGrant.City);
-        var order = new CityOrder { theme = CityRecipes.ThemeOf(recipe), name = "Tonos", weatherFrom = from, key = shape.recipe.seed, houses = recipe.homes.wanted > 122 ? recipe.homes.wanted : Homes };
+        var order = new CityOrder { theme = CityRecipes.ThemeOf(recipe), name = "Tonos", weatherFrom = from, key = shape.recipe.seed, houses = recipe.Homes };
         plan.order = order;
         if (plan.sites.Find(s => s.type.work == SiteWork.City) is { } site) site.at = ByTheHarbour(read, site.type.radius);
         IslandMaker.Shape(shape, plan);

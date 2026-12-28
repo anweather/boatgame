@@ -153,7 +153,24 @@ public static partial class TalkTowns
                 float h = shape.Height(g.Point(i, j), out _, out bool lake);
                 g.dry[j * g.across + i] = h >= 0f && !lake && !shape.beds.WallAt(g.Point(i, j), OffAWall);
             }
+        WallsStand(g, shape);
         StreetsDry(t, g);
+    }
+
+    public const float WallStands = 0.9f;
+
+    static void WallsStand(TownGround g, IslandShape shape)
+    {
+        foreach (var run in shape.beds.runs)
+            foreach (var p in run.line) WallStandsAt(g, (new Vector2(p.x, p.z) - g.origin) / TownGround.LatticeMetres);
+    }
+
+    static void WallStandsAt(TownGround g, Vector2 at)
+    {
+        int reach = Mathf.CeilToInt(WallStands / TownGround.LatticeMetres);
+        for (int j = Mathf.Max(0, Mathf.FloorToInt(at.y) - reach); j <= Mathf.Min(g.up - 1, Mathf.CeilToInt(at.y) + reach); j++)
+            for (int i = Mathf.Max(0, Mathf.FloorToInt(at.x) - reach); i <= Mathf.Min(g.across - 1, Mathf.CeilToInt(at.x) + reach); i++)
+                if ((new Vector2(i, j) - at).magnitude * TownGround.LatticeMetres <= WallStands) g.dry[j * g.across + i] = false;
     }
 
     static void StreetsDry(TalkTown t, TownGround g, System.Predicate<TalkStreet> which = null)

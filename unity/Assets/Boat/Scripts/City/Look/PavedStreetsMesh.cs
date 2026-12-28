@@ -327,14 +327,14 @@ public sealed partial class PavedStreets
 
     static int SetAt(float[] along, float s)
     {
-        int low = 0, high = along.Length;
+        int low = 1, high = along.Length - 1;
         while (low < high)
         {
             int mid = (low + high) / 2;
             if (along[mid] < s) low = mid + 1;
             else high = mid;
         }
-        return Mathf.Clamp(low, 1, along.Length - 1);
+        return low;
     }
 
     void Grid(Set[,] sets)

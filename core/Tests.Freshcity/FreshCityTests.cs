@@ -67,7 +67,7 @@ public class FreshCityTests
         foreach (var s in l.strips)
             for (int k = 2; k < s.way.line.Count - 2; k++)
                 foreach (int side in new[] { 0, 1 })
-                    if (s.deep[side][k] >= l.LeastDeep) Assert.That(Mathf.Abs(l.before[s.way.Flat(k) + Levelled.Side(s.way, k, side) * (s.way.half + 6f)] - s.way.line[k].y), Is.LessThan(l.WallHigh + 1f));
+                    if (s.deep[side][k] >= l.LeastDeep) Assert.That(Mathf.Abs(l.before[s.way.Flat(k) + Levelled.Side(s.way, k, side) * (s.way.half + 6f)] - s.way.line[k].y), Is.LessThan(l.CoreWallHigh + 1f));
     }
 
     [TestCaseSource(nameof(Seeds))]
@@ -95,6 +95,37 @@ public class FreshCityTests
             for (int j = 0; j < i; j++) Assert.That(box.Meets(new SquareOblong(all[j].at, all[j].front, all[j].wide, all[j].deep), 0f), Is.False, $"{p.type} and {all[j].type} at {p.at}");
             foreach (var w in city.level.ways) Assert.That(w.Nearest(p.at, out _), Is.GreaterThan(w.half), $"{p.type} on {w.name}");
         }
+    }
+
+    [TestCaseSource(nameof(Seeds))]
+    public void TheCoreIsFullerThanTheEdgeAndSideStreetsAreHalfAsBroadAsMainOnes(int seed)
+    {
+        var city = Of(seed);
+        float Built(bool dense)
+        {
+            float built = 0f, all = 0f;
+            foreach (var w in city.level.ways.Where(w => w.kind != CityStreetKind.Lane && w.name != "Down Road"))
+                for (int k = 0; k < w.line.Count; k++)
+                {
+                    if (city.level.CourtAt(w.Flat(k)) != null || Levelled.Dense(city.districts.At(w.Flat(k))) != dense) continue;
+                    all += 1f;
+                    if (city.plots.all.Any(p => new SquareOblong(p.at, p.front, p.wide, p.deep).Off(w.Flat(k)) < w.half + 1.5f)) built += 1f;
+                }
+            return built / Mathf.Max(1f, all);
+        }
+        Assert.That(Built(true), Is.GreaterThan(0.6f).And.GreaterThan(Built(false)));
+        Assert.That(Chalk.streets.rowHalf * 2f, Is.LessThanOrEqualTo(Chalk.streets.mainHalf * 1.05f));
+        Assert.That(city.plots.Houses, Is.InRange(105, 145));
+    }
+
+    [TestCaseSource(nameof(Seeds))]
+    public void ASquareAtACornerIsLevelAndEveryWallHoldsSomething(int seed)
+    {
+        var l = Of(seed).level;
+        foreach (var c in l.corners)
+            for (int k = 0; k < 8; k++)
+                Assert.That(l.ground[c.at + new Vector2(Mathf.Cos(k * 0.785f), Mathf.Sin(k * 0.785f)) * (c.radius - 0.5f)], Is.EqualTo(c.y).Within(0.3f), c.name);
+        foreach (var r in l.runs) Assert.That(Enumerable.Range(0, r.line.Count).Average(k => r.line[k].y - l.ground[new Vector2(r.line[k].x, r.line[k].z) + r.outward[k] * Levelled.FootAt]), Is.GreaterThan(Levelled.Shows * 0.7f), r.name);
     }
 
     [TestCaseSource(nameof(Seeds))]

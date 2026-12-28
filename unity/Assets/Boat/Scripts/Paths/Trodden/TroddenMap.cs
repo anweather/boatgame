@@ -145,6 +145,19 @@ public sealed class TroddenMap
         }
     }
 
+    public const float GrowsEvery = 9f, GrowsFrom = 0.3f, GrowsTo = 0.7f;
+    const int GrowsSalt = 7717;
+
+    public static float Grown(Vector2 p, float least)
+    {
+        if (least >= 1f) return 1f;
+        Vector2 q = p / GrowsEvery;
+        int i = Mathf.FloorToInt(q.x), j = Mathf.FloorToInt(q.y);
+        float u = Mathf.SmoothStep(0f, 1f, q.x - i), v = Mathf.SmoothStep(0f, 1f, q.y - j);
+        float open = Mathf.Lerp(Mathf.Lerp(Seeded.Unit(GrowsSalt, i, j), Seeded.Unit(GrowsSalt, i + 1, j), u), Mathf.Lerp(Seeded.Unit(GrowsSalt, i, j + 1), Seeded.Unit(GrowsSalt, i + 1, j + 1), u), v);
+        return Mathf.Lerp(least, Mathf.Lerp(least, 1f, 0.6f), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(GrowsFrom, GrowsTo, open)));
+    }
+
     void Street(TroddenWay w)
     {
         float reach = w.half * StreetGone + StreetStrays + Bend;
@@ -163,7 +176,7 @@ public sealed class TroddenMap
                     tone[c] = Mathf.Lerp(tone[c], -0.34f, rut);
                     return;
                 }
-                float edge = 0.5f * Noise(p, 3.4f, 13) + 0.25f * Noise(p, 1.2f, 17), bare = Fall(d, w.half * StreetFull + edge, w.half * StreetGone + 0.3f + edge);
+                float edge = 0.5f * Noise(p, 3.4f, 13) + 0.25f * Noise(p, 1.2f, 17), half = w.half * Grown(p, w.least), bare = Fall(d, half * StreetFull + edge, half * StreetGone + 0.3f + edge);
                 tread[c] = Mathf.Max(tread[c], w.wear * bare * (0.84f + 0.16f * Noise(p, 5.2f, 18)));
                 hollow[c] = Mathf.Max(hollow[c], 0.5f * bare * Mathf.Clamp01(0.15f + 0.95f * Noise(p, 2.6f, 14)));
                 litter[c] = Mathf.Max(litter[c], 0.22f * bare * Mathf.Clamp01(Noise(p, 2.1f, 19)));
@@ -214,6 +227,13 @@ public sealed class TroddenMap
                     float wet = Mathf.Max(mud * (0.72f + 0.35f * ragged), run);
                     Toned(0.95f * wet, -0.62f);
                     Hollow(0.95f * wet);
+                    break;
+                case TroddenWork.Puddle:
+                    float pool = Fall(d, -0.12f, 0.16f), wetted = Fall(d, 0f, 0.7f);
+                    Tread(0.1f, 0.8f);
+                    Toned(0.9f * wetted, -0.55f);
+                    Hollow(0.45f * wetted + 0.55f * pool);
+                    litter[c] *= 1f - pool;
                     break;
                 case TroddenWork.Fire:
                     Tread(1.8f, 3.4f);

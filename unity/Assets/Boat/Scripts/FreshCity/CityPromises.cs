@@ -14,7 +14,7 @@ public sealed class CityPromise
 
 public sealed class CityPromises
 {
-    public const float DoorGap = 1.2f, DoorStep = 0.8f, SeenWithin = 9f, CartMost = 0.2f, HomesLeast = 0.75f, FrontEvery = 3f;
+    public const float DoorGap = 1.2f, DoorStep = 0.8f, SeenWithin = 9f, CartMost = StreetGrades.StepsFrom + 0.01f, StairMost = 0.8f, Fifth = 0.2f, HomesLeast = 0.75f, FrontEvery = 3f;
 
     public readonly FreshCity city;
     public readonly List<CityPromise> all = new();
@@ -64,7 +64,7 @@ public sealed class CityPromises
     void Homes()
     {
         var p = Add("homes");
-        int wanted = level.Recipe.homes.wanted;
+        int wanted = level.Recipe.Homes;
         p.found = $"{city.plots.Houses} of {wanted}";
         if (city.plots.Houses < wanted * HomesLeast) p.wrong.Add("too few homes find ground: let people build steeper, or terraces lie closer");
     }
@@ -87,22 +87,23 @@ public sealed class CityPromises
     void NotTooSteep()
     {
         var p = Add("streets no steeper than who goes there can take");
-        float steepest = 0f, stairs = 0f;
+        float steepest = 0f, stairs = 0f, fifth = 0f;
         foreach (var w in level.ways)
         {
             bool cart = w.kind != CityStreetKind.Lane && !w.stair;
-            float most = cart ? Mathf.Max(CartMost, level.Recipe.ground.cartGrade * 1.5f) : level.Recipe.streets.steepest + 0.02f, worst = 0f;
+            float most = cart ? CartMost : StairMost, worst = 0f;
             var at = Vector2.zero;
             for (int k = 1; k < w.line.Count; k++)
             {
                 float run = (w.Flat(k) - w.Flat(k - 1)).magnitude, grade = Mathf.Abs(w.line[k].y - w.line[k - 1].y) / Mathf.Max(0.05f, run);
                 if (grade > StreetGrades.StepsFrom) stairs += run;
+                if (cart && grade > Fifth) fifth += run;
                 if (grade > worst) (worst, at) = (grade, w.Flat(k));
             }
             steepest = Mathf.Max(steepest, worst);
             if (worst > most) p.wrong.Add($"{w.name} climbs {worst * 100f:0} in 100, more than {(cart ? "a cart" : "a stair")} can: {Where(at)}");
         }
-        p.found = $"the steepest {steepest * 100f:0} in 100; {stairs:0} m of steps in {level.ways.Sum(w => w.Length):0} m";
+        p.found = $"the steepest {steepest * 100f:0} in 100; {stairs:0} m of steps and {fifth:0} m of cart way over 1 in 5, of {level.ways.Sum(w => w.Length):0} m";
     }
 
     void OnePiece()

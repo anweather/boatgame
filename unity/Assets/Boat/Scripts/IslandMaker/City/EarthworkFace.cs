@@ -11,6 +11,7 @@ public static class EarthworkFace
 
     public static KitRecipe Make(string kit, EarthworkLooks looks, float length, IReadOnlyList<float> heights, float ground, float from, EarthworkWear wear, int seed, Vector2 ends = default)
     {
+        if (looks.onEarth && looks.boarded != null) return EarthworkFaceBoarded.Make(kit, looks, length, heights, from, wear, seed, ends);
         float highest = 0f;
         foreach (float h in heights) highest = Mathf.Max(highest, h);
         var r = new KitRecipe(kit, Name, BuildingRole.Street, true, length, highest * SquareShelf.Lean + LipBack, seed) { Bones = BoneForm.Plain };
@@ -141,7 +142,7 @@ public static class EarthworkFace
         }
     }
 
-    static void Lip(GrownSkin g, float length, IReadOnlyList<float> heights, float from)
+    internal static void Lip(GrownSkin g, float length, IReadOnlyList<float> heights, float from)
     {
         int n = Mathf.Max(2, Mathf.CeilToInt(length / 0.5f));
         for (int k = 0; k < n; k++)

@@ -6,7 +6,7 @@ using UnityEngine;
 public static partial class SquareLaying
 {
     public const string Backrest = "backrest";
-    public const float UnderTheSill = 0.06f, DrawnIn = 0.3f;
+    public const float UnderTheSill = 0.06f, DrawnIn = 0.36f;
 
     static void Small(SquareLaid l)
     {
@@ -14,15 +14,16 @@ public static partial class SquareLaying
         bool small = site.radius < SmallTo, still = site.use == SquareUse.Quiet || site.use == SquareUse.Forecourt;
         if (!small && site.use == SquareUse.Crossing) Water(l, SquareKind.Fountain);
         if (l.Count(SquareKind.Fountain) == 0) Water(l, SquareKind.WallFountain);
-        ByTheWater(l, small ? 1 : 3);
         SeatsByTheStones(l, 2);
+        LampsByTheWater(l);
+        Few(l, small ? still ? 0 : 1 : Mathf.Clamp(Mathf.RoundToInt(site.radius / 5f) - 1, 1, 5));
+        if (!small) Carts(l, site.radius >= 16f ? 2 : 1);
+        SeatsBefore(l, small ? 1 : 3);
         int first = Mathf.Max(0, Array.IndexOf(KioskTrades, site.trade)), many = small || still ? 1 : site.radius >= 14f ? 3 : 2;
         if (!small || !still)
             for (int k = 0; k < many; k++) Kiosk(l, KioskTrades[(first + k) % KioskTrades.Length], k == 0);
         if (!small || !still) Tables(l, 1);
         Trees(l, small ? 1 : Mathf.Clamp(Mathf.RoundToInt(site.radius / 6f), 2, 5));
-        Few(l, small ? still ? 0 : 1 : Mathf.Clamp(Mathf.RoundToInt(site.radius / 5f) - 1, 1, 5));
-        if (!small) Carts(l, site.radius >= 16f ? 2 : 1);
     }
 
     static void Few(SquareLaid l, int stalls)
@@ -40,9 +41,14 @@ public static partial class SquareLaying
 
     static void ByTheWater(SquareLaid l, int seats)
     {
+        LampsByTheWater(l);
+        SeatsBefore(l, seats);
+    }
+
+    static void LampsByTheWater(SquareLaid l)
+    {
         var water = l.things.Find(t => t.kind == SquareKind.Fountain || t.kind == SquareKind.WallFountain);
         for (int k = 0; water.kind != null && k < (water.kind == SquareKind.Fountain ? 2 : 1); k++) LampBy(l, water.on.mid, water.kind == SquareKind.Fountain ? 3.9f : 2.6f);
-        SeatsBefore(l, seats);
     }
 
     static void LampBy(SquareLaid l, Vector2 water, float off)

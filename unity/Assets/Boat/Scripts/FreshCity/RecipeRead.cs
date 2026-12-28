@@ -136,7 +136,7 @@ public static class RecipeRead
         Must("great.type", r.great.type, "the great building");
         Must("districts", r.districts, "a city needs its districts, each with its reason");
         Must("ways", r.ways, "a city needs its main ways");
-        Must("homes.kinds", r.homes.kinds, "a city needs a house to live in");
+        Must("houses.kinds", r.houses.kinds, "a city needs a house to live in");
         Must("rowNames", r.rowNames, "names for its rows and lanes");
         if (wrong.Count > 0) return;
         if (Biomes.All.All(b => b.id != r.land.biome)) wrong.Add($"\"land.biome\": no kind of island is called \"{r.land.biome}\"{Near(r.land.biome, Biomes.All.Select(b => b.id))}");
@@ -157,11 +157,13 @@ public static class RecipeRead
         }
         foreach (string needed in new[] { Districts.Quay, Districts.MarketPlace, Districts.Great, Districts.Works })
             if (r.District(needed) == null) wrong.Add($"\"districts\": every city has its {needed}, and this one says none");
-        foreach (var (near, by) in r.trades.Select(t => (t.near, $"the {t.type}")).Concat(r.high == null ? Array.Empty<(string, string)>() : new[] { (r.high.near, $"the {r.high.type}") }).Concat(r.homes.greens.Select(g => (g, "a green"))).Concat(r.homes.poorIn.Select(p => (p, "the poor"))))
+        foreach (var (near, by) in r.trades.Select(t => (t.near, $"the {t.type}")).Concat(r.high == null ? Array.Empty<(string, string)>() : new[] { (r.high.near, $"the {r.high.type}") }).Concat(r.houses.greens.Select(g => (g, "a green"))).Concat(r.houses.poorIn.Select(p => (p, "the poor"))))
             if (r.District(near) == null) wrong.Add($"{by} is to lie by \"{near}\", which is none of its districts{Near(near ?? "", r.districts.Select(d => d.kind ?? ""))}");
         foreach (var w in r.ways)
             foreach (string place in new[] { w.from, w.to })
                 if (!MainWays.Places.Contains(place)) wrong.Add($"\"ways\": {w.name} goes by \"{place}\"{Near(place ?? "", MainWays.Places)}");
+        if (r.Homes == 0) wrong.Add("\"districts\": none says how many homes it has");
+        if (!SideStreets.CornerReasons.Contains(r.streets.unevenCorner)) wrong.Add($"\"streets.unevenCorner\": nothing called \"{r.streets.unevenCorner}\" can stand at a corner");
         if (r.great.deeps.Length == 0) wrong.Add("\"great.deeps\": the great building has no depth");
         foreach (string c in r.streets.corners)
             if (!SideStreets.CornerReasons.Contains(c)) wrong.Add($"\"streets.corners\": nothing called \"{c}\" can stand at a corner{Near(c ?? "", SideStreets.CornerReasons)}");

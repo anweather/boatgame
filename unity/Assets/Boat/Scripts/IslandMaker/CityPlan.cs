@@ -42,7 +42,7 @@ public sealed class CityPlan
     public int fieldCells;
     public readonly List<Vector2> caps = new();
     public float radius, landShare, marketRadius;
-    public bool floatingQuay, spread;
+    public bool floatingQuay, spread, wornEdges;
     public CityPlot great, shipyard;
     public CitySlip slip;
     public readonly List<CityStreet> streets = new();

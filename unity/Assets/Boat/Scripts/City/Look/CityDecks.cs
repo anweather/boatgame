@@ -56,7 +56,7 @@ public static class CityDecks
             if (deep < Least || chord < Least * 0.5f) continue;
             int own = seed + n * 97, row = n;
             foreach (var (left, right) in Free(-chord, chord, at - deep * 0.5f, at + deep * 0.5f, taken))
-                foreach (var (u, wide) in Parted(left, right, k => U(row * 31 + 2 + k * 5))) One(laid, kit, blocks, underfoot, ground, sea, middle + side * (u + wide * 0.5f) + front * at, front, wide, deep, own + Mathf.RoundToInt(u * 7f));
+                foreach (var (u, wide) in Parted(left, right, k => U(row * 31 + 2 + k * 5))) Cell(laid, kit, blocks, underfoot, ground, sea, middle + side * (u + wide * 0.5f) + front * at, front, wide, deep, own + Mathf.RoundToInt(u * 7f));
         }
     }
 
@@ -112,18 +112,47 @@ public static class CityDecks
 
     public static float Stands(CityPlan plan, CityUnderfoot underfoot, Vector2 p) => !underfoot.On(p, out float top) && Afloat(plan) && (p - plan.market).sqrMagnitude < 0.01f ? High(plan) : underfoot.At(p);
 
-    static void One(Laid laid, KitCity kit, CityBlocks blocks, CityUnderfoot underfoot, System.Func<Vector2, float> ground, float sea, Vector2 mid, Vector2 front, float wide, float deep, int seed)
+    public const float HullShare = 0.2f, SplitShare = 0.42f, HullLeast = 5.4f, SplitLeast = 4.8f, TurnMost = 7f, Wider = 0.32f;
+
+    static void Cell(Laid laid, KitCity kit, CityBlocks blocks, CityUnderfoot underfoot, System.Func<Vector2, float> ground, float sea, Vector2 mid, Vector2 front, float wide, float deep, int seed)
+    {
+        float roll = Seeded.Unit(seed, 11, Salt), at = Seeded.Unit(seed, 12, Salt);
+        var side = new Vector2(front.y, -front.x);
+        if (wide > HullLeast && roll < HullShare)
+        {
+            One(laid, kit, blocks, underfoot, ground, sea, mid, front, wide, deep, seed, 3);
+            return;
+        }
+        if (wide > SplitLeast && roll < HullShare + SplitShare)
+        {
+            float first = wide * Mathf.Lerp(0.36f, 0.64f, at), second = wide - first - Gap;
+            One(laid, kit, blocks, underfoot, ground, sea, mid - side * ((wide - first) * 0.5f), side, deep, first, seed + 1, 0);
+            One(laid, kit, blocks, underfoot, ground, sea, mid + side * ((wide - second) * 0.5f), Seeded.Unit(seed, 13, Salt) < 0.5f ? front : side, Seeded.Unit(seed, 13, Salt) < 0.5f ? second : deep, Seeded.Unit(seed, 13, Salt) < 0.5f ? deep : second, seed + 2, 1);
+            return;
+        }
+        float turn = (at * 2f - 1f) * TurnMost * Mathf.Deg2Rad, sine = Mathf.Abs(Mathf.Sin(turn));
+        var turned = new Vector2(front.x * Mathf.Cos(turn) - front.y * Mathf.Sin(turn), front.x * Mathf.Sin(turn) + front.y * Mathf.Cos(turn));
+        One(laid, kit, blocks, underfoot, ground, sea, mid, turned, wide - sine * deep * 0.8f - Wider * Seeded.Unit(seed, 14, Salt), deep - sine * wide * 0.55f, seed, at < 0.7f ? 0 : 2);
+    }
+
+    static void One(Laid laid, KitCity kit, CityBlocks blocks, CityUnderfoot underfoot, System.Func<Vector2, float> ground, float sea, Vector2 mid, Vector2 front, float wide, float deep, int seed, int kind)
     {
         if (ground(mid) > sea - WetUnder) return;
-        float y = laid.high + Uneven * (Seeded.Unit(seed, 1, Salt) * 2f - 1f), roll = Seeded.Unit(seed, 2, Salt);
-        int kind = roll < 0.42f ? 0 : roll < 0.68f ? 1 : 2;
+        float y = laid.high + Uneven * (Seeded.Unit(seed, 1, Salt) * 2f - 1f);
         var side = new Vector2(front.y, -front.x);
         var corner = mid + side * (wide * 0.5f) + front * (deep * 0.5f);
         blocks.kits.Add(new CityBlocks.Laid(kit.deck(kind, wide, deep, y - sea, seed), new Vector3(corner.x, sea, corner.y), CityBlocks.Facing(front), false));
-        blocks.held[blocks.kits.Count - 1] = new List<(Vector3, Vector3, Quaternion)> { (new Vector3(wide * 0.5f, y - sea - Solid * 0.5f, deep * 0.5f), new Vector3(wide + Gap, Solid, deep + Gap), Quaternion.identity) };
-        underfoot.Add(mid - front * (deep * 0.5f + Gap * 0.5f), mid + front * (deep * 0.5f + Gap * 0.5f), (wide + Gap) * 0.5f, y);
+        var solid = new List<(Vector3, Vector3, Quaternion)>();
+        foreach (var (from, to, half) in kit.walked(kind, wide, deep))
+        {
+            solid.Add((new Vector3((from + to) * 0.5f, y - sea - Solid * 0.5f, deep * 0.5f), new Vector3(to - from, Solid, half * 2f), Quaternion.identity));
+            Vector2 a = mid + side * (wide * 0.5f - from), b = mid + side * (wide * 0.5f - to);
+            underfoot.Add(a, b, half, y);
+        }
+        blocks.held[blocks.kits.Count - 1] = solid;
         laid.decks++;
         laid.area += wide * deep;
+        if (kind == 3) return;
         int ropes = Mathf.Max(1, Mathf.RoundToInt(wide / LashedEvery));
         for (int k = 0; k < ropes; k++)
         {

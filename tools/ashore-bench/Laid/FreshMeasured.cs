@@ -39,8 +39,8 @@ public static class FreshMeasured
         Row("quay from the harbour of the land read, m", F((plan.quay - new LandRead(land).harbour.shore).magnitude));
         Row("homes", $"{homes.Count}");
         Row("buildings", $"{plan.plots.Count}");
-        var off = homes.Select(p => Off(walked, p)).ToList();
-        Row("homes over 1 m from their street's edge", $"{off.Count(o => o.gap > 1f)}");
+        var off = homes.Select(p => Off(plan, walked, p)).ToList();
+        Row("homes over 1 m from their street's or square's edge", $"{off.Count(o => o.gap > 1f)}");
         Row("homes over 2.5 m from their street's edge", $"{off.Count(o => o.gap > 2.5f)}");
         Row("homes over 1 m above or below their street", $"{off.Count(o => Mathf.Abs(o.high) > 1f)}");
         Row("retaining wall, m", F(shape.beds.runs.Sum(r => r.Length)));
@@ -76,19 +76,31 @@ public static class FreshMeasured
         var (corners, bare) = Corners(plan, walked);
         Row("corners", $"{corners}");
         Row("corners with nothing there", $"{bare}");
-        float both = 0f, one = 0f, seen = 0f;
+        float built = 0f, both = 0f, one = 0f, seen = 0f;
+        var shares = new List<(string name, float metres, float left, float right, bool core)>();
         foreach (var s in walked)
+        {
+            float metres = 0f, lefts = 0f, rights = 0f;
             foreach (var (at, way) in Along(s, Every))
             {
+                if (OnASquare(plan, at)) continue;
+                built += Every;
                 var side = new Vector2(way.y, -way.x);
                 bool left = Fronted(plan, at, side, s.way.halfWidth), right = Fronted(plan, at, -side, s.way.halfWidth);
+                (metres, lefts, rights) = (metres + Every, lefts + (left ? Every : 0f), rights + (right ? Every : 0f));
                 both += left && right ? Every : 0f;
                 one += left || right ? Every : 0f;
                 seen += plan.great != null && Sees(shape, at, plan.great.at) ? Every : 0f;
             }
-        Row("street with houses on both sides, %", F(100f * both / all));
-        Row("street with a house on one side at least, %", F(100f * one / all));
-        Row("street from where the great house can be seen, %", F(100f * seen / all));
+            if (metres > 0f) shares.Add((s.name + (StreetUpkeep.Lane(s) ? " (lane)" : ""), metres, lefts, rights, Between(plan, s)));
+        }
+        var core = shares.Where(o => o.core && !o.name.EndsWith("(lane)")).ToList();
+        if (core.Count > 0) Row("street sides built on between the landing, the market and the great house, lanes and squares left out, %", F(100f * core.Sum(o => o.left + o.right) / core.Sum(o => o.metres * 2f)));
+        if (fresh != null)
+            foreach (var g in shares.GroupBy(o => o.name).OrderByDescending(g => g.Sum(o => o.metres))) Console.WriteLine($"street\t{g.Key}\t{F(g.Sum(o => o.metres))} m\t{F(100f * Mathf.Max(g.Sum(o => o.left), g.Sum(o => o.right)) / g.Sum(o => o.metres))} % and {F(100f * Mathf.Min(g.Sum(o => o.left), g.Sum(o => o.right)) / g.Sum(o => o.metres))} %\t{(g.Any(o => o.core) ? "core" : "")}");
+        Row("street with houses on both sides, squares left out, %", F(100f * both / built));
+        Row("street with a house on one side at least, %", F(100f * one / built));
+        Row("street from where the great house can be seen, %", F(100f * seen / built));
         var graph = new Walks(plan);
         var doors = homes.Select(p => p.Building + p.front * (p.BuildingDepth * 0.5f)).ToList();
         void Walk(string what, IEnumerable<Vector2> to)
@@ -124,12 +136,14 @@ public static class FreshMeasured
 
     static bool InTown(CityPlan plan, CityStreet s) => s.way.points.Any(p => plan.plots.Any(o => (o.at - Flat(p)).magnitude < 30f)) && s.way.points.Average(p => (Flat(p) - plan.market).magnitude) < 420f;
 
-    static (float gap, float high) Off(List<CityStreet> streets, CityPlot p)
+    static (float gap, float high) Off(CityPlan plan, List<CityStreet> streets, CityPlot p)
     {
         var door = p.Building + p.front * (p.BuildingDepth * 0.5f);
         float best = float.MaxValue, high = 0f;
         foreach (var s in streets)
             if (s.way.Nearest(door, out float y) - s.way.halfWidth is var d && d < best) (best, high) = (d, p.floor - y);
+        foreach (var (at, radius, top) in plan.areas.Where(a => a.radius > 8f).Select(a => (a.at, a.radius, a.top)).Append((plan.market, plan.marketRadius, p.floor)))
+            if ((door - at).magnitude - radius is var d && d < best) (best, high) = (d, top > float.MinValue ? p.floor - top : 0f);
         return (best, high);
     }
 
@@ -149,6 +163,10 @@ public static class FreshMeasured
             left -= far - gone;
         }
     }
+
+    static bool OnASquare(CityPlan plan, Vector2 at) => (at - plan.market).magnitude < plan.marketRadius || plan.areas.Any(a => a.radius > 8f && (a.at - at).magnitude < a.radius);
+
+    static bool Between(CityPlan plan, CityStreet s) => plan.great != null && Along(s, Every).DefaultIfEmpty().Average(o => Mathf.Min(FreshLines.Off(o.at, plan.quay, plan.market), FreshLines.Off(o.at, plan.market, plan.great.at))) < 55f;
 
     static bool Fronted(CityPlan plan, Vector2 at, Vector2 side, float half)
     {
@@ -170,17 +188,20 @@ public static class FreshMeasured
 
     static (int, int) Ends(CityPlan plan, List<CityStreet> streets)
     {
-        int ends = 0, without = 0;
+        var ends = DeadEnds(plan, streets).ToList();
+        return (ends.Count, ends.Count(e => !Something(plan, Flat(e.first ? e.of.way.points[0] : e.of.way.points[^1]), 9f)));
+    }
+
+    public static IEnumerable<(CityStreet of, bool first)> DeadEnds(CityPlan plan, List<CityStreet> streets)
+    {
         foreach (var s in streets)
-            foreach (var e in new[] { s.way.points[0], s.way.points[^1] })
+            foreach (bool first in new[] { true, false })
             {
-                var at = Flat(e);
+                var at = Flat(first ? s.way.points[0] : s.way.points[^1]);
                 if (plan.streets.Any(o => o != s && o.way.Nearest(at, out _) < o.way.halfWidth + 1.6f) || plan.areas.Any(a => a.radius > 0f && (a.at - at).magnitude < a.radius + 2f) || (at - plan.quay).magnitude < 12f) continue;
                 if (plan.wall != null && plan.wall.gates.Any(g => (g.at - at).magnitude < 14f) || (at - plan.market).magnitude > 260f) continue;
-                ends++;
-                if (!Something(plan, at, 9f)) without++;
+                yield return (s, first);
             }
-        return (ends, without);
     }
 
     static (int, int) Corners(CityPlan plan, List<CityStreet> streets)
