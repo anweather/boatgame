@@ -67,10 +67,18 @@ and the sailing word follows once in brackets.
   hinterland, people, night and voice, each part's data in its own module. Two kinds may share a plan or a ground, nothing
   else. A kind's id is its city theme's.
 
+**Kept bank**
+: A stretch of a stream's bank that people hold with stones, stakes and planted willows (`BankKept`, #1770), from kept to
+  **forsaken**; the weakest piece goes first, and a storm takes its bite there.
+
 **Land signs**
 : What an island gives of itself past where it can be seen (`LandSigns`, only the smoke drawn, behind `-far-sights`, off): the
   **standing cloud** over a high island while the others drift, the **lagoon's green** on a cloud's belly, and a lived-in or
   burning island's smoke by day and **glow** by night. Only ever over land; none proves nothing.
+
+**Long ages** (the)
+: The thousands of years of water that shape an island once, as it is made (`LongAges`, #1770): valleys, spurs, stream beds.
+  A storm works by the same rule, in minutes and in the soil only (`StormGround`).
 
 **Night look**
 : The colours a great city's night is lit in (C111, `NightLook`, its data in `CityNights`): its windows' light, its lamps'
