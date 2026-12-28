@@ -7,6 +7,7 @@
 float4 _PeakCap, _PeakCapAt, _PeakCapWay, _PeakCapReach;
 
 static const float CapUnder = 0.6, CapHighest = 1.2, CapTailWide = 1.3, CapPours = 0.55, CapPouredBy = 0.4, CapTorn = 0.34, CapTornLee = 1.0, CapLeast = 0.03, CapWhole = 0.4;
+static const float CapGoneFrom = 0.7, CapGone = 1.2;
 
 float CapBroad(float2 xz, float size, float slice)
 {
@@ -36,7 +37,7 @@ float CapEnvelope(float3 q, out float local)
         bool under = round > 0.0 && h < 1.0;
         local = under ? saturate(h) : 1.0;
         float whole = round * (1.0 - local * local) * smoothstep(-CapUnder * tall, 0.1 * tall, poured);
-        float eaten = (torn * 0.6 + lumps * 0.4) * lerp(CapTorn, CapTornLee, smoothstep(0.05, 0.75, tail));
+        float eaten = (torn * 0.6 + lumps * 0.4) * lerp(CapTorn, CapTornLee, smoothstep(0.05, 0.75, tail)) + CapGone * smoothstep(CapGoneFrom, 1.0, tail);
         thick = under ? saturate(whole * lerp(0.8, 1.15, _PeakCap.x) - eaten + CapWhole * (1.0 - tail) * whole) : 0.0;
     }
     return thick;
