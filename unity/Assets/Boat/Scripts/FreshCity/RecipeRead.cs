@@ -127,6 +127,8 @@ public static class RecipeRead
 
     static void Checked(CityRecipe r, List<string> wrong)
     {
+        foreach (var (which, square) in new[] { ("landing", r.landing), ("market.square", r.market.square), ("great.square", r.great.square) })
+            if (Array.IndexOf(SquareForm.Shapes, square.shape) < 0) wrong.Add($"{which}: no shape \"{square.shape}\"; it may be {string.Join(", ", SquareForm.Shapes)}");
         void Must(string name, object value, string what)
         {
             if (value == null || value is ICollection { Count: 0 }) wrong.Add($"\"{name}\" is not said: {what}");

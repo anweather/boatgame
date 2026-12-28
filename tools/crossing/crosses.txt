@@ -262,6 +262,7 @@ Far/WorldShapes.cs
 FreshCity/BoardedGround.cs
 FreshCity/CityRecipe.cs
 FreshCity/CityWalked.cs
+FreshCity/CourtForms.cs
 FreshCity/Districts.cs
 FreshCity/FreshBanks.cs
 FreshCity/FreshLand.cs
@@ -947,6 +948,7 @@ IslandMaker/Spires/SpireWay.cs
 IslandMaker/SquareShelf.cs
 IslandMaker/Squares/CitySquareSites.cs
 IslandMaker/Squares/SquareFilling.cs
+IslandMaker/Squares/SquareForm.cs
 IslandMaker/Squares/SquareGrounds.cs
 IslandMaker/Squares/SquareLaying.cs
 IslandMaker/Squares/SquarePiece.cs

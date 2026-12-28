@@ -57,7 +57,7 @@ public sealed class SideStreets
             if (level.ByTheHall(p, LaneHalf + 1.5f)) return false;
             foreach (var w in level.ways)
                 if (System.Array.IndexOf(but, w) < 0 && w.Nearest(p, out _) < w.half + LaneHalf + 2f) return false;
-            if (level.courts.Exists(c => (c.at - p).magnitude < c.radius)) return false;
+            if (level.courts.Exists(c => c.Off(p) < 0f)) return false;
         }
         return true;
     }
@@ -174,11 +174,19 @@ public sealed class SideStreets
             for (int j = 0; j < i; j++)
             {
                 var (a, b) = (level.ways[i], level.ways[j]);
-                bool touch = Touches(a, b) || Touches(b, a) || level.courts.Exists(c => a.Nearest(c.at, out _) < c.radius + 1f && b.Nearest(c.at, out _) < c.radius + 1f);
+                bool touch = Touches(a, b) || Touches(b, a) || level.courts.Exists(c => Reaches(a, c) && Reaches(b, c));
                 if (touch) piece[Of(i)] = Of(j);
             }
         for (int k = 0; k < piece.Length; k++) piece[k] = Of(k);
         return piece;
+    }
+
+    static bool Reaches(FreshWay w, FreshCourt c)
+    {
+        if (c.form == null) return w.Nearest(c.at, out _) < c.radius + 1f;
+        for (int k = 0; k < w.line.Count; k++)
+            if (c.Off(w.Flat(k)) < 1f) return true;
+        return false;
     }
 
     static bool Touches(FreshWay a, FreshWay b) => b.Nearest(a.Flat(0), out _) < b.half + 1.6f || b.Nearest(a.Flat(a.line.Count - 1), out _) < b.half + 1.6f;

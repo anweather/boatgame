@@ -15,3 +15,14 @@
 4. **People to the waist in the deck, and arms held out:** both were the bench's. The game puts feet on the quay's deck already, and moves the arms of somebody at work up and down; the bench held one moment of it still. The bench does the first as the game does, and stands them with their arms down.
 5. **The stilt market** has no great roof now, stalls under small ones, and canoes moored all round the deck with their long side to it.
 6. **The cone:** the blank wall is gone with the 3 m rule. Terraces go up first where a ship sees them. Of its houses 89% are seen from 300 m out, spread over 67 m of height (before: 70%). Its island is another (seed 15).
+
+## A square's own shape (round 2)
+
+[The grey plans side by side](grey-plans.jpg) and [each market from above and at eye height](squares.jpg). A recipe says it in `market.square`, `great.square` and `landing`; what stands in a square still follows the squares' own rules.
+
+- **Chalk:** the market is a wedge of 60 m, broad where the ways part, narrow toward the ships, falling a little with the hill. The hall's court is a yard its buildings close.
+- **Cone:** the market is a flight of broad steps straight up the slope, stalls on each level. Its court round the fire stays round.
+- **Stilt:** the market is the water between decks, canoes moored on both sides of them, its walks crossing over.
+- **Landings** are long, along the shore, in all three.
+
+Laying them found a real fault: a cottage by a court could stand against a lane that runs 3 m higher. It keeps off now.

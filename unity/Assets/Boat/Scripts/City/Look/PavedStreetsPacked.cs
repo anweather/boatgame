@@ -28,12 +28,12 @@ public sealed partial class PavedStreets
             for (int k = 0; k <= n; k++)
             {
                 float a = 2f * Mathf.PI * (k % n) / n;
-                var q = p.line[0] + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (p.half - KerbWide * 0.5f);
+                var q = p.line[0] + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (p.Rim(new Vector2(Mathf.Cos(a), Mathf.Sin(a))) - KerbWide * 0.5f);
                 at.Add(q);
                 on.Add(Kerbed(p, q, 0f));
             }
             Runs(p, at, on, null, into);
-            if (p.half >= PatternFrom) Pattern(p, into);
+            if (p.Inner >= PatternFrom) Pattern(p, into);
             return;
         }
         foreach (float sign in new[] { -1f, 1f })
@@ -72,17 +72,17 @@ public sealed partial class PavedStreets
     void Pattern(Piece p, List<Block> into)
     {
         Ring(p, DrainAt, into);
-        Ring(p, p.half * StarFrom, into);
-        Ring(p, p.half * OuterRing, into);
-        Ring(p, p.half * OuterRing + KerbWide + 0.02f, into);
+        Ring(p, p.Inner * StarFrom, into);
+        Ring(p, p.Inner * OuterRing, into);
+        Ring(p, p.Inner * OuterRing + KerbWide + 0.02f, into);
         for (int k = 0; k < Points; k++)
         {
             var way = Turned(p.way[0], 2f * Mathf.PI * k / Points);
-            Inlaid(p, p.line[0] + way * (p.half * StarFrom + KerbWide * 0.6f), p.line[0] + way * (p.half * (k % 2 == 0 ? StarPast : StarTo)), into);
+            Inlaid(p, p.line[0] + way * (p.Inner * StarFrom + KerbWide * 0.6f), p.line[0] + way * (p.Inner * (k % 2 == 0 ? StarPast : StarTo)), into);
         }
         for (int k = 0; k < Points; k++)
             foreach (int hand in new[] { -1, 1 })
-                if (k % 2 == 0) Inlaid(p, p.line[0] + Turned(p.way[0], 2f * Mathf.PI * k / Points) * (p.half * StarPast), p.line[0] + Turned(p.way[0], 2f * Mathf.PI * (k + hand * 0.5f) / Points) * (p.half * StarFrom * 1.5f), into);
+                if (k % 2 == 0) Inlaid(p, p.line[0] + Turned(p.way[0], 2f * Mathf.PI * k / Points) * (p.Inner * StarPast), p.line[0] + Turned(p.way[0], 2f * Mathf.PI * (k + hand * 0.5f) / Points) * (p.Inner * StarFrom * 1.5f), into);
     }
 
     static Vector2 Turned(Vector2 way, float by) => new(way.x * Mathf.Cos(by) - way.y * Mathf.Sin(by), way.x * Mathf.Sin(by) + way.y * Mathf.Cos(by));

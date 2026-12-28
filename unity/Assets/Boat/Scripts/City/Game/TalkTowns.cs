@@ -103,7 +103,7 @@ public static partial class TalkTowns
             if (!p.Open) g.buildings.Add(new TalkBox { at = p.Building, front = p.front, width = p.BuildingWidth, depth = p.BuildingDepth, what = p.type.name });
         foreach (var p in plan.open) g.open.Add(new TalkBox { at = p.at, front = p.front, width = p.width, depth = p.depth, what = p.use ?? "open plot" });
         foreach (var a in plan.areas)
-            if (plan.boarded && a.radius > 0f) g.decks.Add((a.at, a.radius));
+            if (plan.boarded && a.radius > 0f) Decks(g, a);
         foreach (var a in plan.areas)
             if (a.kind == CityOpen.Green) g.greens.Add(new TalkBox { at = a.at, front = a.front, width = a.width, depth = a.depth, what = a.kind });
         if (plan.wall != null && plan.wall.Stands)
@@ -129,6 +129,23 @@ public static partial class TalkTowns
         }
         return g;
     }
+
+    static void Decks(TownGround g, CityArea a)
+    {
+        if (a.form == null)
+        {
+            g.decks.Add((a.at, a.radius));
+            return;
+        }
+        int n = Mathf.CeilToInt(a.radius / DeckEvery);
+        for (int k = 0; k < (n * 2 + 1) * (n * 2 + 1); k++)
+        {
+            var p = a.at + new Vector2(k % (n * 2 + 1) - n, k / (n * 2 + 1) - n) * DeckEvery;
+            if (a.form.Off(p) < -DeckHalf && !a.form.InTheWater(p, DeckHalf)) g.decks.Add((p, DeckHalf));
+        }
+    }
+
+    const float DeckEvery = 2f, DeckHalf = 1.6f;
 
     public static void Land(TalkTown t, IslandShape shape, float pad = 80f)
     {

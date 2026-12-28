@@ -39,7 +39,7 @@ public static class LevelPlaces
 
     public static float Round(CityArea a) => a.floor > 0f ? a.floor : a.radius;
 
-    public static float TopAt(CityArea a, Vector2 p) => Set(a) && (p - Middle(a)).magnitude <= Round(a) && (a.shelf == null || a.shelf.Off(p) <= 0f) ? a.top : float.NegativeInfinity;
+    public static float TopAt(CityArea a, Vector2 p) => a.form != null ? a.form.Off(p) <= 0f ? a.form.YAt(p) : float.NegativeInfinity : Set(a) && (p - Middle(a)).magnitude <= Round(a) && (a.shelf == null || a.shelf.Off(p) <= 0f) ? a.top : float.NegativeInfinity;
 
     public static bool Reaches(CityStreet s, CityArea a)
     {

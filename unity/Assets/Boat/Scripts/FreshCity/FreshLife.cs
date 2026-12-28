@@ -5,7 +5,7 @@ using UnityEngine;
 // Step 8 of a fresh city (#1792): work and life. What the planner found is told as the plain record every part of the game reads (CityPlan: streets, places, plots, what stands in the streets), with none of today's planner asked: the paving, the squares' rules, the houses, the walls and the people take it from there. Then what the days need: lamps where the next is always seen, a well, a trough, a tree or a bench at the corners given to them, nets and boats by the landing, wood and barrels in the lanes, fields and gardens on the good soil.
 public sealed class FreshLife
 {
-    public const float Carry = 62f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, PierPast = 14f, SquareSunk = 0.1f, Tucked = 1f, SeatWithin = 0.35f, MooredOff = 0.9f, MooredEvery = 5f, CanoesCrowd = 42f, CanoesNear = 26f;
+    public const float Carry = 62f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, PierPast = 14f, SquareSunk = 0.1f, StepsSunk = 0.38f, Tucked = 1f, SeatWithin = 0.35f, MooredOff = 0.9f, MooredEvery = 5f, CanoesCrowd = 42f, CanoesNear = 26f;
 
     public readonly FreshPlots plots;
     public readonly Levelled level;
@@ -22,7 +22,7 @@ public sealed class FreshLife
         var theme = CityRecipes.ThemeOf(Recipe);
         plan = new CityPlan
         {
-            theme = theme, name = name, centre = districts.market, market = districts.market, marketRadius = level.MarketRadius, radius = 260f, wind = districts.read.land.weatherFrom,
+            theme = theme, name = name, centre = districts.market, market = level.courts[1].at, marketRadius = level.courts[1].form?.Within ?? level.MarketRadius, marketForm = level.courts[1].form, radius = 260f, wind = districts.read.land.weatherFrom,
             quay = harbour.shore, seaward = harbour.seaward, quayEnd = harbour.shore + harbour.seaward * (harbour.deepOff + PierPast), housesWanted = plots.Houses, landShare = 1f,
         };
         plan.wornEdges = !Boarded;
@@ -86,8 +86,19 @@ public sealed class FreshLife
         }
     }
 
+    bool OnBroadSteps(Vector2 p) => level.courts.Exists(c => c.form != null && c.form.tread > 0f && c.Off(p) < -0.5f);
+
     void Street(FreshWay w, int from, int to, bool bridge = false)
     {
+        for (int k = from; k <= to; k++)
+        {
+            if (!OnBroadSteps(w.Flat(k))) continue;
+            int on = k;
+            while (on < to && OnBroadSteps(w.Flat(on + 1))) on++;
+            if (k > from) Street(w, from, k - 1, bridge);
+            if (on < to) Street(w, on + 1, to, bridge);
+            return;
+        }
         if (to - from < 1) return;
         var way = new Way { kind = bridge ? WayKind.Bridge : w.rank == RoadRank.Major ? WayKind.MainStreet : w.rank == RoadRank.Minor ? WayKind.Street : WayKind.Path, halfWidth = w.half, grade = 1f, laid = true };
         for (int k = from; k <= to; k++) way.points.Add(AsStood(w.line[k]));
@@ -119,9 +130,15 @@ public sealed class FreshLife
     void Places()
     {
         foreach (var c in level.courts)
-            plan.areas.Add(new CityArea { kind = c.kind == "market" ? CityYard.Square : CityPlaces.Kind, name = c.kind == "market" ? null : c.name, at = c.at, radius = c.radius, width = c.radius * 2f, depth = c.radius * 2f, top = AsStood(c.at, c.y), whole = true, use = c.kind == "market" ? null : CityPlaces.Sarsen });
+            plan.areas.Add(new CityArea { kind = c.kind == "market" ? CityYard.Square : CityPlaces.Kind, name = c.kind == "market" ? null : c.name, at = c.at, radius = c.radius, form = Stood(c.form), front = c.form != null ? c.form.Across : Vector2.up, width = c.radius * 2f, depth = c.radius * 2f, top = AsStood(c.at, c.y), whole = true, use = c.kind == "market" ? null : CityPlaces.Sarsen });
         foreach (var c in plots.streets.corners)
             if (SideStreets.Square(c)) plan.areas.Add(new CityArea { kind = CityPlaces.Kind, name = $"{c.ways[0].name} corner", at = c.at, radius = SideStreets.CornerRound, width = SideStreets.CornerRound * 2f, depth = SideStreets.CornerRound * 2f, top = AsStood(c.at, c.y), whole = true, use = c.reason == "well" ? CityPlaces.Well : CityPlaces.Yard });
+    }
+
+    SquareForm Stood(SquareForm f)
+    {
+        if (f != null && Boarded) f.y = AsStood(f.at, f.y);
+        return f;
     }
 
     void Greens()
@@ -224,6 +241,14 @@ public sealed class FreshLife
     void Moored()
     {
         var c = level.courts[1];
+        if (c.form != null)
+        {
+            foreach (var (on, outward, from, left) in c.form.AlongTheRim(MooredEvery))
+                if (from > 1f && left > 1f) Put(Recipe.things.afloat, on + outward * MooredOff, -outward, new Vector2(outward.y, -outward.x));
+            foreach (var (way, half, along, far) in new[] { (c.form.Across, c.form.poolWide, c.form.axis, c.form.poolLong), (-c.form.Across, c.form.poolWide, c.form.axis, c.form.poolLong) })
+                for (float t = -far * 0.5f + 3f; t <= far * 0.5f - 3f; t += MooredEvery) Put(Recipe.things.afloat, c.at + way * (half * 0.5f - MooredOff) + along * t, way, along);
+            return;
+        }
         float round = c.radius + MooredOff;
         int many = Mathf.FloorToInt(round * Mathf.PI * 2f / MooredEvery);
         for (int k = 0; k < many; k++)
@@ -279,7 +304,7 @@ public sealed class FreshLife
         float along = Vector2.Dot(off, plan.seaward);
         if (along > 0.4f && along < (plan.quayEnd - plan.quay).magnitude && Mathf.Abs(off.x * plan.seaward.y - off.y * plan.seaward.x) < QuayHalf) return Mathf.Min(h, UnderTheBoards);
         foreach (var c in level.courts)
-            if ((p - c.at).sqrMagnitude < (c.radius - 0.2f) * (c.radius - 0.2f)) return h - SquareSunk;
+            if (c.Off(p) < -0.2f) return h - (c.form is { tread: > 0f } ? StepsSunk : SquareSunk);
         return h;
     }
 

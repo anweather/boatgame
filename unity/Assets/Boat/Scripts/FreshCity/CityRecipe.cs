@@ -52,8 +52,20 @@ public sealed class DistrictRecipe
     [Held("its colour on the map, three numbers", 0f, 1f)] public float[] paint = { 0.6f, 0.6f, 0.6f };
 }
 
+public sealed class SquareRecipe
+{
+    [Held("its shape: round, oblong, wedge, flight, basin or yard")] public string shape = SquareForm.Round;
+    [Held("how long it is, m; round asks for none", 0f, 90f)] public float length = 30f;
+    [Held("how wide it is, m", 0f, 60f)] public float wide = 22f;
+    [Held("a wedge's narrow end, m", 0f, 40f)] public float narrow = 8f;
+    [Held("how much a wedge may fall along its length, rise over run", 0f, 0.12f)] public float falls = 0.05f;
+    [Held("how deep each step of a flight is, m", 3f, 14f)] public float tread = 6f;
+    [Held("how broad the decks round a basin's water are, m", 2f, 14f)] public float deck = 6f;
+}
+
 public sealed class MarketRecipe
 {
+    [Held("its shape")] public SquareRecipe square = new();
     [Held("the least from the landing, m", 0f, 400f)] public float least = 92f;
     [Held("the most from the landing, m", 20f, 500f)] public float most = 180f;
     [Held("its half width, m", 6f, 40f)] public float radius = 19f;
@@ -65,6 +77,7 @@ public sealed class MarketRecipe
 
 public sealed class GreatRecipe
 {
+    [Held("its court's shape")] public SquareRecipe square = new();
     [Held("the great building, a type of the city's kit")] public string type;
     [Held("what its court is called")] public string court = "the great court";
     [Held("its width, m", 4f, 40f)] public float wide = 14f;
@@ -207,6 +220,7 @@ public sealed class CityRecipe
     [Held("its land")] public LandRecipe land = new();
     [Held("how its people read the land")] public ReadRecipe read = new();
     [Held("how they mind a climb")] public ClimbRecipe climb = new();
+    [Held("the shape of its landing")] public SquareRecipe landing = new();
     [Held("its market")] public MarketRecipe market = new();
     [Held("its great building")] public GreatRecipe great = new();
     [Held("its districts, each with its reason")] public DistrictRecipe[] districts = Array.Empty<DistrictRecipe>();

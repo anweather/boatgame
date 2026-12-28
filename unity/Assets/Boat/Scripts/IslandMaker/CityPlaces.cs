@@ -12,7 +12,7 @@ public static class CityPlaces
 
     public static bool IsPlace(CityArea a) => a.kind == Kind;
 
-    public static CityArea PlaceAt(CityPlan plan, Vector2 p) => plan.areas.Find(a => IsPlace(a) && (a.at - p).magnitude <= a.radius);
+    public static CityArea PlaceAt(CityPlan plan, Vector2 p) => plan.areas.Find(a => IsPlace(a) && a.Off(p) <= 0f);
 
     public sealed class Said
     {

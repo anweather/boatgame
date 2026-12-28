@@ -7,6 +7,11 @@ public sealed class FreshCourt
     public string kind, name;
     public Vector2 at;
     public float radius, y, ring;
+    public SquareForm form;
+
+    public float Off(Vector2 p) => form != null ? form.Off(p) : (p - at).magnitude - radius;
+
+    public float YAt(Vector2 p) => form != null ? form.YAt(p) : y;
 }
 
 public sealed class FreshStrip
@@ -54,9 +59,9 @@ public sealed class Levelled
         read = d.read;
         var mid = Vector2.Lerp(d.quay, d.market, 0.75f);
         before = LandField.Of((int)(Edge * 2f / Fine) + 1, Fine, new Vector2(Mathf.Round(mid.x), Mathf.Round(mid.y)) - new Vector2(Edge, Edge), p => read.land.worn[p]);
-        Court("landing", "the landing", d.quay - d.seaward * 6f, QuayRadius, 3f);
-        Court("market", "the market", d.market, MarketRadius, 9f);
-        Court("great", Recipe.great.court, d.great, GreatRadius, 5f);
+        Court("landing", "the landing", d.quay - d.seaward * 6f, QuayRadius, 3f, Recipe.landing);
+        Court("market", "the market", d.market, MarketRadius, 9f, Recipe.market.square);
+        Court("great", Recipe.great.court, d.great, GreatRadius, 5f, Recipe.great.square);
         var hard = new FreshWay { name = "The Hard", why = "from the ships to the landing", main = true, rank = RoadRank.Major, half = 4f };
         var to = courts[0].at - d.read.harbour.shore;
         for (int k = 0; k <= 4; k++) hard.line.Add(new Vector3(d.read.harbour.shore.x + to.x * k / 4f, Mathf.Lerp(OverDeck, courts[0].y, k / 3f), d.read.harbour.shore.y + to.y * k / 4f));
@@ -99,8 +104,13 @@ public sealed class Levelled
         }
     }
 
-    void Court(string kind, string name, Vector2 at, float radius, float ring)
+    void Court(string kind, string name, Vector2 at, float radius, float ring, SquareRecipe asked)
     {
+        if (asked.shape != SquareForm.Round && CourtForms.Laid(this, kind, at, asked) is { } form)
+        {
+            courts.Add(new FreshCourt { kind = kind, name = name, at = form.at, radius = form.Widest, ring = ring, y = form.y, form = form });
+            return;
+        }
         float sum = 0f;
         int n = 0;
         for (float y = -radius; y <= radius; y += 2f)
@@ -124,7 +134,7 @@ public sealed class Levelled
             for (int k = 0; k < 48; k++)
             {
                 float a = k * Mathf.PI / 24f, low = c.y, high = c.y, wet = 0f;
-                Vector2 way = new(Mathf.Cos(a), Mathf.Sin(a)), side = new(way.y, -way.x), at = c.at + way * (c.radius + 1.5f + deep * 0.5f);
+                Vector2 way = new(Mathf.Cos(a), Mathf.Sin(a)), side = new(way.y, -way.x), at = c.at + way * ((c.form != null ? c.form.Reach(way) : c.radius) + 1.5f + deep * 0.5f);
                 bool clear = true;
                 for (float y = -deep * 0.5f - 2f; y <= deep * 0.5f + 2f; y += 2f)
                     for (float x = -HallWide * 0.5f - 2f; x <= HallWide * 0.5f + 2f; x += 2f)
@@ -153,7 +163,7 @@ public sealed class Levelled
         return Mathf.Abs(Vector2.Dot(d, hallFront)) < hallDeep * 0.5f + past && Mathf.Abs(d.x * hallFront.y - d.y * hallFront.x) < HallWide * 0.5f + past;
     }
 
-    public FreshCourt CourtAt(Vector2 p, float past = 0f) => courts.Find(c => (c.at - p).magnitude <= c.radius + past);
+    public FreshCourt CourtAt(Vector2 p, float past = 0f) => courts.Find(c => c.Off(p) <= past);
 
     public void Graded(FreshWay w, float grade)
     {
@@ -166,7 +176,7 @@ public sealed class Levelled
             if (k > 0) along[k] = along[k - 1] + (w.Flat(k) - w.Flat(k - 1)).magnitude;
             hill[k] = Mathf.Max(OverSea, before[w.Flat(k)]);
             var c = CourtAt(w.Flat(k), 1.5f);
-            if (c != null) pins.Add((k, c.y));
+            if (c != null) pins.Add((k, c.YAt(w.Flat(k))));
             else if (k == 0 || k == n - 1)
                 foreach (var o in ways)
                     if (o.Nearest(w.Flat(k), out float y) < o.half + 1.5f)
@@ -268,14 +278,14 @@ public sealed class Levelled
         foreach (var c in courts)
             foreach (int o in Round(c.at, c.radius + c.ring + 6f))
             {
-                float off = (before.At(o) - c.at).magnitude - c.radius, h = before.v[o];
-                bool within = off <= 1.2f || off <= c.ring && Mathf.Abs(h - c.y) < WallHigh && Kept(before.At(o), true);
+                float off = c.Off(before.At(o)), h = before.v[o], level = c.YAt(before.At(o));
+                bool within = off <= 1.2f || off <= c.ring && Mathf.Abs(h - level) < WallHigh && Kept(before.At(o), true);
                 if (within && (off < nearest[o] - 3f || off <= 1.2f))
                 {
-                    ground.v[o] = c.y;
+                    ground.v[o] = level;
                     owner[o] = 1000 + courts.IndexOf(c);
                 }
-                else if (owner[o] < 0 && h > 0.2f) ground.v[o] = Mathf.Clamp(ground.v[o], c.y - Mathf.Max(0f, off - 1.2f) * Turf - (Mathf.Abs(h - c.y) > Drop ? WallHigh : 0f), c.y + Mathf.Max(0f, off - 1.2f) * Turf + (Mathf.Abs(h - c.y) > Drop ? WallHigh : 0f));
+                else if (owner[o] < 0 && h > 0.2f) ground.v[o] = Mathf.Clamp(ground.v[o], level - Mathf.Max(0f, off - 1.2f) * Turf - (Mathf.Abs(h - level) > Drop ? WallHigh : 0f), level + Mathf.Max(0f, off - 1.2f) * Turf + (Mathf.Abs(h - level) > Drop ? WallHigh : 0f));
             }
         for (int o = 0; o < bank.Length; o++)
             if (owner[o] < 0 && !float.IsNaN(bank[o])) ground.v[o] = bank[o];
@@ -414,6 +424,17 @@ public sealed class Levelled
         var at = new List<Vector3>();
         var outward = new List<Vector2>();
         int n = Mathf.RoundToInt((c.radius + 1f) * Mathf.PI * 2f);
+        if (c.form != null)
+        {
+            foreach (var (on, way, _, _) in c.form.AlongTheRim(1f, -1f))
+            {
+                float r = 0f;
+                while (r < c.ring && owner[ground.CellOf(on + way * (r + 1f))] == 1000 + which) r += 0.5f;
+                at.Add(new Vector3(on.x + way.x * r, c.YAt(on), on.y + way.y * r));
+                outward.Add(way);
+            }
+            n = -1;
+        }
         for (int k = 0; k <= n; k++)
         {
             float a = k * Mathf.PI * 2f / n;

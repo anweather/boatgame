@@ -15,7 +15,7 @@ public static class SquareEdges
         int stones = 0;
         foreach (var a in plan.areas)
         {
-            if (a.radius <= 0f || a.radius > SmallTo) continue;
+            if (a.radius <= 0f || a.radius > SmallTo || a.form != null) continue;
             float round = a.radius + Off, y = a.top > float.NegativeInfinity ? a.top : ground(a.at);
             var r = new KitRecipe(kit?.id, Name, BuildingRole.Street, true, round * 2f, round * 2f, Mathf.RoundToInt(a.at.x * 7f + a.at.y)) { Bones = BoneForm.Plain, dressed = true };
             r.Begin(KitPart.Footing, looks.step ?? looks.foot ?? looks.coping);

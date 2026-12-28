@@ -26,6 +26,11 @@ def drawn(grey):
     for w in j['ways']:L(w['line'],2*w['half']+.8,'#777' if grey else '#6b5a3a')
     for w in j['ways']:L(w['line'],2*w['half'],'#fff' if grey else '#fff0c0' if w['main'] else '#efe2b8' if w['kind']!='Lane' else '#ddd0a8')
     for w in j['courts']:
+        if w['rim']:
+            d.polygon([P(q) for q in w['rim']],fill='#fff' if grey else '#fff0c0',outline='#777')
+            if w['pool']:d.polygon([P(q) for q in w['pool']],fill='#8a8a8a' if grey else '#6fa3bd',outline='#777')
+            for t in w['treads']:L(t,.6,'#777')
+            continue
         x,y=P(w['at']);r=w['radius']*S;d.ellipse([x-r,y-r,x+r,y+r],fill='#fff' if grey else '#fff0c0',outline='#777')
     for r in j['runs']:L(r['line'],.7,'#444')
     paint={x['kind']:tuple(int(255*a) for a in x['paint']) for x in c['districts']}

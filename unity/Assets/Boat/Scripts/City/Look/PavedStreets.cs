@@ -37,6 +37,13 @@ public sealed partial class PavedStreets
         public readonly List<Piece>[] yields = { new(), new() };
         public Vector2 from;
         public SquareShelf shelf;
+        public SquareForm form;
+
+        public float Top(Vector2 at) => form != null ? form.YAt(at) : top;
+
+        public float Inner => form != null ? form.Within : half;
+
+        public float Rim(Vector2 way) => shelf != null ? Mathf.Min(half, shelf.Reach(way)) : half;
 
         public float Length => square ? 0f : along[along.Length - 1];
         public Vector2 Side(int k) => new(way[k].y, -way[k].x);
@@ -156,7 +163,7 @@ public sealed partial class PavedStreets
     void Square(CityArea a)
     {
         var front = a.front.sqrMagnitude > 1e-6f ? a.front.normalized : Vector2.up;
-        var p = new Piece { square = true, kerbed = true, half = a.radius, top = a.top, shelf = a.shelf, order = Mathf.RoundToInt(99999f - a.radius * 100f), line = new[] { a.at }, way = new[] { front }, kept = at => upkeep.Square(a, at) };
+        var p = new Piece { square = true, kerbed = true, half = a.radius, top = a.top, shelf = a.shelf ?? a.form?.Shelf(), form = a.form, order = Mathf.RoundToInt(99999f - a.radius * 100f), line = new[] { a.at }, way = new[] { front }, kept = at => upkeep.Square(a, at) };
         all.Add(p);
         Put(near, a.at - Vector2.one * (a.radius + Reach), a.at + Vector2.one * (a.radius + Reach), (p, 0, 0));
     }

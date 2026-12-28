@@ -110,7 +110,7 @@ public sealed class StreetSides
 
     bool OnAWay(Vector2 at, float past)
     {
-        if ((at - plan.market).magnitude < plan.marketRadius) return true;
+        if (plan.OffTheMarket(at) < 0f) return true;
         if (!streets.TryGetValue(CellOf(at), out var held)) return false;
         foreach (var s in held)
             if (s.way.Nearest(at, out _) < Trod(s, at) + past) return true;
@@ -195,7 +195,7 @@ public sealed class StreetSides
     void AtADoor(Vector2 door, Vector2 front)
     {
         front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
-        if ((door - plan.market).magnitude < plan.marketRadius + 2f || !Outside(door, front, MatOut, out var mat)) return;
+        if (plan.OffTheMarket(door) < 2f || !Outside(door, front, MatOut, out var mat)) return;
         Vector2 side = new(front.y, -front.x);
         if (Mathf.Abs(ground(mat - front * 0.4f) - ground(mat + front * 0.4f)) < MatRise && U(door, 40) < DoorEvery) things.Add(new Thing(StreetBeside.Mat, mat, front, Stands(mat)));
         foreach (float hand in new[] { -1f, 1f })

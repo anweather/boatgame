@@ -74,6 +74,28 @@ public sealed class SquareSite
     public bool rows = true;
     public string[] without = Array.Empty<string>();
     public Func<Vector2, bool> level = _ => true;
+    public SquareForm form;
+
+    public float Off(Vector2 p) => form != null ? form.Off(p) : (p - at).magnitude - radius;
+
+    public Vector2 Rim(float turn, float inset)
+    {
+        var way = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn));
+        return at + way * (form != null ? form.Reach(way, inset) : radius - inset);
+    }
+
+    public IEnumerable<float> Turns(float from, float to)
+    {
+        yield return from;
+        if (form != null)
+        {
+            var own = form.rim.ConvertAll(p => from + Mathf.Repeat(Mathf.Atan2(p.y - at.y, p.x - at.x) - from, Mathf.PI * 2f));
+            own.Sort();
+            foreach (float a in own)
+                if (a > from + 0.02f && a < to - 0.02f) yield return a;
+        }
+        yield return to;
+    }
     public readonly List<SquareMouth> mouths = new();
     public readonly List<SquareOblong> stands = new();
     public readonly List<(Vector2 at, Vector2 front)> doors = new();

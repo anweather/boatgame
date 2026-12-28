@@ -70,7 +70,7 @@ public static class FreshTerraces
         foreach (var w in l.ways)
             if (!w.stair) best = Mathf.Min(best, w.Nearest(p, out _));
         foreach (var w in found) best = Mathf.Min(best, w.Nearest(p, out _));
-        foreach (var c in l.courts) best = Mathf.Min(best, (p - c.at).magnitude - c.radius + 8f);
+        foreach (var c in l.courts) best = Mathf.Min(best, c.Off(p) + 8f);
         return best;
     }
 
