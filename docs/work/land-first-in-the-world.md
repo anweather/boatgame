@@ -71,7 +71,9 @@ Add to every line: `-land-first -paved-streets -squares-lived-in -chalk-houses -
 
 - The stilt city has no yards or gardens between its houses, and the cone and stilt cities no wall: their kinds are open.
 - The bank and ditch has no gate of its own: it stops where a street goes through.
-- When `feature/more-city-kinds` (508) comes in: two lists clash (`core/Tests.props`, `tools/crossing/crosses.txt`: keep both sides), and its recipes are new words, so the choices must be made again (the line above).
+- **When `feature/more-city-kinds` (508) comes in.** Tried here with its commit 0e0d1e7fb, not pushed: it builds, the bone city of world 26 takes its new recipe by itself, and 16 of the 18 tests here pass. To do then:
+  keep both sides of two lists that clash (`core/Tests.props`, `tools/crossing/crosses.txt`); make the choices again (the line above), for its recipes are new words;
+  and teach `IslandMaker/LandFirst/FirstGround` the squares' new shapes (a wedge, broad steps), whose ground is sunk otherwise than a round one's: `TheGroundKeptIsThePlannersOwnToTheBit` is red for chalk and cone until it is.
 
 ## For the curator
 
