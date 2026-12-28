@@ -1,5 +1,18 @@
 // C# text with its comments and the insides of its strings blanked to spaces, the lines kept where they were: what the lint and the module map read code from.
-export function blanked(text) {
+export function once(read) {
+  const kept = new Map();
+  return (text) => {
+    let found = kept.get(text);
+    if (found === undefined) kept.set(text, found = read(text));
+    return found;
+  };
+}
+
+export const blanked = once(blankedAfresh);
+
+const plain = /[^/"'@$]+/y, plainInLine = /[^/"'@$()[\]{}:\n]+/y;
+
+function blankedAfresh(text) {
   const out = [];
   const n = text.length;
   const keep = (ch) => out.push(ch === '\n' ? '\n' : ' ');
@@ -21,12 +34,16 @@ export function blanked(text) {
         else keep(text[i++]);
       }
     }
-    else out.push(text[i++]);
+    else { plain.lastIndex = i; const run = plain.exec(text)?.[0] ?? c; out.push(run); i += run.length; }
   }
   return out.join('');
 }
 
-export function scanned(text, csharp = true) {
+const scannedAs = { true: once((text) => scannedAfresh(text, true)), false: once((text) => scannedAfresh(text, false)) };
+
+export const scanned = (text, csharp = true) => scannedAs[Boolean(csharp)](text);
+
+function scannedAfresh(text, csharp) {
   const n = text.length;
   const out = [];
   const comments = new Set();
@@ -93,6 +110,9 @@ export function scanned(text, csharp = true) {
   const code = (inHole) => {
     let depth = 0;
     while (i < n) {
+      plainInLine.lastIndex = i;
+      const run = plainInLine.exec(text)?.[0];
+      if (run) { out.push(run); i += run.length; continue; }
       const c = text[i], d = text[i + 1];
       if (inHole && depth === 0 && c === '}') return;
       if (inHole && depth === 0 && c === ':' && d !== ':' && text[i - 1] !== ':') {

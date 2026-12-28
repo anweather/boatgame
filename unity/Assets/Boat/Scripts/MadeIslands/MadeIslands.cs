@@ -405,7 +405,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
     }
 
     readonly List<(Laid w, PlacedIsland p, Step step)> waiting = new();
-    int working, madeCount, coarseCount, farCount, letGo, wholeLetGo;
+    int working, madeCount, coarseCount, farCount, letGo;
     bool background;
 
     public static System.Action<int> Making;
@@ -470,20 +470,6 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
 
     public int Coarsened => System.Threading.Volatile.Read(ref coarseCount);
 
-    public int WholeLetGo => System.Threading.Volatile.Read(ref wholeLetGo);
-
-    public int HeldWhole
-    {
-        get
-        {
-            int n = 0;
-            lock (worlds)
-                foreach (var w in worlds.Values)
-                    lock (w) n += w.made.Count;
-            return n;
-        }
-    }
-
     public int Held
     {
         get
@@ -520,7 +506,6 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
                         w.made.Remove(key);
                         w.plans.Remove(key);
                         lock (waiting) waiting.Add((w, w.placed[key], Step.Whole));
-                        System.Threading.Interlocked.Increment(ref wholeLetGo);
                         any = true;
                     }
                 if (far == null) continue;
@@ -547,8 +532,6 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
     public static float SeenFrom(PlacedIsland p) => IslandPlan.SeenFromAfar?.Invoke(IslandPlan.FocusHeight, p.recipe.peak) ?? SeenWithin;
 
     static float Within(PlacedIsland p, Step step) => step == Step.Whole ? WholeWithin : step == Step.Coarse ? MakeWithin : Mathf.Max(MakeWithin, SeenFrom(p));
-
-    public int SeenOwn => System.Threading.Volatile.Read(ref farCount);
 
     public int Waiting
     {
@@ -780,8 +763,6 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
 
     public Vector2 CentreOf(int worldSeed, int key) => Of(worldSeed).sites.CentreOf(key);
 
-    public bool IsCity(int worldSeed, int key) => Of(worldSeed).sites.cityKeys.Contains(key);
-
     public void In(int worldSeed, int i, int j, List<IslandPlan> into)
     {
         long round = World.Rounds(i, 0.0, IslandRecipe.Square, World.SquaresAround);
@@ -931,7 +912,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             (Laid w, PlacedIsland p, Step step) next;
             lock (waiting)
             {
-                if (waiting.Count == 0)
+                if (waiting.Count == 0 || LowWork.Threads.Ended)
                 {
                     working--;
                     return;
@@ -959,7 +940,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             }
             if (next.w == null)
             {
-                System.Threading.Thread.Sleep((int)(LookAgainEvery * 1000f));
+                LowWork.Threads.Rest((int)(LookAgainEvery * 1000f));
                 continue;
             }
             world.MakingBegins();

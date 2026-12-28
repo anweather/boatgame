@@ -79,8 +79,6 @@ public sealed class IslandShore
 
     public float CliffAtShore(int loop, int i) => shoreCliffs.Count == 0 ? 0f : shoreCliffs[loop][Wrap(loop, i)];
 
-    public float BeachAtShore(int loop, int i) => shoreBeaches.Count == 0 ? 0f : shoreBeaches[loop][Wrap(loop, i)];
-
     public Vector2 ShoreOnBearing(float bearing)
     {
         int b = Mathf.FloorToInt(Mathf.Repeat(bearing, 360f)) % 360;

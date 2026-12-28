@@ -43,7 +43,7 @@ public sealed class VillagePlan
 public static class BoneVillage
 {
     public const string Name = "village", Sand = "bone.bonesand";
-    public const int Layouts = 4, BothSides = 0, OneSide = 1, GreenAtTheFoot = 2, Alternate = 3, FewestHouses = 8, MostHouses = 15, HousesFrom = 9600, FormsFrom = 9610;
+    public const int Layouts = 4, BothSides = 0, OneSide = 1, GreenAtTheFoot = 2, FewestHouses = 8, MostHouses = 15, HousesFrom = 9600, FormsFrom = 9610;
     public const float Wide = 90f, Deep = 110f, SpineHalf = 3f, LaneHalf = 1.2f, RibLong = 26f, RibBack = 6f, SetBack = 1.5f, Apart = 1.2f, HutShare = 0.3f;
     public const float GreenWide = 16f, GreenDeep = 12f, FenceLong = 4f, MiddenOff = 9f, RackOff = 7f, HutWide = 4f, HutDeep = 6f;
     static readonly string[] PlayThings = { "sand ring", "rib swing", "vertebra stepping stones" };

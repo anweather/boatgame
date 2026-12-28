@@ -4,7 +4,7 @@ using UnityEngine;
 // What a hand does with the home village's animals (#99, D7: no new button): lifts a hen, who minds; takes a goat's rope off its stake and leads her, and letting go of it lets her go, to whichever garden is nearest till dusk; and lays down a fish, for whichever of the dog, the cat and the pig is nearest to come to. Only the taking and the letting go are told; the rest follows from them and from where everybody has been.
 public sealed partial class VillageBeasts
 {
-    public const float LiftWithin = 0.7f, LeadWithin = 1.2f, RopeHeld = 1.9f, DogSmells = 11f, CatSmells = 17f, PigHears = 13f, Eats = 15f;
+    public const float RopeHeld = 1.9f, DogSmells = 11f, CatSmells = 17f, PigHears = 13f, Eats = 15f;
     const int TrackLong = 96;
     const float StandingStill = 0.4f;
 
@@ -164,8 +164,6 @@ public sealed partial class VillageBeasts
     float belly, bellyWas, fond, fondWas, kick, kickWas, under, asks;
 
     public float Belly => belly;
-
-    public float Fond => fond;
 
     void Under(float t, bool first)
     {

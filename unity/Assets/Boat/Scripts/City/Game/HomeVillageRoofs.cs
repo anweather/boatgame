@@ -4,7 +4,7 @@ using UnityEngine;
 // What in the home village keeps the rain off whoever stands under it (-village-weather, VillageRain): the roofs on posts and the great tree of what stands between the houses, by their recipes' canopies, and the sail house over the loom.
 public static class HomeVillageRoofs
 {
-    public const float TreeAbove = 5f, Drier = 0.92f;
+    public const float Drier = 0.92f;
 
     public static List<VillageRain.Roof> Of(HomeVillagePlan plan)
     {

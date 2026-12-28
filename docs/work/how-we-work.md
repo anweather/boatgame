@@ -458,6 +458,7 @@ before saying it passed; a plain run's count leaves the long ones out, and its l
 | Always | Takes |
 |---|---|
 | lint, compile, the Editor's tests (`check/tests.mjs`), the tools' tests | about 3 min |
+| the slow mode of health, `node tools/work/health.mjs --slow` (#1789; it runs the full lint itself): what only the compiler and the history know, the ten findings that matter most first; it fails when a kind it holds has grown, and says at the top of `health.mjs` which module has stood under 5 for a month | about 2 min |
 | `dotnet test core` (not its long set; the whole set, not the picked) | about 2.5 min |
 | the quick scripted run (`check/tour.mjs quick`) | under 2 min |
 | the islands' kept fingerprints, the long seeds test (`dotnet test core/Tests.Landplan --filter "FullyQualifiedName~IslandSeedsTests"`: seeds 1 to 20; T149, the waterfall and the shrine moved seeds 2 to 20 and only seed 1, in the plain set, was retaken, so it sat failing unseen; too slow for the plain set, every batch runs it whatever it touches) | about 2 min on 4 cores |
@@ -527,7 +528,7 @@ change touches; the table says which. Say in the log which layers you ran
 
 | Layer | Takes | Catches | Run it when |
 |---|---|---|---|
-| Lint (`node tools/work/lint.mjs`) | seconds | comments in code, reads of Unity's time, `TestContext.WriteLine` in a test, Unity touched in a component's field initializer | always (the commit hook runs it) |
+| Lint (`node tools/work/lint.mjs`) | seconds | comments in code, reads of Unity's time, `TestContext.WriteLine` in a test, Unity touched in a component's field initializer; a module made worse (#1789, `node tools/work/health.mjs`) | always (the commit hook runs its fast mode, `--staged`, under ten seconds; `merge.mjs` all of it) |
 | Compile and EditMode tests (`make/compile.mjs`, `check/tests.mjs --quiet`) | compile 1 to 2 min; the tests under a minute on the PC (`--all` about 13) | broken code, broken rules of the world | any C# or shader change: while working `check/tests.mjs --only` the classes touched; before a merge (or once for a batch) `check/tests.mjs`, the classes only Unity can run (T21) |
 | The core tests (`dotnet test core`; a task's own: `check/picked.mjs --run`) | 2.5 min on 4 cores, a test project a module side by side (T104; 6.9 as one project); the long ones (`--settings core/Tests/long.runsettings`) about 28 min on the Mac | the weather's and the sea's numbers, and the game's plain code without Unity | any change to code the core compiles: while working the picked projects (`picked.mjs --run`: a change in the ring of seven modules runs 14 of 18, about 2.5 min; one in goals, ship, sound, net or world's own tests seconds); before a merge, or once for a batch, the whole set; the long ones when the change touches what they test (storms, fog, calms, the weather's kinds, the path), and always in a batch merge and after it is pushed |
 | Tool tests (`node --test "tools/**/*.test.mjs"`) | seconds | the tools | any change under `tools/` |

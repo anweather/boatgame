@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // The files that make a player's first start as quick as the second (#1708): starts the fresh build in a new game as a player does, waits until it has written what it worked out of home (IslandCache/rock) and of the islands near it (IslandCache/<the code's print>), puts that in the build (StreamingAssets/IslandCache), and starts it again with an empty folder, as often as a start still works something out, so that a player's first works out nothing. Run after build.mjs and before release.mjs, on each platform for its own build (on the Mac with the shaders' texts for its driver, driver-texts.mjs): the files are named by the build's own code, so another build's are not found and are worked out as before.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { here, normalGame, playing, startGame } from '../lib/machine.mjs';
 import { shippedSaid, shipTexts } from './driver-texts.mjs';
+import { appIn, signed, whyNot } from './code-together.mjs';
 
 const usage = `node tools/make/island-files.mjs [--build <folder>] [--cache <folder>] [--paintings | --islands]
   --build <folder>  the built game's folder (default this machine's build)
@@ -138,14 +138,15 @@ async function main(args) {
   const cache = path.resolve(flag('--cache') ?? cacheOf(build)), sizeOf = (all) => (all.reduce((sum, f) => sum + f.size, 0) / 1048576).toFixed(1);
   const painted = args.includes('--islands') ? null : await shipPaintings({ start: () => startGame(playing(normalGame, ['-paint-files']), { game: exe }), kept: paintingsOf(cache), shipped: paintingsIn(shipped) });
   if (painted) console.log(`${painted.files.length} paintings, ${sizeOf(painted.files)} MB, in ${paintingsIn(shipped)}, in ${Math.round(painted.tookMs / 1000)} s`);
-  if (args.includes('--paintings')) return;
+  const signs = () => { if (process.platform === 'darwin') console.log(signed(appIn(build))); };
+  if (args.includes('--paintings')) { signs(); return; }
   const log = path.join(tmpdir(), `island-files-${process.pid}.log`);
   const start = () => { rmSync(log, { force: true }); return startGame(playing(normalGame, ['-logFile', log]), { game: exe }); };
   const { files, tookMs } = await shipIslandFiles({ start, cache, shipped, stands: () => homeStands(log) });
   rmSync(log, { force: true });
   if (process.platform === 'darwin') console.log(shippedSaid(await shipTexts(build)));
-  if (process.platform === 'darwin') execFileSync('codesign', ['--force', '--deep', '--sign', '-', path.join(build, 'Boat.app')], { stdio: 'inherit' });
+  signs();
   console.log(`${files.length} files, ${sizeOf(files)} MB, in ${shipped}; written ${Math.round(tookMs / 1000)} s after the click, and none again on the last start`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main(process.argv.slice(2)).catch((e) => { console.log(`NOT put in the build: ${e.message}`); process.exit(1); });
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main(process.argv.slice(2)).catch((e) => { console.log(`NOT put in the build: ${whyNot(e)}`); process.exit(1); });

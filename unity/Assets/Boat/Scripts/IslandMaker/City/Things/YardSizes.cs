@@ -3,7 +3,7 @@ using UnityEngine;
 // The yard's things by the body (C148, furniture-brief.md "sized by the body"): one rule of sizes for every piece (a seat 0.45 m, a table 0.75 m, a door 1.8 m), each kind's half length and half width on the ground, how high it stands, whether it is leant on a wall, whether its legs sink into the earth or it sits in a worn ring, and how far round it the ground is trodden.
 public static class YardSizes
 {
-    public const float Seat = 0.45f, TableTop = 0.75f, Door = 1.8f;
+    public const float Seat = 0.45f, Door = 1.8f;
 
     public static Vector2 Half(ThingKind kind) => kind switch
     {

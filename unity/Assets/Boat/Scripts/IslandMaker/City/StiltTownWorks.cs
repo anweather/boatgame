@@ -50,8 +50,6 @@ public sealed partial class StiltQuarterWorks
 
     static bool Kept(Vector2 p) => Clear.Any(c => Vector2.Distance(c.at, p) < c.reach);
 
-    float LevelBy(string way, Vector2 p) => plan.Way(way).At(Along(plan.Way(way), p)).level;
-
     static void Bench(KitRecipe r, Vector3 at, float turn, float wide, bool back = false) => SmallThings.Bench(r, at, turn, wide, Pale, Mangrove, back ? Grey : null);
 
     IEnumerable<Laid> RainCups()

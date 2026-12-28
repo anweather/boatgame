@@ -100,10 +100,10 @@ const homeOf = (inner, rows, placed = []) => {
   return best;
 };
 
-export function planReport(files, map, plan) {
+export function planReport(files, map, plan, crossings = true) {
   const amap = assemblyMap(map, plan);
   const cs = new Map([...files].filter(([p]) => p.endsWith('.cs') && p.startsWith(boat)));
-  const { refs } = csharpReferences(cs, amap);
+  const refs = crossings ? csharpReferences(cs, amap).refs : [];
   const rows = new Map(plan.assemblies.map((a) => [a.name, { ...a, files: [], lines: 0, crossings: new Map(), usedTypes: new Map(), moveIn: [], swallowed: [], packages: new Map() }]));
   for (const [path, text] of cs) {
     const a = moduleOf(path, amap);

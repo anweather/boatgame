@@ -15,7 +15,7 @@ public sealed class GuestPlace
 
 public static class HomeGuests
 {
-    public const float Rises = 5.9f, WorksFrom = 6.4f, NoonFrom = 12.1f, NoonTo = 13.6f, StaysByTheFireFrom = 16.5f, WorksTo = 17.6f, FireFrom = 18.1f, FireTo = 20.6f, Clear = 0.75f, ThingClear = 0.8f, Beside = 1.25f, Reaches = 22f, Level = 0.45f, DryOver = 0.7f, FogFrom = 5f, FogTo = 21f, Ambles = 1.1f, SitsApart = 0.85f;
+    public const float Rises = 5.9f, WorksFrom = 6.4f, NoonFrom = 12.1f, NoonTo = 13.6f, StaysByTheFireFrom = 16.5f, FireFrom = 18.1f, FireTo = 20.6f, Clear = 0.75f, ThingClear = 0.8f, Beside = 1.25f, Reaches = 22f, Level = 0.45f, DryOver = 0.7f, FogFrom = 5f, FogTo = 21f, Ambles = 1.1f, SitsApart = 0.85f;
     public const int MostInAHut = 2;
 
     public static Vector3 On(HomeVillagePlan plan, Vector2 at) => new(at.x, HomeVillageAlive.Ground(plan, at), at.y);
