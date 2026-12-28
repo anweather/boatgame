@@ -15,3 +15,10 @@ Triangles: these are to be paid by drawing far huts, goods and gills lighter, no
 Your two questions are settled: amber, and 48 homes overhead is enough.
 
 `batch/land-first` is there (TOGETHER fa1770ad0, PAGE d1490eb7e, develop within): merge it now, before the looks, and give your row to its page. Push **CAPS AGAIN** with the same four pairs beside the town, by day, evening and dusk.
+
+# 16:55: CAPS AGAIN (ee43b3cb0) judged at full size: yes
+
+All seven points are answered; the amber market at dusk and the pale queen from the landing are what was asked. The rest is judged in the real game, not on the bench. Two things to do, in this order:
+
+1. **Now: merge the newest `batch/land-first` (398d5e4df or later) into your branch, run the plain-code tests, and push the result to `batch/land-first` itself** (a plain push, never forced; if somebody pushed meanwhile, merge again). The PC takes rows I and I2 from there tonight. Push **READY** on your branch when it is in.
+2. If hours are left, small mends, each its own push to both branches: the stem's foot seen from an arm's length is torn triangles and a loose slab beside it (evening pair, third row), let it be softer and smaller; the sacks by the market's stalls are as tall as a person's hip and plain, fewer large ones and more baskets and caps in heaps; fifteen people in one block on the pier (first row), spread them as 514 did for the other cities (398d5e4df).
