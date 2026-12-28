@@ -86,14 +86,17 @@ public static class WorldPrint
     {
         var faces = new List<int>();
         foreach (var (at, ways, colours, tris) in pieces ?? Array.Empty<(Vector3[], Vector3[], Color[], int[])>())
-            for (int t = 0; t < tris.Length; t += 3)
-            {
-                int sum = 17;
-                for (int c = 0; c < 3; c++)
-                    foreach (float f in new[] { at[tris[t + c]].x, at[tris[t + c]].y, at[tris[t + c]].z, ways[tris[t + c]].x, ways[tris[t + c]].y, ways[tris[t + c]].z, colours[tris[t + c]].r, colours[tris[t + c]].g, colours[tris[t + c]].b }) sum = unchecked(sum * 1000003 ^ BitConverter.SingleToInt32Bits(f));
-                faces.Add(sum);
-            }
+        {
+            int Corner(int sum, int i) => Cornered(sum, at[i], ways[i], colours[i]);
+            for (int t = 0; t < tris.Length; t += 3) faces.Add(Corner(Corner(Corner(17, tris[t]), tris[t + 1]), tris[t + 2]));
+        }
         faces.Sort();
         return faces;
+    }
+
+    static int Cornered(int sum, Vector3 at, Vector3 way, Color colour)
+    {
+        foreach (float f in new[] { at.x, at.y, at.z, way.x, way.y, way.z, colour.r, colour.g, colour.b }) sum = unchecked(sum * 1000003 ^ BitConverter.SingleToInt32Bits(f));
+        return sum;
     }
 }

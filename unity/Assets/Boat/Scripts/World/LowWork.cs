@@ -101,7 +101,7 @@ public sealed class LowWork : TaskScheduler
     }
 
     readonly Queue<(Lane lane, Task task)>[] queued = { new(), new(), new() };
-    volatile bool dark, ended;
+    volatile bool dark;
     volatile int firstWaiting;
     readonly ManualResetEventSlim over = new();
     readonly Thread[] threads;
@@ -146,9 +146,9 @@ public sealed class LowWork : TaskScheduler
         lock (queued)
         {
             int at = -1;
-            while (!ended && (at = System.Array.FindIndex(queued, 0, dark ? 2 : 3, q => q.Count > 0)) < 0) Monitor.Wait(queued);
-            (lane, task) = ended ? default : Taken(at);
-            return !ended;
+            while (!Ended && (at = System.Array.FindIndex(queued, 0, dark ? 2 : 3, q => q.Count > 0)) < 0) Monitor.Wait(queued);
+            (lane, task) = at < 0 ? default : Taken(at);
+            return at >= 0;
         }
     }
 
@@ -156,18 +156,14 @@ public sealed class LowWork : TaskScheduler
     {
         lock (queued)
         {
-            ended = true;
+            over.Set();
             Monitor.PulseAll(queued);
         }
-        over.Set();
         double until = seconds() + within;
-        int working = 0;
-        foreach (var t in threads)
-            if (!t.Join((int)(System.Math.Max(0.0, until - seconds()) * 1000.0))) working++;
-        return working;
+        return System.Array.FindAll(threads, t => !t.Join((int)(System.Math.Max(0.0, until - seconds()) * 1000.0))).Length;
     }
 
-    public bool Ended => ended;
+    public bool Ended => over.IsSet;
 
     public void Rest(int milliseconds) => over.Wait(milliseconds);
 
@@ -182,7 +178,7 @@ public sealed class LowWork : TaskScheduler
 
     void DoFirst()
     {
-        while (firstWaiting > 0 && !ended)
+        while (firstWaiting > 0 && !Ended)
         {
             (Lane lane, Task task) next;
             lock (queued)
@@ -196,17 +192,13 @@ public sealed class LowWork : TaskScheduler
 
     void Queue(int at, Lane lane, Task task)
     {
+        if (Ended) { Do(lane, task); return; }
         lock (queued)
         {
-            if (!ended)
-            {
-                queued[at].Enqueue((lane, task));
-                firstWaiting = queued[0].Count;
-                Monitor.Pulse(queued);
-                return;
-            }
+            queued[at].Enqueue((lane, task));
+            firstWaiting = queued[0].Count;
+            Monitor.Pulse(queued);
         }
-        Do(lane, task);
     }
 
     void Darken(bool to)
