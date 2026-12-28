@@ -10,6 +10,7 @@ import { asked, minutes, peopleOf, tableOf, weightOf } from './lib.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const Views = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8'], Dusk = ['f2', 'f3', 'f5', 'f7'], HulkDusk = ['f2', 'f3', 'f6', 'f8'];
+const TodaysHulks = { seed: 1, island: 537853872 };
 const Bench = join(root, 'tools/ashore-bench/bench.mjs');
 
 function recipeFile(named) {
@@ -55,10 +56,11 @@ async function main() {
   });
   const told = JSON.parse(readFileSync(join(out, 'table.json'), 'utf8'));
   if (o.pictures) {
-    const plain = ['--recipe', file, '--size', o.size, ...(afloat ? [] : ['--city', 'lived', '--trodden']), '--houses', '--plants'], [land, before] = afloat ? ['hulks', 'hulkstoday'] : ['fresh', 'freshtoday'];
+    const plain = ['--recipe', file, '--size', o.size, ...(afloat ? [] : ['--city', 'lived', '--trodden']), '--houses', '--plants'], land = afloat ? 'hulks' : 'fresh';
     const laid = (word, name, eyes, hour) => drawn([told.seed, word, join(out, name), '--name', name, '--eyes', eyes.join(','), '--hour', hour, ...plain]);
     const [noon, dusk] = await timed('twelve pictures', () => Promise.all([laid(land, 'noon', Views, 11), laid(land, 'dusk', afloat ? HulkDusk : Dusk, told.hour)]));
-    if (o.today) await timed("today's way on the same island", () => laid(before, 'today', Views, 11));
+    const today = () => afloat ? drawn([TodaysHulks.seed, TodaysHulks.island, join(out, 'today'), '--name', 'today', '--eyes', Views.join(','), '--hour', 11, '--size', o.size, '--city', 'lived', '--houses', '--plants', '--trodden']) : laid('freshtoday', 'today', Views, 11);
+    if (o.today) await timed(afloat ? "today's city of hulks at its own island" : "today's way on the same island", today);
     writeFileSync(join(out, 'said.txt'), noon + dusk);
     told.promises.push(peopleOf(noon, 'by day'), peopleOf(dusk, 'at dusk'), weightOf(noon));
     told.wrong = told.promises.reduce((n, p) => n + p.wrong.length, 0);

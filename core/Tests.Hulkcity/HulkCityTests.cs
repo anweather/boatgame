@@ -104,6 +104,22 @@ public class HulkCityTests
         Assert.AreEqual(2, HulkLanding.GatesOf(HulkLanding.Plan.Hull("the rope seller's hull"), HulkLandingKit.FormOf(HulkLanding.Plan.Hull("the rope seller's hull")), HulkLanding.Plan).Count - 1, "and the hand-laid quarter keeps hers");
     }
 
+    [Test]
+    public void TheShipOverTheStreetRidesWithTheStreetAndAHeavySwellPartsThem()
+    {
+        var ship = kept.Value.pack.through.Single();
+        Assert.Less(HulkThrough.Apart(ship, HulkSwell.Calm), 0.001f);
+        var city = City();
+        city.place.swell = 4f;
+        Assert.IsTrue(Asked(city, "no gangway torn").wrong.Any(w => w.StartsWith("the street and the ship")));
+    }
+
+    [Test]
+    public void PeopleLiveInBoatsInTheBasin()
+    {
+        Assert.Greater(kept.Value.Plan.boats.Count(b => b.kind == HulkLeeSide.LivedIn), 8);
+    }
+
     [TestCase("{\n\"kind\": \"hulks\",\n\"pack\": { \"halve\": 60 }\n}", "line 3")]
     [TestCase("{\n\"pack\": { \"half\": 9000 }\n}", "line 2")]
     [TestCase("{\n\"tiers\": [ { \"name\": \"a\", \"row\": \"b\", \"ships\": \"golden\" } ]\n}", "fine, lived, halves, gutted")]

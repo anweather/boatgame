@@ -22,7 +22,7 @@ public static class HulkWorks
         BoatBridge(p, swell, Put);
         Lashed(pack, swell, Put);
         Over(pack, swell, Put);
-        foreach (var (at, turn, kind) in p.boats) Put(HulkLandingWorks.Boat(n++, kind), new Vector3(at.x, swell.At(at.y) - 0.1f, at.y), turn);
+        foreach (var (at, turn, kind) in p.boats) Put(kind == HulkLeeSide.LivedIn ? HulkLandingTown.Moored(n++) : HulkLandingWorks.Boat(n++, kind), new Vector3(at.x, swell.At(at.y) - 0.1f, at.y), turn);
         Lamps(p, swell, Put);
         Butts(p, swell, Put);
         Things(p, swell, Put);

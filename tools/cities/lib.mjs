@@ -40,7 +40,7 @@ export function peopleOf(said, when) {
   return { name: `people ${when} stand free`, found, wrong };
 }
 
-const CityParts = /^(City|Walls|Plain|Block|People|Furniture \d+|Houses of .*|Things of .*)$/;
+const CityParts = /^(City|Ships|Walls|Plain|Block|People|Furniture \d+|Houses of .*|Things of .*)$/;
 
 function asTheGameDraws(said) {
   const each = [...said.matchAll(/^weighed as the game draws it, (.+?): ([\d.]+) thousand: (.*)$/gm)].map((m) => ({ eye: m[1], thousand: Number(m[2]), by: m[3] }));

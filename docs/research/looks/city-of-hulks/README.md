@@ -16,3 +16,6 @@ In work. `plan.jpg` is the plan with its reasons and what it promises, `plan-gre
 10. Its reason for being: wrecks, moored side by side.
 
 What does not stay: in the game that city is 200 longships of 14 m set far apart along 7.9 km of walkway a metre and a half over open water, with no streets one could call streets.
+
+![the sheet](sheet.jpg)
+![eight pairs: today's city at its own island, and this one](pairs.jpg)

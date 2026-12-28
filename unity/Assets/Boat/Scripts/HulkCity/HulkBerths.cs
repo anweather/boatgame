@@ -23,7 +23,7 @@ public sealed class HulkBerths
         float begins = t.of == pack.tiers[0].of ? HulkPack.FlagSide : t.of.street > 150f || t.of.street < -150f ? 0f : float.NaN;
         foreach (float side in new[] { -1f, 1f })
         {
-            float from = t.of == pack.tiers[0].of ? side * HulkPack.FlagSide : float.IsNaN(begins) ? t.of.street + side * (pack.recipe.pack.street + 0.12f) : 0f;
+            float from = t.of == pack.tiers[0].of ? side * HulkPack.FlagSide : float.IsNaN(begins) ? t.of.street + side * (t.of.through ? HulkThrough.Breadth * 0.5f + pack.recipe.pack.gap : pack.recipe.pack.street + 0.12f) : 0f;
             Side(t, from, side, !float.IsNaN(begins) && begins == 0f);
         }
     }
@@ -35,7 +35,7 @@ public sealed class HulkBerths
         foreach (var x in pack.tiers)
             if (x != t && Mathf.Abs(x.rowAt + x.rowHalf - t.z0) < 2.5f) below = Mathf.Min(below, x.End(side));
         float end = Mathf.Min(t.End(side), below + 5f) - pack.recipe.pack.walk * 2f - 0.4f, u = from, since = 0f, reach = pack.Round(t);
-        bool faced = !plainStart && !gutted;
+        bool faced = !plainStart && !gutted && !t.of.through;
         string last = null;
         int n = pack.tiers.IndexOf(t) * 100 + (side > 0f ? 50 : 0), ships = 0;
         if (plainStart && gutted) u += side * pack.recipe.pack.gap * 0.5f;
@@ -129,7 +129,7 @@ public sealed class HulkBerths
 
     string Named(bool stern, HulkPack.Tier t, float u)
     {
-        bool quay = t.of.lee && t == pack.tiers.Where(x => x.of.lee).OrderBy(x => x.z0).Last();
+        bool quay = t.of.lee && (!stern || t == pack.tiers.Where(x => x.of.lee).OrderBy(x => x.z0).Last());
         if (quay)
             foreach (string trade in pack.recipe.trades)
                 if (!taken.Contains(trade) && HulkLanding.Plan.Hull(trade).kit == (stern ? HulkLandingKit.HighStern : HulkLandingKit.Broadside) && taken.Add(trade)) return trade;

@@ -275,9 +275,24 @@ public sealed class CityLaid
         return (new Vector3(stood.x, underfoot(stood) + 1.65f, stood.y), new Vector3(on.x, underfoot(plan.market) + 1.4f, on.y));
     }
 
+    (Vector3 eye, Vector3 at) OnItsDeck((Vector3 eye, Vector3 at) view)
+    {
+        float over = plan.theme.afloat ? Mathf.Max(0f, CityDecks.High(plan) + FreshEyes.Up - view.eye.y) : 0f;
+        return (view.eye + Vector3.up * over, view.at + Vector3.up * over);
+    }
+
+    (Vector3 eye, Vector3 at) FromTheSea()
+    {
+        var middle = plan.plots.Aggregate(Vector2.zero, (sum, o) => sum + o.Building) / plan.plots.Count;
+        var out_ = middle.normalized;
+        var eye = middle + out_ * (plan.plots.Max(o => Vector2.Dot(o.Building - middle, out_)) + 300f);
+        return (new Vector3(eye.x, 2.2f, eye.y), new Vector3(middle.x, 4f, middle.y));
+    }
+
     (Vector3 eye, Vector3 at) Eye(string name, Func<string, (Vector3, Vector3)> others)
     {
-        if (name == "f3" && squares != null) return InTheMarket();
+        if (name == "f3" && squares != null) return OnItsDeck(InTheMarket());
+        if (name == "f1" && plan.theme.afloat && plan.plots.Count > 0) return FromTheSea();
         if (name == "f8" && plan.pans.Count > 0) name = "pan";
         if (FreshEyes.Is(name)) return FreshEyes.Of(name, plan, ground);
         string word = name.StartsWith("kit-") ? "kit" : name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');

@@ -27,7 +27,7 @@ public static class HulkFolkStood
         foreach (var o in folk)
         {
             var at = city.World(o.at + Vector3.up * swell.At(o.at.z));
-            if (eyes.All(e => (e - at).magnitude > Reach) || eyes.Any(e => (new Vector2(e.x - at.x, e.z - at.z)).magnitude < 1.6f)) continue;
+            if (eyes.All(e => (e - at).magnitude > Reach) || eyes.Any(e => (new Vector2(e.x - at.x, e.z - at.z)).magnitude < 3.4f)) continue;
             bool child = U(o.who, 1) < 0.14f, old = !child && U(o.who, 2) < 0.12f;
             float tall = child ? Mathf.Lerp(0.95f, 1.35f, U(o.who, 3)) : Mathf.Lerp(1.55f, 1.84f, U(o.who, 3)), broad = Mathf.Lerp(0.85f, 1.2f, U(o.who, 4));
             var mesh = PeopleShapes.Figure(Frame(o.does), U(o.who, 5), old, "person");

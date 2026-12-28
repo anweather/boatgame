@@ -19,7 +19,7 @@ public sealed class HulkRecipe
     [Held("works on ships of their own, downwind")] public string[] works = { "the tar boiler", "the smokehouse", "the net loft" };
     [Held("what has a ship of its own by the landing")] public string[] trades = { "the inn", "the chandler's hull", "the salvage seller's hull", "the rope seller's hull", "the cook's hull" };
     [Held("the parts of the city, each with its reason")] public HulkPartRecipe[] parts = Array.Empty<HulkPartRecipe>();
-    [Held("the hour of the evening pictures", 16, 22)] public float evening = 18.4f;
+    [Held("the hour of the evening pictures", 16, 22)] public float evening = 18.2f;
 
     public const string Folder = "HulkRecipes";
 
@@ -91,6 +91,7 @@ public sealed class HulkTierRecipe
     [Held("on the lee side of the flagship")] public bool lee;
     [Held("half its length; 0 the pack's own", 0, 160)] public float half;
     [Held("where the main street runs through it, metres to the side; far out for none", -60, 200)] public float street = 200f;
+    [Held("the main street runs through a ship there, in at her stern and out at her bow")] public bool through;
     [Held("homes in each ship", 1, 6)] public int homes = 2;
     [Held("why it lies there")] public string why;
 }

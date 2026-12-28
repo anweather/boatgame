@@ -1,4 +1,4 @@
-// A city of lashed hulks for the ashore bench (#1794): `draw <seed> hulks <folder> --recipe <file>` lays the island of that seed, finds the city its water and sets every ship, raft and thing of it on the calm or, with BENCH_SWELL=<phase from 0 to 1>, on that moment of the swell; ships near an eye whole and with their rooms, farther ones plain. Its people and lamps are its own (HulkFolk, the ships' own lanterns); `hulkstoday` lays today's city of hulks at the same place.
+// A city of lashed hulks for the ashore bench (#1794): `draw <seed> hulks <folder> --recipe <file>` lays the island of that seed, finds the city its water and sets every ship, raft and thing of it on the calm or, with BENCH_SWELL=<phase from 0 to 1>, on that moment of the swell; ships near an eye whole and with their rooms, farther ones plain. Its people and lamps are its own (HulkFolk, the ships' own lanterns). Today's city of hulks is drawn at its own island (Magoth, world 1: `draw 1 537853872`).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,7 +9,7 @@ using UnityEngine;
 
 public static class HulkScene
 {
-    public const float WholeTo = 60f, RoomsTo = 14f, ThingsTo = 90f, LampBright = 2.6f, LampReach = 9f, LampsWithin = 60f;
+    public const float WholeTo = 60f, RoomsTo = 14f, ThingsTo = 90f, LampBright = 0.95f, LampReach = 9f, LampsWithin = 60f;
     public static readonly Vector2 Centre = FreshScene.Centre;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -52,7 +52,8 @@ public static class HulkScene
             var r = HulkLandingKit.Make(b, p);
             ships[k] = new Thing { kind = b.kit, recipe = r, corner = city.World(stand.corner), turn = city.Turn * stand.turn, mirrored = b.mirrored, ship = true };
         });
-        return ships.Concat(laid.Select(q => new Thing { kind = q.recipe.type, recipe = q.recipe, corner = city.World(q.corner), turn = city.Turn * Quaternion.Euler(0f, q.turn, 0f) })).ToList();
+        var through = city.pack.through.Select(s => (recipe: HulkThrough.Make(s.length, city.recipe.pack.street, 7), stand: HulkThrough.Stand(s, swell))).Select(s => new Thing { kind = s.recipe.type, recipe = s.recipe, corner = city.World(s.stand.at), turn = city.Turn * s.stand.turn });
+        return ships.Concat(through).Concat(laid.Select(q => new Thing { kind = q.recipe.type, recipe = q.recipe, corner = city.World(q.corner), turn = city.Turn * Quaternion.Euler(0f, q.turn, 0f) })).ToList();
     }
 
     public static (Vector3 eye, Vector3 at) Eye(HulkCity city, string name)
@@ -71,15 +72,17 @@ public static class HulkScene
         float side = -pack.smoke;
         (Vector3 eye, Vector3 at) = name switch
         {
-            "f1" => (new Vector3(pack.berth.x + 70f, 2.4f, pack.berth.y + 285f), new Vector3(pack.berth.x - 6f, 14f, 330f)),
+            "f1" => (new Vector3(pack.berth.x + 70f, 2.4f, pack.berth.y + 285f), new Vector3(300f, 15f, 330f)),
             "f2" => (new Vector3(pack.landing.x + 1.1f, 2.75f, pack.landing.y + 3f), new Vector3(pack.landing.x - 0.5f, 6f, pack.landing.y - 34f)),
             "f3" => (new Vector3(300.3f, 7.4f, 304.6f), new Vector3(300f, 8.1f, 330f)),
             "f4" => (On(lane, 0.04f), On(lane, 1f, 2.3f)),
-            "f5" => (On(p.Way(HulkPack.RingRow), 0.62f, 1.65f, 0.4f), On(p.Way(HulkPack.RingRow), 0.05f, 2.6f)),
+            "f5" => Sterns(city, pack.tiers[2].of.row, 0.36f),
             "f6" => (On(streets.First(w => w.line.Any(q => Mathf.Abs(q.y - 356.3f) < 0.3f)), 1f, 1.65f), new Vector3(300f, 8.6f, 343f)),
-            "f7" => (new Vector3(301.4f, 20.4f, 313.4f), new Vector3(300f + 34f * side, 4f, 392f)),
-            "f8" => (new Vector3(pack.basin.x + side * (pack.basinWide * 0.5f + 1.2f), 2.8f, pack.basin.y - 12f), new Vector3(pack.basin.x - side * 4f, 2f, pack.basin.y + 8f)),
-            "low" => (On(p.Way(pack.tiers[^1].of.row), 0.12f), On(p.Way(pack.tiers[^1].of.row), 0.6f, 2f)),
+            "f7" => (new Vector3(300f + 1.5f * side, 20.6f, 317.4f), new Vector3(300f + 26f * side, 2f, 380f)),
+            "f8" => (new Vector3(pack.basin.x - side * (pack.basinWide * 0.5f + 1.4f), 2.85f, pack.basin.y - 13f), new Vector3(pack.basin.x + side * 5f, 1.6f, pack.basin.y + 3f)),
+            "low" => (On(p.ways.First(w => w.kind == HulkWayKind.Low), 0.12f), On(p.ways.First(w => w.kind == HulkWayKind.Low), 0.6f, 2f)),
+            "through" => (On(p.Way(HulkPack.Hawser), 0.97f), On(p.Way(HulkPack.Hawser), 0.1f, 1.8f)),
+            "gate" => (new Vector3(pack.landing.x, 2.9f, pack.quayAt + 9f), new Vector3(pack.landing.x, 4.2f, pack.quayAt - 12f)),
             "row" => (On(p.Way(pack.tiers[2].of.row), 0.2f), On(p.Way(pack.tiers[2].of.row), 0.7f, 2.6f)),
             "fire" => (On(p.Way("the fire plank"), 0.02f), On(p.Way("the fire plank"), 1f, 3f)),
             "above" => (new Vector3(300f + 20f * side, 95f, 520f), new Vector3(300f, 0f, 330f)),
@@ -87,6 +90,17 @@ public static class HulkScene
             _ => Given(name),
         };
         return (city.World(eye), city.World(at));
+    }
+
+    static (Vector3, Vector3) Sterns(HulkCity city, string row, float share)
+    {
+        var w = city.Plan.Way(row);
+        float s = share * HulkLanding.LengthOf(w.line);
+        Vector2 at = HulkLanding.Along(w.line, s, out var way), to = HulkLanding.Along(w.line, s + 17f, out _);
+        var lee = new Vector2(-way.y, way.x);
+        at += lee * (w.half - 0.5f);
+        to -= lee * 3.2f;
+        return (new Vector3(at.x, HulkLandingWorks.Level(w, s) + 1.65f, at.y), new Vector3(to.x, 4.1f, to.y));
     }
 
     static (Vector3, Vector3) Given(string name)
@@ -136,7 +150,7 @@ public static class HulkScene
         of.stands.Add(PlaceScene.Kit("Ships", ships, points, false));
         if (HulkFolkStood.Stood(city, folk, swell, points) is { } people) of.stands.Add(people);
         of.stuffs = stuffs.Write(folder, "tools/ashore-bench/build/stuffs");
-        of.lamps = Lit(folder, things, view.hour);
+        of.lamps = Lit(folder, things, view.hour, points);
         Scene.Written(folder, seed, of, asked, view, clock, made);
     }
 
@@ -154,7 +168,7 @@ public static class HulkScene
         return (plan, island);
     }
 
-    static string Lit(string folder, List<Thing> things, float hour)
+    static string Lit(string folder, List<Thing> things, float hour, List<Vector3> eyes)
     {
         if (hour is > 6.3f and < 17.8f) return null;
         var corners = new List<float>();
@@ -165,7 +179,7 @@ public static class HulkScene
         {
             foreach (var g in t.recipe.glows)
                 if (g.look == RigShapes.Lamp) lamps.Add(t.corner + t.turn * (t.mirrored ? new Vector3(t.recipe.frontage - g.at.x, g.at.y, g.at.z) : g.at));
-            var m = t.Meshed(t.ship ? false : true, false);
+            var m = t.Meshed(!t.ship || eyes.Min(e => (t.Middle - e).magnitude) - 9f < WholeTo, false);
             foreach (var k in m.skins.Where(k => KitMesh.Outdoors(k.look) == RigShapes.Lamp))
             {
                 int from = corners.Count / 10;

@@ -5,6 +5,7 @@ using UnityEngine;
 // The lee side of a city of hulks (#1794): the quay with a ship's berth at the end of its finger, the basin of quiet water with its walks, its mouth and the bridge high enough for a boat, what burns on a float of its own downwind, the boats, and the places people go to.
 public sealed class HulkLeeSide
 {
+    public const int LivedIn = 3;
     readonly HulkPack pack;
 
     public HulkLeeSide(HulkPack pack) => this.pack = pack;
@@ -74,21 +75,22 @@ public sealed class HulkLeeSide
         foreach (var w in pack.plan.ways.Where(w => w.kind == HulkWayKind.Quay && (w.name.StartsWith(HulkPack.BasinWalk) || w.name == HulkLanding.FingerName || w.name == "the boatmen's finger")))
         {
             float length = HulkLanding.LengthOf(w.line);
-            for (float s = 3.4f; s < length - 2f; s += 5.6f)
+            for (float s = 3.4f; s < length - 2f; s += 4.9f)
                 foreach (float side in new[] { -1f, 1f })
                 {
                     var on = HulkLanding.Along(w.line, s, out var way);
                     var out_ = new Vector2(way.y, -way.x) * side;
-                    int kind = (int)(2.99f * pack.U(n, 72));
-                    Boat(on + out_ * (w.half + (kind == 2 ? 1.25f : 1.05f)), way, kind);
+                    int kind = w.name.StartsWith(HulkPack.BasinWalk) ? pack.U(n, 72) < 0.45f ? LivedIn : (int)(1.99f * pack.U(n, 75)) : (int)(2.99f * pack.U(n, 72));
+                    Boat(on + out_ * (w.half + (kind >= 2 ? 1.3f : 1.05f)), way, kind);
                 }
         }
         if (pack.basinWide > 0f)
-            for (int k = 0; k < 16; k++)
-            {
-                float a = 2f * Mathf.PI * pack.U(k, 73), r = Mathf.Sqrt(pack.U(k, 74));
-                Boat(pack.basin + new Vector2(Mathf.Cos(a) * r * (pack.basinWide * 0.5f - 4f), Mathf.Sin(a) * r * (pack.basinDeep * 0.5f - 3f)), new Vector2(Mathf.Cos(5f * a), Mathf.Sin(5f * a)), k % 3);
-            }
+            foreach (var (x, z, many) in new[] { (-0.24f, 0.2f, 5), (0.22f, 0.27f, 4), (-0.02f, -0.12f, 5), (0.26f, -0.27f, 3), (-0.27f, -0.33f, 3) })
+                for (int k = 0; k < many; k++)
+                {
+                    var on = pack.basin + new Vector2(x * pack.basinWide + 2.3f * (k - (many - 1) * 0.5f), z * pack.basinDeep + 0.7f * (pack.U(n + k, 76) - 0.5f));
+                    Boat(on, new Vector2(0.4f * x, k % 2 == 0 ? 1f : -1f), k % 2 == 0 ? LivedIn : 1);
+                }
     }
 
     public void Places()

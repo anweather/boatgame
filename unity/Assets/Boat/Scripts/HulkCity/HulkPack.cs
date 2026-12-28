@@ -35,7 +35,7 @@ public sealed class HulkPack
     public readonly List<Tier> tiers = new();
     public readonly List<Moored> moored = new();
     public readonly List<(string a, string b)> beside = new();
-    public readonly List<string> without = new();
+    public readonly List<(Vector2 at, float angle, float length)> through = new();
     public readonly int smoke, seed;
     public Vector2 basin, basinMouth, landing, berth;
     public float basinWide, basinDeep, quayAt;
@@ -139,7 +139,15 @@ public sealed class HulkPack
             float south = first && Mathf.Abs(t.of.street) < 12f ? RingEnd : t.z0, angle = fan.Angle(t.of.street, t.z0);
             Cross(part == 0 ? Hawser : $"{Hawser}, {(part == 1 ? "the second length" : part == 2 ? "before the Forefoot" : $"length {part + 1}")}", HulkWayKind.Street, recipe.pack.street, 1.35f, t, angle, south);
             part++;
+            if (t.of.through) Through(t, angle);
         }
+    }
+
+    void Through(Tier t, float angle)
+    {
+        float length = t.z1 - t.z0 - 3.2f, half = (HulkThrough.Breadth * 0.5f + recipe.pack.gap) / Round(t);
+        through.Add((fan.At(angle, t.z1 - 1.3f - length * 0.5f), angle, length));
+        t.open.Add((angle - half, angle + half));
     }
 
     internal void Cross(string name, HulkWayKind kind, float half, float clear, Tier t, float angle, float z0)
