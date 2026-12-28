@@ -186,6 +186,7 @@ public sealed class LandRead
         }
         float bank = Mathf.Max(0f, h[at - o.seaward * 30f] - 4f);
         o.score = o.sheltered * 1f + o.ground * 1.6f + o.water * 1.1f - o.deepOff / LongestDredge * 0.5f - bank * 0.12f;
+        o.score += GirthRows.AsAQuay(this, at);
         foreach (var w in land.whales) o.score += WhaleWorth * Mathf.Clamp01(1f - Mathf.Abs((w.Tail - at).magnitude - WhaleOff) / WhaleWithin) / land.whales.Count * 3f;
         return o;
     }

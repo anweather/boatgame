@@ -90,6 +90,7 @@ public sealed class MainWays
     {
         if (DikeGrid.Of(Recipe)) return Straight(asked, DikeGrid.Path(districts, from, to));
         if (asked.by == WayBy.Spine && districts.whale != null) return Straight(asked, RibRows.Spine(districts));
+        if (asked.by == WayBy.Spine && districts.body != null) return Straight(asked, districts.body.AlongTheBack(from, to));
         var h = districts.read.land.worn;
         var came = new int[h.v.Length];
         int start = h.CellOf(from), end = h.CellOf(to);

@@ -86,7 +86,7 @@ public sealed class CityPromises
             homes++;
             float off = h.on.Nearest(h.at + h.front * (h.deep * 0.5f), out float y) - h.on.half;
             if (off > DoorGap) p.wrong.Add($"a {h.type} stands {off:0.0} m from its street {Where(h.at)}");
-            if (Mathf.Abs(h.y - y) > DoorStep) p.wrong.Add($"a {h.type} stands {Mathf.Abs(h.y - y):0.0} m {(h.y > y ? "over" : "under")} its street {Where(h.at)}");
+            if (Mathf.Abs(h.y - y) > LashedGround.StepOf(level.Recipe, DoorStep)) p.wrong.Add($"a {h.type} stands {Mathf.Abs(h.y - y):0.0} m {(h.y > y ? "over" : "under")} its street {Where(h.at)}");
         }
         p.found = $"{homes - p.wrong.Count} of {homes}";
     }
@@ -97,7 +97,7 @@ public sealed class CityPromises
         float steepest = 0f, stairs = 0f, fifth = 0f;
         foreach (var w in level.ways)
         {
-            bool cart = w.kind != CityStreetKind.Lane && !w.stair;
+            bool cart = w.kind != CityStreetKind.Lane && !w.stair && !LashedGround.Of(level.Recipe);
             float most = cart ? CartMost : StairMost, worst = 0f;
             var at = Vector2.zero;
             for (int k = 1; k < w.line.Count; k++)

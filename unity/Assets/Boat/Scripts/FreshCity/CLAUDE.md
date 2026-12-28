@@ -16,6 +16,7 @@ anything that lays today's plan.
 | 8 life | `FreshLife` | the whole told as a `CityPlan` for the paving, squares, houses and people; lamps, wells, goods; `Give` lays it on an `IslandShape` |
 | the recipe | `CityRecipe`, `RecipeRead`, `RecipeText`, `CityRecipes` | every value with its default, what it is (`Held`) and its bounds; a mistake told with its line |
 | only where a recipe asks | `Stairways`, `BoardedGround`, `LedgeStairs`, `HungInTheFace` | ways of stairs and rows on the uphill side; boards over mud in place of levelled earth; stairs from ledge to ledge in a face, and how much of a city hangs there |
+| on ground that may not be cut | `GirthRows`, `LashedGround` | the walk along the back and the rope streets down both flanks; the ground given back as it lies, houses on posts (`City/Look/GirthRopes` draws the ropes) |
 | its towns | `CityTowns`, `TownSite`, `TownReasons` | towns laid after the city on its island, each by its reason, and joined into its plan and ground; their recipes in `Resources/TownRecipes/` |
 | what it promises | `CityPromises`, `CityWalked` | homes, doors reached, steepness, corners, things in walls; how full and how much seen from the sea |
 

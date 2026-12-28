@@ -45,7 +45,7 @@ public sealed class CityPlan
     public int fieldCells;
     public readonly List<Vector2> caps = new();
     public float radius, landShare, marketRadius;
-    public bool floatingQuay, spread, wornEdges, boarded, rock, hall = true;
+    public bool floatingQuay, spread, wornEdges, boarded, rock, lashed, hall = true;
     public readonly List<Vector3> planted = new();
     public SquareForm marketForm;
     public readonly List<SquareOblong> pans = new(), hards = new();

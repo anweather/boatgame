@@ -41,13 +41,15 @@ public static class KitOnGround
     const float CarriedLeast = 0.5f;
     public const string Threshold = "kit.opening";
 
-    public static int CarryDown(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground, bool pilesOnly = false, string footing = null)
+    public static int CarryDown(KitRecipe r, Vector3 corner, Vector2 front, bool mirrored, System.Func<Vector2, float> ground, bool pilesOnly = false, string footing = null, bool poles = false)
     {
         var under = new List<KitSolid>();
-        foreach (var s in r.near)
+        var posts = new Dictionary<int, int>();
+        for (int at = 0, all = r.near.Count; at < all; at++)
         {
+            var s = r.near[at];
             s.Bounds(out var lo, out var hi);
-            if (lo.y > OnTheGround || pilesOnly && !IsPile(lo, hi)) continue;
+            if (lo.y > OnTheGround || poles && s.look == footing && s.shape == SolidShape.Round && hi.x - lo.x > PileThick || pilesOnly && !IsPile(lo, hi)) continue;
             float low = float.MaxValue;
             for (int i = 0; i < 5; i++)
             {
@@ -56,6 +58,12 @@ public static class KitOnGround
             }
             float drop = corner.y + lo.y - low;
             if (drop < CarriedFrom) continue;
+            if (poles && footing != null)
+            {
+                if (hi.x - lo.x <= PileThick && hi.z - lo.z <= PileThick) OnAPole(r, under, posts, at, drop, footing);
+                else foreach (var p in UnderAFloor(lo, hi)) under.Add(Pole(s.part, footing, p, ground(Placed(r, corner, front, mirrored, p.x, p.z)) - corner.y));
+                continue;
+            }
             float from = lo.y - drop - CarriedUnder, to = lo.y;
             var size = new Vector3(hi.x - lo.x, 0f, hi.z - lo.z);
             var mid = new Vector3((lo.x + hi.x) * 0.5f, 0f, (lo.z + hi.z) * 0.5f);
@@ -78,6 +86,34 @@ public static class KitOnGround
         }
         r.near.AddRange(under);
         return under.Count;
+    }
+
+    public const float PoleThick = 0.2f, PoleInTo = 0.12f, OverThePad = 0.3f, PostsApart = 2.4f;
+
+    static KitSolid Pole(int part, string look, Vector3 top, float foot) => new(SolidShape.Round, look, part, new Vector3(top.x, (top.y + foot - PoleInTo) * 0.5f, top.z), new Vector3(PoleThick, top.y - foot + PoleInTo, PoleThick), Quaternion.identity, 0, 0f, BoneForm.AlongY);
+
+    static void OnAPole(KitRecipe r, List<KitSolid> under, Dictionary<int, int> posts, int at, float drop, string look)
+    {
+        var s = r.near[at];
+        if (s.shape == SolidShape.Box) r.near[at] = new KitSolid(s.shape, s.look, s.part, s.at - Vector3.up * drop, s.size, s.turn, s.tris, s.course, s.bone);
+        if (posts.TryGetValue(s.part, out int stones) && stones > 0)
+        {
+            posts[s.part]++;
+            return;
+        }
+        posts[s.part] = 1;
+        Vector3 mid = Vector3.zero;
+        int many = 0;
+        for (int k = at; k < r.near.Count && r.near[k].part == s.part && r.near[k].look == s.look; k++, many++) mid += k == at ? s.at : r.near[k].at;
+        mid /= many;
+        under.Add(Pole(s.part, look, new Vector3(mid.x, s.at.y + OverThePad, mid.z), s.at.y - drop));
+    }
+
+    static IEnumerable<Vector3> UnderAFloor(Vector3 lo, Vector3 hi)
+    {
+        int across = Mathf.Max(1, Mathf.CeilToInt((hi.x - lo.x - PoleThick) / PostsApart)), back = Mathf.Max(1, Mathf.CeilToInt((hi.z - lo.z - PoleThick) / PostsApart));
+        for (int j = 0; j <= back; j++)
+            for (int i = 0; i <= across; i++) yield return new Vector3(Mathf.Lerp(lo.x + PoleThick * 0.5f, hi.x - PoleThick * 0.5f, i / (float)across), lo.y + 0.02f, Mathf.Lerp(lo.z + PoleThick * 0.5f, hi.z - PoleThick * 0.5f, j / (float)back));
     }
 
     public static void Sheared(KitRecipe r, float fall)

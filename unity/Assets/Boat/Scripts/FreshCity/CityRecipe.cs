@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 // A city's recipe (#1794): all that makes one kind of city itself, as plain data the planner reads at every step. Each value has a default and says in plain words what it is and between what it may lie; a recipe's file (Resources/CityRecipes/<kind>.json) says only what differs. How a file is read and what is said of a mistake in it: RecipeRead.
-public enum LevelledBy { Earth, Boards, Dikes }
+public enum LevelledBy { Earth, Boards, Dikes, Ropes }
 
 public enum RowsOn { Both, Uphill }
 
@@ -24,6 +24,7 @@ public sealed class LandRecipe
     [Held("how steep the island goes up from the sea on every side, rise over run; 0 leaves its hills as made", 0f, 3f)] public float face;
     [Held("how high that face goes, m", 10f, 200f)] public float brow = 60f;
     [Held("how broad the ground is at its foot, m", 5f, 120f)] public float foot = 32f;
+    [Held("whether its ground is the body that sleeps in the sea")] public bool body;
 }
 
 public sealed class ReadRecipe
@@ -76,6 +77,8 @@ public sealed class MarketRecipe
     [Held("how much it wants level ground", 0f, 400f)] public float level = 60f;
     [Held("how much it wants to stay dry", -400f, 400f)] public float dry = 200f;
     [Held("how much it wants water rafts can come by", 0f, 400f)] public float water;
+    [Held("what stands in its middle, a type of the city's kit, if anything")] public string middle;
+    [Held("how wide and deep that is, m", 2f, 20f)] public float middleWide = 10f;
     [Held("whether the kit's market hall stands in it")] public bool hall = true;
 }
 
@@ -112,7 +115,7 @@ public sealed class WayRecipe
 
 public sealed class GroundRecipe
 {
-    [Held("what people level with: earth and walls, boards on posts, or dikes raised on the flats")] public LevelledBy by = LevelledBy.Earth;
+    [Held("what people level with: earth and walls, boards on posts, dikes raised on the flats, or nothing at all, everything lashed to ropes over the ground as it lies")] public LevelledBy by = LevelledBy.Earth;
     [Held("whether what stands behind a cut is the living rock, which needs no wall and no ledges")] public bool rock;
     [Held("on which side of a terrace's street its houses stand")] public RowsOn rows = RowsOn.Both;
     [Held("the highest wall or cut they build, m", 0.5f, 16f)] public float wallHigh = 2.6f;
@@ -278,6 +281,7 @@ public sealed class CityRecipe
     public IEnumerable<string> TypesNamed()
     {
         yield return great.type;
+        if (market.middle != null) yield return market.middle;
         foreach (var t in trades) yield return t.type;
         if (high != null) yield return high.type;
         foreach (var h in houses.kinds) yield return h.type;

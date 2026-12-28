@@ -135,6 +135,7 @@ public sealed class CitySums
         BrinePans.Lay(plan, blocks, ground);
         SquareFlights.Lay(plan, blocks, underfoot);
         if (shape != null) SquareEdges.Lay(plan, blocks, shape.beds.runs, ground);
+        GirthRopes.Lay(plan, blocks, ground);
         boardwalks = CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea);
         steps.Ramps(plan, ground);
         Took(Earthworks);

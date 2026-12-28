@@ -161,7 +161,7 @@ public static class HulkScene
     public static (IslandPlan plan, RaisedIsland island) Raised(IslandShape shape, int seed)
     {
         var r = shape.recipe;
-        var plan = new IslandPlan { kind = IslandKind.High, seed = r.seed, centre = Centre, half = Mathf.Ceil(r.Reach / 8f) * 8f, radius = r.radius, stretch = r.stretch, turn = r.turn, rough = r.rough, peak = r.peak, birdsWheel = r.biome.birdsWheel };
+        var plan = new IslandPlan { kind = IslandKind.High, seed = r.seed, centre = Centre, half = Mathf.Ceil(r.Reach / 8f) * 8f, radius = r.radius, stretch = r.stretch, turn = r.turn, rough = r.rough, peak = r.peak, birdsWheel = r.biome.birdsWheel, palms = 0f, rocks = 0 };
         plan.GridPoints(out float step);
         var ground = new MadeGround(shape, plan.half, step);
         plan.made = ground;

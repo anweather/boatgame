@@ -60,6 +60,7 @@ public sealed class CityLaid
         Console.WriteLine($"{BrinePans.Lay(plan, blocks, ground)} salt pans");
         SquareFlights.Lay(plan, blocks, underfoot);
         Console.WriteLine($"edge stones: {SquareEdges.Lay(plan, blocks, shape.beds.runs, ground)}; walls past 3 m: {CityStone.Tall(works):0} m");
+        Console.WriteLine(GirthRopes.Lay(plan, blocks, ground).Said());
         Console.WriteLine(CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea).Said() + "; " + today.leftOut + " paths from doors left out for standing too high");
         if (view.city == "lived")
         {
@@ -281,9 +282,10 @@ public sealed class CityLaid
     (Vector3 eye, Vector3 at) InTheMarket()
     {
         var way = (plan.quay - plan.market).normalized;
+        float from = plan.plots.Any(p => p.type.role == BuildingRole.Works && (p.at - plan.market).magnitude < 1f) ? 0.85f : 0.35f;
         var things = squares.squares.SelectMany(q => q.laid.things).Select(t => t.on).Concat(blocks.marketWide > 0f ? new[] { new SquareOblong(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep) } : Array.Empty<SquareOblong>()).ToList();
         float Off(Vector2 p) => things.Count == 0 ? 9f : things.Min(o => o.Off(p));
-        var stood = Enumerable.Range(0, 7 * 24).Select(k => plan.market + (Vector2)(Quaternion.Euler(0f, 0f, k % 24 * 15f) * way) * (plan.marketRadius * (0.35f + 0.13f * (k / 24)))).Where(p => Off(p) > 1.2f && plan.plots.All(o => new SquareOblong(o.Building, o.front, o.BuildingWidth, o.BuildingDepth).Off(p) > 1f) && Mathf.Abs(underfoot(p) - underfoot(plan.market)) < 1.5f).OrderByDescending(p => Enumerable.Range(1, 6).Sum(n => Mathf.Min(2f, Off(Vector2.Lerp(p, plan.market, n / 6f)))) + Vector2.Dot((p - plan.market).normalized, way) * 1.5f).DefaultIfEmpty(plan.market + way * (plan.marketRadius * 0.45f)).First();
+        var stood = Enumerable.Range(0, 7 * 24).Select(k => plan.market + (Vector2)(Quaternion.Euler(0f, 0f, k % 24 * 15f) * way) * (plan.marketRadius * (from + 0.13f * (k / 24)))).Where(p => Off(p) > 1.2f && plan.plots.All(o => new SquareOblong(o.Building, o.front, o.BuildingWidth, o.BuildingDepth).Off(p) > 1f) && Mathf.Abs(underfoot(p) - underfoot(plan.market)) < 1.5f).OrderByDescending(p => Enumerable.Range(1, 6).Sum(n => Mathf.Min(2f, Off(Vector2.Lerp(p, plan.market, n / 6f)))) + Vector2.Dot((p - plan.market).normalized, way) * 1.5f).DefaultIfEmpty(plan.market + way * (plan.marketRadius * 0.45f)).First();
         var on = plan.market - (stood - plan.market).normalized * 12f;
         return (new Vector3(stood.x, underfoot(stood) + 1.65f, stood.y), new Vector3(on.x, underfoot(plan.market) + 1.4f, on.y));
     }

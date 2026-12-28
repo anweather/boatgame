@@ -9,7 +9,7 @@ public static class IslandPlantsHanded
     public static IslandGrowth Fill(IslandPlan plan, IslandShape shape, IslandSites sites, int worldSeed, MadeGround ground)
     {
         string biome = shape.recipe.biome.id;
-        if (!IslandPlantsSwitch.On || sites?.city != null || PlantRules.Of(biome) == null) return null;
+        if (!IslandPlantsSwitch.On || sites?.city != null && !SleepingBody.Is(shape.recipe) || PlantRules.Of(biome) == null) return null;
         int seed = unchecked(shape.recipe.seed * 31 + worldSeed * 7919);
         var from = GroundLayers.WeatherFrom(worldSeed);
         var growth = IslandGrowth.For(shape, sites, worldSeed, from, ground, PrevailingWind.From(worldSeed, plan.centre));
@@ -22,9 +22,10 @@ public static class IslandPlantsHanded
             planted.rounds.Add(new PlantedIsland.Round { at = landing, reach = LandingRound });
             if (shape.GroundAt(landing) != IslandGround.Beach) planted.landings.Add(new PlantedIsland.Round { at = landing, reach = OffTheSand(shape, landing) });
         }
+        if (sites?.city != null) RoundTheCity(planted, sites.city);
         if (sites != null)
             foreach (var s in sites.sites) planted.rounds.Add(new PlantedIsland.Round { at = s.at, reach = s.type.radius * SiteShare });
-        if (growth.trail.points.Count > 1)
+        if (sites?.city == null && growth.trail.points.Count > 1)
         {
             planted.view = growth.trail.view;
             planted.rounds.Add(new PlantedIsland.Round { at = growth.trail.view, reach = ViewRound });
@@ -40,6 +41,14 @@ public static class IslandPlantsHanded
         ground.trodden = IslandGroundCovers.Trodden(biome);
         plan.planted = planted;
         return growth;
+    }
+
+    static void RoundTheCity(PlantedIsland planted, CityPlan city)
+    {
+        foreach (var s in city.streets)
+            for (int k = 1; k < s.way.points.Count; k++) planted.Add(new Vector2(s.way.points[k - 1].x, s.way.points[k - 1].z), new Vector2(s.way.points[k].x, s.way.points[k].z), s.way.halfWidth);
+        foreach (var p in city.plots) planted.rounds.Add(new PlantedIsland.Round { at = p.at, reach = new Vector2(p.width, p.depth).magnitude * 0.5f });
+        foreach (var a in city.areas) planted.rounds.Add(new PlantedIsland.Round { at = a.at, reach = Mathf.Max(a.radius, new Vector2(a.width, a.depth).magnitude * 0.35f) });
     }
 
     public static List<Vector2> Walked(List<Vector3> points, int seed)

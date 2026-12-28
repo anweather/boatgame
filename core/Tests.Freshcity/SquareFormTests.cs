@@ -38,8 +38,8 @@ public sealed class SquareFormTests
     [Test]
     public void NoTwoKindsMarketsHaveTheSameShape()
     {
-        var shapes = CityPromisesTests.Kept.Select(k => CityRecipes.Kept(k).market.square.shape).ToArray();
+        var shapes = CityPromisesTests.Kept.Select(k => CityRecipes.Kept(k).market).Select(m => (m.square.shape, m.middle)).ToArray();
         Assert.That(shapes, Is.Unique);
-        Assert.That(shapes, Has.All.Matches<string>(s => SquareForm.Shapes.Contains(s)));
+        Assert.That(shapes.Select(s => s.shape), Has.All.Matches<string>(s => SquareForm.Shapes.Contains(s)));
     }
 }

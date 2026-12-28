@@ -27,7 +27,7 @@ All pictures are the bench's. Nobody has seen any of this in Unity.
 **Not right yet:**
 - From more than 150 m a cut in the rock is drawn in one flat colour, as every city's walls are. On this city, which is mostly cuts, one sees it from the boat 100 m out, at the left and right of the picture. Drawing the painted wall farther would mend it; what that costs a frame can only be measured in Unity.
 - By day at eleven the face lies in its own shade and the cut rock looks grey beside the slopes. It is the same white.
-- Palms stand on the foot and a few on the top; the bird mountain's own planting puts them there.
+- Palms stand on the foot and a few on the top in these pictures; that was the bench's fault and not the game's (see part C).
 
 ## The towns round every city (part B)
 
@@ -55,3 +55,30 @@ A town is a small recipe laid over its city's own: `Resources/TownRecipes/<city>
 - **Time:** the island of the chalk city takes 10.5 s the first time on this machine, the cone's 10.3 s. Two towns are in that, but how much of it is theirs was not measured.
 - **Stilt, from far off:** land is drawn where sea will be, or the other way round, on 12 hectares; it was 5 before the land behind was moved.
 - Only the chalk, cone and stilt cities have towns. The others need their recipes, two each.
+
+## The giant's city (part C)
+
+**[Its sheet](giant-sheet.jpg)**, [eight pairs beside today's](giant-pairs.jpg). What the place is, a player should find out alone, so this page says only how it is built.
+
+| | today's | now |
+|---|---|---|
+| the ground | terraced, with cuts and grey walls up to a house high | not touched: the ground given to the game is the land as it lies, to the millimetre (a test holds it) |
+| streets | broad earth roads, stairs of stone slabs | one walk along the ridge, and from it a rope street every 22 m down both sides, a great rope along each edge, poles to step on where it climbs |
+| houses | on levelled plots | on lashed posts, each with a pad under it, over the highest of the ground beneath |
+| the market | on a flat place inland | round the well, for that is where the water comes up |
+| ships | a jetty | the kit's floating pontoon, which is its yard too |
+| homes | not counted | 232 of 238 asked |
+
+- **The land** is a shape the game already had, on its test ground. It is a class of its own now (`SleepingBody`), the test ground takes it from there and has not changed, and a recipe asks for it with `land.body`. Every seed turns it another way and some mirror it.
+- **The place first:** the market at the well, the great house at the highest end, the better houses where the ground is warm underfoot, racks and pens low on the wet side, the landing on the deep shore nearest the well.
+- **A new way to level ground: not at all** (`ground.by: ropes`). The planner measures its rows as it does for every city, and when every house has its place it gives the ground back.
+- **The clock:** from the empty recipe to a first sheet, the new rules included, 5 minutes; to the sheet above, 30. A sheet takes 40 s.
+- **The table of checks is all ok.** Of 16 islands tried under the game's wind the game can use all 16.
+- **In the game's world** (`-land-first`) worlds 1 and 26 have it. No land is grown behind it, as is done for other cities, and no mine is dug there.
+- **One test was changed, not only added:** no two kinds may have a market of the same shape, and this one is round, as the bone city's is. It has a building in its middle and the other has none; the test now counts that as part of the shape.
+
+**Not right yet:**
+- The benches at street corners are the common stone ones; the kit has a hung board to sit on that would suit.
+- The ropes have no collider: one walks through them. In Unity they want a step's height.
+- Pictures taken on the bench until today showed palms and boulders that the game does not put on a made island (the bench had left a default in). It is mended; the cliff's and the towns' pictures above still show them.
+- The cracks in the ground, which its test ground draws finely, are not in the game's ground shader.

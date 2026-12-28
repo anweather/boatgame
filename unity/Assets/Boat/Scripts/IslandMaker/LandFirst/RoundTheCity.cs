@@ -15,7 +15,7 @@ public static class RoundTheCity
         shape.beds = first.beds;
         var sites = SitePlanner.Plan(shape, SiteGrant.City, city);
         sites.order = order;
-        sites.sites.RemoveAll(s => s.type.work != SiteWork.City && In(city, s.at, s.type.radius));
+        sites.sites.RemoveAll(s => s.type.work != SiteWork.City && (In(city, s.at, s.type.radius) || city.lashed && s.type.kind == SiteKind.Underground));
         IslandMaker.Work(shape, sites);
         shape.works.AddRange(first.works);
         var streets = city.streets.ConvertAll(s => s.way);

@@ -127,6 +127,8 @@ public sealed class IslandShape
 
     public float Inland(Vector2 p, out float size)
     {
+        size = recipe.radius;
+        if (SleepingBody.Is(recipe)) return SleepingBody.Inland(recipe, p);
         var q = Local(p);
         float R = recipe.radius;
         size = R;
@@ -498,6 +500,7 @@ public sealed class IslandShape
             inland = was < 0f ? Mathf.Min(inland, -SiteShore) : Mathf.Max(inland, SiteShore);
             return was;
         }
+        if (SleepingBody.Is(recipe)) return SleepingBody.Height(recipe, p);
         if (-inland >= SeaFlatFrom && recipe.deep <= SeaFlatDeep && recipe.reefOut + recipe.reefWidth < SeaFlatFrom) return -recipe.deep;
         if (inland > 0f)
         {
@@ -644,7 +647,7 @@ public sealed class IslandShape
     {
         foreach (var patch in fields)
             if ((kept == null || !kept.Holds(p)) && (patch.only != null || slope < FieldPatch.SteepestField) && patch.Holds(p)) return IslandGround.Field;
-        var own = Rise(h, recipe.peak);
+        var own = SleepingBody.Is(recipe) && SleepingBody.Bare(recipe, p, slope) ? IslandGround.Cliff : Rise(h, recipe.peak);
         if (grown == null) return own;
         var grownRise = Rise(h, grown.recipe.peak);
         return own != grownRise && GrownWins(p) ? grownRise : own;

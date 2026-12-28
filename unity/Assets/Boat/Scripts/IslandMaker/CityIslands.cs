@@ -114,7 +114,7 @@ public static class CityIslands
     public static IslandRecipe Outward(IslandRecipe bare, Vector2 shore, Vector2 toCity, Vector2 centre, Vector2Int square, List<Vector3> room, float behind = 0f)
     {
         float own = LandOf(bare, null);
-        if (own >= LandWanted) return bare;
+        if (own >= LandWanted || SleepingBody.Is(bare)) return bare;
         float coast = Vector2.Dot(shore, toCity) - behind;
         var anchor = shore - toCity * (RimInside + behind);
         IslandRecipe best = null;

@@ -58,7 +58,7 @@ public static class FreshScene
         Console.WriteLine($"quay {sites.city.quay}, market {sites.city.market}, great {sites.city.great?.at}");
         if (fresh != null) Console.WriteLine("without: " + string.Join(", ", fresh.plots.without));
         var r = shape.recipe;
-        var plan = new IslandPlan { kind = IslandKind.High, seed = r.seed, centre = Centre, half = Mathf.Ceil(r.Reach / 8f) * 8f, radius = r.radius, stretch = r.stretch, turn = r.turn, rough = r.rough, peak = r.peak, birdsWheel = r.biome.birdsWheel };
+        var plan = new IslandPlan { kind = IslandKind.High, seed = r.seed, centre = Centre, half = Mathf.Ceil(r.Reach / 8f) * 8f, radius = r.radius, stretch = r.stretch, turn = r.turn, rough = r.rough, peak = r.peak, birdsWheel = r.biome.birdsWheel, palms = 0f, rocks = 0, living = SleepingBody.Is(r) };
         plan.GridPoints(out float step);
         var bare = new CityBare(sites.city, plan.half);
         plan.bare = bare.Bare;

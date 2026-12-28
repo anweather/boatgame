@@ -27,6 +27,7 @@ public sealed class Districts
     public Vector2 quay, seaward, market, great, ford, inland, works, fields, thing, joins;
     public bool hasFord;
     public GreatWhale whale;
+    public readonly GirthRows body;
 
     public Districts(LandRead read)
     {
@@ -61,6 +62,13 @@ public sealed class Districts
         {
             market = whale.At(GreatWhale.WidestAt);
             great = whale.At(1f) + whale.Way(1f) * (g.radius + RibRows.HeadOff);
+            fromMarket = Walk(market);
+        }
+        body = GirthRows.Of(this);
+        if (body != null)
+        {
+            (market, great, fields) = (body.Market, body.Brow, body.Meadow);
+            works = body.TheWetFlank();
             fromMarket = Walk(market);
         }
         inland = Along(fields);
@@ -235,7 +243,7 @@ public sealed class Districts
 
     static Vector2 Toward(Vector2 a, Vector2 b, float far) => a + (b - a).normalized * Mathf.Min(far, (b - a).magnitude * 0.6f);
 
-    Vector2 Upwards() => Best(p => InReach(fromMarket, market, p, 60f, 190f) && (p - great).magnitude is > 52f and < 130f && (p - works).magnitude > 110f, p => Level(p, 28f) * 1.2f - Mathf.Clamp(Vector2.Dot(p - market, read.land.weatherFrom) / 120f, -1f, 1f) + Flooded(p, 20f) * 4f + fromMarket[p] * 0.006f - (Recipe.terraces.climbs > 0f && SeenByShips(p) ? 1.5f + read.Height(p) * 0.04f : 0f));
+    Vector2 Upwards() => body != null ? body.WhereItIsWarm() : Best(p => InReach(fromMarket, market, p, 60f, 190f) && (p - great).magnitude is > 52f and < 130f && (p - works).magnitude > 110f, p => Level(p, 28f) * 1.2f - Mathf.Clamp(Vector2.Dot(p - market, read.land.weatherFrom) / 120f, -1f, 1f) + Flooded(p, 20f) * 4f + fromMarket[p] * 0.006f - (Recipe.terraces.climbs > 0f && SeenByShips(p) ? 1.5f + read.Height(p) * 0.04f : 0f));
 
     Vector2 Garden() => Best(p => InReach(fromMarket, market, p, 70f, 230f) && (p - works).magnitude > 80f, p => Level(p, 30f) * 1.5f + Mathf.Abs(read.toStream[p] - 26f) * 0.02f - Flooded(p, 20f) * 0.8f + fromMarket[p] * 0.002f);
 

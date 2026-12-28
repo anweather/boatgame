@@ -41,6 +41,7 @@ public sealed class FreshPlots
         level = streets.level;
         districts = level.main.districts;
         Hall();
+        InTheMiddle();
         hard = BoatHard.Of(level);
         lane = hard == null ? null : BoatHard.LaneTo(level, hard);
         foreach (var (type, near, wide, deep, role) in Works()) Placed(type, near, wide, deep, role);
@@ -50,7 +51,8 @@ public sealed class FreshPlots
         Homes(true);
         Homes(false);
         level.Bared(q => all.Exists(o => (o.at - q).sqrMagnitude < 900f && new SquareOblong(o.at, o.front, o.wide, o.deep).Off(q) < Keeps));
-        _ = new FreshBanks(level, all.Concat(greens).ToList());
+        if (!LashedGround.Of(Recipe)) _ = new FreshBanks(level, all.Concat(greens).ToList());
+        LashedGround.GivenBack(level, all.Concat(greens));
         if (!DikeGrid.Of(Recipe)) return;
         panWork = PanWork.Of(level, all.Concat(greens).ToList(), hard, lane);
         pans.AddRange(new DikesAndPans(level, all.Concat(greens).Concat(panWork.Select(p => p.stand)).Concat(new[] { hard, lane }.Where(p => p != null)).ToList()).pans);
@@ -66,6 +68,13 @@ public sealed class FreshPlots
         var hall = new FreshPlot { type = Recipe.great.type, role = BuildingRole.Great, at = level.hallAt, front = level.hallFront, wide = level.HallWide, deep = level.hallDeep, y = level.courts[2].y, district = districts.Kind(Districts.Great) };
         Pad(hall);
         all.Add(hall);
+    }
+
+    void InTheMiddle()
+    {
+        if (Recipe.market.middle == null) return;
+        var c = level.courts[1];
+        all.Add(new FreshPlot { type = Recipe.market.middle, role = BuildingRole.Works, at = c.at, front = (districts.quay - c.at).normalized, wide = Recipe.market.middleWide, deep = Recipe.market.middleWide, y = c.y, district = districts.Kind(Districts.MarketPlace) });
     }
 
     void Mill()
@@ -136,7 +145,7 @@ public sealed class FreshPlots
 
     bool Free(FreshPlot p, bool levelled = true, float apart = 0.05f)
     {
-        if (p.Home && p.y < Recipe.houses.above - StepLeast) return false;
+        if (p.Home && p.y < Recipe.houses.above - StepLeast || LashedGround.TooHigh(level, p)) return false;
         var box = new SquareOblong(p.at, p.front, p.wide, p.deep);
         if (level.BeforeTheShips(p.at) || !level.ground.Holds(p.at + new Vector2(30f, 30f)) || !level.ground.Holds(p.at - new Vector2(30f, 30f))) return false;
         foreach (var w in level.read.land.whales)
@@ -188,7 +197,7 @@ public sealed class FreshPlots
                 float share = t / far;
                 var way = Vector2.Lerp(Levelled.Side(w, k - 1, side), Levelled.Side(w, k, side), share).normalized;
                 var at = Vector2.Lerp(w.Flat(k - 1), w.Flat(k), share);
-                yield return (new FreshPlot { front = -way, at = at + way * (w.half + Off + deep * 0.5f), wide = wide, deep = deep, y = Mathf.Lerp(w.line[k - 1].y, w.line[k].y, share), on = w }, along + t);
+                yield return (new FreshPlot { front = -way, at = at + way * (w.half + (LashedGround.Of(Recipe) ? LashedGround.SetBack : Off) + deep * 0.5f), wide = wide, deep = deep, y = Mathf.Lerp(w.line[k - 1].y, w.line[k].y, share), on = w }, along + t);
             }
             along += far;
         }

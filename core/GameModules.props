@@ -953,6 +953,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantStreetKit.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantThings.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantWorkThings.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/GirthRopeKit.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/BiomeGrounds.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/BoneLandingGround.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/CapLandingDrawn.cs"          Module="islandmaker" />
@@ -1629,6 +1630,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/SiteGround.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SitePlanner.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Sites.cs"                                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/SleepingBody.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SleepingHill/HillCape.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SleepingHill/HillSigns.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SleepingHill/SleepingHill.cs"             Module="islandmaker" />
@@ -1753,6 +1755,7 @@
     <GameModuleFile Include="$(Game)FreshCity/DikeGrid.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/DikesAndPans.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Districts.cs"                               Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/FloatingYard.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshBanks.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshCity.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshIsland.cs"                             Module="freshcity" />
@@ -1761,11 +1764,13 @@
     <GameModuleFile Include="$(Game)FreshCity/FreshLines.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshPlots.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshTerraces.cs"                           Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/GirthRows.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/GreatWhale.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/HeldAttribute.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/HungInTheFace.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LandFirstCities.cs"                         Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LandRead.cs"                                Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/LashedGround.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LedgeStairs.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Levelled.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/MainWays.cs"                                Module="freshcity" />
@@ -2671,6 +2676,7 @@
     <GameModuleFile Include="$(Game)City/Look/CityPaving.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityUnderfoot.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Look/EarthworksLaid.cs"                          Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/GirthRopes.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/GreatBones.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/KitDoorstep.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/KitOnGround.cs"                             Module="city" />

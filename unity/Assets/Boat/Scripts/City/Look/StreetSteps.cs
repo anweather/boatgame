@@ -20,7 +20,7 @@ public sealed class StreetSteps
     public static StreetSteps Lay(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> stands = null)
     {
         var laid = new StreetSteps();
-        if (plan.theme.afloat) return laid;
+        if (plan.theme.afloat || plan.lashed) return laid;
         var city = CityThemes.KitOf(plan.theme);
         var upkeep = new StreetUpkeep(plan);
         var looks = city?.earthwork ?? EarthworkLooks.Plain;
@@ -35,7 +35,7 @@ public sealed class StreetSteps
 
     public void Ramps(CityPlan plan, System.Func<Vector2, float> ground)
     {
-        if (plan.theme.afloat || CityFloors.On) return;
+        if (plan.theme.afloat || plan.lashed || CityFloors.On) return;
         foreach (var s in plan.streets)
         {
             if (!s.level || s.kind == CityStreetKind.Bridge || s.kind == CityStreetKind.Walkway) continue;

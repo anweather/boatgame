@@ -28,7 +28,7 @@ public static class IslandMaker
             next.wetness = recipe.wetness;
             next.strangeness = recipe.strangeness;
             next.beachesInBays = recipe.beachesInBays;
-            (next.face, next.brow, next.foot) = (recipe.face, recipe.brow, recipe.foot);
+            (next.face, next.brow, next.foot, next.body) = (recipe.face, recipe.brow, recipe.foot, recipe.body);
             recipe = next;
         }
         recipe.cliffs = 0f;

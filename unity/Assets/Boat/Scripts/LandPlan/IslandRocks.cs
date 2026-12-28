@@ -60,7 +60,7 @@ public static class IslandRocks
     public static Made Build(IslandOptions options, IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf, Vector2 weatherFrom, System.Func<Vector2, bool> broken = null)
     {
         var made = new Made();
-        bool any = plan.kind != IslandKind.Cay && !options.rocksHidden;
+        bool any = plan.kind != IslandKind.Cay && !plan.living && !options.rocksHidden;
         var verts = new List<Vector3>(any ? 32768 : 0);
         var tris = new List<int>(any ? 32768 : 0);
         if (any)

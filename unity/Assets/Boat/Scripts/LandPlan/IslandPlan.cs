@@ -32,6 +32,7 @@ public sealed class IslandPlan
     public float beachMin = 5f, beachMax = 22f;
     public float palms = 1f;
     public int rocks = 14;
+    public bool living;
 
     public Vector2 village, villageWay;
     public float villageRound, villageLevel;

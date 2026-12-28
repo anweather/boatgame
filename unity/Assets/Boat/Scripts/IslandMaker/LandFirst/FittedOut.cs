@@ -15,7 +15,7 @@ public static class FittedOut
         var w = new CityWork(shape, plan, seed);
         Marked(w);
         if (plan.theme.shipyard) Yard(w);
-        if (!CityShore.Boards(plan) && !plan.boarded) Quay(w);
+        if (!CityShore.Boards(plan) && !plan.boarded && !plan.lashed) Quay(w);
         Gardens(w);
         CityWords.Sign(w);
         if (plan.wall != null && plan.wall.Stands) CityWords.GateSigns(w);
@@ -41,7 +41,7 @@ public static class FittedOut
     {
         var plan = w.plan;
         var type = plan.theme.Of(BuildingRole.Shipyard);
-        var yard = OnTheShore(w, type);
+        var yard = plan.shipyard is { } afloat && afloat.type.floating ? afloat : OnTheShore(w, type);
         if (yard == null)
         {
             plan.absent.Add($"{type.name}: no shore by the city takes a slip");

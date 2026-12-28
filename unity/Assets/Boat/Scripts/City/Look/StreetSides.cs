@@ -177,7 +177,7 @@ public sealed class StreetSides
 
     void Growth(Vector2 at, float door, float gathered)
     {
-        if (!Free(at, 0.02f, out var slope)) return;
+        if (plan.lashed || !Free(at, 0.02f, out var slope)) return;
         float roll = U(at, 30), tall = U(at, 31);
         var kind = roll < 0.5f ? PavingGrowth.Kind.Tuft : roll < 0.88f ? PavingGrowth.Kind.Weed : PavingGrowth.Kind.Flower;
         float size = (kind == PavingGrowth.Kind.Weed ? Mathf.Lerp(0.9f, 2.6f, tall * tall) : Mathf.Lerp(0.8f, 1.7f, tall)) * Mathf.Lerp(0.8f, 1.15f, gathered) * (door < 3f ? 0.7f : 1f);

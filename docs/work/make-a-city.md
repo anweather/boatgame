@@ -1,6 +1,6 @@
 # How to make a city
 
-For somebody who has never done it. You write one file and look at pictures. You write no code, as long as the city stands on a sort of ground that is there already: hills (chalk), a steep mountain (cone), mud and tide (stilt), tidal flats people have diked (salt), a shore where whales lie (bone), or a steep face out of the sea (cliff).
+For somebody who has never done it. You write one file and look at pictures. You write no code, as long as the city stands on a sort of ground that is there already: hills (chalk), a steep mountain (cone), mud and tide (stilt), tidal flats people have diked (salt), a shore where whales lie (bone), a steep face out of the sea (cliff), or ground that may not be cut (giant).
 
 You need: a kit (its houses, squares and people) that exists, a machine set up as `tools/sky-bench/README.md` says, and a quarter of an hour.
 
@@ -34,8 +34,10 @@ Set these before the small numbers; they are what the grey plan shows.
 |---|---|---|
 | `market.square`, `great.square`: `shape` with `length`, `wide` | the square's own outline: a wedge, a flight of broad steps, water between decks, a closed yard | all but bone |
 | `landing`: `shape`, `length`, `wide` | the landing, long along the shore | all |
-| `market.hall` | whether a great roof stands in the market | off in cone and stilt |
+| `market.hall` | whether a great roof stands in the market | off in cone, stilt and giant |
 | `ground.rows` | rows along the slope or straight up it | cone |
+| `land.body`, `ground.by`: `ropes`, a way `"by": "spine"` | the game's own body in place of an island; nothing cut or raised, rows of houses along ropes down both sides of one walk along its back | giant |
+| `market.middle` | a building of the kit in the middle of the market | giant |
 | `ground.by`: `dikes`, `boards` | `dikes`: a grid of raised dikes with a pan between every four; `boards`: decks over the mud | salt, stilt |
 | `land.whales`, a way `"by": "spine"` | whales on the shore before anybody comes, the main street under the greatest | bone |
 | `land.face`, `brow`, `foot` | the island goes up from the sea as one bare face: how steep, how high, behind how broad a foot | cliff |

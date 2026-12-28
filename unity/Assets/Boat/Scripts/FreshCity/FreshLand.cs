@@ -38,7 +38,7 @@ public sealed class FreshLand
         var laid = streams.Whole();
         for (int c = 0; c < laid.Length; c++) worn.v[c] = hills.v[c] < -SeaBed ? hills.v[c] : laid[c] / (float)WaterCuts.One;
         bed = worn;
-        if (recipe.ground.by != LevelledBy.Earth) worn = BoardedGround.Over(bed, recipe.land);
+        if (recipe.ground.by is LevelledBy.Boards or LevelledBy.Dikes) worn = BoardedGround.Over(bed, recipe.land);
         whales = recipe.land.whales > 0 ? GreatWhale.Stranded(worn, shape, recipe.land.whales) : new();
     }
 
