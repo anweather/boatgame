@@ -16,7 +16,7 @@ public sealed class Districts
 {
     public const string Quay = "quay", MarketPlace = "market", Core = "old core", Great = "great house", Works = "works", Poor = "poor rows", Upper = "upper town", Later = "new town", Gardens = "gardens";
     public static readonly string[] Kinds = { Quay, MarketPlace, Core, Great, Works, Poor, Upper, Later, Gardens };
-    public const float CityReach = 330f, FordOff = 60f;
+    public const float CityReach = 330f, FordOff = 60f, UpTheFace = 0.7f, InTheFace = 0.8f;
 
     public CityRecipe Recipe => read.Recipe;
     public readonly LandRead read;
@@ -220,6 +220,10 @@ public sealed class Districts
 
     Vector2 Garden() => Best(p => InReach(fromMarket, market, p, 70f, 230f) && (p - works).magnitude > 80f, p => Level(p, 30f) * 1.5f + Mathf.Abs(read.toStream[p] - 26f) * 0.02f - Flooded(p, 20f) * 0.8f + fromMarket[p] * 0.002f);
 
+    bool Faced => Recipe.land.face > 0f;
+
+    bool MayHang(string kind, int c) => !Faced || kind is Quay or MarketPlace or Works or Great || read.land.worn.v[c] >= Recipe.houses.above && read.slope.v[c] > InTheFace;
+
     int[] Grown()
     {
         var h = read.land.worn;
@@ -228,6 +232,7 @@ public sealed class Districts
         float Dear(int a, int b, float step)
         {
             if (h.v[b] < 0.8f) return float.MaxValue;
+            if (Faced) return step * (1f + (read.toStream.v[b] < 3f ? 9f : 0f)) + Mathf.Abs(h.v[b] - h.v[a]) * UpTheFace;
             return step * (1f + read.slope.v[b] * 3f + (read.toStream.v[b] < 3f ? 9f : 0f) + (read.slope.v[b] > read.Steep ? 4f : 0f) + Mathf.Abs(h.v[b] - h.v[a]) / step * 4f);
         }
         var asks = new List<(float own, int d, int c)>();
@@ -236,7 +241,7 @@ public sealed class Districts
             var one = all[d];
             var far = h.Walked(new[] { (h.CellOf(one.at), 0f) }, Dear, null, one.reach * 4f);
             for (int c = 0; c < owner.Length; c++)
-                if (far.v[c] < float.MaxValue && (one.kind == Gardens ? read.slope.v[c] < 0.16f : one.kind is Quay or Works || read.flood.v[c] < 0.5f)) asks.Add((far.v[c] / one.reach + one.before / 100f, d, c));
+                if (far.v[c] < float.MaxValue && MayHang(one.kind, c) && (one.kind == Gardens ? read.slope.v[c] < 0.16f : one.kind is Quay or Works || read.flood.v[c] < 0.5f)) asks.Add((far.v[c] / one.reach + one.before / 100f, d, c));
         }
         asks.Sort((a, b) => a.own != b.own ? a.own.CompareTo(b.own) : a.d != b.d ? a.d.CompareTo(b.d) : a.c.CompareTo(b.c));
         foreach (var (_, d, c) in asks)

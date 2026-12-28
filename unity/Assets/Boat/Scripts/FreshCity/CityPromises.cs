@@ -14,7 +14,8 @@ public sealed class CityPromise
 
 public sealed class CityPromises
 {
-    public const float DoorGap = 1.2f, DoorStep = 0.8f, SeenWithin = 9f, CartMost = StreetGrades.StepsFrom + 0.01f, StairMost = 0.8f, Fifth = 0.2f, HomesLeast = 0.75f, FrontEvery = 3f, BoatOff = 300f, BoatEye = 2.4f, RoofHigh = 5f;
+    public const float DoorGap = 1.2f, DoorStep = 0.8f, SeenWithin = 9f, CartMost = StreetGrades.StepsFrom + 0.01f, StairMost = 0.8f, Fifth = 0.2f, HomesLeast = 0.75f, FrontEvery = 3f, BoatOff = 300f, BoatEye = 2.4f, RoofHigh = 5f, HungLeast = 0.8f;
+    public const int GalleriesLeast = 5;
 
     public readonly FreshCity city;
     public readonly List<CityPromise> all = new();
@@ -40,6 +41,7 @@ public sealed class CityPromises
         NothingInAWall();
         TradesFound();
         if (level.walls != null) all.Add(new CityPromise { name = $"walls over {SteppedWalls.Highest:0} m stepped back", found = $"{level.walls.tall:0} m stand higher, of {level.WallMetres(false) + level.WallMetres(true):0} m" });
+        if (SeaFace.Is(city.land.shape.recipe)) Hung();
         full = Full();
         seen = SeenFromTheSea();
         all.Add(new CityPromise { name = "houses seen from a boat 300 m out", found = $"{Percent(seen)}, over {Mathf.RoundToInt(climbs)} m of height" });
@@ -165,6 +167,15 @@ public sealed class CityPromises
         foreach (var f in plan.furniture)
             if (Inside(f.at)) p.wrong.Add($"a {f.kind} {Where(f.at)}");
         p.found = $"{plan.furniture.Count - p.wrong.Count} of {plan.furniture.Count} things stand free";
+    }
+
+    void Hung()
+    {
+        var hung = new HungInTheFace(city);
+        var p = Add("homes hung in the face");
+        p.found = $"{Percent(hung.high)} over {HungInTheFace.Foot:0} m, from {hung.lowest:0} to {hung.highest:0} m; {hung.galleries} galleries one over another; {Percent(hung.bare)} of the face between them bare rock";
+        if (hung.high < HungLeast) p.wrong.Add($"only {Percent(hung.high)} of the homes hang higher than {HungInTheFace.Foot:0} m");
+        if (hung.galleries < GalleriesLeast) p.wrong.Add($"only {hung.galleries} galleries lie one over another before the landing");
     }
 
     void DoorsReached()

@@ -70,9 +70,9 @@ if not pictures:
     im=Image.new('RGB',(wide,W),'#fffbe8');im.paste(plan,(0,0));im.paste(text,(W+20,0));im.save(folder+'/sheet.jpg',quality=85);sys.exit()
 names={'f1':'from a boat 300 m out','f2':'on the landing','f3':'the market','f4':'the narrowest lane','f5':'where families live','f6':'first sight of the great house','f7':'out over it, from the highest street','f8':'a street along the slope'}
 if t.get('pans'):names['f8']='a pan between four dikes'
-if t.get('rock'):names['f8']='a gallery over the drop'
-cells=[('noon',f'f{k}') for k in range(1,9)]+[('dusk',e) for e in ('f2','f3','f5','f7')];cw=(wide-20)//3;ch=cw*9//16
-im=Image.new('RGB',(wide,W+20+(ch+10)*4),'#fffbe8');im.paste(plan,(0,0));im.paste(text,(W+20,0));d=ImageDraw.Draw(im)
+if t.get('rock'):names.update({'f8':'a gallery over the drop','f9':'from a boat 100 m out','f0':'down over the rail of the highest gallery'})
+cells=[('noon',f'f{k}') for k in range(1,9)]+[('dusk',e) for e in ('f2','f3','f5','f7')]+([('noon','f9'),('noon','f0'),('dusk','f1'),('dusk','f9')] if t.get('rock') else []);cw=(wide-20)//3;ch=cw*9//16
+im=Image.new('RGB',(wide,W+20+(ch+10)*((len(cells)+2)//3)),'#fffbe8');im.paste(plan,(0,0));im.paste(text,(W+20,0));d=ImageDraw.Draw(im)
 for i,(when,e) in enumerate(cells):
     x,y=(i%3)*(cw+10),W+20+(i//3)*(ch+10);im.paste(Image.open(f'{folder}/{when}/{when}-{e}.png').convert('RGB').resize((cw,ch),Image.LANCZOS),(x,y));d.text((x+14,y+10),names[e]+(', at dusk' if when=='dusk' else ''),font=font(24),fill='#fff',stroke_width=3,stroke_fill='#000')
 im.save(folder+'/sheet.jpg',quality=84)

@@ -21,7 +21,7 @@ public sealed class LandRecipe
     [Held("how deep the water stands over the flats before its shore, m; 0 leaves the shore as made", 0f, 4f)] public float flats;
     [Held("how many great whales lay dead on its shores before the people", 0f, 12f)] public int whales;
     [Held("how far out those flats reach, m", 0f, 600f)] public float flatsTo = 260f;
-    [Held("how steep the island goes up from the sea on every side, rise over run; 0 leaves its hills as made", 0f, 1.2f)] public float face;
+    [Held("how steep the island goes up from the sea on every side, rise over run; 0 leaves its hills as made", 0f, 3f)] public float face;
     [Held("how high that face goes, m", 10f, 200f)] public float brow = 60f;
     [Held("how broad the ground is at its foot, m", 5f, 120f)] public float foot = 32f;
 }
@@ -31,7 +31,7 @@ public sealed class ReadRecipe
     [Held("water a ship can lie in, m", 1f, 12f)] public float shipDeep = 4.5f;
     [Held("the farthest a harbour is dredged, m", 0f, 600f)] public float longestDredge = 70f;
     [Held("ground as steep as this still counts as easy, rise over run", 0f, 1f)] public float gentle = 0.1f;
-    [Held("the steepest ground people build on, rise over run", 0.05f, 1.5f)] public float steep = 0.32f;
+    [Held("the steepest ground people build on, rise over run", 0.05f, 3f)] public float steep = 0.32f;
     [Held("how high over the sea a storm still reaches, m", -3f, 5f)] public float seaFlood = 1.7f;
     [Held("the highest ground behind a harbour that counts for it, m", 5f, 300f)] public float highest = 34f;
 }
@@ -115,11 +115,11 @@ public sealed class GroundRecipe
     [Held("what people level with: earth and walls, boards on posts, or dikes raised on the flats")] public LevelledBy by = LevelledBy.Earth;
     [Held("whether what stands behind a cut is the living rock, which needs no wall and no ledges")] public bool rock;
     [Held("on which side of a terrace's street its houses stand")] public RowsOn rows = RowsOn.Both;
-    [Held("the highest wall or cut they build, m", 0.5f, 8f)] public float wallHigh = 2.6f;
-    [Held("the highest in the old core, where ground is dear, m", 0.5f, 8f)] public float coreWallHigh = 4f;
-    [Held("the most earth moved for a house where rows stand wall to wall, m", 0.3f, 8f)] public float corePad = 2.5f;
-    [Held("the most earth moved for a house in the old core, m", 0.3f, 8f)] public float densePad = 3.6f;
-    [Held("the most earth moved for a green, m", 0.3f, 8f)] public float greenPad = 1.9f;
+    [Held("the highest wall or cut they build, m", 0.5f, 16f)] public float wallHigh = 2.6f;
+    [Held("the highest in the old core, where ground is dear, m", 0.5f, 16f)] public float coreWallHigh = 4f;
+    [Held("the most earth moved for a house where rows stand wall to wall, m", 0.3f, 16f)] public float corePad = 2.5f;
+    [Held("the most earth moved for a house in the old core, m", 0.3f, 16f)] public float densePad = 3.6f;
+    [Held("the most earth moved for a green, m", 0.3f, 16f)] public float greenPad = 1.9f;
     [Held("how deep a strip is levelled beside a street, m", 5f, 30f)] public float houseDeep = 13.5f;
     [Held("the least depth worth levelling, m", 3f, 30f)] public float leastDeep = 7.9f;
     [Held("the share of a street that must take houses for it to be worth making", 0f, 1f)] public float worth = 0.42f;
@@ -135,9 +135,10 @@ public sealed class TerraceRecipe
     [Held("how far apart streets lie where a row stands each side, m", 8f, 80f)] public float twoRows = 32f;
     [Held("how far apart where the slope lets shallower ones stand, m", 8f, 80f)] public float oneRow = 28f;
     [Held("how far apart in the old core, where they crowd, m", 8f, 80f)] public float coreRow = 21f;
+    [Held("how high one gallery lies over the next in a face, m; 0 lays them by how far apart they lie", 0f, 40f)] public float storey;
     [Held("the slope over which that is so", 0f, 1f)] public float twoUnder = 0.115f;
-    [Held("the steepest ground a terrace is cut in", 0.05f, 1.2f)] public float steepest = 0.25f;
-    [Held("the steepest ground the old core still cuts one in", 0.05f, 1.2f)] public float coreSteepest = 0.4f;
+    [Held("the steepest ground a terrace is cut in", 0.05f, 3f)] public float steepest = 0.25f;
+    [Held("the steepest ground the old core still cuts one in", 0.05f, 3f)] public float coreSteepest = 0.4f;
     [Held("the shortest terrace worth making, m", 10f, 200f)] public float least = 34f;
     [Held("the longest before it ends, m", 40f, 600f)] public float longest = 230f;
     [Held("how near another it may come, a share of how far apart they lie", 0.3f, 1f)] public float joins = 0.62f;
@@ -193,6 +194,7 @@ public sealed class HomeRecipe
 public sealed class HomesRecipe
 {
     [Held("the houses, the best first: the first that fits is built")] public HomeRecipe[] kinds = Array.Empty<HomeRecipe>();
+    [Held("the lowest over the sea a home stands, m; 0 for anywhere dry", 0f, 60f)] public float above;
     [Held("the districts where only the poor's houses stand")] public string[] poorIn = Array.Empty<string>();
     [Held("the districts that get a green for the children")] public string[] greens = Array.Empty<string>();
     [Held("after how many houses a gap is left", 2f, 60f)] public int gapEvery = 5;

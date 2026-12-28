@@ -355,9 +355,12 @@ FreshCity/GreatWhale.cs
 FreshCity/LandRead.cs
 FreshCity/Levelled.cs
 FreshCity/MainWays.cs
+FreshCity/HungInTheFace.cs
+FreshCity/LedgeStairs.cs
 FreshCity/PanWork.cs
 FreshCity/RibRows.cs
 FreshCity/SideStreets.cs
+FreshCity/StreetPieces.cs
 FreshCity/Stairways.cs
 FreshCity/SteppedWalls.cs
 FreshCity/TideFlats.cs

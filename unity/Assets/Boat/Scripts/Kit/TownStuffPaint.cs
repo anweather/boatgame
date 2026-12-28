@@ -101,8 +101,8 @@ public static class TownStuffPaint
         float c = (0.66f + 0.34f * proud) * (0.62f + 0.2f * broad + 0.22f * mid + 0.16f * fine + 0.12f * grain);
         c *= 1f - 0.55f * open * Ease(0.09f, 0.015f, within) - 0.4f * open * Ease(0.045f, 0.01f, Mathf.Min(across, 1f - across));
         c *= 1f + 0.2f * Ease(0.8f, 0.97f, within) - 0.16f * Ease(0.35f, 0.05f, within);
-        float sat = Ease(0.36f, 0.62f, W(u, v, 9, 7, 9941)), spilt = Ease(0.5f, 0.8f, W(u, v, 48, 5, 9939)) * Ease(0f, 0.85f, within), white = sat * Mathf.Clamp01(0.85f * Ease(0.8f, 0.96f, within) + 0.75f * spilt) * (0.6f + 0.5f * fine);
-        return Color.Lerp(Toned(c, 0.04f * (0.5f - broad)), new Color(1.85f, 1.82f, 1.72f, 1f), 0.85f * white);
+        float sat = Ease(0.36f, 0.62f, W(u, v, 9, 7, 9941)), spilt = Ease(0.5f, 0.8f, W(u, v, 48, 5, 9939)) * Ease(0f, 0.85f, within), white = Mathf.Clamp01(0.42f + 0.3f * sat + 0.5f * Ease(0.8f, 0.96f, within) + 0.4f * spilt) * (0.75f + 0.35f * fine), runs = Ease(0.6f, 0.78f, W(u, v, 26, 2, 9947)) * (0.5f + 0.5f * mid);
+        return Color.Lerp(Toned(0.7f * c, 0.04f * (0.5f - broad)), Toned(0.72f + 0.3f * c), Mathf.Min(1f, white * 1.35f) * (1f - 0.75f * runs));
     }, runsOn: true);
 
     public static readonly KitStuff SoftCourses = new("soft courses", GrainWay.Standing, 3.84f, 1.92f, 0, 1024, 512, (u, v) =>

@@ -1,4 +1,4 @@
-// The eight views a fresh city is judged by (#1792), fixed before it was drawn and found the same way in either plan, so the two ways can be set beside each other: f1 from a boat 300 m out, f2 on the landing, f3 the market, f4 the narrowest lane, f5 where families live, f6 the first sight of the great house, f7 out over it all from the highest street, f8 a street along the slope with its wall; and fw and fs a corner with its well and one with its shrine, fa to fe the dead ends in turn from the market out.
+// The eight views a fresh city is judged by (#1792), fixed before it was drawn and found the same way in either plan, so the two ways can be set beside each other: f1 from a boat 300 m out, f2 on the landing, f3 the market, f4 the narrowest lane, f5 where families live, f6 the first sight of the great house, f7 out over it all from the highest street, f8 a street along the slope with its wall, f9 from a boat 100 m out, f0 down over the rail of the highest gallery; and fw and fs a corner with its well and one with its shrine, fa to fe the dead ends in turn from the market out.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +8,7 @@ public static class FreshEyes
 {
     public const float Up = 1.65f;
 
-    public static bool Is(string name) => name.Length == 2 && name[0] == 'f' && name[1] is >= '1' and <= '8' or 'w' or 's' or >= 'a' and <= 'e';
+    public static bool Is(string name) => name.Length == 2 && name[0] == 'f' && name[1] is >= '0' and <= '9' or 'w' or 's' or >= 'a' and <= 'e';
 
     public static (Vector3, Vector3) Of(string name, CityPlan plan, Func<Vector2, float> ground)
     {
@@ -81,6 +81,15 @@ public static class FreshEyes
             case '7':
                 var o = Best(_ => true, (s, at, way) => ground(at) * 0.4f + Vector2.Dot(way, (plan.quay - at).normalized) * 2f - Mathf.Max(0f, (at - plan.market).magnitude - 220f) * 0.1f);
                 return (Along(o.s, o.k, o.on).Item1 + Vector3.up * 1.5f, At(Vector2.Lerp(plan.market, plan.quay, 0.4f), 0f));
+            case '9':
+                return (new Vector3(plan.quay.x + plan.seaward.x * 100f, 2.4f, plan.quay.y + plan.seaward.y * 100f), At(plan.quay, 0f) is var foot ? new Vector3(foot.x, 26f, foot.z) : default);
+            case '0':
+                var rail = Best(s => s.name.Contains("Gallery"), (s, at, way) => ground(at) * 0.3f + Homes(s, at, 20f) - (at - plan.quay).magnitude * 0.04f);
+                var on = Flat(rail.s.way.points[rail.k]);
+                var out0 = Enumerable.Range(0, 24).Select(k => new Vector2(Mathf.Cos(k * Mathf.PI / 12f), Mathf.Sin(k * Mathf.PI / 12f))).OrderBy(o => ground(on + o * 9f)).First();
+                float half = rail.s.way.halfWidth + 0.05f;
+                var stood = on + out0 * half;
+                return (new Vector3(stood.x, rail.s.way.points[rail.k].y + Up, stood.y), new Vector3(stood.x + out0.x * 9f, rail.s.way.points[rail.k].y - 14f, stood.y + out0.y * 9f));
             case 'w': return By("well-head");
             case 's': return By(CitySquares.Stone);
             case >= 'a' and <= 'e':

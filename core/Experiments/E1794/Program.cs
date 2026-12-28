@@ -44,7 +44,7 @@ public static class Program
             var laid = LandFirst.By.Lay(new IslandShape(shape.recipe), order);
             if (laid != null) FittedOut.Finish(new IslandShape(shape.recipe) { worn = laid.ground, beds = laid.beds }, laid.plan, order.key);
             string so = laid == null ? "REFUSED" : laid.plan.slip is { Holds: true } ? "taken" : $"REFUSED, no slip ({(laid.plan.shipyard == null ? "no place for the yard" : $"{laid.plan.slip.depth:0.0} m deep at its foot, {laid.plan.slip.wayOut.Count} points of a way out")})";
-            rows[seed] = $"{kind} {seed}: {so}, homes {said.city.plots.Houses}, full {said.full:0.00}, seen {said.seen:0.00}, wrong {said.Wrong}; {string.Join("; ", said.all.Where(p => !p.Kept).Select(p => $"{p.name} {p.wrong.Count}"))}";
+            rows[seed] = $"{kind} {seed}: {so}, homes {said.city.plots.Houses}, full {said.full:0.00}, seen {said.seen:0.00}, wrong {said.Wrong}; {string.Join("; ", said.all.Where(p => !p.Kept).Select(p => $"{p.name} {p.wrong.Count}, {p.wrong[0]}"))}";
         });
         foreach (var r in rows) Console.WriteLine(r);
     }

@@ -165,4 +165,63 @@ public class CityKindsApartTests
         Assert.That(city.plots.all.Max(p => p.y) - city.plots.all.Min(p => p.y), Is.GreaterThan(30f));
         Assert.That(city.level.walls, Is.Null);
     }
+
+    [Test]
+    public void TheCliffCityHangsInItsFaceGalleryOverGallery()
+    {
+        var hung = new HungInTheFace(Of("cliff"));
+        Assert.That(hung.high, Is.GreaterThan(0.8f), "most homes hang high over the foot");
+        Assert.That(hung.galleries, Is.GreaterThanOrEqualTo(5));
+        Assert.That(hung.bare, Is.InRange(0.4f, 0.85f), "rock is left between the galleries, and not only rock");
+        Assert.That(hung.highest - hung.lowest, Is.GreaterThan(40f));
+    }
+
+    [Test]
+    public void TheFaceIsSteeperThanAnythingGrowsOnAndBareFromItsFootToItsBrow()
+    {
+        var shape = Of("cliff").land.shape;
+        int bare = 0, steep = 0;
+        for (float x = -shape.recipe.Reach; x < shape.recipe.Reach; x += 6f)
+            for (float y = -shape.recipe.Reach; y < shape.recipe.Reach; y += 6f)
+            {
+                var p = new Vector2(x, y);
+                float h = shape.Natural(p, out float inland, out _);
+                if (h is < 14f or > 60f || !SeaFace.Bare(shape.recipe, p, inland, h)) continue;
+                bare++;
+                var up = new Vector2(shape.Natural(p + Vector2.right) - shape.Natural(p - Vector2.right), shape.Natural(p + Vector2.up) - shape.Natural(p - Vector2.up)) * 0.5f;
+                if (up.magnitude > IslandShape.CliffSlope) steep++;
+            }
+        Assert.That(bare, Is.GreaterThan(500));
+        Assert.That(steep / (float)bare, Is.GreaterThan(0.95f));
+    }
+
+    [TestCase("chalk")]
+    [TestCase("cliff")]
+    [TestCase("cone")]
+    public void NoSharpWedgeStandsBesideThePier(string kind)
+    {
+        var level = Of(kind).level;
+        var landing = level.courts[0];
+        int walls = 0, bare = 0, wedges = 0;
+        foreach (var (on, way, _, _) in landing.form.AlongTheRim(1f, -1f))
+        {
+            if (Vector2.Dot(way, level.main.districts.seaward) < 0.7f || level.ways.Exists(w => w.Nearest(on + way, out _) < w.half + 3f)) continue;
+            float falls = level.ground[on - way] - level.ground[on + way * 2f];
+            if (falls < Levelled.Drop) continue;
+            if (level.InAWall(on + way * 0.6f, 1.6f)) walls++;
+            else bare++;
+            float least = landing.y;
+            bool again = false;
+            for (float off = 0f; off < 3.5f; off += 0.25f)
+            {
+                float high = level.ground[on + way * off];
+                again |= high > least + 1f;
+                least = Mathf.Min(least, high);
+            }
+            if (again) wedges++;
+        }
+        Assert.That(walls, Is.GreaterThan(5));
+        Assert.That(bare, Is.LessThanOrEqualTo(1), "ground falls away from the landing with no wall under it");
+        Assert.That(wedges, Is.LessThanOrEqualTo(1), "ground stands up again before the landing's wall");
+    }
 }

@@ -178,7 +178,7 @@ public static class CityLooks
         { ShelfDark, (KitLook.WornPlank, T(0.6429, 0.4694, 0.325)) },
         { SporeEarth, (KitLook.Stone, T(1.39, 1.22, 1.03)) },
         { PuffSkin, (KitLook.Cloth, T(0.914, 0.8966, 0.8784)) },
-        { LedgeRock, (KitLook.Stone, T(1.02, 1.01, 1.0)) },
+        { LedgeRock, (KitLook.Stone, T(2.05, 2.03, 1.93)) },
         { BlackCourse, (KitLook.Stone, T(0.7368, 0.7162, 0.7571)) },
         { RustCourse, (KitLook.Stone, T(0.8816, 0.7297, 0.7)) },
         { AshCourse, (KitLook.Stone, T(1.053, 1.041, 1.086)) },

@@ -4,7 +4,7 @@ using UnityEngine;
 // The terraces of a fresh city (#1792), part of step 5: streets drawn along the hill where people are to live, one over the other, as far apart as the slope lets a row of houses each side stand (34 m), or a row of shallower ones (30 m), and none where it is too steep. On level ground they run with the nearest main way instead. A line ends where it comes near another, on wet ground, at a court or at its district's edge.
 public static class FreshTerraces
 {
-    public const float Step = 3f, LevelUnder = 0.05f, SeedEvery = 6f, Filled = 0.7f, DenseFront = 7f, LooseFront = 10f;
+    public const float Step = 3f, LevelUnder = 0.05f, SeedEvery = 6f, Filled = 0.7f, DenseFront = 7f, LooseFront = 10f, StoreyUp = 1f, OffItsStorey = 0.7f, Steers = 0.25f;
 
     public static bool Lives(string kind) => kind is Districts.Core or Districts.Upper or Districts.Later or Districts.Poor or Districts.Works or Districts.MarketPlace or Districts.Quay or Districts.Great;
 
@@ -31,7 +31,7 @@ public static class FreshTerraces
             room.TryGetValue(of, out float held);
             if (held >= l.Recipe.HomesIn(of)) continue;
             float near = Off(l, found, at), apart = Apart(l, at);
-            if (near < apart * 0.97f || near > apart * 1.35f) continue;
+            if (Storeyed(l) ? near < apart * l.Recipe.terraces.joins || Mathf.Abs(l.before[at] - StoreyBy(l, at)) > OffItsStorey : near < apart * 0.97f || near > apart * 1.35f) continue;
             var line = Drawn(l, found, at);
             if (Length(line) < l.Recipe.terraces.least) continue;
             var row = Way(l, line, found.Count);
@@ -63,7 +63,7 @@ public static class FreshTerraces
     static bool May(Levelled l, Vector2 p)
     {
         var kind = l.main.districts.At(p)?.kind;
-        return kind != null && Lives(kind) && !(l.Recipe.great.alone && kind == Districts.Great) && (l.read.Dry(p) || kind == Districts.Quay && l.before[p] > 0.7f) && l.read.toStream[p] > 9f && l.read.smooth.Uphill(p, 8f).magnitude < (Levelled.Dense(l.main.districts.At(p)) ? l.Recipe.terraces.coreSteepest : l.Recipe.terraces.steepest) && l.CourtAt(p, 5f) == null && !l.BeforeTheShips(p) && !l.ByTheHall(p, 7f);
+        return kind != null && Lives(kind) && l.before[p] >= l.Recipe.houses.above && !(l.Recipe.great.alone && kind == Districts.Great) && (l.read.Dry(p) || kind == Districts.Quay && l.before[p] > 0.7f) && l.read.toStream[p] > 9f && l.read.smooth.Uphill(p, 8f).magnitude < (Levelled.Dense(l.main.districts.At(p)) ? l.Recipe.terraces.coreSteepest : l.Recipe.terraces.steepest) && l.CourtAt(p, 5f) == null && !l.BeforeTheShips(p) && !l.ByTheHall(p, 7f);
     }
 
     static float Off(Levelled l, List<FreshWay> found, Vector2 p)
@@ -74,6 +74,16 @@ public static class FreshTerraces
         foreach (var w in found) best = Mathf.Min(best, w.Nearest(p, out _));
         foreach (var c in l.courts) best = Mathf.Min(best, c.Off(p) + 8f);
         return best;
+    }
+
+    static bool Storeyed(Levelled l) => l.Recipe.terraces.storey > 0f;
+
+    static float StoreyBy(Levelled l, Vector2 p) => l.Recipe.houses.above + Mathf.Max(0, Mathf.RoundToInt((l.before[p] - l.Recipe.houses.above) / l.Recipe.terraces.storey)) * l.Recipe.terraces.storey + StoreyUp;
+
+    static Vector2 KeptLevel(Levelled l, Vector2 p, Vector2 way, float at)
+    {
+        var up = l.read.smooth.Uphill(p, 8f);
+        return (way + up.normalized * Mathf.Clamp((at - l.before[p]) / Mathf.Max(1f, up.magnitude) * Steers, -0.6f, 0.6f)).normalized;
     }
 
     static Vector2 Along(Levelled l, Vector2 p, Vector2 before)
@@ -106,9 +116,10 @@ public static class FreshTerraces
         {
             var p = at;
             var way = Along(l, at, Vector2.zero) * hand;
+            float storey = Storeyed(l) ? StoreyBy(l, at) : 0f;
             for (float gone = 0f; gone < l.Recipe.terraces.longest * 0.5f; gone += Step)
             {
-                var next = p + way * Step;
+                var next = p + (Storeyed(l) ? KeptLevel(l, p, way, storey) : way) * Step;
                 float near = Off(l, found, next);
                 if (!May(l, next) || Stairways.Meets(l, next)) break;
                 if (near < Apart(l, next) * l.Recipe.terraces.joins) break;

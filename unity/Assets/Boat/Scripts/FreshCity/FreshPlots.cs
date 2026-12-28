@@ -136,6 +136,7 @@ public sealed class FreshPlots
 
     bool Free(FreshPlot p, bool levelled = true, float apart = 0.05f)
     {
+        if (p.Home && p.y < Recipe.houses.above - StepLeast) return false;
         var box = new SquareOblong(p.at, p.front, p.wide, p.deep);
         if (level.BeforeTheShips(p.at) || !level.ground.Holds(p.at + new Vector2(30f, 30f)) || !level.ground.Holds(p.at - new Vector2(30f, 30f))) return false;
         foreach (var w in level.read.land.whales)
