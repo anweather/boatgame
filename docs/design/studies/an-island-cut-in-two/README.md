@@ -27,7 +27,7 @@ A table of red sandstone, its layers all dipping five degrees to the east, so th
 ## The water between the walls
 
 Dark green and still, clear only over the shingle, and **the red walls stand on their heads in it**: one strip of sky down the middle. It is the game's own sea: near such an island its shader follows each mirrored ray up between the walls (`Sea/Shaders/SeaWalls.hlsl`, told by `CutWallsPacked`), and finds the rock's bands in the sun or in the shade.
-Anywhere else, and with the switch off, nothing of it is compiled in (`SEA_WALLS`). It compiles for Windows and the Mac; what it costs a frame has not been measured. It adds one keyword to the sea, so a build has twice as many forms of that shader to make.
+Anywhere else, and with the switch off, the sea asks one number and no more (`SEA_MET`, `_SeaWallsBy`). It compiles for Windows and the Mac; what it costs a frame has not been measured. It adds one keyword to the sea, so a build has twice as many forms of that shader to make.
 
 At the walls' foot the tide has cut a notch, with weed in it, and blocks as big as a raft have fallen, some half under.
 

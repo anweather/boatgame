@@ -1,10 +1,10 @@
 // The sea between two walls (brief 421): in a cut through an island the water is dark green and still, and the walls stand on their heads in it.
 // The walls are not looked up in a picture but followed: the cut's middle and its two half-widths every few metres (_SeaWallsLine, CutWallsPacked),
 // leaning out with height as the island's own rule has them. A mirrored ray is walked up between them till it meets one, and what it meets is the
-// rock's own bands, in the sun or in the shade. Compiled in only with SEA_WALLS, which is on only near such an island (SeaWalls.cs).
+// rock's own bands, in the sun or in the shade. Compiled in only with SEA_MET, and asked only near such an island (SeaWalls.cs).
 #ifndef BOAT_SEA_WALLS
 #define BOAT_SEA_WALLS
-#if defined(SEA_WALLS)
+#if defined(SEA_MET)
 
 #define SEA_WALLS_MOST 96
 float4 _SeaWallsAt;
