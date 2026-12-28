@@ -1,4 +1,4 @@
-// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit; all 60 on stack/1224-next as they stood at abf210f8d, where the plans had new fields and the cliffs fresh scars: taken as they were, not proved island by island): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit. All were taken once more on the play stack at 25a75dd0 when the drawing's own cuts were left out of them (#1647, OnlyHowItIsCut: how the ground, the rocks and the path's stones are parted into squares for drawing; the ground, the rocks and every face of the stones are still in). All 60 were taken again on stack/1224-evening: two merges of 24 December had moved them on purpose and kept no new ones, the ten more mends of the first three hours (50636c3e9: bushes with stems, split logs, landings, grass that thins out) and the last things on the ground (6437af6f3: the dry reef, landings, hillsides), found by making home and the near isle of seed 1 at each merge; the evening's own joins, the hanging stones' among them, moved neither of those two. The cities and the other seeds were taken as they stood, not traced one by one. The home island's twenty were taken again when the logs round its fire were laid across and its brooms and paddles leaned with their heads at the wall's face; with those two put back all but the seeds whose walk-in hut's broom moved were as before. The home island's twenty were taken once more where those two branches met (batch/faults-on-develop): both had moved home. On 27 December the home island's twenty were taken again for the cooking smoke (0a2fa6c06): the village's ground says where the great tree's crown is (VillageGroundMap.crown), and with that one field left out all twenty were as before. The cities' twenty were taken again for the cities' own colours (acfd9fce2): their materials name the ground they come from (CityMaterials.biome) and two roofs have looks of their own; with those put back all twenty were as before. The home island's twenty were taken once more on 27 December for the houses, sheds and racks that stood in the sea and now stand ashore (88facc1d9, HomeVillage.Ashore and Shore): sixteen moved, worlds 1, 2, 8 and 16 did not, and with those two moves put back all twenty were as before.
+// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit; all 60 on stack/1224-next as they stood at abf210f8d, where the plans had new fields and the cliffs fresh scars: taken as they were, not proved island by island): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit. All were taken once more on the play stack at 25a75dd0 when the drawing's own cuts were left out of them (#1647, OnlyHowItIsCut: how the ground, the rocks and the path's stones are parted into squares for drawing; the ground, the rocks and every face of the stones are still in). All 60 were taken again on stack/1224-evening: two merges of 24 December had moved them on purpose and kept no new ones, the ten more mends of the first three hours (50636c3e9: bushes with stems, split logs, landings, grass that thins out) and the last things on the ground (6437af6f3: the dry reef, landings, hillsides), found by making home and the near isle of seed 1 at each merge; the evening's own joins, the hanging stones' among them, moved neither of those two. The cities and the other seeds were taken as they stood, not traced one by one. The home island's twenty were taken again when the logs round its fire were laid across and its brooms and paddles leaned with their heads at the wall's face; with those two put back all but the seeds whose walk-in hut's broom moved were as before. The home island's twenty were taken once more where those two branches met (batch/faults-on-develop): both had moved home. On 27 December the home island's twenty were taken again for the cooking smoke (0a2fa6c06): the village's ground says where the great tree's crown is (VillageGroundMap.crown), and with that one field left out all twenty were as before. The cities' twenty were taken again for the cities' own colours (acfd9fce2): their materials name the ground they come from (CityMaterials.biome) and two roofs have looks of their own; with those put back all twenty were as before. The home island's twenty were taken once more on 27 December for the houses, sheds and racks that stood in the sea and now stand ashore (88facc1d9, HomeVillage.Ashore and Shore): sixteen moved, worlds 1, 2, 8 and 16 did not, and with those two moves put back all twenty were as before. The cities' twenty again when the cities' branches were joined (#1794): today's planner had been mended by briefs 495, 502 and 503 (streets in their hill, level squares, floors raised to a street, chalk's dug rib), so all moved; home and the near isles kept theirs to the bit, the fields a plan got since left out while empty.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -62,26 +62,26 @@ public class RaisedTheSameTests
 
     static readonly string[] Cities =
     {
-        "97fa91dd52af2b04",
-        "d93d3ea52999c7a9",
-        "2832a6ddc1a6ef76",
-        "d1d150d909bdf387",
-        "b1f5bada90b23c10",
-        "a3628010f82e3362",
-        "78ea225152011af0",
-        "0ac0d982e21ed21c",
-        "51dbc781855e2935",
-        "5b9f63bccb765ebe",
-        "ba8e68854e3e2850",
-        "377780e7f792cab1",
-        "239f792d845a6ab1",
-        "31a2623a0ebcf0d4",
-        "2d864f61e1fc9dc9",
-        "70782d8e0dc15738",
-        "84bbe92c340ef76b",
-        "2a6113094d7a9e65",
-        "6199cba5acf34703",
-        "3076cf112cb705e5"
+        "709267d852d374a0",
+        "6dc949ea08a277fd",
+        "ba4a4807fa805954",
+        "939b1e98384290dd",
+        "91521de881fb90a2",
+        "b36dd9599468d433",
+        "cfc9cb9db585e200",
+        "fecc0fe0cb1f4183",
+        "a4fa52bc932de09b",
+        "4b244aa79881bb87",
+        "6d228233c650d15e",
+        "b3b9fd015f81179d",
+        "292f8e4e8f0a1655",
+        "b3797c3bc6edfa97",
+        "851c113c76280b9b",
+        "b7553f1307f16c80",
+        "8d02d3c3c0b2dfc1",
+        "e6157ca914536fb6",
+        "f0a12c28d4e96eef",
+        "299b349442471ce1"
     };
 
     IslandWorld before;
@@ -208,6 +208,8 @@ public class RaisedTheSameTests
             (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.broad)), (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.tilt)), (typeof(ForestTrees.Tree), nameof(ForestTrees.Tree.roofed)),
             (typeof(PlantedPiece), nameof(PlantedPiece.blown)), (typeof(PlantedPiece), nameof(PlantedPiece.sunk)), (typeof(PlantedPiece), nameof(PlantedPiece.tilt)),
             (typeof(FloraPiece), nameof(FloraPiece.lean)), (typeof(PlantedIsland), nameof(PlantedIsland.wind)),
+            (typeof(IslandPlan), nameof(IslandPlan.cityGround)), (typeof(IslandPlan), nameof(IslandPlan.streetsByTheMetre)),
+            (typeof(GroundStep.Made), nameof(GroundStep.Made.skinLooks)), (typeof(GroundStep.Made), nameof(GroundStep.Made.skinOvers)), (typeof(StreetBeds), nameof(StreetBeds.byTheMetre)), (typeof(StreetBeds), nameof(StreetBeds.runs)),
         };
 
         static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && (f.GetValue(o) is null or false or 0f or 0 or ICollection { Count: 0 } || f.GetValue(o) is Vector2 v && v == Vector2.zero);
