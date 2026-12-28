@@ -63,7 +63,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         shade.AddRange(g.planting.shade);
         if (shade.Count > 0) island.shade = PalmPlan.Map(shade);
         if (Home(plan)) plan.planted.home.Coloured(island.layers, g.planting.Height);
-        g.wood = WoodVoices.From(g.planting.pieces);
+        g.wood = WoodVoices.OfIsland(g.planting.pieces);
         g.sheet = SheetOf(plan);
         g.low = g.planting.squares;
         g.laid = IslandPlantStand.Lay(g.low == null ? g.planting.pieces : g.planting.pieces.FindAll(p => !DrawnNear(p)), island.Centre, g.sheet);
@@ -74,6 +74,8 @@ public sealed partial class IslandPlantsStep : RaisingStep
         g.trunksNear = new NearSquares<List<PlantedPiece>>(TrunksWide, TrunksWithin, TrunksTill, plan.half, trunks.In);
         g.lowNear = new NearSquares<LowSquare>(PlantSquares.Wide, LowWithin, LowTill, plan.half, (x, z) => LowIn(island, trunks, x, z));
     }
+
+    public static (WoodVoices wood, List<PalmGroves.Palm> palms)? HeardOnceMade(RaisedIsland island) => island.making is { IsCompletedSuccessfully: true } ? (island.Of<Made>().wood, island.Of<PalmsStep.Made>().palms) : null;
 
     static LeafSheet? SheetOf(IslandPlan plan) => CutLeaves.On ? IslandLeaves.Of(plan.planted.biome) : null;
 

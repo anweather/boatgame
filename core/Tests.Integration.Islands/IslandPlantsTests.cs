@@ -304,6 +304,48 @@ public class IslandPlantsTests
         }, "every beard leans to the stone");
     }
 
+    sealed class ListensWhileItGrows : IWildWood
+    {
+        public System.Action listens;
+        public int before, after;
+
+        public void Clear(PlantedIsland planted) { }
+
+        public bool Bare(Vector2 at) => false;
+
+        public void Grown(List<PlantedPiece> pieces, System.Func<Vector2, float> height)
+        {
+            before = pieces.Count;
+            listens();
+            pieces.RemoveAll(p => p.Local.x > 0f);
+            after = pieces.Count;
+        }
+    }
+
+    static Groves HeardOn(RaisedIsland island) => IslandPlantsStep.HeardOnceMade(island) is { } heard ? Groves.From(heard.wood) : null;
+
+    [Test]
+    public void TheGrovesAreHeardOnlyOnceTheIslandIsWholeAndStillWhenItsPlantingIsLetGo()
+    {
+        var island = Raised(quick[1].seed, quick[1].key, true);
+        var made = new System.Threading.Tasks.TaskCompletionSource<bool>();
+        var again = new RaisedIsland(island.plan, quick[1].seed) { making = made.Task };
+        Groves early = null;
+        var wild = new ListensWhileItGrows { listens = () => early = HeardOn(again) };
+        again.plan.planted.wild = (_, _) => wild;
+        foreach (var step in RaisingStep.ByMake) step.Make(again);
+        Assert.Less(wild.after, wild.before, "the planting changes after it is first there to be read");
+        Assert.IsNull(early, "heard while the planting was still changing");
+        Assert.IsNull(HeardOn(again), "heard before the making's last word");
+        made.SetResult(true);
+        var g = again.Of<IslandPlantsStep.Made>();
+        float stands = g.planting.pieces.Sum(p => WoodVoices.Of(p.kind).amount * p.size);
+        Assert.Greater(stands, 100f);
+        Assert.AreEqual(stands, HeardOn(again).stands.Sum(s => s.amount), stands * 0.001f);
+        g.planting = null;
+        Assert.AreEqual(stands, HeardOn(again).stands.Sum(s => s.amount), stands * 0.001f, "the wood of an island reached after it was raised");
+    }
+
     [Test]
     public void WithTheSwitchOffAnIslandIsToldNothing()
     {
