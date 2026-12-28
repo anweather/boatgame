@@ -34,23 +34,17 @@ public static class Program
     static void Stands(string kind, int seeds)
     {
         var recipe = CityRecipes.Kept(kind);
+        LandFirst.By = new LandFirstCities(new[] { (kind + ".json", File.ReadAllText(Path.Combine(Folder, kind + ".json"))) });
+        var order = new CityOrder { theme = CityRecipes.ThemeOf(recipe), name = recipe.name, key = 1, weatherFrom = WorldSites.WeatherFrom(WorldSites.GameSeed) };
         var rows = new string[seeds];
         Parallel.For(0, seeds, new ParallelOptions { MaxDegreeOfParallelism = 4 }, seed =>
         {
-            var order = new CityOrder { theme = CityRecipes.ThemeOf(recipe), name = recipe.name, key = 1, weatherFrom = WorldSites.WeatherFrom(WorldSites.GameSeed) };
             var shape = new IslandShape(FreshIsland.Shape(recipe.land, seed).recipe);
-            var city = new FreshCity(shape, order.weatherFrom, order.key, recipe);
-            var said = new CityPromises(city);
-            if (said.all.Any(p => !p.Kept && LandFirstCities.CannotDoWithout.Contains(p.name)))
-            {
-                rows[seed] = $"{kind} {seed}: REFUSED, homes {city.plots.Houses}";
-                return;
-            }
-            var on = new IslandShape(shape.recipe);
-            city.life.Give(on);
-            FittedOut.Finish(on, city.Plan, order.key);
-            var slip = city.Plan.slip;
-            rows[seed] = $"{kind} {seed}: taken, {(slip == null ? "no slip" : slip.Holds ? "slip" : "slip with no way out")}, {city.Plan.waterfront.Count} quays, wrong {said.Wrong}, homes {city.plots.Houses}, full {said.full:0.00}, seen {said.seen:0.00}, land {CityIslands.LandOf(shape.recipe, shape) / 1e6f:0.00} km2; {string.Join("; ", said.all.Where(p => !p.Kept).Select(p => $"{p.name} {p.wrong.Count}"))}";
+            var said = new CityPromises(new FreshCity(shape, order.weatherFrom, order.key, recipe));
+            var laid = LandFirst.By.Lay(new IslandShape(shape.recipe), order);
+            if (laid != null) FittedOut.Finish(new IslandShape(shape.recipe) { worn = laid.ground, beds = laid.beds }, laid.plan, order.key);
+            string so = laid == null ? "REFUSED" : laid.plan.slip is { Holds: true } ? "taken" : $"REFUSED, no slip ({(laid.plan.shipyard == null ? "no place for the yard" : $"{laid.plan.slip.depth:0.0} m deep at its foot, {laid.plan.slip.wayOut.Count} points of a way out")})";
+            rows[seed] = $"{kind} {seed}: {so}, homes {said.city.plots.Houses}, full {said.full:0.00}, seen {said.seen:0.00}, wrong {said.Wrong}; {string.Join("; ", said.all.Where(p => !p.Kept).Select(p => $"{p.name} {p.wrong.Count}"))}";
         });
         foreach (var r in rows) Console.WriteLine(r);
     }
@@ -72,7 +66,7 @@ public static class Program
                 return;
             }
             var said = new CityPromises(city);
-            rows[n] = $"{kind} {seed} wind {w}: wrong {said.Wrong}, homes {city.plots.Houses}, full {said.full:0.00}, seen {said.seen:0.00}, land {CityIslands.LandOf(shape.recipe, shape) / 1e6f:0.00} km2, reach {shape.recipe.Reach:0}; {string.Join("; ", said.all.Where(p => !p.Kept).Select(p => $"{p.name} {p.wrong.Count}"))}";
+            rows[n] = $"{kind} {seed} wind {w}: dry pier {LandFirstCities.DryPier(p => city.land.bed[p], city.Plan):0} m of {(city.Plan.quayEnd - city.Plan.quay).magnitude:0}, wrong {said.Wrong}, homes {city.plots.Houses}, full {said.full:0.00}, seen {said.seen:0.00}, land {CityIslands.LandOf(shape.recipe, shape) / 1e6f:0.00} km2, reach {shape.recipe.Reach:0}; {string.Join("; ", said.all.Where(p => !p.Kept).Select(p => $"{p.name} {p.wrong.Count}"))}";
         });
         foreach (var r in rows) Console.WriteLine(r);
     }

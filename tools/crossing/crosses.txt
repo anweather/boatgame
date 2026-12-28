@@ -339,6 +339,7 @@ Frame/StandIns.cs
 Frame/ThinShade.cs
 Frame/TrueSize.cs
 FreshCity/BoardedGround.cs
+FreshCity/BoatHard.cs
 FreshCity/CityRecipe.cs
 FreshCity/CityWalked.cs
 FreshCity/CourtForms.cs
@@ -981,6 +982,7 @@ IslandMaker/JoinedGroups.cs
 IslandMaker/KeptLand.cs
 IslandMaker/LandField.cs
 IslandMaker/LandFirst/BankAndDitch.cs
+IslandMaker/LandFirst/BedsOnLand.cs
 IslandMaker/LandFirst/FirstGround.cs
 IslandMaker/LandFirst/LandFirst.cs
 IslandMaker/LandFirst/LevelledTiles.cs

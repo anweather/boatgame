@@ -29,6 +29,7 @@ public sealed class FreshLife
         plan.boarded = Boarded;
         plan.hall = Recipe.market.hall;
         plan.pans.AddRange(plots.pans);
+        if (plots.hard is { } hard) plan.hards.Add(new SquareOblong(hard.at, hard.front, hard.wide, hard.deep));
         foreach (var w in level.read.land.whales)
         {
             foreach (var r in w.ribs) plan.bones.Add((r.at, r.way, r.half, r.high, false));

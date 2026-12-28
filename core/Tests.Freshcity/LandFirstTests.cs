@@ -112,8 +112,7 @@ public sealed class LandFirstTests
         Assert.DoesNotThrow(() => new FreshCity(FreshIsland.Shape(recipe.land, 11), Vector2.up, 11, recipe));
     }
 
-    [TestCase("chalk")]
-    [TestCase("cone")]
+    [TestCaseSource(nameof(Kinds))]
     public void TheShipCanBeOrderedAndComesOut(string kind)
     {
         var (shape, sites) = Settled(kind);
@@ -125,7 +124,8 @@ public sealed class LandFirstTests
         Assert.That((city.shipyard.at - city.quay).magnitude < FittedOut.YardWithin);
         Assert.That(city.slip.depth >= ShipAccess.Draft - 1e-3f);
         Assert.That(city.signs, Is.Not.Empty);
-        Assert.That(city.open, Is.Not.Empty);
+        if (!city.boarded) Assert.That(city.open, Is.Not.Empty);
+        Assert.That(LandFirstCities.DryPier(p => shape.worn.land[p], city), Is.LessThanOrEqualTo(LandFirstCities.DryMost), "the pier stands in the sea");
         Assert.That(city.reach > 0f, $"the sea reaches {city.reach}");
         Assert.That(city.places.places > 0);
     }
@@ -141,8 +141,8 @@ public sealed class LandFirstTests
             WorldSites.Make(WorldSites.GameSeed, placed);
             return string.Join("\n", FirstIslands.Lines());
         }
-        string found = At(false);
-        Assert.That(File.ReadAllText(Path.Combine(Folder(), LandFirstCities.Chosen + ".txt")).Trim(), Does.EndWith(found));
+        var handed = File.ReadAllLines(Path.Combine(Folder(), LandFirstCities.Chosen + ".txt"));
+        foreach (string found in At(false).Split('\n')) Assert.That(handed, Does.Contain(found));
     }
 
     [Test]

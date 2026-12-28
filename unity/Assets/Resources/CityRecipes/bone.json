@@ -2,7 +2,7 @@
   "kind": "bone",
   "theme": "bone",
   "name": "Mawen",
-  "seed": 7,
+  "seed": 1,
   "land": { "biome": "whalefall", "form": "shelf", "scale": "large", "leastPeak": 14, "mostPeak": 60, "leastRadius": 420, "years": 9000, "leastStream": 40000, "whales": 6 },
   "read": { "steep": 0.3, "gentle": 0.1 },
   "landing": { "shape": "oblong", "length": 38, "wide": 16 },

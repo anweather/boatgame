@@ -31,6 +31,8 @@ public sealed class FreshPlots
     public readonly List<string> without = new();
     public readonly List<FreshPlot> greens = new();
     public readonly List<SquareOblong> pans = new();
+    public readonly FreshPlot hard;
+    readonly FreshPlot lane;
 
     public FreshPlots(SideStreets streets)
     {
@@ -38,6 +40,8 @@ public sealed class FreshPlots
         level = streets.level;
         districts = level.main.districts;
         Hall();
+        hard = BoatHard.Of(level);
+        lane = hard == null ? null : BoatHard.LaneTo(level, hard);
         foreach (var (type, near, wide, deep, role) in Works()) Placed(type, near, wide, deep, role);
         Mill();
         foreach (var near in Recipe.houses.greens) Green(near);
@@ -46,7 +50,7 @@ public sealed class FreshPlots
         Homes(false);
         level.Bared(q => all.Exists(o => (o.at - q).sqrMagnitude < 900f && new SquareOblong(o.at, o.front, o.wide, o.deep).Off(q) < Keeps));
         _ = new FreshBanks(level, all.Concat(greens).ToList());
-        if (DikeGrid.Of(Recipe)) pans.AddRange(new DikesAndPans(level, all.Concat(greens).ToList()).pans);
+        if (DikeGrid.Of(Recipe)) pans.AddRange(new DikesAndPans(level, all.Concat(greens).Concat(hard == null ? new FreshPlot[0] : new[] { hard, lane }).ToList()).pans);
     }
 
     IEnumerable<(string type, string near, float wide, float deep, BuildingRole role)> Works()
@@ -134,6 +138,7 @@ public sealed class FreshPlots
         foreach (var w in level.read.land.whales)
             foreach (var r in w.ribs)
                 if (box.Off(r.Foot(1)) < GreatWhale.FootRound || box.Off(r.Foot(-1)) < GreatWhale.FootRound) return false;
+        if (hard != null && BoatHard.Keeps(hard, lane, box)) return false;
         foreach (var g in greens)
             if (box.Meets(new SquareOblong(g.at, g.front, g.wide, g.deep), 0.3f)) return false;
         foreach (var o in all)

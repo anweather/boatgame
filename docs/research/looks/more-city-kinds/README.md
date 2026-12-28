@@ -59,25 +59,29 @@ Its people make the ground: on flats the tide covers they raise dikes, straight 
 
 The whales lie on the shore before anybody comes: a great one with its tail to the landing and its jaw inland. The main street goes in at the tail, up between the ribs and out at the jaw, to the hall at the head. The other streets leave it between two ribs and bend back toward the tail as a rib does. The market is in the widest bay, under the arches.
 
-Of its own table one line is red: 2,055 thousand triangles stand in a view, and the limit is 900. That is the kit, not the plan. Today's bone city has the same weight in its houses: a kelp hut is 5.4 thousand, and there are about ninety; all the great bones together are under 20 thousand. The bench draws every house whole, as if one stood before each; what the game draws, with its far houses made plainer, was not measured. Of twelve islands five had nothing else wrong when it was first laid, so its seed has to be chosen (7).
+Of its own table one line is red: 1,869 thousand triangles stand in a view, and the limit is 900. That is the kit, not the plan. Today's bone city has the same weight in its houses: a kelp hut is 5.4 thousand, and there are about ninety; all the great bones together are under 20 thousand. The bench draws every house whole, as if one stood before each; what the game draws, with its far houses made plainer, was not measured.
 
-**The clock, honestly:** from the empty recipe to the first whole sheet 3 min 36 s, to a sheet worth showing 6 min 10 s, in them the two rules it needed (the whales, the streets like ribs). Then, off the clock, one more round of six tries for a fuller core: houses on both sides along 58 in 100 of its streets, 41 before.
+**The clock, honestly:** from the empty recipe to the first whole sheet 3 min 36 s, to a sheet worth showing 6 min 10 s, in them the two rules it needed (the whales, the streets like ribs). After the clock came one more round for a fuller core, and another island, because the game could not use the first one (below). The sheet shows the city as it is now: houses on both sides along 43 in 100 of its core's streets.
 
 ## In the game's world
 
-`feature/land-first-in-the-world` is merged in. Behind its switch, `-land-first` (off), world 1's nearest city is chalk with [its wedge of a market](chalk-in-the-world.jpg), and the cone city has its flight of steps. Joining the two showed four things:
+`feature/land-first-in-the-world` is merged in, up to 01e3a8203. Behind its switch, `-land-first` (off), world 1's nearest city is chalk with [its wedge of a market](chalk-in-the-world.jpg), its cone city has its flight of steps, world 26 has the new bone city and world 8 [the salt city, its yard beside the pier](salt-in-the-world.jpg). Joining the two showed five things:
 
-- **The chalk city's island could not take it under that world's wind;** the bench has another wind. The game went on to its third island, where no ship's slip fits. Chalk's own island is another now (21, before 18). It takes the city under both winds, with its slip, and is the better city: 140 homes of 140, every house seen from the sea. The pictures of rounds 1 and 2 show the old one.
-- **One island in 40 or so broke the planner** where a bank reached the end of the levelled ground. The fault was older than this work. Mended, with a test.
-- **The game kept every square as a circle.** It keeps their shapes now, and the salt city's ground under its dikes. All five kinds are written to disk and read back the same.
-- **The islands handed out with the game** are found again. `dotnet run --project core/Experiments/E1794 -c Release -- stands <kind> 24` says which islands a new recipe can stand on in the game: ask it before you settle on a seed.
+- **Two of my islands could not be used.** The game has another wind than the bench, and passes over an island where no ship's slip fits. Chalk stands on island 21 now (before: 18) and bone on 1 (before: 7). Both keep every promise under both winds, but for bone's weight. The pictures of rounds 1 and 2 show the old chalk island.
+- **The salt city had no slip on any island,** so the game would never have shown it. Its people now raise a hard of earth beside the landing, with a lane to it, and a slip fits on 17 of 24 islands.
+- **On three of 160 chalk cities tried, all on one island, the planner broke** where a bank reached the end of the levelled ground. The fault was older than this work. Mended, with a test; 800 cities of five kinds were laid since and none broke.
+- **The game kept every square as a circle.** It keeps their shapes now, and the ground under the salt city's dikes. All five kinds are written to disk and read back the same.
+- **The islands handed out with the game** for worlds 1 and 26 are found again. `dotnet run --project core/Experiments/E1794 -c Release -- stands <kind> 24` says which islands a new recipe can stand on in the game: ask it before you settle on one.
+
+## Checked
+
+All of `Tests.Freshcity` (97), `Citykind`, `Kit`, `Look` and `Materials`; of `Islandmaker` and `Integration.Islands` the classes on squares, paving, steps, street beds and worn cities, with their long ones; every assembly compiles for Unity. The islands of seeds 1 to 20 have the prints they had, so without the switch no island moves. The long tests found one fault of round 1: from some way off, today's chalk city drew every slab of its stone steps, three times the triangles of before. Mended: 76 thousand at the worst, half of what is allowed.
 
 ## Not right yet
 
-- **Neither salt nor bone is in world 1,** which has chalk, cone, giant, hulks and cliff. They were laid as the game would lay them, never met in a world.
-- **No ship can be ordered in the salt city:** on none of 24 islands did a slip fit.
-- **Bone in the game's wind** has two things standing in a wall on its own island (7).
 
+- **Neither salt nor bone is in world 1,** which has chalk, cone, giant, hulks and cliff.
+- **Salt from far off:** before the island is made, land is drawn where sea will be, or the other way round, on 6 hectares (the stilt city of world 26: 3; chalk and bone: under 0.3). Whether one sees it change while sailing in was not tried.
 - **Cone:** 13% of its wall still stands higher than 3 m in one piece, where there is a house or a street on both sides.
 - **Cone:** 14% of the rims of its corner squares still fall more than half a metre; stones on edge hold them.
 - **Salt:** the brine is a flat colour, not water: it does not move or mirror the sky.

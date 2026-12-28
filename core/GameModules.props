@@ -1574,6 +1574,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/KeptLand.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandField.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/BankAndDitch.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/BedsOnLand.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/ChoicesKept.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/FirstGround.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/FirstIslands.cs"                Module="islandmaker" />
@@ -1739,6 +1740,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/ViewTrails.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/WildWoods.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)FreshCity/BoardedGround.cs"                           Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/BoatHard.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/CityPromises.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/CityRecipe.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/CityRecipes.cs"                             Module="freshcity" />
