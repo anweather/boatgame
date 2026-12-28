@@ -35,7 +35,8 @@ public class VillageStandIns : MonoBehaviour
     {
         foreach (var r in parts)
             if (r != null) r.enabled = true;
-        if (seen != null) Destroy(seen);
+        if (shade != null) shade.LetGo();
+        if (seen != null) DestroyImmediate(seen);
         OnDestroy();
         if (transform.Find(Named) is { } old) DestroyImmediate(old.gameObject);
         foreach (var list in new[] { whole, plain, block, apartDrawn, parts, grouped }) list.Clear();

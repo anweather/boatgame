@@ -147,6 +147,13 @@ public sealed class VillageShade : MonoBehaviour
         if (Ready) Hand();
     }
 
+    public void LetGo()
+    {
+        StopAllCoroutines();
+        if (root != null) DestroyImmediate(root.gameObject);
+        DestroyImmediate(this);
+    }
+
     void LateUpdate()
     {
         using var cost = Cost.Of("VillageShade.LateUpdate");
