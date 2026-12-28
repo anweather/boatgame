@@ -53,7 +53,7 @@ All pictures are the **test bench's**. **No build was seen, walked or timed.** [
 | Asked | Now |
 |---|---|
 | 1. Flat colours | Every square's things and houses wear the pictures the city's own houses do: knapped flint and chalk in courses, straw, oak, lime wash, dyed cloth. Some houses are lime washed white, a few rose, yellow or blue. Each other city by its own kit |
-| 2. White lamps | Orange firelight, home's lamp colour. Panes in lead, each its own strength, some shuttered. A lantern hangs over the basin, a second lamp stands by it |
+| 2. White lamps | Orange firelight, home's lamp colour. About half the shops and one upstairs window a house are lit, each its own strength, some shuttered. A lantern hangs over the basin, a second lamp stands by it |
 | 3. Nobody at seven | Two or three at lit tables or on seats, pairs talking under the walk, some walking home with a lamp. The same people as before; one may be asked at noon and again in the evening |
 | 4. Goods in the air | Stilt city 47 cm, salt city 43 cm, small gaps in three others. All within 1 cm in the eight cities, held by a test. The stilt city has two low tables a stall |
 | 5. The basin | Clear water over its floor, the sky in it at a glance, light playing on it, rings where it falls |
@@ -73,7 +73,7 @@ The new draws are all the material library's, one a stuff, only for a square wit
 
 **Not right, or not known**
 - **The 120 frames a second are not proved.** If the 41 draws are too many, `SquaresLaid.PaintedMost` (20) is the one number to lower.
-- The mushroom town's evening is green and the giant's blue: those are the nights made for them, left alone.
+- The other cities' own lamp colours were made to be seen from the sea; close by, the cone's was darkroom red and the cliffs' acid yellow. Close by they are now home's colour with a third of their own. The mushroom town stays green (glow moss) and the giant's blue (pearl). Lit windows keep each city's own colour.
 - The bench's lamps shine through walls and people. In the game only the four lamps nearest the eye, and one carried lamp, throw light.
 - The bone city's houses are older than the painted stuffs and still plain, so its squares now have more grain than they do.
 - A talker sometimes stands alone, when nobody free lives near enough for the other.

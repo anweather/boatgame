@@ -354,6 +354,28 @@ public class SquaresLaidTests
     }
 
     [Test]
+    public void InTheEveningSomebodyIsUpstairsInAHouseAndAboutHalfTheShopsAreLit()
+    {
+        int houses = 0, up = 0, upLit = 0, shops = 0, shopsLit = 0, all = 0;
+        for (int seed = 1; seed <= 200; seed++)
+        {
+            var windows = Kit("chalk").make(Thing(SquareKind.Row, seed * 17, "walk")).recipe.windows;
+            houses++;
+            for (int k = 0; k < windows.Count; k++)
+            {
+                bool lit = CityWindows.Pane(seed * 31, all + k * 24, k == 0, 0f).r > 0f, upstairs = windows[k].at.y > 2.7f;
+                if (upstairs) (up, upLit) = (up + 1, upLit + (lit ? 1 : 0));
+                else (shops, shopsLit) = (shops + 1, shopsLit + (lit ? 1 : 0));
+            }
+            all += windows.Count * 24;
+        }
+        Assert.AreEqual(houses, shops);
+        Assert.That(shopsLit / (float)shops, Is.InRange(0.35f, 0.6f), "shops");
+        Assert.That(upLit / (float)up, Is.InRange(0.3f, 0.75f), "upstairs");
+        Assert.GreaterOrEqual(upLit, houses * 0.9f, "somebody up in nearly every house");
+    }
+
+    [Test]
     public void AFlameKeepsItsColour()
     {
         foreach (var night in new[] { CityNights.OwnOf("chalk"), CityNights.Warm })
