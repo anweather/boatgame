@@ -1,4 +1,4 @@
-// Every test-ground village's and the fishing quarter's drawn kit and scatter kept by a digest taken before their plans became one type (C163): the meshes built from a settlement plan are the meshes built from each village's own plan, vertex for vertex. The quarter's was retaken when its hill ways were worn (#1616). All seven were retaken when round pieces got the normals of what is round and leaves stood 2 mm off what they lie on (463: with those two off, every number was the one before). Where a picture lies on a skin (its uvs) is not part of the number: the shapes are held here, the paint in its own tests.
+// Every test-ground village's and the fishing quarter's drawn kit and scatter kept by a digest taken before their plans became one type (C163): the meshes built from a settlement plan are the meshes built from each village's own plan, vertex for vertex. The quarter's was retaken when its hill ways were worn (#1616). All seven were retaken when round pieces got the normals of what is round and leaves stood 2 mm off what they lie on (463: with those two off, every number was the one before). All seven were retaken when round poles over five times as long as thick got five or six sides for more (9131379ba, #1794): with the mesh maker of before put back every number was the one before, and the coast's village drawn both ways at full size differs in under one dot of a thousand. Where a picture lies on a skin (its uvs) is not part of the number: the shapes are held here, the paint in its own tests.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -12,13 +12,13 @@ public class SettlementMeshesKeptTests
 {
     static IEnumerable<TestCaseData> Kept()
     {
-        yield return new TestCaseData("fjord-village", "03E1AEF3EA2BDCAF");
-        yield return new TestCaseData("coastal-village", "387C7BEFD464B9F0");
-        yield return new TestCaseData("field-village", "DBDECD4C0093A3A6");
-        yield return new TestCaseData("forest-village", "A034EBD73CE79DC4");
-        yield return new TestCaseData("mountain-village", "6D9B3189A08E621B");
-        yield return new TestCaseData("tundra-village", "098E5167857DF53A");
-        yield return new TestCaseData(FishingQuarter.Key, "50550C7554F64056");
+        yield return new TestCaseData("fjord-village", "BFB46E13DEB6090F");
+        yield return new TestCaseData("coastal-village", "0756D233A4A20E62");
+        yield return new TestCaseData("field-village", "184364FD5FD7EC05");
+        yield return new TestCaseData("forest-village", "BCEA089C29EA769D");
+        yield return new TestCaseData("mountain-village", "2B318CC28128D7BB");
+        yield return new TestCaseData("tundra-village", "7DA09920F7CA6071");
+        yield return new TestCaseData(FishingQuarter.Key, "47658CF61C915267");
     }
 
     [TestCaseSource(nameof(Kept)), Category("Long")]
