@@ -159,11 +159,11 @@ public static class StiltKit
             KitParts.Post(r, Mangrove, new Vector3(x, r.floor, z0 + d - 1.6f), 2.4f, 0.14f);
         }
         KitParts.ShingleRoof(r, Nipa, null, new Vector3(x0 + 0.1f, r.floor + 2.4f, z0 + 1.4f), w - 0.2f, d - 2.8f, 1.6f, false);
-        r.Inside = true;
         r.Place(KitBuildings.Furniture(Id, "canoe stall"), x0 + w * 0.3f, z0 + 0.6f, 0f, 0f);
         r.Place(KitBuildings.Furniture(Id, "canoe stall"), x0 + w * 0.75f, z0 + 0.6f, 0f, 0f);
         r.Place(KitBuildings.Furniture(Id, "canoe stall"), x0 + w * 0.3f, z0 + d - 0.6f, 180f, 0f);
         r.Place(KitBuildings.Furniture(Id, "canoe stall"), x0 + w * 0.75f, z0 + d - 0.6f, 180f, 0f);
+        r.Inside = true;
         r.Place(KitBuildings.Furniture(Id, "plank table"), x0 + w * 0.25f, z0 + d * 0.5f, 0f);
         r.Place(KitBuildings.Furniture(Id, "plank table"), x0 + w * 0.75f, z0 + d * 0.5f, 0f);
         r.Place(KitBuildings.Furniture(Id, "crab pot"), x0 + 1f, z0 + d * 0.5f, 0f);

@@ -26,6 +26,7 @@ public static class Scene
         public string kind;
         public IslandShape shape;
         public IslandSites sites;
+        public string lamps, stuffs;
     }
 
     public static void Write(string folder, int seed, PlacedIsland placed, string[] asked, View view, bool plants, Film film = null)
@@ -321,8 +322,8 @@ public static class Scene
         }
         if (roads != null) Field("paving", roads.Said);
         if (city != null) Field("paving", city.Said);
-        if (city?.Lamps != null) Field("lamps", city.Lamps);
-        if (city?.Stuffs != null) Field("stuffs", city.Stuffs);
+        if ((city?.Lamps ?? of.lamps) is { } lit) Field("lamps", lit);
+        if ((city?.Stuffs ?? of.stuffs) is { } stuffed) Field("stuffs", stuffed);
         if (Rained > 0f) Field("runoff", RunOffLaid.Write(folder, plan, Rained, RainedSide));
         Field("biome", $"\"{of.kind}\"");
         Field("made", made.ToString("0.0", Inv));

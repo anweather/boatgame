@@ -9,12 +9,13 @@ import { dllOf } from '../ashore-bench/bench.mjs';
 import { asked, minutes, peopleOf, tableOf, weightOf } from './lib.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const Views = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8'], Dusk = ['f2', 'f3', 'f5', 'f7'], OfAFace = ['f9', 'f0'], FaceAtDusk = ['f1', 'f9'];
+const Views = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8'], Dusk = ['f2', 'f3', 'f5', 'f7'], OfAFace = ['f9', 'f0'], FaceAtDusk = ['f1', 'f9'], HulkDusk = ['f2', 'f3', 'f6', 'f8'];
+const TodaysHulks = { seed: 1, island: 537853872 };
 const Bench = join(root, 'tools/ashore-bench/bench.mjs');
 
 function recipeFile(named) {
-  const kept = join(root, 'unity/Assets/Resources/CityRecipes', `${named}.json`), file = existsSync(named) && statSync(named).isFile() ? resolve(named) : kept;
-  if (!existsSync(file)) throw new Error(`no recipe ${named}, neither as a file nor in unity/Assets/Resources/CityRecipes`);
+  const kept = ['CityRecipes', 'HulkRecipes'].map((folder) => join(root, 'unity/Assets/Resources', folder, `${named}.json`)), file = existsSync(named) && statSync(named).isFile() ? resolve(named) : kept.find(existsSync);
+  if (!file) throw new Error(`no recipe ${named}, neither as a file nor in unity/Assets/Resources/CityRecipes or HulkRecipes`);
   return file;
 }
 
@@ -45,27 +46,28 @@ async function main() {
     clock.push([name, Date.now() - from]);
     return r;
   };
-  const t = tools();
+  const t = tools(), afloat = 'tiers' in JSON.parse(readFileSync(file, 'utf8'));
   const dll = await timed('the planner built', () => dllOf(t));
   await timed('the city laid and asked', () => {
-    const r = spawnSync(t.dotnet, [dll, 'city-made', file, out, ...(o.seed ? ['--seed', o.seed] : []), '--seeds', o.seeds].map(String), { cwd: root, env: t.env, encoding: 'utf8' });
+    const r = spawnSync(t.dotnet, [dll, afloat ? 'hulks-made' : 'city-made', file, out, ...(o.seed ? ['--seed', o.seed] : []), '--seeds', o.seeds].map(String), { cwd: root, env: t.env, encoding: 'utf8' });
     if (r.status === 2) throw new Error(`no city can be laid by this recipe:\n${r.stdout.trim()}`);
     if (r.status) throw new Error((r.stdout + r.stderr).slice(-3000));
     console.log(r.stdout.trim());
   });
   const told = JSON.parse(readFileSync(join(out, 'table.json'), 'utf8'));
   if (o.pictures) {
-    const plain = ['--recipe', file, '--size', o.size, '--city', 'lived', '--houses', '--plants', '--trodden'];
+    const plain = ['--recipe', file, '--size', o.size, ...(afloat ? [] : ['--city', 'lived', '--trodden']), '--houses', '--plants'], land = afloat ? 'hulks' : 'fresh';
     const laid = (word, name, eyes, hour) => drawn([told.seed, word, join(out, name), '--name', name, '--eyes', eyes.join(','), '--hour', hour, ...plain]);
-    const [noon, dusk] = await timed('twelve pictures', () => Promise.all([laid('fresh', 'noon', told.rock ? [...Views, ...OfAFace] : Views, 11), laid('fresh', 'dusk', told.rock ? [...Dusk, ...FaceAtDusk] : Dusk, told.hour)]));
-    if (o.today) await timed("today's way on the same island", () => laid('freshtoday', 'today', told.rock ? [...Views, 'f9'] : Views, 11));
+    const [noon, dusk] = await timed('twelve pictures', () => Promise.all([laid(land, 'noon', told.rock ? [...Views, ...OfAFace] : Views, 11), laid(land, 'dusk', afloat ? HulkDusk : told.rock ? [...Dusk, ...FaceAtDusk] : Dusk, told.hour)]));
+    const today = () => afloat ? drawn([TodaysHulks.seed, TodaysHulks.island, join(out, 'today'), '--name', 'today', '--eyes', Views.join(','), '--hour', 11, '--size', o.size, '--city', 'lived', '--houses', '--plants', '--trodden']) : laid('freshtoday', 'today', told.rock ? [...Views, 'f9'] : Views, 11);
+    if (o.today) await timed(afloat ? "today's city of hulks at its own island" : "today's way on the same island", today);
     writeFileSync(join(out, 'said.txt'), noon + dusk);
     told.promises.push(peopleOf(noon, 'by day'), peopleOf(dusk, 'at dusk'), weightOf(noon));
     told.wrong = told.promises.reduce((n, p) => n + p.wrong.length, 0);
     writeFileSync(join(out, 'table.json'), JSON.stringify(told, null, 1));
   }
   await timed('the sheet', () => {
-    const r = spawnSync('python3', [join(root, 'tools/cities/sheet.py'), out, ...(o.pictures ? ['--pictures'] : [])], { encoding: 'utf8' });
+    const r = spawnSync('python3', [join(root, 'tools/cities', afloat ? 'hulks.py' : 'sheet.py'), out, ...(o.pictures ? ['--pictures'] : [])], { encoding: 'utf8' });
     if (r.status) throw new Error(r.stderr);
   });
   clock.push(['all of it', Date.now() - began]);

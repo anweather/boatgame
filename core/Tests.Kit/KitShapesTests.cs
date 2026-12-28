@@ -58,6 +58,32 @@ public class KitShapesTests
         Assert.That(laid.Triangles, Is.LessThan(fitted.Triangles));
     }
 
+    static int Weighs(SolidShape shape, string look, Vector3 size, BoneForm form = BoneForm.Fitted, float up = 1f)
+    {
+        var m = new KitMesh();
+        m.Add(new KitSolid(shape, look, 0, new Vector3(0f, up, 0f), size, Quaternion.identity, 0, 0f, form), Vector3.zero, Quaternion.identity);
+        return m.Triangles;
+    }
+
+    [Test]
+    public void ASlightBoneAndASlightPoleHaveFewerSidesThanAStoutOne()
+    {
+        Assert.That(Weighs(SolidShape.Round, "bone.vertebra", new Vector3(0.36f, 0.3f, 0.36f)), Is.LessThan(Weighs(SolidShape.Round, "bone.vertebra", new Vector3(0.7f, 0.5f, 0.7f)) * 0.6f));
+        Assert.That(Weighs(SolidShape.Round, CityLooks.Pole, new Vector3(0.15f, 3f, 0.15f)), Is.EqualTo(16));
+        Assert.That(Weighs(SolidShape.Round, CityLooks.Pole, new Vector3(0.7f, 5f, 0.7f)), Is.EqualTo(KitCost.Of(SolidShape.Round)));
+        Assert.That(Weighs(SolidShape.Round, CityLooks.Pole, new Vector3(0.15f, 0.3f, 0.15f)), Is.EqualTo(KitCost.Of(SolidShape.Round)), "a roll on a counter keeps its round end");
+    }
+
+    [Test]
+    public void ABoxInARowIsDrawnWithoutTheFacesItsNeighboursHide()
+    {
+        var size = new Vector3(0.8f, 1.1f, 0.12f);
+        Assert.AreEqual(4, Weighs(SolidShape.Box, CityLooks.Stone, size, BoneForm.InARow));
+        Assert.AreEqual(6, Weighs(SolidShape.Box, CityLooks.Stone, size, BoneForm.OverARow));
+        Assert.AreEqual(10, Weighs(SolidShape.Box, CityLooks.Stone, size, BoneForm.InTheGround));
+        Assert.AreEqual(KitCost.Of(SolidShape.Box), Weighs(SolidShape.Box, CityLooks.Stone, size, BoneForm.Plain));
+    }
+
     [Test]
     public void AShapeAskedPlainIsSquaredAndASmallOrThinPartIsLeftOut()
     {

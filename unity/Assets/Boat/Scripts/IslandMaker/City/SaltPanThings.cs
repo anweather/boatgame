@@ -31,9 +31,11 @@ public static class SaltPanThings
         ChalkParts.Slat(r, Palm, head + new Vector3(0f, 0f, -0.36f), head + new Vector3(0f, 0f, 0.36f), 0.13f, 0.03f, Vector3.up);
     }
 
+    static float BetweenSpars(float off) => Mathf.Cos(Mathf.PI / 6f) / Mathf.Cos(Mathf.PI / 6f - off);
+
     public static void Windpump(KitRecipe r)
     {
-        const float high = 4.3f, spread = 0.95f, top = 0.22f, reach = 1.55f;
+        const float high = 4.3f, spread = 0.95f, top = 0.22f, reach = 1.55f, turn = 0.62f;
         var mid = new Vector3(1.2f, 0f, 1.2f);
         r.Begin(KitPart.Post, Palm);
         for (int k = 0; k < 4; k++)
@@ -48,10 +50,10 @@ public static class SaltPanThings
         var g = new Grown(r);
         for (int k = 0; k < 6; k++)
         {
-            float a = turned + k * Mathf.PI / 3f, b = a + 0.62f;
+            float a = turned + k * Mathf.PI / 3f, b = a + turn;
             Vector3 one = new(Mathf.Cos(a), Mathf.Sin(a), 0f), two = new(Mathf.Cos(b), Mathf.Sin(b), 0f);
             ChalkParts.Bar(r, Palm, hub, hub + one * reach, 0.05f);
-            g.Leaf(3, 3, (i, j) => hub + Vector3.Lerp(one, two, j / 3f * (0.35f + 0.65f * (i / 3f))) * (0.3f + (reach - 0.32f) * i / 3f) + Vector3.back * (0.14f * Mathf.Sin(Mathf.PI * j / 3f) + 0.03f), sails[k % 2]);
+            g.Leaf(3, 3, (i, j) => hub + Vector3.Lerp(one, two, j / 3f * (0.35f + 0.65f * (i / 3f))) * ((0.3f + (reach - 0.32f) * i / 3f) * BetweenSpars(turn * j / 3f * (0.35f + 0.65f * (i / 3f)))) + Vector3.back * (0.14f * Mathf.Sin(Mathf.PI * j / 3f) + 0.03f), sails[k % 2]);
         }
         ChalkParts.Slat(r, Palm, mid + new Vector3(0f, high + 0.05f, 0.9f), mid + new Vector3(0f, high + 0.15f, 1.7f), 0.5f, 0.03f, Vector3.right);
         ChalkParts.Bar(r, Palm, mid + new Vector3(0f, high, 0f), mid + new Vector3(0f, 0.2f, 0f), 0.05f);

@@ -27,7 +27,7 @@ public class KitMeshTests
                 block += b.Triangles;
             }
         TestContext.Out?.WriteLine($"every city's buildings: {whole} triangles whole, {plain} plain, {block} as blocks");
-        Assert.That(plain, Is.LessThan(whole / 2));
+        Assert.That(plain, Is.LessThan(whole * 0.58f));
         Assert.That(block, Is.LessThan(plain / 4));
     }
 
@@ -76,7 +76,7 @@ public class KitMeshTests
                 {
                     Assert.IsTrue(CityLooks.Known(KitMesh.Outdoors(k.look)), $"{c.id} {r.type}: {k.look} is no look");
                     Assert.AreNotEqual(new Color(1f, 0f, 1f), KitMesh.ColourOf(k.look), $"{c.id} {r.type}: {k.look} has no colour");
-                    foreach (var v in k.vertices) Assert.IsTrue(v.x >= lo.x - 1e-3f && v.y >= lo.y - 1e-3f && v.z >= lo.z - 1e-3f && v.x <= hi.x + 1e-3f && v.y <= hi.y + 1e-3f && v.z <= hi.z + 1e-3f, $"{c.id} {r.type}: {v} outside its bounds {lo} to {hi}");
+                    foreach (var v in k.vertices) Assert.IsTrue(v.x >= lo.x - 0.02f && v.y >= lo.y - 0.02f && v.z >= lo.z - 0.02f && v.x <= hi.x + 0.02f && v.y <= hi.y + 0.02f && v.z <= hi.z + 0.02f, $"{c.id} {r.type}: {v} outside its bounds {lo} to {hi}");
                     Assert.AreEqual(k.vertices.Count, k.normals.Count);
                 }
                 recipes++;

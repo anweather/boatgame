@@ -29,3 +29,10 @@ test('the table says ok or how many are wrong, and minutes are said as minutes',
   assert.match(tableOf([{ name: 'a', found: '1', wrong: [] }, { name: 'b', found: '2', wrong: ['there'] }]), /^ok +a +1\n1 wrong +b +2\n +- there$/);
   assert.equal(minutes(72000), '1 min 12 s');
 });
+
+test('a city is weighed as the game draws it where the bench says so, the plants beside it', () => {
+  const said = 'weighed as the game draws it, f1: 300.0 thousand: buildings 300.0\nweighed as the game draws it, worst of 9 street places: 700.0 thousand: buildings 700.0\nashore-bench: x-f1.png; triangles near 1, middle 2, far 3, 4 draws, 5k dots at 1080 lines: City 0.0/0.0/1663.1, Furniture 0 0.0/0.0/195.6, Palm 0.0/26.0/24.0';
+  assert.match(weightOf(said).found, /750 the most \(worst of 9 street places\), 50 of them plants/);
+  assert.equal(weightOf(said).wrong.length, 0);
+  assert.equal(weightOf(said.replace('700.0 thousand', '870.0 thousand')).wrong.length, 1);
+});

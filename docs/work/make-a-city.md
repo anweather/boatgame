@@ -46,3 +46,20 @@ Set these before the small numbers; they are what the grey plan shows.
 | a thing in purple blocks | the kit has not got it; the recipe's `things` should name what it has |
 
 **When it cannot be done by a recipe:** ground of a new sort needs a rule. Put it in a class of its own beside the planner's steps, as `Stairways` and `TideFlats` are, ask it by a value of the recipe, and give it a test. Which kinds need which: `docs/research/looks/city-recipes/the-rest.md`.
+
+## A city that floats
+
+The city of old ships has no ground, so it has a planner and a recipe of its own (`Resources/HulkRecipes/hulks.json`). The command is the same: `node tools/cities/make-city.mjs hulks`, with `--seeds 6`, `--no-pictures` and `--today` as above. A recipe with `tiers` in it is one of these. `HulkRecipe.cs` says in a line what each value is.
+
+| Value | What it does |
+|---|---|
+| `tiers` | the rows of ships, from the weather side to the lee: whose they are (`fine`, `lived`, `halves`, `gutted`), the row their sterns open on, how long, and why they lie there |
+| `street`, `through` of a tier | where the main street crosses it; whether it runs through a dead ship |
+| `masts` of a tier | how many of its ships still carry one. Few, or the great ship no longer stands over them |
+| `yards` of a tier | berths kept for everybody: `green`, `play`, `gardens`, and how far along the row |
+| `water` | how deep, and how much swell the place may get. Over about 1.3 m planks tear |
+| `pack.crest`, `half`, `ragged`, `lanes` | how round the rows are, how long, how unlike their ends, how often a lane |
+| `basin` | the quiet water for small boats |
+
+If the table says that ships lie across the swell, take another island: the sea there comes from two sides.
+What it is and what is weak in it: `docs/research/looks/city-of-hulks/README.md`.
