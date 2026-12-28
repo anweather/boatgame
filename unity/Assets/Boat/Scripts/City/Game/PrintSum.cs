@@ -1,20 +1,26 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using UnityEngine;
 
-// A sum (SHA-256, its first 16 figures) over every number an object holds and those its fields hold, to the last bit, whole and a part at a time (WorldPrint): public fields in their order, lists gone through, a thing met twice named once; what is only how a drawing is cut, and a field added since the prints were kept that is empty, are left out.
+// A sum (SHA-256, its first 16 figures) over every number an object holds and those its fields hold, to the last bit, whole and a part at a time (WorldPrint): public fields in their order, lists gone through, a thing met twice named once; what is only how a drawing is cut, and a field added since the prints were kept that is empty, are left out. With a trace, every number is written too (<trace>.bytes), and where each thing begins among them and its name (<trace>.names), so that the first number two machines differ in is found (tools/measure/land/world-prints.mjs --trace).
 public sealed class PrintSum
 {
+    const int NamedDeep = 7;
+
     static readonly (Type of, string field)[] OnlyHowItIsCut = { (typeof(GroundStep.Made), "squares"), (typeof(RocksStep.Made), "cut"), (typeof(PathStonesStep.Made), "pieces") };
 
     static readonly Dictionary<Type, FieldInfo[]> fields = new();
     readonly IncrementalHash whole = IncrementalHash.CreateHash(HashAlgorithmName.SHA256), part = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
     readonly List<(string name, string print)> parts = new();
+    readonly Stream bytes;
+    readonly StreamWriter names;
+    readonly List<string> way = new();
     string said;
     readonly byte[] four = new byte[4];
     readonly HashSet<object> seen = new(new TheSameThing());
@@ -36,22 +42,41 @@ public sealed class PrintSum
         int IEqualityComparer<object>.GetHashCode(object o) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(o);
     }
 
+    public PrintSum(string trace = null)
+    {
+        if (trace == null) return;
+        bytes = File.Create(trace + ".bytes");
+        names = File.CreateText(trace + ".names");
+    }
+
+    void Named(string name, object o)
+    {
+        if (names == null || way.Count > NamedDeep) { Object(o); return; }
+        way.Add(name);
+        names.WriteLine(bytes.Position + " " + string.Join(" > ", way));
+        Object(o);
+        way.RemoveAt(way.Count - 1);
+    }
+
     public IReadOnlyList<(string name, string print)> Parts => parts;
 
     public string Said => said ??= Short(whole);
 
     public void Part(string name, object o)
     {
-        Object(o);
+        Named(name, o);
         parts.Add((name, Short(part)));
+        names?.Flush();
+        bytes?.Flush();
     }
 
     static string Short(IncrementalHash of) => BitConverter.ToString(of.GetHashAndReset(), 0, 8).Replace("-", "").ToLowerInvariant();
 
-    void Bytes(ReadOnlySpan<byte> bytes)
+    void Bytes(ReadOnlySpan<byte> all)
     {
-        whole.AppendData(bytes);
-        part.AppendData(bytes);
+        whole.AppendData(all);
+        part.AppendData(all);
+        bytes?.Write(all);
     }
 
     void Int(int v)
@@ -91,7 +116,7 @@ public sealed class PrintSum
         if (o is IEnumerable list)
         {
             int count = 0;
-            foreach (var x in list) { Object(x); count++; }
+            foreach (var x in list) { Named(count.ToString(), x); count++; }
             Int(count);
             return;
         }
@@ -100,6 +125,6 @@ public sealed class PrintSum
         if (!fields.TryGetValue(type, out var ours))
             fields[type] = ours = type.GetFields(BindingFlags.Public | BindingFlags.Instance | (pair ? BindingFlags.NonPublic : 0)).Where(f => !f.FieldType.IsInterface && !OnlyHowItIsCut.Contains((f.DeclaringType, f.Name))).ToArray();
         foreach (var f in ours)
-            if (!AddedAndEmpty(f, o)) Object(f.GetValue(o));
+            if (!AddedAndEmpty(f, o)) Named(f.Name, f.GetValue(o));
     }
 }
