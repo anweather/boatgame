@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-// Work that may wait for the game (T83): its own threads, in play below the game's priority (Below), so the main thread, the physics step and the engine's workers are never queued behind it for a time slice; its loop (For) is shared by the calling thread and whichever of them are free, and waits only for the pieces already begun. It has three lanes: what a player waits for goes First, before all that is queued, a loop's helpers too; what lies out of sight (OutOfSight) waits while a new game holds its player in the dark (InTheDark), and is work like any other once it does not.
+// Work that may wait for the game (T83): its own threads, in play below the game's priority (Below), so the main thread, the physics step and the engine's workers are never queued behind it for a time slice; its loop (For) is shared by the calling thread and whichever of them are free, and waits only for the pieces already begun. It has three lanes: what a player waits for goes First, before all that is queued, a loop's helpers too; what lies out of sight (OutOfSight) waits while a new game holds its player in the dark (InTheDark), and is work like any other once it does not. As the game quits it Ends: every thread is woken and goes, none left asleep for the runtime's own end to wait for; what was not begun stays unbegun, for whoever waits for it to do, and what is asked after is done at once by who asks.
 public sealed class LowWork : TaskScheduler
 {
     public static readonly LowWork Threads = new(System.Math.Max(3, System.Environment.ProcessorCount - 2));
@@ -101,7 +101,7 @@ public sealed class LowWork : TaskScheduler
     }
 
     readonly Queue<(Lane lane, Task task)>[] queued = { new(), new(), new() };
-    volatile bool dark;
+    volatile bool dark, ended;
     volatile int firstWaiting;
     readonly Thread[] threads;
 
@@ -126,9 +126,8 @@ public sealed class LowWork : TaskScheduler
     void Serve()
     {
         onOne = true;
-        while (true)
+        while (Next(out var lane, out var task))
         {
-            var (lane, task) = Next();
             var wanted = Below ? ThreadPriority.BelowNormal : ThreadPriority.Normal;
             if (Thread.CurrentThread.Priority != wanted) Thread.CurrentThread.Priority = wanted;
             Do(lane, task);
@@ -141,15 +140,32 @@ public sealed class LowWork : TaskScheduler
         else TryExecuteTask(task);
     }
 
-    (Lane, Task) Next()
+    bool Next(out Lane lane, out Task task)
     {
         lock (queued)
         {
-            int at;
-            while ((at = System.Array.FindIndex(queued, 0, dark ? 2 : 3, q => q.Count > 0)) < 0) Monitor.Wait(queued);
-            return Taken(at);
+            int at = -1;
+            while (!ended && (at = System.Array.FindIndex(queued, 0, dark ? 2 : 3, q => q.Count > 0)) < 0) Monitor.Wait(queued);
+            (lane, task) = ended ? default : Taken(at);
+            return !ended;
         }
     }
+
+    public int End(double within, System.Func<double> seconds)
+    {
+        lock (queued)
+        {
+            ended = true;
+            Monitor.PulseAll(queued);
+        }
+        double until = seconds() + within;
+        int working = 0;
+        foreach (var t in threads)
+            if (!t.Join((int)(System.Math.Max(0.0, until - seconds()) * 1000.0))) working++;
+        return working;
+    }
+
+    public static bool DoneHere(Task notBegun) => Threads.TryExecuteTask(notBegun);
 
     (Lane, Task) Taken(int at)
     {
@@ -160,7 +176,7 @@ public sealed class LowWork : TaskScheduler
 
     void DoFirst()
     {
-        while (firstWaiting > 0)
+        while (firstWaiting > 0 && !ended)
         {
             (Lane lane, Task task) next;
             lock (queued)
@@ -176,10 +192,15 @@ public sealed class LowWork : TaskScheduler
     {
         lock (queued)
         {
-            queued[at].Enqueue((lane, task));
-            firstWaiting = queued[0].Count;
-            Monitor.Pulse(queued);
+            if (!ended)
+            {
+                queued[at].Enqueue((lane, task));
+                firstWaiting = queued[0].Count;
+                Monitor.Pulse(queued);
+                return;
+            }
         }
+        Do(lane, task);
     }
 
     void Darken(bool to)
