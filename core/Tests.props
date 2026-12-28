@@ -40,6 +40,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/TownTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Freshcity/LashedCityTests.cs" Project="freshcity" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Hulkcity/HulkCityTests.cs" Project="hulkcity" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/PageOfStartsTests.cs" Project="integration.islands" Why="the great cities (city) laid by their recipes (freshcity, hulkcity) on the islands of a whole world (islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShipCityFirstTests.cs" Project="integration.islands" Why="the city of old ships (hulkcity) on its island as the island maker lays it, with the great cities' own scene (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShipCityLivedInTests.cs" Project="integration.islands" Why="the city of old ships (hulkcity) on its island as the island maker lays it, with the great cities' own scene (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShipCityWalkedTests.cs" Project="integration.islands" Why="the city of old ships (hulkcity) on its island as the island maker lays it, with the great cities' own scene (city)" />

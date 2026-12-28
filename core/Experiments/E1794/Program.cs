@@ -1,4 +1,4 @@
-// Experiment #1794, cities made land first in the game's world. `choices <world> ...` writes the islands handed out with the game (Resources/CityRecipes/chosen.txt), with the kind that takes the city nearest home on its first line as it stands; `takes <kind> <seeds> [winds]` says which islands take a city, by seed and the way the weather comes; `stands <kind> <seeds>` lays each seed as the game's own world would, under its wind and with its slip, so that a recipe's seed is one the game can use; `ships <from> <to>` says which worlds have a city of old ships, the island it takes and what turned the others down; `towns <kind> <town,town> <seed,seed>` lays a city's towns and says how each fares. dotnet run --project core/Experiments/E1794 -c Release -- choices 1
+// Experiment #1794, cities made land first in the game's world. `choices <world> ...` writes the islands handed out with the game (Resources/CityRecipes/chosen.txt), with the kind that takes the city nearest home on its first line as it stands; `takes <kind> <seeds> [winds]` says which islands take a city, by seed and the way the weather comes; `stands <kind> <seeds>` lays each seed as the game's own world would, under its wind and with its slip, so that a recipe's seed is one the game can use; `ships <from> <to>` says which worlds have a city of old ships, the island it takes and what turned the others down; `where <from> <to>` says which kinds of city a world has and how far from home; `starts <kind>:<world>` says where each start of the page for the PC stands and how its places lie from there; `towns <kind> <town,town> <seed,seed>` lays a city's towns and says how each fares. dotnet run --project core/Experiments/E1794 -c Release -- choices 1
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -17,6 +17,8 @@ public static class Program
         if (args[0] == "takes") Takes(args[1], int.Parse(args[2]), args.Length > 3 ? int.Parse(args[3]) : 8);
         if (args[0] == "ships") Ships(int.Parse(args[1]), int.Parse(args[2]));
         if (args[0] == "stands") Stands(args[1], int.Parse(args[2]));
+        if (args[0] == "starts") Starts(args[1].Split(':'));
+        if (args[0] == "where") Where(int.Parse(args[1]), int.Parse(args[2]));
     }
 
     static void Choices(IEnumerable<int> worlds)
@@ -31,6 +33,29 @@ public static class Program
         var lines = FirstIslands.Lines();
         File.WriteAllText(Chosen, nearest + "\n" + string.Join("\n", lines) + "\n");
         Console.WriteLine($"{lines.Count} islands chosen");
+    }
+
+    static void Starts(string[] at)
+    {
+        LandFirstStands.HandIn();
+        var s = new LandFirstStands(at[0], int.Parse(at[1]));
+        Console.WriteLine($"{at[0]}:{at[1]} {s.plan.name}: land first {s.first}, {s.home / 1000f:0.0} km from home, {s.plan.Houses} homes, {s.plan.people} people; the quay's deck {s.deck:0.0} m over the sea, the ground there {s.ground(s.quay):0.0}; the raft {s.raftOff:0} m off, deep water all the way {s.raftHasWater}");
+        foreach (var (name, place) in s.Places())
+        {
+            var (metres, hour, up) = s.Told(place);
+            Console.WriteLine($"    {name}: {metres:0} m at {hour} o'clock, {up:0} m up");
+        }
+    }
+
+    static void Where(int from, int to)
+    {
+        for (int world = from; world <= to; world++)
+        {
+            var all = IslandLayout.All(world, new IslandWorld().HandMade(world));
+            var sites = WorldSites.Make(world, all);
+            var home = IslandWorld.Current.Home(world).centre;
+            Console.WriteLine($"world {world}: " + string.Join(", ", all.Where(p => sites.cityKeys.Contains(p.key)).OrderBy(p => (p.centre - home).sqrMagnitude).Select(p => $"{sites.ThemeOf(p).id} {(p.centre - home).magnitude / 1000f:0} km")));
+        }
     }
 
     static IEnumerable<(string file, string text)> OfShips() => Directory.GetFiles("unity/Assets/Resources/" + HulkRecipe.Folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))).ToList();
