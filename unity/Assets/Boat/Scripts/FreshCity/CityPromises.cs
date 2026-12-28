@@ -14,11 +14,11 @@ public sealed class CityPromise
 
 public sealed class CityPromises
 {
-    public const float DoorGap = 1.2f, DoorStep = 0.8f, SeenWithin = 9f, CartMost = StreetGrades.StepsFrom + 0.01f, StairMost = 0.8f, Fifth = 0.2f, HomesLeast = 0.75f, FrontEvery = 3f;
+    public const float DoorGap = 1.2f, DoorStep = 0.8f, SeenWithin = 9f, CartMost = StreetGrades.StepsFrom + 0.01f, StairMost = 0.8f, Fifth = 0.2f, HomesLeast = 0.75f, FrontEvery = 3f, BoatOff = 300f, BoatEye = 2.4f, RoofHigh = 5f;
 
     public readonly FreshCity city;
     public readonly List<CityPromise> all = new();
-    public readonly float full;
+    public readonly float full, seen;
     readonly Levelled level;
     readonly CityPlan plan;
     readonly CityTheme theme;
@@ -39,6 +39,8 @@ public sealed class CityPromises
         NothingInAWall();
         TradesFound();
         full = Full();
+        seen = SeenFromTheSea();
+        all.Add(new CityPromise { name = "houses seen from a boat 300 m out", found = Percent(seen) });
         all.Add(new CityPromise { name = level.Recipe.ground.rows == RowsOn.Uphill ? "streets of the core with houses along them" : "streets of the core with houses on both sides", found = Percent(full) });
     }
 
@@ -170,6 +172,22 @@ public sealed class CityPromises
         foreach (var h in city.plots.all)
             if (!walked.ToTheDoor(h)) p.wrong.Add($"nobody gets to the door of a {h.type} {Where(h.at)}");
         p.found = $"{city.plots.all.Count - p.wrong.Count} of {city.plots.all.Count}";
+    }
+
+    float SeenFromTheSea()
+    {
+        var d = city.districts;
+        var land = city.land.bed;
+        var boat = d.quay + d.seaward * BoatOff;
+        int seen = 0;
+        foreach (var h in city.plots.all)
+        {
+            float far = (h.at - boat).magnitude, top = Mathf.Max(h.y, 0f) + RoofHigh;
+            bool clear = true;
+            for (float off = 20f; off < far - 10f && clear; off += 8f) clear = land[Vector2.Lerp(boat, h.at, off / far)] < Mathf.Lerp(BoatEye, top, off / far);
+            if (clear) seen++;
+        }
+        return seen / Mathf.Max(1f, city.plots.all.Count);
     }
 
     float Full()

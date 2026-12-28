@@ -33,7 +33,8 @@ def drawn(grey):
     for p in j['plots']:
         f=np.array(p['front'])/100;sd=np.array([f[1],-f[0]]);a=np.array(p['at']);w,dp=p['wide']/2,p['deep']/2
         d.polygon([P(a+sd*x*w+f*y*dp) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))],fill='#333' if grey else paint.get(near(p['at']),(150,90,70)),outline='#111')
-    if grey:return im
+    if grey:
+        d.line([(30,W-30),(30+100*S,W-30)],fill='#111',width=6);d.text((34,W-76),'100 m',font=font(30),fill='#111');return im
     for q in j['corners']:
         x,y=P(q['at']);d.ellipse([x-6,y-6,x+6,y+6],fill={'well':'#29f','tree':'#2a2','shrine':'#b4b','shop':'#f80','view of the hall':'#ff0'}.get(q['reason'],'#fff'),outline='#222')
     kinds=[p['type'] for p in j['plots']];few={k for k in kinds if kinds.count(k)<8}

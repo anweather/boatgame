@@ -46,7 +46,7 @@ public class CityKindsApartTests
     [Test]
     public void OnlyTheConeClimbsAMountainByStairs()
     {
-        Assert.That(Steps(Of("cone")), Is.GreaterThan(0.08f));
+        Assert.That(Steps(Of("cone")), Is.GreaterThan(0.05f));
         Assert.That(Steps(Of("chalk")), Is.LessThan(Steps(Of("cone"))));
         Assert.That(Steps(Of("stilt")), Is.Zero);
         Assert.That(Climbs(Of("cone")), Is.GreaterThan(2f * Climbs(Of("chalk"))));

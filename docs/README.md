@@ -96,6 +96,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | Path | What it is |
 |---|---|
 | `work/how-we-work.md` | How a task is taken, built, proved and merged; the checks in layers; the backlog as issues |
+| `work/make-a-city.md` | How to make a great city from a recipe, for somebody who has never done it |
 | `work/one-set-of-rules.md` | How a rule is written so that the game and the walking page both run it, which do, and how to turn their numbers by hand |
 | `work/prototype-mode.md` | Prototype mode (#1542): fast rounds on a look branch with the structure rules relaxed, the full lint at merge, what each prototype owes (`tools/work/prototypes.txt`) and round times; written so another repository can take it up |
 | `work/HANDOFF.md` | Where the work stands today |

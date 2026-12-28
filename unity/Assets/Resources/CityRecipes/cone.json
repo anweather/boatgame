@@ -2,7 +2,7 @@
   "kind": "cone",
   "theme": "cone",
   "name": "Pikal",
-  "seed": 3,
+  "seed": 12,
   "land": { "biome": "cone", "form": "dome", "scale": "large", "leastPeak": 150, "mostPeak": 190, "leastRadius": 480, "years": 6000, "leastStream": 30000 },
   "read": { "steep": 0.6, "gentle": 0.2, "highest": 70, "longestDredge": 60 },
   "climb": { "minds": 25, "steepFrom": 0.3, "steepMinds": 20 },
@@ -18,7 +18,7 @@
     { "kind": "great house", "before": 0, "reach": 44, "wants": 3600, "paint": [0.85, 0.25, 0.12], "why": "the fire, {over} m over the market, to see the plume from and be seen from {seen}" },
     { "kind": "works", "homes": 8, "before": 0, "reach": 56, "apart": 1.5, "wants": 5200, "paint": [0.45, 0.4, 0.42], "why": "the forges low by the shore, for smoke rises and nobody of standing lives over it" },
     { "kind": "poor rows", "homes": 14, "before": 14, "reach": 66, "apart": 0.5, "wants": 5200, "paint": [0.5, 0.48, 0.42], "why": "low by the black sand and the smoke, where the ground is hot and costs nothing" },
-    { "kind": "upper town", "homes": 50, "before": 6, "reach": 100, "apart": 1.2, "wants": 15000, "paint": [0.86, 0.76, 0.7], "why": "high over the smoke, under the fire, every door with the sea in it" },
+    { "kind": "upper town", "homes": 66, "before": 6, "reach": 100, "apart": 1.2, "wants": 15000, "paint": [0.86, 0.76, 0.7], "why": "high over the smoke, under the fire, every door with the sea in it" },
     { "kind": "new town", "homes": 26, "before": 20, "reach": 90, "apart": 1.5, "wants": 9000, "paint": [0.62, 0.55, 0.6], "why": "terraces cut later along the road round the mountain, when the Stair's sides were full" }
   ],
   "ways": [
