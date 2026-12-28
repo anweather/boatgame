@@ -274,7 +274,7 @@ public sealed class Levelled
         }
     }
 
-    IEnumerable<int> Round(Vector2 at, float r)
+    public IEnumerable<int> Round(Vector2 at, float r)
     {
         int c = before.CellOf(at), n = Mathf.CeilToInt(r / before.cell), x = c % before.wide, y = c / before.wide;
         for (int j = Mathf.Max(0, y - n); j <= Mathf.Min(before.wide - 1, y + n); j++)
@@ -361,6 +361,7 @@ public sealed class Levelled
         var w = s.way;
         var at = new List<Vector3>();
         var outward = new List<Vector2>();
+        var reach = new List<float>();
         for (int k = 1; k < w.line.Count; k++)
         {
             int n = Mathf.Max(1, Mathf.RoundToInt((w.Flat(k) - w.Flat(k - 1)).magnitude));
@@ -368,10 +369,18 @@ public sealed class Levelled
             {
                 float t = j / (float)n;
                 var way = Vector2.Lerp(Side(w, k - 1, side), Side(w, k, side), t).normalized;
-                var mid = Vector2.Lerp(w.Flat(k - 1), w.Flat(k), t) + way * (w.half + Mathf.Lerp(s.deep[side][k - 1], s.deep[side][k], t));
-                at.Add(new Vector3(mid.x, Mathf.Lerp(w.line[k - 1].y, w.line[k].y, t), mid.y));
+                var on = Vector2.Lerp(w.Flat(k - 1), w.Flat(k), t);
+                float r = w.half + Mathf.Lerp(s.deep[side][k - 1], s.deep[side][k], t);
+                while (r > w.half + LeastDeep && owner[ground.CellOf(on + way * (r - 0.5f))] != which) r -= 0.5f;
+                reach.Add(r);
+                at.Add(new Vector3(on.x, Mathf.Lerp(w.line[k - 1].y, w.line[k].y, t), on.y));
                 outward.Add(way);
             }
+        }
+        for (int k = 0; k < at.Count; k++)
+        {
+            float even = (reach[Mathf.Max(0, k - 1)] + reach[k] * 2f + reach[Mathf.Min(at.Count - 1, k + 1)]) * 0.25f;
+            at[k] += new Vector3(outward[k].x, 0f, outward[k].y) * even;
         }
         Stood(w.name, at, outward, side == 0, face, false, o => o == which);
     }

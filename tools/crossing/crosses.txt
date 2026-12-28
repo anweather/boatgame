@@ -263,6 +263,7 @@ FreshCity/BoardedGround.cs
 FreshCity/CityRecipe.cs
 FreshCity/CityWalked.cs
 FreshCity/Districts.cs
+FreshCity/FreshBanks.cs
 FreshCity/FreshLand.cs
 FreshCity/FreshLines.cs
 FreshCity/FreshPlots.cs

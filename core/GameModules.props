@@ -1746,6 +1746,7 @@
     <GameModuleFile Include="$(Game)FreshCity/CityRecipes.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/CityWalked.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Districts.cs"                               Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/FreshBanks.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshCity.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshIsland.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshLand.cs"                               Module="freshcity" />

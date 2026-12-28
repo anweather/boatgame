@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Step 6 of a fresh city (#1792): the side streets and lanes that tie the terraces to the main ways and to each other, so that a block can be walked round: first every loose end goes on to the next way if the hill lets it, then lanes climb between the rows where they lie far apart from another crossing, by steps where it is steep, then whatever is still apart is joined by the easiest walk. An end left over is kept only for a reason (a view, a yard) or cut back. Where ways meet there is a corner, and each corner is given its reason: water first, so that no door is far from it, then a tree to sit under, a shrine, a shop, a view of the great house.
+// Step 6 of a fresh city (#1792): the side streets and lanes that tie the terraces to the main ways and to each other, so that a block can be walked round: first every loose end goes on to the next way if the hill lets it, then lanes climb between the rows where they lie far apart from another crossing, by steps where it is steep, then whatever is still apart is joined by the easiest walk. An end left over is kept only for a reason (a view, a yard) or cut back. Where ways meet there is a corner, and each corner is given its reason: water first, so that no door is far from it, then a tree to sit under, a shrine, a bench, a view of the great house.
 public sealed class FreshCorner
 {
     public Vector2 at;
@@ -16,7 +16,7 @@ public sealed class SideStreets
 {
     public const float EndSees = 58f, CornerRound = 4.2f, EvenWithin = 0.5f;
     public const string ToTheFields = "out to the fields", HallSeen = "view of the hall";
-    public static readonly string[] CornerReasons = { "tree", "shop", "shrine", "well" };
+    public static readonly string[] CornerReasons = { "tree", "bench", "shop", "shrine", "well" };
 
     StreetsRecipe Asked => level.Recipe.streets;
     float LaneHalf => Asked.laneHalf;

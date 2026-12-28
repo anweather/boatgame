@@ -1,4 +1,4 @@
-// A fresh city's fingerprint (#1794): `ashorelaid.dll fresh-print <seed> ...` lays each seed's chalk city and says a short sum of every bit of its land, its ground, its ways, its walls, its plots and its plan, so that a planner changed inside can be held to the city it gave before (tools/cities/alike.mjs).
+// A fresh city's fingerprint (#1794): `ashorelaid.dll fresh-print <seed> ...` lays each seed's chalk city and says a short sum of every bit of its land, its ground, its ways, its walls, its plots and its plan, so that a planner changed inside can be held to the city it gave before; a plan's field that says nothing is left out, so a new one does not count as a change (tools/cities/alike.mjs).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -44,9 +44,15 @@ public static class CityPrint
 
     static void Whole(BinaryWriter w, object of) => Walked(w, of, new HashSet<object>(ReferenceEqualityComparer.Instance));
 
+    static void Named(BinaryWriter w, FieldInfo field, object of, HashSet<object> seen)
+    {
+        w.Write(field.Name);
+        Walked(w, field.GetValue(of), seen);
+    }
+
     static void Walked(BinaryWriter w, object of, HashSet<object> seen)
     {
-        if (of is null or Delegate)
+        if (of is null or Delegate or false)
         {
             w.Write((byte)0);
             return;
@@ -60,6 +66,7 @@ public static class CityPrint
         else if (of is IEnumerable all)
             foreach (object one in all) Walked(w, one, seen);
         else
-            foreach (var field in of.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public)) Walked(w, field.GetValue(of), seen);
+            foreach (var field in of.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public))
+                if (field.GetValue(of) is not (null or false)) Named(w, field, of, seen);
     }
 }

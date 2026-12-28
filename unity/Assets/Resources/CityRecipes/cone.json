@@ -10,7 +10,7 @@
   "great": { "type": "fire temple", "court": "the fire court", "wide": 24, "deeps": [24], "radius": 12, "least": 130, "most": 250, "seen": 3, "ridge": 0.4, "height": 0.13, "heightMost": 60, "level": 0.5, "faces": 14, "near": 0.002 },
   "ground": { "rows": "uphill", "wallHigh": 5, "coreWallHigh": 5, "corePad": 3.5, "greenPad": 4, "houseDeep": 10.4, "leastDeep": 7, "worth": 0.4, "cartGrade": 0.14, "sideGrade": 0.16, "stairGrade": 0.6, "terraceGrade": 0.03 },
   "terraces": { "twoRows": 24, "oneRow": 17, "coreRow": 16.5, "twoUnder": 0.12, "steepest": 0.55, "coreSteepest": 0.6, "least": 26, "longest": 260, "joins": 0.75, "word": "Terrace", "why": "level round the mountain, its houses' backs to the face above, their doors to the sea" },
-  "streets": { "mainHalf": 2.6, "sideHalf": 2, "rowHalf": 1.9, "laneHalf": 1.1, "crossEvery": 34, "crossApart": 26, "crossMost": 40, "crossLeast": 7, "steepest": 0.66, "waterWithin": 70, "corners": ["tree", "shrine"], "unevenCorner": "tree" },
+  "streets": { "mainHalf": 2.6, "sideHalf": 2, "rowHalf": 1.9, "laneHalf": 1.1, "crossEvery": 34, "crossApart": 26, "crossMost": 40, "crossLeast": 7, "steepest": 0.66, "waterWithin": 70 },
   "districts": [
     { "kind": "quay", "before": 0, "reach": 40, "wants": 2600, "paint": [0.3, 0.42, 0.55], "why": "black sand between two flows of lava, ships' water {deep} m off, {shut} in 100 of the open sea shut out" },
     { "kind": "market", "before": 0, "reach": 38, "wants": 2600, "paint": [0.93, 0.72, 0.3], "why": "the first broad shelf up the Stair, {high} m over the sea, where the road round the mountain crosses it" },

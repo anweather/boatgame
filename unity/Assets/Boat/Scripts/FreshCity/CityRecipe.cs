@@ -139,8 +139,8 @@ public sealed class StreetsRecipe
     [Held("the steepest a lane is laid", 0.1f, 0.9f)] public float steepest = 0.62f;
     [Held("from what slope a lane is steps", 0.05f, 0.6f)] public float stairsFrom = 0.2f;
     [Held("the farthest from any door to water, m", 20f, 400f)] public float waterWithin = 75f;
-    [Held("what stands at a corner that no well was given, in turn")] public string[] corners = { "tree", "shop", "shrine" };
-    [Held("what stands where the ground at a corner is too uneven for those")] public string unevenCorner = "shop";
+    [Held("what stands at a corner that no well was given, in turn")] public string[] corners = { "tree", "bench", "shrine" };
+    [Held("what stands where the ground at a corner is too uneven for those")] public string unevenCorner = "bench";
 }
 
 public sealed class TradeRecipe

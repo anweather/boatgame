@@ -5,7 +5,7 @@
 ## In short
 
 - **It works, and it is quick.** A recipe is one text file of about 60 lines. One command turns it into a city that is laid, checked and pictured on one sheet in about a minute (aim: 3).
-- **The chalk city from its recipe is the city it was, to the bit,** on four seeds, held against brief 505's last push. One thing differs on purpose: ten lamps and a net rack stood inside walls, and stand free now.
+- **The chalk city from its recipe is the city it was, to the bit,** on four seeds, held against brief 505's READY. One thing differs on purpose: some lamps stood inside walls, and stand free now.
 - **The cone and the stilt city are cities of their own** and every line of their tables says ok.
 - **Not shown yet:** a tenth city made by somebody else against the clock. I wrote the rules and the recipes together, so my minutes flatter. All pictures are the test bench's; nobody has seen these cities in Unity.
 
@@ -28,10 +28,10 @@ A test holds the difference (`CityKindsApartTests`). **Still alike:** in all thr
 
 ## What the command found that nobody had seen
 
-- Lamps and a net rack inside chalk's walls (mended). Four of chalk's corners say "shop" and have none (not mended: 505's city).
+- Nine lamps and a net rack inside chalk's walls (mended). Corners of chalk's that said "shop" and had none (505 mended it: a seat stands there). Its table says ok throughout now.
 - Children and workers standing inside retaining walls (505 mended it at the same time; theirs is kept).
 - On the stilt city, a walk narrower than 3.4 m leaves people no room between the houses, and they stand in them. The recipe has it wider now.
-- Of 14 cone islands, two have nothing wrong, one takes no city at all, and eleven have between one and ten things wrong, mostly a stair too steep. Of 14 stilt islands 13 have nothing wrong. So lay several seeds.
+- Of 14 islands of each kind, 6 of the cone's have nothing wrong, 8 of chalk's and 13 of the stilt city's. The others have one to three things wrong, but one cone island takes no city at all. So lay several seeds.
 
 ## Changed outside the planner
 
@@ -42,6 +42,7 @@ Small openings: a kit's own piece can be asked for by its name; a plan can say i
 - Under the stilt market's roof it is dark and rather empty; its stalls want to be the canoes.
 - From the sea today's cone shows more of itself: it climbs the whole mountain, mine stands on one flank.
 - The stilt island beside today's is not the same ground: today's way cannot stand in water, so it has the island as made.
+- A long blank wall stands over the cone's landing on the right: the edge of a terrace that nobody lives on.
 - The cone's stair is nearly black in shade. No plume, no smoke from the forges.
 - One test fails, and failed before this work: `NoCityOnAnyGroundItCanBeLaidOnFallsToTheStandIn`.
 

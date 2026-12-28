@@ -9,7 +9,7 @@
   "great": { "type": "tide temple", "court": "the temple's landing", "alone": true, "wide": 16, "deeps": [16], "radius": 9, "least": 80, "most": 200, "seen": 3, "ridge": 0, "height": 0, "level": 1, "near": 0.006, "faces": 8 },
   "ground": { "by": "boards", "rows": "both", "wallHigh": 1.5, "houseDeep": 9.6, "leastDeep": 6, "worth": 0.35 },
   "terraces": { "twoRows": 31, "oneRow": 31, "coreRow": 27, "twoUnder": 1, "steepest": 0.3, "coreSteepest": 0.4, "least": 30, "longest": 300, "joins": 0.6, "word": "Walk", "why": "along the channel, so that every house has a street of boards before it and one of water behind" },
-  "streets": { "mainHalf": 1.7, "sideHalf": 1.7, "rowHalf": 1.7, "laneHalf": 1.2, "crossEvery": 52, "crossApart": 38, "crossMost": 60, "crossLeast": 9, "waterWithin": 70, "corners": ["tree", "shrine"], "unevenCorner": "shop" },
+  "streets": { "mainHalf": 1.7, "sideHalf": 1.7, "rowHalf": 1.7, "laneHalf": 1.2, "crossEvery": 52, "crossApart": 38, "crossMost": 60, "crossLeast": 9, "waterWithin": 70 },
   "districts": [
     { "kind": "quay", "before": 0, "reach": 40, "wants": 2600, "paint": [0.3, 0.5, 0.6], "why": "where the flats end and ships' water begins, {deep} m off, {shut} in 100 of the open sea shut out" },
     { "kind": "market", "before": 0, "reach": 40, "wants": 2800, "paint": [0.93, 0.72, 0.3], "why": "beside the channel the rafts come in by, on the walk from the ships to the land" },

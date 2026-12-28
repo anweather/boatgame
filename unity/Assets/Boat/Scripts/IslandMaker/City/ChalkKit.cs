@@ -11,6 +11,8 @@ public static class ChalkKit
     static readonly KitCloth[] Greys = { new(Wool), new(Wool, 0.7f), new(Wool, 0.45f) }, Undyed = { new(Wool, 1f, new Color(0.84f, 0.78f, 0.65f)), new(Wool) };
     static readonly KitCloth[] Dyed = { Undyed[0], Undyed[1], new(Wool, 1f, new Color(0.43f, 0.35f, 0.28f)), new(Wool, 1f, new Color(0.57f, 0.37f, 0.31f)), new(Wool, 1f, new Color(0.66f, 0.57f, 0.35f)), new(Wool, 1f, new Color(0.36f, 0.43f, 0.5f)) };
 
+    static readonly SquareStuff BesideTheStreet = new() { city = Id, post = CityLooks.RoughOak, board = CityLooks.AgedOak, stone = Flint, rock = CityLooks.SarsenFoot, pale = Chalk, clay = CityLooks.ThrownClay, weave = CityLooks.HomeStraw, rim = CityLooks.OldThatch };
+
     public static readonly KitCity City = new KitCity(Id, "downs", "city", "the chalk city", "letters cut into a chalk block, the cuts filled with flint so they read black",
         new[]
         {
@@ -82,6 +84,7 @@ public static class ChalkKit
     {
         paving = new PavingSubstance(SubstanceKind.Chalk, PavingLaying.Flags),
         floors = KitFloors.AllFlags,
+        beside = (kind, seed) => StreetBeside.Make(BesideTheStreet, kind, seed),
         earthwork = new("chalk.chalk", CityLooks.OldChalk, CityLooks.GreyChalk, "chalk.flint", "chalk.sarsen", CityLooks.OldChalk, CityLooks.ChalkCut, "chalk.chalk", CityLooks.OldChalk, CityLooks.GreyChalk, CityLooks.ChalkCut, "chalk.flint", CityLooks.LipTurf),
         settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string>
         {
