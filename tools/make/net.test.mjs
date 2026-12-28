@@ -80,3 +80,12 @@ test('every city door run starts its rounds at an hour of the city\'s own, the s
     assert.equal(existsSync(path.join(tmpdir(), 'net-args-unused')), false, `${mode}: --args starts nothing`);
   }
 });
+
+test('the host and the joiner may be of two builds, and one that is not there starts nothing (#1791)', () => {
+  const said = (...more) => spawnSync(process.execPath, [net, '--host-build', path.join(tmpdir(), 'no-such-build'), path.join(tmpdir(), 'net-args-unused'), '160', 'local', '--joiner-build', tmpdir(), 'hands', ...more], { encoding: 'utf8', timeout: 30000 });
+  assert.deepEqual(JSON.parse(said('--args').stdout).hoster, ['-net-test-hands'], 'the folders are not taken for the run\'s own words');
+  const none = said();
+  assert.equal(none.status, 1);
+  assert.match(none.stdout, /no build/);
+  rmSync(path.join(tmpdir(), 'net-args-unused'), { recursive: true, force: true });
+});

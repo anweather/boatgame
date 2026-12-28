@@ -16,7 +16,8 @@ client2film), set beside the host as the first is. --raft-log: each copy also wr
 tick (host-raft.txt, client-raft.txt; B386), and the most the two were apart as drawn is printed, and as she stood before each frame moved her (#1772). --game <switch>: a switch given to every copy of the game (again for each), e.g. --game -people; with
 --game -all-new the copies play the game with everything new, as players have it, and not the game of before. The hands run stays past
 its seconds until the last hold is let go. The first line printed says which game was played. --args: print the mode's switches for the host and the joiner as JSON and
-start nothing. Any printed line saying FAIL fails the run (exit 1).`;
+start nothing. Any printed line saying FAIL fails the run (exit 1).
+--host-build <folder>, --joiner-build <folder>: another build's folder for the host or the joiners, so that two different ones play together (#1791).`;
 
 const three = process.argv.includes('--three');
 const argsOnly = process.argv.includes('--args');
@@ -24,7 +25,9 @@ const raftLog = process.argv.includes('--raft-log');
 const forgetAt = process.argv.indexOf('--forget');
 const forget = forgetAt >= 0 ? process.argv[forgetAt + 1] : null;
 const game = process.argv.filter((a, i, all) => all[i - 1] === '--game');
-const [folder, secondsArg, howArg, mode] = process.argv.slice(2).filter((a, i, all) => a !== '--three' && a !== '--raft-log' && a !== '--args' && a !== '--forget' && all[i - 1] !== '--forget' && a !== '--game' && all[i - 1] !== '--game');
+const builtFor = ['--host-build', '--joiner-build'];
+const [hostGame, joinerGame] = builtFor.map((flag) => (process.argv.includes(flag) ? path.join(path.resolve(process.argv[process.argv.indexOf(flag) + 1]), path.relative(here.folder, here.game)) : here.game));
+const [folder, secondsArg, howArg, mode] = process.argv.slice(2).filter((a, i, all) => a !== '--three' && a !== '--raft-log' && a !== '--args' && a !== '--forget' && all[i - 1] !== '--forget' && a !== '--game' && all[i - 1] !== '--game' && !builtFor.includes(a) && !builtFor.includes(all[i - 1]));
 if (!folder || folder === '--help' || folder === '-h') { console.log(usage); process.exit(folder ? 0 : 1); }
 const run = Number(secondsArg ?? secondsFor(mode));
 const refusal = tooShort(mode, run);
@@ -166,7 +169,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const out = path.resolve(folder);
 mkdirSync(out, { recursive: true });
 for (const n of ['host.txt', 'client.txt', 'host.log', 'client.log', 'hostfilm', 'clientfilm', 'client2.txt', 'client2.log', 'client2film', 'host-raft.txt', 'client-raft.txt', 'client2-raft.txt']) rmSync(path.join(out, n), { recursive: true, force: true });
-if (!existsSync(here.game)) { console.log('no build: node tools/make/build.mjs first'); process.exit(1); }
+if (!existsSync(hostGame) || !existsSync(joinerGame)) { console.log('no build: node tools/make/build.mjs first'); process.exit(1); }
 
 const at = (n) => path.join(out, n);
 const raftAt = (who) => (raftLog ? ['-net-raft-log', at(`${who}-raft.txt`)] : []);
@@ -183,7 +186,7 @@ const say = (line) => { console.log(line); if (reports.failing(line)) code = 1; 
 try {
   if (how === 'online') {
     writeFileSync(at('voice.wav'), reports.voiceWav());
-    games.push(startGame(playing(oldGame, [...common, ...flags.hoster, '-host-online', '-net-voice-inject', at('voice.wav'), '-net-film', at('hostfilm'), ...raftAt('host'), '-net-report', at('host.txt'), '-logFile', at('host.log')])));
+    games.push(startGame(playing(oldGame, [...common, ...flags.hoster, '-host-online', '-net-voice-inject', at('voice.wav'), '-net-film', at('hostfilm'), ...raftAt('host'), '-net-report', at('host.txt'), '-logFile', at('host.log')]), { game: hostGame }));
     let join = '';
     for (let n = 0; n <= 60 && !join; n++) { await wait(1000); join = reports.joinCode(read('host.log')); }
     if (!join) {
@@ -192,11 +195,11 @@ try {
       throw Object.assign(new Error('no join code'), { quiet: true });
     }
     console.log(`join code ${join}`);
-    games.push(startGame(playing(oldGame, [...common, '-join-code', join, ...flags.joiner, '-net-film', at('clientfilm'), ...raftAt('client'), '-net-report', at('client.txt'), '-logFile', at('client.log')])));
-    if (three) { await wait(4000); games.push(startGame(playing(oldGame, [...common, '-join-code', join, ...flags.joiner, '-net-film', at('client2film'), ...raftAt('client2'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')]))); }
+    games.push(startGame(playing(oldGame, [...common, '-join-code', join, ...flags.joiner, '-net-film', at('clientfilm'), ...raftAt('client'), '-net-report', at('client.txt'), '-logFile', at('client.log')]), { game: joinerGame }));
+    if (three) { await wait(4000); games.push(startGame(playing(oldGame, [...common, '-join-code', join, ...flags.joiner, '-net-film', at('client2film'), ...raftAt('client2'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')]), { game: joinerGame })); }
   } else {
-    const startHost = () => games.push(startGame(playing(oldGame, [...common, ...flags.hoster, '-host-local', '-net-film', at('hostfilm'), ...raftAt('host'), '-net-report', at('host.txt'), '-logFile', at('host.log')])));
-    const startJoiner = () => games.push(startGame(playing(oldGame, [...common, '-join-address', '127.0.0.1', ...flags.joiner, ...joinerOwn, '-net-film', at('clientfilm'), ...raftAt('client'), '-net-report', at('client.txt'), '-logFile', at('client.log')])));
+    const startHost = () => games.push(startGame(playing(oldGame, [...common, ...flags.hoster, '-host-local', '-net-film', at('hostfilm'), ...raftAt('host'), '-net-report', at('host.txt'), '-logFile', at('host.log')]), { game: hostGame }));
+    const startJoiner = () => games.push(startGame(playing(oldGame, [...common, '-join-address', '127.0.0.1', ...flags.joiner, ...joinerOwn, '-net-film', at('clientfilm'), ...raftAt('client'), '-net-report', at('client.txt'), '-logFile', at('client.log')]), { game: joinerGame }));
     if (flags.hostAfter) {
       startJoiner();
       await wait(flags.hostAfter);
@@ -206,7 +209,7 @@ try {
       await wait(flags.joinAfter ?? 6000);
       startJoiner();
     }
-    if (three) { await wait(4000); games.push(startGame(playing(oldGame, [...common, '-join-address', '127.0.0.1', ...flags.joiner, '-net-film', at('client2film'), ...raftAt('client2'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')]))); }
+    if (three) { await wait(4000); games.push(startGame(playing(oldGame, [...common, '-join-address', '127.0.0.1', ...flags.joiner, '-net-film', at('client2film'), ...raftAt('client2'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')]), { game: joinerGame })); }
   }
   await wait(run * 1000);
   if (flags.until) {
