@@ -108,6 +108,8 @@ public sealed class KitCity : IKit
     public System.Func<string, float, float, int, KitRecipe> grown;
     public Dictionary<string, Color> burning;
     public AboveKit above;
+    public Dictionary<string, string> grownPieces;
+    public KitType[] grownFurniture;
 
     public bool Lashed => walkway != null;
 
@@ -173,7 +175,7 @@ public sealed class KitCity : IKit
         return this;
     }
 
-    public KitType Piece(string name) => System.Array.Find(furniture, f => f.name == name);
+    public KitType Piece(string name) => System.Array.Find(furniture, f => f.name == name) ?? (grownFurniture != null ? System.Array.Find(grownFurniture, f => f.name == name) : null);
 
     public KitType PlayThing(string name) => System.Array.Find(play, t => t.name == name);
 

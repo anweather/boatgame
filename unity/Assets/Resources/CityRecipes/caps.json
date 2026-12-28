@@ -3,7 +3,7 @@
   "theme": "caps",
   "name": "Vidukin",
   "seed": 5,
-  "land": { "biome": "fungus", "form": "shelf", "scale": "large", "leastPeak": 16, "mostPeak": 30, "leastRadius": 430, "years": 9000, "leastStream": 22000, "caps": 400, "stands": [0, 5, 6, 7, 8, 9, 12, 14, 15, 19, 20, 21, 23, 24, 25, 27, 28, 32, 38, 39] },
+  "land": { "biome": "fungus", "form": "shelf", "scale": "large", "leastPeak": 16, "mostPeak": 30, "leastRadius": 430, "years": 9000, "leastStream": 22000, "caps": 400, "stands": [0, 5, 6, 7, 8, 9, 11, 12, 14, 15, 21, 23, 24, 25, 27, 29, 32, 38] },
   "read": { "steep": 0.3, "gentle": 0.1 },
   "climb": { "minds": 150, "steepFrom": 0.12, "steepMinds": 60 },
   "landing": { "shape": "oblong", "length": 34, "wide": 14 },
@@ -16,11 +16,11 @@
   "districts": [
     { "kind": "quay", "before": 0, "apart": 1.2, "reach": 42, "wants": 3200, "paint": [0.4, 0.55, 0.7], "why": "lilac sand between the first caps, ships' water {deep} m off, {shut} in 100 of the open sea shut out" },
     { "kind": "market", "before": 0, "apart": 1.2, "reach": 44, "wants": 4600, "paint": [0.93, 0.72, 0.3], "why": "a gap between great stems where the caps nearly close overhead: dry, and light enough to see what one buys" },
-    { "kind": "old core", "homes": 78, "before": 2, "apart": 1.1, "reach": 120, "wants": 42000, "paint": [0.78, 0.45, 0.35], "why": "the wettest, stillest ground grew the oldest caps close together, and the first people moved in under them" },
+    { "kind": "old core", "homes": 72, "before": 2, "apart": 1.1, "reach": 120, "wants": 42000, "paint": [0.78, 0.45, 0.35], "why": "the wettest, stillest ground grew the oldest caps close together, and the first people moved in under them" },
     { "kind": "great house", "before": 0, "reach": 44, "wants": 5200, "paint": [0.6, 0.3, 0.45], "why": "the queen, the oldest cap in the wood, {over} m over the market, seen from {seen}; nothing is built beside her" },
     { "kind": "works", "homes": 6, "before": 0, "reach": 64, "apart": 1.5, "wants": 7000, "paint": [0.4, 0.33, 0.5], "why": "the dye vats {wind} and {stream}, for the drip runs purple" },
-    { "kind": "poor rows", "homes": 24, "before": 10, "reach": 84, "apart": 0.8, "wants": 18000, "paint": [0.52, 0.52, 0.48], "why": "the Low Roots: tuff huts under the roots by the dye house, where the work is" },
-    { "kind": "upper town", "homes": 28, "before": 8, "reach": 90, "apart": 1.6, "wants": 22000, "paint": [0.8, 0.68, 0.6], "why": "under younger caps {lee}, reached dry-shod by the bridges" },
+    { "kind": "poor rows", "homes": 22, "before": 10, "reach": 84, "apart": 0.8, "wants": 18000, "paint": [0.52, 0.52, 0.48], "why": "the Low Roots: tuff huts under the roots by the dye house, where the work is" },
+    { "kind": "upper town", "homes": 26, "before": 8, "reach": 90, "apart": 1.6, "wants": 22000, "paint": [0.8, 0.68, 0.6], "why": "under younger caps {lee}, reached dry-shod by the bridges" },
     { "kind": "new town", "homes": 14, "before": 16, "reach": 90, "apart": 2.6, "wants": 18000, "paint": [0.68, 0.6, 0.42], "why": "the last caps on the way out to the puffball hills" }
   ],
   "ways": [
@@ -45,8 +45,9 @@
     { "type": "rot garden", "near": "new town", "wide": 24, "deep": 24 }
   ],
   "houses": {
-    "kinds": [ { "type": "cap house", "wide": 6.6, "deep": 6.6 }, { "type": "root hut", "wide": 4.6, "deep": 5.4, "poor": true } ],
+    "kinds": [ { "type": "cap house", "wide": 6.6, "deep": 6.6 }, { "type": "cap house", "wide": 4.8, "deep": 5.4 }, { "type": "root hut", "wide": 4.6, "deep": 5.4, "poor": true } ],
     "poorIn": ["poor rows", "works"],
+    "poorApart": true,
     "greens": ["old core", "poor rows", "upper town"],
     "gapEvery": 4
   },
@@ -55,9 +56,10 @@
     "doors": ["little caps", "shelf bench", "lantern cap", "little caps", "puffball pouffe", "quern", "little caps", "tuff basin"],
     "shore": ["bollard", "shelf bench", "bollard", "tuff basin"],
     "shrine": "cut stem",
-    "stalls": 20,
+    "stalls": 26,
     "stall": "spore stall",
     "shade": "young cap",
+    "heap": "goods in a heap",
     "garden": 0,
     "field": 55
   },

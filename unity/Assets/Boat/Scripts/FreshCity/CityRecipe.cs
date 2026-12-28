@@ -224,6 +224,7 @@ public sealed class HomesRecipe
     [Held("the houses, the best first: the first that fits is built")] public HomeRecipe[] kinds = Array.Empty<HomeRecipe>();
     [Held("the lowest over the sea a home stands, m; 0 for anywhere dry", 0f, 60f)] public float above;
     [Held("the districts where only the poor's houses stand")] public string[] poorIn = Array.Empty<string>();
+    [Held("whether the poor's kind of house stands in those districts alone")] public bool poorApart;
     [Held("the districts that get a green for the children")] public string[] greens = Array.Empty<string>();
     [Held("after how many houses a gap is left", 2f, 60f)] public int gapEvery = 5;
 }
@@ -241,6 +242,7 @@ public sealed class ThingsRecipe
     [Held("how many stalls stand in the market, in rounds facing in", 0f, 40f)] public int stalls;
     [Held("what a stall is")] public string stall = "stall";
     [Held("what stands between the stalls and shades them")] public string shade;
+    [Held("what is set down in heaps beside them")] public string heap;
     [Held("what a shrine is")] public string shrine = "sarsen";
     [Held("the garden's half width, m; 0 for none", 0f, 200f)] public float garden = 42f;
     [Held("the fields' half width, m; 0 for none", 0f, 300f)] public float field = 95f;

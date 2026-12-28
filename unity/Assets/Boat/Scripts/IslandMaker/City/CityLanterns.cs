@@ -12,4 +12,6 @@ public static class CityLanterns
     }
 
     public static bool AlwaysLit(KitRecipe r) => r.role is BuildingRole.Street or BuildingRole.Furniture;
+
+    public static string PieceIn(CityPlan plan, string kind) => plan.above != null && KitBuildings.Own(plan.theme.kit, c => c.grownPieces) is { } own && own.TryGetValue(kind, out var piece) ? piece : null;
 }

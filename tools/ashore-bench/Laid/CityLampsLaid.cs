@@ -12,7 +12,7 @@ public static class CityLampsLaid
 
     public static string Write(string folder, CityPlan plan, CityBlocks blocks, SquaresLaid squares, CityFurniture furniture, List<Vector3> carried, Func<Vector2, float> ground, float hour)
     {
-        var night = CityKinds.NightOf(CityKinds.Find(plan.theme.id));
+        var night = CityNights.In(plan, CityKinds.NightOf(CityKinds.Find(plan.theme.id)));
         float lit = night.LitBy(hour, PostFlame.ComesOnOver);
         if (lit <= 0f) return null;
         var burning = new List<(KitMesh mesh, Color colour)> { (new KitMesh { plainBones = true }, night.look.window * PostFlame.PaneBright), (new KitMesh { plainBones = true }, new Color(PostFlame.Bright * lit, PostFlame.Bright * lit, PostFlame.Bright * lit, 1f)) };

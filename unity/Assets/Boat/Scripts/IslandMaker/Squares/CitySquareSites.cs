@@ -15,7 +15,7 @@ public static class CitySquareSites
         foreach (var a in plan.areas)
         {
             bool market = a.kind == "market";
-            if (!market && !CityPlaces.IsPlace(a)) continue;
+            if (market ? plan.above != null : !CityPlaces.IsPlace(a)) continue;
             float radius = market && a.radius <= 0f ? plan.marketRadius : a.radius;
             if (radius < 4f || (a.form?.poolLong > 0f ? a.top : ground(a.at)) < OnLand) continue;
             var s = new SquareSite { name = a.name ?? "the market", at = a.at, radius = radius, form = a.form, rows = kit.rows, without = kit.without, seed = Seed(a.at), level = Level(a, ground), uphill = Uphill(a.at, radius, ground) };

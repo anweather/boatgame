@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The streets of a city that lives among great stems (#1794): round each stem where people live a ring lane, its houses facing in over it as round a yard, one great cap over all; and from each ring the shortest ways out between two houses, to the main way or to the next ring, two at the least where the ground has them, so a yard is walked through and is no dead end. The stems nearest the market are taken first, until every home has its place. No ring lies where a square, the hall's ground, water or a main way is.
+// The streets of a city that lives among great stems (#1794). From the landing the wood is open toward the queen, a ride that widens to her (HidesHer), so that a stranger sees her first: round each stem where people live a ring lane, its houses facing in over it as round a yard, one great cap over all; and from each ring the shortest ways out between two houses, to the main way or to the next ring, two at the least where the ground has them, so a yard is walked through and is no dead end. The stems nearest the market are taken first, until every home has its place. No ring lies where a square, the hall's ground, water or a main way is.
 public static class StemRows
 {
     public const int Parts = 26;
-    public const float FromAWay = 0.6f, RingApart = 2.4f, Longest = 50f, TurnedApart = 75f, HomesARing = 3.9f, AlongTheMainWays = 0.22f, FarFromTheMarket = 0.3f, Within = 260f, KeepsOffAStem = 2.6f, GroundBeside = 4f, MarketShade = 46f, MarketClear = 5f, BeforeHer = 1.5f, HerGround = 36f, RingOff = 27f, HerFoot = 14f, HerSlope = 1.4f, HerLevel = 14f;
+    public const float FromAWay = 0.6f, RingApart = 2.4f, Longest = 50f, TurnedApart = 75f, HomesARing = 3.9f, AlongTheMainWays = 0.22f, FarFromTheMarket = 0.3f, Within = 260f, KeepsOffAStem = 2.6f, GroundBeside = 4f, MarketShade = 46f, MarketClear = 5f, BeforeHer = 1.5f, HerGround = 36f, RingOff = 27f, HerFoot = 14f, HerSlope = 1.4f, HerLevel = 14f, RideFrom = 12f, RideOpens = 0.1f, RideClear = 0.45f;
 
     public static bool Of(Levelled l) => l.read.caps.Count > 0;
 
@@ -196,6 +196,13 @@ public static class StemRows
             (low, high) = (Mathf.Min(low, y), Mathf.Max(high, y));
         }
         return high - low;
+    }
+
+    public static bool HidesHer(Vector2 quay, GreatCap queen, GreatCap c)
+    {
+        Vector2 to = queen.At - quay, way = to.normalized, off = c.At - quay;
+        float along = Vector2.Dot(off, way);
+        return along > RideFrom && along < to.magnitude && Mathf.Abs(way.x * off.y - way.y * off.x) < along * RideOpens + c.tree.reach * RideClear;
     }
 
     public static GreatCap TheQueen(Districts d, System.Func<Vector2, bool> may, System.Func<Vector2, float> cost)

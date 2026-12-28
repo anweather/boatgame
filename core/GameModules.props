@@ -810,6 +810,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneSquares.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneVillage.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneWall.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CapCityBark.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapCityKit.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapCityQueen.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapCityShops.cs"                     Module="islandmaker" />

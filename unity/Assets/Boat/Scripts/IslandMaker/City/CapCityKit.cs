@@ -96,9 +96,13 @@ public static class CapCityKit
             CapGrowth.Bracket(g, on, 180f, 2f, 0.8f, 0.24f, seed, 0f, false, Shelf, 6, 2);
             g.shown = GrownShown.Always;
         }
-        Both(g, () => CapGrowth.MossUp(g, w, Front - 0.42f, 0.05f, Footing + 0.2f, Footing + 1.9f, seed), () => { });
-        r.Glow(SolidShape.Box, Moss, CapGrowth.OnWall(w, Front - 0.42f, Footing + 1.1f, 0.05f), new Vector3(0.18f, 1.4f, 0.1f), Quaternion.identity);
-        CapLandingKit.Lamp(r, g, CapGrowth.OnWall(w, Front + 0.5f, Mathf.Min(high, 2.9f), 0.42f), 0.35f);
+        Both(g, () =>
+        {
+            CapCityBark.MossOnWall(g, w, Front - 0.45f, Footing + 0.1f, 1.2f, 8);
+            CapCityBark.Banded(g, w, Mathf.Lerp(w.low, w.high, 1f / w.rows), 14);
+        }, () => { });
+        r.Glow(SolidShape.Dome, Moss, CapGrowth.OnWall(w, Front - 0.45f, Footing + 0.35f, 0f), Vector3.one * 0.26f, Quaternion.identity);
+        CapCityBark.Lantern(r, g, CapGrowth.OnWall(w, Front + 0.5f, Mathf.Min(high, 2.9f), 0.42f), 0.35f);
         Little(g, seed, w, 2);
         r.Block(SolidShape.Round, Flesh, new Vector3(w.at.x - across, 0f, w.at.z - back), new Vector3(w.at.x + across, high, w.at.z + back));
         return r;
@@ -112,11 +116,12 @@ public static class CapCityKit
         g.Tube(new[] { new Vector3(0f, -0.8f, 0f), new Vector3(0f, 0.5f, 0f), new Vector3(0.15f, high * 0.5f, 0.1f), new Vector3(0.3f, high + 0.6f, 0f) }, t => 1.25f - 0.6f * Mathf.Sqrt(t), 16, (_, k) => k < 1 ? CityLooks.CapFoot : Flesh, (a, t) => 1f + 0.07f * CapGrowth.Wave(a, seed, 3, 7));
         Capped(g, new CapForm { at = new Vector3(0.3f, high, 0f), reach = reach, high = 3.4f, droop = 0.9f, inner = 0.6f, tilt = new Vector2(0.12f, 0.08f), number = seed, skin = CityLooks.CapSkin }, 30, 9, 44, 7, 0.4f);
         CapGrowth.Crowd(g, Vector3.zero, 1.9f, 0.8f, 9, seed, (_, _) => 0f, 0.4f);
-        for (int k = 0; k < 9; k++)
+        for (int k = 0; k < 7; k++)
         {
-            float a = k * 2f * Mathf.PI / 9f;
-            var at = g.Placed(new Vector3(0.3f, high + 0.1f, 0f) + Way(a) * (k % 2 == 0 ? 4.4f : 6.6f));
-            CapLandingKit.Lamp(r, new Grown(r), at, 2.6f + 0.7f * (k % 3), 0.32f);
+            float a = (k + 0.3f * U(seed, k, 8641)) * Round / 7f;
+            Vector3 from = Way(a) * 0.75f + Vector3.up * (4.7f + 0.5f * U(seed, k, 8642)), to = Way(a) * 8.1f + Vector3.up * (4.1f + 0.7f * U(seed, k, 8643));
+            CapGrowth.Rope(g, from, to, 0.7f, 0.035f, 6);
+            foreach (float t in new[] { 0.32f, 0.6f, 0.88f }) CapCityBark.Lantern(r, g, Vector3.Lerp(from, to, t) - Vector3.up * (0.7f * 4f * t * (1f - t)), 0.24f + 0.16f * (k % 2), 0.24f);
         }
         r.Block(SolidShape.Round, Flesh, g.Placed(new Vector3(-0.9f, 0f, -0.9f)), g.Placed(new Vector3(0.9f, high, 0.9f)));
         return r;
@@ -143,7 +148,7 @@ public static class CapCityKit
         var r = new KitRecipe(Id, "root hut", BuildingRole.PoorHouse, false, wide, deep, seed, new KitVariant(seed % KitVariant.Count)) { dressed = true };
         var g = new Grown(r);
         float across = (wide - 0.9f) * 0.5f, back = (deep - 1.3f) * 0.5f, high = 2.05f + 0.25f * U(seed, 1, 8611);
-        var w = new WallForm { at = new Vector3(wide * 0.5f, 0f, deep * 0.5f + 0.1f), across = across, deep = back, square = 3.4f, low = 0f, high = high, flare = 0.06f, number = seed, sides = 14, rows = 2, look = Tuff, footLook = Tuff };
+        var w = new WallForm { at = new Vector3(wide * 0.5f, 0f, deep * 0.5f + 0.1f), across = across, deep = back, square = 2.3f, low = 0f, high = high, flare = 0.06f, number = seed, sides = 14, rows = 2, look = Tuff, footLook = Tuff };
         r.Begin(KitPart.Footing, Tuff);
         r.Box(Tuff, new Vector3(w.at.x - across * 0.92f, -0.05f, w.at.z - back * 0.92f), new Vector3(w.at.x + across * 0.92f, 0.1f, w.at.z + back * 0.92f));
         r.Box(Tuff, new Vector3(w.at.x - 0.6f, 0f, w.at.z - back - 0.45f), new Vector3(w.at.x + 0.6f, 0.12f, w.at.z - back + 0.1f));
@@ -154,19 +159,11 @@ public static class CapCityKit
         DoorLeaf(g, w, 0.5f, 1.85f);
         r.Door(w.at.x, 1f, 1.8f, w.at.z - back - 0.05f, 0.1f);
         Eye(r, g, w, Front + 0.8f, 1.3f, 0.2f, U(seed, 2, 8611) < 0.6f);
-        float lean = 9f + 5f * U(seed, 3, 8611);
-        var roof = new Vector3(w.at.x, high + 0.22f, w.at.z);
-        var tip = Quaternion.Euler(-lean, 12f * (U(seed, 4, 8611) - 0.5f), 0f);
-        Both(g, () => CapGrowth.Plate(g, roof, across + 0.55f, back + 0.6f, 0.2f, 2.6f, tip, seed), () => { });
-        r.Plain(SolidShape.Box, Shelf, roof, new Vector3(wide - 0.2f, 0.16f, deep - 0.4f), tip);
-        float hand = U(seed, 5, 8611) < 0.5f ? -1f : 1f;
-        g.thrifty = true;
-        g.Tube(Enumerable.Range(0, 8).Select(k => k / 7f).Select(t => new Vector3(w.at.x + hand * across * (0.95f - 0.5f * t), (high + 1.1f) * Mathf.Sin(Mathf.PI * (0.02f + 0.9f * t)), w.at.z + back * 1.25f - t * (deep - 0.7f))).ToArray(), t => Mathf.Lerp(0.34f, 0.13f, t), 8, (_, k) => k < 2 ? CityLooks.CapFoot : Flesh, (a, t) => 1f + 0.12f * CapGrowth.Wave(a + 5f * t, seed, 2, 5));
-        g.thrifty = false;
-        r.Glow(SolidShape.Box, Moss, CapGrowth.OnWall(w, Front + 0.42f, 1.1f, 0.04f), new Vector3(0.2f, 0.7f, 0.08f), Quaternion.identity);
+        Roofed(r, g, w, Mathf.Max(across, back), 0.6f + 0.15f * U(seed, 3, 8611), 0.95f + 0.35f * U(seed, 4, 8611), seed);
+        Both(g, () => CapCityBark.MossOnWall(g, w, Front + 0.6f, 0.05f, 0.9f, 6), () => { });
+        r.Glow(SolidShape.Dome, Moss, CapGrowth.OnWall(w, Front + 0.6f, 0.3f, 0f), Vector3.one * 0.24f, Quaternion.identity);
         Little(g, seed, w, 2);
         r.Block(SolidShape.Box, Tuff, new Vector3(w.at.x - across, 0f, w.at.z - back), new Vector3(w.at.x + across, high, w.at.z + back));
-        r.Block(SolidShape.Box, Shelf, new Vector3(w.at.x - across - 0.5f, high, w.at.z - back - 0.5f), new Vector3(w.at.x + across + 0.5f, high + 0.4f, w.at.z + back + 0.5f));
         return r;
     }
 
@@ -182,9 +179,9 @@ public static class CapCityKit
         var s = CapLanding.StemOf(tree);
         Both(g, () =>
         {
-            (s.sides, s.rings) = near ? (22, 11) : (14, 7);
-            CapGrowth.Stem(g, s);
-            CapGrowth.MossOn(g, s, 3.6f, near ? 7 : 4, 0f, true);
+            (s.sides, s.rings) = near ? (22, 6) : (14, 4);
+            CapCityBark.Bole(g, s);
+            CapCityBark.MossOnStem(g, s, near ? 4 : 2, near ? 12 : 7);
             CapGrowth.Skirt(g, s, near ? Mathf.Max(0.74f, (stem.landing + 3.6f + stem.round) / stem.high) : 0.62f, 1.1f * stem.round, 0.95f * stem.round, near ? 24 : 14);
             for (int k = 0; k < (near ? 5 : 3); k++)
             {
@@ -196,7 +193,7 @@ public static class CapCityKit
             (s.sides, s.rings) = (9, 4);
             CapGrowth.Stem(g, s);
         });
-        for (int k = 0; k < 3; k++) r.Glow(SolidShape.Dome, Moss, CapGrowth.OnStem(s, (0.8f + 1.3f * U(tree.Number, k, 8302)) / stem.high, Round * (k + 0.6f * U(tree.Number, k, 8301)) / 3f, 0.05f), new Vector3(1f, 1.5f, 1f), Quaternion.identity);
+        for (int k = 0; k < 5; k++) r.Glow(SolidShape.Dome, Moss, CapGrowth.OnStem(s, (0.35f + 0.9f * U(tree.Number, k, 8302)) / stem.high, Round * (k + 0.6f * U(tree.Number, k, 8301)) / 5f, 0f), Vector3.one * (0.22f + 0.2f * U(tree.Number, k, 8303)), Quaternion.identity);
         var (skin, crown) = SkinOf(tree.Number);
         var dome = new CapForm { at = new Vector3(stem.lean.x, stem.high, stem.lean.y), reach = stem.reach, high = stem.dome, droop = 0.13f * stem.reach, inner = stem.round * 0.5f, tilt = stem.lean * 0.028f, number = tree.Number + 9, skin = skin, crown = crown };
         if (near) Capped(g, dome, 42, 9, 64, 11, 0.95f);
@@ -258,7 +255,7 @@ public static class CapCityKit
             {
                 var post = At(t, hand * (CityAbove.BridgeHalf + 0.08f), 0f);
                 g.Tube(new[] { post - Vector3.up * 0.15f, post + Vector3.up * 1.75f }, _ => 0.07f, 5, (_, _) => Shelf);
-                CapLandingKit.Lamp(r, g, post + Vector3.up * 1.72f + side * (0.16f * hand), 0.28f, 0.19f);
+                CapCityBark.Lantern(r, g, post + Vector3.up * 1.72f + side * (0.16f * hand), 0.28f, 0.19f);
             }
         }
         for (int k = 0; k < 3; k++) CapGrowth.Rope(g, At(0.2f + 0.3f * k, k % 2 == 0 ? 0.78f : -0.78f, 1.02f), At(0.28f + 0.3f * k, k % 2 == 0 ? 0.78f : -0.78f, 1.02f), 0.4f, 0.07f, 5, Moss);
@@ -292,7 +289,7 @@ public static class CapCityKit
         CapGrowth.Little(g, seat, 0.62f, 0.4f, o.seed, null, false);
         g.shown = GrownShown.Always;
         r.Glow(SolidShape.Dome, Lantern, seat + Vector3.up * 0.75f, Vector3.one * 0.24f, Quaternion.identity);
-        CapLandingKit.Lamp(r, g, CapGrowth.OnWall(w, door + 0.5f, 2.2f, 0.3f), 0.25f, 0.16f);
+        CapCityBark.Lantern(r, g, CapGrowth.OnWall(w, door + 0.5f, 2.2f, 0.3f), 0.25f, 0.16f);
         r.Block(SolidShape.Round, Flesh, new Vector3(-CityAbove.RoomRound, -0.3f, -CityAbove.RoomRound), new Vector3(CityAbove.RoomRound, CityAbove.RoomHigh, CityAbove.RoomRound));
         r.Block(SolidShape.Dome, skin, new Vector3(-reach, CityAbove.RoomHigh - 0.2f, -reach), new Vector3(reach, CityAbove.RoomHigh + c.high, reach));
         return r;

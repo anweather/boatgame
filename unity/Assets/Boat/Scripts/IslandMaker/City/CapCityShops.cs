@@ -21,6 +21,7 @@ public static class CapCityShops
 
     public static KitRecipe Of(string type, float wide, float deep, int seed)
     {
+        if (type is "spore store" or "spore mill" or "dye house") return Works(type, wide, deep, seed);
         var a = Array.Find(All, s => s.type == type);
         if (a.type == null) return null;
         bool inn = type == "inn";
@@ -37,9 +38,54 @@ public static class CapCityShops
         TheRoom(r, g, w, across, back, high, a.inside);
         if (a.sign != null) KitBuildings.Sign(r, Shelf, Shelf, a.thing, new Vector3(w.at.x + 0.75f, Floor + 2.45f, w.at.z - back - 0.35f), 1f, a.shape, a.size);
         a.trade(r, g, w, seed);
-        CapLandingKit.Lamp(r, g, CapGrowth.OnWall(w, Front - 0.42f, Floor + 2.6f, 0.42f), 0.3f);
+        CapCityBark.Lantern(r, g, CapGrowth.OnWall(w, Front - 0.42f, Floor + 2.6f, 0.42f), 0.3f);
         r.Block(SolidShape.Round, Flesh, new Vector3(w.at.x - across, 0f, w.at.z - back), new Vector3(w.at.x + across, high, w.at.z + back));
         return r;
+    }
+
+    static KitRecipe Works(string type, float wide, float deep, int seed)
+    {
+        var r = new KitRecipe("cap", type, type == "spore store" ? BuildingRole.Store : BuildingRole.Works, false, wide, deep, seed, new KitVariant(seed % KitVariant.Count)) { dressed = true };
+        var g = new Grown(r);
+        float mid = wide * 0.5f;
+        if (type == "spore store")
+        {
+            Body(r, g, new Vector3(mid, 0f, 4.4f), wide * 0.5f - 1.5f, 3.1f, 1f, 2.3f, seed, true);
+            Body(r, g, new Vector3(mid, 0f, deep - 4.6f), wide * 0.5f - 1.2f, 4.3f, 1.1f, 2.8f, seed + 1, false);
+        }
+        if (type == "spore mill")
+        {
+            Body(r, g, new Vector3(mid, 0f, 3.6f), wide * 0.5f - 1.3f, 2.7f, 0.9f, 1.8f, seed, true);
+            Body(r, g, new Vector3(mid + 0.6f, 0f, deep - 2.5f), 1.5f, 6.6f, 0.8f, 1.6f, seed + 1, false);
+        }
+        if (type != "dye house") return r;
+        Body(r, g, new Vector3(mid - 1f, 0f, deep - 3.2f), 2.1f, 2.8f, 0.9f, 1.7f, seed, true);
+        foreach (float x in new[] { mid - 2.4f, mid, mid + 2.4f })
+        {
+            KitParts.Tub(r, Tuff, new Vector3(x, 0f, 1.7f), 1.7f, 0.7f);
+            CapGrowth.Boulder(g, new Vector3(x, 0.62f, 1.7f), new Vector3(0.72f, 0.05f, 0.72f), 0f, seed, Dye, 9, 2);
+        }
+        foreach (float x in new[] { mid - 3.4f, mid + 3.4f }) g.Tube(new[] { new Vector3(x, -0.2f, 3.3f), new Vector3(x, 4.2f, 3.4f) }, _ => 0.09f, 5, (_, _) => Flesh);
+        CapLandingKit.Cloth(g, new Vector3(mid - 3.4f, 4f, 3.4f), new Vector3(mid + 3.4f, 4f, 3.4f), 1.9f, Dye, seed);
+        return r;
+    }
+
+    static void Body(KitRecipe r, Grown g, Vector3 at, float round, float high, float over, float rise, int seed, bool door)
+    {
+        const float foot = 0.8f;
+        var w = new WallForm { at = at, across = round, deep = round, square = 2.2f, low = foot, high = high, belly = 0.06f, flare = 0.09f, number = seed, sides = 18, rows = high > 5f ? 5 : 3, look = Flesh };
+        g.Tube(new[] { at - Vector3.up * 0.5f, at + Vector3.up * (foot + 0.05f) }, t => round * (1.2f - 0.08f * t), 14, (_, _) => Tuff, (a, _) => 1f + 0.03f * CapGrowth.Wave(a, seed, 3, 7));
+        CapCityKit.Walled(g, w, Array.Empty<WallHole>());
+        if (door)
+        {
+            CapGrowth.Bracket(g, CapGrowth.OnWall(w, Front, foot + 1.9f, -0.05f), 180f, 1.9f, 0.9f, 0.2f, seed, 0f, false, Shelf, 6, 2);
+            r.Box(CityLooks.ShelfBoards, at + new Vector3(-0.7f, 0f, -round * 1.17f - 0.02f), at + new Vector3(0.7f, foot + 1.75f, -round * 0.9f));
+            r.Door(at.x, 1.4f, foot + 1.7f, at.z - round * 1.18f, 0.02f);
+        }
+        CapCityKit.Eye(r, g, w, Front + 0.9f, high - 1.1f, 0.3f, true);
+        CapCityKit.Eye(r, g, w, Front - 0.9f, high - 1.1f, 0.3f, seed % 2 == 0);
+        CapCityKit.Roofed(r, g, w, round, over, rise, seed);
+        r.Block(SolidShape.Round, Flesh, at - new Vector3(round, 0f, round), at + new Vector3(round, high, round));
     }
 
     static void TheRoom(KitRecipe r, Grown g, WallForm w, float across, float back, float high, string[] inside)
@@ -80,7 +126,7 @@ public static class CapCityShops
         var foot = new Vector3(w.at.x - w.across - 0.1f, 0f, w.at.z - w.deep + 0.1f);
         CapGrowth.Little(g, foot, 5.6f, 1.05f, seed, Lantern, false);
         r.Glow(SolidShape.Dome, Lantern, foot + Vector3.up * 5.2f, Vector3.one * 1.7f, Quaternion.identity);
-        for (int k = 0; k < 4; k++) CapLandingKit.Lamp(r, g, CapGrowth.OnWall(w, Front + 0.5f + 0.22f * k, Floor + 2.5f, 0.35f), 0.3f + 0.12f * (k % 2), 0.15f);
+        for (int k = 0; k < 4; k++) CapCityBark.Lantern(r, g, CapGrowth.OnWall(w, Front + 0.5f + 0.22f * k, Floor + 2.5f, 0.35f), 0.3f + 0.12f * (k % 2), 0.15f);
     }
 
     static void Cloths(KitRecipe r, Grown g, WallForm w, int seed)

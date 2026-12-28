@@ -33,13 +33,10 @@ public static partial class CapLandingKit
         for (int k = 0; k < 14; k++)
         {
             float a = door + 0.42f + (Round - 0.84f) * (k + 0.5f * U(seed, k, 7152)) / 14f, tall = 3.5f + 6f * U(seed, k, 7153);
-            if (k % 2 == 0)
-            {
-                g.shown = GrownShown.Whole;
-                CapGrowth.MossUp(g, w, a, 0.06f, 1.1f, tall, seed + k);
-                g.shown = GrownShown.Always;
-            }
-            r.Glow(SolidShape.Box, Moss, CapGrowth.OnWall(w, a, tall * 0.5f, 0.35f), new Vector3(0.6f, tall, 0.2f), Quaternion.Euler(0f, 90f - a * Mathf.Rad2Deg, 0f));
+            g.shown = GrownShown.Whole;
+            CapCityBark.MossOnWall(g, w, a, 0.4f, 0.3f * tall, 9);
+            g.shown = GrownShown.Always;
+            if (k % 2 == 0) r.Glow(SolidShape.Dome, Moss, CapGrowth.OnWall(w, a, 0.8f + 0.2f * tall, 0f), Vector3.one * 0.5f, Quaternion.identity);
         }
         for (int k = 0; k < 9; k++)
         {
@@ -47,10 +44,10 @@ public static partial class CapLandingKit
             r.Glow(SolidShape.Dome, Lantern, CapGrowth.OnWall(w, a, y, 0.1f), Vector3.one * 0.9f, Quaternion.identity);
         }
         var top = Vector3.up * QueenHigh;
-        var c = new CapForm { at = top - Vector3.up * 5.6f, reach = QueenReach, high = 17f, droop = 4f, inner = QueenRound * 0.8f, tilt = new Vector2(0.07f, 0.03f), number = seed + 1, sides = 64, rings = 14, gills = 100 };
+        var c = new CapForm { at = top - Vector3.up * 5.6f, reach = QueenReach, high = 17f, droop = 4f, inner = QueenRound * 0.8f, tilt = new Vector2(0.07f, 0.03f), number = seed + 1, sides = 64, rings = 14, gills = 100, skin = Puff, crown = Puff, rim = CityLooks.CapRim };
         g.shown = GrownShown.Whole;
         CapGrowth.Cap(g, c);
-        CapGrowth.Flakes(g, c, 30, CityLooks.CapRim, 1.3f);
+        CapGrowth.Flakes(g, c, 46, CityLooks.CapSkin, 2.1f);
         g.shown = GrownShown.Plain;
         (c.sides, c.rings, c.gills) = (30, 7, 0);
         CapGrowth.Cap(g, c);

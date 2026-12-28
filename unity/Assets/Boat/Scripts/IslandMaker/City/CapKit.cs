@@ -57,7 +57,8 @@ public static class CapKit
         streetWall = CityLooks.TuffCourse,
         grown = (type, wide, deep, seed) => CapCityKit.Of(type, wide, deep, seed) ?? CapCityShops.Of(type, wide, deep, seed),
         above = new AboveKit { stem = CapCityKit.Stem, bridge = CapCityKit.Bridge, room = CapCityKit.Room, great = CapCityKit.Queen },
-        burning = new() { [CapGrowth.Lantern] = new(1f, 0.52f, 0.17f), [CapGrowth.Moss] = new(0.05f, 0.3f, 0.14f) },
+        burning = new() { [CapGrowth.Lantern] = new(1f, 0.52f, 0.17f), [CapGrowth.Moss] = new(0.02f, 0.14f, 0.06f) },
+        grownPieces = new() { ["lamp post"] = "lantern stalk" },
         underFloor = Tuff,
         waiting = new[] { "cap house", "root hut", "queen cap hall", "spore market", "spore mill", "dye house", "lantern works", "root slip", "lantern seller", "dyer", "flour seller", "eel seller", "spore store", "rot garden", "cap tower" },
     });

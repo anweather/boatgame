@@ -30,7 +30,7 @@ How the places are told: metres straight from where you stand at the start, on a
 | F, stilt | **market**, 152 m at 11 o'clock | boards and water under everything, no bank of earth |
 | G, bone | **The Spine**, 169 m at 12 o'clock, 17 m up | the main street goes up between the ribs of a whale, houses on both sides |
 | H, salt | **market**, 131 m at 12 o'clock, 1 m up | salt heaped in the middle, cloths round it; straight dikes with a pan between every four |
-| I, mushrooms | **market**, 94 m at 11 o'clock, 2 m up | look up on the way: gills for a sky, rope bridges and hung rooms overhead, people crossing. Is it the town you love, grown to a city? |
+| I, mushrooms | **market**, 104 m at 1 o'clock, 4 m up | look up on the way: gills for a sky, rope bridges and hung rooms overhead, people crossing. Is it the town you love, grown to a city? |
 
 `grid` is what the game calls the salt city. World 8's islands are not handed out with the game as those of worlds 1, 12 and 26 are: its first start looks for them, some 6 to 8 s longer, once.
 
@@ -71,11 +71,11 @@ How the places are told: metres straight from where you stand at the start, on a
 | H | **market**, 131 m at 12 o'clock, 1 m up | twelve cloths with goods on the ground | the frame |
 | H | **Well Dike**, 280 m at 1 o'clock, 1 m up | pans with brine, rakes, heaps, wind pumps. The brine is a flat colour as yet | |
 | H | **slip**, 37 m at 8 o'clock | on a hard of earth beside the landing | |
-| I | **market**, 94 m at 11 o'clock, 2 m up | stalls under young caps; go into a round shop by its door | the frame: the bench counts 889 thousand triangles at its worst place |
-| I | **Moss Yard**, 68 m at 12 o'clock, 2 m up | a lane round one great stem, houses facing in. Look for a stem with steps round it, go up, cross a bridge, come down by another stair: does anything catch the feet, can one step through a rail? | the frame, on a bridge |
-| I | **great house**, 239 m at 9 o'clock, 6 m up | the queen: in by her door, up her stair to the deck and on to the gallery, and look out | |
-| I | **slip**, 116 m at 2 o'clock | order the ship there | |
-| I | anywhere, with ` -start-hour 19.5` | amber lanterns on stalls, rooms and bridges, green moss at the feet of the stems; people with lamps overhead | the frame |
+| I | **market**, 104 m at 1 o'clock, 4 m up | one great cap over the whole market, stalls so close one squeezes between them; go into a round shop by its door | the frame: the bench counts 807 thousand triangles at its worst place |
+| I | **Puffball Yard**, 123 m at 1 o'clock, 7 m up | a lane round one great stem, houses facing in. Look for a stem with steps round it, go up, cross a bridge, come down by another stair: does anything catch the feet, can one step through a rail? | the frame, on a bridge |
+| I | **great house**, 263 m at 2 o'clock, 5 m up | the queen, the one pale cap in the wood, seen from the landing down an open ride: in by her door, up her stair to the deck and on to the gallery, and look out | |
+| I | **slip**, 99 m at 3 o'clock | order the ship there | |
+| I | anywhere, with ` -start-hour 19.5` | amber everywhere: lanterns on lines over the market, on stalls, posts, rooms and bridges; only a little moss, green, low on the stems; people with lamps overhead | the frame |
 
 Known and not mended: the sheets under `docs/research/looks/last-city-kinds/` and `more-city-kinds/` say what is not right yet in each.
 
@@ -105,7 +105,7 @@ I2 Boat.exe -sail-in caps:12 -land-first -paved-streets -squares-lived-in -chalk
 | F2 | the sea grows shallow long before the houses | |
 | G2 | whales with their ribs, whole from far off | |
 | H2 | a low town on straight lines | |
-| I2 | from 500 m a wood of red caps on pale stems, the queen over all; no cap may stand in the air | the frame |
+| I2 | from 500 m a wood of red caps on pale stems, the queen pale among them; no cap may stand in the air | the frame |
 | any of them with ` -start-hour 19.5` | lit windows; E2's lanterns and ports red-gold | the frame |
 
 More on the city of old ships, point by point: [ships-in-the-world.md](ships-in-the-world.md).

@@ -286,7 +286,7 @@ public sealed class FreshPlots
             if (!Levelled.Dense(d) || Alone(d) || Full(d)) continue;
             foreach (var kind in Recipe.houses.kinds)
             {
-                if (Mathf.Min(from, left) < kind.wide * 0.5f) continue;
+                if (Mathf.Min(from, left) < kind.wide * 0.5f || !Fits(kind, PoorIn(d))) continue;
                 var p = new FreshPlot { type = kind.type, role = kind.poor ? BuildingRole.PoorHouse : BuildingRole.House, front = -way, at = on + way * (0.6f + kind.deep * 0.5f), wide = kind.wide, deep = kind.deep, y = c.YAt(on), district = d };
                 if (!Stood(p)) continue;
                 all.Add(p);
@@ -300,6 +300,7 @@ public sealed class FreshPlots
     {
         foreach (var kind in Recipe.houses.kinds)
         {
+            if (!Fits(kind, d != null && PoorIn(d))) continue;
             var (wide, deep, small) = (kind.wide, kind.deep, kind.poor);
             var p = new FreshPlot { type = kind.type, role = small ? BuildingRole.PoorHouse : BuildingRole.House, front = -way, at = c.at + way * (c.radius + 0.6f + deep * 0.5f + wide * wide / (8f * c.radius)), wide = wide, deep = deep, y = c.y, district = d };
             if (Stood(p)) return p;
@@ -339,13 +340,17 @@ public sealed class FreshPlots
             }
     }
 
+    bool PoorIn(District d) => Array.IndexOf(Recipe.houses.poorIn, d.kind) >= 0;
+
+    bool Fits(HomeRecipe kind, bool poorHere) => !kind.poor || poorHere || !Recipe.houses.poorApart;
+
     FreshPlot Sized(FreshPlot at, District d)
     {
-        bool poor = Array.IndexOf(Recipe.houses.poorIn, d.kind) >= 0;
+        bool poor = PoorIn(d);
         var best = Recipe.houses.kinds[0];
         foreach (var kind in Recipe.houses.kinds)
         {
-            if (poor && !kind.poor) continue;
+            if (poor && !kind.poor || !Fits(kind, poor)) continue;
             var (wide, deep, small) = (kind.wide, kind.deep, kind.poor);
             var p = new FreshPlot { type = kind.type, role = small ? BuildingRole.PoorHouse : BuildingRole.House, front = at.front, wide = wide, deep = deep, y = at.y, on = at.on, district = d };
             p.at = at.at + at.front * (best.deep * 0.5f - deep * 0.5f);

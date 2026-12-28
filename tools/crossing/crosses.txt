@@ -485,6 +485,7 @@ IslandMaker/City/BoneFurnitureTrades.cs
 IslandMaker/City/BonePlay.cs
 IslandMaker/City/BoneSquares.cs
 IslandMaker/City/BoneWall.cs
+IslandMaker/City/CapCityBark.cs
 IslandMaker/City/CapCityKit.cs
 IslandMaker/City/CapClothTrades.cs
 IslandMaker/City/CapCraft.cs
