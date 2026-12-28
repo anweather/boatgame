@@ -52,6 +52,9 @@ public static class CityHouses
 
     static bool OwnShape(KitRecipe r) => r.type == BoneFieldWall.Name && r.block.Count > 0;
 
+    const float WorksLeast = 0.12f;
+    const int WorksPainted = 2;
+
     public static Tiled TilesOf(CityBlocks blocks, bool grained = false)
     {
         var made = new Tiled();
@@ -96,6 +99,7 @@ public static class CityHouses
             }
             t.at /= Mathf.Max(1, t.kits);
             if (!grained) return;
+            if (t.works) GrainWidest.Laid(t.plain.skins, WorksLeast, WorksPainted);
             KitGrain.LaidAll(t.whole);
             KitGrain.LaidAll(t.walkedInto);
         });

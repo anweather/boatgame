@@ -430,7 +430,7 @@ Shader "Boat/Land"
                 o.color = input.color;
                 o.made = input.made * _MadeLook;
                 o.over = input.over * _MadeLook;
-                o.lichen = input.lichen;
+                o.lichen = any(input.lichen != input.over) ? input.lichen : 0.0;
                 GrassWindHere wind = GrassWindAt(o.local, o.positionWS.xz);
                 o.bend = wind.bend;
                 #ifdef SAND_RUNS

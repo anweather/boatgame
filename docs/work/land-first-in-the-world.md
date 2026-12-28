@@ -49,9 +49,9 @@ How the places are told: metres straight from where you stand at the start, on a
 | B | **Blacksand**, 615 m at 10 o'clock, 2 m up | a town on a second beach, its own boats drawn up | |
 | B | **Glassface**, 382 m at 1 o'clock, 12 m up | a town under a face of black glass, its market a flight of steps | |
 | C | **Kittiwake Gallery**, 138 m at 2 o'clock, 38 m up | a gallery: look over the rail. Is the rock white and bare, are the stairs from ledge to ledge easy to walk? | the frame here, and from the quay's end |
-| C | **great house**, 166 m at 2 o'clock, 70 m up | the hall at the top | |
+| C | **great house**, 149 m at 2 o'clock, 51 m up | the hall at the top | |
 | C | **market**, 58 m at 2 o'clock, 2 m up | nobody stands inside a stall's wall | |
-| C | **slip**, 109 m at 9 o'clock | in a cove with a beach | |
+| C | **slip**, 115 m at 9 o'clock | in a cove with a beach | |
 | D | **market**, 134 m at 12 o'clock, 25 m up | round the well | the frame |
 | D | **great house**, 168 m at 9 o'clock, 44 m up | the hall at the highest end | |
 | D | **Zetas Girth**, 92 m at 12 o'clock, 22 m up | a street along a great rope, houses on lashed posts, each with a pad under it. Does any hang over a hollow? One walks through the ropes: they have no solid yet | |

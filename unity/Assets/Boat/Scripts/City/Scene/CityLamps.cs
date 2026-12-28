@@ -6,8 +6,8 @@ using UnityEngine.Rendering;
 public class CityLamps : MonoBehaviour
 {
     public const float LampHigh = 0.92f, FireHigh = 0.5f, LampRange = 12f, FireRange = 16f, LampBright = 2.6f, FireBright = 4f, FlameSize = 0.11f, TableFrom = 14f, TableHigh = 0.86f, TableRange = 5f, TableBright = 1.4f;
-    public const string NightOffFlag = "-no-night-lights", LampPost = "lamp post";
-    public const float ComesOnOver = PostFlame.ComesOnOver, FadesFrom = 300f, GoneBy = 500f, PostHigh = 0.92f, PostBright = PostFlame.Bright, PostRange = PostFlame.LightReach, PostLightBright = PostFlame.LightBright, PostLightWithin = PostFlame.LightWithin, PostsEvery = 0.25f;
+    public const string NightOffFlag = "-no-night-lights", LampPost = CityFurniture.LampPost;
+    public const float ComesOnOver = PostFlame.ComesOnOver, FadesFrom = 300f, GoneBy = 500f, PostHigh = CityFurniture.PostHigh, PostBright = PostFlame.Bright, PostRange = PostFlame.LightReach, PostLightBright = PostFlame.LightBright, PostLightWithin = PostFlame.LightWithin, PostsEvery = 0.25f;
     public const int PostLights = PostFlame.Lights;
 
     public static bool NightShown = !CommandLine.Has(NightOffFlag);

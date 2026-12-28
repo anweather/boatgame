@@ -87,7 +87,9 @@ public sealed class CityLaying
         }, "a tile's block shape");
         jobs.Add(0, t.at, CityScene.LayBuildings, () =>
         {
-            plain = CityHouses.One(KitDrawn.Paletted(tile, CityHouses.PlainLevel, t.plain));
+            var plainRoot = KitDrawn.Root(tile, CityHouses.PlainLevel);
+            KitDrawn.Paletted(plainRoot, CityHouses.PlainLevel, t.plain);
+            plain = plainRoot.GetComponentsInChildren<Renderer>();
             CityHouses.Lods(tile, null, plain, block, t.works);
         }, "a tile's plain shape");
         for (int s = 0; s < wholeSkins.Count; s++)
