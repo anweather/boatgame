@@ -32,6 +32,7 @@ public sealed class FreshPlots
     public readonly List<FreshPlot> greens = new();
     public readonly List<SquareOblong> pans = new();
     public readonly FreshPlot hard;
+    public readonly List<PanWork> panWork = new();
     readonly FreshPlot lane;
 
     public FreshPlots(SideStreets streets)
@@ -50,7 +51,9 @@ public sealed class FreshPlots
         Homes(false);
         level.Bared(q => all.Exists(o => (o.at - q).sqrMagnitude < 900f && new SquareOblong(o.at, o.front, o.wide, o.deep).Off(q) < Keeps));
         _ = new FreshBanks(level, all.Concat(greens).ToList());
-        if (DikeGrid.Of(Recipe)) pans.AddRange(new DikesAndPans(level, all.Concat(greens).Concat(hard == null ? new FreshPlot[0] : new[] { hard, lane }).ToList()).pans);
+        if (!DikeGrid.Of(Recipe)) return;
+        panWork = PanWork.Of(level, all.Concat(greens).ToList(), hard, lane);
+        pans.AddRange(new DikesAndPans(level, all.Concat(greens).Concat(panWork.Select(p => p.stand)).Concat(new[] { hard, lane }.Where(p => p != null)).ToList()).pans);
     }
 
     IEnumerable<(string type, string near, float wide, float deep, BuildingRole role)> Works()

@@ -33,6 +33,12 @@ public sealed class KitType
     public static KitType Street(string name, float frontage, float depth, System.Action<KitRecipe> make, string tells, string stands) =>
         new KitType(name, BuildingRole.Furniture, false, frontage, depth, make, tells) { stands = stands, varied = true };
 
+    public KitType EachItsOwn()
+    {
+        varied = true;
+        return this;
+    }
+
     public KitType(string name, BuildingRole role, bool open, float frontage, float depth, System.Action<KitRecipe> make, string tells)
     {
         this.name = name;

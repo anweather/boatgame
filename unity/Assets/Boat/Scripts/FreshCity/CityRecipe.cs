@@ -200,6 +200,8 @@ public sealed class ThingsRecipe
     [Held("what stands before the others' doors")] public string[] doors = { "water butt", "bench", "woodpile", "handcart" };
     [Held("what lies along the shore")] public string[] shore = { "net rack", "boat drawn up", "fish rack", "boat drawn up", "net rack", "handcart" };
     [Held("what lies in the channels, where a city has them")] public string afloat;
+    [Held("what lies empty among it")] public string empty;
+    [Held("what stands on a dike nobody lives on: first the two for its stand, then what lies along it")] public string[] pans = { };
     [Held("what a shrine is")] public string shrine = "sarsen";
     [Held("the garden's half width, m; 0 for none", 0f, 200f)] public float garden = 42f;
     [Held("the fields' half width, m; 0 for none", 0f, 300f)] public float field = 95f;

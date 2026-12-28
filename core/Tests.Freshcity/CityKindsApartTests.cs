@@ -130,4 +130,17 @@ public class CityKindsApartTests
         Assert.That(city.level.ways.Count(w => w.terrace), Is.GreaterThan(5));
         foreach (var other in new[] { "chalk", "cone", "stilt", "salt" }) Assert.That(Of(other).districts.whale, Is.Null, other);
     }
+
+    [Test]
+    public void ASaltDikeNobodyLivesOnHasThePansWorkOnIt()
+    {
+        var city = Of("salt");
+        string[] things = city.land.recipe.things.pans;
+        Assert.That(city.plots.panWork.Count, Is.GreaterThan(5));
+        foreach (var w in city.plots.panWork)
+        {
+            Assert.That(city.Plan.furniture.Exists(f => things.Take(2).Contains(f.kind) && (f.at - w.stand.at).magnitude < 1.5f), $"a hut or a pump on the stand at {w.stand.at}");
+            Assert.That(city.Plan.furniture.Count(f => things.Contains(f.kind) && (f.at - w.at).magnitude < w.length), Is.GreaterThan(1), $"what the pans need along the dike at {w.at}");
+        }
+    }
 }

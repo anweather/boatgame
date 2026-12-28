@@ -1056,6 +1056,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WorkedGroundLooks.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WorkedGroundStones.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WorkedGroundTended.cs"       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HeapMarket.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeAfar.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeBroken.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeClear.cs"            Module="islandmaker" />
@@ -1257,6 +1258,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltLight.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltMarket.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltOutdoors.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltPanThings.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltPanYards.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltParts.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltQuarterKit.cs"                   Module="islandmaker" />
@@ -1763,6 +1765,7 @@
     <GameModuleFile Include="$(Game)FreshCity/LandRead.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Levelled.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/MainWays.cs"                                Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/PanWork.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RecipeRead.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RecipeText.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RibRows.cs"                                 Module="freshcity" />

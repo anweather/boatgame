@@ -42,6 +42,7 @@ These are one worker's minutes at this machine, reading the city's guide among t
 - **Cone:** the market is a flight of broad steps straight up the slope, stalls on each level. Its court round the fire stays round.
 - **Stilt:** the market is the water between decks, canoes moored on both sides of them, its walks crossing over.
 - **Landings** are long, along the shore, in all three.
+- **The canoes** are hollow, with a bow and a stern and an eye on each side; half have goods in them (after the judging).
 
 Laying them found a real fault: a cottage by a court could stand against a lane that runs 3 m higher. It keeps off now.
 
@@ -49,9 +50,11 @@ Laying them found a real fault: a cottage by a court could stand against a lane 
 
 [Its sheet](salt-sheet.jpg), [beside today's](salt-pairs.jpg).
 
-Its people make the ground: on flats the tide covers they raise dikes, straight in from the ships and square across, 56 m apart, and between every four lies a pan. That is why it is a grid. A house has its back to one pan and, across the street, the next one before it, for the two rows of a pan turn from each pan to the next. The store ends its own dike. Every line of its table says ok, on six islands of six.
+Its people make the ground: on flats the tide covers they raise dikes, straight in from the ships and square across, 56 m apart, and between every four lies a pan. That is why it is a grid. A house has its back to one pan and, across the street, the next one before it, for the two rows of a pan turn from each pan to the next. The store ends its own dike. Every line of its table says ok, on 160 islands of 160.
 
 **The clock:** from the empty recipe to a sheet worth showing, 9 minutes, in them the two rules it needed: the grid of dikes, and the pans they shut in with their brine.
+
+**After the judging:** a dike nobody lives on has the pans' work on it now: a raker's hut or a windpump with cloth sails on a stand of earth, and along it rakes on their rail, the day's salt in heaps, a sluice, racks of salt cones. The market is the salt heaped in its middle and twelve cloths and mats round it, with goods on the ground under them.
 
 ## The bone city (round 4)
 
@@ -59,26 +62,27 @@ Its people make the ground: on flats the tide covers they raise dikes, straight 
 
 The whales lie on the shore before anybody comes: a great one with its tail to the landing and its jaw inland. The main street goes in at the tail, up between the ribs and out at the jaw, to the hall at the head. The other streets leave it between two ribs and bend back toward the tail as a rib does. The market is in the widest bay, under the arches.
 
-Of its own table one line is red: 1,869 thousand triangles stand in a view, and the limit is 900. That is the kit, not the plan. Today's bone city has the same weight in its houses: a kelp hut is 5.4 thousand, and there are about ninety; all the great bones together are under 20 thousand. The bench draws every house whole, as if one stood before each; what the game draws, with its far houses made plainer, was not measured.
+Of its own table one line is red: 1,876 thousand triangles stand in a view, and the limit is 900. That is the kit, not the plan. Today's bone city has the same weight in its houses: a kelp hut is 5.4 thousand, and there are about ninety; all the great bones together are under 20 thousand. The bench draws every house whole, as if one stood before each; what the game draws, with its far houses made plainer, was not measured.
 
 **The clock, honestly:** from the empty recipe to the first whole sheet 3 min 36 s, to a sheet worth showing 6 min 10 s, in them the two rules it needed (the whales, the streets like ribs). After the clock came one more round for a fuller core, and another island, because the game could not use the first one (below). The sheet shows the city as it is now: houses on both sides along 43 in 100 of its core's streets.
 
 ## In the game's world
 
-`feature/land-first-in-the-world` is merged in, up to 01e3a8203. Behind its switch, `-land-first` (off), world 1's nearest city is chalk with [its wedge of a market](chalk-in-the-world.jpg), its cone city has its flight of steps, world 26 has the new bone city and world 8 [the salt city, its yard beside the pier](salt-in-the-world.jpg). Joining the two showed five things:
+`feature/land-first-in-the-world` is merged in, up to 01e3a8203. Behind its switch, `-land-first` (off), world 1's nearest city is chalk with [its wedge of a market](chalk-in-the-world.jpg), its cone city has its flight of steps, world 26 has the new bone city and world 8 [the salt city, its yard beside the pier](salt-in-the-world.jpg). The chalk city's four views in `docs/work/land-first-in-the-world.md` are taken again: the masonry and the ledges are there, and [the bone city from its water](bone-in-the-world.jpg). Joining the two showed seven things:
 
 - **Two of my islands could not be used.** The game has another wind than the bench, and passes over an island where no ship's slip fits. Chalk stands on island 21 now (before: 18) and bone on 1 (before: 7). Both keep every promise under both winds, but for bone's weight. The pictures of rounds 1 and 2 show the old chalk island.
 - **The salt city had no slip on any island,** so the game would never have shown it. Its people now raise a hard of earth beside the landing, with a lane to it, and a slip fits on 17 of 24 islands.
 - **On three of 160 chalk cities tried, all on one island, the planner broke** where a bank reached the end of the levelled ground. The fault was older than this work. Mended, with a test; 800 cities of five kinds were laid since and none broke.
+- **From some way off the whales had no ribs,** only a row of bones hanging in the air. They have a plain form for the distance now.
+- **The quay's wall:** the blank slabs were the bench's; the game has the kit's stone there, and the bench does too now. The bone city got its quay's wall: the search for the water's edge stopped 3 m short of it.
 - **The game kept every square as a circle.** It keeps their shapes now, and the ground under the salt city's dikes. All five kinds are written to disk and read back the same.
 - **The islands handed out with the game** for worlds 1 and 26 are found again. `dotnet run --project core/Experiments/E1794 -c Release -- stands <kind> 24` says which islands a new recipe can stand on in the game: ask it before you settle on one.
 
 ## Checked
 
-All of `Tests.Freshcity` (97), `Citykind`, `Kit`, `Look` and `Materials`; of `Islandmaker` and `Integration.Islands` the classes on squares, paving, steps, street beds and worn cities, with their long ones; every assembly compiles for Unity. The islands of seeds 1 to 20 have the prints they had, so without the switch no island moves. The long tests found one fault of round 1: from some way off, today's chalk city drew every slab of its stone steps, three times the triangles of before. Mended: 76 thousand at the worst, half of what is allowed.
+All of `Tests.Freshcity` (98), `Citykind`, `Kit`, `Look` and `Materials`; of `Islandmaker` and `Integration.Islands` the classes on squares, paving, steps, street beds and worn cities, with their long ones; every assembly compiles for Unity. The islands of seeds 1 to 20 have the prints they had, so without the switch no island moves. The long tests found one fault of round 1: from some way off, today's chalk city drew every slab of its stone steps, three times the triangles of before. Mended: 76 thousand at the worst, half of what is allowed.
 
 ## Not right yet
-
 
 - **Neither salt nor bone is in world 1,** which has chalk, cone, giant, hulks and cliff.
 - **Salt from far off:** before the island is made, land is drawn where sea will be, or the other way round, on 6 hectares (the stilt city of world 26: 3; chalk and bone: under 0.3). Whether one sees it change while sailing in was not tried.

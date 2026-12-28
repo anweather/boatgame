@@ -55,6 +55,7 @@
     "poor": ["salt crock", "barrel", "brine trough"],
     "doors": ["salt crock", "bench", "barrel"],
     "shore": ["bollard", "barrel", "bollard", "salt crock"],
+    "pans": ["raker's hut", "windpump", "rake rail", "raked salt", "sluice", "salt-cone rack", "brine trough"],
     "shrine": "brine clock",
     "garden": 0,
     "field": 40

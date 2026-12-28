@@ -55,6 +55,7 @@ public sealed class CityLaid
         Console.WriteLine(works.Said());
         var steps = StreetSteps.Lay(plan, blocks, underfoot.At);
         Console.WriteLine(string.Format(Inv, "steps: {0} in {1} flights, {2:0} m, the steepest {3:0.00}", steps.steps, steps.flights, steps.metres, steps.steepest));
+        QuayStone.Lay(plan, blocks, ground);
         Console.WriteLine($"{GreatBones.Lay(plan, blocks, ground)} great bones");
         Console.WriteLine($"{BrinePans.Lay(plan, blocks, ground)} salt pans");
         SquareFlights.Lay(plan, blocks, underfoot);
@@ -105,7 +106,6 @@ public sealed class CityLaid
             of.stands.Add(Flat("Street " + skin.surface, skin, skin.surface is CityPaving.Surface.Trodden or CityPaving.Surface.Bare ? KitPalette.SwatchOf(KitLook.Earth).colour : skin.surface == CityPaving.Surface.Wall ? KitMesh.ColourOf((CityThemes.KitOf(plan.theme)?.earthwork ?? EarthworkLooks.Plain).old) : KitPalette.SwatchOf(KitLook.Stone).colour));
         }
         of.stands.Add(Flat("Quay deck", Boards(plan), new Color(0.46f, 0.39f, 0.3f)));
-        if (plan.waterfront.Exists(e => e.kind == CityEdgeKind.Quay)) of.stands.Add(Flat("Quay wall", QuayWalls(plan, ground), new Color(0.72f, 0.7f, 0.64f)));
         var stuffs = new StuffsLaid();
         void Plainly(string name, KitMesh left)
         {
@@ -189,18 +189,6 @@ public sealed class CityLaid
             Quad(skin, At(a, half, low), At(a, half, deck), At(b, half, deck), At(b, half, low));
             Quad(skin, At(b, -half, low), At(b, -half, deck), At(a, -half, deck), At(a, -half, low));
             Quad(skin, At(a, -half, low), At(a, -half, deck), At(a, half, deck), At(a, half, low));
-        }
-        return skin;
-    }
-
-    static CityPaving.Skin QuayWalls(CityPlan plan, Func<Vector2, float> ground)
-    {
-        var skin = new CityPaving.Skin { surface = CityPaving.Surface.Smooth };
-        foreach (var e in plan.waterfront)
-        {
-            if (e.kind != CityEdgeKind.Quay) continue;
-            for (int k = 1; k < e.edge.Count; k++) Slab(skin, e.edge[k - 1], e.edge[k], 0.3f, Mathf.Min(ground((e.edge[k - 1] + e.edge[k]) * 0.5f), -1.5f), e.top);
-            for (int k = 1; k < e.line.Count; k++) Slab(skin, e.line[k - 1], e.line[k], e.half + CityShore.FillPad, Mathf.Min(ground(e.line[k - 1]), ground(e.line[k])) - 0.5f, e.top);
         }
         return skin;
     }
@@ -330,6 +318,13 @@ public sealed class CityLaid
                 var from = plan.market + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * (plan.marketRadius - 3f);
                 return Stood(from, plan.market);
             case "pan":
+                var pump = plan.furniture.Where(f => f.kind == "windpump" && plan.pans.Any(o => o.Off(f.at) < 8f)).ElementAtOrDefault(n);
+                if (pump != null)
+                {
+                    var hers = plan.pans.OrderBy(o => o.Off(pump.at)).First();
+                    var foot = plan.streets.SelectMany(o => o.way.points).Select(q => new Vector2(q.x, q.z)).OrderBy(q => Mathf.Abs((q - pump.at).magnitude - 15f) + hers.Off(q)).First();
+                    return Stood(foot, Vector2.Lerp(pump.at, hers.mid, 0.35f), 1.65f, 0.9f);
+                }
                 var near = plan.pans.OrderByDescending(o => Mathf.Min(6, plan.plots.Count(q => (q.at - o.mid).magnitude < 42f)) * 1000f + o.wide * o.deep).ElementAt(n);
                 var onDike = plan.streets.SelectMany(o => o.way.points).Where(q => near.Off(new Vector2(q.x, q.z)) < 9f && plan.plots.All(h => new SquareOblong(h.at, h.front, h.width, h.depth).Off(new Vector2(q.x, q.z)) > 1f)).OrderByDescending(q => plan.plots.Min(h => new SquareOblong(h.at, h.front, h.width, h.depth).Off(Vector2.Lerp(new Vector2(q.x, q.z), near.mid, 0.3f)))).First();
                 return Stood(new Vector2(onDike.x, onDike.z), near.mid, 1.65f, -1.2f);

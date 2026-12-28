@@ -11,7 +11,7 @@ Add to every line: `-land-first -paved-streets -squares-lived-in -chalk-houses -
 |---|---|---|
 | `-sail-in chalk:1` | on the raft, sailing in | the city nearest home in world 1, 22 km out: does it look like a place from the sea? White terraces, the slip's long roof on the left |
 | the same | at the head of the pier, then on the stone quay to both sides of it | can one step from pier to quay to beach? In the bench the quay's top is 20 cm under the pier's boards |
-| the same | the slip, 90 m left of the pier along the beach | order the ship there, watch her grow, take her out: this is the one thing that must work |
+| the same | the slip, 210 m left of the pier, past the chalk cliff | order the ship there, watch her grow, take her out: this is the one thing that must work |
 | the same | the market, up from the pier; then behind the top row of houses | the square; behind the houses a turf bank with a ditch, the city's wall |
 | `-city -city-at cone:1` | the pier, the black beach, the long stair to the great house | the slip is 60 m left of the pier (seen from the sea), with people waiting at its gate |
 | `-city -city-at stilt:26` | the pier, then right along the boards to the canoe yard | water under every walk, no bank of earth; the yard on its hard of mud; sail the ship over the edge of the flats: she must ground where the water looks shallow |
@@ -38,7 +38,7 @@ Add to every line: `-land-first -paved-streets -squares-lived-in -chalk-houses -
 
 | | |
 |---|---|
-| the slip and the yard | on the nearest shore that takes one, with a lane or a boardwalk to it and water deep enough all the way out: 92 m from the chalk city's landing, 60 m from the cone's, 67 m from the stilt's. An island without one is not taken |
+| the slip and the yard | on the nearest shore that takes one, with a lane or a boardwalk to it and water deep enough all the way out: 212 m from the chalk city's landing, 60 m from the cone's, 67 m from the stilt's. An island without one is not taken |
 | the quay's wall | on both sides of the chalk and the cone city's pier; the stilt city has boards |
 | signs, yards, gardens | names on streets, shops and the quay; kitchen gardens, apple garths, drying greens in the gaps between houses. None on the stilt city's mud |
 | the shore's line, the count of places | said as today's planner says them |
@@ -71,11 +71,4 @@ Add to every line: `-land-first -paved-streets -squares-lived-in -chalk-houses -
 
 - The stilt city has no yards or gardens between its houses, and the cone and stilt cities no wall: their kinds are open.
 - The bank and ditch has no gate of its own: it stops where a street goes through.
-- **When `feature/more-city-kinds` (508) comes in.** Tried here with its commit 0e0d1e7fb, not pushed: it builds, the bone city of world 26 takes its new recipe by itself, and 16 of the 18 tests here pass. To do then:
-  keep both sides of two lists that clash (`core/Tests.props`, `tools/crossing/crosses.txt`); make the choices again (the line above), for its recipes are new words;
-  and teach `IslandMaker/LandFirst/FirstGround` the squares' new shapes (a wedge, broad steps), whose ground is sunk otherwise than a round one's: `TheGroundKeptIsThePlannersOwnToTheBit` is red for chalk and cone until it is.
-
-## For the curator
-
-- The island maker has one changing static more (57 → 58, `inside-known.txt`): who makes cities land first, handed in from above.
-- The switch owes a tidy-up like every prototype; it stands in `prototypes.txt` under #1550.
+- **`feature/more-city-kinds` (508) is in:** the squares' own shapes are kept, the choices are made again, salt and bone have their slip, quay's wall and signs. What it changed here, and the chalk city's other island: `docs/research/looks/more-city-kinds/README.md`.

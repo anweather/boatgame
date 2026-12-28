@@ -355,6 +355,7 @@ FreshCity/GreatWhale.cs
 FreshCity/LandRead.cs
 FreshCity/Levelled.cs
 FreshCity/MainWays.cs
+FreshCity/PanWork.cs
 FreshCity/RibRows.cs
 FreshCity/SideStreets.cs
 FreshCity/Stairways.cs
@@ -636,6 +637,7 @@ IslandMaker/City/Grounds/WorkedGroundFloors.cs
 IslandMaker/City/Grounds/WorkedGroundLooks.cs
 IslandMaker/City/Grounds/WorkedGroundStones.cs
 IslandMaker/City/Grounds/WorkedGroundTended.cs
+IslandMaker/City/HeapMarket.cs
 IslandMaker/City/HomeVillage/HomeAfar.cs
 IslandMaker/City/HomeVillage/HomeBroken.cs
 IslandMaker/City/HomeVillage/HomeClear.cs
@@ -750,6 +752,7 @@ IslandMaker/City/SaltFolk.cs
 IslandMaker/City/SaltGates.cs
 IslandMaker/City/SaltMarket.cs
 IslandMaker/City/SaltOutdoors.cs
+IslandMaker/City/SaltPanThings.cs
 IslandMaker/City/SaltPanYards.cs
 IslandMaker/City/SaltParts.cs
 IslandMaker/City/SaltQuay.cs

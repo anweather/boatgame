@@ -4,7 +4,7 @@ using UnityEngine;
 // What a city planned land first still wants before anybody lives in it (#1794), laid on its ground as it lies: the slip and the yard where the ship is ordered, with a lane to it and water out; the quay's wall on both sides of the pier; yards and gardens in the gaps between houses; the names on its signs; how far the sea reaches; how many places it has.
 public static class FittedOut
 {
-    public const float LaneGrade = 0.3f, LaneSteepest = 0.45f, LaneLowest = 0.15f, LaneDry = 0.9f, LaneMost = 260f, PierClear = 9f, YardWithin = 340f, ShoreEvery = 4f, ShoreRound = 16f, YardAtStreet = 4f, MudLowest = -1.3f, MudBeside = 0.2f, HardLeast = 1f, HardMost = 6f, HardEvery = 0.25f, HardLonger = 1.5f, QuayHalf = 24f, QuayEvery = 3f, QuayWide = 5f, QuayTop = 1.35f, QuayPast = 1.2f, QuayBack = 9f;
+    public const float LaneGrade = 0.3f, LaneSteepest = 0.45f, LaneLowest = 0.15f, LaneDry = 0.9f, LaneMost = 260f, PierClear = 9f, YardWithin = 340f, ShoreEvery = 4f, ShoreRound = 16f, YardAtStreet = 4f, MudLowest = -1.3f, MudBeside = 0.2f, HardLeast = 1f, HardMost = 6f, HardEvery = 0.25f, HardLonger = 1.5f, QuayHalf = 24f, QuayEvery = 3f, QuayWide = 5f, QuayTop = 1.35f, QuayPast = 1.2f, QuayBack = 9f, QuayOut = 15f;
     public const float GapEvery = 2f, GapWithin = 18f, GapShare = 0.35f;
     static readonly float[] YardTurns = { 0f, 20f, -20f, 40f, -40f }, YardAfloat = { 0.45f, 0.3f, 0.15f, 0f };
     static readonly Vector2[] Round = { Vector2.up, Vector2.right, Vector2.down, Vector2.left, new(0.7f, 0.7f), new(0.7f, -0.7f), new(-0.7f, 0.7f), new(-0.7f, -0.7f) };
@@ -250,7 +250,7 @@ public static class FittedOut
         shore = at;
         float before = w.H(at - seaward * QuayBack);
         if (before < 0f) return false;
-        for (float t = -QuayBack; t <= QuayBack; t += 0.5f)
+        for (float t = -QuayBack; t <= QuayOut; t += 0.5f)
         {
             if (w.H(at + seaward * t) >= 0f) continue;
             shore = at + seaward * t;

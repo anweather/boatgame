@@ -5,7 +5,7 @@ using UnityEngine;
 // Step 8 of a fresh city (#1792): work and life. What the planner found is told as the plain record every part of the game reads (CityPlan: streets, places, plots, what stands in the streets), with none of today's planner asked: the paving, the squares' rules, the houses, the walls and the people take it from there. Then what the days need: lamps where the next is always seen, a well, a trough, a tree or a bench at the corners given to them, nets and boats by the landing, wood and barrels in the lanes, fields and gardens on the good soil.
 public sealed class FreshLife
 {
-    public const float Carry = 62f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, PierPast = 14f, SquareSunk = 0.1f, StepsSunk = 0.38f, Tucked = 1f, SeatWithin = 0.35f, MooredOff = 0.9f, MooredEvery = 5f, JawHalf = 5.4f, JawHigh = 12f, CanoesCrowd = 42f, CanoesNear = 26f;
+    public const float Carry = 62f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, PierPast = 14f, SquareSunk = 0.1f, StepsSunk = 0.38f, Tucked = 1f, SeatWithin = 0.35f, MooredOff = 0.9f, MooredEvery = 5f, JawHalf = 5.4f, JawHigh = 12f, CanoesCrowd = 42f, CanoesNear = 26f, EmptyShare = 0.5f;
 
     public readonly FreshPlots plots;
     public readonly Levelled level;
@@ -50,6 +50,7 @@ public sealed class FreshLife
         WaterForAll();
         ByTheWater();
         ByTheHouses();
+        AtThePans();
         if (Boarded)
         {
             Moored();
@@ -245,15 +246,23 @@ public sealed class FreshLife
         }
     }
 
+    void AtThePans()
+    {
+        for (int k = 0; k < plots.panWork.Count; k++)
+            foreach (var (kind, at, facing, along) in plots.panWork[k].Things(Recipe.things.pans, k)) Put(kind, at, facing, along);
+    }
+
+    string Afloat(Vector2 at) => Recipe.things.empty != null && U(at, 4) < EmptyShare ? Recipe.things.empty : Recipe.things.afloat;
+
     void Moored()
     {
         var c = level.courts[1];
         if (c.form != null)
         {
             foreach (var (on, outward, from, left) in c.form.AlongTheRim(MooredEvery))
-                if (from > 1f && left > 1f) Put(Recipe.things.afloat, on + outward * MooredOff, -outward, new Vector2(outward.y, -outward.x));
+                if (from > 1f && left > 1f) Put(Afloat(on + outward * MooredOff), on + outward * MooredOff, -outward, new Vector2(outward.y, -outward.x));
             foreach (var (way, half, along, far) in new[] { (c.form.Across, c.form.poolWide, c.form.axis, c.form.poolLong), (-c.form.Across, c.form.poolWide, c.form.axis, c.form.poolLong) })
-                for (float t = -far * 0.5f + 3f; t <= far * 0.5f - 3f; t += MooredEvery) Put(Recipe.things.afloat, c.at + way * (half * 0.5f - MooredOff) + along * t, way, along);
+                for (float t = -far * 0.5f + 3f; t <= far * 0.5f - 3f; t += MooredEvery) Put(Afloat(c.at + way * (half * 0.5f - MooredOff) + along * t), c.at + way * (half * 0.5f - MooredOff) + along * t, way, along);
             return;
         }
         float round = c.radius + MooredOff;
@@ -262,7 +271,7 @@ public sealed class FreshLife
         {
             float a = k * Mathf.PI * 2f / many;
             var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            Put(Recipe.things.afloat, c.at + way * round, -way, new Vector2(way.y, -way.x));
+            Put(Afloat(c.at + way * round), c.at + way * round, -way, new Vector2(way.y, -way.x));
         }
     }
 
@@ -274,7 +283,7 @@ public sealed class FreshLife
                 var way = (c.line[k + 1] - c.line[k - 1]).normalized;
                 var at = c.line[k] + new Vector2(way.y, -way.x) * (c.half[k] * (k % 4 == 0 ? 0.6f : -0.6f));
                 float market = (at - districts.market).magnitude, near = market < CanoesCrowd ? 0f : plots.all.Min(p => (p.at - at).magnitude);
-                if (near < CanoesNear && U(at, 3) < (market < CanoesCrowd ? 0.9f : 0.45f)) Put(Recipe.things.afloat, at, new Vector2(way.y, -way.x), way);
+                if (near < CanoesNear && U(at, 3) < (market < CanoesCrowd ? 0.9f : 0.45f)) Put(Afloat(at), at, new Vector2(way.y, -way.x), way);
             }
     }
 
