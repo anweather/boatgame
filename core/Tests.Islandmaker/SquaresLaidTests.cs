@@ -354,6 +354,24 @@ public class SquaresLaidTests
     }
 
     [Test]
+    public void InTheEveningEveryOtherShopIsLitAndTheHousesBetweenHaveTheirLightUpstairs()
+    {
+        int up = 0, upLit = 0, all = 0;
+        for (int seed = 1; seed <= 200; seed++)
+        {
+            var windows = Kit("chalk").make(Thing(SquareKind.Row, seed, "walk")).recipe.windows;
+            bool Upstairs(int k) => windows[k].at.y > 2.7f;
+            Assert.IsNotEmpty(windows, "no house is all dark");
+            if (seed % 2 == 0) Assert.IsFalse(Upstairs(0), "the shop's, lit for certain");
+            else Assert.IsTrue(Enumerable.Range(1, windows.Count - 1).All(Upstairs), "its shop is dark");
+            for (int k = 0; k < windows.Count; k++)
+                if (Upstairs(k)) (up, upLit) = (up + 1, upLit + (CityWindows.Pane(seed * 31, all + k * 24, k == 0, 0f).r > 0f ? 1 : 0));
+            all += windows.Count * 24;
+        }
+        Assert.That(upLit / (float)up, Is.InRange(0.3f, 0.7f), "upstairs");
+    }
+
+    [Test]
     public void AFlameKeepsItsColour()
     {
         foreach (var night in new[] { CityNights.OwnOf("chalk"), CityNights.Warm })
