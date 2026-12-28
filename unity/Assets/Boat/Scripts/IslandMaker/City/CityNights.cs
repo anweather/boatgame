@@ -17,7 +17,9 @@ public static class CityNights
     static readonly NightMove Torch = new(0.45f, 1.5f, apart: true), Fire = new(0.6f, 2.4f, apart: true), Embers = new(0.7f, 8f, apart: true),
         Swings = new(0.3f, 3f, ripple: 0.031f), Breath = new(0.75f, 25f), Swell = new(0.25f, 8f, ripple: 0.014f, lift: 1.1f), Climbs = new(0f, 60f, climbs: true);
 
-    static NightLook Look(string kind, Color lamp, float window, params NightRow[] rows) => Paned(kind, lamp, lamp, window, rows);
+    const float OwnNear = 0.3f;
+
+    static NightLook Look(string kind, Color lamp, float window, params NightRow[] rows) => Lit(kind, lamp, lamp, Color.Lerp(HomeLamp, lamp, OwnNear), window, rows);
 
     static NightLook Paned(string kind, Color lamp, Color pane, float window, params NightRow[] rows) => Lit(kind, lamp, pane, lamp, window, rows);
 
@@ -54,13 +56,13 @@ public static class CityNights
         Look("bone", WhaleOil, 0.12f,
             new NightRow { name = "the rib hall, one great lantern", onlyHere = true, from = NightFrom.Great, along = 7, over = 9f, size = 1.7f, colour = Times(WhaleOil, 1.5f) },
             new NightRow { name = "the thread of oil lamps down the spine", from = NightFrom.Ways, of = new[] { nameof(CityStreetKind.Spine) }, every = 9f, over = 1.6f, size = 0.8f, colour = Times(WhaleOil, 0.9f) }),
-        Look("giant", Pearl, 0.15f,
+        Paned("giant", Pearl, Pearl, 0.15f,
             new NightRow { name = "the brow house's pearl, breathing as the giant does", onlyHere = true, from = NightFrom.Great, over = 9f, size = 2.4f, colour = Times(Pearl, 2.2f), move = Breath },
             new NightRow { name = "pearl lamps swinging along the girths", from = NightFrom.Ways, of = new[] { nameof(CityStreetKind.Girth) }, every = 23f, over = 2.4f, colour = Pearl, most = 270, move = Swings }),
         Look("stilt", Honey, 0.12f,
             new NightRow { name = "the tide temple's candles and their double", onlyHere = true, from = NightFrom.Great, along = 2, over = 5f, size = 2.4f, colour = Times(Honey, 1.8f), doubled = true },
             new NightRow { name = "every lamp of the boardwalks and its double in the channel", from = NightFrom.Ways, of = new[] { nameof(CityStreetKind.Walkway) }, every = 36f, over = 2f, colour = Honey, doubled = true, most = 130 }),
-        Look("caps", Moss, 0.55f,
+        Paned("caps", Moss, Moss, 0.55f,
             new NightRow { name = "the queen cap, glowing through", onlyHere = true, from = NightFrom.Great, along = 3, over = 8f, size = 2.4f, colour = Times(Moss, 1.3f) },
             new NightRow { name = "two lanterns at each end of every rope bridge", from = NightFrom.Things, of = new[] { "lantern" }, over = 1.6f, colour = Times(Honey, 0.9f), most = 90, outFrom = 0.55f, outTo = 0.55f },
             new NightRow { name = "the glow moss of the stems and the ring road", from = NightFrom.Ways, of = new[] { nameof(CityStreetKind.Lane), nameof(CityStreetKind.Bridge) }, every = 34f, over = 3f, size = 1.3f, colour = Times(Moss, 0.8f), most = 200 }),

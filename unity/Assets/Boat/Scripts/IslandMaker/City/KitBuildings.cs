@@ -82,6 +82,7 @@ public sealed class KitCity : IKit
     public bool wallOfPieces;
     public string[] solidIndoors = System.Array.Empty<string>();
     public KitPeople people;
+    public Color[] dyes;
     public string[] waiting = System.Array.Empty<string>();
     public bool braced, leaded;
     public SquareKit squares;
@@ -240,7 +241,7 @@ public static class KitBuildings
 
     public static string StreetWall(string city) => Grained(city) ? City(city).streetWall : null;
 
-    public static KitPeople People(string city) => Own(city, c => c.people, c => PeopleFor(Undrawn.Marked));
+    public static KitPeople People(string city) => Own(city, c => c.people ?? (Grained(c.id) && c.dyes != null ? CityCloths.Of(c.dyes, PeopleFor(false)) : null), c => PeopleFor(Undrawn.Marked));
 
     public static KitPeople PeopleFor(bool marked) => marked ? MissingPeople : ChalkKit.City.people;
 

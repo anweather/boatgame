@@ -1,3 +1,5 @@
+using UnityEngine;
+
 // The city of lashed hulks (C31; the design's A.9): ships lashed side by side and lived in. This file is its catalog: every kind of building and piece of furniture, each with its size, what it is for and what it tells, and the method that makes it, which stands in the HulkCity file named for it.
 public static class HulkKit
 {
@@ -50,6 +52,7 @@ public static class HulkKit
         })
     {
         braced = true,
+        dyes = new Color[] { new(0.52f, 0.29f, 0.26f), new(0.35f, 0.39f, 0.42f), new(0.58f, 0.5f, 0.34f) },
         dress = (r, street, house) => SevenCitiesDress.Hulks.Of(r, street, house),
         underFloor = HulkCityHulls.Tar,
         walkway = HulkCityPieces.Span,

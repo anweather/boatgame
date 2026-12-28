@@ -74,14 +74,20 @@ public sealed class SquareStuff
 
     void ClothStall(SquarePiece p, string trade, bool shut, int seed)
     {
-        var own = Own(p, stall, 0f);
+        var own = KitBuildings.Furniture(city, stall, p.recipe.seed);
         if (own == null) return;
         var r = p.recipe;
-        float high = Counter(own, out float x0, out float x1, out float z), dx = (r.frontage - own.frontage) * 0.5f, dz = (r.depth - own.depth) * 0.5f;
-        p.Solid(dx + 0.1f, 0f, dz + 0.05f, dx + own.frontage - 0.1f, Mathf.Max(0.5f, high), dz + Mathf.Min(own.depth, 1.1f));
+        int many = Mathf.Max(1, Mathf.FloorToInt((r.frontage + 0.1f) / own.frontage));
+        float high = Counter(own, out float x0, out float x1, out float z), dz = (r.depth - own.depth) * 0.5f, each = r.frontage / many;
+        for (int k = 0; k < many; k++)
+        {
+            float dx = each * (k + 0.5f) - own.frontage * 0.5f;
+            r.Place(own, each * (k + 0.5f), r.depth * 0.5f, 0f, 0f);
+            p.Solid(dx + 0.1f, 0f, dz + 0.05f, dx + own.frontage - 0.1f, Mathf.Max(0.5f, high), dz + Mathf.Min(own.depth, 1.1f));
+            if (shut) Covered(r, dx + x0, dx + x1, high, dz + z, seed + k);
+            else Wares(p, trade, dx + x0, dx + x1, high, dz + z, seed + k * 7);
+        }
         awning?.Invoke(r, seed);
-        if (shut) Covered(r, dx + x0, dx + x1, high, dz + z, seed);
-        else Wares(p, trade, dx + x0, dx + x1, high, dz + z, seed);
     }
 
     void Covered(KitRecipe r, float x0, float x1, float y, float z, int seed) => new Grown(r).Sheet(7, 4, (i, j) =>

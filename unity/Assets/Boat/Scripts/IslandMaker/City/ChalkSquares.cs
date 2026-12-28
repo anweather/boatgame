@@ -87,11 +87,20 @@ public static partial class ChalkSquares
             ChalkParts.Slat(r, Sarsen, m + by * new Vector3(0f, 1.74f, 0.62f), m + by * new Vector3(0f, 1.7f, 1f), 0.2f, 0.07f, Vector3.up);
             p.Fall(m + by * new Vector3(0f, 1.73f, 0.98f), m + by * new Vector3(0f, 0.5f, 1.34f), 0.15f);
         }
+        OverTheWater(p, m, 2.02f, 22.5f + 45f * Of(seed, 4, 8));
         p.Pool(m + Vector3.up * 0.5f, 3.72f, 3.72f, true);
         p.Pool(m + Vector3.up * 1.74f, 1.5f, 1.5f, true);
         Bucket(r, m + new Vector3(2.5f, 0.12f, 0.7f), 0.36f, 12f, Oak, Iron);
         Bucket(r, m + Quaternion.Euler(0f, 214f + 20f * U(seed, 1), 0f) * new Vector3(0f, 0.72f, 2.02f), 0.32f, -20f, Oak, Iron);
         p.Solid(m.x - 2.25f, 0f, m.z - 0.95f, m.x + 2.25f, 0.72f, m.z + 0.95f).Solid(m.x - 0.95f, 0f, m.z - 2.25f, m.x + 0.95f, 0.72f, m.z + 2.25f).Solid(m.x - 1.65f, 0f, m.z - 1.65f, m.x + 1.65f, 0.72f, m.z + 1.65f).Solid(m.x - 0.45f, 0f, m.z - 0.45f, m.x + 0.45f, 2.4f, m.z + 0.45f);
+    }
+
+    static void OverTheWater(SquarePiece p, Vector3 m, float round, float turn)
+    {
+        var by = Quaternion.Euler(0f, turn, 0f);
+        Vector3 On(float out_, float y) => m + by * new Vector3(0f, y, out_);
+        foreach (var (from, to) in new[] { (On(round, 0.7f), On(round, 1.95f)), (On(round, 1.95f), On(round - 0.14f, 2.16f)), (On(round - 0.14f, 2.16f), On(round - 0.5f, 2.18f)) }) ChalkParts.Bar(p.recipe, Iron, from, to, 0.05f);
+        p.Lamp(ChalkParts.Lamp(p.recipe, On(round - 0.5f, 2.18f), 0.36f, 0.85f));
     }
 
     static void WallFountain(SquarePiece p, int seed)

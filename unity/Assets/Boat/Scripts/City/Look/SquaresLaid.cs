@@ -53,7 +53,7 @@ public sealed class SquaresLaid
     public static SquaresLaid Lay(CityPlan plan, CityBlocks blocks, Func<Vector2, float> ground)
     {
         string city = CityThemes.KitOf(plan.theme)?.id;
-        var l = new SquaresLaid { dressed = KitBuildings.Grained(city) ? city : null };
+        var l = new SquaresLaid { dressed = city != null && CommandLine.Has(KitBuildings.FlagOf(city)) ? city : null };
         var kit = KitBuildings.City(city)?.squares;
         if (kit == null) return l;
         var stands = new List<(Vector2 mid, Vector2 front, float wide, float deep)>(blocks.made);

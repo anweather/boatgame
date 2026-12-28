@@ -11,7 +11,7 @@ public static partial class ChalkSquares
         float w = r.frontage, d = r.depth;
         const float x0 = 0.2f, z0 = 0.35f, sill = 0.98f, top = 2.25f;
         float x1 = w - 0.2f, z1 = d - 0.15f;
-        string board = trade == "rope" ? CityLooks.Tarred : trade == "fish" ? CityLooks.BlueBoard : CityLooks.Limewash, trim = trade == "fish" ? Grey : Dark;
+        string board = trade == "rope" ? CityLooks.Tarred : trade == "fish" ? CityLooks.BlueBoard : CityLooks.LimeFresh, trim = trade == "fish" ? Grey : Dark;
         r.Box(Sarsen, new Vector3(x0 - 0.12f, -0.2f, z0 - 0.12f), new Vector3(x1 + 0.12f, 0.16f, z1 + 0.12f));
         foreach (float x in new[] { x0, x1 })
             foreach (float z in new[] { z0, z1 }) r.Box(Dark, new Vector3(x - 0.08f, 0.16f, z - 0.08f), new Vector3(x + 0.08f, top, z + 0.08f));
@@ -19,7 +19,7 @@ public static partial class ChalkSquares
         {
             if (trade == "bread")
             {
-                r.Box(CityLooks.Limewash, lo, hi);
+                r.Box(CityLooks.LimeFresh, lo, hi);
                 return;
             }
             int n = Mathf.Max(3, Mathf.RoundToInt((alongX ? hi.x - lo.x : hi.z - lo.z) / 0.24f));
@@ -35,7 +35,8 @@ public static partial class ChalkSquares
         ChalkParts.Slat(r, trade == "bread" ? Oak : board, new Vector3(x1 + 0.02f, 0.24f, z1 + 0.42f), new Vector3(x1 + 0.02f, 2.02f, z1 + 0.42f), 0.05f, 0.78f, Vector3.forward);
         Side(new Vector3(x0 - 0.03f, 0.16f, z0), new Vector3(x0 + 0.05f, top, z1), false);
         Side(new Vector3(x1 - 0.05f, 0.16f, z0), new Vector3(x1 + 0.03f, top, z1), false);
-        Side(new Vector3(x0, 0.16f, z0 - 0.03f), new Vector3(x1, sill, z0 + 0.05f), true);
+        if (trade == "bread") Planked(r, new Vector3(x0, 0.16f, z0 - 0.03f), new Vector3(x1, sill, z0 + 0.05f), seed);
+        else Side(new Vector3(x0, 0.16f, z0 - 0.03f), new Vector3(x1, sill, z0 + 0.05f), true);
         r.Box(trim, new Vector3(x0, top - 0.16f, z0 - 0.1f), new Vector3(x1, top + 0.02f, z0 + 0.1f));
         r.Box(Oak, new Vector3(x0 - 0.06f, sill, z0 - 0.38f), new Vector3(x1 + 0.06f, sill + 0.07f, z0 + 0.3f));
         foreach (float x in new[] { x0 + 0.3f, x1 - 0.3f }) ChalkParts.Slat(r, Dark, new Vector3(x, sill - 0.42f, z0 - 0.02f), new Vector3(x, sill - 0.02f, z0 - 0.32f), 0.07f, 0.07f, Vector3.right);
@@ -52,6 +53,17 @@ public static partial class ChalkSquares
         }
         ChalkThings.Sign(r, new Vector3(x1 - 0.1f, top - 0.05f, z0 - 0.02f), trade == "bread" ? "baker" : trade == "fish" ? "fish" : "chandler", 0.62f);
         p.Solid(x0 - 0.1f, 0f, z0 - 0.35f, x1 + 0.1f, 1.05f, z0 + 0.3f).Solid(x0 - 0.05f, 0f, z0 + 0.3f, x0 + 0.06f, 2.2f, z1).Solid(x1 - 0.06f, 0f, z0 + 0.3f, x1 + 0.05f, 2.2f, z1).Solid(x0, 0f, z1 - 0.06f, x1 - WayIn, 2.2f, z1 + 0.04f);
+    }
+
+    static void Planked(KitRecipe r, Vector3 lo, Vector3 hi, int seed)
+    {
+        const int planks = 9;
+        for (int k = 0; k < planks; k++)
+        {
+            float a = Mathf.Lerp(lo.x, hi.x, k / (float)planks), b = Mathf.Lerp(lo.x, hi.x, (k + 1f) / planks), proud = 0.012f * U(seed, 95 + k);
+            r.Box(Of(seed, 80 + k, 3) switch { 0 => Oak, 1 => CityLooks.WornPlank, _ => CityLooks.AgedOak }, new Vector3(a + 0.005f, lo.y, lo.z - proud), new Vector3(b - 0.005f, hi.y, hi.z));
+        }
+        r.Box(Dark, new Vector3(lo.x, lo.y + 0.1f, lo.z - 0.035f), new Vector3(hi.x, lo.y + 0.19f, lo.z));
     }
 
     static void KioskRoof(KitRecipe r, string trade, float w, float d, float top, int seed)
@@ -158,7 +170,8 @@ public static partial class ChalkSquares
         float w = r.frontage;
         const float back = 1.75f, board = 0.84f;
         int form = Of(seed, 1, 3);
-        string cloth = Dyes[Of(seed, 2, Dyes.Length)], other = Dyes[(Of(seed, 2, Dyes.Length) + 1 + Of(seed, 3, 4)) % Dyes.Length];
+        int dye = shut ? Mathf.Max(0, Array.IndexOf(SquareLaying.Trades, trade)) % Dyes.Length : Of(seed, 2, Dyes.Length);
+        string cloth = Dyes[dye], other = Dyes[(dye + 1 + Of(seed, 3, 4)) % Dyes.Length];
         bool striped = U(seed, 4) < 0.45f;
         float front = 2.05f + 0.18f * U(seed, 5), high = front + 0.42f + 0.16f * U(seed, 6);
         r.Begin(KitPart.Plank, Oak);
@@ -185,7 +198,7 @@ public static partial class ChalkSquares
             return;
         }
         Roof(r, form, w, front, high, back, cloth, striped ? other : cloth, seed);
-        if (U(seed, 8) < 0.7f) ChalkParts.Cloth(r, striped ? cloth : Dyes[(Of(seed, 2, Dyes.Length) + 3) % Dyes.Length], new Vector3(0.13f, board - 0.02f, 0.085f), new Vector3(w - 0.13f, board - 0.02f, 0.085f), 0.62f, seed, 0.03f, 6, 0f);
+        if (U(seed, 8) < 0.7f) ChalkParts.Cloth(r, striped ? cloth : Dyes[(dye + 3) % Dyes.Length], new Vector3(0.13f, board - 0.02f, 0.085f), new Vector3(w - 0.13f, board - 0.02f, 0.085f), 0.62f, seed, 0.03f, 6, 0f);
         Wares(p, trade, 0.2f, w - 0.2f, board, 0.52f, seed);
         ChalkParts.Basket(r, new Vector3(w - 0.35f, 0f, 1.35f), 0.46f, 0.36f, trade == "apples" ? CityLooks.FlameDeep : trade == "wool" ? Wool : null);
         r.Box(Oak, new Vector3(0.3f, 0f, 1.2f), new Vector3(0.75f, 0.42f, 1.55f));

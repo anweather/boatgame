@@ -181,7 +181,9 @@ public class SquaresLaidTests
                 {
                     var piece = Kit(city).make(Thing(kind, seed * 37, trade));
                     if (piece == null) continue;
+                    int before = asked;
                     foreach (var g in piece.goods) asked += Rested(piece.recipe, g, $"{kind}, {trade}", wrong);
+                    if (kind is SquareKind.ClothStall or SquareKind.Kiosk) Assert.Greater(asked - before, 2, $"{city}'s {kind} of {trade} sells nothing");
                 }
         Assert.Greater(asked, 100, "goods were found");
         Assert.IsEmpty(wrong, $"{city}: {string.Join("; ", wrong.Take(12))}");
@@ -204,6 +206,8 @@ public class SquaresLaidTests
         return root.Keys.ToList().GroupBy(Root).Select(g => g.Select(v => skin.vertices[v]).ToList());
     }
 
+    const float BoardGap = 0.02f;
+
     static int Rested(KitRecipe r, SquareGoods g, string said, ISet<string> wrong)
     {
         List<Vector3> Solid(KitSolid s)
@@ -214,7 +218,7 @@ public class SquaresLaidTests
         }
         var goods = Enumerable.Range(g.solidsFrom, g.solidsTo - g.solidsFrom).Select(i => Solid(r.near[i])).Concat(Enumerable.Range(0, g.grownTo.Count).SelectMany(i => Grown(r.grown[i], g.GrownFrom(i), g.grownTo[i]))).Where(v => v.Count > 0).Select(v => (lo: v.Aggregate(Vector3.Min), hi: v.Aggregate(Vector3.Max))).ToList();
         var boards = Enumerable.Range(0, r.near.Count).Where(i => i < g.solidsFrom || i >= g.solidsTo).Select(i => Solid(r.near[i])).Select(v => (lo: v.Aggregate(Vector3.Min), hi: v.Aggregate(Vector3.Max))).ToList();
-        bool Over((Vector3 lo, Vector3 hi) a, (Vector3 lo, Vector3 hi) b) => a.lo.x < b.hi.x - 0.01f && a.hi.x > b.lo.x + 0.01f && a.lo.z < b.hi.z - 0.01f && a.hi.z > b.lo.z + 0.01f;
+        bool Over((Vector3 lo, Vector3 hi) a, (Vector3 lo, Vector3 hi) b) => a.lo.x < b.hi.x + BoardGap && a.hi.x > b.lo.x - BoardGap && a.lo.z < b.hi.z + BoardGap && a.hi.z > b.lo.z - BoardGap;
         foreach (var one in goods)
         {
             bool onAnother = goods.Any(o => !o.Equals(one) && Over(one, o) && o.lo.y < one.lo.y && o.hi.y > one.lo.y - 0.01f);
@@ -333,6 +337,35 @@ public class SquaresLaidTests
             int near = l.things.Count(t => (t.kind is SquareKind.WallBench or SquareKind.HandCart or SquareKind.ClothStall or SquareKind.Table or SquareKind.Kiosk) && t.on.Off(l.site.at) < radius * 0.5f);
             Assert.GreaterOrEqual(near, 3, $"{radius} m: {string.Join(", ", l.things.Select(t => $"{t.kind} {t.on.Off(l.site.at):0.0}"))}");
         }
+    }
+
+    [Test]
+    public void ACitysPeopleWearUndyedWoolAndAFewMutedDyes([Values("cap", "cone", "giant", "rookery", "salt", "stilt", "hulks")] string city)
+    {
+        var people = CityCloths.Of(KitBuildings.City(city).dyes, KitBuildings.PeopleFor(false));
+        Assert.AreEqual(6, people.clothes.Count);
+        Assert.AreEqual(3, people.everyday, "three undyed for most");
+        foreach (var cloth in people.clothes)
+        {
+            var c = cloth.dyed.Value;
+            Assert.Less(Mathf.Max(c.r, Mathf.Max(c.g, c.b)) - Mathf.Min(c.r, Mathf.Min(c.g, c.b)), 0.37f, "muted");
+        }
+        Assert.AreEqual(6, people.clothes.Select(c => c.dyed.Value).Distinct().Count());
+    }
+
+    [Test]
+    public void AFlameKeepsItsColour()
+    {
+        foreach (var night in new[] { CityNights.OwnOf("chalk"), CityNights.Warm })
+            foreach (float up in new[] { 0f, 0.5f, 1f })
+            {
+                var c = PostFlame.At(night.flame, up) * (PostFlame.Bright * 2f);
+                Assert.Less(c.r, 1f, "both its faces together are no brighter than the screen");
+                Assert.Less(c.b, c.r * 0.45f, "and never white");
+            }
+        Assert.AreEqual(CityNights.HomeLamp, CityNights.OwnOf("chalk").light, "home's own lamp light");
+        string shader = System.IO.File.ReadAllText(System.IO.Path.Combine(TestContext.CurrentContext.TestDirectory.Substring(0, TestContext.CurrentContext.TestDirectory.IndexOf("core", StringComparison.Ordinal)), "unity/Assets/Boat/Scripts/City/Game/Shaders/CityWindows.shader"));
+        StringAssert.Contains($"_Bright (\"Brightness\", Float) = {PostFlame.PaneBright.ToString(System.Globalization.CultureInfo.InvariantCulture)}", shader, "the bench burns a pane as the game does");
     }
 
     [Test]

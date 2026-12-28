@@ -400,6 +400,7 @@ IslandMaker/City/ChalkSquareBacks.cs
 IslandMaker/City/ChalkSquareHouses.cs
 IslandMaker/City/ChalkSquareTrades.cs
 IslandMaker/City/ChalkSquares.cs
+IslandMaker/City/CityCloths.cs
 IslandMaker/City/CityColours.cs
 IslandMaker/City/CityDress.cs
 IslandMaker/City/CityDressParts.cs

@@ -41,13 +41,21 @@ public static partial class SquareLaying
     static void ByTheWater(SquareLaid l, int seats)
     {
         var water = l.things.Find(t => t.kind == SquareKind.Fountain || t.kind == SquareKind.WallFountain);
-        if (water.kind != null) LampBy(l, water.on.mid, water.kind == SquareKind.Fountain ? 4.6f : 2.6f);
+        for (int k = 0; water.kind != null && k < (water.kind == SquareKind.Fountain ? 2 : 1); k++) LampBy(l, water.on.mid, water.kind == SquareKind.Fountain ? 3.9f : 2.6f);
         SeatsBefore(l, seats);
     }
 
     static void LampBy(SquareLaid l, Vector2 water, float off)
     {
-        if (Best(l, SquareKind.Lamp, p => (water - p).normalized, p => Mathf.Abs((p - water).magnitude - off) * 3f + OffMiddle(l, p) * 2f, out var on)) Put(l, SquareKind.Lamp, on);
+        if (Best(l, SquareKind.Lamp, p => (water - p).normalized, p => Mathf.Abs((p - water).magnitude - off) * 3f + OffMiddle(l, p) * 2f + BesideALamp(l, p, off * 1.5f), out var on)) Put(l, SquareKind.Lamp, on);
+    }
+
+    static float BesideALamp(SquareLaid l, Vector2 p, float far)
+    {
+        float s = 0f;
+        foreach (var t in l.things)
+            if (t.kind == SquareKind.Lamp) s += Mathf.Max(0f, far - (t.on.mid - p).magnitude) * 4f;
+        return s;
     }
 
     static void Carts(SquareLaid l, int most)

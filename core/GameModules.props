@@ -878,6 +878,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkSquareHouses.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkSquareTrades.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkSquares.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CityCloths.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityColours.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityDress.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityDressParts.cs"                   Module="islandmaker" />

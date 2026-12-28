@@ -52,6 +52,7 @@ public static class CapKit
     {
         earthwork = new("cap.tuff", CityLooks.CliffWorn, CityLooks.Mossed, null, CityLooks.CliffBare, "cap.tuff", CityLooks.CliffDeep, "cap.tuff", CityLooks.CliffWorn, CityLooks.CliffBare, CityLooks.CliffDeep, "cap.lilac", CityLooks.Moss),
         braced = true,
+        dyes = new Color[] { new(0.5f, 0.45f, 0.5f), new(0.4f, 0.45f, 0.31f), new(0.56f, 0.36f, 0.26f) },
         dress = (r, street, house) => SevenCitiesDress.Caps.Of(r, street, house),
         streetWall = CityLooks.TuffCourse,
         underFloor = Tuff,

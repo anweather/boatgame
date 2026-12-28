@@ -46,7 +46,7 @@ public static class CityWindows
         return night.Dark(hour) && since >= FarFrom(seed) && since < FarUntil(night, seed) ? 1f : 0f;
     }
 
-    public const float OthersLit = 0.4f, PaneDim = 0.45f, PaneTop = 0.62f, PaneReds = 0.55f;
+    public const float OthersLit = 0.46f, PaneDim = 0.45f, PaneTop = 0.62f, PaneReds = 0.55f;
 
     public static Color Pane(int seed, int pane, bool front, float up)
     {

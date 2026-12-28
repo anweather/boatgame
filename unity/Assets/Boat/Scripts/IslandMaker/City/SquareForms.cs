@@ -114,17 +114,34 @@ public static class SquareForms
         }, (i, _) => i is 1 or 2 ? back : CityLooks.FishSkin, true);
     }
 
+    const float Lowest = 0.25f, Highest = 1.15f, MatFrom = 0.02f;
+
     public static float Counter(KitRecipe piece, out float x0, out float x1, out float z)
     {
-        float best = 0f, high = 0.8f;
-        (x0, x1, z) = (0.2f, piece.frontage - 0.2f, piece.depth * 0.4f);
+        if (Board(piece, Lowest, Highest, 0.3f, out x0, out x1, out z) is > 0f and var board) return board;
+        return Board(piece, MatFrom, Lowest, 0.16f, out x0, out x1, out z);
+    }
+
+    static float Board(KitRecipe piece, float from, float to, float in_, out float x0, out float x1, out float z)
+    {
+        const float OneBoard = 0.012f, Longest = 0.5f;
+        float most = 0f, high = 0f;
+        (x0, x1, z) = (0f, 0f, 0f);
         foreach (var s in piece.near)
         {
-            s.Bounds(out var lo, out var hi);
-            float wide = hi.x - lo.x, deep = hi.z - lo.z;
-            if (hi.y < 0.25f || hi.y > 1.15f || wide * Mathf.Min(deep, 1f) <= best || deep < 0.25f) continue;
-            best = wide * Mathf.Min(deep, 1f);
-            (high, x0, x1, z) = (hi.y, lo.x + 0.08f, hi.x - 0.08f, lo.z + Mathf.Min(0.3f, deep * 0.5f));
+            s.Bounds(out _, out var top);
+            if (s.shape != SolidShape.Box || top.y < from || top.y > to) continue;
+            float area = 0f, left = float.MaxValue, right = float.MinValue, front = float.MaxValue, back = float.MinValue;
+            foreach (var o in piece.near)
+            {
+                o.Bounds(out var lo, out var hi);
+                if (o.shape != SolidShape.Box || Mathf.Abs(hi.y - top.y) > OneBoard || hi.x - lo.x < Longest) continue;
+                area += (hi.x - lo.x) * (hi.z - lo.z);
+                (left, right, front, back) = (Mathf.Min(left, lo.x), Mathf.Max(right, hi.x), Mathf.Min(front, lo.z), Mathf.Max(back, hi.z));
+            }
+            if (area <= most) continue;
+            most = area;
+            (high, x0, x1, z) = (top.y, left + 0.08f, right - 0.08f, front + Mathf.Min(in_, (back - front) * 0.5f));
         }
         return high;
     }

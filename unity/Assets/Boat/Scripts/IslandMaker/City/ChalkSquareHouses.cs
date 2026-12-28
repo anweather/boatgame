@@ -70,6 +70,8 @@ public static partial class ChalkSquares
         r.Place(ChalkThings.Heap(seed, "scales"), 5.4f, 1.3f, 0f, 0f);
     }
 
+    static readonly string[] Skins = { Flint, CityLooks.LimeFresh, Flint, CityLooks.LimeRose, CityLooks.LimeFresh, Flint, CityLooks.OldLimewash, CityLooks.LimeWeld, Flint, CityLooks.LimeFresh, CityLooks.LimeWoad };
+
     static void Row(SquarePiece p, bool walk, int seed)
     {
         var r = p.recipe;
@@ -78,7 +80,7 @@ public static partial class ChalkSquares
         float eaves = walk ? 5.15f : 4.6f;
         const float thick = 0.3f;
         bool jettied = U(seed, 1) < 0.35f, sideOn = U(seed, 2) < 0.68f;
-        string skin = Of(seed, 3, 4) switch { 0 => CityLooks.Limewash, 1 => Flint, 2 => CityLooks.OldLimewash, _ => Flint }, trim = skin == Flint ? White : Oak;
+        string skin = Skins[Of(seed, 3, Skins.Length)], trim = skin == Flint ? White : Oak;
         r.Box(Sarsen, new Vector3(0f, -0.6f, shop - 0.05f), new Vector3(w, 0.3f, d));
         r.Box(Flint, new Vector3(0f, 0.3f, d - thick), new Vector3(w, eaves, d));
         foreach (float x in new[] { 0f, w - thick }) r.Box(Flint, new Vector3(x, 0.3f, shop + thick), new Vector3(x + thick, eaves, d - thick));
@@ -141,7 +143,7 @@ public static partial class ChalkSquares
         r.Box(Iron, new Vector3(door + side * 0.36f - 0.03f, 1f, z + 0.09f), new Vector3(door + side * 0.36f + 0.03f, 1.14f, z + 0.12f));
         r.Box(CityLooks.Opening, new Vector3(x0, sill, z + 0.24f), new Vector3(x1, head, z + 0.27f));
         r.Glow(SolidShape.Box, CityLooks.Glow, new Vector3((x0 + x1) * 0.5f, (sill + head) * 0.5f, z + 0.225f), new Vector3(x1 - x0, head - sill, 0.02f), Quaternion.identity);
-        if (U(seed, 12) < 0.55f) r.Window(new Vector3(x0, sill, z + 0.2f), new Vector3(x1, head, z + 0.215f));
+        if (U(seed, 12) < 0.66f) r.Window(new Vector3(x0, sill, z + 0.2f), new Vector3(x1, head, z + 0.215f));
         r.Box(Oak, new Vector3(x0 - 0.08f, sill - 0.08f, z - 0.42f), new Vector3(x1 + 0.08f, sill, z + 0.2f));
         r.Box(paint, new Vector3(x0 - 0.05f, head + 0.02f, z - 0.05f), new Vector3(x1 + 0.05f, head + 0.12f, z + 0.08f));
         foreach (float t in new[] { 0.33f, 0.66f }) r.Box(Dark, new Vector3(Mathf.Lerp(x0, x1, t) - 0.035f, sill, z + 0.12f), new Vector3(Mathf.Lerp(x0, x1, t) + 0.035f, head, z + 0.19f));
@@ -169,7 +171,7 @@ public static partial class ChalkSquares
             bool shut = shutter != null && U(seed, 27 + k) < 0.22f;
             ChalkParts.Window(r, f, new ChalkHole(mid, sill, wide, head - sill), seed + k, shut ? null : shutter, !shut, 0.26f);
             if (shut) foreach (int s in new[] { -1, 1 }) r.Box(shutter, new Vector3(mid + (s < 0 ? -wide * 0.5f : 0.006f), sill, z + 0.02f), new Vector3(mid + (s < 0 ? -0.006f : wide * 0.5f), head, z + 0.07f));
-            else if (U(seed, 24 + k) < 0.6f) r.Window(new Vector3(mid - wide * 0.5f, sill, z + 0.18f), new Vector3(mid + wide * 0.5f, head, z + 0.195f));
+            else if (U(seed, 24 + k) < 0.85f) r.Window(new Vector3(mid - wide * 0.5f, sill, z + 0.18f), new Vector3(mid + wide * 0.5f, head, z + 0.195f));
             if (U(seed, 30 + k) < 0.35f)
             {
                 r.Box(Oak, new Vector3(mid - 0.42f, sill - 0.3f, z - 0.26f), new Vector3(mid + 0.42f, sill - 0.1f, z - 0.03f));

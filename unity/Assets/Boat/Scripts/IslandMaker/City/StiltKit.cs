@@ -52,6 +52,7 @@ public static class StiltKit
     {
         braced = true,
         ashore = LowHut,
+        dyes = new Color[] { new(0.46f, 0.3f, 0.21f), new(0.66f, 0.54f, 0.32f), new(0.33f, 0.36f, 0.4f) },
         dress = (r, street, house) => SevenCitiesDress.Stilt.Of(r, street, house),
         streetWall = CityLooks.BlackCourse,
         underFloor = Mud,
