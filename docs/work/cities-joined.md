@@ -34,11 +34,18 @@ All four are off without being asked for. Everybody in one game needs the same: 
 ## Checked
 
 - All 78 assemblies compile for the Editor, a Windows and a Mac player, and the 20 shaders the join touched, for Windows and the Mac.
+- Unity's older compiler takes the four shaders put together by hand or moved (peak's cloud, tone curve, beam, still water).
 - The lint ends "no errors", after the numbers below were written down.
 - **In full:** the core's tests of the fresh city (53), city kinds, kit (221), wing, dark places, people, light, base, faces, climate, far view, player (822), land plan and sky (760).
   **City, street, square, paving and kit classes** of the island maker (833) and the worn streets, trodden places and storm walks on raised islands (68). All pass now but the three named below.
 - **Home and the isles near it are the same to the bit as on develop** (kept prints of seeds 1, 2 and 3). The twenty great cities are not: briefs 495, 502 and 503 changed today's planner. Their prints were taken again.
 - The other core projects were built and not run. The whole island maker's set, the long tests (but for the cities' prints) and the tools that draw were not run.
+
+- **The tools' own tests** (1,242): 22 were red, all but three of them on the cities' branches already; ten are mended (four pages made again from the game's shaders and rules, a page's hand-over of the air, git's lists too long for a buffer, lists of modules). Left, twelve:
+  `see.mjs` has no door to the new pages; 5 page files hand out no shaders to the check; shaders of the deep and the cave still compile twice for what never changes; three tools start the game without its save folder;
+  paths of docs and tools that are named and not there; two C# files the page's turner no longer takes (`PaceKept`, `Learnt`); the diver's rules on the walking page are an older copy (made again, the page gives NaN).
+  The walking page's clouds must be made again on a machine with the Vulkan tools: `node tools/walk-page/clouds.mjs`.
+- **Four test classes no project listed had never run.** They do now: 25 pass, one is red (`TheRowStandsUnderAWallBesideTheWayWithOnePegFree(90210)`, the island of pools, off).
 
 **The tests known red:**
 
@@ -47,7 +54,7 @@ All four are off without being asked for. Everybody in one game needs the same: 
 | `OnlyTheChalkCityIsPavedSoFar` | gone: 503 took it out, for every city has a floor |
 | `NoCityOnAnyGroundItCanBeLaidOnFallsToTheStandIn` | **mended:** twelve plants had no colour as a dried roof, so such a city's far roofs were a brown stand-in; each has one now |
 | `EveryStreetLiesLevelAcrossAndNoGroundStandsAboveOne` (chalk) | kept, with today's count: Toth Street drops between two heights nearer than it can climb, and stands under its ground at 49 points where it was 42; the worst is 2.16 m, as before |
-| `FewStreetsSeeNoLandmarkAndTheOnesLaidStandClear` (cliff, seed 1) | left: 5 of 28 streets see no landmark and 4 are allowed; the streets were moved into their hill after the great houses were placed. It is today's planner, which gets no more mending |
+| `FewStreetsSeeNoLandmarkAndTheOnesLaidStandClear` (cliff, seed 1) | left: 5 of 28 streets see no landmark and 4 are allowed; most likely because the streets were moved into their hill after its landmarks were placed (not proved). It is today's planner, which gets no more mending |
 | `NoGroundDrawnOverTheSeaOnTheBoneCitysIslandLooksLikeTheSea` | **red, and on `feature/city-recipes` too, though no brief named it:** one spot of 2 m by the bone city's shore is painted as sea bed 0.2 m over the water |
 
 **Mended on the way:** `SeedOneMakesTheKeptIslands` was red on the cities' branches: the islands are the same to the bit, but new empty fields of a plan were counted. Three render passes would have written this machine's path into a build. An experiment and the erosion both had a class `StormHours`; `-paved-streets` was in two lists of what friends must share.
@@ -69,7 +76,7 @@ Nothing here was made longer by the join itself: the cities' branches brought it
 
 - **The faces' limit, 1,600 → 1,750 lines** (`bases.txt`): what friends are told of the wing, the chair, the rope, the baskets and the bell came into `Shared`, and four small faces more.
 - **`inside-known.txt`,** files over 400 lines, long methods, changing statics, unused: base 0 → 1 file (`CommandLine`, 52 switches more); faces 71 → 85 statics (what is handed in); land plan 7/105/34/7 → 9/115/36/17; city 15/59/81/33 → 16/58/87/46; player 3/10/45 → 5/13/45; sea 42 → 43 and land 81 → 82 statics; unused: games 1 → 3, island maker 156 → 159, sky 10 → 13, land 14 → 15, wing 1. New: the fresh city, 1 file and 15 methods.
-- **Built without Unity** (`core-share.txt`): island maker 99.9 → 99.8, sea 51.6 → 51.5, sky 70.1 → 69.6. **Runs in the browser** (`browser-first.txt`): island maker 63.2 → 61.3, land 69.5 → 68.9, save 15.9 → 15.8. All other modules rose.
+- **Built without Unity** (`core-share.txt`): island maker 99.9 → 99.8, sea 51.6 → 51.5, sky 70.1 → 69.6. **Runs in the browser** (`browser-first.txt`): island maker 63.2 → 61.3, land 69.5 → 68.9, save 15.9 → 15.8. The numbers that rose were left at develop's.
 - **`health.mjs`** is not on develop, only on `chore/1789-slow-mode-green`. It was borrowed and run on develop and on this branch, and not committed. Its kept list is from before the base was emptied, so the two are set beside each other. Scores, develop → here:
 
 | Module | Score | What moved it |

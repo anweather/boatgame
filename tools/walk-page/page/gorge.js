@@ -15,6 +15,7 @@ const handed = (at) => `#define saturate(x) clamp(x, 0.0, 1.0)
 #define SampleSH(n) skyLight(normalize(n))
 #define TransformWorldToShadowCoord(p) vec4(p, 1.0)
 #define AiredBy(c, f) hazed(c, ${at})
+#define AiredByAt(c, w) hazed(c, w)
 #define Aired(c, p) hazed(c, p)
 #define CloudShadow(p) 1.0
 #define PeakClouded(c, p) (c)
@@ -78,6 +79,7 @@ ${small ? '#define _ROCK_PLAIN\n' : ''}${begun}${handed('at_')}
 #define _SeaUnder 0.0
 #define UnderWater(a, b) vec3(0.0)
 #define AirSeen(a) 1.0
+#define AirSeenAt(w) 1.0
 #define _SeaLevel 0.0
 uniform vec4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf, _GorgeOld, _GorgeDark, _RockBand;
 uniform float under;
