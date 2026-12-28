@@ -86,8 +86,8 @@ public static partial class ChalkSquares
         foreach (float x in new[] { 0f, w - thick }) r.Box(Flint, new Vector3(x, 0.3f, shop + thick), new Vector3(x + thick, eaves, d - thick));
         float face = walk ? (jettied ? -0.18f : 0.12f) : 0f, from = walk ? up + 0.02f : up;
         Upstairs(r, w, face, from, eaves, skin, trim, seed);
-        SomebodyUp(r, seed);
         Shopfront(p, w, shop, up, walk ? White : skin, seed);
+        InTheEvening(r, seed);
         if (walk)
         {
             float bay = w / 2f;
@@ -154,11 +154,13 @@ public static partial class ChalkSquares
         if (U(seed, 11) < 0.4f) ChalkParts.Barrel(r, new Vector3(door - side * 0.72f, 0f, z - 0.36f), 0.5f, 0.75f);
     }
 
-    static void SomebodyUp(KitRecipe r, int seed)
+    static void InTheEvening(KitRecipe r, int seed)
     {
-        if (r.windows.Count < 2) return;
-        int k = Of(seed, 13, r.windows.Count);
-        (r.windows[0], r.windows[k]) = (r.windows[k], r.windows[0]);
+        int shop = r.windows.Count - 1;
+        if (shop < 1) return;
+        int lit = seed % 2 == 0 ? shop : Of(seed, 13, shop);
+        if (seed % 2 != 0) r.windows.RemoveAt(shop);
+        (r.windows[0], r.windows[lit]) = (r.windows[lit], r.windows[0]);
     }
 
     static void Upstairs(KitRecipe r, float w, float z, float y0, float y1, string skin, string trim, int seed)

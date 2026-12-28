@@ -53,11 +53,11 @@ All pictures are the **test bench's**. **No build was seen, walked or timed.** [
 | Asked | Now |
 |---|---|
 | 1. Flat colours | Every square's things and houses wear the pictures the city's own houses do: knapped flint and chalk in courses, straw, oak, lime wash, dyed cloth. Some houses are lime washed white, a few rose, yellow or blue. Each other city by its own kit |
-| 2. White lamps | Orange firelight, home's lamp colour. About half the shops and one upstairs window a house are lit, each its own strength, some shuttered. A lantern hangs over the basin, a second lamp stands by it |
+| 2. White lamps | Orange firelight, home's lamp colour. Every other house's shop is lit, and an upstairs window in the houses between, each its own strength, some shuttered. A lantern hangs over the basin, a second lamp stands by it |
 | 3. Nobody at seven | Two or three at lit tables or on seats, pairs talking under the walk, some walking home with a lamp. The same people as before; one may be asked at noon and again in the evening |
 | 4. Goods in the air | Stilt city 47 cm, salt city 43 cm, small gaps in three others. All within 1 cm in the eight cities, held by a test. The stilt city has two low tables a stall |
 | 5. The basin | Clear water over its floor, the sky in it at a glance, light playing on it, rings where it falls |
-| 6. The Haho Stone | Seats round the stone, the stall and the kiosk drawn in to it; the ways people walk are still free |
+| 6. The Haho Stone | Two seats 2 m from the stone, a handcart and a stall 3 m from it, the kiosk 4 m, a table 7 m. Before, the square had seats and kiosks only, from 2.4 m. 145 ways people walk across Tonos's squares were tried, none is blocked. The other squares follow the same rule |
 | 7. One grey | Chalk was done by brief 502. The other cities: undyed wool, about a third in a muted dye of the place. **Not by trade:** a dye goes by the person |
 
 **Why the bench was warm and the game white.** A player's build gives each city its own night; the chalk city's was tallow, almost white, at 2.4 times the screen's brightest. The bench never turned that on, and drew an orange nobody saw. Now both read one set of numbers, and the bench has the city's own night.
@@ -69,7 +69,7 @@ All pictures are the **test bench's**. **No build was seen, walked or timed.** [
 | things | 69,072 triangles, 3 draws | 70,550, 22 draws | 17,228, 1 draw |
 | houses round it | 50,240, 1 draw | 50,096, 19 draws | 16,546, 1 draw |
 
-The new draws are all the material library's, one a stuff, only for a square within 65 m. Laying Tonos: 2.4 s off the main thread, was 1.9 s.
+The new draws are all the material library's, one a stuff, only for a square within 65 m. Laying Tonos: 2.3 s off the main thread, was 1.9 s.
 
 **Not right, or not known**
 - **The 120 frames a second are not proved.** If the 41 draws are too many, `SquaresLaid.PaintedMost` (20) is the one number to lower.
