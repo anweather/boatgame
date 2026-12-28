@@ -33,7 +33,7 @@ export default {
     if (!existsSync(here.game)) throw new Error('no build: node tools/make/build.mjs first');
     const table = path.join(ctx.folder, 'places.csv'), log = path.join(ctx.folder, 'places.log');
     for (const f of [table, log]) rmSync(f, { force: true });
-    await runGame(playing(normalGame, ['-screen-width', '1280', '-screen-height', '720', '-screen-fullscreen', '0', '-bench', table, '-bench-views', places.join(','), '-bench-seconds', '3', '-logFile', log]), { timeoutSeconds: 420 });
+    await runGame(playing(normalGame, ['-screen-width', '1280', '-screen-height', '720', '-screen-fullscreen', '0', '-bench', table, '-bench-views', places.join(','), '-bench-settle', '6', '-bench-seconds', '3', '-logFile', log]), { timeoutSeconds: 420 });
     const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
     return judged({ log: read(log), table: read(table) });
   },
