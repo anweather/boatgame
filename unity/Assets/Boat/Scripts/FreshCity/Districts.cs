@@ -15,8 +15,10 @@ public sealed class District
 public sealed class Districts
 {
     public const string Quay = "quay", MarketPlace = "market", Core = "old core", Great = "great house", Works = "works", Poor = "poor rows", Upper = "upper town", Later = "new town", Gardens = "gardens";
-    public const float MarketLeast = 92f, MarketMost = 180f, GreatLeast = 105f, GreatMost = 230f, CityReach = 330f, FordOff = 60f;
+    public static readonly string[] Kinds = { Quay, MarketPlace, Core, Great, Works, Poor, Upper, Later, Gardens };
+    public const float CityReach = 330f, FordOff = 60f;
 
+    public CityRecipe Recipe => read.Recipe;
     public readonly LandRead read;
     public readonly List<District> all = new();
     public readonly int[] of;
@@ -35,16 +37,17 @@ public sealed class Districts
         FordFound();
         var fromFord = Walk(ford);
         var fromFields = Walk(fields);
-        market = Best(p => InReach(fromQuay, quay, p, MarketLeast, MarketMost), p => fromQuay[p] + (hasFord ? fromFord[p] * 0.8f : 0f) + fromFields[p] * 0.8f + Level(p, 26f) * 60f + Flooded(p, 24f) * 200f + Mathf.Max(0f, 45f - read.toStream[p]) * 4f);
+        var (m, g) = (Recipe.market, Recipe.great);
+        market = Best(p => InReach(fromQuay, quay, p, m.least, m.most), p => fromQuay[p] + (hasFord ? fromFord[p] * 0.8f : 0f) + fromFields[p] * 0.8f + Level(p, 26f) * m.level + Flooded(p, 24f) * m.dry + Mathf.Max(0f, 45f - read.toStream[p]) * 4f);
         fromMarket = Walk(market);
-        great = Best(p => InReach(fromMarket, market, p, GreatLeast, GreatMost), p => -(Sees(p) * 2.2f + Mathf.Clamp(read.ridge[p], -2f, 8f) * 0.3f + Mathf.Clamp(read.Height(p) - read.Height(market), 0f, 22f) * 0.11f - Level(p, 24f) * 1.3f - fromMarket[p] * 0.004f - Flooded(p, 24f) * 5f));
+        great = Best(p => InReach(fromMarket, market, p, g.least, g.most), p => -(Sees(p) * g.seen + Mathf.Clamp(read.ridge[p], -2f, 8f) * g.ridge + Mathf.Clamp(read.Height(p) - read.Height(market), 0f, g.heightMost) * g.height - Level(p, 24f) * g.level - fromMarket[p] * g.near - Flooded(p, 24f) * 5f));
         works = Best(p => InReach(fromMarket, market, p, 70f, 250f) && (p - great).magnitude > 110f, p => Downwind(p) * -1.3f + Mathf.Abs(read.toStream[p] - 14f) * 0.03f + (Downstream(p) ? 0f : 1.6f) + Level(p, 22f) * 1.2f + Flooded(p, 14f) * 2f + fromQuay[p] * 0.003f + Mathf.Max(0f, 55f - FreshLines.Off(p, quay, market)) * 0.06f);
         inland = Along(fields);
         Named();
         of = Grown();
     }
 
-    public static float Easy(float grade) => 1f + grade * grade * 90f + Mathf.Max(0f, grade - 0.16f) * 30f;
+    public float Easy(float grade) => 1f + grade * grade * Recipe.climb.minds + Mathf.Max(0f, grade - Recipe.climb.steepFrom) * Recipe.climb.steepMinds;
 
     public float Cost(int a, int b, float step)
     {
@@ -66,7 +69,7 @@ public sealed class Districts
         for (int c = 0; c < h.v.Length; c++)
         {
             var p = h.At(c);
-            if (h.v[c] < LandRead.WavesReach || (p - quay).magnitude > CityReach || !may(p)) continue;
+            if (h.v[c] < read.WavesReach || (p - quay).magnitude > CityReach || !may(p)) continue;
             float s = cost(p);
             if (s >= least) continue;
             least = s;
@@ -177,20 +180,22 @@ public sealed class Districts
 
     void Named()
     {
-        var o = read.harbour;
-        float rise = read.Height(great) - read.Height(market);
-        void Add(string kind, Vector2 at, float before, float reach, float apart, float wants, Color paint, string why) => all.Add(new District { kind = kind, at = at, before = before, reach = reach, apart = apart, wants = wants, paint = paint, why = why });
-        Add(Quay, quay, 0f, 46f, 0f, 3600f, new Color(0.36f, 0.55f, 0.72f), $"ships' water {Mathf.RoundToInt(o.deepOff)} m off the shore, {Mathf.RoundToInt(o.sheltered * 100f)} in 100 of the open sea shut out, the best of the whole shore");
-        Add(MarketPlace, market, 0f, 44f, 0f, 3400f, new Color(0.93f, 0.72f, 0.3f), hasFord ? $"where the way up from the quay, the ford and the way inland come together, {Mathf.RoundToInt(read.Height(market))} m over the sea" : "where the way up from the quay and the way inland come together");
-        Add(Core, Vector2.Lerp(quay, market, 0.55f), 6f, 82f, 0f, 11000f, new Color(0.8f, 0.45f, 0.35f), "the first houses, between the landing and the market, on dry ground over the flood");
-        Add(Great, great, 0f, 40f, 0f, 3400f, new Color(0.62f, 0.4f, 0.68f), $"{Mathf.RoundToInt(rise)} m over the market, seen from {(SeenFrom(market, great, 8f) ? "the market" : "the ways up")}{(SeenFrom(quay, great, 8f) ? ", the quay" : "")}{(SeenFrom(quay + seaward * 260f, great, 8f) ? " and ships coming in" : "")}");
-        Add(Works, works, 0f, 62f, 2f, 6500f, new Color(0.5f, 0.42f, 0.36f), $"by the stream {(Downstream(works) ? "below" : "beside")} the market's water and {(Downwind(works) > 0.1f ? "downwind of it" : "as far out of its wind as the stream allows")}: smiths, tanners, dyers");
-        var poor = Toward(works, quay, 62f);
-        Add(Poor, poor, 14f, 78f, 1f, 6000f, new Color(0.62f, 0.58f, 0.48f), "beside the works and the wet ground, where the work is and nobody else would build");
-        var up = Upwards();
-        Add(Upper, up, 10f, 84f, 3f, 10000f, new Color(0.78f, 0.6f, 0.66f), $"below the great house, {(read.shelter[up] > 0.3f ? "in the lee of the hill" : "in clean air upwind of the works")}, with the view");
-        Add(Later, inland, 22f, 92f, 3f, 15000f, new Color(0.7f, 0.68f, 0.42f), "grown later beside the way inland, when the core was full");
-        Add(Gardens, Garden(), 18f, 90f, 0f, 6500f, new Color(0.45f, 0.7f, 0.35f), $"the levelest soil near the market, {(read.toStream[Garden()] < 60f ? "with the stream beside it" : "rain fed")}, too good to build on");
+        foreach (var d in Recipe.districts)
+        {
+            var at = PlaceOf(d.kind);
+            all.Add(new District { kind = d.kind, at = at, before = d.before, reach = d.reach, apart = d.apart, wants = d.wants, paint = new Color(d.paint[0], d.paint[1], d.paint[2]), why = Told(!hasFord && d.whyNoFord != null ? d.whyNoFord : d.why, at) });
+        }
+    }
+
+    Vector2 PlaceOf(string kind) => kind switch { Quay => quay, MarketPlace => market, Core => Vector2.Lerp(quay, market, 0.55f), Great => great, Works => works, Poor => Toward(works, quay, 62f), Upper => Upwards(), Later => inland, _ => Garden() };
+
+    string Told(string why, Vector2 at)
+    {
+        string Metres(float m) => Mathf.RoundToInt(m).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return why.Replace("{deep}", Metres(read.harbour.deepOff)).Replace("{shut}", Metres(read.harbour.sheltered * 100f)).Replace("{high}", Metres(read.Height(at))).Replace("{over}", Metres(read.Height(at) - read.Height(market)))
+            .Replace("{seen}", $"{(SeenFrom(market, at, 8f) ? "the market" : "the ways up")}{(SeenFrom(quay, at, 8f) ? ", the quay" : "")}{(SeenFrom(quay + seaward * 260f, at, 8f) ? " and ships coming in" : "")}")
+            .Replace("{stream}", Downstream(at) ? "below" : "beside").Replace("{wind}", Downwind(at) > 0.1f ? "downwind of it" : "as far out of its wind as the stream allows")
+            .Replace("{lee}", read.shelter[at] > 0.3f ? "in the lee of the hill" : "in clean air upwind of the works").Replace("{wet}", read.toStream[at] < 60f ? "with the stream beside it" : "rain fed");
     }
 
     static Vector2 Toward(Vector2 a, Vector2 b, float far) => a + (b - a).normalized * Mathf.Min(far, (b - a).magnitude * 0.6f);
@@ -207,7 +212,7 @@ public sealed class Districts
         float Dear(int a, int b, float step)
         {
             if (h.v[b] < 0.8f) return float.MaxValue;
-            return step * (1f + read.slope.v[b] * 3f + (read.toStream.v[b] < 3f ? 9f : 0f) + (read.slope.v[b] > LandRead.Steep ? 4f : 0f) + Mathf.Abs(h.v[b] - h.v[a]) / step * 4f);
+            return step * (1f + read.slope.v[b] * 3f + (read.toStream.v[b] < 3f ? 9f : 0f) + (read.slope.v[b] > read.Steep ? 4f : 0f) + Mathf.Abs(h.v[b] - h.v[a]) / step * 4f);
         }
         var asks = new List<(float own, int d, int c)>();
         for (int d = 0; d < all.Count; d++)

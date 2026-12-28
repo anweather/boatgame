@@ -1737,6 +1737,9 @@
     <GameModuleFile Include="$(Game)MadeIslands/ValleyIslePlaces.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ViewTrails.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/WildWoods.cs"                             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)FreshCity/CityPromises.cs"                            Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/CityRecipe.cs"                              Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/CityRecipes.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Districts.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshCity.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshIsland.cs"                             Module="freshcity" />
@@ -1749,6 +1752,8 @@
     <GameModuleFile Include="$(Game)FreshCity/LandRead.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Levelled.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/MainWays.cs"                                Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/RecipeRead.cs"                              Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/RecipeText.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/SideStreets.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LegendGrounds.cs"           Module="legend" />
     <GameModuleFile Include="$(Game)Legend/BeastBones.cs"                                 Module="legend" />

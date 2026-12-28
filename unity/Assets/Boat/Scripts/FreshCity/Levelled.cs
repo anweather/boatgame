@@ -17,8 +17,20 @@ public sealed class FreshStrip
 
 public sealed class Levelled
 {
-    public const float WallHigh = 2.6f, Drop = 1f, WallsApart = 1.6f, BehindBy = 0.55f, HallWide = 14f, HeldFrom = 0.45f, WorthShare = 0.42f, HouseDeep = 13.5f, LeastDeep = 7.9f, Shoulder = 0.7f, CartGrade = 0.1f, SideGrade = 0.13f, TerraceGrade = 0.045f, Turf = 0.67f, Edge = 420f, OverSea = 2f, OverDeck = 1.55f, Look = 1f, Fine = 0.5f;
-    public const float MarketRadius = 19f, QuayRadius = 14f, GreatRadius = 15f;
+    public const float Drop = 1f, WallsApart = 1.6f, BehindBy = 0.55f, HeldFrom = 0.45f, Shoulder = 0.7f, Turf = 0.67f, Edge = 420f, OverSea = 2f, OverDeck = 1.55f, Look = 1f, Fine = 0.5f;
+    public const float QuayRadius = 14f;
+
+    public CityRecipe Recipe => read.Recipe;
+    public float WallHigh => Recipe.ground.wallHigh;
+    public float HallWide => Recipe.great.wide;
+    public float WorthShare => Recipe.ground.worth;
+    public float HouseDeep => Recipe.ground.houseDeep;
+    public float LeastDeep => Recipe.ground.leastDeep;
+    public float CartGrade => Recipe.ground.cartGrade;
+    public float SideGrade => Recipe.ground.sideGrade;
+    public float TerraceGrade => Recipe.ground.terraceGrade;
+    public float MarketRadius => Recipe.market.radius;
+    public float GreatRadius => Recipe.great.radius;
 
     public readonly MainWays main;
     public readonly LandRead read;
@@ -40,13 +52,13 @@ public sealed class Levelled
         before = LandField.Of((int)(Edge * 2f / Fine) + 1, Fine, new Vector2(Mathf.Round(mid.x), Mathf.Round(mid.y)) - new Vector2(Edge, Edge), p => read.land.worn[p]);
         Court("landing", "the landing", d.quay - d.seaward * 6f, QuayRadius, 3f);
         Court("market", "the market", d.market, MarketRadius, 9f);
-        Court("great", "the hall's court", d.great, GreatRadius, 5f);
+        Court("great", Recipe.great.court, d.great, GreatRadius, 5f);
         var hard = new FreshWay { name = "The Hard", why = "from the ships to the landing", main = true, rank = RoadRank.Major, half = 4f };
         var to = courts[0].at - d.read.harbour.shore;
         for (int k = 0; k <= 4; k++) hard.line.Add(new Vector3(d.read.harbour.shore.x + to.x * k / 4f, Mathf.Lerp(OverDeck, courts[0].y, k / 3f), d.read.harbour.shore.y + to.y * k / 4f));
         foreach (var w in main.all)
         {
-            Graded(w, w.main ? CartGrade : SideGrade);
+            Graded(w, w.stair ? Recipe.ground.stairGrade : w.main ? CartGrade : SideGrade);
             ways.Add(w);
         }
         ways.Add(hard);
@@ -88,7 +100,7 @@ public sealed class Levelled
     {
         var c = courts[2];
         float best = float.MaxValue;
-        foreach (float deep in new[] { 40f, 34f, 28f })
+        foreach (float deep in Recipe.great.deeps)
             for (int k = 0; k < 48; k++)
             {
                 float a = k * Mathf.PI / 24f, low = c.y, high = c.y, wet = 0f;
@@ -102,7 +114,7 @@ public sealed class Levelled
                         if (!Kept(p, false)) wet += 1f;
                         clear &= !ways.Exists(w => w.Nearest(p, out _) < w.half + 1f);
                     }
-                float cost = Mathf.Max(high - c.y, c.y - low) * 2f + (40f - deep) * 0.12f + wet * 3f - Vector2.Dot(-way, (main.districts.market - c.at).normalized) * 2.5f + (clear ? 0f : 60f);
+                float cost = Mathf.Max(high - c.y, c.y - low) * 2f + (Recipe.great.deeps[0] - deep) * 0.12f + wet * 3f - Vector2.Dot(-way, (main.districts.market - c.at).normalized) * 2.5f + (clear ? 0f : 60f);
                 if (cost >= best) continue;
                 (best, hallAt, hallFront, hallDeep) = (cost, at, -way, deep);
             }
@@ -203,7 +215,7 @@ public sealed class Levelled
         return s;
     }
 
-    static float Share(FreshStrip s)
+    float Share(FreshStrip s)
     {
         int holds = 0;
         foreach (var side in s.deep)
@@ -214,7 +226,7 @@ public sealed class Levelled
 
     static bool Worth(FreshWay w) => w.kind != CityStreetKind.Lane;
 
-    bool Kept(Vector2 p, bool raised) => read.toStream[p] > 5f && (raised ? before[p] > 0.35f : read.Dry(p) && before[p] > LandRead.WavesReach);
+    bool Kept(Vector2 p, bool raised) => read.toStream[p] > 5f && (raised ? before[p] > 0.35f : read.Dry(p) && before[p] > read.WavesReach);
 
     void Shaped()
     {

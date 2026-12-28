@@ -5,12 +5,13 @@ using UnityEngine;
 // Step 8 of a fresh city (#1792): work and life. What the planner found is told as the plain record every part of the game reads (CityPlan: streets, places, plots, what stands in the streets), with none of today's planner asked: the paving, the squares' rules, the houses, the walls and the people take it from there. Then what the days need: lamps where the next is always seen, a well, a trough, a tree or a bench at the corners given to them, nets and boats by the landing, wood and barrels in the lanes, fields and gardens on the good soil.
 public sealed class FreshLife
 {
-    public const float LampMain = 15f, LampSide = 24f, Carry = 85f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, CornerRound = 4.2f, PierPast = 14f, GardenRound = 42f, FieldRound = 95f, SquareSunk = 0.1f, Tucked = 1f;
+    public const float Carry = 85f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, CornerRound = 4.2f, PierPast = 14f, SquareSunk = 0.1f, Tucked = 1f;
 
     public readonly FreshPlots plots;
     public readonly Levelled level;
     public readonly CityPlan plan;
     readonly Districts districts;
+    CityRecipe Recipe => level.Recipe;
 
     public FreshLife(FreshPlots plots, string name, int seed)
     {
@@ -18,10 +19,10 @@ public sealed class FreshLife
         level = plots.level;
         districts = plots.districts;
         var harbour = districts.read.harbour;
-        var theme = System.Array.Find(CityThemes.All, t => t.home == level.read.land.shape.recipe.biome.id);
+        var theme = Recipe.Theme;
         plan = new CityPlan
         {
-            theme = theme, name = name, centre = districts.market, market = districts.market, marketRadius = Levelled.MarketRadius, radius = 260f, wind = districts.read.land.weatherFrom,
+            theme = theme, name = name, centre = districts.market, market = districts.market, marketRadius = level.MarketRadius, radius = 260f, wind = districts.read.land.weatherFrom,
             quay = harbour.shore, seaward = harbour.seaward, quayEnd = harbour.shore + harbour.seaward * (harbour.deepOff + PierPast), housesWanted = plots.Houses, landShare = 1f,
         };
         plan.anchorage = plan.quayEnd + harbour.seaward * 40f;
@@ -134,12 +135,12 @@ public sealed class FreshLife
     {
         foreach (var w in level.ways.OrderBy(w => w.main ? 0 : 1))
         {
-            float every = w.main ? LampMain : LampSide, gone = every * 0.5f;
+            float every = w.main ? Recipe.evening.lampMain : Recipe.evening.lampSide, gone = every * 0.5f;
             int side = 0;
             for (int k = 1; k < w.line.Count; k++)
             {
                 gone += (w.Flat(k) - w.Flat(k - 1)).magnitude;
-                if (gone < every || w.name == "Down Road" && districts.At(w.Flat(k)) == null) continue;
+                if (gone < every || w.outward && districts.At(w.Flat(k)) == null) continue;
                 var way = Levelled.Side(w, k, side);
                 var at = w.Flat(k) + way * (w.half + 0.45f);
                 if (plan.furniture.Exists(f => f.kind == "lamp post" && (f.at - at).magnitude < every * 0.7f)) continue;
@@ -161,7 +162,7 @@ public sealed class FreshLife
                 var to = (districts.great - c.at).normalized;
                 Put("bench", c.at - to * 3.6f, to, new Vector2(to.y, -to.x));
             }
-            if (c.reason == "shrine") Put(CitySquares.Stone, c.at + way * 3f, way, way);
+            if (c.reason == "shrine") Put(Recipe.things.shrine, c.at + way * 3f, way, way);
         }
         foreach (var (at, reason) in plots.streets.ends)
         {
@@ -185,7 +186,7 @@ public sealed class FreshLife
     void ByTheWater()
     {
         var along = new Vector2(plan.seaward.y, -plan.seaward.x);
-        string[] kinds = { "net rack", "boat drawn up", "fish rack", "boat drawn up", "net rack", "handcart" };
+        string[] kinds = Recipe.things.shore;
         for (int k = 0; k < 12; k++)
         {
             float off = (k / 2 + 1) * 7.5f * (k % 2 == 0 ? 1f : -1f);
@@ -201,7 +202,7 @@ public sealed class FreshLife
 
     void ByTheHouses()
     {
-        string[] poor = { "woodpile", "washing line", "water butt", "net rack", "handcart" }, rest = { "water butt", "bench", "woodpile", "handcart" };
+        string[] poor = Recipe.things.poor, rest = Recipe.things.doors;
         foreach (var p in plots.all)
         {
             if (!p.Home || U(p.at, 1) > 0.42f) continue;
@@ -262,8 +263,8 @@ public sealed class FreshLife
             shape.beds.Ran(r);
         }
         plan.wall = CityWalls.Lay(shape, plan);
-        var garden = districts.Kind(Districts.Gardens).at;
-        shape.fields.Add(new FieldPatch { at = garden, radius = GardenRound, plotLong = 22f, plotShort = 12f, turn = 0.4f, seed = shape.recipe.seed });
-        shape.fields.Add(new FieldPatch { at = districts.fields, radius = FieldRound, turn = 1.1f, seed = shape.recipe.seed + 1 });
+        var garden = districts.all.Find(d => d.kind == Districts.Gardens);
+        if (garden != null && Recipe.things.garden > 0f) shape.fields.Add(new FieldPatch { at = garden.at, radius = Recipe.things.garden, plotLong = 22f, plotShort = 12f, turn = 0.4f, seed = shape.recipe.seed });
+        if (Recipe.things.field > 0f) shape.fields.Add(new FieldPatch { at = districts.fields, radius = Recipe.things.field, turn = 1.1f, seed = shape.recipe.seed + 1 });
     }
 }

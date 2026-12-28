@@ -111,20 +111,25 @@ function lightFrom(sky) {
   return made;
 }
 
-function laidIsland(t, o, folder) {
-  const kept = o.laid && existsSync(join(folder, 'scene.json')), whole = () => JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
-  if (kept && !o.refar) return whole();
+export function dllOf(t) {
   const dll = join(build, 'laid/ashorelaid.dll');
   const since = Math.max(newest(join(here, 'Laid')), newest(scripts), newest(join(root, 'core/UnityMath')));
   if (!existsSync(dll) || statSync(dll).mtimeMs < since) {
     run(t.dotnet, ['build', join(here, 'Laid'), '-c', 'Release', '-o', join(build, 'laid')], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
+  return dll;
+}
+
+function laidIsland(t, o, folder) {
+  const kept = o.laid && existsSync(join(folder, 'scene.json')), whole = () => JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
+  if (kept && !o.refar) return whole();
+  const dll = dllOf(t);
   if (kept) {
     console.log(run(t.dotnet, [dll, 'far', folder, String(o.seed), String(o.key), '0', ...(o.plants ? ['--plants'] : [])], t.env).trim());
     return whole();
   }
-  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--paving', o.paving || 'none', '--dials', o.dials || 'none', '--city', o.city || 'none', ...(o.city ? ['-town-nights'] : []), ...(['lived', 'paved'].includes(o.city) && !process.env.BENCH_RIBBONS ? ['-paved-streets'] : []), ...(o.houses ? ['-chalk-houses', '-city-houses-whole'] : []), '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, ...(o.rained ? ['--rained', o.rained, '--rained-side', o.rainedSide] : []), '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.truly ? ['-true-size'] : []), ...(o.was ? ['--was'] : []), ...(o.whole ? ['--whole'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
+  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--paving', o.paving || 'none', '--dials', o.dials || 'none', '--city', o.city || 'none', '--recipe', o.recipe || 'none', ...(o.city ? ['-town-nights'] : []), ...(['lived', 'paved'].includes(o.city) && !process.env.BENCH_RIBBONS ? ['-paved-streets'] : []), ...(o.houses ? ['-chalk-houses', '-city-houses-whole'] : []), '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, ...(o.rained ? ['--rained', o.rained, '--rained-side', o.rainedSide] : []), '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.truly ? ['-true-size'] : []), ...(o.was ? ['--was'] : []), ...(o.whole ? ['--whole'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
   if (o.beasts || o.gorge || o.city || o.paving) console.log(told.trim());
   return JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
 }

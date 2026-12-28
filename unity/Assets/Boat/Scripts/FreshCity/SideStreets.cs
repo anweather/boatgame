@@ -14,7 +14,19 @@ public sealed class FreshCorner
 
 public sealed class SideStreets
 {
-    public const float LaneHalf = 1.6f, CrossEvery = 46f, CrossApart = 30f, CrossMost = 62f, CrossLeast = 13f, Steepest = 0.62f, EndSees = 58f, WaterWithin = 75f, StairsFrom = 0.2f;
+    public const float EndSees = 58f;
+    public const string ToTheFields = "out to the fields", HallSeen = "view of the hall";
+    public static readonly string[] CornerReasons = { "tree", "shop", "shrine", "well" };
+
+    StreetsRecipe Asked => level.Recipe.streets;
+    float LaneHalf => Asked.laneHalf;
+    float CrossEvery => Asked.crossEvery;
+    float CrossApart => Asked.crossApart;
+    float CrossMost => Asked.crossMost;
+    float CrossLeast => Asked.crossLeast;
+    float Steepest => Asked.steepest;
+    float WaterWithin => Asked.waterWithin;
+    float StairsFrom => Asked.stairsFrom;
 
     public readonly Levelled level;
     public readonly List<FreshCorner> corners = new();
@@ -40,7 +52,7 @@ public sealed class SideStreets
         for (float t = 2f; t < far - 2f; t += 2f)
         {
             var p = Vector2.Lerp(a, b, t / far);
-            if (!level.read.Dry(p) || level.read.toStream[p] < 4f || level.before[p] < LandRead.WavesReach) return false;
+            if (!level.read.Dry(p) || level.read.toStream[p] < 4f || level.before[p] < level.read.WavesReach) return false;
             if (level.ByTheHall(p, LaneHalf + 1.5f)) return false;
             foreach (var w in level.ways)
                 if (System.Array.IndexOf(but, w) < 0 && w.Nearest(p, out _) < w.half + LaneHalf + 2f) return false;
@@ -53,7 +65,7 @@ public sealed class SideStreets
     {
         float far = (b - a).magnitude;
         bool steep = Mathf.Abs(ya - yb) / Mathf.Max(1f, far) > StairsFrom;
-        var w = new FreshWay { name = FreshTerraces.Name(lanes++ * 5 + 2, steep ? "Steps" : "Lane"), why = why, rank = RoadRank.Lane, kind = CityStreetKind.Lane, half = LaneHalf };
+        var w = new FreshWay { name = level.Recipe.RowName(lanes++ * 5 + 2, steep ? "Steps" : "Lane"), why = why, rank = RoadRank.Lane, kind = CityStreetKind.Lane, half = LaneHalf };
         var line = new List<Vector2> { a };
         int n = Mathf.Max(2, Mathf.RoundToInt(far / 3f));
         var side = new Vector2((b - a).y, -(b - a).x) / Mathf.Max(far, 1f);
@@ -78,7 +90,7 @@ public sealed class SideStreets
             {
                 int k = first ? 0 : w.line.Count - 1;
                 var end = w.Flat(k);
-                if (w.name == "Down Road" && !first || Meets(w, end)) continue;
+                if (w.outward && !first || Meets(w, end)) continue;
                 var on = (end - w.Flat(first ? 2 : w.line.Count - 3)).normalized;
                 float least = float.MaxValue;
                 Vector2 to = default;
@@ -212,7 +224,7 @@ public sealed class SideStreets
         cells.Reverse();
         cells[0] = On(from, cells[0], out float ya);
         cells[cells.Count - 1] = On(to, cells[cells.Count - 1], out float yb);
-        var link = new FreshWay { name = FreshTerraces.Name(lanes++ * 5 + 2, "Lane"), why = "joins rows that lay apart", rank = RoadRank.Lane, kind = CityStreetKind.Lane, half = LaneHalf + 0.3f };
+        var link = new FreshWay { name = level.Recipe.RowName(lanes++ * 5 + 2, "Lane"), why = "joins rows that lay apart", rank = RoadRank.Lane, kind = CityStreetKind.Lane, half = LaneHalf + 0.3f };
         foreach (var p in FreshLines.Even(FreshLines.Eased(cells, 3), 3f)) link.line.Add(new Vector3(p.x, level.before[p], p.y));
         level.Graded(link, 0.16f);
         return link;
@@ -236,9 +248,9 @@ public sealed class SideStreets
                 int k = first ? 0 : w.line.Count - 1;
                 var end = w.Flat(k);
                 if (Meets(w, end) || Mathf.Abs(end.x) + Mathf.Abs(end.y) < 1f) continue;
-                if (w.name == "Down Road")
+                if (w.outward)
                 {
-                    ends.Add((end, "out to the fields"));
+                    ends.Add((end, ToTheFields));
                     continue;
                 }
                 var on = (end - w.Flat(first ? 2 : w.line.Count - 3)).normalized;
@@ -285,12 +297,12 @@ public sealed class SideStreets
             c.reason = "well";
             wells.Add(c.at);
         }
-        string[] rest = { "tree", "shop", "shrine" };
+        string[] rest = Asked.corners;
         int n = 0;
         foreach (var c in corners.Where(c => c.reason == null).OrderBy(c => (c.at - d.market).magnitude))
         {
             bool sees = d.SeenFrom(c.at, d.great, 9f) && (c.at - d.great).magnitude > 60f;
-            c.reason = sees && n % 2 == 1 ? "view of the hall" : rest[n % rest.Length];
+            c.reason = sees && n % 2 == 1 ? HallSeen : rest[n % rest.Length];
             n++;
         }
     }

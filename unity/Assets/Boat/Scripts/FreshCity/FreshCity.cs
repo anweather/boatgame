@@ -12,9 +12,9 @@ public sealed class FreshCity
     public readonly FreshPlots plots;
     public readonly FreshLife life;
 
-    public FreshCity(IslandShape shape, Vector2 weatherFrom, string name, int seed)
+    public FreshCity(IslandShape shape, Vector2 weatherFrom, string name, int seed, CityRecipe recipe = null)
     {
-        land = new FreshLand(shape, weatherFrom);
+        land = new FreshLand(shape, weatherFrom, recipe);
         read = new LandRead(land);
         districts = new Districts(read);
         ways = new MainWays(districts);

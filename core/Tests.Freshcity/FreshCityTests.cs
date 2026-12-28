@@ -33,9 +33,9 @@ public class FreshCityTests
     public void TheHarbourHasShipsWaterAndNothingDryFloods(int seed)
     {
         var read = Of(seed).read;
-        Assert.That(read.harbour.deepOff, Is.LessThan(LandRead.LongestDredge * 2f));
+        Assert.That(read.harbour.deepOff, Is.LessThan(read.LongestDredge * 2f));
         for (int c = 0; c < read.slope.v.Length; c += 7)
-            if (read.Dry(read.slope.At(c))) Assert.That(read.land.worn[read.slope.At(c)], Is.GreaterThan(LandRead.WavesReach));
+            if (read.Dry(read.slope.At(c))) Assert.That(read.land.worn[read.slope.At(c)], Is.GreaterThan(read.WavesReach));
     }
 
     [TestCaseSource(nameof(Seeds))]
@@ -44,7 +44,7 @@ public class FreshCityTests
         var d = Of(seed).districts;
         foreach (var one in d.all) Assert.That(one.why, Is.Not.Empty, one.kind);
         Assert.That(d.read.Height(d.great), Is.GreaterThan(d.read.Height(d.market)));
-        Assert.That((d.market - d.quay).magnitude, Is.InRange(Districts.MarketLeast, Districts.MarketMost));
+        Assert.That((d.market - d.quay).magnitude, Is.InRange(d.Recipe.market.least, d.Recipe.market.most));
     }
 
     [TestCaseSource(nameof(Seeds))]
@@ -65,7 +65,7 @@ public class FreshCityTests
         foreach (var s in l.strips)
             for (int k = 2; k < s.way.line.Count - 2; k++)
                 foreach (int side in new[] { 0, 1 })
-                    if (s.deep[side][k] >= Levelled.LeastDeep) Assert.That(Mathf.Abs(l.before[s.way.Flat(k) + Levelled.Side(s.way, k, side) * (s.way.half + 6f)] - s.way.line[k].y), Is.LessThan(Levelled.WallHigh + 1f));
+                    if (s.deep[side][k] >= l.LeastDeep) Assert.That(Mathf.Abs(l.before[s.way.Flat(k) + Levelled.Side(s.way, k, side) * (s.way.half + 6f)] - s.way.line[k].y), Is.LessThan(l.WallHigh + 1f));
     }
 
     [TestCaseSource(nameof(Seeds))]

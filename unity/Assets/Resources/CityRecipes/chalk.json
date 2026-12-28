@@ -1,0 +1,58 @@
+{
+  "kind": "chalk",
+  "theme": "chalk",
+  "name": "Wether",
+  "seed": 18,
+  "land": { "biome": "downs", "form": "rolling", "scale": "large", "leastPeak": 50, "leastRadius": 520, "years": 25000 },
+  "great": { "type": "wool hall", "court": "the hall's court", "wide": 14, "deeps": [40, 34, 28] },
+  "districts": [
+    { "kind": "quay", "before": 0, "reach": 46, "wants": 3600, "paint": [0.36, 0.55, 0.72], "why": "ships' water {deep} m off the shore, {shut} in 100 of the open sea shut out, the best of the whole shore" },
+    { "kind": "market", "before": 0, "reach": 44, "wants": 3400, "paint": [0.93, 0.72, 0.3], "why": "where the way up from the quay, the ford and the way inland come together, {high} m over the sea", "whyNoFord": "where the way up from the quay and the way inland come together" },
+    { "kind": "old core", "before": 6, "reach": 82, "wants": 11000, "paint": [0.8, 0.45, 0.35], "why": "the first houses, between the landing and the market, on dry ground over the flood" },
+    { "kind": "great house", "before": 0, "reach": 40, "wants": 3400, "paint": [0.62, 0.4, 0.68], "why": "{over} m over the market, seen from {seen}" },
+    { "kind": "works", "before": 0, "reach": 62, "apart": 2, "wants": 6500, "paint": [0.5, 0.42, 0.36], "why": "by the stream {stream} the market's water and {wind}: smiths, tanners, dyers" },
+    { "kind": "poor rows", "before": 14, "reach": 78, "apart": 1, "wants": 6000, "paint": [0.62, 0.58, 0.48], "why": "beside the works and the wet ground, where the work is and nobody else would build" },
+    { "kind": "upper town", "before": 10, "reach": 84, "apart": 3, "wants": 10000, "paint": [0.78, 0.6, 0.66], "why": "below the great house, {lee}, with the view" },
+    { "kind": "new town", "before": 22, "reach": 92, "apart": 3, "wants": 15000, "paint": [0.7, 0.68, 0.42], "why": "grown later beside the way inland, when the core was full" },
+    { "kind": "gardens", "before": 18, "reach": 90, "wants": 6500, "paint": [0.45, 0.7, 0.35], "why": "the levelest soil near the market, {wet}, too good to build on" }
+  ],
+  "ways": [
+    { "name": "Quay Street", "from": "quay", "to": "market", "main": true, "why": "from the landing to the market" },
+    { "name": "Hall Street", "from": "market", "to": "great house", "main": true, "why": "from the market up to the great house" },
+    { "name": "Bridge Street", "from": "market", "to": "ford", "main": true, "why": "from the market to the ford" },
+    { "name": "Down Road", "from": "market", "to": "fields", "main": true, "why": "from the market inland to the fields" },
+    { "name": "Tan Street", "from": "works", "to": "quay", "why": "from the works to the ships, not through the market", "whyByMarket": "from the works to the market, and by Quay Street to the ships" },
+    { "name": "Smith Street", "from": "works", "to": "market", "why": "from the works to the market" }
+  ],
+  "trades": [
+    { "type": "inn", "near": "market", "wide": 12, "deep": 18 },
+    { "type": "bakery", "near": "market", "wide": 8, "deep": 12 },
+    { "type": "cider house", "near": "market", "wide": 8, "deep": 12 },
+    { "type": "chandlery", "near": "quay", "wide": 8, "deep": 14 },
+    { "type": "fishmonger", "near": "quay", "wide": 7, "deep": 10 },
+    { "type": "warehouse", "near": "quay", "wide": 10, "deep": 13 },
+    { "type": "smithy", "near": "works", "wide": 9, "deep": 12 },
+    { "type": "tannery", "near": "works", "wide": 10, "deep": 13 },
+    { "type": "tar shed", "near": "works", "wide": 8, "deep": 12 },
+    { "type": "workshop", "near": "works", "wide": 7, "deep": 12 },
+    { "type": "workshop", "near": "old core", "wide": 7, "deep": 12 },
+    { "type": "workshop", "near": "new town", "wide": 7, "deep": 12 },
+    { "type": "bakery", "near": "new town", "wide": 8, "deep": 12 },
+    { "type": "loom hall", "near": "new town", "wide": 10, "deep": 24 },
+    { "type": "tithe barn", "near": "gardens", "wide": 10, "deep": 24 },
+    { "type": "burial ground", "near": "upper town", "wide": 18, "deep": 18 }
+  ],
+  "high": { "type": "windmill", "near": "new town", "past": 110, "wide": 12 },
+  "homes": {
+    "wanted": 122,
+    "kinds": [
+      { "type": "flint house", "wide": 7, "deep": 12 },
+      { "type": "flint house", "wide": 7, "deep": 10 },
+      { "type": "flint house", "wide": 6, "deep": 9 },
+      { "type": "lean-to cottage", "wide": 5, "deep": 7, "poor": true }
+    ],
+    "poorIn": ["poor rows", "works"],
+    "greens": ["old core", "upper town", "poor rows", "new town"]
+  },
+  "rowNames": ["Fleece", "Bell", "Thatch", "Hazel", "Lark", "Chalk", "Fold", "Crook", "Barley", "Loom", "Rope", "Net", "Apple", "Lamb", "Flint", "Honey", "Spindle", "Shepherd", "Wether", "Teasel", "Woad", "Madder", "Gull", "Candle"]
+}

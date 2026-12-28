@@ -1,17 +1,17 @@
 using UnityEngine;
 
-// The chalk island a fresh city is made on (#1792): green downs of a large size from one number, its hills whole and its beaches in its bays, given to both ways of laying a city.
+// The island a fresh city is made on (#1792): of its recipe's kind and size from one number, its hills whole and its beaches in its bays, given to both ways of laying a city; the chalk city's green downs when no recipe is named.
 public static class FreshIsland
 {
-    public const float LeastPeak = 50f, LeastRadius = 520f;
+    public static IslandShape Shape(int seed) => Shape(CityRecipes.Find(CityRecipes.Chalk).land, seed);
 
-    public static IslandShape Shape(int seed)
+    public static IslandShape Shape(LandRecipe land, int seed)
     {
-        var r = IslandRecipe.Of(Biomes.Find("downs"), Mathf.FloorToInt(Seeded.Unit(1792, seed) * 1e6f), IslandScale.Large);
-        r.form = Landform.Rolling;
+        var r = IslandRecipe.Of(Biomes.Find(land.biome), Mathf.FloorToInt(Seeded.Unit(1792, seed) * 1e6f), land.scale);
+        r.form = land.form;
         r.reef = ReefKind.None;
-        r.peak = Mathf.Max(r.peak, LeastPeak);
-        r.radius = Mathf.Max(r.radius, LeastRadius);
+        r.peak = Mathf.Clamp(r.peak, land.leastPeak, land.mostPeak);
+        r.radius = Mathf.Max(r.radius, land.leastRadius);
         r.beachesInBays = true;
         return IslandMaker.Fitted(r, out _);
     }

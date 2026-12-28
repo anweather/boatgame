@@ -4,14 +4,11 @@ using UnityEngine;
 // The terraces of a fresh city (#1792), part of step 5: streets drawn along the hill where people are to live, one over the other, as far apart as the slope lets a row of houses each side stand (34 m), or a row of shallower ones (30 m), and none where it is too steep. On level ground they run with the nearest main way instead. A line ends where it comes near another, on wet ground, at a court or at its district's edge.
 public static class FreshTerraces
 {
-    public const float Step = 3f, TwoRows = 34f, OneRow = 30f, TwoUnder = 0.115f, SteepestTerrace = 0.25f, LevelUnder = 0.05f, Least = 34f, Longest = 230f, Half = 2.6f, SeedEvery = 6f, Joins = 0.62f;
-    static readonly string[] Names = { "Fleece", "Bell", "Thatch", "Hazel", "Lark", "Chalk", "Fold", "Crook", "Barley", "Loom", "Rope", "Net", "Apple", "Lamb", "Flint", "Honey", "Spindle", "Shepherd", "Wether", "Teasel", "Woad", "Madder", "Gull", "Candle" };
-
-    public static string Name(int k, string word) => Names[k % Names.Length] + (k >= Names.Length ? " Upper" : "") + " " + word;
+    public const float Step = 3f, LevelUnder = 0.05f, SeedEvery = 6f;
 
     public static bool Lives(string kind) => kind is Districts.Core or Districts.Upper or Districts.Later or Districts.Poor or Districts.Works or Districts.MarketPlace or Districts.Quay or Districts.Great;
 
-    static float Apart(float slope) => slope < TwoUnder ? TwoRows : OneRow;
+    static float Apart(Levelled l, float slope) => slope < l.Recipe.terraces.twoUnder ? l.Recipe.terraces.twoRows : l.Recipe.terraces.oneRow;
 
     public static List<FreshWay> Traced(Levelled l)
     {
@@ -27,10 +24,10 @@ public static class FreshTerraces
         seeds.Sort((a, b) => a.order != b.order ? a.order.CompareTo(b.order) : a.at.x != b.at.x ? a.at.x.CompareTo(b.at.x) : a.at.y.CompareTo(b.at.y));
         foreach (var (_, at) in seeds)
         {
-            float near = Off(l, found, at), apart = Apart(l.read.smooth.Uphill(at, 8f).magnitude);
+            float near = Off(l, found, at), apart = Apart(l, l.read.smooth.Uphill(at, 8f).magnitude);
             if (near < apart * 0.97f || near > apart * 1.35f) continue;
             var line = Drawn(l, found, at);
-            if (Length(line) < Least) continue;
+            if (Length(line) < l.Recipe.terraces.least) continue;
             found.Add(Way(l, line, found.Count));
         }
         return found;
@@ -38,7 +35,7 @@ public static class FreshTerraces
 
     static FreshWay Way(Levelled l, List<Vector2> line, int k)
     {
-        var w = new FreshWay { name = Name(k, "Row"), why = "along the hill, for a row of houses", rank = RoadRank.Minor, half = Half, terrace = true };
+        var w = new FreshWay { name = l.Recipe.RowName(k, "Row"), why = l.Recipe.terraces.why, rank = RoadRank.Minor, half = l.Recipe.streets.rowHalf, terrace = true };
         foreach (var p in FreshLines.Even(FreshLines.Eased(line, 3), MainWays.Every)) w.line.Add(new Vector3(p.x, l.before[p], p.y));
         return w;
     }
@@ -53,7 +50,7 @@ public static class FreshTerraces
     static bool May(Levelled l, Vector2 p)
     {
         var kind = l.main.districts.At(p)?.kind;
-        return kind != null && Lives(kind) && (l.read.Dry(p) || kind == Districts.Quay && l.before[p] > 0.7f) && l.read.toStream[p] > 9f && l.read.smooth.Uphill(p, 8f).magnitude < SteepestTerrace && l.CourtAt(p, 5f) == null && !l.BeforeTheShips(p) && !l.ByTheHall(p, 7f);
+        return kind != null && Lives(kind) && (l.read.Dry(p) || kind == Districts.Quay && l.before[p] > 0.7f) && l.read.toStream[p] > 9f && l.read.smooth.Uphill(p, 8f).magnitude < l.Recipe.terraces.steepest && l.CourtAt(p, 5f) == null && !l.BeforeTheShips(p) && !l.ByTheHall(p, 7f);
     }
 
     static float Off(Levelled l, List<FreshWay> found, Vector2 p)
@@ -94,13 +91,13 @@ public static class FreshTerraces
         {
             var p = at;
             var way = Along(l, at, Vector2.zero) * hand;
-            for (float gone = 0f; gone < Longest * 0.5f; gone += Step)
+            for (float gone = 0f; gone < l.Recipe.terraces.longest * 0.5f; gone += Step)
             {
                 var next = p + way * Step;
                 float near = Off(l, found, next);
                 if (!May(l, next)) break;
-                if (near < Apart(l.read.smooth.Uphill(next, 8f).magnitude) * Joins) break;
-                if (line.Count > 12 && (hand == 1 ? line.GetRange(0, line.Count - 10) : line.GetRange(10, line.Count - 10)).Exists(q => (q - next).magnitude < OneRow * 0.7f)) break;
+                if (near < Apart(l, l.read.smooth.Uphill(next, 8f).magnitude) * l.Recipe.terraces.joins) break;
+                if (line.Count > 12 && (hand == 1 ? line.GetRange(0, line.Count - 10) : line.GetRange(10, line.Count - 10)).Exists(q => (q - next).magnitude < l.Recipe.terraces.oneRow * 0.7f)) break;
                 p = next;
                 if (hand == 1) line.Add(p);
                 else line.Insert(0, p);

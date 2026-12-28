@@ -11,22 +11,25 @@ public static class FreshScene
 
     public static bool Is(string word) => word is "fresh" or "freshtoday";
 
-    public static (IslandShape shape, IslandSites sites, FreshCity fresh) Laid(int seed, string word)
+    public static CityRecipe RecipeOf(string file) => file == null ? CityRecipes.Find(CityRecipes.Chalk) : RecipeRead.Of(System.IO.File.ReadAllText(file), System.IO.Path.GetFileName(file));
+
+    public static (IslandShape shape, IslandSites sites, FreshCity fresh) Laid(int seed, string word, CityRecipe recipe = null)
     {
-        var shape = FreshIsland.Shape(seed);
+        recipe ??= RecipeOf(null);
+        var shape = FreshIsland.Shape(recipe.land, seed);
         var from = GroundLayers.WeatherFrom(seed);
         if (word == "fresh")
         {
-            var city = new FreshCity(shape, from, "Wether", seed);
+            var city = new FreshCity(shape, from, recipe.name, seed, recipe);
             city.life.Give(shape);
             var sites = new IslandSites { city = city.Plan, grant = SiteGrant.City };
             return (shape, sites, city);
         }
-        var land = new FreshLand(shape, from);
+        var land = new FreshLand(shape, from, recipe);
         shape.given = p => land.worn[p];
         var read = new LandRead(land);
         var plan = SitePlanner.Plan(shape, SiteGrant.City);
-        var order = new CityOrder { theme = CityThemes.Find("chalk"), name = "Tonos", weatherFrom = from, key = shape.recipe.seed, houses = Homes };
+        var order = new CityOrder { theme = recipe.Theme, name = "Tonos", weatherFrom = from, key = shape.recipe.seed, houses = recipe.homes.wanted > 122 ? recipe.homes.wanted : Homes };
         plan.order = order;
         if (plan.sites.Find(s => s.type.work == SiteWork.City) is { } site) site.at = ByTheHarbour(read, site.type.radius);
         IslandMaker.Shape(shape, plan);
@@ -44,7 +47,8 @@ public static class FreshScene
         var clock = System.Diagnostics.Stopwatch.StartNew();
         IslandPlantsSwitch.On = plants;
         MadeIslands.Use();
-        var (shape, sites, fresh) = Laid(seed, word);
+        var recipe = RecipeOf(view.recipe);
+        var (shape, sites, fresh) = Laid(seed, word, recipe);
         Console.WriteLine($"{word}: laid in {clock.Elapsed.TotalSeconds:0.0} s; {sites.city.Houses} homes, {sites.city.streets.Count} streets; wall {sites.city.wall?.none ?? $"{sites.city.wall?.Length:0} m, {sites.city.wall?.gates.Count} gates"}");
         Console.WriteLine($"quay {sites.city.quay}, market {sites.city.market}, great {sites.city.great?.at}");
         if (fresh != null) Console.WriteLine("without: " + string.Join(", ", fresh.plots.without));
@@ -65,9 +69,9 @@ public static class FreshScene
         var growth = IslandGrowth.For(shape, sites, seed, GroundLayers.WeatherFrom(seed), ground);
         var stands = Stands.Today(island);
         var eyes = new Eyes(plan, growth, island, stands, view.sunWay);
-        var of = new Scene.Subject { plan = plan, island = island, stands = stands, eyes = eyes.Of, own = eyes, kind = word, shape = shape, sites = sites };
+        var of = new Scene.Subject { plan = plan, island = island, stands = stands, eyes = eyes.Of, own = eyes, kind = view.recipe == null ? word : recipe.kind, shape = shape, sites = sites };
         if (fresh != null) Streams(of, fresh.land);
-        else Streams(of, new FreshLand(FreshIsland.Shape(seed), GroundLayers.WeatherFrom(seed)));
+        else Streams(of, new FreshLand(FreshIsland.Shape(recipe.land, seed), GroundLayers.WeatherFrom(seed), recipe));
         Scene.Written(folder, seed, of, asked, view, clock, made);
     }
 

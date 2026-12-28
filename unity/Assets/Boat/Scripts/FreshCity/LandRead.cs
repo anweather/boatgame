@@ -4,7 +4,14 @@ using UnityEngine;
 // Step 2 of a fresh city (#1792): what the worn land offers, a map of each and no plan yet: how steep it is, where the streams run and what they flood, where the ground is dry and level, the ridges, the shelter from the weather, where a ship finds deep water, and the best harbour of the whole shore with the reasons in numbers.
 public sealed class LandRead
 {
-    public const float ShipDeep = 4.5f, Gentle = 0.1f, Steep = 0.32f, FloodOver = 1.3f, WavesReach = 1.7f, StreamSees = 70f, ShelterTo = 240f, HarbourEvery = 12f, Behind = 280f, MouthWithin = 230f, OpenTo = 900f, LongestDredge = 70f;
+    public const float FloodOver = 1.3f, StreamSees = 70f, ShelterTo = 240f, HarbourEvery = 12f, Behind = 280f, MouthWithin = 230f, OpenTo = 900f;
+
+    public CityRecipe Recipe => land.recipe;
+    public float ShipDeep => Recipe.read.shipDeep;
+    public float Gentle => Recipe.read.gentle;
+    public float Steep => Recipe.read.steep;
+    public float WavesReach => Recipe.read.seaFlood;
+    public float LongestDredge => Recipe.read.longestDredge;
 
     public readonly FreshLand land;
     public readonly LandField slope, toStream, overStream, flood, ridge, shelter, toDeep, smooth;
@@ -132,7 +139,7 @@ public sealed class LandRead
             for (float x = -Behind; x <= Behind; x += 14f)
             {
                 var p = at + new Vector2(x, y);
-                if (x * x + y * y > Behind * Behind || !h.Holds(p) || h[p] < WavesReach || h[p] > 34f || !Dry(p)) continue;
+                if (x * x + y * y > Behind * Behind || !h.Holds(p) || h[p] < WavesReach || h[p] > Recipe.read.highest || !Dry(p)) continue;
                 ground += Mathf.Clamp01((Steep - slope[p]) / (Steep - Gentle)) * (1f - 0.5f * (x * x + y * y) / (Behind * Behind));
             }
         o.ground = ground / 600f;

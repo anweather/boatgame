@@ -114,6 +114,7 @@ public sealed class CityLaid
         {
             var crowd = CityFolkStood.Crowd(view.seed, view.key, plan, shape, squares, blocks);
             Console.WriteLine(CityFolkStood.Counted(crowd, squares, 3, view.hour));
+            Console.WriteLine(CityFolkFree.Said(crowd, plan, shape.beds.runs, 3, view.hour));
             var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, underfoot.At, KitBuildings.People(plan.theme.kit), carried);
             if (people != null) of.stands.Add(people);
         }
