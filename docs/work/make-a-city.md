@@ -1,11 +1,11 @@
 # How to make a city
 
-For somebody who has never done it. You write one file and look at pictures. You write no code, as long as the city stands on a sort of ground that is there already: hills (chalk), a steep mountain (cone), or mud and tide (stilt).
+For somebody who has never done it. You write one file and look at pictures. You write no code, as long as the city stands on a sort of ground that is there already: hills (chalk), a steep mountain (cone), mud and tide (stilt), tidal flats people have diked (salt), or a shore where whales lie (bone).
 
 You need: a kit (its houses, squares and people) that exists, a machine set up as `tools/sky-bench/README.md` says, and a quarter of an hour.
 
 1. **Read the city's guide** in `docs/design/cities/<city>/`: who lives there, what they make, what is done only there. Say in one line how its people build on their ground. That line is the city.
-2. **Copy the nearest recipe** in `unity/Assets/Resources/CityRecipes/` to a new name there. Change `kind`, `theme` (whose kit it uses), `name` and `land` first. Leave out what you do not know: every value has a default, and `CityRecipe.cs` says in a line what each is and between what it may lie.
+2. **Begin from the nearest recipe:** `node tools/cities/make-city.mjs <kind> --new --theme <kit> --from <kind on the nearest sort of ground>`. It writes `unity/Assets/Resources/CityRecipes/<kind>.json` with the new kit's own houses, great building, trades and street things in it, so no name is wrong at the first try, and it lays at once. A wrong kit is answered with the list of them. Then change `name` and `land`. Every value has a default; `CityRecipe.cs` says in a line what each is and between what it may lie.
 3. **Say why.** Each district needs its reason, and each main way. If you cannot say why the market lies there, the planner cannot find the place. Words in braces are filled in from the land: `{deep}`, `{shut}`, `{high}`, `{over}`, `{seen}`, `{stream}`, `{wind}`, `{lee}`, `{wet}`.
 4. **Lay it on several islands, with no pictures** (half a minute):
    `node tools/cities/make-city.mjs <kind> --no-pictures --seeds 6`
@@ -15,6 +15,19 @@ You need: a kit (its houses, squares and people) that exists, a machine set up a
 7. **Hold the grey plan** (`plan.png`) beside the other kinds'. If a stranger could take it for one of them, it is not done: go back to the line of step 1.
 8. **Beside today's city:** add `--today`, then `python3 tools/cities/pairs.py tools/cities/build/<kind> <picture.jpg>`.
 9. **Before you push:** `dotnet test core/Tests.Freshcity` asks every recipe in the folder what it promises.
+
+## What makes a kind its own
+
+Set these before the small numbers; they are what the grey plan shows.
+
+| Value | What it does | Who uses it |
+|---|---|---|
+| `market.square`, `great.square`: `shape` with `length`, `wide` | the square's own outline: a wedge, a flight of broad steps, water between decks, a closed yard | all but bone |
+| `landing`: `shape`, `length`, `wide` | the landing, long along the shore | all |
+| `market.hall` | whether a great roof stands in the market | off in cone and stilt |
+| `ground.rows` | rows along the slope or straight up it | cone |
+| `ground.by`: `dikes`, `boards` | `dikes`: a grid of raised dikes with a pan between every four; `boards`: decks over the mud | salt, stilt |
+| `land.whales`, a way `"by": "spine"` | whales on the shore before anybody comes, the main street under the greatest | bone |
 
 ## What to change for what you see
 

@@ -1,5 +1,23 @@
 # More cities from recipes (#1794, brief 508)
 
+**[All five on one sheet](all-five.jpg):** each city's grey plan, its landing, its market, and one more view. Two are new, salt and bone. The three older ones have their six faults mended and squares of their own shape. All the pictures are the bench's; nobody has seen these cities in Unity.
+
+## How long a new city takes
+
+| | to the first whole sheet | to a sheet worth showing | of it, new rules |
+|---|---|---|---|
+| salt | not noted | 9 min 10 s | the dikes, the pans |
+| bone | 3 min 36 s | 6 min 10 s | the whales, the streets like ribs |
+
+These are one worker's minutes at this machine, with the city's guide already read. Tests, checks and this page came after and took longer than the cities.
+
+**What ate the time, and what is done about it:**
+
+1. **Wrong names.** Each recipe was copied from another kit's, and each wrong building or thing cost a run. `make-city.mjs <kind> --new --theme <kit> --from <nearest kind>` now writes the recipe with the kit's own names. Tried on the three kits that have none (cliff, caps, giant): each was laid at its first run, 8 to 12 seconds for six islands, 40 seconds with its pictures. Those are drafts and are not kept: their reasons and their ground are still another city's.
+2. **A new kit's first pictures failed,** because noon and dusk painted the same wall into the same file at once. Mended.
+3. **An island with no room for a street** stopped with words nobody could use. It says so now, and the others go on.
+4. **What is left** is the writing: why each part lies where it does, and a rule when the ground is of a new sort. No command does that. The pictures take 30 to 40 seconds a sheet.
+
 ## The six faults (round 1)
 
 [Before and now, side by side](faults.jpg). Counted over ten islands each, by `ashorelaid.dll city-stone <recipe> --seeds 10`:
@@ -18,7 +36,7 @@
 
 ## A square's own shape (round 2)
 
-[The grey plans side by side](grey-plans.jpg) and [each market from above and at eye height](squares.jpg). A recipe says it in `market.square`, `great.square` and `landing`; what stands in a square still follows the squares' own rules.
+[The grey plans of all five side by side](grey-plans.jpg) and [each market from above and at eye height](squares.jpg). A recipe says it in `market.square`, `great.square` and `landing`; what stands in a square still follows the squares' own rules.
 
 - **Chalk:** the market is a wedge of 60 m, broad where the ways part, narrow toward the ships, falling a little with the hill. The hall's court is a yard its buildings close.
 - **Cone:** the market is a flight of broad steps straight up the slope, stalls on each level. Its court round the fire stays round.
@@ -44,3 +62,11 @@ The whales lie on the shore before anybody comes: a great one with its tail to t
 Of its own table one line is red: 2,055 thousand triangles stand in a view, and the limit is 900. That is the kit, not the plan. Today's bone city has the same weight in its houses: a kelp hut is 5.4 thousand, and there are about ninety; all the great bones together are under 20 thousand. The bench draws every house whole, as if one stood before each; what the game draws, with its far houses made plainer, was not measured. Of twelve islands five had nothing else wrong when it was first laid, so its seed has to be chosen (7).
 
 **The clock, honestly:** from the empty recipe to the first whole sheet 3 min 36 s, to a sheet worth showing 6 min 10 s, in them the two rules it needed (the whales, the streets like ribs). Then, off the clock, one more round of six tries for a fuller core: houses on both sides along 58 in 100 of its streets, 41 before.
+
+## Not right yet
+
+- **Cone:** 13% of its wall still stands higher than 3 m in one piece, where there is a house or a street on both sides.
+- **Cone:** 14% of the rims of its corner squares still fall more than half a metre; stones on edge hold them.
+- **Salt:** the brine is a flat colour, not water: it does not move or mirror the sky.
+- **Bone:** too heavy by its kit, as told above.
+- **One test fails,** and failed before this work: `NoCityOnAnyGroundItCanBeLaidOnFallsToTheStandIn` in `core/Tests.Citykind`.
