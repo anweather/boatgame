@@ -382,6 +382,8 @@ public static class CommandLine
         new("-weather-pace", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-weather-start", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-wind-shadow", "sky", "on (D66); -not wind-shadow: the wind behind a high island as on the open sea"),
+        new("-world-prints", "measure", "unset: no world's prints are said (the seeds after it, 1,2,3,13: each world made from nothing kept, its prints said, and the game ends)"),
+        new("-world-prints-trace", "measure", "unset: the numbers under the worlds' prints are not written out"),
         new("-whales", "life", "on (D66); -not whales: no whale is met on a crossing"),
         new("-<weather setting>", "sky", "unset: pace.json, else the setting's own (WeatherSetting), one a setting each kind of weather declares", "W01"),
     };

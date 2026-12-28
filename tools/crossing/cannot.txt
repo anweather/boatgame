@@ -43,3 +43,5 @@ City/Game/PotAboard.cs asks where everybody sits and which deck is free to stand
 Talk/TalkSent.cs was the first part of TalkRound, which has not crossed: it makes a line again by the whole town's speech (Speech, Folk, SpokenLine reads a trade's name with Enum.TryParse), on which the turner stops
 Play/DriverTexts.cs is the pack of texts for the Mac's own graphics driver, written and read packed (GZipStream) from a file; a page has neither that driver nor the file
 Frame/MadeApart.cs catches what one thing's making throws and writes why in words, and the turner turns no try and no exception
+City/Game/PrintSum.cs adds up every number an object holds by its fields' own list (reflection) and SHA-256, and a page has neither
+City/Game/WorldPrint.cs makes whole worlds by the island maker and the raising steps, a city's minute of work, which a page does not have
