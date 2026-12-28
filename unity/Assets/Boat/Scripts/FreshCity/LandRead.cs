@@ -1,0 +1,150 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Step 2 of a fresh city (#1792): what the worn land offers, a map of each and no plan yet: how steep it is, where the streams run and what they flood, where the ground is dry and level, the ridges, the shelter from the weather, where a ship finds deep water, and the best harbour of the whole shore with the reasons in numbers.
+public sealed class LandRead
+{
+    public const float ShipDeep = 4.5f, Gentle = 0.1f, Steep = 0.32f, FloodOver = 1.3f, SeaFlood = 1.7f, StreamSees = 70f, ShelterTo = 240f, HarbourEvery = 12f, Behind = 280f, MouthWithin = 230f, OpenTo = 900f, LongestDredge = 70f;
+
+    public readonly FreshLand land;
+    public readonly Field slope, toStream, overStream, flood, ridge, shelter, toDeep, smooth;
+    public readonly int[] streamAt;
+    public readonly List<Vector2> springs = new();
+    public Harbour harbour;
+
+    public sealed class Harbour
+    {
+        public Vector2 shore, seaward;
+        public float deepOff, sheltered, ground, water, score;
+    }
+
+    public LandRead(FreshLand land)
+    {
+        this.land = land;
+        var h = land.worn;
+        smooth = h.Blurred(14f);
+        slope = Field.Of(h.wide, h.cell, h.from, p => h.Uphill(p, 6f).magnitude);
+        toStream = h.Like();
+        overStream = h.Like();
+        streamAt = new int[h.v.Length];
+        Streams();
+        flood = h.Like();
+        for (int c = 0; c < h.v.Length; c++) flood.v[c] = h.v[c] > 0f && (h.v[c] < SeaFlood || overStream.v[c] < FloodOver && toStream.v[c] < 40f) ? 1f : 0f;
+        var broad = h.Blurred(60f);
+        ridge = h.Like();
+        for (int c = 0; c < h.v.Length; c++) ridge.v[c] = h.v[c] > 0f ? h.v[c] - broad.v[c] : 0f;
+        shelter = Field.Of(h.wide, h.cell, h.from, Sheltered);
+        toDeep = Deep();
+        harbour = BestHarbour();
+    }
+
+    public float Height(Vector2 p) => land.worn[p];
+
+    public bool Dry(Vector2 p) => land.worn[p] > SeaFlood && flood[p] < 0.5f;
+
+    public bool Builds(int c) => land.worn.v[c] > SeaFlood && flood.v[c] < 0.5f && slope.v[c] < Steep;
+
+    void Streams()
+    {
+        var h = land.worn;
+        System.Array.Fill(toStream.v, 9999f);
+        System.Array.Fill(overStream.v, 9999f);
+        System.Array.Fill(streamAt, -1);
+        int r = Mathf.CeilToInt(StreamSees / h.cell);
+        for (int s = 0; s < land.streams.all.Count; s++)
+        {
+            var b = land.streams.all[s];
+            if (b.into < 0 || b.many > 40) springs.Add(land.Station(b, 0));
+            for (int k = 0; k < b.many; k++)
+            {
+                var at = land.Station(b, k);
+                int c = h.CellOf(at), x = c % h.wide, y = c / h.wide;
+                for (int j = Mathf.Max(0, y - r); j <= Mathf.Min(h.wide - 1, y + r); j++)
+                    for (int i = Mathf.Max(0, x - r); i <= Mathf.Min(h.wide - 1, x + r); i++)
+                    {
+                        int o = j * h.wide + i;
+                        float d = Mathf.Max(0f, (h.At(o) - at).magnitude - FreshLand.Half(b, k));
+                        if (d >= toStream.v[o]) continue;
+                        toStream.v[o] = d;
+                        overStream.v[o] = h.v[o] - FreshLand.Bed(b, k);
+                        streamAt[o] = s * 65536 + k;
+                    }
+            }
+        }
+    }
+
+    float Sheltered(Vector2 p)
+    {
+        var h = land.worn;
+        float own = h[p], most = 0f;
+        if (own <= 0f) return 0f;
+        for (float d = 16f; d <= ShelterTo; d += 16f) most = Mathf.Max(most, (h[p + land.weatherFrom * d] - own - 2f) / d);
+        return Mathf.Clamp01(most * 5f);
+    }
+
+    Field Deep()
+    {
+        var h = land.worn;
+        var open = h.Walked(new[] { (0, 0f) }, (a, b, step) => h.v[b] <= -ShipDeep ? step : float.MaxValue);
+        var starts = new List<(int, float)>();
+        for (int c = 0; c < h.v.Length; c++)
+            if (open.v[c] < float.MaxValue) starts.Add((c, 0f));
+        return h.Walked(starts, (a, b, step) => h.v[b] < 0.6f && h.v[a] < 0.6f ? step : float.MaxValue, null, 400f);
+    }
+
+    Harbour BestHarbour()
+    {
+        var h = land.worn;
+        Harbour best = null;
+        var tried = new List<Vector2>();
+        for (int c = 0; c < h.v.Length; c++)
+        {
+            if (h.v[c] < 0f || h.v[c] > 1.2f || toDeep.v[c] > LongestDredge * 2f) continue;
+            var at = h.At(c);
+            if (tried.Exists(q => (q - at).sqrMagnitude < HarbourEvery * HarbourEvery)) continue;
+            tried.Add(at);
+            var one = Judged(at);
+            if (best == null || one.score > best.score) best = one;
+        }
+        return best;
+    }
+
+    Harbour Judged(Vector2 at)
+    {
+        var h = land.worn;
+        var o = new Harbour { shore = at, seaward = -land.worn.Rises(at, 30f).normalized, deepOff = toDeep[at] };
+        int shut = 0, all = 0;
+        for (int k = -5; k <= 5; k++)
+        {
+            float a = Mathf.Atan2(o.seaward.y, o.seaward.x) + k * Mathf.PI / 12f;
+            var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            all++;
+            for (float d = 90f; d < OpenTo; d += 20f)
+                if (h.Holds(at + way * d) && h[at + way * d] > 0.5f)
+                {
+                    shut++;
+                    break;
+                }
+        }
+        o.sheltered = shut / (float)all * 0.6f + 0.4f * Mathf.Clamp01(Vector2.Dot(o.seaward, -land.weatherFrom) * 0.5f + 0.5f);
+        float ground = 0f;
+        for (float y = -Behind; y <= Behind; y += 14f)
+            for (float x = -Behind; x <= Behind; x += 14f)
+            {
+                var p = at + new Vector2(x, y);
+                if (x * x + y * y > Behind * Behind || !h.Holds(p) || h[p] < SeaFlood || h[p] > 34f || !Dry(p)) continue;
+                ground += Mathf.Clamp01((Steep - slope[p]) / (Steep - Gentle)) * (1f - 0.5f * (x * x + y * y) / (Behind * Behind));
+            }
+        o.ground = ground / 600f;
+        for (int k = 0; k < land.streams.all.Count; k++)
+        {
+            var s = land.streams.all[k];
+            if (s.into >= 0) continue;
+            float d = (land.Station(s, s.many - 1) - at).magnitude;
+            if (d > 45f && d < MouthWithin) o.water = Mathf.Max(o.water, Mathf.Min(1f, s.many * 2f / 700f));
+        }
+        float bank = Mathf.Max(0f, h[at - o.seaward * 30f] - 4f);
+        o.score = o.sheltered * 1f + o.ground * 1.6f + o.water * 1.1f - o.deepOff / LongestDredge * 0.5f - bank * 0.12f;
+        return o;
+    }
+}

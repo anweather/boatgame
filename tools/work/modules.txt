@@ -89,6 +89,7 @@ module talk     uses world goals
 module citykindfaces uses world
 module kit      uses world materials citykindfaces
 module islandmaker uses world landplan paths citykindfaces materials kit
+module freshcity uses world landplan paths citykindfaces materials kit islandmaker
 module legend   uses world landplan sky air islandmaker
 module dinosaurs uses world landplan sky air islandmaker legend land
 module legendshown uses world landplan sky air islandmaker legend land life look
@@ -143,6 +144,7 @@ assembly Boat.Talk        Scripts/Talk/         talk
 assembly Boat.Kit        Scripts/Kit/          kit
 assembly Boat.KitDrawn   Scripts/Kit/Drawn/    +Boat.World +Boat.Materials +Boat.Kit
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
+assembly Boat.FreshCity  Scripts/FreshCity/    freshcity
 assembly Boat.CityKinds  Scripts/CityKinds/    citykind
 assembly Boat.Chart       Scripts/Chart/        chart
 assembly Boat.Asks        Scripts/Asks/         asks
