@@ -1200,6 +1200,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakStairRock.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakStairWorks.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakStopWorks.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/PeakStops.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PostFlame.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneFolk.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneGreat.cs"               Module="islandmaker" />
@@ -1396,7 +1397,6 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/MountainVillageParts.cs"    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/NearVillage.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/PeakHanging.cs"             Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/City/PeakStops.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/RookeryLanding.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/RookeryWalks.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/SaltQuarter.cs"             Module="islandmaker" />
