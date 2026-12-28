@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
+import { rowChosen } from '../../lib/menu-rows.mjs';
 
 const usage = `node tools/measure/play/fly.mjs [--film <folder>] [--third]
     --third: in third person (the flying pose seen), the setting put back after
@@ -54,14 +55,7 @@ async function keys(list) {
   await ev(`UnityEngine.InputSystem.InputSystem.QueueStateEvent(Keys(), new UnityEngine.InputSystem.LowLevel.KeyboardState(${held})); return 1;`);
 }
 
-async function downTo(label, most = 40) {
-  for (let i = 0; i < most; i++) {
-    const s = await state();
-    if (s.chosen.startsWith(label)) return s;
-    await press('DpadDown');
-  }
-  return state();
-}
+const downTo = (label) => rowChosen(label, { state, down: () => press('DpadDown') });
 
 async function debugRow(label) {
   await press('Start');
