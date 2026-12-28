@@ -51,7 +51,7 @@ public sealed class HulkYard
                 for (int k = 0; k < 6; k++) On(HulkLandingTown.Garden(20 + n), (k % 2 * 2 - 1) * 2.85f, 2.6f + 5.3f * (k / 2), k % 2 == 0 ? 3f : 177f, true);
                 continue;
             }
-            On(HulkLandingTown.RegattaTub(), 0f, 1.6f, 0f);
+            On(HulkLandingTown.RegattaTub(), 0f, 1.1f, 0f);
             On(HulkLandingTown.SeeSaw(), -2.2f, 6.4f, 74f);
             On(HulkLandingTown.Wheel(), 2.5f, 5.2f, 200f);
             On(HulkLandingTown.TurnedBoat(), 2.4f, 8.2f, 264f);

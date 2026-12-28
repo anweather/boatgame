@@ -1588,6 +1588,8 @@
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/LandFirst.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/LevelledTiles.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/RoundTheCity.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/ShipsAt.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/ShipsTaken.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/StreamCells.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandSigns.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LegendSwitch.cs"                          Module="islandmaker" />
@@ -1789,7 +1791,9 @@
     <GameModuleFile Include="$(Game)FreshCity/TownReasons.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/TownSite.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkBerths.cs"                               Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkBodies.cs"                               Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkCity.cs"                                 Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkDock.cs"                                 Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkFan.cs"                                  Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkFolk.cs"                                 Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkHighWay.cs"                              Module="hulkcity" />
@@ -1801,9 +1805,11 @@
     <GameModuleFile Include="$(Game)HulkCity/HulkRecipeRead.cs"                           Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkShoreWalk.cs"                            Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkThrough.cs"                              Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkTold.cs"                                 Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkWater.cs"                                Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkWorks.cs"                                Module="hulkcity" />
     <GameModuleFile Include="$(Game)HulkCity/HulkYards.cs"                                Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkCitiesFirst.cs"                          Module="hulkcity" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LegendGrounds.cs"           Module="legend" />
     <GameModuleFile Include="$(Game)Legend/BeastBones.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/BeastFlesh.cs"                                 Module="legend" />
@@ -2699,6 +2705,8 @@
     <GameModuleFile Include="$(Game)City/Scene/CapFolkLaid.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapFolkMade.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapNights.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/ShipSigns.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/ShipsLaid.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapTownHours.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapTownKept.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapTownLot.cs"                             Module="city" />

@@ -80,6 +80,7 @@ public sealed class HulkPackRecipe
     [Held("half the width of the walk round the outside", 0.9f, 2)] public float walk = 1.25f;
     [Held("half the landing's width", 2, 6)] public float quay = 3.4f;
     [Held("metres from one lane to the next along a row", 20, 80)] public float lanes = 32f;
+    [Held("metres from the main street to the middle of the breaking yard, on the side the smoke goes; 0 for none", 0, 60)] public float yard;
     [Held("metres between two ships lashed side by side", 0.3f, 1.2f)] public float gap = 0.5f;
 }
 

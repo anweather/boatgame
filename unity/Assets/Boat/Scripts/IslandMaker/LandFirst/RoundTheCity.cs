@@ -18,7 +18,7 @@ public static class RoundTheCity
         sites.sites.RemoveAll(s => s.type.work != SiteWork.City && (In(city, s.at, s.type.radius) || city.lashed && s.type.kind == SiteKind.Underground));
         IslandMaker.Work(shape, sites);
         shape.works.AddRange(first.works);
-        var streets = city.streets.ConvertAll(s => s.way);
+        var streets = city.ships != null ? new List<Way>() : city.streets.ConvertAll(s => s.way);
         shape.ways.AddRange(streets);
         IslandMaker.Trodden(shape, sites);
         shape.ways.RemoveAll(w => streets.Contains(w) || Through(city, w));

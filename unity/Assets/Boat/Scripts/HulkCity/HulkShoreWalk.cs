@@ -22,23 +22,29 @@ public static class HulkShoreWalk
                 for (float a = -Turned; a <= Turned; a += Every)
                 {
                     var way = new Vector2(out_ * Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad));
-                    float length = Reaches(p, w, w.line[k], way, best, under);
+                    float length = Reaches(pack, w, w.line[k], way, best, under);
                     if (length >= best) continue;
                     (best, found) = (length, (w.line[k], w.line[k] + way * length, w.up[k]));
                 }
         }
         if (best >= Longest) return;
         var step = (found.to - found.from).normalized;
-        p.ways.Add(new HulkWay(Name, HulkWayKind.Low, Half, 0.8f, new[] { found.from + step * pack.recipe.pack.walk, found.from + step * 8f, found.to }, new[] { found.up, HulkLanding.LowUp + 0.05f, HulkLanding.LowUp }));
-        p.places.Add(new HulkPlace("the beach", HulkUse.Gate, found.to, 3f));
+        Laid(pack, new[] { found.from + step * pack.recipe.pack.walk, found.from + step * 8f, found.to }, new[] { found.up, HulkLanding.LowUp + 0.05f, HulkLanding.LowUp });
     }
 
-    static float Reaches(HulkLandingPlan p, HulkWay from, Vector2 at, Vector2 way, float most, Func<Vector2, float> under)
+    public static void Laid(HulkPack pack, Vector2[] line, float[] up)
     {
+        pack.plan.ways.Add(new HulkWay(Name, HulkWayKind.Low, Half, 0.8f, line, up));
+        pack.plan.places.Add(new HulkPlace("the beach", HulkUse.Gate, line[^1], 3f));
+    }
+
+    static float Reaches(HulkPack pack, HulkWay from, Vector2 at, Vector2 way, float most, Func<Vector2, float> under)
+    {
+        var p = pack.plan;
         for (float s = 3f; s < most; s += Pace)
         {
             var q = at + way * s;
-            if (p.OffHulls(q) < Half + 0.8f || s > 5f && p.ways.Any(o => o.Afloat && (o != from || s > 9f) && o.Off(q) < Half + 0.6f)) return float.MaxValue;
+            if (p.OffHulls(q) < Half + 0.8f || pack.dock is { } dock && dock.OffPlot(q) < Half + 0.8f || s > 5f && p.ways.Any(o => o.Afloat && (o != from || s > 9f) && o.Off(q) < Half + 0.6f)) return float.MaxValue;
             if (under(q) < Aground) return s;
         }
         return float.MaxValue;

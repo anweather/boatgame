@@ -119,7 +119,14 @@ public sealed class IslandPlan
             }
         }
     }
-    public KeptGround built;
+    public KeptGround built, taken;
+
+    public bool Taken(Vector2 xz) => taken != null && taken.Kept(xz - centre);
+
+    public float HeightOrShips(Vector2 xz) => Taken(xz) ? Mathf.Max(ShipsOver, Height(xz)) : Height(xz);
+
+    public const float ShipsOver = 1.2f;
+
     public VillageGroundMap cityGround;
     public bool streetsByTheMetre;
     public bool outline, coarse;

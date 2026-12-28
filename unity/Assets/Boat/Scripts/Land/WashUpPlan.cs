@@ -24,14 +24,14 @@ public static class WashUpPlan
         IslandPlan.Near(seed, xz, within, near);
         foreach (var plan in near)
         {
-            if (plan.Height(xz) > -depth) return true;
+            if (plan.HeightOrShips(xz) > -depth) return true;
             for (float r = 25f; r <= within + 0.01f; r += 25f)
             {
                 int round = Mathf.Max(8, Mathf.CeilToInt(2f * Mathf.PI * r / 25f));
                 for (int k = 0; k < round; k++)
                 {
                     float a = k * 2f * Mathf.PI / round;
-                    if (plan.Height(xz + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * r) > -depth) return true;
+                    if (plan.HeightOrShips(xz + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * r) > -depth) return true;
                 }
             }
         }

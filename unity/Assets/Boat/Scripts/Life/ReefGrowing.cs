@@ -99,7 +99,7 @@ public sealed class ReefGrowing
                 float chance = shape.Next(), kind = shape.Next(), big = shape.Next(), tint = shape.Next();
                 var xz = corner + new Vector2(dx + (shape.Next() - 0.5f) * Step, dz + (shape.Next() - 0.5f) * Step);
                 float plain = plan.Shape(xz, out float coral, out float rock, out _, false);
-                if (plain > -0.45f || plain < -9f) continue;
+                if (plain > -0.45f || plain < -9f || plan.Taken(xz)) continue;
                 float clump = IslandPlan.Noise(xz * 0.045f + new Vector2(plan.seed % 89, 11f)), fine = IslandPlan.Noise(xz * 0.21f + new Vector2(7f, plan.seed % 53));
                 bool head = coral <= 0.3f && rock <= 0.5f && clump + fine * 0.6f > 0.22f;
                 bool grows = coral > 0.3f || head, stone = !grows && rock > 0.5f;

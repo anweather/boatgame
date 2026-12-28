@@ -35,17 +35,12 @@ public static class HulkMade
         var made = new (int seed, HulkPromises said, string broke)[seeds];
         Parallel.For(0, seeds, new ParallelOptions { MaxDegreeOfParallelism = 3 }, k =>
         {
-            try
-            {
-                made[k] = (seed + k, new HulkPromises(HulkScene.Laid(seed + k, recipe).city), null);
-            }
-            catch (Exception e) when (seeds > 1)
-            {
-                made[k] = (seed + k, null, e.Message);
-            }
+            var city = HulkScene.Laid(seed + k, recipe).city;
+            made[k] = (seed + k, city.Moored ? new HulkPromises(city) : null, city.NoWater);
         });
         foreach (var m in made)
             Console.WriteLine(m.said == null ? $"seed {m.seed}: no city can be laid: {m.broke}" : string.Format(Inv, "seed {0}: {1} homes, {2} wrong; {3:0.00} m of swell of {4:0.0}, {5:0} m to the shore", m.seed, m.said.city.pack.Homes, m.said.Wrong, m.said.city.place.swell, m.said.city.place.openly, m.said.city.place.shore));
+        if (made.All(m => m.said == null)) return 2;
         var best = made.Where(m => m.said != null).OrderBy(m => m.said.Wrong + m.said.city.place.swell).First();
         Written(folder, best.seed, best.said);
         return 0;

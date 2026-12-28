@@ -319,7 +319,7 @@ public sealed class CityCrowd
             float r = Mathf.Sqrt(b.width * b.width + b.depth * b.depth) * 0.5f + pad;
             Box(b.at - Vector2.one * r, b.at + Vector2.one * r, (c, p) =>
             {
-                if (b.Holds(p, pad)) free[c] = false;
+                if (b.Holds(p, pad) && (g.boards == null || !g.boards(p))) free[c] = false;
             });
         }
         float past = settings.thingMetres + settings.cellMetres * 0.7072f;

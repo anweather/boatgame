@@ -1,7 +1,7 @@
 # A fresh city, land first (`Boat.FreshCity`, #1792)
 
 A great city planned on worn land in the user's order (D68), each step a plain class whose result can be drawn alone. What makes a kind
-itself is its recipe (`Resources/CityRecipes/<kind>.json`); how to make one: `docs/work/make-a-city.md`. The game asks for it only with `-land-first` (#1794; `LandFirstCities`, `InPlay/LandFirstInPlay`; the island maker's side is `IslandMaker/LandFirst/`, and `docs/work/land-first-in-the-world.md` says what is true today). It is above the island maker and uses its parts; it does not use `CityLayouts`, `CityPatterns` or
+itself is its recipe (`Resources/CityRecipes/<kind>.json`); how to make one: `docs/work/make-a-city.md`. The game asks for it only with `-land-first` (#1794; `LandFirstCities`, `InPlay/HulksFirstInPlay`; the island maker's side is `IslandMaker/LandFirst/`, and `docs/work/land-first-in-the-world.md` says what is true today). It is above the island maker and uses its parts; it does not use `CityLayouts`, `CityPatterns` or
 anything that lays today's plan.
 
 | Step | File | Gives |

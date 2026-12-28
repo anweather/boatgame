@@ -67,7 +67,8 @@ public static class Scene
         var stands = of.stands;
         var roads = view.paving != null ? PavingScene.Laid(folder, of, view, asked) : null;
         if (roads != null) of.eyes = roads.Eye;
-        var city = view.city != null ? new CityLaid(folder, of, of.shape, of.sites, view, asked) : null;
+        var ships = view.city != null && of.sites?.city?.ships != null ? new ShipsStood(folder, of, view, asked) : null;
+        var city = view.city != null && ships == null ? new CityLaid(folder, of, of.shape, of.sites, view, asked) : null;
         if (island.Of<UnderfootStep.Made>().bits is { } bits)
             foreach (var where in asked.Select(a => FarScene.Eye(a, of.plan, of.eyes).Item1).Select(e => new Vector2(e.x, e.z)).Distinct())
             {
@@ -322,8 +323,9 @@ public static class Scene
         }
         if (roads != null) Field("paving", roads.Said);
         if (city != null) Field("paving", city.Said);
-        if ((city?.Lamps ?? of.lamps) is { } lit) Field("lamps", lit);
-        if ((city?.Stuffs ?? of.stuffs) is { } stuffed) Field("stuffs", stuffed);
+        else if (ships != null) Field("paving", "[]");
+        if ((city?.Lamps ?? ships?.Lamps ?? of.lamps) is { } lit) Field("lamps", lit);
+        if ((city?.Stuffs ?? ships?.Stuffs ?? of.stuffs) is { } stuffed) Field("stuffs", stuffed);
         if (Rained > 0f) Field("runoff", RunOffLaid.Write(folder, plan, Rained, RainedSide));
         Field("biome", $"\"{of.kind}\"");
         Field("made", made.ToString("0.0", Inv));

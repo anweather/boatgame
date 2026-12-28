@@ -24,6 +24,7 @@ public class CityLamps : MonoBehaviour
     MeshRenderer flamesDrawn, pointsDrawn;
     float nextPosts, litNow = -1f;
     bool shownNow = true;
+    public System.Action<float> burns;
     public int PostsLit { get; private set; }
     public int PostLightsOn { get; private set; }
     public bool Lit { get; private set; }
@@ -58,7 +59,7 @@ public class CityLamps : MonoBehaviour
             int first = at.Count;
             foreach (var c in new[] { new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(1f, 1f), new Vector2(-1f, 1f) })
             {
-                at.Add(new Vector3(p.at.x, y + CitySkyline.LightOver, p.at.y));
+                at.Add(new Vector3(p.at.x, y + (p.flame is { } hung && hung.y > ShipsLaid.HighLamp ? hung.y : CitySkyline.LightOver), p.at.y));
                 colours.Add(p.kind == CitySkyline.InnFire ? Night.look.farFire : Night.look.farLamp);
                 corners.Add(c);
             }
@@ -135,6 +136,7 @@ public class CityLamps : MonoBehaviour
             litNow = lit;
             shownNow = NightShown;
             flameMaterial.SetFloat(BrightId, PostBright * lit);
+            burns?.Invoke(PostBright * lit);
             if (pointMaterial != null) pointMaterial.SetFloat(LitId, lit);
             flamesDrawn.enabled = lit > 0f;
             if (pointsDrawn != null) pointsDrawn.enabled = lit > 0f;

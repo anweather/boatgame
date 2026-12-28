@@ -1025,6 +1025,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         IslandPlan seen;
         lock (w) w.outlines.TryGetValue(p.key, out seen);
         var plan = CoarseOf(p, city.shape ?? (seen?.own?.made as MadeGround)?.shape ?? IslandMaker.Fitted(p.recipe, out _));
+        plan.taken = ShipsTaken.Of(city.sites?.city);
         plan.smoke = seen?.own != null ? seen.own.smoke : SmokeAsked(w, p);
         lock (w)
         {
@@ -1100,6 +1101,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             var bare = new CityBare(sites.city, plan.half);
             plan.bare = bare.Bare;
             plan.built = bare.built;
+            plan.taken = ShipsTaken.Of(sites.city);
         }
         double t3 = Clock();
         var ground = new MadeGround(shape, plan.half, step);

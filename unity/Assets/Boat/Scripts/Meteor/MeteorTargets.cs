@@ -145,6 +145,7 @@ public sealed class MeteorTargets : IStrikeTargets
     {
         var islands = Islands.Instance;
         groundY = islands != null ? islands.HeightAt(new Vector2((float)x, (float)z)) : -100f;
+        if (islands != null && groundY < IslandPlan.ShipsOver && islands.PlanAt(new Vector2((float)x, (float)z)) is { } plan && plan.Taken(new Vector2((float)x, (float)z))) groundY = IslandPlan.ShipsOver;
         float level = SeaInScene.Handed.Level;
         return groundY > level;
     }

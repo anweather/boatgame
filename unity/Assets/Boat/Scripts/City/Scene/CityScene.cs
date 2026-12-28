@@ -263,6 +263,7 @@ public class CityScene : MonoBehaviour
         Underfoot = sums.underfoot;
         Weeds = sums.weeds;
         Fronts = sums.fronts;
+        Ships = sums.ships;
         Furniture = sums.furniture;
         CityHouses.SignsMoved = sums.signsMoved;
         CityHouses.SignsLeftOut = sums.signsLeftOut;
@@ -283,7 +284,8 @@ public class CityScene : MonoBehaviour
         root.position = new Vector3(Centre.x, 0f, Centre.y);
         jobs.Begin(EyeLocal());
         var laying = new CityLaying(jobs, sums, Plan, root, GroundLocal, letters, Isles.Ground);
-        laying.Queue();
+        laying.Queue(windows, Night);
+        ShipsDrawn = laying.Ships;
         jobs.Add(2, Vector3.zero, LayFurniture, () =>
         {
             CityHouses.SignsLettered();
@@ -291,6 +293,7 @@ public class CityScene : MonoBehaviour
             float paving = GroundLamps.Seen(CityGround.PavedColour(Plan.theme.id));
             Lamps.Lay(root, Furniture.placed, GroundLocal, glow, Night, paving);
             Lamps.LayPosts(root, Furniture.placed, GroundLocal, windows, farLights, paving);
+            Lamps.burns = ShipsDrawn == null ? null : ShipsDrawn.Burn;
         });
         jobs.Add(2, Vector3.zero, LayFurniture, () => Smokes = CitySmoke.Lay(root, smoke, Blocks, Plan, seed));
         jobs.Sort();
@@ -382,6 +385,9 @@ public class CityScene : MonoBehaviour
 
     public CityFronts Fronts { get; private set; }
 
+    public ShipsLaid Ships { get; private set; }
+    public ShipsDrawn ShipsDrawn { get; private set; }
+
     public Vector3 QuayMiddle()
     {
         var (from, to) = CityPaving.QuayLine(Plan);
@@ -456,6 +462,7 @@ public class CityScene : MonoBehaviour
 
     public int LetGo()
     {
+        ShipsDrawn?.LetGo();
         StopAllCoroutines();
         jobs.PartDone();
         int meshes = CityWeighed.LetGo(transform);

@@ -4,7 +4,7 @@
   "seed": 1,
   "land": { "biome": "mangrove", "form": "rolling", "scale": "large", "leastPeak": 20, "mostPeak": 90, "leastRadius": 520 },
   "water": { "deepest": 7, "deep": 4.5, "ships": 5, "swell": 2.4, "length": 70, "most": 1.24 },
-  "pack": { "crest": 460, "half": 80, "ragged": 7, "lanes": 32 },
+  "pack": { "crest": 460, "half": 80, "ragged": 7, "lanes": 32, "yard": 39.5 },
   "tiers": [
     { "name": "the Breakwater", "row": "Pump Lane", "ships": "gutted", "half": 58, "homes": 3, "why": "the oldest hulls, gutted, take the sea for all behind them; whoever can pay for no better lives in them" },
     { "name": "the half hulls", "row": "Pump Lane", "ships": "halves", "half": 58, "homes": 1, "why": "in the lee of the breakwater, low and wet" },

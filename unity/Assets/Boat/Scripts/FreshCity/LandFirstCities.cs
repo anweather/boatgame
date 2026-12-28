@@ -41,10 +41,10 @@ public sealed class LandFirstCities : ILandFirst
     public IslandRecipe Island(CityTheme theme, int worldSeed, int key, int turn)
     {
         var recipe = byTheme[theme.id].recipe;
-        int first = (int)(Seeded.Unit(worldSeed, key, 1794) * Islands);
-        int seed = worldSeed == WorldSites.GameSeed && turn == 0 ? recipe.seed : (first + turn) % Islands;
-        return FreshIsland.Shape(recipe.land, seed).recipe;
+        return FreshIsland.Shape(recipe.land, SeedOf(recipe.seed, worldSeed, key, turn)).recipe;
     }
+
+    public static int SeedOf(int own, int worldSeed, int key, int turn) => worldSeed == WorldSites.GameSeed && turn == 0 ? own : ((int)(Seeded.Unit(worldSeed, key, 1794) * Islands) + turn) % Islands;
 
     public LaidFirst Lay(IslandShape shape, CityOrder order)
     {
@@ -61,6 +61,8 @@ public sealed class LandFirstCities : ILandFirst
         var ground = GroundOf(city);
         return new LaidFirst { townsBehind = CityTowns.Behind(city), plan = city.Plan, ground = ground, beds = city.level.OnBoards ? BedsOnLand.Of(on.beds, ground) : on.beds };
     }
+
+    public ShipsMade Ships(CityPlan plan) => null;
 
     public static float DryPier(System.Func<Vector2, float> land, CityPlan plan)
     {

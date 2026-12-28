@@ -67,6 +67,7 @@ public sealed class CityBlocks
     public const int PlotSeedFrom = 83, MirroredFrom = 87;
 
     public readonly List<Laid> kits = new();
+    public readonly HashSet<KitRecipe> apart = new();
 
     readonly List<(Vector2 at, string type, int laid)> laidBlueprints = new();
 

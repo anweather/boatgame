@@ -34,6 +34,7 @@ public sealed class PrintSum
         (typeof(FloraPiece), nameof(FloraPiece.lean)), (typeof(PlantedIsland), nameof(PlantedIsland.wind)),
         (typeof(IslandPlan), nameof(IslandPlan.cityGround)), (typeof(IslandPlan), nameof(IslandPlan.streetsByTheMetre)), (typeof(IslandPlan), nameof(IslandPlan.living)),
         (typeof(IslandRecipe), nameof(IslandRecipe.body)), (typeof(CityPlan), nameof(CityPlan.lashed)), (typeof(CityPlot), nameof(CityPlot.onPoles)),
+        (typeof(IslandPlan), nameof(IslandPlan.taken)), (typeof(CityPlan), nameof(CityPlan.ships)), (typeof(CityPlot), nameof(CityPlot.doorAside)), (typeof(CityPlot), nameof(CityPlot.filled)),
         (typeof(GroundStep.Made), nameof(GroundStep.Made.skinLooks)), (typeof(GroundStep.Made), nameof(GroundStep.Made.skinOvers)), (typeof(StreetBeds), nameof(StreetBeds.byTheMetre)), (typeof(StreetBeds), nameof(StreetBeds.runs)),
     };
 

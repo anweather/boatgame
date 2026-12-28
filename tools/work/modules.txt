@@ -110,7 +110,7 @@ module citykindfaces uses world
 module kit      uses world frame leaves light materials citykindfaces
 module islandmaker uses world faces leaves light fire climate landplan paths citykindfaces materials kit wing
 module freshcity uses world landplan paths citykindfaces materials kit islandmaker
-module hulkcity uses world landplan islandmaker kit freshcity materials
+module hulkcity uses world landplan citykindfaces islandmaker kit freshcity materials
 module legend   uses world faces leaves climate landplan sky air islandmaker
 module dinosaurs uses world faces frame light landplan sky air islandmaker legend land
 module legendshown uses world faces landplan sky air islandmaker legend land life look

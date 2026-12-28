@@ -41,6 +41,14 @@ public sealed class HulkLeeSide
         pack.berth = pack.fan.At(pier, out_ + 40f);
         float boats = pack.fan.Angle(street + pack.smoke * 26f, pack.quayAt);
         pack.Way("the boatmen's finger", HulkWayKind.Quay, 1.2f, 0.7f, up - 0.12f, pack.fan.Across(boats, out_, out_ + 17f));
+        if (pack.recipe.pack.yard > 0f) Yard(street + pack.smoke * pack.recipe.pack.yard, out_);
+    }
+
+    void Yard(float aside, float edge)
+    {
+        float a = pack.fan.Angle(aside, pack.quayAt);
+        pack.Way(HulkPack.BreakersWay, HulkWayKind.Quay, 2.2f, 1.4f, HulkLanding.QuayUp + 0.1f, pack.fan.Across(a, edge, edge + HulkDock.Off));
+        pack.dock = new HulkDock(pack.fan.At(a, edge + HulkDock.Off + 0.1f + CityThemes.YardDeep * 0.5f), -pack.fan.Aft(a));
     }
 
     public void Burning()
@@ -68,7 +76,7 @@ public sealed class HulkLeeSide
         int n = 0;
         void Boat(Vector2 at, Vector2 way, int kind)
         {
-            if (pack.plan.OffHulls(at) < 1.1f || pack.plan.OffDeck(at) < 0.75f || pack.plan.boats.Any(b => Vector2.Distance(b.at, at) < 2.1f)) return;
+            if (pack.dock is { } dock && dock.OffPlot(at) < 1.6f || pack.plan.OffHulls(at) < 1.1f || pack.plan.OffDeck(at) < 0.75f || pack.plan.boats.Any(b => Vector2.Distance(b.at, at) < 2.1f)) return;
             pack.plan.boats.Add((at, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg + 8f * (pack.U(n, 71) - 0.5f), kind));
             n++;
         }
@@ -104,6 +112,7 @@ public sealed class HulkLeeSide
         P("the boatmen's steps", HulkUse.Watch, finger[^1], 3f);
         var fire = pack.plan.Way(HulkPack.FireFloat).line;
         P("the works", HulkUse.Works, (fire[0] + fire[1]) * 0.5f, 20f);
+        if (pack.dock is { } dock) P("the breaking yard", HulkUse.Works, dock.Head, 3f);
         int k = 0;
         foreach (var w in pack.plan.ways.Where(w => w.kind is HulkWayKind.Row && w.half >= 1.8f || w.name == HulkPack.Quay).ToList())
         {

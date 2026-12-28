@@ -191,3 +191,8 @@ IslandMaker/LandFirst/ChoicesKept.cs keeps its choices in files beside the kept 
 IslandMaker/LandFirst/FirstIslands.cs plans several cities at once on every worker (LowWork), and a page has one thread
 IslandMaker/LandFirst/FittedOut.cs asks the city's theme for its yard and its open ground's uses, and the turner falls over the bone kit's statics, which wait for each other
 IslandMaker/LandFirst/RoundTheCity.cs goes through the island maker's own steps, which reach the bone kit's statics (as FittedOut)
+City/Scene/ShipSigns.cs is asked of a whole CityPlan of ships, whose ships (HulkBodies) a page cannot make
+City/Scene/ShipsLaid.cs works every ship's shapes on all workers at once (LowWork) by the kit's levels kept by thread (KitMesh.LaidAs), and a page has one thread
+HulkCity/HulkBodies.cs makes the ships from their kit recipes, on which the turner falls over (the bone kit's statics wait for each other), on every worker at once
+HulkCity/HulkCitiesFirst.cs marks its recipes by the code's assemblies and hands on to LandFirstCities, which cannot run there
+HulkCity/HulkTold.cs asks the city's theme for its kinds of building, and the turner falls over the bone kit's statics (as FittedOut)
