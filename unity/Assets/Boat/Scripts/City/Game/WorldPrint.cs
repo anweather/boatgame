@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// A sum over everything a world's making gives, to the last bit of every number: the home island, the isle nearest it and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), the starting village as laid and the world's sites; and one for each part of it, so that where two machines or two builds differ is told (Parts). Kept for seeds 1 to 20 by RaisedTheSameTests, and said by a built game with -world-prints (WorldPrintsSaid), so that friends on two machines stand on the same ground (#1791).
+// A sum over everything a world's making gives, to the last bit of every number: the home island, the isle nearest it and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), the starting village as laid and the world's sites; and one for each part of it, so that where two machines or two builds differ is told (Parts). Kept for seeds 1 to 20 by RaisedTheSameTests, and said by a built game with -world-prints (WorldPrintsSaid), written out number by number where a trace is asked for (PrintSum), so that friends on two machines stand on the same ground (#1791).
 public static class WorldPrint
 {
     static (List<PlacedIsland> placed, WorldSites sites) World(int seed)
@@ -12,41 +12,41 @@ public static class WorldPrint
         return (placed, WorldSites.Make(seed, placed));
     }
 
-    public static PrintSum Home(int seed) => Raised(new PrintSum(), IslandWorld.Current.Home(seed), seed);
+    public static PrintSum Home(int seed, string trace = null) => Raised(new PrintSum(trace), IslandWorld.Current.Home(seed), seed);
 
-    public static PrintSum Isle(int seed)
+    public static PrintSum Isle(int seed, string trace = null)
     {
         var (placed, sites) = World(seed);
         var home = IslandWorld.Current.Home(seed).centre;
-        return Made(seed, placed.Where(p => !sites.cityKeys.Contains(p.key)).OrderBy(p => (p.centre - home).sqrMagnitude).First(), sites);
+        return Made(seed, placed.Where(p => !sites.cityKeys.Contains(p.key)).OrderBy(p => (p.centre - home).sqrMagnitude).First(), sites, trace);
     }
 
-    public static PrintSum City(int seed)
+    public static PrintSum City(int seed, string trace = null)
     {
         var (placed, sites) = World(seed);
         int key = sites.cityKeys.OrderBy(k => sites.ThemeOf(k).id is "bone" or "chalk" ? 0 : 1).First();
-        return Made(seed, placed.First(p => p.key == key), sites);
+        return Made(seed, placed.First(p => p.key == key), sites, trace);
     }
 
-    public static PrintSum Village(int seed)
+    public static PrintSum Village(int seed, string trace = null)
     {
-        var sum = new PrintSum();
+        var sum = new PrintSum(trace);
         sum.Part("the village", HomeVillageLaid.PlanOf(IslandWorld.Current.Home(seed)));
         return sum;
     }
 
-    public static PrintSum Sites(int seed)
+    public static PrintSum Sites(int seed, string trace = null)
     {
         var (placed, sites) = World(seed);
-        var sum = new PrintSum();
+        var sum = new PrintSum(trace);
         sum.Part("the islands' places", placed);
         sum.Part("the sites", sites);
         return sum;
     }
 
-    static PrintSum Made(int seed, PlacedIsland p, WorldSites world)
+    static PrintSum Made(int seed, PlacedIsland p, WorldSites world, string trace)
     {
-        var sum = new PrintSum();
+        var sum = new PrintSum(trace);
         var shape = IslandMaker.Fitted(p.recipe, out _);
         var sites = IslandMaker.Settle(shape, world.GrantOf(p), world.OrderOf(p));
         foreach (var (name, part) in new (string, object)[]
