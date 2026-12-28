@@ -64,6 +64,25 @@ public static class Program
         foreach (var w in ways.all) Console.WriteLine($"  {w.name} {w.Length:0} m, steepest {Enumerable.Range(1, w.line.Count - 1).Max(k => Mathf.Abs(w.line[k].y - w.line[k - 1].y) / (w.Flat(k) - w.Flat(k - 1)).magnitude):0.00}: {w.why}");
         Console.WriteLine($"  {ways.bridges.Count} bridges");
         Maps.Write(folder, seed, ways);
+        Spent();
+        var level = new Levelled(ways);
+        Said("5 the ground levelled");
+        Console.WriteLine($"  {level.ways.Count - ways.all.Count} terraces, {level.ways.Skip(ways.all.Count).Sum(w => w.Length):0} m; cut {level.cut:0} m3, filled {level.filled:0} m3; walls {level.WallMetres(false):0} m, cuts {level.WallMetres(true):0} m; " + string.Join(", ", level.courts.Select(c => $"{c.name} at {c.y:0.0}")));
+        Maps.Level(folder, "5", level);
+        Said("(written)");
+        var side = new SideStreets(level);
+        Said("6 the side streets");
+        Console.WriteLine($"  {level.ways.Count} ways, {level.ways.Sum(w => w.Length):0} m; {side.corners.Count} corners: {string.Join(", ", side.corners.GroupBy(c => c.reason).Select(g => $"{g.Count()} {g.Key}"))}; ends: {string.Join(", ", side.ends.Select(e => e.reason))}; {side.Pieces().Distinct().Count()} pieces");
+        Maps.Level(folder, "6", level, side);
+        Said("(written)");
+        var plots = new Plots(side);
+        Said("7 the plots");
+        Console.WriteLine($"  {plots.Houses} homes, {plots.all.Count - plots.Houses} others ({string.Join(", ", plots.all.Where(p => !p.Home).Select(p => p.type))}); without {string.Join(", ", plots.without)}; {string.Join(", ", plots.all.Where(p => p.Home).GroupBy(p => p.district.kind).Select(g => $"{g.Key} {g.Count()}"))}");
+        Maps.Level(folder, "7", level, side, plots);
+        Said("(written)");
+        var life = new Life(plots, "Wether", seed);
+        Said("8 the life");
+        Console.WriteLine($"  {life.plan.people} people, {string.Join(", ", life.plan.FurnitureByKind().Select(f => f.Value + " " + f.Key))}");
     }
 
     public static Relief Shaded(Field f)

@@ -1,0 +1,101 @@
+// A fresh city on worn land for the ashore bench (#1792): `draw <seed> fresh <folder> --city lived --houses` lays the chalk island of that seed, wears it and plans a city on it land first (FreshCity); `draw <seed> freshtoday <folder>` lays today's way on the same worn island by the same harbour. The rest of the scene is as any made island's.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public static class FreshScene
+{
+    public const int Homes = 120, Key = 1792;
+    public static readonly Vector2 Centre = new(24000f, 6000f);
+
+    public static bool Is(string word) => word is "fresh" or "freshtoday";
+
+    public static (IslandShape shape, IslandSites sites, FreshCity fresh) Laid(int seed, string word)
+    {
+        var shape = FreshIsland.Shape(seed);
+        var from = GroundLayers.WeatherFrom(seed);
+        if (word == "fresh")
+        {
+            var city = new FreshCity(shape, from, "Wether", seed);
+            city.life.Give(shape);
+            var sites = new IslandSites { city = city.Plan, grant = SiteGrant.City };
+            return (shape, sites, city);
+        }
+        var land = new FreshLand(shape, from);
+        shape.given = p => land.worn[p];
+        var read = new LandRead(land);
+        var plan = SitePlanner.Plan(shape, SiteGrant.City);
+        var order = new CityOrder { theme = CityThemes.Find("chalk"), name = "Tonos", weatherFrom = from, key = shape.recipe.seed, houses = Homes };
+        plan.order = order;
+        if (plan.sites.Find(s => s.type.work == SiteWork.City) is { } site) site.at = ByTheHarbour(read, site.type.radius);
+        IslandMaker.Shape(shape, plan);
+        return (shape, plan, null);
+    }
+
+    static Vector2 ByTheHarbour(LandRead read, float radius)
+    {
+        var o = read.harbour;
+        return o.shore - o.seaward * 130f;
+    }
+
+    public static void Write(string folder, int seed, string word, string[] asked, View view, bool plants)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        IslandPlantsSwitch.On = plants;
+        MadeIslands.Use();
+        var (shape, sites, fresh) = Laid(seed, word);
+        Console.WriteLine($"{word}: laid in {clock.Elapsed.TotalSeconds:0.0} s; {sites.city.Houses} homes, {sites.city.streets.Count} streets");
+        var r = shape.recipe;
+        var plan = new IslandPlan { kind = IslandKind.High, seed = r.seed, centre = Centre, half = Mathf.Ceil(r.Reach / 8f) * 8f, radius = r.radius, stretch = r.stretch, turn = r.turn, rough = r.rough, peak = r.peak, birdsWheel = r.biome.birdsWheel };
+        plan.GridPoints(out float step);
+        var bare = new CityBare(sites.city, plan.half);
+        plan.bare = bare.Bare;
+        plan.built = bare.built;
+        var ground = new MadeGround(shape, plan.half, step);
+        plan.made = ground;
+        plan.streetsByTheMetre = CityFloors.On;
+        IslandPlantsHanded.Fill(plan, shape, sites, seed, ground);
+        var island = new RaisedIsland(plan, seed);
+        foreach (var make in RaisingStep.ByMake) make.Make(island);
+        MadeWhole.Fill(island);
+        double made = clock.Elapsed.TotalSeconds;
+        var growth = IslandGrowth.For(shape, sites, seed, GroundLayers.WeatherFrom(seed), ground);
+        var stands = Stands.Today(island);
+        var eyes = new Eyes(plan, growth, island, stands, view.sunWay);
+        var of = new Scene.Subject { plan = plan, island = island, stands = stands, eyes = eyes.Of, own = eyes, kind = word, shape = shape, sites = sites };
+        if (fresh != null) Streams(of, fresh.land);
+        else Streams(of, new FreshLand(FreshIsland.Shape(seed), GroundLayers.WeatherFrom(seed)));
+        Scene.Written(folder, seed, of, asked, view, clock, made);
+    }
+
+    static void Streams(Scene.Subject of, FreshLand land)
+    {
+        of.falls ??= new FallsShape();
+        var to = of.falls.stream;
+        foreach (var s in land.streams.all)
+        {
+            float along = 0f;
+            for (int k = 0; k < s.many; k++)
+            {
+                var at = land.Station(s, k);
+                var way = (land.Station(s, Math.Min(k + 1, s.many - 1)) - land.Station(s, Math.Max(0, k - 1))).normalized;
+                Vector2 side = new(way.y, -way.x);
+                float half = FreshLand.Half(s, k) + 0.5f, y = Mathf.Max(FreshLand.Bed(s, k) + s.bank[k] / (float)WaterCuts.One * 0.45f, 0.02f), swift = Mathf.Clamp01(s.slope[k] / 40f);
+                int n = to.at.Count;
+                for (int c = 0; c <= 4; c++)
+                {
+                    float u = c * 0.5f - 1f;
+                    var p = at + side * (half * u);
+                    to.at.Add(new Vector3(p.x, y, p.y));
+                    to.uv.Add(new Vector2(u * half, along));
+                    to.more.Add(new Vector4(0.08f + swift * 0.35f, 0f, 0f, 0f));
+                    to.tint.Add(new Color(1f, 1f, 1f, Mathf.Abs(u) > 0.9f ? 0.25f : 0.85f));
+                    if (k == 0 || c == 4) continue;
+                    to.tris.AddRange(new[] { n + c - 5, n + c, n + c - 4, n + c - 4, n + c, n + c + 1 });
+                }
+                along += 2f;
+            }
+        }
+    }
+}

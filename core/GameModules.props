@@ -2858,10 +2858,16 @@
     <GameModuleFile Include="$(Game)../Editor/TestKit/WeatherTables.cs"                   Module="editor" />
     <GameModuleFile Include="$(Game)FreshCity/Districts.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Field.cs"                                    Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/FreshCity.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshIsland.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/FreshLand.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/LandRead.cs"                                 Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/Levelled.cs"                                 Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/Life.cs"                                     Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Lines.cs"                                    Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/MainWays.cs"                                 Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/Plots.cs"                                    Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/SideStreets.cs"                              Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/Terraces.cs"                                 Module="freshcity" />
   </ItemGroup>
 </Project>

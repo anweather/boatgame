@@ -391,8 +391,20 @@ public sealed class IslandShape
         return beds.Apply(p, h);
     }
 
+    public System.Func<Vector2, float> given;
+
+    float Given(Vector2 p, out float inland, out bool lake)
+    {
+        float h = given(p);
+        inland = Inland(p, out _);
+        inland = h < 0f ? Mathf.Min(inland, -SiteShore) : Mathf.Max(inland, SiteShore);
+        lake = false;
+        return h;
+    }
+
     public float Natural(Vector2 p, out float inland, out bool lake)
     {
+        if (given != null) return Given(p, out inland, out lake);
         float own = OwnNatural(p, out inland, out lake);
         float dry = own;
         if (water != null)

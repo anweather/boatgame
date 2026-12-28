@@ -43,4 +43,19 @@ public static class Maps
         o.Append(",\"bridges\":[" + string.Join(",", ways.bridges.Select(b => $"[{P(b.from)},{P(b.to)}]")) + "]}");
         File.WriteAllText(folder + "/city.json", o.ToString());
     }
+
+    static string Ways(IEnumerable<FreshWay> ways) => "[" + string.Join(",", ways.Select(w => $"{{\"name\":\"{w.name}\",\"main\":{(w.main ? 1 : 0)},\"kind\":\"{w.kind}\",\"half\":{N(w.half)},\"y\":[{string.Join(",", w.line.Select(p => N(p.y)))}],\"line\":[{string.Join(",", w.line.Select(p => P(new Vector2(p.x, p.z))))}]}}")) + "]";
+
+    public static void Level(string folder, string step, Levelled l, SideStreets side = null, Plots plots = null)
+    {
+        Field(folder + $"/ground{step}.f32", l.ground);
+        Field(folder + "/before.f32", l.before);
+        var o = new StringBuilder($"{{\"wide\":{l.ground.wide},\"from\":{P(l.ground.from)},\"ways\":{Ways(l.ways)}");
+        o.Append(",\"runs\":[" + string.Join(",", l.runs.Select(r => $"{{\"face\":{(r.face ? 1 : 0)},\"line\":[{string.Join(",", r.line.Select(p => P(new Vector2(p.x, p.z))))}]}}")) + "]");
+        o.Append(",\"courts\":[" + string.Join(",", l.courts.Select(c => $"{{\"kind\":\"{c.kind}\",\"at\":{P(c.at)},\"radius\":{N(c.radius)}}}")) + "]");
+        o.Append(",\"corners\":[" + (side == null ? "" : string.Join(",", side.corners.Select(c => $"{{\"at\":{P(c.at)},\"reason\":\"{c.reason}\"}}"))) + "]");
+        o.Append(",\"ends\":[" + (side == null ? "" : string.Join(",", side.ends.Select(c => $"{{\"at\":{P(c.at)},\"reason\":\"{c.reason}\"}}"))) + "]");
+        o.Append(",\"plots\":[" + (plots == null ? "" : string.Join(",", plots.all.Select(p => $"{{\"type\":\"{p.type}\",\"at\":{P(p.at)},\"front\":{P(p.front * 100f)},\"wide\":{N(p.wide)},\"deep\":{N(p.deep)},\"y\":{N(p.y)}}}"))) + "]}");
+        File.WriteAllText(folder + $"/step{step}.json", o.ToString());
+    }
 }

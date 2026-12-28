@@ -1,0 +1,429 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Step 5 of a fresh city (#1792): people level the ground, only where it is worth their work. First the few courts (the landing, the market, the great house's), each at the height that cuts as much as it fills; then the main ways, their climb evened to what a cart can take; then terraces for rows of houses along the slope (Terraces), level across and nearly level along; and beside each way a strip out to a house's depth as far as the hill stays within a wall's height of the street. What lies past that is too dear and stays green. Where a strip ends over or under the hill by more than Drop a wall or a cut stands, else a bank of turf. The land as it is now lies in ground, half a metre a cell.
+public sealed class FreshCourt
+{
+    public string kind, name;
+    public Vector2 at;
+    public float radius, y, ring;
+}
+
+public sealed class Strip
+{
+    public FreshWay way;
+    public readonly float[][] deep = new float[2][];
+}
+
+public sealed class Levelled
+{
+    public const float WallHigh = 2.6f, Drop = 1f, WallsApart = 1.6f, BehindBy = 0.55f, HallWide = 14f, HouseDeep = 13.5f, LeastDeep = 8.6f, Shoulder = 0.7f, CartGrade = 0.1f, SideGrade = 0.13f, TerraceGrade = 0.045f, Turf = 0.67f, Edge = 420f, OverSea = 2f, Look = 1f, Fine = 0.5f;
+    public const float MarketRadius = 19f, QuayRadius = 14f, GreatRadius = 15f;
+
+    public readonly MainWays main;
+    public readonly LandRead read;
+    public readonly Field before;
+    public Field ground;
+    public readonly List<FreshCourt> courts = new();
+    public readonly List<FreshWay> ways = new();
+    public readonly List<Strip> strips = new();
+    public readonly List<EarthRun> runs = new();
+    public int[] owner;
+    public float cut, filled;
+
+    public Levelled(MainWays main)
+    {
+        this.main = main;
+        var d = main.districts;
+        read = d.read;
+        var mid = Vector2.Lerp(d.quay, d.market, 0.75f);
+        before = Field.Of((int)(Edge * 2f / Fine) + 1, Fine, new Vector2(Mathf.Round(mid.x), Mathf.Round(mid.y)) - new Vector2(Edge, Edge), p => read.land.worn[p]);
+        Court("landing", "the landing", d.quay - d.seaward * 6f, QuayRadius, 3f);
+        Court("market", "the market", d.market, MarketRadius, 9f);
+        Court("great", "the hall's court", d.great, GreatRadius, 5f);
+        foreach (var w in main.all)
+        {
+            Graded(w, w.main ? CartGrade : SideGrade);
+            ways.Add(w);
+        }
+        HallGround();
+        foreach (var w in Terraces.Traced(this))
+        {
+            Graded(w, TerraceGrade);
+            ways.Add(w);
+        }
+        Again();
+    }
+
+    public void Again()
+    {
+        strips.Clear();
+        foreach (var w in ways) strips.Add(Deepened(w));
+        Shaped();
+        Walls();
+    }
+
+    void Court(string kind, string name, Vector2 at, float radius, float ring)
+    {
+        float sum = 0f;
+        int n = 0;
+        for (float y = -radius; y <= radius; y += 2f)
+            for (float x = -radius; x <= radius; x += 2f)
+                if (x * x + y * y <= radius * radius)
+                {
+                    sum += Mathf.Max(0.5f, before[at + new Vector2(x, y)]);
+                    n++;
+                }
+        courts.Add(new FreshCourt { kind = kind, name = name, at = at, radius = radius, ring = ring, y = Mathf.Max(OverSea, sum / n) });
+    }
+
+    public Vector2 hallAt, hallFront;
+    public float hallDeep;
+
+    void HallGround()
+    {
+        var c = courts[2];
+        float best = float.MaxValue;
+        foreach (float deep in new[] { 40f, 34f, 28f })
+            for (int k = 0; k < 48; k++)
+            {
+                float a = k * Mathf.PI / 24f, low = c.y, high = c.y, wet = 0f;
+                Vector2 way = new(Mathf.Cos(a), Mathf.Sin(a)), side = new(way.y, -way.x), at = c.at + way * (c.radius + 1.5f + deep * 0.5f);
+                bool clear = true;
+                for (float y = -deep * 0.5f - 2f; y <= deep * 0.5f + 2f; y += 2f)
+                    for (float x = -HallWide * 0.5f - 2f; x <= HallWide * 0.5f + 2f; x += 2f)
+                    {
+                        var p = at + way * y + side * x;
+                        (low, high) = (Mathf.Min(low, before[p]), Mathf.Max(high, before[p]));
+                        if (!Kept(p, false)) wet += 1f;
+                        clear &= !ways.Exists(w => w.Nearest(p, out _) < w.half + 1f);
+                    }
+                float cost = Mathf.Max(high - c.y, c.y - low) * 2f + (40f - deep) * 0.12f + wet * 3f - Vector2.Dot(-way, (main.districts.market - c.at).normalized) * 2.5f + (clear ? 0f : 60f);
+                if (cost >= best) continue;
+                (best, hallAt, hallFront, hallDeep) = (cost, at, -way, deep);
+            }
+    }
+
+    public bool ByTheHall(Vector2 p, float past)
+    {
+        var d = p - hallAt;
+        return Mathf.Abs(Vector2.Dot(d, hallFront)) < hallDeep * 0.5f + past && Mathf.Abs(d.x * hallFront.y - d.y * hallFront.x) < HallWide * 0.5f + past;
+    }
+
+    public FreshCourt CourtAt(Vector2 p, float past = 0f) => courts.Find(c => (c.at - p).magnitude <= c.radius + past);
+
+    public void Graded(FreshWay w, float grade)
+    {
+        int n = w.line.Count;
+        var along = new float[n];
+        var hill = new float[n];
+        var pins = new List<(int k, float y)>();
+        for (int k = 0; k < n; k++)
+        {
+            if (k > 0) along[k] = along[k - 1] + (w.Flat(k) - w.Flat(k - 1)).magnitude;
+            hill[k] = Mathf.Max(OverSea, before[w.Flat(k)]);
+            var c = CourtAt(w.Flat(k), 1.5f);
+            if (c != null) pins.Add((k, c.y));
+            else if (k == 0 || k == n - 1)
+                foreach (var o in ways)
+                    if (o.Nearest(w.Flat(k), out float y) < o.half + 1.5f)
+                    {
+                        pins.Add((k, y));
+                        break;
+                    }
+        }
+        foreach (var b in main.bridges)
+            for (int k = 0; k < n; k++)
+                if (Lines.Off(w.Flat(k), b.from, b.to) < w.half + 1f && w.Nearest((b.from + b.to) * 0.5f, out _) < 4f) pins.Add((k, b.y));
+        for (int i = 1; i < pins.Count; i++)
+            for (int j = 0; j < i; j++) grade = Mathf.Max(grade, Mathf.Abs(pins[i].y - pins[j].y) / Mathf.Max(2f, Mathf.Abs(along[pins[i].k] - along[pins[j].k])) * 1.02f);
+        for (int k = 0; k < n; k++)
+        {
+            float over = float.MaxValue, under = float.MinValue;
+            for (int j = 0; j < n; j++)
+            {
+                float run = grade * Mathf.Abs(along[j] - along[k]);
+                (over, under) = (Mathf.Min(over, hill[j] + run), Mathf.Max(under, hill[j] - run));
+            }
+            float y = (over + under) * 0.5f, least = float.MinValue, most = float.MaxValue;
+            foreach (var (j, at) in pins)
+            {
+                float run = grade * Mathf.Abs(along[j] - along[k]);
+                (least, most) = (Mathf.Max(least, at - run), Mathf.Min(most, at + run));
+            }
+            w.line[k] = new Vector3(w.line[k].x, least <= most ? Mathf.Clamp(y, least, most) : (least + most) * 0.5f, w.line[k].z);
+        }
+    }
+
+    public static Vector2 Side(FreshWay w, int k, int side)
+    {
+        var way = (w.Flat(Mathf.Min(k + 1, w.line.Count - 1)) - w.Flat(Mathf.Max(0, k - 1))).normalized;
+        return new Vector2(way.y, -way.x) * (side == 1 ? 1f : -1f);
+    }
+
+    Strip Deepened(FreshWay w)
+    {
+        var s = new Strip { way = w };
+        int n = w.line.Count;
+        for (int side = 0; side < 2; side++)
+        {
+            var deep = new float[n];
+            for (int k = 0; k < n; k++)
+            {
+                var way = Side(w, k, side);
+                float y = w.line[k].y, t = Shoulder;
+                if (Worth(w))
+                    for (float r = 1f; r <= HouseDeep; r += 0.5f)
+                    {
+                        var p = w.Flat(k) + way * (w.half + r);
+                        if (Mathf.Abs(before[p] - y) > WallHigh + 0.2f || !Kept(p, w.main)) break;
+                        t = r;
+                    }
+                deep[k] = t;
+            }
+            s.deep[side] = new float[n];
+            for (int k = 0; k < n; k++)
+            {
+                float least = deep[k];
+                for (int o = Mathf.Max(0, k - 1); o <= Mathf.Min(n - 1, k + 1); o++) least = Mathf.Min(least, deep[o]);
+                s.deep[side][k] = least >= LeastDeep ? least : Shoulder;
+            }
+        }
+        return s;
+    }
+
+    static bool Worth(FreshWay w) => w.kind != CityStreetKind.Lane;
+
+    bool Kept(Vector2 p, bool raised) => read.toStream[p] > 5f && (raised ? before[p] > 0.35f : read.Dry(p) && before[p] > LandRead.SeaFlood);
+
+    void Shaped()
+    {
+        ground = before.Like();
+        System.Array.Copy(before.v, ground.v, before.v.Length);
+        owner = new int[before.v.Length];
+        System.Array.Fill(owner, -1);
+        var nearest = new float[before.v.Length];
+        System.Array.Fill(nearest, float.MaxValue);
+        var bank = new float[before.v.Length];
+        System.Array.Fill(bank, float.NaN);
+        for (int i = 0; i < strips.Count; i++) Laid(i, nearest, bank);
+        foreach (var c in courts)
+            foreach (int o in Round(c.at, c.radius + c.ring + 6f))
+            {
+                float off = (before.At(o) - c.at).magnitude - c.radius, h = before.v[o];
+                bool within = off <= 1.2f || off <= c.ring && Mathf.Abs(h - c.y) < WallHigh && Kept(before.At(o), true);
+                if (within && (off < nearest[o] - 3f || off <= 1.2f))
+                {
+                    ground.v[o] = c.y;
+                    owner[o] = 1000 + courts.IndexOf(c);
+                }
+                else if (owner[o] < 0 && h > 0.2f) ground.v[o] = Mathf.Clamp(ground.v[o], c.y - Mathf.Max(0f, off - 1.2f) * Turf - (Mathf.Abs(h - c.y) > Drop ? WallHigh : 0f), c.y + Mathf.Max(0f, off - 1.2f) * Turf + (Mathf.Abs(h - c.y) > Drop ? WallHigh : 0f));
+            }
+        for (int o = 0; o < bank.Length; o++)
+            if (owner[o] < 0 && !float.IsNaN(bank[o])) ground.v[o] = bank[o];
+        cut = filled = 0f;
+        for (int o = 0; o < ground.v.Length; o++)
+        {
+            float by = ground.v[o] - before.v[o];
+            if (by > 0f) filled += by * Fine * Fine;
+            else cut -= by * Fine * Fine;
+        }
+    }
+
+    IEnumerable<int> Round(Vector2 at, float r)
+    {
+        int c = before.CellOf(at), n = Mathf.CeilToInt(r / before.cell), x = c % before.wide, y = c / before.wide;
+        for (int j = Mathf.Max(0, y - n); j <= Mathf.Min(before.wide - 1, y + n); j++)
+            for (int i = Mathf.Max(0, x - n); i <= Mathf.Min(before.wide - 1, x + n); i++)
+                if ((before.At(j * before.wide + i) - at).sqrMagnitude <= r * r) yield return j * before.wide + i;
+    }
+
+    void Laid(int which, float[] nearest, float[] bank)
+    {
+        var s = strips[which];
+        var w = s.way;
+        var seen = new HashSet<int>();
+        for (int k = 0; k < w.line.Count; k++)
+            foreach (int o in Round(w.Flat(k), w.half + HouseDeep + 7f))
+            {
+                if (!seen.Add(o)) continue;
+                var p = before.At(o);
+                float d = w.Nearest(p, out float y, out int at, out float share), h = before.v[o];
+                if (h < 0.2f || CrossesABridge(p)) continue;
+                Vector2 a = w.Flat(at - 1), ab = w.Flat(at) - a, ap = p - a;
+                int side = ap.x * ab.y - ap.y * ab.x > 0f ? 1 : 0;
+                float deep = w.half + Mathf.Lerp(s.deep[side][at - 1], s.deep[side][at], share), off = d - deep, by = d - w.half;
+                if (off <= 0f)
+                {
+                    if (by >= nearest[o]) continue;
+                    nearest[o] = by;
+                    ground.v[o] = y;
+                    owner[o] = which;
+                }
+                else if (off < 6f && owner[o] < 0)
+                {
+                    float free = Mathf.Abs(h - y) > Drop && off < 3f ? WallHigh + 0.4f : 0f, to = Mathf.Clamp(h, y - off * Turf - free, y + off * Turf + free);
+                    if (float.IsNaN(bank[o]) || Mathf.Abs(to - h) > Mathf.Abs(bank[o] - h)) bank[o] = to;
+                }
+            }
+    }
+
+    bool CrossesABridge(Vector2 p) => read.toStream[p] < 1.5f && main.bridges.Exists(b => Lines.Off(p, b.from, b.to) < 9f);
+
+    public void Pad(Vector2 at, Vector2 front, float wide, float deep, float y, string name)
+    {
+        var side = new Vector2(front.y, -front.x);
+        int own = 2000 + pads++;
+        foreach (int o in Round(at, (wide + deep) * 0.5f + 1f))
+        {
+            var d = ground.At(o) - at;
+            if (Mathf.Abs(Vector2.Dot(d, front)) > deep * 0.5f || Mathf.Abs(Vector2.Dot(d, side)) > wide * 0.5f || owner[o] >= 0 && owner[o] < 2000 && Mathf.Abs(ground.v[o] - y) < 0.3f || OnAWay(ground.At(o))) continue;
+            ground.v[o] = y;
+            owner[o] = own;
+        }
+        var line = new List<Vector3>();
+        var outward = new List<Vector2>();
+        foreach (var (a, b, way) in new[] { (new Vector2(1f, 1f), new Vector2(1f, -1f), side), (new Vector2(1f, -1f), new Vector2(-1f, -1f), -front), (new Vector2(-1f, -1f), new Vector2(-1f, 1f), -side) })
+        {
+            float far = a.x == b.x ? deep : wide;
+            for (float t = 0f; t < far; t += 1f)
+            {
+                var c = Vector2.Lerp(a, b, t / far);
+                var q = at + side * (c.x * wide * 0.5f) + front * (c.y * deep * 0.5f);
+                line.Add(new Vector3(q.x, y, q.y));
+                outward.Add(way);
+            }
+        }
+        Stood(name, line, outward, false, true, o => o == own);
+    }
+
+    int pads;
+
+    void Walls()
+    {
+        runs.Clear();
+        held.Clear();
+        for (int i = 0; i < strips.Count; i++)
+            for (int side = 0; side < 2; side++) Along(i, side);
+        for (int i = 0; i < courts.Count; i++) RoundTheCourt(i);
+    }
+
+    void Along(int which, int side)
+    {
+        var s = strips[which];
+        var w = s.way;
+        var at = new List<Vector3>();
+        var outward = new List<Vector2>();
+        for (int k = 1; k < w.line.Count; k++)
+        {
+            int n = Mathf.Max(1, Mathf.RoundToInt((w.Flat(k) - w.Flat(k - 1)).magnitude));
+            for (int j = k == 1 ? 0 : 1; j <= n; j++)
+            {
+                float t = j / (float)n;
+                var way = Vector2.Lerp(Side(w, k - 1, side), Side(w, k, side), t).normalized;
+                var mid = Vector2.Lerp(w.Flat(k - 1), w.Flat(k), t) + way * (w.half + Mathf.Lerp(s.deep[side][k - 1], s.deep[side][k], t));
+                at.Add(new Vector3(mid.x, Mathf.Lerp(w.line[k - 1].y, w.line[k].y, t), mid.y));
+                outward.Add(way);
+            }
+        }
+        Stood(w.name, at, outward, side == 0, false, o => o == which);
+    }
+
+    void RoundTheCourt(int which)
+    {
+        var c = courts[which];
+        var at = new List<Vector3>();
+        var outward = new List<Vector2>();
+        int n = Mathf.RoundToInt((c.radius + 1f) * Mathf.PI * 2f);
+        for (int k = 0; k <= n; k++)
+        {
+            float a = k * Mathf.PI * 2f / n;
+            var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            float r = c.radius + 1f;
+            while (r < c.radius + c.ring && owner[ground.CellOf(c.at + way * (r + 1f))] == 1000 + which) r += 0.5f;
+            at.Add(new Vector3(c.at.x + way.x * r, c.y, c.at.y + way.y * r));
+            outward.Add(way);
+        }
+        Stood(c.name, at, outward, false, true, o => o == 1000 + which);
+    }
+
+    void Stood(string name, List<Vector3> at, List<Vector2> outward, bool turned, bool round, System.Func<int, bool> own)
+    {
+        foreach (bool face in new[] { false, true })
+        {
+            var stands = new bool[at.Count];
+            var gaps = new float[at.Count];
+            for (int k = 0; k < at.Count; k++)
+            {
+                var p = new Vector2(at[k].x, at[k].z);
+                if (k + 1 < at.Count) gaps[k] = new Vector2(at[k + 1].x - at[k].x, at[k + 1].z - at[k].z).magnitude;
+                float past = ground[p + outward[k] * Look] - at[k].y;
+                int beyond = owner[ground.CellOf(p + outward[k] * Look)];
+                stands[k] = own(owner[ground.CellOf(p - outward[k] * Look)]) && !own(beyond) && past > -12f && before[p + outward[k] * Look] > 0.3f && (face ? past > Drop && beyond < 0 : past < -Drop) && !OnAWay(p) && ClearOfWalls(p);
+            }
+            EarthRuns.Whole(stands, gaps, false, k => !OnAWay(new Vector2(at[k].x, at[k].z)));
+            for (int k = 0; k < at.Count; k++)
+            {
+                if (!stands[k]) continue;
+                var run = new EarthRun { name = name, street = !round };
+                for (; k < at.Count && stands[k]; k++)
+                {
+                    run.line.Add(at[k]);
+                    run.outward.Add(outward[k]);
+                }
+                if (run.line.Count <= 4) continue;
+                if (face) HeldBack(run);
+                if (turned != face)
+                {
+                    run.line.Reverse();
+                    run.outward.Reverse();
+                }
+                runs.Add(run);
+            }
+        }
+    }
+
+    void HeldBack(EarthRun run)
+    {
+        int n = run.line.Count;
+        var tops = new float[n];
+        for (int k = 0; k < n; k++)
+        {
+            var p = new Vector2(run.line[k].x, run.line[k].z) + run.outward[k] * (BehindBy + 0.8f);
+            tops[k] = Mathf.Min(ground[p], run.line[k].y + WallHigh * 1.6f);
+        }
+        for (int pass = 0; pass < 12; pass++)
+            for (int k = 0; k < n; k++) tops[k] = (tops[Mathf.Max(0, k - 1)] + tops[k] * 2f + tops[Mathf.Min(n - 1, k + 1)]) * 0.25f;
+        for (int k = 0; k < n; k++)
+        {
+            var p = new Vector2(run.line[k].x, run.line[k].z) + run.outward[k] * BehindBy;
+            for (float back = -0.2f; back <= 4f; back += 0.4f)
+                for (float along = -0.6f; along <= 0.6f; along += 0.4f)
+                {
+                    var q = p + run.outward[k] * back + new Vector2(run.outward[k].y, -run.outward[k].x) * along;
+                    int c = ground.CellOf(q);
+                    if (owner[c] >= 0) continue;
+                    float most = tops[k] + Mathf.Max(0f, back) * Turf;
+                    ground.v[c] = back < 1.2f ? tops[k] : Mathf.Min(ground.v[c], most);
+                }
+            run.line[k] = new Vector3(p.x, tops[k], p.y);
+            run.outward[k] = -run.outward[k];
+        }
+        run.face = false;
+        held.Add(run);
+    }
+
+    public readonly HashSet<EarthRun> held = new();
+
+    bool ClearOfWalls(Vector2 p) => runs.TrueForAll(r => r.line.TrueForAll(q => new Vector2(q.x - p.x, q.z - p.y).sqrMagnitude > WallsApart * WallsApart));
+
+    bool OnAWay(Vector2 p) => ways.Exists(w => w.Nearest(p, out _) < w.half + 0.3f);
+
+    public float WallMetres(bool face)
+    {
+        float sum = 0f;
+        foreach (var r in runs)
+            if (held.Contains(r) == face) sum += r.Length;
+        return sum;
+    }
+}
