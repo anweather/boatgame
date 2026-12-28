@@ -22,7 +22,7 @@ public sealed partial class PavedStreets
     {
         if (p.square)
         {
-            int n = Spokes(p.half);
+            int n = p.shelf != null ? SquareShelf.Bearings : Spokes(p.half);
             var at = new List<Vector2>();
             var on = new List<bool>();
             for (int k = 0; k <= n; k++)
@@ -33,7 +33,7 @@ public sealed partial class PavedStreets
                 on.Add(Kerbed(p, q, 0f));
             }
             Runs(p, at, on, null, into);
-            if (p.Inner >= PatternFrom) Pattern(p, into);
+            if (p.form == null && p.Inner >= PatternFrom) Pattern(p, into);
             return;
         }
         foreach (float sign in new[] { -1f, 1f })

@@ -75,6 +75,7 @@ public sealed class CityFaults
         foreach (var (k, i) in flights)
             foreach (var (centre, size, turn) in blocks.held[i]) stairs.Box(k.corner, k.turn, centre, size, turn);
         float through = 0f, hang = 0f, torn = 0f, all = 0f;
+        var pokedAt = new SortedDictionary<string, (float metres, float most, Vector2 at)>();
         var spots = new List<Vector2>();
         foreach (var s in plan.streets.Where(s => s.kind != CityStreetKind.Bridge && !(plan.theme.afloat && s.kind == CityStreetKind.Walkway)))
             for (int k = 1; k < s.way.points.Count; k++)
@@ -86,16 +87,23 @@ public sealed class CityFaults
                     var mid = Vector2.Lerp(a, b, (j + 0.5f) / n);
                     float each = (b - a).magnitude / n, most = Mathf.Max(0.5f, s.way.halfWidth);
                     bool pokes = false, hangs = false, hole = false;
+                    float over = 0f;
                     foreach (float x in new[] { -0.9f, -0.45f, 0f, 0.45f, 0.9f })
                     {
                         var p = mid + side * (most * x);
                         spots.Add(p);
                         float g = Ground(p), r = Mathf.Max(laid.At(p), flags.At(p));
                         if (r > float.NegativeInfinity) (pokes, hangs) = (pokes || g > r + Through, hangs || Mathf.Abs(x) > 0.8f && r - Ground(mid + side * (Mathf.Sign(x) * (most + Beside))) > Hangs);
+                        if (r > float.NegativeInfinity) over = Mathf.Max(over, g - r);
                         hole |= Mathf.Abs(g - Bare(p)) > Broken;
                     }
                     all += each;
-                    if (pokes) through += each;
+                    if (pokes)
+                    {
+                        through += each;
+                        var known = pokedAt.TryGetValue(s.name ?? "", out var before) ? before : (0f, 0f, mid);
+                        pokedAt[s.name ?? ""] = (known.Item1 + each, Mathf.Max(known.Item2, over), over > known.Item2 ? mid : known.Item3);
+                    }
                     if (hangs) hang += each;
                     if (hole) torn += each;
                 }
@@ -104,6 +112,7 @@ public sealed class CityFaults
             for (float z = -a.radius; z < a.radius; z += 1.5f)
                 for (float x = -a.radius; x < a.radius; x += 1.5f)
                     if (x * x + z * z < a.radius * a.radius * 0.8f) spots.Add(a.at + new Vector2(x, z));
+        foreach (var (street, p) in pokedAt.OrderByDescending(p => p.Value.metres).Take(6)) Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "ground through {0}: {1:0} m, the most {2:0.00} m at {3:0.0}, {4:0.0}", street, p.metres, p.most, p.at.x, p.at.y));
         int off = 0, asked = 0, folkOff = 0;
         float inMost = 0f, overMost = 0f, folkMost = 0f;
         for (int k = 0; k < Places; k++)

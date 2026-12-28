@@ -40,6 +40,7 @@ How the places are told: metres straight from where you stand at the start, on a
 | A | **market**, 101 m at 10 o'clock, 3 m up | no deep pit beside the paving where streets cross, no wedges in the paving, no orange earth on the banks | the frame, at noon and after dark |
 | A | **slip**, 212 m at 8 o'clock | order the ship, watch her grow, take her out: this must work in every city but E | |
 | A | **highest home**, 409 m at 10 o'clock, 24 m up | behind the last row the city's wall: a bank of turf and a ditch | |
+| A | **Hazel Upper Steps's end**, 141 m at 10 o'clock, 6 m up | the worst foot of a lane: ground through the flags and a step of up to 0.9 m. Does it catch the feet? | |
 | A | **Withyford**, 390 m at 11 o'clock, 20 m up | a town: its road crosses a stream at a ford, 34 or more homes | the frame |
 | A | **Whitepit**, 516 m at 9 o'clock, 3 m up | a town before a white pit cut into the hill; **Face Street's end**, 586 m at 9 o'clock, 1 m up, is under the face | |
 | B | **market**, 99 m at 11 o'clock, 2 m up | stalls on the steps; nobody and nothing hangs in the air | the frame, looking up |
@@ -134,9 +135,45 @@ More on the city of old ships, point by point: [ships-in-the-world.md](ships-in-
 | houses, things and people from a boat 240 m off: chalk, cone | 461,000, 209,000 triangles | 255,000, 199,000 |
 | the same from the market | 488,000, 199,000 | 259,000, 202,000 |
 
+## What the PC saw in today's cities, asked of the new ones
+
+In plain code (`BENCH_CITY_FAULTS=1` on the ashore bench, which now also says where) and in pictures of the market, crossings and side streets.
+
+| Seen today | In the new cities |
+|---|---|
+| chalk: a deep open pit beside the paving | none seen in six pictures |
+| chalk: wedges in the paving | **fewer, not gone.** Ground stands through 30 m of its 3,560 m of street, 0.9 m at the worst (today's Tonos: 139 m of 12,900). The cause: a lane is laid sloping to the middle of the street it meets and then cut at that street's edge, so its foot hangs over it by half the street's width of slope. The place to look at is in the table above, start A. The cliff city has the mend for it; given to every kind it took chalk to 13 m, but the cone city got two first steps too high (0.49 m) and a corner square of a chalk island was no longer level, so it is not in. In the cliff city's market a bare three-cornered patch lies in the paving beside the fountain |
+| chalk, cone, old ships: strong orange earth | not in the bench's pictures of chalk and cone, where it is brown; the game's own light must say |
+| cliff: egg sellers inside their stall's wall | **mended,** for today's cliff city too: the stall had a stone wall where its keeper is stood |
+| cone: stray stair ends, first steps too high | none: of 192 flights the highest first step is 0.20 m (24 cm is the most a foot takes); chalk 0.18, cliff 0.22 |
+| giant: a hut on stilts over a hollow | not found: no street hangs over a dip, houses stand on their pads; two stores by the landing lie 1.8 and 2.1 m under the way beside them |
+| bone: smoke like balls, round trees | not asked: the bench draws no smoke, and its three pictures show no tree |
+| not on the list: cliff | pale three-cornered slivers of rock beside a gallery's foot, as at a wall's end in chalk |
+
+## What is red on this branch, and why
+
+**None of the new cities' own tests is red** (Freshcity 136, Hulkcity 18, the ships' city in the world 18, the page's 9). **All 60 kept prints of the islands are green and none was taken again:** without the switch no island moves. The seven villages' meshes were taken again, for thin poles have fewer sides on purpose.
+
+These are red on `develop` (23de77597) as well, each run there, and were left:
+
+| Test | Why it stays |
+|---|---|
+| `FewStreetsSeeNoLandmark...`, cliff | today's planner, which gets no more mending: 18 streets in 100 see no landmark, 15 allowed |
+| `TonosMarketTerracesLanes...` | today's planner: 78 in 100 of the lanes are fronted, 80 wanted |
+| `NoGroundDrawnOverTheSeaOnTheBoneCitysIslandLooksLikeTheSea` | today's bone city: one spot of 2 m is painted as sea bed; its cause was not looked for |
+| `TheRowStandsUnderAWall...(90210)` | the island of pools, off: the wall is 1.0 m high and 1.2 is asked |
+| `EveryOtherPlaceIsReadAgain...("cap-landing")` | the kept town of caps is 63.7 MB, the same to the byte on develop, and 60 are allowed |
+| the kite page's rules, the turner, `under.mjs` | C# those pages use now shares its sums among workers (`ConcurrentDictionary`, `ThreadLocal`), which the turner to JavaScript has not got; the diver's page is an older copy |
+| the walking page's clouds and handed-out shaders | the sky's shader no longer says what the page's maker looks for; five page files hand out no shader |
+| `no-scissor`: a shower's rim | 4.8 dots wide, 5.7 asked; no cloud was touched here |
+| `own-saves`, three; `doc-paths`; `tool-paths` | three tools start the game without its own save folder; paths of other branches; the lists are develop's, line for line |
+
+**Mended here:** the salt city's market, raker's hut, wind pump and sluice, the stilt market's sacks (`CityBuildingsTests`, `SevenCitiesDressTests`); six shaders that compiled twice for nothing; fourteen benches and pages with no door in `tools/see.mjs`; the kit bench, which drew no scene; the assemblies' plan without the ships' module. Of what the last page called red, a painting's mean, the peak's place, the grounds' types and the sea's forms were green when run.
+
+**Not run:** the island maker's whole set (only the classes on kits, cities, squares, villages and grounds), most of `Tests.Integration.Islands`, and the projects no change here touches.
+
 ## Checked
 
-- **Without the switch nothing moves:** the islands of seeds 1 to 20 have the same prints as on `batch/cities-joined`.
 - `core/Tests.Freshcity/LandFirstTests.cs` and `LandFirstSeaTests.cs`: the ground kept is the planner's own to the bit; each recipe laid twice on two threads gives the same city; an island is written and read back to the bit; a ship gets out from every slip; the choices handed out are those the sums find; a changed recipe is another kept island; one depth everywhere on the flats.
 - A save says a city by its place in the world, and the same world with the switch gives the same city, so a save made with it should open with it. **No save was opened in a game.**
 - **Two prints were red in part A and not named there:** seeds 4 and 9. They alone have a great city within 8 km of home, and briefs 495, 502 and 503 changed how today's planner lays one. Taken again.

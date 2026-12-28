@@ -64,8 +64,14 @@ public sealed partial class PavedStreets
         float under = Under(piece, p, along, found), walls = FromWalls(p);
         var here = At(p, found, walls);
         var mean = PavingLaid.Mean(here);
-        if (sinks && under > 0.1f) y -= Hidden;
-        return new Set { at = new Vector3(p.x, y, p.y), lies = new Vector4(here.edge, mean.earth, mean.green, mean.age), way = new Vector4(local.x, local.y, row.x, row.y), hidden = under > 0.3f || walls < -0.4f };
+        var owner = Owner(found);
+        bool anothers = owner.piece != null && owner.piece != piece;
+        if (sinks && under > 0.1f)
+        {
+            float over = anothers ? y - Topped(owner, p) - Over : 0f;
+            y -= Hidden + (over > Hidden * 0.5f ? over : 0f);
+        }
+        return new Set { at = new Vector3(p.x, y, p.y), lies = new Vector4(here.edge, mean.earth, mean.green, mean.age), way = new Vector4(local.x, local.y, row.x, row.y), hidden = under > 0.3f && anothers && owner.edge > 0.3f || walls < -0.4f };
     }
 
     static int Spokes(float half) => Mathf.Max(24, Mathf.CeilToInt(2f * Mathf.PI * half / 1.2f));
@@ -152,6 +158,38 @@ public sealed partial class PavedStreets
         return sets;
     }
 
+    public const float RunsOut = 1.3f, RunsOutMost = 1.1f;
+
+    IEnumerable<Set[,]> RunOut(Block b)
+    {
+        var p = b.piece;
+        if (p.square || b.kerb != null || p.level == null) yield break;
+        for (int end = 0; end < 2; end++)
+        {
+            int k = end == 0 ? 0 : p.line.Length - 1, from = end == 0 ? 0 : b.sets.GetLength(0) - 1, wide = b.sets.GetLength(1);
+            var ahead = p.way[k] * (end == 0 ? -1f : 1f);
+            var foot = p.line[k] + ahead * (Ledge + Skirt);
+            float drop = p.level[k] - ground(foot);
+            if (drop > RunsOutMost || Owner(About(p.line[k] + ahead * Ledge)).piece != null) continue;
+            var sets = new Set[3, wide];
+            for (int c = 0; c < wide; c++)
+            {
+                sets[0, c] = b.sets[from, c];
+                var at = new Vector2(sets[0, c].at.x, sets[0, c].at.z);
+                for (int r = 1; r < 3; r++)
+                {
+                    float out_ = r == 1 ? Ledge : Skirt + RunsOut * Mathf.Max(0f, drop);
+                    var q = at + ahead * out_;
+                    float own = ground(q), y = r == 1 ? Mathf.Max(own + Over * 0.5f, sets[0, c].at.y - Mathf.Max(0f, drop) * 0.12f) : own + Sunk;
+                    sets[r, c] = Put(p, q, p.along[k], y, new Vector2(sets[0, c].way.x, sets[0, c].way.y + (end == 0 ? -0.05f : 0.05f) * r), new Vector2(sets[0, c].way.z, sets[0, c].way.w), false);
+                    sets[r, c].lies.x = -0.2f - 0.4f * r;
+                    sets[r, c].hidden = false;
+                }
+            }
+            yield return sets;
+        }
+    }
+
     const float TuckedFrom = 0.06f, TuckedBy = 0.3f;
     const int TuckedOver = 2;
 
@@ -190,7 +228,7 @@ public sealed partial class PavedStreets
     Set[,] SquareSets(Block b)
     {
         var p = b.piece;
-        int rings = Mathf.Max(1, Mathf.CeilToInt(p.half / CityPaving.JointRing)), spokes = Spokes(p.half);
+        int rings = Mathf.Max(1, Mathf.CeilToInt(p.half / CityPaving.JointRing)), spokes = p.shelf != null ? SquareShelf.Bearings : Spokes(p.half);
         var sets = new Set[rings + 3, spokes + 1];
         var row = new Vector2(p.way[0].y, -p.way[0].x);
         for (int r = 0; r < rings + 3; r++)
@@ -284,9 +322,7 @@ public sealed partial class PavedStreets
     public bool Top(Vector2 p, out float y)
     {
         y = 0f;
-        var best = new Hit { edge = -9f };
-        foreach (var h in About(p))
-            if (h.edge >= Within && (best.piece == null || Wins(h, best))) best = h;
+        var best = Owner(About(p));
         if (best.piece == null || FromWalls(p) < WallClear || !drawnOn.TryGetValue(best.piece, out var on)) return false;
         y = Drawn(on, Off(best, p), out _);
         return true;
