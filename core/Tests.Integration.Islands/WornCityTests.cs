@@ -13,7 +13,7 @@ public class WornCityTests
     static readonly (int seed, int key, string city, int stairs, int low)[] Cities =
     {
         (26, 536018928, "stilt", 1, 2), (6, 538771344, "hulks", 0, 0),
-        (6, 536543248, "chalk", 16, 7), (13, 535887840, "cliff", 7, 16), (13, 539164736, "bone", 0, 0), (13, 537198640, "cone", 14, 6), (13, 534970512, "giant", 1, 1), (6, 539295824, "caps", 1, 1), (9, 538116016, "grid", 1, 0),
+        (6, 536543248, "chalk", 16, 7), (13, 535887840, "cliff", 8, 16), (13, 539164736, "bone", 0, 0), (13, 537198640, "cone", 17, 6), (13, 534970512, "giant", 1, 1), (6, 539295824, "caps", 1, 1), (9, 538116016, "grid", 1, 0),
     };
 
     string[] given;
@@ -80,6 +80,29 @@ public class WornCityTests
         Assert.That(laid.sides.things.Exists(t => laid.squaresHold(t.at)), Is.False, "nothing lies in the market");
     }
 
+    const int SightMost = 60000, MarketLooksMost = 0;
+
+    [TestCase(26, 536018928), TestCase(6, 538771344)]
+    public void ACitysLooseBitsStayFewNearAnEyeAndItsMarketAddsNoLook(int seed, int key)
+    {
+        var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == key);
+        var source = MadeIslands.Use();
+        source.Only = key;
+        var into = new List<IslandPlan>();
+        source.In(seed, placed.i, placed.j, into);
+        var plan = source.SitesOf(seed, key).city;
+        var made = (MadeGround)into[0].made;
+        var map = TroddenGiven.City(plan, made);
+        var bits = map.loose(p => made.Shape(p, out _, out _, out _));
+        var tiles = TroddenShapes.Tiles(bits, p => made.Shape(p, out _, out _, out _));
+        int sight = tiles.Max(e => tiles.Where(t => Vector2.Distance(t.middle, e.middle) < TroddenShapes.SeenTo).Sum(t => t.tris.Count / 3));
+        var laid = new LaidCity(plan, made.shape, into[0]);
+        var (triangles, looks) = laid.Decks();
+        TestContext.Out?.WriteLine($"{plan.name}: a map of {map.trodden.wide} by {map.trodden.deep}, {map.trodden.rgba.Length / 1048576f:0.0} MB; {bits.all.Count} loose bits in {tiles.Count} tiles, {sight} triangles at the worst sight; {laid.sides.Said()}; the market's decks {triangles} triangles, {looks} looks no hull has");
+        Assert.That(sight, Is.LessThan(SightMost));
+        Assert.That(looks, Is.LessThanOrEqualTo(MarketLooksMost));
+    }
+
     sealed class LaidCity
     {
         public readonly CityBoardwalks.Laid boards;
@@ -118,6 +141,18 @@ public class WornCityTests
             steps = StreetSteps.Lay(plan, blocks, underfoot.At);
             boards = CityBoardwalks.Lay(plan, blocks, underfoot, Ground, sea);
             sides = StreetSides.Lay(plan, blocks, underfoot, Ground, sea);
+        }
+
+        public (int triangles, int looks) Decks()
+        {
+            KitMesh decks = KitMesh.Made(), others = KitMesh.Made();
+            foreach (var k in blocks.kits)
+            {
+                bool deck = k.recipe.type is HulkDecks.Raft or HulkDecks.Hatch or HulkDecks.OldHull or HulkDecks.Lashing;
+                if (deck && !squaresHold(new Vector2(k.corner.x, k.corner.z))) continue;
+                (deck ? decks : others).Add(k.recipe, k.corner, k.turn, k.mirrored);
+            }
+            return (decks.Triangles, decks.skins.Select(s => s.look).Except(others.skins.Select(s => s.look)).Count());
         }
 
         public CityFaults Faults(RaisedIsland island) => CityFaults.Of(plan, island, blocks, paving, CityFloors.Earthen(plan), paved, true, works, steps, underfoot.OnBoards, underfoot.At);

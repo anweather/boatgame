@@ -37,3 +37,11 @@ It is not the city's plan (`../../IslandMaker/City/`), its scene (`../Scene/`) o
   pictures (`tools/measure/city/kit.mjs`, the `city-kind` skill).
 - **Gotchas:** a kind is drawn from its kit recipe and checked against its city's guide, one kind at a time.
 - **Doc:** `../CLAUDE.md`, "Its assemblies"; `../../../../../docs/building-kit.md`.
+
+## Worn ground (`-paved-streets`, #1790)
+
+- `CityFloors` alone says what a street or place is floored with; a kit names its `floors`. `Worn` lays nothing: the ground itself is drawn worn (`CityTrodden`, `TroddenGiven.City`).
+- Ask `CityUnderfoot.At` where feet stand, never the ground alone: boards, decks and flags add themselves to it as they are laid, so lay them before what stands on them.
+- `StreetSides` puts things along a street into `CityFurniture`'s tiles and plants into `StreetWeeds`. A kit's things come from its `SquareStuff` (`StreetBeside`).
+- The flag changes the island's ground and its plan, not only the look: every player needs it alike.
+- `BENCH_CITY_FAULTS=1` with the bench counts the faults; `WornCityTests` holds them. `docs/research/looks/cities-ground/README.md` has the counts.

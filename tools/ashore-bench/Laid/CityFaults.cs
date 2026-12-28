@@ -135,7 +135,7 @@ public sealed class CityFaults
                 float stood = float.NegativeInfinity;
                 foreach (float y in new[] { Ground(p), stairs.At(p), laid.At(p), flags.At(p), boards(p) ?? float.NegativeInfinity })
                     if (y < tread + HeadHigh) stood = Mathf.Max(stood, y);
-                if (!float.IsNaN(before)) rise = Mathf.Max(rise, stood - before);
+                if (!float.IsNaN(before) && before > float.NegativeInfinity) rise = Mathf.Max(rise, stood - before);
                 before = stood;
             }
             if (rise > StepMost)
