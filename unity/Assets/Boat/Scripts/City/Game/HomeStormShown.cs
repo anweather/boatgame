@@ -23,7 +23,6 @@ public sealed class HomeStormShown : MonoBehaviour
     readonly Set[] between = new Set[3];
     KitMesh far;
     Transform fromAfar;
-    readonly List<Collider> oldSolids = new();
     readonly List<(Collider solid, int house)> ofHouses = new();
     readonly List<Transform> gone = new();
     Transform lamps;

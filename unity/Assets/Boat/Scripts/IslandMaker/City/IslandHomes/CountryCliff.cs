@@ -9,7 +9,7 @@ public sealed partial class CountryCliff : CountryHand
     public const string Crag = "country crag house", Hut = "country turf hut";
     public static readonly string[] Kinds = { Crag, Hut };
     const float Aside = 0.6f, Behind = 0.9f;
-    const string White = RookeryParts.White, Black = RookeryParts.Black, Deep = RookeryParts.Deep, Bare = RookeryParts.Bare, Streak = RookeryParts.Streak, Straw = RookeryParts.Straw, Turf = RookeryParts.Turf, Scrub = RookeryParts.Scrub, Yolk = RookeryParts.Yolk;
+    const string White = RookeryParts.White, Black = RookeryParts.Black, Deep = RookeryParts.Deep, Bare = RookeryParts.Bare, Streak = RookeryParts.Streak, Straw = RookeryParts.Straw, Turf = RookeryParts.Turf, Yolk = RookeryParts.Yolk;
 
     public override string People => "cliff";
     public override string Country => "the people of the cliff of birds";

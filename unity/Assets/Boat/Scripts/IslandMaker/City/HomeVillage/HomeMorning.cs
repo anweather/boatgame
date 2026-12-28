@@ -27,7 +27,7 @@ public readonly struct HomeMorningPlace
 public static class HomeMorning
 {
     public const string Stand = "stand", Seat = "seat", Floor = "floor", Knees = "knees", Squat = "squat";
-    public const int TheFire = 2, TheBoyWithTheCanoe = 12;
+    public const int TheFire = 2;
     const string Walks = "walking", Log = "carrying a log", Basket = "carrying a basket";
 
     public static readonly HomeMorningPlace[] All =

@@ -614,8 +614,6 @@ public static class Storms
     public const float WatchedLeast = 0.4f, ShowerMost = 0.27f;
     const int WatchedBearing = 10, WatchedDistance = 11;
 
-    public static Vector2 WatchedAt(int seed, long g, Vector2 homeAt, PaceSettings pace) => WatchedAt(seed, g, homeAt, new Numbers(pace));
-
     static Vector2 WatchedAt(int seed, long g, Vector2 homeAt, in Numbers n)
     {
         float a = 2f * Mathf.PI * Seeded.Storm(seed, TogetherKey, TogetherKey, g, WatchedBearing);
@@ -891,8 +889,6 @@ public static class Storms
         float from = World.Distance(ground, home);
         return from < keepOff && World.Distance(ground + off, home) < from ? ground - off : ground + off;
     }
-
-    public static float HomeClear(float size, PaceSettings pace) => HomeClear(size, new Numbers(pace));
 
     static float HomeClear(float size, in Numbers n) => n.homeKm * 1000f + Radius(size) + RainEdge + n.gustFront;
 

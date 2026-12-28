@@ -145,7 +145,7 @@ public static partial class IslandPlantShapes
         }
     }
 
-    static ForestShapes.Shape LeafedTaro(int shape, Level level, LeafSheet sheet)
+    static ForestShapes.Shape LeafedTaro(int shape, Level level)
     {
         var made = CutTaro(shape, level);
         int from = (int)LeafSpray.TaroTorn;
