@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A city from the land</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="The city"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<p id="wait" role="status">Fetching the island.</p>
+<section id="grow" hidden>
+  <div class="head"><h1 id="name"></h1><button id="play">Watch it grow</button></div>
+  <p id="said"></p>
+  <input id="step" type="range" min="0" max="8" step="1" value="8" aria-label="Step" list="marks">
+  <ol id="marks"><li>Hills</li><li>Worn</li><li>Read</li><li>Districts</li><li>Main ways</li><li>Levelled</li><li>Side streets</li><li>Houses</li><li>Life</li></ol>
+</section>
+<nav id="tools" hidden>
+  <div id="views" class="row"></div>
+  <div class="row">
+    <label>Map <select id="map"><option value="0">none</option><option value="1">how steep</option><option value="2">floods, ridges, lee</option><option value="3">districts</option></select></label>
+    <button id="hour">Evening</button>
+  </div>
+</nav>
+<ul id="whys" hidden></ul>
+<p id="keys" hidden>Drag to look. W A S D or arrows to go, Shift to hurry. Wheel or pinch to go nearer from above.</p>
+<button id="go" hidden>Walk</button>
+<script type="module" src="main.js"></script>
+</body>
+</html>
