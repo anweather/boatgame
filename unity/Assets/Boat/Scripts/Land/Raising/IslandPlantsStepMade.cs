@@ -25,9 +25,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         public WoodVoices wood;
     }
 
-    public const float LowWithin = PlantSquares.Near + 40f, LowTill = LowWithin + 200f, TrunksWide = 64f, TrunksWithin = 130f, TrunksTill = 220f;
-
-    public const float RockRoom = 0.42f;
+    public const float LowWithin = PlantSquares.Near + 40f, LowTill = LowWithin + 200f, TrunksWide = 64f, TrunksWithin = 130f, TrunksTill = 220f, RockRoom = 0.42f;
     public const int SolidIslandTrees = 4;
 
     public override int MakeOrder => 45;
@@ -56,9 +54,8 @@ public sealed partial class IslandPlantsStep : RaisingStep
         BrokenCliffsStep.Seat(island, g.planting);
         if (JoinedRock.GorgeIn(rock) is { } gorge) GorgeGrowth.Grow(gorge, g.planting.pieces);
         g.wild?.Grown(g.planting.pieces, g.planting.Height);
-        foreach (var p in g.planting.pieces)
-            if (p.stem > 0f) island.standing.Add(p.Local);
         g.tall = g.planting.pieces.FindAll(p => p.stem > 0f);
+        island.standing.AddRange(g.tall.ConvertAll(p => p.Local));
         g.walkedRound = new WalkedRound(g.tall, g.planting.pieces, g.planting.squares, (x, z) => Low(island, x, z, WalkedRound.Lies));
         g.solid = solid;
         var shade = PalmGroves.Shade(palms);
@@ -66,7 +63,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         if (shade.Count > 0) island.shade = PalmPlan.Map(shade);
         if (Home(plan)) plan.planted.home.Coloured(island.layers, g.planting.Height);
         g.wood = WoodVoices.OfIsland(g.planting.pieces);
-        g.sheet = SheetOf(plan);
+        g.sheet = CutLeaves.On ? IslandLeaves.Of(plan.planted.biome) : null;
         g.low = g.planting.squares;
         g.laid = IslandPlantStand.Lay(g.low == null ? g.planting.pieces : g.planting.pieces.FindAll(p => !DrawnNear(p)), island.Centre, g.sheet);
         IslandPlantStand.Prepare(g.planting.pieces, g.sheet);
@@ -85,8 +82,6 @@ public sealed partial class IslandPlantsStep : RaisingStep
         (g.laid, g.planting) = (null, null);
         g.low?.Raised(island.standing);
     }
-
-    static LeafSheet? SheetOf(IslandPlan plan) => CutLeaves.On ? IslandLeaves.Of(plan.planted.biome) : null;
 
     static bool DrawnNear(PlantedPiece p) => p.stem > 0f && IslandPlantShapes.LevelsOf(p.kind).far <= PlantSquares.Near;
 
@@ -117,8 +112,6 @@ public sealed partial class IslandPlantsStep : RaisingStep
     public static List<PlantedPiece> Whole(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        var all = new List<PlantedPiece>(g.planting.pieces);
-        if (g.low != null) all.AddRange(g.low.InEverySquare((x, z) => Low(island, x, z)));
-        return all;
+        return g.low == null ? new List<PlantedPiece>(g.planting.pieces) : g.low.InEverySquare((x, z) => Low(island, x, z), g.planting.pieces);
     }
 }

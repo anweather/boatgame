@@ -79,12 +79,12 @@ public sealed class PlantSquares
         return pieces;
     }
 
-    public List<PlantedPiece> InEverySquare(System.Func<int, int, List<PlantedPiece>> of)
+    public List<PlantedPiece> InEverySquare(System.Func<int, int, List<PlantedPiece>> of, List<PlantedPiece> before = null)
     {
         int across = Across;
         var made = new List<PlantedPiece>[across * across];
         GridRows.Each(made.Length, k => made[k] = of(k % across - across / 2, k / across - across / 2));
-        var all = new List<PlantedPiece>();
+        var all = before == null ? new List<PlantedPiece>() : new List<PlantedPiece>(before);
         foreach (var square in made) all.AddRange(square);
         return all;
     }
