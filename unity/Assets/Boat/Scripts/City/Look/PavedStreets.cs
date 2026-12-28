@@ -115,6 +115,7 @@ public sealed partial class PavedStreets
         foreach (var b in blocks)
         {
             Grid(b.sets);
+            foreach (var ends in RunOut(b)) Grid(ends);
             if (b.kerb == null) drawnOn[b.piece] = b;
         }
         foreach (var c in tiles.Values.Where(c => c.triangles.Count > 0))

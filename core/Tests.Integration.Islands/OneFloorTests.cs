@@ -21,6 +21,7 @@ public sealed class OneFloorTests
         Assert.Greater(read.asked, 10000);
         Assert.LessOrEqual(read.bare, read.asked * BareMost, read.Said());
         Assert.LessOrEqual(read.twice, read.asked * TwiceMost, read.Said());
+        Assert.LessOrEqual(read.endsAt.Count, 2, read.Said());
         Assert.LessOrEqual(read.corners, read.asked * CornersMost, read.Said());
     }
 }

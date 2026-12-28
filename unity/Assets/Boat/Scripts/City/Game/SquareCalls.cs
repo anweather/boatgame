@@ -33,6 +33,24 @@ public static class SquareCalls
         }
     }
 
+    const float LateAtSea = 0.25f;
+
+    public static void AtHerStalls(TalkTown town)
+    {
+        var spot = town.Spot(TalkSpotKind.Market);
+        for (int n = 0; n < town.ground.stalls.Count; n++)
+        {
+            var t = town.ground.stalls[n];
+            var side = new Vector2(t.facing.y, -t.facing.x);
+            town.ground.calls.Add(new TownCall { stand = t.at - t.facing * KeeperBehind, heading = t.facing, from = OpenFrom, to = OpenTo, doing = Doing.Work, pose = CrowdPose.Keeping, keeps = true, why = "market", spot = spot });
+            for (int k = 0; k < 2; k++)
+            {
+                float begins = OpenFrom + LateAtSea * ((n * 2 + k) % 6);
+                town.ground.calls.Add(new TownCall { stand = t.at + t.facing * (BuyerBefore + 0.3f * k) + side * (k == 0 ? 0.5f : -0.6f), heading = -t.facing, from = begins, to = begins + BuyerStays, doing = Doing.Market, pose = CrowdPose.Buying, why = "market", spot = spot });
+            }
+        }
+    }
+
     static void Counters(SquareLaid q, TalkTown town, List<TownCall> calls)
     {
         bool market = q.site.use == SquareUse.Market;

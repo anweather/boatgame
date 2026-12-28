@@ -10,6 +10,8 @@ public sealed class FloorsRead
 
     public readonly CityPlan plan;
     public readonly PavedStreets paved;
+    public readonly Func<Vector2, float> ground;
+    public readonly List<(Vector2 at, float apart, string where)> endsAt = new(), humpsAt = new();
     public readonly CityBlocks blocks;
     public int asked, bare, twice, corners;
     public readonly List<(Vector2 at, float apart, string where)> cornerAt = new();
@@ -19,7 +21,7 @@ public sealed class FloorsRead
     public FloorsRead(CityPlan plan, IslandShape shape)
     {
         this.plan = plan;
-        Func<Vector2, float> ground = p => Mathf.Max(shape.Height(p), shape.banks.Masonry(p));
+        ground = p => Mathf.Max(shape.Height(p), shape.banks.Masonry(p));
         if (PavedStreets.PavingOf(plan) == null) return;
         blocks = new CityBlocks();
         foreach (var p in plan.plots) blocks.Add(p, ground, 0f, plan.slip);
@@ -34,6 +36,7 @@ public sealed class FloorsRead
         foreach (var cut in paved.cuts)
             for (int t = 0; t < cut.triangles.Count; t += 3) Put(cut.corners[cut.triangles[t]].at, cut.corners[cut.triangles[t + 1]].at, cut.corners[cut.triangles[t + 2]].at);
         Corners();
+        EndsAndHumps();
         foreach (var a in plan.areas.Where(a => a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a))))
             for (float x = -a.radius; x <= a.radius; x += Every)
                 for (float z = -a.radius; z <= a.radius; z += Every)
@@ -72,7 +75,47 @@ public sealed class FloorsRead
         }
     }
 
-    const float Meet = 1f;
+    const float Meet = 1f, Drops = 0.2f, Bumps = 0.35f, Round = 2f;
+
+    bool Covered(Vector2 p) => faces.TryGetValue((Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell)), out var list) && list.Exists(f => Holds(f.a, f.b, f.c, p));
+
+    static bool Holds(Vector3 a, Vector3 b, Vector3 c, Vector2 p)
+    {
+        float One(Vector3 u, Vector3 v) => (v.x - u.x) * (p.y - u.z) - (v.z - u.z) * (p.x - u.x);
+        float x = One(a, b), y = One(b, c), z = One(c, a);
+        return x >= 0f && y >= 0f && z >= 0f || x <= 0f && y <= 0f && z <= 0f;
+    }
+
+    void EndsAndHumps()
+    {
+        foreach (var s in plan.streets.Where(s => s.way.points.Count > 1))
+        {
+            var line = new List<Vector2>();
+            for (int k = 1; k < s.way.points.Count; k++)
+            {
+                Vector2 a = new(s.way.points[k - 1].x, s.way.points[k - 1].z), b = new(s.way.points[k].x, s.way.points[k].z);
+                int n = Mathf.Max(1, Mathf.RoundToInt((b - a).magnitude / 0.5f));
+                for (int j = 0; j < n; j++) line.Add(Vector2.Lerp(a, b, j / (float)n));
+            }
+            if (line.Count < 12) continue;
+            int by = Mathf.RoundToInt(Round / 0.5f);
+            var worst = (at: Vector2.zero, high: 0f);
+            for (int k = by; k + by < line.Count; k++)
+                if (paved.Top(line[k], out float mid) && paved.Top(line[k - by], out float before) && paved.Top(line[k + by], out float after) && mid - 0.5f * (before + after) is var high && high > worst.high) worst = (line[k], high);
+            if (worst.high > Bumps) humpsAt.Add((worst.at, worst.high, s.name));
+            foreach (bool first in new[] { true, false })
+            {
+                Vector2 end = first ? line[0] : line[^1], on = (end - (first ? line[2] : line[^3])).normalized, side = new(on.y, -on.x);
+                float most = 0f;
+                for (float x = -0.7f; x <= 0.7f; x += 0.35f)
+                {
+                    Vector2 inside = end - on * 0.7f + side * (x * s.way.halfWidth), outside = end + on * 1.2f + side * (x * s.way.halfWidth);
+                    if (paved.Top(inside, out float top) && !paved.Top(outside, out _)) most = Mathf.Max(most, top - ground(outside));
+                }
+                if (most > Drops && most < PavedStreets.RunsOutMost && !Covered(end + on * 0.35f)) endsAt.Add((end, most, s.name));
+            }
+        }
+    }
 
     void Put(Vector3 a, Vector3 b, Vector3 c)
     {
@@ -112,7 +155,7 @@ public sealed class FloorsRead
         }
     }
 
-    public string Said() => $"{asked} spots asked, {twice} with a second floor over the first ({Worst(twiceAt)}), {bare} with none ({Worst(bareAt)}), {corners} left open between two streets' ends ({Worst(cornerAt)})";
+    public string Said() => $"{asked} spots asked, {twice} with a second floor over the first ({Worst(twiceAt)}), {bare} with none ({Worst(bareAt)}), {corners} left open between two streets' ends ({Worst(cornerAt)}); {endsAt.Count} ends that stand in the air ({Worst(endsAt)}); {humpsAt.Count} streets over a hump ({Worst(humpsAt)})";
 
     static string Worst(List<(Vector2 at, float apart, string where)> of) => string.Join("; ", of.GroupBy(o => o.where).OrderByDescending(g => g.Count()).Take(5).Select(g => $"{g.Key} {g.Count()}, up to {g.Max(o => o.apart):0.00} m at {g.OrderByDescending(o => o.apart).First().at}"));
 }
