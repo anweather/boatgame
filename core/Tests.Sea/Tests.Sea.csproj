@@ -32,5 +32,6 @@
     <BoatModule Include="ice" Why="player's HurryDangers.cs uses IceDrift.cs" />
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
     <BoatModule Include="people" Why="the players' bodies are people: PlayerFigures.cs uses PeopleRows.cs (#149)" />
+    <BoatModule Include="dark" Why="landplan's GorgeDark.cs uses LaidLight.cs" />
   </ItemGroup>
 </Project>

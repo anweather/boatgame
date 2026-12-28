@@ -34,7 +34,10 @@ float CastShare(float2 xz, out float whole)
     StormyRound = max(round.g, round.b);
     whole = smoothstep(CastFull, CastWhole, broad.a);
     return saturate(_CloudFluff) * smoothstep(CastFrom, CastFull, broad.a) * smoothstep(CastRoundFrom, CastRoundFull, round.a)
-        * StormKept(xz) * (1.0 - smoothstep(0.02, 0.1, max(round.b, round.g)));
+#ifndef SKY_STORM_ALOFT
+        * StormKept(xz) * (1.0 - smoothstep(0.02, 0.1, max(round.b, round.g)))
+#endif
+        ;
 }
 
 float CastNoise(float2 xz, float slice)

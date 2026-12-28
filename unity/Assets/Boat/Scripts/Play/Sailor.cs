@@ -54,7 +54,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     bool ILandCrew.CanBoard => CouldBoard != null;
     Transform ILandCrew.LookedAt => LookingAt != null ? LookingAt.transform : null;
     bool[] ILandCrew.Laden => Laden;
-    bool ILandCrew.Holds(int hand) => Holding[hand] != null;
+    bool ILandCrew.Holds(int hand) => Holding[hand] != null || CarriedElse.Now.Both;
 
     public Vector3 Palm(int hand, out Vector3 facing)
     {
@@ -71,7 +71,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public bool Hanging => HangingOn != null;
 
-    public bool HandsEmpty => Carrying == 0 && !Laden[0] && !Laden[1] && Holding[0] == null && Holding[1] == null;
+    public bool HandsEmpty => !WingHeld.Carries && Carrying == 0 && !CarriedElse.Now.Both && !Laden[0] && !Laden[1] && Holding[0] == null && Holding[1] == null;
 
     public Handle LookingAt { get; private set; }
 
@@ -338,7 +338,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public void TestFree(FreePose? pose) => testFree = pose.HasValue ? ArmPoses.Both(pose.Value) : null;
     public void TestFree(ArmPoses poses) => testFree = poses;
 
-    bool ArmFree(int i) => Holding[i] == null && !Laden[i] && Carrying == 0 && !Digging && HangingOn == null && Pulling == null && !Swimming;
+    bool ArmFree(int i) => Holding[i] == null && !Laden[i] && Carrying == 0 && !Digging && HangingOn == null && Pulling == null && !CarriedElse.Now.Both && (!Swimming || SwumPlace.Now != null);
 
     public bool AimsAtSomething => TieAt.HasValue || LookingAt != null || CouldHelp != null || LooseAt.HasValue || CouldBoard != null;
 
@@ -417,7 +417,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public Vector2 Moving { get; private set; }
     public int Carrying { get; set; }
-    public bool CarriesLoose => Carrying != 0 || Laden[0] || Laden[1];
+    public bool CarriesLoose => WingHeld.Carries || Carrying != 0 || CarriedElse.Now.Both || Laden[0] || Laden[1];
     public float Hauls { get; set; } = 1f;
     public float Going { get; private set; } = 1f;
     public float RunsBy => OwnWalk.RunsBy(Numbers, Running, CarriesLoose);
@@ -438,6 +438,15 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         yaw = facing;
         pitch = 0f;
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+    }
+
+    public void Carried(Vector3 by)
+    {
+        if (boat != null) return;
+        at += by;
+        JumpedFrom += by;
+        JumpTop += by.y;
+        transform.position = at;
     }
 
     public void Leave(Vector3 way) => Leave(way, 0.9f);
@@ -516,6 +525,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         hand[0] = intent.left;
         hand[1] = intent.right;
         FreeArms = FreeHands.Open(testFree ?? FreeHands.From(intent.left, intent.upLeft, intent.right, intent.upRight), ArmFree(0), ArmFree(1), AimsAtSomething);
+        if (Swimming) FreeArms = FreeHands.OnlyRaised(FreeArms);
         FreeArms = Knocked.Down ? Knocked.Arms : FreeHands.Without(FreeArms, PurseHand);
         bool jump = intent.jump, rest = intent.rest;
         rest = SittingTogether.TakesTheKey(rest, Rest.Seated(Pose), ref move);
@@ -550,7 +560,9 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         foreach (var way in Ways)
         {
             using var spent = Cost.Of(way.CostName);
-            if (way.Takes(this, frame)) return;
+            if (!way.Takes(this, frame)) continue;
+            GetsFree(way);
+            return;
         }
     }
 

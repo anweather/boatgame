@@ -20,6 +20,7 @@ Shader "Boat/WhaleSpout"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
@@ -139,7 +140,7 @@ Shader "Boat/WhaleSpout"
                 float apart = told < sky * SpoutPaler ? SpoutDarker * sky : told;
                 lit *= lerp(1.0, apart / max(told, 1e-3), smoothstep(150.0, 700.0, away) * (1.0 - heavy));
                 lit = lerp(lit, HazeToward(input.world - _WorldSpaceCameraPos) * 1.25 + sun.color * 0.45, saturate(_Night.x));
-                return half4(AiredBy(lit, away), alpha);
+                return half4(AiredByAt(lit, input.world), alpha);
             }
             ENDHLSL
         }

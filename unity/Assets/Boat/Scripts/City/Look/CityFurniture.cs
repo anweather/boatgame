@@ -74,7 +74,8 @@ public sealed class CityFurniture
     }
 
     public const float BesideKept = 2.5f;
-    public int heldBy;
+    public int heldBy, givenWay;
+    public SquaresLaid squares;
 
     public const float BollardOverSea = 0.1f, BollardHighest = 2f, BollardIn = 0.35f, BollardFirst = 1.5f, BollardEndRoom = 0.5f, BollardOffEnd = 0.3f, QuayEndBeyond = 2f;
 
@@ -111,6 +112,7 @@ public sealed class CityFurniture
         return laid;
     }
 
+    const float Draught = 0.12f;
     float deck, sea;
     public int underSea, outOfReach;
 
@@ -122,6 +124,8 @@ public sealed class CityFurniture
         outOfReach = 0;
         var ways = new CityWaysClear(plan, laidDoors);
         var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
+        if (squares != null) LampsOf(squares, ground);
+        bool followed = city != null && city.following.Count > 0 && KitBuildings.Grained(city.id);
         foreach (var asked in Asked(plan))
         {
             if (stallsHeld && asked.kind == "stall")
@@ -129,12 +133,30 @@ public sealed class CityFurniture
                 heldBy++;
                 continue;
             }
+            if (squares != null && squares.known.Holds(asked.kind, asked.at))
+            {
+                givenWay++;
+                continue;
+            }
             var p = asked;
             if (!Spotted(ref p, plan, ways, kept)) continue;
             float y = p.kind == "bollard" && OnTheQuay(plan, p.at) ? Mathf.Max(ground(p.at), deck) : ground(p.at);
             if (p.kind == "bollard" && !BollardServes(y)) continue;
-            var mesh = Shaped(p, y, city, FootingOf(plan.theme.id));
-            if (mesh == null) continue;
+            if (plan.boarded && y < sea && !CityBoardwalks.OnBoards(plan, p.at)) y = sea - Draught;
+            if (y < sea && CityDecks.Afloat(plan))
+            {
+                underSea++;
+                continue;
+            }
+            var mesh = followed && city.following.TryGetValue(p.piece ?? "", out var along) ? Following(p, y, ground, along) : Shaped(p, y, city, FootingOf(plan.theme.id));
+            if (mesh == null || mesh.skins.Count == 0) continue;
+            if (p.kind != "bollard" && p.kind != "jaw gate" && Floats(mesh, ground))
+            {
+                tooSteep++;
+                continue;
+            }
+            if (p.kind == CitySquares.Stone && city != null && KitBuildings.Grained(city.id))
+                foreach (var k in mesh.skins) surfaces.Add(k.look);
             Into(mesh, TileOf(p.at, SmallLevels.ClassOf(SizeOf(mesh))));
             var flame = KitBuildings.FlameOf(city, p.piece);
             placed.Add(flame == null ? p : new Placed(p.kind, p.piece, p.at, p.facing, Turned(p.facing) * flame.Value));
@@ -142,6 +164,61 @@ public sealed class CityFurniture
             if (p.kind != "jaw gate" && ways.OnAStreet(p.at)) onWay++;
             if (ways.NearADoor(p.at)) atDoor++;
         }
+        if (surfaces.Count == 0) return;
+        foreach (var tile in tiles.Values)
+            for (int i = 0; i < tile.skins.Count; i++)
+                if (surfaces.Contains(tile.skins[i].look)) tile.skins[i] = KitGrain.Laid(tile.skins[i]);
+    }
+
+    public const float FloatsBy = 0.9f;
+    public int tooSteep;
+
+    public static bool Floats(KitMesh mesh, System.Func<Vector2, float> ground)
+    {
+        Vector2 lo = Vector2.one * float.MaxValue, hi = -lo;
+        foreach (var k in mesh.skins)
+            foreach (var v in k.vertices) (lo, hi) = (Vector2.Min(lo, new Vector2(v.x, v.z)), Vector2.Max(hi, new Vector2(v.x, v.z)));
+        var mid = (lo + hi) * 0.5f;
+        float a = ground(new Vector2(lo.x, mid.y)), b = ground(new Vector2(hi.x, mid.y)), c = ground(new Vector2(mid.x, lo.y)), d = ground(new Vector2(mid.x, hi.y));
+        return Mathf.Max(Mathf.Abs(a - b), Mathf.Abs(c - d)) > FloatsBy;
+    }
+
+    public void Beside(CityPlan plan, StreetSides sides)
+    {
+        var make = KitBuildings.City(CityThemes.KitOf(plan.theme).id)?.beside;
+        if (make == null) return;
+        foreach (var t in sides.things)
+        {
+            var recipe = make(t.kind, SeedAt(t.at));
+            var turn = Turned(t.facing);
+            var mesh = new KitMesh();
+            mesh.Add(recipe, new Vector3(t.at.x, t.y, t.at.y) - turn * new Vector3(recipe.frontage * 0.5f, 0f, recipe.depth * 0.5f), turn);
+            Into(mesh, TileOf(t.at, SmallLevels.ClassOf(SizeOf(mesh))));
+        }
+    }
+
+    const float SteepestWall = 0.4f;
+    readonly HashSet<string> surfaces = new();
+
+    KitMesh Following(Placed p, float y, System.Func<Vector2, float> ground, System.Func<float, float, int, KitRecipe> along)
+    {
+        var turn = Turned(p.facing);
+        var recipe = along(0f, 0f, SeedAt(p.at));
+        var half = turn * new Vector3(recipe.frontage * 0.5f, 0f, 0f);
+        float At(float hand) => ground(p.at + new Vector2(half.x, half.z) * hand) - y;
+        if (Mathf.Abs(At(1f) - At(-1f)) > SteepestWall * recipe.frontage) return new KitMesh();
+        recipe = KitBuildings.Dressed(along(At(-1f), At(1f), SeedAt(p.at)), SeedAt(new Vector2(Mathf.Floor(p.at.x / Tile), Mathf.Floor(p.at.y / Tile))), SeedAt(p.at));
+        var mesh = new KitMesh();
+        mesh.Add(recipe, new Vector3(p.at.x, y, p.at.y) - turn * new Vector3(recipe.frontage * 0.5f, 0f, recipe.depth * 0.5f), turn);
+        foreach (var k in mesh.skins) surfaces.Add(k.look);
+        return mesh;
+    }
+
+    void LampsOf(SquaresLaid lived, System.Func<Vector2, float> ground)
+    {
+        foreach (var q in lived.squares)
+            foreach (var p in q.placed)
+                foreach (var flame in p.piece.lamps) placed.Add(new Placed("lamp post", null, p.Flat(flame), p.thing.on.front, Vector3.up * (p.On(flame).y - ground(p.Flat(flame)))));
     }
 
     static List<Placed> Asked(CityPlan plan)
@@ -165,6 +242,11 @@ public sealed class CityFurniture
         if (kept != null && p.kind != "jaw gate" && CityBlocks.InKept(kept, p.at))
         {
             underBuildings++;
+            return false;
+        }
+        if (squares != null && squares.InAHouse(p.at))
+        {
+            givenWay++;
             return false;
         }
         if (ways.ByATower(p.at))
@@ -304,6 +386,6 @@ public sealed class CityFurniture
         parts.Sort(System.StringComparer.Ordinal);
         var why = new List<string>();
         foreach (var kv in blockers) why.Add(kv.Value + " by a " + kv.Key);
-        return string.Join(", ", parts) + (why.Count > 0 ? " (left out: " + string.Join(", ", why) + ")" : "") + string.Format(System.Globalization.CultureInfo.InvariantCulture, "; {3} moved off a street's way or a door, {4} left out with no room, {5} left out under a building that has its own, {6} stalls held under the market's arches, {7} kept off a coastal tower, {8} bollards left out under the sea, {9} out of a boat's reach over it; {0} within a street's width, {1} at a door; {2} tiles", onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings, heldBy, byTower, underSea, outOfReach);
+        return string.Join(", ", parts) + (why.Count > 0 ? " (left out: " + string.Join(", ", why) + ")" : "") + string.Format(System.Globalization.CultureInfo.InvariantCulture, "; {3} moved off a street's way or a door, {4} left out with no room, {5} left out under a building that has its own, {6} stalls held under the market's arches, {7} kept off a coastal tower, {8} bollards left out under the sea, {9} out of a boat's reach over it, {10} left off ground too steep to stand on; {0} within a street's width, {1} at a door; {2} tiles", onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings, heldBy, byTower, underSea, outOfReach, tooSteep);
     }
 }

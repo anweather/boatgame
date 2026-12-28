@@ -57,6 +57,8 @@ one, `node tools/walk-code/make.mjs`; how to write a rule for both, and turn its
 | `Scripts/Leaves/` | leaves with a drawn edge and the drifts plants stand in; an assembly of its own, `Boat.Leaves` (#1788), just above the base | `Assets/Boat/Scripts/Leaves/CLAUDE.md` |
 | `Scripts/Light/` | the light on the land: the fires' and lamps' slots on the ground, rooms, the light under great caps, through leaves and from a low sun, the ground's shade; an assembly of its own, `Boat.Light` (#1788), just above the base | `Assets/Boat/Scripts/Light/CLAUDE.md` |
 | `Scripts/Fire/` | a fire: its colour, its flames, its looks handed in, how it is lit, where its smoke hands over; an assembly of its own, `Boat.Fire` (#1788), just above the base | `Assets/Boat/Scripts/Fire/CLAUDE.md` |
+| `Scripts/Wing/` | the wing of sailcloth one flies from the city above the clouds: its rule, its air, the way down, whose lies where; an assembly of its own, `Boat.Wing`, just above the base | `Assets/Boat/Scripts/Wing/CLAUDE.md` |
+| `Scripts/Dark/` | the dark places: the light laid once into a cave, a hold or a shut room, the eye that opens to it, the sun's beam (`-dark-places`); an assembly of its own, `Boat.Dark` | `Assets/Boat/Scripts/Dark/CLAUDE.md`, `docs/dark-places.md` |
 | `Scripts/Climate/` | the air's and the sea's warmth, the slow sun, the wind belts, the great storm's shape, ice and how it melts, is stowed and kept, as plain sums; an assembly of its own, `Boat.Climate` (#1788), just above the base | `Assets/Boat/Scripts/Climate/CLAUDE.md` |
 | `Scripts/IslandMaker/` | islands from recipes and biomes, each with a landing (D26); an assembly of its own, `Boat.IslandMaker` (T111), its game-facing files in `Scripts/MadeIslands/` (`Boat.MadeIslands`) | `Assets/Boat/Scripts/IslandMaker/CLAUDE.md`, `Assets/Boat/Scripts/MadeIslands/CLAUDE.md` |
 | `Scripts/Games/` | the games played with friends: the game post's round, the race, hide and seek, the sandcastle contest, tug of war, echo, the throw, the shy; an assembly of its own, `Boat.Games` (R17) | `Assets/Boat/Scripts/Games/CLAUDE.md` |
@@ -150,6 +152,9 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 - `docs/sky-and-light.md`: clouds, the day, the Editor's view, shaders.
 - `docs/shader-compilers.md`: when a build waits for shaders, before writing a new one, or when one will not compile.
 - `docs/first-met.md`: a stop when a thing is first drawn: the shaders recorded and made ready ahead, the `STOP` lines; `docs/first-visits.md`: what one player feels on a first visit, measured.
+- `docs/dark-places.md`: a cave, a hold or a shut room, laid lamps, a torch's shadow, a sunbeam (`-dark-places`).
+- `docs/hollow.md`: the city in the cave raised by the game (`-hollow`): opening it, ten eyes, what is a stand-in.
+- `docs/sleeping-hill.md`: the wide limestone islands with caves in them (`-sleeping-hill`): raising them, where they stand, what can go wrong.
 - `docs/islands-and-land.md`: the islands and the village.
 - `Assets/Boat/Scripts/Land/CLAUDE.md`: the start, the starting wind, the
   gust, washing up; carrying things, flax, the woven sail.

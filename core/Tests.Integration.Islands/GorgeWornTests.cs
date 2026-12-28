@@ -225,4 +225,17 @@ public class GorgeWornTests
         Assert.IsNull(plain.Of<BrokenCliffsStep.Made>().rock);
         Assert.IsNull(plain.Of<GorgeRaisingStep.Made>().rock);
     }
+
+    [Test]
+    public void TheCaveIsDarkAtItsBackAndOpensToTheDayAtItsMouth()
+    {
+        var box = GorgeDark.Laid(rock);
+        const float Eyes = GorgeLine.CaveFloor + 1.6f;
+        float back = box.At(GorgeDark.Along(rock.line, -8f, Eyes)).sky, mouth = box.At(GorgeDark.Along(rock.line, 1f, Eyes)).sky;
+        TestContext.Out?.WriteLine(string.Join(", ", Enumerable.Range(0, 9).Select(k => $"{-10f + 2f * k} m: {box.At(GorgeDark.Along(rock.line, -10f + 2f * k, Eyes)).sky:0.000}")));
+        Assert.Less(back, 0.12f, "at its back");
+        Assert.Greater(back, 0.0005f);
+        Assert.Greater(mouth, 2f * back, "at its mouth");
+        Assert.Less(box.Count, GorgeDark.Most);
+    }
 }

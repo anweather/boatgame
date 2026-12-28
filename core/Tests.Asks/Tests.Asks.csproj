@@ -16,5 +16,6 @@
     <BoatModule Include="materials" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
     <BoatModule Include="citykindfaces" Why="the kit names the city kind's words, BuildingRole (C103)" />
+    <BoatModule Include="dark" Why="landplan's GorgeDark.cs uses LaidLight.cs" />
   </ItemGroup>
 </Project>

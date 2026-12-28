@@ -9,10 +9,12 @@ public sealed class CityPlot
     public Standing standing;
     public Vector2 at, front;
     public float width, depth, floor;
+    public float beside = float.MinValue;
+    public PlotSides seen;
     public string quarter, name, sign;
     public int form = -1, side, dwellers, storeys;
     public int[] households;
-    public bool mirrored, fallback, byYard, row;
+    public bool onBoards, mirrored, fallback, byYard, row, lifted;
     public CityStreet street;
     public string use;
 

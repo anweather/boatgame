@@ -607,6 +607,7 @@ public class CitiesInWorld : MonoBehaviour
         public float Height(Vector2 world) => island.plan.Height(world);
 
         public IslandShape Shape => island.plan.made is MadeGround m ? m.shape : null;
+        public (Color worn, Color lush) Ground => CityFacesFilled.GroundOf(island.plan.made);
 
         public int Key => placed.key;
     }

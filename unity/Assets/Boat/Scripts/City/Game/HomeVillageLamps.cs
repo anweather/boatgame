@@ -6,7 +6,7 @@ public sealed class HomeVillageLamps : MonoBehaviour
 {
     public const int Lights = 6;
     public const float Bright = 1.6f, Reach = 7f, GlowWide = 3.4f, GlowBefore = 0.3f, Drawn = 60f, AsksEvery = 0.5f;
-    static readonly Color Light = new(1f, 0.68f, 0.36f), GlowColour = new(1f, 0.7f, 0.36f, 0.8f);
+    static readonly Color Light = CityNights.HomeLamp, GlowColour = new(1f, 0.7f, 0.36f, 0.8f);
 
     readonly List<(Vector3 at, float wide)> lamps = new();
     readonly Light[] lights = new Light[Lights];

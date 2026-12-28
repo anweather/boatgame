@@ -162,7 +162,15 @@ public static class DayPlanner
             Paint(c.sleep, 24f, Doing.Asleep, "asleep", "home");
         }
         if (c.rest != null) PaintAround(c.rest.from, c.rest.End, c.restSleeps ? Doing.Asleep : Doing.Rest, "rest", "home");
-        bool works = p.work != null && p.age != AgeBand.Child;
+        var calls = f.CallsOf(p);
+        bool kept = false, sent = false, bidden = false;
+        foreach (var call in calls)
+        {
+            kept |= call.keeps && call.from < c.duskFrom;
+            sent |= call.doing is Doing.Market or Doing.Work;
+            bidden |= call.to > c.duskFrom;
+        }
+        bool works = p.work != null && p.age != AgeBand.Child && !kept;
         bool atDoor = thrift >= DoorWork || p.atDoor;
         string workAt = atDoor ? "home" : "work";
         if (works)
@@ -196,7 +204,7 @@ public static class DayPlanner
         bool shopper = IsShopper(f, p);
         float still = c.still ? c.StillFrom(f.town.seed, sh) : float.NaN;
         var hungry = needs.Find(x => x.kind == NeedKind.Hungry);
-        if (c.market.Length > 0 && (shopper && thrift < NoErrands && (day + house) % System.Math.Max(1, ps.shopEveryDays) == 0 || p.age == AgeBand.Old && thrift < NoOutings && Fixed(13) < ps.oldMarketShare))
+        if (c.market.Length > 0 && !sent && (shopper && thrift < NoErrands && (day + house) % System.Math.Max(1, ps.shopEveryDays) == 0 || p.age == AgeBand.Old && thrift < NoOutings && Fixed(13) < ps.oldMarketShare))
         {
             var span = c.market[System.Math.Min(c.market.Length - 1, (int)(U(14) * c.market.Length))];
             float hours = shopper ? ps.marketHours : ps.oldMarketHours;
@@ -211,9 +219,10 @@ public static class DayPlanner
                     PaintApart(at, at + ps.shortSeekHours, Doing.Market, "short", "market", good: need.good);
                     break;
                 }
+        for (int k = 0; k < calls.Count; k++) Paint(calls[k].from, calls[k].to, calls[k].doing, calls[k].keeps ? "work:" + p.trade : calls[k].why, Called + k);
         bool worried = needs.Exists(x => x.kind == NeedKind.Worried);
         string evening = EveningOf(f, p);
-        if (p.age != AgeBand.Child && (p.lodger || Fixed(16) < c.duskShare) && hungry == null && !worried)
+        if (p.age != AgeBand.Child && (p.lodger || Fixed(16) < c.duskShare) && hungry == null && !worried && !bidden)
         {
             var place = Townsfolk.WhereOf(f.town, new[] { evening }, p.home != null ? p.home.at : Vector2.zero);
             float duskWalk = evening == "inn" ? ps.innWalkMostHours : evening == "great" ? ps.greatWalkMostHours : ps.duskWalkMostHours;
@@ -399,8 +408,11 @@ public static class DayPlanner
         return new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
     }
 
+    public const string Called = "called";
+
     static (Vector2, TalkSpot) Resolve(Folk f, Person p, Want want)
     {
+        if (want.place != null && want.place.StartsWith(Called, System.StringComparison.Ordinal) && f.CallsOf(p)[want.place[Called.Length] - '0'] is { } call) return (call.stand, call.spot);
         var ps = f.settings;
         var home = p.home != null ? p.home.at : p.work != null ? p.work.at : Vector2.zero;
         switch (want.place)

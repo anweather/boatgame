@@ -26,6 +26,7 @@ public class HeldByAMateTests
         public bool HandHeldOut => false;
         public bool BothHeldOut => false;
         public int PurseHand => -1;
+        public Vector4? Wing => null;
         public Vector3 Palm(int hand, out Vector3 facing)
         {
             facing = Vector3.up;

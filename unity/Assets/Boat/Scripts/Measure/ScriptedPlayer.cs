@@ -21,6 +21,10 @@ public abstract class ScriptedPlayer : MonoBehaviour
 
     protected abstract bool Ready { get; }
 
+    protected virtual float Zero => 0f;
+
+    protected virtual Vector3 Glided(Sailor s, Vector3 at) => at;
+
     protected static float N(string s) => float.Parse(s, CultureInfo.InvariantCulture);
 
     protected void Say(string words)
@@ -127,14 +131,14 @@ public abstract class ScriptedPlayer : MonoBehaviour
         {
             var p = s.transform.position;
             var d = world - new Vector2(p.x, p.z);
-            if (d.magnitude < Reached && (float.IsNaN(level) || Mathf.Abs(p.y - level) < 1f)) break;
+            if (d.magnitude < Reached && (float.IsNaN(level) || Mathf.Abs(p.y - Zero - level) < 1f)) break;
             float now = GameClock.RealFrameTime;
             if ((p - anchor).magnitude > StuckUnder) (anchor, since) = (p, now);
             if (now - since > StuckFor || now - began > GoesFor)
             {
                 stuck++;
                 Say(string.Format(CultureInfo.InvariantCulture, "STUCK {0:0.00} m short of {1}", d.magnitude, line));
-                if (!float.IsNaN(level)) s.Strand(new Vector3(world.x, level + 0.1f, world.y), s.Yaw);
+                if (!float.IsNaN(level)) s.Strand(new Vector3(world.x, Zero + level + 0.1f, world.y), s.Yaw);
                 s.TestMove(Vector2.zero);
                 s.TestRun(false);
                 s.TestLook(null);
@@ -144,7 +148,7 @@ public abstract class ScriptedPlayer : MonoBehaviour
             var ahead = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw));
             var unit = d.normalized;
             var eye = s.view.transform.position;
-            s.TestLook(() => gaze ?? new Vector3(world.x, eye.y - 0.1f, world.y));
+            s.TestLook(() => Glided(s, gaze ?? new Vector3(world.x, eye.y - 0.1f, world.y)));
             s.TestMove(new Vector2(ahead.y * unit.x - ahead.x * unit.y, Vector2.Dot(ahead, unit)) * Mathf.Clamp(d.magnitude / 0.4f, 0.35f, 1f));
             yield return null;
         }

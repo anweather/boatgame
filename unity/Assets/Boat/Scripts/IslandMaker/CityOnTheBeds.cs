@@ -5,6 +5,7 @@ using UnityEngine;
 public static class CityOnTheBeds
 {
     public const int SetDownRounds = 4;
+    public const float FootMoves = 1f, CornerOff = 0.25f, ByAShelf = 16f, MostPadFill = 5f;
 
     internal static void StairsOnTheGroundAsLaid(CityWork w)
     {
@@ -13,7 +14,12 @@ public static class CityOnTheBeds
         {
             var end = t.street.way.points[t.street.way.points.Count - 1];
             if (t.square != null) t.foot = new Vector3(t.foot.x, end.y, t.foot.z);
-            else t.top = new Vector3(t.top.x, end.y, t.top.z);
+            else
+            {
+                t.top = new Vector3(t.top.x, end.y, t.top.z);
+                float under = w.shape.Height(new Vector2(t.foot.x, t.foot.z));
+                if (Mathf.Abs(under - t.foot.y) < FootMoves) t.foot = new Vector3(t.foot.x, under, t.foot.z);
+            }
         }
         foreach (var t in TerraceStairFit.Unfit(plan, w.shape.Height))
         {
@@ -57,32 +63,59 @@ public static class CityOnTheBeds
         var was = new List<CityPlot>(plan.plots);
         plan.offTheBeds = CityRehoused.OffCliffsAtTheEnd(w);
         foreach (var p in plan.plots.ToArray())
-            if (!p.type.floating && CityPlotRules.OnACliff(shape, p))
+            if (!p.type.floating && CityPlotRules.OffItsGround(shape, p) && !Kept(shape, plan, p, line))
             {
                 w.Unplace(p);
                 plan.offTheBeds++;
                 plan.gave.Add($"a {p.type.name} taken off a street bed's cut face");
             }
         CityRehoused.FrontsBuiltAgain(w, was);
+        if (plan.Rules.Squares) CityStandings.PoorAgain(w);
         foreach (var p in plan.plots)
-            if (!was.Contains(p) && !p.type.floating && OverItsDoor(shape, plan, p) && DoorHeight(shape, plan, p, out float door))
+            if (!was.Contains(p) && !p.type.floating && !p.type.water && OnAShelf(plan, p, out float top)) shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, top, true);
+            else if (!was.Contains(p) && !p.type.floating && OverItsDoor(shape, plan, p) && DoorHeight(shape, plan, p, out float door))
             {
                 shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, door);
                 plan.doorsSetDown++;
             }
         foreach (var p in plan.plots)
+            if (!p.type.floating && !p.type.water && shape.beds.NearALevel(p.Building, LevelGround.BankReach)) p.floor = HighestUnder(shape, p, line);
+        foreach (var p in plan.plots)
             if (!p.type.floating) p.floor = Mathf.Max(p.floor, line);
         DoorsRaised(shape, plan, line);
+        EarthRuns.Along(shape, plan);
+        foreach (var p in plan.plots.ToArray())
+            if (!p.type.floating && CityPlotRules.OffItsGround(shape, p) && !Kept(shape, plan, p, line))
+            {
+                w.Unplace(p);
+                plan.offTheBeds++;
+                plan.gave.Add($"a {p.type.name} taken off a street's bank");
+            }
+    }
+
+    static bool Kept(IslandShape shape, CityPlan plan, CityPlot p, float line)
+    {
+        if (!plan.theme.Needed(p.type)) return false;
+        float top = Mathf.Max(line, DoorHeight(shape, plan, p, out float door) ? door : shape.Height(p.Building));
+        shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, top, true);
+        p.floor = Mathf.Max(top, HighestUnder(shape, p, line));
+        return true;
     }
 
     static void SetDown(IslandShape shape, CityPlan plan, float line)
     {
         var setDown = new HashSet<CityPlot>();
         var doors = new HashSet<CityPlot>();
+        foreach (var p in plan.plots)
+            if (!p.type.floating && !p.type.water && OnAShelf(plan, p, out float top))
+            {
+                shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, top, true);
+                setDown.Add(p);
+            }
         for (int round = 0; round < SetDownRounds; round++)
         {
             int laid = 0;
-            foreach (var p in plan.plots.FindAll(p => !p.type.floating && (CityPlotRules.OnACliff(shape, p) || !doors.Contains(p) && OverItsDoor(shape, plan, p))))
+            foreach (var p in plan.plots.FindAll(p => !p.type.floating && !OnAShelf(plan, p, out _) && (CityPlotRules.OnACliff(shape, p) || !doors.Contains(p) && OverItsDoor(shape, plan, p))))
             {
                 float y;
                 if (OverItsDoor(shape, plan, p))
@@ -97,9 +130,54 @@ public static class CityOnTheBeds
             }
             if (laid == 0) break;
         }
+        foreach (var p in plan.plots)
+            if (!p.type.floating && !p.type.water && !OnAShelf(plan, p, out _) && (!setDown.Contains(p) || CityPlotRules.OnACliff(shape, p)) && Padded(shape, plan, p)) setDown.Add(p);
+        foreach (var p in plan.plots)
+            if (!p.type.floating && !OnAShelf(plan, p, out _) && OverItsDoor(shape, plan, p) && DoorHeight(shape, plan, p, out float door))
+            {
+                shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, door);
+                doors.Add(p);
+                setDown.Add(p);
+            }
         plan.doorsSetDown = doors.Count;
         plan.setDown = setDown.Count;
         foreach (var p in setDown) p.floor = HighestUnder(shape, p, line);
+    }
+
+    internal static bool OutOfReach(IslandShape shape, CityPlan plan, CityPlot p)
+    {
+        if (shape.beds.Count == 0 || plan.Rules.doorStep <= 0f || !DoorHeight(shape, plan, p, out float y)) return false;
+        float lowest = float.MaxValue;
+        foreach (var q in p.Points(CityPlans.Cell, true)) lowest = Mathf.Min(lowest, shape.Height(q));
+        return lowest - y > StreetBeds.Deepest;
+    }
+
+    static bool OnAShelf(CityPlan plan, CityPlot p, out float top)
+    {
+        top = 0f;
+        float most = 0f;
+        foreach (var a in plan.areas)
+        {
+            if (a.shelf == null || a.shelf.Off(p.Building) > p.BuildingWidth + p.BuildingDepth) continue;
+            foreach (var q in p.Points(CityPlans.Cell, true))
+                if (a.shelf.Off(q) is var off && off < most) (most, top) = (off, a.top);
+        }
+        return most < 0f;
+    }
+
+    static bool Padded(IslandShape shape, CityPlan plan, CityPlot p)
+    {
+        float lowest = float.MaxValue, highest = float.MinValue;
+        foreach (var q in p.Points(CityPlans.Cell, true))
+        {
+            float h = shape.Height(q);
+            (lowest, highest) = (Mathf.Min(lowest, h), Mathf.Max(highest, h));
+        }
+        if (!CityPlotRules.OnACliff(shape, p) && (highest - lowest <= CornerOff || !plan.areas.Exists(a => a.shelf != null && a.shelf.Off(p.Building) <= ByAShelf))) return false;
+        if (!DoorHeight(shape, plan, p, out float y)) y = (lowest + highest) * 0.5f;
+        if (highest - y > StreetBeds.Deepest || y - lowest > MostPadFill) return false;
+        shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, y, true);
+        return true;
     }
 
     static float HighestUnder(IslandShape shape, CityPlot p, float line)
@@ -147,7 +225,7 @@ public static class CityOnTheBeds
                 if (off < best) { best = off; y = at; }
             }
         foreach (var a in plan.areas)
-            if (CitySquares.IsSquare(a) && !float.IsNegativeInfinity(a.top) && (face - a.at).magnitude - a.radius < best)
+            if (LevelPlaces.Set(a) && (face - a.at).magnitude - a.radius < best)
             {
                 best = (face - a.at).magnitude - a.radius;
                 y = a.top;

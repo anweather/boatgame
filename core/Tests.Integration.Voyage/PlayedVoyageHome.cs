@@ -64,6 +64,7 @@ public sealed partial class PlayedVoyage
         Begins("the Evening Door");
         if (!song.Story.Heard.SaysWhereToSail) Fault("they do not know where to sail");
         var way = ToTheDoor();
+        if (!ToThePeakIfUnseen(way[0])) return;
         AtSea();
         if (!Sails(way, AskBoat.Ship, "to the Evening Door")) return;
         stands = EveningDoorPlace.Centre;
@@ -72,7 +73,7 @@ public sealed partial class PlayedVoyage
         if (!song.Story.SeenTheDoor) Fault("they stand at the Evening Door and it is not known");
         SavesHere();
         AtSea();
-        if (!Sails(Enumerable.Reverse(way), AskBoat.Ship, "home to tell of it")) return;
+        if (!HomeOverTheDeep(Enumerable.Reverse(way).ToList())) return;
         if (song.Story.StormGivenAt > 0.0) Fault("the great storm was given before they told home of the Door");
         if (MaySay(TheFirstCanoes)) Fault("home speaks of the Evening Door before anybody has told them of it");
         AtHome();

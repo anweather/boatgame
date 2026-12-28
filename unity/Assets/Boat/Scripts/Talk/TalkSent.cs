@@ -4,6 +4,7 @@ using UnityEngine;
 public struct TalkStand
 {
     public Vector2 at;
+    public float high;
     public TalkMood mood;
     public string reason;
     public int part;
@@ -13,7 +14,7 @@ public struct TalkStand
 
 public readonly struct TalkSent
 {
-    public const int Opens = 100, Ends = 101, Stirs = 102, AtOnce = 1;
+    public const int Opens = 100, Ends = 101, Stirs = 102, HandOut = 103, HandBack = 104, AtOnce = 1;
 
     public readonly int person, to, kind, about;
     public readonly bool read;

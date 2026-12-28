@@ -168,6 +168,7 @@ Shader "Boat/Tree Picture"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "../../Light/Shaders/FireLight.hlsl"
             #include "../../Light/Shaders/LeafLight.hlsl"

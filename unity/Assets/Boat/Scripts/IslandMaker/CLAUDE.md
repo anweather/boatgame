@@ -39,6 +39,10 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   woven walls, rafters, a ridge bundle and horns, a plank floor and mat, a hearth or a lamp; their rooms and beds handed
   to the land through `VillageHomes`); its ways and the trodden ground at its doors handed to the path kit as worn paths (`HomeVillageGround.Paths`, `IslandPlan.WornPaths`, C172); the study's rounds in
   `docs/design/studies/home-village-new/README.md` and `unity/Builds/pictures/home-village/`.
+- **The chalk city's houses dressed** (#1785, `-chalk-houses`, off): `ChalkCityDress` gives a recipe its town looks and closes every opening (`KitCity.dress`; another city gives its own), `CityHouses.TilesOf` then lays
+  the paintings (`KitBuildings.Grained`), `CityDoorSteps` the ways to the doors. A new black opening in a recipe needs nothing: it is closed by its size. `docs/research/looks/chalk-houses/`.
+- **The seven cities' houses dressed** (#1785, `-city-houses-whole`, off): a `CityDress` a city in `SevenCitiesDress` (its looks, its doors and windows, what it adds: `CityDressParts`, `HulkCityRigs`); an opening is read by `KitHole`. A new
+  look of theirs is a shared one in `CityLooks` with its painting in `TownStuffPaint`, named in `KitGrain`'s table, or a wall is drawn in one even colour.
 - **The chalk city's harbour quarter** (2026-12-23, not yet drawn in the game): `City/ChalkQuarter/`, `ChalkQuarter.Settlement(state)` (ground keys
   `chalk-quarter`, `-1`, `-3`, `-4`, `-5`, the ship's states): ground, plan, kinds, rooms, works, ship, people, walks. `ChalkQuarterTests`,
   `ChalkWalkTests` (a body walks what is drawn); tool `chalk-quarter <folder>`; `docs/design/studies/city-from-ground/quarters/chalk/`.
@@ -275,6 +279,17 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   fields and lets nobody settle on its island; `IslandsKept.SettledIn(..., land)` and `MadeIslands.KeepFree(seed, key, land)` hand it on.
   Nobody names it: `Untold` (`../Goals/`) for boards and tales, `TalkTowns.Neighbours(..., untold)` for people.
   `NewHomeTests`; tool `new-home <from seed> <to seed> [folder]`; `../../../../../docs/design/studies/new-home/README.md`.
+- **The islands of spires** (brief 406, `-spire-isles`, off): `Spires/`: `SpireIsle` (the shape by seed and size: `Land`, `Rock` the needles as a solid, `Height` the land with cores that nowhere show), `SpireBlade`,
+  `SpireSizes`, `SpirePlaces` (where: `Great` and `Others` are the lines to change), `SpireLand` (its biome and `IslandShape`). The great one's land and spires are `PeakMountain`'s, never copied. Handed in by
+  `../MadeIslands/SpireIslesHanded`, skinned by `SpireCliffs`, seen from afar by `SpireFar`. `SpireWay` cuts the way up into `Land` (found by `SpireSearch`, walked by `core/Tests.Measure/SpireWalkTests`), `SpireRope` finds the two needles for the rope, `SpireFinds` lays what one finds (drawn by `City/Game/SpireFindsInWorld`) and the great one's lamp. Its page: `../../../../../docs/design/studies/an-island-of-spires/README.md`.
+- **The islands cut in two** (brief 421, `-cut-isles`, off): not here but in `../MadeIslands/CutIsles/`, for their walls are laid in `../LandPlan/StoneLayers`: `../MadeIslands/CLAUDE.md`.
+- **The islands of pools** (brief 419, `-pool-isles`, off): `Pools/`: `PoolIsle` (the shape by seed: `Land` the hill, `Cloth` the stone's slope, `Crag` the rock round the cleft as a solid, `Top` what one stands on,
+  `Water`), `PoolBasin` (one basin: its edge, rim, wall and the apron one climbs), `PoolStone` (their shapes in four finenesses), `PoolPlaces` (where: `Asked` is the line to change), `PoolLand`. Handed in by
+  `../MadeIslands/PoolIslesHanded`, cut by `PoolCliffs`, from afar `PoolFar`; the water `../Land/Raising/PoolWaterStep`, the paint `PoolRock.hlsl` (`_ROCK_POOLS`). `PoolIsleTests`, `PoolIsleWalkedTests`; `../../../../../docs/design/studies/an-island-of-pools/README.md`.
+- **The islands on a stem** (brief 420, `-stem-isles`, off): `Stem/`: `StemIsle` (the shape by seed: `Land` the sea's bed, `Rock` everything over it as a solid, `Top` the land in the air), `StemShaft` (the crack, the shaft,
+  the hole, the line one goes), `StemPlaces` (where: `Asked` is the line to change), `StemLand` (two grounds: the sea's bed, and `Above` for the wood alone). Handed in by `../MadeIslands/StemIslesHanded`, skinned by `StemCliffs`,
+  its falls and birds by `StemAir`. **Gotcha:** what `Rock` says must not grow faster than the way to the next surface up or down, or the skin steps over a ledge (`GorgeSkin.Made` skips along y): `Plain` holds it down near a bed's edge.
+  Its page: `../../../../../docs/design/studies/an-island-on-a-stem/README.md`.
 - **The Evening Door** (#1625, D64): `EveningDoor/`: `EveningDoorIsle` (the island the story ends on, its ground handed in from its file),
   `DoorArch` (its arch as data and shells), `../LandPlan/DoorRock` (#1660: the ring's broken rock read from the kept file, its finenesses, curtains and stones;
   nothing in the game calls it yet), `DoorWind`. `../../../../docs/islands-and-land.md`, "The Evening Door"; `NewHome.Of` is the
@@ -887,7 +902,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **One network of named streets (C35):** `CityNetwork(plan)` is a plan's streets as a person walks them (a point every
   2 m, streets joined where they meet within their half widths and `JoinWithin`, every street at the market joined across
   it; the island's own paths count where they come within `ReachShare` 1.5 of the radius): its `PiecesApart`, `Gap`,
-  `HomesApart`, `Walk` and `DoorRatios` (600 pairs of dwelling doors 30 m or more apart, by the streets over the
+  `HomesApart`, `Walk` and `DoorRatios` (3,000 pairs of dwelling doors 30 m or more apart, by the streets over the
   straight line; `Middle`, `Share`). `CityKnits.Rungs` lays **cross lanes** where the walk round from a street to the
   next beside it is over `RungDetour` (1.6) times the line across (plus `RungSlack`), each `RungApart` (35 m since C37, 45 before) or more
   from the last between the same two streets: on open ground after `JoinEnds` and in each round of `Infill` (only from
@@ -1103,6 +1118,28 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   before); the island's own main street ran through Towa Stone and the market until C115 (C112's question 2); bone's plans byte
   for byte the same. Tests
   `CitySquaresTests` (long). Pictures `docs/design/studies/chalk-city/` (C112).
+- **Open places lie level, in every kind (brief 489, #1769):** `LevelPlaces`: the market, each square, well and yard and each small
+  square at a crossing has one height, `CityArea.top` (`Found`: what asks least of the ground and of the streets that reach it;
+  `Joined`: a small square takes its greatest street's). `StreetBeds.Level` cuts and fills the disc to it (the sea too, but
+  where a city boards its streets) and banks the hill at 0.6, steeper past 12 m, never under a street, a wall's tower or the slip. The
+  streets come to it (`StreetBedLaying.Meet`): level to 6 m past the edge, then ramped; a street's end comes to the street it
+  runs into by up to 16 m. Chalk's stairs to a square (`SquareStairs`) are no longer laid (brief 491). A bone-like city's market on ground spanning over 12 m is levelled over its most level 18 m alone (`Floored`). It
+  replaces the steps of C114 and C119 below ("stepped `squareStep`", "else it stays stepped"). The city of hulks floats: none.
+  **Gotcha:** where a lower street runs within a grid cell (4 m) of a square's edge the drawn ground dips under the square's rim (about
+  one part in twenty), for ground never stands over a street; the paving is laid at the top regardless. `CitySquaresLevelTests`.
+- **Squares dug in and built out (brief 491, #1783):** each open place stands on a **shelf** (`SquareShelf`, `CityArea.shelf`): 96 bearings
+  round it, each 4.5 to 11 m past its edge, drawn in where the hill is steep; its height the one whose cut and fill weigh about even. Down the
+  hill the ground steps in terraces `WallHigh` high and `TerraceWide` deep where a wall stands, up the hill in one face where a cut does; `Hill(p)`
+  (`IslandShape`) is the ground before any of it. `StreetGrades` eases the streets, and none is left steeper than about 1 in 1 but for a few metres:
+  `StreetTurns` leads one that would be aside along the hill, and brings each street's end to the height of what it meets. Rim houses stand on
+  pads at the shelf's height (`CityOnTheBeds`).
+- **Fewer walls, and longer (brief 495):** a bank of turf (`TurfBank`, 1 in 1.5) meets the hill everywhere but on an **earth run** (`EarthRuns`, `EarthRun`:
+  one line of wall or cut): round a shelf and along a main or side street, where the drop is over `Drop` (1.2 m) and a bank has no room; never by a lane,
+  never under `Shortest` (6 m), never within `Apart` (4 m) of another, never across the way onto the quay (`OnTheQuay`). `EarthRuns.Round` comes last in
+  `StreetBedLaying.Lay`, `Along` last in `CityOnTheBeds`; the ground (`StreetBedShaped`), the fine ground's cells (`StreetBeds.Works`) and what is drawn
+  (`../City/Look/EarthworksLaid`, kit recipes "retaining wall" and "cut face") all read the same runs. `SquareShelfTests`; `SquareShelfCityTests` (long).
+  **Gotcha:** the ground is `../MadeIslands/MadeGroundWorked`'s half-metre grid only in the cells a run goes through; where they meet the 4 m grid both take
+  the lower height at the seam (`OnASeam`), or splinters of the old ground stand up beside a cut.
 - **Squares that read as squares, lanes as corridors (C114, the user after C112's stills; chalk's, by its plan
   rules, so bone's plans are unchanged to the byte):** `CitySquareFronts.Trade` (after `Front`, and again after the last
   `Squared`) makes every home still on a square's edge (`Fronting`) the kit's workshop (`edgeTrades`); the homes lost are

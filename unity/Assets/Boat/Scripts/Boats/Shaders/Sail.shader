@@ -58,6 +58,7 @@ Shader "Boat/Sail"
             #pragma target 3.0
             #pragma vertex KitForwardVertex
             #pragma fragment SailForwardFragment
+            #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
 
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1

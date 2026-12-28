@@ -31,6 +31,9 @@ the plan's code (`CityThemes.cs`, the `city` and `regions` tools): the white gri
 The two bizarre cities are the giant's back (a city on a living thing that must not be cut) and the lashed hulks (a
 city that floats and works with the sea).
 
+**Written before their code:** the city above the clouds ([people](peak/people.md), [voice](peak/voice.md)) and the town in the hollow ([people](hollow/people.md), [voice](hollow/voice.md)), each with
+`"proposed": true` in its `voice.json`: no world gives them out yet (`CityVoices.Proposed`).
+
 **Who lives in each, and what they wear** (proposed, #149): `docs/design/studies/149-nine-peoples/README.md`, the pictures, and its `wardrobes.md`, every outfit and why.
 
 ## How a world's five cities get their themes

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // One cell of a kept town (TownCell), written and read again in Splits parts so that a machine's cores share it: its near shapes, its rooms and glows, then its far shapes and what a body meets.
-static class TownCellKept
+public static class TownCellKept
 {
     public const int Splits = 3;
     static readonly TownPart[][] Split = { new[] { TownPart.Near }, new[] { TownPart.Rooms, TownPart.Glows, TownPart.Fringe, TownPart.Bare }, new[] { TownPart.FarGlows, TownPart.Plain, TownPart.Skyline } };

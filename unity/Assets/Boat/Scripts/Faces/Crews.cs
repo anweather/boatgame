@@ -46,6 +46,7 @@ public interface IShared
     bool HandHeldOut { get; }
     bool BothHeldOut { get; }
     int PurseHand { get; }
+    Vector4? Wing { get; }
     Vector3 Palm(int hand, out Vector3 facing);
     bool Hips(out Vector3 at, out Quaternion facing);
 }

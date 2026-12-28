@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-// The murmur of people talking, as WAVs for an ear (#1567): one line said by one mouth in home's manner and in each great city's, then three of the home village met and talked to by the talk's own rules (Talker), each with their own mouth, and what they said written beside.
+// The murmur of people talking, as WAVs for an ear (#1567): one line said by one mouth in home's manner and in each great city's (the peak's and the hollow's too), then three of the home village met and talked to by the talk's own rules (Talker), each with their own mouth, and what they said written beside.
 public static class Murmurs
 {
     const string Line = "The wind is getting up by noon. Twelve jars, then home?";
@@ -16,7 +16,7 @@ public static class Murmurs
         Directory.CreateDirectory(folder);
         said.Clear();
         var mouth = HumMouth.Of(3, true, false, false);
-        foreach (var id in new[] { "home" }.Concat(CityVoices.All.Select(v => v.id).Where(id => id != "home")))
+        foreach (var id in new[] { "home" }.Concat(CityVoices.All.Concat(CityVoices.Proposed).Select(v => v.id).Where(id => id != "home")))
         {
             var town = new TalkTown { seed = Seed, place = 0, name = id, voice = id };
             var line = new TalkLine { kind = TalkKind.Heard, who = new Person { town = town, index = 4, name = id, age = AgeBand.Grown }, moment = 7, words = Line };

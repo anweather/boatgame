@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's field walls laid on its hinterland (C96, the user: "Smooth them first"): along every edge of the hinterland's field plots (Hinterland.plots, each edge once) a low wall of the city's own stuff (BoneFieldWall), broken where a way crosses it (WayClear past its half width) or a farmstead stands (FarmsteadClear), each unbroken run one recipe laid on the ground at its start, its lengths at their own ground, so the fields' straight edges read as lines from the air and over the 4 m ground grid's colours.
+// A great city's field walls laid on its hinterland (C96, the user: "Smooth them first"): along every edge of the hinterland's field plots (Hinterland.plots, each edge once) a low wall of the city's own stuff (BoneFieldWall), broken where a way crosses it (WayClear past its half width) or a farmstead stands (FarmsteadClear) or the ground is a bank or a cut face (Lies), each unbroken run one recipe laid on the ground at its start, its lengths at their own ground, so the fields' straight edges read as lines from the air and over the 4 m ground grid's colours.
 public static class CityFieldWalls
 {
-    public const float WayClear = 1.5f, FarmsteadClear = 22f, Joined = 0.5f;
+    public const float Step = BoneFieldWall.Step, WayClear = 1.5f, FarmsteadClear = 22f, Joined = 0.5f, SteepestAlong = 0.7f, SteepestAcross = 0.6f;
 
     public static bool Lays(CityPlan plan) => plan != null && plan.theme != null && Hinterland.SharesOf(plan.theme.id) is { settlements: true };
 
@@ -12,7 +12,7 @@ public static class CityFieldWalls
     {
         public int edges, runs, lengths;
 
-        public override string ToString() => $"{edges} field edges walled in {runs} runs, {lengths * BoneFieldWall.Step:0} m of wall";
+        public override string ToString() => $"{edges} field edges walled in {runs} runs, {lengths * Step:0} m of wall";
     }
 
     public static Said Lay(CityPlan plan, Hinterland hinterland, CityBlocks blocks, System.Func<Vector2, float> ground, IReadOnlyList<Way> drawn)
@@ -43,20 +43,27 @@ public static class CityFieldWalls
     static void Edge(string city, Vector2 a, Vector2 b, CityBlocks blocks, System.Func<Vector2, float> ground, IReadOnlyList<Way> drawn, List<Vector2> farms, Said said)
     {
         float length = (b - a).magnitude;
-        int n = Mathf.FloorToInt(length / BoneFieldWall.Step);
+        int n = Mathf.FloorToInt(length / Step);
         if (n < 1) return;
         var e = (b - a) / length;
         int from = -1;
         for (int k = 0; k <= n; k++)
         {
-            bool clear = k < n && Clear(a + e * ((k + 0.5f) * BoneFieldWall.Step), drawn, farms);
+            bool clear = k < n && Clear(a + e * ((k + 0.5f) * Step), drawn, farms) && Lies(a + e * ((k + 0.5f) * Step), e, ground);
             if (clear && from < 0) from = k;
             if (!clear && from >= 0)
             {
-                Run(city, a + e * (from * BoneFieldWall.Step), e, k - from, blocks, ground, said);
+                Run(city, a + e * (from * Step), e, k - from, blocks, ground, said);
                 from = -1;
             }
         }
+    }
+
+    static bool Lies(Vector2 p, Vector2 e, System.Func<Vector2, float> ground)
+    {
+        Vector2 on = e * (Step * 0.5f), side = new(e.y, -e.x);
+        float here = ground(p);
+        return Mathf.Abs(ground(p + on) - here) < SteepestAlong * on.magnitude && Mathf.Abs(ground(p - on) - here) < SteepestAlong * on.magnitude && Mathf.Abs(ground(p + side) - ground(p - side)) < SteepestAcross * 2f;
     }
 
     static bool Clear(Vector2 p, IReadOnlyList<Way> drawn, List<Vector2> farms)
@@ -70,9 +77,9 @@ public static class CityFieldWalls
 
     static void Run(string city, Vector2 start, Vector2 e, int lengths, CityBlocks blocks, System.Func<Vector2, float> ground, Said said)
     {
-        float baseY = ground(start + e * (BoneFieldWall.Step * 0.5f));
+        float baseY = ground(start + e * (Step * 0.5f));
         var rise = new List<float>();
-        for (int k = 0; k < lengths; k++) rise.Add(ground(start + e * ((k + 0.5f) * BoneFieldWall.Step)) - baseY);
+        for (int k = 0; k < lengths; k++) rise.Add(ground(start + e * ((k + 0.5f) * Step)) - baseY);
         var recipe = KitBuildings.FieldWall(city, rise, Mathf.RoundToInt(start.x * 3f) * 7919 + Mathf.RoundToInt(start.y * 3f));
         if (recipe == null) return;
         var front = new Vector2(e.y, -e.x);

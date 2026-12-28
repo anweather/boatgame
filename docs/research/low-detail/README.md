@@ -4,6 +4,8 @@ Counted without a card, on 2026-12-24, for the PC's own measure: 2560x1440 drawn
 (`node tools/sea-bench/bench.mjs draw --count --detail 0`), at 960x540 of the same view. 0.0.13's sea is its own `Sea.shader` in the same bench, with no look on. **Nothing here is timed.**
 A card's milliseconds follow the sums only roughly; the PC's 0.8 to 1.4 ms for the torn foam were some 2,860 million sums, so 1,000 million are some 0.3 to 0.5 ms there.
 
+The three cities: [three-cities](three-cities/README.md).
+
 ## Where the difference lay
 
 | million sums a frame | 0.0.13 | this morning | READY (`perf/the-torn-foam`) | the choice (`perf/the-torn-foam-low`) |

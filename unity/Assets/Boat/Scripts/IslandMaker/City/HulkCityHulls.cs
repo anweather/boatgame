@@ -5,7 +5,7 @@ public static class HulkCityHulls
 {
     public const string Worn = CityLooks.WornPlank, Tar = CityLooks.HullTar, Fresh = CityLooks.FreshPlank, Rope = CityLooks.Rope, Canvas = CityLooks.OldSail, Cloth = CityLooks.Cloth, Stone = CityLooks.Stone;
     public const int Strakes = 5;
-    public const float PlankThick = 0.08f, Bulwark = 0.9f, StreetAbove = 0.5f, WaterShare = 0.55f, LandingDeep = 0.6f, SternAt = 1.2f;
+    public const float PlankThick = 0.08f, Bulwark = 0.9f, StreetAbove = CityPlans.Freeboard, WaterShare = 0.55f, LandingDeep = 0.6f, SternAt = 1.2f;
 
     public static readonly KitHullLines Ship = new KitHullLines("ship", 28f, 7f, 4.6f, 0.4f,
         new[] { 0.58f, 0.788f, 0.915f, 0.982f, 1f, 0.966f, 0.838f, 0.58f, 0f },
@@ -77,7 +77,7 @@ public static class HulkCityHulls
         return deck;
     }
 
-    static void Plank(KitRecipe r, string look, Vector3 a, Vector3 b, float high)
+    internal static void Plank(KitRecipe r, string look, Vector3 a, Vector3 b, float high)
     {
         var d = b - a;
         float run = Mathf.Sqrt(d.x * d.x + d.z * d.z);

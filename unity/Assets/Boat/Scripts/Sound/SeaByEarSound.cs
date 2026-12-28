@@ -59,7 +59,7 @@ public class SeaByEarSound : MonoBehaviour
         {
             var plan = SeaTakes.Of(shot.sound);
             int take = SeaTakes.TakeOf(shot.sound, shot.count);
-            OneShots.Play(SeaByEarGroups.Of(shot.sound), SeaBanks.Of(shot.sound), plan.Start(take), plan.lengths[take], shot.at, shot.loud * plan.level * Volume, shot.pitch, plan.near, plan.far);
+            OneShots.Play(SeaByEarGroups.Of(shot.sound), SeaBanks.Of(shot.sound), plan.Start(take), plan.lengths[take], shot.at, shot.loud * plan.level * Volume * (boat != null ? 1f : EarsHeard.Reaches.sea), shot.pitch, plan.near, plan.far);
         }
     }
 
@@ -69,7 +69,7 @@ public class SeaByEarSound : MonoBehaviour
         var v = voices[(int)loop];
         if (v == null) return;
         var s = v.source;
-        s.volume = Mathf.Lerp(s.volume, Mathf.Clamp01(heard.loud * Volume * NewSounds.Unlifted * EarLevels.Of(v.group)), 1f - Mathf.Exp(-dt / 0.15f));
+        s.volume = Mathf.Lerp(s.volume, Mathf.Clamp01(heard.loud * Volume * NewSounds.Unlifted * EarLevels.Of(v.group) * (v.bed switch { AllRound.Sea => EarsHeard.Reaches.sea, AllRound.Wind => EarsHeard.Reaches.wind, _ => 1f })), 1f - Mathf.Exp(-dt / 0.15f));
         if (v.placed) s.transform.position = heard.at;
         float pitch = s.pitch;
         LoopPitch.Ease(ref pitch, ref v.written, ref v.ownPitch, heard.pitch, dt, Voices.Lift);

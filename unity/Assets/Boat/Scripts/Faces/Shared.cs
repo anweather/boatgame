@@ -34,6 +34,8 @@ public interface ISharedWorld
     void NewHomeText(string text);
     void AboardText(string text);
     void RuinText(string text);
+    void WingsText(string text);
+    void WingAsked(int deed, int wing, Vector3 at, float yaw);
     void Patches(byte[] message);
     void PatchesAsk();
     void PatchDeed(int deed, Vector3 local, float reach);
@@ -65,6 +67,18 @@ public interface ISharedWorld
     void ShoreDeed(int thing, string boat, Vector3 at);
     void ClothTaken(string player);
     void SailTaken(int mast);
+    void ChairText(string text);
+    void FarTownsText(string text);
+    void FarTownDid(string word);
+    void ChairHand(bool closes, Vector3 at, float yaw);
+    void RopeSaid(float[] told);
+    void RopeHand(int hands);
+    void ThirdText(string text);
+    void ThirdHummed(int hand, float ratio, float loud, double since);
+    void BasketSaid(float[] told);
+    void BasketHand(int basket, int hands);
+    void DeepBellSaid(float[] told);
+    void DeepBellPulled();
     void PlaceText(string key, string text);
 }
 
@@ -111,6 +125,8 @@ public sealed class Alone : ISharedWorld
     public void NewHomeText(string text) { }
     public void AboardText(string text) { }
     public void RuinText(string text) { }
+    public void WingsText(string text) { }
+    public void WingAsked(int deed, int wing, Vector3 at, float yaw) { }
     public void Patches(byte[] message) { }
     public void PatchesAsk() { }
     public void PatchDeed(int deed, Vector3 local, float reach) { }
@@ -143,6 +159,30 @@ public sealed class Alone : ISharedWorld
     public void ClothTaken(string player) { }
     public void SailTaken(int mast) { }
     public void PlaceText(string key, string text) { }
+    public void BasketSaid(float[] told) { }
+    public void BasketHand(int basket, int hands) { }
+    public void DeepBellSaid(float[] told) { }
+    public void DeepBellPulled() { }
+    public void ChairText(string text) { }
+    public void FarTownsText(string text) { }
+    public void FarTownDid(string word) { }
+    public void ChairHand(bool closes, Vector3 at, float yaw) { }
+    public void RopeSaid(float[] told) { }
+    public void RopeHand(int hands) { }
+    public void ThirdText(string text) { }
+    public void ThirdHummed(int hand, float ratio, float loud, double since) { }
+}
+
+public sealed class ThirdSaid
+{
+    public System.Action<string> told;
+    public System.Action<int, int, float, float, double> heard;
+}
+
+public sealed class DeepBellSaid
+{
+    public System.Action<float[]> told;
+    public System.Action pulled;
 }
 
 public static class Shared
@@ -210,6 +250,17 @@ public static class Shared
     public static System.Action<int, string, Vector3> ShoreDone;
     public static System.Action<string> ClothAsked;
     public static System.Action<int> SailAsked;
+    public static System.Action<string> ChairTold;
+    public static System.Action<string> FarTownsTold;
+    public static System.Action<string> FarTownHeard;
+    public static System.Action<int, bool, Vector3, float> ChairAsked;
+    public static System.Action<float[]> RopeTold;
+    public static System.Action<int, int> RopeAsked;
+    public static readonly ThirdSaid Third = new();
+    public static readonly DeepBellSaid DeepBell = new();
+    public static System.Action<float[]> BasketTold;
+    public static System.Action<int, int, int> BasketAsked;
+    public static System.Func<Vector3, (Vector3 on, Vector3 within)?> Rides;
     public static System.Func<long> IslandsHere;
     public static System.Action<long> IslandsFollow;
     public static System.Action<double, Vector2[], System.Action> LeapTogether;

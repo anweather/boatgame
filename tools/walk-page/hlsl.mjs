@@ -48,7 +48,7 @@ export function brought(name, { has = [], hasNot = [], handed = [], reads = read
         if (!closed.open) continue;
       }
       if (!shown()) continue;
-      const file = word === 'include' ? rest.match(/^"([^"]+)"/)?.[1] : null;
+      const named = word === 'include' ? rest.match(/^"([^"]+)"/)?.[1] : null, file = named && !named.startsWith('Packages/') ? join(dirname(from), named).replaceAll('\\', '/') : named;
       if (!file) out.push(line);
       else if (!handed.some((h) => h === file.split('/').at(-1)) && !seen.has(file)) {
         seen.add(file);

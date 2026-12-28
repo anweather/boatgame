@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// The other islands' plants with a drawn edge (#1709, -cut-leaves), each a few cards out of the island's own leaf sheet (World/IslandLeaves.cs) and a trunk in its bark, as tall and as wide as the shape it stands for and with its trunk in the same place, so nothing that is solid, sat on, felled or saved moves: IslandPlantShapes.Make stays the plant every rule reads and every kind with no leafed shape is drawn by. A low plant's leafed shape is wider and stands for several (StandsFor), of which the drawing keeps one.
+// The other islands' plants with a drawn edge (#1709, -cut-leaves), each a few cards out of the island's own leaf sheet (Leaves/IslandLeaves.cs) and a trunk in its bark, as tall and as wide as the shape it stands for and with its trunk in the same place, so nothing that is solid, sat on, felled or saved moves: IslandPlantShapes.Make stays the plant every rule reads and every kind with no leafed shape is drawn by. A low plant's leafed shape is wider and stands for several (StandsFor), of which the drawing keeps one.
 public static partial class IslandPlantShapes
 {
     public static ForestShapes.Shape Leafed(IslandPlant k, int shape, Level level, LeafSheet sheet) => Leafs(k, sheet) ? Trunkless(k, shape, LeafedAfar(k, WindCushion.Own(k, shape), level, sheet)) : null;

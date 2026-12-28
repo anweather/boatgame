@@ -9,7 +9,7 @@ public partial class Sailor
 
     public bool OnATownLadder => ladder != null && ladder.Climbing;
 
-    int HandsFull => (Laden[0] || Holding[0] != null ? 1 : 0) + (Laden[1] || Holding[1] != null ? 1 : 0);
+    int HandsFull => WingHeld.Carries ? 2 : (Laden[0] || Holding[0] != null ? 1 : 0) + (Laden[1] || Holding[1] != null ? 1 : 0);
 
     bool UpALadder(Vector2 move, Vector3 step, float dt)
     {
@@ -22,7 +22,7 @@ public partial class Sailor
             Stride.Settled();
             Swimming = false;
             Under = 0f;
-            yaw = SailorDeeds.Faced(ladder.On.faces);
+            yaw = SailorDeeds.Faced(ladder.Faces);
         }
         var how = ladder.Climbs(move.y, pitch, HandsFull, jumped, dt);
         at = ladder.Onto(how);

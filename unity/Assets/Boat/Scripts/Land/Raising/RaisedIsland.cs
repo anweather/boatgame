@@ -11,6 +11,7 @@ public sealed partial class RaisedIsland
     public MeshCollider collider;
     public readonly HashSet<MeshCollider> colliders = new();
     public bool solid;
+    public volatile bool letGo;
     public int collided;
     public readonly List<Renderer> near = new(), far = new();
     MaterialPropertyBlock shading;
@@ -72,8 +73,8 @@ public sealed class IslandLods
 
     public void Set(float fieldOfView, float bias)
     {
-        float farShare = Reach.Share(size, farTo, fieldOfView);
-        float nearShare = nearAsSeen ? Mathf.Max(SmallLevels.Share(size, nearTo, fieldOfView, bias), farShare / SmallLevels.Below) : Reach.Share(size, nearTo, fieldOfView);
+        float farShare = ViewSums.Share(size, farTo, fieldOfView);
+        float nearShare = nearAsSeen ? Mathf.Max(SmallLevels.Share(size, nearTo, fieldOfView, bias), farShare / SmallLevels.Below) : ViewSums.Share(size, nearTo, fieldOfView);
         group.SetLODs(new[] { new LOD(nearShare, near), new LOD(farShare, far) });
         if (sized) group.size = size;
     }

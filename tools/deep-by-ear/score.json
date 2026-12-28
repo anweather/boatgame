@@ -1,0 +1,25 @@
+{
+ "heading": "From the surface down to the deep street and back, as an ear has it (brief 336): each leg says where one ends, how long it takes and what is met on the way; numbers glide from one leg to the next, everything else follows from the place (page/under.js).",
+ "legs": [
+  {"name": "on the boat", "says": "Dusk. The sea against the boat.", "takes": 9, "depth": 0, "hour": 17.5, "dry": "open", "sea": 1},
+  {"name": "it shuts over you", "says": "It shuts over you.", "takes": 7, "depth": 3, "hour": 17.6, "hull": 0.8},
+  {"name": "over the reef", "says": "Eight metres. The reef crackles; the fish bite stone.", "takes": 24, "depth": 8, "hour": 17.9, "hull": 0.35, "pens": {"metres": 7, "side": 0.6}, "strokes": [{"at": 6, "clip": "chain", "loud": 0.42, "hz": 850, "side": -0.2}]},
+  {"name": "over the edge", "says": "Over the edge.", "takes": 20, "depth": 22, "hour": 18, "reef": 14, "pens": {"metres": 34, "side": 0.2}},
+  {"name": "the wall", "says": "Thirty metres. What is left is your heart.", "takes": 26, "depth": 33, "hour": 18.1, "reef": 24, "strokes": [{"at": 7, "clip": "whale", "loud": 0.09, "hz": 420, "side": 0.15}]},
+  {"name": "somebody", "still": true, "says": "", "takes": 15, "depth": 36, "hour": 18.15, "reef": 26, "hums": [{"at": 3.5, "clip": "hum-alone", "metres": 13, "side": 0.6, "reach": 8, "loud": 1}]},
+  {"name": "the current takes you", "says": "The kelp leans, and it takes you.", "takes": 6, "depth": 40, "hour": 18.2, "reef": 26, "run": 1},
+  {"name": "carried", "says": "", "takes": 11, "depth": 43, "hour": 18.2, "reef": 26, "run": 0.9},
+  {"name": "it sets you down", "says": "", "takes": 8, "depth": 43.5, "hour": 18.2, "reef": 24, "run": 0},
+  {"name": "the deep street", "says": "The deep street. They greet you, and leave a place for a note.", "takes": 32, "depth": 43.5, "hour": 18.25, "reef": 24, "run": 0, "hums": [{"at": 4, "clip": "hum-greeting-4", "metres": 4, "side": -0.5, "reach": 7}, {"at": 14, "clip": "hum-net", "metres": 7, "side": 0.6, "reach": 8, "loud": 0.9}]},
+  {"name": "the bell of air", "says": "Air.", "takes": 32, "depth": 43, "hour": 18.35, "dry": "lower", "reef": 24, "hums": [{"at": 23, "clip": "hum-joy", "metres": 4, "side": -0.3, "reach": 8, "loud": 2}], "strokes": [{"at": 8.6, "clip": "voices", "take": 1, "side": -0.55, "loud": 0.8}, {"at": 10.4, "clip": "voices", "take": 3, "side": 0.6, "loud": 0.7}, {"at": 14.6, "clip": "voices", "take": 5, "side": -0.55, "loud": 0.7}, {"at": 18.4, "clip": "voices", "take": 7, "side": 0.6, "loud": 0.6}]},
+  {"name": "down again", "says": "One breath, and down.", "takes": 8, "depth": 44.5, "hour": 18.4, "reef": 24},
+  {"name": "a lamp that went out", "still": true, "says": "A house whose lamp went out. They leave the place empty, and the neighbours fill it.", "takes": 31, "depth": 42, "hour": 18.45, "reef": 24, "hums": [{"at": 2, "clip": "hum-sorrow", "metres": 5, "side": -0.3, "reach": 7}]},
+  {"name": "in by the dark way", "says": "", "takes": 5, "depth": 34, "hour": 18.5, "reef": 30, "grotto": 1},
+  {"name": "the great grotto", "still": true, "says": "The great grotto gives a hum back.", "takes": 18, "depth": 33, "hour": 18.55, "reef": 30, "grotto": 1, "hums": [{"at": 3, "clip": "hum-asks", "metres": 3, "side": 0.3, "reach": 7, "loud": 1.2}]},
+  {"name": "the lamps are fed", "still": true, "says": "The hour the lamps are fed.", "takes": 84, "depth": 44, "hour": 18.7, "reef": 24, "grotto": 0.15, "hums": [{"at": 3, "clip": "hum-town", "metres": 6, "side": 0, "reach": 20, "loud": 2.1}]},
+  {"name": "up the wall", "says": "Up the wall, in the dark.", "takes": 14, "depth": 18, "hour": 20.5, "reef": 10, "grotto": 0},
+  {"name": "the one who hums for babies", "says": "Somebody puts a child to bed.", "takes": 36, "depth": 15, "hour": 20.8, "reef": 8, "hums": [{"at": 1, "clip": "hum-lullaby", "metres": 4, "to": 10, "side": 0.4, "reach": 6}]},
+  {"name": "up to the rain", "says": "Rain, from below.", "takes": 15, "depth": 1, "hour": 21, "reef": 0, "rain": 0.8, "hull": 0.5},
+  {"name": "the air", "says": "The air.", "takes": 13, "depth": 0, "hour": 21, "dry": "open", "rain": 0.8}
+ ]
+}

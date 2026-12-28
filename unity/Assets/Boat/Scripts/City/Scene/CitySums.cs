@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // The sums of a great city's lay worked off the main thread (C78): everything CityScene.Lay needs that touches no Unity object, run on a worker once the city's island is raised, in the order the lay took them on the main thread before (so the same plan lays the same city): the paving's streets, squares, door quays and open ground (CityPaving), the plots' buildings (CityBlocks.Add), the market and its floor, the door paths, the fronts (CityFronts), the buildings' tiles and their meshes' vertices (CityHouses.TilesOf), the street signs' spots (CityHouses.SignSpots), the street furniture and its tiles (CityFurniture.Lay), and the bone city's cobbles' pixels for each surface not yet made (CityGround.CobblesWorked), and (C79) the ground's skins cut into tiles with their normals summed (CityGround.CutUp), so each is a mesh made in one short job; the island's ground is read through its own locked tiles (MadeGround). Since C79 the cobbles' pixels are worked alongside the rest and the buildings' tiles side by side (each kit's recipe in one tile only, its leaves never read there). What each part took on the worker is kept (took, GameClock.WorkerSeconds), for the lay's log. The main thread then only makes the meshes, the colliders and the objects from it.
@@ -10,8 +11,17 @@ public sealed class CitySums
     readonly HashSet<CityPaving.Surface> cobbledAlready;
 
     public CityPaving paving;
+    public PavedStreets paved;
+    public StreetWeeds weeds;
+    public StreetSides sides;
+    List<(PavingGrowth, Vector3, Vector2)> weedsPaved = new();
     public CityBlocks blocks;
     public CityFronts fronts;
+    public EarthworksLaid earthworks;
+    public StreetSteps steps;
+    public CityBoardwalks.Laid boardwalks;
+    public CityUnderfoot underfoot;
+    public CityDecks.Laid decks;
     public IslandShape shape;
     public Hinterland hinterland;
     public CityFarmsteads.Said farmsteads = new();
@@ -20,6 +30,7 @@ public sealed class CitySums
     public CityFieldWalls.Said fieldWalls = new();
     public List<TerraceFlights.Way> stairs = new();
     public CityFurniture furniture;
+    public SquaresLaid squares;
     public CityHouses.Tiled houses;
     public List<CityHouses.SignAt> signs;
     public int signsMoved, signsLeftOut;
@@ -29,8 +40,8 @@ public sealed class CitySums
     public readonly List<(string part, double ms)> took = new();
     public double cobblesAlongside;
 
-    public const string Streets = "streets", Plots = "plots", Market = "market", DoorPaths = "door paths", Fronts = "fronts", Tiles = "buildings' tiles", Signs = "signs' spots", Furniture = "furniture", Cobbles = "cobbles", Cut = "the ground cut into tiles", Farmsteads = "the hinterland's farmsteads and hamlets";
-    public const string Stairs = "the terrace stairs";
+    public const string Earthworks = "the squares' walls and cuts", Flags = "paved streets", Streets = "streets", Plots = "plots", Market = "market", DoorPaths = "door paths", Fronts = "fronts", Tiles = "buildings' tiles", Signs = "signs' spots", Furniture = "furniture", Cobbles = "cobbles", Cut = "the ground cut into tiles", Farmsteads = "the hinterland's farmsteads and hamlets";
+    public const string Stairs = "the terrace stairs", Lived = "the squares lived in";
 
     public CitySums(CityPlan plan, System.Func<Vector2, float> ground, float line, float sea, HashSet<CityPaving.Surface> cobbledAlready)
     {
@@ -64,6 +75,16 @@ public sealed class CitySums
         return string.Join(", ", parts) + string.Format(System.Globalization.CultureInfo.InvariantCulture, " (the cobbles {0:0} ms alongside the rest, the tiles side by side)", cobblesAlongside);
     }
 
+    void Pave()
+    {
+        paved = new PavedStreets(plan, ground, blocks.made, paving.paths);
+        paved.Replaces(paving);
+        underfoot.Paved(paved);
+        weedsPaved = new List<(PavingGrowth, Vector3, Vector2)>(paved.Growths());
+        Took(Flags);
+        Begin();
+    }
+
     public void Sum()
     {
         double cobblesFrom = GameClock.WorkerSeconds;
@@ -80,10 +101,12 @@ public sealed class CitySums
             cobblesTook = (GameClock.WorkerSeconds - cobblesFrom) * 1000.0;
         });
         Begin();
-        paving = new CityPaving();
+        paving = new CityPaving(plan);
         foreach (var s in plan.streets) paving.Street(s, ground, line);
+        bool bare = !(CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null && !CityFloors.Earthen(plan));
         foreach (var a in plan.areas)
-            if (a.kind == "market") paving.Earth(a, ground, CityPaving.Reach(plan, a, ground, sea));
+            if (a.kind == "market" && bare) paving.Earth(a, ground, CityPaving.Reach(plan, a, ground, sea));
+            else if (a.kind == "market") continue;
             else if (CityJoins.IsJoint(a)) paving.Joint(a, ground);
             else paving.Square(a, ground);
         foreach (var e in plan.waterfront) paving.DoorQuay(e, ground);
@@ -95,12 +118,30 @@ public sealed class CitySums
         Took(Plots);
         Begin();
         blocks.Market(plan, ground);
+        underfoot = new CityUnderfoot(ground);
+        blocks.Walkways(plan, ground, sea, underfoot);
+        decks = CityDecks.Lay(plan, blocks, underfoot, ground, sea);
         paving.MarketFloor(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep, ground);
         Took(Market);
         Begin();
-        paving.DoorPaths(plan, blocks.Doors(), ground);
+        paving.DoorPaths(plan, blocks.Doors(undressed: true), ground);
+        paving.DoorPaths(plan, blocks, ground);
         Took(DoorPaths);
         Begin();
+        if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) Pave();
+        earthworks = EarthworksLaid.Lay(plan, blocks, shape != null ? shape.beds.runs : System.Array.Empty<EarthRun>(), ground);
+        steps = StreetSteps.Lay(plan, blocks, underfoot.At);
+        boardwalks = CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea);
+        steps.Ramps(plan, ground);
+        Took(Earthworks);
+        Begin();
+        if (CommandLine.Has(SquaresLaid.Flag))
+        {
+            squares = SquaresLaid.Lay(plan, blocks, p => CityDecks.Stands(plan, underfoot, p));
+            squares.Uncovers(paving);
+            Took(Lived);
+            Begin();
+        }
         fronts = new CityFronts();
         fronts.Lay(plan, blocks, ground, sea, paving.paths);
         frontsSaid = fronts.Said();
@@ -117,18 +158,22 @@ public sealed class CitySums
         Took(Farmsteads);
         Begin();
         stairs = CityStairs.Lay(plan, blocks, ground);
+        blocks.DressPieces();
         Took(Stairs);
         Begin();
-        houses = CityHouses.TilesOf(blocks);
+        houses = CityHouses.TilesOf(blocks, KitBuildings.Grained(CityThemes.KitOf(plan.theme).id));
         Took(Tiles);
         Begin();
-        signs = CityHouses.SignSpots(plan, ground);
+        signs = CityHouses.SignSpots(plan, underfoot.At);
         signsMoved = CityHouses.SignsMoved;
         signsLeftOut = CityHouses.SignsLeftOut;
         Took(Signs);
         Begin();
-        furniture = new CityFurniture();
-        furniture.Lay(plan, ground, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
+        furniture = new CityFurniture { squares = squares };
+        furniture.Lay(plan, underfoot.At, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
+        sides = StreetSides.Lay(plan, blocks, underfoot, ground, sea);
+        furniture.Beside(plan, sides);
+        weeds = new StreetWeeds(weedsPaved.Concat(sides.growths));
         Took(Furniture);
         Begin();
         cobbling.Wait();

@@ -391,7 +391,7 @@ public class OwnRafts : MonoBehaviour
         raft.Gear.TakeInAnchors();
         raft.Afloat.ShowTie(null, 0f);
         var sea = theSea;
-        if (sea.Here)
+        if (sea.Here && !CavesHere.Awaited(at))
         {
             at = raft.Afloat.Floating(sea, at);
             turned = raft.Afloat.Level(sea, at, turned);
@@ -400,8 +400,7 @@ public class OwnRafts : MonoBehaviour
         raft.Body.rotation = turned;
         raft.transform.SetPositionAndRotation(at, turned);
         raft.Sharing.Jump(at, turned);
-        raft.Body.linearVelocity = Vector3.zero;
-        raft.Body.angularVelocity = Vector3.zero;
+        if (!raft.Body.isKinematic) raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
         raft.SetSails(0f);
         raft.Afloat.LayOnSeaAgain();
     }

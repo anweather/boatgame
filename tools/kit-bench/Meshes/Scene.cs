@@ -66,6 +66,7 @@ public sealed class Scene : IScene
         public float cut = float.NaN, rock, time = float.NaN;
         public bool water = true, shade, hovers, thin, trodden, afar;
         public string trade, beasts;
+        public RopePictured.Drawn rope;
         public HomeStorm storm = HomeStorm.Calm;
         public HomeVillageAlive lived;
         public float rain = -1f;
@@ -315,10 +316,11 @@ public sealed class Scene : IScene
         if (ask.trodden && !within) Trodden(eye);
         bool above = newVillage != null && ask.eye.y >= AboveFrom;
         if (ask.trodden && !within) Trodden(eye);
-        Ground(above ? at : eye, above ? null : (at - eye).normalized, within ? 3 : 5);
+        if (OwnRock) Rock(from);
+        else Ground(above ? at : eye, above ? null : (at - eye).normalized, within ? 3 : 5);
         if (!within && OnTheFjord) Beyond();
-        if (!within || ask.water) Water(eye);
-        Scattered(eye, within ? 80f : Mathf.Max(1500f, reach));
+        if (!OwnRock && (!within || ask.water)) Water(eye);
+        if (!OwnRock) Scattered(eye, within ? 80f : Mathf.Max(1500f, reach));
         if (!within && place.surf != null) Surf(eye);
         if (ask.afar && place.afar != null)
             foreach (var (a, b, c, colour) in place.afar())
@@ -327,7 +329,8 @@ public sealed class Scene : IScene
                 if (n.y < 0f) n = -n;
                 Shade("afar", "", colour, 0f, true).Face(a, b, c, n, n, n);
             }
-        if (newVillage == null) Blades(eye);
+        if (OwnRock) (lo.y, hi.y) = (from.y - 45f, from.y + 60f);
+        else if (newVillage == null) Blades(eye);
         else NewIsland(newVillage, eye, above);
         Glows(eye, reach);
         bool rains = ask.rain >= 0f && !within;
@@ -338,6 +341,19 @@ public sealed class Scene : IScene
         if (folk == null && ask.seconds.Length > 1) throw new ArgumentException($"nobody in {ask.key} lives by the clock: --film has nothing to move");
         People(ask.figures.Select(f => new PlacePerson(In(f.at), f.turn + (within ? made[0].h.Turn : 0f), f.pose, f.number, f.tall)));
         if (lives) Live();
+        if (ask.rope != null) Roped(ask.rope);
+    }
+
+    void Roped(RopePictured.Drawn rope)
+    {
+        var mesh = new KitMesh();
+        mesh.skins.AddRange(rope.things);
+        built.Add(mesh);
+        for (int i = 0; i + 2 < rope.people.Count; i += 3)
+        {
+            var (a, na, c) = rope.people[i];
+            Skin($"person {c.r} {c.g} {c.b}", "", new Color(c.r / 255f, c.g / 255f, c.b / 255f), 0.12f, true).Face(a, rope.people[i + 1].at, rope.people[i + 2].at, na, rope.people[i + 1].way, rope.people[i + 2].way);
+        }
     }
 
     void ReadyFor(HomeStorm storm)
@@ -499,7 +515,7 @@ public sealed class Scene : IScene
             }
         if (folk != null || place.folk == null) return;
         var hour = ask.hour < NoonFrom ? PlaceHour.Dawn : ask.hour < NoonTo ? PlaceHour.Noon : PlaceHour.Dusk;
-        People((rains ? InTheRain(place.folk(hour)) : place.folk(hour)).Where(p => Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));
+        People((rains ? InTheRain(place.folk(hour)) : place.folk(hour)).Where(p => (ask.rope == null || RopeGround.One(0, p.at, 0f).Off(0f, 0.6f) >= RopePictured.StandsClear) && Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));
     }
 
     void NewIsland(NewVillageScene village, Vector2 eye, bool above)
@@ -1078,7 +1094,28 @@ public sealed class Scene : IScene
         }
     }
 
-    public float FloorAt(float x, float z) => FloorOf(plan, ground, x, z);
+    public float FloorAt(float x, float z) => OwnRock ? 0f : FloorOf(plan, ground, x, z);
+
+    public TownLamps Lights => new(place, Array.Empty<Vector3>());
+
+    public bool OwnRock => place.isle != null;
+    public RockLaid rock;
+
+    void Rock(Vector3 from)
+    {
+        rock = new RockLaid(from);
+        var all = Skin(RockThrows, "", Color.black, 0f, true);
+        foreach (var (corners, tris) in rock.pieces)
+            for (int t = 0; t < tris.Length; t += 3)
+            {
+                Vector3 a = corners[tris[t]].at, b = corners[tris[t + 1]].at, c = corners[tris[t + 2]].at;
+                if (Vector3.Distance((a + b + c) / 3f, from) > 260f) continue;
+                var n = Vector3.Cross(b - a, c - a).normalized;
+                all.Face(a, b, c, n, n, n);
+            }
+    }
+
+    public const string RockThrows = "the rock's shade";
 
     public static float FloorOf(SettlementPlan plan, ITestGround ground, float x, float z) => Mathf.Max(plan?.DeckAt(new Vector2(x, z)) ?? float.MinValue, x < 0f || z < 0f || x > ground.Size || z > ground.Size ? ground.Water : Mathf.Max(ground.Water, ground.Height(x, z)));
 }

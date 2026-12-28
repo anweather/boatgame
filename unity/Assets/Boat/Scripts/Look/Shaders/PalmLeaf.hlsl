@@ -24,7 +24,7 @@ half3 PalmLeafAdded(float3 positionWS, float3 normalWS, float2 uv, float2 leaf)
     float3 toEye = LeafToEye(normalize(normalWS), view), toSun = _MainLightPosition.xyz;
     half3 frond = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb * _BaseColor.rgb;
     half3 sun = _MainLightColor.rgb * leafShadowKept;
-    return LeafThrough(frond, sun, SampleSH(-toEye), toEye, view, toSun, leaf.x, leaf.y) * AirSeen(distance(positionWS, _WorldSpaceCameraPos));
+    return LeafThrough(frond, sun, SampleSH(-toEye), toEye, view, toSun, leaf.x, leaf.y) * AirSeenAt(positionWS);
 }
 
 #endif

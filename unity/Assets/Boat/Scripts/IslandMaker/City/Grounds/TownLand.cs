@@ -74,7 +74,7 @@ public sealed class TownLand : ITestGround
 
     public static TownLand Of(MadePlace place, float rim, float sea, float coarse)
     {
-        var ground = place.Ground;
+        var ground = place.isle?.Invoke() ?? place.Ground;
         float size = ground.Size;
         if (ground.Water > -100f && ground.Water < sea) sea = ground.Water;
         var (lo, hi) = TownIn(place.Plan);
@@ -123,6 +123,7 @@ public sealed class TownLand : ITestGround
         var farColours = new Color32[n * n];
         float Fallen(float x, float z)
         {
+            if (ground.WholeIsle) return ground.Height(x, z);
             float cx = Mathf.Clamp(x, 0f, size), cz = Mathf.Clamp(z, 0f, size), h = ground.Height(cx, cz), off = new Vector2(x - cx, z - cz).magnitude;
             if (off <= 0f) return h;
             float falls = Mathf.Clamp(FallsLeast + FallsBy * Mathf.Max(0f, h - sea), FallsLeast, Mathf.Max(FallsLeast, rim - RimLeft));
@@ -136,8 +137,8 @@ public sealed class TownLand : ITestGround
                 if (h < sea - 1f) continue;
                 const float r = 1.5f;
                 float dx = (Fallen(x + r, z) - Fallen(x - r, z)) / (2f * r), dz = (Fallen(x, z + r) - Fallen(x, z - r)) / (2f * r), slope = Mathf.Sqrt(dx * dx + dz * dz);
-                bool past = x < 0f || z < 0f || x > size || z > size;
-                Color c = past && slope > TestGrounds.FaceFrom ? palette.rock : TestGroundPicture.Seen(ground, palette, Mathf.Clamp(x, 0f, size), Mathf.Clamp(z, 0f, size), h, slope, 0f);
+                bool past = !ground.WholeIsle && (x < 0f || z < 0f || x > size || z > size);
+                Color c = past && slope > TestGrounds.FaceFrom ? palette.rock : TestGroundPicture.Seen(ground, palette, past ? Mathf.Clamp(x, 0f, size) : x, past ? Mathf.Clamp(z, 0f, size) : z, h, slope, 0f);
                 if (past && h < sea + 1.4f) c = palette.sand;
                 c.a = 1f;
                 farColours[j * n + i] = c;

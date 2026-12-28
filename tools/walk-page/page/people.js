@@ -3,7 +3,7 @@ import { linked, program, told, within } from './gl.js';
 import * as shaders from './shaders.js';
 import { Inside } from './manners.js';
 
-const Unpacked = 4095, Hidden = 255, Most = 220, Hard = 128;
+const Unpacked = 4095, Hidden = 255, Most = 320, Hard = 128, Burning = 9;
 export const Neck = 21, Head = 22, Hips = 1, Waist = 10, SeatHigh = 0.42, Stride = 1.01, RunStride = 1.85;
 const LeansBy = 0.13;
 const soft = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -115,8 +115,8 @@ export class Folk {
     const b = this.builds[build], own = b.wears, [skin, hair, upper, lower, iris, dye, crew] = wears, out = new Uint8Array(b.painted.length * 4);
     const by = { 1: [own[0], skin], 2: [own[1], hair], 3: [own[2] ?? own[6], upper ?? dye ?? crew], 4: [own[3] ?? own[6], lower ?? dye ?? crew], 5: [own[4], iris], 6: [own[6], dye ?? crew], 8: [own[6], dye ?? crew] };
     b.painted.forEach(([r, g, bl, part], i) => {
-      const c = [r, g, bl], turned = by[part];
-      for (let k = 0; k < 3; k++) out[i * 4 + k] = turned && turned[0][k] ? Math.min(255, (c[k] * turned[1][k]) / turned[0][k]) : c[k];
+      const c = [r, g, bl], turned = by[part], even = wears.even && part > 2 && turned?.[0] && turned[1] ? Math.min(1.3, (r + g + bl) / Math.max(1, turned[0][0] + turned[0][1] + turned[0][2])) : 0;
+      for (let k = 0; k < 3; k++) out[i * 4 + k] = even ? Math.min(255, turned[1][k] * even) : turned && turned[0][k] ? Math.min(255, (c[k] * turned[1][k]) / turned[0][k]) : c[k];
       out[i * 4 + 3] = part;
     });
     return out;
@@ -227,10 +227,12 @@ export class Figure {
         quatTimes(o, whole, Math.cos(this.yaw) * h, 0, -Math.sin(this.yaw) * h, hw, whole[o], whole[o + 1], whole[o + 2], whole[o + 3]);
       }
     }
+    if (this.tilt) tipped(folk.bones, this.tilt);
     if (this.deck) for (let i = 0; i < folk.bones; i++) place[i * 3 + 1] += this.deck[0] * (place[i * 3] - this.at[0]) + this.deck[1] * (place[i * 3 + 2] - this.at[2]);
     if (this.reaches) this.reaches.forEach((to, side) => to && reached(side ? 18 : 15, to));
+    if (this.palms) for (const [i, side] of [[17, 1], [20, -1]]) rolled(i, this.palms * side);
     for (let i = 0, o = row; i < folk.bones; i++, o += 12) {
-      const q = i * 4, x = whole[q], y = whole[q + 1], z = whole[q + 2], w = whole[q + 3], j = b.joints[i], z_ = this.size, [fx, fy, fz] = i === Head && this.face ? this.face : Plain;
+      const q = i * 4, x = whole[q], y = whole[q + 1], z = whole[q + 2], w = whole[q + 3], j = b.joints[i], z_ = this.bare && (i === 17 || i === 20) ? 0.001 : this.size, [fx, fy, fz] = i === Head && this.face ? this.face : Plain;
       const m = [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
       for (let r = 0; r < 3; r++) {
         const a = m[r * 3] * z_ * fx, c = m[r * 3 + 1] * z_ * fy, d = m[r * 3 + 2] * z_ * fz;
@@ -243,6 +245,7 @@ export class Figure {
     const h = Head * 3;
     this.head = [place[h], place[h + 1] + 0.1, place[h + 2]];
     this.hands = [17, 20].map((f) => [0, 1, 2].map((k) => place[f * 3 + k] + (place[f * 3 + k] - place[(f - 1) * 3 + k]) * 0.3));
+    this.wrists = [17, 20].map((f) => [f - 1, f].map((i) => [place[i * 3], place[i * 3 + 1], place[i * 3 + 2]]));
     this.feet = [4, 8].map((f) => [place[f * 3], place[f * 3 + 1], place[f * 3 + 2]]);
     return this;
   }
@@ -255,6 +258,15 @@ function turned(x, y, z, w, a, b, c) {
   off_[1] = b + w * ty + z * tx - x * tz;
   off_[2] = c + w * tz + x * ty - y * tx;
   return off_;
+}
+
+function tipped(bones, { pivot, axis, by }) {
+  const h = Math.sin(by / 2), w = Math.cos(by / 2), [x, y, z] = axis.map((v) => v * h);
+  for (let i = 0; i < bones; i++) {
+    const l = i * 3, o = i * 4, to = turned(x, y, z, w, place[l] - pivot[0], place[l + 1] - pivot[1], place[l + 2] - pivot[2]);
+    for (let k = 0; k < 3; k++) place[l + k] = pivot[k] + to[k];
+    quatTimes(o, whole, x, y, z, w, whole[o], whole[o + 1], whole[o + 2], whole[o + 3]);
+  }
 }
 
 function swung(o, from, to) {
@@ -271,6 +283,34 @@ function reached(first, to) {
   for (const i of [first + 1, first + 2]) swung(i * 4, less(hand, elbow), less(held, bent));
   place.set(bent, (first + 1) * 3);
   place.set(held, (first + 2) * 3);
+}
+
+function rolled(i, by) {
+  const a = place.subarray(i * 3 - 3, i * 3), b = place.subarray(i * 3, i * 3 + 3), far = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1, s = Math.sin(by / 2) / far;
+  quatTimes(i * 4, whole, (b[0] - a[0]) * s, (b[1] - a[1]) * s, (b[2] - a[2]) * s, Math.cos(by / 2), whole[i * 4], whole[i * 4 + 1], whole[i * 4 + 2], whole[i * 4 + 3]);
+}
+
+function unsmiled(l, b, grain) {
+  const part = (v) => b.painted[l.square[v]]?.[3], own = (v) => (l.first[v] === Head || l.second[v] === Head) && !l.thing[v], at = (v, c) => l.at[c][v] / grain, all = Array.from({ length: l.n }, (_, v) => v).filter(own), iris = all.filter((v) => part(v) === 5), high = l.at[1].slice();
+  if (!iris.length) return high;
+  const eye = iris.reduce((n, v) => n + at(v, 1), 0) / iris.length, teeth = all.filter((v) => part(v) === 0 && at(v, 1) < eye - 0.045 && Math.abs(at(v, 0)) < 0.04);
+  if (!teeth.length) return high;
+  const line = teeth.reduce((n, v) => n + at(v, 1), 0) / teeth.length, front = teeth.reduce((n, v) => Math.max(n, at(v, 2)), -9);
+  for (const v of all) {
+    const wide = Math.abs(at(v, 0)), off = at(v, 1) - line, near = soft(1 - Math.abs(off) / 0.026) * soft(1 - Math.max(0, wide - 0.03) / 0.022) * (at(v, 2) > front - 0.045 ? 1 : 0);
+    if (near > 0) high[v] = Math.round((at(v, 1) - near * (0.55 * off + 0.0085 * (wide / 0.03) ** 2 - 0.002)) * grain);
+  }
+  return high;
+}
+
+export function pared(folk, crowd, build, stays, grave = false) {
+  const b = folk.builds[build], levels = b.levels.map((l) => {
+    const tri = l.tri.slice();
+    for (let t = 0; t < tri.length; t += 3) if (![0, 1, 2].every((k) => stays(l, tri[t + k], b))) tri[t + 1] = tri[t + 2] = tri[t];
+    return grave ? { ...l, tri, at: [l.at[0], unsmiled(l, b, folk.grain), l.at[2]] } : { ...l, tri };
+  });
+  crowd.meshes[folk.builds.length] = [];
+  return folk.builds.push({ ...b, levels }) - 1;
 }
 
 const Shuts = 0.14, Jaw = 0.05;
@@ -305,7 +345,10 @@ export function faceOf(l, b, grain) {
 export class Crowd {
   constructor(gl, folk, programs) {
     Object.assign(this, { gl, folk, bones: new Float32Array(Most * folk.bones * 12), rows: new Map(), count: 0, said: new Float32Array(Most * 8) });
-    this.programs = programs ?? { person: linked(gl, program(gl, shaders.person)), shade: linked(gl, program(gl, shaders.personShade)), foot: linked(gl, program(gl, shaders.foot)) };
+    this.programs = programs ?? { person: linked(gl, program(gl, shaders.person)), shade: linked(gl, program(gl, shaders.personShade)), foot: linked(gl, program(gl, shaders.foot)), burns: () => linked(gl, program(gl, shaders.personBurning)) };
+    const burns = folk.builds.some((b) => b.painted.some((p) => p[3] === Burning));
+    if (burns && this.programs.burns) this.programs.burning ??= this.programs.burns();
+    this.person = burns && this.programs.burning ? 'burning' : 'person';
     this.picture = this.sheet(folk.bones * 3, Most, gl.RGBA32F, gl.FLOAT);
     this.wide = Math.max(...folk.builds.map((b) => b.painted.length));
     this.colours = this.sheet(this.wide, Most, gl.RGBA8, gl.UNSIGNED_BYTE);
@@ -409,7 +452,7 @@ export class Crowd {
     all.forEach(([far, f], i) => {
       const row = this.rowOf(f);
       if (row < 0) return;
-      f.headless = !!f.head && Math.hypot(f.head[0] - eye[0], f.head[1] - 0.04 - eye[1], f.head[2] - eye[2]) < Inside + (f.headless ? 0.04 : 0);
+      f.headless = !!f.mine || !!f.head && Math.hypot(f.head[0] - eye[0], f.head[1] - 0.04 - eye[1], f.head[2] - eye[2]) < Inside + (f.headless ? 0.04 : 0);
       f.inView = within(seen, [f.at[0] - 1, f.at[1] - 0.5, f.at[2] - 1], [f.at[0] + 1, f.at[1] + 2.2, f.at[2] + 1]);
       if (far > nearTo && f.laidAt === row && (this.clock + i) % (far > nearTo * 2 ? 4 : 2)) n = Math.max(n, row + 1);
       else {
@@ -429,7 +472,7 @@ export class Crowd {
   }
 
   draw(kind, all, chosen, told_, level) {
-    const gl = this.gl, s = this.programs[kind], by = new Map();
+    const gl = this.gl, s = this.programs[kind === 'person' ? this.person : kind], by = new Map();
     for (const o of this.shown ?? []) {
       if (!chosen(o)) continue;
       const key = o.f.build * 3 + (level ?? o.level);
@@ -441,7 +484,7 @@ export class Crowd {
     for (const [key, list] of by) {
       const m = this.mesh(Math.floor(key / 3), key % 3);
       told(gl, s, { lid: this.folk.builds[Math.floor(key / 3)].lid ?? 0, neck: this.folk.builds[Math.floor(key / 3)].joints[Neck] });
-      list.forEach(({ f, row }, i) => this.said.set([row, f.laid ?? 0, f.things, (f.hat ? 1 : 0) + 2 * Math.round(15 * Math.min(1, f.mouth ?? 0)) + (blinks(f) ? 64 : 0) + (f.headless ? 128 : 0)], i * 4));
+      list.forEach(({ f, row }, i) => this.said.set([row, f.laid ?? 0, f.things, (f.hat ? 1 : 0) + 2 * Math.round(15 * Math.min(1, f.mouth ?? 0)) + (f.shut || blinks(f) ? 64 : 0) + (f.headless ? 128 : 0)], i * 4));
       gl.bindVertexArray(m.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.each);
       gl.bufferData(gl.ARRAY_BUFFER, this.said.subarray(0, list.length * 4), gl.DYNAMIC_DRAW);

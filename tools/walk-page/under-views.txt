@@ -1,0 +1,28 @@
+# name, metres inland of the still water's line (negative: out to sea), along it, depth under the surface, way (degrees from inland, sun or away), pitch, field of view, hour (0 morning, 0.5 noon, 1 low sun, 1.5 night)
+sand-03     -9    -18  0.3   0     -8   70  0.5
+sand-2      -14   -18  2     0     -5   70  0.5
+sand-down   -14   -18  1.2   0     -60  70  0
+sand-up     -14   -18  2.5   180   40   70  0.5
+sand-out    -20   12   1.5   180   0    70  0
+lip-out     -96   0   0.5   180    -25  70  0.5
+lip-2       -101  0    3     180   -5   70  0.5
+lip-back    -114  0    8     0     8    70  0
+lip-20      -136  0    20    0     15   70  0.5
+up-2        -125  0    2     sun   50   70  0.5
+up-8        -125  0    8     sun   50   70  0.5
+up-20       -135  0    20    sun   50   70  0.5
+sun-8       -125  0    8     sun   5    70  0
+low-2       -125  0    2     sun   15   70  1
+moon-2      -125  0    2     sun   30   70  1.5
+line-half   -16   -18  0     180   -4   70  0.5
+line-shore  -16   -18  0     0     -2   70  0
+over        6     0    -1.6  180   -8   70  0.5
+turtle      -46   -9   1.6   turtle 0   60  0.5  2330
+fish        -66   -1   1.7   shoal5 0   60  0.5
+damsels     -50   -9   1.9   shoal2 0   50  0
+bait        -112  0    4     shoal7 0   64  0.5
+large       -124  0    9     large  0   60  0.5
+crest       -80   -4   1.2   180   -8   70  0
+glow        -24   4    1.1   180   -14  70  1.5
+night-reef  -84   -3   1.5   180   -10  70  1.5
+low-reef    -84   -3   1.5   sun   4    70  1

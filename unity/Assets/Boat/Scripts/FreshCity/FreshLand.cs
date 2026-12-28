@@ -1,0 +1,48 @@
+using UnityEngine;
+
+// Step 1 of a fresh city (#1792): the land, with no city in mind. A made island's hills whole, then thousands of years of water over them by the long ages (LandPlan/Erosion), its streams in their beds. The hills as they were are kept beside it, so what the water did can be drawn.
+public sealed class FreshLand
+{
+    public const float Cell = 4f, HeldTo = 10f, WornFrom = 30f, Past = 60f, SeaBed = 1f;
+
+    public readonly CityRecipe recipe;
+    public readonly IslandShape shape;
+    public readonly LandField hills, worn, bed;
+    public readonly TideFlats flats;
+    public readonly StreamBeds streams;
+    public readonly LongAges ages;
+    public readonly Vector2 weatherFrom;
+
+    public FreshLand(IslandShape shape, Vector2 weatherFrom, CityRecipe recipe)
+    {
+        this.recipe = recipe;
+        this.shape = shape;
+        this.weatherFrom = weatherFrom.normalized;
+        float reach = shape.recipe.OwnLandReach + Past + (recipe.land.flats > 0f ? recipe.land.flatsTo : 0f);
+        int wide = Mathf.CeilToInt(2f * reach / Cell / 8f) * 8 + 1;
+        var from = -new Vector2(wide / 2, wide / 2) * Cell;
+        hills = LandField.Of(wide, Cell, from, p => shape.Natural(p));
+        if (recipe.land.flats > 0f) hills = (flats = new TideFlats(shape, recipe.land)).Laid(hills);
+        var a = new AgesAsked { seed = shape.recipe.seed, wide = wide, cell = Mathf.RoundToInt(Cell * 256f), years = recipe.land.years, ground = new int[wide * wide], holds = new int[wide * wide] };
+        for (int c = 0; c < a.ground.Length; c++)
+        {
+            a.ground[c] = Mathf.RoundToInt(hills.v[c] * 100f) * 655;
+            float inland = shape.Inland(hills.At(c), out _);
+            a.holds[c] = inland <= 0f ? 0 : Mathf.RoundToInt(IslandShape.Edge(HeldTo, WornFrom, inland) * 256f);
+        }
+        a.RainFrom(Mathf.RoundToInt(this.weatherFrom.x * 100f), Mathf.RoundToInt(this.weatherFrom.y * 100f));
+        ages = new LongAges(a);
+        streams = new StreamBeds(ages, recipe.land.leastStream);
+        worn = hills.Like();
+        var laid = streams.Whole();
+        for (int c = 0; c < laid.Length; c++) worn.v[c] = hills.v[c] < -SeaBed ? hills.v[c] : laid[c] / (float)WaterCuts.One;
+        bed = worn;
+        if (recipe.ground.by == LevelledBy.Boards) worn = BoardedGround.Over(bed, recipe.land);
+    }
+
+    public Vector2 Station(StreamBed s, int k) => hills.from + new Vector2(s.x[k], s.y[k]) / 256f;
+
+    public static float Bed(StreamBed s, int k) => s.bed[k] / (float)WaterCuts.One;
+
+    public static float Half(StreamBed s, int k) => s.half[k] / 256f;
+}

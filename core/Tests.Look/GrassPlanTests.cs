@@ -147,4 +147,28 @@ public class GrassPlanTests
         Assert.IsFalse(GrassPlan.Moved(a, eye + new Vector2(GrassPlan.MovedBy * 0.9f, 0f)));
         Assert.IsTrue(GrassPlan.Moved(a, eye + new Vector2(GrassPlan.MovedBy * 1.1f, 0f)));
     }
+
+    [Test]
+    public void AWallOnACoarseGridTurnsItsSlopeRoundAndAFineOneIsAsItWas()
+    {
+        const int n = 41;
+        float[] Needle(float step)
+        {
+            var h = new float[n * n];
+            for (int j = 0; j < n; j++)
+                for (int i = 0; i < n; i++) h[j * n + i] = new Vector2((i - n / 2) * step, (j - n / 2) * step).magnitude < 6.5f * step ? 90f * step : 0f;
+            return h;
+        }
+        float Turns(float step)
+        {
+            var h = Needle(step);
+            float most = 0f;
+            for (int i = 8; i < n - 8; i++) most = Mathf.Max(most, Vector3.Angle(GrassPlan.GroundNormal(h, n, step, i, n / 2 + 5), GrassPlan.GroundNormal(h, n, step, i + 1, n / 2 + 5)));
+            return most;
+        }
+        Assert.Greater(Turns(1f), 80f);
+        Assert.Less(Turns(GrassPlan.CoarseFrom), Turns(1f) * 0.6f);
+        var flat = new float[n * n];
+        Assert.AreEqual(Vector3.up, GrassPlan.GroundNormal(flat, n, 10f, 3, 3));
+    }
 }

@@ -19,7 +19,7 @@ frame 62.2
 games 100.0
 goals 100.0
 ice 63.0
-islandmaker 99.9
+islandmaker 99.8
 kit 90.8
 land 30.8
 landplan 100.0
@@ -38,9 +38,9 @@ people 95.3
 planfaces 100.0
 player 37.4
 save 96.5
-sea 51.6
+sea 51.5
 ship 100.0
-sky 70.1
+sky 69.6
 sound 69.8
 strike 100.0
 talk 100.0

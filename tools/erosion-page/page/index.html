@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Water on an island</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="halves" hidden><span>before</span><span>now</span></div>
+<button id="folds" aria-expanded="true" aria-controls="panel">Hide the dials</button>
+<aside id="panel">
+  <h1>Water on an island</h1>
+  <label>Island <select id="island"><option value="dome">A jungle island</option><option value="valley">The Valley Island</option></select></label>
+  <section>
+    <h2>Thousands of years</h2>
+    <label>Years of water <output id="yearsSaid"></output><input id="years" type="range" min="0" max="50000" step="5000" value="25000"></label>
+    <label>Rock <output id="rockSaid"></output><input id="rock" type="range" min="0" max="4" step="1" value="2"></label>
+    <label>Weather comes from <output id="weatherSaid"></output><input id="weather" type="range" min="0" max="15" step="1" value="3"></label>
+  </section>
+  <section>
+    <h2>One storm</h2>
+    <label>The town's bank <output id="keptSaid"></output><input id="kept" type="range" min="0" max="4" step="1" value="2"></label>
+    <div class="row"><button id="storm" class="main">Let a storm come</button><button id="again">Before the storm</button></div>
+    <p id="said" role="status">Working out the island.</p>
+  </section>
+  <section>
+    <h2>Look from</h2>
+    <div class="row" id="views"></div>
+    <label class="tick"><input id="beside" type="checkbox"> Before beside now</label>
+    <label class="tick"><input id="trees" type="checkbox" checked> Trees</label>
+    <p class="keys">Drag to turn, wheel or pinch to go nearer. On foot: W A S D or the arrows, or two fingers.</p>
+  </section>
+</aside>
+<script type="module" src="main.js"></script>
+</body>
+</html>

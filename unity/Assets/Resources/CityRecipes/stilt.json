@@ -1,0 +1,65 @@
+{
+  "kind": "stilt",
+  "theme": "stilt",
+  "name": "Liluk",
+  "seed": 5,
+  "land": { "biome": "mangrove", "form": "shelf", "scale": "large", "leastPeak": 5, "mostPeak": 9, "leastRadius": 330, "years": 2000, "leastStream": 60000, "flats": 0.6, "flatsTo": 210 },
+  "read": { "shipDeep": 3.4, "longestDredge": 60, "seaFlood": 1.7 },
+  "market": { "least": 70, "most": 150, "radius": 13, "level": 60, "dry": 60, "water": 6 },
+  "great": { "type": "tide temple", "court": "the temple's landing", "alone": true, "wide": 16, "deeps": [16], "radius": 9, "least": 80, "most": 200, "seen": 3, "ridge": 0, "height": 0, "level": 1, "near": 0.006, "faces": 8 },
+  "ground": { "by": "boards", "rows": "both", "wallHigh": 1.5, "houseDeep": 9.6, "leastDeep": 6, "worth": 0.35 },
+  "terraces": { "twoRows": 31, "oneRow": 31, "coreRow": 27, "twoUnder": 1, "steepest": 0.3, "coreSteepest": 0.4, "least": 30, "longest": 300, "joins": 0.6, "word": "Walk", "why": "along the channel, so that every house has a street of boards before it and one of water behind" },
+  "streets": { "mainHalf": 1.7, "sideHalf": 1.7, "rowHalf": 1.7, "laneHalf": 1.2, "crossEvery": 52, "crossApart": 38, "crossMost": 60, "crossLeast": 9, "waterWithin": 70 },
+  "districts": [
+    { "kind": "quay", "before": 0, "reach": 40, "wants": 2600, "paint": [0.3, 0.5, 0.6], "why": "where the flats end and ships' water begins, {deep} m off, {shut} in 100 of the open sea shut out" },
+    { "kind": "market", "before": 0, "reach": 40, "wants": 2800, "paint": [0.93, 0.72, 0.3], "why": "beside the channel the rafts come in by, on the walk from the ships to the land" },
+    { "kind": "old core", "homes": 74, "before": 4, "reach": 90, "wants": 13000, "paint": [0.72, 0.36, 0.26], "why": "the first walks out over the mud, between the ships and the market" },
+    { "kind": "great house", "before": 0, "reach": 34, "wants": 2400, "paint": [0.55, 0.35, 0.6], "why": "alone on its deck to read the tide by, seen from {seen}" },
+    { "kind": "works", "homes": 6, "before": 0, "reach": 52, "apart": 2, "wants": 4600, "paint": [0.42, 0.36, 0.3], "why": "smoke and tan bark by their own channel {stream} the market, {wind}" },
+    { "kind": "poor rows", "homes": 24, "before": 12, "reach": 66, "apart": 1.5, "wants": 6000, "paint": [0.55, 0.53, 0.42], "why": "rafts at the smoke's end of the flats, which lie on the mud when the tide is out" },
+    { "kind": "upper town", "homes": 24, "before": 8, "reach": 74, "apart": 2.5, "wants": 9000, "paint": [0.5, 0.65, 0.6], "why": "wide water between the houses and {lee}" },
+    { "kind": "new town", "homes": 12, "before": 20, "reach": 70, "apart": 2.5, "wants": 7000, "paint": [0.66, 0.62, 0.4], "why": "later walks toward the land, when the old ones were full" }
+  ],
+  "ways": [
+    { "name": "The Long Walk", "from": "quay", "to": "market", "main": true, "why": "from the ships to the market" },
+    { "name": "Tide Walk", "from": "market", "to": "great house", "main": true, "why": "from the market over the water to the temple" },
+    { "name": "Shore Walk", "from": "market", "to": "fields", "main": true, "why": "from the market to the gardens in the mud and dry land" },
+    { "name": "Smoke Walk", "from": "works", "to": "market", "why": "from the smokehouses to the market" }
+  ],
+  "trades": [
+    { "type": "inn", "near": "market" },
+    { "type": "crab seller", "near": "market" },
+    { "type": "honey seller", "near": "market" },
+    { "type": "tanner", "near": "market" },
+    { "type": "fishmonger", "near": "quay" },
+    { "type": "stilt store", "near": "quay", "wide": 10, "deep": 13 },
+    { "type": "stilt store", "near": "quay", "wide": 10, "deep": 13 },
+    { "type": "smokehouse", "near": "works" },
+    { "type": "bark tannery", "near": "works" },
+    { "type": "workshop", "near": "works" },
+    { "type": "workshop", "near": "old core" },
+    { "type": "honey store", "near": "upper town" },
+    { "type": "burial island", "near": "new town" }
+  ],
+  "houses": {
+    "kinds": [
+      { "type": "stilt house", "wide": 5.6, "deep": 8 },
+      { "type": "stilt house", "wide": 5, "deep": 7.4 },
+      { "type": "raft hut", "wide": 4.4, "deep": 5, "poor": true }
+    ],
+    "poorIn": ["poor rows"],
+    "greens": ["old core", "upper town"],
+    "gapEvery": 4
+  },
+  "things": {
+    "poor": ["crab pot", "tide stair", "rain barrel"],
+    "doors": ["rain barrel", "bench", "hive log", "tide stair", "crab pot"],
+    "shore": ["mooring post", "crab pot", "mooring post", "canoe stall"],
+    "shrine": "mooring post",
+    "afloat": "canoe stall",
+    "garden": 0,
+    "field": 40
+  },
+  "evening": { "lampMain": 8, "lampSide": 12, "hour": 18.2 },
+  "rowNames": ["Kettle", "Lamp", "Honey", "Crab", "Net", "Needle", "Raft", "Heron", "Shell", "Bark", "Candle", "Reed", "Oyster", "Wax", "Bell", "Eel", "Paddle", "Pot", "Fisher", "Moss", "Hive", "Ebb", "Moon", "Silt"]
+}

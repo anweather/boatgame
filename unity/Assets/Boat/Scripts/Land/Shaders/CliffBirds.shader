@@ -1,6 +1,6 @@
-// The white birds of the Evening Door's cliffs (#1660, LandPlan/CliffBirds.cs, whose sums these are number for number): every bird of them in
-// one mesh, six corners each, laid where the clock says it is in its ring before the face, banked and beating, or sitting on its ledge; folded
-// away to nothing when they are not out (_BirdsOut). One draw, nothing asked of a pixel but the light.
+// The white birds of the Evening Door's cliffs (#1660, LandPlan/CliffBirds.cs, whose sums these are number for number): every bird of them in one mesh, six corners each, laid
+// where the clock says it is in its ring before the face, banked and beating, or sitting on its ledge; folded away to nothing when they are not out (_BirdsOut). One draw, nothing
+// asked of a pixel but the light.
 Shader "Boat/Cliff Birds"
 {
     SubShader
@@ -13,10 +13,11 @@ Shader "Boat/Cliff Birds"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #define AIR_LOOKS
+            #pragma multi_compile_fragment _ LOW_HAZE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #define PEAK_CLOUD
+            #define AIR_LOOKS
             #include "../../Air/Shaders/Air.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 corner : TEXCOORD0; float4 ring : TEXCOORD1; };
@@ -31,7 +32,7 @@ Shader "Boat/Cliff Birds"
                 Varyings o;
                 float3 outward = v.normalOS, along = float3(-outward.z, 0.0, outward.x), at = v.positionOS.xyz;
                 float wide = v.ring.x, phase = v.ring.y, rounds = v.ring.z, size = v.ring.w;
-                size *= clamp(length(TransformObjectToWorld(at) - _WorldSpaceCameraPos) * SeenAt, 1.0, SeenMost);
+                size = size < 0.0 ? -size : size * clamp(length(TransformObjectToWorld(at) - _WorldSpaceCameraPos) * SeenAt, 1.0, SeenMost);
                 if (wide <= 0.0)
                 {
                     float3 right = float3(outward.z, 0.0, -outward.x);
@@ -46,7 +47,7 @@ Shader "Boat/Cliff Birds"
                     at += (right * (0.5 * v.corner.x) + ahead * (0.42 * v.corner.y) + float3(0.0, abs(v.corner.x) * beats, 0.0)) * (size * step(frac(7.77 * phase), _BirdsOut));
                 }
                 o.world = TransformObjectToWorld(at);
-                o.shade = 0.75 + 0.25 * frac(13.0 * phase);
+                o.shade = (0.75 + 0.25 * frac(13.0 * phase)) * (v.ring.w < 0.0 && v.ring.w > -0.6 ? 0.13 : 1.0);
                 o.positionCS = TransformWorldToHClip(WorldBent(o.world));
                 return o;
             }

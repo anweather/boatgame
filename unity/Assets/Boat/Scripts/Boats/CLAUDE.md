@@ -65,7 +65,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 
   | Part | File | What it holds |
   |---|---|---|
-  | `Afloat` | `BoatAfloat.cs` | the hull afloat: the body set up and weighed, laid on the sea, resting and riding the swell (`Settle`, `Stir`, `Ride`), shoves, the mooring (`TiedTo`, `MakeFast`, `ShowTie`, `HeldBy`, `Alongside`), the flight and slam, the ground's touch and strikes |
+  | `Afloat` | `BoatAfloat.cs` | the hull afloat: the body set up and weighed, laid on the sea, resting and riding the swell (`Settle`, `Stir`, `Ride`), waiting for a river that is not laid (`Waits`), shoves, the mooring (`TiedTo`, `MakeFast`, `ShowTie`, `HeldBy`, `Alongside`), the flight and slam, the ground's touch and strikes |
   | `Lashing` | `BoatLashing.cs` | `BoatLashing.Lash`, the beams and their load, a lashed boat's held body and keel |
   | `Rig` | `BoatRig.cs` | the mast broken and stepped, the cloth fitted, each sail drawn (its sums `SailShape`, plain, in the core), the other masts' rigs, the sheets drawn, the pennant and its wind, the sail's cut of a line, the mast in the way; each sail's shape and measures in `BoatSails.cs`, a mast as drawn in `MastDrawn.cs`, the sheets and halyards in `BoatSheets.cs`, the pennant in `BoatPennant.cs` |
   | `Rowing` | `BoatRowing.cs` | the oars laid and drawn sweeping, the rowing place (`Place`, `OarOn`), the hands' work shown falling behind a hurried world (`ShownStroke`, `BailDip`) |

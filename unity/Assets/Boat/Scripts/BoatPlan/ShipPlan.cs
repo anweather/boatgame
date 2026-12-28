@@ -137,27 +137,26 @@ public static partial class ShipPlan
 
     public const float BedLow = 0.45f, BedHigh = 1.35f, BedFore = 11.3f, BedLong = 1.9f, BedWide = 0.8f;
 
-    public static IEnumerable<Vector3> OarPorts()
+    public static List<Vector3> OarPorts()
     {
-        for (int k = 0; k < PortsASide; k++)
-        {
-            float z = PortsFrom + k * PortSpacing, y = LowerDeck + PortRise;
-            float x = HullPlan.HalfWidthAt(Lines, z, y);
-            yield return new Vector3(-x, y, z);
-            yield return new Vector3(x, y, z);
-        }
+        var ports = new List<Vector3>();
+        for (int k = 0; k < PortsASide; k++) ports.AddRange(new[] { OarPort(k, -1f), OarPort(k, 1f) });
+        return ports;
     }
+
+    static Vector3 OarPort(int k, float side) => new(side * HullPlan.HalfWidthAt(Lines, PortsFrom + k * PortSpacing, LowerDeck + PortRise), LowerDeck + PortRise, PortsFrom + k * PortSpacing);
 
     public const float OarInboard = 1.6f, BladeDeep = 0.25f, BladeArea = 0.2f, BladeHigh = 0.5f, PlacePower = 24000f;
 
-    public static IEnumerable<Vector3> OarBlades()
+    public static List<Vector3> OarBlades()
     {
+        var blades = new List<Vector3>();
         foreach (var p in OarPorts())
         {
-            float outboard = OarLength - OarInboard, drop = p.y - (Waterline - BladeDeep);
-            float reach = Mathf.Sqrt(Mathf.Max(0f, outboard * outboard - drop * drop));
-            yield return new Vector3(p.x + Mathf.Sign(p.x) * reach, Waterline - BladeDeep, p.z);
+            float outboard = OarLength - OarInboard, drop = p.y - (Waterline - BladeDeep), reach = Mathf.Sqrt(Mathf.Max(0f, outboard * outboard - drop * drop));
+            blades.Add(new Vector3(p.x + Mathf.Sign(p.x) * reach, Waterline - BladeDeep, p.z));
         }
+        return blades;
     }
 
     public static IEnumerable<(Vector3 a, Vector3 b)> Rails()

@@ -79,7 +79,7 @@ public sealed class HomesPeople : VillagePeople
     void Say(ShoreTold told, string otherwise, float t)
     {
         shoreLast = told != null;
-        string words = told != null ? KnownHere.Words(laid.home.people, told) : otherwise;
+        string words = told != null ? KnownHere.Words(laid.home.people, told) : KnownHere.Whose?.Invoke(World.Of(Middle)) ?? otherwise;
         Debug.Log($"HOMES said at {laid.home.name}: {words}");
         var from = Now;
         var who = from.life.people[from.Teller];

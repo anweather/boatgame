@@ -15,7 +15,9 @@
 //     tile with no sky in it or round it is not marched, and what is kept there is marked (Behind) so that it is made
 //     afresh when the land lets go of it (#1779);
 //   4 Over: with the sea of cloud asked for (#1490) and the eye over the clouds' base, the kept clouds below
-//     the horizon laid over the sea, at the depth where each look enters the clouds, so what stands nearer hides them.
+//     the horizon laid over the sea, at the depth where each look enters the clouds, so what stands nearer hides them;
+//     with a mountain through the clouds (SKY_COAST, Sky.mountainStands) at the depth of the floor of cloud itself (OvercastFloor.hlsl FloorMet), so it laps round the rock as a sea does
+// round a coast.
 Shader "Hidden/Boat/Cloud Pass"
 {
     SubShader
@@ -70,6 +72,8 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
             #pragma multi_compile_fragment _ SKY_FLASH
             #pragma multi_compile_fragment _ SKY_STORM
+            #pragma multi_compile_fragment _ SKY_MOUNTAIN
+            #pragma multi_compile_fragment _ SKY_STORM_ALOFT
 
             struct Traced
             {
@@ -250,6 +254,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma fragment Shadow
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
             #pragma multi_compile_fragment _ SKY_STORM
+            #pragma multi_compile_fragment _ SKY_MOUNTAIN
 
             #include "CloudShade.hlsl"
 
@@ -306,21 +311,40 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Over
             #pragma multi_compile_fragment _ SKY_SEA SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_MOUNTAIN
+            #pragma multi_compile_fragment _ SKY_COAST
 
+            static const float OverNothing = 0.999;
             TEXTURE2D(_CloudsOver); SAMPLER(sampler_CloudsOver);
+#ifdef SKY_MOUNTAIN
+            TEXTURE2D(_CloudsBeforeMet); SAMPLER(sampler_CloudsBeforeMet);
+#endif
 
             float4 Over(Varyings i, out float depth : SV_Depth) : SV_Target
             {
                 depth = i.positionCS.z;
+#ifdef SKY_MOUNTAIN
+                if (!CloudsSeenBeneath()) discard;
+#else
                 if (!SeaOfCloudSeen()) discard;
+#endif
                 float3 d = ViewDirection(i.uv);
                 if (!UnderTheHorizon(d - float3(0.0, SeaOverReachesUp, 0.0))) discard;
                 float3 o = float3(0.0, Earth + _WorldSpaceCameraPos.y, 0.0);
                 float start, end;
                 if (!CloudLayerAlong(o, d, start, end)) discard;
+                float4 c = SAMPLE_TEXTURE2D_LOD(_CloudsOver, sampler_CloudsOver, i.uv, 0);
+#ifdef SKY_COAST
+                if (c.a >= OverNothing) discard;
+                [branch] if (start <= 0.0 && _CloudFluff > 0.0 && FloorShare() > 0.5) start = min(FloorMet(d), _Air.z > 0.0 ? _Air.z : 7000.0);
+#endif
+#ifdef SKY_MOUNTAIN
+                float landMet = SAMPLE_TEXTURE2D_LOD(_CloudsBeforeMet, sampler_CloudsBeforeMet, i.uv, 0).r;
+                if (landMet > _Air.z * 0.001 * SolidDrawnWithin && landMet < LandBeyondAll) discard;
+                start = min(end, _Air.z * SolidDrawnWithin);
+#endif
                 float4 entered = TransformWorldToHClip(_WorldSpaceCameraPos + d * max(start, 1.0));
                 depth = entered.z / entered.w;
-                float4 c = SAMPLE_TEXTURE2D_LOD(_CloudsOver, sampler_CloudsOver, i.uv, 0);
                 float shown = saturate(_CloudSea);
                 return float4(c.rgb * shown, lerp(1.0, c.a, shown));
             }

@@ -11,6 +11,7 @@ public sealed class LidLampsFar : MonoBehaviour
     readonly List<Color> colours = new();
     readonly List<Vector2> corners = new();
     readonly List<int> triangles = new();
+    public static readonly List<FarFlame> Others = new();
     public System.Func<Material> FarLook { get; set; }
 
     Mesh mesh;
@@ -37,6 +38,12 @@ public sealed class LidLampsFar : MonoBehaviour
             lamp.SeenFar = lamp.Shows && !air.under && LampSeen.Sees(lamp.SeenFar, reaches, needs) && LampSeen.Clear(eye.y - level, flame.y - level, metres, radius, Crest);
             if (lamp.SeenFar && metres > From) Point(flame, LampSeen.Pixels(reaches, needs) * Screen.height / 1080f, LampSeen.Bright(reaches, needs) / Mathf.Max(air.Seen(metres), 0.02f));
         }
+        foreach (var other in Others)
+        {
+            float metres = (other.at - eye).magnitude, reaches = LampSeen.Reaches(other.candles, metres, air);
+            bool sees = !air.under && metres < other.to && LampSeen.Sees(false, reaches, needs) && LampSeen.Clear(eye.y - level, other.at.y - level, metres, radius, Crest);
+            if (sees && metres > other.from) Point(other.at, LampSeen.Pixels(reaches, needs) * Screen.height / 1080f, LampSeen.Bright(reaches, needs) / Mathf.Max(air.Seen(metres), 0.02f));
+        }
         if (at.Count == 0) return;
         if (!Ready()) return;
         mesh.Clear();
@@ -44,7 +51,7 @@ public sealed class LidLampsFar : MonoBehaviour
         mesh.SetColors(colours);
         mesh.SetUVs(0, corners);
         mesh.SetTriangles(triangles, 0, false);
-        mesh.bounds = new Bounds(eye, Vector3.one * (LampSeen.Farthest * 2f));
+        mesh.bounds = new Bounds(eye, Vector3.one * (FarFlame.Farthest * 2f));
         Graphics.DrawMesh(mesh, Matrix4x4.identity, look, 0, null, 0, null, false, false);
     }
 

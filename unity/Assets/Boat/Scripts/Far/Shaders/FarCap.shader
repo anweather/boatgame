@@ -19,6 +19,7 @@ Shader "Boat/Far Cap"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -85,7 +86,7 @@ Shader "Boat/Far Cap"
                 half3 lit = (light.color * (0.4 + 0.6 * saturate(dot(n, light.direction) * 0.5 + 0.5)) + input.above) * lerp(0.6, 1.0, underside);
                 float dist = length(input.trueWS - _WorldSpaceCameraPos);
                 half3 color = AiredToward(lit * 0.9, input.trueWS);
-                return half4(color, saturate(body * 1.4 * _FarCap.x * (0.4 + 0.6 * AirSeen(dist)) * smoothstep(NearOf(_FarCap.z), NearOf(_FarCap.z) * 2.5, dist)));
+                return half4(color, saturate(body * 1.4 * _FarCap.x * (0.4 + 0.6 * AirSeenAt(input.trueWS)) * smoothstep(NearOf(_FarCap.z), NearOf(_FarCap.z) * 2.5, dist)));
             }
             ENDHLSL
         }

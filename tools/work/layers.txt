@@ -98,6 +98,8 @@ Scripts/Chances/                 shared
 Scripts/Leaves/                  shared
 Scripts/Light/                   shared
 Scripts/Fire/                    shared
+Scripts/Wing/                    shared
+Scripts/Dark/                    shared
 Scripts/Climate/                 shared
 Scripts/Frame/SmallLevels.cs     middle
 Scripts/Frame/SmallStandIns.cs   middle
@@ -108,6 +110,7 @@ Scripts/Far/AirInPlay.cs         far
 Scripts/Air/AirShown.cs          far
 Scripts/Far/IAirMaker.cs         far
 Scripts/Air/CloudShadowsShown.cs shared
+Scripts/Air/LowHaze.cs           far
 Scripts/Air/GreatShadowNumbers.cs                near middle
 Scripts/Air/GreatShadowShown.cs                  near middle
 Scripts/Air/RocOutline.cs                        near middle

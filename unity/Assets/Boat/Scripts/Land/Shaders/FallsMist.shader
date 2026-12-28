@@ -16,6 +16,7 @@ Shader "Boat/Falls Mist"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile_local _ _HOME_FALL
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -102,7 +103,7 @@ Shader "Boat/Falls Mist"
                 float through = pow(saturate(dot(view, sun)), 5.0) * saturate(sun.y * 4.0 + 0.2);
                 half3 c = lit + _MainLightColor.rgb * through * 0.35 + bow * 1.6;
                 float a = i.color.a * puff * (1.0 + 1.5 * band * bright) * smoothstep(1.5, 6.0, far);
-                return half4(AiredBy((half3)PeakClouded(c, i.world), far), saturate(a));
+                return half4(AiredByAt((half3)PeakClouded(c, i.world), i.world), saturate(a));
             }
             ENDHLSL
         }

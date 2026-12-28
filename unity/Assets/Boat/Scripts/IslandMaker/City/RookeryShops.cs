@@ -120,7 +120,6 @@ public static class RookeryShops
         KitParts.Wall(r, Guano, Basalt, Basalt, new Vector3(x0, 0f, z0), true, w, high, 0.5f, 0.4f, KitBuildings.Front(r, w, w * 0.5f, 3, 1f, 3.6f));
         r.Door(x0 + w * 0.5f, KitBuildings.DoorWide, KitBuildings.DoorHigh, z0);
         RookeryKit.Cave(r, x0, z0, w, d, high);
-        RookeryKit.Rock(r, x0, z0 + 0.5f, w, d - 0.9f, high);
         KitBuildings.Slab(r, KitPart.FlatRoof, Basalt, new Vector3(x0 - 0.1f, high, z0 - 0.4f), new Vector3(x0 + w + 0.1f, high + 0.25f, z0 + 0.5f));
         float landing = x0 + 4.5f;
         KitParts.Decking(r, Scrub, new Vector3(x0 + 0.4f, deck, 0.2f), landing - x0 - 0.4f, z0 - 0.2f, 0.08f, 0.3f, false);

@@ -1,0 +1,34 @@
+[
+ [
+  "<title>The hollow</title>",
+  "<title>The chair</title>"
+ ],
+ [
+  "<h1>The hollow</h1>",
+  "<h1>The chair</h1>"
+ ],
+ [
+  "You have been in the dark for five minutes. Something is ahead.",
+  "A little before noon. An old one sits by the quay, in the dark, facing the wrong way. Nobody has time. You have two hands."
+ ],
+ [
+  "Step out on the ledge",
+  "Stand on the quay"
+ ],
+ [
+  "W A S D and the mouse. Shift to hurry, space to jump.",
+  "W A S D and the mouse, its button for your hands. Shift to hurry, space to jump."
+ ],
+ [
+  "Left thumb walks, right thumb looks. A tap jumps.",
+  "Left thumb walks, right thumb looks. A tap is your hands, or a jump."
+ ],
+ [
+  "<div id=\"first\">",
+  "<div id=\"ring\"></div>\n<div id=\"word\"></div>\n<div id=\"first\">"
+ ],
+ [
+  "<button id=\"light\">Just before the Light</button>",
+  "<button id=\"light\">From the beginning</button>\n  <button id=\"friend\">With a friend (the arrow keys are theirs)</button>"
+ ]
+]

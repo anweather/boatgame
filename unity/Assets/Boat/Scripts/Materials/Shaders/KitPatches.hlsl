@@ -9,6 +9,16 @@
 #include "KitLit.hlsl"
 #include "../../Air/Shaders/AiredLit.hlsl"
 #include "../../Light/Shaders/LeafLight.hlsl"
+#include "../../Dark/Shaders/DarkPlaces.hlsl"
+
+#if defined(DARK_PLACES) && defined(KIT_DARK_CORNERS)
+struct KitDarkVaryings
+{
+    Varyings lit;
+    half4 darkLight : TEXCOORD14;
+    half4 darkFrom : TEXCOORD15;
+};
+#endif
 
 #define KitLeafLets (_DetailNormalMapScale - 1.0)
 
@@ -166,10 +176,17 @@ half KitEmberBreath(float3 positionWS)
 }
 
 void KitPassFragment(
+#if defined(DARK_PLACES) && defined(KIT_DARK_CORNERS)
+    KitDarkVaryings laid
+#else
     Varyings input
+#endif
     , out half4 outColor : SV_Target0
 )
 {
+#if defined(DARK_PLACES) && defined(KIT_DARK_CORNERS)
+    Varyings input = laid.lit;
+#endif
     UNITY_SETUP_INSTANCE_ID(input);
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
@@ -209,6 +226,20 @@ void KitPassFragment(
     half indoorSky;
     half3 indoorLit;
     bool indoors = KitIndoors(inputData.positionWS, inputData.normalWS, indoorSky, indoorLit);
+    #if defined(DARK_PLACES)
+    #if defined(KIT_DARK_CORNERS)
+    DarkHere dark = DarkOf(laid.darkLight, laid.darkFrom, inputData.positionWS, normalize(input.normalWS), inputData.normalWS, _MainLightColor.rgb, indoors ? 1.0 : 0.0);
+    #else
+    DarkHere dark = DarkAt(inputData.positionWS, inputData.normalWS, _MainLightColor.rgb, indoors ? 1.0 : 0.0);
+    #endif
+    if (dark.here > 0.5)
+    {
+        indoorSky = dark.sky;
+        indoorLit = dark.lamps + (indoors ? kitRoomFires : half3(0.0, 0.0, 0.0));
+        darkSunKept = dark.sun;
+        indoors = true;
+    }
+    #endif
     if (indoors) surfaceData.occlusion *= indoorSky;
     [branch] if (CanopiesHere())
     {
@@ -236,7 +267,12 @@ void KitPassFragment(
     if (wetness.wet > 0.0) color.rgb += KitWetLamps(inputData.positionWS, inputData.normalWS, inputData.viewDirectionWS, surfaceData.smoothness, wetness.film * (1.0 - wetness.pool));
     #endif
     color.rgb = lerp(color.rgb, hole.color * max(dot(SampleSH(inputData.normalWS), half3(0.3, 0.59, 0.11)), 0.02), hole.inside);
+    #if defined(DARK_PLACES)
+    half3 aired = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
+    color.rgb = AirWritten() ? DarkAired(color.rgb, aired, inputData.positionWS, dark.sky) : aired;
+    #else
     color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
+    #endif
     color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
 
     outColor = color;

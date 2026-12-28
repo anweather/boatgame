@@ -55,7 +55,8 @@ public static class ForestCap
         return c;
     }
 
-    public const float SoftWide = 360f, SoftTall = 190f, SoftLeast = 0.62f, SoftFalls = 1.15f, SoftStands = 1.2f, SoftBox = 1.7f, SoftRuns = 0.6f, FlowsAt = 4.5f, GroundHalf = 800f;
+    public const float SoftWide = 360f, SoftTall = 190f, SoftLeast = 0.62f, SoftFalls = 1.15f, SoftStands = 1.2f, SoftBox = 1.7f, SoftWider = 2.3f, SoftRuns = 0.6f, FlowsAt = 4.5f, GroundHalf = 800f;
+    public const float ClothOf = 3f, ClothTall = 150f, ClothPast = 300f;
     public const int GroundTexels = 64;
     public const float CliffsUnderPlan = 8f;
 
@@ -70,6 +71,22 @@ public static class ForestCap
             at = new Vector4(over.x, foot, over.y, Mathf.Max(c.length * SoftRuns, wide * 1.9f));
             way = new Vector4(c.downwind.x, c.downwind.y, wide, tall);
             reach = new Vector4(wide * SoftBox, tall * SoftFalls, wide, tall * SoftStands);
+        }
+
+        public Soft(Vector4 cap, Vector4 at, Vector4 way, Vector4 reach)
+        {
+            this.cap = cap;
+            this.at = at;
+            this.way = way;
+            this.reach = reach;
+        }
+
+        public Soft(TableCloth.Lying c, Vector2 middle, float half, float top, float wall, float drift)
+        {
+            cap = new Vector4(c.amount, drift * FlowsAt, 0f, ClothOf);
+            at = new Vector4(middle.x, top, middle.y, half + ClothPast);
+            way = new Vector4(c.toward.x, c.toward.y, half, ClothTall * Mathf.Lerp(SoftLeast, 1f, c.amount));
+            reach = new Vector4(half, wall * c.down, half, ClothTall * SoftStands);
         }
 
         public float Away(Vector3 eye) => new Vector2(at.x - eye.x, at.z - eye.z).magnitude;

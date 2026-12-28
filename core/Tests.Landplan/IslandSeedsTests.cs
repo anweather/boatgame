@@ -1,4 +1,4 @@
-// The islands of seeds 1 to 20 as one fingerprint each (R30): the plan's own islands (home, the wreck cay, the forest island, the squares round home and what Near hands out), home's and the wreck cay's ground, rocks, beach plants and inland plants, the island maker's layout, and with the made islands installed the islands Near hands out round home with their ground; the same seed always makes the same bytes, whoever holds the islands' world. Retaken for the Evening Door (#1625), which takes islands near it away: 1, 2, 3, 8, 11, 12, 13, 15, 16, 17, 19, 20; the other seeds' are as they were. All retaken for the shore's grass standing in companies (#1709, BeachPlants.Company); nothing else in them moved.
+// The islands of seeds 1 to 20 as one fingerprint each (R30): the plan's own islands (home, the wreck cay, the forest island, the squares round home and what Near hands out), home's and the wreck cay's ground, rocks, beach plants and inland plants, the island maker's layout, and with the made islands installed the islands Near hands out round home with their ground; the same seed always makes the same bytes, whoever holds the islands' world. Retaken for the Evening Door (#1625), which takes islands near it away: 1, 2, 3, 8, 11, 12, 13, 15, 16, 17, 19, 20; the other seeds' are as they were. All retaken for the shore's grass standing in companies (#1709, BeachPlants.Company); nothing else in them moved. A field a plan got later (Later) counts only where it holds something, so an island without it keeps its print.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -144,6 +144,7 @@ public class IslandSeedsTests
     {
         readonly IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         readonly byte[] four = new byte[4];
+        static readonly HashSet<string> Later = new() { "cityGround", "streetsByTheMetre" };
         readonly HashSet<object> seen = new(ReferenceEqualityComparer.Instance);
 
         public void Int(int v)
@@ -180,7 +181,9 @@ public class IslandSeedsTests
             foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Instance))
             {
                 if (field.FieldType.IsInterface) continue;
-                Object(field.GetValue(o));
+                var held = field.GetValue(o);
+                if (Later.Contains(field.Name) && (held is null or false)) continue;
+                Object(held);
             }
         }
 

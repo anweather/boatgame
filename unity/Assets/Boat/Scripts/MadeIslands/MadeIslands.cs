@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D33; the great sites and the five cities, D29), makes each island the first time it is asked for (from as far as it can be seen its own shape on FarPoints points a side, for the far view alone, #1672: IslandPlan.own; then shaped, its sites planned and its ground worked, D28 to D30, D34; a great city's island shaped and its city planned with its coarse shape, within MakeWithin, and the two kept until it is let go, so its skyline is drawn from far off, F46) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
-public sealed class MadeGround : IMadeGround, IDarkFromAfar
+public sealed partial class MadeGround : IMadeGround, IDarkFromAfar
 {
     public const int Tile = 32, TileBytes = Tile * Tile * (5 * 4 + 2);
 
@@ -287,6 +287,7 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
         float fx = (local.x + reach) / cell, fy = (local.y + reach) / cell;
         int i = (int)fx, j = (int)fy;
         float u = fx - i, v = fy - j;
+        int how = How(i, j);
         var ta = TileAt(i, j, out int ka);
         var tb = TileAt(i + 1, j, out int kb);
         var tc = TileAt(i, j + 1, out int kc);
@@ -294,7 +295,10 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
         coral = IslandPlan.Between(ta.corals[ka], tb.corals[kb], tc.corals[kc], td.corals[kd], u, v);
         rock = IslandPlan.Between(ta.rocks[ka], tb.rocks[kb], tc.rocks[kc], td.rocks[kd], u, v);
         ashore = IslandPlan.Between(ta.inlands[ka], tb.inlands[kb], tc.inlands[kc], td.inlands[kd], u, v);
-        return IslandPlan.Between(ta.heights[ka], tb.heights[kb], tc.heights[kc], td.heights[kd], u, v);
+        float wide = IslandPlan.Between(ta.heights[ka], tb.heights[kb], tc.heights[kc], td.heights[kd], u, v);
+        if (how == Metres) return ByTheMetre(i, j, u, v, ta.heights[ka], tb.heights[kb], tc.heights[kc], td.heights[kd]);
+        float into = how == Halves ? FineShare(i, j, u, v) : 0f;
+        return into > 0f ? Mathf.Lerp(wide, Finely(local), into) : wide;
     }
 
     TileMade TileAt(int i, int j, out int at)
@@ -319,12 +323,12 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
                 bool inside = x >= 0 && y >= 0 && x < Tile && y < Tile;
                 if (!inside)
                 {
-                    heights[(y + 1) * Wide + x + 1] = shape.beds.Drawn(p, shape.banks.Drawn(p, shape.Height(p), cell), cell, shape.banks.ByAWall(p, cell));
+                    heights[(y + 1) * Wide + x + 1] = Node(p, shape.Height(p));
                     continue;
                 }
                 int k = y * Tile + x;
                 float h = shape.Height(p, out float inland, out lakes[y * Tile + x]);
-                h = shape.beds.Drawn(p, shape.banks.Drawn(p, h, cell), cell, shape.banks.ByAWall(p, cell));
+                h = Node(p, h);
                 heights[(y + 1) * Wide + x + 1] = h;
                 made.heights[k] = h;
                 made.inlands[k] = inland;
@@ -1096,6 +1100,8 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         var ground = new MadeGround(shape, plan.half, step);
         if (background) ground.Warm();
         plan.made = ground;
+        plan.streetsByTheMetre = sites.city != null && CityFloors.On;
+        if (CityFloors.Earthen(sites.city)) plan.cityGround = TroddenGiven.City(sites.city, ground);
         var growth = IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground);
         if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
         if (TrailsToViews.On && growth != null)
@@ -1105,6 +1111,11 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         }
         if (plan.planted != null) Planted?.Invoke(this, w.seed, p, plan, shape);
         lock (took) parts[(w.seed, p.key)] = (t1 - t0, t2 - t1, t3 - t2, Clock() - t3);
+        return Kept(w, p, plan, shape, sites);
+    }
+
+    IslandPlan Kept(Laid w, PlacedIsland p, IslandPlan plan, IslandShape shape, IslandSites sites)
+    {
         lock (w)
         {
             if (w.made.TryGetValue(p.key, out var raced)) return raced;

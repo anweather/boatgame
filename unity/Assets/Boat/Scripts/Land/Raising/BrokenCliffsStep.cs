@@ -51,7 +51,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public const int StonesAFrame = 10;
     public const float LooksFrom = 900f, FreedWithin = 3f;
 
-    const string ColumnsKeyword = "_ROCK_COLUMNS", LayersKeyword = "_ROCK_LAYERS", GorgeKeyword = "_ROCK_GORGE", GorgeAndLayersKeyword = "_ROCK_GORGE_LAYERS";
+    const string ColumnsKeyword = "_ROCK_COLUMNS", LayersKeyword = "_ROCK_LAYERS", GorgeKeyword = "_ROCK_GORGE", GorgeAndLayersKeyword = "_ROCK_GORGE_LAYERS", PeakKeyword = "_ROCK_PEAK", StemKeyword = "_ROCK_STEM", PoolsKeyword = "_ROCK_POOLS";
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
 
     static readonly int OldId = Shader.PropertyToID("_RockOld"), DarkId = Shader.PropertyToID("_RockDark"), FreshId = Shader.PropertyToID("_RockFresh"), SoftId = Shader.PropertyToID("_RockSoft"), TurfId = Shader.PropertyToID("_RockTurf"), PlaceId = Shader.PropertyToID("_RockPlace"), BandId = Shader.PropertyToID("_RockBand");
@@ -92,7 +92,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public override void Begin(Islands islands)
     {
         GorgeSwitch.On = GorgeSwitch.OnIn(CommandLine.Given);
-        if (!On && !GorgeSwitch.On && !DoorRockSwitch.On(CommandLine.Given)) return;
+        if (!On && !GorgeSwitch.On && !RockHanded.Any && !DoorRockSwitch.On(CommandLine.Given)) return;
         FrameShare.Now.Join("BrokenCliffsStep.Work");
         if (islands.brokenCliff == null && Shader.Find(Islands.BrokenCliffShader) is { } shader) islands.brokenCliff = new Material(shader) { name = Islands.BrokenCliffShader, hideFlags = HideFlags.DontSave, enableInstancing = true };
     }
@@ -199,7 +199,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
     }
 
-    static string Painted(IBrokenRock rock, StoneLayers layers) => rock is DoorCliffs ? ColumnsKeyword : JoinedRock.GorgeIn(rock) == null ? layers == null ? null : LayersKeyword : layers == null ? GorgeKeyword : GorgeAndLayersKeyword;
+    static string Painted(IBrokenRock rock, StoneLayers layers) => rock is DoorCliffs ? ColumnsKeyword : rock is IPooledRock ? PoolsKeyword : rock is ISeaLitRock ? StemKeyword : rock is IBeddedRock ? PeakKeyword : JoinedRock.GorgeIn(rock) == null ? layers == null ? null : LayersKeyword : layers == null ? GorgeKeyword : GorgeAndLayersKeyword;
 
     static Material LookOf(Material from, Made g)
     {
@@ -674,6 +674,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     static void Meshes(Shown shown)
     {
+        shown.baking?.Wait();
         RaisedIsland.Destroy(shown.rockMesh);
         RaisedIsland.Destroy(shown.turfMesh);
         RaisedIsland.Destroy(shown.solidMesh);
@@ -712,6 +713,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         g.later?.Stop();
         g.later = null;
         g.arriving = null;
+        foreach (var making in g.making.Values) making.baking?.Wait();
         foreach (var shown in g.shown.Values) Meshes(shown);
         foreach (var mesh in g.darkMeshes) RaisedIsland.Destroy(mesh);
         g.shown.Clear();
