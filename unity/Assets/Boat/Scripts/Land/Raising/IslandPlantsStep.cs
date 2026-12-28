@@ -30,12 +30,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
             SolidTrunks.Drop(plan, SolidIslandTrees);
             if (g.trunksNear == null) Solid(island, plan, g.planting.pieces);
         }
-        g.laid = null;
-        g.planting = null;
-        if (g.low == null) yield break;
-        g.low.Raised();
-        island.standing.Clear();
-        island.standing.TrimExcess();
+        LetGo(island);
     }
 
     static void Solid(RaisedIsland island, object owner, List<PlantedPiece> pieces)

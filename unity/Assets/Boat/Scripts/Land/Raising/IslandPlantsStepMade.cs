@@ -9,6 +9,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         public IslandPlanting planting;
         public IslandPlantStand.Laid laid;
         public WoodVoices wood;
+        public WalkedRound walkedRound;
         public List<PlantedPiece> tall;
         public List<Vector3> solid;
         public IWildWood wild;
@@ -58,12 +59,13 @@ public sealed partial class IslandPlantsStep : RaisingStep
         foreach (var p in g.planting.pieces)
             if (p.stem > 0f) island.standing.Add(p.Local);
         g.tall = g.planting.pieces.FindAll(p => p.stem > 0f);
+        g.walkedRound = new WalkedRound(g.tall, g.planting.pieces, g.planting.squares, (x, z) => Low(island, x, z, WalkedRound.Lies));
         g.solid = solid;
         var shade = PalmGroves.Shade(palms);
         shade.AddRange(g.planting.shade);
         if (shade.Count > 0) island.shade = PalmPlan.Map(shade);
         if (Home(plan)) plan.planted.home.Coloured(island.layers, g.planting.Height);
-        g.wood = WoodVoices.From(g.planting.pieces);
+        g.wood = WoodVoices.OfIsland(g.planting.pieces);
         g.sheet = SheetOf(plan);
         g.low = g.planting.squares;
         g.laid = IslandPlantStand.Lay(g.low == null ? g.planting.pieces : g.planting.pieces.FindAll(p => !DrawnNear(p)), island.Centre, g.sheet);
@@ -73,6 +75,15 @@ public sealed partial class IslandPlantsStep : RaisingStep
         var trunks = new PiecesBySquare(g.tall, TrunksWide);
         g.trunksNear = new NearSquares<List<PlantedPiece>>(TrunksWide, TrunksWithin, TrunksTill, plan.half, trunks.In);
         g.lowNear = new NearSquares<LowSquare>(PlantSquares.Wide, LowWithin, LowTill, plan.half, (x, z) => LowIn(island, trunks, x, z));
+    }
+
+    public static (WoodVoices wood, List<PalmGroves.Palm> palms)? HeardOnceMade(RaisedIsland island) => island.making is { IsCompletedSuccessfully: true } ? (island.Of<Made>().wood, island.Of<PalmsStep.Made>().palms) : null;
+
+    public static void LetGo(RaisedIsland island)
+    {
+        var g = island.Of<Made>();
+        (g.laid, g.planting) = (null, null);
+        g.low?.Raised(island.standing);
     }
 
     static LeafSheet? SheetOf(IslandPlan plan) => CutLeaves.On ? IslandLeaves.Of(plan.planted.biome) : null;
@@ -92,10 +103,10 @@ public sealed partial class IslandPlantsStep : RaisingStep
         return new LowSquare { laid = IslandPlantStand.Lay(pieces, island.Centre, sheet), wood = wood };
     }
 
-    public static List<PlantedPiece> Low(RaisedIsland island, int x, int z)
+    public static List<PlantedPiece> Low(RaisedIsland island, int x, int z, System.Predicate<IslandPlant> only = null)
     {
         var g = island.Of<Made>();
-        var pieces = g.low.Low(x, z);
+        var pieces = g.low.Low(x, z, only);
         BrokenCliffsStep.Seat(island, pieces);
         if (g.wild != null) pieces.RemoveAll(p => g.wild.Bare(p.Local));
         return pieces;
@@ -107,11 +118,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
     {
         var g = island.Of<Made>();
         var all = new List<PlantedPiece>(g.planting.pieces);
-        if (g.low == null) return all;
-        int across = g.low.Across;
-        var squares = new List<PlantedPiece>[across * across];
-        GridRows.Each(squares.Length, k => squares[k] = Low(island, k % across - across / 2, k / across - across / 2));
-        foreach (var square in squares) all.AddRange(square);
+        if (g.low != null) all.AddRange(g.low.InEverySquare((x, z) => Low(island, x, z)));
         return all;
     }
 }
