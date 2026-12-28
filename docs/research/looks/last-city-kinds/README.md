@@ -24,11 +24,11 @@ All pictures are the bench's. Nobody has seen any of this in Unity.
 - **What stopped the other islands:** nearly all had no shore broad enough for the yard's slip. The face steps back in a cove every 180 m now, with a beach before it. After that it was stairs too steep, and stairs that began in the middle of a street and left a step of a metre at its edge.
 - **The islands still refused:** on most of them the yard finds a cove but no lane to it; on the others a deep valley cuts some galleries off, or leaves too few homes.
 
+- **The cuts from a boat** were one flat grey beside the warm slopes. From 150 m on a cut in living rock is drawn as its beds now, each 2.6 m high and leaning back a little so that it takes the light as the slopes do, the lowest dark and damp all along a ledge; and the rock's own tone is warmer, near and far. No more is painted farther out: it is one to five plain boxes where there was one. Built walls of the other kinds are as they were.
+
 **The sharp pale wedges beside the pier** ([chalk and cliff, mended](no-more-wedges.jpg), below left the cliff city before) had three causes, all in the ground and not in the pier: ground of the landing's height left standing in front of its own wall; ground levelled for houses out over the beach before the landing, with no wall under it; and no wall at all where the ground before it lay near the water's height. All three are mended for every kind, and a test holds it for chalk, cliff and cone.
 
 **Not right yet:**
-- From more than 150 m a cut in the rock is drawn in one flat colour, as every city's walls are. On this city, which is mostly cuts, one sees it from the boat 100 m out, at the left and right of the picture. Drawing the painted wall farther would mend it; what that costs a frame can only be measured in Unity.
-- By day at eleven the face lies in its own shade and the cut rock looks grey beside the slopes. It is the same white.
 - Palms stand on the foot and a few on the top in these pictures; that was the bench's fault and not the game's (see part C).
 
 ## The towns round every city (part B)
@@ -110,3 +110,11 @@ Red here, and red already on `feature/more-city-kinds` (4dc73a14a), where each w
 The checks that a named path is there (`doc-paths`, `tool-paths`) are red alone for paths other branches named; none of them is in a file of this work.
 
 Red since the ships' branch was merged in: `EveryVillagesDrawnMeshIsTheOneKept`, all seven villages. That branch draws long thin poles with fewer sides, on purpose, and the prints were not taken again. Somebody should look at one village before they are.
+
+## What is left
+
+The curator's answer (`510-answer.md`, 1ef12fd95) asks for five things. The grey cuts are mended and the old planner's readers are listed. These three were not begun, for the eight hours were over:
+
+1. **One branch of it all for the PC, `batch/land-first`.** Tried without writing anything: `develop` (e5db268bb) and `batch/cities-joined` (7933234a6) go together clean; this branch meets each in one file, `tools/work/inside-known.txt`; and `feature/ships-in-the-world` (6f4d1562b) meets this branch in six: `E1794/Program.cs`, the bench's `Laid/Program.cs`, `HulksFirstInPlay.cs`, `CityPlot.cs` (a field each on one line), `FirstIslands.cs` and `chosen.txt` (write it again with `E1794 -- choices 1 26`). The long part is after it: the kept prints that the table above calls old, each taken again with its reason, and the seven villages' looked at first.
+2. **The pink lanterns in the ships' city** at night; the kit means red-gold.
+3. **The page for the PC,** `docs/work/land-first-in-the-world.md`, all kinds in one table.
