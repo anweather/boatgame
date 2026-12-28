@@ -219,7 +219,7 @@ Shader "Boat/Sky"
                     float2 uv = saturate(ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside));
                     Silver = _MoonSilver;
                     c = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, uv, 0);
-                    [branch] if (c.a < 0.0) return half4(haze, 1.0);
+                    [branch] if (c.a < 0.0) return half4(HazeToward(d), 1.0);
                     if (RaysInIt)
                     {
                         [branch] if (max(c.a, a.breaks) > 0.0) bands = RaysAgainstAround(d, SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r);
