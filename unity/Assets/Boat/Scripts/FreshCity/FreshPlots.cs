@@ -138,6 +138,7 @@ public sealed class FreshPlots
         foreach (var q in Within(p, 0f))
         {
             if (level.before[q] < 0.4f || level.read.toStream[q] < 5f || level.read.flood[q] > 0.5f && level.before[q] > level.read.WavesReach) return false;
+            if (p.role != BuildingRole.Great && level.walls.OnALedge(q)) return false;
             if (levelled && Mathf.Abs(level.ground[q] - p.y) > OffLevel) return false;
         }
         int across = Mathf.CeilToInt(p.wide / 3f), back = Mathf.CeilToInt(p.deep / 3f);

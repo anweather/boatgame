@@ -19,6 +19,7 @@ public sealed class CityPromises
     public readonly FreshCity city;
     public readonly List<CityPromise> all = new();
     public readonly float full, seen;
+    public float climbs;
     readonly Levelled level;
     readonly CityPlan plan;
     readonly CityTheme theme;
@@ -38,9 +39,10 @@ public sealed class CityPromises
         DoorsReached();
         NothingInAWall();
         TradesFound();
+        if (level.walls != null) all.Add(new CityPromise { name = $"walls over {SteppedWalls.Highest:0} m stepped back", found = $"{level.walls.tall:0} m stand higher, of {level.WallMetres(false) + level.WallMetres(true):0} m" });
         full = Full();
         seen = SeenFromTheSea();
-        all.Add(new CityPromise { name = "houses seen from a boat 300 m out", found = Percent(seen) });
+        all.Add(new CityPromise { name = "houses seen from a boat 300 m out", found = $"{Percent(seen)}, over {Mathf.RoundToInt(climbs)} m of height" });
         all.Add(new CityPromise { name = level.Recipe.ground.rows == RowsOn.Uphill ? "streets of the core with houses along them" : "streets of the core with houses on both sides", found = Percent(full) });
     }
 
@@ -180,13 +182,18 @@ public sealed class CityPromises
         var land = city.land.bed;
         var boat = d.quay + d.seaward * BoatOff;
         int seen = 0;
+        var heights = new List<float>();
         foreach (var h in city.plots.all)
         {
             float far = (h.at - boat).magnitude, top = Mathf.Max(h.y, 0f) + RoofHigh;
             bool clear = true;
             for (float off = 20f; off < far - 10f && clear; off += 8f) clear = land[Vector2.Lerp(boat, h.at, off / far)] < Mathf.Lerp(BoatEye, top, off / far);
-            if (clear) seen++;
+            if (!clear) continue;
+            seen++;
+            heights.Add(h.y);
         }
+        heights.Sort();
+        climbs = heights.Count > 4 ? heights[heights.Count * 19 / 20] - heights[heights.Count / 20] : 0f;
         return seen / Mathf.Max(1f, city.plots.all.Count);
     }
 

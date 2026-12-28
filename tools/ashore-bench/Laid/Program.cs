@@ -96,6 +96,7 @@ public static class Program
             CityPrint.Said(args.Skip(1).Select(int.Parse));
             return 0;
         }
+        if (args[0] == "city-stone") return CityStone.Said(args[1], (int)Number(args, "seed", 1f), (int)Number(args, "seeds", 10f));
         if (args[0] == "city-made")
         {
             return CityMade.Said(args[1], args[2], (int)Number(args, "seed", 0f), (int)Number(args, "seeds", 1f));

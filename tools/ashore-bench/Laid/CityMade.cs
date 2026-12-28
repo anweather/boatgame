@@ -42,7 +42,7 @@ public static class CityMade
         });
         var best = made.Where(m => m.said != null).OrderBy(m => Badness(m.said)).First();
         foreach (var m in made)
-            Console.WriteLine(m.said == null ? $"seed {m.seed}: no city can be laid: {m.broke}" : string.Format(Inv, "seed {0}: {1} homes, {2} wrong, the core {3:0} in 100 full, {6:0} in 100 seen from the sea; laid in {4:0.0} s{5}", m.seed, m.said.city.plots.Houses, m.said.Wrong, m.said.full * 100f, m.took, seeds > 1 && m.seed == best.seed ? "   <- the best" : "", m.said.seen * 100f));
+            Console.WriteLine(m.said == null ? $"seed {m.seed}: no city can be laid: {m.broke}" : string.Format(Inv, "seed {0}: {1} homes, {2} wrong, the core {3:0} in 100 full, {6:0} in 100 seen from the sea over {7:0} m; laid in {4:0.0} s{5}", m.seed, m.said.city.plots.Houses, m.said.Wrong, m.said.full * 100f, m.took, seeds > 1 && m.seed == best.seed ? "   <- the best" : "", m.said.seen * 100f, m.said.climbs));
         var city = best.said.city;
         Maps.Write(folder, best.seed, city.ways);
         Maps.Level(folder, "7", city.level, city.streets, city.plots);
@@ -53,5 +53,5 @@ public static class CityMade
         return 0;
     }
 
-    static float Badness(CityPromises said) => said.Wrong - said.full - said.seen * 0.7f;
+    static float Badness(CityPromises said) => said.Wrong - said.full - said.seen * 0.7f - (said.city.level.Recipe.terraces.climbs > 0f ? said.climbs * said.seen * 0.008f : 0f);
 }

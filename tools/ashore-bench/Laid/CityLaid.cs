@@ -17,7 +17,7 @@ public sealed class CityLaid
     readonly PavedStreets paved;
     readonly EarthworksLaid works;
     readonly SquaresLaid squares;
-    readonly Func<Vector2, float> ground;
+    readonly Func<Vector2, float> ground, underfoot;
     readonly string said = "[]";
 
     public string Said => said;
@@ -42,6 +42,7 @@ public sealed class CityLaid
         today.Open(plan, ground);
         foreach (var p in plan.plots) blocks.Add(p, ground, sea, plan.slip);
         var underfoot = new CityUnderfoot(ground);
+        this.underfoot = underfoot.At;
         blocks.Market(plan, ground);
         blocks.Walkways(plan, ground, sea, underfoot);
         Console.WriteLine(CityDecks.Lay(plan, blocks, underfoot, ground, sea).Said());
@@ -54,6 +55,7 @@ public sealed class CityLaid
         Console.WriteLine(works.Said());
         var steps = StreetSteps.Lay(plan, blocks, underfoot.At);
         Console.WriteLine(string.Format(Inv, "steps: {0} in {1} flights, {2:0} m, the steepest {3:0.00}", steps.steps, steps.flights, steps.metres, steps.steepest));
+        Console.WriteLine($"edge stones: {SquareEdges.Lay(plan, blocks, shape.beds.runs, ground)}; walls past 3 m: {CityStone.Tall(works):0} m");
         Console.WriteLine(CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea).Said() + "; " + today.leftOut + " paths from doors left out for standing too high");
         if (view.city == "lived")
         {
@@ -121,7 +123,7 @@ public sealed class CityLaid
             var crowd = CityFolkStood.Crowd(view.seed, view.key, plan, shape, squares, blocks);
             Console.WriteLine(CityFolkStood.Counted(crowd, squares, 3, view.hour));
             Console.WriteLine(CityFolkFree.Said(crowd, plan, shape.beds.runs, 3, view.hour));
-            var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, underfoot.At, KitBuildings.People(plan.theme.kit), carried);
+            var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, p => CityFolkStood.Feet(plan, p, underfoot.At(p)), KitBuildings.People(plan.theme.kit), carried);
             if (people != null) of.stands.Add(people);
         }
         Stuffs = stuffs.Write(folder, "tools/ashore-bench/build/stuffs");
@@ -149,17 +151,19 @@ public sealed class CityLaid
 
     IEnumerable<(string, KitMesh)> Built(List<Vector3> eyes, CityFurniture furniture)
     {
-        KitMesh whole = KitMesh.Made(), plain = new() { plain = true, plainBones = true, leavesWithin = true, leavesApart = true }, block = new();
+        KitMesh whole = KitMesh.Made(), plain = new() { plain = true, plainBones = true, leavesWithin = true, leavesApart = true }, walls = new() { plain = true, plainBones = true, leavesWithin = true, leavesApart = true }, block = new();
         foreach (var k in blocks.kits)
         {
             float away = eyes.Min(e => (e - k.corner).magnitude);
             bool work = EarthworksLaid.Is(k.recipe);
             if (away < (work ? WorksNear : Near)) whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
-            else if (away < (work ? WorksMiddle : Middle) && k.recipe.role != BuildingRole.Furniture) plain.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            else if (away < (work ? WorksMiddle : Middle) && k.recipe.role != BuildingRole.Furniture) (work ? walls : plain).Add(k.recipe, k.corner, k.turn, k.mirrored);
             else if (k.recipe.role != BuildingRole.Furniture) block.AddBlock(k.recipe, k.corner, k.turn, k.mirrored);
         }
         if (KitBuildings.Grained(plan.theme.kit)) KitGrain.LaidAll(whole);
+        if (KitBuildings.Grained(plan.theme.kit)) KitGrain.LaidAll(walls);
         yield return ("City", whole);
+        yield return ("Walls", walls);
         yield return ("Plain", plain);
         yield return ("Block", block);
         int n = 0;
@@ -253,8 +257,19 @@ public sealed class CityLaid
         return new Vector2(pts[0].x, pts[0].z);
     }
 
+    (Vector3 eye, Vector3 at) InTheMarket()
+    {
+        var way = (plan.quay - plan.market).normalized;
+        var things = squares.squares.SelectMany(q => q.laid.things).Select(t => t.on).ToList();
+        float Off(Vector2 p) => things.Count == 0 ? 9f : things.Min(o => o.Off(p));
+        var stood = Enumerable.Range(0, 7 * 24).Select(k => plan.market + (Vector2)(Quaternion.Euler(0f, 0f, k % 24 * 15f) * way) * (plan.marketRadius * (0.35f + 0.1f * (k / 24)))).Where(p => Off(p) > 1.2f && plan.plots.All(o => new SquareOblong(o.Building, o.front, o.BuildingWidth, o.BuildingDepth).Off(p) > 1f) && Mathf.Abs(underfoot(p) - underfoot(plan.market)) < 1.5f).OrderByDescending(p => Enumerable.Range(1, 6).Sum(n => Mathf.Min(2f, Off(Vector2.Lerp(p, plan.market, n / 6f)))) + Vector2.Dot((p - plan.market).normalized, way) * 1.5f).DefaultIfEmpty(plan.market + way * (plan.marketRadius * 0.45f)).First();
+        var on = plan.market - (stood - plan.market).normalized * 12f;
+        return (new Vector3(stood.x, underfoot(stood) + 1.65f, stood.y), new Vector3(on.x, underfoot(plan.market) + 1.4f, on.y));
+    }
+
     (Vector3 eye, Vector3 at) Eye(string name, Func<string, (Vector3, Vector3)> others)
     {
+        if (name == "f3" && squares != null) return InTheMarket();
         if (FreshEyes.Is(name)) return FreshEyes.Of(name, plan, ground);
         string word = name.StartsWith("kit-") ? "kit" : name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
         int n = word.Length < name.Length && word != "kit" && !name.Contains(':') ? int.Parse(name.Substring(word.Length), Inv) : 0;

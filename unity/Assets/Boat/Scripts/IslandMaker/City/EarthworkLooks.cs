@@ -5,10 +5,10 @@ public sealed class EarthworkLooks
 {
     public readonly string stone, old, mossed, band, foot, coping, joint, rock, rockOld, rockGrey, mark, nodule, turf;
 
-    public string boarded;
+    public string boarded, face, step;
     public bool onEarth;
 
-    public EarthworkLooks OnEarth() => new(stone, old, mossed, band, foot, coping, joint, rock, rockOld, rockGrey, mark, nodule, CityLooks.LipTurf) { boarded = boarded, onEarth = true };
+    public EarthworkLooks OnEarth() => new(stone, old, mossed, band, foot, coping, joint, rock, rockOld, rockGrey, mark, nodule, CityLooks.LipTurf) { boarded = boarded, face = face, step = step, onEarth = true };
 
     public EarthworkLooks(string stone, string old, string mossed, string band, string foot, string coping, string joint, string rock, string rockOld, string rockGrey, string mark, string nodule, string turf)
     {

@@ -5,7 +5,7 @@
   "seed": 5,
   "land": { "biome": "mangrove", "form": "shelf", "scale": "large", "leastPeak": 5, "mostPeak": 9, "leastRadius": 330, "years": 2000, "leastStream": 60000, "flats": 0.6, "flatsTo": 210 },
   "read": { "shipDeep": 3.4, "longestDredge": 60, "seaFlood": 1.7 },
-  "market": { "least": 70, "most": 150, "radius": 13, "level": 60, "dry": 60, "water": 6 },
+  "market": { "least": 70, "most": 150, "radius": 13, "level": 60, "dry": 60, "water": 6, "hall": false },
   "great": { "type": "tide temple", "court": "the temple's landing", "alone": true, "wide": 16, "deeps": [16], "radius": 9, "least": 80, "most": 200, "seen": 3, "ridge": 0, "height": 0, "level": 1, "near": 0.006, "faces": 8 },
   "ground": { "by": "boards", "rows": "both", "wallHigh": 1.5, "houseDeep": 9.6, "leastDeep": 6, "worth": 0.35 },
   "terraces": { "twoRows": 31, "oneRow": 31, "coreRow": 27, "twoUnder": 1, "steepest": 0.3, "coreSteepest": 0.4, "least": 30, "longest": 300, "joins": 0.6, "word": "Walk", "why": "along the channel, so that every house has a street of boards before it and one of water behind" },

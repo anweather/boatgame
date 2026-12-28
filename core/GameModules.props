@@ -1763,6 +1763,7 @@
     <GameModuleFile Include="$(Game)FreshCity/RecipeText.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/SideStreets.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Stairways.cs"                               Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/SteppedWalls.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/TideFlats.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LegendGrounds.cs"           Module="legend" />
     <GameModuleFile Include="$(Game)Legend/BeastBones.cs"                                 Module="legend" />
@@ -2630,6 +2631,7 @@
     <GameModuleFile Include="$(Game)City/Look/PavedStreets.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Look/PavedStreetsMesh.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Look/PavedStreetsPacked.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/SquareEdges.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/SquareWater.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/SquaresLaid.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/StreetSides.cs"                             Module="city" />

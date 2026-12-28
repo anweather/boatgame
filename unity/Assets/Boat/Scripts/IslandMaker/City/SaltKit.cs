@@ -51,7 +51,7 @@ public static class SaltKit
     {
         paving = new PavingSubstance(SubstanceKind.SaltCrust, PavingLaying.Flags),
         floors = KitFloors.FlaggedMain,
-        earthwork = new("salt.saltblock", "salt.oldblock", CityLooks.CliffWorn, "salt.roseblock", "salt.oldblock", "salt.saltblock", CityLooks.CliffBare, "salt.oldblock", "salt.saltblock", CityLooks.CliffStreak, CityLooks.CliffBare, "salt.roseblock", "salt.saltsand"),
+        earthwork = new("salt.saltblock", "salt.oldblock", CityLooks.CliffWorn, "salt.roseblock", "salt.oldblock", "salt.saltblock", CityLooks.CliffBare, "salt.oldblock", "salt.saltblock", CityLooks.CliffStreak, CityLooks.CliffBare, "salt.roseblock", "salt.saltsand") { face = CityLooks.SaltCourse },
         braced = true,
         dyes = new Color[] { new(0.66f, 0.43f, 0.43f), new(0.38f, 0.42f, 0.45f), new(0.63f, 0.54f, 0.39f) },
         dress = (r, street, house) => SevenCitiesDress.Salt.Of(r, street, house),

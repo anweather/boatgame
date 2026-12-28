@@ -18,7 +18,7 @@ public sealed class FreshStrip
 public sealed class Levelled
 {
     public const float Drop = 1f, WallsApart = 1.6f, BehindBy = 0.55f, HeldFrom = 0.45f, Shows = 1f, BankRound = 1.5f, FootAt = 0.9f, Shoulder = 0.7f, Turf = 0.67f, Edge = 420f, OverSea = 2f, OverDeck = 1.55f, Look = 1f, Fine = 0.5f;
-    public const float QuayRadius = 14f, WallThick = 0.3f;
+    public const float ForTheHouse = 0.6f, QuayRadius = 14f, WallThick = 0.3f;
 
     public CityRecipe Recipe => read.Recipe;
     public bool OnBoards => Recipe.ground.by == LevelledBy.Boards;
@@ -77,6 +77,26 @@ public sealed class Levelled
         foreach (var w in ways) strips.Add(Deepened(w));
         Shaped();
         Walls();
+        walls = new SteppedWalls(this, ForHouses);
+    }
+
+    bool ForHouses(Vector2 p)
+    {
+        int s = owner[ground.CellOf(p)];
+        if (s < 0 || s >= strips.Count) return false;
+        var w = strips[s].way;
+        return Worth(w) && w.Nearest(p, out _) < w.half + Shallowest;
+    }
+
+    float Shallowest
+    {
+        get
+        {
+            float least = HouseDeep;
+            foreach (var k in Recipe.houses.kinds)
+                if (!k.poor) least = Mathf.Min(least, k.deep + ForTheHouse);
+            return least;
+        }
     }
 
     void Court(string kind, string name, Vector2 at, float radius, float ring)
@@ -321,7 +341,7 @@ public sealed class Levelled
         foreach (int o in Round(at, (wide + deep) * 0.5f + 1f))
         {
             var d = ground.At(o) - at;
-            if (Mathf.Abs(Vector2.Dot(d, front)) > deep * 0.5f || Mathf.Abs(Vector2.Dot(d, side)) > wide * 0.5f || owner[o] >= 0 && owner[o] < 2000 && Mathf.Abs(ground.v[o] - y) < 0.3f || OnAWay(ground.At(o)) || taken(ground.At(o))) continue;
+            if (Mathf.Abs(Vector2.Dot(d, front)) > deep * 0.5f || Mathf.Abs(Vector2.Dot(d, side)) > wide * 0.5f || owner[o] >= 0 && owner[o] < 2000 && Mathf.Abs(ground.v[o] - y) < 0.3f || OnAWay(ground.At(o)) || walls.OnALedge(ground.At(o)) || taken(ground.At(o))) continue;
             ground.v[o] = y;
             owner[o] = own;
         }
@@ -342,6 +362,9 @@ public sealed class Levelled
     }
 
     int pads;
+    public SteppedWalls walls;
+
+    public int NextPad() => 2000 + pads++;
 
     void Walls()
     {
@@ -446,6 +469,10 @@ public sealed class Levelled
         runs.Clear();
         foreach (var run in before) Showing(run, banked);
         Eased(banked, built);
+        walls = new SteppedWalls(this, built, walls);
+        before = runs.ToArray();
+        runs.Clear();
+        foreach (var run in before) Showing(run, banked);
     }
 
     void Showing(EarthRun run, List<Vector2> banked)
@@ -549,7 +576,7 @@ public sealed class Levelled
 
     bool ClearOfWalls(Vector2 p) => runs.TrueForAll(r => r.line.TrueForAll(q => new Vector2(q.x - p.x, q.z - p.y).sqrMagnitude > WallsApart * WallsApart));
 
-    bool OnAWay(Vector2 p) => ways.Exists(w => w.Nearest(p, out _) < w.half + 0.3f);
+    public bool OnAWay(Vector2 p) => ways.Exists(w => w.Nearest(p, out _) < w.half + 0.3f);
 
     public float WallMetres(bool face)
     {

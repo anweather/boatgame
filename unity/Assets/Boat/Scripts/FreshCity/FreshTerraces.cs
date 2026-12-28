@@ -19,7 +19,7 @@ public static class FreshTerraces
             for (float x = -Levelled.Edge + 40f; x < Levelled.Edge - 40f; x += SeedEvery)
             {
                 var p = l.before.from + new Vector2(Levelled.Edge + x, Levelled.Edge + y);
-                if (May(l, p) && !Stairways.Meets(l, p)) seeds.Add((d.fromMarket[p] + d.fromQuay[p] * 0.3f, p));
+                if (May(l, p) && !Stairways.Meets(l, p)) seeds.Add((d.fromMarket[p] + d.fromQuay[p] * 0.3f - (l.Recipe.terraces.climbs > 0f && d.SeenByShips(p) ? l.before[p] * l.Recipe.terraces.climbs : 0f), p));
             }
         seeds.Sort((a, b) => a.order != b.order ? a.order.CompareTo(b.order) : a.at.x != b.at.x ? a.at.x.CompareTo(b.at.x) : a.at.y.CompareTo(b.at.y));
         var room = new Dictionary<string, float>();

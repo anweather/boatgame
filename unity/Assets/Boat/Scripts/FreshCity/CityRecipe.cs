@@ -60,6 +60,7 @@ public sealed class MarketRecipe
     [Held("how much it wants level ground", 0f, 400f)] public float level = 60f;
     [Held("how much it wants to stay dry", -400f, 400f)] public float dry = 200f;
     [Held("how much it wants water rafts can come by", 0f, 400f)] public float water;
+    [Held("whether the kit's market hall stands in it")] public bool hall = true;
 }
 
 public sealed class GreatRecipe
@@ -122,6 +123,7 @@ public sealed class TerraceRecipe
     [Held("the shortest terrace worth making, m", 10f, 200f)] public float least = 34f;
     [Held("the longest before it ends, m", 40f, 600f)] public float longest = 230f;
     [Held("how near another it may come, a share of how far apart they lie", 0.3f, 1f)] public float joins = 0.62f;
+    [Held("how much they climb where a ship sees them: metres of walk a metre of height is worth", 0f, 60f)] public float climbs;
     [Held("what such a street is called")] public string word = "Row";
     [Held("why they are there")] public string why = "along the hill, for a row of houses";
 }

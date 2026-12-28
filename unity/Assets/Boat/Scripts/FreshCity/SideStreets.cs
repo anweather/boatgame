@@ -284,12 +284,53 @@ public sealed class SideStreets
             level.corners.Add(new FreshCourt { kind = c.reason, name = c.ways[0].name + " corner", at = c.at, radius = CornerRound, y = c.y });
             foreach (var w in level.ways) Flat(w, c);
         }
+        foreach (var w in level.ways) Eased(w);
     }
 
     static void Flat(FreshWay w, FreshCorner c)
     {
         for (int k = 0; k < w.line.Count; k++)
             if ((w.Flat(k) - c.at).magnitude < CornerRound + 1.5f) w.line[k] = new Vector3(w.line[k].x, c.y, w.line[k].z);
+    }
+
+    void Eased(FreshWay w)
+    {
+        int n = w.line.Count;
+        var held = new bool[n];
+        bool any = false;
+        for (int k = 0; k < n; k++)
+        {
+            bool flat = level.corners.Exists(c => (w.Flat(k) - c.at).magnitude < CornerRound + 1.5f);
+            any |= flat;
+            held[k] = flat || k == 0 || k == n - 1 || level.CourtAt(w.Flat(k), 1.5f) != null || level.ways.Exists(o => o != w && ((o.Flat(0) - w.Flat(k)).magnitude < o.half + 2.5f || (o.Flat(o.line.Count - 1) - w.Flat(k)).magnitude < o.half + 2.5f)) || level.main.bridges.Exists(b => FreshLines.Off(w.Flat(k), b.from, b.to) < w.half + 1f);
+        }
+        if (!any) return;
+        for (int from = 0; from < n - 1;)
+        {
+            int to = from + 1;
+            while (!held[to]) to++;
+            Between(w, from, to);
+            from = to;
+        }
+    }
+
+    static void Between(FreshWay w, int from, int to)
+    {
+        float all = 0f, steepest = 0f;
+        for (int k = from + 1; k <= to; k++)
+        {
+            float run = Mathf.Max(0.1f, (w.Flat(k) - w.Flat(k - 1)).magnitude);
+            all += run;
+            steepest = Mathf.Max(steepest, Mathf.Abs(w.line[k].y - w.line[k - 1].y) / run);
+        }
+        float rise = w.line[to].y - w.line[from].y, even = Mathf.Abs(rise) / all;
+        if (steepest < even * 1.15f + 0.02f || steepest < StreetGrades.StepsFrom * 0.5f) return;
+        float gone = 0f, start = w.line[from].y;
+        for (int k = from + 1; k < to; k++)
+        {
+            gone += (w.Flat(k) - w.Flat(k - 1)).magnitude;
+            w.line[k] = new Vector3(w.line[k].x, start + rise * gone / all, w.line[k].z);
+        }
     }
 
     void Corners()

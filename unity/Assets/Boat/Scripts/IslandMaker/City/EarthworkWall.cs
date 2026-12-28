@@ -61,9 +61,36 @@ public static class EarthworkWall
         return r;
     }
 
+    static KitRecipe Faced(string kit, EarthworkLooks looks, float length, IReadOnlyList<float> drops, float climbs, bool parapet, EarthworkWear wear, int seed, Vector2 ends)
+    {
+        var r = new KitRecipe(kit, Name, BuildingRole.Street, true, length, WallThick, seed) { Bones = BoneForm.Plain, dressed = true };
+        r.Begin(KitPart.Wall, looks.face);
+        float deepest = Under, thick = parapet ? ParapetThick : WallThick, over = parapet ? ParapetHigh : 0f, slope = Mathf.Sqrt(1f + climbs * climbs), top = climbs * length * 0.5f;
+        foreach (float d in drops) deepest = Mathf.Max(deepest, d + Under);
+        float left = Mathf.Min(0f, -WallThick * ends.x), right = Mathf.Max(0f, -WallThick * ends.y), mid = (length + left + right) * 0.5f, slant = (length + right - left) * slope;
+        var climbing = Quaternion.Euler(0f, 0f, Mathf.Atan(climbs) * Mathf.Rad2Deg);
+        var leans = Quaternion.Euler(Mathf.Atan(WallLean) * Mathf.Rad2Deg, 0f, Mathf.Atan(climbs) * Mathf.Rad2Deg);
+        void Both(string look, Vector3 at, Vector3 size, Quaternion turn, bool near = true)
+        {
+            if (near) r.Add(SolidShape.Box, look, at, size, turn);
+            r.Plain(SolidShape.Box, look, at, size, turn);
+        }
+        Both(looks.face, new Vector3(mid, top - deepest * 0.5f, 0.35f - WallLean * deepest * 0.5f), new Vector3(slant, deepest, 0.7f), leans);
+        if (parapet) Both(looks.face, new Vector3(mid, top + over * 0.5f - 0.02f, thick * 0.5f + 0.01f), new Vector3(slant, over + 0.04f, thick - 0.02f), climbing);
+        float least = Mathf.Min(0f, climbs * length), most = Mathf.Max(0f, climbs * length) + over;
+        r.block.Add(new KitSolid(SolidShape.Box, looks.face, -1, new Vector3(length * 0.5f, (least - deepest + most) * 0.5f, 0.35f), new Vector3(length, most - least + deepest, 0.7f), Quaternion.identity, 0, 0f, BoneForm.Plain));
+        Both(looks.step ?? looks.face, new Vector3(mid, top + over + CopingHigh * 0.5f, (thick - CopingOver) * 0.5f), new Vector3(slant, CopingHigh, thick + CopingOver), climbing, false);
+        r.Fine();
+        Coping(r, looks, length, climbs, parapet ? -0.03f : 0f, thick + (parapet ? 0.05f : 0f), over, wear, seed, left, right);
+        r.FineTo();
+        r.Shut("a wall holding the ground behind it: walked along, not entered");
+        return r;
+    }
+
     public static KitRecipe Make(string kit, EarthworkLooks looks, float length, IReadOnlyList<float> drops, float climbs, float ground, bool parapet, EarthworkWear wear, int seed, Vector2 ends = default)
     {
         if (looks.boarded != null) return Boarded(kit, looks, length, drops, climbs, parapet, wear, seed);
+        if (looks.face != null) return Faced(kit, looks, length, drops, climbs, parapet, wear, seed, ends);
         var r = new KitRecipe(kit, Name, BuildingRole.Street, true, length, WallThick, seed) { Bones = BoneForm.Plain };
         r.Begin(KitPart.Wall, looks.stone);
         float lowest = 0f, highest = Mathf.Max(0f, climbs * length);
@@ -142,7 +169,7 @@ public static class EarthworkWall
             float mid = x + wide * 0.5f;
             x += wide;
             if (wear.Forsaken && U(seed, 901 + k * 3) < 0.3f) continue;
-            string look = U(seed, 902 + k * 3) < wear.Green ? looks.mossed : looks.coping;
+            string look = U(seed, 902 + k * 3) < wear.Green ? looks.mossed : looks.step ?? looks.face ?? looks.coping;
             r.Add(SolidShape.Box, look, new Vector3(mid, y + climbs * mid + CopingHigh * 0.5f + 0.02f, (z0 + z1 - CopingOver) * 0.5f), new Vector3(wide - Joint, CopingHigh, z1 - z0 + CopingOver), Quaternion.Euler(0f, 0f, Mathf.Atan(climbs) * Mathf.Rad2Deg + (U(seed, 903 + k) - 0.5f) * 6f * (1f - wear.upkeep)));
         }
     }

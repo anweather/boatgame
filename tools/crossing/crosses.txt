@@ -274,6 +274,7 @@ FreshCity/Levelled.cs
 FreshCity/MainWays.cs
 FreshCity/SideStreets.cs
 FreshCity/Stairways.cs
+FreshCity/SteppedWalls.cs
 FreshCity/TideFlats.cs
 Games/BellRace.cs
 Games/Cards.cs

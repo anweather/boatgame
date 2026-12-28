@@ -5,7 +5,7 @@ using UnityEngine;
 // Step 8 of a fresh city (#1792): work and life. What the planner found is told as the plain record every part of the game reads (CityPlan: streets, places, plots, what stands in the streets), with none of today's planner asked: the paving, the squares' rules, the houses, the walls and the people take it from there. Then what the days need: lamps where the next is always seen, a well, a trough, a tree or a bench at the corners given to them, nets and boats by the landing, wood and barrels in the lanes, fields and gardens on the good soil.
 public sealed class FreshLife
 {
-    public const float Carry = 62f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, PierPast = 14f, SquareSunk = 0.1f, Tucked = 1f, SeatWithin = 0.35f, CanoesCrowd = 42f, CanoesNear = 26f;
+    public const float Carry = 62f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, PierPast = 14f, SquareSunk = 0.1f, Tucked = 1f, SeatWithin = 0.35f, MooredOff = 0.9f, MooredEvery = 5f, CanoesCrowd = 42f, CanoesNear = 26f;
 
     public readonly FreshPlots plots;
     public readonly Levelled level;
@@ -27,6 +27,8 @@ public sealed class FreshLife
         };
         plan.wornEdges = !Boarded;
         plan.boarded = Boarded;
+        plan.hall = Recipe.market.hall;
+        if (level.walls != null) plan.planted.AddRange(level.walls.planted);
         plan.anchorage = plan.quayEnd + harbour.seaward * 40f;
         plan.materials = theme.own;
         Streets();
@@ -41,7 +43,11 @@ public sealed class FreshLife
         WaterForAll();
         ByTheWater();
         ByTheHouses();
-        if (level.read.land.flats != null) InTheChannels();
+        if (level.read.land.flats != null)
+        {
+            Moored();
+            InTheChannels();
+        }
     }
 
     bool Boarded => Recipe.ground.by == LevelledBy.Boards;
@@ -215,6 +221,19 @@ public sealed class FreshLife
         }
     }
 
+    void Moored()
+    {
+        var c = level.courts[1];
+        float round = c.radius + MooredOff;
+        int many = Mathf.FloorToInt(round * Mathf.PI * 2f / MooredEvery);
+        for (int k = 0; k < many; k++)
+        {
+            float a = k * Mathf.PI * 2f / many;
+            var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            Put(Recipe.things.afloat, c.at + way * round, -way, new Vector2(way.y, -way.x));
+        }
+    }
+
     void InTheChannels()
     {
         foreach (var c in level.read.land.flats.creeks)
@@ -223,7 +242,7 @@ public sealed class FreshLife
                 var way = (c.line[k + 1] - c.line[k - 1]).normalized;
                 var at = c.line[k] + new Vector2(way.y, -way.x) * (c.half[k] * (k % 4 == 0 ? 0.6f : -0.6f));
                 float market = (at - districts.market).magnitude, near = market < CanoesCrowd ? 0f : plots.all.Min(p => (p.at - at).magnitude);
-                if (near < CanoesNear && U(at, 3) < (market < CanoesCrowd ? 0.9f : 0.45f)) Put(Recipe.things.afloat, at, way, way);
+                if (near < CanoesNear && U(at, 3) < (market < CanoesCrowd ? 0.9f : 0.45f)) Put(Recipe.things.afloat, at, new Vector2(way.y, -way.x), way);
             }
     }
 

@@ -148,7 +148,7 @@ public sealed class CityBlocks
     {
         marketAt = plan.market;
         var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
-        if (city == null || plan.marketRadius <= 0f) return;
+        if (city == null || plan.marketRadius <= 0f || !plan.hall) return;
         var type = System.Array.Find(city.types, t => t.role == BuildingRole.Market);
         if (type == null || !Drawn(city.id, type.name)) return;
         int stalls = plan.furniture.FindAll(f => f.kind == "stall").Count;

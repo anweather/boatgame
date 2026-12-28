@@ -55,7 +55,7 @@ public static class KitGrain
         }
         Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.BlueBoard, CityLooks.GreenBoard, CityLooks.RustBoard, CityLooks.GoldBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank, CityLooks.AgedOak, CityLooks.RoughOak);
         Are(GrainPaint.Bark, CityLooks.OldLog, CityLooks.GreyLog, CityLooks.Log);
-        Are(GrainPaint.Stone, CityLooks.CliffDeep, CityLooks.CliffBare, CityLooks.CliffStreak, CityLooks.AshStone, CityLooks.Dulled, CityLooks.Rubble);
+        Are(GrainPaint.Stone, CityLooks.CliffDeep, CityLooks.CliffBare, CityLooks.CliffStreak, CityLooks.AshStone, CityLooks.Dulled, CityLooks.Rubble, CityLooks.ChalkStep);
         Are(TownWallPaint.Knapped, CityLooks.Knapped, CityLooks.KnappedDark);
         Are(TownWallPaint.FieldFlint, CityLooks.KnappedPale);
         Are(TownWallPaint.Blocks, CityLooks.ChalkBlocks);
@@ -67,7 +67,7 @@ public static class KitGrain
         Are(TownWallPaint.Combed, CityLooks.BushMat);
         Are(TownStuffPaint.StalkDaub, CityLooks.DaubWarm, CityLooks.Daub, CityLooks.DaubPale);
         Are(TownStuffPaint.CapRind, CityLooks.RindYoung, CityLooks.Rind, CityLooks.RindOld);
-        Are(TownStuffPaint.SoftCourses, CityLooks.TuffCourse, CityLooks.PumiceCourse);
+        Are(TownStuffPaint.SoftCourses, CityLooks.TuffCourse, CityLooks.PumiceCourse, CityLooks.ChalkCourse);
         Are(TownStuffPaint.ShelfBoards, CityLooks.ShelfBoard, CityLooks.ShelfDark);
         Are(TownStuffPaint.Trodden, CityLooks.SporeEarth, CityLooks.SaltFloor);
         Are(GrainPaint.Fungus, CityLooks.PuffSkin);
