@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // The shader variants no player can meet are left out of a build before they are compiled: those that draw a single look of the sky or the sea, unless the build asks for them (SkyLooks and SeaLooks NeedSingleLooks, WindowsBuild.SingleLooks), and the land's impossible mixes (SandPatchPlan.EverDrawn). In the Editor nothing is left out. What was kept is counted for the build's line in the log. Last go the forms the game never draws (FormsNeverMet). Its version goes up with any rule: Unity keeps what was left out until the shader or this number changes.
-[BuildCallbackVersion(3)]
+[BuildCallbackVersion(4)]
 public class VariantsMet : IPreprocessShaders
 {
     static readonly HashSet<string> SingleLooks = new(SkyLooks.NeedSingleLooks.Concat(SeaLooks.NeedSingleLooks));
