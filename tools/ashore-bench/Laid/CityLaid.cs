@@ -12,7 +12,7 @@ public sealed class CityLaid
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     readonly CityPlan plan;
     readonly CityBlocks blocks = new();
-    readonly CityPaving today = new();
+    readonly CityPaving today;
     const float Plank = 0.42f;
     readonly PavedStreets paved;
     readonly EarthworksLaid works;
@@ -28,10 +28,11 @@ public sealed class CityLaid
     {
         plan = sites.city ?? throw new Exception("no great city on that island");
         ground = p => Mathf.Max(of.plan.made.Shape(p, out _, out _, out _), shape.banks.Masonry(p));
+        today = new CityPaving(plan);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         float sea = 0f, line = (plan.reach > float.NegativeInfinity ? plan.reach : sea) + CityShore.Margin - 0.3f;
         foreach (var s in plan.streets) today.Street(s, ground, line);
-        bool bare = !(view.city == "paved" && PavedStreets.PavingOf(plan) != null);
+        bool bare = !(view.city == "paved" && PavedStreets.PavingOf(plan) != null && !CityFloors.Earthen(plan));
         foreach (var a in plan.areas)
             if (a.kind == "market" && bare) today.Earth(a, ground, CityPaving.Reach(plan, a, ground, sea));
             else if (a.kind == "market") continue;
@@ -40,19 +41,23 @@ public sealed class CityLaid
         foreach (var e in plan.waterfront) today.DoorQuay(e, ground);
         today.Open(plan, ground);
         foreach (var p in plan.plots) blocks.Add(p, ground, sea, plan.slip);
-        blocks.Walkways(plan, ground, sea);
+        var underfoot = new CityUnderfoot(ground);
         blocks.Market(plan, ground);
+        blocks.Walkways(plan, ground, sea, underfoot);
+        Console.WriteLine(CityDecks.Lay(plan, blocks, underfoot, ground, sea).Said());
         today.MarketFloor(blocks.marketAt, blocks.marketFront, blocks.marketWide, blocks.marketDeep, ground);
         today.DoorPaths(plan, blocks.Doors(undressed: true), ground);
         today.DoorPaths(plan, blocks, ground);
         var buildings = blocks.made.ToList();
+        if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) underfoot.Paved(paved = new PavedStreets(plan, ground, buildings, today.paths));
         works = EarthworksLaid.Lay(plan, blocks, shape.beds.runs, ground);
         Console.WriteLine(works.Said());
-        var steps = StreetSteps.Lay(plan, blocks);
+        var steps = StreetSteps.Lay(plan, blocks, underfoot.At);
         Console.WriteLine(string.Format(Inv, "steps: {0} in {1} flights, {2:0} m, the steepest {3:0.00}", steps.steps, steps.flights, steps.metres, steps.steepest));
+        Console.WriteLine(CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea).Said() + "; " + today.leftOut + " paths from doors left out for standing too high");
         if (view.city == "lived")
         {
-            squares = SquaresLaid.Lay(plan, blocks, ground);
+            squares = SquaresLaid.Lay(plan, blocks, p => CityDecks.Stands(plan, underfoot, p));
             Console.WriteLine(squares.Said() + "; " + squares.Uncovers(today) + " triangles of bare earth taken up");
         }
         var fronts = new CityFronts();
@@ -60,14 +65,20 @@ public sealed class CityLaid
         CityStairs.Lay(plan, blocks, ground);
         blocks.DressPieces();
         var furniture = new CityFurniture { squares = squares };
-        furniture.Lay(plan, ground, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
+        furniture.Lay(plan, underfoot.At, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
         double laid = clock.Elapsed.TotalSeconds;
         bool lived = view.city == "lived", pave = lived && PavedStreets.PavingOf(plan) != null || view.city == "paved";
-        if (PavedStreets.PavingOf(plan) != null) paved = new PavedStreets(plan, ground, buildings, today.paths);
+        if (PavedStreets.PavingOf(plan) != null) paved ??= new PavedStreets(plan, ground, buildings, today.paths);
         else if (pave) throw new Exception($"{plan.name} has no paving of its own: --city today");
         if (paved == null) Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s", plan.name, today.streets, today.metres, laid));
         else Console.WriteLine(string.Format(Inv, "city {0}: {1} streets, {2:0} m; laid {3:0.0} s; paved in {4:0.0} s: {5} pieces, {6} kerbs, {7:0} m, a map of {8} by {9}, {10} triangles; forsaken {11}; today's {12} triangles", plan.name, today.streets, today.metres, laid, clock.Elapsed.TotalSeconds - laid, paved.pieces, paved.kerbs, paved.kerbMetres, paved.laid.wide, paved.laid.deep, paved.Triangles, string.Join(" ", paved.upkeep.forsaken), today.skins.Where(k => k.Key is not (CityPaving.Surface.Wall or CityPaving.Surface.Bare or CityPaving.Surface.Green)).Sum(k => k.Value.triangles.Count / 3)));
-        if (view.city == "map") Map(Path.Combine(folder, "city.txt"));
+        if (Environment.GetEnvironmentVariable("BENCH_CITY_FAULTS") != null)
+        {
+            steps.Ramps(plan, ground);
+            Console.WriteLine(CityFaults.Of(plan, of, blocks, today, !pave || CityFloors.Earthen(plan), pave ? paved : null, true, works, steps, underfoot.OnBoards, underfoot.At));
+            Environment.Exit(0);
+        }
+        if (view.city == "map" || Environment.GetEnvironmentVariable("BENCH_CITY_MAP") != null) Map(Path.Combine(folder, "city.txt"));
         of.eyes = e =>
         {
             var (from, to) = Eye(e, of.own.Of);
@@ -79,7 +90,7 @@ public sealed class CityLaid
         foreach (var skin in today.skins.Values)
         {
             bool kept = skin.surface is CityPaving.Surface.Wall or CityPaving.Surface.Bare or CityPaving.Surface.Green;
-            if (pave && !kept || skin.Count == 0) continue;
+            if (pave && !kept && !CityFloors.Earthen(plan) || skin.Count == 0) continue;
             of.stands.Add(Flat("Street " + skin.surface, skin, skin.surface is CityPaving.Surface.Trodden or CityPaving.Surface.Bare ? KitPalette.SwatchOf(KitLook.Earth).colour : skin.surface == CityPaving.Surface.Wall ? KitMesh.ColourOf((CityThemes.KitOf(plan.theme)?.earthwork ?? EarthworkLooks.Plain).old) : KitPalette.SwatchOf(KitLook.Stone).colour));
         }
         of.stands.Add(Flat("Quay deck", Boards(plan), new Color(0.46f, 0.39f, 0.3f)));
@@ -103,7 +114,7 @@ public sealed class CityLaid
         {
             var crowd = CityFolkStood.Crowd(view.seed, view.key, plan, shape, squares, blocks);
             Console.WriteLine(CityFolkStood.Counted(crowd, squares, 3, view.hour));
-            var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, ground, KitBuildings.People(plan.theme.kit), carried);
+            var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, underfoot.At, KitBuildings.People(plan.theme.kit), carried);
             if (people != null) of.stands.Add(people);
         }
         Stuffs = stuffs.Write(folder, "tools/ashore-bench/build/stuffs");
@@ -238,12 +249,14 @@ public sealed class CityLaid
 
     (Vector3 eye, Vector3 at) Eye(string name, Func<string, (Vector3, Vector3)> others)
     {
-        string word = name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
-        int n = word.Length < name.Length && !name.Contains(':') ? int.Parse(name.Substring(word.Length), Inv) : 0;
-        (Vector3, Vector3) Stood(Vector2 p, Vector2 to, float up = 1.65f, float down = 0.75f) => (new Vector3(p.x, Mathf.Max(ground(p), plan.streets.Where(o => o.level && o.way.Nearest(p, out _) < o.way.halfWidth).Select(o => o.way.points.OrderBy(q => (new Vector2(q.x, q.z) - p).sqrMagnitude).First().y).DefaultIfEmpty(-99f).Max()) + up, p.y), new Vector3(to.x, ground(to) + down, to.y));
+        string word = name.StartsWith("kit-") ? "kit" : name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+        int n = word.Length < name.Length && word != "kit" && !name.Contains(':') ? int.Parse(name.Substring(word.Length), Inv) : 0;
+        (Vector3, Vector3) Stood(Vector2 p, Vector2 to, float up = 1.65f, float down = 0.75f) => (new Vector3(p.x, Mathf.Max(Mathf.Max(ground(p), plan.theme.afloat ? 1.2f : -99f), plan.streets.Where(o => (o.level || plan.theme.afloat) && o.way.Nearest(p, out _) < o.way.halfWidth).Select(o => o.way.points.OrderBy(q => (new Vector2(q.x, q.z) - p).sqrMagnitude).First().y).DefaultIfEmpty(-99f).Max()) + up, p.y), new Vector3(to.x, Mathf.Max(ground(to), plan.theme.afloat ? 1.2f : -99f) + down, to.y));
         (Vector3, Vector3) Along(IEnumerable<CityStreet> of, float share = 0.3f)
         {
-            var s = of.ElementAt(n);
+            var listed = of.ToList();
+            if (listed.Count == 0) listed = plan.streets.Where(o => o.Length > 30f).OrderBy(Off).ToList();
+            var s = listed[n % listed.Count];
             var p = At(s, share, out var way);
             return Stood(p, p + way * 12f);
         }
@@ -266,6 +279,10 @@ public sealed class CityLaid
                 var from = plan.market + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * (plan.marketRadius - 3f);
                 return Stood(from, plan.market);
             case "main": return Along(plan.streets.Where(s => s.main && s.Length > 40f).OrderBy(Off));
+            case "middle":
+                var whole = (plan.Main ?? plan.streets[0]).way.points;
+                Vector3 here1 = whole[whole.Count / 2], ahead = whole[Math.Min(whole.Count - 1, whole.Count / 2 + 3)];
+                return Stood(new Vector2(here1.x, here1.z), new Vector2(ahead.x, ahead.z), 1.65f, 1.65f);
             case "side": return Along(plan.streets.Where(s => !StreetUpkeep.Lane(s) && s.rank == RoadRank.Minor && s.Length > 40f).OrderBy(Off));
             case "lane": return Along(plan.streets.Where(s => StreetUpkeep.Lane(s) && s.Length > 30f && Off(s) > 120f).OrderBy(Off));
             case "forsaken":
@@ -291,7 +308,11 @@ public sealed class CityLaid
             case "quay": return Stood(plan.quay - plan.seaward * 14f, plan.quay - plan.seaward * 40f);
             case "roof":
                 var at = plan.market + (plan.market - plan.quay).normalized * (plan.marketRadius + 8f);
-                return (new Vector3(at.x, ground(at) + 13f, at.y), new Vector3(plan.market.x, ground(plan.market), plan.market.y));
+                return (new Vector3(at.x, Mathf.Max(0f, ground(at)) + (plan.theme.afloat ? 17f : 13f), at.y), new Vector3(plan.market.x, Mathf.Max(0f, ground(plan.market)), plan.market.y));
+            case "kit":
+                var home = plan.plots.Where(h => h.type.kit == name.Split('-', 2)[1].Replace('_', ' ')).OrderBy(h => (h.at - plan.market).magnitude).First();
+                Vector2 front = home.Building + home.front * (home.BuildingDepth * 0.5f), nook = front + home.Side * (home.BuildingWidth * 0.5f), off = nook + (home.front * 1.6f + home.Side).normalized * 9f;
+                return Stood(off, home.Building, 1.65f, 3f);
             case "wall":
             case "cut":
                 bool cut = word == "cut";
@@ -313,6 +334,7 @@ public sealed class CityLaid
         using var into = new StreamWriter(file);
         foreach (var s in plan.streets) into.WriteLine($"street\t{s.name}\t{s.rank}\t{s.kind}\t{s.main}\t{s.level}\t{s.way.halfWidth}\t{string.Join(" ", s.way.points.Select(p => string.Format(Inv, "{0:0.0},{1:0.0},{2:0.0}", p.x, p.y, p.z)))}");
         foreach (var a in plan.areas) into.WriteLine($"area\t{a.kind}\t{a.at.x:0.0},{a.at.y:0.0}\t{a.radius}\t{a.width}\t{a.depth}\t{a.top}");
+        foreach (var k in blocks.kits) into.WriteLine(string.Format(Inv, "kit\t{0}\t{1:0.0},{2:0.0},{3:0.0}\t{4:0}\t{5:0.0} x {6:0.0}\t{7}", k.recipe.type, k.corner.x, k.corner.y, k.corner.z, Mathf.Atan2((k.turn * Vector3.forward).x, (k.turn * Vector3.forward).z) * Mathf.Rad2Deg, k.recipe.frontage, k.recipe.depth, k.plot?.street?.name));
         foreach (var b in blocks.made) into.WriteLine($"made\t{b.mid.x:0.0},{b.mid.y:0.0}\t{b.wide}\t{b.deep}");
     }
 }

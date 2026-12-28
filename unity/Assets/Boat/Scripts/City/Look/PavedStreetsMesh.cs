@@ -97,6 +97,7 @@ public sealed partial class PavedStreets
 
     public void Replaces(CityPaving paving)
     {
+        if (partly) return;
         foreach (var s in Paves) paving.skins.Remove(s);
         if (paving.skins.Remove(CityPaving.Surface.Wall)) Walls(paving);
         foreach (var skin in paving.skins.Values) LieUnder(skin);
@@ -276,6 +277,19 @@ public sealed partial class PavedStreets
         var up = Vector3.Cross(below, beside);
         slope = Mathf.Abs(up.y) > 1e-5f ? Vector2.ClampMagnitude(new Vector2(-up.x / up.y, -up.z / up.y), 1.2f) : Vector2.zero;
         return first ? at.y + below.y * down + beside.y * over : at.y + below.y * (1f - over) + beside.y * (1f - down);
+    }
+
+    public const float Within = 0.05f;
+
+    public bool Top(Vector2 p, out float y)
+    {
+        y = 0f;
+        var best = new Hit { edge = -9f };
+        foreach (var h in About(p))
+            if (h.edge >= Within && (best.piece == null || Wins(h, best))) best = h;
+        if (best.piece == null || FromWalls(p) < WallClear || !drawnOn.TryGetValue(best.piece, out var on)) return false;
+        y = Drawn(on, Off(best, p), out _);
+        return true;
     }
 
     public IEnumerable<(Vector2 at, float apart)> Meetings()

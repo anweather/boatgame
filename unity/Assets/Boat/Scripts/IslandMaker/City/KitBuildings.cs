@@ -73,6 +73,7 @@ public sealed class KitCity : IKit
     public BuildingRole[] must = System.Array.Empty<BuildingRole>();
     public PavingSubstance paving;
     public EarthworkLooks earthwork = EarthworkLooks.Plain;
+    public KitFloors floors = KitFloors.Earth;
     public Dictionary<string, string> streetPieces = new();
     public Dictionary<string, Vector3> flames = new();
     public KitPlaceThing[] placeThings = System.Array.Empty<KitPlaceThing>();
@@ -89,6 +90,8 @@ public sealed class KitCity : IKit
     public string underFloor;
     public System.Func<float, float, float, KitRecipe> walkway;
     public System.Func<int, KitRecipe> moored;
+    public System.Func<int, float, float, float, int, KitRecipe> deck;
+    public System.Func<float, float, int, KitRecipe> lashing;
     public System.Func<float, float, int, KitRecipe> ashore;
 
     public bool Lashed => walkway != null;
@@ -197,7 +200,7 @@ public static class KitBuildings
     public static readonly KitCity[] All =
     {
         ChalkKit.City, ConeKit.City.WithSquares(ConeSquares.Stuff), SaltKit.City.WithSquares(SaltSquares.Stuff), BoneKit.City.WithSquares(BoneSquares.Stuff), GiantKit.City.WithSquares(GiantSquares.Stuff),
-        StiltKit.City.WithSquares(StiltSquares.Stuff), CapKit.City.WithSquares(CapSquares.Stuff), RookeryKit.City.WithSquares(RookerySquares.Stuff), HulkKit.City,
+        StiltKit.City.WithSquares(StiltSquares.Stuff), CapKit.City.WithSquares(CapSquares.Stuff), RookeryKit.City.WithSquares(RookerySquares.Stuff), HulkKit.City.WithSquares(HulkSquares.Stuff),
     };
 
     public static KitCity City(string name)

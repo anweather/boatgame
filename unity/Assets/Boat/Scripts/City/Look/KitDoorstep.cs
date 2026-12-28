@@ -153,8 +153,27 @@ public static class KitDoorstep
         return away <= CausewayLongest && high > floor + Stride && high <= floor + RaisedMost;
     }
 
-    public static void Causeway(KitRecipe r, float x, float wide, float away, string look)
+    public const float BoardsOver = 0.07f, BoardsThick = 0.08f, BoardWide = 0.27f, BoardPost = 0.18f, BoardPostsEvery = 2.4f;
+
+    static void OnPosts(KitRecipe r, float x, float wide, float away, EarthworkLooks looks)
     {
+        float from = CausewayIn, length = away + CausewayIn + CausewayOver, across = wide + Beside * 4f, y = BoardsOver + BoardsThick * 0.5f;
+        int boards = Mathf.Max(2, Mathf.RoundToInt(length / BoardWide)), posts = Mathf.Max(1, Mathf.CeilToInt(length / BoardPostsEvery));
+        r.Begin(KitPart.Floor, looks.old);
+        for (int k = 0; k < boards; k++)
+            r.near.Add(new KitSolid(SolidShape.Box, k % 3 == 1 ? looks.stone : looks.old, r.parts.Count - 1, new Vector3(x, y, from - length * (k + 0.5f) / boards), new Vector3(across, BoardsThick, length / boards - 0.016f), Quaternion.identity, 0, 0f, BoneForm.Plain));
+        for (int k = 0; k <= posts; k++)
+            foreach (float side in new[] { -0.44f, 0.44f })
+                r.near.Add(new KitSolid(SolidShape.Round, looks.boarded, r.parts.Count - 1, new Vector3(x + across * side, BoardsOver * 0.5f, from - 0.15f - (length - 0.3f) * k / posts), new Vector3(BoardPost, BoardsOver, BoardPost), Quaternion.identity, 0, 0f, BoneForm.Plain));
+    }
+
+    public static void Causeway(KitRecipe r, float x, float wide, float away, string look, EarthworkLooks looks)
+    {
+        if (looks?.boarded != null)
+        {
+            OnPosts(r, x, wide, away, looks);
+            return;
+        }
         r.Begin(KitPart.Floor, look);
         r.near.Add(new KitSolid(SolidShape.Box, look, r.parts.Count - 1, new Vector3(x, -0.06f, (CausewayIn - away - CausewayOver) * 0.5f), new Vector3(wide + Beside * 4f, 0.12f, away + CausewayIn + CausewayOver), Quaternion.identity, 0, 0f, BoneForm.Plain));
     }

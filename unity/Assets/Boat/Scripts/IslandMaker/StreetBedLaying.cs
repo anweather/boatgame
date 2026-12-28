@@ -14,6 +14,7 @@ public sealed class StreetBedLaying
     {
         shape.beds.Clear();
         shape.beds.HoldSlip(plan.slip);
+        shape.beds.byTheMetre = CityFloors.On;
         foreach (var s in plan.streets) s.level = false;
         if (plan.theme.afloat) return;
         var bedded = plan.streets.FindAll(s => Beds(plan, s));
@@ -48,6 +49,7 @@ public sealed class StreetBedLaying
         {
             var s = bedded[i];
             var b = new StreetBed { half = s.way.halfWidth, street = s, steps = steps[i] };
+            if (shape.beds.byTheMetre && CityFloors.Flagged(plan, s)) b.under = StreetBeds.UnderFlags;
             b.path.AddRange(s.way.points);
             b.before.AddRange(before[i]);
             b.stands = b.path.ConvertAll(q => q.y - shape.Hill(new Vector2(q.x, q.z))).ToArray();
@@ -72,6 +74,7 @@ public sealed class StreetBedLaying
             var shelf = SquareShelf.Found(shape.Height, plan, a, bedded, shelves);
             shelves.Add(shelf);
             a.shelf = shelf;
+            shelf.behind = CityFloors.Earthen(plan) ? SquareShelf.BehindTheFace : 0f;
             shape.beds.Level(LevelPlaces.Middle(a), LevelPlaces.Round(a), a.top, !CityShore.Boards(plan), false, shelf);
             plan.levelled++;
         }

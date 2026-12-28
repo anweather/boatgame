@@ -52,6 +52,8 @@ public static class RookeryKit
             KitType.Piece(FurnitureKind.Sign, "sign", 0.9f, 0.5f, RookeryFurniture.SignPiece, "a pecked basalt slab stood leaning against the rock on a step, a guano-whitened egg in a cup on its top"),
         })
     {
+        paving = new PavingSubstance(SubstanceKind.Basalt, PavingLaying.Flags),
+        floors = KitFloors.FlaggedMain,
         earthwork = new("rookery.basalt", CityLooks.CliffBare, CityLooks.Mossed, "rookery.guano", "rookery.basalt", "rookery.basalt", CityLooks.CliffDeep, "rookery.basalt", CityLooks.CliffBare, CityLooks.CliffDeep, CityLooks.CliffDeep, "rookery.guano", "rookery.tussock"),
         braced = true,
         dyes = new Color[] { new(0.66f, 0.54f, 0.3f), new(0.43f, 0.46f, 0.48f), new(0.48f, 0.34f, 0.28f) },

@@ -6,27 +6,36 @@ public sealed class StreetSteps
 {
     public const string Name = "street steps";
     public const float Riser = 0.16f, TallestRiser = 0.24f, LeastTread = 0.2f, Stretch = 3f, Shortest = 1.2f, Thick = 0.34f, Over = 0.04f, SlabWide = 1.3f, Inside = 0.06f, Under = 0.02f, Solid = 0.5f, Hangs = 0.12f, RampMost = 14f, RampTurns = 0.9995f, RampLaps = 0.15f;
-    public const int PaintedEvery = 3;
     public const int SeedFrom = 492;
 
     public int steps, flights;
+    bool worn;
+    CityPlan plan;
+    System.Func<Vector2, float> stands;
+    public int footSteps;
+    public const float FootTread = 0.32f, FootRise = 0.2f, FootLooks = 0.3f, FootMost = 2f;
     public float metres, steepest;
     public readonly List<(Vector3 centre, Vector3 size, Quaternion turn)> ramps = new();
 
-    public static StreetSteps Lay(CityPlan plan, CityBlocks blocks)
+    public static StreetSteps Lay(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> stands = null)
     {
         var laid = new StreetSteps();
         if (plan.theme.afloat) return laid;
         var city = CityThemes.KitOf(plan.theme);
         var upkeep = new StreetUpkeep(plan);
+        var looks = city?.earthwork ?? EarthworkLooks.Plain;
+        laid.worn = CityFloors.Earthen(plan);
+        laid.plan = plan;
+        laid.stands = CityFloors.On ? stands : null;
+        if (laid.worn) looks = looks.OnEarth();
         foreach (var s in plan.streets)
-            if (s.level && s.way.points.Count > 1 && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway) laid.Along(s, blocks, city?.id, city?.earthwork ?? EarthworkLooks.Plain, upkeep);
+            if (s.level && s.way.points.Count > 1 && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway) laid.Along(s, blocks, city?.id, looks, upkeep);
         return laid;
     }
 
     public void Ramps(CityPlan plan, System.Func<Vector2, float> ground)
     {
-        if (plan.theme.afloat) return;
+        if (plan.theme.afloat || CityFloors.On) return;
         foreach (var s in plan.streets)
         {
             if (!s.level || s.kind == CityStreetKind.Bridge || s.kind == CityStreetKind.Walkway) continue;
@@ -116,10 +125,32 @@ public sealed class StreetSteps
             int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(a.x * 4f), Mathf.RoundToInt(a.y * 4f)) * 1e6f);
             var side = new Vector2(up.y, -up.x);
             var corner = a - side * (wide * 0.5f);
-            blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, run, rise, count, wear, seed), new Vector3(corner.x, line[k - 1].y + CityPaving.Above, corner.y), CityBlocks.Facing(-up), false));
+            blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, run, rise, count, wear, seed), new Vector3(corner.x, line[k - 1].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above), corner.y), CityBlocks.Facing(-up), false));
             blocks.held[blocks.kits.Count - 1] = Underfoot(wide, run, rise, count);
             steps += count;
+            if (k == 1 && stands != null) Foot(blocks, kit, looks, wear, a, up, side, wide, line[0].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above) + rise / count + Over, seed);
         }
+    }
+
+    void Foot(CityBlocks blocks, string kit, EarthworkLooks looks, EarthworkWear wear, Vector2 at, Vector2 up, Vector2 side, float wide, float top, int seed)
+    {
+        float Under(float back) => Mathf.Min(stands(at - up * back), Mathf.Min(stands(at - up * back + side * (wide * 0.3f)), stands(at - up * back - side * (wide * 0.3f))));
+        float drop = top - Under(FootLooks);
+        int count = 0;
+        for (int again = 0; again < 3; again++)
+        {
+            if (drop > FootMost) return;
+            int wanted = Mathf.CeilToInt(drop / FootRise) - 1;
+            if (wanted <= count) break;
+            count = wanted;
+            drop = top - Under(FootLooks + count * FootTread);
+        }
+        if (count < 1) return;
+        float each = drop / (count + 1), run = count * FootTread;
+        var from = at - up * run - side * (wide * 0.5f);
+        blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, run, count * each, count, wear, seed + 7), new Vector3(from.x, top - (count + 1) * each - Over, from.y), CityBlocks.Facing(-up), false));
+        blocks.held[blocks.kits.Count - 1] = Underfoot(wide, run, count * each, count);
+        footSteps += count;
     }
 
     static KitRecipe Made(string kit, EarthworkLooks looks, float wide, float run, float rise, int count, EarthworkWear wear, int seed)
@@ -143,7 +174,7 @@ public sealed class StreetSteps
             {
                 int salt = 49300 + k * 17 + j * 3;
                 float to = j == slabs - 1 ? wide : wide * (j + 1 + (Seeded.Unit(seed, salt) - 0.5f) * 0.5f) / slabs, y = top - (1f - wear.upkeep) * 0.05f * Seeded.Unit(seed, salt + 1), end = to - (j == slabs - 1 ? 0f : 0.015f);
-                string look = Seeded.Unit(seed, salt + 2) < wear.Green * 0.4f ? looks.mossed : Seeded.Unit(seed, salt + 2) > 0.75f ? looks.stone : looks.coping;
+                string look = !looks.onEarth && Seeded.Unit(seed, salt + 2) < wear.Green * 0.4f ? looks.mossed : Seeded.Unit(seed, salt + 2) > 0.75f ? looks.onEarth ? looks.old : looks.stone : looks.coping;
                 var g = Skin(look, GrownShown.Whole);
                 EarthworkFace.Quad(g, new Vector3(x, y - Thick, front), new Vector3(x, y, front), new Vector3(end, y, front), new Vector3(end, y - Thick, front));
                 EarthworkFace.Quad(g, new Vector3(x, y, front), new Vector3(x, y, back), new Vector3(end, y, back), new Vector3(end, y, front));
@@ -151,9 +182,7 @@ public sealed class StreetSteps
                 if (j == slabs - 1) EarthworkFace.Quad(g, new Vector3(end, y - Thick, front), new Vector3(end, y, front), new Vector3(end, y, back), new Vector3(end, y - Thick, back));
                 x = to;
             }
-            if (k % PaintedEvery != 0) continue;
-            int next = Mathf.Min(count, k + PaintedEvery);
-            float high = up * next + Over, low = up * k + Over, deep = tread * next;
+            float high = up * (k + 1) + Over, low = up * k + Over, deep = tread * (k + 1);
             EarthworkFace.Quad(Skin(looks.old, GrownShown.Plain), new Vector3(0f, low - 0.05f, front), new Vector3(0f, high, front), new Vector3(wide, high, front), new Vector3(wide, low - 0.05f, front));
             EarthworkFace.Quad(Skin(looks.coping, GrownShown.Plain), new Vector3(0f, high, front), new Vector3(0f, high, deep), new Vector3(wide, high, deep), new Vector3(wide, high, front));
         }

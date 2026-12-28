@@ -218,10 +218,10 @@ City/Game/YardTold.cs
 City/Look/CityBlockSkin.cs
 City/Look/CityDoorSteps.cs
 City/Look/CityMarketPlace.cs
+City/Look/CityUnderfoot.cs
 City/Look/KitDoorstep.cs
 City/Look/KitOnGround.cs
 City/Look/SquareWater.cs
-City/Look/StreetUpkeep.cs
 City/Look/StreetWeeds.cs
 City/Scene/CapFolkAside.cs
 City/Scene/CapFolkLaid.cs
@@ -559,6 +559,7 @@ IslandMaker/City/HulkCityPieces.cs
 IslandMaker/City/HulkCityRigs.cs
 IslandMaker/City/HulkCraft.cs
 IslandMaker/City/HulkDailyWork.cs
+IslandMaker/City/HulkDecks.cs
 IslandMaker/City/HulkHall.cs
 IslandMaker/City/HulkHousehold.cs
 IslandMaker/City/HulkInside.cs
@@ -570,6 +571,7 @@ IslandMaker/City/HulkRoomPlan.cs
 IslandMaker/City/HulkRoomWalls.cs
 IslandMaker/City/HulkShapes.cs
 IslandMaker/City/HulkSkin.cs
+IslandMaker/City/HulkSquares.cs
 IslandMaker/City/HulkStreetKit.cs
 IslandMaker/City/HulkThings.cs
 IslandMaker/City/HulkWorkThings.cs
@@ -939,6 +941,7 @@ IslandMaker/Stem/StemSwitch.cs
 IslandMaker/StreetBed.cs
 IslandMaker/StreetGrades.cs
 IslandMaker/StreetTurns.cs
+IslandMaker/StreetUpkeep.cs
 IslandMaker/TrailsToViews.cs
 IslandMaker/TurfBank.cs
 IslandMaker/Way.cs

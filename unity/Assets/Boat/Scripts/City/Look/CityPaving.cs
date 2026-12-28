@@ -20,6 +20,13 @@ public sealed class CityPaving
 
     public readonly Dictionary<Surface, Skin> skins = new();
     public int streets, squares, doorQuays;
+    readonly CityPlan worn;
+
+    public CityPaving(CityPlan plan = null)
+    {
+        if (CityFloors.Earthen(plan)) worn = plan;
+    }
+
     public float metres, wet, raised;
 
     public Skin Of(Surface s)
@@ -41,8 +48,17 @@ public sealed class CityPaving
 
     public void Street(CityStreet street, System.Func<Vector2, float> ground, float lineHeight = float.NegativeInfinity)
     {
-        var pts = street.way.points;
-        if (pts.Count < 2) return;
+        if (street.way.points.Count < 2) return;
+        if (worn == null) Ribbon(street, street.way.points, ground, lineHeight);
+        else
+            foreach (var run in CityFloors.Runs(worn, street, ground))
+                if (run.floor == CityFloor.Stones) Ribbon(street, run.line, ground, lineHeight);
+        streets++;
+        metres += street.Length;
+    }
+
+    void Ribbon(CityStreet street, List<Vector3> pts, System.Func<Vector2, float> ground, float lineHeight)
+    {
         float half = Mathf.Max(0.6f, street.way.halfWidth);
         var line = new List<Vector2>();
         var laid = new List<float>();
@@ -86,8 +102,6 @@ public sealed class CityPaving
             Side(line, level, ground, -half, Surface.Wall, kerbed ? KerbLift : 0f);
             Side(line, level, ground, half, Surface.Wall, kerbed ? KerbLift : 0f);
         }
-        streets++;
-        metres += street.Length;
     }
 
     public void Strip(List<Vector2> line, System.Func<Vector2, float> ground, float from, float to, Surface surface, float lift, List<float> level = null)
@@ -158,9 +172,11 @@ public sealed class CityPaving
     public const int JointSpokes = 32;
     public int joints;
 
+    bool Trodden(CityArea area) => worn != null && CityFloors.Of(worn, area) == CityFloor.Worn;
+
     public void Joint(CityArea area, System.Func<Vector2, float> ground)
     {
-        if (!CityJoins.IsJoint(area) || area.radius <= 0f) return;
+        if (!CityJoins.IsJoint(area) || area.radius <= 0f || Trodden(area)) return;
         var k = Of(area.kind == CityJoins.LaneJoint ? Surface.Trodden : Surface.Paved);
         int first = k.Count, rings = Mathf.Max(1, Mathf.CeilToInt(area.radius / JointRing));
         k.vertices.Add(new Vector3(area.at.x, Mathf.Max(ground(area.at), area.top) + Above + JointLift, area.at.y));
@@ -264,6 +280,8 @@ public sealed class CityPaving
     public const float PathWide = 1.1f, PathLongest = 14f, PathFrom = 0.6f, PathStep = 0.5f, PathIn = 0.3f;
     public readonly List<(Vector2 from, Vector2 to)> paths = new();
     public float pathMetres;
+    public const float StandsMost = 0.7f;
+    public int leftOut;
 
     public void DoorPaths(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> ground)
     {
@@ -274,7 +292,12 @@ public sealed class CityPaving
             paths.Add((door, door + front * length));
             pathMetres += length;
             var way = CityDoorSteps.Way(door, front, floor, length, ground);
-            CityDoorSteps.Lay(Of(Surface.Path), way, door, front, ground);
+            if (worn != null && CityDoorSteps.Stands(way, door, front, ground) > StandsMost)
+            {
+                leftOut++;
+                continue;
+            }
+            if (worn == null || way.Exists(p => p.Step)) CityDoorSteps.Lay(Of(Surface.Path), way, door, front, ground);
             var laid = blocks.kits[kit];
             var solid = CityDoorSteps.Solid(way, door, front, laid.corner, laid.turn);
             if (blocks.held.TryGetValue(kit, out var known)) known.AddRange(solid);
@@ -307,6 +330,7 @@ public sealed class CityPaving
             var to = door + front * t;
             paths.Add((door, to));
             pathMetres += t;
+            if (worn != null) continue;
             var k = Of(Surface.Path);
             var side = new Vector2(front.y, -front.x) * (PathWide * 0.5f);
             int n = Mathf.Max(1, Mathf.CeilToInt(t / AcrossEvery));
@@ -335,6 +359,7 @@ public sealed class CityPaving
 
     public void Open(CityPlan plan, System.Func<Vector2, float> ground)
     {
+        if (worn != null) return;
         foreach (var a in plan.areas)
         {
             if (a.kind != CityOpen.Green) continue;
@@ -422,7 +447,7 @@ public sealed class CityPaving
 
     public void MarketFloor(Vector2 at, Vector2 front, float wide, float deep, System.Func<Vector2, float> ground)
     {
-        if (wide <= 0f || deep <= 0f) return;
+        if (wide <= 0f || deep <= 0f || worn != null) return;
         float w = wide + FloorBeyond * 2f, d = deep + FloorBeyond * 2f;
         Rect(at, front, w, d, ground, Surface.Square, SquareOver - Above);
         squareArea += w * d;
@@ -431,7 +456,7 @@ public sealed class CityPaving
 
     public void Earth(CityArea area, System.Func<Vector2, float> ground, float[] reach)
     {
-        if (!Paved(area) || reach == null || area.radius <= 0f) return;
+        if (worn != null || !Paved(area) || reach == null || area.radius <= 0f) return;
         Grid(area, ground, reach, Surface.Bare, Above + EarthUnder, SoftStep, SoftBand * 1.5f);
         int n = reach.Length;
         for (int i = 0; i < n; i++) earthArea += 0.5f * reach[i] * reach[(i + 1) % n] * Mathf.Sin(Mathf.PI * 2f / n);
@@ -441,7 +466,7 @@ public sealed class CityPaving
 
     public void Square(CityArea area, System.Func<Vector2, float> ground, float[] reach = null)
     {
-        if (!Paved(area)) return;
+        if (!Paved(area) || Trodden(area)) return;
         if (Grid(area, ground, reach, Surface.Square, SquareOver)) squares++;
     }
 

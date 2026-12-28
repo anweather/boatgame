@@ -59,7 +59,7 @@ public static class EarthworkFace
                 Vector3 a = P(x0, y0, h0, 0f), e = P(x0, y1, h0, 0.05f), c = P(x1, y1, h1, 0.05f), d = P(x1, y0, h1, 0f);
                 Quad(skin(look), a, e, c, d);
                 if (y1 < Mathf.Min(h0, h1)) Quad(skin(looks.rockOld), e, new Vector3(x0, y1, y1 * SquareShelf.Lean + 0.1f), new Vector3(x1, y1, y1 * SquareShelf.Lean + 0.1f), c);
-                if (wear.Green > 0.12f && U(seed, 60 + b * 13 + k) < wear.Green * 0.5f && y1 < Mathf.Min(h0, h1) - 0.2f) Tuft(skin(looks.turf), (e + c) * 0.5f, 0.6f, seed, b * 13 + k);
+                if (!looks.onEarth && wear.Green > 0.12f && U(seed, 60 + b * 13 + k) < wear.Green * 0.5f && y1 < Mathf.Min(h0, h1) - 0.2f) Tuft(skin(looks.turf), (e + c) * 0.5f, 0.6f, seed, b * 13 + k);
                 Marks(skin(looks.mark), a, d, c, e, wear, seed, b * 13 + k);
             }
             if (looks.nodule == null || !Flinted(b) || y0 < 0.3f) continue;

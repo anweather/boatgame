@@ -48,6 +48,17 @@ public sealed partial class StreetBeds
         return false;
     }
 
+    public bool StreetNear(Vector2 p, float within)
+    {
+        if (cells.TryGetValue(Key(p), out var list))
+            foreach (var (bed, k) in list)
+            {
+                bed.Nearest(k, p, out float off, out _);
+                if (off < within) return true;
+            }
+        return false;
+    }
+
     static bool AnyBy(List<(Vector2 at, float round)> list, Vector2 low, float across)
     {
         foreach (var (at, round) in list)

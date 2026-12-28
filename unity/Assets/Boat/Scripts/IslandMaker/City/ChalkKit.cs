@@ -81,6 +81,7 @@ public static class ChalkKit
         })
     {
         paving = new PavingSubstance(SubstanceKind.Chalk, PavingLaying.Flags),
+        floors = KitFloors.AllFlags,
         earthwork = new("chalk.chalk", CityLooks.OldChalk, CityLooks.GreyChalk, "chalk.flint", "chalk.sarsen", CityLooks.OldChalk, CityLooks.ChalkCut, "chalk.chalk", CityLooks.OldChalk, CityLooks.GreyChalk, CityLooks.ChalkCut, "chalk.flint", CityLooks.LipTurf),
         settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string>
         {

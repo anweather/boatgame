@@ -141,6 +141,11 @@ public sealed class CityFurniture
             if (!Spotted(ref p, plan, ways, kept)) continue;
             float y = p.kind == "bollard" && OnTheQuay(plan, p.at) ? Mathf.Max(ground(p.at), deck) : ground(p.at);
             if (p.kind == "bollard" && !BollardServes(y)) continue;
+            if (y < sea && CityDecks.Afloat(plan))
+            {
+                underSea++;
+                continue;
+            }
             var mesh = followed && city.following.TryGetValue(p.piece ?? "", out var along) ? Following(p, y, ground, along) : Shaped(p, y, city, FootingOf(plan.theme.id));
             if (mesh == null || mesh.skins.Count == 0) continue;
             if (p.kind == CitySquares.Stone && city != null && KitBuildings.Grained(city.id))

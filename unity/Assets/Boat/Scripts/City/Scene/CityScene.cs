@@ -57,6 +57,7 @@ public class CityScene : MonoBehaviour
     public int LaidFrames { get; private set; }
     public CityBlocks Blocks { get; private set; }
     public SquaresLaid Squares { get; private set; }
+    public CityUnderfoot Underfoot { get; private set; }
     public int SignsLaid { get; private set; }
     public string Waterfront { get; private set; } = "";
     public System.Threading.Tasks.Task<float> OnStreets { get; private set; }
@@ -259,6 +260,7 @@ public class CityScene : MonoBehaviour
         Paving = sums.paving;
         Blocks = sums.blocks;
         Squares = sums.squares;
+        Underfoot = sums.underfoot;
         Weeds = sums.weeds;
         Fronts = sums.fronts;
         Furniture = sums.furniture;

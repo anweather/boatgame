@@ -23,6 +23,10 @@ public sealed class SubstanceKind
     public static readonly SubstanceKind Chalk = new(Substance.Stone, "chalk", new TintRatio(2.4473685, 2.4864865, 2.4857143));
     public static readonly SubstanceKind Sarsen = new(Substance.Stone, "sarsen", new TintRatio(1.631579, 1.6216217, 1.5714286));
     public static readonly SubstanceKind CaveStone = new(Substance.Stone, "cave stone", new TintRatio(1.77, 1.7567568, 1.742));
+    public static readonly SubstanceKind Lava = new(Substance.Stone, "lava", new TintRatio(0.74, 0.66, 0.65));
+    public static readonly SubstanceKind Basalt = new(Substance.Stone, "basalt", new TintRatio(0.86, 0.88, 0.95));
+    public static readonly SubstanceKind BladeBone = new(Substance.Stone, "shoulder blade", new TintRatio(2.02, 1.98, 1.76));
+    public static readonly SubstanceKind SaltCrust = new(Substance.Stone, "salt crust", new TintRatio(2.24, 2.19, 2.22));
     public static readonly SubstanceKind Flax = new(Substance.Cloth, "flax", TintRatio.Same);
     public static readonly SubstanceKind Wool = new(Substance.Cloth, "wool", new TintRatio(0.94623655, 0.9770115, 1.027027));
     public static readonly SubstanceKind DarkSkin = new(Substance.Skin, "dark", new TintRatio(0.65454547, 0.63157894, 0.6153846));
@@ -36,7 +40,7 @@ public sealed class SubstanceKind
 
     public static readonly SubstanceKind[] Fish = { ForageFish, ReefFish, HunterFish, BottomFish, RoamerFish, NightFish };
 
-    public static readonly SubstanceKind[] All = { Oak, Ash, Pine, Palm, Flint, Chalk, Sarsen, CaveStone, Flax, Wool, DarkSkin, ForageFish, ReefFish, HunterFish, BottomFish, RoamerFish, NightFish };
+    public static readonly SubstanceKind[] All = { Oak, Ash, Pine, Palm, Flint, Chalk, Sarsen, CaveStone, Lava, Basalt, BladeBone, SaltCrust, Flax, Wool, DarkSkin, ForageFish, ReefFish, HunterFish, BottomFish, RoamerFish, NightFish };
 
     public static SubstanceKind Named(string name)
     {

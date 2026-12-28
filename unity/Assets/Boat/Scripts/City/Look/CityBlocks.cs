@@ -487,12 +487,12 @@ public sealed class CityBlocks
 
     public int walkPieces;
 
-    public void Walkways(CityPlan plan, System.Func<Vector2, float> ground, float sea)
+    public void Walkways(CityPlan plan, System.Func<Vector2, float> ground, float sea, CityUnderfoot underfoot = null)
     {
         var city = CityThemes.KitOf(plan.theme);
         if (!city.Lashed || !(waitingLaid ?? CommandLine.Has(KitBuildings.FlagOf(city.id)))) return;
         int before = kits.Count;
-        kits.AddRange(CityAfloat.Walkways(plan, ground, sea));
+        kits.AddRange(CityAfloat.Walkways(plan, ground, sea, underfoot));
         kits.AddRange(CityAfloat.Boardings(plan, kits, ground, sea));
         kits.AddRange(CityAfloat.Moored(plan, made, kept, ground, sea));
         walkPieces = kits.Count - before;
@@ -545,7 +545,7 @@ public sealed class CityBlocks
         {
             floorAt = street;
             causeways++;
-            KitDoorstep.Causeway(recipe, recipe.doors[0].at.x, recipe.doors[0].wide, away, KitBuildings.City(s.plot.type.kitCity).underFloor);
+            KitDoorstep.Causeway(recipe, recipe.doors[0].at.x, recipe.doors[0].wide, away, KitBuildings.City(s.plot.type.kitCity).underFloor, KitBuildings.City(s.plot.type.kitCity).earthwork);
         }
         var at = s.Corner(floorAt);
         kits.Add(new Laid(recipe, at, Facing(s.front), mirrored, s.plot));

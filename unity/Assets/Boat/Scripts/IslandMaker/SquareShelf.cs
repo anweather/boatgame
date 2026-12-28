@@ -54,7 +54,7 @@ public sealed class SquareShelf
     public float Shaped(Vector2 p, float off, float hill)
     {
         if (off <= 0f) return y;
-        return hill < y ? Mathf.Max(hill, y - Filled(p - at, off)) : Mathf.Min(hill, y + Cut(Mathf.Max(0f, off - On(shaved, p - at)), On(cut[0], p - at)));
+        return hill < y ? Mathf.Max(hill, y - Filled(p - at, off)) : Mathf.Min(hill, y + Cut(Mathf.Max(0f, off - On(shaved, p - at)), On(cut[0], p - at), behind));
     }
 
     float Filled(Vector2 d, float off)
@@ -68,10 +68,13 @@ public sealed class SquareShelf
         return down;
     }
 
-    public static float Cut(float off, float walled)
+    public const float BehindTheFace = 0.55f;
+    public float behind;
+
+    public static float Cut(float off, float walled, float behind = 0f)
     {
         float turf = off * TurfBank.Slope + TurfBank.Past(off);
-        return walled <= 0f ? turf : Mathf.Lerp(turf, Mathf.Min(FaceHigh, off / Lean) + Mathf.Max(0f, off - FaceHigh * Lean) * TurfBank.Slope + TurfBank.Past(off), walled);
+        return walled <= 0f ? turf : Mathf.Lerp(turf, Mathf.Min(FaceHigh, Mathf.Max(0f, off - behind) / Lean) + Mathf.Max(0f, off - FaceHigh * Lean) * TurfBank.Slope + TurfBank.Past(off), walled);
     }
 
     public static SquareShelf Found(System.Func<Vector2, float> hill, CityPlan plan, CityArea a, IReadOnlyList<CityStreet> streets, IReadOnlyList<SquareShelf> before)

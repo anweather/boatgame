@@ -90,7 +90,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             g.gorgeLook = new CliffLook(gorge.cliff, gorge.turf);
             if (JoinedRock.LayersIn(g.rock) == null) g.look = g.gorgeLook;
         }
-        if (g.rock == null && On && Folder != null) g.rock = Cliffs(island, g, island.heights);
+        if (g.rock == null && On && Folder != null) g.rock = Cliffs(island, g, StreetsOverRock.Heights(island));
         if (g.rock is not { } rock) return null;
         island.plan.Break((Vector2 at) => rock.StandsAt(at.x, at.y));
         return rock.Hole;
@@ -121,6 +121,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         var print = WorkKept.Print("broken rock", plan);
         print.Add(island.worldSeed);
         print.Add(island.n);
+        print.Add(plan.streetsByTheMetre ? 1 : 0);
         g.print = print.Said();
         RockWorked worked = null;
         CliffsAsked asked = null;
@@ -131,7 +132,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             return null;
         }
         if (plan.Grown != null) g.grow = () => GrownForest.Place(plan, island.heights, island.n, island.step);
-        return Broken(island, g, island.heights, asked, worked);
+        return Broken(island, g, StreetsOverRock.Heights(island), asked, worked);
     }
 
     static IBrokenRock Cliffs(RaisedIsland island, Made g, float[] heights)

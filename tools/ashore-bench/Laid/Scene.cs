@@ -162,7 +162,7 @@ public static class Scene
         {
             Map("_GrassOff", kept.wide, kept.deep, kept.cells, 1);
             Global("_GrassOffRect", kept.from.x - kept.cell * 0.5f, kept.from.y - kept.cell * 0.5f, 1f / (kept.cell * kept.wide), 1f / (kept.cell * kept.deep));
-            Global("_GrassOffRagged", plan.built == null ? 1f : 0f);
+            Global("_GrassOffRagged", plan.built == null || plan.cityGround != null ? 1f : 0f);
         }
         var p = plan.made != null ? GroundPalette.Of(plan.made) : plan.cay != null ? GroundPalette.Cay : HomeScene.Palette(plan);
         foreach (var (name, c) in new[] { ("_Sand", p.sand), ("_Grass", p.grass), ("_Lush", p.lush), ("_Dry", p.dry), ("_Earth", p.earth), ("_Rock", p.rock), ("_Worn", p.worn), ("_Litter", p.litter) }) Paint(name, c);
@@ -275,7 +275,7 @@ public static class Scene
                     lists[l].Add(place);
                     int band = away < 30f ? 0 : away < 300f ? 1 : 2;
                     triangles[band] += stand.levels[l].shape.Tris;
-                    if (away > 1f) dots += 0.5f * AreaOf(stand.levels[l].shape) * big / size * big / size * each * each / (away * away);
+                    if (away > 1f && size > 0f) dots += 0.5f * AreaOf(stand.levels[l].shape) * big / size * big / size * each * each / (away * away);
                     string kindOf = stand.name.Split(' ')[0];
                     if (!byKind.TryGetValue(kindOf, out var sums)) byKind[kindOf] = sums = new float[3];
                     sums[band] += stand.levels[l].shape.Tris;

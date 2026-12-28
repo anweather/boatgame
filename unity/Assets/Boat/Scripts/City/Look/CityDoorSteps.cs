@@ -22,6 +22,14 @@ public static class CityDoorSteps
         return Mathf.Max(ground(m), Mathf.Max(ground(m - side), ground(m + side))) + Lift;
     }
 
+    public static float Stands(List<Piece> way, Vector2 door, Vector2 front, System.Func<Vector2, float> ground)
+    {
+        float most = 0f;
+        foreach (var p in way)
+            if (p.from > Look * 0.5f) most = Mathf.Max(most, Mathf.Min(p.y0, p.y1) - ground(door + front * ((p.from + p.to) * 0.5f)));
+        return most;
+    }
+
     static float Lowest(Vector2 door, Vector2 front, float t, System.Func<Vector2, float> ground)
     {
         var m = door + front * t;

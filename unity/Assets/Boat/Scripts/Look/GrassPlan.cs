@@ -166,17 +166,12 @@ public static class GrassPlan
 
         void Fine(FineGround fine, Vector2 local, float within)
         {
-            bool near = false;
-            foreach (var v in fine.verts)
-                if ((new Vector2(v.x, v.z) - local).sqrMagnitude < within * within)
-                {
-                    near = true;
-                    break;
-                }
-            if (!near) return;
-            int from = verts.Count;
-            for (int k = 0; k < fine.verts.Length; k++)
+            var kept = new Dictionary<int, int>();
+            bool Near(int k) => (new Vector2(fine.verts[k].x, fine.verts[k].z) - local).sqrMagnitude < within * within;
+            int Taken(int k)
             {
+                if (kept.TryGetValue(k, out int at)) return at;
+                kept[k] = at = verts.Count;
                 var v = fine.verts[k];
                 var world = plan.centre + new Vector2(v.x, v.z);
                 verts.Add(v);
@@ -185,8 +180,13 @@ public static class GrassPlan
                 colors.Add(new Color(c.r, c.g, 0f, v.y < Lowest ? 0f : Clear(plan, world, fine.step / fine.k) * (1f - fine.grassless[k])));
                 var m = plan.made == null ? Color.clear : MadeLooks.Drawn(plan.made, new Vector2(v.x, v.z), out _, out _);
                 looks.Add(new Vector4(m.r, m.g, m.b, m.a));
+                return at;
             }
-            foreach (int t in fine.tris) tris.Add(from + t);
+            for (int t = 0; t < fine.tris.Length; t += 3)
+            {
+                if (!Near(fine.tris[t])) continue;
+                for (int c = 0; c < 3; c++) tris.Add(Taken(fine.tris[t + c]));
+            }
         }
 
         void Grows(int a, int b, int c)

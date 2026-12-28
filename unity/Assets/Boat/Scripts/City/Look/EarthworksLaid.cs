@@ -20,6 +20,8 @@ public sealed class EarthworksLaid
     }
 
     public readonly List<Piece> pieces = new();
+    public const float HoldsLeast = 0.45f;
+    public int heldNothing;
     readonly CityPlan plan;
     readonly CityBlocks blocks;
     readonly System.Func<Vector2, float> ground;
@@ -43,7 +45,7 @@ public sealed class EarthworksLaid
         return most;
     }
 
-    public string Said() => string.Format(System.Globalization.CultureInfo.InvariantCulture, "earthworks: {0} pieces; round the squares {1:0} m of wall and {2:0} m of cut face, {3:0} m of street sides; the highest wall {4:0.0} m, the highest face {5:0.0} m", pieces.Count, Metres(false, false), Metres(true, false), Metres(false, true), Highest(false), Highest(true));
+    public string Said() => string.Format(System.Globalization.CultureInfo.InvariantCulture, "earthworks: {0} pieces; round the squares {1:0} m of wall and {2:0} m of cut face, {3:0} m of street sides; the highest wall {4:0.0} m, the highest face {5:0.0} m; {6} stretches of cut with nothing to hold left out", pieces.Count, Metres(false, false), Metres(true, false), Metres(false, true), Highest(false), Highest(true), heldNothing);
 
     EarthworksLaid(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> ground)
     {
@@ -51,6 +53,7 @@ public sealed class EarthworksLaid
         upkeep = new StreetUpkeep(plan);
         var city = CityThemes.KitOf(plan.theme);
         (kit, looks) = (city?.id, city?.earthwork ?? EarthworkLooks.Plain);
+        if (CityFloors.Earthen(plan)) looks = looks.OnEarth();
     }
 
     public static EarthworksLaid Lay(CityPlan plan, CityBlocks blocks, IReadOnlyList<EarthRun> runs, System.Func<Vector2, float> ground)
@@ -86,9 +89,9 @@ public sealed class EarthworksLaid
 
     Spot Measured(EarthRun r, Vector2 at, float level, Vector2 outward)
     {
-        float other = ground(at + outward * (r.face ? FaceOut : OutsideBy));
+        float back = r.face && r.area?.shelf != null ? r.area.shelf.behind : 0f, other = ground(at + outward * (r.face ? FaceOut + back : OutsideBy));
         if (!r.face) return new Spot { at = at, level = level, other = Mathf.Clamp(other, level - TallestSide, level) };
-        for (float off = 0.5f; off < FaceOut; off += 0.25f) other = Mathf.Max(other, Mathf.Min(ground(at + outward * off), level + off / SquareShelf.Lean));
+        for (float off = 0.5f; off < FaceOut; off += 0.25f) other = Mathf.Max(other, Mathf.Min(ground(at + outward * (off + back)), level + off / SquareShelf.Lean));
         return new Spot { at = at, level = level, other = Mathf.Clamp(other, level, level + SquareShelf.FaceHigh) };
     }
 
@@ -132,6 +135,11 @@ public sealed class EarthworksLaid
                 var m = At(run, along, length * (k + j / 4f) / count);
                 heights.Add(Mathf.Max(0.05f, Mathf.Abs(m.level - m.other)));
                 highest = Mathf.Max(highest, heights[j]);
+            }
+            if (r.face && highest < HoldsLeast)
+            {
+                heldNothing++;
+                continue;
             }
             var mid = (a.at + b.at) * 0.5f;
             var (age, keep) = Kept(r, mid);

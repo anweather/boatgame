@@ -65,6 +65,8 @@ public sealed partial class PavedStreets
     public float kerbMetres;
 
     readonly PavingLaying how;
+    readonly bool partly;
+    readonly Dictionary<Piece, Block> drawnOn = new();
     readonly Func<Vector2, float> ground;
     readonly List<Piece> all = new();
     readonly List<Block> blocks = new();
@@ -83,13 +85,15 @@ public sealed partial class PavedStreets
         how = paving.laying;
         upkeep = new StreetUpkeep(plan);
         foreach (var b in buildings) Walled(b);
+        partly = CityFloors.Earthen(plan);
         foreach (var a in plan.areas)
-            if (a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a))) Square(a);
+            if (!partly && a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a))) Square(a);
         foreach (var s in plan.streets)
-            if (s.way.points.Count > 1) Ribbon(s.way.points, Mathf.Max(0.6f, s.way.halfWidth), s.level, (s.main ? 2 : StreetUpkeep.Lane(s) ? 5 : s.rank == RoadRank.Major ? 3 : 4) * 100000, !StreetUpkeep.Lane(s), upkeep.Along(s));
+            if (s.way.points.Count > 1 && (!partly || CityFloors.Flagged(plan, s))) Ribbon(s.way.points, Mathf.Max(0.6f, s.way.halfWidth), s.level, (s.main ? 2 : StreetUpkeep.Lane(s) ? 5 : s.rank == RoadRank.Major ? 3 : 4) * 100000, !StreetUpkeep.Lane(s), upkeep.Along(s));
         foreach (var e in plan.waterfront)
-            if (e.door && e.kind == CityEdgeKind.Quay && e.line.Count > 1) Ribbon(e.line.Select(p => new Vector3(p.x, 0f, p.y)).ToList(), Mathf.Max(0.6f, e.half), false, 600000, false, upkeep.Quay);
-        foreach (var (from, to) in doors) Ribbon(new List<Vector3> { new(from.x, 0f, from.y), new(to.x, 0f, to.y) }, DoorHalf, false, 700000, false, upkeep.Door);
+            if (!partly && e.door && e.kind == CityEdgeKind.Quay && e.line.Count > 1) Ribbon(e.line.Select(p => new Vector3(p.x, 0f, p.y)).ToList(), Mathf.Max(0.6f, e.half), false, 600000, false, upkeep.Quay);
+        if (!partly)
+            foreach (var (from, to) in doors) Ribbon(new List<Vector3> { new(from.x, 0f, from.y), new(to.x, 0f, to.y) }, DoorHalf, false, 700000, false, upkeep.Door);
         pieces = all.Count;
         Yield();
         foreach (var p in all.Where(p => p.level != null).OrderBy(p => p.order)) Meets(p);
@@ -100,7 +104,11 @@ public sealed partial class PavedStreets
         Pack();
         laid = new PavingLaid(paving, Seed, new Vector2(0.01f, 0.01f), new Vector2(packedWide * how.wide - 0.01f, packedDeep * how.deep - 0.01f), Lies, share: LowWork.For);
         LowWork.For(0, blocks.Count, i => blocks[i].sets = Sets(blocks[i]));
-        foreach (var b in blocks) Grid(b.sets);
+        foreach (var b in blocks)
+        {
+            Grid(b.sets);
+            if (b.kerb == null) drawnOn[b.piece] = b;
+        }
         foreach (var c in tiles.Values.Where(c => c.triangles.Count > 0))
         {
             var sum = Vector3.zero;
