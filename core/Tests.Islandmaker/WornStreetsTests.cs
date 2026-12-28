@@ -31,6 +31,16 @@ public class WornStreetsTests
     }
 
     [Test]
+    public void AWorkedFaceLeavesItsGrainToTheStuffItIsMadeOf()
+    {
+        foreach (var city in KitBuildings.All)
+        {
+            var r = EarthworkFace.Make(city.id, city.earthwork, 3f, new System.Collections.Generic.List<float> { 1.5f, 1.8f, 2f, 1.9f, 1.6f }, 0f, 0f, new EarthworkWear(0.7f, 0.4f), 7, Vector2.zero);
+            foreach (var g in r.grown.Where(g => g.uvs.Count > 0)) Assert.That(KitPaintings.Of(g.look), Is.Not.Null, $"{g.look} in {city.id} would be drawn flat");
+        }
+    }
+
+    [Test]
     public void ADecksWalkedStripsReachFromEndToEndAndNeverPastItsSides([Values(0, 1, 2, 3)] int kind)
     {
         const float wide = 7f, deep = 3.6f;

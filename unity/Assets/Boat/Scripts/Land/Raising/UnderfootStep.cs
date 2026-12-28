@@ -82,21 +82,25 @@ public sealed partial class UnderfootStep : RaisingStep
 
     static readonly List<Material> looks = new();
 
+    static readonly List<SubMeshDescriptor> cut = new();
+
+    public static void InRuns(Mesh mesh, IReadOnlyList<UnderfootCells.Run> runs)
+    {
+        const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
+        var bounds = mesh.bounds;
+        int corners = mesh.vertexCount;
+        cut.Clear();
+        foreach (var run in runs) cut.Add(new SubMeshDescriptor(run.first, run.count, MeshTopology.Triangles) { bounds = bounds, vertexCount = corners });
+        mesh.SetSubMeshes(cut, quick);
+        mesh.bounds = bounds;
+    }
+
     static void ByCells(Piece p, Vector3 eye, bool shows, bool wet, Material land)
     {
         if (!p.cells.Look(eye, shows, wet)) return;
-        const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
-        var bounds = p.mesh.bounds;
-        int corners = p.mesh.vertexCount;
         looks.Clear();
-        p.mesh.subMeshCount = p.cells.Runs.Count;
-        for (int r = 0; r < p.cells.Runs.Count; r++)
-        {
-            var run = p.cells.Runs[r];
-            p.mesh.SetSubMesh(r, new SubMeshDescriptor(run.first, run.count, MeshTopology.Triangles) { bounds = bounds, vertexCount = corners }, quick);
-            looks.Add(run.near ? NearOf(land) : land);
-        }
-        p.mesh.bounds = bounds;
+        foreach (var run in p.cells.Runs) looks.Add(run.near ? NearOf(land) : land);
+        InRuns(p.mesh, p.cells.Runs);
         p.drawn.SetSharedMaterials(looks);
     }
 

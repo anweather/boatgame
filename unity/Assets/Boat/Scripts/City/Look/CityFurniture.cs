@@ -150,6 +150,11 @@ public sealed class CityFurniture
             }
             var mesh = followed && city.following.TryGetValue(p.piece ?? "", out var along) ? Following(p, y, ground, along) : Shaped(p, y, city, FootingOf(plan.theme.id));
             if (mesh == null || mesh.skins.Count == 0) continue;
+            if (p.kind != "bollard" && p.kind != "jaw gate" && Floats(mesh, ground))
+            {
+                tooSteep++;
+                continue;
+            }
             if (p.kind == CitySquares.Stone && city != null && KitBuildings.Grained(city.id))
                 foreach (var k in mesh.skins) surfaces.Add(k.look);
             Into(mesh, TileOf(p.at, SmallLevels.ClassOf(SizeOf(mesh))));
@@ -163,6 +168,19 @@ public sealed class CityFurniture
         foreach (var tile in tiles.Values)
             for (int i = 0; i < tile.skins.Count; i++)
                 if (surfaces.Contains(tile.skins[i].look)) tile.skins[i] = KitGrain.Laid(tile.skins[i]);
+    }
+
+    public const float FloatsBy = 0.9f;
+    public int tooSteep;
+
+    public static bool Floats(KitMesh mesh, System.Func<Vector2, float> ground)
+    {
+        Vector2 lo = Vector2.one * float.MaxValue, hi = -lo;
+        foreach (var k in mesh.skins)
+            foreach (var v in k.vertices) (lo, hi) = (Vector2.Min(lo, new Vector2(v.x, v.z)), Vector2.Max(hi, new Vector2(v.x, v.z)));
+        var mid = (lo + hi) * 0.5f;
+        float a = ground(new Vector2(lo.x, mid.y)), b = ground(new Vector2(hi.x, mid.y)), c = ground(new Vector2(mid.x, lo.y)), d = ground(new Vector2(mid.x, hi.y));
+        return Mathf.Max(Mathf.Abs(a - b), Mathf.Abs(c - d)) > FloatsBy;
     }
 
     public void Beside(CityPlan plan, StreetSides sides)
@@ -368,6 +386,6 @@ public sealed class CityFurniture
         parts.Sort(System.StringComparer.Ordinal);
         var why = new List<string>();
         foreach (var kv in blockers) why.Add(kv.Value + " by a " + kv.Key);
-        return string.Join(", ", parts) + (why.Count > 0 ? " (left out: " + string.Join(", ", why) + ")" : "") + string.Format(System.Globalization.CultureInfo.InvariantCulture, "; {3} moved off a street's way or a door, {4} left out with no room, {5} left out under a building that has its own, {6} stalls held under the market's arches, {7} kept off a coastal tower, {8} bollards left out under the sea, {9} out of a boat's reach over it; {0} within a street's width, {1} at a door; {2} tiles", onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings, heldBy, byTower, underSea, outOfReach);
+        return string.Join(", ", parts) + (why.Count > 0 ? " (left out: " + string.Join(", ", why) + ")" : "") + string.Format(System.Globalization.CultureInfo.InvariantCulture, "; {3} moved off a street's way or a door, {4} left out with no room, {5} left out under a building that has its own, {6} stalls held under the market's arches, {7} kept off a coastal tower, {8} bollards left out under the sea, {9} out of a boat's reach over it, {10} left off ground too steep to stand on; {0} within a street's width, {1} at a door; {2} tiles", onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings, heldBy, byTower, underSea, outOfReach, tooSteep);
     }
 }
