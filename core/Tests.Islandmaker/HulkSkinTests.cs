@@ -53,7 +53,7 @@ public class HulkSkinTests
         System.Threading.Tasks.Parallel.ForEach(Ships, b =>
         {
             var h = HulkLandingKit.FormOf(b);
-            var gates = HulkLanding.GatesOf(b, h);
+            var gates = HulkLanding.GatesOf(b, h, HulkLanding.Plan);
             var r = HulkLandingKit.Make(b);
             for (int l = 0; l < Levels.Length; l++)
             {

@@ -97,6 +97,7 @@ public static class Program
             return 0;
         }
         if (args[0] == "kinds-weighed") return KindsWeighed.Said(args[1], args.Length > 2 && !args[2].StartsWith("-") ? args[2] : null);
+        if (args[0] == "hulks-made") return HulkMade.Said(args[1], args[2], (int)Number(args, "seed", 0f), (int)Number(args, "seeds", 1f));
         if (args[0] == "city-new") return CityStarted.Said(args[1], args[2], args[3], args[4]);
         if (args[0] == "city-stone") return CityStone.Said(args[1], (int)Number(args, "seed", 1f), (int)Number(args, "seeds", 10f));
         if (args[0] == "city-made")
@@ -167,12 +168,13 @@ public static class Program
         UnderfootLook.On = args.Contains("--underfoot");
         if (CutLeaves.On)
         {
-            var own = args[3] is "cay" or "near" or "valley" or "home" ? null : args[3] == "forest" ? LeafSheet.Forest : FreshScene.Is(args[3]) ? IslandLeaves.Of(FreshScene.RecipeOf(Word(args, "recipe")).land.biome) : IslandLeaves.Of(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])).recipe.biome.id);
+            var own = args[3] is "cay" or "near" or "valley" or "home" ? null : args[3] == "forest" ? LeafSheet.Forest : args[3].StartsWith("hulks") ? IslandLeaves.Of(HulkScene.RecipeOf(Word(args, "recipe")).land.biome) : FreshScene.Is(args[3]) ? IslandLeaves.Of(FreshScene.RecipeOf(Word(args, "recipe")).land.biome) : IslandLeaves.Of(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])).recipe.biome.id);
             Stands.Sheet = own;
             if (own is { } sheet) SheetTo(Path.Combine(folder, $"sprays{Stand.OwnSheet}.f32"), IslandSprayPaint.Sheet(sheet));
             for (int k = 0; k < CutLeaves.Sheets; k++) SheetTo(Path.Combine(folder, $"sprays{k}.f32"), SprayPaint.Sheet(k));
         }
-        if (FreshScene.Is(args[3])) FreshScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
+        if (args[3] == "hulks") HulkScene.Write(folder, seed, asked, view, args.Contains("--plants"));
+        else if (FreshScene.Is(args[3])) FreshScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
         else if (args[3] is "cay" or "near" or "valley") PlaceScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
         else if (args[3] is "home" or "forest") HomeScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
         else Scene.Write(folder, seed, IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])), asked, view, args.Contains("--plants"));

@@ -29,6 +29,7 @@
 #   trade    the asks, the coins and the stalls in play (#1560, #1564): the hands on a board, a mat and a heap of coins, what is drawn of them, the host's one book and the gull; above the city, whose home village and near isle it stands in
 #   city     a great city in play (C38): its ground, streets and quay drawn from its plan, and its own scene
 #   freshcity a great city planned land first on worn ground (#1792), an experiment above the island maker
+#   hulkcity a city of lashed hulks planned water first (#1794), an experiment beside the fresh city, whose reading of an island it asks
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   citykindfaces the city kind's words (the study docs/design/studies/city-kind/): the record naming a great city's seven parts by
 #            their ids, above the world and below every part, so the parts can share it without knowing each other
@@ -91,6 +92,7 @@ module citykindfaces uses world
 module kit      uses world materials citykindfaces
 module islandmaker uses world landplan paths citykindfaces materials kit
 module freshcity uses world landplan paths citykindfaces materials kit islandmaker
+module hulkcity uses world landplan islandmaker kit freshcity materials
 module legend   uses world landplan sky air islandmaker
 module dinosaurs uses world landplan sky air islandmaker legend land
 module legendshown uses world landplan sky air islandmaker legend land life look
@@ -146,6 +148,7 @@ assembly Boat.Kit        Scripts/Kit/          kit
 assembly Boat.KitDrawn   Scripts/Kit/Drawn/    +Boat.World +Boat.Materials +Boat.Kit
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.FreshCity  Scripts/FreshCity/    freshcity
+assembly Boat.HulkCity   Scripts/HulkCity/     hulkcity
 assembly Boat.CityKinds  Scripts/CityKinds/    citykind
 assembly Boat.Chart       Scripts/Chart/        chart
 assembly Boat.Asks        Scripts/Asks/         asks
@@ -268,6 +271,7 @@ Scripts/Strike/                    strike
 Scripts/Meteor/                    meteor
 Scripts/IslandMaker/               islandmaker
 Scripts/FreshCity/                 freshcity
+Scripts/HulkCity/                  hulkcity
 Scripts/CityKinds/                 citykind
 Scripts/CityKinds/Faces/           citykindfaces
 Scripts/Kit/                       kit

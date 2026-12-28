@@ -1771,6 +1771,19 @@
     <GameModuleFile Include="$(Game)FreshCity/Stairways.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/SteppedWalls.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/TideFlats.cs"                               Module="freshcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkBerths.cs"                               Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkCity.cs"                                 Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkFan.cs"                                  Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkFolk.cs"                                 Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkHighWay.cs"                              Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkLeeSide.cs"                              Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkNetRounds.cs"                            Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkPack.cs"                                 Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkPromises.cs"                             Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkRecipe.cs"                               Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkRecipeRead.cs"                           Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkWater.cs"                                Module="hulkcity" />
+    <GameModuleFile Include="$(Game)HulkCity/HulkWorks.cs"                                Module="hulkcity" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LegendGrounds.cs"           Module="legend" />
     <GameModuleFile Include="$(Game)Legend/BeastBones.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/BeastFlesh.cs"                                 Module="legend" />
