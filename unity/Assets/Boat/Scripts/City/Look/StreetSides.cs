@@ -62,7 +62,7 @@ public sealed class StreetSides
     public static StreetSides Lay(CityPlan plan, CityBlocks blocks, CityUnderfoot underfoot, System.Func<Vector2, float> ground, float sea)
     {
         var made = new StreetSides(plan, underfoot, ground, sea);
-        if (!CityFloors.Earthen(plan)) return made;
+        if (!CityFloors.Earthen(plan) && !(plan.wornEdges && CityFloors.On)) return made;
         foreach (var d in blocks.Doors()) Into(made.doors, d.door - Vector2.one * NearDoor, d.door + Vector2.one * NearDoor, d);
         foreach (var s in plan.streets) made.Know(s);
         foreach (var a in plan.areas)
@@ -76,7 +76,7 @@ public sealed class StreetSides
     {
         if (s.kind == CityStreetKind.Bridge) return;
         foreach (var run in CityFloors.Runs(plan, s, ground))
-            if (run.floor == CityFloor.Worn) Along(s, run.line);
+            if (run.floor == CityFloor.Worn || plan.wornEdges && run.floor == CityFloor.Flags) Along(s, run.line);
     }
 
     void Know(CityStreet s)
@@ -112,9 +112,11 @@ public sealed class StreetSides
         if ((at - plan.market).magnitude < plan.marketRadius) return true;
         if (!streets.TryGetValue(CellOf(at), out var held)) return false;
         foreach (var s in held)
-            if (s.way.Nearest(at, out _) < (CityFloors.Of(plan, s, KitFloors.Dry) == CityFloor.Worn ? CityTrodden.Bare(upkeep, s, at) : s.way.halfWidth) + past) return true;
+            if (s.way.Nearest(at, out _) < Trod(s, at) + past) return true;
         return false;
     }
+
+    float Trod(CityStreet s, Vector2 at) => CityFloors.Of(plan, s, KitFloors.Dry) == CityFloor.Worn ? CityTrodden.Bare(upkeep, s, at) : s.way.halfWidth;
 
     float Thick(Vector2 at, float door)
     {
@@ -151,7 +153,7 @@ public sealed class StreetSides
 
     void Beside(CityStreet s, Vector2 mid, Vector2 outward, Vector2 way)
     {
-        float bare = CityTrodden.Bare(upkeep, s, mid);
+        float bare = Trod(s, mid);
         var seedAt = mid + outward;
         var edge = mid + outward * bare + way * (Every * (U(seedAt, 1) - 0.5f));
         var (door, shut) = DoorBy(edge);

@@ -17,14 +17,16 @@ public sealed class FreshStrip
 
 public sealed class Levelled
 {
-    public const float WallHigh = 2.6f, Drop = 1f, WallsApart = 1.6f, BehindBy = 0.55f, HallWide = 14f, HeldFrom = 0.45f, WorthShare = 0.42f, HouseDeep = 13.5f, LeastDeep = 7.9f, Shoulder = 0.7f, CartGrade = 0.1f, SideGrade = 0.13f, TerraceGrade = 0.045f, Turf = 0.67f, Edge = 420f, OverSea = 2f, OverDeck = 1.55f, Look = 1f, Fine = 0.5f;
+    public const float WallHigh = 2.6f, CoreWallHigh = 4f, Drop = 1f, WallsApart = 1.6f, BehindBy = 0.55f, HallWide = 14f, HeldFrom = 0.45f, Shows = 1f, BankRound = 1.5f, FootAt = 0.9f, WorthShare = 0.42f, HouseDeep = 13.5f, LeastDeep = 7.9f, Shoulder = 0.7f, CartGrade = 0.1f, SideGrade = 0.13f, TerraceGrade = 0.045f, Turf = 0.67f, Edge = 420f, OverSea = 2f, OverDeck = 1.55f, Look = 1f, Fine = 0.5f;
     public const float MarketRadius = 19f, QuayRadius = 14f, GreatRadius = 15f;
+
+    public const int ShownRound = 4, ShortestWall = 7, BankPasses = 6;
 
     public readonly MainWays main;
     public readonly LandRead read;
     public readonly LandField before;
     public LandField ground;
-    public readonly List<FreshCourt> courts = new();
+    public readonly List<FreshCourt> courts = new(), corners = new();
     public readonly List<FreshWay> ways = new();
     public readonly List<FreshStrip> strips = new();
     public readonly List<EarthRun> runs = new();
@@ -51,11 +53,7 @@ public sealed class Levelled
         }
         ways.Add(hard);
         HallGround();
-        foreach (var w in FreshTerraces.Traced(this))
-        {
-            Graded(w, TerraceGrade);
-            if (Share(Deepened(w)) > WorthShare) ways.Add(w);
-        }
+        ways.AddRange(FreshTerraces.Traced(this));
         Again();
     }
 
@@ -182,12 +180,12 @@ public sealed class Levelled
             for (int k = 0; k < n; k++)
             {
                 var way = Side(w, k, side);
-                float y = w.line[k].y, t = Shoulder;
+                float y = w.line[k].y, t = Shoulder, high = HighestWall(w.Flat(k) + way * (w.half + LeastDeep * 0.5f));
                 if (Worth(w))
                     for (float r = 1f; r <= HouseDeep; r += 0.5f)
                     {
                         var p = w.Flat(k) + way * (w.half + r);
-                        if (Mathf.Abs(before[p] - y) > WallHigh + 0.2f || !Kept(p, w.main)) break;
+                        if (Mathf.Abs(before[p] - y) > high + 0.2f || !Kept(p, w.main)) break;
                         t = r;
                     }
                 deep[k] = t;
@@ -203,6 +201,8 @@ public sealed class Levelled
         return s;
     }
 
+    public bool WorthLevelling(FreshWay w, out float share) => (share = Share(Deepened(w))) > WorthShare;
+
     static float Share(FreshStrip s)
     {
         int holds = 0;
@@ -211,6 +211,10 @@ public sealed class Levelled
                 if (deep >= LeastDeep) holds++;
         return holds / (2f * s.deep[0].Length);
     }
+
+    public static bool Dense(District d) => d?.kind is Districts.Core or Districts.MarketPlace or Districts.Quay or Districts.Great;
+
+    public float HighestWall(Vector2 p) => Dense(main.districts.At(p)) ? CoreWallHigh : WallHigh;
 
     static bool Worth(FreshWay w) => w.kind != CityStreetKind.Lane;
 
@@ -241,6 +245,12 @@ public sealed class Levelled
             }
         for (int o = 0; o < bank.Length; o++)
             if (owner[o] < 0 && !float.IsNaN(bank[o])) ground.v[o] = bank[o];
+        foreach (var c in corners)
+            foreach (int o in Round(c.at, c.radius + 0.8f))
+            {
+                ground.v[o] = c.y;
+                owner[o] = 1000 + courts.Count + corners.IndexOf(c);
+            }
         cut = filled = 0f;
         for (int o = 0; o < ground.v.Length; o++)
         {
@@ -282,7 +292,7 @@ public sealed class Levelled
                 }
                 else if (off < 6f && owner[o] < 0)
                 {
-                    float free = Mathf.Abs(h - y) > Drop && off < 3f ? WallHigh + 0.4f : 0f, to = Mathf.Clamp(h, y - off * Turf - free, y + off * Turf + free);
+                    float free = Mathf.Abs(h - y) > Drop && off < 3f ? HighestWall(p) + 0.4f : 0f, to = Mathf.Clamp(h, y - off * Turf - free, y + off * Turf + free);
                     if (float.IsNaN(bank[o]) || Mathf.Abs(to - h) > Mathf.Abs(bank[o] - h)) bank[o] = to;
                 }
             }
@@ -325,7 +335,7 @@ public sealed class Levelled
         held.Clear();
         foreach (bool face in new[] { false, true })
         {
-            for (int i = 0; i < courts.Count; i++) RoundTheCourt(i, face);
+            for (int i = 0; i < courts.Count + corners.Count; i++) RoundTheCourt(i, face);
             for (int i = 0; i < strips.Count; i++)
                 for (int side = 0; side < 2; side++) Along(i, side, face);
         }
@@ -354,7 +364,7 @@ public sealed class Levelled
 
     void RoundTheCourt(int which, bool face)
     {
-        var c = courts[which];
+        var c = which < courts.Count ? courts[which] : corners[which - courts.Count];
         var at = new List<Vector3>();
         var outward = new List<Vector2>();
         int n = Mathf.RoundToInt((c.radius + 1f) * Mathf.PI * 2f);
@@ -404,6 +414,61 @@ public sealed class Levelled
                 runs.Add(run);
             }
         }
+    }
+
+    public void Bared(System.Func<Vector2, bool> built)
+    {
+        var banked = new List<Vector2>();
+        var before = runs.ToArray();
+        runs.Clear();
+        foreach (var run in before) Showing(run, banked);
+        Eased(banked, built);
+    }
+
+    void Showing(EarthRun run, List<Vector2> banked)
+    {
+        EarthRun part = null;
+        for (int k = 0; k < run.line.Count; k++)
+        {
+            if (Shown(run, k) <= Shows)
+            {
+                banked.Add(new Vector2(run.line[k].x, run.line[k].z));
+                Kept(part, run);
+                part = null;
+                continue;
+            }
+            part ??= new EarthRun { name = run.name, street = run.street, face = run.face };
+            part.line.Add(run.line[k]);
+            part.outward.Add(run.outward[k]);
+        }
+        Kept(part, run);
+    }
+
+    void Eased(List<Vector2> banked, System.Func<Vector2, bool> built)
+    {
+        var cells = new HashSet<int>();
+        foreach (var p in banked)
+            foreach (int o in Round(p, BankRound))
+                if (owner[o] is < 1000 or >= 2000 && !OnAWay(ground.At(o)) && !built(ground.At(o))) cells.Add(o);
+        var order = new List<int>(cells);
+        order.Sort();
+        for (int pass = 0; pass < BankPasses; pass++)
+            foreach (int o in order) ground.v[o] = (ground.v[o] * 2f + ground.v[o - 1] + ground.v[o + 1] + ground.v[o - before.wide] + ground.v[o + before.wide]) / 6f;
+    }
+
+    float Shown(EarthRun run, int at)
+    {
+        float sum = 0f;
+        int from = Mathf.Max(0, at - ShownRound), to = Mathf.Min(run.line.Count - 1, at + ShownRound);
+        for (int k = from; k <= to; k++) sum += run.line[k].y - ground[new Vector2(run.line[k].x, run.line[k].z) + run.outward[k] * FootAt];
+        return sum / (to - from + 1);
+    }
+
+    void Kept(EarthRun part, EarthRun of)
+    {
+        if (part == null || part.line.Count < ShortestWall) return;
+        runs.Add(part);
+        if (held.Contains(of)) held.Add(part);
     }
 
     void FootFree(EarthRun run)

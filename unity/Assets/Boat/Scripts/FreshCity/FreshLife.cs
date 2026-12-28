@@ -5,7 +5,7 @@ using UnityEngine;
 // Step 8 of a fresh city (#1792): work and life. What the planner found is told as the plain record every part of the game reads (CityPlan: streets, places, plots, what stands in the streets), with none of today's planner asked: the paving, the squares' rules, the houses, the walls and the people take it from there. Then what the days need: lamps where the next is always seen, a well, a trough, a tree or a bench at the corners given to them, nets and boats by the landing, wood and barrels in the lanes, fields and gardens on the good soil.
 public sealed class FreshLife
 {
-    public const float LampMain = 15f, LampSide = 24f, Carry = 85f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, CornerRound = 4.2f, PierPast = 14f, GardenRound = 42f, FieldRound = 95f, SquareSunk = 0.1f, Tucked = 1f;
+    public const float LampMain = 15f, LampSide = 24f, Carry = 85f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, PierPast = 14f, GardenRound = 42f, FieldRound = 95f, SquareSunk = 0.1f, Tucked = 1f;
 
     public readonly FreshPlots plots;
     public readonly Levelled level;
@@ -24,6 +24,7 @@ public sealed class FreshLife
             theme = theme, name = name, centre = districts.market, market = districts.market, marketRadius = Levelled.MarketRadius, radius = 260f, wind = districts.read.land.weatherFrom,
             quay = harbour.shore, seaward = harbour.seaward, quayEnd = harbour.shore + harbour.seaward * (harbour.deepOff + PierPast), housesWanted = plots.Houses, landShare = 1f,
         };
+        plan.wornEdges = true;
         plan.anchorage = plan.quayEnd + harbour.seaward * 40f;
         plan.materials = theme.own;
         Streets();
@@ -105,7 +106,7 @@ public sealed class FreshLife
         foreach (var c in level.courts)
             plan.areas.Add(new CityArea { kind = c.kind == "market" ? CityYard.Square : CityPlaces.Kind, name = c.kind == "market" ? null : c.name, at = c.at, radius = c.radius, width = c.radius * 2f, depth = c.radius * 2f, top = c.y, whole = true, use = c.kind == "market" ? null : CityPlaces.Sarsen });
         foreach (var c in plots.streets.corners)
-            if (c.reason is "well" or "tree" or "shrine") plan.areas.Add(new CityArea { kind = CityPlaces.Kind, name = $"{c.ways[0].name} corner", at = c.at, radius = CornerRound, width = CornerRound * 2f, depth = CornerRound * 2f, top = c.y, whole = true, use = c.reason == "well" ? CityPlaces.Well : CityPlaces.Yard });
+            if (SideStreets.Square(c)) plan.areas.Add(new CityArea { kind = CityPlaces.Kind, name = $"{c.ways[0].name} corner", at = c.at, radius = SideStreets.CornerRound, width = SideStreets.CornerRound * 2f, depth = SideStreets.CornerRound * 2f, top = c.y, whole = true, use = c.reason == "well" ? CityPlaces.Well : CityPlaces.Yard });
     }
 
     void Greens()

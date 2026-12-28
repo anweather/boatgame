@@ -16,8 +16,7 @@ public sealed class FreshPlot
 
 public sealed class FreshPlots
 {
-    public const float Off = 0.35f, OffLevel = 0.45f, GreenPad = 1.9f, CorePad = 2.5f;
-    public const int Wanted = 122;
+    public const float Off = 0.35f, OffLevel = 0.45f, GreenPad = 1.9f, CorePad = 2.5f, DensePad = 3.6f, RowBreak = 2.2f, RoundEvery = 0.5f;
 
     public readonly SideStreets streets;
     public readonly Levelled level;
@@ -35,7 +34,10 @@ public sealed class FreshPlots
         foreach (var (type, near, wide, deep, role) in Works()) Placed(type, near, wide, deep, role);
         Mill();
         foreach (var near in new[] { Districts.Core, Districts.Upper, Districts.Poor, Districts.Later }) Green(near);
-        Homes();
+        RoundTheCourts();
+        Homes(true);
+        Homes(false);
+        level.Bared(q => all.Exists(o => (o.at - q).sqrMagnitude < 900f && new SquareOblong(o.at, o.front, o.wide, o.deep).Off(q) < 0.3f));
     }
 
     public static IEnumerable<(string type, string near, float wide, float deep, BuildingRole role)> Works()
@@ -138,7 +140,7 @@ public sealed class FreshPlots
         foreach (var c in level.courts)
             if (box.Off(c.at) < c.radius + 0.3f) return false;
         foreach (var c in streets.corners)
-            if (c.reason is "well" or "tree" or "shrine" && box.Off(c.at) < 4.4f) return false;
+            if (SideStreets.Square(c) && box.Off(c.at) < 4.4f) return false;
         foreach (var q in Within(p, 0f))
         {
             if (level.before[q] < 0.4f || level.read.toStream[q] < 5f || level.read.flood[q] > 0.5f && level.before[q] > LandRead.WavesReach) return false;
@@ -212,7 +214,48 @@ public sealed class FreshPlots
         all.Add(best);
     }
 
-    void Homes()
+    void RoundTheCourts()
+    {
+        foreach (var c in level.courts)
+        {
+            float free = 0f, round = c.radius * Mathf.PI * 2f, first = -1f;
+            for (float along = 0f; along < round - Mathf.Max(0f, first); along += RoundEvery)
+            {
+                if (along < free) continue;
+                float a = along / c.radius;
+                var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                var d = districts.At(c.at + way * (c.radius + 5f)) ?? districts.At(c.at);
+                if (!Levelled.Dense(d) || Full(d)) continue;
+                var home = Facing(c, way, d);
+                if (home == null) continue;
+                all.Add(home);
+                if (first < 0f) first = home.wide * 0.5f - along;
+                free = along + home.wide * (1f + home.deep * 0.25f / c.radius) + 0.3f;
+            }
+        }
+    }
+
+    FreshPlot Facing(FreshCourt c, Vector2 way, District d)
+    {
+        foreach (var (wide, deep, small) in Sizes)
+        {
+            var p = new FreshPlot { type = small ? "lean-to cottage" : "flint house", role = small ? BuildingRole.PoorHouse : BuildingRole.House, front = -way, at = c.at + way * (c.radius + 0.6f + deep * 0.5f + wide * wide / (8f * c.radius)), wide = wide, deep = deep, y = c.y, district = d };
+            if (Stood(p)) return p;
+        }
+        return null;
+    }
+
+    bool Stood(FreshPlot p)
+    {
+        if (Free(p)) return true;
+        if (!Levelled.Dense(p.district) || Uneven(p, p.y) > DensePad || !Free(p, false)) return false;
+        Pad(p);
+        return true;
+    }
+
+    static readonly (float wide, float deep, bool small)[] Sizes = { (7f, 12f, false), (7f, 10f, false), (6f, 9f, false), (5f, 7f, true) }, PoorSizes = { (5f, 7f, true) };
+
+    void Homes(bool dense)
     {
         var order = level.ways.Where(w => w.half > 1.8f || w.kind != CityStreetKind.Lane).OrderBy(w => w.name == "Down Road" ? 1 : 0).ThenBy(w => w.line.Min(q => districts.fromMarket[new Vector2(q.x, q.z)])).ToList();
         foreach (var w in order)
@@ -222,15 +265,15 @@ public sealed class FreshPlots
                 int row = 0;
                 foreach (var (tried, along) in Fronts(w, side, 7f, 12f, 0.5f))
                 {
-                    if (along < free || Houses >= Wanted) continue;
+                    if (along < free) continue;
                     var d = districts.At(tried.at) ?? districts.At(tried.at + tried.front * 8f);
-                    if (d == null || d.kind is Districts.Gardens) continue;
+                    if (d == null || d.kind is Districts.Gardens || Levelled.Dense(d) != dense || Full(d)) continue;
                     var home = Sized(tried, d);
                     if (home == null) continue;
                     all.Add(home);
                     row++;
                     float gap = d.apart <= 0f ? 0.12f : d.apart * (0.5f + Seeded.Unit(1793, all.Count));
-                    if (row % 5 == 0) gap = Mathf.Max(gap, 2.2f);
+                    if (row % 5 == 0) gap = Mathf.Max(gap, RowBreak);
                     free = along + (home.wide + 7f) * 0.5f + gap;
                 }
             }
@@ -239,17 +282,19 @@ public sealed class FreshPlots
     FreshPlot Sized(FreshPlot at, District d)
     {
         bool poor = d.kind is Districts.Poor || d.kind is Districts.Works;
-        foreach (var (wide, deep, small) in poor ? new[] { (5f, 7f, true) } : new[] { (7f, 12f, false), (7f, 10f, false), (6f, 9f, false), (5f, 7f, true) })
+        foreach (var (wide, deep, small) in poor ? PoorSizes : Sizes)
         {
             var p = new FreshPlot { type = small ? "lean-to cottage" : "flint house", role = small ? BuildingRole.PoorHouse : BuildingRole.House, front = at.front, wide = wide, deep = deep, y = at.y, on = at.on, district = d };
             p.at = at.at + at.front * (6f - deep * 0.5f);
-            if (Free(p)) return p;
+            if (Levelled.Dense(d) ? Stood(p) : Free(p)) return p;
             if (d.apart > 0f || poor || wide < 7f || Uneven(p, p.y) > CorePad || !Free(p, false)) continue;
             Pad(p);
             return p;
         }
         return null;
     }
+
+    bool Full(District d) => all.Count(p => p.Home && FreshTerraces.Shared(p.district.kind) == FreshTerraces.Shared(d.kind)) >= FreshTerraces.Homes(FreshTerraces.Shared(d.kind));
 
     public int Houses => all.Count(p => p.Home);
 }

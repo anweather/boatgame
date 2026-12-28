@@ -14,7 +14,7 @@ public sealed class FreshCorner
 
 public sealed class SideStreets
 {
-    public const float LaneHalf = 1.6f, CrossEvery = 46f, CrossApart = 30f, CrossMost = 62f, CrossLeast = 13f, Steepest = 0.62f, EndSees = 58f, WaterWithin = 75f, StairsFrom = 0.2f;
+    public const float LaneHalf = 1.2f, CrossEvery = 46f, CrossApart = 30f, CrossMost = 62f, CrossLeast = 13f, Steepest = 0.62f, EndSees = 58f, WaterWithin = 75f, StairsFrom = 0.2f, CornerRound = 4.2f, EvenWithin = 0.5f;
 
     public readonly Levelled level;
     public readonly List<FreshCorner> corners = new();
@@ -29,9 +29,10 @@ public sealed class SideStreets
         JoinedUp();
         LooseEnds();
         EndsHeld();
-        level.Again();
         Corners();
         Reasons();
+        Squared();
+        level.Again();
     }
 
     bool Clear(Vector2 a, Vector2 b, params FreshWay[] but)
@@ -95,7 +96,7 @@ public sealed class SideStreets
                 if (least == float.MaxValue) continue;
                 var more = Lane(end, w.line[k].y, to, y, "goes on to the next street");
                 more.half = Mathf.Min(w.half, (to - end).magnitude > 30f ? LaneHalf : w.half);
-                more.kind = more.half > 2f && Mathf.Abs(y - w.line[k].y) / (to - end).magnitude < 0.1f ? CityStreetKind.Street : CityStreetKind.Lane;
+                more.kind = more.half > 1.5f && Mathf.Abs(y - w.line[k].y) / (to - end).magnitude < 0.1f ? CityStreetKind.Street : CityStreetKind.Lane;
                 more.rank = more.kind == CityStreetKind.Lane ? RoadRank.Lane : w.rank;
                 level.ways.Add(more);
             }
@@ -247,6 +248,38 @@ public sealed class SideStreets
             }
     }
 
+    public static bool Square(FreshCorner c) => c.reason is "well" or "tree" or "shrine";
+
+    bool Even(FreshCorner c)
+    {
+        foreach (var w in level.ways)
+            for (int k = 0; k < w.line.Count; k++)
+                if ((w.Flat(k) - c.at).magnitude < CornerRound + 1.5f && Mathf.Abs(w.line[k].y - c.y) > EvenWithin) return false;
+        for (int k = 0; k < 16; k++)
+        {
+            float a = k * Mathf.PI / 8f;
+            var p = c.at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * CornerRound;
+            if (Mathf.Abs(level.before[p] - c.y) > Levelled.WallHigh || level.read.toStream[p] < 5f || level.ByTheHall(p, 1f)) return false;
+        }
+        return level.CourtAt(c.at, CornerRound + 2f) == null;
+    }
+
+    void Squared()
+    {
+        foreach (var c in corners)
+        {
+            if (!Square(c)) continue;
+            level.corners.Add(new FreshCourt { kind = c.reason, name = c.ways[0].name + " corner", at = c.at, radius = CornerRound, y = c.y });
+            foreach (var w in level.ways) Flat(w, c);
+        }
+    }
+
+    static void Flat(FreshWay w, FreshCorner c)
+    {
+        for (int k = 0; k < w.line.Count; k++)
+            if ((w.Flat(k) - c.at).magnitude < CornerRound + 1.5f) w.line[k] = new Vector3(w.line[k].x, c.y, w.line[k].z);
+    }
+
     void Corners()
     {
         foreach (var w in level.ways)
@@ -274,9 +307,9 @@ public sealed class SideStreets
             if (reason == "a yard with a well") wells.Add(at);
         while (true)
         {
-            var far = level.ways.Where(w => w.half < 3f || w.main).SelectMany(w => Enumerable.Range(0, w.line.Count).Select(k => w.Flat(k))).Where(p => d.At(p) != null).Select(p => (p, off: wells.Min(q => (q - p).magnitude))).OrderByDescending(o => o.off).FirstOrDefault();
+            var far = level.ways.Where(w => w.half < MainWays.Half || w.main).SelectMany(w => Enumerable.Range(0, w.line.Count).Select(k => w.Flat(k))).Where(p => d.At(p) != null).Select(p => (p, off: wells.Min(q => (q - p).magnitude))).OrderByDescending(o => o.off).FirstOrDefault();
             if (far.off < WaterWithin) break;
-            var c = corners.Where(o => o.reason == null && (o.at - far.p).magnitude < WaterWithin * 0.9f).OrderByDescending(o => o.arms * 10f + wells.Min(q => (q - o.at).magnitude) * 0.3f).FirstOrDefault();
+            var c = corners.Where(o => o.reason == null && Even(o) && (o.at - far.p).magnitude < WaterWithin * 0.9f).OrderByDescending(o => o.arms * 10f + wells.Min(q => (q - o.at).magnitude) * 0.3f).FirstOrDefault();
             if (c == null)
             {
                 wells.Add(far.p);
@@ -290,7 +323,7 @@ public sealed class SideStreets
         foreach (var c in corners.Where(c => c.reason == null).OrderBy(c => (c.at - d.market).magnitude))
         {
             bool sees = d.SeenFrom(c.at, d.great, 9f) && (c.at - d.great).magnitude > 60f;
-            c.reason = sees && n % 2 == 1 ? "view of the hall" : rest[n % rest.Length];
+            c.reason = sees && n % 2 == 1 ? "view of the hall" : Even(c) ? rest[n % rest.Length] : sees ? "view of the hall" : "shop";
             n++;
         }
     }

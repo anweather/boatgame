@@ -51,7 +51,7 @@ public sealed class FreshBridge
 
 public sealed class MainWays
 {
-    public const float Trodden = 0.55f, StreamDear = 26f, Half = 3.6f, Every = 4f, BridgeOver = 1.6f;
+    public const float Trodden = 0.55f, StreamDear = 26f, Half = 3.4f, MinorHalf = 2.2f, Every = 4f, BridgeOver = 1.6f;
 
     public readonly Districts districts;
     public readonly List<FreshWay> all = new();
@@ -102,7 +102,7 @@ public sealed class MainWays
         else line[0] = OnAWay(line[0]);
         if (last == cells.Count - 1) line[line.Count - 1] = to;
         else line[line.Count - 1] = OnAWay(line[line.Count - 1]);
-        var way = new FreshWay { name = name, why = why, main = main, rank = main ? RoadRank.Major : RoadRank.Minor, half = main ? Half : 2.7f };
+        var way = new FreshWay { name = name, why = why, main = main, rank = main ? RoadRank.Major : RoadRank.Minor, half = main ? Half : MinorHalf };
         foreach (var p in FreshLines.Even(FreshLines.Eased(line, 5), Every)) way.line.Add(new Vector3(p.x, h[p], p.y));
         all.Add(way);
         foreach (var p in way.line)
