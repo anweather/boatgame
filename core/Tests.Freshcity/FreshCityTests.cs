@@ -127,6 +127,24 @@ public class FreshCityTests
     }
 
     [TestCaseSource(nameof(Seeds))]
+    public void NoDugGroundIsLeftSteepWhereThereIsRoomForABank(int seed)
+    {
+        var city = Of(seed);
+        var g = city.level.ground;
+        int steep = 0, dug = 0;
+        for (int o = g.wide; o < g.v.Length - g.wide; o++)
+        {
+            if (Mathf.Abs(g.v[o] - city.level.before.v[o]) < 0.3f) continue;
+            dug++;
+            if (Mathf.Abs(g.v[o] - g.v[o + 1]) < 0.7f && Mathf.Abs(g.v[o] - g.v[o + g.wide]) < 0.7f) continue;
+            var p = g.At(o);
+            if (city.level.runs.Any(r => r.line.Any(q => new Vector2(q.x - p.x, q.z - p.y).sqrMagnitude < 6f)) || city.level.ways.Any(w => w.Nearest(p, out _) < w.half + 1.5f) || city.level.courts.Concat(city.level.corners).Any(c => (c.at - p).magnitude < c.radius + 2f) || city.plots.all.Concat(city.plots.greens).Any(b => new SquareOblong(b.at, b.front, b.wide, b.deep).Off(p) < 1.7f)) continue;
+            steep++;
+        }
+        Assert.That(steep, Is.LessThan(dug * 0.003f));
+    }
+
+    [TestCaseSource(nameof(Seeds))]
     public void EveryHouseIsInThePlanAndWaterIsAShortCarry(int seed)
     {
         var city = Of(seed);

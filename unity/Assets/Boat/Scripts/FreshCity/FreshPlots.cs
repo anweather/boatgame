@@ -38,6 +38,7 @@ public sealed class FreshPlots
         Homes(true);
         Homes(false);
         level.Bared(q => all.Exists(o => (o.at - q).sqrMagnitude < 900f && new SquareOblong(o.at, o.front, o.wide, o.deep).Off(q) < 0.3f));
+        _ = new FreshBanks(level, all.Concat(greens).ToList());
     }
 
     public static IEnumerable<(string type, string near, float wide, float deep, BuildingRole role)> Works()

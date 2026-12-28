@@ -5,7 +5,7 @@ using UnityEngine;
 // Step 8 of a fresh city (#1792): work and life. What the planner found is told as the plain record every part of the game reads (CityPlan: streets, places, plots, what stands in the streets), with none of today's planner asked: the paving, the squares' rules, the houses, the walls and the people take it from there. Then what the days need: lamps where the next is always seen, a well, a trough, a tree or a bench at the corners given to them, nets and boats by the landing, wood and barrels in the lanes, fields and gardens on the good soil.
 public sealed class FreshLife
 {
-    public const float LampMain = 15f, LampSide = 24f, Carry = 85f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, PierPast = 14f, GardenRound = 42f, FieldRound = 95f, SquareSunk = 0.1f, Tucked = 1f;
+    public const float LampMain = 15f, LampSide = 24f, Carry = 62f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, PierPast = 14f, GardenRound = 42f, FieldRound = 95f, SquareSunk = 0.1f, Tucked = 1f, SeatWithin = 0.35f;
 
     public readonly FreshPlots plots;
     public readonly Levelled level;
@@ -157,11 +157,7 @@ public sealed class FreshLife
         {
             var way = new Vector2(Mathf.Cos(c.at.x), Mathf.Sin(c.at.x));
             if (c.reason == "well") Put("well-head", c.at + way * 2.2f, way, way);
-            if (c.reason is "view of the hall")
-            {
-                var to = (districts.great - c.at).normalized;
-                Put("bench", c.at - to * 3.6f, to, new Vector2(to.y, -to.x));
-            }
+            if (c.reason is "view of the hall" or "bench") Seat(c, (districts.great - c.at).normalized);
             if (c.reason == "shrine") Put(CitySquares.Stone, c.at + way * 3f, way, way);
         }
         foreach (var (at, reason) in plots.streets.ends)
@@ -169,6 +165,16 @@ public sealed class FreshLife
             if (reason == "out to the fields") continue;
             var to = reason == "a seat and the view" ? -level.read.smooth.Uphill(at, 8f).normalized : (at - districts.market).normalized;
             Put(reason == "a yard with a well" ? "well-head" : "bench", at + to * 2f, to, new Vector2(to.y, -to.x));
+        }
+    }
+
+    void Seat(FreshCorner c, Vector2 to)
+    {
+        foreach (float turn in new[] { 0f, 45f, -45f, 90f, -90f, 135f, -135f, 180f })
+        {
+            float a = turn * Mathf.Deg2Rad;
+            var way = new Vector2(to.x * Mathf.Cos(a) - to.y * Mathf.Sin(a), to.x * Mathf.Sin(a) + to.y * Mathf.Cos(a));
+            if (Mathf.Abs(level.ground[c.at - way * 3.6f] - c.y) < SeatWithin && Put("bench", c.at - way * 3.6f, way, new Vector2(way.y, -way.x))) return;
         }
     }
 

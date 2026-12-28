@@ -260,6 +260,7 @@ Far/SphereWorld.cs
 Far/ViewSums.cs
 Far/WorldShapes.cs
 FreshCity/Districts.cs
+FreshCity/FreshBanks.cs
 FreshCity/FreshLand.cs
 FreshCity/FreshLines.cs
 FreshCity/FreshPlots.cs

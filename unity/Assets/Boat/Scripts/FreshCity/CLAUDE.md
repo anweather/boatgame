@@ -12,7 +12,7 @@ anything that lays today's plan.
 | 4 main ways | `MainWays` | the easiest ways between them, bridges |
 | 5 the ground levelled | `Levelled`, `FreshTerraces` | courts, terraces for rows of houses, a level strip beside each way as far as it is worth it, the walls |
 | 6 side streets | `SideStreets` | loose ends led on, lanes between rows, one piece, a reason at every corner and end |
-| 7 plots | `FreshPlots` | the works on the best front, greens, homes along the streets at their height |
+| 7 plots | `FreshPlots` | the works on the best front, greens, homes round the squares and along the streets at their height, no more in a district than `FreshTerraces.Homes`; then `FreshBanks`: walls too low to matter taken out, steps without a wall spread into banks |
 | 8 life | `FreshLife` | the whole told as a `CityPlan` for the paving, squares, houses and people; lamps, wells, goods; `Give` lays it on an `IslandShape` |
 
 `FreshCity` runs them all; `LandField` is a square of numbers over the land, `FreshLines` sums on lines.

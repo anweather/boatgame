@@ -188,21 +188,23 @@ public sealed class StreetSides
         front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
         if ((door - plan.market).magnitude < plan.marketRadius + 2f || !Outside(door, front, MatOut, out var mat)) return;
         Vector2 side = new(front.y, -front.x);
-        if (Mathf.Abs(ground(mat - front * 0.4f) - ground(mat + front * 0.4f)) < MatRise && U(door, 40) < DoorEvery) things.Add(new Thing(StreetBeside.Mat, mat, front, ground(mat)));
+        if (Mathf.Abs(ground(mat - front * 0.4f) - ground(mat + front * 0.4f)) < MatRise && U(door, 40) < DoorEvery) things.Add(new Thing(StreetBeside.Mat, mat, front, Stands(mat)));
         foreach (float hand in new[] { -1f, 1f })
         {
             float roll = U(door, hand > 0f ? 41 : 42);
             if (roll > DoorEvery || !Outside(door + side * (hand * (1f + 0.35f * U(door, 43))), front, 0.42f, out var at) || DoorBy(at).near < 0.8f || Mathf.Abs(ground(at) - ground(mat)) > 0.3f) continue;
-            things.Add(new Thing(roll < DoorEvery * 0.7f ? StreetBeside.Pot : StreetBeside.Basket, at, front, ground(at)));
+            things.Add(new Thing(roll < DoorEvery * 0.7f ? StreetBeside.Pot : StreetBeside.Basket, at, front, Stands(at)));
         }
     }
+
+    float Stands(Vector2 at) => plan.wornEdges && underfoot.On(at, out float laid) ? Mathf.Max(laid, ground(at)) : ground(at);
 
     bool Outside(Vector2 from, Vector2 front, float least, out Vector2 at)
     {
         for (float past = least; past < least + DoorReach; past += 0.3f)
         {
             at = from + front * past;
-            if (!houses.Holds(at, 0.25f)) return ground(at) > sea + SeaOver && !underfoot.On(at, out _);
+            if (!houses.Holds(at, 0.25f)) return ground(at) > sea + SeaOver && (plan.wornEdges || !underfoot.On(at, out _));
         }
         at = from;
         return false;

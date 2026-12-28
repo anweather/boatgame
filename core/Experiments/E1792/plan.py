@@ -31,7 +31,7 @@ def panel(step,name):
         x,y=P(q['at']);d.ellipse([x-6,y-6,x+6,y+6],fill=rc.get(q['reason'],'#fff'),outline='#222')
     for q in j['ends']:d.text(P(q['at']),q['reason'],font=font(14),fill='#a00',anchor='mm',stroke_width=2,stroke_fill='#fff')
     d.rectangle([0,0,W,30],fill='#fffbe8');d.text((8,5),name,font=font(18),fill='#111');return im
-ps=[panel('5','5  Levelled ground: black walls, red cuts'),panel('6','6  Side streets; blue wells, green trees, purple shrines, orange shops, yellow views'),panel('7','7  Plots and houses')]
+ps=[panel('5','5  Levelled ground: black walls, red cuts'),panel('6','6  Side streets; blue wells, green trees, purple shrines, orange benches, yellow views'),panel('7','7  Plots and houses')]
 im=Image.new('RGB',(sum(p.width for p in ps)+20,ps[0].height),'white');x=0
 for p in ps:im.paste(p,(x,0));x+=p.width+10
 im.save(out);ps[2].save(out.replace('.png','-7.png'))

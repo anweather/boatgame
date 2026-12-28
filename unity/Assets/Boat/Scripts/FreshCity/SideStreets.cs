@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Step 6 of a fresh city (#1792): the side streets and lanes that tie the terraces to the main ways and to each other, so that a block can be walked round: first every loose end goes on to the next way if the hill lets it, then lanes climb between the rows where they lie far apart from another crossing, by steps where it is steep, then whatever is still apart is joined by the easiest walk. An end left over is kept only for a reason (a view, a yard) or cut back. Where ways meet there is a corner, and each corner is given its reason: water first, so that no door is far from it, then a tree to sit under, a shrine, a shop, a view of the great house.
+// Step 6 of a fresh city (#1792): the side streets and lanes that tie the terraces to the main ways and to each other, so that a block can be walked round: first every loose end goes on to the next way if the hill lets it, then lanes climb between the rows where they lie far apart from another crossing, by steps where it is steep, then whatever is still apart is joined by the easiest walk. An end left over is kept only for a reason (a view, a yard) or cut back. Where ways meet there is a corner, and each corner is given its reason: water first, so that no door is far from it, then a tree to sit under, a shrine, a bench, a view of the great house.
 public sealed class FreshCorner
 {
     public Vector2 at;
@@ -318,12 +318,12 @@ public sealed class SideStreets
             c.reason = "well";
             wells.Add(c.at);
         }
-        string[] rest = { "tree", "shop", "shrine" };
+        string[] rest = { "tree", "bench", "shrine" };
         int n = 0;
         foreach (var c in corners.Where(c => c.reason == null).OrderBy(c => (c.at - d.market).magnitude))
         {
             bool sees = d.SeenFrom(c.at, d.great, 9f) && (c.at - d.great).magnitude > 60f;
-            c.reason = sees && n % 2 == 1 ? "view of the hall" : Even(c) ? rest[n % rest.Length] : sees ? "view of the hall" : "shop";
+            c.reason = sees && n % 2 == 1 ? "view of the hall" : Even(c) ? rest[n % rest.Length] : sees ? "view of the hall" : "bench";
             n++;
         }
     }
