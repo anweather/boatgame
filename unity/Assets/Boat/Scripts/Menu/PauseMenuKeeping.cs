@@ -152,29 +152,11 @@ public partial class PauseMenu
         BesideMe(o);
     }
 
-    static string MarkOf(System.Diagnostics.Process run) => RunMark.Of(run.Id, run.StartTime.Ticks, run.ProcessName);
+    static string MarkOf(int process) => OwnProcess.Runs(process, out var began, out string name) ? RunMark.Of(process, began.Ticks, name) : null;
 
-    static string Mine
-    {
-        get
-        {
-            using var me = System.Diagnostics.Process.GetCurrentProcess();
-            return MarkOf(me);
-        }
-    }
+    static string Mine => MarkOf(OwnProcess.Id) ?? throw new System.InvalidOperationException("this run's own start is not told");
 
-    static bool Runs(int process, string mark)
-    {
-        try
-        {
-            using var other = System.Diagnostics.Process.GetProcessById(process);
-            return !other.HasExited && MarkOf(other) == mark;
-        }
-        catch (System.Exception)
-        {
-            return false;
-        }
-    }
+    static bool Runs(int process, string mark) => MarkOf(process) == mark;
 
     static bool Marks => KeepsItself && !Application.isEditor;
 

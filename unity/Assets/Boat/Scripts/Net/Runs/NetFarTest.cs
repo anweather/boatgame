@@ -18,7 +18,7 @@ public class NetFarTest : NetRun
     void LogCpu(bool host)
     {
         float now = GameClock.RealSeconds;
-        double process = System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds;
+        double process = OwnProcess.ProcessorSeconds;
         if (!float.IsNaN(cpuFrom) && now - cpuFrom >= (float)Every)
         {
             float took = now - cpuFrom;

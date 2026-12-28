@@ -28,7 +28,7 @@ public static class PaintingKept
         string beside = Path.GetDirectoryName(Application.dataPath);
         string kept = Application.isEditor ? Path.Combine(beside, "Builds", "island-cache")
             : Path.Combine(Application.platform == RuntimePlatform.OSXPlayer ? Application.temporaryCachePath : beside, "IslandCache");
-        return Path.Combine(kept, "paintings", typeof(KitPaintings).Assembly.ManifestModule.ModuleVersionId.ToString("N"));
+        return Path.Combine(kept, "paintings", GameFolder.CompiledAheadAs ?? typeof(KitPaintings).Assembly.ManifestModule.ModuleVersionId.ToString("N"));
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]

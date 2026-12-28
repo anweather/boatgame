@@ -10,7 +10,7 @@ using UnityEngine;
 public static class IslandsKept
 {
     public const string Extension = ".island";
-    const int Magic = 0x4b534c49, Version = 1;
+    const int Magic = 0x4b534c49, Version = 2;
 
     static (string own, string shipped) folders;
     static string fingerprint;

@@ -143,7 +143,7 @@ public partial class PauseMenu
 
     void StartAgain(List<string> args)
     {
-        System.Diagnostics.Process.Start(CommandLine.Given[0], string.Join(" ", args.ConvertAll(a => a.Contains(" ") ? "\"" + a + "\"" : a)));
+        OwnProcess.Start(CommandLine.Given[0], args);
         left = true;
         Application.Quit();
     }

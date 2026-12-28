@@ -65,7 +65,7 @@ public sealed class BenchRun
         var workers = new WorkersQuiet(System.Environment.ProcessorCount);
         while (!workers.Over)
         {
-            using (var game = System.Diagnostics.Process.GetCurrentProcess()) workers.Told(GameClock.RealSeconds, game.TotalProcessorTime.TotalSeconds);
+            workers.Told(GameClock.RealSeconds, OwnProcess.ProcessorSeconds);
             yield return GameClock.WaitReal(1f);
         }
         table.AppendLine(workers.Said);

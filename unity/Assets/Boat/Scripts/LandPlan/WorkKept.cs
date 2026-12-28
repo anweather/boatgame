@@ -1,4 +1,4 @@
-// What an island's plan gives by long sums, kept in a file the first time and read back after (#1708): the grown home's palms and what each place of it is like, what is planted on an island. Beside the broken rock's (BrokenCliffsStep), all as files of RockKept, written once the island stands (Written), for packing them costs a worker half a second. A file's name is a print of the game's own code (Code: every one of its assemblies the islands are made by), the walls, the switches it was started with but those of one machine alone (Shaping), the world's options and what the work was given, so another version or another switch makes its own; places go in to the nearest quarter of a metre (Near) and long lists by their length, for two processors round their last digit differently and a file made on one is to be found on another. It is asked for when first needed, once every hook is filled. With none, as in the tests, nothing is kept or read.
+// What an island's plan gives by long sums, kept in a file the first time and read back after (#1708): the grown home's palms and what each place of it is like, what is planted on an island. Beside the broken rock's (BrokenCliffsStep), all as files of RockKept, written once the island stands (Written), for packing them costs a worker half a second. A file's name is a print of the game's own code (Code: every one of its assemblies the islands are made by, or the build where they have no ids, GameFolder.CompiledAheadAs), the walls, the switches it was started with but those of one machine alone (Shaping), the world's options and what the work was given, so another version or another switch makes its own; places go in to the nearest quarter of a metre (Near) and long lists by their length, for two processors round their last digit differently and a file made on one is to be found on another. It is asked for when first needed, once every hook is filled. With none, as in the tests, nothing is kept or read.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -20,7 +20,17 @@ public static class WorkKept
 
     public static bool On => System.Threading.Volatile.Read(ref code) != null && RockKept.Folder != null;
 
-    public static string CodeOf(string[] switches, string walls, params Assembly[] roots)
+    public static string CodeOf(string[] switches, string walls, params Assembly[] roots) => CodeOf(IdsOf(roots), switches, walls);
+
+    public static string CodeOf(string code, string[] switches, string walls)
+    {
+        var o = new StringBuilder(code);
+        o.Append(walls);
+        foreach (string s in Shaping(switches)) o.Append('\n').Append(s);
+        return o.ToString();
+    }
+
+    static string IdsOf(Assembly[] roots)
     {
         var seen = new SortedDictionary<string, Assembly>(StringComparer.Ordinal);
         var next = new Stack<Assembly>(roots);
@@ -34,8 +44,6 @@ public static class WorkKept
         }
         var o = new StringBuilder();
         foreach (var one in seen) o.Append(one.Key).Append(one.Value.ManifestModule.ModuleVersionId.ToString("N"));
-        o.Append(walls);
-        foreach (string s in Shaping(switches)) o.Append('\n').Append(s);
         return o.ToString();
     }
 

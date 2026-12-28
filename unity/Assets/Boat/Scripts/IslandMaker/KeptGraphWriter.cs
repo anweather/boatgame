@@ -154,7 +154,7 @@ internal sealed class KeptGraphWriter
         if (d.GetInvocationList().Length != 1) throw new KeptGraphRefused("a delegate of more than one call");
         Value(d.Target, typeof(object));
         TypeOf(d.Method.DeclaringType);
-        w.Write(d.Method.MetadataToken);
+        w.Write(NameOf(d.Method));
     }
 
     void Pairs(IDictionary dict, Type t)

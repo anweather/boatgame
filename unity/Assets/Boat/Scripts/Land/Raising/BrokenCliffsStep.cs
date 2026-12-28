@@ -76,7 +76,9 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         Folder = System.IO.Path.Combine(Application.streamingAssetsPath, WallSets.FolderName);
         RockKept.Folder = On ? CacheFolder() : null;
         RockKept.Shipped = System.IO.Path.Combine(Application.streamingAssetsPath, "IslandCache");
-        WorkKept.CodeFrom(On ? () => WorkKept.CodeOf(CommandLine.Given, WallSets.PrintOf(Folder), typeof(RaisingStep).Assembly, IslandPlan.VillageWorks?.Method.Module.Assembly, HomePlanted.RoostsOf?.Method.Module.Assembly) : null);
+        string build = GameFolder.CompiledAheadAs;
+        if (On && build != null) WorkKept.CodeFrom(() => WorkKept.CodeOf(build, CommandLine.Given, WallSets.PrintOf(Folder)));
+        else WorkKept.CodeFrom(On ? () => WorkKept.CodeOf(CommandLine.Given, WallSets.PrintOf(Folder), typeof(RaisingStep).Assembly, IslandPlan.VillageWorks?.Method.DeclaringType.Assembly, HomePlanted.RoostsOf?.Method.DeclaringType.Assembly) : null);
     }
 
     static string CacheFolder()

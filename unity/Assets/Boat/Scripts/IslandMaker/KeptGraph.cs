@@ -48,6 +48,10 @@ public static class KeptGraph
         }
     }
 
+    internal static string NameOf(MethodInfo method) => method.Name + "(" + string.Join(",", Array.ConvertAll(method.GetParameters(), p => p.ParameterType.ToString())) + ")";
+
+    internal static MethodInfo MethodNamed(Type owner, string name) => Array.Find(owner.GetMethods(Own | BindingFlags.Static), m => NameOf(m) == name) ?? throw new KeptGraphRefused("a delegate's method this build does not have");
+
     internal static bool Plain(Type t) => t.IsPrimitive || t.IsEnum;
 
     internal static bool IsGeneric(Type t, Type definition) => t.IsGenericType && t.GetGenericTypeDefinition() == definition;

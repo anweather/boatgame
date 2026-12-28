@@ -161,6 +161,19 @@ public class IslandsKeptTests
         finally { Directory.Delete(at, true); }
     }
 
+    static int Of(int x) => x + 1;
+    static float Of(float x) => x * 2f;
+
+    [Test]
+    public void ADelegateIsKeptByItsMethodsNameAndWhatItTakes()
+    {
+        int more = 7;
+        Func<int, int> whole = Of, held = x => x + more;
+        Func<float, float> half = Of;
+        var back = (Delegate[])KeptGraph.Read(KeptGraph.Write(new Delegate[] { whole, half, held }));
+        Assert.AreEqual((4, 6f, 10), (((Func<int, int>)back[0])(3), ((Func<float, float>)back[1])(3f), ((Func<int, int>)back[2])(3)));
+    }
+
     static Dictionary<string, (string folder, string[] references)> AsmdefsOn(string root)
     {
         var all = new Dictionary<string, (string, string[])>();

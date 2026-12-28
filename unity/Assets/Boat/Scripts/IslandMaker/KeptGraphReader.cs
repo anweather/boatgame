@@ -123,8 +123,7 @@ internal sealed class KeptGraphReader
         objects.Add(null);
         var target = Value(typeof(object));
         var owner = TypeOf();
-        var method = owner.Module.ResolveMethod(r.ReadInt32()) as MethodInfo;
-        if (method == null) throw new KeptGraphRefused("a delegate's method this build does not have");
+        var method = MethodNamed(owner, r.ReadString());
         return objects[at] = method.IsStatic ? Delegate.CreateDelegate(t, method) : Delegate.CreateDelegate(t, target, method);
     }
 

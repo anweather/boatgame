@@ -3,13 +3,14 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-// The meteors' plain rules in play (D41, X23; Meteors plays them): the spell's and the strike's rules read from their files and warmed, the casts' methods compiled ahead, a rogue wave running written as a line and read back for a player joining, and the flights that land this tick.
+// The meteors' plain rules in play (D41, X23; Meteors plays them): the spell's and the strike's rules read from their files and warmed, the casts' methods compiled ahead (a player compiled ahead whole, the Mac's, has nothing left to compile), a rogue wave running written as a line and read back for a player joining, and the flights that land this tick.
 public static class MeteorRules
 {
     public static (int ready, int left) Compiled(System.Reflection.Assembly assembly)
     {
         const System.Reflection.BindingFlags Declared = System.Reflection.BindingFlags.DeclaredOnly | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
         int ready = 0, left = 0;
+        if (!System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeCompiled) return (ready, left);
         System.Type[] types;
         try
         {

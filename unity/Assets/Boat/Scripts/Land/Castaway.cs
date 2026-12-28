@@ -370,11 +370,7 @@ public class Castaway : MonoBehaviour
 
     float begunFrom = float.NaN, solidFrom = float.NaN;
 
-    static double BeforeTheEngine()
-    {
-        try { return System.Math.Max(0.0, (GameClock.WallNow - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalSeconds - GameClock.RealSeconds); }
-        catch (System.Exception) { return 0.0; }
-    }
+    static double BeforeTheEngine() => OwnProcess.Runs(OwnProcess.Id, out var began, out _) ? System.Math.Max(0.0, (GameClock.WallNow - began).TotalSeconds - GameClock.RealSeconds) : 0.0;
 
     bool Held(bool opensElsewhere)
     {
