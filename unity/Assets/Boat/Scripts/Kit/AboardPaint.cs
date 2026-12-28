@@ -5,7 +5,7 @@ using UnityEngine;
 public static class AboardPaint
 {
     public const int Strands = 3, Lays = 4, LeafKinds = 8, Rounds = 2;
-    public const float LayLong = 3.4f, WoodLong = 5f, WoodWide = 1f, EndsFrom = 0.82f, SideTo = 0.8f, EndShare = 0.17f, FishTo = 0.5f;
+    public const float LayLong = 3.4f, WoodLong = 5f, WoodWide = 1f, EndsFrom = 0.82f, SideTo = 0.8f, EndShare = 0.17f;
 
     static float U(int a, int b, int salt) => 0.5f + 0.5f * KitNoise.Hash(a, b, salt);
 

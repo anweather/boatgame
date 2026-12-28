@@ -147,7 +147,7 @@ public static partial class IslandPlantShapes
         return b.Done(0f);
     }
 
-    static ForestShapes.Shape PickingPole(int shape, Level level)
+    static ForestShapes.Shape PickingPole(Level level)
     {
         var b = new PlantBrush(37500);
         Vector3 foot = V(0f, 0f, -0.9f), top = V(0.35f, 6.6f, 0.75f);

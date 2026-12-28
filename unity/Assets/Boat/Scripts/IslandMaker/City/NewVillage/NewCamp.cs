@@ -53,7 +53,7 @@ public sealed class CampStack
 public sealed class NewCamp
 {
     public const int MostUnderASail = 5;
-    public const float SleeperWide = 0.66f, SleeperLong = 1.9f, SailSpare = 0.5f, SailDeep = 2.6f, SailHigh = 1.9f, SailLow = 0.35f, SailsOut = 6.4f, SailsApart = 50f, Round = 9.5f, StacksOut = 7.2f, SeatOut = 2.2f, TideLine = 1.6f;
+    public const float SleeperWide = 0.66f, SailSpare = 0.5f, SailDeep = 2.6f, SailHigh = 1.9f, SailLow = 0.35f, SailsOut = 6.4f, SailsApart = 50f, Round = 9.5f, StacksOut = 7.2f, SeatOut = 2.2f, TideLine = 1.6f;
 
     public Vector2 fire;
     public float facing;

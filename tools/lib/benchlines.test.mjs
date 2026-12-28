@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { waitedIn, readLines, judgeLines, linesFile, linesFrom, sayLine } from './benchlines.mjs';
+import { gameTimed, waitedIn, readLines, judgeLines, linesFile, linesFrom, sayLine } from './benchlines.mjs';
 
 const kept = readLines('# the frame rate lines\n# size 2560x1440\naboard-fair 236\nfair-sea   191\n');
 
@@ -55,6 +55,14 @@ test('each machine judges against its own kept lines: the Mac its bench-lines.ma
   assert.equal(path.basename(linesFile('/repo', 'darwin')), 'bench-lines.mac.txt');
   assert.equal(path.basename(linesFile('/repo', 'win32')), 'bench-lines.txt');
   assert.equal(path.dirname(linesFile('/repo', 'darwin')), path.join('/repo', 'tools', 'measure'));
+});
+
+test('a table and the kept lines say which game they are of', () => {
+  assert.equal(gameTimed('# a card, a processor, 2560x1440, Direct3D11, 6000.3, the game as played\nview,fps\n'), 'the game as played');
+  assert.equal(gameTimed('# a card, 2560x1440, Direct3D11, 6000.3, the game as played without -people\n'), 'the game as played without -people');
+  assert.equal(gameTimed('# a card, 2560x1440, Direct3D11, 6000.3\nview,fps\n'), null);
+  assert.equal(readLines('# size 2560x1440\nisland 200').game, 'the game of before');
+  assert.equal(readLines('# game: the game as played\nisland 200').game, 'the game as played');
 });
 
 test('a table says whether it waited until the game was done with loading, and kept lines say so too', () => {

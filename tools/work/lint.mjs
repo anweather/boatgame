@@ -35,7 +35,9 @@ import { measure as coreShares, readKept as readCoreShares, shareFindings as cor
 import { CannotFile, CrossesFile, NotYetFile, crossingFindings } from './rules/crossing.mjs';
 import { fallenOff } from '../crossing/still.mjs';
 import { Fails as decidingFails, decidingFindings, saidOf as decidingSaid, splitComponents, watched as mayDecide } from './rules/deciding.mjs';
-import { gitReader } from '../lib/git-texts.mjs';
+import { gitReader, indexReader } from '../lib/git-texts.mjs';
+import { healthRule } from './health.mjs';
+import { KnownFile as healthKnownFile } from './rules/health.mjs';
 import { KeptFile as browserKeptFile, fallen as browserFallen, readKept as readBrowserKept, rowsOf as browserRows } from './browser-first.mjs';
 
 export { blanked };
@@ -53,7 +55,14 @@ error, failing the run, where it is new or changed: in the working copy since th
 branch left origin/develop), or with --staged in what is about to be committed (since HEAD).
   --warnings   list every warning, not only how many each file has
   --globals    print every shader global our C# writes and the class that writes it (D20)
+  --staged     is the fast mode, under ten seconds: what a commit does not touch is not read again for its comments, its clock and
+               its retired names, and what needs every word of the repository (inside's names said nowhere else, reference) waits; the full
+               lint of a merge asks all of it
 Rules:
+  health       (#1789, tools/work/rules/health.mjs) what makes a module worse than tools/work/health-known.txt holds: a reach into another
+               module's single object (.Instance, .Mine) or changing static, by pair of modules; a module it did not use before; the
+               base (what over half the modules stand on) grown; a score fallen; a new module with no guide, face or test, or under 7.
+               An error; node tools/work/health.mjs says the scores and the sum
   assembly     a sealed assembly's types (tools/work/rules/assemblies.mjs: the city's look, Scripts/City/Look/) named only
                by the folders its row allows (T111)
                and each cut assembly held to its row in tools/work/modules.txt: its .asmdef's references, Boat.Analyzers,
@@ -144,7 +153,7 @@ if (args.includes('--help') || args.includes('-h')) { console.log(usage); proces
 const staged = args.includes('--staged');
 const everyWarning = args.includes('--warnings');
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
-const reader = gitReader(root);
+const reader = staged ? indexReader(root) : gitReader(root);
 const mode = modeFor(branchOf(process.env, (() => { try { return git('rev-parse', '--abbrev-ref', 'HEAD').trim(); } catch { return ''; } })()), args);
 const isCode = (path) => kinds.some((k) => path.endsWith(k)) && (path.startsWith('unity/Assets/Boat/') || path.startsWith('core/'));
 const scripts = 'unity/Assets/Boat/Scripts/';
@@ -296,8 +305,12 @@ function changedLines(from) {
   return changed;
 }
 
-function namingRetired() {
+const changedPaths = (from) => git('diff', '--cached', '--name-only', '--diff-filter=d', from).split('\n').filter(Boolean);
+
+function namingRetired(only) {
+  if (only && !only.length) return [];
   const pattern = retiredBranches.map((b) => b.replace(/[/-]/g, '.')).join('|');
+  if (only) return only.filter((p) => new RegExp(pattern).test(readOr(p)));
   try { return git('grep', '-l', '-I', '-E', ...(staged ? ['--cached'] : ['--untracked']), pattern).split('\n').filter(Boolean); } catch (e) { if (e.status === 1) return []; throw e; }
 }
 
@@ -357,18 +370,18 @@ function structure(from, texts, changed, errors, everyPath) {
 }
 
 function inside(from, texts, changed, everyPath, map, errors) {
-  const others = everyPath.filter((p) => !texts.has(p) && /^(tools|core|world|unity\/Assets|packages)\/.*\.(cs|mjs|unity|prefab|asset|mat|json|inputactions|csproj)$/.test(p));
-  if (staged) reader.ahead(others.map((p) => ':' + p));
+  const kinds = staged ? insideHeld.filter((k) => k !== 'unnamed') : insideHeld;
+  const others = staged ? [] : everyPath.filter((p) => !texts.has(p) && /^(tools|core|world|unity\/Assets|packages)\/.*\.(cs|mjs|unity|prefab|asset|mat|json|inputactions|csproj)$/.test(p));
   const all = new Map([...texts, ...others.map((p) => [p, readOr(p)])]);
-  const { found, lines } = insideOf(all, map);
+  const { found, lines } = insideOf(all, map, null, !staged);
   const counts = countsOf(found, map.order.filter((m) => lines.has(m))), known = readInside(readOr(insideKnownFile));
-  const { errors: over, fewer } = insideFindings(counts, known);
+  const { errors: over, fewer } = insideFindings(counts, known, kinds);
   errors.push(...over);
   const mine = [...changed.keys()].filter((p) => isInside(p) && texts.has(p));
   const old = new Map([...all].filter(([p]) => !mine.includes(p)));
   for (const p of mine) try { old.set(p, reader.text(`${from}:${p}`)); } catch { }
-  if (mine.length) for (const f of newIn(found.filter((f) => mine.includes(f.path)), insideOf(old, map, new Set(mine)).found)) console.log(`warning: ${f.path}:${f.line}: inside: ${f.name ? f.name + ': ' : ''}${f.what}, new on this branch`);
-  for (const [m, c] of counts) console.log(`inside ${m}: ${insideHeld.map((k) => `${c[k]} ${insideSaid[k]}`).join(', ')}`);
+  if (mine.length) for (const f of newIn(found.filter((f) => mine.includes(f.path)), insideOf(old, map, new Set(mine), !staged).found)) console.log(`warning: ${f.path}:${f.line}: inside: ${f.name ? f.name + ': ' : ''}${f.what}, new on this branch`);
+  for (const [m, c] of counts) console.log(`inside ${m}: ${kinds.map((k) => `${c[k]} ${insideSaid[k]}`).join(', ')}`);
   for (const f of fewer) console.log(`note: the inside of a module got better, node tools/work/inside.mjs --write keeps it: ${f}`);
   console.log(`the inside of the modules (tools/work/rules/inside.mjs, #1699): ${counts.size} modules, ${over.length} number(s) over ${insideKnownFile}`);
 }
@@ -438,7 +451,7 @@ function main() {
   if (decidingFails) errors.push(...deciding.map(decidingSaid));
   else for (const f of deciding) console.log('warning: ' + decidingSaid(f));
   console.log(`what this change decides in a component (tools/work/rules/deciding.mjs): ${deciding.length}, ${decidingFails ? 'errors' : 'warnings for now'}`);
-  const sealed = sealedFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor)\//.test(p))));
+  const sealed = sealedFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor)\//.test(p))), undefined, staged ? changed : null);
   errors.push(...sealed.errors);
   console.log(`the sealed assemblies (tools/work/rules/assemblies.mjs, T111): ${sealed.types} types, ${sealed.errors.length} named from outside`);
   const asmdefs = new Map();
@@ -459,11 +472,11 @@ function main() {
   for (const p of (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter((x) => x.startsWith('unity/Assets/Boat/') && /\.asm(def|ref)$/.test(x))) {
     try { defs.set(p, staged ? reader.text(':' + p) : readFileSync(join(root, p), 'utf8')); } catch { }
   }
-  const refs = referenceRule(new Map([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/'))), defs, readFileSync(join(root, referencesKnownFile), 'utf8'));
+  const refs = referenceRule(staged ? new Map() : new Map([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/'))), defs, readFileSync(join(root, referencesKnownFile), 'utf8'));
   if (args.includes('--references-known')) writeFileSync(join(root, referencesKnownFile), referencesKnownText(refs.unused));
   else errors.push(...refs.errors);
-  for (const g of refs.gone) console.log(`note: an unused assembly reference listed in ${referencesKnownFile} and gone from the code (its row comes out): ${g}`);
-  console.log(`assembly references nothing in the module uses (tools/work/rules/references.mjs, M01): ${refs.unused.length} of ${refs.read} read (${refs.known} listed in ${referencesKnownFile}), ${refs.errors.length} new`);
+  if (!staged) for (const g of refs.gone) console.log(`note: an unused assembly reference listed in ${referencesKnownFile} and gone from the code (its row comes out): ${g}`);
+  if (!staged) console.log(`assembly references nothing in the module uses (tools/work/rules/references.mjs, M01): ${refs.unused.length} of ${refs.read} read (${refs.known} listed in ${referencesKnownFile}), ${refs.errors.length} new`);
   const everyPath = (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter(Boolean);
   const testsText = staged ? reader.text(':core/Tests.props') : readFileSync(join(root, 'core', 'Tests.props'), 'utf8');
   const folders = folderFindings({ paths: everyPath, texts, mapText: readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'), testsText, cut: cut.cut });
@@ -479,7 +492,11 @@ function main() {
   console.log(`the command-line switches (tools/work/rules/switches.mjs, R43): ${switches.listed} listed in ${switchesListFile}, ${switches.read} read, ${switches.readers} file(s) reading the command line; ${switches.errors.length} error(s)`);
   structure(from, texts, changed, errors, everyPath);
   inside(from, texts, changed, everyPath, readMap(readOr('tools/work/modules.txt')), errors);
-  const retired = retiredFindings(namingRetired().map((p) => [p, staged ? reader.text(':' + p) : readFileSync(join(root, p), 'utf8')]));
+  const health = healthRule(texts, everyPath, readOr, new Set(changed.keys()));
+  errors.push(...health.errors.map((e) => e.said));
+  for (const b of health.better) console.log(`note: health: ${b} (kept at the merge: node tools/work/health.mjs --write)`);
+  console.log(`the health of the modules (tools/work/rules/health.mjs, #1789): ${health.now.modules.size} modules, ${health.errors.length} thing(s) worse than ${healthKnownFile} holds`);
+  const retired = retiredFindings(namingRetired(staged ? [...changedPaths(from)] : null).map((p) => [p, staged ? reader.text(':' + p) : readFileSync(join(root, p), 'utf8')]));
   errors.push(...retired.errors);
   console.log(`the retired development lines (tools/work/rules/branchnames.mjs, T137): named ${retired.inHistory} times in the history, ${retired.errors.length} outside it`);
   const cityIds = cityIdFindings([...texts], texts.get(CatalogFile) ?? '');
@@ -517,7 +534,7 @@ function main() {
   for (const w of screen.warnings) console.log('warning: ' + w);
   console.log(`the screen read on far pixels (a shader both near and far, T62): ${screen.farPixels.length} lines, at most ${MostFarPixelReads}`);
   console.log(`the screen read in far and sky code: ${screen.errors.filter((e) => !e.startsWith('the screen read on far pixels')).length} lines; in the sea's near water (SeaNear.hlsl, F07): ${screen.sea.length} lines (${[...new Set(screen.sea.map((x) => x.split(' ')[1]))].join(', ')})`);
-  for (const path of files) {
+  for (const path of staged ? files.filter((p) => changed.has(p)) : files) {
     const text = texts.get(path);
     if (text === undefined) continue;
     const csharp = path.endsWith('.cs');

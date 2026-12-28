@@ -63,7 +63,8 @@ public class CloudFeature : ScriptableRendererFeature
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;
             pass.quarter = quarter && !FullDetail;
             pass.leavesOut = CloudsBehindLand.LeftOut(SystemInfo.graphicsDeviceType, pass.light, Application.isPlaying) && !(CloudSea.Strength > 0f && FromAbove(renderingData.cameraData.camera, theSky));
-            pass.renderPassEvent = pass.leavesOut ? RenderPassEvent.AfterRenderingPrePasses : RenderPassEvent.BeforeRenderingPrePasses;
+            pass.renderPassEvent = pass.leavesOut ? RenderPassEvent.BeforeRenderingSkybox : RenderPassEvent.BeforeRenderingPrePasses;
+            pass.ConfigureInput(pass.leavesOut ? ScriptableRenderPassInput.Depth : ScriptableRenderPassInput.None);
             renderer.EnqueuePass(pass);
             if (CloudSea.Strength > 0f && FromAbove(renderingData.cameraData.camera, theSky))
             {
@@ -364,7 +365,7 @@ public class CloudFeature : ScriptableRendererFeature
 
         TextureHandle Open(RenderGraph renderGraph, UniversalResourceData resources, RenderTextureDescriptor traced, int w, int h, int step)
         {
-            bool asked = leavesOut && resources.cameraDepthTexture.IsValid() && resources.cameraNormalsTexture.IsValid();
+            bool asked = leavesOut && resources.cameraDepthTexture.IsValid();
             Shader.SetGlobalFloat(OpenAskedId, asked ? 1f : 0f);
             if (!asked) return TextureHandle.nullHandle;
             var solid = resources.cameraDepthTexture.GetDescriptor(renderGraph);

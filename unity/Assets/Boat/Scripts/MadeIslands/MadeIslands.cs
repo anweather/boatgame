@@ -405,7 +405,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
     }
 
     readonly List<(Laid w, PlacedIsland p, Step step)> waiting = new();
-    int working, madeCount, coarseCount, farCount, letGo, wholeLetGo;
+    int working, madeCount, coarseCount, farCount, letGo;
     bool background;
 
     public static System.Action<int> Making;
@@ -470,20 +470,6 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
 
     public int Coarsened => System.Threading.Volatile.Read(ref coarseCount);
 
-    public int WholeLetGo => System.Threading.Volatile.Read(ref wholeLetGo);
-
-    public int HeldWhole
-    {
-        get
-        {
-            int n = 0;
-            lock (worlds)
-                foreach (var w in worlds.Values)
-                    lock (w) n += w.made.Count;
-            return n;
-        }
-    }
-
     public int Held
     {
         get
@@ -520,7 +506,6 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
                         w.made.Remove(key);
                         w.plans.Remove(key);
                         lock (waiting) waiting.Add((w, w.placed[key], Step.Whole));
-                        System.Threading.Interlocked.Increment(ref wholeLetGo);
                         any = true;
                     }
                 if (far == null) continue;
@@ -547,8 +532,6 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
     public static float SeenFrom(PlacedIsland p) => IslandPlan.SeenFromAfar?.Invoke(IslandPlan.FocusHeight, p.recipe.peak) ?? SeenWithin;
 
     static float Within(PlacedIsland p, Step step) => step == Step.Whole ? WholeWithin : step == Step.Coarse ? MakeWithin : Mathf.Max(MakeWithin, SeenFrom(p));
-
-    public int SeenOwn => System.Threading.Volatile.Read(ref farCount);
 
     public int Waiting
     {
@@ -779,8 +762,6 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
     public (IslandShape shape, IslandSites sites) SettledOf(int worldSeed, PlacedIsland p) => Settle(Of(worldSeed), p, out _);
 
     public Vector2 CentreOf(int worldSeed, int key) => Of(worldSeed).sites.CentreOf(key);
-
-    public bool IsCity(int worldSeed, int key) => Of(worldSeed).sites.cityKeys.Contains(key);
 
     public void In(int worldSeed, int i, int j, List<IslandPlan> into)
     {
