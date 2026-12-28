@@ -3,6 +3,32 @@
 Branch `feature/ships-in-the-world`, on `feature/hulks-of-their-own`. All of it is behind `-land-first`, off.
 **No Unity was here: nothing below was built, walked or timed in the game.**
 
+## On the PC
+
+Add to every line: `-land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole`. Everybody in one game needs the same.
+
+| Start | Stand | Look for |
+|---|---|---|
+| `-sail-in hulks:1` | on the raft, sailing in | from 1.5 km masts and one tall ship beside a low green island; from 300 m a town. Does she look like a town or like a heap? |
+| the same | make fast at the finger, the long landing on the side away from the wind | can one come alongside, tie up to a post and step over? |
+| the same | the finger, then straight on into the city and through the sawn-open ship | stalls to both sides, daylight ahead. **Do the planks carry you everywhere, does nothing catch the feet?** This is the first thing that must work |
+| the same | up a gangway to the big ship's deck | the market round the mast: buy something, talk to somebody |
+| the same | any ship's door: open it, go in, up the steep stair to her deck | the rooms are there before the door is open; on the deck one can look out over the rows |
+| the same | from the big ship over the planks from deck to deck, then down through a house | nothing to fall through; a way down in nine houses |
+| the same | jump in the water between two rows | a way out close by, by the hands alone |
+| the same | the breaking yard, at the end of the lee side | they mend, buy an old boat, sell parts. They build no ship: see below |
+| the same | the walk on casks to the beach and back | the last plank lies on the sand |
+| the same with `-start-hour 19.5` | on the finger, then sail out 300 m | the lit ports and red-gold lanterns; is she found again at night from the sea? |
+| `-sail-in hulks:26` | anywhere | another place, the third island tried |
+| the chart, in world 1 | | her outline, hatched, beside her island |
+
+**What to time** (`-city-weigh` says what is drawn):
+
+1. The frame on the big ship's deck, on the finger, inside the sawn ship and at the Captains' Row (the most in the count), against today's hulks and against the chalk city.
+2. The seconds from "laying" to "ready" when she comes near, and the longest single frame meanwhile. **Her solids are the thing to watch:** 1.9 million triangles for physics to work in, off the main thread.
+3. Memory with her laid. Whole ships and rooms are some 5 million corners held at once, though rooms are shown to 16 m only. If that is too much: make a ship's rooms only when somebody is near.
+4. Whether one sees a ship change at 60 m, or rooms appear at 16 m through an open door.
+
 ## The door: which way, and why
 
 1. The land cities' own door takes it (`ILandFirst`): `HulkCitiesFirst` answers for the ships' kind and hands the other kinds on to the land's planner.
@@ -86,3 +112,40 @@ The island keeps a mask of the water under her ships and ways (`IslandPlan.Taken
 ![the street through a ship](../research/looks/ships-in-the-world/street-through-a-ship.jpg)
 ![a row at night](../research/looks/ships-in-the-world/row-at-night.jpg)
 ![the walk ashore](../research/looks/ships-in-the-world/walk-ashore.jpg)
+
+## Measured (this machine, no Unity)
+
+| | |
+|---|---|
+| the island settled, world 1's hulks | 2.0 to 3.0 s (without the switch 1.9 to 5.3 s) |
+| the ships made as bodies, then worked for drawing | 1.8 to 4.3 s and 0.6 to 1.1 s, off the main thread |
+| bodies | 103 ships, 230 lengths of deck, 191 planks and brows, 65 boats, the yard |
+| drawn, the most of 329 places (at the Captains' Row) | 700,000 triangles in 455 objects, some 870,000 with the island's plants; 900,000 are allowed |
+| from 1.5 km, from 300 m, on the landing | 234,000, 261,000, 559,000 |
+| solids | 1.9 million triangles. It was 3.2: what is under 40 cm is not felt, small things are felt as their box |
+| held while she is laid | 717 MB of working lists before the solids were thinned; each ship's are let go as soon as she is drawn. What is left in the game was not measured |
+
+## Checked
+
+- `core/Tests.Integration.Islands`, `ShipCity`: her place, two threads alike, written and read back; every door, room and way walked from the landing and from the beach in the game's own solids (964 places, none missed); out of the water; doors, people, trades, the far outline.
+- **Without the switch nothing moves:** the 60 islands of seeds 1 to 20 (home, nearest isle, a great city) give the same prints as `feature/hulks-of-their-own`. **51 of these 60 tests are red there too**, with the same values: their kept numbers are older than the branches under this one. They were not taken again.
+- `ALooksColourIsItsPaintingsMean` is red as before, and not from here.
+
+## Riding the swell: what it will ask
+
+1. A clock everybody shares: the swell's height and slope at a place and a moment, from the world's time and the seed, so nothing is sent.
+2. Each body set by it: up and down by the mean under her length, tilted by the slope. `HulkLanding.Stand` has the sums, and every body has its own place and turn.
+3. The planks between two ships laid anew each frame from edge to edge: they are bodies too, but their length changes by a few centimetres.
+4. Solids that move: each needs a body moved by physics. 590 at once are too many; move those within some 60 m and let the far ones only be drawn moving.
+5. Whoever stands on a deck is carried by it, as aboard a boat: feet, a thing put down, a rope made fast to a post.
+6. The townspeople's ground asks a still map (`CityUnderfoot`): give it the body's height at that moment.
+7. Doors, signs, lanterns, smoke and the wells hang on the city now, not on their ship: hang each on its body.
+8. The crew's boat at the finger rides the real sea, the finger the swell: both must agree or she grinds.
+9. The far ships need no more than a slow nod, done in the shader.
+10. In a storm: how far she may go before a plank tears. The promises were asked at the ordinary swell of the place, 0.71 m in world 1.
+
+## Left
+
+- **A ship ordered here:** the brief asks for it, the user's answer of 2026-11-26 forbids it. Whose word holds is the user's to say.
+- The 15 worlds of 1 to 40 without a city of hulks have none today either.
+- Foam and great waves go through her (above).
