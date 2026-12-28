@@ -64,8 +64,14 @@ public sealed partial class PavedStreets
         float under = Under(piece, p, along, found), walls = FromWalls(p);
         var here = At(p, found, walls);
         var mean = PavingLaid.Mean(here);
-        if (sinks && under > 0.1f) y -= Hidden;
-        return new Set { at = new Vector3(p.x, y, p.y), lies = new Vector4(here.edge, mean.earth, mean.green, mean.age), way = new Vector4(local.x, local.y, row.x, row.y), hidden = under > 0.3f || walls < -0.4f };
+        var owner = Owner(found);
+        bool anothers = owner.piece != null && owner.piece != piece;
+        if (sinks && under > 0.1f)
+        {
+            float over = anothers ? y - Topped(owner, p) - Over : 0f;
+            y -= Hidden + (over > Hidden * 0.5f ? over : 0f);
+        }
+        return new Set { at = new Vector3(p.x, y, p.y), lies = new Vector4(here.edge, mean.earth, mean.green, mean.age), way = new Vector4(local.x, local.y, row.x, row.y), hidden = under > 0.3f && anothers && owner.edge > 0.3f || walls < -0.4f };
     }
 
     static int Spokes(float half) => Mathf.Max(24, Mathf.CeilToInt(2f * Mathf.PI * half / 1.2f));
@@ -190,7 +196,7 @@ public sealed partial class PavedStreets
     Set[,] SquareSets(Block b)
     {
         var p = b.piece;
-        int rings = Mathf.Max(1, Mathf.CeilToInt(p.half / CityPaving.JointRing)), spokes = Spokes(p.half);
+        int rings = Mathf.Max(1, Mathf.CeilToInt(p.half / CityPaving.JointRing)), spokes = p.shelf != null ? SquareShelf.Bearings : Spokes(p.half);
         var sets = new Set[rings + 3, spokes + 1];
         var row = new Vector2(p.way[0].y, -p.way[0].x);
         for (int r = 0; r < rings + 3; r++)
@@ -284,9 +290,7 @@ public sealed partial class PavedStreets
     public bool Top(Vector2 p, out float y)
     {
         y = 0f;
-        var best = new Hit { edge = -9f };
-        foreach (var h in About(p))
-            if (h.edge >= Within && (best.piece == null || Wins(h, best))) best = h;
+        var best = Owner(About(p));
         if (best.piece == null || FromWalls(p) < WallClear || !drawnOn.TryGetValue(best.piece, out var on)) return false;
         y = Drawn(on, Off(best, p), out _);
         return true;

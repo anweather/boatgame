@@ -1,0 +1,118 @@
+// A city's floor read as the game lays it (#1794): at every spot of its streets and squares the piece of paving that owns the spot must lie there and nothing over it. Told by E1794 (`floors <kind>:<world>`), held by OneFloorTests.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public sealed class FloorsRead
+{
+    const float Every = 0.35f, Cell = 2f, Over = 0.06f, Under = 0.1f;
+
+    public readonly CityPlan plan;
+    public readonly PavedStreets paved;
+    public readonly CityBlocks blocks;
+    public int asked, bare, twice, corners;
+    public readonly List<(Vector2 at, float apart, string where)> cornerAt = new();
+    public readonly List<(Vector2 at, float apart, string where)> bareAt = new(), twiceAt = new();
+    readonly Dictionary<(int, int), List<(Vector3 a, Vector3 b, Vector3 c)>> faces = new();
+
+    public FloorsRead(CityPlan plan, IslandShape shape)
+    {
+        this.plan = plan;
+        Func<Vector2, float> ground = p => Mathf.Max(shape.Height(p), shape.banks.Masonry(p));
+        if (PavedStreets.PavingOf(plan) == null) return;
+        blocks = new CityBlocks();
+        foreach (var p in plan.plots) blocks.Add(p, ground, 0f, plan.slip);
+        blocks.Market(plan, ground);
+        var underfoot = new CityUnderfoot(ground);
+        blocks.Walkways(plan, ground, 0f, underfoot);
+        CityDecks.Lay(plan, blocks, underfoot, ground, 0f);
+        var paths = new CityPaving(plan);
+        paths.DoorPaths(plan, blocks.Doors(undressed: true), ground);
+        paths.DoorPaths(plan, blocks, ground);
+        paved = new PavedStreets(plan, ground, blocks.made.ToList(), paths.paths);
+        foreach (var cut in paved.cuts)
+            for (int t = 0; t < cut.triangles.Count; t += 3) Put(cut.corners[cut.triangles[t]].at, cut.corners[cut.triangles[t + 1]].at, cut.corners[cut.triangles[t + 2]].at);
+        Corners();
+        foreach (var a in plan.areas.Where(a => a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a))))
+            for (float x = -a.radius; x <= a.radius; x += Every)
+                for (float z = -a.radius; z <= a.radius; z += Every)
+                    if (x * x + z * z < a.radius * a.radius) Ask(a.at + new Vector2(x, z), a.kind);
+        foreach (var s in plan.streets)
+            for (int k = 1; k < s.way.points.Count; k++)
+            {
+                Vector2 a = new(s.way.points[k - 1].x, s.way.points[k - 1].z), b = new(s.way.points[k].x, s.way.points[k].z), side = new((b - a).normalized.y, -(b - a).normalized.x);
+                for (float t = 0f; t < 1f; t += Every / Mathf.Max(Every, (b - a).magnitude))
+                    for (float x = -s.way.halfWidth; x <= s.way.halfWidth; x += Every) Ask(Vector2.Lerp(a, b, t) + side * x, s.name);
+            }
+    }
+
+    void Corners()
+    {
+        var ends = new List<(CityStreet s, Vector2 at, Vector2 on)>();
+        foreach (var s in plan.streets.Where(s => s.way.points.Count > 1 && s.kind != CityStreetKind.Bridge))
+            foreach (bool first in new[] { true, false })
+            {
+                var w = s.way.points;
+                Vector3 a = first ? w[0] : w[^1], b = first ? w[1] : w[^2];
+                ends.Add((s, new Vector2(a.x, a.z), new Vector2(a.x - b.x, a.z - b.z).normalized));
+            }
+        foreach (var (s, at, on) in ends)
+        {
+            if (!paved.Top(at - on * 0.6f, out _)) continue;
+            foreach (var o in ends.Where(o => o.s != s && (o.at - at).magnitude < Meet && paved.Top(o.at - o.on * 0.6f, out _)))
+                for (float x = -s.way.halfWidth; x <= s.way.halfWidth; x += Every)
+                    for (float z = -s.way.halfWidth; z <= s.way.halfWidth; z += Every)
+                    {
+                        var p = at + new Vector2(x, z);
+                        if ((p - at).magnitude > s.way.halfWidth - 0.4f || (p - o.at).magnitude > o.s.way.halfWidth - 0.4f || Vector2.Dot(p - at, on) < 0.2f || Vector2.Dot(p - o.at, o.on) < 0.2f || paved.At(p).edge > 0f) continue;
+                        corners++;
+                        cornerAt.Add((p, 0f, s.name));
+                    }
+        }
+    }
+
+    const float Meet = 1f;
+
+    void Put(Vector3 a, Vector3 b, Vector3 c)
+    {
+        for (int x = Mathf.FloorToInt(Mathf.Min(a.x, Mathf.Min(b.x, c.x)) / Cell); x <= Mathf.FloorToInt(Mathf.Max(a.x, Mathf.Max(b.x, c.x)) / Cell); x++)
+            for (int z = Mathf.FloorToInt(Mathf.Min(a.z, Mathf.Min(b.z, c.z)) / Cell); z <= Mathf.FloorToInt(Mathf.Max(a.z, Mathf.Max(b.z, c.z)) / Cell); z++)
+            {
+                if (!faces.TryGetValue((x, z), out var list)) faces[(x, z)] = list = new();
+                list.Add((a, b, c));
+            }
+    }
+
+    void Ask(Vector2 p, string where)
+    {
+        if (!paved.Top(p, out float top)) return;
+        asked++;
+        float over = 0f, least = 9f;
+        if (faces.TryGetValue((Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell)), out var list))
+            foreach (var (a, b, c) in list)
+            {
+                float d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+                if (Mathf.Abs(d) < 1e-7f) continue;
+                float u = ((b.z - c.z) * (p.x - c.x) + (c.x - b.x) * (p.y - c.z)) / d, v = ((c.z - a.z) * (p.x - c.x) + (a.x - c.x) * (p.y - c.z)) / d;
+                if (u < -1e-4f || v < -1e-4f || u + v > 1.0001f) continue;
+                float apart = u * a.y + v * b.y + (1f - u - v) * c.y - top;
+                over = Mathf.Max(over, apart);
+                least = Mathf.Min(least, Mathf.Abs(apart));
+            }
+        if (over > Over)
+        {
+            twice++;
+            twiceAt.Add((p, over, where));
+        }
+        if (least > Under)
+        {
+            bare++;
+            bareAt.Add((p, least, where));
+        }
+    }
+
+    public string Said() => $"{asked} spots asked, {twice} with a second floor over the first ({Worst(twiceAt)}), {bare} with none ({Worst(bareAt)}), {corners} left open between two streets' ends ({Worst(cornerAt)})";
+
+    static string Worst(List<(Vector2 at, float apart, string where)> of) => string.Join("; ", of.GroupBy(o => o.where).OrderByDescending(g => g.Count()).Take(5).Select(g => $"{g.Key} {g.Count()}, up to {g.Max(o => o.apart):0.00} m at {g.OrderByDescending(o => o.apart).First().at}"));
+}

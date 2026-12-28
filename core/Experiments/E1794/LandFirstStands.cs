@@ -10,6 +10,7 @@ public sealed class LandFirstStands
     public const float RaftSails = 300f;
 
     public readonly CityPlan plan;
+    public readonly IslandShape shape;
     public readonly Func<Vector2, float> ground;
     public readonly Vector2 quay, raft;
     public readonly bool raftHasWater, first;
@@ -22,7 +23,7 @@ public sealed class LandFirstStands
         var all = IslandLayout.All(world, IslandWorld.Current.HandMade(world));
         var sites = WorldSites.Make(world, all);
         var placed = all.FirstOrDefault(p => sites.cityKeys.Contains(p.key) && sites.ThemeOf(p.key).id == kind) ?? throw new ArgumentException($"world {world} has no city {kind}");
-        var shape = IslandMaker.Fitted(placed.recipe, out _);
+        shape = IslandMaker.Fitted(placed.recipe, out _);
         plan = IslandMaker.Settle(shape, sites.GrantOf(placed), sites.OrderOf(placed)).city;
         first = LandFirst.Takes(plan.theme) && FirstIslands.Lines().Any(l => l.StartsWith(kind + "/" + world + "/"));
         home = (placed.centre - IslandWorld.Current.Home(world).centre).magnitude;
