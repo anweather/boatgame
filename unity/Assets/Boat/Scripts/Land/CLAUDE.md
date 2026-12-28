@@ -3,7 +3,7 @@
 ## As a module (R25)
 
 - **Is:** `Boat.Land` (R20): the islands raised, the village, the start, loose things, flax, the loom, timber, the canoe's yard, sandcastles, soft sand. Not the islands' plan (`../LandPlan/`) or the boats (they meet it through `LandFaces`).
-- **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Boats/LandFacesFilled.cs`), `LandCrew`. **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the boats throw, naming the filler: a land that saw no boats would lose the raft at the start and the bell's raft, not be empty. **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Paths`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`, `Kit` and `KitDrawn` (it draws the wreck's pieces and the carried things itself from the kit's parts, `WreckParts`, `CarriedParts`, `PartsDrawn`: R41; before, it asked the boats through 8 members of `ILandBoats`); Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Boats/LandFacesFilled.cs`), `LandCrew`. **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the boats throw, naming the filler: a land that saw no boats would lose the raft at the start and the bell's raft, not be empty. **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.Leaves`, `Boat.Light`, `Boat.Fire`, `Boat.Climate`, `Materials`, `LandPlan`, `Paths`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`, `Kit` and `KitDrawn` (it draws the wreck's pieces and the carried things itself from the kit's parts, `WreckParts`, `CarriedParts`, `PartsDrawn`: R41; before, it asked the boats through 8 members of `ILandBoats`); Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
 - **Home's waterfall made again** (#1709, `-home-fall`): `LandPlan/HomeFallShape` (the water's way, its sheets, rock, pool, streams, stepping stones, spray), drawn by `Raising/WaterfallStepHome` with looks from `Resources/HomeFall`; `GorgeFalls`, `GorgeWater` and `FallsMist` under `_HOME_FALL`, `FallRock`. Tests: `core/Tests.Landplan/HomeFallShapeTests`.
 - **Shaders:** `Shaders/`: `Land.shader`, `CliffRock.shader`, `BrokenRock.hlsl` (#1660: broken rock painted, the islands' and the Evening Door's), `RockMiddle.hlsl` (#1661: its joints and steps from 10 cm to 1 m; left out at low detail by `_ROCK_PLAIN`), `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `FireOptions.hlsl`, `Coals`, `Smoke` (the boats, the city and the meteor use them), `FallsWater`, `FallsMist`, `BlownFalls` and `CliffBirds` (#1660). **Tests:** `core/Tests.Land/` (`CanoeBuildTests`, `HaulTests` and `LooseGripsTests` among them, the Editor's too until #1548), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`, `HomeAheadTests`, `IslandsAfterPlayTests`, `PalmShadowTests`, `QuayPostByPlaceTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart` (the kit; its looks are the material library's, `MaterialLibraryPart`, M02), `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **An island that runs with water after rain** (#1748, `-after-the-rain`, on in `-all-new`): `Raising/RunOffStep` draws it, near and far alike; the rule `LandPlan/RunOff*.cs`, the gullies `MadeIslands/Gullies`, the past rain `Sky/WeatherThen`, the sea's stain `Sea/SeaRunOff` (keyword `SEA_MET`, `LooksCompiled.RunOff`), the ear `Sound/StreamsHigh`. A river is seen in its whole bed; a stream with no bed of its own only as a rill on the sand (`GullyStream.bedless`, `seenFrom`), never among the trees. A forced weather makes none. `docs/design/studies/after-the-rain/`.
@@ -16,7 +16,7 @@
 - **What a body stands on and what is over its head** (`Play/GroundUnder`, `SolidsFelt`; 24 December, a jump under the sail house put the user on its roof): the look down
   begins 3 m over the feet, and whatever is as high as the lowest underside over them is overhead and no ground: one walks under it where `Head` (1.6 m) fits, and a jump ends at it.
   A kerb or a stone up to `stepUp` (0.36 m) is stepped onto (`OwnWalk.LowThing`). A roof or a sail that is one sheet needs a face on both sides to be felt from below
-  (`HomeVillageSolids.Stopping`). The home village's walls, floors, decks and steps are plain boxes (`City/Game/HomeVillageSolids`), its ladder a `ClimbLine` (`World/LaddersLaid`), and
+  (`HomeVillageSolids.Stopping`). The home village's walls, floors, decks and steps are plain boxes (`City/Game/HomeVillageSolids`), its ladder a `ClimbLine` (`Faces/LaddersLaid`), and
   `core/Islands/HomeFeet` walks them all with the game's own feet and no game (`HomeFeetTests`): run it after moving anything one walks on at home.
 - **A floor over a head (`HighFloors`):** the player's look for its ground begins 3 m over its feet, so an upper floor's collider is listed
   here and counts only from its stair. A new room upstairs lists its floor (`SmallPlaceShown` does); a stair is a slope, for a body climbs no step.
@@ -41,7 +41,7 @@
 
 ## How fire looks (X31)
 
-The game's fire is B, the baked flipbook (X38 and after, below; `World/FireOption`), and since X39 the only one: the
+The game's fire is B, the baked flipbook (X38 and after, below; `Fire/FireOption`), and since X39 the only one: the
 village's hearths and its burning buildings (`VillagePatches`, a few big masses on the ship's sheet, as the ship's fire)
 moved onto it, and X31's noise-torn tongues (`_FireMode` 0, `FlameLocal`) taken out of `Shaders/Flame.shader`; what this
 section says of the tongues is their history. Every fire's flames are particles drawn by `Shaders/Flame.shader`, soft
@@ -50,7 +50,7 @@ where they meet the ground or a deck (the scene's depth, over 0.35 m), with a fa
 from afar and through fog, a torch's in fog, every meteor speck). Smoke (`Shaders/Smoke.shader`) is a billowing puff with its own slowly turning billows (from its
 middle, found the same way), darker underneath and soft on the ground; the valley's and the ship's start thick and dark
 at the root and grow paler and thinner as they rise, and the valley's drift with `WindOverLand`. The valley's burnt ground
-(`World/Shaders/ValleyCells.hlsl`, read by `Land.shader` and the grass) is read at a place warped at 7, 2.2 and 0.7 m and
+(`Faces/Shaders/ValleyCells.hlsl`, read by `Land.shader` and the grass) is read at a place warped at 7, 2.2 and 0.7 m and
 softened over four taps, so no cell's square or the fire's diamond shows: char with drifts of grey ash, singed tufts left
 near the edge and a singed band beyond it; the grass's edge is torn by the same noise.
 
@@ -58,8 +58,8 @@ Round two (X32). The village's fire is a bonfire: a cone of sticks over its logs
 second, up to 2.1 m/s), sparks rising and drifting (`Sparks`, the round glow stretched), and its flames and sparks
 simulated even while off screen (`AlwaysSimulate`: an emitting system started out of view kept zero particles before,
 which is why the fire was a hand-high smear). A fire lights what has no Unity light of its own, the ground, its grass
-and the smoke, through `World/FireLights` (eight slots: the village's fire, its three nearest torches, the valley isle's
-front in three places, the ship) read by `World/Shaders/FireLight.hlsl`, each flickering by its own beat; the kit's
+and the smoke, through `Light/FireLights` (eight slots: the village's fire, its three nearest torches, the valley isle's
+front in three places, the ship) read by `Light/Shaders/FireLight.hlsl`, each flickering by its own beat; the kit's
 things, the sails and the players keep Unity's point lights. The one great fire away from the village (the ship's, the
 valley's) lights the sea through `FireLooks.Far`, the sea's last `_FireAt`. The valley's front is a wall of low wide
 flames sized to how many burning cells each emitted flame stands for, with a taller
@@ -91,7 +91,7 @@ the fire spared along the wind (`GroundCells.Wind`, `_ValleyCellsWind`), its emb
 `tools/views/near/x33-fire-films.txt`.
 
 Round four (X34, the user on the bonfire at 3 m by night: "the fire tongue on the top left"). No flame floats off whole:
-every fire's flame particle is born whole and rooted and only shrinks and fades as it rises (`World/FlameLife`: its
+every fire's flame particle is born whole and rooted and only shrinks and fades as it rises (`Fire/FlameLife`: its
 size over life from whole to nothing, its alpha gone by four fifths of its life; the village's fire and hearths, the
 torches, the ship's patches and the valley's meadow all take it), and a flame fading with age is eaten from its root
 up (`Flame.shader`: the root's fade rises with `fading`), so an old one is its torn tip alone, never a closed teardrop.
@@ -109,7 +109,7 @@ distance: sorting big overlapping puffs by distance swapped them from frame to f
 brightness. The smokehouse's smoke is the same, fewer puffs. Views and films: `tools/views/near/b128-smoke-views.txt`.
 
 Brightness first (X36, the study `docs/design/studies/fire-rendering.md`, step 1). A flame's colour is its heat as a
-hot body glows (`World/FireHeat`: a heat of 0 to 1 is 1000 to 4000 K, climbing slowly, coloured by the blackbody's
+hot body glows (`Fire/FireHeat`: a heat of 0 to 1 is 1000 to 4000 K, climbing slowly, coloured by the blackbody's
 colour; recoloured in X41 so its brightness opens fast from a dim edge to 1.25 at the core, giving a deep red where the
 flame first shows, a bright orange body and a cream core a little past white in red and green, never lemon yellow), read by
 `Flame.shader` from a ramp texture every shader sees (`_FireRamp`, `FireLooks.Ramp`, handed in before the first scene);
@@ -990,6 +990,6 @@ the game in a crew starts with the same switch. `Land.shader`'s `_WaysWorn` (0 b
   `RunningSandStepMade.StandsOn`: rocks, driftwood, the cay's logs, huts), the look `Shaders/RunningSand.hlsl` in `Land.shader`'s pass under its own word `SAND_RUNS`, turned on by
   `LooksCompiled.Sand` only while a gust passes 7 m/s and the detail is not low. Its numbers `SandFrom`, `SandWhole` and `SandWraps` are the rule's (`RunningSandTests`). Blown sand smooths
   footprints over (`FootprintBook.blown`, `SandPatch`'s Wash) and is heard (`Sound/SandHeard`). Films: `tools/sea-bench/README.md`, `--sand`.
-- **Soft flames** (#1709, `-soft-flames`, on in `-all-new`): the huts' hearths, not the gathering fire, drawn by `VillageSoftFires.cs` from `World/HearthFlames.cs`, one sum of the second for the cards and their light; the particles' renderers are then off. A fire's look of one's own is `FireOption.CopyOf`: `new Material(...)` loses the baked pictures, which are no property of `Flame.shader`, and the fire is an orange rectangle. Its smoke is lit by the hearth alone (`_Glow`), not by the sky over the hut.
+- **Soft flames** (#1709, `-soft-flames`, on in `-all-new`): the huts' hearths, not the gathering fire, drawn by `VillageSoftFires.cs` from `Fire/HearthFlames.cs`, one sum of the second for the cards and their light; the particles' renderers are then off. A fire's look of one's own is `FireOption.CopyOf`: `new Material(...)` loses the baked pictures, which are no property of `Flame.shader`, and the fire is an orange rectangle. Its smoke is lit by the hearth alone (`_Glow`), not by the sky over the hut.
 - **The ground near the eye** (#1709, `-ground-underfoot`, on in `-all-new`): `Look/Shaders/Underfoot.hlsl` (one set of sums: a height, and from it the stuff, the normal, the shade, the edges; nothing past 42 m) under the word `GROUND_UNDERFOOT` in `Land.shader`, `Grass.shader` and the towns' `TestGround.shader`; what each kind's floor is made of is `Look/UnderfootFloor.cs`, eight numbers and four colours, no map. The loose things (`Look/UnderfootBits.cs`, laid by the seed round the eye) are raised by `Raising/UnderfootStep`. Low detail has none of it. A new kind of island needs a line in `UnderfootFloor.Of`.
   The land takes it a cell at a time from a material (`LAND_UNDERFOOT`, `UnderfootStep`, `Look/UnderfootCells.cs`), but for the bed and the low bare sand (`Look/UnderfootBare.cs`); a new mesh of ground says so by `UnderfootStep.Ground`, a copy of the land's material by `UnderfootStep.Lie`.

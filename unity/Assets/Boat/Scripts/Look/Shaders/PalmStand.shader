@@ -86,7 +86,7 @@ Shader "Boat/Palm Stand"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ DEBUG_DISPLAY
             #pragma dynamic_branch _ FOG_EXP FOG_EXP2
-            #include "../../World/Shaders/LeafShadow.hlsl"
+            #include "../../Light/Shaders/LeafShadow.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "PalmSway.hlsl"

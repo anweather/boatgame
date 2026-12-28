@@ -185,6 +185,8 @@ public sealed class IslandRecipe
         return r;
     }
 
+    public IslandRecipe Copied() => (IslandRecipe)MemberwiseClone();
+
     public IslandRecipe WithBeachesInBays()
     {
         var r = (IslandRecipe)MemberwiseClone();

@@ -1,4 +1,4 @@
-// One of the game's command-line switches (CommandLine.Switches): its name, the module that owns it, what holds when it is not given and the issue it is from.
+// One of the game's command-line switches as CommandLine lists it: its name, the module that owns it, what holds when it is not given, and the issue of the experiment it came from.
 public readonly struct CommandSwitch
 {
     public readonly string name, owner, byDefault, issue;

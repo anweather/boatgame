@@ -1,7 +1,8 @@
 // A puff of smoke (Land/Village): a billowing cloud in its particle's colour, its edge torn by billows of its own that slowly
 // turn over (X31), lit by the sky and the sun as they are now (so it is pale by day and
 // all but gone at night: by night no brighter than the haze behind it,
-// NightSmoke for the pale and never over NightPalest for the white, #1689), darker on its underside, soft where it meets the ground, and hazed with distance; with _Glow 1 its
+// NightSmoke for the pale and never over NightPalest for the white, #1689), glowing where the eye looks toward the sun and the smoke is pale, darker on
+// its underside, soft where it meets the ground, and hazed with distance; with _Glow 1 its
 // colour is its own, unlit (F55: a kelp hut's smoke lit from its smoke hole at night). Lit warm from below by the fires near it
 // (X32, FireLight.hlsl); with _Sheet 1 its billows are soft and its edge wide, so many puffs run together into one sheet,
 // and it fades away within a few metres of the eye; with _Column 1 it is a tall sheet of smoke (a stretched particle)
@@ -34,14 +35,15 @@ Shader "Boat/Smoke"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
-            #include "../../World/Shaders/FireLight.hlsl"
+            #include "../../Air/Shaders/BesideCrown.hlsl"
+            #include "../../Light/Shaders/FireLight.hlsl"
 
-            struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float3 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float3 uv : TEXCOORD0; float3 world : TEXCOORD1; float4 screen : TEXCOORD2; half3 above : TEXCOORD3; };
 
             float4 _FogLook;
             float4 _Night;
-            static const half NightSmoke = 1.9, NightPalest = 0.85;
+            static const half NightSmoke = 1.9, NightPalest = 0.85, SunThrough = 1.5;
             float _Glow;
             float _Sheet;
             float _Column;
@@ -119,15 +121,18 @@ Shader "Boat/Smoke"
             {
                 Varyings o;
                 float3 world = TransformObjectToWorld(v.positionOS.xyz);
-                o.positionCS = BentClip(world);
+                o.positionCS = LaidBesideCrown(BentClip(world), world, v.uv.z);
                 float far = _FogLook.y * distance(world, _WorldSpaceCameraPos);
                 o.color = v.color;
                 o.color.a *= exp(-far * far);
-                o.uv = float3(v.uv, length(world - _WorldSpaceCameraPos));
+                [branch] if (_SmokeHearth.z > 0.0) o.color.a *= 1.0 - smoothstep(_SmokeHearth.z, _SmokeHearth.w, distance(_WorldSpaceCameraPos.xz, _SmokeHearth.xy));
+                o.uv = float3(v.uv.xy, length(world - _WorldSpaceCameraPos));
                 o.world = world;
                 o.screen = ComputeScreenPos(o.positionCS);
                 half palest = max(max(v.color.r, v.color.g), max(v.color.b, 0.01));
                 o.above = SkyLightBy(SampleSH(half3(0, 1, 0)) * 1.1, min(NightSmoke, NightPalest / palest), world, _Night.x);
+                float toward = saturate(dot(normalize(world - _WorldSpaceCameraPos), _MainLightPosition.xyz) * 0.5 + 0.5);
+                o.above += _MainLightColor.rgb * (SunThrough * palest * palest * pow(toward, 12.0));
                 return o;
             }
 

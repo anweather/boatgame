@@ -2,7 +2,7 @@
   "kind": "chalk",
   "theme": "chalk",
   "name": "Wether",
-  "seed": 18,
+  "seed": 21,
   "land": { "biome": "downs", "form": "rolling", "scale": "large", "leastPeak": 50, "leastRadius": 520, "years": 25000 },
   "landing": { "shape": "oblong", "length": 42, "wide": 15 },
   "market": { "square": { "shape": "wedge", "length": 60, "wide": 34, "narrow": 11, "falls": 0.05 } },

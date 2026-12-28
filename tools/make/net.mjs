@@ -13,7 +13,7 @@ moment of the shared clock, whether each sees both players, the host's rudder an
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
 settings are copied aside first and put back after. --three: a second joiner too (client2.txt, client2.log,
 client2film), set beside the host as the first is. --raft-log: each copy also writes the raft's place at every network
-tick (host-raft.txt, client-raft.txt; B386). --game <switch>: a switch given to every copy of the game (again for each), e.g. --game -people; with
+tick (host-raft.txt, client-raft.txt; B386), and the most the two were apart as drawn is printed, and as she stood before each frame moved her (#1772). --game <switch>: a switch given to every copy of the game (again for each), e.g. --game -people; with
 --game -all-new the copies play the game with everything new, as players have it, and not the game of before. The hands run stays past
 its seconds until the last hold is let go. The first line printed says which game was played. --args: print the mode's switches for the host and the joiner as JSON and
 start nothing. Any printed line saying FAIL fails the run (exit 1).`;
@@ -221,12 +221,14 @@ try {
   const r = reports.compare(texts.host, texts.client);
   for (const l of r.lines) say(flags.apart ? `(${typeof flags.apart === 'string' ? flags.apart : 'the session is hurried and then ended'}: not judged) ${l}` : l);
   if (!r.ok && !flags.apart) code = 1;
+  if (raftLog) say(reports.raftDrawn(read('host-raft.txt'), read('client-raft.txt')));
   if (flags.apart !== turnedAway && flags.apart !== farApart) for (const l of reports.pennant(texts.host, texts.client).lines) say(l);
   if (three) {
     const r2 = reports.compare(texts.host, texts.client2);
     for (const l of r2.lines) say(`the second joiner: ${l}`);
     for (const l of reports.pennant(texts.host, texts.client2).lines) say(`the second joiner: ${l}`);
     if (!r2.ok) code = 1;
+    if (raftLog) say(`the second joiner: ${reports.raftDrawn(read('host-raft.txt'), read('client2-raft.txt'))}`);
   }
   {
     const more = verdicts[mode];

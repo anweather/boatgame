@@ -2,7 +2,6 @@
 public static class CommandLine
 {
     static string[] given;
-
     public static string[] Given => given ??= AllNew.Started(CitySwitches.Given(System.Environment.GetCommandLineArgs()));
 
     public static bool Has(string name) => System.Array.IndexOf(Given, name) >= 0;
@@ -46,6 +45,7 @@ public static class CommandLine
         new("-bench-heap", "measure", "off"),
         new("-bench-memory", "measure", "off", "#1277"),
         new("-bench-own-weather", "measure", "off"),
+        new("-bench-peak-bare", "measure", "off: what stands in a peak's cloud wears it"),
         new("-bench-profile", "measure", "unset: no profile"),
         new("-bench-profile-frames", "measure", "300"),
         new("-bench-profile-from", "measure", "unset: from the settle's end (begin: from the view's start; a number: that many seconds into the view)"),
@@ -102,6 +102,7 @@ public static class CommandLine
         new("-cloud-rim", "sky", "on (D65); -not cloud-rim: no rim on the clouds' thin edges toward a low sun beyond what the light gives (a number after it: the strength)"),
         new("-cloud-sea", "sky", "on (D65); -not cloud-sea: no cloud drawn below the horizon, even from above the clouds (a number after it: the strength)"),
         new("-clouds-drawn", "measure", "off: on Metal the clouds' trace is a compute job (CloudsComputed)"),
+        new("-clouds-everywhere", "measure", "off: the full clouds are not worked out behind land and walls (CloudsBehindLand)"),
         new("-clouds-light", "sky", "off but at the menu's low detail and, at its middle one, on a weak graphics card (CloudsChoice): the clouds traced in full"),
         new("-cut-leaves", "world", "on (D66); -not cut-leaves: home's trees, bushes and garden plants a card a leaf, and the other islands' plants by their plain shapes, as before (not at low detail)"),
         new("-dark-nights", "sky", "on (D66); -not dark-nights: a night with no moon lit about ten times brighter than its sky (D60, #1632)"),
@@ -164,6 +165,7 @@ public static class CommandLine
         new("-legends", "islandmaker", "on (D66); -not legends: no giant bird's shadow and no tracks that glow (on, with -made-islands and -island-plants)"),
         new("-ground-underfoot", "world", "on (D66); -not ground-underfoot: the ground near the eye a smooth painted floor, as before (not at low detail)"),
         new("-loose-many", "measure", "off"),
+        new("-land-first", "freshcity", "off: every great city laid by today's planner on the island as rolled (on: a kind with a recipe gets an island made for it and is planned on it land first)", "#1794"),
         new("-low-haze", "air", "off: the haze pales a mountain's head as much as its foot; on, it lies low over the sea and a high head stands clear (left out of a build made with --no-low-haze)", "#1746"),
         new("-made-islands", "islandmaker", "on (D66); -not made-islands: without it"),
         new("-many-stars", "sky", "on (D66); -not many-stars: the night's stars all much alike and no evening star"),
@@ -326,7 +328,7 @@ public static class CommandLine
         new("-picture-grows", "menu", "on in the player's own folder alone: a machine that has never chosen its picture begins at two thirds of each side and lets it grow; with the switch a tool's run does so too"),
         new("-pso-started-again", "player", "off"),
         new("-quit-by-menu", "measure", "unset: no quit"),
-        new("-record-forms", "measure", "unset: no recording of the shaders' forms (the folder after it)"),
+        new("-record-forms", "measure", "unset: no recording of the shaders' forms (the folder after it, then the chapters of FormChapters, all when none are named)"),
         new("-running-sand", "land", "on (D66); -not running-sand: the sand of a beach lies still in any wind"),
         new("-sail-in", "city", "off"),
         new("-sail-in-film", "measure", "off"),
@@ -409,7 +411,8 @@ public static class CommandLine
         new("-views", "measure", "off"),
         new("-views-saved", "measure", "off"),
         new("-village-animals", "city", "on (D66); -not village-animals: nobody in the home village keeps an animal, and the farms' beasts stand still (it needs -people and -home-village-made, the farms -island-homes; #99)"),
-        new("-warm-ahead", "player", "off: a shader's form is made ready when it is first drawn, and the game stops for it"),
+        new("-take-texts", "player", "unset: the shaders' texts given to the Mac's driver are not written down (the file after it, or the word unlisted: only those the build's own pack lacks are counted)"),
+        new("-warm-ahead", "player", "on (D66), where the build has this machine's recording; -not warm-ahead: a shader's form is made ready when it is first drawn, and the game stops for it"),
         new("-weather-pace", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-weather-start", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-wind-shadow", "sky", "on (D66); -not wind-shadow: the wind behind a high island as on the open sea"),

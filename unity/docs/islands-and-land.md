@@ -702,7 +702,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   its sides, a dark line under the grass's edge, a rut, dry cracks in patches of its middle) exactly where the grass
   stops. Its stones are meshes (`PathStones`, plain C#, scattered from the seed, more at the sides, a hand across at
   most; `PathStonesStep`), drawn as rock and casting their shadows. The grass beside the
-  path stands a little taller; a cut bank beside it grows grass. **The village's ways (C149, C172):** each way and the trodden ground at every door and seat go to the path kit as worn paths with the hill path (`HomeVillageGround.Paths`, carried by `VillageGroundMap`, `IslandPlan.WornPaths`), so they are edged as the hill path is; the plants and rocks keep off all the trodden ground (`bare`). There is no lifted strip of path mesh any more. Hard shadows only, no shadow of its own; its sky light, as the ground's, takes the screen's shade, a soft pool under logs, stones and wrecks (X46, `World/GroundShade`; `-no-ground-shade` leaves it off). `-no-grass` leaves the shells out (to bench
+  path stands a little taller; a cut bank beside it grows grass. **The village's ways (C149, C172):** each way and the trodden ground at every door and seat go to the path kit as worn paths with the hill path (`HomeVillageGround.Paths`, carried by `VillageGroundMap`, `IslandPlan.WornPaths`), so they are edged as the hill path is; the plants and rocks keep off all the trodden ground (`bare`). There is no lifted strip of path mesh any more. Hard shadows only, no shadow of its own; its sky light, as the ground's, takes the screen's shade, a soft pool under logs, stones and wrecks (X46, `Light/GroundShade`; `-no-ground-shade` leaves it off). `-no-grass` leaves the shells out (to bench
   without them). At the settings menu's Detail low (`GrassPlan.FewAt`, F64, the user 2026-12-11) the grass is four
   shells each twice as deep (`GrassShells.Few`), ending at 16 m for 24 (`GrassPlan.Seen`, #1647): about 12% more frames on the grown home's ridge, the near grass a
   little flatter; medium and high draw today's eight (`GrassFewTests`, core; `tools/views/near/f64-grass-settings-views.txt`). `GrassPlanTests` (core). Pictures: `node tools/views/sky.mjs <folder> tools/views/near/grass-views.txt`.
@@ -1286,7 +1286,7 @@ whalefall, sleeping giant, risen reef, mushroom wood, lantern moss, bamboo, geod
 as they were. Every copy of the game in a crew must start alike: the trunks are solid.
 
 - **The plan** (`Scripts/LandPlan/`): `IslandPlanting.Lay` reads what each place is like (`PlantPlace`: slope, shore, hollow, wet,
-  lee or weather side, shade, and three fields of drifts, 60, 22 and 7 m wide, `World/PlantFields`), then lays a kind's rules
+  lee or weather side, shade, and three fields of drifts, 60, 22 and 7 m wide, `Leaves/PlantFields`), then lays a kind's rules
   (`PlantRules*.cs`) in order. A rule is a grid, a share, a size, the room it keeps, a clump, and `where`, how well a place suits it.
   Tries run across the cores, each in its own slot, and are taken in order, so every machine has the same island. A new kind is a
   list there, its shapes in `Look/IslandPlantShapes*.cs`, its ground in `IslandMaker/IslandGroundCovers`, which reads the same fields, so

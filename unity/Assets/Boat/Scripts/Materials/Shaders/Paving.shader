@@ -31,9 +31,9 @@ Shader "Boat/Paving"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
-        #include "../../World/Shaders/LowSun.hlsl"
+        #include "../../Light/Shaders/LowSun.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
-        #include "../../World/Shaders/FireLight.hlsl"
+        #include "../../Light/Shaders/FireLight.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
         float4 _PavingStone, _PavingEarth, _PavingGreen, _PavingShape, _PavingJoint, _PavingRim, _PavingDeep, _PavingMap;
@@ -64,7 +64,7 @@ Shader "Boat/Paving"
             #define PAVING_DEEP
             #endif
             #include "PavingAged.hlsl"
-            #include "../../World/Shaders/GroundShade.hlsl"
+            #include "../../Light/Shaders/GroundShade.hlsl"
 
             struct Attributes
             {

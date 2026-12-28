@@ -6,6 +6,11 @@
   <ItemGroup>
     <BoatModule Include="boatplan" Why="land's LooseGrips.cs uses Grips.cs" />
     <BoatModule Include="games;world" />
+    <BoatModule Include="faces" Why="boatplan's HullWater.cs uses WaterFaces.cs" />
+    <BoatModule Include="frame" Why="land's ForestStandShapes.cs uses TrueSize.cs" />
+    <BoatModule Include="leaves" Why="land's FloraStandShapes.cs uses CutLeaves.cs" />
+    <BoatModule Include="fire" Why="land's EmberPot.cs uses FirstFire.cs" />
+    <BoatModule Include="climate" Why="land's HomePlaceRecipes.cs uses Warmth.cs" />
     <BoatModule Include="landplan" Why="land's CanoeBuild.cs uses IslandPlan.cs" />
     <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />
     <BoatModule Include="far" Why="landplan's BeachPlants.cs uses Reach.cs" />
@@ -20,5 +25,6 @@
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
     <BoatModule Include="kit" Why="the land's HomePlaceRecipes.cs lays the home island's places in the building kit's shapes (#1555)" />
     <BoatModule Include="citykindfaces" Why="the kit's KitRecipe.cs names BuildingRole" />
+    <BoatModule Include="dark" Why="landplan's GorgeDark.cs uses LaidLight.cs" />
   </ItemGroup>
 </Project>

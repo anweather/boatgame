@@ -198,6 +198,7 @@ public sealed class BeastsDrawn
         nextSails = GameClock.Next(SailsEvery);
         float seconds = lastSails > 0f ? Mathf.Max(0.1f, (float)world - lastSails) : SailsEvery;
         lastSails = (float)world;
+        if (home.dog == null) return;
         sails.Begin();
         foreach (var b in LandFaces.BoatsHere)
         {
@@ -212,10 +213,11 @@ public sealed class BeastsDrawn
 
     void Visits()
     {
+        if (home.dog == null) return;
         foreach (var c in crew)
         {
             if (c.who != Shared.Me) continue;
-            float away = (c.feet - home.Pose(0, float.IsNaN(was) ? 0f : was).at).magnitude;
+            float away = (c.feet - home.Pose(home.all.IndexOf(home.dog), float.IsNaN(was) ? 0f : was).at).magnitude;
             if (knows.Step(away))
             {
                 GameFolder.SetInt(kept, knows.visits);

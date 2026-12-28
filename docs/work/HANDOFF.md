@@ -145,7 +145,7 @@ The Mac's lane, where it stands and what waits (24 December 2026): [HANDOFF-mac.
 - **Planted faults** (T139): `node tools/check/faults.mjs` plants the eight one-line faults of `tools/check/faults.txt`
   one at a time and names the core tests that catch each; it fails when one is caught by none (a ratchet), and the
   after-batch run's `core` step runs it. A new fault worth guarding is a line there, with the test that catches it.
-- **The hull's water contract** (R29): `HullWater` asks only `IWaterSurface` and `IBreakingWater` (`Scripts/World/WaterFaces.cs`),
+- **The hull's water contract** (R29): `HullWater` asks only `IWaterSurface` and `IBreakingWater` (`Scripts/Faces/WaterFaces.cs`),
   which the sea answers; `Boat.BoatPlan` no longer references `Boat.Sea`. Its tuning is one validated `HullWaterParameters`,
   and `HullsAhead` owns the step's asking of every hull's sea (reset as each play session begins).
 - **The islands' world** (R30): `IslandWorld` owns the islands' source, focus, counts, generation options (rocks and

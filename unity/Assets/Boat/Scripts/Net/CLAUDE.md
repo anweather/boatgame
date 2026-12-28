@@ -10,7 +10,7 @@ GameObjects, one player hosting.
   (`VoiceMeter`, which makes a crew mate's voice louder as it plays: the game's, not a measurer). Sealed: only the
   two-player runs (`Runs/`, `Boat.NetRuns`), the measurers, the Editor and its tests may name it
   (`tools/work/rules/assemblies.mjs`); the game never does. Not the tests it runs (`Runs/`) nor the measurers.
-- **Faces:** it fills the game's: the session (`World/Peers.cs`: `Peers.Net` by `NetPeers`, `Peers.Session` by
+- **Faces:** it fills the game's: the session (`Faces/Peers.cs`: `Peers.Net` by `NetPeers`, `Peers.Session` by
   `NetSession`), the shared world (`Shared`, `NetWorld`), another machine's player (`IMate`, worn by `NetSailor`,
   in `Crews.Shared`) and a boat's (`ISharedBoat`, `NetBoat`). The map is turned here (R23): the network uses the
   menu (`PauseMenu` for the save test), never the other way. A two-player run registers itself by its flag
@@ -27,7 +27,7 @@ GameObjects, one player hosting.
 
 ## What is where
 
-- **The network's port** (B171, `../World/Shared.cs`, the world's module): `Shared.Keeper` (alone, or the host: the
+- **The network's port** (B171, `../Faces/Shared.cs`, the faces' module): `Shared.Keeper` (alone, or the host: the
   one who decides), `Shared.Me` (this player's number, 0 alone), `Shared.Joined`, `Shared.Together`, `Shared.Crew`
   (in a session and not the host; together and crew only once joined, `SharedRoles`, #1385: a machine still "Joining...",
   its client listening for up to a minute before the shared world is spawned here, plays as alone and sends nothing), and `Shared.Send`, the sends the land makes (take, drop, lay, hang, stand, fit,
@@ -43,7 +43,7 @@ GameObjects, one player hosting.
   clear of R03).
 - `NetSession`: host or join, by address or by a Relay join code; the debug
   panel's buttons, and command-line flags for tests.
-- `NetReport`: the line a second each machine writes of what it sees (`-net-report`), a method a part of it, which
+- `NetReport`: the line a second each machine writes of what it sees (`-net-report`, written by `NetReportWhenDrawn` after every other `LateUpdate`), a method a part of it, which
   `tools/lib/reports.mjs` reads: change the two together.
 - **A slow joiner is waited for** (B505, `JoinWait.cs`, plain, `core/Tests.Net/JoinWaitTests.cs`): `NetSession.Prepare`
   sets the approval's wait (`ClientConnectionBufferTimeout`, 90 s; the scene's 10 s dropped a joiner growing the home
@@ -138,9 +138,14 @@ once exited 0), as does an exception of ours in either copy's log (`reports.even
 own (T73, never the player's), and takes the graphics lock. `stopGames`
 stops only this clone's build, by its path, never another clone's.
 
-- `--raft-log` (B386): each copy also writes the raft's place at every network tick, with its frame, the shared clock and
+- `--raft-log` (B386, #1772): each copy also writes the raft's place in every frame with a network tick, as drawn and as she
+  stood before that frame moved her, with the frame, how long it took, the shared clock and
   how long since the host was heard (`Runs/NetRaftLog`, `-net-raft-log <file>`, off unless asked), into `host-raft.txt`
-  and `client-raft.txt`.
+  and `client-raft.txt`; `reports.raftDrawn` prints the most the two were apart by each.
+- **A place is read once its frame is drawn** (#1772): a boat run elsewhere is moved after `Update` (Netcode's
+  `PreLateUpdate`), a player in `NetSailor.LateUpdate`. Read in `Update` beside `GameClock.Now` it is the last frame's place with this
+  frame's clock: after a stop of 1 s the raft under sail read 4 m off, though drawn within 0.1 m. A new row that sets a place
+  beside the clock is written in a late `LateUpdate`; the report is (`NetReportWhenDrawn`), and says how long its frame took (`took=`).
 - `make/net.mjs <folder> 60`: the everyday check: two players and a rudder at 35
   degrees.
 - `build` (90): the two build the raft together by script
@@ -504,4 +509,4 @@ stops only this clone's build, by its path, never another clone's.
 ## The wings of sailcloth (brief 412)
 
 `WingAskedRpc` (a deed asked of the keeper: take, put back, leap, come down, lay down), `WingsTextRpc` (`WingKeeping.Text` to the others, at each change and every 5 s), and `NetSailor.wing` (bank, nose, heading, bar) while under one.
-Played by plain machines with a slow wire between them in `core/Tests.World/WingKeepingTests`; not yet by two copies of the game.
+Played by plain machines with a slow wire between them in `core/Tests.Wing/WingKeepingTests`; not yet by two copies of the game.

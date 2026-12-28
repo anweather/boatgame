@@ -62,7 +62,7 @@ public class WarmAheadTests
     [TestCase(0.2)]
     [TestCase(1.0)]
     [TestCase(1.9)]
-    [TestCase(3.9)]
+    [TestCase(2.9)]
     public void FormsOfOneCostNeverHoldAFrameOverItsTime(double each)
     {
         var frames = Made(_ => each, 400, out var pace);
@@ -76,7 +76,7 @@ public class WarmAheadTests
     {
         var frames = Made(i => i == 100 ? 40.0 : 0.1, 200, out var pace);
         int at = frames.FindIndex(ms => ms >= 40.0);
-        Assert.That(frames.Skip(at + 1).Take(9), Is.All.Zero, "36 ms over is nine frames' time");
+        Assert.That(frames.Skip(at + 1).Take(12), Is.All.Zero, "37 ms over is twelve frames' time");
         Assert.That(frames.Skip(at + 1).First(ms => ms > 0.0), Is.EqualTo(0.1).Within(1e-9), "one alone after it");
         Assert.That((pace.Over, frames.Count(ms => ms > WarmPace.FrameMs)), Is.EqualTo((1, 1)));
     }

@@ -136,7 +136,7 @@ export function compile(t, into = build, { defines = [], count = false, more = [
   return reflects;
 }
 
-const sources = [here, join(here, 'include'), shaders, join(shaders, '../../Air/Shaders'), join(shaders, '../../World/Shaders')];
+const sources = [here, join(here, 'include'), shaders, join(shaders, '../../Air/Shaders'), join(shaders, '../../World/Shaders'), join(shaders, '../../Light/Shaders')];
 
 function filesUnder(folder) {
   return existsSync(folder) ? readdirSync(folder, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? (f.name === 'build' ? [] : filesUnder(join(folder, f.name))) : /\.(hlsl|shader|mjs)$/.test(f.name) ? [join(folder, f.name)] : [])).sort() : [];

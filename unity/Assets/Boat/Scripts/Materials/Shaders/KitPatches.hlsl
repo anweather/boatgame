@@ -2,14 +2,14 @@
 #ifndef BOAT_KIT_PATCHES_INCLUDED
 #define BOAT_KIT_PATCHES_INCLUDED
 
-#include "../../World/Shaders/KitIndoors.hlsl"
-#include "../../World/Shaders/CanopyLight.hlsl"
+#include "../../Light/Shaders/KitIndoors.hlsl"
+#include "../../Light/Shaders/CanopyLight.hlsl"
 #include "../../World/Shaders/EffectClock.hlsl"
 #include "KitSunShadow.hlsl"
 #include "KitLit.hlsl"
 #include "../../Air/Shaders/AiredLit.hlsl"
-#include "../../World/Shaders/LeafLight.hlsl"
-#include "../../Air/Shaders/DarkPlaces.hlsl"
+#include "../../Light/Shaders/LeafLight.hlsl"
+#include "../../Dark/Shaders/DarkPlaces.hlsl"
 
 #if defined(DARK_PLACES) && defined(KIT_DARK_CORNERS)
 struct KitDarkVaryings

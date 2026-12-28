@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// A kept town's shapes made into what Unity draws and stands on, for whoever lays one (TownLaid, HollowLaid): looks of one sheen in one draw, coloured from the town's one palette (TownLot), a painted look in its own painting, what glows told how brightly; and what a body meets, cooked off the main thread. Where light was laid on the corners when the town was made (LaidCorner, a dark place's), it goes to the graphics card beside them in a second stream of the same mesh, TEXCOORD4 to 7 as Air/Shaders/DarkPlaces.hlsl reads it. It owns what it made.
+// A kept town's shapes made into what Unity draws and stands on, for whoever lays one (TownLaid, HollowLaid): looks of one sheen in one draw, coloured from the town's one palette (TownLot), a painted look in its own painting, what glows told how brightly; and what a body meets, cooked off the main thread. Where light was laid on the corners when the town was made (LaidCorner, a dark place's), it goes to the graphics card beside them in a second stream of the same mesh, TEXCOORD4 to 7 as Dark/Shaders/DarkPlaces.hlsl reads it. It owns what it made.
 public sealed class TownDrawn
 {
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;

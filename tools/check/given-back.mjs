@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const scripts = join(root, 'unity/Assets/Boat/Scripts');
-export const usual = ['City', 'Play/Cave', 'World/LaidLight.cs', 'World/DarkPlacesShown.cs', 'World/CanopyLight.cs', 'Crossing', 'Air'].map((f) => join(scripts, f));
+export const usual = ['City', 'Play/Cave', 'Dark/LaidLight.cs', 'Dark/DarkPlacesShown.cs', 'Light/CanopyLight.cs', 'Crossing', 'Air'].map((f) => join(scripts, f));
 
 const makes = /\bnew (?:UnityEngine\.)?(Mesh|Material|GraphicsBuffer|ComputeBuffer|RenderTexture|Texture2D|Texture3D|Texture2DArray|Cubemap)\b\s*[({]/;
 const lets = (name) => new RegExp(`(?:Destroy(?:Immediate)?\\(\\s*(?:\\w+\\.)*${name}\\b|\\b${name}\\??\\.(?:Release|Dispose)\\(|\\b(?:Drop|Forget|Let)\\(\\s*(?:ref )?${name}\\b|new (?:Object|UnityEngine\\.Object)?\\[\\][^;]*\\b${name}\\b)`);

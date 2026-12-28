@@ -95,7 +95,7 @@ Beside the page (left the page, right the game's own shaders):
 
 | What one would see | Where to mend it |
 |---|---|
-| Hands beside the bar, or the arms too short for it | `WingSeen.BarHigh`, `BarAhead`, `BodyAhead` (`World/WingSeen.cs`): shoulders to bar is 0.6 to 0.8 m now |
+| Hands beside the bar, or the arms too short for it | `WingSeen.BarHigh`, `BarAhead`, `BodyAhead` (`Wing/WingSeen.cs`): shoulders to bar is 0.6 to 0.8 m now |
 | The nets at once on leaping, for something solid stands in the way of the first metres | `WingsInPlay.RockFrom` (seconds without asking), `RockRound` |
 | The white of the cloud flashes, or the sky's clouds jump as one leaves it | `WingWhite.Hides`: over it the sky's own clouds are not traced; 2 never stops them |
 

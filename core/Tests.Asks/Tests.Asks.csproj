@@ -5,6 +5,10 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="asks;world" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="frame" Why="landplan's WindCushion.cs uses TrueSize.cs" />
+    <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />
+    <BoatModule Include="climate" Why="goals's Goods.cs uses IceStack.cs" />
     <BoatModule Include="landplan" />
     <BoatModule Include="goals" />
     <BoatModule Include="chart" />
@@ -12,5 +16,6 @@
     <BoatModule Include="materials" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
     <BoatModule Include="citykindfaces" Why="the kit names the city kind's words, BuildingRole (C103)" />
+    <BoatModule Include="dark" Why="landplan's GorgeDark.cs uses LaidLight.cs" />
   </ItemGroup>
 </Project>

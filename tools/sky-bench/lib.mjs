@@ -75,7 +75,7 @@ export function capOnScreen(pass) {
 export function capInPixels(pass) {
   return [
     [/out float depth : SV_Depth/, 'out float depth : SV_Target1', "the cap's depth"],
-    [/depth = front\.z \/ front\.w;/, 'depth = begins > 0.0 ? begins : end;', 'where the cap begins'],
+    [/depth = front\.z \/ front\.w;/, 'depth = begins;', 'where the cap begins'],
     [/Silver = _MoonSilver;/, '$& i.cast = CapUnderCast();', "the cap's shade"],
   ].reduce((text, [from, to, what]) => swapped(text, from, to, what), pass);
 }

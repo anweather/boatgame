@@ -11,7 +11,7 @@ import { count } from './counted.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat'), other = process.argv.indexOf('--shaders'), scripts = join(other > 0 ? resolve(process.argv[other + 1]) : root, 'unity/Assets/Boat/Scripts'), counts = process.argv.includes('--count'), build = join(here, 'build'), out = join(build, `spv-hollow${counts ? '-counted' : ''}${other > 0 ? '-other' : ''}`);
 export const dark = [join(here, 'include'), join(here, '../ashore-bench/include'), join(here, '../sky-bench/include'), join(scripts, 'Air/Shaders')];
 export const cityPasses = [
-  ['rock', 'Land/Shaders/BrokenCliff.shader', ['DARK_PLACES', '_ROCK_PAVED', ...(process.argv.includes('--shallow') ? [] : ['_ROCK_PAVED_DEEP'])], dark], ['lake', 'Air/Shaders/StillWater.shader', [], dark], ['beam', 'Air/Shaders/DarkBeam.shader', [], dark],
+  ['rock', 'Land/Shaders/BrokenCliff.shader', ['DARK_PLACES', '_ROCK_PAVED', ...(process.argv.includes('--shallow') ? [] : ['_ROCK_PAVED_DEEP'])], dark], ['lake', 'Dark/Shaders/StillWater.shader', [], dark], ['beam', 'Dark/Shaders/DarkBeam.shader', [], dark],
   ['kit', 'Materials/Shaders/Kit.shader', ['DARK_PLACES', '_LIGHT_LAYERS'], [join(here, '../kit-bench/include'), join(here, '../sky-bench/include')]],
   ['shadow', 'Materials/Shaders/Kit.shader', [], [join(here, '../kit-bench/include'), join(here, '../sky-bench/include')], 1],
 ];

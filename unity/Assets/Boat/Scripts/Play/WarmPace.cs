@@ -3,7 +3,7 @@ using System;
 // How many shader forms are made ready in this frame (WarmAhead): as many as fit the time a frame has for it by the dearest of late, few at first and never more than one more than the time before; what a frame took beyond its time is paid back by frames that make none. What a batch cost is the greater of what the call held and how much longer the frame was than a frame that made none, which is why one frame in Breath makes none.
 public sealed class WarmPace
 {
-    public const double FrameMs = 4.0, DarkMs = 8.0;
+    public const double FrameMs = 3.0;
     public const int Breath = 8;
     const double Forgets = 0.85, Follows = 0.2;
 

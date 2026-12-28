@@ -141,7 +141,7 @@ Shader "Boat/Kit"
             #if defined(KIT_CUT) && !defined(KIT_WET)
             #define KIT_WET 1
             #endif
-            #include "../../World/Shaders/LeafShadow.hlsl"
+            #include "../../Light/Shaders/LeafShadow.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "KitBent.hlsl"

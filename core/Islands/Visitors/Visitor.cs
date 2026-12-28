@@ -207,7 +207,7 @@ public sealed class Visitor
         Walks(heading, fast, jumps);
         bool fell = setFree.Falls;
         var from = at;
-        var tries = new Tries { at = at, wished = fly * Dt, jumps = jumps && second >= setBackFrom && second < setBackTill, rests = !inAir, apart = lostFor >= 0f || ladder.Climbing };
+        var tries = new HeldTries { at = at, wished = fly * Dt, jumps = jumps && second >= setBackFrom && second < setBackTill, rests = !inAir, apart = lostFor >= 0f || ladder.Climbing };
         if (tries.apart || !fell && HeldFast.Away(tries, heldAt)) (heldAt, heldSince) = (at, second);
         bool back = setFree.Step(tries, stands, Dt, out var to);
         if (!fell && setFree.Falls) (triedAt, triedFor) = (at, second - heldSince);

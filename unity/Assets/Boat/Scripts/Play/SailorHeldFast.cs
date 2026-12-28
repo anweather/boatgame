@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The player held fast gets free again, everywhere on foot and on a deck, by World/SetFree's rule: here the frame just gone is told to it (where one is, which way one pushed, whether one jumped, whether this is no trap but something one does or is held by), a firm place is looked at for room before one is set there, and the grey is drawn (HeldFastShown). On a deck the places are the boat's own, so they sail with her. -nobody-set-back turns it off.
+// The player held fast gets free again, everywhere on foot and on a deck, by People/SetFree's rule: here the frame just gone is told to it (where one is, which way one pushed, whether one jumped, whether this is no trap but something one does or is held by), a firm place is looked at for room before one is set there, and the grey is drawn (HeldFastShown). On a deck the places are the boat's own, so they sail with her. -nobody-set-back turns it off.
 public partial class Sailor
 {
     const float FirmUnder = 0.5f, Surf = 0.05f, FreeAt = 0.02f, SlowestFrame = 0.1f;
@@ -19,7 +19,7 @@ public partial class Sailor
         if (boat != triedOn) setFree.Elsewhere(boat != null ? feet : at);
         triedOn = boat;
         bool aboard = way is AboardNow && boat != null, afoot = way is OnItsFeet && boat == null;
-        var tries = new Tries { at = boat != null ? feet : at, wished = Moving.magnitude < 0.2f ? Vector3.zero : aboard ? deckStep : fly * GameClock.StepAtMost(0.05f), jumps = jumped, rests = aboard || !InAir, apart = !(aboard && !BusyAboard || afoot && !BusyAfoot) || BusyAnywhere };
+        var tries = new HeldTries { at = boat != null ? feet : at, wished = Moving.magnitude < 0.2f ? Vector3.zero : aboard ? deckStep : fly * GameClock.StepAtMost(0.05f), jumps = jumped, rests = aboard || !InAir, apart = !(aboard && !BusyAboard || afoot && !BusyAfoot) || BusyAnywhere };
         if (setFree.Step(tries, aboard ? firmAboard : firmAshore ??= FirmAshore, Mathf.Min(GameClock.FrameTookSeconds, SlowestFrame), out var to)) SetBackOn(to);
         if (setFree.Falls) (grey ??= HeldFastShown.Make(setFree)).enabled = true;
     }

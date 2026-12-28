@@ -11,6 +11,9 @@
 //     don't smear. The grain averages out; the skybox (Sky.shader) looks the result up by direction.
 //     The rays at sunrise and sunset go to a second picture, blurred and kept over more frames.
 //   9 Rays: after the trace, while a low sun's rays can show, their shade into the red of the trace's second target alone;
+//  11 Open: before the trace, for each tile of 4 by 4 dots whether the solid things' depth leaves any sky in it; a dot in a
+//     tile with no sky in it or round it is not marched, and what is kept there is marked (Behind) so that it is made
+//     afresh when the land lets go of it (#1779);
 //   4 Over: with the sea of cloud asked for (#1490) and the eye over the clouds' base, the kept clouds below
 //     the horizon laid over the sea, at the depth where each look enters the clouds, so what stands nearer hides them;
 //     with a mountain through the clouds (SKY_COAST, Sky.mountainStands) at the depth of the floor of cloud itself (OvercastFloor.hlsl FloorMet), so it laps round the rock as a sea does
@@ -44,6 +47,20 @@ Shader "Hidden/Boat/Cloud Pass"
         }
 
         #include "CloudTraced.hlsl"
+
+        TEXTURE2D(_CloudOpen);
+        float _CloudOpenAsked;
+        static const int OpenTile = 4;
+        static const float Behind = -1000.0;
+
+        bool BehindLand(float2 block)
+        {
+            if (_CloudOpenAsked < 0.5) return false;
+            int2 tile = int2(block) / OpenTile;
+            float open = 0.0;
+            [loop] for (int k = 0; k < 9; k++) open += LOAD_TEXTURE2D(_CloudOpen, max(tile + int2(k % 3, k / 3) - 1, 0)).r;
+            return open < 0.5;
+        }
         ENDHLSL
 
         Pass
@@ -68,7 +85,11 @@ Shader "Hidden/Boat/Cloud Pass"
             {
                 Traced o;
                 float seen;
-                o.clouds = CloudsTraced(floor(i.uv * TracedSize()), seen);
+                float2 block = floor(i.uv * TracedSize());
+                o.clouds = float4(0.0, 0.0, 0.0, 1.0);
+                o.rays = float2(1.0, CloudSeenNowhere * 0.001);
+                [branch] if (BehindLand(block)) return o;
+                o.clouds = CloudsTraced(block, seen);
                 o.rays = float2(1.0, seen);
                 return o;
             }
@@ -177,6 +198,9 @@ Shader "Hidden/Boat/Cloud Pass"
                 float2 size = TracedSize();
                 float2 pixel = floor(i.uv * _CloudTexel.zw);
                 float2 block = floor(pixel / _CloudSparse.z);
+                o.clouds = float4(0.0, 0.0, 0.0, Behind);
+                o.rays = 1.0;
+                [branch] if (BehindLand(block)) return o;
                 bool traced = all(abs(pixel - block * _CloudSparse.z - _CloudSparse.xy) < 0.5);
                 float2 smooth = (pixel - _CloudSparse.xy) / _CloudSparse.z + 0.5;
                 float4 now = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, (block + 0.5) / size, 0);
@@ -187,6 +211,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 bool inside = false;
                 float2 before = 0.0;
                 [branch] if (_CloudHistoryValid > 0.5) before = Before(i.uv, block, inside);
+                [branch] if (inside) inside = SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0).a >= 0.0;
                 [branch] if (!inside)
                 {
                     [branch] if (_CloudFreshSoft > 0.0) o.clouds = Sound(Fresh(smooth, size));
@@ -416,7 +441,8 @@ Shader "Hidden/Boat/Cloud Pass"
                 Rayed o;
                 o.clouds = 0.0;
                 o.rays = 1.0;
-                o.rays = LowSunRaysTraced(floor(i.uv * TracedSize()));
+                float2 block = floor(i.uv * TracedSize());
+                [branch] if (!BehindLand(block)) o.rays = LowSunRaysTraced(block);
                 return o;
             }
             ENDHLSL
@@ -435,6 +461,29 @@ Shader "Hidden/Boat/Cloud Pass"
             float4 Disc(Varyings i) : SV_Target
             {
                 return ThroughDiscPart((uint2)i.positionCS.xy);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Open"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Open
+
+            TEXTURE2D_FLOAT(_CloudSolid);
+            float4 _CloudSolidSize;
+
+            float4 Open(Varyings i) : SV_Target
+            {
+                int2 from = int2(floor(floor(i.positionCS.xy) * _CloudSolidSize.zw)), most = int2(_CloudSolidSize.xy) - 1;
+                int2 wide = int2(ceil(_CloudSolidSize.zw));
+                float open = 0.0;
+                [loop] for (int y = 0; y < wide.y; y++)
+                [loop] for (int x = 0; x < wide.x; x++)
+                    open = max(open, LOAD_TEXTURE2D(_CloudSolid, min(from + int2(x, y), most)).r == UNITY_RAW_FAR_CLIP_VALUE ? 1.0 : 0.0);
+                return open;
             }
             ENDHLSL
         }

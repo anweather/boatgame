@@ -5,7 +5,16 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <Compile Include="$(Game)Sky/Tests/GreatStormSeas.cs" Link="Tests/%(Filename)%(Extension)" />
-    <BoatModule Include="world;landplan;patches;air;far;sky;sea;look;boatplan;land;boats;player;editor" />
+    <Compile Include="TwoScreens.cs" />
+    <BoatModule Include="net;world;landplan;patches;air;far;sky;sea;look;boatplan;land;boats;player;editor" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="save" />
+    <BoatModule Include="frame" />
+    <BoatModule Include="chances" />
+    <BoatModule Include="leaves" />
+    <BoatModule Include="light" />
+    <BoatModule Include="fire" />
+    <BoatModule Include="climate" />
     <BoatModule Include="kit" />
     <BoatModule Include="citykindfaces" Why="the kit names the city kind's BuildingRole (KitRecipe.cs), and the boats draw with the kit's parts (R41)" />
     <BoatModule Include="materials" />
@@ -14,5 +23,7 @@
     <BoatModule Include="planfaces" />
     <BoatModule Include="people" />
     <BoatModule Include="islandmaker" Why="the near isle and its two leading marks, sailed in by (NearIsleMarksTests)" />
+    <BoatModule Include="wing" />
+    <BoatModule Include="dark" />
   </ItemGroup>
 </Project>

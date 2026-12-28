@@ -43,6 +43,7 @@ public class VillagePeople : MonoBehaviour
 
     sealed class Made
     {
+        public readonly MadeApart apart = new();
         public LiveVillage alive;
         public PeopleRead files;
         public Dictionary<string, CrowdBake> bakes;
@@ -246,14 +247,17 @@ public class VillagePeople : MonoBehaviour
         Made Through(Made o)
         {
             o.greatStorm = great;
-            if (great != null && hours != null && o.alive is HomeVillageAlive ruinedHome) HomeStormLife.Lay(ruinedHome, great.morning, hours);
+            if (great != null && hours != null && o.alive is HomeVillageAlive ruinedHome) o.apart.Try("the day through the great storm", () => HomeStormLife.Lay(ruinedHome, great.morning, hours));
             return o;
         }
         double begun = GameClock.WorkerSeconds;
         Made Make()
         {
             var o = Folk();
-            if (keeps) o.herd = Keeps(o.alive, day);
+            if (o.alive is HomeVillageAlive village) o.apart.left.AddRange(village.apart.left);
+            if (!keeps) return o;
+            o.herd = o.apart.Try("the animals", () => Keeps(o.alive, day));
+            if (o.herd is VillageBeasts beasts) o.apart.left.AddRange(beasts.apart.left);
             return o;
         }
         Made Folk()
@@ -310,8 +314,8 @@ public class VillagePeople : MonoBehaviour
 
     static Made Weathered(int world, int day, PaceSettings pace, bool on, Made o)
     {
-        if (on) VillageDay.Lay(o.alive, VillageSky.Of(world, World.Of(o.alive.middle), day, TalkSettings.Default, pace), o.ground);
-        o.alive.NightLaid();
+        if (on) o.apart.Try("the day's weather", () => VillageDay.Lay(o.alive, VillageSky.Of(world, World.Of(o.alive.middle), day, TalkSettings.Default, pace), o.ground));
+        o.apart.Try("the night", o.alive.NightLaid);
         return o;
     }
 
@@ -494,22 +498,17 @@ public class VillagePeople : MonoBehaviour
             made?.talk?.Dispose();
             made?.beasts?.Dispose();
             made = making.Result;
-            if (made.took != null) Debug.Log($"PEOPLE {GetType().Name}: {made.alive.life.people.Count} of them, {made.took}");
-            if (made.herd != null) made.beasts = new BeastsDrawn(made.herd, made.alive, BeastLook, seed, transform);
-            if (Talks && talkLetters != null && made.alive.Folk != null) made.talk = new VillageTalk(made.alive, made.acting, talkLetters, seed);
-            if (Shares) shared.stock = made;
-            if (SongPieces.InPlay && made.alive is HomeVillageAlive singing) made.sings = new VillageSings(singing, made.talk);
-            made.stools = Stools(made.alive.life);
             making = null;
-            OnLaid(made.alive);
-            if (NewSounds.Ears)
-            {
-                global::Living.Gone(living);
-                living = LivingVillage.Of(made.alive);
-                var talk = made.talk;
-                if (talk != null) living.busy = i => talk.shown.Talks(i);
-                global::Living.Laid(living);
-            }
+            var apart = made.apart;
+            if (made.took != null) Debug.Log($"PEOPLE {GetType().Name}: {made.alive.life.people.Count} of them, {made.took}");
+            if (made.herd != null) made.beasts = apart.Try("the animals drawn", () => new BeastsDrawn(made.herd, made.alive, BeastLook, seed, transform));
+            if (Talks && talkLetters != null && made.alive.Folk != null) made.talk = apart.Try("the talk", () => new VillageTalk(made.alive, made.acting, talkLetters, seed));
+            if (Shares) shared.stock = made;
+            if (SongPieces.InPlay && made.alive is HomeVillageAlive singing) made.sings = apart.Try("the song", () => new VillageSings(singing, made.talk));
+            made.stools = Stools(made.alive.life);
+            apart.Try("what else is laid with the people", () => OnLaid(made.alive));
+            if (NewSounds.Ears) apart.Try("the sounds of the people living", Hear);
+            foreach (string line in apart.ToSay(GetType().Name, seed)) Debug.LogError(line);
             centre = made.alive.middle;
             drawn ??= new VillageCrowd(crowdLook, WholeLook, made.packed, made.bakes, made.alive.life.people, GetsWet);
             made.packed = null;
@@ -559,6 +558,15 @@ public class VillagePeople : MonoBehaviour
         spoken = t;
         made.beasts?.Step(world, t, cam, gameObject.layer);
         if (!gone) made.talk?.Step(t, eye, cam.transform.forward);
+    }
+
+    void Hear()
+    {
+        global::Living.Gone(living);
+        living = LivingVillage.Of(made.alive);
+        var talk = made.talk;
+        if (talk != null) living.busy = i => talk.shown.Talks(i);
+        global::Living.Laid(living);
     }
 
     LiveNow NowOf(LivePerson p, float t, Vector3 eye)

@@ -21,9 +21,10 @@ Shader "Boat/Cliff Rock"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
         #include "../../Air/Shaders/GreatShadow.hlsl"
-        #include "../../World/Shaders/LowSun.hlsl"
-        #include "../../World/Shaders/NearCorner.hlsl"
+        #include "../../Light/Shaders/LowSun.hlsl"
+        #include "../../Sea/Shaders/NearCorner.hlsl"
         #include "../../Sea/Shaders/Underwater.hlsl"
+        #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
 
         CBUFFER_START(UnityPerMaterial)

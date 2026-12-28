@@ -38,7 +38,7 @@ half4 BenchFrag(Varyings i) : SV_Target
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/CloudShadow.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/Air.hlsl"
-#include "../../unity/Assets/Boat/Scripts/World/Shaders/FireLight.hlsl"
+#include "../../unity/Assets/Boat/Scripts/Light/Shaders/FireLight.hlsl"
 
 float4x4 _BenchCastClip;
 float4 _BenchCastMoved;

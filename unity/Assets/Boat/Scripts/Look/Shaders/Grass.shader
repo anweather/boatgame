@@ -59,6 +59,7 @@ Shader "Boat/Grass"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #define PEAK_CLOUD
             #include "../../Air/Shaders/Air.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"
             #define GREAT_SHADOW 1
@@ -69,12 +70,12 @@ Shader "Boat/Grass"
             #include "../../Paths/Shaders/PathKit.hlsl"
             #include "../../Paths/Shaders/TroddenGround.hlsl"
             #include "Underfoot.hlsl"
-            #include "../../World/Shaders/ValleyCells.hlsl"
-            #include "../../World/Shaders/FireLight.hlsl"
-            #include "../../World/Shaders/GroundShade.hlsl"
-            #include "../../World/Shaders/LowSun.hlsl"
-            #include "../../World/Shaders/SkyOpen.hlsl"
-            #include "../../World/Shaders/LeafLight.hlsl"
+            #include "../../Faces/Shaders/ValleyCells.hlsl"
+            #include "../../Light/Shaders/FireLight.hlsl"
+            #include "../../Light/Shaders/GroundShade.hlsl"
+            #include "../../Light/Shaders/LowSun.hlsl"
+            #include "../../Light/Shaders/SkyOpen.hlsl"
+            #include "../../Light/Shaders/LeafLight.hlsl"
             static const float NearFireLights = 1.8, BladeLets = 0.8;
 
             TEXTURE2D(_PalmShade);

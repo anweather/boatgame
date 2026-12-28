@@ -99,7 +99,7 @@ public sealed class Hearing
             var from = new Vector2(s.x, place.shoreAhead);
             float far = SurfHeard.Far(s.waves), fall = Fall(SurfHeard.Near, far, (from - ear).magnitude, SurfHeard.Steep), behind = (float)(s.clock / place.breakers % 1.0) - 0.3f;
             Add(Loop(v, RecordedParts.Surf, WorldRecipes.SurfPlayed), "Surf", WorldRecipes.SurfLevel * SurfHeard.Heard(SurfHeard.Crash(behind), NewSounds.Recorded) * fall, RecordedParts.Pitch(SurfHeard.Pitch(s.waves)), from);
-            if (NewSounds.On && !NewSounds.Recorded) Add(Loop(v, WorldRecipes.SurfRun), "Surf", WorldRecipes.SurfLevel * SurfHeard.RunLoud(behind) * fall, SurfHeard.Pitch(s.waves) * SurfHeard.RunPitch(behind), from);
+            if (NewSounds.On && !NewSounds.Recorded) Add(Loop(v, WorldRecipes.SurfRun), "Surf", WorldRecipes.SurfLevel * SurfHeard.RunLoud(behind, NewSounds.On) * fall, SurfHeard.Pitch(s.waves) * SurfHeard.RunPitch(behind), from);
         }
         for (int i = 0; i < place.fires.Length; i++)
         {

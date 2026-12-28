@@ -12,10 +12,11 @@ export const people = ['builder', 'curator', 'user', 'mac'];
 export const takers = { pc: 'pc', pc2: 'pc', mac: 'mac' };
 export const groups = [
   { id: 'process', name: 'How we work' },
-  { id: 'M1', name: 'M1. The demo holds up' },
-  { id: 'M2', name: 'M2. A reason to go and a reason to come back' },
-  { id: 'M3', name: 'M3. Finding your way' },
-  { id: 'M4', name: 'M4. A game around it' },
+  { id: 'M1', name: 'M1. A solid evening' },
+  { id: 'M2', name: 'M2. A reason to play' },
+  { id: 'M3', name: 'M3. Finding your way by sky and sea' },
+  { id: 'M4', name: 'M4. Far places worth the trip' },
+  { id: 'M5', name: 'M5. A living land' },
   { id: 'later', name: 'Later' },
 ];
 export const draftLabel = 'type:draft-task';

@@ -261,6 +261,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
     }
 
+    const float CloudStuff = 0.03f;
+
     static readonly int Region2Id = Shader.PropertyToID("_CloudRegion2"), SunDimId = Shader.PropertyToID("_SunDim"), CloudsLeastId = Shader.PropertyToID("_CloudShadowLeast"), LandOverId = Shader.PropertyToID("_LandOver");
     static readonly int RegionId = Shader.PropertyToID("_CloudRegion"), RegionRectId = Shader.PropertyToID("_CloudRegionRect"), RegionEyeId = Shader.PropertyToID("_CloudRegionEye"),
         ShapeId = Shader.PropertyToID("_CloudShape"), FootId = Shader.PropertyToID("_CloudFoot"), DetailId = Shader.PropertyToID("_CloudDetail"),
@@ -285,6 +287,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (shape == null) shape = Noise3D("Cloud shape", CloudNoise.ShapeSize, CloudNoise.Shape);
         if (detail == null) detail = Noise3D("Cloud detail", CloudNoise.DetailSize, CloudNoise.Detail);
         SetT(ShapeId, shape);
+        PeakCloudShown.Stuff(shape, CloudStuff);
         SetT(DetailId, detail);
         if (footprints == null) footprints = Footprints();
         SetT(FootId, footprints);
@@ -514,7 +517,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         GameClock.Run();
         double now = Pace.WeatherNow;
         SetF(CoverageId, 0.9f);
-        SetF(DensityId, 0.03f);
+        SetF(DensityId, CloudStuff);
         SetF(LightId, 1f);
         SetF(BaseId, cloudBase);
         SetF(TopId, cloudTop);

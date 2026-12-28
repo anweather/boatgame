@@ -1,0 +1,94 @@
+# What stands under many modules, fenced (#1788; tools/work/rules/bases.mjs, the lint). "base <module> <folder> lines <most> [users <fewest>]
+# [handed]" names one: its files are those listed here and no other, together at most <most> lines; with users, a type that fewer modules use
+# fails (what another file of the base names counts by who uses that one, and what a shader include of its name holds by who includes it); with
+# handed, a static field that can change or fills up is named on its file's row, for a face keeps only what is handed in.
+# "<module> <File.cs> [handed:<field>,...] <reason>" is a file. A new row or a higher limit is the curator's. Where a thing goes instead:
+# docs/work/reviews/base-2026-12-27.md.
+
+base world World/ lines 2500 users 3
+world AllLooks.cs the looks' list beside the command line: the strength each is drawn at
+world AllNew.cs the new parts' list beside the command line
+world BoatPace.cs a number seven modules reckon with: each kind of boat's fair-weather pace
+world CitySwitches.cs the three far cities' one switch each, read as all the words of its own before anybody reads the command line
+world CommandLine.cs every switch, and the one reader of the command line
+world CommandSwitch.cs one switch as the command line lists it, beside it
+world Cost.cs the cost lines every Update opens with
+world EdgeSmoothing.cs a setting's values
+world EffectClock.cs the clock the effects' shaders step by, wrapped
+world EffectClockShown.cs that clock's one writer to the shaders
+world EveningDoorPlace.cs a place fixed in every world, which the sky and the land both keep clear of
+world Every.cs every live thing of a kind, without a search of the scene
+world FrameShare.cs the one budget a frame that all who bring things in share
+world GameClock.cs the one clock
+world GameDay.cs the game day in minutes of play
+world GameFolder.cs the run's own folder
+world LowWork.cs work that may wait, on its own threads
+world NewSounds.cs the switches of the newer sounds, read by six modules
+world PicturePace.cs a setting's values
+world SameWorld.cs the list of which switches two friends must share
+world SaveFolder.cs the folder a tool gave this run
+world Seeded.cs the one seeded hash
+world Settings.cs what a player sets
+world Uneven.cs the hash as moments that come unevenly
+world World.cs the world's size and wrap
+
+base faces Faces/ lines 1750 handed
+# answered by life (whether a whale was struck, what sends the birds up)
+faces Frights.cs handed:told what sends an island's birds up, told to them
+faces GreatBacks.cs handed:Struck whether a harpoon struck a whale, asked of life
+# answered by the drawing of the ground (the chemistry's cells)
+faces GroundCells.cs the chemistry's cells written to the ground's shaders
+# answered by the island maker and the chart (where the nearest city is, what an island is called)
+faces LaneFaces.cs the nearest great city, asked by the plan
+faces PlacesTold.cs handed:NameOf,Named,Chart what an island is called and what was told of it
+# answered by the menu and the screen (the Debug page's rows, the share of the screen drawn)
+faces MenuRows.cs handed:Placed,Debug,Advanced,Open a module's rows on the Debug page
+faces PictureDrawn.cs handed:Share the share of the screen the picture is drawn at
+# answered by the network (who plays together, and what is told to friends)
+faces HostRules.cs handed:fromHost what the host decides for all
+faces IslandsSent.cs the host's islands packed for a friend
+faces KeptDoors.cs city doors swung while no city is laid here
+faces Peers.cs handed:net,Session the session, and the menu's ways to host and join
+faces PlacesSeen.cs what a place is like, told to the host
+faces Shared.cs handed:session,Doors,AnimalSaid,TalkSaid,AsksTold,TradeAsked,WhaleTurnedTold,WhaleStruckTold,ShoresTold,ShoreDone,ClothAsked,SailAsked,IslandsHere,IslandsFollow,LeapTogether,ChairTold,FarTownsTold,FarTownHeard,ChairAsked,RopeTold,RopeAsked,BasketTold,BasketAsked,Rides the shared world as the game sees it
+faces SharedRoles.cs who this machine plays as
+# answered by the player (who is here, where they walk, sit and look)
+faces ClimbLine.cs a ladder as a body climbs it: the word LaddersLaid and TownWalk speak in
+faces Crews.cs handed:here,Shared who is here and who is shared
+faces FacesNear.cs handed:all where people's faces are near this eye
+faces LaddersLaid.cs handed:all,near the ladders standing near, told by who draws them
+faces Overhead.cs handed:all what hangs low where the player walks
+faces SeatsLaid.cs handed:all,near the benches and beds standing near
+faces Sleepers.cs handed:all where people lie asleep near this eye
+faces HillSwitch.cs whether the sleeping hills stand and where, asked by the made islands, the city and the start
+faces StartPlace.cs handed:Eye,FairHeld where a game that opens away from home opens
+faces TownWalk.cs handed:Here,Ground,Ladders,Rests where one walks as in a town
+faces ViewSeats.cs handed:Near the seats at the views
+faces WordsUnder.cs handed:Wanted,frame,Name,Words,Much words said, written under the picture
+# answered by the save (texts kept by whoever has them, written by whoever saves)
+faces AboardKept.cs handed:Text,Told,Loaded the text of the people carried over the sea, for the save and friends
+faces AsksKept.cs handed:Text,Loaded the text of the asks and coins, for the save
+faces FarTownsKept.cs handed:Text,Loaded the text of what was brought to the three far towns
+faces KeepSoon.cs asking the keeper of the game to save soon
+faces NewHomeKept.cs handed:Text,Told,Lands,Loaded,Where the text of the new home's deeds
+faces RuinKept.cs handed:Text,Told,Loaded,ComesTo,Blows,SeaOver,BirdsHome the text of what the great storm left
+faces ShoresKept.cs handed:Text,Loaded the text of the shores told of
+faces SongKept.cs handed:Text,Told,Loaded the text of what a crew knows of the song
+faces WordsKept.cs handed:Text,Loaded the text of what was said to the crew
+# answered by the sea and the sky (the water under a hull, the wind over the land)
+faces WaterFaces.cs the water a hull floats in
+faces CavesHere.cs handed:here,awaited a cave with water and air of its own, given by who lays it, asked by the sea, the boats and the menu
+faces LandOverhead.cs handed:all land that hangs over a place, given by who raises it, asked by whoever asks whether rain gets there
+faces ShutIn.cs handed:Now whether the eye is shut in rock, said by who holds the rock, asked by the sea and the islands near and far
+faces WindOverLand.cs handed:Toward the wind over the land
+# answered by the sound (what is asked for by name or handed over to be heard)
+faces HeardFrom.cs where a sound with a worked-out loudness is heard from
+faces HeardHere.cs handed:byName small things' sounds asked for by name
+faces Hums.cs handed:answer,talking a person's murmur, handed to the sound
+faces Living.cs handed:here a place's people and things as an ear needs them
+faces ScarHeard.cs handed:StruckAt,StruckBy a fresh scar's sounds, and who last struck a gong
+faces Sounds.cs handed:answer,LandBetween,Stillness a sound asked for by name
+faces SungHere.cs handed:answer a sung line handed to the sound
+faces TownHeard.cs handed:Here a town's own sounds, handed over
+faces Walkers.cs handed:Heard,now whose feet may be heard
+faces WhaleHeard.cs a whale's sounds by name

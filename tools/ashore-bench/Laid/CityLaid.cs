@@ -105,6 +105,7 @@ public sealed class CityLaid
             of.stands.Add(Flat("Street " + skin.surface, skin, skin.surface is CityPaving.Surface.Trodden or CityPaving.Surface.Bare ? KitPalette.SwatchOf(KitLook.Earth).colour : skin.surface == CityPaving.Surface.Wall ? KitMesh.ColourOf((CityThemes.KitOf(plan.theme)?.earthwork ?? EarthworkLooks.Plain).old) : KitPalette.SwatchOf(KitLook.Stone).colour));
         }
         of.stands.Add(Flat("Quay deck", Boards(plan), new Color(0.46f, 0.39f, 0.3f)));
+        if (plan.waterfront.Exists(e => e.kind == CityEdgeKind.Quay)) of.stands.Add(Flat("Quay wall", QuayWalls(plan, ground), new Color(0.72f, 0.7f, 0.64f)));
         var stuffs = new StuffsLaid();
         void Plainly(string name, KitMesh left)
         {
@@ -190,6 +191,30 @@ public sealed class CityLaid
             Quad(skin, At(a, -half, low), At(a, -half, deck), At(a, half, deck), At(a, half, low));
         }
         return skin;
+    }
+
+    static CityPaving.Skin QuayWalls(CityPlan plan, Func<Vector2, float> ground)
+    {
+        var skin = new CityPaving.Skin { surface = CityPaving.Surface.Smooth };
+        foreach (var e in plan.waterfront)
+        {
+            if (e.kind != CityEdgeKind.Quay) continue;
+            for (int k = 1; k < e.edge.Count; k++) Slab(skin, e.edge[k - 1], e.edge[k], 0.3f, Mathf.Min(ground((e.edge[k - 1] + e.edge[k]) * 0.5f), -1.5f), e.top);
+            for (int k = 1; k < e.line.Count; k++) Slab(skin, e.line[k - 1], e.line[k], e.half + CityShore.FillPad, Mathf.Min(ground(e.line[k - 1]), ground(e.line[k])) - 0.5f, e.top);
+        }
+        return skin;
+    }
+
+    static void Slab(CityPaving.Skin skin, Vector2 from, Vector2 to, float half, float low, float top)
+    {
+        var dir = (to - from).normalized;
+        var side = new Vector2(dir.y, -dir.x) * half;
+        Vector3 At(Vector2 p, float y) => new(p.x, y, p.y);
+        Quad(skin, At(from - side, top), At(to - side, top), At(to + side, top), At(from + side, top));
+        Quad(skin, At(from + side, low), At(from + side, top), At(to + side, top), At(to + side, low));
+        Quad(skin, At(to - side, low), At(to - side, top), At(from - side, top), At(from - side, low));
+        Quad(skin, At(to + side, low), At(to + side, top), At(to - side, top), At(to - side, low));
+        Quad(skin, At(from - side, low), At(from - side, top), At(from + side, top), At(from + side, low));
     }
 
     static void Quad(CityPaving.Skin skin, Vector3 a, Vector3 b, Vector3 c, Vector3 d)

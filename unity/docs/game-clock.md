@@ -37,7 +37,7 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
 - `World` always runs evenly. What may linger is the **sky's hour**: within 7.5 degrees of the horizon, over and under, the sun
   goes at a third of its pace, eased in and out over 25 s, and noon and night go 1.27 times as quick, so a day is 20 minutes
   and noon, midnight, sunrise and sunset keep their moments. A sunset takes 155 s of play in place of 52.
-- `Scripts/World/SlowSun.cs` has the only sums: `SkyDays` and `ClockDays`, one the other's inverse, on the local day.
+- `Scripts/Climate/SlowSun.cs` has the only sums: `SkyDays` and `ClockDays`, one the other's inverse, on the local day.
   With a pace in hand ask it (`PaceSettings.HourAt`, `DaysAt`, `Sun`); without one, `SlowSun.Now`, which the pace sets.
 - **Never work an hour out from the world's seconds by hand**, nor an hour into seconds: `Sun.ClockHoursBetween` for a span,
   `Sun.ClockDays` for a moment, `ShiftBy` to move the hour. `Warmth.LocalHour` turns home's hour into a place's.
@@ -46,7 +46,7 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
   moments; the sun rises at 5.03 by the even clock and sets at 18.97 (`Sun.Sunrise`, `Sunset`), so **sunrise is not the clock's six o'clock**: ask `ClockHour(6)`.
 - The setting is the pace's (`SunPace.Slow`): the host's is everyone's, a save keeps it, the debug panel changes it.
 - The zone is laid by home's latitude. By the ice wall, where the sun sinks at a slant, it is 3.9 degrees either way.
-- `core/Tests.World/SlowSunTests.cs`, `core/Tests.World/ShortNightsTests.cs`, `core/Tests/SlowSunAgreesTests.cs`.
+- `core/Tests.Climate/SlowSunTests.cs`, `core/Tests.Climate/ShortNightsTests.cs`, `core/Tests/SlowSunAgreesTests.cs`.
 
 ## The rule
 
@@ -98,7 +98,7 @@ clock. A clock hurried while resting hurries the flames too.
 ## Chance moments (D23, B289)
 
 The few things left to chance are settled on the world's time (`World`, which a save keeps and a load puts back),
-never on a frame or a roll out of sight. `ChanceBook` (`Scripts/World/ChanceBook.cs`, the core) holds at most one
+never on a frame or a roll out of sight. `ChanceBook` (`Scripts/Chances/ChanceBook.cs`, the core) holds at most one
 waiting moment (`ChanceMoment`: its kind, its place, when its sign began) and none is begun within `Gap` (10
 minutes) of the last one's start: about six an hour when a sign is on all the while. A moment is undecided for
 `Seen` (5 s) at the least; then on each whole `Tick` (5 s) of the world's time it is drawn from the seed, the

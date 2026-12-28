@@ -6,7 +6,7 @@ const $round = (v) => { const r = Math.round(v); return Math.abs(v % 1) === 0.5 
 const $at = (a, i) => a[i];
 const $put = (a, i, v) => (a[i] = v);
 const $made = (n, one) => { const a = new Array(n); for (let i = 0; i < n; i++) a[i] = one(); return a; };
-const $copy = (o) => (Array.isArray(o) ? o.slice() : o === null ? null : o.$copy());
+const $copy = (o) => (Array.isArray(o) ? o.slice() : o?.$copy ? o.$copy() : o);
 const $removeAt = (a, i) => { if (!(i >= 0 && i < a.length)) $throw('ArgumentOutOfRangeException'); a.splice(i, 1); };
 const $within = (a, from, n) => (from < 0 || n < 0 || from + n > a.length ? $throw('ArgumentException') : null);
 const $cut = (a, from, n) => { $within(a, from, n); a.splice(from, n); };
@@ -1120,7 +1120,7 @@ $put(this.chain, (i + 1 | 0), Vector3_op_Addition($at(this.chain, (i + 1 | 0)), 
   Snapped(along) { let $1; { return Mathf_Clamp_Single_Single_Single((this.knotted ? $f($f($round($f(along / 0.3499999940395355))) * 0.3499999940395355) : along), $f((this.bends ? ($1 = Vector3_op_Subtraction(this.over, this.tied), $f(Math.sqrt($f($f($f($1.x * $1.x) + $f($1.y * $1.y)) + $f($1.z * $1.z))))) : 0) + 0.05000000074505806), $f(this.length - 0.05000000074505806));
 }
 }
-  Step(dt, skin) { let $1, $2, $3, $4, $5, $6; { if (((this.holder >= 0) && (this.loads.length > 1))) { (this.length = ($1 = $f(this.most + 6), $2 = $f(this.length + $f(0.3499999940395355 * dt)), (($1 < $2) ? $1 : $2)));
+  Step(dt, skin) { let $1, $2, $3, $4, $5, $6, $7; { if (((this.holder >= 0) && (this.loads.length > 1))) { (this.length = ($1 = $f(this.most + 6), $2 = $f(this.length + $f(0.3499999940395355 * dt)), (($1 < $2) ? $1 : $2)));
 for (let l of this.loads) { { (l.along = ($3 = $f(this.length - 0.10000000149011612), $4 = $f(l.along + $f(0.3499999940395355 * dt)), (($3 < $4) ? $3 : $4)));
 }}
 }
@@ -1146,7 +1146,7 @@ continue;
 }
 let share = $f($at(this.loads, (i - 1 | 0)).mass / $f($at(this.loads, (i - 1 | 0)).mass + l.mass));
 (l.at = Vector3_op_Subtraction(l.at, Vector3_op_Multiply_Vector3_Single(d, share)));
-($at(this.loads, (i - 1 | 0)).at = Vector3_op_Addition($at(this.loads, (i - 1 | 0)).at, Vector3_op_Multiply_Vector3_Single(d, $f(1 - share))));
+($7 = $at(this.loads, (i - 1 | 0)), ($7.at = Vector3_op_Addition($7.at, Vector3_op_Multiply_Vector3_Single(d, $f(1 - share)))));
 }
 }
 }}

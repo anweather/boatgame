@@ -53,19 +53,19 @@ public class CityRecipeTests
         var plain = new CityRecipe();
         var chalk = RecipeRead.Of(Chalk);
         Assert.That(chalk.ground.wallHigh, Is.EqualTo(plain.ground.wallHigh));
-        Assert.That(RecipeRead.Of(Chalk.Replace("\"seed\": 18,", "\"seed\": 18, \"ground\": { \"wallHigh\": 4 },")).ground.wallHigh, Is.EqualTo(4f));
-        Assert.That(RecipeRead.Of(Chalk.Replace("\"seed\": 18,", "\"seed\": 18, \"ground\": { \"wallHigh\": 4 },")).ground.houseDeep, Is.EqualTo(plain.ground.houseDeep));
+        Assert.That(RecipeRead.Of(Chalk.Replace("\"seed\": 21,", "\"seed\": 21, \"ground\": { \"wallHigh\": 4 },")).ground.wallHigh, Is.EqualTo(4f));
+        Assert.That(RecipeRead.Of(Chalk.Replace("\"seed\": 21,", "\"seed\": 21, \"ground\": { \"wallHigh\": 4 },")).ground.houseDeep, Is.EqualTo(plain.ground.houseDeep));
     }
 
     [Test]
     public void AMistakeIsToldInPlainWordsWithItsLine()
     {
-        Assert.That(Wrong(Chalk.Replace("\"seed\": 18,", "\"sead\": 18,")), Does.Contain("line 5").And.Contain("is it \"seed\"?"));
+        Assert.That(Wrong(Chalk.Replace("\"seed\": 21,", "\"sead\": 21,")), Does.Contain("line 5").And.Contain("is it \"seed\"?"));
         Assert.That(Wrong(Chalk.Replace("\"leastPeak\": 50", "\"leastPeak\": \"high\"")), Does.Contain("line 6").And.Contain("a number, not \"high\""));
         Assert.That(Wrong(Chalk.Replace("\"leastPeak\": 50", "\"leastPeak\": 5000")), Does.Contain("from 0 to 400, not 5000"));
         Assert.That(Wrong(Chalk.Replace("\"rolling\"", "\"wavy\"")), Does.Contain("one of dome, ridge"));
-        Assert.That(Wrong(Chalk.Replace("\"seed\": 18,", "\"seed\": 18")), Does.Contain("line 6").And.Contain("comma"));
-        Assert.That(Wrong(Chalk.Replace("\"seed\": 18,", "\"seed\": 18, \"name\": \"Other\",")), Does.Contain("said twice"));
+        Assert.That(Wrong(Chalk.Replace("\"seed\": 21,", "\"seed\": 21")), Does.Contain("line 6").And.Contain("comma"));
+        Assert.That(Wrong(Chalk.Replace("\"seed\": 21,", "\"seed\": 21, \"name\": \"Other\",")), Does.Contain("said twice"));
     }
 
     [Test]
@@ -82,7 +82,7 @@ public class CityRecipeTests
     [Test]
     public void AllMistakesAreToldAtOnce()
     {
-        var wrong = Assert.Throws<RecipeMistake>(() => RecipeRead.Of(Chalk.Replace("\"seed\": 18,", "\"sead\": 18,").Replace("\"rolling\"", "\"wavy\"")));
+        var wrong = Assert.Throws<RecipeMistake>(() => RecipeRead.Of(Chalk.Replace("\"seed\": 21,", "\"sead\": 21,").Replace("\"rolling\"", "\"wavy\"")));
         Assert.That(wrong.all.Count, Is.EqualTo(2));
     }
 }

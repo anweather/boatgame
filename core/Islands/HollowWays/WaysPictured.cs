@@ -32,7 +32,7 @@ public static class WaysPictured
             to.Put(default(Color32));
             to.Put(new Color32(127, 255, 127, 255));
             to.Put(default(Color32));
-            to.Put(LaidCorner.Of(new Laid { way = Vector3.up }), false);
+            to.Put(LaidCorner.Of(new LaidOne { way = Vector3.up }), false);
         }
         HollowPictured.Tris(to.Draw("rock", 0f, 0f), black.tris, to.corners, false);
         to.corners += black.at.Length;

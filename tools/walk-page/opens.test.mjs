@@ -1,12 +1,12 @@
-// Opens every place of the made page in a real browser as a phone does, walks a few steps in it at noon and at dusk, and turns round: nothing may be said to go wrong, on the page or by the graphics card, and what is drawn stays within what a phone is held to. ONLY=key,key for some of them.
+// Opens every place of the made page in a real browser as a phone does, walks a few steps in it at noon and at dusk, and turns round: nothing may be said to go wrong, on the page or by the graphics card, and what is drawn stays within what a phone is held to. ONLY=key,key for some of them; PAGE=folder for another made page, as tools/walk-sail/out, the whole one that is put online: in the towns alone the cay asks in vain for the crossing (voyage.js), which only that one has.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { opened } from './look.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), only = (process.env.ONLY || undefined)?.split(','), places = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')).places.filter((p) => !only || only.includes(p.key));
+const here = dirname(fileURLToPath(import.meta.url)), out = resolve(process.env.PAGE || join(here, 'out')), alone = !existsSync(join(out, 'voyage.js')), crossing = (said) => /voyage\.js|status of 404/.test(said), only = (process.env.ONLY || undefined)?.split(','), places = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')).places.filter((p) => !only || only.includes(p.key));
 
 test('every place opens and nothing goes wrong', { concurrency: 3 }, async (t) => {
   await Promise.all(places.map((place) => t.test(place.name, { skip: existsSync(join(out, place.key, '0.json')) ? false : 'the page is not made' }, async () => {
@@ -29,7 +29,7 @@ test('every place opens and nothing goes wrong', { concurrency: 3 }, async (t) =
         w.state.keys.clear();
         return { most, wrong, at: w.body.at };
       });
-      assert.deepEqual([...said, ...most.wrong], []);
+      assert.deepEqual([...said.filter((s) => !(alone && place.key === 'the-cay' && crossing(s))), ...most.wrong], []);
       assert.ok(most.at.every(Number.isFinite), 'one is somewhere');
       assert.ok(most.most[0] <= 250e3 && most.most[1] <= 92, `${Math.round(most.most[0])} triangles, ${most.most[1]} draws`);
     } finally {

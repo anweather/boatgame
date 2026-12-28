@@ -23,6 +23,7 @@ Shader "Boat/Gorge Falls"
             #pragma multi_compile_local _ _HOME_FALL
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #define PEAK_CLOUD
             #include "../../Air/Shaders/Air.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 uv : TEXCOORD0; float4 more : TEXCOORD1; };
@@ -126,7 +127,8 @@ Shader "Boat/Gorge Falls"
                 #if defined(_HOME_FALL)
                 a *= i.broke.y * lerp(sqrt(i.broke.z), 1.6, 0.8 * i.broke.w);
                 #endif
-                return half4(AiredByAt(c, i.world), saturate(a));
+                half3 cloud = (half3)PeakClouded(0.0, i.world), clear = (half3)PeakClouded(1.0, i.world) - cloud;
+                return half4(AiredByAt(cloud + clear * clear * c, i.world), saturate(a));
             }
             ENDHLSL
         }

@@ -863,20 +863,25 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
 
     public const float Midday = 12f;
 
-    public static IslandSmoke SmokeOf(PlacedIsland p, LandPeople people, Vector3[] lamps = null)
+    public static IslandSmoke SmokeOf(PlacedIsland p, LandPeople people, Vector3[] lamps = null, IslandSite village = null)
     {
         var signs = new List<LandSign>();
         LandSigns.Of(p, people, p.recipe.biome.smokes, Midday, 0f, 0f, signs);
         foreach (var s in signs)
-            if (s.kind == LandSignKind.Smoke) return new IslandSmoke(s.at - p.centre, s.foot, s.top, s.wide, LandSigns.StormHides, p.recipe.biome.smokes, lamps);
+            if (s.kind == LandSignKind.Smoke)
+                return people == LandPeople.Village && village != null && !p.recipe.biome.smokes
+                    ? new IslandSmoke(village.at, village.height + SmokeOrder.FireTips, s.top, s.wide, LandSigns.StormHides, false, lamps, true)
+                    : new IslandSmoke(s.at - p.centre, s.foot, s.top, s.wide, LandSigns.StormHides, p.recipe.biome.smokes, lamps);
         return default;
     }
 
     static LandPeople PeopleOf(Laid w, PlacedIsland p, IslandSites sites)
     {
         if (w.sites.GrantOf(p) == SiteGrant.City) return LandPeople.City;
-        return sites != null && sites.sites.Exists(s => s.type.kind == SiteKind.Settlement) ? LandPeople.Village : LandPeople.None;
+        return VillageOf(sites) != null ? LandPeople.Village : LandPeople.None;
     }
+
+    static IslandSite VillageOf(IslandSites sites) => sites?.sites.Find(s => s.type.kind == SiteKind.Settlement);
 
     IslandSmoke SmokeAsked(Laid w, PlacedIsland p)
     {
@@ -884,7 +889,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         bool city = w.sites.GrantOf(p) == SiteGrant.City;
         if (city) return SmokeOf(p, LandPeople.City);
         var (shape, sites) = Settle(w, p, out _);
-        return SmokeOf(p, PeopleOf(w, p, sites), Lit(w, p, shape, sites)?.lamps);
+        return SmokeOf(p, PeopleOf(w, p, sites), Lit(w, p, shape, sites)?.lamps, VillageOf(sites));
     }
 
     static LitHomes Lit(Laid w, PlacedIsland p, IslandShape shape, IslandSites sites)
@@ -1100,7 +1105,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             lagoon = r.lagoon,
             palms = PalmsOf(r),
             rocks = 0,
-            smoke = SmokeOf(p, PeopleOf(w, p, sites), IslandPlan.AsksWhoSmokes ? Lit(w, p, shape, sites)?.lamps : null),
+            smoke = SmokeOf(p, PeopleOf(w, p, sites), IslandPlan.AsksWhoSmokes ? Lit(w, p, shape, sites)?.lamps : null, VillageOf(sites)),
             birdsWheel = r.biome.birdsWheel,
         };
         plan.GridPoints(out float step);

@@ -16,6 +16,22 @@ public static class CityColours
         ["sailcloth"] = CityLooks.OldSail,
     };
 
+    static readonly Dictionary<string, Color> DriedPlants = new()
+    {
+        ["aloe"] = new(0.52f, 0.5f, 0.36f),
+        ["bird's-nest fern"] = new(0.42f, 0.36f, 0.2f),
+        ["blaeberry"] = new(0.36f, 0.28f, 0.2f),
+        ["bracken"] = new(0.5f, 0.33f, 0.17f),
+        ["coral heath"] = new(0.46f, 0.32f, 0.26f),
+        ["dune grass"] = new(0.66f, 0.58f, 0.4f),
+        ["ginger"] = new(0.55f, 0.47f, 0.28f),
+        ["glasswort"] = new(0.5f, 0.34f, 0.26f),
+        ["heliconia"] = new(0.48f, 0.4f, 0.22f),
+        ["moss campion"] = new(0.34f, 0.38f, 0.22f),
+        ["swamp fern"] = new(0.4f, 0.34f, 0.2f),
+        ["wildflowers"] = new(0.55f, 0.5f, 0.32f),
+    };
+
     public static Color Wall(CityPlan plan) => Find(plan.theme, plan.materials, plan.materials?.wall) ?? WallOtherwise;
 
     public static Color Roof(CityPlan plan) => Find(plan.theme, plan.materials, plan.materials?.roof) ?? RoofOtherwise;
@@ -34,6 +50,7 @@ public static class CityColours
             if (l.city == theme.kit && l.entry == entry) return l.Colour;
         foreach (var source in Sources)
             if (CityLookSources.Has(materials.biome, source, entry)) return CityLookSources.ColourOf(materials.biome, source, entry);
+        if (DriedPlants.TryGetValue(entry, out var dried)) return dried;
         if (Shared.TryGetValue(entry, out var look)) return KitMesh.ColourOf(look);
         return Array.IndexOf(CityLookSources.BiomeOf(materials.biome)?.wrecks ?? Array.Empty<string>(), entry) >= 0 ? KitMesh.ColourOf(CityLooks.HullTar) : null;
     }

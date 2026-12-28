@@ -14,7 +14,8 @@ You need: a kit (its houses, squares and people) that exists, a machine set up a
 6. **Look at the pictures, not the plan.** Go through all twelve at full size and write down what is wrong in plain words. Then the table: whatever is not `ok` says what and where. Change the recipe, make the sheet again. Five rounds.
 7. **Hold the grey plan** (`plan.png`) beside the other kinds'. If a stranger could take it for one of them, it is not done: go back to the line of step 1.
 8. **Beside today's city:** add `--today`, then `python3 tools/cities/pairs.py tools/cities/build/<kind> <picture.jpg>`.
-9. **Before you push:** `dotnet test core/Tests.Freshcity` asks every recipe in the folder what it promises.
+9. **Ask whether the game can use its island:** `dotnet run --project core/Experiments/E1794 -c Release -- stands <kind> 24`. The game has another wind than the bench. Take a `seed` that says `taken` and `slip` there and has nothing wrong in step 4 too; then `... -- choices 1` writes the islands handed out with the game again.
+10. **Before you push:** `dotnet test core/Tests.Freshcity` asks every recipe in the folder what it promises.
 
 ## What makes a kind its own
 

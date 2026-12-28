@@ -1,0 +1,20 @@
+wait 6
+say at the village's fire
+at s:4,4
+wait 3
+say on the way to the dock
+go s:0.3,13
+go s:0,22
+go d:0,-14
+go d:0,-6
+go d:0,-1.2
+say standing at the dock's head
+head 81 5
+wait 12
+head 171 5
+wait 8
+head 261 5
+wait 12
+head 351 5
+wait 8
+say done

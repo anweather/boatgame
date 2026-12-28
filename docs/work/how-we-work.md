@@ -317,7 +317,7 @@ task's issue names the commit that last held its write-up, its log and its pictu
   the task's name, its size, who, machine, milestone and needs as links, and the write-up (the spec: Goal, Build, Done when,
   Not in this task). Its labels: `type:task`, `status:` ready, doing, done, blocked, decide or later (done is closed),
   `size:`, `who:` builder, curator, user or mac, `machine:` the lane, `by:` who took it, `theme:`, `asked-by-the-user`,
-  `waits-on-the-user`. Its milestone: M1 to M4, "How we work" or "Later". What it needs: the head's ids (the tools'
+  `waits-on-the-user`. Its milestone: M1 to M5, "How we work" or "Later". What it needs: the head's ids (the tools'
   truth) and GitHub's blocked-by links. Its comments: the builders' reports, and from before T72 its log entries.
 - **The tools.** `node tools/work/backlog.mjs`: `next`, `list`, `show <id>` (the write-up), `tree`, `check` read the issues
   (and keep a copy in `.cache/backlog.json`, never committed; `--offline` reads only the copy, `fetch` makes it again);

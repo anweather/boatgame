@@ -74,7 +74,7 @@ public sealed class WorldSites
         foreach (var p in placed)
             if (w.cityKeys.Contains(p.key)) themed.Add((p.key, p.recipe, World.Distance(p.centre, home)));
         var given = CityThemes.Assign(themed, w.giantKey);
-        if (worldSeed == GameSeed) CityThemes.NearestTakes(given, themed, w.giantKey, GameSeedsNearestCity);
+        if (worldSeed == GameSeed) CityThemes.NearestTakes(given, themed, w.giantKey, LandFirst.Nearest(GameSeedsNearestCity));
         foreach (var kv in given) w.themes[kv.Key] = kv.Value;
         var book = new NameBook();
         foreach (var key in w.cityKeys) w.names[key] = book.Take(key);

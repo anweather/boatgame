@@ -23,6 +23,7 @@ public sealed class IslandShape
     public KeptLand kept;
     public IslandMark mark;
     public WindClipped clipped;
+    public FirstGround worn;
 
     public IslandShape(IslandRecipe recipe)
     {
@@ -485,6 +486,12 @@ public sealed class IslandShape
     {
         inland = Inland(p, out float size);
         lake = false;
+        if (worn != null && worn.Holds(p))
+        {
+            float was = worn.Height(p);
+            inland = was < 0f ? Mathf.Min(inland, -SiteShore) : Mathf.Max(inland, SiteShore);
+            return was;
+        }
         if (-inland >= SeaFlatFrom && recipe.deep <= SeaFlatDeep && recipe.reefOut + recipe.reefWidth < SeaFlatFrom) return -recipe.deep;
         if (inland > 0f)
         {
@@ -575,6 +582,7 @@ public sealed class IslandShape
         gorge = from.gorge;
         site = from.site;
         water = from.water;
+        worn = from.worn;
     }
 
     public bool BehindABank(Vector2 p)
@@ -616,7 +624,7 @@ public sealed class IslandShape
     public IslandGround LandAt(Vector2 p, float h, float slope, float beach, bool hinterlandWays = true)
     {
         if (slope > CliffSlope) return IslandGround.Cliff;
-        if (site != null && site.Wet(p) || givenWet != null && givenWet(p)) return IslandGround.River;
+        if (site != null && site.Wet(p) || givenWet != null && givenWet(p) || worn != null && worn.Wet(p)) return IslandGround.River;
         foreach (var r in rivers)
             if (r.InWater(p, h)) return IslandGround.River;
         foreach (var w in ways)

@@ -183,7 +183,7 @@ public class CloudsBeforeLandTests
         Assert.That(Mathf.Exp(-MountainCloud.NearThick * MountainCloud.CloudThickness * MountainCloud.SightInside), Is.EqualTo(0.02f).Within(0.001f));
         var shown = CloudsBeforeLand.For(Mountain, MountainCloud.Wears(0.5f, 0f, 0f, Vector2.right * 7f), CloudBase, Vector2.zero, Vector2.zero, true);
         Assert.That(shown.belt.w, Is.EqualTo(MountainCloud.NearThick));
-        Assert.That(Shader("../Sky.cs"), Does.Contain($"SetF(DensityId, {MountainCloud.CloudThickness}f)"));
+        Assert.That(Shader("../Sky.cs"), Does.Contain("SetF(DensityId, CloudStuff)").And.Contain($"CloudStuff = {MountainCloud.CloudThickness}f"));
     }
 
     [Test]
@@ -202,7 +202,7 @@ public class CloudsBeforeLandTests
             string text = Regex.Replace(Shader(file), @"//.*|#pragma.*", "");
             string without = WithNoMountain(text);
             Assert.That(without, Is.Not.EqualTo(text), file);
-            Assert.That(without, Does.Not.Match(@"\bMountain|_Mountain|Lidded|LandStop|CloudBegins|NearStep"), file);
+            Assert.That(without, Does.Not.Match(@"\bMountain|_Mountain|Lidded|LandStop|CloudBegins"), file);
         }
         string sky = Shader("Sky.shader");
         Assert.That(sky, Does.Not.Contain(CloudsBeforeLand.Keyword));

@@ -22,3 +22,6 @@ Try files for `../home-try.mjs`, one a place: `node tools/measure/land/home-try.
 | `valley` | 12 | the wash on the Valley Island's west beach |
 | `smallclouds` | 12 | small islands' clouds from 3 and 5 km |
 | `near23`, `ras23` | 23 | the near village and the hulks' village, asleep |
+| `home-ten` (`--wrecked`) | the start's | #1771: ten minutes at home in four weathers, the evening and the first of the night, for `../../play/first-visits.mjs` |
+| `first-trip` | the start's | #1771: the raft led out from home by the same way in the same weather each time |
+| `home-recorded` (`--wrecked`) | the start's | #1771: home for the recording of the shaders' forms (`../../play/forms.mjs record`); other places and hours than `home-ten`, so that one can prove the other |

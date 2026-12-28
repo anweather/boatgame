@@ -7,6 +7,13 @@
   <ItemGroup>
     <BoatModule Include="boatplan" />
     <BoatModule Include="boats;world;landplan;far;sky;sea;look;land;air" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="save" />
+    <BoatModule Include="frame" />
+    <BoatModule Include="chances" />
+    <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />
+    <BoatModule Include="fire" />
+    <BoatModule Include="climate" />
     <BoatModule Include="player" Why="the test file HullWindTests.cs uses QuickRun.cs" />
     <BoatModule Include="patches" />
     <BoatModule Include="strike" Why="the test file MeteorHolesTests.cs strikes the ship's real patches with StrikeRules.cs" />
@@ -23,5 +30,6 @@
     <BoatModule Include="ice" />
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
     <BoatModule Include="people" Why="the players' bodies are people: PlayerFigures.cs uses PeopleRows.cs (#149)" />
+    <BoatModule Include="dark" />
   </ItemGroup>
 </Project>

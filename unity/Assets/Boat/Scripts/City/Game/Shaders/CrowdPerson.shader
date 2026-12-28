@@ -100,13 +100,13 @@ Shader "Boat/Crowd Person"
             #pragma multi_compile_instancing
             #pragma instancing_options renderinglayer
             #ifdef DARK_PLACES
-            #include "../../../World/Shaders/LeafShadow.hlsl"
+            #include "../../../Light/Shaders/LeafShadow.hlsl"
             #endif
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "CrowdPerson.hlsl"
             #include "../../../Air/Shaders/AiredLit.hlsl"
-            #include "../../../Air/Shaders/DarkPlaces.hlsl"
+            #include "../../../Dark/Shaders/DarkPlaces.hlsl"
             #include "../../../Materials/Shaders/KitLit.hlsl"
 
             Varyings CrowdForwardVertex(CrowdAttributes p)

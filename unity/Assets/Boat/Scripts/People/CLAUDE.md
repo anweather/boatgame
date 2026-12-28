@@ -13,7 +13,7 @@ hand. `Cities/` holds the nine cities' peoples and home's the same way (far shap
   villages alive, below. Not
   the body in Unity: that is `../Play/RobotBodyPerson.cs` and `RobotBodyLife.cs`. Not the kneeling: `../Play/LowGrip.cs`.
 - **A module of its own** and not the player's because villagers and hired hands will use it too, and they are not the player's.
-- **Faces:** none; what it needs comes in as arguments. **May reference:** `Boat.World` (for `Seeded`).
+- **Faces:** none; what it needs comes in as arguments. **May reference:** `Boat.World` (for `Seeded`), `Boat.Faces`, `Boat.Frame`.
 - **Shaders:** none here: a near person is drawn by the game's own lit shader, the crowd by `../City/Game/Shaders/CrowdPerson.shader`. **Tests:** `core/Tests.People/`, held to the Python's numbers in
   `core/Tests.People/python/` (`making/ingame.py held-moves held-life held-actor held-reach` writes them again). No Unity tests.
 - **Prove a change:** `dotnet test core/Tests.People`, `node tools/work/lint.mjs`; to see it, `making/beside.py` (a film, the Python's and

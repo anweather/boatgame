@@ -41,7 +41,7 @@ export function missing({ files, read, exists }) {
 }
 
 export function missingHere(repo = root) {
-  const files = execFileSync('git', ['ls-files'], { cwd: repo, encoding: 'utf8' }).trim().split('\n').filter((f) => !vendored(f));
+  const files = execFileSync('git', ['ls-files'], { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 28 }).trim().split('\n').filter((f) => !vendored(f));
   return missing({ files, read: (f) => readFileSync(path.join(repo, f), 'utf8'), exists: (p) => existsSync(path.join(repo, p)) });
 }
 

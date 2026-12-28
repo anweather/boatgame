@@ -16,6 +16,7 @@ Shader "Boat/Cliff Birds"
             #pragma multi_compile_fragment _ LOW_HAZE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #define PEAK_CLOUD
             #define AIR_LOOKS
             #include "../../Air/Shaders/Air.hlsl"
 

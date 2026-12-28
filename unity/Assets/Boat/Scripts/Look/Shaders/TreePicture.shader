@@ -24,6 +24,7 @@ Shader "Boat/Tree Picture"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
         #include "../../Air/Shaders/GreatShadow.hlsl"
+        #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
         #include "StandIn.hlsl"
 
@@ -169,8 +170,8 @@ Shader "Boat/Tree Picture"
             #pragma fragment Frag
             #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-            #include "../../World/Shaders/FireLight.hlsl"
-            #include "../../World/Shaders/LeafLight.hlsl"
+            #include "../../Light/Shaders/FireLight.hlsl"
+            #include "../../Light/Shaders/LeafLight.hlsl"
             #define CUT_CROWNED
             #include "CutLight.hlsl"
 

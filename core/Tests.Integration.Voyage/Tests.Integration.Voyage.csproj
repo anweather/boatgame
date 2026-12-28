@@ -9,6 +9,13 @@
     <Compile Include="../Islands/WholeWay.cs;../Islands/Voyage/ThreeVisits.cs" Link="Tools/%(Filename)%(Extension)" />
     <Compile Include="PlayedVoyage.cs;PlayedSea.cs;PlayedVoyageShip.cs;PlayedVoyageSong.cs;PlayedVoyageHome.cs;PlayedVoyageSave.cs;PlayedVoyageThree.cs;PlayedEvenings.cs;EveningsNew.cs" />
     <BoatModule Include="world;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sky;sea;look;boatplan;land;boats;player;city;talk;goals" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="frame" />
+    <BoatModule Include="chances" />
+    <BoatModule Include="leaves" />
+    <BoatModule Include="light" />
+    <BoatModule Include="fire" />
+    <BoatModule Include="climate" />
     <BoatModule Include="games" Why="city's RopeGround.cs uses RopeKeeping.cs" />
     <BoatModule Include="measure;editor;save" />
     <BoatModule Include="materials" />
@@ -20,5 +27,7 @@
     <BoatModule Include="asks" />
     <BoatModule Include="people" />
     <BoatModule Include="crossing;life;trade" />
+    <BoatModule Include="wing" />
+    <BoatModule Include="dark" />
   </ItemGroup>
 </Project>

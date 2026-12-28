@@ -37,7 +37,8 @@ public sealed partial class VillageBeasts
                 if (s.Outside(p) < 0.25f) return true;
             return (l - HomeVillageWorks.Tree).magnitude < 1.7f || (l - HomeVillageWorks.Cook).magnitude < 1.05f || (l - HomeVillageWorks.SpringAt).magnitude < 1.45f;
         }
-        Vector2 a = At(-34f, -34f), b = At(-34f, 58f), c = At(34f, -34f), d = At(34f, 58f);
+        float farOut = Mathf.Max(58f, plan.site.Local(plan.site.dockFrom).y + plan.site.dockLength + HomeVillageSite.HeadLong + 1f);
+        Vector2 a = At(-34f, -34f), b = At(-34f, farOut), c = At(34f, -34f), d = At(34f, farOut);
         Vector2 lo = Vector2.Min(Vector2.Min(a, b), Vector2.Min(c, d)), hi = Vector2.Max(Vector2.Max(a, b), Vector2.Max(c, d));
         big = new YardGround(lo, hi, Up, p => Closed(p, false));
         small = new YardGround(lo, hi, Up, p => Closed(p, true));
@@ -92,21 +93,23 @@ public sealed partial class VillageBeasts
         var night = big.Nearest(house.Door + house.Front * 0.75f + house.Across * 1.35f);
         var b = Add(AshoreKind.Dog, "the old yellow dog", "Rar and Niloth, the two young fishers", big, big.On(night), Toward(night, night + house.Front));
         b.shy = 0.6f;
-        dogLies = big.On(At(DockU, DockV));
-        dogEnd = big.On(big.Nearest(At(EndU, EndV)));
+        float liesAt = HomePosts.AlongTheDock(plan.site, DockV);
+        dogLies = big.On(At(DockU, liesAt));
+        dogEnd = big.On(big.Nearest(At(EndU, HomePosts.AlongTheDock(plan.site, EndV))));
         var d = b.day;
         float across = (plan.site.Facing + 90f) * Mathf.Deg2Rad, rises = BeastMoves.Rises(b.kind);
         LiveStay goes = null;
         foreach (var s in Who(HomeCast.Rar).stays)
-            if (goes == null && s.Walks && plan.site.Local(Flat(s.path[s.path.Length - 1])).y > DockV && s.from < Clock(9f)) goes = s;
+            if (goes == null && s.Walks && plan.site.Local(Flat(s.path[s.path.Length - 1])).y > liesAt && s.from < Clock(9f)) goes = s;
         float evening = Clock(17.15f);
         if (goes != null)
         {
             d.Until(goes.from + 1.2f, BeastDoes.Sleep, null, "asleep at the young fishers' door", AshoreShapes.Curled);
             var path = new List<Vector3>();
             foreach (var p in goes.path)
-                if (plan.site.Local(Flat(p)).y < DockV - 1.2f && (path.Count > 0 || (p - d.Place).magnitude > 1f)) path.Add(big.On(big.Nearest(Flat(p), 1.2f)));
+                if (plan.site.Local(Flat(p)).y < liesAt - 1.2f && (path.Count > 0 || (p - d.Place).magnitude > 1f)) path.Add(big.On(big.Nearest(Flat(p), 1.2f)));
             path.Add(dogLies);
+            path = RoundWhatIsShut(d.Place, path);
             d.Along(path, Mathf.Clamp(goes.Pace, 0.9f, 1.45f), why: "down to the canoes behind Rar and Niloth");
             while (d.Clock < evening - 30f)
             {
@@ -133,6 +136,29 @@ public sealed partial class VillageBeasts
         }
         Evening(d, night, Toward(night, night + house.Front), evening);
         return b;
+    }
+
+    const float Brushes = 0.2f;
+
+    bool Shut(Vector2 from, Vector2 to)
+    {
+        int parts = Mathf.CeilToInt((to - from).magnitude / YardGround.Cell);
+        for (int k = 1; k < parts; k++)
+            if (Vector2.Lerp(from, to, k / (float)parts) is var p && (big.Nearest(p) - p).magnitude > Brushes) return true;
+        return false;
+    }
+
+    List<Vector3> RoundWhatIsShut(Vector3 from, List<Vector3> path)
+    {
+        var round = new List<Vector3>();
+        var last = from;
+        foreach (var p in path)
+        {
+            if (!Shut(Flat(last), Flat(p)) || big.Way(Flat(last), Flat(p)) is not { } way) round.Add(p);
+            else round.AddRange(BeastDay.Laid(big, way));
+            last = p;
+        }
+        return round;
     }
 
     public static int LiesBy(float skyHour) => skyHour switch
@@ -236,6 +262,7 @@ public sealed partial class VillageBeasts
         public Vector2 about;
         public float round;
         public List<Vector2> spots, under;
+        public int beneath;
         public Vector3[] pole;
         public Vector2 off;
     }
@@ -244,17 +271,28 @@ public sealed partial class VillageBeasts
     {
         var h = plan.huts[hut];
         var (pole, off) = Pole(h, holds);
-        return new Yard
+        var yard = new Yard
         {
             pole = pole, off = off,
             house = h, about = about, round = round,
             spots = small.Spots(about, round, 40, plan.site.seed + hut, p => h.Outside(p) > 0.5f && !plan.ways.Exists(w => w.Distance(p) < 0.25f)),
             under = small.Spots(h.at, Mathf.Max(h.wide, h.deep) * 0.5f, 14, plan.site.seed + hut + 50, p => h.Outside(p) < -0.35f),
         };
+        yard.beneath = yard.under.Count;
+        if (yard.beneath < holds)
+        {
+            var byTheWall = small.Spots(h.at, Mathf.Max(h.wide, h.deep) * 0.75f, 40, plan.site.seed + hut + 90, p => h.Outside(p) is > 0.2f and < UnderTheEaves);
+            var nearest = new List<Vector2>(yard.spots);
+            nearest.Sort((a, b) => h.Outside(a).CompareTo(h.Outside(b)));
+            byTheWall.AddRange(nearest);
+            foreach (var p in byTheWall)
+                if (yard.under.Count < holds && !yard.under.Exists(o => (o - p).magnitude < HenWide)) yard.under.Add(p);
+        }
+        return yard;
     }
 
     public const int PoleHolds = 5;
-    const float PoleUp = 0.42f, HenWide = 0.31f;
+    const float PoleUp = 0.42f, HenWide = 0.31f, UnderTheEaves = 0.9f;
 
     public readonly List<Vector3[]> poles = new();
 
@@ -282,13 +320,22 @@ public sealed partial class VillageBeasts
         return (null, default);
     }
 
-    Beast Flock()
+    const string LongHouse = "Moralik and Sano, the fishers of the long house";
+
+    void Flock()
     {
-        Yard lane = YardOf(HomeVillageData.FisherFamily, At(-18.6f, 6f), 4.6f, PoleHolds), yard = YardOf(HomeVillageData.Boatwright, At(17f, 22.8f), 4.6f, 3);
-        Hens(lane, 4, "Moralik and Sano, the fishers of the long house", HomeCast.Sugon);
-        Hens(yard, 3, "Sukir and Loth, the boatwrights", HomeCast.Kemu);
+        var moved = HomePosts.MovedBy(plan, HomeVillageData.Boatwright);
+        Yard lane = apart.Try("the fishers' hen yard", () => YardOf(HomeVillageData.FisherFamily, At(-18.6f, 6f), 4.6f, PoleHolds)), yard = apart.Try("the boatwrights' hen yard", () => YardOf(HomeVillageData.Boatwright, At(17f + moved.x, 22.8f + moved.y), 4.6f, 3));
+        if (lane != null) Hens(lane, 4, LongHouse, HomeCast.Sugon);
+        if (yard != null) Hens(yard, 3, "Sukir and Loth, the boatwrights", HomeCast.Kemu);
+        if (lane != null) Alone("the cock", () => cock = Cock(lane));
+        if (cock == null) crows.Clear();
+    }
+
+    Beast Cock(Yard lane)
+    {
         var night = lane.under[lane.under.Count - 1];
-        var b = Add(AshoreKind.Cock, "the cock", "Moralik and Sano, the fishers of the long house", small, NightOf(lane, PoleHolds - 1, night), Outward(lane));
+        var b = Add(AshoreKind.Cock, "the cock", LongHouse, small, NightOf(lane, PoleHolds - 1, night), Outward(lane));
         b.shy = 1.5f;
         b.quick = 2.6f;
         foreach (float h in new[] { 2.6f, 3.5f, 4.3f, 9.3f, 11.2f, 14.4f, 16.3f, 20.8f }) crows.Add(Clock(h + 0.5f * U((int)(h * 10f), 21)));
@@ -301,17 +348,23 @@ public sealed partial class VillageBeasts
     {
         for (int k = 0; k < many; k++)
         {
-            var night = yard.under[k];
-            int salt = child * 16 + k;
-            var b = Add(AshoreKind.Hen, "a hen", whose, small, NightOf(yard, k, night), Outward(yard) + Turned(k));
-            b.size = 0.9f + 0.18f * Kept(salt, 5);
-            b.shy = 1.7f;
-            b.quick = 2.8f;
-            b.tint = (k + 0.5f + (many == 3 ? 1 : 0)) / 4f % 1f;
-            hens.Add(b);
-            var after = k == 0 ? Chased(child, yard) : null;
-            Pecked(b, yard, salt, Clock(5.7f + 0.4f * U(salt, 22)), Clock(18.2f + 0.5f * U(salt, 23)), night, null, after, k, child);
+            int perch = k;
+            Alone($"hen {k + 1} of {whose}", () => Hen(yard, perch, many, whose, child));
         }
+    }
+
+    void Hen(Yard yard, int k, int many, string whose, int child)
+    {
+        var night = yard.under[k];
+        int salt = child * 16 + k;
+        var b = Add(AshoreKind.Hen, "a hen", whose, small, NightOf(yard, k, night), Outward(yard) + Turned(k));
+        b.size = 0.9f + 0.18f * Kept(salt, 5);
+        b.shy = 1.7f;
+        b.quick = 2.8f;
+        b.tint = (k + 0.5f + (many == 3 ? 1 : 0)) / 4f % 1f;
+        hens.Add(b);
+        var after = k == 0 ? Chased(child, yard) : null;
+        Pecked(b, yard, salt, Clock(5.7f + 0.4f * U(salt, 22)), Clock(18.2f + 0.5f * U(salt, 23)), night, null, after, k, child);
     }
 
     Vector3 NightOf(Yard yard, int perch, Vector2 night) => yard.pole != null ? yard.pole[perch] : small.On(night);
@@ -429,7 +482,8 @@ public sealed partial class VillageBeasts
             from = last;
             last = best;
         }
-        var under = yard.under[salt % yard.under.Count];
+        if (yard.beneath == 0) return false;
+        var under = yard.under[salt % yard.beneath];
         var hers = new List<Vector2> { at };
         foreach (var to in new[] { runs[0], runs[1], under })
         {

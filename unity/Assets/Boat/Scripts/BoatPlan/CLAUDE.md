@@ -5,8 +5,8 @@ What a boat is, as plain C# (R20): the design, the hull's shape and sums (`HullP
 network face (`ISharedBoat`), its body (`IBody`) and the boat workbench's plan (`BoatWorkbenchPlan`, C179). It is not the boats in play (`Scripts/Boats/`, `Boat.Boats`).
 
 - **Faces:** `ISharedBoat` (what the network sends of a boat), `IBody`; the land handles boats through its own face.
-- **May reference:** `Boat.World`, the one its `.asmdef` names; by its row the land plan, sky, air and far view too. Not the sea (R29): `HullWater` asks the hull's water contract,
-  `IWaterSurface` and `IBreakingWater` (`Scripts/World/WaterFaces.cs`), which the sea answers and a test makes.
+- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Climate`, the one its `.asmdef` names; by its row the land plan, sky, air and far view too. Not the sea (R29): `HullWater` asks the hull's water contract,
+  `IWaterSurface` and `IBreakingWater` (`Scripts/Faces/WaterFaces.cs`), which the sea answers and a test makes.
 - **Shaders:** none. **Tests:** in `core/Tests.Boats/` (the boats' project: `HullWaterTests`, `HullWaterContractTests`, `ShipPlanTests`, ...).
 - **Prove a change:** `picked.mjs --run` (it picks the boats' and the ship's projects; `--long` for the ship's sailing), the
   lint, `compile.mjs`, the quick scripted run's hash (the boats' sailing).

@@ -9,7 +9,7 @@ export const Sealed = [
   { assembly: 'Boat.CityLook', folder: 'unity/Assets/Boat/Scripts/City/Look/', allowed: ['unity/Assets/Boat/Scripts/City/', ...Measurers] },
   { assembly: 'Boat.CityScene', folder: 'unity/Assets/Boat/Scripts/City/Scene/', allowed: ['unity/Assets/Boat/Scripts/City/', 'unity/Assets/Boat/Editor/', ...Measurers] },
   { assembly: 'Boat.CityFaces', folder: 'unity/Assets/Boat/Scripts/City/Faces/', allowed: ['unity/Assets/Boat/Scripts/City/', ...Measurers] },
-  { assembly: 'Boat.Net', folder: 'unity/Assets/Boat/Scripts/Net/', allowed: ['unity/Assets/Boat/Editor/', ...Measurers], how: "the session's face (World/Peers) or another machine's player's (Play/IMate)" },
+  { assembly: 'Boat.Net', folder: 'unity/Assets/Boat/Scripts/Net/', allowed: ['unity/Assets/Boat/Editor/', ...Measurers], how: "the session's face (Faces/Peers) or another machine's player's (Play/IMate)" },
 ];
 
 export function sealedFindings(files, sealed = Sealed) {

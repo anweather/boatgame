@@ -11,7 +11,7 @@ import { Named, kindWritten, kindsOf, partsOf } from './cloudkinds.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), scripts = join(root, 'unity/Assets/Boat/Scripts'), sky = join(scripts, 'Sky/Shaders'), bench = join(root, 'tools/sky-bench');
 export const kept = join(here, 'page/clouds');
-const Read = [sky, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), join(bench, 'include')];
+const Read = [sky, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), join(scripts, 'Light/Shaders'), join(bench, 'include')];
 
 export const Programs = [
   ...kindsOf().map((kind) => [kind.name, 'cloudpasses.shader', 1, partsOf(kind), kind]),

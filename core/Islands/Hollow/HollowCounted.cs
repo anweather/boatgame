@@ -28,7 +28,7 @@ public static class HollowCounted
 
     public static float Shown(DarkBox box, Vector3 foot)
     {
-        Laid eye = box.At(foot + Vector3.up * 1.62f), ground = box.At(foot + Vector3.up * 0.8f);
+        LaidOne eye = box.At(foot + Vector3.up * 1.62f), ground = box.At(foot + Vector3.up * 0.8f);
         float opens = EyeOpens.Wanted(1f, eye.sky, LaidLight.Bright(eye.Lamps) / 3f * HollowLaying.LampsWeigh, HollowLaying.EyeOpensTo);
         return Mathf.Pow(EyeOpens.Sunk(ground.Lamps.x * HalfTurned * Stone * opens, HollowLaying.Blackness), 1f / 2.2f);
     }

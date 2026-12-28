@@ -50,7 +50,16 @@ one, `node tools/walk-code/make.mjs`; how to write a rule for both, and turn its
 | `Scripts/Asks/` | home's asks in play, their plain half (#1554): the day's board, the crew's journal and purses, what a token shows, their text; an assembly of its own, `Boat.Asks` | `Assets/Boat/Scripts/Asks/CLAUDE.md` |
 | `Scripts/City/` | a great city in play: its own scene, its streets and quay from its plan (C38); its look an assembly of its own, `Boat.CityLook` (`City/Look/`, T111), drawn on the city's workbench; its faces `Boat.CityFaces` (`City/Faces/`), its scene `Boat.CityScene` (`City/Scene/`) and its game side `Boat.City` (`City/Game/`, R21) | `Assets/Boat/Scripts/City/CLAUDE.md`, and one in each of `Look/`, `Faces/`, `Scene/`, `Game/` |
 | `Scripts/CityKinds/` | the catalog of the great cities' kinds: a record a kind naming its plan, kit, ground, hinterland, people, night and voice by id, joined to where each lives (C102); `Boat.CityKinds`, its record and words below every part in `Faces/` (`Boat.CityKindFaces`) | `Assets/Boat/Scripts/CityKinds/CLAUDE.md` |
-| `Scripts/World/` | the world's size and wrap, the one seeded hash, the clock and the cost lines, the player's settings and the game's folders, the crew's face (`Crews`, `Shared`), the sounds asked for by name, the chance moments, the city names: an assembly of its own, `Boat.World` (T111, R17), which every other stands on | `Assets/Boat/Scripts/World/CLAUDE.md` |
+| `Scripts/World/` | the world's size and wrap, the one seeded hash, the clock and the cost lines, work that may wait, the player's settings and the game's folders, the command line and its lists, and nothing else (fenced: `../tools/work/bases.txt`, #1788): an assembly of its own, `Boat.World` (T111, R17), which every other stands on | `Assets/Boat/Scripts/World/CLAUDE.md` |
+| `Scripts/Faces/` | the faces between modules: each lets two modules speak that may not name each other, and keeps only what is handed in; an assembly of its own, `Boat.Faces` (#1788), just above the base | `Assets/Boat/Scripts/Faces/CLAUDE.md` |
+| `Scripts/Frame/` | what one frame may do and draws: the drawing distances, the dropped shades, the count of draws, work cut in steps; an assembly of its own, `Boat.Frame` (#1788), just above the base | `Assets/Boat/Scripts/Frame/CLAUDE.md` |
+| `Scripts/Chances/` | the chance moments (D23, #1788): the one book, the bag, the held glow, the freak wave; an assembly of its own, `Boat.Chances` (#1788), just above the base | `Assets/Boat/Scripts/Chances/CLAUDE.md` |
+| `Scripts/Leaves/` | leaves with a drawn edge and the drifts plants stand in; an assembly of its own, `Boat.Leaves` (#1788), just above the base | `Assets/Boat/Scripts/Leaves/CLAUDE.md` |
+| `Scripts/Light/` | the light on the land: the fires' and lamps' slots on the ground, rooms, the light under great caps, through leaves and from a low sun, the ground's shade; an assembly of its own, `Boat.Light` (#1788), just above the base | `Assets/Boat/Scripts/Light/CLAUDE.md` |
+| `Scripts/Fire/` | a fire: its colour, its flames, its looks handed in, how it is lit, where its smoke hands over; an assembly of its own, `Boat.Fire` (#1788), just above the base | `Assets/Boat/Scripts/Fire/CLAUDE.md` |
+| `Scripts/Wing/` | the wing of sailcloth one flies from the city above the clouds: its rule, its air, the way down, whose lies where; an assembly of its own, `Boat.Wing`, just above the base | `Assets/Boat/Scripts/Wing/CLAUDE.md` |
+| `Scripts/Dark/` | the dark places: the light laid once into a cave, a hold or a shut room, the eye that opens to it, the sun's beam (`-dark-places`); an assembly of its own, `Boat.Dark` | `Assets/Boat/Scripts/Dark/CLAUDE.md`, `docs/dark-places.md` |
+| `Scripts/Climate/` | the air's and the sea's warmth, the slow sun, the wind belts, the great storm's shape, ice and how it melts, is stowed and kept, as plain sums; an assembly of its own, `Boat.Climate` (#1788), just above the base | `Assets/Boat/Scripts/Climate/CLAUDE.md` |
 | `Scripts/IslandMaker/` | islands from recipes and biomes, each with a landing (D26); an assembly of its own, `Boat.IslandMaker` (T111), its game-facing files in `Scripts/MadeIslands/` (`Boat.MadeIslands`) | `Assets/Boat/Scripts/IslandMaker/CLAUDE.md`, `Assets/Boat/Scripts/MadeIslands/CLAUDE.md` |
 | `Scripts/Games/` | the games played with friends: the game post's round, the race, hide and seek, the sandcastle contest, tug of war, echo, the throw, the shy; an assembly of its own, `Boat.Games` (R17) | `Assets/Boat/Scripts/Games/CLAUDE.md` |
 | `Scripts/Talk/` | people who speak: who they are, how talk starts and ends with no button, their lines in their city's voice, asks said aloud, the way (D50); their households, trades and days hour by hour with reasons, and the asks their needs make (K31); an assembly of its own, `Boat.Talk` (R17) | `Assets/Boat/Scripts/Talk/CLAUDE.md` |
@@ -141,11 +150,11 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 - `docs/sea-and-waves.md`: the waves, surf, foam, wake, spray, whirlpools.
 - `docs/weather-and-storms.md`: wind, storms, the pace's settings and flags.
 - `docs/sky-and-light.md`: clouds, the day, the Editor's view, shaders.
-- `docs/first-met.md`: a stop when a thing is first drawn: the shaders recorded and made ready ahead, the `STOP` lines.
+- `docs/shader-compilers.md`: when a build waits for shaders, before writing a new one, or when one will not compile.
+- `docs/first-met.md`: a stop when a thing is first drawn: the shaders recorded and made ready ahead, the `STOP` lines; `docs/first-visits.md`: what one player feels on a first visit, measured.
 - `docs/dark-places.md`: a cave, a hold or a shut room, laid lamps, a torch's shadow, a sunbeam (`-dark-places`).
 - `docs/hollow.md`: the city in the cave raised by the game (`-hollow`): opening it, ten eyes, what is a stand-in.
 - `docs/sleeping-hill.md`: the wide limestone islands with caves in them (`-sleeping-hill`): raising them, where they stand, what can go wrong.
-- `docs/shader-compilers.md`: when a build waits for shaders, before writing a new one, or when one will not compile.
 - `docs/islands-and-land.md`: the islands and the village.
 - `Assets/Boat/Scripts/Land/CLAUDE.md`: the start, the starting wind, the
   gust, washing up; carrying things, flax, the woven sail.

@@ -3,7 +3,7 @@
 A shader is compiled by the graphics driver the first time something is drawn with it, and the game stands still while
 it is. Seen on the Mac, 2026-12-24, sailing toward a great city: stops of 1.36 and 0.83 s as its skyline came in sight;
 the first start ever 95.8 s against 68.6 for the second. This page: what Unity does, what the game does about it
-(`-warm-ahead`, **off** until the Mac and the PC have tried it), and what the builder runs.
+(`-warm-ahead`, on where the build has this machine's own recording: the Mac since 2026-12-27, the PC not yet), and what the builder runs.
 
 A **form** is one shader, one pass and the keywords that are on (Unity: a shader variant). A **state** is a form with
 the vertex layout, the targets and the blending it is drawn with (Unity: a pipeline state, PSO).
@@ -35,33 +35,44 @@ the vertex layout, the targets and the blending it is drawn with (Unity: a pipel
   was found that says when Direct3D 11's is thrown away.
 - **Two faults of Unity's.** On Metal the passes of depth alone (shadows, the depth pass) are **not recorded**, open for
   6.3 ([UUM-145635](https://issuetracker.unity.com/issues/22655/graphicsstate-for-depth-only-passes-is-not-recorded-when-using-graphicsstatecollection)).
+  In a trial on 6000.3.27f1 (2026-12-27, a walk to the dock) they were: 103 forms and 129 states kept, shadow passes among them, none heard and not kept.
   Listing a collection that had just traced crashed 6000.0.23
   ([IN-87175](https://discussions.unity.com/t/in-87175-graphicsstatecollection-tracing-causes-crash/1540747)), so ours is
   saved and read back before it is listed.
 
 ## What the game did before
 
-Nothing was made ready: no collection, `m_PreloadedShaders` empty. `KitDrawn.WarmLooks` still stands and is still called
-(`CitiesInWorld.Awake`, `CityScene`), but it reads the paintings' colours and touches no shader. The dark screen
-(`StartHold`) waits for the ground alone.
+On 2026-12-24 nothing was made ready: no collection, `m_PreloadedShaders` empty. From 2026-12-25 the PC's list `ShadersMet` was preloaded
+(161 forms, no states): on a Mac with no kept shaders it took 51 s before the first scene, and held none of the forms that stop the game
+(`first-visits.md`). A build for a machine with a recording of its own leaves that list out (`Editor/ShadersMetLeftOut`); the PC has none, so its
+build has the list as before. `KitDrawn.WarmLooks` still stands and is still called (`CitiesInWorld.Awake`, `CityScene`), but it reads the
+paintings' colours and touches no shader. The dark screen (`StartHold`) waits for the ground alone, never for the shaders.
 
 ## What is built
 
 | Part | What it does |
 |---|---|
 | `Measure/FormsRecorded` (`-record-forms <folder>`) | records in a development build: a `.graphicsstate` a chapter and a `.forms.txt` beside it, the forms by name, the ten dearest on top |
-| `Measure/FormChapters` | the chapters in the order they are made ready: home, far (a city's skyline), dusk, storm, night, the near village, city, under water, places, ship and spells; the bench's views of each |
+| `Measure/FormChapters` | the chapters in the order they are made ready: home's views, a walk at home, home in every weather, then those not recorded yet: far (a city's skyline), dusk, storm, night, the near village, city, under water, places, ship and spells; the bench's views of each |
 | `Play/WarmAhead` (`-warm-ahead`) | reads this machine's files as the game starts, one a frame, then makes them ready chapter by chapter |
 | `Play/WarmPace` | how many in a frame |
+| `Measure/FormsCrossed` | the weather's words (sand that runs, wet, low sun, a flash) turned over all that was drawn at home |
+| `tools/make/driver-texts.mjs`, `Play/DriverTextsTaken`, `Play/DriverTextsFed` | on the Mac: the shaders' texts of this very build, put in it after it is made, and given to the driver by threads of our own before Unity asks (below) |
+| `tools/check/guards/forms-met.mjs` | how many texts of a first walk to the dock no list held |
 | `Play/StopsSaid`, `StopLines` | a `STOP` line for each stop over 100 ms, always on in a build |
 | `tools/check/first-met.mjs` | which forms a scene can ask for that are in no list, without Unity |
 
 - **The files** go in `Assets/StreamingAssets/FirstMet/<platform>-<api>/` (`WindowsPlayer-Direct3D11`, `OSXPlayer-Metal`) and are
-  committed. **None is there yet:** they can only be made in a running build. With none, `-warm-ahead` says so and does
-  nothing. Under Direct3D 12, the fallback, there is none either.
-- **The pace:** 4 ms a frame while one plays, 8 behind the dark and only for home; at most 4 forms a frame (16 in the
-  dark), as many as fit by the dearest of late; time taken over is paid back by frames that make none. On Metal the work is
-  on Unity's workers, a quarter of them at most, and no frame waits for it.
+  committed: the Mac's holds home, the walk and the weather. With none, `-warm-ahead` says so and does nothing. Under Direct3D 12, the fallback, there is none.
+- **The Mac's texts:** the driver compiles a shader from its text, while the frame waits, and keeps it by the text, whoever asked. So 12 threads
+  give it the recorded texts from before the first scene (245 of them, 13 to 15 s, 0.1 s with a kept store; two threads are left once one plays), and Unity's own asking is then
+  answered at once. A text is as the build made it, so `island-files.mjs` has the fresh build write its own down (`driver-texts.pack`, 5 MB). A build
+  without them makes nothing ready, for without them each form holds the game as long as its first drawing would.
+- **The pace:** behind the dark home's first two chapters are made ready whole; after them, and while one plays, 3 ms a frame and at most 4 forms, as
+  many as fit by the dearest of late; time taken over is paid back by frames that make none. On the Mac the states are made on Unity's workers, a quarter of them
+  at most. No frame waits for them but one: a step of the bodies waits for whatever a worker is in the middle of. With a third chapter
+  whole behind the dark that was 1.4 s, once, so only two are.
+- **A list older than the build** does no harm: a form its shader has no more is skipped by Unity, a text no longer asked for is compiled for nothing.
 - **What it cannot promise:** a form cannot be cut in two. On Direct3D 11 one that takes 40 ms holds a frame 40 ms; it goes
   alone and the log counts it ("N over their time"). Reading the files is not cut either: one a frame, its ms said.
 - **Off costs nothing:** the component is not made.
@@ -79,25 +90,18 @@ the shaders with their keywords newly in sight since the last look. In a develop
 with its ms. What is drawn with no renderer (the sea, the sky, grass drawn by numbers) is not in the list of what is new.
 An ordinary frame costs a comparison.
 
-## For the builder, on the Mac and then on the PC
+## For the builder
 
-Nothing here has run in Unity yet: it was compiled and its plain half tested on a machine without one. The times are
-guesses but for the measured ones above.
+**The Mac**, when a shader's keywords change (step 3 says so), a new look is drawn at home or a new place is made (its view goes in `FormChapters`):
 
-1. `node tools/make/build.mjs --development`: a build's usual time.
-2. `node tools/measure/play/forms.mjs record`: some 10 to 20 minutes, a window open, hands off. **Right when** each chapter says
-   `kept` with more than 0 forms, and on the Mac more than 0 states. On the PC `without pipeline states` is as it should be.
-   `heard and not kept` on the Mac is the depth passes. `--played` adds a chapter you play yourself.
-3. Commit `unity/Assets/StreamingAssets/FirstMet`, then `node tools/make/build.mjs` (no release takes a development build).
-4. `node tools/check/first-met.mjs`: seconds. **Right when** it exits 0. Read what is in no list.
-5. `node tools/measure/play/forms.mjs stops --fresh` on the Mac, some 15 minutes: the same way toward a city without and with
-   `-warm-ahead`, the driver's cache put aside before each. If it says `nothing to put aside`, the cache is elsewhere and the
-   run proves nothing. On the PC clear the game's files in the driver's cache by hand before each of the two (they are the
-   user's to clear) and compare the logs in `unity/Builds/forms`. **It is proved by** no `STOP` as the skyline comes in sight,
-   and `WARM AHEAD done` with the longest batch at most 4 ms.
-6. `node tools/measure/play/forms.mjs start --rounds 3`, then with `--fresh` on the Mac: **right when** the two medians differ by
-   no more than two rounds of one kind do.
-7. Sail to the city by hand with `-warm-ahead`, and look for a worse frame rate while it works: that no tool here measures.
+1. `node tools/make/build.mjs --development`, then `node tools/measure/play/forms.mjs record`: 9 minutes, a window open, hands off. **Right when** each
+   chapter says `kept` with more than 0 forms and states. `--played` adds a chapter you play yourself; `--only home,walk,weather` takes some.
+2. Commit `unity/Assets/StreamingAssets/FirstMet`, then `node tools/make/build.mjs` and `node tools/make/island-files.mjs`, which says how many texts it put in the build.
+3. `node tools/check/first-met.mjs`: seconds. **Right when** it exits 0. Read what is in no list.
+4. `node tools/check/guards.mjs forms-met`, and `node tools/measure/play/first-visits.mjs <folder>`: with the driver's store put aside and with it kept. The store is put back at the end (after a kill: `forms.mjs put-back`).
 
-Then it can go on by default. **Record again** when a shader's keywords change (step 4 says so) or a new place is made (add
-its view to `FormChapters`).
+**The PC**, once: step 1 is the one command that makes its own list (`node tools/measure/play/forms.mjs record`, in a development build). `without pipeline states` is as it should be
+there. The next build then leaves `ShadersMet` out and makes the recorded forms ready instead. **That has not been tried:** on Direct3D 11 the shaders are made on the frame, one
+at a time, with no texts given ahead, so compare the start and the `STOP` lines without the recording and with it before it is merged. The driver's own files are the user's to clear, by hand.
+
+`forms.mjs stops --fresh` sails toward a city without and with `-warm-ahead`; `forms.mjs start --rounds 3` compares the starts.

@@ -5,6 +5,31 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="sound;world;landplan" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="crossing" Why="the test file HereRecipesTests.cs uses AfloatHeard.cs" />
+    <BoatModule Include="life" />
+    <BoatModule Include="land" />
+    <BoatModule Include="boatplan" />
+    <BoatModule Include="look" Why="land's FloraStandShapes.cs uses TreeLevels.cs" />
+    <BoatModule Include="planfaces" Why="sky's SkyFaces.cs uses PlanFacesFilled.cs" />
+    <BoatModule Include="sea" />
+    <BoatModule Include="sky" />
+    <BoatModule Include="far" />
+    <BoatModule Include="air" />
+    <BoatModule Include="chart" Why="crossing's KnownIsles.cs uses Chart.cs" />
+    <BoatModule Include="islandmaker" Why="crossing's KnownIsles.cs uses IslandLayout.cs" />
+    <BoatModule Include="kit" Why="crossing's HalfWayShapes.cs uses KitRecipe.cs" />
+    <BoatModule Include="citykindfaces" Why="kit's KitDoorDark.cs uses BuildingRole.cs" />
+    <BoatModule Include="talk" Why="crossing's KnownIsles.cs uses TalkSettings.cs" />
+    <BoatModule Include="materials" Why="kit's BuiltParts.cs uses KitPalette.cs" />
+    <BoatModule Include="patches" />
+    <BoatModule Include="chances" Why="life's FishFight.cs uses ChanceMoment.cs" />
+    <BoatModule Include="light" Why="kit's CityLooks.cs uses LeafLight.cs" />
+    <BoatModule Include="fire" Why="land's EmberPot.cs uses FirstFire.cs" />
+    <BoatModule Include="goals" />
+    <BoatModule Include="frame" Why="landplan's WindCushion.cs uses TrueSize.cs" />
+    <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />
+    <BoatModule Include="climate" />
     <BoatModule Include="air;far;sky" />
     <BoatModule Include="planfaces" Why="far's IslandsSeen.cs, which the cave's ways ask, uses PlanFacesFilled.cs" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
@@ -12,5 +37,7 @@
     <BoatModule Include="far" />
     <BoatModule Include="sky" />
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
+    <BoatModule Include="wing" />
+    <BoatModule Include="dark" Why="landplan's GorgeDark.cs uses LaidLight.cs" />
   </ItemGroup>
 </Project>

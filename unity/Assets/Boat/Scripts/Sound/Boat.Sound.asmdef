@@ -1,7 +1,7 @@
 {
     "name": "Boat.Sound",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.LandPlan", "Boat.Sky", "Boat.Sea", "Boat.Look", "Boat.Land", "Boat.Life", "Boat.Boats", "Boat.Player", "Boat.BoatPlan", "Unity.Mathematics", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.Faces", "Boat.Goals", "Boat.Climate", "Boat.LandPlan", "Boat.Sky", "Boat.Sea", "Boat.Look", "Boat.Land", "Boat.Life", "Boat.Boats", "Boat.Player", "Boat.BoatPlan", "Unity.Mathematics", "Boat.Wing", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

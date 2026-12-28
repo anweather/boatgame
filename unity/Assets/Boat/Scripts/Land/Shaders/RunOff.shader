@@ -21,6 +21,7 @@ Shader "Boat/Run Off"
             #define AIR_LOOKS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #define PEAK_CLOUD
             #include "../../Air/Shaders/Air.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float3 way : NORMAL; float4 corner : TEXCOORD0; float4 more : TEXCOORD1; };

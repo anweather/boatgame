@@ -31,6 +31,14 @@ weather: the sky writes the air's inputs, every shader reads the air through `Ai
   to each place round the view, traced toward the sun), `_CloudShadowHere` that share over the view. The scene's sun is
   already dimmed by the cloud over the view, so a place is lit by its own share against the view's (1 the same); past
   the picture's edge, as over the view.
+- **The cloud on home's peak, on what stands in it (`PeakCloud.hlsl`, `PeakShape.hlsl`):** a shader that says
+  `#define PEAK_CLOUD` before `Air.hlsl` puts the cloud between the eye and the thing on the thing's own colour, by 12
+  steps through the cloud's shape in the world; the sky hands its place, noise and light to `Air/PeakCloudShown`, their one
+  writer. `PeakCap.shader` draws the cloud only over what is beyond its box, so a new thing on the peak that does not
+  say `PEAK_CLOUD` is drawn without any cloud before it. Look at both on the sky bench
+  (`tools/sky-bench/cap.hlsl`). Its colour is the cloud's own in that direction:
+  `Sky/PeakLights` draws the same march (`Sky/Shaders/PeakCapMarch.hlsl`) each frame into a small picture of all directions
+  (`PeakWay.hlsl`, `_PeakLights`), so what is lost in the thick of it cannot be told from it. `-bench-peak-bare` leaves it off, to time it.
 - **How much the air catches the clouds' shadows (`Air.RaysCaught`, B414):** the low sun's rays are drawn only as deep as
   the air at the eye is hazy (`RaysInClearAir` in dry fair air, full from `RaysFullFrom`); `AirShown` writes it as
   `_RaysFaded` (one less it, so an unwritten 0 draws them full), read by the sky's `RaysShade`.

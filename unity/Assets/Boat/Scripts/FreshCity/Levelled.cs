@@ -521,12 +521,14 @@ public sealed class Levelled
         var cells = new HashSet<int>();
         foreach (var p in banked)
             foreach (int o in Round(p, BankRound))
-                if (owner[o] is < 1000 or >= 2000 && !OnAWay(ground.At(o)) && !built(ground.At(o))) cells.Add(o);
+                if (Inside(o) && (owner[o] is < 1000 or >= 2000 && !OnAWay(ground.At(o)) && !built(ground.At(o)))) cells.Add(o);
         var order = new List<int>(cells);
         order.Sort();
         for (int pass = 0; pass < BankPasses; pass++)
             foreach (int o in order) ground.v[o] = (ground.v[o] * 2f + ground.v[o - 1] + ground.v[o + 1] + ground.v[o - before.wide] + ground.v[o + before.wide]) / 6f;
     }
+
+    bool Inside(int o) => o % before.wide is var x && o / before.wide is var y && x > 0 && y > 0 && x < before.wide - 1 && y < before.wide - 1;
 
     float Shown(EarthRun run, int at)
     {

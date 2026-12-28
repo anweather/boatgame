@@ -6,6 +6,13 @@
   <ItemGroup>
     <Compile Include="$(Game)Sky/Tests/GreatStormSeas.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="world;air;far;sky" />
+    <BoatModule Include="faces" />
+    <BoatModule Include="frame" Why="far's FarSights.cs uses TrueSize.cs" />
+    <BoatModule Include="chances" Why="save's SaveGame.cs uses ChanceMoment.cs" />
+    <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />
+    <BoatModule Include="light" />
+    <BoatModule Include="fire" Why="the test file GlowLookTests.cs uses FireHeat.cs" />
+    <BoatModule Include="climate" />
     <BoatModule Include="landplan" Why="the islands' plan, which the tests read and which fills the faces as the game loads (PlanFacesFilled, R40)" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
     <BoatModule Include="save" Why="the test file WeatherKindTests.cs uses SaveGame.cs" />
@@ -16,5 +23,7 @@
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
     <BoatModule Include="kit" Why="islandmaker builds with the building kit, a module of its own since C164" />
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
+    <BoatModule Include="wing" Why="islandmaker's WingMade.cs uses WingSeen.cs" />
+    <BoatModule Include="dark" />
   </ItemGroup>
 </Project>

@@ -40,5 +40,6 @@
   <ItemGroup>
     <Compile Remove="@(BoatTest)" />
     <Compile Remove="../Tests.Integration.Voyage/*.cs" />
+    <Compile Remove="../Tests.Integration.Starts/*.cs" />
   </ItemGroup>
 </Project>

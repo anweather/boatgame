@@ -15,8 +15,10 @@ const handed = (at) => `#define saturate(x) clamp(x, 0.0, 1.0)
 #define SampleSH(n) skyLight(normalize(n))
 #define TransformWorldToShadowCoord(p) vec4(p, 1.0)
 #define AiredBy(c, f) hazed(c, ${at})
+#define AiredByAt(c, w) hazed(c, w)
 #define Aired(c, p) hazed(c, p)
 #define CloudShadow(p) 1.0
+#define PeakClouded(c, p) (c)
 struct Light { vec3 direction, color; float shadowAttenuation; };
 Light GetMainLight(vec4 p) { return Light(sunWay, sunLight, sunned(p.xyz, shadedBy)); }
 `;
@@ -77,8 +79,9 @@ ${small ? '#define _ROCK_PLAIN\n' : ''}${begun}${handed('at_')}
 #define _SeaUnder 0.0
 #define UnderWater(a, b) vec3(0.0)
 #define AirSeen(a) 1.0
+#define AirSeenAt(w) 1.0
 #define _SeaLevel 0.0
-uniform vec4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf;
+uniform vec4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf, _GorgeOld, _GorgeDark, _RockBand;
 uniform float under;
 in vec3 at_, normal_, share_, turf_;
 in float open_;
@@ -241,6 +244,8 @@ void main() {
   frag: 'void main() {}',
 };
 
+export const shadersOf = (small, high = false) => ({ rocky: rockShader(small, high), casts_: rockCast, ...(high ? {} : { flows: flowing(paint.water, small), falls: flowing(paint.falls, small), spray: mistShader, wood: thingsShader, woodCast: thingsCast }) });
+
 const nameOf = (level, x, y, z) => `${level} ${x} ${y} ${z}`;
 
 export class GorgeKept {
@@ -388,12 +393,12 @@ const columns = [['place', 3], ['uv', 2], ['more', 4], ['tint', 4]];
 export class Gorge {
   constructor(gl, town, small) {
     const kept = town.gorge, g = kept.said;
-    const c = (v) => [...v, 1], stone = { _RockOld: c(g.stone.old), _RockDark: c(g.stone.dark), _RockFresh: c(g.stone.pale), _RockSoft: c(g.stone.rust), _RockTurf: c(g.stone.turf) };
-    Object.assign(this, { gl, kept, small, reach: (small ? Few : Within).map((r) => r * (small ? (g.bridge ? 1 : 0.8) : g.nearer ?? 1)), buffers: [], made: new Map(), rocky: linked(gl, program(gl, rockShader(small, !g.bridge))), casts_: linked(gl, program(gl, rockCast)), own: stone });
+    Object.assign(this, { gl, kept, small, reach: (small ? Few : Within).map((r) => r * (small ? (g.bridge ? 1 : 0.8) : g.nearer ?? 1)), buffers: [], made: new Map(), ...Object.fromEntries(Object.entries(shadersOf(small, !g.bridge)).map(([name, own]) => [name, linked(gl, program(gl, own))])) });
+    const c = (v) => [...v, 1];
+    this.own = { _RockOld: c(g.stone.old), _RockDark: c(g.stone.dark), _RockFresh: c(g.stone.pale), _RockSoft: c(g.stone.rust), _RockTurf: c(g.stone.turf), _GorgeOld: c(g.stone.gorgeOld ?? g.stone.old), _GorgeDark: c(g.stone.gorgeDark ?? g.stone.dark) };
     if (!g.bridge) return;
-    Object.assign(this, { flows: linked(gl, program(gl, flowing(paint.water, small))), falls: linked(gl, program(gl, flowing(paint.falls, small))), spray: linked(gl, program(gl, mistShader)), wood: linked(gl, program(gl, thingsShader)), woodCast: linked(gl, program(gl, thingsCast)) });
     for (const name of ['stream', 'sheet', 'mist', 'things']) this[name] = this.piece(town.section(`gorge-${name}`), g.pieces[name]);
-    this.own = { ...stone, _FallsFoot: [g.foot[0], g.foot[2], g.white, g.foot[1]], _CaveAt: [...g.slab, g.caveDeep] };
+    Object.assign(this.own, { _FallsFoot: [g.foot[0], g.foot[2], g.white, g.foot[1]], _CaveAt: [...g.slab, g.caveDeep] });
   }
 
   piece(bytes, { corners, tris }) {

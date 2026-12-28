@@ -130,7 +130,7 @@ and the sailing word follows once in brackets.
   is many of them (`-cut-leaves`, #1709). Not the sea's spray.
 
 **Leaf sheet**
-: the eight pictures a kind of island's plants are cut from, bark among them; two are held at a time (`World/IslandLeaves.cs`, #1709).
+: the eight pictures a kind of island's plants are cut from, bark among them; two are held at a time (`Leaves/IslandLeaves.cs`, #1709).
 
 **Voice** (a people's)
 : How the people of one city speak (C34, a city's `voice.md` and `voice.json`): the rhythm of their sentences, their
@@ -1724,6 +1724,8 @@ and the sailing word follows once in brackets.
 
 **Module**
 : One system of the game that can be changed and checked alone (D22): its folder, its face to the others, its plan in the core, its own small scene and checks. `tools/work/modules.txt` is the map.
+  The **base** (`Scripts/World/`) is the one all the others stand on, and holds only what everything needs; the **faces** (`Scripts/Faces/`) are
+  the files that let two modules speak which may not name each other, and keep only what is handed in. Both are fenced (`tools/work/bases.txt`).
 
 **Handed** (the sea, the sky) and a **made sea**
 : How a thing that uses the sea or the sky gets it (R27): it holds the sea's face (`ISea`) or the sky's (`ISky`) in a
@@ -3174,7 +3176,7 @@ and the sailing word follows once in brackets.
   cuts the line; held while empty, the gun is wound and loaded again in about 10 s.
 
 **Throw**
-: A thing in one hand thrown along the look (G10, `World/Throwing`, shared with the harpoon of D24 and the
+: A thing in one hand thrown along the look (G10, `BoatPlan/Throwing`, shared with the harpoon of D24 and the
   harpoon gun's flight): the other, empty hand closed winds it up while the aim ring fills over a second, and
   opening the holding hand throws it as hard as the ring filled, at most 14 m/s for a 1.5 kg thing. The same wind-up and look give the same throw; letting
   go with no wind-up is the plain drop.
@@ -3284,7 +3286,7 @@ and the sailing word follows once in brackets.
   water's edge (B94). For looks only.
 
 **Water contract** (the hull's water)
-: What a hull asks of the water it floats in, and all it asks (R29, `Scripts/World/WaterFaces.cs`): the surface's
+: What a hull asks of the water it floats in, and all it asks (R29, `Scripts/Faces/WaterFaces.cs`): the surface's
   height and the water's velocity under each of its corners, and where the water knows its **breaking crests**, how
   hard it breaks at a place, how fast its crests run, how high they reach over a gunwale, how fast they pour in, how
   hard they surge and how square a side must face them. The sea answers it; a test can hand a hull a made water.

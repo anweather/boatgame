@@ -69,13 +69,13 @@ before. It asks no numbers; `node --test tools/crossing/*.test.mjs` does. Not in
 | how the wind blows where one stands, from the place's shape | `Sound/WindByShape.cs` | `wind.js` |
 | a line's rows, a capital's size, how long it stays, the glow | `City/Game/WordsLaid.cs` | `words.js`, `letters.js` |
 | where words find room and keep it, a cloth too | `City/Game/WordsRoom.cs` | `words.js`, `cloth.js` |
-| one's own step among people, an arm's length | `World/SolidFolk.cs` | `manners.js` |
-| how a walker slows before somebody, how one who stands gives half a step | `World/FolkManners.cs` | `manners.js`, `life.js` |
+| one's own step among people, an arm's length | `People/SolidFolk.cs` | `manners.js` |
+| how a walker slows before somebody, how one who stands gives half a step | `People/FolkManners.cs` | `manners.js`, `life.js` |
 | what tells of the first squall; the oars by where one wants to go; the sail tucked up | `Sky/SquallSigns.cs`, `Play/OarsInHand.cs`, `Boats/SailShape.cs` | `sails.js` (`tools/walk-sail/make.mjs --rules`) |
 | where on their way somebody is | `People/WalkedLine.cs` | `life.js` |
 | one's own body, each way it goes: walking, running, the jump, the head's nod | `Play/OwnWalk.cs` | `body.js` |
 | slopes, steps, stairs, ledges, hauling out | `Play/TownStride.cs` | `body.js` |
-| ladders | `World/LadderWalk.cs`, `LadderPace.cs` (the ship's rungs by hand, `Play/OwnRungs.cs`, in the game only) | `body.js` |
+| ladders | `People/LadderWalk.cs`, `LadderPace.cs` (the ship's rungs by hand, `Play/OwnRungs.cs`, in the game only) | `body.js` |
 | wading, swimming, diving | `Play/OwnSwim.cs`, `OwnDive.cs` | `body.js` |
 | knocked over, sitting, lying down | `Play/OwnFall.cs`, `OwnRest.cs`, `KnockedDown.cs` | `body.js` |
 | a deck that tips, hanging on to a boat | `Play/OwnDeck.cs`, `OwnHang.cs` | `body.js`, `raft.js` (in the yard) |

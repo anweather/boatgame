@@ -130,6 +130,8 @@ void main() {
   colour.a = mix(0.62, 1.0, clamp(max(deep / 2.2, white), 0.0, 1.0));
 }`;
 
+export const fair = { vert, frag }, dark = { vert, frag: `#define SQUALL\n${frag}` };
+
 export class Water {
   constructor(gl, small) {
     const at = [], tri = [], round = small ? 84 : 144, by = small ? 1.075 : 1.048, rings = [0];
@@ -143,7 +145,7 @@ export class Water {
         tri.push(...(j & 1 ? [p, s, q, q, s, t] : [p, s, t, p, t, q]));
       }
     });
-    Object.assign(this, { gl, s: linked(gl, program(gl, { vert, frag })), vao: gl.createVertexArray(), count: tri.length, corners: at.length / 3, wave: new Float32Array(Most * 4), size: new Float32Array(Most * 4), many: 0, trail: [], wakes: new Float32Array(72) });
+    Object.assign(this, { gl, s: linked(gl, program(gl, fair)), vao: gl.createVertexArray(), count: tri.length, corners: at.length / 3, wave: new Float32Array(Most * 4), size: new Float32Array(Most * 4), many: 0, trail: [], wakes: new Float32Array(72) });
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(at), gl.STATIC_DRAW);
@@ -171,7 +173,7 @@ export class Water {
   }
 
   readies() {
-    this.dark ??= program(this.gl, { vert, frag: `#define SQUALL\n${frag}` });
+    this.dark ??= program(this.gl, dark);
   }
 
   crossed() {

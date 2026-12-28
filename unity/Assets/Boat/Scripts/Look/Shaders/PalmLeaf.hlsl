@@ -3,7 +3,7 @@
 #ifndef BOAT_PALM_LEAF_INCLUDED
 #define BOAT_PALM_LEAF_INCLUDED
 
-#include "../../World/Shaders/LeafLight.hlsl"
+#include "../../Light/Shaders/LeafLight.hlsl"
 #include "../../Air/Shaders/Air.hlsl"
 
 static const float PalmLets = 0.8, PalmCrownWide = 0.85, PalmCrownHigh = 0.6, PalmCrownLow = 0.25;

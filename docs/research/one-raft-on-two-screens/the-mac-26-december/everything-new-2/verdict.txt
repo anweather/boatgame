@@ -1,0 +1,37 @@
+net.mjs: three copies of everything new, 75 s
+graphics lock: taken at 19:52:04 (<path>)
+net.mjs: 34 s longer, for the joiner to finish
+60 moments compared: the raft at most 1.26 m apart, its height over its own water at most 0.95 m apart; 3 with the joiner's clock catching up to the host's, or within 2 s after, left out
+host sees 3 players, client sees 3
+the host's rudder with the joiner at the tiller: 0 degrees (35 is hard over)
+the raft's blade as drawn (+ trailing edge to starboard): the host's 0.0 deg at rudder 0, the joiner's copy 0.0 deg at rudder 0 (B36)
+the two copies at 63 moments, 624 boat and 159 player comparisons (the boats, and 142 of the players moving steadily, held within 0.25 s of the host's way): boats at most 0.16 m (Log raft at 21.8 s), headings 1.0 degrees (Log raft at 44.9 s), rudders 1 degrees (Own raft 1 at 67.1 s), players 0.22 m (player 0 at 56.1 s), the hour 0.000 h; agree (limits 2 m, 10 and 10 degrees, 0.05 h); 1 from before the joiner's clock was set to the host's left out
+pennant: every boat's pennant on the joiner's screen against the host's: in a breeze 44 moments, at most 6.6 degrees apart (mean 0.9); in a calm 0 moments, at most 0.0 degrees apart (mean 0.0); 11 within 5 s of the wind turning left out; 30 with the players over 250 m apart left out (each feels the wind at its own place)
+the second joiner: 50 moments compared: the raft at most 3.47 m apart, its height over its own water at most 1.09 m apart; 3 with the joiner's clock catching up to the host's, or within 2 s after, left out
+the second joiner: host sees 3 players, client sees 3
+the second joiner: the host's rudder with the joiner at the tiller: 0 degrees (35 is hard over)
+the second joiner: the raft's blade as drawn (+ trailing edge to starboard): the host's 0.0 deg at rudder 0, the joiner's copy 0.0 deg at rudder 0 (B36)
+the second joiner: the two copies at 53 moments, 524 boat and 141 player comparisons (the boats, and 124 of the players moving steadily, held within 0.25 s of the host's way): boats at most 2.23 m (Log raft at 35.0 s), headings 3.4 degrees (Motor canoe at 35.0 s), rudders 0 degrees, players 1.49 m (player 0 at 35.0 s), the hour 0.000 h; NOT agreeing: boat over 2 m (limits 2 m, 10 and 10 degrees, 0.05 h); 1 from before the joiner's clock was set to the host's left out
+the second joiner: pennant: every boat's pennant on the joiner's screen against the host's: in a breeze 35 moments, at most 5.8 degrees apart (mean 0.9); in a calm 0 moments, at most 0.0 degrees apart (mean 0.0); 2 within 2 s of a jump of the raft left out; 10 within 5 s of the wind turning left out; 26 with the players over 250 m apart left out (each feels the wind at its own place)
+dock: a picture: <path> the host tows Own raft 1 30 m off the dock's head and sails it on a beam reach, owner player 5728666, 1 aboard; host0 heard the bell rung 2 times and flat 1; over; joiner1 strikes the bell; a picture: <path> joiner1 strikes the bell again, the berth empty; joiner1 boards Own raft 2 at the berth and casts it off; joiner1 heard the bell rung 2 times and flat 1; over; a picture: <path> joiner2 strikes the bell while the berth is taken; joiner2 boards Own raft 1 at the berth and casts it off; joiner2 heard the bell rung 2 times and flat 1; over
+dock: the story was played whole: the bell rung twice and flat once on every copy, both rafts taken, the first towed off
+dock: host0 (host): own raft 1 out 83 half-seconds, 23 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 398.923 m, most turns 0
+dock: host0 (host): own raft 2 out 35 half-seconds, 12 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 402.804 m, most turns 0
+dock: host0 (host): own raft 3 out 0 half-seconds, 0 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 0.000 m, most turns 0
+dock: host0 (host): own raft 4 out 0 half-seconds, 0 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 0.000 m, most turns 0
+dock: host0 (host): own raft 5 out 0 half-seconds, 0 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 0.000 m, most turns 0
+dock: host0 at the end on Log_raft; raft 1 at (211.8, 391.8), 1 aboard, owner player_5728666; raft 2 at (162.7, 330.8), 1 aboard, owner player_117519514; raft 3 stowed; raft 4 stowed; raft 5 stowed
+dock: joiner1 (client): own raft 1 out 83 half-seconds, 23 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 398.923 m, most turns 0
+dock: joiner1 (client): own raft 2 out 35 half-seconds, 12 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 402.804 m, most turns 0
+dock: joiner1 (client): own raft 3 out 0 half-seconds, 0 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 0.000 m, most turns 0
+dock: joiner1 (client): own raft 4 out 0 half-seconds, 0 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 0.000 m, most turns 0
+dock: joiner1 (client): own raft 5 out 0 half-seconds, 0 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 0.000 m, most turns 0
+dock: joiner1 at the end on Own_raft_2; raft 1 at (211.8, 391.9), 1 aboard, owner none, kinematic; raft 2 at (162.7, 330.8), 1 aboard, owner none, kinematic; raft 3 stowed; raft 4 stowed; raft 5 stowed
+dock: joiner2 (client2): own raft 1 out 82 half-seconds, 22 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 398.923 m, most turns 0
+dock: joiner2 (client2): own raft 2 out 35 half-seconds, 12 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 402.804 m, most turns 0
+dock: joiner2 (client2): own raft 3 out 0 half-seconds, 0 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 0.000 m, most turns 0
+dock: joiner2 (client2): own raft 4 out 0 half-seconds, 0 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 0.000 m, most turns 0
+dock: joiner2 (client2): own raft 5 out 0 half-seconds, 0 of them tied at the dock; flickering (turned back 4+ times in half a second, a step over 0.05 m) in 0; its largest step in a frame 0.000 m, most turns 0
+dock: joiner2 at the end on Own_raft_1; raft 1 at (211.8, 391.8), 1 aboard, owner none, kinematic; raft 2 at (162.7, 330.8), 1 aboard, owner none, kinematic; raft 3 stowed; raft 4 stowed; raft 5 stowed
+dock: joiner1 (client) against the host, at 105 raft-moments where both had a raft out and moving under 2 m in half a second: at most 0.38 m apart
+dock: joiner2 (client2) against the host, at 104 raft-moments where both had a raft out and moving under 2 m in half a second: at most 0.36 m apart

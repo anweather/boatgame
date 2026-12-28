@@ -9,7 +9,7 @@
 | salt | not noted | 9 min 10 s | the dikes, the pans |
 | bone | 3 min 36 s | 6 min 10 s | the whales, the streets like ribs |
 
-These are one worker's minutes at this machine, with the city's guide already read. Tests, checks and this page came after and took longer than the cities.
+These are one worker's minutes at this machine, reading the city's guide among them. Tests, checks and this page came after and took longer than the cities.
 
 **What ate the time, and what is done about it:**
 
@@ -63,10 +63,22 @@ Of its own table one line is red: 2,055 thousand triangles stand in a view, and 
 
 **The clock, honestly:** from the empty recipe to the first whole sheet 3 min 36 s, to a sheet worth showing 6 min 10 s, in them the two rules it needed (the whales, the streets like ribs). Then, off the clock, one more round of six tries for a fuller core: houses on both sides along 58 in 100 of its streets, 41 before.
 
+## In the game's world
+
+`feature/land-first-in-the-world` is merged in. Behind its switch, `-land-first` (off), world 1's nearest city is chalk with [its wedge of a market](chalk-in-the-world.jpg), and the cone city has its flight of steps. Joining the two showed four things:
+
+- **The chalk city's island could not take it under that world's wind;** the bench has another wind. The game went on to its third island, where no ship's slip fits. Chalk's own island is another now (21, before 18). It takes the city under both winds, with its slip, and is the better city: 140 homes of 140, every house seen from the sea. The pictures of rounds 1 and 2 show the old one.
+- **One island in 40 or so broke the planner** where a bank reached the end of the levelled ground. The fault was older than this work. Mended, with a test.
+- **The game kept every square as a circle.** It keeps their shapes now, and the salt city's ground under its dikes. All five kinds are written to disk and read back the same.
+- **The islands handed out with the game** are found again. `dotnet run --project core/Experiments/E1794 -c Release -- stands <kind> 24` says which islands a new recipe can stand on in the game: ask it before you settle on a seed.
+
 ## Not right yet
+
+- **Neither salt nor bone is in world 1,** which has chalk, cone, giant, hulks and cliff. They were laid as the game would lay them, never met in a world.
+- **No ship can be ordered in the salt city:** on none of 24 islands did a slip fit.
+- **Bone in the game's wind** has two things standing in a wall on its own island (7).
 
 - **Cone:** 13% of its wall still stands higher than 3 m in one piece, where there is a house or a street on both sides.
 - **Cone:** 14% of the rims of its corner squares still fall more than half a metre; stones on edge hold them.
 - **Salt:** the brine is a flat colour, not water: it does not move or mirror the sky.
 - **Bone:** too heavy by its kit, as told above.
-- **One test fails,** and failed before this work: `NoCityOnAnyGroundItCanBeLaidOnFallsToTheStandIn` in `core/Tests.Citykind`.

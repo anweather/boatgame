@@ -176,7 +176,7 @@ public static class Program
 
         int faces = 0;
         using (var w = new BinaryWriter(File.Create(Path.Combine(folder, "rocks.bin"))))
-            foreach (var cut in (island.Of<RocksStep.Made>().cut ?? new List<RocksStep.Cut>()).Select(c => c.levels[0]))
+            foreach (var cut in (island.Of<RocksStep.Made>().cut ?? new List<RocksStep.Cut>()).Where(c => c.levels.Count > 0).Select(c => c.levels[0]))
                 for (int k = 0; k + 2 < cut.tris.Length; k += 3)
                 {
                     Vector3 n = Vector3.zero;

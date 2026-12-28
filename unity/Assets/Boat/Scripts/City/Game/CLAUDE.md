@@ -37,7 +37,11 @@ Its fires are points in `Land/LidLampsFar.Others`. A flame in the bell burns bec
 
 The city in the cave behind `-hollow` (`Hollow/`): `HollowInWorld` the switch, `HollowLaid` what draws and holds it, `HollowKept` its file: `unity/docs/hollow.md`.
 
-- **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Paths`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `IslandMaker`, `Boats`,
+**Whoever is saved where nothing will be (`FairPlace`):** a place that is not there when the save is opened (a basket on its way, a beam, the bell) says where they stand instead: `FairPlace.Knows`, asked by the save for everybody ashore;
+`Loaded` says a save was opened. **What friends see together goes by `GameClock.Now`** (the host's), never `GameClock.Time` (this game's own since it began): alone they are the same number, so only two machines show the fault.
+`ComesAndGoes` says when a far city is made and given back, `ReadWhileNear` reads its file while somebody is near.
+
+- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.Light`, `Boat.Fire`, `Boat.Climate`, `Materials`, `LandPlan`, `Paths`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Games`, `Wing`, `Land`, `IslandMaker`, `Boats`,
   `Talk`, `Goals`, `BoatPlan`, `CityKindFaces`, `CityKinds`, `CityLook`, `CityFaces`, `CityScene`, `MadeIslands`, `Kit`, `KitDrawn`, `People`; no package (its `.asmdef`, held to
   `tools/work/modules.txt` by the lint). It names nothing of the game's assembly (0 upward crossings).
 - **People ahead (#1647):** a village's worker also packs its crowd (`CrowdPacked`) and near bodies (`VillagerMeshes.Pack`); `VillagePeople.HandOver` hands a piece at a time to the card, 1 ms a frame. Until then its people are the plain figures, or the crowd's; one new near body a frame. A scripted run does it at once.
@@ -62,7 +66,7 @@ The city in the cave behind `-hollow` (`Hollow/`): `HollowInWorld` the switch, `
   bone:13`, `node tools/measure/city/city.mjs`.
 - **Doc:** `../CLAUDE.md`.
 
-## Whoever is there looks, the host writes (`PlaceWords`, `World/PlacesSeen`)
+## Whoever is there looks, the host writes (`PlaceWords`, `Faces/PlacesSeen`)
 
 The host decides every big moment, wherever it stands: it knows where all players are, whose hand is up, where every boat and loose thing lies and the hour anywhere. What it lacks
 kilometres off is only what the place is like, so the machine a city or shore stands on tells that (`Shared.TellPlace`: under a key with the seed, at once when new, once a second at most,
@@ -114,6 +118,9 @@ again every 10 s) and the host keeps it (`Shared.Places`).
   may put a hen under a house or a goat down by day (`VillageBeastsTests`).
 - **Sent:** a hand's taking and letting go, and how often somebody has visited the dog (`ISharedWorld.AnimalHand` with `BeastsDrawn.Place`, heard by `Shared.AnimalSaid`).
   Visits are kept a player and a world (`GameFolder`, `dog.visits.<seed>`).
+- **In every world** (#1784; `docs/research/every-world-starts/`): the village was drawn on world 1's shore. A place on the dock is `HomePosts.AlongTheDock`, a person's is `HomePosts.At(plan, post)` (up the beach
+  when it is under water), a building in the sea is moved (`HomeVillage.Ashore`), and what goes with it asks `HomePosts.MovedBy`: never `site.At(u, v)` alone near the shore. Any animal may be null: what cannot be made is left out alone
+  (`World/MadeApart`), said once as `LEFT OUT in world ...`. Prove with `dotnet test core/Tests.Integration.Starts` (20 worlds; the long tests 200, `WORLDS=1-50` picks).
 - **Drawn:** `BeastsDrawn`, one mesh a place on `LowWork`, `Look/AshoreShapesYard` and the wild animals' shader; the scene part must be laid again once for `VillagePeople.beastLook`.
 - **Seen without Unity:** the kit bench's `--beasts`; `docs/design/studies/99-village-animals/`.
 - **Heard:** `Crossed` says who is heard and when, `BeastSounds.Heard` how loud and how far, `Sound/BeastTakes` in which recording. Nothing is read before somebody is near, nor asked for beyond its reach. The cat mews once, at a fish.
@@ -125,7 +132,7 @@ again every 10 s) and the host keeps it (`Shared.Places`).
   gives `TalkSent`s: who, to whom, what kind, what about, read or not, when. Only those are sent (`Shared.Send.Talk`, `Net/TalkPacked`).
 - **What each machine shows** from them: `TalkShown` (who stands and turns, `People/LivePause`; what body and face do; the mouth by the murmur's
   beats; the words for this player alone), `WordsLaid`, `WordsRoom` and `WordsShown` (below), `TalkHum` (the line as notes and
-  the person's mouth, to `World/Hums`, heard by `Sound/HumsHeard`).
+  the person's mouth, to `Faces/Hums`, heard by `Sound/HumsHeard`).
 - **One talk for both villages (#1724):** `VillageTalking` is the plain half (the round, what is shown, the open talks; tests run it), `VillageTalk` the Unity half, one of each for a `LiveVillage` that has
   a `Folk`. What is told says which village (`LiveVillage.Number`, four bits of `TalkPacked`), and `VillageHands` is one a village. The book is one for the crew; what a village has *seen* of them
   (gone two days, no mast, a storm) is written under its own name (`CrewWatched.At`). A third village: a `Folk`, a number and a voice, and no new class.
@@ -160,7 +167,7 @@ it is, shows it and says what is not proved.
 - **The plan:** `CarryPlan` (who sits where by day, by night and below, in her frame; what each saves; what it weighs), `DeckWays`
   (the ways between, by the player's own walking, round `Lumber`), `AshoreWay` (the beach, the pier, where a ship can land them).
   Move something that lies on her decks in `Boats/ShipMade*.cs` and `CarryPlanTests` says who now sits in it.
-- **What is told:** `PeopleCarried`, one text, saved (`SaveGame.carried`, `World/AboardKept`) and sent (`Shared.Send.AboardText`). One machine decides
+- **What is told:** `PeopleCarried`, one text, saved (`SaveGame.carried`, `Faces/AboardKept`) and sent (`Shared.Send.AboardText`). One machine decides
   (`AboardInPlay`: raised hands, the gangway, `DeckFelt` for the sea, the land about her); every machine makes the same people of it
   (`AboardAlive`, `CrossingSong`, `CrossingFaces`, the rope `ShoreLine`), and `AboardShown` draws them with `VillagePeople`'s own bodies.
 - **A gate** is the moment somebody is at the gangway's foot (or over her side), given when their household is asked, two never the same: change a pace and the
@@ -174,7 +181,7 @@ it is, shows it and says what is not proved.
 
 ## The fire in its pot (#1744, behind `-fire-in-a-pot` with `-everybody-aboard`, off; compiled, never seen in Unity)
 
-- **The rules:** `Land/EmberPot` (what embers do), `Land/TwoSticks`, `World/FirstFire` (a fire that takes its time), `PotAboard` (whose hands; `PotTold` is what is told of it and the words). It lives in
+- **The rules:** `Land/EmberPot` (what embers do), `Land/TwoSticks`, `Fire/FirstFire` (a fire that takes its time), `PotAboard` (whose hands; `PotTold` is what is told of it and the words). It lives in
   `PeopleCarried.pot`, null without the switch, and goes with its text (`;pot:`), so the save and a friend have it. `fire` is -1 while a player has it: ask `PeopleCarried.Bears`, never `fire ==`.
 - **In play:** `PotInPlay` sees the crew (both arms held out are the hands round it; how near the eyes and how still, on her deck), draws the pot, its light and the words. Seconds of the embers are the player's
   own (`PotSeen.seconds`), not the hurried world's.
@@ -210,10 +217,10 @@ it is, shows it and says what is not proved.
   the unrolling, the wind), `SpecialMoments` (the one place that says which moments are on a cloth: once in ten minutes, never two at once).
 - **Drawn over the finished picture:** `WordsShown` lays meshes in the eye's space into `Sky/OverPicture`, a pass after the post-processing that is put in only
   while something is said; it first makes two small pictures of the brightest that is behind, from which `Shaders/WordsInAir.shader` takes the glow.
-- **Faces:** whoever draws people that talk says where their faces are (`World/FacesNear`); `VillagePeople` does. Friends' come from `Crews.Shared`.
+- **Faces:** whoever draws people that talk says where their faces are (`Faces/FacesNear`); `VillagePeople` does. Friends' come from `Crews.Shared`.
 - **Letters:** `Assets/Resources/Lettering/<a voice's id>.ttf`, made by `tools/words/letters.py`; `CREDITS.md` and each licence beside them.
 - **The player's settings:** `Settings.WordsSize`, `WordsGlow`, `WordsUnder` (drawn by the menu's `WordsUnderShown`).
-- **An arm's length:** `World/SolidFolk` bends the player's step (75 cm from a face with room, 46 from middle to middle with none, through at the last);
+- **An arm's length:** `People/SolidFolk` bends the player's step (75 cm from a face with room, 46 from middle to middle with none, through at the last);
   `Scene/FolkSolid` tells it a kept town's people; `VillagerShown` leaves out a head the eye is in. The kept towns' people cannot step back: 16 at most are one mesh (`TownFolkMade.Parted`).
 - **Prove a change:** `WordsInAirTests`, `WalkedUpToTests` (`core/Tests.Integration.Islands`), `SolidFolkTests` (`core/Tests.World`).
 
@@ -283,7 +290,7 @@ one's and the chair's. `Land/CarriedElse` holds the hands, pulls the feet and pu
 ## The wings of sailcloth (brief 412, `-town peak-hanging`)
 
 `WingsInPlay` (on the town's object when its place has `MadePlace.wings`): the hands at the rack, the leap, the ground, rock, trees, sea and sky asked for the flight, who has which wing (the keeper's word, told as
-text through `World/WingHeld`), the nets. `WingsDrawn` draws both wings by how each lies, one's own, a friend's (`IShared.Wing`) and the rack, from `IslandMaker/City/Peak/WingMade`. `WingWhite` is the white of the
+text through `Wing/WingHeld`), the nets. `WingsDrawn` draws both wings by how each lies, one's own, a friend's (`IShared.Wing`) and the rack, from `IslandMaker/City/Peak/WingMade`. `WingWhite` is the white of the
 cloud (`Resources/Wing white.mat`): off outside a cloud; while it hides everything `Sky.eyeInTheWhite` stops the clouds' march.
 
 - **The rules are plain** (`World/`): `ClothWing` and `WingAir` the flight and its air, `WingFlight` one person's way down, `WingDay` the game's day as that air, `WingCarry` the hands, `WingKeeping` who has which, `WingSeen` bar,
@@ -295,13 +302,13 @@ cloud (`Resources/Wing white.mat`): off outside a cloud; while it hides everythi
 
 The three far cities (`TownInWorld` with `TownUpon`, `HollowInWorld` with `WaysInWorld`, `DeepInWorld`) are read on the
 workers and laid once somebody is within 3 km, and given back once everybody has been past 4.5 km for 20 s
-(`World/ComesAndGoes.cs`; whom it is for: `CityNear`, one's own eye, and on the keeper's machine every friend). So:
+(`City/Game/ComesAndGoes.cs`; whom it is for: `CityNear`, one's own eye, and on the keeper's machine every friend). So:
 
 - What a city makes hangs under its own transform or is given back in `GivesBack`; `node tools/check/given-back.mjs`
   lists whatever has no line that gives it back, and its test holds the three to none.
 - What the rules must remember while nobody is there is kept as the text the host tells (`chairTold`, `ropeKept`, `thirdTold`).
 - A hull on the black river waits where she lies while the river is not laid (`CavesHere.Await`, `BoatAfloat.Waits`), on whichever machine runs her, and a load lays her where she lay.
-- The way up's towns are read whole within 3 km and kept light (`TownKept.WithoutItsShapes`) once the town is let go (`World/ReadWhileNear.cs`).
+- The way up's towns are read whole within 3 km and kept light (`TownKept.WithoutItsShapes`) once the town is let go (`City/Game/ReadWhileNear.cs`).
 - A thing at rest there stays where it lies; whatever asks for the city must bear that it is not laid (`Laid`).
 - The log says `HOLLOW let go`, `HOLLOW WAYS let go`, `DEEP let go`, `TOWN let go`, `WAY UP let go`; of the raft, `BOAT ... lies still` and `floats again`.
 

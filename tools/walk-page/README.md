@@ -14,7 +14,7 @@ node tools/walk-page/rooms.mjs cap-landing out-folder 0.5 0,12                  
 node tools/walk-page/route.mjs cap-landing homes           # can a body walk to every room?
 node --test tools/walk-page/*.test.mjs                     # the walks, the friends and the people held (left out where the page is not made)
 node tools/walk-page/trials.mjs folder                       # one's own body put through eleven trials by keys, by today's numbers and the felt ones; trials-film.mjs draws them
-ONLY=cap-wood node --test tools/walk-page/opens.test.mjs   # opens every place (or those) as a phone does: no error, and within the budget
+ONLY=cap-wood node --test tools/walk-page/opens.test.mjs   # opens every place (or those) as a phone does: no error, and within the budget (PAGE=tools/walk-sail/out: the whole page)
 node tools/walk-page/standin/serve.mjs                     # the page with a stand-in room: two tabs of one browser are two friends (--slow: a bad line)
 node tools/walk-page/together.mjs cap-landing out-folder   # films friends walking together, and says how far their feet slid (--rate, --lost)
 node tools/walk-page/count.mjs cap-landing                 # what a phone draws and holds at the town's eyes
@@ -184,8 +184,12 @@ node tools/walk-page/make.mjs --only none --looks                               
 node tools/walk-page/isle.mjs <bin>/isletold.dll the-gorge
 node tools/walk-page/make.mjs --only the-gorge --again
 node tools/walk-page/hlsl.mjs          # after a change to a gorge shader: page/gorgeshaders.js, the game's own sums
+node --test tools/walk-page/shaders.test.mjs # every shader of the page, the crossing and the lamp's page: its words are there, and a browser compiles it (a second)
 node --test tools/walk-page/gorge.test.mjs   # the whole walk, the fall through the gap, the leap; and that the shaders are the game's as they stand
 ```
+
+`hlsl.mjs` follows every file a gorge shader includes, by name, and stops with the name of one it cannot read. What the page has a part of its own for (the sun, the sky, the air) stands in
+its `Handed` and is defined in `page/gorge.js`; a shader handed out for the page is exported, or the test does not see it and says so.
 
 `page/gorge.js` lays the rock a chunk at a time at the game's four finenesses (nearer in on a phone), has the ground leave off where the rock begins, says how high the fresh water stands
 where the body is, and walks one over the bridge by the game's `RopeBridge` and `BridgeCrew` (`page/rules.js`), friends' feet too. `echoes` in `places.json` is where sound echoes.
