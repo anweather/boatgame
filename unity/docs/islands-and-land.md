@@ -771,6 +771,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   ground's own noise, under the shells and the mud, off the ways and the village's ground), and `UnderfootCells.Sort` lays those last, outside the cells; above 1.2 m rain darkens such sand, so there it has cells of its own that wear the near material only while the ground is wet (`TroddenLook.Wet`). Change `bareSandHere`, `GroundGreen` or `GroundBare` and change it too: `UnderfootBareTests` reads the shader's numbers.
   A made island (`IslandPlan.made`) has none yet: its sand is laid by its own map, not by height.
   A new layer goes behind such a question, with its `fwidth` taken outside it. What a dot costs: `node tools/ashore-bench/bench.mjs ... --count land` (`tools/ashore-bench/README.md`).
+  An island's fine ground is walked on as well as drawn, so its mesh is cut into near and far runs only once the island is solid (`UnderfootStep.Draw`): cut while a worker still bakes it for the feet, the game dies.
 - `Look/PalmShape` (the palms, built with the island) and `Land/Flax.Shape`
   (a flax stand): made from numbers, drawn with back faces culled
   (`Palm trunk` in `Boat/Palm`, `Palm leaf` in the kit's `Boat/Kit`). A trunk's faces wind outward and

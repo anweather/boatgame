@@ -114,7 +114,7 @@ public sealed partial class UnderfootStep : RaisingStep
         var material = island.owner.forestTree;
         if (eye == null || !island.shown) return;
         bool shows = UnderfootLook.Drawn(Settings.Detail);
-        if (g.pieces.Count > 0) Look(island, g, eye.transform.position, shows);
+        if (g.pieces.Count > 0 && island.solid) Look(island, g, eye.transform.position, shows);
         if (g.bits == null || material == null || !shows) return;
         var origin = island.root.transform.position;
         var at = eye.transform.position - origin;
