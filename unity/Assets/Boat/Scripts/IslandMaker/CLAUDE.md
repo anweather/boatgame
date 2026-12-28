@@ -437,7 +437,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   grant, order, out kept)` is `Fitted` and `Settle` read from a file when one of the same key (`KeyOf`: the world's seed,
   the island's key, its grant, every field of its recipe and the city's order) is kept under the fingerprint, else made and
   kept (written to a `.part` and moved in). `KeptGraph` writes every field of every object (floats bit for bit, shared
-  objects shared, lists, arrays, dictionaries and sets rebuilt with their comparer, a delegate by its target and method)
+  objects shared, lists, arrays, dictionaries and sets rebuilt with their comparer, a delegate by its target and its method's name and what it takes)
   and an object of a catalog (`KeptGraph.Catalogs`: `Biomes`, `SiteTypes`, `SightTypes`, `CityThemes`, `CityPlanRules`) by its place there,
   read back as that very object and checked by its own fields; what it cannot keep it refuses and the island is made. A
   file carries its fingerprint and a hash of its body; one that differs, will not read or is spoilt is made again
@@ -445,7 +445,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   assemblies' (`OfAssemblies`: `Boat.IslandMaker`, every `Boat.*` assembly it references followed through theirs
   (`IslandsKept.Reached`, B468: the building kit, the path kit, the material library and the city kinds' words too, whose
   changed method bodies leave the island maker's own bytes alone) and Unity's core module, each compiled deterministically,
-  so the same code is the same id), its folder `MadeIslandsInPlay.CacheFolder` (the build's `IslandCache` beside
+  so the same code is the same id; in the Mac's player, compiled ahead and with no such ids, the build's own, `GameFolder.CompiledAheadAs`, #1791), its folder `MadeIslandsInPlay.CacheFolder` (the build's `IslandCache` beside
   `Boat_Data`; the Editor's `unity/Builds/island-cache`; a Mac's `Application.temporaryCachePath`), off with
   `-no-island-cache`; `ISLANDS kept in` in the log, and `SAVE at a city` says whether the city's island was read. The
   core's (`core/World/IslandsKeptInTheCore`): `.cache/islands` in the repository, its fingerprint the hash of the files of the same
