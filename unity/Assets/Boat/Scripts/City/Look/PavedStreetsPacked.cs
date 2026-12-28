@@ -9,6 +9,11 @@ public sealed partial class PavedStreets
     void Kept(Block b)
     {
         blocks.Add(b);
+        if (b.inlaid)
+        {
+            patternMetres += b.kerbAlong[b.kerbAlong.Length - 1];
+            return;
+        }
         kerbs++;
         kerbMetres += b.kerbAlong[b.kerbAlong.Length - 1];
     }
@@ -28,6 +33,7 @@ public sealed partial class PavedStreets
                 on.Add(Kerbed(p, q, 0f));
             }
             Runs(p, at, on, null, into);
+            if (p.half >= PatternFrom) Pattern(p, into);
             return;
         }
         foreach (float sign in new[] { -1f, 1f })
@@ -58,6 +64,50 @@ public sealed partial class PavedStreets
             }
             Runs(p, at, on, null, into);
         }
+    }
+
+    public const float PatternFrom = 7.5f, DrainAt = 0.95f, StarFrom = 0.2f, StarTo = 0.44f, StarPast = 0.6f, OuterRing = 0.68f, PatternAge = 0.98f, PatternKept = 0.82f;
+    const int Points = 8;
+
+    void Pattern(Piece p, List<Block> into)
+    {
+        Ring(p, DrainAt, into);
+        Ring(p, p.half * StarFrom, into);
+        Ring(p, p.half * OuterRing, into);
+        Ring(p, p.half * OuterRing + KerbWide + 0.02f, into);
+        for (int k = 0; k < Points; k++)
+        {
+            var way = Turned(p.way[0], 2f * Mathf.PI * k / Points);
+            Inlaid(p, p.line[0] + way * (p.half * StarFrom + KerbWide * 0.6f), p.line[0] + way * (p.half * (k % 2 == 0 ? StarPast : StarTo)), into);
+        }
+        for (int k = 0; k < Points; k++)
+            foreach (int hand in new[] { -1, 1 })
+                if (k % 2 == 0) Inlaid(p, p.line[0] + Turned(p.way[0], 2f * Mathf.PI * k / Points) * (p.half * StarPast), p.line[0] + Turned(p.way[0], 2f * Mathf.PI * (k + hand * 0.5f) / Points) * (p.half * StarFrom * 1.5f), into);
+    }
+
+    static Vector2 Turned(Vector2 way, float by) => new(way.x * Mathf.Cos(by) - way.y * Mathf.Sin(by), way.x * Mathf.Sin(by) + way.y * Mathf.Cos(by));
+
+    void Ring(Piece p, float round, List<Block> into)
+    {
+        int n = Mathf.Max(16, Mathf.CeilToInt(2f * Mathf.PI * round / 0.7f));
+        var at = new List<Vector2>();
+        for (int k = 0; k <= n; k++) at.Add(p.line[0] + Turned(p.way[0], 2f * Mathf.PI * (k % n) / n) * round);
+        Laid(p, at, into);
+    }
+
+    void Inlaid(Piece p, Vector2 from, Vector2 to, List<Block> into)
+    {
+        int n = Mathf.Max(2, Mathf.CeilToInt((to - from).magnitude / Fine));
+        var at = new List<Vector2>();
+        for (int k = 0; k <= n; k++) at.Add(Vector2.Lerp(from, to, k / (float)n));
+        Laid(p, at, into);
+    }
+
+    void Laid(Piece p, List<Vector2> at, List<Block> into)
+    {
+        int first = into.Count;
+        Runs(p, at, at.ConvertAll(q => Kerbed(p, q, 0f)), null, into);
+        for (int k = first; k < into.Count; k++) into[k].inlaid = true;
     }
 
     static void Widened(List<bool> on, int by)
@@ -144,12 +194,13 @@ public sealed partial class PavedStreets
         b.scale = (last.max.x - first.min.x) / b.kerbAlong[b.kerbAlong.Length - 1];
     }
 
-    Vector2 World(Vector2 local, out bool found, out bool kerb)
+    Vector2 World(Vector2 local, out bool found, out bool kerb, out bool inlaid)
     {
         int i = Mathf.FloorToInt(local.x / how.wide), j = Mathf.FloorToInt(local.y / how.deep);
         var b = i < 0 || j < 0 || i >= packedWide || j >= packedDeep ? null : owner[j * packedWide + i];
         found = b != null;
         kerb = found && b.kerb != null;
+        inlaid = kerb && b.inlaid;
         if (!found) return default;
         var off = local - b.from;
         if (kerb) return Along(b.kerb, b.kerbWay, b.kerbAlong, off.x / b.scale, KerbWide * 0.5f - off.y, out found);
@@ -172,16 +223,17 @@ public sealed partial class PavedStreets
 
     PavingAt Lies(Vector2 local)
     {
-        var p = World(local, out bool found, out bool kerb);
+        var p = World(local, out bool found, out bool kerb, out bool inlaid);
         if (!found) return new PavingAt(-9f, 1f, 0f, 1f);
         float walls = FromWalls(p);
         var here = At(p, About(p), walls);
+        if (inlaid) return new PavingAt(walls < WallClear ? -1f : 0.6f, 0.6f, PatternAge, PatternKept);
         return kerb ? new PavingAt(walls < WallClear ? -1f : Mathf.Max(here.edge, 0.3f), 0.6f, here.age, Mathf.Max(here.upkeep, 0.45f + 0.5f * here.upkeep), here.damp) : here;
     }
 
     public Vector3 On(Vector2 local, out bool found)
     {
-        var p = World(local, out found, out _);
+        var p = World(local, out found, out _, out _);
         return new Vector3(p.x, found ? ground(p) + Over : 0f, p.y);
     }
 
@@ -199,7 +251,7 @@ public sealed partial class PavedStreets
         var grown = new List<(PavingGrowth, Vector3, Vector2)>();
         foreach (var g in laid.GrowthsOf(row))
         {
-            var p = World(g.at, out bool found, out bool kerb);
+            var p = World(g.at, out bool found, out bool kerb, out _);
             if (!found || kerb) continue;
             float walls = FromWalls(p);
             if (walls < 0.05f) continue;

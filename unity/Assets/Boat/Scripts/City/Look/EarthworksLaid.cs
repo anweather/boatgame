@@ -111,20 +111,34 @@ public sealed class EarthworksLaid
 
     (float age, float upkeep) Kept(EarthRun r, Vector2 at) => r.of != null ? upkeep.At(r.of, at) : upkeep.Square(r.area, at);
 
+    static List<float> Breaks(float length, bool turned)
+    {
+        var at = new List<float> { 0f };
+        float from = turned && length > TurnsIn * 4f && CityFloors.On ? TurnsIn * 1.7f : 0f;
+        if (from > 0f)
+            for (int k = 1; k <= TurnsBy; k++) at.Add(from * k / TurnsBy);
+        int middle = Mathf.Max(1, Mathf.RoundToInt((length - from * 2f) / Stretch));
+        for (int k = 1; k <= middle; k++) at.Add(from + (length - from * 2f) * k / middle);
+        if (from > 0f)
+            for (int k = 1; k <= TurnsBy; k++) at.Add(length - from + from * k / TurnsBy);
+        return at;
+    }
+
     void Stood(List<Spot> run, EarthRun r)
     {
         var along = new float[run.Count];
         for (int i = 1; i < run.Count; i++) along[i] = along[i - 1] + (run[i].at - run[i - 1].at).magnitude;
         float length = along[run.Count - 1];
-        int count = Mathf.Max(1, Mathf.RoundToInt(length / Stretch));
+        var breaks = Breaks(length, !r.closed && !(r.street && !r.face));
+        int count = breaks.Count - 1;
         Vector2 Chord(int k)
         {
             k = r.closed ? (k + count) % count : Mathf.Clamp(k, 0, count - 1);
-            return (At(run, along, length * (k + 1) / count).at - At(run, along, length * k / count).at).normalized;
+            return (At(run, along, breaks[k + 1]).at - At(run, along, breaks[k]).at).normalized;
         }
         for (int k = 0; k < count; k++)
         {
-            Spot a = At(run, along, length * k / count), b = At(run, along, length * (k + 1) / count);
+            Spot a = At(run, along, breaks[k]), b = At(run, along, breaks[k + 1]);
             var chord = b.at - a.at;
             float wide = chord.magnitude;
             if (wide < 0.2f) continue;
@@ -132,7 +146,7 @@ public sealed class EarthworksLaid
             float highest = 0f;
             for (int j = 0; j <= 4; j++)
             {
-                var m = At(run, along, length * (k + j / 4f) / count);
+                var m = At(run, along, Mathf.Lerp(breaks[k], breaks[k + 1], j / 4f));
                 heights.Add(Mathf.Max(0.05f, Mathf.Abs(m.level - m.other)));
                 highest = Mathf.Max(highest, heights[j]);
             }
@@ -144,7 +158,7 @@ public sealed class EarthworksLaid
             var mid = (a.at + b.at) * 0.5f;
             var (age, keep) = Kept(r, mid);
             int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(mid.x * 4f), Mathf.RoundToInt(mid.y * 4f)) * 1e6f);
-            Set(a, b, chord / wide, wide, heights, highest, length * k / count, r.face, r.terrace == 0, r.street, r.name, new EarthworkWear(age, keep), seed, Chord(k - 1), Chord(k + 1));
+            Set(a, b, chord / wide, wide, heights, highest, breaks[k], r.face, r.terrace == 0, r.street, r.name, new EarthworkWear(age, keep), seed, Chord(k - 1), Chord(k + 1));
         }
     }
 

@@ -85,7 +85,9 @@ public sealed class KitCity : IKit
     public string[] solidIndoors = System.Array.Empty<string>();
     public KitPeople people;
     public string[] waiting = System.Array.Empty<string>();
-    public bool braced;
+    public bool braced, stepsLaid;
+
+    public bool Stepped => dress != null || stepsLaid && CityFloors.On;
     public SquareKit squares;
     public string underFloor;
     public System.Func<float, float, float, KitRecipe> walkway;

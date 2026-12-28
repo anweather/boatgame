@@ -206,5 +206,5 @@ public class PavedStreetsTests
     }
 
     [Test]
-    public void OnlyTheChalkCityIsPavedSoFar() => Assert.AreEqual(new[] { "chalk" }, CityThemes.All.Where(t => PavedStreets.PavingOf(new CityPlan { theme = t }) != null).Select(t => t.id).ToArray());
+    public void TheFiveCitiesOfStoneAndBoneHavePavingOfTheirOwn() => CollectionAssert.AreEquivalent(new[] { "chalk", "cone", "bone", "cliff", "grid" }, CityThemes.All.Where(t => PavedStreets.PavingOf(new CityPlan { theme = t }) != null).Select(t => t.id).ToArray());
 }

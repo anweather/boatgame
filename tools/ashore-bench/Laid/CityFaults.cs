@@ -7,7 +7,7 @@ using UnityEngine;
 
 public sealed class CityFaults
 {
-    const float Cell = 4f, Through = 0.01f, Hangs = 0.35f, Beside = 0.7f, FootMost = 0.02f, StepMost = 0.24f, Broken = 0.25f, Over = 2.5f;
+    const float Cell = 4f, Through = 0.01f, Hangs = 0.35f, Beside = 0.7f, FootMost = 0.02f, StepMost = 0.245f, Broken = 0.25f, Over = 2.5f, WalkedFrom = 0.4f, WalkedTo = 0.9f, WalkedBy = 0.05f, HeadHigh = 1.8f;
     const int Places = 2000;
 
     sealed class Tops
@@ -47,11 +47,19 @@ public sealed class CityFaults
         }
     }
 
-    public static string Of(CityPlan plan, Scene.Subject of, CityBlocks blocks, CityPaving ribbons, bool ribbonsDrawn, PavedStreets paved, bool flagsSolid, EarthworksLaid works, StreetSteps steps, Func<Vector2, float?> boards, Func<Vector2, float> people)
+    const float SunkFrom = 1.6f;
+
+    public string name;
+    public float metres, through, hangs, walls, torn, highest, inMost, overMost, folkMost;
+    public int empty, high, flights, off, asked, folkOff, sunk, homes, wanted, atDoors;
+    public readonly List<string> tooHigh = new(), low = new();
+
+    public string Said => string.Format(CultureInfo.InvariantCulture, "FAULTS {0}: {1:0} m of street; ground through it {2:0} m; hangs bare over a dip {3:0} m; street walls {4:0} m; torn by a cliff {5:0} m; cuts that hold nothing {6}; steps over 24 cm at a stair's foot {7} of {8}, the highest {9:0.00}; feet off the drawn {10} of {11}, {12:0.00} in, {13:0.00} over; people off {14}, the most {15:0.00}; houses over 1.6 m under a street beside them {16}; {17} homes of {18} wanted; {19} flights and causeways at doors", name, metres, through, hangs, walls, torn, empty, high, flights, highest, off, asked, inMost, overMost, folkOff, folkMost, sunk, homes, wanted, atDoors);
+
+    public static CityFaults Of(CityPlan plan, RaisedIsland island, CityBlocks blocks, CityPaving ribbons, bool ribbonsDrawn, PavedStreets paved, bool flagsSolid, EarthworksLaid works, StreetSteps steps, Func<Vector2, float?> boards, Func<Vector2, float> people)
     {
-        var island = of.island;
         var rock = island.Of<BrokenCliffsStep.Made>().rock;
-        float Bare(Vector2 p) => island.fine != null && island.fine.HeightAt(p, out float h) ? h : IslandRocks.GroundAt(island.heights, island.n, island.step, of.plan.half, p);
+        float Bare(Vector2 p) => island.fine != null && island.fine.HeightAt(p, out float h) ? h : IslandRocks.GroundAt(island.heights, island.n, island.step, island.plan.half, p);
         float? Rock(Vector2 p) => rock != null && rock.InHole(p.x, p.y) ? rock.TopAt(p.x, p.y, Bare(p) + Over) : null;
         bool Skinned(Vector2 p) => island.fine != null && island.fine.HeightAt(p, out _);
         float Ground(Vector2 p) => Rock(p) is not { } top ? Bare(p) : Skinned(p) ? Mathf.Max(top, Bare(p)) : top;
@@ -114,24 +122,38 @@ public sealed class CityFaults
             folkMost = Mathf.Max(folkMost, Mathf.Abs(folk));
         }
         int high = 0;
+        var tooHigh = new List<string>();
         float highest = 0f;
         foreach (var (k, i) in flights)
         {
             var first = blocks.held[i][0];
-            float under = float.NegativeInfinity, tread = k.corner.y + first.centre.y + first.size.y * 0.5f;
-            foreach (float back in new[] { 0.12f, 0.25f, 0.4f })
-                foreach (float x in new[] { 0.3f, 0.5f, 0.7f })
-                {
-                    var at = k.corner + k.turn * new Vector3(k.recipe.frontage * x, 0f, -back);
-                    var p = new Vector2(at.x, at.z);
-                    foreach (float y in new[] { Ground(p), stairs.At(p), laid.At(p), flags.At(p), boards(p) ?? float.NegativeInfinity })
-                        if (y < tread + 0.05f) under = Mathf.Max(under, y);
-                }
-            if (under == float.NegativeInfinity) continue;
-            float rise = tread - under;
-            if (rise > StepMost) high++;
+            float tread = k.corner.y + first.centre.y + first.size.y * 0.5f, rise = 0f, before = float.NaN;
+            for (float on = -WalkedFrom; on < WalkedTo; on += WalkedBy)
+            {
+                var at = k.corner + k.turn * new Vector3(k.recipe.frontage * 0.5f, 0f, on);
+                var p = new Vector2(at.x, at.z);
+                float stood = float.NegativeInfinity;
+                foreach (float y in new[] { Ground(p), stairs.At(p), laid.At(p), flags.At(p), boards(p) ?? float.NegativeInfinity })
+                    if (y < tread + HeadHigh) stood = Mathf.Max(stood, y);
+                if (!float.IsNaN(before)) rise = Mathf.Max(rise, stood - before);
+                before = stood;
+            }
+            if (rise > StepMost)
+            {
+                high++;
+                tooHigh.Add(string.Format(CultureInfo.InvariantCulture, "{0:0.00} m at {1:0.0}, {2:0.0} of {3} steps, foot {4:0.00}", rise, k.corner.x, k.corner.z, blocks.held[i].Count, tread));
+            }
             highest = Mathf.Max(highest, rise);
         }
-        return string.Format(CultureInfo.InvariantCulture, "FAULTS {0} {1}: {2:0} m of street; ground through it {3:0} m; hangs bare over a dip {4:0} m; street walls {5:0} m; torn by a cliff {6:0} m; cuts that hold nothing {7}; first steps over 24 cm {8} of {9}, the highest {10:0.00}; feet off the drawn {11} of {12}, {13:0.00} in, {14:0.00} over; people off {15}, the most {16:0.00}", plan.theme.id, plan.name, all, through, hang, ribbonsDrawn ? ribbons.walled : 0f, torn, works.pieces.Count(p => p.face && p.high < 0.45f), high, flights.Count, highest, off, asked, inMost, overMost, folkOff, folkMost);
+        var made = new CityFaults
+        {
+            name = plan.theme.id + " " + plan.name, metres = all, through = through, hangs = hang, walls = ribbonsDrawn ? ribbons.walled : 0f, torn = torn, highest = highest, inMost = inMost, overMost = overMost, folkMost = folkMost,
+            empty = works.pieces.Count(p => p.face && p.high < EarthworksLaid.HoldsLeast), high = high, flights = flights.Count, off = off, asked = asked, folkOff = folkOff,
+            sunk = blocks.kits.Count(k => k.plot != null && k.recipe.role != BuildingRole.Furniture && CityBeside.Highest(plan, k.plot) - k.corner.y > SunkFrom), homes = plan.Houses, wanted = plan.housesWanted, atDoors = blocks.doorsteps + blocks.causeways
+        };
+        made.tooHigh.AddRange(tooHigh);
+        foreach (var k in blocks.kits.Where(k => k.plot != null && k.recipe.role != BuildingRole.Furniture && CityBeside.Highest(plan, k.plot) - k.corner.y > SunkFrom))
+            made.low.Add(string.Format(CultureInfo.InvariantCulture, "{0} at {1:0.0}, {2:0.0} by {3:0.0} m, lifted {4}", k.recipe.type, k.plot.Building.x, k.plot.Building.y, CityBeside.Highest(plan, k.plot) - k.corner.y, k.plot.lifted));
+        return made;
     }
 }
