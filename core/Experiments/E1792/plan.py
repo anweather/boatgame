@@ -21,7 +21,7 @@ def panel(step,name):
     for w in j['courts']:
         x,y=P(w['at']);r=w['radius']*S;d.ellipse([x-r,y-r,x+r,y+r],fill='#fff0c0',outline='#6b5a3a')
     for r in j['runs']:L(r['line'],1.1,'#222' if not r['face'] else '#c33')
-    col={'flint house':'#a65a48','lean-to cottage':'#8f8263','wool hall':'#7a4a99'}
+    col={'flint house':'#a65a48','lean-to cottage':'#8f8263','wool hall':'#7a4a99','play green':'#5fc04a'}
     for p in j['plots']:
         f=np.array(p['front'])/100;sd=np.array([f[1],-f[0]]);a=np.array(p['at']);w,dp=p['wide']/2,p['deep']/2
         d.polygon([P(a+sd*x*w+f*y*dp) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))],fill=col.get(p['type'],'#3f6f8f'),outline='#221')

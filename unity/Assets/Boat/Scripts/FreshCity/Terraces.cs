@@ -4,7 +4,7 @@ using UnityEngine;
 // The terraces of a fresh city (#1792), part of step 5: streets drawn along the hill where people are to live, one over the other, as far apart as the slope lets a row of houses each side stand (34 m), or a row of shallower ones (30 m), and none where it is too steep. On level ground they run with the nearest main way instead. A line ends where it comes near another, on wet ground, at a court or at its district's edge.
 public static class Terraces
 {
-    public const float Step = 3f, TwoRows = 34f, OneRow = 30f, TwoUnder = 0.115f, SteepestTerrace = 0.29f, LevelUnder = 0.05f, Least = 34f, Longest = 230f, Half = 2.6f, SeedEvery = 6f, Joins = 0.62f;
+    public const float Step = 3f, TwoRows = 34f, OneRow = 30f, TwoUnder = 0.115f, SteepestTerrace = 0.25f, LevelUnder = 0.05f, Least = 34f, Longest = 230f, Half = 2.6f, SeedEvery = 6f, Joins = 0.62f;
     static readonly string[] Names = { "Fleece", "Bell", "Thatch", "Hazel", "Lark", "Chalk", "Fold", "Crook", "Barley", "Loom", "Rope", "Net", "Apple", "Lamb", "Flint", "Honey", "Spindle", "Shepherd", "Wether", "Teasel", "Woad", "Madder", "Gull", "Candle" };
 
     public static string Name(int k, string word) => Names[k % Names.Length] + (k >= Names.Length ? " Upper" : "") + " " + word;
@@ -53,7 +53,7 @@ public static class Terraces
     static bool May(Levelled l, Vector2 p)
     {
         var kind = l.main.districts.At(p)?.kind;
-        return kind != null && Lives(kind) && l.read.Dry(p) && l.read.toStream[p] > 9f && l.read.smooth.Uphill(p, 8f).magnitude < SteepestTerrace && l.CourtAt(p, 5f) == null && !l.ByTheHall(p, 7f);
+        return kind != null && Lives(kind) && (l.read.Dry(p) || kind == Districts.Quay && l.before[p] > 0.7f) && l.read.toStream[p] > 9f && l.read.smooth.Uphill(p, 8f).magnitude < SteepestTerrace && l.CourtAt(p, 5f) == null && !l.BeforeTheShips(p) && !l.ByTheHall(p, 7f);
     }
 
     static float Off(Levelled l, List<FreshWay> found, Vector2 p)

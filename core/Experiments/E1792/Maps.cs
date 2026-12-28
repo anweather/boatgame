@@ -55,7 +55,7 @@ public static class Maps
         o.Append(",\"courts\":[" + string.Join(",", l.courts.Select(c => $"{{\"kind\":\"{c.kind}\",\"at\":{P(c.at)},\"radius\":{N(c.radius)}}}")) + "]");
         o.Append(",\"corners\":[" + (side == null ? "" : string.Join(",", side.corners.Select(c => $"{{\"at\":{P(c.at)},\"reason\":\"{c.reason}\"}}"))) + "]");
         o.Append(",\"ends\":[" + (side == null ? "" : string.Join(",", side.ends.Select(c => $"{{\"at\":{P(c.at)},\"reason\":\"{c.reason}\"}}"))) + "]");
-        o.Append(",\"plots\":[" + (plots == null ? "" : string.Join(",", plots.all.Select(p => $"{{\"type\":\"{p.type}\",\"at\":{P(p.at)},\"front\":{P(p.front * 100f)},\"wide\":{N(p.wide)},\"deep\":{N(p.deep)},\"y\":{N(p.y)}}}"))) + "]}");
+        o.Append(",\"plots\":[" + (plots == null ? "" : string.Join(",", plots.all.Concat(plots.greens).Select(p => $"{{\"type\":\"{p.type}\",\"at\":{P(p.at)},\"front\":{P(p.front * 100f)},\"wide\":{N(p.wide)},\"deep\":{N(p.deep)},\"y\":{N(p.y)}}}"))) + "]}");
         File.WriteAllText(folder + $"/step{step}.json", o.ToString());
     }
 }

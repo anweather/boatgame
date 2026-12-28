@@ -32,6 +32,8 @@ public static class FreshEyes
                     {
                         int far = k + (on ? 4 : -4);
                         if (far < 0 || far >= s.way.points.Count) continue;
+                        var stood = Flat(s.way.points[k]);
+                        if (plan.plots.Exists(p => new SquareOblong(p.at, p.front, p.width, p.depth).Off(stood) < 1.2f)) continue;
                         float v = score(s, Flat(s.way.points[k]), (Flat(s.way.points[far]) - Flat(s.way.points[k])).normalized);
                         if (v > most) (most, best) = (v, (s, k, on));
                     }
@@ -46,8 +48,8 @@ public static class FreshEyes
                 return (new Vector3(boat.x, 2.4f, boat.y), At(plan.market, 6f));
             case '2': return (At(plan.quay + plan.seaward * 6f, 0f) + Vector3.up * 3.2f, At(plan.quay - plan.seaward * 24f, 2.4f));
             case '3':
-                var from = plan.market + (plan.quay - plan.market).normalized * (plan.marketRadius - 2f);
-                return (At(from, Up), At(plan.market - (plan.quay - plan.market).normalized * 8f, 1.6f));
+                var from = plan.market + (plan.quay - plan.market).normalized * (plan.marketRadius * 0.45f);
+                return (At(from, Up), At(plan.market - (plan.quay - plan.market).normalized * 12f, 1.8f));
             case '4':
                 var l = Best(s => StreetUpkeep.Lane(s), (s, at, way) => Ahead(at, way) - s.way.halfWidth * 2f);
                 return Along(l.s, l.k, l.on);

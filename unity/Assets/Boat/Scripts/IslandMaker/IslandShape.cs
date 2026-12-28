@@ -392,6 +392,7 @@ public sealed class IslandShape
     }
 
     public System.Func<Vector2, float> given;
+    public System.Func<Vector2, bool> givenWet;
 
     float Given(Vector2 p, out float inland, out bool lake)
     {
@@ -615,7 +616,7 @@ public sealed class IslandShape
     public IslandGround LandAt(Vector2 p, float h, float slope, float beach, bool hinterlandWays = true)
     {
         if (slope > CliffSlope) return IslandGround.Cliff;
-        if (site != null && site.Wet(p)) return IslandGround.River;
+        if (site != null && site.Wet(p) || givenWet != null && givenWet(p)) return IslandGround.River;
         foreach (var r in rivers)
             if (r.InWater(p, h)) return IslandGround.River;
         foreach (var w in ways)

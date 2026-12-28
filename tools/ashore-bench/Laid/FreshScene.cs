@@ -45,7 +45,9 @@ public static class FreshScene
         IslandPlantsSwitch.On = plants;
         MadeIslands.Use();
         var (shape, sites, fresh) = Laid(seed, word);
-        Console.WriteLine($"{word}: laid in {clock.Elapsed.TotalSeconds:0.0} s; {sites.city.Houses} homes, {sites.city.streets.Count} streets");
+        Console.WriteLine($"{word}: laid in {clock.Elapsed.TotalSeconds:0.0} s; {sites.city.Houses} homes, {sites.city.streets.Count} streets; wall {sites.city.wall?.none ?? $"{sites.city.wall?.Length:0} m, {sites.city.wall?.gates.Count} gates"}");
+        Console.WriteLine($"quay {sites.city.quay}, market {sites.city.market}, great {sites.city.great?.at}");
+        if (fresh != null) Console.WriteLine("without: " + string.Join(", ", fresh.plots.without));
         var r = shape.recipe;
         var plan = new IslandPlan { kind = IslandKind.High, seed = r.seed, centre = Centre, half = Mathf.Ceil(r.Reach / 8f) * 8f, radius = r.radius, stretch = r.stretch, turn = r.turn, rough = r.rough, peak = r.peak, birdsWheel = r.biome.birdsWheel };
         plan.GridPoints(out float step);

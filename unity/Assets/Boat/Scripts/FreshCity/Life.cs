@@ -5,7 +5,7 @@ using UnityEngine;
 // Step 8 of a fresh city (#1792): work and life. What the planner found is told as the plain record every part of the game reads (CityPlan: streets, places, plots, what stands in the streets), with none of today's planner asked: the paving, the squares' rules, the houses, the walls and the people take it from there. Then what the days need: lamps where the next is always seen, a well, a trough, a tree or a bench at the corners given to them, nets and boats by the landing, wood and barrels in the lanes, fields and gardens on the good soil.
 public sealed class Life
 {
-    public const float LampMain = 15f, LampSide = 24f, CornerRound = 4.2f, PierPast = 14f, GardenRound = 42f, FieldRound = 95f, SquareSunk = 0.1f;
+    public const float LampMain = 15f, LampSide = 24f, CornerRound = 4.2f, PierPast = 14f, GardenRound = 42f, FieldRound = 95f, SquareSunk = 0.1f, Tucked = 1f;
 
     public readonly Plots plots;
     public readonly Levelled level;
@@ -28,6 +28,7 @@ public sealed class Life
         plan.materials = theme.own;
         Streets();
         Places();
+        Greens();
         foreach (var p in plots.all) plan.plots.Add(PlotOf(p));
         foreach (var d in districts.all) plan.quarters.Add(new CityQuarter { name = d.kind, kind = QuarterOf(d.kind), at = d.at });
         plan.people = CityPlans.Households(plan, seed);
@@ -73,8 +74,29 @@ public sealed class Life
         if (to - from < 1) return;
         var way = new Way { kind = bridge ? WayKind.Bridge : w.rank == RoadRank.Major ? WayKind.MainStreet : w.rank == RoadRank.Minor ? WayKind.Street : WayKind.Path, halfWidth = w.half, grade = 1f, laid = true };
         for (int k = from; k <= to; k++) way.points.Add(w.line[k]);
+        if (!bridge && from == 0) Trimmed(w, way.points, true);
+        if (!bridge && to == w.line.Count - 1) Trimmed(w, way.points, false);
         way.Seal();
         plan.streets.Add(new CityStreet { name = w.name, kind = bridge ? CityStreetKind.Bridge : w.kind == CityStreetKind.Lane ? CityStreetKind.Lane : w.main ? CityStreetKind.Main : CityStreetKind.Street, rank = w.rank, way = way, main = w.main, level = !bridge });
+    }
+
+    void Trimmed(FreshWay w, List<Vector3> points, bool first)
+    {
+        Vector2 Flat(Vector3 p) => new(p.x, p.z);
+        int end = first ? 0 : points.Count - 1;
+        FreshWay on = null;
+        foreach (var o in level.ways)
+            if (o != w && o.half >= w.half && (o.Flat(0) - Flat(points[end])).magnitude > o.half + 1f && (o.Flat(o.line.Count - 1) - Flat(points[end])).magnitude > o.half + 1f && (on == null || o.half > on.half) && o.Nearest(Flat(points[end]), out _) < 1.2f && o.Nearest(Flat(points[first ? 1 : points.Count - 2]), out _) > 1.2f) on = o;
+        if (on == null) return;
+        float to = on.half - Tucked;
+        while (points.Count > 2 && on.Nearest(Flat(points[first ? 1 : points.Count - 2]), out _) < to) points.RemoveAt(first ? 0 : points.Count - 1);
+        end = first ? 0 : points.Count - 1;
+        Vector3 a = points[end], b = points[first ? 1 : points.Count - 2];
+        for (float t = 0f; t < 0.9f; t += 0.05f)
+        {
+            points[end] = Vector3.Lerp(a, b, t);
+            if (on.Nearest(Flat(points[end]), out _) >= to) return;
+        }
     }
 
     void Places()
@@ -83,6 +105,11 @@ public sealed class Life
             plan.areas.Add(new CityArea { kind = c.kind == "market" ? CityYard.Square : CityPlaces.Kind, name = c.kind == "market" ? null : c.name, at = c.at, radius = c.radius, width = c.radius * 2f, depth = c.radius * 2f, top = c.y, whole = true, use = c.kind == "market" ? null : CityPlaces.Sarsen });
         foreach (var c in plots.streets.corners)
             if (c.reason is "well" or "tree" or "shrine") plan.areas.Add(new CityArea { kind = CityPlaces.Kind, name = $"{c.ways[0].name} corner", at = c.at, radius = CornerRound, width = CornerRound * 2f, depth = CornerRound * 2f, top = c.y, whole = true, use = c.reason == "well" ? CityPlaces.Well : CityPlaces.Yard });
+    }
+
+    void Greens()
+    {
+        foreach (var g in plots.greens) plan.areas.Add(new CityArea { kind = CityOpen.Green, at = g.at, front = g.front, width = g.wide, depth = g.deep, plots = 3 });
     }
 
     CityPlot PlotOf(FreshPlot p)
@@ -212,12 +239,14 @@ public sealed class Life
                 System.Array.Fill(b.walls[side], 1f);
             }
         }
+        shape.givenWet = p => level.read.land.worn.Holds(p) && level.read.toStream[p] < 0.8f && level.read.overStream[p] < 1f;
         foreach (var r in level.runs)
         {
             var mid = r.line[r.line.Count / 2];
             r.of = plan.streets.Where(s => s.level).OrderBy(s => s.way.Nearest(new Vector2(mid.x, mid.z), out _)).First();
             shape.beds.Ran(r);
         }
+        plan.wall = CityWalls.Lay(shape, plan);
         var garden = districts.Kind(Districts.Gardens).at;
         shape.fields.Add(new FieldPatch { at = garden, radius = GardenRound, plotLong = 22f, plotShort = 12f, turn = 0.4f, seed = shape.recipe.seed });
         shape.fields.Add(new FieldPatch { at = districts.fields, radius = FieldRound, turn = 1.1f, seed = shape.recipe.seed + 1 });

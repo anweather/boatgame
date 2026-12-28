@@ -16,13 +16,15 @@ public sealed class FreshPlot
 
 public sealed class Plots
 {
-    public const float Off = 0.35f, OffLevel = 0.45f, Wanted = 120f, Garden = 0.6f;
+    public const float Off = 0.35f, OffLevel = 0.45f, GreenPad = 1.9f, CorePad = 2.5f;
+    public const int Wanted = 122;
 
     public readonly SideStreets streets;
     public readonly Levelled level;
     public readonly Districts districts;
     public readonly List<FreshPlot> all = new();
     public readonly List<string> without = new();
+    public readonly List<FreshPlot> greens = new();
 
     public Plots(SideStreets streets)
     {
@@ -31,6 +33,8 @@ public sealed class Plots
         districts = level.main.districts;
         Hall();
         foreach (var (type, near, wide, deep, role) in Works()) Placed(type, near, wide, deep, role);
+        Mill();
+        foreach (var near in new[] { Districts.Core, Districts.Upper, Districts.Poor, Districts.Later }) Green(near);
         Homes();
     }
 
@@ -49,6 +53,9 @@ public sealed class Plots
         yield return ("workshop", Districts.Core, 7f, 12f, BuildingRole.Works);
         yield return ("workshop", Districts.Later, 7f, 12f, BuildingRole.Works);
         yield return ("bakery", Districts.Later, 8f, 12f, BuildingRole.Shop);
+        yield return ("loom hall", Districts.Later, 10f, 24f, BuildingRole.Works);
+        yield return ("tithe barn", Districts.Gardens, 10f, 24f, BuildingRole.Works);
+        yield return ("burial ground", Districts.Upper, 18f, 18f, BuildingRole.Sacred);
     }
 
     void Hall()
@@ -56,6 +63,52 @@ public sealed class Plots
         var hall = new FreshPlot { type = "wool hall", role = BuildingRole.Great, at = level.hallAt, front = level.hallFront, wide = Levelled.HallWide, deep = level.hallDeep, y = level.courts[2].y, district = districts.Kind(Districts.Great) };
         Pad(hall);
         all.Add(hall);
+    }
+
+    void Mill()
+    {
+        FreshPlot best = null;
+        float most = float.MinValue;
+        foreach (var w in level.ways)
+            if (w.kind != CityStreetKind.Lane)
+                for (int side = 0; side < 2; side++)
+                    foreach (var (p, _) in Fronts(w, side, 12f, 12f, 3f))
+                    {
+                        float high = level.before[p.at] + level.read.ridge[p.at] * 0.6f - (p.at - districts.market).magnitude * 0.03f;
+                        if (high <= most || (p.at - districts.market).magnitude < 110f || Uneven(p, p.y) > Levelled.WallHigh || !Free(p, false)) continue;
+                        (most, best) = (high, p);
+                    }
+        if (best == null)
+        {
+            without.Add("windmill");
+            return;
+        }
+        (best.type, best.role, best.district) = ("windmill", BuildingRole.Works, districts.Kind(Districts.Later));
+        Pad(best);
+        all.Add(best);
+    }
+
+    void Green(string near)
+    {
+        var d = districts.Kind(near);
+        FreshPlot best = null;
+        float least = 90f;
+        foreach (var w in level.ways)
+            if (w.kind != CityStreetKind.Lane && !w.main)
+                for (int side = 0; side < 2; side++)
+                    foreach (var (p, _) in Fronts(w, side, 13f, 11f, 2f))
+                    {
+                        float cost = (p.at - d.at).magnitude;
+                        if (cost >= least || districts.At(p.at) != d || Uneven(p, p.y) > GreenPad || !Free(p, false)) continue;
+                        (least, best) = (cost, p);
+                    }
+        if (best == null) without.Add("a green in the " + near);
+        else
+        {
+            best.type = CityOpen.Green;
+            Pad(best);
+            greens.Add(best);
+        }
     }
 
     void Pad(FreshPlot p) => level.Pad(p.at, p.front, p.wide + 2f, p.deep + 2f, p.y, p.type);
@@ -77,6 +130,9 @@ public sealed class Plots
     bool Free(FreshPlot p, bool levelled = true, float apart = 0.05f)
     {
         var box = new SquareOblong(p.at, p.front, p.wide, p.deep);
+        if (level.BeforeTheShips(p.at)) return false;
+        foreach (var g in greens)
+            if (box.Meets(new SquareOblong(g.at, g.front, g.wide, g.deep), 0.3f)) return false;
         foreach (var o in all)
             if (box.Meets(new SquareOblong(o.at, o.front, o.wide, o.deep), apart)) return false;
         foreach (var c in level.courts)
@@ -153,7 +209,7 @@ public sealed class Plots
 
     void Homes()
     {
-        var order = level.ways.Where(w => w.half > 1.8f || w.kind != CityStreetKind.Lane).OrderBy(w => w.kind == CityStreetKind.Lane ? 1 : 0).ThenBy(w => Mathf.Min(districts.fromMarket[w.Flat(0)], districts.fromMarket[w.Flat(w.line.Count - 1)])).ToList();
+        var order = level.ways.Where(w => w.half > 1.8f || w.kind != CityStreetKind.Lane).OrderBy(w => w.name == "Down Road" ? 1 : 0).ThenBy(w => w.line.Min(q => districts.fromMarket[new Vector2(q.x, q.z)])).ToList();
         foreach (var w in order)
             for (int side = 0; side < 2; side++)
             {
@@ -161,10 +217,10 @@ public sealed class Plots
                 int row = 0;
                 foreach (var (tried, along) in Fronts(w, side, 7f, 12f, 0.5f))
                 {
-                    if (along < free) continue;
+                    if (along < free || Houses >= Wanted) continue;
                     var d = districts.At(tried.at) ?? districts.At(tried.at + tried.front * 8f);
                     if (d == null || d.kind is Districts.Gardens) continue;
-                    var home = Sized(tried, d, along);
+                    var home = Sized(tried, d);
                     if (home == null) continue;
                     all.Add(home);
                     row++;
@@ -175,7 +231,7 @@ public sealed class Plots
             }
     }
 
-    FreshPlot Sized(FreshPlot at, District d, float along)
+    FreshPlot Sized(FreshPlot at, District d)
     {
         bool poor = d.kind is Districts.Poor || d.kind is Districts.Works;
         foreach (var (wide, deep, small) in poor ? new[] { (5f, 7f, true) } : new[] { (7f, 12f, false), (7f, 10f, false), (6f, 9f, false), (5f, 7f, true) })
@@ -183,6 +239,9 @@ public sealed class Plots
             var p = new FreshPlot { type = small ? "lean-to cottage" : "flint house", role = small ? BuildingRole.PoorHouse : BuildingRole.House, front = at.front, wide = wide, deep = deep, y = at.y, on = at.on, district = d };
             p.at = at.at + at.front * (6f - deep * 0.5f);
             if (Free(p)) return p;
+            if (d.apart > 0f || poor || wide < 7f || Uneven(p, p.y) > CorePad || !Free(p, false)) continue;
+            Pad(p);
+            return p;
         }
         return null;
     }

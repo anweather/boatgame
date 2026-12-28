@@ -197,7 +197,7 @@ public sealed class SideStreets
             for (int k = 0; k < w.line.Count; k++) ends.Add(h.CellOf(w.Flat(k)));
         int reached = -1;
         var starts = from.SelectMany(w => Enumerable.Range(0, w.line.Count).Select(k => (h.CellOf(w.Flat(k)), 0f))).ToList();
-        h.Walked(starts, (a, b, step) => level.read.toStream.v[b] < 3f ? float.MaxValue : d.Cost(a, b, step), came, 420f, c =>
+        h.Walked(starts, (a, b, step) => level.read.toStream.v[b] < 3f || level.ByTheHall(h.At(b), 4f) ? float.MaxValue : d.Cost(a, b, step), came, 420f, c =>
         {
             if (!ends.Contains(c)) return false;
             reached = c;
