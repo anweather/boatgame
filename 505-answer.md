@@ -7,3 +7,6 @@ Land first is plainly the better town at eye height: the landing opens into the 
 4. **Streets are too wide and too clean.** Quay Street and Hall Street may be broad, side streets about half. Their edges from 503's worn street (9c8d86bdb: stones, weeds, logs, pots by doors), the squares' last work from 504 (579da5cbf, READY). Merge both.
 5. **Reasons at corners seen at eye height:** two pictures of a corner with its well or shrine, and one of each yard at a street's end.
 Then the page with its slider, which the user waits for most. Then the verdict.
+# 505, 18:50: the user has said yes
+
+They saw the pairs and the map: **all great cities move to this plan** (#1794), and a new city shall take about 15 minutes once its materials and props are there. So the question of the verdict is settled; its page may be short: the table, what of today's planner can go, what you would do otherwise. Brief 506 (`feature/city-recipes`, from your tip) takes chalk's own values out into a recipe and tries two other kinds beside you. Yours stay the five points above and the page. Push small and often, so that both merge; put no new value of chalk's into the steps without a name.
