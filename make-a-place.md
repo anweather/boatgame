@@ -104,4 +104,3 @@ guide, line by line, and its cost). Show the user five pictures: from the sea, t
 The heart of it is 1 to 3: seen as the player sees it, redrawn in seconds, judged and mended by its maker until it is right. It made the
 clouds, the sea and the people of the same evening. Before starting on anything seen, ask: what are its eight views, and how can they be
 drawn in under a minute each? If they cannot, make that first.
-
