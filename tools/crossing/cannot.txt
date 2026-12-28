@@ -162,6 +162,7 @@ City/Look/SquaresLaid.cs asks the city's own kit for its square's pieces, and th
 IslandMaker/City/SquareStuff.cs asks the kits' catalog (KitBuildings) for a city's own stall, seat and lamp, and it holds statics that wait for each other
 City/Look/CityBoardwalks.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
 City/Look/CityDecks.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
+City/Look/StreetSides.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
 IslandMaker/City/Trodden/CityTrodden.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
 IslandMaker/CityFloors.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
 FreshCity/FreshCity.cs holds the eight steps together, the last of which (FreshLife) hands the city to today's record and kits; the page is given the made shapes instead (tools/fresh-city-page)

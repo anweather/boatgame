@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // The sums of a great city's lay worked off the main thread (C78): everything CityScene.Lay needs that touches no Unity object, run on a worker once the city's island is raised, in the order the lay took them on the main thread before (so the same plan lays the same city): the paving's streets, squares, door quays and open ground (CityPaving), the plots' buildings (CityBlocks.Add), the market and its floor, the door paths, the fronts (CityFronts), the buildings' tiles and their meshes' vertices (CityHouses.TilesOf), the street signs' spots (CityHouses.SignSpots), the street furniture and its tiles (CityFurniture.Lay), and the bone city's cobbles' pixels for each surface not yet made (CityGround.CobblesWorked), and (C79) the ground's skins cut into tiles with their normals summed (CityGround.CutUp), so each is a mesh made in one short job; the island's ground is read through its own locked tiles (MadeGround). Since C79 the cobbles' pixels are worked alongside the rest and the buildings' tiles side by side (each kit's recipe in one tile only, its leaves never read there). What each part took on the worker is kept (took, GameClock.WorkerSeconds), for the lay's log. The main thread then only makes the meshes, the colliders and the objects from it.
@@ -12,6 +13,8 @@ public sealed class CitySums
     public CityPaving paving;
     public PavedStreets paved;
     public StreetWeeds weeds;
+    public StreetSides sides;
+    List<(PavingGrowth, Vector3, Vector2)> weedsPaved = new();
     public CityBlocks blocks;
     public CityFronts fronts;
     public EarthworksLaid earthworks;
@@ -77,7 +80,7 @@ public sealed class CitySums
         paved = new PavedStreets(plan, ground, blocks.made, paving.paths);
         paved.Replaces(paving);
         underfoot.Paved(paved);
-        weeds = new StreetWeeds(paved.Growths());
+        weedsPaved = new List<(PavingGrowth, Vector3, Vector2)>(paved.Growths());
         Took(Flags);
         Begin();
     }
@@ -168,6 +171,9 @@ public sealed class CitySums
         Begin();
         furniture = new CityFurniture { squares = squares };
         furniture.Lay(plan, underfoot.At, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
+        sides = StreetSides.Lay(plan, blocks, underfoot, ground, sea);
+        furniture.Beside(plan, sides);
+        weeds = new StreetWeeds(weedsPaved.Concat(sides.growths));
         Took(Furniture);
         Begin();
         cobbling.Wait();

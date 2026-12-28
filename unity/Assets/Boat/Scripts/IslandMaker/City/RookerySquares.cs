@@ -8,7 +8,7 @@ public static class RookerySquares
 
     public static readonly SquareStuff Stuff = new()
     {
-        city = "rookery", stall = "egg stall", bench = "basalt form", trough = "basalt trough", lamp = "oil bowl", post = Scrub, board = CityLooks.DriftBoards, stone = Basalt, pale = "rookery.egg", clay = CityLooks.ThrownClay, weave = Tussock, rim = Scrub,
+        city = "rookery", stall = "egg stall", bench = "basalt form", trough = "basalt trough", lamp = "oil bowl", post = Scrub, board = CityLooks.DriftBoards, stone = Basalt, rock = Basalt, pale = "rookery.egg", clay = CityLooks.ThrownClay, weave = Tussock, rim = Scrub,
         dyes = new[] { Feather, CityLooks.Yolk, CityLooks.Smoked, CityLooks.Linen }, trades = new[] { "eggs", "fish", "bundles", "jars" }, kiosks = new[] { "eggs", "fish", "rope" },
         fountain = Fountain, wallFountain = Slot, tree = (p, s) => { Boulders(p.recipe, Middle(p.recipe), 0.72f, 0.5f, 8, s, k => k % 3 == 0 ? Guano : Basalt); Bent(p.recipe, Middle(p.recipe), 1.5f + 0.4f * U(s, 1), s); SquareStuff.Shade(p, 0.9f, 0.35f); },
         treeBench = Seats, kiosk = Kiosk,

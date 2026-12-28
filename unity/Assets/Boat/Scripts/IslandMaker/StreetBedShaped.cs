@@ -18,22 +18,8 @@ public sealed partial class StreetBeds
         bool streets = cells.TryGetValue(Key(p), out var list), plots = plotBeds.TryGetValue(Key(p), out var under);
         if (!streets && !plots) return h;
         float held = kept.Count > 0 ? HeldFor(p) : 0f;
-        float hi = float.MaxValue, cutPast = 0f, on = float.MaxValue, nearest = float.MaxValue, height = 0f;
-        StreetBed was = null;
-        if (streets)
-            foreach (var (bed, k) in list)
-            {
-                if (bed != was)
-                {
-                    if (nearest <= Shoulder) on = Mathf.Min(on, height);
-                    was = bed;
-                    nearest = float.MaxValue;
-                }
-                bed.Nearest(k, p, out float off, out float y);
-                if (off < nearest) { nearest = off; height = y; }
-                if (off > Shoulder && StreetBeds.Reach - off > 0f && y + SquareShelf.Cut(off - Shoulder, bed.Walled(k, p)) is var most && most < hi) (hi, cutPast) = (most, off - Shoulder);
-            }
-        if (nearest <= Shoulder) on = Mathf.Min(on, height);
+        float hi = float.MaxValue, cutPast = 0f, on = float.MaxValue;
+        if (streets) (hi, cutPast, on) = Over(list, p);
         bool onStreet = on < float.MaxValue;
         if (streets && !onStreet)
         {
@@ -44,6 +30,25 @@ public sealed partial class StreetBeds
         else if (streets && level == null && natural > FillsFrom && !OnTheSlip(p)) h = Mathf.Lerp(h, Mathf.Max(h, on), Mathf.Clamp01((natural - FillsFrom) / (FillsWhole - FillsFrom)) * OffWhatIsKept(p));
         if (byTheMetre && onStreet && natural > FillsWhole && !OnTheSlip(p)) return Mathf.Lerp(Mathf.Min(h, on), on, OffWhatIsKept(p));
         return Mathf.Min(plots ? Padded(under, p, h, held, onStreet) : h, on);
+    }
+
+    static (float hi, float cutPast, float on) Over(List<(StreetBed bed, int segment)> list, Vector2 p)
+    {
+        float hi = float.MaxValue, cutPast = 0f, on = float.MaxValue, nearest = float.MaxValue, height = 0f;
+        StreetBed was = null;
+        foreach (var (bed, k) in list)
+        {
+            if (bed != was)
+            {
+                if (nearest <= Shoulder) on = Mathf.Min(on, height);
+                was = bed;
+                nearest = float.MaxValue;
+            }
+            bed.Nearest(k, p, out float off, out float y);
+            if (off < nearest) (nearest, height) = (off, y);
+            if (off > Shoulder && StreetBeds.Reach - off > 0f && y + SquareShelf.Cut(off - Shoulder, bed.Walled(k, p)) is var most && most < hi) (hi, cutPast) = (most, off - Shoulder);
+        }
+        return (hi, cutPast, nearest <= Shoulder ? Mathf.Min(on, height) : on);
     }
 
     static float Padded(List<(Vector2 at, Vector2 front, float across, float deep, float y, bool fills)> under, Vector2 p, float h, float held, bool onStreet)

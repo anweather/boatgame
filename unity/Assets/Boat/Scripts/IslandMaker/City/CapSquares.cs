@@ -8,7 +8,7 @@ public static class CapSquares
 
     public static readonly SquareStuff Stuff = new()
     {
-        city = "cap", stall = "parasol stall", bench = "shelf bench", lamp = "glow post", post = Flesh, board = Shelf, stone = Tuff, pale = Flesh, clay = CityLooks.CapBrown, weave = CityLooks.Mat, rim = Shelf,
+        city = "cap", stall = "parasol stall", bench = "shelf bench", lamp = "glow post", post = Flesh, board = Shelf, stone = Tuff, rock = Tuff, pale = Flesh, clay = CityLooks.CapBrown, weave = CityLooks.Mat, rim = Shelf,
         dyes = new[] { Lilac, "cap.dye", CityLooks.Linen, CityLooks.Saffron }, trades = new[] { "cloth", "jars", "heaps", "bread" }, kiosks = new[] { "bread", "jars", "cloth" },
         fountain = Fountain, wallFountain = Drip, tree = (p, s) => { Ring(p.recipe, Middle(p.recipe), 0.78f, 0.24f, -0.1f, 0.26f, 9, k => k % 3 == 0 ? Moss : Tuff); Cap(p.recipe, Middle(p.recipe), 2.7f + 0.6f * U(s, 1), 1.35f, 0.17f, s); Cap(p.recipe, Middle(p.recipe) + new Vector3(0.42f, 0f, 0.3f), 1.3f, 0.6f, 0.09f, s + 1); SquareStuff.Shade(p, 0.9f, 0.26f); },
         treeBench = Seats, kiosk = Kiosk,

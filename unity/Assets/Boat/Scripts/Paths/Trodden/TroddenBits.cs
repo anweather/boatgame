@@ -46,7 +46,7 @@ public sealed class TroddenBits
     readonly TroddenMap map;
     readonly TroddenColours colours;
     readonly Func<Vector2, bool> closed;
-    int seed, count;
+    int seed, count, most;
 
     static readonly Color Char = new(0.07f, 0.065f, 0.06f), Ash = new(0.6f, 0.58f, 0.55f), Cork = new(0.62f, 0.42f, 0.24f), Weed = new(0.16f, 0.15f, 0.08f), Red = new(0.66f, 0.13f, 0.06f), Peat = new(0.15f, 0.1f, 0.07f), Feather = new(0.7f, 0.68f, 0.63f), Moss = new(0.24f, 0.34f, 0.1f);
 
@@ -60,7 +60,7 @@ public sealed class TroddenBits
 
     public static TroddenBits Of(TroddenSite site, TroddenMap map, TroddenColours colours, Func<Vector2, bool> closed = null)
     {
-        var made = new TroddenBits(map, colours, closed ?? (_ => false), site.seed);
+        var made = new TroddenBits(map, colours, closed ?? (_ => false), site.seed) { most = site.bitsMost };
         foreach (var m in site.marks) made.At(m);
         foreach (var w in site.walls) made.Along(w);
         made.Seams();
@@ -74,7 +74,7 @@ public sealed class TroddenBits
     void Add(TroddenShape shape, Vector2 at, Vector3 size, Color colour, float lift = 0f, float turn = float.NaN, float tilt = 9f)
     {
         count++;
-        if (all.Count >= Most || closed(at)) return;
+        if (all.Count >= most || closed(at)) return;
         all.Add(new TroddenBit(shape, at, float.IsNaN(turn) ? 360f * U(1) : turn, tilt * (U(2) * 2f - 1f), lift, size * (0.7f + 0.6f * U(3)), Toned(colour, 0.78f + 0.44f * U(4)), seed + count));
     }
 

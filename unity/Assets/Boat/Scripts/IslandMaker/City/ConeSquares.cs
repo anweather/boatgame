@@ -8,7 +8,7 @@ public static class ConeSquares
 
     public static readonly SquareStuff Stuff = new()
     {
-        city = "cone", stall = "knapper's stall", bench = "lava bench", trough = "goats' trough", lamp = "pumice lamp", post = Ohia, board = Ohia, stone = Obsidian, pale = Pumice, clay = CityLooks.LavaRust, weave = CityLooks.Pandanus, rim = Ohia,
+        city = "cone", stall = "knapper's stall", bench = "lava bench", trough = "goats' trough", lamp = "pumice lamp", post = Ohia, board = Ohia, stone = Obsidian, rock = Obsidian, pale = Pumice, clay = CityLooks.LavaRust, weave = CityLooks.Pandanus, rim = Ohia,
         dyes = new[] { CityLooks.Flame, "cone.sulphur", CityLooks.Linen, CityLooks.LavaRust }, trades = new[] { "blades", "roots", "cloth", "jars" }, kiosks = new[] { "bread", "blades", "jars" },
         fountain = Fountain, wallFountain = Spout, tree = (p, s) => { Boulders(p.recipe, Middle(p.recipe), 0.72f, 0.44f, 9, s, k => k % 3 == 0 ? Lava : Clinker); TreeFern(p.recipe, Middle(p.recipe), 2.5f + 0.8f * U(s, 1), 1.7f, s); SquareStuff.Shade(p, 0.9f, 0.3f); },
         treeBench = Seats, kiosk = Kiosk,

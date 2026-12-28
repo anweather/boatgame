@@ -163,6 +163,20 @@ public sealed class CityFurniture
                 if (surfaces.Contains(tile.skins[i].look)) tile.skins[i] = KitGrain.Laid(tile.skins[i]);
     }
 
+    public void Beside(CityPlan plan, StreetSides sides)
+    {
+        var make = KitBuildings.City(CityThemes.KitOf(plan.theme).id)?.beside;
+        if (make == null) return;
+        foreach (var t in sides.things)
+        {
+            var recipe = make(t.kind, SeedAt(t.at));
+            var turn = Turned(t.facing);
+            var mesh = new KitMesh();
+            mesh.Add(recipe, new Vector3(t.at.x, t.y, t.at.y) - turn * new Vector3(recipe.frontage * 0.5f, 0f, recipe.depth * 0.5f), turn);
+            Into(mesh, TileOf(t.at, SmallLevels.ClassOf(SizeOf(mesh))));
+        }
+    }
+
     const float SteepestWall = 0.4f;
     readonly HashSet<string> surfaces = new();
 
