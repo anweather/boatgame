@@ -175,3 +175,5 @@ FreshCity/FreshLife.cs asks a city's kit what it is made of, and the kits' stati
 FreshCity/HeldAttribute.cs is a mark on a recipe's values, read by their names (reflection) and only by RecipeRead
 FreshCity/RecipeRead.cs lays a file's values on a recipe by their names (reflection), which the turner has not got; a page is given the recipe already read
 FreshCity/RecipeText.cs throws what is wrong with a file as an exception with its line, which the turner does not keep; only RecipeRead asks it
+City/Game/PrintSum.cs adds up every number an object holds by its fields' own list (reflection) and SHA-256, and a page has neither
+City/Game/WorldPrint.cs makes whole worlds by the island maker and the raising steps, a city's minute of work, which a page does not have

@@ -12,6 +12,7 @@ import { scan } from '../check/private.mjs';
 import { goesOut, outgoing } from '../lib/release-files.mjs';
 import { faultsIn, fileName as licencesFile } from './licences.mjs';
 import { faultsIn as termsFaults } from './terms.mjs';
+import { faultsIn as togetherFaults } from './code-together.mjs';
 import { releaseLines, readRows as owedPrototypes } from '../work/prototypes.mjs';
 
 const usage = `node tools/make/release.mjs [alpha] [--channel stable|nightly] [--dry-run [--feed <folder>]] [--build <folder>] [--version <v>]
@@ -63,6 +64,7 @@ if (!rehearsal) {
   if (!existsSync(path.join(build, licencesFile))) checked.refusals.push(`the build has no ${licencesFile} naming others' work in it: node tools/make/licences.mjs`);
   else checked.refusals.push(...faultsIn(build));
   checked.refusals.push(...termsFaults(build));
+  checked.refusals.push(...togetherFaults(build));
   if (existsSync(build)) checked.refusals.push(...scan(build).found.filter((f) => f.fails).map((f) => `${f.file} holds ${f.kind}, ${f.text}: node tools/check/private.mjs`));
   if (checked.refusals.length) {
     console.log(`${dryRun ? 'this release would be refused' : 'not released'}: ${checked.refusals.length} thing${checked.refusals.length === 1 ? '' : 's'} to put right first`);

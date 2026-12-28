@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Compiles and builds the player for this machine from the open Editor (Boat > Build Windows on the PC, Boat > Build Mac on the Mac), prints the result, and stamps a build that worked with the commit and version it was made from (build-stamp.json, which release.mjs checks), with whose work is in it beside it (licences.txt, licences.mjs) and the lines the players agree to (terms.txt, terms.mjs); a Windows build loses the voices' library for ARM chips, which it cannot run (lib/leftout.mjs). It waits as long as Unity's log says a shader is still being compiled (lib/building.mjs).
+// Compiles and builds the player for this machine from the open Editor (Boat > Build Windows on the PC, Boat > Build Mac on the Mac), prints the result, and stamps a build that worked with the commit and version it was made from (build-stamp.json, which release.mjs checks), with whose work is in it beside it (licences.txt, licences.mjs) and the lines the players agree to (terms.txt, terms.mjs); a Windows build loses the voices' library for ARM chips, which it cannot run (lib/leftout.mjs); a Mac build gets the library that keeps its compiled code together (code-together.mjs, D69) and is no build without it. It waits as long as Unity's log says a shader is still being compiled (lib/building.mjs).
 import * as editor from '../lib/editor.mjs';
 import { claim, clearRunInfo } from '../lib/driver.mjs';
 import { here, root } from '../lib/machine.mjs';
@@ -11,6 +11,7 @@ import { builtOrQuiet, logSince, logSize } from '../lib/building.mjs';
 import { alive } from '../lib/reopen.mjs';
 import { putIn, said } from './licences.mjs';
 import { putIn as putTerms } from './terms.mjs';
+import { appIn, putIn as putTogether, whyNot } from './code-together.mjs';
 import { bareTheBuild } from '../lib/pdb-paths.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -26,6 +27,13 @@ const usage = `node tools/make/build.mjs [--single-looks] [--mountain] [--no-low
 if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log(usage); process.exit(0); }
 const single = process.argv.includes('--single-looks'), mountain = process.argv.includes('--mountain'), lowHaze = !process.argv.includes('--no-low-haze'), direct3d12 = process.argv.includes('--direct3d12'), development = process.argv.includes('--development');
 onExit('build.mjs', 'build');
+
+function keptTogether(folder) {
+  try { console.log(putTogether(appIn(folder))); } catch (e) {
+    console.log(`NOT built: the game's compiled code could not be kept together, and the Mac's could crash (#1791, tools/make/code-together.mjs): ${whyNot(e)}`);
+    process.exit(1);
+  }
+}
 
 claim('build.mjs');
 if (clearRunInfo()) console.log('removed a stray PerformanceTestRunInfo.json');
@@ -76,6 +84,7 @@ try {
     process.exit(1);
   }
   if (process.platform === 'win32') console.log(leaveOutArm(here.folder));
+  if (process.platform === 'darwin') keptTogether(here.folder);
   writeStamp(here.folder, stamp);
   if (process.platform === 'win32') console.log(`the place they were made at taken out of ${bareTheBuild(here.folder)} of the game's compiled files`);
   console.log(said(putIn(here.folder)));
