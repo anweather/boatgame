@@ -9,7 +9,7 @@ public static class CityStandMeasured
 {
     public const string Flag = "-city-stand";
     const string HourFlag = "-city-stand-hour", ShotsFlag = "-city-stand-shots";
-    const float StandFor = 20f, Settles = 5f, ReadyWithin = 120f, OffTheQuay = 300f, EyesAt = 1.7f, OverTheSea = 4f;
+    const float StandFor = 20f, Settles = 5f, ReadyWithin = 120f, OffTheQuay = 300f, EyesAt = 1.7f, OverTheSea = 4f, Wades = 1f, DeckWithin = 5f;
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -48,6 +48,14 @@ public static class CityStandMeasured
         Debug.Log("CITY STAND done");
     }
 
+    static float Floor(CityScene c, Vector2 at)
+    {
+        float ground = c.GroundLocal(at), sea = SeaInScene.Handed.Level;
+        if (ground > sea - Wades) return ground;
+        var over = c.World(new Vector3(at.x, sea + DeckWithin, at.y));
+        return Physics.Raycast(over, Vector3.down, out var deck, DeckWithin, ~0, QueryTriggerInteraction.Ignore) ? sea + DeckWithin - deck.distance : sea;
+    }
+
     static IEnumerator Shots(CityScene c, string folder)
     {
         System.IO.Directory.CreateDirectory(folder);
@@ -55,7 +63,7 @@ public static class CityStandMeasured
         foreach (var place in CityStreetEyes.Of(c.Plan))
         {
             if (Sailor.Mine == null) yield break;
-            Vector3 Over(Vector2 at, float high) => c.World(new Vector3(at.x, c.GroundLocal(at) + high, at.y));
+            Vector3 Over(Vector2 at, float high) => c.World(new Vector3(at.x, Floor(c, at) + high, at.y));
             FlyTo(Over(place.eye, place.up), Over(place.at, place.down));
             ToTheHour(Settles);
             for (var settle = MeasurerWait.Game(Settles); settle.MoveNext();) yield return settle.Current;
@@ -73,7 +81,7 @@ public static class CityStandMeasured
         var ahead = main[Mathf.Min(main.Count - 1, main.Count / 2 + 3)];
         var offshore = p.quayEnd + p.seaward * OffTheQuay;
         var marketSide = p.market - (p.market - p.quay).normalized * p.marketRadius * 0.8f;
-        Vector3 Over(Vector2 at, float high) => c.World(new Vector3(at.x, c.GroundLocal(at) + high, at.y));
+        Vector3 Over(Vector2 at, float high) => c.World(new Vector3(at.x, Floor(c, at) + high, at.y));
         return new[]
         {
             ("main street", Over(new Vector2(here.x, here.z), EyesAt), Over(new Vector2(ahead.x, ahead.z), EyesAt)),
