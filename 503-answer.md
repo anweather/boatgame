@@ -19,3 +19,6 @@ The worn streets, the boards on posts, the street lying in the meadow and the ma
 3. **Hulks' decks** lie in rows like tiles: turn some rafts, mix sizes, let an old hull or two and a hatch lie among them, gaps uneven. The plank street's planks are one flat colour: the decks' own wood.
 4. The stilts' great stair is one dark slab up the hill: landings, and turf or posts at its sides.
 Then the six others as written.
+# 503, 18:50: how to finish
+
+The edges of 9c8d86bdb have no pictures on the branch: push them. And a change: the user moves every great city to the plan laid land first (#1794). So **your streets, edges, decks and stairs stay, today's layouts get no more mending.** Finish what serves any plan (surfaces, edges, boards, the hulks' decks, each by its material and width), leave what only mends one city's layout, write down which is which, and come to READY with one sheet: before, now, and the walking page's street beside ours.
