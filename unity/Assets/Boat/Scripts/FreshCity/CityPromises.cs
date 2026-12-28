@@ -44,7 +44,8 @@ public sealed class CityPromises
         if (SeaFace.Is(city.land.shape.recipe)) Hung();
         full = Full();
         seen = SeenFromTheSea();
-        all.Add(new CityPromise { name = "houses seen from a boat 300 m out", found = $"{Percent(seen)}, over {Mathf.RoundToInt(climbs)} m of height" });
+        if (city.read.town is { } site) all.Add(new CityPromise { name = "a reason of its own", found = $"{site.found}, {(site.thing - city.districts.market).magnitude:0} m from its market; {site.fromTheCity:0} m from the city's, on the road from there" });
+        else all.Add(new CityPromise { name = "houses seen from a boat 300 m out", found = $"{Percent(seen)}, over {Mathf.RoundToInt(climbs)} m of height" });
         all.Add(new CityPromise { name = level.Recipe.ground.rows == RowsOn.Uphill ? "streets of the core with houses along them" : "streets of the core with houses on both sides", found = Percent(full) });
     }
 

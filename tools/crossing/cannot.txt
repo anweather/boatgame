@@ -173,6 +173,7 @@ IslandMaker/City/Trodden/CityTrodden.cs asks a city's kit what it is made of, an
 IslandMaker/CityFloors.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
 FreshCity/CityPromises.cs asks a whole FreshCity, which cannot run there itself, and its kit how wide each building is
 FreshCity/CityRecipes.cs finds a recipe's file on the disk and its theme among the kits; a page is handed the recipe's text by its tool
+FreshCity/CityTowns.cs writes a town planned by a whole FreshCity into the city's record; what finds its place (TownSite, TownReasons) runs there
 FreshCity/FreshCity.cs holds the eight steps together, the last of which (FreshLife) hands the city to today's record and kits; the page is given the made shapes instead (tools/fresh-city-page)
 FreshCity/FreshIsland.cs asks the island maker for an island that fits, and its check keeps what it knows in a WeakReference (IslandCheck), which the browser has not got
 FreshCity/FreshLife.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)

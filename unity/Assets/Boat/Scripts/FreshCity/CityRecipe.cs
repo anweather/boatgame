@@ -183,6 +183,18 @@ public sealed class HighRecipe
     [Held("its width and depth, m", 2f, 30f)] public float wide = 12f;
 }
 
+public enum TownBy { Ford, Spring, Quarry, Shore, Pass, Channel, FirmGround }
+
+public sealed class TownRecipe
+{
+    [Held("why it stands where it does")] public TownBy by = TownBy.Ford;
+    [Held("the least from its city's market, m", 200f, 900f)] public float least = 300f;
+    [Held("the most from its city's market, m", 250f, 1200f)] public float most = 620f;
+    [Held("the least from the city's nearest house, m", 40f, 400f)] public float apart = 90f;
+    [Held("how much level ground it wants round it, m", 30f, 160f)] public float room = 70f;
+    [Held("what stands where it came to be, a thing of its kit")] public string thing;
+}
+
 public sealed class HomeRecipe
 {
     [Held("the house, a type of the city's kit")] public string type;
@@ -241,6 +253,7 @@ public sealed class CityRecipe
     [Held("its streets")] public StreetsRecipe streets = new();
     [Held("its trades, the first placed first")] public TradeRecipe[] trades = Array.Empty<TradeRecipe>();
     [Held("what stands on its high ground, if anything")] public HighRecipe high;
+    [Held("what makes it a town of a city and not a city; not said in a city's own recipe")] public TownRecipe town;
     [Held("its homes")] public HomesRecipe houses = new();
     [Held("what lies and stands about")] public ThingsRecipe things = new();
     [Held("its evening")] public EveningRecipe evening = new();

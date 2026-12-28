@@ -16,7 +16,7 @@ public sealed class Districts
 {
     public const string Quay = "quay", MarketPlace = "market", Core = "old core", Great = "great house", Works = "works", Poor = "poor rows", Upper = "upper town", Later = "new town", Gardens = "gardens";
     public static readonly string[] Kinds = { Quay, MarketPlace, Core, Great, Works, Poor, Upper, Later, Gardens };
-    public const float CityReach = 330f, FordOff = 60f, UpTheFace = 0.7f, InTheFace = 0.8f;
+    public const float CityReach = 330f, FordOff = 60f, UpTheFace = 0.7f, InTheFace = 0.8f, NearItsReason = 45f;
 
     public CityRecipe Recipe => read.Recipe;
     public readonly LandRead read;
@@ -24,7 +24,7 @@ public sealed class Districts
     public readonly int[] of;
     public readonly LandField fromQuay;
     public LandField fromMarket;
-    public Vector2 quay, seaward, market, great, ford, inland, works, fields;
+    public Vector2 quay, seaward, market, great, ford, inland, works, fields, thing, joins;
     public bool hasFord;
     public GreatWhale whale;
 
@@ -35,6 +35,13 @@ public sealed class Districts
         quay = read.harbour.shore - read.harbour.seaward * 10f;
         seaward = read.harbour.seaward;
         fromQuay = Walk(quay);
+        if (read.town != null)
+        {
+            AsATown(read.town);
+            Named();
+            of = Grown();
+            return;
+        }
         FieldsFound();
         FordFound();
         var fromFord = Walk(ford);
@@ -59,6 +66,18 @@ public sealed class Districts
         inland = Along(fields);
         Named();
         of = Grown();
+    }
+
+    void AsATown(TownSite site)
+    {
+        (thing, joins, fields) = (site.thing, site.joins, site.beyond);
+        FordFound();
+        market = Best(p => (p - site.at).magnitude < NearItsReason, p => (p - site.at).magnitude * 0.08f + Level(p, 16f) * 1.5f + Flooded(p, 16f) * 30f);
+        fromMarket = Walk(market);
+        var g = Recipe.great;
+        great = Best(p => InReach(fromMarket, market, p, g.least, g.most), p => -(Sees(p) * g.seen + Mathf.Clamp(read.Height(p) - read.Height(market), 0f, g.heightMost) * g.height - Level(p, 18f) * g.level - fromMarket[p] * g.near - Flooded(p, 18f) * 5f));
+        works = Best(p => InReach(fromMarket, market, p, 26f, 90f) && (p - great).magnitude > 36f, p => (p - thing).magnitude * 0.05f + Level(p, 16f) * 1.2f + Flooded(p, 12f) * 4f);
+        inland = Best(p => InReach(fromMarket, market, p, 40f, 100f) && (p - great).magnitude > 40f && (p - works).magnitude > 40f, p => (p - fields).magnitude * 0.04f + Level(p, 20f) * 1.5f + Flooded(p, 14f) * 4f);
     }
 
     public float Easy(float grade) => 1f + grade * grade * Recipe.climb.minds + Mathf.Max(0f, grade - Recipe.climb.steepFrom) * Recipe.climb.steepMinds;
@@ -255,5 +274,5 @@ public sealed class Districts
 
     public District At(Vector2 p) => of[read.land.worn.CellOf(p)] is var d && d >= 0 && read.land.worn.Holds(p) ? all[d] : null;
 
-    public District Kind(string kind) => all.First(d => d.kind == kind);
+    public District Kind(string kind) => all.Find(d => d.kind == kind) ?? all.First(d => d.kind == Core);
 }

@@ -10,6 +10,7 @@ public sealed class FirstGround
     public BankAndDitch bank;
     public Vector2 quay, seaward;
     public float pier, pierHalf, underPier, sunk, stepsSunk, squareRim;
+    public readonly List<LevelledTiles> towns = new();
     public readonly List<Vector3> squares = new();
     public readonly List<SquareForm> shaped = new();
 
@@ -21,8 +22,9 @@ public sealed class FirstGround
 
     float Bare(Vector2 p)
     {
-        if (levelled == null || !levelled.Holds(p)) return land[p];
-        float h = levelled[p];
+        var by = towns.Find(t => t.Moved(p)) ?? levelled;
+        if (by == null || !by.Holds(p)) return land[p];
+        float h = by[p];
         var off = p - quay;
         float along = Vector2.Dot(off, seaward);
         if (along > 0.4f && along < pier && Mathf.Abs(off.x * seaward.y - off.y * seaward.x) < pierHalf) return Mathf.Min(h, underPier);

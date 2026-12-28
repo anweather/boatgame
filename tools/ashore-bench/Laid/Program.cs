@@ -103,7 +103,7 @@ public static class Program
         if (args[0] == "city-stone") return CityStone.Said(args[1], (int)Number(args, "seed", 1f), (int)Number(args, "seeds", 10f));
         if (args[0] == "city-made")
         {
-            return CityMade.Said(args[1], args[2], (int)Number(args, "seed", 0f), (int)Number(args, "seeds", 1f));
+            return CityMade.Said(args[1], args[2], (int)Number(args, "seed", 0f), (int)Number(args, "seeds", 1f), Word(args, "town"));
         }
         if (args[0] == "fresh-measure")
         {
@@ -190,7 +190,7 @@ public static class Program
     static LandFirstCities CitiesFirst()
     {
         string folder = Path.Combine("unity/Assets/Resources", CityRecipes.Folder), chosen = Path.Combine(folder, LandFirstCities.Chosen + ".txt");
-        return new LandFirstCities(Directory.GetFiles(folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))), File.ReadAllText(chosen));
+        return new LandFirstCities(Directory.GetFiles(folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))), File.ReadAllText(chosen), CityRecipes.TownsKept());
     }
 
     static void SheetTo(string file, Color[][] mips)

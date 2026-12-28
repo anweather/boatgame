@@ -1,0 +1,43 @@
+{
+  "kind": "chalk-quarry",
+  "name": "Whitepit",
+  "town": {"by": "quarry", "least": 320, "most": 700, "thing": "standing sarsen"},
+  "landing": {"shape": "round"},
+  "market": {"square": {"shape": "yard", "length": 26, "wide": 18}, "hall": false, "radius": 9},
+  "great": {
+    "square": {"shape": "round"},
+    "type": "warehouse",
+    "court": "the stone yard",
+    "wide": 10,
+    "deeps": [13],
+    "radius": 8,
+    "least": 34,
+    "most": 90,
+    "height": 0.02
+  },
+  "districts": [
+    {"kind": "market", "reach": 30, "wants": 1800, "paint": [0.93, 0.72, 0.3], "why": "the yard where blocks are sold and carts turned"},
+    {"kind": "old core", "homes": 44, "before": 4, "reach": 62, "wants": 14000, "paint": [0.75, 0.38, 0.28], "why": "rows for the cutters, out of the dust, as near the face as is safe"}
+  ],
+  "streets": {"mainHalf": 2.3, "sideHalf": 1.7, "rowHalf": 1.5},
+  "ways": [
+    {"name": "Block Road", "from": "quay", "to": "market", "main": true, "why": "from the city, broad for the block carts"},
+    {"name": "Face Street", "from": "market", "to": "thing", "main": true, "why": "to the face the stone is cut from"},
+    {"name": "The Way Back", "from": "quay", "to": "city", "main": true, "why": "the road to the city, down hill for the loaded cart"}
+  ],
+  "trades": [
+    {"type": "smithy", "near": "market", "wide": 9, "deep": 12},
+    {"type": "cider house", "near": "market", "wide": 8, "deep": 12},
+    {"type": "workshop", "near": "old core", "wide": 7, "deep": 12}
+  ],
+  "houses": {
+    "kinds": [
+      {"type": "flint house", "wide": 6, "deep": 9},
+      {"type": "lean-to cottage", "wide": 5, "deep": 7, "poor": true}
+    ],
+    "poorIn": [],
+    "greens": ["old core"]
+  },
+  "terraces": {"word": "Rents", "longest": 120},
+  "rowNames": ["Chalk", "Flint", "Wedge", "Maul", "Plumb", "Barrow", "Lime", "Dust", "Marl", "Ledge"]
+}

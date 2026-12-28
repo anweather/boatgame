@@ -364,6 +364,8 @@ FreshCity/StreetPieces.cs
 FreshCity/Stairways.cs
 FreshCity/SteppedWalls.cs
 FreshCity/TideFlats.cs
+FreshCity/TownReasons.cs
+FreshCity/TownSite.cs
 Games/BellRace.cs
 Games/Cards.cs
 Games/CoconutShy.cs

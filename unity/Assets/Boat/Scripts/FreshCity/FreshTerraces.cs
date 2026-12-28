@@ -4,7 +4,7 @@ using UnityEngine;
 // The terraces of a fresh city (#1792), part of step 5: streets drawn along the hill where people are to live, one over the other, as far apart as the slope lets a row of houses each side stand (34 m), or a row of shallower ones (30 m), and none where it is too steep. On level ground they run with the nearest main way instead. A line ends where it comes near another, on wet ground, at a court or at its district's edge.
 public static class FreshTerraces
 {
-    public const float Step = 3f, LevelUnder = 0.05f, SeedEvery = 6f, Filled = 0.7f, DenseFront = 7f, LooseFront = 10f, StoreyUp = 1f, OffItsStorey = 0.7f, Steers = 0.25f;
+    public const float Step = 3f, LevelUnder = 0.05f, SeedEvery = 6f, Filled = 0.7f, DenseFront = 7f, LooseFront = 10f, StoreyUp = 1f, OffItsStorey = 0.7f, Steers = 0.25f, RowsOfATown = 0.6f;
 
     public static bool Lives(string kind) => kind is Districts.Core or Districts.Upper or Districts.Later or Districts.Poor or Districts.Works or Districts.MarketPlace or Districts.Quay or Districts.Great;
 
@@ -17,10 +17,10 @@ public static class FreshTerraces
         var d = l.main.districts;
         List<FreshWay> found = new(), worth = new();
         var seeds = new List<(float order, Vector2 at)>();
-        for (float y = -Levelled.Edge + 40f; y < Levelled.Edge - 40f; y += SeedEvery)
-            for (float x = -Levelled.Edge + 40f; x < Levelled.Edge - 40f; x += SeedEvery)
+        for (float y = -l.Reach + 40f; y < l.Reach - 40f; y += SeedEvery)
+            for (float x = -l.Reach + 40f; x < l.Reach - 40f; x += SeedEvery)
             {
-                var p = l.before.from + new Vector2(Levelled.Edge + x, Levelled.Edge + y);
+                var p = l.before.from + new Vector2(l.Reach + x, l.Reach + y);
                 if (May(l, p) && !Stairways.Meets(l, p)) seeds.Add((d.fromMarket[p] + d.fromQuay[p] * 0.3f - (l.Recipe.terraces.climbs > 0f && d.SeenByShips(p) ? l.before[p] * l.Recipe.terraces.climbs : 0f), p));
             }
         seeds.Sort((a, b) => a.order != b.order ? a.order.CompareTo(b.order) : a.at.x != b.at.x ? a.at.x.CompareTo(b.at.x) : a.at.y.CompareTo(b.at.y));
@@ -29,7 +29,7 @@ public static class FreshTerraces
         {
             string of = Shared(d.At(at).kind);
             room.TryGetValue(of, out float held);
-            if (held >= l.Recipe.HomesIn(of)) continue;
+            if (held >= l.Recipe.HomesIn(of) * (l.Inland ? RowsOfATown : 1f)) continue;
             float near = Off(l, found, at), apart = Apart(l, at);
             if (Storeyed(l) ? near < apart * l.Recipe.terraces.joins || Mathf.Abs(l.before[at] - StoreyBy(l, at)) > OffItsStorey : near < apart * 0.97f || near > apart * 1.35f) continue;
             var line = Drawn(l, found, at);

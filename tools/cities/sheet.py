@@ -53,7 +53,7 @@ def drawn(grey):
 drawn(True).save(folder+'/plan.png')
 plan=drawn(False);wide=W*2+20
 text=Image.new('RGB',(W,W),'#fffbe8');d=ImageDraw.Draw(text);y=16
-d.text((20,y),f"{t['name']}: a city of the kind \"{t['kind']}\", seed {t['seed']}",font=font(34,True),fill='#111');y+=56
+d.text((20,y),f"{t['name']}: a town of the {t['kind'].split('-')[0]} city, island {t['seed']}" if t.get('town') else f"{t['name']}: a city of the kind \"{t['kind']}\", seed {t['seed']}",font=font(34,True),fill='#111');y+=56
 def lines(s,x,size,col='#111',chars=112):
     global y
     for l in textwrap.wrap(s,chars):d.text((x,y),l,font=font(size),fill=col);y+=size+7
@@ -71,7 +71,8 @@ if not pictures:
 names={'f1':'from a boat 300 m out','f2':'on the landing','f3':'the market','f4':'the narrowest lane','f5':'where families live','f6':'first sight of the great house','f7':'out over it, from the highest street','f8':'a street along the slope'}
 if t.get('pans'):names['f8']='a pan between four dikes'
 if t.get('rock'):names.update({'f8':'a gallery over the drop','f9':'from a boat 100 m out','f0':'down over the rail of the highest gallery'})
-cells=[('noon',f'f{k}') for k in range(1,9)]+[('dusk',e) for e in ('f2','f3','f5','f7')]+([('noon','f9'),('noon','f0'),('dusk','f1'),('dusk','f9')] if t.get('rock') else []);cw=(wide-20)//3;ch=cw*9//16
+if t.get('town'):names.update({'f1':'first sight, from the road','f2':'where it came to be','f6':'its chief building','f9':'from above'})
+cells=[('noon',f'f{k}') for k in range(1,10)]+[('dusk',e) for e in ('f1','f3','f5')] if t.get('town') else [('noon',f'f{k}') for k in range(1,9)]+[('dusk',e) for e in ('f2','f3','f5','f7')]+([('noon','f9'),('noon','f0'),('dusk','f1'),('dusk','f9')] if t.get('rock') else []);cw=(wide-20)//3;ch=cw*9//16
 im=Image.new('RGB',(wide,W+20+(ch+10)*((len(cells)+2)//3)),'#fffbe8');im.paste(plan,(0,0));im.paste(text,(W+20,0));d=ImageDraw.Draw(im)
 for i,(when,e) in enumerate(cells):
     x,y=(i%3)*(cw+10),W+20+(i//3)*(ch+10);im.paste(Image.open(f'{folder}/{when}/{when}-{e}.png').convert('RGB').resize((cw,ch),Image.LANCZOS),(x,y));d.text((x+14,y+10),names[e]+(', at dusk' if when=='dusk' else ''),font=font(24),fill='#fff',stroke_width=3,stroke_fill='#000')

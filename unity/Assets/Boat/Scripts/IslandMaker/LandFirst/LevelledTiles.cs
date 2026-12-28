@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed class LevelledTiles
 {
     public const int Side = 32;
+    public const float Touch = 0.001f;
 
     readonly LandField land;
     readonly int wide, across;
@@ -47,6 +48,8 @@ public sealed class LevelledTiles
     }
 
     public bool Holds(Vector2 p) => p.x >= from.x && p.y >= from.y && p.x <= from.x + (wide - 1) * cell && p.y <= from.y + (wide - 1) * cell;
+
+    public bool Moved(Vector2 p) => Holds(p) && Mathf.Abs(this[p] - land[p]) > Touch;
 
     float At(int i, int j)
     {

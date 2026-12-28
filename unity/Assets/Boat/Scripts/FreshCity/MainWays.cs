@@ -56,7 +56,7 @@ public sealed class MainWays
     public readonly Districts districts;
     public readonly List<FreshWay> all = new();
     public readonly List<FreshBridge> bridges = new();
-    public static readonly string[] Places = { "quay", "market", "great house", "ford", "fields", "works" };
+    public static readonly string[] Places = { "quay", "market", "great house", "ford", "fields", "works", "thing", "city" };
 
     public CityRecipe Recipe => districts.read.Recipe;
     readonly LandField trodden;
@@ -84,7 +84,7 @@ public sealed class MainWays
         return trodden.v[b] > 0.5f && trodden.v[a] > 0.5f ? own * Trodden : own;
     }
 
-    Vector2 Place(string name) => name switch { "quay" => districts.quay, "market" => districts.market, "great house" => districts.great, "ford" => districts.ford, "fields" => districts.fields, _ => districts.works };
+    Vector2 Place(string name) => name switch { "quay" => districts.quay, "market" => districts.market, "great house" => districts.great, "ford" => districts.ford, "fields" => districts.fields, "thing" => districts.thing, "city" => districts.joins, _ => districts.works };
 
     bool Lay(WayRecipe asked, Vector2 from, Vector2 to)
     {
@@ -109,7 +109,7 @@ public sealed class MainWays
         else line[0] = OnAWay(line[0]);
         if (last == cells.Count - 1) line[line.Count - 1] = to;
         else line[line.Count - 1] = OnAWay(line[line.Count - 1]);
-        var way = new FreshWay { name = asked.name, why = asked.why, main = asked.main, rank = asked.main ? RoadRank.Major : RoadRank.Minor, half = asked.main ? Recipe.streets.mainHalf : Recipe.streets.sideHalf, outward = asked.to == "fields", stair = asked.by == WayBy.Stair, kind = asked.by == WayBy.Stair ? CityStreetKind.Lane : CityStreetKind.Street };
+        var way = new FreshWay { name = asked.name, why = asked.why, main = asked.main, rank = asked.main ? RoadRank.Major : RoadRank.Minor, half = asked.main ? Recipe.streets.mainHalf : Recipe.streets.sideHalf, outward = asked.to is "fields" or "city" or "thing", stair = asked.by == WayBy.Stair, kind = asked.by == WayBy.Stair ? CityStreetKind.Lane : CityStreetKind.Street };
         foreach (var p in FreshLines.Even(FreshLines.Eased(line, 5), Every)) way.line.Add(new Vector3(p.x, h[p], p.y));
         all.Add(way);
         Trod(way);

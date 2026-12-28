@@ -18,7 +18,7 @@ public sealed class LandFirstSeaTests
     public void Laid()
     {
         string folder = RecipesAt();
-        LandFirst.By = new LandFirstCities(new[] { ("stilt.json", File.ReadAllText(Path.Combine(folder, "stilt.json"))) }, File.ReadAllText(Path.Combine(folder, LandFirstCities.Chosen + ".txt")));
+        LandFirst.By = new LandFirstCities(new[] { ("stilt.json", File.ReadAllText(Path.Combine(folder, "stilt.json"))) }, File.ReadAllText(Path.Combine(folder, LandFirstCities.Chosen + ".txt")), CityRecipes.TownsKept());
         IslandWorld.Use(new IslandWorld());
         var source = MadeIslands.Use();
         var placed = IslandLayout.All(World, IslandWorld.Current.HandMade(World));

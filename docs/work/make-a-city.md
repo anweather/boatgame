@@ -17,6 +17,15 @@ You need: a kit (its houses, squares and people) that exists, a machine set up a
 9. **Ask whether the game can use its island:** `dotnet run --project core/Experiments/E1794 -c Release -- stands <kind> 24`. The game has another wind than the bench. Take a `seed` that says `taken` and `slip` there and has nothing wrong in step 4 too; then `... -- choices 1` writes the islands handed out with the game again.
 10. **Before you push:** `dotnet test core/Tests.Freshcity` asks every recipe in the folder what it promises.
 
+## A town of a city
+
+A town is a file `unity/Assets/Resources/TownRecipes/<city>-<word>.json` that says only where it differs from its city's recipe: its `name`, two or three `districts` (`market` and `old core` it must have), 40 to 70 homes, its `ways`, its `trades`, its chief building (`great`), and `town`:
+
+- `by`, its reason: `ford`, `spring`, `quarry`, `shore`, `pass`, `channel` or `firmground`. No two towns of a city take the same.
+- `least` and `most`, how far from the city's market; `room`, how much level ground it wants; `thing`, what of the kit stands where it came to be.
+
+Its ways may go to three more places: `quay` is where the road comes in, `city` where it leaves the city, `thing` its reason. `node tools/cities/make-city.mjs chalk --town ford` makes its sheet. `dotnet run --project core/Experiments/E1794 -c Release -- towns chalk ford,quarry 21,18` says how they fare on several islands under the game's wind. After it stands: `... -- choices 1 26`.
+
 ## What makes a kind its own
 
 Set these before the small numbers; they are what the grey plan shows.
@@ -29,7 +38,8 @@ Set these before the small numbers; they are what the grey plan shows.
 | `ground.rows` | rows along the slope or straight up it | cone |
 | `ground.by`: `dikes`, `boards` | `dikes`: a grid of raised dikes with a pan between every four; `boards`: decks over the mud | salt, stilt |
 | `land.whales`, a way `"by": "spine"` | whales on the shore before anybody comes, the main street under the greatest | bone |
-| `land.face`, `brow`, `foot` | the island goes up from the sea at one slope, how high, behind how broad a foot | cliff |
+| `land.face`, `brow`, `foot` | the island goes up from the sea as one bare face: how steep, how high, behind how broad a foot | cliff |
+| `terraces.storey`, `houses.above` | galleries by height, one every so many metres; the lowest a home stands | cliff |
 | `ground.rock`, `things.edge` | what is behind a cut is living rock and not a wall; what is stood along a drop | cliff |
 
 ## What to change for what you see

@@ -308,6 +308,7 @@ public sealed class CityLaid
         if (name == "f1" && plan.theme.afloat && plan.plots.Count > 0) return FromTheSea();
         if (name == "f8" && plan.pans.Count > 0) name = "pan";
         if (name == "f8" && plan.rock) name = "drop";
+        if (FreshEyes.IsOfATown(name)) return FreshEyes.OfATown(name, FreshScene.towns[name[0] - '1'], ground);
         if (FreshEyes.Is(name)) return FreshEyes.Of(name, plan, ground);
         string word = name.StartsWith("kit-") ? "kit" : name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
         int n = word.Length < name.Length && word != "kit" && !name.Contains(':') ? int.Parse(name.Substring(word.Length), Inv) : 0;

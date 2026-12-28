@@ -23,9 +23,11 @@ public sealed class FreshStrip
 public sealed class Levelled
 {
     public const float Drop = 1f, WallsApart = 1.6f, BehindBy = 0.55f, InFront = 0.2f, AtTheRim = 1.4f, OnDryGround = 0.3f, InTheShallows = -2f, BesideTheHard = 2.2f, HeldFrom = 0.45f, Shows = 1f, BankRound = 1.5f, FootAt = 0.9f, Shoulder = 0.7f, Turf = 0.67f, Edge = 420f, OverSea = 2f, OverDeck = 1.55f, Look = 1f, Fine = 0.5f;
-    public const float ForTheHouse = 0.6f, QuayRadius = 14f, WallThick = 0.3f;
+    public const float ForTheHouse = 0.6f, QuayRadius = 14f, GateRadius = 6f, TownReach = 300f, WallThick = 0.3f;
 
     public CityRecipe Recipe => read.Recipe;
+    public bool Inland => Recipe.town != null;
+    public float Reach => Inland ? TownReach : Edge;
     public bool OnBoards => Recipe.ground.by == LevelledBy.Boards;
     public float WallHigh => Recipe.ground.wallHigh;
     public float CoreWallHigh => Recipe.ground.coreWallHigh;
@@ -59,13 +61,15 @@ public sealed class Levelled
         var d = main.districts;
         read = d.read;
         var mid = Vector2.Lerp(d.quay, d.market, 0.75f);
-        before = LandField.Of((int)(Edge * 2f / Fine) + 1, Fine, new Vector2(Mathf.Round(mid.x), Mathf.Round(mid.y)) - new Vector2(Edge, Edge), p => read.land.worn[p]);
-        Court("landing", "the landing", d.quay - d.seaward * 6f, QuayRadius, 3f, Recipe.landing);
+        if (Inland) mid = Vector2.Lerp(d.market, d.joins, 0.35f);
+        before = LandField.Of((int)(Reach * 2f / Fine) + 1, Fine, new Vector2(Mathf.Round(mid.x), Mathf.Round(mid.y)) - new Vector2(Reach, Reach), p => read.land.worn[p]);
+        Court("landing", Inland ? "where the road comes in" : "the landing", d.quay - d.seaward * 6f, Inland ? GateRadius : QuayRadius, 3f, Recipe.landing);
         Court("market", "the market", d.market, MarketRadius, 9f, Recipe.market.square);
         Court("great", Recipe.great.court, d.great, GreatRadius, 5f, Recipe.great.square);
-        hard = new FreshWay { name = "The Hard", why = "from the ships to the landing", main = true, rank = RoadRank.Major, half = 4f };
+        hard = new FreshWay { name = Inland ? "Town's End" : "The Hard", why = Inland ? "where the road comes in" : "from the ships to the landing", main = true, rank = RoadRank.Major, half = Inland ? Recipe.streets.mainHalf : 4f };
+        float low = Inland ? Mathf.Max(OverSea, before[d.read.harbour.shore]) : OverDeck;
         var to = courts[0].at - d.read.harbour.shore;
-        for (int k = 0; k <= 4; k++) hard.line.Add(new Vector3(d.read.harbour.shore.x + to.x * k / 4f, Mathf.Lerp(OverDeck, courts[0].y, k / 3f), d.read.harbour.shore.y + to.y * k / 4f));
+        for (int k = 0; k <= 4; k++) hard.line.Add(new Vector3(d.read.harbour.shore.x + to.x * k / 4f, Mathf.Lerp(low, courts[0].y, k / 3f), d.read.harbour.shore.y + to.y * k / 4f));
         foreach (var w in main.all)
         {
             if (Recipe.ground.rock) Rimmed(w);
@@ -155,6 +159,7 @@ public sealed class Levelled
 
     public bool BeforeTheShips(Vector2 p)
     {
+        if (Inland) return false;
         var d = main.districts;
         var off = p - courts[0].at;
         return Vector2.Dot(off, d.seaward) > -2f && off.magnitude < 60f && Mathf.Abs(off.x * d.seaward.y - off.y * d.seaward.x) < courts[0].radius;
@@ -244,7 +249,7 @@ public sealed class Levelled
                     for (float r = 1f; r <= HouseDeep; r += 0.5f)
                     {
                         var p = w.Flat(k) + way * (w.half + r);
-                        if (Mathf.Abs(before[p] - y) > high + 0.2f || !Kept(p, w.main) || BeforeTheShips(p)) break;
+                        if (Mathf.Abs(before[p] - y) > high + 0.2f || !Kept(p, w.main) || BeforeTheShips(p) || Inland && main.districts.At(p) == null) break;
                         t = r;
                     }
                 deep[k] = t;

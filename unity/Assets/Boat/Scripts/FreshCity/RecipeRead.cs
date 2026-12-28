@@ -17,10 +17,18 @@ public static class RecipeRead
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    public static CityRecipe Of(string text, string file = "the recipe")
+    public static CityRecipe Of(string text, string file = "the recipe") => Whole(new CityRecipe(), text, file);
+
+    public static CityRecipe Town(string city, string town, string file)
+    {
+        var recipe = Of(city, "the city of " + file);
+        recipe.high = null;
+        return Whole(recipe, town, file);
+    }
+
+    static CityRecipe Whole(CityRecipe recipe, string text, string file)
     {
         var wrong = new List<string>();
-        var recipe = new CityRecipe();
         try
         {
             var whole = new RecipeText(text).Whole();
@@ -157,8 +165,9 @@ public static class RecipeRead
             if (string.IsNullOrWhiteSpace(d.why)) wrong.Add($"\"districts\": the {d.kind} does not say why it lies there");
             if (d.paint.Length != 3) wrong.Add($"\"districts\": the paint of the {d.kind} is three numbers");
         }
-        foreach (string needed in new[] { Districts.Quay, Districts.MarketPlace, Districts.Great, Districts.Works })
-            if (r.District(needed) == null) wrong.Add($"\"districts\": every city has its {needed}, and this one says none");
+        foreach (string needed in r.town != null ? new[] { Districts.MarketPlace, Districts.Core } : new[] { Districts.Quay, Districts.MarketPlace, Districts.Great, Districts.Works })
+            if (r.District(needed) == null) wrong.Add($"\"districts\": every {(r.town != null ? "town" : "city")} has its {needed}, and this one says none");
+        if (r.town?.thing != null && theme != null && !CityRecipes.HasThing(theme, r.town.thing)) wrong.Add($"\"town.thing\": the kit of \"{r.theme}\" has no \"{r.town.thing}\"");
         foreach (var (near, by) in r.trades.Select(t => (t.near, $"the {t.type}")).Concat(r.high == null ? Array.Empty<(string, string)>() : new[] { (r.high.near, $"the {r.high.type}") }).Concat(r.houses.greens.Select(g => (g, "a green"))).Concat(r.houses.poorIn.Select(p => (p, "the poor"))))
             if (r.District(near) == null) wrong.Add($"{by} is to lie by \"{near}\", which is none of its districts{Near(near ?? "", r.districts.Select(d => d.kind ?? ""))}");
         foreach (var w in r.ways)

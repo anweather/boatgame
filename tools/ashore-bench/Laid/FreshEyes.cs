@@ -10,6 +10,41 @@ public static class FreshEyes
 
     public static bool Is(string name) => name.Length == 2 && name[0] == 'f' && name[1] is >= '0' and <= '9' or 'w' or 's' or >= 'a' and <= 'e';
 
+    public static bool IsOfATown(string name) => name.Length == 3 && name[0] is >= '1' and <= '9' && Is(name.Substring(1));
+
+    static (Vector3, Vector3) AtItsReason(FreshTown town, Func<Vector2, float, Vector3> at)
+    {
+        var plan = town.laid.Plan;
+        Vector2 thing = town.site.thing, to = (plan.market - thing).normalized;
+        bool Clear(Vector2 from) => !plan.plots.Any(p => Enumerable.Range(0, 12).Any(k => new SquareOblong(p.at, p.front, p.width, p.depth).Off(Vector2.Lerp(from, thing, k / 12f)) < 1.2f));
+        var stood = Enumerable.Range(0, 200).Select(k => (off: 34f - k / 25 * 3f, turn: (k % 25 - 12) * 0.13f)).Select(o => thing + new Vector2(to.x * Mathf.Cos(o.turn) - to.y * Mathf.Sin(o.turn), to.x * Mathf.Sin(o.turn) + to.y * Mathf.Cos(o.turn)) * o.off).Where(Clear).OrderBy(p => (p - thing - to * 30f).sqrMagnitude).DefaultIfEmpty(thing + to * 12f).First();
+        return (at(stood, Up + 0.5f), at(thing + (thing - stood).normalized * 6f, 1.2f));
+    }
+
+    static Vector2 In(FreshTown town)
+    {
+        var market = town.laid.level.courts[1];
+        return town.laid.level.ways.Where(w => w.main).SelectMany(w => Enumerable.Range(0, w.line.Count).Select(w.Flat)).Where(p => market.Off(p) > 0.5f).OrderBy(market.Off).First();
+    }
+
+    public static (Vector3, Vector3) OfATown(string name, FreshTown town, Func<Vector2, float> ground)
+    {
+        var plan = town.laid.Plan;
+        Vector3 At(Vector2 p, float up) => new(p.x, Mathf.Max(0f, ground(p)) + up, p.y);
+        var road = town.laid.level.ways.Where(w => w.outward).OrderBy(w => (w.Flat(w.line.Count - 1) - town.site.joins).magnitude).First();
+        var from = Enumerable.Range(0, road.line.Count).Select(road.Flat).OrderBy(p => Mathf.Abs((p - plan.market).magnitude - 95f)).First();
+        var side = new Vector2(town.site.toTheCity.y, -town.site.toTheCity.x);
+        var above = plan.market + town.site.toTheCity * 95f + side * 35f;
+        return name[2] switch
+        {
+            '1' => (At(from, Up), At(plan.market, 3f)),
+            '2' => AtItsReason(town, At),
+            '3' => (At(In(town), Up), At(plan.market, 1.4f)),
+            '9' => (new Vector3(above.x, ground(plan.market) + 48f, above.y), At(plan.market, 0f)),
+            _ => Of(name.Substring(1), plan, ground),
+        };
+    }
+
     public static (Vector3, Vector3) Of(string name, CityPlan plan, Func<Vector2, float> ground)
     {
         Vector3 At(Vector2 p, float up) => new(p.x, Mathf.Max(0f, ground(p)) + up, p.y);

@@ -42,6 +42,12 @@ public sealed class FreshLand
         whales = recipe.land.whales > 0 ? GreatWhale.Stranded(worn, shape, recipe.land.whales) : new();
     }
 
+    public FreshLand(FreshLand under, TownSite site, CityRecipe recipe)
+    {
+        this.recipe = recipe;
+        (shape, hills, worn, bed, flats, whales, streams, ages, weatherFrom) = (under.shape, under.hills, site.quarried ?? under.worn, under.bed, under.flats, new(), under.streams, under.ages, under.weatherFrom);
+    }
+
     public Vector2 Station(StreamBed s, int k) => hills.from + new Vector2(s.x[k], s.y[k]) / 256f;
 
     public static float Bed(StreamBed s, int k) => s.bed[k] / (float)WaterCuts.One;

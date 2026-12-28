@@ -20,6 +20,7 @@ export function asked(args) {
     o[name] = Number(said);
   }
   o.out = value('out');
+  o.town = value('town');
   o.size = value('size') ?? o.size;
   o.pictures = !flag('no-pictures');
   o.today = flag('today');

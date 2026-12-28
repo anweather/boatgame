@@ -1,0 +1,44 @@
+{
+  "kind": "cone-quarry",
+  "name": "Glassface",
+  "town": {"by": "quarry", "least": 320, "most": 900, "thing": "quench tub"},
+  "landing": {"shape": "round"},
+  "market": {"square": {"shape": "flight", "length": 20, "wide": 18, "tread": 6.6}, "hall": false, "radius": 9},
+  "great": {
+    "square": {"shape": "round"},
+    "type": "obsidian works",
+    "court": "the knappers' floor",
+    "wide": 12,
+    "deeps": [10],
+    "radius": 7,
+    "least": 28,
+    "most": 62,
+    "height": 0.06,
+    "heightMost": 30
+  },
+  "districts": [
+    {"kind": "market", "reach": 30, "wants": 1800, "paint": [0.93, 0.72, 0.3], "why": "a few broad steps where blades are laid out to be sold"},
+    {"kind": "old core", "homes": 42, "before": 4, "reach": 66, "wants": 14000, "paint": [0.75, 0.38, 0.28], "why": "terraces under the black face, each with its own heap of chips"}
+  ],
+  "streets": {"mainHalf": 2.1, "sideHalf": 1.6},
+  "ways": [
+    {"name": "Shard Road", "from": "quay", "to": "market", "main": true, "why": "from the city"},
+    {"name": "Cutters' Stair", "from": "market", "to": "thing", "main": true, "by": "stair", "why": "up to the glass in the face"},
+    {"name": "The Way Back", "from": "quay", "to": "city", "main": true, "why": "the road to the city"}
+  ],
+  "trades": [
+    {"type": "knapper", "near": "market", "wide": 6, "deep": 9},
+    {"type": "knapper", "near": "market", "wide": 6, "deep": 9},
+    {"type": "forge", "near": "old core", "wide": 6, "deep": 10}
+  ],
+  "houses": {
+    "kinds": [
+      {"type": "terrace house", "wide": 5.4, "deep": 8},
+      {"type": "fern hut", "wide": 4, "deep": 6, "poor": true}
+    ],
+    "poorIn": [],
+    "greens": ["old core"],
+    "gapEvery": 9
+  },
+  "rowNames": ["Shard", "Edge", "Glint", "Flake", "Core", "Chip", "Ember", "Smoke", "Ash", "Vent"]
+}

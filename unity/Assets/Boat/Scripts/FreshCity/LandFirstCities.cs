@@ -11,15 +11,24 @@ public sealed class LandFirstCities : ILandFirst
     public static readonly string[] CannotDoWithout = { "homes", "houses at their street", "streets no steeper than who goes there can take", "one whole net of streets", "doors walked to from the landing" };
 
     readonly Dictionary<string, (CityRecipe recipe, string print, string words)> byTheme = new();
+    readonly Dictionary<string, List<CityRecipe>> towns = new();
 
-    public LandFirstCities(IEnumerable<(string file, string text)> recipes, string shipped = null)
+    public LandFirstCities(IEnumerable<(string file, string text)> recipes, string shipped = null, IReadOnlyList<(string file, string text)> towns = null)
     {
         Shipped = shipped;
         string code = typeof(LandFirstCities).Assembly.ManifestModule.ModuleVersionId.ToString("N");
         foreach (var (file, text) in recipes)
         {
             var recipe = RecipeRead.Of(text, file);
-            byTheme[recipe.theme] = (recipe, IslandsKept.Short(code + text), IslandsKept.Short(text.Replace("\r", "")));
+            string itsTowns = "";
+            var its = this.towns[recipe.theme] = new List<CityRecipe>();
+            foreach (var (named, said) in towns ?? System.Array.Empty<(string, string)>())
+            {
+                if (!named.StartsWith(recipe.kind + "-", System.StringComparison.Ordinal)) continue;
+                its.Add(RecipeRead.Town(text, said, named));
+                itsTowns += said;
+            }
+            byTheme[recipe.theme] = (recipe, IslandsKept.Short(code + text + itsTowns), IslandsKept.Short(text.Replace("\r", "")));
         }
     }
 
@@ -45,11 +54,12 @@ public sealed class LandFirstCities : ILandFirst
         foreach (var p in said.all)
             if (!p.Kept && System.Array.IndexOf(CannotDoWithout, p.name) >= 0) return null;
         if (DryPier(p => city.land.bed[p], city.Plan) > DryMost) return null;
+        CityTowns.Lay(city, towns[order.theme.id], order.key);
         city.Plan.name = order.name;
         var on = new IslandShape(shape.recipe);
         city.life.Give(on);
         var ground = GroundOf(city);
-        return new LaidFirst { plan = city.Plan, ground = ground, beds = city.level.OnBoards ? BedsOnLand.Of(on.beds, ground) : on.beds };
+        return new LaidFirst { townsBehind = CityTowns.Behind(city), plan = city.Plan, ground = ground, beds = city.level.OnBoards ? BedsOnLand.Of(on.beds, ground) : on.beds };
     }
 
     public static float DryPier(System.Func<Vector2, float> land, CityPlan plan)
@@ -74,6 +84,13 @@ public sealed class LandFirstCities : ILandFirst
         foreach (var c in city.level.courts)
             if (c.form != null) ground.shaped.Add(c.form);
             else ground.squares.Add(new Vector3(c.at.x, c.at.y, c.radius));
+        foreach (var t in life.towns)
+        {
+            ground.towns.Add(new LevelledTiles(t.level.ground, under));
+            foreach (var c in t.level.courts)
+                if (c.form != null) ground.shaped.Add(c.form);
+                else ground.squares.Add(new Vector3(c.at.x, c.at.y, c.radius));
+        }
         return ground;
     }
 }

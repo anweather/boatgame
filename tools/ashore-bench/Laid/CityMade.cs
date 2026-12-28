@@ -13,7 +13,7 @@ public static class CityMade
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    public static int Said(string file, string folder, int seed, int seeds)
+    public static int Said(string file, string folder, int seed, int seeds, string town = null)
     {
         CityRecipe recipe;
         try
@@ -49,10 +49,24 @@ public static class CityMade
         foreach (var m in made)
             Console.WriteLine(m.said == null ? $"seed {m.seed}: no city can be laid: {m.broke}" : string.Format(Inv, "seed {0}: {1} homes, {2} wrong, the core {3:0} in 100 full, {6:0} in 100 seen from the sea over {7:0} m; laid in {4:0.0} s{5}", m.seed, m.said.city.plots.Houses, m.said.Wrong, m.said.full * 100f, m.took, seeds > 1 && m.seed == best.seed ? "   <- the best" : "", m.said.seen * 100f, m.said.climbs));
         var city = best.said.city;
+        if (town != null)
+        {
+            var asked = CityRecipes.KeptTown(recipe.kind, town);
+            var clock = Stopwatch.StartNew();
+            var one = CityTowns.Lay(city, new[] { asked }, best.seed).FirstOrDefault();
+            if (one == null)
+            {
+                Console.WriteLine(string.Join("; ", city.Plan.absent));
+                return 2;
+            }
+            var its = new CityPromises(one.laid);
+            Console.WriteLine(string.Format(Inv, "{0}, {1}, {2:0} m from the city's market; laid in {3:0.0} s", asked.name, one.site.found, one.site.fromTheCity, clock.Elapsed.TotalSeconds));
+            (best, city, recipe) = ((best.seed, its, null, 0.0), one.laid, asked);
+        }
         Maps.Write(folder, best.seed, city.ways);
         Maps.Level(folder, "7", city.level, city.streets, city.plots);
         string S(string s) => "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
-        var o = new StringBuilder($"{{\"seed\":{best.seed},\"kind\":{S(recipe.kind)},\"name\":{S(recipe.name)},\"theme\":{S(recipe.theme)},\"hour\":{recipe.evening.hour.ToString(Inv)},\"pans\":{city.plots.pans.Count},\"rock\":{(recipe.ground.rock ? 1 : 0)},\"wrong\":{best.said.Wrong},\"full\":{best.said.full.ToString("0.000", Inv)},\"promises\":[");
+        var o = new StringBuilder($"{{\"seed\":{best.seed},\"kind\":{S(recipe.kind)},\"name\":{S(recipe.name)},\"theme\":{S(recipe.theme)},\"hour\":{recipe.evening.hour.ToString(Inv)},\"pans\":{city.plots.pans.Count},\"town\":{(town != null ? 1 : 0)},\"rock\":{(recipe.ground.rock ? 1 : 0)},\"wrong\":{best.said.Wrong},\"full\":{best.said.full.ToString("0.000", Inv)},\"promises\":[");
         o.Append(string.Join(",", best.said.all.Select(p => $"{{\"name\":{S(p.name)},\"found\":{S(p.found ?? "")},\"wrong\":[{string.Join(",", p.wrong.Select(S))}]}}")));
         File.WriteAllText(Path.Combine(folder, "table.json"), o.Append("]}").ToString());
         return 0;

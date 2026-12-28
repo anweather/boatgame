@@ -11,6 +11,10 @@ public static class FreshScene
 
     public static bool Is(string word) => word is "fresh" or "freshtoday";
 
+    public static List<FreshTown> towns = new();
+
+    static IEnumerable<CityRecipe> TownsAsked(string kind) => (Environment.GetEnvironmentVariable("BENCH_TOWNS") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => CityRecipes.KeptTown(kind, t));
+
     public static CityRecipe RecipeOf(string file) => file == null ? CityRecipes.Kept("chalk") : RecipeRead.Of(System.IO.File.ReadAllText(file), System.IO.Path.GetFileName(file));
 
     public static (IslandShape shape, IslandSites sites, FreshCity fresh) Laid(int seed, string word, CityRecipe recipe = null)
@@ -21,6 +25,7 @@ public static class FreshScene
         if (word == "fresh")
         {
             var city = new FreshCity(shape, from, seed, recipe);
+            towns = CityTowns.Lay(city, TownsAsked(recipe.kind), seed);
             city.life.Give(shape);
             var sites = new IslandSites { city = city.Plan, grant = SiteGrant.City };
             return (shape, sites, city);

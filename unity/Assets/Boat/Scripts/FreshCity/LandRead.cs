@@ -47,6 +47,19 @@ public sealed class LandRead
         harbour = BestHarbour();
     }
 
+    public readonly TownSite town;
+
+    public LandRead(LandRead over, FreshLand land, TownSite town)
+    {
+        this.land = land;
+        this.town = town;
+        (slope, toStream, overStream, ridge, shelter, toDeep, smooth, alongWater, streamAt) = (over.slope, over.toStream, over.overStream, over.ridge, over.shelter, over.toDeep, over.smooth, over.alongWater, over.streamAt);
+        springs = over.springs;
+        flood = over.flood.Like();
+        for (int c = 0; c < flood.v.Length; c++) flood.v[c] = town.taken[c] ? 1f : over.flood.v[c];
+        harbour = new Harbour { shore = town.gate, seaward = town.toTheCity, deepOff = 0f };
+    }
+
     public float Height(Vector2 p) => land.worn[p];
 
     public bool Dry(Vector2 p) => land.worn[p] > WavesReach && flood[p] < 0.5f;

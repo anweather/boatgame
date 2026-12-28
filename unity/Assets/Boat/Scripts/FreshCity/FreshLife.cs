@@ -11,6 +11,7 @@ public sealed class FreshLife
     public readonly Levelled level;
     public readonly CityPlan plan;
     readonly Districts districts;
+    public readonly List<FreshLife> towns = new();
     CityRecipe Recipe => level.Recipe;
 
     public FreshLife(FreshPlots plots, string name, int seed)
@@ -49,7 +50,8 @@ public sealed class FreshLife
         Lamps();
         AtTheCorners();
         WaterForAll();
-        ByTheWater();
+        if (level.Inland) CityTowns.AtItsReason(this);
+        else ByTheWater();
         ByTheHouses();
         AtThePans();
         OverTheDrop();
@@ -164,7 +166,7 @@ public sealed class FreshLife
         return o;
     }
 
-    bool Put(string kind, Vector2 at, Vector2 facing, Vector2 along)
+    public bool Put(string kind, Vector2 at, Vector2 facing, Vector2 along)
     {
         if (!CityClear.Stand(plan, at, along, out var stood) || level.ground[stood] < 0.6f || level.read.land.whales.Exists(w => w.OnAFoot(stood, 0.5f)) || level.InAWall(stood, Levelled.WallThick)) return false;
         plan.furniture.Add(new CityThing { kind = kind, at = stood, facing = facing });
@@ -344,14 +346,18 @@ public sealed class FreshLife
                 }
     }
 
+    bool Moved(Vector2 p) => level.ground.Holds(p) && Mathf.Abs(level.ground[p] - (level.main.districts.read.town?.under ?? level.read.land.worn)[p]) > LevelledTiles.Touch;
+
     public float Ground(Vector2 p)
     {
         if (Boarded) return level.read.land.bed[p];
+        foreach (var t in towns)
+            if (t.Moved(p)) return t.Ground(p);
         if (!level.ground.Holds(p)) return DikeGrid.Of(Recipe) ? level.read.land.bed[p] : level.read.land.worn[p];
         float h = level.ground[p];
         var off = p - plan.quay;
         float along = Vector2.Dot(off, plan.seaward);
-        if (along > 0.4f && along < (plan.quayEnd - plan.quay).magnitude && Mathf.Abs(off.x * plan.seaward.y - off.y * plan.seaward.x) < QuayHalf) return Mathf.Min(h, UnderTheBoards);
+        if (!level.Inland && along > 0.4f && along < (plan.quayEnd - plan.quay).magnitude && Mathf.Abs(off.x * plan.seaward.y - off.y * plan.seaward.x) < QuayHalf) return Mathf.Min(h, UnderTheBoards);
         foreach (var c in level.courts)
             if (c.Off(p) < -0.2f) return h - (c.form is { tread: > 0f } ? StepsSunk : SquareSunk);
         return h;
@@ -378,13 +384,13 @@ public sealed class FreshLife
         }
         shape.givenWet = p => level.read.land.worn.Holds(p) && level.read.toStream[p] < 0.8f && level.read.overStream[p] < 1f;
         if (plan.streets.Count == 0) throw new System.InvalidOperationException("no street could be laid on this island");
-        foreach (var r in level.runs)
+        foreach (var r in level.runs.Concat(towns.SelectMany(t => t.level.runs)))
         {
             var mid = r.line[r.line.Count / 2];
             r.of = plan.streets.OrderBy(s => s.level ? 0 : 1).ThenBy(s => s.way.Nearest(new Vector2(mid.x, mid.z), out _)).First();
             shape.beds.Ran(r);
         }
-        plan.wall = CityWalls.Lay(shape, plan);
+        plan.wall = CityTowns.Without(plan, towns, () => CityWalls.Lay(shape, plan));
         var garden = districts.all.Find(d => d.kind == Districts.Gardens);
         if (garden != null && Recipe.things.garden > 0f) shape.fields.Add(new FieldPatch { at = garden.at, radius = Recipe.things.garden, plotLong = 22f, plotShort = 12f, turn = 0.4f, seed = shape.recipe.seed });
         if (Recipe.things.field > 0f) shape.fields.Add(new FieldPatch { at = districts.fields, radius = Recipe.things.field, turn = 1.1f, seed = shape.recipe.seed + 1 });

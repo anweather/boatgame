@@ -22,7 +22,7 @@ public sealed class LandFirstTests
     static LandFirstCities Cities(bool handed)
     {
         string chosen = Path.Combine(Folder(), LandFirstCities.Chosen + ".txt");
-        return new LandFirstCities(Kinds.Select(k => (k + ".json", File.ReadAllText(Path.Combine(Folder(), k + ".json")))), handed ? File.ReadAllText(chosen) : File.ReadLines(chosen).First());
+        return new LandFirstCities(Kinds.Select(k => (k + ".json", File.ReadAllText(Path.Combine(Folder(), k + ".json")))), handed ? File.ReadAllText(chosen) : File.ReadLines(chosen).First(), CityRecipes.TownsKept());
     }
 
     static CityOrder OrderOf(string kind) => new() { theme = CityRecipes.ThemeOf(CityRecipes.Kept(kind)), name = "Tonos", key = 536674352, weatherFrom = new Vector2(0.6f, 0.8f) };

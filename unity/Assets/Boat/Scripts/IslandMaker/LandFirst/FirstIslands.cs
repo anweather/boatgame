@@ -7,6 +7,7 @@ public sealed class FirstTried
 {
     public bool takes;
     public Vector2 shore, seaward;
+    public float behind;
 }
 
 public static class FirstIslands
@@ -27,7 +28,7 @@ public static class FirstIslands
         var laid = Whole(new IslandShape(recipe), order);
         if (laid == null) return new FirstTried();
         LandFirst.Memory.ready[PrintOf(order, recipe)] = laid;
-        return new FirstTried { takes = true, shore = laid.plan.quay, seaward = laid.plan.seaward };
+        return new FirstTried { takes = true, shore = laid.plan.quay, seaward = laid.plan.seaward, behind = laid.townsBehind };
     }
 
     public static LaidFirst Laid(IslandShape bare, CityOrder order) => LandFirst.Memory.ready.TryRemove(PrintOf(order, bare.recipe), out var laid) ? laid : Whole(new IslandShape(bare.recipe), order);
@@ -76,7 +77,7 @@ public static class FirstIslands
             if (room.Exists(o => new Vector2(o.x, o.y).magnitude - o.z < recipe.LandReach)) continue;
             var t = Of(order, worldSeed, turn);
             if (!t.takes) continue;
-            return new FirstIsland { turn = turn, recipe = CityIslands.Outward(recipe, t.shore, t.seaward, centre, square, room) };
+            return new FirstIsland { turn = turn, recipe = CityIslands.Outward(recipe, t.shore, t.seaward, centre, square, room, t.behind) };
         }
         return null;
     }

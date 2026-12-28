@@ -10,6 +10,7 @@ public sealed class LaidFirst
     public FirstGround ground;
     public StreetBeds beds;
     public List<Earthwork> works;
+    public float townsBehind;
 }
 
 public interface ILandFirst

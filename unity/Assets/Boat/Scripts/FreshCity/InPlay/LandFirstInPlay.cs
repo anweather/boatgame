@@ -14,7 +14,10 @@ public static class LandFirstInPlay
         foreach (var t in Resources.LoadAll<TextAsset>(CityRecipes.Folder))
             if (t.name == LandFirstCities.Chosen) chosen = t.text;
             else recipes.Add((t.name + ".json", t.text));
-        LandFirst.By = new LandFirstCities(recipes, chosen);
-        Debug.Log($"LAND FIRST {recipes.Count} kinds of city from their recipes; their islands {(chosen == null ? "chosen as they are asked for" : "handed out with the game")}");
+        var towns = new List<(string file, string text)>();
+        foreach (var t in Resources.LoadAll<TextAsset>(CityRecipes.TownFolder)) towns.Add((t.name + ".json", t.text));
+        towns.Sort((a, b) => string.CompareOrdinal(a.file, b.file));
+        LandFirst.By = new LandFirstCities(recipes, chosen, towns);
+        Debug.Log($"LAND FIRST {recipes.Count} kinds of city and {towns.Count} towns from their recipes; their islands {(chosen == null ? "chosen as they are asked for" : "handed out with the game")}");
     }
 }
