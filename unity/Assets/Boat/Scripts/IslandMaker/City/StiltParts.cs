@@ -508,7 +508,7 @@ public static class StiltParts
         g.Sheet(stations, 5, In, (_, j) => Of(j), false, true);
         foreach (int e in new[] { 0, 5 }) RigShapes.Spread(g, stations, 1, (i, j) => j == 0 ? Out(i, e) : In(i, e), rail, up);
         foreach (float e in new[] { 0.02f, 0.98f }) Bar(r, look, P(e, 0f, 0f), P(e, 0f, 1f) + up * 0.14f, 0.11f);
-        foreach (float s in new[] { 0.26f, 0.52f, 0.76f }) Slat(r, Pale, P(s, -1f, 0.86f), P(s, 1f, 0.86f), 0.2f, 0.045f, up);
+        foreach (float s in new[] { 0.26f, 0.52f, 0.76f }) Slat(r, Pale, P(s, -1f, 0.95f), P(s, 1f, 0.95f), 0.2f, 0.045f, up);
         if (eye)
             foreach (float side in new[] { -1f, 1f }) r.Add(SolidShape.Round, Shell, P(0.89f, side * 1.12f, 0.72f), new Vector3(0.17f, 0.03f, 0.17f), by * Quaternion.Euler(0f, 0f, 90f));
         if (!paddles) return;

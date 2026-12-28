@@ -1,4 +1,4 @@
-// The people of a great city at one hour for the ashore bench (#1790): the city's own town and crowd (TalkTowns, CityCrowd), told of its squares as play tells them, each person within Reach of an eye drawn as play draws one near (PeopleShapes) in the kit's own plain colours (a city whose clothes are not drawn yet, magenta in play, in a dun stand-in).
+// The people of a great city at one hour for the ashore bench (#1790): the city's own town and crowd (TalkTowns, CityCrowd), told of its squares as play tells them, each person within Reach of an eye drawn as play draws one near (PeopleShapes) in the kit's own plain colours (a city whose clothes are not drawn yet, magenta in play, in a dun stand-in). Somebody at work stands with their arms down: in play they swing them, and one moment of the swing held still is a person holding both arms out (508).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +15,14 @@ public static class CityFolkStood
         TalkTowns.Land(town, shape);
         SquaresTold.To(town, squares?.known);
         return new CityCrowd(new Folk(town));
+    }
+
+    public static float Feet(CityPlan plan, Vector2 at, float foot)
+    {
+        var (from, to) = CityPaving.QuayLine(plan);
+        var along = to - from;
+        float t = Mathf.Clamp01(Vector2.Dot(at - from, along) / Mathf.Max(1e-4f, along.sqrMagnitude));
+        return (from + along * t - at).magnitude > CityPaving.QuayWide * 0.5f ? foot : Mathf.Max(foot, CityPaving.QuayDeck(0f));
     }
 
     public static string Counted(CityCrowd crowd, SquaresLaid squares, int day, float hour)
@@ -40,7 +48,7 @@ public static class CityFolkStood
             bool old = p.age == AgeBand.Old, bench = crowd.town.ground.benches.Any(b => (b.at - f.at).magnitude < 1.2f);
             var frame = f.pose switch
             {
-                CrowdPose.Walking => PeopleShapes.Frame.Walk, CrowdPose.Carrying => PeopleShapes.Frame.Carry, CrowdPose.AtWork or CrowdPose.Crafting => PeopleShapes.Frame.Work, CrowdPose.Buying => PeopleShapes.Frame.Buy,
+                CrowdPose.Walking => PeopleShapes.Frame.Walk, CrowdPose.Carrying => PeopleShapes.Frame.Carry, CrowdPose.Crafting => PeopleShapes.Frame.Work, CrowdPose.Buying => PeopleShapes.Frame.Buy,
                 CrowdPose.Keeping => PeopleShapes.Frame.Keep, CrowdPose.Playing => PeopleShapes.Frame.Play, CrowdPose.Sitting => bench ? PeopleShapes.Frame.SitBench : PeopleShapes.Frame.SitGround, _ => PeopleShapes.Frame.Stand,
             };
             var mesh = PeopleShapes.Figure(frame, p.U(902), old, "person");

@@ -24,5 +24,17 @@ public sealed class FreshCity
         life = new FreshLife(plots, recipe.name, seed);
     }
 
+    public FreshCity(FreshCity city, TownSite site, CityRecipe recipe, int seed)
+    {
+        land = new FreshLand(city.land, site, recipe);
+        read = new LandRead(city.read, land, site);
+        districts = new Districts(read);
+        ways = new MainWays(districts);
+        level = new Levelled(ways);
+        streets = new SideStreets(level);
+        plots = new FreshPlots(streets);
+        life = new FreshLife(plots, recipe.name, seed);
+    }
+
     public CityPlan Plan => life.plan;
 }

@@ -26,8 +26,14 @@ def drawn(grey):
     for w in j['ways']:L(w['line'],2*w['half']+.8,'#777' if grey else '#6b5a3a')
     for w in j['ways']:L(w['line'],2*w['half'],'#fff' if grey else '#fff0c0' if w['main'] else '#efe2b8' if w['kind']!='Lane' else '#ddd0a8')
     for w in j['courts']:
+        if w['rim']:
+            d.polygon([P(q) for q in w['rim']],fill='#fff' if grey else '#fff0c0',outline='#777')
+            if w['pool']:d.polygon([P(q) for q in w['pool']],fill='#8a8a8a' if grey else '#6fa3bd',outline='#777')
+            for t in w['treads']:L(t,.6,'#777')
+            continue
         x,y=P(w['at']);r=w['radius']*S;d.ellipse([x-r,y-r,x+r,y+r],fill='#fff' if grey else '#fff0c0',outline='#777')
     for r in j['runs']:L(r['line'],.7,'#444')
+    for f in j['feet']:x,y=P(f);r=1.3*S;d.ellipse([x-r,y-r,x+r,y+r],fill='#fff',outline='#222',width=3)
     paint={x['kind']:tuple(int(255*a) for a in x['paint']) for x in c['districts']}
     def near(at):return min(c['districts'],key=lambda x:(x['at'][0]-at[0])**2+(x['at'][1]-at[1])**2)['kind']
     for p in j['plots']:
@@ -47,7 +53,7 @@ def drawn(grey):
 drawn(True).save(folder+'/plan.png')
 plan=drawn(False);wide=W*2+20
 text=Image.new('RGB',(W,W),'#fffbe8');d=ImageDraw.Draw(text);y=16
-d.text((20,y),f"{t['name']}: a city of the kind \"{t['kind']}\", seed {t['seed']}",font=font(34,True),fill='#111');y+=56
+d.text((20,y),f"{t['name']}: a town of the {t['kind'].split('-')[0]} city, island {t['seed']}" if t.get('town') else f"{t['name']}: a city of the kind \"{t['kind']}\", seed {t['seed']}",font=font(34,True),fill='#111');y+=56
 def lines(s,x,size,col='#111',chars=112):
     global y
     for l in textwrap.wrap(s,chars):d.text((x,y),l,font=font(size),fill=col);y+=size+7
@@ -63,8 +69,11 @@ for p in t['promises']:
 if not pictures:
     im=Image.new('RGB',(wide,W),'#fffbe8');im.paste(plan,(0,0));im.paste(text,(W+20,0));im.save(folder+'/sheet.jpg',quality=85);sys.exit()
 names={'f1':'from a boat 300 m out','f2':'on the landing','f3':'the market','f4':'the narrowest lane','f5':'where families live','f6':'first sight of the great house','f7':'out over it, from the highest street','f8':'a street along the slope'}
-cells=[('noon',f'f{k}') for k in range(1,9)]+[('dusk',e) for e in ('f2','f3','f5','f7')];cw=(wide-20)//3;ch=cw*9//16
-im=Image.new('RGB',(wide,W+20+(ch+10)*4),'#fffbe8');im.paste(plan,(0,0));im.paste(text,(W+20,0));d=ImageDraw.Draw(im)
+if t.get('pans'):names['f8']='a pan between four dikes'
+if t.get('rock'):names.update({'f8':'a gallery over the drop','f9':'from a boat 100 m out','f0':'down over the rail of the highest gallery'})
+if t.get('town'):names.update({'f1':'first sight, from the road','f2':'where it came to be','f6':'its chief building','f9':'from above'})
+cells=[('noon',f'f{k}') for k in range(1,10)]+[('dusk',e) for e in ('f1','f3','f5')] if t.get('town') else [('noon',f'f{k}') for k in range(1,9)]+[('dusk',e) for e in ('f2','f3','f5','f7')]+([('noon','f9'),('noon','f0'),('dusk','f1'),('dusk','f9')] if t.get('rock') else []);cw=(wide-20)//3;ch=cw*9//16
+im=Image.new('RGB',(wide,W+20+(ch+10)*((len(cells)+2)//3)),'#fffbe8');im.paste(plan,(0,0));im.paste(text,(W+20,0));d=ImageDraw.Draw(im)
 for i,(when,e) in enumerate(cells):
     x,y=(i%3)*(cw+10),W+20+(i//3)*(ch+10);im.paste(Image.open(f'{folder}/{when}/{when}-{e}.png').convert('RGB').resize((cw,ch),Image.LANCZOS),(x,y));d.text((x+14,y+10),names[e]+(', at dusk' if when=='dusk' else ''),font=font(24),fill='#fff',stroke_width=3,stroke_fill='#000')
 im.save(folder+'/sheet.jpg',quality=84)

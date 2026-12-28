@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 
 // A city's recipe (#1794): all that makes one kind of city itself, as plain data the planner reads at every step. Each value has a default and says in plain words what it is and between what it may lie; a recipe's file (Resources/CityRecipes/<kind>.json) says only what differs. How a file is read and what is said of a mistake in it: RecipeRead.
-public enum LevelledBy { Earth, Boards }
+public enum LevelledBy { Earth, Boards, Dikes, Ropes }
 
 public enum RowsOn { Both, Uphill }
 
-public enum WayBy { Cart, Stair }
+public enum WayBy { Cart, Stair, Spine }
 
 public sealed class LandRecipe
 {
@@ -19,7 +19,12 @@ public sealed class LandRecipe
     [Held("how long water wears it, years", 0f, 200000f)] public int years = 25000;
     [Held("the ground a stream needs behind it, m2", 1000f, 1000000f)] public float leastStream = 14000f;
     [Held("how deep the water stands over the flats before its shore, m; 0 leaves the shore as made", 0f, 4f)] public float flats;
+    [Held("how many great whales lay dead on its shores before the people", 0f, 12f)] public int whales;
     [Held("how far out those flats reach, m", 0f, 600f)] public float flatsTo = 260f;
+    [Held("how steep the island goes up from the sea on every side, rise over run; 0 leaves its hills as made", 0f, 3f)] public float face;
+    [Held("how high that face goes, m", 10f, 200f)] public float brow = 60f;
+    [Held("how broad the ground is at its foot, m", 5f, 120f)] public float foot = 32f;
+    [Held("whether its ground is the body that sleeps in the sea")] public bool body;
 }
 
 public sealed class ReadRecipe
@@ -27,7 +32,7 @@ public sealed class ReadRecipe
     [Held("water a ship can lie in, m", 1f, 12f)] public float shipDeep = 4.5f;
     [Held("the farthest a harbour is dredged, m", 0f, 600f)] public float longestDredge = 70f;
     [Held("ground as steep as this still counts as easy, rise over run", 0f, 1f)] public float gentle = 0.1f;
-    [Held("the steepest ground people build on, rise over run", 0.05f, 1.5f)] public float steep = 0.32f;
+    [Held("the steepest ground people build on, rise over run", 0.05f, 3f)] public float steep = 0.32f;
     [Held("how high over the sea a storm still reaches, m", -3f, 5f)] public float seaFlood = 1.7f;
     [Held("the highest ground behind a harbour that counts for it, m", 5f, 300f)] public float highest = 34f;
 }
@@ -52,18 +57,34 @@ public sealed class DistrictRecipe
     [Held("its colour on the map, three numbers", 0f, 1f)] public float[] paint = { 0.6f, 0.6f, 0.6f };
 }
 
+public sealed class SquareRecipe
+{
+    [Held("its shape: round, oblong, wedge, flight, basin or yard")] public string shape = SquareForm.Round;
+    [Held("how long it is, m; round asks for none", 0f, 90f)] public float length = 30f;
+    [Held("how wide it is, m", 0f, 60f)] public float wide = 22f;
+    [Held("a wedge's narrow end, m", 0f, 40f)] public float narrow = 8f;
+    [Held("how much a wedge may fall along its length, rise over run", 0f, 0.12f)] public float falls = 0.05f;
+    [Held("how deep each step of a flight is, m", 3f, 14f)] public float tread = 6f;
+    [Held("how broad the decks round a basin's water are, m", 2f, 14f)] public float deck = 6f;
+}
+
 public sealed class MarketRecipe
 {
+    [Held("its shape")] public SquareRecipe square = new();
     [Held("the least from the landing, m", 0f, 400f)] public float least = 92f;
     [Held("the most from the landing, m", 20f, 500f)] public float most = 180f;
     [Held("its half width, m", 6f, 40f)] public float radius = 19f;
     [Held("how much it wants level ground", 0f, 400f)] public float level = 60f;
     [Held("how much it wants to stay dry", -400f, 400f)] public float dry = 200f;
     [Held("how much it wants water rafts can come by", 0f, 400f)] public float water;
+    [Held("what stands in its middle, a type of the city's kit, if anything")] public string middle;
+    [Held("how wide and deep that is, m", 2f, 20f)] public float middleWide = 10f;
+    [Held("whether the kit's market hall stands in it")] public bool hall = true;
 }
 
 public sealed class GreatRecipe
 {
+    [Held("its court's shape")] public SquareRecipe square = new();
     [Held("the great building, a type of the city's kit")] public string type;
     [Held("what its court is called")] public string court = "the great court";
     [Held("its width, m", 4f, 40f)] public float wide = 14f;
@@ -89,18 +110,19 @@ public sealed class WayRecipe
     [Held("why it is there")] public string why;
     [Held("why, where it runs into the market on its way")] public string whyByMarket;
     [Held("whether it is one of the few main ways")] public bool main;
-    [Held("whether carts go by it or it climbs by stairs")] public WayBy by = WayBy.Cart;
+    [Held("whether carts go by it, it climbs by stairs, or it runs up a great spine")] public WayBy by = WayBy.Cart;
 }
 
 public sealed class GroundRecipe
 {
-    [Held("what people level with: earth and walls, or boards on posts")] public LevelledBy by = LevelledBy.Earth;
+    [Held("what people level with: earth and walls, boards on posts, dikes raised on the flats, or nothing at all, everything lashed to ropes over the ground as it lies")] public LevelledBy by = LevelledBy.Earth;
+    [Held("whether what stands behind a cut is the living rock, which needs no wall and no ledges")] public bool rock;
     [Held("on which side of a terrace's street its houses stand")] public RowsOn rows = RowsOn.Both;
-    [Held("the highest wall or cut they build, m", 0.5f, 8f)] public float wallHigh = 2.6f;
-    [Held("the highest in the old core, where ground is dear, m", 0.5f, 8f)] public float coreWallHigh = 4f;
-    [Held("the most earth moved for a house where rows stand wall to wall, m", 0.3f, 8f)] public float corePad = 2.5f;
-    [Held("the most earth moved for a house in the old core, m", 0.3f, 8f)] public float densePad = 3.6f;
-    [Held("the most earth moved for a green, m", 0.3f, 8f)] public float greenPad = 1.9f;
+    [Held("the highest wall or cut they build, m", 0.5f, 16f)] public float wallHigh = 2.6f;
+    [Held("the highest in the old core, where ground is dear, m", 0.5f, 16f)] public float coreWallHigh = 4f;
+    [Held("the most earth moved for a house where rows stand wall to wall, m", 0.3f, 16f)] public float corePad = 2.5f;
+    [Held("the most earth moved for a house in the old core, m", 0.3f, 16f)] public float densePad = 3.6f;
+    [Held("the most earth moved for a green, m", 0.3f, 16f)] public float greenPad = 1.9f;
     [Held("how deep a strip is levelled beside a street, m", 5f, 30f)] public float houseDeep = 13.5f;
     [Held("the least depth worth levelling, m", 3f, 30f)] public float leastDeep = 7.9f;
     [Held("the share of a street that must take houses for it to be worth making", 0f, 1f)] public float worth = 0.42f;
@@ -116,12 +138,14 @@ public sealed class TerraceRecipe
     [Held("how far apart streets lie where a row stands each side, m", 8f, 80f)] public float twoRows = 32f;
     [Held("how far apart where the slope lets shallower ones stand, m", 8f, 80f)] public float oneRow = 28f;
     [Held("how far apart in the old core, where they crowd, m", 8f, 80f)] public float coreRow = 21f;
+    [Held("how high one gallery lies over the next in a face, m; 0 lays them by how far apart they lie", 0f, 40f)] public float storey;
     [Held("the slope over which that is so", 0f, 1f)] public float twoUnder = 0.115f;
-    [Held("the steepest ground a terrace is cut in", 0.05f, 1.2f)] public float steepest = 0.25f;
-    [Held("the steepest ground the old core still cuts one in", 0.05f, 1.2f)] public float coreSteepest = 0.4f;
+    [Held("the steepest ground a terrace is cut in", 0.05f, 3f)] public float steepest = 0.25f;
+    [Held("the steepest ground the old core still cuts one in", 0.05f, 3f)] public float coreSteepest = 0.4f;
     [Held("the shortest terrace worth making, m", 10f, 200f)] public float least = 34f;
     [Held("the longest before it ends, m", 40f, 600f)] public float longest = 230f;
     [Held("how near another it may come, a share of how far apart they lie", 0.3f, 1f)] public float joins = 0.62f;
+    [Held("how much they climb where a ship sees them: metres of walk a metre of height is worth", 0f, 60f)] public float climbs;
     [Held("what such a street is called")] public string word = "Row";
     [Held("why they are there")] public string why = "along the hill, for a row of houses";
 }
@@ -162,6 +186,18 @@ public sealed class HighRecipe
     [Held("its width and depth, m", 2f, 30f)] public float wide = 12f;
 }
 
+public enum TownBy { Ford, Spring, Quarry, Shore, Pass, Channel, FirmGround }
+
+public sealed class TownRecipe
+{
+    [Held("why it stands where it does")] public TownBy by = TownBy.Ford;
+    [Held("the least from its city's market, m", 200f, 900f)] public float least = 300f;
+    [Held("the most from its city's market, m", 250f, 1200f)] public float most = 620f;
+    [Held("the least from the city's nearest house, m", 40f, 400f)] public float apart = 90f;
+    [Held("how much level ground it wants round it, m", 30f, 160f)] public float room = 70f;
+    [Held("what stands where it came to be, a thing of its kit")] public string thing;
+}
+
 public sealed class HomeRecipe
 {
     [Held("the house, a type of the city's kit")] public string type;
@@ -173,6 +209,7 @@ public sealed class HomeRecipe
 public sealed class HomesRecipe
 {
     [Held("the houses, the best first: the first that fits is built")] public HomeRecipe[] kinds = Array.Empty<HomeRecipe>();
+    [Held("the lowest over the sea a home stands, m; 0 for anywhere dry", 0f, 60f)] public float above;
     [Held("the districts where only the poor's houses stand")] public string[] poorIn = Array.Empty<string>();
     [Held("the districts that get a green for the children")] public string[] greens = Array.Empty<string>();
     [Held("after how many houses a gap is left", 2f, 60f)] public int gapEvery = 5;
@@ -184,6 +221,10 @@ public sealed class ThingsRecipe
     [Held("what stands before the others' doors")] public string[] doors = { "water butt", "bench", "woodpile", "handcart" };
     [Held("what lies along the shore")] public string[] shore = { "net rack", "boat drawn up", "fish rack", "boat drawn up", "net rack", "handcart" };
     [Held("what lies in the channels, where a city has them")] public string afloat;
+    [Held("what lies empty among it")] public string empty;
+    [Held("what stands on a dike nobody lives on: first the two for its stand, then what lies along it")] public string[] pans = { };
+    [Held("what is stood along a drop, piece by piece")] public string edge;
+    [Held("what stands at the end of a terrace over the drop")] public string end;
     [Held("what a shrine is")] public string shrine = "sarsen";
     [Held("the garden's half width, m; 0 for none", 0f, 200f)] public float garden = 42f;
     [Held("the fields' half width, m; 0 for none", 0f, 300f)] public float field = 95f;
@@ -205,6 +246,7 @@ public sealed class CityRecipe
     [Held("its land")] public LandRecipe land = new();
     [Held("how its people read the land")] public ReadRecipe read = new();
     [Held("how they mind a climb")] public ClimbRecipe climb = new();
+    [Held("the shape of its landing")] public SquareRecipe landing = new();
     [Held("its market")] public MarketRecipe market = new();
     [Held("its great building")] public GreatRecipe great = new();
     [Held("its districts, each with its reason")] public DistrictRecipe[] districts = Array.Empty<DistrictRecipe>();
@@ -214,6 +256,7 @@ public sealed class CityRecipe
     [Held("its streets")] public StreetsRecipe streets = new();
     [Held("its trades, the first placed first")] public TradeRecipe[] trades = Array.Empty<TradeRecipe>();
     [Held("what stands on its high ground, if anything")] public HighRecipe high;
+    [Held("what makes it a town of a city and not a city; not said in a city's own recipe")] public TownRecipe town;
     [Held("its homes")] public HomesRecipe houses = new();
     [Held("what lies and stands about")] public ThingsRecipe things = new();
     [Held("its evening")] public EveningRecipe evening = new();
@@ -238,6 +281,7 @@ public sealed class CityRecipe
     public IEnumerable<string> TypesNamed()
     {
         yield return great.type;
+        if (market.middle != null) yield return market.middle;
         foreach (var t in trades) yield return t.type;
         if (high != null) yield return high.type;
         foreach (var h in houses.kinds) yield return h.type;

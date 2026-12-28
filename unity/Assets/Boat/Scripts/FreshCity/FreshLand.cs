@@ -9,6 +9,7 @@ public sealed class FreshLand
     public readonly IslandShape shape;
     public readonly LandField hills, worn, bed;
     public readonly TideFlats flats;
+    public readonly System.Collections.Generic.List<GreatWhale> whales;
     public readonly StreamBeds streams;
     public readonly LongAges ages;
     public readonly Vector2 weatherFrom;
@@ -37,7 +38,14 @@ public sealed class FreshLand
         var laid = streams.Whole();
         for (int c = 0; c < laid.Length; c++) worn.v[c] = hills.v[c] < -SeaBed ? hills.v[c] : laid[c] / (float)WaterCuts.One;
         bed = worn;
-        if (recipe.ground.by == LevelledBy.Boards) worn = BoardedGround.Over(bed, recipe.land);
+        if (recipe.ground.by is LevelledBy.Boards or LevelledBy.Dikes) worn = BoardedGround.Over(bed, recipe.land);
+        whales = recipe.land.whales > 0 ? GreatWhale.Stranded(worn, shape, recipe.land.whales) : new();
+    }
+
+    public FreshLand(FreshLand under, TownSite site, CityRecipe recipe)
+    {
+        this.recipe = recipe;
+        (shape, hills, worn, bed, flats, whales, streams, ages, weatherFrom) = (under.shape, under.hills, site.quarried ?? under.worn, under.bed, under.flats, new(), under.streams, under.ages, under.weatherFrom);
     }
 
     public Vector2 Station(StreamBed s, int k) => hills.from + new Vector2(s.x[k], s.y[k]) / 256f;

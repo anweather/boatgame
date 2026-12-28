@@ -11,6 +11,10 @@ public static class FreshScene
 
     public static bool Is(string word) => word is "fresh" or "freshtoday";
 
+    public static List<FreshTown> towns = new();
+
+    static IEnumerable<CityRecipe> TownsAsked(string kind) => (Environment.GetEnvironmentVariable("BENCH_TOWNS") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => CityRecipes.KeptTown(kind, t));
+
     public static CityRecipe RecipeOf(string file) => file == null ? CityRecipes.Kept("chalk") : RecipeRead.Of(System.IO.File.ReadAllText(file), System.IO.Path.GetFileName(file));
 
     public static (IslandShape shape, IslandSites sites, FreshCity fresh) Laid(int seed, string word, CityRecipe recipe = null)
@@ -21,6 +25,7 @@ public static class FreshScene
         if (word == "fresh")
         {
             var city = new FreshCity(shape, from, seed, recipe);
+            towns = CityTowns.Lay(city, TownsAsked(recipe.kind), seed);
             city.life.Give(shape);
             var sites = new IslandSites { city = city.Plan, grant = SiteGrant.City };
             return (shape, sites, city);
@@ -53,7 +58,7 @@ public static class FreshScene
         Console.WriteLine($"quay {sites.city.quay}, market {sites.city.market}, great {sites.city.great?.at}");
         if (fresh != null) Console.WriteLine("without: " + string.Join(", ", fresh.plots.without));
         var r = shape.recipe;
-        var plan = new IslandPlan { kind = IslandKind.High, seed = r.seed, centre = Centre, half = Mathf.Ceil(r.Reach / 8f) * 8f, radius = r.radius, stretch = r.stretch, turn = r.turn, rough = r.rough, peak = r.peak, birdsWheel = r.biome.birdsWheel };
+        var plan = new IslandPlan { kind = IslandKind.High, seed = r.seed, centre = Centre, half = Mathf.Ceil(r.Reach / 8f) * 8f, radius = r.radius, stretch = r.stretch, turn = r.turn, rough = r.rough, peak = r.peak, birdsWheel = r.biome.birdsWheel, palms = 0f, rocks = 0, living = SleepingBody.Is(r) };
         plan.GridPoints(out float step);
         var bare = new CityBare(sites.city, plan.half);
         plan.bare = bare.Bare;

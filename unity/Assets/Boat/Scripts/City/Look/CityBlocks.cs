@@ -148,7 +148,7 @@ public sealed class CityBlocks
     {
         marketAt = plan.market;
         var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
-        if (city == null || plan.marketRadius <= 0f) return;
+        if (city == null || plan.marketRadius <= 0f || !plan.hall) return;
         var type = System.Array.Find(city.types, t => t.role == BuildingRole.Market);
         if (type == null || !Drawn(city.id, type.name)) return;
         int stalls = plan.furniture.FindAll(f => f.kind == "stall").Count;
@@ -552,8 +552,8 @@ public sealed class CityBlocks
         }
         var at = s.Corner(floorAt);
         kits.Add(new Laid(recipe, at, Facing(s.front), mirrored, s.plot));
-        if (settled && (stepped || !recipe.Walled)) doorsteps += KitDoorstep.Steps(recipe, at, s.front, mirrored, KitDoorstep.WithItsStreet(s.plot, ground));
-        Footed(recipe, at, s.front, mirrored, ground, settled ? KitBuildings.City(s.plot.type.kitCity).underFloor : null);
+        if (settled && (stepped || !recipe.Walled)) doorsteps += KitDoorstep.Steps(recipe, at, s.front, mirrored, KitDoorstep.WithItsStreet(s.plot, ground), s.plot.onPoles ? KitBuildings.City(s.plot.type.kitCity).underFloor : null);
+        Footed(recipe, at, s.front, mirrored, ground, settled ? KitBuildings.City(s.plot.type.kitCity).underFloor : null, s.plot.onPoles);
         float top = floorAt + KitOnGround.HighOf(recipe);
         if (recipe.Walled)
         {
@@ -574,11 +574,11 @@ public sealed class CityBlocks
         carried += KitOnGround.CarryDown(recipe, at, front, false, ground);
     }
 
-    void Footed(KitRecipe recipe, Vector3 at, Vector2 front, bool mirrored, System.Func<Vector2, float> ground, string footing = null)
+    void Footed(KitRecipe recipe, Vector3 at, Vector2 front, bool mirrored, System.Func<Vector2, float> ground, string footing = null, bool poles = false)
     {
         Made(recipe, at, front, mirrored);
         footOver = Mathf.Max(footOver, KitOnGround.Over(recipe, at, front, mirrored, ground));
-        carried += KitOnGround.CarryDown(recipe, at, front, mirrored, ground, false, footing);
+        carried += KitOnGround.CarryDown(recipe, at, front, mirrored, ground, false, footing, poles);
         footGap = Mathf.Max(footGap, KitOnGround.Gap(recipe, at, front, mirrored, ground));
     }
 

@@ -32,12 +32,17 @@ public static class CityBoardwalks
 
     public const float StripGap = 0.06f;
 
-    public static bool OnBoards(CityPlan plan, Vector2 p) => plan.areas.Exists(a => a.radius > 0f && (a.at - p).magnitude < a.radius) || plan.streets.Exists(s => s.way.Nearest(p, out _) < s.way.halfWidth);
+    public static bool OnBoards(CityPlan plan, Vector2 p) => plan.areas.Exists(a => a.radius > 0f && a.Off(p) < 0f && !(a.form?.InTheWater(p) ?? false)) || plan.streets.Exists(s => s.way.Nearest(p, out _) < s.way.halfWidth);
 
     static void Place(Laid laid, KitCity kit, CityBlocks blocks, CityUnderfoot underfoot, CityArea a, System.Func<Vector2, float> ground, float sea)
     {
         float round = a.radius > 0f ? a.radius : a.depth * 0.5f;
         if (round < 1f || ground(a.at) > sea + OverTheSea) return;
+        if (a.form != null)
+        {
+            Shaped(laid, kit, blocks, underfoot, a.form, ground, sea);
+            return;
+        }
         var front = a.front.sqrMagnitude > 1e-6f ? a.front.normalized : Vector2.up;
         var side = new Vector2(front.y, -front.x);
         int strips = Mathf.CeilToInt(round * 2f / WideMost);
@@ -48,6 +53,28 @@ public static class CityBoardwalks
             if (half < 1.2f) continue;
             Vector2 from = a.at + front * v - side * half, to = a.at + front * v + side * half;
             Walk(laid, kit, blocks, underfoot, new List<Vector3> { new(from.x, 0f, from.y), new(to.x, 0f, to.y) }, wide - StripGap, ground, sea);
+        }
+    }
+
+    static void Shaped(Laid laid, KitCity kit, CityBlocks blocks, CityUnderfoot underfoot, SquareForm f, System.Func<Vector2, float> ground, float sea)
+    {
+        float half = f.Reach(f.axis), far = f.Reach(-f.axis), whole = half + far;
+        int strips = Mathf.CeilToInt(whole / WideMost);
+        float wide = whole / strips;
+        for (int k = 0; k < strips; k++)
+        {
+            var mid = f.at + f.axis * (-far + wide * (k + 0.5f));
+            Vector2? from = null;
+            for (float x = -f.Widest; x <= f.Widest + 0.5f; x += 0.25f)
+            {
+                var p = mid + f.Across * x;
+                bool on = f.Off(p) < 0f && !f.InTheWater(p);
+                if (on) from ??= p;
+                if (on || from == null) continue;
+                var to = mid + f.Across * (x - 0.25f);
+                if ((to - from.Value).magnitude > 1.2f) Walk(laid, kit, blocks, underfoot, new List<Vector3> { new(from.Value.x, 0f, from.Value.y), new(to.x, 0f, to.y) }, wide - StripGap, ground, sea);
+                from = null;
+            }
         }
     }
 

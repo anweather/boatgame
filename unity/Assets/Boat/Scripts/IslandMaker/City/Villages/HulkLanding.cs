@@ -235,7 +235,7 @@ public static class HulkLanding
         return p;
     }
 
-    static void Add(HulkLandingPlan p, string kit, Vector2 at, Vector2 front, float wide, float deep, float floor, float mast, string tone, bool house, bool pipe, bool mirrored, SettlementHousehold who)
+    public static void Add(HulkLandingPlan p, string kit, Vector2 at, Vector2 front, float wide, float deep, float floor, float mast, string tone, bool house, bool pipe, bool mirrored, SettlementHousehold who)
     {
         int seed = Mathf.RoundToInt(at.x * 11f) * 31 + Mathf.RoundToInt(at.y * 11f);
         p.buildings.Add(new SettlementBuilding(at, front, wide, deep, floor + 0.2f * (U(who.name, 11) - 0.5f), HulkLandingKit.SideOf(kit) + (kit is HulkLandingKit.Broadside or HulkLandingKit.HighStern ? 0.22f + 0.55f * U(who.name, 14) : 0f), mast, tone, U(who.name, 12) < 0.5f ? RigShapes.Sail : U(who.name, 13) < 0.5f ? RigShapes.OldSail : RigShapes.TanSail, house, pipe, seed, who, VillageWalling.Plank, kit, mirrored));
@@ -310,10 +310,10 @@ public static class HulkLanding
 
     const float Alongside = 0.95f;
 
-    public static bool Abreast(SettlementBuilding b, Vector3 local)
+    public static bool Abreast(HulkLandingPlan plan, SettlementBuilding b, Vector3 local)
     {
         var p = Stand(b, HulkSwell.Calm).World(local);
-        return Plan.buildings.Any(o => o.household.name != b.household.name && OffPlot(o, new Vector2(p.x, p.z)) < Alongside);
+        return plan.buildings.Any(o => o.household.name != b.household.name && OffPlot(o, new Vector2(p.x, p.z)) < Alongside);
     }
 
     public static Vector2 Nearest(Vector2[] line, Vector2 p, out float along)
@@ -332,7 +332,7 @@ public static class HulkLanding
         return best;
     }
 
-    static void Doors(HulkLandingPlan p)
+    public static void Doors(HulkLandingPlan p)
     {
         int laid = p.ways.Count;
         foreach (var b in p.buildings)
@@ -369,14 +369,7 @@ public static class HulkLanding
         float deck = flag.floor;
         p.ways.Add(new HulkWay("the gangway", HulkWayKind.Gangway, 1.05f, 0.9f, new[] { V(311.6f, 296.6f), V(308.7f, 296.6f), V(308.7f, 311.6f), V(306.4f, 312.6f) }, new[] { StreetUp + 0.1f, StreetUp + 0.3f, deck - 0.05f, deck }));
         p.ways.Add(new HulkWay("the west gangway", HulkWayKind.Gangway, 1.05f, 0.9f, new[] { V(288.4f, 299f), V(291.3f, 299f), V(291.3f, 314f), V(293.6f, 315f) }, new[] { StreetUp + 0.1f, StreetUp + 0.3f, deck - 0.05f, deck }));
-        void Deck(string hull, float from, float to)
-        {
-            var b = p.Hull(hull);
-            var h = HulkLandingKit.FormOf(b);
-            Vector2 P(float s) => Flatten(b, h.On(s, 0f, 0f));
-            var at = Enumerable.Range(0, 5).Select(i => Mathf.Lerp(from, to, i / 4f)).ToArray();
-            p.ways.Add(new HulkWay($"{hull}'s deck", HulkWayKind.Deck, hull == Flag ? 5.4f : 3.1f, 0.6f, at.Select(P).ToArray(), at.Select(s => b.floor + h.stem.y + HulkLandingKit.LevelAt(b, h, s)).ToArray()));
-        }
+        void Deck(string hull, float from, float to) => p.ways.Add(DeckOf(p, hull, from, to));
         Deck(Flag, 12f, 33f);
         foreach (string n in p.spans.SelectMany(s => new[] { s.from, s.to }).Where(g => g.hull != Flag).Select(g => g.hull).Distinct())
         {
@@ -388,6 +381,15 @@ public static class HulkLanding
             Vector3 a = Gate(p, from, HulkSwell.Calm), b = Gate(p, to, HulkSwell.Calm);
             p.ways.Add(new HulkWay($"the plank from {from.hull} to {to.hull}", HulkWayKind.Bridge, half, half - 0.1f, new[] { V(a.x, a.z), V(b.x, b.z) }, new[] { a.y, b.y }));
         }
+    }
+
+    public static HulkWay DeckOf(HulkLandingPlan p, string hull, float from, float to)
+    {
+        var b = p.Hull(hull);
+        var h = HulkLandingKit.FormOf(b);
+        Vector2 P(float s) => Flatten(b, h.On(s, 0f, 0f));
+        var at = Enumerable.Range(0, 5).Select(i => Mathf.Lerp(from, to, i / 4f)).ToArray();
+        return new HulkWay($"{hull}'s deck", HulkWayKind.Deck, hull == Flag ? 5.4f : 3.1f, 0.6f, at.Select(P).ToArray(), at.Select(s => b.floor + h.stem.y + HulkLandingKit.LevelAt(b, h, s)).ToArray());
     }
 
     static Vector2 Flatten(SettlementBuilding b, Vector3 local)
@@ -411,10 +413,9 @@ public static class HulkLanding
         return Stand(b, swell).World(local);
     }
 
-    public static List<HullHole> GatesOf(SettlementBuilding b, HullForm h)
+    public static List<HullHole> GatesOf(SettlementBuilding b, HullForm h, HulkLandingPlan p)
     {
         var holes = new List<HullHole>();
-        var p = Plan;
         foreach (var (from, to, half) in p.spans)
             foreach (var g in new[] { from, to })
                 if (g.hull == b.household.name) holes.Add(new HullHole(g.Astern ? 0f : HandOf(b, h, g.hand), g.Astern ? g.s * HandOf(b, h, 1) : g.s, half + 0.12f, HulkLandingKit.LevelAt(b, h, g.Along(h)) + 0.02f, 99f));

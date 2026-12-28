@@ -414,7 +414,7 @@ public class KitMesh
         if (!inRecipe || perSolid) Place(corner + turn * s.at);
         solids++;
         var k = Of(s.look);
-        var form = plainBones || plain || s.bone == BoneForm.Plain ? Bone.None : s.bone == BoneForm.Rib ? Bone.Rib : s.bone != BoneForm.Fitted ? Bone.Vertebra : BoneOf(s.look);
+        var form = plainBones || plain || Flat(s.bone) ? Bone.None : s.bone == BoneForm.Rib ? Bone.Rib : s.bone != BoneForm.Fitted ? Bone.Vertebra : BoneOf(s.look);
         if (form != Bone.None && (s.shape == SolidShape.Box || s.shape == SolidShape.Round))
         {
             if (s.bone is BoneForm.AlongX or BoneForm.AlongY or BoneForm.AlongZ) Laid(k, s, (int)s.bone - (int)BoneForm.AlongX, corner, turn, mirrorFrontage);
@@ -422,7 +422,46 @@ public class KitMesh
             else Vertebra(k, s, corner, turn, mirrorFrontage);
             return;
         }
-        foreach (var face in !plain ? Faces(s.shape) : slim && KeptRound(s) ? lowDome : Faces(Squared(s.shape))) Face(k, face, s, corner, turn, mirrorFrontage);
+        if (!plain && s.shape == SolidShape.Box && PartHidden(s.bone))
+        {
+            foreach (var face in Faces(SolidShape.Box))
+                if (Shows(s, face)) Face(k, face, s, corner, turn, mirrorFrontage);
+            return;
+        }
+        foreach (var face in !plain ? s.shape == SolidShape.Round ? Rounds(s) : Faces(s.shape) : slim && KeptRound(s) ? lowDome : Faces(Squared(s.shape))) Face(k, face, s, corner, turn, mirrorFrontage);
+    }
+
+    static bool PartHidden(BoneForm form) => form is BoneForm.InARow or BoneForm.OverARow or BoneForm.InTheGround;
+
+    static bool Flat(BoneForm form) => form == BoneForm.Plain || PartHidden(form);
+
+    public const float PoleLong = 5f;
+
+    static readonly Vector3[][][] rounds = { Round(5), Round(6), Round(Sides) };
+
+    static Vector3[][] Rounds(KitSolid s)
+    {
+        float thick = Mathf.Max(Mathf.Abs(s.size.x), Mathf.Abs(s.size.z));
+        int sides = Mathf.Abs(s.size.y) < PoleLong * thick ? Sides : SidesOf(thick);
+        return rounds[sides == 5 ? 0 : sides == 6 ? 1 : 2];
+    }
+
+    static Vector3[][] Round(int sides)
+    {
+        var f = new List<Vector3[]>();
+        Vector3[] low = Ring(-0.5f, 0.5f, sides), high = Ring(0.5f, 0.5f, sides);
+        f.Add(low);
+        f.Add(high);
+        for (int i = 0; i < sides; i++) f.Add(new[] { low[i], low[(i + 1) % sides], high[(i + 1) % sides], high[i] });
+        return f.ToArray();
+    }
+
+    static bool Shows(KitSolid s, Vector3[] face)
+    {
+        var way = (face[0] + face[2]) * 0.5f;
+        if (s.bone == BoneForm.InARow) return Mathf.Abs(way.z) > 0.4f;
+        if (s.bone == BoneForm.OverARow) return Mathf.Abs(way.x) < 0.4f && way.z > -0.4f;
+        return way.y > -0.4f;
     }
 
     public const int LowDomeSides = 8, LowDomeRings = 2;
@@ -432,7 +471,7 @@ public class KitMesh
 
     static KitSolid Slimmed(KitSolid s)
     {
-        var bone = s.bone == BoneForm.Plain || s.shape is not (SolidShape.Box or SolidShape.Round) ? Bone.None : s.bone == BoneForm.Rib ? Bone.Rib : s.bone != BoneForm.Fitted ? Bone.Vertebra : BoneOf(s.look);
+        var bone = Flat(s.bone) || s.shape is not (SolidShape.Box or SolidShape.Round) ? Bone.None : s.bone == BoneForm.Rib ? Bone.Rib : s.bone != BoneForm.Fitted ? Bone.Vertebra : BoneOf(s.look);
         float share = bone == Bone.Rib ? (1f + RibTip) * 0.5f : bone == Bone.Vertebra ? VertebraBody * 0.95f : s.shape is SolidShape.Round or SolidShape.Smooth ? RoundUnderfoot : 1f;
         int along = bone == Bone.None || s.size.y >= s.size.x && s.size.y >= s.size.z ? 1 : s.size.x >= s.size.z ? 0 : 2;
         var size = s.size * share;
@@ -454,7 +493,7 @@ public class KitMesh
         doorsAt = rooms == null && storeys == null ? null : DoorsOf(r);
     }
 
-    public bool LaidPlain(KitSolid s) => plainBones || s.bone == BoneForm.Plain || s.bone == BoneForm.Fitted && BoneOf(s.look) == Bone.None;
+    public bool LaidPlain(KitSolid s) => plainBones || Flat(s.bone) || s.bone == BoneForm.Fitted && BoneOf(s.look) == Bone.None;
 
     public const float IndoorReach = 1.2f, IndoorOver = 8f, IndoorEye = 1f;
 
@@ -544,7 +583,11 @@ public class KitMesh
     public static Bone BoneOf(string look) => CityLooks.Of(look)?.Bone ?? Bone.None;
 
     public const int BoneSides = 8;
-    public const float RibTip = 0.62f, RibHead = 0.12f, RibBow = 0.25f, RibStation = 0.3f, VertebraWaist = 0.74f, VertebraBody = 0.78f, ProcessThick = 0.28f;
+    public const float StoutBone = 0.6f, SlightBone = 0.3f;
+
+    public static int SidesOf(float thick) => thick >= StoutBone ? BoneSides : thick >= SlightBone ? 6 : 5;
+
+    public const float RibTip = 0.62f, RibHead = 0.12f, RibBow = 0.25f, RibStation = 0.3f, SlightStation = 0.5f, VertebraWaist = 0.74f, VertebraBody = 0.78f, ProcessThick = 0.28f;
 
     void Rib(Skin k, KitSolid s, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {
@@ -561,7 +604,8 @@ public class KitMesh
         var eu = axes[u];
         var ev = axes[v];
         float ru = size[u] * 0.5f, rv = size[v] * 0.5f;
-        int stations = joined ? 1 : Mathf.Clamp(Mathf.CeilToInt(len / RibStation), 2, 8);
+        int sides = SidesOf(Mathf.Max(size[u], size[v]));
+        int stations = joined ? 1 : Mathf.Clamp(Mathf.CeilToInt(len / (sides == BoneSides ? RibStation : SlightStation)), 2, 8);
         float bow = len > 1.2f ? Mathf.Min(ru, rv) * RibBow : 0f;
         var rings = new Vector3[stations + 1][];
         for (int i = 0; i <= stations; i++)
@@ -569,17 +613,21 @@ public class KitMesh
             float t = i / (float)stations;
             float r = Mathf.Lerp(1f, tip, t) * (joined ? 1f : 1f - RibHead + RibHead * Mathf.Max(Head(t), Head(1f - t))) * (1f - bow / Mathf.Max(Mathf.Min(ru, rv), 1e-4f));
             var c = s.at + ea * (t - 0.5f) * len + eu * bow * Mathf.Sin(Mathf.PI * t);
-            rings[i] = new Vector3[BoneSides];
-            for (int j = 0; j < BoneSides; j++)
+            rings[i] = new Vector3[sides];
+            for (int j = 0; j < sides; j++)
             {
-                float a = 2f * Mathf.PI * (j + 0.5f) / BoneSides;
+                float a = 2f * Mathf.PI * (j + 0.5f) / sides;
                 rings[i][j] = c + eu * (Mathf.Cos(a) * ru * r) + ev * (Mathf.Sin(a) * rv * r);
             }
         }
-        Tube(k, rings, corner, turn, mirrorFrontage);
+        Tube(k, rings, corner, turn, mirrorFrontage, joined ? Ends.Last : Ends.Both);
     }
 
     static float Head(float t) => Mathf.Clamp01(1f - t * 6f);
+
+    const int StubSides = 3;
+    const float OnTheGround = 0.06f;
+    static readonly float[] StoutAt = { 0f, 0.2f, 0.5f, 0.8f, 1f }, StoutWaist = { 0.92f, 1f, VertebraWaist, 1f, 0.92f };
 
     void Vertebra(Skin k, KitSolid s, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {
@@ -587,20 +635,22 @@ public class KitMesh
         var ex = s.turn * Vector3.right;
         var ez = s.turn * Vector3.forward;
         float h = s.size.y, rx = s.size.x * 0.5f * VertebraBody, rz = s.size.z * 0.5f * VertebraBody;
-        float[] at = { 0f, 0.2f, 0.5f, 0.8f, 1f };
-        float[] w = { 0.92f, 1f, VertebraWaist, 1f, 0.92f };
+        int sides = SidesOf(Mathf.Max(s.size.x, s.size.z));
+        bool stout = sides == BoneSides;
+        float[] at = stout ? StoutAt : LaidAt, w = stout ? StoutWaist : LaidWaist;
         var rings = new Vector3[at.Length][];
         for (int i = 0; i < at.Length; i++)
         {
             var c = s.at + up * (at[i] - 0.5f) * h;
-            rings[i] = new Vector3[BoneSides];
-            for (int j = 0; j < BoneSides; j++)
+            rings[i] = new Vector3[sides];
+            for (int j = 0; j < sides; j++)
             {
-                float a = 2f * Mathf.PI * (j + 0.5f) / BoneSides;
+                float a = 2f * Mathf.PI * (j + 0.5f) / sides;
                 rings[i][j] = c + ex * (Mathf.Cos(a) * rx * w[i]) + ez * (Mathf.Sin(a) * rz * w[i]);
             }
         }
-        Tube(k, rings, corner, turn, mirrorFrontage);
+        Tube(k, rings, corner, turn, mirrorFrontage, up.y > 0.7f && s.at.y - h * 0.5f < OnTheGround ? Ends.Last : Ends.Both);
+        if (s.size.x < SlightBone && s.size.z < SlightBone) return;
         float pr = Mathf.Min(s.size.x, s.size.z) * 0.5f * ProcessThick, py = h * ProcessThick * 0.5f;
         foreach (var side in new[] { ex * (s.size.x * 0.5f), -ex * (s.size.x * 0.5f), -ez * (s.size.z * 0.5f) })
         {
@@ -613,39 +663,46 @@ public class KitMesh
             {
                 var c = i == 0 ? root : end;
                 float r = i == 0 ? 1f : 0.6f;
-                stub[i] = new Vector3[BoneSides];
-                for (int j = 0; j < BoneSides; j++)
+                stub[i] = new Vector3[StubSides];
+                for (int j = 0; j < StubSides; j++)
                 {
-                    float a = 2f * Mathf.PI * (j + 0.5f) / BoneSides;
+                    float a = 2f * Mathf.PI * (j + 0.5f) / StubSides;
                     stub[i][j] = c + across * (Mathf.Cos(a) * pr * r) + up * (Mathf.Sin(a) * py * r);
                 }
             }
-            Tube(k, stub, corner, turn, mirrorFrontage);
+            Tube(k, stub, corner, turn, mirrorFrontage, Ends.Last);
         }
     }
 
     public static readonly float[] LaidAt = { 0f, 0.5f, 1f }, LaidWaist = { 1f, VertebraWaist, 1f };
+
+    static readonly float[] BuriedAt = { 0f, 1f }, BuriedWaist = { 1f, 1f };
 
     void Laid(Skin k, KitSolid s, int along, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {
         int u = (along + 1) % 3, v = (along + 2) % 3;
         var axes = new[] { s.turn * Vector3.right, s.turn * Vector3.up, s.turn * Vector3.forward };
         float len = s.size[along], ru = s.size[u] * 0.5f * VertebraBody, rv = s.size[v] * 0.5f * VertebraBody;
-        var rings = new Vector3[LaidAt.Length][];
-        for (int i = 0; i < LaidAt.Length; i++)
+        int sides = SidesOf(Mathf.Sqrt(Mathf.Abs(s.size[u] * s.size[v])));
+        bool buried = along == 1 && s.at.y < 0f;
+        float[] at = buried ? BuriedAt : LaidAt, waist = buried ? BuriedWaist : LaidWaist;
+        var rings = new Vector3[at.Length][];
+        for (int i = 0; i < at.Length; i++)
         {
-            var c = s.at + axes[along] * (LaidAt[i] - 0.5f) * len;
-            rings[i] = new Vector3[BoneSides];
-            for (int j = 0; j < BoneSides; j++)
+            var c = s.at + axes[along] * (at[i] - 0.5f) * len;
+            rings[i] = new Vector3[sides];
+            for (int j = 0; j < sides; j++)
             {
-                float a = 2f * Mathf.PI * (j + 0.5f) / BoneSides;
-                rings[i][j] = c + axes[u] * (Mathf.Cos(a) * ru * LaidWaist[i]) + axes[v] * (Mathf.Sin(a) * rv * LaidWaist[i]);
+                float a = 2f * Mathf.PI * (j + 0.5f) / sides;
+                rings[i][j] = c + axes[u] * (Mathf.Cos(a) * ru * waist[i]) + axes[v] * (Mathf.Sin(a) * rv * waist[i]);
             }
         }
-        Tube(k, rings, corner, turn, mirrorFrontage);
+        Tube(k, rings, corner, turn, mirrorFrontage, buried ? Ends.None : Ends.Both);
     }
 
-    void Tube(Skin k, Vector3[][] rings, Vector3 corner, Quaternion turn, float mirrorFrontage)
+    enum Ends { Both, Last, None }
+
+    void Tube(Skin k, Vector3[][] rings, Vector3 corner, Quaternion turn, float mirrorFrontage, Ends ends = Ends.Both)
     {
         int n = rings[0].Length;
         var centres = new Vector3[rings.Length];
@@ -661,7 +718,8 @@ public class KitMesh
                 int jj = (j + 1) % n;
                 Plotted(k, new[] { rings[i][j], rings[i][jj], rings[i + 1][jj], rings[i + 1][j] }, (centres[i] + centres[i + 1]) * 0.5f, corner, turn, mirrorFrontage);
             }
-        Plotted(k, rings[0], centres[1], corner, turn, mirrorFrontage);
+        if (ends == Ends.None) return;
+        if (ends == Ends.Both) Plotted(k, rings[0], centres[1], corner, turn, mirrorFrontage);
         Plotted(k, rings[rings.Length - 1], centres[rings.Length - 2], corner, turn, mirrorFrontage);
     }
 

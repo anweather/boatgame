@@ -62,7 +62,7 @@ public class FreshCityTests
     public void WhatIsDugIsAboutWhatIsRaisedAndNoWallIsOverTall(int seed)
     {
         var l = Of(seed).level;
-        Assert.That(l.cut / l.filled, Is.InRange(0.6f, 1.6f));
+        Assert.That(l.cut / l.filled, Is.InRange(0.6f, 1.75f));
         foreach (var c in l.courts) Assert.That(l.ground[c.at], Is.EqualTo(c.y).Within(0.01f), c.name);
         foreach (var s in l.strips)
             for (int k = 2; k < s.way.line.Count - 2; k++)

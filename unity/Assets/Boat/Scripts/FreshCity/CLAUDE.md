@@ -1,7 +1,7 @@
 # A fresh city, land first (`Boat.FreshCity`, #1792)
 
 A great city planned on worn land in the user's order (D68), each step a plain class whose result can be drawn alone. What makes a kind
-itself is its recipe (`Resources/CityRecipes/<kind>.json`); how to make one: `docs/work/make-a-city.md`. Nothing in the game asks for it yet. It is above the island maker and uses its parts; it does not use `CityLayouts`, `CityPatterns` or
+itself is its recipe (`Resources/CityRecipes/<kind>.json`); how to make one: `docs/work/make-a-city.md`. The game asks for it only with `-land-first` (#1794; `LandFirstCities`, `InPlay/LandFirstInPlay`; the island maker's side is `IslandMaker/LandFirst/`, and `docs/work/land-first-in-the-world.md` says what is true today). It is above the island maker and uses its parts; it does not use `CityLayouts`, `CityPatterns` or
 anything that lays today's plan.
 
 | Step | File | Gives |
@@ -15,7 +15,9 @@ anything that lays today's plan.
 | 7 plots | `FreshPlots` | the works on the best front, greens, homes round the squares and along the streets at their height, no more in a district than `FreshTerraces.Homes`; then `FreshBanks`: walls too low to matter taken out, steps without a wall spread into banks |
 | 8 life | `FreshLife` | the whole told as a `CityPlan` for the paving, squares, houses and people; lamps, wells, goods; `Give` lays it on an `IslandShape` |
 | the recipe | `CityRecipe`, `RecipeRead`, `RecipeText`, `CityRecipes` | every value with its default, what it is (`Held`) and its bounds; a mistake told with its line |
-| only where a recipe asks | `Stairways`, `BoardedGround` | ways of stairs and rows on the uphill side; boards over mud in place of levelled earth |
+| only where a recipe asks | `Stairways`, `BoardedGround`, `LedgeStairs`, `HungInTheFace` | ways of stairs and rows on the uphill side; boards over mud in place of levelled earth; stairs from ledge to ledge in a face, and how much of a city hangs there |
+| on ground that may not be cut | `GirthRows`, `LashedGround` | the walk along the back and the rope streets down both flanks; the ground given back as it lies, houses on posts (`City/Look/GirthRopes` draws the ropes) |
+| its towns | `CityTowns`, `TownSite`, `TownReasons` | towns laid after the city on its island, each by its reason, and joined into its plan and ground; their recipes in `Resources/TownRecipes/` |
 | what it promises | `CityPromises`, `CityWalked` | homes, doors reached, steepness, corners, things in walls; how full and how much seen from the sea |
 
 `FreshCity` runs them all; `LandField` is a square of numbers over the land, `FreshLines` sums on lines.

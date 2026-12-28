@@ -69,11 +69,26 @@ public static class StiltFurniture
 
     internal static void CanoeStall(KitRecipe r)
     {
-        r.Begin(KitPart.Tub, Black);
-        r.Add(SolidShape.Round, Black, new Vector3(2f, 0.3f, 0.6f), new Vector3(0.7f, 3.8f, 0.6f), Quaternion.Euler(0f, 0f, 90f), 56);
-        KitParts.Plank(r, Black, new Vector3(1.2f, 0.62f, 0.2f), new Vector3(2.8f, 0.67f, 1f));
-        KitParts.Post(r, Mangrove, new Vector3(0.25f, 0f, 0.6f), 1.2f, 0.1f);
-        KitParts.Beam(r, CityLooks.Rope, new Vector3(0.25f, 0.9f, 0.6f), new Vector3(0.6f, 0.45f, 0.6f), 0.02f);
+        Dugout(r);
+        KitParts.Plank(r, Black, new Vector3(1.5f, 0.5f, 0.14f), new Vector3(2.4f, 0.54f, 1.06f));
+        var g = new Grown(r) { shown = GrownShown.Whole };
+        for (int k = 0; k < 4; k++)
+        {
+            var at = new Vector3(k < 2 ? 0.95f + 0.4f * k : 2.6f + 0.42f * (k - 2), 0.16f, 0.6f);
+            float own = Seeded.Unit(r.seed, k, 5201);
+            if (own < 0.4f) SmallThings.Basket(g, at, 0.4f, 0.3f, Nipa, Mangrove, k % 2 == 0 ? CityLooks.Leaf : CityLooks.Saffron);
+            else if (own < 0.7f) SmallThings.Jar(g, at, 0.34f, 0.42f, Shell, Mangrove);
+            else SmallThings.Sack(g, at, 0.42f, 0.36f, 0.4f, CityLooks.SackCloth, CityLooks.Rope, 40f * own, k);
+        }
+        SmallThings.Basket(g, new Vector3(1.75f, 0.54f, 0.45f), 0.36f, 0.16f, Nipa, Mangrove, CityLooks.Saffron);
+        SmallThings.Basket(g, new Vector3(2.15f, 0.54f, 0.72f), 0.38f, 0.16f, Nipa, Mangrove, CityLooks.Leaf);
+    }
+
+    internal static void Dugout(KitRecipe r)
+    {
+        StiltParts.Canoe(r, new Vector3(2f, 0.02f, 0.6f), 90f, 3.7f, r.seed % 9, true, Black, r.seed % 3 != 0, 0f, 1.12f);
+        KitParts.Post(r, Mangrove, new Vector3(0.1f, 0f, 0.12f), 1.1f, 0.1f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(0.12f, 0.9f, 0.14f), new Vector3(0.3f, 0.66f, 0.55f), 0.02f);
     }
 
     internal static void MooringPost(KitRecipe r)

@@ -16,15 +16,18 @@ public sealed class Districts
 {
     public const string Quay = "quay", MarketPlace = "market", Core = "old core", Great = "great house", Works = "works", Poor = "poor rows", Upper = "upper town", Later = "new town", Gardens = "gardens";
     public static readonly string[] Kinds = { Quay, MarketPlace, Core, Great, Works, Poor, Upper, Later, Gardens };
-    public const float CityReach = 330f, FordOff = 60f;
+    public const float CityReach = 330f, FordOff = 60f, UpTheFace = 0.7f, InTheFace = 0.8f, NearItsReason = 45f;
 
     public CityRecipe Recipe => read.Recipe;
     public readonly LandRead read;
     public readonly List<District> all = new();
     public readonly int[] of;
-    public readonly LandField fromQuay, fromMarket;
-    public Vector2 quay, seaward, market, great, ford, inland, works, fields;
+    public readonly LandField fromQuay;
+    public LandField fromMarket;
+    public Vector2 quay, seaward, market, great, ford, inland, works, fields, thing, joins;
     public bool hasFord;
+    public GreatWhale whale;
+    public readonly GirthRows body;
 
     public Districts(LandRead read)
     {
@@ -33,6 +36,13 @@ public sealed class Districts
         quay = read.harbour.shore - read.harbour.seaward * 10f;
         seaward = read.harbour.seaward;
         fromQuay = Walk(quay);
+        if (read.town != null)
+        {
+            AsATown(read.town);
+            Named();
+            of = Grown();
+            return;
+        }
         FieldsFound();
         FordFound();
         var fromFord = Walk(ford);
@@ -42,9 +52,40 @@ public sealed class Districts
         fromMarket = Walk(market);
         great = Best(p => InReach(fromMarket, market, p, g.least, g.most), p => -(Sees(p) * g.seen + Mathf.Clamp(read.ridge[p], -2f, 8f) * g.ridge + Mathf.Clamp(read.Height(p) - read.Height(market), 0f, g.heightMost) * g.height - Level(p, 24f) * g.level - fromMarket[p] * g.near - Flooded(p, 24f) * 5f));
         works = Best(p => InReach(fromMarket, market, p, 70f, 250f) && (p - great).magnitude > 110f, p => Downwind(p) * -1.3f + Mathf.Abs(read.toStream[p] - 14f) * 0.03f + (Downstream(p) ? 0f : 1.6f) + Level(p, 22f) * 1.2f + Flooded(p, 14f) * 2f + fromQuay[p] * 0.003f + Mathf.Max(0f, 55f - FreshLines.Off(p, quay, market)) * 0.06f);
+        if (DikeGrid.Of(Recipe))
+        {
+            DikeGrid.Moved(this);
+            fromMarket = Walk(market);
+        }
+        whale = RibRows.Main(read.land, quay);
+        if (whale != null)
+        {
+            market = whale.At(GreatWhale.WidestAt);
+            great = whale.At(1f) + whale.Way(1f) * (g.radius + RibRows.HeadOff);
+            fromMarket = Walk(market);
+        }
+        body = GirthRows.Of(this);
+        if (body != null)
+        {
+            (market, great, fields) = (body.Market, body.Brow, body.Meadow);
+            works = body.TheWetFlank();
+            fromMarket = Walk(market);
+        }
         inland = Along(fields);
         Named();
         of = Grown();
+    }
+
+    void AsATown(TownSite site)
+    {
+        (thing, joins, fields) = (site.thing, site.joins, site.beyond);
+        FordFound();
+        market = Best(p => (p - site.at).magnitude < NearItsReason, p => (p - site.at).magnitude * 0.08f + Level(p, 16f) * 1.5f + Flooded(p, 16f) * 30f);
+        fromMarket = Walk(market);
+        var g = Recipe.great;
+        great = Best(p => InReach(fromMarket, market, p, g.least, g.most), p => -(Sees(p) * g.seen + Mathf.Clamp(read.Height(p) - read.Height(market), 0f, g.heightMost) * g.height - Level(p, 18f) * g.level - fromMarket[p] * g.near - Flooded(p, 18f) * 5f));
+        works = Best(p => InReach(fromMarket, market, p, 26f, 90f) && (p - great).magnitude > 36f, p => (p - thing).magnitude * 0.05f + Level(p, 16f) * 1.2f + Flooded(p, 12f) * 4f);
+        inland = Best(p => InReach(fromMarket, market, p, 40f, 100f) && (p - great).magnitude > 40f && (p - works).magnitude > 40f, p => (p - fields).magnitude * 0.04f + Level(p, 20f) * 1.5f + Flooded(p, 14f) * 4f);
     }
 
     public float Easy(float grade) => 1f + grade * grade * Recipe.climb.minds + Mathf.Max(0f, grade - Recipe.climb.steepFrom) * Recipe.climb.steepMinds;
@@ -107,6 +148,8 @@ public sealed class Districts
             if (read.Height(Vector2.Lerp(eye, p, d / far)) > Mathf.Lerp(from, to, d / far)) return false;
         return true;
     }
+
+    public bool SeenByShips(Vector2 p) => SeenFrom(quay + seaward * 260f, p, 5f);
 
     float Sees(Vector2 p) => (SeenFrom(market, p, 8f) ? 1f : 0f) + (SeenFrom(quay, p, 8f) ? 0.8f : 0f) + (SeenFrom(quay + seaward * 260f, p, 8f) ? 0.8f : 0f);
 
@@ -200,9 +243,13 @@ public sealed class Districts
 
     static Vector2 Toward(Vector2 a, Vector2 b, float far) => a + (b - a).normalized * Mathf.Min(far, (b - a).magnitude * 0.6f);
 
-    Vector2 Upwards() => Best(p => InReach(fromMarket, market, p, 60f, 190f) && (p - great).magnitude is > 52f and < 130f && (p - works).magnitude > 110f, p => Level(p, 28f) * 1.2f - Mathf.Clamp(Vector2.Dot(p - market, read.land.weatherFrom) / 120f, -1f, 1f) + Flooded(p, 20f) * 4f + fromMarket[p] * 0.006f);
+    Vector2 Upwards() => body != null ? body.WhereItIsWarm() : Best(p => InReach(fromMarket, market, p, 60f, 190f) && (p - great).magnitude is > 52f and < 130f && (p - works).magnitude > 110f, p => Level(p, 28f) * 1.2f - Mathf.Clamp(Vector2.Dot(p - market, read.land.weatherFrom) / 120f, -1f, 1f) + Flooded(p, 20f) * 4f + fromMarket[p] * 0.006f - (Recipe.terraces.climbs > 0f && SeenByShips(p) ? 1.5f + read.Height(p) * 0.04f : 0f));
 
     Vector2 Garden() => Best(p => InReach(fromMarket, market, p, 70f, 230f) && (p - works).magnitude > 80f, p => Level(p, 30f) * 1.5f + Mathf.Abs(read.toStream[p] - 26f) * 0.02f - Flooded(p, 20f) * 0.8f + fromMarket[p] * 0.002f);
+
+    bool Faced => Recipe.land.face > 0f;
+
+    bool MayHang(string kind, int c) => !Faced || kind is Quay or MarketPlace or Works or Great || read.land.worn.v[c] >= Recipe.houses.above && read.slope.v[c] > InTheFace;
 
     int[] Grown()
     {
@@ -212,6 +259,7 @@ public sealed class Districts
         float Dear(int a, int b, float step)
         {
             if (h.v[b] < 0.8f) return float.MaxValue;
+            if (Faced) return step * (1f + (read.toStream.v[b] < 3f ? 9f : 0f)) + Mathf.Abs(h.v[b] - h.v[a]) * UpTheFace;
             return step * (1f + read.slope.v[b] * 3f + (read.toStream.v[b] < 3f ? 9f : 0f) + (read.slope.v[b] > read.Steep ? 4f : 0f) + Mathf.Abs(h.v[b] - h.v[a]) / step * 4f);
         }
         var asks = new List<(float own, int d, int c)>();
@@ -220,7 +268,7 @@ public sealed class Districts
             var one = all[d];
             var far = h.Walked(new[] { (h.CellOf(one.at), 0f) }, Dear, null, one.reach * 4f);
             for (int c = 0; c < owner.Length; c++)
-                if (far.v[c] < float.MaxValue && (one.kind == Gardens ? read.slope.v[c] < 0.16f : one.kind is Quay or Works || read.flood.v[c] < 0.5f)) asks.Add((far.v[c] / one.reach + one.before / 100f, d, c));
+                if (far.v[c] < float.MaxValue && MayHang(one.kind, c) && (one.kind == Gardens ? read.slope.v[c] < 0.16f : one.kind is Quay or Works || read.flood.v[c] < 0.5f)) asks.Add((far.v[c] / one.reach + one.before / 100f, d, c));
         }
         asks.Sort((a, b) => a.own != b.own ? a.own.CompareTo(b.own) : a.d != b.d ? a.d.CompareTo(b.d) : a.c.CompareTo(b.c));
         foreach (var (_, d, c) in asks)
@@ -234,5 +282,5 @@ public sealed class Districts
 
     public District At(Vector2 p) => of[read.land.worn.CellOf(p)] is var d && d >= 0 && read.land.worn.Holds(p) ? all[d] : null;
 
-    public District Kind(string kind) => all.First(d => d.kind == kind);
+    public District Kind(string kind) => all.Find(d => d.kind == kind) ?? all.First(d => d.kind == Core);
 }

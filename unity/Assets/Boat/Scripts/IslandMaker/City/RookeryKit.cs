@@ -54,11 +54,12 @@ public static class RookeryKit
     {
         paving = new PavingSubstance(SubstanceKind.Basalt, PavingLaying.Flags),
         floors = KitFloors.FlaggedMain,
-        earthwork = new("rookery.basalt", CityLooks.CliffBare, CityLooks.Mossed, "rookery.guano", "rookery.basalt", "rookery.basalt", CityLooks.CliffDeep, "rookery.basalt", CityLooks.CliffBare, CityLooks.CliffDeep, CityLooks.CliffDeep, "rookery.guano", "rookery.tussock"),
+        earthwork = new("rookery.basalt", CityLooks.CliffBare, CityLooks.Mossed, "rookery.guano", "rookery.basalt", "rookery.basalt", CityLooks.CliffDeep, "rookery.basalt", CityLooks.CliffBare, CityLooks.CliffDeep, CityLooks.CliffDeep, "rookery.guano", "rookery.tussock") { face = CityLooks.BlackCourse, step = CityLooks.BasaltBlocks },
         braced = true,
         dyes = new Color[] { new(0.66f, 0.54f, 0.3f), new(0.43f, 0.46f, 0.48f), new(0.48f, 0.34f, 0.28f) },
         dress = (r, street, house) => SevenCitiesDress.Cliff.Of(r, street, house),
         streetWall = CityLooks.BlackCourse,
+        livingRock = CityLooks.LedgeRock,
         underFloor = Basalt,
         waiting = new[] { "gallery house", "nest-ledge hut", "gannet hall", "egg market", "guano store", "rope lift house", "egg cellar", "net loft", "cave slip", "egg seller", "feather seller", "guano trader", "rock store", "sky burial ledge" },
     });

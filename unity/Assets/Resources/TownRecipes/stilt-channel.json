@@ -1,0 +1,45 @@
+{
+  "kind": "stilt-channel",
+  "name": "Crabwater",
+  "town": {"by": "channel", "least": 260, "most": 620, "room": 56, "thing": "crab pot"},
+  "landing": {"shape": "round"},
+  "market": {"square": {"shape": "basin", "length": 26, "wide": 18, "deck": 5}, "hall": false, "radius": 9, "water": 0},
+  "great": {
+    "square": {"shape": "round"},
+    "type": "smokehouse",
+    "court": "the smoking deck",
+    "alone": false,
+    "wide": 8,
+    "deeps": [10],
+    "radius": 6,
+    "least": 28,
+    "most": 80,
+    "height": 0
+  },
+  "districts": [
+    {"kind": "market", "reach": 30, "wants": 2000, "paint": [0.93, 0.72, 0.3], "why": "decks round a pool where the crab boats tie up"},
+    {"kind": "old core", "homes": 30, "before": 4, "reach": 52, "wants": 9500, "paint": [0.75, 0.38, 0.28], "why": "along the channel, a boat at every stair"},
+    {"kind": "new town", "homes": 14, "before": 12, "reach": 42, "apart": 2, "wants": 6500, "paint": [0.62, 0.55, 0.6], "why": "farther up the mud, where the hives are"}
+  ],
+  "streets": {"mainHalf": 1.9, "sideHalf": 1.6},
+  "ways": [
+    {"name": "Crab Walk", "from": "quay", "to": "market", "main": true, "why": "from the city over the flats"},
+    {"name": "Hive Walk", "from": "market", "to": "fields", "why": "to the mangroves where the honey is"},
+    {"name": "The Way Back", "from": "quay", "to": "city", "main": true, "why": "the walk to the city"}
+  ],
+  "trades": [
+    {"type": "crab seller", "near": "market"},
+    {"type": "workshop", "near": "old core"},
+    {"type": "honey store", "near": "new town"}
+  ],
+  "houses": {
+    "kinds": [
+      {"type": "stilt house", "wide": 5, "deep": 7.4},
+      {"type": "raft hut", "wide": 4.4, "deep": 5, "poor": true}
+    ],
+    "poorIn": [],
+    "greens": ["old core"],
+    "gapEvery": 4
+  },
+  "rowNames": ["Crab", "Ebb", "Prawn", "Root", "Heron", "Mud", "Hive", "Wax", "Pole", "Net"]
+}

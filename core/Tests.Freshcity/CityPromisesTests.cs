@@ -20,7 +20,7 @@ public class CityPromisesTests
         return new FreshCity(FreshIsland.Shape(recipe.land, recipe.seed), GroundLayers.WeatherFrom(recipe.seed), recipe.seed, recipe);
     }
 
-    static IEnumerable<string> Kept
+    public static IEnumerable<string> Kept
     {
         get
         {

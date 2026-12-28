@@ -56,7 +56,7 @@ public sealed class MainWays
     public readonly Districts districts;
     public readonly List<FreshWay> all = new();
     public readonly List<FreshBridge> bridges = new();
-    public static readonly string[] Places = { "quay", "market", "great house", "ford", "fields", "works" };
+    public static readonly string[] Places = { "quay", "market", "great house", "ford", "fields", "works", "thing", "city" };
 
     public CityRecipe Recipe => districts.read.Recipe;
     readonly LandField trodden;
@@ -78,14 +78,19 @@ public sealed class MainWays
         var read = districts.read;
         float own = districts.Cost(a, b, step);
         if (own == float.MaxValue) return own;
+        foreach (var w in read.land.whales)
+            if (w.OnAFoot(read.land.worn.At(b), 3f)) own += step * StreamDear;
         if (read.toStream.v[b] < 2f) own += step * StreamDear / 4f;
         return trodden.v[b] > 0.5f && trodden.v[a] > 0.5f ? own * Trodden : own;
     }
 
-    Vector2 Place(string name) => name switch { "quay" => districts.quay, "market" => districts.market, "great house" => districts.great, "ford" => districts.ford, "fields" => districts.fields, _ => districts.works };
+    Vector2 Place(string name) => name switch { "quay" => districts.quay, "market" => districts.market, "great house" => districts.great, "ford" => districts.ford, "fields" => districts.fields, "thing" => districts.thing, "city" => districts.joins, _ => districts.works };
 
     bool Lay(WayRecipe asked, Vector2 from, Vector2 to)
     {
+        if (DikeGrid.Of(Recipe)) return Straight(asked, DikeGrid.Path(districts, from, to));
+        if (asked.by == WayBy.Spine && districts.whale != null) return Straight(asked, RibRows.Spine(districts));
+        if (asked.by == WayBy.Spine && districts.body != null) return Straight(asked, districts.body.AlongTheBack(from, to));
         var h = districts.read.land.worn;
         var came = new int[h.v.Length];
         int start = h.CellOf(from), end = h.CellOf(to);
@@ -105,12 +110,31 @@ public sealed class MainWays
         else line[0] = OnAWay(line[0]);
         if (last == cells.Count - 1) line[line.Count - 1] = to;
         else line[line.Count - 1] = OnAWay(line[line.Count - 1]);
-        var way = new FreshWay { name = asked.name, why = asked.why, main = asked.main, rank = asked.main ? RoadRank.Major : RoadRank.Minor, half = asked.main ? Recipe.streets.mainHalf : Recipe.streets.sideHalf, outward = asked.to == "fields", stair = asked.by == WayBy.Stair, kind = asked.by == WayBy.Stair ? CityStreetKind.Lane : CityStreetKind.Street };
+        var way = new FreshWay { name = asked.name, why = asked.why, main = asked.main, rank = asked.main ? RoadRank.Major : RoadRank.Minor, half = asked.main ? Recipe.streets.mainHalf : Recipe.streets.sideHalf, outward = asked.to is "fields" or "city" or "thing", stair = asked.by == WayBy.Stair, kind = asked.by == WayBy.Stair ? CityStreetKind.Lane : CityStreetKind.Street };
         foreach (var p in FreshLines.Even(FreshLines.Eased(line, 5), Every)) way.line.Add(new Vector3(p.x, h[p], p.y));
         all.Add(way);
+        Trod(way);
+        return true;
+    }
+
+    void Trod(FreshWay way)
+    {
+        var h = districts.read.land.worn;
         foreach (var p in way.line)
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++) trodden.v[h.CellOf(new Vector2(p.x + dx * h.cell, p.z + dy * h.cell))] = 1f;
+    }
+
+    bool Straight(WayRecipe asked, List<Vector2> line)
+    {
+        bool On(Vector2 p) => all.Exists(w => w.Nearest(p, out _) < 1f);
+        while (line.Count > 1 && On(line[0]) && On(line[1])) line.RemoveAt(0);
+        while (line.Count > 1 && On(line[line.Count - 1]) && On(line[line.Count - 2])) line.RemoveAt(line.Count - 1);
+        if (line.Count < 3) return false;
+        var way = new FreshWay { name = asked.name, why = asked.why, main = asked.main, rank = asked.main ? RoadRank.Major : RoadRank.Minor, half = asked.main ? Recipe.streets.mainHalf : Recipe.streets.sideHalf, outward = asked.to == "fields", kind = CityStreetKind.Street };
+        foreach (var p in line) way.line.Add(new Vector3(p.x, districts.read.land.worn[p], p.y));
+        all.Add(way);
+        Trod(way);
         return true;
     }
 

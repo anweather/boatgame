@@ -5,7 +5,7 @@ public enum KitPart { Post, Beam, Lashing, Plank, Decking, Pitch, Panel, Footing
 
 public enum SolidShape { Box, Prism, Pyramid, Round, Cone, Dome, Thatch, RoundThatch, Smooth }
 
-public enum BoneForm { Fitted, Plain, AlongX, AlongY, AlongZ, Rib, Whole }
+public enum BoneForm { Fitted, Plain, AlongX, AlongY, AlongZ, Rib, Whole, InARow, OverARow, InTheGround }
 
 public readonly struct KitSolid
 {

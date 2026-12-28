@@ -17,7 +17,7 @@ public sealed class FreshPlot
 
 public sealed class FreshPlots
 {
-    public const float Off = 0.35f, OffLevel = 0.45f, RowBreak = 2.2f, RoundEvery = 0.5f;
+    public const float Off = 0.35f, OffLevel = 0.45f, RowBreak = 2.2f, RoundEvery = 0.5f, NextTo = 0.03f, Keeps = 0.6f, StepApart = 1f, StepLeast = 0.5f;
 
     CityRecipe Recipe => level.Recipe;
     float GreenPad => Recipe.ground.greenPad;
@@ -30,6 +30,10 @@ public sealed class FreshPlots
     public readonly List<FreshPlot> all = new();
     public readonly List<string> without = new();
     public readonly List<FreshPlot> greens = new();
+    public readonly List<SquareOblong> pans = new();
+    public readonly FreshPlot hard;
+    public readonly List<PanWork> panWork = new();
+    readonly FreshPlot lane;
 
     public FreshPlots(SideStreets streets)
     {
@@ -37,14 +41,21 @@ public sealed class FreshPlots
         level = streets.level;
         districts = level.main.districts;
         Hall();
+        InTheMiddle();
+        hard = BoatHard.Of(level);
+        lane = hard == null ? null : BoatHard.LaneTo(level, hard);
         foreach (var (type, near, wide, deep, role) in Works()) Placed(type, near, wide, deep, role);
         Mill();
         foreach (var near in Recipe.houses.greens) Green(near);
         RoundTheCourts();
         Homes(true);
         Homes(false);
-        level.Bared(q => all.Exists(o => (o.at - q).sqrMagnitude < 900f && new SquareOblong(o.at, o.front, o.wide, o.deep).Off(q) < 0.3f));
-        _ = new FreshBanks(level, all.Concat(greens).ToList());
+        level.Bared(q => all.Exists(o => (o.at - q).sqrMagnitude < 900f && new SquareOblong(o.at, o.front, o.wide, o.deep).Off(q) < Keeps));
+        if (!LashedGround.Of(Recipe)) _ = new FreshBanks(level, all.Concat(greens).ToList());
+        LashedGround.GivenBack(level, all.Concat(greens));
+        if (!DikeGrid.Of(Recipe)) return;
+        panWork = PanWork.Of(level, all.Concat(greens).ToList(), hard, lane);
+        pans.AddRange(new DikesAndPans(level, all.Concat(greens).Concat(panWork.Select(p => p.stand)).Concat(new[] { hard, lane }.Where(p => p != null)).ToList()).pans);
     }
 
     IEnumerable<(string type, string near, float wide, float deep, BuildingRole role)> Works()
@@ -57,6 +68,13 @@ public sealed class FreshPlots
         var hall = new FreshPlot { type = Recipe.great.type, role = BuildingRole.Great, at = level.hallAt, front = level.hallFront, wide = level.HallWide, deep = level.hallDeep, y = level.courts[2].y, district = districts.Kind(Districts.Great) };
         Pad(hall);
         all.Add(hall);
+    }
+
+    void InTheMiddle()
+    {
+        if (Recipe.market.middle == null) return;
+        var c = level.courts[1];
+        all.Add(new FreshPlot { type = Recipe.market.middle, role = BuildingRole.Works, at = c.at, front = (districts.quay - c.at).normalized, wide = Recipe.market.middleWide, deep = Recipe.market.middleWide, y = c.y, district = districts.Kind(Districts.MarketPlace) });
     }
 
     void Mill()
@@ -107,13 +125,15 @@ public sealed class FreshPlots
         }
     }
 
-    void Pad(FreshPlot p) => level.Pad(p.at, p.front, p.wide + 2f, p.deep + 2f, p.y, p.type, q => all.Exists(o => o != p && new SquareOblong(o.at, o.front, o.wide, o.deep).Off(q) < 0.03f));
+    void Pad(FreshPlot p) => level.Pad(p.at, p.front, p.wide + 2f, p.deep + 2f, p.y, p.type, q => all.Exists(o => o != p && new SquareOblong(o.at, o.front, o.wide, o.deep).Off(q) < NextTo));
 
     static IEnumerable<Vector2> Within(FreshPlot p, float past)
     {
         var side = new Vector2(p.front.y, -p.front.x);
-        for (float y = -p.deep * 0.5f - past; y <= p.deep * 0.5f + past; y += 0.7f)
-            for (float x = -p.wide * 0.5f - past; x <= p.wide * 0.5f + past; x += 0.7f) yield return p.at + p.front * y + side * x;
+        float wide = p.wide + past * 2f, deep = p.deep + past * 2f;
+        int across = Mathf.CeilToInt(wide / 0.7f), back = Mathf.CeilToInt(deep / 0.7f);
+        for (int j = 0; j <= back; j++)
+            for (int i = 0; i <= across; i++) yield return p.at + p.front * (deep * (j / (float)back - 0.5f)) + side * (wide * (i / (float)across - 0.5f));
     }
 
     float Uneven(FreshPlot p, float y)
@@ -125,19 +145,25 @@ public sealed class FreshPlots
 
     bool Free(FreshPlot p, bool levelled = true, float apart = 0.05f)
     {
+        if (p.Home && p.y < Recipe.houses.above - StepLeast || LashedGround.TooHigh(level, p)) return false;
         var box = new SquareOblong(p.at, p.front, p.wide, p.deep);
         if (level.BeforeTheShips(p.at) || !level.ground.Holds(p.at + new Vector2(30f, 30f)) || !level.ground.Holds(p.at - new Vector2(30f, 30f))) return false;
+        foreach (var w in level.read.land.whales)
+            foreach (var r in w.ribs)
+                if (box.Off(r.Foot(1)) < GreatWhale.FootRound || box.Off(r.Foot(-1)) < GreatWhale.FootRound) return false;
+        if (hard != null && BoatHard.Keeps(hard, lane, box)) return false;
         foreach (var g in greens)
             if (box.Meets(new SquareOblong(g.at, g.front, g.wide, g.deep), 0.3f)) return false;
         foreach (var o in all)
-            if (box.Meets(new SquareOblong(o.at, o.front, o.wide, o.deep), apart)) return false;
+            if (box.Meets(new SquareOblong(o.at, o.front, o.wide, o.deep), Mathf.Abs(o.y - p.y) > StepLeast ? Mathf.Max(apart, StepApart) : apart)) return false;
         foreach (var c in level.courts)
-            if (box.Off(c.at) < c.radius + 0.3f) return false;
+            if (c.form == null ? box.Off(c.at) < c.radius + 0.3f : InTheCourt(p, c)) return false;
         foreach (var c in streets.corners)
             if (SideStreets.Square(c) && box.Off(c.at) < 4.4f) return false;
         foreach (var q in Within(p, 0f))
         {
             if (level.before[q] < 0.4f || level.read.toStream[q] < 5f || level.read.flood[q] > 0.5f && level.before[q] > level.read.WavesReach) return false;
+            if (p.role != BuildingRole.Great && level.OnALedge(q)) return false;
             if (levelled && Mathf.Abs(level.ground[q] - p.y) > OffLevel) return false;
         }
         int across = Mathf.CeilToInt(p.wide / 3f), back = Mathf.CeilToInt(p.deep / 3f);
@@ -146,9 +172,17 @@ public sealed class FreshPlots
             if (w.Nearest(p.at, out _) > (p.wide + p.deep) * 0.5f + w.half) continue;
             for (int i = 0; i <= across; i++)
                 for (int j = 0; j <= back; j++)
-                    if (w.Nearest(box.At(i * 2f / across - 1f, j * 2f / back - 1f), out _) < w.half + (w == p.on || p.on == null ? 0.15f : Levelled.Shoulder + 0.2f)) return false;
+                    if (w.Nearest(box.At(i * 2f / across - 1f, j * 2f / back - 1f), out float high) < w.half + (w == p.on || p.on == null && Mathf.Abs(high - p.y) < StepLeast ? 0.15f : Levelled.Shoulder + 0.2f)) return false;
         }
         return true;
+    }
+
+    static bool InTheCourt(FreshPlot p, FreshCourt c)
+    {
+        if ((p.at - c.at).magnitude > c.radius + p.wide + p.deep) return false;
+        foreach (var q in Within(p, 0f))
+            if (c.Off(q) < 0.3f) return true;
+        return false;
     }
 
     IEnumerable<(FreshPlot p, float along)> Fronts(FreshWay w, int side, float wide, float deep, float step)
@@ -157,12 +191,13 @@ public sealed class FreshPlots
         for (int k = 1; k < w.line.Count; k++)
         {
             float far = (w.Flat(k) - w.Flat(k - 1)).magnitude;
-            for (float t = 0f; t < far; t += step)
+            bool drop = Recipe.ground.rock && Stairways.OnlyUphill(level, w, k, Levelled.Side(w, k, side));
+            for (float t = 0f; t < far && !drop; t += step)
             {
                 float share = t / far;
                 var way = Vector2.Lerp(Levelled.Side(w, k - 1, side), Levelled.Side(w, k, side), share).normalized;
                 var at = Vector2.Lerp(w.Flat(k - 1), w.Flat(k), share);
-                yield return (new FreshPlot { front = -way, at = at + way * (w.half + Off + deep * 0.5f), wide = wide, deep = deep, y = Mathf.Lerp(w.line[k - 1].y, w.line[k].y, share), on = w }, along + t);
+                yield return (new FreshPlot { front = -way, at = at + way * (w.half + (LashedGround.Of(Recipe) ? LashedGround.SetBack : Off) + deep * 0.5f), wide = wide, deep = deep, y = Mathf.Lerp(w.line[k - 1].y, w.line[k].y, share), on = w }, along + t);
             }
             along += far;
         }
@@ -187,7 +222,10 @@ public sealed class FreshPlots
             least = cost;
             best = p;
         }
-        if (court != null)
+        if (court?.form != null)
+            foreach (var (on, way, from, left) in court.form.AlongTheRim(1f))
+                if (Mathf.Min(from, left) > wide * 0.3f) Try(new FreshPlot { front = -way, at = on + way * (0.6f + deep * 0.5f), wide = wide, deep = deep, y = court.YAt(on) }, -30f);
+        if (court != null && court.form == null)
             for (int k = 0; k < 60; k++)
             {
                 float a = k * Mathf.PI / 30f;
@@ -212,6 +250,11 @@ public sealed class FreshPlots
     {
         foreach (var c in level.courts)
         {
+            if (c.form != null)
+            {
+                RoundTheRim(c);
+                continue;
+            }
             float free = 0f, round = c.radius * Mathf.PI * 2f, first = -1f;
             for (float along = 0f; along < round - Mathf.Max(0f, first); along += RoundEvery)
             {
@@ -225,6 +268,27 @@ public sealed class FreshPlots
                 all.Add(home);
                 if (first < 0f) first = home.wide * 0.5f - along;
                 free = along + home.wide * (1f + home.deep * 0.25f / c.radius) + 0.3f;
+            }
+        }
+    }
+
+    void RoundTheRim(FreshCourt c)
+    {
+        float free = 0f;
+        foreach (var (on, way, from, left) in c.form.AlongTheRim(RoundEvery))
+        {
+            if (from <= 0f) free = 0f;
+            if (from < free) continue;
+            var d = districts.At(on + way * 5f) ?? districts.At(c.at);
+            if (!Levelled.Dense(d) || Alone(d) || Full(d)) continue;
+            foreach (var kind in Recipe.houses.kinds)
+            {
+                if (Mathf.Min(from, left) < kind.wide * 0.5f) continue;
+                var p = new FreshPlot { type = kind.type, role = kind.poor ? BuildingRole.PoorHouse : BuildingRole.House, front = -way, at = on + way * (0.6f + kind.deep * 0.5f), wide = kind.wide, deep = kind.deep, y = c.YAt(on), district = d };
+                if (!Stood(p)) continue;
+                all.Add(p);
+                free = from + kind.wide + 0.15f;
+                break;
             }
         }
     }

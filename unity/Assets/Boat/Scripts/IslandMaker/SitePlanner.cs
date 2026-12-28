@@ -132,7 +132,7 @@ public static class SitePlanner
         public List<Vector2> landings;
     }
 
-    public static IslandSites Plan(IslandShape shape, SiteGrant grant = SiteGrant.Own)
+    public static IslandSites Plan(IslandShape shape, SiteGrant grant = SiteGrant.Own, CityPlan first = null)
     {
         HillWater.Lay(shape, grant != SiteGrant.City);
         var g = Read(shape);
@@ -146,7 +146,7 @@ public static class SitePlanner
 
         if (grant == SiteGrant.City)
         {
-            var city = Put(shape, g, plan, SiteTypes.Find("city"), 1f, 9) ?? Put(shape, g, plan, SiteTypes.Find("city"), Tightest, 9) ?? AtLanding(shape, g, SiteTypes.Find("city"));
+            var city = first != null ? Made(shape, SiteTypes.Find("city"), first.market, shape.Height(first.market), 9) : Put(shape, g, plan, SiteTypes.Find("city"), 1f, 9) ?? Put(shape, g, plan, SiteTypes.Find("city"), Tightest, 9) ?? AtLanding(shape, g, SiteTypes.Find("city"));
             plan.sites.Add(city);
         }
         else if (plan.profile == IslandProfile.Destination && Place(shape, g, plan, SiteTier.Great, 1, 10) == 0) plan.profile = IslandProfile.Outpost;

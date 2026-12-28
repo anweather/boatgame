@@ -17,10 +17,18 @@ public static class RecipeRead
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    public static CityRecipe Of(string text, string file = "the recipe")
+    public static CityRecipe Of(string text, string file = "the recipe") => Whole(new CityRecipe(), text, file);
+
+    public static CityRecipe Town(string city, string town, string file)
+    {
+        var recipe = Of(city, "the city of " + file);
+        recipe.high = null;
+        return Whole(recipe, town, file);
+    }
+
+    static CityRecipe Whole(CityRecipe recipe, string text, string file)
     {
         var wrong = new List<string>();
-        var recipe = new CityRecipe();
         try
         {
             var whole = new RecipeText(text).Whole();
@@ -127,6 +135,8 @@ public static class RecipeRead
 
     static void Checked(CityRecipe r, List<string> wrong)
     {
+        foreach (var (which, square) in new[] { ("landing", r.landing), ("market.square", r.market.square), ("great.square", r.great.square) })
+            if (Array.IndexOf(SquareForm.Shapes, square.shape) < 0) wrong.Add($"{which}: no shape \"{square.shape}\"; it may be {string.Join(", ", SquareForm.Shapes)}");
         void Must(string name, object value, string what)
         {
             if (value == null || value is ICollection { Count: 0 }) wrong.Add($"\"{name}\" is not said: {what}");
@@ -147,7 +157,7 @@ public static class RecipeRead
             foreach (string type in r.TypesNamed().Distinct())
                 if (theme.buildings.All(b => b.name != type)) wrong.Add($"the kit of \"{r.theme}\" has no building called \"{type}\"{Near(type ?? "", theme.buildings.Select(b => b.name))}");
         if (theme != null)
-            foreach (string kind in r.things.poor.Concat(r.things.doors).Concat(r.things.shore).Append(r.things.shrine).Append(r.things.afloat ?? r.things.shrine).Distinct())
+            foreach (string kind in r.things.poor.Concat(r.things.doors).Concat(r.things.shore).Concat(r.things.pans).Append(r.things.shrine).Append(r.things.afloat ?? r.things.shrine).Append(r.things.empty ?? r.things.shrine).Append(r.things.edge ?? r.things.shrine).Append(r.things.end ?? r.things.shrine).Distinct())
                 if (!CityRecipes.HasThing(theme, kind)) wrong.Add($"\"things\": the kit of \"{r.theme}\" has no \"{kind}\"; it has {string.Join(", ", CityThemes.KitOf(theme).furniture.Select(f => f.name))}");
         foreach (var d in r.districts)
         {
@@ -155,15 +165,16 @@ public static class RecipeRead
             if (string.IsNullOrWhiteSpace(d.why)) wrong.Add($"\"districts\": the {d.kind} does not say why it lies there");
             if (d.paint.Length != 3) wrong.Add($"\"districts\": the paint of the {d.kind} is three numbers");
         }
-        foreach (string needed in new[] { Districts.Quay, Districts.MarketPlace, Districts.Great, Districts.Works })
-            if (r.District(needed) == null) wrong.Add($"\"districts\": every city has its {needed}, and this one says none");
+        foreach (string needed in r.town != null ? new[] { Districts.MarketPlace, Districts.Core } : new[] { Districts.Quay, Districts.MarketPlace, Districts.Great, Districts.Works })
+            if (r.District(needed) == null) wrong.Add($"\"districts\": every {(r.town != null ? "town" : "city")} has its {needed}, and this one says none");
+        if (r.town?.thing != null && theme != null && !CityRecipes.HasThing(theme, r.town.thing)) wrong.Add($"\"town.thing\": the kit of \"{r.theme}\" has no \"{r.town.thing}\"");
         foreach (var (near, by) in r.trades.Select(t => (t.near, $"the {t.type}")).Concat(r.high == null ? Array.Empty<(string, string)>() : new[] { (r.high.near, $"the {r.high.type}") }).Concat(r.houses.greens.Select(g => (g, "a green"))).Concat(r.houses.poorIn.Select(p => (p, "the poor"))))
             if (r.District(near) == null) wrong.Add($"{by} is to lie by \"{near}\", which is none of its districts{Near(near ?? "", r.districts.Select(d => d.kind ?? ""))}");
         foreach (var w in r.ways)
             foreach (string place in new[] { w.from, w.to })
                 if (!MainWays.Places.Contains(place)) wrong.Add($"\"ways\": {w.name} goes by \"{place}\"{Near(place ?? "", MainWays.Places)}");
-        if (r.land.flats > 0f && r.things.afloat == null) wrong.Add("\"things.afloat\" is not said: what lies in the channels between the flats");
-        if (r.ground.by == LevelledBy.Boards && r.land.flats <= 0f) wrong.Add("\"ground.by\" says boards, and \"land.flats\" says there is no water to lay them over");
+        if (r.ground.by == LevelledBy.Boards && r.things.afloat == null) wrong.Add("\"things.afloat\" is not said: what lies in the channels between the flats");
+        if (r.ground.by is LevelledBy.Boards or LevelledBy.Dikes && r.land.flats <= 0f) wrong.Add("\"ground.by\" says boards or dikes, and \"land.flats\" says there is no water to lay them over");
         if (r.Homes == 0) wrong.Add("\"districts\": none says how many homes it has");
         if (!SideStreets.CornerReasons.Contains(r.streets.unevenCorner)) wrong.Add($"\"streets.unevenCorner\": nothing called \"{r.streets.unevenCorner}\" can stand at a corner");
         if (r.great.deeps.Length == 0) wrong.Add("\"great.deeps\": the great building has no depth");
