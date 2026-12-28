@@ -14,7 +14,8 @@
   - macOS lets a library take another's place like this only when the main program itself is linked to it. So the main program is linked again
     from the source Unity gives with its player, six lines, and the app is signed (`tools/make/code-together.mjs`).
 - **How sure it is.** The game's own crash (three in four days in December) was never made to happen on purpose, with the library or without: 0 of 59
-  starts fell without it. The proof is beside the game:
+  starts fell without it. It was caught by chance on 28 December, on a build without the library, in a run made for another fault. The address it jumped to fits
+  this cause and does not prove it. The proof is beside the game:
 
   | | without | with |
   |---|---|---|
@@ -24,6 +25,8 @@
 
   With it 30 of 30 starts reached the dock, the worlds are the same to the last digit, and neither the start nor the frame rate changed. **Only one
   Mac was tried:** an M2 Pro with macOS 15. On an Intel Mac the library does nothing: that Mono, as its code reads, has no such stubs.
+- **The hang at quitting is another fault,** seen once: the low work's threads are now told to stop and woken as a build quits, which takes away its likely ground.
+  In 85 quits it hung neither with that nor without, so it is not shown to be gone.
 - **Why not IL2CPP,** which compiles nothing while the game runs: it does not make the same world. Of twelve islands made in both players none came out equal to
   Mono's, since Mono rounds its sums later. Friends on a Mac and a PC would not stand on the same ground, unless everybody moved to it. The numbers are on #1791.
 - **After a Unity update, look at these,** in this order:
