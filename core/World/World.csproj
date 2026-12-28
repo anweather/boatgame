@@ -319,6 +319,7 @@
     <Compile Include="$(Game)LandPlan/MilkyFall.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RimTurf.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RockSkin.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/SkinCorner.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RockBreaking.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RockSettling.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RockClearance.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1177,6 +1178,8 @@
     <Compile Include="$(Game)City/Game/NearIsleMade.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/NearIsleGround.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageLaid.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/PrintSum.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/WorldPrint.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/ClothOnTheBoard.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeIslandGround.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TalkHum.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

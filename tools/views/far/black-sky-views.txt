@@ -1,0 +1,4 @@
+# #1779: the head turned at 200 degrees a second past home's island at noon, one way and the other: no black dot in the sky beside land (tools/check/guards/black-sky.mjs)
+# name  hour  place  yaw  pitch  fov  weather  with  near
+right    12    sea:300,1.7        200      8    70  film=1,turn=200,png=1             -       -
+left     12    sea:300,1.7        380      8    70  film=1,turn=-200,png=1            -       -

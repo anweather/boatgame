@@ -6,6 +6,7 @@ public sealed class WordsUnderShown : MonoBehaviour
     const float High = 0.034f, FromBelow = 0.045f, Wide = 0.62f;
 
     static WordsUnderShown instance;
+    readonly GUIContent said = new();
     GUIStyle words, name_;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -39,7 +40,7 @@ public sealed class WordsUnderShown : MonoBehaviour
         float high = Screen.height * High * MenuWords.WordsSizes[Settings.WordsSize], wide = Screen.width * Wide;
         words.fontSize = Mathf.RoundToInt(high);
         name_.fontSize = Mathf.RoundToInt(high * 0.72f);
-        var said = new GUIContent(WordsUnder.Words);
+        said.text = WordsUnder.Words;
         bool named = !string.IsNullOrEmpty(WordsUnder.Name);
         float tall = words.CalcHeight(said, wide), above = named ? high * 1.05f : 0f, pad = high * 0.4f;
         var all = new Rect((Screen.width - wide) * 0.5f - pad, Screen.height * (1f - FromBelow) - tall - above - pad, wide + pad * 2f, tall + above + pad * 1.5f);

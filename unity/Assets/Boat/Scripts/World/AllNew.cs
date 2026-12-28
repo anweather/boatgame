@@ -126,6 +126,15 @@ public static class AllNew
         return all.ToArray();
     }
 
+    public const string AsPlayed = "the game as played", OfBefore = "the game of before";
+
+    public static string GameOf(string[] given)
+    {
+        if (!Typed(given, Flag)) return OfBefore;
+        var left = LeftOut(given);
+        return left.Count == 0 ? AsPlayed : $"{AsPlayed} without {string.Join(" ", left)}";
+    }
+
     public static string Said(string[] given)
     {
         var on = new List<string>();

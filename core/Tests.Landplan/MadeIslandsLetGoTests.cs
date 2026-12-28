@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
-// A generated island made in the background is let go again once the eye is far from it (I13), so a long sail does not keep every island it passed; asked for again, it is given as its outline and made again.
+// A generated island made in the background is let go again once the eye is far from it (I13), so a long sail does not keep every island it passed; asked for again, it is given as its outline and made again. Nearer than that, an island made whole is kept whole until the eye is 6.5 km off it, and is its coarse self from there on.
 [NonParallelizable, Property("Alone", "puts the made islands in place of the hand-made ones (IslandPlan.Source), which every island fixture reads")]
 public class MadeIslandsLetGoTests
 {
@@ -44,6 +44,37 @@ public class MadeIslandsLetGoTests
 
         IslandPlan.Focus = islet;
         Until(() => !At(islet, near).outline, "the islet made again");
+        Assert.That(source.Failed, Is.Null);
+    }
+
+    static void LookFrom(Vector2 eye, List<IslandPlan> near)
+    {
+        IslandPlan.Focus = eye;
+        IslandPlan.Near(1, eye, 40000f, near);
+    }
+
+    static bool Whole(IslandPlan plan) => !plan.outline && !plan.coarse;
+
+    [Test]
+    public void AWholeIslandIsKeptWholeToSixAndAHalfKilometresAndIsCoarseAgainPastIt()
+    {
+        const float StillWhole = 6300f, CoarseAgain = 6700f;
+        var source = MadeIslands.Use(true);
+        var islet = new Vector2(-5370f, -6324f);
+        var near = new List<IslandPlan>();
+        LookFrom(islet, near);
+        Until(() => Whole(At(islet, near)), "the islet made whole");
+        float reach = At(islet, near).half;
+
+        LookFrom(islet + new Vector2(reach + StillWhole, 0f), near);
+        Until(() => source.Busy(IslandPlan.Focus) == 0, "the islands near the first stop made");
+        Assert.That(source.Waiting, Is.GreaterThan(0), "islands further off wait, so the maker still looks");
+        System.Threading.Thread.Sleep((int)(MadeIslands.LookAgainEvery * 4000f));
+        Assert.That(Whole(At(islet, near)), Is.True, "whole while the eye is 6.3 km off");
+
+        LookFrom(islet + new Vector2(reach + CoarseAgain, 0f), near);
+        Until(() => At(islet, near).coarse, "the islet coarse again with the eye 6.7 km off");
+        Assert.That(At(islet, near).outline, Is.False);
         Assert.That(source.Failed, Is.Null);
     }
 }

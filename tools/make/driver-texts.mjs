@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // The shaders' texts for the Mac's driver put in a build (unity/docs/first-met.md): starts the fresh build with -take-texts, which makes every recorded form ready and writes down what Unity then hands to the driver, puts that beside the recording in the build, and signs the build again. A text is as this build made it, so another build's is of no use, and a build with none makes nothing ready ahead. island-files.mjs runs it on the Mac.
-import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { here, normalGame, playing, runGame } from '../lib/machine.mjs';
 import { kinds } from '../lib/firstmet.mjs';
+import { signed } from './code-together.mjs';
 
 const usage = `node tools/make/driver-texts.mjs [--build <folder>]     on the Mac only, after build.mjs: some 40 seconds, a window open`;
 
@@ -18,7 +18,7 @@ export function keptSaid(log) {
   return m ? { texts: Number(m[1]), functions: Number(m[2]), chapters: Number(m[3]), kb: Number(m[4]), leftOut: Number(m[5]) } : null;
 }
 
-export async function shipTexts(build, { run = runGame, sign = (app) => execFileSync('codesign', ['--force', '--deep', '--sign', '-', app], { stdio: 'inherit' }) } = {}) {
+export async function shipTexts(build, { run = runGame, sign = signed } = {}) {
   if (!existsSync(recordingIn(build))) return null;
   const exe = path.join(build, path.relative(here.folder, here.game)), work = path.join(tmpdir(), `driver-texts-${process.pid}`), made = path.join(work, 'driver-texts.pack'), log = path.join(work, 'game.log');
   rmSync(packIn(build), { force: true });

@@ -1,0 +1,21 @@
+Code Type:       ARM64
+Physical footprint:         3.5G
+
+REGION TYPE                    START - END         [ VSIZE  RSDNT  DIRTY   SWAP] PRT/MAX SHRMOD PURGE    REGION DETAIL
+mapped file                 107cdc000-107ce8000    [   48K    16K     0K     0K] r-x/rwx
+__TEXT                      107d18000-107d24000    [   48K    16K     0K     0K] r-x/rwx
+__TEXT                      108284000-109dec000    [ 27.4M  18.6M     0K     0K] r-x/rwx
+VM_ALLOCATE                 47a014000-47a054000    [  256K   256K   256K     0K] rw-/rwx SM=PRV  
+VM_ALLOCATE                 47a054000-47a094000    [  256K    64K    64K     0K] rw-/rwx SM=PRV  
+VM_ALLOCATE                 800000000-800040000    [  256K    16K    16K     0K] rwx/rwx SM=PRV  
+VM_ALLOCATE                 800040000-800044000    [   16K    16K    16K     0K] rw-/rwx SM=ZER  
+VM_ALLOCATE                 8000a0000-8000e0000    [  256K   192K   192K     0K] rwx/rwx SM=PRV  
+VM_ALLOCATE                 8000e0000-8000e4000    [   16K    16K    16K     0K] rw-/rwx SM=PRV  
+VM_ALLOCATE                 8000e4000-8000e8000    [   16K    16K    16K     0K] rw-/rwx SM=PRV  
+VM_ALLOCATE                 8000e8000-8000ec000    [   16K    16K    16K     0K] rw-/rwx SM=PRV  
+VM_ALLOCATE                 8000ec000-80012c000    [  256K   192K   192K     0K] rwx/rwx SM=PRV  
+VM_ALLOCATE                 80012c000-80016c000    [  256K   192K   192K     0K] rwx/rwx SM=PRV  
+VM_ALLOCATE                 80016c000-8001ac000    [  256K    48K    48K   144K] rwx/rwx SM=PRV  
+VM_ALLOCATE                 802414000-802454000    [  256K   192K   192K     0K] rwx/rwx SM=PRV  
+VM_ALLOCATE                 802454000-802494000    [  256K    16K    16K     0K] rwx/rwx SM=PRV  
+MALLOC_NANO              600000000000-600020000000 [512.0M  29.8M  29.7M   848K] rw-/rwx

@@ -144,7 +144,7 @@ public static partial class IslandPlantShapes
         return b.Done(0f);
     }
 
-    static ForestShapes.Shape DesertRose(int shape, Level level)
+    static ForestShapes.Shape DesertRose(Level level)
     {
         var b = new PlantBrush(33900) { Gloss = 0.25f };
         int petals = By(level, 26, 18, 9);
@@ -233,7 +233,7 @@ public static partial class IslandPlantShapes
         return b.Done(0f);
     }
 
-    static ForestShapes.Shape IceWindow(int shape, Level level)
+    static ForestShapes.Shape IceWindow(Level level)
     {
         var b = new PlantBrush(36300) { Gloss = 0.8f };
         int parts = By(level, 12, 9, 6);

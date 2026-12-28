@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
 
-// The one kept save being written (#1730): what was gathered on the frame's thread is made into text and put in the store on a worker (LowWork), one at a time; whoever keeps the game asks for the end of it once (Ended), and waits for it before a load or as the game is left (Finish). What fails is handed back, never thrown into the game.
+// The one kept save being written (#1730): what was gathered on the frame's thread is made into text and put in the store on a worker (LowWork), one at a time; whoever keeps the game asks for the end of it once (Ended), and waits for it before a load or as the game is left (Finish), writing it there and then if no worker has begun it, for as the game is left the workers may be gone. What fails is handed back, never thrown into the game.
 public sealed class KeptWriting
 {
     Task writing;
@@ -25,7 +25,7 @@ public sealed class KeptWriting
     public bool Finish(int milliseconds)
     {
         if (writing == null) return true;
-        try { return writing.Wait(milliseconds); }
+        try { return LowWork.DoneHere(writing) || writing.Wait(milliseconds); }
         catch (System.AggregateException) { return true; }
     }
 }

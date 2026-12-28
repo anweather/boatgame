@@ -1,5 +1,5 @@
 // The module map (R01, D22; tools/work/modules.txt): which module each file under unity/Assets/Boat/ is in and which others it may use, the references between modules found in the C# (a type defined in one file named in another) and the shaders (an include, a shader global read against the C# that writes it, a shader loaded by name), and the reaches the map does not allow, held against tools/work/modules-known.txt so their count may only fall.
-import { blanked } from './csharp.mjs';
+import { blanked, once } from './csharp.mjs';
 import { writes } from './globals.mjs';
 
 export const boat = 'unity/Assets/Boat/';
@@ -29,6 +29,12 @@ export function readMap(text) {
 const pattern = (at) => new RegExp('^' + at.split('').map((c) => (c === '*' ? '[^/]*' : c.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))).join('') + (at.endsWith('/') || at.endsWith('*') ? '' : '$'));
 
 export function moduleOf(path, map) {
+  map.homes ??= new Map();
+  if (!map.homes.has(path)) map.homes.set(path, homeIn(path, map));
+  return map.homes.get(path);
+}
+
+function homeIn(path, map) {
   if (!path.startsWith(boat)) return null;
   const inner = path.slice(boat.length).replace(/\.meta$/, '');
   let best = null;
@@ -54,24 +60,25 @@ function outermost(code) {
   return out;
 }
 
-export function typesIn(text, nested = false) {
-  const code = nested ? blanked(text) : outermost(blanked(text));
+const typesOf = { true: once((text) => typesOfCode(blanked(text))), false: once((text) => typesOfCode(outermost(blanked(text)))) };
+
+export const typesIn = (text, nested = false) => typesOf[Boolean(nested)](text);
+
+function typesOfCode(code) {
   const names = new Set();
   for (const m of code.matchAll(/\b(?:class|struct|interface|enum|record)\s+([A-Za-z_]\w*)/g)) names.add(m[1]);
   for (const m of code.matchAll(/\bdelegate\s+[\w<>\[\],.?\s]+?\s+([A-Za-z_]\w*)\s*[<(]/g)) names.add(m[1]);
   return names;
 }
 
-export function withoutEnumBodies(code) {
-  return code.replace(/\benum\s+\w+[^{;]*\{[^}]*\}/g, (s) => s.replace(/[^\n]/g, ' '));
-}
+export const withoutEnumBodies = once((code) => code.replace(/\benum\s+\w+[^{;]*\{[^}]*\}/g, (s) => s.replace(/[^\n]/g, ' ')));
 
-export function membersIn(code) {
+export const membersIn = once((code) => {
   const names = new Set();
   for (const m of code.matchAll(/([\w>\])?]+)\s+([A-Z]\w*)\s*(?=[;={(]|=>)/g)) if (!keywords.has(m[1])) names.add(m[2]);
   for (const m of code.matchAll(/\bconst\s+[\w.]+\s+([^;{}]*);/g)) for (const n of m[1].matchAll(/(?:^|,)\s*([A-Z]\w*)\s*=(?!=)/g)) names.add(n[1]);
   return names;
-}
+});
 
 export function strictUse(code, at, name) {
   const before = code.slice(Math.max(0, at - 12), at);

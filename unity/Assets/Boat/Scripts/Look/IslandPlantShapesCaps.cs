@@ -251,7 +251,7 @@ public static partial class IslandPlantShapes
         return b.Done(0f);
     }
 
-    static ForestShapes.Shape WindFlutes(int shape, Level level)
+    static ForestShapes.Shape WindFlutes(Level level)
     {
         var b = new PlantBrush(55500);
         foreach (float side in new[] { -1f, 1f }) b.Tube(new[] { V(side * 1.7f, -0.3f, 0f), V(side * 1.62f, 3.3f, 0f) }, new[] { 0.09f, 0.075f }, By(level, 7, 5, 3), CulmGrey, CulmPale, 0.05f);
@@ -335,7 +335,7 @@ public static partial class IslandPlantShapes
         return b.Done(0f);
     }
 
-    static ForestShapes.Shape EggSeat(int shape, Level level)
+    static ForestShapes.Shape EggSeat(Level level)
     {
         var b = new PlantBrush(57500);
         HalfEgg(b, V(0f, 1.75f, 0f), Leaning(0f, 2.2f), 2.35f, By(level, 85, 45, 14), 2, level);
