@@ -1,7 +1,7 @@
 # A fresh city, land first (`Boat.FreshCity`, #1792)
 
 A great city planned on worn land in the user's order (D68), each step a plain class whose result can be drawn alone. What makes a kind
-itself is its recipe (`Resources/CityRecipes/<kind>.json`); how to make one: `docs/work/make-a-city.md`. The game asks for it only with `-land-first` (#1794; `LandFirstCities`, `InPlay/LandFirstInPlay`; the island maker's side is `IslandMaker/LandFirst/`, and `docs/work/land-first-in-the-world.md` says what is true today). It is above the island maker and uses its parts; it does not use `CityLayouts`, `CityPatterns` or
+itself is its recipe (`Resources/CityRecipes/<kind>.json`); how to make one: `docs/work/make-a-city.md`. The game asks for it only with `-land-first` (#1794; `LandFirstCities`, `InPlay/HulksFirstInPlay`; the island maker's side is `IslandMaker/LandFirst/`, and `docs/work/land-first-in-the-world.md` says what is true today). It is above the island maker and uses its parts; it does not use `CityLayouts`, `CityPatterns` or
 anything that lays today's plan.
 
 | Step | File | Gives |
@@ -17,6 +17,7 @@ anything that lays today's plan.
 | the recipe | `CityRecipe`, `RecipeRead`, `RecipeText`, `CityRecipes` | every value with its default, what it is (`Held`) and its bounds; a mistake told with its line |
 | only where a recipe asks | `Stairways`, `BoardedGround`, `LedgeStairs`, `HungInTheFace` | ways of stairs and rows on the uphill side; boards over mud in place of levelled earth; stairs from ledge to ledge in a face, and how much of a city hangs there |
 | on ground that may not be cut | `GirthRows`, `LashedGround` | the walk along the back and the rope streets down both flanks; the ground given back as it lies, houses on posts (`City/Look/GirthRopes` draws the ropes) |
+| among great caps | `GreatCaps`, `StemRows`, `StemsAbove`, `AboveWalked`, `MarketStood` | the caps the land grew before anybody came, the greatest of them the queen; a ring lane round each; the second level (`IslandMaker/City/CityAbove`: decks, bridges, stairs, rooms); the proof that a player's body reaches all of it from the landing and can walk off nowhere, over the very boxes the game makes solid (`CityAboveSolids`); a market's stalls |
 | its towns | `CityTowns`, `TownSite`, `TownReasons` | towns laid after the city on its island, each by its reason, and joined into its plan and ground; their recipes in `Resources/TownRecipes/` |
 | what it promises | `CityPromises`, `CityWalked` | homes, doors reached, steepness, corners, things in walls; how full and how much seen from the sea |
 

@@ -26,7 +26,7 @@ public sealed class CityPromises
     readonly CityPlan plan;
     readonly CityTheme theme;
 
-    public CityPromises(FreshCity city)
+    public CityPromises(FreshCity city, IReadOnlyCollection<string> refusedBy = null)
     {
         this.city = city;
         level = city.level;
@@ -41,7 +41,8 @@ public sealed class CityPromises
         DoorsReached();
         NothingInAWall();
         TradesFound();
-        if (plan.above != null) Above();
+        bool refused = refusedBy != null && all.Exists(p => !p.Kept && refusedBy.Contains(p.name));
+        if (plan.above != null && !refused) Above();
         if (level.walls != null) all.Add(new CityPromise { name = $"walls over {SteppedWalls.Highest:0} m stepped back", found = $"{level.walls.tall:0} m stand higher, of {level.WallMetres(false) + level.WallMetres(true):0} m" });
         if (SeaFace.Is(city.land.shape.recipe)) Hung();
         full = Full();
@@ -153,7 +154,7 @@ public sealed class CityPromises
         foreach (var h in city.plots.all)
         {
             if ((h.at - p).sqrMagnitude > (h.wide + h.deep) * (h.wide + h.deep)) continue;
-            var type = theme.buildings.First(b => b.name == h.type);
+            var type = CityRecipes.TypeOf(theme, h.type);
             if (type.role == BuildingRole.Sacred || type.wades) continue;
             float wide = Mathf.Min(type.width, h.wide), deep = Mathf.Min(type.depth, h.deep);
             var off = p - (h.at + h.front * (h.deep - deep) * 0.5f);

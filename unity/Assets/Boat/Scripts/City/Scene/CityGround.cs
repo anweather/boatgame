@@ -58,7 +58,7 @@ public static class CityGround
         return walls[look] = walled;
     }
 
-    static Material MaterialOf(Looks? looks, CityPaving.Surface s, string theme) => s == CityPaving.Surface.Wall && KitBuildings.StreetWall(theme) is { } own ? Walled(own) : s == CityPaving.Surface.Bare && KitBuildings.BareGround(theme) is { } bare ? Material(bare) : looks is { } l ? (Cobbles(theme) && CobblesOf(s) is { } rough ? Cobbled(KitDrawn.Material(l.Of(s)), s, rough) : KitDrawn.Material(l.Of(s))) : Material(LookOf(s));
+    static Material MaterialOf(Looks? looks, CityPaving.Surface s, string theme) => s == CityPaving.Surface.Wall && KitBuildings.StreetWall(theme) is { } own ? Walled(own) : s == CityPaving.Surface.Bare && KitBuildings.BareGround(theme) is { } bare ? KitDrawn.Material(bare) : looks is { } l ? (Cobbles(theme) && CobblesOf(s) is { } rough ? Cobbled(KitDrawn.Material(l.Of(s)), s, rough) : KitDrawn.Material(l.Of(s))) : Material(LookOf(s));
 
     public static BoneCobbles.Rough? CobblesOf(CityPaving.Surface s) => BoneCobbles.Of(s);
 

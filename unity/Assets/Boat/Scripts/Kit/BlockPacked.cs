@@ -4,10 +4,12 @@ using UnityEngine;
 // A picture and its smaller copies packed into the blocks the graphics card reads (BC3, four by four pixels in sixteen bytes) on a worker (#1709, the islands' leaf sheets), so the main thread only hands the bytes over: Unity's own packing of a sheet this size holds the frame up. Alpha and colour each lie on the line between a block's two ends; clear pixels have no say in the colour's.
 public static class BlockPacked
 {
+    static int Blocks(int side) => Math.Max(1, (side + 3) / 4);
+
     public static int Bytes(int wide, int high, int mips, bool opaque = false)
     {
         int sum = 0;
-        for (int m = 0; m < mips; m++) sum += Math.Max(1, (wide >> m) / 4) * Math.Max(1, (high >> m) / 4) * (opaque ? 8 : 16);
+        for (int m = 0; m < mips; m++) sum += Blocks(wide >> m) * Blocks(high >> m) * (opaque ? 8 : 16);
         return sum;
     }
 
@@ -17,7 +19,7 @@ public static class BlockPacked
         int at = 0, each = opaque ? 8 : 16;
         for (int m = 0; m < mips.Length; m++)
         {
-            int w = Math.Max(1, wide >> m), h = Math.Max(1, high >> m), across = Math.Max(1, w / 4), down = Math.Max(1, h / 4), from = at;
+            int w = Math.Max(1, wide >> m), h = Math.Max(1, high >> m), across = Blocks(w), down = Blocks(h), from = at;
             var picture = mips[m];
             LowWork.For(0, down, row =>
             {

@@ -261,7 +261,20 @@ public partial class Islands : MonoBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void MadeBelowTheGame() => LowWork.Below = true;
+    static void MadeBelowTheGame()
+    {
+        LowWork.Below = true;
+        if (!Application.isEditor) Application.quitting += EndTheLowWork;
+    }
+
+    const double LowWorkEndsWithin = 0.5;
+
+    static void EndTheLowWork()
+    {
+        double began = GameClock.WorkerSeconds;
+        int working = LowWork.Threads.End(LowWorkEndsWithin, () => GameClock.WorkerSeconds);
+        Debug.Log($"QUIT the low work: {LowWork.Threads.Count - working} of {LowWork.Threads.Count} threads ended in {(int)((GameClock.WorkerSeconds - began) * 1000.0)} ms");
+    }
 
     RaisedIsland Begun(RaisedIsland b)
     {
@@ -496,7 +509,11 @@ public partial class Islands : MonoBehaviour
                     if (mesh != null) ids.Add(mesh.GetEntityId());
             b.baking = LowWork.First(() =>
             {
-                foreach (var id in ids) Physics.BakeMesh(id, false);
+                foreach (var id in ids)
+                {
+                    if (b.letGo) return;
+                    Physics.BakeMesh(id, false);
+                }
             });
         }
     }
@@ -587,6 +604,8 @@ public partial class Islands : MonoBehaviour
 
     static void Drop(RaisedIsland b)
     {
+        b.letGo = true;
+        b.baking?.Wait();
         RaisedIsland.Destroy(b.root);
         b.raising = b.colliding = null;
         if (b.owner != null)

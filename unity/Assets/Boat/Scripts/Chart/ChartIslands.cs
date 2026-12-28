@@ -67,7 +67,7 @@ public static class ChartIslands
         }
     }
 
-    const float Uncharted = -99f, Lowest = -98f;
+    const float Uncharted = -99f, Lowest = -98f, Ships = -97.5f;
 
     sealed class Patch
     {
@@ -102,7 +102,7 @@ public static class ChartIslands
                     float amp = rough * Mathf.Clamp01((3f - level) * 0.5f);
                     var q = rel / (island.width * 0.2f + 1f);
                     var wob = new Vector2(ChartDrawing.Noise(q.x + 3.1f, q.y), ChartDrawing.Noise(q.x, q.y + 7.7f)) * (2f * amp);
-                    heights[y * wide + x] = plan.Height(plan.centre + rel + wob);
+                    heights[y * wide + x] = plan.Taken(plan.centre + rel) ? Ships : plan.Height(plan.centre + rel + wob);
                 }
             });
         }
@@ -130,6 +130,7 @@ public static class ChartIslands
                     if (z > top) (top, topX, topY) = (z, patch.x0 + x, patch.y0 + y);
                     Land(cv, patch, x, y, z, level, sure, ink, peak);
                 }
+                else if (z == Ships) Moored(cv, patch, x, y, ink);
                 else if (z > Lowest) Shallows(cv, patch, x, y, z, level, ink, reef);
             }
         return (top, topX, topY);
@@ -154,6 +155,14 @@ public static class ChartIslands
     }
 
     static bool Water(float height) => height <= 0f && height > Lowest;
+
+    static void Moored(ChartCanvas cv, Patch patch, int x, int y, float ink)
+    {
+        bool rim = patch.Right(x, y) != Ships || patch.Down(x, y) != Ships || patch.Left(x, y) != Ships || patch.Up(x, y) != Ships;
+        int gx = patch.x0 + x, gy = patch.y0 + y;
+        if (rim) cv.Ink(gx, gy, 0.7f * ink);
+        else if ((gx + 2 * gy) % 5 == 0) cv.Ink(gx, gy, 0.45f * ink);
+    }
 
     static void Shallows(ChartCanvas cv, Patch patch, int x, int y, float z, float level, float ink, bool reef)
     {

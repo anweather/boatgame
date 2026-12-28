@@ -215,6 +215,26 @@ public class KeptSavesTests
     }
 
     [Test]
+    public void ASaveNoWorkerHasBegunIsWrittenByWhoLeavesTheGame()
+    {
+        using var hold = new System.Threading.ManualResetEventSlim();
+        using var busy = new System.Threading.CountdownEvent(LowWork.Threads.Count);
+        var store = new MemorySaveStore();
+        var writing = new KeptWriting();
+        try
+        {
+            for (int i = 0; i < LowWork.Threads.Count; i++) LowWork.Run(() => { busy.Signal(); hold.Wait(); });
+            Assert.IsTrue(busy.Wait(20000));
+            writing.Begin(store, () => Of(0, 3));
+            Assert.IsTrue(writing.Finish(100), "it waited for a worker that never came");
+            Assert.AreEqual(3.0, Read(store, out _));
+        }
+        finally { hold.Set(); }
+        Assert.IsTrue(writing.Ended(out var failed));
+        Assert.IsNull(failed);
+    }
+
+    [Test]
     public void LoadSaysWhatThereIs()
     {
         var store = new MemorySaveStore();

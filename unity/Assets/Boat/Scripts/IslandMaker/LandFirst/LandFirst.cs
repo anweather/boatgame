@@ -20,6 +20,7 @@ public interface ILandFirst
     string PrintOf(CityTheme theme);
     IslandRecipe Island(CityTheme theme, int worldSeed, int key, int turn);
     LaidFirst Lay(IslandShape shape, CityOrder order);
+    ShipsMade Ships(CityPlan plan);
 }
 
 public sealed class FirstMemory

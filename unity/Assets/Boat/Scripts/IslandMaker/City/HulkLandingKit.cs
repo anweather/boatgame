@@ -8,10 +8,12 @@ public static class HulkLandingKit
 {
     public const string Id = "hulk-landing", Broadside = "broadside house", HighStern = "high stern", HalfSunk = "low half hull", Loft = "turned loft", CutHull = "cut hull works", Flagship = "moored flagship";
     public static readonly string[] Kinds = { Broadside, HighStern, HalfSunk, Loft, CutHull, Flagship };
-    public const float DoorHigh = 2.05f, Ceiling = 2.3f, CastleHigh = 4.95f, TopHigh = 13f, StairReach = 1.75f, Quarter = 2.75f, Poop = 5.3f, CabinAt = 33f, MainAt = 22f;
+    public const float DoorHigh = 2.05f, Ceiling = 2.3f, TopHigh = 13f, StairReach = 1.75f, Quarter = 2.75f, Poop = 5.3f, CabinAt = 33f, MainAt = 22f;
     const string Tar = RigShapes.Tar, OldTar = RigShapes.OldTar, Brown = RigShapes.Brown, Bleached = RigShapes.Bleached, Weed = RigShapes.Weed, Red = RigShapes.Red, Lamp = RigShapes.Lamp, Plank = RigShapes.Plank, OldPlank = RigShapes.OldPlank, Fresh = RigShapes.Fresh, Rope = RigShapes.Rope, Iron = RigShapes.Iron, Gilt = RigShapes.Gilt;
 
     static float U(int seed, int k, int salt) => RigShapes.U(seed, k, salt);
+
+    public static readonly (float x, float z, float turn)[] MarketStalls = { (-4f, 14.6f, 90f), (-4f, 18.4f, 90f), (-4f, 23.2f, 90f), (-4f, 26.8f, 90f), (3.9f, 13f, 270f), (3.9f, 21.6f, 270f), (3.9f, 25.4f, 270f), (-0.9f, 13.2f, 180f), (1.3f, 28.9f, 0f) };
 
     public static bool Has(string kit) => Array.IndexOf(Kinds, kit) >= 0;
 
@@ -504,6 +506,8 @@ public static class HulkLandingKit
         Name(g, h, b.seed);
     }
 
+    const float OarsReach = 1.4f;
+
     static void Hung(Grown g, HullForm h, SettlementBuilding b, IReadOnlyList<HullHole> holes)
     {
         g.shown = GrownShown.Whole;
@@ -512,13 +516,13 @@ public static class HulkLandingKit
             for (int k = 0; k < 13; k++)
             {
                 float s = h.length * (0.12f + 0.062f * k) + 0.5f * U(b.seed + k, hand > 0f ? 1 : 2, 9661), y = low + (k % 2 == 0 ? 0.15f : 2.05f) + 0.3f * U(b.seed, k, 9662), half = 0.35f + 0.4f * U(b.seed + k, 3, 9663);
+                float pick = U(b.seed + k, hand > 0f ? 5 : 6, 9664), reach = pick < 0.9f && pick >= (y > low + 1.5f ? 0.78f : 0.4f) ? OarsReach : half;
                 bool shut = false;
-                foreach (var o in holes) shut |= o.hand == hand && Mathf.Abs(o.at - s) < o.half + half + 0.25f && o.lo < y + 0.7f && o.hi > y - 0.1f;
+                foreach (var o in holes) shut |= o.hand == hand && Mathf.Abs(o.at - s) < o.half + reach + 0.25f && o.lo < y + 0.7f && o.hi > y - 0.1f;
                 if (shut || s > h.length * 0.92f) continue;
                 Vector3 at = h.Skin(s, y, hand, 0.05f), n = h.Out(s, y, hand), up = Vector3.Cross(n, h.fore).normalized;
                 if (up.y < 0f) up = -up;
                 var turn = Quaternion.LookRotation(n, up);
-                float pick = U(b.seed + k, hand > 0f ? 5 : 6, 9664);
                 if (pick < 0.4f)
                 {
                     int boards = 2 + (int)(2f * U(b.seed + k, 7, 9664));
@@ -1382,7 +1386,7 @@ public static class HulkLandingKit
         Mark(g, h);
         Lady(r, g, h);
         int n = 0;
-        foreach (var (x, z, turn) in new[] { (-4f, 14.6f, 90f), (-4f, 18.4f, 90f), (-4f, 23.2f, 90f), (-4f, 26.8f, 90f), (3.9f, 13f, 270f), (3.9f, 21.6f, 270f), (3.9f, 25.4f, 270f), (-0.9f, 13.2f, 180f), (1.3f, 28.9f, 0f) }) Stall(r, g, new Vector3(xc + x, 0f, z), turn, n, 31 + n++);
+        foreach (var (x, z, turn) in MarketStalls) Stall(r, g, new Vector3(xc + x, 0f, z), turn, n, 31 + n++);
         g.shown = GrownShown.Whole;
         for (int k = 0; k < 4; k++) RigShapes.Cask(g, new Vector3(xc - 4.9f + 0.62f * (k % 2), 0f, 30.4f + 0.62f * (k / 2)), 0.9f, 0.31f, false, 0f, k == 1 ? Brown : Plank, k == 0 ? Weed : null);
         g.shown = GrownShown.Always;

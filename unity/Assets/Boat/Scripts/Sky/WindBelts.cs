@@ -73,7 +73,7 @@ public sealed class WindBelts
     public static Vector2 Toward(float fromBearing) => WindBands.Toward(fromBearing);
 
     public const float TradeWindFrom = WindBands.TradeWindFrom, TradeStronger = 1.15f, TradeFromKm = WindBands.TradeFromKm, TradeFullKm = WindBands.TradeFullKm;
-    public const float IceWindFrom = WindBands.IceWindFrom, IceDawn = 3.2f, IceDay = 1.4f, IceFullKm = WindBands.IceFullKm, IceGoneKm = WindBands.IceGoneKm;
+    public const float IceWindFrom = WindBands.IceWindFrom, IceDawn = 3.2f, IceDay = 1.4f, IceGoneKm = WindBands.IceGoneKm;
 
     public static float TradeShare(Vector2 at) => WindBands.TradeShare(at);
 

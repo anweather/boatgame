@@ -5,7 +5,7 @@ using UnityEngine;
 // The village's twenty-four on their new island for one day (#1631, D8), from the clock and the deeds alone (VillageRising), so every machine shows the same: asleep in the sand under the sails until their home is whole and in it after; at the work by day, whatever is being raised: a log carried from the stack, the ground dug, the posts hauled up, three on the rafters and the rest below handing up thatch; the old by the fire with cord and basket, the children at the water and the hopping stones; when nothing is rising, each at what they have made there (NewHomePosts, NewHomeLife) or at their own trade; down to the water's edge to see the sun go in the arch; on the way home one of each household lights its lamp, one after another (NewHomeEvening); and all at one fire in the evening, the camp's until half of them have a roof and then the village's own (HomePosts' places round it). They walk round what stands and rather on the worn ways (NewHomeFeet). On the day they land they come up from the water one after another.
 public sealed class NewHomeAlive : LiveVillage
 {
-    public const float Ambles = 1.25f, Lifted = 0.03f, Settles = 1f, SongFrom = 19.9f, WaterTo = 18.1f, ComesApart = 3.5f, WallOff = 0.95f, Climbs = 0.55f, Lights = 5f, Apart = 0.42f, OverOpen = 110f, RoundBy = 24f;
+    public const float Ambles = 1.25f, Lifted = 0.03f, Settles = 1f, SongFrom = 19.9f, WaterTo = 18.1f, ComesApart = 3.5f, WallOff = 0.95f, Climbs = 0.55f, Lights = 5f, Apart = 0.42f;
     public const float FirstRest = 300f, StillArriving = 600f, UnderIt = 12f;
     public const int Half = 12;
 

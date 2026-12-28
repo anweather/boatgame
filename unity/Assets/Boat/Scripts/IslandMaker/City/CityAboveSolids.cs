@@ -7,16 +7,25 @@ public readonly struct AboveBox
 {
     public readonly Vector3 centre, size;
     public readonly Quaternion turn;
+    readonly Quaternion back;
+    readonly Vector3 up;
+    readonly float reach;
 
-    public AboveBox(Vector3 centre, Vector3 size, Quaternion turn) => (this.centre, this.size, this.turn) = (centre, size, turn);
+    public AboveBox(Vector3 centre, Vector3 size, Quaternion turn)
+    {
+        (this.centre, this.size, this.turn, back) = (centre, size, turn, Quaternion.Inverse(turn));
+        up = back * Vector3.up;
+        reach = size.magnitude * 0.5f;
+    }
+
+    public bool Between(float low, float high) => centre.y - reach <= high && centre.y + reach >= low;
 
     public bool Through(float x, float z, float grown, out float low, out float high) => Through(x, z, grown, out low, out high, out _);
 
     public bool Through(float x, float z, float grown, out float low, out float high, out float level)
     {
         (low, high, level) = (float.MinValue, float.MaxValue, 1f);
-        var back = Quaternion.Inverse(turn);
-        Vector3 from = back * (new Vector3(x, centre.y, z) - centre), way = back * Vector3.up, half = size * 0.5f + new Vector3(grown, 0f, grown);
+        Vector3 from = back * (new Vector3(x, centre.y, z) - centre), way = up, half = size * 0.5f + new Vector3(grown, 0f, grown);
         for (int k = 0; k < 3; k++)
         {
             float o = from[k], d = way[k], h = half[k];

@@ -79,17 +79,11 @@ public sealed class GrassShells
 
     System.Threading.Tasks.Task BuildAway(Vector2 at)
     {
-        var b = builder;
-        var p = plan;
-        float[] h = heights;
-        Color32[] c = colors;
-        int size = n;
-        float grid = step;
-        var f = fine;
-        var near = sheltered;
         float to = builtTo = ReachNow;
-        return System.Threading.Tasks.Task.Run(() => b.Build(p, h, c, size, grid, at, to + GrassPlan.MovedBy, f, null, near));
+        return System.Threading.Tasks.Task.Run(() => Build(at, to));
     }
+
+    void Build(Vector2 at, float to) => builder.Build(plan, heights, colors, n, step, at, to + GrassPlan.MovedBy, fine, bare, sheltered);
 
     public void Draw(Material material, Camera camera, Matrix4x4 toWorld)
     {
@@ -107,7 +101,7 @@ public sealed class GrassShells
         if (!built)
         {
             builtTo = ReachNow;
-            builder.Build(plan, heights, colors, n, step, at, builtTo + GrassPlan.MovedBy, fine, bare, sheltered);
+            Build(at, builtTo);
             Upload();
         }
         else if (building == null && (GrassPlan.Moved(centre, at) || builtTo != ReachNow)) building = BuildAway(at);

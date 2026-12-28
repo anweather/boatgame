@@ -6,12 +6,18 @@ export const Share = 0.07;
 
 export const linesFile = (repo, platform = process.platform) => path.join(repo, 'tools', 'measure', platform === 'darwin' ? 'bench-lines.mac.txt' : 'bench-lines.txt');
 
+export const AsPlayed = 'the game as played', OfBefore = 'the game of before';
+
+export const gameTimed = (csv) => /, (the game (?:as played|of before).*)$/.exec((csv ?? '').split(/\r?\n/)[0])?.[1] ?? null;
+
 export function readLines(text) {
-  const lines = { size: null, waited: false, views: {} };
+  const lines = { size: null, game: OfBefore, waited: false, views: {} };
   for (const raw of (text ?? '').split(/\r?\n/)) {
     const l = raw.trim();
     const size = /^#\s*size\s+(\d+)x(\d+)/.exec(l);
     if (/^#\s*waited/.test(l)) lines.waited = true;
+    const game = /^#\s*game: (.+)$/.exec(l);
+    if (game) lines.game = game[1];
     if (size) lines.size = `${size[1]}x${size[2]}`;
     if (!l || l.startsWith('#')) continue;
     const [view, fps] = l.split(/\s+/);

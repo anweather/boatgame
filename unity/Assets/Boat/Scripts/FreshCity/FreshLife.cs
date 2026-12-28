@@ -162,7 +162,7 @@ public sealed class FreshLife
 
     CityPlot PlotOf(FreshPlot p)
     {
-        var type = plan.theme.buildings.First(b => b.name == p.type);
+        var type = CityRecipes.TypeOf(plan.theme, p.type);
         var o = new CityPlot { type = type, zone = type.zone, at = p.at, front = p.front, width = p.wide, depth = p.deep, floor = AsStood(p.at, p.y), onBoards = Boarded, onPoles = LashedGround.Ropes(Recipe), underACap = level.stems.Count > 0, quarter = p.district?.kind, street = p.on == null ? null : plan.streets.Find(s => s.name == p.on.name && s.kind != CityStreetKind.Bridge), standing = p.district?.kind switch { Districts.Upper or Districts.Great => Standing.High, Districts.Poor or Districts.Works => Standing.Low, _ => Standing.Middle }, name = p.type };
         if (p.role == BuildingRole.Great) plan.great = o;
         return o;

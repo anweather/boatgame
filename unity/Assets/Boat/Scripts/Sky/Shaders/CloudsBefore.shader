@@ -271,6 +271,7 @@ Shader "Hidden/Boat/Clouds Before"
                 [branch] if (weight < 1.0e-3)
                 {
                     float4 all = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, i.uv, 0);
+                    if (all.a < 0.0) all = float4(0.0, 0.0, 0.0, 1.0);
                     float through = max(exp(-MountainThick(_WorldSpaceCameraPos, 0.0) * _CloudDensity * km * 1000.0), all.a);
                     sum = float4(all.rgb * (1.0 - through) / max(1.0 - all.a, 1.0e-3), through);
                     weight = 1.0;

@@ -43,6 +43,10 @@ Set these before the small numbers; they are what the grey plan shows.
 | `land.face`, `brow`, `foot` | the island goes up from the sea as one bare face: how steep, how high, behind how broad a foot | cliff |
 | `terraces.storey`, `houses.above` | galleries by height, one every so many metres; the lowest a home stands | cliff |
 | `ground.rock`, `things.edge` | what is behind a cut is living rock and not a wall; what is stood along a drop | cliff |
+| `land.caps`, `ground.by`: `footings` | great caps grown where it is wet, sheltered and old before anybody comes, a ring lane and houses round each; nothing cut, each house on its own footing | caps |
+| `above` | a second level: how high its decks hang, how wide, how long a bridge may be, how far one walks to a stair, how many homes hang there | caps |
+| `things.stalls`, `stall`, `shade` | rounds of stalls in a market without a hall, and what grows between them | caps |
+| `land.stands` | the seeds of the islands the game can use, so that a new world looks among no others; from `stands <kind> 40` | caps |
 
 ## What to change for what you see
 

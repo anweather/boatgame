@@ -124,7 +124,7 @@ IslandMaker/City/WayUpHarbour.cs grows kit recipes (Grown, KitRecipe), on which 
 IslandMaker/City/WayUpTrees.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
 IslandMaker/City/WayUpWorks.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
 IslandMaker/City/Grounds/PeakStopGround.cs is the harbour's and the landings' line in the list of places, whose buildings and works are kit recipes, on which the turner falls over
-IslandMaker/City/Villages/PeakStops.cs hands over a settlement plan of kit recipes, on which the turner falls over
+IslandMaker/City/PeakStops.cs hands over a settlement plan of kit recipes, on which the turner falls over
 IslandMaker/City/PeakStopWorks.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
 IslandMaker/City/PeakStairWorks.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
 IslandMaker/City/Grounds/PeakStair.cs keeps the way it finds until it is asked again (Lazy), under a key of a square, which the turner does not know
@@ -181,6 +181,8 @@ FreshCity/FreshLife.cs asks a city's kit what it is made of, and the kits' stati
 FreshCity/HeldAttribute.cs is a mark on a recipe's values, read by their names (reflection) and only by RecipeRead
 FreshCity/RecipeRead.cs lays a file's values on a recipe by their names (reflection), which the turner has not got; a page is given the recipe already read
 FreshCity/RecipeText.cs throws what is wrong with a file as an exception with its line, which the turner does not keep; only RecipeRead asks it
+City/Game/PrintSum.cs adds up every number an object holds by its fields' own list (reflection) and SHA-256, and a page has neither
+City/Game/WorldPrint.cs makes whole worlds by the island maker and the raising steps, a city's minute of work, which a page does not have
 HulkCity/HulkPromises.cs tells what it found in words with numbers written to a format (string.Format), which the turner has not got; only the tools ask it
 HulkCity/HulkRecipe.cs finds a recipe's file on the disk and its ships among the hulk landing's; a page is given the pack already laid
 HulkCity/HulkRecipeRead.cs lays a file's values on a recipe by their names (reflection), which the turner has not got
@@ -193,3 +195,8 @@ IslandMaker/City/CapCityShops.cs takes its rooms' pieces and its signs from the 
 IslandMaker/City/CityLanterns.cs asks the city's own kit which of its looks burn, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/CapsAbove.cs asks the city's own kit for its stems, bridges and rooms, and the kits' catalog (KitBuildings) holds statics that wait for each other
 IslandMaker/City/CapCityQueen.cs is a part of CapLandingKit (not-yet.txt), whose works lead on to the country's homes (CountryCaps), on which the turner stops when they are turned together
+City/Scene/ShipSigns.cs is asked of a whole CityPlan of ships, whose ships (HulkBodies) a page cannot make
+City/Scene/ShipsLaid.cs works every ship's shapes on all workers at once (LowWork) by the kit's levels kept by thread (KitMesh.LaidAs), and a page has one thread
+HulkCity/HulkBodies.cs makes the ships from their kit recipes, on which the turner falls over (the bone kit's statics wait for each other), on every worker at once
+HulkCity/HulkCitiesFirst.cs marks its recipes by the code's assemblies and hands on to LandFirstCities, which cannot run there
+HulkCity/HulkTold.cs asks the city's theme for its kinds of building, and the turner falls over the bone kit's statics (as FittedOut)

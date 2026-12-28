@@ -489,7 +489,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   the managed heap after each. Measured (I16, the gorge's sail): the raised islands held most of it (89 MB in five), as
   managed copies of their meshes; a raised island now keeps only its grid's heights and colours once its meshes are made
   (the grass is laid from the heights, `GrassPlan.Near`), and the surf's field only in its native array and textures.
-  `MadeIslandsMemoryTests` (long, the core) sails the maker alone past the gorge island and weighs it at each end.
+  `MadeIslandsMemoryTests` (long, the core) sails the maker alone past the gorge island and back and weighs it at each end,
+  both ends come to over the same last 10 km: an island made whole within 5 km is kept to 6.5 km, so a maker new at the
+  start holds less than one that sailed there (#1799). `MadeIslandsLetGoTests` holds the 6.5 km.
 
 - **Rivers and gorges** (D35): `Gorge.River(shape, gorge)` gives a `GorgePlan` (the river's points with ground,
   bed, half width and wall; the falls and the bridge; the rim walk's start and the lookout); `RiverWork` carves it

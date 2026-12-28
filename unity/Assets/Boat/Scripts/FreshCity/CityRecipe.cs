@@ -21,6 +21,7 @@ public sealed class LandRecipe
     [Held("how deep the water stands over the flats before its shore, m; 0 leaves the shore as made", 0f, 4f)] public float flats;
     [Held("how many great whales lay dead on its shores before the people", 0f, 12f)] public int whales;
     [Held("how many great caps stood on it before the people at the most", 0f, 500f)] public int caps;
+    [Held("the seeds of islands known to take it in the game, tried in turn and no others; none named: all of the list", 0f, 1000000f)] public int[] stands = Array.Empty<int>();
     [Held("how far out those flats reach, m", 0f, 600f)] public float flatsTo = 260f;
     [Held("how steep the island goes up from the sea on every side, rise over run; 0 leaves its hills as made", 0f, 3f)] public float face;
     [Held("how high that face goes, m", 10f, 200f)] public float brow = 60f;

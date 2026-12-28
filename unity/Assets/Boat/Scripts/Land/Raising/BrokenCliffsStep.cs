@@ -674,6 +674,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     static void Meshes(Shown shown)
     {
+        shown.baking?.Wait();
         RaisedIsland.Destroy(shown.rockMesh);
         RaisedIsland.Destroy(shown.turfMesh);
         RaisedIsland.Destroy(shown.solidMesh);
@@ -712,6 +713,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         g.later?.Stop();
         g.later = null;
         g.arriving = null;
+        foreach (var making in g.making.Values) making.baking?.Wait();
         foreach (var shown in g.shown.Values) Meshes(shown);
         foreach (var mesh in g.darkMeshes) RaisedIsland.Destroy(mesh);
         g.shown.Clear();

@@ -8,7 +8,7 @@ public static class CapLandingWorks
 {
     const string Flesh = CapGrowth.Flesh, Shelf = CapGrowth.Shelf, Puff = CapGrowth.Puff, Moss = CapGrowth.Moss, Tuff = CapGrowth.Tuff, Dye = CapGrowth.Dye, Lantern = CapGrowth.Lantern;
     const float Round = 2f * Mathf.PI;
-    public const float LampOff = 0.45f, ThingOff = 0.35f, PoolReach = 13.5f;
+    public const float LampOff = 0.45f, PoolReach = 13.5f;
 
     static float U(int k, int n, int salt) => CapGrowth.U(k, n, salt);
 

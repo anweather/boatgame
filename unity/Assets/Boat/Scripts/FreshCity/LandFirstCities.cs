@@ -41,16 +41,18 @@ public sealed class LandFirstCities : ILandFirst
     public IslandRecipe Island(CityTheme theme, int worldSeed, int key, int turn)
     {
         var recipe = byTheme[theme.id].recipe;
-        int first = (int)(Seeded.Unit(worldSeed, key, 1794) * Islands);
-        int seed = worldSeed == WorldSites.GameSeed && turn == 0 ? recipe.seed : (first + turn) % Islands;
+        int[] known = recipe.land.stands;
+        int seed = known.Length == 0 || worldSeed == WorldSites.GameSeed && turn == 0 ? SeedOf(recipe.seed, worldSeed, key, turn) : known[((int)(Seeded.Unit(worldSeed, key, 1794) * known.Length) + turn) % known.Length];
         return FreshIsland.Shape(recipe.land, seed).recipe;
     }
+
+    public static int SeedOf(int own, int worldSeed, int key, int turn) => worldSeed == WorldSites.GameSeed && turn == 0 ? own : ((int)(Seeded.Unit(worldSeed, key, 1794) * Islands) + turn) % Islands;
 
     public LaidFirst Lay(IslandShape shape, CityOrder order)
     {
         var recipe = byTheme[order.theme.id].recipe;
         var city = new FreshCity(shape, order.weatherFrom, order.key, recipe);
-        var said = new CityPromises(city);
+        var said = new CityPromises(city, CannotDoWithout);
         foreach (var p in said.all)
             if (!p.Kept && System.Array.IndexOf(CannotDoWithout, p.name) >= 0) return null;
         if (DryPier(p => city.land.bed[p], city.Plan) > DryMost) return null;
@@ -61,6 +63,8 @@ public sealed class LandFirstCities : ILandFirst
         var ground = GroundOf(city);
         return new LaidFirst { townsBehind = CityTowns.Behind(city), plan = city.Plan, ground = ground, beds = city.level.OnBoards ? BedsOnLand.Of(on.beds, ground) : on.beds };
     }
+
+    public ShipsMade Ships(CityPlan plan) => null;
 
     public static float DryPier(System.Func<Vector2, float> land, CityPlan plan)
     {
@@ -81,6 +85,7 @@ public sealed class LandFirstCities : ILandFirst
         (ground.quay, ground.seaward) = (life.plan.quay, life.plan.seaward);
         (ground.pier, ground.pierHalf, ground.underPier) = ((life.plan.quayEnd - life.plan.quay).magnitude, FreshLife.QuayHalf, FreshLife.UnderTheBoards);
         (ground.sunk, ground.stepsSunk, ground.squareRim) = (FreshLife.SquareSunk, FreshLife.StepsSunk, 0.2f);
+        if (LashedGround.Of(city.level.Recipe)) return ground;
         foreach (var c in city.level.courts)
             if (c.form != null) ground.shaped.Add(c.form);
             else ground.squares.Add(new Vector3(c.at.x, c.at.y, c.radius));

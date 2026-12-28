@@ -121,7 +121,7 @@ public sealed class Shoal
             for (; r < plan.half + 120f; r += 6f)
             {
                 bed = plan.Height(plan.centre + way * r);
-                if (bed < -want) { found = true; break; }
+                if (bed < -want && !plan.Taken(plan.centre + way * r)) { found = true; break; }
             }
             if (!found) continue;
             float deep = lagoon ? Mathf.Min(-bed * 0.55f, 2.2f) : 2f + 3f * Seeded.Shoal(plan.seed, 730 + i);
@@ -154,7 +154,7 @@ public sealed class Shoal
             for (float r = 20f; r < plan.half; r += 3f)
             {
                 float bed = plan.Shape(plan.centre + way * r, out float coral, out _, out _);
-                if (coral < 0.55f || bed > -1.3f || bed < -7f) continue;
+                if (coral < 0.55f || bed > -1.3f || bed < -7f || plan.Taken(plan.centre + way * r)) continue;
                 all.Add(new Shoal
                 {
                     seed = plan.seed * 31 + 300 + i,

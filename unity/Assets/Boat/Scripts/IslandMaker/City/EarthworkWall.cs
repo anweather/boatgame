@@ -61,6 +61,9 @@ public static class EarthworkWall
         return r;
     }
 
+    public const float BedHigh = 2.6f, DarkBeds = 0.1f, BedLeans = 26f;
+    public const int MostBeds = 5;
+
     static KitRecipe Faced(string kit, EarthworkLooks looks, float length, IReadOnlyList<float> drops, float climbs, bool parapet, EarthworkWear wear, int seed, Vector2 ends)
     {
         var r = new KitRecipe(kit, Name, BuildingRole.Street, true, length, WallThick, seed) { Bones = BoneForm.Plain, dressed = true };
@@ -79,7 +82,10 @@ public static class EarthworkWall
         Both(looks.face, new Vector3(mid, top - deepest * 0.5f, 0.35f - WallLean * deepest * 0.5f), new Vector3(slant, deepest, 0.7f), leans);
         if (parapet) Both(looks.face, new Vector3(mid, top + over * 0.5f - 0.02f, thick * 0.5f + 0.01f), new Vector3(slant, over + 0.04f, thick - 0.02f), climbing);
         float least = Mathf.Min(0f, climbs * length), most = Mathf.Max(0f, climbs * length) + over;
-        r.block.Add(new KitSolid(SolidShape.Box, looks.face, -1, new Vector3(length * 0.5f, (least - deepest + most) * 0.5f, 0.35f), new Vector3(length, most - least + deepest, 0.7f), Quaternion.identity, 0, 0f, BoneForm.Plain));
+        int beds = looks.living ? Mathf.Clamp(Mathf.RoundToInt((most - least + deepest) / BedHigh), 1, MostBeds) : 1;
+        float bed = (most - least + deepest) / beds;
+        for (int k = 0; k < beds; k++)
+            r.block.Add(new KitSolid(SolidShape.Box, looks.living && beds > 1 && (k == 0 || U(seed, 1200 + k) < DarkBeds) ? looks.face + KitMesh.Worn : looks.face, -1, new Vector3(length * 0.5f, least - deepest + bed * (k + 0.5f), 0.35f), new Vector3(length, bed, 0.7f), looks.living ? Quaternion.Euler(BedLeans, 0f, 0f) : Quaternion.identity, 0, 0f, BoneForm.Plain));
         if (looks.living)
         {
             r.Shut("the living rock left when a ledge was cut: walked along, not entered");

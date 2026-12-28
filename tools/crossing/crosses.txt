@@ -437,6 +437,7 @@ Goals/VillageWorks.cs
 Goals/YardQuote.cs
 HulkCity/HulkBerths.cs
 HulkCity/HulkCity.cs
+HulkCity/HulkDock.cs
 HulkCity/HulkFan.cs
 HulkCity/HulkFolk.cs
 HulkCity/HulkHighWay.cs
@@ -900,6 +901,8 @@ IslandMaker/City/Villages/TundraVillage.cs
 IslandMaker/City/Villages/TundraVillageLayout.cs
 IslandMaker/City/Villages/TundraVillageParts.cs
 IslandMaker/City/Villages/VillageLandings.cs
+IslandMaker/City/Villages/VillageLengths.cs
+IslandMaker/City/Villages/VillagePadShape.cs
 IslandMaker/City/Villages/VillageRect.cs
 IslandMaker/City/Villages/VillageWalk.cs
 IslandMaker/City/Villages/WayField.cs
@@ -1020,6 +1023,8 @@ IslandMaker/LandFirst/BedsOnLand.cs
 IslandMaker/LandFirst/FirstGround.cs
 IslandMaker/LandFirst/LandFirst.cs
 IslandMaker/LandFirst/LevelledTiles.cs
+IslandMaker/LandFirst/ShipsAt.cs
+IslandMaker/LandFirst/ShipsTaken.cs
 IslandMaker/LandFirst/StreamCells.cs
 IslandMaker/LandSigns.cs
 IslandMaker/LegendSwitch.cs
@@ -1458,6 +1463,7 @@ LandPlan/SeatStone.cs
 LandPlan/ShadeSquares.cs
 LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
+LandPlan/SkinCorner.cs
 LandPlan/SortedLevels.cs
 LandPlan/SpireStood.cs
 LandPlan/SquaresBoxed.cs

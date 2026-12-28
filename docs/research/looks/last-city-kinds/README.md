@@ -1,5 +1,7 @@
 # The last city kinds (#1794, brief 510)
 
+**[All of it on one sheet](all-of-it.jpg)**: two cities and six towns, each its grey plan and three views at eye height. **[What of the old planner still has a reader](old-planner.md)**, file by file.
+
 All pictures are the bench's. Nobody has seen any of this in Unity.
 
 ## The cliff city as a cliff (part A)
@@ -22,11 +24,11 @@ All pictures are the bench's. Nobody has seen any of this in Unity.
 - **What stopped the other islands:** nearly all had no shore broad enough for the yard's slip. The face steps back in a cove every 180 m now, with a beach before it. After that it was stairs too steep, and stairs that began in the middle of a street and left a step of a metre at its edge.
 - **The islands still refused:** on most of them the yard finds a cove but no lane to it; on the others a deep valley cuts some galleries off, or leaves too few homes.
 
+- **The cuts from a boat** were one flat grey beside the warm slopes. From 150 m on a cut in living rock is drawn as its beds now, each 2.6 m high and leaning back a little so that it takes the light as the slopes do, the lowest dark and damp all along a ledge; and the rock's own tone is warmer, near and far. No more is painted farther out: it is one to five plain boxes where there was one. Built walls of the other kinds are as they were.
+
 **The sharp pale wedges beside the pier** ([chalk and cliff, mended](no-more-wedges.jpg), below left the cliff city before) had three causes, all in the ground and not in the pier: ground of the landing's height left standing in front of its own wall; ground levelled for houses out over the beach before the landing, with no wall under it; and no wall at all where the ground before it lay near the water's height. All three are mended for every kind, and a test holds it for chalk, cliff and cone.
 
 **Not right yet:**
-- From more than 150 m a cut in the rock is drawn in one flat colour, as every city's walls are. On this city, which is mostly cuts, one sees it from the boat 100 m out, at the left and right of the picture. Drawing the painted wall farther would mend it; what that costs a frame can only be measured in Unity.
-- By day at eleven the face lies in its own shade and the cut rock looks grey beside the slopes. It is the same white.
 - Palms stand on the foot and a few on the top in these pictures; that was the bench's fault and not the game's (see part C).
 
 ## The towns round every city (part B)
@@ -82,3 +84,37 @@ A town is a small recipe laid over its city's own: `Resources/TownRecipes/<city>
 - The ropes have no collider: one walks through them. In Unity they want a step's height.
 - Pictures taken on the bench until today showed palms and boulders that the game does not put on a made island (the bench had left a default in). It is mended; the cliff's and the towns' pictures above still show them.
 - The cracks in the ground, which its test ground draws finely, are not in the game's ground shader.
+
+## What was run, and what is red
+
+Every test project of the core was run on this branch, but one in part: of `Tests.Integration.Islands`, which takes more memory than this machine has, the fifteen classes on islands, cities, plants and paths (its other classes, on homes, songs and weather, were not). `unity-compile` says all 79 assemblies compile; the lint says no errors. **What these three parts changed is green.**
+
+**No island moved without the switch:** the prints of the islands of seeds 1 to 20 are the kept ones, and the sixty prints of `RaisedTheSameTests` (homes, isles, great cities) equal, one by one, those the branch gave before this work.
+
+Red here, and red already on `feature/more-city-kinds` (4dc73a14a), where each was run again; none was touched:
+
+| Test | What it says |
+|---|---|
+| `RaisedTheSameTests` | 51 of its 60 kept prints are old |
+| `CityBuildingsTests`, two | the salt city's market has no inside; its raker's hut reaches out of its plot |
+| `EveryWallAndRoofShowsItsStuff` | salt and stilt |
+| `ALooksColourIsItsPaintingsMean`, `APlaceIsOneLineInOneFile`, `NoMakerOfAVillageOrAQuarterNamesAGroundsType` | a painting's mean colour; the peak's place in the list |
+| `NoGroundDrawnOverTheSeaOnTheBoneCitysIslandLooksLikeTheSea` | one spot |
+| `FewStreetsSeeNoLandmark...`, cliff | today's planner: 18 in 100, 15 allowed |
+| `TonosMarketTerracesLanes...` | today's planner: 78 in 100 fronted, 80 wanted |
+| `EveryOtherPlaceIsReadAgain...`, `cap-landing` | the kept town is 64 MB, 60 allowed |
+| `TheRowStandsUnderAWall...`, seed 90210 | a wall 1.0 m high behind the row, 1.2 asked |
+| `ABuildHoldsFortyFormsOfTheSeasPixels` | 80 forms |
+| the tools' own, three | the kite page's rules, shaders compiled twice, a page with no door in `see.mjs` |
+
+The checks that a named path is there (`doc-paths`, `tool-paths`) are red alone for paths other branches named; none of them is in a file of this work.
+
+Red since the ships' branch was merged in: `EveryVillagesDrawnMeshIsTheOneKept`, all seven villages. That branch draws long thin poles with fewer sides, on purpose, and the prints were not taken again. Somebody should look at one village before they are.
+
+## What is left
+
+The curator's answer (`510-answer.md`, 1ef12fd95) asks for five things. The grey cuts are mended and the old planner's readers are listed. These three were not begun, for the eight hours were over:
+
+1. **One branch of it all for the PC, `batch/land-first`.** Tried without writing anything: `develop` (e5db268bb) and `batch/cities-joined` (7933234a6) go together clean; this branch meets each in one file, `tools/work/inside-known.txt`; and `feature/ships-in-the-world` (6f4d1562b) meets this branch in six: `E1794/Program.cs`, the bench's `Laid/Program.cs`, `HulksFirstInPlay.cs`, `CityPlot.cs` (a field each on one line), `FirstIslands.cs` and `chosen.txt` (write it again with `E1794 -- choices 1 26`). The long part is after it: the kept prints that the table above calls old, each taken again with its reason, and the seven villages' looked at first.
+2. **The pink lanterns in the ships' city** at night; the kit means red-gold.
+3. **The page for the PC,** `docs/work/land-first-in-the-world.md`, all kinds in one table.

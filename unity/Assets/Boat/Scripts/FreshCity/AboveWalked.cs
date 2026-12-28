@@ -4,7 +4,7 @@ using UnityEngine;
 // Where feet get to on a city's second level (#1794): the player's own body (as broad, as tall, as high a step: TownStride's numbers) set down where the streets reach a stair's foot and spread a hand's breadth at a time over all that is solid there (CityAboveSolids) and over the ground, never through a rail or a wall, never where its head does not fit. Wherever it could step out over more than Falls of air is told; so is every deck, room and gallery it never came to.
 public sealed class AboveWalked
 {
-    public const float Cell = 0.2f, Body = 0.18f, Tall = 1.68f, StepUp = 0.36f, Falls = 2f, Layer = 0.4f, FootLow = 0.05f, Bucket = 2f, GroundFrom = 1f, RoundAStair = 9f, RoundTheQueen = 17f, Stands = 0.6f;
+    public const float Cell = 0.2f, Body = 0.18f, Tall = 1.68f, StepUp = 0.36f, Falls = 2f, Layer = 0.4f, FootLow = 0.05f, Bucket = 0.5f, GroundFrom = 1f, RoundAStair = 9f, RoundTheQueen = 17f, Stands = 0.6f;
 
     public readonly List<string> unreached = new();
     public readonly List<(Vector3 at, float drop)> falls = new();
@@ -70,7 +70,7 @@ public sealed class AboveWalked
     {
         if (by == null) return true;
         foreach (var b in by)
-            if (b.Through(x, z, Body, out float low, out float high) && high > y + StepUp && low < y + Tall) return false;
+            if (b.Between(y + StepUp, y + Tall) && b.Through(x, z, Body, out float low, out float high) && high > y + StepUp && low < y + Tall) return false;
         return true;
     }
 
@@ -85,7 +85,7 @@ public sealed class AboveWalked
             float ground = level.before[p], top = ground <= from.y + StepUp ? ground : float.MinValue;
             if (by != null)
                 foreach (var b in by)
-                    if (b.Through(px, pz, FootLow, out _, out float high, out float flat) && flat > Stands && high <= from.y + StepUp && high > top) top = high;
+                    if (b.Between(top, from.y + StepUp) && b.Through(px, pz, FootLow, out _, out float high, out float flat) && flat > Stands && high <= from.y + StepUp && high > top) top = high;
             if (top == float.MinValue || !Fits(by, px, pz, Mathf.Max(top, from.y - StepUp))) continue;
             if (from.y - top > Falls) falls.Add((new Vector3(px, from.y, pz), from.y - top));
             if (from.y - top > StepUp || !Fits(by, px, pz, top)) continue;

@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using UnityEngine;
 
-// The shops and the inn of a city under great caps (#1794), of the same soft shape as its houses (CapCityKit): one round room each with a real door, walked into, its trade's own pieces inside from the kit, its trade's thing hung out on a bracket, and beside the door what one smells or sees it by: dyed cloth between two stalks, a stalk with a great lantern cap, an oven and its flue, eels on a rail over a tub, the inn's second room up in its cap.
+// The shops, the inn and the small works of a city under great caps (#1794), of the same soft shape as its houses (CapCityKit): one round room each with a real door, walked into, its trade's own pieces inside from the kit, its trade's thing hung out on a bracket, and beside the door what one smells or sees it by: dyed cloth between two stalks, a stalk with a great lantern cap, an oven and its flue, eels on a rail over a tub, the inn's second room up in its cap.
 public static class CapCityShops
 {
     const string Flesh = CapGrowth.Flesh, Shelf = CapGrowth.Shelf, Puff = CapGrowth.Puff, Tuff = CapGrowth.Tuff, Lilac = CapGrowth.Lilac, Dye = CapGrowth.Dye, Lantern = CapGrowth.Lantern;
@@ -15,6 +15,8 @@ public static class CapCityShops
         ("flour seller", "a loaf", Puff, SolidShape.Dome, new Vector3(0.45f, 0.25f, 0.3f), new[] { "quern", "spore sieve", "mushroom table" }, Oven),
         ("eel seller", "an eel", Puff, SolidShape.Round, new Vector3(0.08f, 0.5f, 0.08f), new[] { "mushroom table", "tuff niche", "puffball pouffe" }, Eels),
         ("inn", "a cup", Tuff, SolidShape.Round, new Vector3(0.2f, 0.25f, 0.2f), new[] { "mushroom table", "tuff stove", "mushroom table", "puffball pouffe", "puffball pouffe" }, (_, _, _, _) => { }),
+        ("workshop", null, null, SolidShape.Box, default, new[] { "tuff niche", "mushroom table", "quern" }, Sorted),
+        ("lantern works", null, null, SolidShape.Box, default, new[] { "lantern cap", "mushroom table", "lantern cap", "tuff niche" }, Lanterns),
     };
 
     public static KitRecipe Of(string type, float wide, float deep, int seed)
@@ -22,7 +24,7 @@ public static class CapCityShops
         var a = Array.Find(All, s => s.type == type);
         if (a.type == null) return null;
         bool inn = type == "inn";
-        var r = new KitRecipe("cap", type, BuildingRole.Shop, true, wide, deep, seed, new KitVariant(seed % KitVariant.Count)) { dressed = true, floor = Floor, sign = a.sign };
+        var r = new KitRecipe("cap", type, a.sign == null ? BuildingRole.Works : BuildingRole.Shop, true, wide, deep, seed, new KitVariant(seed % KitVariant.Count)) { dressed = true, floor = Floor, sign = a.sign };
         var g = new Grown(r);
         float across = (wide - 1.4f) * 0.5f, back = (deep - 1.7f) * 0.5f, high = Floor + (inn ? 4.9f : 2.8f);
         var w = new WallForm { at = new Vector3(wide * 0.5f, 0f, deep * 0.5f + 0.25f), across = across, deep = back, square = 2.8f, low = 0f, high = high, thick = Thick, belly = 0.05f, flare = 0.07f, number = seed, sides = 20, rows = inn ? 6 : 4, look = Flesh, inside = Flesh, insideFoot = CapGrowth.WornFlesh };
@@ -33,7 +35,7 @@ public static class CapCityShops
             foreach (float turn in new[] { -0.5f, 0.5f, 1.6f }) CapCityKit.Eye(r, g, w, Front + turn, Floor + 3.7f, 0.32f, true);
         CapCityKit.Roofed(r, g, w, Mathf.Max(across, back), inn ? 1.25f : 0.95f, inn ? 2.3f : 1.7f, seed);
         TheRoom(r, g, w, across, back, high, a.inside);
-        KitBuildings.Sign(r, Shelf, Shelf, a.thing, new Vector3(w.at.x + 0.75f, Floor + 2.45f, w.at.z - back - 0.35f), 1f, a.shape, a.size);
+        if (a.sign != null) KitBuildings.Sign(r, Shelf, Shelf, a.thing, new Vector3(w.at.x + 0.75f, Floor + 2.45f, w.at.z - back - 0.35f), 1f, a.shape, a.size);
         a.trade(r, g, w, seed);
         CapLandingKit.Lamp(r, g, CapGrowth.OnWall(w, Front - 0.42f, Floor + 2.6f, 0.42f), 0.3f);
         r.Block(SolidShape.Round, Flesh, new Vector3(w.at.x - across, 0f, w.at.z - back), new Vector3(w.at.x + across, high, w.at.z + back));
@@ -63,6 +65,14 @@ public static class CapCityShops
         }
         r.Inside = false;
         r.Glow(SolidShape.Dome, Lantern, new Vector3(w.at.x, Floor + 2.3f, w.at.z), Vector3.one * 0.35f, Quaternion.identity);
+    }
+
+    static void Sorted(KitRecipe r, Grown g, WallForm w, int seed)
+    {
+        float z = w.at.z - w.deep - 0.3f;
+        for (int k = 0; k < 5; k++) g.Tube(new[] { new Vector3(w.at.x + 0.9f + 0.16f * k, 0f, z - 0.25f), new Vector3(w.at.x + 0.95f + 0.2f * k, 1.5f + 0.25f * (k % 3), z + 0.2f) }, _ => 0.055f, 5, (_, _) => k % 2 == 0 ? Shelf : Flesh);
+        CapGrowth.Boulder(g, new Vector3(w.at.x - 1.3f, 0.2f, z), new Vector3(0.35f, 0.3f, 0.3f), 20f, seed, Tuff, 8, 5);
+        CapGrowth.Boulder(g, new Vector3(w.at.x - 1.75f, 0.14f, z + 0.15f), new Vector3(0.24f, 0.2f, 0.26f), 70f, seed + 1, Tuff, 8, 5);
     }
 
     static void Lanterns(KitRecipe r, Grown g, WallForm w, int seed)

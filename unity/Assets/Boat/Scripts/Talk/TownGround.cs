@@ -93,6 +93,7 @@ public sealed class TownGround
     public Vector2 origin;
     public int across, up;
     public bool[] dry;
+    public System.Predicate<Vector2> boards;
 
     public void Lattice(Vector2 lo, Vector2 hi)
     {
@@ -108,7 +109,7 @@ public sealed class TownGround
 
     public bool Dry(Vector2 p)
     {
-        if (dry == null) return true;
+        if (dry == null || boards != null && boards(p)) return true;
         float x = (p.x - origin.x) / LatticeMetres, y = (p.y - origin.y) / LatticeMetres;
         int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(y);
         return DryAt(i, j) && DryAt(i + 1, j) && DryAt(i, j + 1) && DryAt(i + 1, j + 1);

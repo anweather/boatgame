@@ -60,6 +60,7 @@ public static class CityHouses
         var asked = new List<CityAfar.Asked>();
         foreach (var k in blocks.kits)
         {
+            if (blocks.apart.Contains(k.recipe)) continue;
             bool works = EarthworksLaid.Is(k.recipe);
             float wide = works ? EarthworksLaid.Tile : BonesTile;
             var key = (works, Mathf.FloorToInt(k.corner.x / wide), Mathf.FloorToInt(k.corner.z / wide));

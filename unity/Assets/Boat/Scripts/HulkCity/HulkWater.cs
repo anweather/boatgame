@@ -94,7 +94,7 @@ public sealed class HulkWater
             if (one <= worth) continue;
             (best, worth) = (place, one);
         }
-        return best ?? throw new Exception($"no water of {recipe.water.deepest} m within {ShoreTo} m of this island");
+        return best;
     }
 
     float Shore(Vector2 p)

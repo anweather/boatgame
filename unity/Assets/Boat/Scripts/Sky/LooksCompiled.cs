@@ -26,6 +26,7 @@ public static class LooksCompiled
         Cut = 128,
         Milk = 256,
         RunOff = 512,
+        Walls = 1024,
     }
 
     static Word asked;
@@ -49,6 +50,8 @@ public static class LooksCompiled
 
     public static void RunOff(bool on) => Said(Word.RunOff, on);
 
+    public static void Walls(bool on) => Said(Word.Walls, on);
+
     static void Said(Word word, bool on)
     {
         var now = on ? asked | word : asked & ~word;
@@ -58,7 +61,7 @@ public static class LooksCompiled
         Shader.SetKeyword(HouseCut, Any(Word.Cut));
         Shader.SetKeyword(GroundUnderfoot, Any(Word.Underfoot));
         Shader.SetKeyword(GreatShadow, Any(Word.Legend));
-        Shader.SetKeyword(SeaMet, Any(Word.Whale | Word.Legend | Word.Storm | Word.Squall | Word.Milk | Word.RunOff));
+        Shader.SetKeyword(SeaMet, Any(Word.Whale | Word.Legend | Word.Storm | Word.Squall | Word.Milk | Word.RunOff | Word.Walls));
     }
 
     static bool Any(Word words) => (asked & words) != 0;

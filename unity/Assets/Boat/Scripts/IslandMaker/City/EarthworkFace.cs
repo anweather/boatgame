@@ -194,10 +194,11 @@ public static class EarthworkFace
         var n = Vector3.Cross(b - a, c - a);
         if (n.sqrMagnitude < 1e-10f) return;
         n = n.normalized;
+        bool own = KitPaintings.Of(g.look) != null;
         foreach (var p in new[] { a, b, c })
         {
             g.triangles.Add(g.vertices.Count);
-            GrownSkin.Lay(g.uvs, g.vertices.Count, new Vector2(p.x + p.z * 0.6f, p.y) / 2f);
+            if (own) GrownSkin.Lay(g.uvs, g.vertices.Count, new Vector2(p.x + p.z * 0.6f, p.y) / 2f);
             g.vertices.Add(p);
             g.normals.Add(n);
         }

@@ -66,7 +66,7 @@ public static partial class IslandPlantShapes
         IslandPlant.ButtressTree => GreatTree(shape, level, sheet),
         IslandPlant.BrowsedTree => BrowsedGreatTree(shape, level, sheet),
         IslandPlant.TreeFern => LeafedTreeFern(shape, level, sheet),
-        IslandPlant.Taro => LeafedTaro(shape, level, sheet),
+        IslandPlant.Taro => LeafedTaro(shape, level),
         IslandPlant.StiltTree => LeafedStilt(shape, level, sheet),
         IslandPlant.Nipa => LeafedNipa(shape, level, sheet),
         IslandPlant.Oak => LeafedOak(shape, level, sheet),

@@ -15,7 +15,7 @@ public static class CapCityKit
 
     static Vector3 Way(float a) => new(Mathf.Cos(a), 0f, Mathf.Sin(a));
 
-    public static KitRecipe Of(string type, float wide, float deep, int seed) => type switch { "cap house" => House(wide, deep, seed), "root hut" => Hut(wide, deep, seed), _ => null };
+    public static KitRecipe Of(string type, float wide, float deep, int seed) => type switch { "cap house" => House(wide, deep, seed), "root hut" => Hut(wide, deep, seed), "cap tower" => OfTheMarket(wide, deep, seed), _ => null };
 
     static void Both(Grown g, Action whole, Action plain)
     {
@@ -101,6 +101,24 @@ public static class CapCityKit
         CapLandingKit.Lamp(r, g, CapGrowth.OnWall(w, Front + 0.5f, Mathf.Min(high, 2.9f), 0.42f), 0.35f);
         Little(g, seed, w, 2);
         r.Block(SolidShape.Round, Flesh, new Vector3(w.at.x - across, 0f, w.at.z - back), new Vector3(w.at.x + across, high, w.at.z + back));
+        return r;
+    }
+
+    static KitRecipe OfTheMarket(float wide, float deep, int seed)
+    {
+        var r = new KitRecipe(Id, "cap tower", BuildingRole.Works, true, wide, deep, seed, new KitVariant(seed % KitVariant.Count)) { dressed = true };
+        var g = new Grown(r) { at = new Vector3(wide * 0.5f, 0f, deep * 0.5f) };
+        const float high = 8.2f, reach = 8.6f;
+        g.Tube(new[] { new Vector3(0f, -0.8f, 0f), new Vector3(0f, 0.5f, 0f), new Vector3(0.15f, high * 0.5f, 0.1f), new Vector3(0.3f, high + 0.6f, 0f) }, t => 1.25f - 0.6f * Mathf.Sqrt(t), 16, (_, k) => k < 1 ? CityLooks.CapFoot : Flesh, (a, t) => 1f + 0.07f * CapGrowth.Wave(a, seed, 3, 7));
+        Capped(g, new CapForm { at = new Vector3(0.3f, high, 0f), reach = reach, high = 3.4f, droop = 0.9f, inner = 0.6f, tilt = new Vector2(0.12f, 0.08f), number = seed, skin = CityLooks.CapSkin }, 30, 9, 44, 7, 0.4f);
+        CapGrowth.Crowd(g, Vector3.zero, 1.9f, 0.8f, 9, seed, (_, _) => 0f, 0.4f);
+        for (int k = 0; k < 9; k++)
+        {
+            float a = k * 2f * Mathf.PI / 9f;
+            var at = g.Placed(new Vector3(0.3f, high + 0.1f, 0f) + Way(a) * (k % 2 == 0 ? 4.4f : 6.6f));
+            CapLandingKit.Lamp(r, new Grown(r), at, 2.6f + 0.7f * (k % 3), 0.32f);
+        }
+        r.Block(SolidShape.Round, Flesh, g.Placed(new Vector3(-0.9f, 0f, -0.9f)), g.Placed(new Vector3(0.9f, high, 0.9f)));
         return r;
     }
 

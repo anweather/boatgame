@@ -7,6 +7,10 @@ public static class FormsNeverMet
 {
     public const string GameFog = "FOG_EXP2", Rings = "_MAIN_LIGHT_SHADOWS_CASCADE", Soft = "_SHADOWS_SOFT", NoSky = "_ENVIRONMENTREFLECTIONS_OFF", ManyInOneDraw = "INSTANCING_ON";
 
+    public const string Paved = "_ROCK_PAVED";
+
+    static readonly string[] OtherThanPaved = { "_ROCK_COLUMNS", "_ROCK_LAYERS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_POOLS", "STAND_IN_FADES" };
+
     static readonly string[] OtherFogs = { "FOG_LINEAR", "FOG_EXP" };
 
     public sealed class Rule
@@ -23,6 +27,7 @@ public static class FormsNeverMet
         new() { name = "fog of another kind", why = "every scene a player opens has the one fog; where a scene has none its numbers are nought, and the same form draws no fog", never = f => !f.Contains(GameFog), off = OtherFogs, on = new[] { GameFog } },
         new() { name = "the sun's rings with a hard edge", why = "the sun throws a soft shadow or none, and while it throws one the soft word is on; with none the word for its rings is off", never = f => f.Contains(Rings) && !f.Any(w => w.StartsWith(Soft, StringComparison.Ordinal)), on = new[] { Soft } },
         new() { name = "many in one draw with no sky in them", why = "one look has the sky taken out of it, the water below a ship's deck, and it is never drawn many at once", never = f => f.Contains(NoSky) && f.Contains(ManyInOneDraw), off = new[] { ManyInOneDraw } },
+        new() { name = "a paved floor in rock of another kind", why = "one material asks for a paved floor in rock, the city in the cave's, whose rock is of no other kind and never drawn half seen", never = f => f.Contains(Paved) && f.Any(OtherThanPaved.Contains), off = OtherThanPaved },
     };
 
     public static Rule[] Against(IReadOnlyList<string[]> forms)

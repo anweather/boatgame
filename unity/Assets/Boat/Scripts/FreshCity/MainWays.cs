@@ -60,17 +60,36 @@ public sealed class MainWays
 
     public CityRecipe Recipe => districts.read.Recipe;
     readonly LandField trodden;
+    readonly bool[] byAStem;
 
     public MainWays(Districts d)
     {
         districts = d;
         trodden = d.read.land.worn.Like();
+        byAStem = ByAStem(d.read);
         foreach (var w in Recipe.ways)
         {
             if ((w.from == "ford" || w.to == "ford") && !d.hasFord) continue;
             if (Lay(w, Place(w.from), Place(w.to)) && w.whyByMarket != null && all[all.Count - 1].Nearest(d.market, out _) < 30f) all[all.Count - 1].why = w.whyByMarket;
         }
         Bridges();
+    }
+
+    static bool[] ByAStem(LandRead read)
+    {
+        var g = read.land.worn;
+        var by = new bool[g.v.Length];
+        foreach (var c in read.caps)
+        {
+            float off = c.Round + GreatCap.KeepsWays;
+            int low = g.CellOf(c.At - new Vector2(off, off)), wide = Mathf.CeilToInt(off * 2f / g.cell) + 1;
+            for (int k = 0; k < wide * wide; k++)
+            {
+                int x = low % g.wide + k % wide, y = low / g.wide + k / wide;
+                if (x < g.wide && y < g.wide && (g.At(y * g.wide + x) - c.At).magnitude - c.Round < GreatCap.KeepsWays) by[y * g.wide + x] = true;
+            }
+        }
+        return by;
     }
 
     float Cost(int a, int b, float step)
@@ -80,7 +99,7 @@ public sealed class MainWays
         if (own == float.MaxValue) return own;
         foreach (var w in read.land.whales)
             if (w.OnAFoot(read.land.worn.At(b), 3f)) own += step * StreamDear;
-        if (read.caps.Count > 0 && GreatCap.Off(read.caps, read.land.worn.At(b)) < GreatCap.KeepsWays) own += step * StreamDear;
+        if (byAStem[b]) own += step * StreamDear;
         if (read.toStream.v[b] < 2f) own += step * StreamDear / 4f;
         return trodden.v[b] > 0.5f && trodden.v[a] > 0.5f ? own * Trodden : own;
     }

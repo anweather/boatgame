@@ -54,6 +54,7 @@ public sealed class CityPlan
     public CityAbove above;
 
     public float OffTheMarket(Vector2 p) => marketForm != null ? marketForm.Off(p) : (p - market).magnitude - marketRadius;
+    public ShipsAt ships;
     public CityPlot great, shipyard;
     public CitySlip slip;
     public readonly List<CityStreet> streets = new();

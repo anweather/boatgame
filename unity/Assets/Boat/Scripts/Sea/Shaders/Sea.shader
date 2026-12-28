@@ -42,7 +42,6 @@ Shader "Boat/Sea"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ SEA_KEPT_OUT
             #pragma multi_compile_fragment _ SEA_FROM_HIGH
-            #pragma multi_compile_fragment _ SEA_WALLS
             #pragma multi_compile_fragment _ SEA_BLUE SEA_TORN SEA_GLOW SEA_SILVER SEA_ALL SEA_ALL_STARS SEA_ALL_STARS_LAMP SEA_ALL_LOW
             #pragma multi_compile _ SEA_MET
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
@@ -731,9 +730,10 @@ Shader "Boat/Sea"
                 [branch] if (blue > 0.0) sky = lerp(sky, BlueByNight(BlueSky(sky, blueLight, light.direction.y, sunward), p - _WorldSpaceCameraPos), blue * (1.0 - stormMet));
                 sky = StormInWater(sky, stormMet, stormLit, storm);
                 sky *= 1.0 - FogWaterShown * _FogDrifts * _FogLook.x * (1.0 - smoothstep(FogWaterNear, FogWaterFar, input.surf.z));
-                #if defined(SEA_WALLS)
-                float2 wallsPlace;
-                float between = SeaBetweenWalls(p.xz, wallsPlace);
+                #if defined(SEA_MET)
+                float2 wallsPlace = 0.0;
+                float between = 0.0;
+                [branch] if (_SeaWallsBy.z > 0.0) between = SeaBetweenWalls(p.xz, wallsPlace);
                 [branch] if (between > 0.0)
                 {
                     half3 skyThere = SampleSH(half3(0, 1, 0)) * sqrt(shade);

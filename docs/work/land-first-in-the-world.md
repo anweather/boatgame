@@ -1,51 +1,134 @@
-# Cities made land first in the game's world (#1794, brief 507, part B)
+# Every new city, for the PC to look at (#1794, D68)
 
-Branch `feature/land-first-in-the-world`, on `batch/cities-joined`. All of it is behind one switch, `-land-first`, off.
-**No Unity was here: the pictures are the bench's. Nothing below was built, walked or timed in the game.**
+Branch `batch/land-first`. All of it is behind `-land-first`, off. **No Unity was here: nothing below was built, walked or timed in the game.** Pictures from the bench are at the foot.
 
-## On the PC
+Everybody in one game needs the same five switches. Paste a whole line. `A` to `I` stand you on the quay of one city with nothing else in the sea, your face to the city; `A2` to `I2`, below, bring you in from the sea in the real world.
 
-Add to every line: `-land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole`. Everybody in one game needs the same.
+```
+A  Boat.exe -city -city-at chalk:1 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+B  Boat.exe -city -city-at cone:1 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+C  Boat.exe -city -city-at cliff:1 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+D  Boat.exe -city -city-at giant:1 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+E  Boat.exe -city -city-at hulks:1 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+F  Boat.exe -city -city-at stilt:26 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+G  Boat.exe -city -city-at bone:26 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+H  Boat.exe -city -city-at grid:8 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+I  Boat.exe -city -city-at caps:12 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+```
 
-| Start | Stand | Look for |
+How the places are told: metres straight from where you stand at the start, on a clock whose twelve is straight ahead, and how much higher it lies. The way there by the streets is longer. `PageOfStartsTests` lays every city as the game does and holds each number of this page.
+
+## The first ten minutes: the most telling place of each
+
+| Start | Go to | Is it this? |
 |---|---|---|
-| `-sail-in chalk:1` | on the raft, sailing in | the city nearest home in world 1, 22 km out: does it look like a place from the sea? White terraces, the slip's long roof on the left |
-| the same | at the head of the pier, then on the stone quay to both sides of it | can one step from pier to quay to beach? In the bench the quay's top is 20 cm under the pier's boards |
-| the same | the slip, 210 m left of the pier, past the chalk cliff | order the ship there, watch her grow, take her out: this is the one thing that must work |
-| the same | the market, up from the pier; then behind the top row of houses | the square; behind the houses a turf bank with a ditch, the city's wall |
-| `-city -city-at cone:1` | the pier, the black beach, the long stair to the great house | the slip is 60 m left of the pier (seen from the sea), with people waiting at its gate |
-| `-city -city-at stilt:26` | the pier, then right along the boards to the canoe yard | water under every walk, no bank of earth; the yard on its hard of mud; sail the ship over the edge of the flats: she must ground where the water looks shallow |
-| `-new-game` in world 1 | anywhere | the wait at the start, with the switch and without |
+| A, chalk | **market**, 101 m at 10 o'clock, 3 m up | a wedge of a square on a slope with stalls and people, white houses drawn up round it |
+| B, cone | **market**, 99 m at 11 o'clock, 2 m up | the market is itself a flight of broad steps, and the stair goes on from it straight up the black mountain |
+| C, cliff | **quay's end**, 12 m at 6 o'clock | turn round there: a white face of rock with rows of doors and lights one over another |
+| D, the city tied down with ropes | **The Spine Walk**, 136 m at 11 o'clock, 42 m up | one walk along the top; from it streets hang down both sides between great ropes, and no ground is cut anywhere |
+| E, old ships | **market**, 120 m at 12 o'clock | through the ship that is sawn open, up a gangway to the big ship's deck: the market round her mast |
+| F, stilt | **market**, 152 m at 11 o'clock | boards and water under everything, no bank of earth |
+| G, bone | **The Spine**, 169 m at 12 o'clock, 17 m up | the main street goes up between the ribs of a whale, houses on both sides |
+| H, salt | **market**, 131 m at 12 o'clock, 1 m up | salt heaped in the middle, cloths round it; straight dikes with a pan between every four |
+| I, mushrooms | **market**, 94 m at 11 o'clock, 2 m up | look up on the way: gills for a sky, rope bridges and hung rooms overhead, people crossing. Is it the town you love, grown to a city? |
 
-`-city-at stilt:26` because **world 1 has no stilt city**.
+`grid` is what the game calls the salt city. World 8's islands are not handed out with the game as those of worlds 1, 12 and 26 are: its first start looks for them, some 6 to 8 s longer, once.
 
-![the chalk city of world 1 from a boat](../research/looks/land-first/chalk-from-the-sea.jpg)
-![its slip](../research/looks/land-first/chalk-the-slip.jpg)
-![its landing, from the pier](../research/looks/land-first/chalk-the-landing.jpg)
-![the cone city of world 1, its pier and quay](../research/looks/land-first/cone-the-landing.jpg)
-![the cone city from above](../research/looks/land-first/cone-from-above.jpg)
-![the stilt city of world 26 from above: the yard on the right](../research/looks/land-first/stilt-from-above.jpg)
-![the walk to the stilt city's yard](../research/looks/land-first/stilt-the-slip.jpg)
+## Everything, city by city
+
+| Start | Stand | Look for | Time |
+|---|---|---|---|
+| A | on the quay, then the stone quay to both sides | can one step from pier to quay to beach? No sharp pale wedges in the ground beside the pier | the wait from the start to standing here |
+| A | **market**, 101 m at 10 o'clock, 3 m up | no deep pit beside the paving where streets cross, no wedges in the paving, no orange earth on the banks | the frame, at noon and after dark |
+| A | **slip**, 212 m at 8 o'clock | order the ship, watch her grow, take her out: this must work in every city but E | |
+| A | **highest home**, 409 m at 10 o'clock, 24 m up | behind the last row the city's wall: a bank of turf and a ditch | |
+| A | **Withyford**, 390 m at 11 o'clock, 20 m up | a town: its road crosses a stream at a ford, 34 or more homes | the frame |
+| A | **Whitepit**, 516 m at 9 o'clock, 3 m up | a town before a white pit cut into the hill; **Face Street's end**, 586 m at 9 o'clock, 1 m up, is under the face | |
+| B | **market**, 99 m at 11 o'clock, 2 m up | stalls on the steps; nobody and nothing hangs in the air | the frame, looking up |
+| B | **great house**, 314 m at 12 o'clock, 76 m up | climb the whole stair: can the feet take every first step, does every stair end on something? | |
+| B | **slip**, 56 m at 8 o'clock | people wait at its gate | |
+| B | **Blacksand**, 615 m at 10 o'clock, 2 m up | a town on a second beach, its own boats drawn up | |
+| B | **Glassface**, 382 m at 1 o'clock, 12 m up | a town under a face of black glass, its market a flight of steps | |
+| C | **Kittiwake Gallery**, 138 m at 2 o'clock, 38 m up | a gallery: look over the rail. Is the rock white and bare, are the stairs from ledge to ledge easy to walk? | the frame here, and from the quay's end |
+| C | **great house**, 166 m at 2 o'clock, 70 m up | the hall at the top | |
+| C | **market**, 58 m at 2 o'clock, 2 m up | nobody stands inside a stall's wall | |
+| C | **slip**, 109 m at 9 o'clock | in a cove with a beach | |
+| D | **market**, 134 m at 12 o'clock, 25 m up | round the well | the frame |
+| D | **great house**, 168 m at 9 o'clock, 44 m up | the hall at the highest end | |
+| D | **Zetas Girth**, 92 m at 12 o'clock, 22 m up | a street along a great rope, houses on lashed posts, each with a pad under it. Does any hang over a hollow? One walks through the ropes: they have no solid yet | |
+| E | **the finger**, where you stand | the landing: can a boat come alongside and tie up? | |
+| E | **Hawser Street**, 35 m at 12 o'clock | through the open ship to the market: do the planks carry you everywhere, does nothing catch the feet? | |
+| E | **market**, 120 m at 12 o'clock | buy something; then over the planks from deck to deck and down through a house | the frame, on the big ship's deck and on the finger; the longest frame while she is laid; memory |
+| E | **the Captains' Row**, 132 m at 1 o'clock | the most there is to draw | the frame |
+| E | **slip**, 52 m at 8 o'clock | the yard mends and breaks ships and builds none | |
+| F | **market**, 152 m at 11 o'clock | round an open pool, water under every walk | the frame |
+| F | **slip**, 245 m at 2 o'clock | the canoe yard on its hard of mud; sail out over the edge of the flats: the ship must ground where the water looks shallow | |
+| F | **Crabwater**, 399 m at 10 o'clock | a town by a channel in the flats, its market round a pool. A few people may stand in a house's corner: known | |
+| F | **Rootend**, 375 m at 1 o'clock | a town where the boards end and firm ground begins | |
+| G | **market**, 211 m at 12 o'clock, 21 m up | under the arches. Smoke and trees must not be balls | the frame: this kit is the heaviest, 1.9 million triangles on the bench |
+| G | **great house**, 387 m at 12 o'clock, 23 m up | the hall at the head | |
+| G | **slip**, 241 m at 2 o'clock | | |
+| H | **market**, 131 m at 12 o'clock, 1 m up | twelve cloths with goods on the ground | the frame |
+| H | **Well Dike**, 280 m at 1 o'clock, 1 m up | pans with brine, rakes, heaps, wind pumps. The brine is a flat colour as yet | |
+| H | **slip**, 37 m at 8 o'clock | on a hard of earth beside the landing | |
+| I | **market**, 94 m at 11 o'clock, 2 m up | stalls under young caps; go into a round shop by its door | the frame: the bench counts 889 thousand triangles at its worst place |
+| I | **Moss Yard**, 68 m at 12 o'clock, 2 m up | a lane round one great stem, houses facing in. Look for a stem with steps round it, go up, cross a bridge, come down by another stair: does anything catch the feet, can one step through a rail? | the frame, on a bridge |
+| I | **great house**, 239 m at 9 o'clock, 6 m up | the queen: in by her door, up her stair to the deck and on to the gallery, and look out | |
+| I | **slip**, 116 m at 2 o'clock | order the ship there | |
+| I | anywhere, with ` -start-hour 19.5` | amber lanterns on stalls, rooms and bridges, green moss at the feet of the stems; people with lamps overhead | the frame |
+
+Known and not mended: the sheets under `docs/research/looks/last-city-kinds/` and `more-city-kinds/` say what is not right yet in each.
+
+## From the sea, in the real world
+
+The raft is put 510 m off the quay's end with a fair wind, and there is deep water all the way in.
+
+```
+A2 Boat.exe -sail-in chalk:1 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+B2 Boat.exe -sail-in cone:1 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+C2 Boat.exe -sail-in cliff:1 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+D2 Boat.exe -sail-in giant:1 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+E2 Boat.exe -sail-in hulks:1 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+F2 Boat.exe -sail-in stilt:26 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+G2 Boat.exe -sail-in bone:26 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+H2 Boat.exe -sail-in grid:8 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+I2 Boat.exe -sail-in caps:12 -land-first -paved-streets -squares-lived-in -chalk-houses -city-houses-whole
+```
+
+| Start | Look for | Time |
+|---|---|---|
+| A2 | the city nearest home in world 1 (without the switch it is the bone city): white terraces, the slip's long roof on the left | from the start to the first picture, with the switches and without |
+| B2 | houses up a black mountain, one stair through them all | |
+| C2 | from 300 m and 100 m: rows of doors in white rock; no flat grey wall | the frame, with the whole face in view |
+| D2 | does it look like a city and like nothing else you know? | |
+| E2 | from 1.5 km masts and one tall ship, from 300 m a town; is she a town or a heap? | the seconds from "laying" to "ready" as she comes near |
+| F2 | the sea grows shallow long before the houses | |
+| G2 | whales with their ribs, whole from far off | |
+| H2 | a low town on straight lines | |
+| I2 | from 500 m a wood of red caps on pale stems, the queen over all; no cap may stand in the air | the frame |
+| any of them with ` -start-hour 19.5` | lit windows; E2's lanterns and ports red-gold | the frame |
+
+More on the city of old ships, point by point: [ships-in-the-world.md](ships-in-the-world.md).
 
 ## What the switch does
 
-- **The nearest city to home in world 1 becomes the chalk city.** Without the switch it is the bone city. The cone city is made land first too; the giant's, the hulks' and the cliff city keep today's planner beside them. Any kind that gets a recipe joins by itself.
+- **The nearest city to home in world 1 becomes the chalk city.** Without the switch it is the bone city. The other eight kinds are made land first wherever a world has them; the city of caps is the ninth and the last (`docs/research/looks/city-of-caps/README.md`). Any kind that gets a recipe joins by itself.
 - The island is made for its city, worn by water and read; the city is planned on it; then come paths, sites, farms, villages and field walls, round it and never through it.
 - If an island takes no city, the next of a fixed list is tried, in the same order for everybody. An island is passed over when people could not live there, when its pier would stand on a beach, or when no shore takes a slip. (The planner puts the landing well inland on about one island in ten, where a low beach is wide.)
-- The islands chosen for worlds 1 and 26 are handed out with the game (`Resources/CityRecipes/chosen.txt`). In another world the first start finds them, 6 to 8 s longer here, and keeps them. After a recipe or the planner is changed: `dotnet run --project core/Experiments/E1794 -c Release -- choices 1 26`; a test says when it is due.
+- The islands chosen for worlds 1, 12 and 26 are handed out with the game (`Resources/CityRecipes/chosen.txt`). In another world the first start finds them, 6 to 8 s longer here, and keeps them. After a recipe or the planner is changed: `dotnet run --project core/Experiments/E1794 -c Release -- choices 1 12 26`; a test says when it is due.
 
 ## What was missing and is there now
 
 | | |
 |---|---|
-| the slip and the yard | on the nearest shore that takes one, with a lane or a boardwalk to it and water deep enough all the way out: 212 m from the chalk city's landing, 60 m from the cone's, 67 m from the stilt's. An island without one is not taken |
+| the slip and the yard | on the nearest shore that takes one, with a lane or a boardwalk to it and water deep enough all the way out: 212 m from the chalk city's landing, 56 m from the cone's, 245 m from the stilt's. An island without one is not taken |
 | the quay's wall | on both sides of the chalk and the cone city's pier; the stilt city has boards |
 | signs, yards, gardens | names on streets, shops and the quay; kitchen gardens, apple garths, drying greens in the gaps between houses. None on the stilt city's mud |
 | the shore's line, the count of places | said as today's planner says them |
 | **the city's wall** | the chalk city's is planned as a bank and ditch, and the game has pieces for the bone city's wall only, so nobody ever saw it, today's chalk city included. On land made first it is raised in the ground itself: turf, 2.4 m high, its ditch outside |
 | **how deep the sea is on the flats** | the surf, the chart, the hulls and the island's coarse form all read the island as raised; that had a causeway of earth under every boardwalk, 1.3 m over the mud. Gone; a test holds the forms together. Only from beyond where an island is settled is its shape still the hills before the water wore them: 1 to 2 m off on the average |
 
-## Measured (this machine, no Unity)
+## Measured before the towns, the cliff, the giant's and the ships' city came in (that machine, no Unity)
 
 | | without | with |
 |---|---|---|
@@ -72,3 +155,19 @@ Add to every line: `-land-first -paved-streets -squares-lived-in -chalk-houses -
 - The stilt city has no yards or gardens between its houses, and the cone and stilt cities no wall: their kinds are open.
 - The bank and ditch has no gate of its own: it stops where a street goes through.
 - **`feature/more-city-kinds` (508) is in:** the squares' own shapes are kept, the choices are made again, salt and bone have their slip, quay's wall and signs. What it changed here, and the chalk city's other island: `docs/research/looks/more-city-kinds/README.md`.
+
+## Pictures (the bench)
+
+![the chalk city of world 1 from a boat](../research/looks/land-first/chalk-from-the-sea.jpg)
+![its slip](../research/looks/land-first/chalk-the-slip.jpg)
+![its landing, from the pier](../research/looks/land-first/chalk-the-landing.jpg)
+![the cone city of world 1, its pier and quay](../research/looks/land-first/cone-the-landing.jpg)
+![the cone city from above](../research/looks/land-first/cone-from-above.jpg)
+![the stilt city of world 26 from above: the yard on the right](../research/looks/land-first/stilt-from-above.jpg)
+![the walk to the stilt city's yard](../research/looks/land-first/stilt-the-slip.jpg)
+![the cliff city from a boat](../research/looks/last-city-kinds/cliff-from-the-sea.jpg)
+![the six towns](../research/looks/last-city-kinds/towns-at-eye-height.jpg)
+![the salt city in world 8](../research/looks/more-city-kinds/salt-in-the-world.jpg)
+![the bone city in world 26](../research/looks/more-city-kinds/bone-in-the-world.jpg)
+![the city of old ships from 300 m](../research/looks/ships-in-the-world/from-300-by-day.jpg)
+![the mushroom city in world 12](../research/looks/city-of-caps/in-the-world.jpg)

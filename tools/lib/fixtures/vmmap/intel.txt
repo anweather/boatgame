@@ -1,0 +1,6 @@
+Code Type:       X86-64 (translated)
+Physical footprint:         2.9G
+
+Rosetta JIT                 104202000-10c1fe000    [128.0M 128.0M 128.0M     0K] rwx/rwx SM=PRV  
+VM_ALLOCATE                 1104c6000-1104d3000    [   52K     0K     0K     0K] rwx/rwx SM=ZER  
+VM_ALLOCATE                 13099e000-1309a0000    [    8K     8K     8K     0K] rwx/rwx SM=ZER  
