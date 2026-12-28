@@ -84,7 +84,7 @@ public sealed class TownLamps
 
     static Vector3 Burning(string look, float share, float base_, float times)
     {
-        var c = look == null ? Day : KitMesh.ColourOf(look);
+        var c = look == null ? Day : KitMesh.ColourOf(look == CityLooks.Glow ? CityLooks.LampFlame : look);
         return (new Vector3(Linear(c.r), Linear(c.g), Linear(c.b)) * share + Vector3.one * base_) * times;
     }
 
@@ -100,7 +100,8 @@ public sealed class TownLamps
         {
             float size = Mathf.Max(g.size.x, g.size.z);
             if (size <= 0f || g.look == CityLooks.SmokeHole) continue;
-            lamps.Add(new CanopyLamp(W(g.at), 4f + 7f * size, Burning(g.look, 0.65f, 0.2f, (0.35f + 1.5f * size) * (Glow(g.look)?.lights ?? Lit))));
+            var glow = Glow(g.look);
+            lamps.Add(new CanopyLamp(W(g.at), glow is { reach: > 0f } far ? far.reach : 4f + 7f * size, Burning(g.look, 0.65f, 0.2f, (0.35f + 1.5f * size) * (glow?.lights ?? Lit))));
         }
         TownRoom Room(Vector3 lo, Vector3 hi)
         {

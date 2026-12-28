@@ -1,0 +1,418 @@
+{
+ "pictures": [
+  {
+   "name": "01-sea-cave",
+   "eye": [
+    3.5,
+    2.6,
+    0.2
+   ],
+   "yaw": 88,
+   "pitch": -6,
+   "torch": 0
+  },
+  {
+   "name": "02-the-day-behind",
+   "eye": [
+    17.5,
+    1.8,
+    0
+   ],
+   "yaw": 268,
+   "pitch": 4,
+   "torch": 0
+  },
+  {
+   "name": "03-the-dive",
+   "eye": [
+    23.6,
+    -1.4,
+    0.2
+   ],
+   "yaw": 80,
+   "pitch": -12,
+   "torch": 0
+  },
+  {
+   "name": "04-the-grey-hall",
+   "eye": [
+    46.8,
+    1.4,
+    1.2
+   ],
+   "yaw": 74,
+   "pitch": 14,
+   "torch": 0
+  },
+  {
+   "name": "05-the-canyon",
+   "eye": [
+    67.6,
+    4.4,
+    14
+   ],
+   "yaw": -16,
+   "pitch": 6
+  },
+  {
+   "name": "06-the-squeeze",
+   "eye": [
+    102.5,
+    10.95,
+    54.6
+   ],
+   "yaw": 72,
+   "pitch": -4,
+   "turned": 1
+  },
+  {
+   "name": "07-the-crawl",
+   "eye": [
+    117,
+    9.62,
+    62.6
+   ],
+   "yaw": 62,
+   "pitch": -5,
+   "high": 0.6
+  },
+  {
+   "name": "08-the-pit",
+   "eye": [
+    135.6,
+    10.4,
+    58.4
+   ],
+   "yaw": 92,
+   "pitch": -48
+  },
+  {
+   "name": "09-the-black-hall",
+   "eye": [
+    168,
+    3,
+    69.4
+   ],
+   "yaw": 78,
+   "pitch": -7
+  },
+  {
+   "name": "10-the-fork",
+   "eye": [
+    209.8,
+    2.6,
+    82
+   ],
+   "yaw": 76,
+   "pitch": -4
+  },
+  {
+   "name": "11-the-still-pool",
+   "eye": [
+    243.5,
+    1.5,
+    151.6
+   ],
+   "yaw": 38,
+   "pitch": -10
+  },
+  {
+   "name": "12-the-old-one",
+   "eye": [
+    182.6,
+    11.7,
+    157.4
+   ],
+   "yaw": -8,
+   "pitch": -10
+  },
+  {
+   "name": "13-the-balcony",
+   "eye": [
+    163,
+    7.9,
+    96.4
+   ],
+   "yaw": 172,
+   "pitch": -28
+  },
+  {
+   "name": "14-the-low-arch",
+   "eye": [
+    231,
+    2.3,
+    73.6
+   ],
+   "yaw": 56,
+   "pitch": -8
+  },
+  {
+   "name": "15-the-chimney",
+   "eye": [
+    252.6,
+    2.9,
+    56
+   ],
+   "yaw": 95,
+   "pitch": 58
+  },
+  {
+   "name": "16-the-crack",
+   "eye": [
+    268.3,
+    20.1,
+    53.35
+   ],
+   "yaw": 116,
+   "pitch": 14
+  },
+  {
+   "name": "17-the-glow",
+   "eye": [
+    293.4,
+    29.2,
+    43.2
+   ],
+   "yaw": 78,
+   "pitch": 0
+  },
+  {
+   "name": "18-the-ledge",
+   "eye": [
+    311.4,
+    31.7,
+    50
+   ],
+   "yaw": 90,
+   "pitch": -12
+  },
+  {
+   "name": "19-a-friend-ahead",
+   "eye": [
+    79.2,
+    6.5,
+    25.2
+   ],
+   "yaw": 112,
+   "pitch": -6,
+   "friend": [
+    81.6,
+    5.25,
+    24.2,
+    112,
+    "walk",
+    1.72
+   ]
+  },
+  {
+   "name": "20-a-friend-in-the-crawl",
+   "eye": [
+    119,
+    9.75,
+    64.5
+   ],
+   "yaw": 66,
+   "pitch": -4,
+   "high": 0.6,
+   "friend": [
+    121.6,
+    9.15,
+    64.4,
+    70,
+    "swim",
+    0.6
+   ]
+  },
+  {
+   "name": "21-up-the-chimney",
+   "eye": [
+    253.42,
+    6.9,
+    55.75
+   ],
+   "yaw": 88,
+   "pitch": 38,
+   "hold": "the chimney",
+   "climbed": 1.3
+  },
+  {
+   "name": "22-a-stranger-the-canyon",
+   "eye": [
+    86.3,
+    9.0,
+    43.0
+   ],
+   "yaw": 38,
+   "pitch": 2
+  },
+  {
+   "name": "23-a-stranger-the-ring",
+   "eye": [
+    269.2,
+    6.2,
+    119.1
+   ],
+   "yaw": 112,
+   "pitch": -3
+  },
+  {
+   "name": "24-a-stranger-the-perch",
+   "eye": [
+    253.6,
+    9.2,
+    57.0
+   ],
+   "yaw": 20,
+   "pitch": 18
+  },
+  {
+   "name": "25-looking-back",
+   "eye": [
+    156.5,
+    3.2,
+    66.2
+   ],
+   "yaw": 262,
+   "pitch": 0
+  },
+  {
+   "name": "26-the-long-way",
+   "eye": [
+    245.6,
+    3.9,
+    103.7
+   ],
+   "yaw": 118,
+   "pitch": -4
+  },
+  {
+   "name": "27-the-last-bend",
+   "eye": [
+    303.2,
+    31.2,
+    47.6
+   ],
+   "yaw": 66,
+   "pitch": -3
+  },
+  {
+   "name": "28-where-the-way-goes-under",
+   "eye": [
+    18.4,
+    1.75,
+    -0.9
+   ],
+   "yaw": 82,
+   "pitch": -16,
+   "torch": 0
+  }
+ ],
+ "films": [
+  {
+   "name": "1-the-dive",
+   "from": [
+    19,
+    0.2,
+    0
+   ],
+   "yaw": 90,
+   "torch": 0,
+   "through": [
+    "the dive",
+    "the shore"
+   ],
+   "seconds": 26
+  },
+  {
+   "name": "2-the-canyon",
+   "from": [
+    63.5,
+    2.2,
+    7
+   ],
+   "yaw": 40,
+   "through": [
+    "the canyon"
+   ],
+   "skip": 4,
+   "seconds": 16
+  },
+  {
+   "name": "3-the-squeeze-and-the-crawl",
+   "from": [
+    98,
+    9.4,
+    51.4
+   ],
+   "yaw": 50,
+   "through": [
+    "the squeeze",
+    "the crawl"
+   ],
+   "skip": 3,
+   "seconds": 44
+  },
+  {
+   "name": "4-the-pit",
+   "from": [
+    133.6,
+    9.2,
+    58.6
+   ],
+   "yaw": 90,
+   "through": [
+    "the pit",
+    "under the pit"
+   ],
+   "seconds": 32
+  },
+  {
+   "name": "5-the-black-hall",
+   "from": [
+    148,
+    1.9,
+    64
+   ],
+   "yaw": 70,
+   "through": [
+    "the rill"
+   ],
+   "skip": 2,
+   "seconds": 24
+  },
+  {
+   "name": "6-the-chimney",
+   "from": [
+    249,
+    1.5,
+    56.4
+   ],
+   "yaw": 90,
+   "through": [
+    "the chimney",
+    "the upper chimney"
+   ],
+   "seconds": 31
+  },
+  {
+   "name": "7-the-last-twenty-steps",
+   "from": [
+    287,
+    25.7,
+    47.2
+   ],
+   "yaw": 120,
+   "through": [
+    "the glow",
+    [
+     314,
+     30.5,
+     50
+    ]
+   ],
+   "seconds": 22,
+   "town": true,
+   "skip": 6
+  }
+ ]
+}

@@ -97,6 +97,7 @@ public partial class Sailor
         RowWhereTo(move, place || portOar && starboardOar);
 
         Sliding = false;
+        deckStep = Vector3.zero;
         if (anchored)
         {
             StepToGrips();
@@ -116,6 +117,7 @@ public partial class Sailor
         var walked = Vector3.zero;
         var stoodAt = feet;
         if (!Bailing) walked = OwnDeck.Walks(Numbers, own, move, Running, CarriesLoose, Rest.Pace(Pose), GameClock.Step);
+        deckStep = walked;
         var pushed = boat.transform.InverseTransformVector(Staggered(GameClock.Step) * GameClock.Step);
         walked += SailorDeeds.Flat(pushed);
         feet += walked;

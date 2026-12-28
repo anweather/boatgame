@@ -77,6 +77,23 @@ public static class CarriedParts
         P(BuiltParts.Kind.LadderRope, KitLook.Rope, BuiltParts.Shape.Round, new Vector3(-size.x * 0.5f, 0f, 0f), new Vector3(size.z * 3f, size.y * 0.25f, size.z * 3f), Quaternion.Euler(90f, 0f, 0f)),
     };
 
+    public const float ReelWide = 0.26f, ReelThick = 0.085f, SaltWide = 0.21f, SaltHigh = 0.1f;
+
+    public static List<BuiltParts.Part> KiteReel() => new()
+    {
+        P(BuiltParts.Kind.Rung, KitLook.Pole, BuiltParts.Shape.Round, Vector3.zero, new Vector3(0.03f, ReelWide, 0.03f), Quaternion.Euler(0f, 0f, 90f)),
+        P(BuiltParts.Kind.Rung, KitLook.Cloth, BuiltParts.Shape.Round, Vector3.zero, new Vector3(0.062f, 0.11f, 0.062f), Quaternion.Euler(0f, 0f, 90f)),
+        P(BuiltParts.Kind.Rung, KitLook.WornPlank, BuiltParts.Shape.Round, new Vector3(-0.06f, 0f, 0f), new Vector3(ReelThick, 0.01f, ReelThick), Quaternion.Euler(0f, 0f, 90f)),
+        P(BuiltParts.Kind.Rung, KitLook.WornPlank, BuiltParts.Shape.Round, new Vector3(0.06f, 0f, 0f), new Vector3(ReelThick, 0.01f, ReelThick), Quaternion.Euler(0f, 0f, 90f)),
+    };
+
+    public static List<BuiltParts.Part> SaltCake() => new()
+    {
+        P(BuiltParts.Kind.Rung, KitLook.Shell, BuiltParts.Shape.Hewn, Vector3.zero, new Vector3(SaltWide, SaltHigh, SaltWide), Quaternion.identity),
+        P(BuiltParts.Kind.LadderRope, KitLook.Rope, BuiltParts.Shape.Round, Vector3.zero, new Vector3(0.02f, SaltWide * 1.04f, 0.02f), Quaternion.Euler(90f, 0f, 0f)),
+        P(BuiltParts.Kind.LadderRope, KitLook.Rope, BuiltParts.Shape.Round, new Vector3(0f, SaltHigh * 0.5f, 0f), new Vector3(0.02f, SaltWide * 1.04f, 0.02f), Quaternion.Euler(0f, 0f, 90f)),
+    };
+
     public static List<BuiltParts.Part> Coconut(float size)
     {
         var parts = new List<BuiltParts.Part>();

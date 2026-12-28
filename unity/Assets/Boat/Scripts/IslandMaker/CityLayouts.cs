@@ -305,6 +305,7 @@ public static class CityLayouts
         }
         CityWalls.OnTheGroundAsLaid(shape, plan.wall);
         CityWallCliffTops.OnTheGroundAsLaid(shape, plan);
+        CityBeside.Lay(w);
         CityRehoused.NoFrontWhollyOpen(w);
         StairBeds.Lay(shape, plan);
     }

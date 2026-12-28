@@ -19,6 +19,7 @@ Shader "Boat/Test ground water"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #define _SHADOWS_SOFT 1

@@ -48,7 +48,16 @@ public static class CapKit
             KitType.Piece(FurnitureKind.Sign, "sign", 0.7f, 0.5f, CapFurniture.SignPiece, "a little cap on its stalk with a round glow-lettered board ringing the stalk, a loaf hung under the cap's edge"),
             KitType.Piece("", "spore sieve", 1.2f, 1f, CapFurniture.SporeSieve, "a dyed cloth stretched on a shelf-fungus frame on four legs over a tuff basin: a cap's gills are shaken over it and the spores sift through for flour",
                 "in the bakehouse and under the great cap's gills in the market", "hold a cut gill over it in both hands and shake; scoop the flour from the basin with a hand"),
-        }));
+        })
+    {
+        earthwork = new("cap.tuff", CityLooks.CliffWorn, CityLooks.Mossed, null, CityLooks.CliffBare, "cap.tuff", CityLooks.CliffDeep, "cap.tuff", CityLooks.CliffWorn, CityLooks.CliffBare, CityLooks.CliffDeep, "cap.lilac", CityLooks.Moss),
+        braced = true,
+        dyes = new Color[] { new(0.5f, 0.45f, 0.5f), new(0.4f, 0.45f, 0.31f), new(0.56f, 0.36f, 0.26f) },
+        dress = (r, street, house) => SevenCitiesDress.Caps.Of(r, street, house),
+        streetWall = CityLooks.TuffCourse,
+        underFloor = Tuff,
+        waiting = new[] { "cap house", "root hut", "queen cap hall", "spore market", "spore mill", "dye house", "lantern works", "root slip", "lantern seller", "dyer", "flour seller", "eel seller", "spore store", "rot garden", "cap tower" },
+    });
 
     internal static string SkinOf(KitRecipe r) => r.variant.age switch { 0 => YoungSkin, KitVariant.Ages - 1 => OldSkin, _ => Skin };
 
@@ -125,7 +134,7 @@ public static class CapKit
     static void Market(KitRecipe r)
     {
         float w = r.frontage, d = r.depth, cx = w * 0.5f, cz = d * 0.5f;
-        KitParts.Floor(r, Lilac, new Vector3(0.5f, 0f, 0.5f), new Vector3(w - 0.5f, 0.05f, d - 0.5f));
+        TroddenRound(r, Lilac, cx, cz, cx - MarketEdge, cz - MarketEdge);
         r.floor = 0.05f;
         for (int i = 0; i < 6; i++)
         {
@@ -149,6 +158,29 @@ public static class CapKit
         r.Inside = false;
         r.floor = 0f;
         r.Block(SolidShape.Dome, SkinOf(r), new Vector3(1.5f, 4.5f, 1.5f), new Vector3(w - 1.5f, 7f, d - 1.5f));
+    }
+
+    const float MarketEdge = 0.6f, Falls = 21f;
+
+    static void TroddenRound(KitRecipe r, string look, float cx, float cz, float wide, float deep)
+    {
+        r.Begin(KitPart.Floor, look);
+        r.Add(SolidShape.Round, look, new Vector3(cx, 0.025f, cz), new Vector3(wide * 2f, 0.05f, deep * 2f), Quaternion.identity);
+    }
+
+    internal static void WornBank(KitRecipe r, string look)
+    {
+        const int around = 40;
+        const float long_ = 6.5f;
+        float cx = r.frontage * 0.5f, cz = r.depth * 0.5f, wide = cx - MarketEdge, deep = cz - MarketEdge;
+        r.Begin(KitPart.Floor, look);
+        for (int i = 0; i < around; i++)
+        {
+            float a = Mathf.PI * 2f * (i + 0.5f) / around;
+            Vector3 at = new(cx + Mathf.Cos(a) * wide, 0.05f, cz + Mathf.Sin(a) * deep), out_ = new Vector3(Mathf.Cos(a) * deep, 0f, Mathf.Sin(a) * wide).normalized;
+            var turn = Quaternion.LookRotation(out_) * Quaternion.Euler(Falls, 0f, 0f);
+            r.Add(SolidShape.Box, look, at - out_ * 0.12f + turn * new Vector3(0f, -0.4f, long_ * 0.5f), new Vector3((Mathf.Max(wide, deep) + long_) * 2f * Mathf.PI / around, 0.8f, long_), turn);
+        }
     }
 
     static void RotGarden(KitRecipe r)

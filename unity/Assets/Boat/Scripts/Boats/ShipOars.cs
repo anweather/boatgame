@@ -7,8 +7,8 @@ public static class ShipOars
     public const float Sweep = 22f, Lift = 0.45f, Loom = 0.08f, BladeLong = 1.1f, BladeWide = 0.22f, BladeThick = 0.035f, Easy = 0.4f;
     public const float RackLow = 0.3f, RackStep = 0.12f, RackClear = 0.03f, RackMiddle = 0f, RackStagger = 0.03f, ShipAfter = 4f;
 
-    public static readonly Vector3[] Ports = new List<Vector3>(ShipPlan.OarPorts()).ToArray();
-    public static readonly Vector3[] Blades = new List<Vector3>(ShipPlan.OarBlades()).ToArray();
+    public static readonly Vector3[] Ports = ShipPlan.OarPorts().ToArray();
+    public static readonly Vector3[] Blades = ShipPlan.OarBlades().ToArray();
 
     public static int Count => Ports.Length;
 

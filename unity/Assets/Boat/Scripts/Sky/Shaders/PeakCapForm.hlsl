@@ -1,4 +1,4 @@
-// The form of the cloud on an island's peak: its place, its envelope (Air/Shaders/PeakShape.hlsl), how thick it is and how it meets the ground, asked by the two shaders that must
+// The form of the cloud on an island's peak: its place, its envelope (Air/Shaders/PeakShape.hlsl; a table's cloth and a pour over a saddle have their own here), how thick it is and how it meets the ground, asked by the two shaders that must
 // agree on it: PeakCap.shader, which draws it, and ToneCurve.shader, which takes land that stands behind it for the sky behind it (CapBefore), or the
 // peak shows through its cloud as a pale dome at a low sun. ForestBeacon.cs hands the numbers to both, to the tone curve those of the nearest peak's
 // cloud. Included after Air.hlsl and wherever _CloudShape and _CloudDensity are declared.
@@ -14,18 +14,83 @@ TEXTURE2D(_PeakCapGround); SAMPLER(sampler_PeakCapGround);
 static const float CapScale = 7.0, CapDense = 0.95, CapTailThin = 0.9, CapMeetsGround = 18.0;
 static const float CapSolidFrom = 0.24, CapSolidSteep = 1.3, CapSolidToe = 3.0, CapSolidDense = 2.4;
 static const int CapBeforeSteps = 20;
+static const float CapFallKept = 2.2;
+static const float ClothCap = 2.5, ClothRim = 290.0, ClothFlat = 25.0, ClothSinks = 1.15, ClothStride = 45.0, ClothThick = 400.0, ClothFiner = 5.0;
+static const float ClothScale = 4.0, ClothTorn = 0.32, ClothTornLow = 1.0;
+static const int ClothReads = 9;
+
+float2 CapGrounds(float3 q)
+{
+    float2 xz = _PeakCapAt.xz + float2(_PeakCapWay.y, -_PeakCapWay.x) * q.x + _PeakCapWay.xy * q.z;
+    return SAMPLE_TEXTURE2D_LOD(_PeakCapGround, sampler_PeakCapGround, (xz - _PeakCapGroundAt.xy) / (2.0 * _PeakCapGroundAt.z) + 0.5, 0).rg;
+}
+
+float CapGroundUp(float3 q)
+{
+    return CapGrounds(q).r;
+}
+
+float ClothUp(float2 q)
+{
+    float2 along = _PeakCapWay.xy, aside = float2(along.y, -along.x), xz = _PeakCapAt.xz + aside * q.x + along * q.y;
+    return SAMPLE_TEXTURE2D_LOD(_PeakCapGround, sampler_PeakCapGround, (xz - _PeakCapGroundAt.xy) / (2.0 * _PeakCapGroundAt.z) + 0.5, 0).r - _PeakCapAt.y;
+}
+
+float ClothEnvelope(float3 q, out float local)
+{
+    local = 1.0;
+    if (q.y > _PeakCapReach.w || q.y < -_PeakCapReach.y) return 0.0;
+    float lies = ClothUp(q.xz), upper = lies;
+    [loop] for (int k = 1; k <= ClothReads && upper < -ClothFlat; k++)
+    {
+        float up = ClothUp(float2(q.x, q.z - ClothStride * k));
+        if (up > -ClothRim) lies = max(lies, up - ClothSinks * ClothStride * k);
+        upper = max(upper, up);
+    }
+    if (upper <= -ClothRim) return 0.0;
+    float2 flowed = CapFlowed(q).xz;
+    float lumps = CapBroad(flowed, 700.0, 0.13), torn = 0.6 * CapBroad(flowed + q.y * 0.5, 620.0, 0.57) + 0.4 * CapBroad(flowed - q.y * 0.4, 210.0, 0.23);
+    float fallen = saturate(-q.y / _PeakCapReach.y);
+    float top = _PeakCapWay.w * (0.45 + 0.75 * lumps) * lerp(1.0, 0.7, fallen), h = (q.y - lies) / top;
+    if (h >= 1.0 || q.y < lies - ClothThick) return 0.0;
+    local = saturate(h);
+    float whole = (1.0 - local * local) * smoothstep(-ClothThick, -0.4 * ClothThick, q.y - lies) * (1.0 - 0.7 * smoothstep(0.4, 1.0, fallen));
+    float worn = (torn * 0.6 + lumps * 0.4) * lerp(ClothTorn, ClothTornLow, smoothstep(0.1, 1.0, fallen));
+    return saturate(whole * lerp(0.7, 1.4, _PeakCap.x) - worn);
+}
+
+float CapTail(float3 q)
+{
+    return _PeakCap.w > ClothCap ? saturate(-q.y / _PeakCapReach.y) : saturate(q.z / _PeakCapAt.w);
+}
+
+float CapFormed(float3 q, out float local)
+{
+    [branch] if (_PeakCap.w > ClothCap) return ClothEnvelope(q, local);
+#ifdef SKY_POUR
+    float before = min(q.z, 0.0) / _PeakCapWay.z;
+    return CapEnvelopeOver(q, q.y + _PeakCapAt.y - CapGroundUp(q) + _PeakCapWay.w * 0.3 * before * before, pow(saturate(q.z / _PeakCapAt.w), CapFallKept), local);
+#else
+    return CapEnvelope(q, local);
+#endif
+}
+
+float CapGrain()
+{
+    return _PeakCap.w > ClothCap ? ClothScale : CapScale;
+}
+
 
 float CapStuff(float tail)
 {
     return CapDense * _CloudDensity * (1.0 - CapTailThin * tail);
 }
 
-float CapGround(float3 q, float3 aside, float3 along)
+float CapGround(float3 q)
 {
     if (_PeakCapGroundAt.z <= 0.0) return 1.0;
-    float2 xz = _PeakCapAt.xz + aside.xz * q.x + along.xz * q.z;
-    float ground = SAMPLE_TEXTURE2D_LOD(_PeakCapGround, sampler_PeakCapGround, (xz - _PeakCapGroundAt.xy) / (2.0 * _PeakCapGroundAt.z) + 0.5, 0).r;
-    return saturate((q.y + _PeakCapAt.y - ground) / CapMeetsGround);
+    float2 up = CapGrounds(q);
+    return saturate((q.y + _PeakCapAt.y - (_PeakCap.w > ClothCap ? up.g : up.r)) / CapMeetsGround);
 }
 
 void CapAlong(float3 d, out float3 along, out float3 aside, out float3 o, out float3 l, out float start, out float end)
@@ -42,9 +107,14 @@ void CapAlong(float3 d, out float3 along, out float3 aside, out float3 o, out fl
     end = min(far.x, min(far.y, far.z));
 }
 
+float CapKeptOf(float airSeen)
+{
+    return (0.4 + 0.6 * airSeen) * (_PeakCap.z > 0.0 ? smoothstep(_PeakCap.z * 0.5, _PeakCap.z * 2.0, distance(_PeakCapAt.xyz, _WorldSpaceCameraPos)) : 1.0);
+}
+
 float CapKept(float dist)
 {
-    return (0.4 + 0.6 * AirSeen(dist)) * (_PeakCap.z > 0.0 ? smoothstep(_PeakCap.z * 0.5, _PeakCap.z * 2.0, distance(_PeakCapAt.xyz, _WorldSpaceCameraPos)) : 1.0);
+    return CapKeptOf(AirSeen(dist));
 }
 
 float CapSolid(float envelope)
@@ -65,8 +135,8 @@ float CapBefore(float3 land)
     {
         float local;
         float3 q = o + l * (start + stride * (k + 0.5));
-        float envelope = CapEnvelope(q, local);
-        [branch] if (envelope >= CapSolidFrom) depth += CapSolid(envelope) * CapStuff(saturate(q.z / _PeakCapAt.w)) * CapGround(q, aside, along);
+        float envelope = CapFormed(q, local);
+        [branch] if (envelope >= CapSolidFrom) depth += CapSolid(envelope) * CapStuff(CapTail(q)) * CapGround(q);
     }
     return (1.0 - exp(-depth * stride)) * kept;
 }

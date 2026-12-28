@@ -259,9 +259,11 @@ class Voices {
   }
 }
 
+const JustCome = 240e3;
+
 class Talking {
   constructor(life, town, drawn, data) {
-    Object.assign(this, { life, town, drawn, data, mine: null, theirs: new Map(), waves: null, words: new Lettering(drawn, data.voice), voices: new Voices(), making: [], real: 0 });
+    Object.assign(this, { life, town, drawn, data, mine: null, theirs: new Map(), waves: null, words: new Lettering(drawn, data.voice), voices: new Voices(), making: [], real: 0, met: false, began: performance.now() });
     this.size = { noon: data.noon.length, dusk: data.dusk.length, lines: data.lines.length };
     this.hangs();
     this.warms();
@@ -390,6 +392,10 @@ class Talking {
     const p = this.own(v), says = p[4], sleeps = v.talk.sleeps && p[3] >= 0 && m.count < 2;
     if (v.talk.sleeps && !sleeps) v.talk.sleeps = false;
     if (sleeps) return this.speaks(m, p[3], undefined, 0.5);
+    if (this.data.came && !v.child && !this.met && performance.now() - this.began < JustCome) {
+      this.met = true;
+      return this.speaks(m, this.data.came[v.n % this.data.came.length]);
+    }
     v.told = v.told === undefined ? 0 : v.told + 1 < says.length ? v.told + 1 : 1;
     const s = says[v.told];
     Array.isArray(s) ? this.speaks(m, s[0], (s[1] * Math.PI) / 180) : this.speaks(m, s);
@@ -410,7 +416,7 @@ class Talking {
   }
 
   captions(now) {
-    const at = document.getElementById('under'), { under, size } = window.walk.state.words, says = under && this.under && now < this.under.until && this.mine ? this.under : null;
+    const at = document.getElementById('under'), { under, size } = window.walk.state.words, says = under && this.under && now < this.under.until && (this.mine || this.under.free) ? this.under : null;
     if (says === this.captioned) return;
     this.captioned = says;
     at.classList.toggle('on', !!says);
@@ -458,6 +464,14 @@ class Talking {
     }, m);
   }
 
+  freely(v, text, wait = 0.2) {
+    this.makes(v, text, wait, (made) => {
+      const lasts = lastsFor(text, made.seconds);
+      this.words.says(v, made.page, lasts);
+      this.under = { text, name: nameOf(v), until: performance.now() + lasts * 1000, free: true };
+    }, { free: true });
+  }
+
   begins(v, seconds, way) {
     if (!v.talk) return;
     Object.assign(v.talk, { speaks: true, gone: 0, until: Math.max(1.4, seconds), way });
@@ -496,7 +510,7 @@ class Talking {
       left -= performance.now() - from;
       if (!x.sound.done || x.pen || now < x.at) continue;
       this.making.splice(this.making.indexOf(x), 1);
-      if (x.mine && this.mine !== x.mine) continue;
+      if (x.mine && !x.mine.free && this.mine !== x.mine) continue;
       const data = x.sound.data;
       if (x.softly !== 1) for (let i = 0; i < data.length; i++) data[i] *= x.softly;
       this.voices.hums(x.v, data);

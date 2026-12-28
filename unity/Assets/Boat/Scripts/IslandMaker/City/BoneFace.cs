@@ -23,6 +23,9 @@ public static class BoneFace
             new KitPlaceThing("harpoon rack", KitPlace.QuayLanding),
         };
         c.footing = "bone.vertebra";
+        c.paving = new PavingSubstance(SubstanceKind.BladeBone, PavingLaying.Flags);
+        c.floors = KitFloors.FlaggedMain;
+        c.earthwork = new EarthworkLooks("bone.vertebra", "bone.shingle", CityLooks.Mossed, null, "bone.shingle", "bone.vertebra", CityLooks.Dulled, "bone.shingle", CityLooks.CliffWorn, CityLooks.CliffBare, CityLooks.CliffDeep, "bone.vertebra", "bone.rye");
         c.ground = new KitGround("bone.bonesand", "bone.bonesand", "bone.vertebra", "bone.shingle", "bone.shingle", "bone.rib", "bone.vertebra", "bone.vertebra", cobbled: true);
         c.play = BonePlay.Things;
         c.wallOfPieces = true;

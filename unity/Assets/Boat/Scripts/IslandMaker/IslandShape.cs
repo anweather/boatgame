@@ -355,7 +355,9 @@ public sealed class IslandShape
         return mark == null || lake ? h : mark.Apply(p, h);
     }
 
-    float WorkedHeight(Vector2 p, out float inland, out bool lake)
+    public float Hill(Vector2 p) => WorkedHeight(p, out _, out _, false);
+
+    float WorkedHeight(Vector2 p, out float inland, out bool lake, bool bedded = true)
     {
         float h = Natural(p, out inland, out lake);
         if (works.Count == 0 && ways.Count == 0 && rivers.Count == 0 && banks.Count == 0 && beds.Count == 0) return h;
@@ -369,7 +371,7 @@ public sealed class IslandShape
         foreach (var r in rivers) h = r.Apply(p, h);
         h = banks.Apply(p, h);
         foreach (var w in ways) h = w.Apply(p, h);
-        h = beds.Apply(p, h);
+        if (bedded) h = beds.Apply(p, h);
         if (water != null) h = water.Banked(p, own, h);
         if (h >= LandFloor) lake = false;
         return h;
@@ -389,8 +391,21 @@ public sealed class IslandShape
         return beds.Apply(p, h);
     }
 
+    public System.Func<Vector2, float> given;
+    public System.Func<Vector2, bool> givenWet;
+
+    float Given(Vector2 p, out float inland, out bool lake)
+    {
+        float h = given(p);
+        inland = Inland(p, out _);
+        inland = h < 0f ? Mathf.Min(inland, -SiteShore) : Mathf.Max(inland, SiteShore);
+        lake = false;
+        return h;
+    }
+
     public float Natural(Vector2 p, out float inland, out bool lake)
     {
+        if (given != null) return Given(p, out inland, out lake);
         float own = OwnNatural(p, out inland, out lake);
         float dry = own;
         if (water != null)
@@ -601,7 +616,7 @@ public sealed class IslandShape
     public IslandGround LandAt(Vector2 p, float h, float slope, float beach, bool hinterlandWays = true)
     {
         if (slope > CliffSlope) return IslandGround.Cliff;
-        if (site != null && site.Wet(p)) return IslandGround.River;
+        if (site != null && site.Wet(p) || givenWet != null && givenWet(p)) return IslandGround.River;
         foreach (var r in rivers)
             if (r.InWater(p, h)) return IslandGround.River;
         foreach (var w in ways)

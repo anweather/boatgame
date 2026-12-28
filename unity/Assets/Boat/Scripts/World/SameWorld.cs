@@ -25,6 +25,8 @@ public static class SameWorld
         new("people", "the people"),
         new("talk", "the people's talk"),
         new("home-village-made", "the new home village"),
+        new("chalk-houses", "the chalk city's houses in their own shape"),
+        new("city-houses-whole", "seven cities' houses in their own shape"),
         new("home-planted", "home's own woods"),
         new("trade", "the asks and the stall"),
         new("near-isle", "the near isle and its village"),
@@ -36,6 +38,10 @@ public static class SameWorld
         new("broken-cliffs", "the broken cliffs"),
         new("cliffs-in-layers", "the cliffs in the layers of their own rock"),
         new("evening-door-rock", "the Evening Door"),
+        new("pool-isles", "the islands of pools"),
+        new("spire-isles", "the islands of spires"),
+        new("stem-isles", "the islands on a stem"),
+        new("cut-isles", "the islands cut in two"),
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
         new("ship-on-the-slip", "the ship growing on the slip"),
@@ -52,9 +58,20 @@ public static class SameWorld
         new("dinosaurs", "the island of dinosaurs"),
         new("town-hands", "what hands can do in a town"),
         new("town", "a town in the sea", true),
+        new("town-start", "a start in a town, and its evening's weather"),
+        new("town-storm", "the storm held beside a town", true),
+        new("the-way-up", "the harbour and the baskets up to the city above the clouds"),
         new("cap-town", "the town in the caps"),
+        new("sleeping-hill", "the sleeping hills"),
+        new("hollow", "the city in the cave"),
+        new("the-deep", "the city under the sea"),
+        new("the-chair", "the chair in the Light"),
+        new("hold-the-rope", "the rope in the city above the clouds"),
+        new("hollow-ways", "the two ways to the city in the cave"),
+        new("the-third-note", "the third note of the city under the sea"),
         new("city", "a city by itself"),
         new("city-at", "another city", true),
+        new("paved-streets", "the ground of the great cities' streets"),
         new("aboard", "a start aboard the raft"),
         new("no-cities", "no great cities"),
         new("no-cliffs", "no cliffs"),
@@ -76,6 +93,8 @@ public static class SameWorld
         new("people-make-way", "people who step aside"),
         new("a-ship-that-stops", "a ship the oars can turn"),
         new("somebody-knows", "the shores people tell of, and what lies half way"),
+        new("three-cities", "where the three cities nobody has seen stand", true),
+        new("hear-of-the-cities", "the first signs of the three far cities"),
         new("hand-first", "somebody who raises a hand first"),
         new("sit-together", "time that runs by when all sit"),
         new("left-safe", "lost rafts found on the shore"),
@@ -93,16 +112,16 @@ public static class SameWorld
 
     public static readonly string[] Picture =
     {
-        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "evening-light", "far-sights", "fish-flick",
-        "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
-        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
+        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
+        "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
+        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "paved-streets", "squares-lived-in", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
     };
 
     public static readonly string[] MyOwn =
     {
-        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "town-start", "sail-in", "sail-in-ship", "new-game", "in-the-air", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
-        "gc-slice", "pso-started-again", "no-island-cache", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts",
+        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "sail-in", "sail-in-ship", "new-game", "in-the-air", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
+        "gc-slice", "pso-started-again", "no-island-cache", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "pool-start",
     };
 
     public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" };

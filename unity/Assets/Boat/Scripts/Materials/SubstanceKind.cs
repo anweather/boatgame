@@ -1,4 +1,4 @@
-// A substance's kinds (the material library, M01; the user, 2026-12-03: oak one, pine another, alike in their properties): each changes only what makes it itself, as a ratio over its family's swatch (tint), and over its bark (bark, a living trunk's or a log's layer over the wood); a change to the family moves every kind. The numbers: oak and ash land the downs' tones (Natures) on the wood's plank, the palm's bark the palm trunk's colour (IslandsPart), flint, chalk and sarsen their stones (Natures, the chalk city's), wool the chalk city's; pine and flax are the family's own until their numbers are chosen; skin's dark is the city's people's darker skin (M04).
+// A substance's kinds (the material library, M01; the user, 2026-12-03: oak one, pine another, alike in their properties): each changes only what makes it itself, as a ratio over its family's swatch (tint), and over its bark (bark, a living trunk's or a log's layer over the wood); a change to the family moves every kind. The numbers: oak and ash land the downs' tones (Natures) on the wood's plank, the palm's bark the palm trunk's colour (IslandsPart), flint, chalk and sarsen their stones (Natures, the chalk city's), wool the chalk city's, the cave stone the paving of the city in the cave (#1769); pine and flax are the family's own until their numbers are chosen; skin's dark is the city's people's darker skin (M04).
 public sealed class SubstanceKind
 {
     public readonly Substance family;
@@ -22,6 +22,11 @@ public sealed class SubstanceKind
     public static readonly SubstanceKind Flint = new(Substance.Stone, "flint", new TintRatio(0.65789475, 0.64864863, 0.7428571));
     public static readonly SubstanceKind Chalk = new(Substance.Stone, "chalk", new TintRatio(2.4473685, 2.4864865, 2.4857143));
     public static readonly SubstanceKind Sarsen = new(Substance.Stone, "sarsen", new TintRatio(1.631579, 1.6216217, 1.5714286));
+    public static readonly SubstanceKind CaveStone = new(Substance.Stone, "cave stone", new TintRatio(1.77, 1.7567568, 1.742));
+    public static readonly SubstanceKind Lava = new(Substance.Stone, "lava", new TintRatio(0.74, 0.66, 0.65));
+    public static readonly SubstanceKind Basalt = new(Substance.Stone, "basalt", new TintRatio(0.86, 0.88, 0.95));
+    public static readonly SubstanceKind BladeBone = new(Substance.Stone, "shoulder blade", new TintRatio(2.02, 1.98, 1.76));
+    public static readonly SubstanceKind SaltCrust = new(Substance.Stone, "salt crust", new TintRatio(2.24, 2.19, 2.22));
     public static readonly SubstanceKind Flax = new(Substance.Cloth, "flax", TintRatio.Same);
     public static readonly SubstanceKind Wool = new(Substance.Cloth, "wool", new TintRatio(0.94623655, 0.9770115, 1.027027));
     public static readonly SubstanceKind DarkSkin = new(Substance.Skin, "dark", new TintRatio(0.65454547, 0.63157894, 0.6153846));
@@ -35,7 +40,7 @@ public sealed class SubstanceKind
 
     public static readonly SubstanceKind[] Fish = { ForageFish, ReefFish, HunterFish, BottomFish, RoamerFish, NightFish };
 
-    public static readonly SubstanceKind[] All = { Oak, Ash, Pine, Palm, Flint, Chalk, Sarsen, Flax, Wool, DarkSkin, ForageFish, ReefFish, HunterFish, BottomFish, RoamerFish, NightFish };
+    public static readonly SubstanceKind[] All = { Oak, Ash, Pine, Palm, Flint, Chalk, Sarsen, CaveStone, Lava, Basalt, BladeBone, SaltCrust, Flax, Wool, DarkSkin, ForageFish, ReefFish, HunterFish, BottomFish, RoamerFish, NightFish };
 
     public static SubstanceKind Named(string name)
     {

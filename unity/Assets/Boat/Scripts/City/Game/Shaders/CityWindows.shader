@@ -4,6 +4,7 @@ Shader "Boat/City Windows"
     Properties
     {
         _Bright ("Brightness", Float) = 0.45
+        _Leaded ("A pane's own light: none (a flame), 0 plain, 1 in lead", Float) = -1
         _Fade ("Fades out from, gone by (m)", Vector) = (300, 500, 0, 0)
     }
     SubShader
@@ -22,11 +23,14 @@ Shader "Boat/City Windows"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "../../../Air/Shaders/Air.hlsl"
+            #include "PaneLight.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             float _Bright;
+            float _Leaded;
             float4 _Fade;
             CBUFFER_END
 
@@ -34,6 +38,7 @@ Shader "Boat/City Windows"
             {
                 float4 positionOS : POSITION;
                 half4 color : COLOR;
+                float3 normalOS : NORMAL;
             };
 
             struct Varyings
@@ -41,6 +46,7 @@ Shader "Boat/City Windows"
                 float4 positionCS : SV_POSITION;
                 half4 color : COLOR;
                 float3 positionWS : TEXCOORD0;
+                float3 normalWS : TEXCOORD1;
             };
 
             Varyings Vert(Attributes input)
@@ -49,6 +55,7 @@ Shader "Boat/City Windows"
                 o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 o.positionCS = BentClip(o.positionWS);
                 o.color = input.color;
+                o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 return o;
             }
 
@@ -56,8 +63,9 @@ Shader "Boat/City Windows"
             {
                 float far = distance(input.positionWS, _WorldSpaceCameraPos);
                 half shown = 1.0 - smoothstep(_Fade.x, _Fade.y, far);
-                half seen = AirSeen(far);
-                return half4(input.color.rgb * (_Bright * shown * seen), 0.0);
+                half seen = AirSeenAt(input.positionWS);
+                float pane = PaneLight(input.positionWS, input.normalWS, saturate(_Leaded));
+                return half4(input.color.rgb * (_Bright * shown * seen * (_Leaded < 0.0 ? 1.0 : pane)), 0.0);
             }
             ENDHLSL
         }

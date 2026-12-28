@@ -36,6 +36,22 @@ public class TownHandsHeldTests
     }
 
     [Test]
+    public void AskingItsDoorsEveryFrameLeavesNothingBehind()
+    {
+        var d = Doors(12f, TownDoorKind.Home, TownDoorKind.Home, TownDoorKind.Shop);
+        var by = new List<Vector3> { Out };
+        d.Push(0, Out, out _);
+        long from = 0;
+        for (int i = 0; i < 1100; i++)
+        {
+            if (i == 100) from = System.GC.GetAllocatedBytesForCurrentThread();
+            d.Fallen(1f / 60f, by);
+            d.Step(1f / 60f, by);
+        }
+        Assert.Less((System.GC.GetAllocatedBytesForCurrentThread() - from) / 1000, 100, "bytes a frame");
+    }
+
+    [Test]
     public void WalkingIntoItOpensItAndItFallsToOnceNobodyIsBy()
     {
         var d = Doors(12f, TownDoorKind.Home);

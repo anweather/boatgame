@@ -6,9 +6,13 @@ public readonly struct FineArea
 {
     public readonly Vector2 centre;
     public readonly float wide, deep, turn;
+    public readonly bool grassy;
+    public readonly int every;
 
-    public FineArea(Vector2 centre, float wide, float deep, float turn)
+    public FineArea(Vector2 centre, float wide, float deep, float turn, bool grassy = false, int every = 1)
     {
+        this.every = every;
+        this.grassy = grassy;
         this.centre = centre;
         this.wide = wide;
         this.deep = deep;
@@ -27,7 +31,7 @@ public readonly struct FineArea
 
 public sealed class FineGround
 {
-    public const float Step = 0.5f, Margin = 3f, Blend = 1.5f, EarthFrom = 0.86f, EarthAll = 0.74f, LipShare = 0.5f, LipGrass = 0.6f, StonesAVertex = 1.1f, RootShare = 0.45f, RootLongest = 0.45f, RootThickest = 0.025f;
+    public const float Step = 0.5f, Margin = 3f, Blend = 1.5f, EarthFrom = 0.86f, EarthAll = 0.74f, LipShare = 0.5f, LipGrass = 0.6f, StonesAVertex = 1.1f, RootShare = 0.45f, RootLongest = 0.45f, RootThickest = 0.025f, SheerFrom = 0.78f, SheerWithin = 0.1f;
     const int Salt = 7411;
 
     public delegate float Truth(Vector2 xz, out float coral, out float rock);
@@ -35,6 +39,7 @@ public sealed class FineGround
     public readonly int n, k;
     public readonly float step, half;
     public readonly HashSet<int> cells = new();
+    readonly Dictionary<int, int> wider = new();
     public Vector3[] verts, normals;
     public Color[] colors;
     public float[] worked, earth, grassless;
@@ -42,6 +47,7 @@ public sealed class FineGround
     readonly Dictionary<long, int> index = new();
     int side;
     float s;
+    bool turfed;
 
     FineGround(int n, float step, float half)
     {
@@ -55,6 +61,15 @@ public sealed class FineGround
 
     public bool Any => cells.Count > 0;
 
+    public int Every(int cell) => wider.TryGetValue(cell, out int every) ? every : 1;
+
+    void Take(int cell, int every)
+    {
+        cells.Add(cell);
+        if (every > 1) wider[cell] = every;
+        else wider.Remove(cell);
+    }
+
     public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, Color[] coarse, int n, float step, float half, Vector2 centre, Truth truth) => Of(areas, heights, k => coarse[k], n, step, half, centre, truth);
 
     public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, System.Func<int, Color> coarse, int n, float step, float half, Vector2 centre, Truth truth)
@@ -62,17 +77,16 @@ public sealed class FineGround
         var g = new FineGround(n, step, half);
         if (areas == null || areas.Count == 0) return g;
         float corner = step * 0.70711f;
-        for (int j = 0; j < n - 1; j++)
-            for (int i = 0; i < n - 1; i++)
-            {
-                var mid = centre + new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step);
-                foreach (var a in areas)
-                    if (a.Outside(mid) - corner <= Margin)
-                    {
-                        g.cells.Add(j * n + i);
-                        break;
-                    }
-            }
+        foreach (var a in areas)
+        {
+            float margin = a.grassy ? 0f : Margin, inside = a.grassy ? 0f : corner, round = new Vector2(a.wide, a.deep).magnitude * 0.5f + margin + corner;
+            var low = a.centre - centre + new Vector2(half - round, half - round);
+            for (int j = Mathf.Max(0, Mathf.FloorToInt(low.y / step) - 1); j < n - 1 && j <= (low.y + 2f * round) / step + 1f; j++)
+                for (int i = Mathf.Max(0, Mathf.FloorToInt(low.x / step) - 1); i < n - 1 && i <= (low.x + 2f * round) / step + 1f; i++)
+                    if ((!g.cells.Contains(j * n + i) || g.Every(j * n + i) > a.every) && a.Outside(centre + new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step)) - inside <= margin) g.Take(j * n + i, g.k % a.every == 0 ? a.every : 1);
+        }
+        g.turfed = true;
+        foreach (var a in areas) g.turfed &= a.grassy;
         g.Make(heights, coarse, centre, truth);
         g.Grassless(areas, centre);
         return g;
@@ -90,9 +104,10 @@ public sealed class FineGround
         foreach (int cell in Sorted())
         {
             int i = cell % n, j = cell / n;
+            int every = Every(cell);
             var at = new int[(k + 1) * (k + 1)];
-            for (int b = 0; b <= k; b++)
-                for (int a = 0; a <= k; a++)
+            for (int b = 0; b <= k; b += every)
+                for (int a = 0; a <= k; a += every)
                 {
                     long key = (long)(j * k + b) * side + (i * k + a);
                     if (!index.TryGetValue(key, out int id))
@@ -109,7 +124,7 @@ public sealed class FineGround
                         if (into > 0f)
                         {
                             float th = truth(centre + local, out float coral, out float rock);
-                            h = Mathf.Lerp(drawn, th, into);
+                            h = turfed ? th : Mathf.Lerp(drawn, th, into);
                             cc = Color.Lerp(cc, new Color(coral, rock, cc.b, cc.a), into);
                         }
                         v.Add(new Vector3(local.x, h, local.y));
@@ -119,14 +134,15 @@ public sealed class FineGround
                     }
                     at[b * (k + 1) + a] = id;
                 }
-            for (int b = 0; b < k; b++)
-                for (int a = 0; a < k; a++)
+            for (int b = 0; b < k; b += every)
+                for (int a = 0; a < k; a += every)
                 {
-                    int p = at[b * (k + 1) + a], q = at[b * (k + 1) + a + 1], r = at[(b + 1) * (k + 1) + a], d = at[(b + 1) * (k + 1) + a + 1];
+                    int p = at[b * (k + 1) + a], q = at[b * (k + 1) + a + every], r = at[(b + every) * (k + 1) + a], d = at[(b + every) * (k + 1) + a + every];
                     t.Add(p); t.Add(r); t.Add(q);
                     t.Add(q); t.Add(r); t.Add(d);
                 }
         }
+        Joined(v);
         verts = v.ToArray();
         colors = c.ToArray();
         worked = w.ToArray();
@@ -143,21 +159,47 @@ public sealed class FineGround
         for (int m = 0; m < normals.Length; m++)
         {
             var own = normals[m].normalized;
-            earth[m] = worked[m] * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((EarthFrom - own.y) / (EarthFrom - EarthAll)));
+            earth[m] = turfed ? 0f : worked[m] * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((EarthFrom - own.y) / (EarthFrom - EarthAll)));
             normals[m] = Vector3.Lerp(cn[m], own, worked[m]).normalized;
             colors[m].b = Mathf.Max(colors[m].b, earth[m]);
+        }
+    }
+
+    void Joined(List<Vector3> v)
+    {
+        foreach (int cell in wider.Keys)
+        {
+            int i = cell % n, j = cell / n, every = wider[cell];
+            void Side(int ni, int nj, int x, int z, int dx, int dz)
+            {
+                if (ni < 0 || nj < 0 || !Holds(ni, nj) || Every(nj * n + ni) >= every) return;
+                long At(int t) => (long)(j * k + z + dz * t) * side + (i * k + x + dx * t);
+                for (int a = 0; a < k; a += every)
+                {
+                    float from = v[index[At(a)]].y, to = v[index[At(a + every)]].y;
+                    for (int t = 1; t < every; t++)
+                        if (index.TryGetValue(At(a + t), out int id)) v[id] = new Vector3(v[id].x, Mathf.Lerp(from, to, t / (float)every), v[id].z);
+                }
+            }
+            Side(i - 1, j, 0, 0, 0, 1);
+            Side(i + 1, j, k, 0, 0, 1);
+            Side(i, j - 1, 0, 0, 1, 0);
+            Side(i, j + 1, 0, k, 1, 0);
         }
     }
 
     void Grassless(IReadOnlyList<FineArea> areas, Vector2 centre)
     {
         grassless = new float[verts.Length];
+        var floors = new List<FineArea>();
+        foreach (var a in areas)
+            if (!a.grassy) floors.Add(a);
         for (int m = 0; m < verts.Length; m++)
         {
             float on = 0f;
             var world = centre + new Vector2(verts[m].x, verts[m].z);
-            foreach (var a in areas) on = Mathf.Max(on, Mathf.Clamp01(-a.Outside(world) / Step));
-            grassless[m] = Mathf.Max(earth[m] * (1f - LipGrass * Lip(m)), on);
+            foreach (var a in floors) on = Mathf.Max(on, Mathf.Clamp01(-a.Outside(world) / Step));
+            grassless[m] = Mathf.Max(turfed ? Mathf.Clamp01((SheerFrom - normals[m].y) / SheerWithin) : earth[m] * (1f - LipGrass * Lip(m)), on);
         }
     }
 
@@ -194,12 +236,14 @@ public sealed class FineGround
     public bool HeightAt(Vector2 local, out float h)
     {
         h = 0f;
-        float fx = (local.x + half) / s, fz = (local.y + half) / s;
-        int gx = Mathf.FloorToInt(fx), gz = Mathf.FloorToInt(fz);
-        if (!index.TryGetValue((long)gz * side + gx, out int a) || !index.TryGetValue((long)gz * side + gx + 1, out int b) || !index.TryGetValue((long)(gz + 1) * side + gx, out int c) || !index.TryGetValue((long)(gz + 1) * side + gx + 1, out int d)) return false;
-        if (!Holds(Mathf.Min(gx / k, n - 2), Mathf.Min(gz / k, n - 2))) return false;
+        int ci = Mathf.FloorToInt((local.x + half) / step), cj = Mathf.FloorToInt((local.y + half) / step);
+        if (ci < 0 || cj < 0 || ci > n - 2 || cj > n - 2 || !Holds(ci, cj)) return false;
+        int every = Every(cj * n + ci);
+        float fx = (local.x + half) / (s * every), fz = (local.y + half) / (s * every);
+        int gx = Mathf.Clamp(Mathf.FloorToInt(fx), ci * k / every, (ci + 1) * k / every - 1), gz = Mathf.Clamp(Mathf.FloorToInt(fz), cj * k / every, (cj + 1) * k / every - 1);
+        float At(int x, int z) => verts[index[(long)(z * every) * side + x * every]].y;
         float u = fx - gx, w = fz - gz;
-        h = Mathf.Lerp(Mathf.Lerp(verts[a].y, verts[b].y, u), Mathf.Lerp(verts[c].y, verts[d].y, u), w);
+        h = Mathf.Lerp(Mathf.Lerp(At(gx, gz), At(gx + 1, gz), u), Mathf.Lerp(At(gx, gz + 1), At(gx + 1, gz + 1), u), w);
         return true;
     }
 

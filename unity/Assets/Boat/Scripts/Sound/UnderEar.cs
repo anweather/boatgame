@@ -5,7 +5,7 @@ public class UnderEar : MonoBehaviour
 {
     public static readonly Muffle Now = new();
 
-    static volatile float heard;
+    volatile float heard, second;
 
     Dulling[] channels = new Dulling[0];
     int rate = 48000;
@@ -13,7 +13,7 @@ public class UnderEar : MonoBehaviour
     void OnEnable()
     {
         Now.Reset();
-        heard = 0f;
+        heard = second = 0f;
         rate = AudioSettings.outputSampleRate;
     }
 
@@ -22,7 +22,8 @@ public class UnderEar : MonoBehaviour
         using var cost = Cost.Of("UnderEar.Update");
         var s = Sailor.Mine;
         Now.Step(s != null && s.isActiveAndEnabled ? s.Under : 0f, GameClock.Step);
-        heard = Now.Amount;
+        var told = TownHeard.Here?.ears?.Invoke();
+        (heard, second) = told ?? (Now.Amount, Now.Amount);
     }
 
     void OnAudioFilterRead(float[] data, int count)
@@ -35,7 +36,6 @@ public class UnderEar : MonoBehaviour
             channels = made;
         }
         int frames = data.Length / count;
-        float to = heard;
-        for (int c = 0; c < count; c++) channels[c].Run(data, c, count, frames, to, rate);
+        for (int c = 0; c < count; c++) channels[c].Run(data, c, count, frames, c == 1 ? second : heard, rate);
     }
 }

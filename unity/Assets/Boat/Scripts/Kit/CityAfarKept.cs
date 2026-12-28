@@ -8,7 +8,7 @@ using UnityEngine;
 public static class CityAfarKept
 {
     public const int Most = 12;
-    const int Mark = 0x46413034;
+    const int Mark = 0x46413035;
     const string Prefix = "afar-", Ending = ".bin";
 
     public static string PathOf(string folder, long city) => Path.Combine(folder, Prefix + city.ToString("x16") + Ending);
@@ -69,11 +69,11 @@ public static class CityAfarKept
             for (int t = from.ReadInt32(); t > 0; t--) m.skin.triangles.Add(from.ReadInt32());
             into.made.Add(m);
         }
-        int high = from.ReadInt32();
-        var bytes = from.ReadBytes(high * AfarSheet.Wide * 3);
-        var pixels = new Color32[high * AfarSheet.Wide];
+        int wide = from.ReadInt32(), high = from.ReadInt32();
+        var bytes = from.ReadBytes(high * wide * 3);
+        var pixels = new Color32[high * wide];
         for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(bytes[i * 3], bytes[i * 3 + 1], bytes[i * 3 + 2], 255);
-        into.sheet.Read(high, pixels);
+        into.sheet.Read(wide, high, pixels);
         return true;
     }
 
@@ -131,6 +131,7 @@ public static class CityAfarKept
             to.Write(m.skin.triangles.Count);
             foreach (int t in m.skin.triangles) to.Write(t);
         }
+        to.Write(of.sheet.Wide);
         to.Write(of.sheet.High);
         foreach (var c in of.sheet.Pixels)
         {

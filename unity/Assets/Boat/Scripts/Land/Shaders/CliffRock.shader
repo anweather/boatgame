@@ -331,6 +331,7 @@ Shader "Boat/Cliff Rock"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile_fragment _ GREAT_SHADOW
             #pragma target 4.5
             #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
@@ -396,7 +397,7 @@ Shader "Boat/Cliff Rock"
                 if (under)
                 {
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
-                    return half4(lerp(UnderWater(toward, _EffectTime), colour, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
+                    return half4(lerp(UnderWater(toward, _EffectTime), colour, AirSeenAt(p)), 1.0);
                 }
                 return half4(Aired(DulledFar(colour, p, 0.0), p), 1.0);
             }
@@ -435,10 +436,10 @@ Shader "Boat/Cliff Rock"
 
             half4 Frag(float4 positionCS : SV_POSITION, float3 positionWS : TEXCOORD0) : SV_Target
             {
-                LowSunThin(positionWS, _LightDirection, LowSunThinned(positionWS));
                 #ifdef LOD_FADE_CROSSFADE
                 LODFadeCrossFade(positionCS);
                 #endif
+                LowSunThin(positionWS, _LightDirection, LowSunThinned(positionWS));
                 return 0;
             }
             ENDHLSL

@@ -47,6 +47,8 @@ public static class FreeHands
 
     public static ArmPoses Open(ArmPoses poses, bool leftEmpty, bool rightEmpty, bool aimedAtSomething) => new(Open(poses.left, leftEmpty, aimedAtSomething), Open(poses.right, rightEmpty, aimedAtSomething));
 
+    public static ArmPoses OnlyRaised(ArmPoses poses) => new(poses.left == FreePose.Above ? FreePose.Above : FreePose.None, poses.right == FreePose.Above ? FreePose.Above : FreePose.None);
+
     public static ArmPoses Without(ArmPoses poses, int hand) => hand == 0 ? new(FreePose.None, poses.right) : hand == 1 ? new(poses.left, FreePose.None) : poses;
 
     public static int PurseBits(int hand) => hand == 0 ? LeftPurseBit : hand == 1 ? PurseBit : 0;

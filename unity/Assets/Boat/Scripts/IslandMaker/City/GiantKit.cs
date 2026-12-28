@@ -1,3 +1,5 @@
+using UnityEngine;
+
 // The city on the giant's back (C31; the design's A.5): houses of shed scale and woven weed lashed down to a living back. This file is its catalog: every kind of building and piece of furniture, each with its size, what it is for and what it tells, and the method that makes it, which stands in the GiantCity file named for it.
 public static class GiantKit
 {
@@ -41,5 +43,14 @@ public static class GiantKit
                 "by every house's door and along the market's edge", "lash a carried thing to a rail with two hands before the hour, and cast it off after"),
             KitType.Piece("", "turning drum", 1.6f, 0.8f, r => GiantCityPieces.Padded(r, GiantCityPieces.TurningDrum, 1.2f, 0.8f), "a drum of stretched scale-skin hung on cords between two poles on pads, its beater on a cord: beaten when the giant stirs",
                 "on the brow house's front and at both ends of the girth rope", "beat it with a hand when the back begins to turn: the warning that carries across the whole back"),
-        }));
+        })
+    {
+        earthwork = new("giant.barnacle", CityLooks.CliffWorn, CityLooks.Mossed, "giant.scale", "giant.barnacle", "giant.barnacle", CityLooks.Dulled, "giant.barnacle", CityLooks.CliffWorn, CityLooks.CliffBare, CityLooks.CliffDeep, "giant.scale", "giant.weed"),
+        braced = true,
+        dyes = new Color[] { new(0.46f, 0.49f, 0.51f), new(0.37f, 0.43f, 0.32f), new(0.47f, 0.29f, 0.32f) },
+        dress = (r, street, house) => SevenCitiesDress.Giant.Of(r, street, house),
+        streetWall = CityLooks.AshCourse,
+        underFloor = "giant.thicket",
+        waiting = new[] { "girth house", "flank hut", "brow house", "barnacle market", "scale smith", "blowhole well-house", "scale-curing racks", "goat pen", "floating pontoon", "scale seller", "pearl seller", "rope maker", "pontoon store", "sea-burial stair" },
+    });
 }

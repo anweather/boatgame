@@ -1,0 +1,65 @@
+{
+  "kind": "cone",
+  "theme": "cone",
+  "name": "Pikal",
+  "seed": 12,
+  "land": { "biome": "cone", "form": "dome", "scale": "large", "leastPeak": 150, "mostPeak": 190, "leastRadius": 480, "years": 6000, "leastStream": 30000 },
+  "read": { "steep": 0.6, "gentle": 0.2, "highest": 70, "longestDredge": 60 },
+  "climb": { "minds": 25, "steepFrom": 0.3, "steepMinds": 20 },
+  "market": { "least": 60, "most": 120, "radius": 12, "level": 30 },
+  "great": { "type": "fire temple", "court": "the fire court", "wide": 24, "deeps": [24], "radius": 12, "least": 130, "most": 250, "seen": 3, "ridge": 0.4, "height": 0.13, "heightMost": 60, "level": 0.5, "faces": 14, "near": 0.002 },
+  "ground": { "rows": "uphill", "wallHigh": 5, "coreWallHigh": 5, "corePad": 3.5, "greenPad": 4, "houseDeep": 10.4, "leastDeep": 7, "worth": 0.4, "cartGrade": 0.14, "sideGrade": 0.16, "stairGrade": 0.6, "terraceGrade": 0.03 },
+  "terraces": { "twoRows": 24, "oneRow": 17, "coreRow": 16.5, "twoUnder": 0.12, "steepest": 0.55, "coreSteepest": 0.6, "least": 26, "longest": 260, "joins": 0.75, "word": "Terrace", "why": "level round the mountain, its houses' backs to the face above, their doors to the sea" },
+  "streets": { "mainHalf": 2.6, "sideHalf": 2, "rowHalf": 1.9, "laneHalf": 1.1, "crossEvery": 34, "crossApart": 26, "crossMost": 40, "crossLeast": 7, "steepest": 0.66, "waterWithin": 70 },
+  "districts": [
+    { "kind": "quay", "before": 0, "reach": 40, "wants": 2600, "paint": [0.3, 0.42, 0.55], "why": "black sand between two flows of lava, ships' water {deep} m off, {shut} in 100 of the open sea shut out" },
+    { "kind": "market", "before": 0, "reach": 38, "wants": 2600, "paint": [0.93, 0.72, 0.3], "why": "the first broad shelf up the Stair, {high} m over the sea, where the road round the mountain crosses it" },
+    { "kind": "old core", "homes": 86, "before": 4, "reach": 90, "wants": 12000, "paint": [0.75, 0.38, 0.28], "why": "the oldest terraces, on both sides of the Stair between the landing and the market" },
+    { "kind": "great house", "before": 0, "reach": 44, "wants": 3600, "paint": [0.85, 0.25, 0.12], "why": "the fire, {over} m over the market, to see the plume from and be seen from {seen}" },
+    { "kind": "works", "homes": 8, "before": 0, "reach": 56, "apart": 1.5, "wants": 5200, "paint": [0.45, 0.4, 0.42], "why": "the forges low by the shore, for smoke rises and nobody of standing lives over it" },
+    { "kind": "poor rows", "homes": 14, "before": 14, "reach": 66, "apart": 0.5, "wants": 5200, "paint": [0.5, 0.48, 0.42], "why": "low by the black sand and the smoke, where the ground is hot and costs nothing" },
+    { "kind": "upper town", "homes": 66, "before": 6, "reach": 100, "apart": 1.2, "wants": 15000, "paint": [0.86, 0.76, 0.7], "why": "high over the smoke, under the fire, every door with the sea in it" },
+    { "kind": "new town", "homes": 26, "before": 20, "reach": 90, "apart": 1.5, "wants": 9000, "paint": [0.62, 0.55, 0.6], "why": "terraces cut later along the road round the mountain, when the Stair's sides were full" }
+  ],
+  "ways": [
+    { "name": "The Stair", "from": "quay", "to": "market", "main": true, "by": "stair", "why": "straight up from the landing to the market" },
+    { "name": "The High Stair", "from": "market", "to": "great house", "main": true, "by": "stair", "why": "straight up from the market to the fire" },
+    { "name": "Goat Road", "from": "market", "to": "fields", "main": true, "why": "round the mountain to the ash fields, as level as it can" },
+    { "name": "Forge Road", "from": "works", "to": "quay", "why": "from the forges to the ships, for carts, not over the Stair", "whyByMarket": "from the forges up to the market" }
+  ],
+  "trades": [
+    { "type": "inn", "near": "market", "wide": 10, "deep": 10 },
+    { "type": "knapper", "near": "market", "wide": 6, "deep": 9 },
+    { "type": "bakery", "near": "market", "wide": 6, "deep": 9 },
+    { "type": "sulphur seller", "near": "market", "wide": 6, "deep": 9 },
+    { "type": "fishmonger", "near": "quay", "wide": 6, "deep": 9 },
+    { "type": "pumice store", "near": "quay", "wide": 10, "deep": 10 },
+    { "type": "forge", "near": "works", "wide": 6, "deep": 10 },
+    { "type": "obsidian works", "near": "works", "wide": 12, "deep": 10 },
+    { "type": "workshop", "near": "works", "wide": 6, "deep": 9 },
+    { "type": "workshop", "near": "old core", "wide": 6, "deep": 9 },
+    { "type": "workshop", "near": "new town", "wide": 6, "deep": 9 },
+    { "type": "bath house", "near": "old core", "wide": 14, "deep": 10 }
+  ],
+  "high": { "type": "plume watchtower", "near": "upper town", "past": 120, "wide": 5 },
+  "houses": {
+    "kinds": [
+      { "type": "terrace house", "wide": 6, "deep": 9.4 },
+      { "type": "terrace house", "wide": 5.4, "deep": 8 },
+      { "type": "fern hut", "wide": 4, "deep": 6, "poor": true }
+    ],
+    "poorIn": ["poor rows"],
+    "greens": ["old core", "upper town", "new town"],
+    "gapEvery": 9
+  },
+  "things": {
+    "poor": ["steam cooker", "trough", "quench tub", "ash rake"],
+    "doors": ["ohia trough", "bench", "ohia trough", "ash rake"],
+    "shore": ["tether stone", "quench tub", "tether stone", "steam cooker"],
+    "shrine": "plume vane",
+    "garden": 0,
+    "field": 60
+  },
+  "evening": { "lampMain": 9, "lampSide": 17, "hour": 18.2 },
+  "rowNames": ["Ohia", "Glass", "Petrel", "Ember", "Clinker", "Wok", "Goat", "Fern", "Pumice", "Hawk", "Kettle", "Blade", "Sulphur", "Gannet", "Rake", "Vane", "Anvil", "Tuna", "Moss", "Cinder", "Lizard", "Torch", "Steam", "Thunder"]
+}

@@ -67,9 +67,9 @@ export function overTheSeas(eyeHigh, lightHigh, metres, seas, radius = 2e6) {
 
 export function pointsOf(craft, lamp, eye, seas = 0, seen = 24000) {
   const l = lampLight(), all = (craft.lights ?? []).map((p) => {
-    const at = p.at ? [p.at[0], p.high, p.at[1]] : [eye[0] + p.metres * Math.sin(p.bearing * rad), p.high, eye[2] + p.metres * Math.cos(p.bearing * rad)], far = Math.hypot(...minus(at, eye)), air = through(far, seen), share = overTheSeas(eye[1], p.high, far, seas);
+    const at = p.at ? [p.at[0], p.high, p.at[1]] : [eye[0] + p.metres * Math.sin(p.bearing * rad), p.high, eye[2] + p.metres * Math.cos(p.bearing * rad)], far = Math.hypot(...minus(at, eye)), air = through(far, p.seen ?? seen), share = overTheSeas(eye[1], p.high, far, seas);
     if (p.kind === 'fire') return { at, wide: Math.max(1.2, far * number(text('Land/VillageLights.cs'), 'WideInTheDark')), light: linear([1, 0.55, 0.2]).map((c) => c * air * share) };
-    const over = (l.candles * air) / (far * far) / l.darkEye, bright = over < 1 ? 0 : l.faintest + (1 - l.faintest) * Math.min(1, Math.log10(over) / Math.log10(l.brightAt));
+    const over = ((p.candles ?? l.candles) * air) / (far * far) / l.darkEye, bright = over < 1 ? 0 : l.faintest + (1 - l.faintest) * Math.min(1, Math.log10(over) / Math.log10(l.brightAt));
     return { at, wide: Math.max(0.55, far * l.pointWide), light: linear([1, 0.74, 0.4]).map((c) => c * 0.85 * bright * share) };
   });
   return lamp ? [...all, { at: lamp.at, wide: 0.55, light: linear([1, 0.74, 0.4]).map((c) => c * 0.85), before: 0.1 }] : all;

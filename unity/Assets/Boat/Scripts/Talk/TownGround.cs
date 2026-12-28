@@ -84,9 +84,11 @@ public sealed class TownGround
     public const float LatticeMetres = 1f;
 
     public readonly List<TalkBox> buildings = new(), greens = new(), open = new(), indoors = new(), things = new(), clear = new();
+    public readonly List<(Vector2 at, float radius)> decks = new();
     public readonly List<TalkWall> walls = new();
     public readonly List<TalkGate> gates = new();
     public readonly List<TalkThing> benches = new(), stalls = new(), wells = new(), tables = new(), tableBenches = new(), innLights = new(), uses = new(), mats = new();
+    public readonly List<TownCall> calls = new();
     public float marketRadius = 30f;
     public Vector2 origin;
     public int across, up;

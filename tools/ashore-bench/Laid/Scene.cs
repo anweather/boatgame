@@ -24,6 +24,8 @@ public static class Scene
         public Eyes own;
         public FallsShape falls;
         public string kind;
+        public IslandShape shape;
+        public IslandSites sites;
     }
 
     public static void Write(string folder, int seed, PlacedIsland placed, string[] asked, View view, bool plants, Film film = null)
@@ -54,7 +56,7 @@ public static class Scene
         var stands = Stands.Today(island);
         var eyes = new Eyes(plan, growth, island, stands, view.sunWay);
         film?.Begin(seed, placed, ground.shape, sites, island, view);
-        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = eyes.Of, own = eyes, kind = ground.shape.recipe.biome.id }, asked, view, clock, made, film);
+        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = eyes.Of, own = eyes, kind = ground.shape.recipe.biome.id, shape = ground.shape, sites = sites }, asked, view, clock, made, film);
     }
 
     public static void Written(string folder, int seed, Subject of, string[] asked, View view, System.Diagnostics.Stopwatch clock, double made, Film film = null)
@@ -62,6 +64,9 @@ public static class Scene
         var plan = of.plan;
         var island = of.island;
         var stands = of.stands;
+        var roads = view.paving != null ? PavingScene.Laid(folder, of, view, asked) : null;
+        if (roads != null) of.eyes = roads.Eye;
+        var city = view.city != null ? new CityLaid(folder, of, of.shape, of.sites, view, asked) : null;
         if (island.Of<UnderfootStep.Made>().bits is { } bits)
             foreach (var where in asked.Select(a => FarScene.Eye(a, of.plan, of.eyes).Item1).Select(e => new Vector2(e.x, e.z)).Distinct())
             {
@@ -87,6 +92,14 @@ public static class Scene
                 foreach (int t in square.levels[l].tris) tris.Add(square.levels[l].corners[t]);
             }
         else tris.AddRange(island.Of<GroundStep.Made>().tris);
+        if (island.Of<GroundStep.Made>().skin is { } skin)
+        {
+            int began = corners.Count / 22;
+            var g = island.Of<GroundStep.Made>();
+            for (int k = 0; k < skin.verts.Length; k++) Corner(corners, skin.verts[k], skin.normals[k], skin.colors[k], g.skinLooks != null ? g.skinLooks[k] : Vector4.zero, g.skinOvers != null ? g.skinOvers[k] : Vector4.zero, Vector4.zero);
+            foreach (int t in skin.tris) tris.Add(began + t);
+            Console.WriteLine($"the ground's fine skin: {skin.tris.Length / 3} triangles");
+        }
         int groundTris = tris.Count / 3;
         int nearCount = NearFirst(tris, island, asked.Select(a => FarScene.Eye(a, plan, of.eyes).Item1).ToList());
         Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
@@ -149,7 +162,7 @@ public static class Scene
         {
             Map("_GrassOff", kept.wide, kept.deep, kept.cells, 1);
             Global("_GrassOffRect", kept.from.x - kept.cell * 0.5f, kept.from.y - kept.cell * 0.5f, 1f / (kept.cell * kept.wide), 1f / (kept.cell * kept.deep));
-            Global("_GrassOffRagged", plan.built == null ? 1f : 0f);
+            Global("_GrassOffRagged", plan.built == null || plan.cityGround != null ? 1f : 0f);
         }
         var p = plan.made != null ? GroundPalette.Of(plan.made) : plan.cay != null ? GroundPalette.Cay : HomeScene.Palette(plan);
         foreach (var (name, c) in new[] { ("_Sand", p.sand), ("_Grass", p.grass), ("_Lush", p.lush), ("_Dry", p.dry), ("_Earth", p.earth), ("_Rock", p.rock), ("_Worn", p.worn), ("_Litter", p.litter) }) Paint(name, c);
@@ -238,6 +251,7 @@ public static class Scene
             {
                 var stand = stands[s];
                 if (far || name.EndsWith(FarScene.Ground, StringComparison.Ordinal)) continue;
+                if (stand.eye is { } mine && mine != seen.Count / view.film) continue;
                 if (stand.near is { } by && (new Vector2(by.x - eye.x, by.z - eye.z)).sqrMagnitude > 1f) continue;
                 var lists = stand.levels.Select(_ => new List<Matrix4x4>()).ToArray();
                 float size = 0f;
@@ -261,7 +275,7 @@ public static class Scene
                     lists[l].Add(place);
                     int band = away < 30f ? 0 : away < 300f ? 1 : 2;
                     triangles[band] += stand.levels[l].shape.Tris;
-                    if (away > 1f) dots += 0.5f * AreaOf(stand.levels[l].shape) * big / size * big / size * each * each / (away * away);
+                    if (away > 1f && size > 0f) dots += 0.5f * AreaOf(stand.levels[l].shape) * big / size * big / size * each * each / (away * away);
                     string kindOf = stand.name.Split(' ')[0];
                     if (!byKind.TryGetValue(kindOf, out var sums)) byKind[kindOf] = sums = new float[3];
                     sums[band] += stand.levels[l].shape.Tris;
@@ -305,6 +319,10 @@ public static class Scene
             foreach (var (name, piece) in new[] { ("sheet", falls.sheet), ("pool", falls.pool), ("stream", falls.stream) }) GorgeLaid.Written(folder, "falls", name, piece);
             Field("falls", $"{{\"sheet\":{falls.sheet.tris.Count},\"pool\":{falls.pool.tris.Count},\"stream\":{falls.stream.tris.Count},\"foot\":{N(falls.strikes.x, falls.strikes.z, FallsShape.WhiteWater, falls.strikes.y)}}}");
         }
+        if (roads != null) Field("paving", roads.Said);
+        if (city != null) Field("paving", city.Said);
+        if (city?.Lamps != null) Field("lamps", city.Lamps);
+        if (city?.Stuffs != null) Field("stuffs", city.Stuffs);
         if (Rained > 0f) Field("runoff", RunOffLaid.Write(folder, plan, Rained, RainedSide));
         Field("biome", $"\"{of.kind}\"");
         Field("made", made.ToString("0.0", Inv));

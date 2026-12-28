@@ -1,0 +1,471 @@
+{
+ "heading": "What the city under the sea sounds like: its recordings and how each clip is cut from them (tools/sound/town.py); everything else there is sums (DeepRecipes, ReefSpeaks, ReefHum, WhaleRecipes)",
+ "seed": 336,
+ "recordings": {
+  "reef-madeira": {
+   "item": "aporee_64069_73885",
+   "title": "Pestana Grand, Funchal, Portugal - underwater - crustaceans",
+   "by": "alfa00",
+   "licence": "Public Domain Mark 1.0",
+   "file": "050220241607PMcrustaceanspt1.mp3"
+  },
+  "reef-kakan": {
+   "item": "aporee_53720_61408",
+   "title": "Underwater Kakan, Croatia - (790 HY) Underwater fireplace",
+   "by": "Piotrek Zyla",
+   "licence": "Public Domain Mark 1.0",
+   "file": "790eHYKAKANhydrophonewaterrecording2105230395.mp3",
+   "used": "only to compare with"
+  },
+  "lava-drips": {
+   "item": "aporee_51675_58977",
+   "title": "water drips in lava cave, Takapuna",
+   "by": "eleanor.l.cooper",
+   "licence": "Public Domain Mark 1.0",
+   "file": "ZOOM001920201219204321.mp3"
+  },
+  "jump-in": {
+   "item": "Red_Library_Water_2",
+   "title": "R23-45-Jumping Into Water",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "R23-45-Jumping Into Water.mp3"
+  },
+  "tub": {
+   "item": "Red_Library_Water_2",
+   "title": "R27-11-Water Splash Into and Out of Tub.",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "R27-11-Water Splash Into and Out of Tub..mp3"
+  },
+  "swims": {
+   "item": "Red_Library_Water_2",
+   "title": "R23-24-Person Swimming",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "R23-24-Person Swimming.mp3"
+  },
+  "swims-pool": {
+   "item": "SSE_Library_WATER",
+   "title": "WATRSplsh_Swimming in pool",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "SPLASH/WATRSplsh_Swimming in pool_CS_USC.mp3"
+  },
+  "bubbling": {
+   "item": "Red_Library_Water_2",
+   "title": "R23-30-Water Bubbling",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "R23-30-Water Bubbling.mp3"
+  },
+  "straw": {
+   "item": "Red_Library_Water_2",
+   "title": "R25-04-Blow Bubbles with Straw",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "R25-04-Blow Bubbles with Straw.mp3"
+  },
+  "gurgles": {
+   "item": "Red_Library_Water_1",
+   "title": "R13-57-Heavy Water Gurgles",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "R13-57-Heavy Water Gurgles.mp3"
+  },
+  "under-run": {
+   "item": "Red_Library_Water_1",
+   "title": "R23-05-Water Running Underwater",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "R23-05-Water Running Underwater.mp3"
+  },
+  "boat-wood": {
+   "item": "Red_Library_Water_2",
+   "title": "R23-36-Water Against Wooden Boat",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "R23-36-Water Against Wooden Boat.mp3"
+  },
+  "laps-boat": {
+   "item": "Red_Library_Water_1",
+   "title": "R23-11-Water Lapping Against Speed Boat",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "R23-11-Water Lapping Against Speed Boat.mp3"
+  },
+  "bathtub": {
+   "item": "Red_Library_Water_1",
+   "title": "R23-23-Water in Bathtub",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "R23-23-Water in Bathtub.mp3"
+  },
+  "breath-inout": {
+   "item": "Red_Library_Voices_Men_1",
+   "title": "R15-52-Man Breathing In and Out",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "R15-52-Man Breathing In and Out.mp3"
+  },
+  "breath-heavily": {
+   "item": "Red_Library_Voices_Men_1",
+   "title": "R15-30-Man Breathing Heavily",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "R15-30-Man Breathing Heavily.mp3"
+  },
+  "breath-out-of": {
+   "item": "Red_Library_Voices_Men_1",
+   "title": "R15-33-Man Out of Breath",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "R15-33-Man Out of Breath.mp3"
+  },
+  "heart": {
+   "item": "SSE_Library_HUMAN",
+   "title": "HMNHart_Human heartbeat",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "HEARTBEAT/HMNHart_Human heartbeat_CS_USC.mp3"
+  },
+  "chain-deck": {
+   "item": "SSE_Library_CHAINS",
+   "title": "CHAINMvmt_Chains moving on deck of ship; waves",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "MOVEMENT/CHAINMvmt_Chains moving on deck of ship; waves_CS_USC.mp3"
+  },
+  "anchor": {
+   "item": "SSE_Library_BOATS",
+   "title": "BOATMech_Anchor drops over side of boat",
+   "by": "USC Optical Sound Effects Library",
+   "licence": "CC0 1.0",
+   "file": "MECHANISM/BOATMech_Anchor drops over side of boat_CS_USC.mp3"
+  }
+ },
+ "clips": {
+  "crackle": {
+   "make": "loop",
+   "seconds": 34,
+   "layers": 2,
+   "span": 11,
+   "low": 800,
+   "evened": 0.5,
+   "kbps": 80,
+   "from": [
+    [
+     "reef-madeira",
+     4,
+     40
+    ],
+    [
+     "reef-madeira",
+     45,
+     85
+    ],
+    [
+     "reef-madeira",
+     90,
+     130
+    ],
+    [
+     "reef-madeira",
+     135,
+     175
+    ],
+    [
+     "reef-madeira",
+     180,
+     215
+    ]
+   ],
+   "seed": 3361,
+   "rms": 0.045
+  },
+  "laps": {
+   "make": "loop",
+   "seconds": 20,
+   "layers": 2,
+   "span": 7,
+   "low": 110,
+   "high": 7000,
+   "cleaned": 1.2,
+   "kbps": 56,
+   "from": [
+    [
+     "laps-boat",
+     5.9,
+     14
+    ],
+    [
+     "boat-wood",
+     16,
+     24
+    ],
+    [
+     "laps-boat",
+     15,
+     19.6
+    ]
+   ],
+   "seed": 3362
+  },
+  "pool": {
+   "make": "loop",
+   "seconds": 18,
+   "layers": 1,
+   "span": 6,
+   "low": 180,
+   "high": 5200,
+   "cleaned": 1.7,
+   "kbps": 48,
+   "from": [
+    [
+     "bathtub",
+     0.2,
+     9
+    ],
+    [
+     "bathtub",
+     9,
+     18.6
+    ]
+   ],
+   "seed": 3363
+  },
+  "shuts": {
+   "make": "spans",
+   "low": 50,
+   "high": 7000,
+   "rises": 0.01,
+   "dies": 0.55,
+   "kbps": 64,
+   "from": [
+    [
+     "jump-in",
+     1.06,
+     3.6
+    ],
+    [
+     "jump-in",
+     4.65,
+     6.45
+    ]
+   ],
+   "seed": 3364
+  },
+  "opens": {
+   "make": "spans",
+   "low": 120,
+   "high": 12000,
+   "cleaned": 1.2,
+   "rises": 0.02,
+   "dies": 0.7,
+   "kbps": 64,
+   "from": [
+    [
+     "tub",
+     21.05,
+     25.6
+    ],
+    [
+     "tub",
+     8.9,
+     9.4
+    ]
+   ],
+   "seed": 3365
+  },
+  "bubbles": {
+   "make": "spans",
+   "low": 90,
+   "high": 3000,
+   "cleaned": 1.2,
+   "rises": 0.05,
+   "dies": 0.45,
+   "kbps": 56,
+   "from": [
+    [
+     "bubbling",
+     4.55,
+     6.2
+    ],
+    [
+     "bubbling",
+     14.3,
+     15.9
+    ],
+    [
+     "bubbling",
+     11.6,
+     13.0
+    ],
+    [
+     "bubbling",
+     22.6,
+     24.2
+    ],
+    [
+     "bubbling",
+     18.6,
+     20.0
+    ]
+   ],
+   "seed": 3366
+  },
+  "gasp": {
+   "make": "spans",
+   "low": 220,
+   "high": 8000,
+   "cleaned": 1.5,
+   "rises": 0.05,
+   "dies": 0.25,
+   "kbps": 56,
+   "from": [
+    [
+     "breath-inout",
+     1.62,
+     2.7
+    ]
+   ],
+   "seed": 3367
+  },
+  "breath-in": {
+   "make": "spans",
+   "low": 250,
+   "high": 6500,
+   "cleaned": 1.5,
+   "rises": 0.16,
+   "dies": 0.3,
+   "kbps": 48,
+   "from": [
+    [
+     "breath-inout",
+     5.08,
+     6.0
+    ],
+    [
+     "breath-inout",
+     8.3,
+     9.4
+    ],
+    [
+     "breath-heavily",
+     19.2,
+     20.1
+    ]
+   ],
+   "seed": 3206
+  },
+  "breath-out": {
+   "make": "spans",
+   "low": 200,
+   "high": 6000,
+   "cleaned": 1.5,
+   "rises": 0.1,
+   "dies": 0.55,
+   "kbps": 48,
+   "from": [
+    [
+     "breath-inout",
+     2.74,
+     4.1
+    ],
+    [
+     "breath-inout",
+     6.08,
+     7.4
+    ],
+    [
+     "breath-heavily",
+     14.95,
+     16.3
+    ]
+   ],
+   "seed": 3207
+  },
+  "drop": {
+   "make": "strokes",
+   "takes": 10,
+   "long": 0.13,
+   "rise": 9,
+   "apart": 0.3,
+   "low": 1400,
+   "high": 7000,
+   "cleaned": 2,
+   "lead": 0.012,
+   "rises": 0.002,
+   "dies": 0.7,
+   "kbps": 48,
+   "from": [
+    [
+     "lava-drips",
+     4.5,
+     108
+    ]
+   ],
+   "seed": 3213
+  },
+  "chain": {
+   "make": "spans",
+   "low": 120,
+   "high": 3000,
+   "rises": 0.05,
+   "dies": 0.25,
+   "kbps": 48,
+   "from": [
+    [
+     "anchor",
+     0.7,
+     8.7
+    ]
+   ],
+   "seed": 3369
+  },
+  "runs": {
+   "make": "loop",
+   "seconds": 16,
+   "layers": 2,
+   "span": 6,
+   "low": 90,
+   "high": 900,
+   "evened": 0.3,
+   "kbps": 40,
+   "from": [
+    [
+     "under-run",
+     4.5,
+     13.8
+    ],
+    [
+     "under-run",
+     2,
+     12
+    ]
+   ],
+   "seed": 3202
+  },
+  "snap": {
+   "make": "strokes",
+   "takes": 10,
+   "long": 0.09,
+   "rise": 22,
+   "apart": 0.3,
+   "low": 900,
+   "high": 9000,
+   "lead": 0.012,
+   "rises": 0.002,
+   "dies": 0.7,
+   "kbps": 56,
+   "from": [
+    [
+     "reef-madeira",
+     4,
+     215
+    ]
+   ],
+   "seed": 3370
+  }
+ }
+}

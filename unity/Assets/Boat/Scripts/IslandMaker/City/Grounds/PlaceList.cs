@@ -27,11 +27,12 @@ public sealed class PlaceKit
 public readonly struct PlaceGlow
 {
     public readonly string look;
-    public readonly float share, lights, ball, body;
+    public readonly float share, lights, ball, body, reach;
     public readonly bool burns;
 
-    public PlaceGlow(string look, float share, float lights = 1.4f, bool burns = false, float ball = 0.62f, float body = 1f)
+    public PlaceGlow(string look, float share, float lights = 1.4f, bool burns = false, float ball = 0.62f, float body = 1f, float reach = 0f)
     {
+        this.reach = reach;
         this.body = body;
         this.ball = ball;
         this.look = look;
@@ -94,6 +95,7 @@ public sealed class MadePlace
     public Func<PlaceHour, IEnumerable<PlacePerson>> folk;
     public PersonDress dress;
     public PlaceGlow[] glows = Array.Empty<PlaceGlow>();
+    public IReadOnlyDictionary<string, Color> colours;
     public Func<SettlementBuilding, float, (Vector3 corner, Quaternion turn)> stands = (h, _) => Upright(h);
     public Func<IEnumerable<(string name, Vector2[] line, float half)>> ways;
     public Func<IEnumerable<(string name, Vector3[] line, float half)>> heights;
@@ -114,6 +116,19 @@ public sealed class MadePlace
     public Action<PlacePerson, PersonSkins, float> body;
     public Vector2? quay;
     public bool wholeUnderfoot;
+    public Func<ITestGround> isle;
+    public (Vector3 stand, Vector3 faces)? begins;
+    public float lostUnder = float.NegativeInfinity;
+    public Func<Vector3, bool> lost;
+    public Func<MadePlace, MadePlace> inPlay;
+    public PlaceLift lift;
+    public string standsOn;
+    public (string keys, Action hand)? further;
+    public PlaceChair chair;
+    public PlaceWings wings;
+    public Vector3[] eyes;
+    public bool aloft;
+    public Func<IEnumerable<PlaceStir>> stirs;
 
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;
@@ -132,6 +147,12 @@ public sealed class MadePlace
     public IEnumerable<(string name, Vector2[] line, float half)> Ways => ways != null ? ways() : Plan.ways.Select((w, i) => ($"way {i}", w.line, w.half));
 
     public IEnumerable<(string name, Vector3[] line, float half)> Heights => heights != null ? heights() : Ways.Select(w => (w.name, w.line.Select(p => new Vector3(p.x, Ground.Height(p.x, p.y), p.y)).ToArray(), w.half));
+
+    public bool Moves(string piece) => lift != null && lift.Moves(piece) || chair != null && piece == chair.piece;
+
+    public MadePlace InPlay => inPlay?.Invoke(this) ?? this;
+
+    public bool Lost(Vector3 at) => lost?.Invoke(at) ?? at.y < lostUnder;
 
     public SettlementPlan Plan => plan.Value;
     public ITestGround Ground => ground.Value;
@@ -164,6 +185,9 @@ public static class PlaceList
         BoneLandingGround.Places,
         IslandHomePlaces.Places,
         NearVillageMade.Places,
+        PeakDrawn.Places,
+        PeakHangingGround.Places,
+        PeakStopGround.Places,
     }.SelectMany(p => p).ToArray();
 
     static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);
@@ -172,7 +196,16 @@ public static class PlaceList
 
     public static void Hand(MadePlace place) => byKey[place.key] = place;
 
-    public static MadePlace Find(string key) => byKey.TryGetValue(key, out var p) && p.ready() ? p : null;
+    public static MadePlace Find(string key)
+    {
+        if (!byKey.TryGetValue(key, out var p))
+        {
+            foreach (var by in All)
+                if (by.further is { } more && key.StartsWith(more.keys)) more.hand();
+            byKey.TryGetValue(key, out p);
+        }
+        return p != null && p.ready() ? p : null;
+    }
 
     static readonly Dictionary<string, PlaceKit> byKind = All.Select(p => p.kit).Where(k => k != null).Distinct().SelectMany(k => k.kinds.Select(n => (n, k))).ToDictionary(x => x.n, x => x.k);
 

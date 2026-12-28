@@ -75,6 +75,10 @@ public partial class Sailor
 
     public bool Lies => Pose == Rest.Pose.Lying;
 
+    public bool Sits => Pose == Rest.Pose.Sitting;
+
+    public bool Crouches => Pose == Rest.Pose.Crouched;
+
     public void WakeLying(Vector3 where, float facing)
     {
         Strand(where, facing);
@@ -120,6 +124,7 @@ public partial class Sailor
 
     bool SitAshore(float ground)
     {
+        if (CarriedElse.Now.Both) return false;
         var from = at;
         var way = Way;
         var sea = theSea;
@@ -137,6 +142,7 @@ public partial class Sailor
 
     bool LieAshore(float ground)
     {
+        if (CarriedElse.Now.Both) return false;
         var head = at + HeadBack;
         float g = Ground(head), water = theSea.Here ? theSea.HeightAt(head) : -1000f;
         return Rest.CanLie(ground, g) && water - g < Rest.Wet;

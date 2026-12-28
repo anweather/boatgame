@@ -8,6 +8,36 @@ public class ReachTests
     const int Seed = 1;
     static readonly float[] Humidities = { 0f, 0.25f, 0.5f, 0.75f, 1f }, Darks = { 0f, 0.5f, 1f }, Fogs = { 0f, 0.004f, 0.02f, 0.08f };
 
+    [Test]
+    public void WhoStandsHighOnAMountainIsNearIt()
+    {
+        var peak = new IslandSeen(IslandPlan.MakeTownIsle(TownSpots.Of("peak-hanging").Value, Seed, new High()));
+        foreach (var off in new[] { Vector2.zero, new Vector2(110f, -110f), new Vector2(-110f, 60f) })
+        {
+            Assert.AreEqual(0f, Reach.FarLeft(peak, Reach.Away(peak.centre, peak.centre + off, FarGrown.Over(2260f, peak.Extent.peak))), "its far shape is laid over it");
+            Assert.IsTrue(Reach.ShownNear(peak, Reach.Away(peak.centre, peak.centre + off, FarGrown.Over(2260f, peak.Extent.peak))));
+        }
+        Assert.AreEqual(2200f, FarGrown.Over(2260f, 60f), "over a low island one is as high as before");
+    }
+
+    sealed class High : IMadeGround
+    {
+        public float Peak => 2430f;
+        public float Shape(Vector2 local, out float coral, out float rock, out float ashore) => coral = rock = ashore = 0f;
+        public MadeLook UnderAt(Vector2 local, out float sand)
+        {
+            sand = 0f;
+            return MadeLook.Beach;
+        }
+        public MadeLook GroundAt(Vector2 local) => MadeLook.Beach;
+        public Vector3 WayAt(Vector2 local) => Vector3.zero;
+        public Color Look(MadeLook look) => Color.black;
+        public Color Look(MadeLook look, Vector2 local) => Color.black;
+        public Color LookAt(Vector2 local) => Color.black;
+        public Color Stone(IslandRocks.Kind kind) => Color.black;
+        public IReadOnlyList<WornPath> WornPaths(int seed) => System.Array.Empty<WornPath>();
+    }
+
     static Vector2 Dock => IslandsSeen.Home(Seed).DockHead;
 
     [Test]
@@ -161,14 +191,14 @@ public class ReachTests
         foreach (float size in new[] { 6f, 40f, 400f })
             foreach (float d in new[] { Reach.PalmNear, Reach.GroundNear, Reach.PalmsSimpleTo, Reach.NearDrawnTo })
             {
-                Assert.AreEqual(Mathf.Clamp(size / (d * 1.1547f), 0.0005f, 0.99f), Reach.Share(size, d, 60f), 1e-4f * Reach.Share(size, d, 60f));
+                Assert.AreEqual(Mathf.Clamp(size / (d * 1.1547f), 0.0005f, 0.99f), ViewSums.Share(size, d, 60f), 1e-4f * ViewSums.Share(size, d, 60f));
                 foreach (float fov in new[] { 60f, 75f, 90f, 100f })
                 {
-                    float share = Reach.Share(size, d, fov), onScreen = size / (2f * d * Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad));
+                    float share = ViewSums.Share(size, d, fov), onScreen = size / (2f * d * Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad));
                     if (share > 0.0005f && share < 0.99f) Assert.AreEqual(onScreen, share, 1e-5f, $"{size} m at {d} m, {fov} degrees");
                 }
             }
-        float wide = Reach.Share(40f, Reach.GroundNear, 100f), narrow = Reach.Share(40f, Reach.GroundNear, 60f);
+        float wide = ViewSums.Share(40f, Reach.GroundNear, 100f), narrow = ViewSums.Share(40f, Reach.GroundNear, 60f);
         TestContext.Out?.WriteLine($"a 40 m island hands its full ground over at {Reach.GroundNear} m: at {narrow:0.0000} of the screen in a 60 degree view, {wide:0.0000} in 100");
         Assert.That(wide, Is.LessThan(narrow));
     }

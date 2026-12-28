@@ -21,6 +21,7 @@ public class CityPeople : MonoBehaviour
     public string lastSaid = "";
 
     CityScene scene;
+    HeightsKept ground;
     readonly List<CityFigure> figures = new();
     readonly Dictionary<int, CityFigure> last = new();
     public IReadOnlyList<CityFigure> Figures => figures;
@@ -29,6 +30,8 @@ public class CityPeople : MonoBehaviour
     readonly Dictionary<PeopleShapes.Thing, Mesh> things = new();
     Material[][] skins;
     Material[] cloths;
+    KitPeople worn;
+    const int ClothSalt = 5021;
     Material dark, bone, darkOld;
     readonly Dictionary<(Mesh, int, int), List<Matrix4x4>> batches = new();
     readonly Dictionary<(Material, int), Material> fades = new();
@@ -83,9 +86,11 @@ public class CityPeople : MonoBehaviour
     public void Begin(CityScene city)
     {
         scene = city;
+        ground = null;
         var plan = city.Plan;
-        CityFaces.People?.Prepare(plan, city.seed, city.Isles != null ? city.Isles.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors, city.Isles?.Shape, city.Centre);
+        CityFaces.People?.Prepare(plan, city.seed, city.Isles != null ? city.Isles.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors, city.Isles?.Shape, city.Centre, city.Squares?.known);
         Materials(KitBuildings.People(plan?.theme?.kit));
+        if (lamps == null && city.glow != null) lamps = new LampsCarried(transform, city.glow, city.Night.look.light);
         farMesh = PeopleShapes.Far("Person far");
     }
 
@@ -109,6 +114,7 @@ public class CityPeople : MonoBehaviour
 
     void Materials(KitPeople looks)
     {
+        worn = looks;
         if (looks == null)
         {
             skins = null;
@@ -126,6 +132,7 @@ public class CityPeople : MonoBehaviour
 
     static Material Clothed(KitCloth cloth)
     {
+        if (cloth.dyed is { } colour) return Plain(cloth.look, colour);
         var m = Textured(cloth.look);
         if (m != null && cloth.shade != 1f) m.SetColor("_BaseColor", m.GetColor("_BaseColor") * cloth.shade);
         return m;
@@ -153,7 +160,7 @@ public class CityPeople : MonoBehaviour
         int n = 0;
         foreach (var f in figures)
         {
-            var w = scene.World(new Vector3(f.at.x, scene.GroundLocal(f.at) + f.tall * 0.6f, f.at.y));
+            var w = scene.World(new Vector3(f.at.x, GroundAt(f.at) + f.tall * 0.6f, f.at.y));
             var v = cam.WorldToViewportPoint(w);
             if (v.z > 0f && v.x >= 0f && v.x <= 1f && v.y >= 0f && v.y <= 1f) n++;
         }
@@ -189,6 +196,7 @@ public class CityPeople : MonoBehaviour
         bool jumped = double.IsNaN(lastWorld) || System.Math.Abs(world - lastWorld) > JumpSeconds;
         lastWorld = world;
         Fades(time, jumped);
+        lamps?.Begin();
         foreach (var f in figures) Place(f, Mathf.Clamp01((time - since[f.who]) / FadeSeconds), eye, player, time);
         foreach (var g in going.Values)
         {
@@ -197,6 +205,7 @@ public class CityPeople : MonoBehaviour
             if (f.pose == CityPose.Walking || f.pose == CityPose.Carrying) f.at += f.heading.normalized * (f.pace * (time - g.gone));
             Place(f, 1f - gone, eye, player, time);
         }
+        lamps?.End();
         LetGoWhole();
         Draw();
     }
@@ -251,6 +260,8 @@ public class CityPeople : MonoBehaviour
 
     static bool Drawn(int band) => band % (FadeSteps + 1) > band / (FadeSteps + 1);
 
+    LampsCarried lamps;
+
     void Place(CityFigure f, float shownBy, Vector2 eye, Vector2 player, float now)
     {
         var at = Aside(f.at, player);
@@ -301,7 +312,7 @@ public class CityPeople : MonoBehaviour
         float s = f.tall;
         var where = scene.World(new Vector3(at.x, y + hop, at.y));
         var m = Matrix4x4.TRS(where, turn, new Vector3(s * f.broad, s, s * f.broad));
-        int variant = f.skin * 2 + f.cloth + (old ? 4 : 0);
+        int variant = (worn != null && worn.everyday < worn.clothes.Count ? worn.ClothOf(Seeded.Unit(f.who, ClothSalt)) : f.cloth) * 4 + f.skin * 2 + (old ? 1 : 0);
         if (Drawn(plain))
         {
             Add(farMesh, variant, plain, m);
@@ -315,17 +326,25 @@ public class CityPeople : MonoBehaviour
         {
             var hand = PeopleShapes.HandOf(frame, (float)step / PeopleShapes.WalkFrames, old);
             Add(ThingOf(thing), variant, near, m * Matrix4x4.Translate(hand));
+            if (thing == PeopleShapes.Thing.Lamp) lamps?.Put(m.MultiplyPoint3x4(hand + PeopleShapes.LampFlame), dist);
         }
+    }
+
+    float GroundAt(Vector2 at)
+    {
+        if (scene.Isles == null || !scene.Isles.Made) return scene.GroundLocal(at);
+        float bare = (ground ??= new HeightsKept(scene.GroundLocal)).At(at);
+        return scene.Underfoot != null && scene.Underfoot.On(at, out float boards) ? Mathf.Max(bare, boards) : bare;
     }
 
     float FootAt(Vector2 at)
     {
-        float ground = scene.GroundLocal(at);
+        float foot = GroundAt(at);
         var (from, to) = CityPaving.QuayLine(scene.Plan);
         var along = to - from;
         float t = Mathf.Clamp01(Vector2.Dot(at - from, along) / Mathf.Max(1e-4f, along.sqrMagnitude));
-        if ((from + along * t - at).sqrMagnitude > CityPaving.QuayWide * CityPaving.QuayWide * 0.25f) return ground;
-        return Mathf.Max(ground, CityPaving.QuayDeck(CityFaces.SeaLevel));
+        if ((from + along * t - at).sqrMagnitude > CityPaving.QuayWide * CityPaving.QuayWide * 0.25f) return foot;
+        return Mathf.Max(foot, CityPaving.QuayDeck(CityFaces.SeaLevel));
     }
 
     void Add(Mesh mesh, int variant, int band, Matrix4x4 m)
@@ -351,8 +370,8 @@ public class CityPeople : MonoBehaviour
 
     Material MaterialOf(int part, int variant)
     {
-        bool old = variant >= 4;
-        int skin = (variant & 3) / 2, cloth = variant & 1;
+        bool old = (variant & 1) == 1;
+        int skin = (variant >> 1) & 1, cloth = variant >> 2;
         return part switch
         {
             PeopleShapes.Skin => skins[skin][0],

@@ -31,7 +31,13 @@ down from the hill to the beach (`PeopleCarried.GoDown`, `AshoreWay.Down`) and i
 Ordinary storms over home (#1706, `-storms-at-home`): `HomeStormComes` hands the village the next one, `HomeStormFolk.SailHouse` who sits it out where a crew can sit too, `StormSays` what is asked of
 whoever stands by, `StormTakes` what the sea takes off the low sand and where it lies at dawn, `StormAtHomeInPlay` the last two in play. `docs/design/studies/1706-storms-at-home/README.md`.
 
-- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.Light`, `Boat.Fire`, `Boat.Climate`, `Materials`, `LandPlan`, `Paths`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `IslandMaker`, `Boats`,
+What a crew brings to the three far towns by hand, with any of `-town peak-hanging`, `-hollow`, `-the-deep` (`FarTowns/`, brief 417): `BroughtInPlay` the one component (the keeper looks five times a second at what lies still in
+`BroughtPlaces`, hands it to `BroughtRound`, tells the book whole), `FarStand` a town's own metres in the scene, `BroughtShown` what stands there by the book, `BlueKites` the kites over their reels, `RimPoints` the lamp that points.
+Its fires are points in `Land/LidLampsFar.Others`. A flame in the bell burns because `SwumPlace.DryAt` says so. `docs/design/studies/why-one-goes-back/`.
+
+The city in the cave behind `-hollow` (`Hollow/`): `HollowInWorld` the switch, `HollowLaid` what draws and holds it, `HollowKept` its file: `unity/docs/hollow.md`.
+
+- **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.Light`, `Boat.Fire`, `Boat.Climate`, `Materials`, `LandPlan`, `Paths`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Games`, `Land`, `IslandMaker`, `Boats`,
   `Talk`, `Goals`, `BoatPlan`, `CityKindFaces`, `CityKinds`, `CityLook`, `CityFaces`, `CityScene`, `MadeIslands`, `Kit`, `KitDrawn`, `People`; no package (its `.asmdef`, held to
   `tools/work/modules.txt` by the lint). It names nothing of the game's assembly (0 upward crossings).
 - **People ahead (#1647):** a village's worker also packs its crowd (`CrowdPacked`) and near bodies (`VillagerMeshes.Pack`); `VillagePeople.HandOver` hands a piece at a time to the card, 1 ms a frame. Until then its people are the plain figures, or the crowd's; one new near body a frame. A scripted run does it at once.
@@ -211,10 +217,95 @@ it is, shows it and says what is not proved.
 - **Letters:** `Assets/Resources/Lettering/<a voice's id>.ttf`, made by `tools/words/letters.py`; `CREDITS.md` and each licence beside them.
 - **The player's settings:** `Settings.WordsSize`, `WordsGlow`, `WordsUnder` (drawn by the menu's `WordsUnderShown`).
 - **An arm's length:** `People/SolidFolk` bends the player's step (75 cm from a face with room, 46 from middle to middle with none, through at the last);
-  `Scene/FolkSolid` tells it a kept town's people; `VillagerShown` leaves out a head the eye is in. The kept towns' people cannot step back: one mesh.
+  `Scene/FolkSolid` tells it a kept town's people; `VillagerShown` leaves out a head the eye is in. The kept towns' people cannot step back: 16 at most are one mesh (`TownFolkMade.Parted`).
 - **Prove a change:** `WordsInAirTests`, `WalkedUpToTests` (`core/Tests.Integration.Islands`), `SolidFolkTests` (`core/Tests.World`).
 
 ## Hands held out (#1567)
 
 `VillageHands`, one a village (`Home`, `Near`), is where the talk and the trade meet: the trade fills `Asked`, the talk fills `Folk`, `Stands` and, each frame, the palms held out (`Out`, from the
 whole bodies only). `TalkShown.Offers` holds a hand out while its owner asks or pays (`PersonActs` "holding it out"), whatever they were at.
+
+## The chair in the hollow's Light (`-the-chair` beside `-hollow`, off; brief 373)
+
+`Hollow/ChairInPlay` is the thin component: it hands `ChairKeeping` (`../../LandPlan/Hollow/`: whose arm, who carries, the next day) where the crew stands and what hands do, and shows what `ChairFolk` makes of it (`ChairBody` the old one's bones, `ChairShapes` the
+chair, the line and the last seat). The host decides and tells a line of numbers (`Shared.Send.ChairText`), a friend asks (`ChairHand`). `Land/CarriedElse` tells the sailor both hands are full. People: `Resources/HollowFolk`, by `tools/make/hollow-folk.py`.
+**Gotchas:** a field added to `HollowChair` goes into `ChairKeeping.Text` and `Read`; a change to `HollowChair` is turned for the page again (`tools/hollow-page/make.mjs --chair`). Tests, pictures and the builder's page: `docs/design/studies/373-the-chair-in-the-game/`.
+
+## The people of a kept town speak (`-talk`, on, with the town's own switch; brief 415; never seen in Unity)
+
+- **What a town's talk is:** a `TownTold` (`Peak/PeakTold.cs`): its people by the number they stand under in the kept file, their lines' cast (`PeopleLines`, from `docs/design/cities/<id>/says/`), places, streets, edges, day. `TownTalkInPlay.Told(key)` finds it; a town with none stands silent and costs nothing.
+- **Their lines:** each person's own come with their city's `says.txt` (`PeopleLines.AlsoTheirCitys`); a line of the city's is said by whoever comes to it first, by nobody else that evening. A new person's lines: the compendium, then `node tools/work/voices.mjs` and `node tools/words/cities-speak.mjs` (the reading page).
+- **Hours** (`TownDay`): parts of the day, each choosing who is out and from which of the file's three places; the kept file need not be made again.
+- **A hand first** (`TownTalking.Hands`): whoever keeps an edge holds a hand out to a stranger within 4.6 m; the greeting comes at 1.9 m or for a raised hand; once a day at each edge.
+- **Drawn:** `TownFolkShown.Turns` lifts one person out of the hour's one still mesh, turns them, gives them the pose with a hand out, and lays them back. A walker stands still while spoken with.
+- **Floors:** a town that hangs has people over each other's heads: `TalkSettings.Apart` puts anybody more than 2.6 m up or down out of reach. Give `high` to every `Hearer` and `TalkStand` of such a town.
+- **The mountain's weather** (`PeakTold.OverTheClouds`): rain and fog at sea are fair up there. So its lines for rain and fog are not said until something tells the talk that cloud is in the street.
+
+- **The city in the cave** (`Hollow/HollowTold.cs`): the named twenty-four are whoever stands nearest their place in the kept file; everybody else gets a number and the city's lines. A `stranger:` line of `says.txt` is what is asked at an edge.
+- **Under the sea nobody speaks** (`Deep/DeepHands.cs`): a raised hand is answered in signs, an act and a feeling. A new act must be in `Says` of `tools/deep-page/folk.mjs` and the people's file made again; one the file lacks is not done, and nothing breaks.
+
+## Hold the rope in the city above the clouds (`-hold-the-rope` beside `-town peak-hanging`, off; brief 389)
+
+`Games/RopeRound` (the rope, her, the fall) and `Games/RopeKeeping` (who of the crew holds, who is out, the next days) decide; `Peak/RopeInPlay` is the one component. Shown by plain sums: `RopeFolk` (her, three children, on `RopeBody`), `RopeLines` (every rope as
+points, drawn a line renderer each like a boat's sheets), `RopeShapes` (the loose gutter, the nets, the kite), `Games/RopeFelt` (one's hands, eyes and sounds). The host tells numbers (`Shared.Send.RopeSaid`), a friend their hands (`RopeHand`). `DeedFolk` draws the few people of a deed, this
+one's and the chair's. `Land/CarriedElse` holds the hands, pulls the feet and puts one where no ground is (`Play/SailorOnARope`). People: `Resources/PeakFolk`, by `tools/make/peak-folk.py`.
+**Gotchas:** a field added to `RopeRound` goes into `Told` and `Hears`; a change to it is turned for the page (`node tools/walk-code/make.mjs`). Metres are counted from the kerb (`RopeGround.Edge`), the drop is toward -z. Tests, pictures and the builder's page: `docs/design/studies/389-hold-the-rope-in-the-game/`.
+
+## The city under the sea (`-the-deep`, brief 361)
+
+`Deep/`: laid in open water, off by default, on nobody's map. **How to open it, what to look for, what it costs and what is missing:** `docs/design/studies/city-from-ground/quarters/deep/in-the-game.md`.
+
+- **Kept:** `DeepKept` (`Towns/the-deep.town`, written by the core's `deep-keep`) and `DeepFolkKept` (`the-deep.folk`, by `tools/deep-page/folk.mjs`), both made by `node tools/make/deep.mjs file`; opened on workers (`DeepOpened`).
+- **Laid:** `DeepInWorld` is the way in, 3 ms a frame: `DeepShown` (rock, houses, cloths), `DeepGrown` (small things, many a draw), `DeepMet` (colliders near), `DeepWaterShown` (what the shaders are told, the veil), `DeepFolkShown` (people).
+- **What is drawn from where, and how fine:** `DeepPicked` alone, with the table of sight; the bench and `deep-cost` ask it too.
+- **It lies turned half about** (`DeepTurned`), so that its wall looks to the noon sun: go through `Own` and `World`, never add the corner.
+- **People:** `DeepFolk` (who is where, plain), `DeepFolkTold` and `DeepHeld` (what the shader is told, what hands hold), `DeepFishes`. Change who they are in the page's `lives.js`.
+- **Shaders** `Shaders/Deep*`: everything is lit and seen by `DeepLit.hlsl`. `DeepNumbers.hlsl` and `DeepSkin.hlsl` are written by tools: change `DeepWater.cs` or the page's text.
+- **The bell:** one for the crew: `DeepRide` (plain, `LandPlan/Deep`) says where it hangs and what a pull on its cord does; `DeepSwum` steps it and carries the body; `DeepBellShared` has the host decide and tells it; `the-bell-in-the-game.md` beside the study says what is missing.
+- **The sun:** `DeepSunReach` (plain, `LandPlan/Deep`) says how deep it reaches, `DeepSunShown` hands it over; rock and houses throw no shade in the game's own shadow picture.
+- **See a change** in seconds, no Unity: `node tools/deep-bench/bench.mjs` (its README). **Prove it:** `DeepStandsTests`, `DeepFolkTests` (`core/Tests.Islandmaker`), `DeepBreathTests` (`core/Tests.Landplan`).
+
+### The third note (`-the-third-note` beside `-the-deep`, off; brief 390)
+
+`Deep/ThirdInPlay` is the thin component: one's closed empty hand hums (`ThirdHum`), `ThirdKeeping` (`../../LandPlan/Deep/`) says who is answered, `ThirdSung` what each throat hums by the world's clock, `ThirdFolk` who is seen. The host decides and tells a line of numbers (`Shared.Send.ThirdText`); each says how high they hum (`ThirdHummed`).
+**Gotchas:** a turn of one of the three is said `Ahead` of its moment, or a friend hears the chord late; a field added to `ThirdKeeping` goes into `Text` and `Read`; a new move goes into `tools/third-note/page/acts.js` and `folk.mjs`, and the people's file is made again. Builder's page and pictures: `docs/design/studies/390-the-third-note-in-the-game/`.
+
+## The way up to the city above the clouds (`-the-way-up` with `-town peak-hanging`, off; compiled, never seen in Unity)
+
+- **`Peak/WayUpInPlay`** lays the harbour, the two landings and the stair's squares as kept towns of their own (`PeakStops`, `Towns/peak-*.town`) when one comes near, hands the sky the rain and the grey by the eye's height
+  (`WayUpAir`), and says to `TownInWorld` where one begins (`Begins`) and that one is not fallen from the town's edge (`Bears`). Of several laid towns the nearest shows its lamps (`TownLaid.Shows`).
+- **`Peak/BasketsInPlay`** is Unity's half of `BasketRides`: the hands, the solids, the ropes, the sounds, and the telling (`ISharedWorld.BasketSaid`, `BasketHand`). It steps before the sailor (-60). A friend in a basket is drawn in this
+  machine's basket: `Shared.Rides`, asked by `NetSailor`.
+- **The mountain is cut for them:** `PeakSeats.Made` is the ground with the shelves and the stair in it, `PeakMountain.Height` the isle's, sunk under every place that has a finer one.
+- **Out of the cloud is one moment** (`WayUpAir`: `Opens`, `Light`, `Wind`, `Ghost`): sun, far sight and the wind's sound at `OutAt`, together; it drives `Sky.overTheClouds` and `Sounds.Stillness`, and `Peak/CloudGhostShown` draws one's shadow on the cloud (`CloudGhost`).
+- **The lamps burn by the grey** (`WayUpAir.Lamps`, asked by `TownInWorld.Light` through `WayUpInPlay.Burns`), and `Peak/LampsInTheGrey` hangs a soft round about each.
+- **`Peak/WayUpHeard`**: the brake hand and the answer, the harbour's bell from below, the goat.
+- **The rock beside the stair** (`PeakStairRock`) stands before the ground: after a change to `PeakStair.Cut`, `PeakStairMetTests` says whether the ground has swallowed it.
+- **Prove a change:** `BasketRideTests`, `PeakPitchesTests`, `PeakStopsTests`, `PeakStairMetTests`, `WayUpAirTests`. The page: `docs/design/studies/411-the-way-up-in-the-game/README.md`.
+
+## The wings of sailcloth (brief 412, `-town peak-hanging`)
+
+`WingsInPlay` (on the town's object when its place has `MadePlace.wings`): the hands at the rack, the leap, the ground, rock, trees, sea and sky asked for the flight, who has which wing (the keeper's word, told as
+text through `World/WingHeld`), the nets. `WingsDrawn` draws both wings by how each lies, one's own, a friend's (`IShared.Wing`) and the rack, from `IslandMaker/City/Peak/WingMade`. `WingWhite` is the white of the
+cloud (`Resources/Wing white.mat`): off outside a cloud; while it hides everything `Sky.eyeInTheWhite` stops the clouds' march.
+
+- **The rules are plain** (`World/`): `ClothWing` and `WingAir` the flight and its air, `WingFlight` one person's way down, `WingDay` the game's day as that air, `WingCarry` the hands, `WingKeeping` who has which, `WingSeen` bar,
+  ribbon and drops. The body under it is `Play/SailorWing.cs`.
+- **Prove a change:** `core/Tests.World/Wing*Tests`, `ClothWingTests`, `core/Tests.Islandmaker/PlaceWingsTests`; `wing-reach` (`core/Islands`) says how far one gets; the bench draws one at any eye
+  (`BENCH_WING=x,y,z,heading,bank,nose,runs,wet`, scene `peak-whole`). What is to be looked at in Unity: `docs/design/studies/334-a-wing-of-sailcloth/in-the-game/README.md`.
+
+## A far city comes and goes
+
+The three far cities (`TownInWorld` with `TownUpon`, `HollowInWorld` with `WaysInWorld`, `DeepInWorld`) are read on the
+workers and laid once somebody is within 3 km, and given back once everybody has been past 4.5 km for 20 s
+(`World/ComesAndGoes.cs`; whom it is for: `CityNear`, one's own eye, and on the keeper's machine every friend). So:
+
+- What a city makes hangs under its own transform or is given back in `GivesBack`; `node tools/check/given-back.mjs`
+  lists whatever has no line that gives it back, and its test holds the three to none.
+- What the rules must remember while nobody is there is kept as the text the host tells (`chairTold`, `ropeKept`, `thirdTold`).
+- A hull on the black river waits where she lies while the river is not laid (`CavesHere.Await`, `BoatAfloat.Waits`), on whichever machine runs her, and a load lays her where she lay.
+- The way up's towns are read whole within 3 km and kept light (`TownKept.WithoutItsShapes`) once the town is let go (`World/ReadWhileNear.cs`).
+- A thing at rest there stays where it lies; whatever asks for the city must bear that it is not laid (`Laid`).
+- The log says `HOLLOW let go`, `HOLLOW WAYS let go`, `DEEP let go`, `TOWN let go`, `WAY UP let go`; of the raft, `BOAT ... lies still` and `floats again`.
+
+Who wades too deep in the city in the cave is set back by `Hollow/HollowFooting.cs`, on the last of `HollowPlan.Ways` they stood on. Crowds of clumsy visitors walk the three cities without Unity (`core/Islands/Visitors/`, `VisitorsTests`; `docs/design/studies/a-thousand-visitors/`): run the test after changing what a body meets there.

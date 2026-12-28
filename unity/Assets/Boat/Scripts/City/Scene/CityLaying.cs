@@ -12,15 +12,16 @@ public sealed class CityLaying
     readonly Transform root;
     readonly System.Func<Vector2, float> ground;
     readonly Material letters;
+    readonly (Color worn, Color lush) earth;
     Transform houses, all, solid, signs, street;
     Material afar;
 
     public string Waterfront { get; private set; } = "";
 
-    public CityLaying(CityJobs jobs, CitySums sums, CityPlan plan, Transform root, System.Func<Vector2, float> ground, Material letters)
+    public CityLaying(CityJobs jobs, CitySums sums, CityPlan plan, Transform root, System.Func<Vector2, float> ground, Material letters, (Color worn, Color lush) earth)
     {
         (this.jobs, this.sums, this.plan) = (jobs, sums, plan);
-        (this.root, this.ground, this.letters) = (root, ground, letters);
+        (this.root, this.ground, this.letters, this.earth) = (root, ground, letters, earth);
     }
 
     public void Queue()
@@ -35,11 +36,18 @@ public sealed class CityLaying
         Boxes();
         Signs();
         Furniture();
+        if (sums.squares != null) new CitySquaresDrawn(jobs, sums.squares, root).Queue();
     }
 
     void Ground()
     {
         string theme = plan.theme.id;
+        if (sums.paved != null)
+        {
+            var paving = new CityPaved(root, sums.paved, earth);
+            jobs.First(CityScene.LayGround, paving.Look, "the paving's stones");
+            foreach (var cut in sums.paved.cuts) jobs.Add(0, cut.middle, CityScene.LayGround, () => paving.Draw(cut), "a tile of paving");
+        }
         foreach (var cut in sums.cuts) jobs.Add(0, cut.middle, CityScene.LayGround, () => CityGround.Draw(root, cut, theme));
         var (qf, qt) = CityPaving.QuayLine(plan);
         var quayAt = new Vector3((qf.x + qt.x) * 0.5f, 0f, (qf.y + qt.y) * 0.5f);
@@ -71,13 +79,13 @@ public sealed class CityLaying
         {
             tile = CityHouses.Child(all, "Tile");
             wholeRoot = KitDrawn.Root(tile, CityHouses.WholeLevel);
-            block = CityHouses.One(AfarWorn.Drawn(tile, CityHouses.BlockLevel, t.block.Of(AfarSheet.Look), afar));
-            CityHouses.Lods(tile, null, null, block);
+            block = CityHouses.One(t.works ? KitDrawn.Paletted(tile, CityHouses.BlockLevel, t.block) : AfarWorn.Drawn(tile, CityHouses.BlockLevel, t.block.Of(AfarSheet.Look), afar));
+            CityHouses.Lods(tile, null, null, block, t.works);
         }, "a tile's block shape");
         jobs.Add(0, t.at, CityScene.LayBuildings, () =>
         {
             plain = CityHouses.One(KitDrawn.Paletted(tile, CityHouses.PlainLevel, t.plain));
-            CityHouses.Lods(tile, null, plain, block);
+            CityHouses.Lods(tile, null, plain, block, t.works);
         }, "a tile's plain shape");
         for (int s = 0; s < wholeSkins.Count; s++)
         {
@@ -92,7 +100,7 @@ public sealed class CityLaying
                 whole.Add(r);
                 if (!last) return;
                 foreach (var n in whole) n.enabled = true;
-                CityHouses.Lods(tile, whole.ToArray(), plain, block);
+                CityHouses.Lods(tile, whole.ToArray(), plain, block, t.works);
             }, "a tile's whole skin of " + corners + " vertices" + (last ? ", the last, and its levels" : ""));
         }
     }
@@ -120,6 +128,11 @@ public sealed class CityLaying
             int at = k;
             var held = boxes;
             jobs.Add(2, sums.blocks.kits[at].corner, CityScene.LayBuildings, () => CityHouses.Shell(solid, sums.blocks, at, held), "a shell's boxes");
+        }
+        for (int r = 0; r < sums.steps.ramps.Count; r += BlocksAJob)
+        {
+            int from = r;
+            jobs.Add(2, sums.steps.ramps[from].centre, CityScene.LayBuildings, () => CityHouses.Ramps(solid, sums.steps.ramps, from, BlocksAJob), BlocksAJob + " street ramps");
         }
         for (int b = 0; b < sums.blocks.blocks.Count; b += BlocksAJob)
         {

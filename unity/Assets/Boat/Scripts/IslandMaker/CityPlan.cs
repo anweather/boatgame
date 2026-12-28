@@ -5,10 +5,11 @@ using UnityEngine;
 public sealed class CityArea
 {
     public string kind;
-    public Vector2 at, front = Vector2.up;
-    public float width, depth, radius, top = float.NegativeInfinity;
+    public Vector2 at, front = Vector2.up, floorAt;
+    public float width, depth, radius, floor, top = float.NegativeInfinity;
     public int plots;
     public bool whole;
+    public SquareShelf shelf;
     public string quarter, name, use;
     public readonly List<CityThing> things = new();
 }
@@ -41,7 +42,7 @@ public sealed class CityPlan
     public int fieldCells;
     public readonly List<Vector2> caps = new();
     public float radius, landShare, marketRadius;
-    public bool floatingQuay, spread;
+    public bool floatingQuay, spread, wornEdges, boarded;
     public CityPlot great, shipyard;
     public CitySlip slip;
     public readonly List<CityStreet> streets = new();

@@ -27,5 +27,15 @@ public class DrawnGroundTests
         Assert.IsTrue(DrawnGround.Flat(0f));
         Assert.IsFalse(DrawnGround.Flat(0.01f));
         Assert.IsFalse(DrawnGround.Flat(27.8f));
+        Assert.IsFalse(DrawnGround.Casts(0f));
+        Assert.IsTrue(DrawnGround.Casts(27.8f));
+    }
+
+    [Test]
+    public void ATileAsTallAsAMountainCastsNoneForItLeavesTheShadeOfAllElseTooFewSteps()
+    {
+        const float steps = 65536f, push = 0.03f;
+        Assert.Less(DrawnGround.TallestShade / steps, push);
+        Assert.IsFalse(DrawnGround.Casts(3230f));
     }
 }

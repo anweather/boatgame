@@ -23,6 +23,7 @@ public class NetSailor : NetworkBehaviour, IMate
     readonly NetworkVariable<int> hands = new(0, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector2> rest = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector4> voyage = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<Vector4> wing = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector2> climb = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector4> sandHands = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<int> sandShut = new(0, NetworkVariableReadPermission.Everyone, Mine);
@@ -77,6 +78,7 @@ public class NetSailor : NetworkBehaviour, IMate
     public bool InWater => SailorStates.InWater(State);
 
     public bool Flying => State == SailorStates.Flying;
+    public Vector4? Wing => State == SailorStates.UnderAWing ? wing.Value : null;
 
     public void PullAboard(Boat boat, Vector3 deckPlace)
     {
@@ -116,6 +118,8 @@ public class NetSailor : NetworkBehaviour, IMate
     NetworkBehaviourReference shownOn;
     bool placed;
     float shownLow, shownBack;
+    Vector3 ridesOn, ridesWithin;
+    bool rides;
 
     public bool HasTiller => (hands.Value & 0x10000) != 0;
     public float Steer => work.Value.x;
@@ -228,6 +232,7 @@ public class NetSailor : NetworkBehaviour, IMate
     {
         var s = Sailor.Mine;
         if (s == null) return;
+        WingHeld.Mine = null;
         if (aboard && onto.TryGet(out NetBoat net))
         {
             putAshore++;
@@ -394,7 +399,9 @@ public class NetSailor : NetworkBehaviour, IMate
         var at = boat != null ? s.Feet : s.HangingOn != null ? s.HangAt : s.transform.position;
         if ((at - place.Value).sqrMagnitude > 1e-6f) place.Value = at;
         var l = new Vector4(s.Yaw, s.Pitch, s.Under, SailorStates.Of(s.Flying, s.Diving, s.HangingOn != null, s.Swimming));
+        if (WingHeld.Aloft) l.w = SailorStates.UnderAWing;
         if ((l - look.Value).sqrMagnitude > 1e-4f) look.Value = l;
+        if (WingHeld.Aloft && (WingHeld.Mine.Told - wing.Value).sqrMagnitude > 1e-6f) wing.Value = WingHeld.Mine.Told;
         var w = new Vector4(s.Steer, s.Throttle, s.OarPort, s.OarStarboard);
         if ((w - work.Value).sqrMagnitude > 1e-6f) work.Value = w;
         NetworkBehaviourReference pushing = s.Shoving != null && s.Shoving.TryGetComponent(out NetBoat shoved) && shoved.IsSpawned ? shoved : default;
@@ -464,6 +471,19 @@ public class NetSailor : NetworkBehaviour, IMate
         sandStamps.Clear();
     }
 
+    Vector3? Rides(bool ashore)
+    {
+        if (!ashore || Shared.Rides?.Invoke(place.Value) is not { } now)
+        {
+            rides = false;
+            return null;
+        }
+        if (rides) was += now.on - ridesOn;
+        ridesWithin = rides ? Vector3.Lerp(ridesWithin, now.within, 1f - Mathf.Exp(-GameClock.Step / 0.07f)) : now.within;
+        (rides, ridesOn) = (true, now.on);
+        return now.on + ridesWithin;
+    }
+
     void LateUpdate()
     {
         using var cost = Cost.Of("NetSailor.LateUpdate");
@@ -478,7 +498,7 @@ public class NetSailor : NetworkBehaviour, IMate
             placed = true;
         }
         float k = 1f - Mathf.Exp(-dt / 0.07f);
-        shown = Vector3.Lerp(shown, place.Value, k);
+        shown = Rides(on == null) ?? Vector3.Lerp(shown, place.Value, k);
         shownYaw = Mathf.LerpAngle(shownYaw, look.Value.x, k);
 
         int state = State;
@@ -596,10 +616,12 @@ public class NetSailor : NetworkBehaviour, IMate
                 return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, Quaternion.Euler(pitch, yaw, 0f), robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;
+            robot.Thread(CarriedElse.Now.Wears?.Invoke((int)OwnerClientId) ?? 0f);
             if (ClimbsOn(on, pitch)) return;
             if (on != null) robot.DeckFloor = ShipWalk.Walks(on.design) ? float.NegativeInfinity : Sailor.Floor(on.design);
             if (hangs) for (int i = 0; i < 2; i++) robot.GraspsRung(i, turned * Vector3.right);
             if (hangs) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, grip + turned * new Vector3(-0.2f, 0.03f, 0f), grip + turned * new Vector3(0.2f, 0.03f, 0f));
+            else if (Wing is { } under_ && on == null) UnderTheWing(eyes, yaw, pitch, under_);
             else if (flies) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, null, null, going > 1f ? (shown - before) / Mathf.Max(dt, 1e-4f) : turned * new Vector3(0f, -0.15f, 1f), Rest.Pose.Up, false, true);
             else if (state == 3 && going > 0.5f) robot.Pose(eyes, yaw, going, 0f, true, pitch, null, null, (shown - before) / Mathf.Max(dt, 1e-4f));
             else robot.Pose(eyes, bodyYaw, going, (on != null ? RobotBody.EyeHeight - up : 0f) + shownLow, swims, pitch, Held(0), Held(1), null, pose, edge);
@@ -659,6 +681,14 @@ public class NetSailor : NetworkBehaviour, IMate
     public Vector3[] HandsOnRungs { get; } = new Vector3[2];
 
     public bool OnALadder => climb.Value.x > 0.5f;
+
+    void UnderTheWing(Vector3 eyes, float yaw, float pitch, Vector4 told)
+    {
+        var (right, up, ahead) = WingFlight.FrameOf(told.z, told.x, told.y);
+        for (int i = 0; i < 2; i++) robot.GraspsRung(i, right);
+        Vector3 On(int hand) => eyes + WingFlight.InFrame(right, up, ahead, WingSeen.Hand(hand, told.w, 0f));
+        robot.Pose(eyes + ahead * WingSeen.BodyAhead, yaw, 0f, 0f, true, pitch, On(0), On(1), ahead, Rest.Pose.Up, false, true);
+    }
 
     bool ClimbsOn(Boat on, float pitch)
     {

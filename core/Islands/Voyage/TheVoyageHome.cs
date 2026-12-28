@@ -144,11 +144,13 @@ public sealed partial class TheVoyage
     void TheSong()
     {
         Opens(Song, "sailing from city to city for a line of the old song, and bringing home whoever sings it");
+        ACityEach();
         int guard = 0;
         bool inside = false;
         while (!Story.Heard.SaysWhereToSail && guard++ < 8)
         {
             Leaves();
+            SetsOutAgain();
             int from = NearestTo(at) == homeIsle ? SongKeeping.AtHome : PlaceOf(NearestTo(at) ?? homeIsle), next = Keeping.NextFrom(from);
             if (next < 0)
             {
@@ -173,10 +175,14 @@ public sealed partial class TheVoyage
         Hands(480.0, "walking the city");
         if (!QuaySong.At(Hour)) UntilHour(QuaySong.From + 0.02f, "waiting for the dusk on the quay");
         int line = SongPieces.LineOf(Story.keepers, c.place), had = Known;
-        for (double until = now + 500.0; now < until && Story.Waits != c.place && Known == had;)
+        for (int evening = 0; evening < 2 && Story.Waits != c.place && Known == had; evening++)
         {
-            Listens(Seen(c.place, BundleIs.OnTheQuay, true));
-            Pass(Looks, "listening on the quay");
+            if (evening > 0) UntilHour(QuaySong.From + 0.02f, "come too late in the dusk: waiting for the next");
+            for (double until = now + 500.0; now < until && Story.Waits != c.place && Known == had;)
+            {
+                Listens(Seen(c.place, BundleIs.OnTheQuay, true));
+                Pass(Looks, "listening on the quay");
+            }
         }
         if (Story.Waits != c.place && Known == had)
         {
@@ -198,6 +204,7 @@ public sealed partial class TheVoyage
     {
         Opens(Door, "sailing into the sunrise, as the song says, to an island with an arch in it");
         Leaves();
+        ThePeakIfUnseen();
         Sails(EveningDoorPlace.Centre, 6000f, "the sunrise");
         book.Met(played, "a stone with a hole in it stands up out of the sea");
         Sails(EveningDoorPlace.Centre, EveningDoorPlace.Half * 0.5f, "the arch");
@@ -325,7 +332,9 @@ public sealed partial class TheVoyage
         {
             bool atSea = way.world > way.sails && double.IsInfinity(way.stills);
             double times = atSea && way.world < way.sails + way.atSea - 120.0 ? 1.0 + (Hurry.OpenSea - 1.0) * Seated : 1.0;
+            double was = now;
             CrossingStep(times, atSea ? "sailing with the village aboard" : double.IsInfinity(way.stills) ? "putting up a hand to each household" : "bringing them ashore");
+            if (atSea) NightsAtSea(was, now);
             Seen(watch, way.Now, Name, i => way.AtHome(i));
             if (atSea && double.IsNaN(sailed))
             {
@@ -340,6 +349,7 @@ public sealed partial class TheVoyage
             if (atSea && !sang && way.HourNow is > 19f and < 20f)
             {
                 sang = true;
+                if (places != null) book.Met(played, "lights under the keel, moving, that keep up with her");
                 book.Met(played, "somebody sings at the rail and others hum");
             }
             if (!inside && atSea && way.world > way.sails + way.atSea * 0.5)
@@ -432,7 +442,7 @@ public sealed partial class TheVoyage
             if (brought < 3)
             {
                 brought++;
-                Away(forest.centre, forest.radius, "the forest island for timber", 10 * 60.0 / players);
+                if (!TimberFromTheDeep(brought)) Away(forest.centre, forest.radius, "the forest island for timber", 10 * 60.0 / players);
                 way.deeds.Bring(way.world, 8);
                 book.Met(played, "timber laid on the stack");
             }

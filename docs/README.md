@@ -34,6 +34,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/streets-furnished/` | What seven great cities' streets had no pieces for, counted over ten seeds, and the pieces they have now, beside the bone city's |
 | `design/studies/no-arrow-at-sea/` | The boat off the chart out of sight of known land (#1670): what tells a crew the way, sign by sign, and how often crews miss, are lost and find land: `-no-arrow-at-sea` |
 | `design/studies/village-by-night/` | The home village asleep, and the screwpines before and after, the sleepers' blankets before and after: pictures from the core, no Unity |
+| `research/looks/fresh-city/` | A great city planned land first on a worn chalk island (#1792, brief 505): the eight steps, today's way beside it in pictures and numbers, the verdict |
 | `research/looks/hands-one-can-see/` | What one sees of one's own hands: every gesture and carried thing before and after with its share of the picture, the hands at the sand, a swimmer in a current (453) |
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |
 | `design/studies/what-gives-it-away/` | Eight things on the first two islands that gave the game away (#1700): why each looked so, the mend at its root, before and after |
@@ -41,14 +42,39 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/a-night-at-sea/` | The raft's lamp by night, the eye used to the dark, lights to steer by, four strangers who would not yet go on: `-dark-nights` |
 | `design/studies/nights-one-can-play/` | How much of the first eight hours is night, and which kind, in worlds 1 to 4; the moon at the start, the glow of a covered night, the lamp lent the first evening, shorter nights to choose; pictures before and after |
 | `design/studies/first-three-hours/` | The first three hours of world 1 in forty pictures, as a pair meets them (#1709): the hours, what is broken, dull or gives it away, three strangers' words, the mends, and the first day that waits |
+| `design/studies/a-mountain-above-the-clouds/` | The mountain the city on the peak stands on (brief 312): what our world does with 2,600 m and the mends, from the sea, the way up in stages, the lift as a true machine, what the top sees |
+| `design/studies/411-the-way-up-in-the-game/` | The harbour in the rain, the two landings, the stair and the three baskets up to the city above the clouds, in play behind `-the-way-up`: one command, what to try first, what is not good yet |
+| `design/studies/haze-that-lies-low/` | Haze that lies low over the sea (brief 422, `-low-haze`, on for everybody): the great mountain's head clear and its foot lost, beside photographs of Fuji and Pico; strangers do not say it higher for it; what it costs |
+| `design/studies/islands-one-knows/` | Eight more kinds of island one knows from afar, for the user to choose from (brief 416): each from 8 km, 1 km and its one spot, what a crew does there, what it costs, twenty ideas; nothing of it in the game |
+| `design/studies/an-island-cut-in-two/` | A new kind of island (brief 421): a tilted red table split from top to sea by a street of water one can sail, a stone wedged over it, daylight through it from one bearing; how it is made, its wind, how to raise it, pictures; `-cut-isles`, off |
+| `design/studies/an-island-of-pools/` | A new kind of island (brief 419): a pale slope of hundreds of warm pools under a cleft, made by water: how it is made and carried, the way up, how to raise it, pictures; `-pool-isles`, off |
+| `design/studies/an-island-of-spires/` | A new kind of island (brief 406): a broad mountain with rows of needles, three sizes, the greatest with the city above the clouds on it: how it is made and carried, where it stands, how to raise it, pictures; `-spire-isles`, off |
+| `design/studies/an-island-on-a-stem/` | A new kind of island (brief 420): a wood in the air on one pillar, sailed in under, climbed inside: how it is made, how to raise it, pictures, strangers; `-stem-isles`, off |
+| `design/studies/clouds-before-land/` | Clouds pass in front of land in the game itself (brief 346): how, what it costs, that nothing is paid without a mountain, how others hide the edges, and what a builder with Unity must look at |
+| `design/studies/hollow-way-in/` | The way in to the city in the cave, made whole on a page of its own: the dive, the squeeze, the black hall, the fork of three, the ledge; how real caves go, with sources (brief 314) |
+| `design/studies/hollow-ways-in-the-game/` | The way in and the black river standing round the city in the cave, by the game's own shaders beside their pages: what is lost and won, what they cost, how they were gone through: `-hollow-ways` (brief 372) |
+| `design/studies/the-dark-by-ear/` | The way into the cave city by ear alone: its score minute by minute, the signs one can learn, what the rock must be for a step to come back, and a page to listen to (brief 320) |
+| `design/studies/black-river/` | The other way in to the city in the cave, on one's own raft: a cove that drinks the sea, the low roof, the fork with the fall, the race, the dark, the town behind its pillar; its own page (brief 333) |
+| `design/studies/reef-people/` | The people of the city under the sea: four ideas, ten of them dressed, the skin that speaks, their moves and their hum, and how to put them in a place (brief 317) |
 | `design/studies/worn-gorge/` | One gorge made whole on the pine island nearest home: the stream, the falls and the cave behind them, the way up, the rope bridge: `-worn-gorges` (#203) |
 | `design/studies/the-whole-voyage.md` | The whole story played by a program from the first morning to the last lamp: the chapters, their hours, what one sees first in each, the three dullest stretches, what stood in the way |
 | `design/studies/home-from-afar/` | Home and the other islands from the sea, near shape and far shape from the same eye (#1709): a number for the same island, before and after in three lights, the hand-over, what is left |
 | `design/studies/homes-fall-and-palms/` | Home's waterfall over its ledges, its pool and stream, the palms and the thin plants (#1709): before and after in four lights, what it costs by count, what strangers said |
 | `design/studies/after-the-rain/` | A high island after rain (#1748, `-after-the-rain`): thin falls, brown streams, the stain in the bay; the rule, pictures, what strangers said |
 | `design/studies/leaves-at-home/` | Every plant of home cut from sheets of leaves with a drawn edge (#1709): before and after in four lights, what it costs by count, what strangers said |
+| `design/studies/hollow-in-the-game/` | The city in the cave by the game's own code and shaders beside its web page: what is lost and won, what it costs, what the game has none of: `-hollow` |
+| `design/studies/dark-places/` | A cave, a home and the ship's hold as dark as they are, a torch's shadow, and the hollow with its lamps and beam: `-dark-places` |
+| `design/studies/373-the-chair-in-the-game/` | The chair in the Light in the game (`-the-chair`): one command for a builder with Unity, what to look at, its moments beside the page's |
+| `design/studies/389-hold-the-rope-in-the-game/` | Hold the rope in the game (`-hold-the-rope`): one command for a builder with Unity, what to look at, its moments beside the page's |
+| `design/studies/414-the-cities-heard/` | What one hears in the three cities in the game: five spots a city for a builder with shut eyes, what must be heard, the levels |
+| `design/studies/390-the-third-note-in-the-game/` | Humming with the people under the sea in the game (`-the-third-note`): one command for a builder with Unity, what to listen for, the three ways to hum, its moments beside the page's |
+| `design/studies/three-cities-have-a-place/` | The rule that finds the three cities a place in every world (`-three-cities near` or `far`, off): how often it holds on worlds 1 to 200, from where each is seen, a chart a world, and what they cost a crew in hours by both players of the voyage |
+| `design/studies/why-one-goes-back/` | What each of the three new cities wants brought by hand, what stands there afterwards and from how far one sees it, what they give for it, the second and the fifth visit (brief 417): six pictures of a player's hands, what the whole voyage gains or loses, what a builder with Unity looks at |
+| `design/studies/tomorrows-kite/` | What the city above the clouds is for: a kite that flies in tomorrow's wind, tried on a page of its own (`pages/tomorrows-kite`); how often it differs from today's, whether it is true at sea, four strangers, a film |
+| `design/studies/three-cities-in-the-voyage.md` | Where the peak, the hollow and the deep would stand in a world and in the story (D67, proposed): a chart of six worlds, how one hears of each, what each is for, the voyage played with them two ways, what the user decides |
 | `design/studies/village-weather/` | The home village dry, at the first drops, in rain, after it, in fog and with the storm sail up, its people living each: `-village-weather` |
 | `design/studies/trails-to-views/` | What is at the end of a trail, counted on 200 islands before and after; the near isle's climb to a seat that gives away the next goal: `-trails-to-views` |
+| `design/studies/how-one-hears-of-the-cities/` | How a crew first hears of the three cities nobody has seen: three signs each, worked out from where the city stands, the words, nine pictures, what one meets on the long sail out, what strangers said, and 120 crews that play it: `-hear-of-the-cities` |
 | `design/studies/what-one-finds/` | What lies on Maru's raft and where any view pointed, who it is for, and the lamps of homes seen to 14 km after dark |
 | `design/studies/land-at-half/` | Where the land's, the plants' and the shadows' triangles were and what was cut (#1647), counted without Unity; what the Mac is to time |
 | `research/before-the-friends/` | What could go wrong for a friend on 24 December, looked for by reading and trying: saves (`saves.md`), two in one world (`two-friends-one-world.md`), the machine it runs on (`a-strange-pc.md`), and what was mended of it after (`whoever-is-there.md`) |
@@ -72,9 +98,12 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | Path | What it is |
 |---|---|
 | `work/how-we-work.md` | How a task is taken, built, proved and merged; the checks in layers; the backlog as issues |
+| `work/make-a-city.md` | How to make a great city from a recipe, for somebody who has never done it |
 | `work/one-set-of-rules.md` | How a rule is written so that the game and the walking page both run it, which do, and how to turn their numbers by hand |
 | `work/prototype-mode.md` | Prototype mode (#1542): fast rounds on a look branch with the structure rules relaxed, the full lint at merge, what each prototype owes (`tools/work/prototypes.txt`) and round times; written so another repository can take it up |
 | `work/HANDOFF.md` | Where the work stands today |
+| `work/handover-three-cities.md`, `work/walk-the-three-cities.md` | The branch with the three cities and five new kinds of island: what is in and not, the order for `develop`; how to walk it |
+| `work/two-friends-in-the-cities.md` | Two friends in the three great cities: who decides each thing, what a joiner, a leaver and a save see of it, and ten minutes for two copies on the PC |
 | `work/in-play-list.md` | Everything new in one game (`-all-new`): one round for a builder with Unity, what to look for at each place, what it costs, then two players |
 | `work/test-projects.md` | The core's tests as a project a module (T104): how they are put together, the ring by project, side by side |
 | `work/after-the-evening.md` | The seven finished pieces joined after the evening's round (25 December 2026): what is in, what is off and by which switch, what was mended, the tests; its pictures `research/looks/after-the-evening/` |

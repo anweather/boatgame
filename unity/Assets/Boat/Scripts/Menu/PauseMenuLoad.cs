@@ -106,7 +106,7 @@ public partial class PauseMenu
     {
         var sea = SeaInScene.Handed;
         var islands = Islands.Instance;
-        if (!sea.Here) return (at, turned);
+        if (!sea.Here || CavesHere.Awaited(at)) return (at, turned);
         float ground = islands != null ? islands.HeightAt(new Vector2(at.x, at.z)) : float.NegativeInfinity;
         if (ground > sea.HeightAt(at) - OpenWaterUnder) return (at, turned);
         var afloat = raft.Afloat.Floating(sea, at);
@@ -153,7 +153,10 @@ public partial class PauseMenu
         NewHomeKept.Loaded = save.newHome;
         AboardKept.Loaded = save.carried;
         RuinKept.Loaded = save.ruin;
+        WingHeld.Loaded = save.wings;
+        FairPlace.Opened();
         ShoresKept.Loaded = save.shores;
+        FarTownsKept.Loaded = save.farTowns;
         ChafedSheets.Load(save.chafedLines);
         if (!IceBreaks.Read(save.IceKept ? save.ice : "")) Debug.Log("SAVE the broken ice would not read: none kept");
         else if (save.IceKept && save.ice.Length > 0) Debug.Log($"SAVE the broken ice read: {IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered");
@@ -170,8 +173,7 @@ public partial class PauseMenu
                 raft.Body.rotation = raftTurn;
                 raft.transform.SetPositionAndRotation(raftAt, raftTurn);
                 raft.Sharing.Shared?.Jump(raftAt, raftTurn);
-                raft.Body.linearVelocity = Vector3.zero;
-                raft.Body.angularVelocity = Vector3.zero;
+                if (!raft.Body.isKinematic) raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
                 raft.Gear.TakeInAnchors();
                 raft.Afloat.Jumped();
             }

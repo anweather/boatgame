@@ -8,7 +8,7 @@ public sealed class SongInPlay : MonoBehaviour
 {
     public const float LooksEvery = 0.2f, TellsEvery = 3f, NearTheFire = 90f, AshoreWithin = 260f, FarFrom = 1500f, EyesUp = 1.6f;
 
-    public const int SongRows = 158;
+    public const int SongRows = 166;
 
     public static SongInPlay Instance { get; private set; }
 

@@ -151,7 +151,7 @@ public sealed class GorgeRock : IBrokenRock
             float soil = turf[v] || !InHole(p.x, p.z) ? 1f : Beside(p.x, p.z, EdgeSoil, false) && !wall ? 0.62f : 0f;
             if (soil > 0f && (look[v].b != Soil || look[v].g < 255f * soil)) look[v] = new Color32(look[v].r, (byte)(255f * soil), Soil, look[v].a);
         }
-        var parts = new[] { new Part(), new Part() };
+        var parts = new[] { new RockPart(), new RockPart() };
         var place = new[] { new int[points], new int[points] };
         for (int t = 0; t < tris.Count; t += 3)
         {
@@ -195,42 +195,6 @@ public sealed class GorgeRock : IBrokenRock
         piece.rock = parts[0].Done();
         piece.ground = parts[1].Done();
         return piece;
-    }
-
-    sealed class Part
-    {
-        public readonly List<CliffPiece.Corner> corners = new();
-        public readonly List<int> tris = new();
-        public int curtain;
-
-        Vector3 Way(int k) => new Vector3(corners[k].way.r - 127.5f, corners[k].way.g - 127.5f, corners[k].way.b - 127.5f).normalized;
-
-        public void Hang(float cell)
-        {
-            var open = new HashSet<(int, int)>();
-            for (int t = 0; t < tris.Count; t++)
-            {
-                int a = tris[t], b = tris[t - t % 3 + (t + 1) % 3];
-                if (!open.Remove((b, a))) open.Add((a, b));
-            }
-            var under = new Dictionary<int, int>();
-            int Under(int k)
-            {
-                if (under.TryGetValue(k, out int known)) return known;
-                var c = corners[k];
-                c.at -= Way(k) * (cell * 0.7f);
-                corners.Add(c);
-                return under[k] = corners.Count - 1;
-            }
-            foreach (var (a, b) in open)
-            {
-                int c = Under(a), d = Under(b);
-                tris.Add(b); tris.Add(a); tris.Add(c);
-                tris.Add(b); tris.Add(c); tris.Add(d);
-            }
-        }
-
-        public CliffPiece.Part Done() => new() { corners = corners.ToArray(), tris = tris.ToArray(), curtain = curtain };
     }
 }
 

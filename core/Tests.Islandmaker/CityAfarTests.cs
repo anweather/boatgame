@@ -96,6 +96,37 @@ public class CityAfarTests
     }
 
     [Test]
+    public void FieldWallsAsLongAsEachOtherShareOnePictureAndEachStandsInItsOwnRoom()
+    {
+        var walls = Enumerable.Range(0, 24).Select(k => BoneFieldWall.Make(Enumerable.Range(0, 2 + k % 3).Select(i => i * 0.1f * (k % 5)).ToList(), 40 + k)).ToList();
+        var city = new CityAfar(walls.ConvertAll(r => new CityAfar.Asked(r, true))).Worked();
+        Assert.That(city.made.Count, Is.EqualTo(3));
+        for (int i = 0; i < walls.Count; i++)
+        {
+            var whole = CityAfar.Whole(walls[i]);
+            var far = Laid(city, i).skins[0].vertices;
+            foreach (int c in new[] { 0, 1, 2 })
+            {
+                Assert.That(far.Min(v => v[c]), Is.EqualTo(whole.lo[c]).Within(0.02f), $"wall {i}");
+                Assert.That(far.Max(v => v[c]), Is.EqualTo(whole.hi[c]).Within(0.02f), $"wall {i}");
+            }
+            var plain = new KitMesh();
+            city.Plain(i, plain, Vector3.zero, Quaternion.identity, false);
+            Assert.That(plain.Triangles, Is.GreaterThan(0), $"wall {i}");
+        }
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void AThingWithNoBodyHasNoShapeFromAfar(bool shared)
+    {
+        var city = new CityAfar(new List<CityAfar.Asked> { new(new KitRecipe("chalk", "nothing", BuildingRole.House, false, 4f, 4f, 1), shared), new(House("rib house", 0), false) }).Worked();
+        Assert.That(Laid(city, 0).skins.Sum(s => s.vertices.Count), Is.Zero);
+        Assert.That(Laid(city, 1).Triangles, Is.GreaterThan(0));
+        Assert.That(city.made.All(m => m.skin.vertices.All(v => float.IsFinite(v.x + v.y + v.z))));
+    }
+
+    [Test]
     public void AMirroredHouseFacesOutwardStill()
     {
         var city = new CityAfar(new[] { new CityAfar.Asked(House("rib house", 0), true) }).Worked();

@@ -69,6 +69,14 @@ public static class CliffsKept
                 Round(site.at, Mathf.Min(site.type.radius + SiteBeside, SiteMiddle), SiteFades);
                 foreach (var mouth in site.mouths) Round(mouth.at, mouth.width + SiteBeside, SiteFades);
             }
+        if (sites?.city is { } city)
+        {
+            foreach (var s in city.streets) Line(s.way.points, s.way.halfWidth + WayBeside, Round);
+            foreach (var a in city.areas)
+                if (a.radius > 0f) Round(a.at, a.radius + WayBeside, WayFades);
+            foreach (var p in city.plots)
+                if (CityClear.Drawn(p)) Round(p.Building, new Vector2(p.BuildingWidth, p.BuildingDepth).magnitude * 0.5f, WayFades);
+        }
         foreach (var l in IslandCheck.Landings(shape))
         {
             Flat(l.shore, LandingRound);

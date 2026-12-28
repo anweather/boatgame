@@ -20,7 +20,7 @@ public static class CityRehoused
         if (w.plan.theme.afloat) return 0;
         int off = 0;
         foreach (var p in w.plan.plots.ToArray())
-            if ((p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse) && CityPlotRules.OnACliff(w.shape, p))
+            if ((p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse) && (CityPlotRules.OffItsGround(w.shape, p) || CityOnTheBeds.OutOfReach(w.shape, w.plan, p)))
             {
                 w.Unplace(p);
                 off++;

@@ -91,7 +91,7 @@ public static class CliffBirds
     {
         var at = At(b, clock, out var ahead);
         var right = new Vector3(ahead.z, 0f, -ahead.x);
-        float size = b.size * Grown((at - eye).magnitude);
+        float size = b.size < 0f ? -b.size : b.size * Grown((at - eye).magnitude);
         if (!b.Sits) right = right * Level + Vector3.up * (-Banked * Mathf.Sign(b.rounds));
         for (int k = 0; k < Each; k++)
         {

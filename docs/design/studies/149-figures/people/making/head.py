@@ -31,6 +31,8 @@ def skin_colours(p, d, F):
     fair = float(smooth(.60, .80, s.mean()))
     C = mix(C, fair * flushed(d), s * [1.0, .66, .58])
     C = mix(C, np.clip(CHEEK * (.30 + .26 * fair) + NOSE * (.22 + .22 * fair), 0, 1), s * [1.10, .84, .78])
+    if p.get('burnt'):
+        C = mix(C, np.clip(CHEEK * .62 + NOSE * .55, 0, 1) * p['burnt'], s * [1.0, .62, .50])
     C = mix(C, smooth(.15, .5, LIPS) * (.62 - .3 * old), s * [.98, .62, .60])
     C = C * (1 - (.16 + .26 * old + .06 * min(p['weather'], 1)) * np.clip(hollows(V), 0, 1) * (FACE > .4))[:, None]
     light = float(np.clip((s.mean() - .16) / .66, 0, 1))

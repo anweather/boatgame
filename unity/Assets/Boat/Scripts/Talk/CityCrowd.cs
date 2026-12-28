@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's people moment by moment (K33): what a scene needs to show them, read from their days (Folk) and never stepped. For a town, a game time and an eye's place, the people within a reach (the nearest CrowdSettings.nearest), each a CrowdFigure: a place on the ground, a heading, a pace and a pose (walking, carrying their trade's thing or what they bought, standing, at work by their trade's place, sitting on a bench or at a door, a child at play on a play green or an open plot, buying or keeping at a market stall, at their home craft before their door (K35: its thing in hand); at home indoors or asleep, and then not shown). A game day is prepared once for the whole town in the people's order, so every machine makes the same from the seed and the time: each stay gets a stand of its own (a cell of a walk grid, cellMetres, no two people in one over the same hours; a bench seat holds every cell whose middle lies within a cell's width of it, Around, so nobody is stood beside a sitter closer than that: C119, two on Tonos at 21:00 0.49 m apart), each walk its way from stand to stand by Folk's streets, kept to the street's side (each person their own distance from the middle), out of a door to the street, through a gate in the wall, and round a building, the wall or the water where the street's way would cross it; a walk's pace is its way's length over Folk's hours for it. The grid's free cells are the dry ground (TownGround's lattice; the streets always) off every building's footprint, the wall and its ditch, by bodyMetres and half a cell's diagonal. #1556: a village's things are walked round, nobody stands on the ground its town keeps clear (before a door, a mat laid out), its evening sits on the mats round its fire, a household together, and its old work at their craft when CrowdSettings.oldAtTheirCraft says so. Who is near is found from a grid of indexMetres a bucketHours slot.
+// The city's people moment by moment (K33): what a scene needs to show them, read from their days (Folk) and never stepped. For a town, a game time and an eye's place, the people within a reach (the nearest CrowdSettings.nearest), each a CrowdFigure: a place on the ground, a heading, a pace and a pose (walking, carrying their trade's thing or what they bought, standing, at work by their trade's place, sitting on a bench or at a door, a child at play on a play green or an open plot, buying or keeping at a market stall, at their home craft before their door (K35: its thing in hand); at home indoors or asleep, and then not shown). A game day is prepared once for the whole town in the people's order, so every machine makes the same from the seed and the time: each stay gets a stand of its own (a cell of a walk grid, cellMetres, no two people in one over the same hours; a bench seat holds every cell whose middle lies within a cell's width of it, Around, so nobody is stood beside a sitter closer than that: C119, two on Tonos at 21:00 0.49 m apart; and one whose walk ends where it began keeps the place meanwhile, HeldWhileAway: brief 491, another sat down on it), each walk its way from stand to stand by Folk's streets, kept to the street's side (each person their own distance from the middle), out of a door to the street, through a gate in the wall, and round a building, the wall or the water where the street's way would cross it; a walk's pace is its way's length over Folk's hours for it. The grid's free cells are the dry ground (TownGround's lattice; the streets always) off every building's footprint, the wall and its ditch, by bodyMetres and half a cell's diagonal. #1556: a village's things are walked round, nobody stands on the ground its town keeps clear (before a door, a mat laid out), its evening sits on the mats round its fire, a household together, and its old work at their craft when CrowdSettings.oldAtTheirCraft says so. Who is near is found from a grid of indexMetres a bucketHours slot.
 public enum CrowdPose
 {
     Walking,
@@ -733,6 +733,16 @@ public sealed class CityCrowd
             AddClaim(post.stand, begins, until);
             return piece;
         }
+        if (CallAt(p, part) is { } call)
+        {
+            piece.pose = call.pose;
+            piece.thing = null;
+            piece.stand = call.stand;
+            piece.heading = call.heading;
+            piece.toward = call.stand + call.heading;
+            AddClaim(call.stand, begins, until);
+            return piece;
+        }
         if (!CrowdFigure.Out(piece.pose))
         {
             piece.stand = HiddenAt(p, part, k);
@@ -922,7 +932,26 @@ public sealed class CityCrowd
             piece.pose = CrowdPose.Carrying;
             piece.thing = p.trade;
         }
+        if (HomeWithALamp(p, piece.from))
+        {
+            piece.pose = CrowdPose.Carrying;
+            piece.thing = TownCalls.CarriedLamp;
+        }
         return piece;
+    }
+
+    TownCall CallAt(Person p, DayPart part)
+    {
+        foreach (var call in folk.CallsOf(p))
+            if (part.doing == call.doing && (part.at - call.stand).sqrMagnitude < 1e-6f) return call;
+        return null;
+    }
+
+    bool HomeWithALamp(Person p, float hour)
+    {
+        foreach (var call in folk.CallsOf(p))
+            if (TownCalls.HomeWithALamp(call, hour)) return true;
+        return false;
     }
 
     void Pace(Piece piece)
@@ -1010,6 +1039,25 @@ public sealed class CityCrowd
     volatile FairDay lastFair;
     float sunOfDays = float.NaN;
 
+    void HeldWhileAway(Piece[] pieces, PersonDay d)
+    {
+        for (int k = 1; k + 1 < pieces.Length; k++)
+        {
+            if (!d.parts[k].Walking || pieces[k - 1] is not { } before || pieces[k + 1] is not { } after) continue;
+            if (!CrowdFigure.Out(before.pose) || !CrowdFigure.Out(after.pose) || (before.stand - after.stand).sqrMagnitude > SamePlace * SamePlace) continue;
+            float from = WalkedTime.Clock(d.parts[k].from), to = WalkedTime.Clock(d.parts[k].to);
+            if (Around(before.stand).Exists(c => claims.TryGetValue(c, out var taken) && Overlaps(taken, from, to)))
+            {
+                after.stand = Claim(after.stand, after.from, after.to);
+                if (after.pose == CrowdPose.Sitting) after.pose = CrowdPose.Standing;
+                continue;
+            }
+            foreach (int c in Around(before.stand)) AddClaim(Centre(c), from, to);
+        }
+    }
+
+    const float SamePlace = 0.5f;
+
     CrowdDay Prepare(int day, DaySky sky, Settlement stock)
     {
         claims = new Dictionary<int, List<(float, float)>>();
@@ -1027,6 +1075,7 @@ public sealed class CityCrowd
                 pieces[k] = Stay(p, d, day, k, before);
                 last = pieces[k];
             }
+            HeldWhileAway(pieces, d);
             for (int k = 0; k < d.parts.Count; k++)
             {
                 if (!d.parts[k].Walking) continue;

@@ -82,6 +82,13 @@ ClearAir OverHead(float3 p)
     bool over = OverTheRoof(p.y, roof);
     [branch] if (over && LandClose) over = p.y > LandTops(p);
     air.room = over ? AnyRoom : 0.0;
+#ifdef SKY_MOUNTAIN
+    if (MountainHolds(p)) air.room = 0.0;
+#endif
+#ifdef SKY_STORM_ALOFT
+    AloftHere = StormAloftNear(p);
+    air.room = AloftHere ? 0.0 : air.room;
+#endif
     return air;
 }
 
@@ -170,6 +177,12 @@ ClearAir BetweenHeaps(float3 p, ClearAir air)
 #ifndef LOOK_FLUFF
     if (slab) return air;
 #endif
+#ifdef SKY_MOUNTAIN
+    if (MountainHolds(p)) return air;
+#endif
+#ifdef SKY_STORM_ALOFT
+    if (AloftHere) return air;
+#endif
     air.at = ColumnOf(p);
     air.asked = true;
     air.to = p.y < SheetFrom ? SheetFrom : AnyHeight;
@@ -182,6 +195,12 @@ ClearAir BetweenHeaps(float3 p, ClearAir air)
 
 bool StillClear(float3 p, ClearAir air)
 {
+#ifdef SKY_MOUNTAIN
+    if (MountainHolds(p)) return false;
+#endif
+#ifdef SKY_STORM_ALOFT
+    [branch] if (StormAloftNear(p)) return false;
+#endif
     float2 column = ColumnOf(p), off = abs(column - air.at);
     bool clear = p.y > air.from && p.y < air.to && (air.room >= AnyRoom || max(off.x, off.y) < air.room);
     [branch] if (!clear) return false;
@@ -208,7 +227,11 @@ static const float StepNear = 25.0, StepGrows = 0.006, HurryFrom = 3.0, HurryWho
 
 float StepAt(float t, float scale)
 {
+#ifdef SKY_MOUNTAIN
+    return MountainStep(t, clamp(StepNear + t * StepGrows, StepNear, 400.0)) * scale;
+#else
     return clamp(StepNear + t * StepGrows, StepNear, 400.0) * scale;
+#endif
 }
 
 float HurriedScale(float t, float till, float turnsLeft, float unhurried)

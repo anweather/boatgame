@@ -83,6 +83,11 @@ patches' burn numbers (`PatchMaterial`).
   bark, cloth. The palm's own (its bark darkened to its foot, its fronds) stay the look's, `PalmPaint`, since they read
   the palm's plan.
 
+- **Paving** (#1769): a stone and a way of laying it (`PavingSubstance`, `PavingLaying`), its age and upkeep said place by place (`PavingAt`), every stone worked out once (`PavingLaid`: the
+  shader's map, `Numbers` for a material, `Mean` for the mesh's corners, `DropAt` for a foot, `Growths` for the weeds, `Way` for a corner's place among the stones: a street gives its own, across and along it, so its rows bend with it; `PavingWeeds` how near a weed is drawn). Drawn by `Shaders/Paving.shader` over `PavingAged.hlsl`; the city in
+  the cave's fixed form is `Paving.hlsl` alone, by the land's `PavedRock.hlsl`. The sums of where a stone lies are written twice, `PavingPattern` and the shader: change both. A new laying's `afar` is
+  measured (the road near by against the same road with `_PavingShape`'s width set to next to nothing), or a line shows where its stones end. The report and its pictures: `docs/research/looks/paving-in-the-library/`.
+
 - **The flora palette** (`FloraKind`, `FloraPalette`, F60): each warm-island plant kind's three leaf greens (sunlit warm
   and light, mid, shade cool and deep), underside, new and dead leaf, flowers, fruit, bark, other leaf forms (red ti, a
   turning almond) and its tint range (a hue turn and a brightness spread a plant takes from its seed), linear colours

@@ -19,6 +19,7 @@ Shader "Boat/Far Rain"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
@@ -73,7 +74,7 @@ Shader "Boat/Far Rain"
                 float body = saturate(sides * ragged * (0.55 + 0.6 * bands) * (0.75 + 0.25 * streaks));
                 float dist = length(input.trueWS - _WorldSpaceCameraPos);
                 half3 grey = lerp(FarHaze(input.trueWS - _WorldSpaceCameraPos), SampleSH(float3(0, 1, 0)) * 0.55, 0.6 * (1.0 - saturate(_FarRain.z)));
-                return half4(grey, saturate(body * _FarRain.x * AirSeen(dist)));
+                return half4(grey, saturate(body * _FarRain.x * AirSeenAt(input.trueWS)));
             }
             ENDHLSL
         }

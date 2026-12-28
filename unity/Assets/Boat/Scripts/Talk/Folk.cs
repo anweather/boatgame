@@ -29,12 +29,20 @@ public sealed class Folk
         this.routes = routes ?? new TownRoutes(town, this.talk);
         this.routes.straightMetres = this.settings.straightWalkMetres;
         people = Townsfolk.Of(town, this.settings, this.routes.graph);
+        answered = TownCalls.Answered(town, people);
         households = new List<Person>[town.homes.Count];
         made = new bool[town.homes.Count];
         for (int h = 0; h < households.Length; h++) households[h] = new List<Person>();
         foreach (var p in people)
             if (p.household >= 0) households[p.household].Add(p);
     }
+
+    static readonly List<TownCall> Uncalled = new();
+    readonly Dictionary<int, List<TownCall>> answered;
+
+    public IReadOnlyList<TownCall> CallsOf(Person p) => answered.TryGetValue(p.index, out var calls) ? calls : Uncalled;
+
+    public int Answered => answered.Count;
 
     public int Households => households.Length;
 

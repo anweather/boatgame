@@ -59,6 +59,21 @@ public static class CityPlotRules
         return CityClear.InADoorway(at, q.Building + front * (q.BuildingDepth * 0.5f), front);
     }
 
+    const float LevelUnder = 0.3f;
+
+    internal static bool OffItsGround(IslandShape shape, CityPlot p)
+    {
+        if (!OnACliff(shape, p)) return false;
+        if (shape.beds.Count == 0) return true;
+        float lowest = float.MaxValue, highest = float.MinValue;
+        foreach (var q in p.Points(CityPlans.Cell, true))
+        {
+            float h = shape.Height(q);
+            (lowest, highest) = (Mathf.Min(lowest, h), Mathf.Max(highest, h));
+        }
+        return highest - lowest > LevelUnder;
+    }
+
     internal static bool OnACliff(IslandShape shape, CityPlot p)
     {
         foreach (var q in p.Points(CityPlans.Cell * 2f, true))

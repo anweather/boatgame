@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Paving found
+  m_Shader: {fileID: 4800000, guid: 0d54fd2222d34a1391236ce2e25fc062, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _PAVING_DEEP
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Coursed: 0
+    - _Deep: 1
+    m_Colors:
+    - _PavingDeep: {r: 0.075, g: 0.035, b: 0.88, a: 0}
+    - _PavingEarth: {r: 0.2, g: 0.172, b: 0.137, a: 1}
+    - _PavingGreen: {r: 0.06, g: 0.088, b: 0.02, a: 1}
+    - _PavingJoint: {r: 0.31, g: 0.005, b: 0.022, a: 0}
+    - _PavingMap: {r: 0, g: 0, b: 1, a: 1}
+    - _PavingRim: {r: 0.007, g: 0.033, b: 0.012, a: 0.04}
+    - _PavingShape: {r: 0.31, g: 0.72, b: 0.16, a: 0}
+    - _PavingStone: {r: 0.41, g: 0.38, b: 0.33, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

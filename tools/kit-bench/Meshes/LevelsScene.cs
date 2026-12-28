@@ -41,7 +41,7 @@ public static class LevelsScene
             }
             var far = new KitMesh();
             var clock = System.Diagnostics.Stopwatch.StartNew();
-            var seen = HomeAfar.Seen(b, plan, r, sheet);
+            var seen = KitAfar.Pictured(new AfarWhole(KitMesh.Of(r)), HomeAfar.Of(b, plan, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z)))), sheet);
             laid.Add(() => far.Of(AfarSheet.Look).Lay(seen, p => corner + p));
             Console.WriteLine($"{b.kit} {b.seed}: {seen.Triangles} triangles from afar, made in {clock.ElapsedMilliseconds} ms");
             return Levels($"{b.kit} {b.seed}", r, whole, far, far, false);
@@ -50,7 +50,7 @@ public static class LevelsScene
         sheet.Pack();
         foreach (var lay in laid) lay();
         Program.sheet = sheet;
-        Console.WriteLine($"the village from afar: a picture of {AfarSheet.Wide} by {sheet.High}");
+        Console.WriteLine($"the village from afar: a picture of {sheet.Wide} by {sheet.High}");
         return things;
     }
 
@@ -122,7 +122,7 @@ public static class LevelsScene
         if (afar != null)
         {
             Program.sheet = afar.sheet;
-            Console.WriteLine($"{city.id}: {afar.made.Count} painted from far off in {clock.ElapsedMilliseconds} ms, a picture of {AfarSheet.Wide} by {afar.sheet.High}");
+            Console.WriteLine($"{city.id}: {afar.made.Count} painted from far off in {clock.ElapsedMilliseconds} ms, a picture of {afar.sheet.Wide} by {afar.sheet.High}");
         }
         return recipes.SelectMany((k, i) =>
         {

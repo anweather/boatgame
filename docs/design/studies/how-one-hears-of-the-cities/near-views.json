@@ -1,0 +1,204 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "noon": {
+   "sun": "58,38",
+   "sun-strength": 1.75,
+   "low": "0.70,0.82,0.90",
+   "high": "0.20,0.44,0.75",
+   "haze": 9000,
+   "shade": 0.5,
+   "sea": "0.22,0.86,0.80,0.03,0.30,0.46,9",
+   "lit": 0.25
+  },
+  "low-sun": {
+   "sun": "15,72",
+   "sun-strength": 2,
+   "sun-colour": "1,0.74,0.44",
+   "low": "0.96,0.78,0.56",
+   "high": "0.34,0.48,0.70",
+   "haze": 6500,
+   "sky": "0.52,0.58,0.72",
+   "side": "0.62,0.55,0.5",
+   "ground": "0.34,0.28,0.2",
+   "shade": 0.5,
+   "sea": "0.22,0.86,0.80,0.03,0.30,0.46,9",
+   "lit": 0.5
+  },
+  "dusk": {
+   "sun": "3,107",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.5,0.32",
+   "low": "0.76,0.50,0.36",
+   "high": "0.10,0.16,0.35",
+   "haze": 9000,
+   "sky": "0.40,0.45,0.64",
+   "side": "0.36,0.33,0.42",
+   "ground": "0.2,0.17,0.2",
+   "lamps": 16,
+   "lit": 2,
+   "shade": 0.5,
+   "hour": "dusk",
+   "sea": "0.16,0.34,0.38,0.03,0.10,0.18,3.4"
+  },
+  "dawn": {
+   "sun": "9,300",
+   "sun-strength": 2,
+   "sun-colour": "1,0.72,0.5",
+   "low": "0.98,0.80,0.66",
+   "high": "0.40,0.54,0.74",
+   "haze": 3000,
+   "sky": "0.52,0.58,0.72",
+   "side": "0.62,0.55,0.5",
+   "ground": "0.34,0.28,0.2",
+   "shade": 0.5,
+   "sea": "0.22,0.86,0.80,0.03,0.30,0.46,9",
+   "lit": 0.5
+  },
+  "in-noon": {
+   "sun": "60,150",
+   "sun-strength": 1.75,
+   "low": "0.70,0.82,0.90",
+   "high": "0.20,0.44,0.75",
+   "haze": 3200,
+   "shade": 0.85,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 1.3
+  }
+ },
+ "views": [
+  {
+   "name": "4-tied-house",
+   "key": "near-village",
+   "eye": [
+    359,
+    1.7,
+    530.3
+   ],
+   "at": [
+    359.3,
+    1.5,
+    521
+   ],
+   "fov": 62,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300,
+   "trade": "heard:TiedHouse:361.3/0.4/521/180"
+  },
+  {
+   "name": "5-lamp",
+   "key": "near-village",
+   "eye": [
+    359.9,
+    1.75,
+    527.7
+   ],
+   "at": [
+    359.6,
+    1.5,
+    524.6
+   ],
+   "fov": 52,
+   "light": "dusk",
+   "hour": "dusk",
+   "reach": 300,
+   "trade": "heard:LampWithALid:360.5/0.4/525.9/200"
+  },
+  {
+   "name": "6-silken-net",
+   "key": "near-village",
+   "eye": [
+    360,
+    1.7,
+    528.6
+   ],
+   "at": [
+    360,
+    1.35,
+    523
+   ],
+   "fov": 58,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300,
+   "trade": "heard:SilkenNet:360.8/0.4/523.4/180"
+  },
+  {
+   "name": "mark-clouds",
+   "key": "near-village",
+   "eye": [
+    341.9,
+    2.0,
+    525.5
+   ],
+   "at": [
+    340,
+    1.0,
+    532
+   ],
+   "fov": 58,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300,
+   "trade": "heard:markAboveTheClouds:340/0.3/530.5/0"
+  },
+  {
+   "name": "mark-cave",
+   "key": "near-village",
+   "eye": [
+    341.9,
+    2.0,
+    525.5
+   ],
+   "at": [
+    340,
+    1.0,
+    532
+   ],
+   "fov": 58,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300,
+   "trade": "heard:markInTheCave:340/0.3/530.5/0"
+  },
+  {
+   "name": "mark-sea",
+   "key": "near-village",
+   "eye": [
+    341.9,
+    2.0,
+    525.5
+   ],
+   "at": [
+    340,
+    1.0,
+    532
+   ],
+   "fov": 58,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300,
+   "trade": "heard:markUnderTheSea:340/0.3/530.5/0"
+  },
+  {
+   "name": "mark-seated",
+   "key": "near-village",
+   "eye": [
+    340,
+    1.62,
+    528.6
+   ],
+   "at": [
+    340,
+    1.45,
+    535
+   ],
+   "fov": 60,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300,
+   "trade": "heard:markAboveTheClouds:340/0.3/530.5/0"
+  }
+ ]
+}

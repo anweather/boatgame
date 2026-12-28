@@ -1,3 +1,5 @@
+using UnityEngine;
+
 // The white grid on the salt (C31; the design's A.3): walls of cut salt block, gypsum plaster, date palm and wind towers. This file is its catalog: every kind of building and piece of furniture, each with its size, what it is for and what it tells, and the method that makes it, which stands in the SaltCity file named for it.
 public static class SaltKit
 {
@@ -45,5 +47,16 @@ public static class SaltKit
                 "in the market square and the salting house's court", "read the hour on the gypsum by the crust's line; at dawn lift the full lowest pan with both hands and pour it into the top one"),
             KitType.Piece("", "salt-cone rack", 1.8f, 0.6f, SaltCityPieces.ConeRack, "a palm lattice of three shelves of moulded salt cones drying in the wind",
                 "on the salt store's terraces and along the dikes by the boiler", "take a cone in a hand to buy or carry; set a wet one on a shelf to dry"),
-        }));
+        })
+    {
+        paving = new PavingSubstance(SubstanceKind.SaltCrust, PavingLaying.Flags),
+        floors = KitFloors.FlaggedMain,
+        earthwork = new("salt.saltblock", "salt.oldblock", CityLooks.CliffWorn, "salt.roseblock", "salt.oldblock", "salt.saltblock", CityLooks.CliffBare, "salt.oldblock", "salt.saltblock", CityLooks.CliffStreak, CityLooks.CliffBare, "salt.roseblock", "salt.saltsand"),
+        braced = true,
+        dyes = new Color[] { new(0.66f, 0.43f, 0.43f), new(0.38f, 0.42f, 0.45f), new(0.63f, 0.54f, 0.39f) },
+        dress = (r, street, house) => SevenCitiesDress.Salt.Of(r, street, house),
+        streetWall = CityLooks.SaltCourse,
+        underFloor = "salt.saltblock",
+        waiting = new[] { "courtyard house", "pan-worker's row house", "salt store", "dike market", "salting house", "brine boiler", "glass kiln", "mending slip", "salter", "dyer", "glassblower", "date seller", "salt barn", "burial ground", "cistern tower" },
+    });
 }

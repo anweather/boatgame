@@ -3,6 +3,8 @@ using Core = UnityEngine.Mathf;
 
 public static class Mathf
 {
+    public static float Atan2(float y, float x) => UnityEngine.Mathf.Atan2(y, x);
+    public const float Rad2Deg = UnityEngine.Mathf.Rad2Deg;
     public const float PI = Core.PI;
 
     public static float Abs(float v) => Core.Abs(v);

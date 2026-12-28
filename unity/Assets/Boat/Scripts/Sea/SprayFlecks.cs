@@ -99,12 +99,14 @@ public sealed class SprayFlecks
 
     public void Rain(ISprayDrawn drawn, Vector3 eye, Vector3 fall, float falling, float rainDrops, float dt)
     {
+        bool land = LandOverhead.Any;
         rainOwed += falling * rainDrops * dt;
         int drops = Mathf.Min((int)rainOwed, 400);
         rainOwed -= drops;
         for (int i = 0; i < drops; i++)
         {
             var at = eye + new Vector3((Next() - 0.5f) * 44f, 4f + Next() * 12f, (Next() - 0.5f) * 44f) - fall * 0.4f;
+            if (land && LandOverhead.Dry(at, fall)) continue;
             drawn.Emit(Drops, at, fall, 1.5f, 0.035f + 0.03f * Next(), 0.4f + 0.25f * Next(), 0f);
         }
         sheetOwed += Mathf.Max(0f, falling - 0.4f) * 70f * dt;
@@ -113,6 +115,7 @@ public sealed class SprayFlecks
             sheetOwed -= 1f;
             float a = Next() * Mathf.PI * 2f, r = 12f + Next() * 70f;
             var at = eye + new Vector3(Mathf.Cos(a) * r, 6f + Next() * 10f, Mathf.Sin(a) * r) - fall * 0.5f;
+            if (land && LandOverhead.Dry(at, fall)) continue;
             drawn.Emit(Sheets, at, fall * 0.9f, 2.2f, 2.5f + 4f * Next(), 0.05f + 0.06f * Next(), 0f);
         }
     }

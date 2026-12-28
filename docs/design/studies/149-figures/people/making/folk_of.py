@@ -19,15 +19,23 @@ def persons(city):
                 near = [w for w in K.WAYS[sex][int(round(p['curl']))] if w in NEAT[sex]]
                 p['style'] = near[i % len(near)] if near else p['style']
             p['stoop'] = p['stoop'] * .7
+            if c.get('build'):
+                p['height'] *= c['build'].get('height', 1.)
+                p['body'] = {n: float(np.clip(v * .6 + c['build'].get(n, 0), -1, 1)) for n, v in p['body'].items()}
         else:
             p = None
         out.append(p)
     grown = [p for p in out if p and p['age'] < .8]
+    for p in out:
+        if p and c.get('build', {}).get('burnt'):
+            p.update(burnt=c['build']['burnt'], weather=max(p.get('weather', 0), .8))
     for i, (what, sex, age) in enumerate(c['people']):
         if age < 0:
             a = [p for p in grown if p['sex'] == 'male'][i % 2]
             b = [p for p in grown if p['sex'] == 'female'][i % 2]
             out[i] = K.child_of(a, b, sex, age, {-.8: 1.28, -1.: 1.10}[age], int(g.integers(1e6)))
+            if c.get('build', {}).get('burnt'):
+                out[i]['burnt'] = c['build']['burnt']
     return out
 
 
@@ -49,7 +57,7 @@ def slim(f):
 def hashed(city, i):
     import hashlib
     who = BOOK[city]['people'][i]
-    text = json.dumps([who, BOOK[city]['outfits'][who[0]], BOOK[city]['colours'], BOOK[city]['seed'], BOOK[city]['lat'], BOOK[city]['mixture'], BOOK[city]['people']])
+    text = json.dumps([who, BOOK[city]['outfits'][who[0]], BOOK[city]['colours'], BOOK[city]['seed'], BOOK[city]['lat'], BOOK[city]['mixture'], BOOK[city]['people'], *([BOOK[city]['build']] if 'build' in BOOK[city] else [])])
     return stamp(*FILES) + hashlib.md5(text.encode()).hexdigest()[:8]
 
 

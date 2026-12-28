@@ -17,11 +17,21 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   (the hand-made islands and the valley's place, the one avoid list for `IslandLayout.All`), `CrowdsValley`; `ValleyIsleTests`.
 - The Evening Door's place (#1625, D64): `EveningDoorPlace` (`../World/`), `MakeEveningDoor`, `CrowdsEveningDoor`,
   `IslandWorld.EveningDoorGround` and `EveningDoor(seed)`, kept clear in `HandMade` with its fairway; `../../../../docs/islands-and-land.md`.
+- **The three cities' places** (D67, proposed; `ThreeCities/`, behind `-three-cities near` or `far`, off): `ThreeSites` finds the peak, the hollow and the deep
+  a place in the world it is handed (`ThreeWorld`: islands as circles, cities, kept places, lanes) and changes none of it; `ThreeSeen` answers whether the
+  peak, the smoke or the lamps are seen from here now; every distance is in `ThreeNumbers`. The game's side is `../City/Game/ThreeCities`. All four run in
+  the browser. **Nothing is raised yet:** whoever raises the peak takes away the island `ThreeSite.insteadOf` names, if any.
+  `dotnet run --project core/Islands -c Release -- three-sites rule 200`; `docs/design/studies/three-cities-have-a-place/README.md`.
 - What is laid on an island and handed in with its ground (`ILaidLand`, `IslandPlan.laid`): trodden ground, bare places, and palms where
   they were planted (`Palms` null: its wild ones grow as ever); with `IWorkedLand` the fine skin's areas over its pads (`GroundStep`).
 - The near isle's place (#1571, D61): `IslandPlan.NearIsleCentre` (7,400 m at 335 degrees from home's middle), `MakeNearIsle`,
   `CrowdsNearIsle`, `IslandWorld.NearIsleGround`, `NearIsle(seed)`, its place in `HandMade` with the valley's; `NearIslePlaceTests`
   (seeds 1 to 20, 1 to 60 long).
+- **The deep** (briefs 316 and 361, behind `-the-deep`, off; laid and drawn by `../City/Game/Deep`): `Deep/`, the first quarter of the city under the sea: `DeepRock` (the reef's edge as a solid), `DeepCurrents`, `DeepHome`, `DeepHull`,
+  `DeepTown` (the plan, with what lies beyond it, `away`, and the hung bells of air), `DeepField` (all of it asked fast), `DeepWalk`, `DeepLight`, `DeepWater` (the water's numbers, for the
+  shaders and the page both: `node tools/deep-page/numbers.mjs` after a change); `DeepMade`, the one maker, for the game's kept file and the page; `DeepSight` (what sees what), `DeepSolid`, `DeepSwim`,
+  `DeepBreath`, `DeepRescue` (a body there; the page runs these very files: `node tools/deep-page/rules.mjs`), `DeepSpot` (open water off the map's isles), `DeepRide` (the bell's way down and up), `DeepSunReach` (how deep the sun reaches);
+  `docs/design/studies/city-from-ground/quarters/deep/`, `tools/deep-page/`.
 - **Rock that breaks** (#1661, tried and not yet in play: nothing in the game calls it): `RockKind` (a rock by its numbers), `RockTree`
   (beds and cracks as a tree of cuts, each leaf a convex block), `WornRock`, `RockFalls`, `RockBreaking`, `RockSettling`, `RockSkin`
   (the drawn skin, scars flat, over any `IRockBody`), `RockColumns` (#1660: standing, fanned or rayed basalt columns in drums), `ConvexRock`, `RockClearance`, `RockNoise`; `docs/research/experiments/1661-cliffs-that-break/`.
@@ -70,6 +80,13 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   back, never past the old ground). Which island has which page: `../MadeIslands/CliffsKept.PageOf`; no page keeps the blocks. **Gotchas:** `../Land/Shaders/RockLayers.hlsl`
   counts by the same sums: change both. `LayerBreak.Buttresses` (sandstone) has its joints through every layer (`ButtressAt`, clefts and geos only across the face, `BrokenCliffs.IntoTheFace`; soft beds and narrow clefts left out of the broad rock and painted there): what is thinner than `ThinnestFin` beside a cleft goes with it, or it hangs. What decides whether a whole block stands must not change within the block, or its overhang breaks into a comb. A page with a `growth` (the geode) grows that on one ledge in five, not the island's own ground, and keeps its brow bare (`BrokenCliffs.OnTheBrow`, `RimTurf`). Proof `core/Tests.Landplan/StoneLayersTests`;
   tool `core/Experiments/E1660Flows`; pages and pictures `docs/research/experiments/1660-every-cliff-in-flows/`.
+- **The way in to the city in the cave** (brief 314; in the game behind `-hollow-ways`, below): `Hollow/`, a cave as a net of passages worn into rock (`PassageNet`, `PassageRock`, `HollowWayIn`), a simple body in it (`PassageBody`); its page runs the same files.
+  Keep them turnable (`docs/work/one-set-of-rules.md`). `../../../../../docs/design/studies/hollow-way-in/README.md`.
+- **The black river** (brief 333; in the game behind `-hollow-ways`, below): `Hollow/BlackRiver` lays a river into the way in's rock; `RiverRun` is its current, `RiverRaft` the raft on it, `RiverCrew` the hands, `RiverPilot` a crew that knows the way. **Gotchas:** a passage with `flow` is
+  a river, its points' `deep` the water over their floor; a hall with `skyFrom` is open above and to the west. `../../../../../docs/design/studies/black-river/README.md`.
+- **The two ways in the game** (brief 372, `-hollow-ways`, off): `Hollow/HollowWays` joins their rock to the city's and turns the ways' metres into the hall's; `ICaveRock` is what a body asks of rock, answered by the sums (`PassageRock`) or by the triangles the game collides with (`PassageShape`);
+  `WaysHere` is their water and air for the sea and the wind (`World/CavesHere`), `RiverHands` a bare hand and the mast against rock, `DarkWalk` where the sailor goes by the cave's rules (`Play/SailorCave.cs`). What the river wears (`WornPassage.flow`, `CaveHall.river`) and what the way in wears are different sums in one `PassageRock`: change one and the other's page stays as it is.
+  Laid by `City/Game/Hollow/Ways*.cs`. `unity/docs/dark-places.md`, "The two ways in"; `docs/design/studies/hollow-ways-in-the-game/README.md`.
 - **The worn gorge** (#203, behind `-worn-gorges`, off): `Gorge/`, a rock worked out as it is asked for and streamed as the cliffs are (`GorgeRock`, `IBrokenRock`); the bridge's rule
   `RopeBridge`. `GorgeWornTests` walks it from the sea to the bridge. **Gotchas:** only + - x / and roots in `GorgeSolid`; the deep pool lies under the bridge (`LowerHalf`), or who falls lands on
   stones; `Drawn` is the old cut's ground. `../../../../../docs/design/studies/worn-gorge/README.md`.
@@ -228,3 +245,6 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   `PlantBeaches` (what lies on every kind's beaches, thick to the weather) and `PlantBanks` (what holds past 1.3, to 2.3),
   `IslandRests` (the great thing and the seat at the view, the hearth in the lee), `PathMarks` (cairns, step logs, laid branches), `WoodVoices` (how it sounds), told of the island by `PlantedIsland`;
   `../../../../docs/islands-and-land.md`, "Ordinary islands planted". Tests `core/Tests.Landplan/PathMarksTests`.
+- **Erosion** (#1770, `Erosion/`, joined to nothing yet): `LongAges` wears an island's grid once, `StreamBeds` lays its streams' beds, `StormGround` cuts them in a storm a
+  minute a step (`StormHours` from `RunOff`), `BankKept` holds a town's bank. **Gotcha:** every height and sum is a whole number, in `double` under 2^53; a plain `float` there
+  breaks the promise that all machines agree. After a change: `node tools/erosion-page/make.mjs`, `docs/research/looks/erosion/README.md`.

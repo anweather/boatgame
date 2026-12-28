@@ -34,12 +34,12 @@ public sealed class CrossingLaid
         foreach (int t in tris) triangles.Add(first + t);
     }
 
-    void Recipe(KitRecipe r, Vector3 at, Quaternion turn)
+    void Recipe(KitRecipe r, Vector3 at, Quaternion turn, float larger = 1f)
     {
         foreach (var skin in KitMesh.Of(r).skins)
         {
             var colour = KitMesh.ColourOf(skin.look).linear;
-            Lay(skin.vertices, skin.normals, _ => colour, skin.triangles, p => at + turn * p, turn);
+            Lay(skin.vertices, skin.normals, _ => colour, skin.triangles, p => at + turn * p * larger, turn);
         }
     }
 
@@ -70,7 +70,8 @@ public sealed class CrossingLaid
         }
         foreach (string isle in given("isles", "").Split('+', StringSplitOptions.RemoveEmptyEntries)) Isle(seed, isle, new Vector2(eye.x, eye.z));
         string what = given("crossing", "");
-        if (ShoreSigns.Of(what) is { } sign) Sign(seed, sign, spot, new Vector3(eye.x, 0f, eye.z), wind, world, hour, pixels, fov);
+        if (what.StartsWith("heard:")) Heard(what[6..], spot, turned, eye, wind, world, hour, pixels, fov, Number("crossing-km", 108f), seed, Level);
+        else if (ShoreSigns.Of(what) is { } sign) Sign(seed, sign, spot, new Vector3(eye.x, 0f, eye.z), wind, world, hour, pixels, fov);
         else if (what == HalfWay.Seals)
         {
             Recipe(HalfWayShapes.Rock(seed), spot, Quaternion.Euler(0f, turned, 0f));
@@ -91,6 +92,141 @@ public sealed class CrossingLaid
                 Bird(new SeaBirds.One(at + Vector3.up * Level(spot + at), going, 0f), spot, 0.45f, new Color(0.5f, 0.58f, 0.62f), f, 0.0);
             }
         }
+    }
+
+    void Card(Vector4 at, Vector4 kind, Vector4 along, Vector4 colour, double world, string mesh = "sign") =>
+        signs.Add($"{{ \"share\": 1, \"mesh\": \"{mesh}\", \"globals\": {{ \"_SignAt\": {Four(at)}, \"_SignKind\": {Four(kind)}, \"_SignWind\": {Four(along)}, \"_SignColour\": {Four(colour)}, \"_SignClock\": {Four(new Vector4(0f, (float)(world % 7200.0), 0f, 0f))} }} }}");
+
+    void Trail(Vector3 eye, Vector2 way, float share, float pixel, double world)
+    {
+        var (from, kind, along, colour) = HeardStar.Path(eye, 0f, way, share, pixel);
+        Card(from, kind, along, colour, world, "path");
+    }
+
+    void GoesThere(string what, Vector3 spot, float turned, Vector3 eye, Func<Vector3, float> level, double world, float hour, float pixel, int seed)
+    {
+        var heads = Quaternion.Euler(0f, turned, 0f);
+        float lit = CitiesHeard.LampsLit(hour), away = (spot - eye).magnitude;
+        cards = HeardStar.Cards;
+        void Lamp(Vector3 at, float wide)
+        {
+            if (lit <= 0.01f) return;
+            var (put, kind, colour) = HeardStar.Lamp(at, (at - eye).magnitude, wide, lit, pixel);
+            Card(put, kind, new Vector4(0f, 0f, 0f, 1f), colour, world);
+        }
+        void Gulls(float over)
+        {
+            for (int b = 0; b < SeaBirds.Company; b++) Bird(SeaBirds.Keeps(seed, b, world, over), spot, 1.35f * 1.7f * SeaBirds.Larger(away), new Color(0.86f, 0.87f, 0.88f), b, world);
+        }
+        var afloat = spot + Vector3.up * level(spot);
+        if (what == "kite")
+        {
+            Recipe(BetweenShapes.KitesFloat(seed), afloat, heads);
+            Recipe(BetweenShapes.Aloft(seed), afloat, heads * GoesByItself.Kite(world), GoesByItself.Larger(away));
+            return;
+        }
+        if (what == "fallen")
+        {
+            Recipe(BetweenShapes.FallenKite(seed), afloat, heads);
+            Gulls(0f);
+            return;
+        }
+        if (what == "raft")
+        {
+            Recipe(BetweenShapes.Raft(seed), afloat, heads);
+            Gulls(2f);
+            Lamp(afloat + heads * BetweenShapes.RaftLampAt, GoesByItself.LampWide);
+            return;
+        }
+        for (int k = 0; k < GoesByItself.Swimmers; k++)
+        {
+            var (place, turn) = GoesByItself.Swimmer(seed, k, world);
+            var at = spot + heads * place;
+            at.y = level(at) + place.y;
+            Recipe(BetweenShapes.Swimmer(seed, GoesByItself.Lit(k)), at, heads * turn);
+            if (GoesByItself.Lit(k)) Lamp(at + heads * turn * BetweenShapes.SwimmersLight, GoesByItself.LightWide);
+        }
+        Gulls(0f);
+    }
+
+    void Heard(string what, Vector3 spot, float turned, Vector3 eye, Vector3 wind, double world, float hour, float pixels, float fov, float km, int seed, Func<Vector3, float> level)
+    {
+        float pixel = 2f * Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) / pixels;
+        if (what == "star")
+        {
+            var sea = new HeardSea { horizon = WorldShapes.Now.Horizon };
+            var way = new Vector2(spot.x - eye.x, spot.z - eye.z).normalized;
+            var (at, kind, colour) = HeardStar.Card(eye, way, CitiesHeard.StarUp(sea, eye.y, km * 1000f), HeardStar.Share(km * 1000f, 0.25f), pixel);
+            cards = HeardStar.Cards;
+            Card(at, kind, new Vector4(0f, 0f, 0f, 1f), colour, world);
+            float seen = HeardStar.PathSeen(new Vector2(wind.x, wind.z).magnitude);
+            if (seen > 0f) Trail(eye, way, seen, pixel, world);
+            return;
+        }
+        if (what is "kite" or "fallen" or "raft" or "fish")
+        {
+            GoesThere(what, spot, turned, eye, level, world, hour, pixel, seed);
+            return;
+        }
+        if (what == "ribs")
+        {
+            Recipe(HeardShapes.Ribs(seed), spot, Quaternion.Euler(0f, turned, 0f));
+            for (int b = 0; b < SeaBirds.Company; b++) Bird(SeaBirds.Keeps(seed, b, world, 4f), spot, 1.35f * 1.7f * SeaBirds.Larger((spot - eye).magnitude), new Color(0.86f, 0.87f, 0.88f), b, world);
+            var run = new Vector3(spot.x - eye.x, 0f, spot.z - eye.z).normalized;
+            Bank(spot + run * 25f, 62f, 6f);
+            return;
+        }
+        Table(spot, 1500f, 300f);
+        if (what != "smoke") return;
+        var smoke = ShoreSigns.Of(ShoreSigns.Lived);
+        var look = ShoreSignCards.Of(smoke);
+        cards = look.cards;
+        var foot = spot + new Vector3(420f, 290f, -500f);
+        signs.Add($"{{ \"share\": 1, \"globals\": {{ \"_SignAt\": {Four(new Vector4(foot.x, foot.y, foot.z, 100f))}, \"_SignKind\": {Four(new Vector4((float)ShoreLook.Smoke, 620f, pixel * ShoreSignCards.PixelsLeast, 0f))}, \"_SignWind\": {Four(new Vector4(wind.x / 6f, 0f, wind.z / 6f, 1f))}, \"_SignColour\": {Four(new Vector4(look.colour.r, look.colour.g, look.colour.b, look.colour.a))}, \"_SignClock\": {Four(ShoreSignCards.Clock(smoke, 425, world))} }} }}");
+    }
+
+    void Grid(Vector3 spot, float half, int n, Func<float, float, float> height, Func<Vector3, Vector3, Color> colour, float far)
+    {
+        float step = 2f * half / (n - 1);
+        var points = new List<Vector3>();
+        var normals = new List<Vector3>();
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                float x = -half + i * step, z = -half + j * step, h = height(x, z);
+                points.Add(new Vector3(x, h, z));
+                normals.Add(new Vector3(h - height(x + step * 0.5f, z), step * 0.5f, h - height(x, z + step * 0.5f)).normalized);
+            }
+        var tris = new List<int>();
+        for (int j = 0; j + 1 < n; j++)
+            for (int i = 0; i + 1 < n; i++)
+            {
+                int k = j * n + i;
+                tris.AddRange(new[] { k, k + n, k + 1, k + 1, k + n, k + n + 1 });
+            }
+        Lay(points, normals, k => colour(points[k], normals[k]), tris, p => spot + p, Quaternion.identity, far);
+    }
+
+    static float Rough(float x, float z) => Mathf.Sin(x * 0.011f + 2f * Mathf.Sin(z * 0.007f)) + 0.6f * Mathf.Sin(z * 0.023f + x * 0.017f) + 0.35f * Mathf.Sin(x * 0.061f - z * 0.047f);
+
+    void Table(Vector3 spot, float half, float high)
+    {
+        float Height(float x, float z)
+        {
+            float off = Mathf.Sqrt(x * x + z * z * 1.7f) / half * 1.25f + 0.045f * Rough(x, z), foot = 1f - off;
+            if (foot < 0f) return 60f * foot - 2f;
+            float slope = 95f * Mathf.SmoothStep(0f, 1f, foot / 0.3f), wall = (high - 95f) * Mathf.SmoothStep(0f, 1f, (foot - 0.27f) / 0.07f);
+            return slope + wall + 5f * Rough(x * 1.7f, z * 1.7f) * Mathf.Clamp01(foot * 4f);
+        }
+        Color grass = new Color(0.27f, 0.33f, 0.17f).linear, rock = new Color(0.46f, 0.43f, 0.39f).linear;
+        Grid(spot, half, 260, Height, (p, n) => Color.Lerp(rock, grass, Mathf.SmoothStep(0f, 1f, (n.y - 0.45f) / 0.3f)), 1f);
+    }
+
+    void Bank(Vector3 middle, float half, float deep)
+    {
+        Color sand = new Color(0.84f, 0.8f, 0.68f).linear, reef = new Color(0.36f, 0.33f, 0.25f).linear;
+        float Height(float x, float z) => -deep - 26f * Mathf.SmoothStep(0f, 1f, (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) / half - 0.86f + 0.02f * Rough(x * 6f, z * 6f)) / 0.12f) + 0.35f * Rough(x * 9f, z * 9f);
+        Grid(middle, half, 160, Height, (p, _) => Rough(p.x * 5f + 90f, p.z * 5f) > 1.15f ? reef : sand, 0f);
     }
 
     void Isle(int seed, string name, Vector2 eye)
@@ -170,10 +306,15 @@ public sealed class CrossingLaid
             triangles.AddRange(new[] { 0, 1, 2 });
         }
         Raw(folder, "met", corners.ToArray(), triangles.ToArray());
-        var (own, more, corner, tris) = ShoreSignCards.Cards(cards);
-        var c = new List<float>();
-        for (int i = 0; i < own.Count; i++) c.AddRange(new[] { own[i].x, own[i].y, own[i].z, more[i].x, more[i].y, more[i].z, corner[i].x, corner[i].y });
-        Raw(folder, "sign", c.ToArray(), tris.ToArray());
-        File.WriteAllText(Path.Combine(folder, "crossing.json"), $"{{ \"met\": {triangles.Count}, \"cards\": {tris.Count}, \"signs\": [{string.Join(", ", signs)}] }}");
+        int Laid(string name, int count)
+        {
+            var (own, more, corner, tris) = ShoreSignCards.Cards(count);
+            var c = new List<float>();
+            for (int i = 0; i < own.Count; i++) c.AddRange(new[] { own[i].x, own[i].y, own[i].z, more[i].x, more[i].y, more[i].z, corner[i].x, corner[i].y });
+            Raw(folder, name, c.ToArray(), tris.ToArray());
+            return tris.Count;
+        }
+        int sign = Laid("sign", cards), path = Laid("path", HeardStar.PathCards);
+        File.WriteAllText(Path.Combine(folder, "crossing.json"), $"{{ \"met\": {triangles.Count}, \"cards\": {sign}, \"path\": {path}, \"signs\": [{string.Join(", ", signs)}] }}");
     }
 }

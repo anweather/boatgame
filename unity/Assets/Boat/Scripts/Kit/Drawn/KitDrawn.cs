@@ -78,6 +78,13 @@ public static class KitDrawn
         return root;
     }
 
+    public static void Gone(Transform root)
+    {
+        if (root == null) return;
+        foreach (var drawn in root.GetComponentsInChildren<MeshFilter>(true)) if (drawn.sharedMesh != null) Object.Destroy(drawn.sharedMesh);
+        Object.Destroy(root.gameObject);
+    }
+
     public static MeshRenderer Skin(Transform root, string name, KitMesh.Skin k, bool solid, bool homely = true, bool even = false)
     {
         if (k.vertices.Count == 0) return null;
@@ -88,13 +95,11 @@ public static class KitDrawn
         m.SetVertices(k.vertices);
         m.SetNormals(k.normals);
         m.SetTriangles(k.triangles, 0);
-        if (k.look == CityLooks.Missing) m.SetUVs(0, Checked(k));
-        else if (Plaited(k.look)) m.SetUVs(0, Metred(k, PlaitMetres));
-        else if (k.Painted) m.SetUVs(0, System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(0, k.vertices.Count), k.UvOf)));
+        if (UvsOf(k) is { Count: > 0 } uvs) m.SetUVs(0, uvs);
         m.RecalculateBounds();
         go.AddComponent<MeshFilter>().sharedMesh = m;
         var drawn = go.AddComponent<MeshRenderer>();
-        drawn.sharedMaterial = k.Painted && k.grain is { } grain ? Grained(k.look, grain) : even && KitEven.Is(k) ? EvenDrawn.Of(KitTogether.DrawnIn(k.look)) : Material(KitTogether.DrawnIn(k.look));
+        drawn.sharedMaterial = even && !(k.Painted && k.grain != null) && KitEven.Is(k) ? EvenDrawn.Of(KitTogether.DrawnIn(k.look)) : LookOf(k);
         Layered(drawn, k.look);
         if (FlamePaint.Is(k.look)) Burning(drawn);
         if (solid && !CutLeavesDrawn.Is(k.look)) go.AddComponent<MeshCollider>().sharedMesh = m;
@@ -109,6 +114,17 @@ public static class KitDrawn
         burning ??= new MaterialPropertyBlock();
         burning.SetVector(GlowId, new Vector4(0f, FlamePaint.Burns, 0f, 0f));
         drawn.SetPropertyBlock(burning);
+    }
+
+    public static Material LookOf(KitMesh.Skin k) => k.Painted && k.grain is { } grain ? Grained(k.look, grain) : Material(KitTogether.DrawnIn(k.look));
+
+    public static List<Vector2> UvsOf(KitMesh.Skin k)
+    {
+        if (k.look == CityLooks.Missing) return Checked(k);
+        if (Plaited(k.look)) return Metred(k, PlaitMetres);
+        var uvs = new List<Vector2>();
+        for (int i = 0; k.Painted && i < k.vertices.Count; i++) uvs.Add(k.UvOf(i));
+        return uvs;
     }
 
     public static void Layered(MeshRenderer drawn, string look)
@@ -244,12 +260,13 @@ public static class KitDrawn
 
     static bool Apart(string look) => KitPaintings.Of(look) != null || CutLeavesDrawn.Is(look);
 
-    public static MeshRenderer Paletted(Transform parent, string name, KitMesh mesh, bool asSeen = false)
+    public static MeshRenderer Paletted(Transform parent, string name, KitMesh mesh, bool asSeen = false, bool even = false)
     {
         int count = 0, indices = 0;
-        var plain = mesh.skins.FindAll(k => !Apart(k.look));
+        bool Alone(KitMesh.Skin k) => k.Painted && k.grain != null || Apart(k.look) && !(even && KitEven.Is(k));
+        var plain = mesh.skins.FindAll(k => !Alone(k));
         foreach (var k in mesh.skins)
-            if (Apart(k.look)) Skin(parent, name, k, false);
+            if (Alone(k)) Skin(parent, name, k, false);
         foreach (var k in plain)
         {
             count += k.vertices.Count;
@@ -322,7 +339,7 @@ public static class KitDrawn
     {
         var from = Paint(KitLook.Stone);
         if (from == null) return null;
-        var laid = new Texture2D(AfarSheet.Wide, sheet.High, TextureFormat.RGBA32, true) { name = "houses from afar", filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+        var laid = new Texture2D(sheet.Wide, sheet.High, TextureFormat.RGBA32, true) { name = "houses from afar", filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
         for (int level = 0; level < laid.mipmapCount; level++) laid.SetPixels32(sheet.Mips[level], level);
         laid.Apply(false, true);
         var material = StandInLooks.Paletted(from, laid, from.name + " (houses from afar)");
@@ -345,6 +362,8 @@ public static class KitDrawn
     }
 
     static readonly Dictionary<string, Material> grained = new();
+
+    public static Material Stuffed(string look) => Grained(look, KitGrain.Of(look));
 
     static Material Grained(string look, KitPainting grain)
     {

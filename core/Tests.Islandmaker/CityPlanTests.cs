@@ -139,6 +139,8 @@ public class CityPlanTests
             }
     }
 
+    const float LevelUnder = 0.3f;
+
     [Test]
     public void NoPlotInTheSeaOnACliffOrAcrossAStreet()
     {
@@ -158,8 +160,10 @@ public class CityPlanTests
                         if (s.kind != CityStreetKind.Bridge && s.way.Near(q)) Assert.Greater(s.way.Nearest(q, out _), s.way.halfWidth - CityPlans.Cell, $"{what}: {p.type.name} across a {s.rank} {s.kind}");
                 }
                 if (plan.theme.afloat) continue;
-                foreach (var q in p.Points(CityPlans.Cell * 2f, true))
-                    Assert.AreNotEqual(IslandGround.Cliff, shape.GroundAt(q), $"{what}: {p.type.name} on a cliff at {q}");
+                var under = p.Points(CityPlans.Cell, true).Select(q => shape.Height(q)).ToList();
+                if (under.Max() - under.Min() > LevelUnder)
+                    foreach (var q in p.Points(CityPlans.Cell * 2f, true))
+                        Assert.AreNotEqual(IslandGround.Cliff, shape.GroundAt(q), $"{what}: {p.type.name} on a cliff at {q}");
             }
         }
     }

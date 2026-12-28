@@ -4,7 +4,7 @@ const rad = (d) => (d * Math.PI) / 180;
 export const linear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 
 export function hourAt(hours, t) {
-  const at = [[0, hours.noon], [0.5, hours.low], [1, hours.dusk], ...(hours.after ?? []).map((o) => [o.at, o])], i = Math.max(1, Math.min(at.length - 1, at.findIndex(([when]) => when >= t) === -1 ? at.length - 1 : at.findIndex(([when]) => when >= t)));
+  const at = [...(hours.before ?? []).map((o) => [o.at, o]), [0, hours.noon], [0.5, hours.low], [1, hours.dusk], ...(hours.after ?? []).map((o) => [o.at, o])], i = Math.max(1, Math.min(at.length - 1, at.findIndex(([when]) => when >= t) === -1 ? at.length - 1 : at.findIndex(([when]) => when >= t)));
   const [[from, a], [to, b]] = [at[i - 1], at[i]], k = Math.max(0, Math.min(1, (t - from) / (to - from))), h = {}, s = k * k * (3 - 2 * k);
   for (const key of Object.keys(a)) if (key !== 'folk' && key !== 'sea' && key !== 'at' && b[key] !== undefined) h[key] = mix(a[key], b[key], s);
   const high = rad(mix(a.sunHigh, b.sunHigh, k)), side = rad(mix(a.sunFrom, b.sunFrom, k));
@@ -19,7 +19,8 @@ export const Square = 1.2;
 
 export function boxOf(town, step = Square) {
   if (town.airAt) return town.airAt;
-  const { canopies, lamps } = town.facts, g = town.grids[0], from = [g.x, town.facts.water - 1, g.z];
+  const { canopies, lamps } = town.facts, g = town.grids[0], from = [g.x, town.facts.aloft ? -3 : town.facts.water - 1, g.z];
+  if (town.facts.aloft) step = 1.8;
   let top = 30;
   for (const c of canopies) top = Math.max(top, c[1] + 3);
   for (const l of lamps) top = Math.max(top, l.at[1] + 3);
@@ -29,7 +30,7 @@ export function boxOf(town, step = Square) {
 }
 
 export function lampSquares(town, l, told) {
-  const { from, n, each } = boxOf(town), reach = 4 + 7 * Math.min(l.size, 3), reach4 = reach ** 4, lo = [0, 0, 0], hi = [0, 0, 0];
+  const { from, n, each } = boxOf(town), reach = l.wide ?? 4 + 7 * Math.min(l.size, 3), reach4 = reach ** 4, lo = [0, 0, 0], hi = [0, 0, 0];
   for (let a = 0; a < 3; a++) {
     lo[a] = Math.max(0, Math.floor((l.at[a] - reach - from[a]) / each[a]));
     hi[a] = Math.min(n[a] - 1, Math.floor((l.at[a] + reach - from[a]) / each[a]));
@@ -45,7 +46,7 @@ export function lampSquares(town, l, told) {
 const Shares = [0, 0.3, 0.55, 1];
 
 function summed(town, l, sum, from, sign) {
-  const { n } = boxOf(town), seen = town.facts.sections.lampseen ? town.section('lampseen') : null, strong = sign * l.much * (0.35 + 1.5 * Math.min(l.size, 3)), c = l.colour.map((v) => (0.65 * linear(v) + 0.2) * strong), bright = c[0] + c[1] + c[2];
+  const { n } = boxOf(town), seen = town.facts.sections.lampseen ? town.section('lampseen') : null, strong = sign * l.much * (l.cast ?? 1) * (0.35 + 1.5 * Math.min(l.size, 3)), c = l.colour.map((v) => (0.65 * linear(v) + 0.2) * strong), bright = c[0] + c[1] + c[2];
   let at_ = from, bit = 0, left_ = 0;
   lampSquares(town, l, (i, j, k, px, py, pz, d, edge, reach) => {
     let shown = 1;
@@ -61,7 +62,7 @@ function summed(town, l, sum, from, sign) {
       if (!shown) return;
     }
     if (!sum) return;
-    const falls = (shown * edge * edge) / (d * d + 0.35 + 0.3 * Math.max(reach - 12, 0)), at = (k * n[0] * n[1] + j * n[0] + i) * 6, x = l.at[0] - px, y = l.at[1] - py, z = l.at[2] - pz;
+    const falls = (shown * edge * edge) / (d * d + (l.wide ? 2.4 : 0.35) + 0.3 * Math.max(reach - 12, 0)), at = (k * n[0] * n[1] + j * n[0] + i) * 6, x = l.at[0] - px, y = l.at[1] - py, z = l.at[2] - pz;
     d ||= 1;
     sum[at] += c[0] * falls;
     sum[at + 1] += c[1] * falls;

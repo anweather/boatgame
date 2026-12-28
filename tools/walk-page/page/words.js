@@ -29,7 +29,7 @@ export const hung = (l, { w, h }, { view, figure, faces }, dt) => (l.room ??= Wo
 const Known = { girl: 'A girl', boy: 'A boy' };
 export function nameOf(v, who) {
   if (who?.name) return who.name;
-  const bare = (v.figure?.frame?.name ?? '').replace(/^(bone|cap|chalk|cone|fjord|giant|home|hulks|rookery|salt|stilt)-/, '').replace(/-/g, ' ');
+  const bare = (v.figure?.frame?.name ?? '').replace(/^(bone|cap|chalk|cone|fjord|giant|hollow|home|hulks|peak|rookery|salt|stilt)-/, '').replace(/-/g, ' ');
   if (v.child || /child/.test(bare)) return Known[bare] ?? 'A child';
   return !bare ? 'Somebody' : `${/^[aeiou]/.test(bare) ? 'An' : 'A'} ${bare}`;
 }

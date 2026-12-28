@@ -110,6 +110,7 @@ puts the world back from it.
 - **The ice aboard (W24, version 34):** `iceAboard`, an `IceSaved` for each bay of a boat with ice, straw, sawdust or a cover in it, by her
   name, and `iceTaken`, the drifting pieces blocks were cut from (`IceTakenSaved`); an older save has none (`IceAboardKept`). The menu does not
   fill them yet. `SaveGameTests.TheIceAboardIsKeptAndAnOlderSaveHasNone`.
+- **The wings of the city above the clouds (version 46):** `wings`, `WingKeeping.Saved` through `World/WingHeld`; empty while both hang on their rack. A wing carried or in the air is saved on the rack and whoever flew it where they leapt.
 - **The shores told of (version 44):** `shores`, `KnownShores.Text` (`-somebody-knows`: what was told, what lies half way, what was met). An older save has none.
 - **Two kinds of version 46:** on 24 December 2026 one line's 46 kept a wet parcel (`LooseSaved.wet`), the other's the first day still waiting (`firstDayWaits`). 47 keeps both; either 46 is read, what it lacks a dry parcel or a day that does not wait (`TwoKindsOf46Tests`).
 - **The asks, the coins and what is earned (#1560, version 38):** `asks`, `AsksSaved`'s text with a version of its own (4: the ship's pieces paid for, `yard.paidAt`, beside the rest), through `Faces/AsksKept` as the spoken lines go; a game without `-trade` hands it on untouched; an older save's is empty, a new start. With it `LooseSaved.gotAt`, when a thing was got, by which a fish spoils.
@@ -128,6 +129,7 @@ puts the world back from it.
 - **The new home (`-new-home`, version 41):** `newHome`, `RisingDeeds.Text` (who came ashore when, the timber brought), through `Faces/NewHomeKept`; left out while empty, as the song is.
 - **The old song (`-song-in-pieces`, version 40):** `song`, `SongStory.Text`, through `Faces/SongKept`. Empty without the switch, and then no line of
   the save's text at all (`SaveGame.WithNoSong`), so a crew with none of it has the save it had before.
+- **What was brought to the three far towns (no version of its own):** `farTowns`, `CityBookText`, through `Faces/FarTownsKept`; no line at all while nothing was.
 - **What the great storm left of home (`-storm-over-home`, no version of its own):** `ruin`, `HomeVillageRuin.Text`, through `Faces/RuinKept`; no line at all
   while no storm has come (`SaveGame.WithNoRuin`).
 - **What the villagers have said (#1567, version 39):** `spoken`, the text of the village's `SpokenBook` (its own version, 1; `../Talk/`): which lines

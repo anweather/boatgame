@@ -18,10 +18,9 @@ float3 CapFlowed(float3 q)
     return float3(q.x + _PeakCap.w * 977.0, q.y, q.z - _PeakCap.y);
 }
 
-float CapEnvelope(float3 q, out float local)
+float CapEnvelopeOver(float3 q, float poured, float tail, out float local)
 {
-    float wide = _PeakCapWay.z, tall = _PeakCapWay.w, tail = saturate(q.z / _PeakCapAt.w);
-    float before = min(q.z, 0.0) / wide, poured = q.y + tall * (CapPours * smoothstep(0.0, CapPouredBy, tail) + 0.45 * before * before);
+    float wide = _PeakCapWay.z, tall = _PeakCapWay.w, before = min(q.z, 0.0) / wide;
     bool within = q.z >= -wide && q.z <= _PeakCapAt.w && abs(q.x) <= wide * (1.0 + CapTailWide * tail) && poured <= tall * CapHighest && poured >= -CapUnder * tall;
     local = 1.0;
     float thick = 0.0;
@@ -40,6 +39,12 @@ float CapEnvelope(float3 q, out float local)
         thick = under ? saturate(whole * lerp(0.8, 1.15, _PeakCap.x) - eaten + CapWhole * (1.0 - tail) * whole) : 0.0;
     }
     return thick;
+}
+
+float CapEnvelope(float3 q, out float local)
+{
+    float tall = _PeakCapWay.w, tail = saturate(q.z / _PeakCapAt.w), before = min(q.z, 0.0) / _PeakCapWay.z;
+    return CapEnvelopeOver(q, q.y + tall * (CapPours * smoothstep(0.0, CapPouredBy, tail) + 0.45 * before * before), tail, local);
 }
 
 #endif

@@ -4,31 +4,33 @@ using UnityEngine;
 // A picture and its smaller copies packed into the blocks the graphics card reads (BC3, four by four pixels in sixteen bytes) on a worker (#1709, the islands' leaf sheets), so the main thread only hands the bytes over: Unity's own packing of a sheet this size holds the frame up. Alpha and colour each lie on the line between a block's two ends; clear pixels have no say in the colour's.
 public static class BlockPacked
 {
-    public static int Bytes(int wide, int high, int mips)
+    public static int Bytes(int wide, int high, int mips, bool opaque = false)
     {
         int sum = 0;
-        for (int m = 0; m < mips; m++) sum += Math.Max(1, (wide >> m) / 4) * Math.Max(1, (high >> m) / 4) * 16;
+        for (int m = 0; m < mips; m++) sum += Math.Max(1, (wide >> m) / 4) * Math.Max(1, (high >> m) / 4) * (opaque ? 8 : 16);
         return sum;
     }
 
-    public static byte[] Packed(Color[][] mips, int wide, int high)
+    public static byte[] Packed(Color[][] mips, int wide, int high, bool opaque = false)
     {
-        var into = new byte[Bytes(wide, high, mips.Length)];
-        int at = 0;
+        var into = new byte[Bytes(wide, high, mips.Length, opaque)];
+        int at = 0, each = opaque ? 8 : 16;
         for (int m = 0; m < mips.Length; m++)
         {
-            int w = wide >> m, across = w / 4, down = (high >> m) / 4, from = at;
+            int w = Math.Max(1, wide >> m), h = Math.Max(1, high >> m), across = Math.Max(1, w / 4), down = Math.Max(1, h / 4), from = at;
             var picture = mips[m];
             LowWork.For(0, down, row =>
             {
                 Span<Color> block = stackalloc Color[16];
+                Span<byte> whole = stackalloc byte[16];
                 for (int column = 0; column < across; column++)
                 {
-                    for (int k = 0; k < 16; k++) block[k] = picture[(row * 4 + k / 4) * w + column * 4 + k % 4].gamma;
-                    Block(block, new Span<byte>(into, from + (row * across + column) * 16, 16));
+                    for (int k = 0; k < 16; k++) block[k] = picture[Math.Min(row * 4 + k / 4, h - 1) * w + Math.Min(column * 4 + k % 4, w - 1)].gamma;
+                    Block(block, whole);
+                    whole.Slice(16 - each).CopyTo(new Span<byte>(into, from + (row * across + column) * each, each));
                 }
             });
-            at += across * down * 16;
+            at += across * down * each;
         }
         return into;
     }

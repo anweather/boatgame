@@ -87,7 +87,7 @@ public static class RockPaint
         });
     }
 
-    public static KitPainting Close(string name)
+    public static KitPainting Close(string name, string look = null, float much = 1f)
     {
         const float across = BedAcross, up = BedHigh;
         static (float edge, float own, float lean) Broken(float u, float v, float cell, float flat, int salt)
@@ -126,7 +126,7 @@ public static class RockPaint
         static float Proud(int b, float own) => 0.7f * U(b, 4, 9901) + 0.3f * own;
         Color At(float u, float v)
         {
-            var stone = Cliff;
+            var stone = look == null ? Cliff : Times(Of(look), much);
             var at = Laid(u, v);
             var over = Laid(u, Mathf.Repeat(v + (at.top + 0.03f) / up, 1f));
             float shadow = 0.12f * Mathf.Max(0f, over.high - at.high), broad = Weave(u, v, 6, 3, 9876), patch = Weave(u, v, 52, 15, 9877), grit = Weave(u, v, 1000, 256, 9878);

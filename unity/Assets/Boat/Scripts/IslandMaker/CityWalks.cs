@@ -5,7 +5,7 @@ using UnityEngine;
 public static class CityWalks
 {
     public const float LeastApart = 30f;
-    public const int Pairs = 600;
+    public const int Pairs = 3000;
 
     public static (int a, int b, float metres) Farthest(this CityNetwork net)
     {

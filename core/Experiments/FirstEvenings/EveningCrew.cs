@@ -55,6 +55,9 @@ public sealed partial class EveningCrew
     partial void LyingElsewhere(ref long coins);
     partial void LeftBehind(string good, int count);
     partial void OnTheStick(string good, ref bool cut);
+    partial void Hears(double seconds, double real);
+    partial void Follows(ref bool gone);
+    partial void WantsToGo(ref bool wonders);
     readonly List<(double played, double world, Vector2 at)> track = new();
     public readonly List<Passed> passed = new();
     readonly long coinsAtStart;
@@ -192,6 +195,7 @@ public sealed partial class EveningCrew
             played += step / times;
             e.time[what] = (e.time.TryGetValue(what, out var t) ? t : 0.0) + step / times;
             Ticked(step, step / times, what);
+            Hears(step, step / times);
             foodClock += step / CrewPace.Default.lighterTimes;
             if (foodClock >= GameDay.Seconds)
             {

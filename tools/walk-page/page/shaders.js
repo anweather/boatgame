@@ -698,6 +698,11 @@ void main() {
 }`,
 };
 
+export const personBurning = {
+  vert: person.vert.replace('out vec3 at, normal, own;', 'out vec3 at, normal, own;\nout float burns;').replace('  gl_Position = seen *', '  burns = shut ? 0.0 : step(8.5, texelFetch(colours, ivec2(int(corner.w), int(one.x)), 0).a * 255.0);\n  gl_Position = seen *'),
+  frag: person.frag.replace('in vec3 at, normal, own;', 'in vec3 at, normal, own;\nin float burns;').replace('  colour = toned', '  c = mix(c, own * 1.15, burns);\n  colour = toned'),
+};
+
 export const personShade = {
   vert: `${boned}
 void main() {
@@ -835,6 +840,11 @@ void main() {
   grain *= mix(1.0, rough_, 0.8) * (off < 40.0 ? grained(at, n, off, 40.0) : 1.0);
   colour = toned(hazed(surfaced(own * grain, 0.05, at, n, 0.9, embered(at, n), ring(at, n)), at));
 }`,
+};
+
+export const vistaAloft = {
+  vert: vista.vert,
+  frag: vista.frag.replace('colour = toned(', 'float sunk = smoothstep(-450.0, -740.0, at.y + 60.0 * noise(at.xz / 90.0));\n  colour = toned(mix(').replace(', at));\n}', ', at), (skyLight(vec3(0.0, 1.0, 0.0)) * 0.85 + sunLight * 0.3) * 0.9, sunk));\n}'),
 };
 
 export const cast = {

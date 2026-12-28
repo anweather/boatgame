@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 PAPER, INK = (251, 250, 246), (25, 28, 30)
 font = lambda size, bold=False: ImageFont.truetype(f'/usr/share/fonts/truetype/dejavu/DejaVuSans{"-Bold" if bold else ""}.ttf', size)
-ORDER = ['home', 'salt', 'bone', 'rookery', 'hulks', 'chalk', 'cone', 'giant', 'stilt', 'cap']
+ORDER = ['home', 'salt', 'bone', 'rookery', 'hulks', 'chalk', 'cone', 'giant', 'stilt', 'cap', 'peak', 'hollow']
 SCALE, WIDE = 180, 5.6
 SHOTS = os.path.join(folk.OUT, 'nine')
 os.makedirs(SHOTS, exist_ok=True)

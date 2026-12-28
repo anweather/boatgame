@@ -119,6 +119,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void NewHomeText(string text) => NewHomeTextRpc(text);
     public void AboardText(string text) => AboardTextRpc(text);
     public void RuinText(string text) => RuinTextRpc(text);
+    public void WingsText(string text) => WingsTextRpc(text);
+    public void WingAsked(int deed, int wing, Vector3 at, float yaw) => WingAskedRpc(deed, wing, at, yaw);
     public void Patches(byte[] message) => PatchesRpc(message);
     public void PatchesAsk() => PatchesAskRpc();
     public void PatchDeed(int deed, Vector3 local, float reach) => PatchDeedRpc(deed, local, reach);
@@ -136,6 +138,18 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void Pack(long island, byte[] told) => PackRpc(island, told);
     public void ClothTaken(string player) => ClothTakenRpc(player);
     public void SailTaken(int mast) => SailTakenRpc(mast);
+    public void ChairText(string text) => ChairTextRpc(text);
+    public void FarTownsText(string text) => FarTownsTextRpc(text);
+    public void FarTownDid(string word) => FarTownDidRpc(word);
+    public void ChairHand(bool closes, Vector3 at, float yaw) => ChairHandRpc(closes, at, yaw);
+    public void RopeSaid(float[] told) => RopeSaidRpc(told);
+    public void RopeHand(int hands) => RopeHandRpc(hands);
+    public void ThirdText(string text) => ThirdTextRpc(text);
+    public void ThirdHummed(int hand, float ratio, float loud, double since) => ThirdHummedRpc(hand, ratio, loud, since);
+    public void BasketSaid(float[] told) => BasketSaidRpc(told);
+    public void BasketHand(int basket, int hands) => BasketHandRpc(basket, hands);
+    public void DeepBellSaid(float[] told) => DeepBellSaidRpc(told);
+    public void DeepBellPulled() => DeepBellPulledRpc();
     public void PlaceText(string key, string text) => PlaceTextRpc(key, text);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
@@ -231,6 +245,18 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void WhaleStruckRpc(long group, double at) => Shared.WhaleStruckTold?.Invoke(group, at);
 
     [Rpc(SendTo.NotServer)]
+    public void BasketSaidRpc(float[] told) => Shared.BasketTold?.Invoke(told);
+
+    [Rpc(SendTo.Server)]
+    public void BasketHandRpc(int basket, int hands, RpcParams rpc = default) => Shared.BasketAsked?.Invoke((int)rpc.Receive.SenderClientId, basket, hands);
+
+    [Rpc(SendTo.NotServer)]
+    public void DeepBellSaidRpc(float[] told) => Shared.DeepBell.told?.Invoke(told);
+
+    [Rpc(SendTo.Server)]
+    public void DeepBellPulledRpc() => Shared.DeepBell.pulled?.Invoke();
+
+    [Rpc(SendTo.NotServer)]
     public void ShoresTextRpc(string text) => Shared.ShoresTold?.Invoke(text);
 
     [Rpc(SendTo.Server)]
@@ -241,6 +267,30 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.Server)]
     public void SailTakenRpc(int mast) => Shared.SailAsked?.Invoke(mast);
+
+    [Rpc(SendTo.NotServer)]
+    public void FarTownsTextRpc(string text) => Shared.FarTownsTold?.Invoke(text);
+
+    [Rpc(SendTo.Server)]
+    public void FarTownDidRpc(string word) => Shared.FarTownHeard?.Invoke(word);
+
+    [Rpc(SendTo.NotServer)]
+    public void ChairTextRpc(string text) => Shared.ChairTold?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void RopeSaidRpc(float[] told) => Shared.RopeTold?.Invoke(told);
+
+    [Rpc(SendTo.Server)]
+    public void RopeHandRpc(int hands, RpcParams rpc = default) => Shared.RopeAsked?.Invoke((int)rpc.Receive.SenderClientId, hands);
+
+    [Rpc(SendTo.Server)]
+    public void ChairHandRpc(bool closes, Vector3 at, float yaw, RpcParams rpc = default) => Shared.ChairAsked?.Invoke((int)rpc.Receive.SenderClientId, closes, at, yaw);
+
+    [Rpc(SendTo.NotServer)]
+    public void ThirdTextRpc(string text) => Shared.Third.told?.Invoke(text);
+
+    [Rpc(SendTo.NotMe)]
+    public void ThirdHummedRpc(int hand, float ratio, float loud, double since, RpcParams rpc = default) => Shared.Third.heard?.Invoke((int)rpc.Receive.SenderClientId, hand, ratio, loud, since);
 
     [Rpc(SendTo.Server)]
     public void PlaceTextRpc(string key, string text) => Shared.Places.Hear(key, text);
@@ -278,6 +328,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.NotServer)]
     public void RuinTextRpc(string text) => RuinKept.Told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void WingsTextRpc(string text) => WingHeld.Told?.Invoke(text);
+
+    [Rpc(SendTo.Server)]
+    public void WingAskedRpc(int deed, int wing, Vector3 at, float yaw, RpcParams rpc = default) => WingHeld.Asked?.Invoke((int)rpc.Receive.SenderClientId, (WingHeld.Deed)deed, wing, at, yaw);
 
     [Rpc(SendTo.NotServer)]
     public void ChartTextRpc(byte[] told)
