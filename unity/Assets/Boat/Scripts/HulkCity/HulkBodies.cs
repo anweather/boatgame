@@ -21,7 +21,7 @@ public static class HulkBodies
 
     public static ShipsMade Of(HulkCity city, CityPlan plan)
     {
-        var made = new ShipsMade { met = HulkLandingGround.Met };
+        var made = new ShipsMade { met = HulkLandingGround.Met, glows = RigShapes.Lamp };
         var plots = new Dictionary<string, CityPlot>();
         if (plan != null)
             foreach (var p in plan.plots)
@@ -183,6 +183,8 @@ public static class HulkBodies
                 float past = w.Afloat && w.line.Length > 2 ? w.half * 0.5f : 0f;
                 made.walked.Add(new ShipDeck(a - way * (i > 1 ? past : 0f), b + way * (i < w.line.Length - 1 ? past : 0f), w.half, w.up[i - 1], w.up[i]));
             }
+        foreach (var b in city.Plan.buildings.Where(b => b.kit is HulkLandingKit.Flagship or HulkLandingKit.CutHull or HulkLandingKit.Loft))
+            made.walked.Add(new ShipDeck(city.place.World(b.at - b.front * (b.deep * 0.5f)), city.place.World(b.at + b.front * (b.deep * 0.5f)), b.wide * 0.5f, b.floor, b.floor));
         if (city.pack.dock is not { } dock) return;
         made.walked.Add(new ShipDeck(city.place.World(dock.Head), city.place.World(dock.Head - dock.front * HulkCityHomes.YardHead), CityThemes.YardWide * 0.5f, CityPlans.Freeboard, CityPlans.Freeboard));
     }

@@ -210,6 +210,7 @@ public class RaisedTheSameTests
             (typeof(FloraPiece), nameof(FloraPiece.lean)), (typeof(PlantedIsland), nameof(PlantedIsland.wind)),
             (typeof(IslandPlan), nameof(IslandPlan.cityGround)), (typeof(IslandPlan), nameof(IslandPlan.streetsByTheMetre)),
             (typeof(GroundStep.Made), nameof(GroundStep.Made.skinLooks)), (typeof(GroundStep.Made), nameof(GroundStep.Made.skinOvers)), (typeof(StreetBeds), nameof(StreetBeds.byTheMetre)), (typeof(StreetBeds), nameof(StreetBeds.runs)),
+            (typeof(IslandPlan), nameof(IslandPlan.taken)), (typeof(CityPlan), nameof(CityPlan.ships)), (typeof(CityPlot), nameof(CityPlot.doorAside)), (typeof(CityPlot), nameof(CityPlot.filled)),
         };
 
         static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && (f.GetValue(o) is null or false or 0f or 0 or ICollection { Count: 0 } || f.GetValue(o) is Vector2 v && v == Vector2.zero);

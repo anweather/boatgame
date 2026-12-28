@@ -47,6 +47,7 @@ public readonly struct ShipDeck
 public sealed class ShipsMade
 {
     public System.Func<string, bool> met = _ => true;
+    public string glows;
     public readonly List<ShipBody> bodies = new();
     public readonly List<ShipDeck> walked = new();
     public readonly List<(Vector3 at, bool great)> lamps = new();

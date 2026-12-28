@@ -187,10 +187,11 @@ public static class Program
         return 0;
     }
 
-    static LandFirstCities CitiesFirst()
+    static HulkCitiesFirst CitiesFirst()
     {
         string folder = Path.Combine("unity/Assets/Resources", CityRecipes.Folder), chosen = Path.Combine(folder, LandFirstCities.Chosen + ".txt");
-        return new LandFirstCities(Directory.GetFiles(folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))), File.ReadAllText(chosen));
+        IEnumerable<(string file, string text)> Of(string kept) => Directory.GetFiles(kept, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))).ToList();
+        return new HulkCitiesFirst(new LandFirstCities(Of(folder), File.ReadAllText(chosen)), Of(Path.Combine("unity/Assets/Resources", HulkRecipe.Folder)));
     }
 
     static void SheetTo(string file, Color[][] mips)

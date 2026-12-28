@@ -26,10 +26,10 @@ public sealed class CityLaying
 
     public ShipsDrawn Ships { get; private set; }
 
-    public void Queue()
+    public void Queue(Shader windows, CityNight night)
     {
         if (sums.ships == null) Ground();
-        else (Ships = new ShipsDrawn(jobs, sums.ships, root)).Queue();
+        else (Ships = new ShipsDrawn(jobs, sums.ships, root, windows, night)).Queue();
         Roots();
         foreach (var t in sums.houses.tiles)
         {

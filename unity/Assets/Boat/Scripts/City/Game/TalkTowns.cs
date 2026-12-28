@@ -39,7 +39,7 @@ public static partial class TalkTowns
 
     public static TalkTown From(int seed, int place, CityPlan plan, Vector2? islandAt = null)
     {
-        var t = new TalkTown { seed = seed, place = place, centre = islandAt is { } island ? plan.Laid(island) : World.HomeCentre, name = plan.name, voice = plan.theme.id, people = plan.people, kind = SettlementKind.City };
+        var t = new TalkTown { seed = seed, place = place, centre = islandAt is { } island ? plan.Laid(island) : World.HomeCentre, name = plan.name, voice = plan.theme.id, people = plan.people, kind = SettlementKind.City, waysMeetWithin = plan.ships != null ? HerWaysMeet : 0f };
         t.spots.Add(new TalkSpot { kind = TalkSpotKind.Market, zone = TalkZone.Market, name = "the market", at = plan.market });
         t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quay, zone = TalkZone.Waterfront, name = "the quay", at = plan.quay });
         foreach (var l in plan.quayLandings) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quay, zone = TalkZone.Waterfront, name = "the landing", at = l });
@@ -98,7 +98,7 @@ public static partial class TalkTowns
 
     public static TownGround GroundOf(CityPlan plan)
     {
-        var g = new TownGround { marketRadius = plan.marketRadius };
+        var g = new TownGround { marketRadius = plan.marketRadius, boards = plan.ships != null ? OnHerWays(plan) : null };
         foreach (var p in plan.plots)
             if (!p.Open) g.buildings.Add(new TalkBox { at = p.Building, front = p.front, width = p.BuildingWidth, depth = p.BuildingDepth, what = p.type.name });
         foreach (var p in plan.open) g.open.Add(new TalkBox { at = p.at, front = p.front, width = p.width, depth = p.depth, what = p.use ?? "open plot" });
@@ -172,7 +172,7 @@ public static partial class TalkTowns
             }
         WallsStand(g, shape);
         DecksDry(g);
-        StreetsDry(t, g);
+        if (g.boards == null) StreetsDry(t, g);
     }
 
     public const float WallStands = 0.9f;
@@ -196,6 +196,43 @@ public static partial class TalkTowns
         foreach (var (at, radius) in g.decks)
             for (int c = 0; c < g.dry.Length; c++)
                 if ((g.Point(c % g.across, c / g.across) - at).magnitude < radius - TownGround.LatticeMetres * 0.5f) g.dry[c] = true;
+    }
+
+    public const float FromAnEnd = 0.4f, WaysTouch = 0.6f, ADeckIsWider = 4.5f, StepsOver = 0.5f, HerWaysMeet = 4.2f;
+
+    static System.Predicate<Vector2> OnHerWays(CityPlan plan)
+    {
+        var boards = new CityUnderfoot(null);
+        var ways = plan.streets.ConvertAll(s => s.way.points.ConvertAll(p => new Vector2(p.x, p.z)));
+        for (int s = 0; s < ways.Count; s++)
+        {
+            var w = ways[s];
+            Vector2 End(Vector2 at, Vector2 next)
+            {
+                if (!Meets(plan, ways, s, at, out var on)) return at + (next - at).normalized * FromAnEnd;
+                boards.Add(at, on, StepsOver, 0f);
+                return at;
+            }
+            Vector2 first = End(w[0], w[1]), last = End(w[w.Count - 1], w[w.Count - 2]);
+            for (int k = 1; k < w.Count; k++) boards.Add(k == 1 ? first : w[k - 1], k == w.Count - 1 ? last : w[k], plan.streets[s].way.halfWidth, 0f);
+        }
+        return p => boards.OnBoards(p) != null;
+    }
+
+    static bool Meets(CityPlan plan, List<List<Vector2>> ways, int own, Vector2 end, out Vector2 on)
+    {
+        on = end;
+        float least = float.MaxValue;
+        for (int s = 0; s < ways.Count; s++)
+            for (int k = 1; k < ways[s].Count; k++)
+            {
+                if (s == own) continue;
+                Vector2 a = ways[s][k - 1], along = ways[s][k] - a, near = a + along * Mathf.Clamp01(Vector2.Dot(end - a, along) / Mathf.Max(1e-6f, along.sqrMagnitude));
+                float gap = (near - end).magnitude - plan.streets[s].way.halfWidth;
+                if (gap >= least || gap > (plan.streets[s].name == null ? ADeckIsWider : WaysTouch)) continue;
+                (least, on) = (gap, near);
+            }
+        return least < float.MaxValue;
     }
 
     static void StreetsDry(TalkTown t, TownGround g, System.Predicate<TalkStreet> which = null)

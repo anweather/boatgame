@@ -1585,6 +1585,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/LevelledTiles.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/RoundTheCity.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/ShipsAt.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandFirst/ShipsTaken.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandFirst/StreamCells.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LandSigns.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LegendSwitch.cs"                          Module="islandmaker" />

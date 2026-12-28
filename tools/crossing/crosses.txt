@@ -1004,6 +1004,7 @@ IslandMaker/LandFirst/FirstGround.cs
 IslandMaker/LandFirst/LandFirst.cs
 IslandMaker/LandFirst/LevelledTiles.cs
 IslandMaker/LandFirst/ShipsAt.cs
+IslandMaker/LandFirst/ShipsTaken.cs
 IslandMaker/LandFirst/StreamCells.cs
 IslandMaker/LandSigns.cs
 IslandMaker/LegendSwitch.cs

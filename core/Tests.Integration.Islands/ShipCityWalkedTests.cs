@@ -80,6 +80,31 @@ public sealed class ShipCityWalkedTests
     [Test]
     public void FromTheBeachToEveryDoorAndRoomAndAlongEveryWay() => Reached(laid.Value.fromTheBeach);
 
+    [Test]
+    public void OneComesUpOnDeckThroughTheHouses()
+    {
+        var l = laid.Value;
+        var shut = new List<string>();
+        var spanned = l.city.Plan.spans.SelectMany(s => new[] { s.from.hull, s.to.hull }).ToHashSet();
+        int up = 0, over = 0;
+        foreach (var b in l.ships.bodies.Where(b => b.body.plot != null && b.body.parts[0].recipe.ladders.Count > 0))
+        {
+            var q = b.body.parts[0];
+            var (foot, head, _) = q.recipe.ladders[0];
+            var way = new Vector3(head.x - foot.x, 0f, head.z - foot.z).normalized;
+            Vector3 World(Vector3 p) => b.body.at + b.body.turn * (q.corner + q.turn * new Vector3(q.mirrored ? q.recipe.frontage - p.x : p.x, p.y, p.z));
+            if (l.fromTheLanding.Been(World(head + way * 0.4f), 0.5f, 0.4f))
+            {
+                up++;
+                if (spanned.Contains(b.body.plot.use)) over++;
+            }
+            else shut.Add($"{b.body.name}: {l.fromTheLanding.Stopped(World(head + way * 0.4f))}");
+        }
+        TestContext.Out?.WriteLine($"{up} ships' decks come up on through the house, {over} of them on the ways over the decks");
+        Assert.IsEmpty(shut);
+        Assert.GreaterOrEqual(over, 6);
+    }
+
     static List<Vector2> OutOfTheWater(Laid l)
     {
         const float reaches = 0.55f, high = 1.9f, swims = 0.3f;

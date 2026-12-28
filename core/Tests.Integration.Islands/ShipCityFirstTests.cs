@@ -143,4 +143,47 @@ public sealed class ShipCityFirstTests
             Assert.Less(off, p == plan.great ? 8f : 1.2f, $"{p.name}, {p.type.name}");
         }
     }
+
+    [Test]
+    public void TheIslandsOfThePlayedWorldBringTheShips()
+    {
+        LandFirst.By = new HulkCitiesFirst(new LandFirstCities(Directory.GetFiles(Resources(CityRecipes.Folder), "*.json").Select(f => (Path.GetFileName(f), File.ReadAllText(f))).ToList(), File.ReadAllText(Path.Combine(Resources(CityRecipes.Folder), LandFirstCities.Chosen + ".txt"))), Directory.GetFiles(Resources(HulkRecipe.Folder), "*.json").Select(f => (Path.GetFileName(f), File.ReadAllText(f))).ToList());
+        var made = MadeIslands.Use();
+        try
+        {
+            var placed = made.CityOf(1, "hulks");
+            Assert.NotNull(made.SettledOf(1, placed).sites.city.ships);
+            made.Only = placed.key;
+            var near = new List<IslandPlan>();
+            made.In(1, placed.i, placed.j, near);
+            Taken(near.Single(), made.SettledOf(1, placed).sites.city);
+        }
+        finally
+        {
+            MadeIslands.Stop();
+        }
+    }
+
+    static void Taken(IslandPlan plan, CityPlan city)
+    {
+        var c = plan.centre;
+        foreach (var p in city.plots) Assert.IsTrue(plan.Taken(c + p.at), p.name);
+        foreach (var s in city.streets)
+            foreach (var q in s.way.points) Assert.IsTrue(plan.Taken(c + new Vector2(q.x, q.z)), s.name);
+        Assert.IsFalse(plan.Taken(c + city.anchorage), "a ship lies at anchor in open water");
+        Assert.Less(plan.Height(c + city.market), -4f, "the sea is as deep there as it was");
+        Assert.Greater(plan.HeightOrShips(c + city.market), 1f);
+        Assert.IsFalse(plan.Moved(1000f).Taken(c + city.market), "it goes with its island");
+        var reach = city.plots.Max(p => Mathf.Max(Mathf.Abs(p.at.x), Mathf.Abs(p.at.y)) + 20f);
+        TestContext.Out.WriteLine($"the ships reach {reach:0} m from the island's middle, its square {plan.half:0}");
+        var fish = Shoal.Of(plan);
+        Assert.Greater(fish.Count, 5);
+        Assert.IsEmpty(fish.Where(f => f.kind != FishKind.Jack && plan.Taken(new Vector2(f.home.x, f.home.z))).Select(f => $"{f.kind} at {f.home - new Vector3(c.x, 0f, c.y)}"));
+        var way = city.slip.wayOut;
+        for (int k = 1; k < way.Count; k++)
+            for (float t = 0f; t <= 1f; t += 0.1f)
+                if ((Vector2.Lerp(way[k - 1], way[k], t) - city.slip.foot).magnitude > 6f) Assert.IsFalse(plan.Taken(c + Vector2.Lerp(way[k - 1], way[k], t)), $"the way out of the yard at {Vector2.Lerp(way[k - 1], way[k], t)}");
+        Assert.IsTrue(CityApproach.Fair(c + city.quayEnd, city.seaward, 900f, p => plan.HeightOrShips(p), out var at, out var heading, out _), "a way in from the sea");
+        for (float t = 60f; t < 850f; t += 5f) Assert.Less(plan.HeightOrShips(at + heading * t), 0f, $"the way in, {t:0} m along");
+    }
 }

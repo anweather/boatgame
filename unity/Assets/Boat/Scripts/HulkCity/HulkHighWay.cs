@@ -2,11 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The ways over the decks of a city of hulks (#1794): from the flagship's rail a plank to the ship beside her and on from deck to deck along a row, and at the far end of the chain a stair of cleated planks down the last ship's stern to the row, so that the high way leads somewhere and is walked, never climbed.
+// The ways over the decks of a city of hulks (#1794): from the flagship's rail a plank to the ship beside her and on from deck to deck along a row: up by her two gangways, and down the same way, or inside any ship of the row by the ladder from her hatch.
 public static class HulkHighWay
 {
-    public const string Down = "the stern stair of ";
-    const float Longest = 7f, At = 10f, StairRun = 9.5f, OffTheFlag = 10f;
+    const float At = 10f, OffTheFlag = 10f;
 
     public static void Lay(HulkPack pack)
     {
@@ -17,7 +16,6 @@ public static class HulkHighWay
         p.ways.Add(new HulkWay("the gangway", HulkWayKind.Gangway, 1.05f, 0.9f, new[] { V(311.6f, 296.6f), V(308.7f, 296.6f), V(308.7f, 311.6f), V(306.4f, 312.6f) }, new[] { HulkLanding.StreetUp + 0.1f, HulkLanding.StreetUp + 0.3f, deck - 0.05f, deck }));
         p.ways.Add(new HulkWay("the west gangway", HulkWayKind.Gangway, 1.05f, 0.9f, new[] { V(288.4f, 299f), V(291.3f, 299f), V(291.3f, 314f), V(293.6f, 315f) }, new[] { HulkLanding.StreetUp + 0.1f, HulkLanding.StreetUp + 0.3f, deck - 0.05f, deck }));
         var fore = pack.tiers[0];
-        var ends = new List<string>();
         foreach (int side in new[] { -1, 1 })
         {
             var first = p.buildings.Where(b => b.kit == HulkLandingKit.Broadside && (b.at.x - HulkLanding.FlagAt.x) * side > 0f && b.at.y > fore.z0 && b.at.y < fore.z1).OrderBy(b => Mathf.Abs(b.at.x - HulkLanding.FlagAt.x)).FirstOrDefault();
@@ -34,7 +32,6 @@ public static class HulkHighWay
                 p.spans.Add((new HulkGate(at, Meets(from, HulkLandingKit.FormOf(from), z), side), new HulkGate(to.household.name, Meets(to, HulkLandingKit.FormOf(to), z), -side), 0.65f));
                 at = to.household.name;
             }
-            ends.Add(at);
         }
         p.ways.Add(HulkLanding.DeckOf(p, HulkLanding.Flag, OffTheFlag - 0.4f, 33f));
         foreach (string hull in p.spans.SelectMany(s => new[] { s.from, s.to }).Where(g => g.hull != HulkLanding.Flag).Select(g => g.hull).Distinct())
