@@ -986,6 +986,7 @@ A making step's new code that needs Unity (a mesh, `Bounds`, a texture, `GameClo
 by squares of 32 m, three levels and a cross-fade; its trunks are `SolidTrunks` under their own number (4), so every copy of
 the game in a crew starts with the same switch. `Land.shader`'s `_WaysWorn` (0 but on these) ruts the roads and blows sand over them.
 - **Its planting and its palms are a worker's until `making` is whole, and the planting is let go once raised (#1800):** what plays in the frame asks `IslandPlantsStep.HeardOnceMade`, or looks for `owner` first, and reads `wood`, never `planting.pieces`.
+- **What feet go round, asked after the planting is let go (#1802):** `IslandPlantsStep.Made.walkedRound` (`LandPlan/WalkedRound`) gives the trunks, stones and logs; on a big island the stones and logs are worked out again when asked, so ask on a worker. `LetGo` is the letting go itself, for a test to do as the game does.
 - **Light through the leaves (#1122):** each stand hands its kind's crown and share to `Boat/Forest Tree` by `LeafGrowthShown.Put` (nothing without `-leaf-light`); a new stand must too, or its plants stay dark against the sun.
 - **Dry sand that runs in the wind (#1731, `-running-sand`, on in `-all-new`):** the rule `RunningSand`, what shelters the sand `SandShelter` (a small map round the eye, laid from
   `RunningSandStepMade.StandsOn`: rocks, driftwood, the cay's logs, huts), the look `Shaders/RunningSand.hlsl` in `Land.shader`'s pass under its own word `SAND_RUNS`, turned on by

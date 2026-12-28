@@ -35,3 +35,5 @@ of nine shaders of ours.
 - `Legends` asks a worker for the passing and the night's track (`Held`, `On`: up to seconds the first time); the main
   thread only reads the last answer.
 - `Colony.Crowds` sets how many birds a mountain has when its colonies are first made: it must be filled before that.
+- `LegendIsle.Of` runs once an island is raised, when its planting is gone (#1802): what it needs of the plants it asks of
+  `IslandPlantsStep.Made.walkedRound`. The bench raises without letting go, so a film of it cannot show this fault; `core/Tests.Integration.Islands/UnicornGroundTests` does.
