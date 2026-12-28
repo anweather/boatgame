@@ -8,7 +8,7 @@ import { goesOut, outgoing } from './release-files.mjs';
 
 test('what a start or a hand left beside the game stays here, and the release\'s own islands go out', () => {
   for (const file of ['Boat.exe', 'licences.txt', 'terms.txt', 'Boat_Data/StreamingAssets/IslandCache/a.rock', 'Boat_Data\\StreamingAssets\\Paintings\\p.png', 'MonoBleedingEdge/etc/run.bat']) assert.ok(goesOut(file), file);
-  for (const file of ['IslandCache', 'IslandCache/rock/a.rock', 'Towns\\stilt-quarter.town', 'CapTown/town.bin', 'Start in the bone city.bat', 'Play the game.cmd', '.tour-built', 'build-stamp.json', 'Boat_BurstDebugInformation_DoNotShip/a.txt'])
+  for (const file of ['IslandCache', 'IslandCache/rock/a.rock', 'Towns\\stilt-quarter.town', 'CapTown/town.bin', 'Start in the bone city.bat', 'Play the game.cmd', '.tour-built', 'build-stamp.json', 'Boat_BurstDebugInformation_DoNotShip/a.txt', 'Boat_BackUpThisFolder_ButDontShipItWithYourGame', 'Boat_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/a.cpp'])
     assert.ok(!goesOut(file), file);
 });
 

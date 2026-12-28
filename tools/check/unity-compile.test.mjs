@@ -86,6 +86,7 @@ test('the defines tell the Editor, Windows and the Mac apart', () => {
   assert.ok(of('editor').has('UNITY_EDITOR') && of('editor').has('UNITY_STANDALONE_WIN') && of('editor').has('OURS'));
   assert.ok(!of('windows').has('UNITY_EDITOR') && of('windows').has('UNITY_STANDALONE_WIN') && !of('windows').has('ENABLE_LEGACY_INPUT_MANAGER'));
   assert.ok(of('mac').has('UNITY_STANDALONE_OSX') && !of('mac').has('UNITY_STANDALONE_WIN'));
+  assert.ok(of('mac').has('ENABLE_IL2CPP') && !of('mac').has('ENABLE_MONO') && of('windows').has('ENABLE_MONO') && of('editor').has('ENABLE_MONO'), 'the Mac\'s player alone is compiled ahead of time (#1791)');
   const versions = versionDefinesOfUnity('6000.3.27f1');
   assert.ok(versions.includes('UNITY_6000_3_OR_NEWER') && versions.includes('UNITY_2022_3_OR_NEWER') && !versions.includes('UNITY_6000_4_OR_NEWER'));
   assert.ok(constraintsHold(['A || B', '!C'], new Set(['B'])) && !constraintsHold(['A'], new Set()));

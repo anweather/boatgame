@@ -42,7 +42,7 @@ test('a build without them, or with older ones, is named, and the release refuse
 
 test('the setup carries them: they are not among the files left out, and the folder it is packed from is looked at again', () => {
   assert.ok(goesOut(fileName));
-  assert.ok(!goesOut('build-stamp.json') && !goesOut('Boat_BackUpThisFolder_ButDontShipItWithYourGame_DoNotShip'));
+  assert.ok(!goesOut('build-stamp.json') && !goesOut('Boat_BackUpThisFolder_ButDontShipItWithYourGame'));
   const release = read('tools/make/release.mjs');
   assert.match(release, /cpSync\(build, staged, \{ recursive: true, filter: \(from\) => goesOut\(path\.relative\(build, from\)\) \}\);\nif \(!rehearsal\) for \(const f of termsFaults\(staged\)\) stop\(f\);/);
   assert.match(release, /updates\.pack\(\{ dir: staged,/);

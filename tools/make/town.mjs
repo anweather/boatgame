@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { here, root, oldGame, playing } from '../lib/machine.mjs';
+import { besideTheGame } from '../check/private.mjs';
 
 const usage = 'node tools/make/town.mjs file <place> | play <place> <folder> [-- <more of the game\'s own flags>]';
 const args = process.argv.slice(2);
@@ -26,7 +27,7 @@ start "" "%~dp0Boat.exe" ${flags.join(' ')} -save-folder "%~dp0save" -logFile "%
 const into = path.resolve(folder);
 mkdirSync(into, { recursive: true });
 rmSync(path.join(into, 'Boat_Data'), { recursive: true, force: true });
-cpSync(built, into, { recursive: true, filter: (from) => !/DoNotShip|\.bat$|\.tour-built$|IslandCache/.test(from) && !(from.endsWith('.town') && from !== kept) });
+cpSync(built, into, { recursive: true, filter: (from) => !besideTheGame.test(from) && !/\.bat$|\.tour-built$|IslandCache/.test(from) && !(from.endsWith('.town') && from !== kept) });
 mkdirSync(path.join(into, 'save'), { recursive: true });
 writeFileSync(path.join(into, `Walk in the ${place.replaceAll('-', ' ')}.cmd`), start.replace(/\n/g, '\r\n'));
 const settings = path.join(into, 'save', 'settings.txt');

@@ -52,14 +52,16 @@ export function foundIn(bytes, file, words) {
 function walk(folder, at = '') {
   return readdirSync(path.join(folder, at), { withFileTypes: true }).flatMap((e) => {
     const f = at ? `${at}/${e.name}` : e.name;
+    if (!kept(f)) return [];
     return e.isDirectory() ? walk(folder, f) : e.isFile() ? [f] : [];
   });
 }
 
-export const kept = (file) => !/DoNotShip/.test(file) && !['.tour-built', 'build-stamp.json'].includes(path.posix.basename(file));
+export const besideTheGame = /DoNotShip|DontShipIt|BackUpThisFolder/;
+export const kept = (file) => !besideTheGame.test(file) && !['.tour-built', 'build-stamp.json'].includes(path.posix.basename(file));
 
 export function scan(folder, words = ownWords()) {
-  const files = walk(folder).filter(kept);
+  const files = walk(folder);
   return { files: files.length, found: files.flatMap((f) => [...foundIn(readFileSync(path.join(folder, f)), f, words), ...foundIn(Buffer.from(f), f, words)]) };
 }
 

@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { here, root, oldGame, playing } from '../lib/machine.mjs';
+import { besideTheGame } from '../check/private.mjs';
 
 const usage = 'node tools/make/cap-town.mjs file | play <folder> [-- <more of the game\'s own flags>]';
 const args = process.argv.slice(2);
@@ -67,7 +68,7 @@ IF IT DOES NOT RUN SMOOTHLY, OR LOOKS SOFT
 const into = path.resolve(folder);
 mkdirSync(into, { recursive: true });
 rmSync(path.join(into, 'Boat_Data'), { recursive: true, force: true });
-cpSync(built, into, { recursive: true, filter: (from) => !/DoNotShip|\.bat$|\.tour-built$|IslandCache/.test(from) });
+cpSync(built, into, { recursive: true, filter: (from) => !besideTheGame.test(from) && !/\.bat$|\.tour-built$|IslandCache/.test(from) });
 mkdirSync(path.join(into, 'save'), { recursive: true });
 writeFileSync(path.join(into, 'Walk in the mushroom town.cmd'), start.replace(/\n/g, '\r\n'));
 writeFileSync(path.join(into, 'What to press, where to go.txt'), page.replace(/\n/g, '\r\n'));

@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { here, root } from '../lib/machine.mjs';
+import { kept } from '../check/private.mjs';
 
 const usage = `node tools/make/licences.mjs [<the build's folder>]     (build.mjs does this itself)
     writes licences.txt into the folder (default this machine's build), and says each thing in it that no row of tools/make/licences/parts.json names`;
@@ -81,7 +82,7 @@ export function unnamedIn(parts, files) {
   return files.filter((f) => program.test(f) && !known.some((k) => k.test(f)));
 }
 
-export const filesOf = (folder) => walk(folder).map((f) => f.replace(/^Boat\.app\/Contents\/Resources\/Data\//, 'Boat_Data/')).filter((f) => !f.startsWith('Boat.app/') && !/DoNotShip/.test(f));
+export const filesOf = (folder) => walk(folder).map((f) => f.replace(/^Boat\.app\/Contents\/Resources\/Data\//, 'Boat_Data/')).filter((f) => !f.startsWith('Boat.app/') && kept(f));
 
 const line = '='.repeat(78);
 
