@@ -259,7 +259,7 @@ public class CloudFeature : ScriptableRendererFeature
             if (traces > 1) valid = false;
             if (valid && (view.at - before.at).sqrMagnitude > MovedTooFar * MovedTooFar) valid = false;
             if (!valid) before = view;
-            int step = light ? CloudsLight.Sparse : quarter ? 2 : 1;
+            int step = light ? CloudsLight.Sparse : !quarter ? 1 : CloudsNine.On ? CloudsNine.Sparse : 2;
             var tracedDesc = desc;
             tracedDesc.width = (w + step - 1) / step;
             tracedDesc.height = (h + step - 1) / step;
@@ -276,6 +276,7 @@ public class CloudFeature : ScriptableRendererFeature
                 Sized(write, desc, raysDesc);
                 var turn = quarter ? Turns[(GameClock.Frame + t) % 4] : Vector2.zero;
                 if (light) (turn.x, turn.y) = CloudsLight.Turn(GameClock.Frame + t);
+                else if (quarter && CloudsNine.On) (turn.x, turn.y) = CloudsNine.Turn(GameClock.Frame + t);
                 var sparse = new Vector4(turn.x, turn.y, step, light ? CloudsLight.UntracedShare : 0f);
                 var traced = UniversalRenderer.CreateRenderGraphTexture(renderGraph, tracedDesc, "Clouds traced", false, FilterMode.Bilinear);
                 var kept = renderGraph.ImportTexture(history[1 - write]);

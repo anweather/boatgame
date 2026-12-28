@@ -1543,6 +1543,7 @@
     <GameModuleFile Include="$(Game)Sky/CloudWilds.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsChoice.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsLight.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CloudsNine.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/DarkNights.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/EveningStar.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FairStart.cs"                                     Module="sky" />

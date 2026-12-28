@@ -97,6 +97,7 @@ public static class CommandLine
         new("-clouds-drawn", "measure", "off: on Metal the clouds' trace is a compute job (CloudsComputed)"),
         new("-clouds-everywhere", "measure", "off: the full clouds are not worked out behind land and walls (CloudsBehindLand)"),
         new("-clouds-light", "sky", "off but at the menu's low detail and, at its middle one, on a weak graphics card (CloudsChoice): the clouds traced in full"),
+        new("-clouds-nine", "sky", "off: one dot in four of the clouds' picture traced a frame, not one in nine (CloudsNine)", "#1779"),
         new("-cut-leaves", "world", "on (D66); -not cut-leaves: home's trees, bushes and garden plants a card a leaf, and the other islands' plants by their plain shapes, as before (not at low detail)"),
         new("-dark-nights", "sky", "on (D66); -not dark-nights: a night with no moon lit about ten times brighter than its sky (D60, #1632)"),
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),

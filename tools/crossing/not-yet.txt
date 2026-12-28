@@ -567,6 +567,7 @@ Sky/AfternoonStorms.cs
 Sky/Calm.cs
 Sky/CloudsChoice.cs
 Sky/CloudsLight.cs
+Sky/CloudsNine.cs
 Sky/FairStart.cs
 Sky/Fog.cs
 Sky/ForestCap.cs
