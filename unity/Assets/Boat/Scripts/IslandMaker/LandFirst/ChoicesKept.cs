@@ -27,7 +27,7 @@ public static class ChoicesKept
 
     public static FirstIsland Of(CityTheme theme, string key, string among, Func<int, IslandRecipe> bare, Func<FirstIsland> choose)
     {
-        if (Handed(theme, key) is { } said && Told(said, among, bare, out var handed)) return handed;
+        if (Handed(theme, key) is { } said && Told(said, null, bare, out var handed)) return handed;
         string path = PathOf(theme, key);
         if (path != null && File.Exists(path) && Told(File.ReadAllText(path), among, bare, out var kept)) return kept;
         var made = choose();
@@ -51,7 +51,7 @@ public static class ChoicesKept
     {
         one = null;
         var said = line.Trim().Split(' ');
-        if (said[0] != among) return false;
+        if (among != null && said[0] != among) return false;
         if (said.Length == 2 && said[1] == None) return true;
         if (said.Length != Numbers + 3 || !int.TryParse(said[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int turn) || !int.TryParse(said[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int seed)) return false;
         var v = new float[Numbers];

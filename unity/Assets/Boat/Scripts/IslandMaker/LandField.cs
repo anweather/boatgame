@@ -112,10 +112,11 @@ public sealed class LandField
                 if (i < 0 || j < 0 || i >= wide || j >= wide) continue;
                 int o = j * wide + i;
                 float step = cost(c, o, Mathf.Sqrt(StepX[k] * StepX[k] + StepY[k] * StepY[k]) * cell);
-                if (step == float.MaxValue || at + step >= far.v[o]) continue;
-                far.v[o] = at + step;
+                float reached = (float)(at + step);
+                if (step == float.MaxValue || reached >= far.v[o]) continue;
+                far.v[o] = reached;
                 if (came != null) came[o] = c;
-                open.Push(at + step, o);
+                open.Push(reached, o);
             }
         }
         return far;
