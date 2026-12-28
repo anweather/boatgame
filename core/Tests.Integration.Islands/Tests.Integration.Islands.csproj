@@ -13,6 +13,7 @@
     <Compile Include="../Islands/Visitors/*.cs;../Islands/KindPicture.cs;../Islands/DoorPicture.cs;../Islands/FarTowns/BroughtPictured.cs;../Islands/PlanExport.cs;../Islands/BaysTool.cs;../Islands/TownTried.cs;../Islands/TownWalkTool.cs;../Islands/TownRoute.cs;../Islands/PlaceTool.cs;../Islands/TownFeet.cs;../Islands/TownWalkedKept.cs;../Islands/TownKeepTool.cs;../Islands/TownHandsTried.cs;../Islands/TownHandsTool.cs;../Islands/TownHandsJson.cs;../Islands/TownHandsMap.cs;../Islands/Hollow/*.cs;../Islands/HollowWays/*.cs;../Islands/DeepTool.cs;../Islands/DeepTriangles.cs" Link="Visitors/%(Filename)%(Extension)" />
     <BoatModule Include="world;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sky;sea;look;boatplan;land;life;boats;player;city;talk;goals" />
     <BoatModule Include="faces" />
+    <BoatModule Include="freshcity;hulkcity" Why="the city of ships put into the world and walked as the game lays it (ShipCityFirstTests.cs, ShipCityWalkedTests.cs)" />
     <BoatModule Include="frame" />
     <BoatModule Include="chances" />
     <BoatModule Include="leaves" />

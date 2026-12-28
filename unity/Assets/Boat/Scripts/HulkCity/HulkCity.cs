@@ -14,6 +14,10 @@ public sealed class HulkCity
 
     public HulkLandingPlan Plan => pack.plan;
 
+    public bool Moored => place != null;
+
+    public string NoWater => $"no water of {recipe.water.deepest} m within {HulkWater.ShoreTo} m of this island";
+
     public HulkCity(IslandShape shape, Vector2 weatherFrom, int seed, HulkRecipe recipe)
     {
         this.recipe = recipe;
@@ -25,9 +29,28 @@ public sealed class HulkCity
         var all = tried.plan.buildings.Select(b => b.at).Concat(tried.plan.ways.SelectMany(w => w.line)).ToList();
         Vector2 low = new(all.Min(p => p.x), all.Min(p => p.y)), high = new(all.Max(p => p.x), all.Max(p => p.y));
         place = water.Best(low, high, p => Vector2.Distance(p, HulkLanding.FlagAt) < 26f ? recipe.water.deepest : recipe.water.deep);
+        if (place == null)
+        {
+            pack = tried;
+            return;
+        }
         var carried = -land.weatherFrom;
         pack = Vector2.Dot(carried, place.east) >= 0f ? tried : new HulkPack(recipe, seed, -1);
         HulkShoreWalk.Lay(pack, p => water.Under(place.World(p)));
+    }
+
+    public HulkCity(HulkRecipe recipe, ShipsAt ships)
+    {
+        this.recipe = recipe;
+        place = new HulkWater.Place { at = ships.at, east = ships.east, south = ships.south, swell = ships.swell, openly = recipe.water.swell };
+        pack = new HulkPack(recipe, ships.seed, ships.smoke);
+        if (ships.ashore != null) HulkShoreWalk.Laid(pack, ships.ashore, ships.ashoreUp);
+    }
+
+    public ShipsAt Kept(int seed)
+    {
+        var walk = Plan.Way(HulkShoreWalk.Name);
+        return new ShipsAt { kind = recipe.kind, seed = seed, smoke = pack.smoke, at = place.at, east = place.east, south = place.south, swell = place.swell, length = recipe.water.length, ashore = walk?.line, ashoreUp = walk?.up };
     }
 
     public HulkSwell Swell(float phase) => new(place.swell * 0.5f, recipe.water.length, phase * recipe.water.length);

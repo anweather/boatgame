@@ -52,7 +52,7 @@ public static partial class TalkTowns
         foreach (var p in plan.plots)
         {
             var type = p.type;
-            var door = p.at + (p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up) * (p.depth * 0.5f);
+            var door = p.Door;
             if (type.role == BuildingRole.Shop)
             {
                 string owner = p.name != null && p.name.Contains("'s ") ? p.name.Substring(0, p.name.IndexOf("'s ")) : null;
@@ -94,7 +94,7 @@ public static partial class TalkTowns
         return t;
     }
 
-    public static Vector2 DoorOf(CityPlot p) => p.at + (p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up) * (p.depth * 0.5f);
+    public static Vector2 DoorOf(CityPlot p) => p.Door;
 
     public static TownGround GroundOf(CityPlan plan)
     {

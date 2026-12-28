@@ -35,7 +35,7 @@ public static class FirstIslands
     static LaidFirst Whole(IslandShape shape, CityOrder order)
     {
         var laid = LandFirst.By.Lay(shape, order);
-        if (laid == null) return null;
+        if (laid == null || laid.plan.ships != null) return laid;
         var on = new IslandShape(shape.recipe) { worn = laid.ground, beds = laid.beds };
         FittedOut.Finish(on, laid.plan, order.key);
         laid.works = new List<Earthwork>(on.works);
@@ -76,7 +76,7 @@ public static class FirstIslands
             if (room.Exists(o => new Vector2(o.x, o.y).magnitude - o.z < recipe.LandReach)) continue;
             var t = Of(order, worldSeed, turn);
             if (!t.takes) continue;
-            return new FirstIsland { turn = turn, recipe = CityIslands.Outward(recipe, t.shore, t.seaward, centre, square, room) };
+            return new FirstIsland { turn = turn, recipe = CityIslands.Grows(order.theme) ? CityIslands.Outward(recipe, t.shore, t.seaward, centre, square, room) : recipe };
         }
         return null;
     }

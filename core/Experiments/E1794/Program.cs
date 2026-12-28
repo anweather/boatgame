@@ -14,13 +14,14 @@ public static class Program
     {
         if (args[0] == "choices") Choices(args.Skip(1).Select(int.Parse));
         if (args[0] == "takes") Takes(args[1], int.Parse(args[2]), args.Length > 3 ? int.Parse(args[3]) : 8);
+        if (args[0] == "ships") Ships(int.Parse(args[1]), int.Parse(args[2]));
         if (args[0] == "stands") Stands(args[1], int.Parse(args[2]));
     }
 
     static void Choices(IEnumerable<int> worlds)
     {
         string nearest = File.ReadLines(Chosen).First();
-        LandFirst.By = new LandFirstCities(Directory.GetFiles(Folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))), nearest);
+        LandFirst.By = new HulkCitiesFirst(new LandFirstCities(Directory.GetFiles(Folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))), nearest), OfShips());
         foreach (int world in worlds)
         {
             IslandWorld.Use(new IslandWorld());
@@ -29,6 +30,49 @@ public static class Program
         var lines = FirstIslands.Lines();
         File.WriteAllText(Chosen, nearest + "\n" + string.Join("\n", lines) + "\n");
         Console.WriteLine($"{lines.Count} islands chosen");
+    }
+
+    static IEnumerable<(string file, string text)> OfShips() => Directory.GetFiles("unity/Assets/Resources/" + HulkRecipe.Folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))).ToList();
+
+    static void Ships(int from, int to)
+    {
+        var known = OfShips().First();
+        var recipe = HulkRecipe.Of(known.text, known.file);
+        var by = new HulkCitiesFirst(new LandFirstCities(Array.Empty<(string, string)>()), OfShips());
+        var orders = new List<(int world, CityOrder order)>();
+        for (int world = from; world <= to; world++)
+        {
+            IslandWorld.Use(new IslandWorld());
+            var all = IslandLayout.All(world, IslandWorld.Current.HandMade(world));
+            var sites = WorldSites.Make(world, all);
+            var own = all.FirstOrDefault(p => sites.ThemeOf(p)?.id == recipe.kind);
+            if (own == null) Console.WriteLine($"world {world}: has no city of ships");
+            else orders.Add((world, sites.OrderOf(own)));
+        }
+        var said = new string[orders.Count];
+        var why = new System.Collections.Concurrent.ConcurrentDictionary<string, int>();
+        int found = 0, first = 0;
+        Parallel.For(0, orders.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, k =>
+        {
+            var (world, order) = orders[k];
+            var o = new System.Text.StringBuilder($"world {world}:");
+            for (int turn = 0; turn < FirstIslands.Turns; turn++)
+            {
+                var laid = HulkCitiesFirst.Laid(new IslandShape(by.Island(order.theme, world, order.key, turn)), order, recipe, out var refused);
+                if (laid != null)
+                {
+                    o.Append($" TAKEN at turn {turn}, {laid.plan.Houses} ships lived in, {laid.plan.people} people, swell {laid.plan.ships.swell:0.00}");
+                    System.Threading.Interlocked.Increment(ref found);
+                    if (turn == 0) System.Threading.Interlocked.Increment(ref first);
+                    break;
+                }
+                foreach (string r in refused) why.AddOrUpdate(r.Split(':')[0], 1, (_, n) => n + 1);
+                o.Append($"\n    {turn}: {string.Join("; ", refused)}");
+            }
+            said[k] = o.ToString();
+        });
+        foreach (string s in said) Console.WriteLine(s);
+        Console.WriteLine($"{orders.Count} worlds with a city of ships, {found} find an island, {first} of them the first one tried; refused for: {string.Join("; ", why.OrderByDescending(w => w.Value).Select(w => $"{w.Key} {w.Value}"))}");
     }
 
     static void Stands(string kind, int seeds)

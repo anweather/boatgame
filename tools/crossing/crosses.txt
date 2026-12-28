@@ -424,6 +424,7 @@ Goals/VillageWorks.cs
 Goals/YardQuote.cs
 HulkCity/HulkBerths.cs
 HulkCity/HulkCity.cs
+HulkCity/HulkDock.cs
 HulkCity/HulkFan.cs
 HulkCity/HulkFolk.cs
 HulkCity/HulkHighWay.cs
@@ -1002,6 +1003,7 @@ IslandMaker/LandFirst/BedsOnLand.cs
 IslandMaker/LandFirst/FirstGround.cs
 IslandMaker/LandFirst/LandFirst.cs
 IslandMaker/LandFirst/LevelledTiles.cs
+IslandMaker/LandFirst/ShipsAt.cs
 IslandMaker/LandFirst/StreamCells.cs
 IslandMaker/LandSigns.cs
 IslandMaker/LegendSwitch.cs

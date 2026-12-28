@@ -48,6 +48,7 @@ public sealed class HulkPromises
         Holds();
         Smoke();
         Berth();
+        Breaks();
         Ashore();
     }
 
@@ -244,6 +245,25 @@ public sealed class HulkPromises
         }
         p.found = $"{under} of {homes} ships lie under it";
         if (under > homes / 5) p.wrong.Add($"{under} ships lie in the smoke");
+    }
+
+    void Breaks()
+    {
+        if (city.pack.dock is not { } dock) return;
+        var p = Asked("a breaking yard with water in it and nothing before its mouth");
+        float least = float.MaxValue;
+        for (float along = -0.5f; along <= 1f; along += 0.25f)
+            foreach (float s in new[] { -0.5f, 0f, 0.5f })
+            {
+                var at = dock.at - dock.front * (along * CityThemes.YardDeep) + dock.Across * (s * CityThemes.YardWide);
+                least = Mathf.Min(least, city.water.Under(city.place.World(at)));
+                if (along > 0.55f && (Plan.OffHulls(at) < 2f || Plan.OffDeck(at) < 2f)) p.wrong.Add(F("something lies {0:0} m before it", (along - 0.5f) * CityThemes.YardDeep));
+            }
+        foreach (var b in Plan.buildings.Where(b => dock.OffPlot(b.at) < Mathf.Max(b.wide, b.deep) * 0.5f)) p.wrong.Add($"{b.household.name} lies in it");
+        bool RunsIn(HulkWay w) => Enumerable.Range(0, Mathf.CeilToInt(HulkLanding.LengthOf(w.line))).Any(s => dock.OffPlot(HulkLanding.Along(w.line, s, out _)) < w.half + 0.2f);
+        p.wrong.AddRange(Plan.ways.Where(w => w.Afloat && w.name != HulkPack.BreakersWay && RunsIn(w)).Select(w => $"{w.name} runs into it"));
+        p.found = F("{0:0.0} m of water at the least", least);
+        if (least < city.recipe.water.deep) p.wrong.Add(F("only {0:0.0} m of water in it", least));
     }
 
     void Berth()

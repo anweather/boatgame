@@ -340,6 +340,7 @@ public class CityPeople : MonoBehaviour
     float FootAt(Vector2 at)
     {
         float foot = GroundAt(at);
+        if (scene.Plan.ships != null) return foot;
         var (from, to) = CityPaving.QuayLine(scene.Plan);
         var along = to - from;
         float t = Mathf.Clamp01(Vector2.Dot(at - from, along) / Mathf.Max(1e-4f, along.sqrMagnitude));

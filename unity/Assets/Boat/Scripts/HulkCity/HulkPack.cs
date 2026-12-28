@@ -25,7 +25,7 @@ public sealed class HulkPack
         public Moored(string ship, string tier, HulkRank rank, int homes) => (this.ship, this.tier, this.rank, this.homes) = (ship, tier, rank, homes);
     }
 
-    public const string Hawser = "Hawser Street", Quay = "the quay", Ring = "the Ring", Forefoot = "the Forefoot", Windward = "the Weather Walk", Leeward = "the Smoke Walk", FireFloat = "the fire float", BoatBridge = "the Boat Bridge", BasinWalk = "the basin walk", FlagRow = "the Captains' Row", RingRow = "the Ring Row";
+    public const string Hawser = "Hawser Street", Quay = "the quay", Ring = "the Ring", Forefoot = "the Forefoot", Windward = "the Weather Walk", Leeward = "the Smoke Walk", FireFloat = "the fire float", BoatBridge = "the Boat Bridge", BasinWalk = "the basin walk", BreakersWay = "the breakers' way", FlagRow = "the Captains' Row", RingRow = "the Ring Row";
     internal const float ShipMost = 27f, Brow = 1f, Bow = 1.1f, FlagSide = 15.15f, FlagFore = 280.5f, FlagRowAt = 316f, RingEnd = 356.3f;
     const float RingEast = 1.85f, RingRowAt = 347f;
 
@@ -40,6 +40,7 @@ public sealed class HulkPack
     public readonly int smoke, seed;
     public Vector2 basin, basinMouth, landing, berth;
     public float basinWide, basinDeep, quayAt;
+    public HulkDock? dock;
 
     public int Homes => moored.Sum(m => m.homes);
 

@@ -263,6 +263,7 @@ public class CityScene : MonoBehaviour
         Underfoot = sums.underfoot;
         Weeds = sums.weeds;
         Fronts = sums.fronts;
+        Ships = sums.ships;
         Furniture = sums.furniture;
         CityHouses.SignsMoved = sums.signsMoved;
         CityHouses.SignsLeftOut = sums.signsLeftOut;
@@ -284,6 +285,7 @@ public class CityScene : MonoBehaviour
         jobs.Begin(EyeLocal());
         var laying = new CityLaying(jobs, sums, Plan, root, GroundLocal, letters, Isles.Ground);
         laying.Queue();
+        ShipsDrawn = laying.Ships;
         jobs.Add(2, Vector3.zero, LayFurniture, () =>
         {
             CityHouses.SignsLettered();
@@ -381,6 +383,9 @@ public class CityScene : MonoBehaviour
     public int Smokes { get; private set; }
 
     public CityFronts Fronts { get; private set; }
+
+    public ShipsLaid Ships { get; private set; }
+    public ShipsDrawn ShipsDrawn { get; private set; }
 
     public Vector3 QuayMiddle()
     {

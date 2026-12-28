@@ -58,7 +58,7 @@ public class CityLamps : MonoBehaviour
             int first = at.Count;
             foreach (var c in new[] { new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(1f, 1f), new Vector2(-1f, 1f) })
             {
-                at.Add(new Vector3(p.at.x, y + CitySkyline.LightOver, p.at.y));
+                at.Add(new Vector3(p.at.x, y + (p.flame is { } hung && hung.y > ShipsLaid.HighLamp ? hung.y : CitySkyline.LightOver), p.at.y));
                 colours.Add(p.kind == CitySkyline.InnFire ? Night.look.farFire : Night.look.farLamp);
                 corners.Add(c);
             }

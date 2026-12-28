@@ -6,7 +6,7 @@ using UnityEngine;
 public static class HulkHighWay
 {
     public const string Down = "the stern stair of ";
-    const float Longest = 7f, At = 10f, StairRun = 9.5f;
+    const float Longest = 7f, At = 10f, StairRun = 9.5f, OffTheFlag = 10f;
 
     public static void Lay(HulkPack pack)
     {
@@ -22,8 +22,8 @@ public static class HulkHighWay
         {
             var first = p.buildings.Where(b => b.kit == HulkLandingKit.Broadside && (b.at.x - HulkLanding.FlagAt.x) * side > 0f && b.at.y > fore.z0 && b.at.y < fore.z1).OrderBy(b => Mathf.Abs(b.at.x - HulkLanding.FlagAt.x)).FirstOrDefault();
             if (first.household.name == null) continue;
-            float s = Meets(first, HulkLandingKit.FormOf(first), flag.at.y - 25f + 12.5f);
-            p.spans.Add((new HulkGate(HulkLanding.Flag, 12.9f, side), new HulkGate(first.household.name, s, -side), 0.75f));
+            float s = Meets(first, HulkLandingKit.FormOf(first), flag.at.y - 25f + OffTheFlag - 0.4f);
+            p.spans.Add((new HulkGate(HulkLanding.Flag, OffTheFlag, side), new HulkGate(first.household.name, s, -side), 0.75f));
             string at = first.household.name;
             for (int k = 0; k < 6; k++)
             {
@@ -36,7 +36,7 @@ public static class HulkHighWay
             }
             ends.Add(at);
         }
-        p.ways.Add(HulkLanding.DeckOf(p, HulkLanding.Flag, 12f, 33f));
+        p.ways.Add(HulkLanding.DeckOf(p, HulkLanding.Flag, OffTheFlag - 0.4f, 33f));
         foreach (string hull in p.spans.SelectMany(s => new[] { s.from, s.to }).Where(g => g.hull != HulkLanding.Flag).Select(g => g.hull).Distinct())
         {
             var form = HulkLandingKit.FormOf(p.Hull(hull));
