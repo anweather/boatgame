@@ -19,7 +19,7 @@ public static class FreshTerraces
             for (float x = -Levelled.Edge + 40f; x < Levelled.Edge - 40f; x += SeedEvery)
             {
                 var p = l.before.from + new Vector2(Levelled.Edge + x, Levelled.Edge + y);
-                if (May(l, p)) seeds.Add((d.fromMarket[p] + d.fromQuay[p] * 0.3f, p));
+                if (May(l, p) && !Stairways.Meets(l, p)) seeds.Add((d.fromMarket[p] + d.fromQuay[p] * 0.3f, p));
             }
         seeds.Sort((a, b) => a.order != b.order ? a.order.CompareTo(b.order) : a.at.x != b.at.x ? a.at.x.CompareTo(b.at.x) : a.at.y.CompareTo(b.at.y));
         foreach (var (_, at) in seeds)
@@ -35,7 +35,7 @@ public static class FreshTerraces
 
     static FreshWay Way(Levelled l, List<Vector2> line, int k)
     {
-        var w = new FreshWay { name = l.Recipe.RowName(k, "Row"), why = l.Recipe.terraces.why, rank = RoadRank.Minor, half = l.Recipe.streets.rowHalf, terrace = true };
+        var w = new FreshWay { name = l.Recipe.RowName(k, l.Recipe.terraces.word), why = l.Recipe.terraces.why, rank = RoadRank.Minor, half = l.Recipe.streets.rowHalf, terrace = true };
         foreach (var p in FreshLines.Even(FreshLines.Eased(line, 3), MainWays.Every)) w.line.Add(new Vector3(p.x, l.before[p], p.y));
         return w;
     }
@@ -56,7 +56,8 @@ public static class FreshTerraces
     static float Off(Levelled l, List<FreshWay> found, Vector2 p)
     {
         float best = float.MaxValue;
-        foreach (var w in l.ways) best = Mathf.Min(best, w.Nearest(p, out _));
+        foreach (var w in l.ways)
+            if (!w.stair) best = Mathf.Min(best, w.Nearest(p, out _));
         foreach (var w in found) best = Mathf.Min(best, w.Nearest(p, out _));
         foreach (var c in l.courts) best = Mathf.Min(best, (p - c.at).magnitude - c.radius + 8f);
         return best;
@@ -95,7 +96,7 @@ public static class FreshTerraces
             {
                 var next = p + way * Step;
                 float near = Off(l, found, next);
-                if (!May(l, next)) break;
+                if (!May(l, next) || Stairways.Meets(l, next)) break;
                 if (near < Apart(l, l.read.smooth.Uphill(next, 8f).magnitude) * l.Recipe.terraces.joins) break;
                 if (line.Count > 12 && (hand == 1 ? line.GetRange(0, line.Count - 10) : line.GetRange(10, line.Count - 10)).Exists(q => (q - next).magnitude < l.Recipe.terraces.oneRow * 0.7f)) break;
                 p = next;

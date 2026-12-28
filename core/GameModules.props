@@ -1757,6 +1757,7 @@
     <GameModuleFile Include="$(Game)FreshCity/RecipeRead.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RecipeText.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/SideStreets.cs"                             Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/Stairways.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LegendGrounds.cs"           Module="legend" />
     <GameModuleFile Include="$(Game)Legend/BeastBones.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/BeastFlesh.cs"                                 Module="legend" />

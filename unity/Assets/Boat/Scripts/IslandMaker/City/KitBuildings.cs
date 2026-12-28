@@ -167,7 +167,7 @@ public sealed class KitCity : IKit
 
     public IReadOnlyList<BuildingRole> Must => must;
 
-    public string StreetPiece(string kind) => streetPieces.TryGetValue(kind, out var piece) ? piece : null;
+    public string StreetPiece(string kind) => streetPieces.TryGetValue(kind, out var piece) ? piece : Piece(kind)?.name;
 
     public IReadOnlyList<KitPlaceThing> PlaceThings => placeThings;
 

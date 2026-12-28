@@ -60,7 +60,7 @@ public static class FreshEyes
                 var h = Families();
                 return Along(h.s, h.k, h.on);
             case '6':
-                var g = Best(_ => true, (s, at, way) => (great - at).magnitude is var d && d > 45f && d < 120f && Seen(ground, At(at, Up), At(great, 6f)) ? Vector2.Dot(way, (great - at).normalized) * 3f + (s.main ? 2f : 0f) - Mathf.Abs(d - 70f) * 0.02f : -9f);
+                var g = Best(_ => true, (s, at, way) => (great - at).magnitude is var d && d > 45f && d < 240f && (Seen(ground, At(at, Up), At(great, 6f)) || d > 60f && Seen(ground, At(at, Up), At(great, 13f))) ? Vector2.Dot(way, (great - at).normalized) * 3f + (s.main ? 2f : 0f) - Mathf.Abs(d - 70f) * 0.02f - (Seen(ground, At(at, Up), At(great, 6f)) ? 0f : 3f) : -9f);
                 return (Along(g.s, g.k, g.on).Item1, At(great, 3f));
             case '7':
                 var o = Best(_ => true, (s, at, way) => ground(at) * 0.4f + Vector2.Dot(way, (plan.quay - at).normalized) * 2f - Mathf.Max(0f, (at - plan.market).magnitude - 220f) * 0.1f);

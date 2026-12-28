@@ -146,6 +146,9 @@ public static class RecipeRead
         else
             foreach (string type in r.TypesNamed().Distinct())
                 if (theme.buildings.All(b => b.name != type)) wrong.Add($"the kit of \"{r.theme}\" has no building called \"{type}\"{Near(type ?? "", theme.buildings.Select(b => b.name))}");
+        if (theme != null)
+            foreach (string kind in r.things.poor.Concat(r.things.doors).Concat(r.things.shore).Append(r.things.shrine).Distinct())
+                if (!CityRecipes.HasThing(theme, kind)) wrong.Add($"\"things\": the kit of \"{r.theme}\" has no \"{kind}\"; it has {string.Join(", ", CityThemes.KitOf(theme).furniture.Select(f => f.name))}");
         foreach (var d in r.districts)
         {
             if (!Districts.Kinds.Contains(d.kind)) wrong.Add($"\"districts\": no part of a city is called \"{d.kind}\"{Near(d.kind ?? "", Districts.Kinds)}");

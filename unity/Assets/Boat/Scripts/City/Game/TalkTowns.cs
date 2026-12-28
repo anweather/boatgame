@@ -128,6 +128,8 @@ public static partial class TalkTowns
         return g;
     }
 
+    const float OffAWall = 0.9f;
+
     public static void Land(TalkTown t, IslandShape shape, float pad = 80f)
     {
         var g = t.ground;
@@ -149,7 +151,7 @@ public static partial class TalkTowns
             for (int i = 0; i < g.across; i++)
             {
                 float h = shape.Height(g.Point(i, j), out _, out bool lake);
-                g.dry[j * g.across + i] = h >= 0f && !lake;
+                g.dry[j * g.across + i] = h >= 0f && !lake && !shape.beds.WallAt(g.Point(i, j), OffAWall);
             }
         StreetsDry(t, g);
     }

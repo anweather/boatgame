@@ -271,6 +271,7 @@ FreshCity/LandRead.cs
 FreshCity/Levelled.cs
 FreshCity/MainWays.cs
 FreshCity/SideStreets.cs
+FreshCity/Stairways.cs
 Games/BellRace.cs
 Games/Cards.cs
 Games/CoconutShy.cs

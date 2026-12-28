@@ -61,6 +61,7 @@ public static class FreshScene
         var ground = new MadeGround(shape, plan.half, step);
         plan.made = ground;
         plan.streetsByTheMetre = CityFloors.On;
+        if (CityFloors.Earthen(sites.city)) plan.cityGround = TroddenGiven.City(sites.city, ground);
         IslandPlantsHanded.Fill(plan, shape, sites, seed, ground);
         var island = new RaisedIsland(plan, seed);
         foreach (var make in RaisingStep.ByMake) make.Make(island);

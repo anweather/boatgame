@@ -12,7 +12,7 @@ public static class CityFolkFree
     {
         var out_ = crowd.Everyone(day, hour).Where(f => f.Shown).ToList();
         var inside = out_.Where(f => InAHouse(plan, f.at) || InAWall(runs, f.at)).ToList();
-        return string.Format(CultureInfo.InvariantCulture, "people free: {0} of {1}{2}", out_.Count - inside.Count, out_.Count, string.Concat(inside.Select(f => string.Format(CultureInfo.InvariantCulture, "; somebody {0} inside {1} at {2:0.0},{3:0.0}", f.pose, InAHouse(plan, f.at) ? "a house" : "a wall", f.at.x, f.at.y))));
+        return string.Format(CultureInfo.InvariantCulture, "people free: {0} of {1}{2}", out_.Count - inside.Count, out_.Count, string.Concat(inside.Select(f => string.Format(CultureInfo.InvariantCulture, "; somebody {0} inside {1} at {2:0.0},{3:0.0}, by the {4}", f.pose, InAHouse(plan, f.at) ? "a house" : "a wall", f.at.x, f.at.y, plan.plots.OrderBy(p => (p.at - f.at).magnitude).First().type.name))));
     }
 
     static bool InAHouse(CityPlan plan, Vector2 at) => plan.plots.Any(p => CityClear.Drawn(p) && !CityClear.Open(p) && !p.Open && p.type.role != BuildingRole.Sacred && new SquareOblong(p.Building, p.front, p.BuildingWidth - 0.2f, p.BuildingDepth - 0.2f).Off(at) <= 0f);

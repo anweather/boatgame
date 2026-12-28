@@ -8,6 +8,12 @@ public static class CityRecipes
 
     public static CityTheme ThemeOf(CityRecipe recipe) => CityThemes.Find(recipe.theme);
 
+    public static bool HasThing(CityTheme theme, string kind)
+    {
+        var kit = CityThemes.KitOf(theme);
+        return kit != null && kit.StreetPiece(kind) != null;
+    }
+
     public static CityRecipe Kept(string kind)
     {
         foreach (string start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })

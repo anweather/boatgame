@@ -75,6 +75,7 @@ public sealed class GreatRecipe
     [Held("how much it wants height, each metre over the market", 0f, 5f)] public float height = 0.11f;
     [Held("the height past which more is no better, m", 0f, 300f)] public float heightMost = 22f;
     [Held("how much it wants level ground", 0f, 20f)] public float level = 1.3f;
+    [Held("how much its front wants to look at the market", 0f, 60f)] public float faces = 2.5f;
     [Held("how much it minds the walk, each metre", 0f, 1f)] public float near = 0.004f;
 }
 
@@ -95,6 +96,7 @@ public sealed class GroundRecipe
     [Held("on which side of a terrace's street its houses stand")] public RowsOn rows = RowsOn.Both;
     [Held("the highest wall or cut they build, m", 0.5f, 8f)] public float wallHigh = 2.6f;
     [Held("the most earth moved for a house where rows stand wall to wall, m", 0.3f, 8f)] public float corePad = 2.5f;
+    [Held("the most earth moved for a green, m", 0.3f, 8f)] public float greenPad = 1.9f;
     [Held("how deep a strip is levelled beside a street, m", 5f, 30f)] public float houseDeep = 13.5f;
     [Held("the least depth worth levelling, m", 3f, 30f)] public float leastDeep = 7.9f;
     [Held("the share of a street that must take houses for it to be worth making", 0f, 1f)] public float worth = 0.42f;
@@ -114,6 +116,7 @@ public sealed class TerraceRecipe
     [Held("the shortest terrace worth making, m", 10f, 200f)] public float least = 34f;
     [Held("the longest before it ends, m", 40f, 600f)] public float longest = 230f;
     [Held("how near another it may come, a share of how far apart they lie", 0.3f, 1f)] public float joins = 0.62f;
+    [Held("what such a street is called")] public string word = "Row";
     [Held("why they are there")] public string why = "along the hill, for a row of houses";
 }
 

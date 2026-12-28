@@ -39,7 +39,7 @@ public sealed class CityPromises
         NothingInAWall();
         TradesFound();
         full = Full();
-        all.Add(new CityPromise { name = "streets of the core with houses on both sides", found = Percent(full) });
+        all.Add(new CityPromise { name = level.Recipe.ground.rows == RowsOn.Uphill ? "streets of the core with houses along them" : "streets of the core with houses on both sides", found = Percent(full) });
     }
 
     public int Wrong => all.Sum(p => p.wrong.Count);
@@ -183,7 +183,8 @@ public sealed class CityPromises
                 w.Nearest(at, out _, out int k, out _);
                 var side = Levelled.Side(w, k, 1);
                 whole++;
-                if (Fronted(at, side, w.half) && Fronted(at, -side, w.half)) both++;
+                bool one = Fronted(at, side, w.half), other = Fronted(at, -side, w.half);
+                if (one && other || (one || other) && level.Recipe.ground.rows == RowsOn.Uphill) both++;
             }
         }
         return whole > 0f ? both / whole : 0f;

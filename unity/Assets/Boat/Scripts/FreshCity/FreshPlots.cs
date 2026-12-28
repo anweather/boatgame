@@ -17,9 +17,10 @@ public sealed class FreshPlot
 
 public sealed class FreshPlots
 {
-    public const float Off = 0.35f, OffLevel = 0.45f, GreenPad = 1.9f;
+    public const float Off = 0.35f, OffLevel = 0.45f;
 
     CityRecipe Recipe => level.Recipe;
+    float GreenPad => Recipe.ground.greenPad;
     float CorePad => Recipe.ground.corePad;
     int Wanted => Recipe.homes.wanted;
 

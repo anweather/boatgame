@@ -114,7 +114,7 @@ public sealed class Levelled
                         if (!Kept(p, false)) wet += 1f;
                         clear &= !ways.Exists(w => w.Nearest(p, out _) < w.half + 1f);
                     }
-                float cost = Mathf.Max(high - c.y, c.y - low) * 2f + (Recipe.great.deeps[0] - deep) * 0.12f + wet * 3f - Vector2.Dot(-way, (main.districts.market - c.at).normalized) * 2.5f + (clear ? 0f : 60f);
+                float cost = Mathf.Max(high - c.y, c.y - low) * 2f + (Recipe.great.deeps[0] - deep) * 0.12f + wet * 3f - Vector2.Dot(-way, (main.districts.market - c.at).normalized) * Recipe.great.faces + (clear ? 0f : 60f);
                 if (cost >= best) continue;
                 (best, hallAt, hallFront, hallDeep) = (cost, at, -way, deep);
             }
@@ -195,7 +195,7 @@ public sealed class Levelled
             {
                 var way = Side(w, k, side);
                 float y = w.line[k].y, t = Shoulder;
-                if (Worth(w))
+                if (Worth(w) && !Stairways.OnlyUphill(this, w, k, way))
                     for (float r = 1f; r <= HouseDeep; r += 0.5f)
                     {
                         var p = w.Flat(k) + way * (w.half + r);
@@ -221,7 +221,7 @@ public sealed class Levelled
         foreach (var side in s.deep)
             foreach (float deep in side)
                 if (deep >= LeastDeep) holds++;
-        return holds / (2f * s.deep[0].Length);
+        return holds / ((Recipe.ground.rows == RowsOn.Uphill ? 1f : 2f) * s.deep[0].Length);
     }
 
     static bool Worth(FreshWay w) => w.kind != CityStreetKind.Lane;

@@ -89,7 +89,7 @@ public sealed class MainWays
         var h = districts.read.land.worn;
         var came = new int[h.v.Length];
         int start = h.CellOf(from), end = h.CellOf(to);
-        var far = h.Walked(new[] { (start, 0f) }, Cost, came, float.MaxValue, c => c == end);
+        var far = h.Walked(new[] { (start, 0f) }, asked.by == WayBy.Stair ? (a, b, step) => Stairways.Cost(districts.read, a, b, step) : Cost, came, float.MaxValue, c => c == end);
         if (far.v[end] == float.MaxValue) return false;
         var cells = new List<int>();
         for (int c = end; c != start; c = came[c]) cells.Add(c);
@@ -105,7 +105,7 @@ public sealed class MainWays
         else line[0] = OnAWay(line[0]);
         if (last == cells.Count - 1) line[line.Count - 1] = to;
         else line[line.Count - 1] = OnAWay(line[line.Count - 1]);
-        var way = new FreshWay { name = asked.name, why = asked.why, main = asked.main, rank = asked.main ? RoadRank.Major : RoadRank.Minor, half = asked.main ? Recipe.streets.mainHalf : Recipe.streets.sideHalf, outward = asked.to == "fields", stair = asked.by == WayBy.Stair };
+        var way = new FreshWay { name = asked.name, why = asked.why, main = asked.main, rank = asked.main ? RoadRank.Major : RoadRank.Minor, half = asked.main ? Recipe.streets.mainHalf : Recipe.streets.sideHalf, outward = asked.to == "fields", stair = asked.by == WayBy.Stair, kind = asked.by == WayBy.Stair ? CityStreetKind.Lane : CityStreetKind.Street };
         foreach (var p in FreshLines.Even(FreshLines.Eased(line, 5), Every)) way.line.Add(new Vector3(p.x, h[p], p.y));
         all.Add(way);
         foreach (var p in way.line)

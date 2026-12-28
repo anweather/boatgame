@@ -43,10 +43,10 @@ async function main() {
   });
   const told = JSON.parse(readFileSync(join(out, 'table.json'), 'utf8'));
   if (o.pictures) {
-    const plain = ['--recipe', file, '--size', o.size, '--city', 'lived', '--houses', '--plants'];
+    const plain = ['--recipe', file, '--size', o.size, '--city', 'lived', '--houses', '--plants', '--trodden'];
     const laid = (word, name, eyes, hour) => drawn([told.seed, word, join(out, name), '--name', name, '--eyes', eyes.join(','), '--hour', hour, ...plain]);
-    const jobs = [laid('fresh', 'noon', Views, 11), laid('fresh', 'dusk', Dusk, told.hour), ...(o.today ? [laid('freshtoday', 'today', Views, 11), laid('freshtoday', 'today-dusk', Dusk, told.hour)] : [])];
-    const [noon, dusk] = await timed('twelve pictures', () => Promise.all(jobs));
+    const [noon, dusk] = await timed('twelve pictures', () => Promise.all([laid('fresh', 'noon', Views, 11), laid('fresh', 'dusk', Dusk, told.hour)]));
+    if (o.today) await timed("today's way on the same island", () => laid('freshtoday', 'today', Views, 11));
     writeFileSync(join(out, 'said.txt'), noon + dusk);
     told.promises.push(peopleOf(noon, 'by day'), peopleOf(dusk, 'at dusk'), weightOf(noon));
     told.wrong = told.promises.reduce((n, p) => n + p.wrong.length, 0);
