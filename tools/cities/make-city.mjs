@@ -1,6 +1,7 @@
-// A city from its recipe in under three minutes (#1794): lays it land first, asks what it promises, pictures it from the eight views at eye height by noon and four at dusk, and puts plan, reasons, table and pictures on one sheet. Usage: node tools/cities/make-city.mjs <recipe.json, or a kind kept in Resources/CityRecipes> [--seed n] [--seeds 6] [--out folder] [--no-pictures] [--today] [--size 800x450]; docs/work/make-a-city.md.
+// A city from its recipe in under three minutes (#1794): lays it land first, asks what it promises, pictures it from the eight views at eye height by noon and four at dusk, and puts plan, reasons, table and pictures on one sheet. Usage: node tools/cities/make-city.mjs <recipe.json, or a kind kept in Resources/CityRecipes> [--seed n] [--seeds 6] [--out folder] [--no-pictures] [--today] [--size 800x450]; a new recipe begun with a kit's own names: node tools/cities/make-city.mjs <kind> --new --theme <kit> --from <nearest kind>; docs/work/make-a-city.md.
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tools } from '../sky-bench/bench.mjs';
@@ -17,6 +18,15 @@ function recipeFile(named) {
   return file;
 }
 
+function begun(o) {
+  const t = tools(), file = o.out ? resolve(o.out) : join(root, 'unity/Assets/Resources/CityRecipes', `${o.recipe}.json`);
+  if (existsSync(file)) throw new Error(`${file} is there already`);
+  const from = recipeFile(o.from), r = spawnSync(t.dotnet, [dllOf(t), 'city-new', o.recipe, o.theme, from, file], { cwd: root, env: t.env, encoding: 'utf8' });
+  if (r.status) throw new Error((r.stdout + r.stderr).slice(-3000));
+  if (existsSync(`${from}.meta`)) writeFileSync(`${file}.meta`, readFileSync(`${from}.meta`, 'utf8').replace(/guid: \w+/, `guid: ${randomUUID().replaceAll('-', '')}`));
+  console.log(r.stdout.trim());
+}
+
 const drawn = (args) => new Promise((done, fail) => {
   const p = spawn(process.execPath, [Bench, 'draw', ...args.map(String)], { cwd: root }), said = [];
   p.stdout.on('data', (d) => said.push(d));
@@ -25,7 +35,9 @@ const drawn = (args) => new Promise((done, fail) => {
 });
 
 async function main() {
-  const o = asked(process.argv.slice(2)), file = recipeFile(o.recipe), out = resolve(o.out ?? join(root, 'tools/cities/build', basename(file, '.json')));
+  const o = asked(process.argv.slice(2));
+  if (o.begin) return begun(o);
+  const file = recipeFile(o.recipe), out = resolve(o.out ?? join(root, 'tools/cities/build', basename(file, '.json')));
   mkdirSync(out, { recursive: true });
   const clock = [], began = Date.now();
   const timed = async (name, what) => {

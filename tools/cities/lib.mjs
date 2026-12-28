@@ -23,9 +23,11 @@ export function asked(args) {
   o.size = value('size') ?? o.size;
   o.pictures = !flag('no-pictures');
   o.today = flag('today');
+  [o.begin, o.theme, o.from] = [flag('new'), value('theme'), value('from')];
   const strange = rest.find((r) => r.startsWith('--'));
   if (strange) throw new Error(`no option ${strange}`);
   if (rest.length !== 1) throw new Error('say one recipe: node tools/cities/make-city.mjs <recipe.json or kind> [--seed n]');
+  if (o.begin && !(o.theme && o.from)) throw new Error('a new city needs --theme <the kit> and --from <the kind on the nearest sort of ground>');
   return { ...o, recipe: rest[0] };
 }
 

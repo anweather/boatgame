@@ -26,6 +26,7 @@ public sealed class Districts
     public LandField fromMarket;
     public Vector2 quay, seaward, market, great, ford, inland, works, fields;
     public bool hasFord;
+    public GreatWhale whale;
 
     public Districts(LandRead read)
     {
@@ -46,6 +47,13 @@ public sealed class Districts
         if (DikeGrid.Of(Recipe))
         {
             DikeGrid.Moved(this);
+            fromMarket = Walk(market);
+        }
+        whale = RibRows.Main(read.land, quay);
+        if (whale != null)
+        {
+            market = whale.At(GreatWhale.WidestAt);
+            great = whale.At(1f) + whale.Way(1f) * (g.radius + RibRows.HeadOff);
             fromMarket = Walk(market);
         }
         inland = Along(fields);

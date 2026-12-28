@@ -13,6 +13,7 @@ public static class FreshTerraces
     public static List<FreshWay> Traced(Levelled l)
     {
         if (DikeGrid.Of(l.Recipe)) return DikeGrid.Rows(l);
+        if (l.main.districts.whale != null) return RibRows.Rows(l);
         var d = l.main.districts;
         List<FreshWay> found = new(), worth = new();
         var seeds = new List<(float order, Vector2 at)>();

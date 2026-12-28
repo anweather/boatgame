@@ -109,4 +109,25 @@ public class CityKindsApartTests
         }
         Assert.That(Of("chalk").plots.pans, Is.Empty);
     }
+
+    [Test]
+    public void TheBoneCitysMainStreetRunsBetweenRibsNobodyBuildsOn()
+    {
+        var city = Of("bone");
+        var whale = city.districts.whale;
+        Assert.That(whale, Is.Not.Null);
+        var spine = city.level.ways.First(w => w.name == "The Spine");
+        foreach (var rib in whale.ribs)
+        {
+            Assert.That(spine.Nearest(rib.at, out _), Is.LessThan(2f));
+            foreach (int hand in new[] { 1, -1 })
+            {
+                var foot = rib.Foot(hand);
+                Assert.That(city.level.ways.Min(w => w.Nearest(foot, out _) - w.half), Is.GreaterThan(0f));
+                Assert.That(city.plots.all.Min(p => new SquareOblong(p.at, p.front, p.wide, p.deep).Off(foot)), Is.GreaterThan(GreatWhale.FootRound * 0.9f));
+            }
+        }
+        Assert.That(city.level.ways.Count(w => w.terrace), Is.GreaterThan(5));
+        foreach (var other in new[] { "chalk", "cone", "stilt", "salt" }) Assert.That(Of(other).districts.whale, Is.Null, other);
+    }
 }

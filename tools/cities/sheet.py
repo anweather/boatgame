@@ -33,6 +33,7 @@ def drawn(grey):
             continue
         x,y=P(w['at']);r=w['radius']*S;d.ellipse([x-r,y-r,x+r,y+r],fill='#fff' if grey else '#fff0c0',outline='#777')
     for r in j['runs']:L(r['line'],.7,'#444')
+    for f in j['feet']:x,y=P(f);r=1.3*S;d.ellipse([x-r,y-r,x+r,y+r],fill='#fff',outline='#222',width=3)
     paint={x['kind']:tuple(int(255*a) for a in x['paint']) for x in c['districts']}
     def near(at):return min(c['districts'],key=lambda x:(x['at'][0]-at[0])**2+(x['at'][1]-at[1])**2)['kind']
     for p in j['plots']:

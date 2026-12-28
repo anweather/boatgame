@@ -158,6 +158,7 @@ City/Look/EarthworksLaid.cs asks the city's own kit what its walls are made of, 
 City/Look/StreetSteps.cs asks the city's own kit what its steps are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/SquareFlights.cs asks the city's own kit what its steps are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/BrinePans.cs asks the city's own kit what its brine looks like, and the kits' catalog (KitBuildings) holds statics that wait for each other
+City/Look/GreatBones.cs asks the city's own kit what its great ribs are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/SquareEdges.cs asks the city's own kit what its edge stones are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/PavedStreetsMesh.cs asks the city's own kit for its paving, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/PavedStreetsPacked.cs asks the city's own kit for its paving, and the kits' catalog (KitBuildings) holds statics that wait for each other

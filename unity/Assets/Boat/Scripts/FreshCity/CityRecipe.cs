@@ -6,7 +6,7 @@ public enum LevelledBy { Earth, Boards, Dikes }
 
 public enum RowsOn { Both, Uphill }
 
-public enum WayBy { Cart, Stair }
+public enum WayBy { Cart, Stair, Spine }
 
 public sealed class LandRecipe
 {
@@ -19,6 +19,7 @@ public sealed class LandRecipe
     [Held("how long water wears it, years", 0f, 200000f)] public int years = 25000;
     [Held("the ground a stream needs behind it, m2", 1000f, 1000000f)] public float leastStream = 14000f;
     [Held("how deep the water stands over the flats before its shore, m; 0 leaves the shore as made", 0f, 4f)] public float flats;
+    [Held("how many great whales lay dead on its shores before the people", 0f, 12f)] public int whales;
     [Held("how far out those flats reach, m", 0f, 600f)] public float flatsTo = 260f;
 }
 
@@ -103,7 +104,7 @@ public sealed class WayRecipe
     [Held("why it is there")] public string why;
     [Held("why, where it runs into the market on its way")] public string whyByMarket;
     [Held("whether it is one of the few main ways")] public bool main;
-    [Held("whether carts go by it or it climbs by stairs")] public WayBy by = WayBy.Cart;
+    [Held("whether carts go by it, it climbs by stairs, or it runs up a great spine")] public WayBy by = WayBy.Cart;
 }
 
 public sealed class GroundRecipe

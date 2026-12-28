@@ -4,7 +4,7 @@ using UnityEngine;
 // Step 2 of a fresh city (#1792): what the worn land offers, a map of each and no plan yet: how steep it is, where the streams run and what they flood, where the ground is dry and level, the ridges, the shelter from the weather, where a ship finds deep water, and the best harbour of the whole shore with the reasons in numbers.
 public sealed class LandRead
 {
-    public const float FloodOver = 1.3f, StreamSees = 70f, ShelterTo = 240f, HarbourEvery = 12f, Behind = 280f, MouthWithin = 230f, OpenTo = 900f;
+    public const float FloodOver = 1.3f, StreamSees = 70f, ShelterTo = 240f, HarbourEvery = 12f, Behind = 280f, MouthWithin = 230f, OpenTo = 900f, WhaleWorth = 1.2f, WhaleOff = 34f, WhaleWithin = 70f;
 
     public CityRecipe Recipe => land.recipe;
     public float ShipDeep => Recipe.read.shipDeep;
@@ -173,6 +173,7 @@ public sealed class LandRead
         }
         float bank = Mathf.Max(0f, h[at - o.seaward * 30f] - 4f);
         o.score = o.sheltered * 1f + o.ground * 1.6f + o.water * 1.1f - o.deepOff / LongestDredge * 0.5f - bank * 0.12f;
+        foreach (var w in land.whales) o.score += WhaleWorth * Mathf.Clamp01(1f - Mathf.Abs((w.Tail - at).magnitude - WhaleOff) / WhaleWithin) / land.whales.Count * 3f;
         return o;
     }
 }

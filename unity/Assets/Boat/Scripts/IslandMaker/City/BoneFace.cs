@@ -26,6 +26,7 @@ public static class BoneFace
         c.paving = new PavingSubstance(SubstanceKind.BladeBone, PavingLaying.Flags);
         c.floors = KitFloors.FlaggedMain;
         c.stepsLaid = true;
+        c.greatRib = "bone.rib";
         c.earthwork = new EarthworkLooks("bone.vertebra", "bone.shingle", CityLooks.Mossed, null, "bone.shingle", "bone.vertebra", CityLooks.Dulled, "bone.shingle", CityLooks.CliffWorn, CityLooks.CliffBare, CityLooks.CliffDeep, "bone.vertebra", "bone.rye");
         c.ground = new KitGround("bone.bonesand", "bone.bonesand", "bone.vertebra", "bone.shingle", "bone.shingle", "bone.rib", "bone.vertebra", "bone.vertebra", cobbled: true);
         c.play = BonePlay.Things;

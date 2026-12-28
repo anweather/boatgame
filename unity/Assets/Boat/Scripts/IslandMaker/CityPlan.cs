@@ -49,6 +49,7 @@ public sealed class CityPlan
     public readonly List<Vector3> planted = new();
     public SquareForm marketForm;
     public readonly List<SquareOblong> pans = new();
+    public readonly List<(Vector2 at, Vector2 way, float half, float high, bool jaw)> bones = new();
 
     public float OffTheMarket(Vector2 p) => marketForm != null ? marketForm.Off(p) : (p - market).magnitude - marketRadius;
     public CityPlot great, shipyard;

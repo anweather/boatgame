@@ -5,7 +5,7 @@ using UnityEngine;
 // Step 8 of a fresh city (#1792): work and life. What the planner found is told as the plain record every part of the game reads (CityPlan: streets, places, plots, what stands in the streets), with none of today's planner asked: the paving, the squares' rules, the houses, the walls and the people take it from there. Then what the days need: lamps where the next is always seen, a well, a trough, a tree or a bench at the corners given to them, nets and boats by the landing, wood and barrels in the lanes, fields and gardens on the good soil.
 public sealed class FreshLife
 {
-    public const float Carry = 62f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, PierPast = 14f, SquareSunk = 0.1f, StepsSunk = 0.38f, Tucked = 1f, SeatWithin = 0.35f, MooredOff = 0.9f, MooredEvery = 5f, CanoesCrowd = 42f, CanoesNear = 26f;
+    public const float Carry = 62f, QuayHalf = 4.2f, UnderTheBoards = 1.1f, PierPast = 14f, SquareSunk = 0.1f, StepsSunk = 0.38f, Tucked = 1f, SeatWithin = 0.35f, MooredOff = 0.9f, MooredEvery = 5f, JawHalf = 5.4f, JawHigh = 12f, CanoesCrowd = 42f, CanoesNear = 26f;
 
     public readonly FreshPlots plots;
     public readonly Levelled level;
@@ -29,6 +29,11 @@ public sealed class FreshLife
         plan.boarded = Boarded;
         plan.hall = Recipe.market.hall;
         plan.pans.AddRange(plots.pans);
+        foreach (var w in level.read.land.whales)
+        {
+            foreach (var r in w.ribs) plan.bones.Add((r.at, r.way, r.half, r.high, false));
+            plan.bones.Add((w.At(1f), w.Way(1f), JawHalf, JawHigh, true));
+        }
         if (level.walls != null) plan.planted.AddRange(level.walls.planted);
         plan.anchorage = plan.quayEnd + harbour.seaward * 40f;
         plan.materials = theme.own;
@@ -157,7 +162,7 @@ public sealed class FreshLife
 
     bool Put(string kind, Vector2 at, Vector2 facing, Vector2 along)
     {
-        if (!CityClear.Stand(plan, at, along, out var stood) || level.ground[stood] < 0.6f || level.InAWall(stood, Levelled.WallThick)) return false;
+        if (!CityClear.Stand(plan, at, along, out var stood) || level.ground[stood] < 0.6f || level.read.land.whales.Exists(w => w.OnAFoot(stood, 0.5f)) || level.InAWall(stood, Levelled.WallThick)) return false;
         plan.furniture.Add(new CityThing { kind = kind, at = stood, facing = facing });
         return true;
     }
@@ -329,10 +334,11 @@ public sealed class FreshLife
             }
         }
         shape.givenWet = p => level.read.land.worn.Holds(p) && level.read.toStream[p] < 0.8f && level.read.overStream[p] < 1f;
+        if (plan.streets.Count == 0) throw new System.InvalidOperationException("no street could be laid on this island");
         foreach (var r in level.runs)
         {
             var mid = r.line[r.line.Count / 2];
-            r.of = plan.streets.Where(s => s.level).OrderBy(s => s.way.Nearest(new Vector2(mid.x, mid.z), out _)).First();
+            r.of = plan.streets.OrderBy(s => s.level ? 0 : 1).ThenBy(s => s.way.Nearest(new Vector2(mid.x, mid.z), out _)).First();
             shape.beds.Ran(r);
         }
         plan.wall = CityWalls.Lay(shape, plan);

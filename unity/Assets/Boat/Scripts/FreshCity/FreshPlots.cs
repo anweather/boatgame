@@ -131,6 +131,9 @@ public sealed class FreshPlots
     {
         var box = new SquareOblong(p.at, p.front, p.wide, p.deep);
         if (level.BeforeTheShips(p.at) || !level.ground.Holds(p.at + new Vector2(30f, 30f)) || !level.ground.Holds(p.at - new Vector2(30f, 30f))) return false;
+        foreach (var w in level.read.land.whales)
+            foreach (var r in w.ribs)
+                if (box.Off(r.Foot(1)) < GreatWhale.FootRound || box.Off(r.Foot(-1)) < GreatWhale.FootRound) return false;
         foreach (var g in greens)
             if (box.Meets(new SquareOblong(g.at, g.front, g.wide, g.deep), 0.3f)) return false;
         foreach (var o in all)

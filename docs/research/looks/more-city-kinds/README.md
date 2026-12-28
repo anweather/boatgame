@@ -34,3 +34,13 @@ Laying them found a real fault: a cottage by a court could stand against a lane 
 Its people make the ground: on flats the tide covers they raise dikes, straight in from the ships and square across, 56 m apart, and between every four lies a pan. That is why it is a grid. A house has its back to one pan and, across the street, the next one before it, for the two rows of a pan turn from each pan to the next. The store ends its own dike. Every line of its table says ok, on six islands of six.
 
 **The clock:** from the empty recipe to a sheet worth showing, 9 minutes, in them the two rules it needed: the grid of dikes, and the pans they shut in with their brine.
+
+## The bone city (round 4)
+
+[Its sheet](bone-sheet.jpg), [beside today's](bone-pairs.jpg).
+
+The whales lie on the shore before anybody comes: a great one with its tail to the landing and its jaw inland. The main street goes in at the tail, up between the ribs and out at the jaw, to the hall at the head. The other streets leave it between two ribs and bend back toward the tail as a rib does. The market is in the widest bay, under the arches.
+
+Of its own table one line is red: 2,055 thousand triangles stand in a view, and the limit is 900. That is the kit, not the plan. Today's bone city has the same weight in its houses: a kelp hut is 5.4 thousand, and there are about ninety; all the great bones together are under 20 thousand. The bench draws every house whole, as if one stood before each; what the game draws, with its far houses made plainer, was not measured. Of twelve islands five had nothing else wrong when it was first laid, so its seed has to be chosen (7).
+
+**The clock, honestly:** from the empty recipe to the first whole sheet 3 min 36 s, to a sheet worth showing 6 min 10 s, in them the two rules it needed (the whales, the streets like ribs). Then, off the clock, one more round of six tries for a fuller core: houses on both sides along 58 in 100 of its streets, 41 before.

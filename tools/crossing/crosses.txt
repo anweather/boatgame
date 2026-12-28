@@ -271,10 +271,12 @@ FreshCity/FreshLand.cs
 FreshCity/FreshLines.cs
 FreshCity/FreshPlots.cs
 FreshCity/FreshTerraces.cs
+FreshCity/GreatWhale.cs
 FreshCity/LandField.cs
 FreshCity/LandRead.cs
 FreshCity/Levelled.cs
 FreshCity/MainWays.cs
+FreshCity/RibRows.cs
 FreshCity/SideStreets.cs
 FreshCity/Stairways.cs
 FreshCity/SteppedWalls.cs

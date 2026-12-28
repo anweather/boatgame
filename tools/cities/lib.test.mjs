@@ -9,6 +9,8 @@ test('a recipe and its seeds are asked for, and what is not known is refused', (
   assert.throws(() => asked(['cone', '--sead', '7']), /no option --sead/);
   assert.throws(() => asked(['cone', '--seed', 'red']), /whole number/);
   assert.throws(() => asked([]), /say one recipe/);
+  assert.equal(asked(['bird', '--new', '--theme', 'bird', '--from', 'cone']).from, 'cone');
+  assert.throws(() => asked(['bird', '--new', '--theme', 'bird']), /--from/);
 });
 
 test('people inside a wall are wrong, and nobody asked after is wrong too', () => {

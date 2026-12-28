@@ -55,6 +55,7 @@ public sealed class CityLaid
         Console.WriteLine(works.Said());
         var steps = StreetSteps.Lay(plan, blocks, underfoot.At);
         Console.WriteLine(string.Format(Inv, "steps: {0} in {1} flights, {2:0} m, the steepest {3:0.00}", steps.steps, steps.flights, steps.metres, steps.steepest));
+        Console.WriteLine($"{GreatBones.Lay(plan, blocks, ground)} great bones");
         Console.WriteLine($"{BrinePans.Lay(plan, blocks, ground)} salt pans");
         SquareFlights.Lay(plan, blocks, underfoot);
         Console.WriteLine($"edge stones: {SquareEdges.Lay(plan, blocks, shape.beds.runs, ground)}; walls past 3 m: {CityStone.Tall(works):0} m");

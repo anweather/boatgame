@@ -96,6 +96,7 @@ public static class Program
             CityPrint.Said(args.Skip(1).Select(int.Parse));
             return 0;
         }
+        if (args[0] == "city-new") return CityStarted.Said(args[1], args[2], args[3], args[4]);
         if (args[0] == "city-stone") return CityStone.Said(args[1], (int)Number(args, "seed", 1f), (int)Number(args, "seeds", 10f));
         if (args[0] == "city-made")
         {
@@ -246,7 +247,8 @@ public static class Bytes
     public static void Write<T>(string file, IList<T> values) where T : struct
     {
         var array = values as T[] ?? values.ToArray();
-        using var f = File.Create(file);
-        f.Write(MemoryMarshal.AsBytes(array.AsSpan()));
+        string apart = $"{file}.{Environment.ProcessId}";
+        using (var f = File.Create(apart)) f.Write(MemoryMarshal.AsBytes(array.AsSpan()));
+        File.Move(apart, file, true);
     }
 }
