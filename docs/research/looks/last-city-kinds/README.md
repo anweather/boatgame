@@ -1,5 +1,7 @@
 # The last city kinds (#1794, brief 510)
 
+**[All of it on one sheet](all-of-it.jpg)**: two cities and six towns, each its grey plan and three views at eye height. **[What of the old planner still has a reader](old-planner.md)**, file by file.
+
 All pictures are the bench's. Nobody has seen any of this in Unity.
 
 ## The cliff city as a cliff (part A)
@@ -82,3 +84,29 @@ A town is a small recipe laid over its city's own: `Resources/TownRecipes/<city>
 - The ropes have no collider: one walks through them. In Unity they want a step's height.
 - Pictures taken on the bench until today showed palms and boulders that the game does not put on a made island (the bench had left a default in). It is mended; the cliff's and the towns' pictures above still show them.
 - The cracks in the ground, which its test ground draws finely, are not in the game's ground shader.
+
+## What was run, and what is red
+
+Every test project of the core was run on this branch, but one in part: of `Tests.Integration.Islands`, which takes more memory than this machine has, the fifteen classes on islands, cities, plants and paths (its other classes, on homes, songs and weather, were not). `unity-compile` says all 79 assemblies compile; the lint says no errors. **What these three parts changed is green.**
+
+**No island moved without the switch:** the prints of the islands of seeds 1 to 20 are the kept ones, and the sixty prints of `RaisedTheSameTests` (homes, isles, great cities) equal, one by one, those the branch gave before this work.
+
+Red here, and red already on `feature/more-city-kinds` (4dc73a14a), where each was run again; none was touched:
+
+| Test | What it says |
+|---|---|
+| `RaisedTheSameTests` | 51 of its 60 kept prints are old |
+| `CityBuildingsTests`, two | the salt city's market has no inside; its raker's hut reaches out of its plot |
+| `EveryWallAndRoofShowsItsStuff` | salt and stilt |
+| `ALooksColourIsItsPaintingsMean`, `APlaceIsOneLineInOneFile`, `NoMakerOfAVillageOrAQuarterNamesAGroundsType` | a painting's mean colour; the peak's place in the list |
+| `NoGroundDrawnOverTheSeaOnTheBoneCitysIslandLooksLikeTheSea` | one spot |
+| `FewStreetsSeeNoLandmark...`, cliff | today's planner: 18 in 100, 15 allowed |
+| `TonosMarketTerracesLanes...` | today's planner: 78 in 100 fronted, 80 wanted |
+| `EveryOtherPlaceIsReadAgain...`, `cap-landing` | the kept town is 64 MB, 60 allowed |
+| `TheRowStandsUnderAWall...`, seed 90210 | a wall 1.0 m high behind the row, 1.2 asked |
+| `ABuildHoldsFortyFormsOfTheSeasPixels` | 80 forms |
+| the tools' own, three | the kite page's rules, shaders compiled twice, a page with no door in `see.mjs` |
+
+The checks that a named path is there (`doc-paths`, `tool-paths`) are red alone for paths other branches named; none of them is in a file of this work.
+
+Red since the ships' branch was merged in: `EveryVillagesDrawnMeshIsTheOneKept`, all seven villages. That branch draws long thin poles with fewer sides, on purpose, and the prints were not taken again. Somebody should look at one village before they are.
