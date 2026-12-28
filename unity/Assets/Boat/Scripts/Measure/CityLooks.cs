@@ -9,7 +9,7 @@ using UnityEngine;
 public static class CityLooks
 {
     public const string Flag = "-city-looks";
-    const float Noon = 12f, Dusk = 19.5f, Settles = 6f, ReadyWithin = 120f, Back = 24f, OverTheSea = 3f;
+    const float Noon = 12f, Dusk = 18.3f, Settles = 6f, ReadyWithin = 120f, Back = 24f, OverTheSea = 3f;
     const int NamedMost = 9;
 
     static readonly string[] AtDusk = { "quay", "sea-300m", "market1", "main0" };
