@@ -52,6 +52,7 @@ anything drawn, and no feature's home.
   **As a build quits** `Islands` ends it (`LowWork.End`, half a second at most; a `QUIT the low work` line says how many threads went): a
   thread left asleep was once waited for without end by Mono's own end. What is asked after is done at once by who asks, and what was
   queued is not worked off, so whoever must have a queued thing as the game is left does it himself (`LowWork.DoneHere`, as
-  `KeptWriting.Finish` does the save). In the Editor the threads are never ended, so Play can be left and entered again.
+  `KeptWriting.Finish` does the save). Work that looks again now and then rests by `LowWork.Threads.Rest`, never `Thread.Sleep`, and stops
+  when they have `Ended` (the island maker's holds a thread all game long so). In the Editor the threads are never ended, so Play can be left and entered again.
 - **`Cost.Report`:** each name's milliseconds a frame since the last report, dearest first; it starts the count again.
 - **Doc:** `../../../../docs/game-clock.md`; the assemblies: `../../../../../docs/design/MODULES.md`.

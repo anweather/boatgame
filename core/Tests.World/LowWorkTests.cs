@@ -156,6 +156,28 @@ public class LowWorkTests
     }
 
     [Test]
+    public void ToldToEndOneRestingInsideItsWorkGoesToo()
+    {
+        var lows = new LowWork(2);
+        using var begun = new ManualResetEventSlim();
+        var looking = On(lows, () =>
+        {
+            int looks = 0;
+            while (!lows.Ended)
+            {
+                begun.Set();
+                lows.Rest(60000);
+                looks++;
+            }
+            return looks;
+        });
+        begun.Wait();
+        Thread.Sleep(50);
+        Assert.That(Ended(lows, 1.0, 10000), Is.EqualTo(0), "it rests on");
+        Assert.That(looking.Result, Is.EqualTo(1));
+    }
+
+    [Test]
     public void WorkAskedAfterTheEndIsDoneByWhoAsks()
     {
         var lows = new LowWork(2);

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-// Work that may wait for the game (T83): its own threads, in play below the game's priority (Below), so the main thread, the physics step and the engine's workers are never queued behind it for a time slice; its loop (For) is shared by the calling thread and whichever of them are free, and waits only for the pieces already begun. It has three lanes: what a player waits for goes First, before all that is queued, a loop's helpers too; what lies out of sight (OutOfSight) waits while a new game holds its player in the dark (InTheDark), and is work like any other once it does not. As the game quits it Ends: every thread is woken and goes, none left asleep for the runtime's own end to wait for; what was not begun stays unbegun, for whoever waits for it to do, and what is asked after is done at once by who asks.
+// Work that may wait for the game (T83): its own threads, in play below the game's priority (Below), so the main thread, the physics step and the engine's workers are never queued behind it for a time slice; its loop (For) is shared by the calling thread and whichever of them are free, and waits only for the pieces already begun. It has three lanes: what a player waits for goes First, before all that is queued, a loop's helpers too; what lies out of sight (OutOfSight) waits while a new game holds its player in the dark (InTheDark), and is work like any other once it does not. As the game quits it Ends: every thread is woken and goes, one resting inside its work (Rest) too, none left asleep for the runtime's own end to wait for; what was not begun stays unbegun, for whoever waits for it to do, and what is asked after is done at once by who asks.
 public sealed class LowWork : TaskScheduler
 {
     public static readonly LowWork Threads = new(System.Math.Max(3, System.Environment.ProcessorCount - 2));
@@ -103,6 +103,7 @@ public sealed class LowWork : TaskScheduler
     readonly Queue<(Lane lane, Task task)>[] queued = { new(), new(), new() };
     volatile bool dark, ended;
     volatile int firstWaiting;
+    readonly ManualResetEventSlim over = new();
     readonly Thread[] threads;
 
     [System.ThreadStatic] static bool onOne;
@@ -158,12 +159,17 @@ public sealed class LowWork : TaskScheduler
             ended = true;
             Monitor.PulseAll(queued);
         }
+        over.Set();
         double until = seconds() + within;
         int working = 0;
         foreach (var t in threads)
             if (!t.Join((int)(System.Math.Max(0.0, until - seconds()) * 1000.0))) working++;
         return working;
     }
+
+    public bool Ended => ended;
+
+    public void Rest(int milliseconds) => over.Wait(milliseconds);
 
     public static bool DoneHere(Task notBegun) => Threads.TryExecuteTask(notBegun);
 
