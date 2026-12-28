@@ -25,6 +25,8 @@
 
   With it 30 of 30 starts reached the dock, the worlds are the same to the last digit, and neither the start nor the frame rate changed. **Only one
   Mac was tried:** an M2 Pro with macOS 15. On an Intel Mac the library does nothing: that Mono, as its code reads, has no such stubs.
+- **The hang at quitting is another fault,** seen once: the low work's threads are now told to stop and woken as a build quits, which takes away its likely ground.
+  In 85 quits it hung neither with that nor without, so it is not shown to be gone.
 - **Why not IL2CPP,** which compiles nothing while the game runs: it does not make the same world. Of twelve islands made in both players none came out equal to
   Mono's, since Mono rounds its sums later. Friends on a Mac and a PC would not stand on the same ground, unless everybody moved to it. The numbers are on #1791.
 - **After a Unity update, look at these,** in this order:
