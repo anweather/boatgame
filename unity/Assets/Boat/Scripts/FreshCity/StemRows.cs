@@ -5,7 +5,7 @@ using UnityEngine;
 public static class StemRows
 {
     public const int Parts = 26;
-    public const float FromAWay = 0.6f, RingApart = 2.4f, Longest = 50f, TurnedApart = 75f, HomesARing = 3.9f, AlongTheMainWays = 0.22f, FarFromTheMarket = 0.3f, Within = 260f, KeepsOffAStem = 2.6f, GroundBeside = 4f, MarketShade = 46f, MarketClear = 5f, BeforeHer = 1.5f, HerGround = 36f, RingOff = 27f;
+    public const float FromAWay = 0.6f, RingApart = 2.4f, Longest = 50f, TurnedApart = 75f, HomesARing = 3.9f, AlongTheMainWays = 0.22f, FarFromTheMarket = 0.3f, Within = 260f, KeepsOffAStem = 2.6f, GroundBeside = 4f, MarketShade = 46f, MarketClear = 5f, BeforeHer = 1.5f, HerGround = 36f, RingOff = 27f, HerFoot = 14f, HerSlope = 1.4f, HerLevel = 14f;
 
     public static bool Of(Levelled l) => l.read.caps.Count > 0;
 
@@ -80,7 +80,7 @@ public static class StemRows
         void Ask(int a, int b, Vector2 from, Vector2 to, FreshWay into)
         {
             float far = (to - from).magnitude;
-            if (far < Longest && Clear(l, from, to, rings[a].cap, b < 0 ? null : rings[b].cap, into)) asked.Add(new Link { far = far, a = a, b = b, from = from, to = to });
+            if (far < Longest && Clear(l, from, to, into)) asked.Add(new Link { far = far, a = a, b = b, from = from, to = to });
         }
         for (int a = 0; a < rings.Count; a++)
         {
@@ -159,7 +159,7 @@ public static class StemRows
         return false;
     }
 
-    static bool Clear(Levelled l, Vector2 from, Vector2 to, GreatCap a, GreatCap b, FreshWay into)
+    static bool Clear(Levelled l, Vector2 from, Vector2 to, FreshWay into)
     {
         float far = (to - from).magnitude;
         for (float s = 0f; s <= far; s += 1.5f)
@@ -184,7 +184,18 @@ public static class StemRows
     {
         if (read.caps.Count == 0) return 0f;
         float off = GreatCap.Off(read.caps, p);
-        return Mathf.Max(0f, radius + MarketClear - off) * 60f - Mathf.Min(3f, GreatCap.Shade(read.caps, p, MarketShade)) * 42f;
+        return Mathf.Max(0f, radius + MarketClear - off) * 60f - Mathf.Min(3f, GreatCap.Shade(read.caps, p, MarketShade)) * 80f;
+    }
+
+    static float Fall(LandRead read, Vector2 at, float round)
+    {
+        float low = read.land.worn[at], high = low;
+        for (int k = 0; k < 48; k++)
+        {
+            float a = k * Mathf.PI / 12f, y = read.land.worn[at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (k < 24 ? round * 0.7f : round)];
+            (low, high) = (Mathf.Min(low, y), Mathf.Max(high, y));
+        }
+        return high - low;
     }
 
     public static GreatCap TheQueen(Districts d, System.Func<Vector2, bool> may, System.Func<Vector2, float> cost)
@@ -194,7 +205,7 @@ public static class StemRows
         foreach (var c in d.read.caps)
         {
             if (!may(c.At)) continue;
-            float s = cost(c.At) - c.worth * 1.2f;
+            float s = cost(c.At) - c.worth * 1.2f + Mathf.Max(0f, Fall(d.read, c.At, HerFoot) - HerSlope) * HerLevel;
             if (s < least) (least, best) = (s, c);
         }
         return best;

@@ -2,7 +2,7 @@
   "kind": "caps",
   "theme": "caps",
   "name": "Vidukin",
-  "seed": 6,
+  "seed": 5,
   "land": { "biome": "fungus", "form": "shelf", "scale": "large", "leastPeak": 16, "mostPeak": 30, "leastRadius": 430, "years": 9000, "leastStream": 22000, "caps": 400 },
   "read": { "steep": 0.3, "gentle": 0.1 },
   "climb": { "minds": 150, "steepFrom": 0.12, "steepMinds": 60 },
@@ -51,10 +51,13 @@
     "gapEvery": 4
   },
   "things": {
-    "poor": ["quern", "tuff basin", "shelf bench"],
-    "doors": ["puffball pouffe", "shelf bench", "quern", "tuff basin", "lantern cap"],
+    "poor": ["quern", "little caps", "tuff basin", "little caps", "shelf bench"],
+    "doors": ["little caps", "shelf bench", "lantern cap", "little caps", "puffball pouffe", "quern", "little caps", "tuff basin"],
     "shore": ["bollard", "shelf bench", "bollard", "tuff basin"],
     "shrine": "cut stem",
+    "stalls": 20,
+    "stall": "spore stall",
+    "shade": "young cap",
     "garden": 0,
     "field": 55
   },

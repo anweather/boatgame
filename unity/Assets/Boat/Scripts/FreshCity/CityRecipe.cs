@@ -237,6 +237,9 @@ public sealed class ThingsRecipe
     [Held("what stands on a dike nobody lives on: first the two for its stand, then what lies along it")] public string[] pans = { };
     [Held("what is stood along a drop, piece by piece")] public string edge;
     [Held("what stands at the end of a terrace over the drop")] public string end;
+    [Held("how many stalls stand in the market, in rounds facing in", 0f, 40f)] public int stalls;
+    [Held("what a stall is")] public string stall = "stall";
+    [Held("what stands between the stalls and shades them")] public string shade;
     [Held("what a shrine is")] public string shrine = "sarsen";
     [Held("the garden's half width, m; 0 for none", 0f, 200f)] public float garden = 42f;
     [Held("the fields' half width, m; 0 for none", 0f, 300f)] public float field = 95f;

@@ -4,7 +4,7 @@ using UnityEngine;
 // The second level of a city among great stems laid (#1794), after every house has its place: a deck round each stem of the city, all as near one height as the ground lets them be; a bridge between two that are near enough where nothing stands in its way, first those that join them all, then those that make rounds; a stair down wherever the walk to one would be too far, two at the least; and rooms hung on the decks' outer edges between the bridges. A deck nobody could leave but by the way they came has a stair of its own, or is not made.
 public sealed class StemsAbove
 {
-    public const float RoofOver = 7.4f, BridgeOverRoof = 0.7f, BridgeOverGround = 3.4f, OffAStem = 3.2f, UnderACap = 2.3f, LeastSpan = 7f, SteepestSpan = 0.2f, Evens = 60, Rounds = 2.4f, WoodWithin = 330f, RoomOff = 0.5f, RoomApart = 0.5f, FewestDecks = 3, QueensLeast = 8f, QueensMost = 12.6f, HerRoom = 9.2f, BetweenRings = 44f;
+    public const float RoofOver = 7.4f, BridgeOverRoof = 0.7f, BridgeOverGround = 3.4f, OffAStem = 3.2f, UnderACap = 2.3f, LeastSpan = 7f, SteepestSpan = 0.2f, Evens = 60, Rounds = 2.4f, WoodWithin = 330f, RoomOff = 0.5f, RoomApart = 0.5f, FewestDecks = 3, QueensLeast = 8f, QueensMost = 12.6f, HerRoom = 9.2f, BetweenRings = 44f, DoorClear = 4.2f, DoorBeside = 0.24f, FootBefore = 0.05f, StepSpare = 0.12f, HeadClear = 0.22f;
     public const int MostWays = 4, MostSteps = 18;
 
     public readonly CityAbove above = new();
@@ -38,6 +38,7 @@ public sealed class StemsAbove
         Spanned();
         var stairs = Stairs();
         Told(stairs);
+        HerStair();
         Rooms();
     }
 
@@ -47,8 +48,11 @@ public sealed class StemsAbove
         for (float y = -HerRoom; y <= HerRoom; y += 1f)
             for (float x = -HerRoom; x <= HerRoom; x += 1f)
                 if (x * x + y * y <= HerRoom * HerRoom) high = Mathf.Max(high, level.before[level.hallAt + new Vector2(x, y)]);
-        above.queenFloor = high + 0.04f;
         float sill = CityAbove.Hers(1f).round * CityAboveSolids.QueensSill;
+        var side = new Vector2(level.hallFront.y, -level.hallFront.x);
+        for (float on = HerRoom; on <= sill + 1f; on += 0.4f)
+            for (float x = -1f; x <= 1f; x += 1f) high = Mathf.Max(high, level.before[level.hallAt + level.hallFront * on + side * x]);
+        above.queenFloor = high + 0.04f;
         while (above.queenSteps < MostSteps && level.before[level.hallAt + level.hallFront * (sill + above.queenSteps * CityAboveSolids.StepDeep)] < above.queenFloor - (above.queenSteps + 1) * CityAboveSolids.StepDown) above.queenSteps++;
     }
 
@@ -270,6 +274,22 @@ public sealed class StemsAbove
             if (stems.Contains(c) || (c.At - level.main.districts.market).magnitude > WoodWithin) continue;
             above.caps.Add(c.tree);
             above.feet.Add(level.before[c.At]);
+        }
+    }
+
+    void HerStair()
+    {
+        const int tries = 72;
+        float turns = CapLandingKit.Turns(CityAbove.Hers, 0f, above.queenDeck), overTheDoor = CapLandingKit.Turns(CityAbove.Hers, 0f, DoorClear) + DoorBeside, foot = CityAbove.Hers(CityAbove.StepRise).round + CapLandingKit.StepOut * 0.5f, best = float.MaxValue;
+        var ways = above.Ways(CityAbove.Queen);
+        for (int k = 0; k < tries; k++)
+        {
+            float head = k * 2f * Mathf.PI / tries, from = head - turns, past = Mathf.Repeat(above.QueensDoor - from + DoorBeside, 2f * Mathf.PI);
+            float rise = level.before[above.queenAt + new Vector2(Mathf.Cos(from - FootBefore), Mathf.Sin(from - FootBefore)) * foot] - above.queenFloor, cost = Mathf.Max(0f, Mathf.Abs(rise) - StepSpare) * 30f + (past < overTheDoor + DoorBeside ? 100f : 0f);
+            var (low, high) = CapLandingKit.QueensWell(head, 0f, above.queenDeck);
+            foreach (float w in ways) cost += Mathf.Max(0f, HeadClear - Mathf.Max(0f, CityAboveSolids.Apart(w, (low + high) * 0.5f) - (high - low) * 0.5f)) * 20f;
+            if (cost >= best) continue;
+            (best, above.queenHead) = (cost, head);
         }
     }
 

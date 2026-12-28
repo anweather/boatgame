@@ -8,7 +8,7 @@ public sealed class LandFirstCities : ILandFirst
     public const int Islands = 40;
     public const float DryMost = 24f;
 
-    public static readonly string[] CannotDoWithout = { "homes", "houses at their street", "streets no steeper than who goes there can take", "one whole net of streets", "doors walked to from the landing" };
+    public static readonly string[] CannotDoWithout = { "homes", "houses at their street", "streets no steeper than who goes there can take", "one whole net of streets", "doors walked to from the landing", CityPromises.ToAbove, CityPromises.IntoTheAir };
 
     readonly Dictionary<string, (CityRecipe recipe, string print, string words)> byTheme = new();
     readonly Dictionary<string, List<CityRecipe>> towns = new();

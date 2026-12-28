@@ -48,6 +48,7 @@ public sealed class FreshLife
         if (plan.lashed) FloatingYard.Moor(plan);
         (plan.above, plan.people) = (StemsAbove.Laid(level, plots.all), CityPlans.Households(plan, seed));
         plan.quayLandings.Add(plan.quay);
+        MarketStood.In(this);
         Lamps();
         AtTheCorners();
         WaterForAll();

@@ -23,6 +23,14 @@ public sealed class GreatStem
     }
 }
 
+public sealed class AboveKit
+{
+    public System.Func<CityAbove, int, System.Func<Vector2, float>, KitRecipe> stem;
+    public System.Func<AboveSpan, KitRecipe> bridge;
+    public System.Func<AboveRoom, KitRecipe> room;
+    public System.Func<CityAbove, System.Func<Vector2, float>, KitRecipe> great;
+}
+
 public sealed class AboveRoom
 {
     public int cap;
@@ -60,6 +68,7 @@ public sealed class CityAbove
     public readonly List<AboveSpan> spans = new();
     public readonly List<AboveRoom> rooms = new();
     public int queenSteps;
+    public float queenHead = float.NaN;
     public Vector2 queenAt, queenFront;
     public float queenFloor, queenDeck;
 

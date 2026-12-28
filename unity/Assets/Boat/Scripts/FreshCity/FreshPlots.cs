@@ -65,7 +65,7 @@ public sealed class FreshPlots
 
     void Hall()
     {
-        var hall = new FreshPlot { type = Recipe.great.type, role = BuildingRole.Great, at = level.hallAt, front = level.hallFront, wide = level.HallWide, deep = level.hallDeep, y = level.courts[2].y, district = districts.Kind(Districts.Great) };
+        var hall = new FreshPlot { type = Recipe.great.type, role = BuildingRole.Great, at = level.hallAt, front = level.hallFront, wide = level.HallWide, deep = level.hallDeep, y = districts.queen == null ? level.courts[2].y : level.before[level.hallAt + level.hallFront * (level.hallDeep * 0.5f + 0.4f)], district = districts.Kind(Districts.Great) };
         Pad(hall);
         all.Add(hall);
     }

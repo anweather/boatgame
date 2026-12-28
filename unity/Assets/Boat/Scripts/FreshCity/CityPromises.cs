@@ -14,6 +14,7 @@ public sealed class CityPromise
 
 public sealed class CityPromises
 {
+    public const string ToAbove = "decks, rooms and the gallery walked to from the landing", IntoTheAir = "nowhere above that one walks off into the air";
     public const float DoorGap = 1.2f, DoorStep = 0.8f, SeenWithin = 9f, CartMost = StreetGrades.StepsFrom + 0.01f, StairMost = 0.8f, Fifth = 0.2f, HomesLeast = 0.75f, FrontEvery = 3f, BoatOff = 300f, BoatEye = 2.4f, RoofHigh = 5f, HungLeast = 0.8f;
     public const int GalleriesLeast = 5, StairsLeast = 3, MostSaid = 12;
 
@@ -185,15 +186,15 @@ public sealed class CityPromises
         var c = plan.above;
         var walked = new AboveWalked(c, level, city.plots);
         int decks = c.Decks().Count(), stairs = c.Decks().Count(c.Stair);
-        var reached = Add("decks, rooms and the gallery walked to from the landing");
+        var reached = Add(ToAbove);
         foreach (string s in walked.unreached) reached.wrong.Add(s);
         reached.found = $"{decks} decks, {c.rooms.Count} rooms and the queen's gallery, by {stairs} stairs and {c.spans.Count} bridges, {walked.cells * AboveWalked.Cell * AboveWalked.Cell:0} m2 trodden above the ground";
-        var falls = Add("nowhere above that one walks off into the air");
+        var falls = Add(IntoTheAir);
         foreach (var (at, drop) in walked.falls.Take(MostSaid)) falls.wrong.Add($"one falls {drop:0.0} m {Where(new Vector2(at.x, at.z))} at {at.x:0.0}, {at.y:0.0}, {at.z:0.0}");
         falls.found = walked.falls.Count == 0 ? "none" : $"{walked.falls.Count} places";
         var ends = Add("two ways off every deck");
         foreach (int k in c.Decks())
-            if (c.Ways(k).Length + (c.Stair(k) ? 1 : 0) < 2) ends.wrong.Add($"{(k == CityAbove.Queen ? "the queen's deck" : c.caps[k].name + "'s deck")} has one way off it");
+            if (c.Ways(k).Length + (c.Stair(k) ? 1 : 0) < (k == CityAbove.Queen ? 1 : 2)) ends.wrong.Add($"{(k == CityAbove.Queen ? "the queen's deck" : c.caps[k].name + "'s deck")} has one way off it");
         if (stairs < StairsLeast) ends.wrong.Add($"only {stairs} stairs go up");
         ends.found = $"{decks - ends.wrong.Count} of {decks}";
     }

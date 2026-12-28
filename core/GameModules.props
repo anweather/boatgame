@@ -811,6 +811,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneWall.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapCityKit.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapCityQueen.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CapCityShops.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapClothTrades.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapCraft.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapFoodTrades.cs"                    Module="islandmaker" />
@@ -882,6 +883,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/CityColours.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityDress.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityDressParts.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CityLanterns.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityLookSources.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityNight.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityNightLights.cs"                  Module="islandmaker" />
@@ -1781,6 +1783,7 @@
     <GameModuleFile Include="$(Game)FreshCity/LedgeStairs.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Levelled.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/MainWays.cs"                                Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/MarketStood.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/PanWork.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RecipeRead.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RecipeText.cs"                              Module="freshcity" />

@@ -15,7 +15,7 @@ public static class CapsAbove
     public static Said Lay(CityPlan plan, CityBlocks blocks, Func<Vector2, float> ground)
     {
         var said = new Said();
-        if (plan.above is not { } c) return said;
+        if (plan.above is not { } c || KitBuildings.Own(plan.theme.kit, k => k.above) is not { } kit) return said;
         void Stood(KitRecipe r, Vector3 at, List<AboveBox> solid)
         {
             blocks.kits.Add(new CityBlocks.Laid(r, at, Quaternion.identity, false));
@@ -25,14 +25,14 @@ public static class CapsAbove
         {
             var at = new Vector3(c.caps[k].at.x, c.feet[k], c.caps[k].at.y);
             Func<Vector2, float> under = p => ground(c.caps[k].at + p) - at.y;
-            Stood(CapCityKit.Stem(c, k, under), at, c.Decked(k) ? CityAboveSolids.OfDeck(c, k) : CityAboveSolids.OfAStem(c, k));
+            Stood(kit.stem(c, k, under), at, c.Decked(k) ? CityAboveSolids.OfDeck(c, k) : CityAboveSolids.OfAStem(c, k));
             said.caps++;
         }
-        foreach (var s in c.spans) Stood(CapCityKit.Bridge(s), s.a, CityAboveSolids.OfSpan(s));
-        foreach (var r in c.rooms) Stood(CapCityKit.Room(r), r.at, CityAboveSolids.OfRoom(r));
+        foreach (var s in c.spans) Stood(kit.bridge(s), s.a, CityAboveSolids.OfSpan(s));
+        foreach (var r in c.rooms) Stood(kit.room(r), r.at, CityAboveSolids.OfRoom(r));
         var hers = CityAboveSolids.OfDeck(c, CityAbove.Queen);
         hers.AddRange(CityAboveSolids.OfTheQueensStair(c));
-        Stood(CapCityKit.Queen(c, p => ground(c.queenAt + p) - c.queenFloor), new Vector3(c.queenAt.x, c.queenFloor, c.queenAt.y), hers);
+        Stood(kit.great(c, p => ground(c.queenAt + p) - c.queenFloor), new Vector3(c.queenAt.x, c.queenFloor, c.queenAt.y), hers);
         (said.bridges, said.rooms) = (c.spans.Count, c.rooms.Count);
         return said;
     }

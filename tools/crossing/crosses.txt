@@ -225,7 +225,6 @@ City/Game/VillageLaying.cs
 City/Game/WordsLaid.cs
 City/Game/WordsRoom.cs
 City/Game/YardTold.cs
-City/Look/CapsAbove.cs
 City/Look/CityBlockSkin.cs
 City/Look/CityDoorSteps.cs
 City/Look/CityMarketPlace.cs
@@ -363,6 +362,7 @@ FreshCity/LashedGround.cs
 FreshCity/LedgeStairs.cs
 FreshCity/Levelled.cs
 FreshCity/MainWays.cs
+FreshCity/MarketStood.cs
 FreshCity/PanWork.cs
 FreshCity/RibRows.cs
 FreshCity/SideStreets.cs
@@ -485,7 +485,6 @@ IslandMaker/City/BonePlay.cs
 IslandMaker/City/BoneSquares.cs
 IslandMaker/City/BoneWall.cs
 IslandMaker/City/CapCityKit.cs
-IslandMaker/City/CapCityQueen.cs
 IslandMaker/City/CapClothTrades.cs
 IslandMaker/City/CapCraft.cs
 IslandMaker/City/CapFoodTrades.cs

@@ -18,8 +18,19 @@ public static class CityLampsLaid
         var burning = new List<(KitMesh mesh, Color colour)> { (new KitMesh { plainBones = true }, night.look.window * PostFlame.PaneBright), (new KitMesh { plainBones = true }, new Color(PostFlame.Bright * lit, PostFlame.Bright * lit, PostFlame.Bright * lit, 1f)) };
         var panes = burning[0].mesh.Of(CityLooks.Window);
         var weights = new List<Color>();
+        void Lanterns(KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored)
+        {
+            float on = CityLanterns.AlwaysLit(recipe) ? lit : CityWindows.Far(night, CityWindows.SeedOf(new Vector2(corner.x, corner.z)), hour);
+            if (on <= 0f) return;
+            foreach (var (pane, weight) in CityLanterns.Burning(recipe, night.look))
+            {
+                burning[0].mesh.Add(pane, corner, turn, mirrored ? recipe.frontage : float.NaN);
+                while (weights.Count < panes.vertices.Count) weights.Add(weight * on);
+            }
+        }
         void Panes(KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored)
         {
+            if (plan.above != null) Lanterns(recipe, corner, turn, mirrored);
             if (recipe.windows.Count == 0 || CityWindows.Far(night, CityWindows.SeedOf(new Vector2(corner.x, corner.z)), hour) <= 0f) return;
             int seed = CityWindows.SeedOf(new Vector2(corner.x, corner.z)), front = panes.vertices.Count;
             foreach (var w in recipe.windows)
@@ -31,6 +42,7 @@ public static class CityLampsLaid
             }
         }
         foreach (var k in blocks.kits) Panes(k.recipe, k.corner, k.turn, k.mirrored);
+        foreach (var (recipe, corner, turn) in furniture.burning) Panes(recipe, corner, turn, false);
         if (squares != null)
             foreach (var p in squares.squares.SelectMany(q => q.placed)) Panes(p.piece.recipe, p.corner, p.turn, false);
         var burns = burning[1].mesh.Of(CityLooks.Window);

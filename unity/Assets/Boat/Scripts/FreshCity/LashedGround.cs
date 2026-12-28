@@ -26,7 +26,7 @@ public static class LashedGround
             for (int k = 0; k < w.line.Count; k++) w.line[k] = new Vector3(w.line[k].x, l.before[w.Flat(k)], w.line[k].z);
         foreach (var c in l.courts) c.y = l.before[c.at];
         foreach (var c in l.corners) c.y = l.before[c.at];
-        foreach (var p in plots) p.y = Highest(l.before, p) + Off;
+        foreach (var p in plots) p.y = l.main.districts.queen != null && p.role == BuildingRole.Great ? l.before[p.at + p.front * (p.deep * 0.5f + 0.4f)] : Highest(l.before, p) + Off;
     }
 
     public static bool TooHigh(Levelled l, FreshPlot p)

@@ -40,7 +40,7 @@ public static class CapCityKit
         });
     }
 
-    static void Walled(Grown g, WallForm w, IReadOnlyList<WallHole> holes)
+    internal static void Walled(Grown g, WallForm w, IReadOnlyList<WallHole> holes)
     {
         Both(g, () => CapGrowth.Wall(g, w, holes), () =>
         {
@@ -59,13 +59,15 @@ public static class CapCityKit
         g.shown = GrownShown.Always;
     }
 
-    static void Eye(KitRecipe r, Grown g, WallForm w, float a, float y, float round, bool lit)
+    internal static void Eye(KitRecipe r, Grown g, WallForm w, float a, float y, float round, bool lit)
     {
         float wide = round / (CapGrowth.OnWall(w, a, y) - w.at - Vector3.up * y).magnitude;
         g.shown = GrownShown.Whole;
         g.Tube(Enumerable.Range(0, 11).Select(k => CapGrowth.OnWall(w, a + wide * Mathf.Sin(Round * k / 10f), y - round * Mathf.Cos(Round * k / 10f), 0.02f)).ToArray(), _ => 0.055f, 4, (_, _) => Shelf);
         g.shown = GrownShown.Always;
-        r.Glow(SolidShape.Dome, lit ? Lantern : Puff, CapGrowth.OnWall(w, a, y, -0.05f), Vector3.one * round * 1.5f, Quaternion.identity);
+        r.Begin(KitPart.Panel, Puff);
+        r.Add(SolidShape.Dome, lit ? Lantern : Puff, CapGrowth.OnWall(w, a, y, -0.06f), Vector3.one * round * 1.7f, Quaternion.FromToRotation(Vector3.up, Way(a)));
+        if (lit) r.Glow(SolidShape.Dome, Lantern, CapGrowth.OnWall(w, a, y, -0.05f), Vector3.one * round * 1.76f, Quaternion.FromToRotation(Vector3.up, Way(a)));
     }
 
     static KitRecipe House(float wide, float deep, int seed)
@@ -86,11 +88,7 @@ public static class CapCityKit
         Eye(r, g, w, Front - 0.95f, Footing + 1.45f, 0.26f, U(seed, 5, 8601) < 0.6f);
         if (tall) Eye(r, g, w, Front + (balcony ? 0.6f : 0f), Footing + 3.35f, 0.3f, true);
         if (tall) Eye(r, g, w, Mathf.PI * 0.45f, Footing + 3.3f, 0.26f, U(seed, 6, 8601) < 0.5f);
-        var (skin, crown) = SkinOf(seed);
-        float side = Mathf.Max(across, back), over = 0.78f + 0.2f * U(seed, 7, 8601), rise = 1.5f + 0.7f * U(seed, 8, 8601);
-        var c = new CapForm { reach = side + over, high = rise, droop = 0.14f * (side + over), inner = 0.1f, tilt = new Vector2(0.2f * (U(seed, 9, 8601) - 0.5f), 0.12f * (U(seed, 10, 8601) - 0.7f)), number = seed + 11, skin = skin, crown = crown, bare = side / (side + over) * 1.1f };
-        c.at = new Vector3(w.at.x + w.lean.x, high - CapGrowth.UnderAt(c, side / c.reach) + 0.1f, w.at.z + w.lean.y);
-        Capped(g, c, 22, 6, 26, 5, 0.26f);
+        Roofed(r, g, w, Mathf.Max(across, back), 0.78f + 0.2f * U(seed, 7, 8601), 1.5f + 0.7f * U(seed, 8, 8601), seed);
         if (balcony)
         {
             var on = CapGrowth.OnWall(w, Front, Footing + 2.35f, -0.1f);
@@ -103,8 +101,16 @@ public static class CapCityKit
         CapLandingKit.Lamp(r, g, CapGrowth.OnWall(w, Front + 0.5f, Mathf.Min(high, 2.9f), 0.42f), 0.35f);
         Little(g, seed, w, 2);
         r.Block(SolidShape.Round, Flesh, new Vector3(w.at.x - across, 0f, w.at.z - back), new Vector3(w.at.x + across, high, w.at.z + back));
-        r.Block(SolidShape.Dome, skin, new Vector3(w.at.x - c.reach, high - 0.3f, w.at.z - c.reach), new Vector3(w.at.x + c.reach, high + rise, w.at.z + c.reach));
         return r;
+    }
+
+    internal static void Roofed(KitRecipe r, Grown g, WallForm w, float side, float over, float rise, int seed)
+    {
+        var (skin, crown) = SkinOf(seed);
+        var c = new CapForm { reach = side + over, high = rise, droop = 0.14f * (side + over), inner = 0.1f, tilt = new Vector2(0.2f * (U(seed, 9, 8601) - 0.5f), 0.12f * (U(seed, 10, 8601) - 0.7f)), number = seed + 11, skin = skin, crown = crown, bare = side / (side + over) * 1.1f };
+        c.at = new Vector3(w.at.x + w.lean.x, w.high - CapGrowth.UnderAt(c, side / c.reach) + 0.1f, w.at.z + w.lean.y);
+        Capped(g, c, 22, 6, 26, 5, 0.26f);
+        r.Block(SolidShape.Dome, skin, new Vector3(w.at.x - c.reach, w.high - 0.3f, w.at.z - c.reach), new Vector3(w.at.x + c.reach, w.high + rise, w.at.z + c.reach));
     }
 
     static void Little(Grown g, int seed, WallForm w, int most)
@@ -146,7 +152,7 @@ public static class CapCityKit
         return r;
     }
 
-    public const string StemType = "great cap", BridgeType = "bridge between caps", RoomType = "room under a cap", QueenType = "queen cap hall";
+    public const string StemType = "great cap", BridgeType = "bridge between caps", RoomType = "room under a cap";
 
     public static KitRecipe Stem(CityAbove c, int cap, Func<Vector2, float> ground)
     {
@@ -282,6 +288,14 @@ public static class CapCityKit
         float sill = CapLandingKit.QueenRoundAt(1f).round * CityAboveSolids.QueensSill;
         r.Begin(KitPart.Stair, Tuff);
         for (int k = 0; k < c.queenSteps; k++) r.Add(SolidShape.Box, k % 2 == 0 ? Tuff : CapGrowth.WornTuff, Way(c.QueensDoor) * (sill + (k + 0.5f) * CityAboveSolids.StepDeep) - Vector3.up * ((k + 1) * CityAboveSolids.StepDown + 0.3f), new Vector3(CityAboveSolids.StepDeep + 0.05f, 0.6f, CapLandingKit.QueensDoor * 2f + 0.5f), Quaternion.Euler(0f, -c.QueensDoor * Mathf.Rad2Deg, 0f));
+        if (c.queenSteps == 0) return r;
+        foreach (int hand in new[] { -1, 1 })
+        {
+            Vector3 top = CityAboveSolids.OnHerRail(c, 0f, hand), low = CityAboveSolids.OnHerRail(c, c.queenSteps, hand), rail = Vector3.up * CityAbove.RailHigh;
+            KitParts.Beam(r, Shelf, top + rail, low + rail, 0.08f);
+            KitParts.Beam(r, Shelf, top + rail * 0.5f, low + rail * 0.5f, 0.05f);
+            for (int k = 0; k <= c.queenSteps; k += 3) KitParts.Post(r, Shelf, CityAboveSolids.OnHerRail(c, k, hand) - Vector3.up * 0.4f, CityAbove.RailHigh + 0.45f, 0.09f);
+        }
         return r;
     }
 }

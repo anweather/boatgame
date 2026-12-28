@@ -23,6 +23,7 @@ public sealed class CityFurniture
     }
 
     public readonly List<Placed> placed = new();
+    public readonly List<(KitRecipe recipe, Vector3 corner, Quaternion turn)> burning = new();
     public readonly Dictionary<string, int> counts = new(), blockers = new();
     public readonly Dictionary<(long tile, int size), KitMesh> tiles = new();
     public int onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings, byTower;
@@ -153,6 +154,7 @@ public sealed class CityFurniture
             if (p.kind == CitySquares.Stone && city != null && KitBuildings.Grained(city.id))
                 foreach (var k in mesh.skins) surfaces.Add(k.look);
             Into(mesh, TileOf(p.at, SmallLevels.ClassOf(SizeOf(mesh))));
+            if (plan.above != null && p.piece != null && p.kind != CitySkyline.LampPost) Lanterned(p, y, city);
             var flame = KitBuildings.FlameOf(city, p.piece);
             placed.Add(flame == null ? p : new Placed(p.kind, p.piece, p.at, p.facing, Turned(p.facing) * flame.Value));
             counts[p.kind] = counts.TryGetValue(p.kind, out int n) ? n + 1 : 1;
@@ -273,6 +275,14 @@ public sealed class CityFurniture
     {
         var front = facing.sqrMagnitude > 1e-6f ? facing.normalized : Vector2.up;
         return Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y), Vector3.up);
+    }
+
+    void Lanterned(in Placed p, float y, KitCity city)
+    {
+        var recipe = KitBuildings.Furniture(city.id, p.piece, SeedAt(p.at));
+        if (recipe == null || recipe.glows.Count == 0) return;
+        var turn = Turned(p.facing);
+        burning.Add((recipe, new Vector3(p.at.x, y, p.at.y) - turn * new Vector3(recipe.frontage * 0.5f, 0f, recipe.depth * 0.5f), turn));
     }
 
     static KitMesh Shaped(in Placed p, float y, KitCity city, string footing)

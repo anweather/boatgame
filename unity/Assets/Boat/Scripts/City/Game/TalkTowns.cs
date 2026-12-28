@@ -120,7 +120,7 @@ public static partial class TalkTowns
         {
             var thing = new TalkThing { at = f.at, facing = f.facing.sqrMagnitude > 1e-6f ? f.facing.normalized : Vector2.up };
             if (f.kind == "bench") g.benches.Add(thing);
-            else if (f.kind == "stall" || f.kind == "raft stall") g.stalls.Add(thing);
+            else if (f.kind is "stall" or "raft stall" or "spore stall") g.stalls.Add(thing);
             else if (f.kind == "well-head") g.wells.Add(thing);
             else if (f.kind == "inn table") g.tables.Add(thing);
             else if (f.kind == "inn bench") g.tableBenches.Add(thing);

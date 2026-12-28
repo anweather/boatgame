@@ -41,8 +41,8 @@ public static class CityAboveSolids
 {
     public const float StepDown = 0.17f, StepDeep = 0.36f, QueensSill = 1.06f;
     const int Boards = 32, Rails = 72, RoomWalls = 20;
-    const int HallTiers = 3, RailedFrom = 6;
-    const float Turn = 2f * Mathf.PI, Thick = 0.24f, RailThick = 0.07f, StepWide = 0.5f, OpenSteps = 4f, WellPast = 0.35f, RailIn = 0.12f, StemOver = 2.6f, OntoTheDeck = 0.28f, DoorTurn = 0.36f, HallHigh = 5.5f, StemPart = 3.5f, QueenPart = 1.2f, IntoTheStem = 0.9f;
+    const int HallTiers = 3, RailsInside = 3;
+    const float Turn = 2f * Mathf.PI, Thick = 0.24f, RailThick = 0.07f, StepWide = 0.5f, OpenSteps = 4f, WellPast = 0.35f, RailIn = 0.12f, StemOver = 2.6f, OntoTheDeck = 0.28f, DoorTurn = 0.36f, HallHigh = 5.5f, StemPart = 3.5f, QueenPart = 1.2f, SkinPart = 2.2f, IntoTheStem = 0.9f;
 
     static Quaternion Facing(float angle) => Quaternion.Euler(0f, -angle * Mathf.Rad2Deg, 0f);
 
@@ -50,7 +50,7 @@ public static class CityAboveSolids
 
     static bool Within(float a, (float from, float to) well) => Mathf.Repeat(a - well.from, Turn) < well.to - well.from;
 
-    static float Apart(float a, float b) => Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, b * Mathf.Rad2Deg)) * Mathf.Deg2Rad;
+    public static float Apart(float a, float b) => Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, b * Mathf.Rad2Deg)) * Mathf.Deg2Rad;
 
     public static List<AboveBox> OfDeck(CityAbove c, int cap)
     {
@@ -74,7 +74,7 @@ public static class CityAboveSolids
         return false;
     }
 
-    public static float HeadOf(CityAbove c, int cap) => CapStemStair.Head(c.Ways(cap));
+    public static float HeadOf(CityAbove c, int cap) => cap == CityAbove.Queen && !float.IsNaN(c.queenHead) ? c.queenHead : CapStemStair.Head(c.Ways(cap));
 
     public static (float from, float to)? Well(CityAbove c, int cap)
     {
@@ -119,14 +119,15 @@ public static class CityAboveSolids
     {
         float top = (cap == CityAbove.Queen ? CityAbove.Gallery : c.caps[cap].landing) + StemOver;
         if (cap == CityAbove.Queen) TheHall(all, c);
-        float from = cap == CityAbove.Queen ? HallHigh : -0.5f, round = c.Stem(cap, top * 0.5f).round;
+        float from = cap == CityAbove.Queen ? HallHigh - 0.4f : -0.5f, round = c.Stem(cap, top * 0.5f).round;
         int parts = Mathf.CeilToInt((top - from) / (cap == CityAbove.Queen ? QueenPart : StemPart));
         for (int k = 0; k < parts; k++)
         {
             Vector3 p = Middle(c, cap, Mathf.Lerp(from, top, k / (float)parts)), q = Middle(c, cap, Mathf.Lerp(from, top, (k + 1f) / parts));
             if (cap == CityAbove.Queen) round = c.Stem(cap, Mathf.Lerp(from, top, (k + 1f) / parts)).round;
+            float across = cap == CityAbove.Queen ? 0.8f : 0.95f;
             var leans = Quaternion.FromToRotation(Vector3.up, q - p);
-            for (int side = 0; side < 4; side++) all.Add(new AboveBox((p + q) * 0.5f, new Vector3(round * 1.9f, (q - p).magnitude, round * 0.79f), leans * Facing(Mathf.PI * 0.25f * side)));
+            for (int side = 0; side < 4; side++) all.Add(new AboveBox((p + q) * 0.5f, new Vector3(round * (across * 2f), (q - p).magnitude, round * across * 0.83f), leans * Facing(Mathf.PI * 0.25f * side)));
         }
     }
 
@@ -141,26 +142,31 @@ public static class CityAboveSolids
         const int walls = 36;
         float door = c.QueensDoor, round = CapLandingKit.QueenRoundAt(1f).round;
         var foot = new Vector3(c.queenAt.x, c.queenFloor, c.queenAt.y);
-        for (int tier = 0; tier < HallTiers; tier++)
+        int tiers = HallTiers + Mathf.CeilToInt((CityAbove.Gallery + StemOver - HallHigh) / SkinPart);
+        for (int tier = 0; tier < tiers; tier++)
         {
-            float low = Mathf.Lerp(-0.6f, HallHigh, tier / (float)HallTiers), high = Mathf.Lerp(-0.6f, HallHigh, (tier + 1f) / HallTiers), wide = CapLandingKit.QueenRoundAt(low).round, narrow = CapLandingKit.QueenRoundAt(high).round, thick = Mathf.Max(0.5f, narrow - CapLandingKit.QueensRoom);
+            float low = tier < HallTiers ? Mathf.Lerp(-0.6f, HallHigh, tier / (float)HallTiers) : HallHigh + (tier - HallTiers) * SkinPart, high = tier < HallTiers ? Mathf.Lerp(-0.6f, HallHigh, (tier + 1f) / HallTiers) : low + SkinPart, wide = CapLandingKit.QueenRoundAt(low).round, narrow = CapLandingKit.QueenRoundAt(high).round, thick = Mathf.Max(0.5f, narrow - CapLandingKit.QueensRoom);
             for (int k = 0; k < walls; k++)
             {
                 float a = Turn * (k + 0.5f) / walls;
-                if (Apart(a, door) * round < CapLandingKit.QueensDoor + 0.2f) continue;
+                if (tier < HallTiers && Apart(a, door) * round < CapLandingKit.QueensDoor + 0.2f) continue;
                 var leans = Quaternion.FromToRotation(Vector3.up, Vector3.up * (high - low) - Way(a) * (wide - narrow));
                 all.Add(new AboveBox(foot + Way(a) * ((wide + narrow) * 0.5f) + Vector3.up * ((low + high) * 0.5f) - leans * Way(a) * (thick * 0.5f), new Vector3(thick, new Vector2(high - low, wide - narrow).magnitude + 0.05f, 2f * wide * Mathf.Tan(Mathf.PI / walls)), leans * Facing(a)));
             }
         }
-        all.Add(new AboveBox(foot - Vector3.up * 0.1f, new Vector3(CapLandingKit.QueensRoom * 2f, 0.24f, CapLandingKit.QueensRoom * 2f), Facing(door)));
+        float under = CapLandingKit.QueensRoom + IntoTheStem;
+        for (int k = 0; k < 4; k++) all.Add(new AboveBox(foot - Vector3.up * 0.1f, new Vector3(under * 2f, 0.24f, under * 0.83f), Facing(door + Mathf.PI * 0.25f * k)));
         float sill = round * QueensSill, half = CapLandingKit.QueensDoor;
         for (int k = 0; k < c.queenSteps; k++) all.Add(new AboveBox(foot + Way(door) * (sill + (k + 0.5f) * StepDeep) - Vector3.up * ((k + 1) * StepDown + 0.3f), new Vector3(StepDeep + 0.04f, 0.6f, half * 2f), Facing(door)));
         all.Add(new AboveBox(foot + Way(door) * ((CapLandingKit.QueensRoom + sill) * 0.5f) - Vector3.up * 0.1f, new Vector3(sill - CapLandingKit.QueensRoom + 0.3f, 0.24f, half * 2f), Facing(door)));
-        if (c.queenSteps < RailedFrom) return;
-        for (int k = 0; k < c.queenSteps; k++)
+        if (c.queenSteps == 0) return;
+        for (int k = -RailsInside; k < c.queenSteps; k++)
             foreach (int hand in new[] { -1, 1 })
-                all.Add(new AboveBox(foot + Way(door) * (sill + (k + 0.5f) * StepDeep) + Way(door + Mathf.PI * 0.5f) * (hand * half) + Vector3.up * (CityAbove.RailHigh * 0.5f - (k + 1) * StepDown), new Vector3(StepDeep + 0.04f, CityAbove.RailHigh, RailThick), Facing(door)));
+                all.Add(new AboveBox(foot + Way(door) * (sill + (k + 0.5f) * StepDeep) + Way(door + Mathf.PI * 0.5f) * (hand * half) + Vector3.up * (CityAbove.RailHigh * 0.5f - Mathf.Max(0, k + 1) * StepDown), new Vector3(StepDeep + 0.04f, CityAbove.RailHigh, RailThick), Facing(door)));
     }
+
+    public static Vector3 OnHerRail(CityAbove c, float step, int hand) =>
+        Way(c.QueensDoor) * (CapLandingKit.QueenRoundAt(1f).round * QueensSill + step * StepDeep) + Way(c.QueensDoor + Mathf.PI * 0.5f) * (hand * CapLandingKit.QueensDoor) - Vector3.up * (Mathf.Max(0f, step) * StepDown);
 
     static void Step(List<AboveBox> all, Vector3 at, Vector3 hand, float a, bool open)
     {
@@ -176,7 +182,7 @@ public static class CityAboveSolids
         float head = HeadOf(c, CityAbove.Queen);
         foreach (var (from, to) in new[] { (0f, c.queenDeck), (c.queenDeck, CityAbove.Gallery) })
             foreach (var (tread, a, round) in CapLandingKit.QueensSteps(head, from, to))
-                Step(all, foot + tread, foot + new Vector3(0f, tread.y, 0f) + Way(a) * (round + CapLandingKit.StepOut + 0.02f), a, tread.y - from < OpenSteps * CapLandingKit.StepRise);
+                Step(all, foot + tread, foot + new Vector3(0f, tread.y, 0f) + Way(a) * (round + CapLandingKit.StepOut + 0.02f), a, tread.y - from < 1.5f * CapLandingKit.StepRise);
         var (at, wide) = CapLandingKit.QueenRoundAt(CityAbove.Gallery);
         Ring(all, foot + at, wide, CityAbove.GalleryWide, CapLandingKit.QueensWell(head, c.queenDeck, CityAbove.Gallery), _ => false);
         return all;

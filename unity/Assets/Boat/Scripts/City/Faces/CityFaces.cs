@@ -56,7 +56,7 @@ public struct CityFigure
 {
     public int who;
     public Vector2 at, heading;
-    public float pace, tall, broad, phase;
+    public float pace, tall, broad, phase, up;
     public CityPose pose;
     public CityAge age;
     public string thing;
