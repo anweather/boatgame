@@ -87,12 +87,14 @@ public class UnicornGroundTests
 
         var inside = Inside(solids);
         var shape = ((MadeGround)island.plan.made).shape;
-        var ground = LegendIsle.Walked(shape, island);
+        var ground = LegendIsle.Walked(shape, island, solids);
         var open = Enumerable.Range(0, ground.Cells).Where(ground.Open).Select(ground.At).ToList();
         Assert.IsNotEmpty(open);
         Assert.IsEmpty(open.Where(inside), "a place it may walk, inside what stands there");
 
-        var unicorn = LegendIsle.Of(world, there, shape, source.SitesOf(world, key), island, PaceSettings.Default, 0f, LegendSettings.Default).unicorn;
+        var isle = LegendIsle.Of(world, there, shape, source.SitesOf(world, key), island, PaceSettings.Default, 0f, LegendSettings.Default);
+        Assert.AreEqual(solids.Count, isle.solids.Count);
+        var unicorn = isle.unicorn;
         var nights = Enumerable.Range(1, 30).Select(k => unicorn.On(k)).Where(t => t != null).ToList();
         Assert.That(nights.Count, Is.InRange(8, 12), "it still has its nights");
         Assert.IsEmpty(nights.SelectMany(t => t.prints).Select(p => p.at).Where(inside), "a hoofprint inside what stands there");

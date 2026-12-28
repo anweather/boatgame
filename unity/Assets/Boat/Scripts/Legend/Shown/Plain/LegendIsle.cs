@@ -9,6 +9,7 @@ public sealed class LegendIsle
     public RocIsland roc;
     public RocSigns signs;
     public UnicornIsland unicorn;
+    public List<Vector3> solids;
     public System.Func<Vector2, bool> fresh;
 
     public static bool Holds(List<PlacedIsland> placed, System.Func<PlacedIsland, SiteGrant> grantOf, PlacedIsland p, LegendSettings settings) =>
@@ -32,13 +33,14 @@ public sealed class LegendIsle
         }
         else
         {
-            isle.unicorn = new UnicornIsland(seed, p.key, p.centre, Walked(shape, raised), sites?.draw, pace, hourShift, settings);
+            isle.solids = Solids(raised);
+            isle.unicorn = new UnicornIsland(seed, p.key, p.centre, Walked(shape, raised, isle.solids), sites?.draw, pace, hourShift, settings);
         }
         return isle;
     }
 
-    public static LegendGround Walked(IslandShape shape, RaisedIsland raised) =>
-        LegendGround.Of(shape, UnicornIsland.Cell, UnicornIsland.Steepest, Solids(raised), gone: raised.Of<BrokenCliffsStep.Made>().rock is { } rock ? at => rock.Changed(at.x, at.y) : null);
+    public static LegendGround Walked(IslandShape shape, RaisedIsland raised, List<Vector3> solids) =>
+        LegendGround.Of(shape, UnicornIsland.Cell, UnicornIsland.Steepest, solids, gone: raised.Of<BrokenCliffsStep.Made>().rock is { } rock ? at => rock.Changed(at.x, at.y) : null);
 
     public static List<Vector3> Solids(RaisedIsland raised)
     {
