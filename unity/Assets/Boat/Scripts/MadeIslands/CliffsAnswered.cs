@@ -19,7 +19,7 @@ public static class CliffsAnswered
     {
         if (plan.tall != null) return null;
         if (plan.Grown != null) return Asked(HomeRock, HomeRockSeed, System.Array.Find(Biomes.All, b => b.id == HomeBiome), CliffsKept.OfHome(plan, trees, palms, heights, n, step));
-        if (HomesLand.Under(plan.made) is not { } ground) return null;
+        if (HomesLand.Under(plan.made) is not { } ground || SeaFace.Is(ground.shape.recipe)) return null;
         var bare = plan.bare;
         var sites = (IslandWorld.Current.Source as MadeIslands)?.SitesOn(worldSeed, plan.made);
         var biome = ground.shape.recipe.biome;

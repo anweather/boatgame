@@ -226,7 +226,7 @@ public static class CityGround
                     if (len < 0.05f) continue;
                     var mid = (a + b) * 0.5f;
                     float bed = Mathf.Min(ground(mid), seaLevel - WallUnder);
-                    Slab(front, "Quay wall", new Vector3(mid.x, (bed + e.top) * 0.5f, mid.y), b - a, len, e.top - bed, WallThick, "Stone", looks?.wall);
+                    Built(front, "Quay wall", new Vector3(mid.x, e.top, mid.y), b - a, len, e.top - bed, WallThick, plan.theme.id, looks, k);
                     wallMetres += len;
                     walls++;
                 }
@@ -238,7 +238,7 @@ public static class CityGround
                     if (len < 0.05f) continue;
                     var mid = (a + b) * 0.5f;
                     float foot = Mathf.Min(Mathf.Min(ground(a), ground(b)), ground(mid)) - FillUnder;
-                    Slab(front, "Quay fill", new Vector3(mid.x, (foot + e.top) * 0.5f, mid.y), b - a, len, e.top - foot, (e.half + CityShore.FillPad) * 2f, "Stone", looks?.paved);
+                    Built(front, "Quay fill", new Vector3(mid.x, e.top, mid.y), b - a, len, e.top - foot, (e.half + CityShore.FillPad) * 2f, plan.theme.id, looks, k);
                     fillMetres += len;
                 }
                 foreach (var m in e.moorings)
@@ -297,6 +297,26 @@ public static class CityGround
         var drawn = KitDrawn.Draw(parent, "Deck slats", mesh, false);
         drawn.localPosition = new Vector3(deckTop.x - wide * 0.5f, 0f, deckTop.z - length * 0.5f);
         return n;
+    }
+
+    public const float CapThick = 0.14f, CapOver = 0.05f, CapSteps = 0.006f;
+
+    static void Built(Transform parent, string name, Vector3 top, Vector2 along, float length, float high, float wide, string theme, Looks? looks, int which)
+    {
+        float under = CapSteps * (which % 3), half = wide * 0.5f, end = length * 0.5f + 0.025f;
+        string wall = KitBuildings.StreetWall(theme) ?? looks?.wall ?? CityLooks.CliffWorn, cap = looks?.paved ?? wall;
+        var r = new KitRecipe(theme, "quay body", BuildingRole.Street, true, wide, length, which) { Bones = BoneForm.Plain };
+        r.Box(wall, new Vector3(-half, -high, -end), new Vector3(half, -CapThick, end));
+        r.Box(cap, new Vector3(-half - CapOver, -CapThick, -end), new Vector3(half + CapOver, -under, end));
+        var mesh = new KitMesh();
+        mesh.Add(r, Vector3.zero, Quaternion.identity);
+        if (KitBuildings.Grained(theme)) KitGrain.LaidAll(mesh);
+        var drawn = KitDrawn.Draw(parent, name, mesh, false);
+        drawn.localPosition = top;
+        drawn.localRotation = Quaternion.LookRotation(new Vector3(along.x, 0f, along.y));
+        var solid = drawn.gameObject.AddComponent<BoxCollider>();
+        solid.center = Vector3.down * (high * 0.5f);
+        solid.size = new Vector3(wide, high, length + 0.05f);
     }
 
     static void Slab(Transform parent, string name, Vector3 centre, Vector2 along, float length, float high, float wide, string look, string cityLook = null)

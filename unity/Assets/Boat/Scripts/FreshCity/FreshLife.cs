@@ -237,8 +237,8 @@ public sealed class FreshLife
 
     void ByTheWater()
     {
-        var along = new Vector2(plan.seaward.y, -plan.seaward.x);
-        string[] kinds = Recipe.things.shore;
+        if (!Boarded && !plan.lashed) PierLamps.Stand(plan);
+        var (along, kinds) = (new Vector2(plan.seaward.y, -plan.seaward.x), Recipe.things.shore);
         for (int k = 0; k < 12; k++)
         {
             float off = (k / 2 + 1) * 7.5f * (k % 2 == 0 ? 1f : -1f);
