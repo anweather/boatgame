@@ -931,7 +931,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             (Laid w, PlacedIsland p, Step step) next;
             lock (waiting)
             {
-                if (waiting.Count == 0)
+                if (waiting.Count == 0 || LowWork.Threads.Ended)
                 {
                     working--;
                     return;
@@ -959,7 +959,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             }
             if (next.w == null)
             {
-                System.Threading.Thread.Sleep((int)(LookAgainEvery * 1000f));
+                LowWork.Threads.Rest((int)(LookAgainEvery * 1000f));
                 continue;
             }
             world.MakingBegins();
