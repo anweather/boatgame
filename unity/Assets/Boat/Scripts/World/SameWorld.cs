@@ -53,6 +53,7 @@ public static class SameWorld
         new("village-weather", "the villages in all weathers"),
         new("song-in-pieces", "the old song's keepers", true),
         new("whales", "the whale half way"),
+        new("find-the-way", "the peg in the raft's rail and the streams' signs"),
         new("legends", "the giant bird and the glowing tracks"),
         new("no-arrow-at-sea", "no arrow on the chart out of sight of known land", true),
         new("dinosaurs", "the island of dinosaurs"),

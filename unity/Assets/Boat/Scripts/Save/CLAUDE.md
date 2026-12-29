@@ -129,6 +129,7 @@ puts the world back from it.
 - **The new home (`-new-home`, version 41):** `newHome`, `RisingDeeds.Text` (who came ashore when, the timber brought), through `Faces/NewHomeKept`; left out while empty, as the song is.
 - **The old song (`-song-in-pieces`, version 40):** `song`, `SongStory.Text`, through `Faces/SongKept`. Empty without the switch, and then no line of
   the save's text at all (`SaveGame.WithNoSong`), so a crew with none of it has the save it had before.
+- **The pegs in the rafts' rails (no version of its own):** `railPegs`, `RailPegPlan.Text`, a line a boat; no line at all while no peg is set. A save written without `-find-the-way` forgets them.
 - **What was brought to the three far towns (no version of its own):** `farTowns`, `CityBookText`, through `Faces/FarTownsKept`; no line at all while nothing was.
 - **What the great storm left of home (`-storm-over-home`, no version of its own):** `ruin`, `HomeVillageRuin.Text`, through `Faces/RuinKept`; no line at all
   while no storm has come (`SaveGame.WithNoRuin`).

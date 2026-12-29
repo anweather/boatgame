@@ -29,6 +29,7 @@ public static class Grips
         Grip.Horn => Kind.Carried,
         Grip.Painter => Kind.Carried,
         Grip.Peg => Kind.Bar,
+        Grip.RailPeg => Kind.Carried,
         Grip.Hatch => Kind.Bar,
         Grip.Rowing => Kind.Bar,
         Grip.HarpoonGun => Kind.Bar,

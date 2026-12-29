@@ -14,6 +14,7 @@ public partial class Sailor
         }
         FindLookingAt();
         FindPost();
+        FindCut();
         if (TakeARung(hand))
         {
             ClimbFrame(move, hand);

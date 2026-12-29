@@ -141,6 +141,7 @@ public static class CommandLine
         new("-glow-held", "world", "off: a glow on the mast in each lit spell of the clock, each its own sign", "#1343"),
         new("-gust-spares-lowered", "land", "1: on"),
         new("-sleeping-hill", "city", "off: no sleeping hill stands anywhere, and the city in the cave stands alone in the sea; on, three stand, the greatest over the city if that is on (near after it: at its near place; beach: one begins on its beach; near-beach: both)"),
+        new("-find-the-way", "boatplan", "off: no rail round the raft and no peg for it, no foam line, blue or combed weed at a stream, no green under an island's cloud, the swell as it was; on, the signs one finds a way by (#129)"),
         new("-first-lamp", "landplan", "on (D66); -not first-lamp: no lamp hangs at the camp somebody left on the island one wakes on (with -cay-made; hung on the raft's pole with -raft-made and -trade)"),
         new("-first-day-waits", "world", "on (D66); -not first-day-waits: in a new game the sun goes on while the raft is built, and the first crossing lies in the dark"),
         new("-hollow", "city", "off: the city in the cave stands nowhere"),

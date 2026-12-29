@@ -385,6 +385,7 @@ public partial class Sailor
         h.HeldBy = this;
         if (h.grip == Grip.Painter && boat != null && boat.Afloat.TiedTo != null) boat.Afloat.MakeFast(null, 0f);
         if (h.grip == Grip.Peg && h.Boat != null) h.Boat.Sharing.AskPeg();
+        if (h.grip == Grip.RailPeg && h.Boat != null) h.Boat.Gear.RailPeg.Ask(RailPegPlan.InTheLoop);
         if (h.grip == Grip.Hatch && h.Boat != null) h.Boat.Sharing.AskBatten();
         if (h.grip == Grip.HarpoonGun) triggerHeld = true;
     }
@@ -404,6 +405,13 @@ public partial class Sailor
             h.transform.localPosition = h.Rest;
             TieAt = null;
             tieTo = null;
+            return;
+        }
+        if (h.grip == Grip.RailPeg && h.Boat != null)
+        {
+            if (h.Boat == boat && MateHolding(h) == null) boat.Gear.RailPeg.Ask(cutUnder);
+            CutAt = null;
+            cutUnder = RailPegPlan.InTheLoop;
             return;
         }
         if (h.carried && boat != null)

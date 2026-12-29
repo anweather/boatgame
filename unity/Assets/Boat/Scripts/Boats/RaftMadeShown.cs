@@ -37,6 +37,8 @@ public static class RaftMadeShown
 
     public static bool HasMat(Boat boat) => Dresses(boat.design) && (stepsShown & 1 << (int)RaftStep.MatAndBox) != 0;
 
+    public static bool Carries(Boat boat, RaftStep step) => Dresses(boat.design) && (stepsShown & 1 << (int)step) != 0;
+
     public static bool WaitsForALamp(Boat boat) => Dresses(boat.design) && (stepsShown & 1 << (int)RaftStep.Lamp) == 0;
 
     public static bool IsDressed(Boat boat) => Dresses(boat.design);
@@ -222,6 +224,7 @@ public static class RaftMadeShown
             Object.Destroy(t.gameObject);
             Draw(look, boat);
             Rigged(look, boat);
+            boat.Gear.RailPeg.DrawAgain();
             return;
         }
     }

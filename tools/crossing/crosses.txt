@@ -47,6 +47,8 @@ BoatPlan/LashPlan.cs
 BoatPlan/OwnRaftPlan.cs
 BoatPlan/PlayerBlows.cs
 BoatPlan/PlayerHarm.cs
+BoatPlan/RailPegHeld.cs
+BoatPlan/RailPegPlan.cs
 BoatPlan/SailCloth.cs
 BoatPlan/Stowage.cs
 BoatPlan/StrainSign.cs
@@ -97,6 +99,7 @@ Boats/RaftSailMark.cs
 Boats/RaftSea.cs
 Boats/RaftSkins.cs
 Boats/RaftSteps.cs
+Boats/RailParts.cs
 Boats/Ramming.cs
 Boats/RollWatch.cs
 Boats/Sail.cs

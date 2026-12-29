@@ -340,7 +340,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     bool ArmFree(int i) => Holding[i] == null && !Laden[i] && Carrying == 0 && !Digging && HangingOn == null && Pulling == null && !CarriedElse.Now.Both && (!Swimming || SwumPlace.Now != null);
 
-    public bool AimsAtSomething => TieAt.HasValue || LookingAt != null || CouldHelp != null || LooseAt.HasValue || CouldBoard != null;
+    public bool AimsAtSomething => TieAt.HasValue || CutAt.HasValue || LookingAt != null || CouldHelp != null || LooseAt.HasValue || CouldBoard != null;
 
     Vector3? FreeHand(int i, Vector3 eyes, Quaternion body, Quaternion look)
     {
@@ -413,6 +413,18 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
             if (off < best) { best = off; tieTo = post; }
         }
         if (tieTo != null) TieAt = tieTo.Top;
+    }
+
+    public Vector3? CutAt { get; private set; }
+    int cutUnder;
+
+    void FindCut()
+    {
+        CutAt = null;
+        cutUnder = RailPegPlan.InTheLoop;
+        if (!RailPegPlan.On || boat == null || !System.Array.Exists(Holding, h => h != null && h.grip == Grip.RailPeg)) return;
+        cutUnder = boat.Gear.RailPeg.UnderTheLook(view.transform);
+        if (cutUnder != RailPegPlan.InTheLoop) CutAt = boat.Gear.RailPeg.CutInScene(cutUnder);
     }
 
     public Vector2 Moving { get; private set; }

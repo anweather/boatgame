@@ -2248,6 +2248,8 @@
     <GameModuleFile Include="$(Game)BoatPlan/OwnRaftPlan.cs"                              Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/PlayerBlows.cs"                              Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/PlayerHarm.cs"                               Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/RailPegHeld.cs"                              Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/RailPegPlan.cs"                              Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/SailCloth.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/ShipPlan.cs"                                 Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/ShipPlanDesign.cs"                           Module="boatplan" />
@@ -2472,6 +2474,7 @@
     <GameModuleFile Include="$(Game)Boats/RaftSea.cs"                                     Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftSkins.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftSteps.cs"                                   Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RailParts.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Ramming.cs"                                     Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RollWatch.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Sail.cs"                                        Module="boats" />

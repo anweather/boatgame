@@ -7,7 +7,7 @@ public static class HeldStuffs
         Grip.Horn => (TouchStuff.Shell, 0.6f),
         Grip.HarpoonGun => (TouchStuff.Iron, 12f),
         Grip.Bucket => (TouchStuff.Oak, 1.5f),
-        Grip.Peg => (TouchStuff.Oak, 0.3f),
+        Grip.Peg or Grip.RailPeg => (TouchStuff.Oak, 0.3f),
         Grip.Oar => (TouchStuff.Oak, 3.5f),
         Grip.Hatch or Grip.Spar => (TouchStuff.Oak, 9f),
         _ => (TouchStuff.Oak, 4f),
