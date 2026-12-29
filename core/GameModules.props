@@ -711,6 +711,7 @@
     <GameModuleFile Include="$(Game)Kit/AfarLight.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarPicture.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarProfile.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/AfarRoom.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarShape.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarSheet.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/AfarSides.cs"                                     Module="kit" />

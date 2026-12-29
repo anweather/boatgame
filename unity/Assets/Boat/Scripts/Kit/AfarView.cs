@@ -76,10 +76,13 @@ public sealed class AfarView
     readonly int wide, high;
 
     public int Wide => wide;
+
+    public int Count => wide * high;
+
     readonly Vector3 right, up, toward, middle;
     readonly float scale;
 
-    public AfarView(Vector3 toward, Vector3 lo, Vector3 hi, int dots)
+    public AfarView(Vector3 toward, Vector3 lo, Vector3 hi, int dots, AfarRoom room = null)
     {
         this.toward = toward;
         right = Vector3.Cross(Vector3.up, toward).normalized;
@@ -90,10 +93,8 @@ public sealed class AfarView
         scale = dots / (2f * Mathf.Max(Reach(right), Reach(up)));
         wide = Mathf.CeilToInt(Reach(right) * 2f * scale) + 2;
         high = Mathf.CeilToInt(Reach(up) * 2f * scale) + 2;
-        hit = new int[wide * high];
-        deep = new float[wide * high];
-        Array.Fill(hit, Nothing);
-        Array.Fill(deep, float.MinValue);
+        (hit, deep) = room?.Look(Count) ?? (new int[Count], new float[Count]);
+        for (int dot = 0; dot < Count; dot++) (hit[dot], deep[dot]) = (Nothing, float.MinValue);
     }
 
     public (float[] rows, float middle) Rows()
@@ -133,7 +134,7 @@ public sealed class AfarView
 
     Vector3[] seen = System.Array.Empty<Vector3>();
 
-    public void Covers(AfarSolid of, int first, uint[] into)
+    public void Covers(AfarRoom of, int first, uint[] into)
     {
         if (seen.Length < of.at.Count) seen = new Vector3[of.at.Count * 2];
         for (int i = 0; i < of.at.Count; i++) seen[i] = On(of.at[i]);

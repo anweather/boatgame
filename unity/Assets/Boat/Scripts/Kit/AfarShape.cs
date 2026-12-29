@@ -67,11 +67,13 @@ public sealed class AfarShape
 
     public int Soft() => softs++;
 
+    public static bool Apart(Vector3 a, Vector3 b) => (a - b).sqrMagnitude > Flat * Flat;
+
     void Laid(int soft, int chart, Vector3[] at, Vector2[] on)
     {
         var kept = new List<int>();
         for (int i = 0; i < at.Length; i++)
-            if ((at[i] - at[(i + 1) % at.Length]).sqrMagnitude > Flat * Flat) kept.Add(i);
+            if (Apart(at[i], at[(i + 1) % at.Length])) kept.Add(i);
         if (kept.Count >= 3) faces.Add(new Face(kept.ConvertAll(i => at[i]).ToArray(), kept.ConvertAll(i => on[i]).ToArray(), soft, chart));
     }
 
