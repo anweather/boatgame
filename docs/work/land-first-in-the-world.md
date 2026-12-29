@@ -187,7 +187,9 @@ The roof's gables, the giant's well roof and the volcano's stall are kits today'
 
 ## What is red on this branch, and why
 
-**None of the new cities' own tests is red** (Freshcity 136, Hulkcity 18, the ships' city in the world 18, the page's 9). **All 60 kept prints of the islands are green and none was taken again:** without the switch no island moves. The seven villages' meshes were taken again, for thin poles have fewer sides on purpose.
+**None of the new cities' own tests is red** (Freshcity 152, Hulkcity 18, the kits 262, and in the world 68: the ships' city, the starts of this page, one floor, people, boards and signs, the mushroom city with them). **All 60 kept prints of the islands are green and none was taken again:** without the switch no island moves. The seven villages' meshes were taken again, for thin poles have fewer sides on purpose.
+
+**One red is this branch's own:** `WhatStandsRoundTheEyeIsCheap...((24, chalk))`, today's chalk city in world 24, with every switch off: 230,292 triangles of walls and steps round the eye, 150,000 allowed. The walls' plain form is now drawn to 320 m, not 150 (`EarthworksLaid.PaintedTo`, 0c3e6cce8, the PC's mend for slabs seen from the water). It is a choice between a look and a cost that only the game's frame can settle, so neither the number nor the limit was touched here.
 
 These are red on `develop` (23de77597) as well, each run there, and were left:
 
