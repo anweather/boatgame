@@ -25,3 +25,9 @@ Then READY. If the hours are over before, push what stands and name the rest.
 # 17:05: the user's build is made TONIGHT, from what is on `batch/land-first` at 19:00 local (02:00 UTC)
 
 Push to `batch/land-first` only what is whole and tested, by 18:50 local (01:50 UTC). After that push to your own branch alone (514: make `feature/land-first-after-the-build` for it) until the curator says otherwise; nothing on `batch/land-first` may change under the PC's build.
+
+# 18:30: two reds of `batch/land-first`'s own, before anything else you have open
+
+The Mac finds in Tests.Landplan, red on `batch/land-first` 7b6527f8a without its own work: **TwoWorldsSideBySideMakeTheSameIslandsApart** and **SeedOneMakesTheKeptIslands**. The first comes first: two players must have the same land, so something a plan reads may be kept from one world to the next (a static, a cache whose key lacks the seed or the recipe). Find which, mend it at its cause, prove it with the switch off and on. The second: say which commit moved which island and whether that was meant; only then is a print taken again.
+
+Work on `feature/land-first-after-the-build` as said. If the first is a real fault that a player with the build would meet, push **TWO WORLDS** as soon as it is mended, by itself, small.
