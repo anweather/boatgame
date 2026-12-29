@@ -1,0 +1,86 @@
+{
+ "castle-island": {
+  "title": "The castle island",
+  "slug": "ddf507e0-b617-430f-b1f0-9cb44f39e145",
+  "shelf": "Far places",
+  "issue": 1823,
+  "says": "A Japanese castle island to walk in: sea gate, cherry way, rice, koi pond, castle"
+ },
+ "castle-town": {
+  "title": "Pinehold, the castle town",
+  "slug": "0bae7900-27ac-411d-92d4-bc1f403ad652",
+  "shelf": "Far places",
+  "issue": 1824,
+  "says": "A walled medieval town round Chambord to walk in"
+ },
+ "challenges-for-two": {
+  "title": "Challenges for two",
+  "slug": null,
+  "shelf": "Things to do",
+  "issue": 1782,
+  "says": ""
+ },
+ "finding-the-way": {
+  "title": "Finding the way",
+  "slug": null,
+  "shelf": "Things to do",
+  "issue": 129,
+  "says": ""
+ },
+ "river-to-follow": {
+  "title": "A river to follow",
+  "slug": null,
+  "shelf": "Land and water",
+  "issue": 1756,
+  "says": ""
+ },
+ "erosion": {
+  "title": "Water on an island",
+  "slug": "59ff90ac-5f15-4de7-8040-de31b88ab23d",
+  "shelf": "Land and water",
+  "issue": 1770,
+  "says": "What years of water do to an island"
+ },
+ "city-from-the-land": {
+  "title": "A city from the land",
+  "slug": "c21660d7-90a0-420e-8e10-1162d5066de1",
+  "shelf": "Cities",
+  "issue": 1794,
+  "says": "How a city grows out of its ground"
+ },
+ "three-cities": {
+  "title": "Three cities",
+  "slug": "481cefec-b8b0-4a40-a49c-cc3fd3c5b65c",
+  "shelf": "Cities",
+  "issue": 1735,
+  "says": "Above the clouds, in the cave, under the sea: leads to all their pages"
+ },
+ "ice-cave": {
+  "title": "An ice cave a raft can row into",
+  "slug": "ed20da1c-7222-422f-af2b-bdea68b09e79",
+  "shelf": "Land and water",
+  "issue": null,
+  "says": ""
+ },
+ "sand-bank-and-spires": {
+  "title": "A sand bank and spires in the sea",
+  "slug": "5fc726f1-33bf-4b9e-b93b-b9beabc4ebdc",
+  "shelf": "Land and water",
+  "issue": null,
+  "says": ""
+ },
+ "rocks": {
+  "title": "One good rock and its family",
+  "slug": "797493a0-0bad-4159-acb4-20a2755d28a4",
+  "shelf": "Land and water",
+  "issue": null,
+  "says": ""
+ },
+ "hearing-people-talk": {
+  "title": "Three ways to hear people talk",
+  "slug": "421b4e8b-a805-409e-be58-192648e788ae",
+  "shelf": "Things to do",
+  "issue": null,
+  "says": "Four ways of showing speech; one is to be chosen"
+ }
+}
