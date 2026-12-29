@@ -43,6 +43,10 @@ export function raft() {
   s.box(-1.15, 0.24, 0.55, 0.72, 0.36, 0.46, Dark); s.box(-1.15, 0.44, 0.55, 0.76, 0.05, 0.5, Pale);
   s.rod([1.2, 0.03, 0.2], [1.2, 0.3, 0.2], 0.13, 0.19, Clay, 12); s.rod([1.2, 0.3, 0.2], [1.2, 0.46, 0.2], 0.19, 0.08, Clay, 12);
   for (let k = 0; k < 3; k++) for (let i = 0; i < 14; i++) { const t = (i / 14) * 6.283, u = ((i + 1) / 14) * 6.283, r = 0.27 - k * 0.05; s.rod([-1.2 + Math.cos(t) * r, 0.05 + k * 0.05, -0.75 + Math.sin(t) * r], [-1.2 + Math.cos(u) * r, 0.05 + k * 0.05, -0.75 + Math.sin(u) * r], 0.028, 0.028, Rope, 5, false); }
+  for (const side of [-1, 1]) for (let k = 0; k < 11; k++) s.box(side * Rail.side, Rail.high + 0.032, -2.3 + k * 0.42, 0.06, 0.02, 0.022, [0.80, 0.66, 0.44, 0]);
+  for (let k = 0; k < 7; k++) if (k !== 3) s.box(-1.26 + k * 0.42, Rail.high + 0.032, Rail.bow, 0.022, 0.02, 0.06, [0.80, 0.66, 0.44, 0]);
+  s.rod([1.78, Rail.high, 0.9], [1.78, Rail.high + 0.68, 0.9], 0.016, 0.011, Pale, 6);
+  for (const [x, z] of [[-1.78, -1.88], [-1.78, -1.46], [1.78, 0.22]]) { s.rod([x, Rail.high, z], [x, Rail.high + 0.4, z], 0.0085, 0.006, [0.92, 0.84, 0.66, 0], 6); }
   s.rod([0, 0.3, Rail.stern + 0.02], [0, 0.98, Rail.stern + 0.02], 0.07, 0.06, Dark, 8);
   return s.corners;
 }
@@ -81,6 +85,12 @@ export function board(pin, rim, line, notches) {
     s.quad(at(t - 0.03, rim * 0.79, 0.0016), at(t + 0.03, rim * 0.79, 0.0016), at(t + 0.12, rim * 0.18, 0.0016), at(t - 0.12, rim * 0.18, 0.0016), red, [0, 1, 0]);
   }
   s.rod([0, 0, 0], [0, pin, 0], 0.0036, 0.0022, [0.90, 0.86, 0.76, 0], 8);
+  return s.corners;
+}
+
+export function ribbon() {
+  const s = new Shape(), red = [0.62, 0.10, 0.06, 0], w = (z) => Math.sin(z * 9) * 0.035;
+  for (let i = 0; i < 10; i++) { const a = i * 0.075, b = a + 0.075, h = 0.045 * (1 - i / 13), k = 0.045 * (1 - (i + 1) / 13); s.quad([w(a), -h, a], [w(b), -k, b], [w(b), k, b], [w(a), h, a], red); }
   return s.corners;
 }
 

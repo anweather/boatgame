@@ -1,13 +1,13 @@
 using UnityEngine;
 
-// The raft on a passage: she goes at her fair-weather pace, a little quicker and slower as the wind does, the sea she floats on carries her, and her bow never stays where it was put: it creeps off, slowly, now to one side and now to the other, by the seed and the clock, half as fast with somebody's mind on the helm and twice as fast with nobody's. A friend at the helm holds the heading he was last shown, by the feel of the swell.
+// The raft on a passage: she goes at her fair-weather pace, a little quicker and slower as the wind does, the sea she floats on carries her, and her bow never stays where it was put: it creeps off, slowly, now to one side and now to the other, by the seed and the clock, half as fast with somebody's mind on the helm and twice as fast with nobody's. A friend at the helm holds the heading he was last shown, by the feel of the swell, and loses a little of it as the hours go, so that somebody still has to look up.
 public static class WayRaft
 {
     public struct Settings
     {
-        public float turns, creeps, minded, left, friendTurns, friendOff;
+        public float turns, creeps, minded, left, friendTurns, friendOff, friendLoses;
 
-        public static Settings Usual => new Settings { turns = 9f, creeps = 1f, minded = 0.5f, left = 2f, friendTurns = 2f, friendOff = 3f };
+        public static Settings Usual => new Settings { turns = 9f, creeps = 1f, minded = 0.5f, left = 2f, friendTurns = 2f, friendOff = 3f, friendLoses = 0.3f };
     }
 
     public struct State
@@ -45,7 +45,7 @@ public static class WayRaft
         float creep = Creep(p, was.seconds) * by.creeps * dt, swell = WayPassage.Bearing(Swells.Far(p.seed, 9000.0 * p.number + was.seconds).toward), then = WayPassage.Bearing(Swells.Far(p.seed, 9000.0 * p.number + was.seconds + dt).toward);
         if (was.friend)
         {
-            next.shown = was.shown + Mathf.DeltaAngle(swell, then);
+            next.shown = was.shown + Mathf.DeltaAngle(swell, then) + creep * by.friendLoses;
             float wants = next.shown + by.friendOff * Mathf.Sin(was.seconds * 2f * Mathf.PI / 410f);
             next.heading = Toward(was.heading + creep * by.minded, wants, by.friendTurns * dt);
         }

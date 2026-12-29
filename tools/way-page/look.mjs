@@ -9,6 +9,12 @@ export const Shots = {
   slip: '', evening: '', noon: '', foam: '', cloud: '', dusk: '', night: '', grey: '', raised: '',
   board: `way.opens('noon'); way.does.board(); const n = way.now; way.held.turn = ((-n.heading + 540) % 360) - 180; way.held.notches = [n.bearing]; way.me.pitch = -0.72;`,
   peg: `way.opens('night'); way.held.pegs = [((-way.now.heading + 540) % 360) - 180]; way.me.pitch = -0.02;`,
+  friend: `way.opens('dusk'); way.does.friend(); way.me.z = 0.9; way.me.x = -0.9; way.me.yaw = 160; way.me.pitch = -0.06;`,
+  home: `way.opens('evening'); way.runs(24); way.me.yaw = ((way.now.home.way.x * 0 + Math.atan2(way.now.home.way.x, way.now.home.way.y) * 180 / Math.PI) - way.now.heading + 540) % 360 - 180; way.me.pitch = 0.02;`,
+  stream: `way.opens('foam'); way.runs(4); way.me.yaw = 60; way.me.pitch = -0.16;`,
+  streamlater: `way.runs(1.2);`,
+  birds: `way.opens('dusk'); way.me.z = 2.2; way.me.yaw = -12; way.me.pitch = 0.1; way.runs(1);`,
+  birdslater: `way.runs(1.5);`,
   down: `way.opens('foam'); way.me.pitch = -0.2;`,
   sail: `way.opens('noon'); way.me.pitch = 0.05; way.me.yaw = 12;`,
 };

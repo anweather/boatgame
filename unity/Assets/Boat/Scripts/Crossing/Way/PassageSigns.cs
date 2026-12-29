@@ -5,9 +5,9 @@ public static class PassageSigns
 {
     public struct Settings
     {
-        public float landWide, landHigh, nightSees, moonSees, cloudSeen, greenSeen, birdsOut, smokeSeen, foamSeen, streamLine;
+        public float landWide, landHigh, nightSees, moonSees, cloudSeen, greenSeen, birdsOut, smokeSeen, foamSeen, streamLine, fireSeen;
 
-        public static Settings Usual => new Settings { landWide = 0.0087f, landHigh = 0.0035f, nightSees = 0.25f, moonSees = 0.5f, cloudSeen = 5500f, greenSeen = 4200f, birdsOut = 3500f, smokeSeen = 3600f, foamSeen = 260f, streamLine = 2000f };
+        public static Settings Usual => new Settings { landWide = 0.0087f, landHigh = 0.0035f, nightSees = 0.25f, moonSees = 0.5f, cloudSeen = 5500f, greenSeen = 4200f, birdsOut = 3500f, smokeSeen = 3600f, foamSeen = 260f, streamLine = 2000f, fireSeen = 2700f };
     }
 
     public struct Seen
@@ -17,7 +17,7 @@ public static class PassageSigns
         public Vector2 swellToward, flow, wind, isleWay, foamWay;
     }
 
-    public const float EyeHeight = 2.4f, BirdsFrom = 16.8f, BirdsTo = 18.4f, CloudFrom = 9.5f, CloudTo = 19f;
+    public const float EyeHeight = 2.4f, BirdsFrom = 16.8f, BirdsTo = 18.4f, CloudFrom = 9.5f, CloudTo = 21f, CloudEases = 1.6f, CloudInTheDark = 0.45f, GreenTo = 18.8f;
 
     static float Shows(float away, float seen) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.75f * seen, seen, away));
 
@@ -55,9 +55,9 @@ public static class PassageSigns
         s.isleWay = to.sqrMagnitude > 1f ? to.normalized : Vector2.up;
         s.landAway = p.ToShore(at);
         s.land = Shows(s.landAway, LandSeen(p, s.night, by));
-        float day = Between(s.hour, CloudFrom, CloudTo, 0.7f), light = 1f - s.night;
-        s.cloud = p.cloud ? day * light * Shows(s.landAway, by.cloudSeen) : 0f;
-        s.green = p.lagoon ? light * Between(s.hour, 7f, 17.5f, 0.7f) * Shows(s.landAway, by.greenSeen) : 0f;
+        float day = Between(s.hour, CloudFrom, CloudTo, CloudEases), light = 1f - s.night;
+        s.cloud = p.cloud ? day * Mathf.Lerp(CloudInTheDark, 1f, light) * Shows(s.landAway, by.cloudSeen) : 0f;
+        s.green = p.lagoon ? light * Between(s.hour, 6.2f, GreenTo, 0.7f) * Shows(s.landAway, by.greenSeen) : 0f;
         s.birds = Between(s.hour, BirdsFrom, BirdsTo, 0.3f) * Shows(s.landAway, by.birdsOut);
         s.smoke = p.lived ? light * Shows(s.landAway, by.smokeSeen) : 0f;
         return s;
@@ -65,7 +65,7 @@ public static class PassageSigns
 
     public struct Home
     {
-        public float land, cloud, birds, away;
+        public float land, cloud, birds, fire, away;
         public Vector2 way;
     }
 
@@ -80,8 +80,9 @@ public static class PassageSigns
             away = away,
             way = to.sqrMagnitude > 1f ? to.normalized : Vector2.up,
             land = Shows(away, p.reach * Mathf.Lerp(by.nightSees, 1f, light)),
-            cloud = Between(hour, CloudFrom, CloudTo, 0.7f) * light * Shows(away, by.cloudSeen),
+            cloud = Between(hour, CloudFrom, CloudTo, CloudEases) * Mathf.Lerp(CloudInTheDark, 1f, light) * Shows(away, by.cloudSeen),
             birds = Between(hour, BirdsFrom, BirdsTo, 0.3f) * Shows(away, by.birdsOut),
+            fire = (1f - light) * Shows(away, by.fireSeen),
         };
     }
 }

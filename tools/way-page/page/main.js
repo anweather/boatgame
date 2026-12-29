@@ -1,13 +1,13 @@
 // The page: it hands the game's rules the hands and the clock, and draws what they answer. No rule of the passage is decided here; what is the page's own is how fast time runs, the eye on the deck and the drawing.
 import { cross3, drawn, eyeMatrix, mesh, program, refilled, told } from './gl.js';
 import { FarFrag, FarVert, SeaFrag, SeaVert, SkyFrag, SkyVert, SolidFrag, SolidVert, StarFrag, StarVert } from './shaders.js';
-import { Helm, Rail, arm, board, hand, homeLand, lowIsland, mate, peg, raft, tiller } from './shapes.js';
+import { Helm, Rail, arm, board, hand, homeLand, lowIsland, mate, peg, ribbon, raft, tiller } from './shapes.js';
 import { Sound } from './sound.js';
 import { chart } from './chart.js';
 import { Aboard } from './friends.js';
 
 const Deg = Math.PI / 180, $ = (id) => document.getElementById(id), clamp = (v, a, b) => Math.min(Math.max(v, a), b), by = PassageSigns_Settings$.Usual, sails = WayRaft_Settings$.Usual, at2 = (x, y) => Vector2$.make(x, y), at3 = (x, y, z) => Object.assign(Vector3$.fresh(), { x, y, z });
-const Paces = { slip: 3, hand: 5, sails: 20, runs: 60 }, TurnsSeen = 16, Arrives = 900, Gravity = 9.81, FeltTilt = 1.7, canvas = $('see'), gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
+const Paces = { slip: 3, hand: 5, sails: 20, runs: 60, dusk: 7 }, TurnsSeen = 16, Arrives = 900, ArrivesDark = 420, Gravity = 9.81, FeltTilt = 1.7, canvas = $('see'), gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
 if (!gl) document.body.textContent = 'This page needs WebGL 2, which this browser does not offer.';
 const sound = new Sound(), keys = new Set();
 const sky = program(gl, SkyVert, SkyFrag), sea = program(gl, SeaVert, SeaFrag), solid = program(gl, SolidVert, SolidFrag), star = program(gl, StarVert, StarFrag), far = program(gl, FarVert, FarFrag);
@@ -19,7 +19,7 @@ const seaMesh = (() => {
   for (let r = 0; r < rings; r++) for (let i = 0; i < round; i++) { const a = r * round + i, b = r * round + ((i + 1) % round), c = a + round, d = b + round; index.push(a, b, d, a, d, c); }
   return mesh(gl, [2], new Float32Array(at), new Uint32Array(index));
 })();
-const raftMesh = mesh(gl, solids, raft()), tillerMesh = mesh(gl, solids, tiller()), pegMesh = mesh(gl, solids, peg(Helm[1] - Rail.high)), handMesh = mesh(gl, solids, hand()), mateMesh = mesh(gl, solids, mate()), armMesh = mesh(gl, solids, arm()), boardMesh = mesh(gl, solids, new Float32Array(10), null, true), shadeMesh = mesh(gl, solids, new Float32Array(10), null, true), farMesh = mesh(gl, [3, 4], new Float32Array(7), null, true), starMesh = mesh(gl, [3, 4], new Float32Array(7), null, true);
+const raftMesh = mesh(gl, solids, raft()), tillerMesh = mesh(gl, solids, tiller()), pegMesh = mesh(gl, solids, peg(Helm[1] - Rail.high)), handMesh = mesh(gl, solids, hand()), mateMesh = mesh(gl, solids, mate()), armMesh = mesh(gl, solids, arm()), ribbonMesh = mesh(gl, solids, ribbon()), boardMesh = mesh(gl, solids, new Float32Array(10), null, true), shadeMesh = mesh(gl, solids, new Float32Array(10), null, true), farMesh = mesh(gl, [3, 4], new Float32Array(7), null, true), starMesh = mesh(gl, [3, 4], new Float32Array(7), null, true);
 
 let friends = null, p, s, signs, home, isleShape, homeShape, track, moored, ended = false, place = Places[0], clock = 0, wide = 1, tall = 1, reckoned = 0;
 const me = { x: 0, z: Helm[2], yaw: 0, pitch: -0.05 }, held = { board: false, turn: 40, notches: [], pegs: [], sits: false, cut: 0 };
@@ -73,7 +73,7 @@ const does = {
     else held.pegs = [...held.pegs.slice(-5), wrap(me.yaw)];
     shows();
   },
-  friend() { if (friends?.other) return; s.friend = !s.friend; s.shown = s.heading; shows(); },
+  friend() { if (friends?.other) return; s.friend = !s.friend || !atHelm(); s.shown = s.heading; shows(); },
   helm() { if (!follows()) return; friends.takes(); s.friend = false; Object.assign(me, { x: 0, z: Helm[2] }); shows(); },
   point() { if (friends?.other) friends.points = 3; else if (s.friend) s.shown = (((s.heading + me.yaw) % 360) + 360) % 360; },
   sit() { held.sits = !held.sits; if (held.sits) held.board = false; shows(); },
@@ -113,7 +113,7 @@ function steps(dt) {
     const c = Math.cos(me.yaw * Deg), n = Math.sin(me.yaw * Deg), l = Math.hypot(...walk), v = (1.5 * dt) / l;
     me.x = clamp(me.x + (walk[0] * c + walk[1] * n) * v, -1.5, 1.5); me.z = clamp(me.z + (walk[1] * c - walk[0] * n) * v, -2.45, 2.45);
   } else if (atHelm() && !s.friend && !follows()) { me.x += (0 - me.x) * Math.min(1, dt * 3); me.z += (Helm[2] - me.z) * Math.min(1, dt * 3); }
-  const pace = moored ? Paces.slip : held.board || (friends?.other?.board ?? null) !== null ? Paces.hand : held.sits && !follows() ? Paces.runs : Paces.sails, world = dt * pace;
+  const pace = moored ? Paces.slip : held.board || (friends?.other?.board ?? null) !== null ? Paces.hand : held.sits && !follows() ? Paces.runs : lerp(Paces.sails, Paces.dusk, soft(-0.12, -0.04, signs.sunWay.y) * soft(0.34, 0.24, signs.sunWay.y)), world = dt * pace;
   if (held.board) held.turn = wrap(held.turn + turn * 42 * dt);
   const was = s.heading, hands = WayRaft_Hands$.fresh();
   hands.busy = !atHelm() || held.board;
@@ -134,8 +134,8 @@ function steps(dt) {
   drift[0] -= wind.x * world * 0.00022; drift[1] -= wind.y * world * 0.00022;
   waves().forEach((w, i) => { phases[i][0] = (phases[i][0] - Math.sqrt(Gravity * w[2]) * dt + (w[0] * way[0] + w[1] * way[1]) * w[2] * gone * dt) % (2 * Math.PI); });
   const [, slope] = lifted(0, 0);
-  sound.step(clamp((slope[0] * way[0] + slope[1] * way[1]) * 22, 0, 1), signs.foam * soft(120, 10, signs.foamAway), Math.max(signs.birds, home.birds), blow);
-  if (!moored && signs.land > 0.3 && signs.landAway < Arrives) ends(true);
+  sound.step(clamp((slope[0] * way[0] + slope[1] * way[1]) * 22, 0, 1), Math.max(signs.foam * soft(120, 10, signs.foamAway), soft(1500, 400, signs.landAway) * 0.8), Math.max(signs.birds, home.birds), blow);
+  if (!moored && signs.land > 0.3 && signs.landAway < lerp(Arrives, ArrivesDark, signs.night)) ends(true);
 }
 
 function waves() {
@@ -169,13 +169,14 @@ function heapUniforms() {
 function farThings(eye) {
   const out = [], lay = (shape, way, d, strength) => { if (strength < 0.01) return; const r = [way.y, -way.x]; for (const [x, y, z, hue] of shape) out.push(way.x * (d - z) + r[0] * x, y, way.y * (d - z) + r[1] * x, ...hue, strength); };
   lay(homeShape, home.way, Math.max(home.away + 300, 340), home.land); lay(isleShape, signs.isleWay, Math.max(signs.landAway + p.radius * 0.4, 260), signs.land);
+  if (home.fire > 0.02) { const w = home.way, d = home.away + 260, r = [w.y, -w.x], y = 9, big = clamp(d * 0.0045, 2.2, 9) * (0.9 + 0.1 * Math.sin(clock * 9)), v = (q, h, k) => out.push(w.x * d + r[0] * q, y + h, w.y * d + r[1] * q, 26 * k, 10 * k, 2.6 * k, home.fire); for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283, b = ((i + 1) / 6) * 6.283; v(0, 0, 1); v(Math.cos(a) * big, Math.sin(a) * big, 0.25); v(Math.cos(b) * big, Math.sin(b) * big, 0.25); } }
   if (signs.smoke > 0.02) { const w = signs.isleWay, d = signs.landAway + p.radius, r = [w.y, -w.x], lean = (signs.wind.x * r[0] + signs.wind.y * r[1]) * 0.12; for (let i = 0; i < 26; i++) { const y = 8 + i * 8, z = y + 9, x = lean * i * i * 0.05 * 8, x2 = lean * (i + 1) * (i + 1) * 0.05 * 8, a = 3 + i * 1.5, b = 3 + (i + 1) * 1.5, hue = [0.42, 0.42, 0.43, 0.55 * signs.smoke * (1 - i / 26)], v = (q, h) => out.push(w.x * d + r[0] * q, h, w.y * d + r[1] * q, ...hue); v(x - a, y); v(x + a, y); v(x2 + b, z); v(x - a, y); v(x2 + b, z); v(x2 - b, z); } }
   for (const [share, to, who] of [[signs.birds, p.isle, p.seed * 991 + p.number + 5], [home.birds, p.home, 77]]) {
     if (share < 0.05) continue;
     const flock = []; Flying(who, at2(s.at.x - to.x, s.at.y - to.y), to === p.home ? WayPassage$.HomeRadius : p.radius, clock * 1.6 + 5000, flock);
     for (const b of flock) {
-      const x = b.at.x - (s.at.x - to.x), z = b.at.z - (s.at.y - to.y), d = Math.hypot(x, z); if (d > 1100) continue;
-      const g = Math.hypot(b.going.x, b.going.z) || 1, a = [b.going.x / g, b.going.z / g], r = [a[1], -a[0]], big = 0.8 * (1 + clamp(d - 60, 0, 900) / 260), flap = Math.sin(clock * 9 + b.beats * 40) * 0.5 * (Math.sin(clock * 0.9 + b.beats * 17) > -0.2 ? 1 : 0.12), y = b.at.y, hue = [0.10, 0.10, 0.12, share * soft(1100, 700, d)], v = (l, f, h) => out.push(x + r[0] * l * big + a[0] * f * big, y + h * big, z + r[1] * l * big + a[1] * f * big, ...hue);
+      const x = b.at.x - (s.at.x - to.x), z = b.at.z - (s.at.y - to.y), d = Math.hypot(x, z); if (d > 950) continue;
+      const g = Math.hypot(b.going.x, b.going.z) || 1, a = [b.going.x / g, b.going.z / g], r = [a[1], -a[0]], big = 0.8 * (1 + clamp(d - 40, 0, 900) / 190), flap = Math.sin(clock * 9 + b.beats * 40) * 0.5 * (Math.sin(clock * 0.9 + b.beats * 17) > -0.2 ? 1 : 0.12), y = b.at.y, hue = [0.10, 0.10, 0.12, share * soft(950, 600, d)], v = (l, f, h) => out.push(x + r[0] * l * big + a[0] * f * big, y + h * big, z + r[1] * l * big + a[1] * f * big, ...hue);
       for (const side of [-1, 1]) { v(0, 0.28, 0); v(0, -0.2, 0); v(side * 0.55, 0.1, 0.12 + flap * 0.5); v(side * 0.55, 0.22, 0.12 + flap * 0.5); v(side * 0.55, 0.0, 0.12 + flap * 0.5); v(side * 1.05, -0.12, flap); }
       v(0.07, 0.5, 0); v(-0.07, 0.5, 0); v(0, -0.45, 0);
     }
@@ -192,14 +193,15 @@ function draws() {
   const aspect = w / h, up = aspect > 1 ? 58 * Deg : 72 * Deg; tall = up; wide = aspect;
   const lay = raftLaid(), eye = through(lay, [me.x, Helm[1], me.z]), yaw = me.yaw * Deg, cp = Math.cos(me.pitch), own = [Math.sin(yaw) * cp, Math.sin(me.pitch), Math.cos(yaw) * cp], turnOnly = (v) => [0, 1, 2].map((i) => lay[i] * v[0] + lay[4 + i] * v[1] + lay[8 + i] * v[2]);
   const ahead = turnOnly(own), right = turnOnly([Math.cos(yaw), 0, -Math.sin(yaw)]), top = cross3(ahead, right), see = eyeMatrix(right, top, ahead, eye, up, aspect, 0.06, 9000), sunWay = signs.sunWay, sun = [sunWay.x, sunWay.y, sunWay.z];
-  const list = waves(), blow = Math.hypot(signs.wind.x, signs.wind.y) || 1, line = lineNow(), common = { uSun: sun, uNight: signs.night, uOver: signs.overcast, uMoon: p.moon, uSee: see, uEye: eye, uSunSeen: signs.sun, uTime: clock % 1000, uClock: clock % 100 };
+  const list = waves(), blow = Math.hypot(signs.wind.x, signs.wind.y) || 1, line = lineNow(), common = { uSun: sun, uNight: signs.night, uOver: signs.overcast, uMoon: p.moon, uSee: see, uEye: eye, uSunSeen: signs.sun, uTime: clock % 1000, uSwell: [signs.swellToward.x, signs.swellToward.y], uFlow: flowNow(), uClock: clock % 100 };
   gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-  gl.useProgram(sky.p); told(gl, sky, { ...common, uRight: right, uUp: top, uAhead: ahead, uWide: [Math.tan(up / 2) * aspect, Math.tan(up / 2)], uDrift: drift, uBank: signs.northBank, ...heapUniforms() });
+  const heaped = heapUniforms();
+  gl.useProgram(sky.p); told(gl, sky, { ...common, uRight: right, uUp: top, uAhead: ahead, uWide: [Math.tan(up / 2) * aspect, Math.tan(up / 2)], uDrift: drift, uBank: signs.northBank, ...heaped });
   gl.depthMask(false); gl.bindVertexArray(none); gl.drawArrays(gl.TRIANGLES, 0, 3);
   if (signs.star > 0.01 || signs.night > 0.05) {
     const lat = NightStars$.PoleStands(s.at.y), axis = (v) => { const q = NightStars$.ToWorld(v, signs.hour, lat); return [q.x, q.y, q.z]; };
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    gl.useProgram(star.p); told(gl, star, { ...common, uTurnX: axis(at3(1, 0, 0)), uTurnY: axis(at3(0, 1, 0)), uTurnZ: axis(at3(0, 0, 1)), uShown: soft(-0.05, -0.17, sun[1]) * (1 - 0.86 * soft(0.55, 0.85, signs.overcast)), uSize: (h / 900) * 1.5 });
+    gl.useProgram(star.p); told(gl, star, { ...common, uTurnX: axis(at3(1, 0, 0)), uTurnY: axis(at3(0, 1, 0)), uTurnZ: axis(at3(0, 0, 1)), uShown: soft(-0.05, -0.17, sun[1]) * (1 - 0.86 * soft(0.55, 0.85, signs.overcast)), uSize: (h / 900) * 1.5, uBank: signs.northBank, ...heaped });
     drawn(gl, starMesh, gl.POINTS); gl.disable(gl.BLEND);
   }
   gl.depthMask(true);
@@ -213,6 +215,9 @@ function draws() {
   put(raftMesh, lay);
   const t = -held.helm * 0.42 + Math.sin(clock * 0.7) * 0.02; put(tillerMesh, on([Math.cos(t), 0, -Math.sin(t)], [0, 1, 0], [Math.sin(t), 0, Math.cos(t)], [0, 0.98, Rail.stern + 0.05]));
   for (const deg of pegsNow()) { const a = deg * Deg, dx = Math.sin(a), dz = Math.cos(a), far1 = Math.min(Math.abs(dx) > 1e-4 ? Rail.side / Math.abs(dx) : 99, dz > 1e-4 ? (Rail.bow - Helm[2]) / dz : dz < -1e-4 ? (Rail.stern - Helm[2]) / dz : 99); put(pegMesh, on([dz, 0, -dx], [0, 1, 0], [dx, 0, dz], [dx * far1, Rail.high + 0.035, Helm[2] + dz * far1])); }
+  const blown = Math.atan2(signs.wind.x, signs.wind.y) - s.heading * Deg, bc = Math.cos(blown), bn = Math.sin(blown);
+  put(ribbonMesh, on([bc, 0, -bn], [0, 1, 0], [bn, 0.06 * Math.sin(clock * 5), bc], [1.78, Rail.high + 0.62, 0.9]));
+  if (s.friend && !friends?.other) { const t = 0.18; put(mateMesh, on([Math.cos(t), 0, -Math.sin(t)], [0, 1, 0], [Math.sin(t), 0, Math.cos(t)], [0.62, 0.05, -2.38])); put(armMesh, on([0.6, 0, -0.8], [0.45, 0.83, 0.34], [-0.66, -0.56, 0.5], [0.44, 1.38, -2.38])); }
   const o = friends?.other;
   if (o) {
     const [x, z] = o.stands, t = o.body[2] * Deg, r = [Math.cos(t), 0, -Math.sin(t)], a = [Math.sin(t), 0, Math.cos(t)], at = [x, 0.05, z], tip = o.points ? Math.max(o.body[3], 0.3) : -1.35, c = Math.cos(tip), n = Math.sin(tip), turn = (v) => [r[0] * v[0] + a[0] * v[2], v[1], r[2] * v[0] + a[2] * v[2]], hold = turn([0.21, 1.33, 0.02]);
@@ -229,6 +234,8 @@ function draws() {
     }
   }
 }
+
+function flowNow() { return Math.sign(p.currents.StreamWay_Vector2(s.at).x) || 1; }
 
 function lineNow() {
   const across = p.belts.Across(s.at), off = (across - Math.floor(across) - 0.5) * p.belts.width, line = off - Math.sign(off) * by.streamLine, e = 60, lean = (p.belts.Edge(s.at.x + e) - p.belts.Edge(s.at.x - e)) / (2 * e);

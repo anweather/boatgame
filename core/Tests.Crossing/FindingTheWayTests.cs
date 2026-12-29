@@ -50,7 +50,7 @@ public class FindingTheWayTests
     }
 
     [Test]
-    public void ABowLeftAloneWandersAndAFriendHoldsIt()
+    public void ABowLeftAloneWandersAndAFriendHoldsItFarBetter()
     {
         float alone = 0f, friend = 0f;
         for (int seed = 1; seed <= 20; seed++)
@@ -63,11 +63,11 @@ public class FindingTheWayTests
                 a = WayRaft.Step(a, new WayRaft.Hands { busy = true }, p, WayRaft.Settings.Usual, 1f);
                 b = WayRaft.Step(b, default, p, WayRaft.Settings.Usual, 1f);
                 alone = Mathf.Max(alone, Mathf.Abs(Mathf.DeltaAngle(a.heading, p.bearing)));
-                friend = Mathf.Max(friend, Mathf.Abs(Mathf.DeltaAngle(b.heading, b.shown)));
+                friend = Mathf.Max(friend, Mathf.Abs(Mathf.DeltaAngle(b.heading, p.bearing)));
             }
         }
         Assert.That(alone, Is.GreaterThan(60f));
-        Assert.That(friend, Is.LessThan(6f));
+        Assert.That(friend, Is.InRange(12f, 40f));
     }
 
     [Test]

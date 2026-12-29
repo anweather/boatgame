@@ -12,7 +12,7 @@
 | only Log | 28% | 7.1 km | 82% | 58 min | 97 min |
 | only Cord | 36% | 6.3 km | 77% | 57 min | 100 min |
 | only Cloud | 34% | 7.1 km | 76% | 58 min | 97 min |
-| only Green | 33% | 7.1 km | 76% | 58 min | 98 min |
+| only Green | 34% | 7.2 km | 76% | 58 min | 98 min |
 | only Birds | 33% | 7.0 km | 77% | 58 min | 98 min |
 | only Smoke | 31% | 7.1 km | 78% | 58 min | 97 min |
 | only Lee | 29% | 7.0 km | 78% | 58 min | 97 min |
@@ -38,7 +38,7 @@
 | without LowSun | 96% | 4.2 km | 14% | 38 min | 78 min |
 | without Board | 96% | 5.1 km | 12% | 38 min | 78 min |
 | without Star | 95% | 3.2 km | 14% | 45 min | 78 min |
-| without Swell | 94% | 4.5 km | 17% | 40 min | 80 min |
+| without Swell | 94% | 4.5 km | 18% | 40 min | 80 min |
 | without Mark | 80% | 4.8 km | 33% | 55 min | 81 min |
 | without Foam | 94% | 5.1 km | 13% | 51 min | 78 min |
 | without Cloud | 95% | 3.5 km | 13% | 47 min | 78 min |
@@ -48,8 +48,8 @@
 
 | who | arrive | the rest are off by | lost over ten minutes | and those for, the middle one | under way, of those who arrive |
 |---|---|---|---|---|---|
-| without LowSun | 99% | 3.5 km | 7% | 32 min | 77 min |
-| without Board | 99% | 4.6 km | 7% | 33 min | 77 min |
+| without LowSun | 99% | 3.5 km | 7% | 33 min | 77 min |
+| without Board | 99% | 4.6 km | 7% | 31 min | 77 min |
 | without Star | 99% | 6.0 km | 8% | 32 min | 77 min |
 | without Swell | 100% | 11.7 km | 7% | 22 min | 77 min |
 | without Mark | 90% | 4.5 km | 18% | 50 min | 78 min |
