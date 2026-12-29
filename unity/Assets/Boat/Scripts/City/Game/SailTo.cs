@@ -26,7 +26,7 @@ public sealed class SailTo : MonoBehaviour
         foreach (var place in SeaStarts.All(CommandLine.Given).Where(v => v.stands).GroupBy(v => v.rows))
             MenuRows.Place(place.Key, true, add =>
             {
-                if (here == null || here.arriving || Castaway.Instance == null || !Castaway.Instance.CanSkip) return;
+                if (here == null || here.arriving || !Castaway.MaySkip) return;
                 foreach (var to in place) add(to.row, () => here.StartCoroutine(here.PutToSea(to)));
             });
     }

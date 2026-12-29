@@ -9,7 +9,7 @@ public sealed class LongestFrameSaid : MonoBehaviour
     float behind;
     StopsSaid stops;
 
-    static bool Opening => Castaway.Instance != null && Castaway.Instance.Begun ? Castaway.Instance.Waiting : GameClock.RealSeconds < From;
+    static bool Opening => Castaway.HasBegun ? Castaway.Instance.Waiting : GameClock.RealSeconds < From;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()

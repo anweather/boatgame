@@ -170,7 +170,7 @@ public class CityStay : MonoBehaviour
         else
         {
             float ready = GameClock.Time + ReadyWithin;
-            while (GameClock.Time < ready && (Sailor.Mine == null || GroundHere.Now == null || !GroundHere.Now.Ready || Castaway.Instance == null || !Castaway.Instance.CanSkip)) yield return null;
+            while (GameClock.Time < ready && (Sailor.Mine == null || GroundHere.Now == null || !GroundHere.Now.Ready || !Castaway.MaySkip)) yield return null;
             yield return MeasurerWait.Game(3f);
         }
         var menu = FindAnyObjectByType<PauseMenu>();

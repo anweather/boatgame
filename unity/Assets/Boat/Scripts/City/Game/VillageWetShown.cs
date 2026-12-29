@@ -89,7 +89,7 @@ public sealed class VillageWetShown : MonoBehaviour
         if (now.Dry && !laid) return;
         if (!Laid()) return;
         Lamps(eye);
-        TownRain.Now(now, GameClock.Now, Village.Instance != null && Village.Instance.Lit ? LampBright : 0f, RenderSettings.ambientSkyColor.linear, RenderSettings.ambientEquatorColor.linear, RenderSettings.ambientGroundColor.linear, 0f);
+        TownRain.Now(now, GameClock.Now, Village.FireLit ? LampBright : 0f, RenderSettings.ambientSkyColor.linear, RenderSettings.ambientEquatorColor.linear, RenderSettings.ambientGroundColor.linear, 0f);
     }
 
     bool Laid()

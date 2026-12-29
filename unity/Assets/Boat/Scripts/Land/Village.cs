@@ -28,6 +28,8 @@ public partial class Village : MonoBehaviour
     public float seenFrom = 2700f;
 
     public static Village Instance { get; private set; }
+    public static Material FlameLook => Instance != null ? Instance.flameMaterial : null;
+    public static bool FireLit => Instance != null && Instance.Lit;
 
     public static System.Func<bool, float> FireBurns;
     public static System.Func<Vector3, bool> HearthBurns;

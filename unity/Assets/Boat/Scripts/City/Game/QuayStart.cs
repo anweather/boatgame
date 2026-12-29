@@ -22,7 +22,7 @@ public static class QuayStart
 
     public static float HoursTo(float hour, float now) => Mathf.Repeat(hour - now + 12f, 24f) - 12f;
 
-    public static bool MayGo => Crews.Here != null && (Castaway.Instance == null || !Castaway.Instance.Begun || Castaway.Instance.CanSkip);
+    public static bool MayGo => Crews.Here != null && (!Castaway.HasBegun || Castaway.MaySkip);
 
     public static bool Goes => Castaway.Instance is not { Begun: true } cast || cast.ReadyToJump();
 

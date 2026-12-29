@@ -42,7 +42,7 @@ public sealed class SomebodyKnows : MonoBehaviour
         Debug.Log("SHORES somebody always knows one, and something lies half way");
         MenuRows.Place(HalfWayRows, true, add =>
         {
-            if (Instance == null || Castaway.Instance == null || !Castaway.Instance.CanSkip || Instance.NextThing() is not { } thing) return;
+            if (Instance == null || !Castaway.MaySkip || Instance.NextThing() is not { } thing) return;
             add($"Sail to what lies half way: {HalfWay.Things[thing.thing]}", () => Instance.SailTo(thing));
         });
     }

@@ -38,7 +38,7 @@ public class CharmHands : MonoBehaviour
 
     public static ICharm Held(int hand) => held[hand];
 
-    public static bool HandFree(ILandCrew s, int hand) => held[hand] == null && !s.Holds(hand) && !(LooseThings.Instance != null && LooseThings.Instance.InHand(hand) != null);
+    public static bool HandFree(ILandCrew s, int hand) => held[hand] == null && !s.Holds(hand) && LooseThings.InMyHand(hand) == null;
 
     public static void Hold(int hand, ICharm charm) => held[hand] = charm;
 

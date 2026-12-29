@@ -428,8 +428,8 @@ public class CitiesInWorld : MonoBehaviour
         float until = GameClock.Time + 120f;
         while (GameClock.Time < until && Castaway.Instance == null) yield return null;
         if (Castaway.Instance != null && !Castaway.Instance.Begun) Castaway.Instance.Begin();
-        while (GameClock.Time < until && (Castaway.Instance == null || !Castaway.Instance.CanSkip)) yield return null;
-        if (Castaway.Instance == null || !Castaway.Instance.CanSkip) yield break;
+        while (GameClock.Time < until && !Castaway.MaySkip) yield return null;
+        if (!Castaway.MaySkip) yield break;
         if (CommandLine.Has(ShipFlag) && OwnRafts.Instance != null)
         {
             Castaway.Instance.SkipToRaft();

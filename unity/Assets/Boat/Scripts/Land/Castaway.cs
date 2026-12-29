@@ -55,6 +55,8 @@ public class Castaway : MonoBehaviour
     public int seed = 1;
 
     public static Castaway Instance { get; private set; }
+    public static bool HasBegun => Instance != null && Instance.Begun;
+    public static bool MaySkip => Instance != null && Instance.CanSkip;
     public static bool Wanted { get; private set; }
     public static bool StartsWrecked => !Application.isEditor && !CommandLine.Has("-aboard") && !CommandLine.Has("-bench");
 

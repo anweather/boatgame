@@ -31,7 +31,7 @@ public sealed class WarmAhead : MonoBehaviour
     bool darkBatch;
     float playedFrom = float.NaN;
 
-    static bool Dark => Castaway.Instance != null && Castaway.Instance.Begun && Castaway.Instance.Waiting;
+    static bool Dark => Castaway.HasBegun && Castaway.Instance.Waiting;
 
     public static string Kind => $"{Application.platform}-{SystemInfo.graphicsDeviceType}";
 
@@ -168,7 +168,7 @@ public sealed class WarmAhead : MonoBehaviour
 
     void Takes()
     {
-        if (Dark || Castaway.Instance == null || !Castaway.Instance.Begun) return;
+        if (Dark || !Castaway.HasBegun) return;
         if (float.IsNaN(playedFrom)) playedFrom = GameClock.RealSeconds;
         if (GameClock.RealSeconds - playedFrom < TakesFor) return;
         DriverTextsTaken.Now.Write();

@@ -41,7 +41,7 @@ public class StormArrival : MonoBehaviour
         Application.runInBackground = true;
         var sb = new StringBuilder();
         float from = GameClock.Time;
-        while ((Castaway.Instance == null || !Castaway.Instance.CanSkip || Sailor.Mine == null || Village.Instance == null || !theSky.Here) && GameClock.Time - from < 120f) yield return null;
+        while ((!Castaway.MaySkip || Sailor.Mine == null || Village.Instance == null || !theSky.Here) && GameClock.Time - from < 120f) yield return null;
         yield return Wait(4f);
         Castaway.Instance.SkipToVillage();
         yield return Wait(3f);

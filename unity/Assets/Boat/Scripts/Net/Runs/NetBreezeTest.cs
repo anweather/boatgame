@@ -16,7 +16,7 @@ public class NetBreezeTest : NetRun
     {
         using var cost = Cost.Of("NetBreezeTest.Update");
         if (Net == null) return;
-        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
+        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.MaySkip)
         {
             var c = Castaway.Instance;
             if (breezeStep == 0) { breezeStep = 1; testAt = GameClock.Time; }

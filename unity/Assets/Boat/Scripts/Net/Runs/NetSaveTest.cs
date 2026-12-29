@@ -14,7 +14,7 @@ public class NetSaveTest : NetRun
     {
         using var cost = Cost.Of("NetSaveTest.Update");
         if (Net == null) return;
-        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
+        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.MaySkip)
         {
             var menu = FindFirstObjectByType<PauseMenu>();
             if (saveStep == 0) { saveStep = 1; testAt = GameClock.Time; }

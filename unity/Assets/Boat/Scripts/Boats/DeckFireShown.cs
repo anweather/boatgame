@@ -32,7 +32,7 @@ public sealed class DeckFireShown
         set = of.Set;
         onTop = new bool[set.Count];
         for (int p = 0; p < onTop.Length; p++) onTop[p] = OpenDeck(set.SkinOf(p).name);
-        flames = PatchParticles.Made(of.transform, "Ship flames", FireOption.For(Village.Instance != null ? Village.Instance.FlameMaterial : null, "ship"), FlamesMost);
+        flames = PatchParticles.Made(of.transform, "Ship flames", FireOption.For(Village.FlameLook, "ship"), FlamesMost);
         PatchParticles.Flames(flames);
         FireOption.Streams(flames.GetComponent<ParticleSystemRenderer>());
         FireOption.Masses(flames);
