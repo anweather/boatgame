@@ -6,6 +6,7 @@ Air/GreatShadowNumbers.cs
 Air/LowHaze.cs
 Air/RocOutline.cs
 Air/RocSquare.cs
+Asks/AskMarks.cs
 Asks/AskToken.cs
 Asks/BroughtPlaces.cs
 Asks/BroughtThings.cs
@@ -26,8 +27,10 @@ Asks/NextShore.cs
 Asks/OpenHand.cs
 Asks/Parcels.cs
 Asks/RaftEarned.cs
+Asks/SendsOut.cs
 Asks/ShipCity.cs
 Asks/SlipPay.cs
+Asks/TokenPlace.cs
 Asks/TradePlaces.cs
 Asks/VillageAsks.cs
 BoatPlan/BoatWeight.cs
@@ -124,6 +127,7 @@ Chances/ChanceMoment.cs
 Chances/ChancesInPlay.cs
 Chances/FreakWaves.cs
 Chances/HeldGlow.cs
+Chart/ChartAsked.cs
 Chart/ChartCanvas.cs
 Chart/ChartCloth.cs
 Chart/ChartFarSigns.cs
@@ -132,6 +136,7 @@ Chart/ChartLettering.cs
 Chart/ChartLines.cs
 Chart/ChartLostMarks.cs
 Chart/ChartNames.cs
+Chart/ChartOutline.cs
 Chart/ChartRim.cs
 Chart/ChartRoom.cs
 Chart/ChartSettings.cs

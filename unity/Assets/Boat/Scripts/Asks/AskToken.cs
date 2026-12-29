@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What an ask's token shows, as numbers and as building kit parts, with no words (#1554, the user, 2026-11-26: show before telling): a pale slat on a cord with the thing wanted in a few plain shapes, a notch down its edge for each one asked, filled for each given, the pay as gold, silver and bronze discs, a hand's five to a row, and for an ask with a deadline a cord beside the slat burning up from its foot, as long as the time left, the slat's own length being all of it. The slat hangs from the origin with its face to +z; the discs are kept apart from the parts since the kit has no look for metal: each is drawn in its metal's own colour.
+// What an ask's token shows, as numbers and as building kit parts, with no words (#1554, #1568, the user, 2026-11-26: show before telling): a pale slat on a cord with the thing wanted in a few plain shapes, a notch down its edge for each one asked, filled for each given, the pay as gold, silver and bronze discs, a hand's five to a row, and for an ask with a deadline a cord beside the slat burning up from its foot, as long as the time left, the slat's own length being all of it. An ask that sends a crew to an island shows which (TokenPlace): its shore on a scrap of the chart's cloth, firm where the crew's chart has it, broken where it is only glimpsed, its name beneath if they have learned it; beside the thing to bring from there, or by itself when the shore is what is asked for, a notch then for each quarter of it. An island nobody has seen is a bird flying from home over the same cloth, north up as the chart is, with the sun coming up at its right edge and going down at its left. The slat hangs from the origin with its face to +z; the discs are kept apart from the parts since the kit has no look for metal: each is drawn in its metal's own colour.
 public enum CoinMetal
 {
     Gold,
@@ -27,6 +27,9 @@ public sealed class AskToken
     public const int DiscsARow = 5, DiscRows = 4;
     const float Face = Thick * 0.5f, PictureUp = -0.082f, PictureRight = -0.012f, DiscsUp = -0.147f, DiscsRight = -0.056f, NotchUp = -0.052f, CordRight = -0.082f;
 
+    const int AQuarter = ChartAsk.Whole / 4;
+    const float ClothWide = 0.098f, ClothHigh = 0.084f, SideCloth = 0.054f, ThingShare = 0.62f, Ink = 0.0032f, OnTheCloth = 0.003f;
+
     static readonly Color[] Metals = { new(0.95f, 0.7f, 0.16f), new(0.84f, 0.87f, 0.91f), new(0.6f, 0.3f, 0.13f) };
     static readonly float[] DiscWide = { 0.021f, 0.018f, 0.015f };
 
@@ -38,14 +41,19 @@ public sealed class AskToken
     public readonly List<BuiltParts.Part> parts = new();
     public readonly List<CoinDisc> discs = new();
 
-    public AskToken(Ask ask, double now)
+    readonly TokenPlace place;
+
+    public AskToken(Ask ask, double now, TokenPlace place = null)
     {
         this.ask = ask.id;
+        this.place = place;
         state = ask.state;
         var wanted = ask.steps[ask.steps.Count - 1];
-        what = wanted.what;
-        asked = wanted.need;
-        given = wanted.done;
+        what = SendsOut.Is(ask) ? ask.archetype : wanted.what;
+        if (SendsOut.Is(ask)) wanted = ask.steps[0];
+        int each = ask.archetype == ChartAsk.Kind ? AQuarter : 1;
+        asked = Mathf.Max(1, wanted.need / each);
+        given = wanted.done / each;
         gold = ask.reward.coins / Coins.Gold;
         silver = ask.reward.coins % Coins.Gold / Coins.Silver;
         bronze = ask.reward.coins % Coins.Silver;
@@ -53,7 +61,8 @@ public sealed class AskToken
         hasDeadline = !double.IsPositiveInfinity(due);
         timeLeft = hasDeadline ? Mathf.Clamp01((float)((due - now) / System.Math.Min(ask.lasts, due - ask.offered))) : 1f;
         Slat();
-        Thing();
+        if (place == null) Thing();
+        else Sent();
         Notches();
         Pay();
         if (hasDeadline) TimeCord();
@@ -94,6 +103,89 @@ public sealed class AskToken
                 Add(KitLook.Cloth, BuiltParts.Shape.Cask, middle + new Vector3(0f, -0.006f, 0.01f), new Vector3(Picture * 0.7f, 0.024f, Picture * 0.7f), Quaternion.Euler(-90f, 0f, 0f));
                 Add(KitLook.Rope, BuiltParts.Shape.Round, middle + new Vector3(0f, Picture * 0.36f, 0.01f), new Vector3(Picture * 0.3f, 0.02f, Picture * 0.12f), Quaternion.Euler(-90f, 0f, 0f));
                 break;
+        }
+    }
+
+    void Sent()
+    {
+        if (what == FindAsk.Kind || what == ChartAsk.Kind)
+        {
+            var middle = At(PictureRight, PictureUp, Face);
+            Scrap(middle, ClothWide, ClothHigh);
+            if (place.outline == null) TheWayTheBirdsFly(middle);
+            else Shore(middle, place.name == null ? ClothHigh * 0.42f : ClothHigh * 0.33f, ClothHigh * 0.36f, ClothWide);
+            return;
+        }
+        int from = parts.Count;
+        Thing();
+        var was = At(PictureRight, PictureUp, Face);
+        var to = At(PictureRight - ClothWide * 0.27f, PictureUp, Face);
+        for (int k = from; k < parts.Count; k++)
+        {
+            var p = parts[k];
+            parts[k] = Made(p.kind, p.look, p.shape, to + (p.at - was) * ThingShare, p.size * ThingShare, p.turn);
+        }
+        var beside = At(PictureRight + ClothWide * 0.25f, PictureUp, Face);
+        Scrap(beside, SideCloth, ClothHigh);
+        if (place.outline != null) Shore(beside, SideCloth * 0.42f, ClothHigh * 0.36f, SideCloth);
+    }
+
+    void Scrap(Vector3 middle, float wide, float high) => Add(KitLook.Cloth, BuiltParts.Shape.Box, middle, new Vector3(wide, high, 0.003f), Quaternion.identity);
+
+    void Stroke(Vector3 middle, Vector2 from, Vector2 to, float thick, KitLook look = KitLook.Opening)
+    {
+        var way = to - from;
+        if (way.sqrMagnitude < 1e-10f) return;
+        var half = (from + to) * 0.5f;
+        Add(look, BuiltParts.Shape.Box, middle + At(half.x, half.y, OnTheCloth), new Vector3(way.magnitude + thick * 0.6f, thick, 0.002f), Quaternion.Euler(0f, 0f, -Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg));
+    }
+
+    void Shore(Vector3 middle, float round, float nameDown, float wide)
+    {
+        foreach (var s in place.outline)
+        {
+            Vector2 a = s.from * round, b = s.to * round;
+            if (s.known >= Charted.Aloft) Stroke(middle, a, b, Ink);
+            else Stroke(middle, Vector2.Lerp(a, b, 0.28f), Vector2.Lerp(a, b, 0.72f), Ink * 0.62f);
+        }
+        if (place.name == null) return;
+        float size = Mathf.Min(0.0021f, wide * 0.92f / (place.name.Length * ChartLettering.LetterWide));
+        var corner = new Vector2(-(place.name.Length * ChartLettering.LetterWide - 1f) * size * 0.5f, -nameDown - ChartLettering.LetterHigh * size * 0.5f);
+        foreach (var (a, b) in ChartLettering.StrokesOf(place.name)) Stroke(middle, corner + a * size, corner + b * size, size * 0.9f);
+    }
+
+    void TheWayTheBirdsFly(Vector3 middle)
+    {
+        const float SunOff = ClothWide * 0.5f - 0.004f, FlownOff = 0.026f;
+        var way = new Vector2(Mathf.Sin(place.bearing * Mathf.Deg2Rad), Mathf.Cos(place.bearing * Mathf.Deg2Rad));
+        Stroke(middle, new Vector2(-0.006f, -0.004f), new Vector2(0.006f, -0.004f), Ink);
+        Stroke(middle, new Vector2(-0.0075f, 0.001f), new Vector2(0f, 0.008f), Ink);
+        Stroke(middle, new Vector2(0.0075f, 0.001f), new Vector2(0f, 0.008f), Ink);
+        for (int k = 0; k < 2; k++) Stroke(middle, way * (0.012f + 0.005f * k), way * (0.0145f + 0.005f * k), Ink * 0.7f);
+        Sun(middle, new Vector2(SunOff, 0f), true);
+        Sun(middle, new Vector2(-SunOff, 0f), false);
+        var at = way * FlownOff;
+        var side = new Vector2(-way.y, way.x);
+        foreach (int wing in new[] { -1, 1 })
+        {
+            Stroke(middle, at + way * 0.003f, at + side * (wing * 0.008f) + way * 0.0045f, Ink);
+            Stroke(middle, at + side * (wing * 0.008f) + way * 0.0045f, at + side * (wing * 0.014f) - way * 0.003f, Ink * 0.8f);
+        }
+        Stroke(middle, at - way * 0.006f, at + way * 0.007f, Ink * 1.1f);
+    }
+
+    void Sun(Vector3 middle, Vector2 at, bool comesUp)
+    {
+        Add(KitLook.Resin, BuiltParts.Shape.Cask, middle + At(at.x, at.y, OnTheCloth), new Vector3(0.014f, 0.014f, 0.002f), Quaternion.identity);
+        if (!comesUp)
+        {
+            foreach (int k in new[] { -1, 0, 1 }) Stroke(middle, at + new Vector2(-0.0085f, k * 0.004f), at + new Vector2(0.0085f, k * 0.004f), Ink * 0.45f);
+            return;
+        }
+        for (int k = -2; k <= 2; k++)
+        {
+            var ray = new Vector2(-Mathf.Cos(k * 0.6f), Mathf.Sin(k * 0.6f));
+            Stroke(middle, at + ray * 0.009f, at + ray * 0.0135f, Ink * 0.55f, KitLook.Resin);
         }
     }
 

@@ -202,3 +202,5 @@ City/Scene/ShipsLaid.cs works every ship's shapes on all workers at once (LowWor
 HulkCity/HulkBodies.cs makes the ships from their kit recipes, on which the turner falls over (the bone kit's statics wait for each other), on every worker at once
 HulkCity/HulkCitiesFirst.cs marks its recipes by the code's assemblies and hands on to LandFirstCities, which cannot run there
 HulkCity/HulkTold.cs asks the city's theme for its kinds of building, and the turner falls over the bone kit's statics (as FittedOut)
+Asks/ChartTells.cs keeps a ChartDeeds, which numbers its places by the islands' plan and so reaches the grown home island's ground
+Chart/ChartCoast.cs asks an island's plan how high it stands, and the grown home island reads its heights through List.CopyTo(float[])

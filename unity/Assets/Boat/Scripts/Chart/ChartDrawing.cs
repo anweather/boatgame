@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The chart drawn (H10, H12), in ink on a wide (4 by 3) bark cloth, a layer over the one before: the cloth and the sea sailed over (ChartCloth), each island as it was charted (ChartIslands), the world's icy edges (ChartRim), each boat's way (ChartLines), the settlements and the names learned (ChartLettering), then the border, the wind rose and the knotted cord (ChartRim), all on one ChartCanvas. Rows run from the top (north) down; Unity's texture rows run up.
+// The chart drawn (H10, H12), in ink on a wide (4 by 3) bark cloth, a layer over the one before: the cloth and the sea sailed over (ChartCloth), each island as it was charted (ChartIslands), the world's icy edges (ChartRim), each boat's way (ChartLines), the settlements and the names learned (ChartLettering), the marks handed in to be drawn on it in red (ChartAsked), then the border, the wind rose and the knotted cord (ChartRim), all on one ChartCanvas. Rows run from the top (north) down; Unity's texture rows run up.
 public sealed class ChartPicture
 {
     public int width, height;
@@ -13,7 +13,7 @@ public sealed class ChartPicture
 
 public static class ChartDrawing
 {
-    public static ChartPicture Draw(Chart chart, string arrowOf = null, bool afoot = false, ChartMark mark = null, ChartRoom room = null)
+    public static ChartPicture Draw(Chart chart, string arrowOf = null, bool afoot = false, ChartMark mark = null, ChartRoom room = null, IReadOnlyList<AskedMark> asked = null)
     {
         room ??= new ChartRoom();
         var s = chart.settings;
@@ -41,6 +41,7 @@ public static class ChartDrawing
         ChartLettering.Places(chart, cv, PX, PY, drawnBoxes);
         ChartFarSigns.Draw(chart, cv, PX, PY);
         ChartLettering.Names(chart, cv, mpp, PX, PY, grown);
+        if (asked != null) ChartAsked.Draw(chart, cv, mpp, PX, PY, grown, asked);
         ChartRim.Border(cv);
         ChartRim.Rose(cv);
         var picture = new ChartPicture { width = w, height = h, metresAPixel = mpp, spanWidth = spanW, centreX = cx, centreY = cy, leastIslandPixels = look.leastIslandShare * w };

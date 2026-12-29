@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crew's chart told as deeds (#228, D25): looked at after each feed, it says what is new since the last look: an island on the chart for the first time is Sighted, once ever; each of its sixteen sides newly known from aloft or better is Charted, in hundredths of its shore, all sixteen making exactly a hundred whatever their order; and a landing, which the game says as it tells the chart, is Reached. Every deed is at the island's place, by the number home's asks know it by (AskPlaces). It keeps nothing of its own to save: what the chart already holds as this is made is where the first look starts. The chart held up at a board is given there once a holding.
+// The crew's chart told as deeds (#228, D25): looked at after each feed, it says what is new since the last look: an island on the chart for the first time is Sighted, once ever; each of its sixteen sides newly known from aloft or better is Charted, in hundredths of its shore, all sixteen making exactly a hundred whatever their order; and a landing, which the game says as it tells the chart, is Reached. Every deed is at the island's place, by the number home's asks know it by (AskPlaces). It keeps nothing of its own to save: what the chart already holds as this is made is where the first look starts. The chart held up at a board is ChartTells' to say.
 public sealed class ChartDeeds
 {
     public const string ChartGood = "chart";
@@ -12,7 +12,6 @@ public sealed class ChartDeeds
     readonly Dictionary<long, int> told = new();
     readonly List<Deed> news = new();
     readonly List<long> landings = new();
-    bool shown;
 
     public ChartDeeds(Chart chart)
     {
@@ -62,13 +61,4 @@ public sealed class ChartDeeds
         landings.Clear();
         return news;
     }
-
-    public bool ChartShown(int place, double now, out Deed gave)
-    {
-        gave = new Deed(DeedKind.Gave, ChartGood, place, 1, now);
-        if (shown) return false;
-        return shown = true;
-    }
-
-    public void ChartPutAway() => shown = false;
 }

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Home's asks in play (#1554, D25), one a crew, kept by the host: home's closed economy, the crew's journal, the crew's own coins (CrewHoards), the stall (HomeStall), the city's yard where the ship is built (ShipCity, when the game hands it in; Quote, PayTheYard, BeginOnTheirWord and SettleWithTheWright are a player at the yard), what the village gives (VillageGift: the cloth it lays on the board of an evening, in the purse of whoever takes it) and each village's own board and what it has promised (VillageAsks), home's from the start and another's once it is open. Advance steps the economy each game day, lets asks lapse and has each village lay its day's board; Take, GiveUp, Tell and Collect are the hand on a token, the thing on the mat and the coins from the giver's own chest into the purse of whoever collects. A thing given is counted once, to the ask soonest due, and goes into the chest of the village it is given at (a chart shown at the board stays the crew's, a parcel goes to whoever it is for); for a thing gathered or caught the giving is the whole ask, so it may be laid two at a time and in any order. A day that has turned puts the settled asks away, their standing kept, so what is saved does not grow. A parcel (Parcels) is taken at one village's board and paid at the other's; lost, it is owned up to at the board it came from and nothing is held against anybody (OwnUp). What home's people ask from their own hands is kept beside it all (HandAsks) and is never on the board.
+// Home's asks in play (#1554, D25), one a crew, kept by the host: home's closed economy, the crew's journal, the crew's own coins (CrewHoards), the stall (HomeStall), the city's yard where the ship is built (ShipCity, when the game hands it in; Quote, PayTheYard, BeginOnTheirWord and SettleWithTheWright are a player at the yard), what the village gives (VillageGift: the cloth it lays on the board of an evening, in the purse of whoever takes it) and each village's own board and what it has promised (VillageAsks), home's from the start and another's once it is open. Advance steps the economy each game day, lets asks lapse and has each village lay its day's board; Take, GiveUp, Tell and Collect are the hand on a token, the thing on the mat and the coins from the giver's own chest into the purse of whoever collects. A thing given is counted once, to the ask soonest due, and goes into the chest of the village it is given at (a chart shown at the board stays the crew's, a parcel goes to whoever it is for); for a thing gathered or caught the giving is the whole ask, so it may be laid two at a time and in any order. A day that has turned puts the settled asks away, their standing kept, so what is saved does not grow. A parcel (Parcels) is taken at one village's board and paid at the other's; lost, it is owned up to at the board it came from and nothing is held against anybody (OwnUp). Which island it sends a crew to see, and that a chart's ask starts from what is drawn already, is SendsOut's, when play sets it (sending). What home's people ask from their own hands is kept beside it all (HandAsks) and is never on the board.
 public sealed class CrewAsks
 {
     public const int ReserveMilli = 250;
@@ -39,6 +39,7 @@ public sealed class CrewAsks
     }
 
     public readonly NextShore shore;
+    public SendsOut sending;
     public readonly RaftEarned raft = new();
 
     public CrewAsks(int worldSeed, IAskWorld sea, AskPace pace = null, ShipCity city = null)
@@ -148,6 +149,7 @@ public sealed class CrewAsks
         if (ask == null || !OnABoard(ask) || now > ask.until || !journal.Take(ask, now)) return false;
         takers[ask.id] = player ?? "";
         shore.Took(ask);
+        sending?.CatchesUp(ask);
         return true;
     }
 
@@ -255,5 +257,7 @@ public sealed class CrewAsks
 
     public int SettleWithTheWright(string player) => yard == null ? -1 : yard.Settle(economy, yard.city, Purse(player));
 
-    public List<AskToken> Tokens(double now) => Hanging().ConvertAll(a => new AskToken(a, now));
+    public AskToken Token(Ask ask, double now) => new(ask, now, sending?.Shows(ask));
+
+    public List<AskToken> Tokens(double now) => Hanging().ConvertAll(a => Token(a, now));
 }
