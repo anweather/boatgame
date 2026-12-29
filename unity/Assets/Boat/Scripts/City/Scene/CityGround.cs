@@ -294,6 +294,7 @@ public static class CityGround
         }
         var mesh = new KitMesh();
         mesh.Add(r, Vector3.zero, Quaternion.identity);
+        if (CommandLine.Has(KitBuildings.WholeFlag)) KitGrain.LaidAll(mesh);
         var drawn = KitDrawn.Draw(parent, "Deck slats", mesh, false);
         drawn.localPosition = new Vector3(deckTop.x - wide * 0.5f, 0f, deckTop.z - length * 0.5f);
         return n;

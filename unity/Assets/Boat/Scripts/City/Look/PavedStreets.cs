@@ -9,7 +9,7 @@ public sealed partial class PavedStreets
     public const float Tile = 64f, Mingles = 5f, Over = CityPaving.Above, KerbWide = 0.44f, KerbOver = 0.018f, SquareOver = 0.035f, Ledge = 0.24f, Skirt = 0.62f, Sunk = -0.07f, Hidden = 0.12f, Fine = 0.5f, FineWithin = 0.8f, Coarse = 2f, WallClear = 0.27f, WallUnder = 0.16f, DoorHalf = 0.55f, Reach = 7f, EarthUnderFrom = 1.5f, ShelfEdge = 0.15f, Rooted = 0.012f, Eases = 8f, EasesLeast = 3f, Passes = 1.2f, Mouths = 1.6f;
     public const string Flag = "-paved-streets";
     public const int KerbStones = 200, Seed = 488;
-    const float Cell = 8f;
+    const float Cell = 8f, EndsWithin = 1.6f;
     const int Stride = 6;
 
     public struct Corner
@@ -115,6 +115,7 @@ public sealed partial class PavedStreets
         foreach (var b in blocks)
         {
             Grid(b.sets);
+            foreach (var ends in RunOut(b)) Grid(ends);
             if (b.kerb == null) drawnOn[b.piece] = b;
         }
         foreach (var c in tiles.Values.Where(c => c.triangles.Count > 0))
@@ -262,7 +263,7 @@ public sealed partial class PavedStreets
         var best = new Hit { piece = piece, edge = float.NegativeInfinity };
         if (from == 1) Segment(piece, 1, p, ref best);
         if (to == last && last > 1) Segment(piece, last, p, ref best);
-        if (first > until) return best;
+        if (first > until) return Ended(best, p);
         float least = piece.half + Reach;
         for (int k = first; k <= until; k += Stride) least = Mathf.Min(least, (piece.line[k] - p).magnitude + 1e-3f);
         for (int k = first; k <= until;)
@@ -271,7 +272,17 @@ public sealed partial class PavedStreets
             least = Mathf.Min(least, off);
             k += off > least ? Mathf.Max(1, (int)((off - least) / Fine)) : 1;
         }
-        return best;
+        return Ended(best, p);
+    }
+
+    static Hit Ended(Hit h, Vector2 p)
+    {
+        if (h.piece == null || h.edge <= 0f) return h;
+        int last = h.piece.line.Length - 1;
+        float from = Vector2.Dot(p - h.piece.line[0], h.piece.way[0]), left = Vector2.Dot(h.piece.line[last] - p, h.piece.way[last]);
+        if (h.along < EndsWithin && from < 0f) h.edge = Mathf.Min(h.edge, from);
+        if (h.piece.Length - h.along < EndsWithin && left < 0f) h.edge = Mathf.Min(h.edge, left);
+        return h;
     }
 
     static float Segment(Piece piece, int k, Vector2 p, ref Hit best)
@@ -290,13 +301,12 @@ public sealed partial class PavedStreets
 
     static bool AtEnd(in Hit h, Piece other, int end) => !h.piece.square && (end == 0 ? h.along : h.piece.Length - h.along) < 2f * (h.piece.half + (other.square ? 2f : other.half)) + 1f;
 
+    static bool GivesWay(in Hit h, Piece to) => h.piece.yields[0].Contains(to) && AtEnd(h, to, 0) || h.piece.yields[1].Contains(to) && AtEnd(h, to, 1);
+
     static bool Wins(in Hit a, in Hit b)
     {
-        for (int end = 0; end < 2; end++)
-        {
-            if (b.piece.yields[end].Contains(a.piece) && AtEnd(b, a.piece, end)) return true;
-            if (a.piece.yields[end].Contains(b.piece) && AtEnd(a, b.piece, end)) return false;
-        }
+        bool mine = GivesWay(a, b.piece), theirs = GivesWay(b, a.piece);
+        if (mine != theirs) return theirs;
         return a.piece.order != b.piece.order ? a.piece.order < b.piece.order : a.piece.line[0].x != b.piece.line[0].x ? a.piece.line[0].x < b.piece.line[0].x : a.piece.line[0].y < b.piece.line[0].y;
     }
 
@@ -326,6 +336,14 @@ public sealed partial class PavedStreets
         foreach (var h in found)
             if (h.piece != piece && h.edge > deepest && Wins(h, mine)) deepest = h.edge;
         return deepest;
+    }
+
+    static Hit Owner(List<Hit> found)
+    {
+        var best = new Hit { edge = -9f };
+        foreach (var h in found)
+            if (h.edge >= Within && (best.piece == null || Wins(h, best))) best = h;
+        return best;
     }
 
     public PavingAt At(Vector2 p) => At(p, About(p), FromWalls(p));
