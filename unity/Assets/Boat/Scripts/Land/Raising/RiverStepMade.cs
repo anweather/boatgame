@@ -10,7 +10,7 @@ public sealed partial class RiverRaisingStep : RaisingStep
         public RiverThings things;
         public List<RiverThings.Piece>[] laid;
         public List<PlantedPiece> grown;
-        public IslandPlantStand.Laid stood;
+        public IslandPlantStand.Laid[] stood;
     }
 
     public override int MakeOrder => 28;
@@ -27,9 +27,15 @@ public sealed partial class RiverRaisingStep : RaisingStep
         g.laid = new List<RiverThings.Piece>[3];
         LowWork.For(0, g.laid.Length, k => g.laid[k] = g.things.Made(k));
         g.grown = RiverGrowth.Grow(ground.land, g.things);
-        var sheet = CutLeaves.On ? IslandLeaves.Of("downs") : null;
-        g.stood = IslandPlantStand.Lay(g.grown, island.Centre, sheet);
-        IslandPlantStand.Prepare(g.grown, sheet);
+        g.stood = new[] { Stood(g.grown.FindAll(p => p.kind != IslandPlant.Birch), "downs"), Stood(g.grown.FindAll(p => p.kind == IslandPlant.Birch), "pines") };
+
+        IslandPlantStand.Laid Stood(List<PlantedPiece> pieces, string biome)
+        {
+            var sheet = CutLeaves.On ? IslandLeaves.Of(biome) : null;
+            IslandPlantStand.Prepare(pieces, sheet);
+            return IslandPlantStand.Lay(pieces, island.Centre, sheet);
+        }
+
         g.water = water.Result;
         foreach (var course in ground.land.courses)
             foreach (var fall in course.falls)

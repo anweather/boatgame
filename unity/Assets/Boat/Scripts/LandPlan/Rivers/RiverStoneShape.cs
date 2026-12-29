@@ -90,75 +90,39 @@ public static class RiverStoneShape
         foreach (int k in tris) piece.tris.Add(from + k);
     }
 
-    public static void Into(RiverThings.Piece piece, in RiverFall fall, int seed, Color rock, int level)
-    {
-        int rows = level == 0 ? 30 : level == 1 ? 15 : 6, across = level == 0 ? 56 : level == 1 ? 28 : 10, from = piece.at.Count;
-        float high = fall.High + 1.6f, half = fall.half + 3.4f;
-        var side = new Vector2(-fall.way.y, fall.way.x);
-        var c = Color.Lerp(rock, new Color(0.55f, 0.52f, 0.46f), 0.35f).linear;
-        var at = new Vector3[(rows + 1) * (across + 1)];
-        for (int r = 0; r <= rows; r++)
-            for (int a = 0; a <= across; a++)
-            {
-                float u = (a / (float)across * 2f - 1f) * half, off = Mathf.Abs(u) - fall.half, down = r / (float)rows * high, top = off > 0f ? Mathf.Min(off * 0.55f + 0.1f, 1.0f) : -0.12f;
-                float joint = u / 0.9f + 0.6f * RiverNoise.Along(seed, down / 1.3f), bed = down / 0.62f + 0.5f * RiverNoise.Along(seed + 1, u / 1.7f);
-                int j = Mathf.FloorToInt(joint), b = Mathf.FloorToInt(bed);
-                float crack = Mathf.Min(Mathf.Min(joint - j, j + 1 - joint) * 0.9f, Mathf.Min(bed - b, b + 1 - bed) * 0.62f), block = 0.42f * RiverNoise.Hash(seed + 2, j, b) - 0.18f * RiverNoise.Ease(0.09f, 0f, crack) + 0.09f * RiverNoise.At(seed + 3, u / 0.35f, down / 0.35f);
-                float leans = 0.1f + 0.16f * down + (off > 0f ? 0.42f * off : -0.2f * (1f - u * u / (fall.half * fall.half))), y = fall.top + top - down;
-                var p = fall.at + side * u + fall.way * (leans + block - 0.25f - RiverNoise.Ease(0.35f, 0f, down) * 0.7f);
-                at[r * (across + 1) + a] = new Vector3(p.x, y, p.y);
-            }
-        var normal = new Vector3[at.Length];
-        for (int r = 0; r < rows; r++)
-            for (int a = 0; a < across; a++)
-            {
-                int k = r * (across + 1) + a;
-                foreach (var (x, y, z) in new[] { (k, k + 1, k + across + 1), (k + 1, k + across + 2, k + across + 1) })
-                {
-                    var n = Vector3.Cross(at[y] - at[x], at[z] - at[x]);
-                    (normal[x], normal[y], normal[z]) = (normal[x] + n, normal[y] + n, normal[z] + n);
-                    piece.tris.AddRange(new[] { from + x, from + y, from + z });
-                }
-            }
-        for (int k = 0; k < at.Length; k++)
-        {
-            float u = Mathf.Abs((k % (across + 1)) / (float)across * 2f - 1f) * half, spray = RiverNoise.Ease(fall.half + 1.1f, fall.half + 0.1f, u), tone = RiverNoise.Hash(seed + 4, k % (across + 1) / 5, k / (across + 1) / 4);
-            piece.at.Add(at[k]);
-            piece.normal.Add(normal[k].normalized);
-            piece.tint.Add(new Vector4(c.r, c.g, c.b, RiverThings.Stone));
-            piece.more.Add(new Vector4(Mathf.Lerp(Mathf.Clamp(at[k].y - fall.foot, 0.02f, 2f), 0.02f, spray), 0.4f * tone, 1.4f, 0.3f));
-        }
-    }
-
     public static void Into(RiverThings.Piece piece, RiverWall wall, Color rock, int level)
     {
-        float every = level == 0 ? 0.7f : level == 1 ? 1.2f : 3f;
+        float every = (level == 0 ? 0.55f : level == 1 ? 1.1f : 3f) * Mathf.Max(wall.blocks, level == 0 ? 0.45f : 0.6f), one = wall.blocks, tallest = 0f;
         var line = new List<Vector2>();
         for (int k = 1; k < wall.line.Count; k++)
         {
             int parts = Mathf.CeilToInt((wall.line[k] - wall.line[k - 1]).magnitude / every);
             for (int n = 0; n < parts; n++) line.Add(Vector2.Lerp(wall.line[k - 1], wall.line[k], n / (float)parts));
         }
-        for (int round = 0; round < (int)(5f / every); round++)
+        for (int round = 0; round < (one < 1f ? 2 : (int)(5f / every)); round++)
             for (int k = 1; k < line.Count - 1; k++) line[k] = line[k] * 0.5f + (line[k - 1] + line[k + 1]) * 0.25f;
-        int rows = Mathf.CeilToInt(wall.high / every), cap = 5, across = line.Count - 1, from = piece.at.Count, seed = wall.seed;
+        var tops = new float[line.Count];
+        for (int k = 0; k < tops.Length; k++) tallest = Mathf.Max(tallest, tops[k] = Mathf.Max(wall.top(line[k]) - wall.foot, 0.1f));
+        int rows = Mathf.CeilToInt(tallest / every), cap = 5, across = line.Count - 1, from = piece.at.Count, seed = wall.seed;
         var at = new Vector3[(rows + cap + 1) * (across + 1)];
         GridRows.Each(across + 1, a =>
         {
             var way = (line[Mathf.Min(a + 2, across)] - line[Mathf.Max(a - 2, 0)]).normalized;
             var out_ = new Vector2(way.y, -way.x);
-            float s = a * every, skyline = wall.high + 3.2f * RiverNoise.Along(seed, s / 13f) + 1.6f * RiverNoise.Along(seed + 1, s / 4.1f), bulge = 2.4f * RiverNoise.Along(seed + 2, s / 11f), hollow = (line[a] - wall.hollow).magnitude;
+            float s = a * every / one, skyline = tops[a] / one, bulge = 2.4f * RiverNoise.Along(seed + 2, s / 11f), hollow = (line[a] - wall.hollow).magnitude;
             for (int r = 0; r <= rows + cap; r++)
             {
-                float h = Mathf.Min(r / (float)rows, 1f) * skyline, dip = h + 0.05f * s;
-                float bed = dip / 3.1f + 0.35f * RiverNoise.Along(seed + 3, s / 9f), joint = s / 2.7f + 0.55f * RiverNoise.Along(seed + 4, h / 4f) + 0.4f * RiverNoise.Hash(seed + 5, Mathf.FloorToInt(bed), 1);
+                float h = Mathf.Min(r / (float)rows, 1f) * skyline, dip = h + 0.07f * s + 2.2f * RiverNoise.Along(seed + 14, h / 6.5f);
+                float bed = dip / 3.1f + 0.35f * RiverNoise.Along(seed + 3, s / 9f), joint = (s + 2.3f * RiverNoise.Along(seed + 4, s / 7f)) / Mathf.Lerp(2f, 4.6f, RiverNoise.Hash(seed + 5, Mathf.FloorToInt(bed), 2)) + 3f * RiverNoise.Hash(seed + 5, Mathf.FloorToInt(bed), 1) + 0.25f * RiverNoise.Along(seed + 15, h / 2.7f);
                 int b = Mathf.FloorToInt(bed), j = Mathf.FloorToInt(joint);
                 float fb = bed - b, fj = joint - j, crack = Mathf.Min(Mathf.Min(fj, 1f - fj) * 2.7f, Mathf.Min(fb, 1f - fb) * 3.1f);
-                float block = 1.1f * RiverNoise.Hash(seed + 6, j, b) + 0.5f * RiverNoise.Hash(seed + 7, Mathf.FloorToInt(joint * 2.1f), Mathf.FloorToInt(bed * 2.4f)) - 0.55f * RiverNoise.Ease(0.34f, 0f, crack) + 0.22f * RiverNoise.At(seed + 8, s / 0.9f, h / 0.9f);
-                float into = 0.115f * h + 0.55f * b * 0.5f - 0.35f * fb, cave = wall.hollowDeep * RiverNoise.Ease(wall.hollowWide, wall.hollowWide * 0.35f, hollow) * RiverNoise.Ease(wall.hollowHigh, wall.hollowHigh * 0.6f, h - 1.5f * RiverNoise.Along(seed + 9, s / 2.3f));
+                float block = 1.5f * RiverNoise.Hash(seed + 6, j, b) + 0.6f * RiverNoise.Hash(seed + 7, Mathf.FloorToInt(joint * 2.1f), Mathf.FloorToInt(bed * 2.4f)) - 0.5f * RiverNoise.Ease(0.3f, 0f, crack) + 0.14f * RiverNoise.At(seed + 8, s / 0.9f, h / 0.9f);
+                float into = (0.115f * h + 0.275f * b - 0.35f * fb) * wall.leans, cave = wall.hollowDeep * RiverNoise.Ease(wall.hollowWide, wall.hollowWide * 0.35f, hollow) * RiverNoise.Ease(wall.hollowHigh, wall.hollowHigh * 0.6f, h - 1.5f * RiverNoise.Along(seed + 9, s / 2.3f)) / one;
                 float past = Mathf.Max(r - rows, 0) * 2.6f;
-                var p = line[a] + out_ * (bulge + block - into - cave - past);
-                at[r * (across + 1) + a] = new Vector3(p.x, wall.foot + h - 0.12f * past + (past > 0f ? 0.8f * RiverNoise.At(seed + 10, p.x / 3f, p.y / 3f) : 0f), p.y);
+                var p = line[a] + out_ * ((bulge + block - into - cave) * one - past * Mathf.Min(one * 1.6f, 1f));
+                float high = wall.foot + h * one - 0.12f * past * one + (past > 0f ? 0.8f * one * RiverNoise.At(seed + 10, p.x / 3f, p.y / 3f) : 0f);
+                if (r > rows) high = Mathf.Min(high, Mathf.Lerp(high, wall.under(p) - 0.25f, (r - rows) / (float)cap));
+                at[r * (across + 1) + a] = new Vector3(p.x, high, p.y);
             }
         });
         var normal = new Vector3[at.Length];
@@ -175,12 +139,12 @@ public static class RiverStoneShape
             }
         for (int k = 0; k < at.Length; k++)
         {
-            float s = k % (across + 1) * every, h = at[k].y - wall.foot, bed = (h + 0.05f * s) / 3.1f + 0.35f * RiverNoise.Along(seed + 3, s / 9f), tone = RiverNoise.Hash(seed + 11, Mathf.FloorToInt(bed), 3), streak = RiverNoise.Ease(0.15f, 0.6f, RiverNoise.Along(seed + 12, s / 1.7f) + 0.4f * RiverNoise.Along(seed + 13, h / 7f));
+            float s = k % (across + 1) * every / one, h = (at[k].y - wall.foot) / one, bed = (h + 0.05f * s) / 3.1f + 0.35f * RiverNoise.Along(seed + 3, s / 9f), tone = RiverNoise.Hash(seed + 11, Mathf.FloorToInt(bed), 3), streak = RiverNoise.Ease(0.15f, 0.6f, RiverNoise.Along(seed + 12, s / 1.7f) + 0.4f * RiverNoise.Along(seed + 13, h / 7f));
             var c = Color.Lerp(Color.Lerp(rock, new Color(0.60f, 0.56f, 0.49f), 0.25f + 0.5f * tone), new Color(0.27f, 0.27f, 0.25f), 0.45f * streak).linear;
             piece.at.Add(at[k]);
             piece.normal.Add(normal[k].normalized);
-            piece.tint.Add(new Vector4(c.r, c.g, c.b, RiverThings.Stone));
-            piece.more.Add(new Vector4(Mathf.Max(h - 1.2f, 0.3f), 0.4f * tone, 1.4f, 0.3f));
+            piece.tint.Add(new Vector4(c.r, c.g, c.b, RiverThings.Wall));
+            piece.more.Add(new Vector4(one < 1f ? Mathf.Clamp((h - 1.4f) * one, 0.02f, 3f) : Mathf.Max(h - 1.2f, 0.3f), 0.4f * tone, 1.4f, 0.3f));
         }
     }
 

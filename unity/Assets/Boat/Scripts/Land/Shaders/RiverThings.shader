@@ -64,6 +64,12 @@ Shader "Boat/River Things"
                 float footprint = length(fwidth(p)), fine = saturate(1.4 - footprint * 60.0), middling = saturate(1.4 - footprint * 9.0);
                 float over = i.more.x, broad = Noise(p * 2.7), grit = lerp(0.5, Noise(p * 23.0), middling);
                 float wet = 1.0 - smoothstep(0.03, 0.12, over + 0.09 * (broad - 0.5) + 0.03 * (grit - 0.5));
+                [branch] if (i.tint.w > 0.1 && i.tint.w < 0.5)
+                {
+                    float3 flat_ = cross(ddy(p), ddx(p));
+                    flat_ *= dot(flat_, view) > 0.0 ? -1.0 : 1.0;
+                    n = normalize(lerp(n, flat_ / max(length(flat_), 1e-6), 0.72));
+                }
                 half3 c;
                 float gloss = 0.0;
                 if (i.tint.w < 0.5)

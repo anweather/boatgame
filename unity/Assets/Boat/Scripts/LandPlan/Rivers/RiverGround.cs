@@ -44,8 +44,9 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
         var here = land.At(local);
         if (!here.near) return look;
         sand = Mathf.Max(sand, (here.sand - 0.5f) * 2f * MadeLooks.SandHeld);
+        if (look == MadeLook.Sea && here.ground > -0.6f) sand = MadeLooks.SandHeld;
         if (here.sand > 0.5f) return MadeLook.Beach;
-        return look is MadeLook.Road or MadeLook.Sea && here.ground > 0f ? MadeLook.Low : look;
+        return look == MadeLook.Road ? MadeLook.Low : look == MadeLook.Sea && here.ground > -0.6f ? MadeLook.Beach : look;
     }
 
     public MadeLook GroundAt(Vector2 local)

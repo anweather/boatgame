@@ -12,7 +12,7 @@ public sealed partial class RiverRaisingStep
         internal bool[] falling;
         internal Mesh[][] lying;
         internal Vector2[][] corners;
-        internal IslandPlantStand stand;
+        internal IslandPlantStand[] stands;
     }
 
     public const float WaterWithin = 1600f;
@@ -90,8 +90,9 @@ public sealed partial class RiverRaisingStep
         }
         if (island.owner.forestTree is { } material)
         {
-            foreach (var _ in IslandPlantStand.MeshesInParts(g.stood, PlantsStep.MeshesMsAFrame)) yield return null;
-            g.stand = new IslandPlantStand(island.plan, g.stood, material);
+            foreach (var laid in g.stood)
+                foreach (var _ in IslandPlantStand.MeshesInParts(laid, PlantsStep.MeshesMsAFrame)) yield return null;
+            g.stands = System.Array.ConvertAll(g.stood, laid => new IslandPlantStand(island.plan, laid, material));
         }
         foreach (var p in g.grown)
             if (p.stem > 0f) SolidTrunks.Add(g.land, IslandPlantsStep.SolidIslandTrees, island.Centre + p.at, island.Centre + p.at + Vector3.up * (SolidTrunks.High + 0.5f), p.stem, p.kind.ToString());
@@ -156,9 +157,11 @@ public sealed partial class RiverRaisingStep
                 if (RiverThings.LevelAt(g.corners[level][k], from) != level) continue;
                 Graphics.DrawMesh(g.lying[level][k], m, things, 0, eye, 0, null, level < 2, true);
             }
-        if (g.stand == null) return;
-        g.stand.hills = island.Of<LandShownStep.Made>().hills;
-        g.stand.Draw(eye);
+        foreach (var stand in g.stands ?? System.Array.Empty<IslandPlantStand>())
+        {
+            stand.hills = island.Of<LandShownStep.Made>().hills;
+            stand.Draw(eye);
+        }
     }
 
     public override void Drop(RaisedIsland island)
@@ -170,8 +173,8 @@ public sealed partial class RiverRaisingStep
         foreach (var course in g.land.courses)
             foreach (var fall in course.falls) GorgeHeard.Forget(GorgeRaisingStep.KeyOf(island) + 1 + fall.lip);
         SolidTrunks.Drop(g.land, IslandPlantsStep.SolidIslandTrees);
-        g.stand?.Release();
-        g.stand = null;
+        foreach (var stand in g.stands ?? System.Array.Empty<IslandPlantStand>()) stand.Release();
+        g.stands = null;
         foreach (var mesh in g.waters ?? System.Array.Empty<Mesh>()) RaisedIsland.Destroy(mesh);
         foreach (var level in g.lying ?? System.Array.Empty<Mesh[]>())
             foreach (var mesh in level) RaisedIsland.Destroy(mesh);

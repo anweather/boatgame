@@ -27,13 +27,14 @@ public sealed class RiverStill
         return into * shelf + Mathf.Max(deep - all * shelf, 0f) * RiverNoise.Ease(0.12f, 0.95f, into / all);
     }
 
-    public float Rise(float outside) => kind == Kind.Lake ? outside * 0.09f + Mathf.Max(outside - 5f, 0f) * 0.25f : kind == Kind.Spring ? outside * 0.22f + Mathf.Max(outside - 2.5f, 0f) * 0.5f : outside * 0.8f + Mathf.Max(outside - 2f, 0f) * 0.9f;
+    public float Rise(float outside) => kind == Kind.Lake ? outside * 0.09f + Mathf.Max(outside - 5f, 0f) * 0.25f : kind == Kind.Spring ? outside * 0.22f + Mathf.Max(outside - 2.5f, 0f) * 0.5f : Mathf.Min(outside, 0.5f) * 0.5f + Mathf.Max(outside - 0.5f, 0f) * 3.2f;
 }
 
 public sealed class RiverWall
 {
     public readonly List<Vector2> line = new();
-    public float foot, high, hollowWide, hollowHigh, hollowDeep;
+    public float foot, blocks = 1f, leans = 1f, hollowWide = 0.1f, hollowHigh = 0.1f, hollowDeep;
+    public Func<Vector2, float> top, under;
     public Vector2 hollow;
     public int seed;
 }
@@ -233,9 +234,13 @@ public sealed partial class RiverLand
             cut = beyond * 0.1f + 0.06f * RiverNoise.Wave(beyond / 3.1f) * Mathf.Clamp01(beyond) + Mathf.Max(beyond - wide, 0f) * 0.45f;
         }
         float rise = Mathf.Lerp(plain, cut, sharp);
-        rise = Mathf.Lerp(rise, beyond * 0.75f, s.fall);
-        return Mathf.Lerp(rise, beyond * 0.06f + Mathf.Max(beyond - 13f, 0f) * 0.22f, s.sand);
+        rise = Mathf.Lerp(rise, beyond * 0.5f, s.fall) + Mathf.Max(beyond - 5.5f, 0f) * 0.85f;
+        return Mathf.Lerp(rise, beyond * 0.06f + Dune(p.along, beyond) + Mathf.Max(beyond - 13f, 0f) * 0.22f, s.sand);
     }
+
+    float Sandy(Vector2 p, float sand) => sand <= 0f || sand >= 1f ? sand : RiverNoise.Ease(0.38f, 0.62f, sand + 0.3f * RiverNoise.At(seed + 40, p.x / 3.7f, p.y / 3.7f) + 0.14f * RiverNoise.At(seed + 41, p.x / 1.1f, p.y / 1.1f));
+
+    float Dune(float place, float beyond) => RiverNoise.Ease(4f, 9f, beyond) * (0.45f + 0.45f * RiverNoise.At(seed + 38, place / 5.3f, beyond / 4.1f) + 0.2f * RiverNoise.At(seed + 39, place / 1.9f, beyond / 1.7f));
 
     public bool WaterNear(Vector2 p)
     {
@@ -303,10 +308,10 @@ public sealed partial class RiverLand
             here.quick = Mathf.Max(here.quick, s.quick);
             here.still = Mathf.Max(here.still, s.pool * (1f - s.quick));
             float slack = s.pool * (1f - s.fall) * RiverNoise.Ease(0.4f, 0.9f, deep / Mathf.Max(s.deep, 0.1f)) * RiverNoise.Ease(0.035f, 0.01f, s.steep);
-            here.gravel = 1f - 0.8f * s.sand;
+            here.gravel = 1f - 0.8f * Sandy(p, s.sand);
             here.coarse = Mathf.Max(here.coarse, RiverNoise.Ease(0.12f, 0.45f, s.stone));
             here.mud = Mathf.Max(here.mud, 0.3f * slack);
-            here.sand = Mathf.Max(here.sand, s.sand);
+            here.sand = Mathf.Max(here.sand, Sandy(p, s.sand));
             here.bare = 1f;
             return;
         }
@@ -319,7 +324,7 @@ public sealed partial class RiverLand
         float laid = bar * (1f - RiverNoise.Ease(Bar * 0.55f, Bar, over + ragged)), edge = (1f - RiverNoise.Ease(0.12f, 0.4f, over + ragged)) * (1f - RiverNoise.Ease(0.5f, 1.6f, beyond + ragged * 3f)), stony = s.fall * (1f - RiverNoise.Ease(1.2f, 3.2f, beyond + ragged * 5f));
         here.gravel = Mathf.Max(here.gravel, Mathf.Max(laid, Mathf.Max(edge, stony)) * (1f - s.sand));
         here.coarse = Mathf.Max(here.coarse, Mathf.Max(stony, RiverNoise.Ease(0.16f, 0.5f, s.stone) * (0.5f + 0.5f * edge)));
-        here.sand = Mathf.Max(here.sand, s.sand * (1f - RiverNoise.Ease(9f, 15f, beyond)));
+        here.sand = Mathf.Max(here.sand, Sandy(p, s.sand) * (1f - RiverNoise.Ease(9f, 15f, beyond)));
         here.bare = Mathf.Max(here.bare, Mathf.Max(here.gravel, here.sand));
     }
 
@@ -352,7 +357,7 @@ public sealed partial class RiverLand
         }
         else if (still.kind == RiverStill.Kind.Spring)
         {
-            float sandy = RiverNoise.Ease(0.2f, 1.6f, into + ragged);
+            float sandy = RiverNoise.Ease(-1.2f, 1.8f, into + ragged);
             here.sand = Mathf.Max(here.sand, sandy);
             here.gravel = Mathf.Max(here.gravel, shore) * (1f - sandy);
             here.coarse = Mathf.Max(here.coarse, 0.7f * shore);

@@ -1,4 +1,4 @@
-// A river's course as real ones run (#1756), from a few places it must pass with the water's level there: where it is slack it swings from side to side some eleven widths a turn, a pool in every bend and a riffle at every crossing, so some five or six widths apart; where it is steep it comes down in steps, a pool behind each; each half metre its place, way, level, half width, depth, bend, how quick it runs, the size of its stones. Plain sums, the same on every machine.
+// A river's course as real ones run (#1756), from a few places it must pass with the water's level there: where it is slack it swings from side to side some nine widths of the valley a turn, a pool in every bend and a riffle at every crossing, so some five or six widths apart; where it is steep it comes down in steps, a pool behind each; each half metre its place, way, level, half width, depth, bend, how quick it runs, the size of its stones. Plain sums, the same on every machine.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -36,7 +36,7 @@ public struct RiverFall
 
 public sealed class RiverCourse
 {
-    public const float Every = 0.5f, TurnWidths = 11f, StepsFrom = 0.075f, StepsWhole = 0.13f, StepWidths = 2.1f, SwingMost = 1.9f, StillMost = 0.012f;
+    public const float Every = 0.5f, TurnWidths = 9f, StepsFrom = 0.075f, StepsWhole = 0.13f, StepWidths = 2.1f, SwingMost = 1.9f, StillMost = 0.012f;
 
     public readonly int seed;
     public readonly string name;
@@ -178,12 +178,12 @@ public sealed class RiverCourse
         for (int k = 0; k < n; k++)
         {
             var d = line[k];
-            int a = Mathf.Max(k - 14, 0), b = Mathf.Min(k + 14, n - 1);
+            int a = Mathf.Max(k - 9, 0), b = Mathf.Min(k + 9, n - 1);
             float drop = Mathf.Max((line[a].level - line[b].level) / ((b - a) * Every), 0f), stepped = RiverNoise.Ease(StepsFrom, StepsWhole, drop), sharp = Mathf.Abs(bends[k]);
             along += Every / Mathf.Max(2f * d.half * StepWidths * (1f + 0.3f * RiverNoise.Along(seed + 3, k / 17f)), 3f);
             float part = along - (int)along, fall = part > 0.74f ? 1f : 0f, bendPool = RiverNoise.Ease(0.12f, 0.6f, sharp);
             float pool = Mathf.Lerp(bendPool, 1f - RiverNoise.Ease(0.5f, 0.8f, part) * (1f - RiverNoise.Ease(0.92f, 1f, part)), stepped);
-            share[k] = Mathf.Lerp(0.1f + 1.9f * (1f - bendPool) * (1f - bendPool), 0.05f + 3.6f * fall, stepped) * Mathf.Max(drop, 1e-4f);
+            share[k] = Mathf.Lerp(0.1f + 1.9f * (1f - bendPool) * (1f - bendPool), 0.05f + 3.6f * fall, stepped) * Mathf.Max((line[Mathf.Max(k - 2, 0)].level - line[Mathf.Min(k + 2, n - 1)].level) / (4f * Every), 1e-4f);
             to[k] = new RiverStep { at = d.at, way = Way(line, k, 3), half = d.half, bend = bends[k], pool = pool, steep = drop, sand = d.sand, fall = stepped };
         }
         Levels(line, to, share);
@@ -215,7 +215,7 @@ public sealed class RiverCourse
 
     static void Levels(List<Dot> line, RiverStep[] to, float[] share)
     {
-        const int Stretch = 64;
+        const int Stretch = 24;
         int n = to.Length;
         for (int from = 0; from < n - 1; from += Stretch)
         {

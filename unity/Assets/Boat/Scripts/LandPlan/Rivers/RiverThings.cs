@@ -21,7 +21,7 @@ public struct RiverTrunk
 public sealed class RiverThings
 {
     public const float Square = 48f, Each = 0.8f, Least = 0.2f, NearTo = 46f, MiddleTo = 170f, FarTo = 700f, MiddleLeast = 0.36f, FarLeast = 0.95f, StepEvery = 86f, WoodEvery = 74f;
-    public const float Stone = 0f, Wood = 1f;
+    public const float Stone = 0f, Wall = 0.25f, Wood = 1f;
 
     public sealed class Piece
     {
@@ -50,6 +50,7 @@ public sealed class RiverThings
             Fallen(c);
         }
         Round();
+        Stranded();
     }
 
     float U(int a, int b, int what) => RiverNoise.Hash(land.seed + 60 + what, a, b);
@@ -109,7 +110,7 @@ public sealed class RiverThings
         foreach (var fall in c.falls)
             for (int n = 0; n < 16; n++)
             {
-                float side = n % 2 == 0 ? 1f : -1f, u = U(fall.lip, n, 10), size = Mathf.Lerp(0.6f, 1.9f, u * u), out_ = fall.half * (1.05f + 0.75f * U(fall.lip, n, 11)), down = -1.2f + 5.5f * U(fall.lip, n, 12);
+                float side = n % 2 == 0 ? 1f : -1f, u = U(fall.lip, n, 10), size = Mathf.Lerp(0.6f, 1.9f, u * u), out_ = fall.half * (1.05f + 0.75f * U(fall.lip, n, 11)), down = 1.5f + 5.5f * U(fall.lip, n, 12);
                 Put(fall.at + fall.way * down + new Vector2(-fall.way.y, fall.way.x) * (side * out_), size, 900000 + fall.lip * 31 + n);
             }
     }
@@ -175,6 +176,27 @@ public sealed class RiverThings
         return away < NearTo ? 0 : away < MiddleTo ? 1 : away < FarTo ? 2 : -1;
     }
 
+    void Stranded()
+    {
+        for (int c = 0; c < land.courses.Count; c++)
+        {
+            var course = land.courses[c];
+            for (int k = 0; k < course.steps.Length; k += 9)
+            {
+                var s = course.steps[k];
+                if (s.sand < 0.6f || k > course.steps.Length - 40) continue;
+                for (int n = 0; n < 2; n++)
+                {
+                    float side = U(k, n, 30) < 0.5f ? -1f : 1f, off = s.half + 1.2f + 9f * U(k, n, 31), u = U(k, n, 32), length = Mathf.Lerp(0.5f, 5.2f, u * u * u), thick = 0.022f + length * Mathf.Lerp(0.02f, 0.045f, U(k, n, 33));
+                    var p = s.at + new Vector2(-s.way.y, s.way.x) * (side * off);
+                    var way = (s.way + new Vector2(U(k, n, 34) - 0.5f, U(k, n, 35) - 0.5f) * 1.5f).normalized * (length * 0.5f);
+                    var (a, b) = (p - way, p + way);
+                    trunks.Add(new RiverTrunk { from = new Vector3(a.x, land.At(a).ground + thick * 0.45f, a.y), to = new Vector3(b.x, land.At(b).ground + thick * 0.4f, b.y), thick = thick, level = s.level - 0.4f, salt = 7000 + k * 3 + n, roots = length > 3.6f });
+                }
+            }
+        }
+    }
+
     void Round()
     {
         foreach (var still in land.stills)
@@ -219,9 +241,7 @@ public sealed class RiverThings
             int cut = level == 0 ? wide > 0.75f ? 2 : 1 : level == 1 && wide > 1f ? 1 : 0;
             RiverStoneShape.Into(At(s.at), s, cut, rock);
         }
-        foreach (var wall in land.walls) RiverStoneShape.Into(At(new Vector3(wall.hollow.x, 0f, wall.hollow.y)), wall, rock, level);
-        foreach (var course in land.courses)
-            foreach (var fall in course.falls) RiverStoneShape.Into(At(new Vector3(fall.at.x, fall.top, fall.at.y)), fall, land.seed + fall.lip, rock, level);
+        foreach (var wall in land.walls) RiverStoneShape.Into(At(new Vector3(wall.line[wall.line.Count / 2].x, 0f, wall.line[wall.line.Count / 2].y)), wall, rock, level);
         foreach (var t in trunks)
             if (level == 0 || t.thick > (level == 1 ? 0.07f : 0.25f)) RiverStoneShape.Into(At((t.from + t.to) * 0.5f), t, level);
         return new List<Piece>(by.Values);

@@ -74,7 +74,7 @@ public static class RiverGrowth
         if (up < 0.04f || Kept(land, things, p, 0f)) return;
         if (sand > 0.5f)
         {
-            if (up > 0.75f && pick < 0.34f * Mathf.Clamp01(0.4f + 1.5f * drift)) Put(IslandPlant.Marram, 2, 0.7f + 0.5f * grown, 1f, 0.05f);
+            if (up > 0.6f && pick < 0.7f * Mathf.Clamp01(0.25f + 1.6f * drift + 0.5f * (up - 0.9f))) Put(IslandPlant.Marram, 2, 0.7f + 0.5f * grown, 1f, 0.05f);
             else if (up > 0.5f && pick > 0.985f) Put(IslandPlant.SeaKale, 2, 0.8f + 0.4f * grown, 1f);
             return;
         }

@@ -110,6 +110,11 @@ public static class Program
             FreshMeasured.Said(int.Parse(args[1]), args[2]);
             return 0;
         }
+        if (args[0] == "river-wait")
+        {
+            RiverWait.Say();
+            return 0;
+        }
         if (args[0] == "dirt-wait") return DirtWait.Said(args[1], CitiesFirst);
         if (args[0] == "land-first")
         {
@@ -178,6 +183,7 @@ public static class Program
         {
             var own = args[3] == "valley" && PlaceScene.River ? IslandLeaves.Of("downs") : args[3] is "cay" or "near" or "valley" or "home" ? null : args[3] == "forest" ? LeafSheet.Forest : args[3].StartsWith("hulks") ? IslandLeaves.Of(HulkScene.RecipeOf(Word(args, "recipe")).land.biome) : DirtScene.Is(args[3]) ? IslandLeaves.Of(DirtScene.Biome(args[3])) : FreshScene.Is(args[3]) ? IslandLeaves.Of(FreshScene.RecipeOf(Word(args, "recipe")).land.biome) : IslandLeaves.Of(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])).recipe.biome.id);
             Stands.Sheet = own;
+            if (args[3] == "valley" && PlaceScene.River) SheetTo(Path.Combine(folder, $"sprays{Stand.OwnSheet + 1}.f32"), IslandSprayPaint.Sheet(IslandLeaves.Of("pines").Value));
             if (own is { } sheet) SheetTo(Path.Combine(folder, $"sprays{Stand.OwnSheet}.f32"), IslandSprayPaint.Sheet(sheet));
             for (int k = 0; k < CutLeaves.Sheets; k++) SheetTo(Path.Combine(folder, $"sprays{k}.f32"), SprayPaint.Sheet(k));
         }

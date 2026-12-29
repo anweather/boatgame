@@ -85,10 +85,11 @@ Shader "Boat/River Water"
                 float drops = down - t * (2.2 + 1.1 * down);
                 float sway = wide + 0.05 * Noise(float2(wide * 3.0, drops * 0.7)) * down;
                 float threads = Noise(float2(sway * 6.0 + 0.6 * rag, drops * 0.22)) * 0.42 + Noise(float2(sway * 15.0, drops * 0.5 + 5.0)) * 0.33 + Noise(float2(sway * 37.0, drops * 1.15)) * 0.25;
-                float parts = saturate(down * 0.35);
-                float white = smoothstep(0.62 - 0.32 * parts, 0.86 - 0.22 * parts, threads + 0.16 * edge);
-                float hides = saturate(0.3 + 0.75 * white) * smoothstep(0.0, 0.5, edge + (threads - 0.5) * 1.3) * smoothstep(0.98 + 0.5 * parts, 0.35, 1.0 - threads);
-                half3 glass = half3(0.05, 0.085, 0.07) * day + SampleSH(half3(0.0, 0.5, 0.0)) * 0.12;
+                float parts = saturate(down * 0.3);
+                float white = saturate(lerp(0.12, 0.62, parts) + (threads - 0.5) * lerp(2.2, 1.5, parts) + 0.12 * (1.0 - edge));
+                float torn = smoothstep(0.02, 0.45, edge + (threads - 0.5) * 1.1) * saturate(0.72 + 0.5 * parts + (threads - 0.42) * 1.6);
+                float hides = saturate(torn) * lerp(0.62, 0.95, white);
+                half3 glass = half3(0.07, 0.11, 0.1) * day + SampleSH(half3(0.0, 0.5, 0.0)) * 0.16;
                 half3 c = lerp(glass, foam, white) * hides;
                 float a = hides;
                 #else
