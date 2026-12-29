@@ -36,10 +36,12 @@
  },
  "river-to-follow": {
   "title": "A river to follow",
-  "slug": null,
+  "slug": "3befae36-1c2d-4fc7-8853-dad6b4bf9895",
   "shelf": "Land and water",
   "issue": 1756,
-  "says": ""
+  "says": "Walk up the river from the sea to its spring, or press the button and be led there in four minutes.",
+  "url": "https://claude.ai/artifact/8QGaoDm6CnBPZm3ZLcNwfA",
+  "branch": "feature/1756-a-river-to-follow"
  },
  "erosion": {
   "title": "Water on an island",
