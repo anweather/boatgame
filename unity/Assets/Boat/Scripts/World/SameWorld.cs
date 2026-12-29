@@ -99,6 +99,7 @@ public static class SameWorld
         new("hear-of-the-cities", "the first signs of the three far cities"),
         new("hand-first", "somebody who raises a hand first"),
         new("sit-together", "time that runs by when all sit"),
+        new("leading-marks", "the marks one carries and plants"),
         new("left-safe", "lost rafts found on the shore"),
         new("pulled-up", "a raft that lies up on the sand"),
         new("first-squall-warns", "the first squall's signs"),

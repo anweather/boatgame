@@ -357,6 +357,8 @@
     <GameModuleFile Include="$(Game)LandPlan/InlandRoom.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandFlow.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlan.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/LeadingLine.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/LeadingPlace.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlant.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlanting.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlantingRoofed.cs"                     Module="landplan" />
@@ -1892,6 +1894,7 @@
     <GameModuleFile Include="$(Game)Chart/ChartCrewSaved.cs"                              Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartDrawing.cs"                                Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartFarSigns.cs"                               Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/ChartLeads.cs"                                  Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartIslands.cs"                                Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartJoined.cs"                                 Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartLettering.cs"                              Module="chart" />
@@ -2292,6 +2295,7 @@
     <GameModuleFile Include="$(Game)Land/LampForTheLate.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/LampLid.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/LampSeen.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/LeadingMarks.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/LidLampShape.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/LooseGrips.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/Moulds.cs"                                       Module="land" />

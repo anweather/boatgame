@@ -2,7 +2,6 @@
 public static class NewSounds
 {
     public const string Flag = "-sound-2";
-
     public const string RecordedFlag = "-sound-3";
 
     public const string SongFlag = "-song";

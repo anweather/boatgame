@@ -22,7 +22,7 @@ public class Loose : MonoBehaviour
     public float LetGoAt { get; set; } = -100f;
     public float Mass { get; set; }
 
-    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole || IsCoconut || IsRaftStep || IsGuests || IsCloth || IsParcel || IsFound || IsLidLamp || IsLamp || IsBlueKite || IsSaltCake;
+    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole || IsCoconut || IsRaftStep || IsGuests || IsCloth || IsParcel || IsFound || IsLidLamp || IsLamp || IsBlueKite || IsSaltCake || IsMark;
     public bool Part => Kind == LooseKind.Log || Kind == LooseKind.Mast;
     public bool IsSail => Kind is LooseKind.OldSail or LooseKind.WovenSail or LooseKind.MarusSail;
     public bool IsFound => FoundThings.Is(Kind);
@@ -42,11 +42,15 @@ public class Loose : MonoBehaviour
     public bool IsLamp => Kind == LooseKind.Lamp;
     public bool IsBlueKite => Kind == LooseKind.BlueKite;
     public bool IsSaltCake => Kind == LooseKind.SaltCake;
+    public bool IsMarkPole => Kind == LooseKind.MarkPole;
+    public bool IsMarkStone => Kind == LooseKind.MarkStone;
+    public bool IsMark => IsMarkPole || IsMarkStone;
+    public bool CanStand => IsTorch || IsLidLamp || IsMark;
     public bool IsRaftStep => Kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll or LooseKind.Lamp;
     public double GotAt { get; set; }
     public HeldPole Pole => IsPole ? Poles.Of(Kind) : null;
     public SailCloth Cloth => Kind is LooseKind.WovenSail or LooseKind.MarusSail ? SailCloth.Woven : SailCloth.Own;
-    public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsLidLamp ? LidLampShape.High : IsMould ? Moulds.Width : IsResin ? Haul.ResinSize : IsFish ? Haul.FishLength : IsPole ? Pole.length : IsGuests ? GuestsBundle.Wide : IsParcel ? CarriedParts.ParcelWide : IsTimber ? Haul.TimberLength : IsCoconut ? CarriedParts.NutSize : IsFound ? FoundThings.Size(Kind).length : Kind == LooseKind.RaftMat ? CarriedParts.MatLong : IsCloth ? CarriedParts.ClothLong : IsLamp ? FirstLamp.Wide : IsRaftStep ? CarriedParts.BundleLong : Flax.BundleLength;
+    public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsLidLamp ? LidLampShape.High : IsMould ? Moulds.Width : IsResin ? Haul.ResinSize : IsFish ? Haul.FishLength : IsPole ? Pole.length : IsGuests ? GuestsBundle.Wide : IsParcel ? CarriedParts.ParcelWide : IsTimber ? Haul.TimberLength : IsCoconut ? CarriedParts.NutSize : IsFound ? FoundThings.Size(Kind).length : Kind == LooseKind.RaftMat ? CarriedParts.MatLong : IsCloth ? CarriedParts.ClothLong : IsLamp ? FirstLamp.Wide : IsRaftStep ? CarriedParts.BundleLong : IsMarkPole ? LeadingMarks.PoleLong : IsMarkStone ? LeadingMarks.StoneWide : Flax.BundleLength;
 
     (float length, float radius) Held => Kind switch
     {
@@ -67,6 +71,8 @@ public class Loose : MonoBehaviour
         LooseKind.Coconut => (0f, CarriedParts.NutSize * 0.45f),
         LooseKind.BlueKite => (CarriedParts.ReelWide * 0.8f, 0.031f),
         LooseKind.SaltCake => (0f, CarriedParts.SaltHigh * 0.5f),
+        LooseKind.MarkPole => (LeadingMarks.PoleLong, LeadingMarks.PoleThick * 0.5f),
+        LooseKind.MarkStone => (LeadingMarks.StoneHigh * 0.5f, LeadingMarks.StoneWide * 0.4f),
         >= LooseKind.MarusSail and <= LooseKind.KnottedWay => (FoundThings.Size(Kind).length * 0.8f, FoundThings.Size(Kind).thick * 0.5f),
         LooseKind.RaftMat => (CarriedParts.MatLong, CarriedParts.MatThick * 0.5f),
         LooseKind.RackPoles or LooseKind.ShelterRoll => (CarriedParts.BundleLong, CarriedParts.BundleThick * 0.4f),
