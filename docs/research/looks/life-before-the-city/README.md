@@ -41,21 +41,31 @@ And what comes of it:
 
 Between them run beaten tracks, the easiest ground for feet; one trodden already is easier the next time, so they join. None climbs steeper than 0.36, goes over a cliff or through the sea, and all of it is held by `LivingLandTests` on four islands.
 
+The yellow sails of the first pictures were the vane, a plant of today's downs drawn as it is meant: one tall leaf edge to the wind (`IslandPlant.Vane`, #202). It is left out of this step. Bracken stands in the wood's shade alone.
+
 Seed 21 has 56 % meadow, 18 % wood, 15 % scrub, 7 % strand, 4 % chalk, 1 % reed, 18 great trees and 3 km of track. It takes 0.3 to 0.5 s of planning here. The other island, 18: ![seed 18](life-map-18.jpg)
 
 See it: `dotnet run --project core/Experiments/E1792 -c Release -- living <folder> 21`, then `python3 core/Experiments/E1792/living.py <folder>/21 map.jpg`; at eye height `node tools/ashore-bench/bench.mjs draw 21 freshlife <folder> --plants --trodden --underfoot --whole --eyes "8:262:1.7>-34:226:4"`.
 
 ## 2. The city reads it
 
-World 1's chalk city as the game lays it (seed 21 under the game's own wind), today's plan and the new one, over what would have grown there:
+World 1's chalk city as the game lays it (seed 21 under the game's own wind): both plans over the map of what grew there before, with the trees kept, the meadow taken and the tracks followed marked.
 
-![today's plan and the new one](city-plans-game.jpg)
+![the plan over the map, today's beside it](city-asked.jpg)
+
+On this island today's plan happens to miss every great tree; it cannot know of them. On island 23 it runs a street into one, and with life first the street goes by 6 m off:
+
+![island 23: a great tree built over today, kept with life first](city-asked-23.jpg)
+
+The same with what the people changed (part 3) drawn in:
+
+![today's plan and the new one, the wood cut, hedges and orchards](city-plans-game.jpg)
 ![from the same eyes: the great oak's square from the hill, from in it, and over the roofs](city-pairs.jpg)
 
 | What moved | Why |
 |---|---|
 | **Oak Street** (96 m) and a square under a great oak at its end, 167 m from the market; houses draw up round it, benches stand in its shade | the oak by the spring is older than the city. The nearest great tree in a walk of the market, on level dry ground, gets a street and a square; only one does |
-| a street and two houses that stood on that oak's roots | no house, street, wall or lane comes within 4.6 m of a great trunk |
+| nothing here, a street on island 23 | no house, street or lane is laid within 4.6 m of a great trunk |
 | Hall Street, 27 m at the most, and Down Road, 19 m | there the herds had trodden a track, and going by it is no steeper and no more than 7 in 100 dearer than the easiest way; if it is either, the easiest way is taken |
 | Quay Street, 5 m | round the thorns |
 | the landing, the market, the great house, the works, the upper town | where they were: the harbour, the ford and the hill decide them |

@@ -12,6 +12,16 @@ public static class LifePair
         return new FreshCity(Program.Island(seed), Environment.GetEnvironmentVariable("LIFE_WIND") == "game" ? WorldSites.WeatherFrom(WorldSites.GameSeed) : GroundLayers.WeatherFrom(seed), seed, chalk, life);
     }
 
+    static string Marks(FreshCity city, FreshCity now)
+    {
+        var living = now.read.living;
+        bool Followed(FreshWay w, int k) => living.Trod(living.living.Land.CellOf(w.Flat(k))) && w.why.EndsWith(MainWays.Beaten);
+        var kept = living.trees.Select(t => (t.at, on: city.level.ways.Min(w => w.Nearest(t.at, out _) - w.half) < LivingAsked.Roots - 1f || city.plots.all.Any(p => new SquareOblong(p.at, p.front, p.wide, p.deep).Off(t.at) < LivingAsked.Roots - 0.5f), square: city.level.courts.Exists(c => c.kind == Levelled.UnderATree && c.at == t.at)));
+        var tracks = city.ways.all.SelectMany(w => Enumerable.Range(1, w.line.Count - 1).Where(k => Followed(w, k) && Followed(w, k - 1)).Select(k => $"[{Maps.P(w.Flat(k - 1))},{Maps.P(w.Flat(k))}]"));
+        var fields = city.districts.FieldPatches(0).Select(f => $"[{Maps.N(f.at.x)},{Maps.N(f.at.y)},{Maps.N(f.radius)}]");
+        return $"{{\"trees\":[{string.Join(",", kept.Select(t => $"[{Maps.N(t.at.x)},{Maps.N(t.at.y)},{(t.on ? 1 : 0)},{(t.square ? 1 : 0)}]"))}],\"tracks\":[{string.Join(",", tracks)}],\"fields\":[{string.Join(",", fields)}]}}";
+    }
+
     public static void Write(string folder, int seed)
     {
         double began = Program.Spent();
@@ -31,6 +41,7 @@ public static class LifePair
             Maps.Write(to, seed, city.ways);
             Maps.Level(to, "7", city.level, city.streets, city.plots);
             Living.Write(to, seed, now.read.living.living);
+            File.WriteAllText(to + "/marks.json", Marks(city, now));
             if (city != now) continue;
             var lived = LivingChanged.Of(now);
             var land = now.read.land.worn;
