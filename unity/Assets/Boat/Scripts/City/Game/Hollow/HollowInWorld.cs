@@ -259,7 +259,7 @@ public sealed class HollowInWorld : MonoBehaviour
         ladders = city.ladders.ConvertAll(l => new ClimbLine(l.foot + Middle, l.head + Middle, l.faces, l.wide, l.before + Middle, l.past + Middle));
         var box = city.box;
         dark = DarkPlaces.Give(this, () => box, p => p - Middle, HollowLaying.Beam);
-        if (dark != null) (dark.opensTo, dark.lampsWeigh, dark.blackness) = (HollowLaying.EyeOpensTo, HollowLaying.LampsWeigh, HollowLaying.Blackness);
+        if (dark != null) (dark.opensTo, dark.lampsWeigh, dark.sunWeighs, dark.blackness) = (HollowLaying.EyeOpensTo, HollowLaying.LampsWeigh, HollowLaying.SunWeighs, HollowLaying.Blackness);
         if (dark != null && WaysInWorld.On) dark.owns = p => !DarkWalk.At(p);
         laid = new GameObject("Laid").AddComponent<HollowLaid>();
         laid.transform.SetParent(transform, false);

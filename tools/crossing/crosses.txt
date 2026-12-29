@@ -1394,11 +1394,13 @@ LandPlan/Hollow/HollowWayIn.cs
 LandPlan/Hollow/HollowWays.cs
 LandPlan/Hollow/ICaveRock.cs
 LandPlan/Hollow/PassageBody.cs
+LandPlan/Hollow/PassageBodyClimbs.cs
 LandPlan/Hollow/PassageNet.cs
 LandPlan/Hollow/PassageRock.cs
 LandPlan/Hollow/PassageShape.cs
 LandPlan/Hollow/PassageWalker.cs
 LandPlan/Hollow/RiverCrew.cs
+LandPlan/Hollow/RiverCrewHands.cs
 LandPlan/Hollow/RiverHands.cs
 LandPlan/Hollow/RiverPilot.cs
 LandPlan/Hollow/RiverRaft.cs
@@ -1791,10 +1793,13 @@ Play/BodyFelt.cs
 Play/BodyNumbers.cs
 Play/BodyState.cs
 Play/Cave/CaveBody.cs
+Play/Cave/CaveBodyTries.cs
+Play/Cave/CaveBodyOffTheFloor.cs
 Play/Cave/CaveBodyNumbers.cs
 Play/Cave/CaveFelt.cs
 Play/Cave/CaveGrip.cs
 Play/Cave/CaveHands.cs
+Play/Cave/CaveHandsClimb.cs
 Play/Cave/CaveRope.cs
 Play/Cave/CaveSkin.cs
 Play/Cave/CaveTorch.cs

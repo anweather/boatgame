@@ -72,6 +72,9 @@ A change to the people, their clothes or a painting needs no new light: `islands
 
 ## Gotchas
 
+- **A kept file from before 29 December 2026 shows black from the ledge:** the way in's rock stood like a lid 6 m before it (`HollowWays.Laid`). Make `hollow-ways.town` again (`--again`); `hollow.town` need not be.
+- **The sun in the hall is not the sun outside:** it weighs `HollowLaying.SunWeighs` times as much while the eye is in there, and the bench takes its sun from the same two numbers. Turn it there, not in the shaders.
+- **A mesh without laid light:** Windows hands it its first texture coordinates instead of nothing. `DarkNoneLaid` tells them apart; without it people shine green and white.
 - **Never `Shader.Find` here.** A build holds only the forms of a shader that a material kept as a file asks for, and the Editor shows all; `HollowCityTests` holds the rock, the lake and the beam to their files. Nothing of the city is drawn many at once (instanced), so nothing else can go missing that way.
 - **Where the paving ends** is a distance kept at the rock's corners (`HollowStone.Edge`, the fourth byte of `CliffPiece.Corner.way`), never a yes or no: a flag is laid whole or not at all by where its middle lies (`Paving.hlsl`). A kept file of format 2 has none: make it again.
 - **The joints' depth** (`_ROCK_PAVED_DEEP`) is a second word in `Hollow rock.mat`, not compiled in without it. A change to a joint's width or colour moves the far mean: set `JointShare` again, or a line shows where the pattern ends.
